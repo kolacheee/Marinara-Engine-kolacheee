@@ -9653,9 +9653,10 @@ function shiftRulesetTemperament(
     trigger === "bloodied"
       ? health.value < health.max / 2
       : trigger === "ally-down"
-        ? fallen.length > 0
+        ? // (nor does a loss turn one that has yet to act)
+          !!actor.hasActed && fallen.length > 0
         : trigger === "leader-down"
-          ? fallen.some(rulesetLeads)
+          ? !!actor.hasActed && fallen.some(rulesetLeads)
           : health.value < health.max / 4 &&
             encounter.combatants.some(
               (one) =>

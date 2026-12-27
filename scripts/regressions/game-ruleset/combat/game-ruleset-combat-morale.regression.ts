@@ -96,6 +96,8 @@ try {
         combatant.health = { ...combatant.health!, value: one.health };
         if (one.health <= 0) combatant.defeated = true;
       }
+    // (every one of them has had a turn already, so losses count)
+    for (const id of Object.keys(creatures)) rulesetCombatant(state, id)!.hasActed = true;
     state.order = ["hero", ...Object.keys(creatures)];
     state.turn = 0;
     return state;
@@ -154,11 +156,19 @@ try {
     const first = endTurn(definition, state, 6);
     assert.deepEqual(
       morale(first.events).map((event) => [event.trigger, event.outcome]),
-      [
-        ["first-fall", "held"],
-        ["half-down", "held"],
-      ],
+      [["first-fall", "held"]],
+      "losses that came together are rolled once",
     );
+    // One that has yet to act is not shaken: it takes its turn, and checks as the next one starts.
+    const fresh = fight(definition, {
+      gob: { block: block({ morale: 7 }), at: { x: 6, y: 4 } },
+      dead: { block: block(), at: { x: 9, y: 5 }, health: 0 },
+    });
+    delete rulesetCombatant(fresh, "gob")!.hasActed;
+    const acted = endTurn(definition, fresh, 6);
+    assert.equal(morale(acted.events).length, 0);
+    const after = endTurn(definition, endTurn(definition, acted.state, 6).state, 6);
+    assert.equal(morale(after.events).length, 1);
     state = endTurn(definition, endTurn(definition, first.state, 6).state, 6).state;
     assert.equal(rulesetCombatant(state, "gob")!.routed, undefined);
     assert.equal(morale(endTurn(definition, first.state, 6).events).length, 0, "not asked again");

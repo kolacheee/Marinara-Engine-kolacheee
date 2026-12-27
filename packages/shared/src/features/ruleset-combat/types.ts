@@ -2691,6 +2691,8 @@ export interface RulesetCombatant {
   madeFor?: Record<string, Array<{ rounds: number; count: number }>>;
   /** What has set off a morale check of theirs already (1.762), each checked once. */
   moraleChecked?: RulesetMoraleTrigger[];
+  /** That it has had a turn it could act in: until then no loss of its side shakes it. */
+  hasActed?: true;
   /** The temperament the Engine plays them with, kept here for the rules' own morale checks: a fanatic never checks, a disciplined one is not shaken by the first of its side to
    *  fall. Never read for anything else. */
   temperament?: string;

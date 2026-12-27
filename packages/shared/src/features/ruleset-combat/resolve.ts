@@ -21609,6 +21609,7 @@ function beginNextTurn(
       beginNextTurn(definition, combat, ctx);
       return;
     }
+    if (actor.block && !actor.surprised) actor.hasActed = true;
     // What its low health may set off as its turn starts (1.543): Berserk.
     phaseBegins(ctx, actor);
     provokedBy(ctx, actor, "turn-start");
@@ -21869,8 +21870,14 @@ function moraleTurn(ctx: RulesetCombatContext, actor: RulesetCombatant): boolean
     // A steadfast one (a boss) is shaken only when badly hurt, at half the line (bosses gave up at 31 of 72 and 40 of 85).
     return health.value < health.max * (morale.hurtBelow ?? 0.5) * (actor.steadfast ? 0.5 : 1);
   };
+  // One that has not had a turn yet is not shaken by its side's losses: whole bands ran before they struck a blow
+  // (Sonnet Genesys playtest, 2026-12-27: four fights, not one attack). It checks as its next turn starts.
+  const losses: RulesetMoraleTrigger[] = morale.on.filter(
+    (one) => one === "first-fall" || one === "half-down" || one === "leader-down",
+  );
   for (const trigger of morale.on) {
     if (actor.moraleChecked?.includes(trigger) || !happened(trigger)) continue;
+    if (losses.includes(trigger) && !actor.hasActed) continue;
     // A disciplined one is not shaken by the first of its side to fall.
     if (trigger === "first-fall" && temperament === "disciplined") continue;
     // Nor is a steadfast one by any of its side's losses.
@@ -21913,7 +21920,12 @@ function moraleTurn(ctx: RulesetCombatContext, actor: RulesetCombatant): boolean
       ...(roll !== undefined ? { roll } : {}),
       ...(score !== undefined ? { score } : {}),
     });
-    if (outcome === "held") continue;
+    if (outcome === "held") {
+      // Losses that came together are one blow to its nerve, rolled once.
+      if (losses.includes(trigger))
+        actor.moraleChecked = [...new Set([...actor.moraleChecked, ...losses.filter((other) => happened(other))])];
+      continue;
+    }
     if (outcome === "surrender") {
       outOfFight(ctx, actor, { by: actor.id, label: "Surrendered", surrendered: true });
       return true;

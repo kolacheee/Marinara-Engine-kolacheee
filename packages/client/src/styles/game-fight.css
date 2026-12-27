@@ -1037,6 +1037,17 @@
   gap: 1.25rem;
   padding: 0.75rem 1rem;
 }
+/* Beside an open side panel the actions had one column left, 784px high, and the list over them opened above the screen
+   (Sonnet Genesys playtest, 2026-12-27): with no room for four in a row they take a row of their own. */
+@media (min-width: 640px) {
+  .gm-rulebar {
+    flex-wrap: wrap;
+    row-gap: 0.625rem;
+  }
+  .gm-rulebar > .gm-tiles {
+    flex: 1 1 25rem;
+  }
+}
 .gm-rulebar > p {
   flex: 1;
   text-align: center;
