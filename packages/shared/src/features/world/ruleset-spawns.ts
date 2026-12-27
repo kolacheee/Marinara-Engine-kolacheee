@@ -75,12 +75,17 @@ export function worldWildLevel(definition: RulesetDefinition, bandLevel: number)
 }
 
 /** The bestiary's creatures that may be met at random; with `bosses`, the ones only a dungeon's heart holds too. */
-export function worldWildCreatures(entries: RulesetCatalogEntriesById, bosses = false): WorldWildCreature[] {
+export function worldWildCreatures(
+  entries: RulesetCatalogEntriesById,
+  bosses = false,
+  /** Those never met by chance too: for a foe the story itself puts there. */
+  kept = false,
+): WorldWildCreature[] {
   const out: WorldWildCreature[] = [];
   for (const [catalogId, list] of Object.entries(entries))
     for (const entry of list) {
       const creature = entry.creature;
-      if (!creature || creature.wild === false) continue;
+      if (!creature || (creature.wild === false && !kept)) continue;
       const boss = !!(
         creature.legendaryResistance ||
         creature.lairInitiative !== undefined ||

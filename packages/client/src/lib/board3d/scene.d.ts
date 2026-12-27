@@ -140,4 +140,4 @@ export interface Board3dApi {
   dispose(): void;
 }
 
-export function mountBoard3d(host: HTMLElement, opts?: { low?: boolean }): Promise<Board3dApi>;
+export function mountBoard3d(host: HTMLElement, opts?: { low?: boolean; full?: boolean }): Promise<Board3dApi>;

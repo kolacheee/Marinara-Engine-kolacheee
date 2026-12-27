@@ -44,6 +44,15 @@ const kinds = [
 assert.equal(toldFoeCreature("Vance the Red", kinds), undefined);
 assert.deepEqual(toldFoeStandIns("Vance the Red", kinds), [kinds[1]]);
 assert.deepEqual(toldFoeStandIns("a wolf", kinds), []);
+// A Guardian Naga guards nothing of the kind, and a person told by their work alone is a person.
+const guards = [
+  { label: "Guardian Naga", type: "monstrosity" },
+  { label: "Hunter Shark", type: "beast" },
+  { label: "Guard", type: "humanoid" },
+];
+for (const name of ["Serrik Vane", "knife-man", "two gatekeepers", "Red Sash crossbowmen"])
+  assert.deepEqual(toldFoeStandIns(name, guards), [guards[2]], name);
+assert.equal(toldFoeCreature("the town guard", guards), guards[2]);
 
 const parsed = parseRulesetDefinition(
   JSON.parse(readFileSync(new URL("../../../docs/development/ruleset-5e-2014.example.json", import.meta.url), "utf8")),

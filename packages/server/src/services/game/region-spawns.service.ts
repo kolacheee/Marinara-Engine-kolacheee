@@ -302,6 +302,8 @@ export interface RulesetSpawnGame {
 /** The ruleset a game is on with the creatures its own bestiary has, bosses too. Null for a game on none. */
 export async function gameRulesetBestiary(
   chatMeta: Record<string, any> | null | undefined,
+  /** Those never met by chance too: for foes the story itself puts there. */
+  kept = false,
 ): Promise<{ definition: RulesetDefinition; packageId: string | null; creatures: WorldWildCreature[] } | null> {
   if (!chatMeta?.gameRuleset) return null;
   const resolved = resolveGameRuleset(chatMeta, await loadRulesetRegistry());
@@ -321,7 +323,7 @@ export async function gameRulesetBestiary(
       logger.warn(error, "[game/region] Could not read bestiary %s of %s", catalog.id, definition.id);
     }
   }
-  return { definition, packageId, creatures: worldWildCreatures(entries, true) };
+  return { definition, packageId, creatures: worldWildCreatures(entries, true, kept) };
 }
 
 /** How many of a ruleset game's party there are to meet anything. */

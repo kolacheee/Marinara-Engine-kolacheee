@@ -6,7 +6,7 @@
 // ──────────────────────────────────────────────
 import { createContext, useContext, useEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from "react";
 import type { Board3dApi, Board3dCell, Board3dFighter } from "../../lib/board3d/scene";
-import { weakDevice } from "../../lib/weak-device";
+import { wantsFullDetail, weakDevice } from "../../lib/weak-device";
 
 type Board3dWeather = Parameters<Board3dApi["update"]>[0]["weather"];
 
@@ -282,7 +282,7 @@ export function Board3dBackdrop({
       try {
         const { mountBoard3d } = await import("../../lib/board3d/scene.js");
         if (cancelled) return;
-        const made = await mountBoard3d(el, { low: weakDevice() });
+        const made = await mountBoard3d(el, { low: weakDevice(), full: wantsFullDetail() });
         if (cancelled) {
           made.dispose();
           return;

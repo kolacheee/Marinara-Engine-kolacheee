@@ -28950,17 +28950,77 @@ function renamedBorrowedSheet(
   };
 }
 
+/** What a creature cannot do without: a problem with one of these leaves the whole creature out. */
+const BORROWED_CREATURE_NEEDS = new Set(["tier", "health", "defense", "abilities", "sheet"]);
+const BORROWED_TRIM_ROUNDS = 6;
+
+/** A borrowed creature without what its new ruleset has no word for, by the problems found in it: a skill it is good
+ *  at, a trait's condition, a tag, or one attack's rider goes, and the creature stays. Null where what is wrong is
+ *  something it cannot do without. */
+function trimmedBorrowedCreature(
+  entry: RulesetCatalogEntry,
+  issues: ReadonlyArray<{ path: ReadonlyArray<PropertyKey> }>,
+  rounds = BORROWED_TRIM_ROUNDS,
+): RulesetCatalogEntry | null {
+  const next = structuredClone(entry);
+  const gone = new Set<unknown[]>();
+  const cut = Symbol("cut");
+  for (const { path } of issues) {
+    const [, part, ...inner] = path;
+    // A word it is listed under that the borrower does not list by.
+    if (path[0] === "filters" && typeof part === "string" && next.filters) {
+      delete next.filters[part];
+      continue;
+    }
+    if (path[0] !== "creature" || typeof part !== "string" || BORROWED_CREATURE_NEEDS.has(part)) return null;
+    const creature = next.creature as unknown as Record<string, unknown> | undefined;
+    if (!creature || creature[part] === undefined) continue;
+    // The innermost list the problem lies in loses that one entry; a table loses that one key; anything else goes whole.
+    let list: unknown[] | undefined;
+    let index = -1;
+    let at: unknown = creature[part];
+    for (const key of inner) {
+      if (Array.isArray(at) && typeof key === "number") [list, index] = [at, key];
+      at = at && typeof at === "object" ? (at as Record<PropertyKey, unknown>)[key] : undefined;
+    }
+    if (list) {
+      list[index] = cut;
+      gone.add(list);
+    } else if (typeof inner[0] === "string") delete (creature[part] as Record<string, unknown>)[inner[0]];
+    else if (part === "actions") return null;
+    else delete creature[part];
+  }
+  for (const list of gone) list.splice(0, list.length, ...list.filter((one) => one !== cut));
+  const { actions } = next.creature ?? {};
+  // Nothing left to do in a fight: no foe at all.
+  if (entry.creature?.actions?.length && !actions?.length) return null;
+  // An emptied list says nothing more, and a schema may ask for at least one.
+  const tidy = (value: unknown): void => {
+    if (!value || typeof value !== "object") return;
+    for (const [key, inner] of Object.entries(value)) {
+      if (Array.isArray(inner) && gone.has(inner) && inner.length === 0) delete (value as Record<string, unknown>)[key];
+      else tidy(inner);
+    }
+  };
+  tidy(next.creature);
+  // What was emptied may be all its holder was for (a trait's one condition): the holder goes too.
+  const read = catalogEntrySchema.safeParse(next);
+  return read.success ? next : rounds > 0 ? trimmedBorrowedCreature(next, read.error.issues, rounds - 1) : null;
+}
+
 /** A bestiary borrowed from another ruleset (Capability API 1.220): what the lender's catalog file
  *  holds, read against the borrower. The borrower's header takes the lender's filters and units where
- *  it names none, and a creature that does not fit the borrower (a condition, tier or sense it never
- *  declares) is left out and named in `dropped`, so one stray entry never costs the whole bestiary. */
+ *  it names none. A creature with something the borrower never declares (a skill, a condition, a tag)
+ *  goes without that part and is named in `trimmed`; one that cannot do without it (its tier, its
+ *  health) is left out and named in `dropped`, so one stray entry never costs the whole bestiary. */
 export function parseBorrowedRulesetCatalog(
   definition: RulesetDefinition,
   catalogId: string,
   lender: Pick<RulesetCatalogHeader, "filters" | "units">,
   input: unknown,
   narrowedByLayers = false,
-): { ok: true; entries: RulesetCatalogEntry[]; dropped: string[] } | { ok: false; issues: string[] } {
+):
+  { ok: true; entries: RulesetCatalogEntry[]; dropped: string[]; trimmed: string[] } | { ok: false; issues: string[] } {
   const own = definition.catalogs?.find((entry) => entry.id === catalogId);
   if (!own?.from) return { ok: false, issues: [`(root): "${catalogId}" borrows no catalog`] };
   const shape = rulesetShapeIssue(input);
@@ -28994,12 +29054,6 @@ export function parseBorrowedRulesetCatalog(
     catalogs: (definition.catalogs ?? []).map((entry) => (entry.id === catalogId ? header : entry)),
   };
   const issues = rulesetCatalogEntryIssues(effective, header, borrowed, narrowedByLayers);
-  const bad = new Map<number, string[]>();
-  for (const issue of issues) {
-    const index = issue.path[0];
-    if (typeof index === "number")
-      bad.set(index, [...(bad.get(index) ?? []), `${issue.path.slice(1).join(".")}: ${issue.message}`]);
-  }
   // An issue that is no one entry's (a duplicate id across the file) leaves the file unread.
   const loose = issues.filter((issue) => typeof issue.path[0] !== "number");
   if (loose.length)
@@ -29007,9 +29061,48 @@ export function parseBorrowedRulesetCatalog(
       ok: false,
       issues: loose.slice(0, 40).map((issue) => `entries.${issue.path.join(".")}: ${issue.message}`),
     };
-  const entries = borrowed.filter((_, index) => !bad.has(index));
-  const dropped = [...bad].map(([index, why]) => `${borrowed[index]!.id} (${why.join("; ")})`);
-  return { ok: true, entries, dropped };
+  type Issue = (typeof issues)[number];
+  const byEntry = (found: readonly Issue[]) => {
+    const bad = new Map<number, Issue[]>();
+    for (const issue of found) {
+      const index = issue.path[0] as number;
+      bad.set(index, [...(bad.get(index) ?? []), { ...issue, path: issue.path.slice(1) }]);
+    }
+    return bad;
+  };
+  const first = byEntry(issues);
+  const fits: Array<RulesetCatalogEntry | null> = borrowed.map((entry, index) => (first.has(index) ? null : entry));
+  // The lender's creatures go on without what does not fit; the catalog's own are held to what they say.
+  let open = [...first].map(([index, why]) => ({ index, why, entry: borrowed[index]! }));
+  for (let round = 0; open.length && round < BORROWED_TRIM_ROUNDS; round++) {
+    const next = open.flatMap(({ index, why, entry }) => {
+      const kept = entry.creature && !mine.has(entry.id) ? trimmedBorrowedCreature(entry, why) : null;
+      return kept ? [{ index, entry: kept }] : [];
+    });
+    if (!next.length) break;
+    const still = byEntry(
+      rulesetCatalogEntryIssues(
+        effective,
+        header,
+        next.map((one) => one.entry),
+        narrowedByLayers,
+      ).filter((issue) => typeof issue.path[0] === "number"),
+    );
+    next.forEach((one, at) => {
+      if (!still.has(at)) fits[one.index] = one.entry;
+    });
+    open = next.flatMap((one, at) => (still.has(at) ? [{ ...one, why: still.get(at)! }] : []));
+  }
+  const told = (kept: boolean) =>
+    [...first]
+      .filter(([index]) => !!fits[index] === kept)
+      .map(
+        ([index, why]) =>
+          `${borrowed[index]!.id} (${why.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ")})`,
+      );
+  const entries = fits.filter((entry): entry is RulesetCatalogEntry => entry !== null);
+  const [dropped, trimmed] = [told(false), told(true)];
+  return { ok: true, entries, dropped, trimmed };
 }
 
 /** A catalog asset read for its shape alone, before `parseRulesetCatalogFile` reads its entries

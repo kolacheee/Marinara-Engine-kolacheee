@@ -161,6 +161,15 @@ async function openBorrowedCatalog(
           parsed.dropped.slice(0, 5).join("; "),
         );
       }
+      if (parsed.trimmed.length) {
+        logger.debug(
+          "[capability/rulesets] %d creatures of %s's catalog go without what %s has no word for: %s",
+          parsed.trimmed.length,
+          from.ruleset,
+          definition.id,
+          parsed.trimmed.slice(0, 3).join("; ").slice(0, 600),
+        );
+      }
       return { ok: true, entries: parsed.entries };
     },
   };

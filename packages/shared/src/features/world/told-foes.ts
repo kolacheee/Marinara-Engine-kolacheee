@@ -136,7 +136,10 @@ const LIKE: ReadonlyArray<readonly [RegExp, RegExp]> = [
     /bandit|raider|brigand|thug|outlaw|pirate|robber|gang|marauder/iu,
   ],
   [/^(?:cultist|priest|zealot|acolyte|fanatic|worshipper)$/u, /cult|priest|acolyte|zealot|fanatic/iu],
-  [/^(?:guard|soldier|watchman|sentry|mercenary|warrior|knight)$/u, /guard|soldier|mercenary|warrior|veteran|knight/iu],
+  [
+    /^(?:guard|soldier|watchman|sentry|mercenary|warrior|knight)$/u,
+    /\bguards?\b|soldier|mercenary|warrior|veteran|knight/iu,
+  ],
   [/^(?:wolf|hound|dog|jackal)$/u, /wolf|hound|\bdog\b|jackal/iu],
   [/^(?:rat|vermin)$/u, /\brats?\b|vermin/iu],
   [/^(?:spider|crawler)$/u, /spider/iu],
@@ -146,7 +149,14 @@ const LIKE: ReadonlyArray<readonly [RegExp, RegExp]> = [
 
 /** The kinds of the story that are people, and what a bestiary calls ordinary ones. */
 const PEOPLE = /bandit|raider|priest|guard|mage/u;
-const ORDINARY = /thug|guard|bandit|raider|gangster|soldier|watchm|cultist|robber|outlaw|hunter|enforcer|human/iu;
+const ORDINARY =
+  /\b(?:thug|guard|bandit|raider|gangster|soldier|watchm[ae]n|cultist|robber|outlaw|hunter|enforcer|scout|human)s?\b/iu;
+/** What a bestiary files under people's words and is none: a Guardian Naga stood in for every bandit of a D&D game. */
+const NO_PERSON =
+  /beast|animal|undead|construct|robot|monstro|dragon|fiend|demon|devil|giant|plant|ooze|aberration|elemental|fey|celestial|swarm|spirit/iu;
+/** Words of a story for a person by what they do or carry ("the knife-man", "two pickets"), with no name at all. */
+const TOLD_PERSON =
+  /^(?:\p{L}*(?:man|woman|keeper|bow)|people|watch|picket|sergeant|captain|lieutenant|chief|leader|boss|rider|archer|gunner|shooter|sniper|scout|lookout|enforcer|agent|officer|cop|driver|worker|servant|hunter|boy|girl|kid)$/u;
 
 /** The people of a bestiary who can stand in for a person the story names ("Vance the Red"), whom it has no entry for. None for a beast or a ghost. */
 export function toldFoeStandIns<T extends { label: string; type?: string }>(
@@ -154,8 +164,11 @@ export function toldFoeStandIns<T extends { label: string; type?: string }>(
   creatures: readonly T[],
 ): T[] {
   const kinds = toldFoeWords(name).flatMap((word) => LIKE.filter(([said]) => said.test(word)));
-  if (kinds.length ? !kinds.some(([, like]) => PEOPLE.test(like.source)) : !/^\p{Lu}/u.test(name)) return [];
-  const plain = creatures.filter((one) => ORDINARY.test(one.label));
+  const person = kinds.length
+    ? kinds.some(([, like]) => PEOPLE.test(like.source))
+    : /^\p{Lu}/u.test(name) || toldFoeWords(name).some((word) => TOLD_PERSON.test(word));
+  if (!person) return [];
+  const plain = creatures.filter((one) => ORDINARY.test(one.label) && !NO_PERSON.test(one.type ?? ""));
   return plain.length ? plain : creatures.filter((one) => /^(?:human|humanoid|person)$/iu.test(one.type ?? ""));
 }
 

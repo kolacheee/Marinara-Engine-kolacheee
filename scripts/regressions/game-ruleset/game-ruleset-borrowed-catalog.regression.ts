@@ -93,7 +93,8 @@ try {
   assert.ok(replaced.ok);
   assert.equal(replaced.entries.length, lenderCreatures.entries.length);
   assert.equal(replaced.entries.find((entry) => entry.id === "thorn-lurker")?.label, "Briar Hag");
-  // A creature that names what the borrower lacks is left out, and named; the rest still come.
+  // A creature that names what the borrower lacks goes without that part, and is named; one that cannot do without it
+  // (a tier of the lender's) is left out. The rest still come.
   const odd = JSON.parse(JSON.stringify(lenderCreatures.entries[2]));
   odd.id = "dread-piper";
   // The grave piper's song puts on "frightened"; this one a condition nobody declares.
@@ -102,12 +103,21 @@ try {
     definition,
     "creatures",
     lenderCreatures,
-    lenderFile([...lenderCreatures.entries, JSON.parse(text)]),
+    lenderFile([
+      ...lenderCreatures.entries,
+      { ...JSON.parse(text), creature: { ...JSON.parse(text).creature, checks: { might: 3, basket_weaving: 9 } } },
+      { ...odd, id: "nobody", creature: { ...odd.creature, tier: "cr_unheard_of" } },
+    ]),
   );
   assert.ok(withOdd.ok, withOdd.ok ? "" : withOdd.issues.join("; "));
-  assert.equal(withOdd.entries.length, lenderCreatures.entries.length + 1);
+  assert.equal(withOdd.entries.length, lenderCreatures.entries.length + 2);
   assert.equal(withOdd.dropped.length, 1);
-  assert.match(withOdd.dropped[0]!, /^dread-piper \(.*dread_song/);
+  assert.match(withOdd.dropped[0]!, /^nobody \(.*cr_unheard_of/);
+  assert.equal(withOdd.trimmed.length, 1);
+  assert.match(withOdd.trimmed[0]!, /^dread-piper \(.*dread_song/);
+  const piper = withOdd.entries.find((entry) => entry.id === "dread-piper")!.creature!;
+  assert.deepEqual(piper.checks, { might: 3 }, "a skill the borrower has no word for goes, the others stay");
+  assert.ok(piper.actions!.length > 0 && !JSON.stringify(piper).includes("dread_song"));
   // A sheet written in the lender's ids reads in the borrower's: a field left out, tiers renamed.
   const renamed = (sheet: unknown) =>
     parseBorrowedRulesetCatalog(

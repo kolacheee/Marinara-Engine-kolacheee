@@ -26,6 +26,7 @@ import { belowOf } from './below.js';
 import { dressed, sarcophagus } from '../dungeon3d/props-fine.js';
 import { crystalGeo, forge, paint } from '../dungeon3d/forge.js';
 import { boardPackCell } from '@marinara-engine/shared';
+import { framePace } from '../frame-pace.ts';
 
 /** How high one level of raised ground stands, in cells (the board's squares are lifted the same). */
 export const BOARD3D_LIFT = .7;   // (the owner 12-21: steps 75% taller, with cliff faces, so height reads from the board's camera)
@@ -973,7 +974,14 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     for (const f of wanted ?? []) { if (f.down || f.hidden) continue; for (let j = 0; j < (f.span ?? 1); j++) for (let i = 0; i < (f.span ?? 1); i++) { let x = f.x + i, y = f.y + j, h = src.height, w = src.width;
       for (let k = 0; k < (((src.turn | 0) % 4) + 4) % 4; k++) { [x, y] = [h - 1 - y, x]; [w, h] = [h, w]; } taken.add(x + ',' + y); } } return taken; };
   let raf = 0, clock = 0, last = performance.now();
-  const frame = (now) => { raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); last = now; draw(dt); };
+  // on a slow machine the board gives up its finish first, then its sharpness, then its shadows (and a scene that is
+  // still slow leaves frames out: an enemy's turn took ten seconds and more where a browser draws without a graphics chip)
+  const pace = opts.full ? null : framePace((step) => { if (step === 1 && composer) { composer.dispose?.(); composer = null; return true; }
+    if (step <= 2) { renderer.setPixelRatio(Math.min(1, renderer.getPixelRatio())); if (L) layout(L); return true; }
+    if (step === 3) { sun.castShadow = false; renderer.setPixelRatio(.66); if (L) layout(L); } return false; });
+  const frame = (now) => { raf = requestAnimationFrame(frame); if (pace && !pace.due(now)) return;
+    // the fight's clock keeps its pace on slow frames: a blow takes as long as it takes, in fewer pictures
+    let left = Math.min(1, Math.max(0, now - last) / 1000); last = now; for (; left > .05; left -= .05) { clock += .05; fighters?.step(.05); } draw(left); };
   const draw = (dt) => { clock += dt;
     if (!L || !built) return; if (built.userData.covers) { const at = inCover(); for (const [p, cell] of built.userData.covers) { const to = at?.has(cell) ? .42 : 1; if (p.scale.y !== to) p.scale.y = Math.abs(p.scale.y - to) < .01 ? to : p.scale.y + (to - p.scale.y) * Math.min(1, dt * 7); } }
     built.lamps?.forEach((l, i) => { l.intensity = l.userData.base * (.86 + .1 * Math.sin(clock * 9 + i * 1.7) + .04 * Math.sin(clock * 23 + i)); });
@@ -992,7 +1000,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
   raf = requestAnimationFrame(frame);
   return {
     layout,
-    update: (b) => { if (!disposed) { taken = null; lastB = turned(b); build3d(lastB); lay(); } },
+    update: (b) => { if (!disposed) { pace?.settle(); taken = null; lastB = turned(b); build3d(lastB); lay(); } },
     /** Rebuild with some of the last board's fields changed (weather, place): for tests and previews. */
     rebuild: (patch) => { if (!disposed && lastB) { lastB = turned({ ...lastB.src, ...patch }); build3d(lastB); lay(); } },
     /** The fighters as 3D figures (see fighters.js set). figure(id): whether one stands for somebody. */

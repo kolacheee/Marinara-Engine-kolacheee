@@ -106,13 +106,15 @@ function meant(party: NarratedParty, foe: ToldFoe): WorldWildCreature | undefine
     foe.name,
     party.creatures.filter((one) => !one.boss),
   );
-  return worldRulesetPack({
+  const pack = worldRulesetPack({
     definition: party.definition,
     living,
     level: worldWildLevels(party.definition)[0],
     partySize: party.cards.length,
     random: marinaraRandom(`told:${foe.name.toLowerCase()}`),
-  })?.pick;
+  });
+  // Nobody of the bestiary is an ordinary person: no moves are better than those of something else.
+  return pack?.beyond ? undefined : pack?.pick;
 }
 
 const nameKey = (name: string) => name.trim().toLowerCase();
@@ -238,7 +240,7 @@ export async function narratedFoesText(
   const fight = narratedFightNow(replies);
   if (!fight) return "";
   try {
-    const [bestiary, sheets] = [await gameRulesetBestiary(meta), await loadGameRulesetSheetContext(db, chatId)];
+    const [bestiary, sheets] = [await gameRulesetBestiary(meta, true), await loadGameRulesetSheetContext(db, chatId)];
     if (!bestiary?.creatures.length || !sheets) return "";
     const { definition, packageId } = bestiary;
     const away = new Set((sheets.away ?? []).map(nameKey));

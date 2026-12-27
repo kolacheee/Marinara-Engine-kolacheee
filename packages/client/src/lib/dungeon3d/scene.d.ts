@@ -75,6 +75,8 @@ export interface Dungeon3dOptions {
   people?: readonly Dungeon3dPerson[];
   things?: readonly Dungeon3dThing[];
   low?: boolean;
+  /** Draw everything whatever the machine: for films and pictures. */
+  full?: boolean;
   zoom?: number;
   /** How far south of the party the view aims (units), so the party stands higher on screen. */
   lift?: number;

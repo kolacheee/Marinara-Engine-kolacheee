@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import type { DungeonMap, TilePack } from "@marinara-engine/shared";
 import type { Dungeon3dApi, Dungeon3dPerson, Dungeon3dSite, Dungeon3dThing } from "../../lib/dungeon3d/scene";
 import { usePartyWalkers } from "./PartySpriteArt";
-import { weakDevice } from "../../lib/weak-device";
+import { wantsFullDetail, weakDevice } from "../../lib/weak-device";
 
 export function Dungeon3dView({
   map,
@@ -80,6 +80,7 @@ export function Dungeon3dView({
           partySheets: live.current.partySheets,
           things: live.current.things,
           low: weak,
+          full: wantsFullDetail(),
           // a little further out than the walk demo, the party above the narration panel
           zoom: 1.3,
           lift: 1.6,
