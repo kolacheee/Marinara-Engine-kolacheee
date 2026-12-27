@@ -16216,6 +16216,7 @@ function GameSurfaceComponent({
                       !diceRollResult && pendingSkillChecks[0] ? (
                         <GameSkillCheckResult
                           result={pendingSkillChecks[0]}
+                          playerName={personaInfo?.name}
                           onDismiss={() => setPendingSkillChecks((pending) => pending.slice(1))}
                         />
                       ) : undefined;

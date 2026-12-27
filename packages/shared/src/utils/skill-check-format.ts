@@ -103,7 +103,13 @@ export function formatSkillCheckResultSummary(result: SkillCheckResult): string 
     ? ` ${result.dark} ${result.darkLabel ?? "dark"} ${result.dark === 1 ? "die" : "dice"} (the last ${result.dark === 1 ? "one" : result.dark})${result.darkHighest ? `; a ${result.darkLabel ?? "dark"} die rolled highest` : ""}.`
     : "";
   // A roll at most a target (1.139) says so, because "DC 45" would read as needing 45 or more.
-  const needed = result.against === "at-most" ? `at most ${result.dc}` : `DC ${result.dc}`;
+  // A pool counts successes, and "DC 1" beside its dice reads as a number to roll.
+  const needed =
+    result.against === "at-most"
+      ? `at most ${result.dc}`
+      : result.resolution === "successes"
+        ? `${result.dc} ${result.dc === 1 ? "success" : "successes"} needed`
+        : `DC ${result.dc}`;
   // Two named dice (1.821), said only where the record carries them.
   const duality = result.duality
     ? result.duality === "tie"

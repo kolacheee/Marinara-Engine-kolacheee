@@ -6,9 +6,11 @@ import { AnimatedSkillCheckResult } from "../dice/AnimatedSkillCheckResult";
 interface GameSkillCheckResultProps {
   result: SkillCheckResult;
   onDismiss: () => void;
+  /** Whose roll it is when the result names nobody: only the player's own checks leave the name out. */
+  playerName?: string;
 }
 
-export function GameSkillCheckResult({ result, onDismiss }: GameSkillCheckResultProps) {
+export function GameSkillCheckResult({ result, onDismiss, playerName }: GameSkillCheckResultProps) {
   const [animate, setAnimate] = useState(false);
 
   useEffect(() => {
@@ -28,7 +30,12 @@ export function GameSkillCheckResult({ result, onDismiss }: GameSkillCheckResult
         animate ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0",
       )}
     >
-      <AnimatedSkillCheckResult result={result} animate onDismiss={onDismiss} className="skill-check-roll--game" />
+      <AnimatedSkillCheckResult
+        result={result.who || !playerName ? result : { ...result, who: playerName }}
+        animate
+        onDismiss={onDismiss}
+        className="skill-check-roll--game"
+      />
     </div>
   );
 }

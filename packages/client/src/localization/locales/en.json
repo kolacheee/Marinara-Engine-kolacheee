@@ -5273,7 +5273,7 @@
   "game.combat.ruleset.board.levels": "{{count}} levels",
   "game.combat.ruleset.board.light.dark": "In darkness.",
   "game.combat.ruleset.board.light.dim": "In dim light.",
-  "game.combat.ruleset.board.light.sunlight": "In sunlight.",
+  "game.combat.ruleset.board.light.sunlight": "In daylight (counts as sunlight).",
   "game.combat.ruleset.board.mount": "Mount {{name}}",
   "game.combat.ruleset.board.movementCost": "Costs {{amount}}",
   "game.combat.ruleset.board.movementLeft": "Movement {{amount}}",
