@@ -177,6 +177,7 @@ export class RulesetCyaProvider implements CyaProvider {
     data.leans = data.leans?.filter((lean) => lean.until !== "turn");
     if (data.lost) {
       data.lost -= 1;
+      data.satOut = state.round;
       ctx.log({ actor: unit.id, code: "loses_turn", tone: "plain" });
       return null;
     }
@@ -1179,7 +1180,19 @@ export class RulesetCyaProvider implements CyaProvider {
     // Nothing left but to take it is nothing to ask either.
     if (!options.some((one) => one.value >= 0 || one.id.includes("~")) && !this.cya.concede) return;
     if (!options.length) return;
-    const best = [...options].sort((a, b) => b.value - a.value)[0]!.id;
+    // An answer that costs the next turn is for somebody badly hurt who has not just sat one out, or whose turn is gone
+    // already (Sonnet Call of Cthulhu playtest, 2026-12-27: a ghoul dived for cover six rounds long and never struck).
+    const costly = new Set(
+      this.cya.answers.filter((one) => one.always?.some((effect) => effect.loses)).map((one) => one.id),
+    );
+    const dives =
+      !!data.lost ||
+      (this.fighters.part(target) < 0.5 && ctx.state.round - (data.satOut ?? Number.NEGATIVE_INFINITY) > 1);
+    const best = [...options].sort(
+      (a, b) =>
+        Number(!dives && costly.has(a.id.split("~")[0]!)) - Number(!dives && costly.has(b.id.split("~")[0]!)) ||
+        b.value - a.value,
+    )[0]!.id;
     if (this.cya.concede && target.side === "party")
       options.push({
         id: "concede",
@@ -1830,7 +1843,8 @@ export class RulesetCyaProvider implements CyaProvider {
           tone: "plain",
         });
       }
-      if (effect.loses && !unit.out) fighterData(unit).lost = add(fighterData(unit).lost, 1);
+      // The next turn is lost once, however many shots were dived from before it.
+      if (effect.loses && !unit.out) fighterData(unit).lost = 1;
       if (effect.steady && (unit.out === "dying" || unit.out === "down")) {
         fighterData(unit).steady = true;
         ctx.log({ actor: unit.id, code: "steady", tone: "good" });
@@ -1947,7 +1961,7 @@ export class RulesetCyaProvider implements CyaProvider {
     if (amount <= 0) {
       ctx.log({
         actor: unit.id,
-        code: kept || no || half ? "armored" : "unhurt",
+        code: kept && !no && !half ? "armor_held" : kept || no || half ? "armored" : "unhurt",
         ...(kept ? { values: { armor: kept } } : {}),
       });
       return;

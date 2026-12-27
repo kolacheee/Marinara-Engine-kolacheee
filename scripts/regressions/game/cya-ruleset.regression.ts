@@ -896,7 +896,7 @@ const sum = (): Doc => ({
     for (const entry of end.log) if (entry.actor === "foe1") seen.add(entry.code ?? "");
   }
   assert.ok(own, "an aspect kept in a field can be invoked");
-  assert.ok(seen.has("armored") && !seen.has("harm"), [...seen].join(" "));
+  assert.ok(seen.has("armor_held") && !seen.has("harm"), [...seen].join(" "));
   // A rest that puts a counter back to its start never takes any away when it is told so.
   const build = defaultRulesetSheetBuild(definition);
   const fate = (from: number) => {

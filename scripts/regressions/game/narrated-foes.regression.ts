@@ -83,6 +83,8 @@ assert.equal(likely.length, 2, "every foe is weighed, not only the one whose tur
 for (const foe of likely) {
   assert.ok(foe.moves.length >= 1 && foe.moves.length <= 3);
   assert.match(foe.moves[0]!, /at (?:Ada|Bo)/u);
+  // the dice of the move are thrown for the Game Master, one by one for several of a kind
+  assert.match(foe.moves[0]!, /\[dice thrown: .*(?:hurt|missed|did not hurt) /u);
 }
 assert.deepEqual(narratedFoesLikely(fight, party), likely, "asked again, it says the same");
 const text = narratedFoesPromptText(likely);

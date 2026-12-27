@@ -64,6 +64,7 @@ import {
   worldRoadTo,
   worldLandEntered,
   worldLandNamed,
+  worldOutDays,
   worldWildSpot,
   worldPlaceReach,
   WORLD_ROAM_MAX_STEPS,
@@ -1541,6 +1542,8 @@ export function createOverworld(db: DB) {
     days: number,
     /** The road the reply told before a halt on it (worldRoadTold). */
     road = placeName,
+    /** Every place the reply's own tags name, in order. */
+    names: readonly string[] = [],
   ): Promise<void> {
     const chat = await createChatsStorage(db).getById(chatId);
     if (!chat) return;
@@ -1572,8 +1575,17 @@ export function createOverworld(db: DB) {
     // Out into land the world has no place in: from the settlement only, since whoever is out there already stays put.
     const stood = !land && !to && !at ? world.world.places.find((place) => place.id === here) : undefined;
     const wild =
-      stood && !worldAddedPlace(world, present, placeName) ? worldWildSpot(world, stood.at, placeName, days) : null;
-    if (!to && !wild && !entered) return;
+      stood && !worldAddedPlace(world, present, placeName)
+        ? worldWildSpot(world, stood.at, placeName, worldOutDays(days, names))
+        : null;
+    if (!to && !wild && !entered) {
+      // Out in the land already: the party stays on its spot, and the spot takes the name of where it now is.
+      if (at && meta.gameWorldAt && !worldAddedPlace(world, present, placeName))
+        await createChatsStorage(db).patchMetadata(chatId, (fresh) =>
+          fresh.gameWorldAt ? { gameWorldAt: { ...(fresh.gameWorldAt as object), place: placeName } } : {},
+        );
+      return;
+    }
     // (the town's own streets stay on the screen otherwise, though the story has left them)
     if (meta.gameWorldView === "town")
       await createChatsStorage(db).patchMetadata(chatId, () => ({ gameWorldView: "overworld" }));

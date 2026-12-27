@@ -6746,6 +6746,7 @@
   "game.cya.log.answered": "{{action}}: {{target}} wins.",
   "game.cya.log.answers": "{{actor}} responds with {{answer}}.",
   "game.cya.log.armored": "{{actor}}'s armor absorbs all of it.",
+  "game.cya.log.armorHeld": "{{actor}}'s armor stops all {{armor}} damage.",
   "game.cya.log.back": "{{actor}} is back on their feet.",
   "game.cya.log.below": "{{actor}} is {{by}} below zero.",
   "game.cya.log.bout": "{{actor}} breaks down: {{bout}}.",

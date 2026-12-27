@@ -67,6 +67,8 @@ export interface CyaFighterData {
   phased?: true;
   /** Turns that are lost. */
   lost?: number;
+  /** The round it last sat out a turn it had lost. */
+  satOut?: number;
   /** Times each action or move was done. */
   done?: Record<string, number>;
   /** Shots left and weapons that jammed. */

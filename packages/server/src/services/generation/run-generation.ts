@@ -387,6 +387,7 @@ import {
   isRoleplayCommandEnabled,
   isRoleplayCommandAllowed,
   getRoleplayCommandActivity,
+  answeredGamePlaces,
   applyGameInventoryTags,
   rulesetCombatRoller,
   dropForgedStorySources,
@@ -13656,6 +13657,7 @@ export function createGenerationRunner(
                   turnPlace.name,
                   turnClockDays || turnPassed() / (24 * 60),
                   worldRoadTold(turnWorld.world, fullResponse),
+                  answeredGamePlaces([fullResponse]).flatMap(({ place }) => place.name ?? []),
                 );
               if (chatMode === "game" && turnWorld && turnPlace?.name)
                 await createOverworld(db).overworldMapArrives(input.chatId, turnPlace.name, turnWorld);

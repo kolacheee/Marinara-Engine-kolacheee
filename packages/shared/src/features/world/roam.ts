@@ -108,9 +108,15 @@ const OUT_THERE =
   /^(?:the |an? )?(?:[\w'’-]+ ){0,2}(?:road|track|trail|path|way) (?:to|toward|towards|into|through|out|north|south|east|west)\b|\b(?:woods?|forest|jungle|thicket|marsh|swamp|bog|fens?|moors?|heath|hills|foothills|mountains|dunes|desert|wastes?|wilds|wilderness|scrub|scrubland|brush|bush|outback|badlands|plains?|prairie|steppes?|savannah?|grasslands?|tundra|countryside)$/iu;
 /** What stands out in the land with no town round it: a farm, a mine, the mill on the River Road. */
 const OUT_SITE =
-  /\b(?:farm|farmstead|farmhouse|homestead|ranch|mine|mines|quarry|camp|campsite|encampment|caves?|cavern|barrow|cairn|ford|crossroads|clearing|glade|grove|hollow|gorge|ravine|canyon|pass|riverbank|shore|battlefield|waystation)$|\b(?:on|along|off|beside|by) the (?:[\w'’-]+ ){0,2}(?:road|track|trail|highway)$/iu;
+  /\b(?:farm|farmstead|farmhouse|homestead|ranch|mine|mines|quarry|camp|campsite|encampment|caves?|cavern|barrow|cairn|ford|crossroads|clearing|glade|grove|hollow|gorge|ravine|canyon|pass|riverbank|shore|battlefield|waystation|watchtower|outpost|lighthouse|milestone|ruins|standing stones)$|^(?:the |an? )?ruined |\b(?:on|along|off|beside|by) the (?:[\w'’-]+ ){0,2}(?:road|track|trail|highway)$/iu;
 /** How much of a day a walk out to such a place takes at the least: half an hour. */
 const OUT_SITE_DAYS = 0.02;
+/** Whether a place's name says by itself that it lies outside every settlement: a road out, a wood, a moor. */
+export const worldOutThere = (name: string): boolean => OUT_THERE.test(name.trim());
+/** The time a walk out took as the reply's place tags tell it: "The road to the milestone" and then "The Fox Ford" are
+ *  out of town though the reply wrote no hours (Sonnet D&D playtest, 2026-12-27: the card stayed on the capital). */
+export const worldOutDays = (days: number, told: readonly string[]): number =>
+  told.some(worldOutThere) ? Math.max(days, OUT_SITE_DAYS) : days;
 const LAND_WORDS: ReadonlyArray<[RegExp, RegExp]> = [
   [/wood|forest|jungle|thicket/iu, /forest|jungle/u],
   [/marsh|swamp|bog|fen/iu, /marsh|swamp/u],

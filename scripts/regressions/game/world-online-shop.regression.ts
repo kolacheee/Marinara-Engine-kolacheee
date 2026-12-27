@@ -146,7 +146,26 @@ try {
     await overworld.overworldTripTold(chatId, "Mile Nine Diner", 0.1);
     assert.equal((await meta()).gameWorldAt, null);
     await overworld.overworldTripTold(chatId, "Mile Nine Diner", 0.1, `The road to ${to.name}`);
-    assert.equal((await meta()).gameWorldAt.place, "Mile Nine Diner");
+    const stands = (await meta()).gameWorldAt;
+    assert.equal(stands.place, "Mile Nine Diner");
+    await chats.createMessage({
+      chatId,
+      role: "assistant",
+      characterId: null,
+      content: `On the way. [place: name="Mile Nine Diner" result="ok"] [place: name="The Ruined Watchtower" result="ok"]`,
+    });
+    // out there already, the next place told is where that spot now is, without a new walk
+    await overworld.overworldTripTold(chatId, "The Ruined Watchtower", 0);
+    assert.deepEqual((await meta()).gameWorldAt, { ...stands, place: "The Ruined Watchtower" });
+    // a road and a ford told together lie out of town though no hours were written (Sonnet D&D playtest, 2026-12-27)
+    await chats.patchMetadata(chatId, { gameWorldAt: null });
+    await overworld.overworldTripTold(chatId, "The Fox Ford", 0);
+    assert.equal((await meta()).gameWorldAt, null);
+    await overworld.overworldTripTold(chatId, "The Fox Ford", 0, undefined, [
+      "The road to the fox milestone",
+      "The Fox Ford",
+    ]);
+    assert.equal((await meta()).gameWorldAt.place, "The Fox Ford");
   }
 } finally {
   await closeDB();

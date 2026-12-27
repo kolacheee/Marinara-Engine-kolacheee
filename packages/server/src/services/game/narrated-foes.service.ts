@@ -1,13 +1,16 @@
 // What the foes of a fight told in the story are likely to do next: the list the Game Master of a Tactical boss fight
 // gets, for a fight with no battle screen (the owner, 2026-12-27). The fight as told is set up on the side, with the
 // party as their sheets stand and the foes the Game Master named, and the Engine's own tactics say what each would do.
-// Nothing of it is kept, and nothing is rolled: the Game Master tells the fight.
+// Nothing of it is kept: the Game Master tells the fight, with the dice of each foe's next move thrown beforehand.
 import {
   activeGamePartyCards,
+  applyRulesetCombatChoice,
+  RULESET_PASS_OPTION,
   createRulesetCya,
   marinaraRandom,
   normalizeGameDifficulty,
   rulesetCatalogIdsForBuild,
+  rulesetFightTold,
   readToldFoes,
   toldFoeCreature,
   toldFoeOne,
@@ -35,6 +38,8 @@ import { createRulesetFight, rankRulesetChoices, rulesetSuggestionReason } from 
 /** How many kinds of foe are listed, and how many things each may do. */
 const KINDS = 5;
 const MOVES = 3;
+/** How many of a kind have their dice thrown one by one. */
+const THROWN = 4;
 
 export interface NarratedFight {
   foes: Array<ToldFoe & { left: number }>;
@@ -143,7 +148,15 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
           },
         ]
       : [];
-  const { definition } = party;
+  // Here a move is thrown as soon as it is chosen, also where a fight on the screen has everybody declare first.
+  const { initiative } = party.definition.combat ?? {};
+  const definition: RulesetDefinition =
+    party.definition.combat && initiative?.declares
+      ? {
+          ...party.definition,
+          combat: { ...party.definition.combat, initiative: { ...initiative, declares: undefined } },
+        }
+      : party.definition;
   if (!definition.combat && definition.cya) {
     const cards = party.cards.map((card, at) => ({
       ...members[at]!,
@@ -226,8 +239,36 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
       // (a story has no squares to walk to)
       const why = rulesetSuggestionReason(encounter, candidate, parts).replace(/(?:; )?after walking to \S+$/u, "");
       const at = (choice.targetIds ?? []).filter((id) => id !== of.id).map(nameOf);
+      // The dice of that move, thrown now: a Game Master with no numbers made them up, or had a foe hurt somebody without
+      // a roll (Sonnet D&D playtest, 2026-12-27). The same page always throws the same. A move that only makes a choice
+      // for later, or waits on an answer, has nothing to say yet.
+      const thrown = Array.from({ length: Math.min(THROWN, Math.max(1, of.foe.count ?? 1)) }, (_, copy) => {
+        const random = marinaraRandom(`told:${fight.round}:${fight.page.length}:${of.id}:${option.id}:${copy}`);
+        try {
+          const roller = (sides: number) => 1 + Math.floor(random() * sides);
+          let { state: after, events } = applyRulesetCombatChoice(definition, encounter, choice, roller);
+          // Nobody is here to answer it: every question the blow asks is let go by.
+          for (let asked = 0; after.window && asked < 12; asked++) {
+            const pass = {
+              actorId: after.window.waiting[0]!,
+              optionId: RULESET_PASS_OPTION,
+              targetIds: [],
+              window: after.window.id,
+            };
+            const next = applyRulesetCombatChoice(definition, after, pass, roller);
+            after = next.state;
+            events = [...events, ...next.events];
+          }
+          return rulesetFightTold(events, nameOf)
+            .join(" ")
+            .replace(/^Round \d+: |\.$/gu, "");
+        } catch (error) {
+          logger.debug(error, "[game/narrated] A foe's move could not be thrown");
+          return "";
+        }
+      }).filter(Boolean);
       moves.push(
-        `${option.label}${at.length ? ` at ${at.join(", ")}` : ""}${!why || why === "this is the best remaining option" ? "" : ` (${why})`}`,
+        `${option.label}${at.length ? ` at ${at.join(", ")}` : ""}${!why || why === "this is the best remaining option" ? "" : ` (${why})`}${thrown.length ? ` [dice thrown: ${thrown.map((each, copy) => (thrown.length > 1 ? `#${copy + 1} ${each}` : each)).join(" / ")}]` : ""}`,
       );
     }
     const defense =
@@ -349,6 +390,11 @@ export function narratedFoesPromptText(likely: readonly Likely[]): string {
           one.creature.toLowerCase() === one.name.toLowerCase() ? "" : ` (${one.creature})`
         }${one.defense !== undefined ? `, defense ${one.defense}` : ""}: ${one.moves.map((move, at) => `${at + 1}. ${move}`).join("; ")}.`,
     ),
+    ...(likely.some((one) => one.moves.some((move) => move.includes("[dice thrown: ")))
+      ? [
+          `Where a move says "dice thrown", the Engine has already rolled it for this reply: if the foe does that, tell exactly that result (who was hit or missed), and use the number in brackets as the damage in the sheet command. Never let a foe hurt somebody whom those dice missed, and never roll for a foe again.`,
+        ]
+      : []),
     "Have each foe that can still fight do one of these in this reply, or something else where the story gives it a better reason. Several of a kind need not all do the same. Tell it as part of the scene, never as a list or in these words.",
   ].join("\n");
 }
