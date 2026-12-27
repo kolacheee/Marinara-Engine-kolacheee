@@ -431,6 +431,31 @@ try {
     assert.equal(new Set(three.enemies.map((one) => one.name)).size, three.enemies.length, "no name twice");
     assert.equal(new Set(three.enemies.map((one) => one.id)).size, three.enemies.length);
     assert.equal(three.enemies[0]!.id, "a");
+    // A band too large for the party is still that band: as many as it can face, the rest left to the story.
+    const band = rulesetBudgetStandIns(
+      definition,
+      bestiary,
+      Array.from({ length: 30 }, (_, at) => ({ id: `s${at}`, name: `Skeleton ${at + 1}`, creature: "Skeleton" })),
+      party,
+    );
+    assert.ok(band.enemies.length > 1 && band.enemies.length < 30, String(band.enemies.length));
+    assert.ok(band.enemies.every((one) => one.creature === "Skeleton"));
+    assert.match(band.lines[0]!, /^30 Skeleton are too many for this party .* fight now\./u);
+    // Somebody with a name of their own is still who the story said, with lesser numbers.
+    const everyday = structuredClone(definition);
+    everyday.combat!.creatureTypes = { types: [{ id: "undead", label: "Undead" }], default: "undead" };
+    const person = rulesetBudgetStandIns(
+      everyday,
+      bestiary,
+      [{ id: "e1", name: "Aldous Morrow", creature: "Lich", boss: true }],
+      party,
+    );
+    assert.deepEqual(
+      person.enemies.map((one) => [one.id, one.name, one.boss]),
+      [["e1", "Aldous Morrow", true]],
+    );
+    assert.notEqual(person.enemies[0]!.creature, "Lich");
+    assert.match(person.lines[0]!, /Aldous Morrow fights with the numbers of a /u);
     // One that fits, or one kept, comes as it is.
     const zombie = rulesetBudgetStandIns(definition, bestiary, [{ id: "z", name: "Zombie" }], party);
     assert.deepEqual(zombie.lines, []);

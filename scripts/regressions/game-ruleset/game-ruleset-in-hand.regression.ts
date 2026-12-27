@@ -28,6 +28,7 @@ import {
   rulesetCombatOptions,
   rulesetFightItemChanges,
   rulesetItemBook,
+  rulesetReadyWeapon,
   rulesetSheetItems,
   type DirectedCombatView,
   type DirectedCommand,
@@ -165,6 +166,19 @@ try {
       .filter((one) => one.equipped)
       .map((one) => one.id)
       .sort();
+
+  // Nothing in hand as the fight begins: the best weapon carried is readied for nothing, and one in hand stays there.
+  {
+    const bare = directed([stack("axe", "Hand axe", "hand-axe"), stack("bow", "Bow", "hunting-bow")]).rulesetFight!
+      .encounter;
+    const ada = bare.combatants.find((one) => one.id === "ada")!;
+    const before = ada.actions.filter((one) => one.id.startsWith("item:")).length;
+    const name = rulesetReadyWeapon(ember, ada);
+    assert.ok(name, "something is taken in hand");
+    assert.ok(ada.actions.filter((one) => one.id.startsWith("item:")).length > before, "it is on the menu");
+    assert.equal(ada.flags.pickedUp, undefined, "the turn's free interaction is still theirs");
+    assert.equal(rulesetReadyWeapon(ember, ada), undefined, "once");
+  }
   const command = (state: ReturnType<typeof directed>, sent: DirectedCommand) =>
     commandRulesetCombatDirector(ember, state, sent);
   const refused = (state: ReturnType<typeof directed>, sent: DirectedCommand, code: string, error?: string) => {

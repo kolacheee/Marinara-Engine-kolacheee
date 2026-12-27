@@ -10,6 +10,11 @@
 
 export const RULESET_FIGHT_NOTES = {
   // The party
+  weaponReady: "{{name}} begins this fight with {{weapon}} in hand.",
+  bandCut:
+    "{{count}} {{creature}} are too many for this party (worth {{worth}}, against its {{step}} budget of {{budget}}), so {{few}} of them fight now. Not in this fight: {{names}}.",
+  weakerNumbers:
+    "{{name}} as a {{creature}} is far too strong for this party (worth {{worth}}, against its {{step}} budget of {{budget}}), so {{name}} fights with the numbers of a {{foe}} instead.",
   standsIn: "{{name}} fights as {{standIn}}, the player's character.",
   noSheet: "{{name}} has no ruleset sheet and sits out the fight.",
   deadOut: "{{name}} is dead and sits out the fight.",

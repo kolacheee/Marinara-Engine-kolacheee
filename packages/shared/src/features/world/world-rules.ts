@@ -443,3 +443,10 @@ export function worldRulesText(rules: RulesetWorld, here: WorldRulesHere): strin
   }
   return lines.length ? [`<world_rules>`, ...lines, `</world_rules>`].join("\n") : "";
 }
+
+/** Who a night's sleep gives back what, by the ruleset: its `world.night`, else its own long rest for everybody. */
+export function rulesetNights(definition: RulesetDefinition): NonNullable<RulesetWorld["night"]> {
+  if (definition.world?.night) return definition.world.night;
+  const long = definition.rests?.find((rest) => /\b(?:long|full|extended) rest\b|\bnight['’]s\b/iu.test(rest.label));
+  return long ? [{ rest: long.id, label: long.label }] : [];
+}

@@ -282,6 +282,7 @@ import {
   rulesetActionItemIndex,
   rulesetChooseAmmo,
   rulesetDrawInHand,
+  rulesetReadyWeapon,
   rulesetInHand,
   rulesetCombatantFlying,
   withRulesetSheetEvaluationCache,
@@ -2262,6 +2263,11 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
       if (off.ok) one.sheet.live = off.live;
     }
   }
+  for (const one of encounter.combatants)
+    if (one.side === "party") {
+      const ready = rulesetReadyWeapon(definition, one);
+      if (ready) adjustments.push(`${one.name} begins this fight with ${ready} in hand.`);
+    }
   // A lair whose count comes before everybody's acts before the first turn (1.315).
   encounter = rulesetOpenLairWindow(definition, encounter);
   // Whom its side follows by the story: its fall shakes the rest as a stat block's

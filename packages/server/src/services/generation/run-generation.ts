@@ -77,7 +77,7 @@ import {
 } from "./conversation-emoji-vision.js";
 import { presentOf } from "../game/game-company.service.js";
 import { gameUnitPrompt, payGameService } from "../game/game-service.service.js";
-import { gameWorldRulesPrompt } from "../game/game-world-rules.service.js";
+import { gameWorldRulesPrompt, rulesetNightToldTags } from "../game/game-world-rules.service.js";
 import { collectGameHomeRent, gameHomePlayerName } from "../game/game-homes.service.js";
 import { storySalesMetadata, storySoldGoods } from "../game/story-sales.js";
 import { storyCastMetadata } from "../game/story-cast.js";
@@ -12210,6 +12210,13 @@ export function createGenerationRunner(
                   storyAsked?.sheet,
                   storyAsked?.body &&
                     storyBodySheetTags(storyAsked.body, sheetContext, (await turnStartRulesetLive()) ?? {}),
+                  chatMode === "game" &&
+                    rulesetNightToldTags(
+                      sheetContext.definition,
+                      sheetContext.cards,
+                      fullResponse,
+                      input.userMessage ?? "",
+                    ),
                 ]
                   .filter(Boolean)
                   .join(" ");

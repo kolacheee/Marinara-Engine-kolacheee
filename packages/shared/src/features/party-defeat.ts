@@ -104,6 +104,8 @@ export function partyDefeatLine(options: {
   yielded?: boolean;
   permadeath?: boolean;
   mindOf?: (name: string) => string | undefined;
+  /** The ruleset's own rest for a night, by its name, in a game on a ruleset: its sheets have no [mend:]. */
+  rest?: string;
 }): string {
   const victor = partyVictor(options.foes, options.mindOf);
   const fates = PARTY_DEFEAT_FATES[victor];
@@ -119,7 +121,7 @@ export function partyDefeatLine(options: {
       ? "They are prisoners now: say where they are held, by whom and what for."
       : `What could follow from these foes: ${fate}. Tell that, or another fate (capture, prison, ransom, robbery, a debt, a rescue, being left for dead) that follows better from who won, what they want and what the party was after.${fate === RESCUED ? "" : " Not a kind stranger who found them and carried them home."}`,
     'Make it cost something that can be won back: write what is taken with [inventory: action="remove" ...], never all they own, and know who has it.',
-    'Write the time that passed with [world: hours="N"] or [world: days="N"], where they are now with [place: name="..."] (for a hideout, a den or a prison to break out of room by room, [map: kind="dungeon" name="..."] instead), and [mend: who="party" amount="half"] if they were cared for or lay a night.',
+    `Write the time that passed with [world: hours="N"] or [world: days="N"], where they are now with [place: name="..."] (for a hideout, a den or a prison to break out of room by room, [map: kind="dungeon" name="..."] instead), and ${options.rest ? `[sheet: who="party" op="rest" rest="${options.rest}"]` : `[mend: who="party" amount="half"]`} if they were cared for or lay a night.`,
     PARTY_HELD_PROMPT,
     "Keep the main story going: the foes' side gets ahead by it, and the party learns something it did not know.",
     "End on the party awake with at least two ways forward to choose from (escape, bargain, wait, call for help). Do not play the way out for them.",

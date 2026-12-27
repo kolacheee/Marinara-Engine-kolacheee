@@ -72,6 +72,7 @@ import {
   marinaraEnemyFamilyByName,
   MARINARA_BESTIARY_SETTINGS,
   partyDefeatLine,
+  rulesetNights,
   marinaraGameWorldKit,
   omitCharacterTrackerFields,
   escapeRegExp,
@@ -13419,6 +13420,7 @@ function GameSurfaceComponent({
               before: lostFightsIn(messages.map((message) => message.content)),
               seed: activeChatId ?? "",
               yielded: summary.yielded,
+              rest: fought ? rulesetNights(fought.definition)[0]?.rest : undefined,
               permadeath: (chatMeta.gameSetupConfig as { permadeath?: boolean } | undefined)?.permadeath === true,
               mindOf: (name) =>
                 MARINARA_BESTIARY_SETTINGS.map((setting) => marinaraEnemyFamilyByName(name, setting)).find(Boolean)

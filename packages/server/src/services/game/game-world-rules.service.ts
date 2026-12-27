@@ -27,6 +27,7 @@ import {
   type GameWorld,
   type RulesetDefinition,
   type RulesetSheetOp,
+  rulesetNights,
   type RulesetWorld,
   type WorldActsPending,
   type WorldPresent,
@@ -40,6 +41,7 @@ import { rollDieSecurely } from "./dice-rng.js";
 import { parseMeta, updateLatestGameStateWithTrackerLocks } from "./game-chat-records.js";
 import { changeGameRulesetSheets } from "./game-item-use.service.js";
 import { GameRouteRefusal } from "./game-request-results.js";
+import { storyNightMends } from "./story-shift.js";
 import { gameFightOn, gameRosterPlace } from "./game-roster-place.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { loadRulesetRegistry, resolveGameRuleset } from "./ruleset-registry.service.js";
@@ -56,6 +58,33 @@ export async function gameWorldRules(
   return resolved.status === "ok" && resolved.definition.world
     ? { rules: resolved.definition.world, definition: resolved.definition }
     : null;
+}
+
+/**
+ * The rests a reply let pass without writing them down, as sheet commands: a night slept, whole days gone by, or eight
+ * hours and more told after a lost fight. (Sonnet D&D playtest, 2026-12-27: two days in a cellar after a defeat, and
+ * both prisoners began the next three fights with 1 hit point.) Empty when the reply rests somebody itself.
+ */
+export function rulesetNightToldTags(
+  definition: RulesetDefinition,
+  cards: ReadonlyArray<{ name: string; build: { fields: unknown } }>,
+  content: string,
+  asked = "",
+): string {
+  if (/\[sheet:[^\]]*\bop\s*=\s*"?rest\b/iu.test(content)) return "";
+  const lost = /^OUTCOME: DEFEAT\b/mu.test(asked);
+  const hours = [...content.matchAll(/\[world:[^\]]*\bhours\s*=\s*"?(\d+(?:\.\d+)?)/giu)].reduce(
+    (sum, [, count]) => sum + Number(count),
+    0,
+  );
+  if (!storyNightMends(content) && !(lost && hours >= 8)) return "";
+  const nights = rulesetNights(definition);
+  return cards
+    .flatMap((card) => {
+      const night = nights.find((each) => worldRuleFor(each.who, card.build.fields as Record<string, unknown>));
+      return night ? [`[sheet: who="${card.name}" op="rest" rest="${night.rest}"]`] : [];
+    })
+    .join(" ");
 }
 
 /** When the sun is up where the party is. */
@@ -147,9 +176,10 @@ export async function passGameWorldRules(db: DB, chatId: string): Promise<void> 
  *  (Sonnet Call of Cthulhu playtest, 2026-12-26: a companion hurt in a fight woke up exactly as hurt.) */
 export async function gameNightSlept(db: DB, chatId: string): Promise<string[]> {
   const chats = createChatsStorage(db);
-  const found = await gameWorldRules(parseMeta((await chats.getById(chatId))?.metadata));
-  const nights = found?.rules.night;
-  if (!nights) return [];
+  const meta = parseMeta((await chats.getById(chatId))?.metadata);
+  const resolved = meta.gameRuleset == null ? null : resolveGameRuleset(meta, await loadRulesetRegistry());
+  const nights = resolved?.status === "ok" ? rulesetNights(resolved.definition) : [];
+  if (!nights.length) return [];
   const slept: string[] = [];
   const done = await changeGameRulesetSheets(db, chatId, (card) => {
     const night = nights.find((each) => worldRuleFor(each.who, card.build.fields as Record<string, unknown>));

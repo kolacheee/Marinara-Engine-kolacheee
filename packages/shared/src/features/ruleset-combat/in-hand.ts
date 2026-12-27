@@ -24,6 +24,7 @@ import {
   rulesetItemOn,
   rulesetStackLeft,
 } from "./ammo.js";
+import { rulesetAverageDamage } from "./dice.js";
 import { rulesetSyncHeldItems } from "./encounter.js";
 import type { RulesetCombatAction, RulesetCombatant, RulesetCombatEvent } from "./types.js";
 
@@ -215,6 +216,42 @@ export function rulesetDrawInHand(
       stowed: plan.stow.map((at) => heldName(definition, items[at]!)),
     },
   };
+}
+
+/**
+ * A fighter who walks into a fight with no weapon in hand has the best one they carry in hand as it begins, and
+ * nothing is spent. (Sonnet D&D playtest, 2026-12-27: a ranger's longbow was on their back, and their first turn had
+ * no attack.) The fighter is changed in place; the weapon's name, or undefined where nothing changed.
+ */
+export function rulesetReadyWeapon(definition: RulesetDefinition, actor: RulesetCombatant): string | undefined {
+  const items = actor.sheet?.items ?? [];
+  if (items.some((held, index) => held.item.attack && wornNow(actor, index))) return undefined;
+  const hands = handSlots(items);
+  const blow = (one: RulesetCombatant, index?: number) =>
+    Math.max(
+      0,
+      ...one.actions
+        .filter((action) => action.kind === "attack" && action.damage)
+        .filter((action) => index === undefined || rulesetActionItemIndex(action) === index)
+        .filter((action) => !action.ammo || ammoStacks(one, action.ammo.tag).length > 0)
+        .map((action) => rulesetAverageDamage(action.damage!)),
+    );
+  let best: { index: number; harm: number; drawn: RulesetCombatant["drawn"] } | undefined;
+  items.forEach((held, index) => {
+    if (!held.item.attack || !carriedForHand(actor, index, hands)) return;
+    const plan = inHandPlan(definition, actor, index);
+    if ("blockedBy" in plan) return;
+    const tried = structuredClone(actor);
+    tried.drawn = { ...actor.drawn, [index]: true, ...Object.fromEntries(plan.stow.map((at) => [at, false])) };
+    rulesetSyncHeldItems(definition, tried);
+    const harm = blow(tried, index);
+    if (harm > (best?.harm ?? 0)) best = { index, harm, drawn: tried.drawn };
+  });
+  // Claws or a strike of their own that hit as hard stay as they are.
+  if (!best || best.harm <= blow(actor)) return undefined;
+  actor.drawn = best.drawn;
+  rulesetSyncHeldItems(definition, actor);
+  return heldName(definition, items[best.index]!);
 }
 
 /**

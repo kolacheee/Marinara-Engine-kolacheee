@@ -198,6 +198,23 @@ export function rulesetBudgetStandIns<
       for (const at of group) keepAs(at);
       return;
     }
+    const swap = (creatures: number, tier: string | undefined) =>
+      rulesetFightWorth(definition, [...others, ...Array.from({ length: creatures }, () => tier)], budget.members);
+    // A band too large for the party: as many of them as it can face, the rest left for the story.
+    if (group.length > 2) {
+      let few = group.length - 1;
+      while (few > 1 && swap(few, creature.tier) > allowed) few--;
+      if (few > 1) {
+        const bossFirst = [...group].sort((a, b) => Number(!!enemies[b]!.boss) - Number(!!enemies[a]!.boss));
+        const stay = new Set(bossFirst.slice(0, few));
+        for (const at of group) if (stay.has(at)) keepAs(at);
+        const out = group.filter((at) => !stay.has(at)).map((at) => enemies[at]!.name);
+        lines.push(
+          `${group.length} ${own.entry.label} are too many for this party (worth ${alone}, against its ${step} budget of ${allowed}), so ${few} of them fight now. Not in this fight: ${out.join(", ")}.`,
+        );
+        return;
+      }
+    }
     // Nearest kin first: the words its name shares with the other's, the rarer in the bestiary the
     // nearer (a Young Red Dragon's place went to a Young Black Dragon, not a
     // red wyrmling), then the most worth that fits.
@@ -217,13 +234,22 @@ export function rulesetBudgetStandIns<
     const kind = rulesetSaidCreatureType(definition, enemy.creatureType) ?? creature.type;
     const nearness = (label: string) =>
       [...words(label)].reduce((sum, word) => sum + (ownWords.has(word) ? 1 / (seen.get(word) ?? 1) : 0), 0);
+    // Somebody of the everyday kind with a name of their own (a bandit captain, never a dragon) is who the story said
+    // they are, with a lesser creature's numbers.
+    const person =
+      kind !== undefined &&
+      kind === definition.combat?.creatureTypes?.default &&
+      group.length === 1 &&
+      !!enemy.creature &&
+      nearness(enemy.name) === 0 &&
+      !findRulesetCreature(bestiary, enemy.name);
     let best: { catalogId: string; entry: RulesetCatalogEntry; count: number; worth: number; near: number } | undefined;
     for (const [catalogId, entries] of Object.entries(bestiary))
       for (const entry of entries) {
         const kin = entry.creature;
         if (!kin || entry === own.entry || worthOf(kin.tier) <= 0) continue;
         if (kind === undefined || kin.type !== kind) continue;
-        for (let count = 4; count >= 1; count--) {
+        for (let count = person ? 1 : 4; count >= 1; count--) {
           const worth = rulesetFightWorth(
             definition,
             [...others, ...Array.from({ length: count }, () => kin.tier)],
@@ -261,13 +287,19 @@ export function rulesetBudgetStandIns<
         ...unit,
         // Each takes the id of one it stands in for while there are, then the lead's numbered.
         id: at < group.length ? enemies[group[at]!]!.id : `${lead.id}-${at + 1}`,
-        name: best.count === 1 && n === 1 ? label : `${label} ${n}`,
+        name: person ? enemy.name : best.count === 1 && n === 1 ? label : `${label} ${n}`,
         creature: `${best.catalogId}/${best.entry.id}`,
         // The first that comes in a boss's place is the fight's boss in its stead,
         // with the boss's own mark: nobody else carries one at all, not even a false one (`boss: false` broke the saved fight).
         ...(at === 0 && lead.boss ? { boss: lead.boss } : {}),
       });
       outTiers.push(best.entry.creature!.tier);
+    }
+    if (person) {
+      lines.push(
+        `${enemy.name} as a ${own.entry.label} is far too strong for this party (worth ${alone}, against its ${step} budget of ${allowed}), so ${enemy.name} fights with the numbers of a ${label} instead.`,
+      );
+      return;
     }
     const many = (count: number, what: string) => (count === 1 ? what : `${count} ${what}`);
     lines.push(
