@@ -131,6 +131,7 @@ import {
   rulesetNamesAction,
   rulesetSpanOf,
   rulesetZoneCells,
+  rulesetMarkHexes,
 } from "./grid.js";
 import { rulesetCombatAdvantage, rulesetCombatIsPool, rulesetPoolDie, throwRulesetCombatPool } from "./pool.js";
 import { rulesetActionItemIndex, rulesetDroppedItems, rulesetHeldDrawPlan, rulesetHeldReady } from "./ammo.js";
@@ -891,7 +892,7 @@ export function rulesetNearProp(
   const near = (state.board?.props ?? [])
     .filter((one) => one.health > 0 && rulesetPropNamed(one, prop))
     .flatMap((one) => one.cells);
-  return rulesetFootprint(combatant).some((mine) => near.some((cell) => rulesetCellDistance(mine, cell) <= cells));
+  return rulesetFootprint(combatant).some((mine) => near.some((cell) => rulesetCellDistance(mine, cell, combatant.hexes) <= cells));
 }
 
 /**
@@ -8665,7 +8666,7 @@ export function rulesetFitCell(
   for (let ring = 0; ring <= Math.max(grid.width, grid.height); ring++) {
     for (let y = at.y - ring; y <= at.y + ring; y++) {
       for (let x = at.x - ring; x <= at.x + ring; x++) {
-        if (Math.max(Math.abs(x - at.x), Math.abs(y - at.y)) !== ring) continue;
+        if (rulesetCellDistance({ x, y }, at, grid.hex) !== ring) continue;
         if (fits(x, y)) return { x, y };
       }
     }
@@ -9462,8 +9463,11 @@ function placeRulesetCombatants(
   board: RulesetEncounterInput["board"],
 ): void {
   if (!board || !combat.distance) return;
-  const { grid } = board;
-  if (!grid || !Number.isInteger(grid.width) || !Number.isInteger(grid.height)) return;
+  // A ruleset played on hexes (1.893) reads the same tiles as hexes.
+  const given = board.grid;
+  if (!given || !Number.isInteger(given.width) || !Number.isInteger(given.height)) return;
+  const { hex: _hex, ...square } = given;
+  const grid: TacticalGrid = combat.distance.hexes ? { ...given, hex: true } : _hex ? square : given;
   const placed: Array<{ combatant: RulesetCombatant; at: { x: number; y: number } }> = [];
   for (const combatant of state.combatants) {
     const at = board.placements[combatant.id];
@@ -9491,7 +9495,10 @@ function placeRulesetCombatants(
     props.filter((prop) => prop.blocks?.move).flatMap((prop) => prop.cells.map((cell) => `${cell.x},${cell.y}`)),
   );
   const big = new Set<string>(taken);
-  const spans = new Map(placed.map((entry) => [entry, rulesetSizeSpan(combat, entry.combatant)]));
+  // ponytail: one hex each on a hex board (1.893), whatever the size; many-hex creatures are the upgrade.
+  const spans = new Map(
+    placed.map((entry) => [entry, combat.distance!.hexes ? 1 : rulesetSizeSpan(combat, entry.combatant)]),
+  );
   for (const entry of [...placed].sort((a, b) => spans.get(b)! - spans.get(a)!)) {
     const span = spans.get(entry)!;
     if (span > 1) {
@@ -9536,6 +9543,8 @@ function placeRulesetCombatants(
       ? { levelCells: rulesetInCells(combat.elevation.levelHeight, combat.distance.perCell) }
       : {}),
   };
+  // On a board of hexes (1.893), everybody stands on one hex.
+  rulesetMarkHexes(state);
   // What the props close, closed from the start (1.316); a wall cast later is added to it.
   const walls: Record<string, number> = {};
   for (const prop of props) {

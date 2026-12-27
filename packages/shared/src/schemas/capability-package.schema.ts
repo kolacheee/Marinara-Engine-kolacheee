@@ -1911,7 +1911,9 @@ const capabilityPackageManifestBaseSchema = z
 //        live pool that `flips` gives what is spent of it to another. No permission.
 // 1.892: an answer of a ruleset's `cya` block with `margins: true` is settled by who made it by more, where both did.
 //        No permission.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 892 } as const);
+// 1.893: a ruleset's `combat.distance.hexes: true` lays its fights' boards out in hexes: six neighbours, distances in
+//        hexes, areas, sight and cover on hexes, everybody one hex. No permission.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 893 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

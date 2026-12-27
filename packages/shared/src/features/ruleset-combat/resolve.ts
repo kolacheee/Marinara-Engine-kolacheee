@@ -255,6 +255,7 @@ import {
   rulesetWardedFrom,
   rulesetKeptOutIs,
   rulesetUnhinderedBy,
+  rulesetMarkHexes,
 } from "./grid.js";
 import {
   rulesetAttackModifierReaches,
@@ -6837,11 +6838,13 @@ function summonCell(
   for (let y = at.y - 1; y <= at.y + span; y++) {
     for (let x = at.x - 1; x <= at.x + span; x++) {
       if (rulesetFills(target, { x, y }) || rulesetCellBlocked(grid, x, y)) continue;
+      // Only the six beside them on hexes (1.893).
+      if (grid.hex && rulesetCellDistance(at, { x, y }, true) !== 1) continue;
       if (state.combatants.some((one) => !one.defeated && rulesetFills(one, { x, y }))) continue;
       cells.push({ x, y });
     }
   }
-  if (from) cells.sort((a, b) => rulesetCellDistance(from, a) - rulesetCellDistance(from, b));
+  if (from) cells.sort((a, b) => rulesetCellDistance(from, a, grid.hex) - rulesetCellDistance(from, b, grid.hex));
   return cells[0] ?? at;
 }
 
@@ -6861,7 +6864,7 @@ function summonsStrike(ctx: RulesetCombatContext, actor: RulesetCombatant): void
       ? foes
           .flatMap((one) => {
             const at = rulesetPositionOf(one);
-            const far = at ? rulesetCellDistance(from, at) : Number.POSITIVE_INFINITY;
+            const far = at ? rulesetCellDistance(from, at, one.hexes) : Number.POSITIVE_INFINITY;
             return far <= (summon.reach ?? 1) ? [{ one, far }] : [];
           })
           .sort((a, b) => a.far - b.far)
@@ -7211,7 +7214,7 @@ function disperseFogs(ctx: RulesetCombatContext): void {
 function dispelDarkness(ctx: RulesetCombatContext): void {
   if (!ctx.state.board?.grid) return;
   const key = (cell: RulesetCombatCell) => `${cell.x},${cell.y}`;
-  const away = (a: RulesetCombatCell, b: RulesetCombatCell) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+  const away = (a: RulesetCombatCell, b: RulesetCombatCell) => rulesetCellDistance(a, b, ctx.state.board?.grid.hex);
   const lights = rulesetStandingZones(ctx.state).filter(({ action }) => action.zone?.dispelsDark);
   for (const { caster, zone, action } of lights.length ? rulesetStandingZones(ctx.state) : []) {
     const rule = zone.obscures ?? action.zone?.obscures;
@@ -7735,7 +7738,7 @@ function shoveOffWall(
       let fallback: RulesetCombatCell | null = null;
       for (let y = at.y - reach; y <= at.y + reach && !best; y++) {
         for (let x = at.x - reach; x <= at.x + reach; x++) {
-          if (Math.max(Math.abs(x - at.x), Math.abs(y - at.y)) !== reach) continue;
+          if (rulesetCellDistance({ x, y }, at, grid.hex) !== reach) continue;
           const key = `${x},${y}`;
           const clear = rulesetFootprintAt({ x, y }, span).every(
             (cell) =>
@@ -8891,7 +8894,10 @@ export function applyRulesetCombatChoice(
   roller: RulesetCombatRoller,
 ): RulesetCombatStep {
   const step = withSaveDifficulties(definition, state, (view) => applyAlteredChoice(definition, view, choice, roller));
-  return withItemDrawn(definition, step, choice);
+  const drawn = withItemDrawn(definition, step, choice);
+  // Anybody who came into the fight on a hex board stands on hexes too (1.893).
+  rulesetMarkHexes(drawn.state);
+  return drawn;
 }
 
 /**
@@ -10759,7 +10765,7 @@ function boltAlong(
   const from = rulesetNearestCell(actor, rulesetPositionOf(target));
   const to = rulesetNearestCell(target, from);
   if (!from || !to || !ctx.state.board?.grid) return;
-  const cells = new Set(rulesetPathCells(from, to).map((cell) => `${cell.x},${cell.y}`));
+  const cells = new Set(rulesetPathCells(from, to, ctx.state.board.grid.hex).map((cell) => `${cell.x},${cell.y}`));
   const caught = ctx.state.combatants.filter((one) => {
     // Neither end of the run is on it: the wielder and the target stand on its ends.
     if (one.id === actor.id || one.id === target.id) return false;
@@ -11611,8 +11617,7 @@ function followPushed(
       const cell = { x, y };
       if (rulesetGapFrom(cell, span, target) !== 1 || !rulesetRoomAt(ctx.state, grid, actor, cell)) continue;
       const score =
-        Math.max(Math.abs(x - from.x), Math.abs(y - from.y)) * 1000 +
-        Math.max(Math.abs(x - last.x), Math.abs(y - last.y));
+        rulesetCellDistance({ x, y }, from, grid.hex) * 1000 + rulesetCellDistance({ x, y }, last, grid.hex);
       if (score < best) {
         best = score;
         into = cell;
@@ -17102,7 +17107,7 @@ function teleport(ctx: RulesetCombatContext, actor: RulesetCombatant, action: Ru
     for (let reach = 1; reach <= Math.max(grid.width, grid.height) && !spot; reach++) {
       for (let y = here.y - reach; y <= here.y + reach && !spot; y++) {
         for (let x = here.x - reach; x <= here.x + reach; x++) {
-          if (Math.max(Math.abs(x - here.x), Math.abs(y - here.y)) !== reach) continue;
+          if (rulesetCellDistance({ x, y }, here, grid.hex) !== reach) continue;
           if (!rulesetRoomAt(ctx.state, grid, one, { x, y })) continue;
           // Never into ground nobody may teleport into (1.753).
           if (rulesetTeleportIntoBarred(ctx.state, one, { x, y })) continue;
@@ -17501,7 +17506,7 @@ function placeNearest(ctx: RulesetCombatContext, target: RulesetCombatant): void
     for (let reach = 1; reach <= Math.max(grid.width, grid.height) && !best; reach++) {
       for (let y = at.y - reach; y <= at.y + reach && !best; y++) {
         for (let x = at.x - reach; x <= at.x + reach; x++) {
-          if (Math.max(Math.abs(x - at.x), Math.abs(y - at.y)) !== reach || !fits(x, y)) continue;
+          if (rulesetCellDistance({ x, y }, at, grid.hex) !== reach || !fits(x, y)) continue;
           best = { x, y };
           break;
         }
@@ -20882,7 +20887,9 @@ export function advanceRulesetTurn(
   state: RulesetEncounterState,
   roller: RulesetCombatRoller,
 ): RulesetCombatStep {
-  return withSaveDifficulties(definition, state, (view) => advanceTurn(definition, view, roller));
+  const step = withSaveDifficulties(definition, state, (view) => advanceTurn(definition, view, roller));
+  rulesetMarkHexes(step.state);
+  return step;
 }
 
 function advanceTurn(

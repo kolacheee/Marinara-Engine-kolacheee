@@ -2241,6 +2241,9 @@ export interface RulesetCombatant {
   id: string;
   name: string;
   side: RulesetCombatSide;
+  /** Standing on a hex board (Capability API 1.893): how far it is from anybody, and the space it
+   *  fills, are counted in hexes. Set on everybody while the board is one (rulesetMarkHexes). */
+  hexes?: true;
   /** Its side follows it by the story, whatever its stat block says: its fall is a
    *  leader's, for `leader-down` morale checks. */
   leader?: true;

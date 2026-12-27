@@ -17474,7 +17474,14 @@ const combatObjectSchema = z
      *  called. Declaring it is what makes a fight positionable at all: without it every fight stays
      *  theatre of the mind, and everything below is refused. */
     distance: z
-      .object({ label: promptSafeText(12), perCell: z.number().finite().gt(0) })
+      .object({
+        label: promptSafeText(12),
+        perCell: z.number().finite().gt(0),
+        /** The board is laid out in hexes (Capability API 1.893), as GURPS and many wargames play: six
+         *  neighbours a step each, distances counted in hexes, and burst, cone and line shapes drawn on
+         *  hexes. Left out, the board is square. Everybody fills one hex on a hex board. */
+        hexes: z.literal(true).optional(),
+      })
       .strict()
       .optional(),
     /** What shooting past the ordinary distance does, and what shooting with a foe in the next cell
