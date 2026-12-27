@@ -280,6 +280,35 @@ export function startCya(provider: CyaProvider, state: CyaState): CyaState {
   return next;
 }
 
+/** What comes of one action with its dice thrown, and nothing after it: for a fight told in the story, where the Game
+ *  Master is handed the result. The state given is left as it was. */
+export function cyaMoveThrown(
+  provider: CyaProvider,
+  state: CyaState,
+  unitId: string,
+  actionId: string,
+  targetId?: string,
+): CyaState["log"] {
+  const next = structuredClone(state);
+  Object.assign(next, { asking: null, outcome: null, order: [], next: 0, extra: [], log: [] });
+  for (const unit of next.units) unit.run = "auto";
+  next.turn = { unit: unitId, main: 1, bonus: 0 };
+  const ctx = cyaContext(next);
+  const unit = ctx.unit(unitId);
+  const read = unit
+    ? readPick(affordable(next, provider.actions(ctx, unit)), {
+        action: actionId,
+        ...(targetId ? { targets: [targetId] } : {}),
+      })
+    : "gone";
+  if (!unit || typeof read === "string") return [];
+  // Nobody has a turn after this one.
+  const alone: CyaProvider = Object.create(provider, { order: { value: () => [] }, round: { value: undefined } });
+  play(alone, ctx, unit, read.action, read.pick);
+  settle(alone, ctx);
+  return next.log;
+}
+
 export type CyaRefusal =
   | "over"
   | "waiting"

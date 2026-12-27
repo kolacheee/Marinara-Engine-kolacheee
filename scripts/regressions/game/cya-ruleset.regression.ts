@@ -2,6 +2,9 @@
 // three ways: a roll under a number with hit points and a frightened party, a sum with stress and consequences, and
 // a pool of dice against a danger that has no health at all.
 import assert from "node:assert/strict";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { readFileSync } from "node:fs";
 import {
   commandCya,
@@ -15,11 +18,17 @@ import {
   parseRulesetDefinition,
   readRulesetLive,
   startCya,
+  cyaMoveThrown,
+  worldCyaCreatures,
   applyRulesetSheetOp,
   rulesetCheckMarks,
   type CyaState,
   type RulesetDefinition,
 } from "../../../packages/shared/src/index.js";
+
+process.env.DATA_DIR = mkdtempSync(join(tmpdir(), "cya-ruleset-"));
+process.env.FILE_STORAGE_DIR = join(process.env.DATA_DIR, "storage");
+const { narratedRulesText } = await import("../../../packages/server/src/services/game/narrated-foes.service.js");
 
 import { contestCya, readCyaThrow, throwCya } from "../../../packages/shared/src/features/cya-ruleset/throws.js";
 
@@ -318,6 +327,16 @@ const under = (): Doc => ({
       { name: "Odd stick", damage: "1d4" },
     ],
   };
+  // A Game Master who tells the fight instead is given these rules: only the ghoul is dreadful, only at first sight.
+  const told = (round: number) =>
+    narratedRulesText(
+      { foes: ["Thug", "Ghoul"].map((name) => ({ name, left: 1 })), page: "", round },
+      { definition, cards: [{ name: "Ada" }] as never, creatures: worldCyaCreatures(definition.cya!, true) },
+    );
+  assert.match(told(1), /Whoever sees Ghoul .*who="Ada" stakes="0\/1d6"/u);
+  assert.doesNotMatch(told(1), /sees Thug/u);
+  assert.doesNotMatch(told(2), /Whoever sees/u);
+  assert.match(told(2), /At no health left a character /u);
   const start = table(definition, ["thug", "ghoul"], 3, guns);
   const view = cyaView(start.provider, start.state);
   assert.equal(view.units.length, 4);
@@ -533,16 +552,20 @@ const under = (): Doc => ({
   })!;
   const before = JSON.stringify(state);
   const likely = provider.foresee(state, state.units[1]!.id, { left: 1, page: "The knife flashes." }, 3);
-  assert.match(likely[0]!, /^Knife at Ada/u);
+  assert.match(likely[0]!.text, /^Knife at Ada/u);
+  // Its dice can be thrown on the side, and nothing after that one move is played.
+  const thrown = cyaMoveThrown(provider, state, state.units[1]!.id, likely[0]!.action, likely[0]!.target);
+  assert.ok(thrown.some((entry) => entry.code === "succeeds" || entry.code === "fails"));
+  assert.equal(thrown.filter((entry) => entry.code === "does").length, 1);
   assert.equal(JSON.stringify(state), before);
   // Badly hurt, it fights another way from its next turn on, and says so once (1.894).
   const foe = fighterData(state.units[1]!).foe!;
   foe.phase = { at: 0.5, text: "He throws the knife away and bites." };
   foe.moves = foe.moves.map((move, at) => ({ ...move, inPhase: at > 0 }));
-  assert.match(provider.foresee(state, state.units[1]!.id, { left: 1, page: "" }, 3)[0]!, /^Knife/u);
+  assert.match(provider.foresee(state, state.units[1]!.id, { left: 1, page: "" }, 3)[0]!.text, /^Knife/u);
   fighterData(state.units[1]!).phased = true;
   assert.ok(
-    !provider.foresee(state, state.units[1]!.id, { left: 1, page: "" }, 3).some((one) => one.startsWith("Knife")),
+    !provider.foresee(state, state.units[1]!.id, { left: 1, page: "" }, 3).some((one) => one.text.startsWith("Knife")),
   );
 }
 
@@ -582,7 +605,7 @@ const under = (): Doc => ({
   const strike = foe.moves.find((one) => one.action === "strike")!;
   const list = (moves: object[]) => {
     foe.moves = moves as never;
-    return provider.foresee(state, boss!.id, { left: 1, page: "" }, 3);
+    return provider.foresee(state, boss!.id, { left: 1, page: "" }, 3).map((one) => one.text);
   };
   const [weak, strong] = [
     { ...strike, label: "Pats", damage: "1", weight: 3 },
@@ -1149,3 +1172,4 @@ refuses({ zones: undefined }, /no zones/u, under);
   assert.throws(() => make(doc as never), /boxes by track/u);
 }
 console.info("Choose Your Action rulesets: ok");
+process.exit(0);

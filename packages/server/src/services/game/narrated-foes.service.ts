@@ -7,6 +7,9 @@ import {
   applyRulesetCombatChoice,
   RULESET_PASS_OPTION,
   createRulesetCya,
+  cyaFoeKinds,
+  cyaMoveThrown,
+  type CyaState,
   marinaraRandom,
   normalizeGameDifficulty,
   rulesetCatalogIdsForBuild,
@@ -125,6 +128,37 @@ function meant(party: NarratedParty, foe: ToldFoe): WorldWildCreature | undefine
   return pack?.beyond ? undefined : pack?.pick;
 }
 
+/** One throw for each of a kind, up to a few. */
+const copiesOf = (foe: ToldFoe) =>
+  Array.from({ length: Math.min(THROWN, Math.max(1, foe.count ?? 1)) }, (_, copy) => copy);
+
+const thrownText = (thrown: readonly string[]) =>
+  thrown.length
+    ? ` [dice thrown: ${thrown.map((each, copy) => (thrown.length > 1 ? `#${copy + 1} ${each}` : each)).join(" / ")}]`
+    : "";
+
+const nameIn = (state: CyaState) => (id: string) => state.units.find((unit) => unit.id === id)?.name ?? id;
+
+/** What one move of a foe came to, from the fight's own log. Empty where no dice said anything about anybody. */
+function cyaThrownTold(log: CyaState["log"], foe: string, nameOf: (id: string) => string): string {
+  const said: string[] = [];
+  let failed = false;
+  for (const entry of log) {
+    const who = entry.actor ?? "";
+    const name = nameOf(who);
+    if (who === foe && entry.code === "fails") failed = true;
+    else if (entry.code === "harm")
+      said.push(`${who === foe ? `${name} was hurt in return` : `hurt ${name}`} (${entry.values?.amount ?? "?"})`);
+    else if (who !== foe && ["armored", "armor_held", "unhurt"].includes(entry.code ?? ""))
+      said.push(`did not hurt ${name}`);
+    else if (entry.code === "out_down" || entry.code === "out_dying" || entry.code === "out_dead")
+      said.push(
+        `${name} ${entry.code === "out_down" ? "went down" : entry.code === "out_dying" ? "is dying" : "died"}`,
+      );
+  }
+  return said.length ? said.join("; ") : failed ? "missed" : "";
+}
+
 const nameKey = (name: string) => name.trim().toLowerCase();
 
 /** What each foe of the fight would do, the likeliest first. */
@@ -148,6 +182,8 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
           },
         ]
       : [];
+  const diceKey = (id: string, move: string, copy: number) =>
+    `told:${fight.round}:${fight.page.length}:${id}:${move}:${copy}`;
   // Here a move is thrown as soon as it is chosen, also where a fight on the screen has everybody declare first.
   const { initiative } = party.definition.combat ?? {};
   const definition: RulesetDefinition =
@@ -177,7 +213,24 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
     const provider = cyaRulesetProvider(definition, Object.fromEntries(cards.map((one) => [one.id, one])));
     if (!state || !provider) return [];
     return foes.flatMap((of) =>
-      listed(of, provider.foresee(state, of.id, { left: of.foe.left, page: fight.page }, MOVES)),
+      listed(
+        of,
+        provider
+          .foresee(state, of.id, { left: of.foe.left, page: fight.page }, MOVES)
+          .map(({ text, action, target }) => {
+            const thrown = copiesOf(of.foe).flatMap((copy) => {
+              const seed = Math.floor(marinaraRandom(diceKey(of.id, action, copy))() * 2 ** 31);
+              return (
+                cyaThrownTold(
+                  cyaMoveThrown(provider, { ...state, seed }, of.id, action, target),
+                  of.id,
+                  nameIn(state),
+                ) || []
+              );
+            });
+            return `${text}${thrownText(thrown)}`;
+          }),
+      ),
     );
   }
   if (!definition.combat) return [];
@@ -242,33 +295,35 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
       // The dice of that move, thrown now: a Game Master with no numbers made them up, or had a foe hurt somebody without
       // a roll (Sonnet D&D playtest, 2026-12-27). The same page always throws the same. A move that only makes a choice
       // for later, or waits on an answer, has nothing to say yet.
-      const thrown = Array.from({ length: Math.min(THROWN, Math.max(1, of.foe.count ?? 1)) }, (_, copy) => {
-        const random = marinaraRandom(`told:${fight.round}:${fight.page.length}:${of.id}:${option.id}:${copy}`);
-        try {
-          const roller = (sides: number) => 1 + Math.floor(random() * sides);
-          let { state: after, events } = applyRulesetCombatChoice(definition, encounter, choice, roller);
-          // Nobody is here to answer it: every question the blow asks is let go by.
-          for (let asked = 0; after.window && asked < 12; asked++) {
-            const pass = {
-              actorId: after.window.waiting[0]!,
-              optionId: RULESET_PASS_OPTION,
-              targetIds: [],
-              window: after.window.id,
-            };
-            const next = applyRulesetCombatChoice(definition, after, pass, roller);
-            after = next.state;
-            events = [...events, ...next.events];
+      const thrown = copiesOf(of.foe)
+        .map((copy) => {
+          const random = marinaraRandom(diceKey(of.id, option.id, copy));
+          try {
+            const roller = (sides: number) => 1 + Math.floor(random() * sides);
+            let { state: after, events } = applyRulesetCombatChoice(definition, encounter, choice, roller);
+            // Nobody is here to answer it: every question the blow asks is let go by.
+            for (let asked = 0; after.window && asked < 12; asked++) {
+              const pass = {
+                actorId: after.window.waiting[0]!,
+                optionId: RULESET_PASS_OPTION,
+                targetIds: [],
+                window: after.window.id,
+              };
+              const next = applyRulesetCombatChoice(definition, after, pass, roller);
+              after = next.state;
+              events = [...events, ...next.events];
+            }
+            return rulesetFightTold(events, nameOf)
+              .join(" ")
+              .replace(/^Round \d+: |\.$/gu, "");
+          } catch (error) {
+            logger.debug(error, "[game/narrated] A foe's move could not be thrown");
+            return "";
           }
-          return rulesetFightTold(events, nameOf)
-            .join(" ")
-            .replace(/^Round \d+: |\.$/gu, "");
-        } catch (error) {
-          logger.debug(error, "[game/narrated] A foe's move could not be thrown");
-          return "";
-        }
-      }).filter(Boolean);
+        })
+        .filter(Boolean);
       moves.push(
-        `${option.label}${at.length ? ` at ${at.join(", ")}` : ""}${!why || why === "this is the best remaining option" ? "" : ` (${why})`}${thrown.length ? ` [dice thrown: ${thrown.map((each, copy) => (thrown.length > 1 ? `#${copy + 1} ${each}` : each)).join(" / ")}]` : ""}`,
+        `${option.label}${at.length ? ` at ${at.join(", ")}` : ""}${!why || why === "this is the best remaining option" ? "" : ` (${why})`}${thrownText(thrown)}`,
       );
     }
     const defense =
@@ -336,6 +391,51 @@ export function narratedHarmText(definition: RulesetDefinition): string {
   ].join("\n");
 }
 
+/**
+ * The rules of a fight that a Game Master telling it forgets, from the ruleset's own Choose Your Action numbers: dread at
+ * the first sight of a foe, what a heavy blow does, and what happens at no health. (Sonnet Call of Cthulhu playtest,
+ * 2026-12-27: no Sanity roll for a ghoul, and an investigator at 0 of 10 who went on talking.)
+ */
+export function narratedRulesText(
+  fight: NarratedFight,
+  party: Pick<NarratedParty, "definition" | "cards" | "creatures">,
+) {
+  const { cya, sheet } = party.definition;
+  if (!cya) return "";
+  const checked = (check: { skills?: string[]; saves?: string[]; abilities?: string[] } | undefined) => {
+    const find = (list: ReadonlyArray<{ id: string; label: string }> | undefined, ids: string[] | undefined) =>
+      list?.find((one) => one.id === ids?.[0])?.label;
+    return (
+      find(sheet.skills, check?.skills) ?? find(sheet.saves, check?.saves) ?? find(sheet.abilities, check?.abilities)
+    );
+  };
+  const lines: string[] = [];
+  const dread = cya.dread && checked({ saves: [cya.dread.save] });
+  if (dread && fight.round === 1)
+    for (const foe of fight.foes.slice(0, KINDS)) {
+      const id = toldFoeCreature(foe.name, party.creatures)?.ref.split("/").at(-1);
+      const kind = cyaFoeKinds(cya).find((one) => one.id === id);
+      if (kind?.dread)
+        lines.push(
+          `Whoever sees ${foe.name} for the first time rolls for it: ${party.cards.map((card) => `[skill_check: skill="${dread}" who="${card.name}" stakes="${kind.dread}"]`).join(" ")}. Leave out anybody who has seen one before.`,
+        );
+    }
+  const { health } = cya;
+  const said = { down: "falls unconscious or helpless", dying: "is dying", dead: "dies" } as Record<string, string>;
+  if (health.how === "pool") {
+    const check = checked(health.major?.check);
+    if (health.major)
+      lines.push(
+        `One blow that takes ${health.major.part === 0.5 ? "half" : `${Math.round(health.major.part * 100)}%`} or more of somebody's full health is a major wound${check ? `: they roll [skill_check: skill="${check}" who="Name"]${health.major.fails && said[health.major.fails.out] ? `, and who fails ${said[health.major.fails.out]}` : ""}` : ""}.`,
+      );
+    if (said[health.zero.out])
+      lines.push(
+        `At no health left a character ${said[health.zero.out]} and can no longer act or speak${health.zeroMajor && said[health.zeroMajor.out] && health.zeroMajor.out !== health.zero.out ? `; after a major wound they ${said[health.zeroMajor.out]!.replace(/^is /u, "are ").replace(/^dies$/u, "die")} instead` : ""}.`,
+      );
+  }
+  return lines.length ? ["THE RULES OF THIS FIGHT.", ...lines].join("\n") : "";
+}
+
 /** The same for a game, from its replies so far. Never in the way of a reply: what goes wrong is logged, and nothing is said. */
 export async function narratedFoesText(
   db: DB,
@@ -369,6 +469,7 @@ export async function narratedFoesText(
     return [
       narratedFoesPromptText(narratedFoesLikely(fight, party)),
       narratedPartyAttacksText(party),
+      narratedRulesText(fight, party),
       narratedHarmText(definition),
     ]
       .filter(Boolean)

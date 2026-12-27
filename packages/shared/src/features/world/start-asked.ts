@@ -35,9 +35,18 @@ export function worldStartAsked<Brief extends Pick<WorldBrief, "places"> & { sta
   if (!said.length) {
     // A setting that names one town and says no more of a start is set in that town ("the rusting port city of
     // Saltreach, where salvage crews fight": Sonnet Genesys playtest, 2026-12-26, which began in another one).
+    // Of several, the one the words open with is where they are set: "Arkham, Massachusetts, autumn 1925. ... a house on
+    // French Hill" (Sonnet Call of Cthulhu playtest, 2026-12-27, which began in a made-up city beside it).
     const only = towns.filter((place) => lines.some((line) => holds(line, plain(place.name))));
-    return only.length === 1
-      ? { ...brief, places: brief.places.map((place) => (place === only[0] ? { ...place, start: true } : place)) }
+    const opens = only.filter((place) =>
+      text.split(/\n+/u).some((part) => {
+        const [first = ""] = part.trim().split(/\s*[,.:;(\u2013\u2014]/u);
+        return plain(first.replace(/^(?:in|at|inside)\s+/iu, "")) === plain(place.name);
+      }),
+    );
+    const start = only.length === 1 ? only[0] : opens.length === 1 ? opens[0] : undefined;
+    return start
+      ? { ...brief, places: brief.places.map((place) => (place === start ? { ...place, start: true } : place)) }
       : brief;
   }
   const kinds = new Set(said.map((line) => worldHoldKindOf("", line)));

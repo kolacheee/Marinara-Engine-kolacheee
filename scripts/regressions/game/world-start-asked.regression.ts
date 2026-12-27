@@ -53,6 +53,13 @@ for (const silent of ["", "The party wants to find the bunker.", "We live in Roo
   assert.equal(worldStartAsked(kit, lore, silent), lore, `nothing certain is said: ${silent}`);
 
 // no lore names one: a lived-in bunker is put on the map, and is where they start
+// of two towns named, the one the words open with
+{
+  const [one, two] = lore.places.filter((place) => kit.layers.find((layer) => layer.id === place.layer)?.settlements);
+  assert.ok(one && two);
+  const opens = `A quiet world\n${two.name}, autumn 1925. A librarian visits a house in ${one.name}.`;
+  assert.equal(worldStartAsked(kit, lore, opens).places.find((place) => place.start)?.name, two.name);
+}
 const bare = worldStartAsked(kit, briefOf([]), words);
 assert.equal(bare.startBelow, "bunker");
 const checkedAgain = checkWorldBrief(kit, bare);

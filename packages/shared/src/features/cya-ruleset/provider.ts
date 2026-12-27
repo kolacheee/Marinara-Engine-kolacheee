@@ -745,7 +745,12 @@ export class RulesetCyaProvider implements CyaProvider {
    * What a foe would do next in a fight told in the story, in words for the Game Master, the likeliest first. `left` is
    * how much of it the story has left, 0 to 1, and `page` what was told last: a move named there was just done.
    */
-  foresee(state: CyaState, id: string, told: { left: number; page: string }, count: number): string[] {
+  foresee(
+    state: CyaState,
+    id: string,
+    told: { left: number; page: string },
+    count: number,
+  ): Array<{ text: string; action: string; target?: string }> {
     const now = structuredClone(state);
     const ctx: CyaContext = {
       state: now,
@@ -780,7 +785,11 @@ export class RulesetCyaProvider implements CyaProvider {
           helps: `to help ${who}`,
           worth: `${who} is where it does the most`,
         }[why];
-        return `${action.label}${who ? ` at ${who}` : ""}${said ? ` (${said})` : text ? ` (${text})` : ""}`;
+        return {
+          text: `${action.label}${who ? ` at ${who}` : ""}${said ? ` (${said})` : text ? ` (${text})` : ""}`,
+          action: action.id,
+          ...(target ? { target: target.id } : {}),
+        };
       });
   }
 
