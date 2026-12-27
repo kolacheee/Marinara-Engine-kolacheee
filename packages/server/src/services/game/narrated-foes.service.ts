@@ -52,7 +52,7 @@ const MOVES = 3;
 const THROWN = 4;
 
 export interface NarratedFight {
-  foes: Array<ToldFoe & { left: number; kind?: string }>;
+  foes: Array<ToldFoe & { left: number; kind?: string; full?: number }>;
   /** Pages of it told so far. */
   round: number;
   /** The last page. */
@@ -71,6 +71,9 @@ function toldLeft(name: string): number {
   if (/bad|near|dying|barely|grave/iu.test(said)) return 0.25;
   return /hurt|wound|bleed|injur/iu.test(said) ? 0.6 : 1;
 }
+
+/** The full health a foe's bracket gives it: 11 of "crossbowman (7 of 11 health left)". */
+const saidFull = (name: string) => Number(/\([^)]*\d+\s*(?:of|\/)\s*(\d+)[^)]*\)/u.exec(name)?.[1] ?? 0);
 
 /** A bracket that leaves the sum to the reader: "(less your blow)", "(minus the arrow)". */
 const UNSAID = /\([^)]*\b(?:less|minus|after|unless|depending|if)\b[^)]*\)/iu;
@@ -106,6 +109,9 @@ export function narratedFightNow(replies: readonly string[]): NarratedFight | nu
   const stood = new Map<string, number>();
   // What the story first called each of them, for the replies that name them alone.
   const called = new Map<string, string>();
+  // Each one's full health as first told, by name and by kind: a crossbowman with 11 had 32 a page later (Sonnet D&D
+  // playtest, 2026-12-27).
+  const full = new Map<string, number>();
   for (const reply of replies) {
     const state = [...reply.matchAll(/\[state:\s*(\w+)\]/giu)].at(-1)?.[1]?.toLowerCase();
     if (state && state !== "combat") round = 0;
@@ -114,6 +120,7 @@ export function narratedFightNow(replies: readonly string[]): NarratedFight | nu
       foes = [];
       out.clear();
       called.clear();
+      full.clear();
       stood.clear();
       continue;
     }
@@ -129,6 +136,12 @@ export function narratedFightNow(replies: readonly string[]): NarratedFight | nu
         const key = nameKey(bare(name));
         const kind = saidKind(name);
         if (kind && !called.has(key)) called.set(key, kind);
+        const word = lastWord(key);
+        // (two of a kind on one page are two foes, each with its own)
+        const alone = now.filter((one) => lastWord(nameKey(bare(one.name))) === word).length === 1;
+        const said = (alone && full.get(word)) || saidFull(name);
+        if (said && !full.has(key)) full.set(key, said);
+        if (said && !full.has(word)) full.set(word, said);
         // ("Rusk (7 of 11, less your blow)" says a number; "Rusk (less your blow)" says none)
         if (!UNSAID.test(name) || /\d/u.test(name)) stood.set(key, toldLeft(name));
       }
@@ -141,7 +154,15 @@ export function narratedFightNow(replies: readonly string[]): NarratedFight | nu
   return {
     foes: foes.map((foe) => {
       const kind = called.get(nameKey(bare(foe.name)));
-      return { ...foe, name: bare(foe.name), left: left(foe.name), ...(kind ? { kind } : {}) };
+      const key = nameKey(bare(foe.name));
+      const most = full.get(key);
+      return {
+        ...foe,
+        name: bare(foe.name),
+        left: left(foe.name),
+        ...(kind ? { kind } : {}),
+        ...(most ? { full: most } : {}),
+      };
     }),
     round,
     page,
@@ -226,7 +247,8 @@ function meant(party: NarratedParty, foe: ToldFoe & { kind?: string }): WorldWil
     living,
     level: worldWildLevels(party.definition)[0],
     partySize: party.cards.length,
-    random: marinaraRandom(`told:${foe.name.toLowerCase()}`),
+    // ("the crossbowman on the ridge" is the crossbowman of the page before)
+    random: marinaraRandom(`told:${lastWord(toldFoeOne(nameKey(foe.name)))}`),
   });
   // Nobody of the bestiary is an ordinary person: no moves are better than those of something else.
   return pack?.beyond ? undefined : pack?.pick;
@@ -264,6 +286,13 @@ function cyaThrownTold(log: CyaState["log"], foe: string, nameOf: (id: string) =
 }
 
 const nameKey = (name: string) => name.trim().toLowerCase();
+const lastWord = (name: string) => name.split(/\s+/u).at(-1)!;
+
+/** A foe's health as the fight counts it, with the full health the story gave it first. */
+const healthTold = (foe: NarratedFight["foes"][number], value: number, max: number) =>
+  foe.full
+    ? { value: Math.max(1, Math.round(foe.full * foe.left)), max: foe.full }
+    : { value: Math.max(1, value), max };
 
 /** The foes a told fight names, each as the creature it means. */
 const meantFoes = (fight: NarratedFight, party: NarratedParty) =>
@@ -417,7 +446,7 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
       const health = meters.find((one) => one.id === "health" && one.max > 0);
       if (health)
         return {
-          health: { value: Math.max(1, Math.round(health.max * of.foe.left)), max: health.max },
+          health: healthTold(of.foe, Math.round(health.max * of.foe.left), health.max),
           more: definition.cya!.health.how === "steps" ? ({ steps: true } as const) : undefined,
         };
       const holds = meters
@@ -518,7 +547,7 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
         ? encounter.combatants.find((one) => one.id === of.id)?.defense
         : undefined;
     const { value, max } = self ? rulesetCombatHealth(definition, definition.combat!, self) : { value: 0, max: 0 };
-    return listed(of, moves, defense, max > 0 ? { value: Math.max(1, value), max } : undefined);
+    return listed(of, moves, defense, max > 0 ? healthTold(of.foe, value, max) : undefined);
   });
 }
 
@@ -737,24 +766,77 @@ export function narratedHarmText(definition: RulesetDefinition): string {
   ].join("\n");
 }
 
-/** One dying save a reply since they fell, thrown beforehand: how it stands now. */
-function dyingThrown(
-  dying: { dice: { count: number; sides: number }; succeedAt: number; naturals: { max?: string; min?: string } },
-  need: { successes: number; failures: number },
-  saves: number,
-  random: () => number,
-) {
-  let [successes, failures, last] = [0, 0, 0];
-  for (let save = 0; save < saves && successes < need.successes && failures < need.failures; save++) {
-    last = 0;
+/** Who of the party is dying in this reply, and the save the Engine threw for them. */
+export interface NarratedSave {
+  name: string;
+  /** What the save came to. */
+  last: number;
+  successes: number;
+  failures: number;
+  /** The save itself brings them to. */
+  wakes: boolean;
+  out: "dying" | "stable" | "failed";
+  /** The commands the Engine writes on their sheet for it. */
+  sheet: string;
+}
+
+/**
+ * One dying save for each of the party who lies there dying, on top of what their sheet already counts. The Engine writes
+ * it on the sheet itself: a Game Master told to write it was refused the failures, and forgot a second fighter's saves
+ * altogether (Sonnet D&D playtest, 2026-12-27). The same page always throws the same.
+ */
+export function narratedSavesThrown(
+  party: Pick<NarratedParty, "definition" | "cards" | "live">,
+  replies: readonly string[],
+  deadly = false,
+): NarratedSave[] {
+  const { combat, sheet } = party.definition;
+  const dying = combat?.dying;
+  const health = combat?.health && "pool" in combat.health ? combat.health.pool : undefined;
+  const label = sheet.live.pools.find((one) => one.id === health)?.label;
+  if (dying?.kind !== "saves" || !label) return [];
+  const live = Object.fromEntries(Object.entries(party.live ?? {}).map(([name, one]) => [nameKey(name), one]));
+  return party.cards.flatMap((card) => {
+    const state = live[nameKey(card.name)];
+    const now = readRulesetLive(party.definition, card.build, state, card.items);
+    const pool = now.pools.find((one) => !one.listId && one.key === health);
+    if (!pool || pool.value > 0 || state?.stable) return [];
+    const counted = (id: string) => {
+      const track = now.tracks.find((one) => one.id === id);
+      return { label: track?.label ?? id, value: track?.value ?? 0, max: track?.max || 3 };
+    };
+    const [good, bad] = [counted(dying.successes), counted(dying.failures)];
+    if (bad.value >= bad.max) return [];
+    const random = marinaraRandom(`dying:${nameKey(card.name)}:${replies.length}:${replies.at(-1)?.length ?? 0}`);
+    let last = 0;
     for (let die = 0; die < dying.dice.count; die++) last += 1 + Math.floor(random() * dying.dice.sides);
     const [top, bottom] = [last === dying.dice.sides, last === 1].map((one) => one && dying.dice.count === 1);
-    if (top && dying.naturals.max === "revive-1") return { successes, failures, last, wakes: true };
-    if (bottom && dying.naturals.min === "two-failures") failures += 2;
+    const wakes = !!top && dying.naturals.max === "revive-1";
+    let [successes, failures] = [good.value, bad.value];
+    if (bottom && dying.naturals.min === "two-failures") failures = Math.min(bad.max, failures + 2);
     else if (last >= dying.succeedAt || (top && dying.naturals.max !== "none")) successes += 1;
     else failures += 1;
-  }
-  return { successes, failures, last, wakes: false };
+    const out = wakes || successes >= good.max ? "stable" : failures >= bad.max ? "failed" : "dying";
+    const mark = (track: string, to: number) => `[sheet: who="${card.name}" op="track" track="${track}" to="${to}"]`;
+    return [
+      {
+        name: card.name,
+        last,
+        successes,
+        failures,
+        wakes,
+        out,
+        sheet: wakes
+          ? `[sheet: who="${card.name}" op="restore" pool="${label}" amount="1"]`
+          : // (where nobody dies, whoever fails the last one lies there stable, and no more saves are thrown)
+            out === "stable" || (out === "failed" && !deadly)
+            ? mark(good.label, good.max)
+            : failures > bad.value
+              ? mark(bad.label, failures)
+              : mark(good.label, successes),
+      },
+    ];
+  });
 }
 
 /**
@@ -789,7 +871,7 @@ export function narratedDownText(
   const label = sheet.live.pools.find((one) => one.id === health)?.label;
   if (!combat || !health || !label) return "";
   const dying = combat.dying;
-  const track = (id: string) => sheet.live.tracks.find((one) => one.id === id)?.label ?? id;
+  const saves = narratedSavesThrown(party, replies, deadly);
   const condition = dying && "condition" in dying ? dying.condition : undefined;
   const lying = sheet.live.conditions.find((one) => one.id === condition)?.label;
   const live = Object.fromEntries(Object.entries(party.live ?? {}).map(([name, one]) => [nameKey(name), one]));
@@ -798,46 +880,29 @@ export function narratedDownText(
     const pool = now.pools.find((one) => !one.listId && one.key === health);
     if (!pool || pool.value > 0) return [];
     const lies = `${card.name} is at 0 ${label} and lies on the ground: no action, no speech and no choices of their own`;
-    if (dying?.kind !== "saves" || live[nameKey(card.name)]?.stable) return [`- ${lies}.`];
-    const named = card.name.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
-    const atNothing = new RegExp(`\\[sheet:[^\\]]*who="${named}"[^\\]]*now="[^"]*\\b0/\\d`, "iu");
-    const fell = replies.reduce((last, reply, at) => (atNothing.test(reply) ? at : last), -1);
-    const need = {
-      successes: now.tracks.find((one) => one.id === dying.successes)?.max || 3,
-      failures: now.tracks.find((one) => one.id === dying.failures)?.max || 3,
-    };
-    const thrown = dyingThrown(
-      dying,
-      need,
-      fell < 0 ? 1 : replies.length - fell,
-      marinaraRandom(`dying:${nameKey(card.name)}:${replies[fell]?.length ?? 0}`),
-    );
-    const count = `${thrown.successes} of ${need.successes} successes, ${thrown.failures} of ${need.failures} failures`;
+    const thrown = saves.find((one) => one.name === card.name);
+    if (!thrown) return [`- ${lies}.`];
     if (thrown.wakes)
       return [
-        `- ${card.name} was at 0 ${label}, and the save thrown for them is a ${thrown.last}: they come to. Write [sheet: who="${card.name}" op="restore" pool="${label}" amount="1"]${lying ? ` and [sheet: who="${card.name}" op="condition" condition="${lying}" state="off"]` : ""}.`,
+        `- ${card.name} was at 0 ${label}, and the save thrown for them is a ${thrown.last}: they come to, with 1 ${label}.`,
       ];
-    if (thrown.successes >= need.successes)
+    if (thrown.out === "stable")
+      return [`- ${lies}. Their dying saves have succeeded: they are stable and no longer dying.`];
+    if (thrown.out === "failed")
       return [
-        `- ${lies}. Their dying saves have succeeded (${count}): they are stable and no longer dying. Write [sheet: who="${card.name}" op="track" track="${track(dying.successes)}" to="${need.successes}"].`,
-      ];
-    if (thrown.failures >= need.failures)
-      return [
-        `- ${lies}. Their dying saves have failed (${count}): ${deadly ? "they die in this reply" : "nobody dies in this game, so they are out of this fight, badly hurt but alive"}.`,
+        `- ${lies}. Their dying saves have failed: ${deadly ? "they die in this reply" : "nobody dies in this game, so they are out of this fight, badly hurt but alive"}.`,
       ];
     return [
-      `- ${lies}. They are dying. The death save thrown for this reply is a ${thrown.last}, which makes ${count}. In this reply, say in one short sentence that they get better or worse by it, and write ${[
-        [dying.successes, thrown.successes] as const,
-        [dying.failures, thrown.failures] as const,
-      ]
-        .filter(([, marked]) => marked > 0)
-        .map(([id, marked]) => `[sheet: who="${card.name}" op="track" track="${track(id)}" to="${marked}"]`)
-        .join(" and ")}, so that the player sees the count.`,
+      `- ${lies}. They are dying. The death save thrown for this reply is a ${thrown.last}, which makes successes ${thrown.successes}, failures ${thrown.failures}. In this reply, say in one short sentence that they get better or worse by it.`,
     ];
   });
   return [
     `NOBODY STANDS AT 0 ${label.toUpperCase()}. A party member whose ${label} reach 0 falls in that same reply${lying ? ` (write [sheet: who="Name" op="condition" condition="${lying}" state="on"])` : ""}: they do not stay standing, and the choices you offer are for somebody who can still act. Only healing brings them back up. A friend's check to steady them stops the dying and gives no ${label}; when it fails, nothing changes. When nobody of the party is left standing, the fight is lost: tell what the enemies do with them.`,
-    ...(dying?.kind === "saves" ? ["The Engine throws the dying saves. Never roll one yourself."] : []),
+    ...(dying?.kind === "saves"
+      ? [
+          "The Engine throws the dying saves and marks them on the sheet. Never roll one yourself, and write no command for one.",
+        ]
+      : []),
     ...lines,
   ].join("\n");
 }
@@ -915,12 +980,12 @@ export async function narratedFoesText(
   meta: Record<string, unknown>,
   replies: readonly string[],
   live: RulesetLiveStates | null,
-): Promise<string> {
+): Promise<{ text: string; saves?: NarratedSave[] }> {
   const fight = narratedFightNow(replies);
-  if (!fight) return narratedFoughtText(replies);
+  if (!fight) return { text: narratedFoughtText(replies) };
   try {
     const [bestiary, sheets] = [await gameRulesetBestiary(meta, true), await loadGameRulesetSheetContext(db, chatId)];
-    if (!bestiary?.creatures.length || !sheets) return "";
+    if (!bestiary?.creatures.length || !sheets) return { text: "" };
     const { definition, packageId } = bestiary;
     const away = new Set((sheets.away ?? []).map(nameKey));
     const cards = sheets.cards.filter((card) => !away.has(nameKey(card.name)));
@@ -938,7 +1003,8 @@ export async function narratedFoesText(
       creatures: bestiary.creatures,
       difficulty: normalizeGameDifficulty((meta.gameSetupConfig as { difficulty?: unknown } | undefined)?.difficulty),
     };
-    return [
+    const deadly = (meta.gameSetupConfig as { permadeath?: unknown } | undefined)?.permadeath === true;
+    const text = [
       narratedFoesPromptText(narratedFoesLikely(fight, party)),
       narratedOutText(fight),
       narratedPartyAttacksText(party, fight),
@@ -946,17 +1012,14 @@ export async function narratedFoesText(
       narratedCompanionsText(party),
       narratedRulesText(fight, party),
       narratedHarmText(definition),
-      narratedDownText(
-        party,
-        replies,
-        (meta.gameSetupConfig as { permadeath?: unknown } | undefined)?.permadeath === true,
-      ),
+      narratedDownText(party, replies, deadly),
     ]
       .filter(Boolean)
       .join("\n\n");
+    return { text, saves: narratedSavesThrown(party, replies, deadly) };
   } catch (error) {
     logger.warn(error, "[game/narrated] chatId=%s: the foes' likely actions could not be worked out", chatId);
-    return "";
+    return { text: "" };
   }
 }
 

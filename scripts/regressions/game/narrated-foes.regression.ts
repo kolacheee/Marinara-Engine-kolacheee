@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  applySheetCommandTags,
   defaultRulesetSheetBuild,
   parseRulesetDefinition,
   toldFoeCreature,
@@ -23,6 +24,7 @@ const {
   narratedPoolAttacksText,
   narratedFoesPromptText,
   narratedHarmText,
+  narratedSavesThrown,
 } = await import("../../../packages/server/src/services/game/narrated-foes.service.js");
 
 // The fight that is on, from the replies: its foes as last written, how hurt they are, and none once it is over.
@@ -148,21 +150,64 @@ assert.match(narratedHarmText(definition), /op="damage" pool="Hit points" amount
   assert.equal(narratedFoughtText([...over, "a", "b", "c", "d"]), "");
   assert.equal(told("none"), null);
 }
-// Whoever has no health left lies there, and the Engine throws the dying saves: one more each reply, always the same ones.
+// Whoever has no health left lies there, and the Engine throws the dying saves: one a reply on top of what the sheet
+// counts, always the same one, and marks it there itself.
 {
   const cards = [{ name: "Ada", build }] as never;
-  const pool = definition.sheet.live.pools.find((one) => one.id === "hp")!.label;
-  const fell = `[sheet: who="Ada" op="damage" pool="${pool}" amount="5" now="0/12"]`;
-  const down = (replies: string[], value = 0) =>
-    narratedDownText({ definition, cards, live: { ada: { pools: { hp: { value } } } } as never }, replies);
-  assert.doesNotMatch(down([fell], 3), /^- Ada/mu, "nobody lies there with health left");
-  assert.match(down([fell]), /^- Ada .*The death save thrown for this reply is a \d+, |^- Ada .*they come to/mu);
-  assert.equal(down([fell, "She lies still."]), down([fell, "She lies still."]));
-  // the count is written on the sheet, where the player sees it
-  assert.match(down([fell]), /^- Ada .*(?:\[sheet: who="Ada" op="track" track="[^"]+" to="[12]"\]|they come to)/mu);
-  const later = down([fell, ...Array.from({ length: 6 }, () => "The fight goes on.")]);
-  assert.match(later, /they come to|dying saves have (?:succeeded|failed)/u, "decided after a few replies");
-  assert.match(later, /no action, no speech|they come to/u);
+  const at = (hp: number, live: object = {}) =>
+    ({ definition, cards, live: { ada: { pools: { hp: { value: hp } }, ...live } } }) as never;
+  const page = ["Ada falls."];
+  assert.doesNotMatch(narratedDownText(at(3), page), /^- Ada/mu, "nobody lies there with health left");
+  assert.deepEqual(narratedSavesThrown(at(3), page), []);
+  assert.match(
+    narratedDownText(at(0), page),
+    /^- Ada .*(?:The death save thrown for this reply is a \d+, |they come to)/mu,
+  );
+  assert.deepEqual(narratedSavesThrown(at(0), page), narratedSavesThrown(at(0), page));
+  // Reply after reply, the sheet takes what was thrown, failures too, until it is decided.
+  let live: object = { ada: { pools: { hp: { value: 0 } } } };
+  let failed = 0;
+  let decided = "";
+  for (let reply = 0; reply < 12 && !decided; reply++) {
+    const [save] = narratedSavesThrown(
+      { definition, cards, live } as never,
+      Array.from({ length: reply + 1 }, () => "The fight goes on."),
+    );
+    assert.ok(save, "a save each reply");
+    const told = applySheetCommandTags(save.sheet, {
+      definition,
+      cards,
+      playerName: "Ada",
+      live: live as never,
+      savesFailed: { ada: save.failures },
+    });
+    assert.equal(told.outcomes[0]?.ok, true, told.outcomes[0]?.tag);
+    failed = Math.max(failed, save.failures);
+    live = told.live;
+    if (save.out !== "dying") decided = save.out;
+  }
+  assert.ok(decided, "decided after a few replies");
+  assert.deepEqual(narratedSavesThrown({ definition, cards, live } as never, page), [], "and no more are thrown");
+  // More failures than were thrown are still nobody's to write.
+  const more = applySheetCommandTags('[sheet: who="Ada" op="track" track="Death save failures" to="2"]', {
+    definition,
+    cards,
+    playerName: "Ada",
+    live: { ada: { pools: { hp: { value: 0 } } } } as never,
+    savesFailed: { ada: 1 },
+  });
+  assert.equal(more.outcomes[0]?.ok, false);
+}
+// A foe keeps the full health the story first gave it, however it is called a page later.
+{
+  const later = narratedFightNow([
+    "[foes: Crossbowman (11 of 11 health left); Rusk (20 of 20)] [state: combat]",
+    "[foes: the wounded crossbowman (20 of 32 health left); Rusk (less your blow)]",
+  ])!;
+  assert.deepEqual(
+    later.foes.map(({ full }) => full),
+    [11, 20],
+  );
 }
 // In a system of dice pools each blow of the party comes with what it does by the successes of its attack, with the foe's
 // soak off it (Sonnet Werewolf playtest, 2026-12-27).

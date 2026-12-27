@@ -1,6 +1,6 @@
 // One generation from the request to its last event (#10605): the chat's checks, the prompt, the agents, the reply
 // and the work after it. routes/generate.routes.ts registers the routes and passes in the registries it shares.
-import { narratedFoeDefense, narratedFoesText } from "../game/narrated-foes.service.js";
+import { narratedFoeDefense, narratedFoesText, type NarratedSave } from "../game/narrated-foes.service.js";
 import {
   wakenMarinaraParty,
   applyMarinaraMendTags,
@@ -3744,6 +3744,8 @@ export function createGenerationRunner(
       let turnRulesetCatalogs: RulesetCatalogEntriesById | undefined;
       // The defense of the foe a told fight is against, as the prompt lists it, for an attack that names none.
       let toldFoeDefense: number | undefined;
+      // The dying saves the Engine threw for a told fight, which go on the sheets with the reply.
+      let narratedSaves: NarratedSave[] = [];
       const withFoeDefense = async (load: Promise<SkillCheckModifierContext>) => {
         const context = await load;
         if (context.ruleset && toldFoeDefense !== undefined) context.ruleset.foeDefense = toldFoeDefense;
@@ -6847,14 +6849,17 @@ export function createGenerationRunner(
               said: (await promptRepliesAll()).player ?? "",
             }),
           );
-          if (gmCtx.combatStyle === "narrated" && chatMeta.gameRuleset)
-            gmCtx.foesLikely = await narratedFoesText(
+          if (gmCtx.combatStyle === "narrated" && chatMeta.gameRuleset) {
+            const told = await narratedFoesText(
               db,
               input.chatId,
               chatMeta,
               (await promptRepliesAll()).all,
               parseStoredRulesetLive((await turnStartRulesetSnapshot())?.rulesetLive),
             );
+            gmCtx.foesLikely = told.text;
+            narratedSaves = told.saves ?? [];
+          }
           toldFoeDefense = narratedFoeDefense(gmCtx.foesLikely);
           gmCtx.calendar = await gameCalendarNotes(db, input.chatId, chatMeta);
           const gmReminderArgs: Parameters<typeof buildGmFormatReminder>[0] = {
@@ -12225,6 +12230,10 @@ export function createGenerationRunner(
                   party: inventoryParty,
                 },
               );
+              if (sheetContext && narratedSaves.length)
+                sheetContext.savesFailed = Object.fromEntries(
+                  narratedSaves.map((save) => [normalizeCharacterLookupName(save.name), save.failures]),
+                );
               turnSheetContext = sheetContext;
               if (sheetContext) {
                 // What the places the party has been in did to it (1.362), applied with the reply's own.
@@ -12234,6 +12243,7 @@ export function createGenerationRunner(
                   storyAsked?.sheet,
                   storyAsked?.body &&
                     storyBodySheetTags(storyAsked.body, sheetContext, (await turnStartRulesetLive()) ?? {}),
+                  fullResponse.trim() && narratedSaves.map((save) => save.sheet).join(" "),
                   chatMode === "game" &&
                     rulesetNightToldTags(
                       sheetContext.definition,

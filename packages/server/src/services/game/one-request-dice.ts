@@ -501,11 +501,18 @@ export async function resolveGameTurnBranches(
       }
     }
 
+    // A block with one passage is kept when that is the one that happened: a hit whose miss was left out lost its text
+    // (Sonnet D&D playtest, 2026-12-27). With the other outcome the roll stands, and there was no text to lose.
+    const oneSided = refusal === "missing-half" && outcome !== null;
     const half =
-      refusal === null && outcome !== null
-        ? selectGameBranchHalf(plan.block, outcome, result?.criticalSuccess === true)
+      (refusal === null || oneSided) && outcome !== null
+        ? selectGameBranchHalf(
+            oneSided ? { ...plan.block, refusal: null } : plan.block,
+            outcome,
+            !!result?.criticalSuccess,
+          )
         : null;
-    if (half) {
+    if (half?.text) {
       edits.push({ start: plan.block.start, end: plan.block.end, replacement: half.text });
       session.ledger.push({ stage: "branch", outcome: "resolved", span: plan.block.raw.slice(0, LOGGED_SPAN_MAX) });
       continue;
@@ -518,7 +525,11 @@ export async function resolveGameTurnBranches(
       end: plan.block.end,
       replacement: plan.block.innerCheckTags.join(" "),
     });
-    session.ledger.push({ stage: "branch", outcome: "unreadable", span: plan.block.raw.slice(0, LOGGED_SPAN_MAX) });
+    session.ledger.push({
+      stage: "branch",
+      outcome: oneSided ? "resolved" : "unreadable",
+      span: plan.block.raw.slice(0, LOGGED_SPAN_MAX),
+    });
     logger.warn(
       "[game/one-request-dice] Refused a branch block in chat %s: %s (%s)%s",
       session.chatId,

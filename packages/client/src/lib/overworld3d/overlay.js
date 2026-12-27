@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { creatureFacingToward, CREATURE_FACINGS } from '@marinara-engine/shared';
 import { standIn } from '../hd2d/folk3d/stand-in.js';
 import { follower, splitPet } from '../hd2d/folk3d/pet.js';
+import { upright } from '../hd2d/party-figures.js';
 import { styleOf } from './styles.js';
 
 const FONTS = { medieval: "'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif", eastern: "'Palatino Linotype', Palatino, Georgia, serif",
@@ -109,7 +110,7 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
   const setPartySheet = (next) => {
     if (next === png || disposed) return;
     png = next; texture?.dispose(); texture = null; sprite.material.map = null; sprite.visible = false; standard.visible = true;
-    const [sheet, beast] = splitPet(next); body?.drop(); body = standIn(sheet); pet?.drop(); pet = beast ? follower(beast, { size: g.scale.x * .95 }) : null; if (pet) scene.add(pet.root);
+    const [sheet, beast] = splitPet(upright(next)); body?.drop(); body = standIn(sheet, next !== upright(next)); pet?.drop(); pet = beast ? follower(beast, { size: g.scale.x * .95 }) : null; if (pet) scene.add(pet.root);
     if (body) { body.root.scale.setScalar(.95); body.root.visible = !!marker; standard.visible = !marker; g.add(body.root); return; }
     if (!next) return;
     const t = new THREE.TextureLoader().load(sheet, () => {

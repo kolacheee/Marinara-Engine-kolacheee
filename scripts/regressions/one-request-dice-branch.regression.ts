@@ -323,6 +323,21 @@ for (const [dc, face, outcome, keptHalf, goneHalf] of kept) {
   assert.equal(again.changed, false, "a resolved turn carries no block for a second pass");
 }
 
+// A block with one passage keeps it when that is what happened, and loses nothing when it is not.
+for (const [face, text] of [
+  [15, "Past him."],
+  [3, ""],
+] as const) {
+  const lane = laneSession([face]);
+  const one =
+    'Before. [skill_check: skill="Stealth" dc="10" branch="a"]\n[branch: a]\n[on success] Past him.\n[/branch]\nAfter.';
+  const rewrite = await resolveGameTurnBranches(one, lane.session);
+  assert.equal(rewrite.content.includes("Past him."), !!text, rewrite.content);
+  assert.match(rewrite.content, new RegExp(`rolls="${face}"`));
+  assert.doesNotMatch(rewrite.content, /\[branch:|\[on\s/i);
+  assert.equal(summarizeGameDiceTurn(lane.session)?.branchFailures, undefined, "the dice were rolled");
+}
+
 // A check rolled against somebody carries no dc: their own roll is the number, and the block is answered all the same.
 {
   const parsed = parseRulesetDefinition(JSON.parse(fiveEText));
@@ -350,7 +365,6 @@ for (const [dc, face, outcome, keptHalf, goneHalf] of kept) {
 // Every refusal: neither half kept, the delimiters gone, and the check still answered.
 const refusals: Array<[string, string, boolean]> = [
   // draft, label of the assertion, whether the arm itself rolls the matched check
-  [block("crates", "10", "Past him.", "He turns.").replace("[on failure] He turns.\n", ""), "missing half", true],
   [block("crates", "10", "Past him.", "He turns.").replace("[branch: crates]", "[branch: cellar]"), "unmatched", false],
   [
     block("crates", "10", "Past him.", "He turns.").replace("[on failure]", "[branch: inner]\n[on failure]"),
@@ -449,6 +463,7 @@ const refusedCommands = await resolveGameTurnBranches(
     'Before. [skill_check: skill="Stealth" dc="10" branch="crates"]',
     "[branch: crates]",
     '[on success] Past him. [weather:{"word":"rain"}]',
+    "[on success] Past him again.",
     "[/branch]",
   ].join("\n"),
   laneSession([15]).session,
