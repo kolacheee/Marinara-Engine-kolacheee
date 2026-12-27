@@ -46,14 +46,16 @@ export function setFigureSheet(C, png) {
   if (C.png === png || C.dead) return;
   C.png = png; C.texture?.dispose(); C.texture = null; embody(C, png); wear(C, C.fallback, false);
   if (!png || C.body) return;
-  const t = new THREE.TextureLoader().load(splitPet(png)[0], () => { if (C.dead || C.texture !== t) t.dispose(); else { fine(t); wear(C, t, true); } }, undefined,
+  const t = new THREE.TextureLoader().load(splitPet(upright(png))[0], () => { if (C.dead || C.texture !== t) t.dispose(); else { fine(t); wear(C, t, true); } }, undefined,
     () => { if (C.texture === t) { C.texture = null; wear(C, C.fallback, false); } t.dispose(); });
   t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace;
   t.repeat.set(1 / 3, 1 / 4); t.offset.set(1 / 3, 3 / 4); C.texture = t;
 }
+/** A sheet without the mark of somebody who lies on the ground ("#down"). */
+export const upright = (png) => (png?.endsWith('#down') ? png.slice(0, -5) : png);
 /** Puts a 3D figure in the plane's place (none: takes it away again), with the beast that goes with them. close: see pet.js. The plane stays as the handle everything else moves and hides. */
 export function embody(C, png, close = 1) {
-  const [sheet, pet] = splitPet(png); C.body?.drop(); C.body = standIn(sheet); C.pet?.drop(); C.pet = pet ? follower(pet, { close }) : null; C.m.material.visible = !C.body;
+  const [sheet, pet] = splitPet(upright(png)); C.body?.drop(); C.body = standIn(sheet, png !== upright(png)); C.pet?.drop(); C.pet = pet ? follower(pet, { close }) : null; C.m.material.visible = !C.body;
   if (!C.body) return;
   // the plane leans back and hangs by its middle; the figure stands upright with its feet on the ground
   const back = C.m.quaternion.clone().invert(), g = new THREE.Group(); C.m.scale.set(1, 1, 1);

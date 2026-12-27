@@ -35,13 +35,15 @@ export class Cast {
 
 /** what a party member gets up to when nobody goes anywhere for a while; those with something in hand keep to what one hand can do */
 const IDLE = { free: ['stretch', 'listen', 'tell', 'floor', 'laugh', 'listen'], full: [null, 'laugh', null] };
-/** png: the member's walk sheet. Null when it is their own drawing, or none. */
-export function standIn(sheet) {
+/** png: the member's walk sheet. Null when it is their own drawing, or none. down: they lie on the ground until the party walks on. */
+export function standIn(sheet, down = false) {
   const [png, dye] = splitGear(sheet);
   const made = readRecipe(png), m = made ? [png, '', String(made.parts.length % 4)] : png && STOCK.exec(png); if (!m || !(made || m[1] === 'high_fantasy' || PARTIES[m[1]])) return null;
   const own = !made && m[3], F = made ? new Solo(dye ? inGear(inColours(figureOf(made), dye.colours), dye.gear) : figureOf(made)) : own ? companionFigure(m[1], named(own), undefined, lookOf(m[4])) : m[1] === 'high_fantasy' ? new Cast(+m[2], dye) : partyFigure(m[1], +m[2], undefined, (who) => (dye ? inGear(inColours(who, dye.colours), dye.gear) : who)), root = F.root, M = F.mover, busy = m[1] === 'high_fantasy' && !own ? +m[2] !== 2 : !!M && !['none', undefined].includes(M.held), I = { root, figure: F, turn: 0, speed: 0, still: 0, next: 16 + +m[2] * 7, round: +m[2] };
   /** standing about for long: a while of something, then a while of nothing */
-  const idle = (dt, walks) => { if (!M?.keep) return; if (walks) { if (I.still > 0 && M.rest === I.doing && I.doing) M.keep(null); I.doing = null; I.still = 0; I.next = 16 + +m[2] * 7; return; }
+  const lie = (walks) => { if (walks) { I.lies = false; I.still = 0; if (M.rest === 'die') M.keep(null); } else if (!I.lies && (I.still += 1) > 20) { I.lies = true; M.play('die', { after: 'die', speed: I.fell ? 2 : 50 }); I.fell = true; } };
+  if (down && M?.play) { I.lies = I.fell = true; M.play('die', { after: 'die', speed: 50 }); }
+  const idle = (dt, walks) => { if (!M?.keep) return; if (down) return lie(walks); if (walks) { if (I.still > 0 && M.rest === I.doing && I.doing) M.keep(null); I.doing = null; I.still = 0; I.next = 16 + +m[2] * 7; return; }
     I.still += dt; if (I.still < I.next) return; const list = made ? (busy ? F.who.also.filter((x) => x === 'laugh') : F.who.also.filter((x) => x !== 'floor' || !(F.who.skirted || F.who.planted))) : busy ? IDLE.full : F.who?.skirted ? IDLE.free.filter((x) => x !== 'floor') : IDLE.free, name = I.doing || !list.length ? null : list[I.round++ % list.length]; if (I.doing && M.rest !== I.doing) { I.doing = null; return; } M.keep(name); I.doing = name; I.next = I.still + (name === 'floor' ? 24 : name === 'stretch' ? 4.2 : name === 'laugh' ? 3.7 : name ? 9 : 12); };
   /** dx, dz: how far they went since the last step, in the figure's own size */
   I.step = (dt, dx, dz) => { const d = Math.hypot(dx, dz), walks = d > 1e-6 && d < 1; if (dt <= 0) return;

@@ -72,6 +72,9 @@ function toldLeft(name: string): number {
   return /hurt|wound|bleed|injur/iu.test(said) ? 0.6 : 1;
 }
 
+/** A bracket that leaves the sum to the reader: "(less your blow)", "(minus the arrow)". */
+const UNSAID = /\([^)]*\b(?:less|minus|after|unless|depending|if)\b[^)]*\)/iu;
+
 /** What a foe's bracket calls it, beside how it fares: "bandit captain" of "Garrick Thorne (bandit captain, 7 of 11)". */
 const saidKind = (name: string) =>
   (/\(([^)]*)\)/u.exec(name)?.[1] ?? "")
@@ -99,6 +102,8 @@ export function narratedFightNow(replies: readonly string[]): NarratedFight | nu
   let round = 0;
   let page = "";
   const out = new Map<string, { name: string; count: number }>();
+  // How much was left of each at the last reply that said so.
+  const stood = new Map<string, number>();
   // What the story first called each of them, for the replies that name them alone.
   const called = new Map<string, string>();
   for (const reply of replies) {
@@ -109,6 +114,7 @@ export function narratedFightNow(replies: readonly string[]): NarratedFight | nu
       foes = [];
       out.clear();
       called.clear();
+      stood.clear();
       continue;
     }
     if (/\[foes:/iu.test(reply)) {
@@ -123,20 +129,47 @@ export function narratedFightNow(replies: readonly string[]): NarratedFight | nu
         const key = nameKey(bare(name));
         const kind = saidKind(name);
         if (kind && !called.has(key)) called.set(key, kind);
+        // ("Rusk (7 of 11, less your blow)" says a number; "Rusk (less your blow)" says none)
+        if (!UNSAID.test(name) || /\d/u.test(name)) stood.set(key, toldLeft(name));
       }
     }
     page = reply;
   }
   if (!round || !foes.length) return null;
+  const left = (name: string) =>
+    UNSAID.test(name) && !/\d/u.test(name) ? (stood.get(nameKey(bare(name))) ?? 1) : toldLeft(name);
   return {
     foes: foes.map((foe) => {
       const kind = called.get(nameKey(bare(foe.name)));
-      return { ...foe, name: bare(foe.name), left: toldLeft(foe.name), ...(kind ? { kind } : {}) };
+      return { ...foe, name: bare(foe.name), left: left(foe.name), ...(kind ? { kind } : {}) };
     }),
     round,
     page,
     out: [...out.values()].map(({ name, count }) => (count > 1 ? `${count} of the kind "${name}"` : name)),
   };
+}
+
+/** How many replies after a fight still hear who was in it. */
+const AFTER = 4;
+
+/**
+ * Who was in the fight that has just ended. A bandit captain spoke of a fourth dead man where three had fought (Sonnet D&D
+ * playtest, 2026-12-27). Empty with no fight in the last few replies, or with one still going.
+ */
+export function narratedFoughtText(replies: readonly string[]): string {
+  const states = replies.map((reply) => [...reply.matchAll(/\[state:\s*(\w+)\]/giu)].at(-1)?.[1]?.toLowerCase());
+  const last = states.lastIndexOf("combat");
+  const ended = states.findIndex((state, at) => at > last && !!state);
+  if (last < 0 || ended < 0 || replies.length - ended > AFTER) return "";
+  const fight = narratedFightNow(replies.slice(0, ended));
+  if (!fight) return "";
+  const still = fight.foes.map(({ name, count }) => ((count ?? 1) > 1 ? `${count} ${name}` : name));
+  return [
+    "THE FIGHT THAT HAS JUST ENDED. These were all the foes in it, and there were no others:",
+    ...(fight.out.length ? [`- Out of it before its last reply: ${fight.out.join("; ")}.`] : []),
+    `- In it to the end: ${still.join("; ")}.`,
+    "When somebody speaks of the dead, the fled or the captured, count only these, as the story told each of them.",
+  ].join("\n");
 }
 
 /**
@@ -793,7 +826,13 @@ export function narratedDownText(
         `- ${lies}. Their dying saves have failed (${count}): ${deadly ? "they die in this reply" : "nobody dies in this game, so they are out of this fight, badly hurt but alive"}.`,
       ];
     return [
-      `- ${lies}. They are dying. The death save thrown for this reply is a ${thrown.last}, which makes ${count}: tell in this reply how they are doing by it.`,
+      `- ${lies}. They are dying. The death save thrown for this reply is a ${thrown.last}, which makes ${count}. In this reply, say in one short sentence that they get better or worse by it, and write ${[
+        [dying.successes, thrown.successes] as const,
+        [dying.failures, thrown.failures] as const,
+      ]
+        .filter(([, marked]) => marked > 0)
+        .map(([id, marked]) => `[sheet: who="${card.name}" op="track" track="${track(id)}" to="${marked}"]`)
+        .join(" and ")}, so that the player sees the count.`,
     ];
   });
   return [
@@ -878,7 +917,7 @@ export async function narratedFoesText(
   live: RulesetLiveStates | null,
 ): Promise<string> {
   const fight = narratedFightNow(replies);
-  if (!fight) return "";
+  if (!fight) return narratedFoughtText(replies);
   try {
     const [bestiary, sheets] = [await gameRulesetBestiary(meta, true), await loadGameRulesetSheetContext(db, chatId)];
     if (!bestiary?.creatures.length || !sheets) return "";
@@ -943,7 +982,7 @@ export function narratedFoesPromptText(likely: readonly Likely[]): string {
     ),
     ...(likely.some((one) => one.moves.some((move) => move.includes("[dice thrown: ")))
       ? [
-          `Where a move says "dice thrown", the Engine has already rolled it for this reply: if the foe does that, tell exactly that result (who was hit or missed), and use the number in brackets as the damage in the sheet command. Never let a foe hurt somebody whom those dice missed, and never roll for a foe again.`,
+          `Where a move says "dice thrown", the Engine has already rolled it for this reply: if the foe does that, tell exactly that result (who was hit or missed), and use the number in brackets as the damage in the sheet command. Tell a hit marked "a critical hit" as a critical hit, in those words. Never let a foe hurt somebody whom those dice missed, and never roll for a foe again.`,
         ]
       : []),
     ...(likely.some((one) => one.holds)
@@ -958,7 +997,7 @@ export function narratedFoesPromptText(likely: readonly Likely[]): string {
       : []),
     ...(likely.some((one) => one.health && !one.steps)
       ? [
-          "Count the harm the party does. Take each hit's damage from that foe's health. A foe with none left is out of the fight: it falls in that same reply, and never acts or stands again. In [foes: ...] leave out whoever is out of the fight, and write what a hurt one has left, each on its own, such as [foes: raider (3 of 7 health left); raider]. Give the exact number of each kind, and the health of every one of them. The health in the list above is right, whatever an earlier reply wrote: count on from it.",
+          "Count the harm the party does. Take each hit's damage from that foe's health. A foe with none left is out of the fight: it falls in that same reply, and never acts or stands again. In [foes: ...] leave out whoever is out of the fight, and write what a hurt one has left, each on its own, such as [foes: raider (3 of 7 health left); raider]. Give the exact number of each kind, and the health of every one of them. The health in the list above is right, whatever an earlier reply wrote: count on from it. Write only numbers there, never words such as \"less your blow\". When a check in the same reply decides a foe's health, write the whole [foes: ...] tag inside each passage of that check's branch block, with the numbers of that outcome.",
         ]
       : []),
     "Have each foe that can still fight do one of these in this reply, or something else where the story gives it a better reason. Several of a kind need not all do the same. Tell it as part of the scene, never as a list or in these words.",

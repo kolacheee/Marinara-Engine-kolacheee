@@ -1,4 +1,4 @@
-import { lastGamePlace } from "@marinara-engine/shared";
+import { lastGamePlace, readToldFoes, toldFoeOne } from "@marinara-engine/shared";
 
 /** Where in a town a turn left the party, by what was written. */
 export interface TownTold {
@@ -160,7 +160,7 @@ const LONE_RUIN =
 /** What stands by a road or on a ridge: a burned caravan and a watchtower a day out were told with the town's street on
  *  the screen (Sonnet D&D playtest, 2026-12-27). */
 const OUT_THERE =
-  /\b(?:caravan|camp|bivouac|way-?shrine|mile-?shrine|milestone|watch-?tower|beacon|standing stones?|cairn|barrow|burial mound|ambush)$/iu;
+  /\b(?:caravan|camp|bivouac|way-?shrine|mile-?shrine|milestone|watch-?tower|beacon|standing stones?|cairn|barrow|burial mound|ambush(?: (?:site|spot))?|bend|hollow|dell|glade|narrows|gulch|gully|ridge|hide-?out|toll-?(?:fort|house|gate)|hill-?fort)$/iu;
 
 /** Whether a place the player goes to is a building of the town: one of a kind towns have, or any common name for a thing
  *  the player says they go into (a laundromat, Sonnet modern playtest, 2026-12-25). */
@@ -249,8 +249,9 @@ const OPEN_LAND =
  *  2026-12-25: out on the steppe the screen still showed the town's streets.) */
 export const isToldOutside = (told: TownTold) =>
   told.place
-    ? !told.size &&
-      (OPEN_LAND.test(itself(told.place)) || LONE_RUIN.test(told.place) || OUT_THERE.test(itself(told.place)))
+    ? // (a watchtower told with a village's size is no village: Sonnet D&D playtest, 2026-12-27)
+      (!told.size && (OPEN_LAND.test(itself(told.place)) || LONE_RUIN.test(told.place))) ||
+      OUT_THERE.test(itself(told.place))
     : // Or the player said they go there and the reply tags no place ("I walk into the forest": Sonnet Trophy Dark
       // playtest, 2026-12-27, told among the trees with the market on the screen).
       told.leaving && told.toward.some((name) => FAR_OUT.test(name) || LONE_RUIN.test(name));
@@ -272,6 +273,15 @@ const FAR_OFF =
 /** Those a reply has speak, who stand before the party when it ends: not the party itself, a crowd, or a voice on the line. */
 export function peopleTold(reply: string, party: ReadonlyArray<string>, most = 4): string[] {
   const own = new Set(party.flatMap((name) => [bare(name), bare(name).split(/\s+/u)[0]!]));
+  // Whoever the party fights is nobody to walk up to: "Talk to Lean Bandit" was offered in the market while the ambush was
+  // told (Sonnet D&D playtest, 2026-12-27).
+  const kindOf = (name: string) => bare(name).split(/\s+/u).at(-1)!;
+  const plain = (name: string) => name.replace(/\s*\([^)]*\)/gu, "").trim();
+  const foes = new Set(
+    readToldFoes(reply).flatMap(({ name, count }) =>
+      (count ?? 1) > 1 ? [kindOf(toldFoeOne(plain(name)))] : [bare(plain(name)), kindOf(plain(name))],
+    ),
+  );
   const found = new Map<string, string>();
   // Who spoke before the party went on to another place stayed there (Sonnet company playtest, 2026-12-25: the smith who
   // waved them off at the gate stood in the town they walked to).
@@ -285,6 +295,7 @@ export function peopleTold(reply: string, party: ReadonlyArray<string>, most = 4
       /^\s*\[([^\]:]+)\]\s*(?:\[[^\]]+\])?\s*:/iu.exec(line);
     const name = said?.[1]?.trim();
     if (!name || own.has(bare(name)) || found.has(bare(name)) || NO_ONE.test(name)) return;
+    if (foes.has(bare(name)) || foes.has(kindOf(name))) return;
     const before = lines.slice(0, i).findLast((each) => each.trim() && !/^\s*\[/u.test(each)) ?? "";
     if (FAR_OFF.test(before.slice(-240)) || FAR_OFF.test(line.replace(/["“][^"”]*["”]/gu, " "))) return;
     found.set(bare(name), name);

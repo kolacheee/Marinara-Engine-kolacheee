@@ -157,6 +157,10 @@ Your radio wakes. Over the radio, a tired woman reads out numbers.
 [place: name="The Counting House"]`;
   assert.deepEqual(peopleTold(reply, ["Dana Reed", "Kolya"]), ["Sable Wynn", "Old Hob"]);
   assert.deepEqual(peopleTold("Rain. Nobody speaks.", ["Dana"]), []);
+  // nobody walks up to whoever they fight
+  assert.deepEqual(peopleTold(`${reply}\n[state: combat] [foes: Sable Wynn (3 of 9 health left); 2 thugs]`, ["Dana"]), [
+    "Old Hob",
+  ]);
 }
 // a ward, a pier or a row told as if it were a city is a part of the town the party is in
 for (const [name, size, is] of [
@@ -204,6 +208,9 @@ assert.equal(townTold('[place: name="Council Pier" size="city_state" result="ok"
   }
   assert.equal(isTaggedBuilding("The mill by the river", ["Vellacourt"]), true);
   assert.equal(isToldOutside({ ...ruin, place: "The Ruined Chapel" }), true);
+  for (const place of ["The Ambush Bend", "The Holly Hollow", "The Old Toll-Fort"])
+    assert.equal(isToldOutside({ ...ruin, place }), true, place);
+  assert.equal(isToldOutside({ ...ruin, place: "The Ridge Watchtower", size: "hamlet" }), true);
   // (Sonnet D&D playtest, 2026-12-27: the caravan road stayed on the screen)
   assert.equal(isToldOutside({ ...ruin, place: "The forest north of the road" }), true);
   assert.equal(isToldOutside({ ...ruin, place: "The house north of the forest" }), false);

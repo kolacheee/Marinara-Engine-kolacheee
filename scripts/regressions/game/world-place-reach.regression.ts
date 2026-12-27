@@ -153,7 +153,13 @@ assert.ok(tested >= 1, "a big town was walked");
   );
   assert.ok(worldWildSpot({ kit, world } as never, from.at, "The Hollow Wood", 0));
   assert.ok(worldWildSpot({ kit, world } as never, from.at, "The scrub", 0));
-  for (const site of ["Dunnet Farm", "Old Mill on the River Road"]) {
+  for (const site of [
+    "Dunnet Farm",
+    "Old Mill on the River Road",
+    "The Ambush Bend",
+    "The Old Toll-Fort",
+    "Ridge Watchtower",
+  ]) {
     assert.ok(worldWildSpot({ kit, world } as never, from.at, site, 0.12), site);
     assert.equal(worldWildSpot({ kit, world } as never, from.at, site, 0), null, "no walk told");
   }

@@ -99,7 +99,7 @@ export function Overworld3dView({
 }: Overworld3dViewProps) {
   const { t: localizeUi } = useUiTranslation();
   const { t } = useTranslation();
-  const leaderSheet = usePartyWalkers()?.[0] ?? null;
+  const leaderSheet = usePartyWalkers()?.[0]?.replace(/#down$/u, "") ?? null;
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
   const narrationCover = useNarrationCover(hostRef, ready);

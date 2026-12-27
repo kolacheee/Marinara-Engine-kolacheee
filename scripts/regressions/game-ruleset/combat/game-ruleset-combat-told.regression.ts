@@ -30,7 +30,7 @@ const events = [
   { type: "defeated", actorId: "leader" },
 ];
 assert.deepEqual(rulesetFightTold(events, nameOf), [
-  "Round 1: Elin hurt Goblin archer with Longbow (15); Goblin archer was out of the fight; Rowan missed Hobgoblin leader with Longsword.",
+  "Round 1: Elin hurt Goblin archer with Longbow (15, a critical hit); Goblin archer was out of the fight; Rowan missed Hobgoblin leader with Longsword.",
   "Round 2: Rowan hurt Hobgoblin leader with Longsword (9); Hobgoblin leader was out of the fight.",
 ]);
 assert.deepEqual(

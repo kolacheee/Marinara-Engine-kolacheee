@@ -22,12 +22,18 @@ export interface RulesetMember {
   /** The attributes are words that say who they are: the sheet has no numbers of that kind. */
   inWords?: boolean;
   level?: number;
+  /** The conditions on their sheet, by name. */
+  conditions: string[];
+  /** No health left: they lie on the ground. */
+  down?: true;
 }
 
 const KINDS = ["hp", "mp", "st"] as const;
 
-/** Reads a party card's sheet in a ruleset's game; undefined for any other game. */
-export function useRulesetMembers(): ((stored: Record<string, unknown> | undefined) => RulesetMember) | undefined {
+function useRulesetReader(): {
+  metadata: Record<string, unknown>;
+  read: ((stored: Record<string, unknown> | undefined) => RulesetMember) | undefined;
+} {
   const chatId = useChatStore((state) => state.activeChatId);
   const { data: chat } = useChat(chatId);
   const metadata = useMemo(
@@ -46,7 +52,7 @@ export function useRulesetMembers(): ((stored: Record<string, unknown> | undefin
   );
   const read = useCallback(
     (stored: Record<string, unknown> | undefined): RulesetMember => {
-      if (!definition) return { bars: [], attributes: [] };
+      if (!definition) return { bars: [], attributes: [], conditions: [] };
       const envelope = readRulesetSheetEnvelope(definition, stored?.rulesetSheet) ?? undefined;
       const build = envelope?.build ?? defaultRulesetSheetBuild(definition);
       const kept = lives?.[normalizeCharacterLookupName(typeof stored?.name === "string" ? stored.name : "")];
@@ -105,9 +111,30 @@ export function useRulesetMembers(): ((stored: Record<string, unknown> | undefin
                 : [];
             }),
         ...(level === null ? {} : { level }),
+        conditions: live.conditions.filter((one) => one.active).map((one) => text(one.label)),
+        ...(health && health.max > 0 && health.value <= 0 ? { down: true as const } : {}),
       };
     },
     [definition, lives, text],
   );
-  return metadata.gameRuleset == null ? undefined : read;
+  return { metadata, read: metadata.gameRuleset == null ? undefined : read };
+}
+
+/** Reads a party card's sheet in a ruleset's game; undefined for any other game. */
+export const useRulesetMembers = () => useRulesetReader().read;
+
+/** Who of these lies on the ground with no health left, as JSON of one true or false each: the fallen stood about in
+ *  the streets (Sonnet D&D playtest, 2026-12-27). Undefined with nobody down. */
+export function useFallenMembers(names: readonly string[]): string | undefined {
+  const { metadata, read } = useRulesetReader();
+  const cards = metadata.gameCharacterCards;
+  if (!read || !Array.isArray(cards)) return undefined;
+  const fallen = names.map((name) => {
+    const key = normalizeCharacterLookupName(name);
+    const card = (cards as Array<Record<string, unknown>>).find(
+      (one) => typeof one?.name === "string" && normalizeCharacterLookupName(one.name) === key,
+    );
+    return !!card?.rulesetSheet && !!read(card).down;
+  });
+  return fallen.includes(true) ? JSON.stringify(fallen) : undefined;
 }

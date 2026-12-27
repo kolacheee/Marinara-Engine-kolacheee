@@ -18,6 +18,7 @@ const {
   narratedCompanionsText,
   narratedDownText,
   narratedFightNow,
+  narratedFoughtText,
   narratedFoesLikely,
   narratedPoolAttacksText,
   narratedFoesPromptText,
@@ -137,6 +138,14 @@ assert.match(narratedHarmText(definition), /op="damage" pool="Hit points" amount
   assert.deepEqual(told("2-3 goblins"), ["3 goblins 100"]);
   assert.deepEqual(told("whatever goblins still stand"), ["1 goblins 100"]);
   assert.equal(told("raider (dead)"), null);
+  // a bracket without a number keeps what the reply before it said
+  const kept = narratedFightNow(["[state: combat] [foes: Rusk (3 of 6 health left)]", "[foes: Rusk (less your blow)]"]);
+  assert.equal(kept!.foes[0]!.left, 0.5);
+  // after the fight, those who were in it are all there were
+  const over = ["[state: combat] [foes: Rusk; 2 raiders]", "[foes: Rusk; raider]", "[state: dialogue] He gives up."];
+  assert.match(narratedFoughtText(over), /before its last reply: raider\.\n- In it to the end: Rusk; raider\./u);
+  assert.equal(narratedFoughtText(over.slice(0, 2)), "");
+  assert.equal(narratedFoughtText([...over, "a", "b", "c", "d"]), "");
   assert.equal(told("none"), null);
 }
 // Whoever has no health left lies there, and the Engine throws the dying saves: one more each reply, always the same ones.
@@ -149,6 +158,8 @@ assert.match(narratedHarmText(definition), /op="damage" pool="Hit points" amount
   assert.doesNotMatch(down([fell], 3), /^- Ada/mu, "nobody lies there with health left");
   assert.match(down([fell]), /^- Ada .*The death save thrown for this reply is a \d+, |^- Ada .*they come to/mu);
   assert.equal(down([fell, "She lies still."]), down([fell, "She lies still."]));
+  // the count is written on the sheet, where the player sees it
+  assert.match(down([fell]), /^- Ada .*(?:\[sheet: who="Ada" op="track" track="[^"]+" to="[12]"\]|they come to)/mu);
   const later = down([fell, ...Array.from({ length: 6 }, () => "The fight goes on.")]);
   assert.match(later, /they come to|dying saves have (?:succeeded|failed)/u, "decided after a few replies");
   assert.match(later, /no action, no speech|they come to/u);

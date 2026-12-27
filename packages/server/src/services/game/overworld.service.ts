@@ -65,6 +65,7 @@ import {
   worldLandEntered,
   worldLandNamed,
   worldOutDays,
+  worldOutSite,
   worldWildSpot,
   worldPlaceReach,
   WORLD_ROAM_MAX_STEPS,
@@ -1587,12 +1588,12 @@ export function createOverworld(db: DB) {
     // Out into land the world has no place in: from the settlement only, since whoever is out there already stays put.
     const stood = !land && !to && !at ? world.world.places.find((place) => place.id === here) : undefined;
     const wild =
-      stood && !worldAddedPlace(world, present, placeName)
+      stood && (worldOutSite(placeName) || !worldAddedPlace(world, present, placeName))
         ? worldWildSpot(world, stood.at, placeName, worldOutDays(days, names))
         : null;
     if (!to && !wild && !entered) {
       // Out in the land already: the party stays on its spot, and the spot takes the name of where it now is.
-      if (at && meta.gameWorldAt && !worldAddedPlace(world, present, placeName))
+      if (at && meta.gameWorldAt && (worldOutSite(placeName) || !worldAddedPlace(world, present, placeName)))
         await createChatsStorage(db).patchMetadata(chatId, (fresh) => ({
           gameWorldAt: fresh.gameWorldAt ? { ...(fresh.gameWorldAt as object), place: placeName } : null,
         }));
@@ -3132,7 +3133,8 @@ export function createOverworld(db: DB) {
         ...(at &&
         told?.name &&
         (worldLandNamed(world, told.name) ||
-          (!worldPlaceByName(world.world, told.name) && !worldAddedPlace(world, present, told.name)))
+          (!worldPlaceByName(world.world, told.name) &&
+            (worldOutSite(told.name) || !worldAddedPlace(world, present, told.name))))
           ? { spot: told.name }
           : {}),
         // Who can be asked to do the work, with what each has practised (life skills, phase 9).
