@@ -6213,7 +6213,10 @@ function rulesetCandidatesFrom(
         // A budget handed over for this turn (Action Surge) is worth only a blow it can buy: taken
         // once the turn's own is spent, with something that reaches an opponent from where it can
         // still walk to. Never a Dash with it, and never a surge it then stands about with.
-        if (fallingAction?.gives?.length) {
+        if (fallingAction?.stabilizes && target.dying && !target.stable) {
+          // Steadied without a roll (a healer's kit, Spare the Dying): worth what first aid is when it works.
+          candidate.healing = 1;
+        } else if (fallingAction?.gives?.length) {
           if (rulesetGiftStrikes(definition, encounter, actor, fallingAction) <= 0) continue;
           candidate.support = 1;
         } else if (way.mode && fallingAction?.modes?.find((one) => one.id === way.mode)?.form) {

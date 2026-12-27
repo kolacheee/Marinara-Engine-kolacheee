@@ -166,6 +166,37 @@ try {
     gives: [{ budget: "action", count: 1 }],
   };
 
+  // ── A sure cure for dying (a healer's kit) is used on a friend at death's door, and only then ──
+  {
+    const scene = (dying: boolean) => {
+      const made = fight(
+        {
+          garrick: { side: "party", block: block([sword]), at: { x: 2, y: 5 } },
+          corin: { side: "party", block: block([sword], { health: 31 }), at: { x: 3, y: 6 } },
+          lich: { side: "enemy", block: block([smash], { health: 150 }), at: { x: 14, y: 5 } },
+        },
+        { garrick: "ai", corin: "manual" },
+      );
+      give(made.encounter, "garrick", {
+        id: "kit",
+        label: "Healer's kit",
+        kind: "ability",
+        budget: "action",
+        range: { normal: 5 },
+        targets: { side: "ally", count: 1 },
+        stabilizes: true,
+      });
+      const corin = rulesetCombatant(made.encounter, "corin")!;
+      if (dying)
+        Object.assign(corin, { down: true, dying: true, stable: false, health: { ...corin.health, value: 0 } });
+      return rankRulesetChoices(definition, made.state, made.encounter, "garrick", 10).map(
+        (one) => one.candidate.action.option.id,
+      );
+    };
+    assert.equal(scene(true)[0], "kit");
+    assert.ok(!scene(false).includes("kit"));
+  }
+
   // ── A potion is not fed to a friend above half with nobody down ──
   {
     const scene = (corinAt: number) => {
