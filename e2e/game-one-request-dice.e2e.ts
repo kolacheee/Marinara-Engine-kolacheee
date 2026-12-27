@@ -303,7 +303,7 @@ test("Game finishes a rolled turn in one request, and leaves the shipped two-req
     await expect(logs).not.toContainText(keptSuccess ? FAILURE_HALF : SUCCESS_HALF);
     // A clean turn records no notice, so none of the failure lines is rendered.
     await expect(logs).not.toContainText("Dice: one number could not be rolled");
-    await expect(logs).not.toContainText("Dice: the branch was malformed");
+    await expect(logs).not.toContainText("Dice: the text written for this result");
     await expect(logs).not.toContainText("Dice: this turn's dice step failed");
     await testInfo.attach(`one-request-dice-logs-${testInfo.project.name}.png`, {
       body: await logs.screenshot({ path: testInfo.outputPath("one-request-dice-logs.png") }),

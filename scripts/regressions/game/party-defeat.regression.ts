@@ -39,6 +39,13 @@ assert.match(partyDefeatLine({ foes: ["Bandit"], before: 0, seed: "x", permadeat
 assert.match(partyDefeatLine({ foes: ["Knight"], before: 0, seed: "x", yielded: true }), /They are prisoners now/u);
 
 const recap = `OUTCOME: DEFEAT (after 3 rounds)\nParty: Lin (0/30 HP)\n${raiders[0]}`;
+// what the board was made from is the Game Master's too
+assert.equal(
+  stripGameRewardPromptLine(
+    "OUTCOME: VICTORY\nBattlefield: Seed: 12\nEnvironment: forest\nBoard size: small\nAccepted features: none\nResolved terrain: grass 90, wood 12\nLoot: a coin",
+  ),
+  "OUTCOME: VICTORY\nLoot: a coin",
+);
 assert.equal(stripGameRewardPromptLine(recap), "OUTCOME: DEFEAT (after 3 rounds)\nParty: Lin (0/30 HP)");
 // What a ruleset fight's recap asks of the Game Master is not the player's to read either.
 assert.equal(

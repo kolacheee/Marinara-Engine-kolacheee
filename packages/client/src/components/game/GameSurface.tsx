@@ -10517,6 +10517,7 @@ function GameSurfaceComponent({
   // started at AC 10, the kits never offered). Once someone has taken gear, a party member who can
   // still take theirs is named once too (nothing said a member had gear waiting).
   const startingGearNudged = useRef<string | null>(null);
+  const startingGearTurnDone = chatMeta.gameSessionStatus === "active" && !!latestAssistantMsg && !isStreaming;
   const startingGearWaiting = useMemo(
     () =>
       startingGearOffered
@@ -10531,6 +10532,9 @@ function GameSurfaceComponent({
   );
   useEffect(() => {
     if (!startingGearOffered || startingGearNudged.current === chat.id) return;
+    // The kits are handed out as the game starts: before its first reply is here, nobody can have taken one (Sonnet Call
+    // of Cthulhu and GURPS playtests, 2026-12-27, were told so with pistols already in their bags).
+    if (!startingGearTurnDone) return;
     const noneTaken = Object.keys(startingGearTaken).length === 0;
     if (noneTaken ? inventoryItems.length > 0 : startingGearWaiting.length === 0) return;
     startingGearNudged.current = chat.id;
@@ -10542,6 +10546,7 @@ function GameSurfaceComponent({
     );
   }, [
     startingGearOffered,
+    startingGearTurnDone,
     chat.id,
     startingGearTaken,
     startingGearWaiting,
