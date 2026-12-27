@@ -299,6 +299,11 @@ export function rulesetTookAttackAction(actor: RulesetCombatant, after: RulesetA
   );
 }
 
+/** An action of the other half of its holder's fight (1.894): one of its phase before that begins, or one from before it once it has. */
+export function rulesetOutOfPhase(actor: RulesetCombatant, action: { inPhase?: boolean } | undefined): boolean {
+  return action?.inPhase !== undefined && action.inPhase !== !!actor.phased;
+}
+
 /** Up in the air (1.787): off the ground on the board, or flying where there is none, or able only to
  *  fly. What a creature action's `whileFlying` reads. */
 export function rulesetUpInTheAir(state: RulesetEncounterState, actor: RulesetCombatant): boolean {
@@ -534,6 +539,7 @@ export function rulesetHasOpeningAction(
     if (action.inShape && !action.inShape.includes("own")) return false;
     if (action.forms && !rulesetHasOpeningForm(definition, bestiary, action.forms)) return false;
     if (action.whileFlying && !rulesetStartsAirborne(block)) return false;
+    if (action.inPhase) return false;
     if (action.teleport && !hasBoard && !action.teleport.leaves && !rulesetDoesMoreThanTeleport(action)) return false;
     const budget = combat.economy.budgets.find((entry) => entry.id === action.budget);
     return action.free || (budget?.count ?? 0) >= rulesetActionPrice(action);
@@ -3730,6 +3736,7 @@ export function rulesetSequenceCanHappen(
     const part = actor.actions.find((entry) => entry.id === step.actionId);
     // Only up in the air (1.787): a wyvern's claws.
     if (part?.whileFlying && !rulesetUpInTheAir(state, actor)) return false;
+    if (rulesetOutOfPhase(actor, part)) return false;
     return !step.skipped && rulesetSequencePartAvailable(actor, part);
   });
 }
@@ -3772,7 +3779,7 @@ function forecastFor(
       }
       const part = byId.get(step.actionId);
       // Nor one made only up in the air (1.787), from the ground.
-      const grounded = part?.whileFlying && !rulesetUpInTheAir(state, actor);
+      const grounded = (part?.whileFlying && !rulesetUpInTheAir(state, actor)) || rulesetOutOfPhase(actor, part);
       if (step.skipped || grounded || !rulesetSequencePartAvailable(actor, part) || spent.has(part.id)) {
         unmade.add(index);
         return sum;
@@ -4443,6 +4450,8 @@ function optionFrom(
   if (action.onDeath) return null;
   // Only up in the air (1.787): a wyvern's claws.
   if (action.whileFlying && !rulesetUpInTheAir(state, actor)) return null;
+  // Only in its half of the fight (1.894).
+  if (rulesetOutOfPhase(actor, action)) return null;
   // Only in a shape it names (1.547): its own, or a form's.
   if (action.inShape) {
     const form = actor.shape?.form;

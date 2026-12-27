@@ -63,6 +63,8 @@ export interface CyaFighterData {
   tried?: Record<string, number>;
   struck?: Record<string, number>;
   by?: string;
+  /** Its phase has begun (1.894). */
+  phased?: true;
   /** Turns that are lost. */
   lost?: number;
   /** Times each action or move was done. */

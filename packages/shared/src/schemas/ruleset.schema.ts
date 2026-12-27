@@ -9834,6 +9834,9 @@ const creatureActionFullSchema = z
     /** Only a creature at no health that is still alive may be picked (Capability API 1.311): a
      *  will-o'-wisp's Consume Life, at a dying or stable character. */
     dyingOnly: z.literal(true).optional(),
+    /** Offered only once its holder's `phase` has begun, or (`false`) only until it has (Capability API 1.894), and a
+     *  sequence step naming it is made only then. */
+    inPhase: z.boolean().optional(),
     /** Offered only while its holder is up in the air (Capability API 1.787), and a sequence step
      *  naming it is made only then: a wyvern's claws, "While flying, it can use its claws in place of
      *  one other attack", as a second Multiattack of bite and claws with this. */
@@ -11032,6 +11035,18 @@ const creatureFields = {
     )
     .min(1)
     .max(4)
+    .optional(),
+  /** How it fights once it is badly hurt (Capability API 1.894): as a turn of its own starts with `at` of its health or
+   *  less left (half, unless it says), once a fight, the log names the change (`label`), `applies` goes on it, and its
+   *  actions with `inPhase` true take the place of those with `inPhase` false. `{"label": "It tears off its
+   *  chains", "applies": [{"condition": "hasted", "duration": {"rounds": 3}}]}`. */
+  phase: z
+    .object({
+      at: z.number().min(0.1).max(0.9).optional(),
+      label: promptSafeText(80),
+      applies: z.array(catalogAppliesSchema).min(1).max(4).optional(),
+    })
+    .strict()
     .optional(),
   /** Conditions it puts on itself when a blow of one of `by` deals it anything (Capability API
    *  1.542), matched without case. 5e's flesh golem's Aversion of Fire, `{"by": ["fire"],
@@ -24889,6 +24904,18 @@ function creatureIssues(
     if (top && rule.atLeast > Number(top[1]) * Number(top[2]) + Number(top[3] ?? 0))
       add([...at, "rollsAtTurnStart", ruleIndex, "atLeast"], "No roll of its dice reaches it");
   });
+  // Its phase (1.894) puts the ruleset's own conditions on it, and leaves it something to do before and after.
+  creature.phase?.applies?.forEach((entry, index) => {
+    if (!definition.sheet.live.conditions.some((one) => one.id === entry.condition))
+      add([...at, "phase", "applies", index, "condition"], `Unknown condition "${entry.condition}"`);
+  });
+  creature.actions.forEach((action, index) => {
+    if (action.inPhase !== undefined && !creature.phase)
+      add([...at, "actions", index, "inPhase"], "Only a creature with a phase has actions of one");
+  });
+  for (const phase of [true, false])
+    if (creature.phase && creature.actions.length && creature.actions.every((action) => action.inPhase === phase))
+      add([...at, "actions"], `It has nothing to do ${phase ? "before" : "once"} its phase begins`);
   // What harm puts on it (1.542) is the ruleset's own conditions.
   creature.whenHarmedBy?.forEach((rule, ruleIndex) =>
     rule.applies.forEach((entry, index) => {

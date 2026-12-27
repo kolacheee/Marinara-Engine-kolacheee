@@ -1911,7 +1911,9 @@ const capabilityPackageManifestBaseSchema = z
 //        live pool that `flips` gives what is spent of it to another. No permission.
 // 1.892: an answer of a ruleset's `cya` block with `margins: true` is settled by who made it by more, where both did.
 //        No permission.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 892 } as const);
+// 1.894: a creature's `phase` (in a stat block and in a `cya` block) says how it fights once badly hurt, and an action's
+//        `inPhase` whether it is one of before or after. No permission.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 894 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

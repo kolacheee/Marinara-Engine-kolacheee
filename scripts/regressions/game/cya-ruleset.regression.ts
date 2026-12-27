@@ -535,6 +535,15 @@ const under = (): Doc => ({
   const likely = provider.foresee(state, state.units[1]!.id, { left: 1, page: "The knife flashes." }, 3);
   assert.match(likely[0]!, /^Knife at Ada/u);
   assert.equal(JSON.stringify(state), before);
+  // Badly hurt, it fights another way from its next turn on, and says so once (1.894).
+  const foe = fighterData(state.units[1]!).foe!;
+  foe.phase = { at: 0.5, text: "He throws the knife away and bites." };
+  foe.moves = foe.moves.map((move, at) => ({ ...move, inPhase: at > 0 }));
+  assert.match(provider.foresee(state, state.units[1]!.id, { left: 1, page: "" }, 3)[0]!, /^Knife/u);
+  fighterData(state.units[1]!).phased = true;
+  assert.ok(
+    !provider.foresee(state, state.units[1]!.id, { left: 1, page: "" }, 3).some((one) => one.startsWith("Knife")),
+  );
 }
 
 // ── A sum: aspects, stress, consequences, conceding ──

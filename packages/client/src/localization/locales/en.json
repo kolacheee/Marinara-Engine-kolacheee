@@ -5589,6 +5589,7 @@
   "game.combat.ruleset.event.owingDead": "{{actor}}'s debt comes due, {{count}} saves ({{rolls}}), and is paid with their life.",
   "game.combat.ruleset.event.owingSafe": "{{actor}}'s debt comes due, {{count}} saves ({{rolls}}), and they live.",
   "game.combat.ruleset.event.pass": "{{actor}} lets the moment go by.",
+  "game.combat.ruleset.event.phase": "{{actor}} is badly hurt and now fights another way: {{label}}.",
   "game.combat.ruleset.event.pickedUp": "{{actor}} picks up {{item}}.",
   "game.combat.ruleset.event.prayed": "{{actor}} prays: {{label}}.",
   "game.combat.ruleset.event.presence": "{{actor}} senses {{kinds}} within {{within}}.",

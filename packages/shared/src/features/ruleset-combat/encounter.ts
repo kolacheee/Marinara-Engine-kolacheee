@@ -5669,6 +5669,7 @@ function blockActions(
     // Consume Life (1.311).
     ...(action.dyingOnly ? { dyingOnly: true as const } : {}),
     ...(action.inShape ? { inShape: [...action.inShape] } : {}),
+    ...(action.inPhase !== undefined ? { inPhase: action.inPhase } : {}),
     ...(action.whileFlying ? { whileFlying: true as const } : {}),
     ...(action.castsOne ? { castsOne: true as const } : {}),
     ...(action.slaysOnFailedSave ? { slaysOnFailedSave: true as const } : {}),

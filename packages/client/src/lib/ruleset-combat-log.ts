@@ -949,6 +949,8 @@ export function rulesetCombatEventLine(
       return event.burned
         ? key("headsBurned", { actor: names.combatant(event.actorId) })
         : key("headsGrow", { actor: names.combatant(event.actorId), grown: event.grown, heads: event.heads });
+    case "phase":
+      return key("phase", { actor: names.combatant(event.actorId), label: event.label });
     case "rampage":
       return key("rampage", { actor: names.combatant(event.actorId), label: event.label });
     case "goesAt":

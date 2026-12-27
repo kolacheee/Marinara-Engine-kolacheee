@@ -546,6 +546,8 @@ export interface RulesetStatBlockAction {
   onDeath?: true;
   /** Only in these shapes (1.547): "own", or a form's "catalog/entry". */
   inShape?: string[];
+  /** Only once its phase has begun, or only until it has (1.894). */
+  inPhase?: boolean;
   /** Only while up in the air (1.787): a wyvern's claws. */
   whileFlying?: true;
   /** A sequence after which one spell of its spellcasting follows for nothing (1.787): a glabrezu. */
@@ -920,6 +922,8 @@ export interface RulesetStatBlock {
   };
   /** Felling with a melee attack on its turn, a move and its action again (1.545): Rampage. */
   rampage?: { action: string; budget: string; move?: number };
+  /** How it fights once badly hurt, as a turn of its own starts (1.894). */
+  phase?: { at?: number; label: string; applies?: RulesetCombatApplies[] };
   /** Rolled as each of its turns starts at low health (1.543): Berserk. */
   rollsAtTurnStart?: Array<{ healthAtMost: number; dice: string; atLeast: number; applies: RulesetCombatApplies[] }>;
   /** It does not move while any of its cells is in one of these lights (1.319): Lantern-Shy. */
@@ -1281,6 +1285,8 @@ export interface RulesetCombatAction {
   onDeath?: true;
   /** Offered only while its holder is in one of these shapes (1.547): "own", or "catalog/entry". */
   inShape?: string[];
+  /** Offered only once its holder's phase has begun, or only until it has (1.894). */
+  inPhase?: boolean;
   /** Offered only while its holder is up in the air (1.787), and made in a sequence only then. */
   whileFlying?: true;
   /** Made, one spell of its holder's spellcasting may follow this turn for nothing (1.787). */
@@ -2320,6 +2326,8 @@ export interface RulesetCombatant {
   insideCorpse?: { costs: number; prone?: true };
   /** How many times it has hung on at 1 instead of dropping (1.320). */
   hungOn?: number;
+  /** Its phase has begun (1.894). */
+  phased?: true;
   /** Its heads now (1.550): how many, how many died since its last turn, whether what stops them
    *  growing reached it since then, the damage taken this turn, and its spare opportunity reactions. */
   heads?: { count: number; lost?: number; burned?: true; hurt?: { turn: string; dealt: number }; spare?: number };
@@ -4434,6 +4442,7 @@ export type RulesetCombatEvent =
   /** One of its heads died (1.550), `left` still on it. */
   | { type: "headLost"; actorId: string; left: number }
   /** Heads grown back as its turn ends (1.550), `heads` now; none when `burned`. */
+  | { type: "phase"; actorId: string; label: string }
   | { type: "headsGrow"; actorId: string; grown: number; heads: number; burned?: true }
   /** Rampaging on after felling one (1.545): `cells` more to move, and `label` again. */
   | { type: "rampage"; actorId: string; label: string; cells: number }

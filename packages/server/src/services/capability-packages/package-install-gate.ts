@@ -2467,6 +2467,17 @@ function carriesHungry768(value: unknown, depth = 0): boolean {
   return featureValues(record).some((one) => carriesHungry768(one, depth + 1));
 }
 
+/** A creature that fights another way once badly hurt (1.894): its `phase`, and actions of one. */
+function carriesPhase(value: unknown, depth = 0): boolean {
+  if (!value || depth > 40) return false;
+  if (Array.isArray(value)) return value.some((one) => carriesPhase(one, depth + 1));
+  const record = plainRecord(value);
+  if (!record) return false;
+  if (record.inPhase !== undefined) return true;
+  if (record.phase !== undefined && (record.health !== undefined || Array.isArray(record.actions))) return true;
+  return featureValues(record).some((one) => carriesPhase(one, depth + 1));
+}
+
 /** Ruleset's 10-23 asks (1.787): a `fellsKill`, a creature action's `whileFlying` or `castsOne`, or a
  *  rescue's `against`. */
 function carriesAsks771(value: unknown, depth = 0): boolean {
@@ -9181,6 +9192,11 @@ function capabilityPackageInstallIssueFor(
   // Choose Your Action, 1.885: strict keys on the block, its health and its invokes, and on a rest's steps.
   if (!declaresApi(891) && plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.advancement)?.buys !== undefined)
     return 'A ruleset whose earned points buy on the sheet ("advancement.buys") requires schemaVersion 2 and capabilityApi 1.891 or newer';
+  if (
+    !declaresApi(894) &&
+    (carriesPhase(ruleset) || [...(catalogDocuments?.values() ?? [])].some((document) => carriesPhase(document)))
+  )
+    return 'A ruleset with a creature that fights another way once badly hurt ("phase", "inPhase") requires schemaVersion 2 and capabilityApi 1.894 or newer';
   const pools891 = [
     plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.live)?.pools,
     plainRecord(plainRecord(ruleset)?.party)?.pools,

@@ -201,6 +201,11 @@ export class RulesetCyaProvider implements CyaProvider {
       return null;
     }
     if (!this.stays(ctx, unit)) return null;
+    const phase = unit.side === "foe" && !data.phased ? data.foe?.phase : undefined;
+    if (phase && this.fighters.part(unit) <= phase.at) {
+      data.phased = true;
+      ctx.log({ actor: unit.id, text: phase.text, tone: "bad" });
+    }
     if (unit.side === "foe" && this.breaks(ctx, unit)) return null;
     const { chase } = notes(state);
     if (chase) {
@@ -357,6 +362,7 @@ export class RulesetCyaProvider implements CyaProvider {
       for (const def of cya.actions) if (def.at === "ally" && !def.check && !def.cost && usable(def)) offer(def, {});
     } else if (foe) {
       foe.moves.forEach((move, at) => {
+        if (move.inPhase !== undefined && move.inPhase !== !!fighterData(unit).phased) return;
         const def = cya.actions.find((one) => one.id === move.action);
         if (!def || (move.times && (fighterData(unit).done?.[`move${at}`] ?? 0) >= move.times)) return;
         // Nothing grows back while nothing is gone.

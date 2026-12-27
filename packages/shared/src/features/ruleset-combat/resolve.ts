@@ -342,6 +342,7 @@ import {
   rulesetPlaceless,
   rulesetMarkedBy,
   rulesetFreeStrike,
+  rulesetOutOfPhase,
   rulesetUpInTheAir,
   rulesetGrantedStandard,
   rulesetOptionTargets,
@@ -16472,6 +16473,7 @@ function resolveSequence(
     if (!named || named.sequence || step.skipped) return;
     // Only up in the air (1.787): a wyvern's claws.
     if (named.whileFlying && !rulesetUpInTheAir(ctx.state, actor)) return;
+    if (rulesetOutOfPhase(actor, named)) return;
     let strikes = rulesetStepTimes(actor, step);
     let places = strikes;
     if (step.dice) {
@@ -21269,6 +21271,7 @@ function beginNextTurn(
       return;
     }
     // What its low health may set off as its turn starts (1.543): Berserk.
+    phaseBegins(ctx, actor);
     rollAtTurnStart(ctx, actor);
     // What a condition's table makes of this turn (1.264), once nothing else is left to change it.
     compelTurn(ctx, actor);
@@ -21409,6 +21412,18 @@ function walkCompelled(
     return true;
   }
   return false;
+}
+
+/** A creature's phase as its turn starts (1.894): once it is hurt that badly, for the rest of the fight. */
+function phaseBegins(ctx: RulesetCombatContext, actor: RulesetCombatant): void {
+  const phase = actor.block?.phase;
+  if (!phase || actor.phased || !rulesetCombatStanding(actor) || actor.defeated) return;
+  const { value, max } = healthOf(ctx, actor);
+  if (value > max * (phase.at ?? 0.5)) return;
+  actor.phased = true;
+  ctx.events.push({ type: "phase", actorId: actor.id, label: phase.label });
+  for (const applies of parentsFirst(ctx, phase.applies ?? []))
+    applyConditionId(ctx, actor, applies.condition, applies, { sourceId: actor.id });
 }
 
 /** A creature's low-health roll as its turn starts (1.543): a golem's Berserk, a 6 on a d6 at 40
