@@ -1224,6 +1224,7 @@ import {
   resolveGameTurnBranches,
   resolveGameTurnPlaceholders,
   runGameTurnChancePass,
+  replyBreaksOffAtRoll,
   shouldNarrateGameDiceOutcome,
   summarizeGameDiceTurn,
 } from "../game/one-request-dice.js";
@@ -12033,6 +12034,7 @@ export function createGenerationRunner(
                       rolled.notPushable ||
                       generalRolls.rolled,
                     ),
+                    chatMeta.gameRuleset != null && Boolean(rolled.resolved) && replyBreaksOffAtRoll(fullResponse),
                   ))
             ) {
               // The first draft predates these results. Rewrite it with the real

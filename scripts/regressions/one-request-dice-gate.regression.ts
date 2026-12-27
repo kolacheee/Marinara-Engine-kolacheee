@@ -40,6 +40,7 @@ const {
   resolveGameTurnBranches,
   resolveGameTurnPlaceholders,
   runGameTurnChancePass,
+  replyBreaksOffAtRoll,
   shouldNarrateGameDiceOutcome,
   stripBranchDelimiters,
   summarizeGameDiceTurn,
@@ -51,6 +52,14 @@ const { ClaudeSubscriptionProvider } =
 // ── The gate, as a predicate ──
 // While the switch is on this reads as if the narration toggle were off, for every
 // branch of the failure contract, whatever the stored narration preference says.
+// A reply that breaks off at its roll is finished; one that goes on, or asks the player something, is not touched.
+const check = '[skill_check: skill="Ranged" dc="2" rolls="4" total="4" result="success"]';
+assert.equal(shouldNarrateGameDiceOutcome({}, true, true), true);
+assert.equal(shouldNarrateGameDiceOutcome({ gameDiceOutcomeNarration: false }, true, true), false);
+assert.equal(replyBreaksOffAtRoll(`You level the revolver and fire. ${check}\n[sheet: who="Bo" op="spend"]`), true);
+assert.equal(replyBreaksOffAtRoll(`You fire. ${check} The shot takes the guard in the thigh.`), false);
+assert.equal(replyBreaksOffAtRoll(`You fire. ${check}\n[choices: "Run" | "Stay"]`), false);
+assert.equal(replyBreaksOffAtRoll('You fire. [skill_check: skill="Ranged" dc="2"]'), false, "not rolled yet");
 assert.equal(shouldNarrateGameDiceOutcome({}, true), false, "the default finishes a rolled turn in one request");
 assert.equal(
   shouldNarrateGameDiceOutcome({ gameOneRequestDice: false }, true),

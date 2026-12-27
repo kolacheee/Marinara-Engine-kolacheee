@@ -194,9 +194,24 @@ export function isOneRequestDiceEnabled(chatMeta: Record<string, unknown> | null
 export function shouldNarrateGameDiceOutcome(
   chatMeta: Record<string, unknown> | null | undefined,
   rolledSomething: boolean,
+  /** The reply broke off at a roll, so nobody was told what came of it: the one case worth a second request. */
+  brokeOff = false,
 ): boolean {
-  if (isOneRequestDiceEnabled(chatMeta)) return false;
+  if (isOneRequestDiceEnabled(chatMeta) && !brokeOff) return false;
   return chatMeta?.gameDiceOutcomeNarration !== false && rolledSomething;
+}
+
+/** Whether a ruleset game's reply ends at a rolled check, with no word after it and nothing for the player to answer: "He
+ *  levels the revolver and fires." and no more (Sonnet Pathfinder and Genesys playtests, 2026-12-27). */
+export function replyBreaksOffAtRoll(content: string): boolean {
+  const last = [...content.matchAll(/\[skill_check:[^\]]*\brolls="[^\]]*\]/giu)].at(-1);
+  if (!last) return false;
+  const after = content.slice(last.index + last[0].length);
+  if (/\[(?:choices|qte|encounter|combat|foes|state|dialogue|note|book)\b/iu.test(after)) return false;
+  return (
+    !/\[(?:choices|qte|encounter|combat)\b/iu.test(content) &&
+    (after.replace(/\[[^\]]*\]/gu, " ").match(/\p{L}{2,}/gu)?.length ?? 0) < 3
+  );
 }
 
 export function createGameTurnChanceSession(options: GameTurnChanceSessionOptions): GameTurnChanceSession {
