@@ -10,6 +10,9 @@ const LINE = 420;
 export function rulesetFightTold(
   events: ReadonlyArray<{ type: string }>,
   nameOf: (id: string) => string | undefined,
+  /** A condition as the story may say it: who shifted into war form was told as fighting in human shape (Sonnet Werewolf
+   *  playtest, 2026-12-27). Left out, conditions go untold. */
+  conditionOf?: (id: string) => string | undefined,
 ): string[] {
   const rounds: Array<{ round: number; said: string[] }> = [{ round: 1, said: [] }];
   let hurt: { key: string; at: number; dealt: number; text: (dealt: number) => string } | undefined;
@@ -51,6 +54,9 @@ export function rulesetFightTold(
     } else if (event.type === "heal") {
       if (event.amount > 0)
         say(`${who(event.sourceId ?? event.targetId)} healed ${who(event.targetId)} (${event.amount})`);
+    } else if (event.type === "condition") {
+      const label = event.active && event.reason === "applied" ? conditionOf?.(event.condition) : undefined;
+      if (label) say(`${who(event.targetId)} is now: ${label}`);
     } else if (event.type === "down") say(`${who(event.actorId)} went down`);
     else if (event.type === "defeated") say(`${who(event.actorId)} was out of the fight`);
     else if (event.type === "morale") {

@@ -54,4 +54,13 @@ const told = rulesetFightTold(long, nameOf);
 assert.equal(told.length, 6, "the end of a long fight");
 assert.ok(told.every((line) => line.length < 450));
 assert.match(told.at(-1)!, /^Round 20: … Rowan hurt /u);
+const shifted = [
+  { type: "condition", targetId: "elin", condition: "war_form", active: true, reason: "applied" },
+  { type: "condition", targetId: "elin", condition: "war_form", active: false, reason: "expired" },
+];
+assert.deepEqual(rulesetFightTold(shifted, nameOf), [], "without its words a condition goes untold");
+assert.deepEqual(
+  rulesetFightTold(shifted, nameOf, () => "In war form"),
+  ["Round 1: Elin is now: In war form."],
+);
 console.log("Fight account regressions passed.");

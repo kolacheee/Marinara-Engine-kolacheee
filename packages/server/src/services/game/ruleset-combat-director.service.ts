@@ -3223,10 +3223,14 @@ export function rulesetFightSparedStates(definition: RulesetDefinition, fight: R
 }
 
 /** What happened in the fight, for the story after it. */
-function rulesetFightAccount(fight: RulesetFightState): Pick<RulesetEncounterSummary, "told" | "idle" | "heldBack"> {
+function rulesetFightAccount(
+  definition: RulesetDefinition,
+  fight: RulesetFightState,
+): Pick<RulesetEncounterSummary, "told" | "idle" | "heldBack"> {
   const events = fight.events.map((entry) => entry.event);
   const nameOf = (id: string) => rulesetCombatant(fight.encounter, id)?.name;
-  const told = rulesetFightTold(events, nameOf);
+  const labels = new Map(definition.sheet.live.conditions.map((one) => [one.id, one.label]));
+  const told = rulesetFightTold(events, nameOf, (id) => labels.get(id));
   const heldBack = rulesetHeldBackNotes(fight.adjustments).names;
   const enemies = fight.encounter.combatants.filter((one) => one.side === "enemy").map((one) => one.id);
   // (past the log's length the first turns are gone, and nobody is said to have done nothing)
@@ -4379,7 +4383,7 @@ function rulesetViewOf(
           summary: ((summary) =>
             rulesetFightSpares(state) ? rulesetSparedSummary(definition, fight, summary) : summary)({
             ...rulesetEncounterSummary(definition, encounter),
-            ...rulesetFightAccount(fight),
+            ...rulesetFightAccount(definition, fight),
           }),
         }
       : {}),
