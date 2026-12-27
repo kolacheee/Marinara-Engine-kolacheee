@@ -265,6 +265,7 @@
 /* ponytail: only the hues Game sections draw are moved; a section that adds another
    hue needs its rows here. */
 .mari-tactical-panel,
+:root:is([data-chat-widget-preset], [data-chat-widget-colors], [data-game-theme="true"]) :is(.gm, .gm-skin),
 :root[data-chat-widget-apply-colors="true"] .mari-game-section.mari-chat-style-surface,
 :root:is([data-chat-widget-preset], [data-chat-widget-colors])
   .mari-window
@@ -352,6 +353,7 @@
 /* A section's black tints follow the background only inside it: its own shadow falls on
    the scene, so it stays dark. Game content in a window casts none. */
 .mari-tactical-panel > *,
+:root:is([data-chat-widget-preset], [data-chat-widget-colors], [data-game-theme="true"]) :is(.gm, .gm-skin) > *,
 :root[data-chat-widget-apply-colors="true"] .mari-game-section.mari-chat-style-surface > *,
 :root:is([data-chat-widget-preset], [data-chat-widget-colors])
   .mari-window

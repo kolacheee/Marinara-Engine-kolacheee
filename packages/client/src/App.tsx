@@ -1442,6 +1442,15 @@ export function App() {
     }
   }, [visualTheme]);
 
+  // The Game Mode windows take a theme's app colors while a custom theme or another Visual style is on (game-menu.css).
+  // A Chat widget style still wins over it there.
+  const gameFollowsTheme = activeThemeFitsScheme || (!!visualTheme && visualTheme !== "default");
+  useEffect(() => {
+    const root = document.documentElement;
+    if (gameFollowsTheme) root.dataset.gameTheme = "true";
+    else delete root.dataset.gameTheme;
+  }, [gameFollowsTheme]);
+
   // Seasonal look of the day (styles/themes/seasonal-*.css), layered over every theme until it ends.
   useEffect(() => {
     if (seasonal.themeId) document.documentElement.dataset.seasonalTheme = seasonal.themeId;

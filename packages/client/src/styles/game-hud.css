@@ -15,7 +15,7 @@
   min-width: 0;
   max-width: min(28rem, 60vw);
   padding: 0.625rem 1.25rem 0.75rem;
-  background: rgb(27 19 40 / 0.86);
+  background: color-mix(in srgb, var(--gm-ink) 86%, transparent);
 }
 .gm-place > b,
 .gm-quest > b {
@@ -30,7 +30,7 @@
 .gm-minimap {
   width: 12rem;
   padding: 0.625rem;
-  background: rgb(27 19 40 / 0.86);
+  background: color-mix(in srgb, var(--gm-ink) 86%, transparent);
 }
 @media (max-width: 767px), (max-height: 560px) {
   .gm-minimap {
@@ -49,7 +49,7 @@
   max-width: min(20rem, 45vw);
   justify-items: end;
   padding: 0.5rem 0.875rem;
-  background: rgb(27 19 40 / 0.8);
+  background: color-mix(in srgb, var(--gm-ink) 80%, transparent);
   font-size: 0.875rem;
   pointer-events: auto;
   text-align: right;
@@ -59,7 +59,7 @@
 }
 @media (hover: hover) {
   .gm-quest:hover {
-    background: rgb(58 43 80 / 0.92);
+    background: color-mix(in srgb, var(--gm-hover) 92%, transparent);
   }
 }
 /* a view's own buttons, under the quest */
@@ -87,10 +87,10 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.25rem 0.875rem;
-  border: 1px solid rgb(200 169 112 / 0.6);
+  border: 1px solid color-mix(in srgb, var(--gm-line) 60%, transparent);
   border-radius: 0.1875rem;
-  background: rgb(27 19 40 / 0.86);
-  color: #f3ecf7;
+  background: color-mix(in srgb, var(--gm-ink) 86%, transparent);
+  color: var(--gm-text);
   font-size: 0.875rem;
   font-weight: 600;
 }
@@ -102,7 +102,7 @@
 
 /* the story's own trackers: under the place on the left, under the quest and the view's buttons on the right */
 .gm-trackers {
-  --marinara-chat-chrome-panel-bg: rgb(27 19 40 / 0.9);
+  --marinara-chat-chrome-panel-bg: color-mix(in srgb, var(--gm-ink) 90%, transparent);
   --marinara-chat-chrome-panel-title: var(--gm-gold);
   inset: 6rem 0.75rem auto;
   align-items: flex-start;
@@ -167,7 +167,7 @@
   border-radius: 0.1875rem;
   background: var(--gm-pane);
   color: var(--gm-text);
-  font-family: var(--mari-font-ui), system-ui, sans-serif;
+  font-family: var(--gm-font), system-ui, sans-serif;
   font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.25;
@@ -177,7 +177,7 @@
 }
 .gm-prompt button:hover {
   border-color: var(--gm-gold);
-  background: #2c2040;
+  background: var(--gm-raise);
 }
 .gm-prompt__box {
   padding-right: 0.375rem;
@@ -189,7 +189,7 @@
   font-size: 0.8125rem;
 }
 .gm-prompt .gm-prompt__box button:hover {
-  background: #2c2040;
+  background: var(--gm-raise);
 }
 :root[data-marinara-touch-device="true"] .gm-prompt button {
   min-height: 2.75rem;
@@ -222,7 +222,7 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.25rem 0.75rem 0.25rem 0.25rem;
-  background: rgb(27 19 40 / 0.86);
+  background: color-mix(in srgb, var(--gm-ink) 86%, transparent);
   text-align: left;
 }
 .gm-hudparty button > span:last-child {
@@ -240,7 +240,7 @@
 }
 .gm-hudparty span > i {
   overflow: hidden;
-  background: rgb(243 236 247 / 0.16);
+  background: color-mix(in srgb, var(--gm-text) 16%, transparent);
   transform: skewX(-24deg);
 }
 .gm-hudparty .is-hp > i {
@@ -261,7 +261,7 @@
 }
 .gm-hudbar > .gm-hints {
   padding: 0.25rem 0.5rem;
-  background: rgb(27 19 40 / 0.86);
+  background: color-mix(in srgb, var(--gm-ink) 86%, transparent);
 }
 .gm-hint {
   display: inline-flex;
@@ -288,7 +288,7 @@
 @media (hover: hover) {
   .gm-hint:hover:not(.is-primary),
   .gm-hudparty button:hover {
-    background: rgb(58 43 80 / 0.92);
+    background: color-mix(in srgb, var(--gm-hover) 92%, transparent);
   }
 }
 
@@ -336,7 +336,7 @@
   padding: 0.25rem 1.625rem;
   border-radius: 0.125rem;
   background: var(--gm-line);
-  color: #1b1328 !important;
+  color: var(--gm-ink) !important;
   font-family: var(--gm-head);
   font-size: 1.375rem;
   font-weight: 400;
@@ -428,7 +428,7 @@
   padding: 0.75rem 0.875rem;
   border: 1px solid var(--gm-line-soft);
   border-radius: 0.1875rem;
-  background: rgb(16 10 25 / 0.8);
+  background: color-mix(in srgb, var(--gm-deep) 80%, transparent);
   font-size: 1.0625rem;
 }
 .gm-story.is-act [data-chat-composer]:focus {
@@ -468,7 +468,7 @@
 }
 @media (hover: hover) {
   .gm-list :is(li, [data-component]) > button:hover {
-    background: rgb(243 236 247 / 0.09);
+    background: color-mix(in srgb, var(--gm-text) 9%, transparent);
   }
 }
 .gm-list :is(li, [data-component]) > button:is(:focus-visible, .is-on) {
@@ -498,7 +498,7 @@
   grid-template-rows: minmax(0, 1fr);
   place-items: center;
   padding: 1rem;
-  background: rgb(12 7 20 / 0.45);
+  background: color-mix(in srgb, var(--gm-veil-base) 45%, transparent);
 }
 .gm-over > .gm-list {
   display: flex;
@@ -536,7 +536,7 @@
 }
 .gm-card {
   padding: 0.875rem 1.125rem;
-  color: #f3ecf7;
+  color: var(--gm-text);
   font-size: 0.875rem;
 }
 
@@ -582,7 +582,7 @@
   padding: 0.375rem 1.25rem;
   border: 1px solid var(--gm-line-soft);
   border-radius: 0.1875rem;
-  background: rgb(27 19 40 / 0.86);
+  background: color-mix(in srgb, var(--gm-ink) 86%, transparent);
   font-size: 0.9375rem;
   font-weight: 600;
   pointer-events: none;
@@ -618,7 +618,7 @@
   padding: 0.5rem 1rem;
   border: 1px solid var(--gm-hp);
   border-radius: 0.1875rem;
-  background: rgb(27 19 40 / 0.95);
+  background: color-mix(in srgb, var(--gm-ink) 95%, transparent);
   font-size: 0.9375rem;
   font-weight: 600;
   text-align: center;
@@ -658,7 +658,7 @@
   width: min(21rem, calc(100% - 1.5rem));
   /* ends above the party and the keys, and is solid: whatever lies under it would show through its words */
   max-height: calc(100% - 7rem - max(var(--gm-cover, 0px), 9.25rem));
-  background: #1b1328;
+  background: var(--gm-ink);
   flex-direction: column;
   gap: 0.625rem;
   padding: 0.875rem 1.125rem 1.125rem;
@@ -711,7 +711,7 @@ li.gm-cardrow {
   min-height: 2.75rem;
   border: 1px solid var(--gm-line-soft);
   border-radius: 0.1875rem;
-  background: rgb(16 10 25 / 0.8);
+  background: color-mix(in srgb, var(--gm-deep) 80%, transparent);
   font-size: 1rem;
   text-align: center;
 }
@@ -764,7 +764,7 @@ li.gm-cardrow {
   justify-content: space-between;
 }
 .gm-tavern__pick > .gm-button.is-on {
-  background: rgb(255 255 255 / 0.16);
+  background: color-mix(in srgb, var(--gm-text) 16%, transparent);
 }
 .gm-die {
   display: grid;
@@ -957,8 +957,8 @@ button.gm-die.is-on {
     padding: 1rem 1.125rem max(0.5rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
     border-width: 2px 0 0;
     border-radius: 0.75rem 0.75rem 0 0;
-    background: rgb(27 19 40 / 0.97);
-    box-shadow: 0 -8px 28px rgb(8 4 16 / 0.5);
+    background: color-mix(in srgb, var(--gm-ink) 97%, transparent);
+    box-shadow: 0 -8px 28px color-mix(in srgb, var(--gm-shade) 50%, transparent);
   }
   .gm-play .gm-story.is-speech {
     padding-top: 1.625rem;
@@ -1010,14 +1010,14 @@ button.gm-die.is-on {
     padding: 0 0.5rem max(0.75rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
     border: 0;
     border-radius: 0;
-    background: rgb(27 19 40 / 0.97);
+    background: color-mix(in srgb, var(--gm-ink) 97%, transparent);
     box-shadow: none;
   }
   /* a roll beside the choices is one line over them: who and what, the total, and how it went */
   .gm-rolled .gm-roll {
     margin: 0;
     max-width: none;
-    background: rgb(27 19 40 / 0.97);
+    background: color-mix(in srgb, var(--gm-ink) 97%, transparent);
   }
   .gm-rolled :is(.skill-check-roll, .dice-roll-card) {
     max-width: none;
@@ -1128,7 +1128,7 @@ button.gm-die.is-on {
   .gm-shopbody > .gm-window {
     border-width: 2px 0 0;
     border-radius: 0.75rem 0.75rem 0 0;
-    background: rgb(27 19 40 / 0.98);
+    background: color-mix(in srgb, var(--gm-ink) 98%, transparent);
     box-shadow: none;
   }
   .gm-shopbody > .gm-ware {
@@ -1165,7 +1165,7 @@ button.gm-die.is-on {
     height: 2.75rem;
   }
   .gm-hudparty span > i {
-    background: rgb(20 12 32 / 0.8);
+    background: color-mix(in srgb, var(--gm-deep) 80%, transparent);
   }
   .gm-hudbar > .gm-hints {
     flex-wrap: nowrap;
@@ -1181,6 +1181,8 @@ button.gm-die.is-on {
     padding: 0;
     font-size: 0.8125rem;
     font-weight: 500;
+    /* drawn straight on the scene, so it stays light in every look */
+    color: var(--gm-scene-text);
     text-shadow:
       0 1px 3px #000,
       0 0 6px #000;

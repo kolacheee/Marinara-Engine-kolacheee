@@ -1,48 +1,143 @@
 /* The Game Mode menu and the windows over the scene (mockups "Game Mode UI", approved 2026-12-23): plum windows with a
-   thin gold double line over the blurred scene. The colors stay the same in every theme, since a scene lies behind
-   them; the picked thing takes the player's accent color. The variables further down dress the panels that are shown
-   inside (bags, journal, map, company, sheets) in the same colors. */
+   thin gold double line over the blurred scene; the picked thing takes the player's accent color. The variables
+   further down dress the panels that are shown inside (bags, journal, map, company, sheets) in the same colors.
+
+   Where the windows take their look from, strongest first:
+   1. Chat widget style (Settings): a preset's colors, font and shape, and the picked Border, Background, Text, Font
+      and Shape. Each picked color wins on its own, so a Text color alone keeps the rest.
+   2. The theme: its own --mari-game-window-* hooks (bg, card, text, muted, line, heading, heading-font) always; its app colors
+      (--background, --card, --foreground, --muted-foreground, --primary) while a custom theme or a Visual style other
+      than Marinara is on (data-game-theme on the root, set in App.tsx).
+   3. The plum and gold of the mockups.
+   The layers are read on <body>, before .gm renames the app colors to its own, so they see the theme's values. */
+body {
+  --gm-t-ink: var(--mari-game-window-bg);
+  --gm-t-card: var(--mari-game-window-card);
+  --gm-t-text: var(--mari-game-window-text);
+  --gm-t-muted: var(--mari-game-window-muted);
+  --gm-t-line: var(--mari-game-window-line);
+  --gm-t-gold: var(--mari-game-window-heading);
+  --gm-t-head: var(--mari-game-window-heading-font);
+
+  --gm-r-ink: var(--gm-w-ink, var(--gm-t-ink));
+  --gm-r-text: var(--gm-w-text, var(--gm-t-text));
+  --gm-r-muted: var(--gm-w-muted, var(--gm-t-muted));
+  --gm-r-line: var(--gm-w-line, var(--gm-t-line));
+  --gm-r-gold: var(--gm-w-gold, var(--gm-t-gold));
+  --gm-r-card: var(--gm-w-card, var(--gm-t-card, color-mix(in srgb, var(--gm-r-ink) 90%, var(--gm-r-text, #f3ecf7))));
+  --gm-r-font: var(--mari-widget-font-override, var(--gm-w-font));
+  --gm-r-head: var(--mari-widget-font-override, var(--gm-w-font, var(--gm-t-head)));
+  --gm-r-radius: var(--gm-w-radius);
+  /* Shades between the window and its text; unset (so plum) while no layer names a window color. */
+  --gm-r-raise: color-mix(in srgb, var(--gm-r-ink) 84%, var(--gm-r-text, #f3ecf7));
+  --gm-r-hover: color-mix(in srgb, var(--gm-r-ink) 74%, var(--gm-r-text, #f3ecf7));
+  --gm-r-high: color-mix(in srgb, var(--gm-r-ink) 64%, var(--gm-r-text, #f3ecf7));
+  --gm-r-deep: color-mix(in srgb, var(--gm-r-ink) 82%, black);
+  --gm-r-veil: color-mix(in srgb, var(--gm-r-ink) 72%, black);
+  --gm-r-shade: color-mix(in srgb, var(--gm-r-ink) 22%, black);
+  --gm-r-glow: transparent;
+  --gm-r-bad: color-mix(in oklab, #e0453a 72%, var(--gm-r-text, color-mix(in srgb, var(--gm-r-ink) 0%, #f3ecf7)));
+  --gm-r-accent-ink: color-mix(in srgb, var(--gm-r-gold, var(--primary)) 55%, var(--gm-r-ink));
+}
+:root[data-game-theme="true"] body {
+  --gm-t-ink: var(--mari-game-window-bg, var(--background));
+  --gm-t-card: var(--mari-game-window-card, var(--card));
+  --gm-t-text: var(--mari-game-window-text, var(--foreground));
+  --gm-t-muted: var(--mari-game-window-muted, var(--muted-foreground));
+  --gm-t-line: var(--mari-game-window-line, color-mix(in srgb, var(--primary) 60%, var(--foreground)));
+  --gm-t-gold: var(--mari-game-window-heading, color-mix(in srgb, var(--primary) 40%, var(--foreground)));
+}
+:root[data-chat-widget-preset] body {
+  --gm-w-ink: var(--mari-widget-bg);
+  --gm-w-card: var(--mari-widget-field);
+  --gm-w-text: var(--mari-widget-text);
+  --gm-w-muted: var(--mari-widget-muted);
+  --gm-w-line: var(--mari-widget-border);
+  --gm-w-gold: var(--mari-widget-accent);
+  --gm-w-font: var(--mari-widget-font-preset);
+}
+:root:is([data-chat-widget-preset], [data-chat-widget-shape]) body {
+  --gm-w-radius: var(--mari-widget-radius);
+}
+:root[data-chat-widget-colors~="background"] body {
+  --gm-w-ink: var(--mari-widget-custom-background-solid);
+  --gm-w-card: color-mix(in srgb, var(--mari-widget-custom-background-solid) 90%, var(--gm-r-text, #f3ecf7));
+}
+:root[data-chat-widget-colors~="text"] body {
+  --gm-w-text: var(--mari-widget-custom-text-solid);
+  --gm-w-muted: color-mix(in srgb, var(--mari-widget-custom-text-solid) 72%, var(--gm-r-ink, #1b1328));
+}
+:root[data-chat-widget-colors~="border"] body {
+  --gm-w-line: var(--mari-widget-custom-border-solid);
+}
+
 .gm,
 .gm-skin {
-  --gm-ink: #1b1328;
-  --gm-pane: rgb(27 19 40 / 0.94);
-  --gm-line: #c8a970;
-  --gm-line-soft: rgb(200 169 112 / 0.38);
-  --gm-gold: #f0dcae;
-  --gm-text: #f3ecf7;
-  --gm-muted: #bcaecb;
+  --gm-ink: var(--gm-r-ink, #1b1328);
+  --gm-pane: color-mix(in srgb, var(--gm-ink) 94%, transparent);
+  --gm-card: var(--gm-r-card, #241a35);
+  --gm-raise: var(--gm-r-raise, #2c2040);
+  --gm-hover: var(--gm-r-hover, #3a2b50);
+  --gm-high: var(--gm-r-high, #4a3863);
+  --gm-deep: var(--gm-r-deep, #120b1d);
+  --gm-veil-base: var(--gm-r-veil, rgb(12 7 20));
+  --gm-shade: var(--gm-r-shade, rgb(8 4 16));
+  --gm-glow: var(--gm-r-glow, rgb(8 4 16 / 0.7));
+  --gm-line: var(--gm-r-line, #c8a970);
+  --gm-line-soft: color-mix(in srgb, var(--gm-line) 38%, transparent);
+  --gm-gold: var(--gm-r-gold, #f0dcae);
+  --gm-text: var(--gm-r-text, #f3ecf7);
+  --gm-muted: var(--gm-r-muted, #bcaecb);
+  --gm-accent-ink: var(--gm-r-accent-ink, #6a3f7d);
+  --gm-radius: var(--gm-r-radius, 0.25rem);
+  --gm-scene-text: #f3ecf7;
+  --gm-scene-gold: #f0dcae;
   --gm-hp: #7fdc8f;
   --gm-mp: #36cdde;
   --gm-st: #f29744;
-  --gm-bad: #ff9d90;
-  --gm-head: "Marcellus", "Noto Serif", Georgia, serif;
+  --gm-bad: var(--gm-r-bad, #ff9d90);
+  --gm-font: var(--gm-r-font, var(--mari-font-ui));
+  --gm-head: var(--gm-r-head, "Marcellus", "Noto Serif", Georgia, serif);
 
   --foreground: var(--gm-text);
   --background: var(--gm-ink);
-  --card: #241a35;
+  --card: var(--gm-card);
   --card-foreground: var(--gm-text);
-  --popover: #241a35;
-  --secondary: #2c2040;
+  --popover: var(--gm-card);
+  --secondary: var(--gm-raise);
   --secondary-foreground: var(--gm-text);
-  --muted: #2c2040;
+  --muted: var(--gm-raise);
   --muted-foreground: var(--gm-muted);
-  --accent: #3a2b50;
+  --accent: var(--gm-hover);
   --accent-foreground: var(--gm-text);
-  --border: rgb(200 169 112 / 0.3);
-  --input: #241a35;
-  --marinara-chat-chrome-panel-border: rgb(200 169 112 / 0.26);
-  --marinara-chat-chrome-panel-divider: rgb(200 169 112 / 0.26);
-  --marinara-chat-chrome-button-border: rgb(200 169 112 / 0.34);
-  --marinara-chat-chrome-highlight-bg: rgb(243 236 247 / 0.09);
+  --border: color-mix(in srgb, var(--gm-line) 30%, transparent);
+  --input: var(--gm-card);
+  --marinara-chat-chrome-panel-border: color-mix(in srgb, var(--gm-line) 26%, transparent);
+  --marinara-chat-chrome-panel-divider: color-mix(in srgb, var(--gm-line) 26%, transparent);
+  --marinara-chat-chrome-button-border: color-mix(in srgb, var(--gm-line) 34%, transparent);
+  --marinara-chat-chrome-highlight-bg: color-mix(in srgb, var(--gm-text) 9%, transparent);
   --ov-text: var(--gm-text);
   --ov-muted: var(--gm-muted);
   --ov-dim: var(--gm-muted);
-  --ov-line: rgb(200 169 112 / 0.26);
-  --ov-hover: rgb(243 236 247 / 0.07);
-  --ov-active-bg: rgb(243 236 247 / 0.12);
+  --ov-line: color-mix(in srgb, var(--gm-line) 26%, transparent);
+  --ov-hover: color-mix(in srgb, var(--gm-text) 7%, transparent);
+  --ov-active-bg: color-mix(in srgb, var(--gm-text) 12%, transparent);
 
   color: var(--gm-text);
   color-scheme: dark;
+  font-family: var(--gm-font);
+}
+/* Game panels shown in the windows (bags, journal, company…) draw Tailwind white, black and amber tints made for the
+   plum; under a chat widget style or a theme those follow the window's text, background and heading color
+   (the tint list is in themes/chat-widget-surfaces.css). */
+:root:is([data-chat-widget-preset], [data-chat-widget-colors], [data-game-theme="true"]) :is(.gm, .gm-skin) {
+  --mari-game-text: var(--gm-text);
+  --mari-game-bg: var(--gm-ink);
+  --mari-game-accent: var(--gm-gold);
+}
+/* Light windows: a widget preset or a theme in the light scheme. */
+:root[data-theme="light"]:is([data-chat-widget-preset], [data-game-theme="true"]) :is(.gm, .gm-skin) {
+  color-scheme: light;
 }
 .gm-root {
   position: absolute;
@@ -56,7 +151,7 @@
   grid-template: auto minmax(0, 1fr) auto / 17.5rem minmax(0, 1fr);
   gap: 0 1.25rem;
   overflow: hidden;
-  background: rgb(12 7 20 / 0.58);
+  background: color-mix(in srgb, var(--gm-veil-base) 58%, transparent);
   backdrop-filter: blur(9px);
   font-size: 0.9375rem;
   line-height: 1.45;
@@ -75,12 +170,12 @@
 }
 .gm-window {
   border: 1px solid var(--gm-line);
-  border-radius: 0.25rem;
+  border-radius: var(--gm-radius);
   background: var(--gm-pane);
   box-shadow:
     inset 0 0 0 3px var(--gm-ink),
     inset 0 0 0 4px var(--gm-line-soft),
-    0 10px 30px rgb(8 4 16 / 0.5);
+    0 10px 30px color-mix(in srgb, var(--gm-shade) 50%, transparent);
 }
 .gm :is(button, a, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--gm-gold);
@@ -102,7 +197,7 @@
   font-size: 2.25rem;
   font-weight: 400;
   line-height: 1.2;
-  text-shadow: 0 2px 8px rgb(8 4 16 / 0.7);
+  text-shadow: 0 2px 8px var(--gm-glow);
   white-space: nowrap;
 }
 .gm-facts {
@@ -173,12 +268,12 @@
   flex: 1;
 }
 .gm-commands button[aria-current="page"] {
-  background: rgb(200 169 112 / 0.22);
+  background: color-mix(in srgb, var(--gm-line) 22%, transparent);
   color: var(--gm-gold);
 }
 @media (hover: hover) {
   .gm-commands button:hover {
-    background: rgb(243 236 247 / 0.07);
+    background: color-mix(in srgb, var(--gm-text) 7%, transparent);
   }
 }
 .gm.is-main .gm-commands button:focus,
@@ -219,7 +314,7 @@
   min-height: 2.75rem;
   margin-top: 1rem;
   padding: 0.375rem 2rem;
-  background: rgb(20 12 32 / 0.82);
+  background: color-mix(in srgb, var(--gm-deep) 82%, transparent);
   font-size: 0.875rem;
 }
 .gm-keys > span {
@@ -289,7 +384,7 @@
 .gm-window > h3 > small {
   order: 2;
   color: var(--gm-muted);
-  font-family: var(--mari-font-ui);
+  font-family: var(--gm-font);
   font-size: 0.875rem;
 }
 .gm :is(.gm-window, .gm-column) > :not(h3) + h3 {
@@ -312,7 +407,7 @@
   padding: 0.375rem 1.25rem;
   border: 1px solid var(--gm-line);
   border-radius: 0.1875rem;
-  background: rgb(27 19 40 / 0.6);
+  background: color-mix(in srgb, var(--gm-ink) 60%, transparent);
   font-weight: 600;
 }
 .gm-button.is-small {
@@ -329,7 +424,7 @@
 }
 @media (hover: hover) {
   .gm-button:hover:not(:disabled, .is-primary) {
-    background: rgb(200 169 112 / 0.18);
+    background: color-mix(in srgb, var(--gm-line) 18%, transparent);
   }
 }
 .gm-actions {
@@ -344,7 +439,7 @@
   padding: 0.3125rem 0;
 }
 .gm-rows li + li {
-  border-top: 1px solid rgb(200 169 112 / 0.14);
+  border-top: 1px solid color-mix(in srgb, var(--gm-line) 14%, transparent);
 }
 .gm-rows li > span {
   color: var(--gm-muted);
@@ -370,7 +465,7 @@
   place-items: center;
   border: 1px solid var(--gm-line);
   border-radius: 0.1875rem;
-  background: linear-gradient(#4a3863, #2c2040);
+  background: linear-gradient(var(--gm-high), var(--gm-raise));
   color: var(--gm-gold);
   font-family: var(--gm-head);
   font-size: 1.375rem;
@@ -414,7 +509,7 @@
 .gm-recruits > li > .gm-figure {
   height: min(17rem, 26svh);
   margin-bottom: 0.25rem;
-  background: linear-gradient(#3a2b50, #241a35);
+  background: linear-gradient(var(--gm-hover), var(--gm-card));
 }
 .gm-recruits h4 {
   color: var(--gm-gold);
@@ -495,14 +590,14 @@
   border-color: var(--primary);
   box-shadow:
     inset 0 0 0 2px var(--primary),
-    0 10px 30px rgb(8 4 16 / 0.5);
+    0 10px 30px color-mix(in srgb, var(--gm-shade) 50%, transparent);
 }
 .gm-member:disabled {
   opacity: 0.55;
 }
 @media (hover: hover) {
   .gm-member:hover:not(:disabled) {
-    background: rgb(48 36 68 / 0.94);
+    background: color-mix(in srgb, var(--gm-hover) 94%, transparent);
   }
 }
 .gm-bar {
@@ -542,7 +637,7 @@
   display: block;
   height: 0.5rem;
   overflow: hidden;
-  background: rgb(243 236 247 / 0.16);
+  background: color-mix(in srgb, var(--gm-text) 16%, transparent);
   transform: skewX(-24deg);
 }
 .gm-bar > i > i {
@@ -576,7 +671,7 @@
 @media (hover: hover) {
   .gm-person:hover,
   .gm-plain:hover {
-    background: rgb(243 236 247 / 0.07);
+    background: color-mix(in srgb, var(--gm-text) 7%, transparent);
   }
 }
 .gm-plain {
@@ -767,7 +862,7 @@
 }
 @media (hover: hover) {
   .gm-picks button:hover:not(.is-on) {
-    background: rgb(243 236 247 / 0.07);
+    background: color-mix(in srgb, var(--gm-text) 7%, transparent);
   }
 }
 .gm-picks button.is-on small {
@@ -812,7 +907,7 @@
   padding: 0.25rem 0.75rem;
   border: 1px solid var(--gm-line-soft);
   border-radius: 0.1875rem;
-  background: #241a35;
+  background: var(--gm-card);
 }
 .gm-page :is(.ov-gset__row, .ov-gset--tools) > button {
   min-height: 2.75rem;
@@ -838,7 +933,7 @@
 }
 .gm-dialog textarea {
   border-color: var(--gm-line-soft);
-  background: #241a35;
+  background: var(--gm-card);
 }
 
 /* What the company owns here: a card for each worker, building, cart and store. */
@@ -910,7 +1005,7 @@
   padding: 0.25rem 0.75rem;
   border: 1px solid var(--gm-line-soft);
   border-radius: 0.1875rem;
-  background: #241a35;
+  background: var(--gm-card);
 }
 .gm-propcard > .gm-button,
 .gm-propcard > details > .gm-button,
@@ -940,7 +1035,7 @@
 details.gm-propcard > .gm-proprow + .gm-proprow {
   margin-top: 0.75rem;
   padding-top: 0.75rem;
-  border-top: 1px solid rgb(200 169 112 / 0.14);
+  border-top: 1px solid color-mix(in srgb, var(--gm-line) 14%, transparent);
 }
 .gm-proprow > .gm-button {
   max-width: 100%;
@@ -1144,7 +1239,7 @@ details.gm-propcard > .gm-proprow + .gm-proprow {
   grid-template: minmax(0, 1fr) auto auto / 15.5rem minmax(0, 1fr);
   gap: 0 1.25rem;
   padding: 1.5rem 1.5rem 0;
-  background: #120b1d;
+  background: var(--gm-deep);
   font-size: 0.9375rem;
 }
 .gm-setup > * {
@@ -1292,7 +1387,7 @@ details.gm-propcard > .gm-proprow + .gm-proprow {
 }
 .gm-setup .ov-setup__field > :is(select, input, button[aria-haspopup]:not(.ov-ideas)),
 .gm-setup :is(.ov-setup__field, .ov-gsp) :is(textarea, input:not([type="checkbox"], [type="radio"])) {
-  background-color: #241a35 !important;
+  background-color: var(--gm-card) !important;
   border-color: var(--gm-line-soft) !important;
 }
 .gm-setup .ov-gsp__switch > span:first-child > span label {
@@ -1308,7 +1403,7 @@ details.gm-propcard > .gm-proprow + .gm-proprow {
 .gm-setup > .ov-setup__bar {
   margin: 0 -1.5rem;
   padding: 0.625rem 1.5rem max(0.625rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
-  background: rgb(18 11 29 / 0.88);
+  background: color-mix(in srgb, var(--gm-deep) 88%, transparent);
 }
 .gm-setup .ov-setup__barin {
   max-width: none;
@@ -1455,7 +1550,7 @@ details.gm-propcard > .gm-proprow + .gm-proprow {
     margin: auto -0.75rem calc(-1 * max(0.75rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom))));
     padding: 0.75rem 0.75rem max(0.75rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
     gap: 0.5rem;
-    background: rgb(12 7 20 / 0.94);
+    background: color-mix(in srgb, var(--gm-veil-base) 94%, transparent);
   }
   .gm-sessionend > .gm-actions > .gm-button {
     flex: 1 1 40%;
