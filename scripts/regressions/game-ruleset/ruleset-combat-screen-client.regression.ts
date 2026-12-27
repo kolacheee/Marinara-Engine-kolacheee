@@ -914,6 +914,19 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
       }),
     ],
     [
+      "moveRange",
+      say({
+        type: "move",
+        actorId: "brenna",
+        from: { x: 1, y: 2 },
+        to: { x: 2, y: 2 },
+        path: [{ x: 2, y: 2 }],
+        cost: 1,
+        left: 0,
+        range: { targetId: "lurker", label: "Short" },
+      }),
+    ],
+    [
       "opportunity",
       say({ type: "opportunity", actorId: "lurker", targetId: "brenna", label: "Barbed claw", budget: "reaction" }),
     ],
@@ -1333,6 +1346,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     ],
     ["declares", say({ type: "declares", actorId: "brenna", parts: [{ label: "dodge", targetIds: [] }] })],
     ["declaredLost", say({ type: "declaredLost", actorId: "brenna", label: "Claw" })],
+    ["slot", say({ type: "slot", actorId: "brenna", fromId: "lurker" })],
     ["aborted", say({ type: "aborted", actorId: "brenna", sourceId: "lurker", label: "Abort to defend" })],
     [
       "tookAim",

@@ -436,6 +436,7 @@ export {
 } from "./options.js";
 export {
   advanceRulesetTurn,
+  rulesetTakeSlot,
   rulesetOpenLairWindow,
   rulesetStartFirstTurn,
   rulesetStandingAtStart,
@@ -454,4 +455,5 @@ export {
 export * from "./notes.js";
 export * from "./idea.js";
 export * from "./declare.js";
+export * from "./ranges.js";
 export * from "./in-hand.js";

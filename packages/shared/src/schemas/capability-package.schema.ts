@@ -1924,7 +1924,9 @@ const capabilityPackageManifestBaseSchema = z
 // 1.895: `combat.pool.defend.abort` lets whoever is attacked before their turn give up the round's action to defend, and
 // `combat.provoked` throws against what takes a character over in a fight.
 // 1.896: `combat.initiative.declares` has everybody say what they will do before anybody acts, each round.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 896 } as const);
+// 1.897: `combat.distance.bands` names a ruleset's ranges, and a fight without a board keeps track of them.
+//        `combat.initiative.slots` lets any party member who has not acted take the party's next place in the order.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 897 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

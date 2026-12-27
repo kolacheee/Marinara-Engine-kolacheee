@@ -464,6 +464,8 @@ export interface DirectedRulesetOption extends RulesetCombatOption {
   /** The level it is paid at as it is, and at each pool `payWith` offers, where a level changes
    *  what it does (Sculpt Spells spares one more a level). */
   levels?: { base: number; pay: Record<string, number> };
+  /** A move by range in a fight without a board (1.897): the range it ends at, and whose. */
+  toRange?: { way: "to" | "closer" | "back"; label: string; name?: string };
 }
 /** The room player a party member of a shared room's fight belongs to. */
 export interface DirectedRulesetPlayer {
@@ -526,6 +528,14 @@ export interface DirectedRulesetView {
     /** The cells a fog or haze covers, by "x,y": heavy unless it only lightly obscures. */
     fog?: Record<string, "light" | "heavy">;
   };
+  /** A fight without a board whose ruleset names its ranges (1.897): what a distance in cells is, and the range from
+   *  whoever is acting to each opponent and ally. */
+  ranges?: {
+    distance: { label: string; perCell: number; bands: Array<{ id: string; label: string; upTo?: number }> };
+    of: Record<string, string>;
+  };
+  /** Who else of the party may take the turn that has just begun (1.897). */
+  slots?: string[];
   /** Before the first turn: whom the player sets down, and the squares they may. */
   deploy?: { ids: string[]; cells: Array<{ x: number; y: number }> };
   actorId?: string;

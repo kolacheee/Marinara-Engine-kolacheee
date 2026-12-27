@@ -111,7 +111,7 @@ export function rulesetCombatNames(
   text: (english: string) => string = (english) => english,
 ): RulesetCombatNames {
   const combatants = new Map(view.combatants.map((combatant) => [combatant.id, combatant.name]));
-  const distance = view.grid?.distance;
+  const distance = view.grid?.distance ?? view.ranges?.distance;
   const lookup = (entries: Array<{ id: string; label: string }> | undefined) => {
     const plain = lookupLabel(entries);
     return (id: string) => text(plain(id));
@@ -1883,7 +1883,9 @@ export function rulesetCombatEventLine(
         return key("moveStood", { actor: names.combatant(event.actorId), cost: names.distance(event.cost) });
       }
       return [
-        key(event.stopped ? "moveStopped" : event.jumped ? "jumped" : "move", {
+        key(event.range ? "moveRange" : event.stopped ? "moveStopped" : event.jumped ? "jumped" : "move", {
+          target: names.combatant(event.range?.targetId ?? ""),
+          range: event.range?.label ?? "",
           actor: names.combatant(event.actorId),
           x: event.to.x,
           y: event.to.y,
@@ -1897,6 +1899,8 @@ export function rulesetCombatEventLine(
           ? [key("moveDragged", { names: event.dragged.map((id) => names.combatant(id)).join(", ") })]
           : []),
       ].join(" ");
+    case "slot":
+      return key("slot", { actor: names.combatant(event.actorId), from: names.combatant(event.fromId) });
     case "lift":
       return key(event.up ? "tookOff" : "landed", { actor: names.combatant(event.actorId) });
     case "flew":

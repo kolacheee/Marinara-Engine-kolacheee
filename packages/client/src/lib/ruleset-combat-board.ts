@@ -20,7 +20,14 @@ import type {
   RulesetCombatCell,
   TacticalTerrain,
 } from "@marinara-engine/shared";
-import { rulesetAreaCells, rulesetWallShape, TERRAIN_DATA, type TacticalGrid } from "@marinara-engine/shared";
+import {
+  rulesetAreaCells,
+  rulesetRangeBand,
+  rulesetWallShape,
+  TERRAIN_DATA,
+  type RulesetRangeBand,
+  type TacticalGrid,
+} from "@marinara-engine/shared";
 import { rulesetConditionName } from "./ruleset-condition-name";
 import type { TFunction } from "i18next";
 import type { RulesetMenuStep } from "./ruleset-combat-menu";
@@ -384,6 +391,15 @@ export function rulesetDistanceText(cells: number, distance: RulesetBoardDistanc
   return t("game.combat.ruleset.board.distance", { amount: cells * distance.perCell, unit: distance.label });
 }
 
+/** How far something is, by the ruleset's own name for the range in a fight without a board, else as a distance. */
+export function rulesetRangeText(
+  cells: number,
+  distance: (RulesetBoardDistance & { bands?: RulesetRangeBand[] }) | undefined,
+  t: TFunction,
+): string {
+  return rulesetRangeBand(distance, cells)?.label ?? rulesetDistanceText(cells, distance, t);
+}
+
 /** What ending a walk on a square costs: its distance, and the actions it buys when it buys any,
  *  as "25 ft · 1 action". */
 export function rulesetReachText(
@@ -402,10 +418,10 @@ export function rulesetReachText(
 export function rulesetBeyondText(
   beyond: { why: "out-of-reach" | "no-line-of-sight" | "unseen"; cells?: number; reach?: number },
   name: string,
-  distance: RulesetBoardDistance | undefined,
+  distance: (RulesetBoardDistance & { bands?: RulesetRangeBand[] }) | undefined,
   t: TFunction,
 ): string {
-  const said = (cells: number) => rulesetDistanceText(Math.round(cells * 10) / 10, distance, t);
+  const said = (cells: number) => rulesetRangeText(Math.round(cells * 10) / 10, distance, t);
   if (beyond.why === "unseen") return t("game.combat.ruleset.target.beyondUnseen", { name });
   if (beyond.why === "no-line-of-sight") return t("game.combat.ruleset.target.beyondSight", { name });
   if (beyond.cells !== undefined && beyond.reach !== undefined)

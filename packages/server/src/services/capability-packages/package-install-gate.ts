@@ -9189,6 +9189,12 @@ function capabilityPackageInstallIssueFor(
   ) {
     return 'A ruleset whose skills grow by use ("improves") or whose rest sets a track to another one ("as") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
+  if (
+    !declaresApi(897) &&
+    (plainRecord(plainRecord(plainRecord(ruleset)?.combat)?.distance)?.bands !== undefined ||
+      plainRecord(plainRecord(plainRecord(ruleset)?.combat)?.initiative)?.slots)
+  )
+    return 'A ruleset that names its ranges ("distance.bands") or shares its initiative slots ("initiative.slots") requires schemaVersion 2 and capabilityApi 1.897 or newer';
   if (!declaresApi(896) && plainRecord(plainRecord(plainRecord(ruleset)?.combat)?.initiative)?.declares)
     return 'A ruleset whose fighters declare their actions before anybody acts ("initiative.declares") requires schemaVersion 2 and capabilityApi 1.896 or newer';
   if (!declaresApi(895) && plainRecord(plainRecord(ruleset)?.combat)?.provoked !== undefined)

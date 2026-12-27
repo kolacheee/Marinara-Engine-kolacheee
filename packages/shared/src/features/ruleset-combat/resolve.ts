@@ -471,6 +471,7 @@ import { rulesetChangeGround, rulesetClearGrowth, rulesetGrowthRule, rulesetRunB
 import { RULESET_CALL_MAX, RULESET_CALLED_FIGHT_MAX, rulesetCallCreatures, rulesetTurnAfterCalls } from "./calls.js";
 import { rulesetFormAllowed, rulesetKeepsAction, rulesetLeaveShape, rulesetTakeShape } from "./shape.js";
 import { rulesetDrawAsUsed } from "./in-hand.js";
+import { RULESET_SLOT_OPTION_PREFIX, rulesetSlotTakers } from "./ranges.js";
 import {
   recoveryBand,
   RULESET_RECOVERY_CHANGE,
@@ -21084,6 +21085,39 @@ export function advanceRulesetTurn(
   return step;
 }
 
+/**
+ * `takerId` takes the slot that has just come up (`combat.initiative.slots`, 1.897): the two change places in the
+ * order, whoever stood in it is as they were before their turn began, and the taker's turn begins. Refused, and nothing
+ * changed, for anybody `rulesetSlotTakers` does not name.
+ */
+export function rulesetTakeSlot(
+  definition: RulesetDefinition,
+  state: RulesetEncounterState,
+  takerId: string,
+  roller: RulesetCombatRoller,
+): RulesetCombatStep {
+  const combat = definition.combat;
+  if (!combat || !rulesetSlotTakers(definition, state).some((one) => one.id === takerId))
+    return refusal(state, takerId, "not-your-turn", `${RULESET_SLOT_OPTION_PREFIX}${takerId}`);
+  const step = withSaveDifficulties(definition, state, (view) => {
+    const { ctx, finish } = begin(definition, combat, view, roller);
+    const { id, before } = ctx.state.slot!;
+    const place = ctx.state.combatants.findIndex((one) => one.id === id);
+    ctx.state.combatants[place] = structuredClone(before);
+    const taker = rulesetCombatant(ctx.state, takerId)!;
+    const giver = ctx.state.combatants[place]!;
+    [taker.initiative, giver.initiative] = [giver.initiative, taker.initiative];
+    ctx.state.order = ctx.state.order.map((one) => (one === id ? takerId : one === takerId ? id : one));
+    ctx.state.acted = (ctx.state.acted ?? []).filter((one) => one !== id);
+    if (ctx.state.round === 1) ctx.state.tookTurn = (ctx.state.tookTurn ?? []).filter((one) => one !== id);
+    ctx.events.push({ type: "slot", actorId: takerId, fromId: id });
+    beginNextTurn(definition, combat, ctx, true);
+    return finish();
+  });
+  rulesetMarkHexes(step.state);
+  return step;
+}
+
 function advanceTurn(
   definition: RulesetDefinition,
   state: RulesetEncounterState,
@@ -21324,6 +21358,10 @@ function beginNextTurn(
   }
 
   const actor = currentRulesetActor(ctx.state);
+  // As they were before any of it, so another of the party may take this slot instead (1.897).
+  delete ctx.state.slot;
+  if (actor?.side === "party" && combat.initiative.slots)
+    ctx.state.slot = { id: actor.id, before: structuredClone(actor) };
   if (actor) {
     // Back from a blink before anything of the turn (1.506).
     blinkBack(ctx, actor);

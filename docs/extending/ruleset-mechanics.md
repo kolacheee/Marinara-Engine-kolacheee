@@ -1010,6 +1010,31 @@ What a plain restore may give back. A Game Master's `[sheet: op="restore"]` for 
 - A fighter who gives up their action to defend (`defend.abort`) also gives up what they declared.
 - Fights on a Tactical board ignore this option, because a fighter's position changes what they can do.
 
+### Letting the party choose who acts
+
+`"slots": true` in `combat.initiative` (Capability API 1.897) lets the party decide who takes each of its turns. Initiative is rolled as usual, but a party member's place in the order belongs to the whole party. When one of these turns comes up, the player can give it to another party member who hasn't acted this round. The two swap places in the order. Enemies keep their own places.
+
+### Ranges by name
+
+`combat.distance.bands` (Capability API 1.897) gives a Turn-Based fight named ranges instead of measured distances. List them from nearest to farthest. `upTo` is the greatest distance that still counts as the range, in the ruleset's own unit. Leave `upTo` out of the last range only:
+
+```json
+"distance": {
+  "label": "m",
+  "perCell": 1,
+  "bands": [
+    { "id": "engaged", "label": "Engaged", "upTo": 2 },
+    { "id": "short", "label": "Short", "upTo": 10 },
+    { "id": "far", "label": "Far" }
+  ]
+}
+```
+
+- A ruleset can have 2 to 8 ranges.
+- The turn order shows the range to each fighter, and the Movement menu lists moves from one range to another.
+- Attacks still use their own reach and range, so a sword can't hit an enemy at long range.
+- Fights on a Tactical board measure distance on the board and don't use the named ranges.
+
 ### Giving up an action to defend, and losing control
 
 Both need Capability API 1.895 and a sheet for whoever rolls.

@@ -17341,6 +17341,9 @@ const combatObjectSchema = z
          *  out in initiative order (Capability API 1.896). Whoever finds that their action has become impossible
          *  chooses again on their turn. Fights on a board ignore it. The World of Darkness's declaration. */
         declares: z.literal(true).optional(),
+        /** The places in the order are the sides' rather than anybody's own (Capability API 1.897): when one of the
+         *  party's comes up, any of them who has not acted this round may take it. Genesys's initiative slots. */
+        slots: z.literal(true).optional(),
         /** The number is kept and moved by attacks rather than thrown again, and the order follows it
          *  as each round begins. `dice-pool` fights only. */
         resource: combatInitiativeResourceSchema.optional(),
@@ -17634,6 +17637,32 @@ const combatObjectSchema = z
          *  neighbours a step each, distances counted in hexes, and burst, cone and line shapes drawn on
          *  hexes. Left out, the board is square. Everybody fills one hex on a hex board. */
         hexes: z.literal(true).optional(),
+        /** The ranges this system plays by, nearest first, each up to a distance and the last without one
+         *  (Capability API 1.897): Genesys's engaged, short, medium, long and extreme. A fight without a board then
+         *  keeps track of who is at which range, and characters move from one range to the next. */
+        bands: z
+          .array(
+            z
+              .object({
+                id: sheetId,
+                label: promptSafeText(24),
+                upTo: z.number().finite().gt(0).max(100000).optional(),
+              })
+              .strict(),
+          )
+          .min(2)
+          .max(8)
+          .refine(
+            (bands) =>
+              new Set(bands.map((band) => band.id)).size === bands.length &&
+              bands.every((band, at) =>
+                at === bands.length - 1
+                  ? band.upTo === undefined
+                  : band.upTo !== undefined && (at === 0 || band.upTo > bands[at - 1]!.upTo!),
+              ),
+            { message: "Ranges have their own ids and grow, and only the last has no upTo" },
+          )
+          .optional(),
       })
       .strict()
       .optional(),

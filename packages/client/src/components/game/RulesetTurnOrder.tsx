@@ -226,6 +226,8 @@ export function RulesetTurnOrder({
                   max: combatant.legendary.max,
                 })
               : "",
+            // At which range, in a fight without a board whose ruleset names them (1.897).
+            state ? "" : (view.ranges?.of[combatant.id] ?? ""),
             // What they said they will do this round and have not done yet (1.896).
             view.declared?.[combatant.id] && !state
               ? t("game.combat.ruleset.screen.declared", {

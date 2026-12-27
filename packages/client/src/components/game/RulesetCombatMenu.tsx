@@ -33,6 +33,7 @@ import {
   RULESET_PASS_OPTION,
   rulesetItemSlotPayment,
 } from "@marinara-engine/shared";
+import { RULESET_SLOT_OPTION_PREFIX } from "@marinara-engine/shared";
 import type { Combatant, DirectedRulesetOption, DirectedRulesetView } from "@marinara-engine/shared";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { ArtIcon } from "./ArtIcon";
@@ -49,6 +50,7 @@ import type { TFunction } from "i18next";
 import { rulesetAimSoFar, rulesetAimTurning, type RulesetCellChoice } from "../../lib/ruleset-aim";
 import {
   rulesetDistanceText,
+  rulesetRangeText,
   rulesetBeyondText,
   rulesetOptionHasAim,
   rulesetOptionNeedsAim,
@@ -350,7 +352,7 @@ export function RulesetCombatMenu({
   useEffect(() => {
     if (windowId) root.current?.querySelector<HTMLElement>(`.${PICK}:not(:disabled)`)?.focus();
   }, [windowId, root]);
-  const distance = view.grid?.distance;
+  const distance = view.grid?.distance ?? view.ranges?.distance;
   const nameOf = (id: string | undefined) => view.combatants.find((combatant) => combatant.id === id)?.name ?? "";
   const actorName = nameOf(view.actorId);
   // A pool by its own name where the fight sent it (the party's pools), else by its id.
@@ -1401,7 +1403,7 @@ export function RulesetCombatMenu({
                   {rulesetBeyondText(
                     one,
                     view.combatants.find((combatant) => combatant.id === one.id)?.name ?? one.id,
-                    view.grid?.distance,
+                    distance,
                     t,
                   )}
                 </li>
@@ -1442,11 +1444,7 @@ export function RulesetCombatMenu({
                     {/* How far, on a board (the list said only the odds). */}
                     {option.distances?.[combatant.id] !== undefined &&
                       ` · ${t("game.combat.ruleset.target.distance", {
-                        distance: rulesetDistanceText(
-                          Math.round(option.distances[combatant.id]! * 10) / 10,
-                          view.grid?.distance,
-                          t,
-                        ),
+                        distance: rulesetRangeText(Math.round(option.distances[combatant.id]! * 10) / 10, distance, t),
                       })}`}
                   </small>
                   {/* Its odds against this one, as the server worked them out, so targets compare. */}
@@ -1710,8 +1708,8 @@ export function RulesetCombatMenu({
         })
       : option.range && option.range.normal > 0
         ? option.range.long
-          ? `${rulesetDistanceText(option.range.normal, distance, t)} / ${rulesetDistanceText(option.range.long, distance, t)}`
-          : rulesetDistanceText(option.range.normal, distance, t)
+          ? `${rulesetRangeText(option.range.normal, distance, t)} / ${rulesetRangeText(option.range.long, distance, t)}`
+          : rulesetRangeText(option.range.normal, distance, t)
         : "";
     const unaimable = rulesetMenuVariants(view.options, option).every((way) => rulesetOptionUnaimable(way));
     // Its nearest one it cannot reach, and why ("Nobody in reach" at 61 ft with a range of 60 said nothing of either).
@@ -1863,6 +1861,25 @@ export function RulesetCombatMenu({
       )}
       <section className="gm-window gm-rulebar" data-game-section="ruleset-pane">
         <RulesetWho view={view} units={units} marks={marks} />
+        {/* The party's place in the order is anybody's of them who has not acted (1.897). */}
+        {!!view.slots?.length && view.options && !question && (
+          <div className="gm-actions gm-ruleslots" role="group" aria-label={t("game.combat.ruleset.slot.title")}>
+            {view.slots.map((id) => (
+              <button
+                key={id}
+                type="button"
+                className="gm-button"
+                disabled={busy}
+                onClick={() => {
+                  closeStep();
+                  onChoose(`${RULESET_SLOT_OPTION_PREFIX}${id}`, []);
+                }}
+              >
+                <span>{t("game.combat.ruleset.slot.give", { name: nameOf(id) })}</span>
+              </button>
+            ))}
+          </div>
+        )}
         {view.options && !question ? (
           <ul className="gm-tiles" data-many={tabs.length > 5 || undefined}>
             {tabs.map((one, index) => {

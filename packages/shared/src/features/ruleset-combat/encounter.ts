@@ -8392,6 +8392,8 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
   // Once the board is as round 1 begins on it: its light may keep a regeneration off.
   rulesetSyncRegrowing(definition, state);
   const first = currentRulesetActor(state);
+  if (first && first.side === "party" && combat.initiative.slots)
+    state.slot = { id: first.id, before: structuredClone(first) };
   // Whose turn has begun this round (1.327): the first one's, as the fight begins.
   if (first) state.acted = [first.id];
   // One dying by a value starts that turn with a roll first: `rulesetStartFirstTurn` asks after it.

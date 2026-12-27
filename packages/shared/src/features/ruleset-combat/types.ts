@@ -2888,6 +2888,8 @@ export interface RulesetEncounterState {
   covenUses?: Record<string, number>;
   /** Held Ground (1.323): nobody here dies at no health; they are felled. */
   heldGround?: RulesetHeldGround;
+  /** The party's slot that has just come up (1.897): who stands in it, and as they were before their turn began. */
+  slot?: { id: string; before: RulesetCombatant };
   /** Who has begun a turn this round (1.327), the one going on included. */
   acted?: string[];
   /** Who has begun a turn at all this fight (1.544): Assassinate's "hasn't taken a turn". */
@@ -3515,6 +3517,8 @@ export interface RulesetBoardEvent {
 
 export interface RulesetCombatBoard {
   grid: TacticalGrid;
+  /** Kept by the Engine and shown to nobody (1.897): a fight without a board whose ruleset names its ranges. */
+  unseen?: true;
   /** What the board does on its own each round (1.318), and how many times each has happened. */
   events?: RulesetBoardEvent[];
   happened?: Record<string, number>;
@@ -4165,6 +4169,8 @@ export type RulesetCombatEvent =
       reason: "attack" | "noise" | "seen" | "moved" | "alerted";
       alertedBy?: string;
     }
+  /** Another of the party took the slot that had come up (1.897). */
+  | { type: "slot"; actorId: string; fromId: string }
   | {
       type: "move";
       actorId: string;
@@ -4184,6 +4190,8 @@ export type RulesetCombatEvent =
       /** How many actions of the walking budget the walk bought before it set off, where the ruleset
        *  prices walking in actions. Omitted when what was left covered it. */
       bought?: number;
+      /** Where it left them, by the ruleset's own word for the range to the nearest opponent (1.897). */
+      range?: { targetId: string; label: string };
     }
   /** What a summoned weapon did, from its appearance to its ending (1.122). */
   | { type: "summon"; actorId: string; label: string; outcome: "appeared" | "struck" | "ended" }

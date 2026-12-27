@@ -220,6 +220,8 @@ import {
   rulesetZoneCells,
   RULESET_LAIR_OPTION_PREFIX,
   RULESET_MOVE_OPTION,
+  RULESET_RANGE_OPTION_PREFIX,
+  RULESET_SLOT_OPTION_PREFIX,
   RULESET_MOUNT_OPTION_PREFIX,
   RULESET_ZONE_OPTION_PREFIX,
   RULESET_ZONE_TURN_OPTION_PREFIX,
@@ -283,6 +285,10 @@ import {
   rulesetChooseAmmo,
   rulesetDrawInHand,
   rulesetReadyWeapon,
+  rulesetRangeBand,
+  rulesetRangeMoves,
+  rulesetSlotTakers,
+  rulesetTakeSlot,
   rulesetInHand,
   rulesetCombatantFlying,
   withRulesetSheetEvaluationCache,
@@ -1998,7 +2004,7 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
     });
   }
 
-  const board = buildRulesetBoard(input, combatants);
+  const board = rulesetRangeBoard(input, combatants) ?? buildRulesetBoard(input, combatants);
   if (board && "error" in board) return { ok: false, error: board.error };
   const encounterOn = (on: typeof board) =>
     createRulesetEncounter({
@@ -2090,11 +2096,13 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
     const everyone = Object.keys(roles).length === 0 && members.length > 1;
     const deployers = everyone ? members : Object.keys(roles);
     const cells =
-      input.deploy && deployers.length > 0 ? rulesetDeployCells(laid.grid, placements, stands, deployers) : [];
+      input.deploy && input.positioned && deployers.length > 0
+        ? rulesetDeployCells(laid.grid, placements, stands, deployers)
+        : [];
     if (cells.length > 0)
       deploy = { cells, placed: everyone ? [] : party.flatMap((one) => (places[one.id] ? [one.id] : [])) };
     // Hemmed in, with no open cell clear of the opponents, it begins as placed, and says so (a surrounded party went straight to round 1 with nothing said).
-    else if (input.deploy && deployers.length > 0)
+    else if (input.deploy && input.positioned && deployers.length > 0)
       adjustments.push(
         "There's no room to place the party away from the opponents, so the fight starts where everyone stands.",
       );
@@ -2263,6 +2271,7 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
       if (off.ok) one.sheet.live = off.live;
     }
   }
+  if (encounter.board && !input.positioned) encounter.board.unseen = true;
   for (const one of encounter.combatants)
     if (one.side === "party") {
       const ready = rulesetReadyWeapon(definition, one);
@@ -2706,6 +2715,144 @@ export function rulesetDeploySpread(
     spread[one.id] = gap;
   }
   return spread;
+}
+
+/** How wide and deep the unseen board of a fight by ranges is, in cells. */
+const RULESET_RANGE_BOARD = { width: 44, height: 16 };
+
+/**
+ * The board nobody is shown, for a fight without one whose ruleset names its ranges (`combat.distance.bands`,
+ * 1.897): open ground, each side in a line, at the range past the second (medium, in Genesys) from each other. Null
+ * for a fight on a board, and for a ruleset that names none.
+ */
+function rulesetRangeBoard(
+  input: RulesetFightSeed,
+  combatants: readonly RulesetCombatantInput[],
+): { grid: TacticalGrid; placements: Record<string, { x: number; y: number }> } | null {
+  const distance = input.definition.combat?.distance;
+  if (input.positioned || !distance?.bands) return null;
+  const { width, height } = RULESET_RANGE_BOARD;
+  const second = distance.bands[Math.min(1, distance.bands.length - 2)]!.upTo!;
+  const gap = Math.max(2, Math.min(24, Math.floor(second / distance.perCell) + 2));
+  const west = Math.floor((width - gap) / 2);
+  const placements: Record<string, { x: number; y: number }> = {};
+  for (const side of ["party", "enemy"] as const)
+    combatants
+      .filter((one) => one.side === side)
+      .forEach((one, index, line) => {
+        // Two apart along the line, the next rank behind it once it is full.
+        const ranks = Math.ceil(line.length / 7);
+        const rank = index % ranks;
+        const along = Math.floor(index / ranks) * 2;
+        const long = Math.ceil(line.length / ranks) * 2 - 1;
+        placements[one.id] = {
+          x: side === "party" ? west - rank * 2 : west + gap + rank * 2,
+          y: Math.max(0, Math.min(height - 1, Math.floor((height - long) / 2) + along)),
+        };
+      });
+  return {
+    grid: { width, height, tiles: Array.from({ length: height }, () => Array.from({ length: width }, () => "plains")) },
+    placements,
+  };
+}
+
+/** The menu of a fight by ranges: a walk is a move to a range, and an area is aimed at whom it should catch. */
+function rulesetRangeMenu(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  actorId: string,
+  options: DirectedRulesetOption[],
+): DirectedRulesetOption[] {
+  if (!encounter.board?.unseen) return options;
+  const pays = definition.combat?.economy.movementCosts?.budget;
+  return options.flatMap((option): DirectedRulesetOption[] => {
+    if (option.id === RULESET_MOVE_OPTION)
+      return rulesetRangeMoves(definition, encounter, actorId, option.cells ?? []).map((move) => ({
+        id: move.id,
+        kind: "move",
+        label: move.band.label,
+        targets: { side: "self", count: 0 },
+        targetIds: [],
+        toRange: {
+          way: move.way,
+          label: move.band.label,
+          ...(move.targetId ? { name: rulesetCombatant(encounter, move.targetId)!.name } : {}),
+        },
+        ...(pays && move.cell.actions ? { budget: pays, price: move.cell.actions } : {}),
+      }));
+    // Anything else that needs a square picked has none to pick here.
+    if (option.cells || option.teleport || option.ready?.optionId === RULESET_MOVE_OPTION) return [];
+    if (!option.area) return [option];
+    const { area, aim, ...rest } = option;
+    const caught = [...new Set((aim ?? []).flatMap((one) => one.targetIds))].filter((id) => id !== actorId);
+    if (!aim?.length || (!caught.length && option.targets.side !== "self")) return [];
+    // Set off around its own user, there is nobody to choose.
+    const around = aim.length === 1;
+    return [
+      {
+        ...rest,
+        targets: around ? { side: "self", count: 0 } : { ...option.targets, count: 1 },
+        targetIds: around ? [] : caught,
+      },
+    ];
+  });
+}
+
+/** What a choice made from that menu is on the unseen board; undefined where the choice is no longer there. */
+function rulesetRangeChoice(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  choice: RulesetCombatChoice,
+): RulesetCombatChoice | undefined {
+  if (!encounter.board?.unseen) return choice;
+  const option = (id: string) =>
+    rulesetCombatOptions(definition, encounter, choice.actorId).find((one) => one.id === id);
+  if (choice.optionId.startsWith(RULESET_RANGE_OPTION_PREFIX)) {
+    const cells = option(RULESET_MOVE_OPTION)?.cells ?? [];
+    const move = rulesetRangeMoves(definition, encounter, choice.actorId, cells).find(
+      (one) => one.id === choice.optionId,
+    );
+    return move && { ...choice, optionId: RULESET_MOVE_OPTION, targetIds: [], to: { x: move.cell.x, y: move.cell.y } };
+  }
+  if (choice.at || !option(choice.optionId)?.area) return choice;
+  const side = rulesetCombatant(encounter, choice.actorId)?.side;
+  const wanted = choice.targetIds[0];
+  // Laid over whoever was named, on as many of their side and as few of the other as it can.
+  const worth = (ids: string[]) => {
+    const liked = wanted ? rulesetCombatant(encounter, wanted)?.side : side === "party" ? "enemy" : "party";
+    return ids.reduce((sum, id) => sum + (rulesetCombatant(encounter, id)?.side === liked ? 1 : -2), 0);
+  };
+  const best = rulesetAimCells(encounter, choice.actorId, choice.optionId, RULESET_AIM_LIMIT)
+    .filter((one) => !wanted || one.targetIds.includes(wanted))
+    .sort((a, b) => worth(b.targetIds) - worth(a.targetIds))[0];
+  return best && { ...choice, targetIds: [], at: { x: best.x, y: best.y } };
+}
+
+/** The range from one combatant to another in such a fight, by the ruleset's name for it. */
+function rulesetRangeLabel(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  from: RulesetCombatant,
+  to: RulesetCombatant,
+): string | undefined {
+  if (!rulesetPositionOf(from) || !rulesetPositionOf(to)) return undefined;
+  return rulesetRangeBand(definition.combat?.distance, rulesetCombatantDistance(encounter, from, to))?.label;
+}
+
+/** A walk's own line says the range it ended at, to the nearest opponent. */
+function rulesetSaidRange(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  event: RulesetCombatEvent,
+): RulesetCombatEvent {
+  if (!encounter.board?.unseen || event.type !== "move" || !event.path.length) return event;
+  const mover = rulesetCombatant(encounter, event.actorId);
+  if (!mover) return event;
+  const nearest = encounter.combatants
+    .filter((one) => one.side !== mover.side && !one.object && !one.defeated && !!rulesetPositionOf(one))
+    .sort((a, b) => rulesetCombatantDistance(encounter, mover, a) - rulesetCombatantDistance(encounter, mover, b))[0];
+  const label = nearest && rulesetRangeLabel(definition, encounter, mover, nearest);
+  return label ? { ...event, range: { targetId: nearest.id, label } } : event;
 }
 
 /**
@@ -3977,7 +4124,8 @@ function rulesetViewOf(
         }
       : null;
   const distance = definition.combat.distance;
-  const grid = encounter.board?.grid;
+  const unseen = !!encounter.board?.unseen;
+  const grid = unseen ? undefined : encounter.board?.grid;
   const made = encounter.board?.battlefield?.kind === "hand-made" ? encounter.board.battlefield : null;
   // Light and fog drawn on the board: only cells that are not bright and clear.
   const shading = grid && distance ? rulesetBoardShading(definition, encounter) : null;
@@ -4040,6 +4188,28 @@ function rulesetViewOf(
             ...shaded,
           },
         }
+      : {}),
+    ...(unseen && distance?.bands
+      ? {
+          ranges: {
+            distance: { label: distance.label, perCell: distance.perCell, bands: distance.bands },
+            of: Object.fromEntries(
+              ((from) =>
+                acting.combatants.flatMap((one) => {
+                  const label =
+                    from && one.id !== from.id && !one.defeated
+                      ? rulesetRangeLabel(definition, acting, from, one)
+                      : undefined;
+                  return label ? [[one.id, label] as const] : [];
+                }))(actor),
+            ),
+          },
+        }
+      : {}),
+    ...(!over && controller === "manual" && actor && theirs(actor.id) && !state.window
+      ? ((takers) => (takers.length ? { slots: takers.map((one) => one.id) } : {}))(
+          rulesetSlotTakers(definition, encounter),
+        )
       : {}),
     // Nobody is on turn while the party is set down (the turn order marked the
     // first in initiative "On turn" before Begin).
@@ -4137,7 +4307,7 @@ function rulesetViewOf(
             : {}),
         }
       : actor && !over && controller === "manual" && !state.window && theirs(actor.id)
-        ? { options: rulesetMenu(definition, acting, actor.id) }
+        ? { options: rulesetRangeMenu(definition, acting, actor.id, rulesetMenu(definition, acting, actor.id)) }
         : {}),
     ...(rulesetCombatIsSymbol(definition.combat) ? { spends: { choose: !!fight.chooseSpends } } : {}),
     events: fight.events.map((entry) => ({ seq: entry.seq, event: entry.event })),
@@ -10546,7 +10716,10 @@ function absorb(
 ): void {
   const before = fight.encounter.window;
   fight.encounter = step.state;
-  record(fight, step.events);
+  record(
+    fight,
+    step.events.map((event) => rulesetSaidRange(definition, step.state, event)),
+  );
   // Every window opened, let go or closed is said in the server's log: a fight standing on one that
   // nobody was shown is otherwise untraceable.
   const passed = new Set<string>();
@@ -12855,6 +13028,7 @@ function runRulesetCommand(
       return refuse("This character isn't carrying that, so they can't draw it.", "ruleset_combat_not_carried");
     }
     record(fight, [drawn.event]);
+    if (fight.encounter.slot?.id === actor?.id) delete fight.encounter.slot;
     // What is in hand changes what can be declared, so the declaration starts over.
     if (declarer) delete fight.declares!.so;
     syncRulesetCombatants(definition, state);
@@ -12876,7 +13050,20 @@ function runRulesetCommand(
         "ruleset_combat_not-your-turn",
       );
     }
-    const choice: RulesetCombatChoice = {
+    // Another of the party takes the turn that has just begun (1.897).
+    if (!held && command.optionId.startsWith(RULESET_SLOT_OPTION_PREFIX)) {
+      const step = rulesetTakeSlot(
+        definition,
+        fight.encounter,
+        command.optionId.slice(RULESET_SLOT_OPTION_PREFIX.length),
+        rollerFor(fight),
+      );
+      if (step.events.some((event) => event.type === "refused"))
+        return refuse(rulesetRefusalMessage("not-your-turn"), "ruleset_combat_not-your-turn");
+      absorb(definition, state, fight, step);
+      return settled(definition, state);
+    }
+    const asked: RulesetCombatChoice = {
       actorId: acting.id,
       optionId: command.optionId,
       targetIds: command.targetIds,
@@ -12904,6 +13091,8 @@ function runRulesetCommand(
       ...(command.spares ? { spares: command.spares } : {}),
       ...(command.heightens ? { heightens: command.heightens } : {}),
     };
+    const choice = held ? asked : rulesetRangeChoice(definition, fight.encounter, asked);
+    if (!choice) return refuse(rulesetRefusalMessage("unknown-option"), "ruleset_combat_unknown-option");
     if (declarer && !held) {
       const so = fight.declares!.so;
       const preview = rulesetMenuEncounter(definition, fight);
@@ -12935,6 +13124,12 @@ function runRulesetCommand(
     if (step.refused && step.refused.type === "refused") {
       return refuse(rulesetRefusalMessage(step.refused.reason), `ruleset_combat_${step.refused.reason}`);
     }
+    // A move by range is the whole of the walk it was bought with.
+    const walker = rulesetCombatant(fight.encounter, acting.id);
+    if (walker && command.optionId.startsWith(RULESET_RANGE_OPTION_PREFIX) && definition.combat.economy.movementCosts)
+      walker.movementLeft = 0;
+    // They have begun: this turn is theirs now.
+    if (!held && fight.encounter.slot?.id === acting.id) delete fight.encounter.slot;
     return settled(definition, state);
   }
 
