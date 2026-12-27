@@ -558,7 +558,7 @@ export function narratedFoesPromptText(likely: readonly Likely[]): string {
       : []),
     ...(likely.some((one) => one.health)
       ? [
-          "Count the harm the party does. Take each hit's damage from that foe's health. A foe with none left is out of the fight: it falls in that same reply, and never acts or stands again. In [foes: ...] leave out whoever is out of the fight, and write what a hurt one has left, such as [foes: raider (3 of 7 health left); raider].",
+          "Count the harm the party does. Take each hit's damage from that foe's health. A foe with none left is out of the fight: it falls in that same reply, and never acts or stands again. In [foes: ...] leave out whoever is out of the fight, and write what a hurt one has left, each on its own, such as [foes: raider (3 of 7 health left); raider]. Give the exact number of each kind.",
         ]
       : []),
     "Have each foe that can still fight do one of these in this reply, or something else where the story gives it a better reason. Several of a kind need not all do the same. Tell it as part of the scene, never as a list or in these words.",

@@ -97,5 +97,20 @@ assert.match(narratedHarmText(definition), /op="damage" pool="Hit points" amount
   assert.match(narratedCompanionsText({ cards, playerName: "Ada" }), /COMPANIONS\. Bo fights beside/u);
   assert.equal(narratedCompanionsText({ cards: [{ name: "Ada" }] as never, playerName: "Ada" }), "");
 }
+// Whoever the list says is out of the fight is no longer in it, and each hurt one keeps its own health.
+{
+  const told = (foes: string) =>
+    narratedFightNow([`[state: combat] [foes: ${foes}]`])?.foes.map(
+      ({ name, count, left }) => `${count ?? 1} ${name} ${Math.round(left * 100)}`,
+    ) ?? null;
+  assert.deepEqual(told("raider (3 of 6 health left); raider"), ["1 raider 50", "1 raider 100"]);
+  assert.deepEqual(told("2 raiders (3 of 6, 6 of 6 health left)"), ["1 raider 50", "1 raider 100"]);
+  assert.deepEqual(told("raider (dead); Vance the Red (0 of 9 health left); cur"), ["1 cur 100"]);
+  assert.deepEqual(told("3 goblins (one down)"), ["2 goblins 100"]);
+  assert.deepEqual(told("2-3 goblins"), ["3 goblins 100"]);
+  assert.deepEqual(told("whatever goblins still stand"), ["1 goblins 100"]);
+  assert.equal(told("raider (dead)"), null);
+  assert.equal(told("none"), null);
+}
 console.log("narrated-foes ok");
 process.exit(0);

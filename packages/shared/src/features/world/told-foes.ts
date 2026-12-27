@@ -93,6 +93,20 @@ function splitOutside(list: string, by: string): string[] {
   return parts;
 }
 
+const HEALTH_LEFT = /^\d+\s*(?:of|\/)\s*\d+\b/u;
+
+/** How many of a foe its bracket says are out of the fight: "(dead)" is all of them, "(one down)" is one. */
+function toldOut(said: string): number {
+  const bracket = /\(([^()]*)\)\s*$/u.exec(said)?.[1]?.trim() ?? "";
+  if (/^0\s*(?:of|\/)\s*\d+\b/u.test(bracket)) return Infinity;
+  const read =
+    /^(?:(\d{1,3}|one|two|three|four|five|six|seven)\s+(?:(?:is|are)\s+)?)?(?:(?:already|now)\s+)?(?:dead|down|slain|killed|dying|unconscious|out cold|out|defeated|destroyed|fled|gone|surrendered)$/iu.exec(
+      bracket,
+    );
+  if (!read) return 0;
+  return read[1] ? Number(read[1]) || NUMBERS.indexOf(read[1].toLowerCase()) + 1 : Infinity;
+}
+
 /**
  * Those a bracket after a number tells apart: "2 van ghouls (Big ghoul with the plastic; Ghoul with the pin)" are those
  * two. (Sonnet V20 playtest, 2026-12-27: they were fought as three.) Any other bracket after several says nothing of how
@@ -112,6 +126,9 @@ function toldApart(part: string): string[] {
     .find((each) => each.length === count);
   // ("2 raiders (hurt)" says how they are)
   if (count < 2 || (!names && !/[;,]/u.test(read[3]!))) return [part];
+  // ("2 raiders (3 of 7, 7 of 7 health left)" gives each of them its own)
+  if (names?.every((one) => HEALTH_LEFT.test(one)))
+    return names.map((one) => `${toldFoeOne(read[2]!.trim())} (${one})`);
   return names?.every((one) => !/^(?:one|another|the other|both|all)\b/iu.test(one))
     ? names
     : [`${read[1]} ${read[2]}`];
@@ -127,13 +144,20 @@ export function readToldFoeList(list: string): ToldFoe[] {
     const said = part
       .replace(/["\p{Cc}\s]+/gu, " ")
       .trim()
-      .slice(0, 80);
+      .slice(0, 80)
+      // ("2-3 goblins" and "whatever goblins still stand" say how many in the story's words)
+      .replace(/^\d{1,3}\s*(?:-|–|to|or)\s*(?=\d{1,3}\s)/iu, "")
+      .replace(/^(?:whatever|whichever|any|all|the remaining|remaining|the rest of the)\s+(?=\p{L})/iu, "")
+      .replace(/\s+(?:that are |who are )?(?:still (?:standing|stand|up|fighting)|left standing)$/iu, "");
     const read = /^(?:(\d{1,3})\s*(?:x|×)?\s+|(one|two|three|four|five|six|seven|eight|an?)\s+)?(.+)$/iu.exec(said);
     if (!read || left <= 0) continue;
     const word = read[2]?.toLowerCase();
-    const count = read[1] ? Number(read[1]) : word ? Math.max(1, NUMBERS.indexOf(word) + 1) : undefined;
+    const told = read[1] ? Number(read[1]) : word ? Math.max(1, NUMBERS.indexOf(word) + 1) : undefined;
+    // Whoever the bracket says is dead or gone fights no more.
+    const fallen = toldOut(said);
+    const count = fallen ? Math.max(0, (told ?? 1) - fallen) : told;
     const name = read[3]!.replace(/^the\s+/iu, "").trim();
-    if (!/\p{L}/u.test(name) || count === 0) continue;
+    if (!/\p{L}/u.test(name) || count === 0 || /^(?:none|nobody|no one|no foes)\b/iu.test(name)) continue;
     const many = count === undefined ? undefined : Math.min(count, left);
     out.push({ name, ...(many ? { count: many } : {}) });
     left -= many ?? 1;
