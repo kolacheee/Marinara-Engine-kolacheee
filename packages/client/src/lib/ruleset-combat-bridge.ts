@@ -149,6 +149,10 @@ export function rulesetCombatRecapLines(definition: RulesetDefinition, summary: 
         summary.idle?.length ? ` ${summary.idle.join(", ")} never got to act.` : ""
       } Tell the end of this fight and what follows from it. Do not add blows, wounds, shots or enemies that are not listed here.`,
     );
+  if (summary.heldBack?.length)
+    lines.push(
+      `Did not take part: ${summary.heldBack.join(", ")}. The story had them near, but they never joined the fight. Say in a few words where they were or went (they hung back, ran, or were elsewhere), and never tell of them as fought or killed.`,
+    );
   // Gone alive by a teleport out of the fight (1.279): neither beaten nor still here.
   const gone = summary.enemies.filter((enemy) => enemy.left);
   if (gone.length > 0) {

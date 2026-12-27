@@ -508,6 +508,16 @@ try {
     missed.adjustments.join("; "),
   );
 
+  // Who a cut kept out is read back from the lines that say it (Sonnet Old-School playtest, 2026-12-27).
+  {
+    const { rulesetHeldBackNotes } = await import("../../../packages/shared/src/features/ruleset-combat/budget.js");
+    const lines = [
+      "4 Raider are too many for this party (worth 20, against its Standard budget of 14), so 3 of them fight now. Not in this fight: Raider 4.",
+      "Lich is far too strong for this party (worth 90, against its Standard budget of 14), so weaker creatures of its kind appear instead: 2 Skeletons. Old Varn stays out of this fight so the story can use it later.",
+      "This fight is worth 14, within this party's Standard budget of 14.",
+    ];
+    assert.deepEqual(rulesetHeldBackNotes(lines), { lines: lines.slice(0, 2), names: ["Raider 4", "Old Varn"] });
+  }
   console.log("The encounter budget brings invented foes down to what the party may meet.");
 } finally {
   await store.remove();

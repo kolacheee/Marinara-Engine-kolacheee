@@ -5171,6 +5171,8 @@ export interface RulesetEncounterSummary {
   told?: string[];
   /** The names of the opponents who never had a turn. */
   idle?: string[];
+  /** The names of those the encounter budget kept out of the fight. */
+  heldBack?: string[];
 }
 
 /** How a lasting area behaves (1.172), as the catalog entry said it. */

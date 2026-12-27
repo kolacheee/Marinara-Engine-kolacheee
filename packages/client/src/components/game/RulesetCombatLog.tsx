@@ -3,7 +3,7 @@
 // the plain log's own (`rulesetCombatEventLine`); only how they are drawn is new.
 import { useRulesetText } from "../../lib/ruleset-text";
 import { useMemo, useState } from "react";
-import type { DirectedRulesetView, RulesetDefinition } from "@marinara-engine/shared";
+import { rulesetHeldBackNotes, type DirectedRulesetView, type RulesetDefinition } from "@marinara-engine/shared";
 import { useTranslation } from "react-i18next";
 import { rulesetRichLogLines, rulesetWindowLineSeq, type RulesetLogPiece } from "../../lib/ruleset-combat-log-rich";
 import { rulesetFightNoteText } from "../../lib/ruleset-combat-log";
@@ -36,6 +36,9 @@ export function RulesetCombatLog({ definition, view }: { definition: RulesetDefi
   const told = useRulesetLineNarration();
   const asking = rulesetWindowLineSeq(view);
   const [adjustmentsOpen, setAdjustmentsOpen] = useState(false);
+  // Who the story had here and does not fight is said without a click.
+  const heldBack = useMemo(() => rulesetHeldBackNotes(view.adjustments).lines, [view.adjustments]);
+  const notes = adjustmentsOpen ? view.adjustments : heldBack;
   return (
     <section aria-label={t("game.combat.ruleset.log.title")} data-game-section="ruleset-log">
       <header className="flex items-center gap-2">
@@ -55,9 +58,9 @@ export function RulesetCombatLog({ definition, view }: { definition: RulesetDefi
         )}
       </header>
       <div>
-        {adjustmentsOpen && view.adjustments.length > 0 && (
+        {notes.length > 0 && (
           <ul className="m-0 mb-1.5 list-none space-y-1 rounded-md border border-[var(--border)] p-2 text-sm text-[var(--muted-foreground)]">
-            {view.adjustments.map((line) => (
+            {notes.map((line) => (
               <li key={line}>{rulesetFightNoteText(line, t, text)}</li>
             ))}
           </ul>

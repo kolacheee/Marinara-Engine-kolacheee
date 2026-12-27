@@ -138,6 +138,7 @@ import {
   rulesetEncounterSummary,
   type RulesetEncounterSummary,
   rulesetFightTold,
+  rulesetHeldBackNotes,
   rulesetNeverActed,
   rulesetOpportunityAttack,
   rulesetOptionTargets,
@@ -3221,16 +3222,18 @@ export function rulesetFightSparedStates(definition: RulesetDefinition, fight: R
 }
 
 /** What happened in the fight, for the story after it. */
-function rulesetFightAccount(fight: RulesetFightState): Pick<RulesetEncounterSummary, "told" | "idle"> {
+function rulesetFightAccount(fight: RulesetFightState): Pick<RulesetEncounterSummary, "told" | "idle" | "heldBack"> {
   const events = fight.events.map((entry) => entry.event);
   const nameOf = (id: string) => rulesetCombatant(fight.encounter, id)?.name;
   const told = rulesetFightTold(events, nameOf);
+  const heldBack = rulesetHeldBackNotes(fight.adjustments).names;
   const enemies = fight.encounter.combatants.filter((one) => one.side === "enemy").map((one) => one.id);
   // (past the log's length the first turns are gone, and nobody is said to have done nothing)
   const idle = events.length < RULESET_COMBAT_EVENT_LIMIT ? rulesetNeverActed(events, enemies) : [];
   return {
     ...(told.length ? { told } : {}),
     ...(idle.length ? { idle: idle.flatMap((id) => nameOf(id) ?? []) } : {}),
+    ...(heldBack.length ? { heldBack } : {}),
   };
 }
 

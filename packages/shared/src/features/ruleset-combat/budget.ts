@@ -330,3 +330,19 @@ export function rulesetBudgetStandIns<
   });
   return { enemies: out, lines };
 }
+
+/** The lines above that say who does not come to a fight, and who they name: for the player at the start, and for the
+ *  story after it, which had told of them (four raiders in the text, three on the board; Sonnet playtests, 2026-12-27). */
+export function rulesetHeldBackNotes(notes: readonly string[]): { lines: string[]; names: string[] } {
+  const lines: string[] = [];
+  const names: string[] = [];
+  for (const line of notes) {
+    const out =
+      / Not in this fight: (.+)\.$/u.exec(line)?.[1] ??
+      / appear instead: .+?\. (.+) stays? out of this fight so the story can use /u.exec(line)?.[1];
+    if (!out) continue;
+    lines.push(line);
+    names.push(...out.split(", "));
+  }
+  return { lines, names };
+}
