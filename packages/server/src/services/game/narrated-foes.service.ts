@@ -18,6 +18,7 @@ import {
   toldFoeCreature,
   toldFoeOne,
   toldFoeStandIns,
+  rulesetCombatHealth,
   worldRulesetPack,
   worldWildLevels,
   cyaRulesetProvider,
@@ -55,6 +56,8 @@ export interface NarratedFight {
 /** How much of a foe is left, by the words the Game Master sets behind its name. */
 function toldLeft(name: string): number {
   const said = /\(([^)]*)\)/u.exec(name)?.[1] ?? "";
+  const counted = /(\d+)\s*(?:of|\/)\s*(\d+)/u.exec(said);
+  if (counted && Number(counted[2]) > 0) return Math.min(1, Math.max(0.05, Number(counted[1]) / Number(counted[2])));
   if (/bad|near|dying|barely|grave/iu.test(said)) return 0.25;
   return /hurt|wound|bleed|injur/iu.test(said) ? 0.6 : 1;
 }
@@ -104,6 +107,7 @@ interface Likely {
   name: string;
   count?: number;
   creature: string;
+  health?: { value: number; max: number };
   /** What an attack on them must reach, where the ruleset has such a number. */
   defense?: number;
   moves: string[];
@@ -170,7 +174,7 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
   if (!foes.length || !party.cards.length) return [];
   const members = party.cards.map((card, at) => ({ id: `party${at + 1}`, name: card.name }));
   const live = Object.fromEntries(Object.entries(party.live ?? {}).map(([name, one]) => [nameKey(name), one]));
-  const listed = (of: (typeof foes)[number], moves: string[], defense?: number): Likely[] =>
+  const listed = (of: (typeof foes)[number], moves: string[], defense?: number, health?: Likely["health"]): Likely[] =>
     moves.length
       ? [
           {
@@ -178,6 +182,7 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
             ...(of.foe.count ? { count: of.foe.count } : {}),
             creature: of.creature.label,
             ...(defense !== undefined ? { defense } : {}),
+            ...(health ? { health } : {}),
             moves,
           },
         ]
@@ -330,12 +335,31 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
       rulesetAttackDice(definition) === "over"
         ? encounter.combatants.find((one) => one.id === of.id)?.defense
         : undefined;
-    return listed(of, moves, defense);
+    const self = encounter.combatants.find((one) => one.id === of.id);
+    const { value, max } = self ? rulesetCombatHealth(definition, definition.combat!, self) : { value: 0, max: 0 };
+    return listed(of, moves, defense, max > 0 ? { value: Math.max(1, value), max } : undefined);
   });
 }
 
+/** One throw of a damage told in words, "1d8+3 piercing": at least 1. */
+export function damageThrown(damage: string, random: () => number): number {
+  let total = 0;
+  for (const [, count, sides, flat] of damage.matchAll(/(\d+)d(\d+)|([+-]\s*\d+)(?!\d*d)/gu))
+    if (flat) total += Number(flat.replace(/\s+/gu, ""));
+    else for (let die = 0; die < Number(count); die++) total += 1 + Math.floor(random() * Number(sides));
+  return Math.max(1, total);
+}
+
 /** How the party's attacks are rolled in the story, and with what. Empty for a ruleset whose attacks are no such roll. */
-export function narratedPartyAttacksText(party: Pick<NarratedParty, "definition" | "cards" | "live">): string {
+export function narratedPartyAttacksText(
+  party: Pick<NarratedParty, "definition" | "cards" | "live">,
+  fight?: Pick<NarratedFight, "round" | "page">,
+): string {
+  const thrown = (card: string, attack: string, damage: string) => {
+    if (!fight || !/\dd\d/u.test(damage)) return "";
+    const random = marinaraRandom(`hits:${fight.round}:${fight.page.length}:${card}:${attack}`);
+    return ` [damage thrown: ${[0, 1, 2].map(() => damageThrown(damage, random)).join(", ")}]`;
+  };
   const live = Object.fromEntries(Object.entries(party.live ?? {}).map(([name, one]) => [nameKey(name), one]));
   const under = rulesetAttackDice(party.definition) === "under";
   const lines = party.cards.flatMap((card) => {
@@ -345,8 +369,8 @@ export function narratedPartyAttacksText(party: Pick<NarratedParty, "definition"
       .slice(0, 5)
       .map((one) =>
         under
-          ? `${one.label} (hits on ${one.toHit} or less, ${one.damage} damage)`
-          : `${one.label} (${one.toHit < 0 ? "" : "+"}${one.toHit} to hit, ${one.damage} damage)`,
+          ? `${one.label} (hits on ${one.toHit} or less, ${one.damage} damage)${thrown(card.name, one.label, one.damage)}`
+          : `${one.label} (${one.toHit < 0 ? "" : "+"}${one.toHit} to hit, ${one.damage} damage)${thrown(card.name, one.label, one.damage)}`,
       );
     return [`- ${card.name}: ${under ? "" : `defense ${read.defense}; `}${each.join("; ")}.`];
   });
@@ -355,6 +379,11 @@ export function narratedPartyAttacksText(party: Pick<NarratedParty, "definition"
     under
       ? 'THE PARTY\'S ATTACKS. Roll an attack as a check named after the weapon: [skill_check: skill="the weapon" dc="0" who="the attacker"], with a dc below 0 where the shot or blow is harder. The Engine knows the number to roll. A hit does the weapon\'s damage unless the foe dodges, parries or blocks it.'
       : 'THE PARTY\'S ATTACKS. Roll an attack as a check named after the weapon, against the foe\'s defense: [skill_check: skill="the weapon" dc="the foe\'s defense" who="the attacker"]. The Engine adds the bonus to hit by itself. A hit does the weapon\'s damage.',
+    ...(lines.some((line) => line.includes("[damage thrown: "))
+      ? [
+          'The numbers behind "damage thrown" are already rolled for this reply: the first hit with that weapon does the first number, the second hit the second. Take off what armor stops, where the rules have it do so.',
+        ]
+      : []),
     ...lines,
   ].join("\n");
 }
@@ -370,7 +399,7 @@ export function narratedCompanionsText(party: Pick<NarratedParty, "cards" | "pla
 
 /** The defense of the first foe the list above names one for: what an attack is rolled against whose tag wrote none. */
 export const narratedFoeDefense = (told: string | undefined): number | undefined => {
-  const found = /^- .*?, defense (\d+): /mu.exec(told ?? "")?.[1];
+  const found = /^- .*?, defense (\d+)[:,]/mu.exec(told ?? "")?.[1];
   return found && Number(found) > 0 ? Number(found) : undefined;
 };
 
@@ -494,7 +523,7 @@ export async function narratedFoesText(
     };
     return [
       narratedFoesPromptText(narratedFoesLikely(fight, party)),
-      narratedPartyAttacksText(party),
+      narratedPartyAttacksText(party, fight),
       narratedCompanionsText(party),
       narratedRulesText(fight, party),
       narratedHarmText(definition),
@@ -516,11 +545,20 @@ export function narratedFoesPromptText(likely: readonly Likely[]): string {
       (one) =>
         `- ${one.count && one.count > 1 ? `each of the ${one.count} ${one.name}` : one.name}${
           one.creature.toLowerCase() === one.name.toLowerCase() ? "" : ` (${one.creature})`
-        }${one.defense !== undefined ? `, defense ${one.defense}` : ""}: ${one.moves.map((move, at) => `${at + 1}. ${move}`).join("; ")}.`,
+        }${one.defense !== undefined ? `, defense ${one.defense}` : ""}${
+          one.health
+            ? `, health ${one.health.value < one.health.max ? `${one.health.value} of ` : ""}${one.health.max}`
+            : ""
+        }: ${one.moves.map((move, at) => `${at + 1}. ${move}`).join("; ")}.`,
     ),
     ...(likely.some((one) => one.moves.some((move) => move.includes("[dice thrown: ")))
       ? [
           `Where a move says "dice thrown", the Engine has already rolled it for this reply: if the foe does that, tell exactly that result (who was hit or missed), and use the number in brackets as the damage in the sheet command. Never let a foe hurt somebody whom those dice missed, and never roll for a foe again.`,
+        ]
+      : []),
+    ...(likely.some((one) => one.health)
+      ? [
+          "Count the harm the party does. Take each hit's damage from that foe's health. A foe with none left is out of the fight: it falls in that same reply, and never acts or stands again. In [foes: ...] leave out whoever is out of the fight, and write what a hurt one has left, such as [foes: raider (3 of 7 health left); raider].",
         ]
       : []),
     "Have each foe that can still fight do one of these in this reply, or something else where the story gives it a better reason. Several of a kind need not all do the same. Tell it as part of the scene, never as a list or in these words.",

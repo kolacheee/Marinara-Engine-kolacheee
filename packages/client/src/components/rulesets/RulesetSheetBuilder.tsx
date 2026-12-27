@@ -1328,6 +1328,11 @@ export function RulesetSheetBuilder({
     );
   };
 
+  // Where a score is its own modifier, a column for it would say the score twice.
+  const modifiers = definition.resolution.abilityModifier.op !== "identity";
+  const scoreColumns = modifiers
+    ? "grid grid-cols-[minmax(0,1fr)_minmax(0,6.5rem)_2.5rem_2.5rem_2.5rem]"
+    : "grid grid-cols-[minmax(0,1fr)_minmax(0,6.5rem)_2.5rem_2.5rem]";
   const abilitiesStep = (current: StepOf<"abilities">) => {
     const ids = rulesetBuilderAbilityIds(definition, current);
     const methods = (["pointBuy", "standardArray", "roll", "rolls", "manual"] as const).filter(
@@ -1485,12 +1490,12 @@ export function RulesetSheetBuilder({
         )}
         {method && !describing && (
           <div className="space-y-1">
-            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,6.5rem)_2.5rem_2.5rem_2.5rem] gap-1.5 text-[0.625rem] text-[var(--muted-foreground)]">
+            <div className={`${scoreColumns} gap-1.5 text-[0.625rem] text-[var(--muted-foreground)]`}>
               <span />
               <span>{t("ui.rulesets.builder.base")}</span>
               <span className="text-center">{t("ui.rulesets.builder.bonus")}</span>
               <span className="text-center">{t("ui.rulesets.builder.total")}</span>
-              <span className="text-center">{t("ui.rulesets.builder.mod")}</span>
+              {modifiers && <span className="text-center">{t("ui.rulesets.builder.mod")}</span>}
             </div>
             {ids.map((id) => {
               const ability = definition.sheet.abilities.find((each) => each.id === id)!;
@@ -1582,12 +1587,12 @@ export function RulesetSheetBuilder({
               return (
                 <div
                   key={id}
-                  className="grid grid-cols-[minmax(0,1fr)_minmax(0,6.5rem)_2.5rem_2.5rem_2.5rem] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1"
+                  className={`${scoreColumns} items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1`}
                 >
                   <span className="min-w-0 truncate text-xs text-[var(--foreground)]" title={rt(ability.label)}>
                     {/* A phone's row is narrow: the short name there, the full one where it fits. */}
                     <span className="sm:hidden">{rt(ability.short ?? ability.label)}</span>
-                    <span className="hidden sm:inline">{ability.label}</span>
+                    <span className="hidden sm:inline">{rt(ability.label)}</span>
                   </span>
                   {control}
                   <span className="text-center text-xs tabular-nums text-[var(--muted-foreground)]">
@@ -1596,9 +1601,11 @@ export function RulesetSheetBuilder({
                   <span className="text-center text-xs font-semibold tabular-nums text-[var(--foreground)]">
                     {evaluated.abilityScores[id] ?? ability.default}
                   </span>
-                  <span className="text-center text-xs tabular-nums text-[var(--foreground)]">
-                    {rulesetCheckValueText(definition, evaluated.abilityMods[id] ?? 0, t)}
-                  </span>
+                  {modifiers && (
+                    <span className="text-center text-xs tabular-nums text-[var(--foreground)]">
+                      {rulesetCheckValueText(definition, evaluated.abilityMods[id] ?? 0, t)}
+                    </span>
+                  )}
                 </div>
               );
             })}
