@@ -51,6 +51,12 @@ function armIn(words: string): { arm: Arm; name: string; word: string } | undefi
   return undefined;
 }
 
+/** The weapon a few words name, and whether it shoots: "his old service revolver". Undefined where they name none. */
+export function rulesetArmNamed(words: string): { name: string; shoots: boolean } | undefined {
+  const told = armIn(words);
+  return told && { name: told.name, shoots: ["gun", "longGun", "bow"].includes(told.arm) };
+}
+
 /** What the story says a foe carries: by its name first ("ghoul with a tyre iron"), then by the blows written for it. */
 export function rulesetToldArm(
   name: string,

@@ -407,6 +407,14 @@ export const narratedFoeDefense = (told: string | undefined): number | undefined
  * How a wound told in a Narrated fight reaches the sheet, in this ruleset's own command. (Sonnet V20 playtest, 2026-12-27:
  * "his good fist is pounding at Cal's ribs" and Blood spent for strength, with both sheets untouched.)
  */
+const consequenceNote = (definition: RulesetDefinition, taken: ReadonlyArray<{ note?: string }>) =>
+  taken
+    .flatMap(({ note }) => {
+      const field = definition.sheet.live.text.find((one) => one.id === note);
+      return field ? [`[sheet: who="Name" op="note" field="${field.label}" value="Its name"]`] : [];
+    })
+    .join(" or ");
+
 export function narratedHarmText(definition: RulesetDefinition): string {
   const { pools, tracks } = definition.sheet.live;
   const ofFight = definition.combat?.health;
@@ -419,12 +427,14 @@ export function narratedHarmText(definition: RulesetDefinition): string {
       : !ofFight && ofCya?.how === "boxes"
         ? ofCya.kinds.map((kind) => kind.boxes)
         : [];
+  // Where consequences take what no stress box holds, the Engine spreads the shifts itself.
+  const spread = !ofFight && ofCya?.how === "boxes" ? (ofCya.consequences ?? []) : undefined;
   const marks = trackIds.flatMap((id) => {
     const track = tracks.find((one) => one.id === id);
     if (!track) return [];
     const kinds = track.kinds ?? [];
     const kind = kinds.length ? ` kind="${kinds.map((one) => one.id).join("|")}"` : "";
-    const box = track.boxes && track.fill === "indexed" ? ' box="N"' : "";
+    const box = track.boxes && track.fill === "indexed" && !spread ? ' box="N"' : "";
     return kinds.length && (track.levels || track.boxes)
       ? [
           `[sheet: who="Name" op="damage" track="${track.label}"${kind} ${box ? box.trim() : 'amount="N"'} from="Enemy: Attack"]`,
@@ -438,6 +448,11 @@ export function narratedHarmText(definition: RulesetDefinition): string {
   if (!commands.length) return "";
   return [
     `WOUNDS IN THIS FIGHT. The sheets change only by command. When an enemy's attack hurts a party member, write ${commands.join(" or ")} in the same reply, with an amount that fits the attack and the target's protection. If you write no command, describe the attack as missing, blocked or doing no real harm.`,
+    ...(spread?.length
+      ? [
+          `N is the shifts of the hit after armor. The Engine marks a stress box that holds it, or else a consequence, and writes which behind now=. Name each new consequence in the same reply${spread.some((one) => one.note) ? `, with ${consequenceNote(definition, spread)}` : ""}. A hit refused with no-box takes them out.`,
+        ]
+      : []),
     ...(pools.length
       ? [
           `When a party member uses up something their sheet counts, write [sheet: who="Name" op="spend" pool="Pool" amount="N"] in the same reply.`,

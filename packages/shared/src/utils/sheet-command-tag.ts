@@ -115,7 +115,8 @@ export function parseSheetCommandTagBody(body: string): ParsedSheetCommandTag {
   if (from) parsed.from = from;
 
   if (name === "spend" || name === "restore" || name === "damage" || name === "temp") {
-    const amount = readInteger(values.get("amount"));
+    // A mark aimed at a box is one mark where no amount is said.
+    const amount = readInteger(values.get("amount") ?? (values.has("box") ? "1" : undefined));
     // A `damage` that names a track is a mark on a WOUND track. The kind is what the ruleset calls
     // the harm; the pool form is untouched, so a ruleset whose health is a pool reads as it always did.
     const track = values.get("track")?.trim();

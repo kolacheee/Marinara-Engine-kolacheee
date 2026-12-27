@@ -4,6 +4,7 @@ import type { RulesetCya, RulesetCyaFoe } from "../../schemas/ruleset-cya.schema
 import type { CombatTemperament } from "../combat-ai.js";
 import { createCyaState } from "../cya-combat/engine.js";
 import type { CyaOpening, CyaRunBy, CyaState, CyaUnit, CyaZone } from "../cya-combat/types.js";
+import { rulesetArmNamed } from "../ruleset-combat/told-arms.js";
 import { fighterData, type CyaFighters, type CyaSheet } from "./fighters.js";
 import { CYA_RULESET_PROVIDER, RulesetCyaProvider } from "./provider.js";
 
@@ -33,6 +34,9 @@ export interface CyaRulesetFoe {
   temper?: CombatTemperament;
 }
 
+/** What a name says they hold, else the name itself. */
+const carried = (name: string) => /\s(?:with|carrying|holding|swinging|wielding)\s+(.+)$/iu.exec(name)?.[1] ?? name;
+
 /** A person of the ruleset with the weapons the story gives them, in place of the ones their kind usually has: a "guard" in
  *  a Chicago of 1998 stood behind a sword and a shield (Sonnet GURPS playtest, 2026-12-26). What they do without a weapon
  *  stays. */
@@ -41,10 +45,19 @@ export function cyaArmedFoe(
   fighters: CyaFighters,
   foe: RulesetCyaFoe,
   arms: readonly string[] | undefined,
+  name = "",
 ): RulesetCyaFoe {
-  if (!cya.weapons || !arms?.length || !["person", "leader"].includes(foe.mind)) return foe;
+  if (!cya.weapons) return cyaFoeAsTold(cya, foe, arms, name);
+  if (!["person", "leader"].includes(foe.mind)) return foe;
   const own = foe.moves.filter((move) => move.damage !== undefined);
-  const named = arms.flatMap((name) => fighters.known(name) ?? []).filter((arm) => arm.id !== cya.weapons!.bare.id);
+  // A weapon in what the story calls them is theirs too: "Bodyguard with revolver".
+  const named = (arms?.length ? arms : [carried(name)])
+    .flatMap((words) => {
+      const arm = fighters.known(words);
+      // It keeps the name the story has for it: a rapier fights as a sword.
+      return arm ? [{ ...arm, label: rulesetArmNamed(words)?.name ?? arm.label }] : [];
+    })
+    .filter((arm) => arm.id !== cya.weapons!.bare.id);
   if (!named.length || !own.length) return foe;
   const played = (far: boolean) =>
     cya.actions.find(
@@ -98,6 +111,60 @@ export function cyaArmedFoe(
       ...Object.fromEntries(moves.map((move) => [move.skill, foe.numbers[move.skill] ?? best])),
     },
     moves: [...moves, ...foe.moves.filter((move) => move.damage === undefined)],
+  };
+}
+
+/**
+ * The same where a ruleset keeps no list of weapons (Fate): a person fights with what the story put in their hands, and
+ * their move takes its name. (Sonnet Fate playtest, 2026-12-27: the duellist with a rapier fired a quick shot, and the
+ * bodyguard with the revolver never did.)
+ */
+function cyaFoeAsTold(
+  cya: RulesetCya,
+  foe: RulesetCyaFoe,
+  arms: readonly string[] | undefined,
+  name: string,
+): RulesetCyaFoe {
+  if (!["person", "leader"].includes(foe.mind)) return foe;
+  const told = [carried(name), ...(arms ?? [])].flatMap((words) => rulesetArmNamed(words) ?? []);
+  if (!told.length) return foe;
+  const attack = (move: RulesetCyaFoe["moves"][number]) =>
+    cya.actions.some(
+      (one) =>
+        one.id === move.action &&
+        one.group === "attack" &&
+        (move.kind ?? (move.skill ? one.kinds?.[move.skill] : undefined)) !== "mental",
+    );
+  const far = (move: RulesetCyaFoe["moves"][number]) => move.range !== undefined;
+  const gun = told.find((one) => one.shoots);
+  const blade = told.find((one) => !one.shoots);
+  const own = foe.moves.filter((move) => attack(move) && !far(move));
+  let shots = foe.moves.filter((move) => attack(move) && far(move));
+  // Somebody who usually has none shoots as others of the ruleset do, and as well as they fight.
+  if (gun && !shots.length && own.length) {
+    const lent = cyaFoeKinds(cya)
+      .filter((one) => ["person", "leader"].includes(one.mind))
+      .flatMap((one) => one.moves)
+      .find((move) => attack(move) && far(move));
+    if (lent) shots = [{ ...lent, damage: own[0]!.damage }];
+  }
+  // Without the weapon for either kind, nothing is known to be wrong.
+  if ((gun && !shots.length) || (!gun && !own.length)) return foe;
+  const skill = Math.max(...[...own, ...shots].map((move) => (move.skill ? (foe.numbers[move.skill] ?? 0) : 0)));
+  const named = (moves: RulesetCyaFoe["moves"], arm: { name: string } | undefined, weight: number) =>
+    moves.map((move, at) => ({ ...move, ...(arm && at === 0 ? { label: arm.name } : {}), weight }));
+  return {
+    ...foe,
+    numbers: {
+      ...foe.numbers,
+      ...(gun && shots[0]!.skill && foe.numbers[shots[0]!.skill] === undefined ? { [shots[0]!.skill]: skill } : {}),
+    },
+    moves: [
+      ...(gun ? named(shots, gun, 5) : []),
+      // With only a gun, hands or its butt are for when somebody is on them.
+      ...(gun && !blade ? named(own, undefined, 1) : named(own, blade, 3)),
+      ...foe.moves.filter((move) => !attack(move)),
+    ],
   };
 }
 
@@ -155,7 +222,7 @@ export function createRulesetCya(input: {
   input.allies?.forEach((one, at) => {
     const kind = kinds.find((each) => each.id === one.kind);
     if (!kind) return;
-    const as = cyaArmedFoe(cya, provider.fighters, kind, one.arms);
+    const as = cyaArmedFoe(cya, provider.fighters, kind, one.arms, one.name);
     const unit: CyaUnit = {
       id: `ally${at + 1}`,
       name: one.name?.trim() || as.label,
@@ -174,7 +241,7 @@ export function createRulesetCya(input: {
   input.foes.forEach((one, at) => {
     const kind = kinds.find((each) => each.id === one.kind);
     if (!kind) return;
-    const foe = cyaArmedFoe(cya, provider.fighters, kind, one.arms);
+    const foe = cyaArmedFoe(cya, provider.fighters, kind, one.arms, one.name);
     const called = one.name?.trim() || foe.label;
     const same =
       input.foes.filter(

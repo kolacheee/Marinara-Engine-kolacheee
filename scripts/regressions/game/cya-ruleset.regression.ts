@@ -21,6 +21,7 @@ import {
   cyaMoveThrown,
   worldCyaCreatures,
   applyRulesetSheetOp,
+  applySheetCommandTags,
   rulesetCheckMarks,
   type CyaState,
   type RulesetDefinition,
@@ -28,7 +29,8 @@ import {
 
 process.env.DATA_DIR = mkdtempSync(join(tmpdir(), "cya-ruleset-"));
 process.env.FILE_STORAGE_DIR = join(process.env.DATA_DIR, "storage");
-const { narratedRulesText } = await import("../../../packages/server/src/services/game/narrated-foes.service.js");
+const { narratedHarmText, narratedRulesText } =
+  await import("../../../packages/server/src/services/game/narrated-foes.service.js");
 
 import { contestCya, readCyaThrow, throwCya } from "../../../packages/shared/src/features/cya-ruleset/throws.js";
 
@@ -534,6 +536,10 @@ const under = (): Doc => ({
   );
   assert.equal(armed.numbers.shoot, 40, "as good with it as with what they usually have");
   assert.equal(cyaArmedFoe(cya, fighters, thug!, ["a bad mood"]), thug);
+  assert.equal(
+    cyaArmedFoe(cya, fighters, thug!, undefined, "Man with a hunting knife").moves[0]!.label,
+    "Hunting knife",
+  );
   const [ghoul] = cya.foes.creatures;
   assert.equal(cyaArmedFoe(cya, fighters, ghoul!, ["knife"]), ghoul, "claws stay claws");
   const state = createRulesetCya({
@@ -762,6 +768,52 @@ const sum = (): Doc => ({
 });
 {
   const definition = make(sum() as never);
+  // With no list of weapons, a person's own moves go by what the story gave them.
+  {
+    const { fighters } = cyaRulesetProvider(definition, {})!;
+    const cya = definition.cya!;
+    const fair = cya.foes.grades[0]!;
+    const armed = cyaArmedFoe(cya, fighters, { ...fair, mind: "person" }, undefined, "Duellist with a rapier");
+    assert.equal(armed.moves[0]!.label, "Rapier");
+    const both = {
+      ...fair,
+      mind: "person" as const,
+      moves: [...fair.moves, { ...fair.moves[0]!, label: "Shot", range: 2, weight: 3 }],
+    };
+    const labels = (name: string) =>
+      cyaArmedFoe(cya, fighters, both, undefined, name).moves.map((move) => [move.label, move.weight]);
+    assert.deepEqual(labels("Duellist with a rapier"), [["Rapier", 3]]);
+    assert.deepEqual(labels("Bodyguard with revolver"), [
+      ["Revolver", 5],
+      ["Sword", 1],
+    ]);
+    assert.deepEqual(labels("Masked man"), [
+      ["Sword", 3],
+      ["Shot", 3],
+    ]);
+  }
+  // A hit told in a story is so many shifts: one box that holds it, else the consequences it takes, else they are out.
+  {
+    const build = defaultRulesetSheetBuild(definition);
+    const hit = (content: string, live = {}) => {
+      const done = applySheetCommandTags(content, {
+        definition,
+        cards: [{ name: "Ada", build }],
+        playerName: "Ada",
+        live,
+      });
+      return { live: done.live, said: done.outcomes.map((one) => (one.ok ? one.now : one.reason)) };
+    };
+    const tag = (shifts: number) => `[sheet: op="damage" track="body" kind="stress" amount="${shifts}"]`;
+    assert.deepEqual(hit(tag(2)).said, ["body 1/2"]);
+    assert.deepEqual(hit(tag(4)).said, ["body 1/2, Mild 1"]);
+    assert.deepEqual(hit(tag(4) + tag(7)).said, ["body 1/2, Mild 1", "body 2/2, Severe 1"]);
+    assert.deepEqual(hit(tag(4) + tag(7) + tag(1)).said.at(-1), "no-box");
+    // A box named with no amount is one mark on it.
+    assert.deepEqual(hit('[sheet: op="damage" track="body" kind="stress" box="2"]').said, ["body 1/2"]);
+    assert.match(narratedHarmText(definition), /amount="N".*N is the shifts of the hit/su);
+    assert.match(narratedHarmText(definition), /op="note" field="Mild"/u);
+  }
   const lists = {
     aspects: [{ name: "Last of the watch" }],
     stunts: [{ name: "Heavy hand", skill: "Fight", bonus: 2 }],

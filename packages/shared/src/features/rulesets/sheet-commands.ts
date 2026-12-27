@@ -113,6 +113,54 @@ const PARTY_TARGET = "party";
 type TargetMatch =
   { cards: SheetCommandCard[]; who: string } | { refusal: "unknown-character" | "ambiguous-character" };
 
+/**
+ * A told hit of so many shifts where stress is boxes and consequences take the rest (Fate): one free box worth that
+ * much, else the fewest consequences that hold it, with a box for what is left. (Sonnet Fate playtest, 2026-12-27: a
+ * hit of 3 asked for three boxes, was refused, and never reached the sheet.) Null for any other command.
+ */
+function takeShifts(
+  definition: RulesetDefinition,
+  card: SheetCommandCard,
+  state: RulesetLiveState | undefined,
+  op: RulesetSheetOp,
+): RulesetSheetOpResult | null {
+  const health = definition.cya?.health;
+  if (op.op !== "damage" || !("track" in op) || op.amount < 1) return null;
+  if (health?.how !== "boxes" || !health.consequences?.length) return null;
+  const { tracks } = readRulesetLive(definition, card.build, state, card.items);
+  const track = rulesetTrackNamed(tracks, op.track);
+  if (!track?.wound?.indexed || !health.kinds.some((kind) => kind.boxes === track.id)) return null;
+  const { levels, marks } = track.wound;
+  const free = levels.flatMap((_, box) => (marks[box] ? [] : [box + 1]));
+  const boxFor = (shifts: number) => free.find((box) => box >= shifts);
+  const shifts = Math.max(op.amount, op.box ?? 0);
+  const open = health.consequences.filter((one) => {
+    const now = tracks.find((each) => each.id === one.track);
+    return now && now.value < now.max;
+  });
+  // Every way to spread it over the open consequences, the lightest first.
+  const ways = Array.from({ length: 2 ** open.length }, (_, way) => open.filter((__, at) => way & (1 << at)))
+    .map((taken) => ({ taken, left: shifts - taken.reduce((sum, one) => sum + one.takes, 0) }))
+    .filter(({ left }) => left <= 0 || boxFor(left) !== undefined)
+    .sort((a, b) => b.left - a.left);
+  // The way that wastes least comes first, and among those a stress box alone before any consequence.
+  const way = ways.find(({ taken }) => !taken.length) ?? ways[0];
+  if (!way) return { ok: false, reason: "no-box" };
+  const ops: RulesetSheetOp[] = [
+    ...(way.left > 0 ? [{ ...op, amount: 1, box: boxFor(way.left)! }] : []),
+    ...way.taken.map((one) => ({ op: "track" as const, track: one.track, by: 1 })),
+  ];
+  let live = state;
+  const now: string[] = [];
+  for (const each of ops) {
+    const result = applyRulesetSheetOp(definition, card.build, live, each, undefined, card.items);
+    if (!result.ok) return result;
+    live = result.live;
+    now.push(result.now);
+  }
+  return { ok: true, live: live ?? {}, now: now.join(", ") };
+}
+
 /** Apply every sheet command in a reply, in order, and rewrite each tag with what happened.
  *  Pure: the context and its live state are never mutated, and nothing here throws. */
 export function applySheetCommandTags(
@@ -426,7 +474,10 @@ export function applySheetCommandTags(
               ...(prepared.build !== card.build ? { build: prepared.build } : {}),
             }
           : prepared;
-      } else result = applyRulesetSheetOp(ctx.definition, card.build, live[key], given, ctx.roll, card.items);
+      } else
+        result =
+          takeShifts(ctx.definition, card, live[key], given) ??
+          applyRulesetSheetOp(ctx.definition, card.build, live[key], given, ctx.roll, card.items);
       if (result.ok && op.op === "rest" && op.use) result = restEnds(card, op, result);
       // When it was taken, for the next.
       if (result.ok && rest) {
