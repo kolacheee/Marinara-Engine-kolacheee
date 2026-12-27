@@ -359,24 +359,27 @@ export function Board3dBackdrop({
   // assistive tech by the scene.
   return (
     <div ref={host} data-board3d="building" className="pointer-events-none absolute">
-      <div className="pointer-events-auto absolute right-2 top-2 z-30 flex gap-1">
-        {[
-          [-1, "\u21ba", "Turn the view left"],
-          [1, "\u21bb", "Turn the view right"],
-        ].map(([by, glyph, label]) => (
-          <button
-            key={by as number}
-            type="button"
-            data-board3d-turn={by as number}
-            onClick={() => turnBoard3d(by as number)}
-            title={label as string}
-            aria-label={label as string}
-            className="flex h-7 w-7 items-center justify-center rounded-md border border-white/15 bg-black/55 text-sm text-white/85 backdrop-blur hover:bg-black/75"
-          >
-            {glyph}
-          </button>
-        ))}
-      </div>
+      {/* A hex board's view never turns, so it shows no turn buttons. */}
+      {!hexes && (
+        <div className="pointer-events-auto absolute right-2 top-2 z-30 flex gap-1">
+          {[
+            [-1, "\u21ba", "Turn the view left"],
+            [1, "\u21bb", "Turn the view right"],
+          ].map(([by, glyph, label]) => (
+            <button
+              key={by as number}
+              type="button"
+              data-board3d-turn={by as number}
+              onClick={() => turnBoard3d(by as number)}
+              title={label as string}
+              aria-label={label as string}
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-white/15 bg-black/55 text-sm text-white/85 backdrop-blur hover:bg-black/75"
+            >
+              {glyph}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

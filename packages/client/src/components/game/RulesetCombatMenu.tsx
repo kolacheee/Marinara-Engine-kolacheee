@@ -50,6 +50,7 @@ import {
   rulesetOptionNeedsCell,
 } from "../../lib/ruleset-combat-board";
 import {
+  RULESET_MENU_KINDS,
   rulesetDefaultTargets,
   rulesetPicksStep,
   rulesetPayGainText,
@@ -1635,6 +1636,14 @@ export function RulesetCombatMenu({
             : "game.combat.ruleset.screen.readyWhenActs",
         ),
     });
+  // The Items button is always on the bar, grayed out while nothing carried can be used, so a player
+  // knows where items are without carrying one first.
+  if (!view.window && ending && !tabs.some((one) => one.kind === "item")) {
+    const after = (kind: string) => RULESET_MENU_KINDS.indexOf(kind as never) > RULESET_MENU_KINDS.indexOf("item");
+    const at = tabs.findIndex((one) => after(one.kind));
+    addTab("item", "item", t("game.combat.ruleset.group.item"));
+    if (at >= 0) tabs.splice(at, 0, tabs.pop()!);
+  }
   const fighter = !view.window && onDraw && onAmmo ? rulesetInHandFighter(view) : undefined;
   if (fighter?.hands && (fighter.hands.carried.length > 0 || fighter.hands.ammo.some((one) => one.stacks.length > 1)))
     addTab(HANDS, HANDS, t("game.combat.ruleset.inHand.title"));
@@ -1645,6 +1654,7 @@ export function RulesetCombatMenu({
     one.label = rulesetMenuVariantName(view.options, one.only, t) ?? rulesetOptionLabel(one.only, t);
   }
   const openTab = (one: RulesetTab) => {
+    if (!one.only && one.groups.length === 0 && one.id !== HANDS) return;
     closeStep();
     if (one.only && !rulesetMenuVariants(view.options, one.only).every((way) => rulesetOptionUnaimable(way))) {
       setTab(null);
@@ -1836,9 +1846,12 @@ export function RulesetCombatMenu({
                   )
                 : "";
               const Icon = TILE_ICONS[one.kind] ?? Sparkles;
+              // A tab with nothing behind it (Items with nothing usable) stays on the bar, grayed out.
+              const empty = !only && one.groups.length === 0 && one.id !== HANDS;
               const props = {
                 type: "button" as const,
-                disabled: busy,
+                disabled: busy || empty,
+                ...(empty ? { title: t("game.combat.ruleset.menu.noItems") } : {}),
                 className: cn((shown?.id === one.id || (stepped && one.has(stepped))) && "is-on"),
                 onClick: () => openTab(one),
               };
