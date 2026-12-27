@@ -137,10 +137,19 @@ export function worldSceneForPlace(
   fields: WorldBattlefields,
   word: string | null | undefined,
   description: string | null | undefined,
+  /** Where the story last said the party is. */
+  place?: string | null,
 ): string | undefined {
   const key = word?.trim() ?? "";
   const like = worldSceneLike(fields, key);
+  // A fight told on a riverbank stays there when its setup only speaks of the bridge or the street above (Sonnet V20
+  // playtest, 2026-12-27: "North Branch riverbank" was fought on a paved square).
+  const bank =
+    (like === undefined || like === "city") &&
+    atTheWater(`${place ?? ""}`.toLowerCase()) &&
+    !ENCLOSED.has(placeWordsLike(description) ?? "plains");
   if (
+    bank ||
     WATERSIDE.test(key.toLowerCase()) ||
     ((like === undefined || like === "city" || ENCLOSED.has(like)) && atTheWater(`${description ?? ""}`.toLowerCase()))
   ) {

@@ -118,4 +118,9 @@ drawn.combat.conditions.find((one: any) => one.condition === "wolfshape").drawnA
 assert.ok(parseRulesetDefinition(drawn).ok);
 assert.match(getCapabilityPackageInstallIssue(manifest(904) as never, drawn) ?? "", /1\.905 or newer/);
 assert.equal(getCapabilityPackageInstallIssue(manifest(905) as never, drawn), null);
+const kinds = structuredClone(doc);
+kinds.combat.creatureTypes = { default: "human", types: [{ id: "human", label: "Human" }] };
+kinds.combat.creatureTypes.types.push({ id: "garou", label: "Garou", drawnAs: "Werewolf" });
+assert.match(getCapabilityPackageInstallIssue(manifest(905) as never, kinds) ?? "", /1\.906 or newer/);
+assert.equal(getCapabilityPackageInstallIssue(manifest(906) as never, kinds), null);
 console.log("form attacks: ok");

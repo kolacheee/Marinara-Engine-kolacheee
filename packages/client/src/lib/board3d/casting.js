@@ -618,6 +618,8 @@ function petRole(pet) {
 /** Shapes a name speaks of, for a foe whose bestiary creature only stands in for what it is (Sonnet wasteland playtest,
  *  2026-12-23: a "Tar Crawler", a plated bug in the story, was a smiling green slime). */
 const SHAPES = [
+  // (a werewolf in war form was a four-legged wolf: Sonnet V20 playtest, 2026-12-27)
+  [/\b(?:lupine|garou|lycan\w*|black spiral dancer|crinos)\b/i, "werewolf"],
   [/crawler|centipede|millipede/i, "giant-centipede"],
   [/roach/i, "glass-roach"],
   [/beetle|\bbugs?\b/i, "giant-fire-beetle"],

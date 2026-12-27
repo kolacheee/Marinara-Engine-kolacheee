@@ -76,4 +76,12 @@ const route = readFileSync(
 );
 assert.match(route, /worldSceneForPlace\(\s*gameWorldBattlefields\(chatMeta\)/);
 
+// The riverbank the story last named holds, though the setup speaks of the street above; a warehouse is still inside.
+const bank = "North Branch riverbank, Goose Island";
+assert.equal(
+  worldSceneLike(engine, worldSceneForPlace(engine, "city", "Under the Division Street bridge.", bank)),
+  "water",
+);
+assert.notEqual(worldSceneLike(engine, worldSceneForPlace(engine, "city", "Inside the warehouse.", bank)), "water");
+
 console.log("world-fight-scene-place: ok");

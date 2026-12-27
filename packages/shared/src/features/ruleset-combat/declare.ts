@@ -5,6 +5,7 @@ import {
   rulesetCombatant,
   rulesetConditionEconomy,
 } from "./encounter.js";
+import { refreshSpendLimits } from "./options.js";
 import type { RulesetCombatant, RulesetEncounterState } from "./types.js";
 
 /**
@@ -35,6 +36,9 @@ export function rulesetDeclaringEncounter(
   }
   if (begun) return copy;
   actor.flags = {};
+  // What they spent last turn is no part of this one ("0 left this turn" stood there in a new round, and their powers were
+  // gone from the menu: Sonnet V20 playtest, 2026-12-27).
+  refreshSpendLimits(actor, "turn");
   refreshRulesetMovement(definition, definition.combat, actor, copy);
   refreshRulesetBudgets(
     definition.combat,

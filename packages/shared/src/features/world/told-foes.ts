@@ -160,13 +160,44 @@ function toldApart(part: string): string[] {
     : [`${read[1]} ${read[2]}`];
 }
 
+/** Somebody's own name, and nothing that says what they are: "Old Teeth", "Vance the Red". */
+function isOwnName(part: string): boolean {
+  const words = part.trim().split(/\s+/u);
+  return (
+    words.length > 1 &&
+    words.every(
+      (word, at) => /^\p{Lu}[\p{L}'’.-]*$/u.test(word) || (at > 0 && /^(?:the|of|von|van|de)$/u.test(word)),
+    ) &&
+    !toldFoeWords(part).some((word) => LIKE.some(([told]) => told.test(word)))
+  );
+}
+
+/**
+ * A name and what its bearer is, parted by a comma, are one foe: "Old Teeth, Lupine in war form". (Sonnet V20
+ * playtest, 2026-12-27: they were fought as two.) A number, several, or a second name is somebody else.
+ */
+function toldByComma(list: string): string[] {
+  const out: string[] = [];
+  for (const part of splitOutside(list, ",")) {
+    const before = out.at(-1);
+    const said = part.trim();
+    const describes =
+      /(?:^|\s)(?!(?:the|of|von|van|de)\s)\p{Ll}/u.test(said) &&
+      !/^(?:\d|(?:one|two|three|four|five|six|seven|eight|and|another|his|her|their)\b)/iu.test(said) &&
+      !toldFoeMany(said);
+    if (before !== undefined && describes && isOwnName(before)) out[out.length - 1] = `${before.trim()}, ${said}`;
+    else out.push(part);
+  }
+  return out;
+}
+
 /** "3 raiders; Vance the Red", split by semicolons, else by commas. */
 export function readToldFoeList(list: string): ToldFoe[] {
   const body = list.slice(0, 400);
   const out: ToldFoe[] = [];
   let left = TOLD_FOES_MAX;
   const split = splitOutside(body, ";");
-  for (const part of (split.length > 1 ? split : splitOutside(body, ",")).flatMap(toldApart)) {
+  for (const part of (split.length > 1 ? split : toldByComma(body)).flatMap(toldApart)) {
     const said = part
       .replace(/["\p{Cc}\s]+/gu, " ")
       .trim()
@@ -276,6 +307,7 @@ const LIKE: ReadonlyArray<readonly [RegExp, RegExp]> = [
     /^(?:guard|soldier|watchman|sentry|mercenary|warrior|knight)$/u,
     /\bguards?\b|soldier|mercenary|warrior|veteran|knight/iu,
   ],
+  [/^(?:werewolf|lycan|lycanthrope|garou|lupine|wolfman)$/u, /werewol[fv]|lycan|garou|lupine|wolfm[ae]n/iu],
   [/^(?:wolf|hound|dog|jackal)$/u, /wolf|hound|\bdog\b|jackal/iu],
   [/^(?:rat|vermin)$/u, /\brats?\b|vermin/iu],
   [/^(?:spider|crawler)$/u, /spider/iu],
@@ -321,7 +353,19 @@ export function toldFoeCreature<T extends { label: string; type?: string }>(
 ): T | undefined {
   const words = toldFoeWords(name);
   if (!words.length) return undefined;
-  const own = creatures.map((one) => ({ one, words: toldFoeWords(one.label) }));
+  // "Lupine in war form" is the grown one, not the "Young Lupine", which shares its one telling word (Sonnet V20 playtest,
+  // 2026-12-27): of two alike, the one whose name says nothing the story didn't comes first.
+  const plain = (text: string) =>
+    text
+      .toLowerCase()
+      .split(/[^\p{L}]+/u)
+      .filter(Boolean)
+      .map(singular);
+  const said = new Set(plain(name));
+  const unsaid = (label: string) => plain(label).filter((word) => !said.has(word)).length;
+  const own = creatures
+    .map((one) => ({ one, words: toldFoeWords(one.label), unsaid: unsaid(one.label) }))
+    .sort((a, b) => a.unsaid - b.unsaid);
   const whole = own.find((each) => each.words.join(" ") === words.join(" "));
   if (whole) return whole.one;
   // What only says how one looks is no kind: Vance the Red is no red dragon.

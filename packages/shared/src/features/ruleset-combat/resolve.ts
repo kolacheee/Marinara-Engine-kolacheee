@@ -398,6 +398,7 @@ import {
   rulesetHelpCounts,
   rulesetUsesKey,
   rulesetCheckFloors,
+  refreshSpendLimits,
 } from "./options.js";
 import type {
   RulesetActionResume,
@@ -22251,11 +22252,6 @@ function compelTurn(ctx: RulesetCombatContext, actor: RulesetCombatant): void {
     if (last) resolveMove(ctx, actor, last);
   }
   actor.flags.compelled = "wandered";
-}
-
-/** What a combatant may spend of a limited pool starts again with the period the limit is counted in. */
-function refreshSpendLimits(combatant: RulesetCombatant, per: "turn" | "round"): void {
-  for (const limit of Object.values(combatant.limits ?? {})) if (limit.per === per) limit.spent = 0;
 }
 
 /** A crashed combatant's own turn begins: one more towards recovering, and at the ruleset's count the

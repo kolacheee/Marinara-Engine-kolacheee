@@ -194,7 +194,10 @@ export function rulesetBudgetStandIns<
     const allowed = bossed ? budget.bossWorth : budget.worth;
     const step = (bossed ? budget.bossStep : budget.step).label;
     const alone = rulesetFightWorth(definition, [...others, ...group.map(() => creature.tier)], budget.members);
-    if (alone <= Math.max(allowed, budget.bossWorth)) {
+    // One foe on its own, no more than a quarter past the budget, is who the story said: the werewolf elder two vampires had
+    // been warned of came as a young one and fell in two rounds (Sonnet V20 playtest, 2026-12-27).
+    const single = group.length === 1 && others.length === 0;
+    if (alone <= Math.max(allowed, budget.bossWorth) * (single ? 1.25 : 1)) {
       for (const at of group) keepAs(at);
       return;
     }

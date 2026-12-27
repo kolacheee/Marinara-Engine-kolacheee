@@ -17932,6 +17932,9 @@ const combatObjectSchema = z
                 label,
                 mind: z.enum(COMBAT_MINDS).optional(),
                 behavior: combatBehaviorSchema.optional(),
+                /** The creature every stat block of this type is drawn as (Capability API 1.906), whatever the story
+                 *  calls it: a werewolf in war form. A character of the type keeps their own looks. */
+                drawnAs: label.optional(),
               })
               .strict(),
           )

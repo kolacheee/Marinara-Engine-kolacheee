@@ -1,4 +1,5 @@
 import { lastGamePlace, readToldFoes, toldFoeOne } from "@marinara-engine/shared";
+import { readStoredText, writeStoredText } from "./stored-settings";
 
 /** Where in a town a turn left the party, by what was written. */
 export interface TownTold {
@@ -93,7 +94,9 @@ export function townTold(reply: string, asked: string): TownTold {
       .matchAll(GOING),
   ]
     .at(-1)?.[1]
-    ?.replace(/ (?:(?:my|your|him|her|them|our)sel(?:f|ves)|alone|together|first|again|now)$/iu, "");
+    ?.replace(/ (?:(?:my|your|him|her|them|our)sel(?:f|ves)|alone|together|first|again|now)$/iu, "")
+    // "to the warehouse door on Goose Island" goes to the warehouse (Sonnet V20 playtest, 2026-12-27)
+    .replace(/(\p{L}) (?:(?:front|back|side|main) )?(?:door(?:step|way)?|entrance|threshold)$/iu, "$1");
   // "I go to a locksmith" is answered with the shop's name and its spot, and no place tag (Sonnet modern playtest,
   // 2026-12-25: the party ended up in somebody's living room).
   const stands = going
@@ -258,8 +261,15 @@ export const isToldOutside = (told: TownTold) =>
 /** Land that no town has inside it, unlike a river or a hill. */
 const FAR_OUT = /\b(?:forest|woods|wood|moors?|marsh(?:es)?|swamp|bog|jungle|wilds|wilderness|desert|mountains)$/iu;
 
-/** The last turn each game's town has followed, so one told while the map was shown is followed when the town opens. */
-export const followedTurns = new Map<string, string>();
+const followedKey = (chatId: string) => `marinara-game-town-followed:${chatId}`;
+/** The last turn each game's town has followed, so one told while the map was shown is followed when the town opens.
+ *  It is kept over a reload: the turn a page was loaded again on was never followed (Sonnet V20 playtest, 2026-12-27:
+ *  told on a riverbank, and a jeweler's street on the screen). */
+export const followedTurns = {
+  get: (chatId: string) => readStoredText(followedKey(chatId)) || undefined,
+  has: (chatId: string) => !!readStoredText(followedKey(chatId)),
+  set: (chatId: string, turn: string) => writeStoredText(followedKey(chatId), turn),
+};
 
 /** The turn whose people the party has walked away from over the map, by game: they are not in the next town. */
 export const peopleLeft = new Map<string, string>();

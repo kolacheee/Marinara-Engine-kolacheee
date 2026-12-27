@@ -56,10 +56,10 @@ export function memberAttributes(card: GameMenuCard | undefined): Array<{ name: 
   }));
 }
 
-/** A class the Game Master copied from the sheet's own ids: "get_of_fenris" is "Get of Fenris" (Sonnet Werewolf
- *  playtest, 2026-12-27). */
+/** A class the Game Master copied from the sheet's own ids: "get_of_fenris" is "Get of Fenris", "brujah" is "Brujah"
+ *  (Sonnet Werewolf and V20 playtests, 2026-12-27). */
 const inWords = (name: string) =>
-  /^[a-z\d]+(?:_[a-z\d]+)+$/u.test(name)
+  /^[a-z\d]+(?:_[a-z\d]+)*$/u.test(name)
     ? name
         .split("_")
         .map((word, at) => (at && /^(?:of|the|and|in|to)$/u.test(word) ? word : word[0]!.toUpperCase() + word.slice(1)))

@@ -1,3 +1,4 @@
+import { inForm } from "../../lib/drawn-as";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { X, type LucideIcon } from "lucide-react";
@@ -91,16 +92,18 @@ export function FightPortrait({
         <PartyFigure key={sheet} sheet={sheet} view="token" fallback={letter} />
       ) : foe ? (
         <FoeFigure
-          key={combatant.name}
-          who={{
-            id: combatant.id,
-            name: combatant.name,
-            kit,
-            creature: (figure && figure.creature.id) || null,
-            size: (figure && figure.creature.size) || null,
-            pictureless: true,
-            ...telling(combatant.name, foeWords(combatant.sprite)),
-          }}
+          key={`${combatant.name}|${combatant.drawnAs ?? ""}`}
+          who={
+            inForm(combatant, kit) ?? {
+              id: combatant.id,
+              name: combatant.name,
+              kit,
+              creature: (figure && figure.creature.id) || null,
+              size: (figure && figure.creature.size) || null,
+              pictureless: true,
+              ...telling(combatant.name, foeWords(combatant.sprite)),
+            }
+          }
           fallback={plain}
         />
       ) : (

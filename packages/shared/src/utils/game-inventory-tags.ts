@@ -1051,9 +1051,11 @@ export const GAME_REWARD_PROMPT_LINE =
 /** What a recap asks only of the Game Master: whole lines, and the end of lines whose start is the player's news too
  *  ("Do not change those numbers again." stood in the Session Log of every ruleset game, Sonnet playtests, 2026-12-26). */
 const RECAP_ASKS =
-  /^(?:WHAT HAPPENED, in order|Round \d+: |The opponents were |Sheets: the |Experience: this win earns |Tell in this reply |Called into the fight, not party members|Battlefield: Seed: |Environment: |Board size: |Outline: |Board: "|Accepted features: |Resolved terrain: |Raised ground: )/u;
+  /^(?:WHAT HAPPENED, in order|Round \d+: |The opponents were |Sheets: the |Belongings: |Experience: this win earns |Tell in this reply |Called into the fight, not party members|Battlefield: Seed: |Environment: |Board size: |Outline: |Board: "|Accepted features: |Resolved terrain: |Raised ground: )/u;
 const RECAP_ASK_ENDS = [
   / Tell whose blow it was\.$/u,
+  / Never tell of them as dead\.$/u,
+  / The story had them near, but they never joined the fight\. .*$/u,
   / These stay until you take them off\. .*$/u,
   /(?: Each rolls against their own number now: [^.]*\.)? This goes on in the story\. .*$/u,
 ];

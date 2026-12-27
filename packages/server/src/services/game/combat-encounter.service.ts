@@ -528,16 +528,17 @@ export function createCombatEncounters(db: DB) {
             ? (combatState.styleNotes as Record<string, unknown>)
             : {};
         const named = typeof notes.environmentType === "string" ? notes.environmentType : "";
+        const told = lastGamePlace(
+          (chatMessages as Array<{ role: string; content: string }>).flatMap((each) =>
+            each.role === "assistant" || each.role === "narrator" ? [each.content] : [],
+          ),
+        )?.name;
         const scene = worldSceneForPlace(
           gameWorldBattlefields(chatMeta) ?? WORLD_DEFAULT_BATTLEFIELDS,
           named,
           // Said nothing of where: the place the story stands in ("Greywood") may name it.
-          (typeof combatState.environment === "string" && combatState.environment.trim()) ||
-            lastGamePlace(
-              (chatMessages as Array<{ role: string; content: string }>).flatMap((each) =>
-                each.role === "assistant" || each.role === "narrator" ? [each.content] : [],
-              ),
-            )?.name,
+          (typeof combatState.environment === "string" && combatState.environment.trim()) || told,
+          told,
         );
         if (scene && scene !== named) {
           logger.info("[game/combat:init] chatId=%s scene %s laid out as %s", chatId, named || "(none)", scene);

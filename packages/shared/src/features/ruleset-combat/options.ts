@@ -2091,6 +2091,11 @@ export function rulesetWithinSpendLimits(
   return true;
 }
 
+/** What a combatant may spend of a limited pool starts again with the period the limit is counted in. */
+export function refreshSpendLimits(combatant: RulesetCombatant, per: "turn" | "round"): void {
+  for (const limit of Object.values(combatant.limits ?? {})) if (limit.per === per) limit.spent = 0;
+}
+
 /** Count what a payment spent against the combatant's limits, once it has been made. */
 export function countRulesetSpend(
   combatant: RulesetCombatant,

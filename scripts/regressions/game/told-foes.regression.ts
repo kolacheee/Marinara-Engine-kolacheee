@@ -165,4 +165,15 @@ assert.deepEqual(readToldFoes("[foes: Hunter (Bat); Hunter (Scarf)]"), [
   { name: "Hunter (Bat)" },
   { name: "Hunter (Scarf)" },
 ]);
+// A name and what its bearer is are one foe, though parted by a comma like two.
+const byComma = (list: string) => readToldFoes(`[foes: ${list}]`).map((foe) => foe.name);
+assert.deepEqual(byComma("Old Teeth, Lupine in war form"), ["Old Teeth, Lupine in war form"]);
+assert.deepEqual(byComma("Old Teeth, a werewolf, two ghouls"), ["Old Teeth, a werewolf", "ghouls"]);
+assert.deepEqual(byComma("Earl Haskins, Jamal Petrov"), ["Earl Haskins", "Jamal Petrov"]);
+assert.deepEqual(byComma("Vance the Red, 3 raiders"), ["Vance the Red", "raiders"]);
+assert.deepEqual(byComma("Dire Wolf, goblin archer"), ["Dire Wolf", "goblin archer"]);
+// The grown one, not the young one a bestiary happens to list first.
+const lupines = [{ label: "Young Lupine" }, { label: "Lupine" }];
+assert.equal(toldFoeCreature("Lupine in war form", lupines)?.label, "Lupine");
+assert.equal(toldFoeCreature("a young Lupine", lupines)?.label, "Young Lupine");
 console.log("told foes: ok");

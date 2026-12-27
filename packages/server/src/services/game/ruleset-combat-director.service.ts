@@ -3484,13 +3484,16 @@ function conditionHelps(definition: RulesetDefinition, combatant: RulesetCombata
   );
 }
 
-/** The creature somebody is drawn as for now: the form they took, or what a condition of theirs says (1.905). */
+/** The creature somebody is drawn as for now: the form they took, what a condition of theirs says (1.905), or a stat
+ *  block's kind (1.906: "Old Teeth", a werewolf in war form, was a four-legged wolf in the Sonnet V20 playtest, 2026-12-27). */
 function drawnAs(definition: RulesetDefinition, combatant: RulesetCombatant): string | undefined {
   if (combatant.shape) return combatant.shape.name;
+  const kind = combatant.sheet ? undefined : combatant.block?.type;
+  const own = kind && definition.combat?.creatureTypes?.types.find((one) => one.id === kind)?.drawnAs;
   const drawing = (definition.combat?.conditions ?? []).filter((one) => one.drawnAs);
-  if (!drawing.length) return undefined;
+  if (!drawing.length) return own || undefined;
   const held = new Set(rulesetCombatConditions(definition, combatant));
-  return drawing.find((one) => held.has(one.condition))?.drawnAs;
+  return drawing.find((one) => held.has(one.condition))?.drawnAs ?? (own || undefined);
 }
 
 function conditionsOf(

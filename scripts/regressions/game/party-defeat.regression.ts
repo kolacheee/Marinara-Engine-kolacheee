@@ -86,3 +86,11 @@ console.log("party-defeat: ok");
 // A game on a ruleset has no [mend:]: a night's care is the ruleset's own rest.
 assert.match(partyDefeatLine({ foes: ["Bandit"], before: 0, seed: "x", rest: "long" }), /op="rest" rest="long"/u);
 assert.ok(!partyDefeatLine({ foes: ["Bandit"], before: 0, seed: "x", rest: "long" }).includes("[mend:"));
+
+// What only the Game Master is asked about those who stayed out is no line of the player's Log.
+assert.equal(
+  stripGameRewardPromptLine(
+    "Did not take part: Ilse. The story had them near, but they never joined the fight. Say in a few words where they were or went.",
+  ),
+  "Did not take part: Ilse.",
+);

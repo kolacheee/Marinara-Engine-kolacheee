@@ -1935,7 +1935,8 @@ const capabilityPackageManifestBaseSchema = z
 // 1.903: a budget an entry `gives` may come `at: "round-end"`, as another turn after everybody has had theirs.
 // 1.904: `combat.attacks[].during` offers a row only while its holder has the condition it names, a war form's claws.
 // 1.905: a combat condition's `drawnAs` names the creature its holder is drawn as while it lasts.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 905 } as const);
+// 1.906: a creature type's `drawnAs` names the creature every stat block of that type is drawn as.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 906 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

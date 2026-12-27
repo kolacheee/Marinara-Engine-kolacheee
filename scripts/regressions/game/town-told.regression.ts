@@ -1,6 +1,7 @@
 /** Which building a turn takes the party to in the 3D town (Sonnet fantasy playtest, 2026-12-24). */
 import assert from "node:assert/strict";
 import {
+  followedTurns,
   isEnteredByName,
   isTaggedBuilding,
   isToldBuilding,
@@ -312,4 +313,20 @@ assert.deepEqual(townTold("They come on.", "We step shoulder to shoulder and hol
   );
   assert.ok(isEnteredByName(told, ["Verrowdale"]));
   assert.equal(told.kind, "inn");
+}
+
+// A door of a building is that building; and which turn was followed is kept over a reload.
+assert.deepEqual(townTold("Snow.", "We walk to the warehouse door on Goose Island.").toward, ["warehouse"]);
+{
+  const kept = new Map<string, string>();
+  const before = globalThis.localStorage;
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, to: string) => kept.set(key, to) },
+  });
+  assert.equal(followedTurns.has("one"), false);
+  followedTurns.set("one", "turn-1");
+  assert.equal(followedTurns.get("one"), "turn-1");
+  assert.equal(followedTurns.get("two"), undefined);
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: before });
 }
