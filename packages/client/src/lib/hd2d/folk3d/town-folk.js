@@ -8,8 +8,8 @@ import { TOOLS } from './pastimes.js';
 import { CYCLE } from './motion.js';
 import { inColours } from './colours.js';
 import { makeKin, NEIGHBOURS, PEOPLES } from './peoples.js';
-import { GEAR } from './recipe.js';
 import { unarmedWorld } from '../../unarmed-world';
+import { disarmed } from './unarmed.js';
 
 /** Settings whose clothes are made for the 3D figures; the others still wear the drawn people. */
 const DRESSED = new Set(['medieval', ...Object.keys(OUTFITS)]);
@@ -30,10 +30,6 @@ const SKINS = TAILOR.SKIN;
 function toned(list, tones, seed) { const homes = new Map(), all = tones.reduce((a, b) => a + b, 0); if (!(all > 0)) return list;
   return list.map((p) => { const key = p.home ?? 'own' + p.seed, r = dice(p.seed * 31 + 11); if (!homes.has(key)) { let at = dice(seed * 977 + homes.size * 131)() * all, k = 0; while (k < SKINS.length - 1 && (at -= tones[k] ?? 0) >= 0) k++; homes.set(key, k); }
     const own = homes.get(key), by = r() < .25 ? (r() < .5 ? -1 : 1) : 0; return { ...p, skin: SKINS[Math.max(0, Math.min(SKINS.length - 1, own + by))] }; }); }
-
-/** Somebody of a cozy world, with no weapon in hand (a staff is for walking). */
-const ARMED = new Set(GEAR.arms.filter((x) => !/staff$/.test(x)).map((x) => 'extra:' + x));
-const disarmed = (who) => (who.parts.some((x) => ARMED.has(x)) ? { ...who, parts: who.parts.filter((x) => !ARMED.has(x)), held: undefined, carry: who.parts.includes('extra:basket') } : who);
 
 /** list: [{ seed, kid, role, home }]. place() them between begin() and end(), each by its number in the list. */
 export function townFolk(list, { q = .3, set, people, seed = 1, tools, guards, tones } = {}) {

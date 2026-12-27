@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { avatarInitial } from "../../../lib/avatar-initial";
 import { cn, getAvatarCropStyle } from "../../../lib/utils";
+import { unarmedWorld } from "../../../lib/unarmed-world";
 import { TokenPicture } from "../TokenPicture";
 import type { GameMenuMember } from "./game-menu-types";
 import type { FigureView, FoeLook, Studio } from "../../../lib/hd2d/folk3d/studio.js";
@@ -45,7 +46,7 @@ export function PartyFigure({
 }) {
   const [shown, setShown] = useState(false);
   const ref = useFigure(
-    `${view}:${sheet}`,
+    `${view}:${unarmedWorld() ? "unarmed:" : ""}${sheet}`,
     (studio, to, width, height) => studio.figure(sheet, view, to, width, height),
     () => setShown(true),
   );
