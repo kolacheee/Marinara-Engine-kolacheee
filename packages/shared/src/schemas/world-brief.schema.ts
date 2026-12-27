@@ -434,11 +434,22 @@ const TOWN_PART = /\s(?:district|quarter|ward|borough|neighbou?rhood|street|aven
 const WILD_GROUND =
   /^(?:(?:a|an|the)\s+)?(?:[\p{L}'’-]+,?\s+){0,4}?(?:woods?|woodland|forest|jungle|moor|heath|marsh|swamp|bog|fen|wilderness|wasteland|desert|gorge|ravine|canyon)(?=\s*(?:$|[.,;:(]|(?:that|which|where|whose|beside|near|by|outside|beyond|around|above|below|north|south|east|west|full|grown|haunted|said|nobody|no one)\b))/iu;
 
-/** The wild grounds a brief lists as towns, each by its name with the town it is told of beside: a cursed wood was a
- *  hamlet 44 days from the village at its edge (Sonnet Trophy playtest, 2026-12-27). The lore's own places stay. */
+/** Named as one empty building or grave, with a note that says nothing of people living there. */
+const SITE_NAME =
+  /(?:^|\s)(?:chapel|shrine|crypt|tomb|barrow|catacombs?|caves?|caverns?|ruins?|graveyard|cemetery|battlefield)$/iu;
+const LIVED_IN =
+  /\b(?:villages?|villagers?|towns?|townsfolk|hamlet|city|settle\w*|folk|famil(?:y|ies)|lives?|living|homes?|market|inn|tavern|camp|trad(?:e|es|ers|ing)|survivors?|inhabit\w*|residents?)\b/iu;
+const isWild = (place: WorldBriefPlace) =>
+  !place.lore?.length &&
+  (WILD_GROUND.test(place.note?.trim() ?? "") || (SITE_NAME.test(place.name) && !LIVED_IN.test(place.note ?? "")));
+
+/** The wild grounds a brief lists as towns, each by its name with the town it is told of beside, or with "" where it
+ *  has no town: a cursed wood was a hamlet 44 days from the village at its edge, and a game that ended at a ruined
+ *  chapel began in a village called "The Ruined Chapel" (Sonnet Trophy playtests, 2026-12-27). The lore's own places
+ *  stay. */
 function worldBriefWilds(places: readonly WorldBriefPlace[], isTown: (layer: string) => boolean): Map<string, string> {
   const towns = places.filter((place) => isTown(place.layer));
-  const wild = new Set(towns.filter((place) => !place.lore?.length && WILD_GROUND.test(place.note?.trim() ?? "")));
+  const wild = new Set(towns.filter(isWild));
   const lived = towns.filter((place) => !wild.has(place));
   const says = (note: string | undefined, name: string) => note?.toLowerCase().includes(name.toLowerCase()) ?? false;
   const beside = new Map<string, string>();
@@ -449,7 +460,7 @@ function worldBriefWilds(places: readonly WorldBriefPlace[], isTown: (layer: str
       lived.find((each) => each.start) ??
       lived.find((each) => each.parent && each.parent.toLowerCase() === place.parent?.toLowerCase()) ??
       lived[0];
-    if (town) beside.set(place.name.toLowerCase(), town.name);
+    beside.set(place.name.toLowerCase(), town?.name ?? "");
   }
   return beside;
 }
@@ -530,12 +541,15 @@ export function checkWorldBrief(
     return depth === settlements ? "town" : depth === undefined || depth > deepest ? "none" : "other";
   });
   // (those of a town that turns out to be wild ground go to the town it lies beside)
-  const wilds = worldBriefWilds(parsed.data.places, (layer) => layerAt.get(layer) === settlements);
+  // (what somebody wrote by hand stays as written)
+  const wilds = parsed.data.hand
+    ? new Map<string, string>()
+    : worldBriefWilds(parsed.data.places, (layer) => layerAt.get(layer) === settlements);
   for (const [part, town] of partOf) partOf.set(part, wilds.get(town.toLowerCase()) ?? town);
   for (const [wild, town] of wilds) partOf.set(wild, town);
   if (partOf.size) {
     const whole = (name: string) => partOf.get(name.toLowerCase()) ?? name;
-    const wholes = (names: string[]) => [...new Set(names.map(whole))];
+    const wholes = (names: string[]) => [...new Set(names.map(whole))].filter(Boolean);
     const data = parsed.data;
     for (const place of data.places) {
       const parts = data.places.filter((each) => partOf.get(each.name.toLowerCase()) === place.name);
@@ -554,11 +568,18 @@ export function checkWorldBrief(
       if (within) repairs.push(`${within}: part of ${place.name}, not a town of its own`);
       if (near) repairs.push(`${near}: wild ground beside ${place.name}, not a town`);
     }
+    // With no town to lie beside, the premise keeps it, and the game begins in a town the world makes near it.
+    for (const place of data.places)
+      if (partOf.get(place.name.toLowerCase()) === "") {
+        const told = `${data.premise} Near where the party starts: ${place.name}${place.note ? ` (${place.note.replace(/[.\s]+$/u, "")})` : ""}.`;
+        if (told.length <= 600) data.premise = told;
+        repairs.push(`${place.name}: nobody lives there, so it is not a town`);
+      }
     data.places = data.places.filter((place) => !partOf.has(place.name.toLowerCase()));
-    for (const place of data.places) if (place.parent) place.parent = whole(place.parent);
-    for (const group of data.groups) if (group.seat) group.seat = whole(group.seat);
+    for (const place of data.places) if (place.parent) place.parent = whole(place.parent) || undefined;
+    for (const group of data.groups) if (group.seat) group.seat = whole(group.seat) || undefined;
     for (const event of data.events) event.places = wholes(event.places);
-    for (const people of data.peoples) if (people.home) people.home = whole(people.home);
+    for (const people of data.peoples) if (people.home) people.home = whole(people.home) || undefined;
     for (const folk of data.folk) folk.places = wholes(folk.places);
     for (const faith of data.faiths) faith.holy = wholes(faith.holy);
   }

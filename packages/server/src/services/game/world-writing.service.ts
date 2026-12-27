@@ -191,14 +191,14 @@ export function createWorldWriting(db: DB) {
   // wizard previews the compiled world and the brief is stored with the game.
   const writeWorldBrief = async (sent: z.infer<typeof worldBriefWriteSchema>, abortSignal: ResponseAbortSignal) => {
     // A setting in a real place is written on the real Earth, unless the player chose the drawn map.
-    const asked =
-      sent.earth || sent.drawn
-        ? null
-        : worldEarthAsked(
-            await loadWorldEarthData(),
-            sent.kit,
-            [sent.setting, sent.playerGoals].filter(Boolean).join("\n"),
-          );
+    const said = sent.drawn
+      ? null
+      : worldEarthAsked(
+          await loadWorldEarthData(),
+          sent.kit,
+          [sent.setting, sent.playerGoals].filter(Boolean).join("\n"),
+        );
+    const asked = sent.earth ? null : said;
     const input = asked ? { ...sent, earth: { year: asked.year } } : sent;
     const canon = input.canon ?? [];
     const canonEvents = input.canonEvents ?? [];
@@ -219,7 +219,7 @@ export function createWorldWriting(db: DB) {
       repair: worldBriefRepairPrompt,
     });
     if (written.ok && input.earth) {
-      const earth = await worldEarthFor(input.kit, written.value.brief, input.earth, asked ? [asked.name] : []);
+      const earth = await worldEarthFor(input.kit, written.value.brief, input.earth, asked ? [asked.name] : [], said);
       return earth
         ? { ...written.value, brief: withWorldEarth(written.value.brief, earth) }
         : { ...written.value, earthMissing: true };
@@ -457,6 +457,7 @@ import {
   worldEarthLocate,
   worldEarthNames,
   worldEarthAsked,
+  type WorldEarthAsked,
   worldEarthCountry,
   worldKitPaidIn,
   worldBriefAsked,
@@ -515,10 +516,16 @@ export async function worldEarthFor(
   brief: WorldBrief | null,
   choice: { year?: number; area?: string },
   names: string[] = [],
+  near?: WorldEarthAsked | null,
 ): Promise<WorldEarth | null> {
   if (kit.scale === "sector") return null;
   const data = await loadWorldEarthData();
-  const found = worldEarthLocate(data, kit.scale, worldEarthNames(brief, names));
+  const found = worldEarthLocate(
+    data,
+    kit.scale,
+    worldEarthNames(brief, names),
+    near ?? (brief ? worldEarthAsked(data, kit, brief.premise) : null),
+  );
   const area = WORLD_EARTH_AREAS.find((each) => each.id === choice.area);
   const where = found ?? (area ? { lon: area.lon, lat: area.lat, area: area.label } : null);
   if (!where) return null;
@@ -543,7 +550,7 @@ export async function worldBriefOnEarth(
   );
   if (!asked) return brief;
   const placed = worldBriefAsked(kit, brief, asked, words.setting);
-  const earth = await worldEarthFor(kit, placed, { year: brief.earth?.year ?? asked.year }, [asked.name]);
+  const earth = await worldEarthFor(kit, placed, { year: brief.earth?.year ?? asked.year }, [asked.name], asked);
   return earth ? withWorldEarth(placed, earth) : brief;
 }
 /** The kit with the money of the real country and time its game is in, where it was written in dollars. */
@@ -557,15 +564,14 @@ export async function worldKitPaidOnEarth(kit: WorldKit, brief: WorldBrief): Pro
 }
 export async function readWorldEarth(input: z.infer<typeof worldEarthSchema>) {
   const { setting, brief = null, names = [] } = input;
-  const asked =
-    setting && !input.area && !brief?.places.length
-      ? worldEarthAsked(await loadWorldEarthData(), input.kit, setting)
-      : null;
+  const said = setting ? worldEarthAsked(await loadWorldEarthData(), input.kit, setting) : null;
+  const asked = !input.area && !brief?.places.length ? said : null;
   const earth = await worldEarthFor(
     input.kit,
     brief,
     { ...input, year: input.year ?? asked?.year },
     asked ? [asked.name, ...names] : names,
+    said,
   );
   return earth
     ? { earth }

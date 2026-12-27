@@ -34,6 +34,13 @@ assert.deepEqual(
   ],
 );
 assert.equal(on.round, 3);
+// Who is out of it is remembered until it ends, also under a shorter name.
+assert.deepEqual(on.out, ["raider"]);
+const fallen = "Both wolves lie still. [foes: the knight (hurt)]";
+const outOf = (...pages: string[]) =>
+  narratedFightNow(["[state: combat] [foes: 2 eye-wolves; Rotted knight]", ...pages])!.out;
+assert.deepEqual(outOf(fallen), ['2 of the kind "eye-wolf"']);
+assert.deepEqual(outOf(fallen, "[state: exploration]", start), []);
 assert.equal(narratedFightNow([start, "They run. [state: exploration]", "Quiet."]), null);
 
 // Who a name means: no dragon for a red-haired man, and nobody at all for a beast the ruleset does not have.

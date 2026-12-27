@@ -5,6 +5,7 @@
 // the grid is (the server); the compile never needs it.
 // ──────────────────────────────────────────────
 import { worldEarthFold } from "./real-cities.js";
+import { WORLD_KNOWN_CITY } from "./earth-asked.js";
 import { worldBriefSchema, type WorldBrief, type WorldEarth } from "../../schemas/world-brief.schema.js";
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
 import { WORLD_DAYS_PER_CELL, WORLD_GROUND_SIZE } from "./compile.js";
@@ -467,6 +468,9 @@ function earthBeyond(
   return { pad, ground: outer.ground, rivers, lands };
 }
 
+/** How far from the place a setting names its smaller places may be. */
+const NEAR_KM = 400;
+
 /** The middle of an area at a scale: on a map of a town or a site, the biggest city near the point (a
  *  named area's middle may be in the hills, and a town's map should hold its town). */
 export function worldEarthCentre(data: WorldEarthData, scale: WorldKit["scale"], lon: number, lat: number) {
@@ -484,15 +488,35 @@ export function worldEarthCentre(data: WorldEarthData, scale: WorldKit["scale"],
  * biggest of that name), the countries and the named lands (ranges, deserts, plains); the place the party
  * starts in, else the first found, is the middle, moved toward the others that fit on the map with it.
  * Null when it names nowhere real, for a named area to stand in.
+ *
+ * `near` is the real place the setting's own words name. A small city shares its name with others and with quarters of
+ * bigger ones, so it is the one by that place: Homestead beside Pittsburgh was put in Florida, by the sea (Sonnet
+ * Werewolf playtest, 2026-12-27).
  */
 export function worldEarthLocate(
   data: WorldEarthData,
   scale: WorldKit["scale"],
   names: Array<{ name: string; start?: boolean }>,
+  near?: { name: string; country: string; lon?: number; lat?: number } | null,
 ): { lon: number; lat: number; area: string } | null {
   const cities = new Map<string, WorldEarthFeatures["cities"][number]>();
   const countries = new Map<string, WorldEarthFeatures["cities"][number]>();
+  const away = (city: { lon: number; lat: number }) =>
+    near?.lon === undefined || near.lat === undefined
+      ? 0
+      : Math.hypot(
+          (city.lon - near.lon) * 111.32 * Math.cos((near.lat * Math.PI) / 180),
+          (city.lat - near.lat) * 110.57,
+        );
+  // By the told place, or in the told country. A big city is itself wherever it is.
+  const apart = (city: WorldEarthFeatures["cities"][number]) =>
+    !!near &&
+    city.pop < WORLD_KNOWN_CITY &&
+    !city.capital &&
+    (near.lon === undefined ? city.country !== near.country : away(city) > NEAR_KM);
+  const asked = near ? worldEarthFold(near.name) : "";
   for (const city of [...data.features.cities].sort((a, b) => b.pop - a.pop)) {
+    if (apart(city) || (worldEarthFold(city.name) === asked && away(city) > NEAR_KM)) continue;
     if (!cities.has(worldEarthFold(city.name))) cities.set(worldEarthFold(city.name), city);
     const country = worldEarthFold(city.country);
     const known = countries.get(country);
@@ -515,6 +539,16 @@ export function worldEarthLocate(
       !city && !country && !land && !area && data.history
         ? worldEarthHistoricalPlace(data.history, data.features.cities, name, worldEarthFold)
         : null;
+    // A start no map knows is by the place the setting names, and a state is where its biggest city is.
+    if (
+      (start || key === asked) &&
+      near?.lon !== undefined &&
+      near.lat !== undefined &&
+      !(city || country || land || area || old)
+    ) {
+      found.push({ name: near.name, lon: near.lon, lat: near.lat, start: !!start });
+      continue;
+    }
     const point = old
       ? old
       : city

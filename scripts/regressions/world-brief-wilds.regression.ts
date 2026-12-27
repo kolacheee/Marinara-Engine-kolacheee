@@ -41,8 +41,17 @@ assert.deepEqual(
   [9, 1],
 );
 
-// The lore's own place stays as the lore has it, and so does a wood with no town in the list.
+// The lore's own place stays as the lore has it.
 assert.equal(read([{ name: "Ash Hollow", note: "A cursed wood.", lore: ["entry"] }]).places.length, 1);
-assert.equal(read([{ name: "Ash Hollow", note: "A cursed wood." }]).places.length, 1);
+// With no town in the list the premise keeps it, and the game starts in a town the world makes.
+for (const place of [
+  { name: "Ash Hollow", note: "A cursed wood." },
+  { name: "The Ruined Chapel", note: "A roofless chapel where the bell still rings.", start: true as const },
+]) {
+  const alone = read([place]);
+  assert.equal(alone.places.length, 0);
+  assert.ok(alone.premise.includes(`Near where the party starts: ${place.name} (`));
+}
+assert.equal(read([{ name: "Saint Oran's Chapel", note: "A village around a chapel." }]).places.length, 1);
 
 console.log("world brief wilds: ok");

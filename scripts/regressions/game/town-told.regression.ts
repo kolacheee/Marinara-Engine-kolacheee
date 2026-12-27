@@ -190,6 +190,17 @@ assert.equal(isTaggedBuilding("Pell's Net Shed", []), true);
 assert.equal(isTaggedBuilding("Old Mill on the River Road", []), false);
 assert.equal(isToldQuarter({ place: "Canton Piers", toward: [], inside: false, leaving: false }, "city", []), true);
 assert.equal(townTold('[place: name="Council Pier" size="city_state" result="ok"]', "").size, "city_state");
+// A lone ruin is no building of the town, and a walk into the woods leaves it (Sonnet Trophy Dark playtest, 2026-12-27).
+{
+  const ruin = townTold('Moss covers the altar. [map: place="The Ruined Chapel"]', "We enter the ruined chapel.");
+  assert.equal(isTaggedBuilding("The Ruined Chapel", ["Thornwick"]), false);
+  assert.equal(isToldBuilding("ruined chapel", true), false);
+  assert.equal(isToldBuilding("ruined library", true), true);
+  assert.equal(isToldOutside({ ...ruin, place: "The Ruined Chapel" }), true);
+  assert.equal(isToldOutside(townTold("The trees close over the path.", "I walk into the forest.")), true);
+  assert.equal(isToldOutside(townTold("The water is brown.", "I walk down to the river.")), false);
+  assert.equal(isToldOutside(townTold("Smoke and song.", "I go into the tavern.")), false);
+}
 console.log("town-told: ok");
 
 // A guild's exchange is gone to by name, and a back room is in the house whose room it is (Sonnet space playtest).

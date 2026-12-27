@@ -19,6 +19,7 @@ import {
 import { loadWorldEarthData } from "../../../packages/server/src/services/game/earth-data.js";
 import {
   worldBriefOnEarth,
+  worldEarthFor,
   worldKitPaidOnEarth,
 } from "../../../packages/server/src/services/game/world-writing.service.js";
 
@@ -57,10 +58,22 @@ assert.equal(asked("the_1920s", "Swashbuckling intrigue in Venice, carnival of 1
 assert.equal(asked("modern_day", "A canal boat pilot in Bruges"), "Brugge true");
 assert.equal(asked("modern_day", "Witches quarrel in Salem, Massachusetts."), "Salem true");
 assert.equal(asked("modern_day", "A quiet life in Whitby"), null);
+assert.equal(asked("modern_day", "Night shift in Homestead, Pittsburgh."), "Pittsburgh true");
+assert.equal(asked("modern_day", "A baker in a small town in Oregon"), "Oregon false");
 // a person, an invented town, a fantasy realm and the stars stay as they are
 assert.equal(asked("modern_day", "Jordan is a baker. Nice people live in the small town of Hollow Creek."), null);
 assert.equal(asked("high_fantasy", "A thief in London"), null);
 assert.equal(asked("space_opera", "A pilot in London"), null);
+
+// A small place is the one by the city the words name: Homestead beside Pittsburgh was put in Florida.
+const steelTown = async (premise: string) => {
+  const kit = kitOf("modern_day");
+  const layer = kit.layers.find((each) => each.settlements)!.id;
+  const places = [{ name: "Homestead", layer, start: true }];
+  return (await worldEarthFor(kit, worldBriefSchema.parse({ briefVersion: 1, premise, places }), {}))!.area;
+};
+assert.equal(await steelTown("Pittsburgh in 1998. Steel workers in the old Homestead mill."), "Pittsburgh");
+assert.equal(await steelTown("Life in Homestead, Florida."), "Homestead");
 
 const setting = "London in 1926. The player is a night reporter at the Morning Ledger.";
 const kit = kitOf("the_1920s");

@@ -147,10 +147,16 @@ const OWNERS = /^(?:the )?(?:\p{Lu}[\p{L}.'’-]*\s)*\p{Lu}[\p{L}'’-]+['’]s$
  *  playtest, 2026-12-26: "Big man's face" was a house with bunk beds). */
 const NO_BUILDING =
   /\b(?:gates?|streets?|alley|lane|road|square|plaza|park|garden|fields?|market|docks?|harbou?r|wharf|wharves|quays?|piers?|bridge|woods?|forest|caves?|caverns?|mines?|pit|crypts?|tombs?|barrow|cairn|ruins?|dungeon|sewers?|tunnels?|lair|den|camp|tent|car|cab|taxi|bus|truck|van|wagon|cart|carriage|ship|boat|shuttle|train|water|river|lake|hills?|mountains?|valley|town|city|village|country(?:side)?|wilds?|north|south|east|west|them|crowd|fight|battle|night|rain|dark(?:ness)?|cold|light|rooms?|door(?:way)?|corridor|cellar|basement|attic|yards?|stairs|upstairs|downstairs|counter|table|bed|back|front|work|sleep|action|cover|position|shadows?|trees|bushes|line|queue|ground|floor|faces?|eyes?|hands?|fists?|arms?|mouth|jaw|ribs|chest|body|corpse|smile|gaze|voice|grip|(?:my|your|him|her|them|our|your)sel(?:f|ves)|alone|together|(?:gentle|police|fisher|door|watch)?(?:man|woman|men|women)|boys?|girls?|child(?:ren)?|gendarmes?|officers?|sergeant|constable|captain|inspector|detective|guards?|soldiers?|sailors?|stranger|clerk|driver|porter|waiter|waitress|barkeep|bartender|keeper|innkeeper|shopkeeper|owner|doctor|nurse|priest|merchant|smith|foreman|others?|group|party)$/iu;
+/** Walls with no roof, out in the land: "The Ruined Chapel" was drawn as a town's church with a red carpet (Sonnet Trophy
+ *  Dark playtest, 2026-12-27). A ruined shop or house is one of a town's. */
+const LONE_RUIN =
+  /\b(?:ruined|ruins? of|roofless|overgrown|drowned|sunken|collapsed|fallen|forsaken|desecrated)\b.*\b(?:chapel|church|shrine|temple|abbey|monastery|priory|sanctuary|keep|castle|fort|fortress|tower|watchtower|mill)\b|\b(?:chapel|church|shrine|temple|abbey|monastery|priory|castle|keep|tower) ruins?$/iu;
+
 /** Whether a place the player goes to is a building of the town: one of a kind towns have, or any common name for a thing
  *  the player says they go into (a laundromat, Sonnet modern playtest, 2026-12-25). */
 export const isToldBuilding = (name: string, inside: boolean) =>
   !isAboard(name) &&
+  !LONE_RUIN.test(name) &&
   (TOLD_BUILDING.test(name) || (inside && /(?:^|\s)\p{Ll}[\p{L}'’-]{3,}$/u.test(name) && !NO_BUILDING.test(name)));
 
 /** Whether a name is something that drives about, not a house: "In Ray's car" was drawn as somebody's front room
@@ -169,7 +175,7 @@ const BY_THE_ROAD = /\b(?:on|along|off|beside|by) the (?:[\w'’-]+ ){0,2}(?:roa
  *  shop was tagged as a place, and the party was left at the last door or on the map.) */
 export function isTaggedBuilding(name: string, worldPlaces: ReadonlyArray<string>) {
   if (worldPlaces.some((place) => bare(place) === bare(name))) return false;
-  if (isAboard(name) || BY_THE_ROAD.test(name.trim())) return false;
+  if (isAboard(name) || BY_THE_ROAD.test(name.trim()) || LONE_RUIN.test(name)) return false;
   // "Alley behind the warehouse" is the alley
   const own = itself(name);
   if (own !== name.trim() && isQuarterName(own)) return false;
@@ -224,7 +230,14 @@ const OPEN_LAND =
   /\b(?:steppes?|(?:south|north|east|west|coast|mountain|forest|caravan|pilgrim|old|open|trade) ?road|highway|roadside|trail|crossroads|wilds?|wilderness|wastes?|wasteland|forest|woods?|lake|lakeshore|river|ford|hills?|foothills|mountains?|pass|plains?|prairie|desert|dunes|marsh(?:es)?|swamp|bog|moors?|cliffs?|valley|canyon|ravine|gorge|glacier|tundra|jungle|campsite|clearing|countryside|badlands|salt flats?|scrub|scrubland|brush|bush|outback)$/iu;
 /** Whether a reply's tag leaves the party out in the land, with no town round it. (Sonnet post-apocalyptic playtest,
  *  2026-12-25: out on the steppe the screen still showed the town's streets.) */
-export const isToldOutside = (told: TownTold) => !!told.place && !told.size && OPEN_LAND.test(told.place);
+export const isToldOutside = (told: TownTold) =>
+  told.place
+    ? !told.size && (OPEN_LAND.test(told.place) || LONE_RUIN.test(told.place))
+    : // Or the player said they go there and the reply tags no place ("I walk into the forest": Sonnet Trophy Dark
+      // playtest, 2026-12-27, told among the trees with the market on the screen).
+      told.leaving && told.toward.some((name) => FAR_OUT.test(name) || LONE_RUIN.test(name));
+/** Land that no town has inside it, unlike a river or a hill. */
+const FAR_OUT = /\b(?:forest|woods|wood|moors?|marsh(?:es)?|swamp|bog|jungle|wilds|wilderness|desert|mountains)$/iu;
 
 /** The last turn each game's town has followed, so one told while the map was shown is followed when the town opens. */
 export const followedTurns = new Map<string, string>();

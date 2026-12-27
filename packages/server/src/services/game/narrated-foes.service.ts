@@ -51,6 +51,8 @@ export interface NarratedFight {
   round: number;
   /** The last page. */
   page: string;
+  /** Who was in it and no longer is: "eye-wolf", "2 raiders". */
+  out: string[];
 }
 
 /** How much of a foe is left, by the words the Game Master sets behind its name. */
@@ -62,32 +64,68 @@ function toldLeft(name: string): number {
   return /hurt|wound|bleed|injur/iu.test(said) ? 0.6 : 1;
 }
 
+const bare = (name: string) => name.replace(/\s*\([^)]*\)/gu, "").trim() || name;
+
+/** How many of each kind are told of. The last word says which kind: "the rotted knight" is "the knight" a page later. */
+function toldKinds(foes: readonly ToldFoe[]): Map<string, { name: string; count: number }> {
+  const kinds = new Map<string, { name: string; count: number }>();
+  for (const foe of foes) {
+    const name = (foe.count ?? 1) > 1 ? toldFoeOne(bare(foe.name)) : bare(foe.name);
+    const kind = name.toLowerCase().split(/\s+/u).at(-1)!;
+    const known = kinds.get(kind);
+    kinds.set(kind, { name: known?.name ?? name, count: (known?.count ?? 0) + Math.max(1, foe.count ?? 1) });
+  }
+  return kinds;
+}
+
 /** The fight the story is in now, from the replies so far. Null outside one, or in one whose foes nobody named. */
 export function narratedFightNow(replies: readonly string[]): NarratedFight | null {
   let foes: ToldFoe[] = [];
   let round = 0;
   let page = "";
+  const out = new Map<string, { name: string; count: number }>();
   for (const reply of replies) {
     const state = [...reply.matchAll(/\[state:\s*(\w+)\]/giu)].at(-1)?.[1]?.toLowerCase();
     if (state && state !== "combat") round = 0;
     else if (state || round) round++;
     if (!round) {
       foes = [];
+      out.clear();
       continue;
     }
-    if (/\[foes:/iu.test(reply)) foes = readToldFoes(reply);
+    if (/\[foes:/iu.test(reply)) {
+      const now = readToldFoes(reply);
+      const left = toldKinds(now);
+      for (const [kind, { name, count }] of toldKinds(foes)) {
+        const gone = count - (left.get(kind)?.count ?? 0);
+        if (gone > 0) out.set(kind, { name, count: (out.get(kind)?.count ?? 0) + gone });
+      }
+      foes = now;
+    }
     page = reply;
   }
   if (!round || !foes.length) return null;
   return {
     foes: foes.map((foe) => ({
       ...foe,
-      name: foe.name.replace(/\s*\([^)]*\)/gu, "").trim() || foe.name,
+      name: bare(foe.name),
       left: toldLeft(foe.name),
     })),
     round,
     page,
+    out: [...out.values()].map(({ name, count }) => (count > 1 ? `${count} of the kind "${name}"` : name)),
   };
+}
+
+/**
+ * Who is out of the fight stays out. Two wolves told as dead were in the next reply's list again, and a knight who
+ * "fell apart" fought on (Sonnet Trophy Dark playtest, 2026-12-27): that system gives its monsters no health to count.
+ */
+export function narratedOutText(fight: Pick<NarratedFight, "out">): string {
+  return [
+    ...(fight.out.length ? [`ALREADY OUT OF THIS FIGHT: ${fight.out.join("; ")}. None of them comes back.`] : []),
+    "If your last reply told that a foe died, fell apart, fled or gave up, that foe is out of the fight now, even if its [foes: ...] still names it. It never acts again, and [foes: ...] leaves it out from now on. When nobody is left, the fight is over: write the state the story is in then.",
+  ].join("\n");
 }
 
 export interface NarratedParty {
@@ -538,6 +576,7 @@ export async function narratedFoesText(
     };
     return [
       narratedFoesPromptText(narratedFoesLikely(fight, party)),
+      narratedOutText(fight),
       narratedPartyAttacksText(party, fight),
       narratedCompanionsText(party),
       narratedRulesText(fight, party),

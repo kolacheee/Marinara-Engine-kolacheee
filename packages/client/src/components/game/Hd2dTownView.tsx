@@ -1125,7 +1125,7 @@ export function Hd2dTownView({
       view.takeWalked();
       return;
     }
-    if (!here && isToldOutside(told)) {
+    if ((!here || !told.place) && isToldOutside(told)) {
       leaveRef.current();
       return;
     }
