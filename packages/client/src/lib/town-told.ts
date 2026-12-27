@@ -127,12 +127,16 @@ export const isAboard = (name: string) =>
     name.trim(),
   );
 
+/** "The Old Mill on the River Road" stands out in the land, whatever kind of building it is (Sonnet Pathfinder playtest,
+ *  2026-12-27: three hours away, and the town's streets on the screen). */
+const BY_THE_ROAD = /\b(?:on|along|off|beside|by) the (?:[\w'’-]+ ){0,2}(?:road|track|trail|highway)$/iu;
+
 /** Whether the name a reply's place tag gives is a building of the town it left the party in, by a kind or by its owner
  *  ("Dr. Szabo's rooms"), not a quarter, a road or another place of the world. (Sonnet 1920s playtest, 2026-12-25: every
  *  shop was tagged as a place, and the party was left at the last door or on the map.) */
 export function isTaggedBuilding(name: string, worldPlaces: ReadonlyArray<string>) {
   if (worldPlaces.some((place) => bare(place) === bare(name))) return false;
-  if (isAboard(name)) return false;
+  if (isAboard(name) || BY_THE_ROAD.test(name.trim())) return false;
   if (TOLD_BUILDING.test(name) || SAINTS.test(name.trim()) || OWNERS.test(name.trim())) return true;
   return /\p{L}['’]s?\s+\p{L}/u.test(name) && (!NO_BUILDING.test(name) || /\b(?:rooms?|counter)$/iu.test(name));
 }

@@ -817,6 +817,9 @@ export function rulesetActionAverage(action: { damage?: unknown }): number {
   return amount ? rulesetAverageAmount(amount) : 0;
 }
 
+/** From how many creatures on a bestiary without a legendary one says that its ruleset has none. */
+const WHOLE_BESTIARY = 30;
+
 /**
  * The most legendary points a creature may have at each tier of the ruleset's threat scale: the most
  * any bestiary creature of that tier or below has, so none below the lowest that has any (an invented CR 1/2 elemental with legendary actions 3 of 3). Undefined when the scale is
@@ -831,8 +834,10 @@ export function rulesetTierPointCaps(
   const at = new Map(tiers.map((tier, index) => [tier.id, index]));
   const most = tiers.map(() => 0);
   let any = false;
+  let creatures = 0;
   for (const entries of Object.values(catalogs)) {
     for (const entry of entries) {
+      if (entry.creature) creatures += 1;
       const points = entry.creature?.signaturePoints ?? 0;
       const index = entry.creature?.tier !== undefined ? at.get(entry.creature.tier) : undefined;
       if (points <= 0 || index === undefined) continue;
@@ -840,7 +845,9 @@ export function rulesetTierPointCaps(
       any = true;
     }
   }
-  if (!any) return undefined;
+  // A whole bestiary without one is a ruleset without legendary actions: a Pathfinder hobgoblin got some (Sonnet
+  // playtest, 2026-12-27). A handful of creatures says nothing.
+  if (!any && creatures < WHOLE_BESTIARY) return undefined;
   const caps = new Map<string, number>();
   let running = 0;
   tiers.forEach((tier, index) => {

@@ -200,11 +200,20 @@ export function rulesetBudgetStandIns<
     }
     const swap = (creatures: number, tier: string | undefined) =>
       rulesetFightWorth(definition, [...others, ...Array.from({ length: creatures }, () => tier)], budget.members);
-    // A band too large for the party: as many of them as it can face, the rest left for the story.
-    if (group.length > 2) {
+    // A band too large for the party: as many of them as it can face, the rest left for the story. A single one of them
+    // stays only where the ruleset has nothing weaker of its kind (three goblins came as one kobold of the same level,
+    // Sonnet Pathfinder playtest, 2026-12-27).
+    const cap = Math.max(allowed, budget.bossWorth);
+    const weaker = Object.values(bestiary).some((entries) =>
+      entries.some(
+        ({ creature: kin }) =>
+          kin && kin.type === creature.type && worthOf(kin.tier) > 0 && worthOf(kin.tier) < worthOf(creature.tier),
+      ),
+    );
+    if (group.length > 1) {
       let few = group.length - 1;
-      while (few > 1 && swap(few, creature.tier) > allowed) few--;
-      if (few > 1) {
+      while (few > 1 && swap(few, creature.tier) > cap) few--;
+      if (few > 1 || (!weaker && swap(1, creature.tier) <= cap)) {
         // The boss first, then whoever has a name of their own, then the band's followers: a cut once sent the
         // named leader home and kept a nameless rider (Sonnet D&D playtest, 2026-12-27).
         const stem = (at: number) =>

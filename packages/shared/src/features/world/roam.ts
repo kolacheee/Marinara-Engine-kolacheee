@@ -106,6 +106,11 @@ const cellOf = (grid: WorldRoamGrid, at: WorldPoint) => {
  *  camp in the deep wood". A street called a road is no such place. */
 const OUT_THERE =
   /^(?:the |an? )?(?:[\w'’-]+ ){0,2}(?:road|track|trail|path|way) (?:to|toward|towards|into|through|out|north|south|east|west)\b|\b(?:woods?|forest|jungle|thicket|marsh|swamp|bog|fens?|moors?|heath|hills|foothills|mountains|dunes|desert|wastes?|wilds|wilderness|scrub|scrubland|brush|bush|outback|badlands|plains?|prairie|steppes?|savannah?|grasslands?|tundra|countryside)$/iu;
+/** What stands out in the land with no town round it: a farm, a mine, the mill on the River Road. */
+const OUT_SITE =
+  /\b(?:farm|farmstead|farmhouse|homestead|ranch|mine|mines|quarry|camp|campsite|encampment|caves?|cavern|barrow|cairn|ford|crossroads|clearing|glade|grove|hollow|gorge|ravine|canyon|pass|riverbank|shore|battlefield|waystation)$|\b(?:on|along|off|beside|by) the (?:[\w'’-]+ ){0,2}(?:road|track|trail|highway)$/iu;
+/** How much of a day a walk out to such a place takes at the least: half an hour. */
+const OUT_SITE_DAYS = 0.02;
 const LAND_WORDS: ReadonlyArray<[RegExp, RegExp]> = [
   [/wood|forest|jungle|thicket/iu, /forest|jungle/u],
   [/marsh|swamp|bog|fen/iu, /marsh|swamp/u],
@@ -120,7 +125,8 @@ const LAND_WORDS: ReadonlyArray<[RegExp, RegExp]> = [
  * Where the party stands when the story has led it out into land the world knows no place in: as far from the
  * settlement it left as the time told walks, on such ground as the name says, out of every settlement's reach; the
  * same spot for the same name. Null for a name that is no open country. (Sonnet Trophy playtest, 2026-12-26: days in a
- * haunted wood, and the screen kept the party in the capital's streets.)
+ * haunted wood, and the screen kept the party in the capital's streets.) A farm or a mine counts once a walk of half an
+ * hour is told. (Sonnet Pathfinder playtest, 2026-12-27: three hours to "Dunnet Farm", and the screen stayed in town.)
  */
 export function worldWildSpot(
   game: GameWorld,
@@ -130,7 +136,7 @@ export function worldWildSpot(
   /** A land the world does list (worldLandEntered): towards the nearest of its places, on what ground it is said to be. */
   land?: { place: WorldPlace; towards: WorldPoint },
 ): WorldPoint | null {
-  if (!land && !OUT_THERE.test(name.trim())) return null;
+  if (!land && !OUT_THERE.test(name.trim()) && !(days >= OUT_SITE_DAYS && OUT_SITE.test(name.trim()))) return null;
   const { world } = game;
   const grid = worldRoamGrid(game);
   const looks = worldGroundLooks(game);

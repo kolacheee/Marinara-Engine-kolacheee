@@ -1580,7 +1580,15 @@ export function createOverworld(db: DB) {
     const last = world.world.places.find((place) => place.id === here);
     const settled = world.world.places.filter((place) => place.rank !== undefined);
     const from = last && last.rank === undefined ? worldPlaceNearest(settled, last.at) : last;
-    const spot = entered ?? wild ?? (from && to && worldRoadPoint(world.world, from.id, to.id, days, at));
+    // Between neighbors the map has no cell of road: beside the one it left, still out of its streets (Sonnet D&D
+    // playtest, 2026-12-27: "The road to Gallows Ford", ten hours, and the screen stayed in the town).
+    const spot =
+      entered ??
+      wild ??
+      (from && to
+        ? (worldRoadPoint(world.world, from.id, to.id, days, at) ??
+          (at ? null : worldWildSpot(world, from.at, road, days, { place: to, towards: to.at })))
+        : null);
     if (!spot) return;
     const near = worldPlaceNearest(world.world.places, spot);
     if (!near) return;

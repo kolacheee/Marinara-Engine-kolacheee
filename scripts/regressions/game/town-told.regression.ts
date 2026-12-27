@@ -187,6 +187,8 @@ assert.equal(townTold("[bg: a quiet street, night]\\nRain.", "").place, undefine
 assert.equal(townTold("[bg: Hollin's Mill, low cottage interior, firelit]", "").place, "Hollin's Mill");
 assert.equal(isTaggedBuilding("The Pump House", []), true);
 assert.equal(isTaggedBuilding("Pell's Net Shed", []), true);
+assert.equal(isTaggedBuilding("Old Mill on the River Road", []), false);
+assert.equal(isToldQuarter({ place: "Canton Piers", toward: [], inside: false, leaving: false }, "city", []), true);
 assert.equal(townTold('[place: name="Council Pier" size="city_state" result="ok"]', "").size, "city_state");
 console.log("town-told: ok");
 

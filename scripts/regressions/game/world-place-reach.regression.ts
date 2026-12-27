@@ -153,6 +153,10 @@ assert.ok(tested >= 1, "a big town was walked");
   );
   assert.ok(worldWildSpot({ kit, world } as never, from.at, "The Hollow Wood", 0));
   assert.ok(worldWildSpot({ kit, world } as never, from.at, "The scrub", 0));
+  for (const site of ["Dunnet Farm", "Old Mill on the River Road"]) {
+    assert.ok(worldWildSpot({ kit, world } as never, from.at, site, 0.12), site);
+    assert.equal(worldWildSpot({ kit, world } as never, from.at, site, 0), null, "no walk told");
+  }
   for (const street of ["Abbey Road", "East Market", "The Railway Inn", "The high road house"])
     assert.equal(worldWildSpot({ kit, world } as never, from.at, street, 1), null, street);
   // A whole land of the world told, and none of its places: over its edge from where the party was, never at whichever
