@@ -3420,9 +3420,10 @@ export function syncRulesetCombatants(definition: RulesetDefinition, state: Comb
     unit.maxHp = Math.max(1, Math.floor(health.max));
     // Somebody away from the fight is not dead: what they had stays theirs.
     unit.hp = combatant.defeated && !combatant.away ? 0 : Math.min(unit.maxHp, Math.max(0, Math.floor(health.value)));
-    unit.statusEffects = conditionsOf(definition, combatant).map((condition) => ({
+    const shown = conditionsOf(definition, combatant).filter((condition) => !condition.trait);
+    unit.statusEffects = shown.map((condition) => ({
       name: rulesetConditionSaid(condition),
-      modifier: conditionHelps(definition, condition.id) ? 1 : 0,
+      modifier: conditionHelps(definition, combatant, condition.id) ? 1 : 0,
       stat: "hp" as const,
       turnsLeft: Math.min(100, Math.max(0, condition.rounds ?? 0)),
     }));
@@ -3461,8 +3462,14 @@ function rulesetReadRole(
 /** What more of helps its bearer: blood spent for strength stood on the board in red, like a wound. */
 const HELPS_MORE = /^(?:damage|attacks?|defense|soak|speed|saves?|checks?|initiative)$/u;
 
-/** Whether a condition only does its bearer good. */
-function conditionHelps(definition: RulesetDefinition, id: string): boolean {
+/** Whether a condition only does its bearer good, or is one they put on themselves (a war form). */
+function conditionHelps(definition: RulesetDefinition, combatant: RulesetCombatant, id: string): boolean {
+  if (
+    combatant.actions.some(
+      (action) => action.targets?.side === "self" && action.applies?.some((one) => one.condition === id),
+    )
+  )
+    return true;
   const entry = definition.combat?.conditions?.find((one) => one.condition === id);
   const moves = entry?.modifiers ?? [];
   return (

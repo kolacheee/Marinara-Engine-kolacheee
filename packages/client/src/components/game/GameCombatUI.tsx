@@ -640,6 +640,15 @@ const STATUS_EFFECT_EMOJI_RULES: Array<{ pattern: RegExp; emoji: string }> = [
   { pattern: /curse|weaken|blind|fear/i, emoji: "💀" },
 ];
 
+/** An effect no picture stands for goes by its name: "💥99" told nobody of a war form (Sonnet Werewolf playtest,
+ *  2026-12-27). */
+const statusEffectNamed = (effect: NonNullable<Combatant["statusEffects"]>[number]) =>
+  effect.stat === "hp" && !STATUS_EFFECT_EMOJI_RULES.some((rule) => rule.pattern.test(effect.name));
+
+/** Whether the turns left are worth a number: not for what lasts the whole fight, or until something ends it. */
+const turnsCounted = (effect: NonNullable<Combatant["statusEffects"]>[number]) =>
+  effect.turnsLeft > 0 && effect.turnsLeft < 20;
+
 function getStatusEffectEmoji(effect: NonNullable<Combatant["statusEffects"]>[number]): string {
   for (const rule of STATUS_EFFECT_EMOJI_RULES) {
     if (rule.pattern.test(effect.name)) return rule.emoji;
@@ -2836,13 +2845,21 @@ function StageFighter({
             <span
               key={`${effect.name}-${index}`}
               className={effect.modifier > 0 ? "is-good" : "is-bad"}
-              title={localizeUi("ui.game.combatantcard.value1Value2Turns", {
-                value1: effect.name,
-                value2: effect.turnsLeft,
-              })}
+              title={
+                turnsCounted(effect)
+                  ? localizeUi("ui.game.combatantcard.value1Value2Turns", {
+                      value1: effect.name,
+                      value2: effect.turnsLeft,
+                    })
+                  : effect.name
+              }
             >
-              <span aria-hidden="true">{getStatusEffectEmoji(effect)}</span>
-              {effect.turnsLeft}
+              {statusEffectNamed(effect) ? (
+                <span className="gm-badges__name">{effect.name}</span>
+              ) : (
+                <span aria-hidden="true">{getStatusEffectEmoji(effect)}</span>
+              )}
+              {turnsCounted(effect) ? effect.turnsLeft : null}
             </span>
           ))}
         </div>

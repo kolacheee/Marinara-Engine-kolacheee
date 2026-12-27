@@ -82,9 +82,11 @@ export function formatSkillCheckResultSummary(result: SkillCheckResult): string 
   const arithmetic =
     result.resolution === "sum" && result.rolls.length === 0
       ? `${result.skill} ${result.modifier} vs ${result.dc}`
-      : skillCheckDiceSumToTotal(result)
-        ? `[${result.rolls.join(", ")}]${modifier}${rollMode} = ${result.total}`
-        : `[${result.rolls.map((face) => skillCheckFaceText(result, face)).join(", ")}]${result.resolution === "successes" ? "" : modifier}${rollMode} → ${result.total}${result.resolution === "successes" ? ` ${result.total === 1 ? "success" : "successes"}` : ""}`;
+      : result.resolution === "successes" && result.rolls.length === 0
+        ? `no dice left to roll → ${result.total} ${result.total === 1 ? "success" : "successes"}`
+        : skillCheckDiceSumToTotal(result)
+          ? `[${result.rolls.join(", ")}]${modifier}${rollMode} = ${result.total}`
+          : `[${result.rolls.map((face) => skillCheckFaceText(result, face)).join(", ")}]${result.resolution === "successes" ? "" : modifier}${rollMode} → ${result.total}${result.resolution === "successes" ? ` ${result.total === 1 ? "success" : "successes"}` : ""}`;
   // A complication is alongside the outcome, never instead of it, so the outcome is still said first.
   const complication = result.complication ? " Something went wrong on the side." : "";
   const unmodified = result.unmodified !== undefined ? ` Unmodified ${result.unmodified}.` : "";

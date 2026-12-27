@@ -267,6 +267,17 @@
   font-weight: 500;
   white-space: nowrap;
 }
+.gm-badges__name {
+  display: inline-block;
+  max-width: 9rem;
+  margin-right: 0.25rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+.gm-badges__name:last-child {
+  margin-right: 0;
+}
 .gm-statuses {
   display: flex;
   flex-wrap: wrap;
