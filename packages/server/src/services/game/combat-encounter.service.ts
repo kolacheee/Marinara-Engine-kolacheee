@@ -26,6 +26,7 @@ import {
   worldSceneForPlace,
   normalizeGameDifficulty,
   tacticalBattlefieldSetupSchema,
+  toldFoeEnemies,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { debugJson, logger, logDebugOverride } from "../../lib/logger.js";
@@ -83,7 +84,9 @@ import {
 import {
   dungeonFightPromptText,
   rulesetDungeonOpponents,
+  dungeonFightAsTold,
   dungeonHeldHere,
+  toldFightPromptText,
   dungeonSiteReplies,
 } from "./dungeon-spawns.service.js";
 import { loadGameWorld } from "./game-world.service.js";
@@ -352,19 +355,36 @@ export function createCombatEncounters(db: DB) {
               chatMessages as Array<{ role: string; content: string; extra?: unknown }>,
             )
           : null;
-      // One in a held area of a site is with whoever stands there, the ruleset's own creatures too.
-      const siteMeeting =
-        fightRuleset && !storyOpponents && chatMeta && gameDungeonMapFromMetadata(chatMeta)
-          ? await rulesetDungeonOpponents(
-              chatMeta,
-              dungeonHeldHere({
-                meta: chatMeta,
-                setup: setupConfig,
-                world: await loadGameWorld(db, chatId, chatMeta),
-                replies: await dungeonSiteReplies(db, chatId, chatMeta),
-              }),
-            )
+      // One in a held area of a site is with whoever stands there, the ruleset's own creatures too, unless the story
+      // began it with somebody else.
+      const siteHeld =
+        !storyFight && !wildMeeting && chatMeta && gameDungeonMapFromMetadata(chatMeta)
+          ? dungeonHeldHere({
+              meta: chatMeta,
+              setup: setupConfig,
+              world: await loadGameWorld(db, chatId, chatMeta),
+              replies: await dungeonSiteReplies(db, chatId, chatMeta),
+            })
           : null;
+      const siteOpponents = fightRuleset ? await rulesetDungeonOpponents(chatMeta!, siteHeld) : null;
+      const toldFoes =
+        storyFight || wildMeeting
+          ? null
+          : dungeonFightAsTold(
+              siteHeld,
+              [...chatMessages].reverse().find((one: { role?: unknown }) => one.role === "assistant")?.content as
+                string | undefined,
+              siteOpponents?.opponents.map((one) => `${one.name} ${one.creature}`).join(", "),
+            );
+      const siteMeeting = toldFoes ? null : siteOpponents;
+      if (toldFoes && (toldFoes.length || siteHeld))
+        prompt.push({
+          role: "user",
+          content: toldFightPromptText(
+            toldFoes,
+            siteOpponents?.opponents.map((one) => `${one.name} (creature: ${one.creature})`).join(", "),
+          ),
+        });
       const wildOpponents = wildMeeting?.opponents ?? siteMeeting?.opponents ?? null;
       if (wildOpponents?.length) {
         prompt.push({
@@ -378,13 +398,7 @@ export function createCombatEncounters(db: DB) {
       }
       // A fight in a dungeon area (dungeon spawns): the place decides who fights, and the Engine fights them.
       if (!storyFight && !fightRuleset && chatMeta) {
-        const held = dungeonHeldHere({
-          meta: chatMeta,
-          setup: setupConfig,
-          world: await loadGameWorld(db, chatId, chatMeta),
-          replies: await dungeonSiteReplies(db, chatId, chatMeta),
-        });
-        if (held) prompt.push({ role: "user", content: dungeonFightPromptText(held) });
+        if (siteHeld && !toldFoes) prompt.push({ role: "user", content: dungeonFightPromptText(siteHeld) });
       }
       debugLog(
         "[debug/game/combat:init] request chatId=%s model=%s historyMessages=%d settings=%s",
@@ -486,6 +500,11 @@ export function createCombatEncounters(db: DB) {
           ),
         };
       }
+      if (toldFoes?.length)
+        combatState = {
+          ...combatState,
+          enemies: toldFoeEnemies(toldFoes, (combatState.enemies as Array<Record<string, unknown>>) ?? []),
+        };
       if (wildOpponents?.length) {
         combatState = {
           ...combatState,

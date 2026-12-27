@@ -154,7 +154,9 @@ import { readPersonaFields } from "@marinara-engine/shared";
 import { loadBestiary, loadFightCatalogs, proposedSheetLists } from "./combat-director-catalogs.js";
 import {
   dungeonFightEndPatch,
+  dungeonFightAsTold,
   dungeonHeldHere,
+  keepFoughtDungeonSite,
   rulesetDungeonOpponents,
   dungeonSiteReplies,
   type GameDungeonFight,
@@ -1103,6 +1105,17 @@ export function createCombatDirectorSessions(
               })
             : null;
         const inSite = await rulesetDungeonOpponents(meta, siteHere);
+        // The setup made its enemies of the ones the story named, where those are not the holders.
+        const lastReply = async () =>
+          (await chats.listMessages(input.chatId)).filter((one) => one.role === "assistant").at(-1)?.content;
+        const toldInSite =
+          !!inSite &&
+          !!dungeonFightAsTold(
+            siteHere,
+            await lastReply(),
+            inSite.opponents.map((one) => `${one.name} ${one.creature}`).join(", "),
+          );
+        await keepFoughtDungeonSite(db, input.chatId, siteHere);
         const storyInSite = inSite && !!(await latestStoryFight(db, input.chatId, meta));
         if (meta.gameRuleset)
           await chats.patchMetadata(
@@ -1110,7 +1123,7 @@ export function createCombatDirectorSessions(
             { gameDungeonFight: storyInSite && inSite?.fight.foe ? null : (inSite?.fight ?? null) },
             { touchUpdatedAt: false },
           );
-        if (inSite && !storyInSite && resolved?.status === "ok")
+        if (inSite && !storyInSite && !toldInSite && resolved?.status === "ok")
           input.enemies = storyFightBlueprintEnemies(
             inSite.opponents,
             input.enemies as unknown as Array<Record<string, unknown>>,
@@ -1127,7 +1140,7 @@ export function createCombatDirectorSessions(
         }
         if (
           !wild &&
-          !inSite &&
+          (!inSite || toldInSite) &&
           resolved?.status === "ok" &&
           resolved.definition.combat?.threat?.budget &&
           !(await latestStoryFight(db, input.chatId, meta))
@@ -1188,7 +1201,8 @@ export function createCombatDirectorSessions(
           });
           // A story's own fight keeps the foes it wrote; won where the area's holders stand, it clears the area
           // all the same (Codex play 9: the objective done, the site never counted cleared).
-          const held = storyFight ? null : holders;
+          const held = storyFight || dungeonFightAsTold(holders, await lastReply()) ? null : holders;
+          await keepFoughtDungeonSite(db, input.chatId, holders);
           if (holders && !(storyFight && holders.placed)) dungeonFight = holders.fight;
           // Reserves posted to a place join a fight that breaks out there, beside the party (plan item 8); never in a
           // dungeon, where nobody waits. Their own cards carry their level, XP and wounds.

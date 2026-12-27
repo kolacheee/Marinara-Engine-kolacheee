@@ -317,6 +317,8 @@ export function dungeonSiteFor(input: {
   seed: string | number;
   /** A building planned with a crypt for undead holders: the dead hold it. */
   undead?: boolean;
+  /** The family the story said holds it, where it lives at this band. */
+  holder?: string;
 }): DungeonSite | null {
   const origin = dungeonSiteOrigin(input.setId, input.name);
   const random = marinaraRandom(`${input.seed}:site:${input.name.toLowerCase()}`);
@@ -343,7 +345,8 @@ export function dungeonSiteFor(input: {
     ).map((family) => family.id);
   // A setting with no monsters for the place (a 1920s cave): people who hide there, smugglers and gangs.
   if (!holders.length) holders = fits(["sellsword", "cutpurse", "shooter", "brawler", "cultist"]);
-  const holder = pickLeaning(holders.slice(0, 3), random);
+  const drawn = pickLeaning(holders.slice(0, 3), random);
+  const holder = (input.holder && fits([input.holder])[0]) || drawn;
   if (!holder) return null;
   const holderFamily = marinaraEnemyFamily(holder)!;
   // People follow a captain: a gang's or a band's heart is its chief with their own around them.
@@ -566,6 +569,13 @@ export const gameDungeonSiteStateSchema = z
     /** The creature of the game's ruleset the story put here before the party came ("catalog/entry"): it is the
      *  leader in the heart (ruleset-dungeon.ts, `rulesetSiteLord`). */
     lord: z.string().max(200).optional(),
+    /** Who the story said holds it: a creature of the ruleset as above, or a family of the Engine's own bestiary. */
+    holder: z.string().max(200).optional(),
+    /** What the story calls the two. */
+    called: z
+      .object({ holder: z.string().max(80).optional(), lord: z.string().max(80).optional() })
+      .strict()
+      .optional(),
     /** Some of who lives here, met on their way through an area that had nobody (`dungeonWanderers`): where, and
      *  the game day of it. Once a day in a site. */
     wander: z

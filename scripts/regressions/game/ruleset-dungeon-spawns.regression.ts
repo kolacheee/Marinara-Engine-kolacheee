@@ -106,7 +106,7 @@ const known = new Set(creatures.map((one) => one.ref));
     undefined,
     "nor is one told of somewhere else",
   );
-  const cast = rulesetDungeonCast(source, site, 41, other.ref)!;
+  const cast = rulesetDungeonCast(source, site, 41, { lord: other.ref })!;
   assert.equal(cast.leader.ref, other.ref);
   assert.equal(cast.holder.ref, own.holder.ref, "the others there stay as they were");
 }

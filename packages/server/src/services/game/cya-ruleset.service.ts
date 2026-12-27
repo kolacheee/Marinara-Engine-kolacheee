@@ -20,7 +20,14 @@ import { createChatsStorage } from "../storage/chats.storage.js";
 import { createGameStateStorage, parseStoredRulesetLive } from "../storage/game-state.storage.js";
 import { cyaCastPrompt, cyaLandOpenings, readCyaCast, type CyaCast } from "./cya-cast.service.js";
 import { cyaCastKept, CyaRefused, cyaStoryBefore, type CyaGame, type CyaRules } from "./cya-rules.js";
-import { dungeonHeldHere, dungeonSiteReplies, rulesetDungeonOpponents } from "./dungeon-spawns.service.js";
+import {
+  dungeonFightAsTold,
+  dungeonHeldHere,
+  keepFoughtDungeonSite,
+  dungeonSiteReplies,
+  rulesetDungeonOpponents,
+  toldFightPromptText,
+} from "./dungeon-spawns.service.js";
 import { writeGameRulesetLive } from "./game-item-use.service.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { rulesetWildOpponents } from "./region-spawns.service.js";
@@ -56,18 +63,25 @@ async function settledFoes(game: CyaGame, kinds: ReturnType<typeof cyaFoeKinds>)
     if (foes.length) return { foes, walkId: wild.walkId, look: wild.look };
   }
   if (!meta.gameDungeonMap) return null;
-  const site = await rulesetDungeonOpponents(
+  const held = dungeonHeldHere({
     meta,
-    dungeonHeldHere({
-      meta,
-      setup: meta.gameSetupConfig as Record<string, unknown> | undefined,
-      world: await loadGameWorld(db, chatId, meta),
-      replies: await dungeonSiteReplies(db, chatId, meta),
-    }),
-  );
+    setup: meta.gameSetupConfig as Record<string, unknown> | undefined,
+    world: await loadGameWorld(db, chatId, meta),
+    replies: await dungeonSiteReplies(db, chatId, meta),
+  });
+  const site = await rulesetDungeonOpponents(meta, held);
   const foes = site ? named(site.opponents) : [];
-  return foes.length ? { foes, fight: site!.fight } : null;
+  // The story may have begun it with others than those who hold the room: won, the room is clear all the same.
+  const told = dungeonFightAsTold(
+    held,
+    storyPage(game),
+    site?.opponents.map((one) => `${one.name} ${one.creature}`).join(", "),
+  );
+  return foes.length ? { foes, fight: site!.fight, held, told } : null;
 }
+
+/** The page of the story that began the fight. */
+const storyPage = (game: CyaGame) => game.messages.find((one) => one.id === game.anchor)?.content;
 
 /** On a dungeon's map the fight is where the party stands, whatever the last page told of some other place. (Sonnet Trophy
  *  playtest, 2026-12-26: a yard left days ago, and the people in it, were fought in a crypt.) Unless that page began the
@@ -77,7 +91,7 @@ function standsIn(game: CyaGame): string | undefined {
   if (!map) return undefined;
   const room = map.roomInfo?.[dungeonAreaNumberAt(map, map.at) - 1]?.name;
   const here = [room, map.name].filter(Boolean).join(", ");
-  const began = game.messages.find((one) => one.id === game.anchor)?.content ?? "";
+  const began = storyPage(game) ?? "";
   return /\[state:\s*combat\]/iu.test(began)
     ? `The party's map has them in ${here}. Where the story's last page has them in another part of it, the page is right.`
     : `The party stands in ${here} now, and that is where this fight is. If the story's last page is set somewhere else, they have left it since: nobody and nothing of it is here. Take then who or what could be waiting in this place.`;
@@ -99,13 +113,16 @@ export const cyaRulesetRules: CyaRules = {
     if (cast) logger.debug("[game/cya] chatId=%s: the fight begins again with the same foes", chatId);
     else if (settled?.look) cast = { foes: settled.foes, openings: cyaLandOpenings(settled.look) };
     else {
+      const told = story ? null : settled ? settled.told : dungeonFightAsTold(null, storyPage(game));
+      const given = told ? undefined : settled?.foes;
+      const place = story ? storyFightPromptText(story, []) : standsIn(game);
       const prompt = cyaCastPrompt(
         definition!,
         cya,
         cyaStoryBefore(game),
         sheets.cards.map((card) => card.name),
-        settled?.foes,
-        story ? storyFightPromptText(story, []) : standsIn(game),
+        given,
+        told && (told.length || settled) ? [toldFightPromptText(told), place].filter(Boolean).join("\n") : place,
       );
       for (let times = 0; times < 2 && !cast; times++) {
         const asked = await game.ask(db, chatId, prompt);
@@ -113,7 +130,7 @@ export const cyaRulesetRules: CyaRules = {
           cast = readCyaCast(
             cya,
             asked.answer,
-            settled?.foes,
+            given,
             sheets.cards.map((card) => card.name),
           );
         else logger.warn("[game/cya] chatId=%s: %s", chatId, asked.error);
@@ -152,6 +169,7 @@ export const cyaRulesetRules: CyaRules = {
     if (state.units.every((unit) => unit.side === "foe" || unit.helper || unit.out))
       throw new CyaRefused("Nobody in the party is fit to fight.");
     // Fought once, and the room it is won in is cleared.
+    await keepFoughtDungeonSite(db, chatId, settled?.held);
     await createChatsStorage(db).patchMetadata(
       chatId,
       {

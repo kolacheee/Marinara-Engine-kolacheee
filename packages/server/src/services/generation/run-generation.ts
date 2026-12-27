@@ -6478,16 +6478,28 @@ export function createGenerationRunner(
             // Its band is set the first time the party is there, and kept: it never moves after.
             // So is the creature the story put there, named before anything in it has fallen.
             const untold =
-              !!here && !here.state.lord && !here.state.leaderDead && !Object.keys(here.state.cleared).length;
+              !!here &&
+              !here.state.lord &&
+              !here.state.called &&
+              !here.state.leaderDead &&
+              !Object.keys(here.state.cleared).length;
             if (here && untold) here.state = await dungeonSiteAsTold(chatMeta, here, (await promptRepliesAll()).all);
-            if (here && (here.fresh || (untold && here.state.lord)))
+            if (here && (here.fresh || (untold && (here.state.lord || here.state.called))))
               await chats.patchMetadata(
                 input.chatId,
                 (stored) => {
                   const sites = gameDungeonSitesFromMetadata(stored);
                   const kept = sites[here.key];
-                  if (kept && (kept.lord || !here.state.lord)) return {};
-                  const state = kept ? { ...kept, lord: here.state.lord } : here.state;
+                  const { lord, holder, called } = here.state;
+                  if (kept && (kept.lord || kept.called || !(lord || called))) return {};
+                  const state = kept
+                    ? {
+                        ...kept,
+                        ...(lord ? { lord } : {}),
+                        ...(holder ? { holder } : {}),
+                        ...(called ? { called } : {}),
+                      }
+                    : here.state;
                   return { gameDungeonSites: gameDungeonSitesWith(sites, here.key, state) };
                 },
                 { touchUpdatedAt: false },

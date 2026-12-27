@@ -1,0 +1,131 @@
+// The fight is the one the story told: the names of `[foes: ...]`, and who a `[map: ...]` tag says is in a place.
+import assert from "node:assert/strict";
+import {
+  dungeonPlaceSaid,
+  dungeonSiteFor,
+  toldBeside,
+  toldFoeSpokenOf,
+  readGameDungeonTags,
+  readToldFoes,
+  toldFoeCreature,
+  toldFoeEnemies,
+  toldFoeLine,
+  toldFoesAre,
+} from "../../../packages/shared/src/index.js";
+import {
+  dungeonFightAsTold,
+  dungeonFightEndPatch,
+  dungeonHeldHere,
+  dungeonSiteHere,
+} from "../../../packages/server/src/services/game/dungeon-spawns.service.js";
+import { gameDungeonSiteMap } from "../../../packages/shared/src/index.js";
+
+// The tag, as a Game Master writes it.
+assert.deepEqual(readToldFoes("They charge.\n[foes: 3 raiders; Vance the Red; two salted dead]\n[state: combat]"), [
+  { name: "raiders", count: 3 },
+  { name: "Vance the Red" },
+  { name: "salted dead", count: 2 },
+]);
+assert.deepEqual(readToldFoes("[foes: 2x wolves, the wight]"), [{ name: "wolves", count: 2 }, { name: "wight" }]);
+assert.deepEqual(readToldFoes("[foes: 40 rats]"), [{ name: "rats", count: 8 }], "never more than a fight holds");
+assert.deepEqual(readToldFoes("[foes: ]"), []);
+assert.deepEqual(readToldFoes("[foes: 3 raiders"), [], "a tag left open");
+assert.equal(toldFoeLine(readToldFoes("[foes: 3 raiders; a wight]")), "3 × raiders, wight");
+
+// The setup's enemies, held to it: no necromancer nobody told of, and none left out.
+const raider = { id: "e1", name: "Salt Raider", creature: "Bandit", hp: 9 };
+const enemies = toldFoeEnemies(readToldFoes("[foes: 3 raiders; Vance the Red]"), [
+  raider,
+  { id: "e2", name: "Vance the Red", creature: "Bandit Captain" },
+  { id: "e3", name: "Morwen", creature: "Necromancer" },
+]);
+assert.deepEqual(
+  enemies.map((one) => [one.name, one.creature]),
+  [
+    ["Salt Raider", "Bandit"],
+    ["raider A", "Bandit"],
+    ["raider B", "Bandit"],
+    ["Vance the Red", "Bandit Captain"],
+  ],
+);
+assert.equal(new Set(enemies.map((one) => one.id).filter(Boolean)).size, 2, "no id twice");
+assert.equal(toldFoeEnemies([], [raider]).length, 1, "nobody named: as written");
+
+// What a name means among a bestiary's creatures.
+const list = ["Bandit", "Bandit Captain", "Skeleton", "Zombie", "Wight", "Wolf"].map((label) => ({ label }));
+const means = (name: string) => toldFoeCreature(name, list)?.label;
+assert.equal(means("wolves"), "Wolf");
+assert.equal(means("the salt wight"), "Wight");
+assert.equal(means("raiders"), "Bandit");
+assert.match(means("salted dead")!, /Skeleton|Zombie/u);
+assert.equal(means("the clockwork"), undefined);
+assert.ok(toldFoesAre([{ name: "wolves" }], "3 × Wolf"));
+assert.ok(!toldFoesAre([{ name: "wolves" }, { name: "raiders" }], "3 × Wolf"));
+
+// Who is in a place, said as it opens.
+assert.deepEqual(
+  readGameDungeonTags('[map: kind="dungeon" name="Salt Crypt" foes="raiders, salted dead" boss="Vance"]'),
+  [{ name: "Salt Crypt", kind: "dungeon", set: undefined, foes: "raiders, salted dead", boss: "Vance" }],
+);
+assert.ok(!("foes" in readGameDungeonTags('[map: kind="dungeon" name="Salt Crypt"]')[0]!));
+const site = (holder?: string) =>
+  dungeonSiteFor({
+    setId: "crypt",
+    name: "Salt Crypt",
+    setting: "high_fantasy",
+    band: { low: 4, high: 8 },
+    seed: 5,
+    ...(holder ? { holder } : {}),
+  })!;
+assert.equal(site("cutpurse").holder, "cutpurse");
+assert.equal(site("no-such-family").holder, site().holder);
+
+// A Classic game, before the Game Master's next page: the site is not kept yet.
+{
+  const map = gameDungeonSiteMap({ setId: "crypt", name: "Salt Crypt", siteSeed: 5, id: "m1" })!;
+  const setup = { marinaraClasses: true, genre: "fantasy", setting: "high fantasy" };
+  const meta: Record<string, unknown> = { gameDungeonMap: map, gameSetupConfig: setup };
+  const here = dungeonSiteHere({ meta, setup, world: null })!;
+  assert.ok(here?.fresh);
+  const area = here.areas.find((one) => one.foes.length)!;
+  const room = map.rooms[area.area - 1]!;
+  const inRoom = { ...map, at: { x: room.x + Math.floor(room.w / 2), y: room.y + Math.floor(room.h / 2) } };
+  meta.gameDungeonMap = inRoom;
+  const held = dungeonHeldHere({ meta, setup, world: null })!;
+  assert.ok(held?.area, "somebody holds the room");
+  assert.deepEqual(dungeonFightAsTold(held, "[foes: 3 clockwork dancers] [state: combat]"), [
+    { name: "clockwork dancers", count: 3 },
+  ]);
+  assert.deepEqual(dungeonFightAsTold(held, "They charge. [state: combat]"), [], "it never heard who holds the place");
+  const kept = { ...held, area: { ...held.area!, site: { ...held.area!.site, fresh: false } } };
+  assert.equal(dungeonFightAsTold(kept, "They charge. [state: combat]"), null, "told who holds it: they fight");
+  assert.equal(
+    dungeonFightAsTold({ ...held, met: true }, "[foes: 3 clockwork dancers]"),
+    null,
+    "they reached the party",
+  );
+  assert.deepEqual(dungeonFightAsTold(null, "[foes: a wight]"), [{ name: "wight", count: 1 }]);
+
+  // Won, the room is cleared, though the site was new when the fight began.
+  const began = { ...meta, gameDungeonFight: held.fight, gameDungeonSites: { [here.key]: held.area!.site.state } };
+  const won = dungeonFightEndPatch(began, "victory") as { gameDungeonSites?: Record<string, { cleared: object }> };
+  assert.ok(Object.keys(Object.values(won.gameDungeonSites ?? {})[0]?.cleared ?? {}).length, "the room is cleared");
+
+  // The story's own holders, from the tag that opened it.
+  const told = dungeonSiteHere({
+    meta,
+    setup,
+    world: null,
+    replies: ['[map: kind="dungeon" name="Salt Crypt" foes="bandits"]'],
+  })!;
+  assert.ok(told.state.holder, "a family of the bestiary is found for them");
+  assert.equal(told.site.holder, told.state.holder);
+}
+// Spoken of beside the place, with no tag naming them (three raiders told, a necromancer met).
+{
+  const page = "The Salt Crypt has a gatehouse. Three raiders hold it. The raiders came to the Salt Crypt at dusk.";
+  assert.equal(toldFoeSpokenOf(toldBeside(page, dungeonPlaceSaid("The Salt Crypt")!)), "raider");
+  assert.equal(toldFoeSpokenOf("The inn is warm. The priest nods. The priest smiles."), undefined);
+  assert.equal(toldFoeSpokenOf("A wolf howls somewhere."), undefined, "in passing");
+}
+console.log("told foes: ok");

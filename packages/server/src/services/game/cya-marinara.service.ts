@@ -47,7 +47,14 @@ import { roomAwayCharacters } from "../multiplayer/fight-players.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { cyaLandOpenings } from "./cya-cast.service.js";
 import { cyaCastKept, CyaRefused, cyaStoryBefore, type CyaGame, type CyaRules } from "./cya-rules.js";
-import { dungeonHeldHere, dungeonSiteReplies, gameDay } from "./dungeon-spawns.service.js";
+import {
+  dungeonFightAsTold,
+  dungeonHeldHere,
+  keepFoughtDungeonSite,
+  dungeonSiteReplies,
+  gameDay,
+  toldFightPromptText,
+} from "./dungeon-spawns.service.js";
 import { gameNoncombatants } from "./experience-companions.service.js";
 import { applyGameInventoryChangeHeld } from "./game-inventory.service.js";
 import { addGameLoot, planMarinaraVictoryLoot } from "./game-loot.service.js";
@@ -230,13 +237,18 @@ async function settledFoes(game: CyaGame, setting: MarinaraBestiarySetting) {
   });
   const holders = held?.foes.length ? held : null;
   const dungeonFight = holders && !(story && holders.placed) ? holders.fight : null;
-  if (holders && !story) return { story, dungeonFight, placeFoes: holders.foes, menu: [] as MenuEntry[] };
+  // The story may have begun it with others than those who hold the room: won, the room is clear all the same.
+  const page = messages.find((one) => one.id === game.anchor)?.content;
+  const told = story ? null : dungeonFightAsTold(holders, page);
+  if (holders && !story && !told)
+    return { story, held, dungeonFight, placeFoes: holders.foes, menu: [] as MenuEntry[] };
   const replies = messages.filter((one) => one.role === "assistant").map((one) => one.content);
   const spawns = regionSpawnGame(await loadGameWorld(db, chatId, meta), meta, replies);
   const plan = spawns ? regionFightPlan(spawns, messages, meta.gameRegionWalkFought) : null;
-  if (plan?.met && !story)
+  if (plan?.met && !story && !holders)
     return {
       story,
+      held,
       dungeonFight,
       placeFoes: plan.met.foes,
       walkId: plan.walkId ?? undefined,
@@ -249,7 +261,15 @@ async function settledFoes(game: CyaGame, setting: MarinaraBestiarySetting) {
   });
   const level = levels.length ? levels.reduce((sum, one) => sum + one, 0) / levels.length : 1;
   const menu = spawns && plan ? regionFightMenu(spawns, plan) : marinaraBestiaryMenu(setting, level);
-  return { story, dungeonFight, placeFoes: null, menu: menu.length ? menu : marinaraBestiaryMenu(setting, level) };
+  const note = told && (told.length || holders) ? toldFightPromptText(told) : undefined;
+  return {
+    story,
+    held,
+    dungeonFight,
+    note,
+    placeFoes: null,
+    menu: menu.length ? menu : marinaraBestiaryMenu(setting, level),
+  };
 }
 
 /** The party as Turn-Based takes it into a fight: the active cards, and the player where no card is theirs yet. */
@@ -296,7 +316,7 @@ export const cyaMarinaraRules: CyaRules = {
         cyaStoryBefore(game),
         members.map((one) => one.name),
         settledNames,
-        settled.story ? storyFightPromptText(settled.story, []) : undefined,
+        settled.story ? storyFightPromptText(settled.story, []) : settled.note,
       );
       for (let times = 0; times < 2 && !cast; times++) {
         const asked = await game.ask(db, chatId, prompt);
@@ -396,6 +416,7 @@ export const cyaMarinaraRules: CyaRules = {
     });
     state.data = { ...state.data, mrpg: kept, ...(settled.look ? { look: settled.look } : {}) };
     // The room it is fought in, and the meeting on the road, are this fight's: fought once.
+    await keepFoughtDungeonSite(db, chatId, settled.held);
     await createChatsStorage(db).patchMetadata(
       chatId,
       {

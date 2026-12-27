@@ -1609,8 +1609,19 @@ export function gameDungeonWalkText(map: GameDungeonMap, walk: GameDungeonWalk):
  *  is on. `[map_update: ...]` is the node map's own tag and never one of these. */
 export type GameDungeonTag =
   | { leave: true }
-  /** `people` (and `who`): it is no lair but somebody's home, and that many live there. */
-  | { leave?: false; reveal?: false; kind?: string; name: string; set?: string; people?: number; who?: string }
+  /** `people` (and `who`): it is no lair but somebody's home, and that many live there. `foes` and `boss`: who the story
+   *  says is in it. */
+  | {
+      leave?: false;
+      reveal?: false;
+      kind?: string;
+      name: string;
+      set?: string;
+      people?: number;
+      who?: string;
+      foes?: string;
+      boss?: string;
+    }
   /** `[map: reveal name="..."]`: a site the story keeps closed is opened to the party (no map is opened). */
   | { leave?: false; reveal: true; name: string; found?: GameDungeonFound };
 
@@ -1668,12 +1679,13 @@ export function readGameDungeonTags(text: string): GameDungeonTag[] {
       continue;
     }
     const people = Number(/\d{1,5}/u.exec(value("people")?.replaceAll(",", "") ?? "")?.[0]);
-    const who = value("who");
+    const [who, foes, boss] = [value("who"), value("foes"), value("boss")];
     tags.push({
       name,
       kind: value("kind")?.toLowerCase(),
       set: value("set"),
       ...(people > 0 ? { people, ...(who ? { who } : {}) } : {}),
+      ...(people > 0 ? {} : { ...(foes ? { foes } : {}), ...(boss ? { boss } : {}) }),
     });
   }
   return tags;

@@ -135,7 +135,9 @@ export function rulesetMenuGroups(options: DirectedRulesetOption[] | undefined):
     // A spell's variants (1.769) sit under one button: its own while it is offered, else the first
     // of them (Command, whose plain cast is one of its ways). One Magic Circle, not twelve.
     const found = (options ?? []).filter((option) => {
-      if (option.kind !== kind) return false;
+      // One that helps a friend (steadying the dying) is no contest to whoever looks for it: it stands with Help.
+      const under = option.kind === "contest" && option.targets?.side === "ally" ? "standard" : option.kind;
+      if (under !== kind) return false;
       if (!option.variantOf) return true;
       if (offered.has(option.variantOf) || standsFor.has(option.variantOf)) return false;
       standsFor.add(option.variantOf);

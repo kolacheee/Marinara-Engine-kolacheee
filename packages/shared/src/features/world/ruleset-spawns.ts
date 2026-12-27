@@ -38,6 +38,8 @@ export interface WorldWildCreature {
   label: string;
   tier: string;
   habitats: readonly MarinaraHabitat[] | null;
+  /** What the story calls it, where that is not its own name. */
+  called?: string;
   /** The ruleset's word for what it is (undead, beast), when it has one. */
   type?: string;
   /** One of the ruleset's bosses: legendary resistance, a lair or signature actions. */
@@ -50,7 +52,7 @@ export interface WorldRulesetEncounter {
   band: WorldLevelBand;
   /** The party level, on the ruleset's own scale, the meeting was built for. */
   level: number;
-  foes: Array<{ ref: string; label: string; tier: string }>;
+  foes: Array<{ ref: string; label: string; tier: string; called?: string }>;
 }
 
 /** Most of one kind met at once. */
@@ -150,7 +152,12 @@ export function worldWildCreaturesAt(
 
 /** So many of one creature, as an encounter lists them. */
 export const worldRulesetFoesOf = (pick: WorldWildCreature, count: number): WorldRulesetEncounter["foes"] =>
-  Array.from({ length: count }, () => ({ ref: pick.ref, label: pick.label, tier: pick.tier }));
+  Array.from({ length: count }, () => ({
+    ref: pick.ref,
+    label: pick.label,
+    tier: pick.tier,
+    ...(pick.called ? { called: pick.called } : {}),
+  }));
 
 /**
  * One kind of the creatures given and how many of it, a fight for a party of this level: under the ruleset's
@@ -255,7 +262,10 @@ export function worldRollRulesetFoes(input: {
 /** The foes, grouped, as the Game Master is told them. */
 export function worldRulesetFoeLines(foes: WorldRulesetEncounter["foes"]): string[] {
   const groups = new Map<string, number>();
-  for (const foe of foes) groups.set(foe.label, (groups.get(foe.label) ?? 0) + 1);
+  for (const foe of foes) {
+    const line = foe.called ? `${foe.called} (${foe.label})` : foe.label;
+    groups.set(line, (groups.get(line) ?? 0) + 1);
+  }
   return [...groups].map(([label, count]) => (count > 1 ? `${count} × ${label}` : label));
 }
 
@@ -272,13 +282,15 @@ export function worldRulesetToldLines(foes: WorldRulesetEncounter["foes"]): stri
 /** Names for the fight, one per foe: alike ones lettered (Wolf A, Wolf B). */
 export function worldRulesetFoeNames(foes: WorldRulesetEncounter["foes"]): Array<{ name: string; creature: string }> {
   const counts = new Map<string, number>();
-  for (const foe of foes) counts.set(foe.label, (counts.get(foe.label) ?? 0) + 1);
+  const called = (foe: (typeof foes)[number]) => foe.called ?? foe.label;
+  for (const foe of foes) counts.set(called(foe), (counts.get(called(foe)) ?? 0) + 1);
   const seen = new Map<string, number>();
   return foes.map((foe) => {
-    const nth = (seen.get(foe.label) ?? 0) + 1;
-    seen.set(foe.label, nth);
+    const own = called(foe);
+    const nth = (seen.get(own) ?? 0) + 1;
+    seen.set(own, nth);
     return {
-      name: (counts.get(foe.label) ?? 1) > 1 ? `${foe.label} ${String.fromCharCode(64 + nth)}` : foe.label,
+      name: (counts.get(own) ?? 1) > 1 ? `${own} ${String.fromCharCode(64 + nth)}` : own,
       creature: foe.label,
     };
   });

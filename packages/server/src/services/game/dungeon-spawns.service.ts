@@ -27,6 +27,16 @@ import {
   readMarinaraCardProgression,
   rulesetDungeonCast,
   rulesetSiteLord,
+  rulesetSiteTold,
+  readGameDungeonTags,
+  readToldFoeList,
+  readToldFoes,
+  toldBeside,
+  toldFoeCreature,
+  toldFoeSpokenOf,
+  dungeonPlaceSaid,
+  toldFoeLine,
+  toldFoesAre,
   rulesetDungeonFoes,
   rulesetToldFoes,
   worldHistory,
@@ -63,9 +73,11 @@ import {
   type GameWorld,
   type MarinaraBestiarySetting,
   type MarinaraEncounterFoe,
+  type ToldFoe,
   type WorldRulesetEncounter,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
+import { createChatsStorage } from "../storage/chats.storage.js";
 import { gameRepliesBefore } from "./game-market.service.js";
 import { gameRulesetBestiary, gameRulesetPartySize } from "./region-spawns.service.js";
 import { loadRulesetRegistry, resolveGameRuleset } from "./ruleset-registry.service.js";
@@ -79,6 +91,8 @@ export interface DungeonSiteHere {
   state: GameDungeonSiteState;
   /** Whether `state` is new and not yet kept on the game. */
   fresh: boolean;
+  /** The replies it was made from, while it is. */
+  replies?: readonly string[];
 }
 
 /** The setting whose bestiary a game's dungeons draw from, or null for a game they have none in (a Legacy
@@ -184,6 +198,11 @@ export function dungeonSiteHere(input: {
   const state =
     kept ??
     newDungeonSiteState(input.world, map, input.partyPlace, gamePartyLevel(input.meta), difficulty, input.replies);
+  // Who the story said holds it, of the Engine's own bestiary (a ruleset's own creatures: `dungeonSiteAsTold`).
+  if (!kept && !input.meta.gameRuleset) {
+    const holder = toldFamily(dungeonToldTag(input.replies ?? [], map.name).foes, setting, state.band);
+    if (holder) state.holder = holder;
+  }
   const site = dungeonSiteFor({
     setId: map.set,
     name: map.name,
@@ -192,9 +211,61 @@ export function dungeonSiteHere(input: {
     ...(state.fate ? { fate: state.fate } : {}),
     seed: map.siteSeed ?? map.seed,
     ...(map.site?.undead ? { undead: true } : {}),
+    ...(state.holder && !input.meta.gameRuleset ? { holder: state.holder } : {}),
   });
   if (!site) return null;
-  return { key, map, setting, site, areas: dungeonAreas(map, site, setting), state, fresh: !kept };
+  return {
+    key,
+    map,
+    setting,
+    site,
+    areas: dungeonAreas(map, site, setting),
+    state,
+    fresh: !kept,
+    replies: input.replies,
+  };
+}
+
+/** Who the story says is in a place: the names of the last `[map: ...]` tag that opened it, else whoever it keeps
+ *  speaking of beside the place's name. */
+function dungeonToldTag(replies: readonly string[], name: string): { foes?: string; boss?: string } {
+  const key = name.trim().toLowerCase();
+  const tag = replies
+    .flatMap((reply) => (/\[map:/iu.test(reply) ? readGameDungeonTags(reply) : []))
+    .flatMap((one) =>
+      !one.leave && !one.reveal && one.name.toLowerCase() === key && (one.foes || one.boss) ? [one] : [],
+    )
+    .at(-1);
+  if (tag?.foes) return tag;
+  const place = dungeonPlaceSaid(name);
+  const spoken = place && toldFoeSpokenOf(replies.map((reply) => toldBeside(reply, place)).join("\n"));
+  return { ...(tag?.boss ? { boss: tag.boss } : {}), ...(spoken ? { foes: spoken } : {}) };
+}
+
+/** The family the first of the names told is, of those living at the band. */
+function toldFamily(
+  foes: string | undefined,
+  setting: MarinaraBestiarySetting,
+  band: GameDungeonSiteState["band"],
+): string | undefined {
+  if (!foes) return undefined;
+  const level = Math.round((band.low + band.high) / 2);
+  const living = marinaraBestiaryFor(setting, level).flatMap((family) =>
+    family.role === "leader"
+      ? []
+      : [
+          {
+            id: family.id,
+            label: marinaraEnemyName(family, setting, level) ?? family.id,
+            type: `${family.id} ${family.summary}`,
+          },
+        ],
+  );
+  for (const { name } of readToldFoeList(foes)) {
+    const one = toldFoeCreature(name, living);
+    if (one) return one.id;
+  }
+  return undefined;
 }
 
 /** The foes in the area the party stands in now, and which area it is; none in a passage. */
@@ -215,6 +286,8 @@ function dungeonFoesIn(here: DungeonSiteHere, number: number, today: number) {
 /** Whoever a fight on the map the party is on would be with: the foes that reached the party, else those who hold the
  *  area it stands in, else those placed by hand close by. */
 export interface DungeonHeld {
+  /** They reached the party on the map: the fight is with them whatever the story says. */
+  met?: true;
   /** What the game calls the place. */
   name: string;
   setting: MarinaraBestiarySetting | null;
@@ -256,6 +329,7 @@ export function dungeonHeldHere(input: Parameters<typeof dungeonSiteHere>[0]): D
       name: map.name,
       setting: site.setting,
       foes: held.foes,
+      ...(met === `a${held.area.area}` ? { met: true as const } : {}),
       fight: { key: site.key, area: held.area.area },
       area: { site, area: held.area },
     };
@@ -270,6 +344,52 @@ export function dungeonHeldHere(input: Parameters<typeof dungeonSiteHere>[0]): D
     )
     .sort((a, b) => a.far - b.far)[0];
   return near ? byHand(near.foe) : null;
+}
+
+/**
+ * Who the story says a fight on the map is with, where that is somebody else than who holds the spot: the names of the
+ * `[foes: ...]` tag of the reply that began it. Empty with nobody named; null where the map's own foes fight (they
+ * reached the party, were placed by hand, or are the ones named).
+ */
+export function dungeonFightAsTold(
+  held: DungeonHeld | null,
+  reply: string | undefined,
+  /** The names a ruleset has for those who hold it. */
+  names?: string,
+): ToldFoe[] | null {
+  const told = readToldFoes(reply ?? "");
+  if (!held) return told;
+  if (held.met || held.placed) return null;
+  const known = names ?? (held.setting ? dungeonRosterWords(held.foes, held.setting) : "");
+  if (told.length) return toldFoesAre(told, known) ? null : told;
+  // A place the Game Master was never told the holders of: it wrote the scene without knowing them.
+  return held.area?.site.fresh ? [] : null;
+}
+
+/** What a fight set up from the story's own words is told of who it is with. */
+export function toldFightPromptText(told: readonly ToldFoe[], held?: string): string {
+  if (told.length)
+    return `The story names who this fight is with: ${toldFoeLine(told)}. The enemies are exactly these, in these numbers and under these names, each with the listed creature closest to what the story shows them to be. Add nobody and leave nobody out.`;
+  return `The enemies are those the story's last page has the party face, under the names it gives them, each with the listed creature closest to what it shows them to be.${held ? ` Only if it shows nobody: ${held}.` : ""}`;
+}
+
+/** Keeps the state of a site a fight begins in, so that winning it can clear the area. (Sonnet D&D playtest,
+ *  2026-12-27: fought before the Game Master's next page, it was forgotten, and the dead foe stood there again.) */
+export async function keepFoughtDungeonSite(
+  db: DB,
+  chatId: string,
+  held: DungeonHeld | null | undefined,
+): Promise<void> {
+  const site = held?.area?.site;
+  if (!site?.fresh) return;
+  await createChatsStorage(db).patchMetadata(
+    chatId,
+    (stored) => {
+      const sites = gameDungeonSitesFromMetadata(stored);
+      return { gameDungeonSites: sites[site.key] ? sites : gameDungeonSitesWith(sites, site.key, site.state) };
+    },
+    { touchUpdatedAt: false },
+  );
 }
 
 /** The level of a placed foe whose maker names none: the middle of what the land there holds. */
@@ -368,7 +488,10 @@ export async function dungeonFoeMarks(input: Parameters<typeof dungeonSiteHere>[
   const moves = gameDungeonFoeMoves(meta, map);
   const rules = site ? await rulesetDungeon(meta, site) : null;
   const drawn = (foes: WorldRulesetEncounter["foes"]) =>
-    foes.map((foe) => ({ name: foe.label, ...(foe.ref ? { creature: foe.ref.split("/").at(-1)! } : {}) }));
+    foes.map((foe) => ({
+      name: foe.called ?? foe.label,
+      ...(foe.ref ? { creature: foe.ref.split("/").at(-1)! } : {}),
+    }));
   const ours = (foes: readonly MarinaraEncounterFoe[], setting: MarinaraBestiarySetting) =>
     foes.map((foe) => {
       const family = marinaraEnemyFamily(foe.familyId);
@@ -501,10 +624,12 @@ export async function dungeonSiteAsTold(
   replies: readonly string[],
 ): Promise<GameDungeonSiteState> {
   const bestiary = await gameRulesetBestiary(meta);
+  if (!bestiary?.creatures.length) return here.state;
+  const source = rulesetDungeonSource(meta, bestiary);
+  const told = rulesetSiteTold(source, here.site, dungeonToldTag(replies, here.map.name));
   const lord =
-    bestiary?.creatures.length &&
-    rulesetSiteLord(rulesetDungeonSource(meta, bestiary), here.site, here.map.name, replies);
-  return lord ? { ...here.state, lord } : here.state;
+    told.lord ?? (told.called?.lord ? undefined : rulesetSiteLord(source, here.site, here.map.name, replies));
+  return { ...here.state, ...told, ...(lord ? { lord } : {}) };
 }
 
 /** The ruleset's own creatures for the site the party is in; null for a game on no ruleset. */
@@ -516,10 +641,11 @@ export async function rulesetDungeon(
   if (!bestiary) return null;
   const source = rulesetDungeonSource(meta, bestiary);
   const seed = here.map.siteSeed ?? here.map.seed;
-  const cast = rulesetDungeonCast(source, here.site, seed, here.state.lord);
+  if (here.fresh && here.replies) here.state = await dungeonSiteAsTold(meta, here, here.replies);
+  const cast = rulesetDungeonCast(source, here.site, seed, here.state);
   if (cast)
     return {
-      holder: cast.holder.label,
+      holder: cast.holder.called ? `${cast.holder.called} (${cast.holder.label})` : cast.holder.label,
       told: false,
       foes: (area, foes) => rulesetDungeonFoes(source, cast, here.site, area, foes, seed),
     };

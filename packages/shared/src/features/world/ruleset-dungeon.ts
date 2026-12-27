@@ -14,6 +14,7 @@ import {
   type DungeonArea,
   type DungeonSite,
   type DungeonSiteOrigin,
+  type GameDungeonSiteState,
 } from "./dungeon-spawns.js";
 import {
   worldRulesetFoesOf,
@@ -22,6 +23,7 @@ import {
   type WorldRulesetEncounter,
   type WorldWildCreature,
 } from "./ruleset-spawns.js";
+import { readToldFoeList, toldBeside, toldFoeCreature, toldFoeOne } from "./told-foes.js";
 
 /** The kinds of creature (by the words rulesets file them under) a place is held by before any other. */
 const ORIGIN_TYPES: Partial<Record<DungeonSiteOrigin, RegExp>> = {
@@ -48,13 +50,16 @@ export interface RulesetDungeonCast {
   squatters: WorldWildCreature[];
 }
 
+/** What the story said of who is in a site before the party went in (kept on the site's state). */
+export type RulesetSiteTold = Pick<GameDungeonSiteState, "holder" | "lord" | "called">;
+
 /** The site's creatures, the same every time it is asked. Null when nothing of the bestiary can be weighed. */
 export function rulesetDungeonCast(
   source: RulesetDungeonSource,
   site: DungeonSite,
   seed: string | number,
-  /** Who the story says is in the heart, by its ref. */
-  lord?: string,
+  /** Who the story says is there. */
+  told: RulesetSiteTold = {},
 ): RulesetDungeonCast | null {
   const { definition } = source;
   const tiers = definition.combat?.threat?.tiers ?? [];
@@ -82,15 +87,19 @@ export function rulesetDungeonCast(
   const middle = Math.round((site.band.low + site.band.high) / 2);
   const fitting = ORIGIN_TYPES[site.origin];
   const kin = fitting ? roaming.filter((one) => fitting.test(one.type ?? (byThreat ? one.label : ""))) : [];
-  const holder = draw(kin.length ? kin : roaming, middle) ?? roaming[0]!;
+  const drawn = draw(kin.length ? kin : roaming, middle) ?? roaming[0]!;
+  const named = (one: WorldWildCreature, called?: string) =>
+    called && called.toLowerCase() !== one.label.toLowerCase() ? { ...one, called } : one;
+  const holder = named(known.find((one) => one.ref === told.holder) ?? drawn, told.holder && told.called?.holder);
   // The one in the heart: the strongest of the holder's kind a party of the place's deepest level can meet.
   const like = living.filter((one) => rung(one) > rung(holder) && (!holder.type || one.type === holder.type));
-  const leader =
-    known.find((one) => one.ref === lord) ??
+  const chief =
+    known.find((one) => one.ref === told.lord) ??
     like
       .filter((one) => rulesetFits(source, one, worldWildLevel(definition, site.band.high)))
       .sort((a, b) => rung(b) - rung(a) || (a.ref < b.ref ? -1 : 1))[0] ??
     holder;
+  const leader = named(chief, told.called?.lord);
   const others = roaming.filter((one) => one.ref !== holder.ref);
   const squatters: WorldWildCreature[] = [];
   for (let turn = 0; turn < 2; turn++) {
@@ -107,6 +116,15 @@ export function rulesetDungeonCast(
 const COMMON_PLACE_WORDS =
   /^(?:the|old|new|great|little|upper|lower|north|south|east|west|under|crypt|barrow|barrows|tomb|tombs|temple|shrine|keep|castle|tower|manor|house|hall|mine|mines|cave|caves|cavern|caverns|ruin|ruins|ruined|catacomb|catacombs|grave|graves|chapel|abbey|fort|hill|hills|well|road)$/iu;
 
+const escaped = (words: string) => words.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+
+/** A place's name as a story says it: whole, or by a word of its own. */
+export function dungeonPlaceSaid(name: string): RegExp | null {
+  const own = name.split(/[^\p{L}'’]+/u).filter((word) => word.length > 3 && !COMMON_PLACE_WORDS.test(word));
+  const whole = name.trim().replace(/^the\s+/iu, "");
+  return whole ? new RegExp(`(?<!\\p{L})(?:${[whole, ...own].map(escaped).join("|")})(?!\\p{L})`, "iu") : null;
+}
+
 /** How often the story must have named a creature beside the place for it to be the one there. */
 const LORD_TOLD = 2;
 
@@ -121,21 +139,14 @@ export function rulesetSiteLord(
   name: string,
   told: readonly string[],
 ): string | undefined {
-  const own = name.split(/[^\p{L}'’]+/u).filter((word) => word.length > 3 && !COMMON_PLACE_WORDS.test(word));
-  const escaped = (words: string) => words.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
-  const whole = name.trim().replace(/^the\s+/iu, "");
-  if (!whole) return undefined;
-  const place = new RegExp(`(?<!\\p{L})(?:${[whole, ...own].map(escaped).join("|")})(?!\\p{L})`, "iu");
+  const place = dungeonPlaceSaid(name);
+  if (!place) return undefined;
   const counts = new Map<WorldWildCreature, number>();
   const named = source.creatures
     .filter((one) => one.label.length > 2)
     .map((one) => ({ one, says: new RegExp(`(?<!\\p{L})${escaped(one.label)}(?:e?s)?(?!\\p{L})`, "giu") }));
   for (const reply of told) {
-    const sentences = reply.split(/(?<=[.!?\]])\s+|\n+/u);
-    const near = sentences.filter((_, at) =>
-      [sentences[at - 1], sentences[at], sentences[at + 1]].some((one) => one && place.test(one)),
-    );
-    const text = near.join("\n");
+    const text = toldBeside(reply, place);
     if (!text) continue;
     for (const { one, says } of named) {
       const times = [...text.matchAll(says)].length;
@@ -148,6 +159,34 @@ export function rulesetSiteLord(
         times >= LORD_TOLD && rulesetFits(source, one, worldWildLevel(source.definition, site.band.high + 3)),
     )
     .sort(([a, x], [b, y]) => y - x || b.label.length - a.label.length || (a.ref < b.ref ? -1 : 1))[0]?.[0].ref;
+}
+
+/**
+ * Who a `[map: ...]` tag said is in the place it opens (`foes="raiders, salted dead" boss="Vance the Red"`), as creatures
+ * of the bestiary: the first it names holds it, the boss leads it. Only what a party of the place's level can meet.
+ */
+export function rulesetSiteTold(
+  source: RulesetDungeonSource,
+  site: DungeonSite,
+  tag: { foes?: string; boss?: string },
+): RulesetSiteTold {
+  const within = (over: number) =>
+    source.creatures.filter((one) =>
+      rulesetFits(source, one, worldWildLevel(source.definition, site.band.high + over)),
+    );
+  const common = tag.foes ? within(0).filter((one) => !one.boss) : [];
+  const [held] = readToldFoeList(tag.foes ?? "").flatMap(({ name }) => {
+    const one = toldFoeCreature(name, common);
+    return one ? [{ one, name: toldFoeOne(name) }] : [];
+  });
+  const boss = tag.boss?.replace(/^the\s+/iu, "").trim();
+  const lord = boss ? toldFoeCreature(boss, within(3)) : undefined;
+  const called = { ...(held ? { holder: held.name } : {}), ...(boss ? { lord: boss } : {}) };
+  return {
+    ...(held ? { holder: held.one.ref } : {}),
+    ...(lord ? { lord: lord.ref } : {}),
+    ...(held || boss ? { called } : {}),
+  };
 }
 
 /** Whether a creature alone is a fight a party of this level can be asked to have. */

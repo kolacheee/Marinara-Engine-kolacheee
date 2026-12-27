@@ -1,0 +1,196 @@
+// ──────────────────────────────────────────────
+// The foes the story named. The Game Master ends a reply that starts a fight with `[foes: 3 raiders; Vance the
+// Red]` before `[state: combat]`: who comes at the party, as told. The fight is set up from that, so that it is with
+// those and nobody else. (Twelve Sonnet playtests, 2026-12-27: with nobody named, three raiders of the story were
+// fought as a necromancer, a wight as a skeleton, hooded men as town guards.)
+// ──────────────────────────────────────────────
+
+/** One name of the tag, and how many of it: undefined where the story gives no number. */
+export interface ToldFoe {
+  name: string;
+  count?: number;
+}
+
+/** Most foes one fight is told with. */
+export const TOLD_FOES_MAX = 8;
+
+const NUMBERS = ["one", "two", "three", "four", "five", "six", "seven", "eight"];
+
+/** Words of a name that say nothing of who it is. */
+const EMPTY_WORDS =
+  /^(?:the|and|with|from|his|her|their|its|old|young|big|small|large|other|another|more|first|second|third|last|armed|wounded|hungry|angry|lone|leader|of)$/u;
+
+/** One word without its plural. */
+function singular(word: string): string {
+  if (/(?:ss|us|is)$/iu.test(word) || word.length < 4) return word;
+  if (/ves$/iu.test(word)) return word.replace(/ves$/iu, "f");
+  if (/men$/iu.test(word)) return word.replace(/men$/iu, "man");
+  if (/ies$/iu.test(word)) return word.replace(/ies$/iu, "y");
+  if (/(?:ch|sh|x|ss)es$/iu.test(word)) return word.slice(0, -2);
+  return word.replace(/s$/iu, "");
+}
+
+/** One of those a name speaks of: "salt raiders" is "salt raider". */
+export const toldFoeOne = (name: string): string => name.replace(/\p{L}+$/u, singular);
+
+/** What a name says of who it is: "the salted dead" is `salted`, `dead`. */
+function toldFoeWords(name: string): string[] {
+  return name
+    .toLowerCase()
+    .split(/[^\p{L}]+/u)
+    .filter((word) => word.length > 2 && !EMPTY_WORDS.test(word))
+    .map(singular);
+}
+
+/** The names of the last `[foes: ...]` tag of a reply. A tag left open, or one naming nobody, names none. */
+export function readToldFoes(text: string): ToldFoe[] {
+  const open = text.toLowerCase().lastIndexOf("[foes:");
+  const close = open < 0 ? -1 : text.indexOf("]", open);
+  if (close < 0) return [];
+  return readToldFoeList(text.slice(open + 6, close));
+}
+
+/** "3 raiders; Vance the Red", split by semicolons, else by commas. */
+export function readToldFoeList(list: string): ToldFoe[] {
+  const body = list.slice(0, 400);
+  const out: ToldFoe[] = [];
+  let left = TOLD_FOES_MAX;
+  for (const part of body.split(body.includes(";") ? ";" : ",")) {
+    const said = part
+      .replace(/["\p{Cc}\s]+/gu, " ")
+      .trim()
+      .slice(0, 80);
+    const read = /^(?:(\d{1,3})\s*(?:x|×)?\s+|(one|two|three|four|five|six|seven|eight|an?)\s+)?(.+)$/iu.exec(said);
+    if (!read || left <= 0) continue;
+    const word = read[2]?.toLowerCase();
+    const count = read[1] ? Number(read[1]) : word ? Math.max(1, NUMBERS.indexOf(word) + 1) : undefined;
+    const name = read[3]!.replace(/^the\s+/iu, "").trim();
+    if (!/\p{L}/u.test(name) || count === 0) continue;
+    const many = count === undefined ? undefined : Math.min(count, left);
+    out.push({ name, ...(many ? { count: many } : {}) });
+    left -= many ?? 1;
+  }
+  return out;
+}
+
+/** "3 × raiders, Vance the Red". */
+export const toldFoeLine = (foes: readonly ToldFoe[]): string =>
+  foes.map(({ name, count }) => (count && count > 1 ? `${count} × ${name}` : name)).join(", ");
+
+/** Whether those the story named are the ones the place holds anyway, by the words they are listed in. */
+export function toldFoesAre(foes: readonly ToldFoe[], held: string): boolean {
+  const known = new Set(toldFoeWords(held));
+  return foes.length > 0 && foes.every((foe) => toldFoeWords(foe.name).some((word) => known.has(word)));
+}
+
+/**
+ * The enemies a fight was written with, as the story named them: each name as often as it says, nobody added and
+ * nobody left out. One the setup wrote under that name is kept as written, one it forgot is made after its like.
+ */
+export function toldFoeEnemies(
+  foes: readonly ToldFoe[],
+  written: readonly Record<string, unknown>[],
+): Array<Record<string, unknown>> {
+  if (!written.length || !foes.length) return [...written];
+  const left = new Set(written);
+  const match = (foe: ToldFoe, one: Record<string, unknown>) => {
+    const words = toldFoeWords(foe.name);
+    const own = toldFoeWords(`${String(one.name ?? "")} ${String(one.creature ?? "")}`);
+    return words.filter((word) => own.includes(word)).length;
+  };
+  const named = foes.map((foe) => {
+    const like = [...left].filter((one) => match(foe, one) > 0).sort((a, b) => match(foe, b) - match(foe, a));
+    const mine = like.slice(0, foe.count ?? like.length);
+    for (const one of mine) left.delete(one);
+    return { foe, mine };
+  });
+  return named
+    .flatMap(({ foe, mine }) => {
+      const count = foe.count ?? Math.max(1, mine.length);
+      const single = count > 1 ? toldFoeOne(foe.name) : foe.name;
+      const taken = new Set(mine.map((one) => String(one.name ?? "").toLowerCase()));
+      const all = [...mine];
+      while (all.length < count) {
+        const spare = [...left][0];
+        if (!mine.length && spare) left.delete(spare);
+        const from = mine[0] ?? spare ?? written[0]!;
+        const letter = [..."ABCDEFGH"].find((one) => !taken.has(`${single} ${one}`.toLowerCase())) ?? "";
+        const name = count > 1 ? `${single} ${letter}`.trim() : single;
+        taken.add(name.toLowerCase());
+        const { id: _id, ...rest } = from;
+        all.push({ ...rest, name });
+      }
+      return all;
+    })
+    .slice(0, TOLD_FOES_MAX);
+}
+
+/** What the story may call a creature, and the words bestiaries have for it. */
+const LIKE: ReadonlyArray<readonly [RegExp, RegExp]> = [
+  [
+    /^(?:dead|corpse|drowned|risen|undead|body|bone|revenant|cadaver)$/u,
+    /undead|zombie|skeleton|ghoul|wight|corpse|\bdead\b/iu,
+  ],
+  [
+    /^(?:raider|bandit|brigand|robber|outlaw|pirate|smuggler|thug|marauder|highwayman|reaver|gang|ganger|gunman)$/u,
+    /bandit|raider|brigand|thug|outlaw|pirate|robber|gang|marauder/iu,
+  ],
+  [/^(?:cultist|priest|zealot|acolyte|fanatic|worshipper)$/u, /cult|priest|acolyte|zealot|fanatic/iu],
+  [/^(?:guard|soldier|watchman|sentry|mercenary|warrior|knight)$/u, /guard|soldier|mercenary|warrior|veteran|knight/iu],
+  [/^(?:wolf|hound|dog|jackal)$/u, /wolf|hound|\bdog\b|jackal/iu],
+  [/^(?:rat|vermin)$/u, /\brats?\b|vermin/iu],
+  [/^(?:spider|crawler)$/u, /spider/iu],
+  [/^(?:ghost|spirit|shade|phantom|spectre|specter|haunt)$/u, /ghost|spirit|shade|shadow|spect|wraith|phantom/iu],
+  [/^(?:wizard|witch|sorcerer|necromancer|mage|warlock)$/u, /mage|wizard|witch|sorcer|necromancer|warlock/iu],
+];
+
+/**
+ * The creature of a list that a name of the story's means: the one called that, else the one sharing its words (its
+ * last word first: a "salt wight" is a wight), else one of the like. Undefined where none is.
+ */
+export function toldFoeCreature<T extends { label: string; type?: string }>(
+  name: string,
+  creatures: readonly T[],
+): T | undefined {
+  const words = toldFoeWords(name);
+  if (!words.length) return undefined;
+  const own = creatures.map((one) => ({ one, words: toldFoeWords(one.label) }));
+  const whole = own.find((each) => each.words.join(" ") === words.join(" "));
+  if (whole) return whole.one;
+  for (const word of [...words].reverse()) {
+    const called = own.filter((each) => each.words.includes(word)).sort((a, b) => a.words.length - b.words.length)[0];
+    if (called) return called.one;
+    const like = LIKE.find(([said]) => said.test(word))?.[1];
+    const near =
+      like && (creatures.find((one) => like.test(one.label)) ?? creatures.find((one) => like.test(one.type ?? "")));
+    if (near) return near;
+  }
+  return undefined;
+}
+
+/** Of those words, the ones a story also has for people and things that are nobody's foe. */
+const NO_FOE =
+  /^(?:body|bone|priest|acolyte|guard|soldier|watchman|sentry|mercenary|warrior|knight|dog|spirit|witch|mage|wizard)$/u;
+
+/** How often a story must speak of them beside a place for them to be in it. */
+const TOLD_TWICE = 2;
+
+/** Who a story keeps speaking of ("the raiders in the crypt"), where it names nobody in a tag: the word it uses most. */
+export function toldFoeSpokenOf(text: string): string | undefined {
+  const counts = new Map<string, number>();
+  for (const said of text.toLowerCase().split(/[^\p{L}]+/u)) {
+    const word = singular(said);
+    if (NO_FOE.test(word) || !LIKE.some(([one]) => one.test(word))) continue;
+    counts.set(word, (counts.get(word) ?? 0) + 1);
+  }
+  const [most] = [...counts].sort(([, a], [, b]) => b - a);
+  return most && most[1] >= TOLD_TWICE ? most[0] : undefined;
+}
+
+/** The sentences of a story that speak of a place, each with the one before and after it. */
+export function toldBeside(text: string, place: RegExp): string {
+  const sentences = text.split(/(?<=[.!?\]])\s+|\n+/u);
+  return sentences
+    .filter((_, at) => [sentences[at - 1], sentences[at], sentences[at + 1]].some((one) => one && place.test(one)))
+    .join("\n");
+}
