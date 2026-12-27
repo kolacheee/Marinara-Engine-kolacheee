@@ -31,7 +31,7 @@ import {
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
-import { rulesetSheetAttacks } from "./ruleset-attack-check.service.js";
+import { rulesetAttackDice, rulesetSheetAttacks } from "./ruleset-attack-check.service.js";
 import { createCombatDirector } from "./combat-director.service.js";
 import { loadBestiary, loadFightCatalogs } from "./combat-director-catalogs.js";
 import { gameRulesetBestiary } from "./region-spawns.service.js";
@@ -327,7 +327,7 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
       );
     }
     const defense =
-      definition.resolution.kind === "dice-sum"
+      rulesetAttackDice(definition) === "over"
         ? encounter.combatants.find((one) => one.id === of.id)?.defense
         : undefined;
     return listed(of, moves, defense);
@@ -337,20 +337,33 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
 /** How the party's attacks are rolled in the story, and with what. Empty for a ruleset whose attacks are no such roll. */
 export function narratedPartyAttacksText(party: Pick<NarratedParty, "definition" | "cards" | "live">): string {
   const live = Object.fromEntries(Object.entries(party.live ?? {}).map(([name, one]) => [nameKey(name), one]));
+  const under = rulesetAttackDice(party.definition) === "under";
   const lines = party.cards.flatMap((card) => {
     const read = rulesetSheetAttacks(party.definition, { ...card, live: live[nameKey(card.name)] });
     if (!read?.attacks.length) return [];
     const each = read.attacks
       .slice(0, 5)
-      .map((one) => `${one.label} (${one.toHit < 0 ? "" : "+"}${one.toHit} to hit, ${one.damage} damage)`);
-    return [`- ${card.name}: defense ${read.defense}; ${each.join("; ")}.`];
+      .map((one) =>
+        under
+          ? `${one.label} (hits on ${one.toHit} or less, ${one.damage} damage)`
+          : `${one.label} (${one.toHit < 0 ? "" : "+"}${one.toHit} to hit, ${one.damage} damage)`,
+      );
+    return [`- ${card.name}: ${under ? "" : `defense ${read.defense}; `}${each.join("; ")}.`];
   });
   if (!lines.length) return "";
   return [
-    'THE PARTY\'S ATTACKS. Roll an attack as a check named after the weapon, against the foe\'s defense: [skill_check: skill="the weapon" dc="the foe\'s defense" who="the attacker"]. The Engine adds the bonus to hit by itself. A hit does the weapon\'s damage.',
+    under
+      ? 'THE PARTY\'S ATTACKS. Roll an attack as a check named after the weapon: [skill_check: skill="the weapon" dc="0" who="the attacker"], with a dc below 0 where the shot or blow is harder. The Engine knows the number to roll. A hit does the weapon\'s damage unless the foe dodges, parries or blocks it.'
+      : 'THE PARTY\'S ATTACKS. Roll an attack as a check named after the weapon, against the foe\'s defense: [skill_check: skill="the weapon" dc="the foe\'s defense" who="the attacker"]. The Engine adds the bonus to hit by itself. A hit does the weapon\'s damage.',
     ...lines,
   ].join("\n");
 }
+
+/** The defense of the first foe the list above names one for: what an attack is rolled against whose tag wrote none. */
+export const narratedFoeDefense = (told: string | undefined): number | undefined => {
+  const found = /^- .*?, defense (\d+): /mu.exec(told ?? "")?.[1];
+  return found && Number(found) > 0 ? Number(found) : undefined;
+};
 
 /**
  * How a wound told in a Narrated fight reaches the sheet, in this ruleset's own command. (Sonnet V20 playtest, 2026-12-27:

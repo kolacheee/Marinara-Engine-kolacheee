@@ -418,7 +418,11 @@ function readSymbolRecord(values: Map<string, string>) {
  * roll: only `isEngineRollableSkillCheckTag` says whether the engine implements
  * the system the tag names.
  */
-export function parseSkillCheckTagBody(body: string): SkillCheckTag | null {
+export function parseSkillCheckTagBody(
+  body: string,
+  /** `bare`: also reads an ask that names no difficulty at all, for a caller that fills in the ruleset's own. */
+  { bare = false }: { bare?: boolean } = {},
+): SkillCheckTag | null {
   // `key = "value"` with any amount of space — a newline included — around the
   // `=`, because the spacing decides nothing about what the GM meant and it must
   // not decide which attributes the tag is read as carrying. A tag whose `dice=`
@@ -460,7 +464,7 @@ export function parseSkillCheckTagBody(body: string): SkillCheckTag | null {
   const pushAsk = values.get("push")?.trim().toLowerCase() === "true";
   // Nor may one somebody rolls against (1.885): their roll is the difficulty.
   const opposed = values.get("opposed")?.trim().slice(0, 160);
-  if (!skill || (Number.isNaN(dc) && !difficulty && !pushAsk && !opposed)) return null;
+  if (!skill || (Number.isNaN(dc) && !difficulty && !pushAsk && !opposed && !bare)) return null;
 
   const tag: SkillCheckTag = { skill, ...(Number.isNaN(dc) ? {} : { dc }), ...(difficulty ? { difficulty } : {}) };
   const modeValue = values.get("mode")?.trim().toLowerCase();

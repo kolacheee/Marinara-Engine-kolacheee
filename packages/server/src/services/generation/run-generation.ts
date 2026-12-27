@@ -1,6 +1,6 @@
 // One generation from the request to its last event (#10605): the chat's checks, the prompt, the agents, the reply
 // and the work after it. routes/generate.routes.ts registers the routes and passes in the registries it shares.
-import { narratedFoesText } from "../game/narrated-foes.service.js";
+import { narratedFoeDefense, narratedFoesText } from "../game/narrated-foes.service.js";
 import {
   wakenMarinaraParty,
   applyMarinaraMendTags,
@@ -1204,6 +1204,7 @@ import {
   checkIssuedD20s,
   checkRecordsAsHistoryNotes,
   loadSkillCheckModifierContext,
+  type SkillCheckModifierContext,
   playerSubmittedD20Faces,
   submittedRoomTurn,
   resolveSkillCheckTagsInContent,
@@ -3738,6 +3739,13 @@ export function createGenerationRunner(
       // fight and the inventory window do), so that card's own bag is the player's.
       let gameStandIn: string | undefined;
       let turnRulesetCatalogs: RulesetCatalogEntriesById | undefined;
+      // The defense of the foe a told fight is against, as the prompt lists it, for an attack that names none.
+      let toldFoeDefense: number | undefined;
+      const withFoeDefense = async (load: Promise<SkillCheckModifierContext>) => {
+        const context = await load;
+        if (context.ruleset && toldFoeDefense !== undefined) context.ruleset.foeDefense = toldFoeDefense;
+        return context;
+      };
       // The prompt and commands share one snapshot, including an older reply being continued.
       let turnStartSnapshotPromise: typeof selectedGameStateSnapshotPromise | null = null;
       const turnStartRulesetSnapshot = () => {
@@ -6840,6 +6848,7 @@ export function createGenerationRunner(
               (await promptRepliesAll()).all,
               parseStoredRulesetLive((await turnStartRulesetSnapshot())?.rulesetLive),
             );
+          toldFoeDefense = narratedFoeDefense(gmCtx.foesLikely);
           gmCtx.calendar = await gameCalendarNotes(db, input.chatId, chatMeta);
           const gmReminderArgs: Parameters<typeof buildGmFormatReminder>[0] = {
             sceneState: buildGmSceneState(gmCtx),
@@ -11823,6 +11832,7 @@ export function createGenerationRunner(
                   chatId: input.chatId,
                   playerD20s,
                   roomD20s: roomTurn?.byName,
+                  loadModifierContext: () => withFoeDefense(loadSkillCheckModifierContext(db, input.chatId)),
                 })
               : null;
           if (gameChanceSession) {
@@ -11922,13 +11932,15 @@ export function createGenerationRunner(
             const dicePoolSession = await ensureGameDicePoolSession();
             const rolled = await resolveSkillCheckTagsInContent(fullResponse, {
               loadContext: async () =>
-                loadSkillCheckModifierContext(
-                  db,
-                  input.chatId,
-                  gameChanceSession?.spentLive
-                    ? { ...(await turnStartRulesetLive()), ...gameChanceSession.spentLive }
-                    : await turnStartRulesetLive(),
-                  input.regenerateMessageId,
+                withFoeDefense(
+                  loadSkillCheckModifierContext(
+                    db,
+                    input.chatId,
+                    gameChanceSession?.spentLive
+                      ? { ...(await turnStartRulesetLive()), ...gameChanceSession.spentLive }
+                      : await turnStartRulesetLive(),
+                    input.regenerateMessageId,
+                  ),
                 ),
               chatId: input.chatId,
               // A pushed roll (1.826) starts from the record in the reply before this one.

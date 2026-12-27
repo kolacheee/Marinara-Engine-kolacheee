@@ -7,11 +7,11 @@ import {
 } from "../../../packages/shared/src/index.js";
 import { fiveEText } from "../fixtures/ruleset-harness.js";
 
-const { buildSkillCheckRulesetContext, rulesetCheckModifierFor } =
+const { buildSkillCheckRulesetContext, resolveSkillCheckWithContext, rulesetCheckModifierFor } =
   await import("../../../packages/server/src/services/game/skill-check-resolution.service.js");
 const { rulesetAttackNamed, rulesetSheetAttacks } =
   await import("../../../packages/server/src/services/game/ruleset-attack-check.service.js");
-const { narratedPartyAttacksText } =
+const { narratedFoeDefense, narratedPartyAttacksText } =
   await import("../../../packages/server/src/services/game/narrated-foes.service.js");
 
 const parsed = parseRulesetDefinition(JSON.parse(fiveEText));
@@ -50,5 +50,57 @@ assert.equal(rulesetCheckModifierFor(context, "Longbow attack", "A stranger"), 0
 
 const told = narratedPartyAttacksText({ definition, cards: [{ name: "Tamsin", build }], live: null });
 assert.match(told, /Tamsin: defense 14; Longbow \(\+5 to hit, 1d8\+3 piercing damage\)/u);
+
+// Checks rolled at or under the sheet's own number, attacks added up against a defense (Old-School Essentials): the story's
+// attack rolls the attack dice, against the number its tag wrote, the foe's defense or a usual one.
+const under = {
+  ...definition,
+  resolution: {
+    ...definition.resolution,
+    kind: "roll-against",
+    dice: { count: 1, sides: 20 },
+    against: "at-most",
+    difficultyLadder: [{ label: "Standard", dc: 0 }],
+  },
+  combat: { ...definition.combat, attackRoll: { dice: { count: 1, sides: 20 } } },
+} as unknown as typeof definition;
+const old = { ruleset: buildSkillCheckRulesetContext(under, [ranger, blank], ranger) } as never as Parameters<
+  typeof resolveSkillCheckWithContext
+>[0];
+const shoot = (extra: object, face: number) =>
+  resolveSkillCheckWithContext(old, { skill: "Longbow", ...extra } as never, () => face);
+assert.deepEqual([shoot({}, 6).success, shoot({}, 7).success], [false, true], "a usual defense of 12");
+old.ruleset!.foeDefense = 15;
+assert.deepEqual([shoot({}, 9).success, shoot({}, 10).success], [false, true], "the foe's own defense");
+assert.equal(
+  shoot({ skill: "Attack", withAbility: "Strength" }, 18).success,
+  true,
+  "high is good, whatever ability is named",
+);
+assert.deepEqual([shoot({ dc: 18 }, 12).success, shoot({ dc: 18 }, 13).success], [false, true]);
+// An ability stays a check of that ability, where low is good.
+assert.equal(shoot({ skill: "Dexterity", dc: 0 }, 20).success, false);
+assert.match(
+  narratedPartyAttacksText({ definition: under, cards: [{ name: "Tamsin", build }], live: null }),
+  /to hit/u,
+);
+assert.equal(narratedFoeDefense("FOES\n- Goblin (2), defense 13: bites.\n- Ogre, defense 15: hits."), 13);
+assert.equal(narratedFoeDefense(undefined), undefined);
+
+// A branch whose check wrote no number keeps the half that happened (Sonnet Old-School playtest, 2026-12-27).
+const { createGameTurnChanceSession, resolveGameTurnBranches } =
+  await import("../../../packages/server/src/services/game/one-request-dice.js");
+const session = createGameTurnChanceSession({
+  db: {} as never,
+  chatId: "c",
+  roll: () => 19,
+  loadModifierContext: async () => old,
+});
+const arm = await resolveGameTurnBranches(
+  '[skill_check: skill="Attack" with="Strength" branch="cut"][branch: cut][on success]The blade bites.[on failure]The blade slips.[/branch]',
+  session,
+);
+assert.match(JSON.stringify(arm), /The blade bites/u);
+assert.doesNotMatch(JSON.stringify(arm), /The blade slips/u);
 console.log("attack checks: ok");
 process.exit(0);

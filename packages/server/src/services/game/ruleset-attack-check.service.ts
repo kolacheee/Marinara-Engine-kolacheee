@@ -25,13 +25,22 @@ function damageText(damage: RulesetCombatAction["damage"]): string {
   return `${dice}${flat}${damage.type ? ` ${damage.type}` : ""}`;
 }
 
+/** How a ruleset's attack dice are read: "over" adds a bonus to reach the target's defense, "under" rolls the attacker's
+ *  own number or less (GURPS). Null where an attack is neither. */
+export function rulesetAttackDice(definition: RulesetDefinition): "over" | "under" | null {
+  if (!definition.combat) return null;
+  if (definition.resolution.kind === "dice-sum") return "over";
+  const roll = definition.resolution.kind === "roll-against" ? definition.combat.attackRoll : undefined;
+  return roll?.dice ? (roll.under ? "under" : "over") : null;
+}
+
 /** What somebody can attack with, off their sheet and what they hold, and their defense. Null for a ruleset whose attacks
- *  are no roll with a bonus against a number. */
+ *  are no roll of dice added up. */
 export function rulesetSheetAttacks(
   definition: RulesetDefinition,
   who: { name: string; build: RulesetSheetBuild; items?: readonly RulesetSheetItem[]; live?: RulesetLiveState },
 ): { defense: number; attacks: RulesetSheetAttack[] } | null {
-  if (!definition.combat || definition.resolution.kind !== "dice-sum") return null;
+  if (!rulesetAttackDice(definition)) return null;
   try {
     const [fighter] = createRulesetEncounter({
       definition,

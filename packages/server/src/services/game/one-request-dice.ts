@@ -87,6 +87,7 @@ import {
   resolveRulesetGroupCheck,
   serializeRulesetGroupCheck,
   rulesetRefusesUntrained,
+  fillRulesetDifficulty,
   type SkillCheckModifierContext,
   type SkillCheckRulesetContext,
   type SkillCheckRequest,
@@ -315,7 +316,7 @@ export function planGameTurnBranches(content: string, blocks: GameBranchBlock[])
     } else if (!span) {
       matchRefusal = "unmatched-label";
     } else {
-      const tag = parseSkillCheckTagBody(span.body);
+      const tag = parseSkillCheckTagBody(span.body, { bare: true });
       const request: SkillCheckRequest | null =
         tag && !tag.resolvedResult && isEngineRollableSkillCheckTag(tag)
           ? {
@@ -341,12 +342,9 @@ export function planGameTurnBranches(content: string, blocks: GameBranchBlock[])
             }
           : null;
       // So is who rolls against it: a grapple in a fight told in the story lost both its halves here.
-      // A difficulty named only by its ladder step is read when the sheet is, below, because that is
-      // when the ruleset is in hand; until then it is plannable on the strength of the name alone.
-      const plannable =
-        request &&
-        (request.dc === undefined ? !!request.difficulty || !!request.opposed : isResolvableSkillCheckRequest(request));
-      if (request && plannable) check = { ...span, request };
+      // Its difficulty is read below, once the ruleset is in hand: a ladder step's name, a number only that ruleset's
+      // checks may have (0 where the sheet says what to roll under), or none at all.
+      if (request) check = { ...span, request };
       else matchRefusal = "unrollable-check";
     }
     return { block, check, refusal: block.refusal ?? matchRefusal };
@@ -401,13 +399,13 @@ export async function resolveGameTurnBranches(
       const inferredWho =
         context.ruleset && !asked.who ? inferRulesetCheckWho(context.ruleset, content, plan.check) : undefined;
       if (inferredWho) asked = { ...asked, who: inferredWho };
-      const request = readRulesetDifficulty(asked, definition);
+      const request = fillRulesetDifficulty(context.ruleset, readRulesetDifficulty(asked, definition));
       // Only a named difficulty is read here; a check that wrote its own number was bounded above.
       // A push (1.826) has no earlier reply to take its roll from here, whoever it names.
       const branchPush = !!context.ruleset && !!request.push && rulesetDeclaresPush(context.ruleset.definition);
       const groupRollers =
         context.ruleset && !branchPush ? rulesetGroupCheckRollers(context.ruleset, request.who) : undefined;
-      if (plan.check.request.dc === undefined && !isResolvableSkillCheckRequest(request, definition)) {
+      if (!isResolvableSkillCheckRequest(request, definition)) {
         refusal = "unrollable-check";
       } else if (groupRollers) {
         // Everyone in the party rolls, and the half is the party's: at least half of them passed.

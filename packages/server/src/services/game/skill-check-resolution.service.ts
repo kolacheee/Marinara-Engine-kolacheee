@@ -1,5 +1,5 @@
 import { gamePartyRoster, rulesetAdvancementTurnStart } from "./ruleset-sheet-turn.service.js";
-import { rulesetAttackNamed, rulesetSheetAttacks } from "./ruleset-attack-check.service.js";
+import { rulesetAttackDice, rulesetAttackNamed, rulesetSheetAttacks } from "./ruleset-attack-check.service.js";
 import { currentRoomGeneration, type RoomGenerationPolicy } from "../multiplayer/generation-policy.js";
 import { marinaraCardClassicByName } from "./marinara-card-classic.service.js";
 // Service: Skill Check Resolution (chat-scoped)
@@ -222,6 +222,8 @@ export interface SkillCheckRulesetContext {
   /** True when no card is the player's own and `playerKey` is only the first card. A check that
    *  names nobody then picks its roller from the narration instead. */
   playerByPosition?: boolean;
+  /** The defense of the foe a told fight is against, for an attack whose tag wrote none. */
+  foeDefense?: number;
   /** Normalized names of the cards whose member was taken out of the party: a card stays when its
    *  member leaves. Nobody is away in a game whose party list cannot be read in full. */
   away?: Set<string>;
@@ -999,6 +1001,72 @@ function rulesetAttackBonusFor(ruleset: SkillCheckRulesetContext, skill: string,
     live: ruleset.live[key],
   });
   return read ? rulesetAttackNamed(skill, read.attacks)?.toHit : undefined;
+}
+
+/** The defense an attack is rolled against when neither its tag nor the fight says one: a foe in light armor. */
+const USUAL_DEFENSE = 12;
+
+/**
+ * A told fight's attack, rolled as the ruleset rolls attacks. In a ruleset whose checks are rolled against the sheet's own
+ * number, an attack may still be a bonus against the target's defense: Old-School Essentials rolled "Attack" as a Strength
+ * check, and an attack whose tag wrote no number lost its story (Sonnet playtest, 2026-12-27).
+ */
+export function rulesetStoryAttack(
+  ruleset: SkillCheckRulesetContext,
+  request: SkillCheckRequest,
+): { ruleset: SkillCheckRulesetContext; request: SkillCheckRequest } {
+  const { definition } = ruleset;
+  const dice = rulesetAttackDice(definition);
+  if (!dice || request.opposed) return { ruleset, request };
+  const { skill, who, withAbility } = request;
+  const target = rulesetCheckTargetFor(ruleset, skill, who, withAbility);
+  if ((target && target.type !== "ability") || rulesetAttackBonusFor(ruleset, skill, who) === undefined)
+    return { ruleset, request };
+  const defense = ruleset.foeDefense ?? USUAL_DEFENSE;
+  if (dice === "under") return { ruleset, request: request.dc === undefined ? { ...request, dc: 0 } : request };
+  if (definition.resolution.kind === "dice-sum")
+    return { ruleset, request: request.dc === undefined ? { ...request, dc: defense } : request };
+  const thrown = definition.combat!.attackRoll!.dice!;
+  return {
+    ruleset: {
+      ...ruleset,
+      definition: {
+        ...definition,
+        resolution: {
+          ...definition.resolution,
+          kind: "dice-sum",
+          dice: thrown,
+          advantage: true,
+          naturals: { check: "both", save: "none" },
+          difficultyLadder: [{ label: "Defense", dc: defense }],
+        } as RulesetDefinition["resolution"],
+      },
+    },
+    // (a number below any armor is the check's own kind, a move of the sheet's number)
+    request: {
+      ...request,
+      withAbility: undefined,
+      dc: request.dc === undefined || request.dc < 5 ? defense : request.dc,
+    },
+  };
+}
+
+/** A check whose tag wrote no number, given the ruleset's own: an attack goes against the foe's defense, any other check
+ *  gets the usual difficulty. Refused, it took both halves of its story with it: seven attacks of one fight (Sonnet
+ *  Old-School playtest, 2026-12-27). A push takes its number from the roll it pushes. */
+export function fillRulesetDifficulty(
+  ruleset: SkillCheckRulesetContext | null | undefined,
+  request: SkillCheckRequest,
+): SkillCheckRequest {
+  if (!ruleset || request.dc !== undefined || request.difficulty || request.push) return request;
+  const attack = rulesetStoryAttack(ruleset, request).request;
+  if (attack.dc !== undefined) return { ...request, dc: attack.dc };
+  const { resolution } = ruleset.definition;
+  if (resolution.kind === "roll-against") return { ...request, dc: 0 };
+  // (a pool or symbol game names its difficulty by the ladder's own words)
+  const ladder = resolution.difficultyLadder;
+  const middle = ladder[Math.floor((ladder.length - 1) / 2)];
+  return middle ? readRulesetDifficulty({ ...request, difficulty: middle.label }, ruleset.definition) : request;
 }
 
 /** The sheet modifier a ruleset game applies for `who` (or the player) on the named check. Under
@@ -2477,7 +2545,10 @@ export function resolveSkillCheckWithContext(
   onSpend?: (key: string, live: RulesetLiveState) => void,
   issued?: IssuedCheckDice,
 ): SkillCheckResult {
-  if (context.ruleset) return resolveRulesetCheckAndSheet(context.ruleset, request, rollD20, onSpend, issued);
+  if (context.ruleset) {
+    const told = rulesetStoryAttack(context.ruleset, request);
+    return resolveRulesetCheckAndSheet(told.ruleset, told.request, rollD20, onSpend, issued);
+  }
   const namedRoomCheck = !!context.roomCharacters && !!request.who;
   if (namedRoomCheck) {
     const key = uniqueCardKeyFor(context.roomCharacters!.keys(), request.who!);
@@ -2919,7 +2990,7 @@ export async function resolveSkillCheckTagsInContent(
     for (let match = regex.exec(content); match; match = regex.exec(content)) {
       const claimed = claimedCheckOutcome(match[1] ?? "");
       if (claimed !== undefined) claims.set(match.index, claimed);
-      let tag = parseSkillCheckTagBody(match[1] ?? "");
+      let tag = parseSkillCheckTagBody(match[1] ?? "", { bare: !!options.rulesetPinned });
       // Not a check at all (no skill or DC) — leave whatever the model wrote.
       if (!tag) {
         left += 1;
@@ -3132,7 +3203,7 @@ export async function resolveSkillCheckTagsInContent(
           left += 1;
           continue;
         }
-        const request = toRequest(tag, ruleset?.definition);
+        const request = fillRulesetDifficulty(ruleset, toRequest(tag, ruleset?.definition));
         // A record claiming a save failed without a roll carries no dice to vouch for and a label no
         // ruleset throws, so it is always the Engine's to decide again from the sheet.
         const claimsNoRoll = claimsNoDice(tag);
