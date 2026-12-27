@@ -1,6 +1,7 @@
 // Who fights in a Choose Your Action fight under a tabletop ruleset: a member of the party by their own sheet, a foe
 // by the numbers the ruleset gives its kind. Everything the rules ask of either goes through here, so an action never
 // needs to know which of the two it is about.
+import type { CombatTemperament } from "../combat-ai.js";
 import { cyaLeanWords } from "./throws.js";
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import type {
@@ -55,6 +56,13 @@ export interface CyaFighterData {
   leans?: CyaLean[];
   /** Answers given this round. */
   answered?: number;
+  /** How it fights, where the story says so (`minds.ts`), what it did last and how often in a row, how its moves have
+   *  done (above nothing: well), who has landed how many blows on it, and who the last. */
+  temper?: CombatTemperament;
+  last?: { action: string; times: number };
+  tried?: Record<string, number>;
+  struck?: Record<string, number>;
+  by?: string;
   /** Turns that are lost. */
   lost?: number;
   /** Times each action or move was done. */

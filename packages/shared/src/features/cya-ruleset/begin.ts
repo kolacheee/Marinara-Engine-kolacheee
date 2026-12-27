@@ -1,6 +1,7 @@
 // A fight under a tabletop ruleset, put together: the party from their sheets, the foes from the ruleset's own kinds.
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import type { RulesetCya, RulesetCyaFoe } from "../../schemas/ruleset-cya.schema.js";
+import type { CombatTemperament } from "../combat-ai.js";
 import { createCyaState } from "../cya-combat/engine.js";
 import type { CyaOpening, CyaRunBy, CyaState, CyaUnit, CyaZone } from "../cya-combat/types.js";
 import { fighterData, type CyaFighters, type CyaSheet } from "./fighters.js";
@@ -28,6 +29,8 @@ export interface CyaRulesetFoe {
   arms?: readonly string[];
   /** What the story says they look like, for their figure. */
   looks?: string;
+  /** How they fight, where the story says what they are like. */
+  temper?: CombatTemperament;
 }
 
 /** A person of the ruleset with the weapons the story gives them, in place of the ones their kind usually has: a "guard" in
@@ -192,6 +195,7 @@ export function createRulesetCya(input: {
       marks: [],
     };
     asKind(unit, foe);
+    if (one.temper) fighterData(unit).temper = one.temper;
     units.push(unit);
     foe.openings?.forEach((opening, index) =>
       openings.push({

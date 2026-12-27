@@ -2,6 +2,7 @@
 // An action goes through the same steps whichever system it is: what is done and with what, how it is answered, the
 // dice, what is spent on them, what comes of it, and how harm is taken. Between any two of them somebody may have to
 // decide, so what is still to be done waits in the state (`data.flow` and `data.todo`).
+import { cyaDid, cyaLikely, cyaMoveHinders, cyaResolve, cyaTemper } from "./minds.js";
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import type {
   RulesetCya,
@@ -256,7 +257,9 @@ export class RulesetCyaProvider implements CyaProvider {
     const part = this.fighters.part(unit);
     const alone =
       cyaIn(ctx.state, "foe").length === 1 && ctx.state.units.filter((one) => one.side === "foe").length > 2;
-    const low = part <= (mind === "leader" ? 0.15 : 0.3);
+    const temper = cyaTemper(unit);
+    if (temper === "fanatical") return false;
+    const low = part <= (temper === "cowardly" ? 0.5 : mind === "leader" || temper === "reckless" ? 0.15 : 0.3);
     if (!low && !(alone && part < 0.7)) return false;
     if (ctx.roll(100) > 35) return false;
     const near = cyaFoesOf(ctx.state, unit).some((one) => cyaDistance(ctx.state, unit.at, one.at) === 0);
@@ -713,13 +716,16 @@ export class RulesetCyaProvider implements CyaProvider {
     const itself = foe ? open.filter((one) => offers.get(one.id)!.move && !one.targets) : [];
     const moves = hits.length ? [...hits, ...itself] : open.filter((one) => /^move\d/u.test(one.id));
     if (moves.length) {
-      const weight = (one: CyaAction) =>
-        offers.get(one.id)!.move?.weight ?? Math.max(1, this.worth(unit, offers.get(one.id)!));
-      const picked = foe ? drawBy(ctx, moves, weight) : [...moves].sort((a, b) => weight(b) - weight(a))[0]!;
+      if (foe) {
+        const surely = cyaResolve(unit);
+        const picked = drawBy(ctx, this.likely(ctx, unit, moves, offers), (one) => Math.pow(one.score, surely));
+        cyaDid(unit, picked.action.id);
+        return { action: picked.action.id, ...(picked.target ? { targets: [picked.target.id] } : {}) };
+      }
+      const weight = (one: CyaAction) => Math.max(1, this.worth(unit, offers.get(one.id)!));
+      const picked = [...moves].sort((a, b) => weight(b) - weight(a))[0]!;
       const ids = picked.targets?.ids ?? [];
-      const target = foe
-        ? ids[ctx.roll(ids.length || 1) - 1]
-        : [...ids].sort((a, b) => this.fighters.part(ctx.unit(a)!) - this.fighters.part(ctx.unit(b)!))[0];
+      const target = [...ids].sort((a, b) => this.fighters.part(ctx.unit(a)!) - this.fighters.part(ctx.unit(b)!))[0];
       return { action: picked.id, ...(target ? { targets: [target] } : {}) };
     }
     const walk = open.find((one) => offers.get(one.id)!.def.at === "zone");
@@ -727,6 +733,34 @@ export class RulesetCyaProvider implements CyaProvider {
     const to = walk && cyaStepTo(state, unit.at, near.at);
     if (walk && to && walk.targets?.ids.includes(to)) return { action: walk.id, targets: [to] };
     return null;
+  }
+
+  /** What a foe is about to do, the likeliest first. */
+  private likely(ctx: CyaContext, unit: CyaUnit, moves: readonly CyaAction[], offers: ReadonlyMap<string, Offer>) {
+    const facts = moves.map((action) => {
+      const { move, def, arm } = offers.get(action.id)!;
+      const effects = [...(def.win ?? []), ...(move?.also ?? [])];
+      const theirs = effects.filter((one) => one.to === "target" || one.to === "target-side");
+      const amounts = theirs.flatMap(({ harm }) =>
+        harm === undefined ? [] : [harm === "weapon" ? (move?.damage ?? arm?.damage ?? "1") : harm],
+      );
+      // Harm that is no number (a mark on the sheet) counts as one.
+      const harm =
+        theirs.filter((one) => one.mark).length +
+        amounts.reduce(
+          (sum, one) =>
+            sum + (this.fighters.reads(one) ? this.fighters.amount(unit, one, 2, (sides) => (sides + 1) / 2).total : 1),
+          0,
+        );
+      return { action, weight: move?.weight ?? 3, harm, ...cyaMoveHinders(effects) };
+    });
+    const most = Math.max(1e-6, ...facts.map((one) => one.harm));
+    return cyaLikely(
+      ctx,
+      unit,
+      facts.map((one) => ({ ...one, harm: one.harm / most })),
+      (one) => this.fighters.part(one),
+    );
   }
 
   private worth(unit: CyaUnit, offer: Offer): number {
@@ -1510,6 +1544,17 @@ export class RulesetCyaProvider implements CyaProvider {
       if (now.stands === "target" && now.target?.success !== false && answer.win && !answer.first)
         jobs.push({ ...back, effects: answer.win, margin: Math.max(0, -now.margin) });
       if (answer.always) jobs.push({ ...back, effects: answer.always, margin: 0 });
+    }
+    // A foe remembers what worked on whom, and who struck it.
+    if (other && won !== undefined) {
+      const mine = fighterData(actor);
+      if (mine.foe && mine.last)
+        mine.tried = { ...mine.tried, [mine.last.action]: add(mine.tried?.[mine.last.action], won ? 1 : -1) };
+      const theirs = fighterData(other);
+      if (won && theirs.foe && other.side !== actor.side) {
+        theirs.struck = { ...theirs.struck, [actor.id]: add(theirs.struck?.[actor.id], 1) };
+        theirs.by = actor.id;
+      }
     }
     // What the roll itself marks on a sheet, on the numbers as they were thrown.
     this.marked(ctx, actor, flow.choice!, flow.a!);

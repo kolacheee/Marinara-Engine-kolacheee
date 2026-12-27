@@ -1,6 +1,7 @@
 // Who a Choose Your Action fight is against, and where: read out of the story by the game's own model, from the kinds the
 // ruleset has. One small question at the start of a fight; every turn after it is the Engine's.
 import {
+  COMBAT_TEMPERAMENTS,
   CYA_PLACE_OPENINGS,
   cyaFoeKinds,
   type CyaOpening,
@@ -27,6 +28,12 @@ const castSchema = z.object({
         place: z.number().optional(),
         armed: z.array(said).max(3).optional().catch(undefined),
         looks,
+        temper: z
+          .string()
+          .transform((word) => word.trim().toLowerCase())
+          .pipe(z.enum(COMBAT_TEMPERAMENTS))
+          .optional()
+          .catch(undefined),
       }),
     )
     .min(1),
@@ -109,7 +116,7 @@ export function cyaCastPrompt(
               `Its foes are settled: ${settled.map((one) => one.name ?? one.kind).join(", ")}. Leave "foes" as [{"kind":"${settled[0]!.kind}"}].`,
             ]
           : [
-              `"foes": who the party fights, one entry each, at most ${FOES_MAX}: {"kind": an id from the list below, "name": what the story calls them${zones ? ', "place": the number of their spot, from 1' : ""}${cya.weapons ? ', "armed": what the story puts in their hands ("snub-nosed revolver"), only if it says so' : ""}, ${LOOKS}}. Take everybody on the last page who comes at the party, those who only now rise or step out included and each of them counted, and nobody of an earlier page who is not there now. Pick the kind that fits what each one is; for a person with no kind of their own, the grade that fits how capable they are. Threat is measured beside one member of the party: 1 is an even fight.`,
+              `"foes": who the party fights, one entry each, at most ${FOES_MAX}: {"kind": an id from the list below, "name": what the story calls them${zones ? ', "place": the number of their spot, from 1' : ""}${cya.weapons ? ', "armed": what the story puts in their hands ("snub-nosed revolver"), only if it says so' : ""}, "temper": how they fight, one word of ${COMBAT_TEMPERAMENTS.join(", ")}, ${LOOKS}}. Take everybody on the last page who comes at the party, those who only now rise or step out included and each of them counted, and nobody of an earlier page who is not there now. Pick the kind that fits what each one is; for a person with no kind of their own, the grade that fits how capable they are. Threat is measured beside one member of the party: 1 is an even fight.`,
             ]),
         `Kinds:\n${kinds.join("\n")}`,
         `"allies": whoever else of the story fights at the party's side right now, at most ${ALLIES_MAX}: {"kind": an id from the list, "name": what the story calls them${cya.weapons ? ', "armed": as above' : ""}, "looks": as above}. Never one of the party, never one of the foes, and nobody who only watches, hides or has gone. Usually there is nobody: leave it out then.`,
@@ -152,7 +159,7 @@ export function readCyaCast(
     cya.zones && place && place >= 1 && place <= (places?.length ?? 0) ? `zone${Math.round(place)}` : undefined;
   const foes = settled?.length
     ? [...settled]
-    : read.data.foes.slice(0, FOES_MAX).flatMap(({ kind, name, place, armed, looks }) => {
+    : read.data.foes.slice(0, FOES_MAX).flatMap(({ kind, name, place, armed, looks, temper }) => {
         const found = kindOf(kind);
         return found
           ? [
@@ -162,6 +169,7 @@ export function readCyaCast(
                 ...(zone(place) ? { at: zone(place)! } : {}),
                 ...(armed?.length ? { arms: armed } : {}),
                 ...(looks ? { looks } : {}),
+                ...(temper ? { temper } : {}),
               },
             ]
           : [];
