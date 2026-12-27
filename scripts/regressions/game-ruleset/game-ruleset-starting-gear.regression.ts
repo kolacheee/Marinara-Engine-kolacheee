@@ -398,6 +398,29 @@ try {
     assert.ok(metadata.gameInventory.every((stack: GameInventoryStack) => stack.holder === "Juno"));
     assert.equal(metadata.gameInventory.find((stack: GameInventoryStack) => stack.item === "coin:mark").quantity, 5);
     assert.deepEqual(Object.values(metadata.gameStartingGearTaken), [["traveller"]]);
+    // Nobody chose anything for these two: the usual kit made for their sheet, and none that is for nobody in particular.
+    const unchosen = await newGame();
+    const sheet = (toughness: number) => {
+      const envelope = createRulesetSheetEnvelope(definition);
+      envelope.build.fields.toughness = toughness;
+      return envelope;
+    };
+    await chats.patchMetadata(unchosen, {
+      gameCharacterCards: [
+        { name: "Ada" },
+        { name: "Bram", rulesetSheet: sheet(3) },
+        { name: "Wisp", rulesetSheet: sheet(1) },
+      ],
+    });
+    await takeChosenStartingGear(db, unchosen);
+    await takeChosenStartingGear(db, unchosen);
+    const handed = await metadataOf(unchosen);
+    assert.deepEqual(Object.values(handed.gameStartingGearTaken), [["traveller"]]);
+    assert.ok(handed.gameInventory.every((stack: GameInventoryStack) => stack.holder === "Bram"));
+    assert.equal(
+      handed.gameInventory.find((stack: GameInventoryStack) => stack.item === "outfitter/hand-axe").quantity,
+      1,
+    );
     // In the Overworld a night's rest from the sheets takes its hours once for the party.
     const night = definition.rests.find((rest) => rulesetRestMinutes(rest) === 480)!;
     assert.equal(await passSheetRest(db, chatId, night.id), null, "no world, no clock moved");

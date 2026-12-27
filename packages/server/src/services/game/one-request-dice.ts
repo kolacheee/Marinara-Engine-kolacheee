@@ -340,10 +340,12 @@ export function planGameTurnBranches(content: string, blocks: GameBranchBlock[])
               ...diceAsk(tag),
             }
           : null;
+      // So is who rolls against it: a grapple in a fight told in the story lost both its halves here.
       // A difficulty named only by its ladder step is read when the sheet is, below, because that is
       // when the ruleset is in hand; until then it is plannable on the strength of the name alone.
       const plannable =
-        request && (request.dc === undefined ? !!request.difficulty : isResolvableSkillCheckRequest(request));
+        request &&
+        (request.dc === undefined ? !!request.difficulty || !!request.opposed : isResolvableSkillCheckRequest(request));
       if (request && plannable) check = { ...span, request };
       else matchRefusal = "unrollable-check";
     }

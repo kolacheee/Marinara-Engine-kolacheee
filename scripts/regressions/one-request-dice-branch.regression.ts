@@ -25,7 +25,9 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ChatMessage, ChatOptions, LLMUsage } from "../../packages/server/src/services/llm/base-provider.js";
+import type { SkillCheckRulesetContext } from "../../packages/server/src/services/game/skill-check-resolution.service.js";
 import type { AssistantSpatialDirective } from "../../packages/server/src/services/spatial-context/state-resolution.js";
+import { fiveEText } from "./fixtures/ruleset-harness.js";
 
 const dir = mkdtempSync(join(tmpdir(), "marinara-dice-branch-"));
 process.env.DATA_DIR = dir;
@@ -106,9 +108,12 @@ const { ClaudeSubscriptionProvider } =
   await import("../../packages/server/src/services/llm/providers/claude-subscription.provider.js");
 const { createGameTurnChanceSession, resolveGameTurnBranches, runGameTurnChancePass, summarizeGameDiceTurn } =
   await import("../../packages/server/src/services/game/one-request-dice.js");
+const { buildSkillCheckRulesetContext } =
+  await import("../../packages/server/src/services/game/skill-check-resolution.service.js");
 const { stripGmCommandTags } = await import("../../packages/server/src/services/game/segment-edits.js");
 const {
   dropGameBranchBlocks,
+  parseRulesetDefinition,
   readSkillCheckBranchLabel,
   scanGameBranchBlocks,
   selectGameBranchHalf,
@@ -239,7 +244,7 @@ interface LaneSession {
 }
 
 /** One session with a scripted d20, so a natural 20 and a natural 1 are reachable. */
-function laneSession(faces: number[]): LaneSession {
+function laneSession(faces: number[], ruleset?: SkillCheckRulesetContext): LaneSession {
   const queue = [...faces];
   let sheetReads = 0;
   const session = createGameTurnChanceSession({
@@ -253,7 +258,7 @@ function laneSession(faces: number[]): LaneSession {
     },
     loadModifierContext: () => {
       sheetReads += 1;
-      return Promise.resolve({ skills: null, attributes: null, sheetAttributes: {} });
+      return Promise.resolve({ skills: null, attributes: null, sheetAttributes: {}, ...(ruleset ? { ruleset } : {}) });
     },
   });
   return { session, sheetReads: () => sheetReads };
@@ -298,6 +303,30 @@ for (const [dc, face, outcome, keptHalf, goneHalf] of kept) {
   // re-entry cannot roll the same declared check twice.
   const again = await resolveGameTurnBranches(rewrite.content, laneSession([]).session);
   assert.equal(again.changed, false, "a resolved turn carries no block for a second pass");
+}
+
+// A check rolled against somebody carries no dc: their own roll is the number, and the block is answered all the same.
+{
+  const parsed = parseRulesetDefinition(JSON.parse(fiveEText));
+  assert.ok(parsed.ok);
+  const held = (rider: string) =>
+    block("hold", "0", "She pins him.", "He slips free.").replace('dc="0"', `opposed="Rider${rider}"`);
+  // The rider's own die is not scripted, so their number leaves no doubt who wins.
+  for (const [rider, face, keptHalf, goneHalf] of [
+    [": Athletics -60", 4, "She pins him.", "He slips free."],
+    [": Athletics 60", 18, "He slips free.", "She pins him."],
+  ] as const) {
+    const lane = laneSession([face], buildSkillCheckRulesetContext(parsed.definition, [], undefined));
+    const { content } = await resolveGameTurnBranches(held(rider), lane.session);
+    assert.ok(content.includes(keptHalf) && !content.includes(goneHalf), content);
+    assert.match(content, /opposedGot="/, content);
+  }
+  // A rider with no number is a middling one, never a check anybody passes.
+  const unnumbered = laneSession([4], buildSkillCheckRulesetContext(parsed.definition, [], undefined));
+  assert.match((await resolveGameTurnBranches(held(""), unnumbered.session)).content, /He slips free\./);
+  // Without a ruleset nothing says how the two are compared, so it stays a refusal.
+  const bare = await resolveGameTurnBranches(held(": Athletics 2"), laneSession([]).session);
+  assert.ok(!bare.content.includes("She pins him.") && !bare.content.includes("He slips free."), bare.content);
 }
 
 // Every refusal: neither half kept, the delimiters gone, and the check still answered.

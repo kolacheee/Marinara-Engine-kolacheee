@@ -25,6 +25,7 @@ import {
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
+import { rulesetSheetAttacks } from "./ruleset-attack-check.service.js";
 import { createCombatDirector } from "./combat-director.service.js";
 import { loadBestiary, loadFightCatalogs } from "./combat-director-catalogs.js";
 import { gameRulesetBestiary } from "./region-spawns.service.js";
@@ -95,6 +96,8 @@ interface Likely {
   name: string;
   count?: number;
   creature: string;
+  /** What an attack on them must reach, where the ruleset has such a number. */
+  defense?: number;
   moves: string[];
 }
 
@@ -128,13 +131,14 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
   if (!foes.length || !party.cards.length) return [];
   const members = party.cards.map((card, at) => ({ id: `party${at + 1}`, name: card.name }));
   const live = Object.fromEntries(Object.entries(party.live ?? {}).map(([name, one]) => [nameKey(name), one]));
-  const listed = (of: (typeof foes)[number], moves: string[]): Likely[] =>
+  const listed = (of: (typeof foes)[number], moves: string[], defense?: number): Likely[] =>
     moves.length
       ? [
           {
             name: (of.foe.count ?? 1) > 1 ? toldFoeOne(of.foe.name) : of.foe.name,
             ...(of.foe.count ? { count: of.foe.count } : {}),
             creature: of.creature.label,
+            ...(defense !== undefined ? { defense } : {}),
             moves,
           },
         ]
@@ -225,8 +229,30 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
         `${option.label}${at.length ? ` at ${at.join(", ")}` : ""}${why === "the best of what is left" ? "" : ` (${why})`}`,
       );
     }
-    return listed(of, moves);
+    const defense =
+      definition.resolution.kind === "dice-sum"
+        ? encounter.combatants.find((one) => one.id === of.id)?.defense
+        : undefined;
+    return listed(of, moves, defense);
   });
+}
+
+/** How the party's attacks are rolled in the story, and with what. Empty for a ruleset whose attacks are no such roll. */
+export function narratedPartyAttacksText(party: Pick<NarratedParty, "definition" | "cards" | "live">): string {
+  const live = Object.fromEntries(Object.entries(party.live ?? {}).map(([name, one]) => [nameKey(name), one]));
+  const lines = party.cards.flatMap((card) => {
+    const read = rulesetSheetAttacks(party.definition, { ...card, live: live[nameKey(card.name)] });
+    if (!read?.attacks.length) return [];
+    const each = read.attacks
+      .slice(0, 5)
+      .map((one) => `${one.label} (${one.toHit < 0 ? "" : "+"}${one.toHit} to hit, ${one.damage} damage)`);
+    return [`- ${card.name}: defense ${read.defense}; ${each.join("; ")}.`];
+  });
+  if (!lines.length) return "";
+  return [
+    'THE PARTY\'S ATTACKS. Roll an attack as a check named after the weapon, against the foe\'s defense: [skill_check: skill="the weapon" dc="the foe\'s defense" who="the attacker"]. The Engine adds the bonus to hit by itself. A hit does the weapon\'s damage.',
+    ...lines,
+  ].join("\n");
 }
 
 /** The same for a game, from its replies so far. Never in the way of a reply: what goes wrong is logged, and nothing is said. */
@@ -246,21 +272,22 @@ export async function narratedFoesText(
     const away = new Set((sheets.away ?? []).map(nameKey));
     const cards = sheets.cards.filter((card) => !away.has(nameKey(card.name)));
     const lists = new Set(cards.flatMap((card) => rulesetCatalogIdsForBuild(definition, card.build)));
-    return narratedFoesPromptText(
-      narratedFoesLikely(fight, {
-        definition,
-        cards,
-        rawCards: activeGamePartyCards(meta),
-        playerName: sheets.playerName,
-        live,
-        partyCatalogs: definition.combat
-          ? await loadFightCatalogs(packageId, definition, (catalog) => lists.has(catalog.id))
-          : {},
-        bestiary: definition.combat ? await loadBestiary(packageId, definition, new Set()) : {},
-        creatures: bestiary.creatures,
-        difficulty: normalizeGameDifficulty((meta.gameSetupConfig as { difficulty?: unknown } | undefined)?.difficulty),
-      }),
-    );
+    const party: NarratedParty = {
+      definition,
+      cards,
+      rawCards: activeGamePartyCards(meta),
+      playerName: sheets.playerName,
+      live,
+      partyCatalogs: definition.combat
+        ? await loadFightCatalogs(packageId, definition, (catalog) => lists.has(catalog.id))
+        : {},
+      bestiary: definition.combat ? await loadBestiary(packageId, definition, new Set()) : {},
+      creatures: bestiary.creatures,
+      difficulty: normalizeGameDifficulty((meta.gameSetupConfig as { difficulty?: unknown } | undefined)?.difficulty),
+    };
+    return [narratedFoesPromptText(narratedFoesLikely(fight, party)), narratedPartyAttacksText(party)]
+      .filter(Boolean)
+      .join("\n\n");
   } catch (error) {
     logger.warn(error, "[game/narrated] chatId=%s: the foes' likely actions could not be worked out", chatId);
     return "";
@@ -276,7 +303,7 @@ export function narratedFoesPromptText(likely: readonly Likely[]): string {
       (one) =>
         `- ${one.count && one.count > 1 ? `each of the ${one.count} ${one.name}` : one.name}${
           one.creature.toLowerCase() === one.name.toLowerCase() ? "" : ` (${one.creature})`
-        }: ${one.moves.map((move, at) => `${at + 1}. ${move}`).join("; ")}.`,
+        }${one.defense !== undefined ? `, defense ${one.defense}` : ""}: ${one.moves.map((move, at) => `${at + 1}. ${move}`).join("; ")}.`,
     ),
     "Have each foe that can still fight do one of these in this reply, or something else where the story gives it a better reason. Several of a kind need not all do the same. Tell it as part of the scene, never as a list or in these words.",
   ].join("\n");

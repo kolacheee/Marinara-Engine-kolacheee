@@ -173,7 +173,13 @@ const briefFestival = z
 /** A dated event of the world's past (worldgen W3): a fixed point its history is steered through. */
 const briefEvent = z
   .object({
-    yearsAgo: z.number().int().min(1).max(5000),
+    /** Something of this very year is written as 0, and the history takes it as the year just gone. */
+    yearsAgo: z
+      .number()
+      .int()
+      .min(0)
+      .max(5000)
+      .transform((years) => Math.max(1, years)),
     kind: z.enum(WORLD_CHANGE_KINDS),
     /** What happened, in one line, in the setting's words. */
     text: promptSafeText(240),

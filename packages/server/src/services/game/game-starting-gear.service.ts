@@ -10,6 +10,8 @@ import {
   readRulesetBuilderState,
   readRulesetSheetEnvelope,
   resolveRulesetStartingGear,
+  rulesetStartingGearByDefault,
+  rulesetStartingGearFirstPicks,
   rulesetStartingGearKind,
   rulesetStartingGearTakenBy,
   rulesetStartingGearEquips,
@@ -71,15 +73,35 @@ export type GameStartingGearOutcome =
 /**
  * The gear each party member's sheet was made with goes into their bag as the game begins (Sonnet Pathfinder playtest,
  * 2026-12-26: what was written down as equipment while the sheet was made never reached the inventory). A gear already
- * taken, or one the ruleset no longer has, is left alone; the inventory's Starting gear still offers it.
+ * taken, or one the ruleset no longer has, is left alone; the inventory's Starting gear still offers it. Where nothing
+ * was chosen, a member gets the usual kit of their class: D&D and Old-School parties went to their first fight unarmed.
  */
 export async function takeChosenStartingGear(db: DB, chatId: string, only?: string): Promise<void> {
   const chat = await createChatsStorage(db).getById(chatId);
-  const cards = parseJsonRecord(chat?.metadata).gameCharacterCards;
+  if (!chat) return;
+  const metadata = parseJsonRecord(chat.metadata);
+  const cards = metadata.gameCharacterCards;
+  const resolved = metadata.gameRuleset == null ? null : resolveGameRuleset(metadata, await loadRulesetRegistry(db));
+  const definition =
+    resolved?.status === "ok" && resolved.definition.items?.startingGear ? resolved.definition : undefined;
+  const book =
+    definition && resolved?.status === "ok"
+      ? await loadGameInventoryItemBook(db, { metadata, resolved, playerName: null }, "player")
+      : null;
   for (const card of Array.isArray(cards) ? (cards as Array<{ name?: unknown; rulesetSheet?: unknown }>) : []) {
     if (typeof card?.name !== "string") continue;
     if (only && normalizeCharacterLookupName(card.name) !== normalizeCharacterLookupName(only)) continue;
-    for (const selection of readRulesetBuilderState(card.rulesetSheet).startingGear ?? []) {
+    const chosen = readRulesetBuilderState(card.rulesetSheet).startingGear ?? [];
+    const build = definition ? readRulesetSheetEnvelope(definition, card.rulesetSheet)?.build : undefined;
+    const usual =
+      definition && book && build
+        ? rulesetStartingGearByDefault(
+            definition,
+            build,
+            chosen.map((one) => one.gear),
+          ).map((gear) => rulesetStartingGearFirstPicks(definition, gear, book, build))
+        : [];
+    for (const selection of [...chosen, ...usual]) {
       const taken = await takeGameStartingGear(db, { chatId, holder: card.name, selection, pastLimit: true });
       if (!taken.ok) logger.info("[game/start] Starting gear %s not taken: %s", selection.gear, taken.error);
     }

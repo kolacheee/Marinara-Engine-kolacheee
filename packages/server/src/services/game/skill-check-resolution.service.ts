@@ -1,4 +1,5 @@
 import { gamePartyRoster, rulesetAdvancementTurnStart } from "./ruleset-sheet-turn.service.js";
+import { rulesetAttackNamed, rulesetSheetAttacks } from "./ruleset-attack-check.service.js";
 import { currentRoomGeneration, type RoomGenerationPolicy } from "../multiplayer/generation-policy.js";
 import { marinaraCardClassicByName } from "./marinara-card-classic.service.js";
 // Service: Skill Check Resolution (chat-scoped)
@@ -907,8 +908,13 @@ export function readRulesetDifficulty(request: SkillCheckRequest, definition?: R
   if (request.dc !== undefined || !definition) return request;
   const step = rulesetDifficultyStep(definition, request.difficulty);
   // What somebody rolls against it (1.885) is thrown with the check; until then any number the check may have stands here.
-  if (!step && request.opposed && rulesetOpposesChecks(definition))
-    return { ...request, dc: definition.resolution.kind === "roll-against" ? 0 : 1 };
+  // Against somebody whose number is never told it stays, so on dice that are summed it is the middle of the ladder.
+  if (!step && request.opposed && rulesetOpposesChecks(definition)) {
+    const { resolution } = definition;
+    const ladder = resolution.kind === "dice-sum" ? resolution.difficultyLadder : [];
+    const middle = ladder[Math.floor((ladder.length - 1) / 2)]?.dc;
+    return { ...request, dc: middle ?? (resolution.kind === "roll-against" ? 0 : 1) };
+  }
   return step ? { ...request, dc: rulesetDifficultyStepDc(step) } : request;
 }
 
@@ -981,6 +987,20 @@ function rulesetToolCheckTarget(
   return best ? { type: "ability", id: best.id, label: skill.trim().slice(0, 100) } : null;
 }
 
+/** What `who` (or the player) adds to hit with the attack a check is named after. Undefined where it names none. */
+function rulesetAttackBonusFor(ruleset: SkillCheckRulesetContext, skill: string, who?: string): number | undefined {
+  const key = rulesetRollerKey(ruleset, who);
+  const build = key ? ruleset.builds.get(key) : undefined;
+  if (!key || !build) return undefined;
+  const read = rulesetSheetAttacks(ruleset.definition, {
+    name: ruleset.names?.get(key) ?? key,
+    build,
+    items: ruleset.items.get(key),
+    live: ruleset.live[key],
+  });
+  return read ? rulesetAttackNamed(skill, read.attacks)?.toHit : undefined;
+}
+
 /** The sheet modifier a ruleset game applies for `who` (or the player) on the named check. Under
  *  `dice-pool` this is not a modifier but the size of the pool; the caller's kind decides. */
 export function rulesetCheckModifierFor(
@@ -990,6 +1010,9 @@ export function rulesetCheckModifierFor(
   withAbility?: string,
 ): number {
   const target = rulesetCheckTargetFor(ruleset, skill, who, withAbility);
+  // Named after a weapon (with an ability beside it or not), it is an attack: what they add to hit with it.
+  const attack = !target || target.type === "ability" ? rulesetAttackBonusFor(ruleset, skill, who) : undefined;
+  if (attack !== undefined) return attack;
   if (who) {
     // A name that matches nobody (or two cards at once) is a stranger: no modifier at all.
     const named = ruleset.sheets.get(rulesetNamedKey(ruleset, who));

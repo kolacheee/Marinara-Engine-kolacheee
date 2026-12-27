@@ -201,6 +201,22 @@ export function rulesetStartingGearFirstPicks(
   };
 }
 
+/** The kits a character gets when nobody chose any for them: of each kind, the first made for a sheet like theirs that
+ *  they have not taken. A kit for nobody in particular is left to be chosen. */
+export function rulesetStartingGearByDefault(
+  definition: RulesetDefinition,
+  build: RulesetSheetBuild | undefined,
+  taken: readonly string[],
+): RulesetStartingGear[] {
+  const kinds = new Set(taken.map((id) => rulesetStartingGearKind(definition, id)));
+  return rulesetStartingGear(definition).filter((gear) => {
+    const kind = rulesetStartingGearKind(definition, gear.id);
+    if (kinds.has(kind) || !rulesetStartingGearFits(definition, gear, build)) return false;
+    kinds.add(kind);
+    return true;
+  });
+}
+
 /** The lines a selection takes, each with the key a pick names it by. An option not offered to the
  *  sheet is refused (1.661), and a choice none of whose options is offered takes nothing. */
 function selectedLines(

@@ -13,7 +13,10 @@ const read = (places: { name: string; note: string; start?: true; lore?: string[
     briefVersion: 1,
     premise: "The hollow has begun to call people by name.",
     places: places.map((place) => ({ ...place, layer })),
-    events: [{ yearsAgo: 9, kind: "catastrophe", text: "Nine went in.", places: ["Ash Hollow"], groups: [] }],
+    events: [
+      { yearsAgo: 9, kind: "catastrophe", text: "Nine went in.", places: ["Ash Hollow"], groups: [] },
+      { yearsAgo: 0, kind: "catastrophe", text: "This spring three more did.", places: ["Ash Hollow"], groups: [] },
+    ],
   });
   assert.ok(checked.ok, JSON.stringify(checked));
   return checked.brief;
@@ -32,6 +35,11 @@ assert.deepEqual(
 const thornwick = brief.places.find((place) => place.name === "Thornwick")!;
 assert.match(thornwick.note!, /Wild ground beside it: Ash Hollow\.$/);
 assert.equal(thornwick.start, true);
+// Something of this very year does not lose the whole brief.
+assert.deepEqual(
+  brief.events.map((event) => event.yearsAgo),
+  [9, 1],
+);
 
 // The lore's own place stays as the lore has it, and so does a wood with no town in the list.
 assert.equal(read([{ name: "Ash Hollow", note: "A cursed wood.", lore: ["entry"] }]).places.length, 1);
