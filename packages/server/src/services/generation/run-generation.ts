@@ -604,7 +604,7 @@ import {
   gameInventoryMaterialsTaken,
   gameInventoryRestRecharge,
 } from "../game/game-item-use.service.js";
-import { gameLootTagRoller } from "../game/game-loot.service.js";
+import { gameLootAheadText, gameLootTagRoller } from "../game/game-loot.service.js";
 import {
   gameMarketDayFor,
   gameMarketWorldPlace,
@@ -3736,6 +3736,8 @@ export function createGenerationRunner(
       // The pinned ruleset follows the same rule: the resolution the reminder was rendered with is
       // the one the turn's sheet commands are checked against. Undefined until a game turn resolves it.
       let turnGameRuleset: ResolvedGameRuleset | null | undefined;
+      // The dice of the turn's loot tables, thrown before the reply so it can tell what they give.
+      const turnLootSeed = rollDieSecurely(2 ** 31 - 1) - 1;
       // A ruleset game with no persona plays its first character card as the player (as the sheet, the
       // fight and the inventory window do), so that card's own bag is the player's.
       let gameStandIn: string | undefined;
@@ -6780,6 +6782,10 @@ export function createGenerationRunner(
                     await promptPlace(),
                   )
                 : undefined;
+          const promptLootAhead =
+            !input.impersonate && pinnedGameRuleset?.status === "ok"
+              ? gameLootAheadText(pinnedGameRuleset.definition, promptItemBook, turnLootSeed)
+              : undefined;
           // What each character carries, binds and wears against what they can, when the ruleset says.
           const promptBearers =
             promptItemBook?.bearer || promptItemBook?.slots
@@ -6999,6 +7005,7 @@ export function createGenerationRunner(
               : {}),
             ...(promptStoryNow ? { storyNow: promptStoryNow } : {}),
             ...(promptMarket ? { market: promptMarket } : {}),
+            ...(promptLootAhead ? { lootAhead: promptLootAhead } : {}),
             ...(promptDungeonMap ? { dungeonMap: promptDungeonMap } : {}),
             ...(pinnedGameRuleset?.status === "ok" && pinnedGameRuleset.layers.length > 0
               ? {
@@ -12803,7 +12810,7 @@ export function createGenerationRunner(
                   : undefined;
               const loot =
                 turnGameRuleset?.status === "ok" && turnGameRuleset.definition.items?.lootTables?.length
-                  ? { definition: turnGameRuleset.definition, seed: rollDieSecurely(2 ** 31 - 1) - 1 }
+                  ? { definition: turnGameRuleset.definition, seed: turnLootSeed }
                   : undefined;
               // A seller's `only` reads the turn's own live state, as the items this reply uses do.
               const marketDay =

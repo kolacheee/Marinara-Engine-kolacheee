@@ -236,9 +236,40 @@ export function gameLootTagRoller(
   seed: number,
 ): ((table: string) => ReturnType<typeof rollRulesetLootTable>) | undefined {
   if (!definition?.items?.lootTables?.length || !book) return undefined;
-  // Kept apart from the dice a use and a rest roll with the same seed.
-  const roll = rulesetCombatRoller(seed, 20_000);
-  return (table) => rollRulesetLootTable(definition, book, table, roll);
+  // Kept apart from the dice a use and a rest roll with the same seed, and each table's from the others', so what a
+  // table gives first is the same whatever else a reply rolls before it.
+  const rolls = new Map(
+    definition.items.lootTables.map((table, index) => [
+      table.id,
+      rulesetCombatRoller((seed + index * 7_919) % (2 ** 31 - 1), 20_000),
+    ]),
+  );
+  return (table) => {
+    const roll = rolls.get(table);
+    return roll ? rollRulesetLootTable(definition, book, table, roll) : null;
+  };
+}
+
+/**
+ * What each table gives the first time this turn's reply rolls it, for the Game Master to tell as it is: a reply wrote
+ * [loot:] and told a find of its own beside it, so a potion the story never gave went into the bag and the silver it
+ * told never came (Sonnet D&D playtest, 2026-12-27). Undefined when there is nothing to roll.
+ */
+export function gameLootAheadText(
+  definition: RulesetDefinition | undefined,
+  book: RulesetItemBook | undefined,
+  seed: number,
+): string | undefined {
+  const roll = gameLootTagRoller(definition, book, seed);
+  if (!roll) return undefined;
+  const tables = definition!.items!.lootTables!.map((table) => {
+    const drops = roll(table.id) ?? [];
+    return `- ${table.id}: ${drops.map((drop) => (drop.count > 1 ? `${drop.count} ${drop.name}` : drop.name)).join(", ") || "nothing"}`;
+  });
+  return [
+    `LOOT ALREADY ROLLED (what [loot:] puts in the bags the first time you write each table in this reply. When you write the tag, narrate exactly these things as what the characters find, and no other items or coins. When you don't write it, never mention them):`,
+    ...tables,
+  ].join("\n");
 }
 
 /** How many fights the chat remembers having dropped loot for, so a win reported twice drops once. */

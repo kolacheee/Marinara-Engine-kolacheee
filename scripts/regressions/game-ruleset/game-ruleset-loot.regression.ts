@@ -54,7 +54,7 @@ const { createGameRulesetsStorage } =
 const { gameInventoryRoutes } = await import("../../../packages/server/src/routes/game-inventory.routes.js");
 const { combatDirectorRoutes } = await import("../../../packages/server/src/routes/combat-director.routes.js");
 const { generateCombatLoot } = await import("../../../packages/server/src/services/game/loot.service.js");
-const { addGameLoot, planGameVictoryLoot, gameLootTagRoller } =
+const { addGameLoot, planGameVictoryLoot, gameLootAheadText, gameLootTagRoller } =
   await import("../../../packages/server/src/services/game/game-loot.service.js");
 const { buildGmFormatReminder } = await import("../../../packages/server/src/services/game/gm-prompts.js");
 
@@ -694,6 +694,14 @@ try {
     );
     assert.equal(twice[0], twice[1]);
     assert.equal(gameLootTagRoller(ember, undefined, 1), undefined, "no book, no roller");
+    // What the Game Master is told before the reply is what the reply's tag then gives, whatever was rolled first.
+    const ahead = gameLootAheadText(gravewatch, graveBook, 12345)!;
+    for (const { id } of [...gravewatch.items!.lootTables!].reverse()) {
+      const roller = gameLootTagRoller(gravewatch, graveBook, 12345)!;
+      for (const other of gravewatch.items!.lootTables!) if (other.id !== id) roller(other.id);
+      const given = roller(id)!.map((drop) => (drop.count > 1 ? `${drop.count} ${drop.name}` : drop.name));
+      assert.ok(ahead.includes(`- ${id}: ${given.join(", ") || "nothing"}`), id);
+    }
     // Never shown to the player as it is written.
     assert.equal(stripGmTagsKeepReadables('Dust. [loot: table="grave_goods"]').trim(), "Dust.");
     // And the Game Master is told how, only where there are tables.

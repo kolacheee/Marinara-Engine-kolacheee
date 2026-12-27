@@ -103,8 +103,8 @@ export interface GmPromptContext {
   encounterHint?: string;
   /** Server-computed combat results to narrate */
   combatResults?: string;
-  /** Server-computed loot drops to narrate */
-  lootResults?: string;
+  /** What each of the ruleset's loot tables gives the first time this reply rolls it. */
+  lootAhead?: string;
   /** Player's personal notes (shared with GM) */
   playerNotes?: string;
   /** Active HUD widgets the model designed (so it can update them) */
@@ -2062,6 +2062,7 @@ export function buildGmFormatReminder(
     | "inventoryBearers"
     | "inventoryPurses"
     | "market"
+    | "lootAhead"
     | "dungeonMap"
     | "whereYouAre"
     | "storyNow"
@@ -2610,7 +2611,7 @@ export function buildGmFormatReminder(
               : []),
             ...(ctx.ruleset?.items?.lootTables?.length
               ? [
-                  `- [loot: table="id" who="Name"] - when the party finds a treasure hoard, searches defeated enemies or is rewarded, instead of adding the items yourself. The Engine rolls the ruleset's table and puts the drops into the bags as an add would (use who="..." to give them to one character). The answer says what dropped: narrate exactly that. Tables: ${promptLootTables(ctx.ruleset.items.lootTables)}.${narratedFights ? "" : " A fight the party won already produced its own loot, which the combat result lists: never roll a table for it again."}`,
+                  `- [loot: table="id" who="Name"] - when the party finds a treasure hoard, searches defeated enemies or is rewarded, instead of adding the items yourself. The Engine rolls the ruleset's table and puts the drops into the bags as an add would (use who="..." to give them to one character). What each table gives is listed under LOOT ALREADY ROLLED when it is known before you write: narrate exactly that. Tables: ${promptLootTables(ctx.ruleset.items.lootTables)}.${narratedFights ? "" : " A fight the party won already produced its own loot, which the combat result lists: never roll a table for it again."}`,
                 ]
               : []),
           ]),
@@ -2882,6 +2883,7 @@ export function buildGmFormatReminder(
   if (T && ctx.whereYouAre) lines.push(``, ctx.whereYouAre);
   if (T && ctx.storyNow) lines.push(``, `STORY:`, ctx.storyNow);
   if (T && ctx.market) lines.push(``, ctx.market);
+  if (T && ctx.lootAhead) lines.push(``, ctx.lootAhead);
   // The map's and its places' names come from the story and from world makers: set apart as data.
   if (T && ctx.dungeonMap) {
     lines.push(
