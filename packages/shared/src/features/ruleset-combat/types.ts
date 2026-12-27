@@ -5167,6 +5167,10 @@ export interface RulesetEncounterSummary {
   broken?: string[];
   /** What was snatched from somebody by an action a player described. */
   snatched?: Array<{ by: string; from: string; thing: string }>;
+  /** What happened, a line a round (`rulesetFightTold`), for the story after the fight. */
+  told?: string[];
+  /** The names of the opponents who never had a turn. */
+  idle?: string[];
 }
 
 /** How a lasting area behaves (1.172), as the catalog entry said it. */

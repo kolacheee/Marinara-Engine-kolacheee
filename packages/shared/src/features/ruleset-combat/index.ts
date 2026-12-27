@@ -55,6 +55,7 @@ export * from "./calls.js";
 export * from "./sight.js";
 export * from "./mind.js";
 export * from "./budget.js";
+export * from "./fight-told.js";
 export * from "./deploy.js";
 export {
   recoveryBand,

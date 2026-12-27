@@ -141,6 +141,14 @@ export function rulesetCombatRecapLines(definition: RulesetDefinition, summary: 
     lines.push(
       `Taken down by: ${felled.map((enemy) => `${enemy.name} by ${enemy.felledBy}`).join("; ")}. Tell whose blow it was.`,
     );
+  if (summary.told?.length)
+    lines.push(
+      `WHAT HAPPENED, in order (the numbers are damage; do not say them):`,
+      ...summary.told,
+      `The opponents were ${summary.enemies.map((enemy) => enemy.name).join(", ")}, and nobody else.${
+        summary.idle?.length ? ` ${summary.idle.join(", ")} never got to act.` : ""
+      } Tell the end of this fight and what follows from it. Do not add blows, wounds, shots or enemies that are not listed here.`,
+    );
   // Gone alive by a teleport out of the fight (1.279): neither beaten nor still here.
   const gone = summary.enemies.filter((enemy) => enemy.left);
   if (gone.length > 0) {

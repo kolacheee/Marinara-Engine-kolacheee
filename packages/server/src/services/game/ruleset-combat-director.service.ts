@@ -137,6 +137,8 @@ import {
   rulesetEncounterOutcome,
   rulesetEncounterSummary,
   type RulesetEncounterSummary,
+  rulesetFightTold,
+  rulesetNeverActed,
   rulesetOpportunityAttack,
   rulesetOptionTargets,
   rulesetTargetsBeyond,
@@ -3218,6 +3220,20 @@ export function rulesetFightSparedStates(definition: RulesetDefinition, fight: R
   return live;
 }
 
+/** What happened in the fight, for the story after it. */
+function rulesetFightAccount(fight: RulesetFightState): Pick<RulesetEncounterSummary, "told" | "idle"> {
+  const events = fight.events.map((entry) => entry.event);
+  const nameOf = (id: string) => rulesetCombatant(fight.encounter, id)?.name;
+  const told = rulesetFightTold(events, nameOf);
+  const enemies = fight.encounter.combatants.filter((one) => one.side === "enemy").map((one) => one.id);
+  // (past the log's length the first turns are gone, and nobody is said to have done nothing)
+  const idle = events.length < RULESET_COMBAT_EVENT_LIMIT ? rulesetNeverActed(events, enemies) : [];
+  return {
+    ...(told.length ? { told } : {}),
+    ...(idle.length ? { idle: idle.flatMap((id) => nameOf(id) ?? []) } : {}),
+  };
+}
+
 /** The recap of a lost fight that spares the party, its numbers the ones on the sheets. */
 function rulesetSparedSummary(
   definition: RulesetDefinition,
@@ -4357,9 +4373,10 @@ function rulesetViewOf(
     ...(over
       ? {
           summary: ((summary) =>
-            rulesetFightSpares(state) ? rulesetSparedSummary(definition, fight, summary) : summary)(
-            rulesetEncounterSummary(definition, encounter),
-          ),
+            rulesetFightSpares(state) ? rulesetSparedSummary(definition, fight, summary) : summary)({
+            ...rulesetEncounterSummary(definition, encounter),
+            ...rulesetFightAccount(fight),
+          }),
         }
       : {}),
     adjustments: [...fight.adjustments],
