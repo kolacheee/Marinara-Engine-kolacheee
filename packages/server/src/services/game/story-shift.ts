@@ -225,7 +225,7 @@ export function storyWaitDaysWhole(content: string, asked = ""): string {
 
 const TENS = ["twenty", "thirty", "forty", "fifty"];
 const SPOKEN_CLOCK = new RegExp(
-  `(^|[.!?…\\n]\\s*)(?:it(?:['’]s| is) (?:now |already |nearly |almost |just past |past )?)?(${HOUR_WORDS.join("|").replace("an", "one")})[- ](fifteen|(?:${TENS.join("|")})(?:-five)?)(?=[.,;:!?…]| (?:in the (?:morning|evening|afternoon)|and|when)\\b)`,
+  `(^|[.!?…\\n]\\s*)(?:it(?:['’]s| is) (?:now |already |nearly |almost |just past |past )?)?(${HOUR_WORDS.join("|").replace("an", "one")})[- ](fifteen|(?:${TENS.join("|")})(?:-five)?)(?=[.,;:!?…]| (?:in the (?:morning|evening|afternoon)|on (?:a|an|the|this|\\w+day)|of a|and|when|as)\\b)`,
   "giu",
 );
 const ON_THE_HOUR = new RegExp(

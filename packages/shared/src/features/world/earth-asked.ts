@@ -16,6 +16,9 @@ const FAMOUS = new Set(
     ",",
   ),
 );
+/** Whether a city of the Earth data is one its name alone means. */
+export const worldCityKnown = (city: { name: string; pop: number; capital?: unknown }) =>
+  city.pop >= WORLD_KNOWN_CITY || !!city.capital || FAMOUS.has(worldEarthFold(city.name));
 /** Names people use for a city that its own country calls something else. */
 const CITY_CALLED: Record<string, string> = { bruges: "brugge", venezia: "venice", firenze: "florence" };
 const NAME = "(\\p{Lu}[\\p{L}'’.-]*(?:\\s+\\p{Lu}[\\p{L}'’.-]*){0,3})";
@@ -92,7 +95,7 @@ export function worldEarthAsked(
   const smaller = new Map<string, WorldEarthData["features"]["cities"][number][]>();
   for (const city of [...data.features.cities].sort((a, b) => b.pop - a.pop)) {
     const name = worldEarthFold(city.name);
-    if ((city.pop >= WORLD_KNOWN_CITY || city.capital || FAMOUS.has(name)) && !cities.has(name)) cities.set(name, city);
+    if (worldCityKnown(city) && !cities.has(name)) cities.set(name, city);
     else smaller.set(name, [...(smaller.get(name) ?? []), city]);
     countries.set(worldEarthFold(city.country), city.country);
     // A state is told by its biggest city.

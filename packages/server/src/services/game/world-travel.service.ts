@@ -46,10 +46,12 @@ export async function worldTravelFor(
   game: GameWorld,
   name: string,
   beyond: string | undefined,
+  told: string,
 ): Promise<WorldTravel | null> {
   try {
     return worldTravel(metadata, game, name, {
       ...(beyond ? { beyond } : {}),
+      told,
       earth: game.brief.earth ? await loadWorldEarthData() : null,
     });
   } catch (error) {

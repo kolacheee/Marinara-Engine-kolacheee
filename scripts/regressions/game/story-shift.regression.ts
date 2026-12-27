@@ -138,6 +138,10 @@ for (const [told, clock] of [
 // A night told by its lights, and "past eleven" with no "o'clock" (Sonnet Werewolf playtest, 2026-12-27).
 assert.deepEqual(storyOpeningClock("It is a little past eleven, and the yard is dark."), { hour: 23, minute: 0 });
 assert.deepEqual(storyOpeningClock("The moon is up over the river."), { hour: 22, minute: 0 });
+assert.deepEqual(storyOpeningClock("Six-forty on a Monday morning, and the drizzle has not let up."), {
+  hour: 6,
+  minute: 40,
+});
 assert.equal(storyOpeningClock("She has worked for the Moon Company for years."), null);
 // After days on the road the clock stands in the part of the day the telling ends in.
 for (const [told, at, lag] of [

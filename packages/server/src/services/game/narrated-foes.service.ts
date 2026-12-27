@@ -11,7 +11,9 @@ import {
   cyaMoveThrown,
   type CyaState,
   marinaraRandom,
+  parseRulesetCombatDice,
   readRulesetLive,
+  rulesetAverageAmount,
   normalizeGameDifficulty,
   rulesetCatalogIdsForBuild,
   rulesetFightTold,
@@ -50,7 +52,7 @@ const MOVES = 3;
 const THROWN = 4;
 
 export interface NarratedFight {
-  foes: Array<ToldFoe & { left: number }>;
+  foes: Array<ToldFoe & { left: number; kind?: string }>;
   /** Pages of it told so far. */
   round: number;
   /** The last page. */
@@ -69,6 +71,13 @@ function toldLeft(name: string): number {
   if (/bad|near|dying|barely|grave/iu.test(said)) return 0.25;
   return /hurt|wound|bleed|injur/iu.test(said) ? 0.6 : 1;
 }
+
+/** What a foe's bracket calls it, beside how it fares: "bandit captain" of "Garrick Thorne (bandit captain, 7 of 11)". */
+const saidKind = (name: string) =>
+  (/\(([^)]*)\)/u.exec(name)?.[1] ?? "")
+    .split(/[,;]/u)
+    .map((part) => part.trim())
+    .find((part) => /\p{L}/u.test(part) && !/\d|hurt|wound|bleed|injur|health|dying|barely|left\b/iu.test(part));
 
 const bare = (name: string) => name.replace(/\s*\([^)]*\)/gu, "").trim() || name;
 
@@ -90,6 +99,8 @@ export function narratedFightNow(replies: readonly string[]): NarratedFight | nu
   let round = 0;
   let page = "";
   const out = new Map<string, { name: string; count: number }>();
+  // What the story first called each of them, for the replies that name them alone.
+  const called = new Map<string, string>();
   for (const reply of replies) {
     const state = [...reply.matchAll(/\[state:\s*(\w+)\]/giu)].at(-1)?.[1]?.toLowerCase();
     if (state && state !== "combat") round = 0;
@@ -97,6 +108,7 @@ export function narratedFightNow(replies: readonly string[]): NarratedFight | nu
     if (!round) {
       foes = [];
       out.clear();
+      called.clear();
       continue;
     }
     if (/\[foes:/iu.test(reply)) {
@@ -107,16 +119,20 @@ export function narratedFightNow(replies: readonly string[]): NarratedFight | nu
         if (gone > 0) out.set(kind, { name, count: (out.get(kind)?.count ?? 0) + gone });
       }
       foes = now;
+      for (const { name } of now) {
+        const key = nameKey(bare(name));
+        const kind = saidKind(name);
+        if (kind && !called.has(key)) called.set(key, kind);
+      }
     }
     page = reply;
   }
   if (!round || !foes.length) return null;
   return {
-    foes: foes.map((foe) => ({
-      ...foe,
-      name: bare(foe.name),
-      left: toldLeft(foe.name),
-    })),
+    foes: foes.map((foe) => {
+      const kind = called.get(nameKey(bare(foe.name)));
+      return { ...foe, name: bare(foe.name), left: toldLeft(foe.name), ...(kind ? { kind } : {}) };
+    }),
     round,
     page,
     out: [...out.values()].map(({ name, count }) => (count > 1 ? `${count} of the kind "${name}"` : name)),
@@ -162,8 +178,11 @@ interface Likely {
 }
 
 /** The creature a foe is told of as: the one its name means, else for a person one of the ordinary people a party like this may meet, always the same. */
-function meant(party: NarratedParty, foe: ToldFoe): WorldWildCreature | undefined {
-  const like = toldFoeCreature(foe.name, party.creatures);
+function meant(party: NarratedParty, foe: ToldFoe & { kind?: string }): WorldWildCreature | undefined {
+  // A name says less than what it stands for: a captain by name alone was fought as a cultist (Sonnet D&D playtest,
+  // 2026-12-27).
+  const like =
+    toldFoeCreature(foe.name, party.creatures) ?? (foe.kind ? toldFoeCreature(foe.kind, party.creatures) : undefined);
   if (like) return like;
   const living = toldFoeStandIns(
     foe.name,
@@ -223,6 +242,23 @@ const meantFoes = (fight: NarratedFight, party: NarratedParty) =>
 const partyMembers = (party: Pick<NarratedParty, "cards">) =>
   party.cards.map((card, at) => ({ id: `party${at + 1}`, name: card.name }));
 
+/** Those creatures with their usual health in place of dice for it: a told fight is set up anew each reply, and a bandit
+ *  had 4 health in one, 13 in the next (Sonnet D&D playtest, 2026-12-27). */
+function withSteadyHealth(bestiary: RulesetCatalogEntriesById, labels: ReadonlySet<string>): RulesetCatalogEntriesById {
+  return Object.fromEntries(
+    Object.entries(bestiary).map(([id, entries]) => [
+      id,
+      entries.map((entry) => {
+        const health = labels.has(entry.label) ? entry.creature?.health : undefined;
+        const dice = health && typeof health === "object" && health.dice ? parseRulesetCombatDice(health.dice) : null;
+        if (!dice || typeof health !== "object") return entry;
+        const usual = Math.max(1, Math.floor(rulesetAverageAmount(dice)) + (health.flat ?? 0));
+        return { ...entry, creature: { ...entry.creature!, health: usual } };
+      }),
+    ]),
+  );
+}
+
 /** The told fight set up on numbers, with everybody as they stand. */
 function toldFight(
   definition: RulesetDefinition,
@@ -245,7 +281,7 @@ function toldFight(
     playerName: party.playerName,
     live: party.live,
     partyCatalogs: party.partyCatalogs,
-    bestiary: party.bestiary,
+    bestiary: withSteadyHealth(party.bestiary, new Set(foes.map(({ creature }) => creature.label))),
     // (without them a foe's dice were thrown at people with no armor on)
     items: (name) => weaponsDrawn(party.cards.find((card) => nameKey(card.name) === nameKey(name))?.items) ?? [],
   });
@@ -588,7 +624,7 @@ export function narratedPartyAttacksText(
       : 'THE PARTY\'S ATTACKS. Roll an attack as a check named after the weapon, against the foe\'s defense: [skill_check: skill="the weapon" dc="the foe\'s defense" who="the attacker"]. The Engine adds the bonus to hit by itself. A hit does the weapon\'s damage.',
     ...(lines.some((line) => line.includes("[damage thrown: "))
       ? [
-          'The numbers behind "damage thrown" are already rolled for this reply: the first hit with that weapon does the first number, the second hit the second, and a critical hit the number named so. Take off what armor stops, where the rules have it do so.',
+          `The numbers behind "damage thrown" are already rolled for this reply: the first hit with that weapon does the first number, the second hit the second, and a critical hit the number named so.${lines.some((line) => line.includes("; critical hit: ")) ? " Write an attack's outcomes as a branch block, with a third passage after [on success]: [on critical], which tells the blow with the critical number. The engine keeps it in place of the success passage when the roll is a critical hit." : ""} Take off what armor stops, where the rules have it do so.`,
         ]
       : []),
     ...lines,
@@ -756,7 +792,9 @@ export function narratedDownText(
       return [
         `- ${lies}. Their dying saves have failed (${count}): ${deadly ? "they die in this reply" : "nobody dies in this game, so they are out of this fight, badly hurt but alive"}.`,
       ];
-    return [`- ${lies}. They are dying; the save thrown for this reply is a ${thrown.last} (${count}).`];
+    return [
+      `- ${lies}. They are dying. The death save thrown for this reply is a ${thrown.last}, which makes ${count}: tell in this reply how they are doing by it.`,
+    ];
   });
   return [
     `NOBODY STANDS AT 0 ${label.toUpperCase()}. A party member whose ${label} reach 0 falls in that same reply${lying ? ` (write [sheet: who="Name" op="condition" condition="${lying}" state="on"])` : ""}: they do not stay standing, and the choices you offer are for somebody who can still act. Only healing brings them back up. A friend's check to steady them stops the dying and gives no ${label}; when it fails, nothing changes. When nobody of the party is left standing, the fight is lost: tell what the enemies do with them.`,

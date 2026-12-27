@@ -501,7 +501,10 @@ export async function resolveGameTurnBranches(
       }
     }
 
-    const half = refusal === null && outcome !== null ? selectGameBranchHalf(plan.block, outcome) : null;
+    const half =
+      refusal === null && outcome !== null
+        ? selectGameBranchHalf(plan.block, outcome, result?.criticalSuccess === true)
+        : null;
     if (half) {
       edits.push({ start: plan.block.start, end: plan.block.end, replacement: half.text });
       session.ledger.push({ stage: "branch", outcome: "resolved", span: plan.block.raw.slice(0, LOGGED_SPAN_MAX) });
@@ -824,7 +827,7 @@ export function applyChanceFallback(
   return { content: next, changed };
 }
 
-/** Strip `[branch: id]`, `[on success]`, `[on failure]` and `[/branch]`, keeping the prose between them. */
+/** Strip `[branch: id]`, `[on success]`, `[on failure]`, `[on critical]` and `[/branch]`, keeping the prose between them. */
 export function stripBranchDelimiters(content: string): GameTurnChanceRewrite {
   const next = stripGameBranchDelimiters(content);
   return { content: next, changed: next !== content };

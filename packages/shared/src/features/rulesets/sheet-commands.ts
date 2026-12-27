@@ -699,6 +699,12 @@ export function applySheetCommandTags(
       state = { ...state };
       delete state.stable;
     }
+    // Fallen or up again, which their sheet and their figure both show.
+    const settled = settleRulesetSheetDying(ctx.definition, card.build, before, state ?? {}, card.items, {});
+    if (settled.said.length) {
+      state = settled.live;
+      said.push(...settled.said);
+    }
     if (state === result.live) return result;
     store(normalizeCharacterLookupName(card.name), state);
     return { ...result, live: state, now: [result.now, ...said].join("; ") };

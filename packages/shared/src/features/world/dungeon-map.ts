@@ -1413,8 +1413,14 @@ const STATION_LOOKS: ReadonlyArray<[RegExp, string]> = [
 /** Buildings laid out to a plan (building plans, 2026-11-14), by the words of their names. */
 const BUILDING_LOOKS: ReadonlyArray<[RegExp, string]> = [
   [/\b(temples?|monaster(y|ies)|abbey|church|cathedral|chapel|shrine|priory|convent|sanctum)\b/u, "building_temple"],
-  [/\b(keeps?|castles?|forts?|fortress|citadel|stronghold|towers?|bastion)\b/u, "building_keep"],
-  [/\b(manors?|mansions?|estate|villa|hall|house|lodge|palace|chateau)\b/u, "building_manor"],
+  [
+    /\b(keeps?|castles?|forts?|fortress|citadel|stronghold|(?:watch|bell|clock)?-?towers?|bastion|gatehouse|guardhouse|blockhouse|garrison|barracks|lighthouse)\b/u,
+    "building_keep",
+  ],
+  [
+    /\b(manors?|mansions?|estate|villa|hall|house|lodge|palace|chateau|(?:way|coaching |relay |post )-?(?:stations?|inns?|house)|inns?|taverns?|farm(?:house|stead)s?|(?:wind|water)?mills?|granary|barns?|tollhouse)\b/u,
+    "building_manor",
+  ],
 ];
 /** Words that make a building one to explore: a house in use is a house, a haunted one is a dungeon. */
 const BUILDING_MENACE =

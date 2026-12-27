@@ -101,6 +101,19 @@ for (const foe of likely) {
   assert.match(foe.moves[0]!, /\[dice thrown: .*(?:hurt|missed|did not hurt) /u);
 }
 assert.deepEqual(narratedFoesLikely(fight, party), likely, "asked again, it says the same");
+// Named with what they are once, they stay that when a later reply names them alone, with the same health all along
+// (Sonnet D&D playtest, 2026-12-27: a bandit captain with 2 health, then 6).
+{
+  const start = `[foes: Garrick Thorne (${first!.label.toLowerCase()}, a scarred face); Tam] [state: combat]`;
+  const pages = ["[foes: Garrick Thorne; Tam]", "[foes: Garrick Thorne (hurt); Tam]", "[foes: Garrick Thorne]"];
+  const seen = pages.map((_, at) => {
+    const now = narratedFightNow([start, ...pages.slice(0, at + 1)])!;
+    assert.equal(now.foes[0]!.kind, first!.label.toLowerCase());
+    return narratedFoesLikely(now, party).find((one) => one.name === "Garrick Thorne")!;
+  });
+  assert.ok(seen.every((one) => one.creature === first!.label && one.health!.max === seen[0]!.health!.max));
+  assert.equal(narratedFightNow(["[foes: Tam (hurt, 3 of 9 left)] [state: combat]"])!.foes[0]!.kind, undefined);
+}
 const text = narratedFoesPromptText(likely);
 assert.match(text, /LIKELY TO DO NEXT/u);
 assert.match(text, /- each of the 2 /u);
@@ -134,7 +147,7 @@ assert.match(narratedHarmText(definition), /op="damage" pool="Hit points" amount
   const down = (replies: string[], value = 0) =>
     narratedDownText({ definition, cards, live: { ada: { pools: { hp: { value } } } } as never }, replies);
   assert.doesNotMatch(down([fell], 3), /^- Ada/mu, "nobody lies there with health left");
-  assert.match(down([fell]), /^- Ada .*the save thrown for this reply is a \d+ \(|^- Ada .*they come to/mu);
+  assert.match(down([fell]), /^- Ada .*The death save thrown for this reply is a \d+, |^- Ada .*they come to/mu);
   assert.equal(down([fell, "She lies still."]), down([fell, "She lies still."]));
   const later = down([fell, ...Array.from({ length: 6 }, () => "The fight goes on.")]);
   assert.match(later, /they come to|dying saves have (?:succeeded|failed)/u, "decided after a few replies");

@@ -12673,6 +12673,7 @@ export function createGenerationRunner(
                   turnWorld,
                   placed.place.name,
                   placeTagBeyond(unplaced, placed.place.name),
+                  `${input.userMessage ?? ""}\n${unplaced}`,
                 );
               }
               // The map follows the story: a world place the reply names, when the game's

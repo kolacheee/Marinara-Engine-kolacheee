@@ -559,6 +559,9 @@ try {
             !line.startsWith("- For other checks") &&
             !line.startsWith("- If roll_dice has already returned") &&
             !line.startsWith("- Do not use roll_dice for") &&
+            // A ruleset rolls what a timed answer tries, and pays what a thread taken on is worth.
+            !line.startsWith("- [qte:") &&
+            !line.startsWith("- [plot:") &&
             // What a ruleset makes that lasts a while (1.760) is said only where one is pinned.
             !line.startsWith("  For something that lasts only a limited time"),
         )
