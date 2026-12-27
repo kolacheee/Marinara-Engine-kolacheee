@@ -159,6 +159,8 @@ import {
   rulesetSqueezeAt,
   rulesetBehaviorAnchor,
   rulesetGapFrom,
+  rulesetCellDistance,
+  rulesetHexBoard,
   rulesetDragging,
   rulesetPushPath,
   rulesetActionReach,
@@ -2976,9 +2978,12 @@ export function rulesetController(
 /** The dice this fight throws next: the session's own seed, from the cursor the last step left. */
 const rollerFor = (fight: RulesetFightState) => rulesetCombatRoller(fight.encounter.seed, fight.encounter.cursor);
 
-/** Whether nobody of the party dies of this lost fight: all of them, unless the game has permanent death. */
+/**
+ * Whether nobody of the party dies of this fight: all of them, however it ended, unless the game has permanent death.
+ * One left dying as the others got away was told as dead for good (Sonnet Old-School playtest, 2026-12-27).
+ */
 export const rulesetFightSpares = (state: Pick<CombatDirectorState, "outcome" | "rulesetFight">): boolean =>
-  state.outcome === "defeat" && !!state.rulesetFight && !state.rulesetFight.deadly;
+  !!state.outcome && !!state.rulesetFight && !state.rulesetFight.deadly;
 
 /** The party's sheets as a lost fight that spares them leaves them. */
 export function rulesetFightSparedStates(definition: RulesetDefinition, fight: RulesetFightState): RulesetLiveStates {
@@ -3951,6 +3956,7 @@ function rulesetViewOf(
             ...(grid.elevation ? { elevation: grid.elevation.map((row) => [...row]) } : {}),
             ...(grid.walls ? { walls: { ...grid.walls } } : {}),
             ...(grid.outside ? { outside: grid.outside.map((row) => [...row]) } : {}),
+            ...(grid.hex ? { hex: true as const } : {}),
             // Growth and seasons on its cells (1.318); light and fog come with the shading.
             ...(grid.ground && Object.values(grid.ground).some((here) => here.growth || here.season)
               ? {
@@ -4202,7 +4208,7 @@ function rulesetLineCatchesFriend(
   const from = rulesetNearestCell({ ...actor, x: standing.x, y: standing.y }, rulesetPositionOf(target));
   const to = rulesetNearestCell(target, from);
   if (!from || !to) return false;
-  const cells = new Set(rulesetPathCells(from, to).map((cell) => `${cell.x},${cell.y}`));
+  const cells = new Set(rulesetPathCells(from, to, rulesetHexBoard(encounter)).map((cell) => `${cell.x},${cell.y}`));
   return encounter.combatants.some(
     (one) =>
       one.id !== actor.id &&
@@ -5055,7 +5061,7 @@ function weighRulesetTeam(
     const lands = candidate.action.to;
     const beside = (ally: RulesetCombatant) => {
       const at = rulesetPositionOf(ally);
-      return !!lands && !!at && Math.max(Math.abs(at.x - lands.x), Math.abs(at.y - lands.y)) <= 1;
+      return !!lands && !!at && rulesetCellDistance(at, lands, ally.hexes) <= 1;
     };
     const covers = lands ? threatened.filter(beside).length : 0;
     if (role === "supporter" && lands && allies.some((ally) => hurt(ally) && beside(ally)))

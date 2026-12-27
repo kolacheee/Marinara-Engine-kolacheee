@@ -9834,6 +9834,9 @@ const creatureActionFullSchema = z
     /** Only a creature at no health that is still alive may be picked (Capability API 1.311): a
      *  will-o'-wisp's Consume Life, at a dying or stable character. */
     dyingOnly: z.literal(true).optional(),
+    /** Offered only once its holder's `phase` has begun, or (`false`) only until it has (Capability API 1.894), and a
+     *  sequence step naming it is made only then. */
+    inPhase: z.boolean().optional(),
     /** Offered only while its holder is up in the air (Capability API 1.787), and a sequence step
      *  naming it is made only then: a wyvern's claws, "While flying, it can use its claws in place of
      *  one other attack", as a second Multiattack of bite and claws with this. */
@@ -10815,7 +10818,8 @@ const creatureFields = {
   /** In a pool fight where a style spends initiative: a spending blow whose dice are below this lands
    *  and does nothing. */
   hardness: z.number().int().min(0).max(100).optional(),
-  /** The dice it throws to defend itself (Capability API 1.885), where `combat.pool.defend` has rolls. */
+  /** The dice it throws to defend itself (Capability API 1.885), where `combat.pool.defend` has rolls; or
+   *  the number it rolls at or under to turn a hit aside, where `combat.attackRoll.defend` is (1.893). */
   defend: z.number().int().min(0).max(100).optional(),
   /** Its hands are not free: an action's `twoHanded` alternative does not hold (Capability API 1.102),
    *  as a 5e hobgoblin with a shield swings its longsword one-handed. */
@@ -11032,6 +11036,18 @@ const creatureFields = {
     )
     .min(1)
     .max(4)
+    .optional(),
+  /** How it fights once it is badly hurt (Capability API 1.894): as a turn of its own starts with `at` of its health or
+   *  less left (half, unless it says), once a fight, the log names the change (`label`), `applies` goes on it, and its
+   *  actions with `inPhase` true take the place of those with `inPhase` false. `{"label": "It tears off its
+   *  chains", "applies": [{"condition": "hasted", "duration": {"rounds": 3}}]}`. */
+  phase: z
+    .object({
+      at: z.number().min(0.1).max(0.9).optional(),
+      label: promptSafeText(80),
+      applies: z.array(catalogAppliesSchema).min(1).max(4).optional(),
+    })
+    .strict()
     .optional(),
   /** Conditions it puts on itself when a blow of one of `by` deals it anything (Capability API
    *  1.542), matched without case. 5e's flesh golem's Aversion of Fire, `{"by": ["fire"],
@@ -17331,6 +17347,65 @@ const combatObjectSchema = z
           })
           .strict()
           .optional(),
+        /** Attacks are rolled at or under the attacker's to-hit number (Capability API 1.893), which is
+         *  their skill: a total of `critical` or less always hits and is a critical hit, and one of
+         *  `fumble` or more always misses. `defense` and what adds to it are then what adds to the
+         *  target's own defense roll (`defend`), never a number the attack has to reach. GURPS's 3d6
+         *  under skill, criticals on 3 and 4, a miss on 17 and 18. Summed dice with no natural results. */
+        under: z
+          .object({
+            critical: z.number().int().min(0).max(100).default(4),
+            fumble: z.number().int().min(1).max(1000).default(17),
+          })
+          .strict()
+          .optional(),
+        /** What a target rolls, at or under, to turn aside an attack that hit (Capability API 1.893), with
+         *  `under`: the best of these numbers that may answer the blow, read off the sheet as the fight
+         *  begins, plus what adds to its defense. `blows` keeps one to close or to ranged attacks, and
+         *  `armed` needs a weapon of their own in hand. Nobody who cannot act defends, nor against a
+         *  critical hit. A creature's own `defend` is its number. GURPS's dodge, parry and block. */
+        defend: z
+          .object({
+            rolls: z
+              .array(
+                z
+                  .object({
+                    id: sheetId,
+                    label: promptSafeText(40),
+                    value: rulesetValueRefSchema,
+                    blows: z.enum(["melee", "ranged"]).optional(),
+                    armed: z.literal(true).optional(),
+                  })
+                  .strict(),
+              )
+              .min(1)
+              .max(4),
+            /** What a creature's own `defend` is called. */
+            label: promptSafeText(40).default("Defense"),
+          })
+          .strict()
+          .optional(),
+        /** What the target's armor takes off every harm that has a kind (Capability API 1.893), read off
+         *  the sheet as the fight begins; a creature's own `soak.all`. GURPS's DR. Never below none. */
+        armor: rulesetValueRefSchema.optional(),
+        /** What harm of a kind that got past the armor is multiplied by (Capability API 1.893), rounded
+         *  down and never below 1: GURPS's cutting 1.5 and impaling 2. Kinds it does not name stay as they are. */
+        wounds: z.record(z.string(), z.number().min(0.25).max(5)).optional(),
+        /** Words a damage column or an item's damage may start with in place of dice (Capability API
+         *  1.893), each read off the attacker's sheet as the fight begins: `count` dice of `sides`, plus
+         *  `flat`, plus any number written after the word. GURPS's "sw+1" and "thr-1". */
+        damageWords: z
+          .record(
+            z.string().regex(/^[a-z]{1,8}$/),
+            z
+              .object({
+                count: rulesetValueRefSchema,
+                sides: z.number().int().min(2).max(100).default(6),
+                flat: rulesetValueRefSchema.optional(),
+              })
+              .strict(),
+          )
+          .optional(),
       })
       .strict()
       .describe("Required when kind is attack-vs-defense, and refused when it is dice-pool.")
@@ -17474,7 +17549,14 @@ const combatObjectSchema = z
      *  called. Declaring it is what makes a fight positionable at all: without it every fight stays
      *  theatre of the mind, and everything below is refused. */
     distance: z
-      .object({ label: promptSafeText(12), perCell: z.number().finite().gt(0) })
+      .object({
+        label: promptSafeText(12),
+        perCell: z.number().finite().gt(0),
+        /** The board is laid out in hexes (Capability API 1.893), as GURPS and many wargames play: six
+         *  neighbours a step each, distances counted in hexes, and burst, cone and line shapes drawn on
+         *  hexes. Left out, the board is square. Everybody fills one hex on a hex board. */
+        hexes: z.literal(true).optional(),
+      })
       .strict()
       .optional(),
     /** What shooting past the ordinary distance does, and what shooting with a foe in the next cell
@@ -21496,6 +21578,25 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         );
       }
     }
+    // Rolled at or under skill (1.893): its own criticals, and the rest only with it.
+    const under = combat.attackRoll?.under;
+    if (under) {
+      const underAt = at("attackRoll", "under");
+      if (naturals?.max !== "none" || naturals.min !== "none")
+        issue(underAt, 'A roll at or under skill needs naturals "none" and "none": "critical" and "fumble" say them');
+      if (combat.attackRoll!.outcomes || combat.attackRoll!.criticalFrom)
+        issue(underAt, "A roll at or under skill reads neither the outcome bands nor a critical range");
+      if (under.fumble <= under.critical) issue(underAt, '"fumble" is above "critical"');
+    }
+    if (!under && (combat.attackRoll?.defend || combat.attackRoll?.armor || combat.attackRoll?.wounds))
+      issue(at("attackRoll"), 'A defense roll, armor and wounds go with attacks rolled at or under skill ("under")');
+    for (const roll of combat.attackRoll?.defend?.rolls ?? [])
+      checkRef(roll.value, at("attackRoll", "defend", "rolls"), derivedIds);
+    if (combat.attackRoll?.armor) checkRef(combat.attackRoll.armor, at("attackRoll", "armor"), derivedIds);
+    for (const [word, said] of Object.entries(combat.attackRoll?.damageWords ?? {})) {
+      checkRef(said.count, at("attackRoll", "damageWords", word, "count"), derivedIds);
+      if (said.flat) checkRef(said.flat, at("attackRoll", "damageWords", word, "flat"), derivedIds);
+    }
     // A penalty on later attacks (1.856) is a number added to a summed roll.
     const multiple = combat.attackRoll?.multipleAttack;
     if (multiple && (pooled || symbolic)) {
@@ -22051,13 +22152,19 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       if (!list) return issue([...path, "list"], `Unknown list "${source.list}"`);
       const typeOf = (id: string) => list.columns.find((column) => column.id === id)?.type;
       /** One column of the attack row, held to the type the fight has to read out of it. */
-      const column = (id: string | undefined, want: RulesetListColumn["type"] | "name", where: (string | number)[]) => {
+      const column = (
+        id: string | undefined,
+        want: RulesetListColumn["type"] | "name",
+        where: (string | number)[],
+        orText = false,
+      ) => {
         if (id === undefined) return;
         const type = typeOf(id);
         if (type === undefined) return issue(where, `Unknown column "${id}"`);
         if (want === "name") {
           if (type !== "text") issue(where, "Must name a text column");
-        } else if (type !== want) issue(where, `Must name a ${want} column`);
+        } else if (type !== want && !(orText && type === "text"))
+          issue(where, orText ? `Must name a ${want} or text column` : `Must name a ${want} column`);
       };
       column(source.name, "name", [...path, "name"]);
       // Rows every sheet has (1.244): in the list's own columns, each with a name to go by.
@@ -22073,7 +22180,8 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       // An ability column is an enum of ability ids; a value that is not one adds nothing, exactly
       // as `abilityModFromField` reads one.
       column(source.toHit.ability?.column, "enum", [...path, "toHit", "ability", "column"]);
-      column(source.toHit.skill?.column, "enum", [...path, "toHit", "skill", "column"]);
+      // A skill written as text (1.893) is read by its id or its label.
+      column(source.toHit.skill?.column, "enum", [...path, "toHit", "skill", "column"], true);
       column(source.strikesCappedBy?.column, "boolean", [...path, "strikesCappedBy", "column"]);
       column(source.toHit.proficiency?.column, "boolean", [...path, "toHit", "proficiency", "column"]);
       column(source.toHit.bonus?.column, "number", [...path, "toHit", "bonus", "column"]);
@@ -22083,7 +22191,12 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         if (when && typeOf(when.column) === undefined)
           issue([...path, "toHit", "sheetBonus", "when", "column"], `Unknown column "${when.column}"`);
       }
-      column(source.damage.dice.column, "dice", [...path, "damage", "dice", "column"]);
+      column(
+        source.damage.dice.column,
+        "dice",
+        [...path, "damage", "dice", "column"],
+        !!combat.attackRoll?.damageWords,
+      );
       column(source.damage.ability?.column, "enum", [...path, "damage", "ability", "column"]);
       column(source.damage.bonus?.column, "number", [...path, "damage", "bonus", "column"]);
       // A choice of abilities (1.793) is a value an ability column may hold, standing for abilities
@@ -24425,7 +24538,7 @@ function creatureIssues(
     add([...at, "hardness"], HARDNESS_NEEDS_SPENDING);
   }
   // Soak is a pool fight's, by the health track's own kinds.
-  if (creature.defend !== undefined && !combat.pool?.defend?.rolls)
+  if (creature.defend !== undefined && !combat.pool?.defend?.rolls && !combat.attackRoll?.defend)
     add([...at, "defend"], 'This fight\'s "pool" has no "defend" with rolls, so there is nothing to throw');
   if (creature.guard && !combat.symbols?.guard)
     add([...at, "guard"], 'This fight\'s "symbols" has no "guard", so there is nothing to throw');
@@ -24434,7 +24547,12 @@ function creatureIssues(
       // A symbol fight takes soak off the harm (1.382), where its `symbols` says it does.
       if (!combat.symbols?.soak)
         add([...at, "soak"], 'This fight\'s "symbols" says nothing about soak, so there is no way to take it');
-    } else if (combat.kind !== "dice-pool") add([...at, "soak"], 'Soak is for a "dice-pool" or "symbol-pool" fight');
+    } else if (combat.kind !== "dice-pool") {
+      // Armor where attacks are rolled at or under skill (1.893): `all` only.
+      if (!combat.attackRoll?.armor)
+        add([...at, "soak"], 'Soak is for a "dice-pool" or "symbol-pool" fight, or one with armor');
+      else if (creature.soak.byKind) add([...at, "soak", "byKind"], "Armor is one number for every kind (all)");
+    }
     // How soak is taken, thrown or off the dice, is the ruleset's to say, never the Engine's guess.
     else if (!combat.pool?.soak)
       add([...at, "soak"], 'This fight\'s "pool" says nothing about soak, so there is no way to take it');
@@ -24889,6 +25007,18 @@ function creatureIssues(
     if (top && rule.atLeast > Number(top[1]) * Number(top[2]) + Number(top[3] ?? 0))
       add([...at, "rollsAtTurnStart", ruleIndex, "atLeast"], "No roll of its dice reaches it");
   });
+  // Its phase (1.894) puts the ruleset's own conditions on it, and leaves it something to do before and after.
+  creature.phase?.applies?.forEach((entry, index) => {
+    if (!definition.sheet.live.conditions.some((one) => one.id === entry.condition))
+      add([...at, "phase", "applies", index, "condition"], `Unknown condition "${entry.condition}"`);
+  });
+  creature.actions.forEach((action, index) => {
+    if (action.inPhase !== undefined && !creature.phase)
+      add([...at, "actions", index, "inPhase"], "Only a creature with a phase has actions of one");
+  });
+  for (const phase of [true, false])
+    if (creature.phase && creature.actions.length && creature.actions.every((action) => action.inPhase === phase))
+      add([...at, "actions"], `It has nothing to do ${phase ? "before" : "once"} its phase begins`);
   // What harm puts on it (1.542) is the ruleset's own conditions.
   creature.whenHarmedBy?.forEach((rule, ruleIndex) =>
     rule.applies.forEach((entry, index) => {
@@ -26000,7 +26130,9 @@ function itemValueChecker(
       const stat = stats.get(id);
       if (!stat) return add([...where, "stat"], `Unknown item stat "${id}"`);
       const wanted = kind === "abilities" || kind === "skill" ? "enum" : kind;
-      const fits = kind === "type" ? stat.type === "text" || stat.type === "enum" : stat.type === wanted;
+      // Damage written in words (1.893) is text a stat holds: "sw+1".
+      const words = kind === "dice" && !!definition.combat?.attackRoll?.damageWords && stat.type === "text";
+      const fits = kind === "type" ? stat.type === "text" || stat.type === "enum" : stat.type === wanted || words;
       if (!fits) {
         return add(
           [...where, "stat"],

@@ -152,6 +152,7 @@ export function Board3dBackdrop({
   stage,
   onFigures,
   onFailed,
+  hexes = false,
 }: {
   room: RefObject<HTMLDivElement | null>;
   board: RefObject<HTMLDivElement | null>;
@@ -169,10 +170,13 @@ export function Board3dBackdrop({
   /** Which fighters stand there as 3D figures now: the board hides their pictures. */
   onFigures?: (ids: ReadonlySet<string>) => void;
   onFailed?: () => void;
+  /** A hex board (1.893): laid out as the flat board draws it, half a hex wider, and never turned. */
+  hexes?: boolean;
 }) {
   const host = useRef<HTMLDivElement | null>(null);
   const place = useContext(BoardPlaceContext);
-  const turn = useBoard3dTurn(width, height);
+  const turnPicked = useBoard3dTurn(width, height);
+  const turn = hexes ? 0 : turnPicked;
   const api = useRef<Board3dApi | null>(null);
   // Only the ground counts: the cells change on every step (reach, aim), the ground only when the fight reshapes it.
   const ground = useMemo(
@@ -191,8 +195,22 @@ export function Board3dBackdrop({
     onFailed,
     place,
     turn,
+    hexes,
   });
-  live.current = { width, height, environment, boardPack, cells, weather, fighters, onFigures, onFailed, place, turn };
+  live.current = {
+    width,
+    height,
+    environment,
+    boardPack,
+    cells,
+    weather,
+    fighters,
+    onFigures,
+    onFailed,
+    place,
+    turn,
+    hexes,
+  };
   const remeasure = useRef<() => void>(() => {});
   /** Puts the fighters where they stand now, and says who has a figure (once their code is there). */
   const stand = useRef(() => {
@@ -217,7 +235,7 @@ export function Board3dBackdrop({
     // The backdrop lies over the room's box, outside it: a board that scrolls slides under a camera that stays,
     // as a scrolled element's CSS perspective does (its origin is the room's box, not its scrolled content).
     const measure = () => {
-      const size = plane.offsetWidth / live.current.width;
+      const size = plane.offsetWidth / (live.current.width + (live.current.hexes ? 0.5 : 0));
       const fit = board3dFit(live.current.turn, live.current.width, live.current.height);
       const perspective = Math.min(plane.offsetWidth, box.offsetWidth * 1.4) * DEPTH;
       // On the board's own box, not the room: the squares and the fighters are each tipped back on a plane of their
@@ -281,6 +299,7 @@ export function Board3dBackdrop({
           place: now.place,
           weather: now.weather,
           turn: now.turn,
+          hexes: now.hexes,
         });
         remeasure.current();
         stand.current();
@@ -311,10 +330,12 @@ export function Board3dBackdrop({
       place: now.place,
       weather: now.weather,
       turn: now.turn,
+      hexes: now.hexes,
     });
     remeasure.current();
   }, [
     turn,
+    hexes,
     ground,
     width,
     height,
@@ -338,24 +359,27 @@ export function Board3dBackdrop({
   // assistive tech by the scene.
   return (
     <div ref={host} data-board3d="building" className="pointer-events-none absolute">
-      <div className="pointer-events-auto absolute right-2 top-2 z-30 flex gap-1">
-        {[
-          [-1, "\u21ba", "Turn the view left"],
-          [1, "\u21bb", "Turn the view right"],
-        ].map(([by, glyph, label]) => (
-          <button
-            key={by as number}
-            type="button"
-            data-board3d-turn={by as number}
-            onClick={() => turnBoard3d(by as number)}
-            title={label as string}
-            aria-label={label as string}
-            className="flex h-7 w-7 items-center justify-center rounded-md border border-white/15 bg-black/55 text-sm text-white/85 backdrop-blur hover:bg-black/75"
-          >
-            {glyph}
-          </button>
-        ))}
-      </div>
+      {/* A hex board's view never turns, so it shows no turn buttons. */}
+      {!hexes && (
+        <div className="pointer-events-auto absolute right-2 top-2 z-30 flex gap-1">
+          {[
+            [-1, "\u21ba", "Turn the view left"],
+            [1, "\u21bb", "Turn the view right"],
+          ].map(([by, glyph, label]) => (
+            <button
+              key={by as number}
+              type="button"
+              data-board3d-turn={by as number}
+              onClick={() => turnBoard3d(by as number)}
+              title={label as string}
+              aria-label={label as string}
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-white/15 bg-black/55 text-sm text-white/85 backdrop-blur hover:bg-black/75"
+            >
+              {glyph}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -546,6 +546,8 @@ export interface RulesetStatBlockAction {
   onDeath?: true;
   /** Only in these shapes (1.547): "own", or a form's "catalog/entry". */
   inShape?: string[];
+  /** Only once its phase has begun, or only until it has (1.894). */
+  inPhase?: boolean;
   /** Only while up in the air (1.787): a wyvern's claws. */
   whileFlying?: true;
   /** A sequence after which one spell of its spellcasting follows for nothing (1.787): a glabrezu. */
@@ -920,6 +922,8 @@ export interface RulesetStatBlock {
   };
   /** Felling with a melee attack on its turn, a move and its action again (1.545): Rampage. */
   rampage?: { action: string; budget: string; move?: number };
+  /** How it fights once badly hurt, as a turn of its own starts (1.894). */
+  phase?: { at?: number; label: string; applies?: RulesetCombatApplies[] };
   /** Rolled as each of its turns starts at low health (1.543): Berserk. */
   rollsAtTurnStart?: Array<{ healthAtMost: number; dice: string; atLeast: number; applies: RulesetCombatApplies[] }>;
   /** It does not move while any of its cells is in one of these lights (1.319): Lantern-Shy. */
@@ -1281,6 +1285,8 @@ export interface RulesetCombatAction {
   onDeath?: true;
   /** Offered only while its holder is in one of these shapes (1.547): "own", or "catalog/entry". */
   inShape?: string[];
+  /** Offered only once its holder's phase has begun, or only until it has (1.894). */
+  inPhase?: boolean;
   /** Offered only while its holder is up in the air (1.787), and made in a sequence only then. */
   whileFlying?: true;
   /** Made, one spell of its holder's spellcasting may follow this turn for nothing (1.787). */
@@ -2241,6 +2247,9 @@ export interface RulesetCombatant {
   id: string;
   name: string;
   side: RulesetCombatSide;
+  /** Standing on a hex board (Capability API 1.893): how far it is from anybody, and the space it
+   *  fills, are counted in hexes. Set on everybody while the board is one (rulesetMarkHexes). */
+  hexes?: true;
   /** Its side follows it by the story, whatever its stat block says: its fall is a
    *  leader's, for `leader-down` morale checks. */
   leader?: true;
@@ -2320,6 +2329,8 @@ export interface RulesetCombatant {
   insideCorpse?: { costs: number; prone?: true };
   /** How many times it has hung on at 1 instead of dropping (1.320). */
   hungOn?: number;
+  /** Its phase has begun (1.894). */
+  phased?: true;
   /** Its heads now (1.550): how many, how many died since its last turn, whether what stops them
    *  growing reached it since then, the damage taken this turn, and its spare opportunity reactions. */
   heads?: { count: number; lost?: number; burned?: true; hurt?: { turn: string; dealt: number }; spare?: number };
@@ -3661,8 +3672,12 @@ export type RulesetCombatEvent =
       /** Under `dice-pool`: the pool as it was thrown. `total` is its net successes and `defense` the
        *  successes it needed. */
       pool?: RulesetCombatPoolRoll;
-      /** What the target threw to defend itself (1.885), whose successes are already in `defense`. */
+      /** What the target threw to defend itself (1.885), whose successes are already in `defense`. Where
+       *  attacks are rolled at or under skill (1.893), the roll it made at or under `dice` to turn the hit
+       *  aside, `successes` 1 where it did. */
       answer?: { label: string; dice: number; rolls: number[]; successes: number };
+      /** Rolled at or under skill (1.893): the skill, with what added to it, the dice had to stay at or under. */
+      under?: { skill: number };
       /** The initiative style it was made in, where initiative is a number attacks move. */
       style?: string;
     }
@@ -3720,6 +3735,9 @@ export type RulesetCombatEvent =
       pool?: RulesetCombatDamagePool;
       /** The weapon's floor, when the blow was raised to it. */
       floor?: number;
+      /** Where armor takes its part (1.893): the armor, what got past it, and what that was multiplied
+       *  by for its kind, before `dealt`. */
+      armor?: { value: number; through: number; times?: number };
     }
   | {
       type: "heal";
@@ -4270,6 +4288,8 @@ export type RulesetCombatEvent =
    *  did follows as its own events (a condition, a push). */
   | {
       type: "contest";
+      /** Both sides rolled at or under their number (1.893): the one who made it by more won. */
+      under?: true;
       actorId: string;
       targetId: string;
       optionId: string;
@@ -4434,6 +4454,7 @@ export type RulesetCombatEvent =
   /** One of its heads died (1.550), `left` still on it. */
   | { type: "headLost"; actorId: string; left: number }
   /** Heads grown back as its turn ends (1.550), `heads` now; none when `burned`. */
+  | { type: "phase"; actorId: string; label: string }
   | { type: "headsGrow"; actorId: string; grown: number; heads: number; burned?: true }
   /** Rampaging on after felling one (1.545): `cells` more to move, and `label` again. */
   | { type: "rampage"; actorId: string; label: string; cells: number }

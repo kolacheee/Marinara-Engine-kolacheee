@@ -314,6 +314,7 @@ function creatureAction(action: RulesetCreatureAction): RulesetStatBlockAction {
     // At the dying, and deadly to them (1.311): a will-o'-wisp's Consume Life.
     ...(action.dyingOnly ? { dyingOnly: true as const } : {}),
     ...(action.inShape ? { inShape: [...action.inShape] } : {}),
+    ...(action.inPhase !== undefined ? { inPhase: action.inPhase } : {}),
     ...(action.whileFlying ? { whileFlying: true as const } : {}),
     ...(action.castsOne ? { castsOne: true as const } : {}),
     ...(action.slaysOnFailedSave ? { slaysOnFailedSave: true as const } : {}),
@@ -1066,6 +1067,7 @@ function blockFromCreature(creature: RulesetCreature, budgets: ReadonlySet<strin
     ...(creature.splits ? { splits: structuredClone(creature.splits) } : {}),
     ...(creature.whenHarmedBy ? { whenHarmedBy: structuredClone(creature.whenHarmedBy) } : {}),
     ...(creature.rollsAtTurnStart ? { rollsAtTurnStart: structuredClone(creature.rollsAtTurnStart) } : {}),
+    ...(creature.phase ? { phase: structuredClone(creature.phase) } : {}),
     ...(creature.rampage ? { rampage: { ...creature.rampage } } : {}),
     ...(creature.refillsEveryTurn ? { refillsEveryTurn: [...creature.refillsEveryTurn] } : {}),
     ...(creature.heads ? { heads: structuredClone(creature.heads) } : {}),

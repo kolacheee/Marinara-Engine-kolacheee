@@ -121,6 +121,15 @@ export function rulesetCombatRecapLines(definition: RulesetDefinition, summary: 
     lines.push(
       `Called into the fight, not party members: ${called.map((member) => member.name).join(", ")}. They go when what called them ends; do not add them to the party.`,
     );
+  const spared = members.filter((member) => member.spared);
+  if (spared.length > 0)
+    lines.push(
+      `Nobody of the party died. ${spared.map((member) => member.name).join(", ")} went down and ${
+        summary.outcome === "fled"
+          ? "may have been left behind as the others got away: alive, lying low or in the foes' hands"
+          : "came round, badly hurt"
+      }. Never tell of them as dead.`,
+    );
   const alive = summary.enemies.filter((enemy) => !enemy.defeated);
   if (alive.length > 0) {
     const left = alive.map((enemy) => `${enemy.name} (${enemy.health}/${enemy.maxHealth})`).join(", ");

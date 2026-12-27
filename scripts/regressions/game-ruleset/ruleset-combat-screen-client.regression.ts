@@ -1141,6 +1141,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     ["turnedOn", say({ type: "turnedOn", actorId: "brenna", ids: ["lurker"] })],
     ["deathBurst", say({ type: "deathBurst", actorId: "lurker", label: "Death Burst" })],
     ["turnRoll", say({ type: "turnRoll", actorId: "lurker", roll: 6, atLeast: 6, conditions: ["berserk"] })],
+    ["phase", say({ type: "phase", actorId: "lurker", label: "It tears free" })],
     ["rampage", say({ type: "rampage", actorId: "lurker", label: "Bite", cells: 3 })],
     ["headLost", say({ type: "headLost", actorId: "lurker", left: 4 })],
     ["corroded", say({ type: "corroded", actorId: "brenna", targetId: "lurker", label: "Longsword", penalty: 2 })],

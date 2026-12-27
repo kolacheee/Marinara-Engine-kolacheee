@@ -505,6 +505,8 @@ export interface DirectedRulesetView {
     ground?: Record<string, { growth?: true; season?: string }>;
     /** Cells off the map, outside[y][x]: drawn as nothing. Absent on a box. */
     outside?: boolean[][];
+    /** Laid out in hexes (1.893): odd rows drawn half a cell to the right. */
+    hex?: true;
     distance: { label: string; perCell: number };
     /** The scene a board painted for the place looks like, drawn instead of the fight's own. */
     scene?: TacticalEnvironment;

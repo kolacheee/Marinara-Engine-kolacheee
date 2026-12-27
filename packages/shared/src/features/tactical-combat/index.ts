@@ -5,6 +5,7 @@
 
 export * from "./types.js";
 export * from "./board-outline.js";
+export * from "./hex.js";
 export { TACTICAL_ENVIRONMENTS, TACTICAL_TERRAINS } from "./environments.js";
 
 export {

@@ -31,7 +31,7 @@ export interface CyaLikely {
   /** How much it wants to, beside the others. */
   score: number;
   /** What speaks most for it. */
-  why: "habit" | "hurt" | "threat" | "revenge" | "opening" | "finish" | "hinder" | "itself";
+  why: "habit" | "hurt" | "threat" | "revenge" | "opening" | "finish" | "hinder" | "itself" | "helps" | "worth";
 }
 
 /** What a move does, as far as a decision asks. */
@@ -43,7 +43,15 @@ export interface CyaMoveFacts {
   /** The conditions it puts on whom it hits, and whether it costs them a turn or weakens their next roll. */
   conditions: readonly string[];
   stops: boolean;
+  /** What it is expected to achieve against each target (or under "" with none), in shares of somebody's health. */
+  worth?: Readonly<Record<string, number>>;
 }
+
+/** How much a foe goes by what is likely to work: a leader most, a beast little, a mindless thing not at all. */
+export const cyaReckons = (unit: CyaUnit): number =>
+  cyaTemper(unit) === "mindless"
+    ? 0
+    : { mindless: 0, beast: 0.5, person: 1, alien: 1, leader: 1.3 }[fighterData(unit).foe?.mind ?? "person"];
 
 /** What a move's effects do to the one they are aimed at. */
 export function cyaMoveHinders(effects: readonly RulesetCyaEffect[]): Pick<CyaMoveFacts, "conditions" | "stops"> {
@@ -68,6 +76,14 @@ export function cyaLikely(
   const own = part(unit);
   const struck = Object.values(data.struck ?? {}).reduce((sum, one) => sum + one, 0);
   const out: CyaLikely[] = [];
+  const good = moves.flatMap((move) => Object.values(move.worth ?? {}).filter((one) => one > 0));
+  const usual = good.reduce((sum, one) => sum + one, 0) / Math.max(1, good.length);
+  // Worth beside what its moves usually achieve. A poor prospect stays possible: nobody reads the dice beforehand.
+  const pays = (move: CyaMoveFacts, target = "") => {
+    const worth = move.worth?.[target];
+    if (worth === undefined || !usual) return 1;
+    return Math.pow(Math.max(0.2, Math.min(3, 0.3 + (0.7 * worth) / usual)), cyaReckons(unit));
+  };
   for (const move of moves) {
     let base = move.weight;
     // The same thing over and over is met with the same answer.
@@ -82,15 +98,29 @@ export function cyaLikely(
     }
     const aimed = move.action.targets?.ids ?? [];
     if (!aimed.length) {
-      out.push({ action: move.action, score: base, why: "itself" });
+      out.push({ action: move.action, score: base * pays(move), why: "itself" });
       continue;
     }
     for (const id of aimed) {
       const target = ctx.unit(id);
       if (!target) continue;
+      if (target.side === unit.side) {
+        const cares = is(temper, "supportive", "protective", "coordinated", "disciplined")
+          ? 1.6
+          : is(temper, "cruel", "cowardly", "hungry", "reckless", "arrogant")
+            ? 0.5
+            : 1;
+        out.push({
+          action: move.action,
+          target,
+          score: (base * cares * pays(move, id)) / Math.sqrt(aimed.length),
+          why: "helps",
+        });
+        continue;
+      }
       const theirs = fighterData(target);
       const left = part(target);
-      const reasons: Array<[CyaLikely["why"], number]> = [];
+      const reasons: Array<[CyaLikely["why"], number]> = [["worth", pays(move, id)]];
       // Somebody already held or shaken is not held again: they are struck.
       const held = move.conditions.filter((one) => theirs.on?.[one] !== undefined);
       const bound = (theirs.lost ?? 0) > 0 || Object.keys(theirs.on ?? {}).length > 0;

@@ -8,6 +8,7 @@ import {
   type GameMap,
   normalizeRpgStatPools,
   copyRulesetSheetForGame,
+  rulesetCardClass,
   type GameNpc,
   gameRouteCreateGameSchema,
   resolveGameSpatialMapDraftOptions,
@@ -426,6 +427,10 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
               // What they can do is on their sheet: abilities of the Game Master's making would be offered and told
               // beside it, with no rules behind them ("Dominate's Whisper", V20 playtest, 2026-12-26).
               ...(rulesetSheets ? { abilities: [] } : {}),
+              // What they are is what their sheet says: a cleric was shown as a Magic-User (Sonnet Old-School playtest, 2026-12-27).
+              ...(rulesetSheets
+                ? rulesetCardClass(rulesetSheets.definition, rulesetSheets.stored.get(normalizedCardName))
+                : {}),
               // The game's own copy of the starting build, or a blank one, so every card has a sheet.
               ...(rulesetSheets
                 ? {

@@ -148,7 +148,8 @@ assert.equal(dying.stable, false, "one never stabilised is dying, as before");
     // it awake at 1, and one with health left keeps their numbers.
     assert.equal(rulesetFightSpares({ outcome: "defeat", rulesetFight: { encounter } } as never), true);
     assert.equal(rulesetFightSpares({ outcome: "defeat", rulesetFight: { encounter, deadly: true } } as never), false);
-    assert.equal(rulesetFightSpares({ outcome: "victory", rulesetFight: { encounter } } as never), false);
+    // (and a won one as little since 2026-12-27)
+    assert.equal(rulesetFightSpares({ outcome: "victory", rulesetFight: { encounter } } as never), true);
     const beaten = (live: unknown) => {
       const sheet = mara.sheet!.live;
       mara.sheet!.live = live as never;

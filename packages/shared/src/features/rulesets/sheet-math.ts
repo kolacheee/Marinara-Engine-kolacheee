@@ -78,6 +78,21 @@ export function createRulesetSheetEnvelope(
   return { v: definition.sheet.version, build };
 }
 
+/** What the builder of some rulesets calls the choice that says what somebody is. */
+const CALLING = /^(?:class|career|occupation|profession|calling|playbook|clan|tribe|kith)$/iu;
+
+/** The `class` line of a character's card, read off the sheet: the class, career or occupation picked on it. Empty where it has none, and the card keeps its own. */
+export function rulesetCardClass(definition: RulesetDefinition, stored: unknown): { class?: string } {
+  const fields = readRulesetSheetEnvelope(definition, stored)?.build.fields;
+  if (!fields) return {};
+  for (const field of definition.sheet.fields) {
+    if (!CALLING.test(field.id)) continue;
+    const value = fields[field.id];
+    if (typeof value === "string" && value.trim()) return { class: value.trim() };
+  }
+  return {};
+}
+
 /** The copy a new game takes of a starting build: the stored sheet when it reads as one, else a
  *  blank default, so every party member has a sheet from the first turn. Always a deep copy — a
  *  game edits its own sheet and nothing in a game writes back to the library. Migrated to this

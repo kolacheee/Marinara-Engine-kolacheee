@@ -58,6 +58,13 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
   });
   /** a place on the board (squares, the middle of a fighter that covers `span` of them) in the turned board's space */
   const at = (x, y, span = 1, z = 0) => {
+    // On a hex board (1.893), where the flat board draws the hex: odd rows half a hex right, rows .866 apart.
+    if (board.hex) {
+      const R = Math.sqrt(3) / 2,
+        w = board.W + 0.5,
+        h = (board.H + 1 / 3) * R;
+      return V(x + (y % 2 ? 1 : 0.5) - w / 2, h / 2 - (y + 2 / 3) * R - 0.1, z * lift);
+    }
     let X = x + span / 2,
       Y = y + span / 2,
       h = board.H,
@@ -642,10 +649,10 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
     group,
     fx,
     /** the board they stand on: how many squares, and how it is turned */
-    lay(W, H, turn) {
+    lay(W, H, turn, hex = false) {
       const was = board.turn,
-        same = board.W === W && board.H === H;
-      board = { W, H, turn: ((turn % 4) + 4) % 4 };
+        same = board.W === W && board.H === H && !!board.hex === hex;
+      board = { W, H, turn: ((turn % 4) + 4) % 4, hex };
       if (was !== board.turn || !same)
         for (const o of all.values()) {
           o.goal = spot(o.f);

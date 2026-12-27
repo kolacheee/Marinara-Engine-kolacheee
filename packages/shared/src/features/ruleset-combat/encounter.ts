@@ -131,6 +131,7 @@ import {
   rulesetNamesAction,
   rulesetSpanOf,
   rulesetZoneCells,
+  rulesetMarkHexes,
 } from "./grid.js";
 import { rulesetCombatAdvantage, rulesetCombatIsPool, rulesetPoolDie, throwRulesetCombatPool } from "./pool.js";
 import { rulesetActionItemIndex, rulesetDroppedItems, rulesetHeldDrawPlan, rulesetHeldReady } from "./ammo.js";
@@ -891,7 +892,9 @@ export function rulesetNearProp(
   const near = (state.board?.props ?? [])
     .filter((one) => one.health > 0 && rulesetPropNamed(one, prop))
     .flatMap((one) => one.cells);
-  return rulesetFootprint(combatant).some((mine) => near.some((cell) => rulesetCellDistance(mine, cell) <= cells));
+  return rulesetFootprint(combatant).some((mine) =>
+    near.some((cell) => rulesetCellDistance(mine, cell, combatant.hexes) <= cells),
+  );
 }
 
 /**
@@ -2586,6 +2589,17 @@ function rowAbilityChosen(
 
 /** What an attack adds to hit from one skill and one ability, each an id or anything else, which
  *  names nothing: see `rowAbilityAndSkill`. */
+/** The sheet skill a written value names (1.893): its id, or else its label as a player writes it
+ *  ("Broadsword" in a column of free text), case and spaces aside. */
+function sheetSkillNamed(definition: RulesetDefinition, value: unknown) {
+  if (typeof value !== "string" || !value.trim()) return undefined;
+  const byId = definition.sheet.skills.find((entry) => entry.id === value);
+  if (byId) return byId;
+  const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const wanted = plain(value);
+  return wanted ? definition.sheet.skills.find((entry) => plain(entry.label) === wanted) : undefined;
+}
+
 /** In a `symbol-pool` fight (1.382) a to-hit number off a sheet is an ability and a skill's ranks
  *  together. The larger of the two is the dice and the smaller how many of them are upgraded, as the
  *  ruleset's own checks build a pool; an action that names no ability keeps its number as plain dice. */
@@ -2614,7 +2628,7 @@ function abilityAndSkill(
   skillId: unknown,
   ability: unknown,
 ): number {
-  const skill = typeof skillId === "string" ? definition.sheet.skills.find((entry) => entry.id === skillId) : undefined;
+  const skill = sheetSkillNamed(definition, skillId);
   if (!skill) {
     const named =
       typeof ability === "string" ? definition.sheet.abilities.find((entry) => entry.id === ability) : undefined;
@@ -2788,7 +2802,9 @@ function attackActions(
     if (!raw || typeof raw !== "object") return;
     const row = rowAbilityChosen(definition, build, evaluated, source, raw as Record<string, unknown>);
     const name = textFromColumn(row, source.name);
-    const parsed = parseRulesetCombatDice(columnValue(row, source.damage.dice.column));
+    const parsed = parseRulesetCombatDice(
+      damageInWords(definition, build, evaluated, columnValue(row, source.damage.dice.column)),
+    );
     // A pool fight counts a damage column's dice, of its own die, and an ability's rating on top: a
     // row with none of its own still has what its hits add past the successes they needed.
     const pooled = rulesetCombatIsPool(combat);
@@ -2799,7 +2815,7 @@ function attackActions(
     const ability =
       typeof namedAbility === "string" && namedAbility in evaluated.abilityMods
         ? namedAbility
-        : definition.sheet.skills.find((entry) => entry.id === columnValue(row, source.toHit.skill?.column))?.ability;
+        : sheetSkillNamed(definition, columnValue(row, source.toHit.skill?.column))?.ability;
     const reach = distanceInCells(source.reach, row, perCell);
     const normal = distanceInCells(source.range?.normal, row, perCell);
     const long = distanceInCells(source.range?.long, row, perCell);
@@ -2879,6 +2895,27 @@ function itemAttackValue(item: RulesetCatalogItem, value: unknown): unknown {
   return item.stats[stat];
 }
 
+/** Damage written as a word of `combat.attackRoll.damageWords` (1.893), "sw+1", read as the dice the
+ *  attacker's sheet gives that word; anything else is handed on as written. */
+function damageInWords(
+  definition: RulesetDefinition,
+  build: RulesetSheetBuild,
+  evaluated: EvaluatedRulesetSheet,
+  value: unknown,
+): unknown {
+  const words = definition.combat?.attackRoll?.damageWords;
+  if (!words || typeof value !== "string" || value.length > 40) return value;
+  const said = /^\s*([a-zA-Z]{1,8})\s*(?:([+-])\s*(\d{1,4}))?\s*$/.exec(value);
+  const word = said ? words[said[1]!.toLowerCase()] : undefined;
+  if (!said || !word || !Object.prototype.hasOwnProperty.call(words, said[1]!.toLowerCase())) return value;
+  const count = Math.max(0, Math.trunc(resolveRulesetValueRef(definition, build, word.count, evaluated)));
+  const own = word.flat ? Math.trunc(resolveRulesetValueRef(definition, build, word.flat, evaluated)) : 0;
+  const written = said[3] ? (said[2] === "-" ? -1 : 1) * Number(said[3]) : 0;
+  const flat = (Number.isFinite(own) ? own : 0) + written;
+  if (!Number.isFinite(count) || count <= 0) return flat > 0 ? String(flat) : value;
+  return `${count}d${word.sides}${flat < 0 ? "-" : "+"}${Math.abs(flat)}`;
+}
+
 /** The abilities an attack value names: a list of them, or the one an enum stat holds. */
 function attackAbilities(value: unknown): string[] {
   if (Array.isArray(value)) return value.filter((entry): entry is string => typeof entry === "string");
@@ -2907,7 +2944,7 @@ function itemToHit(
           ? one
           : best,
       )
-    : definition.sheet.skills.find((entry) => entry.id === skill)?.ability;
+    : sheetSkillNamed(definition, skill)?.ability;
   const base = abilityAndSkill(definition, build, evaluated, skill, ability);
   const proficient =
     toHit.proficiency !== undefined && resolveRulesetValueRef(definition, build, toHit.proficiency, evaluated) > 0;
@@ -3730,7 +3767,9 @@ function itemAttackActions(
     const diceless = attack.damage.dice === undefined && !(free && attack.versatile?.dice !== undefined);
     const parsed = diceless
       ? { count: 0, sides: 0, flat: 0 }
-      : parseRulesetCombatDice(read(free ? attack.versatile!.dice : attack.damage.dice));
+      : parseRulesetCombatDice(
+          damageInWords(definition, build, evaluated, read(free ? attack.versatile!.dice : attack.damage.dice)),
+        );
     const dice = pooled ? (parsed ?? { count: 0, sides: rulesetPoolDie(definition), flat: 0 }) : parsed;
     if (!dice) return;
     const aim = itemToHit(definition, build, evaluated, item, attack.toHit, pooled);
@@ -5669,6 +5708,7 @@ function blockActions(
     // Consume Life (1.311).
     ...(action.dyingOnly ? { dyingOnly: true as const } : {}),
     ...(action.inShape ? { inShape: [...action.inShape] } : {}),
+    ...(action.inPhase !== undefined ? { inPhase: action.inPhase } : {}),
     ...(action.whileFlying ? { whileFlying: true as const } : {}),
     ...(action.castsOne ? { castsOne: true as const } : {}),
     ...(action.slaysOnFailedSave ? { slaysOnFailedSave: true as const } : {}),
@@ -6478,7 +6518,11 @@ function sheetCombatant(
   // What they soak and what they may spend, read once like their defense.
   const read = (ref: RulesetValueRef) =>
     Math.max(0, Math.round(resolveRulesetValueRef(definition, build, ref, evaluated)));
-  const soakRule = combat.pool?.soak ?? combat.symbols?.soak;
+  // Armor read as soak where attacks are rolled at or under skill (1.893).
+  const soakRule =
+    combat.pool?.soak ??
+    combat.symbols?.soak ??
+    (combat.attackRoll?.armor ? { all: combat.attackRoll.armor } : undefined);
   const soak: RulesetCombatSoak | undefined = soakRule
     ? {
         ...(soakRule.all ? { all: read(soakRule.all) } : {}),
@@ -6496,12 +6540,20 @@ function sheetCombatant(
       }
     : undefined;
   const hardness = combat.pool?.hardness ? read(combat.pool.hardness) : 0;
-  const defends = combat.pool?.defend?.rolls?.map(({ label, dice, blows, armed }) => ({
-    label,
-    dice: read(dice),
-    ...(blows ? { blows } : {}),
-    ...(armed ? { armed } : {}),
-  }));
+  const defends =
+    combat.pool?.defend?.rolls?.map(({ label, dice, blows, armed }) => ({
+      label,
+      dice: read(dice),
+      ...(blows ? { blows } : {}),
+      ...(armed ? { armed } : {}),
+    })) ??
+    // A defense rolled at or under (1.893): its number, kept where `dice` is.
+    combat.attackRoll?.defend?.rolls.map(({ label, value, blows, armed }) => ({
+      label,
+      dice: read(value),
+      ...(blows ? { blows } : {}),
+      ...(armed ? { armed } : {}),
+    }));
   const limits = combat.spendLimits?.length
     ? Object.fromEntries(
         combat.spendLimits.map((limit) => [limit.pool, { max: read(limit.max), per: limit.per, spent: 0 }]),
@@ -7909,7 +7961,7 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
         ...(combat.checks?.length
           ? { checks: Object.fromEntries(combat.checks.map((check) => [check.id, block.checks?.[check.id] ?? 0])) }
           : {}),
-        ...(block.soak && (rulesetCombatIsPool(combat) || combat.kind === "symbol-pool")
+        ...(block.soak && (rulesetCombatIsPool(combat) || combat.kind === "symbol-pool" || !!combat.attackRoll?.armor)
           ? {
               soak: {
                 ...(block.soak.all !== undefined ? { all: block.soak.all } : {}),
@@ -7921,7 +7973,9 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
         ...(block.hardness && rulesetCombatIsPool(combat) ? { hardness: block.hardness } : {}),
         ...(block.defend !== undefined && combat.pool?.defend?.rolls
           ? { defends: [{ label: combat.pool.defend.label, dice: block.defend }] }
-          : {}),
+          : block.defend !== undefined && combat.attackRoll?.defend
+            ? { defends: [{ label: combat.attackRoll.defend.label, dice: block.defend }] }
+            : {}),
         ...(() => {
           const size = combat.sizes ? (block.size ?? combat.sizes.default) : undefined;
           return size !== undefined ? { size } : {};
@@ -8665,7 +8719,7 @@ export function rulesetFitCell(
   for (let ring = 0; ring <= Math.max(grid.width, grid.height); ring++) {
     for (let y = at.y - ring; y <= at.y + ring; y++) {
       for (let x = at.x - ring; x <= at.x + ring; x++) {
-        if (Math.max(Math.abs(x - at.x), Math.abs(y - at.y)) !== ring) continue;
+        if (rulesetCellDistance({ x, y }, at, grid.hex) !== ring) continue;
         if (fits(x, y)) return { x, y };
       }
     }
@@ -9462,8 +9516,11 @@ function placeRulesetCombatants(
   board: RulesetEncounterInput["board"],
 ): void {
   if (!board || !combat.distance) return;
-  const { grid } = board;
-  if (!grid || !Number.isInteger(grid.width) || !Number.isInteger(grid.height)) return;
+  // A ruleset played on hexes (1.893) reads the same tiles as hexes.
+  const given = board.grid;
+  if (!given || !Number.isInteger(given.width) || !Number.isInteger(given.height)) return;
+  const { hex: _hex, ...square } = given;
+  const grid: TacticalGrid = combat.distance.hexes ? { ...given, hex: true } : _hex ? square : given;
   const placed: Array<{ combatant: RulesetCombatant; at: { x: number; y: number } }> = [];
   for (const combatant of state.combatants) {
     const at = board.placements[combatant.id];
@@ -9491,7 +9548,10 @@ function placeRulesetCombatants(
     props.filter((prop) => prop.blocks?.move).flatMap((prop) => prop.cells.map((cell) => `${cell.x},${cell.y}`)),
   );
   const big = new Set<string>(taken);
-  const spans = new Map(placed.map((entry) => [entry, rulesetSizeSpan(combat, entry.combatant)]));
+  // ponytail: one hex each on a hex board (1.893), whatever the size; many-hex creatures are the upgrade.
+  const spans = new Map(
+    placed.map((entry) => [entry, combat.distance!.hexes ? 1 : rulesetSizeSpan(combat, entry.combatant)]),
+  );
   for (const entry of [...placed].sort((a, b) => spans.get(b)! - spans.get(a)!)) {
     const span = spans.get(entry)!;
     if (span > 1) {
@@ -9536,6 +9596,8 @@ function placeRulesetCombatants(
       ? { levelCells: rulesetInCells(combat.elevation.levelHeight, combat.distance.perCell) }
       : {}),
   };
+  // On a board of hexes (1.893), everybody stands on one hex.
+  rulesetMarkHexes(state);
   // What the props close, closed from the start (1.316); a wall cast later is added to it.
   const walls: Record<string, number> = {};
   for (const prop of props) {

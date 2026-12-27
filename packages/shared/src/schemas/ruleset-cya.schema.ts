@@ -292,6 +292,8 @@ const foeMove = z
     also: effects.optional(),
     /** Those it is aimed at are warned, and may answer it as a blow they see coming. */
     warns: z.literal(true).optional(),
+    /** Only once its foe's `phase` has begun, or (`false`) only until it has (Capability API 1.894). */
+    inPhase: z.boolean().optional(),
   })
   .strict();
 
@@ -317,6 +319,13 @@ const foeShape = {
   armor: whole(0, 100).optional(),
   attacks: whole(1, 6).optional(),
   moves: z.array(foeMove).max(12).default([]),
+  /** How it fights once it has `at` of its health or less left (half, unless it says), from a turn of its own on
+   *  (Capability API 1.894): the fight says so in `text`, and its moves with `inPhase` true take the place of those
+   *  with `inPhase` false. */
+  phase: z
+    .object({ at: z.number().min(0.1).max(0.9).default(0.5), text })
+    .strict()
+    .optional(),
   openings: z.array(foeOpening).max(4).optional(),
   /** What seeing it puts at stake, as a check's `stakes`: "1/1d8". */
   dread: stakes.optional(),
@@ -884,6 +893,8 @@ export function rulesetCyaIssues(
   });
   for (const part of ["grades", "creatures"] as const)
     cya.foes[part].forEach((foe, at) => {
+      if (!foe.phase && foe.moves.some((move) => move.inPhase !== undefined))
+        issue(["foes", part, at, "moves"], "Only a foe with a phase has moves of one");
       const path = ["foes", part, at];
       if ((typeof foe.health === "number") === (health.how === "boxes"))
         issue(["cya", ...path, "health"], "Health here is as the ruleset counts it: boxes by track, or a number");

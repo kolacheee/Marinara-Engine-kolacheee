@@ -101,6 +101,23 @@ const ZONE_TINT_CLASSES = [
   "bg-fuchsia-400/30 ring-fuchsia-200/70",
 ] as const;
 
+/** How far apart a hex board's rows sit, in cell widths (1.893): a pointy-top hex's. */
+const HEX_ROW = Math.sqrt(3) / 2;
+
+/** A hex cell on a flat hex board (1.893): cut to a pointy-top hexagon a third taller than its row,
+ *  so neighbouring rows fit into each other, and every odd row half a cell to the right. */
+function hexCellStyle(y: number): CSSProperties {
+  return {
+    clipPath: "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)",
+    height: "133.333%",
+    top: "-16.667%",
+    alignSelf: "start",
+    boxShadow: "none",
+    // A hair smaller than its place, so the board shows between hexes as their edges.
+    transform: y % 2 === 1 ? "translateX(50%) scale(0.94)" : "scale(0.94)",
+  };
+}
+
 export interface RulesetCombatBoardProps {
   /** A view that carries a grid. Without one the caller keeps the Classic stage. */
   view: DirectedRulesetView;
@@ -593,9 +610,19 @@ export function RulesetCombatBoard({
   // ground itself drawn in 3D behind them, and the fighters stand up as cards. A board with pack art of its
   // own is drawn flat as before; a big board scrolls under the camera.
   const [failed3d, setFailed3d] = useState(false);
+  // A hex board (1.893) is drawn flat: its cells are hexes, every odd row half a cell to the right.
+  // In 3D its ground is hexes too, laid out the same way, and the view is never turned (a turned row of hexes is
+  // not one).
+  const turnPicked3d = useBoard3dTurn(grid.width, grid.height);
+  const hex = grid.hex === true;
+  const turn3d = hex ? 0 : turnPicked3d;
   const view3d = !drawn && !failed3d && overworld3dOn();
+  // On hexes the board is half a cell wider, rows sit at 0.866 of a cell apart, and a hex pokes a
+  // sixth of a row out above the first row and below the last.
+  const across = grid.width + (hex ? 0.5 : 0);
+  const down = hex ? (grid.height + 1 / 3) * HEX_ROW : grid.height;
+  const hexLeft = (cell: { x: number; y: number }) => cell.x + (hex && cell.y % 2 === 1 ? 0.5 : 0);
   const board = useRef<HTMLDivElement>(null);
-  const turn3d = useBoard3dTurn(grid.width, grid.height);
   const lift3d = (height: number) => `translateZ(calc(var(--cell, 0px) * ${(height * BOARD3D_LIFT).toFixed(3)}))`;
   // The squares and the fighters are each on a plane of their own, tipped back alike.
   const plane3d: CSSProperties | undefined = view3d
@@ -757,6 +784,7 @@ export function RulesetCombatBoard({
             stage={stage3d}
             onFigures={setFigures3d}
             onFailed={() => setFailed3d(true)}
+            hexes={hex}
           />
         )}
         <div
@@ -778,26 +806,33 @@ export function RulesetCombatBoard({
             // width stays, which stretched every square sideways on a wide screen.)
             className="relative m-auto shrink-0"
             style={{
-              aspectRatio: `${grid.width} / ${grid.height}`,
+              aspectRatio: `${across} / ${down}`,
               // Tipped back, the board is seen shorter than it is: it may take more of the room's height.
               width:
                 scrolls && view3d
-                  ? `max(${grid.width} * 1.75rem, min(var(--gm-board, 82cqw), calc(100cqh * ${grid.width} / ${grid.height} * 1.15)))`
+                  ? `max(${across} * 1.75rem, min(var(--gm-board, 82cqw), calc(100cqh * ${across} / ${down} * 1.15)))`
                   : scrolls
-                    ? `max(${grid.width} * 1.75rem, min(100cqw, calc(100cqh * ${grid.width} / ${grid.height})))`
+                    ? `max(${across} * 1.75rem, min(100cqw, calc(100cqh * ${across} / ${down})))`
                     : view3d
-                      ? `min(var(--gm-board, 82cqw), calc(100cqh * ${grid.width} / ${grid.height} * 1.15))`
-                      : `min(100cqw, calc(100cqh * ${grid.width} / ${grid.height}))`,
+                      ? `min(var(--gm-board, 82cqw), calc(100cqh * ${across} / ${down} * 1.15))`
+                      : `min(100cqw, calc(100cqh * ${across} / ${down}))`,
             }}
           >
             <div
               // Only its squares take a click: tipped back, the browser finds the plane itself in front of some of them.
               className={cn(
                 "pointer-events-none absolute inset-0 grid [&>button]:pointer-events-auto",
-                drawn || view3d ? "gap-0" : "gap-[2px]",
+                drawn || view3d || hex ? "gap-0" : "gap-[2px]",
               )}
               style={{
                 ...plane3d,
+                ...(hex
+                  ? {
+                      right: `${(50 / across).toFixed(4)}%`,
+                      top: `${(100 / 6 / (grid.height + 1 / 3)).toFixed(4)}%`,
+                      bottom: `${(100 / 6 / (grid.height + 1 / 3)).toFixed(4)}%`,
+                    }
+                  : {}),
                 gridTemplateColumns: `repeat(${grid.width}, 1fr)`,
                 gridTemplateRows: `repeat(${grid.height}, 1fr)`,
               }}
@@ -873,13 +908,22 @@ export function RulesetCombatBoard({
                       setReading((current) => (current?.x === cell.x && current.y === cell.y ? null : current));
                     }}
                     className={cn(
-                      "group relative overflow-hidden rounded-[3px] transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white",
+                      "group relative overflow-hidden transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white",
+                      !hex && "rounded-[3px]",
                       cell.solid && "cursor-not-allowed",
                     )}
                     style={
                       view3d
-                        ? { transform: lift3d(cell.terrain === "water" ? 0 : cell.height) }
-                        : { backgroundColor: palette[cell.terrain] + TILE_ALPHA, boxShadow: tileShadow(cell.terrain) }
+                        ? {
+                            // A hex keeps its shape and its place on the raised plane too.
+                            ...(hex ? hexCellStyle(cell.y) : {}),
+                            transform: `${lift3d(cell.terrain === "water" ? 0 : cell.height)}${hex ? ` ${hexCellStyle(cell.y).transform}` : ""}`,
+                          }
+                        : {
+                            backgroundColor: palette[cell.terrain] + TILE_ALPHA,
+                            boxShadow: tileShadow(cell.terrain),
+                            ...(hex ? hexCellStyle(cell.y) : {}),
+                          }
                     }
                   >
                     {view3d ? null : art?.ground ? (
@@ -994,7 +1038,11 @@ export function RulesetCombatBoard({
                       own; the cell's label says it in full, with the unit. */}
                     {cell.reach && (
                       <span
-                        className="pointer-events-none absolute inset-0 flex flex-col items-center justify-end whitespace-nowrap p-0.5 text-[0.8125rem] font-semibold leading-tight tabular-nums text-white [text-shadow:0_1px_2px_#000,0_0_4px_#000]"
+                        className={cn(
+                          "pointer-events-none absolute inset-0 flex flex-col items-center whitespace-nowrap p-0.5 text-[0.8125rem] font-semibold leading-tight tabular-nums text-white [text-shadow:0_1px_2px_#000,0_0_4px_#000]",
+                          // A hex's lower edge is a point: the number sits in its middle instead.
+                          hex ? "justify-center" : "justify-end",
+                        )}
                         style={view3d ? { transform: `rotate(${-turn3d * 90}deg)` } : undefined}
                       >
                         {cell.reach.actions ? (
@@ -1208,9 +1256,11 @@ export function RulesetCombatBoard({
                       !combatant.defeated && combatant.down && "opacity-70 grayscale",
                     )}
                     style={{
-                      left: `${((cell.x + span / 2 + feetX) / grid.width) * 100}%`,
-                      top: `${((cell.y + span / 2 + feetY) / grid.height) * 100}%`,
-                      width: `${(100 / grid.width) * tokenSize * span}%`,
+                      left: `${((hexLeft(cell) + span / 2 + feetX) / across) * 100}%`,
+                      top: hex
+                        ? `${((cell.y + 0.5 + 1 / 6) / (grid.height + 1 / 3)) * 100}%`
+                        : `${((cell.y + span / 2 + feetY) / grid.height) * 100}%`,
+                      width: `${(100 / across) * tokenSize * span}%`,
                       // Stood up off its square, facing the camera, its feet where it stands.
                       ...(view3d && {
                         transform: `translate(-50%, -100%) ${lift3d(span > 1 ? ground3d(cell) : board3dSeen(turn3d, cell.x, cell.y, ground3d(cell), standing3d))} ${board3dStand(turn3d)}`,
