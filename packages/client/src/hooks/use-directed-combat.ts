@@ -137,8 +137,16 @@ export function useDirectedCombat(input: {
       });
       return result;
     },
-    onSuccess: ({ session, rulesetLive, stale }) => {
-      void qc.invalidateQueries({ queryKey: chatKeys.detail(input.chatId) });
+    onSuccess: ({ session, rulesetLive, stale }, command) => {
+      // The whole chat is read again when a player's turn comes up or the fight ends, not between two foes' turns.
+      const playsOn =
+        command.type === "continue" &&
+        !stale &&
+        !session.outcome &&
+        !session.window &&
+        session.style === "ruleset" &&
+        session.ruleset?.controller === "ai";
+      if (!playsOn) void qc.invalidateQueries({ queryKey: chatKeys.detail(input.chatId) });
       takeRulesetLive(input.chatId, rulesetLive);
       // The fight had moved on without this screen (a restart, another tab): what was sent did
       // nothing, so it is said, and the fight is shown as the server has it, older or not.

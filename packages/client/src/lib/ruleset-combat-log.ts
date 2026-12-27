@@ -1774,6 +1774,20 @@ export function rulesetCombatEventLine(
         source: names.combatant(event.sourceId),
         label: event.label,
       });
+    case "provoked":
+      return key(event.taken ? "provokedTaken" : "provokedHeld", {
+        actor: names.combatant(event.actorId),
+        label: event.label,
+        successes: event.successes,
+        needed: event.needed,
+        conditions: event.conditions.map((one) => names.condition(one)).join(", "),
+      });
+    case "aborted":
+      return key("aborted", {
+        actor: names.combatant(event.actorId),
+        source: names.combatant(event.sourceId),
+        label: event.label,
+      });
     case "blink":
       return key(event.vanished ? "blinkVanished" : "blinkStayed", {
         actor: names.combatant(event.actorId),

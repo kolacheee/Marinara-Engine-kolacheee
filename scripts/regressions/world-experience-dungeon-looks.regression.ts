@@ -60,7 +60,7 @@ assert.deepEqual(dungeonFromGameDungeonMap(kept).words, hand.words);
 const told = gameDungeonMapPromptText(kept);
 assert.equal(
   told,
-  "MAP: The Maze. A place made by hand (stubbled earth, walls of standing corn), with a ditch of rainwater in it; in it: a scarecrow (2), a corn-dolly shrine. The way out is where the party came in. The party is by the way out.",
+  "MAP: The Maze. A hand-made map (stubbled earth, walls of standing corn), with a ditch of rainwater in it; in it: a scarecrow (2), a corn-dolly shrine. The way out is where the party came in. The party is by the way out.",
 );
 assert.doesNotMatch(told, /sarcophagus|flagstones/, "never the set's words");
 // What it looks like in 3D: its words say ("walls of standing corn"), unless its maker picked a look.
@@ -73,7 +73,7 @@ assert.equal(lookOf({ words: { floor: "packed chalk", wall: "chalk-cut barrow wa
 const { words: _words, ...plain } = hand;
 assert.match(
   gameDungeonMapPromptText(gameDungeonMapSchema.parse(gameDungeonMapFromPlaceMap(plain, "The Maze", set, "k2", "p3"))),
-  /A place made by hand, with liquid in it\. The way out/,
+  /A hand-made map, with liquid in it\. The way out/,
 );
 
 // ── The manifest names its looks ──
@@ -153,8 +153,8 @@ await why(
   files([look("held-autumn/bare", { dn_floor: [{ sheet: "town", x: 0, y: 0 }] })]),
   /has no dn_wall, which a dungeon look needs/,
 );
-await why(files([maze, maze]), /look1\.tilepack\.json is called "held-autumn\/maze", as another/);
-await why(files([{ ...maze, sheets: [] } as unknown as TilePack]), /look0\.tilepack\.json does not read/);
+await why(files([maze, maze]), /look1\.tilepack\.json is called "held-autumn\/maze", which another/);
+await why(files([{ ...maze, sheets: [] } as unknown as TilePack]), /look0\.tilepack\.json cannot be read/);
 const none = await checkMapPackFiles("held-autumn", files([]), { cache: false });
 assert.ok(none.ok && !none.pack.dungeons, "none shipped, none read");
 

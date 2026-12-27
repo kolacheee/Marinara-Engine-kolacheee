@@ -9189,6 +9189,10 @@ function capabilityPackageInstallIssueFor(
   ) {
     return 'A ruleset whose skills grow by use ("improves") or whose rest sets a track to another one ("as") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
+  if (!declaresApi(895) && plainRecord(plainRecord(ruleset)?.combat)?.provoked !== undefined)
+    return 'A ruleset with tests against being taken over in a fight ("combat.provoked") requires schemaVersion 2 and capabilityApi 1.895 or newer';
+  if (!declaresApi(895) && plainRecord(plainRecord(plainRecord(plainRecord(ruleset)?.combat)?.pool)?.defend)?.abort)
+    return 'A ruleset whose fighters may give up their action to defend ("defend.abort") requires schemaVersion 2 and capabilityApi 1.895 or newer';
   // Choose Your Action, 1.885: strict keys on the block, its health and its invokes, and on a rest's steps.
   if (!declaresApi(891) && plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.advancement)?.buys !== undefined)
     return 'A ruleset whose earned points buy on the sheet ("advancement.buys") requires schemaVersion 2 and capabilityApi 1.891 or newer';

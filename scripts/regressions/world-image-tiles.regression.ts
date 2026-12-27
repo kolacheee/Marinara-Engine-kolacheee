@@ -119,7 +119,7 @@ try {
   refused(withSheet("data:image/jpeg;base64,AAAA"), /PNG data URL/, "not a PNG");
   refused(
     imageTilePack({ tiles: { house: [{ sheet: "town", x: 3, y: 0, w: 2, h: 2 }] } }),
-    /reaches past the edge/,
+    /extends past the edge/,
     "a sprite past its sheet's edge",
   );
   refused(imageTilePack({ tiles: { grass: [{ sheet: "nope", x: 0, y: 0 }] } }), /no sheet "nope"/, "an unknown sheet");
@@ -128,7 +128,7 @@ try {
   refused(imageTilePack({ tileSize: 112 }), /tileSize/, "a cell larger than 96");
   refused(
     imageTilePack({ tiles: { grass: [{ sheet: "town", x: 0, y: 0, w: 9 }] } }),
-    /spans 9 by 1 cells; at most 8 each way/,
+    /spans 9 by 1 cells; at most 8 cells in each direction/,
     "a sprite wider than eight cells",
   );
   // 32 megapixels across all sheets: nine of 2048 x 2048 (about 38) is too many.
@@ -216,8 +216,8 @@ try {
   );
   assert.ok(walking.ok, JSON.stringify(!walking.ok && walking.issues));
   assert.equal(walking.pack.tilePackVersion === 2 && walking.pack.characters?.length, 3);
-  refused(withPeople([{ ...walker, x: 4 }]), /reaches past the edge/, "a block past its sheet's right edge");
-  refused(withPeople([{ ...walker, y: 1 }]), /reaches past the edge/, "a block of 1 x 2 frames past its bottom");
+  refused(withPeople([{ ...walker, x: 4 }]), /extends past the edge/, "a block past its sheet's right edge");
+  refused(withPeople([{ ...walker, y: 1 }]), /extends past the edge/, "a block of 1 x 2 frames past its bottom");
   refused(withPeople([{ ...walker, sheet: "nope" }]), /no sheet "nope"/, "an unknown sheet");
   refused(withPeople([walker, walker]), /Two characters are called "c1"/, "two characters, one id");
   refused(
@@ -241,7 +241,7 @@ try {
       tiles: { grass: [{ sheet: "people", x: 0, y: 0 }] },
       characters: Array.from({ length: 64 }, (_, at) => ({ id: `c${at}`, sheet: "people", x: 0, y: 0, w: 2, h: 3 })),
     } as Partial<ImageTilePack>),
-    /more room than a pack can draw/,
+    /frames are too large for one pack/,
     "characters that would not fit their canvas",
   );
   // How a walk is drawn: step, stand, step, stand; facing the larger axis of the move, the way it went
@@ -274,7 +274,7 @@ try {
   );
   refused(
     withEdges({ edge_water: [{ sheet: "edges", x: 0, y: 0, w: 4, h: 3 }] }),
-    /an edge tile's block is 4 by 4, 4 by 6, or 4 by 30/,
+    /an edge tile's block must be 4 by 4, 4 by 6, or 4 by 30/,
     "a block of the wrong size",
   );
   refused(withEdges({ edge_water: [{ sheet: "edges", x: 0, y: 0, w: 4, h: 5 }] }), /4 by 6/, "nor five rows");
@@ -283,14 +283,18 @@ try {
     "a 4 x 30 block, with its curved runs",
   );
   refused(withEdges({ edge_water: [{ sheet: "tall", x: 0, y: 0, w: 4, h: 31 }] }), /h/, "nor 31");
-  refused(withEdges({ house: [{ sheet: "tall", x: 0, y: 0, w: 4, h: 9 }] }), /at most 8 each way/, "a sprite 9 tall");
+  refused(
+    withEdges({ house: [{ sheet: "tall", x: 0, y: 0, w: 4, h: 9 }] }),
+    /at most 8 cells in each direction/,
+    "a sprite 9 tall",
+  );
   // Fringes: a ground look's masks, laid out as an edge tile's: 4 by 4, 4 by 6 or 4 by 30.
   assert.ok(parseTilePack(withEdges({ fringe_forest: [{ sheet: "edges", x: 0, y: 0, w: 4, h: 4 }] })).ok, "a fringe");
   assert.ok(parseTilePack(withEdges({ fringe_forest: [{ sheet: "edges", x: 0, y: 0, w: 4, h: 6 }] })).ok, "slants");
   assert.ok(parseTilePack(withEdges({ fringe_forest: [{ sheet: "tall", x: 0, y: 0, w: 4, h: 30 }] })).ok, "curves");
   refused(
     withEdges({ fringe_forest: [{ sheet: "edges", x: 0, y: 0, w: 4, h: 5 }] }),
-    /a fringe's block is 4 by 4, 4 by 6, or 4 by 30/,
+    /a fringe's block must be 4 by 4, 4 by 6, or 4 by 30/,
     "5 rows",
   );
   assert.ok(

@@ -783,12 +783,12 @@ try {
     );
     assert.equal(
       rulesetCombatEventLine(firstOf(hit.events, "damage"), names, t),
-      "The damage: 2 successes from 2 dice at 6 or more (6, 6). Hollow soaks 1: 1 success from 1 die at 6 or more (6). Hollow takes 1 tearing damage, and is on 5 of 6.",
+      "Damage roll: 2 successes from 2 dice at 6 or more (6, 6). Hollow soaks 1: 1 success from 1 die at 6 or more (6). Hollow takes 1 tearing damage and has 5 of 6 left.",
     );
     const hooked = swing(once, state, "ada", "Hook", "hollow", 7, 8, 2, 2, 6);
     assert.equal(
       rulesetCombatEventLine(firstOf(hooked.events, "damage"), names, t),
-      "The damage: 0 successes from 1 die at 6 or more (2), and 1 automatic success. Hollow soaks 1: 1 success from 1 die at 6 or more (6). Hollow takes 0 tearing damage, and is on 6 of 6.",
+      "Damage roll: 0 successes from 1 die at 6 or more (2), plus 1 automatic success. Hollow soaks 1: 1 success from 1 die at 6 or more (6). Hollow takes 0 tearing damage and has 6 of 6 left.",
     );
     const saved = swing(once, state, "ada", "Stern Word", "hollow", 7, 8, 2);
     assert.equal(
@@ -835,7 +835,7 @@ try {
     assert.deepEqual(proposed.soak, { all: 9 }, "read the way a bestiary creature is");
     const clamped = clampRulesetStatBlock(shipped, proposed, "nuisance");
     assert.equal(clamped.block.soak, undefined);
-    assert.ok(clamped.adjusted.some((line) => /soaks nothing/.test(line)));
+    assert.ok(clamped.adjusted.some((line) => /can't have soak/.test(line)));
     // A save nobody wrote still gets dice: none at all could never be made.
     for (const save of shipped.sheet.saves) assert.ok((clamped.block.saves?.[save.id] ?? 0) >= 1, save.id);
   }
@@ -880,6 +880,139 @@ try {
     assert.ok(worth("meek") > 0 && worth("stern") > 0);
     // One die against three successes almost never saves; nine dice usually do.
     assert.ok(worth("meek") > worth("stern") * 2, `${worth("meek")} against ${worth("stern")}`);
+  }
+
+  // ── Giving up the round's action to defend, attacked before one's turn (1.895) ──
+  {
+    const definition = gravewatch((doc) => {
+      delete doc.combat.initiative.each;
+      doc.combat.standard = ["dodge"];
+      doc.combat.pool.defend = {
+        label: "Full defense",
+        rolls: [{ id: "dodge", label: "Dodge", dice: { abilityMod: "sinew" } }],
+        abort: { label: "Abort to defend", pool: "resolve", amount: 1 },
+      };
+      doc.catalogs[1].entries[0].creature.defend = 3;
+    });
+    const resolveOf = (state: RulesetEncounterState) =>
+      readRulesetLive(
+        definition,
+        rulesetCombatant(state, "ada")!.sheet!.build,
+        rulesetCombatant(state, "ada")!.sheet!.live,
+      ).pools.find((pool) => pool.key === "resolve")!.value;
+    const start = fight(definition, [ada(definition), creature("rats", "grave-rats")]);
+    start.order = ["rats", "ada"];
+    start.turn = 0;
+    start.acted = ["rats"];
+    const aimed = act(definition, start, {
+      actorId: "rats",
+      optionId: rulesetCombatOptions(definition, start, "rats").find((entry) => entry.label === "Gnaw")!.id,
+      targetIds: ["ada"],
+    }).state;
+    assert.equal(aimed.window?.trigger.kind, "aimed", "asked before the dice are thrown");
+    const abort = rulesetWindowOptions(definition, aimed, "ada").find((entry) => entry.id === "abort")!;
+    assert.deepEqual(
+      abort.cost?.map((one) => [one.pool, one.amount]),
+      [["resolve", 1]],
+    );
+    const had = resolveOf(aimed);
+    // Two successes on the gnaw, and two of hers against them.
+    const answered = act(
+      definition,
+      aimed,
+      { actorId: "ada", optionId: "abort", targetIds: [], window: aimed.window!.id },
+      ...[8, 8, 3, 3, 3, 8, 8, 2],
+    );
+    assert.equal(firstOf(answered.events, "attack").outcome, "miss");
+    assert.equal(firstOf(answered.events, "aborted").sourceId, "rats");
+    assert.equal(resolveOf(answered.state), had - 1);
+    const guarding = rulesetCombatant(answered.state, "ada")!;
+    assert.equal(guarding.flags.dodging, true);
+    // Her turn of this round comes with the defense up and without its action; the next has it back.
+    const turn = endTurn(definition, answered.state, "rats");
+    assert.equal(rulesetCombatant(turn, "ada")!.budgets.act, 0);
+    assert.equal(rulesetCombatant(turn, "ada")!.flags.dodging, true);
+    const again = endTurn(definition, endTurn(definition, turn, "ada"), "rats");
+    assert.equal(rulesetCombatant(again, "ada")!.budgets.act, 1);
+    assert.ok(!rulesetCombatant(again, "ada")!.flags.dodging);
+
+    // A creature has no sheet to pay with: once a fight. Whoever has acted this round is past asking.
+    const hers = fight(definition, [ada(definition), creature("rats", "grave-rats")]);
+    const spade = (state: RulesetEncounterState, ...faces: number[]) =>
+      swing(definition, state, "ada", "Spade", "rats", ...faces).state;
+    const asked = spade(hers);
+    assert.deepEqual(asked.window?.waiting, ["rats"]);
+    assert.equal(rulesetCombatant(asked, "rats")!.uses.abort, 1);
+    const late = structuredClone(hers);
+    late.acted = ["rats", "ada"];
+    assert.equal(spade(late, 3, 3, 3, 3).window, undefined);
+    assert.equal(
+      parseRulesetDefinition({
+        ...structuredClone(definition),
+        combat: {
+          ...structuredClone(definition.combat!),
+          pool: {
+            ...definition.combat!.pool!,
+            defend: { ...definition.combat!.pool!.defend!, abort: { label: "x", pool: "nothing" } },
+          },
+        },
+      }).ok,
+      false,
+    );
+  }
+
+  // ── Taken over by what one is (1.895): a throw when fire hurts them or their pool runs low ──
+  {
+    const beast = (edit: (test: Record<string, any>) => void = () => {}) =>
+      gravewatch((doc) => {
+        delete doc.combat.initiative.each;
+        doc.sheet.live.conditions.push({ id: "frenzied", label: "Frenzied" });
+        doc.combat.conditions.push({ condition: "frenzied", behavior: { nearest: true } });
+        const test = {
+          id: "frenzy",
+          label: "Frenzy",
+          on: "harmed",
+          dice: { const: 1 },
+          needed: 5,
+          applies: [{ condition: "frenzied", duration: { rounds: 2 } }],
+        };
+        edit(test);
+        doc.combat.provoked = [test];
+      });
+    const gnawed = (definition: RulesetDefinition, ...faces: number[]) =>
+      swing(
+        definition,
+        endTurn(definition, fight(definition, [ada(definition), creature("rats", "grave-rats")]), "ada"),
+        "rats",
+        "Gnaw",
+        "ada",
+        ...faces,
+      );
+    const bite = [7, 7, 2, 3, 4, 8, ...Array.from({ length: 20 }, () => 2)];
+    // Hit and hurt, and one die is not five successes: it takes her.
+    const plain = beast();
+    const lost = gnawed(plain, ...bite);
+    const said = firstOf(lost.events, "provoked");
+    assert.deepEqual([said.actorId, said.taken, said.conditions], ["ada", true, ["frenzied"]]);
+    assert.ok(rulesetCombatant(lost.state, "ada")!.tracked.some((one) => one.condition === "frenzied"));
+    // Harm of another kind asks nothing, and nor does a value of none.
+    const fire = beast((test) => (test.damageTypes = ["fire"]));
+    assert.equal(eventsOf(gnawed(fire, ...bite).events, "provoked").length, 0);
+    const nobody = beast((test) => (test.who = { const: 0 }));
+    assert.equal(eventsOf(gnawed(nobody, ...bite).events, "provoked").length, 0);
+    // As a turn starts, with the pool down to what it says; and one that lands where it is made.
+    const low = beast((test) =>
+      Object.assign(test, { on: "turn-start", pool: { id: "resolve", atMost: 99 }, needed: 1, lands: "made" }),
+    );
+    const start = endTurn(low, fight(low, [ada(low), creature("rats", "grave-rats")]), "ada");
+    const turned = act(low, start, { actorId: "rats", optionId: "end-turn", targetIds: [] }, 8, 8, 8, 8, 8, 8);
+    assert.equal(firstOf(turned.events, "provoked").taken, true);
+    const full = beast((test) => Object.assign(test, { on: "turn-start", pool: { id: "resolve", atMost: 0 } }));
+    const calm = endTurn(full, fight(full, [ada(full), creature("rats", "grave-rats")]), "ada");
+    assert.equal(
+      eventsOf(act(full, calm, { actorId: "rats", optionId: "end-turn", targetIds: [] }).events, "provoked").length,
+      0,
+    );
   }
 
   // ── Throwing to defend oneself, a turn split in two, and defenses worn down (1.885) ──

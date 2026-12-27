@@ -34,7 +34,7 @@ import { createGameStateStorage } from "../storage/game-state.storage.js";
 import { buildPartyNpcId } from "../generation/game-party-utils.js";
 import { marinaraJoinPatch } from "../game/marinara-card-classic.service.js";
 import { loyaltyBondPatch } from "../game/game-loyalty.service.js";
-import { processReputationActions } from "../game/reputation.service.js";
+import { describeSkippedReputation, gamePartyNames, processReputationActions } from "../game/reputation.service.js";
 import { gameWeatherNow } from "../game/world-weather.service.js";
 import { validateTransition } from "../game/state-machine.service.js";
 import { gameStyleWorldIssue } from "../game/game-world.service.js";
@@ -287,9 +287,16 @@ export async function applyRoomGameTurn(
   const npcs = Array.isArray(metadata.gameNpcs) ? (metadata.gameNpcs as GameNpc[]) : [];
   const bonds = tags.reputationActions.map((action) => ({
     npcId: action.id ?? action.npcName,
+    npcName: action.npcName,
     action: action.action,
   }));
-  const reputation = processReputationActions(npcs, bonds);
+  const reputation = processReputationActions(npcs, bonds, {
+    excludedNames: [...gamePartyNames(metadata), ...players.map((player) => player.name)],
+  });
+  if (reputation.added.length) logger.info(`[game/reputation] New NPCs tracked: ${reputation.added.join(", ")}`);
+  if (reputation.skipped.length) {
+    logger.info(`[game/reputation] Tags that changed nobody: ${describeSkippedReputation(reputation.skipped)}`);
+  }
   const widgetState = metadata.gameWidgetState ?? record(metadata.gameBlueprint).hudWidgets;
   let widgets = Array.isArray(widgetState) ? (widgetState as HudWidget[]) : [];
   for (const update of tags.widgetUpdates) widgets = applyGameWidgetUpdate(widgets, update);

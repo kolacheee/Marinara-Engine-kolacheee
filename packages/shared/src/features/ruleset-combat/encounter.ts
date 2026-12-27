@@ -141,7 +141,9 @@ import {
   rulesetReactionsAt,
   rulesetSavesMoved,
   rulesetSheetWithin,
+  rulesetStandardBudget,
   rulesetStartsAirborne,
+  RULESET_ABORT_OPTION,
 } from "./options.js";
 import {
   rescueRulesetDying,
@@ -6554,6 +6556,7 @@ function sheetCombatant(
       ...(blows ? { blows } : {}),
       ...(armed ? { armed } : {}),
     }));
+  if (defends?.length) actions.push(...abortAction(combat, false));
   const limits = combat.spendLimits?.length
     ? Object.fromEntries(
         combat.spendLimits.map((limit) => [limit.pool, { max: read(limit.max), per: limit.per, spent: 0 }]),
@@ -6814,6 +6817,25 @@ function carriedBlockActions(
     delete action.itemUse;
     return [{ ...action, uses: { per: "encounter" as const, count: held.quantity } }];
   });
+}
+
+/** Giving up the round's action to defend (1.895), for whoever has something to defend with. */
+function abortAction(combat: RulesetCombat, creature: boolean): RulesetCombatAction[] {
+  const abort = combat.pool?.defend?.rolls ? combat.pool.defend.abort : undefined;
+  if (!abort || (creature && abort.creatures < 1)) return [];
+  return [
+    {
+      id: RULESET_ABORT_OPTION,
+      kind: "ability",
+      label: abort.label,
+      budget: rulesetStandardBudget(combat),
+      targets: { side: "self", count: 0 },
+      free: true,
+      aborts: { ...(!creature && abort.pool ? { pool: abort.pool } : {}), amount: abort.amount },
+      reaction: { on: "aimed", at: "source" },
+      ...(creature ? { uses: { per: "encounter" as const, count: abort.creatures } } : {}),
+    },
+  ];
 }
 
 function startingUses(actions: readonly RulesetCombatAction[]): Record<string, number> {
@@ -7922,6 +7944,7 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
           perCell,
         ),
         ...(carried ? carriedBlockActions(definition, combat, carried, perCell) : []),
+        ...(block.defend ? abortAction(combat, true) : []),
       ];
       state.combatants.push({
         id: entry.id,

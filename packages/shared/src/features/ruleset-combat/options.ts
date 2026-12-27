@@ -1944,17 +1944,19 @@ export function planRulesetCombatCost(
   // An opponent's actions cost nothing off a sheet: their block is the only bookkeeping there is.
   if (action.innate || !combatant.sheet) return payWith ? null : free;
   const { build, catalogs } = combatant.sheet;
-  if (!action.use) return payWith ? null : free;
-  const plan = planRulesetUse(
-    definition,
-    build,
-    combatant.sheet.live,
-    catalogs,
-    { op: "use", name: action.use.name, ...(payWith ? { pool: payWith } : {}) },
-    count ?? action.use.count,
-    action.restore?.pool,
-    action.use.usesOf,
-  );
+  if (!action.use && (payWith || !action.aborts?.pool)) return payWith ? null : free;
+  const plan = action.use
+    ? planRulesetUse(
+        definition,
+        build,
+        combatant.sheet.live,
+        catalogs,
+        { op: "use", name: action.use.name, ...(payWith ? { pool: payWith } : {}) },
+        count ?? action.use.count,
+        action.restore?.pool,
+        action.use.usesOf,
+      )
+    : abortPlan(definition, action.aborts!);
   if (!plan.ok) return null;
   let live = combatant.sheet.live;
   const cost: RulesetCombatCost["cost"] = [];
@@ -1978,6 +1980,17 @@ export function planRulesetCombatCost(
   // much is in it.
   if (!rulesetWithinSpendLimits(combatant, cost)) return null;
   return { steps: plan.steps, live, cost };
+}
+
+/** What giving up the round's action to defend costs (1.895). */
+function abortPlan(definition: RulesetDefinition, aborts: { pool?: string; amount: number }) {
+  const pool = definition.sheet.live.pools.find((one) => one.id === aborts.pool);
+  return pool
+    ? {
+        ok: true as const,
+        steps: [{ op: { op: "spend" as const, pool: pool.id, amount: aborts.amount }, label: pool.label }],
+      }
+    : { ok: false as const };
 }
 
 /** Whether a use is paid for already or never paid out of a pool, so no item's charges pay it. */
@@ -4319,8 +4332,31 @@ export function rulesetDefendRoll(
   attacker: RulesetCombatant,
   action: RulesetCombatAction,
 ): { label: string; dice: number } | null {
-  if (!target.flags.dodging || !target.defends?.length) return null;
-  const blow = rulesetBlowKind(state, attacker, target, action);
+  if (!target.flags.dodging) return null;
+  return bestDefense(target, rulesetBlowKind(state, attacker, target, action), target.flags.defendLess ?? 0);
+}
+
+/** The option that gives up the round's action to defend (1.895). */
+export const RULESET_ABORT_OPTION = "abort";
+
+/** Whether somebody attacked may still give up this round's action to defend (1.895): their turn has not come, and
+ *  something of theirs answers this kind of blow. */
+function mayAbort(state: RulesetEncounterState, actor: RulesetCombatant, blow: RulesetMomentCause["blow"]): boolean {
+  return (
+    !!blow &&
+    !actor.flags.dodging &&
+    !(state.acted ?? []).includes(actor.id) &&
+    actor.flags.aborted !== state.round &&
+    !!bestDefense(actor, blow, 0)
+  );
+}
+
+function bestDefense(
+  target: RulesetCombatant,
+  blow: RulesetMomentCause["blow"],
+  less: number,
+): { label: string; dice: number } | null {
+  if (!target.defends?.length) return null;
   const armed = () =>
     target.actions.some(
       (own) =>
@@ -4332,7 +4368,7 @@ export function rulesetDefendRoll(
   let best: { label: string; dice: number } | null = null;
   for (const one of target.defends) {
     if ((one.blows && one.blows !== blow) || (one.armed && !armed())) continue;
-    const dice = one.dice - (target.flags.defendLess ?? 0);
+    const dice = one.dice - less;
     if (dice > 0 && (!best || dice > best.dice)) best = { label: one.label, dice };
   }
   return best;
@@ -6737,7 +6773,7 @@ export function rulesetUncompelledOptions(
         options.push({
           id: `shake:${condition}@${holder.id}`,
           kind: "standard",
-          label: `Tear free of ${label}`,
+          label: `Break free of ${label}`,
           budget: shake.budget,
           targets: { side: "self", count: 0 },
           shakeOff: { holderId: holder.id, condition, name: holder.name, label },
@@ -7952,6 +7988,7 @@ export function rulesetReactionsAt(
   if (helpless && !missed) return [];
   return actor.actions.filter((action) => {
     if (!action.reaction) return false;
+    if (action.aborts && !mayAbort(state, actor, cause.blow)) return false;
     // Its own moment, or any it is also taken at, each read with its own `against`.
     const moments = [action.reaction, ...(action.reaction.also ?? [])];
     const answers = moments.some(

@@ -153,7 +153,7 @@ export async function gameTilePacksRoutes(app: FastifyInstance) {
     const read = parseTilePack(await readFile(`${art ? BUILT_IN_ART_DIR : BUILT_IN_DIR}${family}.json`, "utf8"));
     if (!read.ok) {
       logger.error("[game/tile-packs] The built-in %s pack does not read: %s", family, read.issues.join("; "));
-      return reply.status(500).send({ error: "The built-in tile pack does not read." });
+      return reply.status(500).send({ error: "The built-in tile pack could not be read." });
     }
     return { pack: read.pack };
   };
@@ -186,7 +186,7 @@ export async function gameTilePacksRoutes(app: FastifyInstance) {
       const read = parseTilePack(await readFile(`${BUILT_IN_DUNGEON_DIR}${set}.json`, "utf8"));
       if (!read.ok) {
         logger.error("[game/tile-packs] The built-in %s dungeon pack does not read: %s", set, read.issues.join("; "));
-        return reply.status(500).send({ error: "The built-in tile pack does not read." });
+        return reply.status(500).send({ error: "The built-in tile pack could not be read." });
       }
       return { pack: read.pack };
     },
@@ -215,7 +215,7 @@ export async function gameTilePacksRoutes(app: FastifyInstance) {
         (body as { tilePackVersion?: unknown } | null)?.tilePackVersion !== 2 &&
         JSON.stringify(body).length > TILE_PACK_MAX_BYTES
       )
-        return reply.status(413).send({ error: "The tile pack is larger than a drawn tile pack can be." });
+        return reply.status(413).send({ error: "The tile pack is larger than the size limit for a drawn tile pack." });
       const read = parseTilePack(body);
       if (!read.ok)
         return reply.status(400).send({ error: `The tile pack is not usable: ${read.issues.slice(0, 5).join("; ")}` });

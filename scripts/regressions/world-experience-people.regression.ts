@@ -128,7 +128,7 @@ const refused = (patch: unknown, issue: RegExp) => {
   const result = readExperiencePeople(JSON.stringify(patch));
   assert.ok(!result.ok && result.issues.some((each) => issue.test(each)), JSON.stringify(result));
 };
-refused({ ...peopleFile, people: [peopleFile.people[0], peopleFile.people[0]] }, /dressed twice/);
+refused({ ...peopleFile, people: [peopleFile.people[0], peopleFile.people[0]] }, /listed twice/);
 refused(
   {
     ...peopleFile,
@@ -139,7 +139,7 @@ refused(
       },
     ],
   },
-  /each for a higher level/,
+  /each be for a higher level/,
 );
 refused(
   {
@@ -153,9 +153,9 @@ refused(
       },
     ],
   },
-  /does not say level 2/,
+  /does not set level 2/,
 );
-refused({ ...peopleFile, people: [{ person: "Not an id" }] }, /person id/);
+refused({ ...peopleFile, people: [{ person: "Not an id" }] }, /id of a person/);
 // One with no sheet is made a card when they join; an Engine before 1.886 refuses them.
 const sheetless = readExperiencePeople(
   JSON.stringify({ ...peopleFile, people: [{ person: healer.id, companion: { role: "Healing", sheets: {} } }] }),
@@ -210,7 +210,7 @@ assert.equal(experienceCompanionBuild(sheet, 7).at, 3);
 
 // The Game Master hears who may join.
 const told = experienceCompanionsPromptText(game, people.people, []);
-assert.match(told, /Only they may join the party/);
+assert.match(told, /Only these companions may join the party/);
 assert.ok(told.includes(`- ${healer.name} (at Thrushwick): Healing`), told);
 assert.ok(!told.includes(elder.name), "only companions");
 assert.ok(experienceCompanionsPromptText(game, people.people, [healer.name]).includes("travelling with the party"));
@@ -486,9 +486,9 @@ try {
   await why("oldpeople", /needs? capabilityApi 1\.347/);
   const older354 = await readMapPack("oldpeoplenocompanions");
   assert.ok(older354?.ok, `people without companions read at 1.346: ${JSON.stringify(older354)}`);
-  await why("nobody", /none of its worlds has by name/);
+  await why("nobody", /not a named person in any of its worlds/);
   await why("undeclared", /people\/missing\.png is not one of its assets/);
-  await why("nosprite", /no character for/);
+  await why("nosprite", /no character with that name/);
   await why("notacompanion", /is not one of its companions/);
 
   // ── Checked before export (1.350), as an installed pack is read ──

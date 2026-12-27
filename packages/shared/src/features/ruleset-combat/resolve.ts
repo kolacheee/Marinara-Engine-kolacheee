@@ -1899,8 +1899,52 @@ function applySelf(
   }
 }
 
+/** What the ruleset says may take somebody over (1.895), thrown as it comes up: frenzy, Rötschreck. */
+function provokedBy(
+  ctx: RulesetCombatContext,
+  target: RulesetCombatant,
+  on: "harmed" | "turn-start",
+  kinds?: ReadonlySet<string>,
+): void {
+  const { sheet } = target;
+  if (!ctx.combat.provoked || !sheet || target.defeated || !rulesetCombatStanding(target)) return;
+  for (const test of ctx.combat.provoked) {
+    if (test.on !== on || target.testedIn?.[test.id] === ctx.state.round) continue;
+    if (test.damageTypes && !test.damageTypes.some((kind) => kinds?.has(kind.trim().toLowerCase()))) continue;
+    const read = (ref: RulesetValueRef) => rulesetCombatValue(ctx.definition, target, ref) ?? 0;
+    if (test.who && read(test.who) <= 0) continue;
+    if (test.pool) {
+      const pool = readRulesetLive(ctx.definition, sheet.build, sheet.live).pools.find(
+        (one) => one.key === test.pool!.id,
+      );
+      if (!pool || pool.value > test.pool.atMost) continue;
+    }
+    const held = rulesetCombatConditions(ctx.definition, target);
+    if (test.applies.every((one) => held.includes(one.condition))) continue;
+    (target.testedIn ??= {})[test.id] = ctx.state.round;
+    // A will of iron or none at all: no wound takes dice off it.
+    const thrown = throwRulesetCombatPool(ctx.definition, ctx.roll, read(test.dice), "normal", test.target);
+    const made = !thrown.botch && thrown.successes >= test.needed;
+    const taken = made === (test.lands === "made");
+    ctx.events.push({
+      type: "provoked",
+      actorId: target.id,
+      label: test.label,
+      rolls: thrown.rolls,
+      successes: thrown.successes,
+      needed: test.needed,
+      taken,
+      conditions: test.applies.map((one) => one.condition),
+    });
+    if (!taken) continue;
+    for (const applies of parentsFirst(ctx, test.applies))
+      applyConditionId(ctx, target, applies.condition, applies, { sourceId: target.id });
+  }
+}
+
 /** What a creature puts on itself when a blow of one of its types deals it anything (1.542). */
 function harmedInto(ctx: RulesetCombatContext, target: RulesetCombatant, kinds: ReadonlySet<string>): void {
+  provokedBy(ctx, target, "harmed", kinds);
   for (const rule of target.block?.whenHarmedBy ?? []) {
     if (!rule.by.some((kind) => kinds.has(kind.trim().toLowerCase()))) continue;
     for (const applies of parentsFirst(ctx, rule.applies))
@@ -7631,7 +7675,7 @@ function harmedEntering(ctx: RulesetCombatContext, actor: RulesetCombatant): voi
         return { rolls, flat: harm.flat, amount: sumOf(rolls) + harm.flat };
       })();
   const dealt = applyDamage(ctx, actor, {
-    label: "Moving where it is harmed",
+    label: "Harmful terrain",
     ...(harm.damageType ? { damageType: harm.damageType } : {}),
     ...thrown,
   });
@@ -12799,6 +12843,17 @@ function takeReaction(
     goOn(definition, combat, ctx);
   };
   const holding = ctx.state.window?.resume;
+  // This round's action goes on defending from here on (1.895), the attack that is coming included.
+  if (action.aborts) {
+    taking.flags.dodging = true;
+    taking.flags.aborted = ctx.state.round;
+    delete taking.flags.defendLess;
+    stirs(ctx, taking, "acted");
+    ctx.events.push({ type: "aborted", actorId: taking.id, sourceId: trigger.sourceId, label: action.label });
+    answered();
+    noteOutcome(ctx);
+    return finish();
+  }
   // Taken off somebody else's roll that hit, before it is checked again (1.250): Cutting Words.
   if (action.lowersRoll && trigger.kind === "hit" && holding?.kind === "action" && holding.held) {
     const lowers = action.lowersRoll;
@@ -14220,7 +14275,7 @@ function standingAtStart(
         ))
       : undefined;
     if (one.mode && !picked) {
-      skipped.push(`${caster.name}'s ${action.label} has no "${one.mode}", so it is not done.`);
+      skipped.push(`${caster.name}'s ${action.label} has no "${one.mode}", so it is skipped.`);
       continue;
     }
     // Stored before the fight (1.524): in an item, or a creature that stores, as it is named.
@@ -14280,7 +14335,7 @@ function standingAtStart(
           .map((entry) => entry.label)
           .join(", ");
         skipped.push(
-          `${caster.name}'s ${action.label} is done one of several ways (${ways}${action.modes.length > 6 ? ", ..." : ""}) and none was named, so it is not done.`,
+          `${caster.name}'s ${action.label} can be done several ways (${ways}${action.modes.length > 6 ? ", ..." : ""}) and none was chosen, so it is skipped.`,
         );
         continue;
       }
@@ -14307,13 +14362,13 @@ function standingAtStart(
         Math.max(1, done.targets.count),
       );
       if (!targets.length) {
-        skipped.push(`${caster.name}'s ${action.label} names nobody it can be done on, so it is not done.`);
+        skipped.push(`${caster.name}'s ${action.label} has no valid target, so it is skipped.`);
         continue;
       }
       const before = caster.sheet?.live;
       if (!pay(caster, action, one.kept)) {
         if (caster.sheet && before !== undefined) caster.sheet.live = before;
-        skipped.push(`${caster.name} has nothing left to pay for ${action.label} with, so it is not done.`);
+        skipped.push(`${caster.name} has nothing left to pay for ${action.label}, so it is skipped.`);
         continue;
       }
       const there = new Set(ctx.state.combatants.map((other) => other.id));
@@ -14333,7 +14388,7 @@ function standingAtStart(
         )
       : undefined;
     if (one.kind && !kindMode) {
-      skipped.push(`${caster.name}'s ${action.label} cannot be set on "${one.kind}", so it works on everybody.`);
+      skipped.push(`${caster.name}'s ${action.label} can't be limited to "${one.kind}", so it affects everyone.`);
     }
     // A spell glyph's stored entry (1.454), as a mode.
     const mode =
@@ -14363,7 +14418,7 @@ function standingAtStart(
     const kinds = (one.kinds ?? []).flatMap((name) => {
       const kind = action.kindsOf?.find((entry) => entry.id === name || lower(entry.label) === lower(name));
       if (kind) return [kind.id];
-      skipped.push(`${caster.name}'s ${action.label} cannot be set against "${name}", so it is not.`);
+      skipped.push(`${caster.name}'s ${action.label} can't be used against "${name}", so that part is skipped.`);
       return [];
     });
     // Its damage type (1.753): the first when none was named, and said.
@@ -21275,9 +21330,22 @@ function beginNextTurn(
     if (actor.heads && actor.block?.heads?.opportunityReactions) actor.heads.spare = Math.max(0, actor.heads.count - 1);
     // A stance lasts until the actor's next turn, and that turn is now. Help was given to somebody
     // else and is spent by their own next attack, so it survives this.
-    actor.flags = actor.flags.helped
-      ? { helped: true, ...(actor.flags.helpedAgainst ? { helpedAgainst: actor.flags.helpedAgainst } : {}) }
+    // The action of this round was given up to defend (1.895): the turn comes without it, and the defense stays up.
+    const aborted = actor.flags.aborted === ctx.state.round;
+    const guarding = aborted
+      ? {
+          dodging: true,
+          aborted: ctx.state.round,
+          ...(actor.flags.defendLess ? { defendLess: actor.flags.defendLess } : {}),
+        }
       : {};
+    actor.flags = actor.flags.helped
+      ? {
+          ...guarding,
+          helped: true,
+          ...(actor.flags.helpedAgainst ? { helpedAgainst: actor.flags.helpedAgainst } : {}),
+        }
+      : guarding;
     // A weapon's bonus lent to their defense comes back to it (1.737).
     if (actor.bonusShift) {
       shiftWeaponBonus(actor, actor.bonusShift.item, actor.bonusShift.amount);
@@ -21343,6 +21411,7 @@ function beginNextTurn(
       "turn",
       rulesetConditionEconomy(definition, combat, actor, ctx.state).budgets,
     );
+    if (aborted) actor.budgets[rulesetStandardBudget(combat)] = 0;
     // Out of their caller's command (1.620): too far, or the caller unable to act. They act on their
     // own this turn, and the caller pays nothing for it.
     if (actor.calledCommandWithin !== undefined) {
@@ -21409,6 +21478,7 @@ function beginNextTurn(
     }
     // What its low health may set off as its turn starts (1.543): Berserk.
     phaseBegins(ctx, actor);
+    provokedBy(ctx, actor, "turn-start");
     rollAtTurnStart(ctx, actor);
     // What a condition's table makes of this turn (1.264), once nothing else is left to change it.
     compelTurn(ctx, actor);

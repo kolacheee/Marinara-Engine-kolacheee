@@ -30,6 +30,7 @@ import { createGameEngineStateStorage } from "../../packages/server/src/services
 import { parseJsonRecord } from "../../packages/server/src/utils/large-json.js";
 import { gameCheckpoints } from "../../packages/server/src/db/schema/index.js";
 import { eq } from "../../packages/server/src/db/file-query.js";
+import { takeFightSeed } from "../../packages/server/src/services/game/fight-seeds.js";
 
 // ── Part 1: pure helpers ──
 {
@@ -365,7 +366,7 @@ try {
         swipeIndex: 0,
         gameType: "experience:marinara-engine.cya",
         schemaVersion: 1,
-        state: "{}",
+        state: JSON.stringify({ seed: 4711 }),
         committed: true,
         createdAt: new Date(Date.now() - 60_000).toISOString(),
       } as Parameters<typeof engine.create>[0]);
@@ -379,6 +380,9 @@ try {
           "experience:marinara-engine.cya",
         )),
       );
+      // On the same board, in the same order of turns: its seed waits for the screen that begins it anew.
+      const anchor = other.snapshot.messageId;
+      assert.deepEqual([takeFightSeed(other.chatId, anchor), takeFightSeed(other.chatId, anchor)], [4711, undefined]);
     }
     const lost = await say("user", "[combat_result] defeat");
     const secret = await say("assistant", "They wake in a cell.", { hiddenFromAI: true });

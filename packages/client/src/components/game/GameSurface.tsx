@@ -5947,6 +5947,7 @@ function GameSurfaceComponent({
     if (!hostedRoom && tags.reputationActions.length > 0) {
       const repActions = tags.reputationActions.map((ra) => ({
         npcId: ra.id ?? ra.npcName,
+        npcName: ra.npcName,
         action: ra.action,
       }));
       _updateReputation.mutate({ chatId: activeChatId, actions: repActions });
@@ -13152,6 +13153,8 @@ function GameSurfaceComponent({
     const loaded = (event: Event) => {
       if (useGameModeStore.getState().gameState !== "combat") return;
       const said = (event as CustomEvent<GameCheckpointLoaded | undefined>).detail;
+      // What the fight left behind said on screen is over with it ("Nobody is in reach").
+      toast.dismiss();
       if (said?.fightAgain && activeChatId && combatStartMessageId) {
         const opening = fightOpeningRef.current;
         if (opening?.anchor === combatStartMessageId) {

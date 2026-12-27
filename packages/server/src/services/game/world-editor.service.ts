@@ -238,7 +238,7 @@ export function editsStoryRefusal(
   const fits = checkStoryScript({ ...game, edits, world: compileGameWorld({ ...game, edits }) }, story);
   return fits.ok
     ? null
-    : { error: `The game's story names what these edits take away: ${fits.issues[0]}`, issues: fits.issues };
+    : { error: `These edits remove something that the game's story uses: ${fits.issues[0]}`, issues: fits.issues };
 }
 
 /** A world's setting for a maker: what is written of it, and what it can be written with. */

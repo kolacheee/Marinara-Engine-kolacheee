@@ -532,7 +532,7 @@ export function createGamePlaces(db: DB) {
         throw Object.assign(new Error("The party is already there."), { statusCode: 400 });
       }
       path = dungeonPath(cells, kept.at, body);
-      if (!path) throw Object.assign(new Error("There is no way there."), { statusCode: 400 });
+      if (!path) throw Object.assign(new Error("There is no path to that spot."), { statusCode: 400 });
       // A planned building: rooms walked into are seen, keys open locks, a hidden trap stops the walk.
       const walked = kept.hand ? { unlocked: [], ...madeDungeonWalk(kept, path) } : siteWalk(kept, path);
       path = walked.path;
@@ -642,7 +642,7 @@ export function createGamePlaces(db: DB) {
         throw Object.assign(new Error("The party is not on that map."), { statusCode: 409 });
       }
       if (!gameDungeonOnWayOut(kept)) {
-        throw Object.assign(new Error("The way out is elsewhere."), { statusCode: 400 });
+        throw Object.assign(new Error("The party is not at the exit."), { statusCode: 400 });
       }
       left = kept.name;
       // Out of where people live down there, the party stands in the tunnels again, at their door.
@@ -881,8 +881,7 @@ export function createGamePlaces(db: DB) {
         (!worldIsSite(world, body.place) && !world.world.places.some((each) => each.id === body.place && each.hold))
       )
         return new GameRouteRefusal(400, { error: "The party is not there." });
-      if (locks.has(body.place))
-        return new GameRouteRefusal(400, { error: "That place is closed to the party for now." });
+      if (locks.has(body.place)) return new GameRouteRefusal(400, { error: "The party cannot enter that place yet." });
       building = { id: body.place, placeId: body.place };
       placeKey = body.place;
     } else {
@@ -910,7 +909,7 @@ export function createGamePlaces(db: DB) {
             : (dungeonSetForPlace({ name, tags: place?.tags }, family) ??
               (hand ? dungeonSetFor(undefined, family) : null))
           : null;
-    if (!building || !name || !set) return new GameRouteRefusal(400, { error: "There is no going down here." });
+    if (!building || !name || !set) return new GameRouteRefusal(400, { error: "There is no way down here." });
     let map: GameDungeonMap | undefined;
     // A building laid out to a plan reads its fate and land from the world, and its traps from the rules.
     const planContext = await dungeonPlanContext({ world, meta, name, placeId: building.placeId });
@@ -922,7 +921,8 @@ export function createGamePlaces(db: DB) {
         return { gameDungeonView: "map" };
       }
       // Another map the party is on (one the Game Master opened) is never thrown away for this one.
-      if (current) throw Object.assign(new Error("The party is on another map; leave it first."), { statusCode: 409 });
+      if (current)
+        throw Object.assign(new Error("The party is on another map. Leave that map first."), { statusCode: 409 });
       if (hand) {
         // A hand-made map the game cannot keep (made for a later Engine) is never half kept.
         const kept = madeDungeonMap(world, fresh, building.placeId!, { name, set, key: placeKey ?? building.id });

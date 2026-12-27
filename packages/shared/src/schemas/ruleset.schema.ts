@@ -98,7 +98,7 @@ export type RulesetRef = z.infer<typeof rulesetRefSchema>;
 
 export { promptSafeText };
 
-const SHEET_ID_MESSAGE = "An id is lowercase letters, digits and underscores, starting with a letter";
+const SHEET_ID_MESSAGE = "An id must use only lowercase letters, digits and underscores, and must start with a letter";
 const SHEET_ID_PATTERN = /^[a-z][a-z0-9_]*$/;
 const sheetId = z.string().max(40).regex(SHEET_ID_PATTERN, SHEET_ID_MESSAGE);
 const label = promptSafeText(80);
@@ -17492,6 +17492,19 @@ const combatObjectSchema = z
               .optional(),
             less: z.number().int().min(0).max(5).default(1),
             adds: z.number().int().min(1).max(20).optional(),
+            /** Defending out of turn (Capability API 1.895): somebody attacked who has not acted yet this round
+             *  may give up that round's action and defend from then on, until their turn of the next. It costs
+             *  `amount` of a live pool of the sheet; a creature, which has no sheet, may do it `creatures` times
+             *  a fight. The World of Darkness's aborted action, for a point of Willpower. Needs `rolls`. */
+            abort: z
+              .object({
+                label: promptSafeText(40),
+                pool: sheetId.optional(),
+                amount: z.number().int().min(1).max(20).default(1),
+                creatures: z.number().int().min(0).max(20).default(1),
+              })
+              .strict()
+              .optional(),
           })
           .strict()
           .optional(),
@@ -17525,6 +17538,36 @@ const combatObjectSchema = z
         text: promptSafeText(500).optional(),
       })
       .strict()
+      .optional(),
+    /** What takes a character over in a fight (Capability API 1.895), for the combatants with a sheet, up to 6 tests,
+     *  each made at most once a round. `on` is when: `harmed`, by one of `damageTypes` where it names some, or
+     *  `turn-start`, while every `pool` limit holds. `who` keeps it to sheets where that value is above none. They
+     *  throw `dice` against the per-die `target` and need `needed` successes; `lands` says whether failing it or making
+     *  it puts `applies` on them. Not made by somebody who holds all of it already. A vampire's frenzy and Rötschreck
+     *  (failed), a werewolf's rage (made with 4). Needs a `dice-pool` fight. */
+    provoked: z
+      .array(
+        z
+          .object({
+            id: sheetId,
+            label: promptSafeText(40),
+            on: z.enum(["harmed", "turn-start"]),
+            damageTypes: z.array(promptSafeText(40)).min(1).max(12).optional(),
+            pool: z
+              .object({ id: sheetId, atMost: z.number().int().min(0).max(100) })
+              .strict()
+              .optional(),
+            who: rulesetValueRefSchema.optional(),
+            dice: rulesetValueRefSchema,
+            target: z.number().int().min(2).max(100).optional(),
+            needed: z.number().int().min(1).max(20).default(1),
+            lands: z.enum(["failed", "made"]).default("failed"),
+            applies: z.array(catalogAppliesSchema).min(1).max(4),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(6)
       .optional(),
     /** How long one round of a fight lasts, in seconds of game time (Capability API 1.612): what a
      *  called creature's stay past the fight counts for, where an item's wait starts at its
@@ -21551,6 +21594,19 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         issue(at("damage", "minimum"), "Minimum damage dice cannot be negative");
       }
     }
+    combat.provoked?.forEach((test, index) => {
+      const here = (...path: (string | number)[]) => at("provoked", index, ...path);
+      if (!pooled) issue(here(), 'What takes a character over is thrown as a pool: it needs a "dice-pool" fight');
+      checkRef(test.dice, here("dice"), derivedIds);
+      if (test.who) checkRef(test.who, here("who"), derivedIds);
+      if (test.pool && !sheet.live.pools.some((pool) => pool.id === test.pool!.id))
+        issue(here("pool", "id"), `Unknown live pool "${test.pool.id}"`);
+      if (test.damageTypes && test.on !== "harmed") issue(here("damageTypes"), 'Damage types go with "on": "harmed"');
+      test.applies.forEach((one, which) => {
+        if (!conditions.has(one.condition))
+          issue(here("applies", which, "condition"), `Unknown condition "${one.condition}"`);
+      });
+    });
     if (combat.daze) {
       checkRef(combat.daze.over, at("daze", "over"), derivedIds);
       if (!pooled) issue(at("daze"), 'Daze needs a "dice-pool" fight');
@@ -21692,6 +21748,12 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
           issue(at("pool", "defend"), 'It says what "dodge" does, so combat.standard has "dodge"');
         if (!defend.rolls && defend.adds === undefined)
           issue(at("pool", "defend"), "A defense throws something or adds something: rolls, adds or both");
+        if (defend.abort) {
+          if (!defend.rolls)
+            issue(at("pool", "defend", "abort"), "Giving up an action to defend needs something to defend with: rolls");
+          if (defend.abort.pool && !sheet.live.pools.some((pool) => pool.id === defend.abort!.pool))
+            issue(at("pool", "defend", "abort", "pool"), `Unknown live pool "${defend.abort.pool}"`);
+        }
         const ids = new Set<string>();
         defend.rolls?.forEach((roll, index) => {
           checkRef(roll.dice, at("pool", "defend", "rolls", index, "dice"), derivedIds);
