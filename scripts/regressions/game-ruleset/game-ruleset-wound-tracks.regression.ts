@@ -30,6 +30,7 @@ import {
   readRulesetLive,
   readRulesetWoundPenalty,
   renderRulesetSheetBlock,
+  rulesetSparedLive,
   rulesetLiveStatesSchema,
   serializeSheetCommandTag,
   serializeResolvedSkillCheckTag,
@@ -89,6 +90,18 @@ try {
     let other = mark({}, "tear", 2).live;
     other = mark(other, "knock", 1).live;
     assert.deepEqual(harm(other).marks, ["tear", "tear", "knock"]);
+  }
+
+  // ── A lost fight that spares the party leaves a full track one level short of its end ──
+  {
+    const fights = { ...gravewatch, combat: { ...gravewatch.combat, health: { track: "harm" } } } as RulesetDefinition;
+    for (const blows of [4, 12]) {
+      const full = mark({}, "tear", blows).live;
+      assert.equal(harm(full).filled, 4);
+      const spared = harm(rulesetSparedLive(fights, build, full)!);
+      assert.equal(spared.filled, 3, `${blows} tears`);
+      assert.equal(spared.overflow, 0);
+    }
   }
 
   // ── The penalty is the LOWEST marked level's, never a sum ──

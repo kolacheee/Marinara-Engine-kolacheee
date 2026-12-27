@@ -225,8 +225,10 @@ export function rulesetSparedLive(
   if (left(live) <= 0) {
     if ("pool" in health) apply({ op: "restore", pool: health.pool, amount: 1, magical: true });
     else {
-      const track = read(live).tracks.find((entry) => entry.id === health.track);
-      if (track) apply(rulesetTrackHealthOp(track, 1 - left(live), ""));
+      // A box is cleared by the track as the ruleset declares it, what ran over its end first.
+      const track = definition.sheet.live?.tracks.find((entry) => entry.id === health.track);
+      const over = read(live).tracks.find((entry) => entry.id === health.track)?.wound?.overflow ?? 0;
+      if (track) apply(rulesetTrackHealthOp(track, 1 - left(live) + over, ""));
     }
   }
   if (live?.stable) {

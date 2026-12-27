@@ -914,6 +914,11 @@ try {
       "each drop once, at its count; a second Staff and other coins stay",
     );
     assert.equal(dropGameLootRepeats(reply, "OUTCOME: VICTORY"), reply, "no loot line, nothing taken");
+    // Money written as one amount is the same money (Sonnet V20 playtest, 2026-12-27: the courier's $60 came twice).
+    const purse = `${GAME_LOOT_GIVEN_LINE}Knife, Phone, dollar ×60`;
+    assert.equal(dropGameLootRepeats('Sixty. [inventory: action="earn" amount="60 dollars"]', purse), "Sixty. ");
+    const more = '[inventory: action="earn" amount="50 dollars"]';
+    assert.equal(dropGameLootRepeats(more, purse), more);
   }
 
   // ── Money by its worth, and lines of other settings (1.885) ──

@@ -106,6 +106,7 @@ import {
   type CombatSurfaceContext,
 } from "./combat-styles";
 import {
+  Fragment,
   useCallback,
   useContext,
   useEffect,
@@ -480,7 +481,7 @@ import {
 } from "../ui/neutral-surface-styles";
 import type { ReadableTag } from "../../lib/game-tag-parser";
 import type { DirectionCommand, GameNpc, GameNpcVoice, GameStoryboardViewerDisplayMode } from "@marinara-engine/shared";
-import { GAME_CHECKPOINT_LOADED_EVENT } from "../../lib/game-checkpoint-events";
+import { GAME_CHECKPOINT_LOADED_EVENT, type GameCheckpointLoaded } from "../../lib/game-checkpoint-events";
 import { spotifyKeys } from "../../lib/query-keys";
 
 type JournalReadable = ReadableTag & {
@@ -13135,17 +13136,40 @@ function GameSurfaceComponent({
       clearCombatSnapshot(activeChatId);
     }
   });
-  // A save loaded from the lost fight's screen, or during a fight, goes back to before it.
+  /** The fight's sides as it began, and how often it was begun again from its own save. */
+  const fightOpeningRef = useRef<{ anchor: string; party: Combatant[]; enemies: Combatant[] } | null>(null);
+  const [fightRun, setFightRun] = useState(0);
   useEffect(() => {
-    const loaded = () => {
+    if (!combatStartMessageId || !combatParty || !combatEnemies) return;
+    if (fightOpeningRef.current?.anchor !== combatStartMessageId)
+      fightOpeningRef.current = { anchor: combatStartMessageId, party: combatParty, enemies: combatEnemies };
+  }, [combatEnemies, combatParty, combatStartMessageId]);
+
+  // A save loaded from the lost fight's screen, or during a fight, goes back to before it. The save of the fight's own
+  // beginning fights it again from there, against the same foes (Sonnet V20 playtest, 2026-12-27: "Combat Started"
+  // put the story back and offered no fight).
+  useEffect(() => {
+    const loaded = (event: Event) => {
       if (useGameModeStore.getState().gameState !== "combat") return;
+      const said = (event as CustomEvent<GameCheckpointLoaded | undefined>).detail;
+      if (said?.fightAgain && activeChatId && combatStartMessageId) {
+        const opening = fightOpeningRef.current;
+        if (opening?.anchor === combatStartMessageId) {
+          setCombatParty(opening.party);
+          setCombatEnemies(opening.enemies);
+        }
+        endedDirectedFightRef.current = null;
+        queryClient.removeQueries({ queryKey: ["directed-combat", activeChatId, combatStartMessageId] });
+        setFightRun((run) => run + 1);
+        return;
+      }
       if (activeChatId && combatStartMessageId)
         endedDirectedFightRef.current = `${activeChatId}:${combatStartMessageId}`;
       abandonFight();
     };
     window.addEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
     return () => window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
-  }, [abandonFight, activeChatId, combatStartMessageId]);
+  }, [abandonFight, activeChatId, combatStartMessageId, queryClient]);
 
   const handleReturnToPreCombatTurn = useCallback(async () => {
     if (!latestAssistantMsg?.id) return;
@@ -16349,7 +16373,7 @@ function GameSurfaceComponent({
                                       {practiceStyle && <CombatPracticeOffer />}
                                       <div className="relative min-h-0 flex-1">
                                         <DirectedCombatUI
-                                          key={`${activeChatId}:${combatStartMessageId}`}
+                                          key={`${activeChatId}:${combatStartMessageId}:${fightRun}`}
                                           chatId={activeChatId}
                                           anchor={combatStartMessageId}
                                           roomTurn={
@@ -16378,7 +16402,7 @@ function GameSurfaceComponent({
                                     </div>
                                   )
                                 ) : (
-                                  combatStyleSurface.render(combatSurfaceContext)
+                                  <Fragment key={fightRun}>{combatStyleSurface.render(combatSurfaceContext)}</Fragment>
                                 )}
                               </Suspense>
                             </CombatNarrationFrame>

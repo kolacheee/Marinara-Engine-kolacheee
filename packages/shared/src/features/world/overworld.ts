@@ -314,7 +314,7 @@ export const WORLD_FARE_WAY =
   /\b(bus|train|rail|ferry|plane|airplane|streetcar|tram|steamship|metro|subway|maglev|monorail|coach)\b/i;
 
 /** What a trip's public legs cost the party (loop panel r3: rail was free): per member and leg, an everyday
- *  good's price, and three more for each day the leg runs. A leg by the party's own way (one that needs
+ *  good's price, and three more for each day the leg runs; about a third of it for a short ride. A leg by the party's own way (one that needs
  *  something owned) or on foot is free. In the money's smallest coin. */
 export function worldTripFare(
   kit: { travel: ReadonlyArray<{ id: string; label: string; needs?: readonly string[] }> },
@@ -326,9 +326,11 @@ export function worldTripFare(
     const way = kit.travel.find((each) => each.id === leg.way);
     return way && !way.needs?.length && WORLD_FARE_WAY.test(`${way.id} ${way.label}`);
   });
+  // A ride across town is small change beside a meal (an 'L' ride in 1998 cost each of them $4.20, not $1.50).
+  const ridePrice = (leg: { way: string; days: number }) =>
+    leg.days < 0.25 && !/plane\b/iu.test(leg.way) ? 0.36 : 1 + 3 * leg.days;
   return {
-    fare:
-      Math.max(1, members) * paid.reduce((sum, leg) => sum + Math.max(1, Math.round(everyday * (1 + 3 * leg.days))), 0),
+    fare: Math.max(1, members) * paid.reduce((sum, leg) => sum + Math.max(1, Math.round(everyday * ridePrice(leg))), 0),
     ways: [...new Set(paid.map((leg) => kit.travel.find((each) => each.id === leg.way)!.label))],
   };
 }

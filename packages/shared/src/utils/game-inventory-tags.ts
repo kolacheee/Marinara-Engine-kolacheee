@@ -1093,12 +1093,16 @@ export function dropGameLootRepeats(reply: string, recap: string): string {
     const attributes = new Map<string, string>();
     for (const match of body.matchAll(/(\w+)="([^"]*)"/g)) attributes.set(match[1]!.toLowerCase(), match[2]!);
     const action = attributes.get("action")?.toLowerCase();
-    const item = attributes.get("item")?.trim().toLowerCase();
+    // Money is also written as one amount ("60 dollars"), in the plural where the purse says "dollar ×60".
+    const sum = /^(\d{1,9})\s*(\S.*)$/u.exec(attributes.get("amount")?.trim().toLowerCase() ?? "");
+    const item = attributes.get("item")?.trim().toLowerCase() ?? sum?.[2];
     if ((action !== "add" && action !== "earn") || !item || attributes.has("result")) return tag;
-    const count = Number(attributes.get("count") ?? 1);
-    const drop = `, ${count > 1 ? `${item} ×${count}` : item},`;
+    const count = Number(attributes.get("count") ?? sum?.[1] ?? 1);
+    const drop = [item, item.replace(/s$/u, ""), `${item}s`]
+      .map((name) => `, ${count > 1 ? `${name} ×${count}` : name},`)
+      .find((said) => left.includes(said));
+    if (!drop) return tag;
     const found = left.indexOf(drop);
-    if (found < 0) return tag;
     left = `${left.slice(0, found)},${left.slice(found + drop.length)}`;
     return "";
   });

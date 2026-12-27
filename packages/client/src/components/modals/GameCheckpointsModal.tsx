@@ -14,7 +14,11 @@ import { showConfirmDialog } from "../../lib/app-dialogs";
 import { invalidateChatMessages, invalidateChatRecords } from "../../lib/chat-keys";
 import { gameKeys } from "../../hooks/use-game";
 import { useGameStateStore } from "../../stores/game-state.store";
-import { GAME_CHECKPOINT_LOADED_EVENT } from "../../lib/game-checkpoint-events";
+import {
+  GAME_CHECKPOINT_LOADED_EVENT,
+  startsLastFight,
+  type GameCheckpointLoaded,
+} from "../../lib/game-checkpoint-events";
 import { Spinner } from "../ui/Spinner";
 
 interface GameCheckpointsModalProps {
@@ -81,7 +85,10 @@ export function GameCheckpointList({
       setBusyId(checkpoint.id);
       try {
         await api.post("/game/checkpoint/load", { chatId, checkpointId: checkpoint.id });
-        window.dispatchEvent(new Event(GAME_CHECKPOINT_LOADED_EVENT));
+        const said: GameCheckpointLoaded = {
+          fightAgain: startsLastFight(checkpoint, qc.getQueryData<GameCheckpoint[]>(queryKey) ?? []),
+        };
+        window.dispatchEvent(new CustomEvent(GAME_CHECKPOINT_LOADED_EVENT, { detail: said }));
       } catch (error) {
         toastError(error, localizeUi("ui.game.checkpoints.loadFailed"));
         setBusyId(null);
