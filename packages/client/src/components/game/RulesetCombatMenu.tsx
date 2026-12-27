@@ -1768,6 +1768,15 @@ export function RulesetCombatMenu({
     ))
   );
   const stepped = step?.option ?? dropping;
+  // Nothing to press while a square is picked: the window is one line, out of the way of the board.
+  const laying = step?.stage === "aim" ? step.option : undefined;
+  const onlyBoard =
+    step?.stage === "move" ||
+    (!!laying &&
+      !(laying.teleport?.carries ?? laying.designates) &&
+      !laying.teleport?.leaves &&
+      laying.area?.shape !== "wall" &&
+      (laying.area?.copies ?? 1) <= 1);
   const back = stepped ? closeStep : shown ? () => setTab(null) : undefined;
   keys.current = {
     back,
@@ -1780,7 +1789,7 @@ export function RulesetCombatMenu({
     <>
       {(question || stepped || shown) && (
         <section
-          className="gm-window gm-list gm-fightmenu gm-rulewin"
+          className={cn("gm-window gm-list gm-fightmenu gm-rulewin", onlyBoard && "is-strip")}
           data-game-section={question ? "ruleset-reaction" : "ruleset-options"}
           aria-label={
             question ? t("game.combat.ruleset.screen.mayAnswer", { name: nameOf(question.actorId) }) : undefined

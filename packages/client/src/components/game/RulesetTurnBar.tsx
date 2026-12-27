@@ -89,7 +89,7 @@ export function RulesetWho({
       <div className="gm-rulewho__name">
         <h3>{actor.name}</h3>
         <Meter
-          label={t("game.menu.bar.hp")}
+          label={t("game.combat.ruleset.screen.health")}
           value={actor.health.value}
           max={actor.health.max}
           className={actor.side === "party" ? "is-hp" : "is-hp is-foe"}

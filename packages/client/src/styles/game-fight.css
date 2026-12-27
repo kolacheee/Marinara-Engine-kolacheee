@@ -1099,9 +1099,9 @@
 }
 /* many of them: the name needs the room more than its picture */
 .gm-tiles[data-many] button {
-  width: 7rem;
-  height: 3.75rem;
-  padding: 1rem 0.25rem 0.25rem;
+  width: clamp(5.5rem, 6.4vw, 7rem);
+  height: 4.5rem;
+  padding: 1.375rem 0.25rem 0.25rem;
   font-size: 0.8125rem;
 }
 .gm-tiles[data-many] button > svg {
@@ -1178,6 +1178,34 @@
 }
 .gm-rulewin > header {
   align-items: baseline;
+}
+/* While a square is picked the window is one line over the bar: a whole one lay over the squares it asks for (Sonnet
+   Pathfinder, D&D and Genesys playtests, 2026-12-26). */
+@media (min-width: 64rem) {
+  .gm-rulewin.is-strip {
+    width: auto;
+    max-width: min(100%, 38rem);
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.125rem;
+  }
+  .gm-rulewin.is-strip > header {
+    order: 1;
+    flex: none;
+    padding: 0;
+  }
+  /* (the button it came from is lit) */
+  .gm-rulewin.is-strip h3 {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .gm-rulewin.is-strip .gm-step {
+    padding-block: 0.25rem;
+  }
 }
 .gm-rulewin__body {
   min-height: 0;
@@ -1294,10 +1322,14 @@
   z-index: 11;
   bottom: 9.75rem;
   left: calc(var(--gm-side) + 2rem);
-  max-width: min(34rem, calc(100% - var(--gm-side) - 34rem));
+  max-width: min(29rem, calc(100% - var(--gm-side) - 34rem));
   padding: 0.375rem 1rem;
   background: rgb(27 19 40 / 0.86);
   pointer-events: none;
+}
+/* over a bar of two rows */
+.gm-fight:has(.gm-tiles[data-many] > :nth-child(8)) .gm-boardhint {
+  bottom: 13.75rem;
 }
 .gm-boardhint:empty,
 .is-over .gm-boardhint {
@@ -1341,9 +1373,6 @@
   }
   .gm-tiles button {
     width: 5rem;
-  }
-  .gm-tiles[data-many] button {
-    width: 6.25rem;
   }
   .gm-rulebar {
     gap: 0.75rem;
