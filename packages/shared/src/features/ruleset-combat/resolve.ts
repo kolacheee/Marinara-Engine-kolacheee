@@ -2194,6 +2194,9 @@ function dealHeal(
     rolls: input.rolls,
     flat: input.flat,
     amount,
+    ...(after.value - before.value < amount && after.max === before.max
+      ? { gained: Math.max(0, after.value - before.value) }
+      : {}),
     health: after.value,
     maxHealth: after.max,
     ...(blocked ? { blocked: true as const } : {}),

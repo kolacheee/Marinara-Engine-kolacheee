@@ -3783,6 +3783,8 @@ export type RulesetCombatEvent =
       rolls: number[];
       flat: number;
       amount: number;
+      /** What came back of `amount`, where the target was too close to full health for all of it. */
+      gained?: number;
       health: number;
       maxHealth: number;
       /** A condition kept all of it off (1.191): 5e's Chill Touch. */

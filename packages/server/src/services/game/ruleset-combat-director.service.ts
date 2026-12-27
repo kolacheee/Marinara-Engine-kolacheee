@@ -3579,14 +3579,28 @@ function spentPoolsOf(definition: RulesetDefinition, combatant: RulesetCombatant
     const declared = definition.sheet.live.pools.find((pool) => pool.id === id);
     return declared?.unit ? { unit: declared.unit } : {};
   };
+  // What the ruleset still lets them spend of it now. A power past it is not offered, and nothing said why (Sonnet V20 and
+  // Werewolf playtests, 2026-12-27).
+  const limitOf = (id: string, value: number) => {
+    const limit = combatant.limits?.[id];
+    return limit
+      ? { limit: { left: Math.max(0, Math.min(value, limit.max - limit.spent)), max: limit.max, per: limit.per } }
+      : {};
+  };
+  const shown = (pool: { key: string; label: string; value: number; max: number }) => ({
+    id: pool.key,
+    label: pool.label,
+    value: pool.value,
+    max: pool.max,
+    ...unitOf(pool.key),
+    ...limitOf(pool.key, pool.value),
+  });
   // The ruleset may name them itself, in its own order (1.375).
   const named = definition.combat?.display?.pools;
   if (named) {
     const live = readRulesetLive(definition, combatant.sheet.build, combatant.sheet.live, combatant.sheet.items);
     const pools = named.flatMap((id) =>
-      live.pools
-        .filter((pool) => pool.key === id && !pool.listId && pool.max > 0)
-        .map((pool) => ({ id: pool.key, label: pool.label, value: pool.value, max: pool.max, ...unitOf(pool.key) })),
+      live.pools.filter((pool) => pool.key === id && !pool.listId && pool.max > 0).map(shown),
     );
     return pools.length ? pools : undefined;
   }
@@ -3601,9 +3615,7 @@ function spentPoolsOf(definition: RulesetDefinition, combatant: RulesetCombatant
   }
   if (spent.size === 0) return undefined;
   const live = readRulesetLive(definition, combatant.sheet.build, combatant.sheet.live, combatant.sheet.items);
-  const pools = live.pools
-    .filter((pool) => !pool.listId && pool.max > 0 && spent.has(pool.key))
-    .map((pool) => ({ id: pool.key, label: pool.label, value: pool.value, max: pool.max, ...unitOf(pool.key) }));
+  const pools = live.pools.filter((pool) => !pool.listId && pool.max > 0 && spent.has(pool.key)).map(shown);
   return pools.length ? pools : undefined;
 }
 /** What is done by praying whatever the ruleset marks (1.786): a Channel Divinity, a turning, a prayer. */

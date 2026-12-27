@@ -270,8 +270,15 @@ export interface DirectedRulesetCombatant {
   /** What this combatant is holding together, when the ruleset has concentration. */
   concentrating?: string;
   /** A party member's pools their actions spend, as they stand (spell slots, ki): the fight's HUD. */
-  /** `unit` is what one of it is called (1.378). */
-  pools?: Array<{ id: string; label: string; value: number; max: number; unit?: string }>;
+  /** `unit` is what one of it is called (1.378), `limit` how much of it may still be spent this turn or round. */
+  pools?: Array<{
+    id: string;
+    label: string;
+    value: number;
+    max: number;
+    unit?: string;
+    limit?: { left: number; max: number; per: "turn" | "round" };
+  }>;
   /** An opponent's rung of the threat scale, and the lines the Game Master is shown. */
   tier?: string;
   traits?: Array<{ name: string; text: string }>;

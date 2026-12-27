@@ -57,8 +57,8 @@ export function rulesetFightTold(
       hurt = { key, at: said.length, dealt: event.dealt, text };
       said.push(text(event.dealt));
     } else if (event.type === "heal") {
-      if (event.amount > 0)
-        say(`${who(event.sourceId ?? event.targetId)} healed ${who(event.targetId)} (${event.amount})`);
+      const back = event.gained ?? event.amount;
+      if (back > 0) say(`${who(event.sourceId ?? event.targetId)} healed ${who(event.targetId)} (${back})`);
     } else if (event.type === "condition") {
       const label = event.active && event.reason === "applied" ? conditionOf?.(event.condition) : undefined;
       if (label) say(`${who(event.targetId)} is now: ${label}`);

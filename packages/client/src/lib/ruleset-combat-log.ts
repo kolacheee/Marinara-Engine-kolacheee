@@ -738,7 +738,7 @@ export function rulesetCombatEventLine(
       return key(event.label && event.sourceId ? "healBy" : "heal", {
         target: names.combatant(event.targetId),
         ...(event.label && event.sourceId ? { actor: names.combatant(event.sourceId), label: event.label } : {}),
-        amount: event.amount,
+        amount: event.gained ?? event.amount,
         health: event.health,
         maxHealth: event.maxHealth,
       });

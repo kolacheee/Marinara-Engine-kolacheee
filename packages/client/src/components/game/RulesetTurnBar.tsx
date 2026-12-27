@@ -128,7 +128,19 @@ export function RulesetWho({
           {actor.pools?.map((pool) => (
             <div key={pool.id} data-pool={pool.id} className={cn(pool.value === 0 && "is-spent")}>
               <dt>{pool.label}</dt>
-              <dd>{t("game.combat.ruleset.screen.healthValue", { value: pool.value, max: pool.max })}</dd>
+              <dd>
+                {pool.limit && (
+                  <small>
+                    {t(
+                      pool.limit.per === "turn"
+                        ? "game.combat.ruleset.screen.limitTurn"
+                        : "game.combat.ruleset.screen.limitRound",
+                      { left: pool.limit.left },
+                    )}
+                  </small>
+                )}
+                {t("game.combat.ruleset.screen.healthValue", { value: pool.value, max: pool.max })}
+              </dd>
             </div>
           ))}
         </dl>

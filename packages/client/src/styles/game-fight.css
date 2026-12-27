@@ -1123,6 +1123,11 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.gm-rulepools dd small {
+  margin-right: 0.5rem;
+  color: var(--gm-muted);
+  font-weight: 400;
+}
 .gm-tiles {
   display: flex;
   min-width: 0;
