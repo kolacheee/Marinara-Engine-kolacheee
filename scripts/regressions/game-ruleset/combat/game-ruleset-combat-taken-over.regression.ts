@@ -93,9 +93,11 @@ for (const name of ["Stun baton guard", "Fomor guard (baton)"]) {
   const guard = fighter(definition);
   guard.actions = guard.actions.filter((action) => action.label === "Baseball bat");
   guard.actions[0]!.label = "Bone spurs";
+  // (a fist beside them is no reason to keep them)
+  guard.actions.push({ ...structuredClone(guard.actions[0]!), id: "fist", label: "Fist", bare: true });
   rulesetArmAsTold(definition, guard, rulesetToldArm(name)!);
   assert.ok(!guard.actions.some((action) => action.label === "Bone spurs"), `${name} swings its baton`);
-  assert.equal(guard.actions.length, 1);
+  assert.equal(guard.actions.length, 2);
 }
 assert.equal(rulesetToldArm("Pistol guard")?.name, "Pistol");
 assert.equal(rulesetToldArm("Iron Guard"), undefined);

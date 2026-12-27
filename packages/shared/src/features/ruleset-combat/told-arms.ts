@@ -160,7 +160,8 @@ const blowArm = (action: RulesetCombatAction) =>
 /**
  * The told weapon as a new action, for a creature that has no weapon like it: guards with stun batons and a pistol were
  * all fought as a monster with "Bone spurs" (Sonnet Werewolf playtest, 2026-12-27). It hits and hurts as the creature's
- * own plain attack does: its fist for something blunt, its best attack otherwise.
+ * own plain attack does: its fist for something blunt, its best attack otherwise. A weapon the foe is named after takes
+ * the place of its best attack, and something blunt still hurts the way its fist does.
  */
 function armOfItsOwn(
   definition: RulesetDefinition,
@@ -175,9 +176,11 @@ function armOfItsOwn(
         action.kind === "attack" && action.damage && !action.range && !action.area && !action.uses && !action.use,
     )
     .sort((a, b) => average(b) - average(a));
-  const like = (told.arm === "blunt" ? plain.find((action) => action.bare) : undefined) ?? plain[0];
+  const fist = told.arm === "blunt" ? plain.find((action) => action.bare) : undefined;
+  const like = (told.named ? undefined : fist) ?? plain[0];
   if (!like) return undefined;
   const { bare: _bare, ...rest } = structuredClone(like);
+  if (rest.damage && fist?.damage && fist !== like) rest.damage.type = fist.damage.type;
   const action: RulesetCombatAction = { ...rest, id: "told-arm", label: told.name };
   if (["gun", "longGun", "bow"].includes(told.arm) && definition.combat?.distance?.perCell) {
     action.range = { ...CELLS[told.arm as "gun" | "longGun" | "bow"] };
