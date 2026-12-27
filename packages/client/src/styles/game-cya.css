@@ -37,7 +37,7 @@
 }
 .gm-cya-round {
   padding: 0.25rem 0.75rem;
-  background: rgb(27 19 40 / 0.86);
+  background: color-mix(in srgb, var(--gm-ink) 86%, transparent);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -69,7 +69,7 @@
   gap: 0.625rem;
   padding: 0.5rem 0.625rem;
   border-left: 3px solid var(--gm-mp);
-  background: rgb(27 19 40 / 0.86);
+  background: color-mix(in srgb, var(--gm-ink) 86%, transparent);
 }
 .is-foes > .gm-cya-card {
   border-color: var(--gm-bad);
@@ -155,7 +155,7 @@
   flex-wrap: wrap;
   gap: 0.375rem;
   padding: 0.5rem 0.625rem;
-  background: rgb(27 19 40 / 0.86);
+  background: color-mix(in srgb, var(--gm-ink) 86%, transparent);
   font-size: 0.875rem;
 }
 .gm-cya-run {
@@ -177,7 +177,7 @@
   flex-direction: column;
   grid-area: story;
   justify-self: center;
-  background: rgb(27 19 40 / 0.82);
+  background: color-mix(in srgb, var(--gm-ink) 82%, transparent);
 }
 .gm-cya-scene {
   color: var(--gm-muted);
@@ -248,15 +248,15 @@
   padding: 0 0.25rem;
   place-items: center;
   border-radius: 0.25rem;
-  background: #f3ecf7;
-  color: #1b1328;
+  background: var(--gm-text);
+  color: var(--gm-ink);
   font-style: normal;
   font-weight: 700;
 }
 .gm-cya-faces .is-dark {
-  background: #120c1c;
-  box-shadow: inset 0 0 0 1px #f3ecf7;
-  color: #f3ecf7;
+  background: var(--gm-deep);
+  box-shadow: inset 0 0 0 1px var(--gm-text);
+  color: var(--gm-text);
 }
 @keyframes gm-cya-in {
   from {
@@ -294,14 +294,14 @@
   bottom: 0;
   z-index: 1;
   grid-column: 1 / -1;
-  background: rgb(27 19 40);
+  background: var(--gm-ink);
 }
 .gm-cya-do .gm-fightend {
   position: static;
   max-height: 44svh;
   padding: 0.75rem;
   overflow-y: auto;
-  background: rgb(27 19 40 / 0.86);
+  background: color-mix(in srgb, var(--gm-ink) 86%, transparent);
 }
 .gm-cya-say {
   display: grid;
@@ -312,7 +312,7 @@
   min-height: 2.5rem;
   padding: 0 0.75rem;
   border: 1px solid var(--gm-line-soft);
-  background: rgb(20 12 32 / 0.6);
+  background: color-mix(in srgb, var(--gm-deep) 60%, transparent);
   font-size: 1rem;
 }
 

@@ -39,7 +39,7 @@
   align-items: center;
   gap: 0.625rem;
   padding: 0.3125rem 0.75rem;
-  background: rgb(27 19 40 / 0.86);
+  background: color-mix(in srgb, var(--gm-ink) 86%, transparent);
 }
 .gm-order > b {
   font-size: 0.875rem;
@@ -79,7 +79,7 @@
   display: flex;
   align-items: center;
   padding: 0.25rem 0.375rem;
-  background: rgb(27 19 40 / 0.86);
+  background: color-mix(in srgb, var(--gm-ink) 86%, transparent);
 }
 .gm-fighttools > .gm-round {
   display: none;
@@ -91,7 +91,7 @@
   justify-content: center;
   gap: 0.625rem;
   padding: 0.5rem 1.5rem;
-  background: rgb(27 19 40 / 0.86);
+  background: color-mix(in srgb, var(--gm-ink) 86%, transparent);
   font-size: 1.0625rem;
   text-align: center;
 }
@@ -114,7 +114,13 @@
   z-index: 4;
   inset: 38% 0 auto;
   padding: 1rem;
-  background: linear-gradient(90deg, transparent, rgb(27 19 40 / 0.9) 30%, rgb(27 19 40 / 0.9) 70%, transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--gm-ink) 90%, transparent) 30%,
+    color-mix(in srgb, var(--gm-ink) 90%, transparent) 70%,
+    transparent
+  );
   text-align: center;
 }
 .gm-fightbanner h2,
@@ -138,9 +144,9 @@
   height: 100%;
   overflow: hidden;
   place-items: center;
-  border: 2px solid rgb(243 236 247 / 0.3);
+  border: 2px solid color-mix(in srgb, var(--gm-text) 30%, transparent);
   border-radius: 0.25rem;
-  background: rgb(27 19 40 / 0.6);
+  background: color-mix(in srgb, var(--gm-ink) 60%, transparent);
   cursor: default;
 }
 .gm-fighter__spot:not(:disabled) {
@@ -200,6 +206,8 @@
   font-weight: 600;
   line-height: 1.25;
   text-align: center;
+  /* drawn straight on the scene, so it stays light in every look */
+  color: var(--gm-scene-text);
   text-shadow:
     0 1px 2px #000,
     0 0 6px #000;
@@ -210,7 +218,7 @@
   width: 100%;
   height: 0.4375rem;
   overflow: hidden;
-  background: rgb(20 12 32 / 0.8);
+  background: color-mix(in srgb, var(--gm-deep) 80%, transparent);
   transform: skewX(-24deg);
 }
 .gm-plate > i > i {
@@ -249,7 +257,7 @@
 .gm-statuses > span {
   padding: 0 0.375rem;
   border-radius: 0.1875rem;
-  background: rgb(27 19 40 / 0.86);
+  background: color-mix(in srgb, var(--gm-ink) 86%, transparent);
   font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
@@ -260,7 +268,7 @@
   gap: 0.25rem;
 }
 .gm-statuses > span {
-  background: rgb(243 236 247 / 0.12);
+  background: color-mix(in srgb, var(--gm-text) 12%, transparent);
 }
 .gm-statuses > .is-bad,
 .gm-badges > .is-bad {
@@ -276,6 +284,8 @@
   line-height: 1.1;
   pointer-events: none;
   text-align: center;
+  /* drawn straight on the scene, so it stays light in every look */
+  color: var(--gm-scene-text);
   text-shadow:
     0 2px 3px #000,
     0 0 8px #000;
@@ -283,19 +293,19 @@
 }
 .gm-damage small {
   display: block;
-  font-family: var(--mari-font-ui);
+  font-family: var(--gm-font);
   font-size: 0.875rem;
   font-weight: 600;
 }
 .gm-damage.is-critical {
-  color: var(--gm-gold);
+  color: var(--gm-scene-gold);
   font-size: 2.75rem;
 }
 .gm-damage.is-heal {
   color: var(--gm-hp);
 }
 .gm-damage.is-miss {
-  font-family: var(--mari-font-ui);
+  font-family: var(--gm-font);
   font-size: 1.125rem;
 }
 .gm-bark {
@@ -306,8 +316,8 @@
   max-width: 15rem;
   padding: 0.375rem 0.75rem;
   border-radius: 0.375rem;
-  background: #f3ecf7;
-  color: #1b1328;
+  background: var(--gm-text);
+  color: var(--gm-ink);
   font-size: 0.875rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -316,7 +326,7 @@
 }
 .gm-bark b {
   margin-right: 0.25rem;
-  color: #6a3f7d;
+  color: var(--gm-accent-ink);
 }
 .gm-bark.is-shout {
   font-weight: 700;
@@ -401,7 +411,7 @@
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--gm-line-soft);
   border-radius: 0.1875rem;
-  background: rgb(20 12 32 / 0.6);
+  background: color-mix(in srgb, var(--gm-deep) 60%, transparent);
   font-size: 1rem;
   resize: none;
 }
@@ -438,7 +448,7 @@
 }
 .gm-loads button[aria-pressed="true"] {
   border-color: var(--gm-line);
-  background: rgb(200 169 112 / 0.22);
+  background: color-mix(in srgb, var(--gm-line) 22%, transparent);
   color: var(--gm-gold);
 }
 .gm-fighttarget {
@@ -498,7 +508,7 @@
 }
 .gm-fightparty .is-active > * {
   border-left-color: var(--primary);
-  background: rgb(243 236 247 / 0.07);
+  background: color-mix(in srgb, var(--gm-text) 7%, transparent);
 }
 .gm-fightparty .is-down {
   opacity: 0.5;
@@ -526,7 +536,7 @@
 }
 @media (hover: hover) {
   .gm-fightparty button:hover {
-    background: rgb(200 169 112 / 0.18);
+    background: color-mix(in srgb, var(--gm-line) 18%, transparent);
   }
 }
 
@@ -551,7 +561,7 @@
   height: 3rem;
   align-items: center;
   padding-right: 0.375rem;
-  background: rgb(27 19 40 / 0.86);
+  background: color-mix(in srgb, var(--gm-ink) 86%, transparent);
 }
 .is-board:has([data-board3d]) .gm-fighttools {
   height: 3rem;
@@ -564,7 +574,7 @@
   width: 2.25rem;
   height: 2.25rem;
   border-color: var(--gm-line-soft);
-  background: rgb(27 19 40 / 0.86);
+  background: color-mix(in srgb, var(--gm-ink) 86%, transparent);
 }
 .is-board > .gm-fighttop {
   z-index: 11;
@@ -580,7 +590,7 @@
   align-content: center;
   gap: 0 0.875rem;
   padding: 0.25rem 1.125rem;
-  background: rgb(27 19 40 / 0.86);
+  background: color-mix(in srgb, var(--gm-ink) 86%, transparent);
 }
 .gm-turnbox h2 {
   color: var(--gm-gold);
@@ -599,7 +609,7 @@
   margin-left: 0.25rem;
 }
 .gm-hint[aria-pressed="true"] {
-  background: rgb(200 169 112 / 0.22);
+  background: color-mix(in srgb, var(--gm-line) 22%, transparent);
   color: var(--gm-gold);
 }
 .is-board .gm-order {
@@ -757,7 +767,7 @@
   gap: 0.25rem;
   padding: 1.25rem 1rem 1.375rem;
   border-block: 2px solid var(--gm-line);
-  background: rgb(27 19 40 / 0.92);
+  background: color-mix(in srgb, var(--gm-ink) 92%, transparent);
   pointer-events: none;
   text-align: center;
   animation: gm-fightstart 2.4s ease-out forwards;
@@ -797,7 +807,12 @@
   gap: 1rem;
   padding: 3rem 3.5rem 2.5rem;
   overflow-y: auto;
-  background: linear-gradient(90deg, rgb(12 7 20 / 0.82), rgb(12 7 20 / 0.6) 45%, transparent 75%);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--gm-veil-base) 82%, transparent),
+    color-mix(in srgb, var(--gm-veil-base) 60%, transparent) 45%,
+    transparent 75%
+  );
 }
 .gm-spoils {
   display: grid;
@@ -958,7 +973,7 @@
   width: 3.5rem;
   height: 0.375rem;
   margin-right: 0.5rem;
-  background: rgb(20 12 32 / 0.8);
+  background: color-mix(in srgb, var(--gm-deep) 80%, transparent);
   transform: skewX(-24deg);
 }
 .gm-ruleorder li span > i > i {
@@ -981,11 +996,11 @@
   color: inherit;
 }
 .gm-ruleorder .is-marked:not(.is-on) {
-  background: rgb(200 169 112 / 0.22);
+  background: color-mix(in srgb, var(--gm-line) 22%, transparent);
 }
 @media (hover: hover) {
   .gm-ruleorder button:hover:not(.is-on) {
-    background: rgb(200 169 112 / 0.18);
+    background: color-mix(in srgb, var(--gm-line) 18%, transparent);
   }
 }
 
@@ -1160,7 +1175,7 @@
 }
 @media (hover: hover) {
   .gm-tiles button:hover:not(:disabled, .is-on) {
-    background: rgb(200 169 112 / 0.22);
+    background: color-mix(in srgb, var(--gm-line) 22%, transparent);
   }
 }
 
@@ -1304,7 +1319,7 @@
   opacity: 0.55;
 }
 .gm-pick:is(:hover, :focus-visible):not(:disabled) {
-  background: rgb(200 169 112 / 0.22);
+  background: color-mix(in srgb, var(--gm-line) 22%, transparent);
   outline: none;
 }
 .gm-pick:is(.is-main, [aria-pressed="true"]) {
@@ -1324,7 +1339,7 @@
   left: calc(var(--gm-side) + 2rem);
   max-width: min(29rem, calc(100% - var(--gm-side) - 34rem));
   padding: 0.375rem 1rem;
-  background: rgb(27 19 40 / 0.86);
+  background: color-mix(in srgb, var(--gm-ink) 86%, transparent);
   pointer-events: none;
 }
 /* over a bar of two rows */
@@ -1723,7 +1738,7 @@
     align-items: center;
     gap: 0 0.75rem;
     padding: 0.25rem 0.75rem;
-    background: rgb(243 236 247 / 0.08);
+    background: color-mix(in srgb, var(--gm-text) 8%, transparent);
     order: 0;
   }
   .gm-fighttarget > h3 {
@@ -1826,6 +1841,8 @@
     justify-items: center;
     gap: 0.125rem;
     font-size: 0.8125rem;
+    /* drawn straight on the scene, so it stays light in every look */
+    color: var(--gm-scene-text);
     text-shadow:
       0 1px 2px #000,
       0 0 6px #000;
@@ -1946,7 +1963,7 @@
   }
   .gm-fightend {
     padding: 1.5rem 1rem max(1rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
-    background: rgb(12 7 20 / 0.7);
+    background: color-mix(in srgb, var(--gm-veil-base) 70%, transparent);
   }
   .gm-boarddock > .is-root {
     overflow-y: auto;
