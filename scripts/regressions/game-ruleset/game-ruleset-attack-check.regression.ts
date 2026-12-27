@@ -9,7 +9,7 @@ import { fiveEText } from "../fixtures/ruleset-harness.js";
 
 const { buildSkillCheckRulesetContext, resolveSkillCheckWithContext, rulesetCheckModifierFor } =
   await import("../../../packages/server/src/services/game/skill-check-resolution.service.js");
-const { rulesetAttackNamed, rulesetSheetAttacks } =
+const { rulesetAttackNamed, rulesetSheetAttacks, rulesetShotTags } =
   await import("../../../packages/server/src/services/game/ruleset-attack-check.service.js");
 const { damageThrown, narratedFoeDefense, narratedPartyAttacksText } =
   await import("../../../packages/server/src/services/game/narrated-foes.service.js");
@@ -70,6 +70,23 @@ assert.match(told, /Tamsin: defense 14; Longbow \(\+5 to hit, 1d8\+3 piercing da
     })!.attacks.find((one) => one.label === "Shortbow")?.toHit;
   assert.equal(at(true), 3);
   assert.equal(at(false), at(true));
+  // What the story shoots leaves the bag: twenty arrows stayed twenty (Sonnet D&D playtest, 2026-12-27).
+  const shooting = { ...item, attack: { ...item.attack, ammo: { tag: "arrow" } } };
+  const items = [
+    { item: shooting, quantity: 1, worn: false, name: "Shortbow" },
+    { item: { category: "gear", tags: ["arrow"], ammoRider: {} }, quantity: 2, worn: false, name: "Arrow of Slaying" },
+    { item: { category: "gear", tags: ["arrow"] }, quantity: 20, worn: false, name: "Arrow" },
+  ] as never;
+  const shot = rulesetSheetAttacks(definition, { name: "Tamsin", build, items })!.attacks.find(
+    (one) => one.label === "Shortbow",
+  )!;
+  const taken = { who: "Tamsin", attack: shot, items };
+  assert.equal(
+    rulesetShotTags([taken, taken], "Two shots."),
+    '\n[inventory: action="remove" item="Arrow" count="2" who="Tamsin"]',
+  );
+  assert.equal(rulesetShotTags([taken], '[inventory: action="remove" item="Arrow" count="1" who="Tamsin"]'), "");
+  assert.equal(rulesetShotTags([{ ...taken, attack: read.attacks[0]! }], ""), "");
 }
 // Inside a fight each weapon has its damage thrown beforehand, the same however often the reply is written.
 const page = { round: 2, page: "They come on." };

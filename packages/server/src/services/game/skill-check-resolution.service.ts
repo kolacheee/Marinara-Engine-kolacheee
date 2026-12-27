@@ -1,5 +1,10 @@
 import { gamePartyRoster, rulesetAdvancementTurnStart } from "./ruleset-sheet-turn.service.js";
-import { rulesetAttackDice, rulesetAttackNamed, rulesetSheetAttacks } from "./ruleset-attack-check.service.js";
+import {
+  rulesetAttackDice,
+  rulesetAttackNamed,
+  rulesetSheetAttacks,
+  rulesetShotTags,
+} from "./ruleset-attack-check.service.js";
 import { currentRoomGeneration, type RoomGenerationPolicy } from "../multiplayer/generation-policy.js";
 import { marinaraCardClassicByName } from "./marinara-card-classic.service.js";
 // Service: Skill Check Resolution (chat-scoped)
@@ -989,8 +994,8 @@ function rulesetToolCheckTarget(
   return best ? { type: "ability", id: best.id, label: skill.trim().slice(0, 100) } : null;
 }
 
-/** What `who` (or the player) adds to hit with the attack a check is named after. Undefined where it names none. */
-function rulesetAttackBonusFor(ruleset: SkillCheckRulesetContext, skill: string, who?: string): number | undefined {
+/** The attack of `who` (or the player) a check is named after. Undefined where it names none. */
+function rulesetAttackFor(ruleset: SkillCheckRulesetContext, skill: string, who?: string) {
   const key = rulesetRollerKey(ruleset, who);
   const build = key ? ruleset.builds.get(key) : undefined;
   if (!key || !build) return undefined;
@@ -1000,7 +1005,28 @@ function rulesetAttackBonusFor(ruleset: SkillCheckRulesetContext, skill: string,
     items: ruleset.items.get(key),
     live: ruleset.live[key],
   });
-  return read ? rulesetAttackNamed(skill, read.attacks)?.toHit : undefined;
+  return read ? rulesetAttackNamed(skill, read.attacks) : undefined;
+}
+
+/** What they add to hit with it. */
+const rulesetAttackBonusFor = (ruleset: SkillCheckRulesetContext, skill: string, who?: string) =>
+  rulesetAttackFor(ruleset, skill, who)?.toHit;
+
+/** The tags for the ammunition the told attacks among these checks shot. */
+function shotTags(
+  ruleset: SkillCheckRulesetContext | null | undefined,
+  results: readonly SkillCheckResult[],
+  content: string,
+) {
+  if (!ruleset) return "";
+  const shots = results.flatMap((result) => {
+    const key = rulesetRollerKey(ruleset, result.who);
+    const items = key ? ruleset.items.get(key) : undefined;
+    const attack =
+      items && result.pushed === undefined ? rulesetAttackFor(ruleset, result.skill, result.who) : undefined;
+    return attack?.ammo ? [{ who: ruleset.names?.get(key!) ?? key!, attack, items: items! }] : [];
+  });
+  return shots.length ? rulesetShotTags(shots, content) : "";
 }
 
 /** The defense an attack is rolled against when neither its tag nor the fight says one: a foe in light armor. */
@@ -3479,7 +3505,7 @@ export async function resolveSkillCheckTagsInContent(
       );
     }
     return {
-      content: rolled,
+      content: rolled + shotTags(context.ruleset, results, rolled),
       results,
       resolved: pending.length - overflowed - unread - untrained - refusedRoller - pushRefused,
       trusted,

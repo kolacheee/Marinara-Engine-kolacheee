@@ -19,12 +19,15 @@ import {
   toldFoeCreature,
   toldFoeOne,
   toldFoeStandIns,
+  rulesetCombatDamageKind,
   rulesetCombatHealth,
+  rulesetCombatOptions,
   worldRulesetPack,
   worldWildLevels,
   cyaRulesetProvider,
   type RulesetCatalogEntriesById,
   type RulesetDefinition,
+  type RulesetEncounterState,
   type RulesetLiveStates,
   type RulesetSheetBuild,
   type RulesetSheetItem,
@@ -206,14 +209,89 @@ function cyaThrownTold(log: CyaState["log"], foe: string, nameOf: (id: string) =
 
 const nameKey = (name: string) => name.trim().toLowerCase();
 
-/** What each foe of the fight would do, the likeliest first. */
-export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): Likely[] {
-  const foes = fight.foes.slice(0, KINDS).flatMap((foe, at) => {
+/** The foes a told fight names, each as the creature it means. */
+const meantFoes = (fight: NarratedFight, party: NarratedParty) =>
+  fight.foes.slice(0, KINDS).flatMap((foe, at) => {
     const creature = meant(party, foe);
     return creature ? [{ foe, creature, id: `foe${at + 1}` }] : [];
   });
+
+const partyMembers = (party: Pick<NarratedParty, "cards">) =>
+  party.cards.map((card, at) => ({ id: `party${at + 1}`, name: card.name }));
+
+/** The told fight set up on numbers, with everybody as they stand. */
+function toldFight(
+  definition: RulesetDefinition,
+  fight: NarratedFight,
+  party: NarratedParty,
+  foes: ReturnType<typeof meantFoes>,
+) {
+  const built = createRulesetFight({
+    definition,
+    seed: fight.round,
+    party: partyMembers(party),
+    enemies: foes.map(({ foe, creature, id }) => ({
+      id,
+      name: foe.name,
+      creature: creature.label,
+      tier: creature.tier,
+      ...(foe.left < 1 ? { hurt: foe.left } : {}),
+    })),
+    cards: party.rawCards,
+    playerName: party.playerName,
+    live: party.live,
+    partyCatalogs: party.partyCatalogs,
+    bestiary: party.bestiary,
+  });
+  if (!built.ok) {
+    logger.debug("[game/narrated] %s", built.error);
+    return null;
+  }
+  built.fight.encounter.round = Math.max(1, fight.round);
+  return built.fight;
+}
+
+/** One choice made and answered by nobody: every question the blow asks is let go by. */
+function choiceThrown(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  choice: Parameters<typeof applyRulesetCombatChoice>[2],
+  roller: (sides: number) => number,
+) {
+  let { state, events } = applyRulesetCombatChoice(definition, encounter, choice, roller);
+  for (let asked = 0; state.window && asked < 12; asked++) {
+    const pass = {
+      actorId: state.window.waiting[0]!,
+      optionId: RULESET_PASS_OPTION,
+      targetIds: [],
+      window: state.window.id,
+    };
+    const next = applyRulesetCombatChoice(definition, state, pass, roller);
+    state = next.state;
+    events = [...events, ...next.events];
+  }
+  return events;
+}
+
+/** Here a move is thrown as soon as it is chosen, also where a fight on the screen has everybody declare first. */
+function withoutDeclaring(definition: RulesetDefinition): RulesetDefinition {
+  const { combat } = definition;
+  return combat?.initiative?.declares
+    ? { ...definition, combat: { ...combat, initiative: { ...combat.initiative, declares: undefined } } }
+    : definition;
+}
+
+/** Which boxes of a wound track a blow fills: " (aggravated)". Empty where health is a number. */
+const damageKind = (definition: RulesetDefinition, type: string | undefined) => {
+  const kind = definition.combat && rulesetCombatDamageKind(definition.combat, type);
+  return kind ? ` (${kind})` : "";
+};
+
+/** What each foe of the fight would do, the likeliest first. */
+export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): Likely[] {
+  const foes = meantFoes(fight, party);
   if (!foes.length || !party.cards.length) return [];
-  const members = party.cards.map((card, at) => ({ id: `party${at + 1}`, name: card.name }));
+  const members = partyMembers(party);
   const live = Object.fromEntries(Object.entries(party.live ?? {}).map(([name, one]) => [nameKey(name), one]));
   const listed = (of: (typeof foes)[number], moves: string[], defense?: number, health?: Likely["health"]): Likely[] =>
     moves.length
@@ -230,15 +308,7 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
       : [];
   const diceKey = (id: string, move: string, copy: number) =>
     `told:${fight.round}:${fight.page.length}:${id}:${move}:${copy}`;
-  // Here a move is thrown as soon as it is chosen, also where a fight on the screen has everybody declare first.
-  const { initiative } = party.definition.combat ?? {};
-  const definition: RulesetDefinition =
-    party.definition.combat && initiative?.declares
-      ? {
-          ...party.definition,
-          combat: { ...party.definition.combat, initiative: { ...initiative, declares: undefined } },
-        }
-      : party.definition;
+  const definition = withoutDeclaring(party.definition);
   if (!definition.combat && definition.cya) {
     const cards = party.cards.map((card, at) => ({
       ...members[at]!,
@@ -280,29 +350,9 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
     );
   }
   if (!definition.combat) return [];
-  const built = createRulesetFight({
-    definition,
-    seed: fight.round,
-    party: members,
-    enemies: foes.map(({ foe, creature, id }) => ({
-      id,
-      name: foe.name,
-      creature: creature.label,
-      tier: creature.tier,
-      ...(foe.left < 1 ? { hurt: foe.left } : {}),
-    })),
-    cards: party.rawCards,
-    playerName: party.playerName,
-    live: party.live,
-    partyCatalogs: party.partyCatalogs,
-    bestiary: party.bestiary,
-  });
-  if (!built.ok) {
-    logger.debug("[game/narrated] %s", built.error);
-    return [];
-  }
-  const { encounter } = built.fight;
-  encounter.round = Math.max(1, fight.round);
+  const told = toldFight(definition, fight, party, foes);
+  if (!told) return [];
+  const { encounter } = told;
   const unit = (one: { id: string; name: string }, side: "player" | "enemy") => ({
     ...one,
     side,
@@ -323,11 +373,12 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
     difficulty: party.difficulty,
     seed: fight.round,
   });
-  state.rulesetFight = built.fight;
+  state.rulesetFight = told;
   const nameOf = (id: string) => encounter.combatants.find((one) => one.id === id)?.name ?? id;
   return foes.flatMap((of) => {
     const seen = new Set<string>();
     const moves: string[] = [];
+    const self = encounter.combatants.find((one) => one.id === of.id);
     // Whoever is asked is up: only the one whose turn it is has anything to do.
     encounter.turn = Math.max(0, encounter.order.indexOf(of.id));
     for (const { candidate, parts } of rankRulesetChoices(definition, state, encounter, of.id, 24)) {
@@ -335,6 +386,7 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
       if (option.kind === "end-turn" || option.kind === "move" || seen.has(option.label) || moves.length >= MOVES)
         continue;
       seen.add(option.label);
+      const harms = self?.actions.find((one) => one.label === option.label)?.damage;
       // (a story has no squares to walk to)
       const why = rulesetSuggestionReason(encounter, candidate, parts).replace(/(?:; )?after walking to \S+$/u, "");
       const at = (choice.targetIds ?? []).filter((id) => id !== of.id).map(nameOf);
@@ -346,19 +398,7 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
           const random = marinaraRandom(diceKey(of.id, option.id, copy));
           try {
             const roller = (sides: number) => 1 + Math.floor(random() * sides);
-            let { state: after, events } = applyRulesetCombatChoice(definition, encounter, choice, roller);
-            // Nobody is here to answer it: every question the blow asks is let go by.
-            for (let asked = 0; after.window && asked < 12; asked++) {
-              const pass = {
-                actorId: after.window.waiting[0]!,
-                optionId: RULESET_PASS_OPTION,
-                targetIds: [],
-                window: after.window.id,
-              };
-              const next = applyRulesetCombatChoice(definition, after, pass, roller);
-              after = next.state;
-              events = [...events, ...next.events];
-            }
+            const events = choiceThrown(definition, encounter, choice, roller);
             return rulesetFightTold(events, nameOf)
               .join(" ")
               .replace(/^Round \d+: |\.$/gu, "");
@@ -369,14 +409,13 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
         })
         .filter(Boolean);
       moves.push(
-        `${option.label}${at.length ? ` at ${at.join(", ")}` : ""}${!why || why === "this is the best remaining option" ? "" : ` (${why})`}${thrownText(thrown)}`,
+        `${option.label}${harms ? damageKind(definition, harms.type) : ""}${at.length ? ` at ${at.join(", ")}` : ""}${!why || why === "this is the best remaining option" ? "" : ` (${why})`}${thrownText(thrown)}`,
       );
     }
     const defense =
       rulesetAttackDice(definition) === "over"
         ? encounter.combatants.find((one) => one.id === of.id)?.defense
         : undefined;
-    const self = encounter.combatants.find((one) => one.id === of.id);
     const { value, max } = self ? rulesetCombatHealth(definition, definition.combat!, self) : { value: 0, max: 0 };
     return listed(of, moves, defense, max > 0 ? { value: Math.max(1, value), max } : undefined);
   });
@@ -402,6 +441,77 @@ function criticalDamage(definition: RulesetDefinition, damage: string, random: (
     0,
   );
   return damageThrown(damage, random) + more;
+}
+
+/** How many successes a told attack's harm is thrown for: this many, and more. */
+const SUCCESSES = 5;
+
+/**
+ * What the party's blows do in a system of dice pools, by the successes of the attack and to each kind of foe: the harm
+ * was thrown for every number of successes and the foe's soak is off it. A Game Master added the damage dice up like a
+ * sword's and forgot the soak (Sonnet Werewolf playtest, 2026-12-27). Empty for any other system.
+ */
+export function narratedPoolAttacksText(fight: NarratedFight, party: NarratedParty): string {
+  const definition = withoutDeclaring(party.definition);
+  const { resolution } = definition;
+  if (!definition.combat || resolution.kind !== "dice-pool") return "";
+  const foes = meantFoes(fight, party);
+  const told = foes.length && party.cards.length ? toldFight(definition, fight, party, foes) : null;
+  if (!told) return "";
+  const { encounter } = told;
+  const { sides } = resolution.die;
+  // The attack's own dice are the player's to roll, so they are laid out here: so many that count, the rest that do not.
+  const [counts, fails] = [Math.max(1, sides - 1), Math.min(sides, 2)];
+  const lines = partyMembers(party).flatMap(({ id, name }) => {
+    encounter.turn = Math.max(0, encounter.order.indexOf(id));
+    const self = encounter.combatants.find((one) => one.id === id);
+    const actions = (self?.actions ?? []).filter((one) => one.kind === "attack" && one.damage).slice(-6);
+    const options = rulesetCombatOptions(definition, encounter, id);
+    const harmBySuccesses = (foe: string, optionId: string, seed: string) => {
+      const blow = (dice: number, successes: number) => {
+        const random = marinaraRandom(seed);
+        let thrown = 0;
+        return choiceThrown(definition, encounter, { actorId: id, optionId, targetIds: [foe] }, (die) => {
+          thrown += 1;
+          return thrown <= dice ? (thrown <= successes ? counts : fails) : 1 + Math.floor(random() * die);
+        });
+      };
+      // How many dice the attack is, from one on which none counted.
+      const pool = blow(Infinity, 0).flatMap((event) => (event.type === "attack" ? [event.rolls.length] : []))[0] ?? 1;
+      let most = 0;
+      return Array.from({ length: SUCCESSES }, (_, at) => {
+        const harm = blow(pool, Math.min(pool, at + 1)).reduce(
+          (sum, event) => sum + (event.type === "damage" && event.targetId === foe ? event.dealt : 0),
+          0,
+        );
+        return (most = Math.max(most, harm));
+      });
+    };
+    const each = actions.flatMap((action) => {
+      const option = options.find((one) => one.kind === "attack" && one.id === action.id);
+      if (!option) return [];
+      const against = foes.flatMap((of) => {
+        const random = `pool:${fight.round}:${fight.page.length}:${id}:${action.id}:${of.id}`;
+        try {
+          return [
+            `${foes.length > 1 ? `${toldFoeOne(of.foe.name)} ` : ""}${harmBySuccesses(of.id, option.id, random).join("/")}`,
+          ];
+        } catch (error) {
+          logger.debug(error, "[game/narrated] A party member's blow could not be thrown");
+          return [];
+        }
+      });
+      const kind = damageKind(definition, action.damage?.type);
+      return against.length ? [`${action.label}${kind}: ${against.join(", ")}`] : [];
+    });
+    return each.length ? [`- ${name}: ${each.join("; ")}.`] : [];
+  });
+  return lines.length
+    ? [
+        `WHAT THE PARTY'S BLOWS DO. The harm of each weapon is already thrown for this reply, with the foe's soak off it: the numbers stand for 1, 2, 3, 4 and ${SUCCESSES} or more successes on the attack roll. Take that number from the foe's health, and never roll damage or soak yourself. No successes is a miss.`,
+        ...lines,
+      ].join("\n")
+    : "";
 }
 
 /** How the party's attacks are rolled in the story, and with what. Empty for a ruleset whose attacks are no such roll. */
@@ -548,6 +658,23 @@ export function narratedDownText(
 ): string {
   const { definition } = party;
   const { combat, sheet } = definition;
+  // Health as a wound track: the last box filled is the same as no health left.
+  const boxes = combat?.health && "track" in combat.health ? combat.health.track : undefined;
+  const wounds = sheet.live.tracks.find((one) => one.id === boxes);
+  if (wounds) {
+    const last = wounds.levels?.at(-1)?.label;
+    const stands = Object.fromEntries(Object.entries(party.live ?? {}).map(([name, one]) => [nameKey(name), one]));
+    const out = party.cards.filter((card) => {
+      const track = readRulesetLive(definition, card.build, stands[nameKey(card.name)], card.items).tracks.find(
+        (one) => one.id === boxes,
+      );
+      return !!track && track.max > 0 && track.value >= track.max;
+    });
+    return [
+      `ALL ${wounds.label.toUpperCase()} MARKED. A party member whose ${wounds.label} is marked to its last level${last ? ` (${last})` : ""} falls in that same reply: they do not stay standing, and the choices you offer are for somebody who can still act. Only healing brings them back up.`,
+      ...out.map((card) => `- ${card.name} lies on the ground: no action, no speech and no choices of their own.`),
+    ].join("\n");
+  }
   const health = combat?.health && "pool" in combat.health ? combat.health.pool : undefined;
   const label = sheet.live.pools.find((one) => one.id === health)?.label;
   if (!combat || !health || !label) return "";
@@ -684,6 +811,7 @@ export async function narratedFoesText(
       narratedFoesPromptText(narratedFoesLikely(fight, party)),
       narratedOutText(fight),
       narratedPartyAttacksText(party, fight),
+      narratedPoolAttacksText(fight, party),
       narratedCompanionsText(party),
       narratedRulesText(fight, party),
       narratedHarmText(definition),

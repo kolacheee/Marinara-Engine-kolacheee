@@ -40,10 +40,12 @@ export function rulesetFightTold(
         continue;
       }
       const { sourceId, targetId, label } = event;
+      // (which boxes of a wound track it fills)
+      const kind = event.pool?.kind ? ` ${event.pool.kind}` : "";
       const text = (dealt: number) =>
         sourceId && sourceId !== targetId
-          ? `${who(sourceId)} hurt ${who(targetId)} with ${label ?? "a blow"} (${dealt})`
-          : `${who(targetId)} took ${dealt} from ${label ?? "what ailed them"}`;
+          ? `${who(sourceId)} hurt ${who(targetId)} with ${label ?? "a blow"} (${dealt}${kind})`
+          : `${who(targetId)} took ${dealt}${kind} from ${label ?? "what ailed them"}`;
       hurt = { key, at: said.length, dealt: event.dealt, text };
       said.push(text(event.dealt));
     } else if (event.type === "heal") {

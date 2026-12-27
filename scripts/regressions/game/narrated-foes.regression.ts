@@ -19,6 +19,7 @@ const {
   narratedDownText,
   narratedFightNow,
   narratedFoesLikely,
+  narratedPoolAttacksText,
   narratedFoesPromptText,
   narratedHarmText,
 } = await import("../../../packages/server/src/services/game/narrated-foes.service.js");
@@ -138,6 +139,42 @@ assert.match(narratedHarmText(definition), /op="damage" pool="Hit points" amount
   const later = down([fell, ...Array.from({ length: 6 }, () => "The fight goes on.")]);
   assert.match(later, /they come to|dying saves have (?:succeeded|failed)/u, "decided after a few replies");
   assert.match(later, /no action, no speech|they come to/u);
+}
+// In a system of dice pools each blow of the party comes with what it does by the successes of its attack, with the foe's
+// soak off it (Sonnet Werewolf playtest, 2026-12-27).
+{
+  const pools = parseRulesetDefinition(
+    JSON.parse(readFileSync(new URL("../../../docs/examples/rulesets/gravewatch.json", import.meta.url), "utf8")),
+  );
+  assert.ok(pools.ok);
+  const kinds: RulesetCatalogEntriesById = {};
+  for (const catalog of pools.definition.catalogs ?? [])
+    if (catalog.holds === "creatures")
+      kinds[catalog.id] = (catalog as unknown as { entries: RulesetCatalogEntriesById[string] }).entries;
+  const known = worldWildCreatures(kinds, true);
+  const bare = defaultRulesetSheetBuild(pools.definition);
+  const spade = { name: "Spade", rating: "sinew", trade: "dig", dice: "2d10", harm: "tearing" };
+  const sheet = { ...bare, lists: { ...bare.lists, arms: [spade] } };
+  const watch = {
+    ...party,
+    definition: pools.definition,
+    cards: [{ name: "Ada", build: sheet }],
+    rawCards: [{ name: "Ada", rulesetSheet: { v: pools.definition.sheet.version, build: sheet } }],
+    bestiary: kinds,
+    creatures: known,
+  };
+  const now = narratedFightNow([`[foes: ${known[0]!.label}] [state: combat]`])!;
+  const blows = narratedPoolAttacksText(now, watch);
+  const harms = [...blows.matchAll(/: (\d+(?:\/\d+){4})[.;]/gu)].map((match) => match[1]!.split("/").map(Number));
+  assert.ok(harms.length > 0, blows);
+  for (const harm of harms)
+    assert.deepEqual(
+      harm,
+      [...harm].sort((a, b) => a - b),
+      "more successes never do less",
+    );
+  assert.equal(narratedPoolAttacksText(now, watch), blows, "asked again, it says the same");
+  assert.equal(narratedPoolAttacksText(fight, party), "", "a system without pools has its damage told elsewhere");
 }
 console.log("narrated-foes ok");
 process.exit(0);

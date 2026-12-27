@@ -9,6 +9,7 @@ import {
   type RulesetSheetItem,
 } from "@marinara-engine/shared";
 import { logger } from "../../lib/logger.js";
+import { gameToldRemovals } from "./story-shift.js";
 
 export interface RulesetSheetAttack {
   label: string;
@@ -16,6 +17,8 @@ export interface RulesetSheetAttack {
   ranged: boolean;
   /** "1d8+3 piercing". */
   damage: string;
+  /** What each shot takes from the bag. A weapon with a magazine keeps count of it itself. */
+  ammo?: { tag: string; per: number };
 }
 
 function damageText(damage: RulesetCombatAction["damage"]): string {
@@ -70,6 +73,9 @@ export function rulesetSheetAttacks(
               toHit: action.toHit,
               ranged: typeof action.range === "number" ? action.range > 0 : !!action.range,
               damage: damageText(action.damage),
+              ...(action.ammo && !action.clip
+                ? { ammo: { tag: action.ammo.tag, per: action.shots ?? action.ammo.per } }
+                : {}),
             },
           ]
         : [],
@@ -79,6 +85,33 @@ export function rulesetSheetAttacks(
     logger.warn(error, "[game/ruleset] The attacks of %s could not be read off the sheet", who.name);
     return null;
   }
+}
+
+/** The tags that take what the story's shots used out of the shooters' bags: twenty arrows stayed twenty through a whole
+ *  told fight (Sonnet D&D playtest, 2026-12-27). Plain ammunition goes first, and what the reply removes itself is left
+ *  to it. */
+export function rulesetShotTags(
+  shots: ReadonlyArray<{ who: string; attack: RulesetSheetAttack; items: readonly RulesetSheetItem[] }>,
+  content: string,
+): string {
+  const told = new Set(gameToldRemovals(content).map((one) => one.name.toLowerCase()));
+  const used = new Map<string, { who: string; item: string; count: number }>();
+  for (const { who, attack, items } of shots) {
+    if (!attack.ammo) continue;
+    const carried = items.filter((held) => held.quantity > 0 && held.item.tags?.includes(attack.ammo!.tag));
+    const stack = carried.find((held) => !held.item.ammoRider) ?? carried[0];
+    const item = stack?.name?.replace(/["[\]]/gu, "");
+    if (!stack || !item || told.has(item.toLowerCase())) continue;
+    const key = JSON.stringify([who, item]);
+    const count = Math.min(stack.quantity, (used.get(key)?.count ?? 0) + attack.ammo.per);
+    used.set(key, { who, item, count });
+  }
+  return [...used.values()]
+    .map(
+      ({ who, item, count }) =>
+        `\n[inventory: action="remove" item="${item}" count="${count}" who="${who.replace(/["[\]]/gu, "")}"]`,
+    )
+    .join("");
 }
 
 const words = (text: string) =>
