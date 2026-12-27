@@ -112,7 +112,7 @@ The **World** step has four settings that decide what the story may contain and 
 
 ### Choose rules
 
-**Rules** appears only for a new game and only when at least one ruleset is installed. **Marinara's own rules** is the default: the built-in d20 checks and the six-attribute sheet. A ruleset such as **5e (SRD 5.1)** replaces them with a tabletop system's own checks and character sheet, and may also resolve battles by its own rules. The setup page shows what each ruleset covers. The choice is fixed once the game is created. See [Playing with a Ruleset](rulesets.md).
+**Rules** appears only for a new game and only when at least one ruleset is installed. **No ruleset (MRPG)** is the default: the game is played with the Engine's native MRPG (Marinara RPG), with d20 checks, a six-attribute sheet and MRPG classes in combat. A ruleset such as **5e (SRD 5.1)** replaces them with a tabletop system's own checks and character sheet, and may also resolve battles by its own rules. The setup page shows what each ruleset covers. The choice is fixed once the game is created. See [Playing with a Ruleset](rulesets.md).
 
 ### The GM intro message
 

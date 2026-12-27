@@ -39,7 +39,7 @@ A ruleset's own text, such as skill names, spells and Game Master (GM) text, fol
 **Rules** appears under **World** on the setup page only when at least one ruleset is installed, and only for a new game. It is separate from **Combat**: **Rules** sets how checks and character sheets work, and **Combat** sets how battles are shown.
 
 1. On the **New game** setup page, find **World**.
-2. Under **Rules**, keep **Marinara's own rules** (the built-in d20 checks and six-attribute sheet), or pick a ruleset such as **5e (SRD 5.1)**.
+2. Under **Rules**, keep **No ruleset (MRPG)** to play with the Engine's native MRPG (Marinara RPG: d20 checks, a six-attribute sheet and MRPG classes in combat), or pick a ruleset such as **5e (SRD 5.1)**.
 3. Read the summary. It lists what the ruleset covers and one line about battles (see [What happens in battles](#what-happens-in-battles)).
 4. Optional: turn on **Layers** (see below).
 5. On the **Party** step, check who **Has a sheet** and who **Starts on a blank sheet**. A sheet is the character's numbers for this ruleset, such as scores and hit points. A blank sheet uses the ruleset's default values. You can fill one in later.
@@ -58,7 +58,7 @@ Some layers are incompatible with each other, and the setup page disables the on
 
 A sheet is added under **Stats** in the character or persona editor (see [Ruleset sheets](../characters/colors-and-stats.md#ruleset-sheets)). The game copies each sheet when it generates the world, and nothing you change in the game goes back to the character or persona. A member without a sheet gets a blank one with every value at the ruleset's default. World generation never makes up scores.
 
-A shared setup file records its ruleset. If you import a setup file and do not have that ruleset, or have an older version, the setup page shows which ruleset the file used, and the game uses Marinara's own rules unless you install it and pick it.
+A shared setup file records its ruleset. If you import a setup file and do not have that ruleset, or have an older version, the setup page shows which ruleset the file used, and the game is played with the Engine's native MRPG unless you install that ruleset and choose it.
 
 ## What happens in battles
 

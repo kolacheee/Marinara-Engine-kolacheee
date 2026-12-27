@@ -353,7 +353,7 @@ export const MARINARA_WEAPON_FAMILIES: readonly MarinaraWeaponFamily[] = [
     weight: 6,
     effects: { reachPct: 0.75 },
     names: names("Spear", "Boar Spear", "Mag-spear", "Boat Hook", "Red-Tassel Spear", "Harpoon", "Sharpened Pipe"),
-    summary: "Reach: melee into the Classic back row at 75% (not 50%); two squares in Tactical.",
+    summary: "Reach: melee into the back row in Turn-Based at 75% (not 50%); two squares in Tactical.",
   }),
   weapon({
     id: "pike",
