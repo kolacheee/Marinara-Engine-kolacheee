@@ -11,6 +11,7 @@ export interface GameWorldRow {
   id: string;
   name: string;
   file: string;
+  storyDraft?: string | null;
   updatedAt: string;
 }
 
@@ -33,16 +34,16 @@ export function createGameWorldsStorage(db: DB) {
     },
 
     async create(name: string, file: string): Promise<GameWorldRow> {
-      const row: GameWorldRow = { id: newGameWorldId(), name, file, updatedAt: now() };
+      const row: GameWorldRow = { id: newGameWorldId(), name, file, storyDraft: null, updatedAt: now() };
       await db.insert(gameWorlds).values(row);
       return row;
     },
 
-    /** Change a world as it is now: `change` returns its new name and file, or a refusal (nothing is
+    /** Change a world as it is now: `change` returns its new name and file (and its story draft), or a refusal (nothing is
      *  written then), or null when there is no such world. */
     async update<T extends { refused: string; issues?: string[] }>(
       id: string,
-      change: (row: GameWorldRow) => { name: string; file: string } | T,
+      change: (row: GameWorldRow) => { name: string; file: string; storyDraft?: string | null } | T,
     ): Promise<{ row: GameWorldRow } | T | null> {
       return db.transaction(async (tx) => {
         const rows = (await tx.select().from(gameWorlds).where(eq(gameWorlds.id, id))) as GameWorldRow[];

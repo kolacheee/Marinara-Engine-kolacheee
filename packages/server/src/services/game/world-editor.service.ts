@@ -1,6 +1,7 @@
 // A world for a maker: what a world editor draws, a place's people, what a
 // story can name, and whether hand edits leave a story whole. Shared by a game's world and a world in
 // the library, so a maker edits either the same way.
+import { z } from "zod";
 import {
   STORY_EXPRESSIONS,
   WORLD_DEED_KINDS,
@@ -56,6 +57,16 @@ const worldPowersOf = ({ world, brief }: GameWorld) => [
     ...brief.peoples.map((people) => people.name),
   ]),
 ];
+
+/** The most of an unfinished story kept, as JSON text. */
+const STORY_DRAFT_MAX_CHARS = 2_000_000;
+/** An unfinished story as a maker sends it: any object, since what is missing is why it is a draft. */
+export const storyDraftBodySchema = z.object({
+  draft: z
+    .record(z.string(), z.unknown())
+    .refine((draft) => JSON.stringify(draft).length <= STORY_DRAFT_MAX_CHARS)
+    .nullable(),
+});
 
 /** A world as compiled, in the shape a world editor draws: the ground and its classes (with the look
  *  each is drawn as), the places, and the kit's words for layers, sizes and tags. */

@@ -29,6 +29,7 @@ import {
   worldFile,
   worldKitArtFamily,
   WORLD_GROUNDINGS,
+  WORLD_SCALES,
   worldSettingMoved,
   worldSettingOf,
   type GameWorld,
@@ -45,6 +46,7 @@ import {
   storyNamesOf,
   worldSettingForEditor,
   worldSettingWritten,
+  storyDraftBodySchema,
   worldForEditor,
   worldPeopleOf,
   worldTownForEditor,
@@ -111,6 +113,11 @@ function kept(name: string, game: GameWorld | Omit<GameWorld, "world">, story: S
 /** Why a library world from an earlier generator cannot be edited. */
 const OLD_GENERATOR_REFUSAL =
   "This world was made by an earlier version of the world generator. You can still play it as it was made, but you can no longer edit it.";
+
+/** A new world made cozy, and what its writer is told. */
+const COZY_EDITS = { editsVersion: 1, cozy: true } satisfies WorldEdits;
+const COZY_ASK =
+  "This is a cozy world. Leave out war, violence, killing, weapons and monsters. Give its places, groups and people everyday work, friendships, rivalries, traditions and small troubles.";
 
 export async function gameWorldsRoutes(app: FastifyInstance) {
   const store = createGameWorldsStorage(app.db);
@@ -187,6 +194,7 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
         kit: z.unknown().optional(),
         seed: z.number().int().min(0).max(0xffffffff).optional(),
         grounding: z.enum(WORLD_GROUNDINGS).optional(),
+        cozy: z.boolean().optional(),
       })
       .safeParse(req.body);
     if (!body.success) return reply.status(400).send({ error: "A world needs a name and a setting kit." });
@@ -205,7 +213,13 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       body.data.name,
       fileOf(
         body.data.name,
-        { kit: kit.kit, seed, grounding: body.data.grounding ?? "expand", brief: brief.brief },
+        {
+          kit: kit.kit,
+          seed,
+          grounding: body.data.grounding ?? "expand",
+          brief: brief.brief,
+          ...(body.data.cozy ? { edits: COZY_EDITS } : {}),
+        },
         null,
       ),
     );
@@ -249,14 +263,18 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
         tone: z.string().trim().max(200).optional(),
         kit: z.unknown().optional(),
         seed: z.number().int().min(0).max(0xffffffff).optional(),
+        /** How big the world is, whatever its kit says. */
+        scale: z.enum(WORLD_SCALES).optional(),
+        /** A cozy world (`edits.cozy`): it is written without fights, weapons or war too. */
+        cozy: z.boolean().optional(),
         grounding: z.enum(WORLD_GROUNDINGS).optional(),
         connectionId: z.string().min(1).optional(),
       })
       .safeParse(req.body);
     if (!body.success) return reply.status(400).send({ error: "A world needs a name and a description." });
-    const { name, setting, connectionId } = body.data;
+    const { name, connectionId, cozy } = body.data;
     const asked = {
-      setting,
+      setting: cozy ? `${body.data.setting}\n\n${COZY_ASK}` : body.data.setting,
       genre: body.data.genre || "As the setting says",
       tone: body.data.tone || "As the setting says",
       ...(connectionId ? { connectionId } : {}),
@@ -273,10 +291,21 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       if (written instanceof GameRouteRefusal) return reply.status(written.status).send(written.body);
       kit = written.kit;
     }
+    if (body.data.scale) kit = { ...kit, scale: body.data.scale };
     const written = await writeWorldBrief({ ...asked, kit, grounding: body.data.grounding ?? "expand" }, abort);
     if (written instanceof GameRouteRefusal) return reply.status(written.status).send(written.body);
     const seed = body.data.seed ?? Math.floor(Math.random() * 0xffffffff);
-    const file = kept(name, { kit, seed, grounding: body.data.grounding ?? "expand", brief: written.brief }, null);
+    const file = kept(
+      name,
+      {
+        kit,
+        seed,
+        grounding: body.data.grounding ?? "expand",
+        brief: written.brief,
+        ...(cozy ? { edits: COZY_EDITS } : {}),
+      },
+      null,
+    );
     if ("refused" in file) return reply.status(400).send({ error: file.refused });
     const row = await store.create(name, file.file);
     logger.info("[game/worlds] %s: written by the model", row.id);
@@ -595,7 +624,13 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
     async (req, reply) => {
       const world = await worldOr404(req.params.id, reply);
       if (!world) return;
-      return { story: world.story, state: null, names: storyNamesOf(world.game) };
+      const draft = (await store.get(req.params.id))?.storyDraft;
+      return {
+        story: world.story,
+        draft: draft ? (JSON.parse(draft) as unknown) : null,
+        state: null,
+        names: storyNamesOf(world.game),
+      };
     },
   );
 
@@ -611,7 +646,8 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
         const checked = checkStoryScript(read.game, input);
         if (!checked.ok)
           return { refused: `The story does not match this world: ${checked.issues[0]}`, issues: checked.issues };
-        return kept(row.name, read.game, checked.story);
+        const next = kept(row.name, read.game, checked.story);
+        return "refused" in next ? next : { ...next, storyDraft: null };
       });
       if (!updated) return notFound(reply, "No such world.");
       if ("refused" in updated) return reply.status(400).send({ error: updated.refused, issues: updated.issues ?? [] });
@@ -627,11 +663,31 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       const updated = await store.update(req.params.id, (row) => {
         const read = readRow(row);
         if (!read) return { refused: "This world can no longer be read." };
-        return kept(row.name, read.game, null);
+        const next = kept(row.name, read.game, null);
+        return "refused" in next ? next : { ...next, storyDraft: null };
       });
       if (!updated) return notFound(reply, "No such world.");
       if ("refused" in updated) return reply.status(409).send({ error: updated.refused });
       return { story: null };
+    },
+  );
+
+  // PUT /:id/story/draft {draft}: a story that is not finished, kept as it is beside the finished one (which new games
+  // still start with). `draft: null` takes it away; so does saving or deleting the story.
+  app.put<{ Params: { id: string } }>(
+    "/:id/story/draft",
+    { config: { rateLimit: GAME_WORLDS_RATE_LIMIT } },
+    async (req, reply) => {
+      if (!requirePrivilegedAccess(req, reply, { feature: "World library story" })) return;
+      const body = storyDraftBodySchema.safeParse(req.body);
+      if (!body.success) return reply.status(400).send({ error: "The draft must be a story of at most 2 MB." });
+      const { draft } = body.data;
+      const updated = await store.update(req.params.id, (row) => ({
+        name: row.name,
+        file: row.file,
+        storyDraft: draft && JSON.stringify(draft),
+      }));
+      return updated ? { draft } : notFound(reply, "No such world.");
     },
   );
 }

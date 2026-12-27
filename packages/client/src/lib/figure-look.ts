@@ -3,6 +3,7 @@
 // (Sonnet modern playtest, 2026-12-23). Only what the words say plainly is read; the rest stays made from the name.
 
 import { worldFigurePeoples } from "@marinara-engine/shared";
+import { unarmedWorld } from "./unarmed-world";
 
 export interface FigureLook {
   /** Nobody a human figure can stand for, by their maker's word (a dragon, a voice): none is drawn. */
@@ -20,6 +21,8 @@ export interface FigureLook {
   /** Works at a forge. */
   smith?: boolean;
   fem?: boolean;
+  /** Carries no weapon, whatever the words or the trade say: somebody of a cozy world. */
+  unarmed?: boolean;
   kid?: boolean;
   old?: boolean;
   build?: "huge" | "strong" | "curvy" | "wide" | "slim";
@@ -205,7 +208,10 @@ const ARMS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bkatana\b/, "katana"],
   [/\b(?:greatsword|two-handed sword|claymore|zweihander)\b/, "greatsword"],
   [/\b(?:greataxe|battle ?axe)\b/, "greataxe"],
-  [/\b(?:spear(?:s?(?:man|woman|maiden))?|halberd(?:ier)?|glaive|polearm|pike(?:man|woman)?|lancer?)\b/, "spear"],
+  [
+    /\b(?:spear(?:s?(?:man|woman|maiden))?|halberd(?:ier)?|glaive|polearm|pike(?:man|woman)|(?:a|the|his|her|their|with) (?:long |iron |steel )?pike|lancer?)\b/,
+    "spear",
+  ],
   [/\bcrossbow(?:man|woman)?\b/, "crossbow"],
   [/\b(?:longbow|shortbow|recurve bow|hunting bow|archer|bow(?:man|woman)|bow and (?:arrows?|quiver))\b/, "bow"],
   [/\b(?:shotgun)\b/, "shotgun"],
@@ -690,5 +696,9 @@ export function figureLookQuery(
   const arm = weapon?.spare && told.smith && !told.arm ? "hammer" : armOf(weapon, kit);
   const look = { ...told, ...(arm && !(weapon?.spare && told.arm) ? { arm } : {}) };
   if (NO_POLES.has(kit ?? "") && (look.arm === "staff" || look.arm === "spear")) delete look.arm;
+  if (unarmedWorld()) {
+    delete look.arm;
+    look.unarmed = true;
+  }
   return Object.keys(look).length ? JSON.stringify(look) : "";
 }

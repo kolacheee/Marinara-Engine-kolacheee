@@ -1,4 +1,5 @@
 import type { DungeonMap, TilePack } from "@marinara-engine/shared";
+import type { CreaturePicture } from "../../components/game/CreatureArt";
 
 export interface Dungeon3dApi {
   /** Walk the party along these cells (from where it stands) in `ms`; resolves when it arrives. */
@@ -30,7 +31,8 @@ export interface Dungeon3dFoe {
   /** It has seen the party. */
   after: boolean;
   heart: boolean;
-  members: ReadonlyArray<{ name: string; creature?: string; person?: true }>;
+  /** `picture`: its own picture out of a creature pack, drawn in place of a body of the bestiary. */
+  members: ReadonlyArray<{ name: string; creature?: string; person?: true; picture?: CreaturePicture | null }>;
 }
 
 export interface Dungeon3dThing {

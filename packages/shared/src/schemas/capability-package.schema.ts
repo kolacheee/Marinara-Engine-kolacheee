@@ -261,6 +261,19 @@ const capabilityPackageManifestBaseSchema = z
                   .max(240)
                   .regex(/\.people\.json$/u, "A map pack's people are a .people.json file")
                   .optional(),
+                /** Whole rulesets the Experience brings (Capability API 1.890): ruleset package files, installed as
+                 *  `local/<id>` when its file is imported. */
+                rules: z
+                  .array(
+                    z
+                      .string()
+                      .min(1)
+                      .max(240)
+                      .regex(/\.ruleset\.json$/u, "A ruleset is a .ruleset.json file"),
+                  )
+                  .min(1)
+                  .max(4)
+                  .optional(),
                 /** What the Experience adds to rulesets while it is on (Capability API 1.355): for each
                  *  ruleset (by id), a `.overlay.json` file of bestiary creatures, conditions, creature tags
                  *  and catalog entries merged into a game's ruleset of that id. */
@@ -1908,6 +1921,10 @@ const capabilityPackageManifestBaseSchema = z
 //        start the fight by touching it; the Game Master is told of them, and brings, sends and removes them with `[foe:]`.
 //        A world with any declares 1.890. `GET /api/game-worlds/creatures?kit=&family=` lists a setting's creatures.
 //        A story's "fight" event or quest step can name one group of them (`foe`: the place and the group's id).
+//        Added people can say their `species`, what they `wants`, a `secret` and the place they are found `at`. A world can
+//        be `cozy` (`edits.cozy`: no foes met, no weapons drawn, no war), `POST /api/game-worlds` and `/write` take `cozy`
+//        and `/write` a `scale`, and `PUT /api/game-worlds/:id/story/draft` (or `/api/game/:id/story/draft`) keeps an
+//        unfinished story. An Experience's map pack can bring whole rulesets (`mapPack.rules`), installed as `local/<id>`.
 // 1.891: a ruleset's `sheet.advancement.buys` say what points earned in play buy on the sheet, and for how much. A
 //        live pool that `flips` gives what is spent of it to another. No permission.
 // 1.892: an answer of a ruleset's `cya` block with `margins: true` is settled by who made it by more, where both did.
@@ -1996,6 +2013,7 @@ export const capabilityPackageManifestSchema = z
         ...(mapPack.art ?? []).map((path, index): [string, Array<string | number>] => [path, ["art", index]]),
         ...(mapPack.people ? [[mapPack.people, ["people"]] as [string, Array<string | number>]] : []),
         ...(mapPack.dungeons ?? []).map((path, index): [string, Array<string | number>] => [path, ["dungeons", index]]),
+        ...(mapPack.rules ?? []).map((path, index): [string, Array<string | number>] => [path, ["rules", index]]),
         ...(mapPack.rulesets ?? []).map((each, index): [string, Array<string | number>] => [
           each.overlay,
           ["rulesets", index, "overlay"],
@@ -2046,6 +2064,13 @@ export const capabilityPackageManifestSchema = z
           code: z.ZodIssueCode.custom,
           path: ["contributions", "gameSurface", "mapPack", "dungeons"],
           message: "A map pack's dungeon looks require capabilityApi 1.357 or newer",
+        });
+      }
+      if (mapPack.rules && (!api || api.major !== 1 || api.minor < 890)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["contributions", "gameSurface", "mapPack", "rules"],
+          message: "A map pack's own rulesets require capabilityApi 1.890 or newer",
         });
       }
       if (mapPack.rulesets && (!api || api.major !== 1 || api.minor < 355)) {

@@ -2232,6 +2232,16 @@ export const capabilityPackageManager = {
     return installed.manifest.contributions?.gameSurface?.setup?.defaults ?? null;
   },
 
+  /** The ruleset package files an Experience brings (1.890), as installed. */
+  async readExperienceRules(packageId: string): Promise<Array<{ path: string; data: Buffer }>> {
+    const installed = (await readRegistry()).packages.find((item) => item.id === packageId);
+    if (!installed || !isInstalledCapabilityReady(installed)) return [];
+    const paths = installed.manifest.contributions?.gameSurface?.mapPack?.rules ?? [];
+    return Promise.all(
+      paths.map(async (path) => ({ path, data: (await readVerifiedInstalledPackageFile(installed, path)).data })),
+    );
+  },
+
   /** An Experience's map pack files, verified: its kit, worlds and tile pack, by the
    *  paths its manifest declares, each declared as an asset, hash-pinned in `files[]` and re-verified
    *  against the install-time hash. Null when the package is not installed, not ready, or ships no map

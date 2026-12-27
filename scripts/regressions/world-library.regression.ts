@@ -170,6 +170,18 @@ try {
     const chatId = created.json().sessionChat.id as string;
     const gameMeta = async () => JSON.parse((await createChatsStorage(db).getById(chatId))!.metadata as string);
     assert.deepEqual((await gameMeta()).gameWorld.edits, read.world.edits);
+    // An unfinished story is kept beside the finished one, until the story is saved or deleted.
+    const draft = { ...story, events: [{ id: "half", when: { on: "meet" }, do: [] }] };
+    assert.equal((await call("PUT", `/${id}/story/draft`, { draft })).statusCode, 200);
+    const both = (await call("GET", `/${id}/story`)).json();
+    assert.deepEqual([both.draft, both.story.events[0].id], [draft, storyRead.story.events[0].id]);
+    assert.equal((await call("PUT", `/${id}/story/draft`, { draft: "text" })).statusCode, 400);
+    assert.equal((await call("PUT", `/${id}/story`, { story: both.story })).statusCode, 200);
+    assert.equal((await call("GET", `/${id}/story`)).json().draft, null, "a saved story takes its draft away");
+    // A cozy world says so from the start.
+    const cozy = (await call("POST", "/", { name: "Quiet", kit, seed: 5, cozy: true })).json().world.id;
+    assert.equal((await call("GET", `/${cozy}/world/edit`)).json().edits.cozy, true);
+    assert.equal((await call("DELETE", `/${cozy}`)).statusCode, 200);
     assert.equal((await call("DELETE", `/${id}/story`)).statusCode, 200);
     assert.equal((await gameMeta()).gameStory.events[0].id, "odda", "the game keeps its own copy");
 

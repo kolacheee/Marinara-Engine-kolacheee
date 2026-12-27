@@ -84,11 +84,12 @@ const armies = (war: Pick<WorldWar, "mode">) => war.mode === "lands" || war.mode
 type Chance = NonNullable<GameWorld["brief"]["war"]>["chance"];
 /** How war fits this world: as its brief says, else only out of its own quarrels, and not at all where the setting has
  *  no violence in it. */
-export function worldWarChance(game: Pick<GameWorld, "kit" | "brief">): Chance {
+export function worldWarChance(game: Pick<GameWorld, "kit" | "brief" | "edits">): Chance {
+  if (game.edits?.cozy) return "never";
   return game.brief.war?.chance ?? (game.kit.change.kinds.conflict.on ? "grounds" : "never");
 }
 /** Whether raids, robbers and open fighting belong in this world's news at all. */
-export const worldHasStrife = (game: Pick<GameWorld, "kit" | "brief">): boolean =>
+export const worldHasStrife = (game: Pick<GameWorld, "kit" | "brief" | "edits">): boolean =>
   game.kit.change.kinds.conflict.on && worldWarChance(game) !== "never";
 
 const PEACEFUL =

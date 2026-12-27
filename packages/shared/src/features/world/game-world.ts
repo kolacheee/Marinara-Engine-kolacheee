@@ -343,6 +343,9 @@ function describe(kit: WorldKit, place: WorldPlace, present?: WorldPresent): str
   return `${place.name} (${labelOf(kit.sizes, place.size)}, ${state}${once})`;
 }
 
+/** A world its maker set as cozy (`edits.cozy`), as the Game Master is told of it. */
+const WORLD_COZY_TEXT = `- This is a cozy world. Never start a fight or an ambush. Nobody is killed or badly hurt, nobody carries a weapon, and there is no war. Trouble is everyday trouble: a quarrel, a shortage, a lost thing, bad weather, a secret, a deadline. It is solved with talk, work, kindness or cleverness.`;
+
 /** The fixed part, for the cached system prompt: the premise, the outer places, the biggest settlements. */
 export function worldOverviewPromptText(game: GameWorld): string {
   const { kit, brief, world } = game;
@@ -366,6 +369,7 @@ export function worldOverviewPromptText(game: GameWorld): string {
         ]
       : []),
     `- Now: ${brief.premise}`,
+    ...(game.edits?.cozy ? [WORLD_COZY_TEXT] : []),
     ...(outer.length ? [`- ${outer.map((place) => describe(kit, place)).join("; ")}.`] : []),
     `- Biggest places: ${biggest.map((place) => describe(kit, place)).join("; ")}.`,
     // Another of the world's maps (a journey off the first): the first is still there to go back to.

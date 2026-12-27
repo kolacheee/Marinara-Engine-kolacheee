@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   creatureArtBox,
   creatureArtFrame,
+  creatureArtVariant,
   creatureFacingToward,
   CREATURE_FLY_STEPS,
   builtInCreaturePackSchema,
@@ -61,13 +62,71 @@ export function useBuiltInCreaturePack(): CreaturePack | null {
  *  screen for the fights it shows. */
 export const ExperienceCreaturePacksContext = createContext<readonly CreaturePack[]>([]);
 
+/** The foes of the map the party is on that go by a name of their own ("Captain Vane"), and which creature each is. */
+export const FoeAliasesContext = createContext<ReadonlyArray<{ name: string; creature: string }>>([]);
+
+/** The packs a maker or player drew (all but the Engine's own art), a creature found by its foe's own name too, so it
+ *  looks the same on the map and in the fight. */
+export function useOwnCreaturePacks(): readonly CreaturePack[] {
+  const own = useContext(ExperienceCreaturePacksContext);
+  const aliases = useContext(FoeAliasesContext);
+  const chosen = useCreaturePack();
+  return useMemo(() => {
+    const packs = [...own, ...(chosen ? [chosen] : [])];
+    if (!aliases.length) return packs;
+    return packs.map((pack) => {
+      const named = new Map<CreaturePackCreature, string[]>();
+      for (const { name, creature } of aliases) {
+        const is = findCreatureArt(pack, { name: creature });
+        if (is && !findCreatureArt(pack, { name })) named.set(is, [...(named.get(is) ?? []), name]);
+      }
+      return named.size
+        ? {
+            ...pack,
+            creatures: pack.creatures.map((each) =>
+              named.has(each) ? { ...each, match: [...each.match, ...named.get(each)!] } : each,
+            ),
+          }
+        : pack;
+    });
+  }, [own, chosen, aliases]);
+}
+
 /** Every creature pack a fight draws from: the Experience's own, in its order, then the library's, then
  *  the Engine's own art for any creature neither has. */
 export function useCreaturePacks(): readonly CreaturePack[] {
-  const own = useContext(ExperienceCreaturePacksContext);
-  const chosen = useCreaturePack();
+  const own = useOwnCreaturePacks();
   const builtIn = useBuiltInCreaturePack();
-  return useMemo(() => [...own, ...(chosen ? [chosen] : []), ...(builtIn ? [builtIn] : [])], [own, chosen, builtIn]);
+  return useMemo(() => [...own, ...(builtIn ? [builtIn] : [])], [own, builtIn]);
+}
+
+/** A creature's own picture as the 3D dungeon map draws it (lib/dungeon3d/foe-picture.js), in pixels of its sheet. */
+export interface CreaturePicture {
+  png: string;
+  sheet: [number, number];
+  at: [number, number];
+  frame: [number, number];
+  frames: 1 | 3;
+  cells: [number, number];
+}
+
+/** The picture one of these packs has for a creature of this name, with one of its looks. */
+export function creaturePicture(packs: readonly CreaturePack[], name: string, key: string): CreaturePicture | null {
+  const found = findCreatureArtIn(packs, { name });
+  if (!found) return null;
+  const { pack, creature } = found;
+  const look = creature.variants[creatureArtVariant(creature, key, name)]!;
+  const sheet = pack.sheets.find((each) => each.id === look.sheet);
+  return sheet
+    ? {
+        png: sheet.png,
+        sheet: [sheet.width, sheet.height],
+        at: [look.x * pack.tileSize, look.y * pack.tileSize],
+        frame: [creature.w * pack.tileSize, creature.h * pack.tileSize],
+        frames: creature.frames,
+        cells: [creature.w, creature.h],
+      }
+    : null;
 }
 
 /** A fighter's art in the first pack that has it, with that pack. */

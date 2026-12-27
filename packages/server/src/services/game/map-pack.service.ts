@@ -440,7 +440,7 @@ export async function checkMapPack(input: MapPackCheckInput): Promise<MapPackChe
     block.kit,
     block.tiles,
     block.people,
-    ...[block.worlds, block.creatures, block.dungeons, block.art].flatMap((list) => (Array.isArray(list) ? list : [])),
+    ...[block.worlds, block.creatures, block.dungeons, block.art, block.rules].flatMap((list) => (Array.isArray(list) ? list : [])),
     ...(Array.isArray(block.rulesets) ? block.rulesets : []).map((each) =>
       each && typeof each === "object" ? (each as Record<string, unknown>).overlay : undefined,
     ),

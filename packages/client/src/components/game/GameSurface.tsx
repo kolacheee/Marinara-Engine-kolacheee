@@ -5,6 +5,7 @@ import { figureLook, type EquippedWeapon, type FigureLook } from "../../lib/figu
 import { holdRootFlag } from "../../lib/root-flags";
 import { tamedBeast } from "../../lib/tamed-beast";
 import { cardLook, companionLook, femOfWords, foeLook, foeWords, lookTold, withTold } from "../../lib/told-look";
+import { setUnarmedWorld } from "../../lib/unarmed-world";
 import { useTellings, useToldNames } from "../../hooks/use-tellings";
 import { personSheet } from "../../lib/person-sheet";
 import { inCompanyGear, withGear } from "../../lib/party-gear";
@@ -65,6 +66,7 @@ import {
   rulesetAllowsCombatStyle,
   marinaraPlaysCya,
   gameRoomCombatStyle,
+  gameDungeonFoes,
   gameDungeonMapFromMetadata,
   GAME_LOOT_GIVEN_LINE,
   GAME_REWARD_PROMPT_LINE,
@@ -280,7 +282,7 @@ import { cn, generateClientId } from "../../lib/utils";
 import { GAME_DIALOG_CLASS, GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
 import { describeGameInventoryRefusal, gameInventoryRefusalKeys } from "../../lib/game-inventory-refusal";
 import { StoryClockStrip, useStoryJournal } from "./StoryClockDial";
-import { ExperienceCreaturePacksContext } from "./CreatureArt";
+import { ExperienceCreaturePacksContext, FoeAliasesContext } from "./CreatureArt";
 import { CampaignIconPackContext, iconPackChoice } from "../../lib/art-pack";
 import {
   filterAudioGenerationConnections,
@@ -2642,6 +2644,8 @@ function GameSurfaceComponent({
   );
   const gameWorldQuery = useGameWorld(activeChatId, gameWorldRecipe);
   const gameWorld = gameWorldQuery.data ?? null;
+  // Nobody in a cozy world is drawn with a weapon: said before the party and the people below are drawn.
+  setUnarmedWorld(gameWorld?.edits?.cozy === true);
   // A game with a world waits for it rather than showing the scene for a moment first.
   const gameWorldPending = gameWorldRecipe !== null && gameWorldQuery.isPending;
   const overworldClockRef = useRef<WorldOverworldHandle | null>(null);
@@ -10039,6 +10043,16 @@ function GameSurfaceComponent({
   // town when the party is in one.
   const keptDungeonMap = useMemo(() => gameDungeonMapFromMetadata(chatMeta), [chatMeta]);
   const boardDungeonSet = keptDungeonMap?.set ?? null;
+  // A foe of this map with a name of its own is still drawn as the creature it is, on the map and in the fight.
+  const foeAliases = useMemo(
+    () =>
+      keptDungeonMap
+        ? [...(keptDungeonMap.foes ?? []), ...gameDungeonFoes(chatMeta, keptDungeonMap)].flatMap(
+            ({ name, creature }) => (name ? [{ name, creature }] : []),
+          )
+        : [],
+    [chatMeta, keptDungeonMap],
+  );
   // The town view stays open while the story goes out of the gates: a fight told in the woods is fought in the woods
   // (Sonnet screens playtest, 2026-12-24: a forest at night was a paved city block). Open plains say too little to tell.
   const boardInTown =
@@ -15622,6 +15636,7 @@ function GameSurfaceComponent({
   return ovWrap(
     <ExperienceMapPackProviders
       creatures={mapPackCreatures}
+      foeAliases={foeAliases}
       peopleSprites={mapPackPeopleSprites}
       iconPack={iconPackChoice(chatMeta.gameIconPack)}
       partyMembers={partyMembers}
@@ -17343,6 +17358,7 @@ export const GameSurface = memo(GameSurfaceComponent);
  *  walking looks (1.346). */
 function ExperienceMapPackProviders({
   creatures,
+  foeAliases,
   peopleSprites,
   iconPack,
   partyMembers,
@@ -17351,6 +17367,7 @@ function ExperienceMapPackProviders({
   children,
 }: {
   creatures: CreaturePack[];
+  foeAliases: ReadonlyArray<{ name: string; creature: string }>;
   peopleSprites: ReadonlyMap<string, string>;
   iconPack: string | null;
   partyMembers: GamePartyMemberInfo[];
@@ -17360,13 +17377,15 @@ function ExperienceMapPackProviders({
 }) {
   return (
     <ExperienceCreaturePacksContext.Provider value={creatures}>
-      <ExperiencePeopleSpritesContext.Provider value={peopleSprites}>
-        <CampaignIconPackContext.Provider value={iconPack}>
-          <PartySpriteProvider members={partyMembers} reserveSheets={reserveSheets} kitId={kitId}>
-            {children}
-          </PartySpriteProvider>
-        </CampaignIconPackContext.Provider>
-      </ExperiencePeopleSpritesContext.Provider>
+      <FoeAliasesContext.Provider value={foeAliases}>
+        <ExperiencePeopleSpritesContext.Provider value={peopleSprites}>
+          <CampaignIconPackContext.Provider value={iconPack}>
+            <PartySpriteProvider members={partyMembers} reserveSheets={reserveSheets} kitId={kitId}>
+              {children}
+            </PartySpriteProvider>
+          </CampaignIconPackContext.Provider>
+        </ExperiencePeopleSpritesContext.Provider>
+      </FoeAliasesContext.Provider>
     </ExperienceCreaturePacksContext.Provider>
   );
 }

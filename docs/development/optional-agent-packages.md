@@ -127,6 +127,13 @@ they stand, and `sight` how many cells away they see the party (6 when left out,
 map, and the fight starts when they touch the party. A world with any of them declares 1.890.
 `GET /api/game-worlds/creatures?kit=&family=` lists the creatures of a setting.
 
+Also from 1.890, a world can be cozy (`edits.cozy: true`). No enemies appear on the road or in generated dungeons, nobody
+is drawn with a weapon, wars do not break out, and the Game Master is told not to start fights. `POST /api/game-worlds` and
+`POST /api/game-worlds/write` accept `cozy`, and `/write` accepts `scale` (the size of the world, in place of the kit's).
+`PUT /api/game-worlds/:id/story/draft` with `{ draft }` keeps an unfinished story next to the finished one, which games go
+on using. `GET .../story` returns it as `draft`, and saving or deleting the story removes it. `/api/game/:chatId/story/draft`
+does the same for a game.
+
 A package can also have a game made to try a library world: `POST /api/game-worlds/:id/test` with `{ place, day, hour, flags,
 personaId, connectionId, setup }` answers `{ chatId, earlier }` (the test games made of it before), and
 `capabilityProps.ui.openGame(chatId)` opens it.
@@ -1930,6 +1937,11 @@ that its games use. These do not belong in the ruleset package.
 Each `.overlay.json` (declared as an asset like the pack's other files) is for one ruleset, by its id. A
 ruleset imported from a file (`local/<id>`) or a repository (`<owner>/<id>`) plays the overlay for its bare
 id, unless the pack also has an overlay for its exact id:
+
+From 1.890 an Experience can also include whole rulesets: `"rules": ["rules/house.ruleset.json"]`, at most four ruleset
+package files, each declared as an asset. Importing the Experience file installs each one as `local/<its id>`, so
+`setup.defaults.ruleset` can name it. A ruleset is not installed when Agent imports are turned off, or when the same version
+is already installed with different contents. The import then says so.
 
 ```json
 { "overlayVersion": 1,

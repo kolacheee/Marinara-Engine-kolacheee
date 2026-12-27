@@ -92,6 +92,7 @@ import { Key } from "./menu/parts";
 import { takesLetterKeys } from "../../lib/keyboard-shortcuts";
 import { isAnyLayerOpen } from "../../lib/layer-stack";
 import { useGameMenuStore } from "../../stores/game-menu.store";
+import { creaturePicture, useOwnCreaturePacks } from "./CreatureArt";
 import { useDungeonFoes, type DrawnDungeonFoe } from "./use-dungeon-foes";
 import "../../styles/game-hud.css";
 
@@ -797,7 +798,19 @@ export function DungeonMapView({
     [canWalk, cells, chatId, kept, standing, t, things3d, walkMutation],
   );
   // Everybody hostile here walks their round, comes after the party when they see it, and starts the fight by touching it.
-  const foeMarks = useMemo(() => data?.foes ?? [], [data?.foes]);
+  // A creature somebody drew is shown by its own picture, as the fight shows it.
+  const creaturePacks = useOwnCreaturePacks();
+  const foeMarks = useMemo(
+    () =>
+      (data?.foes ?? []).map((mark) => ({
+        ...mark,
+        members: mark.members.map((one, index) => ({
+          ...one,
+          picture: creaturePicture(creaturePacks, one.name, `${mark.id}-${index}`),
+        })),
+      })),
+    [data?.foes, creaturePacks],
+  );
   const foeCells = useMemo(() => (kept ? dungeonFromGameDungeonMap(kept) : null), [kept]);
   const foes = useDungeonFoes({
     mapKey: kept ? `${kept.id}:${kept.site?.level ?? kept.floor ?? 0}` : null,

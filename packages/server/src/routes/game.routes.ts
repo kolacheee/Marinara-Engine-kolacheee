@@ -654,6 +654,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     readWorldFile,
     readStory,
     saveStory,
+    saveStoryDraft,
     deleteStory,
     readWorldPeople,
     readWorld,
@@ -890,6 +891,12 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   // story saved by another writer meanwhile is refused instead of replaced (#7743).
   app.put<{ Params: { chatId: string } }>("/:chatId/story", async (req, reply) =>
     sendGameServiceResult(reply, await saveStory(req.params.chatId, req.body)),
+  );
+
+  // PUT /game/:chatId/story/draft {draft} — a story that is not finished: kept beside the one the game plays until the
+  // story is saved or deleted. `draft: null` takes it away.
+  app.put<{ Params: { chatId: string } }>("/:chatId/story/draft", async (req, reply) =>
+    sendGameServiceResult(reply, await saveStoryDraft(req.params.chatId, req.body)),
   );
 
   app.delete<{ Params: { chatId: string } }>("/:chatId/story", async (req, reply) =>

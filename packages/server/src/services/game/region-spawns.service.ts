@@ -83,7 +83,7 @@ export function regionSpawnGame(
   replies: readonly string[] = [],
 ): RegionSpawnGame | null {
   const setup = chatMeta?.gameSetupConfig as Record<string, unknown> | undefined;
-  if (!game || setup?.marinaraClasses !== true || chatMeta?.gameRuleset) return null;
+  if (!game || game.edits?.cozy || setup?.marinaraClasses !== true || chatMeta?.gameRuleset) return null;
   // On a dungeon map the site's own foes hold (the dungeon spawns): the region's never apply there.
   if (gameDungeonMapFromMetadata(chatMeta) !== null) return null;
   const setting = marinaraGameBestiarySetting(chatMeta);
@@ -337,7 +337,7 @@ export async function rulesetSpawnGame(
   chatMeta: Record<string, any> | null | undefined,
   replies: readonly string[] = [],
 ): Promise<RulesetSpawnGame | null> {
-  if (!game || !chatMeta?.gameRuleset || gameDungeonMapFromMetadata(chatMeta) !== null) return null;
+  if (!game || game.edits?.cozy || !chatMeta?.gameRuleset || gameDungeonMapFromMetadata(chatMeta) !== null) return null;
   const bestiary = await gameRulesetBestiary(chatMeta);
   if (!bestiary) return null;
   const creatures = bestiary.creatures.filter((one) => !one.boss);

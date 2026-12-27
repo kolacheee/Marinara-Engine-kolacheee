@@ -190,7 +190,7 @@ export function dungeonSiteHere(input: {
   const map = gameDungeonMapFromMetadata(input.meta);
   if (!map || map.hand || !map.rooms.length) return null;
   const setting = dungeonSpawnSetting(input.meta, input.setup);
-  if (!setting) return null;
+  if (!setting || input.world?.edits?.cozy) return null;
   const key = gameDungeonSiteKey(map);
   const kept = gameDungeonSitesFromMetadata(input.meta)[key];
   const difficulty =

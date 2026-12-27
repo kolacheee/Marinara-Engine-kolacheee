@@ -390,6 +390,8 @@ export interface ExperienceFileSummary {
   worlds: number;
   creaturePacks: number;
   musicTracks: number;
+  /** Whole rulesets it brings (1.890). */
+  rulesets: number;
 }
 
 export type ExperienceFileManifestRead =
@@ -436,8 +438,16 @@ export function readExperienceFileManifest(raw: unknown): ExperienceFileManifest
       worlds: mapPack?.worlds?.length ?? 0,
       creaturePacks: mapPack?.creatures?.length ?? 0,
       musicTracks: mapPack?.music?.tracks.length ?? 0,
+      rulesets: mapPack?.rules?.length ?? 0,
     },
   };
+}
+
+/** What became of a ruleset an imported Experience file brought. `disabled`: Agent imports are turned off; `conflict`:
+ *  this version of it is installed with other contents. */
+export interface ExperienceRulesetInstall {
+  name: string;
+  status: "installed" | "disabled" | "conflict" | "invalid";
 }
 
 /** Writes an Experience file from a manifest and its files' bytes: the format {@link ExperienceFileReader}

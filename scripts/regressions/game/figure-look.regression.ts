@@ -1,6 +1,7 @@
 // A party member's 3D figure wears what their card says (packages/client/src/lib/figure-look.ts).
 import assert from "node:assert/strict";
 import { equippedWeapon } from "../../../packages/client/src/lib/equipped-weapon.js";
+import { setUnarmedWorld } from "../../../packages/client/src/lib/unarmed-world.js";
 import { figureLook, figureLookQuery } from "../../../packages/client/src/lib/figure-look.js";
 import {
   cardLook,
@@ -297,6 +298,13 @@ const starter = equippedWeapon(undefined, [], "high_fantasy", { card: { class: "
 assert.equal(JSON.parse(figureLookQuery(warden, starter, "high_fantasy")).arm, "hammer");
 assert.equal(JSON.parse(figureLookQuery(warden, { name: "Iron Spear" }, "high_fantasy")).arm, "spear");
 assert.equal(figureLook("A woman in a big hat, a friend of the smith").build, undefined);
+// A name is no weapon, and nobody of a cozy world carries one.
+assert.equal(figureLook("Jonah Pike, a butler in a black coat").arm, undefined);
+assert.equal(figureLook("a sentry with a long pike").arm, "spear");
+setUnarmedWorld(true);
+const calm = JSON.parse(figureLookQuery("a guard with a sword", { name: "Iron Spear" }, "high_fantasy"));
+assert.deepEqual([calm.arm, calm.unarmed], [undefined, true]);
+setUnarmedWorld(false);
 const hired = figureLook(nameLook("Dace's man"));
 assert.deepEqual([hired.fem, hired.top, hired.build], [false, "vest", "strong"]);
 // A Sonnet company game (2026-12-25): the fight's own reply shows a foe before anybody says her name.

@@ -119,6 +119,9 @@ export const worldEditsSchema = z
     removed: z.array(placeId).max(WORLD_EDITS_MAX_PEOPLE).optional(),
     /** The settlement a game starts at, in place of the one the compile picked. */
     start: placeId.optional(),
+    /** A cozy world: no foes on the road or underground, no weapons shown, no war, and the Game Master starts no fight
+     *  (Capability API 1.890). Foes a maker drew on a map by hand stay. */
+    cozy: z.literal(true).optional(),
     /** Places added by hand: `e<n>` ids, in the order they were added (a place's parent before it). */
     added: z
       .array(
@@ -441,6 +444,7 @@ export type WorldEdits = z.infer<typeof worldEditsSchema>;
 export function worldEditsCapabilityMinor(edits: WorldEdits | null | undefined): number {
   const towns = edits?.towns ?? [];
   if (
+    edits?.cozy ||
     edits?.maps?.some((map) => map.foes?.length) ||
     edits?.addedPeople?.some((person) => person.species || person.wants || person.secret || person.at)
   )
@@ -495,6 +499,7 @@ export function worldEditsEmpty(edits: WorldEdits | null | undefined): boolean {
       !edits.places?.length &&
       !edits.removed?.length &&
       !edits.start &&
+      !edits.cozy &&
       !edits.added?.length &&
       !edits.people?.length &&
       !edits.addedPeople?.length &&

@@ -417,11 +417,13 @@ export function dressed(kit, L, make, me) {
   if (L.old && !L.kid) face.mark = "elder";
   if (FACE_PARTS.mark.includes(L.mark)) face.mark = L.mark;
   const kid = L.kid === true;
-  if (kid)
+  if (kid || L.unarmed)
     R = {
       ...R,
       parts: R.parts.filter(
-        (x) => !(x.startsWith("extra:") && GEAR.arms.includes(x.slice(6))) && !x.startsWith("beard:"),
+        (x) =>
+          !(x.startsWith("extra:") && GEAR.arms.includes(x.slice(6)) && (kid || !/staff$/.test(x))) &&
+          !(kid && x.startsWith("beard:")),
       ),
     };
   const shape = SHAPED[L.build]?.[R.fem ? 0 : 1] ?? R.shape,

@@ -66,6 +66,7 @@ import {
 import { selectSessionForNextStart } from "./session.service.js";
 import {
   editsStoryRefusal,
+  storyDraftBodySchema,
   storyNamesOf,
   worldForEditor,
   worldInteriorForEditor,
@@ -345,6 +346,7 @@ export function createGameWorldMaker(db: DB) {
     const replies = await gameRepliesBefore(db, chatId);
     return {
       story: gameStoryWritten(meta, game),
+      draft: (meta.gameStoryDraft as unknown) ?? null,
       // For a story maker: what the story has done in this game so far, and what a story can name here
       // (the world as edited; its people come from /world/people).
       state: story ? storyState(story, readStoryLedger(replies.all)) : null,
@@ -372,7 +374,7 @@ export function createGameWorldMaker(db: DB) {
           return {};
         }
       }
-      if (input === null) return { gameStory: null };
+      if (input === null) return { gameStory: null, gameStoryDraft: null };
       // A world from an earlier generator is checked as its snapshot keeps it.
       const now = worldMadeByThisGenerator(game) ? gameWorldFromMetadata(fresh, "home") : game;
       const checked = now ? checkStoryScript(now, input) : null;
@@ -382,7 +384,7 @@ export function createGameWorldMaker(db: DB) {
         return {};
       }
       story = checked.story;
-      return { gameStory: checked.story };
+      return { gameStory: checked.story, gameStoryDraft: null };
     });
     if (!updated) return new GameRouteRefusal(404, { error: "Chat not found" });
     const staleStory = stale as { story: unknown } | null;
@@ -397,6 +399,22 @@ export function createGameWorldMaker(db: DB) {
     return { story };
   };
 
+  /** A story that is not finished, kept as it is beside the one the game plays; null takes it away. */
+  const saveStoryDraft = async (chatId: string, rawBody: unknown) => {
+    const body = storyDraftBodySchema.safeParse(rawBody);
+    if (!body.success) return new GameRouteRefusal(400, { error: "The draft must be a story of at most 2 MB." });
+    const chats = createChatsStorage(db);
+    const chat = await chats.getById(chatId);
+    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (chat.mode !== "game" || !(await loadGameWorld(db, chat.id, parseMeta(chat.metadata)))) {
+      return new GameRouteRefusal(404, { error: "This game has no world." });
+    }
+    const { draft } = body.data;
+    if (!(await chats.patchMetadata(chatId, () => ({ gameStoryDraft: draft }))))
+      return new GameRouteRefusal(404, { error: "Chat not found" });
+    return { draft };
+  };
+
   const deleteStory = async (chatId: string) => {
     const chats = createChatsStorage(db);
     const chat = await chats.getById(chatId);
@@ -404,7 +422,7 @@ export function createGameWorldMaker(db: DB) {
     if (chat.mode !== "game" || !(await loadGameWorld(db, chat.id, parseMeta(chat.metadata)))) {
       return new GameRouteRefusal(404, { error: "This game has no world." });
     }
-    const updated = await chats.patchMetadata(chatId, () => ({ gameStory: null }));
+    const updated = await chats.patchMetadata(chatId, () => ({ gameStory: null, gameStoryDraft: null }));
     if (!updated) return new GameRouteRefusal(404, { error: "Chat not found" });
     logger.info("[game/story] %s: story taken away", chatId);
     return { story: null };
@@ -578,6 +596,7 @@ export function createGameWorldMaker(db: DB) {
     readWorldFile,
     readStory,
     saveStory,
+    saveStoryDraft,
     deleteStory,
     readWorldPeople,
     readWorld,

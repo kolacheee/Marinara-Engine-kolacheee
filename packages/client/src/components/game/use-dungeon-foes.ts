@@ -2,6 +2,7 @@
 // (world/dungeon-foe-walk.ts), handed to whichever view draws them, and reported when one touches the party.
 import { useEffect, useRef } from "react";
 import { dungeonFoeWalk, type DungeonFoeMark, type DungeonFoeWalk, type DungeonMap } from "@marinara-engine/shared";
+import type { CreaturePicture } from "./CreatureArt";
 import { isAnyLayerOpen } from "../../lib/layer-stack";
 
 type Point = { x: number; y: number };
@@ -10,7 +11,7 @@ export interface DrawnDungeonFoe extends Point {
   id: string;
   after: boolean;
   heart: boolean;
-  members: DungeonFoeMark["members"];
+  members: ReadonlyArray<DungeonFoeMark["members"][number] & { picture?: CreaturePicture | null }>;
 }
 
 /** The player is writing something: the foes wait for it. */
@@ -25,7 +26,7 @@ export function useDungeonFoes(input: {
   mapKey: string | null;
   /** The map's cells as they stand now, shut doors in the way. */
   cells: DungeonMap | null;
-  marks: readonly DungeonFoeMark[];
+  marks: ReadonlyArray<DungeonFoeMark & { members: DrawnDungeonFoe["members"] }>;
   /** Where the party is drawn, in cells. */
   party: () => Point | null;
   /** Whether time passes on the map. */
