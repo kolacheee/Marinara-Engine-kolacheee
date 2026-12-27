@@ -14,7 +14,7 @@ import {
 
 process.env.DATA_DIR = mkdtempSync(join(tmpdir(), "narrated-foes-"));
 process.env.FILE_STORAGE_DIR = join(process.env.DATA_DIR, "storage");
-const { narratedFightNow, narratedFoesLikely, narratedFoesPromptText } =
+const { narratedFightNow, narratedFoesLikely, narratedFoesPromptText, narratedHarmText } =
   await import("../../../packages/server/src/services/game/narrated-foes.service.js");
 
 // The fight that is on, from the replies: its foes as last written, how hurt they are, and none once it is over.
@@ -89,5 +89,6 @@ const text = narratedFoesPromptText(likely);
 assert.match(text, /LIKELY TO DO NEXT/u);
 assert.match(text, /- each of the 2 /u);
 assert.equal(narratedFoesPromptText([]), "");
+assert.match(narratedHarmText(definition), /op="damage" pool="Hit points" amount="N"/iu);
 console.log("narrated-foes ok");
 process.exit(0);

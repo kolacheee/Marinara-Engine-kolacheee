@@ -9201,6 +9201,22 @@ function rulesetSparedHelpless(
 /** What a shot of ammunition with clauses of its own counts for, of its forecast. */
 const RULESET_SPECIAL_SHOT_KEPT = 0.9;
 
+/** What the weapon the story gave a foe is worth of its forecast: a ghoul told "with a pistol" threw everybody into the
+ *  wall and never fired it (Sonnet V20 playtest, 2026-12-27). */
+const RULESET_TOLD_WEAPON = 1.4;
+/** What a foe's last blow is worth of its forecast when it could strike another way, so near equals take turns. */
+const RULESET_SAME_AGAIN = 0.85;
+
+/** The option a combatant last attacked with, while the fight's log still has it. */
+function rulesetLastAttack(state: CombatDirectorState, actorId: string): string | undefined {
+  const events = state.rulesetFight?.events ?? [];
+  for (let at = events.length - 1; at >= 0; at--) {
+    const { event } = events[at]!;
+    if (event.type === "attack" && event.actorId === actorId) return event.optionId;
+  }
+  return undefined;
+}
+
 /** The candidates of a pick, weighed by everything the unit is and was told; `only` where there is
  *  nothing to weigh. */
 function weighChoices(
@@ -9421,6 +9437,15 @@ function weighChoices(
       if ((candidate.focus ?? 0) > 0) candidate.focus = 0;
       if ((candidate.coordination ?? 0) > 0) candidate.coordination = 0;
     }
+  if (!menu && actor.side === "enemy" && unit.tactics!.mind !== "mindless") {
+    const last = rulesetLastAttack(state, actorId);
+    for (const candidate of candidates) {
+      if (!((candidate.damage ?? 0) > 0)) continue;
+      const id = candidate.action.option.id;
+      if (actor.actions.find((one) => one.id === id)?.told) candidate.damage = candidate.damage! * RULESET_TOLD_WEAPON;
+      else if (id === last) candidate.damage = candidate.damage! * RULESET_SAME_AGAIN;
+    }
+  }
   // Ammunition with clauses of its own (1.657) is kept for what they reach: a shot of it
   // counts for a little less than its forecast, so one no better than a plain shot is not taken.
   for (const candidate of candidates) {
@@ -11239,8 +11264,13 @@ function playDeclared(
   const declared = declaredTurn(fight, actorId);
   if (!declared) return true;
   const actor = rulesetCombatant(fight.encounter, actorId);
-  // Given up to defend: there is nothing left of it, and nothing to choose instead.
-  if (actor?.flags.aborted === fight.encounter.round) declared.choices = [];
+  // Given up to defend: the action is gone, and what was free beside it still happens (blood spent to mend was lost with
+  // the blow, Sonnet V20 playtest, 2026-12-27).
+  if (actor?.flags.aborted === fight.encounter.round) {
+    const free = declared.choices.map((choice) => !!actor.actions.find((one) => one.id === choice.optionId)?.free);
+    declared.choices = declared.choices.filter((_, at) => free[at]);
+    declared.parts = declared.parts.filter((_, at) => free[at]);
+  }
   // Taken over since they said it (1.898): the plan is forgotten, and their turn is picked for them.
   if (actor?.flags.takenOver) {
     delete fight.declares!.made[actorId];

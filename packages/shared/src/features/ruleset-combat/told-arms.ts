@@ -153,6 +153,7 @@ export function rulesetArmAsTold(
         ? undefined
         : like(["gun", "longGun"]));
   if (!near) return;
+  near.told = true;
   const trade = told.name.toLowerCase() === told.word && blowArm(near) === told.arm;
   if (!same && !trade) near.label = told.name;
   if (told.arm === "fire" && blowArm(near) === "fire" && !same && near.damage) {

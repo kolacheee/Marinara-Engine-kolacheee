@@ -223,10 +223,11 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
       if (option.kind === "end-turn" || option.kind === "move" || seen.has(option.label) || moves.length >= MOVES)
         continue;
       seen.add(option.label);
-      const why = rulesetSuggestionReason(encounter, candidate, parts);
+      // (a story has no squares to walk to)
+      const why = rulesetSuggestionReason(encounter, candidate, parts).replace(/(?:; )?after walking to \S+$/u, "");
       const at = (choice.targetIds ?? []).filter((id) => id !== of.id).map(nameOf);
       moves.push(
-        `${option.label}${at.length ? ` at ${at.join(", ")}` : ""}${why === "the best of what is left" ? "" : ` (${why})`}`,
+        `${option.label}${at.length ? ` at ${at.join(", ")}` : ""}${!why || why === "this is the best remaining option" ? "" : ` (${why})`}`,
       );
     }
     const defense =
@@ -252,6 +253,45 @@ export function narratedPartyAttacksText(party: Pick<NarratedParty, "definition"
   return [
     'THE PARTY\'S ATTACKS. Roll an attack as a check named after the weapon, against the foe\'s defense: [skill_check: skill="the weapon" dc="the foe\'s defense" who="the attacker"]. The Engine adds the bonus to hit by itself. A hit does the weapon\'s damage.',
     ...lines,
+  ].join("\n");
+}
+
+/**
+ * How a wound told in a Narrated fight reaches the sheet, in this ruleset's own command. (Sonnet V20 playtest, 2026-12-27:
+ * "his good fist is pounding at Cal's ribs" and Blood spent for strength, with both sheets untouched.)
+ */
+export function narratedHarmText(definition: RulesetDefinition): string {
+  const { pools, tracks } = definition.sheet.live;
+  const ofFight = definition.combat?.health;
+  const ofCya = definition.cya?.health;
+  const poolId =
+    ofFight && "pool" in ofFight ? ofFight.pool : !ofFight && ofCya?.how === "pool" ? ofCya.pool : undefined;
+  const trackIds =
+    ofFight && "track" in ofFight
+      ? [ofFight.track]
+      : !ofFight && ofCya?.how === "boxes"
+        ? ofCya.kinds.map((kind) => kind.boxes)
+        : [];
+  const marks = trackIds.flatMap((id) => {
+    const track = tracks.find((one) => one.id === id);
+    if (!track) return [];
+    const kinds = track.kinds ?? [];
+    const kind = kinds.length ? ` kind="${kinds.map((one) => one.id).join("|")}"` : "";
+    const box = track.boxes && track.fill === "indexed" ? ' box="N"' : "";
+    return kinds.length && (track.levels || track.boxes)
+      ? [`[sheet: who="Name" op="damage" track="${track.label}"${kind} ${box ? box.trim() : 'amount="N"'}]`]
+      : [`[sheet: who="Name" op="track" track="${track.label}" by="+N"]`];
+  });
+  const pool = pools.find((one) => one.id === poolId);
+  const commands = pool ? [`[sheet: who="Name" op="damage" pool="${pool.label}" amount="N"]`] : marks;
+  if (!commands.length) return "";
+  return [
+    `WOUNDS IN THIS FIGHT. The sheets change only by command. When an enemy's attack hurts a party member, write ${commands.join(" or ")} in the same reply, with an amount that fits the attack and the target's protection. If you write no command, describe the attack as missing, blocked or doing no real harm.`,
+    ...(pools.length
+      ? [
+          `When a party member uses up something their sheet counts, write [sheet: who="Name" op="spend" pool="Pool" amount="N"] in the same reply.`,
+        ]
+      : []),
   ].join("\n");
 }
 
@@ -285,7 +325,11 @@ export async function narratedFoesText(
       creatures: bestiary.creatures,
       difficulty: normalizeGameDifficulty((meta.gameSetupConfig as { difficulty?: unknown } | undefined)?.difficulty),
     };
-    return [narratedFoesPromptText(narratedFoesLikely(fight, party)), narratedPartyAttacksText(party)]
+    return [
+      narratedFoesPromptText(narratedFoesLikely(fight, party)),
+      narratedPartyAttacksText(party),
+      narratedHarmText(definition),
+    ]
       .filter(Boolean)
       .join("\n\n");
   } catch (error) {

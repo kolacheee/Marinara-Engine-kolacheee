@@ -110,7 +110,8 @@ function toldApart(part: string): string[] {
         .filter(Boolean),
     )
     .find((each) => each.length === count);
-  if (count < 2) return [part];
+  // ("2 raiders (hurt)" says how they are)
+  if (count < 2 || (!names && !/[;,]/u.test(read[3]!))) return [part];
   return names?.every((one) => !/^(?:one|another|the other|both|all)\b/iu.test(one))
     ? names
     : [`${read[1]} ${read[2]}`];

@@ -132,7 +132,14 @@ export function rulesetCombatNames(
     },
     combatant: (id) => (id ? (combatants.get(id) ?? "") : ""),
     condition: lookup(definition.sheet.live.conditions),
-    kind: lookup(definition.sheet.live.tracks.flatMap((track) => track.kinds ?? [])),
+    // ("takes B instead of L wounds": a kind marked with one letter in its boxes is named in full here)
+    kind: lookup(
+      definition.sheet.live.tracks.flatMap((track) =>
+        (track.kinds ?? []).map((kind) =>
+          kind.label.length > 2 ? kind : { id: kind.id, label: kind.id.replaceAll("_", " ") },
+        ),
+      ),
+    ),
     budget: lookup(definition.combat?.economy.budgets),
     ...(definition.combat?.economy.movementCosts
       ? { walk: lookup(definition.combat.economy.budgets)(definition.combat.economy.movementCosts.budget) }

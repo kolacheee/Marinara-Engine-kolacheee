@@ -1035,6 +1035,8 @@ export interface RulesetCarriedInput {
 /** One thing a combatant may do, with every number already read off the sheet or the stat block.
  *  Resolved once, when the fight begins: armour and bonuses do not change mid-fight in this kind. */
 export interface RulesetCombatAction {
+  /** The weapon the story put in this foe's hands: it fights with that before anything else as good. */
+  told?: true;
   /** One thing it takes from its target as it lands, in the player's own words: only an action a player described has it. */
   snatches?: string;
   /** Taken when attacked before one's own turn (1.895): this round's action goes on defending, for

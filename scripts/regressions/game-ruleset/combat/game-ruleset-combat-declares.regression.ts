@@ -140,6 +140,26 @@ try {
     assert.equal(said(state, "attack").at(-1)!.targetId, "foe1");
   }
 
+  // ── Given up to defend: the action is gone, what was free beside it still happens ──
+  {
+    const state = begin([200]);
+    claw(state, "foe0");
+    done(state, "slow");
+    claw(state, "foe0");
+    done(state, "quick");
+    const { encounter, declares } = state.rulesetFight!;
+    const slow = rulesetCombatant(encounter, "slow")!;
+    slow.actions.push({ ...slow.actions.find((one) => one.id === "claw")!, id: "spark", label: "Spark", free: true });
+    declares!.made.slow!.choices.unshift({ actorId: "slow", optionId: "spark", targetIds: ["foe0"] });
+    declares!.made.slow!.parts.unshift({ label: "Spark" } as never);
+    slow.flags.aborted = encounter.round;
+    for (let turn = 0; turn < 3; turn += 1) assert.ok(send(state, { type: "continue" }).ok);
+    assert.deepEqual(
+      said(state, "attack").flatMap((event) => (event.actorId === "slow" ? [event.optionId] : [])),
+      ["spark"],
+    );
+  }
+
   // ── A character a condition has taken over is declared for by the Engine ──
   {
     const state = begin([200]);
