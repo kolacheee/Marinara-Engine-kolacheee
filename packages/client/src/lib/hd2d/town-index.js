@@ -18,7 +18,7 @@ const WANTS = [
   [/\b(manor|mansion|great house|estate)\b/, /mansion/],
   [/\bbarn\b/, /barn/],
   [/ossuar|crypt|charnel|mausoleum/, /chapel/],
-  [/inn|tavern|alehouse|hostel|lodg|pub\b/, /courtinn|inn|brewhouse/],
+  [/\b(?:inn|bar|club|night ?club|saloon|cantina|speakeasy|hotel)\b|inn$|tavern|alehouse|hostel|lodg|pub\b/, /courtinn|inn|brewhouse/],
   [/temple|church|chapel|shrine|cathedral|abbey|monaster|priory|friar|sanctuar|worship/, /cathedral|parish|abbey|friary|priory|chapel|monastery/],
   [/hospital|healer|infirm|apothec|clinic|alms/, /hospital|almshouse|leper/],
   [/school|library|college|academ|scholar|study/, /school|college/],

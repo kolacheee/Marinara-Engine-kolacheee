@@ -80,10 +80,13 @@ const PLACE_WORDS: ReadonlyArray<readonly [TacticalEnvironment, RegExp]> = [
   ],
   [
     "mansion",
-    /\b(mansions?|manors?|halls?|taverns?|inns?|librar(?:y|ies)|temples?|chapels?|churche?s?|cathedrals?|shrines?|palaces?|ballrooms?|warehouses?|workshops?|forges?|foundry|foundries|chambers?|indoors?)\b/u,
+    /\b(mansions?|manors?|halls?|taverns?|inns?|librar(?:y|ies)|temples?|chapels?|churche?s?|cathedrals?|shrines?|palaces?|palazz[oi]|ballrooms?|warehouses?|workshops?|forges?|foundry|foundries|chambers?|indoors?)\b/u,
   ],
   ["ruins", /\b(ruins?|ruined)\b/u],
-  ["city", /\b(streets?|alleys?|alleyways?|markets?|plaza|town square|docks?|harbou?rs?|rooftops?)\b/u],
+  [
+    "city",
+    /\b(streets?|alleys?|alleyways?|markets?|plaza|piazza|campo|calle|town square|docks?|harbou?rs?|rooftops?|canals?|canalside|pavement|sidewalks?)\b/u,
+  ],
   [
     "forest",
     /\b(forests?|logging|woods|woodlands?|groves?|thickets?|copses?|jungles?|(?:grey|gray|dark|black|green|wild|elder|thorn|silver|red|white|old|deep)wood)\b/u,

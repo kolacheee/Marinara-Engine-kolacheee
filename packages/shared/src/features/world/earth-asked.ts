@@ -9,6 +9,15 @@ import { worldEarthFold } from "./real-cities.js";
 
 /** A city smaller than this is as likely somebody's invented town, unless it is a capital. */
 const KNOWN_CITY = 300_000;
+/** But for those everybody knows. (Sonnet Fate playtest, 2026-12-27: Venice was "a modest harbor town on the coast of
+ *  Dorrance".) */
+const FAMOUS = new Set(
+  "venice,oxford,cambridge,york,canterbury,brugge,innsbruck,salzburg,pisa,siena,dubrovnik,savannah,anchorage,key west,galway,bergen,delft,toledo,cadiz,perugia,ravenna".split(
+    ",",
+  ),
+);
+/** Names people use for a city that its own country calls something else. */
+const CITY_CALLED: Record<string, string> = { bruges: "brugge", venezia: "venice", firenze: "florence" };
 const NAME = "(\\p{Lu}[\\p{L}'’.-]*(?:\\s+\\p{Lu}[\\p{L}'’.-]*){0,3})";
 /** The words a real place stands behind ("in rainy London", "the streets of Berlin"), or a setting that begins with it
  *  ("London, 1926"). A name anywhere else may be a person's. */
@@ -69,14 +78,26 @@ export function worldEarthAsked(
   if (kit.scale === "sector" || !family || family === "fantasy") return null;
   const cities = new Map<string, WorldEarthData["features"]["cities"][number]>();
   const countries = new Map<string, string>();
+  const smaller = new Map<string, WorldEarthData["features"]["cities"][number][]>();
   for (const city of [...data.features.cities].sort((a, b) => b.pop - a.pop)) {
     const name = worldEarthFold(city.name);
-    if ((city.pop >= KNOWN_CITY || city.capital) && !cities.has(name)) cities.set(name, city);
+    if ((city.pop >= KNOWN_CITY || city.capital || FAMOUS.has(name)) && !cities.has(name)) cities.set(name, city);
+    else smaller.set(name, [...(smaller.get(name) ?? []), city]);
     countries.set(worldEarthFold(city.country), city.country);
   }
   const year = worldYearTold(text) ?? (family === "jazz_age" ? 1925 : undefined);
   const when = year === undefined ? {} : { year };
   let land: WorldEarthAsked | null = null;
+  const folded = worldEarthFold(text);
+  /** The city of that name in the country or state said right after it: "Salem, Massachusetts". */
+  const saidWithLand = (name: string) =>
+    [...(smaller.get(name) ?? []), ...(cities.has(name) ? [cities.get(name)!] : [])].find((city) =>
+      [
+        city.country,
+        city.state,
+        ...Object.entries(CALLED).flatMap(([said, country]) => (country === city.country ? [said] : [])),
+      ].some((land) => land && folded.includes(`${name}, ${worldEarthFold(land)}`)),
+    );
   for (const line of text.split(/\n+|(?<=[.!?;:])\s+/u))
     for (const [said, behind] of [
       ...[...line.trim().matchAll(PLACED)].map((each) => [each[2]!, each[1]!] as const),
@@ -94,7 +115,10 @@ export function worldEarthAsked(
             .replace(/['’]s$|[.'’-]+$/gu, ""),
         );
         const city =
-          !behind && WORDS.has(name) ? undefined : (cities.get(name) ?? cities.get(name.replace(/\s+city$/u, "")));
+          saidWithLand(name) ??
+          (!behind && WORDS.has(name)
+            ? undefined
+            : (cities.get(CITY_CALLED[name] ?? name) ?? cities.get(name.replace(/\s+city$/u, ""))));
         if (city) return { name: city.name, city: true, country: city.country, ...when };
         // (Georgia, Jordan and Chad are a state's and people's names too: only where the story is in one)
         const country = behind === "in" || CALLED[name] ? (CALLED[name] ?? countries.get(name)) : undefined;

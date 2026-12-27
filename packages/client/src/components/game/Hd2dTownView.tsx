@@ -1068,7 +1068,9 @@ export function Hd2dTownView({
     // A place tag may name the building itself, not the town: its words get a door like the player's own.
     // The tag stands where the turn ended, so a building it names is one the party is in.
     const known = game.world.places.map((place) => place.name);
-    const tagged = !here && (isTaggedBuilding(told.place!, [settlement?.name ?? ""]) || isEnteredByName(told, known));
+    const tagged =
+      !here &&
+      (isTaggedBuilding(told.place!, [settlement?.name ?? ""]) || isEnteredByName(told, known, settlement?.size));
     // A building just given its spot is where the player was going, unless they named a door the town has.
     const stood = here && !told.toward.some((name) => townDoorNamed(name, doors)) ? (told.stands ?? []) : [];
     const inside = told.inside || tagged || stood.length > 0;

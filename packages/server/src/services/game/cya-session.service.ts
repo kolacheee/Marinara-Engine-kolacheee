@@ -5,6 +5,7 @@ import {
   commandCya,
   cyaSummary,
   cyaView,
+  lastGamePlace,
   gameWorldBattlefields,
   startCya,
   worldSceneForPlace,
@@ -166,11 +167,20 @@ export function createCyaSessions(db: DB, options: { ask?: CyaGame["ask"] } = {}
             return { ok: true, fight: shown(table, saved.state, anchor) };
           }
           const made = await rules.begin(game);
-          const place = (await gameRosterPlace(db, chatId, game.meta).catch(() => null))?.id;
+          const stands = await gameRosterPlace(db, chatId, game.meta).catch(() => null);
+          const place = stands?.id;
           const fields = gameWorldBattlefields(game.meta) ?? WORLD_DEFAULT_BATTLEFIELDS;
           const look = worldSceneLike(
             fields,
-            worldSceneForPlace(fields, made.data?.look as string | undefined, made.scene),
+            worldSceneForPlace(fields, made.data?.look as string | undefined, made.scene) ??
+              // The place the story named last says it too ("Glassblowers' Bridge"), else a town is streets (Sonnet Fate
+              // playtest, 2026-12-27: a bridge in Venice was fought over in a forest).
+              worldSceneForPlace(
+                fields,
+                undefined,
+                lastGamePlace(game.messages.filter((one) => one.role !== "user").map((one) => one.content))?.name,
+              ) ??
+              (stands?.settlement ? "city" : undefined),
           );
           made.data = { ...made.data, ...(place ? { place } : {}), look };
           const table = await rules.table(game, made);

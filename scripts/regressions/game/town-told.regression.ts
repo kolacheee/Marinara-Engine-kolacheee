@@ -245,6 +245,30 @@ assert.deepEqual(townTold("They come on.", "We step shoulder to shoulder and hol
   assert.equal(isToldQuarter(gap, "arcology", []), true);
 }
 
+// The street, square, bridge or house a tag names, wherever it says that is (Sonnet GURPS and Fate playtests, 2026-12-27).
+{
+  const at = (place: string, size?: string, reply = "They talk.") => {
+    const told = townTold(`${reply} [place: name="${place}"${size ? ` size="${size}"` : ""} result="ok"]`, "We go on.");
+    if (isTaggedBuilding(place, ["Venice"]) || isEnteredByName(told, ["Venice"], "metropolis"))
+      return `building ${told.kind ?? "by name"}`;
+    return isToldQuarter(told, "metropolis", ["Venice"]) ? "street" : "elsewhere";
+  };
+  assert.equal(at("Ca' Dolfin, the ballroom"), "building mansion");
+  assert.equal(at("Palazzo Moro", "town"), "building mansion");
+  assert.equal(at("Rail-yard warehouse, Back of the Yards", "metropolis"), "building warehouse");
+  assert.equal(
+    at("The Blue Lantern, Near North Side", "metropolis", "The Blue Lantern is a speakeasy."),
+    "building speakeasy",
+  );
+  assert.equal(at("Alley behind the rail-yard warehouse", "metropolis"), "street");
+  assert.equal(at("A calle behind Ca' Dolfin, San Polo"), "street");
+  assert.equal(at("Glassblowers' Bridge"), "street");
+  assert.equal(at("Ponte de la Malvasia, behind Rialto"), "street");
+  assert.equal(at("Campo Santo Stefano", "small_town"), "street");
+  assert.equal(at("Venice", "metropolis"), "elsewhere");
+  assert.equal(at("Murano", "small_town"), "elsewhere");
+}
+
 // An inn whose name says no kind is gone into by its name, and its common room says it is an inn.
 {
   const told = townTold(

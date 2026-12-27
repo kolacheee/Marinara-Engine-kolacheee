@@ -42,7 +42,11 @@ function scenePlace(reply: string) {
 /** What kind of building a name with no kind in it is, by the reply's last picture or a sentence that names it: "The
  *  Copper Kettle" is an inn (Sonnet fantasy playtest, 2026-12-25: it was drawn as a merchant's house, with no counter). */
 export function kindTold(name: string, reply: string): string | undefined {
+  const first = houseFirst(name);
+  if (first) return first;
+  if (/\bball ?room$/iu.test(name.trim())) return "mansion";
   if (TOLD_BUILDING.test(name.trim())) return undefined;
+  if (TOLD_BUILDING.test(itself(name))) return TOLD_BUILDING.exec(itself(name))![0];
   if (SAINTS.test(name.trim())) return "church";
   const kindIn = (text: string) => {
     for (const word of text.matchAll(/[\p{L}'’-]+/gu)) {
@@ -54,7 +58,7 @@ export function kindTold(name: string, reply: string): string | undefined {
     return undefined;
   };
   const picture = [...reply.matchAll(/\[(?:bg|ambient):\s*([^\]]+)\]/giu)].map((each) => each[1]).join("; ");
-  const own = bare(name).split(/\s+/u).at(-1)!;
+  const own = bare(itself(name)).split(/\s+/u).at(-1)!;
   const told = reply
     .replace(/\[[^\]]*\]/gu, " ")
     .split(/(?<=[.!?…])\s+|\n+/u)
@@ -108,9 +112,32 @@ export function townTold(reply: string, asked: string): TownTold {
   };
 }
 
+/** A place's name without where it is: "Rail-yard warehouse, Back of the Yards", "Alley behind the rail-yard warehouse",
+ *  "Ca' Dolfin, the ballroom". (Sonnet GURPS and Fate playtests, 2026-12-27: the map stayed on the screen, or a shop.) */
+const itself = (name: string) =>
+  name
+    .trim()
+    .split(/,\s/u)[0]!
+    .replace(/(\S)\s+(?:behind|beside|outside|near|opposite|next to|in front of|across from|off)\s.+$/iu, "$1");
+/** Streets, squares and bridges whose own word stands first, as in Italy, France and Spain. */
+const STREET_FIRST =
+  /^(?:the |an? )?(?:calle|campo|campiello|piazza|piazzetta|piazzale|plaza|rue|viale|corso|fondamenta|riva|ponte|pont|avenida|quai|rambla|place (?:de|du|des)|via (?=\p{Lu}))(?!\p{L})/iu;
+/** And houses named so, with what each is. */
+const HOUSE_FIRST: ReadonlyArray<readonly [string, RegExp]> = [
+  ["mansion", /^(?:the )?(?:palazz[oi]|palais|ca['’]|casa|villa|schloss|ch[aâ]teau|hacienda) ?\p{Lu}/iu],
+  [
+    "inn",
+    /^(?:the )?(?:osteria|locanda|trattoria|taverna|gasthaus|auberge|posada|cantina|h[oô]tel|caff[eè]|caf[eé]) \S/iu,
+  ],
+  ["theatre", /^(?:the )?(?:teatro|th[eé][aâ]tre) \S/iu],
+  ["church", /^(?:the )?(?:basilica|chiesa|[eé]glise|iglesia|cath[eé]drale|duomo|santuario) \S/iu],
+];
+const houseFirst = (name: string) => HOUSE_FIRST.find(([, said]) => said.test(name.trim()))?.[0];
+const isQuarterName = (name: string) => QUARTER.test(name) || STREET_FIRST.test(name.trim());
+
 /** Buildings a story goes to that every town may have. Not a square, a gate or the docks, which are no building. */
 const TOLD_BUILDING =
-  /\b(?:clinic|yamen|magistrate'?s|godowns?|granary|strongroom|counting ?house|treasury|headquarters|residence|mansion|manor|villa|monastery|abbey|pagoda|dormitory|surgery|infirmary|hospital|apothecary|pharmacy|hall|courthouse|town ?house|post|post office|office|shop|store ?room|store ?house|store|diner|cafe|café|bar|(?:brew|gastro)?pub|saloon|tavern|inn|alehouse|teahouse|hotel|hostel|temple|church|chapel|shrine|library|archive|school|academy|workshop|smithy|forge|garage|warehouses?|bakery|bakehouse|bank|exchange|museum|theat(?:er|re)|barracks|precinct|bathhouse|parlou?r|salon|studio|barbershop|bookshop|bookstore|drugstore|tearoom|restaurant|canteen|cantina|lounge|casino|arcade|gym|dojo|lab|laboratory|embassy|consulate|registry|agency|bureau|depot|brewery|greenhouse|orphanage|boarding ?house|guild ?hall|guild ?house|laund(?:ry|romat)|launderette|supermarket|grocer(?:y|'s)?|butcher'?s|cinema|court|prison|jail|morgue|dentist'?s|pawnshop|barber'?s|tailor'?s|florist(?:'?s)?|flowers|drugs|outfitters?|haberdashery|speakeasy|night ?club|club|gallery|observatory|\p{L}*[\p{L}'’] house|(?:pump|light|glass|power|gate|boat|store|ware|bunk)house|sheds?|hangar|tower|mill|stables?|lunch(?:eon)? ?(?:counter|room)|soda fountain)$/iu;
+  /\b(?:clinic|yamen|magistrate'?s|godowns?|granary|strongroom|counting ?house|treasury|headquarters|residence|mansion|manor|villa|monastery|abbey|pagoda|dormitory|surgery|infirmary|hospital|apothecary|pharmacy|hall|courthouse|town ?house|post|post office|office|shop|store ?room|store ?house|store|diner|cafe|café|bar|(?:brew|gastro)?pub|saloon|tavern|inn|alehouse|teahouse|hotel|hostel|temple|church|chapel|shrine|library|archive|school|academy|workshop|smithy|forge|garage|warehouses?|bakery|bakehouse|bank|exchange|museum|theat(?:er|re)|barracks|precinct|bathhouse|parlou?r|salon|studio|barbershop|bookshop|bookstore|drugstore|tearoom|restaurant|canteen|cantina|lounge|casino|arcade|gym|dojo|lab|laboratory|embassy|consulate|registry|agency|bureau|depot|brewery|greenhouse|orphanage|boarding ?house|guild ?hall|guild ?house|laund(?:ry|romat)|launderette|supermarket|grocer(?:y|'s)?|butcher'?s|cinema|court|prison|jail|morgue|dentist'?s|pawnshop|barber'?s|tailor'?s|florist(?:'?s)?|flowers|drugs|outfitters?|haberdashery|speakeasy|night ?club|club|gallery|observatory|\p{L}*[\p{L}'’] house|(?:pump|light|glass|power|gate|boat|store|ware|bunk)house|sheds?|hangar|tower|mill|stables?|lunch(?:eon)? ?(?:counter|room)|soda fountain|estate|palazzo|ball ?room|opera ?house|opera|villa|townhouse|penthouse)$/iu;
 /** A saint's own house, its kind left out: "Saint Brendan's". (Sonnet Call of Cthulhu playtest, 2026-12-26: the party
  *  stayed at the butchers' market while the story was in there.) "St. Albans" is a town. */
 const SAINTS = /^(?:the )?(?:saint|st\.?|san|santa|sainte|sankt) [\p{L} -]+['’]s$/iu;
@@ -143,32 +170,41 @@ const BY_THE_ROAD = /\b(?:on|along|off|beside|by) the (?:[\w'’-]+ ){0,2}(?:roa
 export function isTaggedBuilding(name: string, worldPlaces: ReadonlyArray<string>) {
   if (worldPlaces.some((place) => bare(place) === bare(name))) return false;
   if (isAboard(name) || BY_THE_ROAD.test(name.trim())) return false;
+  // "Alley behind the warehouse" is the alley
+  const own = itself(name);
+  if (own !== name.trim() && isQuarterName(own)) return false;
+  if (STREET_FIRST.test(own)) return false;
+  if (houseFirst(name) || TOLD_BUILDING.test(own)) return true;
   if (TOLD_BUILDING.test(name) || SAINTS.test(name.trim()) || OWNERS.test(name.trim())) return true;
   return /\p{L}['’]s?\s+\p{L}/u.test(name) && (!NO_BUILDING.test(name) || /\b(?:rooms?|counter)$/iu.test(name));
 }
 
+const isTownSize = (size: string | undefined, townSize: string | undefined) =>
+  !!size && !!townSize && size.toLowerCase().replace(/[\s-]+/gu, "_") === townSize;
+
 /** Whether the player went into the place the tag names, a name that says no kind and is nowhere else: "We step into the
  *  Lantern & Plane" (Sonnet looks check, 2026-12-25: the inn stood empty as "Inn", with its people nowhere). */
-export const isEnteredByName = (told: TownTold, worldPlaces: ReadonlyArray<string>) =>
+export const isEnteredByName = (told: TownTold, worldPlaces: ReadonlyArray<string>, townSize?: string) =>
   !!told.place &&
-  told.inside &&
-  !told.size &&
-  told.toward.some((name) => bare(name) === bare(told.place!)) &&
+  // Or told with the town's own size, and as a building: "Blue Lantern" is a speakeasy of Chicago (Sonnet GURPS playtest,
+  // 2026-12-27: the story was inside, and the map on the screen).
+  ((told.inside && !told.size && told.toward.some((name) => bare(name) === bare(told.place!))) ||
+    (!!told.kind && isTownSize(told.size, townSize))) &&
   !worldPlaces.some((place) => bare(place) === bare(told.place!)) &&
-  !QUARTER.test(told.place) &&
-  !NO_BUILDING.test(told.place) &&
+  !isQuarterName(itself(told.place)) &&
+  !NO_BUILDING.test(itself(told.place)) &&
   !isAboard(told.place) &&
   !isToldOutside(told);
 
 const QUARTER =
-  /(?:\b(?:piers?|jetty|jetties|quays?|docks?|dockside|harbou?r|wharf|wharves|waterfront|riverside|square|plaza|markets?|bazaar|gates?|streets?|lane|alley|row|avenue|boulevard|walk|terrace|steps|bridge|park|gardens?|yards?|courtyard|ward|quarter|district|borough|block|sprawl|slums?|heights|end|gap|decks?|stacks?|levels?|landing|catwalks?|gantry|concourse|terraces)|\p{Ll}(?:side|gate|town|yards?|market))$/iu;
+  /(?:\b(?:piers?|jetty|jetties|quays?|docks?|dockside|harbou?r|wharf|wharves|waterfront|riverside|square|plaza|markets?|bazaar|gates?|streets?|lane|alley|row|avenue|boulevard|walk|terrace|steps|bridge|park|gardens?|yards?|courtyard|ward|quarter|district|borough|block|sprawl|slums?|heights|end|gap|decks?|stacks?|levels?|landing|catwalks?|gantry|concourse|terraces|canal|embankment|promenade|alleyway)|\p{Ll}(?:side|gate|town|yards?|market))$/iu;
 /** Whether the place a reply's tag names is a part of the town the party is in, out of doors: by its kind of name, or told
  *  with the town's own size though the world knows no such place. (Sonnet post-apocalyptic playtest, 2026-12-25: "Council
  *  Pier", "Canvas Row" and "Lowside", each told as a city, and the party stayed where it stood.) */
 export function isToldQuarter(told: TownTold, townSize: string | undefined, worldPlaces: ReadonlyArray<string>) {
   if (!told.place || worldPlaces.some((place) => bare(place) === bare(told.place!))) return false;
-  if (told.size && townSize && told.size.toLowerCase().replace(/[\s-]+/gu, "_") === townSize) return true;
-  return QUARTER.test(told.place) && !/\b(?:road|way|trail)\b/iu.test(told.place);
+  if (isTownSize(told.size, townSize)) return true;
+  return isQuarterName(itself(told.place)) && !/\b(?:road|way|trail)\b/iu.test(told.place);
 }
 
 /** What a house has of its own: "to the bar" of the inn the party is in is no other building. */

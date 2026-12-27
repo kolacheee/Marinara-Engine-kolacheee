@@ -52,6 +52,11 @@ for (const said of [
   "The band plays Boston covers",
 ])
   assert.equal(asked("modern_day", said), null, said);
+// a small city everybody knows, by any of its names, and one said with its country or state
+assert.equal(asked("the_1920s", "Swashbuckling intrigue in Venice, carnival of 1890."), "Venice true 1890");
+assert.equal(asked("modern_day", "A canal boat pilot in Bruges"), "Brugge true");
+assert.equal(asked("modern_day", "Witches quarrel in Salem, Massachusetts."), "Salem true");
+assert.equal(asked("modern_day", "A quiet life in Whitby"), null);
 // a person, an invented town, a fantasy realm and the stars stay as they are
 assert.equal(asked("modern_day", "Jordan is a baker. Nice people live in the small town of Hollow Creek."), null);
 assert.equal(asked("high_fantasy", "A thief in London"), null);

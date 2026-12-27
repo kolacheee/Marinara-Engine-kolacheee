@@ -59,6 +59,7 @@ import {
   worldOrderStacks,
   normalizeGameInventoryStacks,
   worldTownWork,
+  worldCityQuarter,
   worldSeenBits,
   worldPlaceReach,
   type WeatherType,
@@ -83,7 +84,15 @@ import { chatKeys, useChat } from "../../hooks/use-chats";
 import { useQueryClient } from "@tanstack/react-query";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
 import { useGameStateStore } from "../../stores/game-state.store";
-import { followedTurns, isTaggedBuilding, isToldBuilding, peopleLeft, type TownTold } from "../../lib/town-told";
+import {
+  followedTurns,
+  isEnteredByName,
+  isTaggedBuilding,
+  isToldBuilding,
+  isToldQuarter,
+  peopleLeft,
+  type TownTold,
+} from "../../lib/town-told";
 import { OVERWORLD_TILE } from "../../lib/overworld-paint";
 import { cn } from "../../lib/utils";
 import { GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
@@ -303,17 +312,26 @@ export function WorldOverworld({
     !!toldPlace && toldPlace.rank === undefined && !!homeAt && worldSettlementOf(game, toldPlace.id)?.id === homeAt.id
       ? !worldOutInTheLand(toldPlace, homeAt)
       : false;
+  const placeNames = [...byId.values()].map((place) => place.name);
+  // A street, a square or a bridge of the town the party is at, or a house told with the town's own size (Sonnet Fate
+  // playtest, 2026-12-27: the story stood on a campo in Venice, and the map stayed on the screen).
+  const inItsStreets =
+    !!told &&
+    !!homeAt &&
+    (isEnteredByName(told, placeNames, homeAt.size) ||
+      isToldQuarter(
+        told,
+        homeAt.size,
+        placeNames.filter((name) => !worldCityQuarter(homeAt.name, name)),
+      ));
   const goesIn =
     !!told &&
     !!onEnterTown &&
     (district ||
+      inItsStreets ||
       (opening && !!homeAt && toldPlace?.id === homeAt.id) ||
       (told.inside && told.toward.some((name) => isToldBuilding(name, true))) ||
-      (!!told.place &&
-        isTaggedBuilding(
-          told.place,
-          [...byId.values()].map((place) => place.name),
-        )));
+      (!!told.place && isTaggedBuilding(told.place, placeNames)));
   // Where the open quests lead, starred on the map.
   const quests = useStoryQuests(chatId, turnKey ?? null).data?.open;
   const questPlaces = useMemo(() => (quests ?? []).flatMap((quest) => quest.where ?? []), [quests]);
