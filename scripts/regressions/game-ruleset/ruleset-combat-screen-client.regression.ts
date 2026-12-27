@@ -865,6 +865,17 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
       "dyingValue",
       say({ type: "dyingValue", actorId: "brenna", cause: "down", from: 0, to: 1, diesAt: 4, result: "dying" }),
     ],
+    [
+      "dyingStep",
+      say({
+        type: "dyingStep",
+        actorId: "brenna",
+        step: 1,
+        diesAt: 5,
+        roll: { rolls: [2, 3, 4], total: 9, at: 10 },
+        result: "lives",
+      }),
+    ],
     ["defeated", say({ type: "defeated", actorId: "lurker" })],
     ["revived", say({ type: "revived", actorId: "brenna", health: 1 })],
     ["stabilized", say({ type: "stabilized", targetId: "brenna", sourceId: "lurker" })],
@@ -1865,7 +1876,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     "Thorn Lurker chooses to succeed on the Dexterity save instead: legendary resistance, 2 left.",
   );
   assert.equal(printed.get("prop"), "Brenna's Mace strikes Oil Jar for 3; it has 2 left.");
-  assert.equal(printed.get("boardEvent"), "The board changes: The tide (2 squares).");
+  assert.equal(printed.get("boardEvent"), "The board changes: The tide (2 spaces).");
   assert.equal(say({ type: "boardEvent", id: "e2", tell: "The shelves lean.", cells: 1 }), "The shelves lean.");
   assert.equal(
     say({ type: "revealed", actorId: "lurker", byIds: ["brenna"], reason: "alerted", alertedBy: "brenna" }),
@@ -1917,10 +1928,10 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     "Noonfield: Thorn Lurker has stood in that light too long.",
   );
   assert.equal(printed.get("growth"), "Brenna's Shears cuts the growth back.");
-  assert.equal(say({ type: "growth", cells: 3, by: "burnt" }), "The growth burns away from 3 squares.");
+  assert.equal(say({ type: "growth", cells: 3, by: "burnt" }), "The growth burns away from 3 spaces.");
   assert.equal(
     say({ type: "growth", actorId: "brenna", label: "Prune", cells: 9, by: "cleared" }),
-    "Brenna's Prune clears the growth from 9 squares.",
+    "Brenna's Prune clears the growth from 9 spaces.",
   );
   const broke = (outcome: "hit" | "miss" | "critical" | "area", dealt: number, health: number, broken?: true) =>
     say({
@@ -3106,7 +3117,7 @@ function drawn(...rows: string[]): TacticalGrid {
 {
   assert.equal(
     rulesetRefusalText("ruleset_combat_unreachable", "The rules refused that choice.", t),
-    "This character can't move to that square.",
+    "This character can't move to that space.",
   );
   assert.equal(
     rulesetRefusalText("ruleset_combat_out-of-reach", "The rules refused that choice.", t),
@@ -3118,7 +3129,7 @@ function drawn(...rows: string[]): TacticalGrid {
   );
   assert.equal(
     rulesetRefusalText("ruleset_combat_bad-cell", "The rules refused that choice.", t),
-    "That is not a square this can be aimed at.",
+    "That is not a space this can be aimed at.",
   );
 }
 

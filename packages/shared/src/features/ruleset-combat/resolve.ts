@@ -1620,8 +1620,10 @@ function afterBlow(
     overflow >= after.max;
   if (out) {
     if (!wasDown)
-      dropToZero(ctx, target, false, { dealt, critical, kinds, ...(massive ? { massive } : {}) }, savedBadly);
+      dropToZero(ctx, target, false, { dealt, critical, kinds, overflow, ...(massive ? { massive } : {}) }, savedBadly);
     else if (massive && target.dying && !target.defeated) killedOutright(ctx, target);
+    else if (target.dying && !target.defeated && ctx.combat.dying?.kind === "steps")
+      stepsPastZero(ctx, target, overflow);
     else if (target.dying && !target.defeated && rulesetDyingValue(ctx.definition))
       harmedWhileDown(ctx, target, critical || savedBadly);
     else if (target.dying && !target.defeated) {
@@ -2478,6 +2480,8 @@ interface RulesetDroppingBlow {
   kinds: Set<string>;
   /** Past 0 by at least their most (1.709): only a ward against being slain outright holds. */
   massive?: true;
+  /** What it dealt past 0 (1.893), which dying by how far below 0 counts. */
+  overflow?: number;
 }
 
 /** A pool on a combatant's own sheet, or undefined with no sheet or no such pool. */
@@ -2692,6 +2696,21 @@ function dropToZero(
   // Dying as a value begins before anything that going down sets off, so a fall out of the air or what
   // their concentration held off them is harm to somebody dying already.
   const value = dying?.kind === "value" && !slain && !rulesetDiesAtZero(target);
+  // By how far below 0 (1.893): they lie there in no state to act, take no turns and roll nothing, and only harm
+  // that takes them a further multiple of their health below 0 makes them roll to live.
+  if (dying?.kind === "steps" && !slain && !rulesetDiesAtZero(target)) {
+    target.dying = true;
+    target.stable = true;
+    target.pastZero = 0;
+    endConcentration(ctx, target, "down");
+    endConditionsFromSource(ctx, target);
+    if (dying.condition)
+      applyConditionId(ctx, target, dying.condition, { condition: dying.condition, duration: "instant" });
+    // Down and out, not dying by the turn: "goes down", where 5e would say "and is dying".
+    ctx.events.push({ type: "down", actorId: target.id, dying: false });
+    stepsPastZero(ctx, target, blow?.overflow ?? 0);
+    return;
+  }
   if (value) {
     target.dying = true;
     target.stable = false;
@@ -2923,6 +2942,9 @@ function clearDyingTracks(
   if (dying?.kind === "value") {
     loseDying(ctx, target, cause, trackValue(ctx, target, dying.track), undefined, sourceId, sparesWounded);
   }
+  // By how far below 0 (1.893): the multiple kept on the sheet goes back to none.
+  if (dying?.kind === "steps" && dying.track)
+    writeRulesetSheet(ctx.definition, target, { op: "track", track: dying.track, to: 0 });
   if (dying?.kind !== "saves") return;
   for (const track of [dying.successes, dying.failures]) {
     const declared = ctx.definition.sheet.live.tracks.find((entry) => entry.id === track);
@@ -2942,6 +2964,47 @@ function startDying(
   if (!dying) return;
   if (!ctx.state.droppedThisTurn?.includes(target.id)) (ctx.state.droppedThisTurn ??= []).push(target.id);
   moveDying(ctx, target, cause, 0, rulesetDyingFrom(ctx.definition, target, dying, critical));
+}
+
+/** Harm past 0 where dying goes by how far below 0 (1.893): at each further whole multiple of their most health,
+ *  a check at or under the rule's number to live, and death at the multiple that kills. */
+function stepsPastZero(ctx: RulesetCombatContext, target: RulesetCombatant, more: number): void {
+  const dying = ctx.combat.dying;
+  if (dying?.kind !== "steps" || target.defeated) return;
+  const from = target.pastZero ?? 0;
+  const to = from + Math.max(0, more);
+  target.pastZero = to;
+  const step = Math.max(1, healthOf(ctx, target).max);
+  const reached = Math.floor(to / step);
+  for (let at = Math.floor(from / step) + 1; at <= reached; at++) {
+    if (dying.track)
+      writeRulesetSheet(ctx.definition, target, { op: "track", track: dying.track, to: Math.min(at, dying.diesAt) });
+    if (at >= dying.diesAt) {
+      ctx.events.push({ type: "dyingStep", actorId: target.id, step: at, diesAt: dying.diesAt, result: "dead" });
+      dieNow(ctx, target);
+      return;
+    }
+    const { count, sides } = dying.check.dice;
+    const rolls = rollRulesetDice(ctx.roll, count, sides);
+    const total = sumOf(rolls);
+    const worked = rulesetSheetValue(ctx.definition, target, dying.check.at);
+    const most = typeof worked === "number" && Number.isFinite(worked) ? Math.trunc(worked) : 0;
+    const lives =
+      (dying.check.critical !== undefined && total <= dying.check.critical) ||
+      ((dying.check.fumble === undefined || total < dying.check.fumble) && total <= most);
+    ctx.events.push({
+      type: "dyingStep",
+      actorId: target.id,
+      step: at,
+      diesAt: dying.diesAt,
+      roll: { rolls, total, at: most },
+      result: lives ? "lives" : "dead",
+    });
+    if (!lives) {
+      dieNow(ctx, target);
+      return;
+    }
+  }
 }
 
 /** Harm to somebody already down: further gone, or dying afresh where they were stable (1.875). */
@@ -3140,6 +3203,7 @@ function moveDropped(ctx: RulesetCombatContext): void {
 
 function revive(ctx: RulesetCombatContext, target: RulesetCombatant, sparesWounded = false): void {
   const wasDying = target.dying && !target.stable;
+  delete target.pastZero;
   target.down = false;
   delete target.felled;
   delete target.knockedOut;
@@ -19529,8 +19593,10 @@ function resolveActionBodyIn(
         const rolledBand = bands
           ? rulesetOutcomeBand(bands, { face: kept, sides: dice.sides, total, against: guarded.defense })
           : undefined;
-        // At or under skill (1.893): the skill and what adds to it is what the dice must not pass.
-        const skill = toHit + bonusTotal(bonuses);
+        // At or under skill (1.893): the skill and what adds to it is what the dice must not pass. Cover
+        // takes off it and higher ground adds to it, rather than to the target's defense roll.
+        const moved = under ? guarded.above - guarded.cover : 0;
+        const skill = toHit + bonusTotal(bonuses) + moved;
         let outcome: "hit" | "miss" | "critical" = under
           ? kept >= under.fumble
             ? "miss"
@@ -19587,7 +19653,7 @@ function resolveActionBodyIn(
           under && outcome === "hit" ? rulesetUnderDefense(ctx.definition, ctx.state, target, actor, action) : null;
         let underAnswer: { label: string; dice: number; rolls: number[]; successes: number } | undefined;
         if (defending) {
-          const against = defending.value + guarded.defense;
+          const against = defending.value + guarded.defense - moved;
           const rolls = throwOwnDice(ctx, target, "saves", dice.count, dice.sides);
           const held = sumOf(rolls) < under!.fumble && (sumOf(rolls) <= under!.critical || sumOf(rolls) <= against);
           underAnswer = { label: defending.label, dice: against, rolls, successes: held ? 1 : 0 };
@@ -19610,7 +19676,15 @@ function resolveActionBodyIn(
           ...(guarded.guards.length > 0 ? { guards: guarded.guards, unguarded: guarded.unguarded } : {}),
           outcome,
           ...(band ? { band: band.label } : {}),
-          ...(under ? { under: { skill } } : {}),
+          ...(under
+            ? {
+                under: {
+                  skill,
+                  ...(guarded.cover ? { cover: guarded.cover } : {}),
+                  ...(guarded.above ? { above: guarded.above } : {}),
+                },
+              }
+            : {}),
           ...(underAnswer ? { answer: underAnswer } : {}),
         });
         // Help is spent by the attack it was given for, landed or not.

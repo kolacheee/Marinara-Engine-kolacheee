@@ -507,7 +507,13 @@ export function rulesetCombatEventLine(
             target: names.combatant(event.targetId),
             label: event.label,
             roll: event.rolls.length > 1 ? `${event.rolls.join(" + ")} = ${event.kept}` : String(event.kept),
-            skill: event.under.skill,
+            skill: [
+              String(event.under.skill),
+              event.under.cover ? t("game.combat.ruleset.event.underCover", { amount: event.under.cover }) : "",
+              event.under.above ? t("game.combat.ruleset.event.underAbove", { amount: event.under.above }) : "",
+            ]
+              .filter(Boolean)
+              .join(" "),
           },
         );
         const answer = event.answer
@@ -2142,6 +2148,20 @@ export function rulesetCombatEventLine(
       if (event.sourceId)
         return key("dyingValueSteadied", { actor, source: names.combatant(event.sourceId), dying }) + wounded;
       return key("dyingValueEnded", { actor, dying }) + wounded;
+    }
+    // By how far below 0 (1.893): a further multiple of their health below 0, and the roll to live.
+    case "dyingStep": {
+      const actor = names.combatant(event.actorId);
+      if (!event.roll) return key("dyingStepDead", { actor, step: event.step });
+      return key(event.result === "lives" ? "dyingStepLives" : "dyingStepDies", {
+        actor,
+        step: event.step,
+        roll:
+          event.roll.rolls.length > 1
+            ? `${event.roll.rolls.join(" + ")} = ${event.roll.total}`
+            : String(event.roll.total),
+        at: event.roll.at,
+      });
     }
     case "down":
       // Where dying is a value, its own line says they went down, and at what.

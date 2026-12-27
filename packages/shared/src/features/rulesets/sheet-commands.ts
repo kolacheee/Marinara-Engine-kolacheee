@@ -604,7 +604,8 @@ export function applySheetCommandTags(
    *  stable the full successes make, and stable lost again. */
   const settleDying = (card: SheetCommandCard, op: RulesetSheetOp, before: unknown, result: RulesetSheetOpResult) => {
     if (dying?.kind === "value") return settleDyingValue(card, op, before, result);
-    if (!result.ok || !dying) return result;
+    // By how far below 0 (1.893): nothing is counted while they lie there, so nothing settles.
+    if (!result.ok || !dying || dying.kind === "steps") return result;
     let state = result.live;
     const said: string[] = [];
     const at = (track: string, value: number) => {

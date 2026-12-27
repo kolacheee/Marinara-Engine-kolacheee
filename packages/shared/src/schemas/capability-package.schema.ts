@@ -1915,7 +1915,9 @@ const capabilityPackageManifestBaseSchema = z
 //        hexes, areas, sight and cover on hexes, everybody one hex. `combat.attackRoll.under` rolls attacks at or under
 //        skill with its own criticals and fumbles; `defend` gives the target a roll to turn a hit aside (dodge, parry,
 //        block), `armor` takes a number off every harm with a kind, `wounds` multiplies what got past it by kind, and
-//        `damageWords` reads "sw+1" as dice off the attacker's sheet. No permission.
+//        `damageWords` reads "sw+1" as dice off the attacker's sheet. Cover and higher ground move the skill instead of
+//        the defense. `combat.dying.kind: "steps"` is dying by how far below 0: down at 0 with no turns, a roll at or
+//        under a number at each further multiple of the most health below 0, death at `diesAt`. No permission.
 // 1.894: a creature's `phase` (in a stat block and in a `cya` block) says how it fights once badly hurt, and an action's
 //        `inPhase` whether it is one of before or after. No permission.
 // 1.895: `combat.pool.defend.abort` lets whoever is attacked before their turn give up the round's action to defend, and
