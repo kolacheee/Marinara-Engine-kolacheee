@@ -66,10 +66,10 @@ try {
     ]);
     assert.ok(built.ok);
     for (const line of [
-      "Brannoc was left out of the fight's party and joins it.",
-      "Cyra was left out of the fight's party and joins it.",
-      "Dell has left the party and stays out of the fight.",
-      "Eve does not fight and stays out of the fight.",
+      "Brannoc was missing from the fight's party and has been added.",
+      "Cyra was missing from the fight's party and has been added.",
+      "Dell has left the party and sits out the fight.",
+      "Eve doesn't take part in fights and sits this one out.",
     ])
       assert.ok(built.fight.adjustments.includes(line), line);
     // The player still plays Ada; the joined companions fight on their own only where the game says so.
@@ -113,7 +113,7 @@ try {
     const health = (id: string) => begun.encounter.combatants.find((one) => one.id === id)!.health!.max;
     assert.equal(health("hound"), health("rats"));
     assert.ok(health("warden") <= Math.max(health("brokk"), health("rats")) * 2, "no mightier than the foes");
-    assert.ok(begun.adjustments.includes("Tam has no ruleset sheet and stays out of the fight."));
+    assert.ok(begun.adjustments.includes("Tam has no ruleset sheet and sits out the fight."));
     assert.deepEqual(Object.keys(begun.made ?? {}), ["rats"], "only foes come back as foes");
   }
 

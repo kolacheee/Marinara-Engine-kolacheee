@@ -205,7 +205,7 @@ export function createGameWorldMaker(db: DB) {
     if (!game) return new GameRouteRefusal(404, { error: "This game has no world." });
     if (!worldMadeByThisGenerator(game)) return new GameRouteRefusal(409, { error: OLD_GENERATOR_REFUSAL });
     const found = worldInteriorForEditor(game, settlement, building);
-    return found ?? new GameRouteRefusal(404, { error: "No building with rooms there." });
+    return found ?? new GameRouteRefusal(404, { error: "There is no building with rooms there." });
   };
 
   const saveWorldEdits = async (
@@ -283,7 +283,7 @@ export function createGameWorldMaker(db: DB) {
     if (staleEdits)
       return new GameRouteRefusal(409, {
         reason: "stale",
-        error: "The edits were saved by someone else meanwhile.",
+        error: "Someone else saved edits in the meantime.",
         ...staleEdits,
       });
     if (storyRefusal) return new GameRouteRefusal(400, storyRefusal);
@@ -378,7 +378,7 @@ export function createGameWorldMaker(db: DB) {
       const checked = now ? checkStoryScript(now, input) : null;
       if (!checked?.ok) {
         const issues = checked?.issues ?? ["the game has no world"];
-        refusal = { error: `The story does not fit this world: ${issues[0]}`, issues };
+        refusal = { error: `The story does not match this world: ${issues[0]}`, issues };
         return {};
       }
       story = checked.story;
@@ -389,7 +389,7 @@ export function createGameWorldMaker(db: DB) {
     if (staleStory)
       return new GameRouteRefusal(409, {
         reason: "stale",
-        error: "The story was saved by someone else meanwhile.",
+        error: "Someone else saved the story in the meantime.",
         ...staleStory,
       });
     if (refusal) return new GameRouteRefusal(400, refusal);
@@ -440,7 +440,7 @@ export function createGameWorldMaker(db: DB) {
       if (chat.mode !== "game") return new GameRouteRefusal(400, { error: "Only a game has a world." });
       assertRoomGameOperation(chat);
       const meta = parseMeta(chat.metadata);
-      if (meta.gameWorld != null) return new GameRouteRefusal(409, { error: "This game has a world already." });
+      if (meta.gameWorld != null) return new GameRouteRefusal(409, { error: "This game already has a world." });
       if (meta.gameExperienceId) {
         return new GameRouteRefusal(409, { error: "This game's Experience decides its world." });
       }
@@ -453,7 +453,7 @@ export function createGameWorldMaker(db: DB) {
       // A game made with a setting kit keeps it: its money, elements and art are that kit's.
       const ownKit = gameWorldKitFromMetadata(meta);
       if (ownKit && JSON.stringify(ownKit) !== JSON.stringify(worldKit)) {
-        return new GameRouteRefusal(409, { error: "This game keeps its own setting kit; make the world in it." });
+        return new GameRouteRefusal(409, { error: "This game has its own setting kit. Make the world with that kit." });
       }
       if (!ownKit && !read.snapshot && worldKit && read.gameWorld)
         worldKit = await worldKitPaidOnEarth(worldKit, read.gameWorld.brief);
@@ -466,16 +466,16 @@ export function createGameWorldMaker(db: DB) {
       const sessions = groupId ? await chats.listByGroup(groupId) : [];
       if (sessions.some((session) => session.id === chat.id)) {
         if (sessions.some((session) => parseMeta(session.metadata).gameWorld != null)) {
-          return new GameRouteRefusal(409, { error: "This game has a world already." });
+          return new GameRouteRefusal(409, { error: "This game already has a world." });
         }
         if (selectSessionForNextStart(sessions)?.id !== chat.id) {
-          return new GameRouteRefusal(409, { error: "Give the game its world in its latest session." });
+          return new GameRouteRefusal(409, { error: "Add the world in the game's latest session." });
         }
       }
       // The world is kept before the metadata names it, as at a game's creation; a chat that keeps a world
       // already is never given another over it.
       const snapshots = createGameWorldSnapshotsStorage(db);
-      if (await snapshots.raw(chat.id)) return new GameRouteRefusal(409, { error: "This game has a world already." });
+      if (await snapshots.raw(chat.id)) return new GameRouteRefusal(409, { error: "This game already has a world." });
       const given = read.snapshot
         ? gameWorldFromSnapshot(read.snapshot)
         : { kit: worldKit, ...read.gameWorld!, world: compileGameWorld({ kit: worldKit, ...read.gameWorld! }) };
@@ -525,7 +525,7 @@ export function createGameWorldMaker(db: DB) {
       try {
         updated = await chats.patchMetadata(chat.id, (fresh) => {
           if (fresh.gameWorld != null)
-            throw Object.assign(new Error("This game has a world already."), { statusCode: 409 });
+            throw Object.assign(new Error("This game already has a world."), { statusCode: 409 });
           const setup = fresh.gameSetupConfig;
           return {
             ...(converts
@@ -559,7 +559,7 @@ export function createGameWorldMaker(db: DB) {
   const shownWorld = async (chatId: string, meta: Record<string, unknown>) => {
     logger.info("[game/world] %s: a world was made for this game", chatId);
     const game = await loadGameWorld(db, chatId, meta);
-    if (!game) return new GameRouteRefusal(500, { error: "The world could not be read back." });
+    if (!game) return new GameRouteRefusal(500, { error: "The saved world could not be loaded." });
     const { frozen: _frozen, compiled: _compiled, ...shown } = game;
     return { world: shown };
   };

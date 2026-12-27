@@ -959,7 +959,7 @@ export function createOverworld(db: DB) {
       let refused: string | null = null;
       const committed = await commitGameInventoryChange(db, chatId, (stacks, fresh) => {
         if ((worldWalkFromMetadata(fresh)?.id ?? null) !== (walk?.id ?? null)) {
-          refused = "The party has moved since; try again.";
+          refused = "The party has moved in the meantime. Try again.";
           return { stacks, journal: [], value: null };
         }
         let paidStacks = stacks;
@@ -1016,7 +1016,7 @@ export function createOverworld(db: DB) {
       ? true
       : await createChatsStorage(db).patchMetadata(chatId, (fresh) => {
           if ((worldWalkFromMetadata(fresh)?.id ?? null) !== (walk?.id ?? null))
-            throw Object.assign(new Error("The party has moved since; try again."), { statusCode: 409 });
+            throw Object.assign(new Error("The party has moved in the meantime. Try again."), { statusCode: 409 });
           time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), minutes);
           const pending = (fresh.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
           const kept = (fresh.gameWaystones as string[] | undefined) ?? [];
@@ -1079,7 +1079,7 @@ export function createOverworld(db: DB) {
     let refused: string | null = null;
     const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
       if ((worldWalkFromMetadata(current)?.id ?? null) !== (walk?.id ?? null)) {
-        refused = "The party has moved since; try again.";
+        refused = "The party has moved in the meantime. Try again.";
         return { stacks, journal: [], value: null };
       }
       let paidStacks = stacks;
@@ -2807,7 +2807,7 @@ export function createOverworld(db: DB) {
         (worldTownVisitFromMetadata(fresh)?.id ?? null) !== (found.pending?.id ?? null) ||
         (worldWalkFromMetadata(fresh)?.id ?? null) !== (worldWalkFromMetadata(meta)?.id ?? null)
       ) {
-        throw Object.assign(new Error("The party has moved since; try again."), { statusCode: 409 });
+        throw Object.assign(new Error("The party has moved in the meantime. Try again."), { statusCode: 409 });
       }
       visit = {
         id: crypto.randomUUID(),
@@ -3281,7 +3281,7 @@ export function createOverworld(db: DB) {
     const held = await partyHeld(db, chatId);
     if (held) return held;
     const { here, walk, locks } = await overworldPlace(chatId, meta, world);
-    if (locks.has(to)) return new GameRouteRefusal(400, { error: "That place is closed to the party for now." });
+    if (locks.has(to)) return new GameRouteRefusal(400, { error: "The party cannot enter that place yet." });
     const ownMeans = overworldMeans(world, meta, await overworldSupplyList(chatId, meta, world));
     const means = onFoot ? worldMeansWithoutFares(world.kit, ownMeans) : ownMeans;
     const route = here ? worldTrip(world, here, to, means) : null;
@@ -3290,7 +3290,9 @@ export function createOverworld(db: DB) {
       const closed = open && means ? open.legs.find((leg) => !worldLinkBy(leg, means)) : undefined;
       const needs = closed ? worldWayNeeds(world.kit, closed.way) : undefined;
       return new GameRouteRefusal(400, {
-        error: needs ? `The party cannot get there without ${needs}.` : "No way leads there from where the party is.",
+        error: needs
+          ? `The party cannot get there without ${needs}.`
+          : "There is no route to that place from where the party is.",
         ...(needs ? { needs } : {}),
       });
     }
@@ -3332,7 +3334,7 @@ export function createOverworld(db: DB) {
     const updated = await chats.patchMetadata(chatId, (fresh) => {
       // A turn told the walk, or another walk landed, since the route was read: the party is elsewhere.
       if ((worldWalkFromMetadata(fresh)?.id ?? null) !== (walk?.id ?? null)) {
-        throw Object.assign(new Error("The party has moved since; try again."), { statusCode: 409 });
+        throw Object.assign(new Error("The party has moved in the meantime. Try again."), { statusCode: 409 });
       }
       const setOut = crypto.randomUUID();
       const meeting = walkSpawns
@@ -3432,7 +3434,7 @@ export function createOverworld(db: DB) {
     const stood = walk?.at ?? stoodAt ?? place?.at;
     if (!stood || !place) return new GameRouteRefusal(400, { error: "The party is nowhere on the map." });
     if (Math.hypot(path[0]!.x - stood.x, path[0]!.y - stood.y) > 3)
-      return new GameRouteRefusal(409, { error: "The party has moved since; try again." });
+      return new GameRouteRefusal(409, { error: "The party has moved in the meantime. Try again." });
     const owned = overworldMeans(world, meta, await overworldSupplyList(chatId, meta, world));
     const pace = Math.max(
       1,
@@ -3509,7 +3511,7 @@ export function createOverworld(db: DB) {
     const updated = await chats.patchMetadata(chatId, (fresh) => {
       const pending = worldWalkFromMetadata(fresh);
       if ((pending?.id ?? null) !== (walk?.id ?? null)) {
-        throw Object.assign(new Error("The party has moved since; try again."), { statusCode: 409 });
+        throw Object.assign(new Error("The party has moved in the meantime. Try again."), { statusCode: 409 });
       }
       roamed = {
         id: roamId,

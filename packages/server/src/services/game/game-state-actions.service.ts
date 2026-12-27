@@ -45,7 +45,8 @@ import {
 import { passGameInventoryTime } from "./game-inventory.service.js";
 import { rollEncounter, rollEnemyCount } from "./encounter.service.js";
 import { loyaltyBondPatch } from "./game-loyalty.service.js";
-import { processReputationActions } from "./reputation.service.js";
+import { describeSkippedReputation, gamePartyNames, processReputationActions } from "./reputation.service.js";
+import { logger } from "../../lib/logger.js";
 import type { DB } from "../../db/connection.js";
 import { loadRulesetRegistry, resolveGameRuleset } from "./ruleset-registry.service.js";
 import { createGameMetaLoaders } from "./game-meta-loaders.js";
@@ -267,7 +268,16 @@ export function createGameStateActions(db: DB) {
 
     const meta = parseMeta(chat.metadata);
     const currentNpcs = (meta.gameNpcs as GameNpc[]) ?? [];
-    const { npcs: updatedNpcs, changes, milestones } = processReputationActions(currentNpcs, actions);
+    const {
+      npcs: updatedNpcs,
+      changes,
+      milestones,
+      added,
+      skipped,
+    } = processReputationActions(currentNpcs, actions, { excludedNames: gamePartyNames(meta) });
+    if (added.length) logger.info(`[game/reputation] New NPCs tracked: ${added.join(", ")}`);
+    if (skipped.length)
+      logger.info(`[game/reputation] Tags that changed nobody: ${describeSkippedReputation(skipped)}`);
 
     const hydratedMeta = await buildHydratedGameMeta(chatId, { ...meta, gameNpcs: updatedNpcs });
     await chats.updateMetadata(chatId, { ...hydratedMeta, ...loyaltyBondPatch(hydratedMeta, actions) });

@@ -88,10 +88,13 @@ const street = { x: 41, y: 37 };
 // ── The check ──
 assert.equal(storyStepIssue(game, { place: ashford.id, ...street }), null, "a spot in a town");
 assert.equal(storyStepIssue(game, { place: site.id, x: 2, y: 3 }), null, "a floor cell of the hand-made map");
-assert.match(storyStepIssue(game, { place: site.id, x: 8, y: 3 })!, /not floor a walk from its entry reaches/);
+assert.match(
+  storyStepIssue(game, { place: site.id, x: 8, y: 3 })!,
+  /not floor that can be reached from the map's entry/,
+);
 assert.match(storyStepIssue(game, { place: site.id, x: 6, y: 3 })!, /not floor/, "a wall");
 assert.match(storyStepIssue(game, { place: site.id, x: W, y: 1 })!, /outside/);
-assert.match(storyStepIssue(base, { place: site.id, x: 2, y: 3 })!, /no map made by hand/, "no hand-made map");
+assert.match(storyStepIssue(base, { place: site.id, x: 2, y: 3 })!, /no hand-made map, so/, "no hand-made map");
 assert.match(storyStepIssue(game, { place: "nowhere", x: 0, y: 0 })!, /no place "nowhere"/);
 
 const script = (events: StoryScriptInput["events"]): StoryScriptInput => ({
@@ -195,7 +198,7 @@ assert.deepEqual(storyTownSpots(story, game, storyState(story, []), site.id), [{
 const { editsStoryRefusal } = await import("../../packages/server/src/services/game/world-editor.service.js");
 assert.equal(editsStoryRefusal(base, edits, story), null, "the edits it was written for");
 const noMap = editsStoryRefusal(base, worldEditsVersioned({ editsVersion: 1 }), story);
-assert.ok(noMap && /Event "lantern": .* has no map made by hand/.test(noMap.issues.join(" ")), JSON.stringify(noMap));
+assert.ok(noMap && /Event "lantern": .* has no hand-made map/.test(noMap.issues.join(" ")), JSON.stringify(noMap));
 
 console.log(
   "Story steps: an event on a town's or a hand-made map's cell is checked, and trips when a walk goes over it.",

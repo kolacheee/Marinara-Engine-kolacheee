@@ -181,7 +181,7 @@ export function createWorldWriting(db: DB) {
     });
     if (written.ok) return { kit: written.value };
     return new GameRouteRefusal(written.status, {
-      error: written.error ?? "The model could not write a setting kit that holds together.",
+      error: written.error ?? "The model could not write a valid setting kit.",
       issues: written.issues,
     });
   };
@@ -226,7 +226,7 @@ export function createWorldWriting(db: DB) {
     }
     if (written.ok) return written.value;
     return new GameRouteRefusal(written.status, {
-      error: written.error ?? "The model could not write a world brief that holds together.",
+      error: written.error ?? "The model could not write a valid world brief.",
       issues: written.issues,
     });
   };

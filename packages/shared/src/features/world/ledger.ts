@@ -1268,14 +1268,14 @@ export function worldLedgerInstructions(game: GameWorld): string {
   const toPlace = list(["improve", "damage", "fall"]);
   const kindsOn = WORLD_CHANGE_KINDS.filter((kind) => game.kit.change.kinds[kind].on);
   return [
-    `When the party changes the world, record it in your reply and the world remembers it, with note="what happened" on any of these. A deed is what the party itself did: what others do (a mob's fire, a lord's raid) is an event, never a deed, even when the party was there or tried to stop it:`,
+    `When the party changes the world, record the change in your reply so the world remembers it. You can add note="what happened" to any of these tags. A deed is what the party itself did: what others do (a mob's fire, a lord's raid) is an event, never a deed, even when the party was there or tried to stop it:`,
     ...(toGroup ? [`- To a group: [world: deed="..." group="Name"] for ${toGroup}.`] : []),
-    ...(on("crown") ? [`- A group's new head: [world: deed="crown" group="Name" who="Their name"].`] : []),
+    ...(on("crown") ? [`- A group gets a new leader: [world: deed="crown" group="Name" who="Their name"].`] : []),
     ...(toTwo ? [`- Between two groups: [world: deed="..." group="Name" with="Other"] for ${toTwo}.`] : []),
     ...(toPlace ? [`- To a place: [world: deed="..." place="Name"] for ${toPlace}.`] : []),
-    ...(on("take") ? [`- A place taken for a group: [world: deed="take" place="Name" group="Name"].`] : []),
+    ...(on("take") ? [`- A group takes over a place: [world: deed="take" place="Name" group="Name"].`] : []),
     `- Where a building of a town stands, when the lore or the story says (the inn beside the church, the smithy by the gate): [world: fact="stands" name="The building" in="The town" near="What it is beside"], or near="..." on a new place's tag. near is another place or building, or a part of town (the square, the market, the gate, the harbour).`,
-    `- A place or group the story brings in: [world: fact="place" name="Name" in="Where it is"] or [world: fact="group" name="Name" kind="${game.kit.groupKinds[0]!.id}" seat="Where"], kind one of ${game.kit.groupKinds.map((kind) => kind.id).join(", ")}.`,
+    `- A place or group that the story introduces: [world: fact="place" name="Name" in="Where it is"] or [world: fact="group" name="Name" kind="${game.kit.groupKinds[0]!.id}" seat="Where"], kind one of ${game.kit.groupKinds.map((kind) => kind.id).join(", ")}.`,
     ...(game.world.generatorVersion >= 9
       ? [
           `- A people who are not human the story brings in, new to this world: [world: fact="people" name="Name" kind="what they are, in a few words" in="Where they live" temper="${WORLD_PEOPLE_TEMPERS.join('" | "')}" note="anything else"]. Their ways and past are made for them, and told to you from then on.`,
@@ -1291,12 +1291,12 @@ export function worldLedgerInstructions(game: GameWorld): string {
     `- Food or goods the party is paid or given to carry away go into its bags with an [inventory: action="add" ...] tag: told only in words, the party never has them. A meal eaten on the spot needs no tag; say plainly that they eat.`,
     ...(kindsOn.length
       ? [
-          `- Something you narrate beyond the party: [world: event="what happened" kind="..." place="Name"], kind one of ${kindsOn.join(", ")}.`,
+          `- An event you narrate that the party does not cause: [world: event="what happened" kind="..." place="Name"], kind one of ${kindsOn.join(", ")}.`,
         ]
       : []),
     ...(game.kit.change.kinds.conflict.on
       ? [
-          `- A war the world has brewing, shown with its id, may be held only when it makes no sense for this world, or would wreck the game with no real chance for the party to stop it: [world: hold="p1" ground="no-sense"] or ground="no-agency". [world: release="p1"] lets it go.`,
+          `- You may hold back a war that is brewing in the world (shown with its id) only when the war makes no sense for this world, or would wreck the game with no real chance for the party to stop it: [world: hold="p1" ground="no-sense"] or ground="no-agency". [world: release="p1"] lets a held war go ahead.`,
         ]
       : []),
   ].join("\n");
@@ -1446,7 +1446,7 @@ export function worldChangesLines(game: GameWorld, present: WorldPresent): strin
       .filter((group) => !present.gone.includes(group.name))
       .map((group) => {
         const kind = game.kit.groupKinds.find((each) => each.id === group.kind)?.label ?? group.kind;
-        return `${group.name} (${kind}${group.seat ? `, at ${group.seat}` : ""}) has come into the world.`;
+        return `${group.name} (${kind}${group.seat ? `, at ${group.seat}` : ""}) now exists.`;
       }),
   ];
   const standing = Object.entries(present.standing)
