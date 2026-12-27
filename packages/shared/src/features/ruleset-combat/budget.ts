@@ -265,13 +265,19 @@ export function rulesetBudgetStandIns<
       !!enemy.creature &&
       nearness(enemy.name) === 0 &&
       !findRulesetCreature(bestiary, enemy.name);
+    // The same creature in a lesser form, by its name ("Young Lupine" for a "Lupine"), is the one the story told of too:
+    // one of it, never three.
+    const lesser = (label: string) => {
+      const said = words(label);
+      return group.length === 1 && [...ownWords].every((word) => said.has(word));
+    };
     let best: { catalogId: string; entry: RulesetCatalogEntry; count: number; worth: number; near: number } | undefined;
     for (const [catalogId, entries] of Object.entries(bestiary))
       for (const entry of entries) {
         const kin = entry.creature;
         if (!kin || entry === own.entry || worthOf(kin.tier) <= 0) continue;
         if (kind === undefined || kin.type !== kind) continue;
-        for (let count = person ? 1 : 4; count >= 1; count--) {
+        for (let count = person || lesser(entry.label) ? 1 : 4; count >= 1; count--) {
           const worth = rulesetFightWorth(
             definition,
             [...others, ...Array.from({ length: count }, () => kin.tier)],
@@ -302,6 +308,7 @@ export function rulesetBudgetStandIns<
     for (const key of ["skills", "proposed", "attacks", "points", "adjust", "spellSlots", "carrying"])
       delete (unit as Record<string, unknown>)[key];
     const label = best.entry.label;
+    const itself = person || lesser(label);
     for (let at = 0; at < best.count; at++) {
       const n = (named.get(label) ?? 0) + 1;
       named.set(label, n);
@@ -309,7 +316,7 @@ export function rulesetBudgetStandIns<
         ...unit,
         // Each takes the id of one it stands in for while there are, then the lead's numbered.
         id: at < group.length ? enemies[group[at]!]!.id : `${lead.id}-${at + 1}`,
-        name: person ? enemy.name : best.count === 1 && n === 1 ? label : `${label} ${n}`,
+        name: itself ? enemy.name : best.count === 1 && n === 1 ? label : `${label} ${n}`,
         creature: `${best.catalogId}/${best.entry.id}`,
         // The first that comes in a boss's place is the fight's boss in its stead,
         // with the boss's own mark: nobody else carries one at all, not even a false one (`boss: false` broke the saved fight).
@@ -317,7 +324,7 @@ export function rulesetBudgetStandIns<
       });
       outTiers.push(best.entry.creature!.tier);
     }
-    if (person) {
+    if (itself) {
       lines.push(
         `${enemy.name} as a ${own.entry.label} is far too strong for this party (worth ${alone}, against its ${step} budget of ${allowed}), so ${enemy.name} fights with the numbers of a ${label} instead.`,
       );

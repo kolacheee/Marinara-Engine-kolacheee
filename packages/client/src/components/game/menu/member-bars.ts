@@ -56,6 +56,16 @@ export function memberAttributes(card: GameMenuCard | undefined): Array<{ name: 
   }));
 }
 
+/** A class the Game Master copied from the sheet's own ids: "get_of_fenris" is "Get of Fenris" (Sonnet Werewolf
+ *  playtest, 2026-12-27). */
+const inWords = (name: string) =>
+  /^[a-z\d]+(?:_[a-z\d]+)+$/u.test(name)
+    ? name
+        .split("_")
+        .map((word, at) => (at && /^(?:of|the|and|in|to)$/u.test(word) ? word : word[0]!.toUpperCase() + word.slice(1)))
+        .join(" ")
+    : name;
+
 /** "Lancer" and 8, wherever the game keeps them. A first fight gives a story's netrunner a class to fight as: both are
  *  told ("Netrunner · Channeler"), so nobody's title is swapped for another. */
 export function memberClass(
@@ -63,7 +73,7 @@ export function memberClass(
   progression: MarinaraCardProgression | null | undefined,
   stored?: StoredMenuCard | null,
 ): { name?: string; level?: number } {
-  const told = card?.gameCard?.class?.trim() || (typeof stored?.class === "string" ? stored.class.trim() : "");
+  const told = inWords(card?.gameCard?.class?.trim() || (typeof stored?.class === "string" ? stored.class.trim() : ""));
   if (!progression) return { name: told || undefined, level: card?.level };
   const fights = marinaraClass(progression.activeClass)?.label ?? progression.activeClass;
   const same = !told || told.toLowerCase().includes(fights.toLowerCase());

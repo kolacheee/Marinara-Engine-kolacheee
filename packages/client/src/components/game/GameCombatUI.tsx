@@ -2857,7 +2857,7 @@ function StageFighter({
               }
             >
               {statusEffectNamed(effect) ? (
-                <span className="gm-badges__name">{effect.name}</span>
+                <span className="gm-badges__name">{effect.name} </span>
               ) : (
                 <span aria-hidden="true">{getStatusEffectEmoji(effect)}</span>
               )}

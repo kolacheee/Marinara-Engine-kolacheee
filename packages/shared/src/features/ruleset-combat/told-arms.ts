@@ -160,8 +160,7 @@ const blowArm = (action: RulesetCombatAction) =>
 /**
  * The told weapon as a new action, for a creature that has no weapon like it: guards with stun batons and a pistol were
  * all fought as a monster with "Bone spurs" (Sonnet Werewolf playtest, 2026-12-27). It hits and hurts as the creature's
- * own plain attack does: its fist for something blunt, its best attack otherwise. A weapon the foe is named after takes
- * the place of its best attack, and something blunt still hurts the way its fist does.
+ * own best attack does and takes its place, and something blunt still hurts the way its fist does.
  */
 function armOfItsOwn(
   definition: RulesetDefinition,
@@ -177,7 +176,7 @@ function armOfItsOwn(
     )
     .sort((a, b) => average(b) - average(a));
   const fist = told.arm === "blunt" ? plain.find((action) => action.bare) : undefined;
-  const like = (told.named ? undefined : fist) ?? plain[0];
+  const like = plain.find((action) => !action.bare) ?? plain[0];
   if (!like) return undefined;
   const { bare: _bare, ...rest } = structuredClone(like);
   if (rest.damage && fist?.damage && fist !== like) rest.damage.type = fist.damage.type;
@@ -186,13 +185,12 @@ function armOfItsOwn(
     action.range = { ...CELLS[told.arm as "gun" | "longGun" | "bow"] };
     delete action.reach;
   }
-  // Where the foe's own name says what it carries, the monster's own blow (a man's "Bone spurs") makes way for it. One told with a gun
+  // Where the story says what the foe swings, the monster's own blow (a man's "Bone spurs") makes way for it. One told with a gun
   // keeps it for close quarters.
   const partOfAnother = foe.actions.some(
     (one) => one !== like && JSON.stringify(one).includes(JSON.stringify(like.id)),
   );
-  if (told.named && MELEE.includes(told.arm) && !like.bare && !partOfAnother)
-    foe.actions = foe.actions.filter((one) => one !== like);
+  if (MELEE.includes(told.arm) && !like.bare && !partOfAnother) foe.actions = foe.actions.filter((one) => one !== like);
   foe.actions.push(action);
   return action;
 }

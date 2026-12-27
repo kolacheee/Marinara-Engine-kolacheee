@@ -64,6 +64,8 @@ assert.equal(seenAs("Basement", "The mill's cellar"), "dungeon", "a cellar is no
 
 assert.equal(seenAs("Street", "The muddy riverbank below the treatment plant's pump hall"), "water");
 assert.equal(seenAs("riverbank", ""), "water");
+assert.equal(seenAs("Street", "The gravel riverbank under the street bridge"), "water");
+assert.notEqual(seenAs("Street", "The street above the riverbank"), "water");
 assert.equal(seenAs("Street", "A warehouse above the river bank"), "mansion", "the building is told first");
 assert.equal(laidOut("mansion", "The gravel bank beside a boat workshop"), "water");
 

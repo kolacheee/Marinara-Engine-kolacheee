@@ -45,6 +45,9 @@ import {
   type WeatherType,
   type WorldHome,
   type WorldTownHd2dSpot,
+  worldOutInTheLand,
+  worldPlaceByName,
+  worldSettlementOf,
 } from "@marinara-engine/shared";
 import {
   townHomeAsk,
@@ -1111,7 +1114,16 @@ export function Hd2dTownView({
     // (the map lists some quarters of a real city as places of it: "Pilsen" left the party standing in Chinatown, Sonnet
     // V20 playtest, 2026-12-27)
     const elsewhere = known.filter((place) => !worldCityQuarter(settlement?.name ?? "", place));
-    if (!here && isToldQuarter(told, settlement?.size, elsewhere)) {
+    // (and so is a plant or a park the world lists inside the town: the party stayed at a jeweler's, Sonnet Werewolf
+    // playtest, 2026-12-27)
+    const listed = here ? undefined : worldPlaceByName(game.world, told.place!);
+    const within =
+      !!listed &&
+      !!settlement &&
+      listed.rank === undefined &&
+      worldSettlementOf(game, listed.id)?.id === settlement.id &&
+      !worldOutInTheLand(listed, settlement);
+    if (!here && (within || isToldQuarter(told, settlement?.size, elsewhere))) {
       // the party's own shop stands on that street
       const own = [...homeWordsRef.current].find(([, words]) =>
         words.toLowerCase().includes(told.place!.toLowerCase()),

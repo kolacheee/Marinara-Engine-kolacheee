@@ -112,7 +112,9 @@ const WATERSIDE =
  *  shed" (Sonnet Werewolf playtest, 2026-12-27: that fight stood on floorboards between desks). */
 function atTheWater(description: string): boolean {
   const water = description.search(WATERSIDE);
-  if (water < 0 || STREET.test(description)) return false;
+  // ("the riverbank below the street" is the bank; "the street along the waterfront" is the street)
+  const street = description.search(STREET);
+  if (water < 0 || (street >= 0 && street < water)) return false;
   return PLACE_WORDS.every(([scene, words]) => {
     const roof = ENCLOSED.has(scene) ? description.search(words) : -1;
     return roof < 0 || water < roof;

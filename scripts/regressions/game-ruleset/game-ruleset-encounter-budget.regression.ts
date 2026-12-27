@@ -418,6 +418,20 @@ try {
       swapped.lines[0]!,
       /^Lich is far too strong for this party \(worth 1800, against its High budget of 200\), so weaker creatures of its kind appear instead: 4 Skeleton\. Lich Morrow stays out of this fight/,
     );
+    // A lesser form of the same creature is still the one the story told of: one of it, under its own name (Sonnet
+    // Werewolf playtest, 2026-12-27).
+    const young = structuredClone(bestiary) as unknown as Record<string, unknown[]>;
+    young.foes!.push(kin("young_lich", "Young Lich", "cr_1_4", "undead"));
+    const lesser = rulesetBudgetStandIns(
+      definition,
+      young as never,
+      [{ id: "e1", name: "Lich Morrow", creature: "Lich" }],
+      party,
+    );
+    assert.deepEqual(
+      lesser.enemies.map((one) => [one.name, one.creature]),
+      [["Lich Morrow", "foes/young_lich"]],
+    );
     // Three of a kind are one group, swapped once, every name its own (three Knights became six Battle Priests, "Battle Priest 1" and "2" three times).
     const three = rulesetBudgetStandIns(
       definition,
