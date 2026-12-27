@@ -73,8 +73,8 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 host.prepend(renderer.domElement); renderer.domElement.style.position = 'absolute'; renderer.domElement.style.inset = '0';
 // the game view takes keyboard focus (not the page or a control), so held letters never reach the OS text system (Mac accent picker)
 renderer.domElement.tabIndex = 0; renderer.domElement.style.outline = 'none'; renderer.domElement.setAttribute('inputmode', 'none'); if (opts.focus !== false) setTimeout(() => renderer.domElement.focus({ preventScroll: true }), 0);
-const S = { hour: 10, seed: 1, day: true, hq: true, zoom: 1.35, season: 'summer', basis: 'market', rank: 3, gen: 2, planted: false, ground: 'hill', place: 'town', city: { seed: 1, rank: 'city', site: 'river', era: 'medieval', cell: -1 } };
-S.gen = 2; S.place = 'town'; S.city = S.city || {}; S.rank = Math.min(2, +S.rank || 0);   // the old town and city generators are retired: every town and city comes from gen2
+const S = { hour: 10, seed: 1, day: true, hq: true, zoom: 1.35, season: 'summer', basis: 'market', rank: 3, gen: 2, planted: false, ground: 'hill', place: 'town', city: '' };
+S.gen = 2; S.place = 'town'; S.rank = Math.min(2, +S.rank || 0);   // the old town and city generators are retired: every town and city comes from gen2
 const save = () => { opts.onSave?.({ tcell: S.tcell, hour: S.hour }); };
 
 const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');

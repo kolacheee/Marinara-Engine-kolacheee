@@ -362,6 +362,7 @@ import {
   dungeonFoeTagsPatch,
   rulesetDungeon,
   rulesetDungeonWords,
+  gameDungeonFightOver,
 } from "../game/dungeon-spawns.service.js";
 import { deepRoadMapFrom, holdMapWithRoads, townBelowMapWithFolk } from "../game/game-map.service.js";
 import { keepStoryDungeons, storyDungeonPlace, worldViewOutOf } from "../game/story-dungeons.service.js";
@@ -2723,6 +2724,7 @@ export function createGenerationRunner(
                   added: present.places,
                   day: present.day,
                   fight: storyFightOutcome(replies.player),
+                  foe: gameDungeonFightOver(chatMeta),
                   narratedFights: await gameTellsFights(chatMeta),
                   broke: storyFightBroken(replies.player),
                   playerName: personaName,

@@ -217,6 +217,7 @@ const personSchema = z
     came: word.optional(),
     family: text.optional(),
     small: z.boolean().optional(),
+    byHand: z.literal(true).optional(),
     // Whom they followed (the chronicle), kept as made.
     succeeds: z
       .object({

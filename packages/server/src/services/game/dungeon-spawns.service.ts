@@ -590,6 +590,14 @@ export function gameDungeonFightFromMetadata(meta: Record<string, unknown>): Gam
     : null;
 }
 
+/** The foes placed by hand the fight that ended last was with, for story events waiting for that very fight. */
+export function gameDungeonFightOver(meta: Record<string, unknown>): { place: string; thing: string } | null {
+  const raw = meta.gameDungeonFightOver as { place?: unknown; thing?: unknown } | null | undefined;
+  return typeof raw?.place === "string" && typeof raw.thing === "string"
+    ? { place: raw.place, thing: raw.thing }
+    : null;
+}
+
 /**
  * What a dungeon fight's end changes on the game: won, its area is cleared (and a heart's leader dead, its
  * holders displaced when they scatter); any end forgets the fight. Empty when no dungeon fight was on.
@@ -599,8 +607,14 @@ export function dungeonFightEndPatch(
   outcome: string | undefined,
 ): Record<string, unknown> {
   const fight = gameDungeonFightFromMetadata(meta);
-  if (!fight) return {};
-  const patch: Record<string, unknown> = { gameDungeonFight: null, gameDungeonMet: null };
+  // A fight away from any dungeon's foes makes the last one with them old news to the story.
+  const old = meta.gameDungeonFightOver ? { gameDungeonFightOver: null } : {};
+  if (!fight) return old;
+  const patch: Record<string, unknown> = {
+    gameDungeonFight: null,
+    gameDungeonMet: null,
+    ...(fight.foe ? { gameDungeonFightOver: { place: fight.key, thing: fight.foe } } : old),
+  };
   if (outcome !== "victory") return patch;
   if (fight.foe) {
     const map = gameDungeonMapFromMetadata(meta);

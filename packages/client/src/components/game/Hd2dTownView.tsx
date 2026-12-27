@@ -354,7 +354,13 @@ export function Hd2dTownView({
   const homeEnd = useEndHome(chatId);
   /** The party's homes in the 3D town: house key -> the home's words. */
   const homeWordsRef = useRef<Map<string, string>>(new Map());
-  const { pendingMinutes, addMinutes } = useOverworldClock(chatId, clockRunning, () => movingRef.current, handleRef);
+  // (and it stands still while the town is still being built, when the player can do nothing)
+  const { pendingMinutes, addMinutes } = useOverworldClock(
+    chatId,
+    clockRunning,
+    () => movingRef.current || !ready,
+    handleRef,
+  );
 
   const settlementId = town?.settlementId ?? null;
   const settlement = settlementId ? game.world.places.find((place) => place.id === settlementId) : undefined;

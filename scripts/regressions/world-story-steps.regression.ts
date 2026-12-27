@@ -15,6 +15,7 @@ import {
   WORLD_GENERATOR_VERSION,
   WORLD_STARTER_KITS,
   checkStoryScript,
+  storyCapabilityMinor,
   checkWorldBrief,
   compileGameWorld,
   parseWorldKit,
@@ -77,7 +78,17 @@ const ground = Array.from({ length: W * H }, (_, cell) => {
 }).join("");
 const edits: WorldEdits = worldEditsVersioned({
   editsVersion: 1,
-  maps: [{ id: "m1", place: site.id, width: W, height: H, ground, entry: { x: 2, y: 6 } }],
+  maps: [
+    {
+      id: "m1",
+      place: site.id,
+      width: W,
+      height: H,
+      ground,
+      entry: { x: 2, y: 6 },
+      foes: [{ id: "f1", x: 2, y: 3, creature: "Ogre" }],
+    },
+  ],
 });
 const game: GameWorld = { ...base, edits, world: compileGameWorld({ ...base, edits }) };
 assert.ok(worldPlaceMap(game, site.id), "the site has its map");
@@ -197,6 +208,39 @@ assert.equal(editsStoryRefusal(base, edits, story), null, "the edits it was writ
 const noMap = editsStoryRefusal(base, worldEditsVersioned({ editsVersion: 1 }), story);
 assert.ok(noMap && /Event "lantern": .* has no map made by hand/.test(noMap.issues.join(" ")), JSON.stringify(noMap));
 
+// ── A fight with the enemies of a hand-made map ──
+{
+  const boss = (thing: string) => ({
+    storyVersion: 1 as const,
+    events: [
+      {
+        id: "boss",
+        when: { on: "fight" as const, outcome: "victory" as const, foe: { place: site.id, thing } },
+        do: [{ tell: "The ogre is dead." }],
+      },
+    ],
+  });
+  const wrong = checkStoryScript(game, boss("f2"));
+  assert.ok(!wrong.ok && /has no enemies "f2"/.test(wrong.issues[0]!));
+  const right = checkStoryScript(game, boss("f1"));
+  assert.ok(right.ok);
+  assert.equal(storyCapabilityMinor(right.story), 890);
+  const over = (foe: { place: string; thing: string } | null) =>
+    storyTurn(right.story, {
+      game,
+      replies: ["They fight."],
+      latest: "They fight.",
+      repliesBefore: 1,
+      told: [],
+      day: 1,
+      party: [],
+      fight: "victory",
+      foe,
+    } as unknown as Parameters<typeof storyTurn>[1]).tells.length;
+  assert.equal(over(null), 0, "some other fight");
+  assert.equal(over({ place: site.id, thing: "f2" }), 0, "another group");
+  assert.equal(over({ place: site.id, thing: "f1" }), 1);
+}
 console.log(
   "Story steps: an event on a town's or a hand-made map's cell is checked, and trips when a walk goes over it.",
 );

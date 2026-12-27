@@ -1907,6 +1907,7 @@ const capabilityPackageManifestBaseSchema = z
 //        how far it sees. In a game they are seen on the map with everybody else hostile there, come after the party and
 //        start the fight by touching it; the Game Master is told of them, and brings, sends and removes them with `[foe:]`.
 //        A world with any declares 1.890. `GET /api/game-worlds/creatures?kit=&family=` lists a setting's creatures.
+//        A story's "fight" event or quest step can name one group of them (`foe`: the place and the group's id).
 export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 890 } as const);
 
 const capabilityApiVersionSchema = z
