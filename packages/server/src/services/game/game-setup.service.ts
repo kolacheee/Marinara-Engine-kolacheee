@@ -718,7 +718,7 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
     if (parsedCreateGameInput.setupConfig.worldKit && gameWorld && !sentSnapshot)
       parsedCreateGameInput.setupConfig.worldKit = worldKitStarted(
         parsedCreateGameInput.setupConfig.worldKit,
-        setupCalendarText(parsedCreateGameInput.setupConfig),
+        setupCalendarText(parsedCreateGameInput.setupConfig, preferences),
       );
     // A cosy or everyday game has no wars, when its world doesn't say how war fits it.
     const { genre, tone, setting: setIn, playerGoals } = parsedCreateGameInput.setupConfig;

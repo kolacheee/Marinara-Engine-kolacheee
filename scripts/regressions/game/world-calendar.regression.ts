@@ -54,6 +54,14 @@ assert.equal(worldCalendarStartTold(jazz, "It opens on the 14th of October"), 22
 assert.equal(worldCalendarStartTold(jazz, "They may march on city hall in the end."), undefined);
 assert.equal(worldCalendarStartTold(kit("high_fantasy"), "A company in deep winter"), 300);
 assert.equal(worldCalendarStartTold(kit("post_apocalyptic"), "Forty years after the fall, in a dry valley"), undefined);
+// However the player writes it, setup page or preferences (Sonnet playtests, 2026-12-27: March instead of winter).
+for (const [told, start] of [
+  ["Arkham, autumn 1926", 210],
+  ["Baltimore, 2004. A cold winter night by the harbor.", 300],
+  ["1920s Arkham (autumn).", 210],
+  ["She trains with the Winter Court of the fae", undefined],
+] as const)
+  assert.equal(worldCalendarStartTold(jazz, told), start, told);
 const october = worldKitStarted(jazz, "Chicago, October 1926");
 assert.equal(worldDateSaid(october, 1), "October 1");
 assert.equal(worldDate(october, 1).season, "autumn");

@@ -87,12 +87,21 @@ export function worldCalendarStartTold(kit: Kit, told: string): number | undefin
     found = { at: said.index, start: (firstMonth(kit) + Math.floor(index * length) + day - 1) % WORLD_YEAR_DAYS };
   });
   if (found) return found.start;
-  const season =
-    /\b(?:in|during|it is|it's|early|mid|late|deep|one|a|this)[\s-]+(?:the\s+)?(?:\w+\s+)?(spring|summer|autumn|fall|winter)\b/iu
-      .exec(told)?.[1]
-      ?.toLowerCase();
+  const season = (
+    /\b(?:in|during|it is|it's|early|mid|late|deep|one|a|this)[\s-]+(?:the\s+)?(?:\w+\s+)?(spring|summer|autumn|fall|winter)\b/iu.exec(
+      told,
+    ) ??
+    // "Arkham, autumn 1926", "a cold winter night", "Chicago. Winter."
+    /\b(spring|summer|autumn|fall|winter)(?:,? (?:of )?\d{4}\b| (?:night|evening|morning|afternoon|day)\b)|(?:^|[.,;:(]\s*)(spring|summer|autumn|winter)(?=\s*(?:[.,;)]|$))/imu.exec(
+      told,
+    )
+  )
+    ?.slice(1)
+    .find(Boolean)
+    ?.toLowerCase();
   // "in fall" alone; "the fall" is also a disaster's name
-  if (!season || (season === "fall" && !/\b(?:in|early|mid|late|this)[\s-]+fall\b/iu.test(told))) return undefined;
+  if (!season || (season === "fall" && !/\b(?:in|early|mid|late|this)[\s-]+fall\b|\bfall,? \d{4}\b/iu.test(told)))
+    return undefined;
   return (
     WORLD_SEASONS.indexOf((season === "fall" ? "autumn" : season) as WorldSeason) * WORLD_SEASON_DAYS +
     WORLD_SEASON_DAYS / 3
@@ -107,8 +116,8 @@ export function worldKitStarted<T extends Kit>(kit: T, told: string): T {
 }
 
 /** The words of a game's setup that may say when the story starts. */
-export const setupCalendarText = (setup: { setting?: string; playerGoals?: string }) =>
-  [setup.setting, setup.playerGoals].filter((each) => typeof each === "string").join("\n");
+export const setupCalendarText = (setup: { setting?: string; playerGoals?: string }, preferences?: string) =>
+  [setup.setting, setup.playerGoals, preferences].filter((each) => typeof each === "string").join("\n");
 
 // ── Festivals ──
 
