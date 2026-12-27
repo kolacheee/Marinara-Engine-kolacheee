@@ -735,8 +735,55 @@ export class RulesetCyaProvider implements CyaProvider {
     return null;
   }
 
+  /**
+   * What a foe would do next in a fight told in the story, in words for the Game Master, the likeliest first. `left` is
+   * how much of it the story has left, 0 to 1, and `page` what was told last: a move named there was just done.
+   */
+  foresee(state: CyaState, id: string, told: { left: number; page: string }, count: number): string[] {
+    const now = structuredClone(state);
+    const ctx: CyaContext = {
+      state: now,
+      roll: () => 1,
+      log: () => undefined,
+      ask: () => undefined,
+      unit: (one) => now.units.find((unit) => unit.id === one),
+    };
+    const unit = ctx.unit(id);
+    if (!unit) return [];
+    const offers = new Map(this.offers(ctx, unit).map((offer) => [offer.menu.id, offer]));
+    const moves = [...offers.values()].filter((one) => one.move && !one.menu.off).map((one) => one.menu);
+    const page = told.page.toLowerCase();
+    const before = moves.find((one) => page.includes(one.label.toLowerCase()));
+    if (before) cyaDid(unit, before.id);
+    const seen = new Set<string>();
+    return this.likely(ctx, unit, moves, offers, (one) => (one === unit ? told.left : this.fighters.part(one)))
+      .filter((one) => !seen.has(one.action.id) && !!seen.add(one.action.id))
+      .slice(0, count)
+      .map(({ action, target, why }) => {
+        const text = offers.get(action.id)!.move?.text;
+        const who = target?.name ?? "";
+        const said = {
+          habit: "",
+          itself: "",
+          hurt: `${who} is hurt`,
+          threat: `${who} is the most dangerous to it`,
+          revenge: `${who} struck it last`,
+          opening: `${who} is held or shaken`,
+          finish: `${who} is nearly done for`,
+          hinder: `to hold ${who} back`,
+        }[why];
+        return `${action.label}${who ? ` at ${who}` : ""}${said ? ` (${said})` : text ? ` (${text})` : ""}`;
+      });
+  }
+
   /** What a foe is about to do, the likeliest first. */
-  private likely(ctx: CyaContext, unit: CyaUnit, moves: readonly CyaAction[], offers: ReadonlyMap<string, Offer>) {
+  private likely(
+    ctx: CyaContext,
+    unit: CyaUnit,
+    moves: readonly CyaAction[],
+    offers: ReadonlyMap<string, Offer>,
+    part = (one: CyaUnit) => this.fighters.part(one),
+  ) {
     const facts = moves.map((action) => {
       const { move, def, arm } = offers.get(action.id)!;
       const effects = [...(def.win ?? []), ...(move?.also ?? [])];
@@ -759,7 +806,7 @@ export class RulesetCyaProvider implements CyaProvider {
       ctx,
       unit,
       facts.map((one) => ({ ...one, harm: one.harm / most })),
-      (one) => this.fighters.part(one),
+      part,
     );
   }
 

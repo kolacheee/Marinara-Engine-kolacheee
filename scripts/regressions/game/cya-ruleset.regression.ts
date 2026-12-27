@@ -523,9 +523,18 @@ const under = (): Doc => ({
     definition,
     party: [{ id: "ada", name: "Ada", build: defaultRulesetSheetBuild(definition), live: undefined }],
     foes: [{ kind: "thug", name: "Gray Coat", arms: ["knife"], looks: "man of sixty, heavyset" }],
+    zones: ["Here"],
   })!;
   assert.equal(state.units[1]!.looks, "man of sixty, heavyset", "drawn as the story has them");
   assert.equal(fighterData(state.units[1]!).foe!.moves[0]!.label, "Knife");
+  // Told in the story instead, the Game Master hears what it would do, and nothing of the fight changes.
+  const provider = cyaRulesetProvider(definition, {
+    ada: { id: "ada", name: "Ada", build: defaultRulesetSheetBuild(definition), live: undefined },
+  })!;
+  const before = JSON.stringify(state);
+  const likely = provider.foresee(state, state.units[1]!.id, { left: 1, page: "The knife flashes." }, 3);
+  assert.match(likely[0]!, /^Knife at Ada/u);
+  assert.equal(JSON.stringify(state), before);
 }
 
 // ── A sum: aspects, stress, consequences, conceding ──

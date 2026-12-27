@@ -144,6 +144,24 @@ const LIKE: ReadonlyArray<readonly [RegExp, RegExp]> = [
   [/^(?:wizard|witch|sorcerer|necromancer|mage|warlock)$/u, /mage|wizard|witch|sorcer|necromancer|warlock/iu],
 ];
 
+/** The kinds of the story that are people, and what a bestiary calls ordinary ones. */
+const PEOPLE = /bandit|raider|priest|guard|mage/u;
+const ORDINARY = /thug|guard|bandit|raider|gangster|soldier|watchm|cultist|robber|outlaw|hunter|enforcer|human/iu;
+
+/** The people of a bestiary who can stand in for a person the story names ("Vance the Red"), whom it has no entry for. None for a beast or a ghost. */
+export function toldFoeStandIns<T extends { label: string; type?: string }>(
+  name: string,
+  creatures: readonly T[],
+): T[] {
+  const kinds = toldFoeWords(name).flatMap((word) => LIKE.filter(([said]) => said.test(word)));
+  if (kinds.length ? !kinds.some(([, like]) => PEOPLE.test(like.source)) : !/^\p{Lu}/u.test(name)) return [];
+  const plain = creatures.filter((one) => ORDINARY.test(one.label));
+  return plain.length ? plain : creatures.filter((one) => /^(?:human|humanoid|person)$/iu.test(one.type ?? ""));
+}
+
+const LOOKS =
+  /^(?:red|black|white|gray|grey|green|blue|brown|golden|gold|silver|old|young|big|little|tall|large|small|great|giant)$/u;
+
 /**
  * The creature of a list that a name of the story's means: the one called that, else the one sharing its words (its
  * last word first: a "salt wight" is a wight), else one of the like. Undefined where none is.
@@ -157,7 +175,8 @@ export function toldFoeCreature<T extends { label: string; type?: string }>(
   const own = creatures.map((one) => ({ one, words: toldFoeWords(one.label) }));
   const whole = own.find((each) => each.words.join(" ") === words.join(" "));
   if (whole) return whole.one;
-  for (const word of [...words].reverse()) {
+  // What only says how one looks is no kind: Vance the Red is no red dragon.
+  for (const word of [...words].reverse().filter((one) => !LOOKS.test(one))) {
     const called = own.filter((each) => each.words.includes(word)).sort((a, b) => a.words.length - b.words.length)[0];
     if (called) return called.one;
     const like = LIKE.find(([said]) => said.test(word))?.[1];

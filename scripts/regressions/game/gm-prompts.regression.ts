@@ -102,13 +102,13 @@ const cases: RegressionCase[] = [
         reminder
           .replace(
             screenTag,
-            "Use [state: combat] when a fight starts, and another state when it ends. When the player attacks somebody, that fight happens. The foes stay who the player said they are: never make them harmless, turn it into a misunderstanding or play it as a joke to get round the fight.",
+            "Use [state: combat] when a fight starts, and another state when it ends. In the reply that starts one, and in every reply while it lasts, also write [foes: ...]: everybody who still fights the party, with how many of each, the names you gave them, and in English (hurt) or (badly hurt) behind one who is, such as [foes: 2 raiders (hurt); Vance the Red]: the Engine reads from it what they are likely to do next. When the player attacks somebody, that fight happens. The foes stay who the player said they are: never make them harmless, turn it into a misunderstanding or play it as a joke to get round the fight.",
           )
           .replace(adjudication, ""),
         "a narrated game's reminder differs in those two places and nowhere else",
       );
       assert.ok(styledReminder("narrated", "stable").includes(`${tagStart}Use [state: combat] when a fight starts`));
-      assert.doesNotMatch(styledReminder("narrated", "turn"), /ADJUDICATION/u);
+      assert.doesNotMatch(styledReminder("narrated", "turn"), /ADJUDICATION|LIKELY TO DO/u);
     },
   },
   {

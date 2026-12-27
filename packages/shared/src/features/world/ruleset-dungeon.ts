@@ -5,6 +5,7 @@
 // once for the site by its kind of place and its land's level, or, for a ruleset with no bestiary or no way to
 // weigh one, the setting's creatures by name alone, for the Game Master to play with the ruleset's checks.
 // ──────────────────────────────────────────────
+import { escapeRegExp } from "../../utils/escape-regexp.js";
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import { marinaraRandom } from "../marinara-classes.js";
 import { marinaraEnemyFamily, marinaraEnemyName } from "../marinara-bestiary.js";
@@ -116,13 +117,11 @@ export function rulesetDungeonCast(
 const COMMON_PLACE_WORDS =
   /^(?:the|old|new|great|little|upper|lower|north|south|east|west|under|crypt|barrow|barrows|tomb|tombs|temple|shrine|keep|castle|tower|manor|house|hall|mine|mines|cave|caves|cavern|caverns|ruin|ruins|ruined|catacomb|catacombs|grave|graves|chapel|abbey|fort|hill|hills|well|road)$/iu;
 
-const escaped = (words: string) => words.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
-
 /** A place's name as a story says it: whole, or by a word of its own. */
 export function dungeonPlaceSaid(name: string): RegExp | null {
   const own = name.split(/[^\p{L}'’]+/u).filter((word) => word.length > 3 && !COMMON_PLACE_WORDS.test(word));
   const whole = name.trim().replace(/^the\s+/iu, "");
-  return whole ? new RegExp(`(?<!\\p{L})(?:${[whole, ...own].map(escaped).join("|")})(?!\\p{L})`, "iu") : null;
+  return whole ? new RegExp(`(?<!\\p{L})(?:${[whole, ...own].map(escapeRegExp).join("|")})(?!\\p{L})`, "iu") : null;
 }
 
 /** How often the story must have named a creature beside the place for it to be the one there. */
@@ -144,7 +143,7 @@ export function rulesetSiteLord(
   const counts = new Map<WorldWildCreature, number>();
   const named = source.creatures
     .filter((one) => one.label.length > 2)
-    .map((one) => ({ one, says: new RegExp(`(?<!\\p{L})${escaped(one.label)}(?:e?s)?(?!\\p{L})`, "giu") }));
+    .map((one) => ({ one, says: new RegExp(`(?<!\\p{L})${escapeRegExp(one.label)}(?:e?s)?(?!\\p{L})`, "giu") }));
   for (const reply of told) {
     const text = toldBeside(reply, place);
     if (!text) continue;

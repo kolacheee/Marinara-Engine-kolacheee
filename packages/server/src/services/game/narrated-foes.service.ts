@@ -1,0 +1,281 @@
+// What the foes of a fight told in the story are likely to do next: the list the Game Master of a Tactical boss fight
+// gets, for a fight with no battle screen (the owner, 2026-12-27). The fight as told is set up on the side, with the
+// party as their sheets stand and the foes the Game Master named, and the Engine's own tactics say what each would do.
+// Nothing of it is kept, and nothing is rolled: the Game Master tells the fight.
+import {
+  activeGamePartyCards,
+  createRulesetCya,
+  marinaraRandom,
+  normalizeGameDifficulty,
+  rulesetCatalogIdsForBuild,
+  readToldFoes,
+  toldFoeCreature,
+  toldFoeOne,
+  toldFoeStandIns,
+  worldRulesetPack,
+  worldWildLevels,
+  cyaRulesetProvider,
+  type RulesetCatalogEntriesById,
+  type RulesetDefinition,
+  type RulesetLiveStates,
+  type RulesetSheetBuild,
+  type RulesetSheetItem,
+  type ToldFoe,
+  type WorldWildCreature,
+} from "@marinara-engine/shared";
+import type { DB } from "../../db/connection.js";
+import { logger } from "../../lib/logger.js";
+import { createCombatDirector } from "./combat-director.service.js";
+import { loadBestiary, loadFightCatalogs } from "./combat-director-catalogs.js";
+import { gameRulesetBestiary } from "./region-spawns.service.js";
+import { loadGameRulesetSheetContext } from "./ruleset-sheet-turn.service.js";
+import { createRulesetFight, rankRulesetChoices, rulesetSuggestionReason } from "./ruleset-combat-director.service.js";
+
+/** How many kinds of foe are listed, and how many things each may do. */
+const KINDS = 5;
+const MOVES = 3;
+
+export interface NarratedFight {
+  foes: Array<ToldFoe & { left: number }>;
+  /** Pages of it told so far. */
+  round: number;
+  /** The last page. */
+  page: string;
+}
+
+/** How much of a foe is left, by the words the Game Master sets behind its name. */
+function toldLeft(name: string): number {
+  const said = /\(([^)]*)\)/u.exec(name)?.[1] ?? "";
+  if (/bad|near|dying|barely|grave/iu.test(said)) return 0.25;
+  return /hurt|wound|bleed|injur/iu.test(said) ? 0.6 : 1;
+}
+
+/** The fight the story is in now, from the replies so far. Null outside one, or in one whose foes nobody named. */
+export function narratedFightNow(replies: readonly string[]): NarratedFight | null {
+  let foes: ToldFoe[] = [];
+  let round = 0;
+  let page = "";
+  for (const reply of replies) {
+    const state = [...reply.matchAll(/\[state:\s*(\w+)\]/giu)].at(-1)?.[1]?.toLowerCase();
+    if (state && state !== "combat") round = 0;
+    else if (state || round) round++;
+    if (!round) {
+      foes = [];
+      continue;
+    }
+    if (/\[foes:/iu.test(reply)) foes = readToldFoes(reply);
+    page = reply;
+  }
+  if (!round || !foes.length) return null;
+  return {
+    foes: foes.map((foe) => ({
+      ...foe,
+      name: foe.name.replace(/\s*\([^)]*\)/gu, "").trim() || foe.name,
+      left: toldLeft(foe.name),
+    })),
+    round,
+    page,
+  };
+}
+
+export interface NarratedParty {
+  definition: RulesetDefinition;
+  cards: ReadonlyArray<{ name: string; build: RulesetSheetBuild; items?: readonly RulesetSheetItem[] }>;
+  /** The party's cards as the game keeps them, for the sheets of a fight on numbers. */
+  rawCards: unknown;
+  playerName: string | null;
+  live: RulesetLiveStates | null;
+  partyCatalogs: RulesetCatalogEntriesById;
+  bestiary: RulesetCatalogEntriesById;
+  creatures: readonly WorldWildCreature[];
+  difficulty: string;
+}
+
+interface Likely {
+  name: string;
+  count?: number;
+  creature: string;
+  moves: string[];
+}
+
+/** The creature a foe is told of as: the one its name means, else for a person one of the ordinary people a party like this may meet, always the same. */
+function meant(party: NarratedParty, foe: ToldFoe): WorldWildCreature | undefined {
+  const like = toldFoeCreature(foe.name, party.creatures);
+  if (like) return like;
+  const living = toldFoeStandIns(
+    foe.name,
+    party.creatures.filter((one) => !one.boss),
+  );
+  return worldRulesetPack({
+    definition: party.definition,
+    living,
+    level: worldWildLevels(party.definition)[0],
+    partySize: party.cards.length,
+    random: marinaraRandom(`told:${foe.name.toLowerCase()}`),
+  })?.pick;
+}
+
+const nameKey = (name: string) => name.trim().toLowerCase();
+
+/** What each foe of the fight would do, the likeliest first. */
+export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): Likely[] {
+  const foes = fight.foes.slice(0, KINDS).flatMap((foe, at) => {
+    const creature = meant(party, foe);
+    return creature ? [{ foe, creature, id: `foe${at + 1}` }] : [];
+  });
+  if (!foes.length || !party.cards.length) return [];
+  const members = party.cards.map((card, at) => ({ id: `party${at + 1}`, name: card.name }));
+  const live = Object.fromEntries(Object.entries(party.live ?? {}).map(([name, one]) => [nameKey(name), one]));
+  const listed = (of: (typeof foes)[number], moves: string[]): Likely[] =>
+    moves.length
+      ? [
+          {
+            name: (of.foe.count ?? 1) > 1 ? toldFoeOne(of.foe.name) : of.foe.name,
+            ...(of.foe.count ? { count: of.foe.count } : {}),
+            creature: of.creature.label,
+            moves,
+          },
+        ]
+      : [];
+  const { definition } = party;
+  if (!definition.combat && definition.cya) {
+    const cards = party.cards.map((card, at) => ({
+      ...members[at]!,
+      card: card.name,
+      build: card.build,
+      ...(card.items ? { items: [...card.items] } : {}),
+      live: live[nameKey(card.name)],
+    }));
+    const state = createRulesetCya({
+      id: "told",
+      seed: fight.round,
+      definition,
+      party: cards,
+      foes: foes.map(({ foe, creature }) => ({ kind: creature.ref.split("/").at(-1)!, name: foe.name })),
+      // One place for everybody: the story says who stands where.
+      zones: ["Here"],
+    });
+    const provider = cyaRulesetProvider(definition, Object.fromEntries(cards.map((one) => [one.id, one])));
+    if (!state || !provider) return [];
+    return foes.flatMap((of) =>
+      listed(of, provider.foresee(state, of.id, { left: of.foe.left, page: fight.page }, MOVES)),
+    );
+  }
+  if (!definition.combat) return [];
+  const built = createRulesetFight({
+    definition,
+    seed: fight.round,
+    party: members,
+    enemies: foes.map(({ foe, creature, id }) => ({
+      id,
+      name: foe.name,
+      creature: creature.label,
+      tier: creature.tier,
+      ...(foe.left < 1 ? { hurt: foe.left } : {}),
+    })),
+    cards: party.rawCards,
+    playerName: party.playerName,
+    live: party.live,
+    partyCatalogs: party.partyCatalogs,
+    bestiary: party.bestiary,
+  });
+  if (!built.ok) {
+    logger.debug("[game/narrated] %s", built.error);
+    return [];
+  }
+  const { encounter } = built.fight;
+  encounter.round = Math.max(1, fight.round);
+  const unit = (one: { id: string; name: string }, side: "player" | "enemy") => ({
+    ...one,
+    side,
+    hp: 1,
+    maxHp: 1,
+    attack: 0,
+    defense: 0,
+    speed: 0,
+    level: 1,
+  });
+  const state = createCombatDirector({
+    id: "told",
+    anchor: "told",
+    style: "ruleset",
+    party: members.map((one) => unit(one, "player")),
+    enemies: foes.map(({ id, foe }) => unit({ id, name: foe.name }, "enemy")),
+    gm: false,
+    difficulty: party.difficulty,
+    seed: fight.round,
+  });
+  state.rulesetFight = built.fight;
+  const nameOf = (id: string) => encounter.combatants.find((one) => one.id === id)?.name ?? id;
+  return foes.flatMap((of) => {
+    const seen = new Set<string>();
+    const moves: string[] = [];
+    // Whoever is asked is up: only the one whose turn it is has anything to do.
+    encounter.turn = Math.max(0, encounter.order.indexOf(of.id));
+    for (const { candidate, parts } of rankRulesetChoices(definition, state, encounter, of.id, 24)) {
+      const { option, choice } = candidate.action;
+      if (option.kind === "end-turn" || option.kind === "move" || seen.has(option.label) || moves.length >= MOVES)
+        continue;
+      seen.add(option.label);
+      const why = rulesetSuggestionReason(encounter, candidate, parts);
+      const at = (choice.targetIds ?? []).filter((id) => id !== of.id).map(nameOf);
+      moves.push(
+        `${option.label}${at.length ? ` at ${at.join(", ")}` : ""}${why === "the best of what is left" ? "" : ` (${why})`}`,
+      );
+    }
+    return listed(of, moves);
+  });
+}
+
+/** The same for a game, from its replies so far. Never in the way of a reply: what goes wrong is logged, and nothing is said. */
+export async function narratedFoesText(
+  db: DB,
+  chatId: string,
+  meta: Record<string, unknown>,
+  replies: readonly string[],
+  live: RulesetLiveStates | null,
+): Promise<string> {
+  const fight = narratedFightNow(replies);
+  if (!fight) return "";
+  try {
+    const [bestiary, sheets] = [await gameRulesetBestiary(meta), await loadGameRulesetSheetContext(db, chatId)];
+    if (!bestiary?.creatures.length || !sheets) return "";
+    const { definition, packageId } = bestiary;
+    const away = new Set((sheets.away ?? []).map(nameKey));
+    const cards = sheets.cards.filter((card) => !away.has(nameKey(card.name)));
+    const lists = new Set(cards.flatMap((card) => rulesetCatalogIdsForBuild(definition, card.build)));
+    return narratedFoesPromptText(
+      narratedFoesLikely(fight, {
+        definition,
+        cards,
+        rawCards: activeGamePartyCards(meta),
+        playerName: sheets.playerName,
+        live,
+        partyCatalogs: definition.combat
+          ? await loadFightCatalogs(packageId, definition, (catalog) => lists.has(catalog.id))
+          : {},
+        bestiary: definition.combat ? await loadBestiary(packageId, definition, new Set()) : {},
+        creatures: bestiary.creatures,
+        difficulty: normalizeGameDifficulty((meta.gameSetupConfig as { difficulty?: unknown } | undefined)?.difficulty),
+      }),
+    );
+  } catch (error) {
+    logger.warn(error, "[game/narrated] chatId=%s: the foes' likely actions could not be worked out", chatId);
+    return "";
+  }
+}
+
+/** The block of the Game Master's prompt. Empty with nothing to say. */
+export function narratedFoesPromptText(likely: readonly Likely[]): string {
+  if (!likely.length) return "";
+  return [
+    "WHAT THE FOES ARE LIKELY TO DO NEXT (the Engine's own tactics, read from their moves, their wounds and the party's sheets; the likeliest first):",
+    ...likely.map(
+      (one) =>
+        `- ${one.count && one.count > 1 ? `each of the ${one.count} ${one.name}` : one.name}${
+          one.creature.toLowerCase() === one.name.toLowerCase() ? "" : ` (${one.creature})`
+        }: ${one.moves.map((move, at) => `${at + 1}. ${move}`).join("; ")}.`,
+    ),
+    "Have each foe that can still fight do one of these in this reply, or something else where the story gives it a better reason. Several of a kind need not all do the same. Tell it as part of the scene, never as a list or in these words.",
+  ].join("\n");
+}

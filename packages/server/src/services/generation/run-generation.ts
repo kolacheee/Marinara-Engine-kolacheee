@@ -1,5 +1,6 @@
 // One generation from the request to its last event (#10605): the chat's checks, the prompt, the agents, the reply
 // and the work after it. routes/generate.routes.ts registers the routes and passes in the registries it shares.
+import { narratedFoesText } from "../game/narrated-foes.service.js";
 import {
   wakenMarinaraParty,
   applyMarinaraMendTags,
@@ -6815,6 +6816,14 @@ export function createGenerationRunner(
               said: (await promptRepliesAll()).player ?? "",
             }),
           );
+          if (gmCtx.combatStyle === "narrated" && chatMeta.gameRuleset)
+            gmCtx.foesLikely = await narratedFoesText(
+              db,
+              input.chatId,
+              chatMeta,
+              (await promptRepliesAll()).all,
+              parseStoredRulesetLive((await turnStartRulesetSnapshot())?.rulesetLive),
+            );
           gmCtx.calendar = await gameCalendarNotes(db, input.chatId, chatMeta);
           const gmReminderArgs: Parameters<typeof buildGmFormatReminder>[0] = {
             sceneState: buildGmSceneState(gmCtx),
@@ -6826,6 +6835,7 @@ export function createGenerationRunner(
             turnNumber: gameTurnNumber,
             gameActiveState: gameActiveState as import("@marinara-engine/shared").GameActiveState,
             combatStyle: gmCtx.combatStyle,
+            ...(gmCtx.foesLikely ? { foesLikely: gmCtx.foesLikely } : {}),
             sessionNumber,
             gameTime,
             map: gameMap,
