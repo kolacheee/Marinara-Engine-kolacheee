@@ -1001,6 +1001,15 @@ A feature's `recovers` can name a rest in `atRest` (Capability API 1.789): as th
 
 What a bare restore may give back. A Game Master's `[sheet: op="restore"]` of a pool that only a rest gives back (a pool one of the ruleset's `rests` gives back, other than health, unless a rest gives it back only by a fixed `by: {"const": N}`, which reads as a point the story hands out too) applies only in a reply where that character takes a rest that gives it back. Otherwise, when their sheet holds exactly one entry whose `recovers` (1.410) names the pool's group, and that entry's `atRest` (1.789), if it has one, is a rest they take in the same reply, the restore is taken as that entry's use with `recover` set to the pool and amount, paying its counter row like any use (refused when it is spent); else it is refused as `rest-only`. Item uses, rests and an entry's own use give pools back as usual.
 
+### Declaring actions before anybody acts
+
+`"declares": true` in `combat.initiative` (Capability API 1.896) splits each round in two. First everybody declares an action, starting with the lowest initiative, so faster fighters know what slower ones are about to do. Then the turns play out in initiative order, and each fighter does what they declared.
+
+- Declaring costs nothing and rolls nothing. Costs are paid and dice are rolled on the fighter's turn.
+- If a declared action is no longer possible, for example because its target is down, the fighter chooses another action on their turn.
+- A fighter who gives up their action to defend (`defend.abort`) also gives up what they declared.
+- Fights on a Tactical board ignore this option, because a fighter's position changes what they can do.
+
 ### Giving up an action to defend, and losing control
 
 Both need Capability API 1.895 and a sheet for whoever rolls.

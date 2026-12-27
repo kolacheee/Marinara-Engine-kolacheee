@@ -22,7 +22,6 @@ import {
   normalizeGameInventoryStacks,
   rulesetFightItemChanges,
   rulesetCarriedLeft,
-  currentRulesetActor,
   rulesetCombatStanding,
   rulesetIdeaAction,
   rulesetTakeIdea,
@@ -112,6 +111,9 @@ import {
   releaseRulesetHeldGround,
   rulesetController,
   rulesetBeginFight,
+  rulesetDeclareTurns,
+  rulesetMenuEncounter,
+  rulesetTurnActor,
   rulesetCommandRefusal,
   rulesetCompanionIds,
   rulesetDeployers,
@@ -1757,6 +1759,7 @@ export function createCombatDirectorSessions(
           // A party the Engine plays all of has nobody for the player to set down.
           if (built.fight.deploy && rulesetDeployers(state, built.fight).length === 0)
             sheetsChanged = rulesetBeginFight(definition, state, built.fight) || sheetsChanged;
+          rulesetDeclareTurns(definition, state, built.fight);
           syncRulesetCombatants(definition, state);
           state.stage = rulesetDirectorStage(state);
           session = { definition, packageId: resolved.packageId };
@@ -1910,7 +1913,7 @@ export function createCombatDirectorSessions(
   /** Why a fighter can try nothing of their own now, or null where they can. */
   const ideaRefusal = (s: CombatDirectorState, unitId: string) => {
     const fight = s.rulesetFight;
-    const actor = fight && currentRulesetActor(fight.encounter);
+    const actor = fight && rulesetTurnActor(fight);
     const theirs =
       !!fight &&
       !!actor &&
@@ -2052,7 +2055,7 @@ export function createCombatDirectorSessions(
               (!state.rulesetFight ||
                 state.window ||
                 state.rulesetFight.encounter.window ||
-                currentRulesetActor(state.rulesetFight.encounter)?.id !== input.command.unitId)) ||
+                rulesetTurnActor(state.rulesetFight)?.id !== input.command.unitId)) ||
             !Object.values(state.rulesetFight?.players ?? {}).some(
               (player) => !player.host && player.participantId === commander.participantId,
             ))
@@ -2154,7 +2157,7 @@ export function createCombatDirectorSessions(
         // it spends is kept for the next story turn once the fight has taken it.
         const storyUse =
           ruleset && input.command.type === "ruleset" && state.rulesetFight
-            ? storyUseOfOption(ruleset, state.rulesetFight.encounter, input.command.optionId)
+            ? storyUseOfOption(ruleset, rulesetMenuEncounter(ruleset, state.rulesetFight), input.command.optionId)
             : null;
         let storySpend: Awaited<ReturnType<typeof checkStoryItemUse>> | null = null;
         if (storyUse) {

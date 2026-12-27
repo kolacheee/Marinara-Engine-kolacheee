@@ -123,6 +123,8 @@ import {
   rulesetInnateSlotsLeft,
   rulesetUsesKey,
   rulesetCombatRoller,
+  rulesetDeclaringEncounter,
+  type RulesetDeclaredPart,
   rulesetCombatStanding,
   rulesetHiddenFrom,
   rulesetStandardName,
@@ -340,7 +342,15 @@ export interface RulesetFightState {
     defended: boolean;
     /** Whether it has struck up close this turn, and may get out again after. */
     struckClose?: boolean;
-  }; /** What the fight looked like when a round last began, and how many rounds in a row it has looked
+  }; /** Actions declared before anybody acts (1.896), for the round they were declared in: who is still to be asked,
+   *  what the one asked has settled on so far, and what each will do when their turn comes. */
+  declares?: {
+    round: number;
+    waiting: string[];
+    so?: { choices: RulesetCombatChoice[]; parts: RulesetDeclaredPart[]; actor: RulesetCombatant };
+    made: Record<string, { choices: RulesetCombatChoice[]; parts: RulesetDeclaredPart[] }>;
+  };
+  /** What the fight looked like when a round last began, and how many rounds in a row it has looked
    *  just the same: a fight nothing can change any more is called off. */
   stall?: { key: string; round: number; rounds: number; seq: number };
   /** Before the first turn, while the player sets their own down: the cells
@@ -598,7 +608,9 @@ export function rulesetDirectorStage(state: CombatDirectorState): CombatDirector
   // asking rather than whoever is on turn. Reading only the turn here would leave a client whose
   // own party member is being asked seeing an opponent's turn and sending `continue` at it.
   const asked = fight.encounter.window?.waiting[0];
-  const waiting = asked ? rulesetCombatant(fight.encounter, asked) : currentRulesetActor(fight.encounter);
+  const waiting = asked ? rulesetCombatant(fight.encounter, asked) : rulesetTurnActor(fight);
+  // What they declared is played out for them.
+  if (!asked && waiting && declaredTurn(fight, waiting.id)) return "select";
   return waiting && rulesetController(state, fight, waiting) === "manual" ? "action" : "select";
 }
 
@@ -631,6 +643,7 @@ function settled(definition: RulesetDefinition, state: CombatDirectorState): Rul
       closeWindow(state);
     }
   }
+  if (fight) rulesetDeclareTurns(definition, state, fight);
   combatDirectorView(state);
   if (state.outcome) {
     state.window = undefined;
@@ -2940,7 +2953,7 @@ export function rulesetCommandUnit(
 ): string | null {
   switch (command.type) {
     case "ruleset":
-      return fight.encounter.window?.waiting[0] ?? currentRulesetActor(fight.encounter)?.id ?? null;
+      return fight.encounter.window?.waiting[0] ?? rulesetTurnActor(fight)?.id ?? null;
     case "choose":
       return state.window?.actorId ?? null;
     case "deploy":
@@ -3942,8 +3955,11 @@ function rulesetViewOf(
   const partyIds = fight.encounter.combatants.filter((one) => one.side === "party").map((one) => one.id);
   const encounter = fight.encounter;
   const praying = rulesetPraying(fight);
-  const actor = currentRulesetActor(encounter);
-  const controller = rulesetController(state, fight, actor);
+  // Whoever is asked what they will do this round chooses from the menu their turn will have.
+  const declaring = rulesetDeclarer(fight);
+  const acting = rulesetMenuEncounter(definition, fight);
+  const actor = currentRulesetActor(acting);
+  const controller = actor && declaredTurn(fight, actor.id) ? "ai" : rulesetController(state, fight, actor);
   const over = !!state.outcome || rulesetEncounterOutcome(encounter) !== "ongoing";
   const asking = encounter.window?.waiting[0];
   const held =
@@ -3978,6 +3994,8 @@ function rulesetViewOf(
       return refusedBy.length > 0 ? { yieldRefusedBy: refusedBy.slice(0, 8) } : {};
     })(),
     order: [...encounter.order],
+    ...(declaring && !over ? { declaring: true as const } : {}),
+    ...(declaredShown(fight) && !over ? { declared: declaredShown(fight) } : {}),
     ...(grid && distance
       ? {
           grid: {
@@ -4043,8 +4061,8 @@ function rulesetViewOf(
         }
       : {}),
     ...(callouts.length ? { callouts } : {}),
-    combatants: encounter.combatants.map((combatant) =>
-      projectCombatant(definition, combatant, encounter, actor && !over ? actor : undefined, praying),
+    combatants: acting.combatants.map((combatant) =>
+      projectCombatant(definition, combatant, acting, actor && !over ? actor : undefined, praying),
     ),
     // The areas spells left standing (1.172), drawn on the board and listed beside it.
     ...(rulesetZonesShown(encounter).length > 0 ? { zones: rulesetZonesShown(encounter) } : {}),
@@ -4113,7 +4131,7 @@ function rulesetViewOf(
             : {}),
         }
       : actor && !over && controller === "manual" && !state.window && theirs(actor.id)
-        ? { options: rulesetMenu(definition, encounter, actor.id) }
+        ? { options: rulesetMenu(definition, acting, actor.id) }
         : {}),
     ...(rulesetCombatIsSymbol(definition.combat) ? { spends: { choose: !!fight.chooseSpends } } : {}),
     events: fight.events.map((entry) => ({ seq: entry.seq, event: entry.event })),
@@ -10813,6 +10831,146 @@ function advanceTurn(definition: RulesetDefinition, state: CombatDirectorState, 
  * for anybody. With nothing to do at all, it closes the distance instead, and takes the ruleset's
  * own sprint first when the ruleset has one.
  */
+/** Who is asked what they will do this round, before anybody acts (1.896). */
+function rulesetDeclarer(fight: RulesetFightState): RulesetCombatant | undefined {
+  const declares = fight.declares;
+  return declares?.round === fight.encounter.round && declares.waiting[0]
+    ? rulesetCombatant(fight.encounter, declares.waiting[0])
+    : undefined;
+}
+
+/** Whose choice the fight waits for outside a window: whoever is declaring (1.896), else whoever is on turn. */
+export function rulesetTurnActor(fight: RulesetFightState): RulesetCombatant | undefined {
+  return rulesetDeclarer(fight) ?? currentRulesetActor(fight.encounter);
+}
+
+/** The fight a menu is read from: as it stands, or as it will on the turn of whoever is declaring (1.896). */
+export function rulesetMenuEncounter(definition: RulesetDefinition, fight: RulesetFightState): RulesetEncounterState {
+  const declarer = rulesetDeclarer(fight);
+  return declarer && !fight.encounter.window
+    ? rulesetDeclaringEncounter(definition, fight.encounter, declarer.id, fight.declares?.so?.actor)
+    : fight.encounter;
+}
+
+/** What somebody declared for this round and has not done yet, once everybody has declared. */
+function declaredTurn(fight: RulesetFightState, actorId: string) {
+  const declares = fight.declares;
+  return declares?.round === fight.encounter.round && declares.waiting.length === 0
+    ? declares.made[actorId]
+    : undefined;
+}
+
+function declaredShown(fight: RulesetFightState): Record<string, RulesetDeclaredPart[]> | undefined {
+  if (fight.declares?.round !== fight.encounter.round) return undefined;
+  const made = Object.entries(fight.declares.made).filter(([, one]) => one.parts.length > 0);
+  return made.length ? Object.fromEntries(made.map(([id, one]) => [id, one.parts])) : undefined;
+}
+
+/** A choice in the words the log gives it. */
+function declaredPart(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  choice: RulesetCombatChoice,
+): RulesetDeclaredPart {
+  const label =
+    rulesetCombatOptions(definition, encounter, choice.actorId).find((option) => option.id === choice.optionId)
+      ?.label ?? "";
+  return { label, targetIds: [...choice.targetIds] };
+}
+
+function declareTurn(
+  fight: RulesetFightState,
+  actorId: string,
+  choices: RulesetCombatChoice[],
+  parts: RulesetDeclaredPart[],
+): void {
+  const declares = fight.declares!;
+  declares.made[actorId] = { choices, parts };
+  declares.waiting = declares.waiting.filter((id) => id !== actorId);
+  delete declares.so;
+  record(fight, [{ type: "declares", actorId, parts }]);
+}
+
+/**
+ * The round's declarations (1.896), the slowest first: everybody the Engine plays says what they will do, until
+ * a player or the Game Master has to be asked. Nothing is spent or rolled; that waits for the turn itself.
+ */
+export function rulesetDeclareTurns(
+  definition: RulesetDefinition,
+  state: CombatDirectorState,
+  fight: RulesetFightState,
+): void {
+  const { encounter } = fight;
+  if (!definition.combat?.initiative.declares || encounter.board?.grid) return;
+  if (fight.deploy || state.outcome || encounter.window || rulesetEncounterOutcome(encounter) !== "ongoing") return;
+  if (fight.declares?.round !== encounter.round)
+    fight.declares = {
+      round: encounter.round,
+      waiting: [...new Set(encounter.order.slice(encounter.turn))].reverse(),
+      made: {},
+    };
+  const declares = fight.declares;
+  while (declares.waiting.length > 0) {
+    const actorId = declares.waiting[0]!;
+    const combatant = rulesetCombatant(encounter, actorId);
+    const preview = rulesetMenuEncounter(definition, fight);
+    const able =
+      !!combatant &&
+      !combatant.defeated &&
+      !combatant.surprised &&
+      rulesetCombatStanding(combatant) &&
+      rulesetCombatOptions(definition, preview, actorId).some((option) => option.kind !== "end-turn");
+    if (!able) {
+      declares.waiting.shift();
+      delete declares.so;
+      continue;
+    }
+    const controller = rulesetController(state, fight, combatant);
+    if (controller === "manual") return;
+    if (controller === "gm") {
+      if (state.window || openRulesetWindow(definition, state, { ...fight, encounter: preview }, actorId)) return;
+    }
+    const ranked = pickRulesetRanked(definition, state, preview, actorId);
+    const choice = ranked?.candidate.action.choice;
+    if (!ranked || !choice || ranked.candidate.action.option.kind === "end-turn") {
+      declares.waiting.shift();
+      continue;
+    }
+    declareTurn(fight, actorId, [choice], [declaredPart(definition, preview, choice)]);
+    recordReasons(fight, actorId, rulesetPickReasons(ranked.candidate, ranked.parts, undefined, preview, definition));
+  }
+}
+
+/** Carries out what somebody declared (1.896), as far as it can still be done. True while it held to the end. */
+function playDeclared(
+  definition: RulesetDefinition,
+  state: CombatDirectorState,
+  fight: RulesetFightState,
+  actorId: string,
+): boolean {
+  const declared = declaredTurn(fight, actorId);
+  if (!declared) return true;
+  const actor = rulesetCombatant(fight.encounter, actorId);
+  // Given up to defend: there is nothing left of it, and nothing to choose instead.
+  if (actor?.flags.aborted === fight.encounter.round) declared.choices = [];
+  while (declared.choices.length > 0) {
+    if (fight.encounter.window || currentRulesetActor(fight.encounter)?.id !== actorId) return true;
+    if (rulesetEncounterOutcome(fight.encounter) !== "ongoing") return true;
+    const choice = declared.choices.shift()!;
+    const part = declared.parts.shift();
+    const targets = choice.targetIds.flatMap((id) => rulesetCombatant(fight.encounter, id) ?? []);
+    const gone = targets.length > 0 && targets.every((one) => one.side !== actor?.side && !rulesetCombatStanding(one));
+    if (gone || applyChoice(definition, state, fight, choice).refused) {
+      delete fight.declares!.made[actorId];
+      if (rulesetCombatOptions(definition, fight.encounter, actorId).some((option) => option.kind !== "end-turn"))
+        record(fight, [{ type: "declaredLost", actorId, label: part?.label ?? "" }]);
+      return false;
+    }
+  }
+  if (!fight.encounter.window) delete fight.declares!.made[actorId];
+  return true;
+}
+
 function playRulesetTurn(
   definition: RulesetDefinition,
   state: CombatDirectorState,
@@ -10966,6 +11124,8 @@ function playRulesetTurn(
       ...(struckClose ? { struckClose } : {}),
     };
   };
+  // What it declared before anybody acted (1.896) comes first; what is left of its turn is picked as usual.
+  playDeclared(definition, state, fight, actorId);
   // What it picked and could not carry out this turn: it picks again without it, rather than ending a
   // turn it did nothing with (two turns of nothing, with no reason).
   const tried = new Set<string>();
@@ -12657,7 +12817,8 @@ function runRulesetCommand(
     return settled(definition, state);
   }
 
-  const actor = currentRulesetActor(fight.encounter);
+  const declarer = rulesetDeclarer(fight);
+  const actor = declarer ?? currentRulesetActor(fight.encounter);
   if (!actor) return refuse("It is nobody's turn right now.", "ruleset_combat_unknown-actor");
   const controller = rulesetController(state, fight, actor);
 
@@ -12688,6 +12849,8 @@ function runRulesetCommand(
       return refuse("This character isn't carrying that, so they can't draw it.", "ruleset_combat_not_carried");
     }
     record(fight, [drawn.event]);
+    // What is in hand changes what can be declared, so the declaration starts over.
+    if (declarer) delete fight.declares!.so;
     syncRulesetCombatants(definition, state);
     return settled(definition, state);
   }
@@ -12707,7 +12870,7 @@ function runRulesetCommand(
         "ruleset_combat_not-your-turn",
       );
     }
-    const step = applyChoice(definition, state, fight, {
+    const choice: RulesetCombatChoice = {
       actorId: acting.id,
       optionId: command.optionId,
       targetIds: command.targetIds,
@@ -12734,7 +12897,35 @@ function runRulesetCommand(
       ...(command.alters?.length ? { alters: command.alters } : {}),
       ...(command.spares ? { spares: command.spares } : {}),
       ...(command.heightens ? { heightens: command.heightens } : {}),
-    });
+    };
+    if (declarer && !held) {
+      const so = fight.declares!.so;
+      const preview = rulesetMenuEncounter(definition, fight);
+      const over = rulesetCombatOptions(definition, preview, acting.id).find((option) => option.id === choice.optionId);
+      if (over?.kind === "end-turn") {
+        declareTurn(fight, acting.id, so?.choices ?? [], so?.parts ?? []);
+        return settled(definition, state);
+      }
+      // Tried on a copy: what it would spend counts against the rest of the turn, and nothing is rolled for real.
+      const tried = applyRulesetCombatChoice(definition, preview, choice, rollerFor(fight));
+      const refused = tried.events.find((event) => event.type === "refused");
+      if (refused?.type === "refused")
+        return refuse(rulesetRefusalMessage(refused.reason), `ruleset_combat_${refused.reason}`);
+      const choices = [...(so?.choices ?? []), choice];
+      const parts = [...(so?.parts ?? []), declaredPart(definition, preview, choice)];
+      fight.declares!.so = { choices, parts, actor: rulesetCombatant(tried.state, acting.id)! };
+      // Nothing left to spend: the declaration is complete.
+      if (
+        rulesetCombatOptions(definition, rulesetMenuEncounter(definition, fight), acting.id).every(
+          (option) => option.kind === "end-turn" || !option.budget,
+        )
+      )
+        declareTurn(fight, acting.id, choices, parts);
+      return settled(definition, state);
+    }
+    if (!held && declaredTurn(fight, acting.id))
+      return refuse("This character is about to do what they declared.", "ruleset_combat_not-your-turn");
+    const step = applyChoice(definition, state, fight, choice);
     if (step.refused && step.refused.type === "refused") {
       return refuse(rulesetRefusalMessage(step.refused.reason), `ruleset_combat_${step.refused.reason}`);
     }
@@ -12809,6 +13000,25 @@ function runRulesetCommand(
       }
       recordReasons(fight, actorId, gmPick);
       answerRulesetWindows(definition, state, fight);
+      return settled(definition, state);
+    }
+    // Said for later, before anybody acts (1.896): nothing usable leaves the Engine's own pick to stand for it.
+    if (declarer?.id === actorId) {
+      const preview = rulesetMenuEncounter(definition, fight);
+      const said: RulesetCombatChoice | null = chosen
+        ? {
+            actorId,
+            optionId: chosen.optionId ?? "end-turn",
+            targetIds: [...(chosen.targetIds ?? [])],
+            ...(chosen.payWith !== undefined ? { payWith: chosen.payWith } : {}),
+            ...(chosen.style !== undefined ? { style: chosen.style } : {}),
+            ...(chosen.mode !== undefined ? { mode: chosen.mode } : {}),
+            ...(chosen.alters?.length ? { alters: [...chosen.alters] } : {}),
+          }
+        : (pickRulesetChoice(definition, state, preview, actorId)?.choice ?? null);
+      if (!said || said.optionId === "end-turn") declareTurn(fight, actorId, [], []);
+      else declareTurn(fight, actorId, [said], [declaredPart(definition, preview, said)]);
+      recordReasons(fight, actorId, gmPick);
       return settled(definition, state);
     }
     // A pick that walks onto somebody now (the board moved under the question) is the local
@@ -12888,6 +13098,21 @@ function runRulesetCommand(
   if (fight.encounter.window) {
     answerRulesetWindows(definition, state, fight);
     // Still standing means it is somebody's own to answer, and no amount of asking again moves it.
+    return settled(definition, state);
+  }
+  // Everybody declares before anybody acts: the next one is asked as the command settles.
+  if (declarer) return settled(definition, state);
+  if (controller !== "ai" && declaredTurn(fight, actor.id)) {
+    const held = playDeclared(definition, state, fight, actor.id);
+    if (controller === "gm") continueBossTurn(definition, state, fight, actor.id);
+    // A player whose action became impossible chooses again; otherwise the turn is over with it.
+    else if (currentRulesetActor(fight.encounter)?.id === actor.id && !fight.encounter.window) {
+      if (
+        held ||
+        rulesetCombatOptions(definition, fight.encounter, actor.id).every((option) => option.kind === "end-turn")
+      )
+        advanceTurn(definition, state, fight);
+    }
     return settled(definition, state);
   }
   if (controller === "manual") return settled(definition, state);

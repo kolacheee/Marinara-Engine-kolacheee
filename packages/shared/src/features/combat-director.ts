@@ -13,6 +13,7 @@ import type {
   RulesetCombatEvent,
   RulesetCombatOption,
   RulesetCombatSide,
+  RulesetDeclaredPart,
   RulesetEncounterSummary,
   RulesetUnansweredBecause,
 } from "./ruleset-combat/types.js";
@@ -482,6 +483,10 @@ export interface DirectedRulesetView {
    *  honourable now (a captain turned methodical once bloodied). */
   yieldRefusedBy?: string[];
   order: string[];
+  /** Everybody is saying what they will do this round, before anybody acts (1.896): `actorId` is asked now. */
+  declaring?: true;
+  /** What each has declared for this round and has not done yet (1.896), by combatant id. */
+  declared?: Record<string, RulesetDeclaredPart[]>;
   /** The party member the player plays as their own character; the others may be the Engine's. */
   lead?: string;
   /** A shared room's fight: the room player whose own character each party member is,

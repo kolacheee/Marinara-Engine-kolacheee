@@ -88,6 +88,11 @@ export function RulesetWho({
       <Portrait one={actor} rulesetId={view.ruleset.id} units={units} />
       <div className="gm-rulewho__name">
         <h3>{actor.name}</h3>
+        {view.declaring && !view.window && (
+          <p className="gm-muted" data-game-section="ruleset-declaring">
+            {t("game.combat.ruleset.screen.declareHint")}
+          </p>
+        )}
         <Meter
           label={t("game.combat.ruleset.screen.health")}
           value={actor.health.value}

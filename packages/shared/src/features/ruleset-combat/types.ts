@@ -3927,6 +3927,10 @@ export type RulesetCombatEvent =
   | { type: "tookAim"; actorId: string; targetId: string; sourceId: string; label: string }
   /** Gave up this round's action to defend (1.895), attacked before their turn. */
   | { type: "aborted"; actorId: string; sourceId: string; label: string }
+  /** What somebody will do this round, said before anybody acts (1.896). Empty `parts`: nothing. */
+  | { type: "declares"; actorId: string; parts: RulesetDeclaredPart[] }
+  /** What they declared (1.896) can no longer be done, so they choose again. */
+  | { type: "declaredLost"; actorId: string; label: string }
   /** The die its holder's `blinks` rolled as their turn ended (1.506), and whether they vanished. */
   | { type: "blink"; actorId: string; label: string; roll: number; needed: number; vanished: boolean }
   /** An attack on somebody with duplicates (1.505): whether the die turned it onto one, and `lost`
@@ -4995,6 +4999,11 @@ export interface RulesetCombatOption {
   };
 }
 
+/** One thing somebody declared for their turn (1.896), and whom it is pointed at. */
+export interface RulesetDeclaredPart {
+  label: string;
+  targetIds: string[];
+}
 export interface RulesetCombatChoice {
   actorId: string;
   optionId: string;

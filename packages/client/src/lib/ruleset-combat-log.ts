@@ -28,6 +28,20 @@ import { rulesetDistanceText } from "./ruleset-combat-board";
 import { rulesetConditionName } from "./ruleset-condition-name";
 
 /** Everything a line needs to name something the ruleset named. Built once per render. */
+/** What somebody declared for their turn (1.896), in a few words: "Claw → Bram, Dodge". */
+export function rulesetDeclaredText(
+  parts: ReadonlyArray<{ label: string; targetIds: readonly string[] }>,
+  nameOf: (id: string) => string,
+): string {
+  return parts
+    .map(({ label, targetIds }) => {
+      const shown = label.charAt(0).toLocaleUpperCase() + label.slice(1);
+      const targets = targetIds.map(nameOf).filter(Boolean).join(" + ");
+      return targets ? `${shown} → ${targets}` : shown;
+    })
+    .join(", ");
+}
+
 export interface RulesetCombatNames {
   /** A combatant by id, or an empty string for an id the fight does not hold. */
   combatant: (id?: string) => string;
@@ -1782,6 +1796,13 @@ export function rulesetCombatEventLine(
         needed: event.needed,
         conditions: event.conditions.map((one) => names.condition(one)).join(", "),
       });
+    case "declares": {
+      const actor = names.combatant(event.actorId);
+      if (event.parts.length === 0) return key("declaresNothing", { actor });
+      return key("declares", { actor, plan: rulesetDeclaredText(event.parts, names.combatant) });
+    }
+    case "declaredLost":
+      return key("declaredLost", { actor: names.combatant(event.actorId), label: event.label });
     case "aborted":
       return key("aborted", {
         actor: names.combatant(event.actorId),

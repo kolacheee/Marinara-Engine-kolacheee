@@ -12,6 +12,7 @@ import type { DB } from "../../db/connection.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { askCombatModel } from "./combat-boss.service.js";
 import type { CombatDirectorState } from "./combat-director.service.js";
+import { rulesetMenuEncounter } from "./ruleset-combat-director.service.js";
 
 export type CombatIdeaAnswer = RulesetIdeaAnswer & { no?: unknown };
 
@@ -23,7 +24,7 @@ export function buildCombatIdeaPrompt(
   words: string,
   scene: string,
 ) {
-  const encounter = state.rulesetFight!.encounter;
+  const encounter = rulesetMenuEncounter(definition, state.rulesetFight!);
   const actor = currentRulesetActor(encounter)!;
   const parts = rulesetIdeaParts(definition, actor, encounter);
   const checked = parts.checks.length > 0;

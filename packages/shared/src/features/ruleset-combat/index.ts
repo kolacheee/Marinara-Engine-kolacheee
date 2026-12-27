@@ -453,4 +453,5 @@ export {
 } from "./resolve.js";
 export * from "./notes.js";
 export * from "./idea.js";
+export * from "./declare.js";
 export * from "./in-hand.js";

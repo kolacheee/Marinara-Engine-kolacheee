@@ -1922,7 +1922,8 @@ const capabilityPackageManifestBaseSchema = z
 //        `inPhase` whether it is one of before or after. No permission.
 // 1.895: `combat.pool.defend.abort` lets whoever is attacked before their turn give up the round's action to defend, and
 // `combat.provoked` throws against what takes a character over in a fight.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 895 } as const);
+// 1.896: `combat.initiative.declares` has everybody say what they will do before anybody acts, each round.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 896 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

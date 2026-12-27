@@ -21,7 +21,7 @@ import { RulesetSpendToggle } from "./RulesetSpendToggle";
 import { RulesetDyingValue } from "./RulesetDyingValue";
 import { ArtIcon } from "./ArtIcon";
 import { rulesetEffectPhrase } from "./RulesetItemPicker";
-import { rulesetCombatNames, type RulesetCombatNames } from "../../lib/ruleset-combat-log";
+import { rulesetCombatNames, rulesetDeclaredText, type RulesetCombatNames } from "../../lib/ruleset-combat-log";
 import { rulesetConditionName } from "../../lib/ruleset-condition-name";
 import { initialsOf } from "../../lib/tactical-board-look";
 import { rulesetHealthPercent } from "../../lib/ruleset-combat-board";
@@ -226,11 +226,17 @@ export function RulesetTurnOrder({
                   max: combatant.legendary.max,
                 })
               : "",
+            // What they said they will do this round and have not done yet (1.896).
+            view.declared?.[combatant.id] && !state
+              ? t("game.combat.ruleset.screen.declared", {
+                  plan: rulesetDeclaredText(view.declared[combatant.id]!, names.combatant),
+                })
+              : "",
             state ||
               (asked
                 ? t("game.combat.ruleset.screen.answering")
                 : onTurn
-                  ? t("game.combat.ruleset.screen.onTurn")
+                  ? t(view.declaring ? "game.combat.ruleset.screen.declaringNow" : "game.combat.ruleset.screen.onTurn")
                   : ""),
           ]
             .filter(Boolean)

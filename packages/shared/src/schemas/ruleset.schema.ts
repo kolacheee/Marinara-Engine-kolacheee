@@ -17337,6 +17337,10 @@ const combatObjectSchema = z
         /** Nothing is thrown: `modifier` is the number, and the order holds for the whole fight (Capability API
          *  1.885). GURPS's Basic Speed. */
         fixed: z.literal(true).optional(),
+        /** As each round begins everybody says what they will do, the slowest first, and then the turns play
+         *  out in initiative order (Capability API 1.896). Whoever finds that their action has become impossible
+         *  chooses again on their turn. Fights on a board ignore it. The World of Darkness's declaration. */
+        declares: z.literal(true).optional(),
         /** The number is kept and moved by attacks rather than thrown again, and the order follows it
          *  as each round begins. `dice-pool` fights only. */
         resource: combatInitiativeResourceSchema.optional(),

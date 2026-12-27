@@ -1921,7 +1921,11 @@ export function RulesetCombatMenu({
               <li className="is-end">
                 <button type="button" disabled={busy} onClick={endTurn}>
                   <Hourglass size={22} aria-hidden="true" />
-                  <span>{t("game.combat.ruleset.menu.endTurn")}</span>
+                  <span>
+                    {t(
+                      view.declaring ? "game.combat.ruleset.menu.finishDeclaring" : "game.combat.ruleset.menu.endTurn",
+                    )}
+                  </span>
                   <Key name="Space" />
                 </button>
               </li>
