@@ -232,6 +232,9 @@ assert.equal(kindTold("The Copper Kettle", "[ambient: rain on shutters, low tave
   assert.deepEqual(peopleTold(`${say("Bram")}[place: name="Greystane"]`, []), ["Bram"]);
 }
 
+// "Shoulder to shoulder" is no way to a place called "shoulder".
+assert.deepEqual(townTold("They come on.", "We step shoulder to shoulder and hold the doorway.").toward, []);
+
 // An inn whose name says no kind is gone into by its name, and its common room says it is an inn.
 {
   const told = townTold(

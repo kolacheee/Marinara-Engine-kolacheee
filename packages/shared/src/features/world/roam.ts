@@ -105,7 +105,7 @@ const cellOf = (grid: WorldRoamGrid, at: WorldPoint) => {
 /** The open country a place is told as, when the world lists none of its name: "The road to the Old Abbey", "Leaf-Fall
  *  camp in the deep wood". A street called a road is no such place. */
 const OUT_THERE =
-  /^(?:the |an? )?(?:[\w'’-]+ ){0,2}(?:road|track|trail|path|way) (?:to|toward|towards|into|through|out|north|south|east|west)\b|\b(?:woods?|forest|jungle|thicket|marsh|swamp|bog|fens?|moors?|heath|hills|foothills|mountains|dunes|desert|wastes?|wilds|wilderness|scrub|scrubland|brush|bush|outback|badlands|plains?|prairie|steppes?|savannah?|grasslands?|tundra|countryside)$/iu;
+  /^(?:the |an? )?(?:[\w'’-]+ ){0,2}(?:road|track|trail|path|way) (?:to|toward|towards|into|through|out|north|south|east|west)\b|\b(?:woods?|forest|jungle|thicket|marsh|swamp|bog|fens?|moors?|heath|hills|foothills|mountains|dunes|desert|wastes?|wilds|wilderness|scrub|scrubland|brush|bush|outback|badlands|plains?|prairie|steppes?|savannah?|grasslands?|tundra|countryside|barrows?(?: (?:mouth|door|field|downs))?|cave mouth|mine entrance)$/iu;
 /** What stands out in the land with no town round it: a farm, a mine, the mill on the River Road. */
 const OUT_SITE =
   /\b(?:farm|farmstead|farmhouse|homestead|ranch|mine|mines|quarry|camp|campsite|encampment|caves?|cavern|barrow|cairn|ford|crossroads|clearing|glade|grove|hollow|gorge|ravine|canyon|pass|riverbank|shore|battlefield|waystation|watchtower|outpost|lighthouse|milestone|ruins|standing stones)$|^(?:the |an? )?ruined |\b(?:on|along|off|beside|by) the (?:[\w'’-]+ ){0,2}(?:road|track|trail|highway)$/iu;

@@ -102,6 +102,24 @@ try {
     assert.ok(worldTrip(now, town.id, throat!.id)!.days > 0, `${id}: a trip leads there`);
     assert.equal(now.world.places.length, first.world.places.length + 1, "the rest of the world stands");
 
+    // Told of and gone to in one reply, the party stands at it, out of the town's streets.
+    assert.equal((await meta()).gameWorldAt ?? null, null, `${id}: only told of so far`);
+    await chats.patchMetadata(chat.id, { gameWorldView: "town" });
+    const gone = await tell(
+      `[place: name="The road to Cairn Hollin"] [map: found name="Cairn Hollin" kind="cave"] [place: name="Cairn Hollin" result="ok"]`,
+    );
+    const cairn = (await dungeons()).find((place) => place.name === "Cairn Hollin")!;
+    assert.equal((await meta()).gameWorldAt?.near, cairn.id, `${id}: it came to the cairn`);
+    assert.equal((await meta()).gameWorldView, "overworld");
+    // Named by its place tag alone, it is gone to as well.
+    await chats.patchMetadata(chat.id, { gameWorldView: "town" });
+    await createOverworld(db).overworldTripTold(chat.id, "The Pale Throat", 0.1);
+    assert.equal((await meta()).gameWorldAt?.near, throat!.id);
+    assert.equal((await meta()).gameWorldView, "overworld");
+    await chats.removeMessage(gone);
+    await keepStoryDungeons(db, { chatId: chat.id, messageId: gone, reply: "Nothing." });
+    await chats.patchMetadata(chat.id, { gameWorldAt: null });
+
     // One only noted as a fact of the world is told of too; an inn is not one.
     const noted = await tell(
       `[world: fact="place" name="Gallowmere Cairn" in="${town.name}" result="ok"] [world: fact="place" name="The Grey Goose" in="${town.name}" result="ok"]`,

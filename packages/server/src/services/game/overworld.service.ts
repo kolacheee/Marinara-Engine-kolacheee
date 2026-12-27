@@ -1554,7 +1554,19 @@ export function createOverworld(db: DB) {
     const world = await loadGameWorld(db, chatId, meta);
     if (!world) return;
     const land = worldLandNamed(world, placeName);
-    if (!land && worldPlaceByName(world.world, placeName)) return;
+    const known = land ? undefined : worldPlaceByName(world.world, placeName);
+    if (known) {
+      // A barrow or a mill the map lists lies outside every town: gone there by the story, the party stands at it, not in
+      // the streets or the spot in the fields it left (Sonnet Old-School playtest, 2026-12-27).
+      const roamed = meta.gameWorldAt as { near?: unknown } | null | undefined;
+      const away = !!roamed && roamed.near !== known.id;
+      if (worldIsSite(world, known.id) && !worldWalkFromMetadata(meta) && (away || meta.gameWorldView === "town"))
+        await createChatsStorage(db).patchMetadata(chatId, (fresh) => ({
+          gameWorldAt: fresh.gameWorldAt ? { ...known.at, near: known.id, place: known.name } : null,
+          gameWorldView: fresh.gameWorldView === "town" ? "overworld" : fresh.gameWorldView,
+        }));
+      return;
+    }
     const to = land ? undefined : worldRoadTo(world.world, road);
     const { here, walk, at, present } = await overworldPlace(chatId, meta, world);
     if (walk) return;

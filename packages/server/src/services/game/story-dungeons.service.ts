@@ -134,6 +134,10 @@ export async function keepStoryDungeons(
         place.rank !== undefined && Math.hypot(place.at.x - spot.x, place.at.y - spot.y) <= worldPlaceReach(place),
     );
   const inTown = !inWilds && (!!spot || partyPlace?.rank !== undefined);
+  // Told of and gone to in one reply, the party stands before it: "The road to Cairn Hollin", then its [place:] (Sonnet
+  // Old-School playtest, 2026-12-27: the card named the barrow, and the screen stayed in the town).
+  const cameTo = (name: string) => same(party?.told?.name ?? "", name);
+  let outside = false;
   for (const tag of tags) {
     if (tag.leave) continue;
     // One the world had hidden underground is where it always was.
@@ -157,7 +161,10 @@ export async function keepStoryDungeons(
     }
     const known = worldPlaceByName(world.world, tag.name);
     if (known) {
-      if (!tag.reveal && (known.dungeon || known.hold)) stands = { id: known.id, at: known.at };
+      if ((!tag.reveal || cameTo(tag.name)) && (known.dungeon || known.hold)) {
+        stands = { id: known.id, at: known.at };
+        outside ||= tag.reveal === true;
+      }
       continue;
     }
     const said = tag.reveal ? tag.found : undefined;
@@ -194,7 +201,10 @@ export async function keepStoryDungeons(
     if (!placed) continue;
     seen.push(at);
     if (size && arrived && same(tag.name, arrived.name)) reached = true;
-    if (!tag.reveal) stands = { id: placed.id, at };
+    if (!tag.reveal || (!size && cameTo(tag.name))) {
+      stands = { id: placed.id, at };
+      outside ||= tag.reveal === true;
+    }
   }
   if (!gone.size && dungeons === kept && !stands) return null;
 
@@ -212,6 +222,7 @@ export async function keepStoryDungeons(
       ...(stands && !party?.walk && party?.here !== stands.id
         ? { gameWorldAt: { ...stands.at, near: stands.id, place: party?.told?.name ?? null } }
         : {}),
+      ...(stands && outside && !party?.walk && fresh.gameWorldView === "town" ? { gameWorldView: "overworld" } : {}),
       // Told of, it shows on the map, though the party has not been there.
       ...(seen.length && typeof fresh.gameSeen === "string"
         ? { gameSeen: worldSeenMark(fresh.gameSeen, world.world.width, world.world.height, seen, 1) }

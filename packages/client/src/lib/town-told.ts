@@ -79,7 +79,13 @@ export function townTold(reply: string, asked: string): TownTold {
     })
     .join(" ");
   // "into town to a lunch counter" goes to the lunch counter
-  const going = [...done.replace(/\b(?:in)?to (?:the )?(?:town|city|village) (?=(?:in)?to )/giu, "").matchAll(GOING)]
+  // (nor is "we step shoulder to shoulder" a way to anywhere: Sonnet Old-School playtest, 2026-12-27)
+  const going = [
+    ...done
+      .replace(/\b(\p{L}+) (?:to|by) \1\b/giu, " ")
+      .replace(/\b(?:in)?to (?:the )?(?:town|city|village) (?=(?:in)?to )/giu, "")
+      .matchAll(GOING),
+  ]
     .at(-1)?.[1]
     ?.replace(/ (?:(?:my|your|him|her|them|our)sel(?:f|ves)|alone|together|first|again|now)$/iu, "");
   // "I go to a locksmith" is answered with the shop's name and its spot, and no place tag (Sonnet modern playtest,
