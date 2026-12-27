@@ -337,6 +337,7 @@ import {
   rulesetMultipleAttack,
   rulesetSplitPenalty,
   rulesetDefendRoll,
+  rulesetUnderDefense,
   rulesetIsPlaceless,
   rulesetPlacedAsReadied,
   rulesetPlacedFrom,
@@ -1167,6 +1168,7 @@ function applyDamage(
   if (type && standing.length > 0) igniteZones(ctx, [type], standing);
   let dealt = Math.max(0, Math.floor(input.amount));
   let adjust: "none" | "resist" | "vulnerable" | "immune" = "none";
+  let armored: { value: number; through: number; times?: number } | undefined;
   // The condition that halved it, where its own hide did not (Uncanny
   // Dodge read as plain "Resisted").
   let resistedBy: string | undefined;
@@ -1199,6 +1201,16 @@ function applyDamage(
     dealt = 0;
     adjust = "immune";
   } else {
+    // Armor first, where attacks are rolled at or under skill (1.893): what gets past it, multiplied for
+    // its kind, never below 1 once anything got through.
+    const armorRule = ctx.combat.attackRoll?.under ? ctx.combat.attackRoll.armor : undefined;
+    if (armorRule && type && !input.unblockable) {
+      const value = Math.max(0, target.soak?.all ?? 0);
+      const through = Math.max(0, dealt - value);
+      const times = ctx.combat.attackRoll?.wounds?.[type] ?? 1;
+      dealt = through > 0 ? Math.max(1, Math.floor(through * times)) : 0;
+      armored = { value, through, ...(times !== 1 ? { times } : {}) };
+    }
     const resistant =
       !input.ignoresResistance &&
       !input.unblockable &&
@@ -1349,6 +1361,7 @@ function applyDamage(
     ...(input.critical ? { critical: true } : {}),
     ...(input.pool ? { pool: input.pool } : {}),
     ...(input.floor !== undefined ? { floor: input.floor } : {}),
+    ...(armored ? { armor: armored } : {}),
   });
   if (sharer && passed > 0) {
     const shared = applyDamage(ctx, sharer.holder, {
@@ -11189,9 +11202,19 @@ function resolveContest(
     side.bonuses = [...(side.bonuses ?? []), ...added];
     side.total += bonusTotal(added);
   };
+  // Rolled at or under skill (1.893), both sides thrown: each side's margin is its number less what it
+  // rolled, and the actor wins by making it by more than the target did. Ties, and two failures, stand.
+  const under = !!ctx.combat.attackRoll?.under && !!theirs && !attacker.pool && !defender.pool;
+  const marginOf = (side: RulesetContestSide, total = side.total) => side.modifier * 2 - total;
   // Whether the actor's total, off this face, wins: its band's success where it reads four results.
   const meets = (total: number, face?: number) =>
-    bands ? bandAt(total, face).success : total > defender.total || (total === defender.total && actorTies);
+    under
+      ? marginOf(attacker, total) >= 0 &&
+        (marginOf(attacker, total) > marginOf(defender) ||
+          (marginOf(attacker, total) === marginOf(defender) && actorTies))
+      : bands
+        ? bandAt(total, face).success
+        : total > defender.total || (total === defender.total && actorTies);
   // Where it reads four results, what the actor falls short by is what its band needs, the natural
   // moving it included: a total that meets the number off the lowest face may still fail. The band
   // changes only where the measure reaches a band's floor, so those are the amounts tried.
@@ -11205,8 +11228,10 @@ function resolveContest(
     const tries = [0, ...reaches.filter((more) => more > 0)].sort((a, b) => a - b);
     return tries.find((more) => meets(attacker.total + more)) ?? Infinity;
   };
-  rescue(actor, attacker, actorShort());
-  if (theirs) rescue(target, defender, attacker.total - defender.total + (actorTies ? 1 : 0));
+  if (!under) {
+    rescue(actor, attacker, actorShort());
+    if (theirs) rescue(target, defender, attacker.total - defender.total + (actorTies ? 1 : 0));
+  }
   const actorWins = () => meets(attacker.total);
   // The winning side's check, as it is made, has dice taken off by the other side where that could
   // turn it (1.257): Cutting Words. A fixed number is nobody's roll.
@@ -11215,7 +11240,9 @@ function resolveContest(
     const by = lowerRoll(ctx, who, "checks", action.label, side.total, (most) => !still(side.total - most));
     side.total -= by;
   };
-  if (actorWins()) lowered(actor, attacker, (total) => meets(total));
+  if (under) {
+    // Nothing here turns a roll made at or under a number.
+  } else if (actorWins()) lowered(actor, attacker, (total) => meets(total));
   else if (theirs)
     lowered(target, defender, (total) => total > attacker.total || (total === attacker.total && !actorTies));
   let winner: "actor" | "target" = actorWins() ? "actor" : "target";
@@ -11232,7 +11259,9 @@ function resolveContest(
     side.total = total;
     return true;
   };
-  if (winner === "target" && asTwenty(actor, attacker, (total) => meets(total, kept.sides))) {
+  if (under) {
+    // A d20 counted as a 20 is no help to a roll made under a number.
+  } else if (winner === "target" && asTwenty(actor, attacker, (total) => meets(total, kept.sides))) {
     winner = "actor";
     // Its die counts as the highest face, natural and all.
     kept.face = kept.sides;
@@ -11267,6 +11296,7 @@ function resolveContest(
         ? { against: { kind: "recovery" as const } }
         : {}),
     ...(band ? { band: band.id } : {}),
+    ...(under ? { under: true as const } : {}),
     winner,
   });
   // Reaching in hurts, win or lose (1.407): the cube's acid on whoever pulls.
@@ -19370,8 +19400,10 @@ function resolveActionBodyIn(
         if (duplicate) guarded = { ...guarded, defense: duplicate.defense };
         const first = throwOwnDice(ctx, actor, "attacks", dice.count, dice.sides);
         const second = mode === "normal" ? null : throwOwnDice(ctx, actor, "attacks", dice.count, dice.sides);
+        // Rolled at or under skill (1.893), the lower of two is the better.
+        const under = ctx.combat.attackRoll!.under;
         const kept = second
-          ? mode === "advantage"
+          ? (mode === "advantage") !== !!under
             ? Math.max(sumOf(first), sumOf(second))
             : Math.min(sumOf(first), sumOf(second))
           : sumOf(first);
@@ -19404,8 +19436,8 @@ function resolveActionBodyIn(
         if (later) bonuses.push({ condition: "", multipleAttack: later.nth, value: later.value });
         const far = rulesetRangeStep(ctx.combat, ctx.state, actor, target, action);
         if (far) bonuses.push({ condition: "", rangeStep: far.step, value: far.value });
-        // Short of it, what is held back until then (1.249), never for a natural miss.
-        if (!(single && kept === 1 && naturals.min === "miss")) {
+        // Short of it, what is held back until then (1.249), never for a natural miss, nor at or under skill.
+        if (!under && !(single && kept === 1 && naturals.min === "miss")) {
           bonuses.push(
             ...rescueBonuses(
               ctx,
@@ -19435,11 +19467,21 @@ function resolveActionBodyIn(
         const rolledBand = bands
           ? rulesetOutcomeBand(bands, { face: kept, sides: dice.sides, total, against: guarded.defense })
           : undefined;
-        let outcome: "hit" | "miss" | "critical" = rolledBand
-          ? attackOutcomeOf(rolledBand)
-          : total >= guarded.defense
-            ? "hit"
-            : "miss";
+        // At or under skill (1.893): the skill and what adds to it is what the dice must not pass.
+        const skill = toHit + bonusTotal(bonuses);
+        let outcome: "hit" | "miss" | "critical" = under
+          ? kept >= under.fumble
+            ? "miss"
+            : kept <= under.critical
+              ? "critical"
+              : kept <= skill
+                ? "hit"
+                : "miss"
+          : rolledBand
+            ? attackOutcomeOf(rolledBand)
+            : total >= guarded.defense
+              ? "hit"
+              : "miss";
         // A critical range the attacker's sheet reads (1.81) widens a critical face down to it.
         const criticalFrom =
           naturals.max === "critical"
@@ -19477,6 +19519,18 @@ function resolveActionBodyIn(
           outcome = "hit";
         // The band named is the one the outcome settled in, where something above moved it.
         const band = bands && rolledBand ? bandMatching(bands, rolledBand, outcome) : undefined;
+        // A hit at or under skill that was no critical, turned aside by the target's own roll (1.893):
+        // its best defense for the blow and what adds to its defense, at or under.
+        const defending =
+          under && outcome === "hit" ? rulesetUnderDefense(ctx.definition, ctx.state, target, actor, action) : null;
+        let underAnswer: { label: string; dice: number; rolls: number[]; successes: number } | undefined;
+        if (defending) {
+          const against = defending.value + guarded.defense;
+          const rolls = throwOwnDice(ctx, target, "saves", dice.count, dice.sides);
+          const held = sumOf(rolls) < under!.fumble && (sumOf(rolls) <= under!.critical || sumOf(rolls) <= against);
+          underAnswer = { label: defending.label, dice: against, rolls, successes: held ? 1 : 0 };
+          if (held) outcome = "miss";
+        }
         ctx.events.push({
           type: "attack",
           actorId: actor.id,
@@ -19494,6 +19548,8 @@ function resolveActionBodyIn(
           ...(guarded.guards.length > 0 ? { guards: guarded.guards, unguarded: guarded.unguarded } : {}),
           outcome,
           ...(band ? { band: band.label } : {}),
+          ...(under ? { under: { skill } } : {}),
+          ...(underAnswer ? { answer: underAnswer } : {}),
         });
         // Help is spent by the attack it was given for, landed or not.
         spendHelp(actor, target);

@@ -99,10 +99,7 @@ export function rulesetMarkHexes(state: { board?: { grid?: TacticalGrid }; comba
 
 /** The steps from a cell in row `y` to each of its neighbours: eight on a square board, six on a hex
  *  one (1.893), where they depend on the row. */
-export function rulesetBoardSteps(
-  grid: TacticalGrid | undefined,
-  y: number,
-): ReadonlyArray<readonly [number, number]> {
+export function rulesetBoardSteps(grid: TacticalGrid | undefined, y: number): ReadonlyArray<readonly [number, number]> {
   return isHexGrid(grid) ? hexSteps(y) : STEPS;
 }
 
@@ -128,7 +125,8 @@ export function rulesetRays(
   grid: TacticalGrid | undefined,
   from: RulesetCombatCell,
 ): Array<(steps: number) => RulesetCombatCell> {
-  if (!isHexGrid(grid)) return STEPS.map(([dx, dy]) => (steps: number) => ({ x: from.x + dx * steps, y: from.y + dy * steps }));
+  if (!isHexGrid(grid))
+    return STEPS.map(([dx, dy]) => (steps: number) => ({ x: from.x + dx * steps, y: from.y + dy * steps }));
   return [0, 1, 2, 3, 4, 5].map((direction) => (steps: number) => {
     let at: RulesetCombatCell = { x: from.x, y: from.y };
     for (let step = 0; step < steps; step++) at = hexStep(at.x, at.y, direction);
@@ -803,7 +801,8 @@ export function rulesetAreaCells(
 ): RulesetCombatCell[] {
   const reach = Math.max(1, Math.round(size));
   // On hexes (1.893), each shape drawn the hex way.
-  if (isHexGrid(grid) && shape !== "wall") return hexAreaCells(shape, size === 0 ? 0 : reach, origin, toward, grid, width);
+  if (isHexGrid(grid) && shape !== "wall")
+    return hexAreaCells(shape, size === 0 ? 0 : reach, origin, toward, grid, width);
   // A burst of no size is only its own cell (1.702): a Sphere of Annihilation.
   if (shape === "burst") return burstCells(size === 0 ? 0 : reach, toward, grid);
   if (shape === "box") return boxCells(reach, origin, toward, grid);
@@ -872,7 +871,9 @@ function hexAreaCells(
     const across = (c.x - a.x) * -uy + (c.y - a.y) * ux;
     if (along <= 0.01) return false;
     const inside =
-      shape === "line" ? along <= reach + 0.01 && Math.abs(across) <= lineWidth / 2 : Math.abs(across) <= along * Math.tan(Math.PI / 6) + 0.01;
+      shape === "line"
+        ? along <= reach + 0.01 && Math.abs(across) <= lineWidth / 2
+        : Math.abs(across) <= along * Math.tan(Math.PI / 6) + 0.01;
     return inside && open(cell, origin);
   });
 }
@@ -1403,7 +1404,7 @@ export function rulesetThreateningEnemies(
  * Every cell this combatant could walk to on what is left of their allowance, with what each one
  * costs, the cells the walk goes through and the enemies whose reach it leaves on the way.
  *
- * Eight neighbours at the cost of the ground they step onto, nothing solid, no corner cut between
+ * Eight neighbours (six on a hex board, 1.893) at the cost of the ground they step onto, nothing solid, no corner cut between
  * two solid cells, a friend may be walked past and nobody at all may be stopped on. An enemy is a
  * wall: a fight where opponents walk through each other is not one anybody plays at.
  */
@@ -2205,7 +2206,10 @@ export function rulesetSlowedStep(
   if (!slow) return step;
   let times = slow.times;
   for (const toward of slow.toward ?? []) {
-    if (from && rulesetCellDistance(cell, toward.at, isHexGrid(grid)) < rulesetCellDistance(from, toward.at, isHexGrid(grid))) {
+    if (
+      from &&
+      rulesetCellDistance(cell, toward.at, isHexGrid(grid)) < rulesetCellDistance(from, toward.at, isHexGrid(grid))
+    ) {
       times = Math.max(times, toward.times);
     }
   }

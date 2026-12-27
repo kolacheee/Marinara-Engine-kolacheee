@@ -492,6 +492,34 @@ export function rulesetCombatEventLine(
             : t("game.combat.ruleset.roll.difficultyDice", { count: event.pool.difficulty ?? event.defense }),
         });
       }
+      // Rolled at or under skill (1.893): the dice against the skill, then the target's own defense roll.
+      if (event.under) {
+        const line = key(
+          event.answer?.successes
+            ? "attackUnderDefended"
+            : event.outcome === "critical"
+              ? "attackUnderCritical"
+              : event.outcome === "hit"
+                ? "attackUnderHit"
+                : "attackUnderMiss",
+          {
+            actor: names.combatant(event.actorId),
+            target: names.combatant(event.targetId),
+            label: event.label,
+            roll: event.rolls.length > 1 ? `${event.rolls.join(" + ")} = ${event.kept}` : String(event.kept),
+            skill: event.under.skill,
+          },
+        );
+        const answer = event.answer
+          ? key(event.answer.successes ? "defendedUnder" : "defenseFailedUnder", {
+              target: names.combatant(event.targetId),
+              label: event.answer.label,
+              roll: `${event.answer.rolls.join(" + ")} = ${event.answer.rolls.reduce((sum, face) => sum + face, 0)}`,
+              against: event.answer.dice,
+            })
+          : "";
+        return [line, answer].filter(Boolean).join(" ");
+      }
       // The ruleset's own word for what it was rolled against, when the file gave it one, and what
       // the target's conditions added to it. A pool says how many successes it needed instead.
       const pool = event.pool;
@@ -618,6 +646,13 @@ export function rulesetCombatEventLine(
         }),
       );
       if (event.critical) lines.push(key("damageCritical"));
+      // Armor (1.893): what it stopped of the blow, and what the kind of wound made of the rest.
+      if (event.armor && event.armor.value > 0)
+        lines.push(
+          key("damageArmor", { armor: event.armor.value, amount: event.amount, through: event.armor.through }),
+        );
+      if (event.armor?.times !== undefined && event.armor.through > 0)
+        lines.push(key("damageWound", { times: event.armor.times, through: event.armor.through, dealt: event.dealt }));
       if (event.floor !== undefined) lines.push(key("damageFloor", { floor: event.floor }));
       if (event.resistedBy) lines.push(key("damageResistBy", { condition: names.condition(event.resistedBy) }));
       else if (event.adjust !== "none")
@@ -829,6 +864,24 @@ export function rulesetCombatEventLine(
             ...(event.band === undefined ? {} : { band: names.band(event.band) }),
           },
         );
+      }
+      // Both rolled at or under a number (1.893): each roll beside the number it had to make.
+      if (event.under) {
+        const thrown = (roll: (typeof event)["attacker"]) => {
+          const sum = roll.total - roll.modifier;
+          return roll.rolls.length > 1 ? `${roll.rolls.join(" + ")} = ${sum}` : String(sum);
+        };
+        return key(event.winner === "actor" ? "contestUnderWon" : "contestUnderLost", {
+          actor: names.combatant(event.actorId),
+          target: names.combatant(event.targetId),
+          label: event.label,
+          roll: thrown(event.attacker),
+          skill: event.attacker.modifier,
+          check: attacker.check,
+          against: thrown(event.defender),
+          targetSkill: event.defender.modifier,
+          targetCheck: names.check(event.defender.check),
+        });
       }
       const defender = side(event.defender);
       return key(event.winner === "actor" ? "contestWon" : "contestLost", {

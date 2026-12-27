@@ -1912,7 +1912,10 @@ const capabilityPackageManifestBaseSchema = z
 // 1.892: an answer of a ruleset's `cya` block with `margins: true` is settled by who made it by more, where both did.
 //        No permission.
 // 1.893: a ruleset's `combat.distance.hexes: true` lays its fights' boards out in hexes: six neighbours, distances in
-//        hexes, areas, sight and cover on hexes, everybody one hex. No permission.
+//        hexes, areas, sight and cover on hexes, everybody one hex. `combat.attackRoll.under` rolls attacks at or under
+//        skill with its own criticals and fumbles; `defend` gives the target a roll to turn a hit aside (dodge, parry,
+//        block), `armor` takes a number off every harm with a kind, `wounds` multiplies what got past it by kind, and
+//        `damageWords` reads "sw+1" as dice off the attacker's sheet. No permission.
 export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 893 } as const);
 
 const capabilityApiVersionSchema = z

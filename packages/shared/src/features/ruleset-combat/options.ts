@@ -753,7 +753,8 @@ export function rulesetRelightCells(state: RulesetEncounterState, prop: RulesetB
   const cells: RulesetCombatCell[] = [];
   for (let y = 0; y < grid.height; y++)
     for (let x = 0; x < grid.width; x++)
-      if (prop.cells.some((cell) => rulesetCellDistance(cell, { x, y }, grid.hex) <= prop.relight!.squares)) cells.push({ x, y });
+      if (prop.cells.some((cell) => rulesetCellDistance(cell, { x, y }, grid.hex) <= prop.relight!.squares))
+        cells.push({ x, y });
   return cells;
 }
 export const RULESET_FLY_DOWN_OPTION = "move:fly-down";
@@ -951,7 +952,9 @@ export function rulesetShotsTurned(
     return !rule.spares?.some((one) => one.trim().toLowerCase() === name);
   });
   if (walls.length === 0) return false;
-  const path = new Set([from, to, ...rulesetPathCells(from, to, rulesetHexBoard(state))].map((cell) => `${cell.x},${cell.y}`));
+  const path = new Set(
+    [from, to, ...rulesetPathCells(from, to, rulesetHexBoard(state))].map((cell) => `${cell.x},${cell.y}`),
+  );
   return walls.some(({ caster, zone }) =>
     rulesetZoneCells(state, caster, zone).some((cell) => path.has(`${cell.x},${cell.y}`)),
   );
@@ -993,7 +996,9 @@ export function rulesetStormStops(
     ({ zone, action: made }) => zone.stage !== undefined && !!made.zone?.stages?.[zone.stage]?.noRanged,
   );
   if (storms.length === 0) return false;
-  const path = new Set([from, to, ...rulesetPathCells(from, to, rulesetHexBoard(state))].map((cell) => `${cell.x},${cell.y}`));
+  const path = new Set(
+    [from, to, ...rulesetPathCells(from, to, rulesetHexBoard(state))].map((cell) => `${cell.x},${cell.y}`),
+  );
   return storms.some(({ caster, zone }) =>
     rulesetZoneCells(state, caster, zone).some((cell) => path.has(`${cell.x},${cell.y}`)),
   );
@@ -1385,8 +1390,12 @@ export function rulesetCopiesLegal(
     // Near enough another's middle (1.301), or touching the cells of those before it.
     if (area.copiesWithin !== undefined) {
       const near = [at, ...also.slice(0, also.indexOf(aim))];
-      if (!near.some((other) => rulesetCellDistance(aim, other, rulesetHexBoard(state)) <= area.copiesWithin!)) return false;
-    } else if (!cells.some((cell) => placed.some((other) => rulesetCellDistance(cell, other, rulesetHexBoard(state)) <= 1))) return false;
+      if (!near.some((other) => rulesetCellDistance(aim, other, rulesetHexBoard(state)) <= area.copiesWithin!))
+        return false;
+    } else if (
+      !cells.some((cell) => placed.some((other) => rulesetCellDistance(cell, other, rulesetHexBoard(state)) <= 1))
+    )
+      return false;
     placed = [...placed, ...cells];
   }
   return true;
@@ -1569,7 +1578,13 @@ function wallCoverBetween(
   hex?: boolean,
 ): number {
   // On hexes (1.893), the hexes of the straight run between them.
-  if (hex) return Math.max(0, ...hexLine(from, to).slice(1, -1).map((cell) => walls.get(`${cell.x},${cell.y}`) ?? 0));
+  if (hex)
+    return Math.max(
+      0,
+      ...hexLine(from, to)
+        .slice(1, -1)
+        .map((cell) => walls.get(`${cell.x},${cell.y}`) ?? 0),
+    );
   const steps = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y)) * 8;
   let most = 0;
   for (let step = 1; step < steps; step++) {
@@ -2326,8 +2341,13 @@ export function rulesetContestChance(
   }
   const theirs = contestTotals(definition, combat, target, rulesetContestCheck(target, contest, "defender"), state);
   if (!mine || !theirs) return null;
+  // Rolled at or under (1.893): a sum of fair dice is as likely as its mirror, so the margin a side makes
+  // it by is spread as its total less the mirror's sum, and only one that makes it may win.
+  const dice = "dice" in definition.resolution ? definition.resolution.dice : undefined;
+  const mirror = combat.attackRoll?.under && dice && "count" in dice ? dice.count * (dice.sides + 1) : undefined;
   let win = 0;
   for (const [attacker, pMine] of mine) {
+    if (mirror !== undefined && attacker < mirror) continue;
     for (const [defender, pTheirs] of theirs) {
       const margin = attacker - defender;
       if (margin > 0 || (margin === 0 && contest.ties === "attacker")) win += pMine * pTheirs;
@@ -4299,6 +4319,46 @@ export function rulesetDefendRoll(
   return best;
 }
 
+/** The best roll a target makes at or under to turn aside a hit (Capability API 1.893), where attacks
+ *  are rolled at or under skill: the highest of its defenses that may answer this blow, and what the
+ *  number is before what adds to its defense. Null where it has none, or cannot act to make one. */
+export function rulesetUnderDefense(
+  definition: RulesetDefinition,
+  state: RulesetEncounterState,
+  target: RulesetCombatant,
+  attacker: RulesetCombatant,
+  action: RulesetCombatAction,
+): { label: string; value: number } | null {
+  const combat = definition.combat;
+  if (!combat?.attackRoll?.under || !combat.attackRoll.defend || !target.defends?.length) return null;
+  if (target.down || target.defeated || !rulesetCombatStanding(target)) return null;
+  if (rulesetCombatEffects(definition, combat, target, state).has("cannot-act")) return null;
+  const blow = rulesetBlowKind(state, attacker, target, action);
+  const armed = () =>
+    target.actions.some(
+      (own) =>
+        rulesetWeaponBlow(own) &&
+        !own.bare &&
+        (!own.range || own.reach !== undefined) &&
+        !rulesetActionDropped(target, own),
+    );
+  let best: { label: string; value: number } | null = null;
+  for (const one of target.defends) {
+    if ((one.blows && one.blows !== blow) || (one.armed && !armed())) continue;
+    if (!best || one.dice > best.value) best = { label: one.label, value: one.dice };
+  }
+  return best;
+}
+
+/** The share of totals of these dice at or under a number (1.893). */
+export function rulesetChanceAtMost(count: number, sides: number, most: number): number | null {
+  if (most < count) return 0;
+  if (most >= count * sides) return 1;
+  const distribution = diceDistribution(count, sides);
+  if (!distribution) return null;
+  return distribution.slice(0, most + 1).reduce((total, share) => total + share, 0);
+}
+
 let placeless = false;
 
 /**
@@ -5267,6 +5327,24 @@ function hitChanceAgainst(
       (sum, [successes, chance]) => (chance > 0 ? sum + chance * against(successes) : sum),
       0,
     );
+  }
+  // Rolled at or under skill (1.893): the attack's share at or under it, its criticals never turned aside,
+  // and the rest only where the target's own defense roll fails.
+  const under = combat.attackRoll?.under;
+  if (under) {
+    const { count, sides } = combat.attackRoll!.dice;
+    const answer = rulesetUnderDefense(definition, state, target, actor, action);
+    const blocks = answer ? (rulesetChanceAtMost(count, sides, answer.value + defense) ?? 0) : 0;
+    const distribution = diceDistribution(count, sides);
+    if (!distribution || bonus.dice.length > 0) return null;
+    const skill = toHit + bonus.flat;
+    let chance = 0;
+    distribution.forEach((share, total) => {
+      if (share === 0 || total >= under.fumble) return;
+      if (total <= under.critical) chance += share;
+      else if (total <= skill) chance += share * (1 - blocks);
+    });
+    return chance;
   }
   return rulesetHitChance(combat, toHit, defense, mode, bonus, actor.criticalFrom, definition.resolution.outcomes);
 }
