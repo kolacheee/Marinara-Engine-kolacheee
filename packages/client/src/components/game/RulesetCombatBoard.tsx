@@ -659,6 +659,14 @@ export function RulesetCombatBoard({
         )
       : null;
   };
+  /** The squares somebody stands on or next to, by their key. */
+  const besideSomebody = new Set(
+    cells.flatMap((cell) =>
+      cell.occupant && !cell.occupant.defeated
+        ? [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => rulesetCellKey({ x: cell.x + dx, y: cell.y + dy })))
+        : [],
+    ),
+  );
   const facings = useCreatureFacings(
     cells.flatMap((cell) =>
       cell.occupant && cell.anchor ? [{ id: cell.occupant.id, x: cell.x, y: cell.y, side: cell.occupant.side }] : [],
@@ -1062,8 +1070,15 @@ export function RulesetCombatBoard({
                       <span
                         className={cn(
                           "pointer-events-none absolute inset-0",
-                          !art?.light && cell.light === "dark" && "bg-black/60",
-                          !art?.light && cell.light === "dim" && "bg-black/30",
+                          // Over a 3D board the shade lies on the figures too, so it is thinner there and thinnest
+                          // round somebody: a party in the dark was black on black (Sonnet Old-School playtest,
+                          // 2026-12-27).
+                          !art?.light &&
+                            cell.light === "dark" &&
+                            (!view3d ? "bg-black/60" : besideSomebody.has(key) ? "bg-[#0a1230]/10" : "bg-[#0a1230]/40"),
+                          !art?.light &&
+                            cell.light === "dim" &&
+                            (!view3d ? "bg-black/30" : besideSomebody.has(key) ? "" : "bg-[#0a1230]/20"),
                           !art?.light && cell.light === "sunlight" && "bg-white/20",
                         )}
                         style={art?.light ? boardSliceStyle(art.light) : undefined}
@@ -1218,7 +1233,8 @@ export function RulesetCombatBoard({
                 const creature = figureOf(combatant);
                 const figure = view3d && figures3d.has(combatant.id);
                 const percent = rulesetHealthPercent(combatant.health);
-                const bar = rulesetHealthTone(percent);
+                // (a foe's is red, as in the turn order)
+                const bar = combatant.side === "enemy" ? "bg-[#ff6b7d]" : rulesetHealthTone(percent);
                 // What they are doing (dodging, hidden), beside what the fight put on them, which the
                 // condition marks show.
                 const stances = (combatant.stances ?? []).map((stance) => ({
