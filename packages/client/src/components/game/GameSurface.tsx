@@ -29,6 +29,7 @@ import {
   worldElementSet,
   worldColorsWorn,
   worldSexSaid,
+  toldFoesLeft,
   worldKitArtFamily,
   worldSceneLike,
   type WorldElementSet,
@@ -9937,6 +9938,18 @@ function GameSurfaceComponent({
   const fightsNarrated = effectiveCombatStyle === "narrated";
   fightsNarratedRef.current = fightsNarrated;
   const inNarratedFight = gameState === "combat" && (combatPinnedStyle === "narrated" || savedNarratedFight);
+  // Who is still in a told fight, and how hurt they are. A page still being read says nothing ahead of its words.
+  const foesToldLeft = useMemo(
+    () =>
+      inNarratedFight
+        ? toldFoesLeft(
+            messages
+              .filter((one) => one.role === "assistant" && (narrationDone || one.id !== latestAssistantMsg?.id))
+              .map((one) => one.content),
+          )
+        : [],
+    [inNarratedFight, messages, narrationDone, latestAssistantMsg?.id],
+  );
   // It is over when the state leaves combat, whoever changed it.
   useEffect(() => {
     if (combatPinnedStyle !== "narrated" || gameState === "combat") return;
@@ -17207,6 +17220,7 @@ function GameSurfaceComponent({
                   place={gameSnapshot?.location ?? undefined}
                   weather={gameSnapshot?.weather}
                   time={gameTimeLabel}
+                  foes={foesToldLeft}
                 />
                 {dungeonShown && keptDungeonMap ? (
                   <div className="gm-window gm-minimap">

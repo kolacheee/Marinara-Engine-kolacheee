@@ -77,7 +77,18 @@ function placeCardBottom(card: HTMLDivElement | null) {
 }
 
 /** Top left: the place, and its quarter, weather and hour under it. */
-export function GameHudPlace({ place, weather, time }: { place?: string; weather?: string | null; time: string }) {
+export function GameHudPlace({
+  place,
+  weather,
+  time,
+  foes = [],
+}: {
+  place?: string;
+  weather?: string | null;
+  time: string;
+  /** The enemies of a fight told in the story, and how much is left of each (0 to 1). */
+  foes?: ReadonlyArray<{ name: string; count?: number; left: number }>;
+}) {
   const { t } = useTranslation();
   const spot = useGameMenuStore((state) => state.spot);
   const name = spot?.name ?? place;
@@ -90,6 +101,19 @@ export function GameHudPlace({ place, weather, time }: { place?: string; weather
     <div ref={placeCardBottom} className="gm-window gm-place" data-component="GameHud.Place">
       <b>{name}</b>
       {line ? <span>{line}</span> : null}
+      {foes.length ? (
+        <ul className="gm-told-foes" aria-label={t("game.hud.enemies")}>
+          {foes.map((foe, at) => {
+            const state = foe.left >= 1 ? "unhurt" : foe.left > 0.5 ? "hurt" : "badlyHurt";
+            return (
+              <li key={`${foe.name}-${at}`} className={`is-${state}`}>
+                <b>{(foe.count ?? 1) > 1 ? t("game.hud.enemyCount", foe) : foe.name}</b>
+                <span>{t(`game.hud.enemy.${state}`)}</span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
     </div>
   );
 }

@@ -19,6 +19,7 @@ import {
   rulesetFightTold,
   readToldFoes,
   toldFoeCreature,
+  toldFoeLeft,
   toldFoeOne,
   toldFoeStandIns,
   rulesetCombatDamageKind,
@@ -59,17 +60,6 @@ export interface NarratedFight {
   page: string;
   /** Who was in it and no longer is: "eye-wolf", "2 raiders". */
   out: string[];
-}
-
-/** How much of a foe is left, by the words the Game Master sets behind its name. */
-function toldLeft(name: string): number {
-  const said = /\(([^)]*)\)/u.exec(name)?.[1] ?? "";
-  const counted = /(\d+)\s*(?:of|\/)\s*(\d+)/u.exec(said);
-  const part = counted && Number(counted[2]) > 0 ? Number(counted[1]) / Number(counted[2]) : 1;
-  // ("7 of 7 health left, badly hurt" is badly hurt)
-  if (part < 1) return Math.max(0.05, part);
-  if (/bad|near|dying|barely|grave/iu.test(said)) return 0.25;
-  return /hurt|wound|bleed|injur/iu.test(said) ? 0.6 : 1;
 }
 
 /** The full health a foe's bracket gives it: 11 of "crossbowman (7 of 11 health left)". */
@@ -143,14 +133,14 @@ export function narratedFightNow(replies: readonly string[]): NarratedFight | nu
         if (said && !full.has(key)) full.set(key, said);
         if (said && !full.has(word)) full.set(word, said);
         // ("Rusk (7 of 11, less your blow)" says a number; "Rusk (less your blow)" says none)
-        if (!UNSAID.test(name) || /\d/u.test(name)) stood.set(key, toldLeft(name));
+        if (!UNSAID.test(name) || /\d/u.test(name)) stood.set(key, toldFoeLeft(name));
       }
     }
     page = reply;
   }
   if (!round || !foes.length) return null;
   const left = (name: string) =>
-    UNSAID.test(name) && !/\d/u.test(name) ? (stood.get(nameKey(bare(name))) ?? 1) : toldLeft(name);
+    UNSAID.test(name) && !/\d/u.test(name) ? (stood.get(nameKey(bare(name))) ?? 1) : toldFoeLeft(name);
   return {
     foes: foes.map((foe) => {
       const kind = called.get(nameKey(bare(foe.name)));
@@ -897,7 +887,7 @@ export function narratedDownText(
     ];
   });
   return [
-    `NOBODY STANDS AT 0 ${label.toUpperCase()}. A party member whose ${label} reach 0 falls in that same reply${lying ? ` (write [sheet: who="Name" op="condition" condition="${lying}" state="on"])` : ""}: they do not stay standing, and the choices you offer are for somebody who can still act. Only healing brings them back up. A friend's check to steady them stops the dying and gives no ${label}; when it fails, nothing changes. When nobody of the party is left standing, the fight is lost: tell what the enemies do with them.`,
+    `NOBODY STANDS AT 0 ${label.toUpperCase()}. A party member whose ${label} reach 0 falls in that same reply${lying ? ` (write [sheet: who="Name" op="condition" condition="${lying}" state="on"])` : ""}: they do not stay standing, and the choices you offer are for somebody who can still act. Only healing brings them back up. A friend's check to steady them stops the dying and gives no ${label}; when it fails, nothing changes. When nobody of the party is left standing, the fight is lost: tell what the enemies do with them. Somebody at 0 wakes only with ${label} again: when the story wakes them later, write [sheet: who="Name" op="restore" pool="${label}" amount="1"] in that reply. Whatever the enemies take from them leaves their bags only by [inventory: action="remove" item="Item" count="1" who="Name"], one for each thing taken; anything else they still have.`,
     ...(dying?.kind === "saves"
       ? [
           "The Engine throws the dying saves and marks them on the sheet. Never roll one yourself, and write no command for one.",

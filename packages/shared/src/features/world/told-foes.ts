@@ -59,6 +59,32 @@ export function readToldFoes(text: string): ToldFoe[] {
   return readToldFoeList(text.slice(open + 6, close));
 }
 
+/** How much of a foe is left, by the words the Game Master sets behind its name. */
+export function toldFoeLeft(name: string): number {
+  const said = /\(([^)]*)\)/u.exec(name)?.[1] ?? "";
+  const counted = /(\d+)\s*(?:of|\/)\s*(\d+)/u.exec(said);
+  const part = counted && Number(counted[2]) > 0 ? Number(counted[1]) / Number(counted[2]) : 1;
+  // ("7 of 7 health left, badly hurt" is badly hurt)
+  if (part < 1) return Math.max(0.05, part);
+  if (/bad|near|dying|barely|grave/iu.test(said)) return 0.25;
+  return /hurt|wound|bleed|injur/iu.test(said) ? 0.6 : 1;
+}
+
+/** The foes a fight told in the story still has, as its last page named them, with how much is left of each. */
+export function toldFoesLeft(replies: readonly string[]): Array<{ name: string; count?: number; left: number }> {
+  for (const reply of [...replies].reverse()) {
+    const state = [...reply.matchAll(/\[state:\s*(\w+)\]/giu)].at(-1)?.[1]?.toLowerCase();
+    if (state && state !== "combat") return [];
+    if (/\[foes:/iu.test(reply))
+      return readToldFoes(reply).map(({ name, count }) => ({
+        name: name.replace(/\s*\([^)]*\)/gu, "").trim() || name,
+        ...(count ? { count } : {}),
+        left: toldFoeLeft(name),
+      }));
+  }
+  return [];
+}
+
 /**
  * Whether the story's page says a companion cannot be in the fight it begins (`[absent: Marcus; Rosa]`): locked in a
  * trunk, at the doctor's, gone ahead. (Sonnet GURPS and V20 playtests, 2026-12-27: both of them fought.)

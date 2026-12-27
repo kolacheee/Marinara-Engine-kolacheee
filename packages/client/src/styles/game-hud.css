@@ -44,6 +44,34 @@
   display: block;
   font-size: 0.875rem;
 }
+.gm-told-foes {
+  display: grid;
+  margin-top: 0.375rem;
+  padding-top: 0.375rem;
+  border-top: 1px solid color-mix(in srgb, var(--gm-gold) 35%, transparent);
+  font-size: 0.875rem;
+}
+.gm-told-foes > li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.gm-told-foes b {
+  min-width: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.gm-told-foes b::first-letter {
+  text-transform: uppercase;
+}
+.gm-told-foes span {
+  flex: none;
+  opacity: 0.8;
+}
+.gm-told-foes .is-badlyHurt span {
+  color: var(--gm-gold);
+  opacity: 1;
+}
 .gm-quest {
   display: grid;
   max-width: min(20rem, 45vw);

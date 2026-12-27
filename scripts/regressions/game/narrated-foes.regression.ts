@@ -9,6 +9,7 @@ import {
   parseRulesetDefinition,
   toldFoeCreature,
   toldFoeStandIns,
+  toldFoesLeft,
   worldWildCreatures,
   type RulesetCatalogEntriesById,
 } from "../../../packages/shared/src/index.js";
@@ -197,6 +198,17 @@ assert.match(narratedHarmText(definition), /op="damage" pool="Hit points" amount
     savesFailed: { ada: 1 },
   });
   assert.equal(more.outcomes[0]?.ok, false);
+}
+// The same for the player, in words: who is left and how hurt, and nobody once the fight is over.
+{
+  const on = "[foes: 2 raiders; Vance (4 of 11 health left)] [state: combat]";
+  const told = [
+    { name: "raiders", count: 2, left: 1 },
+    { name: "Vance", left: 4 / 11 },
+  ];
+  assert.deepEqual(toldFoesLeft(["[state: exploration]", on, "They circle. [state: combat]"]), told);
+  assert.deepEqual(toldFoesLeft([on, "It is over. [state: exploration]", "Night falls."]), []);
+  assert.deepEqual(toldFoesLeft([on, "[foes: none] [state: combat]"]), []);
 }
 // A foe keeps the full health the story first gave it, however it is called a page later.
 {
