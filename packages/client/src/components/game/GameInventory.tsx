@@ -819,7 +819,7 @@ export function GameInventory({
                   className="rounded bg-white/8 px-1.5 py-0.5 text-[0.6rem] tabular-nums text-white/70"
                 >
                   {localizeUi(
-                    // the real coins, then their total in the biggest coins (the owner 2026-12-27: "silver ×52, copper ×8 (5 gold 2 silver 8 copper)")
+                    // the real coins, then their total in the biggest coins (the owner 2026-12-27: "silver ×52, copper ×8 (worth 5 gold 2 silver 8 copper)")
                     family.total ? "ui.game.gameinventory.purse" : "ui.game.gameinventory.purseOne",
                     {
                       family: family.label,
