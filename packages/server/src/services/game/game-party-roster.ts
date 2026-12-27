@@ -533,8 +533,8 @@ export function buildNpcPartyCard(
   return buildFallbackGameCharacterCard(
     {
       description: npc.description || `${npc.name} joins the party.`,
-      backstory: npc.notes?.length ? npc.notes.join("\n") : "",
-      appearance: npc.location ? `Last known location: ${npc.location}` : "",
+      backstory: [...(npc.notes ?? []), ...(npc.location ? [`Last seen in ${npc.location}.`] : [])].join("\n"),
+      appearance: "",
     },
     npc.name,
   );
@@ -575,7 +575,7 @@ export function buildNpcRecruitCharacterSourceCard(
     name: npc.name,
     description: npc.description || `${npc.name} joins the party.`,
     backstory: npc.notes?.length ? npc.notes.join("\n") : "",
-    appearance: npc.location ? `Last known location: ${npc.location}` : "",
+    scenario: npc.location ? `Last seen in ${npc.location}.` : "",
   });
 }
 

@@ -132,7 +132,9 @@ export function createGameTestPlay(db: DB, game: ReturnType<typeof createGameSet
       worldOverview: setting,
       characterCards: [{ name: player ?? "User" }],
     });
-    const tags = `${told}${inside ? `[place: name="${inside.replace(/["[\]]/g, "")}" result="ok"]` : ""}`;
+    // A site the world keeps closed is opened too, or its map could not be entered from where the test begins.
+    const insideName = inside && (inside as string).replace(/["[\]]/g, "");
+    const tags = `${told}${insideName ? `[map: reveal name="${insideName}"][place: name="${insideName}" result="ok"]` : ""}`;
     await chats.patchMetadata(chatId, {
       [TEST_KEY]: source.id,
       ...(input.day || input.hour !== undefined

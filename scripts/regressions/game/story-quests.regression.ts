@@ -174,4 +174,26 @@ assert.deepEqual(issuesOf([{ ...plain, id: "one", steps: [{ text: "Wait.", done:
   for (const quest of gameStoryWritten(meta, game)!.quests) assert.ok(told.includes(quest.title), quest.title);
   assert.equal(setupStoryPromptText(game, null), "");
 }
+
+// Somebody only talked of has not been met: they have to speak, or stand in the telling itself.
+{
+  const meeting = checkStoryScript(game, {
+    storyVersion: 1,
+    events: [{ id: "hello", when: { on: "meet", person: friend.id }, do: [{ tell: "They nod." }] }],
+  });
+  assert.ok(meeting.ok);
+  const met = (reply: string) =>
+    storyTurn(meeting.story, {
+      game,
+      replies: [reply],
+      latest: reply,
+      repliesBefore: 1,
+      told: [],
+      day: 1,
+      party: [],
+    } as StoryTurnWorld).tells.length > 0;
+  assert.equal(met(`[Guard] [main] [neutral]: "${friend.name} keeps the lantern. Come on."`), false);
+  assert.equal(met(`${friend.name} looks up from the bench.`), true);
+  assert.equal(met(`[${friend.name}] [main] [neutral]: "You're late."`), true);
+}
 console.log("Story quest regressions passed.");

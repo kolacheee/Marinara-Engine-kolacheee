@@ -9677,12 +9677,12 @@ function GameSurfaceComponent({
     // what the game keeps of them, then what the story told, then what their name says
     // somebody the world's maker described looks as written, whatever the story's cast list says
     const written = gameWorld?.edits?.addedPeople?.find(
-      (each) => (each.look || each.noFigure) && called.includes(each.name.trim().toLowerCase()),
+      (each) => (each.look || each.noFigure || each.species) && called.includes(each.name.trim().toLowerCase()),
     );
     if (written?.noFigure) return { none: true };
     if (written) {
-      const { sex, years, look } = written;
-      const words = `a ${sex ? worldSexSaid(sex, years) : "person"}, ${years ? `${years} years old, ` : ""}${look}`;
+      const { sex, years, look = "", species } = written;
+      const words = `a ${sex ? worldSexSaid(sex, years) : "person"}, ${species ? `${species}, ` : ""}${years ? `${years} years old, ` : ""}${look}`;
       return inColors({ ...told(figureLook(words, femOfWords(sex))), folk: true }, name, npc?.description)!;
     }
     const known = figureLook(npc?.imageAppearance || npc?.description, femOfWords(npc?.gender, npc?.pronouns));

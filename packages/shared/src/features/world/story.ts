@@ -174,8 +174,19 @@ const trigger = z.union([
   z.object({ on: z.literal("meet"), person: z.string().min(1).max(140) }).strict(),
   z.object({ on: z.literal("day"), day: z.number().int().min(0).max(1_000_000) }).strict(),
   z.object({ on: z.literal("turn"), turn: z.number().int().min(1).max(1_000_000) }).strict(),
-  /** A fight ends in `outcome`: any fight, or (Capability API 1.358) the script's fight `fight`. */
-  z.object({ on: z.literal("fight"), outcome: z.enum(STORY_FIGHT_OUTCOMES), fight: id.optional() }).strict(),
+  /** A fight ends in `outcome`: any fight, or (Capability API 1.358) the script's fight `fight`, or (1.890) the one with
+   *  the enemies `foe` of a map made by hand. */
+  z
+    .object({
+      on: z.literal("fight"),
+      outcome: z.enum(STORY_FIGHT_OUTCOMES),
+      fight: id.optional(),
+      foe: z
+        .object({ place: z.string().min(1).max(120), thing: z.string().regex(/^f\d{1,2}$/u) })
+        .strict()
+        .optional(),
+    })
+    .strict(),
   /** The party leaves a place, and every place inside it (Capability API 1.358). */
   z.object({ on: z.literal("leave"), place: z.string().min(1).max(120) }).strict(),
   /** A fight broke this prop (Capability API 1.316), by its label: an oil jar, the mill's sluice gate. */
@@ -1196,6 +1207,10 @@ export function checkStoryScript(
     if (when.on === "arrive" || when.on === "leave") placeOk(when.place, where);
     if (when.on === "fight" && when.fight && !fightIds.has(when.fight))
       issues.push(`${where}: no fight "${when.fight}".`);
+    if (when.on === "fight" && when.foe) {
+      const issue = storyFoeIssue(game, when.foe.place, when.foe.thing);
+      if (issue) issues.push(`${where}: ${issue}`);
+    }
     if (when.on === "travel") {
       if (when.from) placeOk(when.from, where);
       if (when.to) placeOk(when.to, where);
@@ -1394,6 +1409,14 @@ export function storyThingIssue(game: GameWorld, placeId: string, thing: string)
   const map = worldPlaceMap(game, placeId);
   if ([...(map?.doors ?? []), ...(map?.chests ?? [])].some((each) => each.id === thing)) return null;
   return `${place.name} has no door or chest "${thing}" on a map made by hand.`;
+}
+
+/** What is wrong with the enemies of a map a script names, or null. */
+function storyFoeIssue(game: GameWorld, placeId: string, foe: string): string | null {
+  const place = game.world.places.find((each) => each.id === placeId);
+  if (!place) return `no place "${placeId}" in this world.`;
+  if (worldPlaceMap(game, placeId)?.foes?.some((each) => each.id === foe)) return null;
+  return `${place.name} has no enemies "${foe}" on a map made by hand.`;
 }
 
 /** How near a step event's cell the party has to come: its spot in a town, or the very cell of a map. */
@@ -1823,13 +1846,14 @@ export function storyCompanionsNamed(written: StoryScript): string[] {
   ];
 }
 
-/** The Capability API minor a script needs: 1.889 for choices, skill checks, twists and what it does to the world and its people, 1.888 for what a quest can hold since and for conditions on the world, 1.887 for time limits and what a quest's beginning, steps and failing bring, 1.886 for a spot of a town, 1.884 for opening a place, 1.879 for quests and starting companions, 1.370 for gives of alternatives, 1.369 for held ground's release, 1.368 for sheet actions, 1.366 for held ground, 1.365 for exposures spared by a shade, 1.364 for exposure saves and stops, 1.363 for fight adjusts,
+/** The Capability API minor a script needs: 1.890 for a fight with a map's own enemies, 1.889 for choices, skill checks, twists and what it does to the world and its people, 1.888 for what a quest can hold since and for conditions on the world, 1.887 for time limits and what a quest's beginning, steps and failing bring, 1.886 for a spot of a town, 1.884 for opening a place, 1.879 for quests and starting companions, 1.370 for gives of alternatives, 1.369 for held ground's release, 1.368 for sheet actions, 1.366 for held ground, 1.365 for exposures spared by a shade, 1.364 for exposure saves and stops, 1.363 for fight adjusts,
  *  1.362 for exposures, 1.361 for holds over everything inside, 1.360 for party size conditions and variants for parties above
  *  six, 1.358 for its reach, 1.356 for fight variants, 1.353 for more than 64 flags, 1.351 for held seasons, 1.349 for rest, travel and idle events, party conditions and more
  *  than 128 events, 1.348 for knowledge, 1.347 for companions, 1.345 for music cues, 1.343 for fights, endings and its give, move, fight and
  *  ending actions, 1.342 for clocks, else 0 (any Engine with stories reads it). */
 export function storyCapabilityMinor(written: StoryScript): number {
   const story = storyAsPlayed(written);
+  if (story.events.some((event) => event.when.on === "fight" && event.when.foe)) return 890;
   if (
     written.choices.length ||
     written.checks.length ||
@@ -2166,6 +2190,8 @@ export interface StoryTurnWorld {
   /** The cells this turn's walk went over (a town visit's path, a map walk's path, the end cell included):
    *  a step event on one of them trips. */
   steps?: ReadonlyArray<{ place: string; x: number; y: number }>;
+  /** The enemies of a hand-made map that the fight that ended was with (1.890). */
+  foe?: { place: string; thing: string } | null;
   /** The doors and chests of hand-made maps the party opened since the last turn (1.889). */
   opened?: ReadonlyArray<{ place: string; thing: string }>;
   /** The game's ruleset items by id, for the items the story gives by id (1.343). */
@@ -3101,6 +3127,13 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
     return texts.some((text) => matcher.test(text));
   };
 
+  /** Whether somebody was in a reply, not only talked of: they spoke in it, or the telling itself names them. */
+  const metIn = (personId: string, texts: readonly string[]) =>
+    named(
+      personId,
+      texts.map((text) => text.replace(/"[^"\n]*"|“[^”\n]*”|«[^»\n]*»|「[^」\n]*」/gu, " ")),
+    );
+
   const turnNumber = world.repliesBefore + 1;
   const now = segments.length - 1;
   const moment: StoryMoment = {
@@ -3158,8 +3191,8 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
         );
       case "meet":
         return times === 0
-          ? named(when.person, world.replies)
-          : event.repeat === true && named(when.person, world.latest ? [world.latest] : []);
+          ? metIn(when.person, world.replies)
+          : event.repeat === true && metIn(when.person, world.latest ? [world.latest] : []);
       case "deed":
         return times === 0
           ? world.replies.some((reply) =>
@@ -3172,7 +3205,8 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
         return (
           world.fight === when.outcome &&
           (event.repeat || times === 0) &&
-          (!when.fight || storyFightIn(story, world.latest)?.id === when.fight)
+          (!when.fight || storyFightIn(story, world.latest)?.id === when.fight) &&
+          (!when.foe || (world.foe?.place === when.foe.place && world.foe.thing === when.foe.thing))
         );
       case "leave":
         // Left in the latest reply or this turn (a walk, or the story's own move), and not back in since.

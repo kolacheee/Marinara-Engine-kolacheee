@@ -27,6 +27,7 @@ import {
   dungeonFoeMarks,
   dungeonHeldHere,
   dungeonMetPatch,
+  gameDungeonFightOver,
 } from "../../../packages/server/src/services/game/dungeon-spawns.service.js";
 
 // A room, a passage with a door in it, a second room.
@@ -165,6 +166,9 @@ meta = { ...meta, gameDungeonFight: held.fight };
 assert.equal(gameDungeonFoes({ ...meta, ...dungeonFightEndPatch(meta, "flee") }, map).length, 2);
 meta = { ...meta, ...dungeonFightEndPatch(meta, "victory") };
 assert.equal(meta.gameDungeonMet, null);
+// The story hears which group it was, until another fight ends.
+assert.deepEqual(gameDungeonFightOver(meta), { place: "p1", thing: "f1" });
+assert.equal(gameDungeonFightOver({ ...meta, ...dungeonFightEndPatch(meta, "victory") }), null);
 assert.deepEqual(
   gameDungeonFoes(meta, { ...map, id: "map-2" }).map((foe) => foe.id),
   ["f2"],

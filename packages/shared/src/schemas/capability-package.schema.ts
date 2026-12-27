@@ -1872,7 +1872,7 @@ const capabilityPackageManifestBaseSchema = z
 // 1.884: a story action may `open` a closed or hidden place, a town edit's `plan` may say its `size`, `houses`, a `fair` and
 //        `stilts`, and a place added on a cell of its own is one the party can travel to with nothing to go into there. An
 //        Experience's setup `defaults` may name the `ruleset` it is written for. A person added by hand may
-//        say their `sex`, `years`, `look` and `manner`, whom they `leads`, and `noFigure`. An older Engine refuses the action and the
+//        say their `sex`, `years`, `look` and `manner`, whom they `leads`, and `noFigure` (their `species` came with 1.890). An older Engine refuses the action and the
 //        keys, so whatever has any declares 1.884. No permission.
 // 1.885: an item may have a `worth` in days of plain food in place of a `cost`, and `items.plainDay` says what such a day
 //        costs. A ruleset without currencies is played with the money and the shop of the game's setting. An older Engine
@@ -1907,6 +1907,7 @@ const capabilityPackageManifestBaseSchema = z
 //        how far it sees. In a game they are seen on the map with everybody else hostile there, come after the party and
 //        start the fight by touching it; the Game Master is told of them, and brings, sends and removes them with `[foe:]`.
 //        A world with any declares 1.890. `GET /api/game-worlds/creatures?kit=&family=` lists a setting's creatures.
+//        A story's "fight" event or quest step can name one group of them (`foe`: the place and the group's id).
 // 1.891: a ruleset's `sheet.advancement.buys` say what points earned in play buy on the sheet, and for how much. A
 //        live pool that `flips` gives what is spent of it to another. No permission.
 // 1.892: an answer of a ruleset's `cya` block with `margins: true` is settled by who made it by more, where both did.

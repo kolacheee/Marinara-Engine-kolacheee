@@ -46,6 +46,8 @@ import {
 
 /** How many people not yet met the Game Master is shown at once. */
 const WHERE_YOU_ARE_PEOPLE = 5;
+/** How many of them the world's maker may have written themselves. */
+const WHERE_YOU_ARE_WRITTEN = 12;
 
 export const WORLD_GROUNDINGS = Object.freeze(["expand", "strict"] as const);
 
@@ -651,9 +653,13 @@ export function worldWhereYouAreText(
   }
   // The people here not met yet, so someone new in the scene is one of them, not a name
   // the model reaches for.
-  const unmet = worldCastNow(game, place.id, present)
-    .filter((person) => person.named && !at.met?.has(person.id))
-    .slice(0, WHERE_YOU_ARE_PEOPLE);
+  const strangers = worldCastNow(game, place.id, present).filter((person) => person.named && !at.met?.has(person.id));
+  // Everybody the world's maker wrote first: the story is about them, not about whoever was drawn beside them.
+  const written = strangers.filter((person) => person.byHand).slice(0, WHERE_YOU_ARE_WRITTEN);
+  const unmet = [...written, ...strangers.filter((person) => !person.byHand)].slice(
+    0,
+    Math.max(WHERE_YOU_ARE_PEOPLE, written.length),
+  );
   if (unmet.length) {
     lines.push(
       `- People here the party has not met. When someone new comes into the scene, make it one of them, by their full name:`,

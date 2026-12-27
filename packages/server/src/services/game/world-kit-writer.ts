@@ -4,6 +4,7 @@
 import {
   TACTICAL_ENVIRONMENTS,
   WORLD_ART_FAMILIES,
+  WORLD_SCALES,
   WORLD_STARTER_KITS,
   parseWorldKit,
   type WorldKit,
@@ -27,6 +28,7 @@ export function buildWorldKitWritingPrompt(input: WorldKitWritingInput): { syste
     `Rules:`,
     `- Ids are lowercase letters, digits and underscores, starting with a letter, and never repeat within one list.`,
     `- "layers" are the levels of place, outermost first. Exactly one layer has "settlements": true: the one whose places are towns, stations or camps that have a size and a market.`,
+    `- "scale" is how much ground a world of this kind covers: one of ${WORLD_SCALES.join(", ")}.`,
     `- "sizes" is that layer's size ladder, smallest first. "groupKinds" include everyday groups (households, shops, crews) as well as powers.`,
     `- "change.kinds" has exactly the eight keys of the kit you start from. Each label says what that kind of change looks like in this setting. Set "on" to false for a kind this setting should never have (a cozy slice of life has no crime, conflict or catastrophe). "pace" is one of still, slow, steady, quick.`,
     `- "loot" names what a won fight can drop, by rarity, as things this setting really has: a modern town drops a gift card or a first-aid kit, never an enchanted sword.`,

@@ -168,6 +168,8 @@ export const worldEditsSchema = z
             /** Who they are in the maker's words, in place of what would be drawn for them: a woman or a man, how many
              *  years old, how they look ("gaunt, with a grey plait"), and how they carry themselves and speak. */
             sex: z.enum(["woman", "man"]).optional(),
+            /** What they are when not human, in the maker's words: "fox", "ancient oak spirit" (Capability API 1.890). */
+            species: promptSafeText(40).optional(),
             years: z.number().int().min(1).max(2000).optional(),
             look: promptSafeText(400).optional(),
             manner: promptSafeText(400).optional(),
@@ -432,7 +434,7 @@ export type WorldEdits = z.infer<typeof worldEditsSchema>;
  *  them. 1.890 for its foes, 1.889 for a map's doors, traps and chests, 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
 export function worldEditsCapabilityMinor(edits: WorldEdits | null | undefined): number {
   const towns = edits?.towns ?? [];
-  if (edits?.maps?.some((map) => map.foes?.length)) return 890;
+  if (edits?.maps?.some((map) => map.foes?.length) || edits?.addedPeople?.some((person) => person.species)) return 890;
   if (edits?.maps?.some(worldMapHasThings)) return 889;
   if (
     towns.some(

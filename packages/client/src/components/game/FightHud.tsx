@@ -12,7 +12,7 @@ import { foeWords } from "../../lib/told-look";
 import { cn } from "../../lib/utils";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { ArtIcon } from "./ArtIcon";
-import { foeFigure, useCreaturePacks } from "./CreatureArt";
+import { CreatureArtPicture, foeFigure, useCreaturePacks } from "./CreatureArt";
 import { avatarInitial } from "../../lib/avatar-initial";
 import { Bar, Key } from "./menu/parts";
 import "../../styles/game-fight.css";
@@ -63,7 +63,10 @@ export function FightPortrait({
     );
   const letter = <span aria-hidden="true">{avatarInitial(combatant.name)}</span>;
   const plain =
-    sprite.kind === "emoji" ? (
+    // A creature of the player's own pack may have no 3D body: its drawn image stands in.
+    figure ? (
+      <CreatureArtPicture pack={figure.pack} creature={figure.creature} />
+    ) : sprite.kind === "emoji" ? (
       <span aria-hidden="true">{sprite.value}</span>
     ) : (
       <ArtIcon

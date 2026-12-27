@@ -424,6 +424,7 @@ const thornmere = placeNamed("Thornmere");
   const {
     compileGameWorld,
     worldEditIssues,
+    worldEditsCapabilityMinor,
     worldOverviewPromptText,
     worldPersonLook,
     worldPersonNpc,
@@ -449,6 +450,31 @@ const thornmere = placeNamed("Thornmere");
     worldEditIssues(game, { editsVersion: 1, addedPeople: [{ ...tess, leads: "The Nobodies" }] })[0]!,
     /no group "The Nobodies"/,
   );
+  // Told of somebody the maker only named: what their words say of age and sex, and no invented past.
+  const bare = {
+    ...game,
+    edits: {
+      editsVersion: 1 as const,
+      addedPeople: [{ id: `${home.id}-e2`, placeId: home.id, name: "Cordelia Harrow", role: "Silas's young widow" }],
+    },
+  };
+  const widow = worldCast({ ...bare, world: compileGameWorld(bare) }, home.id).at(-1)!;
+  assert.equal(widow.sex, "woman");
+  assert.ok(widow.years! < 30, String(widow.years));
+  const told = worldPersonSheet(game.kit, widow);
+  assert.ok(!told.includes(widow.mark) && !told.includes(widow.speech) && !told.includes("married"), told);
+  // somebody who is not human is told as that, never with a human's drawn age, build or hair
+  const foxed = {
+    ...game,
+    edits: {
+      editsVersion: 1 as const,
+      addedPeople: [{ id: `${home.id}-e3`, placeId: home.id, name: "Juniper", role: "companion", species: "fox" }],
+    },
+  };
+  assert.equal(worldEditsCapabilityMinor(foxed.edits), 890);
+  const fox = worldCast({ ...foxed, world: compileGameWorld(foxed) }, home.id).at(-1)!;
+  assert.equal(worldPersonLook(fox), "Fox. Companion.");
+  assert.match(worldPersonSheet(game.kit, fox), /^companion; fox; /);
   const person = worldCast(written, home.id).find((each) => each.id === tess.id)!;
   assert.equal(worldPersonLook(person), "A girl, 9 years old, a long grey plait, a brown shawl. Dry and bossy.");
   assert.match(worldPersonSheet(game.kit, person), /Dry and bossy; .*girl, 9, a long grey plait, a brown shawl/);

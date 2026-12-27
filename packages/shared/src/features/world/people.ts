@@ -127,6 +127,8 @@ export interface WorldPerson {
   /** How they look, and how they carry themselves and speak, as their maker wrote it: told in place of what was drawn. */
   look?: string;
   manner?: string;
+  /** Written by the world's maker: only what they wrote is told as fact, never a drawn trait. */
+  byHand?: true;
   /** How they came here: "fled from there 6 years ago". */
   came?: string;
   /** Whom they live with: "married to Hesta, 2 children at home: Tam (9), Wen (4)". */
@@ -332,7 +334,14 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
   for (const added of edits?.addedPeople ?? []) {
     if (added.placeId !== place.id) continue;
     const drawn = worldStream(seed, "cast-by-hand", added.id);
+    const said = [added.name, added.role, added.look, added.manner].filter(Boolean).join(" ");
+    const sex = added.sex ?? sexTold(said);
+    const age = pick(words.ages, drawn);
+    const species = added.species?.trim();
     people.push({
+      byHand: true,
+      ...(sex ? { sex } : {}),
+      ...(species ? { kind: species } : {}),
       id: added.id,
       name: added.name.trim(),
       named: true,
@@ -342,27 +351,48 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
       temperament: pick(words.temperaments, drawn),
       value: pick(words.values, drawn),
       speech: pick(words.speech, drawn),
-      age: pick(words.ages, drawn),
+      age: ageTold(said, words.ages) ?? age,
       build: pick(words.builds, drawn),
       hair: pick(words.hair, drawn),
       mark: pick(words.marks, drawn),
     });
   }
-  for (const person of people) settle(game, place, settlement, person, newcomers.get(person.id), called);
-  for (const { id, sex, years, look, manner } of edits?.addedPeople ?? []) {
+  // A person the maker made something other than human (a fox, a spirit) gets no human's age, hair or family.
+  for (const person of people)
+    if (!(person.byHand && person.kind)) settle(game, place, settlement, person, newcomers.get(person.id), called);
+  for (const { id, years, look, manner } of edits?.addedPeople ?? []) {
     const person = people.find((each) => each.id === id);
     if (!person) continue;
-    if (sex) person.sex = sex;
     if (years) person.years = years;
     if (look) person.look = look.trim();
     if (manner) person.manner = manner.trim();
-    // Somebody their maker describes has the family the maker gives them, never a drawn one.
-    if (look || manner) {
-      delete person.family;
-      delete person.small;
-    }
+    // Somebody their maker wrote has the family the maker gives them, never a drawn one.
+    delete person.family;
+    delete person.small;
   }
   return people;
+}
+
+/** Whether a maker's own words for somebody ("a young ferry hand", "the widow") say they are a woman or a man. */
+const TOLD_WOMAN =
+  /\b(?:wom[ae]n|girl|widow|wife|mother|grandmother|sister|daughter|aunt|niece|lady|queen|princess|duchess|countess|baroness|priestess|mistress|madam|mrs|miss|ms|she|her|hers)\b/iu;
+const TOLD_MAN =
+  /\b(?:m[ae]n|boy|widower|husband|father|grandfather|brother|son|uncle|nephew|lord|king|prince|duke|count|baron|mr|sir|he|him|his)\b/iu;
+function sexTold(text: string): WorldSex | undefined {
+  const [woman, man] = [TOLD_WOMAN.test(text), TOLD_MAN.test(text)];
+  return woman === man ? undefined : woman ? "woman" : "man";
+}
+
+/** The kit's word for the age those words give, when they give one and the kit has it. */
+function ageTold(text: string, ages: readonly string[]): string | undefined {
+  const told = /\bmiddle[- ]aged\b/iu.test(text)
+    ? "middle-aged"
+    : /\b(?:old|elderly|aged|ancient|grandmother|grandfather)\b/iu.test(text)
+      ? "old"
+      : /\b(?:young|youth|teen\w*|girl|boy)\b/iu.test(text)
+        ? "young"
+        : undefined;
+  return told && ages.includes(told) ? told : undefined;
 }
 
 /** The rest of who somebody is, from their name, age and origin: a woman or a man, how old, whom they live with, how they
@@ -379,7 +409,8 @@ function settle(
   const random = worldStream(game.world.seed, "settle", person.id, person.name);
   const names = (place.hold && WORLD_HOLD_NAMES[place.hold.kind]) || worldNamesOf(game, person.culture);
   const given = person.named ? givenOf(person.name, names.order) : "";
-  const sex = worldSexOf(names, given, random);
+  const drawn = worldSexOf(names, given, random);
+  const sex = person.sex ?? drawn;
   const years = worldYearsOf(person.age, random);
   person.sex = sex;
   if (years !== undefined) person.years = years;
@@ -597,15 +628,21 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
   return [
     person.role,
     person.group ? `of ${person.group}` : "",
-    person.manner ?? `${person.temperament}, cares about ${person.value}, ${person.speech}`,
+    person.manner ?? (person.byHand ? "" : `${person.temperament}, cares about ${person.value}, ${person.speech}`),
     person.kind ?? "",
-    [
-      person.sex ? worldSexSaid(person.sex, person.years) : "",
-      person.years !== undefined ? `${person.years}` : worldAgeSaid(person.age),
-      ...(person.look ? [person.look] : [person.build, person.skin ?? "", person.hair, person.mark]),
-    ]
-      .filter(Boolean)
-      .join(", "),
+    ...(person.byHand && person.kind
+      ? [creatureTold(person)]
+      : [
+          [
+            person.sex ? worldSexSaid(person.sex, person.years) : "",
+            person.years !== undefined ? `${person.years}` : worldAgeSaid(person.age),
+            ...(person.look
+              ? [person.look]
+              : [person.build, person.skin ?? "", person.hair, person.byHand ? "" : person.mark]),
+          ]
+            .filter(Boolean)
+            .join(", "),
+        ]),
     person.family ?? "",
     person.origin ? `${culture}, from ${person.origin}${person.came ? `, ${person.came}` : ""}` : culture,
     person.succeeds ? worldFateText(person.succeeds) : "",
@@ -614,15 +651,27 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
     .join("; ");
 }
 
+/** What the maker said of somebody who is not human: nothing is drawn for them, as the drawn words are a human's. */
+const creatureTold = (person: WorldPerson): string =>
+  [
+    person.sex ? (person.sex === "woman" ? "female" : "male") : "",
+    person.years !== undefined ? `${person.years} years old` : "",
+    person.look ?? "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+
 /** What the journal tells the player of a person the world drew: a line to read, not the Game Master's sheet. */
 export const worldPersonLook = (person: WorldPerson): string =>
   [
-    `${person.sex ? `a ${worldSexSaid(person.sex, person.years)}, ` : ""}${person.kind ? `${person.kind}, ` : ""}${
-      person.look
-        ? `${person.years !== undefined ? `${person.years} years old, ` : ""}${person.look}`
-        : `${worldAgeSaid(person.age)}, ${person.build}, with ${person.skin ? `${person.skin}, ` : ""}${person.hair} and ${person.mark}`
-    }`,
-    person.manner ?? `${person.temperament}, ${person.speech}`,
+    person.byHand && person.kind
+      ? [person.kind, creatureTold(person)].filter(Boolean).join(", ")
+      : `${person.sex ? `a ${worldSexSaid(person.sex, person.years)}, ` : ""}${person.kind ? `${person.kind}, ` : ""}${
+          person.look
+            ? `${person.years !== undefined ? `${person.years} years old, ` : ""}${person.look}`
+            : `${worldAgeSaid(person.age)}, ${person.build}, with ${person.skin ? `${person.skin}${person.byHand ? " and " : ", "}` : ""}${person.hair}${person.byHand ? "" : ` and ${person.mark}`}`
+        }`,
+    person.manner ?? (person.byHand ? person.role : `${person.temperament}, ${person.speech}`),
   ]
     .map((line) => `${line.charAt(0).toUpperCase()}${line.slice(1).replace(/\.$/, "")}.`)
     .join(" ");
