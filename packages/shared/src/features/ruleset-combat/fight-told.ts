@@ -51,7 +51,11 @@ export function rulesetFightTold(
         say(`${who(event.sourceId ?? event.targetId)} healed ${who(event.targetId)} (${event.amount})`);
     } else if (event.type === "down") say(`${who(event.actorId)} went down`);
     else if (event.type === "defeated") say(`${who(event.actorId)} was out of the fight`);
-    else if (event.type === "fled") say(`${who(event.actorId)} got away`);
+    else if (event.type === "morale") {
+      // One shot in the back was told as rushing in (Sonnet Genesys playtest, 2026-12-27).
+      if (event.outcome === "flee") say(`${who(event.actorId)} lost heart and ran`);
+      else if (event.outcome === "surrender") say(`${who(event.actorId)} gave up`);
+    } else if (event.type === "fled") say(`${who(event.actorId)} got away`);
   }
   const told = rounds.filter((one) => one.said.length > 0);
   return told.slice(-ROUNDS).map(({ round, said }) => {

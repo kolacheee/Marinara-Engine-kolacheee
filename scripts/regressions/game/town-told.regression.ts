@@ -235,6 +235,16 @@ assert.equal(kindTold("The Copper Kettle", "[ambient: rain on shutters, low tave
 // "Shoulder to shoulder" is no way to a place called "shoulder".
 assert.deepEqual(townTold("They come on.", "We step shoulder to shoulder and hold the doorway.").toward, []);
 
+// The way to something is no part of a place's name, and a container yard no building (Sonnet Genesys playtest, 2026-12-27:
+// a shop called "Old container yards toward the wrecked drone").
+{
+  const told = townTold("Rust everywhere.", "We head down into the old container yards toward the wrecked drone.");
+  assert.deepEqual(told.toward, ["old container yards"]);
+  assert.equal(isToldBuilding("old container yards", true), false);
+  const gap = { place: "Crane Gap", toward: [], inside: false, leaving: false };
+  assert.equal(isToldQuarter(gap, "arcology", []), true);
+}
+
 // An inn whose name says no kind is gone into by its name, and its common room says it is an inn.
 {
   const told = townTold(

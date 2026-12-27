@@ -33,6 +33,17 @@ assert.deepEqual(rulesetFightTold(events, nameOf), [
   "Round 1: Elin hurt Goblin archer with Longbow (15); Goblin archer was out of the fight; Rowan missed Hobgoblin leader with Longsword.",
   "Round 2: Rowan hurt Hobgoblin leader with Longsword (9); Hobgoblin leader was out of the fight.",
 ]);
+assert.deepEqual(
+  rulesetFightTold(
+    [
+      { type: "morale", actorId: "leader", trigger: "half-down", outcome: "flee" },
+      damage("elin", "leader", "Longbow", 8),
+      { type: "morale", actorId: "archer", trigger: "half-down", outcome: "held" },
+    ],
+    nameOf,
+  ),
+  ["Round 1: Hobgoblin leader lost heart and ran; Elin hurt Hobgoblin leader with Longbow (8)."],
+);
 assert.deepEqual(rulesetNeverActed(events, ["leader", "archer", "elin"]), ["leader", "archer"]);
 assert.deepEqual(rulesetFightTold([{ type: "round", round: 1 }], nameOf), []);
 const long = Array.from({ length: 20 }, (_, at) => [
