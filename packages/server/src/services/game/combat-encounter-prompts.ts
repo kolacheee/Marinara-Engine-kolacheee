@@ -309,6 +309,8 @@ export function buildInitPrompt(
   ttsEmotionIndicatorsEnabled = false,
   /** Classic Marinara classes (combat overhaul): the setting's bestiary families at the party's level. */
   marinara?: { menu: ReturnType<typeof marinaraBestiaryMenu>; region?: string } | null,
+  /** The language the game was set up in, when its setup names one. */
+  language?: string | null,
 ): ChatMessage[] {
   const msgs: ChatMessage[] = [];
   // What an attack's element may be: one of the setting's own, none in a setting without them.
@@ -390,7 +392,7 @@ export function buildInitPrompt(
       inst += `      "creatureType": "always, for an enemy in no bestiary or one whose creature only stands in for what it is: what it is, ${ruleset.creatureTypes.join("|")}",\n`;
     inst += `      "proposed": {"health":12,"defense":13,"initiativeModifier":2,"tier":"tier id","speed":30,"saves":{"save id":2},"resist":["damage type"],"actions":[{"id":"strike","name":"Strike","budget":"budget id","toHit":4,"damage":{"dice":"1d6","flat":2,"type":"damage type"}}]},\n`;
   }
-  inst += `      "sprite": "emoji or brief visual description",\n`;
+  inst += `      "sprite": "one emoji, then how they look in a few plain English words, as the history has them: man or woman, age, build, hair, clothes; for a creature its shape and color",\n`;
   inst += `      "is": "person|creature"\n`;
   inst += `    }\n`;
   inst += `  ],\n`;
@@ -469,7 +471,10 @@ export function buildInitPrompt(
   inst += `- HP values: if the persona section above lists a configured Max HP (from stat bars named HP/Health/etc, or from "Max HP" under Persona RPG Stats), use that EXACT number for the player's maxHp, and set hp = maxHp so combat starts at full health. If a character ally has a "Max HP: N" line in its block, do the same for that ally. Do NOT invent or "rebalance" a defined Max HP, and do NOT start any combatant below full HP at combat init. Only invent HP for combatants (enemies, unstatted allies) that have no defined HP in the context.\n`;
   inst += `- RPG attribute scaling: when the context lists Attributes for the player or an ally (STR/DEX/CON/INT/WIS/CHA, on a roughly 8-20 D&D-style scale), let those values shape the generated stats: high STR → stronger physical attack power; high DEX → higher speed and accuracy; high CON → larger HP pool when HP is not already defined; high INT/WIS/CHA → stronger magical/support attack power for casters. Treat 10 as average and scale proportionally. Do NOT override an explicitly configured Max HP using these attributes.\n`;
   inst += `- Use the player's stats/inventory from the context to populate their data. Return ONLY the JSON.\n`;
-  inst += `- Write ALL text values (environment, descriptions, attack names, item names, etc.) in the same language the chat history is written in.\n`;
+  // Two ghouls of Pilsen in Chicago came with Spanish names and were drawn as strangers (Sonnet V20 playtest, 2026-12-27).
+  inst += language?.trim()
+    ? `- Write ALL text values (names, environment, descriptions, attack names, item names, etc.) in ${language.trim()}, the language of this game, wherever the scene is set.\n`
+    : `- Write ALL text values (names, environment, descriptions, attack names, item names, etc.) in the same language the chat history is written in, wherever the scene is set.\n`;
   inst += `- Surprise: give "surprised": true to every party member or enemy the scene shows was caught unaware (it did not notice the ambush or the attackers before the fight began). Leave it out for anyone who saw it coming, and for everybody when nobody was caught off guard.\n`;
   if (ruleset) {
     inst += `\nTHIS GAME'S RULESET RESOLVES ITS OWN FIGHTS. Describe every enemy in the ruleset's own terms as well:\n`;

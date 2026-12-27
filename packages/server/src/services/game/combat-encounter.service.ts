@@ -329,6 +329,7 @@ export function createCombatEncounters(db: DB) {
         marinaraBrief && regionGame && regionPlan
           ? { menu: regionFightMenu(regionGame, regionPlan), region: regionFightPromptText(regionGame, regionPlan) }
           : marinaraBrief,
+        (chatMeta?.gameSetupConfig as { language?: string } | undefined)?.language,
       );
       // A fight the story set (Capability API 1.343): its opponents are the story's, never the model's.
       // Creatures the ruleset doesn't have are refused (and logged); with none left, the model picks them.
