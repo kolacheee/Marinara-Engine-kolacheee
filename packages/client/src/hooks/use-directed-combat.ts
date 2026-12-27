@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { useCombatScreenStore } from "../stores/combat-screen.store";
 import { toast } from "sonner";
 import { generateClientId } from "../lib/utils";
 import type {
@@ -164,7 +165,7 @@ export function useDirectedCombat(input: {
           : current,
       );
     },
-    onError: (error, _command, sent) => {
+    onError: (error, command, sent) => {
       const clear = () => {
         if (sent === sentCommands.current) mutate.reset();
       };
@@ -183,7 +184,10 @@ export function useDirectedCombat(input: {
         });
         return;
       }
-      toast.warning(rulesetRefusalText(code, (error as Error).message, t));
+      const refused = rulesetRefusalText(code, (error as Error).message, t);
+      // The reason for a refused idea stays beside the words it is about: a passing toast went unseen.
+      if (command.type === "idea") useCombatScreenStore.getState().setIdeaRefused(refused);
+      else toast.warning(refused);
       // Remember WHICH state was refused before the error is cleared: a refusal changes nothing, so
       // the revision stays where it was, and autoplay must not send the same thing at it again
       // every pause (a toast a second, for ever). It picks up once the fight has moved.

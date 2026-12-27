@@ -50,6 +50,12 @@ assert.deepEqual(
 );
 assert.equal(new Set(enemies.map((one) => one.id).filter(Boolean)).size, 2, "no id twice");
 assert.equal(toldFoeEnemies([], [raider]).length, 1, "nobody named: as written");
+// Two of a kind told apart are the two written, with nobody added.
+const ghouls = toldFoeEnemies(readToldFoes("[foes: Thick-necked ghoul with a tire iron; Bald ghoul]"), [
+  { id: "g1", name: "Bald ghoul", creature: "Ghoul" },
+  { id: "g2", name: "Ghoul enforcer", creature: "Ghoul" },
+]);
+assert.deepEqual(ghouls.map((one) => one.id).sort(), ["g1", "g2"]);
 
 // What a name means among a bestiary's creatures.
 const list = ["Bandit", "Bandit Captain", "Skeleton", "Zombie", "Wight", "Wolf"].map((label) => ({ label }));

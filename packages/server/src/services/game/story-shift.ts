@@ -351,6 +351,22 @@ export function storyOpeningClock(content: string): { hour: number; minute: numb
       const at = text.search(words);
       return at < 0 ? [] : [{ at, hour }];
     }).sort((a, b) => a.at - b.at)[0];
+  // An hour with its half of the day is the hour itself: "At 3:40 in the morning" opened at 08:00 (Sonnet V20
+  // playtest, 2026-12-27).
+  const HOURS = "one two three four five six seven eight nine ten eleven twelve".split(" ");
+  const told =
+    /(?<!\b(?:by|until|till|before|since|after|leaves at|opens at|closes at|tomorrow at)\s)\b(\d{1,2})(?:[:.](\d{2}))?\s*(?:o['’]clock\s+)?(a\.?m\b|p\.?m\b|in the (?:morning|afternoon|evening)\b|at night\b)/iu.exec(
+      spokenAsFigures(prose).replace(
+        new RegExp(`\\b(${HOURS.join("|")})(?=\\s+(?:in the (?:morning|afternoon|evening)|at night)\\b)`, "giu"),
+        (word) => String(HOURS.indexOf(word.toLowerCase()) + 1),
+      ),
+    );
+  const [hourTold, minuteTold] = [Number(told?.[1]), Number(told?.[2] ?? 0)];
+  if (told && hourTold >= 1 && hourTold <= 12 && minuteTold < 60) {
+    const late =
+      /^p|afternoon|evening/iu.test(told[3]!) || (/night/iu.test(told[3]!) && hourTold >= 6 && hourTold < 12);
+    return { hour: (hourTold % 12) + (late ? 12 : 0), minute: minuteTold };
+  }
   // Told in none of the prose, the scene's own picture says it ("Station Square at dusk"), or a greeting ("Evening,
   // Dana"): the station clock's 5:52 was taken for the morning's (Sonnet modern playtest, 2026-12-25).
   const named =

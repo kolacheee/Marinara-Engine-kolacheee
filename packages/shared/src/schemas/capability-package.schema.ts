@@ -1926,7 +1926,9 @@ const capabilityPackageManifestBaseSchema = z
 // 1.896: `combat.initiative.declares` has everybody say what they will do before anybody acts, each round.
 // 1.897: `combat.distance.bands` names a ruleset's ranges, and a fight without a board keeps track of them.
 //        `combat.initiative.slots` lets any party member who has not acted take the party's next place in the order.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 897 } as const);
+// 1.898: a condition's `behavior.takenOver` has the Engine play a party member while they hold it, and
+//        `combat.abilities[].always` gives every sheet's fight some of the ruleset's entries.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 898 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

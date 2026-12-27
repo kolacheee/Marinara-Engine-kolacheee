@@ -284,7 +284,9 @@ import {
   rulesetActionItemIndex,
   rulesetChooseAmmo,
   rulesetDrawInHand,
+  rulesetArmAsTold,
   rulesetReadyWeapon,
+  rulesetToldArm,
   rulesetRangeBand,
   rulesetRangeMoves,
   rulesetSlotTakers,
@@ -2277,6 +2279,17 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
       const ready = rulesetReadyWeapon(definition, one);
       if (ready) adjustments.push(`${one.name} begins this fight with ${ready} in hand.`);
     }
+  // What the story put in a foe's hands is what it fights with.
+  for (const opponent of input.enemies) {
+    const foe = encounter.combatants.find((one) => one.id === opponent.id && one.creature);
+    const told =
+      foe &&
+      rulesetToldArm(
+        opponent.name,
+        opponent.attacks?.map((one) => one.name),
+      );
+    if (foe && told) rulesetArmAsTold(definition, foe, told);
+  }
   // A lair whose count comes before everybody's acts before the first turn (1.315).
   encounter = rulesetOpenLairWindow(definition, encounter);
   // Whom its side follows by the story: its fall shakes the rest as a stat block's
@@ -3160,6 +3173,8 @@ export function rulesetController(
   // A party member is the player's to play unless they handed them over. Whoever was called to the
   // party's side (1.325) is the Engine's unless the player took them.
   if (combatant.side === "party") {
+    // Whatever has taken them over (1.898) plays them, not their player.
+    if (combatant.flags.takenOver) return "ai";
     const chosen = fight.controllers[combatant.id];
     // Out of their caller's command (1.620), they act on their own, whoever took them.
     if (combatant.calledOnOwn) return "ai";
@@ -11067,7 +11082,8 @@ function declareTurn(
   declares.made[actorId] = { choices, parts };
   declares.waiting = declares.waiting.filter((id) => id !== actorId);
   delete declares.so;
-  record(fight, [{ type: "declares", actorId, parts }]);
+  // A copy: the plan is taken off part by part as it is played, and the log keeps what was said.
+  record(fight, [{ type: "declares", actorId, parts: [...parts] }]);
 }
 
 /**
@@ -11112,11 +11128,21 @@ export function rulesetDeclareTurns(
     const ranked = pickRulesetRanked(definition, state, preview, actorId);
     const choice = ranked?.candidate.action.choice;
     if (!ranked || !choice || ranked.candidate.action.option.kind === "end-turn") {
-      declares.waiting.shift();
+      if (declares.so) declareTurn(fight, actorId, declares.so.choices, declares.so.parts);
+      else declares.waiting.shift();
       continue;
     }
-    declareTurn(fight, actorId, [choice], [declaredPart(definition, preview, choice)]);
+    // Something free leaves the turn's action still to be said (a vampire who strengthens herself also strikes), so it
+    // is tried on a copy, as a player's is, and asked again.
+    const choices = [...(declares.so?.choices ?? []), choice];
+    const parts = [...(declares.so?.parts ?? []), declaredPart(definition, preview, choice)];
     recordReasons(fight, actorId, rulesetPickReasons(ranked.candidate, ranked.parts, undefined, preview, definition));
+    const tried = applyRulesetCombatChoice(definition, preview, choice, rollerFor(fight));
+    const actor = rulesetCombatant(tried.state, actorId);
+    const refused = tried.events.some((event) => event.type === "refused");
+    const free = combatant.actions.find((one) => one.id === choice.optionId)?.free;
+    if (refused || !actor || !free || choices.length >= 4) declareTurn(fight, actorId, choices, parts);
+    else declares.so = { choices, parts, actor };
   }
 }
 
@@ -11132,6 +11158,11 @@ function playDeclared(
   const actor = rulesetCombatant(fight.encounter, actorId);
   // Given up to defend: there is nothing left of it, and nothing to choose instead.
   if (actor?.flags.aborted === fight.encounter.round) declared.choices = [];
+  // Taken over since they said it (1.898): the plan is forgotten, and their turn is picked for them.
+  if (actor?.flags.takenOver) {
+    delete fight.declares!.made[actorId];
+    return true;
+  }
   while (declared.choices.length > 0) {
     if (fight.encounter.window || currentRulesetActor(fight.encounter)?.id !== actorId) return true;
     if (rulesetEncounterOutcome(fight.encounter) !== "ongoing") return true;

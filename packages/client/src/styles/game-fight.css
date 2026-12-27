@@ -1355,6 +1355,17 @@
 .gm-pick:is(.is-main, [aria-pressed="true"]) small {
   color: inherit;
 }
+/* The turns given to another of the party stand under each other beside the tiles. */
+.gm-ruleslots {
+  flex: none;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.gm-ruleslots > .gm-button {
+  min-height: 2.25rem;
+  margin: 0;
+  padding-block: 0.25rem;
+}
 .gm-rulecallouts {
   padding: 0.5rem 1rem;
 }
@@ -1369,8 +1380,17 @@
   pointer-events: none;
 }
 /* over a bar of two rows */
-.gm-fight:has(.gm-tiles[data-many] > :nth-child(8)) .gm-boardhint {
+.gm-fight:has(.gm-tiles[data-many] > :nth-child(8), .gm-ruleslots) .gm-boardhint {
   bottom: 13.75rem;
+}
+/* over the one-line window and the callouts, which reach further left than a whole window does */
+@media (min-width: 64rem) {
+  .gm-boardhint {
+    translate: 0 var(--gm-hintlift, 0);
+  }
+  .gm-fight:has(.gm-rulewin.is-strip, .gm-rulecallouts):not(:has(.gm-rulewin:not(.is-strip))) .gm-boardhint {
+    --gm-hintlift: -3.75rem;
+  }
 }
 .gm-boardhint:empty,
 .is-over .gm-boardhint {

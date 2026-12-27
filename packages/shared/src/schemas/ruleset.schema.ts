@@ -13679,6 +13679,18 @@ const combatAbilitySourceSchema = battleSkillsSchema.extend({
    *  shown it (Capability API 1.874). A bestiary creature's sheet and the party's keep it. Absent,
    *  an invented opponent may hold it as before. */
   invented: z.literal(false).optional(),
+  /** Entries every sheet's fight has as well as its own rows (Capability API 1.898), each by "catalog/entry" from this
+   *  ruleset's own entries, and with `who` only a sheet where that value is above 0: a vampire heals with blood. */
+  always: z
+    .array(
+      z.object({ entry: z.string().min(3).max(140), who: rulesetValueRefSchema.optional() }).strict() as z.ZodType<
+        { entry: string; who?: RulesetValueRef },
+        unknown
+      >,
+    )
+    .min(1)
+    .max(8)
+    .optional(),
   /** A row's column selects its own spellcasting references (1.108); other rows keep the source's. */
   byColumn: (
     z
@@ -14618,6 +14630,7 @@ export interface RulesetConditionBehavior {
   drops?: RulesetBehaviorDrops;
   table?: { dice: string; rows: Array<{ atMost: number; does: "wander" | "nothing" | "strike" | "normal" }> };
   nearest?: true;
+  takenOver?: true;
   actions?: true;
 }
 /** What its holder lets fall from their hands (1.266): Command's "drop", Fear. */
@@ -14743,6 +14756,9 @@ const conditionBehaviorSchema: z.ZodType<RulesetConditionBehavior, unknown> = z
      *  not beside them (Capability API 1.543): 5e's golems' Berserk, "attacks the nearest creature
      *  it can see". Seeing nobody, the turn is their own. */
     nearest: z.literal(true).optional(),
+    /** Its holder is out of their player's hands: on each turn they start holding it the Engine plays them, and what
+     *  they declared is dropped (Capability API 1.898). A vampire in frenzy. */
+    takenOver: z.literal(true).optional(),
     /** With `only`, the condition's own `actions` stay offered too (Capability API 1.601): 5e's Wind
      *  Walk, whose holder may only Dash or revert, the revert one of its actions. */
     actions: z.literal(true).optional(),
@@ -22378,6 +22394,15 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       checkRowSource(source, path);
       if (source.toHit) checkRef(source.toHit, [...path, "toHit"], derivedIds);
       if (source.saveDifficulty) checkRef(source.saveDifficulty, [...path, "saveDifficulty"], derivedIds);
+      source.always?.forEach((one, oneIndex) => {
+        const where = [...path, "always", oneIndex];
+        const [catalogId, entryId] = one.entry.split("/");
+        const entry = catalogs
+          ?.find((catalog) => catalog.id === catalogId)
+          ?.entries?.find((each) => each.id === entryId);
+        if (!entry?.mechanics) issue([...where, "entry"], `No entry with mechanics called "${one.entry}"`);
+        if (one.who) checkRef(one.who, [...where, "who"], derivedIds);
+      });
       if (source.actions) {
         const priced = listById.get(source.list)?.columns.find((one) => one.id === source.actions!.column);
         const where = [...path, "actions", "column"];

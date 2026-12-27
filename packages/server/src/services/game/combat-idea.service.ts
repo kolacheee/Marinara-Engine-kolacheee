@@ -34,12 +34,15 @@ export function buildCombatIdeaPrompt(
       ? [
           '"attacker": the id of the check the acting character rolls',
           '"defender": a list of 1 or 2 ids of checks the target may resist with (it uses the better one)',
-          '"harm": "none", "light" or "solid" (solid only for something heavy, sharp or burning)',
+          '"harm": "none", "light" or "solid" (none for words, looks, threats and tricks; solid only for something heavy, sharp or burning)',
           '"push": 0, 1 or 2, how many cells the target is driven back',
           '"attack": the id of one of the character\'s own attacks, only when it is done with that weapon (a braced shot, a stab at the knee). It then hits with that weapon\'s own odds and range, and "attacker", "defender" and "harm" are not used. Otherwise null',
           '"scare": true only when it is meant to drive the target off and the target is marked "couldFlee"',
         ]
-      : ['"attack": the id of the blow it is made with']),
+      : [
+          '"attack": the id of the blow it is made with',
+          '"harm": "none" when it hurts nobody by itself (a shout, a threat, a trick, a shove), otherwise "solid"',
+        ]),
     `"condition": the id of one condition it leaves on the target${checked ? ", or null" : ""}`,
     '"rounds": 1 or 2',
     '"reach": "near" when it needs the target within arm\'s length, "far" for something thrown, shouted or done at a distance',

@@ -102,7 +102,9 @@ try {
   // Written with the creature's own weapon, with none, or called by its name: the bestiary's block.
   for (const id of ["bandit-1", "bandit-2", "bandit-3"]) {
     assert.ok(creatureOf(spears, id), `${id} is still the bestiary's Bandit`);
-    assert.ok(labels(spears, id).includes("Scimitar"), `${id}: ${labels(spears, id).join(", ")}`);
+    // The told club takes the scimitar's place, with its numbers.
+    const blade = id === "bandit-3" ? "Club" : "Scimitar";
+    assert.ok(labels(spears, id).includes(blade), `${id}: ${labels(spears, id).join(", ")}`);
   }
 
   // ── A boss whose proposed block cannot be read still has something to spend its points on ──

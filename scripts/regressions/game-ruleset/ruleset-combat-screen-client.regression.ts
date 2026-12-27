@@ -1179,6 +1179,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     ],
     ["headsGrow", say({ type: "headsGrow", actorId: "lurker", grown: 2, heads: 6 })],
     ["headsGrow", say({ type: "headsGrow", actorId: "lurker", grown: 0, heads: 4, burned: true })],
+    ["takenOver", say({ type: "takenOver", actorId: "brenna", condition: "berserk" })],
     ["goesAt", say({ type: "goesAt", actorId: "lurker", condition: "berserk", targetId: "lurker" })],
     ["inside", say({ type: "inside", targetId: "brenna", holderId: "lurker" })],
     ["inside", say({ type: "inside", targetId: "brenna", holderId: "lurker", out: true })],

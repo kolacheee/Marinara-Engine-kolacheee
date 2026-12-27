@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useCombatScreenStore } from "../../stores/combat-screen.store";
 
 interface RulesetIdeaProps {
   /** Who is acting. */
@@ -15,13 +16,18 @@ export function RulesetIdea({ name, busy, has, onIdea }: RulesetIdeaProps) {
   const { t } = useTranslation();
   const [words, setWords] = useState("");
   const said = words.trim();
+  const refused = useCombatScreenStore((state) => state.ideaRefused);
+  const setRefused = useCombatScreenStore((state) => state.setIdeaRefused);
+  useEffect(() => () => setRefused(null), [setRefused]);
   return (
     <form
       className="gm-idea"
       data-game-section="ruleset-idea"
       onSubmit={(event) => {
         event.preventDefault();
-        if (said.length >= 3 && !busy) onIdea(said);
+        if (said.length < 3 || busy) return;
+        setRefused(null);
+        onIdea(said);
       }}
     >
       <label htmlFor="ruleset-idea-words">{t("game.combat.ruleset.idea.label", { name })}</label>
@@ -44,8 +50,8 @@ export function RulesetIdea({ name, busy, has, onIdea }: RulesetIdeaProps) {
           {t(busy ? "game.combat.ruleset.idea.working" : "game.combat.ruleset.idea.check")}
         </button>
       </div>
-      <p className="gm-muted" role="status">
-        {t(has ? "game.combat.ruleset.idea.ready" : "game.combat.ruleset.idea.hint")}
+      <p className={refused ? "is-bad" : "gm-muted"} role="status">
+        {refused ?? t(has ? "game.combat.ruleset.idea.ready" : "game.combat.ruleset.idea.hint")}
       </p>
     </form>
   );

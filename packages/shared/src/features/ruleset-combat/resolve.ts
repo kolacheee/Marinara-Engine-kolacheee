@@ -21908,6 +21908,13 @@ function compelTurn(ctx: RulesetCombatContext, actor: RulesetCombatant): void {
   if (active.some((entry) => entry.behavior?.onlyWhenStuck === "any")) {
     actor.flags.stuck = rulesetReachableCells(ctx.definition, ctx.state, actor.id).length === 0;
   }
+  // Out of their player's hands for this turn (1.898): a vampire in frenzy.
+  const taken = active.find((entry) => entry.behavior?.takenOver);
+  if (taken) {
+    actor.flags.takenOver = true;
+    if (actor.side === "party" && !actor.calledBy)
+      ctx.events.push({ type: "takenOver", actorId: actor.id, condition: taken.condition });
+  }
   // At the nearest creature it sees, walked to it first (1.543): Berserk.
   const nearest = active.find((entry) => entry.behavior?.nearest);
   if (nearest) {

@@ -759,10 +759,11 @@ try {
     const explodingState = fight(once, [ada(once), creature("rats", "grave-rats")]);
     const exploding = rulesetCombatOptions(once, explodingState, "ada").find((option) => option.label === "Spade")!;
     assert.ok(exploding.forecast!.hitChance! > exact);
-    // Against the warden's one for any harm, thrown: half a success less.
+    // Against the warden's one for any harm, thrown: the average of what gets past it, 0.625 counted out in full, for
+    // no throw heals. (It was 0.5, the averages set against each other.)
     const hollowState = fight(plain, [ada(plain), creature("hollow", "hollow-warden")]);
     const againstHollow = rulesetCombatOptions(plain, hollowState, "ada").find((option) => option.label === "Spade")!;
-    assert.equal(againstHollow.forecast?.averageDamage, 0.5);
+    assert.ok(Math.abs(againstHollow.forecast!.averageDamage! - 0.625) < 0.05);
   }
 
   // ── The log ──

@@ -4487,6 +4487,19 @@ export function rulesetMarkedBy(combatant: RulesetCombatant, condition: string, 
   return rulesetAllEntries(combatant).some((entry) => entry.condition === condition && entry.source === sourceId);
 }
 
+/** The average of a throw's `mean` with its results below nothing counted as nothing, for a bell curve this wide. */
+function averagePast(mean: number, width: number): number {
+  const at = mean / width;
+  const curve = Math.exp((-at * at) / 2) / Math.sqrt(2 * Math.PI);
+  // The share of the curve below `at` (Abramowitz and Stegun 26.2.17).
+  const step = 1 / (1 + 0.2316419 * Math.abs(at));
+  const tail =
+    curve *
+    step *
+    (0.31938153 + step * (-0.356563782 + step * (1.781477937 + step * (-1.821255978 + step * 1.330274429))));
+  return Math.max(0, mean * (at >= 0 ? 1 - tail : tail) + width * curve);
+}
+
 /** What one blow's harm is worth on average. A sum is its dice and flat part; in a pool fight each
  *  amount is its dice counted against the damage target, its automatic successes, and less what the
  *  target soaks of its kind, thrown or taken off the dice. Never below nothing. */
@@ -4533,7 +4546,16 @@ export function rulesetAverageHarm(
     const dice = Math.max(floor, roll ? amount.count : Math.max(0, amount.count - soak));
     // Automatic successes are never fewer than none, as the fight counts them.
     const thrown = rulesetDamageAverage(definition, combat, dice) + Math.max(0, amount.flat);
-    return Math.max(0, thrown - (roll ? rulesetDamageAverage(definition, combat, soak) : 0));
+    const soaked = roll ? rulesetDamageAverage(definition, combat, soak) : 0;
+    if (!soaked || !dice) return Math.max(0, thrown - soaked);
+    // Soak dice leave something of a blow now and then even where they are the better throw, and more often the more
+    // dice there are: the average of what gets past, not the averages set against each other. (Sonnet V20 playtest,
+    // 2026-12-27: a companion with bare fists never struck, as his two dice were "worth nothing" against three.)
+    const spread = (count: number) => {
+      const each = Math.min(1, rulesetDamageAverage(definition, combat, 1));
+      return count * Math.max(0.05, each * (1 - each));
+    };
+    return averagePast(thrown - soaked, Math.sqrt(spread(dice) + spread(soak)));
   };
   return (
     one(damage, damage.type, minimum) +

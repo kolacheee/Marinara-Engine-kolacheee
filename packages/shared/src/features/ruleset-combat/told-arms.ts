@@ -1,0 +1,113 @@
+// ──────────────────────────────────────────────
+// What a foe of the story is armed with. A bestiary's creature brings its own weapons, so a man told of with a tire
+// iron swung the creature's baseball bat, and one with a road flare had a shotgun (Sonnet V20 playtest, 2026-12-27).
+// The creature's nearest weapon takes the name of the told one and keeps its numbers.
+// ──────────────────────────────────────────────
+import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
+import type { RulesetCombatAction, RulesetCombatant } from "./types.js";
+
+type Arm = "fire" | "longGun" | "gun" | "bow" | "blade" | "axe" | "pole" | "blunt";
+
+/** The words for a weapon, by what it is. The first kind that fits is meant: a torch is no club. */
+const ARMS: ReadonlyArray<readonly [Arm, RegExp]> = [
+  ["fire", /^(?:torch|flare|firebrand|molotov)(?:e?s)?$/u],
+  ["longGun", /^(?:shotgun|rifle|carbine|musket|blunderbuss|smg)s?$/u],
+  ["gun", /^(?:pistol|revolver|handgun|derringer|gun)s?$/u],
+  ["bow", /^(?:bow|longbow|shortbow|crossbow|sling)s?$/u],
+  [
+    "blade",
+    /^(?:kni(?:fe|ves)|(?:dagger|sword|shortsword|longsword|greatsword|machete|blade|razor|cleaver|sabre|saber|katana|scimitar|rapier|shiv|stiletto|bayonet|falchion|cutlass)(?:e?s)?)$/u,
+  ],
+  ["axe", /^(?:axes?|hatchets?|handaxes?|greataxes?|battleaxes?)$/u],
+  ["pole", /^(?:spear|halberd|pike|pitchfork|glaive|javelin|harpoon|polearm|lance)s?$/u],
+  [
+    "blunt",
+    /^(?:bat|club|iron|crowbar|pipe|wrench|hammer|warhammer|mace|staff|stick|chain|cudgel|baton|nightstick|truncheon|flail|poker|cane|mallet|sledgehammer|bottle)s?$/u,
+  ],
+];
+const MELEE: readonly Arm[] = ["blunt", "blade", "axe", "pole"];
+
+/** The weapon a few words end in or name, and those words up to it: "a rusty tire iron" is "Rusty tire iron". */
+function armIn(words: string): { arm: Arm; name: string; word: string } | undefined {
+  const parts = words
+    .trim()
+    .split(/\s+/u)
+    .map((one) => one.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ""));
+  for (let at = 0; at < parts.length; at++) {
+    const word = parts[at]!.toLowerCase();
+    const arm = ARMS.find(([, said]) => said.test(word))?.[0];
+    // "Iron" alone is a metal, as in an iron ring.
+    if (!arm || (word === "iron" && !/^(?:tire|tyre|branding|fire|soldering)$/iu.test(parts[at - 1] ?? ""))) continue;
+    const said = parts
+      .slice(Math.max(0, at - 2), at + 1)
+      .filter((one) => !/^(?:an?|the|his|her|their|its|two|three|both|and|or|with|of|in|big|old)$/iu.test(one))
+      .join(" ");
+    return { arm, word, name: said.charAt(0).toUpperCase() + said.slice(1) };
+  }
+  return undefined;
+}
+
+/** What the story says a foe carries: by its name first ("ghoul with a tyre iron"), then by the blows written for it. */
+export function rulesetToldArm(
+  name: string,
+  blows: readonly string[] = [],
+): { arm: Arm; name: string; word: string; named: boolean } | undefined {
+  const said = /\s(?:with|carrying|holding|swinging|wielding)\s+(.+)$/iu.exec(name)?.[1];
+  const own = said ? armIn(said) : undefined;
+  if (own) return { ...own, named: true };
+  // A torchman or a knife-woman: the kind is told, and what exactly it is stays the creature's own where it has one.
+  const trade = /(?:^|\s)(torch|axe|knife|spear|sword|bow|gun|club|rifle)s?-?(?:man|men|woman|women|bearer|bearers)\b/iu
+    .exec(name)?.[1]
+    ?.toLowerCase();
+  const kind = trade && armIn(trade);
+  if (kind) return { ...kind, named: true };
+  for (const blow of blows) {
+    const arm = armIn(blow);
+    if (arm) return { ...arm, named: false };
+  }
+  return undefined;
+}
+
+const blowArm = (action: RulesetCombatAction) =>
+  action.damage && !action.reaction ? armIn(action.label)?.arm : undefined;
+
+/**
+ * Puts the told weapon in a foe's hands: its nearest weapon takes the name, and where the foe's own name says what it
+ * carries, its other weapons are left behind. A foe with nothing alike keeps what it has.
+ */
+export function rulesetArmAsTold(
+  definition: RulesetDefinition,
+  foe: RulesetCombatant,
+  told: NonNullable<ReturnType<typeof rulesetToldArm>>,
+): void {
+  const armed = foe.actions.filter((action) => blowArm(action));
+  const like = (kinds: readonly Arm[]) => armed.find((action) => kinds.includes(blowArm(action)!));
+  const same = armed.find((action) => action.label.toLowerCase().includes(told.word.replace(/s$/u, "")));
+  const near =
+    same ??
+    like([told.arm]) ??
+    (told.arm === "fire" || MELEE.includes(told.arm)
+      ? like(MELEE)
+      : told.arm === "bow"
+        ? undefined
+        : like(["gun", "longGun"]));
+  if (!near) return;
+  const trade = told.name.toLowerCase() === told.word && blowArm(near) === told.arm;
+  if (!same && !trade) near.label = told.name;
+  if (told.arm === "fire" && blowArm(near) === "fire" && !same && near.damage) {
+    const fire = definition.combat?.damageTypes?.find((type) => type.toLowerCase() === "fire");
+    // A burning thing hurts by its fire, not its weight: half the dice of the club it stands in for.
+    if (fire)
+      near.damage = {
+        ...near.damage,
+        type: fire,
+        count: Math.ceil(near.damage.count / 2),
+        flat: Math.ceil(near.damage.flat / 2),
+      };
+  }
+  if (!told.named) return;
+  const others = JSON.stringify(foe.actions.map(({ id: _id, label: _label, ...rest }) => rest));
+  foe.actions = foe.actions.filter(
+    (action) => action === near || !blowArm(action) || others.includes(JSON.stringify(action.id)),
+  );
+}

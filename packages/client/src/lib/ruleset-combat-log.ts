@@ -1026,6 +1026,11 @@ export function rulesetCombatEventLine(
       return key("phase", { actor: names.combatant(event.actorId), label: event.label });
     case "rampage":
       return key("rampage", { actor: names.combatant(event.actorId), label: event.label });
+    case "takenOver":
+      return key("takenOver", {
+        actor: names.combatant(event.actorId),
+        condition: names.condition(event.condition),
+      });
     case "goesAt":
       return key("goesAt", {
         actor: names.combatant(event.actorId),
@@ -1792,6 +1797,7 @@ export function rulesetCombatEventLine(
       return key(event.taken ? "provokedTaken" : "provokedHeld", {
         actor: names.combatant(event.actorId),
         label: event.label,
+        rolls: event.rolls.length ? event.rolls.join(", ") : t("game.combat.ruleset.log.noDice"),
         successes: event.successes,
         needed: event.needed,
         conditions: event.conditions.map((one) => names.condition(one)).join(", "),

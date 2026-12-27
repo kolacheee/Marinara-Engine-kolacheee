@@ -33,6 +33,15 @@ function singular(word: string): string {
 /** One of those a name speaks of: "salt raiders" is "salt raider". */
 export const toldFoeOne = (name: string): string => name.replace(/\p{L}+$/u, singular);
 
+/** Whether a name with no number may speak of several: "raiders with torches", "the salted dead". */
+function toldFoeMany(name: string): boolean {
+  const head = name.split(/\s+(?:with|of|in|from|who|carrying|wearing)\s+/iu)[0]!.trim();
+  return (
+    toldFoeOne(head) !== head ||
+    /(?:dead|undead|drowned|risen|people|pack|gang|crew|patrol|band|mob|swarm|police|watch|horde|squad)$/iu.test(head)
+  );
+}
+
 /** What a name says of who it is: "the salted dead" is `salted`, `dead`. */
 function toldFoeWords(name: string): string[] {
   return name
@@ -110,12 +119,18 @@ export function toldFoeEnemies(
     const own = toldFoeWords(`${String(one.name ?? "")} ${String(one.creature ?? "")}`);
     return words.filter((word) => own.includes(word)).length;
   };
-  const named = foes.map((foe) => {
-    const like = [...left].filter((one) => match(foe, one) > 0).sort((a, b) => match(foe, b) - match(foe, a));
-    const mine = like.slice(0, foe.count ?? like.length);
-    for (const one of mine) left.delete(one);
-    return { foe, mine };
-  });
+  // The closest pair first, so two ghouls told apart are each the one written for them, and a name for one foe takes
+  // one. (Sonnet V20 playtest, 2026-12-27: "Thick-necked ghoul" took both ghouls and the second name got a copy.)
+  const named = foes.map((foe) => ({ foe, mine: [] as Array<Record<string, unknown>> }));
+  const pairs = named
+    .flatMap((each) => written.map((one) => ({ each, one, like: match(each.foe, one) })))
+    .filter((pair) => pair.like > 0)
+    .sort((a, b) => b.like - a.like);
+  for (const { each, one } of pairs) {
+    if (!left.has(one) || each.mine.length >= (each.foe.count ?? (toldFoeMany(each.foe.name) ? Infinity : 1))) continue;
+    left.delete(one);
+    each.mine.push(one);
+  }
   return named
     .flatMap(({ foe, mine }) => {
       const count = foe.count ?? Math.max(1, mine.length);

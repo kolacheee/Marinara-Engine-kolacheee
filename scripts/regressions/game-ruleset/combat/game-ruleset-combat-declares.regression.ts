@@ -140,6 +140,17 @@ try {
     assert.equal(said(state, "attack").at(-1)!.targetId, "foe1");
   }
 
+  // ── A character a condition has taken over is declared for by the Engine ──
+  {
+    const state = begin([200]);
+    delete state.rulesetFight!.declares;
+    const slow = rulesetCombatant(state.rulesetFight!.encounter, "slow")!;
+    slow.flags.takenOver = true;
+    rulesetDeclareTurns(definition, state, state.rulesetFight!);
+    assert.equal(view(state).actorId, "quick", "nobody asks the player for her");
+    assert.ok(view(state).declared!.slow!.length > 0);
+  }
+
   // ── On a board nobody declares ──
   {
     const state = begin([200], true);

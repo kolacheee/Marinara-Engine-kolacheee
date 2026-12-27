@@ -9,6 +9,7 @@
 
 import {
   RULESET_CATALOG_ROW_KEY,
+  rowsFromCatalogEntry,
   rulesetRowEntryRef,
   RULESET_ITEM_CHARGES_MAX,
   rulesetSheetBuildSchema,
@@ -6001,6 +6002,38 @@ function againstSaveModifier(
 }
 
 /**
+ * A sheet as it fights: with a row for each entry the ruleset gives every sheet (`combat.abilities[].always`, 1.898),
+ * so what one costs is paid as any row's is. The character's own sheet is not changed.
+ */
+function sheetWithAlways(
+  definition: RulesetDefinition,
+  build: RulesetSheetBuild,
+  catalogs: RulesetCatalogEntriesById,
+): { build: RulesetSheetBuild; catalogs: RulesetCatalogEntriesById } {
+  const sources = (definition.combat?.abilities ?? []).filter((source) => source.always);
+  if (!sources.length) return { build, catalogs };
+  const evaluated = evaluateRulesetSheetLive(definition, build, {});
+  const lists = { ...build.lists };
+  const read = { ...catalogs };
+  for (const source of sources) {
+    const own = Array.isArray(lists[source.list]) ? (lists[source.list] as Array<Record<string, unknown>>) : [];
+    const held = new Set(own.map((row) => rulesetRowEntryRef(row)));
+    const added = source.always!.flatMap(({ entry: ref, who }) => {
+      if (held.has(ref) || (who && resolveRulesetValueRef(definition, build, who, evaluated) <= 0)) return [];
+      const [catalogId, entryId] = ref.split("/") as [string, string];
+      const entry = definition.catalogs
+        ?.find((catalog) => catalog.id === catalogId)
+        ?.entries?.find((one) => one.id === entryId);
+      if (!entry) return [];
+      if (!read[catalogId]?.some((one) => one.id === entryId)) read[catalogId] = [...(read[catalogId] ?? []), entry];
+      return rowsFromCatalogEntry(catalogId, entry).flatMap((one) => (one.list === source.list ? [one.row] : []));
+    });
+    if (added.length) lists[source.list] = [...own, ...added] as (typeof lists)[string];
+  }
+  return { build: { ...build, lists }, catalogs: read };
+}
+
+/**
  * A combatant built from a sheet: every number it fights with read off the ruleset's own
  * declarations. A party member is one, and so is an opponent whose creature carries a sheet, which
  * is why this is one function rather than two that could drift apart.
@@ -6027,12 +6060,13 @@ function sheetCombatant(
     conditions?: readonly string[];
   },
 ): RulesetCombatant {
-  const { build, perCell } = input;
+  const { perCell } = input;
+  const { build, catalogs: every } = sheetWithAlways(definition, input.build, input.catalogs);
   // Against the fighter's live state as the fight found it, so a value that reads a track or a pool
   // (a speed an injury slows) is the one this fight uses; and against what they hold, for a value
   // that reads their items (a defense their armor gives).
   const evaluated = evaluateRulesetSheetLive(definition, build, input.live, input.items, input.conditions);
-  const catalogs = narrowCatalogs(build, input.catalogs);
+  const catalogs = narrowCatalogs(build, every);
   // Initiative is a roll too, so `resolution.adjust` counts on it as it does on a check.
   const modifier = combat.initiative.modifier
     ? resolveRulesetValueRef(definition, build, combat.initiative.modifier, evaluated) +

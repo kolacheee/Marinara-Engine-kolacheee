@@ -125,7 +125,9 @@ export function rulesetIdeaAction(
       .slice(0, 2);
   const condition = parts.conditions.find((one) => one.id === answer.condition)?.id;
   const rounds = Math.max(1, Math.min(2, Math.round(Number(answer.rounds) || 1)));
-  const harm = answer.harm === "solid" ? "solid" : answer.harm === "light" ? "light" : "none";
+  // Fear and words wound nobody.
+  const harm =
+    answer.scare === true ? "none" : answer.harm === "solid" ? "solid" : answer.harm === "light" ? "light" : "none";
   const push = Math.max(0, Math.min(2, Math.round(Number(answer.push) || 0)));
   const far = answer.reach === "far";
   const uses = { per: "encounter" as const, count: 1 };
@@ -198,6 +200,10 @@ export function rulesetIdeaAction(
   // A blow of their own: as it always lands, or harder to land where it leaves something behind.
   if (!named || (!condition && !swung)) return null;
   const { strikes: _strikes, ...blow } = structuredClone(named);
+  // A shout or a trick leaves its mark and hurts nobody: a roar wounded its target (Sonnet V20 playtest, 2026-12-27).
+  if (condition && answer.harm === "none") {
+    delete blow.damage;
+  }
   return {
     ...blow,
     id,

@@ -1063,6 +1063,10 @@ Both need Capability API 1.895 and a sheet for whoever rolls.
 
 The condition says what losing control means. `"behavior": { "nearest": true }` makes its holder attack whoever is closest, friend or foe. `"behavior": { "moves": "away" }` makes its holder flee.
 
+A condition with `"behavior": { "takenOver": true }` takes a player's character out of the player's hands (Capability API 1.898). The Engine plays the character until the condition ends, and it drops any actions the player declared for that round. The fight log says so when the character's turn starts.
+
+`always` in an entry of `combat.abilities` gives catalog entries to every fighter without a row on the sheet (Capability API 1.898): `"always": [{ "entry": "disciplines/mend_with_blood", "who": { "field": "vampire" } }]`. The optional `who` limits it to sheets where that value is above 0. Use it for things everyone of a kind can do, such as a vampire who spends blood to heal. The sheet itself is not changed.
+
 ### Rests
 
 Dice spent on a rest (Capability API 1.335). A rest may set `"dice": {"pool": "hit_dice", "die": {"field": "hit_die"}, "add": {"abilityMod": "con"}, "heals": "hp", "extra"?: {"die": {...}, "add"?: {...}}}`: the Game Master's `[sheet: op="rest" rest="short" dice="2"]` (or one for the whole party) first spends that many of `pool`, rolls each die (`die` is any value, or an enum field written like "d8") plus `add`, with no die giving less than 0, and restores that much to `heals` as non-magical healing, before the rest does its other effects. `extra` is one more die for everyone who spends any: the party member whose `die` has the most sides rolls it for each of them, plus their own `add`. Examples are 5e's Song of Rest, and Pell's Brown Teapot's +1 on each of its dice as an item stat that `add` reads. A ruleset using rest `dice` needs Capability API 1.335.

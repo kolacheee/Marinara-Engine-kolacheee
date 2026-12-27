@@ -33,7 +33,7 @@ import {
   RULESET_PASS_OPTION,
   rulesetItemSlotPayment,
 } from "@marinara-engine/shared";
-import { RULESET_SLOT_OPTION_PREFIX } from "@marinara-engine/shared";
+import { RULESET_ABORT_OPTION, RULESET_SLOT_OPTION_PREFIX } from "@marinara-engine/shared";
 import type { Combatant, DirectedRulesetOption, DirectedRulesetView } from "@marinara-engine/shared";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { ArtIcon } from "./ArtIcon";
@@ -212,9 +212,7 @@ export function rulesetWindowPrompt(view: DirectedRulesetView, defenseLabel: str
   const caught = window.targetIds ?? [];
   const heldLine = held
     ? [
-        held.level > 0
-          ? t("game.combat.ruleset.menu.heldLevel", { label: window.label ?? "", level: held.level })
-          : t("game.combat.ruleset.menu.heldFree", { label: window.label ?? "" }),
+        held.level > 0 ? t("game.combat.ruleset.menu.heldLevel", { label: window.label ?? "", level: held.level }) : "",
         caught.length
           ? t(held.at ? "game.combat.ruleset.menu.heldCatches" : "game.combat.ruleset.menu.heldAt", {
               names: caught.map(nameOf).join(", "),
@@ -1731,6 +1729,7 @@ export function RulesetCombatMenu({
           <span>
             {label ?? rulesetMenuVariantName(view.options, option, t) ?? rulesetOptionLabel(option, t)}
             {facts && <small>{facts}</small>}
+            {option.id === RULESET_ABORT_OPTION && <small>{t("game.combat.ruleset.menu.abortHelp")}</small>}
             {option.cancelSave && (
               <small>
                 {t("game.combat.ruleset.menu.cancelSave", { save: option.cancelSave.label, dc: option.cancelSave.dc })}

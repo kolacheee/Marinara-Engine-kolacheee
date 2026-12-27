@@ -9189,6 +9189,20 @@ function capabilityPackageInstallIssueFor(
   ) {
     return 'A ruleset whose skills grow by use ("improves") or whose rest sets a track to another one ("as") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
+  const conditions898 = plainRecord(plainRecord(ruleset)?.combat)?.conditions;
+  const abilities898 = plainRecord(plainRecord(ruleset)?.combat)?.abilities;
+  if (
+    !declaresApi(898) &&
+    Array.isArray(abilities898) &&
+    abilities898.some((one) => plainRecord(one)?.always !== undefined)
+  )
+    return 'A ruleset with entries every sheet has in a fight ("abilities[].always") requires schemaVersion 2 and capabilityApi 1.898 or newer';
+  if (
+    !declaresApi(898) &&
+    Array.isArray(conditions898) &&
+    conditions898.some((one) => plainRecord(plainRecord(one)?.behavior)?.takenOver)
+  )
+    return 'A ruleset with a condition that takes its holder over ("behavior.takenOver") requires schemaVersion 2 and capabilityApi 1.898 or newer';
   if (
     !declaresApi(897) &&
     (plainRecord(plainRecord(plainRecord(ruleset)?.combat)?.distance)?.bands !== undefined ||

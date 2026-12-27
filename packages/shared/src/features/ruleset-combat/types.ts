@@ -2454,6 +2454,8 @@ export interface RulesetCombatant {
     dodging?: boolean;
     /** The round they gave up their action of, to defend before their turn (1.895). */
     aborted?: number;
+    /** Something has taken them over (1.898): the Engine plays them from this turn's start to the next one's. */
+    takenOver?: true;
     /** Dice their defenses are down by (1.885): a split turn's, and one step more for each attack answered. */
     defendLess?: number;
     /** Attacks made on them since their turn began (1.885), where the ruleset has onslaught. */
@@ -4496,6 +4498,8 @@ export type RulesetCombatEvent =
   /** Rampaging on after felling one (1.545): `cells` more to move, and `label` again. */
   | { type: "rampage"; actorId: string; label: string; cells: number }
   /** Made to go at the nearest creature it sees (1.543). */
+  /** Taken over by a condition as their turn starts (1.898): the Engine plays it for them. */
+  | { type: "takenOver"; actorId: string; condition: string }
   | { type: "goesAt"; actorId: string; condition: string; targetId: string }
   /** Another use's effect happening beside the one used (1.535): Thunderclap with Lightning Strike. */
   | { type: "alongside"; actorId: string; label: string; to: string }
