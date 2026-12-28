@@ -1812,6 +1812,8 @@ export function RulesetSheetBuilder({
       }
       if (ready) onApply(now.build, now.state);
     };
+    // A step of trades alone pays no points, so it says nothing about a pool.
+    const tradesOnly = current.offers.every((offer) => offer.exchange);
     const rolledAt = (id: string) => evaluated.skillMods[id] ?? evaluated.saveMods[id];
     // What a rating is called and what the sheet holds for it, for trades and owned levels (1.164).
     const targetOf = (target: RulesetBuilderRatingTarget): { label: string; value: unknown } => {
@@ -1832,17 +1834,21 @@ export function RulesetSheetBuilder({
     return (
       <div className="space-y-3">
         <p role="status" className="text-xs tabular-nums text-[var(--muted-foreground)]">
-          {pool.budget === null
-            ? t("ui.rulesets.builder.spendNotConfigured")
-            : t("ui.rulesets.builder.spendPool", {
-                name: rt(spec.label),
-                budget: pool.budget,
-                spent: pool.spent,
-                credit: pool.credit,
-                left: pool.remaining,
-              })}
+          {tradesOnly
+            ? t("ui.rulesets.builder.spendTradesOnly")
+            : pool.budget === null
+              ? t("ui.rulesets.builder.spendNotConfigured")
+              : t("ui.rulesets.builder.spendPool", {
+                  name: rt(spec.label),
+                  budget: pool.budget,
+                  spent: pool.spent,
+                  credit: pool.credit,
+                  left: pool.remaining,
+                })}
         </p>
-        <p className="text-[0.6875rem] text-[var(--muted-foreground)]">{t("ui.rulesets.builder.spendHint")}</p>
+        {!tradesOnly && (
+          <p className="text-[0.6875rem] text-[var(--muted-foreground)]">{t("ui.rulesets.builder.spendHint")}</p>
+        )}
         {!!spec.creditLimit && (
           <p className="text-[0.6875rem] text-[var(--muted-foreground)]">
             {t("ui.rulesets.builder.spendCreditLimit", { limit: spec.creditLimit })}
@@ -1915,6 +1921,7 @@ export function RulesetSheetBuilder({
                             units: row.offer.exchange.units,
                             from: targetOf(row.offer.exchange.from).label,
                             gain: row.offer.exchange.gain,
+                            to: targetOf(row.offer.target).label,
                           })
                         : t(
                             row.offer.direction === "both"
