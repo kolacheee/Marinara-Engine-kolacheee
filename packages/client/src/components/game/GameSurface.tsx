@@ -15837,7 +15837,11 @@ function GameSurfaceComponent({
                         hour={typeof gameTimeMeta?.hour === "number" ? normalizeGameHour(gameTimeMeta.hour) : undefined}
                         day={typeof gameTimeMeta?.day === "number" ? normalizeGameDay(gameTimeMeta.day) : undefined}
                         dungeonLooks={mapPackQuery.data?.dungeons}
-                        onCaught={() => startCombatGeneration(true)}
+                        onCaught={() => {
+                          // Caught again while that fight opens is no second request ("Combat is already active.").
+                          if (!combatSeamRef.current.combatUiActive && !combatGenerationInFlightRef.current)
+                            startCombatGeneration(true);
+                        }}
                         game={gameWorld}
                         lookOf={looksOf}
                         onSendTurn={(text: string) => void handleSendGameTurn(text)}
