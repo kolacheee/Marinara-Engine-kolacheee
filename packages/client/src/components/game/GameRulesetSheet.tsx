@@ -9,7 +9,7 @@
 // Nothing here knows a system by name. Every pool, track, note, condition and rest is read out of
 // the definition, so a ruleset whose only resource is an empty-start "stress" track renders as
 // completely as one with spell slots.
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { Check, Minus, Pencil, Plus, Sparkles, X } from "lucide-react";
 import type { TFunction } from "i18next";
@@ -699,12 +699,19 @@ export function GameRulesetSheet({
 
   // Read again whenever the sheet changes, since a spent slot or a used counter changes the offer.
   const settledForOffers = readOnly || inFight;
+  // By what the sheet says, not by identity: the game screen builds these props anew on every refresh, and each one
+  // asked the server again.
+  const onRestOffersRef = useRef(onRestOffers);
+  onRestOffersRef.current = onRestOffers;
+  const offersRests = !!onRestOffers;
+  const offersFor = useMemo(() => JSON.stringify([cardName, build, live]), [cardName, build, live]);
   useEffect(() => {
-    if (!onRestOffers || settledForOffers || definition.rests.length === 0) return;
+    const readOffers = onRestOffersRef.current;
+    if (!readOffers || settledForOffers || definition.rests.length === 0) return;
     let cancelled = false;
     void Promise.all(
       definition.rests.map((rest) =>
-        onRestOffers(rest.id)
+        readOffers(rest.id)
           .then((offers) => [rest.id, offers] as const)
           .catch(() => [rest.id, [] as RulesetRestRecovery[]] as const),
       ),
@@ -748,7 +755,7 @@ export function GameRulesetSheet({
     return () => {
       cancelled = true;
     };
-  }, [onRestOffers, settledForOffers, definition.rests, live]);
+  }, [offersRests, offersFor, settledForOffers, definition.rests]);
 
   const poolGroups = useMemo(() => {
     const groups: Array<{ id: string; pools: ResolvedRulesetLive["pools"] }> = [];
