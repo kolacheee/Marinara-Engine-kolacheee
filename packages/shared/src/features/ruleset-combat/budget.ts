@@ -31,6 +31,19 @@ export interface RulesetEncounterBudget {
   bossStep: { id: string; label: string };
   members: number;
   levels: number[];
+  /** The share of it a fight should reach at least, in place of the ruleset's own `floor`. */
+  floor?: number;
+}
+
+/** A share of a budget, or more than it, for a fight fitted to how the party does. A larger one is meant to be filled. */
+export function rulesetBudgetTimes(budget: RulesetEncounterBudget, times: number): RulesetEncounterBudget {
+  if (times === 1) return budget;
+  return {
+    ...budget,
+    worth: Math.round(budget.worth * times),
+    bossWorth: Math.round(budget.bossWorth * times),
+    ...(times > 1 ? { floor: 0.9 } : {}),
+  };
 }
 
 /** What a fight may be worth for a party of these levels at this game difficulty. Null when the
@@ -116,6 +129,8 @@ export function rulesetBudgetedTiers(
   foes: ReadonlyArray<{ tier: string | undefined; kept: boolean; times?: number }>,
   allowed: number,
   members: number,
+  /** The share to reach at least, in place of the ruleset's own `floor`. */
+  least?: number,
 ): { tiers: Array<string | undefined>; worth: { before: number; after: number } } {
   const scale = definition.combat?.threat?.tiers ?? [];
   const tiers = foes.map((foe) => foe.tier);
@@ -138,7 +153,7 @@ export function rulesetBudgetedTiers(
     tiers[pick] = scale[rung(tiers[pick]) - 1]!.id;
     after = rulesetFightWorth(definition, tiers, members, times);
   }
-  const floor = (definition.combat?.threat?.budget?.floor ?? 0) * allowed;
+  const floor = (least ?? definition.combat?.threat?.budget?.floor ?? 0) * allowed;
   for (const full = new Set<number>(); after < floor;) {
     let pick = -1;
     foes.forEach((foe, index) => {
@@ -396,7 +411,7 @@ export function rulesetBudgetStronger<T extends { id: string; name: string; crea
   const scale = definition.combat?.threat?.tiers ?? [];
   const worthOf = (id: string | number | undefined) =>
     typeof id === "number" ? id : (scale.find((tier) => tier.id === id)?.worth ?? 0);
-  const share = definition.combat?.threat?.budget?.floor;
+  const share = budget.floor ?? definition.combat?.threat?.budget?.floor;
   const found = out.map((enemy) =>
     enemy.creature
       ? (findRulesetCreature(bestiary, enemy.creature) ?? findRulesetCreature(bestiary, enemy.name))
@@ -439,7 +454,9 @@ export function rulesetBudgetStronger<T extends { id: string; name: string; crea
     const kind = `${found[at]!.catalogId}/${forms[at]!.id}`;
     kinds.set(kind, [...(kinds.get(kind) ?? []), at]);
   });
-  const more = [...kinds.values()].sort((a, b) => b.length - a.length || worthOf(tiers[a[0]!]) - worthOf(tiers[b[0]!]));
+  const lesser = (a: number[], b: number[]) => worthOf(tiers[a[0]!]) - worthOf(tiers[b[0]!]);
+  // A fight made larger because the party walked through it wants its strongest kind, not more of the weakest.
+  const more = [...kinds.values()].sort((a, b) => (budget.floor ? lesser(b, a) : b.length - a.length || lesser(a, b)));
   // Never more than twice as many as the story told of ("a Dancer and a hound" came as five).
   const most = Math.min(12, budget.members * 2 + 2, out.length * 2);
   const joined: string[] = [];

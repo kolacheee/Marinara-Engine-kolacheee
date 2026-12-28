@@ -79,8 +79,6 @@ import {
   rulesetCellBlocked,
   rulesetSheetBuildsByName,
   rulesetBudgetLevel,
-  rulesetBudgetStandIns,
-  rulesetBudgetStronger,
   rulesetLikeCreatures,
   rulesetSheetDead,
   rulesetEncounterBudget,
@@ -134,9 +132,11 @@ import {
   rulesetReturningFoeMarked,
   rulesetReturningFoeReworded,
   syncRulesetCombatants,
+  type RulesetFightSeed,
   type RulesetFightState,
   type RulesetReturningFoe,
 } from "./ruleset-combat-director.service.js";
+import { rehearseRulesetFight, rulesetEnemiesAt, rulesetFittedEnemies } from "./ruleset-rehearsal.service.js";
 import { loadRulesetRegistry, resolveGameRuleset } from "./ruleset-registry.service.js";
 import { resolveTacticalStartPreferences } from "./tactical-battlefield.service.js";
 import { gameBattlefieldHere } from "./made-battlefield.service.js";
@@ -197,11 +197,43 @@ const IDEA_REFUSALS = {
   nobody: "Nobody on your side needs that kind of help right now.",
 } as const;
 
+/** How long a fight may be tried out before it starts, in all and for one set of opponents. */
+const REHEARSAL_MS = 15_000;
+const REHEARSAL_STEP_MS = 5_000;
+
 const COMBAT_CONTROLLERS_KEY = "combatControllers";
 
 /** Where a chat keeps the standing orders the player gave each companion, for its next fights too
  *  (orders set back to none at every fight). */
 const COMBAT_ORDERS_KEY = "combatOrders";
+
+/** The Engine's own party array follows the fight's: a sheet the setup left out joins it, a member with no sheet leaves
+ *  it, and a stand-in carries its card's name. Who fights, by id. */
+function seatFoughtParty(
+  state: CombatDirectorState,
+  combatants: ReadonlyArray<{ id: string; name: string; side: string }>,
+): Map<string, string> {
+  const fought = new Map(combatants.flatMap((one) => (one.side === "party" ? [[one.id, one.name] as const] : [])));
+  const template = state.party[0];
+  state.party = state.party.filter((unit) => fought.has(unit.id));
+  for (const unit of state.party) unit.name = fought.get(unit.id) ?? unit.name;
+  for (const [id, name] of fought) {
+    if (state.party.some((unit) => unit.id === id)) continue;
+    state.party.push({
+      id,
+      name,
+      hp: 1,
+      maxHp: 1,
+      attack: 0,
+      defense: 0,
+      speed: 0,
+      level: 1,
+      side: "player",
+      ...(template?.controller ? { controller: template.controller } : {}),
+    });
+  }
+  return fought;
+}
 
 function rememberedOrders(meta: Record<string, unknown>): Record<string, CombatOrders> {
   const kept = meta[COMBAT_ORDERS_KEY];
@@ -1115,6 +1147,8 @@ export function createCombatDirectorSessions(
         // the fight's units are made (a CR 21 lich for a level 4 party). Never in a
         // story's own fight, which is its author's.
         let standIns: string[] = [];
+        /** The opponents at another share of the party's budget, for a fight tried out before it starts. */
+        let enemiesAt: ((times: number) => { enemies: typeof input.enemies; lines: string[] }) | undefined;
         // A ruleset game's meeting on the way (the overworld's wild encounters): its enemies are exactly the
         // creatures the land rolled, whatever the Game Master's tag wrote, and the meeting is fought once. The
         // setup call forces them too; this is the start straight from the Game Master's own fight tag.
@@ -1190,15 +1224,17 @@ export function createCombatDirectorSessions(
             const bestiary = await loadFightCatalogs(resolved.packageId, definition, (c) => c.holds === "creatures");
             const invented = rulesetLikeCreatures(definition, bestiary, input.enemies, budget);
             input.enemies = invented.enemies as typeof input.enemies;
-            const lesser = rulesetBudgetStandIns(definition, bestiary, input.enemies, budget);
-            const swapped = lesser.lines.length
-              ? lesser
-              : rulesetBudgetStronger(definition, bestiary, input.enemies, budget);
-            if (swapped.lines.length > 0) {
-              input.enemies = swapped.enemies as typeof input.enemies;
-              standIns = swapped.lines;
-            }
-            standIns = [...invented.lines, ...standIns];
+            const told = input.enemies;
+            const sized = (times: number) => rulesetEnemiesAt(definition, bestiary, told, budget, times);
+            const swapped = sized(1);
+            if (swapped.lines.length > 0) input.enemies = swapped.enemies;
+            standIns = [...invented.lines, ...swapped.lines];
+            // Only a ruleset that says how small a fight may be has its fights made larger.
+            if (scale.floor !== undefined)
+              enemiesAt = (times) => {
+                const { enemies, lines } = sized(times);
+                return { enemies, lines: [...invented.lines, ...lines] };
+              };
           }
         }
         // A scene in the setting's own words is laid out like the battlefield it names.
@@ -1403,53 +1439,55 @@ export function createCombatDirectorSessions(
           }
         }
         const seats = input.style !== "ruleset" ? seatClassicParty(input.chatId, meta, party) : undefined;
-        const state = createCombatDirector({
-          ...input,
-          ...(environment ? { environment } : {}),
-          // Ammunition is no item to use in a Classic fight: it is what its Marksmen load.
-          inventory: (marinara
-            ? fightItems.lines.filter((line) => !marinaraOwnedAmmo([line.name, line.ownName ?? line.name]).length)
-            : fightItems.lines
-          ).map(({ name, quantity, ownName, item }) => ({
-            name,
-            quantity,
-            ...(ownName ? { ownName } : {}),
-            ...(item ? { item } : {}),
-          })),
-          itemEffects: fightItems.effects,
-          party,
-          // What the fight is RESOLVED by is read below and never stored on the Engine's own units.
-          enemies:
-            marinara?.enemies ??
-            (input.enemies.map(({ creature: _c, tier: _t, proposed: _p, ...unit }) => unit) as Combatant[]),
-          ...(marinara ? { marinara: marinara.fighters, stayedOut: marinara.stayedOut } : {}),
-          ...(marinara ? { marinaraPlace: marinaraGameItemPlace(meta) } : {}),
-          id: crypto.randomUUID(),
-          // Who the scene caught unaware: an opponent among them checks its morale first.
-          surprised: input.enemies.flatMap((one) => (one.surprised ? [one.id] : [])),
-          gm: setup.gmBossControl === true,
-          // The named and the brilliant opponents too, when the game asks for it.
-          gmNamed: setup.gmBossControl === true && setup.gmNamedControl === true,
-          // A cruel opponent may strike the fallen only where the game allows it.
-          cruel: setup.cruelOpponents === true,
-          // Every opponent, where the game's ruleset gives the Game Master the opposition (1.774).
-          gmAll: setup.gmBossControl === true && opposition === "game-master",
-          difficulty: normalizeGameDifficulty(setup.difficulty),
-          weather: resolveCombatWeather(
-            weatherSource,
-            environment,
-            here ? undefined : battlefield.battlefield?.exposure,
-          ),
-          // The setting's own elements, when its kit names them.
-          ...(elements ? { elements } : {}),
-          seed: battlefield.seed,
-          battlefield: here ? undefined : battlefield.battlefield,
-          ...(here ? { made: here } : {}),
-          // One unit at a time in a rolled order, when the game says so.
-          ...((meta.gameTacticalTurnOrder ?? setup.tacticalTurnOrder) === "initiative"
-            ? { turnOrder: "initiative" as const }
-            : {}),
-        });
+        const directorOf = (enemies: typeof input.enemies) =>
+          createCombatDirector({
+            ...input,
+            ...(environment ? { environment } : {}),
+            // Ammunition is no item to use in a Classic fight: it is what its Marksmen load.
+            inventory: (marinara
+              ? fightItems.lines.filter((line) => !marinaraOwnedAmmo([line.name, line.ownName ?? line.name]).length)
+              : fightItems.lines
+            ).map(({ name, quantity, ownName, item }) => ({
+              name,
+              quantity,
+              ...(ownName ? { ownName } : {}),
+              ...(item ? { item } : {}),
+            })),
+            itemEffects: fightItems.effects,
+            party,
+            // What the fight is RESOLVED by is read below and never stored on the Engine's own units.
+            enemies:
+              marinara?.enemies ??
+              (enemies.map(({ creature: _c, tier: _t, proposed: _p, ...unit }) => unit) as Combatant[]),
+            ...(marinara ? { marinara: marinara.fighters, stayedOut: marinara.stayedOut } : {}),
+            ...(marinara ? { marinaraPlace: marinaraGameItemPlace(meta) } : {}),
+            id: crypto.randomUUID(),
+            // Who the scene caught unaware: an opponent among them checks its morale first.
+            surprised: enemies.flatMap((one) => (one.surprised ? [one.id] : [])),
+            gm: setup.gmBossControl === true,
+            // The named and the brilliant opponents too, when the game asks for it.
+            gmNamed: setup.gmBossControl === true && setup.gmNamedControl === true,
+            // A cruel opponent may strike the fallen only where the game allows it.
+            cruel: setup.cruelOpponents === true,
+            // Every opponent, where the game's ruleset gives the Game Master the opposition (1.774).
+            gmAll: setup.gmBossControl === true && opposition === "game-master",
+            difficulty: normalizeGameDifficulty(setup.difficulty),
+            weather: resolveCombatWeather(
+              weatherSource,
+              environment,
+              here ? undefined : battlefield.battlefield?.exposure,
+            ),
+            // The setting's own elements, when its kit names them.
+            ...(elements ? { elements } : {}),
+            seed: battlefield.seed,
+            battlefield: here ? undefined : battlefield.battlefield,
+            ...(here ? { made: here } : {}),
+            // One unit at a time in a rolled order, when the game says so.
+            ...((meta.gameTacticalTurnOrder ?? setup.tacticalTurnOrder) === "initiative"
+              ? { turnOrder: "initiative" as const }
+              : {}),
+          });
+        let state = directorOf(input.enemies);
         if (seats) roomSeats.set(state, seats);
         // where it broke out, for a win to free whoever of the company is held there (a site's own map says which)
         const fightPlace =
@@ -1585,7 +1623,19 @@ export function createCombatDirectorSessions(
                 idFor: (name: string) => roster.get(normalizeCharacterLookupName(name)) ?? "",
               }
             : undefined;
-          const built = createRulesetFight({
+          const partyCatalogs = await loadFightCatalogs(resolved.packageId, definition, (c) => partyLists.has(c.id));
+          const fightBestiary = await loadBestiary(
+            resolved.packageId,
+            definition,
+            proposedSheetLists(
+              definition,
+              // A foe that comes back is read off the sheet it was made with (a returning Kallian's Dagger "in no catalog").
+              input.enemies.map((enemy, index) =>
+                backAs[index]?.proposed !== undefined ? { ...enemy, proposed: backAs[index]!.proposed } : enemy,
+              ),
+            ),
+          );
+          const seedOf = (enemies: typeof input.enemies, times = 1): RulesetFightSeed => ({
             definition,
             seed: battlefield.seed,
             positioned: input.positioned === true,
@@ -1603,7 +1653,7 @@ export function createCombatDirectorSessions(
               ...(member.creatureType ? { creatureType: member.creatureType } : {}),
               ...(member.tier ? { tier: member.tier } : {}),
             })),
-            enemies: input.enemies.map((enemy, index) => ({
+            enemies: enemies.map((enemy, index) => ({
               id: enemy.id,
               name: enemy.name,
               ...(backAs[index]
@@ -1674,18 +1724,8 @@ export function createCombatDirectorSessions(
             ...(fightItems ? { items: fightItems, holders: rulesetCardHolder(cardNames, persona?.name ?? null) } : {}),
             // The ruleset's items, for what its opponents have on them (1.795).
             ...(itemBook ? { itemBook } : {}),
-            partyCatalogs: await loadFightCatalogs(resolved.packageId, definition, (c) => partyLists.has(c.id)),
-            bestiary: await loadBestiary(
-              resolved.packageId,
-              definition,
-              proposedSheetLists(
-                definition,
-                // A foe that comes back is read off the sheet it was made with (a returning Kallian's Dagger "in no catalog").
-                input.enemies.map((enemy, index) =>
-                  backAs[index]?.proposed !== undefined ? { ...enemy, proposed: backAs[index]!.proposed } : enemy,
-                ),
-              ),
-            ),
+            partyCatalogs,
+            bestiary: fightBestiary,
             // Who the scene caught unaware (1.237).
             surprised: [...input.party, ...input.enemies].flatMap((one) => (one.surprised ? [one.id] : [])),
             // Who fights in its own lair (1.315).
@@ -1704,10 +1744,62 @@ export function createCombatDirectorSessions(
               : {
                   budget: {
                     difficulty: normalizeGameDifficulty(setup.difficulty),
-                    kept: input.enemies.flatMap((enemy, index) => (backAs[index] ? [enemy.id] : [])),
+                    kept: enemies.flatMap((enemy, index) => (backAs[index] ? [enemy.id] : [])),
+                    ...(times !== 1 ? { times } : {}),
                   },
                 }),
           });
+          // Tried out by the Engine first, on no board and with everybody's own sheet, and sized by how that went.
+          let times = 1;
+          if (enemiesAt && !storyFight && !backAs.some(Boolean) && !enemyAdjusts.some(Boolean)) {
+            const difficulty = normalizeGameDifficulty(setup.difficulty);
+            const until = performance.now() + REHEARSAL_MS;
+            const fitted = await rulesetFittedEnemies(
+              difficulty,
+              { enemies: input.enemies, lines: standIns },
+              enemiesAt,
+              async (enemies, share) => {
+                const seed = seedOf(enemies, share);
+                const { battlefield: _brief, made: _made, pack: _pack, deploy: _deploy, ...plain } = seed;
+                return rehearseRulesetFight(
+                  definition,
+                  () => {
+                    const tried = createRulesetFight({
+                      ...plain,
+                      positioned: false,
+                      seed: Math.floor(Math.random() * 1_000_000_000),
+                      live: structuredClone(seed.live),
+                    });
+                    if (!tried.ok) return null;
+                    const trial = directorOf(enemies);
+                    seatFoughtParty(trial, tried.fight.encounter.combatants);
+                    trial.gm = false;
+                    trial.rulesetFight = tried.fight;
+                    return trial;
+                  },
+                  Math.min(REHEARSAL_STEP_MS, until - performance.now()),
+                );
+              },
+            );
+            for (const seen of fitted.seen)
+              logger.info(
+                "[combat-director/start] tried out %d times: won %d%%, party health lost %d%%, opponents' %d%%, %s rounds",
+                seen.tries,
+                Math.round(seen.won * 100),
+                Math.round(seen.lost * 100),
+                Math.round(seen.dealt * 100),
+                seen.rounds.toFixed(1),
+              );
+            if (fitted.times !== 1) {
+              logger.info("[combat-director/start] sized to %s of the budget for this party", fitted.times);
+              times = fitted.times;
+              input.enemies = fitted.enemies;
+              standIns = fitted.lines;
+              state = directorOf(input.enemies);
+              if (fightPlace) state.place = fightPlace;
+            }
+          }
+          const built = createRulesetFight(seedOf(input.enemies, times));
           if (!built.ok) return { code: 400, body: { error: built.error } };
           if (standIns.length > 0) built.fight.adjustments.unshift(...standIns);
           if (reworded.length) built.fight.returnedFrom = reworded;
@@ -1731,29 +1823,7 @@ export function createCombatDirectorSessions(
           });
           // The Engine's own party array follows the fight's: a sheet the setup left out joins it, a
           // member with no sheet leaves it, and a stand-in carries its card's name.
-          const fought = new Map(
-            built.fight.encounter.combatants.flatMap((one) =>
-              one.side === "party" ? [[one.id, one.name] as const] : [],
-            ),
-          );
-          const template = state.party[0];
-          state.party = state.party.filter((unit) => fought.has(unit.id));
-          for (const unit of state.party) unit.name = fought.get(unit.id) ?? unit.name;
-          for (const [id, name] of fought) {
-            if (state.party.some((unit) => unit.id === id)) continue;
-            state.party.push({
-              id,
-              name,
-              hp: 1,
-              maxHp: 1,
-              attack: 0,
-              defense: 0,
-              speed: 0,
-              level: 1,
-              side: "player",
-              ...(template?.controller ? { controller: template.controller } : {}),
-            });
-          }
+          const fought = seatFoughtParty(state, built.fight.encounter.combatants);
           // Who the player last gave the Engine, or kept, in this chat's fights.
           const kept = rememberedControllers(meta);
           for (const id of fought.keys()) {

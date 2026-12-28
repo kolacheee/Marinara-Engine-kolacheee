@@ -306,6 +306,9 @@ import {
   type RulesetSheetBuild,
   RULESET_COMBAT_EVENT_LIMIT,
   RULESET_COMBAT_REASON_LIMIT,
+  copyRulesetCombatant,
+  copyRulesetEncounter,
+  rulesetBudgetTimes,
 } from "@marinara-engine/shared";
 import { logger } from "../../lib/logger.js";
 import { combatDirectorView, type CombatDirectorState } from "./combat-director.service.js";
@@ -835,8 +838,9 @@ export interface RulesetFightSeed {
   time?: string | null;
   /** The game's difficulty, for the ruleset's encounter budget (1.803): invented opponents are brought
    *  down a rung while the fight is over it. `kept` are opponents never moved (those that come back).
-   *  Left out (a story's fight, a test), nothing is moved. */
-  budget?: { difficulty: GameDifficulty; kept?: string[] };
+   *  Left out (a story's fight, a test), nothing is moved. `times` is a share of the budget to hold them to, where the
+   *  fight was tried out first and another size suits the party better. */
+  budget?: { difficulty: GameDifficulty; kept?: string[]; times?: number };
 }
 
 export type RulesetFightSeedResult =
@@ -1172,7 +1176,7 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
   // the most first, while the fight is worth more than the party's budget at the game's difficulty (one
   // step higher with a boss in it). A bestiary creature is counted as it is (laptop party B:
   // four CR 3 winter wolves and an invented CR 8 against a level 5 party, wiped in seven rounds).
-  const budget = input.budget
+  const own = input.budget
     ? rulesetEncounterBudget(
         definition,
         combatants.flatMap((one) =>
@@ -1183,6 +1187,7 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
         input.budget.difficulty,
       )
     : null;
+  const budget = own && rulesetBudgetTimes(own, input.budget?.times ?? 1);
   // A foe asked for as a bestiary creature fights with the weapons it was described with, at that
   // creature's tier, where the creature has none of them (spearmen fought
   // as SRD Bandits with crossbows).
@@ -1320,7 +1325,7 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
     const bossed = enemies.some((opponent) => opponent.boss);
     const allowed = bossed ? budget.bossWorth : budget.worth;
     const stepLabel = (bossed ? budget.bossStep : budget.step).label;
-    const moved = rulesetBudgetedTiers(definition, foes, allowed, budget.members);
+    const moved = rulesetBudgetedTiers(definition, foes, allowed, budget.members, budget.floor);
     const scale = combat.threat?.tiers ?? [];
     const label = (id: string | undefined) => scale.find((tier) => tier.id === id)?.label ?? id;
     enemies = enemies.map((opponent, index) => {
@@ -8247,7 +8252,7 @@ function rulesetBoostWorth(
     }
     // Changed abilities (a war form's Strength): what its blows do with them.
     if ((rule.abilities || rule.derivedChanges) && target.sheet) {
-      const changed = structuredClone(target);
+      const changed = copyRulesetCombatant(target);
       changed.tracked.push({ condition: rule.condition, rounds: null });
       rulesetSyncAbilities(definition, {
         ...encounter,
@@ -12540,7 +12545,7 @@ function takeBetterInHand(
     )?.worth;
     let best: { item: number; worth: number } | undefined;
     for (const one of weapons) {
-      const trial = structuredClone(fight.encounter);
+      const trial = copyRulesetEncounter(fight.encounter);
       if (!rulesetDrawInHand(definition, rulesetCombatant(trial, actorId)!, one.item).ok) continue;
       const after = rulesetBestWorth(definition, state, trial, actorId, (fighter, candidate) =>
         rulesetBlowOf(fighter, candidate, one.item),
@@ -12557,7 +12562,7 @@ function takeBetterInHand(
   for (const weapon of rulesetInHand(definition, actor)?.ammo ?? []) {
     if (weapon.stacks.length < 2) continue;
     const worths = weapon.stacks.map((stack) => {
-      const trial = structuredClone(fight.encounter);
+      const trial = copyRulesetEncounter(fight.encounter);
       rulesetChooseAmmo(rulesetCombatant(trial, actorId)!, weapon.weapon, stack.item);
       return {
         item: stack.item,
