@@ -6,6 +6,7 @@
 // is told by its own words. Where the party stands is kept with the game, and the town's layout is given
 // to the Game Master while the party walks it.
 // ──────────────────────────────────────────────
+import { useGameModeStore } from "../../stores/game-mode.store";
 import {
   followedTurns,
   isEnteredByName,
@@ -412,6 +413,7 @@ export function Hd2dTownView({
   const shopShut = stallShut || (shutNow && !allNight);
   // Read once a town is mounted, never to remount it.
   const partySheets = usePartyWalkers() ?? null;
+  const fighting = useGameModeStore((state) => state.gameState === "combat");
   const live = useRef({
     hour,
     day,
@@ -1394,7 +1396,7 @@ export function Hd2dTownView({
               ? t("game.town3d.counter.shut")
               : canWalk
                 ? undefined
-                : t("game.overworld3d.waitNarration")
+                : t(fighting ? "game.overworld3d.waitFight" : "game.overworld3d.waitNarration")
           }
           onBuy={(item, count) => trade({ kind: "buy", item, count })}
           onSell={(goods, count) => trade({ kind: "sell", goods, count })}

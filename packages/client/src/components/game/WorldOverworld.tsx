@@ -1273,7 +1273,9 @@ export function WorldOverworld({
                   </button>
                 )}
                 {(siteIds.has(chosen.id) || chosen.hold) && !canWalk && (
-                  <p className="gm-muted">{t("game.overworld3d.waitNarration")}</p>
+                  <p className="gm-muted">
+                    {t(fighting ? "game.overworld3d.waitFight" : "game.overworld3d.waitNarration")}
+                  </p>
                 )}
                 {siteIds.has(chosen.id) && worldSiteIsOpen(game, chosen.id) ? null : siteIds.has(chosen.id) ||
                   chosen.hold ? (
@@ -1613,7 +1615,9 @@ export function WorldOverworld({
             overworld={overworld}
             held={held}
             disabled={!canWalk || craftMutation.isPending || roamHeld}
-            waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
+            waiting={
+              canWalk ? undefined : t(fighting ? "game.overworld3d.waitFight" : "game.overworld3d.waitNarration")
+            }
             onBuy={(item, count) => void craft({ kind: "buy", item, count })}
             onSell={(goods, count) => void craft({ kind: "sell", goods, count })}
             sides={overworld.onlineShop ? ["buy", "sell", "order"] : undefined}

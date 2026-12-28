@@ -1,4 +1,5 @@
 // In a fight the Game Master tells, the Engine's tactics list what each foe the story named would likely do next.
+import { describeSheetWounds } from "../../../packages/client/src/lib/game-sheet-refusals.js";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -183,6 +184,12 @@ assert.match(narratedHarmText(definition), /op="damage" pool="Hit points" amount
       savesFailed: { ada: save.failures },
     });
     assert.equal(told.outcomes[0]?.ok, true, told.outcomes[0]?.tag);
+    // The player is told what was thrown, whatever it changed.
+    const [line] = describeSheetWounds(
+      told.outcomes[0]!.tag,
+      ((key: string, values: { roll: number }) => `${key} ${values.roll}`) as never,
+    );
+    assert.equal(line, `game.ruleset.sheet.wound.dyingSave ${save.last}`);
     failed = Math.max(failed, save.failures);
     live = told.live;
     if (save.out !== "dying") decided = save.out;

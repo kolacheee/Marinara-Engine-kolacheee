@@ -822,6 +822,7 @@ export function applySheetCommandTags(
           raw: body,
           ...(numbered && parsed.badValue !== undefined ? { badValue: parsed.badValue } : {}),
           ...(parsed.from ? { from: parsed.from } : {}),
+          ...(parsed.thrown !== undefined ? { thrown: parsed.thrown } : {}),
         },
         outcome,
       );

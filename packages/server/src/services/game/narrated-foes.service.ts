@@ -807,7 +807,8 @@ export function narratedSavesThrown(
     else if (last >= dying.succeedAt || (top && dying.naturals.max !== "none")) successes += 1;
     else failures += 1;
     const out = wakes || successes >= good.max ? "stable" : failures >= bad.max ? "failed" : "dying";
-    const mark = (track: string, to: number) => `[sheet: who="${card.name}" op="track" track="${track}" to="${to}"]`;
+    const mark = (track: string, to: number) =>
+      `[sheet: who="${card.name}" op="track" track="${track}" to="${to}" thrown="${last}"]`;
     return [
       {
         name: card.name,
@@ -817,7 +818,7 @@ export function narratedSavesThrown(
         wakes,
         out,
         sheet: wakes
-          ? `[sheet: who="${card.name}" op="restore" pool="${label}" amount="1"]`
+          ? `[sheet: who="${card.name}" op="restore" pool="${label}" amount="1" thrown="${last}"]`
           : // (where nobody dies, whoever fails the last one lies there stable, and no more saves are thrown)
             out === "stable" || (out === "failed" && !deadly)
             ? mark(good.label, good.max)

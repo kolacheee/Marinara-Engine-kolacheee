@@ -15860,7 +15860,14 @@ function GameSurfaceComponent({
                           sessionInteractive &&
                           !parseMessageExtraRecord(latestAssistantMsg?.extra).gameBrokenTurn,
                         // not while a fight is being prepared: the party stands where it was met
-                        canWalk: !isStreaming && narrationDone && sessionInteractive && !combatGenerationPending,
+                        // (nor in a fight the story tells: "Talk to" and "Leave by the door" lay over it, Sonnet D&D
+                        // playtest, 2026-12-28)
+                        canWalk:
+                          !isStreaming &&
+                          narrationDone &&
+                          sessionInteractive &&
+                          !combatGenerationPending &&
+                          !inNarratedFight,
                         handleRef: overworldClockRef,
                         partyWeather:
                           normalizeWeatherType(metaWeather) ?? normalizeWeatherType(gameSnapshot?.weather) ?? null,
