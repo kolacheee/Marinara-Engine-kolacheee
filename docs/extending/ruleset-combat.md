@@ -327,7 +327,7 @@ Three keys on a combat condition cover a target who cannot defend themselves (Ca
 - `fatal`: `{ "types": ["blade"], "blow": "melee" }`. A weapon hit that deals one of these damage types takes all the health its holder has left. `blow` is optional and limits it to melee or ranged hits.
 - `duplicates.dice`: rolls how many illusory duplicates appear, with `count` as the most there can be.
 
-Modifiers gain three more ways to be narrow (Capability API 1.918). `"whenTarget": "unaware"` counts only against a target that is surprised, cannot act or does not see the attacker, which is a back-stab. `"perDie": -1` on a `damage-taken` modifier takes that much off every die of the damage. `from`, a target test, now also narrows a `defense` modifier: a small folk's bonus against anything larger than a human is `{ "to": "defense", "flat": 2, "from": { "sizes": ["large", "huge"] } }`.
+Modifiers gain three more ways to be narrow (Capability API 1.918). `"whenTarget": "unaware"` counts only against a target that is surprised, cannot act or does not see the attacker, which is a back-stab. `"perDie": -1` on a `damage-taken` modifier takes that much off every die of the damage. `from`, a target test, now also narrows a `defense` modifier: a small folk's bonus against anything larger than a human is `{ "to": "defense", "flat": 2, "from": { "atLeastSize": "large" } }`.
 
 A Hit Dice number is not always a tier's (Capability API 1.918): a creature may give its own `level`, where 4.5 stands for a little above 4 Hit Dice, and a tier of `combat.threat` may give the `level` its creatures have without one. Target tests read it with `upToLevel`, and health pools with `"of": "levels"`.
 

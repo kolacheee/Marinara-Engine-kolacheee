@@ -258,7 +258,7 @@ const saveOf = (events: RulesetCombatEvent[], id: string) => {
   refusedDoc(modifier({ to: "attacks-taken", flat: 2 }), /"attacks-taken" rolls attacks against the holder twice/);
   refusedDoc(
     modifier({ to: "saves", mode: "advantage", from: { types: ["fiend"] } }),
-    /"from" narrows attacks-taken only/,
+    /"from" narrows attacks-taken or defense/,
   );
   refusedDoc(modifier({ to: "damage", flat: 2, atSource: true }), /"atSource" narrows the holder's own attacks only/);
   refusedDoc(

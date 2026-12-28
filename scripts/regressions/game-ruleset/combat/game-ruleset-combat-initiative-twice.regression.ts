@@ -222,7 +222,7 @@ const thrown = (options: Parameters<typeof fight>[0]) => {
   const held = (id: string, initiative: number, worn: boolean, tags: string[]) =>
     ({ id, initiative, initiativeModifier: 0, sheet: { items: [{ worn, item: { tags, attack: {} } }] } }) as never;
   const all = [held("sword", 6, true, ["slow"]), held("packed", 5, false, ["slow"]), held("dagger", 2, true, [])];
-  markSlowWeapons({ initiative: { last: ["slow"] } } as never, all);
+  markSlowWeapons({} as never, { initiative: { last: ["slow"] } } as never, { combatants: all } as never);
   assert.deepEqual(rulesetInitiativeOrder(all), ["packed", "dagger", "sword"]);
   const slow = fiveE((doc) => (doc.combat.initiative.last = ["ponderous"]));
   refused(slow, /Unknown item tag "ponderous"/);
