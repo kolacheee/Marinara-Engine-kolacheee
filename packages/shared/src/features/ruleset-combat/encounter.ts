@@ -2595,6 +2595,13 @@ function rowSheetBonus(
   return Number.isFinite(value) ? value : 0;
 }
 
+/** The tags one attack row's blows carry (1.909), by what its columns hold. */
+function rowTags(source: RulesetCombatAttackSource, row: Record<string, unknown>): string[] {
+  return (source.tags ?? []).flatMap((rule) =>
+    columnValue(row, rule.when.column) === rule.when.equals ? rule.tags : [],
+  );
+}
+
 /** One attack row with a choice of abilities (1.793) in its ability columns read as the one of them
  *  that adds the most to hit, with the row's skill: a finesse blade swung with the better of
  *  Strength and Dexterity, for its damage too. Any other row is returned as it is. */
@@ -2920,10 +2927,8 @@ function attackActions(
     // Its own per-die target, and the tags its blows carry (1.909).
     const target = pooled ? numberFromColumn(row, source.toHit.target?.column) : 0;
     if (target > 0) action.target = target;
-    const tags = source.tags?.flatMap((rule) =>
-      columnValue(row, rule.when.column) === rule.when.equals ? rule.tags : [],
-    );
-    if (tags?.length && action.damage) action.damage.qualities = [...new Set(tags)];
+    const tags = rowTags(source, row);
+    if (tags.length && action.damage) action.damage.qualities = [...new Set(tags)];
     const dealtWith = columnValue(row, source.damage.ability?.column);
     // A row whose ability its ruleset cannot read (a card made on a later version: 5e's "finesse" in a
     // game pinned before it) is read the same to hit and to damage where both read that one column, so
@@ -5080,7 +5085,7 @@ function truthyColumn(row: Record<string, unknown>, column: string): boolean {
  * Undefined is "any hit at all", which is what a rider that names neither an attack list, a column
  * nor weapons means. Naming any turns into the ids of the rows and held weapons that qualify, so the
  * resolution never reads a sheet again: the row a rider needs may have been edited by then. A rider
- * that names only weapons fires on no row, and one that names no weapons on no held weapon.
+ * that names only weapons fires on rows by their tags, and one that names no weapons on no held weapon.
  */
 function riderActionIds(
   combat: RulesetCombat,
@@ -5098,14 +5103,19 @@ function riderActionIds(
     ids.push(`item:${index}`);
     if (held.item.attack.offHand) ids.push(`offhand:${index}`);
   });
-  if (!rider.sources && !rider.requires) return ids;
+  // A rider for weapons alone also fires on the attack rows whose own tags say they are such a weapon: a
+  // rogue's bare hand, agile and finesse.
+  const byTags = !rider.sources && !rider.requires;
   (combat.attacks ?? []).forEach((source, index) => {
+    if (byTags && !source.tags) return;
     if (rider.sources && !rider.sources.includes(source.list)) return;
     const rows = build.lists?.[source.list];
     if (!Array.isArray(rows)) return;
     rows.forEach((raw, rowIndex) => {
       if (!raw || typeof raw !== "object") return;
       if (rider.requires && !truthyColumn(raw as Record<string, unknown>, rider.requires.column)) return;
+      if (byTags && !rowTags(source, raw as Record<string, unknown>).some((tag) => rider.weapons!.tags.includes(tag)))
+        return;
       ids.push(`attack:${index}:${rowIndex}`);
     });
   });

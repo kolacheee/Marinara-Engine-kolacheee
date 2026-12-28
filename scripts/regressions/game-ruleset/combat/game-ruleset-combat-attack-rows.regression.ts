@@ -150,6 +150,36 @@ assert.ok(hit("Kick", 9));
   assert.ok(offered(unarmed).includes("Spade"));
 }
 
+// What a rider adds to weapons with a tag it also adds to the rows whose own tags carry it, and to no other row.
+{
+  const sharp = structuredClone(doc);
+  sharp.catalogs
+    .find((one: any) => one.id === "charms")
+    .entries.push({
+      id: "marksman",
+      label: "Marksman",
+      rows: [{ list: "charms", values: { name: "Marksman", notes: "Better with guns." } }],
+      mechanics: { kind: "rider", rider: { on: "hit", oncePer: "hit", weapons: { tags: [gun] }, amount: { flat: 1 } } },
+    });
+  sharp.combat.abilities[0].always.push({ entry: "charms/marksman" });
+  const read = parseRulesetDefinition(sharp);
+  assert.ok(read.ok, read.ok ? "" : read.issues.join("; "));
+  const state = createRulesetEncounter({
+    definition: read.definition,
+    seed: 3,
+    roller: () => 5,
+    combatants: [
+      { id: "ada", name: "Ada", side: "party", build },
+      { id: "foe", name: "Ghoul", side: "enemy", block },
+    ],
+  } as never);
+  const ada = rulesetCombatant(state, "ada");
+  assert.deepEqual(
+    ada?.riders?.map((rider) => rider.actions),
+    [["attack:0:1"]],
+  );
+}
+
 const ids = ["attack:0:1", "attack:0:12", "pass"];
 assert.equal(readCombatCandidate('{"candidateId":"attack:0:12"}', ids), "attack:0:12");
 assert.equal(readCombatCandidate('The Black Dancer hates fire. {"candidateId": "attack:0:1"}', ids), "attack:0:1");
