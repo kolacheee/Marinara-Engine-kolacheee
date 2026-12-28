@@ -240,6 +240,7 @@ import {
   RULESET_SHAPE_REVERT_ID,
   RULESET_ENGINE_SPENDS_OPTION,
   RULESET_DELAY_OPTION,
+  RULESET_PUT_AWAY_OPTION_PREFIX,
   RULESET_STAND_OPTION,
   RULESET_CLIMB_OUT_OPTION,
   type CombatAiCandidate,
@@ -6322,8 +6323,10 @@ function rulesetCandidatesFrom(
   }
   for (const way of priced(definition, encounter, actor, menu)) {
     const { option, price } = way;
-    // Nothing can come of it from here: a Hide in the open. And a turn is put off (1.918) by a player only.
-    if (option.futile || option.id === RULESET_DELAY_OPTION) continue;
+    // Nothing can come of it from here: a Hide in the open. And a player alone puts off a turn or
+    // puts something in hand away (1.918): the picker laid down shields for nothing.
+    if (option.futile || option.id === RULESET_DELAY_OPTION || option.id.startsWith(RULESET_PUT_AWAY_OPTION_PREFIX))
+      continue;
     // Waiting to treat somebody (pulling a friend out of a cube, first aid) is the Game Master's to
     // ready, never the picker's: it would stand there all fight for a turn nobody needs.
     if (option.ready) {

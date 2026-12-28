@@ -14305,7 +14305,7 @@ const combatModifierBaseSchema = z
     ) {
       add(
         "times",
-        'The health maximum is halved ("times": 0.5) or lowered by a value for each point the condition holds ("add" with "minus"), and nothing else',
+        'The health maximum is only halved ("times": 0.5) or lowered by a value for each point the condition holds ("add" with "minus"), and nothing else',
       );
     }
   });

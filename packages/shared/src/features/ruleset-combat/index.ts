@@ -94,6 +94,7 @@ export {
   rulesetStackLeft,
   rulesetStoredNow,
   type RulesetFightItemChange,
+  RULESET_PUT_AWAY_OPTION_PREFIX,
 } from "./ammo.js";
 export {
   rulesetCombatAdvantage,
