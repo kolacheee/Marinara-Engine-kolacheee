@@ -110,6 +110,7 @@ export function plan2(spec) {
     quayY: Q.water.seaY > 0 ? Q.water.seaY - 3 - oy : -1, brief, win: [wx, wy], ox, oy, maps,
     district: (x, y) => dist[I(cl(x, 0, MW - 1), cl(y, 0, MH - 1))],
     green: (x, y) => x >= 0 && y >= 0 && x < MW && y < MH && Q.G.k[GI(x + ox, y + oy)] === K.GREEN,   // open ground inside the town: closes and orchards
+    park: Q.city ? (x, y) => { const X = x + ox, Y = y + oy; return Q.city.S.precincts.some((p) => p.type === 'park' && X >= p.x0 && Y >= p.y0 && X < p.x0 + p.w && Y < p.y0 + p.h) && Q.G.k[GI(X, Y)] === K.GREEN; } : null,   // a city's parks
     label: Q.city ? `city of about ${Q.pf.pop} people${Q.city.S.pf.year !== 1500 ? ' in ' + Q.city.S.pf.year : ''}, ${Q.households.houses} houses so far, map ${wx + 1},${wy + 1} of ${maps[0]}x${maps[1]}` : `${Q.pf.basis} town, rank ${Q.pf.rank}${Q.pf.planted ? ', planted' : ''}, about ${Q.pf.pop} people, ${Q.households.houses} houses${multi ? `, map ${wx + 1},${wy + 1} of ${maps[0]}x${maps[1]}` : ''} (new generator, ${gm.id} grammar)`,
     carved: { lots, lotId },
     BLDS: Q.buildings.filter((b) => b.role !== 'gate' && b.role !== 'walltower' && inW(b.x0, b.y0)).map((b) => { const sp = gm.spec(b.type, b.variant); return { ...shift(b), label: sp.label, opt: sp.opt, planner: sp.planner, stone: sp.stone, monument: sp.monument }; }),

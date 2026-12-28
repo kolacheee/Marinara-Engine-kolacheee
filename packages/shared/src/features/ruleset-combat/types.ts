@@ -951,6 +951,8 @@ export interface RulesetCombatDefend {
   dice: number;
   blows?: "melee" | "ranged";
   armed?: true;
+  /** What each use takes off it until its owner's next turn, and how often it may be used (1.909). */
+  again?: { less?: number; uses?: number };
 }
 
 export interface RulesetCombatSoak {
@@ -1144,6 +1146,8 @@ export interface RulesetCombatAction {
   sharesHeal?: true | "half";
   /** It heals each target all the health they are missing (1.757): Wish. */
   healsAll?: true;
+  /** The kinds of harm it closes on a health track that keeps kinds (1.909). */
+  healsKinds?: string[];
   /** Each target won over by a contest of checks instead of a roll or a save (1.565): Telekinesis. */
   contested?: {
     attacker: string[];
@@ -2467,6 +2471,8 @@ export interface RulesetCombatant {
     takenOver?: true;
     /** Dice their defenses are down by (1.885): a split turn's, and one step more for each attack answered. */
     defendLess?: number;
+    /** How often each defense that wears out was used since their turn began (1.909), by its label. */
+    defended?: Record<string, number>;
     /** The actions its defense shares the dice of its turn with (1.908). */
     defendShare?: number;
     /** Attacks made on them since their turn began (1.885), where the ruleset has onslaught. */

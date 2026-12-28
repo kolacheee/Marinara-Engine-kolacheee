@@ -1,5 +1,11 @@
 import { z } from "zod";
+export { eachRulesetActionPrice856, eachRulesetBasicSave, eachRulesetConditionValue860 } from "./ruleset-walk.js";
 import { promptSafeText } from "./prompt-safe-text.js";
+import {
+  eachRulesetActionPrice856,
+  eachRulesetApplied,
+  eachRulesetBasicSave,
+} from "./ruleset-walk.js";
 import { rulesetCheckBuySchema, rulesetCheckMarkSchema, rulesetTrackEndSchema } from "./ruleset-check-rules.schema.js";
 import { rulesetCyaIssues, rulesetCyaSchema } from "./ruleset-cya.schema.js";
 import { rulesetWorldSchema } from "./ruleset-world.schema.js";
@@ -8121,6 +8127,9 @@ const catalogMechanicsObject = z
      *  `amount`, which it needs none of: 5e's Wish, "up to twenty creatures ... regain all hit points".
      *  A "heal". */
     healsAll: z.literal(true).optional(),
+    /** The kinds of harm it closes on a health track that keeps kinds, lightest first (Capability API 1.909); any other
+     *  kind is left. A "heal". */
+    healsKinds: z.array(sheetId).min(1).max(8).optional(),
     /** Its user picks, as they use it, one entry or creature action of anybody in the fight, and
      *  what it puts on wards its holder off that one alone (Capability API 1.758), from anybody but
      *  themselves, whatever level it is: an entry `<catalog>/<entry>`, or a creature's action by its
@@ -9118,6 +9127,13 @@ const catalogMechanicsSchema: z.ZodType<
       code: z.ZodIssueCode.custom,
       path: ["healsAll"],
       message: '"healsAll" heals all the health each target is missing, so it is a "heal", not shared out or by uses',
+    });
+  }
+  if (mechanics.healsKinds && mechanics.kind !== "heal") {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["healsKinds"],
+      message: '"healsKinds" says which harm a heal closes, so it is on a "heal"',
     });
   }
   if (mechanics.sharesHeal && (mechanics.kind !== "heal" || (!mechanics.amount && !mechanics.amountAdd))) {
@@ -13642,6 +13658,22 @@ const combatAttackSourceSchema = z
     /** An enum or text column holding a combat condition's id: a row that names one is offered only while its
      *  holder has that condition (Capability API 1.904), the claws of a war form. Another value asks nothing. */
     during: combatColumnSchema.optional(),
+    /** Tags a row's blows carry when its column holds the value (Capability API 1.909), read wherever a weapon's own
+     *  tags are: `damageKinds.remap[].tags`, resistances and immunities. A firearm written into a weapons list. */
+    tags: z
+      .array(
+        z
+          .object({
+            when: z
+              .object({ column: sheetId, equals: z.union([z.number().finite(), z.boolean(), z.string().max(80)]) })
+              .strict(),
+            tags: z.array(sheetId).min(1).max(8),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(12)
+      .optional(),
     /** Values of the row's ability columns that stand for the best of several abilities (1.793): a
      *  row that reads one swings with whichever of them adds the most to hit, and deals its damage
      *  with that one too. SRD 5.1, Finesse: "you can use your choice of your Strength or Dexterity
@@ -13665,6 +13697,9 @@ const combatAttackSourceSchema = z
         proficiency: combatColumnSchema.optional(),
         /** A number column, added as it stands. */
         bonus: combatColumnSchema.optional(),
+        /** A number column with the per-die target the row is thrown against in a pool fight (Capability API 1.909);
+         *  0 or blank keeps the ruleset's own. A kick at 7 where a punch is at 6. */
+        target: combatColumnSchema.optional(),
         /** A number off the sheet added to every row, or only to rows whose `when` column holds the
          *  value it names (1.800): SRD 5.1's Archery, "+2 bonus to attack rolls you make with ranged
          *  weapons", the features' sum on rows that reach nobody up close. */
@@ -17483,6 +17518,15 @@ const combatObjectSchema = z
                     value: rulesetValueRefSchema,
                     blows: z.enum(["melee", "ranged"]).optional(),
                     armed: z.literal(true).optional(),
+                    /** What using it wears it down until the defender's next turn (Capability API 1.909): `less` off
+                     *  it for each time it was used, and no more than `uses` times. GURPS's parry and block. */
+                    again: z
+                      .object({
+                        less: z.number().int().min(1).max(20).optional(),
+                        uses: z.number().int().min(1).max(10).optional(),
+                      })
+                      .strict()
+                      .optional(),
                   })
                   .strict(),
               )
@@ -22423,6 +22467,13 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       column(source.toHit.skill?.column, "enum", [...path, "toHit", "skill", "column"], true);
       column(source.strikesCappedBy?.column, "boolean", [...path, "strikesCappedBy", "column"]);
       column(source.during?.column, "enum", [...path, "during", "column"], true);
+      column(source.toHit.target?.column, "number", [...path, "toHit", "target", "column"]);
+      if (source.toHit.target && !pooled)
+        issue([...path, "toHit", "target"], 'A per-die target needs a "dice-pool" fight');
+      source.tags?.forEach((rule, at2) => {
+        if (typeOf(rule.when.column) === undefined)
+          issue([...path, "tags", at2, "when", "column"], `Unknown column "${rule.when.column}"`);
+      });
       column(source.toHit.proficiency?.column, "boolean", [...path, "toHit", "proficiency", "column"]);
       column(source.toHit.bonus?.column, "number", [...path, "toHit", "bonus", "column"]);
       for (const [part, key, bonus] of [
@@ -27555,36 +27606,6 @@ function shapeFormsIssues(
   }
 }
 
-/** Keys under which an author writes free data, never a save: a field's value labels, a value map
- *  (a sheet row's values, a borrowed catalog's `from.sheet.values`) and a resolution override's
- *  patch. Their keys are the author's own strings, so a map there may read `{ save, onSuccess }`. */
-const RULESET_FREE_DATA_KEYS = new Set(["valueLabels", "values", "set"]);
-
-/** Every basic save (Capability API 1.855) inside `value`. Each save that can be basic is the
- *  object under a `save` key (an action's, a creature action's, a clause's, a damage part's), so
- *  only those are read, and the free-data maps above are skipped. `visit` gets the path of its
- *  `onSuccess`. The import check and the package gate both read saves by this, so they agree. */
-export function eachRulesetBasicSave(
-  value: unknown,
-  visit: (path: (string | number)[]) => void,
-  path: (string | number)[] = [],
-  depth = 0,
-): void {
-  if (depth > 40 || value === null || typeof value !== "object") return;
-  if (Array.isArray(value)) {
-    value.forEach((one, index) => eachRulesetBasicSave(one, visit, [...path, index], depth + 1));
-    return;
-  }
-  for (const [key, one] of Object.entries(value)) {
-    if (RULESET_FREE_DATA_KEYS.has(key)) continue;
-    if (key === "save" && one !== null && typeof one === "object" && !Array.isArray(one)) {
-      const save = one as Record<string, unknown>;
-      if (save.onSuccess === "basic" && typeof save.save === "string") visit([...path, key, "onSuccess"]);
-    }
-    eachRulesetBasicSave(one, visit, [...path, key], depth + 1);
-  }
-}
-
 /** Every basic save inside `value`, said once each: it needs the ruleset's
  *  `combat.attackRoll.outcomes` to be "resolution", because the outcome bands are what it reads. */
 function basicSaveIssues(
@@ -27597,207 +27618,6 @@ function basicSaveIssues(
     (at) => add(at, 'A basic save reads the outcome bands, so it needs combat.attackRoll.outcomes "resolution"'),
     path,
   );
-}
-
-/** Every price an action carries (Capability API 1.856) and every `lighter: true` in a ruleset or a
- *  catalog file: `actions` holding a positive number or a `{ column }`, and `lighter` set to true.
- *  Read by position, never by key name anywhere: only the objects that accept the keys are looked
- *  at (an entry's `mechanics`, a creature's actions and `onDeath`, an item's `attack`, `use`,
- *  `useTable` and `moreUses` rows, and `combat.contests` and `combat.abilities`), because many
- *  maps are keyed by ids the author chose, and a field or a budget may be called `actions`.
- *  `visit` gets the path of the key. The import check and the package gate read these alike. */
-export function eachRulesetActionPrice856(document: unknown, visit: (path: (string | number)[]) => void): void {
-  const plain = (value: unknown): Record<string, unknown> | undefined =>
-    value !== null && typeof value === "object" && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : undefined;
-  const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
-  /** One object that accepts the keys. */
-  const read = (value: unknown, path: (string | number)[]) => {
-    const one = plain(value);
-    if (!one) return;
-    const price = one.actions;
-    if ((typeof price === "number" && price > 0) || typeof plain(price)?.column === "string") {
-      visit([...path, "actions"]);
-    }
-    if (one.lighter === true) visit([...path, "lighter"]);
-  };
-  const each = (value: unknown, path: (string | number)[], inside: (one: unknown, at: (string | number)[]) => void) =>
-    list(value).forEach((one, index) => inside(one, [...path, index]));
-  const entry = (value: unknown, at: (string | number)[]) => {
-    const one = plain(value);
-    if (!one) return;
-    read(one.mechanics, [...at, "mechanics"]);
-    const creature = plain(one.creature);
-    if (creature) {
-      each(creature.actions, [...at, "creature", "actions"], read);
-      read(creature.onDeath, [...at, "creature", "onDeath"]);
-    }
-    const item = plain(one.item);
-    if (item) {
-      read(item.attack, [...at, "item", "attack"]);
-      read(item.use, [...at, "item", "use"]);
-      each(item.useTable, [...at, "item", "useTable"], (row, where) => read(plain(row)?.use, [...where, "use"]));
-      each(item.moreUses, [...at, "item", "moreUses"], (row, where) => read(plain(row)?.use, [...where, "use"]));
-    }
-  };
-  const root = plain(document);
-  if (!root) return;
-  each(root.entries, ["entries"], entry);
-  each(root.catalogs, ["catalogs"], (catalog, at) => each(plain(catalog)?.entries, [...at, "entries"], entry));
-  const combat = plain(root.combat);
-  each(combat?.contests, ["combat", "contests"], read);
-  each(combat?.abilities, ["combat", "abilities"], read);
-}
-
-/** The keys under which a condition an action puts on is written, as one entry or a list of them. */
-const RULESET_APPLIES_KEYS = ["applies", "appliesSelf", "saved"] as const;
-
-/** Keys holding the author's own data, whose inner names and columns are theirs: a creature's sheet and
- *  its lists, an entry's rows, a combat attack list's `always` rows. A list of rows called `applies`
- *  with the columns `condition` and `duration` is no condition put on. */
-const RULESET_AUTHOR_DATA_KEYS = new Set([...RULESET_FREE_DATA_KEYS, "sheet", "lists", "rows", "always"]);
-
-/** The only places in a ruleset or a catalog file that put conditions on: a catalog entry (a file's
- *  `entries`, the ruleset's own and each catalog's inline ones) and `combat.conditions`. The top-level
- *  `sheet`, `items`, `battle` and the rest hold none. Paths in the result are the document's own. */
-function rulesetAppliedScope(document: unknown): unknown {
-  const root =
-    document !== null && typeof document === "object" && !Array.isArray(document)
-      ? (document as Record<string, any>)
-      : {};
-  return {
-    entries: root.entries,
-    catalogs: Array.isArray(root.catalogs)
-      ? root.catalogs.map((catalog: any) => ({ entries: catalog?.entries }))
-      : undefined,
-    combat: { conditions: root.combat?.conditions },
-  };
-}
-
-/** Where one condition an action puts on is written, for `eachRulesetApplied`. */
-interface RulesetAppliedSite {
-  /** The entry's own path, and the list it is in. */
-  path: (string | number)[];
-  list: Record<string, unknown>[];
-  /** Which of `RULESET_APPLIES_KEYS` it is under, and whether that key's own object rolls a save, or
-   *  is the `failedBy` of one that does. */
-  key: string;
-  rollsSave: boolean;
-  failedBy: boolean;
-  /** The object that key is on, and for a charge's, the action it charges, whose drop or slay it keeps. */
-  holder: Record<string, unknown>;
-  outer?: Record<string, unknown>;
-}
-
-/** Every condition an action puts on inside `value`: an object with a `condition` and a `duration`
- *  under one of `RULESET_APPLIES_KEYS`, wherever the key is written. Read by that shape and that key, so
- *  a map keyed by an author's own ids is no list of them. `visit` also gets whether the object holding
- *  the list rolls a save (it has one), or is the `failedBy` of one that does. */
-function eachRulesetApplied(
-  value: unknown,
-  visit: (entry: Record<string, unknown>, site: RulesetAppliedSite) => void,
-  path: (string | number)[] = [],
-  holder?: { key: string; parent: Record<string, unknown> },
-  depth = 0,
-): void {
-  if (depth > 40 || value === null || typeof value !== "object") return;
-  if (Array.isArray(value)) {
-    value.forEach((one, index) => eachRulesetApplied(one, visit, [...path, index], holder, depth + 1));
-    return;
-  }
-  const node = value as Record<string, unknown>;
-  for (const [key, one] of Object.entries(node)) {
-    if (RULESET_AUTHOR_DATA_KEYS.has(key)) continue;
-    if ((RULESET_APPLIES_KEYS as readonly string[]).includes(key)) {
-      const single = one !== null && typeof one === "object" && !Array.isArray(one);
-      const list = (Array.isArray(one) ? one : single ? [one] : []).filter(
-        (entry): entry is Record<string, unknown> =>
-          entry !== null &&
-          typeof entry === "object" &&
-          typeof (entry as Record<string, unknown>).condition === "string" &&
-          (entry as Record<string, unknown>).duration !== undefined,
-      );
-      const failedBy = holder?.key === "failedBy";
-      // An engulf's own save is the one its action rolls (1.403).
-      const engulfs = (node.engulf as Record<string, unknown> | undefined)?.save !== undefined;
-      // A charge with no save of its own rolls its action's (1.186).
-      const charges = holder?.key === "charge" && holder.parent.save !== undefined;
-      list.forEach((entry) =>
-        visit(entry, {
-          path: [...path, key, ...(Array.isArray(one) ? [(one as unknown[]).indexOf(entry)] : [])],
-          list,
-          key,
-          rollsSave: node.save !== undefined || engulfs || charges || (failedBy && holder?.parent.save !== undefined),
-          failedBy,
-          holder: node,
-          ...(holder?.key === "charge" ? { outer: holder.parent } : {}),
-        }),
-      );
-    }
-    eachRulesetApplied(one, visit, [...path, key], { key, parent: node }, depth + 1);
-  }
-}
-
-/** Every use of the keys of Capability API 1.860 in a ruleset or a catalog file: `value` on a combat
- *  condition, `perValue` and `kind` on the modifiers of a condition, a level, an item and an applied
- *  effect and `perValue` on a condition's budget, and a whole-number `value` or an `on` on a condition an
- *  action puts on. Read by position, never by key name alone: only the objects that accept the keys are
- *  looked at, because a field, a budget or a map may use the same names as ids the author chose, and an
- *  applied `value` that is a reference (1.274) is not new. `visit` gets the path of the key. The import
- *  check and the package gate read these alike. */
-export function eachRulesetConditionValue860(document: unknown, visit: (path: (string | number)[]) => void): void {
-  const plain = (value: unknown): Record<string, unknown> | undefined =>
-    value !== null && typeof value === "object" && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : undefined;
-  const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
-  const each = (value: unknown, path: (string | number)[], inside: (one: unknown, at: (string | number)[]) => void) =>
-    list(value).forEach((one, index) => inside(one, [...path, index]));
-  const modifiers = (holder: unknown, path: (string | number)[]) =>
-    each(plain(holder)?.modifiers, [...path, "modifiers"], (one, at) => {
-      const modifier = plain(one);
-      if (modifier?.perValue !== undefined) visit([...at, "perValue"]);
-      if (modifier?.kind !== undefined) visit([...at, "kind"]);
-    });
-  const entry = (value: unknown, at: (string | number)[]) => {
-    const one = plain(value);
-    if (!one) return;
-    modifiers(plain(one.mechanics)?.contextual, [...at, "mechanics", "contextual"]);
-    const item = plain(one.item);
-    if (item) {
-      modifiers(item.worn, [...at, "item", "worn"]);
-      modifiers(item.carried, [...at, "item", "carried"]);
-      each(item.requires, [...at, "item", "requires"], (row, where) =>
-        modifiers(plain(row)?.otherwise, [...where, "otherwise"]),
-      );
-      // Each place an item writes a use.
-      const use = (holder: unknown, where: (string | number)[]) =>
-        modifiers(plain(plain(holder)?.use)?.contextual, [...where, "use", "contextual"]);
-      use(item, [...at, "item"]);
-      each(item.useTable, [...at, "item", "useTable"], use);
-      each(item.moreUses, [...at, "item", "moreUses"], use);
-    }
-  };
-  const root = plain(document);
-  if (!root) return;
-  each(root.entries, ["entries"], entry);
-  each(root.catalogs, ["catalogs"], (catalog, at) => each(plain(catalog)?.entries, [...at, "entries"], entry));
-  const combat = plain(root.combat);
-  each(combat?.conditions, ["combat", "conditions"], (condition, at) => {
-    const one = plain(condition);
-    if (!one) return;
-    if (one.value !== undefined) visit([...at, "value"]);
-    modifiers(one, at);
-    each(one.budgets, [...at, "budgets"], (budget, where) => {
-      if (plain(budget)?.perValue !== undefined) visit([...where, "perValue"]);
-    });
-  });
-  each(combat?.levels, ["combat", "levels"], modifiers);
-  eachRulesetApplied(rulesetAppliedScope(document), (applied, site) => {
-    if (typeof applied.value === "number") visit([...site.path, "value"]);
-    if (applied.on !== undefined) visit([...site.path, "on"]);
-  });
 }
 
 /** The conditions an action puts on, against the ruleset's own: a whole-number `value` (1.860) goes on a

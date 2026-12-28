@@ -66,12 +66,16 @@ export function placeQuarters(S, place) {
 const bare = (t) => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}\s'-]/gu, ' ').replace(/^\s*the\s+/u, '').replace(/\s+/g, ' ').trim();
 /** A station's name with the word itself, unless it has it already. */
 export const stationName = (name) => (/station|bahnhof|junction/iu.test(name) ? name : `${name} station`);
+/** A park the story names, and no street, house or station called after one. */
+const PARK = / (park|gardens?|common|commons|woods|grove|caern)(?! (street|avenue|road|lane|place|row|drive|hotel|house|apartments?|flats?|tower|station|police|hospital|school|church|museum|library|theat(re|er)|cafe|diner|bar|pub)) /u;
 /** Where in a real city a place's name says it is: the landmark it names, else the middle of the quarter it names. */
 export function realSpot(S, words) {
   const text = ` ${bare(words)} `, said = (name) => text.includes(` ${bare(name)} `);
+  // a park: the drawn park nearest to it, for its grass, and not the houses beside it (Sonnet Werewolf playtest, 2026-12-28)
+  const inPark = (at) => { if (!PARK.test(text)) return at; let best = null; for (const p of S.precincts ?? []) { if (p.type !== 'park') continue; const d = Math.hypot(p.cx - at.x, p.cy - at.y); if (!best || d < best[0]) best = [d, p]; } return best ? { x: best[1].cx, y: best[1].cy, open: true } : at; };
   const longest = (list) => list.filter((each) => said(each.name)).sort((a, b) => b.name.length - a.name.length)[0];
   // "the station at Clark and Lake", "the Halsted stop": the elevated line's own, before a landmark whose name is part of it
   const stop = longest(S.stations ?? []); if (stop && ((/ (station|stop|platform|elevated|the el|the l|train|trains|s-bahn|u-bahn|metro) /u.test(text) && !/ (police|fire|gas|petrol|power|bus|radio) station /u.test(text)) || / and /u.test(` ${bare(stop.name)} `))) return { x: stop.x, y: stop.y, stop: stop.name };
-  const mark = longest(S.marks); if (mark) return { x: mark.x, y: mark.y };
-  const w = longest(S.wards.filter((each) => each.cells > 0)); if (w) return { x: (w.x0 + w.x1) / 2, y: (w.y0 + w.y1) / 2 }; return stop && bare(words) === bare(stop.name) ? { x: stop.x, y: stop.y, stop: stop.name } : null;   // ("Western" is a station, "the western docks" are not)
+  const mark = longest(S.marks); if (mark) return inPark({ x: mark.x, y: mark.y });
+  const w = longest(S.wards.filter((each) => each.cells > 0)); if (w) return inPark({ x: (w.x0 + w.x1) / 2, y: (w.y0 + w.y1) / 2 }); return stop && bare(words) === bare(stop.name) ? { x: stop.x, y: stop.y, stop: stop.name } : null;   // ("Western" is a station, "the western docks" are not)
 }

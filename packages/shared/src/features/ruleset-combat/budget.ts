@@ -383,7 +383,7 @@ const FAR_TOO_SMALL = 0.4;
  * Capability API 1.907), the strongest first, each at most once, until the fight is worth that much or nobody is left:
  * two ghouls against three seasoned vampires fell in two rounds with one blow struck (Sonnet V20 playtest, 2026-12-28).
  * They keep their names, and the fight stays within its budget. Where the ruleset gives a `floor` and that is not enough,
- * more of the kind that came in the greatest number join, up to twice the party and two; one who came alone stays alone.
+ * more of the kind that came in the greatest number join, up to twice the party and two, and twice as many as came; one who came alone stays alone.
  */
 export function rulesetBudgetStronger<T extends { id: string; name: string; creature?: string; boss?: unknown }>(
   definition: RulesetDefinition,
@@ -440,7 +440,8 @@ export function rulesetBudgetStronger<T extends { id: string; name: string; crea
     kinds.set(kind, [...(kinds.get(kind) ?? []), at]);
   });
   const more = [...kinds.values()].sort((a, b) => b.length - a.length || worthOf(tiers[a[0]!]) - worthOf(tiers[b[0]!]));
-  const most = Math.min(12, budget.members * 2 + 2);
+  // Never more than twice as many as the story told of ("a Dancer and a hound" came as five).
+  const most = Math.min(12, budget.members * 2 + 2, out.length * 2);
   const joined: string[] = [];
   while (worth() < allowed * share && out.length < most) {
     const kind = more.find((at) => rulesetFightWorth(definition, [...tiers, tiers[at[0]!]], budget.members) <= allowed);

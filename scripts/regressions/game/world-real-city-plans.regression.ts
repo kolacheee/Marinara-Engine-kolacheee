@@ -179,6 +179,14 @@ assert.ok(lines("new york", 1926).length > lines("new york", 1998).length);
   assert.equal(realSpot(S, "Quincy station").stop, "Quincy");
   assert.equal(realSpot(S, "Union Station").stop, undefined);
   assert.ok(!realSpot(S, "the police station on Division Street")?.stop);
+  // a park is its grass, and a street called after one is a street
+  const green =
+    realSpot(S, "Grant Park pavilion") ??
+    realSpot(S, `the park in ${S.wards.find((ward: { cells: number }) => ward.cells > 0).name}`);
+  assert.ok(
+    green.open && S.precincts.some((one: { type: string; cx: number }) => one.type === "park" && one.cx === green.x),
+  );
+  assert.ok(!realSpot(S, `Park Street, ${S.wards.find((ward: { cells: number }) => ward.cells > 0).name}`).open);
 }
 
 // A city that shares its state's name is the one a story means (the opening in New York stayed on the region map).

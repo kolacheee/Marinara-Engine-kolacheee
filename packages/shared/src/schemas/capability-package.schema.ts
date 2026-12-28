@@ -1943,7 +1943,10 @@ const capabilityPackageManifestBaseSchema = z
 // `damage.sheetDice` (a number off the sheet added to a pool fight's damage as dice). `combat.pool.splitShare` (the
 // actions of a split turn share its dice), `combat.threat.budget.floor` (what a fight should be worth at least),
 // `combat.threat.tiers[].like` (creatures that lend invented opponents their numbers) and a creature's own `worth`.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 908 } as const);
+// 1.909: an attack list's `tags` (tags its rows carry by a column's value) and `toHit.target` (a per-die target of a row's
+// own), a heal's `healsKinds` (which kinds of harm it closes), and `combat.attackRoll.defend.rolls[].again` (defenses
+// that wear out until the defender's next turn).
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 909 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

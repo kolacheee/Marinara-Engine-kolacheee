@@ -100,6 +100,8 @@ Damage changes that depend on the damage type, and changes used only once (Capab
 
 A shared heal (Capability API 1.563). A `heal` entry with `"sharesHeal": true` rolls its `amount` (and `amountAdd`) once and shares that total among its targets in the order they were picked: each is healed up to their maximum, and the next gets what is left, until none remains. With `"sharesHeal": "half"` nobody is healed above half their maximum, and a target already at or above half gets nothing. 5e's Preserve Life is `{"kind": "heal", "amount": {"flat": 0}, "amountAdd": <five times cleric level>, "sharesHeal": "half", "targets": "ally", "targetCount": 6, "range": 30, "targetTypes": {"not": {"types": ["undead", "construct"]}}}`. A ruleset using it needs Capability API 1.563.
 
+Healing some kinds of harm (Capability API 1.909). On a health track that keeps kinds, a `heal` with `healsKinds`, a list of kind ids, closes wounds of those kinds only, starting with the least severe. The fight doesn't offer it for a target without such a wound. Where `damageKinds.marks` is `per-point`, such a heal clears as many boxes as its amount. A heal without `healsKinds` clears one box.
+
 Healing all missing health (Capability API 1.757). A `heal` with `healsAll: true` restores all of each target's missing health, so it needs no `amount` and ignores one if set; it can't be shared (`sharesHeal`) or set by the number of uses spent (`usesChosen`). 5e's Wish, "up to twenty creatures that you can see regain all hit points". A ruleset using it needs Capability API 1.757.
 
 ### Health maximum and temporary points

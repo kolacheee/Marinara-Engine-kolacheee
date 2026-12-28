@@ -2108,6 +2108,8 @@ function writeHealthGain(
   amount: number,
   /** Health as the fight reads it, whose maximum a level may have halved (1.115). */
   before?: RulesetCombatHealth,
+  /** The kinds of harm it closes, on a track that keeps kinds (1.909). */
+  kinds?: readonly string[],
 ): void {
   const health = ctx.combat.health;
   if (!("track" in health)) {
@@ -2128,12 +2130,38 @@ function writeHealthGain(
     writeRulesetSheet(ctx.definition, target, { op: "track", track: health.track, by: -amount });
     return;
   }
-  writeRulesetSheet(ctx.definition, target, {
-    op: "damage",
-    track: health.track,
-    kind: "",
-    amount: -1,
-  });
+  if (!kinds) {
+    writeRulesetSheet(ctx.definition, target, { op: "damage", track: health.track, kind: "", amount: -1 });
+    return;
+  }
+  // One that names its kinds clears as many boxes as it heals, where a blow marks as many as it deals (1.909).
+  const boxes = ctx.combat.damageKinds?.marks === "per-point" ? Math.max(1, Math.floor(amount)) : 1;
+  closeWounds(ctx, target, boxes, kinds);
+}
+
+/** The lightest wounds first, off a track that keeps kinds, of the kinds named or of any. */
+function closeWounds(
+  ctx: RulesetCombatContext,
+  target: RulesetCombatant,
+  boxes: number,
+  only?: readonly string[],
+): void {
+  const { health } = ctx.combat;
+  if (!("track" in health) || !target.sheet) return;
+  const kinds = [...(ctx.definition.sheet.live.tracks.find((one) => one.id === health.track)?.kinds ?? [])]
+    .sort((a, b) => a.severity - b.severity)
+    .filter((kind) => !only || only.includes(kind.id));
+  let left = boxes;
+  for (const kind of kinds) {
+    const marks = () => target.sheet!.live.wounds?.[health.track]?.marks.filter((one) => one === kind.id).length ?? 0;
+    while (left > 0) {
+      const held = marks();
+      if (!held) break;
+      writeRulesetSheet(ctx.definition, target, { op: "damage", track: health.track, kind: kind.id, amount: -1 });
+      if (marks() >= held) break;
+      left--;
+    }
+  }
 }
 
 /** Whether an action is magic (1.134), for a save against magic or a heal only magic gives (1.261). */
@@ -2167,6 +2195,8 @@ function dealHeal(
     magical?: boolean;
     /** Up from dying, they are no more wounded for it (1.876). */
     sparesWounded?: boolean;
+    /** The kinds of harm it closes (1.909). */
+    kinds?: readonly string[];
   },
 ): void {
   const before = healthOf(ctx, target);
@@ -2181,7 +2211,7 @@ function dealHeal(
       target.shape.health.value = Math.min(target.shape.health.max, target.shape.health.value + amount);
     }
     // Never past the maximum as it stands, which a level may have halved (1.115).
-    else if (target.sheet) writeHealthGain(ctx, target, amount, before);
+    else if (target.sheet) writeHealthGain(ctx, target, amount, before, input.kinds);
     // Never past what only a rest gives back (1.193).
     else if (target.health) {
       const cap = Math.max(before.value, before.max - (target.health.sealed ?? 0));
@@ -4019,25 +4049,9 @@ function mendAtTurn(ctx: RulesetCombatContext, actor: RulesetCombatant): void {
   const { health, mends } = ctx.combat;
   if (!mends || !actor.sheet || !("track" in health)) return;
   if (rulesetCombatEffects(ctx.definition, ctx.combat, actor, ctx.state).has("cannot-heal")) return;
-  const kinds = [...(ctx.definition.sheet.live.tracks.find((one) => one.id === health.track)?.kinds ?? [])].sort(
-    (a, b) => a.severity - b.severity,
-  );
   const before = healthOf(ctx, actor).value;
-  for (const rule of mends) {
-    let left = Math.floor(resolveRulesetValueRef(ctx.definition, actor.sheet.build, rule.by));
-    for (const kind of kinds) {
-      if (rule.kinds && !rule.kinds.includes(kind.id)) continue;
-      while (left > 0) {
-        const marks = () =>
-          actor.sheet!.live.wounds?.[health.track]?.marks.filter((one) => one === kind.id).length ?? 0;
-        const held = marks();
-        if (!held) break;
-        writeRulesetSheet(ctx.definition, actor, { op: "damage", track: health.track, kind: kind.id, amount: -1 });
-        if (marks() >= held) break;
-        left--;
-      }
-    }
-  }
+  for (const rule of mends)
+    closeWounds(ctx, actor, Math.floor(resolveRulesetValueRef(ctx.definition, actor.sheet.build, rule.by)), rule.kinds);
   const after = healthOf(ctx, actor).value;
   if (after <= before) return;
   ctx.events.push({ type: "regenerates", actorId: actor.id, amount: after - before });
@@ -12986,6 +13000,7 @@ function takeReaction(
     taking.flags.dodging = true;
     taking.flags.aborted = ctx.state.round;
     delete taking.flags.defendLess;
+    delete taking.flags.defended;
     delete taking.flags.defendShare;
     stirs(ctx, taking, "acted");
     ctx.events.push({ type: "aborted", actorId: taking.id, sourceId: trigger.sourceId, label: action.label });
@@ -19879,6 +19894,11 @@ function resolveActionBodyIn(
           const rolls = throwOwnDice(ctx, target, "saves", dice.count, dice.sides);
           const held = sumOf(rolls) < under!.fumble && (sumOf(rolls) <= under!.critical || sumOf(rolls) <= against);
           underAnswer = { label: defending.label, dice: against, rolls, successes: held ? 1 : 0 };
+          if (target.defends?.some((one) => one.label === defending.label && one.again))
+            target.flags.defended = {
+              ...target.flags.defended,
+              [defending.label]: (target.flags.defended?.[defending.label] ?? 0) + 1,
+            };
           if (held) outcome = "miss";
         }
         ctx.events.push({
@@ -20957,6 +20977,7 @@ function resolveActionBodyIn(
         amount: given,
         magical: magicalAction(action),
         sparesWounded: action.sparesWounded,
+        kinds: action.healsKinds,
       });
     } else if (heal) {
       const rolled = healing && !action.healsMax && healedMax(ctx, target) ? maxAmount(healing, extra) : heal();
@@ -20967,6 +20988,7 @@ function resolveActionBodyIn(
         amount: rolled.total + healAdded,
         magical: magicalAction(action),
         sparesWounded: action.sparesWounded,
+        kinds: action.healsKinds,
       });
       if (healsSelf > 0 && target.id !== actor.id) {
         dealHeal(ctx, actor, { sourceId: actor.id, rolls: [], flat: healsSelf, amount: healsSelf, magical: true });

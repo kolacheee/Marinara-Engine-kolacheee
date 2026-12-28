@@ -22,6 +22,7 @@ import {
   worldTownPath,
   createConnectionSchema,
   DUNGEON_SETS,
+  dungeonBuildingSetForName,
   dungeonSetForPlace,
   dungeonWayOutId,
   dungeonWayOutWords,
@@ -69,6 +70,8 @@ try {
   // ── Which places are ones to go down into, and their look ──
   const look = (name: string, family = "fantasy", tags: string[] = []) =>
     dungeonSetForPlace({ name, tags }, family)?.id ?? null;
+  assert.equal(dungeonBuildingSetForName("Monvale Pump House Cellar", "modern"), null, "no manor");
+  assert.equal(dungeonBuildingSetForName("House of Crows", "modern")?.id, "building_manor");
   assert.equal(look("The Old Mine"), "cave_rock");
   assert.equal(look("Wolf Den Caves"), "cave_rock");
   assert.equal(look("Frozen Grotto"), "cave_ice");

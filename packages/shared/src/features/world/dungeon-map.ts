@@ -1422,6 +1422,10 @@ const BUILDING_LOOKS: ReadonlyArray<[RegExp, string]> = [
     "building_manor",
   ],
 ];
+/** A house for machines or goods is no manor. (Sonnet Werewolf playtest, 2026-12-28: a pump house's concrete cellar had a
+ *  dining hall.) */
+const WORKS_HOUSE =
+  /\b(?:pump(?:ing)?|power|boiler|engine|ware|switch|signal|slaughter|gas|wheel|winding|furnace|smoke|ice)[- ]?houses?\b/u;
 /** Words that make a building one to explore: a house in use is a house, a haunted one is a dungeon. */
 const BUILDING_MENACE =
   /\b(ruins?|ruined|abandoned|haunted|cursed|forsaken|burnt|burned|derelict|fallen|lost|dread|deserted|accursed|blighted)\b/u;
@@ -1429,7 +1433,7 @@ const BUILDING_MENACE =
 /** A building's look by its name, for a game whose art is not science fiction; null for none. */
 export function dungeonBuildingSetForName(name: string, family: string | undefined): DungeonSet | null {
   if (family === "scifi") return null;
-  const words = name.toLowerCase();
+  const words = name.toLowerCase().replace(WORKS_HOUSE, " ");
   const id = BUILDING_LOOKS.find(([pattern]) => pattern.test(words))?.[1];
   return id ? (DUNGEON_SETS.find((set) => set.id === id) ?? null) : null;
 }

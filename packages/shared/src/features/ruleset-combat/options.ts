@@ -2776,6 +2776,13 @@ export function rulesetSparedKey(
   return `spared|${rule.until ?? ""}|${rule.shared ?? `${normalizeCharacterLookupName(actor.name)}/${action.id}`}`;
 }
 
+/** Whether they carry a wound of one of these kinds, on a health track that keeps kinds (1.909). */
+function rulesetKindsHeld(definition: RulesetDefinition, target: RulesetCombatant, kinds: readonly string[]): boolean {
+  const health = definition.combat?.health;
+  if (!health || !("track" in health) || !target.sheet) return true;
+  return !!target.sheet.live.wounds?.[health.track]?.marks.some((mark) => kinds.includes(mark));
+}
+
 /** Whether a creature's action spares this one now (1.674): in this fight, or on their sheet until the
  *  rest that frees it. */
 export function rulesetSparedFrom(
@@ -3139,6 +3146,8 @@ export function rulesetOptionTargets(
         if (cure?.oncePerTarget && rulesetUsedOnMeans(state, rulesetUsedOn(actor, cure), combatant)) return false;
         // A creature's, spared once used on them (1.674): Frightful Presence.
         if (cure && rulesetSparedFrom(actor, cure, combatant)) return false;
+        // Nobody carries harm of a kind it closes (1.909): blood mends no burn.
+        if (cure?.heal && cure.healsKinds && !rulesetKindsHeld(definition, combatant, cure.healsKinds)) return false;
         if (option.targets.side === "self") return combatant.id === actor.id;
         // A strike the dice aimed (1.264) is at whoever they picked, friend or foe.
         if (
@@ -3415,6 +3424,15 @@ export function rulesetActionUsable(
   action: RulesetCombatAction,
 ): boolean {
   if (!rulesetSheetWithin(definition, actor, action.usableWhen)) return false;
+  // Mending oneself of a kind of harm one doesn't carry (1.909).
+  if (
+    definition &&
+    action.heal &&
+    action.healsKinds &&
+    action.targets?.side === "self" &&
+    !rulesetKindsHeld(definition, actor, action.healsKinds)
+  )
+    return false;
   // What a failed chance spends instead (1.441) must be there to spend too.
   if (action.chance?.failUses && definition && actor.sheet && !rulesetFailedChanceLive(definition, actor, action))
     return false;
@@ -4478,7 +4496,11 @@ export function rulesetUnderDefense(
   let best: { label: string; value: number } | null = null;
   for (const one of target.defends) {
     if ((one.blows && one.blows !== blow) || (one.armed && !armed())) continue;
-    if (!best || one.dice > best.value) best = { label: one.label, value: one.dice };
+    // A parry made again before their next turn is a worse one, and a block is made once (1.909).
+    const used = one.again ? (target.flags.defended?.[one.label] ?? 0) : 0;
+    if (one.again?.uses !== undefined && used >= one.again.uses) continue;
+    const value = one.dice - used * (one.again?.less ?? 0);
+    if (!best || value > best.value) best = { label: one.label, value };
   }
   return best;
 }

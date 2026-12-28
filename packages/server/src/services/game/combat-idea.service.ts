@@ -119,7 +119,8 @@ export async function askCombatIdea(
     buildCombatIdeaPrompt(definition, state, words, (told?.content ?? "").slice(-SCENE_MAX)),
     { about: "idea", maxTokens: 300, debugMode, signal },
   );
-  const value: unknown = JSON.parse(raw);
+  // The object alone, where the model wrote a word before or after it.
+  const value: unknown = JSON.parse(raw.slice(Math.max(0, raw.indexOf("{")), raw.lastIndexOf("}") + 1 || undefined));
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("No action came back.");
   return value as CombatIdeaAnswer;
 }

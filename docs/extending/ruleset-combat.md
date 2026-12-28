@@ -332,7 +332,7 @@ A flat number includes its sign (positive or negative), and 0 is refused. Every 
   - `byLevel`: `[{ "level": 5, "worth": [500, 750, 1100] }]`, one worth a step for one member at that level and up, levels rising.
   - `crowd`: optional, `[{ "from": 2, "times": 1.5 }]`, what the opponents' worth is multiplied by once there are that many; `smallParty` and `largeParty` read a row up for a party smaller than one and a row down for one larger than the other (5e 2014's multipliers). Leave it out for SRD 5.2's budget, which adds worths as they are.
   - `forGame`: optional, the step each game difficulty (`casual`, `normal`, `hard`, `brutal`) plays at. If you leave it out, the difficulties use the steps in order, and any difficulty beyond the last step uses the last step.
-  - `floor`: optional (Capability API 1.908), a share from 0.1 to 1. A fight should be worth at least this share of the budget. When it is worth less, the Engine first gives opponents their `stronger` forms and raises invented opponents by a tier. If that isn't enough and at least two opponents came, more of the most common kind join them. An opponent who comes alone stays alone. The fight never goes over its budget. Without `floor`, a fight under two fifths of its budget takes stronger forms only.
+  - `floor`: optional (Capability API 1.908), a share from 0.1 to 1. A fight should be worth at least this share of the budget. When it is worth less, the Engine first gives opponents their `stronger` forms and raises invented opponents by a tier. If that isn't enough and at least two opponents came, more of the most common kind join them, up to twice as many opponents as came. An opponent who comes alone stays alone. The fight never goes over its budget. Without `floor`, a fight under two fifths of its budget takes stronger forms only.
 
   A creature may name `stronger` (Capability API 1.907), the id of another entry in the same catalog that is the same creature with more experience, such as a veteran guard for a guard. When a fight is worth less than two fifths of the party's budget, the Engine gives its enemies the numbers of their `stronger` entries, starting with the enemy that is worth the most, until the fight is large enough or no enemy has one. Enemies keep the names the story gave them, and the fight never goes over the budget. The stronger entry's tier must be worth more. A creature may also give its own `worth` (Capability API 1.908), which counts in place of its tier's, for one that is much more or less dangerous than others of its tier.
 
@@ -563,7 +563,7 @@ Add `remap` to the existing `combat.damageKinds` mapping; keep its `default`, `b
 }
 ```
 
-A pool fight first chooses the attack's kind using its normal mapping, then checks each remap's `when` value on the **target**. A nonzero number enables the rule. Both `from` and `to` must be kinds on the health wound track. The first matching rule wins; remaps do not chain. At most 12 may be given. With `tags`, at least one must match the attack: a weapon already carries `item.tags`, and catalog mechanics and creature damage already carry `qualities`. The names come from `items.tags`. Without `tags`, any attack of that kind may match. No new attack-tag field is needed.
+A pool fight first chooses the attack's kind using its normal mapping, then checks each remap's `when` value on the **target**. A nonzero number enables the rule. Both `from` and `to` must be kinds on the health wound track. The first matching rule wins; remaps do not chain. At most 12 may be given. With `tags`, at least one must match the attack: a weapon already carries `item.tags`, and catalog mechanics and creature damage already carry `qualities`. The names come from `items.tags`. Without `tags`, any attack of that kind may match.
 
 The resulting kind decides both **soak** and the wound marks. Thus a firearm's lethal hit can become bashing against a vampire and use bashing soak; the same firearm against someone else, or a blade against that vampire, keeps its ordinary kind. The attack's original damage _type_ is unchanged for resistance and immunity. Each damage clause uses its own kind and the attack's tags. The fight record and log show the original and remapped kinds, and the damage forecast reads the same rule. A creature without a sheet can match a constant value, but has no sheet values for these rules to read. Give it a creature sheet if a remap needs sheet values. Only the new `remap` key requires **Capability API 1.148**; older damage-kind mappings keep their existing compatibility.
 
@@ -574,6 +574,14 @@ Add `halved` (Capability API 1.908) when a target takes only half of one kind of
 ```
 
 An attack list can also add dice to its damage in a `dice-pool` fight with `damage.sheetDice` (Capability API 1.908). It has the same shape as `damage.sheetBonus`, whose number counts as automatic successes instead of dice.
+
+An attack list can give its rows tags with `tags` (Capability API 1.909), so that a pistol written into the list counts as a firearm. Each rule names a column, the value it must hold and the tags the row then carries:
+
+```json
+"tags": [{ "when": { "column": "skill", "equals": "firearms" }, "tags": ["firearm"] }]
+```
+
+In a `dice-pool` fight, `toHit.target` (Capability API 1.909) names a number column that holds the per-die target of the row. Use it for attacks that are harder than others, such as a kick. A blank or 0 keeps the ruleset's own target.
 
 #### Initiative that attacks move
 

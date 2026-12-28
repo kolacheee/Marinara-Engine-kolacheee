@@ -9201,6 +9201,34 @@ function capabilityPackageInstallIssueFor(
     return 'A ruleset whose skills grow by use ("improves") or whose rest sets a track to another one ("as") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
   const combat908 = plainRecord(plainRecord(ruleset)?.combat);
+  if (
+    !declaresApi(909) &&
+    Array.isArray(combat908?.attacks) &&
+    combat908.attacks.some(
+      (one) => plainRecord(one)?.tags !== undefined || plainRecord(plainRecord(one)?.toHit)?.target !== undefined,
+    )
+  )
+    return "A ruleset whose attack rows carry tags (attacks[].tags) or their own per-die target (toHit.target) requires schemaVersion 2 and capabilityApi 1.909 or newer";
+  const defenses909 = plainRecord(plainRecord(combat908?.attackRoll)?.defend)?.rolls;
+  if (
+    !declaresApi(909) &&
+    Array.isArray(defenses909) &&
+    defenses909.some((one) => plainRecord(one)?.again !== undefined)
+  )
+    return "A ruleset whose defenses wear out (attackRoll.defend.rolls[].again) requires schemaVersion 2 and capabilityApi 1.909 or newer";
+  const catalogs909 = plainRecord(ruleset)?.catalogs;
+  if (
+    !declaresApi(909) &&
+    Array.isArray(catalogs909) &&
+    catalogs909.some((catalog) => {
+      const entries = plainRecord(catalog)?.entries;
+      return (
+        Array.isArray(entries) &&
+        entries.some((entry) => plainRecord(plainRecord(entry)?.mechanics)?.healsKinds !== undefined)
+      );
+    })
+  )
+    return "A ruleset whose healing closes only some kinds of harm (healsKinds) requires schemaVersion 2 and capabilityApi 1.909 or newer";
   if (!declaresApi(908) && plainRecord(combat908?.damageKinds)?.halved !== undefined)
     return "A ruleset whose fighters take half of a kind of harm (combat.damageKinds.halved) requires schemaVersion 2 and capabilityApi 1.908 or newer";
   if (

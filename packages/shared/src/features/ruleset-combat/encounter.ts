@@ -2916,6 +2916,13 @@ function attackActions(
               : {}),
           },
     };
+    // Its own per-die target, and the tags its blows carry (1.909).
+    const target = pooled ? numberFromColumn(row, source.toHit.target?.column) : 0;
+    if (target > 0) action.target = target;
+    const tags = source.tags?.flatMap((rule) =>
+      columnValue(row, rule.when.column) === rule.when.equals ? rule.tags : [],
+    );
+    if (tags?.length && action.damage) action.damage.qualities = [...new Set(tags)];
     const dealtWith = columnValue(row, source.damage.ability?.column);
     // A row whose ability its ruleset cannot read (a card made on a later version: 5e's "finesse" in a
     // game pinned before it) is read the same to hit and to damage where both read that one column, so
@@ -4573,6 +4580,7 @@ function mechanicsAction(
       ...(mechanics.qualities?.length ? { qualities: [...mechanics.qualities] } : {}),
     };
   }
+  if (heals && mechanics.healsKinds) action.healsKinds = mechanics.healsKinds;
   const temporary = amountOf(mechanics.temporary);
   if (temporary) action.temporary = temporary;
   const healthPool = amountOf(mechanics.healthPool);
@@ -6635,9 +6643,10 @@ function sheetCombatant(
       ...(armed ? { armed } : {}),
     })) ??
     // A defense rolled at or under (1.893): its number, kept where `dice` is.
-    combat.attackRoll?.defend?.rolls.map(({ label, value, blows, armed }) => ({
+    combat.attackRoll?.defend?.rolls.map(({ label, value, blows, armed, again }) => ({
       label,
       dice: read(value),
+      ...(again ? { again } : {}),
       ...(blows ? { blows } : {}),
       ...(armed ? { armed } : {}),
     }));

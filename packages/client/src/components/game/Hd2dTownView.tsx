@@ -161,7 +161,8 @@ const companyScene = (town: TownState | null | undefined, homeWords: ReadonlyMap
 };
 
 /** Houses people live in, by the story's words for them (DWELLING in lib/hd2d/town-index.js). */
-const LIVED_IN = /\b(cottage|cabin|hut|farmhouse|homestead|homes?|dwelling|bedroom|sick-?room|apartment|flat)\b/iu;
+const LIVED_IN =
+  /\b(cottage|cabin|hut|farmhouse|homestead(?!\s+(?:works|mills?|plant|yards?|street|avenue|bridge|police|library|park|pier|district))|homes?|dwelling|bedroom|sick-?room|apartment|flat)\b/iu;
 
 /** Houses where people sit down to dice and cards. */
 const TAVERN_WORDS =

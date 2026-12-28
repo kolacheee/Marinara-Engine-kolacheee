@@ -573,6 +573,32 @@ const healthOf = (state: RulesetEncounterState, id: string) =>
   );
 }
 
+// ── Defenses that wear out until the next turn (Capability API 1.909) ──
+{
+  const worn = parsedOrThrow(
+    hexDoc((doc) => {
+      doc.combat.attackRoll.defend.rolls = [
+        { id: "dodge", label: "Dodge", value: { const: 6 } },
+        { id: "parry", label: "Parry", value: { const: 11 }, again: { less: 4 } },
+        { id: "block", label: "Block", value: { const: 10 }, again: { uses: 1 } },
+      ];
+    }),
+    "defenses that wear out",
+  );
+  let state = fight(dice(), "brute", worn);
+  const answers = [11, 10, 7, 6].map((dice) => dice);
+  for (const [at, expected] of answers.entries()) {
+    state.combatants.find((one) => one.id === "brute")!.budgets = structuredClone(
+      fight(dice(), "brute", worn).combatants.find((one) => one.id === "brute")!.budgets,
+    );
+    // 2+3+4 hits, and 1+1+1 turns it aside.
+    const blow = strikeIn(worn, state, "brute", "hero", "Axe", 2, 3, 4, 1, 1, 1);
+    const attack = eventsOf(blow.events, "attack")[0]!;
+    assert.equal(attack.answer?.dice, expected, `defense ${at + 1}: ${attack.answer?.label}`);
+    state = blow.state;
+  }
+}
+
 // ── What the file may not say ──
 {
   refused(
