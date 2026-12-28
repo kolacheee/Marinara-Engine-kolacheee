@@ -1,5 +1,6 @@
 // What the overworld and the town views share: the game's clock running in real time as
 // Pixelforge's world does, and a setting family's tiles (its tile pack).
+import { isAnyLayerOpen } from "../lib/layer-stack";
 import {
   createContext,
   useCallback,
@@ -84,7 +85,7 @@ export function useOverworldClock(
     if (!running) return;
     let seconds = 0;
     const timer = window.setInterval(() => {
-      if (document.visibilityState !== "visible" || heldRef.current()) return;
+      if (document.visibilityState !== "visible" || heldRef.current() || isAnyLayerOpen()) return;
       seconds += 1;
       if (seconds < OVERWORLD_SECONDS_PER_GAME_MINUTE) return;
       seconds = 0;

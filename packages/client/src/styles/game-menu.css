@@ -145,6 +145,11 @@ body {
   z-index: 60;
   container: game-menu / inline-size;
 }
+/* A character sheet opened from the menu lies over it. */
+.gm-root:has(~ div > [data-component="GameCharacterSheet"]) {
+  opacity: 0;
+  pointer-events: none;
+}
 .gm {
   display: grid;
   height: 100%;

@@ -1,5 +1,5 @@
 // Spending earned points on the sheet (Capability API 1.891): what the ruleset sells for them, with today's prices.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import {
@@ -27,6 +27,9 @@ export function RulesetAdvancement({ definition, build, onBuy, disabled }: Rules
   const { t: localizeUi } = useUiTranslation();
   const text = useRulesetText();
   const [saving, setSaving] = useState(false);
+  // The sheet with the purchase is here: the next one may follow, however long the save's own answer takes (Sonnet V20
+  // playtest, 2026-12-28: every button stayed disabled after one purchase).
+  useEffect(() => setSaving(false), [build]);
   const catalogIds = useMemo(() => rulesetAdvancementCatalogIds(definition), [definition]);
   const results = useQueries({
     queries: catalogIds.map((catalogId) => rulesetCatalogQuery(definition.id, catalogId, definition.version)),

@@ -15855,6 +15855,7 @@ function GameSurfaceComponent({
                         // refusal (Sonnet company playtest, 2026-12-23)
                         clockRunning:
                           !gameMenuOpen &&
+                          !characterSheetOpen &&
                           !isStreaming &&
                           narrationDone &&
                           sessionInteractive &&
