@@ -6,6 +6,7 @@ import {
   findCreatureArt,
   parseBorrowedRulesetCatalog,
   parseRulesetDefinition,
+  type BorrowedCatalogReport,
   type CreaturePack,
   type RulesetDefinition,
 } from "../../../packages/shared/src/index.js";
@@ -301,11 +302,34 @@ try {
         payload: { definition: JSON.stringify(doc) },
       });
       assert.ok(response.statusCode < 300, response.body);
+      return response.json() as { borrowed?: BorrowedCatalogReport };
     };
-    await importText(borrower());
+    const early = await importText(borrower());
+    assert.deepEqual(
+      early.borrowed?.unread.map((one) => one.ruleset),
+      ["5e-2014"],
+      "the import says which ruleset is missing",
+    );
     const missing = await load();
     assert.ok(!missing.ok && /"5e-2014" this catalog borrows from is not installed/.test(missing.issues[0]!));
-    await importText(lenderDoc);
+    assert.equal(
+      (await importText(lenderDoc)).borrowed,
+      undefined,
+      "a ruleset that borrows nothing has nothing to say",
+    );
+    // The same file again, now that the lender is there: what the borrower has no word for is counted and named.
+    const { borrowed } = await importText(borrower());
+    assert.deepEqual(borrowed?.unread ?? [], []);
+    const direct = parseBorrowedRulesetCatalog(
+      parse(borrower()),
+      "creatures",
+      parse(lenderDoc).catalogs!.find((each) => each.id === "creatures")!,
+      lenderFile(lenderCreatures.entries),
+      true,
+    );
+    assert.ok(direct.ok);
+    assert.equal(borrowed?.leftOut ?? 0, direct.dropped.length);
+    assert.equal(borrowed?.partial ?? 0, direct.trimmed.length);
     const loaded = await load();
     assert.ok(loaded.ok, loaded.ok ? "" : loaded.issues.join("; "));
     assert.equal(loaded.entries.length, lenderCreatures.entries.length + 1);

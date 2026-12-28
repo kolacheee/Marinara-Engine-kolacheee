@@ -463,9 +463,16 @@ export function useAgentImportFlow({ toasts = false }: { toasts?: boolean } = {}
             : "game.ruleset.import.unchanged",
         { name: pending.definition.name, version: result.version },
       );
-      setAgentImportSuccess(
-        pending.packsOtherLanguage ? `${imported} ${localizeUi("game.ruleset.import.packOtherLanguage")}` : imported,
-      );
+      const said = [imported];
+      if (pending.packsOtherLanguage) said.push(localizeUi("game.ruleset.import.packOtherLanguage"));
+      const { borrowed } = result;
+      for (const { label, ruleset } of borrowed?.unread ?? [])
+        said.push(localizeUi("game.ruleset.import.borrowedUnread", { label, ruleset }));
+      if (borrowed?.leftOut) said.push(localizeUi("game.ruleset.import.borrowedLeftOut", { count: borrowed.leftOut }));
+      if (borrowed?.partial) said.push(localizeUi("game.ruleset.import.borrowedPartial", { count: borrowed.partial }));
+      if (borrowed?.names.length)
+        said.push(localizeUi("game.ruleset.import.borrowedNames", { names: borrowed.names.join(", ") }));
+      setAgentImportSuccess(said.join(" "));
     } catch (error) {
       // The server's refusals are already sentences the author can act on, version conflicts
       // included. The review stays open with the reason in it, so a network hiccup can be retried

@@ -14,6 +14,7 @@ import {
   parseRulesetCatalogFile,
   readRulesetLocaleFile,
   RULESET_LOCAL_NAMESPACE,
+  type BorrowedCatalogReport,
   type RulesetCatalogEntry,
   type RulesetCatalogHeader,
   type RulesetDefinition,
@@ -26,7 +27,18 @@ import { readRulesetRegistry, type RulesetRegistry } from "./ruleset-registry.se
 
 /** One catalog's entries, or the author's own issue lines for a file the Engine will not read. */
 export type RulesetCatalogEntriesResult =
-  { ok: true; entries: RulesetCatalogEntry[] } | { ok: false; issues: string[] };
+  | {
+      ok: true;
+      entries: RulesetCatalogEntry[];
+      /** A borrowed catalog's entries that did not fit. */ gaps?: BorrowedGaps;
+    }
+  | { ok: false; issues: string[] };
+
+/** What a borrowed catalog lost in the borrowing: each entry left out, and each kept without a part, with why. */
+interface BorrowedGaps {
+  dropped: string[];
+  trimmed: string[];
+}
 
 /** Where a catalog's entries are. `sha256` is the pinned hash of the asset, which is what a caller
  *  builds a validator out of; `read` parses and checks the file against the ruleset. */
@@ -170,9 +182,45 @@ async function openBorrowedCatalog(
           parsed.trimmed.slice(0, 3).join("; ").slice(0, 600),
         );
       }
-      return { ok: true, entries: parsed.entries };
+      return { ok: true, entries: parsed.entries, gaps: { dropped: parsed.dropped, trimmed: parsed.trimmed } };
     },
   };
+}
+
+/** The most undeclared names the import message lists. */
+const BORROWED_NAMES_TOLD = 6;
+
+/**
+ * What an installed ruleset's borrowed catalogs go without, for whoever imports it: how many entries were left
+ * out, how many were kept without some of their rules, the names this ruleset doesn't declare that cost the
+ * most entries, and the catalogs that could not be read at all. Undefined when nothing is missing.
+ */
+export async function borrowedCatalogReport(rulesetId: string): Promise<BorrowedCatalogReport | undefined> {
+  const registry = await readRulesetRegistry();
+  const installed = registry.get(rulesetId);
+  if (!installed) return undefined;
+  const report: BorrowedCatalogReport = { leftOut: 0, partial: 0, names: [], unread: [] };
+  const names = new Map<string, number>();
+  for (const catalog of installed.definition.catalogs ?? []) {
+    if (!catalog.from) continue;
+    const opened = await openRulesetCatalog(installed.packageId, installed.definition, catalog, registry);
+    const read = opened.kind === "asset" ? await opened.read() : undefined;
+    if (!read?.ok) {
+      report.unread.push({ label: catalog.label, ruleset: catalog.from.ruleset });
+      continue;
+    }
+    const { dropped = [], trimmed = [] } = read.gaps ?? {};
+    report.leftOut += dropped.length;
+    report.partial += trimmed.length;
+    for (const why of [...dropped, ...trimmed])
+      for (const name of new Set([...why.matchAll(/Unknown [^":;]+ "([^"]+)"/g)].map((match) => match[1]!)))
+        names.set(name, (names.get(name) ?? 0) + 1);
+  }
+  report.names = [...names]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, BORROWED_NAMES_TOLD)
+    .map(([name]) => name);
+  return report.leftOut || report.partial || report.unread.length ? report : undefined;
 }
 
 /** A package-imported ruleset's catalog file, from the store, in the shape a package's asset comes in. */

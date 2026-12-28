@@ -17,6 +17,7 @@ import {
   type StampedCapabilityCatalog,
   type RulesetCatalogPayload,
   type PackageDocumentationRead,
+  type BorrowedCatalogReport,
 } from "@marinara-engine/shared";
 import { api, ApiError } from "../lib/api-client";
 import { RUNS_ON_PHONE } from "../lib/build-flags";
@@ -174,7 +175,13 @@ export function useRulesetCatalog(rulesetId: string, catalogId: string, version:
 }
 
 /** What `POST /game-rulesets/import` answers: `unchanged` means the exact file was already stored. */
-export type RulesetImportResult = { status: "added" | "unchanged"; rulesetId: string; version: number };
+export type RulesetImportResult = {
+  status: "added" | "unchanged";
+  rulesetId: string;
+  version: number;
+  /** What it went without from the catalogs it borrows from other rulesets. */
+  borrowed?: BorrowedCatalogReport;
+};
 
 /** Import one ruleset file. The file text goes over verbatim, because the stored bytes are what
  *  lets the server tell a re-import of the same file from a changed one. The ruleset builder passes
@@ -202,6 +209,8 @@ export interface RulesetPackageRead {
   catalogs: Record<string, number>;
   /** The translations it carries (a dry run), or the one kept (an import). */
   locales?: string[];
+  /** On an import, what it went without from the catalogs it borrows from other rulesets. */
+  borrowed?: BorrowedCatalogReport;
 }
 
 /** A language pack picked with a ruleset package file (1.811): its file name, which says whose it is. */

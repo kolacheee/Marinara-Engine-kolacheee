@@ -56,9 +56,20 @@ import {
   capabilityPackageManager,
   getCapabilityPackageInstallIssue,
 } from "../services/capability-packages/package-manager.service.js";
+import { borrowedCatalogReport } from "../services/game/ruleset-catalog.service.js";
 import { readRulesetPackageFile } from "../services/game/ruleset-package-file.js";
 import { notFound } from "../utils/not-found.js";
 import { parseBody } from "../utils/parse-body.js";
+
+/** What the ruleset just kept lost from the catalogs it borrows. The import stands whether or not this can be read. */
+async function borrowedGaps(rulesetId: string) {
+  try {
+    return await borrowedCatalogReport(rulesetId);
+  } catch (error) {
+    logger.warn(error, "[game/rulesets] Could not check what %s borrows", rulesetId);
+    return undefined;
+  }
+}
 
 /** The file text, verbatim. The byte ceiling is checked below, against bytes rather than
  *  characters, so a file of multi-byte text is measured the way the store measures it. */
@@ -340,7 +351,7 @@ export async function gameRulesetsRoutes(app: FastifyInstance) {
         origin: origin ?? null,
       });
       logger.info("[game/rulesets] Import of %s version %d: %s", rulesetId, version, status);
-      return { status, rulesetId, version };
+      return { status, rulesetId, version, borrowed: await borrowedGaps(rulesetId) };
     } catch (error) {
       if (error instanceof RulesetVersionConflictError) {
         return reply.status(409).send({ error: error.message, code: "ruleset_version_conflict" });
@@ -417,7 +428,8 @@ export async function gameRulesetsRoutes(app: FastifyInstance) {
           language ?? "none",
           status,
         );
-        return { status, rulesetId, version, catalogs, locales: language ? [language] : [] };
+        const borrowed = await borrowedGaps(rulesetId);
+        return { status, rulesetId, version, catalogs, locales: language ? [language] : [], borrowed };
       } catch (error) {
         if (error instanceof RulesetVersionConflictError) {
           return reply.status(409).send({ error: error.message, code: "ruleset_version_conflict" });

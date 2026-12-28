@@ -6830,7 +6830,17 @@ function rulesetCandidatesFrom(
         // them, and a table where every opponent finishes off the dying is not one anybody plays
         // at. A human may still choose it; nothing the Engine enumerates for itself or for a Game
         // Master's boss includes it, but a cruel one's where the game allows it.
-        if (ally || (target.down && (actor.temperament !== "cruel" || target.defeated))) continue;
+        // An opponent lying at 0 that gets up again as its turn starts (a troll) is another matter: a
+        // blow of the kind that stops its regeneration ends it for good.
+        const ends =
+          !ally &&
+          target.side === "enemy" &&
+          !!target.down &&
+          !!target.regrowing &&
+          !target.regenHeld &&
+          against?.edge?.way === "stops" &&
+          against.dealt > 0;
+        if (ally || (target.down && !ends && (actor.temperament !== "cruel" || target.defeated))) continue;
         const others = spreads
           ? legal
               .filter((id) => id !== targetId)
@@ -6870,6 +6880,8 @@ function rulesetCandidatesFrom(
           odds;
         candidate.action.expected = average * chance * (1 + others.length + again);
         if (average >= pool) candidate.finish = chance;
+        // Little harm does it, but it is worth a foe out of the fight: as much as half its side's mean.
+        if (ends) candidate.damage = Math.max(candidate.damage, 0.5 * chance * odds);
         // Everybody it could drop, the others it spreads to included: by its average, and by the most
         // its dice can roll where the blow is not one pulled to knock out (a Sacred
         // Flame of 2d8 on a thug at 11 killed under orders to spare), every dart it takes counted

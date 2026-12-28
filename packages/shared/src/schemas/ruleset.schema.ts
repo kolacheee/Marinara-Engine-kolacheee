@@ -29165,6 +29165,18 @@ function trimmedBorrowedEntry(
   return read.success ? next : rounds > 0 ? trimmedBorrowedEntry(next, read.error.issues, rounds - 1) : null;
 }
 
+/** What a ruleset went without from the catalogs it borrows, told to whoever imports it. */
+export interface BorrowedCatalogReport {
+  /** Entries left out whole. */
+  leftOut: number;
+  /** Entries kept without some of their rules. */
+  partial: number;
+  /** Names the borrower doesn't declare, those that cost the most entries first. */
+  names: string[];
+  /** Catalogs that could not be read at all, and the ruleset each borrows from. */
+  unread: Array<{ label: string; ruleset: string }>;
+}
+
 /** A bestiary borrowed from another ruleset (Capability API 1.220): what the lender's catalog file
  *  holds, read against the borrower. The borrower's header takes the lender's filters and units where
  *  it names none. An entry with something the borrower never declares (a skill, a condition, a tag, a
