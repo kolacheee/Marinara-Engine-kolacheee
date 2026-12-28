@@ -10,6 +10,11 @@ import {
   commandCya,
   createRulesetCya,
   cyaArmedFoe,
+  cyaContext,
+  cyaDid,
+  cyaEvenNumber,
+  cyaFoeKinds,
+  cyaLikely,
   cyaRulesetLives,
   cyaRulesetProvider,
   cyaView,
@@ -32,6 +37,7 @@ process.env.DATA_DIR = mkdtempSync(join(tmpdir(), "cya-ruleset-"));
 process.env.FILE_STORAGE_DIR = join(process.env.DATA_DIR, "storage");
 const { narratedFoesLikely, narratedFoesPromptText, narratedHarmText, narratedRulesText } =
   await import("../../../packages/server/src/services/game/narrated-foes.service.js");
+const { cyaCastPrompt } = await import("../../../packages/server/src/services/game/cya-cast.service.js");
 
 import { contestCya, readCyaThrow, throwCya } from "../../../packages/shared/src/features/cya-ruleset/throws.js";
 
@@ -1259,9 +1265,6 @@ refuses({ zones: undefined }, /no zones/u, under);
   doc.cya.foes.grades[0].health = 5;
   assert.throws(() => make(doc as never), /boxes by track/u);
 }
-console.info("Choose Your Action rulesets: ok");
-process.exit(0);
-
 // ── What the menu says of an empty gun and of a friend who lies elsewhere, and a horror the story asked for already
 //    (Sonnet Call of Cthulhu playtest, 2026-12-28) ──
 {
@@ -1310,3 +1313,258 @@ process.exit(0);
     ["bo"],
   );
 }
+
+// ── What the audits of Call of Cthulhu and Fate found (2026-12-28) ──
+type Unit = CyaState["units"][0];
+type Inner = {
+  harm: (ctx: unknown, job: object) => void;
+  choose: (ctx: unknown, unit: Unit, actions: unknown[]) => { action: string; targets?: string[] } | null;
+};
+{
+  // Whoever shoots goes as near as they shoot well from and no nearer; whoever has a club goes all the way.
+  const doc = under();
+  doc.cya.foes.grades.push({
+    ...doc.cya.foes.grades[0],
+    id: "gunman",
+    label: "Gunman",
+    moves: [
+      { action: "fire", label: "Pistol", skill: "shoot", damage: "1", range: 1, weight: 3 },
+      { action: "strike", label: "Fists", skill: "brawl", damage: "1", weight: 1 },
+    ],
+  });
+  doc.cya.foes.grades[0].moves[0].damage = "1";
+  const definition = make(doc as never);
+  const nearest = (kind: string) => {
+    const { provider, state } = table(definition, [kind], 4);
+    let now = state;
+    while (now.round < 4 && !now.outcome) {
+      const { asking, turn } = cyaView(provider, now);
+      const done = commandCya(
+        provider,
+        now,
+        asking
+          ? { type: "answer", asking: asking.id, option: asking.options[0]!.id }
+          : { type: "pass", unit: turn!.unit },
+      );
+      assert.ok(done.ok);
+      now = done.state;
+    }
+    assert.ok(now.log.some((entry) => entry.actor === "foe1" && entry.code === "does"));
+    return now.units.find((one) => one.id === "foe1")!.at;
+  };
+  assert.equal(nearest("gunman"), "zone2");
+  assert.equal(nearest("thug"), "zone1");
+}
+{
+  const doc = under();
+  doc.live.conditions.push({ id: "bleeding", label: "Bleeding" });
+  doc.cya.conditions = [{ id: "floored", label: "On the floor", against: { dice: 1 } }];
+  doc.cya.health.major = { part: 0.5, conditions: ["major", "floored"] };
+  doc.cya.actions.push({
+    id: "throw",
+    label: "Throw down",
+    group: "attack",
+    check: { skills: ["brawl"] },
+    versus: { number: { ability: "speed" }, dice: -1, most: 1 },
+    win: [{ condition: { id: "floored", turns: 1 } }],
+  });
+  const definition = make(doc as never);
+  const { provider, state } = table(definition, ["thug", "ghoul"], 3);
+  const inner = provider as unknown as Inner;
+  const [ada, bo, thug, ghoul] = state.units as [Unit, Unit, Unit, Unit];
+  const ctx = cyaContext(state);
+  for (const unit of state.units) unit.at = "zone1";
+
+  // One step bigger than one can throw is still one that can be thrown, two is not.
+  const aims = () => provider.actions(ctx, ada).find((one) => one.id === "throw")?.targets?.ids;
+  assert.deepEqual(aims(), [thug.id, ghoul.id]);
+  fighterData(ghoul).foe = { ...fighterData(ghoul).foe!, numbers: { any: 40, speed: 10 } };
+  assert.deepEqual(aims(), [thug.id]);
+
+  // A heavy blow knocks down for as long as being thrown does, and its wound stays.
+  const hit = (unit: Unit, amount: number) =>
+    inner.harm(ctx, { do: "harm", unit: unit.id, by: thug.id, amount, name: "Club" });
+  state.turn = { unit: thug.id, main: 1, bonus: 0 };
+  hit(ada, 6);
+  assert.equal(ada.out, undefined);
+  assert.ok(ada.marks.includes("On the floor") && ada.marks.includes("Major wound"));
+  provider.end(ctx, ada);
+  assert.ok(!ada.marks.includes("On the floor") && ada.marks.includes("Major wound"));
+
+  // One brought from an earlier fight counts when health runs out; without one they are only down.
+  const before = fighterData(ada);
+  ada.data = { live: before.live };
+  provider.fighters.refresh(ada);
+  hit(ada, 5);
+  assert.equal(ada.out, undefined);
+  hit(ada, 5);
+  assert.equal(ada.out, "dying");
+  for (const amount of [5, 5, 5]) hit(bo, amount);
+  assert.equal(bo.out, "down");
+
+  // The first roll to live comes a round after the fall, and a companion gets to them before it.
+  const dying = () => {
+    for (let at = 0; at < 12; at++) provider.round(ctx);
+    return ada.out;
+  };
+  assert.equal(fighterData(ada).fell, state.round);
+  assert.equal(dying(), "dying");
+  bo.out = undefined;
+  bo.run = "auto";
+  state.order = ["bo"];
+  state.next = 1;
+  const does = () => inner.choose(ctx, bo, provider.actions(ctx, bo));
+  assert.deepEqual(does(), { action: "aid", targets: ["ada"] });
+  ada.at = "zone2";
+  assert.deepEqual(does(), { action: "move", targets: ["zone2"] });
+  fighterData(ada).steady = true;
+  assert.notEqual(does()?.action, "aid");
+  assert.notEqual(does()?.action, "move", "nobody runs to a friend who is out of danger");
+  delete fighterData(ada).steady;
+  state.round += 1;
+  assert.equal(dying(), "dead");
+}
+{
+  const definition = make(sum() as never);
+  const free = (count: number) => [
+    { id: "sand", kind: "aspect", label: "Sand in the eyes", on: "foe1", free: { party: count } },
+  ];
+  // A blow that already lands may be made heavier with every free use there is, and nothing is asked of who has none.
+  let stacked = 0;
+  let softened = 0;
+  for (let seed = 1; seed < 60 && (!stacked || !softened); seed++) {
+    const one = table(definition, ["fair"], seed);
+    // Nobody pays with points here, so what is offered is the free ones.
+    one.provider.fighters.sheet(one.state.units[0]!, { op: "track", track: "fate", by: -3 });
+    one.provider.fighters.sheet(one.state.units[1]!, { op: "track", track: "fate", by: -3 });
+    one.state.data = { ...one.state.data, pool: 0 };
+    one.state.openings = free(3) as never;
+    let now = one.state;
+    const used: number[] = [];
+    let kind = "";
+    for (let step = 0; step < 14 && !now.outcome; step++) {
+      const view = cyaView(one.provider, now);
+      const { asking } = view;
+      const invoke = asking?.kind === "spend" && asking.options.find((each) => each.id.startsWith("invoke~free"));
+      if (asking?.kind === "spend") kind ||= asking.code!;
+      if (invoke) used.push(now.log.length);
+      const done = commandCya(
+        one.provider,
+        now,
+        asking
+          ? {
+              type: "answer",
+              asking: asking.id,
+              option: (invoke || asking.options.find((each) => each.id !== "concede")!).id,
+            }
+          : used.length
+            ? { type: "pass", unit: view.turn!.unit }
+            : { type: "act", unit: view.turn!.unit, action: "attack", targets: ["foe1"] },
+      );
+      assert.ok(done.ok);
+      now = done.state;
+      const harm = now.log.find((entry) => entry.code === "harm" && entry.actor === "foe1");
+      if (harm && used.length === 3 && kind === "spend_won") {
+        assert.ok(Number(harm.values!.amount) >= 7, "three uses of two on top of what it won by");
+        stacked += 1;
+        break;
+      }
+    }
+  }
+  assert.ok(stacked, "more than one free use on a roll that was won");
+  // A lost defense is softened: what gets through is less by what was used, though it still lands.
+  for (let seed = 1; seed < 200 && !softened; seed++) {
+    const one = table(definition, ["fair"], seed);
+    const foe = one.state.units.find((each) => each.id === "foe1")!;
+    fighterData(foe).foe = { ...fighterData(foe).foe!, numbers: { any: 1, fight: 9 } };
+    one.state.openings = free(1) as never;
+    let now = one.state;
+    for (let step = 0; step < 6 && !softened; step++) {
+      const view = cyaView(one.provider, now);
+      const { asking } = view;
+      const invoke = asking?.code === "spend_lost" && asking.options.find((each) => each.id.startsWith("invoke~free"));
+      const [mine, theirs] = asking?.rolls ?? [];
+      const done = commandCya(
+        one.provider,
+        now,
+        asking
+          ? { type: "answer", asking: asking.id, option: (invoke || asking.options[0]!).id }
+          : { type: "pass", unit: view.turn!.unit },
+      );
+      assert.ok(done.ok);
+      now = done.state;
+      if (!invoke || !mine || !theirs) continue;
+      const lead = Math.abs(mine.total - theirs.total);
+      // Whatever else is offered is left alone.
+      for (let more = 0; now.asking?.kind === "spend" && more < 5; more++) {
+        const kept = commandCya(one.provider, now, { type: "answer", asking: now.asking.id, option: "keep" });
+        assert.ok(kept.ok);
+        now = kept.state;
+      }
+      const harm = now.log.findLast((entry) => entry.code === "harm");
+      if (lead > 2) {
+        assert.equal(harm?.values?.amount, lead - 2);
+        softened += 1;
+      }
+    }
+  }
+  assert.ok(softened, "a defense that still fails lets less through");
+}
+{
+  // Beaten bloody is badly hurt however calm somebody is: the track that is struck counts, not the other one.
+  const doc = sum();
+  doc.cya.foes.grades[0].health = { body: 2, mind: 4, mild: 1 };
+  doc.cya.foes.grades[0].mind = "leader";
+  const { provider, state } = table(make(doc as never), ["fair"], 2);
+  const foe = state.units.find((one) => one.id === "foe1")!;
+  assert.equal(provider.fighters.part(foe), 1);
+  fighterData(foe).boxes!.body = [true, true];
+  provider.fighters.refresh(foe);
+  assert.ok(Math.abs(provider.fighters.part(foe) - 1 / 3) < 0.01);
+  fighterData(foe).foe = { ...fighterData(foe).foe!, phase: { at: 0.5, text: "The smile is gone." } };
+  provider.begin(cyaContext(state), foe);
+  assert.ok(fighterData(foe).phased, "the second half of the fight begins");
+  fighterData(foe).boxes!.mild = [true];
+  provider.fighters.refresh(foe);
+  for (let at = 0; at < 40 && !foe.out; at++) provider.begin(cyaContext(state), foe);
+  assert.ok(foe.out === "yielded" || foe.out === "fled", "a leader who has lost knows it");
+}
+{
+  // Two things by turns are a habit too, where there is a third to do.
+  const { state } = table(make(under() as never), ["ghoul"], 2);
+  const foe = state.units.find((one) => one.id === "foe1")!;
+  const facts = ["a", "b", "c"].map((id) => ({
+    action: { id, label: id, group: "attack", uses: "main", targets: { ids: ["ada"], min: 1, max: 1 } } as const,
+    weight: 3,
+    harm: 1,
+    conditions: [],
+    stops: false,
+  }));
+  for (const id of ["a", "b", "a", "b"]) cyaDid(foe, id);
+  const wants = cyaLikely(cyaContext(state), foe, facts as never, () => 1).map((one) => one.action.id);
+  assert.deepEqual(wants, ["c", "a", "b"]);
+}
+{
+  // Whoever picks the foes is told how many of each are a match for this party.
+  const doc = under();
+  doc.cya.foes.creatures.push({ ...doc.cya.foes.creatures[0], id: "giant", label: "Giant", health: 60, attacks: 4 });
+  const definition = make(doc as never);
+  const build = { ...defaultRulesetSheetBuild(definition), lists: {} } as never;
+  const party = ["ada", "bo"].map((id) => ({ id, name: id, build, live: undefined }));
+  const evenFor = (members: typeof party) => {
+    const count = cyaEvenNumber(definition, members)!;
+    return Object.fromEntries(cyaFoeKinds(definition.cya!).map((kind) => [kind.id, count(kind)]));
+  };
+  const two = evenFor(party);
+  assert.ok(two.thug! > two.ghoul! && two.ghoul! > two.giant! && two.giant! > 0, JSON.stringify(two));
+  assert.ok(evenFor(party.slice(0, 1)).thug! < two.thug!, "one alone is matched by fewer");
+  assert.equal(cyaEvenNumber(make(pool() as never), party), null, "a danger without health is not counted so");
+  const prompt = (even?: Record<string, number>) =>
+    String(cyaCastPrompt(definition, definition.cya!, [], ["ada", "bo"], undefined, undefined, even)[0]!.content);
+  assert.match(prompt(two), /- thug: Thug, even at [\d.]+/u);
+  assert.match(prompt(two), /between half and three quarters of an even fight/u);
+  assert.match(prompt(), /- ghoul: Ghoul, threat 1.5/u);
+}
+
+console.info("Choose Your Action rulesets: ok");
+process.exit(0);

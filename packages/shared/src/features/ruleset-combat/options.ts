@@ -100,6 +100,7 @@ import {
   rulesetCombatant,
   rulesetCombatConditions,
   rulesetConditionPoints,
+  rulesetHarmHalved,
   rulesetTargetDamageKind,
   rulesetDamageMinimum,
   rulesetCombatEffects,
@@ -4377,9 +4378,15 @@ export function rulesetSplitPenalty(
   actor: RulesetCombatant,
   action: RulesetCombatAction,
   made: number | null | undefined,
+  combat?: RulesetCombat,
 ): { value: number; split: number } | null {
   const split = actor.flags.split;
   if (!split || made === undefined || made === null || made >= split || !rulesetIsAttack(action)) return null;
+  // The turn's actions share the pool (1.908).
+  if (combat?.pool?.splitShare) {
+    const dice = Math.max(0, action.toHit ?? 0);
+    return { value: Math.floor(dice / split) - dice, split };
+  }
   return { value: -(split + made), split };
 }
 
@@ -4438,7 +4445,8 @@ function bestDefense(
   let best: { label: string; dice: number } | null = null;
   for (const one of target.defends) {
     if ((one.blows && one.blows !== blow) || (one.armed && !armed())) continue;
-    const dice = one.dice - less;
+    // A defense out of a turn whose actions share their dice (1.908) is thrown with its share.
+    const dice = Math.floor(one.dice / (target.flags.defendShare ?? 1)) - less;
     if (dice > 0 && (!best || dice > best.dice)) best = { label: one.label, dice };
   }
   return best;
@@ -4617,7 +4625,12 @@ export function rulesetAverageHarm(
     // Automatic successes are never fewer than none, as the fight counts them.
     const thrown = rulesetDamageAverage(definition, combat, dice) + Math.max(0, amount.flat);
     const soaked = roll ? rulesetDamageAverage(definition, combat, soak) : 0;
-    if (!soaked || !dice) return Math.max(0, thrown - soaked);
+    // Half of what gets past, rounded down: about a quarter of a point less than half.
+    const kept = (past: number) =>
+      target && kind !== undefined && rulesetHarmHalved(definition, combat, target, kind)
+        ? Math.max(past > 0 ? 0.05 : 0, past / 2 - 0.25)
+        : past;
+    if (!soaked || !dice) return kept(Math.max(0, thrown - soaked));
     // Soak dice leave something of a blow now and then even where they are the better throw, and more often the more
     // dice there are: the average of what gets past, not the averages set against each other. (Sonnet V20 playtest,
     // 2026-12-27: a companion with bare fists never struck, as his two dice were "worth nothing" against three.)
@@ -4625,7 +4638,7 @@ export function rulesetAverageHarm(
       const each = Math.min(1, rulesetDamageAverage(definition, combat, 1));
       return count * Math.max(0.05, each * (1 - each));
     };
-    return averagePast(thrown - soaked, Math.sqrt(spread(dice) + spread(soak)));
+    return kept(averagePast(thrown - soaked, Math.sqrt(spread(dice) + spread(soak))));
   };
   return (
     one(damage, damage.type, minimum) +
@@ -5409,7 +5422,7 @@ function attackRollAgainst(
     rulesetToHitAgainst(definition, action, target, actor) +
     (rulesetMultipleAttack(combat, action, before)?.value ?? 0) +
     (rulesetRangeStep(combat, state, actor, target, action)?.value ?? 0) +
-    (rulesetSplitPenalty(actor, action, before)?.value ?? 0) +
+    (rulesetSplitPenalty(actor, action, before, combat)?.value ?? 0) +
     moved;
   return { defense, guarded, mode, bonus, toHit };
 }

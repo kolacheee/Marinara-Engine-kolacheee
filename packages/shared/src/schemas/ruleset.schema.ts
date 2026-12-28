@@ -10908,6 +10908,8 @@ const creatureFields = {
     .max(80)
     .regex(RULESET_ID_PATTERN, "An entry id is lowercase letters, digits and single hyphens")
     .optional(),
+  /** What it counts for against an encounter budget, in place of its tier's worth (Capability API 1.908). */
+  worth: z.number().min(0).max(100000000).optional(),
   /** What it holds that is no action of its own (Capability API 1.267): a printed shield. A condition
    *  whose `drops` names one of its `tags` lets it fall, and its `defense` goes with it. */
   held: z
@@ -13510,6 +13512,13 @@ const combatDamageKindsSchema = z
       .min(1)
       .max(12)
       .optional(),
+    /** Harm of a kind that a target takes only half of, rounded down, after its soak (Capability API 1.908): fists and
+     *  bullets against a vampire. */
+    halved: z
+      .array(z.object({ when: rulesetValueRefSchema, kind: sheetId }).strict())
+      .min(1)
+      .max(12)
+      .optional(),
   })
   .strict();
 
@@ -13672,6 +13681,8 @@ const combatAttackSourceSchema = z
         /** A number off the sheet added to the damage (Capability API 1.907): automatic successes in a pool fight,
          *  the strength of a vampire's blows on close weapons. */
         sheetBonus: rowSheetBonusSchema.optional(),
+        /** A number off the sheet added to a pool fight's damage as dice (Capability API 1.908). */
+        sheetDice: rowSheetBonusSchema.optional(),
         /** A text or enum column naming one of `damageTypes`. */
         type: combatColumnSchema.optional(),
       })
@@ -17112,6 +17123,10 @@ const combatThreatTierSchema = z
     /** What a creature of this tier counts for against an encounter budget (Capability API 1.803): 5e's
      *  experience points by challenge rating. */
     worth: z.number().min(0).max(100000000).optional(),
+    /** Creatures of the bestiary, as `<catalog>/<entry>`, whose numbers an opponent the Game Master invents at this
+     *  tier fights with (Capability API 1.908): the one whose name is nearest, else each in turn. Without it, an
+     *  invented opponent has only the numbers above, so no soak, no defense rolls and no scores of its own. */
+    like: z.array(z.string().min(3).max(161)).min(1).max(12).optional(),
   })
   .strict();
 
@@ -17156,6 +17171,10 @@ const combatThreatBudgetSchema = z
     smallParty: z.number().int().min(1).max(100).optional(),
     largeParty: z.number().int().min(1).max(100).optional(),
     forGame: z.partialRecord(z.enum(["casual", "normal", "hard", "brutal"]), sheetId).optional(),
+    /** The share of the budget a fight should be worth at least (Capability API 1.908). Under it, opponents take their
+     *  stronger forms, invented ones go up a tier, and then more of a kind that came in numbers join. Without it, a
+     *  fight under 0.4 of its budget takes stronger forms and nothing else. */
+    floor: z.number().min(0.1).max(1).optional(),
   })
   .strict();
 
@@ -17576,6 +17595,9 @@ const combatObjectSchema = z
          *  Each attack and defense then loses as many dice as there are actions, and one more for each attack
          *  made before it. */
         split: z.number().int().min(2).max(6).optional(),
+        /** The turn's actions share the dice instead (Capability API 1.908): each attack and defense of a split turn
+         *  rolls its pool divided by the number of actions, rounded down. Needs `split`. */
+        splitShare: z.literal(true).optional(),
       })
       .strict()
       .describe("Required when kind is dice-pool, and refused when it is attack-vs-defense.")
@@ -21733,6 +21755,16 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         if (!def.items?.tags?.some((entry) => entry.id === tag)) issue([...path, "tags"], `Unknown item tag "${tag}"`);
       }
     });
+    combat.damageKinds?.halved?.forEach((halved, index) => {
+      const path = at("damageKinds", "halved", index);
+      checkRef(halved.when, [...path, "when"], derivedIds);
+      if (!pooled) issue(path, 'Halved damage kinds need a "dice-pool" fight');
+      const health = combat.health;
+      const kinds =
+        "track" in health ? (sheet.live.tracks.find((track) => track.id === health.track)?.kinds ?? []) : [];
+      if (!kinds.some((kind) => kind.id === halved.kind))
+        issue([...path, "kind"], `"${halved.kind}" is not a kind of the health track`);
+    });
     // The same rule the check dice follow: an extreme face is only a face when one die was thrown.
     const naturals = combat.attackRoll?.naturals;
     if (combat.attackRoll?.criticalFrom) {
@@ -22393,13 +22425,18 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       column(source.during?.column, "enum", [...path, "during", "column"], true);
       column(source.toHit.proficiency?.column, "boolean", [...path, "toHit", "proficiency", "column"]);
       column(source.toHit.bonus?.column, "number", [...path, "toHit", "bonus", "column"]);
-      for (const part of ["toHit", "damage"] as const) {
-        const bonus = source[part].sheetBonus;
+      for (const [part, key, bonus] of [
+        ["toHit", "sheetBonus", source.toHit.sheetBonus],
+        ["damage", "sheetBonus", source.damage.sheetBonus],
+        ["damage", "sheetDice", source.damage.sheetDice],
+      ] as const) {
         if (!bonus) continue;
-        checkRef(bonus.value, [...path, part, "sheetBonus", "value"], derivedIds);
+        checkRef(bonus.value, [...path, part, key, "value"], derivedIds);
         if (bonus.when && typeOf(bonus.when.column) === undefined)
-          issue([...path, part, "sheetBonus", "when", "column"], `Unknown column "${bonus.when.column}"`);
+          issue([...path, part, key, "when", "column"], `Unknown column "${bonus.when.column}"`);
       }
+      if (source.damage.sheetDice && !pooled)
+        issue([...path, "damage", "sheetDice"], 'Dice off the sheet are added in a "dice-pool" fight only');
       column(
         source.damage.dice.column,
         "dice",
@@ -22506,6 +22543,9 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     }
     if (standard.has("split") !== (combat.pool?.split !== undefined)) {
       issue(at("pool", "split"), 'Splitting a turn needs both "split" in combat.standard and combat.pool.split');
+    }
+    if (combat.pool?.splitShare && combat.pool.split === undefined) {
+      issue(at("pool", "splitShare"), "Actions that share a turn's dice need combat.pool.split");
     }
     // A part of a standard action nobody can take says nothing, and a save the sheet never declared
     // cannot be rolled with advantage.
@@ -23390,6 +23430,12 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
           if (tier[key][0] > tier[key][1])
             issue(at("threat", "tiers", index, key, 0), "The lowest is above the highest");
         }
+        tier.like?.forEach((ref, place) => {
+          const [catalogId, entryId] = ref.split("/");
+          const catalog = def.catalogs?.find((one) => one.id === catalogId);
+          if (!catalog || catalog.holds !== "creatures" || !entryId)
+            issue(at("threat", "tiers", index, "like", place), `"${ref}" names no creature: write <catalog>/<entry>`);
+        });
       });
       const budget = combat.threat.budget;
       if (budget) {

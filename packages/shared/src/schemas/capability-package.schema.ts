@@ -1939,7 +1939,11 @@ const capabilityPackageManifestBaseSchema = z
 // 1.907: an attack list's `damage.sheetBonus`: a number off the sheet added to the damage of its rows, or of those whose
 //        `when` column holds a value. And a bestiary creature's `stronger`: the entry that lends its numbers where a
 //        fight is far too small for the party.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 907 } as const);
+// 1.908: `combat.damageKinds.halved` (harm of a kind a target takes only half of after its soak) and an attack list's
+// `damage.sheetDice` (a number off the sheet added to a pool fight's damage as dice). `combat.pool.splitShare` (the
+// actions of a split turn share its dice), `combat.threat.budget.floor` (what a fight should be worth at least),
+// `combat.threat.tiers[].like` (creatures that lend invented opponents their numbers) and a creature's own `worth`.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 908 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

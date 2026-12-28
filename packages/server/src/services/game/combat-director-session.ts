@@ -81,6 +81,7 @@ import {
   rulesetBudgetLevel,
   rulesetBudgetStandIns,
   rulesetBudgetStronger,
+  rulesetLikeCreatures,
   rulesetSheetDead,
   rulesetEncounterBudget,
   type Combatant,
@@ -1187,6 +1188,8 @@ export function createCombatDirectorSessions(
           );
           if (budget) {
             const bestiary = await loadFightCatalogs(resolved.packageId, definition, (c) => c.holds === "creatures");
+            const invented = rulesetLikeCreatures(definition, bestiary, input.enemies, budget);
+            input.enemies = invented.enemies as typeof input.enemies;
             const lesser = rulesetBudgetStandIns(definition, bestiary, input.enemies, budget);
             const swapped = lesser.lines.length
               ? lesser
@@ -1195,6 +1198,7 @@ export function createCombatDirectorSessions(
               input.enemies = swapped.enemies as typeof input.enemies;
               standIns = swapped.lines;
             }
+            standIns = [...invented.lines, ...standIns];
           }
         }
         // A scene in the setting's own words is laid out like the battlefield it names.

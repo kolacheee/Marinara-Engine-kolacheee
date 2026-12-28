@@ -149,6 +149,7 @@ import {
   rulesetCombatDamageKind,
   rulesetCombatValue,
   rulesetDamageMinimum,
+  rulesetHarmHalved,
   rulesetTargetDamageKind,
   rulesetCombatHealth,
   rulesetCombatStanding,
@@ -1065,6 +1066,8 @@ function throwHarm(
     total -= taken;
     soaked = { value: soak, rolls: soakThrow.rolls, taken };
   }
+  const halvedFrom = total > 0 && rulesetHarmHalved(ctx.definition, ctx.combat, target, kind) ? total : undefined;
+  if (halvedFrom !== undefined) total = Math.floor(halvedFrom / 2);
   return {
     rolls: thrown.rolls,
     flat: Math.max(0, flat),
@@ -1075,6 +1078,7 @@ function throwHarm(
       ...(soaked ? { soak: soaked } : {}),
       ...(minimum !== undefined ? { minimum } : {}),
       ...(mapped.remappedFrom !== undefined ? mapped : {}),
+      ...(halvedFrom !== undefined ? { kind, halvedFrom } : {}),
     },
   };
 }
@@ -6063,9 +6067,9 @@ function placeAttack(ctx: RulesetCombatContext, combatant: RulesetCombatant, own
 
 /** Where the actor's attacks stand, for what is paused before it goes on (1.856): kept on the resume, so a
  *  window that opens first does not lose the place. What was picked up from a pause keeps the place it
- *  carried. Nothing off its own turn otherwise, or without `multipleAttack`. */
+ *  carried. Nothing off its own turn otherwise, or without `multipleAttack` or a split turn. */
 function pausedPlace(ctx: RulesetCombatContext, actor: RulesetCombatant): Pick<RulesetActionResume, "place" | "apart"> {
-  if (!ctx.combat.attackRoll?.multipleAttack) return {};
+  if (!ctx.combat.attackRoll?.multipleAttack && !actor.flags.split) return {};
   const carried = ctx.carriedPlace?.actorId === actor.id ? ctx.carriedPlace : undefined;
   if (rulesetIsPlaceless() || carried?.place === null) return { place: null };
   const own = rulesetOnOwnTurn(ctx.state, actor);
@@ -12982,6 +12986,7 @@ function takeReaction(
     taking.flags.dodging = true;
     taking.flags.aborted = ctx.state.round;
     delete taking.flags.defendLess;
+    delete taking.flags.defendShare;
     stirs(ctx, taking, "acted");
     ctx.events.push({ type: "aborted", actorId: taking.id, sourceId: trigger.sourceId, label: action.label });
     answered();
@@ -16307,7 +16312,8 @@ function resolveStandard(
   if (action === "dodge") {
     actor.flags.dodging = true;
     // Out of a split turn, thrown with what that leaves (1.885).
-    if (actor.flags.split) actor.flags.defendLess = actor.flags.split + (actor.flags.attacks ?? 0);
+    if (actor.flags.split && ctx.combat.pool?.splitShare) actor.flags.defendShare = actor.flags.split;
+    else if (actor.flags.split) actor.flags.defendLess = actor.flags.split + (actor.flags.attacks ?? 0);
   } else if (action === "split") {
     const budget = rulesetStandardBudget(ctx.combat);
     actor.flags.split = (actor.flags.split ?? 1) + 1;
@@ -19655,7 +19661,12 @@ function resolveActionBodyIn(
           actor,
         );
         // A split turn's attack gives up its dice (1.885), said beside what conditions add.
-        const parted = rulesetSplitPenalty(actor, action, ctx.attackPlace === undefined ? null : ctx.attackPlace - 1);
+        const parted = rulesetSplitPenalty(
+          actor,
+          action,
+          ctx.attackPlace === undefined ? null : ctx.attackPlace - 1,
+          ctx.combat,
+        );
         if (parted) bonuses.push({ condition: "", split: parted.split, value: parted.value });
         const thrown = throwPool(ctx, actor, toHit + bonusTotal(bonuses), mode, action.target);
         const base = Math.max(1, guarded.defense);
@@ -21609,12 +21620,14 @@ function beginNextTurn(
           dodging: true,
           aborted: ctx.state.round,
           ...(actor.flags.defendLess ? { defendLess: actor.flags.defendLess } : {}),
+          ...(actor.flags.defendShare ? { defendShare: actor.flags.defendShare } : {}),
         }
       : // A defense declared for the round and used before the turn is worn down by the blows it answered (1.896).
         actor.flags.guarded === ctx.state.round
         ? {
             guarded: actor.flags.guarded,
             ...(actor.flags.defendLess ? { defendLess: actor.flags.defendLess } : {}),
+            ...(actor.flags.defendShare ? { defendShare: actor.flags.defendShare } : {}),
           }
         : {};
     actor.flags = actor.flags.helped

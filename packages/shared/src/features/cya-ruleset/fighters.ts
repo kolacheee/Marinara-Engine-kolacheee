@@ -60,6 +60,8 @@ export interface CyaFighterData {
    *  done (above nothing: well), who has landed how many blows on it, and who the last. */
   temper?: CombatTemperament;
   last?: { action: string; times: number };
+  /** Its last few moves, the latest last. */
+  recent?: string[];
   tried?: Record<string, number>;
   struck?: Record<string, number>;
   by?: string;
@@ -69,6 +71,8 @@ export interface CyaFighterData {
   lost?: number;
   /** The round it last sat out a turn it had lost. */
   satOut?: number;
+  /** Times they gave up a turn for a better answer. */
+  dives?: number;
   /** Times each action or move was done. */
   done?: Record<string, number>;
   /** Shots left and weapons that jammed. */
@@ -82,6 +86,8 @@ export interface CyaFighterData {
   below?: number;
   major?: boolean;
   steady?: boolean;
+  /** The round they fell in, dying. */
+  fell?: number;
   consequences?: number;
 }
 
@@ -467,9 +473,18 @@ export class CyaFighters {
     const good = unit.meters.find((one) => one.tone === "good");
     if (good) return good.max > 0 ? good.value / good.max : 1;
     if (health.how !== "boxes") return 1;
-    const bad = unit.meters.filter((one) => one.tone === "bad");
-    const most = bad.reduce((sum, one) => sum + one.max, 0);
-    return most ? 1 - bad.reduce((sum, one) => sum + one.value, 0) / most : 1;
+    // Each kind of harm by itself, with the wounds that take any kind: somebody beaten bloody is nearly done for, however
+    // calm they are. The kind they are struck with is the one that has left them the least.
+    const row = (ids: readonly string[]) => unit.meters.filter((one) => ids.includes(one.id));
+    const wounds = row(health.consequences.map((one) => one.track));
+    const kinds = health.kinds.flatMap((one) => (one.boxes ? [row([one.boxes])] : [])).filter((one) => one.length);
+    const struck = kinds.filter((one) => one.some(({ value }) => value > 0));
+    const left = (struck.length ? struck : kinds.length ? kinds : [[]]).map((boxes) => {
+      const all = [...boxes, ...wounds];
+      const most = all.reduce((sum, one) => sum + one.max, 0);
+      return most ? 1 - all.reduce((sum, one) => sum + one.value, 0) / most : 1;
+    });
+    return Math.min(...left);
   }
 }
 

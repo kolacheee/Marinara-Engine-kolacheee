@@ -564,6 +564,18 @@ export function rulesetTargetDamageKind(
   return { kind };
 }
 
+/** Whether this target takes only half of a kind of harm after its soak (1.908). */
+export function rulesetHarmHalved(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  target: RulesetCombatant,
+  kind: string,
+): boolean {
+  return !!combat.damageKinds?.halved?.some(
+    (rule) => rule.kind === kind && !!rulesetCombatValue(definition, target, rule.when),
+  );
+}
+
 /** One command through the sheet's own rules. A refusal changes nothing and says so, exactly as it
  *  does for the player's own buttons and the Game Master's commands. */
 export function writeRulesetSheet(
@@ -1576,6 +1588,18 @@ function heldSources(
   /** What the zones they stand in suppress (1.521): an item with a tag of these does nothing. */
   hush?: { tags: Set<string> } | null,
 ): RulesetCheckSource[] {
+  if (!combatant.sheet?.items?.length) return [];
+  // Once a planning pass: every level, hide and condition read asks for it, and each time the sheet was worked out anew.
+  return rulesetPlanMemo(["heldSources", definition, combatant, hush ?? null], () =>
+    readHeldSources(definition, combatant, hush),
+  );
+}
+
+function readHeldSources(
+  definition: RulesetDefinition,
+  combatant: RulesetCombatant,
+  hush?: { tags: Set<string> } | null,
+): RulesetCheckSource[] {
   const sheet = combatant.sheet;
   if (!sheet?.items?.length) return [];
   // What lies where it was dropped (1.266) does nothing for them, nor what is suppressed (1.521).
@@ -1612,12 +1636,27 @@ export function rulesetCombatHide(
   combatant: RulesetCombatant,
   state?: RulesetEncounterState,
   rawLevels = false,
-): {
+): RulesetCombatHideRead {
+  // Once a planning pass for where they stand, unless a gate is being read, which answers for that reading alone.
+  if (sightGated.size > 0 || readingLight || defying) return combatHide(definition, combatant, state, rawLevels);
+  return rulesetPlanMemo(["rulesetCombatHide", definition, combatant, state, rawLevels, combatant.x, combatant.y], () =>
+    combatHide(definition, combatant, state, rawLevels),
+  );
+}
+
+interface RulesetCombatHideRead {
   resist: RulesetCreatureHideEntry[];
   vulnerable: string[];
   immune: RulesetCreatureHideEntry[];
   conditionImmunities: string[];
-} {
+}
+
+function combatHide(
+  definition: RulesetDefinition,
+  combatant: RulesetCombatant,
+  state: RulesetEncounterState | undefined,
+  rawLevels: boolean,
+): RulesetCombatHideRead {
   const sources = definition.combat
     ? rulesetActiveConditions(definition, definition.combat, combatant, state, rawLevels)
     : heldSources(definition, combatant);
@@ -2847,7 +2886,12 @@ function attackActions(
         ? {
             // Dice of the ruleset's own die: the column's count and the ability's rating. What is
             // added flat is automatic successes, never thrown.
-            count: Math.max(0, dice.count + abilityFromColumn(evaluated, row, source.damage.ability?.column)),
+            count: Math.max(
+              0,
+              dice.count +
+                abilityFromColumn(evaluated, row, source.damage.ability?.column) +
+                rowSheetBonus(definition, build, evaluated, source.damage.sheetDice, row),
+            ),
             sides: rulesetPoolDie(definition),
             flat: Math.max(
               0,
@@ -9145,7 +9189,7 @@ export function rulesetHangsOn(
   ];
 }
 
-/** The conditions on somebody that change their abilities (1.515), in the order they are kept in. */
+/** The conditions on somebody that change their abilities (1.515) or derived values, in the order they are kept in. */
 function abilityConditionsOn(
   definition: RulesetDefinition,
   combat: RulesetCombat,
@@ -9155,7 +9199,7 @@ function abilityConditionsOn(
   return [
     ...new Set(
       rulesetActiveConditions(definition, combat, combatant, state).flatMap((entry) =>
-        entry.abilities && !entry.item ? [entry.condition] : [],
+        (entry.abilities || entry.derivedChanges) && !entry.item ? [entry.condition] : [],
       ),
     ),
   ].sort();
@@ -9164,7 +9208,7 @@ function abilityConditionsOn(
 /**
  * The numbers a sheet fighter fights with worked out again as the conditions the fight has on them
  * change their abilities (1.515): a Potion of Giant Strength drunk mid-fight. Their attacks' to-hit,
- * damage, healing and save, their saves, checks and defense are read off the sheet again; health,
+ * damage, healing and save, their saves, checks, defense and soak are read off the sheet again; health,
  * speed and everything else stay as they are. The ids of those conditions are kept, so nothing is
  * worked out again until they change. Returns whose numbers changed.
  */
@@ -9176,7 +9220,7 @@ export function rulesetSyncAbilities(
   starting = false,
 ): string[] {
   const combat = definition.combat;
-  if (!combat?.conditions?.some((entry) => entry.abilities)) return [];
+  if (!combat?.conditions?.some((entry) => entry.abilities || entry.derivedChanges)) return [];
   const changed: string[] = [];
   for (const combatant of state.combatants) {
     const sheet = combatant.sheet;
@@ -9219,6 +9263,10 @@ export function rulesetSyncAbilities(
     });
     combatant.defense = fresh.defense;
     combatant.saves = fresh.saves;
+    // And what they soak and defend with: a werewolf that took its war form in the fight soaked claws as the man it was,
+    // which is not at all (Sonnet Werewolf playtest, 2026-12-28).
+    if (fresh.soak) combatant.soak = fresh.soak;
+    if (fresh.defends) combatant.defends = fresh.defends;
     if (fresh.checks) combatant.checks = fresh.checks;
     for (const action of combatant.actions) {
       const now = fresh.actions.find((one) => one.id === action.id);
@@ -9285,6 +9333,11 @@ export function rulesetSyncHeldItems(definition: RulesetDefinition, combatant: R
   combatant.defense = fresh.defense;
   if (fresh.heldDefense) combatant.heldDefense = fresh.heldDefense;
   else delete combatant.heldDefense;
+  // A rider for some weapons (a rogue's Sneak Attack) counts those now in hand, not those held as the fight began.
+  for (const rider of combatant.riders ?? []) {
+    const now = fresh.riders?.find((one) => one.id === rider.id);
+    if (now?.actions) rider.actions = [...now.actions];
+  }
 }
 
 /** A stat block's scores, saves and checks as the conditions `ids` change its abilities (1.515): each

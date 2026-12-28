@@ -2412,6 +2412,14 @@ function poolHarmLines(
   } else if (soak) {
     lines.push(key("soakDice", { target: names.combatant(targetId), count: soak.taken }));
   }
+  if (harm.pool.halvedFrom !== undefined && harm.pool.kind)
+    lines.push(
+      key("damageHalved", {
+        target: names.combatant(targetId),
+        kind: names.kind(harm.pool.kind),
+        from: harm.pool.halvedFrom,
+      }),
+    );
   return lines;
 }
 

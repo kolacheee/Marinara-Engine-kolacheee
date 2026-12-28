@@ -37,6 +37,8 @@ export interface WorldWildCreature {
   ref: string;
   label: string;
   tier: string;
+  /** Its own worth against the party's budget, where it is not its tier's. */
+  worth?: number;
   habitats: readonly MarinaraHabitat[] | null;
   /** What the story calls it, where that is not its own name. */
   called?: string;
@@ -96,6 +98,7 @@ export function worldWildCreatures(
         ref: `${catalogId}/${entry.id}`,
         label: entry.label,
         tier: creature.tier,
+        ...(creature.worth !== undefined ? { worth: creature.worth } : {}),
         habitats: creature.habitats ?? null,
         ...(creature.type ? { type: creature.type } : {}),
         ...(boss ? { boss: true as const } : {}),
@@ -187,27 +190,28 @@ export function worldRulesetPack(input: {
     ["casual", "normal", "hard", "brutal"].includes(String(input.difficulty)) ? input.difficulty : "normal"
   ) as GameDifficulty;
   const budget = rulesetEncounterBudget(definition, Array(members).fill(level), difficulty);
-  const worthOf = (tier: string, count: number) => rulesetFightWorth(definition, Array(count).fill(tier), members);
+  const worthOf = (one: WorldWildCreature, count: number) =>
+    rulesetFightWorth(definition, Array(count).fill(one.worth ?? one.tier), members);
   let pick: WorldWildCreature | undefined;
   let count = 1;
   let beyond = false;
   if (budget && budget.worth > 0) {
     // Under the budget, and not so far under it that the party would not notice (a rat for heroes).
     const fits = living.filter((one) => {
-      const worth = worthOf(one.tier, 1);
+      const worth = worthOf(one, 1);
       return worth > 0 && worth <= budget.worth;
     });
-    const real = fits.filter((one) => worthOf(one.tier, 1) * PACK_MAX >= budget.worth / 4);
+    const real = fits.filter((one) => worthOf(one, 1) * PACK_MAX >= budget.worth / 4);
     const pool = real.length ? real : fits;
     if (!pool.length) {
       // Everything living here is beyond the party: the weakest of it comes alone.
       pick = [...living].sort((a, b) => rung(a.tier) - rung(b.tier))[0];
       // Not even the hardest fight the ruleset asks of them.
-      beyond = !!pick && worthOf(pick.tier, 1) > budget.bossWorth;
+      beyond = !!pick && worthOf(pick, 1) > budget.bossWorth;
     } else {
       pick = pool[Math.floor(random() * pool.length)]!;
       let most = 1;
-      while (most < PACK_MAX && worthOf(pick.tier, most + 1) <= budget.worth) most++;
+      while (most < PACK_MAX && worthOf(pick, most + 1) <= budget.worth) most++;
       count = Math.max(1, Math.ceil(most / 2) + Math.floor(random() * (most - Math.ceil(most / 2) + 1)));
     }
   } else {

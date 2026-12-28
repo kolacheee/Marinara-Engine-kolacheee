@@ -556,6 +556,47 @@ try {
     );
     assert.match(strong.lines[0]!, /^Ana as a .+ is far too weak for this party \(worth 100, /);
     assert.deepEqual(at([1]).lines, [], "a small party meets them as they are");
+    // With a floor (1.908), more of the kind that came in numbers join once stronger forms are not enough.
+    const floored = parsed(
+      doc((one) => {
+        veteran(one);
+        one.combat.threat.budget.floor = 0.8;
+      }),
+    );
+    const budget = rulesetEncounterBudget(floored, [5, 5], "normal")!;
+    const kinds = { [catalog.id]: floored.catalogs!.find((one) => one.holds === "creatures")!.entries! };
+    const more = rulesetBudgetStronger(floored, kinds, pair, budget);
+    assert.ok(more.enemies.length > 2, "a third joins");
+    assert.ok(new Set(more.enemies.map((one) => one.id)).size === more.enemies.length, "each has its own id");
+    assert.equal(more.enemies[2]!.name, "Veteran one 2");
+    assert.match(
+      more.lines.at(-1)!,
+      /^The fight was too small for this party's .+ budget, so more opponents join it: Vet/,
+    );
+    const { rulesetFightWorth, rulesetLikeCreatures } = await import("../../../packages/shared/src/index.js");
+    const worth = rulesetFightWorth(
+      floored,
+      more.enemies.map(() => "cr_2"),
+      2,
+    );
+    assert.ok(worth <= budget.worth, "never past the budget");
+    assert.equal(rulesetBudgetStronger(floored, kinds, pair.slice(0, 1), budget).enemies.length, 1, "one stays alone");
+    // A creature's own worth counts in place of its tier's.
+    assert.equal(rulesetFightWorth(floored, [70], 2), 70);
+    // An invented opponent takes the numbers of a creature its tier is like, and keeps its name (1.908).
+    const lent = parsed(
+      doc((one) => {
+        veteran(one);
+        one.combat.threat.tiers.find((tier: any) => tier.id === "cr_2").like = [`${catalog.id}/veteran-one`];
+      }),
+    );
+    const told = rulesetLikeCreatures(lent, kinds, [{ id: "x", name: "Old Teeth", tier: "cr_2" }], null);
+    assert.deepEqual(told.enemies, [
+      { id: "x", name: "Old Teeth", tier: "cr_2", creature: `${catalog.id}/veteran-one` },
+    ]);
+    refused((one) => {
+      one.combat.threat.tiers[0].like = ["nowhere/nobody"];
+    }, /names no creature/);
     refused((one) => {
       veteran(one);
       one.catalogs.find((catalog: any) => catalog.holds === "creatures").entries[0].creature.stronger = "nobody";

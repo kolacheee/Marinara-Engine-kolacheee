@@ -101,10 +101,13 @@ import {
   RULESET_ABORT_OPTION,
   rulesetConditionIcons,
   rulesetCombatHide,
+  combatAiHash,
+  rulesetFootprintsSee,
   rulesetRegenerations,
   rulesetTargetIs,
   rulesetTargetTypesAllow,
-  rulesetCombatOptions,
+  rulesetCombatOptions as readRulesetCombatOptions,
+  rulesetPlanMemo,
   rulesetCostSteps,
   rulesetAverageAmount,
   rulesetAverageDamage,
@@ -311,6 +314,38 @@ import { combatDirectorView, type CombatDirectorState } from "./combat-director.
 const RULESET_ADJUSTMENT_LIMIT = 60;
 
 /** The same name, without case or the space around it: a kept shape's form as stored and in a fight. */
+/** The menu as it stands. While one choice is weighed the same menu is asked for many times over (who can be reached, what
+ *  a walk opens, what is left to pay with), so it is worked out once for each place and purse of whoever it is for. */
+function rulesetCombatOptions(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  actorId: string,
+): RulesetCombatOption[] {
+  const actor = rulesetCombatant(encounter, actorId);
+  if (!actor) return readRulesetCombatOptions(definition, encounter, actorId);
+  const { x, y, movementLeft, movement, span, budgets, flags } = actor;
+  const now = JSON.stringify([x, y, movementLeft, movement, span, budgets, flags]);
+  return [
+    ...rulesetPlanMemo(["directorMenu", definition, encounter, actorId, now], () =>
+      readRulesetCombatOptions(definition, encounter, actorId),
+    ),
+  ];
+}
+
+/** The menu of a turn being opened, read again only once a step was taken. */
+function rulesetOpeningMenu(definition: RulesetDefinition, fight: RulesetFightState, actorId: string) {
+  let read: { encounter: RulesetEncounterState; seq: number; options: RulesetCombatOption[] } | undefined;
+  return () => {
+    if (read?.encounter !== fight.encounter || read.seq !== fight.eventSeq)
+      read = {
+        encounter: fight.encounter,
+        seq: fight.eventSeq,
+        options: rulesetCombatOptions(definition, fight.encounter, actorId),
+      };
+    return read.options;
+  };
+}
+
 const sameRulesetName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /** How many actions one turn of an actor nobody controls may take before the turn is ended anyway.
@@ -1261,7 +1296,12 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
           opponent.boss && !(found.entry.creature?.actions ?? []).some((action) => action.signature)
             ? Math.min(6, opponent.points ?? 0)
             : 0;
-        return { tier: found.entry.creature?.tier, kept: true, ...(bought > 0 ? { times: 1 + bought / 3 } : {}) };
+        const tier = found.entry.creature?.tier;
+        // One with a worth of its own counts as so many of its tier.
+        const plain = combat.threat?.tiers.find((one) => one.id === tier)?.worth;
+        const own = found.entry.creature?.worth;
+        const times = (own !== undefined && plain ? own / plain : 1) * (1 + bought / 3);
+        return { tier, kept: true, ...(times !== 1 ? { times } : {}) };
       }
       const proposedTier = (opponent.proposed as { tier?: unknown } | undefined)?.tier;
       // An invented boss's legendary points are turns its tier does not count (an invented CR 8 lich with 3 points, "4100, within High 4400", wiped a party in
@@ -1294,7 +1334,9 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
       }
       if (tier === foes[index]!.tier || tier === undefined) return opponent;
       adjustments.push(
-        `${opponent.name} was brought down from ${label(foes[index]!.tier)} to ${label(tier)}: the fight was worth more than this party's ${stepLabel} budget.`,
+        moved.worth.after > moved.worth.before
+          ? `${opponent.name} was raised from ${label(foes[index]!.tier)} to ${label(tier)}: the fight was too small for this party's ${stepLabel} budget.`
+          : `${opponent.name} was brought down from ${label(foes[index]!.tier)} to ${label(tier)}: the fight was worth more than this party's ${stepLabel} budget.`,
       );
       const proposed =
         opponent.proposed && typeof opponent.proposed === "object" ? { ...opponent.proposed, tier } : opponent.proposed;
@@ -4492,6 +4534,8 @@ interface RulesetCandidate {
   /** What of its `damage` is what its side can make of it next (a hold before a smite): the reason
    *  it gives is the set-up, and its companions call it out. */
   combo?: number;
+  /** A move of its own it had not shown yet in this fight: what that adds is said as the set-up it is. */
+  fresh?: true;
 }
 
 /** How many cells a turn is weighed from. The board is small and a turn is short, so this is a
@@ -4502,7 +4546,7 @@ const RULESET_MOVE_CANDIDATE_CELLS = 48;
 /** How long the picker may spend weighing places to walk to before it settles for those it weighed.
  *  On every board the Engine draws it is done long before; this is what keeps a huge imported board
  *  or a creature with a hundred options from holding the server while it thinks. */
-const RULESET_MOVE_PLAN_MS = 2000;
+const RULESET_MOVE_PLAN_MS = 700;
 
 /** The largest board on which a shape is also aimed from the cells an actor could walk to. The
  *  generator's own largest board is 14 by 10; this is a few times that. */
@@ -4711,7 +4755,35 @@ function rulesetCandidates(
     if (actor && rulesetPositionOf(actor) && !beside(candidate.action.to ?? rulesetPositionOf(actor)))
       own.splice(index, 1);
   }
+  // Readying what could never happen (a blow nobody can walk into, something that harms nobody) is a turn spent on nothing.
+  if (actor)
+    for (let index = own.length - 1; index >= 0; index--) {
+      const ready = own[index]!.action.option.ready;
+      if (ready && !rulesetReadyCanHappen(definition, encounter, actor, ready.optionId)) own.splice(index, 1);
+    }
+  if (actor && home) keepShootersBack(definition, encounter, actor, own, tactics, worth);
   const keeps = !!actor && rulesetKeepsDefensive(definition, encounter, actor, tactics, orders);
+  // Covering up for being cornered alone is the full defense and nothing else, and never in place of mending itself, a
+  // form, a way out, a power that helps it or a blow that likely finishes somebody.
+  if (
+    actor &&
+    keeps &&
+    rulesetCornered(definition, encounter, actor, tactics) &&
+    !rulesetKeepsDefensive(definition, encounter, actor, { ...tactics!, wary: 1 }, orders)
+  ) {
+    const better = own.some(
+      (one) =>
+        (one.healing ?? 0) > 0 ||
+        !!one.action.option.teleport ||
+        (one.finish ?? 0) >= 0.5 ||
+        (one.targetId === actor.id && (one.damage ?? 0) > 0) ||
+        (!one.targetId && one.action.option.targets.side === "self" && (one.damage ?? 0) > 0),
+    );
+    for (let index = own.length - 1; index >= 0; index--) {
+      const name = rulesetDefensiveName(own[index]!.action.option);
+      if (name && (better || name !== "dodge")) own.splice(index, 1);
+    }
+  }
   // Nothing to hurt or help from anywhere it can get to this turn: a dodge, a getaway or a hide only
   // for one that keeps to them (and not past two turns of it). Anybody else goes looking for the
   // fight, which a defensive pick would stop it doing, so healthy wolves would hide all fight. A
@@ -4729,6 +4801,86 @@ function rulesetCandidates(
       (!candidate.hold && candidate.action.option.kind !== "standard") ||
       (keeps && rulesetDefensiveName(candidate.action.option) !== undefined),
   );
+}
+
+/** Whether what is readied could still be set off before its holder's next turn: a blow at somebody of the other side who
+ *  stands, or can walk, where it reaches. */
+function rulesetReadyCanHappen(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  actor: RulesetCombatant,
+  optionId: string,
+): boolean {
+  const action = actor.actions.find((one) => one.id === optionId);
+  if (!action) return true;
+  const harms = !!action.damage || !!action.applies?.length || !!action.sequence?.length || !!action.contest;
+  if (!harms) return !!action.heal;
+  const foes = encounter.combatants.filter((one) => one.side !== actor.side && rulesetCombatStanding(one));
+  if (!rulesetPositionOf(actor) || action.sequence?.length) return foes.length > 0;
+  const perCell = definition.combat?.distance?.perCell;
+  const reach = Math.max(1, action.reach ?? 0, action.range ? (action.range.long ?? action.range.normal) : 0);
+  return foes.some(
+    (foe) =>
+      !rulesetPositionOf(foe) ||
+      rulesetGap(actor, foe) <= reach + (perCell ? rulesetInCells(foe.speed, perCell) : foe.speed),
+  );
+}
+
+/** What a walk into the thick of it must be worth, against a shot, to one who fights from afar. */
+const RULESET_SHOOTER_CLOSES = 1.4;
+
+/**
+ * Somebody who shoots does it from where nobody can strike back, where that does as much: the nearest cell was as good
+ * as any other to the weighing, so archers walked up beside whoever they shot at. And one whose place is at range
+ * strikes hand to hand only when somebody is on them already, or when it does clearly more.
+ */
+function keepShootersBack(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  actor: RulesetCombatant,
+  candidates: Array<CombatAiCandidate<RulesetCandidate>>,
+  tactics: CombatTactics | undefined,
+  worth: (candidate: CombatAiCandidate<RulesetCandidate>) => number,
+): void {
+  if (!tactics || tactics.mind === "mindless") return;
+  const home = rulesetPositionOf(actor)!;
+  const shots = candidates.filter((candidate) =>
+    rulesetThrowsFrom(encounter, actor, candidate, candidate.action.to ?? home),
+  );
+  if (shots.length === 0) return;
+  const reached = new Map<string, boolean>();
+  const inReach = (cell: { x: number; y: number }) => {
+    const key = `${cell.x},${cell.y}`;
+    if (!reached.has(key)) reached.set(key, rulesetFoeReachesCell(definition, encounter, actor, cell));
+    return reached.get(key)!;
+  };
+  const same = (candidate: CombatAiCandidate<RulesetCandidate>) =>
+    `${candidate.action.option.id}|${candidate.targetId ?? ""}`;
+  const clear = new Map<string, number>();
+  for (const shot of shots)
+    if (!inReach(shot.action.to ?? home)) clear.set(same(shot), Math.max(clear.get(same(shot)) ?? 0, worth(shot)));
+  const best = Math.max(0, ...clear.values());
+  const thrown = new Set(shots);
+  const fromAfar = RULESET_KEEPS_RANGE.has(tactics.role) && !inReach(home);
+  const kept = candidates.filter((candidate) => {
+    if (!candidate.action.to) return true;
+    if (thrown.has(candidate)) {
+      if (inReach(candidate.action.to) && (clear.get(same(candidate)) ?? 0) >= worth(candidate) * 0.9) {
+        candidate.risk = (candidate.risk ?? 0) + 0.5;
+        if (candidate.damage) candidate.damage *= 0.85;
+      }
+      return true;
+    }
+    return !(
+      fromAfar &&
+      best > 0 &&
+      (candidate.damage ?? 0) > 0 &&
+      !(candidate.healing ?? 0) &&
+      inReach(candidate.action.to) &&
+      worth(candidate) < best * RULESET_SHOOTER_CLOSES
+    );
+  });
+  candidates.splice(0, candidates.length, ...kept);
 }
 
 /** The standard actions a creature may take in place of an attack to keep itself whole (1.761). */
@@ -4777,6 +4929,75 @@ function rulesetHealthToSpend(
   return { value: health.value + own.value, max: health.max + own.max, temp: health.temp + own.temp };
 }
 
+/** The harm the other side does before its next turn, as a share of the health it has left: where it stands on a board,
+ *  and without one every opponent's best blow landing somewhat more often than not, shared among its side. */
+function rulesetHarmComing(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  actor: RulesetCombatant,
+): number {
+  const home = rulesetPositionOf(actor);
+  if (home) return rulesetDangerAt(definition, encounter, actor, home);
+  if (!definition.combat) return 0;
+  const health = rulesetHealthToSpend(definition, definition.combat, actor);
+  const side = encounter.combatants.filter((one) => one.side === actor.side && rulesetCombatStanding(one)).length;
+  const blows = encounter.combatants
+    .filter((one) => rulesetIsStandingFoe(encounter, actor, one.id))
+    .reduce((sum, one) => sum + rulesetExpectedBlow(definition, encounter, one, actor.id), 0);
+  return Math.min(3, blows / Math.max(1, side) / Math.max(1, health.value + health.temp));
+}
+
+function rulesetIsStandingFoe(encounter: RulesetEncounterState, actor: RulesetCombatant, id: string): boolean {
+  const one = rulesetCombatant(encounter, id);
+  return !!one && one.side !== actor.side && rulesetCombatStanding(one);
+}
+
+/** What the best blow somebody can make every turn is expected to do to one opponent: its average there times its chance
+ *  to land there. */
+function rulesetExpectedBlow(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  one: RulesetCombatant,
+  targetId: string,
+): number {
+  return Math.max(
+    0,
+    ...one.actions
+      .filter(
+        (action) =>
+          (!!action.damage || !!action.sequence?.length) &&
+          !action.reaction &&
+          !action.uses &&
+          !action.use &&
+          !action.itemUse &&
+          !rulesetNotLent(one, action),
+      )
+      .map((action) => {
+        const forecast = rulesetForecastsByTarget(definition, encounter, one.id, action.id, [targetId])[targetId];
+        return (forecast?.averageDamage ?? 0) * (forecast?.hitChance ?? 1);
+      }),
+  );
+}
+
+/** Alone against all of them, half beaten, and about to take a good share of what is left: once in a fight, anybody who
+ *  minds their own skin at all covers up, where nothing else they have would serve them better. */
+function rulesetCornered(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  actor: RulesetCombatant,
+  tactics: CombatTactics | undefined,
+): boolean {
+  if (!definition.combat || !tactics || tactics.mind === "mindless" || (tactics.wary ?? 0) >= 1) return false;
+  if (tactics.adjective === "reckless" || tactics.adjective === "fanatical") return false;
+  if (encounter.combatants.some((one) => one.id !== actor.id && one.side === actor.side && rulesetCombatStanding(one)))
+    return false;
+  const left = rulesetHealthToSpend(definition, definition.combat, actor);
+  return left.value < left.max * 0.5 && rulesetHarmComing(definition, encounter, actor) >= 0.5;
+}
+
+/** What a full defense keeps off of the harm coming, where no board says what standing there risks. */
+const RULESET_DEFENSE_KEEPS = 0.3;
+
 function rulesetKeepsDefensive(
   definition: RulesetDefinition,
   encounter: RulesetEncounterState,
@@ -4789,6 +5010,7 @@ function rulesetKeepsDefensive(
   if (orders?.posture === "retreat") return true;
   // Two turns of it in a row and nothing has changed: it fights again, or the fight never ends.
   if ((tactics.wary ?? 0) >= 2) return false;
+  if (rulesetCornered(definition, encounter, actor, tactics)) return true;
   const careful =
     orders?.posture === "back" ||
     tactics.adjective === "cautious" ||
@@ -5357,6 +5579,8 @@ function weighRulesetTeam(
       candidate.action.defensive = defensive;
       candidate.hold = true;
       candidate.setup = 0;
+      if (!home && defensive === "dodge")
+        candidate.prevented = RULESET_DEFENSE_KEEPS * rulesetHarmComing(definition, encounter, actor);
     }
     if (home) {
       if (defensive === "disengage") {
@@ -5547,6 +5771,83 @@ export function rulesetWalkableCells(
  *  disadvantage takes off a middling chance to hit. */
 const RULESET_SQUEEZED_BLOWS = 0.6;
 
+/** How many cells that come to the same thing are weighed: a few, so the danger there can still tell them apart. */
+const RULESET_CELLS_ALIKE = 2;
+
+/**
+ * The cells worth weighing, in the order given: of those from which the actor reaches and sees the same fighters with
+ * the same moves, on the same ground and drawing the same blows on the way, only the first few. A whole menu is worked
+ * out for each cell weighed, which was most of what a turn on a board took.
+ */
+function rulesetCellsApart<T extends { x: number; y: number; provokes: readonly string[] }>(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  actor: RulesetCombatant,
+  cells: T[],
+): T[] {
+  const grid = encounter.board?.grid;
+  // One that fills several cells may be squeezed in some of them, so each is its own.
+  if (!grid || cells.length <= RULESET_CELLS_ALIKE || rulesetSpanOf(actor) > 1 || actor.squeezedFrom) return cells;
+  const perCell = definition.combat?.distance?.perCell;
+  const inCells = (distance: number) => (perCell ? rulesetInCells(distance, perCell) : distance);
+  const reaches = new Set<number>([1]);
+  for (const action of actor.actions) {
+    if (action.reach) reaches.add(action.reach);
+    if (action.range) {
+      for (const far of [action.range.normal, action.range.long]) {
+        if (far === undefined) continue;
+        reaches.add(far);
+        reaches.add(inCells(far));
+      }
+    }
+  }
+  const steps = [...reaches].sort((a, b) => a - b);
+  const others = encounter.combatants.filter(
+    (one) => one.id !== actor.id && !one.defeated && !one.away && rulesetPositionOf(one),
+  );
+  // How far each opponent strikes without taking a step, read once.
+  const strikes = others.map((one) =>
+    one.side === actor.side || !rulesetCombatStanding(one)
+      ? 0
+      : Math.max(
+          0,
+          ...one.actions
+            .filter(
+              (action) =>
+                !!action.damage && !action.range && rulesetActionAvailable(one, action, encounter, definition),
+            )
+            .map((action) => action.reach ?? 1),
+        ),
+  );
+  const seen = new Map<string, number>();
+  let kept = 0;
+  return cells.filter((cell) => {
+    if (kept >= RULESET_MOVE_CANDIDATE_CELLS) return false;
+    const there = { ...actor, x: cell.x, y: cell.y };
+    const key = JSON.stringify([
+      grid.tiles[cell.y]?.[cell.x],
+      [...cell.provokes].sort(),
+      Math.round(rulesetZoneHarmAt(encounter, actor, cell)),
+      others.map((one, index) => {
+        const gap = rulesetGapFrom(cell, 1, one);
+        const at = rulesetPositionOf(one)!;
+        return [
+          steps.findIndex((step) => gap <= step),
+          gap <= strikes[index]!,
+          rulesetFootprintsSee(grid, there, one),
+          // Which side of them it stands on, where it stands beside them.
+          gap <= 1 ? [Math.sign(cell.x - at.x), Math.sign(cell.y - at.y)] : 0,
+        ];
+      }),
+    ]);
+    const times = seen.get(key) ?? 0;
+    seen.set(key, times + 1);
+    if (times >= RULESET_CELLS_ALIKE) return false;
+    kept += 1;
+    return true;
+  });
+}
+
 function rulesetCandidatesAfterMoving(
   definition: RulesetDefinition,
   encounter: RulesetEncounterState,
@@ -5554,7 +5855,12 @@ function rulesetCandidatesAfterMoving(
 ): Array<CombatAiCandidate<RulesetCandidate>> {
   const actor = rulesetCombatant(encounter, actorId);
   if (!encounter.board?.grid || !actor || typeof actor.x !== "number" || typeof actor.y !== "number") return [];
-  const cells = rulesetWalkableCells(definition, encounter, actorId).slice(0, RULESET_MOVE_CANDIDATE_CELLS);
+  const cells = rulesetCellsApart(
+    definition,
+    encounter,
+    actor,
+    rulesetWalkableCells(definition, encounter, actorId),
+  ).slice(0, RULESET_MOVE_CANDIDATE_CELLS);
   if (cells.length === 0) return [];
   const home = {
     x: actor.x,
@@ -5800,7 +6106,10 @@ function rulesetPoolShare(
     : undefined;
   return (key, amount) => {
     const pool = pools?.get(key);
-    const scale = actor.side === "enemy" && pool && Number.isFinite(pool.max) && pool.max > 0 ? pool.max : 1;
+    // One point of a deep pool (ten Blood, twenty-five points of healing) is no dearer to a party than a quarter of it:
+    // priced as a whole slot, companions never paid for the powers their players bought.
+    const deep = !!pool && Number.isFinite(pool.max) && pool.max > 0;
+    const scale = !deep ? 1 : actor.side === "enemy" ? pool.max : Math.max(1, pool.max / 4);
     return (amount / scale) * (1 + 0.5 / Math.max(1, pool?.value ?? Infinity));
   };
 }
@@ -7937,7 +8246,7 @@ function rulesetBoostWorth(
       else if (modifier.to === "defense") keeps += (rulesetModifierAverage(modifier) / 20) * struck;
     }
     // Changed abilities (a war form's Strength): what its blows do with them.
-    if (rule.abilities && target.sheet) {
+    if ((rule.abilities || rule.derivedChanges) && target.sheet) {
       const changed = structuredClone(target);
       changed.tracked.push({ condition: rule.condition, rounds: null });
       rulesetSyncAbilities(definition, {
@@ -9139,11 +9448,13 @@ function rulesetPickReasons(
       };
     }
     if (why === "risk" || why === "cost") return { why };
+    if (why === "focus" && candidate.action.fresh && targetId) return { why: "setup", targetId };
     if (foe && (why === "healing" || why === "support" || why === "protection")) return { why };
     // Its own side's one is not one it wants down: the friend it picked is the one most in need
     // ("heals Isolde; Isolde is the one its side most wants down").
     if (why === "focus" && target && actor && !foe) return { why: "mostInNeed", ...(targetId ? { targetId } : {}) };
     // Only Classic Marinara weighs it (a foe kept from striking); a ruleset candidate never carries it.
+    if (why === "prevented" && candidate.action.defensive) return { why: "wards" };
     if (why === "prevented") return { why: "takesTurn", ...(targetId ? { targetId } : {}) };
     return { why, ...(targetId ? { targetId } : {}) };
   });
@@ -9288,17 +9599,252 @@ const RULESET_SPECIAL_SHOT_KEPT = 0.9;
 /** What the weapon the story gave a foe is worth of its forecast: a ghoul told "with a pistol" threw everybody into the
  *  wall and never fired it (Sonnet V20 playtest, 2026-12-27). */
 const RULESET_TOLD_WEAPON = 1.4;
+
+/** What anything else is worth in the first round to a foe the story armed: guards told with batons and a pistol all spat
+ *  acid at once, as the creature they were fought as can (Sonnet Werewolf playtest, 2026-12-28). */
+const RULESET_NOT_YET = 0.5;
 /** What a foe's last blow is worth of its forecast when it could strike another way, so near equals take turns. */
 const RULESET_SAME_AGAIN = 0.85;
 
-/** The option a combatant last attacked with, while the fight's log still has it. */
-function rulesetLastAttack(state: CombatDirectorState, actorId: string): string | undefined {
-  const events = state.rulesetFight?.events ?? [];
+/** The least a blow repeated round after round is worth of its forecast, for an opponent and for a companion. */
+const RULESET_SAME_FLOOR = { enemy: 0.65, party: 0.8 } as const;
+
+/** What the fight's log still says of one fighter's own choices and of who struck whom this round. */
+interface RulesetRecalled {
+  /** Its last blows (`option|style`), one for each turn it struck in, the latest first. */
+  blows: string[];
+  /** What it tried on somebody and failed at (`option|target`): how often, and whether that was this round. */
+  failed: Map<string, { times: number; now: boolean }>;
+  /** Who of its own side struck each opponent this round. */
+  struck: Map<string, Set<string>>;
+  /** Everything it has done this fight, as far back as the log goes. */
+  used: Set<string>;
+}
+
+function rulesetRecalled(
+  state: CombatDirectorState,
+  encounter: RulesetEncounterState,
+  actor: RulesetCombatant,
+): RulesetRecalled {
+  const out: RulesetRecalled = { blows: [], failed: new Map(), struck: new Map(), used: new Set() };
+  const events = state.rulesetFight?.encounter.seed === encounter.seed ? state.rulesetFight.events : [];
+  const harmless = new Set(actor.actions.filter((one) => !one.damage && !one.sequence?.length).map((one) => one.id));
+  let now = true;
+  let counted = false;
+  const failed = (optionId: string, targetId: string) => {
+    const key = `${optionId}|${targetId}`;
+    const before = out.failed.get(key);
+    out.failed.set(key, { times: (before?.times ?? 0) + 1, now: before?.now ?? now });
+  };
   for (let at = events.length - 1; at >= 0; at--) {
     const { event } = events[at]!;
-    if (event.type === "attack" && event.actorId === actorId) return event.optionId;
+    if ("optionId" in event && "actorId" in event && event.actorId === actor.id && event.optionId)
+      out.used.add(event.optionId);
+    if (event.type === "round") now = false;
+    else if (event.type === "turn") counted = false;
+    else if (event.type === "contest") {
+      if (event.actorId === actor.id && event.winner === "target") failed(event.optionId, event.targetId);
+    } else if (event.type === "attack") {
+      if (event.actorId === actor.id) {
+        if (event.outcome === "miss" && harmless.has(event.optionId)) failed(event.optionId, event.targetId);
+        else if (!counted && out.blows.length < 4) {
+          out.blows.push(`${event.optionId}|${event.style ?? ""}`);
+          counted = true;
+        }
+      }
+      if (now && event.actorId !== actor.id && rulesetCombatant(encounter, event.actorId)?.side === actor.side) {
+        if (!out.struck.has(event.targetId)) out.struck.set(event.targetId, new Set());
+        out.struck.get(event.targetId)!.add(event.actorId);
+      }
+    }
   }
-  return undefined;
+  return out;
+}
+
+/** What somebody tries again on one who shook it off is worth, each time, of what it was. */
+const RULESET_TRIED_AGAIN = 0.35;
+
+/**
+ * Nothing that failed on somebody is tried on them again this round, and later it is worth less each time (a goblin that
+ * jeered at the same knight three times a turn). Freeing itself or treating a friend is tried until it works.
+ */
+function weighRulesetFailures(
+  encounter: RulesetEncounterState,
+  actor: RulesetCombatant,
+  candidates: Array<CombatAiCandidate<RulesetCandidate>>,
+  recalled: RulesetRecalled,
+): void {
+  if (recalled.failed.size === 0) return;
+  for (let index = candidates.length - 1; index >= 0; index--) {
+    const candidate = candidates[index]!;
+    const target = candidate.targetId ? rulesetCombatant(encounter, candidate.targetId) : undefined;
+    if (!target || target.side === actor.side) continue;
+    const id = candidate.action.option.castOf?.optionId ?? candidate.action.option.id;
+    const failed =
+      recalled.failed.get(`${id}|${target.id}`) ?? recalled.failed.get(`${candidate.action.option.id}|${target.id}`);
+    if (!failed) continue;
+    const contest = actor.actions.find((one) => one.id === id)?.contest;
+    if (contest?.ends?.some((one) => one.on === "actor")) continue;
+    if (failed.now) candidates.splice(index, 1);
+    else {
+      const by = RULESET_TRIED_AGAIN ** failed.times;
+      if (candidate.setup) candidate.setup *= by;
+      if (candidate.damage) candidate.damage *= by;
+    }
+  }
+}
+
+/**
+ * How many more rounds the fight likely goes on, this one counted: what is left of the other side against what this
+ * fighter's best blow does, for everybody of its side who still stands. Undefined with no blow to tell by.
+ */
+function rulesetRoundsLeft(
+  encounter: RulesetEncounterState,
+  actor: RulesetCombatant,
+  candidates: ReadonlyArray<CombatAiCandidate<RulesetCandidate>>,
+): number | undefined {
+  const standing = (mine: boolean) =>
+    encounter.combatants.filter(
+      (one) => (one.side === actor.side) === mine && !one.object && rulesetCombatStanding(one),
+    ).length;
+  const best = Math.max(
+    0,
+    ...candidates.map((one) => {
+      const { denies, boosts, combo } = one.action;
+      const target = one.targetId ? rulesetCombatant(encounter, one.targetId) : undefined;
+      return !target || target.side === actor.side
+        ? 0
+        : (one.damage ?? 0) - (denies ?? 0) - (boosts ?? 0) - (combo ?? 0);
+    }),
+  );
+  return best > 0 ? standing(false) / (best * Math.max(1, standing(true))) : undefined;
+}
+
+/**
+ * Help and set-ups are worth what the rounds left to use them make of them: next to nothing where the blows at hand end the
+ * fight this round, more than a moment's worth where it goes on. And help that costs no action and is worth its price is
+ * taken before the blow it helps, not after it.
+ */
+function weighRulesetPayback(
+  encounter: RulesetEncounterState,
+  actor: RulesetCombatant,
+  tactics: CombatTactics,
+  candidates: Array<CombatAiCandidate<RulesetCandidate>>,
+): void {
+  const left = rulesetRoundsLeft(encounter, actor, candidates);
+  // Only one that plans a fight counts on the rounds to come, and only with friends to use what it sets up.
+  const plans =
+    (tactics.mind === "tactical" || tactics.mind === "genius") &&
+    encounter.combatants.some((one) => one.id !== actor.id && one.side === actor.side && rulesetCombatStanding(one));
+  const pays =
+    left === undefined
+      ? 1
+      : left <= 1
+        ? 0.2
+        : left < 2
+          ? 0.6
+          : Math.min(plans ? 1.8 : 1, 1 + 0.2 * Math.max(0, left - 3));
+  const most = Math.max(0, ...candidates.map((one) => one.damage ?? 0));
+  for (const candidate of candidates) {
+    const { option, boosts } = candidate.action;
+    const action = actor.actions.find((one) => one.id === (option.castOf?.optionId ?? option.id));
+    const target = candidate.targetId ? rulesetCombatant(encounter, candidate.targetId) : undefined;
+    const own = target ? target.side === actor.side : option.targets.side === "self";
+    // Ground laid for later is weighed by who will cross it, not by how long the fight goes on.
+    if (candidate.setup) candidate.setup *= option.area ? Math.min(1, pays) : pays;
+    if (!own || !action || (candidate.healing ?? 0) > 0) continue;
+    if (boosts !== undefined && boosts > 0 && pays < 1) {
+      candidate.damage = (candidate.damage ?? 0) - boosts * (1 - pays);
+      candidate.action = { ...candidate.action, boosts: boosts * pays };
+    }
+    if (candidate.support && !action.free && !action.gives?.length) candidate.support *= pays;
+    const gain = (candidate.action.boosts ?? 0) + 0.35 * (candidate.support ?? 0);
+    if (!action.free || (left ?? 3) < 1.5 || gain <= 0.05 || gain <= 0.2 * (candidate.cost ?? 0)) continue;
+    // Counted as the help it is, so the log says so.
+    candidate.damage = (candidate.damage ?? 0) + most;
+    candidate.action = { ...candidate.action, boosts: (candidate.action.boosts ?? 0) + most };
+  }
+}
+
+/** What a move of its own that a foe has not shown yet gains on its best blow. */
+const RULESET_FRESH = 0.6;
+
+/**
+ * A foe shows what it can do: a move of its own that sets somebody up is worth more the first time in a fight that lasts
+ * long enough to use what it did. After that it is weighed as it is. The moves everybody has (a grab, a shove) count where
+ * a turn has several actions to spend, so one of them is not the whole turn.
+ */
+function weighRulesetFresh(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  actor: RulesetCombatant,
+  tactics: CombatTactics,
+  candidates: Array<CombatAiCandidate<RulesetCandidate>>,
+  recalled: RulesetRecalled,
+): void {
+  const most = Math.max(0, ...candidates.map((one) => (one.damage ?? 0) / rulesetCandidatePrice(one)));
+  if (most <= 0 || (rulesetRoundsLeft(encounter, actor, candidates) ?? 0) < 2) return;
+  for (const candidate of candidates) {
+    const { option } = candidate.action;
+    const id = option.castOf?.optionId ?? option.id;
+    const target = candidate.targetId ? rulesetCombatant(encounter, candidate.targetId) : undefined;
+    if (!target || target.side === actor.side || recalled.used.has(id) || candidate.action.poorOdds) continue;
+    const paid = definition.combat?.economy.budgets.find((one) => one.id === option.budget);
+    if (id.startsWith("contest:") && !((paid?.count ?? 1) > 1)) continue;
+    const setup = candidate.setup ?? 0;
+    if (setup < 0.05 || (candidate.damage ?? 0) >= most) continue;
+    // Drawn for each round, so a band does not open with the same trick all together.
+    if (combatAiHash(`fresh:${tactics.seed}:${actor.id}:${id}:${encounter.round}`) % 2 === 0) continue;
+    candidate.focus = (candidate.focus ?? 0) + RULESET_FRESH * most * Math.min(1, setup / 0.2);
+    candidate.action = { ...candidate.action, fresh: true };
+  }
+}
+
+/** Temperaments that keep at whoever is weakest or already beset, rather than spread their blows. */
+const RULESET_PILES_ON: ReadonlySet<string> = new Set(["opportunistic", "cruel", "hungry", "coordinated"]);
+
+/**
+ * An opponent's blows go round: one that two or more of its side already struck this round is left to them while somebody
+ * else can be struck, and one nearly beaten who threatens little counts for less than one who threatens much. Finishing
+ * somebody off is still worth what it is, and those who like the weak and the beset keep at them.
+ */
+function weighRulesetSpread(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  actor: RulesetCombatant,
+  tactics: CombatTactics,
+  candidates: Array<CombatAiCandidate<RulesetCandidate>>,
+  recalled: RulesetRecalled,
+): void {
+  const combat = definition.combat;
+  if (!combat || RULESET_PILES_ON.has(tactics.adjective) || tactics.mind === "mindless") return;
+  if (rulesetCombatantBehavior(definition, actor)?.pack) return;
+  const harms = (one: (typeof candidates)[number]) => {
+    const target = one.targetId ? rulesetCombatant(encounter, one.targetId) : undefined;
+    return !!target && target.side !== actor.side && (one.damage ?? 0) > 0;
+  };
+  const targets = new Set(candidates.filter(harms).map((one) => one.targetId!));
+  if (targets.size < 2) return;
+  const worth = new Map<string, number>();
+  const threats = new Map(
+    [...targets].map((id) => [id, rulesetThreat(definition, combat, encounter, rulesetCombatant(encounter, id)!)]),
+  );
+  const greatest = Math.max(...threats.values());
+  for (const id of targets) {
+    const target = rulesetCombatant(encounter, id)!;
+    const crowd = recalled.struck.get(id)?.size ?? 0;
+    const health = rulesetCombatHealth(definition, combat, target);
+    let by = crowd >= 2 ? Math.max(0.6, 1 - 0.15 * crowd) : 1;
+    if (health.value + health.temp <= health.max * 0.3)
+      by *= Math.max(0.75, Math.min(1, threats.get(id)! / Math.max(0.01, greatest)));
+    worth.set(id, by);
+  }
+  for (const candidate of candidates) {
+    const by = harms(candidate) ? worth.get(candidate.targetId!)! : 1;
+    if (by >= 1) continue;
+    candidate.damage = candidate.damage! * by;
+    if (candidate.coordination) candidate.coordination *= by * by;
+  }
 }
 
 /** The candidates of a pick, weighed by everything the unit is and was told; `only` where there is
@@ -9521,13 +10067,38 @@ function weighChoices(
       if ((candidate.focus ?? 0) > 0) candidate.focus = 0;
       if ((candidate.coordination ?? 0) > 0) candidate.coordination = 0;
     }
-  if (!menu && actor.side === "enemy" && unit.tactics!.mind !== "mindless") {
-    const last = rulesetLastAttack(state, actorId);
+  const recalled = menu ? undefined : rulesetRecalled(state, encounter, actor);
+  if (recalled && unit.tactics!.mind !== "mindless") {
+    weighRulesetFailures(encounter, actor, candidates, recalled);
+    if (candidates.length === 0) return null;
+    weighRulesetPayback(encounter, actor, unit.tactics!, candidates);
+    if (actor.side === "enemy") {
+      weighRulesetSpread(definition, encounter, actor, unit.tactics!, candidates, recalled);
+      weighRulesetFresh(definition, encounter, actor, unit.tactics!, candidates, recalled);
+    }
+    // The same blow turn after turn, while there is another way that is nearly as good.
+    const last = recalled.blows[0];
+    const turns = recalled.blows.findIndex((id) => id !== last);
+    const again = Math.max(
+      RULESET_SAME_FLOOR[actor.side === "enemy" ? "enemy" : "party"],
+      (actor.side === "enemy" ? RULESET_SAME_AGAIN : 0.93) ** (turns < 0 ? recalled.blows.length : turns),
+    );
+    const enemy = actor.side === "enemy";
+    const isTold = (candidate: (typeof candidates)[number]) =>
+      !!actor.actions.find((one) => one.id === candidate.action.option.id)?.told;
+    // It opens with what the story put in its hands, where that can hurt at all.
+    const drawn = enemy && encounter.round <= 1 && candidates.some((one) => (one.damage ?? 0) > 0 && isTold(one));
     for (const candidate of candidates) {
       if (!((candidate.damage ?? 0) > 0)) continue;
       const id = candidate.action.option.id;
-      if (actor.actions.find((one) => one.id === id)?.told) candidate.damage = candidate.damage! * RULESET_TOLD_WEAPON;
-      else if (id === last) candidate.damage = candidate.damage! * RULESET_SAME_AGAIN;
+      if (enemy && isTold(candidate)) candidate.damage = candidate.damage! * RULESET_TOLD_WEAPON;
+      else {
+        if (`${id}|${candidate.action.choice.style ?? ""}` === last) {
+          candidate.damage = candidate.damage! * again;
+          if (candidate.setup) candidate.setup *= again;
+        }
+        if (drawn) candidate.damage = candidate.damage! * RULESET_NOT_YET;
+      }
     }
   }
   // Ammunition with clauses of its own (1.657) is kept for what they reach: a shot of it
@@ -10999,24 +11570,56 @@ const RULESET_WINDOW_ANSWER_LIMIT = 24;
  * window is left standing only when the one being asked is somebody's to play, and that is what the
  * client draws a React or Pass on.
  */
-/** Whether somebody the Engine plays gives up this round's action to defend (1.895): when what is coming would likely
- *  put them down, or takes a third of what they have left and they are already below half. Once in a fight: a guard with
- *  a pistol gave up his shot every round and never fired it (Sonnet Werewolf playtest, 2026-12-27). */
-function rulesetAbortsNow(definition: RulesetDefinition, encounter: RulesetEncounterState, actorId: string): boolean {
+/**
+ * Whether somebody the Engine plays gives up this round's action to defend (1.895): the share of what they have left that
+ * defending keeps, by how much likelier the blow is to miss and by whether it could be their last, against what their own
+ * action would have done to the other side. Never two rounds running, or a guard with a pistol gives up his shot every
+ * round and never fires it (Sonnet Werewolf playtest, 2026-12-27).
+ */
+function rulesetAbortsNow(
+  definition: RulesetDefinition,
+  state: CombatDirectorState,
+  encounter: RulesetEncounterState,
+  actorId: string,
+): boolean {
   const trigger = encounter.window?.trigger;
   const actor = rulesetCombatant(encounter, actorId);
-  if (trigger?.kind !== "aimed" || !actor || actor.flags.aborted !== undefined) return false;
+  const combat = definition.combat;
+  if (trigger?.kind !== "aimed" || !actor || !combat) return false;
+  if (actor.flags.aborted !== undefined && encounter.round - actor.flags.aborted <= 1) return false;
+  const tactics = [...state.party, ...state.enemies].find((one) => one.id === actorId)?.tactics;
+  if (tactics?.mind === "mindless") return false;
   const forecast = rulesetForecastsByTarget(definition, encounter, trigger.sourceId, trigger.optionId, [actorId])[
     actorId
   ];
-  const health = definition.combat ? rulesetCombatHealth(definition, definition.combat, actor) : undefined;
   const harm = forecast?.averageDamage ?? 0;
   const chance = forecast?.hitChance ?? 0;
-  if (!health || harm <= 0) return false;
-  const worth =
-    harm >= health.value ? chance >= 0.35 : health.value * 2 <= health.max && chance * harm * 3 >= health.value;
-  // And only for a defense that takes a quarter of the blow's chance away: one die of Block is no answer.
-  return worth && defendedChance(definition, encounter, trigger, actor) <= chance * 0.75;
+  if (harm <= 0 || chance <= 0) return false;
+  const health = rulesetHealthToSpend(definition, combat, actor);
+  const left = Math.max(1, health.value + health.temp);
+  const kept = chance - defendedChance(definition, encounter, trigger, actor);
+  // A tenth of the blow's chance at least: one die of Block against ten is no answer.
+  if (kept < chance * 0.1) return false;
+  const blow = rulesetCombatant(encounter, trigger.sourceId)?.actions.find((one) => one.id === trigger.optionId);
+  const most = rulesetCombatIsPool(combat)
+    ? Math.max(harm, Math.min(harm * 3, rulesetPoolDamageMost(blow?.damage)))
+    : harm * rulesetDamageCeiling(blow?.damage);
+  const last = harm >= left ? 1 : most >= left ? 0.35 : 0;
+  // Defending holds for the rest of the round, against whoever still comes.
+  const coming = encounter.order
+    .slice(encounter.turn + 1)
+    .filter((id) => id !== trigger.sourceId && rulesetIsStandingFoe(encounter, actor, id)).length;
+  const mine = encounter.combatants.filter((one) => one.side === actor.side && rulesetCombatStanding(one)).length;
+  const worth = kept * (Math.min(1, harm / left) + last) * (1 + 0.5 * Math.min(2, coming / Math.max(1, mine)));
+  const other = rulesetSideHealthMean(definition, combat, encounter, rulesetOtherSide(encounter, actor));
+  const own = Math.min(1, rulesetExpectedBlow(definition, encounter, actor, trigger.sourceId) / Math.max(1, other));
+  const nerve =
+    tactics?.adjective === "reckless" || tactics?.adjective === "fanatical"
+      ? 2
+      : tactics?.adjective === "cautious" || tactics?.adjective === "cowardly"
+        ? 0.6
+        : 1;
+  return worth >= Math.max(0.15, own * 0.5) * nerve;
 }
 
 function answerRulesetWindows(
@@ -11059,7 +11662,7 @@ function answerRulesetWindows(
     // Giving up the action to defend (1.895) comes up at every blow, so it is the Engine's to weigh and no model's.
     const abort = menu.find((option) => option.id === RULESET_ABORT_OPTION);
     if (abort) {
-      const taken = rulesetAbortsNow(definition, fight.encounter, asking);
+      const taken = rulesetAbortsNow(definition, state, fight.encounter, asking);
       if (taken || menu.every((option) => option === abort || option.id === RULESET_PASS_OPTION)) {
         applyChoiceOnly(definition, state, fight, {
           actorId: asking,
@@ -11422,28 +12025,23 @@ function playRulesetTurn(
   // the floor is worse in every ruleset that has a floor, walking is not offered until they are up,
   // and a creature that never stood would lie where it fell for the rest of the fight.
   // Out of a fallen holder first (1.405), where it was inside one: nothing else is offered in there.
-  const climb = rulesetCombatOptions(definition, fight.encounter, actorId).find(
-    (option) => option.id === RULESET_CLIMB_OUT_OPTION,
-  );
+  const menu = rulesetOpeningMenu(definition, fight, actorId);
+  const climb = menu().find((option) => option.id === RULESET_CLIMB_OUT_OPTION);
   if (climb) applyChoice(definition, state, fight, { actorId, optionId: climb.id, targetIds: [] });
-  const stand = rulesetCombatOptions(definition, fight.encounter, actorId).find(
-    (option) => option.id === RULESET_STAND_OPTION,
-  );
+  const stand = menu().find((option) => option.id === RULESET_STAND_OPTION);
   if (stand) applyChoice(definition, state, fight, { actorId, optionId: stand.id, targetIds: [] });
   // And picks up what it dropped (1.266), with the turn's free pick-up.
-  const pickUp = rulesetCombatOptions(definition, fight.encounter, actorId).find(
-    (option) => option.pickUp && !option.budget,
-  );
+  const pickUp = menu().find((option) => option.pickUp && !option.budget);
   if (pickUp) applyChoice(definition, state, fight, { actorId, optionId: pickUp.id, targetIds: [] });
   // Slips free of whatever holds it that it may (1.486): staying held never helps it.
   for (let tries = 0; tries < 12; tries += 1) {
-    const slip = rulesetCombatOptions(definition, fight.encounter, actorId).find((option) => option.slip);
+    const slip = menu().find((option) => option.slip);
     if (!slip) break;
     applyChoice(definition, state, fight, { actorId, optionId: slip.id, targetIds: [] });
   }
   // A gaze it may keep its eyes from (1.268): kept from while anybody else is left to fight, looked
   // at again once its holder is all that is left.
-  for (const option of rulesetCombatOptions(definition, fight.encounter, actorId)) {
+  for (const option of menu()) {
     if (!option.avert) continue;
     const self = rulesetCombatant(fight.encounter, actorId);
     const others = fight.encounter.combatants.some(

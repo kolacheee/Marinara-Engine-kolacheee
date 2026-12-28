@@ -29,6 +29,9 @@ export const RULESET_FIGHT_NOTES = {
   // The encounter budget
   budgetDown:
     "{{name}} was brought down from {{from}} to {{to}}: the fight was worth more than this party's {{step}} budget.",
+  budgetUp: "{{name}} was raised from {{from}} to {{to}}: the fight was too small for this party's {{step}} budget.",
+  budgetMore: "The fight was too small for this party's {{step}} budget, so more opponents join it: {{names}}.",
+  inventedAs: "{{name}} is not in the bestiary and fights with the numbers of {{creature}}.",
   budgetOver:
     "This fight is worth {{worth}}, more than this party's {{step}} budget of {{budget}}, and nothing more can be scaled down.",
   budgetWithin: "This fight is worth {{worth}}, within this party's {{step}} budget of {{budget}}.",

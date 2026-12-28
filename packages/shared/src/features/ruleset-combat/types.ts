@@ -71,6 +71,8 @@ export interface RulesetCombatDamagePool {
   minimum?: number;
   kind?: string;
   remappedFrom?: string;
+  /** What was left after soak, where the target takes only half of this kind (1.908). */
+  halvedFrom?: number;
 }
 
 /** One more amount on the same blow, rolled and typed on its own. A clause never rolls to hit: it
@@ -2465,6 +2467,8 @@ export interface RulesetCombatant {
     takenOver?: true;
     /** Dice their defenses are down by (1.885): a split turn's, and one step more for each attack answered. */
     defendLess?: number;
+    /** The actions its defense shares the dice of its turn with (1.908). */
+    defendShare?: number;
     /** Attacks made on them since their turn began (1.885), where the ruleset has onslaught. */
     onslaught?: number;
     /** How many actions they split this turn into (1.885). */

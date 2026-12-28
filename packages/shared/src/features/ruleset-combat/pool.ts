@@ -21,6 +21,8 @@ export function rulesetCombatIsPool(combat: RulesetCombat): boolean {
 
 /** Whether this fight may roll twice and keep one, whichever kind it is. */
 export function rulesetCombatAdvantage(combat: RulesetCombat): boolean {
+  // Symbol dice have a die for each: one boost for a roll that is helped, one setback for one that is hindered.
+  if (combat.kind === "symbol-pool") return true;
   return combat.attackRoll?.advantage ?? combat.pool?.advantage ?? false;
 }
 

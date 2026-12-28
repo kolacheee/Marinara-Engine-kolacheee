@@ -2,6 +2,7 @@
 // every wound, point and condition back on the sheets as it happens.
 import {
   createRulesetCya,
+  cyaEvenNumber,
   cyaFoeKinds,
   cyaRulesetLives,
   cyaRulesetProvider,
@@ -10,6 +11,7 @@ import {
   gameDungeonMapFromMetadata,
   normalizeCharacterLookupName,
   type CyaRulesetFoe,
+  type CyaRulesetMember,
   type CyaState,
   rulesetDreadFaced,
   type RulesetLiveStates,
@@ -106,6 +108,21 @@ function standsIn(game: CyaGame): string | undefined {
     : `The party stands in ${here} now, and that is where this fight is. If the story's last page is set somewhere else, they have left it since: nobody and nothing of it is here. Take then who or what could be waiting in this place.`;
 }
 
+/** How many of each kind would be an even fight for the party as it stands, a few kinds at a time so nobody else waits. */
+async function evenNumbers(
+  definition: NonNullable<CyaGame["definition"]>,
+  party: readonly CyaRulesetMember[],
+): Promise<Record<string, number> | undefined> {
+  const count = cyaEvenNumber(definition, party);
+  if (!count) return undefined;
+  const even: Record<string, number> = {};
+  for (const kind of cyaFoeKinds(definition.cya!)) {
+    even[kind.id] = count(kind);
+    await new Promise((done) => setImmediate(done));
+  }
+  return even;
+}
+
 export const cyaRulesetRules: CyaRules = {
   id: "ruleset",
   plays: (game) => !!game.definition?.cya,
@@ -118,6 +135,14 @@ export const cyaRulesetRules: CyaRules = {
     const story = await latestStoryFight(db, chatId, meta);
     const settled = story ? null : await settledFoes(game, cyaFoeKinds(cya));
     let cast = cyaCastKept<CyaCast>(game);
+    const { lives } = await livesOf(db, chatId);
+    const members = sheets.cards.map((card, at) => ({
+      id: `party${at + 1}`,
+      name: card.name,
+      build: card.build,
+      ...(card.items ? { items: [...card.items] } : {}),
+      live: lives[nameKey(card.name)],
+    }));
     // Out on the road the land says what there is, and nothing is asked. Anywhere else the story knows the place.
     if (cast) logger.debug("[game/cya] chatId=%s: the fight begins again with the same foes", chatId);
     else if (settled?.look) cast = { foes: settled.foes, openings: cyaLandOpenings(settled.look) };
@@ -132,6 +157,7 @@ export const cyaRulesetRules: CyaRules = {
         sheets.cards.map((card) => card.name),
         given,
         told && (told.length || settled) ? [toldFightPromptText(told), place].filter(Boolean).join("\n") : place,
+        given?.length ? undefined : await evenNumbers(definition!, members),
       );
       for (let times = 0; times < 2 && !cast; times++) {
         const asked = await game.ask(db, chatId, prompt);
@@ -148,7 +174,6 @@ export const cyaRulesetRules: CyaRules = {
     }
     if (!cast)
       throw new CyaRefused("The fight could not be set up: nobody it is against could be made out. Try again.");
-    const { lives } = await livesOf(db, chatId);
     // A sight the story has just asked a roll for is not asked for again as the fight begins.
     const pages = cyaStoryBefore(game).filter((one) => one.role === "assistant");
     const facing = cast.foes.map((foe) => ({
@@ -168,13 +193,9 @@ export const cyaRulesetRules: CyaRules = {
       seed: Math.floor(Math.random() * 0x7fffffff),
       definition: definition!,
       party: sheets.cards.map((card, at) => ({
-        id: `party${at + 1}`,
-        name: card.name,
+        ...members[at]!,
         card: card.name,
         run: at === 0 || setup.playerRunsCompanions === true ? ("player" as const) : ("auto" as const),
-        build: card.build,
-        ...(card.items ? { items: [...card.items] } : {}),
-        live: lives[nameKey(card.name)],
         faced: facing.flatMap(({ kind, by }) =>
           by.some((who) => nameKey(who ?? sheets.playerName ?? sheets.cards[0]!.name) === nameKey(card.name))
             ? [kind]

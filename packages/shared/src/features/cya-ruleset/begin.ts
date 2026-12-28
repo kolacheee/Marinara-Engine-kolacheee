@@ -310,6 +310,36 @@ export function createRulesetCya(input: {
   return state;
 }
 
+/** How many of one of the ruleset's kinds would be an even fight for this party, for whoever picks the foes of a fight
+ *  before it is made: a kind at a time, since each takes some work. Null where nobody has health: there a danger says
+ *  itself how long it is. */
+export function cyaEvenNumber(
+  definition: RulesetDefinition,
+  party: readonly CyaRulesetMember[],
+): ((kind: RulesetCyaFoe) => number) | null {
+  const { cya } = definition;
+  const standing = party.filter((one) => !one.out);
+  if (!cya || cya.health.how === "steps" || !standing.length) return null;
+  // Face to face: what everybody can do is on offer.
+  const state = createRulesetCya({
+    id: "even",
+    seed: 1,
+    definition,
+    party: standing.map((one) => ({ ...one, run: "auto" as const })),
+    foes: [{ kind: cyaFoeKinds(cya)[0]!.id }],
+    ...(cya.zones ? { zones: [cya.zones.usual[0]!] } : {}),
+  });
+  const provider = cyaRulesetProvider(definition, Object.fromEntries(standing.map((one) => [one.id, one])));
+  const foe = state?.units.find((one) => one.side === "foe");
+  if (!state || !provider || !foe) return null;
+  return (kind) => {
+    foe.data = {};
+    asKind(foe, kind);
+    provider.fighters.refresh(foe);
+    return provider.even(state);
+  };
+}
+
 /** Gives somebody without a sheet the numbers and the health of one of the ruleset's kinds. */
 function asKind(unit: CyaUnit, kind: RulesetCyaFoe): void {
   const data = fighterData(unit);

@@ -9200,6 +9200,23 @@ function capabilityPackageInstallIssueFor(
   ) {
     return 'A ruleset whose skills grow by use ("improves") or whose rest sets a track to another one ("as") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
+  const combat908 = plainRecord(plainRecord(ruleset)?.combat);
+  if (!declaresApi(908) && plainRecord(combat908?.damageKinds)?.halved !== undefined)
+    return "A ruleset whose fighters take half of a kind of harm (combat.damageKinds.halved) requires schemaVersion 2 and capabilityApi 1.908 or newer";
+  if (
+    !declaresApi(908) &&
+    Array.isArray(combat908?.attacks) &&
+    combat908.attacks.some((one) => plainRecord(plainRecord(one)?.damage)?.sheetDice !== undefined)
+  )
+    return "A ruleset whose attack rows add dice off the sheet to damage (damage.sheetDice) requires schemaVersion 2 and capabilityApi 1.908 or newer";
+  const threat908 = plainRecord(combat908?.threat);
+  if (
+    !declaresApi(908) &&
+    (plainRecord(combat908?.pool)?.splitShare !== undefined ||
+      plainRecord(threat908?.budget)?.floor !== undefined ||
+      (Array.isArray(threat908?.tiers) && threat908.tiers.some((one) => plainRecord(one)?.like !== undefined)))
+  )
+    return "A ruleset whose split turns share their dice (combat.pool.splitShare), whose encounter budget has a floor (threat.budget.floor) or whose tiers name creatures for invented opponents (threat.tiers[].like) requires schemaVersion 2 and capabilityApi 1.908 or newer";
   const attacks907 = plainRecord(plainRecord(ruleset)?.combat)?.attacks;
   if (
     !declaresApi(907) &&
@@ -9208,6 +9225,18 @@ function capabilityPackageInstallIssueFor(
   )
     return "A ruleset whose attack rows add a number off the sheet to damage (damage.sheetBonus) requires schemaVersion 2 and capabilityApi 1.907 or newer";
   const catalogs907 = plainRecord(ruleset)?.catalogs;
+  if (
+    !declaresApi(908) &&
+    Array.isArray(catalogs907) &&
+    catalogs907.some((catalog) => {
+      const entries = plainRecord(catalog)?.entries;
+      return (
+        Array.isArray(entries) &&
+        entries.some((entry) => plainRecord(plainRecord(entry)?.creature)?.worth !== undefined)
+      );
+    })
+  )
+    return 'A ruleset whose bestiary gives a creature its own worth against the encounter budget ("worth") requires schemaVersion 2 and capabilityApi 1.908 or newer';
   if (
     !declaresApi(907) &&
     Array.isArray(catalogs907) &&
