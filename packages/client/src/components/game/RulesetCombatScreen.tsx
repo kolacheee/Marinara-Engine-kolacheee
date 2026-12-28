@@ -307,7 +307,7 @@ export function RulesetFightWindows({
         </div>
         {said && (
           <p className="gm-fightsay" role="status">
-            {said}
+            <span>{said}</span>
           </p>
         )}
       </div>
@@ -357,12 +357,12 @@ export function RulesetFightWindows({
         </FightWindow>
       )}
       {over === "log" && (
-        <FightWindow title={t("game.fight.log")} onClose={close}>
+        <FightWindow title={t("game.fight.log")} hotkey="l" onClose={close}>
           <RulesetCombatLog definition={definition} view={view} />
         </FightWindow>
       )}
       {over === "fighters" && (
-        <FightWindow title={t("game.fight.fighters")} onClose={close}>
+        <FightWindow title={t("game.fight.fighters")} hotkey="i" onClose={close}>
           <RulesetTurnOrder
             definition={definition}
             view={view}
@@ -384,7 +384,7 @@ export function RulesetFightWindows({
         </FightWindow>
       )}
       {over === "orders" && (
-        <FightWindow title={t("game.fight.orders")} onClose={close}>
+        <FightWindow title={t("game.fight.orders")} hotkey="o" onClose={close}>
           {controls}
         </FightWindow>
       )}

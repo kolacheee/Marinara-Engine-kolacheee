@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ComponentPropsWithRef } from "react";
+import { useEffect, useId, useRef, useState, type ComponentPropsWithRef } from "react";
 import { Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { rulesetStandardName, type DirectedRulesetOption } from "@marinara-engine/shared";
@@ -107,7 +107,9 @@ function ActionDetails({ option, budgetLabel, distance, variants }: Inspection) 
       }),
     );
   } else if (option.targets.count > 0 || option.targets.side === "self") {
-    limits.push(t(`game.ruleset.catalog.targets.${option.targets.side}`));
+    limits.push(
+      t("game.combat.ruleset.inspect.targets", { who: t(`game.ruleset.catalog.targets.${option.targets.side}`) }),
+    );
     if (option.targets.count > 1) limits.push(t("game.combat.ruleset.mode.targets", { count: option.targets.count }));
   }
   const range = option.range ?? facts?.range;
@@ -153,6 +155,9 @@ function ActionDetails({ option, budgetLabel, distance, variants }: Inspection) 
   );
 }
 
+/** Closes the tip that is showing: a row the keyboard is on and another under the mouse never both show theirs. */
+let closeShownTip: (() => void) | null = null;
+
 /** Information and execution are sibling buttons. A pinned tip consumes its dismissing tap,
  *  including when the tap lands on the action underneath. */
 export function RulesetActionButton({
@@ -176,6 +181,16 @@ export function RulesetActionButton({
   const info = useRef<HTMLButtonElement>(null);
   const [shown, setShown] = useState<"hover" | "focus" | "pinned" | null>(null);
   const hide = () => setShown(null);
+  const showing = !!shown;
+  useEffect(() => {
+    if (!showing) return;
+    closeShownTip?.();
+    const close = () => setShown(null);
+    closeShownTip = close;
+    return () => {
+      if (closeShownTip === close) closeShownTip = null;
+    };
+  }, [showing]);
   return (
     <div
       ref={row}
@@ -211,8 +226,9 @@ export function RulesetActionButton({
           open
           anchorRef={row}
           align="end"
-          side="top"
-          gap={0}
+          // Beside a menu, so its Back button and the rows above stay free; above the turn's bar.
+          side={tile ? "top" : "left"}
+          gap={tile ? 0 : 16}
           onClose={hide}
           dismiss={{ openerRef: info, openerInside: true, swallowOutsideClick: shown === "pinned" }}
           className="w-72"

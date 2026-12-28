@@ -2395,7 +2395,7 @@ export function TacticalCombatUI({
         </FightEnd>
       )}
       {over === "log" && (
-        <FightWindow title={localizeUi("game.fight.log")} onClose={() => setOver(null)}>
+        <FightWindow title={localizeUi("game.fight.log")} hotkey="l" onClose={() => setOver(null)}>
           <ol
             className="gm-fightlog"
             data-game-section="tactical-log"
@@ -2410,7 +2410,7 @@ export function TacticalCombatUI({
         </FightWindow>
       )}
       {over === "fighters" && (
-        <FightWindow title={localizeUi("game.fight.fighters")} onClose={() => setOver(null)}>
+        <FightWindow title={localizeUi("game.fight.fighters")} hotkey="i" onClose={() => setOver(null)}>
           {directed?.notes?.map((note) => (
             <p key={note} className="gm-muted">
               {note}
@@ -2424,7 +2424,7 @@ export function TacticalCombatUI({
         </FightWindow>
       )}
       {over === "orders" && (
-        <FightWindow title={localizeUi("game.fight.orders")} onClose={() => setOver(null)}>
+        <FightWindow title={localizeUi("game.fight.orders")} hotkey="o" onClose={() => setOver(null)}>
           <CombatAiControls
             bare
             party={liveState.units.filter((u) => u.side === "party")}

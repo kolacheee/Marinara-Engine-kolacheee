@@ -938,6 +938,13 @@
   font-size: 0.9375rem;
   text-align: left;
 }
+/* Two lines over the board at most: the combat log has the whole of it. */
+.gm-ruletop > .gm-fightsay > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
 /* The 3D board's two turning buttons stand beside the tools: a long line ends before all of them. */
 @media (min-width: 1101px) and (min-height: 561px) {
   .is-board:has([data-board3d]) .gm-ruletop > .gm-fightsay {

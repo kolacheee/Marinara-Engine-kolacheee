@@ -460,7 +460,18 @@ export function FightTarget({
 }
 
 /** A window over the whole fight: the log, the orders. */
-export function FightWindow({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function FightWindow({
+  title,
+  hotkey,
+  onClose,
+  children,
+}: {
+  title: string;
+  /** The letter that opens this window, which closes it again. */
+  hotkey?: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
   const { t } = useTranslation();
   const root = useRef<HTMLDivElement>(null);
   useOverlayFocus(root, { initialFocus: "[data-autofocus]" });
@@ -470,13 +481,17 @@ export function FightWindow({ title, onClose, children }: { title: string; onClo
   // On the whole window: the fight behind it may take the focus as its turns go on.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented || useGameMenuStore.getState().page) return;
+      if (event.defaultPrevented || useGameMenuStore.getState().page) return;
+      const again =
+        event.key.toLowerCase() === hotkey &&
+        !(event.repeat || event.ctrlKey || event.metaKey || event.altKey || takesLetterKeys(event.target));
+      if (event.key !== "Escape" && !again) return;
       event.preventDefault();
       close.current();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [hotkey]);
   // Enter goes on with the fight again (or leaves one that has ended), not back into the window just closed.
   useEffect(
     () => () => {

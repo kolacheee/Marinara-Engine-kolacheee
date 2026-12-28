@@ -2565,7 +2565,7 @@ export function GameCombatUI({
         </FightWindow>
       )}
       {over === "log" && (
-        <FightWindow title={localizeUi("game.fight.log")} onClose={() => setOver(null)}>
+        <FightWindow title={localizeUi("game.fight.log")} hotkey="l" onClose={() => setOver(null)}>
           {combatLogEntries.length === 0 ? (
             <p className="gm-muted">{localizeUi("ui.game.gamecombatui.noCombatEventsRecordedYet")}</p>
           ) : (
@@ -2581,7 +2581,7 @@ export function GameCombatUI({
         </FightWindow>
       )}
       {over === "fighters" && (
-        <FightWindow title={localizeUi("game.fight.fighters")} onClose={() => setOver(null)}>
+        <FightWindow title={localizeUi("game.fight.fighters")} hotkey="i" onClose={() => setOver(null)}>
           {directed?.notes?.map((note) => (
             <p key={note} className="gm-muted">
               {note}
@@ -2593,7 +2593,7 @@ export function GameCombatUI({
         </FightWindow>
       )}
       {over === "orders" && (
-        <FightWindow title={localizeUi("game.fight.orders")} onClose={() => setOver(null)}>
+        <FightWindow title={localizeUi("game.fight.orders")} hotkey="o" onClose={() => setOver(null)}>
           {aiControls}
         </FightWindow>
       )}
