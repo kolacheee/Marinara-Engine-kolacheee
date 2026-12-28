@@ -5399,6 +5399,11 @@ function applyConditionId(
     if (also === condition || target.tracked.some((entry) => entry.condition === also)) continue;
     applyConditionId(ctx, target, also, { condition: also, duration: "instant" });
   }
+  // What it lets them spend first (1.918) is theirs at once on their own turn, not from the next one on.
+  if (rule?.grants?.first && rulesetOnOwnTurn(ctx.state, target)) {
+    for (const change of rule.budgets ?? [])
+      target.budgets[change.budget] = Math.max(0, (target.budgets[change.budget] ?? 0) + (change.flat ?? 0));
+  }
   // Its holder's health maximum raised while it holds, and their health with it (1.473): Aid.
   if (applies.raisesMax) raiseMax(ctx, target, condition, applies.raisesMax, extra.steps ?? 0);
   // The shape it holds (1.392), in place of any other.
@@ -6156,11 +6161,6 @@ function countAttack(
   placeAttack(ctx, combatant, own);
   if (!own) return;
   combatant.flags.attacks = (combatant.flags.attacks ?? 0) + 1;
-  if (
-    ctx.combat.attackRoll?.multipleAttack &&
-    rulesetActiveConditions(ctx.definition, ctx.combat, combatant, ctx.state).some((entry) => entry.attacksCountTwice)
-  )
-    combatant.flags.attacks += 1;
   const item = action ? rulesetActionItemIndex(action) : undefined;
   if (item !== undefined && !combatant.flags.attackedWith?.includes(item))
     (combatant.flags.attackedWith ??= []).push(item);
@@ -20203,6 +20203,13 @@ function resolveActionBodyIn(
         });
         // Help is spent by the attack it was given for, landed or not.
         spendHelp(actor, target);
+        // One that counts as two toward the later ones (1.918): counted once it is rolled, so it takes its own place.
+        if (
+          ctx.combat.attackRoll?.multipleAttack &&
+          rulesetOnOwnTurn(ctx.state, actor) &&
+          rulesetActiveConditions(ctx.definition, ctx.combat, actor, ctx.state).some((entry) => entry.attacksCountTwice)
+        )
+          actor.flags.attacks = (actor.flags.attacks ?? 0) + 1;
         used = { mine: oneUseConditions(actor, "own-attack"), theirs: attackedConditions(target, actor) };
         if (duplicate && outcome !== "miss") {
           loseDuplicate(ctx, actor, target, duplicate.condition, duplicate);

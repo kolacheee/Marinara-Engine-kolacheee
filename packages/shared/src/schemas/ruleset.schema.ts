@@ -13914,7 +13914,9 @@ export const RULESET_SAVE_SCOPED_EFFECTS = ["own-saves-advantage", "own-saves-di
 /** The numbers a condition may change, from a closed list. `defense` is what an attack against the
  *  holder has to reach; `attacks`, `saves` and `checks` are the holder's own rolls; `speed` is how far
  *  the holder walks, in the ruleset's own distance unit. */
-/** `health-max` (Capability API 1.115) halves the health maximum, as 5e's fourth level of exhaustion does. */
+/** `health-max` (Capability API 1.115) halves the health maximum, as 5e's fourth level of exhaustion does.
+ *  With `add` and `minus` it is lowered by that value for each point its condition holds (Capability API 1.918):
+ *  2e's drained, by the holder's level. */
 export const RULESET_COMBAT_MODIFIER_TARGETS = [
   "defense",
   "attacks",
@@ -14260,6 +14262,7 @@ const combatModifierBaseSchema = z
       modifier.to !== "attacks" &&
       modifier.to !== "checks" &&
       modifier.to !== "saves" &&
+      modifier.to !== "health-max" &&
       modifier.to !== "defense"
     )
       add("add", '"add" changes damage dealt or taken, attacks, checks, saves or defense only');
@@ -14293,9 +14296,13 @@ const combatModifierBaseSchema = z
     }
     if (
       modifier.to === "health-max" &&
-      (modifier.times !== 0.5 || modifier.flat !== undefined || modifier.perValue !== undefined)
+      ((modifier.times === 0.5) === (modifier.add !== undefined && modifier.minus === true) ||
+        modifier.flat !== undefined || modifier.perValue !== undefined)
     ) {
-      add("times", 'The health maximum is only halved: "times": 0.5 and nothing else');
+      add(
+        "times",
+        'The health maximum is halved ("times": 0.5) or lowered by a value for each point the condition holds ("add" with "minus"), and nothing else',
+      );
     }
   });
 /** Named as an interface, so every schema that lists modifiers stays short enough for the compiler
@@ -16022,8 +16029,11 @@ const combatConditionSchema = z
       .optional(),
     /** Its holder may take it off at will, paying 1 of `budget` (Capability API 1.622): offered as
      *  "End" with its label while they hold it. 5e's Ring of Invisibility, "until you use a bonus
-     *  action to become visible again", and the Potion of Gaseous Form. */
-    endable: z.object({ budget: sheetId }).strict().optional(),
+     *  action to become visible again", and the Potion of Gaseous Form. `{ "free": true }` costs nothing
+     *  (Capability API 1.918). */
+    endable: z
+      .union([z.object({ budget: sheetId }).strict(), z.object({ free: z.literal(true) }).strict()])
+      .optional(),
     /** Its holder is never surprised (Capability API 1.237): 5e's Foresight. Read as the fight
      *  begins. */
     cannotBeSurprised: z.literal(true).optional(),
@@ -23368,8 +23378,9 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         }
       });
       // Taken off at will (1.622) on a budget the ruleset has.
-      if (entry.endable && !combat.economy.budgets.some((one) => one.id === entry.endable!.budget))
-        issue([...path, "endable", "budget"], `Unknown budget "${entry.endable.budget}"`);
+      const endable = entry.endable;
+      if (endable && "budget" in endable && !combat.economy.budgets.some((one) => one.id === endable.budget))
+        issue([...path, "endable", "budget"], `Unknown budget "${endable.budget}"`);
       // A ward on its holder (1.520): of the ruleset's own catalogs, and never raised by a cast's steps.
       entry.wards?.catalogs.forEach((catalogId, catalogIndex) => {
         if (!def.catalogs?.some((catalog) => catalog.id === catalogId)) {

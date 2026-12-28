@@ -101,6 +101,7 @@ import {
   rulesetCombatant,
   rulesetCombatConditions,
   rulesetConditionPoints,
+  rulesetHolderValue,
   rulesetHarmHalved,
   rulesetTargetDamageKind,
   rulesetDamageMinimum,
@@ -256,6 +257,8 @@ import type {
   RulesetReachableCell,
   RulesetMissedPart,
 } from "./types.js";
+
+export { rulesetHolderValue };
 
 /** The budget a standard action spends: the first one the economy declares, which is the main one. */
 export function rulesetStandardBudget(combat: RulesetCombat): string {
@@ -1930,32 +1933,6 @@ function rulesetCoverIgnoredBy(
 
 /** A floor under defense (1.406): its number, or what it reads off the holder's sheet; a creature
  *  without one reads a `const` or an `abilityMod` off its block. Undefined where nothing can be read. */
-/** A number, or a value read off its holder's sheet (a creature without one reads a `const` or an
- *  `abilityMod` off its block): a defense floor (1.406), or what a modifier adds (1.413). */
-export function rulesetHolderValue(
-  definition: RulesetDefinition,
-  target: RulesetCombatant,
-  atLeast: number | RulesetValueRef,
-): number | undefined {
-  if (typeof atLeast === "number") return atLeast;
-  if (target.sheet) {
-    const { build, live, items } = target.sheet;
-    const value = resolveRulesetValueRef(
-      definition,
-      build,
-      atLeast,
-      evaluateRulesetSheetLive(definition, build, live, items, target.abilityConditions),
-    );
-    return Number.isFinite(value) ? Math.trunc(value) : undefined;
-  }
-  if ("const" in atLeast && typeof atLeast.const === "number") return atLeast.const;
-  if ("abilityMod" in atLeast && typeof atLeast.abilityMod === "string") {
-    const score = target.block?.abilities?.[atLeast.abilityMod];
-    return score === undefined ? undefined : rulesetAbilityModifier(definition, score);
-  }
-  return undefined;
-}
-
 /** What conditions add to one roll, as a forecast reads it: the flat part, and every die with the
  *  sign it is added with. */
 export interface RulesetBonusDice {
@@ -2036,7 +2013,7 @@ export function planRulesetCombatCost(
   // An opponent's actions cost nothing off a sheet: their block is the only bookkeeping there is.
   if (action.innate || !combatant.sheet) return payWith ? null : free;
   const { build, catalogs } = combatant.sheet;
-  if (!action.use && (payWith || !action.aborts?.pool)) return payWith ? null : free;
+  if (!action.use && (payWith || (!action.aborts?.pool && !action.poolCost))) return payWith ? null : free;
   const plan = action.use
     ? planRulesetUse(
         definition,
@@ -2048,7 +2025,9 @@ export function planRulesetCombatCost(
         action.restore?.pool,
         action.use.usesOf,
       )
-    : abortPlan(definition, action.aborts!);
+    : action.poolCost
+      ? poolPlan(definition, action.poolCost)
+      : abortPlan(definition, action.aborts!);
   if (!plan.ok) return null;
   let live = combatant.sheet.live;
   const cost: RulesetCombatCost["cost"] = [];
@@ -2075,6 +2054,15 @@ export function planRulesetCombatCost(
 }
 
 /** What giving up the round's action to defend costs (1.895). */
+/** What `poolCost` spends (1.918), every pool of it or nothing. */
+function poolPlan(definition: RulesetDefinition, cost: ReadonlyArray<{ pool: string; amount: number }>) {
+  const steps = cost.flatMap((one) => {
+    const plan = abortPlan(definition, one);
+    return plan.ok ? plan.steps : [];
+  });
+  return steps.length === cost.length ? { ok: true as const, steps } : { ok: false as const };
+}
+
 function abortPlan(definition: RulesetDefinition, aborts: { pool?: string; amount: number }) {
   const pool = definition.sheet.live.pools.find((one) => one.id === aborts.pool);
   return pool

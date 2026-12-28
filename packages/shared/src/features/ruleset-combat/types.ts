@@ -1048,6 +1048,8 @@ export interface RulesetCombatAction {
   /** Taken when attacked before one's own turn (1.895): this round's action goes on defending, for
    *  `amount` of a sheet's pool. */
   aborts?: { pool?: string; amount: number };
+  /** What one use spends off the sheet with no row of its user's behind it (1.918): what everybody may do. */
+  poolCost?: Array<{ pool: string; amount: number }>;
   /** Everybody has it (an attack list's `always` rows): fists and feet, no weapon in hand. */
   bare?: true;
   /** Cast by praying (Capability API 1.786), as the ruleset's `combat.poses.divine` says: read only
