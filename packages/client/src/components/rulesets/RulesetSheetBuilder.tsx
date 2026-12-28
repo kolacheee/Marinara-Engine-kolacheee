@@ -560,10 +560,20 @@ export function RulesetSheetBuilder({
         .map((slot) => (
           <ChoiceSlot
             key={slot.key}
-            title={t(slot.what === "skills" ? "ui.rulesets.builder.chooseSkills" : "ui.rulesets.builder.chooseSaves", {
-              from: rt(slot.entry?.label ?? step.label),
-              count: slot.count,
-            })}
+            title={t(
+              slot.what === "skills"
+                ? slot.held
+                  ? "ui.rulesets.builder.raiseSkills"
+                  : "ui.rulesets.builder.chooseSkills"
+                : "ui.rulesets.builder.chooseSaves",
+              {
+                from: rt(slot.entry?.label ?? step.label),
+                count: slot.count,
+                tier: rt(
+                  definition.resolution.proficiencyTiers.find((tier) => tier.id === slot.tier)?.label ?? slot.tier,
+                ),
+              },
+            )}
             slot={slot}
             labelOf={slot.what === "skills" ? skillLabel : saveLabel}
             onChange={(chosen) => update({ ...state, trainedChoices: { ...state.trainedChoices, [slot.key]: chosen } })}
@@ -1865,7 +1875,12 @@ export function RulesetSheetBuilder({
         )}
         <div className="divide-y divide-[var(--border)]">
           {pool.rows
-            .filter((row) => row.stepId === current.id || (row.inactive && row.purchases.length > 0))
+            .filter((row) =>
+              row.purchases.length > 0
+                ? row.stepId === current.id || row.inactive
+                : // An offer meant for other characters is left out: a fighter's trades on a wizard's sheet.
+                  row.stepId === current.id && !(row.unavailable && row.offer.when),
+            )
             .map((row) => (
               <div key={row.stepId + "/" + row.offer.id} className="space-y-1.5 py-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">

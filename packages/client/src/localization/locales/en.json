@@ -25592,6 +25592,8 @@
   "ui.rulesets.builder.quotaExact": "{{filter}} {{value}}: choose {{min}}.",
   "ui.rulesets.builder.quotaRange": "{{filter}} {{value}}: choose {{min}} to {{max}}.",
   "ui.rulesets.builder.raise": "Raise {{name}}",
+  "ui.rulesets.builder.raiseSkills_one": "{{from}}: choose 1 trained skill to raise to {{tier}}",
+  "ui.rulesets.builder.raiseSkills_other": "{{from}}: choose {{count}} trained skills to raise to {{tier}}",
   "ui.rulesets.builder.ratingBonus": "{{name}} bonus",
   "ui.rulesets.builder.ratingBounds": "Creation range: {{min}}–{{max}}",
   "ui.rulesets.builder.ratingBreakdown": "Base/prior {{base}} · Free {{free}} · Bought {{bought}} · Total {{total}}",
