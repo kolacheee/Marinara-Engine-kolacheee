@@ -6395,7 +6395,8 @@ function linkedApplies(list: RulesetCatalogApplies[], ctx: z.RefinementCtx): voi
  *  roll finally leaned, and "ally-adjacent" is a standing ally of the attacker who can act, within
  *  one cell of the target on a board and anywhere at all without one. "ally-adjacent-no-disadvantage"
  *  (Capability API 1.126) also needs the roll's final mode not to be disadvantage. "target-hurt"
- *  (Capability API 1.393) is a target below its most health: Colossus Slayer.
+ *  (Capability API 1.393) is a target below its most health: Colossus Slayer. "two-allies-adjacent"
+ *  (Capability API 1.918) needs two such allies at once: 2e's Pack Attack.
  *
  *  `oncePer` "own-turn" (Capability API 1.393) fires only on its holder's own turn, once in it:
  *  "once on each of your turns" (Divine Strike), never on an opportunity attack between. */
@@ -6408,6 +6409,8 @@ const riderCoreShape = {
         "advantage",
         "ally-adjacent",
         "ally-adjacent-no-disadvantage",
+        // Two such allies at once (1.918).
+        "two-allies-adjacent",
         "target-hurt",
         // A target surprised, or one that has not yet taken a turn in the fight (1.544).
         "target-surprised",
@@ -6415,7 +6418,7 @@ const riderCoreShape = {
       ]),
     )
     .min(1)
-    .max(6)
+    .max(7)
     .optional(),
   /** Only on a target holding one of these conditions, a flank's included (Capability API 1.885): Sneak
    *  Attack on somebody off-guard. */
@@ -15570,6 +15573,10 @@ const combatConditionSchema = z
     /** Its holder needs no `flatCheck` to reach somebody for these conditions of theirs (Capability API 1.918): 2e's
      *  See the Unseen, against the invisible. */
     seesPast: uniqueIds(8).optional(),
+    /** A blow its holder takes under it harms what they held against it too (Capability API 1.918): the first item
+     *  of `category` in their hands loses as much health as they did, out of the item stat `health`. At half of that
+     *  or less it breaks, and its holder takes on `breaks` for the rest of the fight. 2e's Shield Block. */
+    wearsItem: z.object({ category: sheetId, health: sheetId, breaks: sheetId }).strict().optional(),
     /** Cover its holder has counts one degree better (Capability API 1.918): lesser cover as half, half as three
      *  quarters. It gives none where there is none, and what puts it on is shown greyed while its user has no
      *  cover from anybody on the other side: 2e's Take Cover. */
@@ -23378,6 +23385,12 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         }
       });
       // Taken off at will (1.622) on a budget the ruleset has.
+      if (entry.wearsItem) {
+        if (!combat.conditions?.some((one) => one.condition === entry.wearsItem!.breaks))
+          issue([...path, "wearsItem", "breaks"], `"${entry.wearsItem.breaks}" has no entry in combat.conditions`);
+        if (!def.items?.stats?.some((one) => one.id === entry.wearsItem!.health))
+          issue([...path, "wearsItem", "health"], `Unknown item stat "${entry.wearsItem.health}"`);
+      }
       const endable = entry.endable;
       if (endable && "budget" in endable && !combat.economy.budgets.some((one) => one.id === endable.budget))
         issue([...path, "endable", "budget"], `Unknown budget "${endable.budget}"`);

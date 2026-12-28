@@ -80,6 +80,7 @@ import {
   spendRulesetShots,
   rulesetShotsAvailable,
   rulesetStoredNow,
+  rulesetDroppedItems,
 } from "./ammo.js";
 import { parseRulesetCombatDice, rollRulesetDice, rulesetCombatRoller, sumOf } from "./dice.js";
 import { blocksSight, elevationAt } from "../tactical-combat/math.js";
@@ -17281,13 +17282,51 @@ function grantBudgets(ctx: RulesetCombatContext, actor: RulesetCombatant, action
   }
 }
 
+/** What a blow does to the item held against it (1.918): as much harm as its holder took, breaking it at half its
+ *  health or less. */
+function harmHeldItem(
+  ctx: RulesetCombatContext,
+  holder: RulesetCombatant,
+  rule: { category: string; health: string; breaks: string },
+  amount: number,
+): void {
+  const dropped = rulesetDroppedItems(holder);
+  const items = holder.sheet?.items ?? [];
+  const index = items.findIndex(
+    (one, at) => one.worn !== false && one.item.category === rule.category && !dropped.has(at),
+  );
+  const stat = items[index]?.item.stats?.[rule.health];
+  const most = typeof stat === "number" ? stat : 0;
+  if (index < 0 || most <= 0) return;
+  const before = holder.itemHarm?.[index] ?? 0;
+  const lost = Math.min(most, before + amount);
+  if (lost <= before) return;
+  holder.itemHarm = { ...holder.itemHarm, [index]: lost };
+  const breaks = lost * 2 >= most && before * 2 < most;
+  ctx.events.push({
+    type: "itemHarmed",
+    actorId: holder.id,
+    item: items[index]!.name ?? rule.category,
+    amount: lost - before,
+    health: most - lost,
+    ...(breaks ? { broken: true as const } : {}),
+  });
+  if (breaks) applyConditionId(ctx, holder, rule.breaks, { condition: rule.breaks, duration: "instant" });
+}
+
 /** Whether an ally of this one could help with a blow at that target: standing, able to act, and,
  *  on a board, within one cell of the target. Without a board there is no distance to read, so any
  *  ally still on their feet is beside them as far as the fight is concerned. */
-function allyAdjacent(ctx: RulesetCombatContext, actor: RulesetCombatant, target: RulesetCombatant): boolean {
+function allyAdjacent(
+  ctx: RulesetCombatContext,
+  actor: RulesetCombatant,
+  target: RulesetCombatant,
+  /** How many of them it takes (1.918). */
+  least = 1,
+): boolean {
   const at = rulesetPositionOf(target);
   const positioned = !!ctx.state.board?.grid && !!at;
-  return ctx.state.combatants.some((combatant) => {
+  const beside = ctx.state.combatants.filter((combatant) => {
     if (combatant.id === actor.id || combatant.side !== actor.side) return false;
     if (!rulesetCombatStanding(combatant)) return false;
     if (rulesetCombatEffects(ctx.definition, ctx.combat, combatant, ctx.state).has("cannot-act")) return false;
@@ -17295,6 +17334,7 @@ function allyAdjacent(ctx: RulesetCombatContext, actor: RulesetCombatant, target
     // Beside any cell the target fills (1.194).
     return !!rulesetPositionOf(combatant) && rulesetGap(combatant, target) <= 1;
   });
+  return beside.length >= least;
 }
 
 /**
@@ -17336,7 +17376,7 @@ function firingRider(
               ? rulesetTargetMoment(ctx.state, target, "surprised")
               : when === "target-not-yet-acted"
                 ? rulesetTargetMoment(ctx.state, target, "not-yet-acted")
-                : allyAdjacent(ctx, actor, target) &&
+                : allyAdjacent(ctx, actor, target, when === "two-allies-adjacent" ? 2 : 1) &&
                   (when !== "ally-adjacent-no-disadvantage" || mode !== "disadvantage"),
       )
     ) {
@@ -21035,6 +21075,10 @@ function resolveActionBodyIn(
         const previous = Math.floor(total);
         total += Math.max(0, part.amount) * times;
         landNow({ ...part, amount: Math.floor(total) - previous });
+      }
+      for (const { condition } of takenModifiers.filter((one) => reaching.includes(one))) {
+        const wears = ctx.combat.conditions?.find((rule) => rule.condition === condition)?.wearsItem;
+        if (wears && dealt > 0) harmHeldItem(ctx, target, wears, dealt);
       }
       for (const { holder, entry } of spentOnUse) {
         if (holder.tracked.some((one) => one.condition === entry.condition)) endEntry(ctx, holder, entry, "spent");

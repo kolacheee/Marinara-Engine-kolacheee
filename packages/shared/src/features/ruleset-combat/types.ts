@@ -471,6 +471,7 @@ export interface RulesetCombatRider {
     | "advantage"
     | "ally-adjacent"
     | "ally-adjacent-no-disadvantage"
+    | "two-allies-adjacent"
     | "target-hurt"
     | "target-surprised"
     | "target-not-yet-acted"
@@ -2698,6 +2699,8 @@ export interface RulesetCombatant {
   /** Ammunition spent as it struck (1.657), the share of it that comes back after a won fight as
    *  the plain stack of its tag at this place in `sheet.items`. */
   recoverableInto?: Record<string, number>;
+  /** Health items lost this fight to blows they were held against (1.918), by their place on the sheet. */
+  itemHarm?: Record<string, number>;
   /** What each weapon has taken off its damage rolls for good (1.551), corroded, keyed as the rest
    *  are: as the fight began and since. */
   corroded?: Record<string, number>;
@@ -4576,6 +4579,8 @@ export type RulesetCombatEvent =
   | { type: "deathBurst"; actorId: string; label: string }
   /** Its low-health roll as its turn starts (1.543): Berserk's d6. */
   | { type: "turnRoll"; actorId: string; roll: number; atLeast: number; conditions: string[] }
+  /** An item harmed by the blow it was held against (1.918): the health it has left, and whether that broke it. */
+  | { type: "itemHarmed"; actorId: string; item: string; amount: number; health: number; broken?: true }
   /** A weapon corroded on hitting it (1.551): `penalty` off its damage now, gone when `destroyed`;
    *  with `ammunition`, the shot is destroyed. */
   | {

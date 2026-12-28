@@ -5583,6 +5583,8 @@
   "game.combat.ruleset.event.injury": "{{table}} for {{target}} ({{rolls}}{{bonus}} = {{total}}): {{label}}.",
   "game.combat.ruleset.event.injuryText": "{{table}} for {{target}} ({{rolls}}{{bonus}} = {{total}}): {{label}}. {{text}}",
   "game.combat.ruleset.event.inside": "{{target}} is pulled inside {{holder}}.",
+  "game.combat.ruleset.event.itemBroken": "{{actor}}'s {{item}} takes {{amount}} damage and breaks, with {{health}} Hit Points left.",
+  "game.combat.ruleset.event.itemHarmed": "{{actor}}'s {{item}} takes {{amount}} damage and has {{health}} Hit Points left.",
   "game.combat.ruleset.event.itemsMade": "{{actor}} makes {{count}} {{label}}.",
   "game.combat.ruleset.event.itemSpent": "{{actor}}'s {{label}} is used up.",
   "game.combat.ruleset.event.itemsVanished": "{{count}} {{label}} made by {{actor}} vanishes.",

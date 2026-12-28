@@ -1981,6 +1981,13 @@ export function rulesetCombatEventLine(
         cost: names.distance(event.cost),
         left: names.distance(event.left),
       });
+    case "itemHarmed":
+      return key(event.broken ? "itemBroken" : "itemHarmed", {
+        actor: names.combatant(event.actorId),
+        item: event.item,
+        amount: event.amount,
+        health: event.health,
+      });
     case "rolledAgain":
       return key("rolledAgain", {
         actor: names.combatant(event.actorId),
