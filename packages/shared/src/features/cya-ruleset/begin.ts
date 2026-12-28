@@ -39,6 +39,8 @@ export interface CyaRulesetFoe {
 /** What a name says they hold, else the name itself. */
 const carried = (name: string) => /\s(?:with|carrying|holding|swinging|wielding)\s+(.+)$/iu.exec(name)?.[1] ?? name;
 
+/** How many things somebody with the story's weapon knows to do, at least where the ruleset has as many. */
+const ARMED_MOVES = 5;
 /** A person of the ruleset with the weapons the story gives them, in place of the ones their kind usually has: a "guard" in
  *  a Chicago of 1998 stood behind a sword and a shield (Sonnet GURPS playtest, 2026-12-26). What they do without a weapon
  *  stays. */
@@ -106,13 +108,23 @@ export function cyaArmedFoe(
       weight: 1,
       ...(bare.kind ? { kind: bare.kind } : {}),
     });
+  // With one weapon in place of its own three, a "hatchet man" did the same two things all fight (Sonnet Call of Cthulhu
+  // playtest, 2026-12-28): what other people of the ruleset do without a weapon, anybody can do.
+  const kept = foe.moves.filter((move) => move.damage === undefined);
+  for (const move of cya.foes.grades.flatMap((one) => (one.mind === "person" ? one.moves : []))) {
+    if (moves.length + kept.length >= ARMED_MOVES) break;
+    const def = cya.actions.find((one) => one.id === move.action);
+    if (!def || def.has || def.cost || move.damage !== undefined || move.inPhase !== undefined) continue;
+    if (kept.some((one) => one.action === move.action)) continue;
+    kept.push({ ...move, weight: 1 });
+  }
   return {
     ...foe,
     numbers: {
       ...foe.numbers,
       ...Object.fromEntries(moves.map((move) => [move.skill, foe.numbers[move.skill] ?? best])),
     },
-    moves: [...moves, ...foe.moves.filter((move) => move.damage === undefined)],
+    moves: [...moves, ...kept],
   };
 }
 

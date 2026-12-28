@@ -536,6 +536,10 @@ const under = (): Doc => ({
     ],
   );
   assert.equal(armed.numbers.shoot, 40, "as good with it as with what they usually have");
+  // What other people do without a weapon, somebody armed by the story knows too; claws and spells are nobody else's.
+  const other = { ...thug!, id: "scout", moves: [{ action: "move", label: "Slips away" }] } as never;
+  const wider = { ...cya, foes: { ...cya.foes, grades: [...cya.foes.grades, other] } };
+  assert.ok(cyaArmedFoe(wider, fighters, thug!, ["knife"]).moves.some((move) => move.label === "Slips away"));
   assert.equal(cyaArmedFoe(cya, fighters, thug!, ["a bad mood"]), thug);
   assert.equal(
     cyaArmedFoe(cya, fighters, thug!, undefined, "Man with a hunting knife").moves[0]!.label,
