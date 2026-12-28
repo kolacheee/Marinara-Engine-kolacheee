@@ -607,8 +607,11 @@ export function rulesetCombatEventLine(
         ? key("defended", {
             target: names.combatant(event.targetId),
             label: event.answer.label,
-            rolls: event.answer.rolls.join(", ") || t("game.combat.ruleset.log.noDice"),
-            successes: event.answer.successes,
+            roll: t("game.combat.ruleset.roll.poolPlain", {
+              count: event.answer.successes,
+              dice: t("game.combat.ruleset.roll.dice", { count: event.answer.rolls.length }),
+              rolls: event.answer.rolls.join(", ") || t("game.combat.ruleset.log.noDice"),
+            }),
           })
         : "";
       return [line, answer, why].filter(Boolean).join(" ");
@@ -1824,7 +1827,10 @@ export function rulesetCombatEventLine(
     case "declares": {
       const actor = names.combatant(event.actorId);
       if (event.parts.length === 0) return key("declaresNothing", { actor });
-      return key("declares", { actor, plan: rulesetDeclaredText(event.parts, names.combatant) });
+      const plan = rulesetDeclaredText(event.parts, names.combatant);
+      return event.condition
+        ? key("declaresTaken", { actor, plan, condition: names.condition(event.condition) })
+        : key("declares", { actor, plan });
     }
     case "declaredLost":
       return event.targetId

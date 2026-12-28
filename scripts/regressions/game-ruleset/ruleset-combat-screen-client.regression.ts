@@ -1355,6 +1355,10 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
         conditions: [],
       }),
     ],
+    [
+      "declaresTaken",
+      say({ type: "declares", actorId: "brenna", parts: [{ label: "dodge", targetIds: [] }], condition: "berserk" }),
+    ],
     ["declares", say({ type: "declares", actorId: "brenna", parts: [{ label: "dodge", targetIds: [] }] })],
     ["declaredGone", say({ type: "declaredLost", actorId: "brenna", label: "Claw", targetId: "lurker" })],
     ["declaredLost", say({ type: "declaredLost", actorId: "brenna", label: "Claw" })],

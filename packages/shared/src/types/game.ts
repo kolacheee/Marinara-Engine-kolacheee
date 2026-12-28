@@ -832,6 +832,8 @@ export interface Combatant extends CombatAttackTraits, RulesetEncounterBlueprint
   foeKind?: import("./combat-encounter.js").CombatFoeKind;
   /** The creature they are drawn as for now: a ruleset's war form, a druid's wild shape. */
   drawnAs?: string;
+  /** An opponent's main attack by name, for its figure to hold: "Fire axe", or claws for empty hands. */
+  wields?: string;
   /** A Classic Marinara fighter (Marinara's own classes): what the screen shows of it. */
   marinara?: import("../features/marinara-combat.js").MarinaraCombatantView;
 }

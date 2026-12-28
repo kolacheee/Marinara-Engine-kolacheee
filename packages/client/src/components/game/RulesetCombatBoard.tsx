@@ -67,7 +67,7 @@ import {
   type RulesetMenuStep,
 } from "../../lib/ruleset-combat-menu";
 import { boardCellArt, boardSliceStyle, useBoardArt } from "../../lib/board-art";
-import { inForm } from "../../lib/drawn-as";
+import { inForm, withWeapon } from "../../lib/drawn-as";
 import { CreatureArtFigure, foeFigure, useCreatureFacings, useCreaturePacks } from "./CreatureArt";
 import { ArtIcon } from "./ArtIcon";
 import {
@@ -705,7 +705,11 @@ export function RulesetCombatBoard({
                     ally: !art && !one.creature && resolveSprite(sprites.get(one.id)).kind !== "url",
                     seat: allies3d++,
                   }
-                : { creature: art?.creature.id ?? null, size: art?.creature.size ?? null, ...telling(one.name) }),
+                : {
+                    creature: art?.creature.id ?? null,
+                    size: art?.creature.size ?? null,
+                    ...withWeapon(telling(one.name), one.wields),
+                  }),
             },
             down: !!(one.defeated || one.down) && !one.surrendered,
             surrendered: !!one.surrendered,

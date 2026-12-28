@@ -1,5 +1,6 @@
 // A party member's 3D figure wears what their card says (packages/client/src/lib/figure-look.ts).
 import assert from "node:assert/strict";
+import { withWeapon } from "../../../packages/client/src/lib/drawn-as.js";
 import { equippedWeapon } from "../../../packages/client/src/lib/equipped-weapon.js";
 import { figureLook, figureLookQuery } from "../../../packages/client/src/lib/figure-look.js";
 import {
@@ -342,4 +343,15 @@ assert.equal(foeLook("Odo", [], "tall neat man in a grey coat, linen cloth in ha
 const liesl = figureLook("a woman, 59 years old, gaunt and aged by illness, a long grey plait");
 assert.deepEqual([liesl.hair, liesl.old, liesl.build], ["plait", true, "slim"]);
 assert.equal(figureLook("a man, a brass hourglass at the belt").build, undefined);
+// What a foe fights with is in its hand, claws are not, and a weapon the story told of stays (V20 playtest, 2026-12-28).
+assert.equal(withWeapon({}, "Wolf claws").look?.arm, "none");
+assert.equal(withWeapon({}, "Fire axe").look?.arm, "axe");
+assert.equal(withWeapon({ look: { arm: "bat" } }, "Knife").look?.arm, "bat");
+assert.deepEqual(figureLook("a shaved-headed kid in a red Bulls jersey"), {
+  hair: "none",
+  top: "tee",
+  topColor: "#b03a34",
+});
+assert.equal(figureLook("a man from New Jersey").top, undefined);
+
 console.log("figure-look: ok");

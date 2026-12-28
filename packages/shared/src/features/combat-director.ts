@@ -217,6 +217,8 @@ export interface DirectedRulesetCombatant {
   creature?: { catalogId: string; entryId: string };
   /** The creature they are drawn as for now (1.905): a war form, a wild shape. */
   drawnAs?: string;
+  /** An opponent's main attack by name, for its figure to hold: "Fire axe", or claws for empty hands. */
+  wields?: string;
   initiative: number;
   health: { value: number; max: number; temp: number };
   /** What an attack is rolled against. Sent for both sides: every option's forecast already carries

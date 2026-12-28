@@ -3472,6 +3472,9 @@ export function syncRulesetCombatants(definition: RulesetDefinition, state: Comb
     const as = rulesetDrawnAs(definition, combatant);
     if (as) unit.drawnAs = as;
     else delete unit.drawnAs;
+    const wields = rulesetWields(combatant);
+    if (wields) unit.wields = wields;
+    else delete unit.wields;
     const shown = conditionsOf(definition, combatant).filter((condition) => !condition.trait);
     unit.statusEffects = shown.map((condition) => ({
       name: rulesetConditionSaid(condition),
@@ -3531,6 +3534,21 @@ function conditionHelps(definition: RulesetDefinition, combatant: RulesetCombata
     !entry.behavior &&
     moves.every((one) => HELPS_MORE.test(one.to) && (one.flat ?? 0) > 0)
   );
+}
+
+/** What an opponent's figure holds: the weapon the story gave it, else its most harmful attack, by name. A Gangrel with
+ *  claws stood there with a stick (Sonnet V20 playtest, 2026-12-28). */
+export function rulesetWields(combatant: RulesetCombatant): string | undefined {
+  if (combatant.side !== "enemy") return undefined;
+  const told = combatant.actions.find((one) => one.told);
+  if (told) return told.label;
+  let best: { label: string; harm: number } | undefined;
+  for (const { label, damage, free, bare, inPhase } of combatant.actions) {
+    if (!damage || free || bare || inPhase) continue;
+    const harm = (damage.count * (damage.sides + 1)) / 2 + damage.flat;
+    if (!best || harm > best.harm) best = { label, harm };
+  }
+  return best?.label;
 }
 
 /** The creature somebody is drawn as for now: the form they took, what a condition of theirs says (1.905), or a stat
@@ -3732,6 +3750,7 @@ function projectCombatant(
     side: combatant.side,
     ...(combatant.creature ? { creature: { ...combatant.creature } } : {}),
     ...((as) => (as ? { drawnAs: as } : {}))(rulesetDrawnAs(definition, combatant)),
+    ...((held) => (held ? { wields: held } : {}))(rulesetWields(combatant)),
     initiative: combatant.initiative,
     health,
     // What an attack is rolled against now, with what its conditions add (a Shield's +5), what a
@@ -11896,13 +11915,14 @@ function declareTurn(
   actorId: string,
   choices: RulesetCombatChoice[],
   parts: RulesetDeclaredPart[],
+  condition?: string,
 ): void {
   const declares = fight.declares!;
   declares.made[actorId] = { choices, parts };
   declares.waiting = declares.waiting.filter((id) => id !== actorId);
   delete declares.so;
   // A copy: the plan is taken off part by part as it is played, and the log keeps what was said.
-  record(fight, [{ type: "declares", actorId, parts: [...parts] }]);
+  record(fight, [{ type: "declares", actorId, parts: [...parts], ...(condition ? { condition } : {}) }]);
 }
 
 /**
@@ -11944,10 +11964,11 @@ export function rulesetDeclareTurns(
     if (controller === "gm") {
       if (state.window || openRulesetWindow(definition, state, { ...fight, encounter: preview }, actorId)) return;
     }
+    const takenBy = rulesetTakenOverBy(definition, combatant);
     const ranked = pickRulesetRanked(definition, state, preview, actorId);
     const choice = ranked?.candidate.action.choice;
     if (!ranked || !choice || ranked.candidate.action.option.kind === "end-turn") {
-      if (declares.so) declareTurn(fight, actorId, declares.so.choices, declares.so.parts);
+      if (declares.so) declareTurn(fight, actorId, declares.so.choices, declares.so.parts, takenBy);
       else declares.waiting.shift();
       continue;
     }
@@ -11960,7 +11981,7 @@ export function rulesetDeclareTurns(
     const actor = rulesetCombatant(tried.state, actorId);
     const refused = tried.events.some((event) => event.type === "refused");
     const free = combatant.actions.find((one) => one.id === choice.optionId)?.free;
-    if (refused || !actor || !free || choices.length >= 4) declareTurn(fight, actorId, choices, parts);
+    if (refused || !actor || !free || choices.length >= 4) declareTurn(fight, actorId, choices, parts, takenBy);
     else declares.so = { choices, parts, actor };
   }
   // Whoever declared nothing but a defense has it up from here on, not from their own turn: a declared Dodge threw no

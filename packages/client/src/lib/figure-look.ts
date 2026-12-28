@@ -145,6 +145,7 @@ const SKIN: ReadonlyArray<readonly [RegExp, string]> = [
 const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\bhood(?:ie|ed sweatshirt)\b/, "hoodie"],
   [/\bflannel\b/, "flannel"],
+  [/(?<!\bnew )\bjersey\b(?! (?:dress|skirt|city))/, "tee"],
   [/\bthree[- ]piece\b/, "threepiece"],
   [/\b(?:rain ?coat|slicker|mackintosh|oilskins?(?! cloak))\b/, "raincoat"],
   [/\btrench ?coat\b/, "trench"],
@@ -270,7 +271,7 @@ const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
   // [words, style, the style on a man when it is another]
   [/\bbalding\b|\breceding (?:hair|hairline)\b|\bbald (?:spot|patch|crown)\b/, "bald"],
   [
-    /\b(?:bald|shave[dn] (?:head|scalp|pate|skull)|(?:head|scalp) (?:is )?(?:clean-)?shave[dn]|(?:clean-)?shaven-headed|(?<!clean-|clean )shaven|hairless)\b(?! (?:face|chin|jaw|cheeks))/,
+    /\b(?:bald|shave[dn] (?:head|scalp|pate|skull)|(?:head|scalp) (?:is )?(?:clean-)?shave[dn]|(?:clean-)?shave[dn]-headed|nosferatu|(?<!clean-|clean )shaven|hairless)\b(?! (?:face|chin|jaw|cheeks))/,
     "none", // a bare head; "bald" keeps the ring of hair
   ],
   [/\b(?:cropped|shorn) head\b/, "crop"],
@@ -492,7 +493,7 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
 
   const hairClauses = clauses.filter(
     (clause) =>
-      /\b(?:hair|haired|bald\w*|braids?|plaits?|curls|pony ?tail|bun|bob|afro|mohawk(?:ed)?|buzz ?cut|undercut|(?<!clean-|clean )shave[dn](?! (?:face|chin|jaw|cheeks))|topknot|(?:cropped|shorn) head|(?:finger|marcel)[- ]?wave[sd]?|blonde?|brunette|redhead)\b/.test(
+      /\b(?:hair|haired|bald\w*|nosferatu|braids?|plaits?|curls|pony ?tail|bun|bob|afro|mohawk(?:ed)?|buzz ?cut|undercut|(?<!clean-|clean )shave[dn](?! (?:face|chin|jaw|cheeks))|topknot|(?:cropped|shorn) head|(?:finger|marcel)[- ]?wave[sd]?|blonde?|brunette|redhead)\b/.test(
         clause,
       ) || DREADS.test(clause),
   );

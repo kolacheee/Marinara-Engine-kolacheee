@@ -3964,8 +3964,9 @@ export type RulesetCombatEvent =
   | { type: "tookAim"; actorId: string; targetId: string; sourceId: string; label: string }
   /** Gave up this round's action to defend (1.895), attacked before their turn. */
   | { type: "aborted"; actorId: string; sourceId: string; label: string }
-  /** What somebody will do this round, said before anybody acts (1.896). Empty `parts`: nothing. */
-  | { type: "declares"; actorId: string; parts: RulesetDeclaredPart[] }
+  /** What somebody will do this round, said before anybody acts (1.896). Empty `parts`: nothing. `condition`: what
+   *  chose it for them (1.898). */
+  | { type: "declares"; actorId: string; parts: RulesetDeclaredPart[]; condition?: string }
   /** What they declared (1.896) can no longer be done, so they choose again; or a `condition` that took them over
    *  (1.898) drops it. */
   | { type: "declaredLost"; actorId: string; label: string; targetId?: string; condition?: string }

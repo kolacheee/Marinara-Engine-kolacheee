@@ -116,6 +116,7 @@ export const combatDirectorDirectedCombatantFieldsSchema = z.object({
   movementMode: z.enum(["walk", "fly", "teleport"]).optional().catch(undefined),
   foeKind: z.enum(["person", "creature"]).optional().catch(undefined),
   drawnAs: z.string().max(200).optional().catch(undefined),
+  wields: z.string().max(200).optional().catch(undefined),
   // Classic Marinara (combat overhaul): what the fight's setup said of a foe (a bestiary family, a
   // tier), or on a saved unit what its screen shows. Read only by a game with Classic Marinara classes.
   marinara: z

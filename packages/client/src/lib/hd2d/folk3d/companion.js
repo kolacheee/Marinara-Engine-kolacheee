@@ -249,7 +249,7 @@ export function dressed(kit, L, make, me) {
   // ...and, told with a weapon and no clothes, not one who goes about in a gown or robes
   let base = null,
     second = null;
-  const fights = L.arm && L.arm !== "staff" && !L.top,
+  const fights = L.arm && L.arm !== "staff" && L.arm !== "none" && !L.top,
     // a man of the town told in no clothes goes in trousers: a miller in a long gown was taken for a woman
     plainly = L.folk && L.fem === false && !L.top && !L.bottom && kit !== "wuxia_xianxia";
   for (let i = 0; i < 24 && !base; i++) {
@@ -350,6 +350,12 @@ export function dressed(kit, L, make, me) {
     R.parts.some((x) => /^extra:(orb)?staff$/.test(x));
   if (staffed) R = { ...R, parts: R.parts.filter((x) => !/^extra:(orb)?staff$/.test(x)) };
   const held = staffed && ARMOURED.has(top) ? "sword" : L.arm;
+  // fights with claws or fists: nothing in the hands (lib/drawn-as.ts)
+  if (held === "none")
+    R = {
+      ...R,
+      parts: R.parts.filter((x) => !x.startsWith("extra:") || !(GEAR.arms.includes(x.slice(6)) || GEAR.hands.includes(x.slice(6)))),
+    };
   if (GEAR.arms.includes(held)) {
     const arm = held === "sword" && kit === "wuxia_xianxia" ? "jian" : held;
     R = {

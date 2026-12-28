@@ -640,14 +640,14 @@ const STATUS_EFFECT_EMOJI_RULES: Array<{ pattern: RegExp; emoji: string }> = [
   { pattern: /curse|weaken|blind|fear/i, emoji: "💀" },
 ];
 
-/** An effect no picture stands for goes by its name: "💥99" told nobody of a war form (Sonnet Werewolf playtest,
+/** An effect no picture stands for goes by its name: "💥99" told nobody of a war form, nor "💨19" of fed blood (Sonnet Werewolf playtest,
  *  2026-12-27). */
 const statusEffectNamed = (effect: NonNullable<Combatant["statusEffects"]>[number]) =>
-  effect.stat === "hp" && !STATUS_EFFECT_EMOJI_RULES.some((rule) => rule.pattern.test(effect.name));
+  !STATUS_EFFECT_EMOJI_RULES.some((rule) => rule.pattern.test(effect.name));
 
 /** Whether the turns left are worth a number: not for what lasts the whole fight, or until something ends it. */
 const turnsCounted = (effect: NonNullable<Combatant["statusEffects"]>[number]) =>
-  effect.turnsLeft > 0 && effect.turnsLeft < 20;
+  effect.turnsLeft > 0 && effect.turnsLeft <= 10;
 
 function getStatusEffectEmoji(effect: NonNullable<Combatant["statusEffects"]>[number]): string {
   for (const rule of STATUS_EFFECT_EMOJI_RULES) {
@@ -1670,6 +1670,7 @@ export function GameCombatUI({
               spellSlots: u.spellSlots ?? p.spellSlots,
               statusEffects: u.statusEffects,
               drawnAs: u.drawnAs,
+              wields: u.wields,
               elementAura: u.elementAura,
               element: u.element,
               tactics: u.tactics,
@@ -1690,6 +1691,7 @@ export function GameCombatUI({
               spellSlots: u.spellSlots ?? e.spellSlots,
               statusEffects: u.statusEffects,
               drawnAs: u.drawnAs,
+              wields: u.wields,
               elementAura: u.elementAura,
               element: u.element,
               tactics: u.tactics,
@@ -2830,7 +2832,7 @@ function StageFighter({
           {combatant.marinara?.yielded && !isKo && <em>{localizeUi("game.combat.marinara.yielded")}</em>}
         </div>
       )}
-      {((combatant.statusEffects?.length ?? 0) > 0 || combatant.elementAura) && (
+      {!isKo && ((combatant.statusEffects?.length ?? 0) > 0 || combatant.elementAura) && (
         <div className="gm-badges">
           {combatant.elementAura && (
             <span
@@ -2861,7 +2863,7 @@ function StageFighter({
               ) : (
                 <span aria-hidden="true">{getStatusEffectEmoji(effect)}</span>
               )}
-              {turnsCounted(effect) ? <span className="ml-1">{effect.turnsLeft}</span> : null}
+              {turnsCounted(effect) ? effect.turnsLeft : null}
             </span>
           ))}
         </div>
