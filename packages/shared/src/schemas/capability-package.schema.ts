@@ -1952,7 +1952,8 @@ const capabilityPackageManifestBaseSchema = z
 // 1.912: `combat.initiative.last` (whoever holds a weapon with one of these tags acts after everybody else).
 // 1.913: `combat.attackRoll.multipleAttack.against` (smaller penalties against a marked target) and `combat.conditions[].flatEnds` (a bare roll ends it).
 // 1.914: `combat.opportunity.also` (spells and shots made within somebody's reach draw their strike too).
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 914 } as const);
+// 1.915: a builder catalog step's `except` (what earlier steps picked is not offered again).
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 915 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

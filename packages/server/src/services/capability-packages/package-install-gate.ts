@@ -9201,6 +9201,13 @@ function capabilityPackageInstallIssueFor(
     return 'A ruleset whose skills grow by use ("improves") or whose rest sets a track to another one ("as") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
   const combat908 = plainRecord(plainRecord(ruleset)?.combat);
+  const steps915 = plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.builder)?.steps;
+  if (
+    !declaresApi(915) &&
+    Array.isArray(steps915) &&
+    steps915.some((step) => plainRecord(step)?.kind === "catalog" && plainRecord(step)?.except !== undefined)
+  )
+    return "A ruleset with a guided-builder step that leaves out what earlier steps picked (steps[].except) requires schemaVersion 2 and capabilityApi 1.915 or newer";
   if (!declaresApi(914) && plainRecord(combat908?.opportunity)?.also !== undefined)
     return "A ruleset whose spells or shots draw a strike (combat.opportunity.also) requires schemaVersion 2 and capabilityApi 1.914 or newer";
   if (

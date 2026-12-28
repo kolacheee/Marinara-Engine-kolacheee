@@ -639,6 +639,12 @@ function builderOptions(
     return read.length > 0 ? Math.max(...read) : limit;
   };
   const parentPicks = step.within ? rulesetBuilderPicks(definition, step.within.step, state, catalogs, build) : null;
+  // What one of these earlier steps picked is not offered a second time (1.915).
+  const taken = new Set(
+    (step.except ?? []).flatMap((id) =>
+      rulesetBuilderPicks(definition, id, state, catalogs, build).map((picked) => picked.id),
+    ),
+  );
   // An entry of an `exclusive` group is judged on the sheet without the step's picks of that group
   // (1.100): picking it drops them, so what they gave cannot be what lets it be picked (a feat in place of
   // an ability score improvement, judged on the scores without that improvement). Worked out once per
@@ -656,7 +662,7 @@ function builderOptions(
   };
   return entries.filter((entry) => {
     // A variant is used through its parent's row, never picked on its own (1.769).
-    if (entry.variantOf !== undefined) return false;
+    if (entry.variantOf !== undefined || taken.has(entry.id)) return false;
     // A list matches any of its values (1.731).
     for (const [filterId, value] of Object.entries(step.filters ?? {})) {
       if (![value].flat().some((one) => filterHas(entry, filterId, one))) return false;

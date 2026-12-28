@@ -2074,6 +2074,9 @@ const builderStepSchema = z.discriminatedUnion("kind", [
       /** Only entries whose number `filter` is at most `value`, read off the sheet as it stands (features
        *  up to the character's level; Capability API 1.87). An entry without the filter is offered. */
       upTo: rulesetBuilderUpToSchema.optional(),
+      /** Entries picked at one of these earlier steps on the same catalog are not offered again (Capability API
+       *  1.915): a wizard's spellbook, filled a few spells at a time. */
+      except: z.array(sheetId).min(1).max(12).optional(),
       /** How many entries the step asks for and at most takes, read off the sheet as it stands, in
        *  place of `min` and never above `max` (spells known at the character's level; Capability API
        *  1.90). Picks past it are kept but count for nothing. */
@@ -2337,6 +2340,7 @@ export type RulesetBuilderStep =
         cost?: number | { filter: string };
         reads?: { before: string };
         takesAll?: true;
+        except?: string[];
       })
   | (BuilderStepBase & {
       kind: "fields";
@@ -21016,6 +21020,10 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
             issue([...path, "within", "filter"], `No text or tags filter "${step.within.filter}"`);
           }
         }
+        step.except?.forEach((id, exceptIndex) => {
+          if (catalogSteps.get(id) !== step.catalog)
+            issue([...path, "except", exceptIndex], `No step "${id}" on the same catalog before this one`);
+        });
         catalogSteps.set(step.id, step.catalog);
       } else if (step.kind === "fields") {
         step.fields.forEach((id, fieldIndex) => {
