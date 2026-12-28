@@ -2011,7 +2011,7 @@ function GameSetupWizardInner({
       if (stored.hasInput !== false)
         setImportedSetupNotice(
           localizeUi("ui.game.gamesetupwizard.draftRestored", {
-            defaultValue: "Your choices from before the reload are back.",
+            defaultValue: "Your unfinished setup has been restored.",
           }),
         );
     } catch {

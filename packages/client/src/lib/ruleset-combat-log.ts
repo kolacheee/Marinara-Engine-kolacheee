@@ -674,7 +674,12 @@ export function rulesetCombatEventLine(
         key(event.damageType ? "damage" : "damageUntyped", {
           target: names.combatant(event.targetId),
           amount: event.dealt,
-          type: event.damageType ?? "",
+          // as what it came to be: "bashing instead of lethal wounds" was followed by "takes 2 lethal" (Sonnet V20
+          // playtest, 2026-12-28)
+          type:
+            event.pool?.remappedFrom !== undefined && event.pool.kind
+              ? names.kind(event.pool.kind)
+              : (event.damageType ?? ""),
           health: event.health,
           maxHealth: event.maxHealth,
         }),

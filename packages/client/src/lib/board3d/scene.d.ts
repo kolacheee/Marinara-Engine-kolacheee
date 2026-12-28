@@ -109,6 +109,8 @@ export interface Board3dApi {
       kit?: string | null;
       /** The hour's light, out of doors. */
       light?: "dawn" | "day" | "dusk" | "night" | null;
+      /** The map is drawn in winter: open ground lies under snow. */
+      winter?: boolean;
     };
     /** The fight's weather (out of doors only): precipitation, haze, a duller or harsher sun. */
     weather?: { type: string; wind?: string; visibility?: string; exposure?: string } | null;

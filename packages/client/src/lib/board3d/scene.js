@@ -63,6 +63,7 @@ const LOOKS = {
   spaceship: { ground: () => extTex('space/deck'), groundTint: 0xc8ccd4, ruin: () => extTex('space/panel_steel'), rock: O('space/hull_b'), wall: O('space/hull_a'), water: 0x40c8e0, growth: 'console', side: O('space/hull_b'), indoor: true },
 };
 /** The green outdoor battlefields a wasteland setting draws as its own: dry, dead and cracked. */
+const WINTRY = new Set(['forest', 'plains', 'mountains']);
 const WASTE_AS = { ruins: 'wasteland', plains: 'wasteland', forest: 'wasteland', swamp: 'wasteland' };
 /** What stands on a cover square indoors and in town, by battlefield: light cover (the board's forest squares), heavy
  *  cover (its ruins) and what fills a square nothing passes (a solid one that is not a wall). hd2d model names. */
@@ -210,6 +211,8 @@ export async function mountBoard3d(host, opts = {}) {
     // Outdoors in a wasteland setting, a green battlefield is the setting's own wasteland (playtest 20: a salt-desert
     // scrap yard, laid out like ruins, drew as summer grass with trees, classical statues and columns).
     if (b.place?.family === 'wasteland' && !b.place?.dungeonSet && !b.place?.town && WASTE_AS[b.environment]) b = { ...b, environment: WASTE_AS[b.environment] };
+    // Woods and fields in winter lie under snow, though none need be falling.
+    const wintry = !!b.place?.winter && !b.place?.dungeonSet && WINTRY.has(b.environment); if (wintry) b = { ...b, environment: 'snow' };
     // the last board's meshes go with their geometry (materials stay: many are shared with the model caches, and freeing
     // those would recompile their programs on every update)
     if (built) { root.remove(built); built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); built.userData.packMats?.forEach((m) => m.dispose()); }
@@ -890,7 +893,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     const mood = MOOD[townKit === 'cyber' ? 'cyber' : moodKey] || MOOD.default; scene.background = new THREE.Color(mood.bg);
     if (grade) { grade.uniforms.lo.value.set(...mood.lo); grade.uniforms.hi.value.set(...mood.hi); }
     { const wt = !D && !look.indoor && b.weather?.exposure !== 'sheltered' ? b.weather?.type : null;
-      const kind = D?.lava ? 'embers' : D?.cave && D.liquidGlow ? 'motes' : wt === 'snow' || wt === 'blizzard' ? 'snow' : wt === 'sandstorm' ? 'dust' : mood.air, A2 = AIR[kind], n = opts.low || (b.open && ['snow', 'blizzard', 'sandstorm'].includes(wt)) ? 0 : Math.round(A2.n * (wt === 'blizzard' || wt === 'sandstorm' ? 3 : wt === 'snow' ? 2 : 1)), flakes = wt === 'snow' || wt === 'blizzard';
+      const kind = D?.lava ? 'embers' : D?.cave && D.liquidGlow ? 'motes' : wt === 'snow' || wt === 'blizzard' ? 'snow' : wt === 'sandstorm' ? 'dust' : wintry ? MOOD.default.air : mood.air, A2 = AIR[kind], n = opts.low || (b.open && ['snow', 'blizzard', 'sandstorm'].includes(wt)) ? 0 : Math.round(A2.n * (wt === 'blizzard' || wt === 'sandstorm' ? 3 : wt === 'snow' ? 2 : 1)), flakes = wt === 'snow' || wt === 'blizzard';
       if (n) { const pos = new Float32Array(n * 3), ph = new Float32Array(n), hx = W / 2 + 3, hy = H / 2 + 3, topZ = 3.5;
         for (let k = 0; k < n; k++) { pos[k * 3] = (Math.random() * 2 - 1) * hx; pos[k * 3 + 1] = (Math.random() * 2 - 1) * hy; pos[k * 3 + 2] = Math.random() * topZ; ph[k] = Math.random() * 6.3; }
         const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));

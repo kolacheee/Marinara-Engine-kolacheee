@@ -19916,7 +19916,7 @@
   "ui.game.gamesetupwizard.downloadAgentsToAddMapsIllustratorMusicDjLorebook": "Download agents to add maps, Illustrator, Music DJ, Lorebook Keeper, and other optional game features.",
   "ui.game.gamesetupwizard.draftingHierarchicalWorldMap": "Drafting hierarchical world map",
   "ui.game.gamesetupwizard.draftingMap": "Drafting Map…",
-  "ui.game.gamesetupwizard.draftRestored": "Your choices from before the reload are back.",
+  "ui.game.gamesetupwizard.draftRestored": "Your unfinished setup has been restored.",
   "ui.game.gamesetupwizard.draftWithAi": "Draft with AI",
   "ui.game.gamesetupwizard.editRatingGuidelines": "Edit rating guidelines",
   "ui.game.gamesetupwizard.enableAgentsDescription": "Choose which downloaded agents can help with this game.",

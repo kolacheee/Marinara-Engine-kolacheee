@@ -3988,4 +3988,33 @@ function drawn(...rows: string[]): TacticalGrid {
   ]);
 }
 
+// A wound of another kind than the weapon's is called what it became.
+{
+  const names = { combatant: (id: string) => id, kind: (id: string) => id } as never as Parameters<
+    typeof rulesetCombatEventLine
+  >[1];
+  const line = rulesetCombatEventLine(
+    {
+      type: "damage",
+      targetId: "rae",
+      sourceId: "guard",
+      damageType: "lethal",
+      rolls: [8, 2],
+      flat: 0,
+      amount: 2,
+      dealt: 2,
+      adjust: "none",
+      saved: false,
+      toTemp: 0,
+      health: 5,
+      maxHealth: 7,
+      critical: false,
+      pool: { target: 6, successes: 2, kind: "bashing", remappedFrom: "lethal" },
+    } as never,
+    names,
+    ((key: string, values: object) => `${key} ${JSON.stringify(values)}`) as never,
+  );
+  assert.match(`${line}`, /"type":"bashing"/);
+}
+
 console.log("ruleset-combat-screen-client regression passed");

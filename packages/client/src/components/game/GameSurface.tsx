@@ -31,6 +31,7 @@ import {
   worldSexSaid,
   toldFoesLeft,
   worldKitArtFamily,
+  worldDrawnSeason,
   worldSceneLike,
   type WorldElementSet,
   gameInventoryBags,
@@ -10091,6 +10092,10 @@ function GameSurfaceComponent({
           ? "mansion"
           : fightScene
       : fightScene;
+  // Out of doors the ground lies as the map shows it (Sonnet V20 playtest, 2026-12-28: told in the snow of 1999, fought
+  // on summer grass).
+  const boardWinter =
+    gameWorld !== null && gameTimeMeta?.day != null && worldDrawnSeason(gameWorld, gameTimeMeta.day) === "winter";
   const boardPlace = useMemo<BoardPlace>(
     () => ({
       dungeonSet: boardDungeonSet,
@@ -10099,8 +10104,9 @@ function GameSurfaceComponent({
       family: artFamily,
       kitId: gameKit?.id ?? null,
       light: boardLight,
+      winter: boardWinter,
     }),
-    [boardDungeonSet, keptDungeonMap?.style, boardInTown, artFamily, gameKit?.id, boardLight],
+    [boardDungeonSet, keptDungeonMap?.style, boardInTown, artFamily, gameKit?.id, boardLight, boardWinter],
   );
   const dungeonShown =
     dungeonMapOpen && chatMeta.gameDungeonView !== "scene" && !experienceOwnsGame && !combatUiActive && !replayActive;
