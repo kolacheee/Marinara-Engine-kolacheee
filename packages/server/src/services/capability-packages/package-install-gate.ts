@@ -9201,6 +9201,8 @@ function capabilityPackageInstallIssueFor(
     return 'A ruleset whose skills grow by use ("improves") or whose rest sets a track to another one ("as") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
   const combat908 = plainRecord(plainRecord(ruleset)?.combat);
+  if (!declaresApi(914) && plainRecord(combat908?.opportunity)?.also !== undefined)
+    return "A ruleset whose spells or shots draw a strike (combat.opportunity.also) requires schemaVersion 2 and capabilityApi 1.914 or newer";
   if (
     !declaresApi(913) &&
     (plainRecord(plainRecord(combat908?.attackRoll)?.multipleAttack)?.against !== undefined ||

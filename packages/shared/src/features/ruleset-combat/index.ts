@@ -274,6 +274,7 @@ export {
   rulesetWallShape,
   rulesetOpportunityAttack,
   rulesetPositionOf,
+  rulesetProvokedByUse,
   rulesetReachableCells,
   rulesetUnderwater,
   rulesetUnderwaterSpares,

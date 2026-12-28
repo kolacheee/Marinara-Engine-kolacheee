@@ -2981,7 +2981,14 @@ export type RulesetWindowKind = "reaction" | "signature" | "spend";
  *  somebody is being asked. */
 export type RulesetWindowTrigger =
   /** A walk left this one's reach. `from` and `to` are the step that did it, not the whole walk. */
-  | { kind: "leaves-reach"; moverId: string; from: RulesetCombatCell; to: RulesetCombatCell }
+  | {
+      kind: "leaves-reach";
+      moverId: string;
+      from: RulesetCombatCell;
+      to: RulesetCombatCell;
+      /** No walk (1.914): what they are about to use within the reach of whoever is asked, `from` being `to`. */
+      label?: string;
+    }
   /** One turn has ended and the next has not begun. */
   /** `opening` (1.315): before the fight's very first turn, which has already been handed out. */
   | { kind: "between-turns"; nextActorId: string; opening?: true }
@@ -3200,6 +3207,8 @@ export interface RulesetFallResume {
  *  closes, from the state as it stands then, unless an answer called it off. */
 export interface RulesetActionResume {
   kind: "action";
+  /** Whoever it provoked (1.914) has been asked already. */
+  provoked?: true;
   actorId: string;
   optionId: string;
   targetIds: string[];
@@ -4835,6 +4844,8 @@ export interface RulesetCombatOption {
   /** Allowed, but nothing can come of it now: a Hide with every opponent seeing its user clearly.
    *  Left off a player's menu and never picked by the AI. */
   futile?: true;
+  /** Whoever may strike at its user for using it within their reach (`opportunity.also`, 1.914). */
+  provokes?: string[];
   /** The trap it disarms (1.669): its caster's and the action that laid it. */
   disarms?: { casterId: string; actionId: string };
   /** Breaks what these conditions on its actor command (1.644), and is harmed for it: 5e's Geas.

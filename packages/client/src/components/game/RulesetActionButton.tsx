@@ -123,6 +123,7 @@ function ActionDetails({ option, budgetLabel, distance, variants }: Inspection) 
         : t("game.ruleset.catalog.mechanics.range", { distance: value }),
     );
   }
+  if (option.provokes?.length) limits.push(t("game.combat.ruleset.inspect.provokes"));
   if (facts?.seen) limits.push(t("game.ruleset.catalog.mechanics.seen"));
   if (facts?.notSelf) limits.push(t("game.combat.ruleset.inspect.notSelf"));
   if (option.concentration) limits.push(t("game.ruleset.catalog.mechanics.concentration"));

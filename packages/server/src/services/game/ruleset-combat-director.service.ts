@@ -158,6 +158,7 @@ import {
   rulesetWindowCause,
   rulesetFallTargets,
   rulesetPositionOf,
+  rulesetProvokedByUse,
   rulesetLightAt,
   rulesetWalkingDistances,
   rulesetFootprint,
@@ -5640,8 +5641,13 @@ function weighRulesetTeam(
         // And the blows it draws leaving somebody's reach on the way, weighed as that harm against the
         // health it has left: a scratch to one who is whole, its end to one nearly down (a companion at 5 health walked out of melee and was struck twice), so it
         // walks out through them only when nothing it could do from where it stands is worth as much.
-        const provokers = (candidate.action.to as { provokes?: readonly string[] } | undefined)?.provokes;
-        if (!defensive && provokers?.length) {
+        const used = actor.actions.find((one) => one.id === candidate.action.option.id);
+        const provokers = [
+          ...((candidate.action.to as { provokes?: readonly string[] } | undefined)?.provokes ?? []),
+          // And those it draws by casting or shooting within somebody's reach, from where it would do so.
+          ...(used ? rulesetProvokedByUse(definition, combat, encounter, actor, used, cell) : []),
+        ];
+        if (!defensive && provokers.length) {
           const parting = rulesetPartingHarm(encounter, provokers);
           if (parting > 0) {
             const own = rulesetCombatHealth(definition, combat, actor);

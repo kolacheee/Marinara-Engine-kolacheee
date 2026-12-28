@@ -177,6 +177,7 @@ import {
   rulesetBestWeapon,
   rulesetGapFrom,
   rulesetPositionOf,
+  rulesetProvokedByUse,
   rulesetReachableCells,
   rulesetDistanceTo,
   rulesetZoneCells,
@@ -6397,13 +6398,31 @@ export function rulesetCombatOptions(
   return withRulesetPlanMemo(() => combatOptions(definition, state, actorId));
 }
 
+/** Each option that would draw a strike where its user stands, marked with whose (1.914). */
+function notedProvoking(
+  definition: RulesetDefinition,
+  state: RulesetEncounterState,
+  actorId: string,
+  options: RulesetCombatOption[],
+): RulesetCombatOption[] {
+  const combat = definition.combat;
+  const actor = rulesetCombatant(state, actorId);
+  if (!combat?.opportunity?.also || !actor || state.window || !rulesetOnOwnTurn(state, actor)) return options;
+  const at = rulesetPositionOf(actor);
+  return options.map((option) => {
+    const action = actor.actions.find((one) => one.id === option.id);
+    const provokes = action ? rulesetProvokedByUse(definition, combat, state, actor, action, at) : [];
+    return provokes.length ? { ...option, provokes } : option;
+  });
+}
+
 function combatOptions(
   definition: RulesetDefinition,
   state: RulesetEncounterState,
   actorId: string,
 ): RulesetCombatOption[] {
   rulesetNoteFight(state);
-  const options = commandedOptions(definition, state, actorId);
+  const options = notedProvoking(definition, state, actorId, commandedOptions(definition, state, actorId));
   // What a command its actor may break at a cost stops is offered too (1.644), marked with the
   // conditions it breaks: 5e's Geas. Not while it is already being broken.
   const actor = rulesetCombatant(state, actorId);

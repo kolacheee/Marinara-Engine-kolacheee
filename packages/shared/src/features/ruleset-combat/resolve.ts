@@ -230,6 +230,7 @@ import {
   rulesetSqueezeAt,
   rulesetPushPath,
   rulesetStepLeavesReach,
+  rulesetProvokedByUse,
   rulesetThreateningEnemies,
   rulesetAirborne,
   rulesetCellBlocked,
@@ -11279,6 +11280,41 @@ function continueCasting(ctx: RulesetCombatContext, actor: RulesetCombatant): vo
   reopenAction(ctx, actor, action, resume);
 }
 
+/** A spell or a shot made within somebody's reach on one's own turn (`opportunity.also`, 1.914) waits while they are asked
+ *  whether they strike. True when anybody is. */
+function openProvoked(
+  ctx: RulesetCombatContext,
+  actor: RulesetCombatant,
+  action: RulesetCombatAction,
+  resume: RulesetActionResume,
+): boolean {
+  if (!ctx.combat.opportunity?.also || resume.provoked || resume.summon || ctx.state.window) return false;
+  if (action.altered?.subtle || !rulesetOnOwnTurn(ctx.state, actor)) return false;
+  const at = rulesetPositionOf(actor);
+  if (!at) return false;
+  const blows = resume.targetIds.flatMap((id) => {
+    const target = rulesetCombatant(ctx.state, id);
+    return target ? [rulesetBlowKind(ctx.state, actor, target, action)] : [];
+  });
+  const waiting = rulesetProvokedByUse(
+    ctx.definition,
+    ctx.combat,
+    ctx.state,
+    actor,
+    action,
+    at,
+    blows.length ? (blows.includes("ranged") ? "ranged" : "melee") : undefined,
+  );
+  if (waiting.length === 0) return false;
+  openWindow(ctx, {
+    kind: "reaction",
+    trigger: { kind: "leaves-reach", moverId: actor.id, from: { ...at }, to: { ...at }, label: action.label },
+    waiting,
+    resume: { ...resume, provoked: true },
+  });
+  return !!ctx.state.window;
+}
+
 /** A fresh use opens the same moments whether it was held over or a summon strikes again; a summon's
  *  strike is no use of the spell, though, so only its aim is answered (no Counterspell for Spiritual
  *  Weapon's second swing). */
@@ -11288,6 +11324,8 @@ function reopenAction(
   action: RulesetCombatAction,
   resume: RulesetActionResume,
 ): void {
+  // Whoever it provokes within their reach strikes first (1.914).
+  if (openProvoked(ctx, actor, action, resume)) return;
   // Used subtly (1.253), nobody sees it being used to answer it.
   const held =
     (!action.altered?.subtle &&
@@ -13399,7 +13437,18 @@ function windowClosed(
     return;
   }
   if (resume?.kind === "action") {
+    const provoker =
+      trigger.kind === "leaves-reach" && resume.provoked ? rulesetCombatant(ctx.state, resume.actorId) : undefined;
+    const provoking = provoker?.actions.find((one) => one.id === resume.optionId);
     if (over && !resume.resolved) endActionConditions(ctx);
+    // What was held while those it provoked struck (1.914) opens its own moments now, if its user can still go on.
+    else if (
+      provoker &&
+      provoking &&
+      rulesetCombatStanding(provoker) &&
+      !rulesetCombatEffects(ctx.definition, ctx.combat, provoker, ctx.state).has("cannot-act")
+    )
+      reopenAction(ctx, provoker, provoking, resume);
     // A use nobody stopped is aimed next: the ones it is aimed at get their own say before it lands.
     else if (
       trigger.kind === "used" &&

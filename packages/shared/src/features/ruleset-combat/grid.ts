@@ -1328,11 +1328,14 @@ export function rulesetThreateningEnemies(
   combat: RulesetCombat,
   state: RulesetEncounterState,
   mover: RulesetCombatant,
+  /** For something used on the spot (1.914): neither a careful step nor flying by keeps it from drawing a strike. */
+  onTheSpot = false,
 ): Array<{ combatant: RulesetCombatant; at: RulesetCombatCell; reach: number; span?: number; moverSpan?: number }> {
   const opportunity = combat.opportunity;
-  if (!opportunity || mover.flags.disengaged) return [];
+  if (!opportunity || (mover.flags.disengaged && !onTheSpot)) return [];
   // Flying out of reach (1.679): an owl's Flyby, with a flying speed to fly by on.
   if (
+    !onTheSpot &&
     (mover.speeds?.fly ?? 0) > 0 &&
     combat.conditions?.some((rule) => rule.flyby) &&
     rulesetActiveConditions(definition, combat, mover, state).some((entry) => entry.flyby)
@@ -1913,6 +1916,32 @@ export function rulesetStepLeavesReach(
   } as RulesetCombatant;
   const away = (cell: RulesetCombatCell) => rulesetGapFrom(cell, threat.moverSpan ?? 1, holder);
   return away(from) <= threat.reach && away(to) > threat.reach;
+}
+
+/** Whoever may strike at somebody using this from `at` (`opportunity.also`, 1.914): those who strike at people leaving
+ *  their reach and have it there. `blow` is how it strikes, where its target is known; without one, only an attack that
+ *  is always made from afar counts as a shot. */
+export function rulesetProvokedByUse(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+  user: RulesetCombatant,
+  action: Pick<RulesetCombatAction, "catalog" | "range" | "reach" | "toHit" | "sequence">,
+  at: RulesetCombatCell | null | undefined,
+  blow?: RulesetBlowKind,
+): string[] {
+  const also = combat.opportunity?.also;
+  if (!also || !at) return [];
+  const cast = !!action.catalog && !!also.catalogs?.includes(action.catalog);
+  const shot =
+    !!also.shots &&
+    (action.toHit !== undefined || !!action.sequence) &&
+    (blow ?? (action.range && action.reach === undefined ? "ranged" : "melee")) === "ranged";
+  if (!cast && !shot) return [];
+  const away = { x: -10000, y: -10000 };
+  return rulesetThreateningEnemies(definition, combat, state, user, true)
+    .filter((threat) => rulesetStepLeavesReach(threat, at, away))
+    .map((threat) => threat.combatant.id);
 }
 
 /** Whose reach this walk leaves, in the order it leaves them. One strike each: a budget is a budget,

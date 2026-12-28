@@ -5578,6 +5578,16 @@ const PRICED_PERMISSION =
 /** The penalties of the second, third and later attacks of a turn (Capability API 1.856). */
 const rulesetMultipleAttackStepsSchema = z.array(z.number().int().min(-100).max(0)).min(1).max(6);
 
+/** What draws a strike beside leaving somebody's reach (Capability API 1.914). */
+export interface RulesetOpportunityAlso {
+  catalogs?: string[];
+  shots?: true;
+}
+const opportunityAlsoSchema: z.ZodType<RulesetOpportunityAlso, unknown> = z
+  .object({ catalogs: z.array(sheetId).min(1).max(8).optional(), shots: z.literal(true).optional() })
+  .strict()
+  .refine((also) => also.catalogs || also.shots, { message: 'Say what draws a strike: "catalogs", "shots" or both' });
+
 /** The steps of `multipleAttack.against` (Capability API 1.913), typed by hand to keep the definition's type small. */
 export interface RulesetMultipleAttackAgainst {
   conditions: string[];
@@ -17886,6 +17896,9 @@ const combatObjectSchema = z
         /** Only those whose sheet reads above 0 here strike at somebody leaving, and only the creatures that
          *  say `strikesLeaving` (Capability API 1.885): a Fighter's Reactive Strike. */
         when: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+        /** What else draws such a strike, made within somebody's reach on one's own turn (Capability API 1.914): using
+         *  an entry out of these catalogs, and attacking from afar. A Reactive Strike at a caster or an archer. */
+        also: opportunityAlsoSchema.optional(),
       })
       .strict()
       .optional(),
@@ -22134,6 +22147,10 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     if (combat.opportunity) {
       checkBudget(combat.opportunity.budget, at("opportunity", "budget"));
       if (combat.opportunity.when) checkRef(combat.opportunity.when, at("opportunity", "when"), derivedIds);
+      combat.opportunity.also?.catalogs?.forEach((id, index) => {
+        if (!def.catalogs?.some((catalog) => catalog.id === id))
+          issue(at("opportunity", "also", "catalogs", index), `Unknown catalog "${id}"`);
+      });
     }
     if (combat.flanking && !conditions.has(combat.flanking.condition))
       issue(at("flanking", "condition"), `Unknown condition "${combat.flanking.condition}"`);

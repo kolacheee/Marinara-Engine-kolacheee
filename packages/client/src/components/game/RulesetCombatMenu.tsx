@@ -231,7 +231,9 @@ export function rulesetWindowPrompt(view: DirectedRulesetView, defenseLabel: str
     // What somebody readied, set off (1.288), says what set it off rather than a walk away.
     window.readied
       ? `game.combat.ruleset.menu.windowReadied${window.readied === "comes" ? "Comes" : "Acts"}`
-      : `game.combat.ruleset.menu.window${window.targetIds?.some((id) => id !== window.actorId) && (window.moment === "aimed" || window.moment === "hit") ? "Bystander" : WINDOW_PROMPTS[window.moment ?? window.kind]}`,
+      : window.moverId && window.label
+        ? "game.combat.ruleset.menu.windowProvoked"
+        : `game.combat.ruleset.menu.window${window.targetIds?.some((id) => id !== window.actorId) && (window.moment === "aimed" || window.moment === "hit") ? "Bystander" : WINDOW_PROMPTS[window.moment ?? window.kind]}`,
     {
       name: asked,
       target: window.targetIds?.map(nameOf).join(", ") ?? asked,
