@@ -11,6 +11,7 @@ import {
   normalizeCharacterLookupName,
   type CyaRulesetFoe,
   type CyaState,
+  rulesetDreadFaced,
   type RulesetLiveStates,
   toldAbsent,
 } from "@marinara-engine/shared";
@@ -148,6 +149,18 @@ export const cyaRulesetRules: CyaRules = {
     if (!cast)
       throw new CyaRefused("The fight could not be set up: nobody it is against could be made out. Try again.");
     const { lives } = await livesOf(db, chatId);
+    // A sight the story has just asked a roll for is not asked for again as the fight begins.
+    const pages = cyaStoryBefore(game).filter((one) => one.role === "assistant");
+    const facing = cast.foes.map((foe) => ({
+      kind: foe.kind,
+      by: pages
+        .slice(-2)
+        .filter(
+          (page, at, all) =>
+            at === all.length - 1 || (foe.name && page.content.toLowerCase().includes(foe.name.toLowerCase())),
+        )
+        .flatMap((page) => rulesetDreadFaced(definition!, page.content)),
+    }));
     // The player plays their own character, and the companions too where the setup says so.
     const setup = (meta.gameSetupConfig ?? {}) as { playerRunsCompanions?: boolean };
     const state = createRulesetCya({
@@ -162,6 +175,11 @@ export const cyaRulesetRules: CyaRules = {
         build: card.build,
         ...(card.items ? { items: [...card.items] } : {}),
         live: lives[nameKey(card.name)],
+        faced: facing.flatMap(({ kind, by }) =>
+          by.some((who) => nameKey(who ?? sheets.playerName ?? sheets.cards[0]!.name) === nameKey(card.name))
+            ? [kind]
+            : [],
+        ),
       })),
       foes: cast.foes,
       allies: cast.allies,

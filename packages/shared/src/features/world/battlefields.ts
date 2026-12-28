@@ -121,9 +121,28 @@ function atTheWater(description: string): boolean {
   });
 }
 
+/** Rooms of any house. "The professor's lamplit study" was fought in a paved yard (Sonnet Call of Cthulhu playtest,
+ *  2026-12-28). */
+const ROOMS =
+  /\b(study|parlou?rs?|(?:sitting|living|drawing|dining|bed|bath|class|court|ball|waiting|back|front|store|engine|locker|hotel|reading|operating) ?rooms?|bedchambers?|kitchens?|pantry|attics?|garrets?|lofts?|offices?|foyers?|lobby|lobbies|hallways?|corridors?|stairwells?|apartments?|galler(?:y|ies)|laborator(?:y|ies)|speakeasy|saloon|nightclub)\b/u;
+
+/** Whether a place is told as a room before any street or open ground beside it: not "the alley behind the office". */
+function inARoom(lower: string): boolean {
+  const room = lower.search(ROOMS);
+  return (
+    room >= 0 &&
+    [STREET, OPEN_GROUND, WATERSIDE].every((words) => {
+      const out = lower.search(words);
+      return out < 0 || room < out;
+    })
+  );
+}
+
 /** The battlefield a place's own words name, or undefined when they name none. */
 function placeWordsLike(text: string | null | undefined): TacticalEnvironment | undefined {
   const lower = text?.toLowerCase() ?? "";
+  const roofed = PLACE_WORDS.find(([scene, words]) => ENCLOSED.has(scene) && words.test(lower));
+  if (!roofed && inARoom(lower)) return "mansion";
   return lower ? PLACE_WORDS.find(([, words]) => words.test(lower))?.[0] : undefined;
 }
 

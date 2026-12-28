@@ -17,6 +17,8 @@ export interface CyaRulesetMember extends CyaSheet {
   live: unknown;
   /** Not in it from the start: they were already down. */
   out?: CyaUnit["out"];
+  /** Kinds whose sight they have already borne in the story. */
+  faced?: readonly string[];
 }
 
 export interface CyaRulesetFoe {
@@ -213,6 +215,7 @@ export function createRulesetCya(input: {
       marks: [],
     };
     fighterData(unit).live = one.live;
+    if (one.faced?.length) fighterData(unit).seen = [...one.faced];
     return unit;
   });
   const openings: CyaOpening[] = [...(input.openings ?? [])];

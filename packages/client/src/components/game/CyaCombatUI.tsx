@@ -356,12 +356,14 @@ function CyaDice({ roll, name }: { roll: CyaRoll; name: string }) {
   const { t } = useTranslation();
   const text = useRulesetText();
   const dark = roll.faces.length - (roll.dark ?? 0);
+  // A bonus or penalty die on percentile dice gives several results, of which one counts: the others are crossed out.
+  const kept = roll.dice.endsWith("d100") && roll.faces.length > 1 ? roll.faces.indexOf(roll.total) : -1;
   return (
     <span className={cn("gm-cya-roll", roll.good === true && "is-good", roll.good === false && "is-bad")}>
       <span>{[name, text(roll.label)].filter(Boolean).join(": ")}</span>
       <span className="gm-cya-faces" aria-hidden="true">
         {roll.faces.map((face, at) => (
-          <i key={at} className={cn(at >= dark && "is-dark")}>
+          <i key={at} className={cn(at >= dark && "is-dark", kept >= 0 && at !== kept && "is-unused")}>
             {face}
           </i>
         ))}
@@ -430,8 +432,13 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
   const name = (id: string) =>
     fight.units.find((unit) => unit.id === id)?.name ??
     text([...fight.zones, ...fight.openings].find((one) => one.id === id)?.label ?? id);
-  const why = (off?: string) =>
-    off === "cost" ? t("game.cya.offCost") : off === "reach" ? t("game.cya.offReach") : off && text(off);
+  const why = (off?: string) => {
+    if (off === "cost") return t("game.cya.offCost");
+    if (off === "reach") return t("game.cya.offReach");
+    if (off === "empty") return t("game.cya.offEmpty");
+    if (off === "jammed") return t("game.cya.offJammed");
+    return off && text(off);
+  };
 
   const { asking, turn } = fight;
   if (asking) {
@@ -562,23 +569,27 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
     );
   }
 
+  // What cannot be done now stands last, so the first key is something that can.
   const listed = (actions: CyaAction[]): FightCommand[] =>
-    actions.map((action) => ({
-      id: action.id,
-      label: text(action.label),
-      icon: GROUPS.find((one) => one.id === action.group)!.icon,
-      detail: why(action.off) ?? (action.text && text(action.text)),
-      note:
-        [
-          action.uses === "bonus" ? t("game.cya.bonus") : action.uses === "free" ? t("game.cya.free") : "",
-          action.cost && text(action.cost),
-          chanceOf(t, action.chance),
-        ]
-          .filter(Boolean)
-          .join(" · ") || undefined,
-      disabled: busy || !!action.off,
-      onPick: () => pick(action),
-    }));
+    [...actions]
+      .sort((a, b) => Number(!!a.off) - Number(!!b.off))
+      .map((action) => ({
+        id: action.id,
+        label: text(action.label),
+        icon: GROUPS.find((one) => one.id === action.group)!.icon,
+        detail: why(action.off) ?? (action.text && text(action.text)),
+        note:
+          [
+            action.uses === "bonus" ? t("game.cya.bonus") : action.uses === "free" ? t("game.cya.free") : "",
+            action.cost && text(action.cost),
+            chanceOf(t, action.chance),
+            action.damage && t("game.cya.damage", { least: action.damage[0], most: action.damage[1] }),
+          ]
+            .filter(Boolean)
+            .join(" · ") || undefined,
+        disabled: busy || !!action.off,
+        onPick: () => pick(action),
+      }));
   if (group)
     return (
       <FightMenu

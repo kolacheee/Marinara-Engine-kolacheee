@@ -3,6 +3,7 @@ import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import type { CyaUnit } from "../cya-combat/types.js";
 import type { RulesetLiveState } from "../rulesets/live-state.js";
 import { CyaFighters, fighterData, type CyaSheet } from "./fighters.js";
+import { createSkillCheckTagRegex, readGmTagAttributes } from "../../utils/skill-check-tag.js";
 import { throwCya } from "./throws.js";
 
 /** The limits a loss has now reached, put on the sheet: what each says, by its first condition. */
@@ -58,4 +59,23 @@ export function rulesetDreadTaken(
   }
   for (const one of reachDreadLimits(fighters, unit)) said.push(one.text ? `${one.label}. ${one.text}` : one.label);
   return said.length ? { live: (fighterData(unit).live ?? {}) as RulesetLiveState, said } : null;
+}
+
+/**
+ * Who rolled the save of `dread` on this page of the story, by the name the roll gives. A roll that names nobody is the
+ * player's own, given as null. The fight that begins there does not ask them for the same sight again.
+ */
+export function rulesetDreadFaced(definition: RulesetDefinition, page: string): Array<string | null> {
+  const id = definition.cya?.dread?.save;
+  if (!id) return [];
+  const label = definition.sheet.saves.find((one) => one.id === id)?.label;
+  const names = new Set([id, label].flatMap((one) => (one ? [one.toLowerCase()] : [])));
+  return [...page.matchAll(createSkillCheckTagRegex())].flatMap((match) => {
+    const said = new Map(
+      readGmTagAttributes(match[1]!).map((one) => [one.key.toLowerCase(), one.rawValue.replace(/^['"]|['"]$/gu, "")]),
+    );
+    // (only a roll that was thrown: the bare request has no result yet)
+    if (!said.has("result") || !names.has((said.get("skill") ?? "").trim().toLowerCase())) return [];
+    return [said.get("who")?.trim() || null];
+  });
 }

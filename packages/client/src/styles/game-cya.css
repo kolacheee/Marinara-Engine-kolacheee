@@ -258,6 +258,10 @@
   box-shadow: inset 0 0 0 1px var(--gm-text);
   color: var(--gm-text);
 }
+.gm-cya-faces .is-unused {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
 @keyframes gm-cya-in {
   from {
     opacity: 0;

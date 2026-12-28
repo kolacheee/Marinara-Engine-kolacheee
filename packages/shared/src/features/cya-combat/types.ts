@@ -164,6 +164,8 @@ export interface CyaAction extends Omit<CyaOption, "words"> {
   extras?: CyaOption[];
   /** The player says it in their own words: an aspect's name, a stunt. */
   words?: "optional" | "required";
+  /** The least and the most health it takes where it hits. */
+  damage?: [number, number];
 }
 
 export interface CyaTurn {

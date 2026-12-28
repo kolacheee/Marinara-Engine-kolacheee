@@ -67,6 +67,9 @@ assert.equal(seenAs("riverbank", ""), "water");
 assert.equal(seenAs("Street", "The gravel riverbank under the street bridge"), "water");
 assert.notEqual(seenAs("Street", "The street above the riverbank"), "water");
 assert.equal(seenAs("Street", "A warehouse above the river bank"), "mansion", "the building is told first");
+assert.equal(seenAs("", "The professor's lamplit study in Boston"), "mansion", "a study is a room");
+assert.equal(seenAs("", "The study of a house on Ash Street"), "mansion");
+assert.equal(seenAs("", "The alley behind the office"), "city");
 assert.equal(laidOut("mansion", "The gravel bank beside a boat workshop"), "water");
 
 // ── The encounter setup lays the board out by it ──

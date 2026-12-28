@@ -23,6 +23,7 @@ import {
   applyRulesetSheetOp,
   applySheetCommandTags,
   rulesetCheckMarks,
+  rulesetDreadFaced,
   type CyaState,
   type RulesetDefinition,
 } from "../../../packages/shared/src/index.js";
@@ -1256,3 +1257,52 @@ refuses({ zones: undefined }, /no zones/u, under);
 }
 console.info("Choose Your Action rulesets: ok");
 process.exit(0);
+
+// ── What the menu says of an empty gun and of a friend who lies elsewhere, and a horror the story asked for already
+//    (Sonnet Call of Cthulhu playtest, 2026-12-28) ──
+{
+  const definition = make(under() as never);
+  const guns = {
+    weapons: [
+      { name: "Webley .38", damage: "" },
+      { name: "Knife", damage: "" },
+    ],
+  };
+  const { provider, state } = table(definition, ["thug"], 3, guns);
+  assert.equal(cyaView(provider, state).turn!.unit, "ada");
+  const [ada, bo, thug] = state.units as [CyaState["units"][0], CyaState["units"][0], CyaState["units"][0]];
+  const offered = (id: string) => cyaView(provider, state).actions.find((one) => one.id === id);
+  assert.equal(offered("fire~revolver")!.off, undefined);
+  assert.deepEqual(offered("fire~revolver")!.damage, [1, 10]);
+  fighterData(ada).shots = { revolver: 0 };
+  assert.equal(offered("fire~revolver")!.off, "empty");
+  assert.ok(offered("reload~revolver"));
+  assert.ok(!commandCya(provider, state, { type: "act", unit: "ada", action: "fire~revolver", targets: [thug.id] }).ok);
+  fighterData(ada).jammed = ["revolver"];
+  assert.equal(offered("fire~revolver")!.off, "jammed");
+
+  assert.equal(offered("aid"), undefined);
+  bo.out = "dying";
+  assert.deepEqual(offered("aid")!.targets!.ids, ["bo"]);
+  bo.at = "zone2";
+  assert.equal(offered("aid")!.off, "reach");
+
+  const page =
+    '[skill_check: skill="nerve_save" dc="50" rolls="71" result="failure" who="ada"] It crawls up the stairs.';
+  assert.deepEqual(rulesetDreadFaced(definition, page), ["ada"]);
+  assert.deepEqual(rulesetDreadFaced(definition, '[skill_check: skill="nerve_save" stakes="0/1d6"]'), []);
+  const build = { ...defaultRulesetSheetBuild(definition), lists: {} } as never;
+  const party = ["ada", "bo"].map((id) => ({
+    id,
+    name: id,
+    build,
+    live: undefined,
+    ...(id === "ada" ? { faced: ["ghoul"] } : {}),
+  }));
+  const met = cyaRulesetProvider(definition, Object.fromEntries(party.map((one) => [one.id, one])))!;
+  const begun = startCya(met, createRulesetCya({ id: "g", seed: 3, definition, party, foes: [{ kind: "ghoul" }] })!);
+  assert.deepEqual(
+    begun.log.filter((entry) => entry.code === "dread").map((entry) => entry.actor),
+    ["bo"],
+  );
+}
