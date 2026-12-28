@@ -47,7 +47,8 @@ export function sceneryCells(W, H, back, seen, { environment, place, seed = '' }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const c = { x, y, terrain: 'plains', height: 0, solid: false }, edge = Math.abs(x + 0.5 - mid) / (seen / 2);   // 1: the picture's own edge
     if (kind === 'room') { if (y === 0 && x % 4 !== 1) c.terrain = pick([['forest', 0.36], ['ruin', 0.24]], r()); else if (y === 1 && x % 6 === 4 && environment !== 'spaceship' && !/station|ship/.test(place?.dungeonSet ?? '')) c.terrain = 'mountain'; else if (y > 0 && edge > 0.82) c.terrain = pick([['forest', 0.2], ['ruin', 0.12]], r()); }
-    else if (kind === 'town') { if (y === 0) c.terrain = pick([['forest', 0.3], ['ruin', 0.18]], r()); else if (edge > 0.82) c.terrain = pick([['forest', 0.18], ['ruin', 0.12]], r()); }
+    else if (kind === 'town') { if (environment === 'water' && y > 0 && y < Math.max(2, back + 0.7 * Math.sin(x * 0.3 + sway))) c.terrain = 'water';   // a city's river: the houses stand on its far bank
+      else if (y === 0) c.terrain = pick([['forest', 0.3], ['ruin', 0.18]], r()); else if (edge > 0.82) c.terrain = pick([['forest', 0.18], ['ruin', 0.12]], r()); }
     else {
       const line = back + 0.7 * Math.sin(x * 0.55 + sway) + 0.4 * Math.sin(x * 1.3 + sway * 2) + Math.min(1.3, edge) ** 4 * 1.5, deep = line - y;   // how far behind the edge of the open ground
       if (deep > 1.6) { c.terrain = pick(wild.far, r()); if (wild.rise) c.height = Math.min(3, 1 + Math.floor((deep - 1.6) / wild.rise)); }

@@ -2556,13 +2556,12 @@ function sheetGameCard(card: Record<string, unknown>) {
   };
 }
 
-/** Battlefields that lie outside any town's streets. */
+/** Battlefields that lie outside any town's streets. (Water told in a town is its own river or harbor.) */
 const OUT_OF_TOWN = new Set([
   "forest",
   "desert",
   "cave",
   "snow",
-  "water",
   "wasteland",
   "mountains",
   "swamp",

@@ -72,6 +72,13 @@ assert.equal(seenAs("", "The study of a house on Ash Street"), "mansion");
 assert.equal(seenAs("", "The alley behind the office"), "city");
 assert.equal(laidOut("mansion", "The gravel bank beside a boat workshop"), "water");
 
+// Told right outside a building, a fight is in the open (Sonnet V20 playtests to 2026-12-28).
+assert.equal(seenAs("Warehouse", "In the snow outside the warehouse's loading door"), "city");
+assert.equal(seenAs("Street", "The snowy porch of a brick workshop"), "city");
+assert.equal(seenAs("", "The loading dock of a warehouse"), "city");
+assert.equal(seenAs("", "Inside the warehouse, by its loading dock"), "mansion");
+assert.equal(laidOut("mansion", "The great hall, dark outside the windows"), "mansion");
+
 // ── The encounter setup lays the board out by it ──
 const route = readFileSync(
   fileURLToPath(new URL("../../packages/server/src/services/game/combat-encounter.service.ts", import.meta.url)),

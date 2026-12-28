@@ -217,7 +217,7 @@ export async function mountBoard3d(host, opts = {}) {
     // those would recompile their programs on every update)
     if (built) { root.remove(built); built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); built.userData.packMats?.forEach((m) => m.dispose()); }
     const D = b.place?.dungeonSet ? dungeonLook(b.place.dungeonSet, b.place.kitId, b.place.dungeonStyle ? { id: b.place.dungeonStyle } : undefined) : null, UG = D && belowOf(D, b.place.dungeonSet);
-    const town = !D && (b.environment === 'city' || (b.place?.town && !['castle', 'mansion', 'dungeon', 'cave', 'spaceship', 'forest', 'swamp', 'mountains', 'volcanic'].includes(b.environment)));   // (a fight in the town's mansion is in its hall, not in the street; one in the woods beside the last town is in the woods)
+    const town = !D && (b.environment === 'city' || (b.place?.town && (b.environment !== 'water' || b.open) && !['castle', 'mansion', 'dungeon', 'cave', 'spaceship', 'forest', 'swamp', 'mountains', 'volcanic'].includes(b.environment)));   // (a fight in the town's mansion is in its hall, not in the street; one in the woods beside the last town is in the woods)
     setKitPeriod(b.place?.family === 'jazz_age' ? 'twenties' : null);
     const kitName = b.place?.kit ?? interiorKitFor(b.place?.family, b.place?.kitId), townKit = town && TOWN_GROUND[kitName] ? kitName : null;
     const TG = townKit && TOWN_GROUND[townKit];

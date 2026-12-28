@@ -1192,6 +1192,10 @@
 .gm-tiles button > svg {
   color: var(--gm-gold);
 }
+/* its key has a row of its own: with the room kept above the name, "Finish declaring" was cut to "Finish" */
+.gm-tiles .is-end button {
+  padding-top: 0.25rem;
+}
 .gm-tiles .is-end .gm-key {
   position: static;
   order: -1;

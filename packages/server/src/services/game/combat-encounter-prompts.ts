@@ -396,7 +396,7 @@ export function buildInitPrompt(
       inst += `      "creatureType": "what kind of creature it is, one of ${ruleset.creatureTypes.join("|")}. Always give this for an enemy that is in no bestiary, or whose creature entry is only a stand-in for it",\n`;
     inst += `      "proposed": {"health":12,"defense":13,"initiativeModifier":2,"tier":"tier id","speed":30,"saves":{"save id":2},"resist":["damage type"],"actions":[{"id":"strike","name":"Strike","budget":"budget id","toHit":4,"range":${ruleset.shot ?? 30},"damage":{"dice":"1d6","flat":2,"type":"damage type"}}]},\n`;
   }
-  inst += `      "sprite": "one emoji, then how they look in a few plain English words, as the history has them: man or woman, age, build, hair, clothes; for a creature its shape and color",\n`;
+  inst += `      "sprite": "one emoji, then how they look in a few plain English words, as the history has them: man or woman, age, build, hair, clothes and the weapon in their hands; for a creature its shape and color",\n`;
   inst += `      "is": "person|creature"\n`;
   inst += `    }\n`;
   inst += `  ],\n`;

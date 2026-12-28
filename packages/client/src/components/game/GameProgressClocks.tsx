@@ -8,6 +8,7 @@ export function GameProgressClocks({ clocks }: { clocks: RulesetClocks }) {
   return (
     <section
       aria-label={t("game.ruleset.clocks.title")}
+      data-component="GameProgressClocks"
       className="pointer-events-auto max-h-40 w-full max-w-full overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--background)] p-2 text-[var(--foreground)] shadow-lg"
     >
       <h3 className="mb-1 text-xs font-semibold text-[var(--muted-foreground)]">{t("game.ruleset.clocks.title")}</h3>

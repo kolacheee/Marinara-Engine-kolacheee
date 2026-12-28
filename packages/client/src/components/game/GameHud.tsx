@@ -68,11 +68,13 @@ function placeCardBottom(card: HTMLDivElement | null) {
   const watch = new ResizeObserver(() => {
     const bottom = card.getBoundingClientRect().bottom - surface.getBoundingClientRect().top;
     game.style.setProperty("--gm-place-bottom", `${Math.round(bottom)}px`);
+    game.style.setProperty("--gm-place-height", `${Math.round(card.offsetHeight)}px`);
   });
   watch.observe(card);
   return () => {
     watch.disconnect();
     game.style.removeProperty("--gm-place-bottom");
+    game.style.removeProperty("--gm-place-height");
   };
 }
 

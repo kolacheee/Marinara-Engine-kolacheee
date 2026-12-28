@@ -126,6 +126,16 @@ function atTheWater(description: string): boolean {
 const ROOMS =
   /\b(study|parlou?rs?|(?:sitting|living|drawing|dining|bed|bath|class|court|ball|waiting|back|front|store|engine|locker|hotel|reading|operating) ?rooms?|bedchambers?|kitchens?|pantry|attics?|garrets?|lofts?|offices?|foyers?|lobby|lobbies|hallways?|corridors?|stairwells?|apartments?|galler(?:y|ies)|laborator(?:y|ies)|speakeasy|saloon|nightclub)\b/u;
 
+/** Words for the ground right outside a building. */
+const AT_THE_DOOR =
+  /\b(outside (?:of )?(?:the|an?|its|their|his|her)(?! (?:rain|snow|wind|storm|window|night|world|air))|in front of (?:the|an?|its|their|his|her)|loading docks?|door ?steps?|front steps|stoop|porch|snow[- ]covered|snowy|(?:in|through|across) the (?:falling |deep |fresh )?snow)\b/u;
+
+/** Whether a fight is told outside a building it names: "in the snow outside the warehouse's loading door" (three Sonnet
+ *  V20 playtests to 2026-12-28 fought at a snowy door among bookshelves). */
+function outsideABuilding(description: string): boolean {
+  return AT_THE_DOOR.test(description) && !/\b(?:inside|indoors|within) /u.test(description);
+}
+
 /** Whether a place is told as a room before any street or open ground beside it: not "the alley behind the office". */
 function inARoom(lower: string): boolean {
   const room = lower.search(ROOMS);
@@ -174,6 +184,13 @@ export function worldSceneForPlace(
   ) {
     return like === "water" ? key : (fields.scenes.find((scene) => scene.like === "water")?.label ?? "water");
   }
+  const about = `${description ?? ""}`.toLowerCase();
+  if (
+    (like === undefined || like === "city" || like === "mansion") &&
+    outsideABuilding(about) &&
+    (placeWordsLike(about) ?? "mansion") === "mansion"
+  )
+    return like === "city" ? key : (fields.scenes.find((scene) => scene.like === "city")?.label ?? "city");
   const named = placeWordsLike(key) ?? placeWordsLike(description);
   if (like === undefined) return named ?? (key || undefined);
   const setting = fields.scenes.find((scene) => scene.label.trim().toLowerCase() === key.toLowerCase());

@@ -220,7 +220,7 @@ const ARMS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:hatchet|axe|woodcutter|lumberjack|woodsman)\b/, "axe"],
   [/\b(?:cudgel|club|truncheon)\b/, "club"],
   [
-    /\b(?:crowbar|tire iron|(?:lead|iron|steel|metal) pipe|(?:pipe|monkey) wrench|length of (?:pipe|rebar)|(?:iron|steel|brass|metal) (?:bar|rod))\b/,
+    /\b(?:crowbar|t[iy]re iron|(?:lead|iron|steel|metal) pipe|(?:pipe|monkey) wrench|length of (?:pipe|rebar)|(?:iron|steel|brass|metal) (?:bar|rod))\b/,
     "pipe",
   ],
   [/\b(?:cleaver|rebar blade)\b/, "cleaver"],

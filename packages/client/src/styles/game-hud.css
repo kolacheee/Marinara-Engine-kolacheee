@@ -157,6 +157,10 @@
 .gm-trackers {
   top: max(6rem, calc(var(--gm-place-bottom, 5.5rem) + 0.5rem));
 }
+/* the ruleset's own clocks start at the card's height too, under it (Sonnet V20 playtest, 2026-12-28) */
+[data-component="GameProgressClocks"] {
+  margin-top: calc(var(--gm-place-height, -0.5rem) + 0.5rem);
+}
 /* beside a dungeon's floor, which stands where they would */
 .ov-gwrap:has(.gm-minimap) .gm-storyclocks {
   left: 13.5rem;
