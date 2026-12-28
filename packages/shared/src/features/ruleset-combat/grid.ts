@@ -1413,6 +1413,21 @@ export function rulesetThreateningEnemies(
  * two solid cells, a friend may be walked past and nobody at all may be stopped on. An enemy is a
  * wall: a fight where opponents walk through each other is not one anybody plays at.
  */
+/** Whether the next diagonal this combatant walks is one that costs a cell more (`distance.diagonals`,
+ *  1.918), by the diagonals already walked this turn; null where diagonals cost what any step does. A
+ *  last cell of movement still takes one step any way. */
+export function rulesetDiagonalOwed(definition: RulesetDefinition, actor: RulesetCombatant): boolean | null {
+  const distance = definition.combat?.distance;
+  if (distance?.diagonals !== "alternate" || distance.hexes) return null;
+  if (Math.floor(actor.movementLeft ?? 0) <= 1) return null;
+  const trail = actor.trail ?? [];
+  const diagonals = trail.filter((cell, at) => {
+    const before = trail[at - 1];
+    return !!before && Math.abs(cell.x - before.x) === 1 && Math.abs(cell.y - before.y) === 1;
+  });
+  return diagonals.length % 2 === 1;
+}
+
 export function rulesetReachableCells(
   definition: RulesetDefinition,
   state: RulesetEncounterState,
@@ -1564,18 +1579,22 @@ export function rulesetReachableCells(
   const hex = isHexGrid(grid);
   const slowed = rulesetSlowedCells(state, actor, careful);
   const slick = rulesetSlickCells(state, actor);
-  const best = new Map<string, number>([[`${from.x},${from.y}`, 0]]);
+  // Where every second diagonal costs a cell more (1.918), a cell is searched twice: reached with the
+  // next diagonal plain, and with it dear ("x,y,1").
+  const owed = rulesetDiagonalOwed(definition, actor);
+  const origin = `${from.x},${from.y}${owed ? ",1" : ""}`;
+  const best = new Map<string, number>([[origin, 0]]);
   // Of two ways to a cell that cost the same, the one through fewer cells that hurt on the way in
   // (burning oil, a friend's Spirit Guardians): what anybody walking round it would pick.
   const harmful = rulesetHarmfulCells(state, actor);
-  const burns = new Map<string, number>([[`${from.x},${from.y}`, 0]]);
+  const burns = new Map<string, number>([[origin, 0]]);
   // And then the one that steps out of fewer reaches: the long way round a fighter, not past it.
-  const leaves = new Map<string, number>([[`${from.x},${from.y}`, 0]]);
+  const leaves = new Map<string, number>([[origin, 0]]);
   const cameFrom = new Map<string, string>();
   const cells = new Map<string, RulesetReachableCell>();
   // A small board and a small allowance: the cheapest open cell is found by a scan rather than by a
   // heap, which is fewer moving parts for the same answer.
-  const open = new Map<string, RulesetCombatCell>([[`${from.x},${from.y}`, from]]);
+  const open = new Map<string, RulesetCombatCell>([[origin, from]]);
   while (open.size > 0) {
     let key: string | null = null;
     let at: RulesetCombatCell | null = null;
@@ -1593,8 +1612,12 @@ export function rulesetReachableCells(
     for (const [dx, dy] of rulesetBoardSteps(grid, at.y)) {
       const x = at.x + dx;
       const y = at.y + dy;
-      const next = `${x},${y}`;
-      if (solidFor(x, y) || blockers.has(next)) continue;
+      const diagonal = owed !== null && dx !== 0 && dy !== 0;
+      const dear = key.endsWith(",1") && key.split(",").length === 3;
+      const here = `${at.x},${at.y}`;
+      const place = `${x},${y}`;
+      const next = owed !== null && dear !== diagonal ? `${place},1` : place;
+      if (solidFor(x, y) || blockers.has(place)) continue;
       // Between walls too close for all of them, squeezed (1.681).
       const squeeze = span > 1 ? rulesetSqueezeAt(definition, state, actor, { x, y }) : undefined;
       if (span > 1 && !fits(x, y, blockers, squeeze?.span)) continue;
@@ -1622,7 +1645,7 @@ export function rulesetReachableCells(
       // Kept out of a zone, or in it (1.452): Magic Circle, Hallow.
       if (
         keptBy.some(({ cells, rule }) =>
-          (rule.way ?? "in") === "in" ? cells.has(next) && !cells.has(key) : cells.has(key) && !cells.has(next),
+          (rule.way ?? "in") === "in" ? cells.has(place) && !cells.has(here) : cells.has(here) && !cells.has(place),
         )
       )
         continue;
@@ -1636,14 +1659,14 @@ export function rulesetReachableCells(
       // Ground a lasting area makes hard going (1.173), and another's space (1.495).
       const slowedStep = rulesetSlowedStep(grid, { x, y }, plain, slowed, at, actor);
       const crowdedStep =
-        crowded !== undefined && occupied.has(next)
+        crowded !== undefined && occupied.has(place)
           ? Math.max(slowedStep, plain + Math.max(0, crowded - enterCostFor(grid, { x, y }, actor)))
           : slowedStep;
       // Through a space let by as hard going (1.600), as difficult ground is.
-      const throughStep = hardGoing.has(next) ? Math.max(crowdedStep, plain * 2) : crowdedStep;
+      const throughStep = hardGoing.has(place) ? Math.max(crowdedStep, plain * 2) : crowdedStep;
       const step = (dragging.halves ? throughStep * 2 : throughStep) * (squeeze?.costs ?? 1);
-      const cost = cheapest + step;
-      const burnt = (burns.get(key) ?? 0) + (harmful.has(next) ? 1 : 0);
+      const cost = cheapest + step + (diagonal && dear ? 1 : 0);
+      const burnt = (burns.get(key) ?? 0) + (harmful.has(place) ? 1 : 0);
       const known = best.get(next) ?? Infinity;
       const left =
         (leaves.get(key) ?? 0) + threats.filter((threat) => rulesetStepLeavesReach(threat, at!, { x, y })).length;
@@ -1661,7 +1684,7 @@ export function rulesetReachableCells(
       open.set(next, { x, y });
       // A friend can be walked past and not stood on, so their cell is searched through and never
       // offered as somewhere to stop.
-      if (taken.has(next) || (span > 1 && !fits(x, y, taken, squeeze?.span))) continue;
+      if (taken.has(place) || (span > 1 && !fits(x, y, taken, squeeze?.span))) continue;
       // Run across and never stopped on (1.432).
       if (rulesetOnlyCrosses(grid, { x, y }, actor)) continue;
       if (
@@ -1671,8 +1694,9 @@ export function rulesetReachableCells(
         })
       )
         continue;
-      const path = pathTo(cameFrom, from, { x, y });
-      cells.set(next, { x, y, cost, path, provokes: provokedBy(threats, from, path) });
+      if ((cells.get(place)?.cost ?? Infinity) < cost) continue;
+      const path = pathTo(cameFrom, origin, next);
+      cells.set(place, { x, y, cost, path, provokes: provokedBy(threats, from, path) });
     }
   }
   let stops = [...cells.values()];
@@ -1887,12 +1911,11 @@ export function rulesetWalkingDistances(
 
 function pathTo(
   cameFrom: ReadonlyMap<string, string>,
-  from: RulesetCombatCell,
-  to: RulesetCombatCell,
+  start: string,
+  to: string,
 ): RulesetCombatCell[] {
   const path: RulesetCombatCell[] = [];
-  let key: string | undefined = `${to.x},${to.y}`;
-  const start = `${from.x},${from.y}`;
+  let key: string | undefined = to;
   while (key && key !== start && path.length <= MOVEMENT_CEILING) {
     const [x, y] = key.split(",").map(Number) as [number, number];
     path.unshift({ x, y });

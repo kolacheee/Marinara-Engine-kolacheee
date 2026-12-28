@@ -17905,6 +17905,9 @@ const combatObjectSchema = z
          *  neighbours a step each, distances counted in hexes, and burst, cone and line shapes drawn on
          *  hexes. Left out, the board is square. Everybody fills one hex on a hex board. */
         hexes: z.literal(true).optional(),
+        /** Every second diagonal a combatant walks in a turn costs a cell more (Capability API 1.918), as 2e's 5 and
+         *  10 feet do. Ranges, reaches and areas still count a diagonal as one cell. Not on a hex board. */
+        diagonals: z.literal("alternate").optional(),
         /** The ranges this system plays by, nearest first, each up to a distance and the last without one
          *  (Capability API 1.897): Genesys's engaged, short, medium, long and extreme. A fight without a board then
          *  keeps track of who is at which range, and characters move from one range to the next. */

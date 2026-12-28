@@ -241,6 +241,7 @@ import {
   rulesetAirborne,
   rulesetCellBlocked,
   rulesetCrowdedStep,
+  rulesetDiagonalOwed,
   rulesetDragging,
   rulesetUnderwater,
   rulesetHardLanding,
@@ -15473,6 +15474,8 @@ function walkOn(ctx: RulesetCombatContext, actor: RulesetCombatant, resume: Rule
   // Whoever hangs on to them (1.676) comes along as a dragged one does.
   const clinging = attachedClingers(ctx, actor);
   // Only when somebody has readied something for an opponent coming near (1.288).
+  // Every second diagonal costs a cell more (1.918), as the menu priced it.
+  let owed = rulesetDiagonalOwed(ctx.definition, actor);
   const readying =
     !!ctx.combat.readying && ctx.state.combatants.some((one) => one.readied?.on === "comes" && one.side !== actor.side);
   let spent = resume.spent;
@@ -15581,6 +15584,10 @@ function walkOn(ctx: RulesetCombatContext, actor: RulesetCombatant, resume: Rule
       const squeeze = rulesetSqueezeAt(ctx.definition, ctx.state, actor, cell);
       // Dragging somebody they hold (1.497), as the menu priced it.
       spent += (draggingNow.halves ? crowdedStep * 2 : crowdedStep) * (squeeze?.costs ?? 1);
+      if (owed !== null && cell.x !== at.x && cell.y !== at.y) {
+        if (owed) spent += 1;
+        owed = !owed;
+      }
     } else spent += 1;
     walked.push(cell);
     // What a charge reads (1.186): where this turn's walking began, then each cell of it. A
