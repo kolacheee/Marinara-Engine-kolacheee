@@ -2542,16 +2542,15 @@ function rowAbilityAndSkill(
   );
 }
 
-/** What the sheet adds to hit on this row (1.800): its `sheetBonus`, where the row's `when` column
+/** What the sheet adds to hit (1.800) or to the damage (1.907) of this row: its `sheetBonus`, where the row's `when` column
  *  holds the value it names. Archery's +2 on a bow, and nothing on a thrown dagger. */
 function rowSheetBonus(
   definition: RulesetDefinition,
   build: RulesetSheetBuild,
   evaluated: EvaluatedRulesetSheet,
-  source: RulesetCombatAttackSource,
+  bonus: RulesetCombatAttackSource["toHit"]["sheetBonus"],
   row: Record<string, unknown>,
 ): number {
-  const bonus = source.toHit.sheetBonus;
   if (!bonus || (bonus.when && columnValue(row, bonus.when.column) !== bonus.when.equals)) return 0;
   const value = Math.trunc(resolveRulesetValueRef(definition, build, bonus.value, evaluated));
   return Number.isFinite(value) ? value : 0;
@@ -2843,14 +2842,19 @@ function attackActions(
         rowAbilityAndSkill(definition, build, source, row, evaluated) +
         (proficient ? evaluated.proficiencyBonus : 0) +
         numberFromColumn(row, source.toHit.bonus?.column) +
-        rowSheetBonus(definition, build, evaluated, source, row),
+        rowSheetBonus(definition, build, evaluated, source.toHit.sheetBonus, row),
       damage: pooled
         ? {
             // Dice of the ruleset's own die: the column's count and the ability's rating. What is
             // added flat is automatic successes, never thrown.
             count: Math.max(0, dice.count + abilityFromColumn(evaluated, row, source.damage.ability?.column)),
             sides: rulesetPoolDie(definition),
-            flat: Math.max(0, dice.flat + numberFromColumn(row, source.damage.bonus?.column)),
+            flat: Math.max(
+              0,
+              dice.flat +
+                numberFromColumn(row, source.damage.bonus?.column) +
+                rowSheetBonus(definition, build, evaluated, source.damage.sheetBonus, row),
+            ),
             ...(textFromColumn(row, source.damage.type?.column)
               ? { type: textFromColumn(row, source.damage.type?.column) }
               : {}),
@@ -2861,7 +2865,8 @@ function attackActions(
             flat:
               dice.flat +
               abilityFromColumn(evaluated, row, source.damage.ability?.column) +
-              numberFromColumn(row, source.damage.bonus?.column),
+              numberFromColumn(row, source.damage.bonus?.column) +
+              rowSheetBonus(definition, build, evaluated, source.damage.sheetBonus, row),
             ...(textFromColumn(row, source.damage.type?.column)
               ? { type: textFromColumn(row, source.damage.type?.column) }
               : {}),

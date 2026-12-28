@@ -80,6 +80,7 @@ import {
   rulesetSheetBuildsByName,
   rulesetBudgetLevel,
   rulesetBudgetStandIns,
+  rulesetBudgetStronger,
   rulesetSheetDead,
   rulesetEncounterBudget,
   type Combatant,
@@ -1185,12 +1186,11 @@ export function createCombatDirectorSessions(
             normalizeGameDifficulty(setup.difficulty),
           );
           if (budget) {
-            const swapped = rulesetBudgetStandIns(
-              definition,
-              await loadFightCatalogs(resolved.packageId, definition, (c) => c.holds === "creatures"),
-              input.enemies,
-              budget,
-            );
+            const bestiary = await loadFightCatalogs(resolved.packageId, definition, (c) => c.holds === "creatures");
+            const lesser = rulesetBudgetStandIns(definition, bestiary, input.enemies, budget);
+            const swapped = lesser.lines.length
+              ? lesser
+              : rulesetBudgetStronger(definition, bestiary, input.enemies, budget);
             if (swapped.lines.length > 0) {
               input.enemies = swapped.enemies as typeof input.enemies;
               standIns = swapped.lines;

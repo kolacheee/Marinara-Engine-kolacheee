@@ -10901,6 +10901,13 @@ const creatureFields = {
   /** Conditions it has on through every fight (Capability API 1.263), as a sheet's `keepsOn` entry
    *  gives them: an aura it spreads. */
   keepsOn: uniqueIds(4).optional(),
+  /** Another entry of this bestiary that is the same creature grown stronger (Capability API 1.907): a veteran of the
+   *  guard. It lends its numbers where the fight is far too small for the party. Its tier is worth more. */
+  stronger: z
+    .string()
+    .max(80)
+    .regex(RULESET_ID_PATTERN, "An entry id is lowercase letters, digits and single hyphens")
+    .optional(),
   /** What it holds that is no action of its own (Capability API 1.267): a printed shield. A condition
    *  whose `drops` names one of its `tags` lets it fall, and its `defense` goes with it. */
   held: z
@@ -13582,6 +13589,17 @@ const combatDistanceSourceSchema = z.union([
   z.object({ const: z.number().finite().min(0).max(10000) }).strict(),
 ]);
 
+/** A number off the sheet added to an attack list's rows, or only to rows whose `when` column holds the value it names. */
+const rowSheetBonusSchema = z
+  .object({
+    value: rulesetValueRefSchema,
+    when: z
+      .object({ column: sheetId, equals: z.union([z.number().finite(), z.boolean(), z.string().max(80)]) })
+      .strict()
+      .optional(),
+  })
+  .strict();
+
 /** A sheet list whose rows are attacks, and the columns each number comes from. */
 const combatAttackSourceSchema = z
   .object({
@@ -13641,16 +13659,7 @@ const combatAttackSourceSchema = z
         /** A number off the sheet added to every row, or only to rows whose `when` column holds the
          *  value it names (1.800): SRD 5.1's Archery, "+2 bonus to attack rolls you make with ranged
          *  weapons", the features' sum on rows that reach nobody up close. */
-        sheetBonus: z
-          .object({
-            value: rulesetValueRefSchema,
-            when: z
-              .object({ column: sheetId, equals: z.union([z.number().finite(), z.boolean(), z.string().max(80)]) })
-              .strict()
-              .optional(),
-          })
-          .strict()
-          .optional(),
+        sheetBonus: rowSheetBonusSchema.optional(),
       })
       .strict()
       .prefault({}),
@@ -13660,6 +13669,9 @@ const combatAttackSourceSchema = z
         dice: combatColumnSchema,
         ability: combatColumnSchema.optional(),
         bonus: combatColumnSchema.optional(),
+        /** A number off the sheet added to the damage (Capability API 1.907): automatic successes in a pool fight,
+         *  the strength of a vampire's blows on close weapons. */
+        sheetBonus: rowSheetBonusSchema.optional(),
         /** A text or enum column naming one of `damageTypes`. */
         type: combatColumnSchema.optional(),
       })
@@ -22381,11 +22393,12 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       column(source.during?.column, "enum", [...path, "during", "column"], true);
       column(source.toHit.proficiency?.column, "boolean", [...path, "toHit", "proficiency", "column"]);
       column(source.toHit.bonus?.column, "number", [...path, "toHit", "bonus", "column"]);
-      if (source.toHit.sheetBonus) {
-        checkRef(source.toHit.sheetBonus.value, [...path, "toHit", "sheetBonus", "value"], derivedIds);
-        const when = source.toHit.sheetBonus.when;
-        if (when && typeOf(when.column) === undefined)
-          issue([...path, "toHit", "sheetBonus", "when", "column"], `Unknown column "${when.column}"`);
+      for (const part of ["toHit", "damage"] as const) {
+        const bonus = source[part].sheetBonus;
+        if (!bonus) continue;
+        checkRef(bonus.value, [...path, part, "sheetBonus", "value"], derivedIds);
+        if (bonus.when && typeOf(bonus.when.column) === undefined)
+          issue([...path, part, "sheetBonus", "when", "column"], `Unknown column "${bonus.when.column}"`);
       }
       column(
         source.damage.dice.column,
@@ -27988,6 +28001,12 @@ export function rulesetCatalogEntryIssues(
         [index, kind === "creatures" ? "creature" : "item"],
         `Catalog "${catalog.id}" holds ${holds}, so an entry cannot carry ${kind === "creatures" ? "a creature" : "an item"}`,
       );
+    }
+    if (entry.creature?.stronger !== undefined) {
+      const at = [index, "creature", "stronger"];
+      const other = entries.find((one) => one.id === entry.creature!.stronger);
+      if (other === entry) add(at, "A creature's stronger form is another entry, not itself");
+      else if (!other?.creature) add(at, `Unknown creature "${entry.creature.stronger}" in this catalog`);
     }
     entry.creature?.stores?.catalogs.forEach((catalogId, catalogIndex) => {
       if (!definition.catalogs?.some((one) => one.id === catalogId))

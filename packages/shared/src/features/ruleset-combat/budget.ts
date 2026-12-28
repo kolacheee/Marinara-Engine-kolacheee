@@ -341,6 +341,59 @@ export function rulesetBudgetStandIns<
   return { enemies: out, lines };
 }
 
+/** A fight worth less than this share of the party's budget is over before the foes have acted. */
+const FAR_TOO_SMALL = 0.4;
+
+/**
+ * Foes far too weak for the party take the numbers of the same creature grown stronger (`stronger` of its bestiary entry,
+ * Capability API 1.907), the strongest first, each at most once, until the fight is worth that much or nobody is left:
+ * two ghouls against three seasoned vampires fell in two rounds with one blow struck (Sonnet V20 playtest, 2026-12-28).
+ * They keep their names, and the fight stays within its budget.
+ */
+export function rulesetBudgetStronger<T extends { id: string; name: string; creature?: string; boss?: unknown }>(
+  definition: RulesetDefinition,
+  bestiary: RulesetCatalogEntriesById,
+  enemies: readonly T[],
+  budget: RulesetEncounterBudget,
+): { enemies: T[]; lines: string[] } {
+  const out = [...enemies];
+  const lines: string[] = [];
+  const scale = definition.combat?.threat?.tiers ?? [];
+  const worthOf = (id: string | undefined) => scale.find((tier) => tier.id === id)?.worth ?? 0;
+  const found = out.map((enemy) =>
+    enemy.creature
+      ? (findRulesetCreature(bestiary, enemy.creature) ?? findRulesetCreature(bestiary, enemy.name))
+      : findRulesetCreature(bestiary, enemy.name),
+  );
+  // One nobody can weigh may be all the fight needs.
+  if (found.some((one) => !one?.entry.creature?.tier)) return { enemies: out, lines };
+  const tiers = found.map((one) => one!.entry.creature!.tier);
+  const bossed = out.some((enemy) => !!enemy.boss);
+  const allowed = bossed ? budget.bossWorth : budget.worth;
+  const step = (bossed ? budget.bossStep : budget.step).label;
+  const worth = () => rulesetFightWorth(definition, tiers, budget.members);
+  const order = out.map((_, at) => at).sort((a, b) => worthOf(tiers[b]) - worthOf(tiers[a]) || a - b);
+  for (const at of order) {
+    const before = worth();
+    if (before >= allowed * FAR_TOO_SMALL) break;
+    const own = found[at]!;
+    const next = bestiary[own.catalogId]?.find((entry) => entry.id === own.entry.creature!.stronger);
+    if (!next?.creature?.tier || worthOf(next.creature.tier) <= worthOf(tiers[at])) continue;
+    const was = tiers[at]!;
+    tiers[at] = next.creature.tier;
+    if (worth() > allowed) {
+      tiers[at] = was;
+      continue;
+    }
+    const enemy = out[at]!;
+    out[at] = { ...enemy, creature: `${own.catalogId}/${next.id}` };
+    lines.push(
+      `${enemy.name} as a ${own.entry.label} is far too weak for this party (worth ${before}, against its ${step} budget of ${allowed}), so ${enemy.name} fights with the numbers of a ${next.label} instead.`,
+    );
+  }
+  return { enemies: out, lines };
+}
+
 /** The lines above that say who does not come to a fight, and who they name: for the player at the start, and for the
  *  story after it, which had told of them (four raiders in the text, three on the board; Sonnet playtests, 2026-12-27). */
 export function rulesetHeldBackNotes(notes: readonly string[]): { lines: string[]; names: string[] } {

@@ -19663,7 +19663,9 @@ function resolveActionBodyIn(
         // successes come on top of what it needed.
         const answers =
           !thrown.botch && thrown.successes >= base ? rulesetDefendRoll(ctx.state, target, actor, action) : null;
-        const answer = answers ? throwPool(ctx, target, answers.dice, "normal") : null;
+        const answering = answers ? throwPool(ctx, target, answers.dice, "normal") : null;
+        // Wounds may leave no dice to defend with: then nobody defends, and nothing says they did.
+        const answer = answering && answering.dice > 0 ? answering : null;
         if (target.flags.dodging && target.defends?.length)
           target.flags.defendLess = (target.flags.defendLess ?? 0) + (ctx.combat.pool?.defend?.less ?? 1);
         if (ctx.combat.pool?.onslaught) target.flags.onslaught = (target.flags.onslaught ?? 0) + 1;

@@ -522,6 +522,46 @@ try {
     missed.adjustments.join("; "),
   );
 
+  // Foes far too weak for a strong party take the numbers of their stronger form, within the budget (1.907).
+  {
+    const { rulesetBudgetStronger } = await import("../../../packages/shared/src/index.js");
+    const veteran = (one: Record<string, any>) => {
+      const kinds = one.catalogs.find((catalog: any) => catalog.holds === "creatures").entries;
+      const [first] = kinds;
+      first.creature.tier = "cr_1_4";
+      const grown = structuredClone(first);
+      Object.assign(grown, { id: "veteran-one", label: "Veteran one" });
+      grown.creature.tier = "cr_2";
+      first.creature.stronger = "veteran-one";
+      kinds.push(grown);
+    };
+    const definition = parsed(doc(veteran));
+    const catalog = definition.catalogs!.find((one) => one.holds === "creatures")!;
+    const base = catalog.entries![0]!;
+    const pair = ["Ana", "Bo"].map((name) => ({ id: name, name, creature: base.label }));
+    const at = (levels: number[]) =>
+      rulesetBudgetStronger(
+        definition,
+        { [catalog.id]: catalog.entries! },
+        pair,
+        rulesetEncounterBudget(definition, levels, "normal")!,
+      );
+    const strong = at([5, 5]);
+    assert.deepEqual(
+      strong.enemies.map((one) => [one.name, one.creature]),
+      [
+        ["Ana", `${catalog.id}/veteran-one`],
+        ["Bo", `${catalog.id}/veteran-one`],
+      ],
+    );
+    assert.match(strong.lines[0]!, /^Ana as a .+ is far too weak for this party \(worth 100, /);
+    assert.deepEqual(at([1]).lines, [], "a small party meets them as they are");
+    refused((one) => {
+      veteran(one);
+      one.catalogs.find((catalog: any) => catalog.holds === "creatures").entries[0].creature.stronger = "nobody";
+    }, /Unknown creature "nobody"/);
+  }
+
   // Who a cut kept out is read back from the lines that say it (Sonnet Old-School playtest, 2026-12-27).
   {
     const { rulesetHeldBackNotes } = await import("../../../packages/shared/src/features/ruleset-combat/budget.js");

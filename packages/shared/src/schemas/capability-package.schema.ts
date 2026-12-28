@@ -1936,7 +1936,10 @@ const capabilityPackageManifestBaseSchema = z
 // 1.904: `combat.attacks[].during` offers a row only while its holder has the condition it names, a war form's claws.
 // 1.905: a combat condition's `drawnAs` names the creature its holder is drawn as while it lasts.
 // 1.906: a creature type's `drawnAs` names the creature every stat block of that type is drawn as.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 906 } as const);
+// 1.907: an attack list's `damage.sheetBonus`: a number off the sheet added to the damage of its rows, or of those whose
+//        `when` column holds a value. And a bestiary creature's `stronger`: the entry that lends its numbers where a
+//        fight is far too small for the party.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 907 } as const);
 
 const capabilityApiVersionSchema = z
   .object({
