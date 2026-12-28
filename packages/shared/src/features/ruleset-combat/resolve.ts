@@ -5273,7 +5273,8 @@ function applyConditionId(
   // turn, the end of this one is not "the end of your next turn".
   const sourced = typeof applies.duration === "object" && applies.duration.of === "source" && !!extra.sourceId;
   const source = sourced ? rulesetCombatant(ctx.state, extra.sourceId!) : undefined;
-  const startsNext = !!source && !extra.thisTurn && !clock && rulesetOnOwnTurn(ctx.state, source) && ctx.ticking !== source.id;
+  const startsNext =
+    !!source && !extra.thisTurn && !clock && rulesetOnOwnTurn(ctx.state, source) && ctx.ticking !== source.id;
   const rule = ctx.combat.conditions?.find((one) => one.condition === condition);
   // The number it goes on at (1.860), read off whoever puts it on.
   const points = rulesetAppliedPoints(ctx.definition, giver, { condition, value: applies.value });
@@ -9249,7 +9250,12 @@ export function applyRulesetCombatChoice(
   const step = withSaveDifficulties(definition, state, (view) => applyAlteredChoice(definition, view, choice, roller));
   const drawn = withItemDrawn(definition, step, choice);
   // Something was done in it (1.918): the turn can no longer be put off.
-  if (state.putOff && drawn.state !== state && drawn.state.putOff?.id === choice.actorId && choice.optionId !== RULESET_DELAY_OPTION)
+  if (
+    state.putOff &&
+    drawn.state !== state &&
+    drawn.state.putOff?.id === choice.actorId &&
+    choice.optionId !== RULESET_DELAY_OPTION
+  )
     delete drawn.state.putOff;
   // Anybody who came into the fight on a hex board stands on hexes too (1.893).
   rulesetMarkHexes(drawn.state);
@@ -15236,7 +15242,16 @@ function resolveStand(ctx: RulesetCombatContext, actor: RulesetCombatant, option
       kind: "reaction",
       trigger: { kind: "leaves-reach", moverId: actor.id, from: here, to: { ...here }, label: option.label },
       waiting,
-      resume: { kind: "walk", actorId: actor.id, from: here, walked: [], path: [], asked: waiting, spent: 0, stands: { cost } },
+      resume: {
+        kind: "walk",
+        actorId: actor.id,
+        from: here,
+        walked: [],
+        path: [],
+        asked: waiting,
+        spent: 0,
+        stands: { cost },
+      },
     });
     if (ctx.state.window) return;
   }
@@ -19678,7 +19693,7 @@ function resolveActionBodyIn(
     if (flat > 0 && rulesetAimsAtOne(action)) {
       const roll = ctx.roll(ctx.combat.attackRoll?.dice.sides ?? 20);
       ctx.events.push({
-        type: "flatCheck",
+        type: "aimCheck",
         actorId: actor.id,
         targetId: target.id,
         label: action.label,
@@ -20132,52 +20147,52 @@ function resolveActionBodyIn(
             : dice.sides;
         /** What the dice come to against the defense, with everything that moves the outcome read. */
         const settle = (kept: number) => {
-        const total = kept + toHit + bonusTotal(bonuses);
-        // Read off the ruleset's own outcome bands (1.855), by the margin over the defense and the kept
-        // die's natural: a critical success is a critical hit, a success a hit, anything else a miss.
-        const rolledBand = bands
-          ? rulesetOutcomeBand(bands, { face: kept, sides: dice.sides, total, against: guarded.defense })
-          : undefined;
-        // At or under skill (1.893): the skill and what adds to it is what the dice must not pass. Cover
-        // takes off it and higher ground adds to it, rather than to the target's defense roll.
-        let outcome: "hit" | "miss" | "critical" = under
-          ? kept >= under.fumble
-            ? "miss"
-            : kept <= under.critical
-              ? "critical"
-              : kept <= skill
+          const total = kept + toHit + bonusTotal(bonuses);
+          // Read off the ruleset's own outcome bands (1.855), by the margin over the defense and the kept
+          // die's natural: a critical success is a critical hit, a success a hit, anything else a miss.
+          const rolledBand = bands
+            ? rulesetOutcomeBand(bands, { face: kept, sides: dice.sides, total, against: guarded.defense })
+            : undefined;
+          // At or under skill (1.893): the skill and what adds to it is what the dice must not pass. Cover
+          // takes off it and higher ground adds to it, rather than to the target's defense roll.
+          let outcome: "hit" | "miss" | "critical" = under
+            ? kept >= under.fumble
+              ? "miss"
+              : kept <= under.critical
+                ? "critical"
+                : kept <= skill
+                  ? "hit"
+                  : "miss"
+            : rolledBand
+              ? attackOutcomeOf(rolledBand)
+              : total >= guarded.defense
                 ? "hit"
-                : "miss"
-          : rolledBand
-            ? attackOutcomeOf(rolledBand)
-            : total >= guarded.defense
-              ? "hit"
-              : "miss";
-        if (single && kept >= criticalFrom && naturals.max !== "none") {
-          outcome = naturals.max === "critical" ? "critical" : "hit";
-        } else if (single && kept === 1 && naturals.min === "miss") outcome = "miss";
-        // A condition that says a blow from the next cell always tells is read last, so a hit that
-        // landed becomes the critical the ruleset promised.
-        if (
-          outcome === "hit" &&
-          rulesetCriticalFromAdjacent(ctx.definition, ctx.combat, ctx.state, actor, target, ctx.summonerAt)
-        ) {
-          outcome = "critical";
-        }
-        // A change on the attacker that makes its hit a critical where it reaches (1.544): Assassinate.
-        if (
-          outcome === "hit" &&
-          rulesetActiveConditions(ctx.definition, ctx.combat, actor, ctx.state).some((entry) =>
-            entry.modifiers?.some(
-              (modifier) =>
-                modifier.to === "attacks" &&
-                modifier.critical &&
-                rulesetAttackModifierReaches(modifier, ctx.state, actor, target, action, ctx.definition),
-            ),
-          )
-        ) {
-          outcome = "critical";
-        }
+                : "miss";
+          if (single && kept >= criticalFrom && naturals.max !== "none") {
+            outcome = naturals.max === "critical" ? "critical" : "hit";
+          } else if (single && kept === 1 && naturals.min === "miss") outcome = "miss";
+          // A condition that says a blow from the next cell always tells is read last, so a hit that
+          // landed becomes the critical the ruleset promised.
+          if (
+            outcome === "hit" &&
+            rulesetCriticalFromAdjacent(ctx.definition, ctx.combat, ctx.state, actor, target, ctx.summonerAt)
+          ) {
+            outcome = "critical";
+          }
+          // A change on the attacker that makes its hit a critical where it reaches (1.544): Assassinate.
+          if (
+            outcome === "hit" &&
+            rulesetActiveConditions(ctx.definition, ctx.combat, actor, ctx.state).some((entry) =>
+              entry.modifiers?.some(
+                (modifier) =>
+                  modifier.to === "attacks" &&
+                  modifier.critical &&
+                  rulesetAttackModifierReaches(modifier, ctx.state, actor, target, action, ctx.definition),
+              ),
+            )
+          ) {
+            outcome = "critical";
+          }
           return { total, rolledBand, outcome };
         };
         let { total, rolledBand, outcome } = settle(kept);
@@ -20187,7 +20202,14 @@ function resolveActionBodyIn(
           !under &&
           rescueEntry(ctx, actor, "attacks", "reroll", () => settle(dice.count * dice.sides).outcome !== "miss")
         ) {
-          ctx.events.push({ type: "rolledAgain", actorId: actor.id, targetId: target.id, label: action.label, total, defense: guarded.defense });
+          ctx.events.push({
+            type: "rolledAgain",
+            actorId: actor.id,
+            targetId: target.id,
+            label: action.label,
+            total,
+            defense: guarded.defense,
+          });
           first = throwOwnDice(ctx, actor, "attacks", dice.count, dice.sides);
           second = null;
           kept = sumOf(first);
@@ -20591,6 +20613,7 @@ function resolveActionBodyIn(
     // A damage-only save is tested once for this holder and blow, including clauses and riders (1.129).
     const damageSaves = new Set<RulesetTrackedCondition>();
     const takenModifiers = rulesetDamageModifiers(ctx.definition, ctx.state, actor, action, target, true);
+    const reachedTaken: typeof takenModifiers = [];
     const changes = [
       ...rulesetDamageModifiers(ctx.definition, ctx.state, actor, action, target),
       // A change held back for the attack roll that it hit without, on its damage instead (1.429):
@@ -21083,12 +21106,19 @@ function resolveActionBodyIn(
         total += Math.max(0, part.amount) * times;
         landNow({ ...part, amount: Math.floor(total) - previous });
       }
-      for (const { condition } of takenModifiers.filter((one) => reaching.includes(one))) {
-        const wears = ctx.combat.conditions?.find((rule) => rule.condition === condition)?.wearsItem;
-        if (wears && dealt > 0) harmHeldItem(ctx, target, wears, dealt);
-      }
+      reachedTaken.push(...takenModifiers.filter((one) => reaching.includes(one)));
       for (const { holder, entry } of spentOnUse) {
         if (holder.tracked.some((one) => one.condition === entry.condition)) endEntry(ctx, holder, entry, "spent");
+      }
+    }
+    // What they held against it is harmed too (1.918), unless what the condition takes off didn't reach this blow.
+    if (dealt > 0) {
+      const held = [...rulesetActiveConditions(ctx.definition, ctx.combat, target, ctx.state), ...reachedTaken];
+      for (const condition of new Set(held.map((one) => one.condition))) {
+        const wears = ctx.combat.conditions?.find((rule) => rule.condition === condition)?.wearsItem;
+        const own = takenModifiers.filter((one) => one.condition === condition);
+        if (wears && (own.length === 0 || own.some((one) => reachedTaken.includes(one))))
+          harmHeldItem(ctx, target, wears, dealt);
       }
     }
     if (woundKind && woundTrack && "track" in health) {
@@ -21850,7 +21880,11 @@ function openSignatureWindow(ctx: RulesetCombatContext): boolean {
   const next = nextTurnActor(ctx);
   const unknown = next?.wraps && (ctx.combat.initiative.each === "round" || !!ctx.combat.initiative.resource);
   const nextActorId = unknown ? "" : (next?.combatant.id ?? "");
-  openWindow(ctx, { kind: "signature", trigger: { kind: "between-turns", nextActorId, ...(delaying.length ? { delaying: true as const } : {}) }, waiting });
+  openWindow(ctx, {
+    kind: "signature",
+    trigger: { kind: "between-turns", nextActorId, ...(delaying.length ? { delaying: true as const } : {}) },
+    waiting,
+  });
   return true;
 }
 

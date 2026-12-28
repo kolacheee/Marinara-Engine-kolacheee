@@ -1127,11 +1127,16 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     ],
     ["letFall", say({ type: "letFall", actorId: "brenna", condition: "incapacitated", labels: ["Mace", "Shield"] })],
     ["delayed", say({ type: "delayed", actorId: "brenna" })],
+    [
+      "rolledAgain",
+      say({ type: "rolledAgain", actorId: "brenna", targetId: "lurker", label: "Mace", total: 8, defense: 15 }),
+    ],
+    ["itemHarmed", say({ type: "itemHarmed", actorId: "brenna", item: "Shield", amount: 6, health: 4, broken: true })],
     ["delayOver", say({ type: "delayOver", actorId: "brenna" })],
     [
-      "flatCheck",
+      "aimCheck",
       say({
-        type: "flatCheck",
+        type: "aimCheck",
         actorId: "brenna",
         targetId: "lurker",
         label: "Mace",

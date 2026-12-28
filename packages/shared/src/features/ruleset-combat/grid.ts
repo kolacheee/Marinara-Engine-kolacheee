@@ -1330,7 +1330,14 @@ export function rulesetThreateningEnemies(
   mover: RulesetCombatant,
   /** For something used on the spot (1.914): neither a careful step nor flying by keeps it from drawing a strike. */
   onTheSpot = false,
-): Array<{ combatant: RulesetCombatant; at: RulesetCombatCell; reach: number; anyStep?: true; span?: number; moverSpan?: number }> {
+): Array<{
+  combatant: RulesetCombatant;
+  at: RulesetCombatCell;
+  reach: number;
+  anyStep?: true;
+  span?: number;
+  moverSpan?: number;
+}> {
   const opportunity = combat.opportunity;
   if (!opportunity || (mover.flags.disengaged && !onTheSpot)) return [];
   // Flying out of reach (1.679): an owl's Flyby, with a flying speed to fly by on.
@@ -1909,11 +1916,7 @@ export function rulesetWalkingDistances(
   return best;
 }
 
-function pathTo(
-  cameFrom: ReadonlyMap<string, string>,
-  start: string,
-  to: string,
-): RulesetCombatCell[] {
+function pathTo(cameFrom: ReadonlyMap<string, string>, start: string, to: string): RulesetCombatCell[] {
   const path: RulesetCombatCell[] = [];
   let key: string | undefined = to;
   while (key && key !== start && path.length <= MOVEMENT_CEILING) {

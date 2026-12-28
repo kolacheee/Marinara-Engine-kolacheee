@@ -1592,7 +1592,13 @@ function coverBonusNow(
   if (ignoresUpTo && tier !== "total" && order.indexOf(tier) <= order.indexOf(ignoresUpTo)) return 0;
   if (tier === "three-quarters" || tier === "total") return cover.threeQuarters ?? cover.bonus;
   // Nobody is in the way of a blow at the next cell.
-  if (tier === "none" && lesser !== undefined && from && between?.size && !(against === "attack" && ground && cover.groundUnderTarget !== false)) {
+  if (
+    tier === "none" &&
+    lesser !== undefined &&
+    from &&
+    between?.size &&
+    !(against === "attack" && ground && cover.groundUnderTarget !== false)
+  ) {
     const screened = rulesetFootprint(target).every((cell) => {
       const origin = attackerId ? (rulesetNearestCell(rulesetCombatant(state, attackerId), cell) ?? from) : from;
       return creatureBetween(between, origin, cell);
@@ -2707,7 +2713,10 @@ export function rulesetFlatToReach(
 /** Whether an action is aimed at one creature it would harm, as a flat check to reach it asks (1.918). */
 export function rulesetAimsAtOne(action: RulesetCombatAction): boolean {
   return (
-    !action.area && !action.around && !action.contest && (action.toHit !== undefined || !!action.save || !!action.harmful)
+    !action.area &&
+    !action.around &&
+    !action.contest &&
+    (action.toHit !== undefined || !!action.save || !!action.harmful)
   );
 }
 
@@ -5619,7 +5628,8 @@ function symbolDiceAgainst(
 function hitChanceAgainst(...of: Parameters<typeof landChanceAgainst>): number | null {
   const chance = landChanceAgainst(...of);
   const [definition, combat, state, actor, action, target] = of;
-  const flat = chance === null || !rulesetAimsAtOne(action) ? 0 : rulesetFlatToReach(definition, combat, state, actor, target);
+  const flat =
+    chance === null || !rulesetAimsAtOne(action) ? 0 : rulesetFlatToReach(definition, combat, state, actor, target);
   if (chance === null || flat === 0) return chance;
   const sides = combat.attackRoll?.dice.sides ?? 20;
   return chance * Math.max(0, Math.min(1, (sides + 1 - flat) / sides));

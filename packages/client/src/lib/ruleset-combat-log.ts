@@ -1221,8 +1221,8 @@ export function rulesetCombatEventLine(
       return key("delayed", { actor: names.combatant(event.actorId) });
     case "delayOver":
       return key("delayOver", { actor: names.combatant(event.actorId) });
-    case "flatCheck":
-      return key(event.passed ? "flatCheckPassed" : "flatCheckFailed", {
+    case "aimCheck":
+      return key(event.passed ? "aimCheckPassed" : "aimCheckFailed", {
         actor: names.combatant(event.actorId),
         target: names.combatant(event.targetId),
         label: event.label,

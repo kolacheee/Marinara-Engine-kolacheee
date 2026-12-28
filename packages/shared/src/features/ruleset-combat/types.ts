@@ -3681,7 +3681,7 @@ export type RulesetCombatEvent =
   | { type: "pickedUp"; actorId: string; label: string }
   /** The bare roll somebody hard to make out asks before anything aimed at them can land (1.918). */
   | {
-      type: "flatCheck";
+      type: "aimCheck";
       actorId: string;
       targetId: string;
       label: string;

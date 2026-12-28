@@ -14300,7 +14300,8 @@ const combatModifierBaseSchema = z
     if (
       modifier.to === "health-max" &&
       ((modifier.times === 0.5) === (modifier.add !== undefined && modifier.minus === true) ||
-        modifier.flat !== undefined || modifier.perValue !== undefined)
+        modifier.flat !== undefined ||
+        modifier.perValue !== undefined)
     ) {
       add(
         "times",
@@ -16038,9 +16039,7 @@ const combatConditionSchema = z
      *  "End" with its label while they hold it. 5e's Ring of Invisibility, "until you use a bonus
      *  action to become visible again", and the Potion of Gaseous Form. `{ "free": true }` costs nothing
      *  (Capability API 1.918). */
-    endable: z
-      .union([z.object({ budget: sheetId }).strict(), z.object({ free: z.literal(true) }).strict()])
-      .optional(),
+    endable: z.union([z.object({ budget: sheetId }).strict(), z.object({ free: z.literal(true) }).strict()]).optional(),
     /** Its holder is never surprised (Capability API 1.237): 5e's Foresight. Read as the fight
      *  begins. */
     cannotBeSurprised: z.literal(true).optional(),
@@ -16706,7 +16705,12 @@ const contestResultSchema = z
     both: z
       .object({
         applies: z
-          .array(z.union([sheetId, z.object({ condition: sheetId, value: z.number().int().min(1).max(100).optional() }).strict()]))
+          .array(
+            z.union([
+              sheetId,
+              z.object({ condition: sheetId, value: z.number().int().min(1).max(100).optional() }).strict(),
+            ]),
+          )
           .min(1)
           .max(4),
         whileTargetHolds: sheetId,
@@ -22457,7 +22461,10 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
             "A pool fight counts successes, so it has no total to meet the target's own DC with",
           );
         if (contest.pulls)
-          issue([...path, "defenderDc"], "A contest that pulls is rolled against its hold's escape DC, not the target's own");
+          issue(
+            [...path, "defenderDc"],
+            "A contest that pulls is rolled against its hold's escape DC, not the target's own",
+          );
       }
       // The target's recovery DC (1.876) is the one a value dying rule makes, met by the dying and nobody else,
       // on a total a pool fight never adds up.
