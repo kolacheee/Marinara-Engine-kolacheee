@@ -124,6 +124,11 @@ assert.deepEqual(asked("If we have time, we go to the church."), [null, false]);
   assert.notEqual(toldDoor(index, "trading post", new Set([post!])), post);
   assert.match(toldDoor(index, "little backstreet ripperdoc's surgery", new Set(["b9"])) ?? "", /^p/);
   assert.match(toldDoor(index, "tattoo parlour", new Set()) ?? "", /^p/);
+  // A room of somebody's house is a house in a side street, not a school (Sonnet Call of Cthulhu playtest, 2026-12-28).
+  const lane = { key: "p30", plot: 30, street: "lane", dist: "common" };
+  const town = { spec: { seed: 1 }, greats: [{ key: "b8", type: "school" }], lots: [...lots, lane] } as never;
+  assert.equal(toldDoor(town, "Professor's study", new Set()), "p30");
+  assert.notEqual(toldDoor(town, "tattoo parlour", new Set()), "p30");
   for (const [name, inside, is] of [
     ["gate", true, false],
     ["trading post", false, true],

@@ -235,7 +235,7 @@ export function isToldQuarter(told: TownTold, townSize: string | undefined, worl
 
 /** What a house has of its own: "to the bar" of the inn the party is in is no other building. */
 const IN_THE_HOUSE =
-  /^(?:(?:front|back|tap|common|main|great|dining|big|long) ?)?(?:bar|hall|room|office|lounge|parlou?r|store ?room|shop|counter|kitchen)$/iu;
+  /^(?:(?:front|back|tap|common|main|great|dining|big|long) ?)?(?:bar|hall|room|office|lounge|parlou?r|store ?room|shop|counter|kitchen|study|bedroom|cellar|basement|attic|landing|hallway|stairs)$/iu;
 export const isInTheHouse = (name: string) => IN_THE_HOUSE.test(bare(name));
 /** Whether going there takes the party out of the building it is in: to another building, a quarter or the open land,
  *  not up to somebody. (Sonnet company playtest, 2026-12-25: "go to the carter by the fire" put the party in the street.) */
