@@ -9201,6 +9201,8 @@ function capabilityPackageInstallIssueFor(
     return 'A ruleset whose skills grow by use ("improves") or whose rest sets a track to another one ("as") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
   const combat908 = plainRecord(plainRecord(ruleset)?.combat);
+  if (!declaresApi(912) && plainRecord(combat908?.initiative)?.last !== undefined)
+    return "A ruleset whose slow weapons act last (combat.initiative.last) requires schemaVersion 2 and capabilityApi 1.912 or newer";
   if (
     !declaresApi(911) &&
     (combat908?.harmedBeforeActing !== undefined ||

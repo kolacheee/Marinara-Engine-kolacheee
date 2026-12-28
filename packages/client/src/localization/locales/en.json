@@ -6403,6 +6403,8 @@
   "game.combat.ruleset.standard.ready": "Ready an action",
   "game.combat.ruleset.standard.search": "Search",
   "game.combat.ruleset.standard.split": "Split actions",
+  "game.combat.ruleset.status.actsLast": "Last",
+  "game.combat.ruleset.status.actsLastHelp": "A slow weapon in hand: this fighter acts after everyone else.",
   "game.combat.ruleset.status.away": "Sent away",
   "game.combat.ruleset.status.budget": "{{label}} {{left}}",
   "game.combat.ruleset.status.concentrating": "Concentrating on {{label}}",

@@ -17442,6 +17442,9 @@ const combatObjectSchema = z
          *  threw higher acts before anybody of the other (Capability API 1.885). `modifier` then only orders the
          *  people of one side among themselves. */
         side: z.literal(true).optional(),
+        /** Whoever holds a weapon with one of these item tags as the round begins acts after everybody else, whatever
+         *  was thrown (Capability API 1.912). Old-school two-handed swords. */
+        last: uniqueIds(8).optional(),
         /** Nothing is thrown: `modifier` is the number, and the order holds for the whole fight (Capability API
          *  1.885). GURPS's Basic Speed. */
         fixed: z.literal(true).optional(),
@@ -21546,6 +21549,9 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     } else if ((initiative.dice === undefined) === (initiative.pool === undefined)) {
       issue(at("initiative"), "Initiative is thrown as dice or as a pool: one of the two");
     }
+    for (const [index, tag] of (initiative.last ?? []).entries())
+      if (!def.items?.tags?.some((one) => one.id === tag))
+        issue(at("initiative", "last", index), `Unknown item tag "${tag}"`);
     if (initiative.side && (!initiative.dice || initiative.checkAbility !== undefined))
       issue(at("initiative", "side"), "A side throws dice, and it is nobody's own check");
     if (initiative.modifier) {

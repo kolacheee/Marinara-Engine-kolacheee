@@ -8424,6 +8424,7 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
   shareSideInitiative(combat, state, roll);
   const leveled = openLevels(definition, combat, state);
   const refilled = openRefills(definition, state);
+  markSlowWeapons(combat, state.combatants);
   state.order = rulesetInitiativeOrder(state.combatants);
   // A second turn this first round (1.238), placed at its own number among everybody's: 5e's
   // Thief's Reflexes. The order holds them twice until the round is over.
@@ -8692,6 +8693,24 @@ function openCrashes(
   return events;
 }
 
+/** Marks who acts after everybody else in the round that begins (1.912): a slow weapon in hand. */
+export function markSlowWeapons(combat: RulesetCombat, combatants: readonly RulesetCombatant[]): void {
+  const slow = combat.initiative.last;
+  if (!slow) return;
+  for (const one of combatants) {
+    const holds = one.sheet?.items?.some(
+      (held, index) =>
+        !!held.item.attack &&
+        !held.lent &&
+        (one.drawn?.[index] ?? held.worn) &&
+        !(one.dropped ?? []).some((thing) => thing.key === `item:${index}`) &&
+        held.item.tags?.some((tag) => slow.includes(tag)),
+    );
+    if (holds) one.actsLast = true;
+    else delete one.actsLast;
+  }
+}
+
 /** Who acts first: the highest initiative, then the higher modifier, then whoever joined the fight
  *  first. The order a fight opens with, and the one a round that throws initiative again re-sorts to. */
 export function rulesetInitiativeOrder(combatants: readonly RulesetCombatant[]): string[] {
@@ -8699,6 +8718,7 @@ export function rulesetInitiativeOrder(combatants: readonly RulesetCombatant[]):
   return [...combatants]
     .sort(
       (a, b) =>
+        Number(!!a.actsLast) - Number(!!b.actsLast) ||
         b.initiative - a.initiative ||
         b.initiativeModifier - a.initiativeModifier ||
         (position.get(a.id) ?? 0) - (position.get(b.id) ?? 0),

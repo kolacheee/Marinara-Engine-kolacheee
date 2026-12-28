@@ -219,6 +219,8 @@ export interface DirectedRulesetCombatant {
   drawnAs?: string;
   /** An opponent's main attack by name, for its figure to hold: "Fire axe", or claws for empty hands. */
   wields?: string;
+  /** A slow weapon in hand (1.912): they act after everybody else this round. */
+  actsLast?: true;
   initiative: number;
   health: { value: number; max: number; temp: number };
   /** What an attack is rolled against. Sent for both sides: every option's forecast already carries

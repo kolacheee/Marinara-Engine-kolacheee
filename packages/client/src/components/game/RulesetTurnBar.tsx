@@ -244,7 +244,9 @@ export function RulesetOrder({
                     </>
                   )}
                 </span>
-                <em>{one.initiative}</em>
+                <em title={one.actsLast ? t("game.combat.ruleset.status.actsLastHelp") : undefined}>
+                  {one.actsLast ? t("game.combat.ruleset.status.actsLast") : one.initiative}
+                </em>
               </button>
             </li>
           );

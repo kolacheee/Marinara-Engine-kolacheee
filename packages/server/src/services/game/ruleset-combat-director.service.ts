@@ -3752,6 +3752,7 @@ function projectCombatant(
     ...((as) => (as ? { drawnAs: as } : {}))(rulesetDrawnAs(definition, combatant)),
     ...((held) => (held ? { wields: held } : {}))(rulesetWields(combatant)),
     initiative: combatant.initiative,
+    ...(combatant.actsLast ? { actsLast: true as const } : {}),
     health,
     // What an attack is rolled against now, with what its conditions add (a Shield's +5), what a
     // dropped shield took away and the cover of the ground it stands on. Against a foe whose turn it

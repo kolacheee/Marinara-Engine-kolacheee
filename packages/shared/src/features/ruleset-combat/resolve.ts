@@ -164,6 +164,7 @@ import {
   throwInitiativeDice,
   rulesetInitiativeTwice,
   rulesetThrowInitiativeAgain,
+  markSlowWeapons,
   shareSideInitiative,
   rulesetConditionModifiers,
   grantRulesetMovement,
@@ -22387,6 +22388,7 @@ function rethrowInitiative(definition: RulesetDefinition, combat: RulesetCombat,
     rulesetThrowInitiativeAgain(definition, combat, combatant, ctx.roll, ctx.state);
   }
   shareSideInitiative(combat, ctx.state, ctx.roll);
+  markSlowWeapons(combat, ctx.state.combatants);
   ctx.state.order = rulesetInitiativeOrder(ctx.state.combatants);
   pushInitiativeOrder(ctx);
 }

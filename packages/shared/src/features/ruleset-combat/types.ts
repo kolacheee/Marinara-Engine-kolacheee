@@ -2284,6 +2284,8 @@ export interface RulesetCombatant {
   initiative: number;
   initiativeRoll: number[];
   initiativeModifier: number;
+  /** A slow weapon in hand as this round began (1.912): they act after everybody else. */
+  actsLast?: true;
   /** The throw an initiative thrown twice did not keep (1.240), and which way it was thrown. */
   initiativeDropped?: number[];
   initiativeMode?: "advantage" | "disadvantage";

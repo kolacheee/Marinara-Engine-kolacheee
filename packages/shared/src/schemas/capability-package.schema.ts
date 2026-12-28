@@ -1949,7 +1949,8 @@ const capabilityPackageManifestBaseSchema = z
 // 1.910: a condition's `behavior.attacksWith` (its holder attacks only with what carries one of these tags).
 // 1.911: `combat.harmedBeforeActing` (a condition for whoever is hurt before their turn in a round) and an attack list's
 //        `damage.floor` (the least a hit deals).
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 911 } as const);
+// 1.912: `combat.initiative.last` (whoever holds a weapon with one of these tags acts after everybody else).
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 912 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

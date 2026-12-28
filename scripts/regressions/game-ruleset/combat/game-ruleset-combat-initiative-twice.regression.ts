@@ -25,7 +25,17 @@ import {
   type RulesetEncounterState,
   type RulesetStatBlock,
 } from "../../../../packages/shared/src/index.js";
-import { fiveEText, getCapabilityPackageInstallIssue, manifest, parsed } from "../../fixtures/ruleset-harness.js";
+import {
+  markSlowWeapons,
+  rulesetInitiativeOrder,
+} from "../../../../packages/shared/src/features/ruleset-combat/encounter.js";
+import {
+  fiveEText,
+  getCapabilityPackageInstallIssue,
+  manifest,
+  parsed,
+  refused,
+} from "../../fixtures/ruleset-harness.js";
 
 const feral = {
   id: "feral",
@@ -205,6 +215,21 @@ const thrown = (options: Parameters<typeof fight>[0]) => {
   assert.notEqual(issue(240, leaning), gate);
   assert.notEqual(issue(239, without), gate);
   assert.equal(issue(239, without, new Map([["instincts.json", { entries: [feral] }]])), gate);
+}
+
+// A slow weapon in hand puts its holder after everybody else (1.912); one in the bag does not.
+{
+  const held = (id: string, initiative: number, worn: boolean, tags: string[]) =>
+    ({ id, initiative, initiativeModifier: 0, sheet: { items: [{ worn, item: { tags, attack: {} } }] } }) as never;
+  const all = [held("sword", 6, true, ["slow"]), held("packed", 5, false, ["slow"]), held("dagger", 2, true, [])];
+  markSlowWeapons({ initiative: { last: ["slow"] } } as never, all);
+  assert.deepEqual(rulesetInitiativeOrder(all), ["packed", "dagger", "sword"]);
+  const slow = fiveE((doc) => (doc.combat.initiative.last = ["ponderous"]));
+  refused(slow, /Unknown item tag "ponderous"/);
+  const gate912 =
+    "A ruleset whose slow weapons act last (combat.initiative.last) requires schemaVersion 2 and capabilityApi 1.912 or newer";
+  assert.equal(getCapabilityPackageInstallIssue(manifest(911) as never, slow), gate912);
+  assert.notEqual(getCapabilityPackageInstallIssue(manifest(912) as never, slow), gate912);
 }
 
 console.log(
