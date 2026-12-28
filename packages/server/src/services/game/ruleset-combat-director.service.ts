@@ -3420,7 +3420,7 @@ export function syncRulesetCombatants(definition: RulesetDefinition, state: Comb
     unit.maxHp = Math.max(1, Math.floor(health.max));
     // Somebody away from the fight is not dead: what they had stays theirs.
     unit.hp = combatant.defeated && !combatant.away ? 0 : Math.min(unit.maxHp, Math.max(0, Math.floor(health.value)));
-    const as = drawnAs(definition, combatant);
+    const as = rulesetDrawnAs(definition, combatant);
     if (as) unit.drawnAs = as;
     else delete unit.drawnAs;
     const shown = conditionsOf(definition, combatant).filter((condition) => !condition.trait);
@@ -3486,9 +3486,9 @@ function conditionHelps(definition: RulesetDefinition, combatant: RulesetCombata
 
 /** The creature somebody is drawn as for now: the form they took, what a condition of theirs says (1.905), or a stat
  *  block's kind (1.906: "Old Teeth", a werewolf in war form, was a four-legged wolf in the Sonnet V20 playtest, 2026-12-27). */
-function drawnAs(definition: RulesetDefinition, combatant: RulesetCombatant): string | undefined {
+export function rulesetDrawnAs(definition: RulesetDefinition, combatant: RulesetCombatant): string | undefined {
   if (combatant.shape) return combatant.shape.name;
-  const kind = combatant.sheet ? undefined : combatant.block?.type;
+  const kind = combatant.block?.type;
   const own = kind && definition.combat?.creatureTypes?.types.find((one) => one.id === kind)?.drawnAs;
   const drawing = (definition.combat?.conditions ?? []).filter((one) => one.drawnAs);
   if (!drawing.length) return own || undefined;
@@ -3686,7 +3686,7 @@ function projectCombatant(
     name: combatant.name,
     side: combatant.side,
     ...(combatant.creature ? { creature: { ...combatant.creature } } : {}),
-    ...((as) => (as ? { drawnAs: as } : {}))(drawnAs(definition, combatant)),
+    ...((as) => (as ? { drawnAs: as } : {}))(rulesetDrawnAs(definition, combatant)),
     initiative: combatant.initiative,
     health,
     // What an attack is rolled against now, with what its conditions add (a Shield's +5), what a
@@ -11013,8 +11013,10 @@ function rulesetAbortsNow(definition: RulesetDefinition, encounter: RulesetEncou
   const harm = forecast?.averageDamage ?? 0;
   const chance = forecast?.hitChance ?? 0;
   if (!health || harm <= 0) return false;
-  if (harm >= health.value) return chance >= 0.35;
-  return health.value * 2 <= health.max && chance * harm * 3 >= health.value;
+  const worth =
+    harm >= health.value ? chance >= 0.35 : health.value * 2 <= health.max && chance * harm * 3 >= health.value;
+  // And only for a defense that takes a quarter of the blow's chance away: one die of Block is no answer.
+  return worth && defendedChance(definition, encounter, trigger, actor) <= chance * 0.75;
 }
 
 function answerRulesetWindows(
@@ -11219,6 +11221,23 @@ function advanceTurn(definition: RulesetDefinition, state: CombatDirectorState, 
  * for anybody. With nothing to do at all, it closes the distance instead, and takes the ruleset's
  * own sprint first when the ruleset has one.
  */
+/** The chance the coming blow keeps once the one it is aimed at defends. */
+function defendedChance(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  trigger: { sourceId: string; optionId: string },
+  actor: RulesetCombatant,
+): number {
+  const defending = { ...actor, flags: { ...actor.flags, dodging: true, defendLess: undefined } };
+  const seen = {
+    ...encounter,
+    combatants: encounter.combatants.map((one) => (one.id === actor.id ? defending : one)),
+  };
+  return (
+    rulesetForecastsByTarget(definition, seen, trigger.sourceId, trigger.optionId, [actor.id])[actor.id]?.hitChance ?? 0
+  );
+}
+
 /** Who is asked what they will do this round, before anybody acts (1.896). */
 function rulesetDeclarer(fight: RulesetFightState): RulesetCombatant | undefined {
   const declares = fight.declares;
@@ -11337,6 +11356,17 @@ export function rulesetDeclareTurns(
     const free = combatant.actions.find((one) => one.id === choice.optionId)?.free;
     if (refused || !actor || !free || choices.length >= 4) declareTurn(fight, actorId, choices, parts);
     else declares.so = { choices, parts, actor };
+  }
+  // Whoever declared nothing but a defense has it up from here on, not from their own turn: a declared Dodge threw no
+  // dice against the blows that came before it (Sonnet V20 playtest, 2026-12-28).
+  for (const [actorId, { choices }] of Object.entries(declares.made)) {
+    const actor = rulesetCombatant(encounter, actorId);
+    if (!actor?.defends?.length || actor.flags.dodging || actor.flags.guarded === encounter.round) continue;
+    const said = choices.filter((choice) => !actor.actions.find((one) => one.id === choice.optionId)?.free);
+    if (said.length === 0 || !said.every((choice) => rulesetStandardName(choice.optionId) === "dodge")) continue;
+    actor.flags.dodging = true;
+    actor.flags.guarded = encounter.round;
+    delete actor.flags.defendLess;
   }
 }
 

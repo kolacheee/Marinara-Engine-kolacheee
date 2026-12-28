@@ -917,6 +917,10 @@ try {
       abort.cost?.map((one) => [one.pool, one.amount]),
       [["resolve", 1]],
     );
+    // With every die of it lost to wounds there is nothing to give the action up for.
+    const spent = structuredClone(aimed);
+    rulesetCombatant(spent, "ada")!.defends = [];
+    assert.ok(!rulesetWindowOptions(definition, spent, "ada").some((entry) => entry.id === "abort"));
     const had = resolveOf(aimed);
     // Two successes on the gnaw, and two of hers against them.
     const answered = act(

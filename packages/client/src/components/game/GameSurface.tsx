@@ -89,7 +89,7 @@ import {
 } from "@marinara-engine/shared";
 // Game: Main Surface (rendered by ChatArea when mode === "game")
 // ──────────────────────────────────────────────
-import { peopleTold, toldInTheStreet, townTold } from "../../lib/town-told";
+import { followedTurns, peopleTold, placeMissed, toldInTheStreet, townTold } from "../../lib/town-told";
 import { chosenGameSetting } from "../../lib/game-setting";
 import { CHAT_MODE_OPTIONS } from "../chat/ChatModeSelectorModal";
 import { readBlobAsDataUrl } from "../../lib/read-file";
@@ -10121,9 +10121,19 @@ function GameSurfaceComponent({
   const toldInTown = useMemo(() => {
     if (!latestAssistantMsg) return null;
     const until = messages.findIndex((message) => message.id === latestAssistantMsg.id);
-    const asked = messages.slice(0, Math.max(0, until)).findLast((message) => message.role === "user")?.content ?? "";
-    return townTold(latestAssistantMsg.content, asked);
-  }, [latestAssistantMsg, messages]);
+    const before = messages.slice(0, Math.max(0, until));
+    const asked = before.findLast((message) => message.role === "user")?.content ?? "";
+    const told = townTold(latestAssistantMsg.content, asked);
+    if (told.place || told.leaving || told.toward.length > 0) return told;
+    const missed = placeMissed(
+      before.flatMap((message) => {
+        const key = message.role === "user" ? null : narrationTurnKey(message);
+        return key ? [{ key, reply: message.content }] : [];
+      }),
+      activeChatId ? followedTurns.get(activeChatId) : undefined,
+    );
+    return missed ? townTold(missed, "") : told;
+  }, [activeChatId, latestAssistantMsg, messages]);
   const partyNames = JSON.stringify([
     ...partyMembers.map((member) => member.name),
     ...(personaInfo?.name ? [personaInfo.name] : []),

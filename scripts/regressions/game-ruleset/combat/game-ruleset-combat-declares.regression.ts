@@ -16,7 +16,7 @@ import { makeTempStore } from "../../fixtures/temp-store.js";
 const store = makeTempStore("combat-declares");
 const { createCombatDirector } =
   await import("../../../../packages/server/src/services/game/combat-director.service.js");
-const { commandRulesetCombatDirector, directedRulesetView, rulesetDeclareTurns, rulesetDirectorStage } =
+const { commandRulesetCombatDirector, directedRulesetView, rulesetDeclareTurns, rulesetDirectorStage, rulesetDrawnAs } =
   await import("../../../../packages/server/src/services/game/ruleset-combat-director.service.js");
 
 try {
@@ -160,6 +160,41 @@ try {
       said(state, "attack").flatMap((event) => (event.actorId === "slow" ? [event.optionId] : [])),
       ["spark"],
     );
+  }
+
+  // ── A defense declared for the round is up before the turn it was declared for ──
+  {
+    const state = begin([200]);
+    const { encounter } = state.rulesetFight!;
+    const slow = () => rulesetCombatant(encounter, "slow")!;
+    slow().defends = [{ label: "Dodge", dice: 4 }];
+    const dodge = view(state).options!.find((option) => option.kind === "standard" && option.id.endsWith("dodge"))!;
+    assert.ok(send(state, { type: "ruleset", optionId: dodge.id, targetIds: [] }).ok);
+    done(state, "slow");
+    assert.ok(!slow().flags.dodging, "not while the others still speak");
+    claw(state, "foe0");
+    done(state, "quick");
+    assert.equal(slow().flags.dodging, true);
+    assert.equal(slow().flags.guarded, 1);
+    assert.equal(slow().budgets.action, 1, "paid for on the turn itself");
+    assert.ok(!rulesetCombatant(encounter, "quick")!.flags.dodging);
+  }
+
+  // ── A creature written as a sheet is drawn as its kind too ──
+  {
+    const kinds = structuredClone(doc);
+    kinds.combat.creatureTypes = {
+      default: "human",
+      types: [
+        { id: "human", label: "Human" },
+        { id: "garou", label: "Garou", drawnAs: "Werewolf" },
+      ],
+    };
+    const beast = { ...rulesetCombatant(begin([200]).rulesetFight!.encounter, "foe0")!, sheet: {} } as never as {
+      block: { type?: string };
+    };
+    beast.block = { ...beast.block, type: "garou" };
+    assert.equal(rulesetDrawnAs(parsed(kinds), beast as never), "Werewolf");
   }
 
   // ── A character a condition has taken over is declared for by the Engine ──

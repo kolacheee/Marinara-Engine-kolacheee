@@ -271,6 +271,15 @@ export const followedTurns = {
   set: (chatId: string, turn: string) => writeStoredText(followedKey(chatId), turn),
 };
 
+/** The place an earlier turn told that no town was open to follow: the reply that went to the riverbank was fought at once,
+ *  and the one after the fight had no tag (Sonnet V20 playtest, 2026-12-28: the opening street on the screen). `turns` are
+ *  the replies before the latest, oldest first. */
+export function placeMissed(turns: ReadonlyArray<{ key: string; reply: string }>, followed: string | undefined) {
+  const from = turns.findIndex((turn) => turn.key === followed);
+  if (from < 0) return undefined;
+  return turns.slice(from + 1).findLast((turn) => lastGamePlace([turn.reply])?.name)?.reply;
+}
+
 /** The turn whose people the party has walked away from over the map, by game: they are not in the next town. */
 export const peopleLeft = new Map<string, string>();
 

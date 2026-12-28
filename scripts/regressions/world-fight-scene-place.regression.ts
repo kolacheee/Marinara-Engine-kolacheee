@@ -82,6 +82,7 @@ assert.equal(
   worldSceneLike(engine, worldSceneForPlace(engine, "city", "Under the Division Street bridge.", bank)),
   "water",
 );
+assert.equal(worldSceneLike(engine, worldSceneForPlace(engine, "forest", "Bare trees over the ice.", bank)), "water");
 assert.notEqual(worldSceneLike(engine, worldSceneForPlace(engine, "city", "Inside the warehouse.", bank)), "water");
 
 console.log("world-fight-scene-place: ok");

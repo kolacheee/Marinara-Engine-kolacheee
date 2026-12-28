@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {
   followedTurns,
+  placeMissed,
   isEnteredByName,
   isTaggedBuilding,
   isToldBuilding,
@@ -313,6 +314,18 @@ assert.deepEqual(townTold("They come on.", "We step shoulder to shoulder and hol
   );
   assert.ok(isEnteredByName(told, ["Verrowdale"]));
   assert.equal(told.kind, "inn");
+}
+
+// A place told in a reply that led straight into a fight is followed after it, once.
+{
+  const turns = [
+    { key: "a", reply: '[place: name="Loop" result="ok"] Snow.' },
+    { key: "b", reply: '[place: name="North Branch riverbank" result="ok"] It comes out of the trees.' },
+    { key: "c", reply: "The fight begins." },
+  ];
+  assert.equal(townTold(placeMissed(turns, "a")!, "").place, "North Branch riverbank");
+  assert.equal(placeMissed(turns, "b"), undefined);
+  assert.equal(placeMissed(turns, undefined), undefined);
 }
 
 // A door of a building is that building; and which turn was followed is kept over a reload.

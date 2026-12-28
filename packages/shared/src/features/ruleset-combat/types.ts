@@ -2459,6 +2459,8 @@ export interface RulesetCombatant {
     dodging?: boolean;
     /** The round they gave up their action of, to defend before their turn (1.895). */
     aborted?: number;
+    /** The round they declared their defense in (1.896): it answers blows before their turn too. */
+    guarded?: number;
     /** Something has taken them over (1.898): the Engine plays them from this turn's start to the next one's. */
     takenOver?: true;
     /** Dice their defenses are down by (1.885): a split turn's, and one step more for each attack answered. */

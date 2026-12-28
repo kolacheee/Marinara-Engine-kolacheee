@@ -4405,13 +4405,19 @@ export const RULESET_ABORT_OPTION = "abort";
 
 /** Whether somebody attacked may still give up this round's action to defend (1.895): their turn has not come, and
  *  something of theirs answers this kind of blow. */
-function mayAbort(state: RulesetEncounterState, actor: RulesetCombatant, blow: RulesetMomentCause["blow"]): boolean {
+function mayAbort(
+  definition: RulesetDefinition,
+  state: RulesetEncounterState,
+  actor: RulesetCombatant,
+  blow: RulesetMomentCause["blow"],
+): boolean {
   return (
     !!blow &&
     !actor.flags.dodging &&
     !(state.acted ?? []).includes(actor.id) &&
     actor.flags.aborted !== state.round &&
-    !!bestDefense(actor, blow, 0)
+    // With dice left once wounds are taken off: a wounded guard paid for a Block of no dice (Sonnet V20 playtest, 2026-12-28).
+    !!bestDefense(actor, blow, -rulesetCombatPenalty(definition, actor))
   );
 }
 
@@ -8121,7 +8127,7 @@ export function rulesetReactionsAt(
   if (helpless && !missed) return [];
   return actor.actions.filter((action) => {
     if (!action.reaction) return false;
-    if (action.aborts && !mayAbort(state, actor, cause.blow)) return false;
+    if (action.aborts && !mayAbort(definition, state, actor, cause.blow)) return false;
     // Its own moment, or any it is also taken at, each read with its own `against`.
     const moments = [action.reaction, ...(action.reaction.also ?? [])];
     const answers = moments.some(

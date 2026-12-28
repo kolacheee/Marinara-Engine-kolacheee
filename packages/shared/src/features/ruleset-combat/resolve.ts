@@ -21608,7 +21608,13 @@ function beginNextTurn(
           aborted: ctx.state.round,
           ...(actor.flags.defendLess ? { defendLess: actor.flags.defendLess } : {}),
         }
-      : {};
+      : // A defense declared for the round and used before the turn is worn down by the blows it answered (1.896).
+        actor.flags.guarded === ctx.state.round
+        ? {
+            guarded: actor.flags.guarded,
+            ...(actor.flags.defendLess ? { defendLess: actor.flags.defendLess } : {}),
+          }
+        : {};
     actor.flags = actor.flags.helped
       ? {
           ...guarding,

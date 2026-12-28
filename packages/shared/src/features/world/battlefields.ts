@@ -143,9 +143,9 @@ export function worldSceneForPlace(
   const key = word?.trim() ?? "";
   const like = worldSceneLike(fields, key);
   // A fight told on a riverbank stays there when its setup only speaks of the bridge or the street above (Sonnet V20
-  // playtest, 2026-12-27: "North Branch riverbank" was fought on a paved square).
+  // playtest, 2026-12-27: "North Branch riverbank" was fought on a paved square, then in a wood).
   const bank =
-    (like === undefined || like === "city") &&
+    (like === undefined || like === "city" || like === "forest" || like === "plains") &&
     atTheWater(`${place ?? ""}`.toLowerCase()) &&
     !ENCLOSED.has(placeWordsLike(description) ?? "plains");
   if (

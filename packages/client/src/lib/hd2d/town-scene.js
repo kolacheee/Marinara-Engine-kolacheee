@@ -2160,8 +2160,15 @@ function goTo(plot, inside = false) {
   if (cell === S.tcell && standAt(plot)) { atDoor(plot); tick(0, true); cam.position.copy(camGoal()); save(); return true; }
   goingTo = plot; S.tcell = cell; load(null); return true; }
 
+/** A riverbank or a quay the story names is by the water: the houses nearest to a real landmark may stand streets away from it
+ *  (Sonnet V20 playtest, 2026-12-28: "North Branch riverbank, Goose Island" among shops). */
+function toTheWater(name) { if (!world || !/river ?(?:side|bank|front)|water ?(?:side|front)|shore|quay|wharf|embankment|\bbank\b/i.test(name)) return; const W = world, g = W.P.g, L = W.lead; let best = null;
+  for (let y = 3; y < MH - 3; y++) for (let x = 3; x < MW - 3; x++) { const d = Math.hypot(x - L.pos.x, y - L.pos.y); if (best && d >= best[0]) continue;
+    if (![[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]].some(([i, j]) => WATERK.has(g[W.I(x + i, y + j)])) || !W.cellFree(x, y) || !(W.cellFree(x + 1, y) || W.cellFree(x - 1, y))) continue; best = [d, x, y]; }
+  if (best) { L.pos.set(best[1] + .5, best[2] + .5); L.queue = []; W.trail = []; W.leftDoor = null; setBeside(.4, .1); lastCell = null; } }
+
 /** The spot the party was just brought to goes by the story's name for it. */
-function toldHere() { if (toldNext && world?.lead) { world.told = { name: toldNext, x: world.lead.pos.x, y: world.lead.pos.y }; lastCell = null; } toldNext = toldAt = null; }
+function toldHere() { if (toldNext) toTheWater(toldNext); if (toldNext && world?.lead) { world.told = { name: toldNext, x: world.lead.pos.x, y: world.lead.pos.y }; lastCell = null; } toldNext = toldAt = null; }
 /** To the free ground nearest the spot the story named, when no door of its own was found there. */
 function standInStreet() { if (!toldAt) return; const x = toldAt.x - AC.x * MW, y = toldAt.y - AC.y * MH; if (x < 0 || y < 0 || x >= MW || y >= MH) return; const L = world.lead; let best = null;
   for (let r = 0; r < 9 && !best; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; const X = Math.floor(x) + i, Y = Math.floor(y) + j; if (X < 0 || Y < 0 || X >= MW || Y >= MH || !world.cellFree(X, Y)) continue; const d = Math.hypot(i, j - .2); if (!best || d < best[0]) best = [d, X, Y]; }

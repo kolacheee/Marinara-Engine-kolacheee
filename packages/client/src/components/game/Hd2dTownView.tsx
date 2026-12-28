@@ -1053,12 +1053,11 @@ export function Hd2dTownView({
   // Lantern Temple, and the screen stayed in the hall): to the door of the building the turn names, else out of the one
   // the player left.
   useEffect(() => {
-    if (!placed || !turnKey) return;
+    const view = apiRef.current;
+    if (!placed || !turnKey || !view) return;
     const followed = followedTurns.get(chatId);
     followedTurns.set(chatId, turnKey);
-    if (!followed || followed === turnKey) return;
-    const view = apiRef.current;
-    if (!told || !view) return;
+    if (!followed || followed === turnKey || !told) return;
     const here = !told.place || told.place.toLowerCase() === settlement?.name.toLowerCase();
     const doors = [
       ...[...(placingRef.current?.byKey ?? [])].flatMap(([key, id]) => {
@@ -1077,7 +1076,9 @@ export function Hd2dTownView({
     // A building just given its spot is where the player was going, unless they named a door the town has.
     const stood = here && !told.toward.some((name) => townDoorNamed(name, doors)) ? (told.stands ?? []) : [];
     const inside = told.inside || tagged || stood.length > 0;
-    for (const name of here ? [...stood, ...told.toward] : [told.place!, ...told.toward]) {
+    // A street or a riverbank the tag names is where the party ended up, whatever building it set out for.
+    const outside = !here && !told.inside && isToldQuarter(told, settlement?.size, [settlement?.name ?? ""]);
+    for (const name of here ? [...stood, ...told.toward] : outside ? [told.place!] : [told.place!, ...told.toward]) {
       if (name.toLowerCase() === settlement?.name.toLowerCase()) continue;
       if (isInTheHouse(name) && readPartyWithin(chatId)) continue;
       // the party's own place first, whatever else goes by that name
