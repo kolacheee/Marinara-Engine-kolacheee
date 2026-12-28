@@ -7,7 +7,6 @@ import {
   rulesetBudgetStronger,
   rulesetBudgetTimes,
   rulesetCombatHealth,
-  type GameDifficulty,
   type RulesetCatalogEntriesById,
   type RulesetDefinition,
   type RulesetEncounterBudget,
@@ -25,13 +24,14 @@ export interface RulesetRehearsal {
   rounds: number;
 }
 
-/** The share of the party's health a won fight should cost at least, by the game's difficulty. The tries play the party less
- *  well than a person does: fights that cost it 15% to 44% there were easy in play (playtests, 2026-12-28). */
-const TOO_EASY: Record<GameDifficulty, number> = { casual: 0.1, normal: 0.25, hard: 0.35, brutal: 0.45 };
-/** The share of tries a party should win at least. */
-const TOO_HARD: Record<GameDifficulty, number> = { casual: 0.4, normal: 0.2, hard: 0.15, brutal: 0.08 };
-/** Fewer rounds than this on average is a short fight. */
-const SHORT_ROUNDS = 2.5;
+// The tries only catch a fight that is completely lopsided: beginners against an endgame monster, or the reverse. How
+// hard a fight is belongs to the game's difficulty and to the Game Master, and losing one is no fault (the owner, 2026-12-28).
+/** Won every time for less of the party's health than this, a fight is no fight. */
+const SCRATCHED = 0.1;
+/** So is one over in fewer rounds than this that cost less than a quarter of it. */
+const AT_ONCE = { rounds: 2.5, lost: 0.25 };
+/** Lost every time with less of the opponents' health gone than this, it is hopeless. */
+const HARDLY_TOUCHED = 0.25;
 const TRIES = 6;
 const FEWEST_TRIES = 2;
 const MOST_ROUNDS = 12;
@@ -76,7 +76,8 @@ async function tryFight(definition: RulesetDefinition, state: CombatDirectorStat
 /** Whether the first tries already say it all: won all but unhurt, or lost with the opponents hardly touched. */
 const rehearsalSettled = (seen: ReadonlyArray<{ won: number; lost: number; dealt: number }>) =>
   seen.length >= FEWEST_TRIES &&
-  (seen.every((one) => one.won && one.lost < TOO_EASY.casual) || seen.every((one) => !one.won && one.dealt < 0.4));
+  (seen.every((one) => one.won && one.lost < SCRATCHED / 2) ||
+    seen.every((one) => !one.won && one.dealt < HARDLY_TOUCHED / 2));
 
 /** Several tries of the same fight, each made anew by `make`, within `ms`. Null with too few to go by. */
 export async function rehearseRulesetFight(
@@ -105,13 +106,11 @@ export async function rehearseRulesetFight(
   };
 }
 
-/** Won every time at too little cost. A fight over in a round or two needs to cost far more, for it asks for hardly
- *  a decision: three vampires won all six tries of one in 1.8 rounds for a fifth of their health (playtest, 2026-12-28). */
-export const rehearsedTooEasy = (seen: RulesetRehearsal, difficulty: GameDifficulty) =>
-  seen.won === 1 && seen.lost < TOO_EASY[difficulty] * (seen.rounds < SHORT_ROUNDS ? 1.8 : 1);
-/** Lost nearly always, and not for want of a few more blows. */
-export const rehearsedTooHard = (seen: RulesetRehearsal, difficulty: GameDifficulty) =>
-  seen.won < TOO_HARD[difficulty] && seen.dealt < 0.75;
+/** Won every time without a real fight. */
+export const rehearsedTooEasy = (seen: RulesetRehearsal) =>
+  seen.won === 1 && (seen.lost < SCRATCHED || (seen.rounds < AT_ONCE.rounds && seen.lost < AT_ONCE.lost));
+/** Lost every time with the opponents hardly touched. */
+export const rehearsedTooHard = (seen: RulesetRehearsal) => seen.won === 0 && seen.dealt < HARDLY_TOUCHED;
 
 /** A fight's opponents at a share of the party's budget: the lesser or fewer of `rulesetBudgetStandIns`, else the stronger or
  *  more of `rulesetBudgetStronger`. */
@@ -131,12 +130,11 @@ export function rulesetEnemiesAt<
 }
 
 /**
- * Finds the opponents that suit this party, starting from those the budget chose. `measure` tries a set of opponents at a
- * share of the budget. More or stronger ones come a step at a time while every try is won unhurt, and are taken back once
- * the party would lose; fewer or lesser ones come while the party has no chance, if the ruleset has any.
+ * Keeps the opponents the budget chose, unless the fight is completely lopsided. `measure` tries a set of opponents at a
+ * share of the budget. More or stronger ones come a step at a time until it is a fight, never past what no try wins; fewer
+ * or lesser ones come until the party can hurt them.
  */
 export async function rulesetFittedEnemies<T extends { name: string; creature?: string; tier?: string }>(
-  difficulty: GameDifficulty,
   first: { enemies: T[]; lines: string[] },
   at: (times: number) => { enemies: T[]; lines: string[] },
   measure: (enemies: T[], times: number) => Promise<RulesetRehearsal | null>,
@@ -147,8 +145,8 @@ export async function rulesetFittedEnemies<T extends { name: string; creature?: 
   const opening = await measure(first.enemies, 1);
   const seen = opening ? [opening] : [];
   if (!opening) return { ...kept, seen };
-  const easy = rehearsedTooEasy(opening, difficulty);
-  if (!easy && !rehearsedTooHard(opening, difficulty)) return { ...kept, seen };
+  const easy = rehearsedTooEasy(opening);
+  if (!easy && !rehearsedTooHard(opening)) return { ...kept, seen };
   // Opponents of no creature are raised and brought down as the fight is built, so each share of the budget is another fight.
   const built = first.enemies.some((one) => !one.creature);
   const tried = new Set([said(first.enemies)]);
@@ -160,15 +158,12 @@ export async function rulesetFittedEnemies<T extends { name: string; creature?: 
     if (!now) break;
     seen.push(now);
     if (easy) {
-      if (now.won < Math.max(0.5, TOO_HARD[difficulty])) break;
+      if (now.won === 0) break;
       kept = { ...next, times };
-      if (!rehearsedTooEasy(now, difficulty)) break;
+      if (!rehearsedTooEasy(now)) break;
     } else {
-      if (now.won < opening.won) continue;
-      // A party with some chance keeps the hard fight over one it would walk through.
-      if (opening.won > 0 && rehearsedTooEasy(now, difficulty)) break;
       kept = { ...next, times };
-      if (!rehearsedTooHard(now, difficulty)) break;
+      if (!rehearsedTooHard(now)) break;
     }
   }
   return { ...kept, seen };

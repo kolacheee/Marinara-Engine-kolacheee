@@ -5273,6 +5273,7 @@ function abilityActions(
       if (!action) continue;
       action.id = way.id;
       action.label = way.name;
+      if (source.stationary) action.stationary = true;
       if (way !== ways[0]) {
         action.variantOf = ways[0]!.id;
         action.variantName = ways[0]!.name;
@@ -7189,6 +7190,7 @@ export function grantRulesetMovement(
 
 /** Cells moved, or spent standing up: off the allowance, and off every way of moving alike (1.113). */
 export function spendRulesetMovement(combatant: RulesetCombatant, cells: number): void {
+  if (cells > 0) combatant.flags.walked = true;
   combatant.movementLeft = Math.max(0, (combatant.movementLeft ?? 0) - cells);
   if (!combatant.modeLeft) return;
   for (const mode of Object.keys(combatant.modeLeft) as RulesetMoveMode[]) {

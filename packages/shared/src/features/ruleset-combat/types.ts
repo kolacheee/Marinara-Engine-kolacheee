@@ -1202,6 +1202,8 @@ export interface RulesetCombatAction {
   /** Offered only while its user holds this condition, which gave it to them (1.236), or which a row of their sheet
    *  asks for (1.904). */
   whileHolds?: string;
+  /** Its list's rows and walking don't go in one turn (1.917). */
+  stationary?: true;
   /** What it adds for each step of the cost the condition giving it was put on with (1.300), once
    *  for every `every` steps: Flame Blade's 1d6 for every two slot levels above 2nd. */
   heldSteps?: { amount: RulesetCombatAmount; every?: number; max?: number };
@@ -2516,6 +2518,8 @@ export interface RulesetCombatant {
     /** Spells cast this turn as the bonus-action spell rule counts them (1.710): one with its budget,
      *  and one cast any way but what it still allows. */
     spellsCast?: { bonus?: true; other?: true };
+    /** Cells of its own walk spent this turn: what a `stationary` ability (1.917) can't follow. */
+    walked?: true;
     /** What an action made this turn lets its user make for nothing (1.280), each once. `paid` when
      *  its uses and recharge were spent with what came first. */
     followUps?: Array<{
@@ -4846,6 +4850,8 @@ export interface RulesetCombatOption {
   /** Allowed, but nothing can come of it now: a Hide with every opponent seeing its user clearly.
    *  Left off a player's menu and never picked by the AI. */
   futile?: true;
+  /** Shown, but not to be used: it is `stationary` and its user has walked this turn (1.917). */
+  afterWalk?: true;
   /** Whoever may strike at its user for using it within their reach (`opportunity.also`, 1.914). */
   provokes?: string[];
   /** The trap it disarms (1.669): its caster's and the action that laid it. */

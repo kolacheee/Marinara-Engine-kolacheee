@@ -1752,10 +1752,8 @@ export function createCombatDirectorSessions(
           // Tried out by the Engine first, on no board and with everybody's own sheet, and sized by how that went.
           let times = 1;
           if (enemiesAt && !storyFight && !backAs.some(Boolean) && !enemyAdjusts.some(Boolean)) {
-            const difficulty = normalizeGameDifficulty(setup.difficulty);
             const until = performance.now() + REHEARSAL_MS;
             const fitted = await rulesetFittedEnemies(
-              difficulty,
               { enemies: input.enemies, lines: standIns },
               enemiesAt,
               async (enemies, share) => {
@@ -1791,7 +1789,7 @@ export function createCombatDirectorSessions(
                 seen.rounds.toFixed(1),
               );
             if (!fitted.seen.length)
-              logger.info("[combat-director/start] too slow to try out, so the fight keeps the size its budget gives");
+              logger.info("[combat-director/start] too slow to try out, so the fight stays as it is");
             if (fitted.times !== 1) {
               logger.info("[combat-director/start] sized to %s of the budget for this party", fitted.times);
               times = fitted.times;

@@ -6030,6 +6030,7 @@
   "game.combat.ruleset.menu.knockOut": "Knock out instead of killing",
   "game.combat.ruleset.menu.liftSphere": "Pick up {{name}}",
   "game.combat.ruleset.menu.lookBack": "Look at {{target}} again",
+  "game.combat.ruleset.menu.movedAlready": "Can't be used after moving this turn",
   "game.combat.ruleset.menu.moveSummon": "Move {{name}}",
   "game.combat.ruleset.menu.moveZone": "Move {{zone}}",
   "game.combat.ruleset.menu.nobodyToAim": "No target in range and in sight",

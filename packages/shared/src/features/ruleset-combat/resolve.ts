@@ -9539,6 +9539,8 @@ function applyChoice(
       choice.optionId,
     );
   }
+  // Shown only to say why it can't be used after a walk (1.917).
+  if (option.afterWalk) return refusal(state, choice.actorId, "unknown-option", choice.optionId);
   // Offered only with an alteration that makes it usable now (1.253).
   if (option.alterNeeded && !alters?.some((alter) => alter.id === option.alterNeeded)) {
     return refusal(state, choice.actorId, "bad-alter", choice.optionId);
@@ -10070,6 +10072,11 @@ function applyChoice(
   if (budget) payForChoice(ctx, working, budget, option.price);
   // What the bonus-action spell rule reads for the rest of the turn (1.710).
   const cast = working.actions.find((entry) => entry.id === option.id);
+  // Whoever uses one that doesn't go with a walk (1.917) walks no further this turn.
+  if (cast?.stationary && working.movementLeft !== undefined && rulesetOnOwnTurn(ctx.state, working)) {
+    working.movementLeft = 0;
+    if (working.modeLeft) working.modeLeft = {};
+  }
   if (cast && budget && rulesetOnOwnTurn(ctx.state, working)) {
     const kind = rulesetBonusSpellKind(ctx.definition, ctx.combat, working, cast, budget);
     if (kind === "bonus") working.flags.spellsCast = { ...working.flags.spellsCast, bonus: true };

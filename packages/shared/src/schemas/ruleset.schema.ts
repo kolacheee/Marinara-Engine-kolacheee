@@ -13778,6 +13778,9 @@ const combatAbilitySourceSchema = battleSkillsSchema.extend({
    *  shown it (Capability API 1.874). A bestiary creature's sheet and the party's keep it. Absent,
    *  an invented opponent may hold it as before. */
   invented: z.literal(false).optional(),
+  /** Using a row of this list and walking don't go in one turn (Capability API 1.917), as with Old-School Essentials'
+   *  spells: none is used after a step, and whoever uses one walks no further. */
+  stationary: z.literal(true).optional(),
   /** Entries every sheet's fight has as well as its own rows (Capability API 1.898), each by "catalog/entry" from this
    *  ruleset's own entries, and with `who` only a sheet where that value is above 0: a vampire heals with blood. */
   always: z

@@ -35,6 +35,7 @@ import {
   chooseRankedCombatCandidate,
   rankCombatCandidates,
   clampRulesetStatBlock,
+  RULESET_CLAMP_HEADROOM,
   RULESET_CLAMP_MAX_ACTIONS,
   rulesetHasOpeningAction,
   createRulesetEncounter,
@@ -902,57 +903,6 @@ function rulesetFightWholeParty(
   return party;
 }
 
-/** Words in a strike's name that say nothing of which weapon it is ("Spear Attack" is a spear). */
-const RULESET_PLAIN_STRIKE_WORDS = new Set(["attack", "strike", "melee", "ranged", "weapon", "basic", "hit"]);
-
-/** The words a strike's name says its weapon is, each without a plural's s: "Claws" and "Claw" are one. */
-function rulesetStrikeWords(name: string): string[] {
-  return name
-    .toLowerCase()
-    .replace(/\([^)]*\)/g, " ")
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter((word) => word.length >= 3)
-    .map((word) => word.replace(/s$/, ""))
-    .filter((word) => !RULESET_PLAIN_STRIKE_WORDS.has(word));
-}
-
-/**
- * A foe asked for as a bestiary creature, as its writer described it (spearmen asked for as the SRD Bandit fought with its scimitar and light crossbow). One written with
- * strikes, none of them a weapon the creature has, and not called by the creature's own name, is built
- * at the creature's tier under the strikes it was written with, as the creature's kind. Null keeps it
- * the bestiary's creature.
- */
-function rulesetFoeAsWritten(
-  bestiary: RulesetCatalogEntriesById,
-  opponent: RulesetFightOpponent,
-): { opponent: RulesetFightOpponent; creature: string; weapons: string[] } | null {
-  if (!opponent.creature) return null;
-  const found = findRulesetCreature(bestiary, opponent.creature);
-  const creature = found?.entry.creature;
-  if (!found || !creature?.tier || creature.sheet) return null;
-  const written = (opponent.attacks ?? []).filter(
-    (one) => !one.reaction && !one.kind && !one.spell && rulesetStrikeWords(one.name).length > 0,
-  );
-  if (written.length === 0) return null;
-  const own = new Set(
-    creature.actions.filter((action) => !action.reaction).flatMap((one) => rulesetStrikeWords(one.name)),
-  );
-  if (written.some((one) => rulesetStrikeWords(one.name).some((word) => own.has(word)))) return null;
-  // Called by the creature's name ("Bandit 2"), it is that creature, whatever it was said to swing.
-  const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
-  if (plain(opponent.name.replace(/\s*#?\d+$/, "")) === plain(found.entry.label)) return null;
-  const { creature: _creature, ...rest } = opponent;
-  return {
-    opponent: {
-      ...rest,
-      tier: opponent.tier ?? creature.tier,
-      ...((opponent.creatureType ?? creature.type) ? { creatureType: opponent.creatureType ?? creature.type } : {}),
-    },
-    creature: found.entry.label,
-    weapons: written.map((one) => one.name),
-  };
-}
-
 /**
  * An invented opponent's actions, each its writer said lands in an area built as the bestiary's breaths
  * are, and said (an invented young red dragon's Rot Breath rolled to hit one
@@ -1152,12 +1102,19 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
   const usualSpeed = rulesetUsualBestiarySpeed(input.bestiary);
   // And the initiative those of its tier have, where it has none: with 0 it came after everybody in a game that acts in
   // order of a number near 5 (GURPS, 2026-12-27: a poacher was shot before he ever had a turn).
-  const withUsualSpeed = <T extends RulesetStatBlock>(block: T): T => {
+  const withUsualSpeed = <T extends RulesetStatBlock>(block: T, lifted?: boolean): T => {
     const initiative = block.initiativeModifier
       ? undefined
       : rulesetUsualBestiaryInitiative(input.bestiary, block.tier);
-    const saves = { ...rulesetUsualBestiaryNumbers(input.bestiary, block.tier, "saves"), ...block.saves };
-    const checks = { ...rulesetUsualBestiaryNumbers(input.bestiary, block.tier, "checks"), ...block.checks };
+    // One written for a weaker opponent saves near the others of its tier too, as it hits and is hit.
+    const usual = (key: "saves" | "checks") => {
+      const own = { ...block[key] };
+      for (const [id, value] of Object.entries(rulesetUsualBestiaryNumbers(input.bestiary, block.tier, key)))
+        own[id] = own[id] === undefined ? value : lifted ? Math.max(own[id], value - RULESET_CLAMP_HEADROOM) : own[id];
+      return own;
+    };
+    const saves = usual("saves");
+    const checks = usual("checks");
     return {
       ...block,
       ...(Object.keys(saves).length ? { saves } : {}),
@@ -1215,18 +1172,9 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
       )
     : null;
   const budget = own && rulesetBudgetTimes(own, input.budget?.times ?? 1);
-  // A foe asked for as a bestiary creature fights with the weapons it was described with, at that
-  // creature's tier, where the creature has none of them (spearmen fought
-  // as SRD Bandits with crossbows).
-  let enemies = input.enemies.map((opponent) => {
-    const written = combat.threat?.tiers?.length ? rulesetFoeAsWritten(input.bestiary, opponent) : null;
-    if (!written) return opponent;
-    const tier = combat.threat!.tiers.find((one) => one.id === written.opponent.tier)?.label ?? written.opponent.tier;
-    adjustments.push(
-      `${opponent.name} was described with ${written.weapons.join(", ")}, which the bestiary's ${written.creature} doesn't have, so it was built at ${tier} instead.`,
-    );
-    return written.opponent;
-  });
+  // One asked for as a bestiary creature is that creature, with all its own numbers. A weapon it was described with takes the
+  // place of its own once the fight is built (`rulesetArmAsTold`).
+  let enemies = [...input.enemies];
   // An opponent in no bestiary and given no tier is never built at the scale's bottom ("Giant Crocodile [cr_5]" missed, then fought as a 7-health CR 0): the tier a tag beside
   // its name says, else the highest tier written for anyone else in the fight (two untiered crocodiles outranked their CR 2 chief), else the top of the scale, for the budget below
   // to bring down to what this party can face.
@@ -2015,7 +1963,7 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
           id: opponent.id,
           name: opponent.name,
           side: "enemy",
-          block: typed(withUsualSpeed(withReactions(clamped.block)), opponent.creatureType),
+          block: typed(withUsualSpeed(withReactions(clamped.block), clamped.lifted), opponent.creatureType),
         });
         continue;
       }
@@ -3963,7 +3911,9 @@ export function rulesetMenu(
     ? rulesetWindowOptions(definition, encounter, actorId).filter(
         (option) => !asked || rulesetAnswerDeflects(definition, encounter, asked, option.id) !== false,
       )
-    : rulesetCombatOptions(definition, encounter, actorId).filter((option) => !option.futile || option.heals);
+    : rulesetCombatOptions(definition, encounter, actorId).filter(
+        (option) => !option.futile || option.heals || option.afterWalk,
+      );
   const entries = rulesetCatalogEntriesByRef(asked?.sheet?.catalogs ?? {});
   const offered = menu.map((option) => {
     // A teleport is aimed as a shape is (1.276): at a cell it may go to, catching nobody.

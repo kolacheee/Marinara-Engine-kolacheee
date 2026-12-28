@@ -27,16 +27,13 @@ const { combatDirectorRoutes } = await import("../../../packages/server/src/rout
 
 try {
   const seen = (won: number, lost: number, dealt: number) => ({ tries: 4, won, lost, dealt, rounds: 3 });
-  assert.ok(rehearsedTooEasy(seen(1, 0.05, 1), "normal"));
-  assert.ok(!rehearsedTooEasy(seen(1, 0.4, 1), "normal"));
-  assert.ok(
-    rehearsedTooEasy({ ...seen(1, 0.21, 1), rounds: 1.8 }, "normal"),
-    "over at once for a fifth of their health",
-  );
-  assert.ok(!rehearsedTooEasy(seen(1, 0.31, 1), "normal"));
-  assert.ok(!rehearsedTooEasy(seen(0.75, 0.05, 1), "normal"), "a try lost is no easy fight");
-  assert.ok(rehearsedTooHard(seen(0, 1, 0.1), "normal"));
-  assert.ok(!rehearsedTooHard(seen(0, 1, 0.9), "normal"), "nearly won is no hopeless fight");
+  assert.ok(rehearsedTooEasy(seen(1, 0.05, 1)));
+  assert.ok(!rehearsedTooEasy(seen(1, 0.4, 1)));
+  assert.ok(rehearsedTooEasy({ ...seen(1, 0.21, 1), rounds: 1.8 }), "over at once for a fifth of their health");
+  assert.ok(!rehearsedTooEasy(seen(1, 0.12, 1)), "an ordinary fight is left alone");
+  assert.ok(!rehearsedTooEasy(seen(0.75, 0.05, 1)), "a try lost is no easy fight");
+  assert.ok(rehearsedTooHard(seen(0, 1, 0.1)));
+  assert.ok(!rehearsedTooHard(seen(0, 1, 0.4)), "a fight the party loses is no hopeless one");
 
   // Opponents as a plain count, so each share of the budget is a fight of its own.
   const told = [{ name: "Rat", creature: "rat" }];
@@ -46,7 +43,7 @@ try {
   });
   const fit = async (results: Record<string, ReturnType<typeof seen> | null>) => {
     const asked: number[] = [];
-    const fitted = await rulesetFittedEnemies("normal", { enemies: told, lines: [] }, at, async (_enemies, times) => {
+    const fitted = await rulesetFittedEnemies({ enemies: told, lines: [] }, at, async (_enemies, times) => {
       asked.push(times);
       return results[times] ?? null;
     });
@@ -59,9 +56,10 @@ try {
     asked: [1, 1.35, 1.8],
     lines: ["x1.8"],
   });
-  assert.equal((await fit({ 1: seen(1, 0, 1), 1.35: seen(1, 0.05, 1), 1.8: seen(0.25, 0.9, 0.5) })).times, 1.35);
-  assert.equal((await fit({ 1: seen(0, 1, 0.1), 0.75: seen(0, 1, 0.3), 0.55: seen(0.5, 0.7, 0.9) })).times, 0.55);
+  assert.equal((await fit({ 1: seen(1, 0, 1), 1.35: seen(1, 0.05, 1), 1.8: seen(0, 1, 0.5) })).times, 1.35);
+  assert.equal((await fit({ 1: seen(0, 1, 0.1), 0.75: seen(0, 1, 0.2), 0.55: seen(0, 1, 0.5) })).times, 0.55);
   assert.equal((await fit({ 1: seen(0.25, 0.9, 0.6), 0.75: seen(1, 0.02, 1) })).times, 1);
+  assert.equal((await fit({ 1: seen(0, 1, 0.6) })).times, 1, "losing is no reason to make it smaller");
 
   // Two heroes of level 1 with a champion's numbers, and two weak creatures told.
   const document = (id: string, floor?: number) => {

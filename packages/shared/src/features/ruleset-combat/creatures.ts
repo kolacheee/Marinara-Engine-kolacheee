@@ -1112,6 +1112,8 @@ function riderOf(rider: NonNullable<RulesetCreature["riders"]>[number], ids: Rea
 export interface RulesetClampedStatBlock {
   block: RulesetPlainStatBlock;
   adjusted: string[];
+  /** Its numbers were written for a weaker opponent and brought up to its tier. */
+  lifted?: true;
 }
 
 /** What one action deals on average, per target: the whole blow, clauses and all. */
@@ -1630,5 +1632,5 @@ export function clampRulesetStatBlock(
         : `The damage was scaled down as far as this stat block allows, but its best round still averages ${left}, above ${tier.label}'s maximum of ${cap}.`,
     );
   }
-  return { block, adjusted };
+  return { block, adjusted, ...(lifted ? { lifted: true as const } : {}) };
 }

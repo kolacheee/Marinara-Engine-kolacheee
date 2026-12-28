@@ -7155,6 +7155,12 @@ export function rulesetUncompelledOptions(
     );
   }
   options.push(...grantedStandardOptions(definition, combat, actor, state));
+  // A spell and a walk don't go in one turn (1.917): shown, so the player sees why it can't be cast.
+  if (actor.flags.walked)
+    for (const option of options) {
+      const id = option.ready?.optionId ?? option.id;
+      if (actor.actions.some((one) => one.stationary && one.id === id)) option.futile = option.afterWalk = true;
+    }
   // Mending oneself while nothing is missing spends the blood for nothing (Sonnet V20 playtest, 2026-12-27).
   for (const option of options) {
     if (!option.heals || option.targets.side !== "self" || option.futile) continue;

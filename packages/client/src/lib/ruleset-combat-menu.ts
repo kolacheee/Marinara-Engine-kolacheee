@@ -558,6 +558,7 @@ export function rulesetStyleForecastText(
  *  them out of sight or reach): offered greyed out, never opening a pay step that leads nowhere. */
 /** Why an option is greyed for want of somebody to aim it at, as a translation key. */
 export function rulesetUnaimableKey(option: DirectedRulesetOption): string {
+  if (option.afterWalk) return "game.combat.ruleset.menu.movedAlready";
   if (option.futile) return "game.combat.ruleset.menu.fullHealth";
   return option.besideOnly ? "game.combat.ruleset.menu.noFoeBeside" : "game.combat.ruleset.menu.nobodyToAim";
 }

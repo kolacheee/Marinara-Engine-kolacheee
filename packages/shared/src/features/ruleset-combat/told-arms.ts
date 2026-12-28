@@ -23,10 +23,13 @@ const ARMS: ReadonlyArray<readonly [Arm, RegExp]> = [
     /^(?:kni(?:fe|ves)|(?:dagger|sword|shortsword|longsword|greatsword|machete|blade|razor|cleaver|sabre|saber|katana|scimitar|rapier|shiv|stiletto|bayonet|falchion|cutlass)(?:e?s)?)$/u,
   ],
   ["axe", /^(?:axes?|hatchets?|handaxes?|greataxes?|battleaxes?)$/u],
-  ["pole", /^(?:spear|stake|halberd|pike|pitchfork|glaive|javelin|harpoon|polearm|lance)s?$/u],
+  [
+    "pole",
+    /^(?:spear|longspear|shortspear|trident|stake|halberd|pike|pitchfork|glaive|javelin|harpoon|polearm|lance)s?$/u,
+  ],
   [
     "blunt",
-    /^(?:bat|club|iron|crowbar|pipe|wrench|hammer|warhammer|mace|staff|stick|chain|cudgel|baton|nightstick|truncheon|flail|poker|cane|mallet|sledgehammer|bottle)s?$/u,
+    /^(?:bat|club|iron|crowbar|pipe|wrench|hammer|warhammer|mace|staff|stick|chain|cudgel|baton|nightstick|truncheon|flail|greatclub|maul|morningstar|quarterstaff|poker|cane|mallet|sledgehammer|bottle)s?$/u,
   ],
 ];
 const MELEE: readonly Arm[] = ["blunt", "blade", "axe", "pole"];
@@ -93,7 +96,8 @@ export function rulesetToldArm(
   if (kind) return { ...kind, named: true };
   for (const blow of blows) {
     const arm = armIn(blow);
-    if (arm) return { ...arm, named: false, shoots: blows.some((one) => /^(?:gun|longGun)$/.test(shotIn(one) ?? "")) };
+    if (arm)
+      return { ...arm, named: false, shoots: blows.some((one) => /^(?:gun|longGun|bow)$/.test(shotIn(one) ?? "")) };
   }
   return undefined;
 }
@@ -235,7 +239,9 @@ export function rulesetArmAsTold(
   // shotguns of their bestiary entry (Sonnet V20 playtest, 2026-12-27).
   if (!told.named) {
     if (told.shoots || !MELEE.includes(blowArm(near)!)) return;
-    foe.actions = foe.actions.filter((action) => !["gun", "longGun"].includes(blowArm(action) ?? ""));
+    // A bow stays with whoever fights with the creature's own blade.
+    const left = same ? ["gun", "longGun"] : ["gun", "longGun", "bow"];
+    foe.actions = foe.actions.filter((action) => !left.includes(blowArm(action) ?? ""));
     return;
   }
   const others = JSON.stringify(foe.actions.map(({ id: _id, label: _label, ...rest }) => rest));
