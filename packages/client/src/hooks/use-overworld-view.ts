@@ -65,6 +65,8 @@ export function useOverworldClock(
   const [pendingMinutes, setPendingMinutes] = useState(0);
   const pendingRef = useRef(0);
   const sendingRef = useRef(0);
+  /** Minutes sent and not yet answered: still on this screen's clock, or it would jump back until the answer. */
+  const sentRef = useRef(0);
   const inputAtRef = useRef(Date.now());
 
   const flush = useCallback(
@@ -72,7 +74,7 @@ export function useOverworldClock(
       const minutes = pendingRef.current;
       if (minutes < 1) return;
       pendingRef.current = 0;
-      setPendingMinutes(0);
+      sentRef.current += minutes;
       sendingRef.current += 1;
       try {
         await advanceRef.current({ chatId, minutes, keepalive });
@@ -80,6 +82,8 @@ export function useOverworldClock(
         // A minute the server did not take is a minute lost, never a broken game.
       } finally {
         sendingRef.current -= 1;
+        sentRef.current -= minutes;
+        setPendingMinutes(pendingRef.current + sentRef.current);
       }
     },
     [chatId],
@@ -110,7 +114,7 @@ export function useOverworldClock(
       if (seconds < OVERWORLD_SECONDS_PER_GAME_MINUTE) return;
       seconds = 0;
       pendingRef.current += 1;
-      setPendingMinutes(pendingRef.current);
+      setPendingMinutes(pendingRef.current + sentRef.current);
       // On a slow disk a save can outlast the next batch: wait for it instead of queueing another behind it.
       if (pendingRef.current >= FLUSH_MINUTES && sendingRef.current === 0) void flush();
     }, 1000);
@@ -135,7 +139,7 @@ export function useOverworldClock(
     (minutes: number) => {
       if (!(minutes > 0)) return;
       pendingRef.current += minutes;
-      setPendingMinutes(pendingRef.current);
+      setPendingMinutes(pendingRef.current + sentRef.current);
       if (pendingRef.current >= FLUSH_MINUTES) void flush();
     },
     [flush],

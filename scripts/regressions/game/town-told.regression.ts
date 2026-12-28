@@ -10,6 +10,7 @@ import {
   lodgingHouse,
   isToldQuarter,
   kindTold,
+  foesOut,
   peopleTold,
   toldInTheStreet,
   townDoorNamed,
@@ -164,6 +165,22 @@ Your radio wakes. Over the radio, a tired woman reads out numbers.
 [place: name="The Counting House"]`;
   assert.deepEqual(peopleTold(reply, ["Dana Reed", "Kolya"]), ["Sable Wynn", "Old Hob"]);
   assert.deepEqual(peopleTold("Rain. Nobody speaks.", ["Dana"]), []);
+  // nor to whom that fight has just beaten; one who gave up can be talked to
+  assert.deepEqual(
+    peopleTold(
+      reply,
+      ["Dana"],
+      undefined,
+      "[combat_result]\nOUTCOME: VICTORY\nDefeated: Old Hob, Thug\n[/combat_result]",
+    ),
+    ["Sable Wynn"],
+  );
+  assert.deepEqual(
+    foesOut(
+      "[combat_result]\nAgainst: Sable Wynn (gave up and is alive); Old Hob (killed); Thug (still there: Hurt 2/5)",
+    ),
+    ["Old Hob"],
+  );
   // nobody walks up to whoever they fight
   assert.deepEqual(peopleTold(`${reply}\n[state: combat] [foes: Sable Wynn (3 of 9 health left); 2 thugs]`, ["Dana"]), [
     "Old Hob",

@@ -10144,10 +10144,17 @@ function GameSurfaceComponent({
     ...partyMembers.map((member) => member.name),
     ...(personaInfo?.name ? [personaInfo.name] : []),
   ]);
-  const peopleInTown = useMemo(
-    () => (latestAssistantMsg ? peopleTold(latestAssistantMsg.content, JSON.parse(partyNames) as string[]) : []),
-    [latestAssistantMsg, partyNames],
-  );
+  const peopleInTown = useMemo(() => {
+    if (!latestAssistantMsg) return [];
+    const at = messages.findIndex((message) => message.id === latestAssistantMsg.id);
+    const asked = messages[at - 1];
+    return peopleTold(
+      latestAssistantMsg.content,
+      JSON.parse(partyNames) as string[],
+      undefined,
+      asked?.role === "user" ? asked.content : "",
+    );
+  }, [latestAssistantMsg, messages, partyNames]);
   const storyQuests = useStoryQuests(activeChatId, narrationTurnKey(latestAssistantMsg)).data;
   const setWorldView = useCallback(
     (view: "overworld" | "scene" | "town") => updateChatMetadata.mutate({ id: activeChatId, gameWorldView: view }),

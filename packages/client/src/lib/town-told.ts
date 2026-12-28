@@ -289,8 +289,26 @@ const NO_ONE =
 /** Words that say somebody is heard and not there. */
 const FAR_OFF =
   /\b(?:over|on|through|from|down) (?:the|your|her|his|their|a) (?:[\p{L}]+ )?(?:phone|line|radio|comms?|comlink|intercom|speaker|loudspeaker|screen|handset|receiver|earpiece|hologram|link)\b|\b(?:voice|line) (?:crackles|buzzes)\b|\b(?:calls|rings|phones) (?:you|back)\b/iu;
+/** Who a fight's recap in the player's message says was beaten, killed or gone. One who gave up is still there to talk to. */
+export function foesOut(message: string): string[] {
+  const start = message.lastIndexOf("[combat_result]");
+  if (start < 0) return [];
+  return message
+    .slice(start)
+    .split("\n")
+    .flatMap((line) => {
+      if (/^(?:Defeated|Fled the fight):/u.test(line)) return line.slice(line.indexOf(":") + 1).split(/,\s*/u);
+      if (!line.startsWith("Against:")) return [];
+      return line
+        .slice("Against:".length)
+        .split("; ")
+        .filter((foe) => /\((?:beaten|killed|overcome|got away|paid off|left\))/u.test(foe));
+    })
+    .map((foe) => foe.replace(/\s*\(.*$/u, "").trim())
+    .filter(Boolean);
+}
 /** Those a reply has speak, who stand before the party when it ends: not the party itself, a crowd, or a voice on the line. */
-export function peopleTold(reply: string, party: ReadonlyArray<string>, most = 4): string[] {
+export function peopleTold(reply: string, party: ReadonlyArray<string>, most = 4, asked = ""): string[] {
   const own = new Set(party.flatMap((name) => [bare(name), bare(name).split(/\s+/u)[0]!]));
   // Whoever the party fights is nobody to walk up to: "Talk to Lean Bandit" was offered in the market while the ambush was
   // told (Sonnet D&D playtest, 2026-12-27).
@@ -301,6 +319,9 @@ export function peopleTold(reply: string, party: ReadonlyArray<string>, most = 4
       (count ?? 1) > 1 ? [kindOf(toldFoeOne(plain(name)))] : [bare(plain(name)), kindOf(plain(name))],
     ),
   );
+  // Nor whoever that very fight left beaten: "Talk to Cultist with Hatchet" stood beside his body (Sonnet Call of Cthulhu
+  // playtest, 2026-12-28). One who speaks in a later reply has come round.
+  for (const name of foesOut(asked)) foes.add(bare(name));
   const found = new Map<string, string>();
   // Who spoke before the party went on to another place stayed there (Sonnet company playtest, 2026-12-25: the smith who
   // waved them off at the gate stood in the town they walked to).

@@ -1110,6 +1110,11 @@ export function useAdvanceTime() {
         "minutes" in data && data.keepalive ? { keepalive: true } : undefined,
       ),
     onSuccess: (res, variables) => {
+      // The new hour at once: until the chat is read again the clock would stand at the old one.
+      const timed = patchChatMetadata(qc.getQueryData<Chat>(chatKeys.detail(variables.chatId)), {
+        gameTime: res.time,
+      });
+      if (timed) qc.setQueryData(chatKeys.detail(variables.chatId), timed);
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
       qc.invalidateQueries({ queryKey: ["game-company", variables.chatId] });
       // Sync time into the game state snapshot so WeatherEffects updates immediately
