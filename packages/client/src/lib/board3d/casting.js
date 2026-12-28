@@ -12,7 +12,8 @@ import { dressed } from "../hd2d/folk3d/companion.js";
 import { isStock, standIn } from "../hd2d/folk3d/stand-in.js";
 
 /** A creature of the bestiary -> its body. `kind:people` dresses one of the foes (foes.js) as one of the peoples
- *  (peoples.js); `=body` is a creature (creatures.js). After it: slot=colour, tall=, wide=, off=what it does without. */
+ *  (peoples.js); `=body` is a creature (creatures.js). After it: slot=colour, tall=, wide=, off=what it does without,
+ *  bald=1. */
 const CAST = {};
 const cast = (text) => {
   for (const line of text.trim().split("\n")) {
@@ -113,7 +114,7 @@ vampire,count-of-the-long-night noble:vampire
 vampire-spawn,blood-courtier spy:vampire
 pale-thrall commoner:vampire
 zombie,hearthless-sire commoner:revenant
-ghoul,ghast,ditch-ghoul,crypt-gorger waster:revenant
+ghoul,ghast,ditch-ghoul,crypt-gorger waster:revenant bald=1
 wight veteran:revenant
 lich cultfanatic:undead glow=#70f0c0
 skeleton,barrow-bones soldier:undead skin=#e8e0cc
@@ -659,6 +660,10 @@ function shapeOf(name, given) {
   return { ...c, el: CAST[given].el, col: { ...c.col, ...tone } };
 }
 
+/** Words for somebody alive, and for what is not. */
+const LIVING = /\b(?:m[ae]n|wom[ae]n|guy|fellow|lad|boy|girl|lady|youth|person)\b/i;
+const CORPSE =
+  /\b(?:creatures?|corpses?|dead|undead|rott(?:en|ing)|decay\w*|drowned|claws?|talons?|fangs?|muzzle|snout|all fours|hunched|beast\w*|monst\w*)\b/i;
 /** The dead who walk, by a name the bestiary doesn't hold: bare bones, or a corpse. */
 const deadOf = (name, kit) =>
   /\bskelet(on|al)/i.test(name) || (kit === "high_fantasy" && /\bbones\b/i.test(name))
@@ -707,11 +712,15 @@ export function rolesFor(who) {
   const full = who.name,
     bare = (full ?? "").replace(/\s*\([^)]*\)?/g, " ").trim();
   if (bare) who = { ...who, name: bare };
+  // a "ghoul" told as a man or a woman is a vampire's living servant, whichever bestiary page is nearest (Sonnet V20
+  // playtest, 2026-12-28: "burly man, buzz cut, Carhartt jacket" and "thin twitchy man" stood there as two corpses)
+  if (/\bghouls?\b/i.test(who.name ?? "") && LIVING.test(who.said ?? "") && !CORPSE.test(who.said ?? ""))
+    who = { ...who, creature: "foe-person", name: who.name.replace(/\bghouls?\b/gi, "retainer") };
   if (who.creature && !/^foe-/.test(who.creature)) {
     const c = shapeOf(who.name, who.creature) ?? CAST[who.creature];
     // somebody the fight or the story describes is as described, in what their kind wears and carries
-    const person = c && who.look && !c.beast && !c.race;
-    return c ? { ...c, seed, size: who.size, ...(person ? { look: who.look, kit, col: {} } : {}) } : null;
+    const person = c && who.look && !c.beast && (!c.race || c.race === "revenant");
+    return c ? { ...c, seed, size: who.size, ...(person ? { look: who.look, kit, col: c.race ? c.col : {} } : {}) } : null;
   }
   // in a modern city a "ghoul" no bestiary's ghoul was picked for is a vampire's living servant (Sonnet V20 playtest,
   // 2026-12-27: two of them stood there as skeletons)
@@ -777,6 +786,7 @@ export function bodyOf(role, q) {
     p.parts = p.parts.filter((x) => !off.includes(x.split(":")[1]));
     p.held = "none";
   }
+  if (role.bald) p.parts = p.parts.filter((x) => !x.startsWith("hair:"));
   if (role.bare)
     p.parts = p.parts.filter((x) => !x.startsWith("hat:")).map((x) => (x.startsWith("hair:") ? "hair:long" : x));
   // the second head goes without a beard and wears its hair another way
