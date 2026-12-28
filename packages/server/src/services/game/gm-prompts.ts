@@ -1137,9 +1137,10 @@ function renderRulesetKindCheckLine(
       ]
     : [];
   // With no character of their own, a check without a roller would be rolled off a blank sheet.
-  const whoClause = playerIsParty
+  const whoSays = playerIsParty
     ? `Always add who="Character Name" naming the party member who rolls: the player has no character of their own. Name the member who performs the action, meaning the one whose player wrote that action. If a who value could match more than one party member, the check is not rolled; anyone outside the party rolls a plain die. For something the whole party does together (sneaking past as a group, climbing as a group), write who="party": everyone rolls, and the party succeeds when at least half of them pass.`
     : `Add who="Character Name" to roll for a party member; without who, the check is rolled for the player. If a who value could match more than one party member, the check is not rolled; anyone outside the party rolls a plain die. For something the whole party does together (sneaking past as a group, climbing as a group), write who="party": everyone rolls, and the party succeeds when at least half of them pass.`;
+  const whoClause = `${whoSays} An option in [choices:] that you will ask a check for ends with that check in parentheses, by its name on the sheet.`;
   // Every ruleset has a ladder, so every ruleset can be asked for a step by name.
   // Somebody who rolls against it, where this kind of dice can have two sides (1.885).
   const opposedClause = `When somebody works against it (sneaking past a sentry, a lie to a sharp listener, a race, a contest), write opposed="Name: Skill N" in place of the difficulty, N being how good they are at it on this ruleset's own scale; the engine rolls for both and says who won. Another party member needs no N. Never roll for the other side yourself.`;
@@ -1407,6 +1408,7 @@ function renderRulesetKindCheckLine(
       ...(resolution.push
         ? [
             `When the player pushes a roll, write the same check again, with the same dc and push="true" and no rolls or result: the engine takes that character's roll for this check from your previous reply, rerolls every die that neither succeeded nor shows a counted 1, and marks pushed="N". A roll can be pushed only once${resolution.push.text ? `. ${resolution.push.text}` : "."}`,
+            `Where a failed roll still matters and has not been pushed, make pushing it one of your [choices:] and say there what goes wrong if it fails again.`,
           ]
         : []),
       ...withClause,
@@ -1545,6 +1547,7 @@ function renderRulesetKindCheckLine(
       ...(resolution.push
         ? [
             `When the player pushes a failed roll, write the same check again with the same difficulty and push="true": the engine finds the character's failed roll of it in your previous reply, throws it again and marks it as pushed. Once only, never a save${resolution.push.text ? `. ${resolution.push.text}` : "."}`,
+            `Where a failed roll still matters and has not been pushed, make pushing it one of your [choices:] and say there what goes wrong if it fails again.`,
           ]
         : []),
       ...withClause,
