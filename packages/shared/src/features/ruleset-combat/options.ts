@@ -1365,7 +1365,7 @@ export function rulesetAimedCells(
     const origin = rulesetNearestCell(actor, aim) ?? from;
     return area.shape === "wall"
       ? rulesetWallShape(grid, area, aim, origin, lay?.toward, undefined, lay?.ring).cells
-      : rulesetAreaCells(area.shape, area.size + (lay?.grow ?? 0), origin, aim, grid, area.width);
+      : rulesetAreaCells(area.shape, area.size + (lay?.grow ?? 0), origin, aim, grid, area.width, area.startsAtPoint);
   };
   const cells = new Map<string, RulesetCombatCell>();
   // Asked once for the whole shape, not once a cell: most fights have no zone that blocks spells.
@@ -1788,7 +1788,7 @@ export function rulesetRangeStep(
   const reach = rulesetOptionReach(state, actor.id, action.id, action.range);
   const away = rulesetCombatantDistance(state, actor, target);
   if (!reach?.shot || away <= (reach.swing ?? 0) || reach.normal < 1 || away <= reach.normal) return null;
-  const step = Math.ceil(away / reach.normal);
+  const step = Math.min(Math.ceil(away / reach.normal), 1 + (combat.ranged?.stepsMost ?? Infinity));
   return { value: each * (step - 1), step };
 }
 
@@ -1819,6 +1819,7 @@ export function rulesetSymbolAgainst(
 
 /** Whether a change to defense counts against this attack. */
 function defenseModifierReaches(
+  definition: RulesetDefinition,
   modifier: RulesetConditionModifier["modifier"],
   state: RulesetEncounterState,
   target: RulesetCombatant,
@@ -1826,6 +1827,8 @@ function defenseModifierReaches(
   action: RulesetCombatAction | undefined,
 ): boolean {
   return (
+    // Only against an attacker that is this (1.918): a halfling's +2 against the large.
+    (!modifier.from || (!!attacker && rulesetTargetIs(definition, attacker, modifier.from))) &&
     // Only against an attacker that has hit them already this turn (1.430): Multiattack Defense.
     (!modifier.afterHitBy ||
       (!!attacker && target.hitBy?.at === rulesetTurnStamp(state) && target.hitBy.ids.includes(attacker.id))) &&
@@ -1854,7 +1857,7 @@ export function rulesetDefenseAgainst(
   const struck = rulesetTargetAsStruck(definition, combat, state, attacker, target, action);
   const modifiers = rulesetKindsCounted(
     rulesetConditionModifiers(definition, combat, struck, "defense", state).filter(({ modifier }) =>
-      defenseModifierReaches(modifier, state, target, attacker, action),
+      defenseModifierReaches(definition, modifier, state, target, attacker, action),
     ),
     (one) => one.modifier,
   );
@@ -4073,6 +4076,7 @@ function forecastFor(
     return forecast.averageDamage === undefined ? undefined : forecast;
   }
   const target = against ?? firstTarget(definition, state, actor, action) ?? firstAreaTarget(state, actor, action);
+  action = rulesetAsThrown(state, actor, target, action);
   // A contest's chance is the share it would WIN against the first one it may be taken against.
   if (action.contest) {
     const chance = target
@@ -5064,6 +5068,7 @@ function optionFrom(
       shape: action.area.shape,
       size: action.area.size,
       ...(action.area.width !== undefined ? { width: action.area.width } : {}),
+      ...(action.area.startsAtPoint ? { startsAtPoint: true as const } : {}),
       // How a wall may be laid (1.177) and how many times it may be set down (1.178).
       ...(action.area.ring !== undefined ? { ring: action.area.ring } : {}),
       ...(action.area.ringOnly ? { ringOnly: true as const } : {}),
@@ -5560,6 +5565,22 @@ export function rulesetAttackStyles(
   return resource.styles.filter((style) => !style.spends || (!action.sequence && actor.initiative > line));
 }
 
+/** The attack as it is made at this target (1.918): thrown, it takes what the sheet adds to a throw. */
+export function rulesetAsThrown(
+  state: RulesetEncounterState,
+  actor: RulesetCombatant,
+  target: RulesetCombatant | undefined | null,
+  action: RulesetCombatAction,
+): RulesetCombatAction {
+  const { thrown, ...rest } = action;
+  if (!thrown || !target || rulesetBlowKind(state, actor, target, action) !== "ranged") return action;
+  return {
+    ...rest,
+    ...(action.toHit !== undefined ? { toHit: action.toHit + thrown.toHit } : {}),
+    ...(action.damage ? { damage: { ...action.damage, flat: action.damage.flat + thrown.damage } } : {}),
+  };
+}
+
 /** What an attack's roll against this target is made of: its defense, roll mode, bonus dice and to-hit. */
 function attackRollAgainst(
   definition: RulesetDefinition,
@@ -5640,6 +5661,7 @@ function hitChanceAgainst(
   /** The attacks of its turn made before this one, where it is not the next (a sequence's later strikes). */
   made?: number | null,
 ): number | null {
+  action = rulesetAsThrown(state, actor, target, action);
   if (action.toHit === undefined) return null;
   const symbol = symbolDiceAgainst(definition, combat, state, actor, action, target);
   if (symbol) return rulesetSymbolChance(definition, symbol);
@@ -5843,7 +5865,8 @@ function saveThrowOf(
   const seen = target.id === actor.id || rulesetCanSee(definition, state, target, actor);
   return {
     modifier: target.saves[save.save] ?? 0,
-    difficulty: save.difficulty + rulesetSaveDifficultyShift(definition, actor, state),
+    difficulty:
+      save.difficulty + (alone ? (save.harderAlone ?? 0) : 0) + rulesetSaveDifficultyShift(definition, actor, state),
     mode: rulesetSaveMode(definition, combat, target, save.save, state, against, lean, seen),
     bonus: rulesetBonusDice(rulesetConditionModifiers(definition, combat, target, "saves", state, save.save, against)),
   };
@@ -8058,7 +8081,7 @@ export function rulesetAnswerDeflects(
   const attacker = window.resume?.kind === "action" ? rulesetCombatant(state, window.resume.actorId) : undefined;
   const blow = attacker && window.resume?.kind === "action" ? actionOf(attacker, window.resume.optionId) : undefined;
   const reaches = (modifier: RulesetConditionModifier["modifier"]) =>
-    defenseModifierReaches(modifier, state, target, attacker, blow);
+    defenseModifierReaches(definition, modifier, state, target, attacker, blow);
   const own = rulesetConditionModifiers(definition, combat, target, "defense", state).filter(({ modifier }) =>
     reaches(modifier),
   );

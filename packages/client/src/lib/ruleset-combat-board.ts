@@ -169,7 +169,7 @@ export function rulesetAimTemplate(
     shapes.push(rulesetWallShape(grid, area, first, from(first), turned, undefined, !!lay?.ring).cells);
   } else {
     for (const aim of [lay?.at, ...(lay?.also ?? []), at]) {
-      if (aim) shapes.push(rulesetAreaCells(area.shape, area.size, from(aim), aim, grid, area.width));
+      if (aim) shapes.push(rulesetAreaCells(area.shape, area.size, from(aim), aim, grid, area.width, area.startsAtPoint));
     }
   }
   const seen = new Map<string, RulesetCombatCell>();

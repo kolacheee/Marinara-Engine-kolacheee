@@ -2077,7 +2077,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     printed.get("preparedLost"),
     "Brenna loses the spell that was being prepared. Level 1 slots: 1 left.",
   );
-  assert.match(printed.get("fatal") ?? "", /^Brenna kills Thorn Lurker with one blow, because the target is /u);
+  assert.match(printed.get("fatal") ?? "", /^Brenna strikes Thorn Lurker down with one blow, because the target is /u);
   assert.equal(
     printed.get("extraTurn"),
     "Brenna takes a second turn this round with Thief's Reflexes, at initiative 7.",

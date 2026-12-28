@@ -1397,6 +1397,12 @@ export function rulesetTargetIs(
   // One of these at least (1.555); a flier; holding one of these conditions.
   if (test.anyOf && !test.anyOf.some((one) => rulesetTargetIs(definition, combatant, one))) return false;
   if (test.flying && !combatant.speeds?.fly) return false;
+  if (
+    test.upToLevel !== undefined &&
+    definition.combat &&
+    rulesetCombatantLevel(definition.combat, combatant) > test.upToLevel
+  )
+    return false;
   // Standing in a zone of these entries, or not (1.755): Magic Jar, never into a magic circle.
   if (test.insideZoneOf && !standsInZoneOf(combatant, test.insideZoneOf)) return false;
   if (test.outsideZoneOf && standsInZoneOf(combatant, test.outsideZoneOf)) return false;
@@ -3857,6 +3863,10 @@ function itemAttackActions(
       attack.damage.sheetBonus !== undefined && !(attack.damage.oneHanded && twoHanded)
         ? Math.trunc(resolveRulesetValueRef(definition, build, attack.damage.sheetBonus, evaluated))
         : 0;
+    const fromSheet = (value: RulesetValueRef | undefined) => {
+      const worth = value === undefined ? 0 : Math.trunc(resolveRulesetValueRef(definition, build, value, evaluated));
+      return Number.isFinite(worth) ? worth : 0;
+    };
     const ownDamage = number(read(attack.damage.bonus));
     const ownHit = pooled ? 0 : number(read(attack.toHit?.bonus));
     // Less what corrosion took off it for good (1.551).
@@ -4067,6 +4077,15 @@ function itemAttackActions(
       toHit: aim.toHit,
       ...(aim.target !== undefined ? { target: aim.target } : {}),
       damage: damageOf(damageAbility),
+      // What the sheet adds to a throw instead (1.918), as the difference from the blow in the hand.
+      ...(attack.thrown && reach !== undefined && normal !== undefined
+        ? {
+            thrown: {
+              toHit: fromSheet(attack.thrown.toHit) - fromSheet(attack.toHit?.sheetBonus),
+              damage: fromSheet(attack.thrown.damage) - sheetDamage,
+            },
+          }
+        : {}),
       ...(criticalCost ? { criticalCost } : {}),
       ...(pierce ? { pierce } : {}),
       ...(ammo ? { ammo: riders ? { ...ammo, riders } : ammo } : {}),
@@ -4607,6 +4626,7 @@ function mechanicsAction(
       ...healthPool,
       ...(mechanics.healthPool?.of ? { of: mechanics.healthPool.of } : {}),
       ...(mechanics.healthPool?.least ? { least: mechanics.healthPool.least } : {}),
+      ...(mechanics.healthPool?.aloneAbove !== undefined ? { aloneAbove: mechanics.healthPool.aloneAbove } : {}),
     };
   }
   if (mechanics.notInMelee) action.notInMelee = true;
@@ -4813,6 +4833,7 @@ function mechanicsAction(
       ...(mechanics.save.advantageIfFought ? { advantageIfFought: true as const } : {}),
       ...(mechanics.save.or ? { or: mechanics.save.or } : {}),
       ...(mechanics.save.together ? { together: true as const } : {}),
+      ...(mechanics.save.harderAlone ? { harderAlone: mechanics.save.harderAlone } : {}),
       ...(mechanics.save.failedBy
         ? {
             failedBy: {
@@ -5068,6 +5089,7 @@ function mechanicsAction(
         ...(mechanics.area.width !== undefined ? { width: rulesetInCells(mechanics.area.width, perCell) } : {}),
         ...(mechanics.area.ring !== undefined ? { ring: rulesetInCells(mechanics.area.ring, perCell) } : {}),
         ...(mechanics.area.ringOnly ? { ringOnly: true as const } : {}),
+        ...(mechanics.area.startsAtPoint ? { startsAtPoint: true as const } : {}),
         ...(mechanics.area.copies !== undefined ? { copies: mechanics.area.copies } : {}),
         ...(mechanics.area.copiesWithin !== undefined
           ? { copiesWithin: rulesetInCells(mechanics.area.copiesWithin, perCell) }
@@ -8752,8 +8774,10 @@ function openCrashes(
 export function rulesetCombatantLevel(combat: RulesetCombat, combatant: RulesetCombatant): number {
   const budget = combat.threat?.budget;
   const level =
-    combatant.block?.level ?? (combatant.sheet && budget ? rulesetBudgetLevel(budget, combatant.sheet.build.fields) : 0);
-  return Math.max(1, level);
+    combatant.block?.level ??
+    combat.threat?.tiers.find((tier) => tier.id === combatant.block?.tier)?.level ??
+    (combatant.sheet && budget ? rulesetBudgetLevel(budget, combatant.sheet.build.fields) : 0);
+  return level;
 }
 
 /** Marks who acts after everybody else in the round that begins (1.912): a slow weapon in hand, unless there is

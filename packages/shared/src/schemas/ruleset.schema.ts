@@ -5253,6 +5253,9 @@ export interface RulesetTargetIs {
   tags?: string[];
   upToSize?: string;
   atLeastSize?: string;
+  /** Only one of this level or Hit Dice at most (Capability API 1.918), as well as whatever else it asks: a creature's
+   *  `level`, else its tier's, and a character's own. Hold Person, 4+1 Hit Dice at most. */
+  upToLevel?: number;
   /** Only one with a fly speed (Capability API 1.555), and only one holding one of these conditions
    *  (`holding`), as well as whatever else it asks. */
   flying?: true;
@@ -5279,6 +5282,7 @@ const targetIsShape = {
   tags: z.array(sheetId).min(1).max(20).optional(),
   upToSize: sheetId.optional(),
   atLeastSize: sheetId.optional(),
+  upToLevel: z.number().min(0).max(100).optional(),
   flying: z.literal(true).optional(),
   holding: z.array(sheetId).min(1).max(12).optional(),
   wears: z
@@ -5293,6 +5297,7 @@ const namesSomething = (test: Omit<RulesetTargetIs, "except" | "anyOf">) =>
   test.tags !== undefined ||
   test.upToSize !== undefined ||
   test.atLeastSize !== undefined ||
+  test.upToLevel !== undefined ||
   test.flying !== undefined ||
   test.holding !== undefined ||
   test.wears !== undefined ||
@@ -5824,6 +5829,8 @@ const saveExtrasShape = {
   /** One roll stands for everybody it is used on, each adding their own number (Capability API 1.918): a cleric's one
    *  turning roll. */
   together: z.literal(true).optional(),
+  /** Used on one target alone, the save is this much harder (Capability API 1.918): Hold Person on one person, 2. */
+  harderAlone: z.number().int().min(1).max(100).optional(),
   /** Another save its target may make in its place, whichever is better for them (Capability API
    *  1.724): 5e's bulette's Deadly Leap, "a Strength or Dexterity saving throw (target's choice)". */
   or: sheetId.optional(),
@@ -6505,6 +6512,7 @@ export interface RulesetCatalogArea {
   around?: true;
   throughWalls?: true;
   oneCell?: true;
+  startsAtPoint?: true;
 }
 const catalogAreaSchema: z.ZodType<RulesetCatalogArea, unknown> = z
   .object({
@@ -6537,8 +6545,16 @@ const catalogAreaSchema: z.ZodType<RulesetCatalogArea, unknown> = z
      *  its `size`, where a burst otherwise covers at least the cells around it. 5e's Sphere of
      *  Annihilation, a 2-foot sphere. Only a single burst held at a point. */
     oneCell: z.literal(true).optional(),
+    /** It starts at the cell it is aimed at and runs on away from its user, instead of starting beside them
+     *  (Capability API 1.918): a Lightning Bolt 60 feet long, starting up to 180 feet away. Only a line one cell
+     *  wide, on an entry with a `range`. */
+    startsAtPoint: z.literal(true).optional(),
   })
   .strict()
+  .refine((area) => !area.startsAtPoint || (area.shape === "line" && area.width === undefined), {
+    message: "Only a line one cell wide starts at a point",
+    path: ["startsAtPoint"],
+  })
   .refine((area) => !area.around || (area.shape === "burst" && area.copies === undefined), {
     message: "Only a single burst is centred on its user",
     path: ["around"],
@@ -6763,14 +6779,18 @@ const catalogTargetTypesSchema: z.ZodType<
 /** A health pool an entry shares out among its targets (Capability API 1.196). Typed by hand:
  *  written out, its inferred type is too long for the definition schema around it to emit. */
 const catalogHealthPoolSchema: z.ZodType<
-  { dice?: string; flat?: number; of?: "levels"; least?: number },
+  { dice?: string; flat?: number; of?: "levels" | "targets"; least?: number; aloneAbove?: number },
   unknown
 > = z
   .object({
     ...catalogAmountShape,
     /** Shared out in levels instead of health (Capability API 1.918): a creature's own `level` (its Hit Dice), a
-     *  character's sheet level, never less than 1. The lowest go first. Old-School Essentials' Sleep, `2d8`. */
-    of: z.literal("levels").optional(),
+     *  character's sheet level, rounded down and never less than 1. The lowest go first. Old-School Essentials' Sleep,
+     *  `2d8`. `targets` counts everybody as one: `1d4` of those picked. */
+    of: z.enum(["levels", "targets"]).optional(),
+    /** Somebody of a level above this is affected only when nobody else is a target (Capability API 1.918): Sleep on
+     *  one creature of 4+1 Hit Dice, or on several of up to 4. */
+    aloneAbove: z.number().min(0).max(100).optional(),
     /** At least this many are affected whatever the pool comes to (Capability API 1.918): a turning that succeeds
      *  turns one at least. */
     least: z.number().int().min(1).max(20).optional(),
@@ -10921,8 +10941,9 @@ const creatureFields = {
   /** How it goes about a fight (Capability API 1.763), over its type's and `combat.behavior`, each
    *  key on its own: a 5e wolf's `{ "targets": ["wounded"], "pack": true }`. */
   behavior: combatBehaviorSchema.optional(),
-  /** Its level or Hit Dice (Capability API 1.918), what a `healthPool` shared out in levels counts it as. */
-  level: z.number().int().min(0).max(100).optional(),
+  /** Its level or Hit Dice (Capability API 1.918), what a `healthPool` shared out in levels counts it as and `upToLevel`
+   *  reads: 4.5 for a creature a little above 4 Hit Dice. Without it, its tier's `level`. */
+  level: z.number().min(0).max(100).optional(),
   /** Its morale score (Capability API 1.762), what a `combat.morale` check that rolls is thrown
    *  against: it breaks on a roll above it. Old-School Essentials' 2 to 12, 12 never breaking. */
   morale: z.number().int().min(0).max(100).optional(),
@@ -11942,6 +11963,12 @@ const itemToHitSchema = z
   })
   .strict();
 
+/** What the holder's sheet adds to a weapon that reaches and is also thrown, when it is thrown (Capability API 1.918):
+ *  in place of `toHit.sheetBonus`, and in place of `damage.sheetBonus`, nought without `damage`. */
+const itemAttackThrownSchema = z
+  .object({ toHit: itemToHitValueRefSchema, damage: itemToHitValueRefSchema.optional() })
+  .strict();
+
 /** A weapon's damage: its dice, the best of its abilities, a bonus, a type, and what its holder's sheet
  *  adds (1.97) or rerolls (1.98). Typed by name, so the definition's own type stays short enough to
  *  write down. */
@@ -12311,6 +12338,9 @@ export const rulesetItemAttackSchema = z
       .object({ dice: orItemStat(catalogDice) })
       .strict()
       .optional(),
+    /** Thrown, what the sheet adds in place of the two `sheetBonus`es (Capability API 1.918): a dagger that takes
+     *  Strength in the hand and Dexterity in the air. Only for a weapon with a `reach` and a `range`. */
+    thrown: itemAttackThrownSchema.optional(),
     strikes: rulesetValueRefSchema.optional(),
     /** Its attacks take the lighter steps of `combat.attackRoll.multipleAttack` (Capability API 1.856). */
     lighter: z.literal(true).optional(),
@@ -14019,6 +14049,9 @@ const combatModifierBaseSchema = z
     /** A flat change times the value its condition holds (Capability API 1.860): `-1` under frightened
      *  2 is -2. Only a condition that declares a `value` takes it. */
     perValue: z.number().int().min(-100).max(100).optional(),
+    /** Damage taken only: this much less for every die rolled, a die never counting for less than 1 (Capability API
+     *  1.918): `-1` under Resist Fire. */
+    perDie: z.number().int().min(-20).max(-1).optional(),
     /** The kind of change it is (Capability API 1.860), a name the ruleset picks: on any one number the
      *  best bonus and the worst penalty of each kind count, and changes of different kinds, or of none,
      *  add. A flat or `perValue` change only. */
@@ -14043,7 +14076,8 @@ const combatModifierBaseSchema = z
      *  magic qualifies; `saves` still narrows which save. Nothing matches a save with no source. */
     against: modifierAgainstSchema.optional(),
     mode: z.enum(RULESET_ROLL_MODES).optional(),
-    /** Narrows a change to attacks-taken to attackers that are this (Capability API 1.185). */
+    /** Narrows a change to attacks-taken to attackers that are this (Capability API 1.185), or a change to defense
+     *  (Capability API 1.918): a halfling's +2 against anything larger than a human. */
     from: targetIsSchema.optional(),
     /** Narrows a change to the holder's own attacks or damage to targets that are this (Capability
      *  API 1.726): 5e's Demon Armor, disadvantage on attack rolls against demons. */
@@ -14169,6 +14203,7 @@ const combatModifierBaseSchema = z
     if (
       modifier.flat === undefined &&
       modifier.perValue === undefined &&
+      modifier.perDie === undefined &&
       modifier.dice === undefined &&
       modifier.times === undefined &&
       modifier.diceTimes === undefined &&
@@ -14223,8 +14258,8 @@ const combatModifierBaseSchema = z
     ) {
       add("to", '"save-difficulty" moves the difficulty of the saves the holder calls for by a flat amount only');
     }
-    if (modifier.from !== undefined && modifier.to !== "attacks-taken")
-      add("from", '"from" narrows attacks-taken only');
+    if (modifier.from !== undefined && modifier.to !== "attacks-taken" && modifier.to !== "defense")
+      add("from", '"from" narrows attacks-taken or defense');
     if (modifier.at !== undefined && modifier.to !== "attacks" && modifier.to !== "damage")
       add("at", '"at" narrows the holder\'s own attacks or damage');
     if (modifier.atSource && modifier.to !== "attacks")
@@ -14273,6 +14308,9 @@ const combatModifierBaseSchema = z
     }
     if (modifier.diceTimes !== undefined && modifier.to !== "damage") {
       add("diceTimes", '"diceTimes" changes the damage a blow deals only');
+    }
+    if (modifier.perDie !== undefined && modifier.to !== "damage-taken") {
+      add("perDie", '"perDie" lessens damage taken only');
     }
     if (modifier.criticalDice !== undefined && modifier.to !== "damage") {
       add("criticalDice", '"criticalDice" changes the damage a blow deals only');
@@ -17255,6 +17293,8 @@ const combatThreatTierSchema = z
     /** What a creature of this tier counts for against an encounter budget (Capability API 1.803): 5e's
      *  experience points by challenge rating. */
     worth: z.number().min(0).max(100000000).optional(),
+    /** The level or Hit Dice a creature of this tier has where it does not say (Capability API 1.918). */
+    level: z.number().min(0).max(100).optional(),
     /** Creatures of the bestiary, as `<catalog>/<entry>`, whose numbers an opponent the Game Master invents at this
      *  tier fights with (Capability API 1.908): the one whose name is nearest, else each in turn. Without it, an
      *  invented opponent has only the numbers above, so no soak, no defense rolls and no scores of its own. */
@@ -17901,6 +17941,9 @@ const combatObjectSchema = z
         /** What each whole step of a weapon's normal range past the first takes off a shot, up to its long
          *  range (Capability API 1.885): 2e's range increments, -2 each. */
         step: z.number().int().min(-20).max(-1).optional(),
+        /** The most steps past the first that count (Capability API 1.918), however far it carries: with 2, a sling's
+         *  long range is one band, not two. */
+        stepsMost: z.number().int().min(1).max(20).optional(),
         /** No shot or throw at a target this near or nearer, in the ruleset's own distance (Capability API 1.918): 5,
          *  nobody beside the shooter. A weapon that also reaches is swung at them instead. */
         notWithin: z.number().finite().gt(0).max(10000).optional(),

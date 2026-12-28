@@ -5538,7 +5538,7 @@
   "game.combat.ruleset.event.extraTurn": "{{actor}} takes a second turn this round with {{label}}, at initiative {{initiative}}.",
   "game.combat.ruleset.event.fake": "The {{label}} was really {{truly}}.",
   "game.combat.ruleset.event.fakeDud": "The {{label}} was really {{truly}}, and it did nothing.",
-  "game.combat.ruleset.event.fatal": "{{actor}} kills {{target}} with one blow, because the target is {{condition}}.",
+  "game.combat.ruleset.event.fatal": "{{actor}} strikes {{target}} down with one blow, because the target is {{condition}}.",
   "game.combat.ruleset.event.fell": "{{target}} falls {{distance}}.",
   "game.combat.ruleset.event.felled": "{{actor}} goes down, but is kept from dying.",
   "game.combat.ruleset.event.felledNamed": "{{label}}: {{actor}} goes down, but is kept from dying.",

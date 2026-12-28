@@ -8626,9 +8626,19 @@ function rulesetPoolReaches(
     (step ? Math.floor(steps / (action.use?.stepsEvery ?? 1)) * rulesetAverageAmount(step) : 0);
   const reached: RulesetCombatant[] = [];
   // Shared out in levels where it says so, and never fewer than it reaches at least (1.918).
+  const { of, aloneAbove } = action.healthPool;
   const shareOf = (target: RulesetCombatant) =>
-    action.healthPool!.of === "levels" ? rulesetCombatantLevel(combat, target) : healthOf(target);
-  for (const target of [...under].sort((a, b) => shareOf(a) - shareOf(b))) {
+    of === "targets"
+      ? 1
+      : of === "levels"
+        ? Math.max(1, Math.floor(rulesetCombatantLevel(combat, target)))
+        : healthOf(target);
+  // The strongest only by itself, so it is worth nothing in a crowd (1.918).
+  const open =
+    aloneAbove === undefined || under.length < 2
+      ? under
+      : under.filter((target) => rulesetCombatantLevel(combat, target) <= aloneAbove);
+  for (const target of [...open].sort((a, b) => shareOf(a) - shareOf(b))) {
     const health = shareOf(target);
     if (health > left && reached.length >= (action.healthPool.least ?? 0)) continue;
     left -= health;

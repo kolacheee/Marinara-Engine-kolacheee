@@ -798,8 +798,16 @@ export function rulesetAreaCells(
   toward: RulesetCombatCell,
   grid: TacticalGrid,
   width = 1,
+  /** A line that starts at the cell aimed at and runs on from there (1.918). */
+  startsAtPoint = false,
 ): RulesetCombatCell[] {
   const reach = Math.max(1, Math.round(size));
+  if (startsAtPoint && shape === "line" && (origin.x !== toward.x || origin.y !== toward.y)) {
+    if (rulesetCellBlocked(grid, toward.x, toward.y)) return [];
+    if (reach === 1) return [{ ...toward }];
+    const on = { x: 2 * toward.x - origin.x, y: 2 * toward.y - origin.y };
+    return [{ ...toward }, ...rulesetAreaCells(shape, reach - 1, toward, on, grid)];
+  }
   // On hexes (1.893), each shape drawn the hex way.
   if (isHexGrid(grid) && shape !== "wall")
     return hexAreaCells(shape, size === 0 ? 0 : reach, origin, toward, grid, width);

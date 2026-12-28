@@ -392,6 +392,8 @@ export interface RulesetCombatSaveRider {
   or?: string;
   /** One roll stands for everybody it is used on (1.918): turning. */
   together?: true;
+  /** This much harder when used on one target alone (1.918): Hold Person. */
+  harderAlone?: number;
   /** A failure by at least `atLeast` puts these on in place of the action's `applies` (1.592). */
   /** `resultAtMost` (1.673): a total of that or lower instead. */
   failedBy?: { atLeast?: number; resultAtMost?: number; applies: RulesetCombatApplies[] };
@@ -1146,9 +1148,13 @@ export interface RulesetCombatAction {
   /** Health shared out among its targets, least health first (1.196); the rest are left alone. */
   healthPool?: RulesetCombatAmount & {
     /** Shared out in levels instead of health, and how many it reaches whatever it comes to (1.918). */
-    of?: "levels";
+    of?: "levels" | "targets";
     least?: number;
+    /** Above this level, only when nobody else is a target. */
+    aloneAbove?: number;
   };
+  /** What a throw adds to the roll and the damage over a blow in the hand (1.918), off the sheet. */
+  thrown?: { toHit: number; damage: number };
   /** Only on somebody no opponent has within melee reach (1.918): Bless. */
   notInMelee?: true;
   /** Its heal one amount shared out among its targets, each up to their maximum or half of it
@@ -2097,6 +2103,8 @@ export interface RulesetCombatArea {
   /** Cells it grows by for each step of a higher cost it is paid with (1.267): Confusion. */
   sizePerCostStep?: number;
   friendlyFire?: boolean;
+  /** A line that starts at the cell it is aimed at and runs on away from its maker (1.918): Lightning Bolt. */
+  startsAtPoint?: true;
   /** Around the standing props with this label instead of where it is aimed (1.331). */
   aroundProp?: string;
 }
@@ -5120,6 +5128,8 @@ export interface RulesetCombatOption {
     shape: RulesetCombatArea["shape"];
     size: number;
     width?: number;
+    /** A line that starts at the cell it is aimed at (1.918). */
+    startsAtPoint?: true;
     /** A wall that may be laid as a ring this many across, and one with a side to choose (1.177). */
     ring?: number;
     /** Laid only as that ring (1.602). */

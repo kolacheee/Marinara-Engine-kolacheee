@@ -338,6 +338,7 @@ import {
   rulesetCriticalFromAdjacent,
   rulesetCoverBonus,
   rulesetDefenseAgainst,
+  rulesetAsThrown,
   rulesetRangeStep,
   rulesetAlwaysHit,
   rulesetFatalBlow,
@@ -18349,9 +18350,13 @@ function sparedByHealth(
     const affected: string[] = [];
     // Shared out in levels where it says so (1.918): Old-School Essentials' Sleep.
     const least = action.healthPool.least ?? 0;
-    const inLevels = action.healthPool.of === "levels";
+    const { of, aloneAbove } = action.healthPool;
     const shareOf = (target: RulesetCombatant) =>
-      inLevels ? rulesetCombatantLevel(ctx.combat, target) : healthOf(ctx, target).value;
+      of === "targets"
+        ? 1
+        : of === "levels"
+          ? Math.max(1, Math.floor(rulesetCombatantLevel(ctx.combat, target)))
+          : healthOf(ctx, target).value;
     // Who it passes over uses none of it (1.199).
     const skips = action.healthPoolSkips;
     const passedOver = (target: RulesetCombatant) =>
@@ -18361,7 +18366,9 @@ function sparedByHealth(
     // A stable sort, so those with as much health as each other are taken in the order picked.
     for (const target of [...targets].sort((a, b) => shareOf(a) - shareOf(b))) {
       if (spared.has(target.id)) continue;
-      if (passedOver(target)) {
+      const tooHigh =
+        aloneAbove !== undefined && targets.length > 1 && rulesetCombatantLevel(ctx.combat, target) > aloneAbove;
+      if (tooHigh || passedOver(target)) {
         spared.add(target.id);
         continue;
       }
@@ -19020,6 +19027,7 @@ function resolveActionBody(
   const placeBefore = ctx.attackPlace;
   const pending = ctx.pendingPlace?.actorId === actor.id && rulesetIsAttack(action) ? ctx.pendingPlace : undefined;
   if (pending) delete ctx.pendingPlace;
+  action = rulesetAsThrown(ctx.state, actor, targets[0], action);
   ctx.attackPlace = held ? held.place : pending?.place;
   let result: RulesetHitHold | null;
   try {
@@ -20371,7 +20379,7 @@ function resolveActionBodyIn(
           action.save.or && (target.saves[action.save.or] ?? 0) > (target.saves[action.save.save] ?? 0)
             ? action.save.or
             : action.save.save,
-          action.save.difficulty,
+          action.save.difficulty + (target === only ? (action.save.harderAlone ?? 0) : 0),
           actor.id,
           action.save.ignoresCover ? null : saveFromFor(target),
           against,
@@ -20917,6 +20925,17 @@ function resolveActionBodyIn(
       for (const one of reaching) {
         if (!counted.has(one)) continue;
         const { modifier } = one;
+        // Less for every die it rolled, each still worth 1 (1.918): Resist Fire.
+        if (modifier.perDie !== undefined) {
+          for (const part of parts) {
+            if (modifier.damageType && part.damageType?.toLowerCase() !== modifier.damageType.toLowerCase()) continue;
+            const off = part.rolls.reduce((sum, face) => sum + Math.min(-modifier.perDie!, Math.max(0, face - 1)), 0);
+            const less = Math.min(part.amount, part.saved ? Math.floor(off / 2) : off);
+            part.amount -= less;
+            part.flat -= less;
+          }
+          continue;
+        }
         // The blow's own dice again, as many more times as it says (1.197), its flat part left be.
         const own = action.damage;
         // On a critical only, more of the blow's own dice, not doubled (1.247): Brutal Critical.
