@@ -12,7 +12,7 @@ export const RULESET_FIGHT_NOTES = {
   // The party
   weaponReady: "{{name}} begins this fight with {{weapon}} in hand.",
   bandCut:
-    "{{count}} {{creature}} are too many for this party (worth {{worth}}, against its {{step}} budget of {{budget}}), so {{few}} of them fight now. Not in this fight: {{names}}.",
+    "{{count}} {{creature}} are too many for this party (worth {{worth}}, against its {{step}} budget of {{budget}}), so this fight has only {{few}} of them. Not in this fight: {{names}}.",
   weakerNumbers:
     "{{name}} as a {{creature}} is far too strong for this party (worth {{worth}}, against its {{step}} budget of {{budget}}), so {{name}} fights with the numbers of a {{foe}} instead.",
   strongerNumbers:

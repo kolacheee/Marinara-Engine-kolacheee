@@ -454,7 +454,7 @@ try {
     );
     assert.ok(band.enemies.length > 1 && band.enemies.length < 30, String(band.enemies.length));
     assert.ok(band.enemies.every((one) => one.creature === "Skeleton"));
-    assert.match(band.lines[0]!, /^30 Skeleton are too many for this party .* fight now\./u);
+    assert.match(band.lines[0]!, /^30 Skeleton are too many for this party .* this fight has only \d+ of them\./u);
     // Somebody with a name of their own is still who the story said, with lesser numbers.
     const everyday = structuredClone(definition);
     everyday.combat!.creatureTypes = { types: [{ id: "undead", label: "Undead" }], default: "undead" };
@@ -607,7 +607,7 @@ try {
   {
     const { rulesetHeldBackNotes } = await import("../../../packages/shared/src/features/ruleset-combat/budget.js");
     const lines = [
-      "4 Raider are too many for this party (worth 20, against its Standard budget of 14), so 3 of them fight now. Not in this fight: Raider 4.",
+      "4 Raider are too many for this party (worth 20, against its Standard budget of 14), so this fight has only 3 of them. Not in this fight: Raider 4.",
       "Lich is far too strong for this party (worth 90, against its Standard budget of 14), so weaker creatures of its kind appear instead: 2 Skeletons. Old Varn stays out of this fight so the story can use it later.",
       "This fight is worth 14, within this party's Standard budget of 14.",
     ];

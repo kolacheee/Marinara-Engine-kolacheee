@@ -9202,6 +9202,12 @@ function capabilityPackageInstallIssueFor(
   }
   const combat908 = plainRecord(plainRecord(ruleset)?.combat);
   if (
+    !declaresApi(910) &&
+    Array.isArray(combat908?.conditions) &&
+    combat908.conditions.some((one) => plainRecord(plainRecord(one)?.behavior)?.attacksWith !== undefined)
+  )
+    return "A ruleset with a condition that limits what its holder attacks with (behavior.attacksWith) requires schemaVersion 2 and capabilityApi 1.910 or newer";
+  if (
     !declaresApi(909) &&
     Array.isArray(combat908?.attacks) &&
     combat908.attacks.some(

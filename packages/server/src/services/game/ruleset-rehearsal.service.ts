@@ -29,6 +29,8 @@ export interface RulesetRehearsal {
 const TOO_EASY: Record<GameDifficulty, number> = { casual: 0.06, normal: 0.15, hard: 0.25, brutal: 0.35 };
 /** The share of tries a party should win at least. */
 const TOO_HARD: Record<GameDifficulty, number> = { casual: 0.5, normal: 0.3, hard: 0.2, brutal: 0.1 };
+/** Fewer rounds than this on average is a short fight. */
+const SHORT_ROUNDS = 2.5;
 const TRIES = 6;
 const FEWEST_TRIES = 2;
 const MOST_ROUNDS = 12;
@@ -40,6 +42,7 @@ async function tryFight(definition: RulesetDefinition, state: CombatDirectorStat
   const combat = definition.combat;
   if (!fight || !combat) return null;
   fight.bosses = [];
+  fight.rehearsal = true;
   for (const one of fight.encounter.combatants) if (one.side === "party") fight.controllers[one.id] = "ai";
   const health = (side: "party" | "enemy") => {
     const own = state.rulesetFight!.encounter.combatants.filter((one) => one.side === side && !one.object);
@@ -51,19 +54,22 @@ async function tryFight(definition: RulesetDefinition, state: CombatDirectorStat
   };
   const [party, enemies] = [health("party"), health("enemy")];
   rulesetDeclareTurns(definition, state, fight);
+  let cut = false;
   for (let n = 0; !state.outcome && n < MOST_COMMANDS && state.rulesetFight!.encounter.round <= MOST_ROUNDS; n++) {
     const done = commandRulesetCombatDirector(definition, state, { type: "continue" });
     if (!done.ok) return null;
-    if (performance.now() > until) return null;
+    // A long fight cut short still says who was winning it.
+    if (performance.now() > until) {
+      cut = true;
+      break;
+    }
     // The server answers everybody else between two turns.
     await new Promise((resolve) => setImmediate(resolve));
   }
-  return {
-    won: state.outcome === "victory" ? 1 : 0,
-    lost: party - health("party"),
-    dealt: enemies - health("enemy"),
-    rounds: state.rulesetFight!.encounter.round,
-  };
+  const rounds = state.rulesetFight!.encounter.round;
+  if (cut && rounds < 3) return null;
+  const [lost, dealt] = [party - health("party"), enemies - health("enemy")];
+  return { won: state.outcome === "victory" || (cut && dealt > lost) ? 1 : 0, lost, dealt, rounds };
 }
 
 /** Whether the first tries already say it all: won all but unhurt, or lost with the opponents hardly touched. */
@@ -98,8 +104,10 @@ export async function rehearseRulesetFight(
   };
 }
 
+/** Won every time at too little cost. A fight over in a round or two needs to cost far more, for it asks for hardly
+ *  a decision: three vampires won all six tries of one in 1.8 rounds for a fifth of their health (playtest, 2026-12-28). */
 export const rehearsedTooEasy = (seen: RulesetRehearsal, difficulty: GameDifficulty) =>
-  seen.won === 1 && seen.lost < TOO_EASY[difficulty];
+  seen.won === 1 && seen.lost < TOO_EASY[difficulty] * (seen.rounds < SHORT_ROUNDS ? 2.5 : 1);
 /** Lost nearly always, and not for want of a few more blows. */
 export const rehearsedTooHard = (seen: RulesetRehearsal, difficulty: GameDifficulty) =>
   seen.won < TOO_HARD[difficulty] && seen.dealt < 0.75;

@@ -74,6 +74,7 @@ import {
   marinaraEnemyFamilyByName,
   MARINARA_BESTIARY_SETTINGS,
   partyDefeatLine,
+  partyHeldBy,
   rulesetNights,
   marinaraGameWorldKit,
   omitCharacterTrackerFields,
@@ -10123,6 +10124,8 @@ function GameSurfaceComponent({
     !replayActive;
   // The town the party is in is the overworld's other side: entered from it, left to it.
   const townShown = overworldShown && chatMeta.gameWorldView === "town";
+  // Bound or locked in, by the newest reply: no shop to buy from and no door to leave by.
+  const partyHeld = partyHeldBy(latestAssistantMsg?.content)?.replace(/^by /iu, "") ?? null;
   const toldInTown = useMemo(() => {
     if (!latestAssistantMsg) return null;
     const until = messages.findIndex((message) => message.id === latestAssistantMsg.id);
@@ -15824,6 +15827,7 @@ function GameSurfaceComponent({
                     <Suspense fallback={null}>
                       <DungeonMapView
                         chatId={activeChatId}
+                        held={partyHeld}
                         turnKey={narrationTurnKey(latestAssistantMsg)}
                         canWalk={
                           !isStreaming &&
@@ -15898,6 +15902,7 @@ function GameSurfaceComponent({
                               game={view.game}
                               turnKey={view.turnKey}
                               told={toldInTown}
+                              held={partyHeld}
                               people={peopleInTown
                                 .map((name) => ({ name, about: looksOf(name) }))
                                 .filter(({ about }) => !about.none)}

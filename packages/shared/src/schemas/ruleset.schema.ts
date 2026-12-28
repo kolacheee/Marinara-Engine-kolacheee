@@ -14697,6 +14697,7 @@ export interface RulesetConditionBehavior {
   table?: { dice: string; rows: Array<{ atMost: number; does: "wander" | "nothing" | "strike" | "normal" }> };
   nearest?: true;
   takenOver?: true;
+  attacksWith?: string[];
   actions?: true;
 }
 /** What its holder lets fall from their hands (1.266): Command's "drop", Fear. */
@@ -14825,6 +14826,9 @@ const conditionBehaviorSchema: z.ZodType<RulesetConditionBehavior, unknown> = z
     /** Its holder is out of their player's hands: on each turn they start holding it the Engine plays them, and what
      *  they declared is dropped (Capability API 1.898). A vampire in frenzy. */
     takenOver: z.literal(true).optional(),
+    /** Its holder attacks only with what carries one of these tags, while any such attack can be made (Capability API
+     *  1.910): a werewolf in frenzy drops the sword for its claws. */
+    attacksWith: z.array(sheetId).min(1).max(8).optional(),
     /** With `only`, the condition's own `actions` stay offered too (Capability API 1.601): 5e's Wind
      *  Walk, whose holder may only Dash or revert, the revert one of its actions. */
     actions: z.literal(true).optional(),

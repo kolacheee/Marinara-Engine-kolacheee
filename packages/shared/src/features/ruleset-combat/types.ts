@@ -3966,8 +3966,9 @@ export type RulesetCombatEvent =
   | { type: "aborted"; actorId: string; sourceId: string; label: string }
   /** What somebody will do this round, said before anybody acts (1.896). Empty `parts`: nothing. */
   | { type: "declares"; actorId: string; parts: RulesetDeclaredPart[] }
-  /** What they declared (1.896) can no longer be done, so they choose again. */
-  | { type: "declaredLost"; actorId: string; label: string; targetId?: string }
+  /** What they declared (1.896) can no longer be done, so they choose again; or a `condition` that took them over
+   *  (1.898) drops it. */
+  | { type: "declaredLost"; actorId: string; label: string; targetId?: string; condition?: string }
   /** The die its holder's `blinks` rolled as their turn ended (1.506), and whether they vanished. */
   | { type: "blink"; actorId: string; label: string; roll: number; needed: number; vanished: boolean }
   /** An attack on somebody with duplicates (1.505): whether the die turned it onto one, and `lost`

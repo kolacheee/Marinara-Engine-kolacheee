@@ -21,7 +21,7 @@ import {
   type TownTold,
 } from "../../lib/town-told";
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
-import { ArrowDownToLine, Dices, DoorOpen, Loader2, Package, ShoppingBag } from "lucide-react";
+import { ArrowDownToLine, Dices, DoorOpen, Lock, Loader2, Package, ShoppingBag } from "lucide-react";
 import { GamePlaces, usePersonSheets } from "./GameHud";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { toast } from "sonner";
@@ -90,6 +90,8 @@ interface Hd2dTownViewProps {
   turnKey: string | null;
   /** Where the latest turn left the party. */
   told?: TownTold | null;
+  /** Who or what holds the party, when it can't walk off. */
+  held?: string | null;
   /** Those the last turn had speak, and what is known of their looks. */
   people?: ReadonlyArray<{ name: string; about?: FigureLook }>;
   time: { day: number; hour: number; minute: number } | null;
@@ -274,6 +276,7 @@ export function Hd2dTownView({
   turnKey,
   people,
   told = null,
+  held: heldBy = null,
   time,
   clockRunning,
   canWalk,
@@ -352,7 +355,8 @@ export function Hd2dTownView({
   // Buying and selling at a shop's counter or a stall, with no model call: what it is called, while the party is there.
   const [counter, setCounter] = useState<string | null>(null);
   /** The inn the party is in, by name, where there is dice and cards; and whether it sits at the table. */
-  const [tavern, setTavern] = useState<string | null>(null);
+  const [tavernHere, setTavern] = useState<string | null>(null);
+  const tavern = heldBy ? null : tavernHere;
   const [playing, setPlaying] = useState(false);
   /** The shop never shuts: it says so, and serves at night. */
   const [allNight, setAllNight] = useState(false);
@@ -466,7 +470,7 @@ export function Hd2dTownView({
   };
 
   const parcel = overworld?.onlineShop?.orders.some((order) => order.ready && order.here);
-  const hasShop = inside && !!counter && !!overworld?.supplyShop?.length;
+  const hasShop = inside && !heldBy && !!counter && !!overworld?.supplyShop?.length;
   useEffect(() => {
     if (!hasShop) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -1265,17 +1269,24 @@ export function Hd2dTownView({
               <Key name="Y" />
             </button>
           ) : null}
-          <button
-            type="button"
-            onClick={() => {
-              apiRef.current?.stepOut();
-              apiRef.current?.focus();
-            }}
-            className="gm-chip"
-          >
-            <DoorOpen size={16} />
-            {t("game.town3d.stepOut")}
-          </button>
+          {heldBy ? (
+            <span className="gm-chip">
+              <Lock size={16} aria-hidden="true" />
+              {t("game.town3d.heldBy", { who: heldBy })}
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                apiRef.current?.stepOut();
+                apiRef.current?.focus();
+              }}
+              className="gm-chip"
+            >
+              <DoorOpen size={16} />
+              {t("game.town3d.stepOut")}
+            </button>
+          )}
         </div>
       )}
       {below && (

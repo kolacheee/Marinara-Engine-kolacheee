@@ -6515,8 +6515,30 @@ function compelled(
       return rulesetOptionTargets(definition, state, actor.id, option).includes(actor.flags.compelledTarget ?? "");
     });
   }
+  // Attacking only with what carries a tag (1.910), while any such attack can reach somebody.
+  const active = rulesetActiveConditions(definition, combat, actor, state);
+  for (const { behavior } of active) {
+    const tags = behavior?.attacksWith;
+    if (!tags) continue;
+    const suits = (option: RulesetCombatOption) => {
+      const action = actor.actions.find((entry) => entry.id === option.id);
+      return (
+        !!action && [...(action.qualities ?? []), ...(action.damage?.qualities ?? [])].some((tag) => tags.includes(tag))
+      );
+    };
+    const strikes = (option: RulesetCombatOption) => {
+      const action = actor.actions.find((entry) => entry.id === option.id);
+      return (option.kind === "attack" || option.kind === "block") && !!action && rulesetIsAttack(action);
+    };
+    if (
+      kept.some(
+        (one) => strikes(one) && suits(one) && rulesetOptionTargets(definition, state, actor.id, one).length > 0,
+      )
+    )
+      kept = kept.filter((one) => !strikes(one) || suits(one));
+  }
   // One that frees a turn begun with nowhere to walk (1.266) holds nothing of it then.
-  const rules = rulesetActiveConditions(definition, combat, actor, state).flatMap((entry) =>
+  const rules = active.flatMap((entry) =>
     entry.behavior?.only && !(entry.behavior.onlyWhenStuck === "any" && actor.flags.stuck)
       ? [{ ...entry.behavior, condition: entry.condition }]
       : [],

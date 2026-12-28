@@ -5322,7 +5322,7 @@ try {
     assert.deepEqual(said(use(two.state, "fright 3")), ["Fighter gains Frightened 3."], "a higher one");
     assert.deepEqual(said(use(two.state, "fright 1")), ["Fighter already has Frightened 2, so nothing changes."]);
     assert.deepEqual(said(endTurn(two.state)), ["Fighter's Frightened falls to 1."]);
-    assert.deepEqual(said(endTurn(endTurn(two.state).state)), ["Frightened runs out on Fighter."]);
+    assert.deepEqual(said(endTurn(endTurn(two.state).state)), ['"Frightened" wears off for Fighter.']);
     assert.deepEqual(
       said(use(cast(open(), "slow 2 for 1"), "slow 1 for 6"), "slowed"),
       ["Fighter gains Slowed 1 as well. It takes effect once Slowed 2 ends."],

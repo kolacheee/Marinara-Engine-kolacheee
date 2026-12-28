@@ -138,6 +138,8 @@ export interface RulesetCombatMenuProps {
 
 /** A row of the option window: a number key picks it (the numbers are set on the page, see `numbered`). */
 const PICK = "gm-pick";
+/** How long a question that just appeared takes no keys. */
+const KEYS_WAIT_MS = 700;
 const MAIN = "gm-pick is-main";
 const HANDS = "hands";
 const IDEA = "idea";
@@ -298,6 +300,12 @@ export function RulesetCombatMenu({
     if (stepChange.current) stepChange.current(next);
     else setOwnStep(next);
   }, []);
+  /** When the question on screen (a reaction, a signature move) appeared. */
+  const asked = useRef(-Infinity);
+  const askedId = view.window && view.options ? view.window.id : null;
+  useEffect(() => {
+    if (askedId) asked.current = performance.now();
+  }, [askedId]);
   const first = useRef<HTMLButtonElement>(null);
   const ownRoot = useRef<HTMLDivElement>(null);
   const root = menuRef ?? ownRoot;
@@ -323,6 +331,11 @@ export function RulesetCombatMenu({
     const onKeyDown = (event: KeyboardEvent) => {
       const now = keys.current;
       if (!now || !fightTakesKey(event)) return;
+      // A key meant for the menu before it doesn't answer a question that has only just appeared.
+      if (performance.now() - asked.current < KEYS_WAIT_MS && /^([1-9]|Enter|Escape| )$/.test(event.key)) {
+        event.preventDefault();
+        return;
+      }
       const run = (action: () => void) => {
         event.preventDefault();
         action();

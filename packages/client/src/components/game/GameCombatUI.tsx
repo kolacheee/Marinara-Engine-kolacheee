@@ -2861,7 +2861,7 @@ function StageFighter({
               ) : (
                 <span aria-hidden="true">{getStatusEffectEmoji(effect)}</span>
               )}
-              {turnsCounted(effect) ? effect.turnsLeft : null}
+              {turnsCounted(effect) ? <span className="ml-1">{effect.turnsLeft}</span> : null}
             </span>
           ))}
         </div>
@@ -2923,6 +2923,7 @@ function classicActionBeat(action: CombatAttackResult, allCombatants: Combatant[
     ...(action.skillName ? { move: action.skillName } : {}),
     outcome: action.isHeal ? "heal" : action.isMiss ? "miss" : action.isCritical ? "critical" : "hit",
     ...(action.isKo ? { ko: true } : {}),
+    ...(action.finalDamage === 0 ? { harmless: true } : {}),
     ...(action.element ? { element: action.element } : {}),
     ...(action.reaction ? { reaction: action.reaction.reaction } : {}),
   };

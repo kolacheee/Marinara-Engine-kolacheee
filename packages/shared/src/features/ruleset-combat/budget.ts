@@ -33,6 +33,8 @@ export interface RulesetEncounterBudget {
   levels: number[];
   /** The share of it a fight should reach at least, in place of the ruleset's own `floor`. */
   floor?: number;
+  /** Fewer of whoever the story told of come before others of their kind do, and never past the budget. */
+  fewer?: true;
 }
 
 /** A share of a budget, or more than it, for a fight fitted to how the party does. A larger one is meant to be filled. */
@@ -42,7 +44,7 @@ export function rulesetBudgetTimes(budget: RulesetEncounterBudget, times: number
     ...budget,
     worth: Math.round(budget.worth * times),
     bossWorth: Math.round(budget.bossWorth * times),
-    ...(times > 1 ? { floor: 0.9 } : {}),
+    ...(times > 1 ? { floor: 0.9 } : { fewer: true as const }),
   };
 }
 
@@ -242,7 +244,8 @@ export function rulesetBudgetStandIns<
     // One foe on its own, no more than a quarter past the budget, is who the story said: the werewolf elder two vampires had
     // been warned of came as a young one and fell in two rounds (Sonnet V20 playtest, 2026-12-27).
     const single = group.length === 1 && others.length === 0;
-    if (alone <= Math.max(allowed, budget.bossWorth) * (single ? 1.25 : 1)) {
+    const cap = budget.fewer ? allowed : Math.max(allowed, budget.bossWorth);
+    if (alone <= cap * (single ? 1.25 : 1)) {
       for (const at of group) keepAs(at);
       return;
     }
@@ -251,7 +254,6 @@ export function rulesetBudgetStandIns<
     // A band too large for the party: as many of them as it can face, the rest left for the story. A single one of them
     // stays only where the ruleset has nothing weaker of its kind (three goblins came as one kobold of the same level,
     // Sonnet Pathfinder playtest, 2026-12-27).
-    const cap = Math.max(allowed, budget.bossWorth);
     const weaker = Object.values(bestiary).some((entries) =>
       entries.some(
         ({ creature: kin }) =>
@@ -264,7 +266,7 @@ export function rulesetBudgetStandIns<
     if (group.length > 1) {
       let few = group.length - 1;
       while (few > 1 && swap(few, rulesetCreatureWeight(creature)) > cap) few--;
-      if (few > 1 || (!weaker && swap(1, rulesetCreatureWeight(creature)) <= cap)) {
+      if (few > 1 || ((!weaker || budget.fewer) && swap(1, rulesetCreatureWeight(creature)) <= cap)) {
         // The boss first, then whoever has a name of their own, then the band's followers: a cut once sent the
         // named leader home and kept a nameless rider (Sonnet D&D playtest, 2026-12-27).
         const stem = (at: number) =>
@@ -283,7 +285,7 @@ export function rulesetBudgetStandIns<
         for (const at of group) if (stay.has(at)) keepAs(at);
         const out = group.filter((at) => !stay.has(at)).map((at) => enemies[at]!.name);
         lines.push(
-          `${group.length} ${own.entry.label} are too many for this party (worth ${alone}, against its ${step} budget of ${allowed}), so ${few} of them fight now. Not in this fight: ${out.join(", ")}.`,
+          `${group.length} ${own.entry.label} are too many for this party (worth ${alone}, against its ${step} budget of ${allowed}), so this fight has only ${few} of them. Not in this fight: ${out.join(", ")}.`,
         );
         return;
       }

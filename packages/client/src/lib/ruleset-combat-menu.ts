@@ -471,15 +471,22 @@ export function rulesetOptionForecastText(option: DirectedRulesetOption, t: TFun
   }
   // An attack made in a style does what its style does, which the style step says: the weapon's
   // own damage is neither what a taking style takes nor what a spending one throws.
-  // "About 0 damage" (an Unarmed Strike with no Strength to speak of) says nothing worth reading.
+  // "About 0 damage" (an Unarmed Strike with no Strength to speak of) says nothing worth reading, but a blow that soak
+  // mostly stops says so: next to nothing beside its "97% to hit" read as a good attack.
   // A save is said before what it would do, and what a made one leaves after it: "DEX save DC 15,
   // about 28 (14 on a save)".
   const save = option.saveAgainst;
   if (save) parts.push(t("game.combat.ruleset.option.forecastSave", { save: save.label, dc: save.dc }));
-  if (typeof forecast?.averageDamage === "number" && Math.round(forecast.averageDamage) > 0 && !option.styles?.length) {
+  if (typeof forecast?.averageDamage === "number" && forecast.averageDamage > 0.05 && !option.styles?.length) {
     const amount = Math.round(forecast.averageDamage);
     const damage = t(
-      option.heals ? "game.combat.ruleset.option.forecastHeal" : "game.combat.ruleset.option.forecastDamage",
+      amount < 1
+        ? option.heals
+          ? "game.combat.ruleset.option.forecastHealLittle"
+          : "game.combat.ruleset.option.forecastDamageLittle"
+        : option.heals
+          ? "game.combat.ruleset.option.forecastHeal"
+          : "game.combat.ruleset.option.forecastDamage",
       { amount },
     );
     parts.push(

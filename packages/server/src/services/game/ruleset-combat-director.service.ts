@@ -362,6 +362,8 @@ export interface RulesetFightState {
   /** One per event ever produced, so a client prints only what it has not seen. */
   eventSeq: number;
   events: Array<{ seq: number; event: DirectedRulesetEvent }>;
+  /** A fight only tried out before the real one, whose windows no log needs. */
+  rehearsal?: true;
   /** Who plays each party member. An opponent is never in here. */
   controllers: Record<string, "manual" | "ai">;
   /** The party member the player plays as their own character, or plays in their dead one's place. */
@@ -3721,11 +3723,7 @@ function projectCombatant(
     ...(sneaking && !combatant.hiding?.from.length ? (["hidden"] as const) : []),
     ...(praying?.has(combatant.id) ? (["praying"] as const) : []),
   ];
-  const lost = combatant.flags.takenOver
-    ? definition.combat?.conditions?.find(
-        (one) => one.behavior?.takenOver && rulesetCombatConditions(definition, combatant).includes(one.condition),
-      )?.condition
-    : undefined;
+  const lost = rulesetTakenOverBy(definition, combatant);
   const outOfControl = lost && (definition.sheet.live.conditions.find((one) => one.id === lost)?.label ?? lost);
   const stances = posed.length ? [...(stancesOf(combatant) ?? []), ...posed] : stancesOf(combatant);
   return {
@@ -11508,7 +11506,7 @@ function absorb(
   // Every window opened, let go or closed is said in the server's log: a fight standing on one that
   // nobody was shown is otherwise untraceable.
   const passed = new Set<string>();
-  for (const event of step.events) {
+  for (const event of fight.rehearsal ? [] : step.events) {
     if (event.type === "window")
       logger.info(
         "[game/combat:ruleset] Window %s (%s%s%s) opened, waiting on %s",
@@ -11529,7 +11527,7 @@ function absorb(
       logger.info("[game/combat:ruleset] %s let window %s go by", event.actorId, event.window);
     }
   }
-  if (before && before.id !== fight.encounter.window?.id && !passed.has(before.id))
+  if (!fight.rehearsal && before && before.id !== fight.encounter.window?.id && !passed.has(before.id))
     logger.info("[game/combat:ruleset] Window %s closed, answered or ended", before.id);
   for (const one of step.unanswered ?? []) {
     // Why a reaction could not answer is said once a round, not at every window after it (a Mage logged "used", and then out of reach or sight, up to four a round).
@@ -11997,6 +11995,9 @@ function playDeclared(
   }
   // Taken over since they said it (1.898): the plan is forgotten, and their turn is picked for them.
   if (actor?.flags.takenOver) {
+    const label = declared.parts.map((part) => part.label).join(", ");
+    const condition = rulesetTakenOverBy(definition, actor);
+    if (label && condition) record(fight, [{ type: "declaredLost", actorId, label, condition }]);
     delete fight.declares!.made[actorId];
     return true;
   }
@@ -12018,6 +12019,14 @@ function playDeclared(
   }
   if (!fight.encounter.window) delete fight.declares!.made[actorId];
   return true;
+}
+
+/** The condition that has taken them out of their player's hands (1.898), while it has. */
+function rulesetTakenOverBy(definition: RulesetDefinition, one: RulesetCombatant): string | undefined {
+  if (!one.flags.takenOver) return undefined;
+  const held = rulesetCombatConditions(definition, one);
+  return definition.combat?.conditions?.find((rule) => rule.behavior?.takenOver && held.includes(rule.condition))
+    ?.condition;
 }
 
 function playRulesetTurn(

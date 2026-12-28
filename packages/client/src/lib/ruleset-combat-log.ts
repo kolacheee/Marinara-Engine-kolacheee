@@ -671,7 +671,7 @@ export function rulesetCombatEventLine(
       // beside them), then what soak took off, thrown or off the dice, before the harm lands.
       const lines = event.pool ? poolHarmLines({ ...event, pool: event.pool }, event.targetId, names, key, t) : [];
       lines.push(
-        key(event.damageType ? "damage" : "damageUntyped", {
+        key(event.dealt === 0 ? "damageNone" : event.damageType ? "damage" : "damageUntyped", {
           target: names.combatant(event.targetId),
           amount: event.dealt,
           // as what it came to be: "bashing instead of lethal wounds" was followed by "takes 2 lethal" (Sonnet V20
@@ -1829,7 +1829,13 @@ export function rulesetCombatEventLine(
     case "declaredLost":
       return event.targetId
         ? key("declaredGone", { actor: names.combatant(event.actorId), target: names.combatant(event.targetId) })
-        : key("declaredLost", { actor: names.combatant(event.actorId), label: event.label });
+        : event.condition
+          ? key("declaredTaken", {
+              actor: names.combatant(event.actorId),
+              label: event.label,
+              condition: names.condition(event.condition),
+            })
+          : key("declaredLost", { actor: names.combatant(event.actorId), label: event.label });
     case "aborted":
       return key("aborted", {
         actor: names.combatant(event.actorId),

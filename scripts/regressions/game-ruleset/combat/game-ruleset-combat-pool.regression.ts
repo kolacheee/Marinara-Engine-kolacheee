@@ -846,7 +846,7 @@ try {
     const hooked = swing(once, state, "ada", "Hook", "hollow", 7, 8, 2, 2, 6);
     assert.equal(
       rulesetCombatEventLine(firstOf(hooked.events, "damage"), names, t),
-      "Damage roll: 0 successes from 1 die at 6 or more (2), plus 1 automatic success. Hollow soaks 1: 1 success from 1 die at 6 or more (6). Hollow takes 0 tearing damage and has 6 of 6 left.",
+      "Damage roll: 0 successes from 1 die at 6 or more (2), plus 1 automatic success. Hollow soaks 1: 1 success from 1 die at 6 or more (6). Hollow takes no damage.",
     );
     const saved = swing(once, state, "ada", "Stern Word", "hollow", 7, 8, 2);
     assert.equal(

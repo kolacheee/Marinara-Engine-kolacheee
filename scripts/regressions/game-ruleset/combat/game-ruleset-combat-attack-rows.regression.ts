@@ -119,6 +119,37 @@ assert.ok(hit("Kick", 9));
   assert.ok(!rulesetCombatOptions(definition, fight(["tear"]), "ada").some((one) => one.label === "Knit bruises"));
 }
 
+// Held to what carries a tag (1.910): the spade is put away, and with no such row at hand it stays in use.
+{
+  const held = structuredClone(doc);
+  const id = held.combat.conditions[0].condition as string;
+  held.combat.conditions = [{ condition: id, behavior: { attacksWith: [gun] } }];
+  const tagless = /1\.910/u;
+  assert.match(String(getCapabilityPackageInstallIssue(manifest(909), held)), tagless);
+  assert.doesNotMatch(String(getCapabilityPackageInstallIssue(manifest(910), held)), tagless);
+  const read = parseRulesetDefinition(held);
+  assert.ok(read.ok, read.ok ? "" : read.issues.join("; "));
+  const offered = (rows: typeof build) => {
+    const state = createRulesetEncounter({
+      definition: read.definition,
+      seed: 3,
+      roller: () => 5,
+      combatants: [
+        { id: "ada", name: "Ada", side: "party", build: rows, live: { conditions: [id] } as never },
+        { id: "foe", name: "Ghoul", side: "enemy", block },
+      ],
+    } as never);
+    state.turn = state.order.indexOf("ada");
+    return rulesetCombatOptions(read.definition, state, "ada").flatMap((one) =>
+      one.kind === "attack" ? [one.label] : [],
+    );
+  };
+  assert.deepEqual(offered(build), ["Pistol"]);
+  const unarmed = structuredClone(build);
+  unarmed.lists[list] = unarmed.lists[list]!.filter((row) => row.name !== "Pistol");
+  assert.ok(offered(unarmed).includes("Spade"));
+}
+
 const ids = ["attack:0:1", "attack:0:12", "pass"];
 assert.equal(readCombatCandidate('{"candidateId":"attack:0:12"}', ids), "attack:0:12");
 assert.equal(readCombatCandidate('The Black Dancer hates fire. {"candidateId": "attack:0:1"}', ids), "attack:0:1");

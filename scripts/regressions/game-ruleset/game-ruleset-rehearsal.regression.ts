@@ -29,6 +29,11 @@ try {
   const seen = (won: number, lost: number, dealt: number) => ({ tries: 4, won, lost, dealt, rounds: 3 });
   assert.ok(rehearsedTooEasy(seen(1, 0.05, 1), "normal"));
   assert.ok(!rehearsedTooEasy(seen(1, 0.4, 1), "normal"));
+  assert.ok(
+    rehearsedTooEasy({ ...seen(1, 0.21, 1), rounds: 1.8 }, "normal"),
+    "over at once for a fifth of their health",
+  );
+  assert.ok(!rehearsedTooEasy(seen(1, 0.21, 1), "normal"));
   assert.ok(!rehearsedTooEasy(seen(0.75, 0.05, 1), "normal"), "a try lost is no easy fight");
   assert.ok(rehearsedTooHard(seen(0, 1, 0.1), "normal"));
   assert.ok(!rehearsedTooHard(seen(0, 1, 0.9), "normal"), "nearly won is no hopeless fight");

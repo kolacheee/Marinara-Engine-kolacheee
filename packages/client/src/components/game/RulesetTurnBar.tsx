@@ -129,6 +129,7 @@ export function RulesetWho({
             <div key={pool.id} data-pool={pool.id} className={cn(pool.value === 0 && "is-spent")}>
               <dt>{pool.label}</dt>
               <dd>
+                {t("game.combat.ruleset.screen.healthValue", { value: pool.value, max: pool.max })}{" "}
                 {pool.limit && (
                   <small>
                     {t(
@@ -139,7 +140,6 @@ export function RulesetWho({
                     )}
                   </small>
                 )}
-                {t("game.combat.ruleset.screen.healthValue", { value: pool.value, max: pool.max })}
               </dd>
             </div>
           ))}
