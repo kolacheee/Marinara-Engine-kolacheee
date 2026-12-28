@@ -74,13 +74,19 @@ function useRulesetReader(): {
       const healthId = from && ("pool" in from ? from.pool : from.track);
       const labelOf = (id: string) =>
         [...definition.sheet.live.pools, ...definition.sheet.live.tracks].find((one) => one.id === id)?.label ?? id;
+      // Somebody dying is counted out first: only the first bars fit the party list, and the failed saves were the ones
+      // left out of it (Sonnet D&D playtest, 2026-12-28).
+      const dying = definition.combat?.dying;
+      const saves: readonly string[] = dying?.kind === "saves" ? [dying.successes, dying.failures] : [];
+      const saved = saves.flatMap((id) => live.tracks.filter((one) => one.id === id && one.value > 0));
       const bars = [
         ...(health && healthId ? [{ label: labelOf(healthId), value: health.value, max: health.max }] : []),
+        ...saved.map((one) => ({ label: labelOf(one.id), value: one.value, max: one.max })),
         ...live.pools.filter((one) => one.key !== healthId && one.max > 0 && !one.tally),
         // A track of a hundred is an amount to live on, such as Sanity or Luck; one of a few boxes is harm or ruin, told
         // always where the sheet has no health, else once there is some.
         ...live.tracks
-          .filter((one) => one.id !== healthId && one.max > 0)
+          .filter((one) => one.id !== healthId && one.max > 0 && !saves.includes(one.id))
           .filter((one) => !health || one.max > 20 || one.value !== (one.start ?? one.min))
           .map((one) => ({
             label: labelOf(one.id),

@@ -498,6 +498,8 @@ import {
   readGameDungeonTags,
   readGameDungeonFloorTag,
   gameDungeonStoryFloor,
+  gameDungeonPlannedLevel,
+  gameDungeonToldLevel,
   type GameDungeonTag,
   worldSiteLocks,
   worldSiteLocksText,
@@ -14018,13 +14020,21 @@ export function createGenerationRunner(
           }
           // The story took the party a floor down or up: the map follows (`[map: floor="down"]`).
           const floorTag = readGameDungeonFloorTag(fullResponse);
-          if (savedMsg?.id && chatMode === "game" && !input.impersonate && floorTag) {
+          const floorMap = chatMode === "game" ? gameDungeonMapFromMetadata(chatMeta) : null;
+          const levelTold = floorMap ? gameDungeonToldLevel(floorMap, fullResponse) : -1;
+          if (savedMsg?.id && chatMode === "game" && !input.impersonate && (floorTag || levelTold >= 0)) {
             try {
               await chats.patchMetadata(
                 input.chatId,
                 (stored) => {
                   const map = gameDungeonMapFromMetadata(stored);
-                  const next = map ? gameDungeonStoryFloor(map, floorTag, crypto.randomUUID()) : null;
+                  const next = !map
+                    ? null
+                    : map.site
+                      ? gameDungeonPlannedLevel(map, gameDungeonToldLevel(map, fullResponse), crypto.randomUUID())
+                      : floorTag
+                        ? gameDungeonStoryFloor(map, floorTag, crypto.randomUUID())
+                        : null;
                   return next ? { gameDungeonMap: next, gameDungeonWalk: null } : {};
                 },
                 { touchUpdatedAt: false },

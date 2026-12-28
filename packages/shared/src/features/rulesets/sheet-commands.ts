@@ -111,6 +111,10 @@ export interface SheetCommandOutcome {
 const MAX_SHEET_COMMANDS = 40;
 /** The word that addresses the whole party at once. */
 const PARTY_TARGET = "party";
+
+/** Whether a rest says what its taker does with it: the dice they spend, or an ability that recovers on it. */
+const spendsOnRest = (op: RulesetSheetOp): boolean =>
+  op.op === "rest" && (!!op.dice || !!op.use || Object.values(op.diceFrom ?? {}).some((count) => count > 0));
 /** A party summary is capped again by the tag writer; this keeps the join itself bounded. */
 
 type TargetMatch =
@@ -453,15 +457,25 @@ export function applySheetCommandTags(
   // one written after it is left to the rest (a sorcerer healed by his
   // Hit Dice and again by a 2d6+2 restore the Game Master wrote beside the short rest).
   const restHeals = new Map<string, Array<{ rest: string; pools: Set<string> }>>();
-  const applyTo = (card: SheetCommandCard, op: RulesetSheetOp): RulesetSheetOpResult => {
+  // The dice a character spends on a rest the reply first wrote for the whole party: both are one rest. (Sonnet D&D
+  // playtest, 2026-12-28: "party" rested, and each one's Hit Die was refused as a second rest.)
+  const restDiceLater = new Map<string, RulesetSheetOp>();
+  const restJoined = new Set<string>();
+  const applyTo = (card: SheetCommandCard, said: RulesetSheetOp): RulesetSheetOpResult => {
     const key = normalizeCharacterLookupName(card.name);
+    const rest = said.op === "rest" ? restNamed(said.rest) : undefined;
+    const restKey = rest ? `${key}|${rest.id}` : "";
+    if (rest && restJoined.has(restKey))
+      return { ok: true, live: (live[key] ?? {}) as RulesetLiveState, now: rest.label };
+    const later = said.op === "rest" && !spendsOnRest(said) ? restDiceLater.get(restKey) : undefined;
+    const op = later ?? said;
     try {
       // A prepare edits the build as an advance does, and is refused with it when the build cannot be saved.
       if ((op.op === "advance" || op.op === "prepare" || op.op === "unprepare") && ctx.advancementRefusal)
         return { ok: false, reason: ctx.advancementRefusal };
       if (op.op === "use") return useOn(card, key, op);
-      const rest = op.op === "rest" ? restNamed(op.rest) : undefined;
       if (rest && restedAlready(key, rest.id)) return { ok: false, reason: "rested-already" };
+      if (later) restJoined.add(restKey);
       // Dice spent on a rest (1.335) take the party's best extra die (Song of Rest), whoever has it.
       const spent = op.op === "rest" && op.dice && !op.extra ? { ...op, ...partyExtra(op.rest) } : op;
       // Skills grow on the build (1.882), which has to be one that can be saved.
@@ -758,6 +772,8 @@ export function applySheetCommandTags(
           const result = dyingValue ? tries() : undefined;
           if (!result || (result.ok && (healthAt(card, result.live) ?? 0) > 0)) healed.add(key);
         }
+        if (rest && spendsOnRest(op) && !restDiceLater.has(`${key}|${rest.id}`))
+          restDiceLater.set(`${key}|${rest.id}`, op);
         if (rest && !restedAlready(key, rest.id))
           restsTaken.set(key, new Set([...(restsTaken.get(key) ?? []), rest.id]));
       }

@@ -169,7 +169,7 @@
 
 /* they make way for the choices, for a roll and for the reply box, which they would lie over */
 [data-chat-mode="game"]:has(.gm-story.is-act) .gm-trackers,
-[data-chat-mode="game"]:has(:is(.gm-choices, .gm-roll)) :is(.gm-trackers, .gm-prompt:not(.hd2d-prompt)),
+[data-chat-mode="game"]:has(:is(.gm-choices, .gm-roll)) :is(.gm-trackers, .gm-minimap, .gm-prompt:not(.hd2d-prompt)),
 [data-chat-mode="game"]:has(.gm-speaker) .gm-prompt {
   display: none;
 }

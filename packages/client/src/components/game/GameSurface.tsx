@@ -9939,16 +9939,19 @@ function GameSurfaceComponent({
   fightsNarratedRef.current = fightsNarrated;
   const inNarratedFight = gameState === "combat" && (combatPinnedStyle === "narrated" || savedNarratedFight);
   // Who is still in a told fight, and how hurt they are. A page still being read says nothing ahead of its words.
+  // One read to its end stays read while the next is written: a dead crossbowman was listed again (Sonnet D&D playtest,
+  // 2026-12-28).
+  const pageReadRef = useRef<string | undefined>(undefined);
+  if (narrationDone) pageReadRef.current = latestAssistantMsg?.id;
+  const pageUnread = latestAssistantMsg?.id === pageReadRef.current ? undefined : latestAssistantMsg?.id;
   const foesToldLeft = useMemo(
     () =>
       inNarratedFight
         ? toldFoesLeft(
-            messages
-              .filter((one) => one.role === "assistant" && (narrationDone || one.id !== latestAssistantMsg?.id))
-              .map((one) => one.content),
+            messages.filter((one) => one.role === "assistant" && one.id !== pageUnread).map((one) => one.content),
           )
         : [],
-    [inNarratedFight, messages, narrationDone, latestAssistantMsg?.id],
+    [inNarratedFight, messages, pageUnread],
   );
   // It is over when the state leaves combat, whoever changed it.
   useEffect(() => {

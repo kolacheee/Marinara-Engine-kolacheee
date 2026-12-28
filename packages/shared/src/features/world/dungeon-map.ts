@@ -1540,7 +1540,7 @@ export function gameDungeonMapPromptText(map: GameDungeonMap, hour?: number): st
               })
               .join("; ")}.`
           : ""
-      }${
+      }${site.levels.length > 1 ? ` When the story itself takes the party to another level, such as captors who lock them in below, write [map: floor="Name of the level"] and the map follows.` : ""}${
         map.locks?.length
           ? ` Locked: ${map.locks.map((lock) => `area ${lock.room + 1}${map.roomInfo?.[lock.room] ? ` (${map.roomInfo[lock.room]!.name})` : ""}, its key in area ${lock.key + 1}`).join("; ")}. The Engine opens a lock when the party walks into its key's area; [map: unlock area=N] opens one the story opens (forced, picked, a key given).`
           : ""

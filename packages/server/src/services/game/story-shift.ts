@@ -301,6 +301,72 @@ export function gameToldRemovals(content: string): Array<{ name: string; count: 
   });
 }
 
+const TAKES =
+  "(?:drag|pull|take|rip|tear|tug|yank|wrench|strip|lift|snatch|cut|unbuckle|haul|kick)(?:s|es)?|took|tore|dragg?ed|pulled|yanked|wrenched|stripped|lifted|snatched|pries|pried|tugged|kicked";
+/** Told as gone from its bearer: "Your sword belt, shield and pack are gone", "Rough hands drag the shield off your arm". */
+const TAKEN_AWAY = new RegExp(
+  `\\b(?:is|are|was|were|has been|have been) (?:all |both |now )?(?:gone|taken|confiscated|seized|carried off|stripped (?:from|off))\\b|\\b(?:${TAKES})\\b[^.!?]{0,60}\\b(?:off|from|out of|away)\\b|\\b(?:confiscate|seize|disarm|relieve)[sd]?\\b`,
+  "iu",
+);
+/** The party's own doing, or what has not happened. */
+const NOT_TAKEN =
+  /^(?:you|we)\b(?! (?:are|were|have been) (?:disarmed|stripped|relieved))|\b(?:sheath|scabbard|if|unless|will|would|could|might|don['’]t|doesn['’]t|not|never|nobody|no one)\b/iu;
+const ALL_GEAR = /\b(?:weapons|gear|packs?|bags?|belongings|possessions|equipment|everything you (?:carry|own))\b/iu;
+
+/**
+ * What the last reply told as taken from the party while its bags still hold it, as a reminder for the next: in a lost
+ * fight the captors carried off sword, shield and pack, and the player kept all 45 things (Sonnet D&D playtest,
+ * 2026-12-28). Empty when nothing was taken or the reply took it out itself.
+ */
+export function storyTakenText(
+  reply: string,
+  stacks: ReadonlyArray<{ name: string; holder?: string | null }>,
+  party: readonly string[] = [],
+): string {
+  if (gameToldRemovals(reply).length) return "";
+  const firsts = party.flatMap((name) => name.trim().split(/\s+/u)[0]?.toLowerCase() || []);
+  const told = reply
+    .replace(/\[[^\]]*\]/gu, " ")
+    .replace(/"[^"]*"|“[^”]*”|«[^»]*»/gu, " ")
+    .split(/(?<=[.!?])\s+|\n+/u)
+    .map((sentence) => sentence.trim())
+    .filter((sentence) => TAKEN_AWAY.test(sentence) && !NOT_TAKEN.test(sentence))
+    .filter((sentence) => {
+      const own = sentence.toLowerCase();
+      // (one of the party who takes something is no thief of it)
+      if (firsts.some((name) => own.startsWith(name) && !/^['’]/u.test(own.slice(name.length)))) return false;
+      return /\b(?:your|you|our|us)\b/u.test(own) || firsts.some((name) => own.includes(name));
+    })
+    .join(" ")
+    .toLowerCase();
+  if (!told) return "";
+  const words = new Set(told.split(/[^\p{L}]+/u));
+  const named = stacks.filter((stack) => {
+    const own =
+      stack.name
+        .toLowerCase()
+        .replace(/\([^)]*\)/gu, " ")
+        .match(/\p{L}{3,}/gu)
+        ?.at(-1) ?? "";
+    // "sword" of the story is the longsword of the bags
+    return !!own && [...words].some((word) => word === own || (word.length > 4 && own.endsWith(word)));
+  });
+  const all = ALL_GEAR.test(told);
+  if (!named.length && !(all && stacks.length)) return "";
+  const list = named
+    .slice(0, 10)
+    .map((stack) => (stack.holder ? `${stack.name} (${stack.holder})` : stack.name))
+    .join(", ");
+  return [
+    "Your last reply told that somebody took things from the party, but wrote no tag for it, so the party still has them.",
+    list ? `Still in the bags: ${list}.` : "",
+    all ? "The rest of what they carried was told as taken too." : "",
+    'In this reply, write [inventory: action="remove" item="Item" count="1" who="Name"] once for each thing that is really gone. If the party has it back or never lost it, write nothing.',
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
 const EATERS =
   "you|we|they|everyone|everybody|all (?:three|four|five|six|of (?:you|them|us))|(?:the|your) (?:party|company|crew|group|companions?)|each of (?:you|them|us)|the (?:two|three|four|five|six) of (?:you|them|us)";
 const ATE =

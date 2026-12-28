@@ -146,6 +146,8 @@ export interface GmPromptContext {
   companyTalk?: string;
   /** Injuries of the party that have not healed, and old scars. */
   injuries?: string;
+  /** What the last reply told as taken from the party and left in its bags. */
+  takenGear?: string;
   /** Bestiary creatures the player's latest message names, by their labels: used as written there,
    *  never made up again (an "Enraged River Queen" for the SRD's Giant Crocodile). */
   bestiaryNamed?: string[];
@@ -895,6 +897,7 @@ export function buildGmSceneState(
     | "friends"
     | "companyTalk"
     | "injuries"
+    | "takenGear"
     | "bestiaryNamed"
     | "encounterHint"
     | "combatResults"
@@ -936,6 +939,9 @@ export function buildGmSceneState(
   }
   if (ctx.injuries) {
     sections.push(`<injuries>`, ctx.injuries, `</injuries>`);
+  }
+  if (ctx.takenGear) {
+    sections.push(`<taken_gear>`, ctx.takenGear, `</taken_gear>`);
   }
   if (ctx.companyTalk) {
     sections.push(`<company_talk>`, ctx.companyTalk, `</company_talk>`);
