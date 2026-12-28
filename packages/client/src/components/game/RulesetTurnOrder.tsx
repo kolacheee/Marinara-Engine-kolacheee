@@ -309,15 +309,15 @@ export function RulesetTurnOrder({
                   <span
                     className="text-center text-sm font-semibold tabular-nums text-[var(--foreground)]"
                     title={
-                      combatant.cover
+                      combatant.cover && !combatant.down
                         ? t("game.combat.ruleset.screen.defenseCover", { amount: combatant.cover })
                         : undefined
                     }
                   >
-                    {combatant.defense - (combatant.cover ?? 0)}
-                    {combatant.cover ? (
-                      <span className="ml-0.5 text-[0.8125rem] font-normal text-[var(--muted-foreground)]">
-                        +{combatant.cover}
+                    {combatant.defense - (combatant.down ? (combatant.cover ?? 0) : 0)}
+                    {combatant.cover && !combatant.down ? (
+                      <span className="block text-[0.8125rem] font-normal leading-tight text-[var(--muted-foreground)]">
+                        {t("game.combat.ruleset.screen.behindCover")}
                       </span>
                     ) : null}
                   </span>

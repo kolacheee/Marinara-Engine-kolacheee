@@ -1608,7 +1608,12 @@ export function rulesetCombatEventLine(
       });
     case "summon":
       return key(
-        event.outcome === "appeared" ? "summonAppeared" : event.outcome === "struck" ? "summonStruck" : "summonEnded",
+        {
+          appeared: "summonAppeared",
+          struck: "summonStruck",
+          moved: "summonMoved",
+          ended: "summonEnded",
+        }[event.outcome],
         { actor: names.combatant(event.actorId), label: event.label },
       );
     case "zone":
@@ -2122,6 +2127,8 @@ export function rulesetCombatEventLine(
     case "standard":
       // The kind implements a closed list, so an action outside it is a save from another Engine
       // and prints its own id rather than nothing.
+      // A plain one the ruleset has its own word for (1.916).
+      if (event.name) return key("standardNamed", { actor: names.combatant(event.actorId), action: event.name });
       if (!STANDARD_ACTIONS.has(event.action)) {
         return key("standardOther", { actor: names.combatant(event.actorId), action: event.action });
       }

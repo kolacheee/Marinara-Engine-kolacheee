@@ -87,6 +87,7 @@ export const RULESET_FIGHT_NOTES = {
   abilityDropped: "An ability this ruleset does not have was dropped.",
   healthPulled: "Health {{from}} was adjusted to fit {{tier}}'s range of {{low}} to {{high}}, and is now {{to}}.",
   defenseLowered: "Defense {{from}} was lowered to {{to}}.",
+  defenseRaised: "Defense {{from}} was raised to {{to}}.",
   actionsKept: "Only the first {{kept}} of {{count}} actions were kept.",
   budgetOnlyCondition: '"{{action}}" used a resource that only a condition provides, so it uses {{budget}} instead.',
   budgetUnknown: '"{{action}}" used a resource this ruleset doesn\'t have, so it uses {{budget}} instead.',
@@ -98,6 +99,9 @@ export const RULESET_FIGHT_NOTES = {
   clauseSaveLowered: 'The save against a clause of "{{action}}" was lowered to {{to}}.',
   saveUnknown: '"{{action}}" asked for a save this ruleset doesn\'t have, so it always takes effect.',
   saveLowered: 'The save against "{{action}}" was lowered to {{to}}.',
+  saveRaised: 'The save against "{{action}}" was raised to {{to}}.',
+  damageRaised:
+    "Each attack deals {{more}} more damage, so its best round averages {{now}}, near {{tier}}'s range of {{low}} to {{high}}.",
   conditionUnknown: '"{{action}}" applied a condition this ruleset does not have, so it was dropped.',
   conditionNoSave: '"{{action}}" applied {{condition}} until a save that nobody could roll, so it was dropped.',
   conditionClock: "The save that ends {{condition}} was dropped, so it lasts for a set time instead.",

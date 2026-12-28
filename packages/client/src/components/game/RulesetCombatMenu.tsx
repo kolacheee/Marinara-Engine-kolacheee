@@ -841,8 +841,9 @@ export function RulesetCombatMenu({
     if (step && modes.length > 0) {
       const option = step.option;
       const plain = rulesetOptionForecastText(option, t);
-      // One that puts on one of several (1.448) has no "as it is": one of them is picked (Bestow Curse).
-      const pickOnly = modes.every((mode) => mode.appliesPick !== undefined);
+      // One that puts on one of several (1.448) has no "as it is": one of them is picked (Bestow Curse). Nor has
+      // one whose damage type is named as it is used (1.753): Spirit Guardians is radiant or necrotic, never "Normal".
+      const pickOnly = modes.every((mode) => mode.appliesPick !== undefined || mode.id.startsWith("damage-"));
       // A long list is searched, and the ones that hit hardest come first.
       const searchable = modes.length > RULESET_MODE_SEARCH_FROM;
       const query = modeQuery.trim().toLowerCase();

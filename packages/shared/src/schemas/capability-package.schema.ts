@@ -1953,7 +1953,8 @@ const capabilityPackageManifestBaseSchema = z
 // 1.913: `combat.attackRoll.multipleAttack.against` (smaller penalties against a marked target) and `combat.conditions[].flatEnds` (a bare roll ends it).
 // 1.914: `combat.opportunity.also` (spells and shots made within somebody's reach draw their strike too).
 // 1.915: a builder catalog step's `except` (what earlier steps picked is not offered again).
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 915 } as const);
+// 1.916: `combat.standardNames` (what the game calls the Engine's standard actions).
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 916 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

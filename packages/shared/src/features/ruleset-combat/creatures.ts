@@ -1224,7 +1224,7 @@ function onlyKnown<T extends string | { type: string }>(
 
 /**
  * A proposed opponent pulled onto the ruleset's own scale: health into the tier's band, defense,
- * to-hit and save difficulties no more than a little above it, damage scaled down until the best
+ * to-hit and save difficulties no more than a little above it (nor below it, where its health had to be raised), damage scaled down until the best
  * round fits, and every name the ruleset does not have dropped. A tier the ruleset never declared
  * falls back to the bottom of the scale and says so.
  *
@@ -1422,6 +1422,9 @@ export function clampRulesetStatBlock(
   }
 
   const health = block.health;
+  // Numbers written for a weaker opponent than the tier it is held to: with its health alone raised it was a sack of hit
+  // points that never hit (Pathfinder playtest, 2026-12-28: level 5 archers at +7 against AC 24).
+  const lifted = health < tier.health[0];
   if (health < tier.health[0] || health > tier.health[1]) {
     block.health = Math.min(tier.health[1], Math.max(tier.health[0], Math.floor(health)));
     // The band is about the number, so once the number is set the dice have nothing left to decide.
@@ -1435,6 +1438,11 @@ export function clampRulesetStatBlock(
     adjusted.push(`Defense ${block.defense} was lowered to ${defenseCap}.`);
     block.defense = defenseCap;
   }
+  const defenseFloor = tier.defense - RULESET_CLAMP_HEADROOM;
+  if (lifted && block.defense < defenseFloor) {
+    adjusted.push(`Defense ${block.defense} was raised to ${defenseFloor}.`);
+    block.defense = defenseFloor;
+  }
 
   if (block.actions.length > RULESET_CLAMP_MAX_ACTIONS) {
     adjusted.push(`Only the first ${RULESET_CLAMP_MAX_ACTIONS} of ${block.actions.length} actions were kept.`);
@@ -1446,6 +1454,22 @@ export function clampRulesetStatBlock(
   );
   const toHitCap = tier.toHit + RULESET_CLAMP_HEADROOM;
   const difficultyCap = tier.saveDifficulty + RULESET_CLAMP_HEADROOM;
+  if (lifted) {
+    const toHitFloor = tier.toHit - RULESET_CLAMP_HEADROOM;
+    const difficultyFloor = tier.saveDifficulty - RULESET_CLAMP_HEADROOM;
+    for (const action of block.actions) {
+      if (action.toHit !== undefined && action.toHit < toHitFloor) {
+        adjusted.push(`"${action.name}" now hits at ${toHitFloor} instead of ${action.toHit}.`);
+        action.toHit = toHitFloor;
+      }
+      const low = Math.min(action.save?.difficulty ?? difficultyFloor, action.saveDifficulty ?? difficultyFloor);
+      if (low >= difficultyFloor) continue;
+      adjusted.push(`The save against "${action.name}" was raised to ${difficultyFloor}.`);
+      if (action.save && action.save.difficulty < difficultyFloor) action.save.difficulty = difficultyFloor;
+      if (action.saveDifficulty !== undefined && action.saveDifficulty < difficultyFloor)
+        action.saveDifficulty = difficultyFloor;
+    }
+  }
   block.actions = block.actions.flatMap((action) => {
     if (!budgets.includes(action.budget)) {
       const declared = combat.economy.budgets.some((budget) => budget.id === action.budget);
@@ -1557,6 +1581,21 @@ export function clampRulesetStatBlock(
   // then the size of the die itself. Nothing is ever taken all the way to nothing.
   const cap = tier.damagePerRound[1];
   const byId = new Map(block.actions.map((action, index) => [actionId(action, index), action]));
+  if (lifted) {
+    // Every blow grows by what the best round lacks, shared over its strikes.
+    const round = bestRound(block.actions, block.riders);
+    const lacks = tier.damagePerRound[0] - round.average;
+    const strikes = round.action?.sequence?.reduce((sum, step) => sum + rulesetStepAverageTimes(step), 0) || 1;
+    const more = round.average > 0 ? Math.floor(lacks / strikes) : 0;
+    if (more > 0) {
+      for (const action of block.actions)
+        if (action.damage && !action.sequence && damageAverage(action) > 0) action.damage.flat += more;
+      const now = Math.round(bestRound(block.actions, block.riders).average * 100) / 100;
+      adjusted.push(
+        `Each attack deals ${more} more damage, so its best round averages ${now}, near ${tier.label}'s range of ${tier.damagePerRound[0]} to ${cap}.`,
+      );
+    }
+  }
   let guard = 0;
   let scaled = false;
   let fewer = false;

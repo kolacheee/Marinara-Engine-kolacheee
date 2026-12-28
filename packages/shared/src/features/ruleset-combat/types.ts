@@ -4193,6 +4193,8 @@ export type RulesetCombatEvent =
       type: "standard";
       actorId: string;
       action: string;
+      /** What this ruleset calls it (1.916), where it has a name of its own for it. */
+      name?: string;
       targetId?: string;
       /** A real Hide or Search (1.287): the check thrown, and whom it hid from or found, by id. */
       check?: RulesetContestSide;
@@ -4253,7 +4255,7 @@ export type RulesetCombatEvent =
       range?: { targetId: string; label: string };
     }
   /** What a summoned weapon did, from its appearance to its ending (1.122). */
-  | { type: "summon"; actorId: string; label: string; outcome: "appeared" | "struck" | "ended" }
+  | { type: "summon"; actorId: string; label: string; outcome: "appeared" | "struck" | "moved" | "ended" }
   /** A lasting area appearing, ending, or catching somebody at one of its triggers (1.172). */
   | {
       type: "zone";

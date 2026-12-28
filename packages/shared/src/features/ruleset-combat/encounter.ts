@@ -1719,13 +1719,6 @@ function activeLevels(
     : [];
   return combat.levels.flatMap((level) => {
     if (level.derived !== undefined && !sheet) return [];
-    if (
-      level.track !== undefined &&
-      (rawLevels
-        ? baseImmunities.includes(level.track.trim().toLowerCase())
-        : rulesetImmuneToCondition(combatant, level.track, definition, state))
-    )
-      return [];
     const value =
       level.derived !== undefined
         ? ((derived ??= evaluateRulesetSheetLive(
@@ -1739,6 +1732,14 @@ function activeLevels(
           ? (live.tracks.find((track) => track.id === level.track)?.value ?? 0)
           : (combatant.tracks?.[level.track!] ?? 0);
     if (value < level.at) return [];
+    // Asked last: reading immunities is far slower than reading a track that is nearly always at 0.
+    if (
+      level.track !== undefined &&
+      (rawLevels
+        ? baseImmunities.includes(level.track.trim().toLowerCase())
+        : rulesetImmuneToCondition(combatant, level.track, definition, state))
+    )
+      return [];
     return [
       {
         ...(level.resist ? { resist: level.resist } : {}),

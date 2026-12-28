@@ -1252,6 +1252,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     ],
 
     ["summon", say({ type: "summon", actorId: "corwin", label: "Spiritual Weapon", outcome: "appeared" })],
+    ["summonMoved", say({ type: "summon", actorId: "corwin", label: "Spiritual Weapon", outcome: "moved" })],
     ["flew", say({ type: "flew", actorId: "lurker", from: 0, to: 1, cost: 1, left: 5 })],
     [
       "rolledTable",
@@ -1509,6 +1510,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     say({ type: "revealed", actorId: "brenna", byIds: ["lurker"], reason: "seen" }),
     "Thorn Lurker spots Brenna.",
   );
+  assert.equal(say({ type: "standard", actorId: "brenna", action: "disengage", name: "Step" }), "Brenna uses Step.");
   assert.equal(
     say({
       type: "standard",

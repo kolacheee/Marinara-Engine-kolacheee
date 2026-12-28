@@ -1295,6 +1295,33 @@ const traveller = (live: unknown = {}): RulesetCombatantInput => ({
     assert.ok(pulled.block.actions.every((action) => (action.damage?.count ?? 1) >= 1));
   }
 
+  // Health raised to a tier brings the rest of a weaker opponent's numbers up with it, near the tier's own.
+  const five = fiveE.combat!.threat!.tiers.find((one) => one.id === "cr_5")!;
+  const weak = (health: number) =>
+    clampRulesetStatBlock(
+      fiveE,
+      {
+        health,
+        defense: 8,
+        initiativeModifier: 1,
+        actions: [
+          { id: "claw", name: "Claw", budget: "action", toHit: 2, damage: { count: 1, sides: 4, flat: 0 } },
+          { id: "twice", name: "Twice", budget: "action", sequence: [{ action: "claw", times: 2 }] },
+        ],
+      },
+      "cr_5",
+    );
+  const raised = weak(5);
+  assert.equal(raised.block.health, five.health[0]);
+  assert.equal(raised.block.defense, five.defense - 2);
+  assert.equal(raised.block.actions[0]!.toHit, five.toHit - 2);
+  assert.ok(
+    roundAverage(raised.block) > five.damagePerRound[0] - 2 && roundAverage(raised.block) <= five.damagePerRound[1],
+  );
+  assert.ok(raised.adjusted.some((line) => line.startsWith("Defense 8 was raised to ")));
+  assert.ok(raised.adjusted.some((line) => line.startsWith("Each attack deals ")));
+  assert.equal(weak(five.health[0]).block.defense, 8, "one with the tier's health keeps the low defense it was given");
+
   // A tier nobody declared falls to the bottom of the scale and says so.
   const unknown = clampRulesetStatBlock(fiveE, absurd(), "cr_30");
   assert.equal(unknown.block.tier, "cr_0");

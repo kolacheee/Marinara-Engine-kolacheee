@@ -265,6 +265,11 @@ export function rulesetActionPrice(action: Pick<RulesetCombatAction, "price">): 
   return action.price ?? 1;
 }
 
+/** What this ruleset calls one of the Engine's standard actions (`standardNames`, 1.916), else its id. */
+export function rulesetStandardLabel(definition: RulesetDefinition, name: string): string {
+  return (definition.combat?.standardNames as Record<string, string | undefined> | undefined)?.[name] ?? name;
+}
+
 /** What a standard action spends of the standard budget (Capability API 1.856): its `standardCosts`, or
  *  one. Granted on another budget it costs one of that. */
 export function rulesetStandardPrice(combat: RulesetCombat, name: string): number {
@@ -366,7 +371,7 @@ function grantedStandardOptions(
         ...rulesetDisarmOptions(state, actor, {
           id,
           kind: "standard",
-          label: name,
+          label: rulesetStandardLabel(definition, name),
           budget: grant.budget,
           targets: name === "help" ? { side: "ally", count: 1 } : { side: "self", count: 0 },
         }),
@@ -390,7 +395,7 @@ function grantedStandardOptions(
         ...rulesetDisarmOptions(state, actor, {
           id,
           kind: "standard",
-          label: name,
+          label: rulesetStandardLabel(definition, name),
           budget: granted.budget,
           targets: name === "help" ? { side: "ally", count: 1 } : { side: "self", count: 0 },
           ...(paid.cost.length > 0 ? { cost: paid.cost } : {}),
@@ -734,6 +739,8 @@ export const RULESET_MOVE_OPTION = "move:walk";
 export const RULESET_ZONE_OPTION_PREFIX = "zone:";
 /** Striking with what a spell called up (Spiritual Weapon): this, then the id of the cast. */
 export const RULESET_SUMMON_OPTION_PREFIX = "summon:";
+/** Moving what a spell called up while no opponent is near enough for it to strike: this, then the id of the cast. */
+export const RULESET_SUMMON_MOVE_OPTION_PREFIX = "summon-move:";
 /** Turning a line or cone its caster carries to face another way (1.182): this, then the action's id. */
 export const RULESET_ZONE_TURN_OPTION_PREFIX = "zone-turn:";
 /** Closing a zone its caster holds (1.637): an Eversmoking Bottle stoppered. */
@@ -6076,18 +6083,42 @@ function distanceModes(
 }
 
 /** Whether a hit on this target from where the actor stands is a critical whatever the dice said:
- *  the third distance condition effect. */
+ *  the third distance condition effect. `standing` is where the attacker really stands while a summons
+ *  of theirs strikes from its own cell (Spiritual Weapon): the attack is still theirs. */
 export function rulesetCriticalFromAdjacent(
   definition: RulesetDefinition,
   combat: RulesetCombat,
   state: RulesetEncounterState,
   actor: RulesetCombatant,
   target: RulesetCombatant,
+  standing?: RulesetCombatCell,
 ): boolean {
-  const from = rulesetPositionOf(actor);
+  const attacker = standing ? { ...actor, ...standing } : actor;
+  const from = rulesetPositionOf(attacker);
   const to = rulesetPositionOf(target);
-  if (!positioned(state) || !from || !to || rulesetCombatantDistance(state, actor, target) > 1) return false;
+  if (!positioned(state) || !from || !to || rulesetCombatantDistance(state, attacker, target) > 1) return false;
   return rulesetCombatEffects(definition, combat, target, state).has("attacks-from-adjacent-critical");
+}
+
+/** Where a summoned weapon may be moved: any open cell as far as it moves in a turn, over whatever is between. */
+function summonMoveCells(
+  state: RulesetEncounterState,
+  summon: NonNullable<RulesetCombatant["summons"]>[number],
+): RulesetReachableCell[] {
+  const grid = state.board?.grid;
+  const move = summon.move ?? 0;
+  const from = summon.at;
+  if (!grid || !from || move < 1) return [];
+  const taken = (cell: RulesetCombatCell) => state.combatants.some((one) => !one.defeated && rulesetFills(one, cell));
+  const cells: RulesetReachableCell[] = [];
+  for (let y = Math.max(0, from.y - move); y <= Math.min(grid.height - 1, from.y + move); y++) {
+    for (let x = Math.max(0, from.x - move); x <= Math.min(grid.width - 1, from.x + move); x++) {
+      const cost = rulesetCellDistance(from, { x, y }, grid.hex);
+      if (cost < 1 || cost > move || rulesetCellBlocked(grid, x, y) || taken({ x, y })) continue;
+      cells.push({ x, y, cost, path: [], provokes: [] });
+    }
+  }
+  return cells;
 }
 
 /** What getting back up costs, in cells: half the whole allowance, rounded up, so half of one is
@@ -6908,7 +6939,19 @@ export function rulesetUncompelledOptions(
       targets: { side: "enemy", count: 1 },
     };
     const targets = rulesetOptionTargets(definition, state, actor.id, option);
-    if (targets.length === 0) continue;
+    if (targets.length === 0) {
+      const cells = summonMoveCells(state, summon);
+      if (cells.length > 0)
+        options.push({
+          id: `${RULESET_SUMMON_MOVE_OPTION_PREFIX}${summon.actionId}`,
+          kind: "move",
+          label: summon.label,
+          budget: summon.budget,
+          targets: { side: "self", count: 0 },
+          cells,
+        });
+      continue;
+    }
     // What its strike does, as the spell's own attack does: the same action, struck again.
     const forecast = forecastFor(definition, combat, state, actor, action, rulesetCombatant(state, targets[0]!));
     options.push(forecast && Object.keys(forecast).length > 0 ? { ...option, forecast } : option);
@@ -7083,7 +7126,7 @@ export function rulesetUncompelledOptions(
         options.push({
           id: "standard:split",
           kind: "standard",
-          label: "split",
+          label: rulesetStandardLabel(definition, "split"),
           budget,
           price: 0,
           targets: { side: "self", count: 0 },
@@ -7102,7 +7145,7 @@ export function rulesetUncompelledOptions(
       ...rulesetDisarmOptions(state, actor, {
         id: `standard:${action}`,
         kind: "standard",
-        label: action,
+        label: rulesetStandardLabel(definition, action),
         budget,
         ...(price > 1 ? { price } : {}),
         // Help is the one that reaches somebody else; the rest are the actor's own stance.

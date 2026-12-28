@@ -15,6 +15,7 @@ import {
   RULESET_MOVE_OPTION,
   RULESET_CAREFUL_OPTION,
   RULESET_ZONE_CHECK_OPTION_PREFIX,
+  RULESET_SUMMON_MOVE_OPTION_PREFIX,
   RULESET_ZONE_OPTION_PREFIX,
   RULESET_SUMMON_OPTION_PREFIX,
   RULESET_ZONE_TURN_OPTION_PREFIX,
@@ -252,6 +253,8 @@ export function rulesetOptionLabel(option: DirectedRulesetOption, t: TFunction):
       return t("game.combat.ruleset.menu.turnZone", { zone: option.label });
     if (option.id.startsWith(RULESET_ZONE_OPTION_PREFIX))
       return t("game.combat.ruleset.menu.moveZone", { zone: option.label });
+    if (option.id.startsWith(RULESET_SUMMON_MOVE_OPTION_PREFIX))
+      return t("game.combat.ruleset.menu.moveSummon", { name: option.label });
     // Moving one anybody near may move on a check (1.694).
     if (option.id.startsWith(RULESET_ZONE_CHECK_OPTION_PREFIX))
       return t("game.combat.ruleset.menu.controlZone", { zone: option.label });
@@ -407,7 +410,8 @@ export function rulesetModeText(
   t: TFunction,
 ): string {
   const expected = rulesetOptionForecastText({ ...option, forecast: mode.forecast }, t);
-  const aimed = mode.targets > 1 ? t("game.combat.ruleset.mode.targets", { count: mode.targets }) : "";
+  // An area catches whoever stands in it, so its count of targets is not a limit to name.
+  const aimed = mode.targets > 1 && !option.area ? t("game.combat.ruleset.mode.targets", { count: mode.targets }) : "";
   return [expected, aimed].filter(Boolean).join(" · ");
 }
 

@@ -283,6 +283,7 @@ import {
   rulesetWeaponBlow,
   rulesetWeaponNow,
   RULESET_MOVE_OPTION,
+  RULESET_SUMMON_MOVE_OPTION_PREFIX,
   RULESET_ZONE_OPTION_PREFIX,
   RULESET_ZONE_TURN_OPTION_PREFIX,
   RULESET_ZONE_CHECK_OPTION_PREFIX,
@@ -374,6 +375,7 @@ import {
   rulesetStandCost,
   rulesetStandardBudget,
   rulesetStandardName,
+  rulesetStandardLabel,
   rulesetStandardPrice,
   rulesetTargetRefusal,
   rulesetImposes,
@@ -560,6 +562,8 @@ interface RulesetCombatContext {
   summonStriking?: true;
   /** Where a summons being cast appears, worked out before its maker strikes from there. */
   summonAppears?: RulesetCombatCell;
+  /** Where its maker stands while a summons strikes from its own cell. */
+  summonerAt?: RulesetCombatCell;
   /** Whose turn's own start or end is being counted down right now, so a condition left behind in
    *  the middle of a turn can be told from one left behind as the turn begins or ends. */
   ticking?: string;
@@ -9690,6 +9694,21 @@ function applyChoice(
     return finish();
   }
 
+  // Moving a summoned weapon nobody is near enough to: to a cell the menu offered, for the budget its strike takes.
+  if (option.id.startsWith(RULESET_SUMMON_MOVE_OPTION_PREFIX)) {
+    const cell = destinationOf(option, choice.to);
+    if (!cell) return refusal(state, choice.actorId, "unreachable", option.id);
+    const { ctx, finish } = begin(definition, combat, state, roller);
+    const working = rulesetCombatant(ctx.state, actor.id)!;
+    payForChoice(ctx, working, option.budget!);
+    const actionId = option.id.slice(RULESET_SUMMON_MOVE_OPTION_PREFIX.length);
+    const summon = working.summons!.find((entry) => entry.actionId === actionId)!;
+    summon.at = { x: cell.x, y: cell.y };
+    ctx.events.push({ type: "summon", actorId: working.id, label: summon.label, outcome: "moved" });
+    noteOutcome(ctx);
+    return finish();
+  }
+
   // Walking, and getting back up: a positioned fight's own two options. They spend no budget, except
   // where walking is bought with actions: then a move first buys what it needs past what is left (the
   // menu's own price for the cell or the move, so a cell nobody can pay for is never there to pick),
@@ -15789,10 +15808,12 @@ function resumeAction(ctx: RulesetCombatContext, resume: RulesetActionResume): v
   maker.y = at.y;
   maker.actions[index] = struck;
   if (appears) ctx.summonAppears = appears;
+  ctx.summonerAt = home;
   try {
     resumeActionFrom(ctx, resume);
   } finally {
     delete ctx.summonAppears;
+    delete ctx.summonerAt;
     // Only put back what nothing changed while it struck.
     if (maker.actions[index] === struck) maker.actions[index] = cast;
     if (maker.x === at.x && maker.y === at.y) {
@@ -16514,6 +16535,9 @@ function resolveStandard(
     type: "standard",
     actorId: actor.id,
     action,
+    ...(rulesetStandardLabel(ctx.definition, action) !== action
+      ? { name: rulesetStandardLabel(ctx.definition, action) }
+      : {}),
     ...(action === "help" && target ? { targetId: target.id } : {}),
   });
 }
@@ -19968,7 +19992,10 @@ function resolveActionBodyIn(
         } else if (single && kept === 1 && naturals.min === "miss") outcome = "miss";
         // A condition that says a blow from the next cell always tells is read last, so a hit that
         // landed becomes the critical the ruleset promised.
-        if (outcome === "hit" && rulesetCriticalFromAdjacent(ctx.definition, ctx.combat, ctx.state, actor, target)) {
+        if (
+          outcome === "hit" &&
+          rulesetCriticalFromAdjacent(ctx.definition, ctx.combat, ctx.state, actor, target, ctx.summonerAt)
+        ) {
           outcome = "critical";
         }
         // A change on the attacker that makes its hit a critical where it reaches (1.544): Assassinate.

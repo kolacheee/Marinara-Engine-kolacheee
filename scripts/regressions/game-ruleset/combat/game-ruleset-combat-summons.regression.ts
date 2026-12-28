@@ -204,6 +204,24 @@ const nextTurn = (state: RulesetEncounterState) => endTurn(endTurn(state, "corwi
     dice(),
   );
   assert.equal(eventsOf(refusedStrike.events, "refused").length, 1);
+  // It is moved nearer instead, for the same bonus action, and strikes from there the turn after.
+  const moving = rulesetCombatOptions(definition, state, "corwin").find((one) => one.id.startsWith("summon-move:"));
+  assert.ok(moving, "it can be moved closer");
+  assert.equal(moving.budget, "bonus");
+  assert.deepEqual(
+    moving.cells!.map((cell) => cell.x).sort((a, b) => a - b),
+    [1, 2, 4, 5, 6, 7],
+  );
+  const moved = applyRulesetCombatChoice(
+    definition,
+    state,
+    { actorId: "corwin", optionId: moving.id, targetIds: [], to: { x: 7, y: 0 } },
+    dice(),
+  );
+  assert.deepEqual(outcomes(moved.events), ["moved"]);
+  assert.deepEqual(caster(moved.state).summons![0]!.at, { x: 7, y: 0 });
+  assert.equal(caster(moved.state).budgets.bonus, 0);
+  assert.ok(strikeOption(nextTurn(moved.state)), "near enough now");
   const unpositioned = nextTurn(cast(fight(weapon(), false)).state);
   assert.equal(caster(unpositioned).summons![0]!.at, undefined);
   assert.deepEqual(hurt(strike(unpositioned).events), [7]);
@@ -542,3 +560,22 @@ assert.ok(found > 0, "the editor includes summons");
 console.log(
   "Summons: later budget-only strikes, movement, duration, reactions, defeat, concentration, upcasts and import, struck from the summons' own square, gated at 1.122.",
 );
+
+// A condition that makes a hit from an adjacent attacker a critical asks where the caster stands, not the weapon.
+{
+  const still = parsedOrThrow(
+    fiveE((doc) => {
+      doc.sheet.live.conditions.push({ id: "held_still", label: "Held Still" });
+      doc.combat.conditions.push({ condition: "held_still", effects: ["attacks-from-adjacent-critical"] });
+    }),
+    "with a condition that invites criticals",
+  );
+  const outcomeFrom = (x: number, faces: number[]) => {
+    const state = fight(weapon(), true, still);
+    caster(state).x = x;
+    rulesetCombatant(state, "snag")!.tracked.push({ condition: "held_still", rounds: null });
+    return eventsOf(cast(state, undefined, faces, still).events, "attack").map((event) => event.outcome);
+  };
+  assert.deepEqual(outcomeFrom(0, [15, 4]), ["hit"], "from four cells away it is a plain hit");
+  assert.deepEqual(outcomeFrom(3, [15, 4, 4]), ["critical"], "from the next cell it is a critical");
+}

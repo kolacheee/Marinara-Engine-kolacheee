@@ -9202,6 +9202,8 @@ function capabilityPackageInstallIssueFor(
   }
   const combat908 = plainRecord(plainRecord(ruleset)?.combat);
   const steps915 = plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.builder)?.steps;
+  if (!declaresApi(916) && combat908?.standardNames !== undefined)
+    return "A ruleset with its own names for the standard actions (combat.standardNames) requires schemaVersion 2 and capabilityApi 1.916 or newer";
   if (
     !declaresApi(915) &&
     Array.isArray(steps915) &&

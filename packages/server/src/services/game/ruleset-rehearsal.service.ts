@@ -25,10 +25,11 @@ export interface RulesetRehearsal {
   rounds: number;
 }
 
-/** The share of the party's health a won fight should cost at least, by the game's difficulty. */
-const TOO_EASY: Record<GameDifficulty, number> = { casual: 0.06, normal: 0.15, hard: 0.25, brutal: 0.35 };
+/** The share of the party's health a won fight should cost at least, by the game's difficulty. The tries play the party less
+ *  well than a person does: fights that cost it 15% to 44% there were easy in play (playtests, 2026-12-28). */
+const TOO_EASY: Record<GameDifficulty, number> = { casual: 0.1, normal: 0.25, hard: 0.35, brutal: 0.45 };
 /** The share of tries a party should win at least. */
-const TOO_HARD: Record<GameDifficulty, number> = { casual: 0.5, normal: 0.3, hard: 0.2, brutal: 0.1 };
+const TOO_HARD: Record<GameDifficulty, number> = { casual: 0.4, normal: 0.2, hard: 0.15, brutal: 0.08 };
 /** Fewer rounds than this on average is a short fight. */
 const SHORT_ROUNDS = 2.5;
 const TRIES = 6;
@@ -107,7 +108,7 @@ export async function rehearseRulesetFight(
 /** Won every time at too little cost. A fight over in a round or two needs to cost far more, for it asks for hardly
  *  a decision: three vampires won all six tries of one in 1.8 rounds for a fifth of their health (playtest, 2026-12-28). */
 export const rehearsedTooEasy = (seen: RulesetRehearsal, difficulty: GameDifficulty) =>
-  seen.won === 1 && seen.lost < TOO_EASY[difficulty] * (seen.rounds < SHORT_ROUNDS ? 2.5 : 1);
+  seen.won === 1 && seen.lost < TOO_EASY[difficulty] * (seen.rounds < SHORT_ROUNDS ? 1.8 : 1);
 /** Lost nearly always, and not for want of a few more blows. */
 export const rehearsedTooHard = (seen: RulesetRehearsal, difficulty: GameDifficulty) =>
   seen.won < TOO_HARD[difficulty] && seen.dealt < 0.75;

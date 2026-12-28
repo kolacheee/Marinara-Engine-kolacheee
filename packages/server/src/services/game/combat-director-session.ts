@@ -198,8 +198,8 @@ const IDEA_REFUSALS = {
 } as const;
 
 /** How long a fight may be tried out before it starts, in all and for one set of opponents. */
-const REHEARSAL_MS = 15_000;
-const REHEARSAL_STEP_MS = 5_000;
+const REHEARSAL_MS = 20_000;
+const REHEARSAL_STEP_MS = 8_000;
 
 const COMBAT_CONTROLLERS_KEY = "combatControllers";
 
@@ -1790,6 +1790,8 @@ export function createCombatDirectorSessions(
                 Math.round(seen.dealt * 100),
                 seen.rounds.toFixed(1),
               );
+            if (!fitted.seen.length)
+              logger.info("[combat-director/start] too slow to try out, so the fight keeps the size its budget gives");
             if (fitted.times !== 1) {
               logger.info("[combat-director/start] sized to %s of the budget for this party", fitted.times);
               times = fitted.times;

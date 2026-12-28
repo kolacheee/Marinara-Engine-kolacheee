@@ -232,6 +232,7 @@ import {
   RULESET_RANGE_OPTION_PREFIX,
   RULESET_SLOT_OPTION_PREFIX,
   RULESET_MOUNT_OPTION_PREFIX,
+  RULESET_SUMMON_MOVE_OPTION_PREFIX,
   RULESET_ZONE_OPTION_PREFIX,
   RULESET_ZONE_TURN_OPTION_PREFIX,
   RULESET_PASS_OPTION,
@@ -1019,6 +1020,25 @@ function rulesetUsualBestiaryInitiative(bestiary: RulesetCatalogEntriesById, tie
   return by[Math.floor(by.length / 2)];
 }
 
+/** The saves and checks most of a bestiary's creatures of this tier write, each at the middle of them. An invented opponent
+ *  written without them saved and noticed at 0 (Pathfinder playtest, 2026-12-28). One only some creatures write is left out,
+ *  for there a missing one has a meaning of its own. */
+function rulesetUsualBestiaryNumbers(
+  bestiary: RulesetCatalogEntriesById,
+  tier: string | undefined,
+  key: "saves" | "checks",
+): Record<string, number> {
+  const same = Object.values(bestiary).flatMap((entries) =>
+    entries.flatMap(({ creature }) => (creature && creature.tier === tier ? [creature[key] ?? {}] : [])),
+  );
+  const out: Record<string, number> = {};
+  for (const id of new Set(same.flatMap((one) => Object.keys(one)))) {
+    const values = same.flatMap((one) => one[id] ?? []).sort((a, b) => a - b);
+    if (values.length >= same.length * 0.75) out[id] = values[Math.floor(values.length / 2)]!;
+  }
+  return out;
+}
+
 /**
  * A fight, ready for its first turn, or a plain sentence saying why it could not be built.
  *
@@ -1136,8 +1156,12 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
     const initiative = block.initiativeModifier
       ? undefined
       : rulesetUsualBestiaryInitiative(input.bestiary, block.tier);
+    const saves = { ...rulesetUsualBestiaryNumbers(input.bestiary, block.tier, "saves"), ...block.saves };
+    const checks = { ...rulesetUsualBestiaryNumbers(input.bestiary, block.tier, "checks"), ...block.checks };
     return {
       ...block,
+      ...(Object.keys(saves).length ? { saves } : {}),
+      ...(Object.keys(checks).length ? { checks } : {}),
       ...(block.speed !== undefined || block.speeds || usualSpeed === undefined ? {} : { speed: usualSpeed }),
       ...(initiative ? { initiativeModifier: initiative } : {}),
     };
@@ -6376,6 +6400,12 @@ function rulesetCandidatesFrom(
       if (moved) candidates.push(moved);
       continue;
     }
+    // A summoned weapon nobody is near enough to is sent toward the nearest opponent.
+    if (option.id.startsWith(RULESET_SUMMON_MOVE_OPTION_PREFIX)) {
+      const sent = standing ? null : summonMoveCandidate(encounter, actor, option, price);
+      if (sent) candidates.push(sent);
+      continue;
+    }
     // A teleport (1.276) is weighed from where the actor stands, by where it would take them.
     if (option.teleport) {
       const gone = standing ? null : teleportCandidate(definition, combat, encounter, actor, option, way, price);
@@ -9009,6 +9039,36 @@ function zoneMoveCandidate(
   };
 }
 
+/** Where a summoned weapon that can strike nobody goes: the cell nearest an opponent, when that is nearer than now. */
+function summonMoveCandidate(
+  encounter: RulesetEncounterState,
+  actor: RulesetCombatant,
+  option: RulesetCombatOption,
+  price: number,
+): CombatAiCandidate<RulesetCandidate> | null {
+  const actionId = option.id.slice(RULESET_SUMMON_MOVE_OPTION_PREFIX.length);
+  const from = actor.summons?.find((entry) => entry.actionId === actionId)?.at;
+  const foes = encounter.combatants.filter(
+    (one) => one.side !== actor.side && rulesetCombatStanding(one) && !!rulesetPositionOf(one),
+  );
+  if (!from || foes.length === 0) return null;
+  const away = (cell: { x: number; y: number }) => Math.min(...foes.map((foe) => rulesetGapFrom(cell, 1, foe)));
+  let best: { cell: { x: number; y: number }; away: number } | null = null;
+  for (const cell of option.cells ?? []) {
+    const gap = away(cell);
+    if (gap < (best?.away ?? away(from))) best = { cell, away: gap };
+  }
+  if (!best) return null;
+  return {
+    action: {
+      choice: { actorId: actor.id, optionId: option.id, targetIds: [], to: { x: best.cell.x, y: best.cell.y } },
+      option,
+    },
+    setup: 0.15,
+    cost: price,
+  };
+}
+
 /**
  * Where an opponent teleports to (1.276), if anywhere: away from the enemies beside it when it is
  * hurt badly enough (half its health or less), as far from the nearest of them as it can get, or,
@@ -10015,7 +10075,7 @@ function weighChoices(
   // followed through. A cruel one, and a hard table, still take it.
   // One who heals, its blows next to nothing, does not walk up to throw them (a Call of Cthulhu Doctor out of First Aid crossed the board 25 times to punch for 1d3 at
   // one in four, into revolver range): it keeps back, and dodges or waits there instead.
-  if (actor.actions.some((action) => action.heal)) {
+  if (actor.actions.some(rulesetOwnHeal)) {
     const kept = candidates.filter(
       (one) => !(one.action.to && (one.damage ?? 0) > 0 && one.damage! < RULESET_FEEBLE_BLOW && !(one.healing ?? 0)),
     );
@@ -10407,7 +10467,7 @@ function rulesetBodyguardOrders(
         ? !!(one.leader || one.block?.leader)
         : kind === "casters"
           ? actions(one).some(rulesetActionIsSpell)
-          : actions(one).some((action) => action.heal && action.targets.side !== "self"),
+          : actions(one).some((action) => rulesetOwnHeal(action) && action.targets.side !== "self"),
     );
   const charges = encounter.combatants.filter(
     (one) =>
@@ -10810,6 +10870,9 @@ const RULESET_TRIFLING_HELP = 0.05;
 /** A blow worth less than this is not walked up to by one who heals: a punch for a few points at long
  *  odds. */
 const RULESET_FEEBLE_BLOW = 0.1;
+/** Healing of its own, which makes somebody one who heals. A potion in a pack does not: a veteran with one
+ *  stood behind a wall for five rounds, each of its sword blows counted as feeble (playtest, 2026-12-28). */
+const rulesetOwnHeal = (action: RulesetCombatAction): boolean => !!action.heal && !action.itemUse;
 /** Who, on the pick just made, left a feeble blow it would have walked up for: it stays where it is
  *  rather than walking towards the fight. Read and cleared around each pick of a turn. */
 const rulesetKeptBack = new Set<string>();
@@ -10825,7 +10888,7 @@ function rulesetFeebleHealer(
   actor: RulesetCombatant,
 ): boolean {
   const combat = definition.combat;
-  if (!combat || !actor.actions.some((action) => action.heal)) return false;
+  if (!combat || !actor.actions.some(rulesetOwnHeal)) return false;
   const needed = encounter.combatants.some((one) => {
     if (one.side !== actor.side || one.defeated) return false;
     const health = rulesetCombatHealth(definition, combat, one);
@@ -10834,6 +10897,15 @@ function rulesetFeebleHealer(
   if (needed && rulesetCombatOptions(definition, encounter, actor.id).some((option) => option.heals)) return false;
   const foes = encounter.combatants.filter((one) => one.side !== actor.side && !one.defeated && !one.down);
   for (const action of actor.actions) {
+    // A Multiattack counts whole, not blow by blow.
+    if (action.sequence) {
+      for (const foe of foes) {
+        const whole = rulesetSequenceForecastAgainst(definition, encounter, actor.id, action.id, foe.id);
+        const health = rulesetCombatHealth(definition, combat, foe);
+        if ((whole?.averageDamage ?? 0) / Math.max(1, health.value + health.temp) >= RULESET_FEEBLE_BLOW) return false;
+      }
+      continue;
+    }
     if (!action.damage || action.heal) continue;
     const forecasts = rulesetForecastsByTarget(
       definition,
@@ -11401,7 +11473,7 @@ function weighRulesetBehavior(
       case "casters":
         return new Set(foes.filter((one) => one.actions.some(rulesetActionIsSpell)).map((one) => one.id));
       case "healers":
-        return new Set(foes.filter((one) => one.actions.some((action) => action.heal)).map((one) => one.id));
+        return new Set(foes.filter((one) => one.actions.some(rulesetOwnHeal)).map((one) => one.id));
       case "attacker":
         return new Set(actor.harmedBy && foes.some((one) => one.id === actor.harmedBy) ? [actor.harmedBy] : []);
       case "concentrating":
@@ -13524,6 +13596,7 @@ function decisionOptionOf(
     // without them the rules refuse the choice and the boss loses its turn.
     ...(candidate.action.choice.to &&
     (candidate.action.option.id.startsWith(RULESET_ZONE_OPTION_PREFIX) ||
+      candidate.action.option.id.startsWith(RULESET_SUMMON_MOVE_OPTION_PREFIX) ||
       candidate.action.option.id.startsWith(RULESET_ZONE_TURN_OPTION_PREFIX))
       ? { zoneTo: { ...candidate.action.choice.to } }
       : {}),
