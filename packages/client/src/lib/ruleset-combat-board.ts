@@ -56,7 +56,7 @@ export interface RulesetBoardCell {
   /** Set while a walk is being chosen: what ending here costs of the allowance, in cells, and the
    *  ids of the standing enemies the path would be struck at by. `actions` is how many actions
    *  ending here buys beyond the free allowance; absent when it costs none. */
-  reach?: { cost: number; provokes: string[]; actions?: number };
+  reach?: { cost: number; provokes: string[]; actions?: number; retreats?: string };
   /** Set while a target is being chosen and a legal one stands here. */
   targetable?: boolean;
   /** Set while a shape is being aimed: the ids this aim would catch, which may be nobody. */
@@ -271,13 +271,14 @@ export function rulesetBoardCells(view: DirectedRulesetView, step: RulesetMenuSt
       }
     }
   }
-  const reach = new Map<string, { cost: number; provokes: string[]; actions?: number }>();
+  const reach = new Map<string, NonNullable<RulesetBoardCell["reach"]>>();
   if (step?.stage === "move") {
     for (const cell of step.option.cells ?? []) {
       reach.set(rulesetCellKey(cell), {
         cost: cell.cost,
         provokes: [...cell.provokes],
         ...(cell.actions ? { actions: cell.actions } : {}),
+        ...(cell.retreats ? { retreats: cell.retreats } : {}),
       });
     }
   }
@@ -419,13 +420,14 @@ export function rulesetReachText(
 /** Why somebody is not offered as a target now, in words: "Ogre: 61 ft away, reach 60
  *  ft", "Ogre: no line to them", "Ogre: out of sight". */
 export function rulesetBeyondText(
-  beyond: { why: "out-of-reach" | "no-line-of-sight" | "unseen"; cells?: number; reach?: number },
+  beyond: { why: "out-of-reach" | "no-line-of-sight" | "unseen" | "too-near"; cells?: number; reach?: number },
   name: string,
   distance: (RulesetBoardDistance & { bands?: RulesetRangeBand[] }) | undefined,
   t: TFunction,
 ): string {
   const said = (cells: number) => rulesetRangeText(Math.round(cells * 10) / 10, distance, t);
   if (beyond.why === "unseen") return t("game.combat.ruleset.target.beyondUnseen", { name });
+  if (beyond.why === "too-near") return t("game.combat.ruleset.target.beyondNear", { name });
   if (beyond.why === "no-line-of-sight") return t("game.combat.ruleset.target.beyondSight", { name });
   if (beyond.cells !== undefined && beyond.reach !== undefined)
     return t("game.combat.ruleset.target.beyondFar", { name, away: said(beyond.cells), reach: said(beyond.reach) });
@@ -541,6 +543,10 @@ export function rulesetCellSentences(cell: RulesetBoardCell, view: DirectedRules
       said.push(
         t("game.combat.ruleset.board.provokes", { names: rulesetNamesOf(view, cell.reach.provokes).join(", ") }),
       );
+    }
+    // Too far out of melee to act afterwards (1.918).
+    if (cell.reach.retreats) {
+      said.push(t("game.combat.ruleset.board.retreats", { condition: cell.reach.retreats }));
     }
   }
   if (cell.section) {

@@ -43,6 +43,7 @@ import {
   deterministicRng,
   dieRollerFrom,
   findRulesetCreature,
+  rulesetCombatantLevel,
   findRulesetCreatureEntry,
   rulesetSaidCreatureType,
   dropRulesetUninventedLists,
@@ -2813,7 +2814,12 @@ function rulesetRangeMenu(
   const pays = definition.combat?.economy.movementCosts?.budget;
   return options.flatMap((option): DirectedRulesetOption[] => {
     if (option.id === RULESET_MOVE_OPTION)
-      return rulesetRangeMoves(definition, encounter, actorId, option.cells ?? []).map((move) => ({
+      return rulesetRangeMoves(
+        definition,
+        encounter,
+        actorId,
+        (option.cells ?? []).filter((cell) => !cell.retreats),
+      ).map((move) => ({
         id: move.id,
         kind: "move",
         label: move.band.label,
@@ -2854,7 +2860,7 @@ function rulesetRangeChoice(
   const option = (id: string) =>
     rulesetCombatOptions(definition, encounter, choice.actorId).find((one) => one.id === id);
   if (choice.optionId.startsWith(RULESET_RANGE_OPTION_PREFIX)) {
-    const cells = option(RULESET_MOVE_OPTION)?.cells ?? [];
+    const cells = (option(RULESET_MOVE_OPTION)?.cells ?? []).filter((cell) => !cell.retreats);
     const move = rulesetRangeMoves(definition, encounter, choice.actorId, cells).find(
       (one) => one.id === choice.optionId,
     );
@@ -5483,7 +5489,7 @@ function rulesetRetreatCell(
   const nearest = (cell: { x: number; y: number }) => Math.min(...foes.map((foe) => rulesetGapFrom(cell, span, foe)));
   let best: { cell: { x: number; y: number }; away: number; danger: number } | null = null;
   const here = nearest(from);
-  for (const cell of rulesetWalkableCells(definition, encounter, actorId)) {
+  for (const cell of rulesetWalkableCells(definition, encounter, actorId, true)) {
     const away = nearest(cell);
     if (away <= here) continue;
     const danger = rulesetDangerAt(definition, encounter, actor, cell);
@@ -5731,10 +5737,12 @@ export function rulesetWalkableCells(
   definition: RulesetDefinition,
   encounter: RulesetEncounterState,
   actorId: string,
+  /** Running for it: a retreat that gives up the turn's action (1.918) is a walk it takes too. */
+  running = false,
 ): NonNullable<RulesetCombatOption["cells"]> {
   const actor = rulesetCombatant(encounter, actorId);
   const walk = rulesetCombatOptions(definition, encounter, actorId).find((option) => option.id === RULESET_MOVE_OPTION);
-  const cells = walk?.cells ?? [];
+  const cells = (walk?.cells ?? []).filter((cell) => running || !cell.retreats);
   if (!actor || cells.length === 0) return [];
   const foes = encounter.combatants.filter(
     (combatant) => combatant.side !== actor.side && rulesetCombatStanding(combatant) && rulesetPositionOf(combatant),
@@ -8617,9 +8625,12 @@ function rulesetPoolReaches(
     rulesetAverageAmount(action.healthPool) +
     (step ? Math.floor(steps / (action.use?.stepsEvery ?? 1)) * rulesetAverageAmount(step) : 0);
   const reached: RulesetCombatant[] = [];
-  for (const target of [...under].sort((a, b) => healthOf(a) - healthOf(b))) {
-    const health = healthOf(target);
-    if (health > left) continue;
+  // Shared out in levels where it says so, and never fewer than it reaches at least (1.918).
+  const shareOf = (target: RulesetCombatant) =>
+    action.healthPool!.of === "levels" ? rulesetCombatantLevel(combat, target) : healthOf(target);
+  for (const target of [...under].sort((a, b) => shareOf(a) - shareOf(b))) {
+    const health = shareOf(target);
+    if (health > left && reached.length >= (action.healthPool.least ?? 0)) continue;
     left -= health;
     reached.push(target);
   }
@@ -13147,7 +13158,7 @@ function rulesetEdgeCell(
     foes.length === 0 ? 0 : Math.min(...foes.map((foe) => rulesetGapFrom(cell, span, foe)));
   let best: { cell: { x: number; y: number }; edge: number; away: number } | null = null;
   const here = edge(from);
-  for (const cell of rulesetWalkableCells(definition, encounter, actorId)) {
+  for (const cell of rulesetWalkableCells(definition, encounter, actorId, true)) {
     const near = edge(cell);
     if (!Number.isFinite(near) || near >= here) continue;
     const far = away(cell);

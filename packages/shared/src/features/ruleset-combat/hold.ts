@@ -411,7 +411,10 @@ export function readProposedRulesetSheet(
  *  combat ability source says its rows count only once chosen. Such a list is one a creature
  *  CHOOSES from, which is what makes it a list whose open choices can be filled in. */
 function readyColumnOf(definition: RulesetDefinition, listId: string): string | undefined {
-  return definition.combat?.abilities?.find((source) => source.list === listId && source.onlyWhen)?.onlyWhen;
+  const column = definition.combat?.abilities?.find((source) => source.list === listId && source.onlyWhen)?.onlyWhen;
+  const list = definition.sheet.lists.find((one) => one.id === listId);
+  // A number column (1.918) counts copies, so there is no box to tick.
+  return list?.columns.find((one) => one.id === column)?.type === "boolean" ? column : undefined;
 }
 
 /** The sheet fields a catalog is organised by: every filter that `startFrom`s one says which of its

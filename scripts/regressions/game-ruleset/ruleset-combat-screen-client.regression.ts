@@ -1242,6 +1242,13 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
       }),
     ],
     ["surprised", say({ type: "surprised", actorIds: ["brenna", "lurker"] })],
+    [
+      "surpriseRoll",
+      say({ type: "surpriseRoll", side: "enemy", rolls: [2], total: 2, atMost: 2, caught: true }),
+    ],
+    ["retreat", say({ type: "retreat", actorId: "brenna" })],
+    ["preparedLost", say({ type: "preparedLost", actorId: "brenna", pool: "Level 1 slots", left: 1 })],
+    ["fatal", say({ type: "fatal", actorId: "brenna", targetId: "lurker", condition: "poisoned" })],
     ["surpriseOver", say({ type: "surpriseOver", actorId: "lurker" })],
     ["extraTurn", say({ type: "extraTurn", actorId: "brenna", initiative: 7, label: "Thief's Reflexes" })],
     ["laterTurn", say({ type: "laterTurn", actorId: "brenna", label: "Rage" })],
@@ -2054,6 +2061,23 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     "Surprised: Brenna, Thorn Lurker. They can't move or act on their first turn, or react until that turn ends.",
   );
   assert.equal(say({ type: "surpriseOver", actorId: "lurker" }), "Thorn Lurker is no longer surprised.");
+  assert.equal(
+    printed.get("surpriseRoll"),
+    "Surprise: the opponents roll 2 and are caught unaware on 2 or less. They are surprised.",
+  );
+  assert.equal(
+    say({ type: "surpriseRoll", side: "party", rolls: [5], total: 5, atMost: 2, caught: false }),
+    "Surprise: the party rolls 5 and is caught unaware on 2 or less. Nobody is surprised.",
+  );
+  assert.equal(
+    printed.get("retreat"),
+    "Brenna retreats from melee, which uses up the action for this turn.",
+  );
+  assert.equal(
+    printed.get("preparedLost"),
+    "Brenna loses the spell that was being prepared. Level 1 slots: 1 left.",
+  );
+  assert.match(printed.get("fatal") ?? "", /^Brenna kills Thorn Lurker with one blow, because the target is /u);
   assert.equal(
     printed.get("extraTurn"),
     "Brenna takes a second turn this round with Thief's Reflexes, at initiative 7.",

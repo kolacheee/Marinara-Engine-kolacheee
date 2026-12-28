@@ -1070,6 +1070,7 @@ function blockFromCreature(creature: RulesetCreature, budgets: ReadonlySet<strin
     ...(creature.legendaryResistance !== undefined ? { legendaryResistance: creature.legendaryResistance } : {}),
     ...(creature.stillIn ? { stillIn: [...creature.stillIn] } : {}),
     ...(creature.strikesLeaving ? { strikesLeaving: true as const } : {}),
+    ...(creature.level !== undefined ? { level: creature.level } : {}),
     ...(creature.hangsOn ? { hangsOn: structuredClone(creature.hangsOn) } : {}),
     ...(creature.splits ? { splits: structuredClone(creature.splits) } : {}),
     ...(creature.whenHarmedBy ? { whenHarmedBy: structuredClone(creature.whenHarmedBy) } : {}),

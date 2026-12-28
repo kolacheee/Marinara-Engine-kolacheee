@@ -2925,6 +2925,9 @@ const combatDiceSchema = z
  *  what a sheet already has. A column id starts with a letter, so this can never be one. */
 export const RULESET_CATALOG_ROW_KEY = "_catalog";
 
+/** Whether the cell an `onlyWhen` names is set: a ticked box, or a number above 0 (Capability API 1.918). */
+export const rulesetRowSet = (cell: unknown): boolean => cell === true || (typeof cell === "number" && cell > 0);
+
 /** The reserved key a row carries when it stands for another entry than the one that put it there
  *  (1.493), `<catalogId>/<entryId>`: a feature's row for the spell it grants, which a fight reads
  *  its price and mechanics from, while `_catalog` still says which entry the row belongs to. */
@@ -5815,8 +5818,12 @@ export interface RulesetSaveExtras {
   modes?: Array<{ is: RulesetTargetIs; mode: (typeof RULESET_ROLL_MODES)[number] }>;
   alliesMayFail?: true;
   or?: string;
+  together?: true;
 }
 const saveExtrasShape = {
+  /** One roll stands for everybody it is used on, each adding their own number (Capability API 1.918): a cleric's one
+   *  turning roll. */
+  together: z.literal(true).optional(),
   /** Another save its target may make in its place, whichever is better for them (Capability API
    *  1.724): 5e's bulette's Deadly Leap, "a Strength or Dexterity saving throw (target's choice)". */
   or: sheetId.optional(),
@@ -6755,8 +6762,19 @@ const catalogTargetTypesSchema: z.ZodType<
 
 /** A health pool an entry shares out among its targets (Capability API 1.196). Typed by hand:
  *  written out, its inferred type is too long for the definition schema around it to emit. */
-const catalogHealthPoolSchema: z.ZodType<{ dice?: string; flat?: number }, unknown> = z
-  .object(catalogAmountShape)
+const catalogHealthPoolSchema: z.ZodType<
+  { dice?: string; flat?: number; of?: "levels"; least?: number },
+  unknown
+> = z
+  .object({
+    ...catalogAmountShape,
+    /** Shared out in levels instead of health (Capability API 1.918): a creature's own `level` (its Hit Dice), a
+     *  character's sheet level, never less than 1. The lowest go first. Old-School Essentials' Sleep, `2d8`. */
+    of: z.literal("levels").optional(),
+    /** At least this many are affected whatever the pool comes to (Capability API 1.918): a turning that succeeds
+     *  turns one at least. */
+    least: z.number().int().min(1).max(20).optional(),
+  })
   .strict()
   .refine((pool) => pool.dice !== undefined || pool.flat !== undefined, '"healthPool" names dice or a flat number');
 
@@ -7491,6 +7509,9 @@ const catalogMechanicsObject = z
     kind: z.enum(["attack", "heal", "buff", "debuff", "utility", "rider"]),
     /** Senses a target must have for this to affect it (Capability API 1.127). */
     needs: combatSensesSchema.optional(),
+    /** Only somebody no opponent who can act has within melee reach (Capability API 1.918): Old-School Essentials'
+     *  Bless, for those not yet in melee. */
+    notInMelee: z.literal(true).optional(),
     /** Any one of `needs` is enough (Capability API 1.267): Turn Undead's "can see or hear you". */
     needsAny: z.literal(true).optional(),
     /** The creatures it is aimed at must all stand within this distance of each other (Capability
@@ -8239,7 +8260,15 @@ const catalogMechanicsObject = z
     dismissesIs: targetIsSchema.optional(),
     /** An amount that grows with the sheet: the table gives the EXTRA dice at each step of the
      *  value it reads, so a trick that grows with a level needs no second entry. */
-    scales: z.object({ from: rulesetValueRefSchema, table: stepTableSchema }).strict().optional(),
+    scales: z
+      .object({
+        from: rulesetValueRefSchema,
+        table: stepTableSchema,
+        /** Each extra die brings this much with it (Capability API 1.918): three darts of 1d6 + 1. */
+        flat: z.number().int().min(-100).max(100).optional(),
+      })
+      .strict()
+      .optional(),
     /** More targets as the sheet grows (Capability API 1.305): the table gives the EXTRA targets at
      *  each step of the value it reads, as `scales` does dice. 5e's eldritch blast, a second beam at
      *  5th level, a third at 11th, a fourth at 17th. */
@@ -10816,7 +10845,7 @@ const creatureFields = {
           melee: z.literal(true).optional(),
           /** Only at a target surprised, or not yet acted in the fight (Capability API 1.544): a
            *  doppelganger's Ambusher. */
-          whenTarget: z.enum(["surprised", "not-yet-acted"]).optional(),
+          whenTarget: z.enum(["surprised", "not-yet-acted", "unaware"]).optional(),
           /** Only at a target holding one of these that it put on them (Capability API 1.553): a
            *  mimic's Grappler, `["grappled"]`. */
           targetHoldsFromSelf: z.array(sheetId).min(1).max(4).optional(),
@@ -10892,6 +10921,8 @@ const creatureFields = {
   /** How it goes about a fight (Capability API 1.763), over its type's and `combat.behavior`, each
    *  key on its own: a 5e wolf's `{ "targets": ["wounded"], "pack": true }`. */
   behavior: combatBehaviorSchema.optional(),
+  /** Its level or Hit Dice (Capability API 1.918), what a `healthPool` shared out in levels counts it as. */
+  level: z.number().int().min(0).max(100).optional(),
   /** Its morale score (Capability API 1.762), what a `combat.morale` check that rolls is thrown
    *  against: it breaks on a roll above it. Old-School Essentials' 2 to 12, 12 never breaking. */
   morale: z.number().int().min(0).max(100).optional(),
@@ -13567,7 +13598,8 @@ const combatDamageKindsSchema = z
 /** A sheet list that contributes combat skills. Only rows carrying the `_catalog` mark count, and
  *  only when the entry they came from has `mechanics`: a hand-typed row says nothing in numbers.
  *  `onlyWhen` is the boolean column a row must have set (5e's "prepared"); `alwaysWhen` lets a row
- *  through whatever that boolean says (5e's cantrips, which are never prepared). */
+ *  through whatever that boolean says (5e's cantrips, which are never prepared). `onlyWhen` may also name
+ *  a number column (Capability API 1.918), set while it is above 0: how often a spell is memorized. */
 const battleSkillsSchema = z
   .object({
     list: sheetId,
@@ -14070,8 +14102,9 @@ const combatModifierBaseSchema = z
     opportunity: z.literal(true).optional(),
     /** The holder's own attacks or damage only at a target that is surprised, or that has not yet
      *  taken a turn in the fight (Capability API 1.544): 5e's Assassinate and a bugbear's Surprise
-     *  Attack. */
-    whenTarget: z.enum(["surprised", "not-yet-acted"]).optional(),
+     *  Attack. `unaware` (Capability API 1.918) is a target that is surprised, that cannot act, or that does
+     *  not see its attacker: a back-stab. */
+    whenTarget: z.enum(["surprised", "not-yet-acted", "unaware"]).optional(),
     /** The holder's own attacks or damage only at a target holding one of these conditions that the
      *  holder put on them (Capability API 1.553): 5e's Grappler, "advantage on attack rolls against a
      *  creature you are grappling", `["grappled"]`. */
@@ -15279,6 +15312,7 @@ const conditionSanctuarySchema: z.ZodType<RulesetConditionSanctuary, unknown> = 
  *  { "flat": 10, "ability": "dex" }, "pierced": ["blindsight", "truesight"] }`. */
 export interface RulesetConditionDuplicates {
   count: number;
+  dice?: string;
   thresholds: number[];
   sides?: number;
   defense: { flat: number; ability?: string };
@@ -15287,6 +15321,8 @@ export interface RulesetConditionDuplicates {
 const conditionDuplicatesSchema: z.ZodType<RulesetConditionDuplicates, unknown> = z
   .object({
     count: z.number().int().min(1).max(10),
+    /** Rolled as it is put on (Capability API 1.918): how many there are, `count` at most. Mirror Image's `1d4`. */
+    dice: catalogDice.optional(),
     thresholds: z.array(z.number().int().min(1).max(100)).min(1).max(10),
     sides: z.number().int().min(2).max(100).optional(),
     defense: z.object({ flat: z.number().int().min(-100).max(100), ability: sheetId.optional() }).strict(),
@@ -15306,6 +15342,18 @@ const conditionDuplicatesSchema: z.ZodType<RulesetConditionDuplicates, unknown> 
     message: "A duplicates threshold is a face of its die",
     path: ["thresholds"],
   });
+
+/** What takes all of a helpless holder's health at once (1.918), typed by name to keep the type short. */
+export interface RulesetConditionFatal {
+  types: string[];
+  blow?: "melee" | "ranged";
+}
+const conditionFatalSchema: z.ZodType<RulesetConditionFatal, unknown> = z
+  .object({
+    types: z.array(promptSafeText(40)).min(1).max(12),
+    blow: z.enum(["melee", "ranged"]).optional(),
+  })
+  .strict();
 
 /** Its holder's speed is not lowered by what entries of these catalogs put on them (Capability API
  *  1.486): a slowing, a halving or a stop that a spell put on does nothing to their walk, and the
@@ -15518,6 +15566,12 @@ const combatConditionSchema = z
     /** What its holder does to a creature whose space it enters, once a turn each (Capability API
      *  1.504): Fire Form. */
     entering: conditionEnteringSchema.optional(),
+    /** An attack made at its holder hits without needing its roll (Capability API 1.918): any (`any`), or only a
+     *  melee one (`melee`). A helpless target. */
+    alwaysHit: z.enum(["melee", "any"]).optional(),
+    /** A weapon hit that deals one of these damage types takes all the health its holder has left (Capability API
+     *  1.918), with `blow` only a melee or a ranged one: a blade against a sleeper. */
+    fatal: conditionFatalSchema.optional(),
     /** Illusory duplicates that draw attacks made against its holder (Capability API 1.505): Mirror
      *  Image. */
     duplicates: conditionDuplicatesSchema.optional(),
@@ -17485,6 +17539,9 @@ const combatObjectSchema = z
         /** Whoever holds a weapon with one of these item tags as the round begins acts after everybody else, whatever
          *  was thrown (Capability API 1.912). Old-school two-handed swords. */
         last: uniqueIds(8).optional(),
+        /** With `last`: such a weapon slows nobody who can use an entry of one of these catalogs as the round begins,
+         *  as it is their spell they are waiting to cast (Capability API 1.918). A magic-user's staff. */
+        lastUnlessCasting: uniqueIds(8).optional(),
         /** Nothing is thrown: `modifier` is the number, and the order holds for the whole fight (Capability API
          *  1.885). GURPS's Basic Speed. */
         fixed: z.literal(true).optional(),
@@ -17765,6 +17822,9 @@ const combatObjectSchema = z
         /** Walking spends from a budget of the turn (Capability API 1.864): each purchase of up to a
          *  speed's worth of cells costs one of `budget`, which must count per turn. */
         movementCosts: z.object({ budget: sheetId }).strict().optional(),
+        /** Walking comes before the action (Capability API 1.918): on one's own turn, spending the first budget ends what
+         *  is left of the walk. Old-School Essentials' movement, then missiles, spells and melee. */
+        movementFirst: z.literal(true).optional(),
       })
       .strict(),
     /** How the fight screen shows this system (Capability API 1.375). `defense.short` heads its
@@ -17841,6 +17901,9 @@ const combatObjectSchema = z
         /** What each whole step of a weapon's normal range past the first takes off a shot, up to its long
          *  range (Capability API 1.885): 2e's range increments, -2 each. */
         step: z.number().int().min(-20).max(-1).optional(),
+        /** No shot or throw at a target this near or nearer, in the ruleset's own distance (Capability API 1.918): 5,
+         *  nobody beside the shooter. A weapon that also reaches is swung at them instead. */
+        notWithin: z.number().finite().gt(0).max(10000).optional(),
       })
       .strict()
       .optional(),
@@ -17906,6 +17969,28 @@ const combatObjectSchema = z
          *  an entry out of these catalogs, and attacking from afar. A Reactive Strike at a caster or an archer. */
         also: opportunityAlsoSchema.optional(),
       })
+      .strict()
+      .optional(),
+    /** What decides whether a side that may be caught unaware is (Capability API 1.918): when the story says somebody
+     *  begins the fight surprised, their side throws `dice` once, and each of them is surprised only where the total
+     *  is `atMost` or lower. `own` is a sheet's own number in its place, for whoever is harder to surprise. Without
+     *  this block everybody the story names is surprised. Old-School Essentials: 1 or 2 on a d6. */
+    surprise: z
+      .object({
+        dice: z
+          .object({ count: z.number().int().min(1).max(10), sides: z.number().int().min(2).max(100) })
+          .strict(),
+        atMost: z.number().int().min(0).max(1000),
+        own: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+      })
+      .strict()
+      .optional(),
+    /** How far a combatant may back out of the melee reach of an opponent who can act and still act that turn, as a
+     *  share of its movement (Capability API 1.918). Walking farther out is a retreat: it empties the turn's first
+     *  budget and puts `condition` on whoever walks, until their next turn starts. The board marks those cells and
+     *  says so before the step. Old-School Essentials' fighting withdrawal (0.5) and retreat. */
+    withdrawal: z
+      .object({ upTo: z.number().min(0).max(1), condition: sheetId })
       .strict()
       .optional(),
     /** Whoever stands between two of their foes counts as holding this condition against a melee attack of
@@ -18092,7 +18177,24 @@ const combatObjectSchema = z
     concentration: combatConcentrationSchema.optional(),
     /** The condition whoever loses health in a round before their own turn in it carries until that turn ends
      *  (Capability API 1.911). One that `forbids` casting spoils a spell, as old-school rules have it. */
-    harmedBeforeActing: z.object({ condition: sheetId }).strict().optional(),
+    harmedBeforeActing: z
+      .object({
+        condition: sheetId,
+        /** So does whoever fails a save against an opponent's action before their turn (Capability API 1.918). */
+        failedSave: z.literal(true).optional(),
+        /** And they lose what they were preparing (Capability API 1.918): 1 of the first of `pools` that has any left,
+         *  only where `who` is above 0 on their sheet. Old-school rules lose the interrupted spell. Nobody says
+         *  beforehand which spell it is, so list the cheapest pool first. */
+        loses: z
+          .object({
+            pools: uniqueIds(12),
+            who: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+          })
+          .strict()
+          .optional(),
+      })
+      .strict()
+      .optional(),
     /** Senses that see where eyes cannot (Capability API 1.178): darkvision, blindsight, truesight.
      *  A creature says its range; a character's is read off its sheet by `sheet`, nothing at zero.
      *  `blind` is one that works without eyes too: blindsight, tremorsense. Up to 8 before
@@ -18210,6 +18312,11 @@ const combatObjectSchema = z
           .optional(),
         unlessImmune: sheetId.optional(),
         halfDownUnanswered: z.literal(true).optional(),
+        /** `half-down` counts those of its side who can't act as fallen, asleep or held (Capability API 1.918). */
+        countsHelpless: z.literal(true).optional(),
+        /** Its side's losses shake it before its first turn too (Capability API 1.918); otherwise it checks from its
+         *  second turn on. */
+        fromStart: z.literal(true).optional(),
         neverSurrender: z
           .array(sheetId)
           .min(1)
@@ -21479,8 +21586,8 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       return null;
     }
     const typeOf = (id: string) => list.columns.find((column) => column.id === id)?.type;
-    if (source.onlyWhen && typeOf(source.onlyWhen) !== "boolean") {
-      issue([...path, "onlyWhen"], "Must name a boolean column");
+    if (source.onlyWhen && !["boolean", "number"].includes(typeOf(source.onlyWhen) ?? "")) {
+      issue([...path, "onlyWhen"], "Must name a boolean or a number column");
     }
     // `alwaysWhen` is the exception to `onlyWhen`. Alone it would gate nothing, which reads like
     // a filter and lets every row through.
@@ -22054,6 +22161,18 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     const spoiled = combat.harmedBeforeActing?.condition;
     if (spoiled !== undefined && !combat.conditions?.some((entry) => entry.condition === spoiled))
       issue(at("harmedBeforeActing", "condition"), `"${spoiled}" has no entry in combat.conditions`);
+    combat.harmedBeforeActing?.loses?.pools.forEach((pool, index) => {
+      if (!sheet.live.pools.some((one) => one.id === pool))
+        issue(at("harmedBeforeActing", "loses", "pools", index), `Unknown live pool "${pool}"`);
+    });
+    if (combat.harmedBeforeActing?.loses?.who)
+      checkRef(combat.harmedBeforeActing.loses.who, at("harmedBeforeActing", "loses", "who"), derivedIds);
+    combat.initiative.lastUnlessCasting?.forEach((id, index) => {
+      if (!def.catalogs?.some((catalog) => catalog.id === id))
+        issue(at("initiative", "lastUnlessCasting", index), `Unknown catalog "${id}"`);
+    });
+    if (combat.initiative.lastUnlessCasting && !combat.initiative.last)
+      issue(at("initiative", "lastUnlessCasting"), '"lastUnlessCasting" is an exception to "last", so it goes with it');
     const morale = combat.morale;
     if (morale) {
       if (
@@ -22144,7 +22263,7 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     // Everything below means nothing without a cell to measure in, so a ruleset that declares one
     // of them and no `distance` is told here rather than carrying a rule no fight could ever read.
     if (!combat.distance) {
-      const needsDistance = (["ranged", "cover", "elevation", "opportunity", "flanking"] as const).find(
+      const needsDistance = (["ranged", "cover", "elevation", "opportunity", "flanking", "withdrawal"] as const).find(
         (key) => combat[key] !== undefined,
       );
       if (needsDistance) {
@@ -22168,6 +22287,10 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     }
     if (combat.flanking && !conditions.has(combat.flanking.condition))
       issue(at("flanking", "condition"), `Unknown condition "${combat.flanking.condition}"`);
+    if (combat.withdrawal && !conditions.has(combat.withdrawal.condition))
+      issue(at("withdrawal", "condition"), `Unknown condition "${combat.withdrawal.condition}"`);
+    if (combat.withdrawal && combat.economy.movementCosts)
+      issue(at("withdrawal"), "A retreat gives up the turn's action, so walking is not itself paid for in actions");
     if (combat.ranged?.step !== undefined && combat.kind !== "attack-vs-defense")
       issue(at("ranged", "step"), 'A penalty for each step of range is taken off a summed roll ("attack-vs-defense")');
     // Readying (1.288): released with a budget the fight has, and held by a concentration it keeps.

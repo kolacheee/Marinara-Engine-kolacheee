@@ -477,6 +477,29 @@ export function rulesetCombatEventLine(
       });
     case "round":
       return key("round", { round: event.round });
+    // The dice that say whether a side is caught unaware (1.918).
+    case "surpriseRoll":
+      return key(
+        event.side === "party"
+          ? event.caught
+            ? "surpriseRollParty"
+            : "surpriseRollPartySafe"
+          : event.caught
+            ? "surpriseRollFoes"
+            : "surpriseRollFoesSafe",
+        { rolls: event.rolls.join(", "), atMost: event.atMost },
+      );
+    // Out of melee farther than one may walk and still act (1.918).
+    case "retreat":
+      return key("retreat", { actor: names.combatant(event.actorId) });
+    case "preparedLost":
+      return key("preparedLost", { actor: names.combatant(event.actorId), pool: event.pool, left: event.left });
+    case "fatal":
+      return key("fatal", {
+        actor: names.combatant(event.actorId),
+        target: names.combatant(event.targetId),
+        condition: names.condition(event.condition),
+      });
     case "surprised":
       return key("surprised", { names: event.actorIds.map((id) => names.combatant(id)).join(", ") });
     case "laterTurn":
@@ -503,6 +526,15 @@ export function rulesetCombatEventLine(
       return key("turn", { actor: names.combatant(event.actorId) });
     case "attack": {
       const named = bonusNamer(names, t);
+      // Hits whatever is rolled (1.918): somebody held helpless.
+      if (event.sure) {
+        return key("attackSure", {
+          actor: names.combatant(event.actorId),
+          target: names.combatant(event.targetId),
+          label: event.label,
+          condition: names.condition(event.sure),
+        });
+      }
       // A symbol throw carries its difficulty dice with it (1.382).
       if (event.pool?.symbols) {
         return key(event.outcome === "miss" ? "attackSymbolMiss" : "attackSymbolHit", {

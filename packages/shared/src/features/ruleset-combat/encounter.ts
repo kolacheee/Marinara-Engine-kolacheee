@@ -39,6 +39,7 @@ import {
   type RulesetValueRef,
   RULESET_DEFIABLE_EFFECTS,
 } from "../../schemas/ruleset.schema.js";
+import { rulesetRowSet } from "../../schemas/ruleset.schema.js";
 import type { TacticalGrid, TacticalGroundCell } from "../tactical-combat/types.js";
 import { elevationAt } from "../tactical-combat/math.js";
 import { recordOrEmpty } from "../../utils/json-record.js";
@@ -135,8 +136,10 @@ import {
   rulesetMarkHexes,
 } from "./grid.js";
 import { rulesetCombatAdvantage, rulesetCombatIsPool, rulesetPoolDie, throwRulesetCombatPool } from "./pool.js";
+import { rulesetBudgetLevel } from "./budget.js";
 import { rulesetActionItemIndex, rulesetDroppedItems, rulesetHeldDrawPlan, rulesetHeldReady } from "./ammo.js";
 import {
+  rulesetActionAvailable,
   rulesetMountLoad,
   rulesetPaidLevel,
   rulesetReactionsAt,
@@ -145,6 +148,7 @@ import {
   rulesetStandardBudget,
   rulesetStartsAirborne,
   RULESET_ABORT_OPTION,
+  rulesetHolderValue,
 } from "./options.js";
 import {
   rescueRulesetDying,
@@ -4506,7 +4510,14 @@ function mechanicsAction(
   const extra = mechanics.scales
     ? Math.max(0, Math.trunc(lookupStepTable(mechanics.scales.table, resolve(mechanics.scales.from))))
     : 0;
-  const scaled = amount ? { ...amount, count: amount.count + (amount.count > 0 ? extra : 0) } : null;
+  const scaled = amount
+    ? {
+        ...amount,
+        count: amount.count + (amount.count > 0 ? extra : 0),
+        // What each extra die brings with it (1.918): three darts of 1d6 + 1.
+        flat: amount.flat + (amount.count > 0 ? extra * (mechanics.scales?.flat ?? 0) : 0),
+      }
+    : null;
   const heals = mechanics.kind === "heal";
   const sourceDifficulty = from.saveDifficulty ?? 0;
   const cost = mechanics.cost?.length === 1 ? mechanics.cost[0]! : undefined;
@@ -4591,7 +4602,14 @@ function mechanicsAction(
   const temporary = amountOf(mechanics.temporary);
   if (temporary) action.temporary = temporary;
   const healthPool = amountOf(mechanics.healthPool);
-  if (healthPool) action.healthPool = healthPool;
+  if (healthPool) {
+    action.healthPool = {
+      ...healthPool,
+      ...(mechanics.healthPool?.of ? { of: mechanics.healthPool.of } : {}),
+      ...(mechanics.healthPool?.least ? { least: mechanics.healthPool.least } : {}),
+    };
+  }
+  if (mechanics.notInMelee) action.notInMelee = true;
   if (mechanics.sharesHeal) action.sharesHeal = mechanics.sharesHeal;
   // The one thing it wards off, picked as it is used (1.758): Wish.
   if (mechanics.wardPick && mechanics.applies?.length) action.wardPick = true;
@@ -4794,6 +4812,7 @@ function mechanicsAction(
       ...(mechanics.save.alliesMayFail ? { alliesMayFail: true as const } : {}),
       ...(mechanics.save.advantageIfFought ? { advantageIfFought: true as const } : {}),
       ...(mechanics.save.or ? { or: mechanics.save.or } : {}),
+      ...(mechanics.save.together ? { together: true as const } : {}),
       ...(mechanics.save.failedBy
         ? {
             failedBy: {
@@ -5208,7 +5227,7 @@ function abilityActions(
     // A hand-typed row says nothing in numbers, so there is nothing to resolve.
     if (typeof ref !== "string" || seen.has(ref)) return;
     const always = source.alwaysWhen && columnValue(row, source.alwaysWhen.column) === source.alwaysWhen.equals;
-    if (!always && source.onlyWhen && columnValue(row, source.onlyWhen) !== true) return;
+    if (!always && source.onlyWhen && !rulesetRowSet(columnValue(row, source.onlyWhen))) return;
     const entry = byRef.get(ref);
     if (!entry) return;
     const name = rowName(definition, source.list, row, entry.label);
@@ -8198,7 +8217,20 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
     });
     if (out.length) combatant.surpriseOut = [...new Set(out)];
   };
-  for (const id of input.surprised ?? []) surprise(id);
+  // Whether they are is the dice's to say, one throw for a side (1.918).
+  const surpriseRolls: RulesetCombatEvent[] = [];
+  const mayBe = [...new Set(input.surprised ?? [])].flatMap((id) => rulesetCombatant(state, id) ?? []);
+  if (!combat.surprise) for (const { id } of mayBe) surprise(id);
+  for (const side of combat.surprise ? new Set(mayBe.map((one) => one.side)) : []) {
+    const { dice, atMost, own } = combat.surprise!;
+    const thrown = Array.from({ length: dice.count }, () => roll(dice.sides));
+    const total = sumOf(thrown);
+    const caught = mayBe.filter(
+      (one) => one.side === side && total <= (own && one.sheet ? (rulesetHolderValue(definition, one, own) ?? atMost) : atMost),
+    );
+    surpriseRolls.push({ type: "surpriseRoll", side, rolls: thrown, total, atMost, caught: caught.length > 0 });
+    for (const { id } of caught) surprise(id);
+  }
   // In its lair (1.315), a creature with lair actions takes them on its lair's count.
   for (const id of new Set(input.inLair ?? [])) {
     const combatant = rulesetCombatant(state, id);
@@ -8445,7 +8477,7 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
   shareSideInitiative(combat, state, roll);
   const leveled = openLevels(definition, combat, state);
   const refilled = openRefills(definition, state);
-  markSlowWeapons(combat, state.combatants);
+  markSlowWeapons(definition, combat, state);
   state.order = rulesetInitiativeOrder(state.combatants);
   // A second turn this first round (1.238), placed at its own number among everybody's: 5e's
   // Thief's Reflexes. The order holds them twice until the round is over.
@@ -8499,6 +8531,7 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
     ...dyingAtStart,
     ...refilled,
     ...crashed,
+    ...surpriseRolls,
     ...(surprised.length ? ([{ type: "surprised", actorIds: surprised }] as RulesetCombatEvent[]) : []),
     ...extraTurns,
     { type: "round", round: 1 },
@@ -8714,12 +8747,31 @@ function openCrashes(
   return events;
 }
 
-/** Marks who acts after everybody else in the round that begins (1.912): a slow weapon in hand. */
-export function markSlowWeapons(combat: RulesetCombat, combatants: readonly RulesetCombatant[]): void {
+/** What a pool shared out in levels counts somebody as (1.918): a creature's own level or Hit Dice, a character's level
+ *  as the encounter budget reads it, never less than 1. */
+export function rulesetCombatantLevel(combat: RulesetCombat, combatant: RulesetCombatant): number {
+  const budget = combat.threat?.budget;
+  const level =
+    combatant.block?.level ?? (combatant.sheet && budget ? rulesetBudgetLevel(budget, combatant.sheet.build.fields) : 0);
+  return Math.max(1, level);
+}
+
+/** Marks who acts after everybody else in the round that begins (1.912): a slow weapon in hand, unless there is
+ *  something of `lastUnlessCasting`'s catalogs its holder can cast now (1.918). */
+export function markSlowWeapons(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+): void {
   const slow = combat.initiative.last;
   if (!slow) return;
-  for (const one of combatants) {
-    const holds = one.sheet?.items?.some(
+  const casting = combat.initiative.lastUnlessCasting;
+  for (const one of state.combatants) {
+    const casts = casting && one.actions.some(
+      (action) =>
+        !!action.catalog && casting.includes(action.catalog) && rulesetActionAvailable(one, action, state, definition),
+    );
+    const holds = !casts && one.sheet?.items?.some(
       (held, index) =>
         !!held.item.attack &&
         !held.lent &&

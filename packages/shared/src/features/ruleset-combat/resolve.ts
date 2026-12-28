@@ -165,6 +165,7 @@ import {
   rulesetInitiativeTwice,
   rulesetThrowInitiativeAgain,
   markSlowWeapons,
+  rulesetCombatantLevel,
   shareSideInitiative,
   rulesetConditionModifiers,
   grantRulesetMovement,
@@ -338,6 +339,9 @@ import {
   rulesetCoverBonus,
   rulesetDefenseAgainst,
   rulesetRangeStep,
+  rulesetAlwaysHit,
+  rulesetFatalBlow,
+  rulesetInMeleeWith,
   rulesetSymbolAgainst,
   rulesetTargetAsStruck,
   rulesetToHitAgainst,
@@ -521,6 +525,8 @@ interface RulesetCombatContext {
    *  systems that keep such a track that is what being taken out IS, so the blow puts them down;
    *  without it a fight on one could never end. Read, and cleared, when the blow is finished. */
   overwhelmed: Set<string>;
+  /** The dice one roll threw for everybody an action is used on (1.918). */
+  savesTogether?: { rolls?: number[] };
   /** The kinds of harm that landed on each target in the blow being dealt (1.400), "" for none: what
    *  a hang-on at 1 refuses (Undead Fortitude's radiant). Read and cleared as the blow ends. */
   blowTypes: Map<string, Set<string>>;
@@ -1622,15 +1628,7 @@ function afterBlow(
   // not: going down ends it outright (`dropToZero`), so nothing is rolled for it.
   if (!out) concentrationFromDamage(ctx, target, dealt);
   // Hurt before its turn in this round came (1.911): the spell it would have cast is spoiled.
-  const spoiled = ctx.combat.harmedBeforeActing?.condition;
-  if (
-    !out &&
-    spoiled &&
-    ctx.state.order.indexOf(target.id) > ctx.state.turn &&
-    losesByHolding(ctx, target, spoiled) &&
-    !rulesetCombatConditions(ctx.definition, target).includes(spoiled)
-  )
-    applyConditionId(ctx, target, spoiled, { condition: spoiled, duration: { rounds: 1 } }, { sourceId: target.id });
+  if (!out) spoilBeforeActing(ctx, target);
   // Split in two by what harmed it (1.475): a Black Pudding.
   if (!out) splitOnHarm(ctx, target, new Set([...kinds, ...subjected]));
   // What the harm puts on it (1.542): a flesh golem's Aversion of Fire.
@@ -3767,7 +3765,10 @@ function throwSave(
   // no way says nothing about how it was made, so a fight with no such condition logs what it
   // always logged.
   const dice = ctx.combat.attackRoll!.dice;
-  const first = throwOwnDice(ctx, combatant, "saves", dice.count, dice.sides);
+  // One roll stands for everybody the action is used on (1.918): turning.
+  const shared = ctx.savesTogether;
+  const first = shared?.rolls ?? throwOwnDice(ctx, combatant, "saves", dice.count, dice.sides);
+  if (shared) shared.rolls ??= [...first];
   const second = mode === "normal" ? null : throwOwnDice(ctx, combatant, "saves", dice.count, dice.sides);
   const kept = second
     ? mode === "advantage"
@@ -5327,6 +5328,11 @@ function applyConditionId(
     ...(extra.catalog ? { catalog: extra.catalog } : {}),
     ...(extra.whileHeld && rule?.value ? { whileHeld: { ...extra.whileHeld } } : {}),
   };
+  // How many duplicates it brings, thrown now (1.918): Mirror Image's 1d4.
+  if (rule?.duplicates?.dice) {
+    const dice = parseRulesetCombatDice(rule.duplicates.dice);
+    if (dice) putOn.duplicatesLeft = Math.max(1, Math.min(rule.duplicates.count, rollAmount(ctx, dice).total));
+  }
   // With a number (1.860), one that neither raises what is held nor may outlast it changes nothing.
   const entries = rule?.value && stackEntry(ctx, rule, target, putOn);
   if (entries && !entries.includes(putOn)) {
@@ -6092,10 +6098,67 @@ function spendBudget(ctx: RulesetCombatContext, combatant: RulesetCombatant, bud
  */
 function payForChoice(ctx: RulesetCombatContext, combatant: RulesetCombatant, budget: string, price = 1): void {
   if (budget === rulesetMovementCostBudget(ctx.combat)) {
-    if (combatant.movementLeft !== undefined) combatant.movementLeft = 0;
-    if (combatant.modeLeft) combatant.modeLeft = {};
+    endWalk(combatant);
   }
+  // Movement comes before the action (1.918).
+  const economy = ctx.combat.economy;
+  if (economy.movementFirst && budget === economy.budgets[0]!.id && rulesetOnOwnTurn(ctx.state, combatant))
+    endWalk(combatant);
   spendBudget(ctx, combatant, budget, price);
+}
+
+/** Nothing is left of the turn's walk. */
+function endWalk(combatant: RulesetCombatant): void {
+  if (combatant.movementLeft !== undefined) combatant.movementLeft = 0;
+  if (combatant.modeLeft) combatant.modeLeft = {};
+}
+
+/** Backing farther out of melee than one may and still act (1.918): the turn's action is given up, and what a retreat
+ *  puts on whoever runs holds until their next turn starts. */
+function retreatFromMelee(ctx: RulesetCombatContext, combatant: RulesetCombatant): void {
+  const rule = ctx.combat.withdrawal;
+  if (!rule) return;
+  ctx.events.push({ type: "retreat", actorId: combatant.id });
+  const budget = ctx.combat.economy.budgets[0]!.id;
+  if ((combatant.budgets[budget] ?? 0) > 0) spendBudget(ctx, combatant, budget, combatant.budgets[budget]);
+  applyConditionId(
+    ctx,
+    combatant,
+    rule.condition,
+    { condition: rule.condition, duration: { rounds: 1, at: "turn-start" } },
+    { sourceId: combatant.id },
+  );
+}
+
+/** Harmed, or a save against an opponent failed, before its turn in this round came (1.911, 1.918): the spell it would
+ *  have cast is spoiled, and lost where the ruleset says so. */
+function spoilBeforeActing(ctx: RulesetCombatContext, target: RulesetCombatant): void {
+  const rule = ctx.combat.harmedBeforeActing;
+  if (
+    !rule ||
+    ctx.state.order.indexOf(target.id) <= ctx.state.turn ||
+    !losesByHolding(ctx, target, rule.condition) ||
+    rulesetCombatConditions(ctx.definition, target).includes(rule.condition)
+  )
+    return;
+  applyConditionId(
+    ctx,
+    target,
+    rule.condition,
+    { condition: rule.condition, duration: { rounds: 1 } },
+    { sourceId: target.id },
+  );
+  const loses = rule.loses;
+  if (!loses || !target.sheet) return;
+  if (loses.who && (rulesetHolderValue(ctx.definition, target, loses.who) ?? 0) <= 0) return;
+  const pools = readRulesetLive(ctx.definition, target.sheet.build, target.sheet.live).pools;
+  for (const id of loses.pools) {
+    const pool = pools.find((one) => one.key === id);
+    if (!pool || pool.value < 1) continue;
+    if (!writeRulesetSheet(ctx.definition, target, { op: "spend", pool: id, amount: 1 })) continue;
+    ctx.events.push({ type: "preparedLost", actorId: target.id, pool: pool.label, left: pool.value - 1 });
+    return;
+  }
 }
 
 /** Settles the place in the turn the attack about to be made takes (1.856), once, where it is counted: the
@@ -9730,7 +9793,15 @@ function applyChoice(
       for (let n = 0; n < bought; n++) grantRulesetMovement(definition, combat, walking, ctx.state);
     }
     if (cell) {
+      const leaving = combat.withdrawal ? rulesetInMeleeWith(definition, combat, ctx.state, walking) : [];
+      if (cell.retreats) retreatFromMelee(ctx, walking);
       resolveMove(ctx, walking, cell, option.id === RULESET_JUMP_OPTION, option.id === RULESET_CAREFUL_OPTION, bought);
+      // What it has backed out of reach so far counts against the next step (1.918).
+      if (
+        walking.flags.backed !== undefined ||
+        leaving.some(({ foe, reach }) => rulesetGap(foe, walking) > reach)
+      )
+        walking.flags.backed = (walking.flags.backed ?? 0) + cell.cost;
     } else if (option.id === RULESET_FLY_UP_OPTION || option.id === RULESET_FLY_DOWN_OPTION) {
       resolveFly(ctx, walking, option);
     } else if (option.id === RULESET_CLIMB_OUT_OPTION) resolveClimbOut(ctx, walking, option);
@@ -18276,6 +18347,11 @@ function sparedByHealth(
     const rolled = rollAmount(ctx, action.healthPool, extra);
     let left = rolled.total;
     const affected: string[] = [];
+    // Shared out in levels where it says so (1.918): Old-School Essentials' Sleep.
+    const least = action.healthPool.least ?? 0;
+    const inLevels = action.healthPool.of === "levels";
+    const shareOf = (target: RulesetCombatant) =>
+      inLevels ? rulesetCombatantLevel(ctx.combat, target) : healthOf(ctx, target).value;
     // Who it passes over uses none of it (1.199).
     const skips = action.healthPoolSkips;
     const passedOver = (target: RulesetCombatant) =>
@@ -18283,14 +18359,14 @@ function sparedByHealth(
         rulesetCombatConditions(ctx.definition, target).some((condition) => skips.conditions!.includes(condition))) ||
       (!!skips?.unseeing && !rulesetCanSee(ctx.definition, ctx.state, target, actor));
     // A stable sort, so those with as much health as each other are taken in the order picked.
-    for (const target of [...targets].sort((a, b) => healthOf(ctx, a).value - healthOf(ctx, b).value)) {
+    for (const target of [...targets].sort((a, b) => shareOf(a) - shareOf(b))) {
       if (spared.has(target.id)) continue;
       if (passedOver(target)) {
         spared.add(target.id);
         continue;
       }
-      const health = healthOf(ctx, target).value;
-      if (health > left) {
+      const health = shareOf(target);
+      if (health > left && affected.length >= least) {
         spared.add(target.id);
         continue;
       }
@@ -19500,6 +19576,8 @@ function resolveActionBodyIn(
     // An area or a list catches only who the action may take, by what they are (1.168).
     rulesetTargetTypesAllow(ctx.definition, target, action.targetTypes, actor);
   const spared = sparedByHealth(ctx, actor, action, targets.filter(reaches), extra);
+  // One roll stands for everybody (1.918): turning.
+  const together: { rolls?: number[] } | undefined = action.save?.together ? {} : undefined;
   // Taken in by its only target (1.522), a foe's: a Rod of Absorption, an Ioun Stone of Absorption.
   const only = targets.length === 1 && !action.area ? targets[0]! : undefined;
   const absorbed = only && reaches(only) && absorbAction(ctx, actor, action, only, payWith) ? only.id : undefined;
@@ -19997,6 +20075,9 @@ function resolveActionBodyIn(
         if (single && kept >= criticalFrom && naturals.max !== "none") {
           outcome = naturals.max === "critical" ? "critical" : "hit";
         } else if (single && kept === 1 && naturals.min === "miss") outcome = "miss";
+        // One held helpless is hit whatever was rolled (1.918).
+        const sure = rulesetAlwaysHit(ctx.definition, ctx.combat, ctx.state, actor, target, action);
+        if (sure && outcome === "miss") outcome = "hit";
         // A condition that says a blow from the next cell always tells is read last, so a hit that
         // landed becomes the critical the ruleset promised.
         if (
@@ -20062,6 +20143,7 @@ function resolveActionBodyIn(
           defense: guarded.defense,
           ...(guarded.guards.length > 0 ? { guards: guarded.guards, unguarded: guarded.unguarded } : {}),
           outcome,
+          ...(sure ? { sure } : {}),
           ...(band ? { band: band.label } : {}),
           ...(under
             ? {
@@ -20106,7 +20188,7 @@ function resolveActionBodyIn(
               total,
               defense: guarded.defense,
               critical,
-              natural: single && kept >= criticalFrom && naturals.max !== "none",
+              natural: !!sure || (single && kept >= criticalFrom && naturals.max !== "none"),
               ...(rolledBand ? { band: { face: kept, critical: attackOutcomeOf(rolledBand) === "critical" } } : {}),
             },
             mine: used.mine.map((entry) => entry.condition),
@@ -20279,6 +20361,7 @@ function resolveActionBodyIn(
       });
     } else if (action.save) {
       // One save against every ray striking them (1.468).
+      if (together) ctx.savesTogether = together;
       const thrown =
         ctx.raySaves?.get(target.id) ??
         rollSaveBanded(
@@ -20299,6 +20382,7 @@ function resolveActionBodyIn(
             return target.id === heightened ? leanWith(lean, "disadvantage") : lean;
           })(),
         );
+      delete ctx.savesTogether;
       ({ saved, band: saveBand } = thrown);
       savedBadly = criticallyFailed(thrown);
       ctx.raySaves?.set(target.id, thrown);
@@ -20309,6 +20393,8 @@ function resolveActionBodyIn(
         continue;
       }
       if (saved) noteSaved(ctx.state, actor, action, target);
+      else if (ctx.combat.harmedBeforeActing?.failedSave && target.side !== actor.side && !target.down)
+        spoilBeforeActing(ctx, target);
       // Pushed out of the area for saving (1.631): a Bead of Force.
       if (saved && action.pushesOutSaved) pushOutOfArea(ctx, actor, action, target);
       if (saved && action.save.onSuccess === "negates") {
@@ -20918,6 +21004,27 @@ function resolveActionBodyIn(
       const remaining = healthOf(ctx, target).value;
       for (const event of ctx.events.slice(blowEventStart)) {
         if (event.type === "damage" && event.targetId === target.id) event.health = remaining;
+      }
+    }
+    // A weapon that takes all a helpless one has left (1.918): a blade on a sleeper.
+    const fatal =
+      dealt > 0 && !("track" in health)
+        ? rulesetFatalBlow(ctx.definition, ctx.combat, ctx.state, actor, target, action)
+        : undefined;
+    if (fatal) {
+      const now = healthOf(ctx, target);
+      const rest = now.value + (now.value > 0 ? now.temp : 0);
+      if (rest > 0) {
+        ctx.events.push({ type: "fatal", actorId: actor.id, targetId: target.id, condition: fatal });
+        dealt += applyDamage(ctx, target, {
+          sourceId: actor.id,
+          label: action.label,
+          ...(action.damage?.type ? { damageType: action.damage.type } : {}),
+          rolls: [],
+          flat: rest,
+          amount: rest,
+          ignoresResistance: true as const,
+        });
       }
     }
     const pastRescue = ctx.pastRescue;
@@ -22156,10 +22263,18 @@ function moraleTurn(ctx: RulesetCombatContext, actor: RulesetCombatant): boolean
   const fallen = side.filter(
     (one) => one.down || (one.defeated && (!one.away || !!one.away.left || !!one.away.surrendered)),
   );
+  // Those who can't act count with them for half the side (1.918), where the ruleset says so.
+  const out = morale.countsHelpless
+    ? side.filter(
+        (one) =>
+          fallen.includes(one) ||
+          rulesetCombatEffects(ctx.definition, ctx.combat, one, ctx.state).has("cannot-act"),
+      )
+    : fallen;
   const happened = (trigger: RulesetMoraleTrigger): boolean => {
     if (trigger === "first-fall") return fallen.length > 0;
     if (trigger === "half-down") {
-      if (side.length <= 1 || fallen.length * 2 < side.length) return false;
+      if (side.length <= 1 || out.length * 2 < side.length) return false;
       // With no losses on the other side (1.775), as the Dungeon Master's Guide has it.
       return (
         !morale.halfDownUnanswered ||
@@ -22212,7 +22327,7 @@ function moraleTurn(ctx: RulesetCombatContext, actor: RulesetCombatant): boolean
   );
   for (const trigger of morale.on) {
     if (actor.moraleChecked?.includes(trigger) || !happened(trigger)) continue;
-    if (losses.includes(trigger) && !actor.hasActed) continue;
+    if (losses.includes(trigger) && !actor.hasActed && !morale.fromStart) continue;
     // A disciplined one is not shaken by the first of its side to fall.
     if (trigger === "first-fall" && temperament === "disciplined") continue;
     // Nor is a steadfast one by any of its side's losses.
@@ -22502,7 +22617,7 @@ function rethrowInitiative(definition: RulesetDefinition, combat: RulesetCombat,
     rulesetThrowInitiativeAgain(definition, combat, combatant, ctx.roll, ctx.state);
   }
   shareSideInitiative(combat, ctx.state, ctx.roll);
-  markSlowWeapons(combat, ctx.state.combatants);
+  markSlowWeapons(ctx.definition, combat, ctx.state);
   ctx.state.order = rulesetInitiativeOrder(ctx.state.combatants);
   pushInitiativeOrder(ctx);
 }

@@ -1674,6 +1674,107 @@ export function rulesetTargetAsStruck(
   return { ...target, tracked: [...target.tracked, { condition, rounds: null }] };
 }
 
+/** The condition of theirs that lets this attack hit them whatever it rolls (1.918): held helpless. */
+export function rulesetAlwaysHit(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+  attacker: RulesetCombatant,
+  target: RulesetCombatant,
+  action: RulesetCombatAction,
+): string | undefined {
+  if (!combat.conditions?.some((entry) => entry.alwaysHit)) return undefined;
+  const melee = rulesetBlowKind(state, attacker, target, action) === "melee";
+  return rulesetActiveConditions(definition, combat, target, state).find(
+    (entry) => entry.alwaysHit === "any" || (entry.alwaysHit === "melee" && melee),
+  )?.condition;
+}
+
+/** The condition of theirs that makes a hit with this weapon take all the health they have left (1.918): asleep under
+ *  a blade. */
+export function rulesetFatalBlow(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+  attacker: RulesetCombatant,
+  target: RulesetCombatant,
+  action: RulesetCombatAction,
+): string | undefined {
+  const type = action.damage?.type?.trim().toLowerCase();
+  if (!type || !rulesetWeaponBlow(action) || !combat.conditions?.some((entry) => entry.fatal)) return undefined;
+  const blow = rulesetBlowKind(state, attacker, target, action);
+  return rulesetActiveConditions(definition, combat, target, state).find(
+    (entry) =>
+      entry.fatal &&
+      entry.fatal.types.some((one) => one.trim().toLowerCase() === type) &&
+      (!entry.fatal.blow || entry.fatal.blow === blow),
+  )?.condition;
+}
+
+/** Whether a shot or a throw may not be made at somebody this near (1.918, `combat.ranged.notWithin`). */
+export function rulesetTooNearToShoot(
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+  attacker: RulesetCombatant,
+  target: RulesetCombatant,
+  action: RulesetCombatAction,
+): boolean {
+  const near = combat.ranged?.notWithin;
+  const perCell = combat.distance?.perCell;
+  if (near === undefined || !perCell || !positioned(state) || action.catalog || !rulesetIsAttack(action)) return false;
+  if (!rulesetPositionOf(attacker) || !rulesetPositionOf(target)) return false;
+  return (
+    rulesetBlowKind(state, attacker, target, action) === "ranged" &&
+    rulesetCombatantDistance(state, attacker, target) * perCell <= near
+  );
+}
+
+/** The opponents who hold this one in melee: standing, able to act, and with a melee weapon that reaches them (1.918). */
+export function rulesetInMeleeWith(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+  who: RulesetCombatant,
+): Array<{ foe: RulesetCombatant; reach: number }> {
+  if (!positioned(state) || !rulesetPositionOf(who)) return [];
+  return state.combatants.flatMap((foe) => {
+    if (foe.side === who.side || foe.object || !rulesetCombatStanding(foe) || !rulesetPositionOf(foe)) return [];
+    const strike = rulesetOpportunityAttack(foe);
+    if (!strike) return [];
+    const reach = Math.max(1, strike.reach ?? 1);
+    if (rulesetGap(foe, who) > reach) return [];
+    const effects = rulesetCombatEffects(definition, combat, foe, state);
+    return effects.has("cannot-act") || effects.has("cannot-harm") ? [] : [{ foe, reach }];
+  });
+}
+
+/** Marks the cells that are a retreat (1.918): farther out of an opponent's melee reach than one may back and still act.
+ *  Whoever has no action left to give up is not offered them. */
+function rulesetMarkRetreats(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+  actor: RulesetCombatant,
+  cells: RulesetReachableCell[],
+): RulesetReachableCell[] {
+  const rule = combat.withdrawal;
+  if (!rule || !rulesetOnOwnTurn(state, actor)) return cells;
+  const backed = actor.flags.backed;
+  const foes = rulesetInMeleeWith(definition, combat, state, actor);
+  if (backed === undefined && foes.length === 0) return cells;
+  if (rulesetCombatConditions(definition, actor).includes(rule.condition)) return cells;
+  const limit = Math.floor(rulesetMovementAllowance(definition, combat, actor, state) * rule.upTo);
+  const label =
+    definition.sheet.live.conditions.find((entry) => entry.id === rule.condition)?.label ?? rule.condition;
+  const acts = rulesetCanPay(actor, combat.economy.budgets[0]!.id);
+  const span = rulesetSpanOf(actor);
+  return cells.flatMap((cell) => {
+    if ((backed ?? 0) + cell.cost <= limit) return [cell];
+    if (backed === undefined && !foes.some(({ foe, reach }) => rulesetGapFrom(cell, span, foe) > reach)) return [cell];
+    return acts ? [{ ...cell, retreats: label }] : [];
+  });
+}
+
 /** What shooting past a weapon's first step of range takes off the roll (1.885), and which step it is. */
 export function rulesetRangeStep(
   combat: RulesetCombat,
@@ -3107,6 +3208,16 @@ export function rulesetOptionTargets(
         if (cure?.seen && !ignoreSight && !rulesetCanSee(definition, state, actor, combatant)) return false;
         // Only on somebody holding what it names (1.235): grappled by its maker, or restrained.
         if (cure?.targetHolds && !rulesetHoldsFor(definition, combatant, actor.id, cure.targetHolds)) return false;
+        // Nor a shot at somebody this near (1.918), unless the weapon is swung at them instead.
+        if (!ignoreRange && attacking && combat && rulesetTooNearToShoot(combat, state, actor, combatant, attacking))
+          return false;
+        // Only on somebody not yet in melee (1.918): Bless.
+        if (
+          attacking?.notInMelee &&
+          combat &&
+          rulesetInMeleeWith(definition, combat, state, combatant).length > 0
+        )
+          return false;
         // Behind a ward it cannot reach (1.179). One that may be paid higher is offered, and its
         // payment decides when it is used.
         if (cure && !cure.use?.group && rulesetWarded(definition, state, actor, cure, combatant)) return false;
@@ -3196,7 +3307,7 @@ export function rulesetOptionTargets(
  *  how far the option reaches, both in cells; no line to them; or not seen, for one that wants it. */
 export interface RulesetTargetBeyond {
   id: string;
-  why: "out-of-reach" | "no-line-of-sight" | "unseen";
+  why: "out-of-reach" | "no-line-of-sight" | "unseen" | "too-near";
   cells?: number;
   reach?: number;
 }
@@ -3225,6 +3336,8 @@ export function rulesetTargetsBeyond(
     const cells = rulesetPositionOf(target) ? rulesetCombatantDistance(state, actor, target) : undefined;
     const far = { ...(cells !== undefined ? { cells } : {}), ...(reach ? { reach: reach.max } : {}) };
     if (action?.seen && !rulesetCanSee(definition, state, actor, target)) return [{ id, why: "unseen", ...far }];
+    if (action && definition.combat && rulesetTooNearToShoot(definition.combat, state, actor, target, action))
+      return [{ id, why: "too-near", ...far }];
     const refused = rulesetTargetRefusal(state, actorId, option.id, id, option.range, definition);
     return refused ? [{ id, why: refused, ...far }] : [];
   });
@@ -4057,6 +4170,9 @@ function forecastFor(
           poolDie,
         ) * 100,
       ) / 100;
+    // A blow that takes all they have left (1.918).
+    if (target && rulesetFatalBlow(definition, combat, state, actor, target, action))
+      forecast.averageDamage = Math.max(forecast.averageDamage, rulesetCombatHealth(definition, combat, target).value);
   }
   return forecast.hitChance !== undefined || forecast.averageDamage !== undefined ? forecast : undefined;
 }
@@ -4165,10 +4281,22 @@ export function rulesetWeaponNow(
 export function rulesetTargetMoment(
   state: RulesetEncounterState | undefined,
   target: RulesetCombatant | undefined,
-  when: "surprised" | "not-yet-acted",
+  when: "surprised" | "not-yet-acted" | "unaware",
+  definition?: RulesetDefinition,
+  actor?: RulesetCombatant,
 ): boolean {
   if (!target) return false;
   if (when === "surprised") return !!target.surprised;
+  // Nobody watching (1.918): caught unaware, helpless, or with the attacker out of its sight.
+  if (when === "unaware") {
+    if (target.surprised) return true;
+    if (!state || !definition?.combat || !actor) return false;
+    return (
+      rulesetCombatEffects(definition, definition.combat, target, state).has("cannot-act") ||
+      rulesetHiddenFrom(target, actor) ||
+      !rulesetCanSee(definition, state, target, actor)
+    );
+  }
   if (!state) return false;
   const took = state.tookTurn ?? (state.round > 1 ? null : []);
   return !!took && !took.includes(target.id);
@@ -4203,7 +4331,7 @@ export function rulesetAttackModifierReaches(
     attacks?: "weapon" | "spell" | "any";
     blow?: "melee" | "ranged";
     atTypesIn?: string[];
-    whenTarget?: "surprised" | "not-yet-acted";
+    whenTarget?: "surprised" | "not-yet-acted" | "unaware";
     targetHoldsFromSelf?: string[];
     at?: RulesetTargetIs;
   },
@@ -4215,7 +4343,7 @@ export function rulesetAttackModifierReaches(
   definition?: RulesetDefinition,
 ): boolean {
   // Only at a target surprised, or not yet acted (1.544): Assassinate.
-  if (modifier.whenTarget && !rulesetTargetMoment(state, target, modifier.whenTarget)) return false;
+  if (modifier.whenTarget && !rulesetTargetMoment(state, target, modifier.whenTarget, definition, actor)) return false;
   // Only at somebody it holds itself (1.553): Grappler.
   if (modifier.targetHoldsFromSelf && !rulesetHeldBy(target, actor.id, modifier.targetHoldsFromSelf)) return false;
   // Only at a target that is this (1.726): Demon Armor against demons.
@@ -4266,7 +4394,7 @@ export function rulesetDamageModifiers(
       if (modifier.atTypesIn && (!target || !rulesetChosenKind(definition, actor, modifier.atTypesIn, target)))
         return false;
       // At a target surprised, or not yet acted (1.544): a bugbear's Surprise Attack.
-      if (modifier.whenTarget && !rulesetTargetMoment(state, target, modifier.whenTarget)) return false;
+      if (modifier.whenTarget && !rulesetTargetMoment(state, target, modifier.whenTarget, definition, actor)) return false;
       // At somebody it holds itself (1.553): Grappler.
       if (modifier.targetHoldsFromSelf && !rulesetHeldBy(target, actor.id, modifier.targetHoldsFromSelf)) return false;
       // At a target that is this (1.726).
@@ -5515,6 +5643,7 @@ function hitChanceAgainst(
   if (action.toHit === undefined) return null;
   const symbol = symbolDiceAgainst(definition, combat, state, actor, action, target);
   if (symbol) return rulesetSymbolChance(definition, symbol);
+  if (rulesetAlwaysHit(definition, combat, state, actor, target, action)) return 1;
   const { defense, mode, bonus, toHit } = attackRollAgainst(
     definition,
     combat,
@@ -5964,7 +6093,7 @@ export function rulesetAttackMode(
     if (rule.allyAdjacent && !rulesetAllyBeside(definition, combat, where?.state, actor, target)) continue;
     if (rule.targetHurt && !rulesetCombatHurt(definition, combat, target)) continue;
     // Ambusher (1.544): at a target surprised, or not yet acted.
-    if (rule.whenTarget && !rulesetTargetMoment(where?.state, target, rule.whenTarget)) continue;
+    if (rule.whenTarget && !rulesetTargetMoment(where?.state, target, rule.whenTarget, definition, actor)) continue;
     // Grappler (1.553): at somebody it holds itself.
     if (rule.targetHoldsFromSelf && !rulesetHeldBy(target, actor.id, rule.targetHoldsFromSelf)) continue;
     // Melee attacks only (1.402): a sahuagin's Blood Frenzy, never its thrown spear.
@@ -6326,9 +6455,10 @@ function movementOptions(
       return priced(found[k]!.get(`${far.x},${far.y}`)!, k);
     });
   };
-  const walked = cheapest((reach) => reach.cells);
-  const careful = cheapest((reach) => reach.carefully);
-  const jumped = cheapest((reach) => reach.jumps);
+  const marked = (cells: RulesetReachableCell[]) => rulesetMarkRetreats(definition, combat, state, actor, cells);
+  const walked = marked(cheapest((reach) => reach.cells));
+  const careful = marked(cheapest((reach) => reach.carefully));
+  const jumped = marked(cheapest((reach) => reach.jumps));
   if (walked.length > 0) {
     options.push({
       id: RULESET_MOVE_OPTION,

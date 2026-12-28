@@ -390,6 +390,8 @@ export interface RulesetCombatSaveRider {
   advantageIfFought?: true;
   /** Another save the target may make instead, the better of the two (1.724): Deadly Leap. */
   or?: string;
+  /** One roll stands for everybody it is used on (1.918): turning. */
+  together?: true;
   /** A failure by at least `atLeast` puts these on in place of the action's `applies` (1.592). */
   /** `resultAtMost` (1.673): a total of that or lower instead. */
   failedBy?: { atLeast?: number; resultAtMost?: number; applies: RulesetCombatApplies[] };
@@ -932,6 +934,8 @@ export interface RulesetStatBlock {
   stillIn?: RulesetBoardLight[];
   /** Strikes at whoever leaves its reach, where the ruleset keeps that to some (1.885). */
   strikesLeaving?: true;
+  /** Its level or Hit Dice (1.918), what a pool shared out in levels counts it as. */
+  level?: number;
   /** What this creature adds to the first qualifying hit of a period, all by itself. */
   riders?: RulesetCombatRider[];
 }
@@ -1140,7 +1144,13 @@ export interface RulesetCombatAction {
   heal?: RulesetCombatAmount;
   temporary?: RulesetCombatAmount;
   /** Health shared out among its targets, least health first (1.196); the rest are left alone. */
-  healthPool?: RulesetCombatAmount;
+  healthPool?: RulesetCombatAmount & {
+    /** Shared out in levels instead of health, and how many it reaches whatever it comes to (1.918). */
+    of?: "levels";
+    least?: number;
+  };
+  /** Only on somebody no opponent has within melee reach (1.918): Bless. */
+  notInMelee?: true;
   /** Its heal one amount shared out among its targets, each up to their maximum or half of it
    *  (1.563): Preserve Life. */
   sharesHeal?: true | "half";
@@ -2105,6 +2115,9 @@ export interface RulesetReachableCell extends RulesetCombatCell {
   path: RulesetCombatCell[];
   /** The ids of the enemies this path would be struck at by, in the order it passes them. */
   provokes: string[];
+  /** Walking here is a retreat out of melee that gives up the turn's action (1.918): what the condition it puts on
+   *  is called. */
+  retreats?: string;
   /** How many actions of the walking budget getting here buys, where the ruleset prices walking in
    *  actions. Omitted when what is left of the turn's walking already covers it. */
   actions?: number;
@@ -2520,6 +2533,8 @@ export interface RulesetCombatant {
     spellsCast?: { bonus?: true; other?: true };
     /** Cells of its own walk spent this turn: what a `stationary` ability (1.917) can't follow. */
     walked?: true;
+    /** Cells walked this turn since it backed out of an opponent's reach (1.918). */
+    backed?: number;
     /** What an action made this turn lets its user make for nothing (1.280), each once. `paid` when
      *  its uses and recharge were spent with what came first. */
     followUps?: Array<{
@@ -3485,7 +3500,7 @@ export type RulesetAttackModeRule = Omit<RulesetCheckModeRule, "skills"> & {
   /** Melee attacks only (1.402). */
   melee?: true;
   /** Only at a target surprised, or not yet acted in the fight (1.544). */
-  whenTarget?: "surprised" | "not-yet-acted";
+  whenTarget?: "surprised" | "not-yet-acted" | "unaware";
   /** Only at a target holding one of these that it put on them (1.553): a mimic's Grappler. */
   targetHoldsFromSelf?: string[];
 };
@@ -3733,6 +3748,8 @@ export type RulesetCombatEvent =
        *  "resolution"`, Capability API 1.855): the label of the band it landed in, or of the band for
        *  the result something after the roll made it (Adamantine's plain hit). */
       band?: string;
+      /** The target's condition that let it hit whatever was rolled (1.918): held helpless. */
+      sure?: string;
       /** Under `dice-pool`: the pool as it was thrown. `total` is its net successes and `defense` the
        *  successes it needed. */
       pool?: RulesetCombatPoolRoll;
@@ -4519,6 +4536,15 @@ export type RulesetCombatEvent =
   /** A sphere rolled by the one inside, or picked up or put down by somebody else (1.314). `cells` is
    *  how far rolling it lets them go. */
   | { type: "sphere"; actorId: string; how: "rolled" | "lifted" | "put-down"; targetId?: string; cells?: number }
+  /** The dice that say whether a side is caught unaware (1.918). */
+  | {
+      type: "surpriseRoll";
+      side: RulesetCombatSide;
+      rolls: number[];
+      total: number;
+      atMost: number;
+      caught: boolean;
+    }
   /** Caught unaware as the fight began (1.237). */
   | { type: "surprised"; actorIds: string[] }
   /** No longer surprised (1.237): their first turn is over, or `label` shook it off. */
@@ -4581,6 +4607,12 @@ export type RulesetCombatEvent =
     }
   /** A pool of health rolled to share out among an action's targets (1.196), and whom it took. */
   | { type: "healthPool"; actorId: string; label: string; rolls: number[]; total: number; affected: string[] }
+  /** Walked farther out of melee than one may and still act (1.918): the turn's action is given up. */
+  | { type: "retreat"; actorId: string }
+  /** What was being prepared as the harm or the failed save came is lost with it (1.918): 1 of this pool. */
+  | { type: "preparedLost"; actorId: string; pool: string; left: number }
+  /** A weapon that takes all the health of somebody held by this condition (1.918): a blade on a sleeper. */
+  | { type: "fatal"; actorId: string; targetId: string; condition: string }
   /** A blow struck at a condition to cut it away (1.531): `left` of it after, `freed` when none is. */
   | {
       type: "cut";

@@ -856,7 +856,8 @@ export function RulesetCombatBoard({
                 if (cell.outside) return <div key={key} aria-hidden="true" className="pointer-events-none" />;
                 const icon = resolveTerrainIcon(environment, cell.terrain);
                 const onPath = path.has(key);
-                const provokes = (cell.reach?.provokes.length ?? 0) > 0;
+                // Or it is a retreat that gives up the action (1.918).
+                const provokes = (cell.reach?.provokes.length ?? 0) > 0 || !!cell.reach?.retreats;
                 const isCursor = cursor.x === cell.x && cursor.y === cell.y;
                 const isActor = actor?.x === cell.x && actor?.y === cell.y;
                 const isAimed = !!aimed && reading?.x === cell.x && reading?.y === cell.y;
