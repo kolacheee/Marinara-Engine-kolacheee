@@ -1242,10 +1242,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
       }),
     ],
     ["surprised", say({ type: "surprised", actorIds: ["brenna", "lurker"] })],
-    [
-      "surpriseRoll",
-      say({ type: "surpriseRoll", side: "enemy", rolls: [2], total: 2, atMost: 2, caught: true }),
-    ],
+    ["surpriseRoll", say({ type: "surpriseRoll", side: "enemy", rolls: [2], total: 2, atMost: 2, caught: true })],
     ["retreat", say({ type: "retreat", actorId: "brenna" })],
     ["preparedLost", say({ type: "preparedLost", actorId: "brenna", pool: "Level 1 slots", left: 1 })],
     ["fatal", say({ type: "fatal", actorId: "brenna", targetId: "lurker", condition: "poisoned" })],
@@ -2069,14 +2066,8 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     say({ type: "surpriseRoll", side: "party", rolls: [5], total: 5, atMost: 2, caught: false }),
     "Surprise: the party rolls 5 and is caught unaware on 2 or less. Nobody is surprised.",
   );
-  assert.equal(
-    printed.get("retreat"),
-    "Brenna retreats from melee, which uses up the action for this turn.",
-  );
-  assert.equal(
-    printed.get("preparedLost"),
-    "Brenna loses the spell that was being prepared. Level 1 slots: 1 left.",
-  );
+  assert.equal(printed.get("retreat"), "Brenna retreats from melee, which uses up the action for this turn.");
+  assert.equal(printed.get("preparedLost"), "Brenna loses the spell that was being prepared. Level 1 slots: 1 left.");
   assert.match(printed.get("fatal") ?? "", /^Brenna strikes Thorn Lurker down with one blow, because the target is /u);
   assert.equal(
     printed.get("extraTurn"),

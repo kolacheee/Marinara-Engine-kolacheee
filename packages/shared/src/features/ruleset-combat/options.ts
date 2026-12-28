@@ -1764,8 +1764,7 @@ function rulesetMarkRetreats(
   if (backed === undefined && foes.length === 0) return cells;
   if (rulesetCombatConditions(definition, actor).includes(rule.condition)) return cells;
   const limit = Math.floor(rulesetMovementAllowance(definition, combat, actor, state) * rule.upTo);
-  const label =
-    definition.sheet.live.conditions.find((entry) => entry.id === rule.condition)?.label ?? rule.condition;
+  const label = definition.sheet.live.conditions.find((entry) => entry.id === rule.condition)?.label ?? rule.condition;
   const acts = rulesetCanPay(actor, combat.economy.budgets[0]!.id);
   const span = rulesetSpanOf(actor);
   return cells.flatMap((cell) => {
@@ -3215,11 +3214,7 @@ export function rulesetOptionTargets(
         if (!ignoreRange && attacking && combat && rulesetTooNearToShoot(combat, state, actor, combatant, attacking))
           return false;
         // Only on somebody not yet in melee (1.918): Bless.
-        if (
-          attacking?.notInMelee &&
-          combat &&
-          rulesetInMeleeWith(definition, combat, state, combatant).length > 0
-        )
+        if (attacking?.notInMelee && combat && rulesetInMeleeWith(definition, combat, state, combatant).length > 0)
           return false;
         // Behind a ward it cannot reach (1.179). One that may be paid higher is offered, and its
         // payment decides when it is used.
@@ -4398,7 +4393,8 @@ export function rulesetDamageModifiers(
       if (modifier.atTypesIn && (!target || !rulesetChosenKind(definition, actor, modifier.atTypesIn, target)))
         return false;
       // At a target surprised, or not yet acted (1.544): a bugbear's Surprise Attack.
-      if (modifier.whenTarget && !rulesetTargetMoment(state, target, modifier.whenTarget, definition, actor)) return false;
+      if (modifier.whenTarget && !rulesetTargetMoment(state, target, modifier.whenTarget, definition, actor))
+        return false;
       // At somebody it holds itself (1.553): Grappler.
       if (modifier.targetHoldsFromSelf && !rulesetHeldBy(target, actor.id, modifier.targetHoldsFromSelf)) return false;
       // At a target that is this (1.726).

@@ -304,6 +304,8 @@ A weapon's hits have the weapon's tags. A creature's `resist` or `immune` entry 
 
 The weapon's details and the Game Master's line say what it does: `attack (Action): Brawn to hit, 1d6 + Brawn cut, reach 2 paces, range 10 to 20 paces`, with `1d8 with a hand free` for Ember Roads' boar spear and `at 6` beside Gravewatch's spade.
 
+A weapon with both a `reach` and a `range` may give `thrown`, `{ "toHit": <value>, "damage": <value> }`: what the holder's sheet adds when the weapon is thrown, in place of the two `sheetBonus` values (Capability API 1.918). A dagger can take Strength in the hand and Dexterity in the air. Without `damage`, the sheet adds nothing to a throw's damage.
+
 ### Ammunition and reloading
 
 A weapon may shoot something, and may keep a loaded count of its own (Capability API 1.57). Ember Roads' hunting bow shoots arrows, and Gravewatch's watch pistol holds one ball, loaded out of the warden's shot and powder:

@@ -7313,8 +7313,14 @@ function rulesetAverageAgainst(
   const damage = action.damage;
   if (!damage || rulesetCombatIsPool(combat)) return { worth: average, dealt: average };
   const hide = rulesetCombatHide(definition, target, encounter);
+  // A silver or magical weapon gets past a hide that says so.
+  const qualities = action.qualities ?? damage.qualities ?? [];
   const listed = (list: ReadonlyArray<string | { type: string; except: string[] }>, type: string) =>
-    list.some((entry) => (typeof entry === "string" ? entry : entry.type).trim().toLowerCase() === type);
+    list.some((entry) =>
+      typeof entry === "string"
+        ? entry.trim().toLowerCase() === type
+        : entry.type.trim().toLowerCase() === type && !entry.except.some((tag) => qualities.includes(tag)),
+    );
   const types = new Set<string>();
   let edge: RulesetBlowEdge | undefined;
   // What a part is worth as this one takes it.

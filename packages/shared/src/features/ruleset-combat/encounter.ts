@@ -1838,6 +1838,7 @@ export function rulesetConditionModifiers(
         if (!!modifier.rescue !== rescue) return false;
         if (
           modifier.flat === undefined &&
+          modifier.perDie === undefined &&
           modifier.dice === undefined &&
           modifier.times === undefined &&
           modifier.diceTimes === undefined &&
@@ -8248,7 +8249,9 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
     const thrown = Array.from({ length: dice.count }, () => roll(dice.sides));
     const total = sumOf(thrown);
     const caught = mayBe.filter(
-      (one) => one.side === side && total <= (own && one.sheet ? (rulesetHolderValue(definition, one, own) ?? atMost) : atMost),
+      (one) =>
+        one.side === side &&
+        total <= (own && one.sheet ? (rulesetHolderValue(definition, one, own) ?? atMost) : atMost),
     );
     surpriseRolls.push({ type: "surpriseRoll", side, rolls: thrown, total, atMost, caught: caught.length > 0 });
     for (const { id } of caught) surprise(id);
@@ -8791,18 +8794,24 @@ export function markSlowWeapons(
   if (!slow) return;
   const casting = combat.initiative.lastUnlessCasting;
   for (const one of state.combatants) {
-    const casts = casting && one.actions.some(
-      (action) =>
-        !!action.catalog && casting.includes(action.catalog) && rulesetActionAvailable(one, action, state, definition),
-    );
-    const holds = !casts && one.sheet?.items?.some(
-      (held, index) =>
-        !!held.item.attack &&
-        !held.lent &&
-        (one.drawn?.[index] ?? held.worn) &&
-        !(one.dropped ?? []).some((thing) => thing.key === `item:${index}`) &&
-        held.item.tags?.some((tag) => slow.includes(tag)),
-    );
+    const casts =
+      casting &&
+      one.actions.some(
+        (action) =>
+          !!action.catalog &&
+          casting.includes(action.catalog) &&
+          rulesetActionAvailable(one, action, state, definition),
+      );
+    const holds =
+      !casts &&
+      one.sheet?.items?.some(
+        (held, index) =>
+          !!held.item.attack &&
+          !held.lent &&
+          (one.drawn?.[index] ?? held.worn) &&
+          !(one.dropped ?? []).some((thing) => thing.key === `item:${index}`) &&
+          held.item.tags?.some((tag) => slow.includes(tag)),
+      );
     if (holds) one.actsLast = true;
     else delete one.actsLast;
   }

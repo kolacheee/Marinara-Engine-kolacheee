@@ -475,7 +475,12 @@ export interface DirectedRulesetOption extends RulesetCombatOption {
   distances?: Record<string, number>;
   /** Whom it would be pointed at but cannot be now, and why: too far (how far, and its reach, in
    *  cells), no line to them, or not seen ("Nobody in reach" at 61 ft of 60). */
-  beyond?: Array<{ id: string; why: "out-of-reach" | "no-line-of-sight" | "unseen" | "too-near"; cells?: number; reach?: number }>;
+  beyond?: Array<{
+    id: string;
+    why: "out-of-reach" | "no-line-of-sight" | "unseen" | "too-near";
+    cells?: number;
+    reach?: number;
+  }>;
   /** The level it is paid at as it is, and at each pool `payWith` offers, where a level changes
    *  what it does (Sculpt Spells spares one more a level). */
   levels?: { base: number; pay: Record<string, number> };

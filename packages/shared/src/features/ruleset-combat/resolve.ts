@@ -9798,10 +9798,7 @@ function applyChoice(
       if (cell.retreats) retreatFromMelee(ctx, walking);
       resolveMove(ctx, walking, cell, option.id === RULESET_JUMP_OPTION, option.id === RULESET_CAREFUL_OPTION, bought);
       // What it has backed out of reach so far counts against the next step (1.918).
-      if (
-        walking.flags.backed !== undefined ||
-        leaving.some(({ foe, reach }) => rulesetGap(foe, walking) > reach)
-      )
+      if (walking.flags.backed !== undefined || leaving.some(({ foe, reach }) => rulesetGap(foe, walking) > reach))
         walking.flags.backed = (walking.flags.backed ?? 0) + cell.cost;
     } else if (option.id === RULESET_FLY_UP_OPTION || option.id === RULESET_FLY_DOWN_OPTION) {
       resolveFly(ctx, walking, option);
@@ -22286,8 +22283,7 @@ function moraleTurn(ctx: RulesetCombatContext, actor: RulesetCombatant): boolean
   const out = morale.countsHelpless
     ? side.filter(
         (one) =>
-          fallen.includes(one) ||
-          rulesetCombatEffects(ctx.definition, ctx.combat, one, ctx.state).has("cannot-act"),
+          fallen.includes(one) || rulesetCombatEffects(ctx.definition, ctx.combat, one, ctx.state).has("cannot-act"),
       )
     : fallen;
   const happened = (trigger: RulesetMoraleTrigger): boolean => {

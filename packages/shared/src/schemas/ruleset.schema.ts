@@ -18020,9 +18020,7 @@ const combatObjectSchema = z
      *  this block everybody the story names is surprised. Old-School Essentials: 1 or 2 on a d6. */
     surprise: z
       .object({
-        dice: z
-          .object({ count: z.number().int().min(1).max(10), sides: z.number().int().min(2).max(100) })
-          .strict(),
+        dice: z.object({ count: z.number().int().min(1).max(10), sides: z.number().int().min(2).max(100) }).strict(),
         atMost: z.number().int().min(0).max(1000),
         own: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
       })
