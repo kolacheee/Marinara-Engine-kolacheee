@@ -1217,6 +1217,20 @@ export function rulesetCombatEventLine(
         called: names.combatant(event.calledId),
         label: event.label,
       });
+    case "delayed":
+      return key("delayed", { actor: names.combatant(event.actorId) });
+    case "delayOver":
+      return key("delayOver", { actor: names.combatant(event.actorId) });
+    case "flatCheck":
+      return key(event.passed ? "flatCheckPassed" : "flatCheckFailed", {
+        actor: names.combatant(event.actorId),
+        target: names.combatant(event.targetId),
+        label: event.label,
+        roll: event.roll,
+        difficulty: event.difficulty,
+      });
+    case "putAway":
+      return key("putAway", { actor: names.combatant(event.actorId), item: event.label });
     case "pickedUp":
       return key("pickedUp", { actor: names.combatant(event.actorId), item: event.label });
     case "drew":

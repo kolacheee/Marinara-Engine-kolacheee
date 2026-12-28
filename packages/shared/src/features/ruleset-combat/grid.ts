@@ -1330,7 +1330,7 @@ export function rulesetThreateningEnemies(
   mover: RulesetCombatant,
   /** For something used on the spot (1.914): neither a careful step nor flying by keeps it from drawing a strike. */
   onTheSpot = false,
-): Array<{ combatant: RulesetCombatant; at: RulesetCombatCell; reach: number; span?: number; moverSpan?: number }> {
+): Array<{ combatant: RulesetCombatant; at: RulesetCombatCell; reach: number; anyStep?: true; span?: number; moverSpan?: number }> {
   const opportunity = combat.opportunity;
   if (!opportunity || (mover.flags.disengaged && !onTheSpot)) return [];
   // Flying out of reach (1.679): an owl's Flyby, with a flying speed to fly by on.
@@ -1345,6 +1345,7 @@ export function rulesetThreateningEnemies(
     combatant: RulesetCombatant;
     at: RulesetCombatCell;
     reach: number;
+    anyStep?: true;
     span?: number;
     moverSpan?: number;
   }> = [];
@@ -1396,6 +1397,7 @@ export function rulesetThreateningEnemies(
       combatant,
       at,
       reach,
+      ...(opportunity.also?.moves ? { anyStep: true as const } : {}),
       ...(span > 1 ? { span } : {}),
       ...(moverSpan > 1 ? { moverSpan } : {}),
     });
@@ -1902,7 +1904,15 @@ function pathTo(
 /** Whether one step takes a walker out of this threat's reach: inside it before, outside it after.
  *  The preview and the resolution both ask exactly this, so they can never name different people. */
 export function rulesetStepLeavesReach(
-  threat: { at: RulesetCombatCell; reach: number; span?: number; moverSpan?: number; combatant?: RulesetCombatant },
+  threat: {
+    at: RulesetCombatCell;
+    reach: number;
+    span?: number;
+    moverSpan?: number;
+    /** Any step begun in reach counts (1.918), not only one out of it. */
+    anyStep?: true;
+    combatant?: RulesetCombatant;
+  },
   from: RulesetCombatCell,
   to: RulesetCombatCell,
 ): boolean {
@@ -1915,7 +1925,22 @@ export function rulesetStepLeavesReach(
     ...(threat.combatant?.hexes ? { hexes: true } : {}),
   } as RulesetCombatant;
   const away = (cell: RulesetCombatCell) => rulesetGapFrom(cell, threat.moverSpan ?? 1, holder);
-  return away(from) <= threat.reach && away(to) > threat.reach;
+  return away(from) <= threat.reach && (!!threat.anyStep || away(to) > threat.reach);
+}
+
+/** Whoever may strike at somebody getting up where they lie (`opportunity.also.stands`, 1.918). */
+export function rulesetProvokedByStanding(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+  actor: RulesetCombatant,
+): string[] {
+  const at = rulesetPositionOf(actor);
+  if (!combat.opportunity?.also?.stands || !at) return [];
+  const away = { x: -10000, y: -10000 };
+  return rulesetThreateningEnemies(definition, combat, state, actor, true)
+    .filter((threat) => rulesetStepLeavesReach(threat, at, away))
+    .map((threat) => threat.combatant.id);
 }
 
 /** Whoever may strike at somebody using this from `at` (`opportunity.also`, 1.914): those who strike at people leaving
@@ -1926,13 +1951,15 @@ export function rulesetProvokedByUse(
   combat: RulesetCombat,
   state: RulesetEncounterState,
   user: RulesetCombatant,
-  action: Pick<RulesetCombatAction, "catalog" | "range" | "reach" | "toHit" | "sequence">,
+  action: Pick<RulesetCombatAction, "catalog" | "qualities" | "range" | "reach" | "toHit" | "sequence">,
   at: RulesetCombatCell | null | undefined,
   blow?: RulesetBlowKind,
 ): string[] {
   const also = combat.opportunity?.also;
   if (!also || !at) return [];
-  const cast = !!action.catalog && !!also.catalogs?.includes(action.catalog);
+  const cast =
+    (!!action.catalog && !!also.catalogs?.includes(action.catalog)) ||
+    !!action.qualities?.some((quality) => also.qualities?.includes(quality));
   const shot =
     !!also.shots &&
     (action.toHit !== undefined || !!action.sequence) &&
@@ -1951,6 +1978,7 @@ function provokedBy(
     combatant: RulesetCombatant;
     at: RulesetCombatCell;
     reach: number;
+    anyStep?: true;
     span?: number;
     moverSpan?: number;
   }>,

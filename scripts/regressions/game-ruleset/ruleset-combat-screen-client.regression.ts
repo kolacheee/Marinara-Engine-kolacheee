@@ -1126,6 +1126,21 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
       }),
     ],
     ["letFall", say({ type: "letFall", actorId: "brenna", condition: "incapacitated", labels: ["Mace", "Shield"] })],
+    ["delayed", say({ type: "delayed", actorId: "brenna" })],
+    ["delayOver", say({ type: "delayOver", actorId: "brenna" })],
+    [
+      "flatCheck",
+      say({
+        type: "flatCheck",
+        actorId: "brenna",
+        targetId: "lurker",
+        label: "Mace",
+        roll: 4,
+        difficulty: 5,
+        passed: false,
+      }),
+    ],
+    ["putAway", say({ type: "putAway", actorId: "brenna", label: "Mace" })],
     ["pickedUp", say({ type: "pickedUp", actorId: "brenna", label: "Mace" })],
     ["drew", say({ type: "drew", actorId: "brenna", label: "Mace", stowed: ["Spear"] })],
     [
@@ -1857,6 +1872,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     }),
     "Thorn Lurker's Carapace (6) turns Ray back at Brenna.",
   );
+  assert.equal(printed.get("putAway"), "Brenna puts away Mace.");
   assert.equal(printed.get("pickedUp"), "Brenna picks up Mace.");
   assert.equal(printed.get("drew"), "Brenna draws Mace and puts away Spear.");
   assert.equal(printed.get("takenAway"), "Brenna takes Mace from Thorn Lurker with Telekinesis.");

@@ -1974,7 +1974,7 @@ export interface RulesetCombatModeLine {
 /** What a contest's result does, with the actor as the source: winning, or a critical success (1.862). */
 export interface RulesetCombatContestResult {
   /** `value` (1.862) is the number a condition that holds one goes on at. */
-  applies?: Array<{ condition: string; rounds?: number; value?: number }>;
+  applies?: RulesetContestApplies[];
   ends?: Array<{ condition: string; on: "actor" | "target" }>;
   /** How far the loser is pushed straight away, IN CELLS. Read only by a positioned fight. */
   push?: number;
@@ -1993,6 +1993,15 @@ export interface RulesetCombatContestResult {
   damage?: { dice?: string; flat?: number; type?: string };
 }
 
+/** A condition a contest puts on (1.862), counted on its maker's turns with `of` (1.918). */
+export interface RulesetContestApplies {
+  condition: string;
+  rounds?: number;
+  value?: number;
+  of?: "source";
+  endsAfter?: "attacked-by-source";
+}
+
 /** A contest as the fight resolves it: the check each side adds, who takes a tie, and what winning
  *  does. Both sides throw the fight's own attack dice. */
 export interface RulesetCombatContest extends RulesetCombatContestResult {
@@ -2004,6 +2013,8 @@ export interface RulesetCombatContest extends RulesetCombatContestResult {
   attacker: string[];
   defender: string[];
   ties: "defender" | "attacker";
+  /** An item slot its user needs one free of, or a held weapon with one of these tags (1.918). */
+  freeSlot?: { slot: string; orHolding?: string[] };
   /** Aimed only at whoever put this condition on the actor, and offered only while it holds. */
   from?: string;
   /** Offered only while that hold names an escape DC (1.175). */
@@ -2021,7 +2032,7 @@ export interface RulesetCombatContest extends RulesetCombatContestResult {
   /** On a critical failure, conditions on the actor, with the actor as their source (1.862), and how much
    *  further the target's dying goes (1.876). */
   onCriticalLoss?: {
-    appliesToActor?: Array<{ condition: string; rounds?: number; value?: number }>;
+    appliesToActor?: RulesetContestApplies[];
     raisesDying?: number;
   };
   /** Offered only on a target holding this, or only on one dying and not stable (1.193). */
@@ -2457,6 +2468,8 @@ export interface RulesetCombatant {
      *  not, and lost once it moves. A gelatinous cube, Transparent. */
     plain?: true;
   };
+  /** They put this round's turn off (1.918) and may take it as any later one ends. */
+  delaying?: true;
   /** What it readied (1.288), taken with the ruleset's reaction budget when it happens, until the
    *  start of its next turn. */
   readied?: RulesetReadied;
@@ -2486,6 +2499,8 @@ export interface RulesetCombatant {
     split?: number;
     dashed?: boolean;
     disengaged?: boolean;
+    /** Its getaway is a short step (1.918), not taken yet: it walks on what that lent it and buys none. */
+    stepping?: true;
     hidden?: boolean;
     ready?: boolean;
     helped?: boolean;
@@ -2930,6 +2945,9 @@ export interface RulesetEncounterState {
   heldGround?: RulesetHeldGround;
   /** The party's slot that has just come up (1.897): who stands in it, and as they were before their turn began. */
   slot?: { id: string; before: RulesetCombatant };
+  /** The turn that has just begun and may still be put off (1.918): whose it is, and as they were before it. Gone with
+   *  the first thing done in it. */
+  putOff?: { id: string; before: RulesetCombatant };
   /** Who has begun a turn this round (1.327), the one going on included. */
   acted?: string[];
   /** Who has begun a turn at all this fight (1.544): Assassinate's "hasn't taken a turn". */
@@ -3414,6 +3432,8 @@ export interface RulesetWalkResume {
   /** Walked carefully (1.689): every step into ground that spares slow walkers costs double, and
    *  that ground's `enter` lets them by. */
   careful?: true;
+  /** Getting up rather than walking (1.918): what it costs, paid once whoever it provoked has answered. */
+  stands?: { cost: number };
   /** How many actions the walk bought before it set off, said on its own event once it ends. */
   bought?: number;
 }
@@ -3652,6 +3672,18 @@ export type RulesetCombatEvent =
   /** What a contest won took from its target (1.668), now lying at its winner's feet. */
   | { type: "takenAway"; actorId: string; targetId: string; label: string; labels: string[] }
   | { type: "pickedUp"; actorId: string; label: string }
+  /** The bare roll somebody hard to make out asks before anything aimed at them can land (1.918). */
+  | {
+      type: "flatCheck";
+      actorId: string;
+      targetId: string;
+      label: string;
+      roll: number;
+      difficulty: number;
+      passed: boolean;
+    }
+  /** Something in hand put away for the turn's free interaction, to have a hand free (1.918). */
+  | { type: "putAway"; actorId: string; label: string }
   /** Something taken in hand on its holder's own turn (the fight screen's In hand row),
    *  and what was put away to make room for it. */
   | { type: "drew"; actorId: string; label: string; stowed: string[] }
@@ -4236,6 +4268,9 @@ export type RulesetCombatEvent =
     }
   /** Another of the party took the slot that had come up (1.897). */
   | { type: "slot"; actorId: string; fromId: string }
+  /** A turn put off as it began, and taken after somebody else's (1.918). */
+  | { type: "delayed"; actorId: string }
+  | { type: "delayOver"; actorId: string }
   | {
       type: "move";
       actorId: string;
@@ -4852,6 +4887,8 @@ export interface RulesetCombatOption {
   futile?: true;
   /** Shown, but not to be used: it is `stationary` and its user has walked this turn (1.917). */
   afterWalk?: true;
+  /** Shown, but not to be used, and why: `free-slot`, no hand free for it (1.918). */
+  blocked?: "free-slot";
   /** Whoever may strike at its user for using it within their reach (`opportunity.also`, 1.914). */
   provokes?: string[];
   /** The trap it disarms (1.669): its caster's and the action that laid it. */

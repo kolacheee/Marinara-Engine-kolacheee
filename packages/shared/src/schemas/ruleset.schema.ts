@@ -5585,11 +5585,25 @@ const rulesetMultipleAttackStepsSchema = z.array(z.number().int().min(-100).max(
 export interface RulesetOpportunityAlso {
   catalogs?: string[];
   shots?: true;
+  /** Creature actions with one of these qualities (Capability API 1.918): a cultist's spells, which name no catalog. */
+  qualities?: string[];
+  /** Any step that starts within reach, not only one that leaves it (Capability API 1.918). */
+  moves?: true;
+  /** Getting up within reach (Capability API 1.918), struck before they are up. */
+  stands?: true;
 }
 const opportunityAlsoSchema: z.ZodType<RulesetOpportunityAlso, unknown> = z
-  .object({ catalogs: z.array(sheetId).min(1).max(8).optional(), shots: z.literal(true).optional() })
+  .object({
+    catalogs: z.array(sheetId).min(1).max(8).optional(),
+    shots: z.literal(true).optional(),
+    qualities: z.array(promptSafeText(40)).min(1).max(8).optional(),
+    moves: z.literal(true).optional(),
+    stands: z.literal(true).optional(),
+  })
   .strict()
-  .refine((also) => also.catalogs || also.shots, { message: 'Say what draws a strike: "catalogs", "shots" or both' });
+  .refine((also) => also.catalogs || also.shots || also.qualities || also.moves || also.stands, {
+    message: 'Say what draws a strike: "catalogs", "shots", "qualities", "moves" or "stands"',
+  });
 
 /** The steps of `multipleAttack.against` (Capability API 1.913), typed by hand to keep the definition's type small. */
 export interface RulesetMultipleAttackAgainst {
@@ -13825,6 +13839,17 @@ const combatAbilitySourceSchema = battleSkillsSchema.extend({
 /** What a condition DOES, from a closed list the kind implements. A ruleset maps its own condition
  *  ids onto them, so the sheet's conditions and the fight's are one record and a poisoned character
  *  is still poisoned when the fight ends. */
+/** What a bare roll must meet before anything aimed at one creature lands (Capability API 1.918). */
+export interface RulesetConditionFlatCheck {
+  own?: number;
+  against?: number;
+}
+const conditionFlatCheckSchema: z.ZodType<RulesetConditionFlatCheck, unknown> = z
+  .object({ own: z.number().int().min(2).max(100).optional(), against: z.number().int().min(2).max(100).optional() })
+  .strict()
+  .refine((rule) => rule.own !== undefined || rule.against !== undefined, {
+    message: '"flatCheck" says "own", "against" or both',
+  });
 const combatConditionEffectSchema = z.enum([
   "own-attacks-advantage",
   "own-attacks-disadvantage",
@@ -14211,8 +14236,13 @@ const combatModifierBaseSchema = z
     if (modifier.abilities !== undefined && modifier.to !== "checks") {
       add("abilities", '"abilities" narrows a change to checks');
     }
-    if (modifier.fromSource && modifier.to !== "damage-taken" && !(modifier.to === "attacks-taken" && modifier.mode)) {
-      add("fromSource", '"fromSource" narrows damage-taken, or the advantage of attacks-taken');
+    if (
+      modifier.fromSource &&
+      modifier.to !== "damage-taken" &&
+      modifier.to !== "defense" &&
+      !(modifier.to === "attacks-taken" && modifier.mode)
+    ) {
+      add("fromSource", '"fromSource" narrows damage-taken, defense, or the advantage of attacks-taken');
     }
     if (modifier.flat === 0) add("flat", "A flat change of 0 changes nothing");
     if (modifier.dice !== undefined && !RULESET_ROLLED_MODIFIER_TARGETS.includes(modifier.to)) {
@@ -15518,6 +15548,10 @@ const combatConditionSchema = z
     /** What its holder does to a creature whose space it enters, once a turn each (Capability API
      *  1.504): Fire Form. */
     entering: conditionEnteringSchema.optional(),
+    /** A bare roll of the attack dice before anything aimed at one creature can land (Capability API 1.918): `own`
+     *  is what its holder must meet to reach anybody on the other side (dazzled 5, blinded 11), `against` what they
+     *  must meet to reach its holder (concealed 5, invisible 11). The highest that applies is rolled once. */
+    flatCheck: conditionFlatCheckSchema.optional(),
     /** Illusory duplicates that draw attacks made against its holder (Capability API 1.505): Mirror
      *  Image. */
     duplicates: conditionDuplicatesSchema.optional(),
@@ -16574,8 +16608,15 @@ const contestAppliesSchema = z
     condition: sheetId,
     rounds: z.number().int().min(1).max(100).optional(),
     value: z.number().int().min(1).max(100).optional(),
+    /** `rounds` counted on the winner's turns, from their next one (Capability API 1.918): with 1, "until the
+     *  end of your next turn", 2e's Grapple. */
+    of: z.literal("source").optional(),
+    /** Over once its holder was attacked by whoever put it on, hit or missed (Capability API 1.918): 2e's
+     *  Feint, for the next attack. */
+    endsAfter: z.literal("attacked-by-source").optional(),
   })
-  .strict();
+  .strict()
+  .refine((entry) => !entry.of || entry.rounds !== undefined, { message: '"of" counts "rounds", so it needs them' });
 
 /** The target's own DC a contest is rolled against (Capability API 1.862): `base` plus the target's
  *  bonus on one of the sheet's saves or one of `combat.checks`. Nobody rolls against it. */
@@ -16627,7 +16668,7 @@ const contestResultSchema = z
     both: z
       .object({
         applies: z
-          .array(z.union([sheetId, contestAppliesSchema.omit({ rounds: true })]))
+          .array(z.union([sheetId, z.object({ condition: sheetId, value: z.number().int().min(1).max(100).optional() }).strict()]))
           .min(1)
           .max(4),
         whileTargetHolds: sheetId,
@@ -16665,6 +16706,20 @@ const contestResultSchema = z
     },
   );
 
+/** What somebody standing in the way is worth as cover (Capability API 1.918). */
+const coverCreaturesSchema: z.ZodType<{ bonus: number }, unknown> = z
+  .object({ bonus: z.number().int().min(1).max(100) })
+  .strict();
+
+/** A slot of its user's a contest needs free (Capability API 1.918), or the tags of a held weapon that does as well. */
+export interface RulesetContestFreeSlot {
+  slot: string;
+  orHolding?: string[];
+}
+const contestFreeSlotSchema: z.ZodType<RulesetContestFreeSlot, unknown> = z
+  .object({ slot: sheetId, orHolding: z.array(promptSafeText(40)).min(1).max(8).optional() })
+  .strict();
+
 /** A CONTEST: both sides throw the fight's own attack dice and add a check, the higher total wins,
  *  and the winner changes what holds the loser or where the loser stands. How grabbing somebody,
  *  shoving them over or away, and breaking free are said, in the ruleset's own words. */
@@ -16692,7 +16747,8 @@ const combatContestBaseSchema = z
     difficulty: z.number().int().min(0).max(1000).optional(),
     /** Rolled against the target's own DC (Capability API 1.862): `base` (10 when left out) plus the
      *  target's bonus on a save of the sheet's (`save`) or a check of `combat.checks` (`check`). The
-     *  target rolls nothing. One of this, `defender` and `difficulty`. */
+     *  target rolls nothing. One of this, `defender` and `difficulty`. With `from`, it is the DC of whoever
+     *  holds the actor, where the hold names none of its own (Capability API 1.918). */
     defenderDc: contestDefenderDcSchema.optional(),
     /** Rolled against the target's own recovery DC where dying is a value (Capability API 1.876), this
      *  much added to it: 2e's Administer First Aid on the dying. Only with `targetDying`, and one of this,
@@ -16725,6 +16781,10 @@ const combatContestBaseSchema = z
     pulls: z.literal(true).optional(),
     /** Who takes a tie. */
     ties: z.enum(["defender", "attacker"]).default("defender"),
+    /** The actor needs one of this item slot free (Capability API 1.918), 2e's "at least one hand free":
+     *  without one it is shown greyed, saying why. A weapon in hand with one of the tags `orHolding` does
+     *  as well, a flail for a Trip. A creature with no sheet always has one. */
+    freeSlot: contestFreeSlotSchema.optional(),
     /** Aimed only at whoever put this condition on the actor, and offered only while it holds: how
      *  breaking free is said. */
     from: z
@@ -17495,6 +17555,10 @@ const combatObjectSchema = z
         /** The places in the order are the sides' rather than anybody's own (Capability API 1.897): when one of the
          *  party's comes up, any of them who has not acted this round may take it. Genesys's initiative slots. */
         slots: z.literal(true).optional(),
+        /** Whoever plays a character may put their turn off as it begins (Capability API 1.918): 2e's Delay. The
+         *  turn is not begun at all, and as any later turn ends they are asked whether to take it now, at which
+         *  their place in the order moves there. A turn not taken before their next one comes round is lost. */
+        delays: z.literal(true).optional(),
         /** The number is kept and moved by attacks rather than thrown again, and the order follows it
          *  as each round begins. `dice-pool` fights only. */
         resource: combatInitiativeResourceSchema.optional(),
@@ -17859,7 +17923,9 @@ const combatObjectSchema = z
         bonus: z.number().int().min(0).max(100),
         threeQuarters: z.number().int().min(0).max(100).optional(),
         saves: z.array(sheetId).min(1).max(12).optional(),
-        creatures: z.literal(true).optional(),
+        /** `{ "bonus": 1 }` (Capability API 1.918): somebody in the way is worth that instead, against attacks
+         *  and the saves cover helps, where nothing else covers the target. 2e's lesser cover. */
+        creatures: z.union([z.literal(true), coverCreaturesSchema]).optional(),
         groundUnderTarget: z.boolean().optional(),
       })
       .strict()
@@ -17926,6 +17992,9 @@ const combatObjectSchema = z
       .optional(),
     attacks: z.array(combatAttackSourceSchema).max(8).optional(),
     abilities: z.array(combatAbilitySourceSchema).max(8).optional(),
+    /** Catalog entries everybody with a sheet may use without holding a row for them (Capability API 1.918), as
+     *  `catalog/entry`: the basic actions of a game, 2e's Take Cover. They cost what their mechanics say. */
+    everyone: z.array(promptSafeText(120)).min(1).max(24).optional(),
     standard: z.array(combatStandardActionSchema).max(8).optional(),
     /** What a standard action spends of its budget when it is more than one (Capability API 1.856):
      *  `{ "ready": 2 }`. Only actions named in `standard`. */
@@ -17950,6 +18019,13 @@ const combatObjectSchema = z
          *  helped ally's edge counts only on an attack at one of them. */
         help: z
           .object({ beside: z.literal(true) })
+          .strict()
+          .optional(),
+        /** `disengage` moves its user this far at most, in the ruleset's own distance unit, on nothing but
+         *  itself (Capability API 1.918): 2e's Step, 5 feet that draw no strike. The walk comes with it, is
+         *  not bought, and no further walking this turn goes unanswered for it. */
+        disengage: z
+          .object({ distance: z.number().finite().gt(0).max(10000) })
           .strict()
           .optional(),
       })
@@ -22290,6 +22366,9 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         });
       }
       if (contest.from) conditionId(contest.from.holding, [...path, "from", "holding"]);
+      if (contest.freeSlot && !def.items?.slots?.some((slot) => slot.id === contest.freeSlot!.slot)) {
+        issue([...path, "freeSlot", "slot"], `Unknown item slot "${contest.freeSlot.slot}"`);
+      }
       if (contest.targetHolds) conditionId(contest.targetHolds, [...path, "targetHolds"]);
       contest.actorHolds?.forEach((id, holdIndex) => conditionId(id, [...path, "actorHolds", holdIndex]));
       // A size of the fight's own (1.587).
@@ -22336,11 +22415,8 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
             [...path, "defenderDc"],
             "A pool fight counts successes, so it has no total to meet the target's own DC with",
           );
-        if (contest.pulls || contest.from)
-          issue(
-            [...path, "defenderDc"],
-            "A contest that breaks free or pulls is rolled against its hold's escape DC, not the target's own",
-          );
+        if (contest.pulls)
+          issue([...path, "defenderDc"], "A contest that pulls is rolled against its hold's escape DC, not the target's own");
       }
       // The target's recovery DC (1.876) is the one a value dying rule makes, met by the dying and nobody else,
       // on a total a pool fight never adds up.
@@ -22703,6 +22779,9 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       combat.standardEffects.dodge.saves.forEach((save, index) => {
         if (!saves.has(save)) issue(at("standardEffects", "dodge", "saves", index), `Unknown save "${save}"`);
       });
+    }
+    if (combat.standardEffects?.disengage && !standard.has("disengage")) {
+      issue(at("standardEffects", "disengage"), "This ruleset has no disengage for this to belong to");
     }
     if (combat.standardEffects?.help && !standard.has("help")) {
       issue(at("standardEffects", "help"), "This ruleset has no help for this to belong to");

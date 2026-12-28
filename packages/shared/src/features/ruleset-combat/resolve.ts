@@ -59,6 +59,7 @@ import { rulesetMaterialFor } from "../rulesets/material.js";
 import { rulesetKindsCounted } from "../rulesets/modifier-kinds.js";
 import {
   RULESET_PICK_UP_OPTION_PREFIX,
+  RULESET_PUT_AWAY_OPTION_PREFIX,
   RULESET_AVERT_OPTION_PREFIX,
   RULESET_SLIP_OPTION_PREFIX,
   RULESET_LEND_OPTION_PREFIX,
@@ -136,6 +137,9 @@ import {
   rulesetDefiance,
   rulesetDefying,
   rulesetMovementAllowance,
+  endRulesetStep,
+  grantRulesetStep,
+  rulesetStepCells,
   rulesetSpeedZero,
   rulesetSealed,
   rulesetSealedApart,
@@ -229,6 +233,7 @@ import {
   rulesetPullPath,
   rulesetSqueezeAt,
   rulesetPushPath,
+  rulesetProvokedByStanding,
   rulesetStepLeavesReach,
   rulesetProvokedByUse,
   rulesetThreateningEnemies,
@@ -289,6 +294,8 @@ import {
   RULESET_ZONE_CHECK_OPTION_PREFIX,
   RULESET_ZONE_CLOSE_OPTION_PREFIX,
   RULESET_PASS_OPTION,
+  RULESET_ACT_NOW_OPTION,
+  RULESET_DELAY_OPTION,
   RULESET_STAND_OPTION,
   RULESET_CLIMB_OUT_OPTION,
   RULESET_MOUNT_OPTION_PREFIX,
@@ -325,7 +332,11 @@ import {
   rulesetUncompelledOptions,
   rulesetContestCheck,
   rulesetHoldsTagged,
+  rulesetAimsAtOne,
   rulesetEscapeDc,
+  rulesetFlatToReach,
+  rulesetHoldDc,
+  rulesetMayActNow,
   rulesetContestDc,
   rulesetHoldsFor,
   rulesetCostSteps,
@@ -413,6 +424,7 @@ import type {
   RulesetBlowKind,
   RulesetCombatAction,
   RulesetCombatRays,
+  RulesetContestApplies,
   RulesetCombatHealAdd,
   RulesetAttackedRecord,
   RulesetMissedPart,
@@ -480,7 +492,7 @@ import {
 import { rulesetChangeGround, rulesetClearGrowth, rulesetGrowthRule, rulesetRunBoardEvents } from "./board-events.js";
 import { RULESET_CALL_MAX, RULESET_CALLED_FIGHT_MAX, rulesetCallCreatures, rulesetTurnAfterCalls } from "./calls.js";
 import { rulesetFormAllowed, rulesetKeepsAction, rulesetLeaveShape, rulesetTakeShape } from "./shape.js";
-import { rulesetDrawAsUsed } from "./in-hand.js";
+import { rulesetDrawAsUsed, rulesetPutAway } from "./in-hand.js";
 import { RULESET_SLOT_OPTION_PREFIX, rulesetSlotTakers } from "./ranges.js";
 import {
   recoveryBand,
@@ -6091,6 +6103,7 @@ function spendBudget(ctx: RulesetCombatContext, combatant: RulesetCombatant, bud
  * itself grants (an extra walk) survives.
  */
 function payForChoice(ctx: RulesetCombatContext, combatant: RulesetCombatant, budget: string, price = 1): void {
+  endRulesetStep(combatant);
   if (budget === rulesetMovementCostBudget(ctx.combat)) {
     if (combatant.movementLeft !== undefined) combatant.movementLeft = 0;
     if (combatant.modeLeft) combatant.modeLeft = {};
@@ -9226,6 +9239,9 @@ export function applyRulesetCombatChoice(
 ): RulesetCombatStep {
   const step = withSaveDifficulties(definition, state, (view) => applyAlteredChoice(definition, view, choice, roller));
   const drawn = withItemDrawn(definition, step, choice);
+  // Something was done in it (1.918): the turn can no longer be put off.
+  if (state.putOff && drawn.state !== state && drawn.state.putOff?.id === choice.actorId && choice.optionId !== RULESET_DELAY_OPTION)
+    delete drawn.state.putOff;
   // Anybody who came into the fight on a hex board stands on hexes too (1.893).
   rulesetMarkHexes(drawn.state);
   return drawn;
@@ -9539,8 +9555,13 @@ function applyChoice(
       choice.optionId,
     );
   }
+  if (option.id === RULESET_DELAY_OPTION) {
+    const { ctx, finish } = begin(definition, combat, state, roller);
+    putTurnOff(definition, combat, ctx);
+    return finish();
+  }
   // Shown only to say why it can't be used after a walk (1.917).
-  if (option.afterWalk) return refusal(state, choice.actorId, "unknown-option", choice.optionId);
+  if (option.afterWalk || option.blocked) return refusal(state, choice.actorId, "unknown-option", choice.optionId);
   // Offered only with an alteration that makes it usable now (1.253).
   if (option.alterNeeded && !alters?.some((alter) => alter.id === option.alterNeeded)) {
     return refusal(state, choice.actorId, "bad-alter", choice.optionId);
@@ -9606,6 +9627,15 @@ function applyChoice(
     if (!working.dropped.length) delete working.dropped;
     ctx.events.push({ type: "pickedUp", actorId: working.id, label: option.label });
     noteOutcome(ctx);
+    return finish();
+  }
+
+  // Putting away what fills a slot a contest needs free (1.918), for the turn's free interaction.
+  if (option.id.startsWith(RULESET_PUT_AWAY_OPTION_PREFIX)) {
+    const { ctx, finish } = begin(definition, combat, state, roller);
+    const working = rulesetCombatant(ctx.state, actor.id)!;
+    const event = rulesetPutAway(definition, working, Number(option.id.slice(RULESET_PUT_AWAY_OPTION_PREFIX.length)));
+    if (event) ctx.events.push(event);
     return finish();
   }
 
@@ -11530,7 +11560,7 @@ function resolveContest(
   // Breaking free of a hold that names its escape DC (1.103), or rolled against the target's own DC
   // (1.862): nobody throws for the holder or the target, and the actor wins on meeting the number.
   const ownDc = rulesetContestDc(ctx.definition, ctx.combat, target, contest, ctx.state);
-  const escapeDc = ownDc ?? rulesetEscapeDc(actor, contest, target);
+  const escapeDc = rulesetHoldDc(actor, contest) ?? ownDc ?? rulesetEscapeDc(actor, contest, target);
   // Read off the fight's four results (1.862), by the margin over that number and the kept die's
   // natural, where the contest is rolled against the target's own DC or says what a critical does. One
   // that says neither is won or lost as before.
@@ -11746,10 +11776,12 @@ function resolveContest(
 }
 
 /** A condition a contest's result puts on (1.862: at its number, if it gives one). */
-function contestApplies(entry: { condition: string; rounds?: number; value?: number }): RulesetCombatApplies {
+function contestApplies(entry: RulesetContestApplies): RulesetCombatApplies {
   return {
     condition: entry.condition,
-    duration: entry.rounds !== undefined ? { rounds: entry.rounds } : "instant",
+    duration:
+      entry.rounds !== undefined ? { rounds: entry.rounds, ...(entry.of ? { of: entry.of } : {}) } : "instant",
+    ...(entry.endsAfter ? { endsAfter: entry.endsAfter } : {}),
     ...(entry.value !== undefined ? { value: entry.value } : {}),
   };
 }
@@ -12824,6 +12856,13 @@ function answerInWindow(
     return chooseSymbolSpend(definition, combat, state, actor, option.symbolSpend, roller);
   }
   // A lair action (1.315), resolved as its maker's own turn would resolve it.
+  if (option.id === RULESET_ACT_NOW_OPTION) {
+    const { ctx, finish } = begin(definition, combat, state, roller);
+    takeTurnNow(ctx, rulesetCombatant(ctx.state, actor.id)!);
+    goOn(definition, combat, ctx);
+    noteOutcome(ctx);
+    return finish();
+  }
   if (window.kind === "signature" && option.lairOf) {
     return takeLairAction(definition, combat, state, window, actor, option.lairOf, choice, roller);
   }
@@ -15159,6 +15198,23 @@ function groundFlier(ctx: RulesetCombatContext, flier: RulesetCombatant): void {
 function resolveStand(ctx: RulesetCombatContext, actor: RulesetCombatant, option: RulesetCombatOption): void {
   // Paid for with an action instead, where walking is bought with actions.
   const cost = option.movementCost ?? (option.budget ? 0 : rulesetStandCost(actor));
+  // Whoever has them within reach may strike first (1.918), while they are still down.
+  const waiting = rulesetProvokedByStanding(ctx.definition, ctx.combat, ctx.state, actor);
+  if (waiting.length > 0 && !ctx.state.window) {
+    const here = { x: actor.x!, y: actor.y! };
+    openWindow(ctx, {
+      kind: "reaction",
+      trigger: { kind: "leaves-reach", moverId: actor.id, from: here, to: { ...here }, label: option.label },
+      waiting,
+      resume: { kind: "walk", actorId: actor.id, from: here, walked: [], path: [], asked: waiting, spent: 0, stands: { cost } },
+    });
+    if (ctx.state.window) return;
+  }
+  standUp(ctx, actor, cost);
+}
+
+/** Up on their feet, and the price of it said. */
+function standUp(ctx: RulesetCombatContext, actor: RulesetCombatant, cost: number): void {
   spendRulesetMovement(actor, cost);
   const condition = rulesetProneCondition(ctx.definition, ctx.combat, actor);
   if (condition) removeCondition(ctx, actor, condition, "expired");
@@ -15374,6 +15430,10 @@ function resolveMove(
  * ones that were meant to be, so a walk cut short by a blow says where it really ended.
  */
 function walkOn(ctx: RulesetCombatContext, actor: RulesetCombatant, resume: RulesetWalkResume): void {
+  if (resume.stands) {
+    if (rulesetCombatStanding(actor)) standUp(ctx, actor, resume.stands.cost);
+    return;
+  }
   const opportunity = ctx.combat.opportunity;
   const grid = ctx.state.board?.grid;
   const walked = [...resume.walked];
@@ -15596,6 +15656,7 @@ function walkOn(ctx: RulesetCombatContext, actor: RulesetCombatant, resume: Rule
   }
   if (!stopped && !rulesetCombatStanding(actor)) stopped = true;
   spendRulesetMovement(actor, spent);
+  if (!legendary && spent > 0) endRulesetStep(actor);
   if (halted) {
     delete ctx.walkHalted;
     actor.movementLeft = 0;
@@ -16475,8 +16536,13 @@ function resolveStandard(
     actor.flags.dashed = true;
     // The same allowance again, in a fight that has cells to spend it on.
     if (actor.movement !== undefined) grantRulesetMovement(ctx.definition, ctx.combat, actor, ctx.state);
-  } else if (action === "disengage") actor.flags.disengaged = true;
-  else if (action === "hide" && ctx.combat.hiding) {
+  } else if (action === "disengage") {
+    actor.flags.disengaged = true;
+    // A short step rather than a walk nobody answers (1.918).
+    const cells = rulesetStepCells(ctx.combat);
+    if (cells !== undefined && actor.movement !== undefined)
+      grantRulesetStep(ctx.definition, ctx.combat, actor, cells, ctx.state);
+  } else if (action === "hide" && ctx.combat.hiding) {
     // Hiding for real (1.287): a Stealth check, hidden from each opponent it beats unseen.
     // A thief who has moved no more than half their speed hides with advantage, and a ranger
     // standing still adds what that is worth (1.292).
@@ -19531,6 +19597,21 @@ function resolveActionBodyIn(
       }
       if (reflected) continue;
     }
+    // Hard to make out (1.918): a bare roll first, and nothing lands on a failure.
+    const flat = held ? 0 : rulesetFlatToReach(ctx.definition, ctx.combat, ctx.state, actor, target);
+    if (flat > 0 && rulesetAimsAtOne(action)) {
+      const roll = ctx.roll(ctx.combat.attackRoll?.dice.sides ?? 20);
+      ctx.events.push({
+        type: "flatCheck",
+        actorId: actor.id,
+        targetId: target.id,
+        label: action.label,
+        roll,
+        difficulty: flat,
+        passed: roll >= flat,
+      });
+      if (roll < flat) continue;
+    }
     // Each target an attack rolls for is a hit of its own, its dice not yet rolled.
     hitNow = null;
     // Killed outright (1.196): nothing else it does matters to the dead.
@@ -21522,6 +21603,33 @@ export function rulesetTakeSlot(
   return step;
 }
 
+/** The turn that has just begun is put off (1.918): its actor is as they were before it, and the next one's begins. */
+function putTurnOff(definition: RulesetDefinition, combat: RulesetCombat, ctx: RulesetCombatContext): void {
+  const { id, before } = ctx.state.putOff!;
+  const place = ctx.state.combatants.findIndex((one) => one.id === id);
+  ctx.state.combatants[place] = { ...structuredClone(before), delaying: true };
+  delete ctx.state.putOff;
+  ctx.state.acted = (ctx.state.acted ?? []).filter((one) => one !== id);
+  if (ctx.state.round === 1) ctx.state.tookTurn = (ctx.state.tookTurn ?? []).filter((one) => one !== id);
+  ctx.events.push({ type: "delayed", actorId: id });
+  beginNextTurn(definition, combat, ctx);
+}
+
+/** Whoever put their turn off takes it next (1.918), their place in the order moved to right after the turn that ended. */
+function takeTurnNow(ctx: RulesetCombatContext, actor: RulesetCombatant): void {
+  delete actor.delaying;
+  const { order } = ctx.state;
+  const from = order.indexOf(actor.id);
+  if (from < 0) return;
+  order.splice(from, 1);
+  if (from <= ctx.state.turn) ctx.state.turn -= 1;
+  order.splice(ctx.state.turn + 1, 0, actor.id);
+  // In the order of the turns as they are now, so the next round goes on from here.
+  const before = rulesetCombatant(ctx.state, order[ctx.state.turn] ?? "");
+  if (before) actor.initiative = before.initiative;
+  ctx.events.push({ type: "delayOver", actorId: actor.id });
+}
+
 function advanceTurn(
   definition: RulesetDefinition,
   state: RulesetEncounterState,
@@ -21617,9 +21725,14 @@ function openSignatureWindow(ctx: RulesetCombatContext): boolean {
     for (const actionId of new Set(maker.zones.filter((zone) => zone.untilLair).map((zone) => zone.actionId)))
       endZones(ctx, maker, actionId);
   }
-  const waiting = [...new Set(ctx.state.order)].filter(
-    (id) => rulesetSignatureOptions(ctx.definition, ctx.state, id).length > 0,
-  );
+  // Whoever put their turn off is asked first (1.918).
+  const delaying = [...new Set(ctx.state.order)].filter((id) => rulesetMayActNow(ctx.state, id));
+  const waiting = [
+    ...delaying,
+    ...[...new Set(ctx.state.order)].filter(
+      (id) => !delaying.includes(id) && rulesetSignatureOptions(ctx.definition, ctx.state, id).length > 0,
+    ),
+  ];
   if (waiting.length === 0) return false;
   // A round that throws initiative again has no next actor until it has been thrown, and that is
   // done once the window has closed, so a window at the end of a round names nobody rather than
@@ -21767,6 +21880,10 @@ function beginNextTurn(
   delete ctx.state.slot;
   if (actor?.side === "party" && combat.initiative.slots)
     ctx.state.slot = { id: actor.id, before: structuredClone(actor) };
+  delete ctx.state.putOff;
+  if (actor) delete actor.delaying;
+  if (actor?.side === "party" && actor.sheet && combat.initiative.delays && rulesetCombatStanding(actor))
+    ctx.state.putOff = { id: actor.id, before: structuredClone(actor) };
   if (actor) {
     // Back from a blink before anything of the turn (1.506).
     blinkBack(ctx, actor);

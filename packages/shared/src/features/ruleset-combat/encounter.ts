@@ -5510,6 +5510,38 @@ function storedBlockActions(
   });
 }
 
+/** What everybody with a sheet may use (`combat.everyone`, 1.918), at their own numbers and for its own cost. */
+function everyoneActions(
+  definition: RulesetDefinition,
+  combatant: RulesetCombatant,
+  byRef: ReturnType<typeof rulesetCatalogEntriesByRef>,
+  perCell: number | undefined,
+): RulesetCombatAction[] {
+  const combat = definition.combat!;
+  const build = combatant.sheet!.build;
+  const evaluated = evaluateRulesetSheetLive(definition, build, combatant.sheet!.live ?? {});
+  return (combat.everyone ?? []).flatMap((ref) => {
+    const entry = byRef.get(ref);
+    if (!entry?.mechanics) return [];
+    const catalogId = ref.slice(0, ref.indexOf("/"));
+    const header = definition.catalogs?.find((catalog) => catalog.id === catalogId);
+    const action = mechanicsAction(definition, entry.mechanics, {
+      id: `everyone:${ref}`,
+      kind: "ability",
+      label: entry.label,
+      budget: entry.mechanics.budget ?? combat.economy.budgets[0]!.id,
+      toHit: 0,
+      build,
+      evaluated,
+      perCell: perCell === undefined ? undefined : (header?.units?.distance?.perCell ?? perCell),
+    });
+    if (!action) return [];
+    action.catalog = catalogId;
+    action.entry = ref;
+    return [action];
+  });
+}
+
 /** What the conditions of the fight let their holder use while they hold (1.236), put on everybody's
  *  list now and offered only while they hold it: 5e's Dispel Evil and Good, whose Break Enchantment
  *  and Dismissal are its caster's. Their numbers are the holder's own, as their spells' are; a
@@ -6829,6 +6861,7 @@ function contestActions(
         ...(contest.actorHolds ? { actorHolds: [...contest.actorHolds] } : {}),
         ...(contest.advantageAtMostSize ? { advantageAtMostSize: contest.advantageAtMostSize } : {}),
         ties: contest.ties,
+        ...(contest.freeSlot ? { freeSlot: { ...contest.freeSlot } } : {}),
         ...(contest.from ? { from: contest.from.holding } : {}),
         ...(contest.from?.escapable ? { escapable: true as const } : {}),
         ...(contest.maxSizeAbove !== undefined ? { maxSizeAbove: contest.maxSizeAbove } : {}),
@@ -7217,6 +7250,8 @@ export function rulesetMovementPurchase(
 ): number | undefined {
   const budget = rulesetMovementCostBudget(combat);
   if (!budget || cost <= left) return 0;
+  // A short step (1.918) is all the walking it bought.
+  if (actor.flags.stepping) return undefined;
   if (allowance < 1) return undefined;
   const purchases = Math.ceil((cost - left) / allowance);
   return (actor.budgets[budget] ?? 0) >= purchases ? purchases : undefined;
@@ -7225,7 +7260,7 @@ export function rulesetMovementPurchase(
 /** The most full allowances the holder can buy now: none when walking is free or the speed is under a cell. */
 export function rulesetMovementPurchasesAffordable(combat: RulesetCombat, actor: RulesetCombatant): number {
   const budget = rulesetMovementCostBudget(combat);
-  if (!budget || (actor.movement ?? 0) < 1) return 0;
+  if (!budget || (actor.movement ?? 0) < 1 || actor.flags.stepping) return 0;
   return Math.floor(actor.budgets[budget] ?? 0);
 }
 
@@ -7256,6 +7291,41 @@ export function rulesetWithPurchasedMovement<T>(
     if (hadModes) actor.modeLeft = modeLeft;
     else delete actor.modeLeft;
   }
+}
+
+/** A getaway that is a short step (`standardEffects.disengage`, 1.918): `cells` to walk on, and no more than they could
+ *  walk at all. */
+export function grantRulesetStep(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  combatant: RulesetCombatant,
+  cells: number,
+  state?: RulesetEncounterState,
+): void {
+  const allowance = rulesetMovementAllowance(definition, combat, combatant, state);
+  combatant.flags.stepping = true;
+  combatant.movementLeft = Math.min(cells, allowance);
+  const modes = rulesetModeAllowances(definition, combat, combatant, state);
+  if (modes)
+    combatant.modeLeft = Object.fromEntries(
+      Object.entries(modes).map(([mode, most]) => [mode, Math.min(cells, most ?? 0)]),
+    );
+}
+
+/** How far a getaway steps, in cells (1.918), or undefined where it lets its user walk as far as they like. */
+export function rulesetStepCells(combat: RulesetCombat): number | undefined {
+  const step = combat.standardEffects?.disengage;
+  const perCell = combat.distance?.perCell;
+  return step && perCell ? Math.max(1, Math.floor(step.distance / perCell)) : undefined;
+}
+
+/** The step is taken, or given up for something else: what was left of it is gone, and walking is bought again. */
+export function endRulesetStep(combatant: RulesetCombatant): void {
+  if (!combatant.flags.stepping) return;
+  delete combatant.flags.stepping;
+  delete combatant.flags.disengaged;
+  combatant.movementLeft = 0;
+  if (combatant.modeLeft) combatant.modeLeft = {};
 }
 
 /** The allowance back to full at the start of the holder's own turn. */
@@ -8175,6 +8245,11 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
     }
   }
 
+  // What everybody may use (1.918).
+  for (const combatant of combat.everyone?.length ? state.combatants : []) {
+    if (combatant.sheet)
+      combatant.actions = [...combatant.actions, ...everyoneActions(definition, combatant, handed(), perCell)];
+  }
   // What a condition lets its holder use (1.236).
   if (combat.conditions?.some((condition) => condition.actions?.length || condition.endable)) {
     for (const combatant of state.combatants) {

@@ -285,6 +285,21 @@ export function rulesetDrawAsUsed(
   };
 }
 
+/** The item at `index` is put away for the turn's one free interaction (1.918), and the menu read again from what is
+ *  still in hand. The fighter is changed in place; undefined, and nothing changed, for one that is not in hand. */
+export function rulesetPutAway(
+  definition: RulesetDefinition,
+  actor: RulesetCombatant,
+  index: number,
+): RulesetCombatEvent | undefined {
+  const held = actor.sheet?.items?.[index];
+  if (!held || actor.flags.pickedUp || !wornNow(actor, index)) return undefined;
+  actor.drawn = { ...actor.drawn, [index]: false };
+  actor.flags.pickedUp = true;
+  rulesetSyncHeldItems(definition, actor);
+  return { type: "putAway", actorId: actor.id, label: heldName(definition, held) };
+}
+
 /** The stack at `stack` is what the weapon at `weapon` shoots first from now on. False, and nothing
  *  changed, for a weapon on the fighter's menu that shoots nothing from the bag, or a stack it cannot
  *  shoot. */

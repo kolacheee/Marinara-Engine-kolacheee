@@ -831,6 +831,8 @@ export function rulesetStoredNow(combatant: RulesetCombatant, item?: number): Ru
 /** The option that picks something dropped back up (1.266), followed by what it picks up. */
 /** What the id of every action a player described starts with: a fighter has one at a time. */
 export const RULESET_IDEA_ID = "idea:";
+/** Putting away what fills a slot a contest needs free (1.918), followed by its place in `sheet.items`. */
+export const RULESET_PUT_AWAY_OPTION_PREFIX = "put-away:";
 export const RULESET_PICK_UP_OPTION_PREFIX = "pickup:";
 /** Spending more of an item's charges on a use (1.269): `charges:<how many more>`, paid with as a
  *  higher pool is, a step of a higher cost each. */
