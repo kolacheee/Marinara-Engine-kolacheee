@@ -1903,6 +1903,7 @@ export const RULESET_SHAPE_KEYS = [
   "guard",
   "hardness",
   "criticalFrom",
+  "laterAttacks",
 ] as const;
 
 export interface RulesetCombatMode {
@@ -2592,6 +2593,8 @@ export interface RulesetCombatant {
   /** The lowest natural attack face that is a critical for this fighter, read off their sheet
    *  (`attackRoll.criticalFrom`, 1.81). The die's highest face when absent. */
   criticalFrom?: number;
+  /** Their own steps for later attacks against a target they marked (`multipleAttack.against`, 1.913). */
+  laterAttacks?: { conditions: string[]; steps: number[]; lighter?: number[] };
   saves: Record<string, number>;
   /** What this combatant adds in a contest, by check id. Present only when the ruleset has checks. */
   checks?: Record<string, number>;
@@ -4012,6 +4015,16 @@ export type RulesetCombatEvent =
       difficulty: number;
       success: boolean;
       pool?: RulesetCombatPoolRoll;
+    }
+  /** A bare roll at a turn's start or end that may end a condition (`flatEnds`, 1.913). */
+  | {
+      type: "flatCheck";
+      actorId: string;
+      condition: string;
+      rolls: number[];
+      kept: number;
+      difficulty: number;
+      success: boolean;
     }
   | {
       type: "recharge";

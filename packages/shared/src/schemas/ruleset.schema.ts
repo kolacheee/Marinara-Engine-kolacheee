@@ -5578,6 +5578,23 @@ const PRICED_PERMISSION =
 /** The penalties of the second, third and later attacks of a turn (Capability API 1.856). */
 const rulesetMultipleAttackStepsSchema = z.array(z.number().int().min(-100).max(0)).min(1).max(6);
 
+/** The steps of `multipleAttack.against` (Capability API 1.913), typed by hand to keep the definition's type small. */
+export interface RulesetMultipleAttackAgainst {
+  conditions: string[];
+  when: RulesetValueRef;
+  steps: number[];
+  /** For an attack that is `lighter`. Without them it takes `steps`. */
+  lighter?: number[];
+}
+const multipleAttackAgainstSchema: z.ZodType<RulesetMultipleAttackAgainst, unknown> = z
+  .object({
+    conditions: z.array(sheetId).min(1).max(4),
+    when: rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>,
+    steps: rulesetMultipleAttackStepsSchema,
+    lighter: rulesetMultipleAttackStepsSchema.optional(),
+  })
+  .strict();
+
 /** The generic actions the kind implements, named once so a ruleset opts into the ones it has. Up
  *  here rather than beside the combat block because a catalog entry names them too: an ability that
  *  lets its holder buy one of them with another budget says which ones. */
@@ -15850,6 +15867,13 @@ const combatConditionSchema = z
     saveWhenDamaged: z
       .union([z.literal(true), z.object({ lean: z.enum(["advantage", "disadvantage"]) }).strict()])
       .optional(),
+    /** A bare roll of the attack dice at the end or start of each of its holder's turns, with nothing added, ends it at
+     *  `difficulty` or more (Capability API 1.913), whoever put it on: a flat check of 15 against persistent damage.
+     *  It is rolled after what the condition harms with, and the end of the fight ends it too. */
+    flatEnds: z
+      .object({ difficulty: z.number().int().min(1).max(1000), at: z.enum(["turn-end", "turn-start"]) })
+      .strict()
+      .optional(),
     /** Another combatant on the holder's side can spend this budget on their turn to end it
      *  (Capability API 1.125). Reach is in the ruleset's unit; omitted, it is one cell. `self`: its
      *  holder may too (Capability API 1.320), with no check: the showcase's Seed Hopper, torn free
@@ -17493,6 +17517,9 @@ const combatObjectSchema = z
               .object({ column: sheetId.optional(), steps: rulesetMultipleAttackStepsSchema })
               .strict()
               .optional(),
+            /** Other steps for whoever's sheet reads above 0 at `when`, against a target holding one of these
+             *  conditions that the attacker put on it (Capability API 1.913): a Flurry ranger's prey. */
+            against: multipleAttackAgainstSchema.optional(),
           })
           .strict()
           .optional(),
@@ -21883,6 +21910,22 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         at("attackRoll", "multipleAttack"),
         "A penalty on later attacks is added to a summed attack roll, which a dice-pool or symbol-pool fight does not throw: leave multipleAttack out",
       );
+    }
+    if (combat.kind !== "attack-vs-defense")
+      combat.conditions?.forEach((rule, index) => {
+        if (rule.flatEnds)
+          issue(
+            at("conditions", index, "flatEnds"),
+            "A bare roll throws the attack dice, which only an attack-vs-defense fight has: use an applied condition's saveEnds",
+          );
+      });
+    if (multiple?.against) {
+      const where = at("attackRoll", "multipleAttack", "against");
+      checkRef(multiple.against.when, [...where, "when"], derivedIds);
+      multiple.against.conditions.forEach((id, index) => {
+        if (!def.sheet.live.conditions.some((one) => one.id === id))
+          issue([...where, "conditions", index], `Unknown condition "${id}"`);
+      });
     }
     const lighterColumn = multiple?.lighter?.column;
     if (lighterColumn !== undefined) {

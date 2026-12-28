@@ -805,6 +805,18 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
         back: true,
       }),
     ],
+    [
+      "flatCheck",
+      say({
+        type: "flatCheck",
+        actorId: "corwin",
+        condition: "poisoned",
+        rolls: [16],
+        kept: 16,
+        difficulty: 15,
+        success: true,
+      }),
+    ],
     ["signature", say({ type: "signature", actorId: "lurker", optionId: "wail", label: "Wail", cost: 2, left: 1 })],
     // The three the turn's own economy adds: a strike out of what one spend bought, a budget an
     // ability handed back, and something that added itself to a blow.
@@ -1644,6 +1656,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
   assert.equal(printed.get("budget"), "Brenna has 0 Bonus action left.");
   assert.equal(printed.get("uses"), "Thorns: 1 of 3 left.");
   assert.equal(printed.get("prayed"), "Corwin prays: Bless.");
+  assert.equal(printed.get("flatCheck"), "Corwin rolls 16 against 15 and shakes off Poisoned.");
   assert.equal(printed.get("recharge"), "Thorns is ready again: 5, needing 5.");
   assert.equal(printed.get("signature"), "Thorn Lurker takes a legendary action: Wail, for 2 points, with 1 left.");
   assert.equal(printed.get("strikes"), "Brenna swings with Longsword, with 1 strike left.");

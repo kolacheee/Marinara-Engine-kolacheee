@@ -6646,6 +6646,7 @@ function tickConditionsNow(ctx: RulesetCombatContext, actor: RulesetCombatant, a
       );
       if (savedAgainst(ctx, actor, entry, saved)) continue;
     }
+    if (flatCheckEnds(ctx, actor, entry, at)) continue;
     if (numbered.has(entry.condition)) continue;
     // A clock counts the holder's turns down as each one ends, or, where it says so, as each begins.
     if (entry.rounds === null || at !== (entry.clock ?? "turn-end") || ticksOnSource(ctx, actor, entry)) continue;
@@ -6805,6 +6806,32 @@ function noteShookOff(holder: RulesetCombatant, entry: RulesetTrackedCondition):
   if (!entry.source || !actionId || entry.source === holder.id) return;
   const key = `${entry.source}/${actionId}`;
   holder.shookOff = { ...holder.shookOff, [key]: (holder.shookOff?.[key] ?? 0) + 1 };
+}
+
+/** A bare roll that may end a condition by its own rule (`flatEnds`, 1.913): nothing is added to it. */
+function flatCheckEnds(
+  ctx: RulesetCombatContext,
+  holder: RulesetCombatant,
+  entry: RulesetTrackedCondition,
+  at: "turn-start" | "turn-end",
+): boolean {
+  const rule = ctx.combat.conditions?.find((one) => one.condition === entry.condition)?.flatEnds;
+  const dice = ctx.combat.attackRoll?.dice;
+  if (!rule || rule.at !== at || !dice || holder.object) return false;
+  const rolls = rollRulesetDice(ctx.roll, dice.count, dice.sides);
+  const kept = sumOf(rolls);
+  const success = kept >= rule.difficulty;
+  ctx.events.push({
+    type: "flatCheck",
+    actorId: holder.id,
+    condition: entry.condition,
+    rolls,
+    kept,
+    difficulty: rule.difficulty,
+    success,
+  });
+  if (success) removeCondition(ctx, holder, entry.condition, "save");
+  return success;
 }
 
 function savedAgainst(
@@ -11422,7 +11449,7 @@ function resolveContest(
   if (counted !== undefined) delete ctx.pendingPlace;
   const place = ctx.attackPlace ?? counted;
   const later = contest.strike
-    ? rulesetMultipleAttack(ctx.combat, action, place === undefined ? undefined : place - 1)
+    ? rulesetMultipleAttack(ctx.combat, action, place === undefined ? undefined : place - 1, actor, target)
     : null;
   const eased = (targetSize !== undefined && atMost !== undefined && targetSize <= atMost) || contest.attackerAdvantage;
   const kept: { face?: number; sides?: number } = {};
@@ -12580,14 +12607,16 @@ function settleClocks(definition: RulesetDefinition, holder: RulesetCombatant, r
 /** Whether the end of the fight ends this: a clock's, a use's, a concentration's, an aura's, what the
  *  fight kept on, and one whose number counts down by itself (1.860), as no more turns are counted. */
 function endsWithFight(definition: RulesetDefinition, entry: RulesetTrackedCondition): boolean {
+  const rule = definition.combat?.conditions?.find((one) => one.condition === entry.condition);
   return (
     entry.rounds !== null ||
+    !!rule?.flatEnds ||
     !!entry.endsAfter ||
     !!entry.endsWhenHolder ||
     !!entry.concentration ||
     !!entry.aura ||
     !!entry.kept ||
-    !!definition.combat?.conditions?.find((one) => one.condition === entry.condition)?.value?.decreases
+    !!rule?.value?.decreases
   );
 }
 
@@ -19826,6 +19855,8 @@ function resolveActionBodyIn(
           ctx.combat,
           action,
           ctx.attackPlace === undefined ? undefined : ctx.attackPlace - 1,
+          actor,
+          target,
         );
         if (later) bonuses.push({ condition: "", multipleAttack: later.nth, value: later.value });
         const far = rulesetRangeStep(ctx.combat, ctx.state, actor, target, action);

@@ -1950,7 +1950,8 @@ const capabilityPackageManifestBaseSchema = z
 // 1.911: `combat.harmedBeforeActing` (a condition for whoever is hurt before their turn in a round) and an attack list's
 //        `damage.floor` (the least a hit deals).
 // 1.912: `combat.initiative.last` (whoever holds a weapon with one of these tags acts after everybody else).
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 912 } as const);
+// 1.913: `combat.attackRoll.multipleAttack.against` (smaller penalties against a marked target) and `combat.conditions[].flatEnds` (a bare roll ends it).
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 913 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

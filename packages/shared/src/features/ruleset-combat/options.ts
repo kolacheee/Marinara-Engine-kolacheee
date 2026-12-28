@@ -2349,7 +2349,8 @@ export function rulesetContestChance(
   // Read off four results (1.862): both successes win.
   const results = rulesetContestResults(definition, combat, actor, target, contest, state, action);
   if (results) return results.reduce((win, one) => (one.success ? win + one.chance : win), 0);
-  const later = state && action ? rulesetMultipleAttack(combat, action, rulesetAttacksMade(state, actor)) : null;
+  const later =
+    state && action ? rulesetMultipleAttack(combat, action, rulesetAttacksMade(state, actor), actor, target) : null;
   const mine = contestTotals(
     definition,
     combat,
@@ -2486,7 +2487,8 @@ export function rulesetContestResults(
   const against =
     rulesetContestDc(definition, combat, target, contest, state) ?? rulesetEscapeDc(actor, contest, target);
   if (against === undefined) return undefined;
-  const later = state && action ? rulesetMultipleAttack(combat, action, rulesetAttacksMade(state, actor)) : null;
+  const later =
+    state && action ? rulesetMultipleAttack(combat, action, rulesetAttacksMade(state, actor), actor, target) : null;
   const check = rulesetContestCheck(actor, contest, "attacker");
   const { modifiers, mode, floors } = contestSide(
     definition,
@@ -4382,10 +4384,19 @@ export function rulesetMultipleAttack(
   combat: RulesetCombat,
   action: RulesetCombatAction,
   made: number | null | undefined,
+  /** Who attacks whom: somebody with steps of their own against a target they marked takes those (1.913). */
+  actor?: RulesetCombatant,
+  target?: RulesetCombatant,
 ): { value: number; nth: number } | null {
   const rule = combat.attackRoll?.multipleAttack;
   if (!rule || made === undefined || made === null || made < 1 || !rulesetIsAttack(action)) return null;
-  const steps = action.lighter && rule.lighter ? rule.lighter.steps : rule.steps;
+  const own = actor?.laterAttacks;
+  const steps =
+    own && rulesetHeldBy(target, actor.id, own.conditions)
+      ? ((action.lighter ? own.lighter : undefined) ?? own.steps)
+      : action.lighter && rule.lighter
+        ? rule.lighter.steps
+        : rule.steps;
   return { value: steps[Math.min(made, steps.length) - 1]!, nth: made + 1 };
 }
 
@@ -5442,7 +5453,7 @@ function attackRollAgainst(
   const toHit =
     action.toHit +
     rulesetToHitAgainst(definition, action, target, actor) +
-    (rulesetMultipleAttack(combat, action, before)?.value ?? 0) +
+    (rulesetMultipleAttack(combat, action, before, actor, target)?.value ?? 0) +
     (rulesetRangeStep(combat, state, actor, target, action)?.value ?? 0) +
     (rulesetSplitPenalty(actor, action, before, combat)?.value ?? 0) +
     moved;

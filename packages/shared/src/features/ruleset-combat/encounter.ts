@@ -6725,6 +6725,14 @@ function sheetCombatant(
       const from = ref ? Math.round(resolveRulesetValueRef(definition, build, ref, evaluated)) : NaN;
       return Number.isFinite(from) && from >= 2 ? { criticalFrom: from } : {};
     })(),
+    ...(() => {
+      const against = combat.attackRoll?.multipleAttack?.against;
+      if (!against || !(resolveRulesetValueRef(definition, build, against.when, evaluated) > 0)) return {};
+      const { conditions, steps, lighter } = against;
+      return {
+        laterAttacks: { conditions: [...conditions], steps: [...steps], ...(lighter ? { lighter: [...lighter] } : {}) },
+      };
+    })(),
     saves,
     ...(checks ? { checks } : {}),
     ...(() => {

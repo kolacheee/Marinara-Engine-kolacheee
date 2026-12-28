@@ -964,6 +964,7 @@ Write `multipleAttack` inside `attackRoll`. The first attack of a turn takes no 
 - **A readied attack** takes the place it had when its user readied it, and that place's penalty, even when it goes off on somebody else's turn. Readied after one attack, it is the second attack. An attack made after readying does not change that.
 - **An attack held over to a later turn** counts once, when it lands, and not on the turn it was begun.
 - **Lighter attacks.** The attack being made decides which steps it takes. Mark a weapon with a yes-or-no column and name that column in `lighter.column`, or write `lighter: true` on a catalog entry's `mechanics`, a creature's action or an item's `attack`. Writing `lighter` anywhere without `lighter.steps` is refused.
+- **Smaller penalties against a marked target.** `against` (Capability API 1.913) gives other steps to a character whose sheet reads above 0 at `when`, against a target that holds one of `conditions` put on it by that character. `lighter` holds the steps for a `lighter` attack. For example, `"against": { "conditions": ["hunted"], "when": { "derived": "flurry" }, "steps": [-3, -6], "lighter": [-2, -4] }`.
 - **Summed dice only.** A `dice-pool` or `symbol-pool` fight refuses `multipleAttack`.
 - **What a player sees.** The odds on the menu, the odds in a window and the odds an opponent weighs all include the penalty. The log names it by its place in the turn: "12 + 9 - 5 (second attack) = 16", then "third attack", then "attack 4" and so on.
 

@@ -1770,6 +1770,13 @@ export function rulesetCombatEventLine(
         roll: rulesetRollText({ ...event, modifier: 0, total: event.kept }, t),
         from: event.from,
       });
+    case "flatCheck":
+      return key(event.success ? "flatCheckEnds" : "flatCheckStays", {
+        actor: names.combatant(event.actorId),
+        condition: names.condition(event.condition),
+        roll: rulesetRollText({ ...event, modifier: 0, total: event.kept }, t),
+        difficulty: event.difficulty,
+      });
     // A failed save turned into a success (1.317).
     case "legendaryResistance":
       return key("legendaryResistance", {
