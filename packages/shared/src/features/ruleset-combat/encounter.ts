@@ -2916,6 +2916,7 @@ function attackActions(
               : {}),
           },
     };
+    if (source.damage.floor && action.damage) action.damage.floor = source.damage.floor;
     // Its own per-die target, and the tags its blows carry (1.909).
     const target = pooled ? numberFromColumn(row, source.toHit.target?.column) : 0;
     if (target > 0) action.target = target;

@@ -1947,7 +1947,9 @@ const capabilityPackageManifestBaseSchema = z
 // own), a heal's `healsKinds` (which kinds of harm it closes), and `combat.attackRoll.defend.rolls[].again` (defenses
 // that wear out until the defender's next turn).
 // 1.910: a condition's `behavior.attacksWith` (its holder attacks only with what carries one of these tags).
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 910 } as const);
+// 1.911: `combat.harmedBeforeActing` (a condition for whoever is hurt before their turn in a round) and an attack list's
+//        `damage.floor` (the least a hit deals).
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 911 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

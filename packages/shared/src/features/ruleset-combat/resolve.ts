@@ -1615,6 +1615,16 @@ function afterBlow(
   // A blow that leaves somebody standing tests their concentration. One that takes them out does
   // not: going down ends it outright (`dropToZero`), so nothing is rolled for it.
   if (!out) concentrationFromDamage(ctx, target, dealt);
+  // Hurt before its turn in this round came (1.911): the spell it would have cast is spoiled.
+  const spoiled = ctx.combat.harmedBeforeActing?.condition;
+  if (
+    !out &&
+    spoiled &&
+    ctx.state.order.indexOf(target.id) > ctx.state.turn &&
+    losesByHolding(ctx, target, spoiled) &&
+    !rulesetCombatConditions(ctx.definition, target).includes(spoiled)
+  )
+    applyConditionId(ctx, target, spoiled, { condition: spoiled, duration: { rounds: 1 } }, { sourceId: target.id });
   // Split in two by what harmed it (1.475): a Black Pudding.
   if (!out) splitOnHarm(ctx, target, new Set([...kinds, ...subjected]));
   // What the harm puts on it (1.542): a flesh golem's Aversion of Fire.
@@ -1953,6 +1963,25 @@ function provokedBy(
 }
 
 /** What a creature puts on itself when a blow of one of its types deals it anything (1.542). */
+/** Whether a condition takes anything from this fighter: one that only stops casting is nothing to who casts nothing. */
+function losesByHolding(ctx: RulesetCombatContext, holder: RulesetCombatant, condition: string): boolean {
+  const {
+    condition: _id,
+    forbids,
+    ...rest
+  } = ctx.combat.conditions?.find((one) => one.condition === condition) ?? {
+    condition,
+  };
+  const casts = forbids?.casts;
+  if (
+    !casts ||
+    Object.keys(forbids).length > 1 ||
+    Object.values(rest).some((each) => !Array.isArray(each) || each.length)
+  )
+    return true;
+  return holder.actions.some((action) => casts.includes(action.catalog ?? action.casts ?? ""));
+}
+
 function harmedInto(ctx: RulesetCombatContext, target: RulesetCombatant, kinds: ReadonlySet<string>): void {
   provokedBy(ctx, target, "harmed", kinds);
   for (const rule of target.block?.whenHarmedBy ?? []) {
@@ -21996,6 +22025,8 @@ function moraleTurn(ctx: RulesetCombatContext, actor: RulesetCombatant): boolean
   }
   const morale = ctx.combat.morale;
   if (!morale) return false;
+  // Whoever is asleep or held neither loses heart nor gives up: it checks once it can act again.
+  if (rulesetCombatEffects(ctx.definition, ctx.combat, actor, ctx.state).has("cannot-act")) return false;
   const mind = rulesetCombatantMind(ctx.definition, actor) ?? "tactical";
   if (mind === "mindless") return false;
   // A fanatic never loses heart: as the Engine plays it, else as its own data says.

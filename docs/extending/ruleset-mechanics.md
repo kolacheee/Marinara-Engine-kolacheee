@@ -1073,6 +1073,8 @@ A condition with `"behavior": { "takenOver": true }` takes a player's character 
 
 `behavior.attacksWith` lists tags (Capability API 1.910). While the condition lasts, its holder attacks only with weapons and attack rows that carry one of the tags, as long as at least one such attack can reach a target. Use it for a werewolf in a frenzy who fights with claws instead of a sword.
 
+`combat.harmedBeforeActing` names a condition for fighters who are hurt before their turn comes (Capability API 1.911): `{ "condition": "interrupted" }`. The fighter keeps it until the end of their turn in that round. With a condition whose `forbids.casts` lists your spell catalogs, a caster who is hit first can't cast that round. A condition that only stops casting is never given to a fighter without such spells.
+
 `combat.mends` closes wounds by itself at the start of each of a fighter's turns (Capability API 1.899): `[{ "label": "Regeneration", "by": { "derived": "is_garou" }, "kinds": ["bashing", "lethal"] }]`. It needs a health track with kinds of harm. `by` is how many marks close, the lightest first, and the optional `kinds` limits which marks can. A werewolf's aggravated wounds stay, for example.
 
 `always` in an entry of `combat.abilities` gives catalog entries to every fighter without a row on the sheet (Capability API 1.898): `"always": [{ "entry": "disciplines/mend_with_blood", "who": { "field": "vampire" } }]`. The optional `who` limits it to sheets where that value is above 0. Use it for things everyone of a kind can do, such as a vampire who spends blood to heal. The sheet itself is not changed.

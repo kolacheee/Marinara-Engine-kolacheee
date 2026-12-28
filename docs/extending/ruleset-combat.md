@@ -575,6 +575,8 @@ Add `halved` (Capability API 1.908) when a target takes only half of one kind of
 
 An attack list can also add dice to its damage in a `dice-pool` fight with `damage.sheetDice` (Capability API 1.908). It has the same shape as `damage.sheetBonus`, whose number counts as automatic successes instead of dice.
 
+`damage.floor` on an attack list (Capability API 1.911) is the least a hit with one of its rows deals, before a resistance halves it. A weapon item has its own `floor`.
+
 An attack list can give its rows tags with `tags` (Capability API 1.909), so that a pistol written into the list counts as a firearm. Each rule names a column, the value it must hold and the tags the row then carries:
 
 ```json

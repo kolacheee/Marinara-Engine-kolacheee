@@ -531,6 +531,60 @@ try {
   refused(fiveE({ ...rolled, on: ["first-fall", "first-fall"] }), /Name each once/);
   refused(fiveE({ ...rolled, on: ["routed"] }), /on/);
 
+  // ── Asleep or held, nobody loses heart ──
+  {
+    const definition = parsed(fiveE(rolled));
+    const state = fight(definition, {
+      gob: { block: block({ morale: 7 }), at: { x: 6, y: 4 } },
+      dead: { block: block(), at: { x: 9, y: 5 }, health: 0 },
+    });
+    rulesetCombatant(state, "gob")!.tracked.push({ condition: "paralyzed", rounds: 3 } as never);
+    assert.equal(morale(endTurn(definition, state, 6).events).length, 0, "it checks once it can act again");
+  }
+
+  // ── Hurt before one's turn in the round (1.911) ──
+  {
+    const doc = fiveE();
+    doc.combat.harmedBeforeActing = { condition: "poisoned" };
+    const clawed = (written: Record<string, any>, order: string[]) => {
+      const definition = parsed(written);
+      const state = fight(definition, { gob: { block: block(), at: { x: 2, y: 1 } } });
+      state.order = order;
+      state.turn = order.indexOf("gob");
+      const after = applyRulesetCombatChoice(
+        definition,
+        state,
+        { actorId: "gob", optionId: "claw", targetIds: ["hero"] },
+        (sides) => (sides === 20 ? 20 : 3),
+      );
+      assert.ok(after.events.some((event) => event.type === "damage"));
+      const holds = (one: RulesetEncounterState) =>
+        rulesetCombatant(one, "hero")!.tracked.some((entry) => entry.condition === "poisoned");
+      return {
+        held: holds(after.state),
+        end: () => holds(endTurn(definition, endTurn(definition, after.state, 10).state, 10).state),
+      };
+    };
+    const before = clawed(doc, ["gob", "hero"]);
+    assert.ok(before.held, "the hero has not had their turn yet");
+    assert.ok(!before.end(), "over as their turn ends");
+    assert.ok(!clawed(doc, ["hero", "gob"]).held, "they have had their turn");
+    const casting = structuredClone(doc);
+    const spells = casting.catalogs[0].id;
+    casting.combat.conditions = casting.combat.conditions.map((one: { condition: string }) =>
+      one.condition === "poisoned" ? { condition: "poisoned", forbids: { casts: [spells] } } : one,
+    );
+    assert.ok(!clawed(casting, ["gob", "hero"]).held, "nothing to somebody with no spell to lose");
+    refused(
+      { ...doc, combat: { ...doc.combat, harmedBeforeActing: { condition: "winded" } } },
+      /"winded" has no entry in combat.conditions/,
+    );
+    const gate911 =
+      "A ruleset with a condition for whoever is hurt before their turn (combat.harmedBeforeActing) or a least damage for its attack rows (damage.floor) requires schemaVersion 2 and capabilityApi 1.911 or newer";
+    assert.equal(getCapabilityPackageInstallIssue(manifest(910) as never, doc), gate911);
+    assert.notEqual(getCapabilityPackageInstallIssue(manifest(911) as never, doc), gate911);
+  }
+
   // ── The install gate ──
   {
     const gate =

@@ -13714,6 +13714,9 @@ const combatAttackSourceSchema = z
         sheetBonus: rowSheetBonusSchema.optional(),
         /** A number off the sheet added to a pool fight's damage as dice (Capability API 1.908). */
         sheetDice: rowSheetBonusSchema.optional(),
+        /** The least a hit with one of these rows deals, before a resistance halves it (Capability API 1.911), as a
+         *  weapon item's own `floor`: an old-school hit always does 1 damage. */
+        floor: z.number().int().min(1).max(100).optional(),
         /** A text or enum column naming one of `damageTypes`. */
         type: combatColumnSchema.optional(),
       })
@@ -18035,6 +18038,9 @@ const combatObjectSchema = z
       .strict()
       .optional(),
     concentration: combatConcentrationSchema.optional(),
+    /** The condition whoever loses health in a round before their own turn in it carries until that turn ends
+     *  (Capability API 1.911). One that `forbids` casting spoils a spell, as old-school rules have it. */
+    harmedBeforeActing: z.object({ condition: sheetId }).strict().optional(),
     /** Senses that see where eyes cannot (Capability API 1.178): darkvision, blindsight, truesight.
      *  A creature says its range; a character's is read off its sheet by `sheet`, nothing at zero.
      *  `blind` is one that works without eyes too: blindsight, tremorsense. Up to 8 before
@@ -21969,6 +21975,9 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       checkRef(limit.max, [...path, "max"], derivedIds);
     });
     // Losing heart (1.762): a save the sheet has, and a condition it knows.
+    const spoiled = combat.harmedBeforeActing?.condition;
+    if (spoiled !== undefined && !combat.conditions?.some((entry) => entry.condition === spoiled))
+      issue(at("harmedBeforeActing", "condition"), `"${spoiled}" has no entry in combat.conditions`);
     const morale = combat.morale;
     if (morale) {
       if (

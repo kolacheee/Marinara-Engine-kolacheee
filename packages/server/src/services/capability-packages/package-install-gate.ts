@@ -9202,6 +9202,13 @@ function capabilityPackageInstallIssueFor(
   }
   const combat908 = plainRecord(plainRecord(ruleset)?.combat);
   if (
+    !declaresApi(911) &&
+    (combat908?.harmedBeforeActing !== undefined ||
+      (Array.isArray(combat908?.attacks) &&
+        combat908.attacks.some((one) => plainRecord(plainRecord(one)?.damage)?.floor !== undefined)))
+  )
+    return "A ruleset with a condition for whoever is hurt before their turn (combat.harmedBeforeActing) or a least damage for its attack rows (damage.floor) requires schemaVersion 2 and capabilityApi 1.911 or newer";
+  if (
     !declaresApi(910) &&
     Array.isArray(combat908?.conditions) &&
     combat908.conditions.some((one) => plainRecord(plainRecord(one)?.behavior)?.attacksWith !== undefined)
