@@ -224,6 +224,8 @@ export interface RulesetCombatApplies {
       };
   /** Its source holds no more than this many with it at once (1.320). */
   heldAtMost?: number;
+  /** Only on a critical hit (1.918). */
+  onCritical?: true;
   saveEnds?: RulesetCombatSaveEnds;
   endsAfter?: RulesetConditionEnding;
   /** It comes off once its holder attacks, or casts from one of these catalogs (1.180). */
@@ -690,7 +692,7 @@ export interface RulesetStatBlockAction {
   };
   /** Its maker regains health by `share` (1 when left out) of the damage dealt, only `damageType`'s
    *  when named (1.281). */
-  drain?: { share?: number; damageType?: string };
+  drain?: { share?: number; damageType?: string; temporary?: true };
   /** Offered only on a target holding one of these, or one of `fromSelf` its maker put on (1.235). */
   targetHolds?: { conditions?: string[]; fromSelf?: string[] };
   /** Offered only while its maker has put none of these on anybody still holding it (1.715). */
@@ -1084,7 +1086,7 @@ export interface RulesetCombatAction {
   };
   /** Its maker regains health by `share` (1 when left out) of the damage dealt, only `damageType`'s
    *  when named (1.281). */
-  drain?: { share?: number; damageType?: string };
+  drain?: { share?: number; damageType?: string; temporary?: true };
   /** Offered only on a target holding one of these, or one of `fromSelf` its maker put on (1.235). */
   targetHolds?: { conditions?: string[]; fromSelf?: string[] };
   /** Offered only while its user has put none of these on anybody still holding it (1.715): an
@@ -1998,8 +2000,8 @@ export interface RulesetContestApplies {
   condition: string;
   rounds?: number;
   value?: number;
-  of?: "source";
-  endsAfter?: "attacked-by-source";
+  of?: "source" | "this-turn";
+  endsAfter?: "attacked-by-source" | "own-attack";
 }
 
 /** A contest as the fight resolves it: the check each side adds, who takes a tie, and what winning
@@ -3013,7 +3015,7 @@ export type RulesetWindowTrigger =
     }
   /** One turn has ended and the next has not begun. */
   /** `opening` (1.315): before the fight's very first turn, which has already been handed out. */
-  | { kind: "between-turns"; nextActorId: string; opening?: true }
+  | { kind: "between-turns"; nextActorId: string; opening?: true; delaying?: true }
   /** Something is ABOUT to land on the ones being asked. It is already paid for and is held here
    *  until they have answered, and an answer that cancels stops it from happening at all.
    *  `catalog` is where the entry behind it came from, when there is one. */
@@ -4348,10 +4350,14 @@ export type RulesetCombatEvent =
   /** A strike at somebody leaving this combatant's reach. The attack and the damage that follow are
    *  their own events, exactly as they are on a turn. */
   | { type: "opportunity"; actorId: string; targetId: string; label: string; budget: string }
+  /** A roll that failed, thrown again for what its maker spent (1.918): what it came to the first time. */
+  | { type: "rolledAgain"; actorId: string; targetId: string; label: string; total: number; defense: number }
   /** The fight was held open, and for whom. Everything those combatants then take is its own event,
    *  exactly as it is on a turn, so a log reads the window as an interruption rather than a mode. */
   | {
       type: "window";
+      /** Whoever is asked first put their turn off and may take it (1.918). */
+      delaying?: true;
       targetIds?: string[];
       window: string;
       kind: RulesetWindowKind;
@@ -4888,7 +4894,7 @@ export interface RulesetCombatOption {
   /** Shown, but not to be used: it is `stationary` and its user has walked this turn (1.917). */
   afterWalk?: true;
   /** Shown, but not to be used, and why: `free-slot`, no hand free for it (1.918). */
-  blocked?: "free-slot";
+  blocked?: "free-slot" | "no-cover";
   /** Whoever may strike at its user for using it within their reach (`opportunity.also`, 1.914). */
   provokes?: string[];
   /** The trap it disarms (1.669): its caster's and the action that laid it. */

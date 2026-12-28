@@ -5942,9 +5942,6 @@ const catalogRescueSchema: z.ZodType<RulesetCatalogRescue, unknown> = z
   .refine((rescue) => rescue.saves === undefined || rescue.roll === "saves", {
     message: '"saves" narrows a rescue of "saves"',
   })
-  .refine((rescue) => rescue.by !== "reroll" || rescue.roll === "saves", {
-    message: 'Only a failed save is rolled again: "reroll" goes with "saves"',
-  })
   .refine((rescue) => rescue.by !== "twenty" || rescue.roll === "checks", {
     message: 'Only a check counts its d20 as a 20: "twenty" goes with "checks"',
   })
@@ -5984,6 +5981,7 @@ export interface RulesetCatalogApplies {
   escapeDc?: number | "save";
   escapeChecks?: string[];
   heldAtMost?: number;
+  onCritical?: true;
   when?: z.infer<ReturnType<typeof sheetBoundsSchema>>;
   targetIs?: RulesetTargetIs;
   targetHealthAtMost?: number;
@@ -6271,6 +6269,9 @@ const catalogAppliesSchema: z.ZodType<RulesetCatalogApplies, unknown> = z
      *  successful one included, as `resolution.outcomes.tiers` names them: Fear's frightened 1 on a
      *  success. Without it, as before, on a failed save. */
     on: uniqueIds(8).optional(),
+    /** Put on only when its action's attack roll is a critical hit (Capability API 1.918): 2e's Ignition, which
+     *  leaves its target burning. */
+    onCritical: z.literal(true).optional(),
     /** With `duration: "until-dispelled"`, it lasts this many days, read off the sheet of whoever
      *  applies it as it goes on (Capability API 1.663): no clock in the fight, and on a sheet it is
      *  still on as the fight ends, counted down by the days that pass. 5e's Quivering Palm, "a
@@ -6899,6 +6900,7 @@ const catalogSummonsSchema: z.ZodType<
 /** Its maker regains health by the damage a blow dealt (1.281): an aboleth's Psychic Drain, all of it;
  *  Vampiric Touch, half of the necrotic. The target's maximum is not touched. */
 export interface RulesetDrain {
+  temporary?: true;
   share?: number;
   damageType?: string;
 }
@@ -6906,6 +6908,8 @@ const drainSchema: z.ZodType<RulesetDrain, unknown> = z
   .object({
     /** The share of what was dealt that comes back, rounded down: 1 when left out. */
     share: z.number().gt(0).max(1).optional(),
+    /** It comes back as temporary points instead (Capability API 1.918): 2e's Vampiric Feast. */
+    temporary: z.literal(true).optional(),
     /** Only the damage of this type counts. */
     damageType: promptSafeText(40).optional(),
   })
@@ -15368,6 +15372,7 @@ export interface RulesetConditionGrants {
   melee?: true;
   names?: string[];
   afterAttack?: RulesetAfterAttackDeclaration;
+  first?: true;
 }
 const conditionGrantsSchema: z.ZodType<RulesetConditionGrants, unknown> = z
   .object({
@@ -15384,6 +15389,9 @@ const conditionGrantsSchema: z.ZodType<RulesetConditionGrants, unknown> = z
     names: attackNamesSchema.optional(),
     /** With `attacks`, only once the attack action has been taken this turn (Capability API 1.242). */
     afterAttack: afterAttackSchema.optional(),
+    /** With `attacks`, the next attack it allows is paid from this budget before any other (Capability API
+     *  1.918): the Strike that comes with 2e's Sudden Charge, whose actions are already paid. */
+    first: z.literal(true).optional(),
   })
   .strict()
   .refine((grants) => !grants.melee || grants.attacks, {
@@ -15552,6 +15560,19 @@ const combatConditionSchema = z
      *  is what its holder must meet to reach anybody on the other side (dazzled 5, blinded 11), `against` what they
      *  must meet to reach its holder (concealed 5, invisible 11). The highest that applies is rolled once. */
     flatCheck: conditionFlatCheckSchema.optional(),
+    /** Its holder needs no `flatCheck` to reach somebody for these conditions of theirs (Capability API 1.918): 2e's
+     *  See the Unseen, against the invisible. */
+    seesPast: uniqueIds(8).optional(),
+    /** Cover its holder has counts one degree better (Capability API 1.918): lesser cover as half, half as three
+     *  quarters. It gives none where there is none, and what puts it on is shown greyed while its user has no
+     *  cover from anybody on the other side: 2e's Take Cover. */
+    raisesCover: z.literal(true).optional(),
+    /** Whoever has not yet taken a turn in the fight counts as holding this condition against its holder's attacks
+     *  (Capability API 1.918): 2e's Surprise Attack, off-guard. */
+    catchesUnready: sheetId.optional(),
+    /** An attack its holder makes counts as two toward the penalty on their later ones this turn (Capability API
+     *  1.918), where the ruleset has `combat.attackRoll.multipleAttack`: 2e's Vicious Swing. */
+    attacksCountTwice: z.literal(true).optional(),
     /** Illusory duplicates that draw attacks made against its holder (Capability API 1.505): Mirror
      *  Image. */
     duplicates: conditionDuplicatesSchema.optional(),
@@ -16609,11 +16630,11 @@ const contestAppliesSchema = z
     rounds: z.number().int().min(1).max(100).optional(),
     value: z.number().int().min(1).max(100).optional(),
     /** `rounds` counted on the winner's turns, from their next one (Capability API 1.918): with 1, "until the
-     *  end of your next turn", 2e's Grapple. */
-    of: z.literal("source").optional(),
-    /** Over once its holder was attacked by whoever put it on, hit or missed (Capability API 1.918): 2e's
-     *  Feint, for the next attack. */
-    endsAfter: z.literal("attacked-by-source").optional(),
+     *  end of your next turn", 2e's Grapple. `"this-turn"` with 1 ends with the turn it was won in: 2e's Feint. */
+    of: z.enum(["source", "this-turn"]).optional(),
+    /** Over once its holder was attacked by whoever put it on, hit or missed, or after their own next attack
+     *  (Capability API 1.918): 2e's Feint, for the next attack, and Aid. */
+    endsAfter: z.enum(["attacked-by-source", "own-attack"]).optional(),
   })
   .strict()
   .refine((entry) => !entry.of || entry.rounds !== undefined, { message: '"of" counts "rounds", so it needs them' });

@@ -4419,6 +4419,12 @@ function rulesetViewOf(
             waiting: Math.max(0, held.window.waiting.length - 1),
             ...(held.window.trigger.kind === "leaves-reach" ? { moverId: held.window.trigger.moverId } : {}),
             ...(held.window.trigger.kind === "readied" ? { readied: held.window.trigger.on } : {}),
+            // The one asked put their turn off (1.918), rather than answering between two turns.
+            ...(held.window.trigger.kind === "between-turns" &&
+            held.window.trigger.delaying &&
+            encounter.combatants.some((one) => one.id === held.actorId && one.delaying)
+              ? { delaying: true as const }
+              : {}),
             ...("sourceId" in held.window.trigger ? { sourceId: held.window.trigger.sourceId } : {}),
             ...("targetIds" in held.window.trigger ? { targetIds: held.window.trigger.targetIds } : {}),
             ...(rulesetWindowMoment(held.window.trigger) ? { moment: rulesetWindowMoment(held.window.trigger)! } : {}),

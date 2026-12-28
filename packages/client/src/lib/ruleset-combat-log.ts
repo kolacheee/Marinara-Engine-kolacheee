@@ -1981,6 +1981,13 @@ export function rulesetCombatEventLine(
         cost: names.distance(event.cost),
         left: names.distance(event.left),
       });
+    case "rolledAgain":
+      return key("rolledAgain", {
+        actor: names.combatant(event.actorId),
+        label: event.label,
+        total: event.total,
+        defense: event.defense,
+      });
     case "window":
       // Who the fight stopped for. The window between two turns is nobody's interruption, so it is
       // said as a pause rather than as somebody being caught out.
@@ -1991,6 +1998,7 @@ export function rulesetCombatEventLine(
           mover: names.combatant(event.sourceId ?? ""),
         });
       }
+      if (event.delaying) return key("windowDelayed", { actor: names.combatant(event.waiting[0] ?? "") });
       return key(
         event.targetIds?.some((id) => id !== event.waiting[0]) && (event.moment === "aimed" || event.moment === "hit")
           ? "windowBystander"

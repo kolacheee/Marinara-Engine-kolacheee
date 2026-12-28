@@ -229,7 +229,9 @@ export function rulesetWindowPrompt(view: DirectedRulesetView, defenseLabel: str
     : "";
   return `${t(
     // What somebody readied, set off (1.288), says what set it off rather than a walk away.
-    window.readied
+    window.delaying
+      ? "game.combat.ruleset.menu.windowDelayed"
+      : window.readied
       ? `game.combat.ruleset.menu.windowReadied${window.readied === "comes" ? "Comes" : "Acts"}`
       : window.moverId && window.label
         ? "game.combat.ruleset.menu.windowProvoked"

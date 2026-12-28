@@ -1492,7 +1492,29 @@ export function rulesetAroundTargets(
  * before cover had degrees; a save is helped only by what lies between it and the effect, since cover
  * counts against an effect from its other side. Nothing without a board, a position or a cover rule.
  */
-export function rulesetCoverBonus(
+export function rulesetCoverBonus(...args: Parameters<typeof coverBonusNow>): number {
+  const [combat, , target] = args;
+  const bonus = coverBonusNow(...args);
+  if (!combat.cover || bonus <= 0) return bonus;
+  const raised = target.tracked.some((entry) =>
+    combat.conditions?.some((rule) => rule.raisesCover && rule.condition === entry.condition),
+  );
+  // Making the most of it (1.918): one degree better, never cover where there is none.
+  if (!raised) return bonus;
+  return bonus < combat.cover.bonus ? combat.cover.bonus : (combat.cover.threeQuarters ?? combat.cover.bonus);
+}
+
+/** Whether anybody on the other side would have to reach round cover to strike this one (1.918). */
+function hasCoverNow(combat: RulesetCombat, state: RulesetEncounterState, actor: RulesetCombatant): boolean {
+  return state.combatants.some(
+    (foe) =>
+      foe.side !== actor.side &&
+      rulesetCombatStanding(foe) &&
+      coverBonusNow(combat, state, actor, rulesetPositionOf(foe) ?? null, "attack", foe.id) > 0,
+  );
+}
+
+function coverBonusNow(
   combat: RulesetCombat,
   state: RulesetEncounterState,
   target: RulesetCombatant,
@@ -1689,6 +1711,22 @@ export function rulesetFlanks(
   });
 }
 
+/** What a condition of the attacker's makes of somebody who has not yet taken a turn (1.918): off-guard to a rogue. */
+function rulesetCaughtUnready(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+  attacker: RulesetCombatant | undefined,
+  target: RulesetCombatant,
+  action: RulesetCombatAction | undefined,
+): string | undefined {
+  if (!attacker || !action || attacker.side === target.side) return undefined;
+  if (!combat.conditions?.some((rule) => rule.catchesUnready)) return undefined;
+  if (!rulesetTargetMoment(state, target, "not-yet-acted")) return undefined;
+  return rulesetActiveConditions(definition, combat, attacker, state).find((entry) => entry.catchesUnready)
+    ?.catchesUnready;
+}
+
 /** This target as an attack finds them: with a flank's condition on, where they are flanked (1.885). */
 export function rulesetTargetAsStruck(
   definition: RulesetDefinition,
@@ -1698,11 +1736,18 @@ export function rulesetTargetAsStruck(
   target: RulesetCombatant,
   action: RulesetCombatAction | undefined,
 ): RulesetCombatant {
-  const condition = combat.flanking?.condition;
-  if (!condition || !rulesetFlanks(definition, combat, state, attacker, target, action)) return target;
-  if (target.tracked.some((entry) => entry.condition === condition)) return target;
-  if (rulesetImmuneToCondition(target, condition, definition, state)) return target;
-  return { ...target, tracked: [...target.tracked, { condition, rounds: null }] };
+  const found = [
+    rulesetFlanks(definition, combat, state, attacker, target, action) ? combat.flanking?.condition : undefined,
+    rulesetCaughtUnready(definition, combat, state, attacker, target, action),
+  ].filter(
+    (condition, index, all): condition is string =>
+      condition !== undefined &&
+      all.indexOf(condition) === index &&
+      !target.tracked.some((entry) => entry.condition === condition) &&
+      !rulesetImmuneToCondition(target, condition, definition, state),
+  );
+  if (found.length === 0) return target;
+  return { ...target, tracked: [...target.tracked, ...found.map((condition) => ({ condition, rounds: null }))] };
 }
 
 /** What shooting past a weapon's first step of range takes off the roll (1.885), and which step it is. */
@@ -2656,10 +2701,17 @@ export function rulesetFlatToReach(
   target: RulesetCombatant,
 ): number {
   if (actor.side === target.side || !combat.conditions?.some((rule) => rule.flatCheck)) return 0;
+  const past = new Set(
+    combat.conditions.some((rule) => rule.seesPast)
+      ? rulesetActiveConditions(definition, combat, actor, state).flatMap((entry) => entry.seesPast ?? [])
+      : [],
+  );
   const most = (who: RulesetCombatant, side: "own" | "against") =>
     Math.max(
       0,
-      ...rulesetActiveConditions(definition, combat, who, state).map((entry) => entry.flatCheck?.[side] ?? 0),
+      ...rulesetActiveConditions(definition, combat, who, state)
+        .filter((entry) => side === "own" || !past.has(entry.condition))
+        .map((entry) => entry.flatCheck?.[side] ?? 0),
     );
   return Math.max(most(actor, "own"), most(target, "against"));
 }
@@ -4879,7 +4931,8 @@ function optionFrom(
   let inReach = false;
   // Its whole price out of one budget (1.856): its own, or else a grant's.
   const price = rulesetActionPrice(action);
-  if (!free && !rulesetCanPay(actor, budget, price)) {
+  const payable = rulesetCanPay(actor, budget, price);
+  if (!free && (!payable || (!following?.budget && !atItsMoment && economy.grants.some((entry) => entry.first)))) {
     if (following?.budget) return null;
     if (atItsMoment) return null;
     const weapon =
@@ -4890,6 +4943,7 @@ function optionFrom(
     const tags = action.itemUse ? (actor.sheet?.items?.[action.itemUse.item]?.item.tags ?? []) : [];
     const grant = economy.grants.find(
       (entry) =>
+        (!payable || entry.first) &&
         rulesetCanPay(actor, entry.budget, price) &&
         !action.sequence &&
         ((entry.attacks === true &&
@@ -4901,10 +4955,12 @@ function optionFrom(
           (!!action.itemUse &&
             (entry.items === true || (!!entry.items && entry.items.tags.some((tag) => tags.includes(tag)))))),
     );
-    if (!grant) return null;
-    budget = grant.budget;
-    oneStrike = grant.attacks === true && weapon;
-    inReach = oneStrike && grant.melee === true && !!action.range;
+    if (!grant && !payable) return null;
+    if (grant) {
+      budget = grant.budget;
+      oneStrike = grant.attacks === true && weapon;
+      inReach = oneStrike && grant.melee === true && !!action.range;
+    }
   }
   if (!following?.paid && !rulesetActionAvailable(actor, action, state, definition)) return null;
   // Its own price, or, with that pool empty, a higher one that pays for it: a 1st-level spell is
@@ -7295,6 +7351,16 @@ export function rulesetUncompelledOptions(
       option.blocked = "free-slot";
     }
   }
+  // Making the most of cover nobody has to reach round (1.918) changes nothing.
+  const raising = new Set((combat.conditions ?? []).filter((rule) => rule.raisesCover).map((rule) => rule.condition));
+  if (raising.size > 0)
+    for (const option of options) {
+      const applies = actor.actions.find((one) => one.id === option.id)?.applies;
+      if (!applies?.length || !applies.every((one) => raising.has(one.condition))) continue;
+      if (hasCoverNow(combat, state, actor)) continue;
+      option.futile = true;
+      option.blocked = "no-cover";
+    }
   // Mending oneself while nothing is missing spends the blood for nothing (Sonnet V20 playtest, 2026-12-27).
   for (const option of options) {
     if (!option.heals || option.targets.side !== "self" || option.futile) continue;
