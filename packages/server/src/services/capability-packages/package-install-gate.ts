@@ -7174,6 +7174,14 @@ function carriesOwnRescues(value: unknown, depth = 0): boolean {
   return Object.values(record).some((one) => carriesOwnRescues(one, depth + 1));
 }
 
+/** An effect of a Choose Your Action fight that holds somebody (1.924). */
+function carriesHold(value: unknown, depth = 0): boolean {
+  if (!value || typeof value !== "object" || depth > 40) return false;
+  if (Array.isArray(value)) return value.some((one) => carriesHold(one, depth + 1));
+  const record = value as Record<string, unknown>;
+  return record.loses === "held" || Object.values(record).some((one) => carriesHold(one, depth + 1));
+}
+
 /** A miss dealing half (1.255), or a condition put on harming more at a higher cost, in catalogs too. */
 function carriesAcidArrow(value: unknown, depth = 0): boolean {
   if (!value || depth > 40) return false;
@@ -9267,6 +9275,8 @@ function capabilityPackageInstallIssueFor(
   const combat908 = plainRecord(plainRecord(ruleset)?.combat);
   const steps915 = plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.builder)?.steps;
   const economy919 = plainRecord(combat908?.economy);
+  if (!declaresApi(924) && carriesHold(plainRecord(ruleset)?.cya))
+    return 'A ruleset with a hold that ends with whoever has it ("loses": "held" in cya) requires schemaVersion 2 and capabilityApi 1.924 or newer';
   if (
     !declaresApi(923) &&
     Array.isArray(combat908?.contests) &&

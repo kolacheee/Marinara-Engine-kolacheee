@@ -89,6 +89,8 @@ export function cyaRecapLines(fight: CyaState): string[] {
   // (Sonnet Fate playtest, 2026-12-29: a hit was told as a failure, and a miss as a success).
   const deeds: Array<{
     text: string;
+    /** What they took with it, and what it marked on anybody: a bargain the story still owes, a mind that slips. */
+    with?: string[];
     actor?: string;
     target?: string;
     result?: string;
@@ -99,10 +101,17 @@ export function cyaRecapLines(fight: CyaState): string[] {
     const deed = deeds.at(-1);
     if (entry.code === "does" || entry.code === "does_so")
       deeds.push({
+        with: entry.values?.with === undefined ? [] : [String(entry.values.with)],
         text: `round ${entry.round}, ${name(entry.actor)}${entry.target ? ` to ${name(entry.target)}` : ""}: ${String(entry.values?.action ?? "")}${entry.code === "does_so" && entry.values?.words ? `, in their words "${String(entry.values.words)}"` : ""}`,
         actor: entry.actor,
         target: entry.target,
       });
+    else if (entry.code === "loses_turn")
+      deeds.push({ text: `round ${entry.round}, ${name(entry.actor)} loses the turn` });
+    else if (entry.code === "marks" && deed?.with)
+      deed.with.push(
+        `${entry.actor === deed.actor ? "" : `${name(entry.actor)} `}${entry.values?.counter} ${entry.values?.by}`,
+      );
     else if (entry.code?.startsWith("out_")) deeds.push({ text: `${name(entry.actor)} is out of it` });
     else if (deed?.actor) {
       const own = entry.rolls?.find((roll) => roll.who === deed.actor);
@@ -119,7 +128,10 @@ export function cyaRecapLines(fight: CyaState): string[] {
     lines.push(
       `Who did what, the latest last${deeds.length > 60 ? "" : " (nobody did anything else)"}: ${deeds
         .slice(-60)
-        .map((deed) => (deed.result ? `${deed.text} (${deed.result})` : deed.text))
+        .map((deed) => {
+          const more = [deed.result, ...(deed.with ?? [])].filter(Boolean).join("; ");
+          return more ? `${deed.text} (${more})` : deed.text;
+        })
         .join(" / ")}`,
     );
   return lines;

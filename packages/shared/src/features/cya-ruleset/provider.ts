@@ -200,12 +200,23 @@ export class RulesetCyaProvider implements CyaProvider {
       data.leans = data.leans.filter((lean) => lean.until !== "turn");
       this.fighters.refresh(unit);
     }
+    const holder = data.heldBy && state.units.find((one) => one.id === data.heldBy!.id);
+    if (data.heldBy) {
+      data.heldBy = undefined;
+      if (holder?.out) {
+        data.lost = 0;
+        ctx.log({ actor: unit.id, target: holder.id, code: "freed", tone: unit.side === "party" ? "good" : "bad" });
+      }
+      this.fighters.refresh(unit);
+    }
     if (data.lost) {
       data.lost -= 1;
       data.satOut = state.round;
+      data.spared = true;
       ctx.log({ actor: unit.id, code: "loses_turn", tone: "plain" });
       return null;
     }
+    data.spared = undefined;
     if (data.bout) {
       if (state.round > data.bout.until) {
         data.bout = undefined;
@@ -1244,11 +1255,17 @@ export class RulesetCyaProvider implements CyaProvider {
       flow.choice = value;
     }
     if (offer.def.at === "zone" && !offer.def.check && !offer.def.win) return this.moveTo(ctx, unit, aimed!);
+    const taken = (offer.def.extras ?? []).filter((one) => extras.includes(one.id)).map((one) => one.label);
     ctx.log({
       actor: unit.id,
       ...(flow.target && flow.target !== unit.id ? { target: flow.target } : {}),
       code: flow.words ? "does_so" : "does",
-      values: { action: offer.menu.label, ...(flow.words ? { words: flow.words } : {}) },
+      values: {
+        action: offer.menu.label,
+        ...(flow.words ? { words: flow.words } : {}),
+        // (for the Game Master's account of the fight: the log shows them with the roll)
+        ...(taken.length ? { with: taken.join(", ") } : {}),
+      },
     });
     const all = notes(state);
     all.flow = flow;
@@ -2237,7 +2254,20 @@ export class RulesetCyaProvider implements CyaProvider {
         });
       }
       // The next turn is lost once, however many shots were dived from before it.
-      if (effect.loses && !unit.out) fighterData(unit).lost = 1;
+      if (effect.loses && !unit.out) {
+        const data = fighterData(unit);
+        // Two foes who each take a turn would otherwise leave a whole party standing still to the end.
+        if (data.spared && unit !== self)
+          ctx.log({ actor: unit.id, code: "slips", tone: unit.side === "party" ? "good" : "bad" });
+        else {
+          if (effect.loses === "turn") data.heldBy = undefined;
+          else if (!data.lost && unit !== self) {
+            data.heldBy = { id: self.id, with: name };
+            ctx.log({ actor: unit.id, target: self.id, code: "held", tone: unit.side === "party" ? "bad" : "good" });
+          }
+          data.lost = 1;
+        }
+      }
       if (effect.steady && (unit.out === "dying" || unit.out === "down")) {
         this.steadied(unit);
         ctx.log({ actor: unit.id, code: "steady", tone: "good" });

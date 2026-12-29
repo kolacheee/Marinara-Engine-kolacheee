@@ -349,6 +349,13 @@ function CyaSide({
                   {text(one.label)}
                 </span>
               ))}
+            {unit.held && !unit.out && !fight.outcome ? (
+              <small className="gm-cya-leans">
+                {t("game.cya.held", {
+                  who: text(fight.units.find((one) => one.id === unit.held!.id)?.name ?? unit.held.with),
+                })}
+              </small>
+            ) : null}
             {unit.leans?.length && !unit.out && !fight.outcome ? (
               <small className="gm-cya-leans">
                 {t("game.cya.nextRoll", {

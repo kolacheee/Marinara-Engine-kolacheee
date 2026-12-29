@@ -69,6 +69,10 @@ export interface CyaFighterData {
   phased?: true;
   /** Turns that are lost. */
   lost?: number;
+  /** They lost their latest turn, so nobody can take the next one from them as well. */
+  spared?: true;
+  /** Who holds them, and with what, while the lost turn is a hold. */
+  heldBy?: { id: string; with: string };
   /** The round it last sat out a turn it had lost. */
   satOut?: number;
   /** Times they gave up a turn for a better answer. */
@@ -467,6 +471,8 @@ export class CyaFighters {
       ...(live?.conditions.filter((one) => one.active).map((one) => one.id) ?? []),
     ]);
     unit.marks = [...[...held].map((id) => this.conditionLabel(id)), ...(data.bout ? [data.bout.label] : [])];
+    if (data.lost && data.heldBy) unit.held = data.heldBy;
+    else delete unit.held;
     const leans = (data.leans ?? []).flatMap((lean) =>
       lean.from ? [{ by: cyaLeanWords(this.definition, lean), from: lean.from }] : [],
     );

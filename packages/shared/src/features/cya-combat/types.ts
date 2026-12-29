@@ -44,6 +44,8 @@ export interface CyaUnit {
   marks: string[];
   /** What waits on their next roll, and what it comes from: "−1d + 1 Dark", "Closes in". */
   leans?: { by: string; from: string }[];
+  /** Somebody has hold of them, and their next turn is lost: who, and the move they did it with. */
+  held?: { id: string; with: string };
   /** Where they stand: a zone's id, "front" or "back". Absent where the rules ask nothing of it. */
   at?: string;
   /** The provider's own notes on them. Never sent to the screen. */

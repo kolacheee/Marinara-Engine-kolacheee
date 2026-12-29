@@ -15,8 +15,10 @@ import {
   cyaEvenNumber,
   cyaFoeKinds,
   cyaLikely,
+  cyaRecapLines,
   cyaRulesetLives,
   cyaRulesetProvider,
+  cyaSummary,
   cyaView,
   defaultRulesetSheetBuild,
   fighterData,
@@ -1097,6 +1099,71 @@ const pool = (): Doc => ({
   const rolls = (risked.state.asking?.rolls ?? risked.state.log.find((entry) => entry.rolls)!.rolls)!;
   assert.equal(rolls[0]!.faces.length, 3);
   assert.equal(rolls[0]!.dark, 1);
+}
+// A die taken off is off the throw as the button said, a hold is shown and ends with whoever has it, and the Game Master
+// is told what was taken with an action and what it marked (Sonnet Trophy playtest, 2026-12-29).
+{
+  const doc = pool();
+  doc.cya.actions.push({
+    id: "seize",
+    label: "Takes hold",
+    group: "attack",
+    by: "foe",
+    win: [{ loses: "held" }, { next: { dark: 1, dice: -1 } }],
+  });
+  doc.cya.foes.grades[0].moves = [{ action: "seize", label: "Takes hold", weight: 1 }];
+  doc.cya.foes.grades[0].health = 1;
+  doc.cya.actions[0].extras[0].cost = { track: "ruin", by: 1 };
+  const definition = make(doc as never);
+  let [thrown, shown, kept] = [false, false, false];
+  let recap = "";
+  for (let seed = 1; seed <= 30; seed++) {
+    let last: ReturnType<typeof cyaView> | undefined;
+    const start = table(definition, ["beast", "beast"], seed);
+    const end = playOut(
+      start,
+      (view) => {
+        const held = view.units.find((one) => one.held);
+        if (held) {
+          shown = true;
+          assert.equal(held.held!.with, "Takes hold");
+          assert.ok(held.held!.id.startsWith("foe"));
+        }
+        last = view;
+        return {};
+      },
+      60,
+    );
+    assert.ok(last);
+    recap += cyaSummary(end).cya!.lines.join("\n");
+    kept ||= codes(end).includes("loses_turn");
+    for (const entry of end.log)
+      for (const roll of entry.rolls ?? [])
+        if (roll.why?.some((one) => one.dice === -1)) {
+          thrown = true;
+          assert.equal(roll.faces.length, roll.dark, "the light die is gone, and only dark ones are thrown");
+        }
+  }
+  assert.ok(thrown && shown && kept, [thrown, shown, kept].join());
+  const hold = table(definition, ["beast", "beast"], 2);
+  Object.assign(fighterData(hold.state.units.find((one) => one.id === "bo")!), {
+    lost: 1,
+    heldBy: { id: "foe1", with: "Takes hold" },
+  });
+  hold.state.units.find((one) => one.id === "foe1")!.out = "gone";
+  const passed = commandCya(hold.provider, hold.state, { type: "pass", unit: "ada" });
+  assert.ok(passed.ok);
+  assert.ok(codes(passed.state).includes("freed") && !codes(passed.state).includes("loses_turn"));
+  assert.match(recap, /loses the turn/u);
+  const bought = commandCya(table(definition, ["beast"], 2).provider, table(definition, ["beast"], 2).state, {
+    type: "act",
+    unit: "ada",
+    action: "face",
+    targets: ["foe1"],
+    extras: ["bargain"],
+  });
+  assert.ok(bought.ok);
+  assert.match(cyaRecapLines(bought.state).join("\n"), /A devil's bargain/u);
 }
 // Told in the story, the Game Master knows which check is dark and how many successes the danger still needs (Sonnet Trophy
 // Dark playtest, 2026-12-27).

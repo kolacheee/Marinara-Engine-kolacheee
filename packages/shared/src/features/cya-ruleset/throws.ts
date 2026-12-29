@@ -80,7 +80,9 @@ export function throwCya(
     made = one;
     read = one.target;
   } else if (resolution.kind === "dice-highest")
-    made = rollDiceHighestCheck(definition, { modifier: value + bonus, dc, isSave, bonusDice: dice, dark }, roll);
+    // What the rules of a fight give or take is no Game Master's `bonus=`: a die off counts where the ruleset lets a
+    // check only gain dice (Sonnet Trophy playtest, 2026-12-29: "2 Dark" on the button, a light die thrown as well).
+    made = rollDiceHighestCheck(definition, { modifier: value + bonus + dice, dc, isSave, dark }, roll);
   else if (resolution.kind === "dice-pool")
     made = rollDicePoolCheck(definition, { modifier: value + bonus, required: dc, isSave, bonusDice: dice }, roll);
   else
