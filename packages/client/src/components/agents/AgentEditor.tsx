@@ -133,6 +133,7 @@ import {
   MIN_AGENT_MAX_TOKENS,
   DEFAULT_LOREBOOK_WRITER_ORDER,
   parseLorebookWriterOrder,
+  getCustomAgentResultCapability,
   getDefaultBuiltInAgentSettings,
   getDefaultAgentPrompt,
   isAgentConfigDeleted,
@@ -212,6 +213,7 @@ import { Spinner } from "../ui/Spinner";
 import { toastDeleted } from "../../lib/deleted-toast";
 import { pickFiles } from "../../lib/pick-files";
 import { HAS_LOCAL_MODELS, IS_DEV_BUILD, RUNS_ON_PHONE } from "../../lib/build-flags";
+import { translate } from "../../localization/i18n";
 
 // The 2D and 3D Avatars setup loads only on those agents' pages.
 const AvatarAgentSetup = lazy(() =>
@@ -300,25 +302,24 @@ function getDisplayedSpotifyRedirectUri(): string {
   return `http://127.0.0.1:${port || "7860"}/api/spotify/callback`;
 }
 
-// Phase metadata
 const PHASE_META: Record<AgentPhase, { label: string; color: string; icon: typeof Zap; description: string }> = {
   pre_generation: {
-    label: "Pre-Generation",
+    label: "ui.agents.agenteditor.preGeneration",
     color: "text-amber-400",
     icon: Zap,
-    description: "Runs before the main AI response. Can inject context or modify the prompt.",
+    description: "ui.agents.agenteditor.runsBeforeTheMainAiResponseCanInject",
   },
   parallel: {
-    label: "Parallel",
+    label: "ui.agents.agenteditor.parallel",
     color: "text-sky-400",
     icon: Activity,
-    description: "Runs alongside or after the main generation. Independent processing.",
+    description: "ui.agents.agenteditor.runsAlongsideOrAfterTheMainGenerationIndependent",
   },
   post_processing: {
-    label: "Post-Processing",
+    label: "ui.agents.agenteditor.postProcessing",
     color: "text-emerald-400",
     icon: Clock,
-    description: "Runs after the main AI response. Can analyze and extract data from it.",
+    description: "ui.agents.agenteditor.runsAfterTheMainAiResponseCanAnalyze",
   },
 };
 
@@ -345,28 +346,28 @@ const CUSTOM_AGENT_CAPABILITY_META: Array<{
   },
   {
     id: "create_lorebooks",
-    label: "Create lorebooks",
-    description: "Allow this agent to create a new agent-made lorebook when its lore output has no target.",
+    label: "settings.agentImports.capabilities.create_lorebooks.label",
+    description: "settings.agentImports.capabilities.create_lorebooks.description",
   },
   {
     id: "edit_lorebooks",
-    label: "Edit lorebooks",
-    description: "Allow lorebook entry writes or lorebook update results for selected lorebooks.",
+    label: "settings.agentImports.capabilities.edit_lorebooks.label",
+    description: "settings.agentImports.capabilities.edit_lorebooks.description",
   },
   {
     id: "edit_messages",
-    label: "Edit messages",
-    description: "Allow Text Rewrite output to replace generated message content.",
+    label: "settings.agentImports.capabilities.edit_messages.label",
+    description: "settings.agentImports.capabilities.edit_messages.description",
   },
   {
     id: "edit_trackers",
-    label: "Edit trackers",
-    description: "Allow tracker result types to update game, character, persona, or custom tracker state.",
+    label: "settings.agentImports.capabilities.edit_trackers.label",
+    description: "settings.agentImports.capabilities.edit_trackers.description",
   },
   {
     id: "change_frontend_styling",
-    label: "Frontend styling",
-    description: "Allow temporary CSS effects from this agent during generation.",
+    label: "settings.agentImports.capabilities.change_frontend_styling.label",
+    description: "settings.agentImports.capabilities.change_frontend_styling.description",
   },
   {
     id: "change_backgrounds",
@@ -395,18 +396,18 @@ const CUSTOM_AGENT_CAPABILITY_META: Array<{
   },
   {
     id: "trigger_image_generation",
-    label: "Image generation",
-    description: "Allow image prompt output to trigger the configured image generator.",
+    label: "settings.agentImports.capabilities.trigger_image_generation.label",
+    description: "settings.agentImports.capabilities.trigger_image_generation.description",
   },
   {
     id: "access_vectors",
-    label: "Vectors/embeddings",
-    description: "Mark this agent as allowed to use configured vector or embedding context.",
+    label: "settings.agentImports.capabilities.access_vectors.label",
+    description: "settings.agentImports.capabilities.access_vectors.description",
   },
   {
     id: "edit_main_prompt",
-    label: "Main prompt edits",
-    description: "Allow prompt patch output to edit the prompt sent to the main generation model.",
+    label: "settings.agentImports.capabilities.edit_main_prompt.label",
+    description: "settings.agentImports.capabilities.edit_main_prompt.description",
   },
   {
     id: "manage_chat_characters",
@@ -496,8 +497,8 @@ const CUSTOM_AGENT_RESULT_TYPE_OPTIONS: Array<{
 }> = [
   {
     id: "context_injection",
-    label: "Context Injection",
-    description: "Adds text context before generation, or records informational text after generation.",
+    label: "settings.agentImports.results.context_injection.label",
+    description: "settings.agentImports.results.context_injection.description",
   },
   {
     id: "character_card_create",
@@ -507,31 +508,31 @@ const CUSTOM_AGENT_RESULT_TYPE_OPTIONS: Array<{
   },
   {
     id: "text_rewrite",
-    label: "Text Rewrite",
-    description: 'Runs after the reply and expects JSON with "editedText" plus "changes" to replace the message.',
+    label: "settings.agentImports.results.text_rewrite.label",
+    description: "settings.agentImports.results.text_rewrite.description",
     requiredCapability: "edit_messages",
   },
   {
     id: "lorebook_update",
-    label: "Lorebook Update",
-    description: 'Expects JSON with an "updates" array to create or update lorebook entries.',
+    label: "settings.agentImports.results.lorebook_update.label",
+    description: "settings.agentImports.results.lorebook_update.description",
     requiredAnyCapability: ["edit_lorebooks", "create_lorebooks"],
   },
   {
     id: "character_tracker_update",
-    label: "Character Tracker",
-    description: 'Expects JSON with "presentCharacters" to update the character tracker.',
+    label: "settings.agentImports.results.character_tracker_update.label",
+    description: "settings.agentImports.results.character_tracker_update.description",
     requiredCapability: "edit_trackers",
   },
   {
     id: "persona_stats_update",
-    label: "Persona Stats",
-    description: 'Expects JSON with "stats", "status", and "inventory" for persona tracker state.',
+    label: "settings.agentImports.results.persona_stats_update.label",
+    description: "ui.agents.agenteditor.personaStatsResultDescription",
     requiredCapability: "edit_trackers",
   },
   {
     id: "custom_tracker_update",
-    label: "Custom Tracker",
+    label: "settings.agentImports.results.custom_tracker_update.label",
     description: "ui.agents.agenteditor.customTrackerResultDescription",
     requiredCapability: "edit_trackers",
   },
@@ -543,20 +544,20 @@ const CUSTOM_AGENT_RESULT_TYPE_OPTIONS: Array<{
   },
   {
     id: "game_state_update",
-    label: "Game State",
-    description: "Expects structured game-state JSON for world-state style tracker updates.",
+    label: "settings.agentImports.results.game_state_update.label",
+    description: "settings.agentImports.results.game_state_update.description",
     requiredCapability: "edit_trackers",
   },
   {
     id: "image_prompt",
-    label: "Image Prompt",
-    description: 'Expects JSON with "shouldGenerate", "prompt", optional style, and characters.',
+    label: "settings.agentImports.results.image_prompt.label",
+    description: "settings.agentImports.results.image_prompt.description",
     requiredCapability: "trigger_image_generation",
   },
   {
     id: "prompt_patch",
-    label: "Prompt Patch",
-    description: 'Expects JSON with "operations" to append, prepend, or replace prompt sections.',
+    label: "settings.agentImports.results.prompt_patch.label",
+    description: "settings.agentImports.results.prompt_patch.description",
     requiredCapability: "edit_main_prompt",
   },
   {
@@ -567,8 +568,8 @@ const CUSTOM_AGENT_RESULT_TYPE_OPTIONS: Array<{
   },
   {
     id: "frontend_theme_update",
-    label: "Frontend Style",
-    description: 'Expects JSON with "css" for a temporary frontend styling effect.',
+    label: "settings.agentImports.results.frontend_theme_update.label",
+    description: "settings.agentImports.results.frontend_theme_update.description",
     requiredCapability: "change_frontend_styling",
   },
   {
@@ -688,7 +689,7 @@ function createPromptOptionId(name: string, existingIds: Set<string>): string {
 
 function createBlankPromptOption(existingOptions: AgentPromptTemplateOption[]): AgentPromptTemplateOption {
   const existingIds = new Set(existingOptions.map((option) => option.id));
-  const name = `Prompt ${existingOptions.length + 1}`;
+  const name = translate("ui.agents.agenteditor.promptNumber", { number: existingOptions.length + 1 });
   return {
     id: createPromptOptionId(name, existingIds),
     name,
@@ -788,7 +789,7 @@ export function AgentEditor() {
   const { data: agentConfigs, refetch: refetchAgentConfigs } = useAgentConfigs();
   const { data: connections } = useConnections();
   const { data: customToolsRaw } = useCustomTools();
-  const { data: customToolCapabilities } = useCustomToolCapabilities();
+  const { data: customToolCapabilities } = useCustomToolCapabilities({ fresh: true });
   const updateAgent = useUpdateAgent();
   const createAgent = useCreateAgent();
   const openGameAssetsFolder = useOpenGameAssetsFolder();
@@ -1032,16 +1033,13 @@ export function AgentEditor() {
     null,
   );
   /**
-   * Re-seed the threshold once the decision model's calibration arrives.
+   * Re-seed the threshold once the decision model's calibration arrives: an editor opened before
+   * `/api/decision/options` resolves starts from the fallback 0.5, the wrong number for a model
+   * answering around 0.2.
    *
-   * The reset effect reads the calibration through a ref, so an editor opened before
-   * `/api/decision/options` resolves seeds from the fallback 0.5 and keeps it. That
-   * is the wrong number for a model answering around 0.2.
-   *
-   * Fires on the calibration changing, not on the question emptying. Watching the
-   * question would reset a threshold somebody had chosen the moment they cleared the
-   * text to rewrite it, and `dirty` is no better: it is set by any edit anywhere in
-   * the form, so renaming the agent first would strand the fallback 0.5.
+   * Fires on the calibration changing only. On the question emptying it would reset a chosen
+   * threshold when somebody clears the text to rewrite it, and `dirty` is set by any edit in the
+   * form.
    */
   const seededCalibrationRef = useRef<number | null>(null);
   /** Whether the agent on screen brought a threshold of its own. */
@@ -1368,7 +1366,7 @@ export function AgentEditor() {
     } else {
       // Brand new custom agent — start empty
       setShowCustomAgentNotice(true);
-      setLocalName("New Agent");
+      setLocalName(translate("ui.agents.agenteditor.newAgent"));
       setLocalHomeWidgets([]);
       setLocalDescription("");
       setLocalAuthor("");
@@ -1709,7 +1707,7 @@ export function AgentEditor() {
           );
     const customCapabilities = customCapabilityMapFromLocal(localCustomCapabilities);
     if (isEditingCustomAgent && !resultTypeAllowedByCapabilities(localResultType, customCapabilities)) {
-      return "Enable the matching custom-agent ability before saving this result type.";
+      return localizeUi("ui.agents.agenteditor.enableTheMatchingCustomAgentAbilityBeforeSaving");
     }
     const writableLorebookId = localWritableLorebookId.trim();
     const lorebookWriterEnabled =
@@ -1721,7 +1719,7 @@ export function AgentEditor() {
       (lorebookWriterEnabled || (lorebookReadBehindEnabled && customCapabilities.edit_lorebooks === true)) &&
       writableLorebookId.length > 0;
     if (lorebookWriterEnabled && !writableLorebookId) {
-      return "Select a target lorebook before enabling lorebook writing for this agent.";
+      return localizeUi("ui.agents.agenteditor.selectATargetLorebookBeforeEnablingLorebookWriting");
     }
     if (
       (lorebookWriterEnabled || lorebookReadBehindEnabled) &&
@@ -2115,7 +2113,7 @@ export function AgentEditor() {
       }
       return saveSnapshotCurrent;
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : "Failed to save agent config");
+      setSaveError(err instanceof Error ? err.message : localizeUi("ui.agents.agenteditor.failedToSaveAgentConfig"));
       return false;
     }
   }, [
@@ -2668,7 +2666,7 @@ export function AgentEditor() {
   const handleSelectCustomMusicFolder = useCallback(async () => {
     try {
       const data = await api.post<{ success: boolean; path: string }>("/game-assets/pick-local-music-folder");
-      if (data.success !== true || !data.path) throw new Error("No folder selected.");
+      if (data.success !== true || !data.path) throw new Error(localizeUi("ui.agents.agenteditor.noFolderSelected"));
       setLocalCustomMusicExternalFolder(data.path);
       setLocalCustomMusicSource("folder");
       setDirty(true);
@@ -2773,6 +2771,17 @@ export function AgentEditor() {
     localResultType,
     isCustomAgent || isNewCustomAgent,
   );
+  // Under both the phase and the result type: they are apart, and either choice can come last (#11762).
+  const droppedTrackerResultNote = (isCustomAgent || isNewCustomAgent) &&
+    effectivePhase === "pre_generation" &&
+    getCustomAgentResultCapability(localResultType) === "edit_trackers" && (
+      <p
+        role="note"
+        className="mt-2 rounded-lg border border-amber-400/20 bg-amber-400/10 px-3 py-2 text-[0.625rem] leading-relaxed text-amber-200"
+      >
+        {localizeUi("ui.agents.agenteditor.preGenerationTrackerResultNotSaved")}
+      </p>
+    );
   const showTurnDataAccess = (isCustomAgent || isNewCustomAgent) && effectivePhase === "post_processing";
   const canConfigureLorebookReadBehind = customLorebookReadBehindEnabled(
     effectivePhase,
@@ -3217,7 +3226,11 @@ export function AgentEditor() {
                   }}
                   options={(Object.entries(PHASE_META) as [AgentPhase, typeof phaseMeta][]).map(([phase, meta]) => {
                     const Icon = meta.icon;
-                    return { value: phase, label: meta.label, icon: <Icon size="0.875rem" className={meta.color} /> };
+                    return {
+                      value: phase,
+                      label: localizeUi(meta.label),
+                      icon: <Icon size="0.875rem" className={meta.color} />,
+                    };
                   })}
                   className="w-full rounded-lg bg-[var(--secondary)] px-2.5 py-1.5 text-xs ring-1 ring-[var(--border)] focus:outline-none focus:ring-[var(--ring)]"
                 />
@@ -3241,13 +3254,16 @@ export function AgentEditor() {
                         )}
                       >
                         <Icon size="1rem" />
-                        <span className="font-medium">{meta.label}</span>
+                        <span className="font-medium">{localizeUi(meta.label)}</span>
                       </button>
                     );
                   })}
                 </div>
               )}
-              <p className="mt-1.5 text-[0.625rem] text-[var(--muted-foreground)]">{phaseMeta.description}</p>
+              <p className="mt-1.5 text-[0.625rem] text-[var(--muted-foreground)]">
+                {localizeUi(phaseMeta.description)}
+              </p>
+              {droppedTrackerResultNote}
             </FieldGroup>
           )}
 
@@ -3548,6 +3564,7 @@ export function AgentEditor() {
                   .
                 </p>
               )}
+              {droppedTrackerResultNote}
               {localResultType === "character_activity_update" && (
                 <p className="mt-2 rounded-lg bg-[var(--secondary)] px-3 py-2 text-[0.625rem] leading-relaxed text-[var(--muted-foreground)] ring-1 ring-[var(--border)]">
                   {localizeUi("ui.agents.agenteditor.characterActivityAgentsAlwaysRunBeforeGenerationReturn")}{" "}
@@ -3912,7 +3929,7 @@ export function AgentEditor() {
                     "ui.agents.agenteditor.sendsReferencesOnlyForCharactersOrPersonaNamesMatched",
                   )}
                 />
-                {isIllustratorAgent && localUseAvatarReferences && (
+                {isIllustratorAgent && (
                   <div className="grid gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2.5">
                     <span className="text-xs font-medium text-[var(--foreground)]">
                       {localizeUi("ui.agents.agenteditor.referencePictureTarget")}
@@ -5061,7 +5078,10 @@ export function AgentEditor() {
                         );
                         const data = await res.json().catch(() => ({}));
                         if (!res.ok || !data.authUrl) {
-                          throw new Error(data.error ?? `Authorize request failed (${res.status})`);
+                          throw new Error(
+                            data.error ??
+                              localizeUi("ui.agents.agenteditor.spotifyAuthorizeFailed", { status: res.status }),
+                          );
                         }
                         window.open(data.authUrl, "_blank", "width=500,height=700");
                         // Clear any existing poll before starting a new one
@@ -5108,7 +5128,11 @@ export function AgentEditor() {
                           setSpotifyConnecting(false);
                         }, 10 * 60_000);
                       } catch (err) {
-                        setSpotifyConnectError(err instanceof Error ? err.message : "Failed to start Spotify auth");
+                        setSpotifyConnectError(
+                          err instanceof Error
+                            ? err.message
+                            : localizeUi("ui.agents.agenteditor.failedToStartSpotifyAuth"),
+                        );
                         setSpotifyConnecting(false);
                       }
                     }}
@@ -5174,7 +5198,10 @@ export function AgentEditor() {
                               });
                               const data = await res.json().catch(() => ({}));
                               if (!res.ok || !data.success) {
-                                setSpotifyPasteError(data.error ?? `Request failed (${res.status})`);
+                                setSpotifyPasteError(
+                                  data.error ??
+                                    localizeUi("ui.agents.agenteditor.requestFailed", { status: res.status }),
+                                );
                               } else {
                                 if (spotifyPollRef.current) {
                                   clearInterval(spotifyPollRef.current);
@@ -5201,7 +5228,11 @@ export function AgentEditor() {
                                 await qc.invalidateQueries({ queryKey: agentKeys.all });
                               }
                             } catch (err) {
-                              setSpotifyPasteError(err instanceof Error ? err.message : "Submission failed");
+                              setSpotifyPasteError(
+                                err instanceof Error
+                                  ? err.message
+                                  : localizeUi("ui.agents.agenteditor.submissionFailed"),
+                              );
                             } finally {
                               setSpotifyPasteSubmitting(false);
                             }
@@ -5318,14 +5349,18 @@ export function AgentEditor() {
                         });
                         if (!res.ok) {
                           const data = await res.json().catch(() => ({}));
-                          throw new Error(data.error ?? `Save failed (${res.status})`);
+                          throw new Error(
+                            data.error ?? localizeUi("ui.agents.agenteditor.saveFailedStatus", { status: res.status }),
+                          );
                         }
                         setYoutubeConfigured(true);
                         setLocalYoutubeApiKey("");
                         // Refresh the agent list so dbConfig (the new/updated config row) populates.
                         qc.invalidateQueries({ queryKey: agentKeys.all });
                       } catch (err) {
-                        setYoutubeError(err instanceof Error ? err.message : "Save failed");
+                        setYoutubeError(
+                          err instanceof Error ? err.message : localizeUi("ui.agents.agenteditor.saveFailed"),
+                        );
                       } finally {
                         setYoutubeSaving(false);
                       }
@@ -5747,17 +5782,18 @@ export function AgentEditor() {
                 {/* Summary */}
                 {(localSourceLorebookIds.length > 0 || localSourceFileIds.length > 0) && (
                   <p className="text-[0.625rem] text-white/40">
-                    {[
-                      localSourceLorebookIds.length > 0
-                        ? `${localSourceLorebookIds.length} lorebook${localSourceLorebookIds.length !== 1 ? "s" : ""}`
-                        : null,
-                      localSourceFileIds.length > 0
-                        ? `${localSourceFileIds.length} file${localSourceFileIds.length !== 1 ? "s" : ""}`
-                        : null,
-                    ]
-                      .filter(Boolean)
-                      .join(", ")}{" "}
-                    {localizeUi("ui.agents.agenteditor.selected")}
+                    {localizeUi("ui.agents.agenteditor.sourcesSelected", {
+                      sources: [
+                        localSourceLorebookIds.length > 0
+                          ? localizeUi("lorebook.sets.lorebookCount", { count: localSourceLorebookIds.length })
+                          : null,
+                        localSourceFileIds.length > 0
+                          ? localizeUi("mari.queue.attached", { count: localSourceFileIds.length })
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(", "),
+                    })}
                   </p>
                 )}
               </div>
@@ -5830,7 +5866,7 @@ export function AgentEditor() {
               !mariReview.value?.kept?.fieldIds.includes("promptTemplate") ? (
                 <div className="relative">
                   <pre className="w-full max-h-[50vh] overflow-y-auto resize-y rounded-xl bg-[var(--secondary)] px-4 py-3 font-mono text-xs leading-relaxed ring-1 ring-[var(--border)] text-[var(--muted-foreground)] whitespace-pre-wrap">
-                    {defaultPrompt || "No default prompt."}
+                    {defaultPrompt || localizeUi("ui.agents.agenteditor.noDefaultPrompt")}
                   </pre>
                   <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
                     {promptTemplateHelp}
@@ -5979,8 +6015,11 @@ export function AgentEditor() {
               onExpandedChange={setToolsSectionOpen}
               summary={
                 musicDjYoutubeMode
-                  ? "Not used in YouTube mode"
-                  : `${selectedVisibleToolCount}/${availableVisibleToolCount} enabled`
+                  ? localizeUi("ui.agents.agenteditor.notUsedInYoutubeMode")
+                  : localizeUi("ui.agents.agenteditor.toolsEnabled", {
+                      selected: selectedVisibleToolCount,
+                      total: availableVisibleToolCount,
+                    })
               }
             >
               {musicDjYoutubeMode ? (

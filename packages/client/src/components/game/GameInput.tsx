@@ -304,7 +304,6 @@ export function GameInput({
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [addressMenuOpen]);
 
-  /** Update text state and persist draft */
   const updateText = useCallback(
     (value: string) => {
       draftRevision.current++;
@@ -315,7 +314,6 @@ export function GameInput({
     [quoteFormat, storageKey],
   );
 
-  /** Clear the persisted draft */
   const clearDraft = useCallback(() => {
     clearGameInputDraft(storageKey);
   }, [storageKey]);
@@ -572,7 +570,6 @@ export function GameInput({
         />
       ) : null}
 
-      {/* Dice picker */}
       {showDice && (
         <div
           ref={dicePickerRef}
@@ -631,7 +628,6 @@ export function GameInput({
         </div>
       )}
 
-      {/* Attachment previews */}
       {attachments.length > 0 && (
         <div className="flex flex-wrap gap-1.5 border-b border-foreground/10 px-4 py-2">
           {attachments.map((att, i) => (
@@ -724,7 +720,6 @@ export function GameInput({
         </div>
       )}
 
-      {/* Main input */}
       <div
         ref={inputBarRef}
         className={getChatInputShellClass({
@@ -906,7 +901,7 @@ export function GameInput({
               : "text-foreground/40 hover:bg-foreground/10 hover:text-foreground/70",
             riskyInterrupt &&
               !queuedDice &&
-              "animate-pulse text-red-300 ring-1 ring-red-400/60 shadow-[0_0_12px_-2px_rgba(248,113,113,0.85)] hover:text-red-200",
+              "animate-pulse at-rest:animate-none text-red-300 ring-1 ring-red-400/60 shadow-[0_0_12px_-2px_rgba(248,113,113,0.85)] hover:text-red-200",
           )}
           title={diceTitle}
         >

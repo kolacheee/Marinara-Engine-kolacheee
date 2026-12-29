@@ -3,7 +3,7 @@
 // and walks, as it does a kit. What the story did is folded from the replies, as the world's ledger is,
 // so a swipe or regeneration takes back what its reply tripped.
 import { z } from "zod";
-import { promptSafeText } from "../../schemas/ruleset.schema.js";
+import { promptSafeText } from "../../schemas/prompt-safe-text.js";
 import { gameIntroSchema } from "./game-intro.js";
 import type { GameWorld } from "./game-world.js";
 import { WORLD_DEED_KINDS, readWorldLedger, type WorldDeed, type WorldLedgerEntry } from "./ledger.js";
@@ -1910,7 +1910,7 @@ export function storyCapabilityMinor(written: StoryScript): number {
   if (
     story.events.some((event) =>
       event.do.some(
-        // A lone word is a name to an older Engine, as it always was, so only a list needs 1.370.
+        // A lone word is a name to an older Engine, so only a list needs 1.370.
         (action) => "give" in action && typeof action.give.item !== "string",
       ),
     )
@@ -2550,7 +2550,7 @@ function storyGiveTag(
 ) {
   const items = storyGiveItems(give);
   // The first the ruleset offers (1.370): an id, or a bare entry id in whichever catalog has it; else the
-  // first by name. A lone bare id the ruleset has not is a name, as it always was.
+  // first by name. A lone bare id the ruleset has not is a name.
   const found = items.find((each) => (storyIsRef(each) || storyIsBareEntry(each)) && label?.(each));
   const byName =
     items.find((each) => !storyIsRef(each) && !storyIsBareEntry(each)) ?? items.find((each) => !storyIsRef(each));

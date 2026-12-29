@@ -274,8 +274,8 @@ export function useMariWorkspaceRun({
               draftEnded = false;
               draftThrottle.call((draft = event.data));
             } else if (draft) {
-              // Keep her last words showing until the audited text replaces them (clearing here left a
-              // blank gap, then the whole reply popped in at once).
+              // Keep her last words showing until the audited text replaces them (clearing here would
+              // leave a blank gap and then pop the whole reply in at once).
               draftThrottle.flush();
               draftEnded = true;
             }
@@ -325,7 +325,7 @@ export function useMariWorkspaceRun({
                 ? event.data
                 : typeof data?.content === "string"
                   ? data.content
-                  : "Working...";
+                  : translate("ui.chat.mari.usemariworkspacerun.working");
             setWorkspaceTimeline((current) => appendStatusTimeline(current, content));
           } else if (event.type === "tool_start") {
             const data = asRecord(event.data);
@@ -436,7 +436,9 @@ export function useMariWorkspaceRun({
             // The SERVER reported this over a live stream — the run itself
             // failed. It must never be mistaken for a transport death below.
             throw new MariWorkspaceRunError(
-              typeof event.data === "string" ? event.data : "Workspace generation failed",
+              typeof event.data === "string"
+                ? event.data
+                : translate("ui.chat.mari.usemariworkspacerun.workspaceGenerationFailed"),
             );
           }
         }

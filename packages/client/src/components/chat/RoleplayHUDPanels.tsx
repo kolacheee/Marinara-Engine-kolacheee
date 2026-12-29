@@ -38,13 +38,22 @@ import {
   X,
   RefreshCw,
 } from "lucide-react";
+import { useChatStore } from "../../stores/chat.store";
 import { cn } from "../../lib/utils";
 import { NEUTRAL_PANEL_HEADER, NEUTRAL_PANEL_TITLE } from "../ui/neutral-surface-styles";
-import { coerceStatNumber, getStatPercent } from "../../features/tracker-panel/lib/tracker-stat-layout";
+import {
+  coerceStatNumber,
+  getLowestStatMax,
+  getStatEditBounds,
+  getStatMin,
+  getStatPercent,
+  getStatRange,
+} from "../../features/tracker-panel/lib/tracker-stat-layout";
 import type {
   CharacterStat,
   CustomTrackerField,
   InventoryTrackerRow,
+  PersonaStatBar,
   PlayerStats,
   PresentCharacter,
   QuestProgress,
@@ -55,8 +64,10 @@ import {
   characterCustomFieldTrackerLockKey,
   characterTrackerLockKey,
   characterTrackerLockPrefix,
+  clampEditedPersonaStat,
   customTrackerFieldLockPrefix,
   customTrackerLockKey,
+  findPersonaStatBar,
   isTrackerFieldHidden,
   isTrackerFieldLocked,
   personaStatTrackerLockPrefix,
@@ -85,7 +96,12 @@ import { trackerEditableText } from "../../features/tracker-panel/lib/tracker-di
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { InventoryTrackerPanel as InventoryTrackerGridPanel } from "../../features/tracker-panel/components/sections/InventoryTrackerPanel";
 import { CapabilityElement } from "../capabilities/CapabilityElement";
+import { DraftNumberInput } from "../ui/DraftNumberInput";
+import { useInlineFieldExpander } from "../ui/InlineFieldExpander";
+import { usePersonaCardBars } from "../../features/tracker-panel/hooks/use-persona-card-bars";
 import { usePersonaStatsFieldSettings } from "../../features/tracker-panel/hooks/use-persona-stats-field-settings";
+import { useShownTrackers } from "../../features/tracker-panel/hooks/use-shown-trackers";
+import { translate } from "../../localization/i18n";
 
 interface PersonaOptionalFieldsProps {
   personaPools: CharacterStat[];
@@ -218,7 +234,9 @@ function TrackerSectionRefresh({
   /** Tooltip when hovering the refresh control */
   title?: string;
 }) {
-  if (!onRerunSingleTracker) return null;
+  // A section a custom agent fills has no tracker to run again (#11762); Agent Activity reruns the agent itself.
+  const { enabledAgentTypes } = useShownTrackers(useChatStore((s) => s.activeChatId));
+  if (!onRerunSingleTracker || !enabledAgentTypes.has(agentType)) return null;
   return (
     <button
       type="button"
@@ -227,7 +245,7 @@ function TrackerSectionRefresh({
         onRerunSingleTracker(agentType);
       }}
       disabled={busy}
-      title={title ?? `Re-run ${agentType} only`}
+      title={title ?? translate("ui.chat.roleplayhudpanels.rerunOnly", { agent: agentType })}
       aria-label={title ?? `Re-run ${agentType} only`}
       className="mari-hit-24 rounded p-0.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:opacity-40"
     >
@@ -376,10 +394,12 @@ export function CombinedPlayerPanel({
 }: CombinedPlayerPanelProps) {
   const { t: localizeUi } = useUiTranslation();
   const { lockMode, onSetLockMode, onUpdateFieldLocks, onUpdateHiddenFields } = useTrackerLockContext();
+  const cardBars = usePersonaCardBars();
   const updateBar = (idx: number, field: "value" | "max" | "name", val: number | string) => {
     const previous = personaStats[idx];
     const next = [...personaStats];
-    next[idx] = { ...next[idx]!, [field]: val };
+    const edited = { ...next[idx]!, [field]: val };
+    next[idx] = clampEditedPersonaStat(edited, findPersonaStatBar(cardBars, edited.name));
     if (field === "name" && previous && previous.name !== next[idx]!.name) {
       onUpdateFieldLocks?.((locks) =>
         renameTrackerFieldLockPrefix(
@@ -397,7 +417,7 @@ export function CombinedPlayerPanel({
       ...characters,
       {
         characterId: `manual-${Date.now()}`,
-        name: "New Character",
+        name: localizeUi("ui.chat.roleplayhudpanels.newCharacter"),
         emoji: "👤",
         mood: "",
         appearance: null,
@@ -444,9 +464,11 @@ export function CombinedPlayerPanel({
       ...quests,
       {
         questEntryId: `manual-${Date.now()}`,
-        name: "New Quest",
+        name: localizeUi("ui.chat.roleplayhudpanels.newQuest"),
         currentStage: 0,
-        objectives: [{ text: "Objective 1", completed: false }],
+        objectives: [
+          { text: localizeUi("ui.chat.roleplayhudpanels.objectiveNumber", { number: 1 }), completed: false },
+        ],
         completed: false,
       },
     ]);
@@ -463,7 +485,10 @@ export function CombinedPlayerPanel({
   };
 
   const addCustomField = () => {
-    onUpdateCustomTracker([...customTrackerFields, { name: "New Field", value: "" }]);
+    onUpdateCustomTracker([
+      ...customTrackerFields,
+      { name: localizeUi("ui.chat.roleplayhudpanels.newField"), value: "" },
+    ]);
   };
   const removeCustomField = (idx: number) => {
     onUpdateFieldLocks?.((locks) =>
@@ -538,6 +563,7 @@ export function CombinedPlayerPanel({
                     <StatBarEditable
                       key={bar.name}
                       stat={bar}
+                      cardBar={findPersonaStatBar(cardBars, bar.name)}
                       onUpdateName={(name) => updateBar(idx, "name", name)}
                       onUpdateValue={(value) => updateBar(idx, "value", value)}
                       onUpdateMax={(value) => updateBar(idx, "max", value)}
@@ -857,6 +883,7 @@ export function CombinedPlayerPanel({
                       className="flex-1 min-w-0"
                       placeholder={localizeUi("ui.chat.combinedplayerpanel.value")}
                       locked={valueLock.locked || field.locked}
+                      expandTitle={field.name || localizeUi("ui.trackerPanel.charactertrackercard.field")}
                     />
                     <HudFieldLockButton
                       locked={valueLock.locked || field.locked}
@@ -908,10 +935,12 @@ export function PersonaStatsPanel({
 }: PersonaStatsPanelProps) {
   const { t: localizeUi } = useUiTranslation();
   const { onUpdateFieldLocks } = useTrackerLockContext();
+  const cardBars = usePersonaCardBars();
   const updateBar = (idx: number, field: "value" | "max" | "name", val: number | string) => {
     const previous = bars[idx];
     const next = [...bars];
-    next[idx] = { ...next[idx]!, [field]: val };
+    const edited = { ...next[idx]!, [field]: val };
+    next[idx] = clampEditedPersonaStat(edited, findPersonaStatBar(cardBars, edited.name));
     if (field === "name" && previous && previous.name !== next[idx]!.name) {
       onUpdateFieldLocks?.((locks) =>
         renameTrackerFieldLockPrefix(
@@ -976,6 +1005,7 @@ export function PersonaStatsPanel({
               <StatBarEditable
                 key={bar.name}
                 stat={bar}
+                cardBar={findPersonaStatBar(cardBars, bar.name)}
                 onUpdateName={(name) => updateBar(idx, "name", name)}
                 onUpdateValue={(value) => updateBar(idx, "value", value)}
                 onUpdateMax={(value) => updateBar(idx, "max", value)}
@@ -1023,9 +1053,11 @@ export function QuestsPanel({ quests, onUpdate, onRerunSingleTracker, isTrackerR
       ...quests,
       {
         questEntryId: `manual-${Date.now()}`,
-        name: "New Quest",
+        name: localizeUi("ui.chat.roleplayhudpanels.newQuest"),
         currentStage: 0,
-        objectives: [{ text: "Objective 1", completed: false }],
+        objectives: [
+          { text: localizeUi("ui.chat.roleplayhudpanels.objectiveNumber", { number: 1 }), completed: false },
+        ],
         completed: false,
       },
     ]);
@@ -1104,7 +1136,7 @@ export function CustomTrackerPanel({
   const { t: localizeUi } = useUiTranslation();
   const { onUpdateFieldLocks } = useTrackerLockContext();
   const addField = () => {
-    onUpdate([...fields, { name: "New Field", value: "" }]);
+    onUpdate([...fields, { name: localizeUi("ui.chat.roleplayhudpanels.newField"), value: "" }]);
   };
 
   const removeField = (idx: number) => {
@@ -1190,6 +1222,7 @@ export function CustomTrackerPanel({
                 className="flex-1 min-w-0"
                 placeholder={localizeUi("ui.chat.combinedplayerpanel.value")}
                 locked={valueLock.locked || field.locked}
+                expandTitle={field.name || localizeUi("ui.trackerPanel.charactertrackercard.field")}
               />
               <HudFieldLockButton
                 locked={valueLock.locked || field.locked}
@@ -1333,7 +1366,7 @@ export function CombinedWorldPanel({
           onToggleLock={temperatureLock.onToggle}
         />
         {worldCustomFields.map((field, index) => {
-          const name = field.name?.trim() || "Field";
+          const name = field.name?.trim() || localizeUi("ui.chat.homeprofessormarichat.contextFacetField");
           const valueLock = lockFor(worldCustomFieldTrackerLockKey(field, "value", index));
           return (
             <WorldFieldRow
@@ -1473,6 +1506,8 @@ function InlineEdit({
   showEditHint = true,
   locked = false,
   wrap = false,
+  expandTitle,
+  identifiedByText,
 }: {
   value: string;
   onSave: (v: string) => void;
@@ -1483,6 +1518,10 @@ function InlineEdit({
   locked?: boolean;
   /** Long text wraps onto more lines instead of being cut off (quest names and objectives). */
   wrap?: boolean;
+  /** Offers the large editor under this title, for texts that can grow long. */
+  expandTitle?: string;
+  /** Only the text tells this row from the others, so an edit ends unsaved when a reply changes the text under it. */
+  identifiedByText?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
@@ -1513,11 +1552,21 @@ function InlineEdit({
     setShowTip(false);
   }, [value, scrollOnHover]);
 
-  const commit = () => {
-    const trimmed = draft.trim();
-    if (trimmed !== value) onSave(trimmed);
+  const commit = (text = draft) => {
+    if (isChanged(text)) onSave(text.trim());
     setEditing(false);
   };
+  const { expander, keepsEditing, handleFieldTab, isChanged } = useInlineFieldExpander({
+    title: expandTitle,
+    value,
+    identifiedByText,
+    draft,
+    editing,
+    placeholder,
+    fieldRef: ref,
+    restingRef: buttonRef,
+    onCommit: commit,
+  });
 
   const measureScrollOverflow = () => {
     if (!canScroll) return false;
@@ -1563,78 +1612,88 @@ function InlineEdit({
 
   if (editing) {
     return (
-      <input
-        ref={ref}
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") commit();
-          if (e.key === "Escape") setEditing(false);
-        }}
-        onBlur={commit}
-        className={cn(
-          "rounded border border-[var(--border)] bg-[var(--muted)]/20 px-1.5 py-0.5 text-[0.625rem] text-[var(--foreground)] outline-none focus:border-[var(--foreground)]/30",
-          locked && HUD_LOCKED_FIELD_CLASS,
-          className,
-        )}
-        placeholder={placeholder}
-      />
+      <>
+        <input
+          ref={ref}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            handleFieldTab(e);
+            if (e.key === "Enter") commit();
+            if (e.key === "Escape") setEditing(false);
+          }}
+          onBlur={(e) => {
+            if (!keepsEditing(e)) commit();
+          }}
+          className={cn(
+            "rounded border border-[var(--border)] bg-[var(--muted)]/20 px-1.5 py-0.5 text-[0.625rem] text-[var(--foreground)] outline-none focus:border-[var(--foreground)]/30",
+            locked && HUD_LOCKED_FIELD_CLASS,
+            className,
+          )}
+          placeholder={placeholder}
+        />
+        {expander}
+      </>
     );
   }
 
   return (
-    <button
-      ref={buttonRef}
-      onClick={handleClick}
-      onTouchStart={handleTouchStart}
-      onMouseEnter={measureScrollOverflow}
-      onFocus={measureScrollOverflow}
-      onMouseLeave={resetScrollOverflow}
-      onBlur={resetScrollOverflow}
-      title={value || undefined}
-      aria-label={value || placeholder}
-      className={cn(
-        "group relative flex min-w-0 items-center overflow-hidden rounded px-0.5 text-left transition-colors hover:bg-[var(--muted)]/20",
-        locked && HUD_LOCKED_FIELD_CLASS,
-        className,
-      )}
-    >
-      <span
-        ref={scrollFieldRef}
+    <>
+      <button
+        ref={buttonRef}
+        onClick={handleClick}
+        onTouchStart={handleTouchStart}
+        onMouseEnter={measureScrollOverflow}
+        onFocus={measureScrollOverflow}
+        onMouseLeave={resetScrollOverflow}
+        onBlur={resetScrollOverflow}
+        title={value || undefined}
+        aria-label={value || placeholder}
         className={cn(
-          "min-w-0 flex-1 overflow-hidden scrollbar-hide text-[0.625rem] text-[var(--foreground)]/70",
-          wrap ? "whitespace-normal break-words py-px" : "whitespace-nowrap",
-          shouldScroll && "roleplay-hud-scroll-field",
+          "group relative flex min-w-0 items-center overflow-hidden rounded px-0.5 text-left transition-colors hover:bg-[var(--muted)]/20",
+          locked && HUD_LOCKED_FIELD_CLASS,
+          className,
         )}
       >
-        {canScroll && (
-          <span
-            ref={scrollMeasureRef}
-            aria-hidden="true"
-            className="pointer-events-none invisible absolute left-0 top-0 block w-max max-w-none whitespace-nowrap"
-          >
-            {value}
-          </span>
-        )}
-        {canScroll && shouldScroll ? (
-          <span className={cn("roleplay-hud-scroll-track", showTip && "roleplay-hud-scroll-track--active")}>
-            <span className="pr-6">{value}</span>
-            <span className="pr-6" aria-hidden>
+        <span
+          ref={scrollFieldRef}
+          // Hovering swaps the text in here. A press must land on the button around it, or WebKit drops the click.
+          className={cn(
+            "pointer-events-none min-w-0 flex-1 overflow-hidden scrollbar-hide text-[0.625rem] text-[var(--foreground)]/70",
+            wrap ? "whitespace-normal break-words py-px" : "whitespace-nowrap",
+            shouldScroll && "roleplay-hud-scroll-field",
+          )}
+        >
+          {canScroll && (
+            <span
+              ref={scrollMeasureRef}
+              aria-hidden="true"
+              className="pointer-events-none invisible absolute left-0 top-0 block w-max max-w-none whitespace-nowrap"
+            >
               {value}
             </span>
-          </span>
-        ) : (
-          value || <span className="italic text-[var(--muted-foreground)]/50">{placeholder ?? "—"}</span>
+          )}
+          {canScroll && shouldScroll ? (
+            <span className={cn("roleplay-hud-scroll-track", showTip && "roleplay-hud-scroll-track--active")}>
+              <span className="pr-6">{value}</span>
+              <span className="pr-6" aria-hidden>
+                {value}
+              </span>
+            </span>
+          ) : (
+            value || <span className="italic text-[var(--muted-foreground)]/50">{placeholder ?? "—"}</span>
+          )}
+        </span>
+        {showEditHint && (
+          <Pencil
+            size="0.4375rem"
+            className="pointer-events-none absolute right-0.5 top-1/2 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-40"
+          />
         )}
-      </span>
-      {showEditHint && (
-        <Pencil
-          size="0.4375rem"
-          className="pointer-events-none absolute right-0.5 top-1/2 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-40"
-        />
-      )}
-      <InlinePreviewPortal open={showTip} value={value} anchorRef={buttonRef} />
-    </button>
+        <InlinePreviewPortal open={showTip} value={value} anchorRef={buttonRef} />
+      </button>
+      {expander}
+    </>
   );
 }
 
@@ -1770,13 +1829,43 @@ function PersonaStatusField({
         placeholder={placeholder ?? localizeUi("ui.chat.personastatusfield.statusNotTracked")}
         scrollOnHover
         locked={locked}
+        expandTitle={label ?? localizeUi("ui.chat.personastatusfield.currentStatus")}
       />
     </div>
   );
 }
 
+/** A stat's number. One with bounds is kept as typed until it is done, so "-20" and "50" can be typed at all. */
+function HudStatNumber({
+  value,
+  onChange,
+  bounds,
+  className,
+}: {
+  value: number;
+  onChange: (value: number) => void;
+  bounds: { min?: number; max?: number };
+  className?: string;
+}) {
+  const inputClass = cn(
+    "w-12 rounded bg-transparent outline-none focus-visible:ring-1 focus-visible:ring-[var(--primary)]/40 text-[var(--foreground)]/80 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
+    className,
+  );
+  return bounds.min === undefined ? (
+    <input
+      type="number"
+      value={value}
+      onChange={(event) => onChange(Number(event.target.value))}
+      className={inputClass}
+    />
+  ) : (
+    <DraftNumberInput {...bounds} value={value} onCommit={onChange} integer={false} className={inputClass} />
+  );
+}
+
 function StatBarEditable({
   stat,
+  cardBar,
   onUpdateName,
   onUpdateValue,
   onUpdateMax,
@@ -1789,6 +1878,8 @@ function StatBarEditable({
   onToggleMaxLock,
 }: {
   stat: CharacterStat;
+  /** The persona card's bar behind the row. */
+  cardBar?: PersonaStatBar;
   onUpdateName?: (name: string) => void;
   onUpdateValue: (v: number) => void;
   onUpdateMax: (v: number) => void;
@@ -1802,9 +1893,12 @@ function StatBarEditable({
 }) {
   const { t: localizeUi } = useUiTranslation();
   const { lockMode } = useTrackerLockContext();
-  const pct = getStatPercent(stat);
+  const pct = getStatPercent(stat, cardBar);
   const value = coerceStatNumber(stat.value);
   const max = coerceStatNumber(stat.max);
+  const min = getStatMin(stat, cardBar);
+  const range = getStatRange(stat, cardBar);
+  const rangeLabel = range?.label.trim();
   const removeButton = onRemove ? (
     <button
       type="button"
@@ -1848,14 +1942,11 @@ function StatBarEditable({
           <span className="text-[0.625rem] font-medium text-[var(--foreground)]/80">{stat.name}</span>
         )}
         <div className="group/field flex items-center gap-0.5 shrink-0 text-[0.5625rem] text-[var(--muted-foreground)]/60">
-          <input
-            type="number"
+          <HudStatNumber
             value={value}
-            onChange={(e) => onUpdateValue(Number(e.target.value))}
-            className={cn(
-              "w-12 rounded bg-transparent text-right outline-none focus-visible:ring-1 focus-visible:ring-[var(--primary)]/40 text-[var(--foreground)]/80 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
-              valueLocked && HUD_LOCKED_FIELD_CLASS,
-            )}
+            onChange={onUpdateValue}
+            bounds={getStatEditBounds(stat, cardBar)}
+            className={cn("text-right", valueLocked && HUD_LOCKED_FIELD_CLASS)}
           />
           <HudFieldLockButton
             locked={valueLocked}
@@ -1865,14 +1956,12 @@ function StatBarEditable({
             })}
           />
           <span>/</span>
-          <input
-            type="number"
+          {min !== 0 && <span>{localizeUi("ui.trackerPanel.statbar.minimumTo", { min })}</span>}
+          <HudStatNumber
             value={max}
-            onChange={(e) => onUpdateMax(Number(e.target.value))}
-            className={cn(
-              "w-12 rounded bg-transparent outline-none focus-visible:ring-1 focus-visible:ring-[var(--primary)]/40 text-[var(--foreground)]/80 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
-              maxLocked && HUD_LOCKED_FIELD_CLASS,
-            )}
+            onChange={onUpdateMax}
+            bounds={{ min: getLowestStatMax(stat, cardBar) }}
+            className={cn(maxLocked && HUD_LOCKED_FIELD_CLASS)}
           />
           <HudFieldLockButton
             locked={maxLocked}
@@ -1888,9 +1977,10 @@ function StatBarEditable({
       <div className="h-1.5 rounded-full bg-[var(--muted)]/30 overflow-hidden">
         <div
           className="h-full rounded-full transition-all duration-500"
-          style={{ width: `${pct}%`, backgroundColor: stat.color || "#8b5cf6" }}
+          style={{ width: `${pct}%`, backgroundColor: range?.color || stat.color || "#8b5cf6" }}
         />
       </div>
+      {rangeLabel && <p className="mt-0.5 break-words text-[0.5625rem] text-[var(--muted-foreground)]">{rangeLabel}</p>}
     </div>
   );
 }
@@ -1911,7 +2001,10 @@ function QuestCardEditable({
   const addObjective = () => {
     onUpdate({
       ...quest,
-      objectives: [...quest.objectives, { text: "New objective", completed: false }],
+      objectives: [
+        ...quest.objectives,
+        { text: localizeUi("ui.chat.roleplayhudpanels.newObjective"), completed: false },
+      ],
     });
   };
 
@@ -1984,6 +2077,7 @@ function QuestCardEditable({
           placeholder={localizeUi("ui.chat.questcardeditable.questName")}
           locked={questNameLock.locked}
           wrap
+          expandTitle={localizeUi("ui.chat.questcardeditable.questName")}
         />
         <HudFieldLockButton
           {...questNameLock}
@@ -2031,11 +2125,14 @@ function QuestCardEditable({
                 />
                 <InlineEdit
                   value={objective.text}
+                  // A reply can put another objective in this row; an edit begun on this one must not land there.
+                  identifiedByText
                   onSave={(value) => updateObjectiveText(idx, value)}
                   className={cn("flex-1", objective.completed && "line-through opacity-50")}
                   placeholder={localizeUi("ui.chat.questcardeditable.objective")}
                   locked={textLock.locked}
                   wrap
+                  expandTitle={localizeUi("ui.chat.questcardeditable.objective")}
                 />
                 <HudFieldLockButton {...textLock} label={localizeUi("ui.chat.questcardeditable.objectiveText")} />
                 <button
@@ -2092,7 +2189,15 @@ function LabeledEdit({
           className="absolute right-0 top-1/2 h-3.5 w-3.5 -translate-y-1/2 bg-[var(--popover)]/85 shadow-sm"
         />
       </span>
-      <InlineEdit value={value} onSave={onSave} className="min-w-0" placeholder="—" scrollOnHover locked={locked} />
+      <InlineEdit
+        value={value}
+        onSave={onSave}
+        className="min-w-0"
+        placeholder="—"
+        scrollOnHover
+        locked={locked}
+        expandTitle={label}
+      />
     </div>
   );
 }
@@ -2118,19 +2223,30 @@ function WorldFieldRow({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
   const inputRef = useRef<HTMLInputElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (editing) {
-      setDraft(value);
-      inputRef.current?.focus();
-    }
-  }, [editing, value]);
+    if (editing) inputRef.current?.focus();
+  }, [editing]);
 
-  const commit = () => {
-    const trimmed = draft.trim();
-    if (trimmed && trimmed !== value) onSave(trimmed);
+  const startEditing = () => {
+    setDraft(value);
+    setEditing(true);
+  };
+  const commit = (text = draft) => {
+    if (text.trim() && isChanged(text)) onSave(text.trim());
     setEditing(false);
   };
+  const { expander, keepsEditing, handleFieldTab, isChanged } = useInlineFieldExpander({
+    title: label,
+    value,
+    draft,
+    editing,
+    placeholder: label,
+    fieldRef: inputRef,
+    restingRef: buttonRef,
+    onCommit: commit,
+  });
 
   return (
     <div
@@ -2150,10 +2266,13 @@ function WorldFieldRow({
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
+              handleFieldTab(e);
               if (e.key === "Enter") commit();
               if (e.key === "Escape") setEditing(false);
             }}
-            onBlur={commit}
+            onBlur={(e) => {
+              if (!keepsEditing(e)) commit();
+            }}
             className={cn(
               "w-full rounded bg-transparent px-1 py-0.5 text-[0.6875rem] font-medium outline-none focus-visible:ring-1 focus-visible:ring-[var(--primary)]/40 placeholder:text-[var(--muted-foreground)]/40",
               locked && HUD_LOCKED_FIELD_CLASS,
@@ -2163,7 +2282,8 @@ function WorldFieldRow({
           />
         ) : (
           <button
-            onClick={() => setEditing(true)}
+            ref={buttonRef}
+            onClick={startEditing}
             className={cn(
               "w-full truncate rounded px-1 py-0.5 text-left text-[0.6875rem] font-medium",
               value ? "text-[var(--foreground)]/80" : "text-[var(--muted-foreground)]/50 italic",
@@ -2173,10 +2293,11 @@ function WorldFieldRow({
             {value || localizeUi("ui.trackerPanel.empty.notSetYet")}
           </button>
         )}
+        {expander}
       </div>
       {!editing && (
         <button
-          onClick={() => setEditing(true)}
+          onClick={startEditing}
           className="shrink-0 text-[var(--muted-foreground)]/30 opacity-0 group-hover/row:opacity-100 transition-opacity"
           title={localizeUi("ui.chat.worldfieldrow.editValue1", { value1: label.toLowerCase() })}
         >

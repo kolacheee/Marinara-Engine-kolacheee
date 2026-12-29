@@ -12,7 +12,7 @@ import { worldMapFoesSchema } from "./dungeon-foe-schema.js";
 import { worldMapHasThings, worldMapThingShapes } from "./made-dungeon.js";
 import { z } from "zod";
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
-import { promptSafeText } from "../../schemas/ruleset.schema.js";
+import { promptSafeText } from "../../schemas/prompt-safe-text.js";
 import {
   WORLD_PROSPERITIES,
   compileLinks,
@@ -203,7 +203,7 @@ export const worldEditsSchema = z
               )
               .max(WORLD_EDITS_MAX_PEOPLE)
               .optional(),
-            /** Buildings placed anywhere free (Phase 2), after the moves (a placed building's move is dropped):
+            /** Buildings placed anywhere free, after the moves (a placed building's move is dropped):
              *  its top-left cell, its size its own, and the side its door opens on (south by default). */
             place: z
               .array(
@@ -224,7 +224,7 @@ export const worldEditsSchema = z
               .max(52 * 36)
               .regex(/^[.sqotwfp~bh]*$/, "A town's painted ground must use one of . s q o t w f p ~ b h for each cell")
               .optional(),
-            /** Decorations (Phase 2): a pack's props anywhere clear, drawn only. */
+            /** Decorations: a pack's props anywhere clear, drawn only. */
             deco: z
               .array(
                 z

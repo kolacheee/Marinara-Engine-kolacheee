@@ -425,16 +425,14 @@ export function applyGameInventoryTags(
   });
 
   // The bags a payment was refused for in this reply: what they then add with no `source` was bought
-  // with money they did not have, and is refused too (tools came into
-  // a bag after "cannot-afford").
+  // with money they did not have, and is refused too.
   const unpaid = new Set<string>();
   // What this reply has paid so far by hand, in the smallest coin: goods a use spends that it then adds were
   // bought with it, whoever carries them (2 gold paid for a flask of oil by one, the
   // flask refused in another's bag, and the gold gone).
   let paidByHand = 0;
   // The checks this reply failed, where they sit and whose they are: what that bag then adds with no
-  // `source` was made or found on a roll it lost, and is refused (a
-  // pouch came out of a failed leatherworking check written before its roll).
+  // `source` was made or found on a roll it lost, and is refused.
   const failedChecks = [...content.matchAll(createSkillCheckTagRegex())].flatMap((match) => {
     const check = parseSkillCheckTagBody(match[1] ?? "");
     return check?.resolvedResult && !check.resolvedResult.success
@@ -457,8 +455,7 @@ export function applyGameInventoryTags(
     const payers = (holder: string | undefined): Array<string | undefined> =>
       request.who && normalizeCharacterLookupName(request.who) === "party" ? [undefined, ...party.members] : [holder];
     // A buyer named buys out of their own purse first and then the party's: the Game Master never
-    // writes who="party" for a buy ("Hessa buys with the party's coin"
-    // refused with 62 gp in Brannoc's purse).
+    // writes who="party" for a buy.
     const buyers = (holder: string | undefined): Array<string | undefined> =>
       request.who
         ? [
@@ -539,7 +536,7 @@ export function applyGameInventoryTags(
         if (request.action === "add") {
           // A proposal first makes the item of the ruleset it describes, or finds the one of that name
           // already made, and the answer says what the Engine changed. Without a ruleset to invent in,
-          // its parts are ignored and the name is added as it always was.
+          // its parts are ignored and the name is added.
           const invented =
             request.proposal && rules?.invent ? rules.invent({ name: item, ...request.proposal }, current) : undefined;
           if (invented && "refused" in invented) {
@@ -548,8 +545,7 @@ export function applyGameInventoryTags(
           const note = invented?.notes.join(" ") || undefined;
           const ref = invented ? { item: invented.item } : {};
           // An item a use spends comes into a bag only by a way the Engine checks (a buy, a loot roll, a
-          // won fight, a give), never by the Game Master's word (a potion
-          // "from the captain's belt", added from nowhere, then healed).
+          // won fight, a give), never by the Game Master's word.
           const adds = invented?.item ?? gameInventoryAddedItem(current, item, who.bag?.holder, rules)?.item;
           if (adds && rules?.sourcedOnly?.(adds) && !requests[tagIndex]?.story) {
             const price =
@@ -823,8 +819,7 @@ export function applyGameInventoryTags(
             if (took.count !== count) return serializeInventoryTag(answered, { ok: false, reason: "none-held" });
             let left = sale.worth;
             const coinOps: GameInventoryOp[] = [];
-            // In the coin the price is said in and smaller (a 60 gold sale
-            // came in as 6 platinum).
+            // In the coin the price is said in and smaller (60 gold, not 6 platinum).
             const top = sale.family.find((coin) => coin.item === sale.paidIn)?.value ?? Number.POSITIVE_INFINITY;
             // And in the coins prices are written in, where those make the sum (no electrum for a Mace).
             const usual = sale.family.filter((coin) => !sale.payIn || sale.payIn.includes(coin.item));

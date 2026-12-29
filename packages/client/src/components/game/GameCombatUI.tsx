@@ -105,6 +105,7 @@ import { COMBAT_NARRATION_MAX_BEATS, type CombatNarrationBeat } from "@marinara-
 import type { TFunction } from "i18next";
 import { Spinner } from "../ui/Spinner";
 import { NARROW_PHONE_QUERY, useMatchMedia } from "../../hooks/use-match-media";
+import { translate } from "../../localization/i18n";
 
 type CombatSkillType = NonNullable<Combatant["skills"]>[number]["type"];
 type CombatStatusStat = NonNullable<Combatant["statusEffects"]>[number]["stat"];
@@ -515,7 +516,7 @@ interface GameCombatUIProps {
     /** Present only for a fight the game's own ruleset resolves. The stage above is unchanged (the
      *  server keeps `party` and `enemies` in step with the fight), and this replaces the hardcoded
      *  attack/skill/defend menu with the ruleset's own legal menu. Absent, every path below is the
-     *  Classic one it has always been. */
+     *  Classic one. */
     ruleset?: {
       definition: RulesetDefinition;
       view: DirectedRulesetView;
@@ -1484,7 +1485,6 @@ export function GameCombatUI({
     );
   }, [directedRound, directedActorId, directedOutcome, directedEnds, directedCanAct, initialParty, initialEnemies]);
 
-  // Intro phase
   useEffect(() => {
     if (phase !== "intro" || directed) return;
     introTimer.current = setTimeout(() => {
@@ -1502,7 +1502,6 @@ export function GameCombatUI({
     [party, enemies],
   );
 
-  // Build a post-combat summary for the GM
   const buildSummary = useCallback(
     (outcome: "victory" | "defeat" | "flee"): CombatSummary => {
       return {
@@ -1617,7 +1616,6 @@ export function GameCombatUI({
     };
   }, [combatSpriteSuggestion, onSpriteSuggestionChange]);
 
-  // Play SFX helper
   const playSfx = useCallback(
     (tag: string) => {
       audioManager.playSfx(tag, assets);
@@ -1630,7 +1628,6 @@ export function GameCombatUI({
     playSfx(COMBAT_SFX.start);
   }, [phase, playSfx, directed]);
 
-  // Spawn damage popup
   const spawnDamage = useCallback(
     (
       targetId: string,
@@ -1650,7 +1647,6 @@ export function GameCombatUI({
     [],
   );
 
-  // Update a combatant's HP during animation
   const updateCombatantHp = useCallback((id: string, newHp: number) => {
     setParty((prev) => prev.map((c) => (c.id === id ? { ...c, hp: Math.max(0, newHp) } : c)));
     setEnemies((prev) => prev.map((c) => (c.id === id ? { ...c, hp: Math.max(0, newHp) } : c)));
@@ -1766,12 +1762,18 @@ export function GameCombatUI({
             const combatant = combatantsForLog.find((c) => c.id === tick.id);
             appendCombatLog(
               tick.expired
-                ? `${tick.effect} fades from ${combatant?.name ?? "a combatant"}.`
-                : `${combatant?.name ?? "A combatant"} is affected by ${tick.effect}.`,
+                ? localizeUi("ui.game.gamecombatui.log.effectFades", {
+                    effect: tick.effect,
+                    name: combatant?.name ?? localizeUi("ui.game.gamecombatui.log.aCombatant"),
+                  })
+                : localizeUi("ui.game.gamecombatui.log.affectedBy", {
+                    name: combatant?.name ?? localizeUi("ui.game.gamecombatui.log.aCombatant"),
+                    effect: tick.effect,
+                  }),
               "status",
             );
           }
-          appendCombatLog(`Round ${result.round} ends.`, "system");
+          appendCombatLog(localizeUi("ui.game.gamecombatui.log.roundEnds", { round: result.round }), "system");
           applyRoundEnd(updatedCombatants);
           return;
         }
@@ -1940,7 +1942,6 @@ export function GameCombatUI({
       : ACTION_MENU.filter((a) => a.id === "attack" || a.id === "skill" || a.id === "defend")
   ).filter((a) => !directed || a.id !== "custom");
 
-  // Handle action selection
   const handleActionSelect = useCallback(
     (actionId: string) => {
       if (directed && actionId === "custom") return;
@@ -1957,7 +1958,12 @@ export function GameCombatUI({
       if (actionId === "defend") {
         setSelectedAction("defend");
         playSfx(COMBAT_SFX.defend);
-        appendCombatLog(`${activePlayer?.name ?? "The party"} takes a defensive stance.`, "system");
+        appendCombatLog(
+          localizeUi("ui.game.gamecombatui.log.defends", {
+            name: activePlayer?.name ?? localizeUi("ui.game.gamecombatui.log.theParty"),
+          }),
+          "system",
+        );
         resolveRound({ type: "defend" });
         return;
       }
@@ -1990,7 +1996,7 @@ export function GameCombatUI({
         return;
       }
     },
-    [directed, activePlayer?.name, appendCombatLog, playSfx, onCombatEnd, resolveRound, buildSummary],
+    [directed, activePlayer?.name, appendCombatLog, playSfx, onCombatEnd, resolveRound, buildSummary, localizeUi],
   );
 
   const submitCustomInstruction = useCallback(() => {
@@ -2038,7 +2044,6 @@ export function GameCombatUI({
     [activePlayer, combatItemEffects, party, playSfx, resolveRound],
   );
 
-  // Handle target selection
   const handleTargetSelect = useCallback(
     (targetId: string) => {
       playSfx(
@@ -3037,28 +3042,72 @@ function formatCombatActionNarration(action: CombatAttackResult, allCombatants: 
     text = action.note;
   } else if (action.isMiss) {
     text = action.skillName
-      ? `${attackerName} uses ${action.skillName} on ${defenderName} — but it misses!`
-      : `${attackerName} attacks ${defenderName} — but misses!`;
+      ? translate("ui.game.gamecombatui.log.skillMisses", {
+          attacker: attackerName,
+          skill: action.skillName,
+          defender: defenderName,
+        })
+      : translate("ui.game.gamecombatui.log.attackMisses", { attacker: attackerName, defender: defenderName });
   } else if (action.isHeal) {
     text = action.skillName
-      ? `${attackerName} uses ${action.skillName} on ${defenderName}, restoring ${action.finalDamage} HP.`
-      : `${attackerName} restores ${action.finalDamage} HP to ${defenderName}.`;
+      ? translate("ui.game.gamecombatui.log.skillHeals", {
+          attacker: attackerName,
+          skill: action.skillName,
+          defender: defenderName,
+          amount: action.finalDamage,
+        })
+      : translate("ui.game.gamecombatui.log.heals", {
+          attacker: attackerName,
+          amount: action.finalDamage,
+          defender: defenderName,
+        });
   } else if (action.reaction) {
     text = action.skillName
-      ? `${attackerName} uses ${action.skillName} and triggers ${action.reaction.reaction} on ${defenderName} for ${action.finalDamage} damage (${action.reaction.damageMultiplier}x)!`
-      : `${attackerName} triggers ${action.reaction.reaction} on ${defenderName} for ${action.finalDamage} damage (${action.reaction.damageMultiplier}x)!`;
+      ? translate("ui.game.gamecombatui.log.skillReacts", {
+          attacker: attackerName,
+          skill: action.skillName,
+          reaction: action.reaction.reaction,
+          defender: defenderName,
+          damage: action.finalDamage,
+          multiplier: action.reaction.damageMultiplier,
+        })
+      : translate("ui.game.gamecombatui.log.reacts", {
+          attacker: attackerName,
+          reaction: action.reaction.reaction,
+          defender: defenderName,
+          damage: action.finalDamage,
+          multiplier: action.reaction.damageMultiplier,
+        });
   } else if (action.isCritical) {
     text = action.skillName
-      ? `${attackerName} lands a CRITICAL ${action.skillName} on ${defenderName} for ${action.finalDamage} damage!`
-      : `${attackerName} lands a CRITICAL HIT on ${defenderName} for ${action.finalDamage} damage!`;
+      ? translate("ui.game.gamecombatui.log.skillCrits", {
+          attacker: attackerName,
+          skill: action.skillName,
+          defender: defenderName,
+          damage: action.finalDamage,
+        })
+      : translate("ui.game.gamecombatui.log.crits", {
+          attacker: attackerName,
+          defender: defenderName,
+          damage: action.finalDamage,
+        });
   } else if (action.skillName) {
-    text = `${attackerName} uses ${action.skillName} on ${defenderName} for ${action.finalDamage} damage.`;
+    text = translate("ui.game.gamecombatui.log.skillHits", {
+      attacker: attackerName,
+      skill: action.skillName,
+      defender: defenderName,
+      damage: action.finalDamage,
+    });
   } else {
-    text = `${attackerName} strikes ${defenderName} for ${action.finalDamage} damage.`;
+    text = translate("ui.game.gamecombatui.log.hits", {
+      attacker: attackerName,
+      defender: defenderName,
+      damage: action.finalDamage,
+    });
   }
 
   if (action.isKo) {
-    text += ` ${defenderName} is defeated!`;
+    text += ` ${translate("ui.game.gamecombatui.log.defeated", { defender: defenderName })}`;
   }
 
   return text;

@@ -1,15 +1,16 @@
 // #7098: the input-box Connections menu shows the chosen connection's models. Lists are saved on the
 // connection, so reopening (even after a reload) does not ask the provider again; Refresh does. Models
 // can be starred, typed by ID, and changed from Chat Settings → Connection too.
-// Connections redesign (decisions 25/26): a catalog pick in the menu applies to this chat only and saves no Model;
+// Connections redesign: a catalog pick in the menu applies to this chat only and saves no Model;
 // it never edits a saved Model. The toast offers Undo and "Make it my Main model"; Recent lists this chat's last
-// two choices; the star saves a model and keeps it on top (decision 27); "Use default" follows the Main model again.
+// two choices; the star saves a model and keeps it on top; "Use default" follows the Main model again.
 // Chat Settings → Connection works the same way.
 import { expect, test, type APIRequestContext, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { waitForPickerWindow } from "./character-picker.js";
 import { ONE_THEME, seedUIState } from "./ui-state-fixture.js";
+import { UI_PERSISTENCE } from "../packages/client/src/lib/ui-persistence.js";
 import {
   chatSettingsModelChooser,
   closeChatSettings,
@@ -377,13 +378,11 @@ test("Main's settings turn off the message after a chat's model pick (#10474)", 
     await capture(page, testInfo, "main-settings-pick-message-off");
 
     // The page comes back with the panel closed; the switch stays off.
-    await page.addInitScript(() => {
-      const key = Object.keys(localStorage).find((name) => localStorage.getItem(name)?.includes('"rightPanelOpen"'));
-      if (!key) return;
-      const saved = JSON.parse(localStorage.getItem(key)!);
-      if (saved?.state) saved.state.rightPanelOpen = false;
-      localStorage.setItem(key, JSON.stringify(saved));
-    });
+    await page.addInitScript((name) => {
+      const saved = JSON.parse(localStorage.getItem(name)!);
+      saved.state.rightPanelOpen = false;
+      localStorage.setItem(name, JSON.stringify(saved));
+    }, UI_PERSISTENCE.name);
     await page.goto("/");
     await expect(page.locator("[data-chat-composer]").first()).toBeVisible();
     const picker = await openModels(page, testInfo, account);

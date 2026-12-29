@@ -18,6 +18,8 @@ import {
   isPackageMusicProvider,
   isBuiltInMusicPlayerSource,
   type MusicPlayerSource,
+  isNarratorMessage,
+  messageSpeakerId,
 } from "@marinara-engine/shared";
 import { listCharacterSprites } from "../../game/sprite.service.js";
 import { DATA_DIR } from "../../../utils/data-dir.js";
@@ -44,6 +46,7 @@ import { getAssetManifest } from "../../game/asset-manifest.service.js";
 import { readBackgroundMeta } from "../../background-library-meta.js";
 import { createAgentsStorage } from "../../storage/agents.storage.js";
 import { loadPriorBeholderState } from "../../agents/beholder-state.js";
+import { configuredPersonaStatBars, personaTrackingNotes } from "../../agents/persona-stat-bars.js";
 import { createCharactersStorage } from "../../storage/characters.storage.js";
 import { personaPromptFields, resolveChatUserIdentity } from "../../chat-user-identity.js";
 import { createChatsStorage } from "../../storage/chats.storage.js";
@@ -59,6 +62,7 @@ import {
 import { createPersonaGalleryStorage } from "../../storage/persona-gallery.storage.js";
 import { injectMemoryRecallContext } from "../memory-recall-context.js";
 import { buildCommittedTrackerSections } from "../committed-tracker-context.js";
+import { loadShownTrackers } from "../shown-trackers.js";
 import {
   loadCharacterTrackerFieldsOff,
   loadPersonaStatsFieldSettings,
@@ -204,6 +208,7 @@ export async function resolvePersonaContext(
     personaFields,
     personaAvatarPath,
     personaStats,
+    customFields: persona.customFields,
     rpgStats,
     imageAppearanceOverride,
     imageNegativeTags,
@@ -284,15 +289,14 @@ export type RetryAgentPhaseToolInputs = {
   agentContext: AgentContext;
 };
 
+type RetryTargetMessage = Parameters<typeof messageSpeakerId>[0];
+
 function resolveRetryTargetCharacterId(
   activeCharacterIds: string[],
-  selectedTargetMessage: { role?: unknown; characterId?: unknown } | null | undefined,
+  selectedTargetMessage: RetryTargetMessage | null | undefined,
 ): string | null {
-  return selectedTargetMessage?.role === "assistant" &&
-    typeof selectedTargetMessage.characterId === "string" &&
-    activeCharacterIds.includes(selectedTargetMessage.characterId)
-    ? selectedTargetMessage.characterId
-    : null;
+  const speakerId = selectedTargetMessage?.role === "assistant" ? messageSpeakerId(selectedTargetMessage) : null;
+  return speakerId && activeCharacterIds.includes(speakerId) ? speakerId : null;
 }
 
 /**
@@ -326,7 +330,7 @@ export function resolveRetryAgentPhaseToolInputs(args: {
   requestBody: Record<string, unknown>;
   agentContext: AgentContext;
   preGenerationAgentContext: AgentContext | null;
-  selectedTargetMessage: { role?: unknown; characterId?: unknown } | null | undefined;
+  selectedTargetMessage: RetryTargetMessage | null | undefined;
 }): {
   default: RetryAgentPhaseToolInputs;
   preGeneration: RetryAgentPhaseToolInputs | null;
@@ -353,7 +357,7 @@ export function resolveRetryAgentPhaseToolInputs(args: {
 }
 
 export async function buildRetryAgentContext(args: {
-  selectedTargetMessage: { role?: unknown; characterId?: unknown } | null | undefined;
+  selectedTargetMessage: RetryTargetMessage | null | undefined;
   signal: AbortSignal;
   lorebookGenerationTriggers: string[];
   cyoaAgentWillRun: boolean;
@@ -389,6 +393,8 @@ export async function buildRetryAgentContext(args: {
   historicalGameStateAnchor?: { messageId: string; swipeIndex: number } | null;
   /** When false, do not fall back to the current latest snapshot if no historical anchor exists. */
   useLatestGameStateFallback?: boolean;
+  /** Read the map's location as of this message, not as of the message the state belongs to (a backfill's step). */
+  spatialThroughMessageId?: string;
 }) {
   const {
     cyoaAgentWillRun,
@@ -519,6 +525,7 @@ export async function buildRetryAgentContext(args: {
       ...recentMessages.map((message: any) => (typeof message.content === "string" ? message.content : "")),
       // Agent prompts and the author's note too, so `{{include::...}}` in them has lorebooks to read (#7212).
       ...resolvedAgents.flatMap((agent) => [agent.promptTemplate, JSON.stringify(agent.settings)]),
+      ...personaTrackingNotes(personaContext),
       typeof chatMeta.authorNotes === "string" ? chatMeta.authorNotes : "",
     ],
   });
@@ -594,10 +601,12 @@ export async function buildRetryAgentContext(args: {
           ),
         )
       : [];
-  const retryOwnerSpatialProjection = retryVisibleAnchor
-    ? ((await resolveOwnerSpatialProjection(chatId, { exactAnchor: retryVisibleAnchor }, chatMeta)) ??
-      (await resolveOwnerSpatialProjection(chatId, { throughMessageId: retryVisibleAnchor.messageId }, chatMeta)))
-    : await resolveOwnerSpatialProjection(chatId, {}, chatMeta);
+  const retryOwnerSpatialProjection = args.spatialThroughMessageId
+    ? await resolveOwnerSpatialProjection(chatId, { throughMessageId: args.spatialThroughMessageId }, chatMeta)
+    : retryVisibleAnchor
+      ? ((await resolveOwnerSpatialProjection(chatId, { exactAnchor: retryVisibleAnchor }, chatMeta)) ??
+        (await resolveOwnerSpatialProjection(chatId, { throughMessageId: retryVisibleAnchor.messageId }, chatMeta)))
+      : await resolveOwnerSpatialProjection(chatId, {}, chatMeta);
   const resolvedLastAssistantContent = lastAssistant
     ? (resolveHistoryMessageMacros(
         [
@@ -760,7 +769,7 @@ export async function buildRetryAgentContext(args: {
         id: typeof message.id === "string" ? message.id : undefined,
         role: message.role,
         content: roleplayAgentText(resolved?.content ?? message.content, message, agentWhisperNames),
-        characterId: message.characterId ?? undefined,
+        characterId: isNarratorMessage(message) ? null : (message.characterId ?? undefined),
         ...(typeof message.createdAt === "string" ? { createdAt: message.createdAt } : {}),
       };
       if (message.role === "assistant") {
@@ -805,6 +814,7 @@ export async function buildRetryAgentContext(args: {
         description: personaContext.personaDescription,
         ...personaContext.personaFields,
         personaStats: personaContext.personaStats,
+        customFields: personaContext.customFields,
         rpgStats: personaContext.rpgStats,
         wardrobeOutfitTags: personaContext.wardrobeOutfitTags ?? null,
         // A persona that is one of the chat's characters, active or not, is the Character Tracker's (#10465).
@@ -844,20 +854,14 @@ export async function buildRetryAgentContext(args: {
     chatMode,
     activeAgentIds: resolvedAgentTypes,
     chatEnableAgents: isChatAgentsEnabled(chatMeta),
-    // A retry re-runs a message, so it starts from the state as it was BEFORE that
-    // message and re-derives. A directive does not replace a turn — it states a fact on
-    // top of what is there now — so excluding the last message would silently discard
-    // everything that turn established. Observed: a directive about one character wiped
-    // every other character from the panel.
-    // A retry re-runs a message, so it starts from the state as it was BEFORE that
-    // message and re-derives it. A directive does not replace a turn — it states a fact
-    // on top of what is there now — so excluding the last message would silently discard
-    // everything that turn established. Observed: a directive about one character wiped
-    // every other character from the panel.
+    // A retry re-runs a message, so it starts from the state as it was BEFORE that message and
+    // re-derives it. A directive states a fact on top of what is there now, so excluding the last
+    // message would discard everything that turn established, such as every other character in the
+    // panel.
     //
-    // But only when the directive is about the current turn. With a historical anchor
-    // the run IS a re-run of an earlier message, and dropping the exclusion there let it
-    // be seeded from a message after the one being redone.
+    // But only when the directive is about the current turn. With a historical anchor the run IS a
+    // re-run of an earlier message, and without the exclusion it could be seeded from a message
+    // after the one being redone.
     excludeMessageId:
       (args.beholderDirective && !args.historicalAnchorId) || typeof lastAssistant?.id !== "string"
         ? null
@@ -994,14 +998,14 @@ export async function buildRetryAgentContext(args: {
       : null;
   agentContext.trackerMacroData = buildCommittedTrackerSections({
     chatEnableAgents: isChatAgentsEnabled(chatMeta),
-    activeAgentIds: activeTrackerTypes,
+    ...(await loadShownTrackers(db, { chatMode, activeAgentIds: activeTrackerTypes })),
     latestGameState: trackerStateRow,
     beholderState: beholderConfig
       ? await agentsStore.getPreviousOutput(beholderConfig.id, chatId, trackerStateMessageId)
       : null,
     wrapFormat,
     characterFieldsOff,
-    personaFieldSettings,
+    personaStatBars: configuredPersonaStatBars(personaContext.personaStats),
   });
 
   // CYOA re-rolls: inject the previous choices so the agent generates a fresh,
@@ -1078,8 +1082,9 @@ export async function buildRetryAgentContext(args: {
         }
       }
       const expressionTargetIds = new Set<string>();
-      if (lastAssistant?.characterId && typeof lastAssistant.characterId === "string") {
-        expressionTargetIds.add(lastAssistant.characterId);
+      const lastSpeakerId = lastAssistant ? messageSpeakerId(lastAssistant) : null;
+      if (lastSpeakerId) {
+        expressionTargetIds.add(lastSpeakerId);
       } else if (lastAssistant?.role === "user" && personaContext.identityId) {
         expressionTargetIds.add(personaContext.identityId);
       }
@@ -1088,7 +1093,7 @@ export async function buildRetryAgentContext(args: {
         lastAssistant?.role === "assistant" &&
         chatMode === "roleplay" &&
         allCharacterIds.length > 1 &&
-        resolveGroupGenerationMode(chatMode, chatMeta.groupChatMode) === "merged";
+        (resolveGroupGenerationMode(chatMode, chatMeta.groupChatMode) === "merged" || isNarratorMessage(lastAssistant));
       const targetedSprites =
         expressionTargetIds.size > 0 && !mergedRoleplayResponse
           ? perChar.filter((sprite) => expressionTargetIds.has(sprite.characterId))

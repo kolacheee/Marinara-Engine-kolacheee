@@ -261,6 +261,7 @@ import { COARSE_POINTER_QUERY, NARROW_PHONE_QUERY } from "../../hooks/use-match-
 import { matchesMediaQuery } from "../../hooks/use-match-media";
 import { pickFiles } from "../../lib/pick-files";
 import { shownMariAppearancePack } from "../../stores/ui.store";
+import { translate } from "../../localization/i18n";
 
 // #10090: her pane's mount asks for her status from two effects in one effect flush, and each answer re-rendered her
 // whole window mid-reveal. Identical reads started in the same task share one request (their updates then land in one
@@ -467,9 +468,7 @@ export function HomeProfessorMariChat({
   const referenceDocs = useMariDocs();
   const completionCandidates = useMemo(
     () => [
-      // A character's display name lives inside its card data, not on the row —
-      // reading `.name` here returned nothing, which is why characters never
-      // completed.
+      // A character's display name lives inside its card data, not on the row.
       ...(completionCharacters.data ?? []).map((item) => {
         const record = item as Record<string, unknown>;
         return getCharacterDisplayIdentity({ data: record.data, comment: record.comment as string | null | undefined });
@@ -879,13 +878,15 @@ export function HomeProfessorMariChat({
       ...languageConnections,
       {
         id: LOCAL_SIDECAR_CONNECTION_ID,
-        name: sidecarModelDisplayName ? `Built-in model (${sidecarModelDisplayName})` : "Built-in model",
+        name: sidecarModelDisplayName
+          ? t("ui.chat.homeprofessormarichat.builtInModelNamed", { model: sidecarModelDisplayName })
+          : t("connections.add.device.builtIn"),
         model: sidecarModelDisplayName ?? "local-sidecar",
         provider: "local_sidecar",
         isDefault: languageConnections.length === 0,
       },
     ];
-  }, [languageConnections, sidecarModelDisplayName, sidecarModelDownloaded]);
+  }, [languageConnections, sidecarModelDisplayName, sidecarModelDownloaded, t]);
   const selectedConnection = useMemo(
     () => connectionOptions.find((connection) => connection.id === selectedConnectionId) ?? null,
     [connectionOptions, selectedConnectionId],
@@ -1099,7 +1100,7 @@ export function HomeProfessorMariChat({
 
   // Direct prop channel (e.g. the omnibar Mari pane) — avoids the global open
   // event so a co-mounted Home instance never steals the handoff context.
-  // Read when the history load lands, not when it starts: M9's arrival context can come in a commit
+  // Read when the history load lands, not when it starts: the arrival context can come in a commit
   // after this pane mounted, and the load must not then restore an older focus over it.
   const initialAskContextRef = useRef(initialAskContext);
   // Companion mode keeps her open while the user switches or closes the editor beside her, so the
@@ -1658,7 +1659,10 @@ export function HomeProfessorMariChat({
         if (workspaceToolsIssueFromCacheRef.current) setWorkspaceToolsIssue(() => null);
       })
       .catch((error) => {
-        setWorkspaceStatus((current) => current && { ...current, error: "Workspace status unavailable" });
+        setWorkspaceStatus(
+          (current) =>
+            current && { ...current, error: translate("ui.chat.homeprofessormarichat.workspaceStatusUnavailable") },
+        );
         reportWorkspaceToolsIssue(
           error,
           localizeUi("ui.chat.homeprofessormarichat.workspaceImportsAndChangesMayNotShowLiveProgress"),
@@ -1680,20 +1684,14 @@ export function HomeProfessorMariChat({
     };
   }, [pageActive, qc, refreshWorkspaceStatus, localizeUi, reportWorkspaceToolsIssue, setWorkspaceToolsIssue]);
 
-  // Recovery for runs this client is no longer attached to (#5719): if the
-  // status poll watches a server-side run finish while no local send closure
-  // is driving it — the stream died, or Mini-Mari was closed and reopened —
-  // reload the persisted reply so it does not sit invisible until a manual
-  // chat switch. Arming requires TWO status writes observing the run active
-  // with no local closure (a single observation is routinely the STALE
-  // active:true a local run's finally leaves behind for one render before
-  // refreshAfterWorkspaceRun's own refresh lands — firing on that duplicated
-  // the reload and the app-wide invalidation for every long local run), and
-  // both the fire and the reload's shouldApply are pinned to the armed run id
-  // so a new local send cancels the recovery instead of racing it. Deps use
-  // the status OBJECT deliberately: each poll writes a fresh object while the
-  // run is active, and the observation count must advance on same-value active
-  // readings.
+  // Recovery for runs this client is no longer attached to (#5719): if the status poll sees a
+  // server-side run finish while no local send closure drives it (the stream died, or Mini-Mari was
+  // closed and reopened), reload the persisted reply so it does not stay invisible until a manual
+  // chat switch. Arming takes TWO status writes that see the run active with no local closure: one
+  // alone is often the STALE active:true a local run's finally leaves for one render, and firing on
+  // it would repeat the reload after every long local run. The fire and the reload's shouldApply
+  // are pinned to the armed run id, so a new local send cancels the recovery. Deps use the status
+  // OBJECT: each poll writes a fresh one, and the count must advance on same-value readings.
   const detachedRunArmingRef = useRef<{ observations: number; runId: number } | null>(null);
   useEffect(() => {
     const remoteActive = workspaceStatus?.active === true;
@@ -1731,7 +1729,7 @@ export function HomeProfessorMariChat({
   useEffect(() => {
     void loadSkills().catch((error) => {
       console.error("[Professor Mari] Failed to load skills", error);
-      setSkillsDiagnostics(["Professor Mari skills unavailable"]);
+      setSkillsDiagnostics([translate("ui.chat.homeprofessormarichat.professorMariSkillsUnavailable")]);
       reportWorkspaceToolsIssue(error);
     });
   }, [loadSkills, reportWorkspaceToolsIssue]);
@@ -1815,7 +1813,7 @@ export function HomeProfessorMariChat({
     const notification = {
       allowWhenFocused: uiState.notificationsWhenFocused,
       characterName: "Professor Mari",
-      title: "Professor Mari needs your approval",
+      title: translate("ui.chat.homeprofessormarichat.professorMariNeedsYourApproval"),
       tag: "marinara-mari-approval",
     };
     void showLocalMessageNotification({ ...notification, enabled: uiState.generationBrowserNotifications });
@@ -2151,7 +2149,7 @@ export function HomeProfessorMariChat({
     }
   }, [turnStartMessageId]);
 
-  // Opening a different chat is not a send: drop the reservation and land on its history as before.
+  // Opening a different chat is not a send: drop the reservation and land on its history.
   useLayoutEffect(() => {
     setTurnStartMessageId(null);
     activeTurnRef.current?.style.removeProperty("min-height");

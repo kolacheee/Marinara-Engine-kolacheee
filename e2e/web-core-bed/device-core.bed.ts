@@ -200,20 +200,20 @@ const summary = (values: number[]) => ({
   calls: values.length,
 });
 
-/** Closes the first-run notices that stand over the screen: the tutorial, What's New, the chat window's welcome. */
+/**
+ * Closes the first-run notices that stand over the screen: What's New and the
+ * chat window's welcome.
+ */
 async function dismissNotices(page: Page) {
   for (let round = 0; round < 3; round += 1) {
-    let closed = false;
-    for (const name of ["Skip Tutorial", "Got it"]) {
-      const button = page.getByRole("button", { name, exact: true }).first();
-      // A notice may still be moving in, or leave on its own while it is clicked.
-      if (await button.isVisible().catch(() => false)) {
-        closed = await button.click({ timeout: 5_000 }).then(
-          () => true,
-          () => false,
-        );
-      }
-    }
+    const button = page.getByRole("button", { name: "Got it", exact: true }).first();
+    // A notice may still be moving in, or leave on its own while it is clicked.
+    const closed =
+      (await button.isVisible()) &&
+      (await button.click({ timeout: 5_000 }).then(
+        () => true,
+        () => false,
+      ));
     if (!closed) await page.waitForTimeout(400);
   }
 }
@@ -320,6 +320,14 @@ test.beforeAll(async ({ browser }, testInfo) => {
   if (tracesInterface(testInfo)) await uiContext.tracing.start({ snapshots: true });
   core = await coreContext.newPage();
   ui = await uiContext.newPage();
+  // A random Mini Mari visit can cover "Put them back" and stay open under the pointer (#11839).
+  await ui.addInitScript(() => {
+    if (window === window.top) sessionStorage.setItem("marinara:chibi-professor-mari-toast-seen", "true");
+  });
+  // On a holiday, the seasonal greeting opens over Home a moment after the other notices.
+  await ui.addLocatorHandler(ui.locator("[data-seasonal-greeting]"), () =>
+    ui.getByRole("button", { name: "Keep it", exact: true }).click(),
+  );
   watch(core, "core", () => bed.coreUrl);
   watch(ui, "interface", () => bed.interfaceUrl);
   const bundle = readFileSync(CORE_BUNDLE);
@@ -372,6 +380,11 @@ test("the core starts on empty files, and the interface draws Home with nothing 
   );
   const started = Date.now();
   await ui.goto(bed.interfaceUrl);
+  // A phone without data asks for the language first.
+  await ui
+    .getByRole("dialog", { name: "Choose your language" })
+    .getByRole("button", { name: "Continue", exact: true })
+    .click();
   await expect(ui.getByRole("button", { name: "Start a new conversation" })).toBeVisible();
   numbers.homeDrawnMs = Date.now() - started;
   // What Home asks for once it is drawn and settles.
@@ -385,6 +398,11 @@ test("the core starts on empty files, and the interface draws Home with nothing 
     api: requests.filter((url) => new URL(url).pathname.startsWith("/api/")).length,
   };
   numbers.coreHeapAtHome = (await bed.measureDirect(1, "/api/health")).usedJSHeapSize;
+  await ui.getByRole("button", { name: "Skip Tutorial", exact: true }).click();
+  await ui
+    .getByRole("dialog", { name: "Are you new to roleplaying with AI?" })
+    .getByRole("button", { name: "No", exact: true })
+    .click();
   await dismissNotices(ui);
   expect(unknownProblems(["start", "home"])).toEqual([]);
 });
@@ -949,12 +967,7 @@ test("Professor Mari answers a question with no runtime chosen, on Classic, and 
   });
   expect(chosen.status).toBe(200);
   await ui.goto(bed.interfaceUrl);
-  await ui.getByRole("button", { name: "Home", exact: true }).first().click();
-  await ui.getByRole("button", { name: "Ask Professor Mari", exact: true }).click();
-  const mari = ui.locator('[data-component="GlobalOmnibar.Mari"]');
-  const composer = mari.getByPlaceholder("Ask Professor Mari… @ to link, / for commands");
-  await composer.fill("What is a lorebook?");
-  await composer.press("Control+Enter");
+  const mari = await askMari("What is a lorebook?");
   await expect(mari.getByText(REPLY_PIECES.join(""), { exact: true })).toBeVisible({ timeout: 30_000 });
   const status = await fetch(api(`professor-mari/workspace/status?connectionId=${connection!.id}`));
   // The first start stores Pi, which this build does not have, and a computer that gets the data still finds it.
@@ -990,6 +1003,7 @@ const makesPersona = (name: string) => [
 /**
  * Asks her in the interface and gives her pane. Asks once her last turn is over, as a person who read her answer does: in a
  * failed run in WebKit the question was typed while a turn ended, and the field was empty when the keys that send it came.
+ * Her window also moves the focus while it opens, and text typed in that moment is lost, so it is typed until it stays.
  */
 async function askMari(question: string) {
   const mari = ui.locator('[data-component="GlobalOmnibar.Mari"]');
@@ -1002,8 +1016,10 @@ async function askMari(question: string) {
   await expect(mari.getByRole("button", { name: "Stop Professor Mari", exact: true })).toHaveCount(0, {
     timeout: 30_000,
   });
-  await composer.fill(question);
-  await expect(composer).toHaveValue(question);
+  await expect(async () => {
+    await composer.fill(question);
+    await expect(composer).toHaveValue(question, { timeout: 1_000 });
+  }).toPass({ timeout: 30_000 });
   await composer.press("Control+Enter");
   return mari;
 }

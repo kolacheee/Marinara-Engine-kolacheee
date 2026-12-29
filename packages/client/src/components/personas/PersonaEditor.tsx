@@ -8,6 +8,9 @@ import { CardProseSectionHeader, type CardProseSectionHeaderProps } from "../car
 import { CardImagesTab } from "../cards/CardImagesTab";
 import { ClassicCardSection } from "../overhaul/ClassicCardSection";
 import { parsePersonaBarsJson } from "../../lib/persona-bars-json";
+import { lowestPersonaBarMax, PersonaBarOptions } from "../cards/PersonaBarOptions";
+import { useCharacterSheetReference } from "../ui/character-sheet-reference";
+import { TrackerCustomFieldsCard } from "../cards/TrackerCustomFieldsCard";
 import { layoutStateJson, stateValuesEqual } from "../../lib/state-editor/state-editor-json";
 import { StateEditModeSwitch, type StateEditMode } from "../ui/state-editor/StateEditModeSwitch";
 import { StateJsonError, StateJsonField } from "../ui/state-editor/StateJsonField";
@@ -114,6 +117,13 @@ import {
   MessageCircleQuestion,
 } from "lucide-react";
 import type { AvatarCrop } from "@marinara-engine/shared";
+import {
+  normalizePersonaStatBarParts,
+  PERSONA_STAT_RANGE_LABEL_MAX,
+  PERSONA_STAT_RANGES_MAX,
+  TRACKING_NOTE_MAX,
+  type PersonaStatBarPart,
+} from "@marinara-engine/shared";
 import {
   bumpCardVersion,
   cardFromPersona,
@@ -236,6 +246,7 @@ import { useQuoteFormatter } from "../../hooks/use-quote-formatter";
 import { LorebookAssignmentSection } from "../lorebooks/LorebookAssignmentSection";
 import { ConvoProfileFields } from "../characters/ConvoProfileFields";
 import { useTranslation, useTranslation as useUiTranslation } from "react-i18next";
+import { translate } from "../../localization/i18n";
 import {
   mergeAuthoritativePersonaEditorDraft,
   personaEditorFieldsDifferingFromBaseline,
@@ -278,34 +289,8 @@ const PERSONA_CARD_SECTIONS = [
 const PERSONA_METADATA_HELP =
   "Use metadata for identity, sharing, and library organization. Name is injected as your persona name, creator/version help track authorship and revisions, tags make the persona searchable, and creator notes stay private.";
 
-const PERSONA_DESCRIPTION_HELP =
-  "Your persona's general identity and role. This is sent in prompts so the AI knows who you are in the scene.";
-
-const PERSONA_PERSONALITY_HELP = "Your temperament, behavior, speech habits, preferences, and emotional patterns.";
-
-const PERSONA_BACKSTORY_HELP =
-  "History, origin, important relationships, and formative events that explain your persona.";
-
-const PERSONA_APPEARANCE_HELP =
-  "Physical description, clothing, posture, distinguishing marks, and visual details the model should remember.";
-
-const PERSONA_SCENARIO_HELP =
-  "Your default situation or context for roleplays. Use it to establish where your persona starts and what is already true.";
-
-const PERSONA_LOREBOOK_HELP =
-  "Attach lorebook/world-info entries to this persona. Entries can be used as extra context when your persona needs private background, abilities, or relationships.";
-
 const PERSONA_SPRITES_HELP =
   "Upload sprites one by one, or use Upload Folder to bulk-import a folder of PNGs. Each filename becomes the expression name, for example admiration.png becomes admiration. To rotate variants, share a prefix before an underscore, for example happy_01.png and happy_blush.png. Persona sprites can be used in Game Mode and roleplay with the Expression Engine. Use transparent PNGs for best results.";
-
-const PERSONA_COLORS_HELP =
-  "Name color is applied to your persona's display name in chat. Gradients use CSS linear-gradient. Dialogue color applies to text inside dialogue quotation marks and can optionally be bolded from Settings. Box color sets the background color of your persona's message bubble. An empty dialogue color uses the default from Settings › Appearance; other empty fields use theme colors.";
-
-const PERSONA_STATS_HELP =
-  "Status bars represent your persona's physical and mental state, such as hunger, energy, or mood. The Persona Stats agent adjusts values realistically based on what happens in the narrative. Bars are displayed in the HUD widget during chat with color-coded gradients. Values set here serve as the initial defaults for new conversations.";
-
-const PERSONA_RPG_ATTRIBUTES_HELP =
-  "HP is injected into the prompt so the AI knows your persona's current health. Attributes are custom stats, like STR or DEX, that define your persona's capabilities. The Character Tracker agent can adjust values based on combat, healing, and narrative events. Values set here serve as the initial/default state for new conversations.";
 
 /** UI overhaul: plain names for the sections in the editor's left rail. */
 const OVERHAUL_SECTION_LABELS: Record<TabId, string> = {
@@ -368,6 +353,8 @@ interface PersonaFormData {
   trackerCardColors: TrackerCardColorConfig;
   /** Status bars + RPG stats, kept decoded in form state; serialized at save/snapshot boundaries. */
   personaStats: PersonaStatsConfig | null;
+  /** Persona Stats custom fields the card starts with (#11940). */
+  trackerCustomFieldDefaults?: Persona["trackerCustomFieldDefaults"];
   tags: string[];
   /** Saved Conversation mode activity/status options, kept decoded in form state. */
   savedStatusOptions: string[];
@@ -495,6 +482,7 @@ function personaFormFromPersona(persona: Persona): PersonaFormData {
     boxColor: persona.boxColor ?? "",
     trackerCardColors: parseTrackerCardColorConfig(persona.trackerCardColors),
     personaStats: persona.personaStats ?? null,
+    trackerCustomFieldDefaults: persona.trackerCustomFieldDefaults,
     tags: persona.tags ?? [],
     savedStatusOptions: persona.savedStatusOptions ?? [],
     nameAliases: persona.nameAliases ?? [],
@@ -1438,6 +1426,7 @@ export function PersonaEditor() {
     }
   };
 
+  const characterSheet = useCharacterSheetReference("persona", personaId, formData);
   const [characterSheetGeneratorOpen, setCharacterSheetGeneratorOpen] = useState(false);
   const [galleryCreateOpen, setGalleryCreateOpen] = useState(false);
   const tagGalleryCreation = useTagPersonaGalleryImage(personaId ?? "");
@@ -2029,7 +2018,7 @@ export function PersonaEditor() {
 
     const response = await fetch(src);
     if (!response.ok) {
-      throw new Error("Failed to read persona avatar");
+      throw new Error(translate("ui.personas.personaeditor.avatarReadFailed"));
     }
 
     const blob = await response.blob();
@@ -2272,7 +2261,11 @@ export function PersonaEditor() {
       overhaulHasText(formData.nameColor) ||
       overhaulHasText(formData.dialogueColor) ||
       overhaulHasText(formData.boxColor),
-    rpstats: Boolean(formData.personaStats?.enabled || formData.personaStats?.rpgStats?.enabled),
+    rpstats: Boolean(
+      formData.personaStats?.enabled ||
+      formData.personaStats?.rpgStats?.enabled ||
+      formData.trackerCustomFieldDefaults?.length,
+    ),
     stats: formData.personaStats?.classic != null || Object.keys(formData.personaStats?.rulesetSheets ?? {}).length > 0,
   };
   const showSection = (id: TabId) => !overhaulActive || overhaulSectionInUse[id] || overhaulAddedSections.includes(id);
@@ -2460,7 +2453,10 @@ export function PersonaEditor() {
     </section>
   );
   return (
-    <div className="mari-editor-shell mari-editor-legacy-bridge flex flex-1 flex-col overflow-hidden">
+    <div
+      className="mari-editor-shell mari-editor-legacy-bridge flex flex-1 flex-col overflow-hidden"
+      data-card-editor={personaId ?? undefined}
+    >
       <CardExportDialog
         kind="persona"
         open={exportDialogOpen}
@@ -2505,6 +2501,7 @@ export function PersonaEditor() {
         )}
         negativeTags={formData.imageAppearanceEnabled ? formData.imageNegativeTags.trim() : ""}
         defaultAvatarUrl={avatarPreview}
+        characterSheet={characterSheet}
         referenceGallery={{ kind: "persona", id: personaId }}
         saveToGallery={personaId ? keepGeneratedInGallery : undefined}
         onClose={() => setAvatarGeneratorOpen(false)}
@@ -2542,6 +2539,7 @@ export function PersonaEditor() {
           onSave: handleGalleryCreation,
         }}
         defaultAvatarUrl={avatarPreview}
+        characterSheet={characterSheet}
         referenceGallery={{ kind: "persona", id: personaId }}
         saveToGallery={personaId ? keepGeneratedInGallery : undefined}
         neutralFullBodyReferenceUrl={characterSheetSprites?.find((sprite) => sprite.expression === "full_neutral")?.url}
@@ -3695,7 +3693,7 @@ function PersonaColorsTab({
         <SectionHeader
           title={localizeUi("ui.personas.personacolorstab.personaColors")}
           subtitle={localizeUi("ui.personas.personacolorstab.customizeHowYourPersonaAppearsInChatsColorsAre")}
-          helpText={PERSONA_COLORS_HELP}
+          helpText={localizeUi("ui.cards.cardcolorssection.personaColorsHelp")}
         />
       }
       id={personaId}
@@ -3711,6 +3709,14 @@ function PersonaColorsTab({
 }
 
 // ── Persona Stats Tab ──
+
+/** Why the Status Bars JSON can't use an optional part of a bar. */
+const PERSONA_BAR_PART_ERRORS: Record<PersonaStatBarPart, string> = {
+  min: "ui.personas.personastatstab.barsJsonBadMin",
+  direction: "ui.personas.personastatstab.barsJsonBadDirection",
+  trackingNote: "ui.personas.personastatstab.barsJsonBadTrackingNote",
+  ranges: "ui.personas.personastatstab.barsJsonBadRanges",
+};
 
 const DEFAULT_PERSONA_STATS: PersonaStatsConfig = {
   enabled: false,
@@ -3758,6 +3764,9 @@ function PersonaStatsTab({
   // Status Bars as JSON (#10514): the typed text and the bars it sits on. It lasts until the bars change some other
   // way (Fields, another persona, a restored version); text that can't be used saves nothing and waits to be fixed.
   const [barsMode, setBarsMode] = useState<StateEditMode>("fields");
+  const [openBars, setOpenBars] = useState<number[]>([]);
+  const toggleBarOptions = (index: number) =>
+    setOpenBars((open) => (open.includes(index) ? open.filter((other) => other !== index) : [...open, index]));
   const [barsJson, setBarsJson] = useState<{ personaId: string | null; bars: unknown; text: string } | null>(null);
   const barsDraft =
     barsJson && barsJson.personaId === personaId && stateValuesEqual(barsJson.bars, parsed.bars) ? barsJson.text : null;
@@ -3774,10 +3783,11 @@ function PersonaStatsTab({
     updateField("trackerCardColors", { ...formData.trackerCardColors, statIcons });
   };
 
-  const updateBar = <K extends keyof PersonaStatBar>(index: number, field: K, value: PersonaStatBar[K]) => {
+  const updateBar = (index: number, patch: Partial<PersonaStatBar>) => {
     const next = [...parsed.bars];
-    next[index] = { ...next[index], [field]: value };
-    if (field === "name" && value !== parsed.bars[index]?.name) {
+    const bar = normalizePersonaStatBarParts({ ...next[index]!, ...patch });
+    next[index] = bar;
+    if (bar.name !== parsed.bars[index]?.name) {
       updateStatIcons(
         remapStatIconAssignments(
           formData.trackerCardColors.statIcons ?? [],
@@ -3793,12 +3803,16 @@ function PersonaStatsTab({
   const addBar = () => {
     save({
       ...parsed,
-      bars: [...parsed.bars, { name: "New Stat", value: 100, max: 100, color: "#38bdf8" }],
+      bars: [
+        ...parsed.bars,
+        { name: localizeUi("ui.cards.cardstatssection.newStat"), value: 100, max: 100, color: "#38bdf8" },
+      ],
     });
   };
 
   const removeBar = (index: number) => {
     const nextBars = parsed.bars.filter((_, i) => i !== index);
+    setOpenBars(openBars.filter((open) => open !== index).map((open) => (open > index ? open - 1 : open)));
     updateStatIcons(
       remapStatIconAssignments(formData.trackerCardColors.statIcons ?? [], parsed.bars, nextBars, (nextIndex) =>
         nextIndex < index ? nextIndex : nextIndex + 1,
@@ -3850,17 +3864,22 @@ function PersonaStatsTab({
     />
   );
 
+  const barsErrorText = !barsError
+    ? ""
+    : barsError.error === "json"
+      ? localizeUi("ui.stateEditor.editor.invalidJson")
+      : barsError.error === "notList"
+        ? localizeUi("ui.personas.personastatstab.barsJsonNotList")
+        : barsError.error === "bar"
+          ? localizeUi("ui.personas.personastatstab.barsJsonBadBar", { row: barsError.row })
+          : localizeUi(PERSONA_BAR_PART_ERRORS[barsError.part], {
+              row: barsError.row,
+              max: TRACKING_NOTE_MAX,
+              ranges: PERSONA_STAT_RANGES_MAX,
+              label: PERSONA_STAT_RANGE_LABEL_MAX,
+            });
   const barsErrorLine = barsError ? (
-    <StateJsonError
-      message={
-        barsError.error === "json"
-          ? localizeUi("ui.stateEditor.editor.invalidJson")
-          : barsError.error === "notList"
-            ? localizeUi("ui.personas.personastatstab.barsJsonNotList")
-            : localizeUi("ui.personas.personastatstab.barsJsonBadBar", { row: barsError.row })
-      }
-      detail={barsError.error === "json" ? barsError.detail : undefined}
-    />
+    <StateJsonError message={barsErrorText} detail={barsError.error === "json" ? barsError.detail : undefined} />
   ) : null;
   const barsJsonField = (
     <StateJsonField
@@ -3883,6 +3902,29 @@ function PersonaStatsTab({
       {localizeUi("ui.stateEditor.fields.fixInJson")}
     </button>
   );
+
+  const customFields = (
+    <TrackerCustomFieldsCard
+      value={formData.trackerCustomFieldDefaults}
+      onChange={(fields) => updateField("trackerCustomFieldDefaults", fields)}
+      description={localizeUi("ui.personas.personastatstab.trackerCustomFieldsDescription")}
+      emptyText={localizeUi("ui.personas.personastatstab.noTrackerCustomFields")}
+      withTrackingNotes
+    />
+  );
+  /** The bars whose options are open, by position. */
+  const renderBarOptions = (i: number, withToggle: boolean) => {
+    const bar = parsed.bars[i];
+    if (!bar) return null;
+    return (
+      <PersonaBarOptions
+        bar={bar}
+        open={openBars.includes(i)}
+        onToggle={withToggle ? () => toggleBarOptions(i) : undefined}
+        onChange={(patch) => updateBar(i, patch)}
+      />
+    );
+  };
 
   if (overhaul) {
     const renderBarIcon = (i: number) => {
@@ -3949,17 +3991,18 @@ function PersonaStatsTab({
               barsEnabled={parsed.enabled}
               onBarsEnabled={(enabled) => save({ ...parsed, enabled })}
               bars={parsed.bars}
-              onBarChange={(index, patch) => {
-                const [key, value] = Object.entries(patch)[0] ?? [];
-                if (key) updateBar(index, key as keyof PersonaStatBar, value as never);
-              }}
+              onBarChange={updateBar}
               onAddBar={addBar}
               onRemoveBar={removeBar}
               renderBarIcon={renderBarIcon}
+              openBars={openBars}
+              onToggleBarOptions={toggleBarOptions}
+              renderBarOptions={(index) => renderBarOptions(index, false)}
               barsTools={<StateEditModeSwitch mode={barsMode} onChange={setBarsMode} />}
               barsNotice={barsErrorLine}
               barsAlt={barsMode === "json" ? barsJsonField : barsError ? barsFixButton : undefined}
             />
+            {customFields}
           </>
         ) : null}
         {part !== "roleplay" ? (
@@ -3984,7 +4027,7 @@ function PersonaStatsTab({
       <SectionHeader
         title={localizeUi("ui.personas.personastatstab.personaStatusBars")}
         subtitle={localizeUi("ui.personas.personastatstab.trackYourPersonaSPhysicalAndMentalNeedsThese")}
-        helpText={PERSONA_STATS_HELP}
+        helpText={localizeUi("ui.cards.cardstatssection.personaStatsHelp")}
       />
 
       <SettingsSwitch
@@ -4020,13 +4063,7 @@ function PersonaStatsTab({
 
             {barsError && (
               <StateJsonError
-                message={
-                  barsError.error === "json"
-                    ? localizeUi("ui.stateEditor.editor.invalidJson")
-                    : barsError.error === "notList"
-                      ? localizeUi("ui.personas.personastatstab.barsJsonNotList")
-                      : localizeUi("ui.personas.personastatstab.barsJsonBadBar", { row: barsError.row })
-                }
+                message={barsErrorText}
                 detail={barsError.error === "json" ? barsError.detail : undefined}
               />
             )}
@@ -4055,11 +4092,7 @@ function PersonaStatsTab({
                 {parsed.bars.map((bar, i) => (
                   <div key={i} className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 space-y-2">
                     <div className="flex items-center gap-2">
-                      <ColorField
-                        value={bar.color}
-                        onChange={(color) => updateBar(i, "color", color)}
-                        label={bar.name}
-                      />
+                      <ColorField value={bar.color} onChange={(color) => updateBar(i, { color })} label={bar.name} />
                       <StatIconPicker
                         value={resolveStatIconAssignment(
                           formData.trackerCardColors.statIcons ?? [],
@@ -4080,7 +4113,7 @@ function PersonaStatsTab({
                       />
                       <input
                         value={bar.name}
-                        onChange={(e) => updateBar(i, "name", e.target.value)}
+                        onChange={(e) => updateBar(i, { name: e.target.value })}
                         className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2 py-1 text-xs font-medium"
                         placeholder={localizeUi("ui.personas.personastatstab.statName")}
                       />
@@ -4090,7 +4123,9 @@ function PersonaStatsTab({
                       <input
                         type="number"
                         value={bar.max}
-                        onChange={(e) => updateBar(i, "max", parseInt(e.target.value) || 1)}
+                        onChange={(e) =>
+                          updateBar(i, { max: Math.max(lowestPersonaBarMax(bar), parseInt(e.target.value) || 1) })
+                        }
                         className="w-14 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2 py-1 text-center text-xs"
                         min={1}
                       />
@@ -4102,6 +4137,7 @@ function PersonaStatsTab({
                         <X size="0.75rem" />
                       </button>
                     </div>
+                    {renderBarOptions(i, true)}
                   </div>
                 ))}
               </div>
@@ -4110,12 +4146,14 @@ function PersonaStatsTab({
         </>
       )}
 
+      {customFields}
+
       {/* ── RPG Attributes ── */}
       <div className="border-t border-[var(--border)] pt-6">
         <SectionHeader
           title={localizeUi("ui.personas.personastatstab.rpgAttributes")}
           subtitle={localizeUi("ui.personas.personastatstab.defineYourPersonaSRpgStatsStrDexEtc")}
-          helpText={PERSONA_RPG_ATTRIBUTES_HELP}
+          helpText={localizeUi("ui.cards.cardstatssection.personaAttributesHelp")}
         />
 
         <SettingsSwitch
@@ -4599,37 +4637,62 @@ function PersonaCharacterSheetSection({
 }
 
 const PERSONA_VERSION_COMPARE_FIELDS: Array<{ key: keyof PersonaCardSnapshot; label: string; labelKey?: string }> = [
-  { key: "name", label: "Name" },
-  { key: "creator", label: "Creator" },
-  { key: "creatorNotes", label: "Creator notes" },
+  { key: "name", label: "Name", labelKey: "ui.characters.metadatatab.name" },
+  { key: "creator", label: "Creator", labelKey: "ui.characters.metadatatab.creator" },
+  { key: "creatorNotes", label: "Creator notes", labelKey: "ui.characters.metadatatab.creatorNotes" },
   { key: "summary", label: "Summary", labelKey: "ui.characters.summary.label" },
   { key: "mes_example", label: "Example dialogue", labelKey: "chat.settings.inlineEditor.fields.exampleDialogue" },
-  { key: "description", label: "Description" },
-  { key: "personality", label: "Personality" },
-  { key: "scenario", label: "Scenario" },
-  { key: "backstory", label: "Backstory" },
-  { key: "appearance", label: "Appearance" },
+  { key: "description", label: "Description", labelKey: "chat.settings.inlineEditor.fields.description" },
+  { key: "personality", label: "Personality", labelKey: "chat.settings.inlineEditor.fields.personality" },
+  { key: "scenario", label: "Scenario", labelKey: "chat.settings.inlineEditor.fields.scenario" },
+  { key: "backstory", label: "Backstory", labelKey: "chat.settings.inlineEditor.fields.backstory" },
+  { key: "appearance", label: "Appearance", labelKey: "chat.settings.inlineEditor.fields.appearance" },
   { key: "publicFace", label: "Public summary", labelKey: "chat.settings.inlineEditor.fields.publicFace" },
-  { key: "imageAppearance", label: "Image appearance override" },
-  { key: "imageAppearanceEnabled", label: "Use Image Appearance Override" },
+  {
+    key: "imageAppearance",
+    label: "Image appearance override",
+    labelKey: "ui.characters.characterversionhistorypanel.field.imageAppearanceOverride",
+  },
+  {
+    key: "imageAppearanceEnabled",
+    label: "Use Image Appearance Override",
+    labelKey: "ui.characters.characterversionhistorypanel.field.useImageAppearanceOverride",
+  },
   { key: "imageNegativeTags", label: "Negative image tags", labelKey: "ui.cards.appearanceImageTags.negativeTags" },
   { key: "wardrobe", label: "Wardrobe", labelKey: "ui.cards.wardrobe.title" },
-  { key: "characterSheetImageId", label: "Character sheet" },
-  { key: "useCharacterSheetAsReference", label: "Use Character Sheet as Reference" },
-  { key: "avatarCrop", label: "Avatar Crop" },
-  { key: "nameColor", label: "Name Color" },
-  { key: "dialogueColor", label: "Dialogue Color" },
-  { key: "boxColor", label: "Box Color" },
-  { key: "personaStats", label: "Persona Stats" },
-  { key: "tags", label: "Tags" },
+  { key: "characterSheetImageId", label: "Character sheet", labelKey: "ui.characters.charactersheet.title" },
+  {
+    key: "useCharacterSheetAsReference",
+    label: "Use Character Sheet as Reference",
+    labelKey: "ui.characters.characterversionhistorypanel.field.useCharacterSheetAsReference",
+  },
+  { key: "avatarCrop", label: "Avatar crop", labelKey: "ui.ui.avatarcropwidget.avatarCrop" },
+  { key: "nameColor", label: "Name Color", labelKey: "ui.characters.characterversionhistorypanel.field.nameColor" },
+  {
+    key: "dialogueColor",
+    label: "Dialogue Color",
+    labelKey: "ui.characters.characterversionhistorypanel.field.dialogueColor",
+  },
+  { key: "boxColor", label: "Box Color", labelKey: "ui.characters.characterversionhistorypanel.field.boxColor" },
+  { key: "personaStats", label: "Persona stats", labelKey: "ui.chat.personastatswidget.personaStats" },
+  {
+    key: "trackerCustomFieldDefaults",
+    label: "Tracker Custom Fields",
+    labelKey: "ui.characters.statstab.trackerCustomFields",
+  },
+  { key: "tags", label: "Tags", labelKey: "ui.cards.wardrobe.tags" },
   { key: "nameAliases", label: "Other names", labelKey: "ui.cards.otherNames.label" },
-  { key: "savedStatusOptions", label: "Saved Status Options" },
+  {
+    key: "savedStatusOptions",
+    label: "Saved Status Options",
+    labelKey: "ui.characters.characterversionhistorypanel.field.savedStatusOptions",
+  },
   {
     key: "convoDisplayName",
     label: "Conversation display name",
     labelKey: "ui.characters.convoprofilefields.conversationDisplayName",
   },
-  { key: "aboutMe", label: "About me" },
+  { key: "aboutMe", label: "About me", labelKey: "ui.characters.convoprofilefields.aboutMe" },
 ];
 
 function buildCurrentPersonaSnapshot(formData: PersonaFormData): PersonaCardSnapshot {
@@ -4660,6 +4723,9 @@ function buildCurrentPersonaSnapshot(formData: PersonaFormData): PersonaCardSnap
     boxColor: formData.boxColor,
     trackerCardColors: serializeTrackerCardColorConfig(formData.trackerCardColors),
     personaStats: formData.personaStats ? JSON.stringify(formData.personaStats) : "",
+    ...(formData.trackerCustomFieldDefaults && {
+      trackerCustomFieldDefaults: JSON.stringify(formData.trackerCustomFieldDefaults),
+    }),
     tags: JSON.stringify(formData.tags),
     savedStatusOptions: JSON.stringify(formData.savedStatusOptions),
     nameAliases: JSON.stringify(formData.nameAliases),
@@ -4696,12 +4762,14 @@ function formatPersonaVersionValue(data: PersonaCardSnapshot, key: keyof Persona
   // the generic empty-value bail-out: a snapshot written before this field existed
   // has "" here, and that means Off — rendering it blank would make an old version
   // look unchanged against a new one that explicitly stores "false".
-  if (key === "imageAppearanceEnabled") return value === "true" ? "On" : "Off";
+  if (key === "imageAppearanceEnabled")
+    return translate(value === "true" ? "commandCenter.values.on" : "commandCenter.values.off");
   if (!value.trim()) return "";
   if (
     key === "avatarCrop" ||
     key === "trackerCardColors" ||
     key === "personaStats" ||
+    key === "trackerCustomFieldDefaults" ||
     key === "tags" ||
     key === "nameAliases"
   ) {
@@ -5115,7 +5183,7 @@ function PersonaCardTab({
       sectionId: "persona-card-description",
       title: localizeUi("chat.settings.inlineEditor.fields.description"),
       subtitle: localizeUi("ui.personas.descriptiontab.yourGeneralDescriptionThisIsSentInEveryPrompt"),
-      helpText: PERSONA_DESCRIPTION_HELP,
+      helpText: localizeUi("ui.cards.cardstorysection.personaDescriptionHelp"),
       placeholder: localizeUi("ui.personas.descriptiontab.describeWhoYouAreYourRoleInTheStory") + " " + seedHint,
     },
     {
@@ -5124,7 +5192,7 @@ function PersonaCardTab({
       mariField: "personality",
       title: localizeUi("chat.settings.inlineEditor.fields.personality"),
       subtitle: localizeUi("ui.personas.personacardtab.yourPersonalityTraitsTemperamentAndBehavioralPatterns"),
-      helpText: PERSONA_PERSONALITY_HELP,
+      helpText: localizeUi("ui.cards.cardstorysection.personaPersonalityHelp"),
       placeholder: localizeUi("ui.personas.personacardtab.calmAndAnalyticalButQuickToActWhenSomeone") + " " + seedHint,
       rows: 8,
     },
@@ -5134,7 +5202,7 @@ function PersonaCardTab({
       mariField: "backstory",
       title: localizeUi("chat.settings.inlineEditor.fields.backstory"),
       subtitle: localizeUi("ui.personas.personacardtab.yourCharacterSHistoryOriginStoryAndFormativeLife"),
-      helpText: PERSONA_BACKSTORY_HELP,
+      helpText: localizeUi("ui.cards.cardstorysection.personaBackstoryHelp"),
       placeholder: localizeUi("ui.personas.personacardtab.grewUpInAFrontierTownApprenticedUnderA") + " " + seedHint,
       rows: 12,
     },
@@ -5146,7 +5214,7 @@ function PersonaCardTab({
       subtitle: localizeUi(
         "ui.personas.personacardtab.physicalDescriptionHeightBuildHairEyesClothingDistinguishingFeatures",
       ),
-      helpText: PERSONA_APPEARANCE_HELP,
+      helpText: localizeUi("ui.cards.cardstorysection.appearanceHelp"),
       placeholder:
         localizeUi("ui.personas.personacardtab.averageHeightDarkHairWornLoosePrefersPracticalClothing") +
         " " +
@@ -5159,7 +5227,7 @@ function PersonaCardTab({
       mariField: "scenario",
       title: localizeUi("chat.settings.inlineEditor.fields.scenario"),
       subtitle: localizeUi("ui.personas.personacardtab.yourDefaultSituationOrContextWithinRoleplays"),
-      helpText: PERSONA_SCENARIO_HELP,
+      helpText: localizeUi("ui.cards.cardstorysection.personaScenarioHelp"),
       placeholder:
         localizeUi("ui.personas.personacardtab.aWanderingAdventurerSeekingAnswersAboutAMysteriousArtifact") +
         " " +
@@ -5186,6 +5254,7 @@ function PersonaCardTab({
       rows: 10,
     },
   ];
+  const characterSheet = useCharacterSheetReference("persona", personaId, formData);
   return (
     <div>
       <SectionHeader
@@ -5216,6 +5285,7 @@ function PersonaCardTab({
         onWardrobeChange={(items) => updateField("wardrobe", { items })}
         wardrobeJumps={wardrobeJumps}
         avatarUrl={avatarPreview}
+        characterSheet={characterSheet}
         showWardrobe={overhaul ? overhaul.visible.has("wardrobe") : true}
         onAlternativesChange={(next) => updateField("cardFieldAlternatives", next)}
         renderJumps={(labels) =>
@@ -5246,7 +5316,7 @@ function PersonaLorebookTab({ personaId, personaName }: { personaId: string; per
       <SectionHeader
         title={localizeUi("ui.personas.personalorebooktab.personaLorebook")}
         subtitle={localizeUi("ui.personas.personalorebooktab.worldBuildingEntriesAttachedToYourPersona")}
-        helpText={PERSONA_LOREBOOK_HELP}
+        helpText={localizeUi("ui.personas.personaeditor.lorebookHelp")}
       />
       <LorebookAssignmentSection ownerType="persona" ownerId={personaId} ownerName={personaName} />
     </div>

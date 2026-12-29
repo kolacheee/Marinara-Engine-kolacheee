@@ -5,6 +5,7 @@ import {
   buildCharacterAppearanceReferenceBlock,
   buildCharacterNegativeTagsReferenceBlock,
   buildIllustratorAppearanceSources,
+  namesWithWrittenCaptionLooks,
 } from "../image/character-prompts.js";
 import {
   measureContextBudget,
@@ -17,9 +18,12 @@ import {
 } from "../llm/base-provider.js";
 import {
   attachWriterReferencePictures,
+  buildReferencePictureLine,
   KNOWLEDGE_PAGE_PICTURES_MEMORY_KEY,
   logWriterReferenceAttach,
+  readImageModelPictures,
   readWriterReferencePayload,
+  STYLE_PICTURE_LINE,
   withWriterReferenceFallback,
   withWriterReferencePictures,
   writerRejectsPictures,
@@ -39,6 +43,7 @@ import type {
   GenerationParameterSendMap,
 } from "@marinara-engine/shared";
 import {
+  escapeXmlAttribute,
   AGENT_RESULT_TYPE_VALUES,
   customAgentHasCapability,
   resolveTrackerWardrobeSettings,
@@ -46,6 +51,9 @@ import {
   DEFAULT_AGENT_CONTEXT_SIZE,
   DEFAULT_AGENT_MAX_TOKENS,
   DEFAULT_CUSTOM_AGENT_CONTEXT_SOURCES,
+  comparableFieldName,
+  isBuiltInAutoStyleText,
+  isNamedTrackerRow,
   isTrackerRowsUpdate,
   MIN_AGENT_MAX_TOKENS,
   normalizeCustomAgentCapabilities,
@@ -61,6 +69,8 @@ import {
   resolveCharacterTrackerFieldSettings,
   flattenAgentConditionalMacros,
   normalizeRpgStatPools,
+  findPersonaStatBar,
+  personaStatMin,
   resolveMacros,
   extractLeadingThinkingBlocks,
   findInvalidInventoryTrackerRow,
@@ -68,6 +78,7 @@ import {
   resolveTrackerRowsUpdate,
   type CustomAgentContextSources,
   escapeRegExp,
+  NARRATOR_SPEAKER_NAME,
 } from "@marinara-engine/shared";
 import {
   AGENT_MAX_TOOL_ROUNDS,
@@ -84,10 +95,10 @@ import { LOCAL_SIDECAR_MODEL } from "../llm/local-sidecar.js";
 import { normalizeGemma4Delimiters } from "../llm/textual-tool-call-parser.js";
 import { wrapContent } from "../prompt/format-engine.js";
 import { sanitizePromptLeaf } from "../prompt/prompt-escaping.js";
-import { escapeXmlAttribute } from "../prompt/xml-escaping.js";
 import { settleAgentJobsWithConcurrencyLimit } from "./agent-concurrency.js";
 import { completeAgentCall, emitAgentDebug } from "./agent-progress.js";
 import { replyUnfinished } from "../generation/empty-response-reason.js";
+import { showRoleplayMasks, showRoleplayMasksIn, withRoleplayMaskLine } from "../generation/roleplay-commands.js";
 import { normalizeCyoaChoiceOutput } from "./cyoa-choice-normalization.js";
 import { getAssetManifest } from "../game/asset-manifest.service.js";
 import { toolRoundsAsText } from "../tools/tool-executor.js";
@@ -116,6 +127,7 @@ import {
   omitCharacterTrackerFieldsFromPreviousOutput,
   omitPersonaStatsFieldsFromPreviousOutput,
   omitPersonaStatsFields,
+  personaCustomFieldSeedsOf,
   resolveAgentTrackerSections,
   trackerSectionsForAgents,
   trackerSectionsForAgentTypes,
@@ -131,12 +143,17 @@ const EXPRESSION_AGENT_RESPONSE_CHAR_LIMIT = 6000;
 const DEFAULT_AGENT_TEMPERATURE = 0.7;
 const AGENT_BATCH_FALLBACK_MAX_CONCURRENT = 4;
 
-/** Strip HTML/XML-style tags (e.g. <div style="..."> <br> <speaker>) from text to save tokens. */
 /** Per-message history cap for agent context. Beholder opts out: a truncated
  *  turn silently hides whatever state the rest of the message described. */
 const HISTORY_MESSAGE_MAX_CHARS = 2000;
+/** What a tracker backfill's step adds: tracker prompts speak of the latest reply, and a step reads many. */
+const STORY_STRETCH_INSTRUCTION =
+  "The messages are one stretch of the story. Follow every change in them in order and return the state at its end.";
 
-/** `keepSpeakerTags` preserves merged group replies' only record of who said each line. */
+/**
+ * Strip HTML/XML-style tags (e.g. `<div style="...">`, `<br>`, `<speaker>`) from text to save
+ * tokens. `keepSpeakerTags` preserves merged group replies' only record of who said each line.
+ */
 function stripHtmlTags(text: string, keepSpeakerTags = false): string {
   const tagPattern = keepSpeakerTags ? /<\/?(?!speaker\b)[a-zA-Z][^>]*>/g : /<\/?[a-zA-Z][^>]*>/g;
   // Strip to a fixed point: one pass over `<scr<b>ipt>` leaves a working tag behind.
@@ -775,10 +792,12 @@ function debugMessages(messages: ChatMessage[]): AgentCallDebugEvent["messages"]
 }
 
 export function prepareAgentProviderMessages(messages: ChatMessage[]): ChatMessage[] {
-  return messages.map((message) => ({
-    ...message,
-    content: flattenAgentConditionalMacros(message.content),
-  }));
+  return withRoleplayMaskLine(
+    messages.map((message) => ({
+      ...message,
+      content: flattenAgentConditionalMacros(message.content),
+    })),
+  );
 }
 
 function debugToolNames(tools?: LLMToolDefinition[]): string[] | undefined {
@@ -1104,7 +1123,6 @@ async function runAgent(
       collectStreamedText: streamResponses,
       signal: context.signal,
       startTime,
-      // Parse the result based on agent type
       evaluate: (responseText) => {
         const parsed = parseAgentResponse(config, responseText, context);
         const invalidJson = shouldFailInvalidJsonResult(config, parsed.data);
@@ -1272,15 +1290,14 @@ async function executeBeholderLanePasses(args: {
 
   const merged = mergeBeholderLaneDeltas(laneResponses);
 
-  // Compound take-off repair. When one sentence both removes a garment and adds
-  // another, the extractor reports the addition and drops the removal — and the
-  // garment it failed to take off stays in state and is fed back into every later
-  // turn, so a single miss compounds for the rest of the scene. Re-asking the worn
-  // lane with just the take-off clause recovers it, because removal-only prose is
-  // what the model handles reliably. Only worn_remove is taken from the answer.
+  // Compound take-off repair. When one sentence both removes a garment and adds another, the
+  // extractor reports the addition and drops the removal, and the garment stays in state for every
+  // later turn. Re-asking the worn lane with just the take-off clause recovers it, because
+  // removal-only prose is what the model handles reliably. Only worn_remove is taken from the
+  // answer.
   //
-  // Costs one extra call, and only on a turn that shows something coming off and
-  // reported no removal — an ordinary turn pays nothing.
+  // Costs one extra call, and only on a turn that shows something coming off and reported no
+  // removal.
   const takeoffClause = beholderDeltaLacksRemoval(merged.delta)
     ? beholderTakeoffClause(beholderNarration(config, context))
     : null;
@@ -1438,7 +1455,6 @@ async function executeAgentWithTools(
       ...responseDebugFields(result.content?.trim() ?? "", result.thinking),
     });
 
-    // No tool calls → final response
     if (!result.toolCalls || result.toolCalls.length === 0) {
       const responseText = result.content?.trim() ?? "";
       const parsed = parseAgentResponse(config, responseText, context);
@@ -1465,7 +1481,6 @@ async function executeAgentWithTools(
       ...(result.providerMetadata ? { providerMetadata: result.providerMetadata } : {}),
     });
 
-    // Execute each tool call and append results
     for (const tc of result.toolCalls) {
       logger.info("[agent-tools] %s calling: %s", config.type, tc.function.name);
       if (debugAgentsEnabled) {
@@ -1800,7 +1815,14 @@ export async function executeAgentBatch(
       batchedAgentTypes: configs.map((config) => config.type),
     });
 
-    const { parsed, failed } = parseBatchResponse(configs, context, responseText, durationMs, totalTokens);
+    const { parsed, failed } = parseBatchResponse(
+      configs,
+      context,
+      responseText,
+      durationMs,
+      totalTokens,
+      result.finishReason,
+    );
 
     logger.info(
       "[agent-batch] Batch parse: %d parsed, %d failed %s",
@@ -1927,7 +1949,12 @@ function buildBatchSystemPrompt(
       role,
       parts.join("\n"),
       extras.rules,
-      buildLoreBlock(context, contextSources, trackerSectionsForAgents(configs)),
+      buildLoreBlock(
+        context,
+        contextSources,
+        trackerSectionsForAgents(configs),
+        configs.some((config) => config.type === "persona-stats"),
+      ),
       extras.data,
       extras.summary,
       extras.lorebook,
@@ -1948,6 +1975,7 @@ function parseBatchResponse(
   responseText: string,
   totalDurationMs: number,
   totalTokens: number = 0,
+  finishReason?: string,
 ): { parsed: AgentResult[]; failed: AgentExecConfig[] } {
   const perAgentDuration = Math.round(totalDurationMs / configs.length);
   const perAgentTokens = Math.round(totalTokens / configs.length);
@@ -1967,6 +1995,18 @@ function parseBatchResponse(
   );
 
   for (const config of configs) {
+    // Repair closes the shared answer, so a half-written part looks like a whole one. The agent runs again alone, with
+    // its own output budget; a part that was whole costs that one call too.
+    if (cutOffResultError(config, finishReason)) {
+      logger.warn(
+        "[agent-batch] The shared answer stopped before it finished (%s); running %s again alone",
+        finishReason,
+        config.type,
+      );
+      failed.push(config);
+      continue;
+    }
+
     const matchedOutput =
       jsonResults?.get(config.type) ??
       explicitResults.get(config.type) ??
@@ -2153,8 +2193,25 @@ function shouldFailInvalidJsonResult(config: Pick<AgentExecConfig, "type" | "set
   );
 }
 
-const CUT_OFF_TEXT_REWRITE_ERROR =
-  "The rewrite stopped before it finished (often the agent's max tokens), so the reply was kept as written. Raise this agent's max tokens and try again.";
+/**
+ * Results that an unfinished answer is refused for, and what the user is told. A model that stops at the output limit
+ * (a reasoning model can spend most of it thinking) leaves half an answer, and JSON repair closes it as if it were
+ * whole. A rewrite applied from it cuts the streamed reply short (#8643); a lorebook update leaves half an entry in the
+ * book for every later prompt (#11779). Other results keep what repair recovers.
+ */
+const CUT_OFF_RESULT_ERRORS: Partial<Record<AgentResultType, string>> = {
+  text_rewrite:
+    "The rewrite stopped before it finished (often the agent's max tokens), so the reply was kept as written. Raise this agent's max tokens and try again.",
+  lorebook_update:
+    "The lorebook update stopped before it finished (often the agent's max tokens), so nothing from it was saved to the lorebook. Raise this agent's max tokens and try again.",
+};
+
+function cutOffResultError(
+  config: Pick<AgentExecConfig, "type" | "settings">,
+  finishReason: string | undefined,
+): string | undefined {
+  return replyUnfinished(finishReason) ? CUT_OFF_RESULT_ERRORS[resolveAgentResultType(config)] : undefined;
+}
 
 /** Why parsed JSON was still unusable, when parseAgentResponse knows. */
 function invalidResultReason(data: unknown): string | undefined {
@@ -2174,12 +2231,8 @@ function resolveStructuredAgentResult(
   data: unknown,
   finishReason?: string,
 ): { data: unknown; valid: boolean; error?: string } {
-  // A rewrite cut off at the output limit (a reasoning model can spend most of it thinking) holds only the start
-  // of the reply, and JSON repair closes its editedText as if it were whole: applied, it would silently cut the
-  // reply short (#8643). The reply is kept as written instead.
-  if (replyUnfinished(finishReason) && resolveAgentResultType(config) === "text_rewrite") {
-    return { data, valid: false, error: CUT_OFF_TEXT_REWRITE_ERROR };
-  }
+  const cutOffError = cutOffResultError(config, finishReason);
+  if (cutOffError) return { data, valid: false, error: cutOffError };
   if (config.type !== "beholder") return { data, valid: true };
   const resolution = resolveBeholderStateResponse(data, context.memory._beholderState, context.persona?.name ?? "User");
   return { data: resolution.state, valid: resolution.valid, error: resolution.error };
@@ -2477,7 +2530,7 @@ function buildStandardAgentMessages(config: AgentExecConfig, template: string, c
     ].join("\n"),
     extras.rules,
     buildCustomAgentCapabilityBlock(config, context),
-    buildLoreBlock(context, contextSources, resolveAgentTrackerSections(config)),
+    buildLoreBlock(context, contextSources, resolveAgentTrackerSections(config), config.type === "persona-stats"),
     extras.data,
     extras.summary,
     extras.lorebook,
@@ -2569,11 +2622,12 @@ function buildKnowledgeRetrievalAgentMessages(
 }
 
 function knowledgeRetrievalSpeakerLabel(
-  message: { role: string; characterId?: string },
+  message: { role: string; characterId?: string | null },
   context: AgentContext,
 ): string {
   if (message.role === "user") return context.persona?.name?.trim() || "User";
   if (message.role === "assistant") {
+    if (message.characterId === null) return NARRATOR_SPEAKER_NAME;
     if (message.characterId) {
       const character = context.characters.find((entry) => entry.id === message.characterId);
       if (character?.name?.trim()) return character.name.trim();
@@ -2926,6 +2980,30 @@ export function buildIllustratorImageStyleInstructionBlock(styleInstruction: unk
 }
 
 /**
+ * How an Illustrator prompt writer handles looks and style: whose looks to leave to the reference pictures the image
+ * model gets (#11992), then the style block. A style chosen in words stays; the built-in Auto text only asks to infer
+ * one, so a style picture takes its place.
+ */
+export function buildIllustratorLookBlocks(
+  context: AgentContext,
+  styleInstruction: unknown,
+  gameImageStylePrompt: string,
+): string[] {
+  const pictures = readImageModelPictures(context.memory);
+  const writtenLooks = namesWithWrittenCaptionLooks(context);
+  const styleText = typeof styleInstruction === "string" ? styleInstruction.trim() : "";
+  const styleChosen = !!gameImageStylePrompt || (!!styleText && !isBuiltInAutoStyleText(styleText));
+  return [
+    buildReferencePictureLine((pictures?.names ?? []).filter((name) => !writtenLooks.has(name))),
+    pictures?.stylePicture && !styleChosen ? STYLE_PICTURE_LINE : "",
+    // Game Mode's own image rules replace the style block.
+    gameImageStylePrompt || (pictures?.stylePicture && !styleChosen)
+      ? ""
+      : buildIllustratorImageStyleInstructionBlock(styleText),
+  ].filter(Boolean);
+}
+
+/**
  * The recent chat as multi-turn messages after the system message, for every agent and for the
  * manual Illustrator writer: HTML stripped, group speakers named before same-role turns merge,
  * and the committed tracker state of the last three assistant messages as read-only context.
@@ -2955,7 +3033,8 @@ export function appendAgentHistoryMessages(
     for (let msgIdx = 0; msgIdx < recent.length; msgIdx++) {
       const msg = recent[msgIdx]!;
       const role: "user" | "assistant" = msg.role === "assistant" ? "assistant" : "user";
-      let content = stripHtmlTags(msg.content, true).slice(0, HISTORY_MESSAGE_MAX_CHARS);
+      let content = stripHtmlTags(msg.content, true);
+      if (!context.isStoryStretch) content = content.slice(0, HISTORY_MESSAGE_MAX_CHARS);
       // A turn that was only markup leaves nothing to read, and some providers reject an empty message.
       if (content.trim()) {
         // Consecutive same-role turns merge below, so group speakers must be named here.
@@ -3064,6 +3143,7 @@ function buildAgentMessages(
   // This turn's data changes every turn, so it sits after the history: the prompt above it stays cacheable.
   const turnContext = options.turnContext?.trim();
   if (turnContext) finalParts.push(turnContext, "");
+  if (context.isStoryStretch) finalParts.push(STORY_STRETCH_INSTRUCTION);
 
   if (context.mainResponse) {
     finalParts.push(`<assistant_response>`);
@@ -3179,6 +3259,9 @@ export function formatAgentMainResponseForPrompt(context: AgentContext, preserve
     .join("\n\n");
 }
 
+/** What the Persona Stats agent reads about a bar's direction; the usual one goes without saying. */
+const PERSONA_STAT_DIRECTION_HINTS = { low_bad: "", high_bad: ", high is bad", neutral: ", neutral" } as const;
+
 /**
  * Build the lore block for the system message from the agent context.
  * Contains the character and persona context selected for this request.
@@ -3187,6 +3270,8 @@ export function buildLoreBlock(
   context: AgentContext,
   sources: CustomAgentContextSources = ALL_AGENT_CONTEXT_SOURCES,
   trackerSections: TrackerContextSections = new Set(),
+  /** This request includes the Persona Stats agent, the only reader of a bar's direction and the card's tracking notes. */
+  tracksPersonaStats = false,
 ): string {
   const parts: string[] = [];
   // Card pool values leave the lore only when this agent's own game state carries them live.
@@ -3250,8 +3335,18 @@ export function buildLoreBlock(
         context.gameState?.personaStats,
         context.persona.personaStats.bars,
       )) {
-        parts.push(`- ${definition.name} (max ${definition.max}, color ${definition.color})`);
+        const bar = findPersonaStatBar(context.persona.personaStats.bars, definition.name);
+        const min = personaStatMin(bar, definition.max);
+        const direction = tracksPersonaStats ? PERSONA_STAT_DIRECTION_HINTS[bar?.direction ?? "low_bad"] : "";
+        const note = tracksPersonaStats ? trackingNoteText(context, bar?.trackingNote) : "";
+        parts.push(
+          `- ${definition.name} (${min !== 0 ? `min ${min}, ` : ""}max ${definition.max}${direction}, color ${definition.color})${note ? `: ${note}` : ""}`,
+        );
       }
+    }
+    if (tracksPersonaStats) {
+      const notes = personaCustomFieldNotes(context);
+      if (notes.length > 0) parts.push(`Custom field notes:`, ...notes);
     }
     if (context.persona.rpgStats?.enabled) {
       const rpg = context.persona.rpgStats;
@@ -3279,6 +3374,42 @@ export function buildLoreBlock(
 
   parts.push(`</lore>`);
   return parts.join("\n");
+}
+
+/** A card's tracking note on one line. Its macros resolve like an agent prompt's, so what one writes stays inside it. */
+function trackingNoteText(context: AgentContext, note: string | undefined): string {
+  return note ? resolveMacros(note, buildAgentPromptMacroContext(context)).replace(/\s+/gu, " ").trim() : "";
+}
+
+/** The chat's persona custom fields, each with the tracking note its card field has. */
+function notedPersonaCustomFields(context: AgentContext): Array<{ name: string; note: string | undefined }> {
+  const notes = new Map(
+    context.persona?.customFields?.map((field) => [comparableFieldName(field.name), field.trackingNote]),
+  );
+  return (context.gameState?.playerStats?.personaCustomFields ?? [])
+    .filter(isNamedTrackerRow)
+    .map(({ name }) => ({ name, note: notes.get(comparableFieldName(name)) }));
+}
+
+/** A line for each of the chat's persona custom fields whose card field has a tracking note. */
+function personaCustomFieldNotes(context: AgentContext): string[] {
+  return notedPersonaCustomFields(context).flatMap(({ name, note }) => {
+    const text = trackingNoteText(context, note);
+    return text ? [`- ${name}: ${text}`] : [];
+  });
+}
+
+/** The tracking notes an agent's request shows, as the card has them, so that their Decision questions are asked too. */
+export function agentTrackingNotes(agentType: string, context: AgentContext): string[] {
+  if (agentType !== "persona-stats") return [];
+  const config = context.persona?.personaStats;
+  const bars = config?.enabled && !context.personaStatsFieldSettings?.fieldsOff.includes("stats") ? config.bars : [];
+  return [
+    ...resolvePersonaStatBars(context.gameState?.personaStats, bars).map(
+      ({ name }) => findPersonaStatBar(bars, name)?.trackingNote,
+    ),
+    ...notedPersonaCustomFields(context).map(({ note }) => note),
+  ].flatMap((note) => note || []);
 }
 
 const MAX_CURRENT_LOCATION_DESCRIPTION_CHARS = 1_500;
@@ -3392,10 +3523,6 @@ function anyAgentProducesImagePrompt(configs: readonly AgentExecConfig[]): boole
 }
 
 /**
- * Build agent-specific context blocks (sprites, backgrounds, source material, etc.)
- * that go into the system message after lore.
- */
-/**
  * Whose Wardrobe an agent may change from the story: a tracker with "Change outfits from the story" on (#10134) the
  * chat characters', Persona Stats with it on the persona's (#10465). Built-in agents, or custom agents returning those
  * results; the effect checks the edit-trackers capability again before it writes.
@@ -3502,11 +3629,6 @@ function agentChangesBackgrounds(config: { type: string; settings?: Record<strin
   return config.type === "background" || customAgentHasCapability(config.settings ?? {}, "change_backgrounds");
 }
 
-/**
- * Joins an agent prompt's blocks with a blank line, dropping empty ones. Agent system prompts follow one order
- * (#10162): role, instructions and fixed rules first, then the cards, then the context that rarely changes, so
- * the model reads its job before the data and the unchanging start of the prompt can be cached.
- */
 /** The chat's Author's Notes depth as the main prompt reads it: a whole number from 0, default 4. */
 export function normalizeAuthorNotesDepth(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 4;
@@ -3535,6 +3657,11 @@ export function insertAgentAuthorNotes(messages: ChatMessage[], block: string | 
   messages.splice(index, 0, { role: "system", content: block, contextKind: "prompt" });
 }
 
+/**
+ * Joins an agent prompt's blocks with a blank line, dropping empty ones. Agent system prompts follow one order
+ * (#10162): role, instructions and fixed rules first, then the cards, then the context that rarely changes, so
+ * the model reads its job before the data and the unchanging start of the prompt can be cached.
+ */
 function joinAgentPromptBlocks(blocks: Array<string | null | undefined>): string {
   return blocks.filter((block): block is string => typeof block === "string" && block.trim().length > 0).join("\n\n");
 }
@@ -3555,6 +3682,10 @@ export interface AgentExtraSections {
   turn: string;
 }
 
+/**
+ * Build agent-specific context blocks (sprites, backgrounds, source material, etc.)
+ * that go into the system message after lore.
+ */
 function buildAgentExtras(
   context: AgentContext,
   agentTypes: string[] = [],
@@ -3653,7 +3784,11 @@ function buildAgentExtras(
     ? { ...context.gameState, personaStats: resolvePersonaStatBars(context.gameState?.personaStats, personaBars.bars) }
     : context.gameState;
   const trackerState = context.personaStatsFieldSettings
-    ? omitPersonaStatsFields(trackerStateWithBars, context.personaStatsFieldSettings, true)
+    ? omitPersonaStatsFields(
+        trackerStateWithBars,
+        context.personaStatsFieldSettings,
+        personaCustomFieldSeedsOf(context, context.personaStatsFieldSettings),
+      )
     : trackerStateWithBars;
   const currentGameState = sources.trackerData
     ? buildCurrentGameStateJson(trackerState, options.trackerSections ?? trackerSectionsForAgentTypes(agentTypes))
@@ -3679,14 +3814,10 @@ function buildAgentExtras(
 
   const gameImageStylePrompt = gameImageStylePromptFor(context);
 
-  if (imageCapable && !gameImageStylePrompt) {
-    const illustratorStyleBlock = buildIllustratorImageStyleInstructionBlock(
-      context.memory._illustratorImageStyleInstruction,
-    );
-    if (illustratorStyleBlock) rules.push(illustratorStyleBlock);
-  }
-
   if (imageCapable) {
+    rules.push(
+      ...buildIllustratorLookBlocks(context, context.memory._illustratorImageStyleInstruction, gameImageStylePrompt),
+    );
     // #7053: an enabled, non-empty card override replaces the card appearance
     // for IMAGE prompts only. Confined to this illustrator block on purpose —
     // `context.characters[].appearance` is shared with buildLoreBlock and the
@@ -4033,13 +4164,10 @@ export function resolveAgentResultType(config: Pick<AgentExecConfig, "type" | "s
 }
 
 /**
- * Agents whose output has to parse as JSON gain nothing from a visible
- * thinking pass — the reasoning is discarded, never injected. On local models
- * it actively breaks them: a reasoning model can spend its entire completion
- * budget thinking and return empty content, which fails the JSON parse and
- * triggers a second, equally wasteful retry. Observed on Gemma-4 12B backing
- * prose-guardian: two calls, finish_reason "length", 4096 completion tokens
- * each, empty content both times, ~273s for a turn that should take seconds.
+ * Agents whose output has to parse as JSON gain nothing from a visible thinking pass — the
+ * reasoning is discarded, never injected. On local models it breaks them: a reasoning model can
+ * spend its entire completion budget thinking and return empty content, which fails the JSON parse
+ * and triggers a second, equally wasteful retry.
  *
  * Ask for reasoning off, unless the agent's own connection deliberately turned
  * that parameter's send-switch off (in which case the provider default stands).
@@ -4066,16 +4194,12 @@ type JsonResponseFormatOverride = { responseFormat?: { type: "json_object" } };
 /**
  * Grammar-constrain JSON agent responses on the local sidecar (#5537).
  *
- * Agents ask for JSON by prompt alone, which leaves them exposed to anything
- * the model puts in front of the payload — most recently inline thinking after
- * reasoning_format:"none" started shipping on sidecar requests. llama.cpp's
- * json_object mode constrains generation itself, so the parse cannot be
- * poisoned. Scoped to the sidecar model: it is the runtime we ship and the
- * one guaranteed to support the parameter, while remote providers keep their
- * existing prompt-only behavior. The MLX backend strips responseFormat in
- * LocalSidecarProvider, so this is safe on both sidecar backends. Note that
- * a set responseFormat also switches the sidecar to greedy sampling, which is
- * the desired decoding for machine-readable output.
+ * Agents ask for JSON by prompt alone, which leaves them exposed to anything the model puts in
+ * front of the payload, such as inline thinking. llama.cpp's json_object mode constrains generation
+ * itself, so the parse cannot be poisoned. Scoped to the sidecar model, the one runtime guaranteed
+ * to support the parameter. The MLX backend strips responseFormat in LocalSidecarProvider, so this
+ * is safe on both sidecar backends. A set responseFormat also switches the sidecar to greedy
+ * sampling, which suits machine-readable output.
  */
 function localSidecarJsonResponseFormat(model: string): JsonResponseFormatOverride {
   if (model !== LOCAL_SIDECAR_MODEL) return {};
@@ -4125,12 +4249,9 @@ const JSON_AGENTS = new Set([
 ]);
 
 /**
- * Strip leaked synthetic tags from a text-injection agent's response.
- *
- * Background: when a text-injection agent is shown read-only tracker context,
- * smaller models may still echo tracker JSON before/around their intended
- * directive. Strip that leaked content before it can be injected into the
- * main prompt.
+ * Strip leaked synthetic tags from a text-injection agent's response: shown read-only tracker
+ * context, smaller models may echo tracker JSON before or around their directive, and it must not
+ * reach the main prompt.
  */
 function sanitizeTextAgentResponse(text: string): string {
   // A reasoning level chosen on the connection can make a local endpoint answer with its thinking inline (#7131).
@@ -4201,9 +4322,7 @@ function placeInventoryTrackerRootRows(
   return { data: grouped, placed, unplaced };
 }
 
-/**
- * Parse the raw LLM response into a typed result.
- */
+/** Parse the raw LLM response into a typed result, without the truth of any [mask: …] copied from the story. */
 function parseAgentResponse(
   config: Pick<AgentExecConfig, "type" | "settings">,
   responseText: string,
@@ -4219,7 +4338,7 @@ function parseAgentResponse(
       // Repairing a cut-off inventory array turns missing rows into deletions.
       // Require complete JSON before any saved inventory can be replaced.
       const jsonStr = extractJson(responseText, resultType !== "inventory_tracker_update");
-      const parsedData: unknown = JSON.parse(jsonStr);
+      const parsedData: unknown = showRoleplayMasksIn(JSON.parse(jsonStr));
       if (!parsedData || typeof parsedData !== "object" || Array.isArray(parsedData)) {
         throw new Error("Structured agent response must be a JSON object");
       }
@@ -4254,7 +4373,7 @@ function parseAgentResponse(
           const names = placement.unplaced.join(", ");
           logger.warn("[agent] %s returned ungrouped inventory changes it could not place: %s", config.type, names);
           const reason = `Changes to ${names} named no group, and no single tracked group holds them. Put every change under "currencies", "equipped" or "inventory".`;
-          return { type: resultType, data: { raw: responseText, parseError: true, reason } };
+          return { type: resultType, data: { raw: showRoleplayMasks(responseText), parseError: true, reason } };
         }
         if (placement.placed > 0) {
           logger.warn(
@@ -4272,13 +4391,13 @@ function parseAgentResponse(
       }
       return { type: resultType, data };
     } catch {
-      return { type: resultType, data: { raw: responseText, parseError: true } };
+      return { type: resultType, data: { raw: showRoleplayMasks(responseText), parseError: true } };
     }
   }
 
   // Text-based context-injection agents. Sanitize before injection so
   // leaked tracker/roleplay content can't reach the main prompt.
-  return { type: resultType, data: { text: sanitizeTextAgentResponse(responseText) } };
+  return { type: resultType, data: { text: showRoleplayMasks(sanitizeTextAgentResponse(responseText)) } };
 }
 
 /** Extract JSON from a response that may contain markdown fences. */

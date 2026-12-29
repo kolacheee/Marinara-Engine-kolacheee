@@ -28,6 +28,7 @@ import { LorebookPickerField } from "../ui/LibraryPickers";
 import { Modal } from "../ui/Modal";
 import { Select } from "../ui/Select";
 import { Spinner } from "../ui/Spinner";
+import { translate } from "../../localization/i18n";
 
 // Sub-components
 
@@ -400,7 +401,7 @@ function CombatLog() {
   const pendingLogs = useEncounterStore((s) => s.pendingLogs);
   const clearPendingLogs = useEncounterStore((s) => s.clearPendingLogs);
   const [entries, setEntries] = useState<Array<{ message: string; type: string }>>([
-    { message: "Combat begins!", type: "system" },
+    { message: translate("ui.chat.encountermodal.combatBegins"), type: "system" },
   ]);
   const logRef = useRef<HTMLDivElement>(null);
 
@@ -536,7 +537,6 @@ function PlayerControls({ onAction }: { onAction: (text: string) => void }) {
           {localizeUi("ui.chat.playercontrols.yourActions")}
         </h3>
 
-        {/* Attacks */}
         {attacks.length > 0 && (
           <div>
             <div className="mb-1.5 text-[0.625rem] font-semibold uppercase tracking-wider text-foreground/30">
@@ -559,7 +559,6 @@ function PlayerControls({ onAction }: { onAction: (text: string) => void }) {
           </div>
         )}
 
-        {/* Items */}
         {items.length > 0 && (
           <div>
             <div className="mb-1.5 text-[0.625rem] font-semibold uppercase tracking-wider text-foreground/30">
@@ -581,7 +580,6 @@ function PlayerControls({ onAction }: { onAction: (text: string) => void }) {
           </div>
         )}
 
-        {/* Custom action */}
         <div>
           <div className="mb-1.5 text-[0.625rem] font-semibold uppercase tracking-wider text-foreground/30">
             {localizeUi("ui.chat.playercontrols.customAction")}
@@ -630,10 +628,10 @@ function CombatEndScreen() {
   const { closeEncounter } = useEncounter();
 
   const config: Record<string, { icon: typeof Trophy; color: string; label: string }> = {
-    victory: { icon: Trophy, color: "text-emerald-400", label: "VICTORY" },
-    defeat: { icon: Skull, color: "text-red-400", label: "DEFEAT" },
-    fled: { icon: PersonStanding, color: "text-orange-400", label: "FLED" },
-    interrupted: { icon: Flag, color: "text-gray-400", label: "INTERRUPTED" },
+    victory: { icon: Trophy, color: "text-emerald-400", label: localizeUi("ui.chat.encountermodal.victory") },
+    defeat: { icon: Skull, color: "text-red-400", label: localizeUi("ui.chat.encountermodal.defeat") },
+    fled: { icon: PersonStanding, color: "text-orange-400", label: localizeUi("ui.chat.encountermodal.fled") },
+    interrupted: { icon: Flag, color: "text-gray-400", label: localizeUi("ui.chat.encountermodal.interrupted") },
   };
 
   const c = config[combatResult ?? "interrupted"];
@@ -726,11 +724,14 @@ function EncounterModalInner() {
     (text: string) => {
       // Append player action to local log display
       useEncounterStore.setState((s) => ({
-        pendingLogs: [...s.pendingLogs, { message: `You: ${text}`, type: "player-action" }],
+        pendingLogs: [
+          ...s.pendingLogs,
+          { message: localizeUi("ui.chat.encountermodal.yourAction", { action: text }), type: "player-action" },
+        ],
       }));
       sendAction(text);
     },
-    [sendAction],
+    [sendAction, localizeUi],
   );
 
   // Environment-based gradient
@@ -759,7 +760,6 @@ function EncounterModalInner() {
 
   return (
     <>
-      {/* Config Modal */}
       {showConfigModal && <EncounterConfig />}
 
       {/* Main Combat Modal */}
@@ -813,7 +813,6 @@ function EncounterModalInner() {
 
         {/* Content */}
         <div className="scrollbar-thin flex-1 overflow-y-auto px-5 py-4">
-          {/* Loading state */}
           {isLoading && !initialized && (
             <div className="flex flex-col items-center justify-center gap-3 py-20">
               <Spinner size="lg" className="text-red-400 h-[2rem] w-[2rem]" />
@@ -823,7 +822,6 @@ function EncounterModalInner() {
             </div>
           )}
 
-          {/* Error state */}
           {error && !initialized && (
             <div className="flex flex-col items-center justify-center gap-3 py-20">
               <AlertTriangle size="2rem" className="text-red-400" />
@@ -846,18 +844,15 @@ function EncounterModalInner() {
             </div>
           )}
 
-          {/* Combat end screen */}
           {combatResult && <CombatEndScreen />}
 
           {/* Active combat */}
           {initialized && !combatResult && (
             <div className="space-y-4">
-              {/* Environment */}
               <div className="rounded-xl bg-foreground/5 p-3 text-center text-xs text-foreground/50">
-                🏔️ {environment || "Battle Arena"}
+                🏔️ {environment || localizeUi("ui.chat.encountermodal.battleArena")}
               </div>
 
-              {/* Enemies */}
               <div>
                 <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-red-400">
                   <Skull size="0.875rem" />
@@ -869,7 +864,6 @@ function EncounterModalInner() {
                 </div>
               </div>
 
-              {/* Party */}
               <div>
                 <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-blue-400">
                   <Shield size="0.875rem" />
@@ -880,7 +874,6 @@ function EncounterModalInner() {
                 </div>
               </div>
 
-              {/* Combat Log */}
               <div>
                 <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-foreground/50">
                   <Sparkles size="0.875rem" />
@@ -897,7 +890,6 @@ function EncounterModalInner() {
                 </div>
               )}
 
-              {/* Player Controls */}
               {!isProcessing && <PlayerControls onAction={handleAction} />}
 
               {/* Error during combat */}

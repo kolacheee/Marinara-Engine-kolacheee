@@ -128,6 +128,7 @@ import { applyGameDiceMarkers, formatGameDiceModifier, formatGameDiceRolls } fro
 import type { CharacterMap, PersonaInfo } from "../chat/chat-area.types";
 import { MESSAGE_SELECTION_SURFACE_CLASS } from "../chat/message-selection-styles";
 import { PendingTypingDots } from "../chat/PendingTypingDots";
+import { RateLimitPause } from "../chat/RateLimitPause";
 import { HISTORY_PAGER_BUTTON_CLASS } from "../chat/TranscriptWindowControls";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { fightRoundText, readGameFightRound } from "./fight-round-lines";
@@ -375,11 +376,13 @@ function GameGenerationStatus() {
     <div className="mt-2 flex items-center gap-1.5 text-xs text-[var(--foreground)]/50">
       <PendingTypingDots small dotClassName="bg-[var(--foreground)]" />
       <span>
-        {narrationSaved
-          ? localizeUi("ui.game.gamenarration.preparingScene")
-          : elapsedSeconds >= 60
-            ? localizeUi("ui.game.gamenarration.stillWaitingOnTheModel")
-            : localizeUi("ui.game.gamenarration.theGameMasterIsWritingTheNextSegment")}
+        <RateLimitPause>
+          {narrationSaved
+            ? localizeUi("ui.game.gamenarration.preparingScene")
+            : elapsedSeconds >= 60
+              ? localizeUi("ui.game.gamenarration.stillWaitingOnTheModel")
+              : localizeUi("ui.game.gamenarration.theGameMasterIsWritingTheNextSegment")}
+        </RateLimitPause>
       </span>
       {elapsedSeconds >= 15 && <span className="tabular-nums">· {elapsed}</span>}
     </div>
@@ -1231,7 +1234,7 @@ function formatSkillCheckLogContent(
       return {
         id: `${message.id}-skill-check-log-${index}`,
         type: "system",
-        content: `${skillCheck.skill} check (DC ${skillCheck.dc})`,
+        content: localizeUi("game.narration.skillCheckPending", { skill: skillCheck.skill, dc: skillCheck.dc }),
       };
     }
 
@@ -1353,6 +1356,9 @@ export function GameNarration({
   requestsCollapsedNarration = false,
 }: GameNarrationProps) {
   const { t: localizeUi } = useUiTranslation();
+  // The player's own lines are stored as "You" without a persona, and the voices match on that name.
+  const speakerLabel = (speaker: string | null | undefined) =>
+    speaker === "You" ? localizeUi("home.recentChats.you") : speaker || localizeUi("game.narration.badge.dialogue");
   useRenderTimer("game-narration"); // [#3104 diagnostic]
   const { translate, translations, translationSources, translating, config: translationConfig } = useTranslate();
   const { applyToAIOutput, usesDepthRange } = useApplyRegex();
@@ -1831,6 +1837,7 @@ export function GameNarration({
       source,
       latestAssistant.chatId,
       getGameTranslationSourceAliases(latestAssistant, segmentEdits, segmentDeletes),
+      { automatic: true },
     );
   }, [
     parsedActiveChatMetadata.autoTranslate,
@@ -4237,8 +4244,10 @@ export function GameNarration({
       clearInterval(interval);
       endAnimation();
     };
+    // visibleChars: a restore can bring back a half-typed line without changing the segment (scrolling back to the
+    // latest turn). Ticks don't change it, so typing never restarts itself.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, revealTextInstantly, gameTextSpeed, directionsActive, scenePreparing, logsOpen]); // visibleChars intentionally excluded — managed internally
+  }, [active, visibleChars, revealTextInstantly, gameTextSpeed, directionsActive, scenePreparing, logsOpen]);
 
   const { data: assetManifest } = useGameAssetManifest();
 
@@ -5727,7 +5736,7 @@ export function GameNarration({
                   }
                 }
               >
-                {nameOf(seg.speaker) || "Dialogue"}
+                {speakerLabel(nameOf(seg.speaker))}
               </span>
               {partyBadge}
               {voiceButton}
@@ -6370,7 +6379,7 @@ export function GameNarration({
                                 ) ?? { color: "rgb(186 230 253)" }
                               }
                             >
-                              <span>{nameOf(active.speaker) || "Dialogue"}</span>
+                              <span>{speakerLabel(nameOf(active.speaker))}</span>
                             </span>
                             {active.partyType && active.partyType !== "main" && (
                               <span
@@ -6831,7 +6840,7 @@ export function GameNarration({
                           ? {
                               role: "button" as const,
                               tabIndex: 0,
-                              title: "Jump back to this segment",
+                              title: localizeUi("game.narration.jumpToSegment"),
                               onClick: (e: ReactMouseEvent<HTMLDivElement>) => {
                                 if (isInteractiveTarget(e.target)) return;
                                 performJump();
@@ -7291,7 +7300,7 @@ export function GameNarration({
                                       ) ?? { color: "rgb(186 230 253)" }
                                     }
                                   >
-                                    {nameOf(seg.speaker) || "Dialogue"}
+                                    {speakerLabel(nameOf(seg.speaker))}
                                   </span>
                                   {partyBadge}
                                   {voiceButton}

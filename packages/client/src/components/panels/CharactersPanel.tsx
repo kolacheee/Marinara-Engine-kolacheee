@@ -18,6 +18,7 @@ import { useTranslation, useTranslation as useUiTranslation } from "react-i18nex
 import { toast } from "sonner";
 import { toastError } from "../../lib/error-text";
 import { activateRowFromKey } from "../../lib/activate-row-from-key";
+import { browserUnavailable } from "../../lib/card-browser";
 import {
   fetchAllCharacterCatalog,
   useBulkEditCharacterTags,
@@ -324,7 +325,6 @@ export function CharactersPanel() {
   const [movingSelected, setMovingSelected] = useState(false);
   const [bulkTagsOpen, setBulkTagsOpen] = useState(false);
 
-  // Parse character data and filter by search
   const parsedCharacters = useMemo(() => {
     if (!characters) return [];
     return characters.map(parseCharacterRow);
@@ -359,7 +359,6 @@ export function CharactersPanel() {
     } else if (favFilter === "non-favorites") {
       list = list.filter((c) => !c.parsed.extensions?.fav);
     }
-    // Filter by included/excluded tags (All/Any)
     if (includedTagValues.length > 0 || excludedTagValues.length > 0) {
       list = list.filter((c) => matchesTagFilter(getCharacterTags(c), includedTagValues, excludedTagValues, tagMode));
     }
@@ -394,7 +393,7 @@ export function CharactersPanel() {
         const ids = (await fetchAllCharacterCatalog()).filter((row) => row.tags.includes(tag)).map((row) => row.id);
         // With no ids the hook sends nothing but still refreshes the lists, so a stale tag drops out of them.
         const { failedIds } = await bulkEditTags.mutateAsync({ ids, remove: [tag] });
-        if (failedIds.length > 0) throw new Error("Some characters kept the tag");
+        if (failedIds.length > 0) throw new Error(t("ui.panels.characterspanel.someCharactersKeptTheTag"));
         if (ids.length === 0)
           toast.warning(localizeUi("ui.panels.characterspanel.noCharacterHasTagValue1", { value1: tag }));
         if (includedTags.has(tag)) {
@@ -418,6 +417,7 @@ export function CharactersPanel() {
       setCharacterPanelIncludedTags,
       setCharacterPanelExcludedTags,
       localizeUi,
+      t,
     ],
   );
 
@@ -1419,6 +1419,7 @@ export function CharactersPanel() {
             title: localizeUi("ui.panels.resourceLibraryLauncher.downloadCards"),
             icon: Bot,
             onClick: openBotBrowser,
+            disabledReason: browserUnavailable("cards"),
           },
           openLibrary: {
             label: localizeUi("ui.panels.resourceLibraryLauncher.openLibrary"),
@@ -1540,7 +1541,6 @@ export function CharactersPanel() {
         )}
       </div>
 
-      {/* Character list */}
       {isLoading && <PanelListSkeleton rowClassName="h-14 rounded-xl" />}
 
       {!isLoading && filteredCharacters.length === 0 && (
@@ -1584,7 +1584,7 @@ export function CharactersPanel() {
         className="min-h-8 shrink-0 rounded-xl transition-colors"
         renderRow={(index) => {
           const char = visibleRootCharacters[index]!;
-          const charName = char.parsed.name ?? "Unnamed";
+          const charName = char.parsed.name ?? t("ui.cardUpdate.unnamed");
           const charTitle = getCharacterTitle({ name: charName, comment: char.comment });
           const charTags = getCharacterTags(char);
           const charNameColor = (char.parsed.extensions?.nameColor as string) || undefined;
@@ -1705,7 +1705,6 @@ export function CharactersPanel() {
                 </button>
               )}
 
-              {/* Avatar */}
               <div className="mari-avatar-placeholder mari-avatar-placeholder--character relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-sm">
                 {avatarUrl ? (
                   <div className="absolute inset-0 overflow-hidden rounded-xl">
@@ -1798,7 +1797,6 @@ export function CharactersPanel() {
                 )}
               </div>
 
-              {/* Actions */}
               {!selectionMode && (
                 <div
                   data-character-row-actions

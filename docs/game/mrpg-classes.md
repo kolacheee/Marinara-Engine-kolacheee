@@ -51,7 +51,7 @@ The **Classes** tab of the character sheet describes every class and lists its s
 
 ## Choose a character's trees
 
-**Primary tree.** Pick it before the game, in the **Game Mode** section of a library character's or persona's **Stats** tab (see [MRPG picks on a card](../characters/colors-and-stats.md#mrpg-picks-on-a-card)). If you leave it on **Auto**, Marinara chooses the tree from the character's description, and in a game also from their class and abilities. A character whose card names no tree starts as a Blade. Until a character gains their first experience, you can also change it in the game, on the **Classes** tab of their sheet under **Main tree**.
+**Primary tree.** Pick it before the game, in the **MRPG** block of a library character's or persona's **Stats** tab (see [MRPG picks on a card](../characters/colors-and-stats.md#mrpg-picks-on-a-card)). If you leave it on **Auto**, Marinara chooses the tree from the character's description, and in a game also from their class and abilities. A character whose card names no tree starts as a Blade. Until a character gains their first experience, you can also change it in the game, on the **Classes** tab of their sheet under **Main tree**.
 
 **Strong and weak stats.** The same card section lets you pick up to two stats the character is **Strong in** and one they are **Weak in**. Every game rolls each character's hidden growth rates again, and these picks make the roll favor or disfavor those stats. They do not set any stat values.
 
@@ -83,7 +83,7 @@ The same stats are used for skill checks outside battle. See [Skill checks](#ski
 
 **Experience.** When the party wins a fight, it gets experience for every foe it beat, including foes that surrendered or fled. Half of it is shared evenly by everyone who fought, and half by how much each did: damage, healing and support. Foes below a character's level give less experience and foes above it give more. A character below the party's average level earns 50% more. You get no experience from a fight you lose or flee, or from a [Narrated battle](combat.md#narrated-battles).
 
-**Character level.** A character gains one level for every 100 experience, up to 30. The battle screen's end panel, **What the party gained**, shows the experience, each level gained and the stats that rose.
+**Character level.** A character gains one level for every 100 experience, up to 30. The battle screen's end panel shows the experience, each level gained and the stats that rose.
 
 **Class level.** The active class earns the same experience toward its own class level. A class trained below half the character's level earns double, so a class you start late can catch up. A character's stats come from their active class at its class level: each class level rolls a gain for every stat, by the class's growth and the character's hidden aptitudes, and at least two stats rise each time.
 
@@ -106,7 +106,7 @@ Open a party member's sheet from **Character Profiles**. It has four tabs:
 - **Status**: level, experience, the active class, the stats including gear bonuses, and HP, MP and Stamina as a fight starts. **Row** sets whether they stand in the front or back row in Turn-Based battles; each class has a default.
 - **Classes**: the two trees and every class in them, with what is open, what each class needs, and the promotions.
 - **Skills**: the active class's skills and the carried ones, with their costs.
-- **Gear**: a **Weapon**, **Armour** and two **Accessory** slots, filled from what the party carries and the class can use. Each piece shows its stats before you equip it. A character with an empty weapon or armour slot fights with the class's standard item for their level.
+- **Gear**: a **Weapon**, **Armour** and two **Accessory** slots, filled from what the party carries and the class can use. Each piece shows its stats before you equip it. A character with an empty weapon or armour slot fights with the class's standard item for their level. When the story gives the party a weapon, armour or accessory whose name says what it is (for example "Rusty Longsword" or "Ring of Strength"), it becomes the matching MRPG piece at the party's tier and keeps its story name. To make another story item wearable, add the MRPG piece by its exact name in the Inventory and rename it.
 
 The weapon decides which stats an attack uses: a staff, wand or focus strikes with Magic against Resistance, and any other weapon with Strength against Defense.
 

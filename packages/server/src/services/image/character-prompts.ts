@@ -291,6 +291,22 @@ export function buildIllustratorAppearanceSources(
 }
 
 /**
+ * Who has looks in the appearance reference that comes with NovelAI caption rules, which has the writer copy them into
+ * the captions. Attach card appearance off, or no captions: nobody. A worn outfit alone says nothing of their looks.
+ */
+export function namesWithWrittenCaptionLooks(
+  context: Pick<AgentContext, "characters" | "persona" | "memory">,
+): Set<string> {
+  if (context.memory._illustratorCaptionAppearanceReference !== true) return new Set();
+  const outfits = new Set([...context.characters, context.persona].map((card) => card?.outfit?.trim() ?? ""));
+  return new Set(
+    buildIllustratorAppearanceSources(context)
+      .filter((source) => !outfits.has(source.appearance.trim()) && source.appearance.trim() !== "")
+      .map((source) => source.name.trim()),
+  );
+}
+
+/**
  * Builds the override map from card infos plus an optional persona, or null when
  * nothing overrides. Personas are keyed by their own id, exactly like
  * characters, so both halves of Attach Card Appearance stay symmetric (#7053).
@@ -514,11 +530,11 @@ function appearanceAlreadyInPrompt(appearance: string, prompt: Set<string>): boo
 /**
  * The appearance text the server appends to an Illustrator image prompt (Attach Card Appearance).
  *
- * - Captions survived validation: every pictured character the writer didn't caption, as before.
+ * - Captions survived validation: every pictured character the writer didn't caption.
  * - No captions: only the cast the writer says is visible (`characters`). The resolver also selects anyone the
  *   reply mentions, which is right for references but put strangers' appearance into the picture. `characters: []`
- *   means nobody is visible (a scenery shot): nothing. A writer that didn't say (no `characters` key, mostly custom
- *   agents) keeps the resolver's whole cast, as before.
+ *   means nobody is visible (a scenery shot): nothing. A writer that didn't say (no `characters` key, mostly
+ *   custom agents) keeps the resolver's whole cast.
  * - When the writer already had the appearance reference and wrote no captions anyway (it was asked for one per
  *   visible character, a solo one included), it put the traits in its prompt, so a character whose tags are mostly
  *   there already is not appended again.

@@ -238,6 +238,7 @@ async function fetchServiceAccountAccessToken(serviceAccount: GoogleServiceAccou
       assertion,
     }),
     bufferResponse: true,
+    onlySignsIn: true,
   });
 
   if (!response.ok) {
@@ -259,7 +260,11 @@ async function fetchServiceAccountAccessToken(serviceAccount: GoogleServiceAccou
   return json.access_token;
 }
 
-export async function googleAuthHeadersForVertex(apiKey: string): Promise<Record<string, string>> {
+/**
+ * `listBaseUrl` is for the model list, whose address names no project: a person's access token then has to say which
+ * project the request counts against. A service account brings its own, so it needs no extra permission for this.
+ */
+export async function googleAuthHeadersForVertex(apiKey: string, listBaseUrl = ""): Promise<Record<string, string>> {
   const credential = apiKey.trim();
   if (!credential) return {};
 
@@ -269,7 +274,8 @@ export async function googleAuthHeadersForVertex(apiKey: string): Promise<Record
   }
 
   if (looksLikeBearerToken(credential)) {
-    return { Authorization: `Bearer ${credential}` };
+    const project = /\/projects\/([^/]+)/iu.exec(listBaseUrl)?.[1];
+    return { Authorization: `Bearer ${credential}`, ...(project ? { "x-goog-user-project": project } : {}) };
   }
 
   return { "x-goog-api-key": credential };
@@ -278,7 +284,7 @@ export async function googleAuthHeadersForVertex(apiKey: string): Promise<Record
 export function buildGoogleVertexModelUrl(
   baseUrl: string,
   model: string,
-  endpoint: "generateContent" | "streamGenerateContent" | "embedContent" | "models",
+  endpoint: "generateContent" | "streamGenerateContent" | "embedContent" | "countTokens" | "models",
 ): string {
   const base = baseUrl
     .replace(/\/+$/, "")
@@ -287,7 +293,9 @@ export function buildGoogleVertexModelUrl(
       "",
     );
   if (endpoint === "models") {
-    return `${base}/publishers/google/models`;
+    // Google lists its models only in v1beta1 and outside every project, unlike the addresses that use one.
+    // https://docs.cloud.google.com/vertex-ai/docs/reference/rest/v1beta1/publishers.models/list
+    return `${base.replace(/\/v1(?:beta1)?(?:\/projects\/[^/]+(?:\/locations\/[^/]+)?)?$/i, "/v1beta1")}/publishers/google/models`;
   }
   return `${base}/publishers/google/models/${model}:${endpoint}`;
 }
@@ -759,7 +767,11 @@ export class GoogleProvider extends BaseLLMProvider {
     if (!response.ok) {
       const errorText = await readDecodedText();
       const label = this.providerKind === "google_vertex" ? "Vertex AI Gemini API" : "Gemini API";
-      throw llmHttpErrorFromResponse(`${label} error ${response.status}: ${sanitizeApiError(errorText)}`, response);
+      throw llmHttpErrorFromResponse(
+        `${label} error ${response.status}: ${sanitizeApiError(errorText)}`,
+        response,
+        errorText,
+      );
     }
 
     if (!useStream) {
@@ -851,7 +863,6 @@ export class GoogleProvider extends BaseLLMProvider {
           continue;
         }
 
-        // Capture thought signature from any non-call part
         if (part.thoughtSignature) lastSignature = part.thoughtSignature;
 
         if (part.thought && part.text) {
@@ -874,10 +885,9 @@ export class GoogleProvider extends BaseLLMProvider {
       throw new Error("Gemini stream returned no content.");
     }
 
-    // Reconstruct the canonical parts array (thought signatures + summaries + calls) and
-    // return it as providerMetadata so the tool loop can replay this round verbatim through
-    // formatGoogleContents. The tools path never produced these parts before — a pre-existing
-    // replay hole this fix closes rather than creates.
+    // Reconstruct the canonical parts array (thought signatures + summaries + calls) and return it
+    // as providerMetadata so the tool loop can replay this round verbatim through
+    // formatGoogleContents.
     const responseParts: GeminiPart[] = [];
     if (thoughtText) responseParts.push({ text: thoughtText, thought: true });
     // A signature streamed on a part of its own (an empty text part beside the call) belongs to the
@@ -1042,7 +1052,11 @@ export class GoogleProvider extends BaseLLMProvider {
     if (!response.ok) {
       const errorText = await readDecodedText();
       const label = this.providerKind === "google_vertex" ? "Vertex AI Gemini API" : "Gemini API";
-      throw llmHttpErrorFromResponse(`${label} error ${response.status}: ${sanitizeApiError(errorText)}`, response);
+      throw llmHttpErrorFromResponse(
+        `${label} error ${response.status}: ${sanitizeApiError(errorText)}`,
+        response,
+        errorText,
+      );
     }
 
     // Non-streaming path (also used for proxy thinking turns)
@@ -1120,7 +1134,6 @@ export class GoogleProvider extends BaseLLMProvider {
       if (finishError) throw finishError;
 
       for (const part of parts) {
-        // Capture thought signature from any part
         if (part.thoughtSignature) lastSignature = part.thoughtSignature;
 
         if (part.thought && part.text) {
@@ -1196,6 +1209,7 @@ export class GoogleProvider extends BaseLLMProvider {
         throw llmHttpErrorFromResponse(
           `${label} batch embedding request failed (${response.status}): ${sanitizeApiError(body)}`,
           response,
+          body,
         );
       }
       return parseGeminiBatchEmbeddingResponse((await response.json()) as GeminiEmbeddingPayload, texts.length);
@@ -1220,6 +1234,7 @@ export class GoogleProvider extends BaseLLMProvider {
         throw llmHttpErrorFromResponse(
           `${label} embedding request failed (${response.status}): ${sanitizeApiError(body)}`,
           response,
+          body,
         );
       }
       embeddings.push(parseGeminiEmbeddingResponse((await response.json()) as GeminiEmbeddingPayload));

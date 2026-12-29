@@ -1,7 +1,14 @@
 import { beginBackgroundWork } from "./background-work.js";
-import { partialInput } from "@marinara-engine/shared";
+import {
+  partialInput,
+  isNarratorMessage,
+  messageSpeakerId,
+  messageSpeakerOverride,
+  NARRATOR_SPEAKER_NAME,
+} from "@marinara-engine/shared";
 import { formatPresentMessageRangeSentence } from "./prompt/present-message-range.js";
 import { sha256Hex } from "../utils/sha256.js";
+import { shortVector } from "../utils/short-vector.js";
 import {
   ADVANCED_MEMORY_SCENE_AUDIENCE as SCENE_AUDIENCE,
   ADVANCED_MEMORY_SCENE_AUDIENCE_UNMATCHED as SCENE_AUDIENCE_UNMATCHED,
@@ -49,6 +56,7 @@ import { advancedMemoryRecords } from "../db/schema/advanced-memory.js";
 import { debugJson, logger, logDebugOverride } from "../lib/logger.js";
 import { tryParseJsonRecord } from "../lib/json-repair.js";
 import { newId, now } from "../utils/id-generator.js";
+import { isPackedVector, vectorNumbers } from "../utils/packed-vector.js";
 import { createChatsStorage, withChatMetadataPatchQueue } from "./storage/chats.storage.js";
 import { createCharactersStorage } from "./storage/characters.storage.js";
 import { createConnectionsStorage } from "./storage/connections.storage.js";
@@ -518,6 +526,8 @@ export function advancedMemorySourceFingerprint(messages: readonly AdvancedMemor
         extra.conversationStartForCharacterIds,
         extra.commandOnly,
         extra.personaSnapshot,
+        // Only when chosen by hand, so memory made before Change speaker existed keeps its fingerprint.
+        ...(messageSpeakerOverride(extra) ? [messageSpeakerOverride(extra)] : []),
         // A video clip is never memory text, and one attached to the newest reply mid-send must not look like
         // a history change.
         Array.isArray(extra.attachments)
@@ -613,7 +623,7 @@ export function gameAdvancedMemorySource<T extends { id: string; role: string; c
 export function withoutSessionAdvancedMemory(metadata: Record<string, unknown>): Record<string, unknown> {
   const { advancedMemoryState: _state, ...rest } = metadata;
   if (!Array.isArray(rest.summaryEntries)) return rest;
-  // Advanced Memory writes automated range and compacted entries; a Chat Summary agent's entries stay as before.
+  // Advanced Memory writes automated range and compacted entries; a Chat Summary agent's entries stay.
   const summaryEntries = normalizeChatSummaryEntries(rest.summaryEntries).filter(
     (entry) => entry.origin !== "automated" || entry.sourceMode === "agent",
   );
@@ -642,8 +652,8 @@ function preparationPolicyRevision(ctx: Context): string {
     "scene-timeframe-constants-v29", // Invalidate reusable contexts without rebuilding valid source archives.
     policyFingerprint(ctx),
     settings,
-    // #10629: a chat without entries now reads `[]` from their table where its row used to leave the key out;
-    // both hash alike, so prepared memory stays valid.
+    // #10629: a chat without entries reads `[]` from their table, but memory prepared when its row left the key out
+    // must hash alike, so it stays valid.
     Array.isArray(ctx.metadata.summaryEntries) && ctx.metadata.summaryEntries.length
       ? ctx.metadata.summaryEntries
       : undefined,
@@ -668,7 +678,7 @@ export function summaryRevisionsOf(ctx: Context): SummaryRevisions {
     now: "1970-01-01T00:00:00.000Z", // Match the stable fallback used by compaction dependencies.
   })) {
     const key = `summary:${entry.id}`;
-    // The first match wins, as `find` did.
+    // The first match wins.
     if (!revisions.has(key)) revisions.set(key, { revision: hash(entry) });
   }
   return (ctx.summaryRevisions = revisions);
@@ -1116,8 +1126,8 @@ function speakerName(ctx: Context, message: AdvancedMemoryMessage): string {
     ? typeof persona.name === "string"
       ? persona.name
       : "User"
-    : ((message.characterId ? ctx.names.get(message.characterId) : null) ??
-        (message.role === "narrator" || isStoryTextRow(object(message.extra)) ? "Narrator" : "Character"));
+    : (ctx.names.get(messageSpeakerId(message) ?? "") ??
+        (isNarratorMessage(message) || isStoryTextRow(object(message.extra)) ? NARRATOR_SPEAKER_NAME : "Character"));
 }
 
 function messageText(ctx: Context, message: AdvancedMemoryMessage, index: number): string {
@@ -1234,7 +1244,7 @@ function recordRow(record: StoredRecord) {
     messageIds: JSON.stringify(record.messageIds),
     audienceCharacterIds: JSON.stringify(record.audienceCharacterIds),
     dependencies: JSON.stringify(record.dependencies),
-    embedding: record.embedding ? JSON.stringify(record.embedding) : null,
+    embedding: record.embedding ? JSON.stringify(shortVector(record.embedding)) : null,
     enabled: record.enabled ? 1 : 0,
     manualOverride: record.manualOverride ? 1 : 0,
     ...(record.content ? { summaryWork: null } : {}),
@@ -1327,12 +1337,11 @@ function readStored(raw: Record<string, unknown>): StoredRecord {
   }
   try {
     // A projected select returns the store's packed vector, which needs no JSON round trip.
-    const parsed =
-      raw.embedding instanceof Float64Array
-        ? Array.from(raw.embedding)
-        : typeof raw.embedding === "string"
-          ? JSON.parse(raw.embedding)
-          : raw.embedding;
+    const parsed = isPackedVector(raw.embedding)
+      ? vectorNumbers(raw.embedding)
+      : typeof raw.embedding === "string"
+        ? JSON.parse(raw.embedding)
+        : raw.embedding;
     if (
       Array.isArray(parsed) &&
       parsed.length &&
@@ -1921,7 +1930,7 @@ export function createAdvancedMemoryService(db: DB, { includeExcerptsInStatus = 
       if (visibilitySettled(extra)) return [];
       // The author always sees their own message. An absent whisper recipient can lose the narration:
       // the whisper itself still reaches them (#7191).
-      const candidates = ctx.characterIds.filter((id) => !narrators.has(id) && id !== message.characterId);
+      const candidates = ctx.characterIds.filter((id) => !narrators.has(id) && id !== messageSpeakerId(message));
       return candidates.length ? [{ message, number: index + 1, candidates }] : [];
     });
     if (!items.length) return null;
@@ -1941,7 +1950,9 @@ export function createAdvancedMemoryService(db: DB, { includeExcerptsInStatus = 
     const recentlyActive = ctx.characterIds.filter(
       (id) =>
         !narrators.has(id) &&
-        scene.some((index) => ctx.messages[index]!.role === "assistant" && ctx.messages[index]!.characterId === id),
+        scene.some(
+          (index) => ctx.messages[index]!.role === "assistant" && messageSpeakerId(ctx.messages[index]!) === id,
+        ),
     );
     const window = [...shown, ...scene.filter((index) => index >= first)];
     // Who could perceive none of this scene's earlier messages, hidden by the decisions or the user's own hides; a
@@ -1969,7 +1980,7 @@ export function createAdvancedMemoryService(db: DB, { includeExcerptsInStatus = 
           .find(
             (candidate) =>
               ctx.messages[candidate]!.role === "assistant" &&
-              ctx.messages[candidate]!.characterId === id &&
+              messageSpeakerId(ctx.messages[candidate]!) === id &&
               object(ctx.messages[candidate]!.extra).hiddenFromAI !== true,
           );
         return index === undefined ? [] : [index];
@@ -2105,8 +2116,10 @@ export function createAdvancedMemoryService(db: DB, { includeExcerptsInStatus = 
       for (const item of plan.items) {
         const current = await chats.getMessage(item.message.id);
         if (!current || current.chatId !== chatId || visibilitySettled(object(current.extra))) continue;
-        const hiddenCharacterIds = (plan.hidden?.get(item.message.id) ?? []).filter((id) =>
-          item.candidates.includes(id),
+        // Change speaker may have given the message to one of them since the plan was made.
+        const speakerId = messageSpeakerId(current);
+        const hiddenCharacterIds = (plan.hidden?.get(item.message.id) ?? []).filter(
+          (id) => item.candidates.includes(id) && id !== speakerId,
         );
         // An empty list stays absent, so a message everyone sees keeps its memory fingerprint.
         const shared = {
@@ -2438,7 +2451,6 @@ export function createAdvancedMemoryService(db: DB, { includeExcerptsInStatus = 
             .update(advancedMemoryRecords)
             .set({ summaryWork: JSON.stringify(completed) })
             .where(eq(advancedMemoryRecords.id, cacheOwner.id));
-          // A recollection run counts scenes (writeRecollections), not the parts of one scene's request.
           // A scene's summary, access check or recollections count scenes, so its parts go to `part`; a constant
           // summary is a job of its own and counts its parts.
           const parts = { completed: outputs.length + 1, total: batches.length };
@@ -4609,7 +4621,7 @@ export function createAdvancedMemoryService(db: DB, { includeExcerptsInStatus = 
     const save = (record: StoredRecord, vector: number[]) =>
       db
         .update(advancedMemoryRecords)
-        .set({ embedding: JSON.stringify(vector), embeddingSpaceId: space })
+        .set({ embedding: JSON.stringify(shortVector(vector)), embeddingSpaceId: space })
         .where(and(eq(advancedMemoryRecords.id, record.id), eq(advancedMemoryRecords.content, record.content)));
     try {
       const vectors = await embed(missing);
@@ -5646,9 +5658,9 @@ export function createAdvancedMemoryService(db: DB, { includeExcerptsInStatus = 
               .join("\n"),
     );
     // The caller's generic group query may contain a hidden speaker; construct the actual query from this audience's source view.
-    // The responders answer what the user said since one of them last spoke, in a group also to another character,
-    // as when Maukie replies after the user talked with Pantalone (#7699). A first reply, or one with no user
-    // message since, reads the latest user message. A continuation reads past the reply it extends.
+    // The responders answer what the user said since one of them last spoke, in a group also to another character
+    // (#7699). A first reply, or one with no user message since, reads the latest user message. A continuation reads
+    // past the reply it extends.
     const responderIds = new Set(audience.length ? audience : ctx.characterIds);
     let spanStart =
       visible.length - (input.continueMessageId && visible.at(-1)?.id === input.continueMessageId ? 1 : 0);
@@ -5686,10 +5698,9 @@ export function createAdvancedMemoryService(db: DB, { includeExcerptsInStatus = 
       ? queryMessages.map((message) => sliceTextToLength(message.content, 6000, true))
       : [query];
     const cueQueries = cueTexts.map(recallTerms);
-    // Embeddings compare each of those user messages alone, never the window (#7699). Joined, the local embedder cut
-    // them off at 512 wordpieces, and long story turns made every scene look alike: on a synthetic archive, an
-    // unrelated question lifted every scene over the 0.45 floor below and a paraphrase reached a 24-scene shortlist
-    // far less often. A record scores its best match; see bestOverQueries for the long turns among them.
+    // Embeddings compare each of those user messages alone, never the window (#7699). Joined, the local embedder cuts
+    // them off at 512 wordpieces, and long story turns make every scene look alike. A record scores its best match; see
+    // bestOverQueries for the long turns among them.
     const vectorQueries = queryMessages.length
       ? queryMessages.map((message) => sliceTextToLength(message.content, 6000) || query)
       : [sliceTextToLength(visible.at(-1)?.content ?? "", 6000) || query];

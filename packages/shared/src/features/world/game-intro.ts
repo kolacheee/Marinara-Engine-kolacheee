@@ -3,7 +3,7 @@
 // a guided one only shapes the first message the Game Master writes. A creator may lock theirs, so a
 // player cannot set an intro that breaks the Experience; one left unlocked the player may change or clear.
 import { z } from "zod";
-import { RULESET_REF_ID_PATTERN } from "../../schemas/ruleset.schema.js";
+import { RULESET_REF_ID_PATTERN } from "../../schemas/ruleset-storage.js";
 import { BUILT_IN_GAME_COMBAT_STYLES } from "../../types/game.js";
 
 /** The longest intro text: a defined intro is a whole first message. */

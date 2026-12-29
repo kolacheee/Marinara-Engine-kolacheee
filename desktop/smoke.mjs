@@ -1,45 +1,22 @@
 // @ts-check
-// The desktop app's smoke test. It starts the shell with a hidden window, a temporary data folder and a free port,
-// waits for the client to render, checks /api/health, that a server-side Personal Extension runs in its OS sandbox on
-// the app's Node and answers (macOS and Linux; Windows has no sandbox for them), on the checkout's build that Professor
-// Mari's data transform and the `node` in her shell run on that Node too, that other sites open in the system browser,
-// that a second copy hands over to the first and exits, and that the window follows an in-app restart onto a
-// new PORT from .env. The first start finds a malformed settings file and must use the defaults. Then the tray, through
-// the menu main.mjs exports: with Keep running on, closing the window leaves the server answering and no page process,
-// and says once where the app went; a second copy, and the tray's Open after an in-app restart onto another PORT, bring
-// the window back on the server's address; Open in browser asks the system browser for it; Quit with the window closed
-// keeps a save made just before. Then it proves that quitting keeps pending writes: with Keep running off, it creates a
-// chat and closes the window at once, while the store still holds the save in its debounce, starts the app again and
-// reads the chat back. The same holds when the app's main process is killed outright: its server stops by itself within
-// Quit's bound. Turning hardware acceleration off asks to restart, restarts through the same graceful stop, and
-// the next start runs without it (on Windows, a session that ends with the window closed keeps a save first). There the
-// client has turned Reduce motion and effects on and says why; turned off by hand it stays off at the next start, and
-// turned on by hand it stays on when acceleration is back. Last, a
-// restart onto an unusable PORT must quit the app with its error. On Windows it then hangs the app and checks that the
-// way this test ends an app that does not quit leaves nothing running. Exits non-zero on any failure.
+// The desktop app's smoke test. It starts the shell with a hidden window, a temporary data folder and a free port, and
+// goes through the first start on a malformed settings file, the server's sandboxes and pictures, links to other sites,
+// a second copy, restarts onto another PORT, the tray and Keep running, hardware acceleration, and an unusable PORT. A
+// chat made just before the app quits, is killed or (on Windows) its session ends must be there at the next start.
+// README, "Smoke test and checks", says what each step must show. Exits non-zero on any failure.
 //
 // node smoke.mjs runs the checkout's build (pnpm build first). node smoke.mjs --packaged <executable> runs a packaged
-// app (package.mjs) the same way, with its user-data folder in a temporary folder, and also checks that its native
-// modules and local model runtimes load (native-modules.mjs), that the server offers to download Claude Code, which
-// the app does not carry, and starts no download by itself, that on Windows and Linux the spell-checker keeps the
-// system's language (on Linux the app runs in Italian, which has no Chromium language file in the app), that signing in
-// to Claude is offered to the app's own window and refused to any other program, also after an in-app restart, with a
-// secret that no other address and no log gets, that its data, .env and log are in that user-data folder, that the app
-// starts
-// while its log file cannot be opened, that a full log keeps taking lines until it can rotate, that the update check
-// reports an install that is not a git checkout, that TLS files named by relative paths in its .env are read from the
-// .env's folder by the server and by the window (when openssl can make a certificate), and that nothing inside the
-// app's folder was created or changed. Put the packaged folder outside the repository, so a path into the checkout
-// fails. The executable can be an AppImage: the app then starts through its launcher, and the files are read from a
-// mount of it. Every start must keep Chromium's sandbox, which a launcher could turn off with --no-sandbox.
+// app (package.mjs) the same way, with its user-data folder in a temporary folder, and also checks what only that app
+// has: its native modules (native-modules.mjs), the Claude Code download, the window's secret, the log file, the
+// spell-checker, TLS files named by relative paths, and that nothing inside the app's folder was created or changed.
+// Put the packaged folder outside the repository, so a path into the checkout fails. The executable can be an AppImage:
+// the app then starts through its launcher, and the files are read from a mount of it. Every start must keep Chromium's
+// sandbox, which a launcher could turn off with --no-sandbox.
 //
-// Every start of a packaged app keeps Chromium's own log of its network use (--log-net-log), and the test fails when one
-// names an address outside this computer. That log also has what Chromium asks for by itself, such as a dictionary for
-// the spell-checker, which session.webRequest does not show. The server is a Node process, so its requests are not in
-// there. On Windows and Linux the app also starts twice more with an empty profile (firstStartIn): on a system in Polish,
-// where a misspelled word must be reported from the dictionary the app carries, and on one in Italian, for which it
-// carries none. On macOS it starts once more, in the system's language. The start in Polish and the one on macOS also
-// use the right-click menu on a misspelled word (useRightClickMenu).
+// Every start of a packaged app keeps Chromium's own log of its network use (--log-net-log), and the test fails when
+// one names an address outside this computer. That log also has what Chromium asks for by itself, such as a dictionary
+// for the spell-checker, which session.webRequest does not show. The server is a Node process, so its requests are not
+// in there. The app also starts with an empty profile (firstStartIn).
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
@@ -61,8 +38,9 @@ import { dirname, join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
 import { _electron as electron } from "playwright-core";
+import { clickPastFirstStart } from "../scripts/first-start-terms.mjs";
 import { STOP_TIMEOUT_MS } from "../scripts/server-supervisor.mjs";
-import { freePort, launchApp, NO_UPDATES, ownFolders, quitApp } from "./smoke-app.mjs";
+import { clickPastLanguageScreen, freePort, launchApp, NO_UPDATES, ownFolders, quitApp } from "./smoke-app.mjs";
 import { photo } from "./test-pictures.mjs";
 import { makeWindowSecret, WINDOW_SECRET_HEADER } from "./window-secret.mjs";
 
@@ -412,6 +390,80 @@ async function reducedEffects(page, { accelerated, press = false }) {
   return { on: row.on, note: row.note };
 }
 
+/**
+ * App icon in Settings, in the section that reducedEffects leaves open. A page may name an icon only after a click, and the
+ * app takes none that it does not have; one that it has shows at once and at the next start, and the first one comes back.
+ * @param {import("playwright-core").Page} page
+ * @returns {Promise<import("playwright-core").Page>} The window after that new start.
+ */
+async function appIcon(page) {
+  /** The icon that the app says it has, and the one in its settings file. @param {import("playwright-core").Page} of */
+  const icon = async (of) => [
+    await of.evaluate(() => /** @type {any} */ (globalThis).marinaraAppIcon.current()),
+    readSettings().icon,
+  ];
+  /** Playwright's evaluate counts as a click. @param {import("playwright-core").Page} on @param {string} name */
+  const ask = async (on, name, wait = 0) => {
+    await on.evaluate(
+      ([wanted, ms]) => {
+        const choose = () => /** @type {any} */ (globalThis).marinaraAppIcon.choose(wanted);
+        if (ms) setTimeout(choose, Number(ms));
+        else choose();
+      },
+      [name, wait],
+    );
+    await sleep(wait + 1_000);
+  };
+  assert.deepEqual(await icon(page), ["Default", undefined]);
+  const icons = await page.evaluate(() =>
+    Array.from(document.querySelectorAll("#settings-control-app-icon input"), (radio) => radio.getAttribute("value")),
+  );
+  assert.equal(icons.length, 7, `Settings shows the default icon and six others: ${icons}`);
+  // Chromium lets a click count for five seconds.
+  await ask(page, "MariPesto", 6_000);
+  assert.deepEqual(await icon(page), ["Default", undefined], "a page cannot choose without a click");
+  await ask(page, "../icon");
+  assert.deepEqual(await icon(page), ["Default", undefined], "the app takes no icon that it does not have");
+
+  // What the system hears: the Dock a file, or null for the app's own icon, and the window and the tray a picture.
+  await app?.evaluate(({ app: shell, BrowserWindow, Tray }) => {
+    /** @type {unknown[]} */
+    const heard = [];
+    /** @type {any} */ (globalThis).heard = heard;
+    if (shell.dock) shell.dock.setIcon = (file) => void heard.push(file);
+    /** @param {string | import("electron").NativeImage} picture */
+    BrowserWindow.prototype.setIcon = (picture) => void heard.push(typeof picture === "string" || picture.getSize());
+    Tray.prototype.setImage = () => void heard.push("tray");
+  });
+  await page.evaluate(() => {
+    const pesto = document.querySelector('#settings-control-app-icon input[value="MariPesto"]');
+    /** @type {HTMLInputElement} */ (pesto).click();
+  });
+  await sleep(1_000);
+  assert.deepEqual(await icon(page), ["MariPesto", "MariPesto"], "the icon chosen in Settings is saved");
+  assert.equal(
+    await page.evaluate(() =>
+      document.querySelector("#settings-control-app-icon input:checked")?.getAttribute("value"),
+    ),
+    "MariPesto",
+    "Settings marks the icon that the app has",
+  );
+  const heard = await app?.evaluate(() => /** @type {any} */ (globalThis).heard);
+  if (process.platform === "darwin") assert.match(String(heard), /choices-mac\/MariPesto\.png$/u);
+  else assert.deepEqual(heard, [{ width: 256, height: 256 }, "tray"], "the window and the tray show it at once");
+
+  await closeWindow();
+  const again = await launch();
+  await again.waitForFunction(() => /** @type {any} */ (globalThis).marinaraAppIcon.current(), null, { polling: 250 });
+  assert.deepEqual(await icon(again), ["MariPesto", "MariPesto"], "the next start has it");
+  await ask(again, "Default");
+  assert.deepEqual(await icon(again), ["Default", undefined], "the default icon is back");
+  console.log(
+    "[smoke] An icon chosen in Settings showed at once and after a new start, and the default one came back.",
+  );
+  return again;
+}
+
 /** Closes the window the way a person does while Keep running is on, and waits until it is gone. */
 async function closeWindowToTray() {
   await app?.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.close());
@@ -423,7 +475,6 @@ async function closeWindowToTray() {
   assert.equal(left, 0, "the window is gone");
 }
 
-/** Waits until the server answers /api/health on the current origin. */
 async function serverAnswers() {
   let status = 0;
   for (let waited = 0; status !== 200 && waited < 60_000; waited += 250) {
@@ -1312,6 +1363,8 @@ try {
   mkdirSync(profile, { recursive: true });
   writeFileSync(settingsFile, '{ "keepRunning": ');
   const page = await launch();
+  await page.waitForFunction(clickPastFirstStart, null, { polling: 250, timeout: 120_000 });
+  await page.waitForFunction(clickPastLanguageScreen, null, { polling: 250, timeout: 120_000 });
   const health = await fetch(`${origin}/api/health`);
   assert.equal(health.status, 200);
   assert.equal(/** @type {{ status?: string }} */ (await health.json()).status, "ok");
@@ -1657,6 +1710,7 @@ try {
       "stayed off after a new start, and on by hand it stayed on with acceleration back on.",
   );
 
+  reopened = await appIcon(reopened);
   if (packaged) await useTlsFromRelativePaths(reopened);
 
   // A restart onto a PORT that cannot be used: the app says so and quits instead of staying open without a server.

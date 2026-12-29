@@ -8,16 +8,17 @@ The Illustrator is a post-processing agent, so it runs after the AI finishes eac
 
 It does not draw every message. After it makes an image, it waits for 5 accepted user and assistant messages by default before it can make another. Each Roleplay chat can change that number. Swiping or regenerating a reply does not advance the count. If it decides a moment is not worth a picture, it skips it.
 
-It works in Roleplay and Game Mode chats. Installing it also adds Conversation selfies and [video messages](../conversation/selfies.md#video-messages). The setup in this guide is for Roleplay. Game Mode uses one switch (see [Game Mode](#game-mode-the-game-illustrator-toggle)).
+It works in Roleplay and Game Mode chats. Installing it also adds Conversation selfies and [video messages](../conversation/selfies.md#video-messages). The setup in this guide is for Roleplay. Game Mode has its own switch and options (see [Game Mode](#game-mode-the-game-illustrator-toggle)).
 
 ## Before you start
 
 The Illustrator writes the prompt, but a separate image model draws the picture. You need one. See [Image Generation Providers and Setup](image-providers.md).
 
-Give it an image model one of two ways.
+Give it an image model one of these ways.
 
 1. Set the **Images** job on the **Jobs** tab (**Library → Connections**, then **Jobs ›** under **Main model**).
 2. Or give the Illustrator its own image model on its **Open setup** screen.
+3. Or choose one for this chat in the **Image model** list on the Illustrator card in **Chat Settings**.
 
 If no image model can be found, the picture fails and the app asks you to choose one.
 
@@ -51,7 +52,7 @@ Next to each value is where it comes from, such as **This chat**, **Illustrator 
 
 ## Pick an art style
 
-The **Prompt Mode** picker (labeled **Prompt** on the card) sets the art style for every prompt the Illustrator writes. A new Illustrator starts on **Background**.
+The **Prompt Mode** picker (labeled **Prompt** on the card) sets the art style for every prompt the Illustrator writes. A new Illustrator starts on **Illustration**.
 
 | Style | What it draws |
 | --- | --- |
@@ -89,14 +90,16 @@ A card's or persona's **Negative tags** reach the prompt writer the same way. It
 
 **Send avatar references** sends character and persona avatars, or their sprites, to the image service as reference images, so the model can copy a face or outfit. Not every service accepts them. In a Roleplay chat it is a list like **Attach card appearance**. With videos included, a clip whose **First frame** is **Prompt only** starts from the character's avatar or sprite, and the choice reads **Prompt only (avatar from Send avatar references)**.
 
-With **Send avatar references** on for images, **Reference pictures go to** sets who receives the reference pictures:
+A character or persona with **Use as reference for illustrations** on, under its [character sheet](../characters/sprites.md#character-sheet), sends that sheet in place of the avatar. The sheet goes to illustrations even when **Send avatar references** is off. Then only sheets are sent, no avatars or sprites. Such a card needs no **Appearance** text when its sheet is sent to an image service that copies a character from a picture, such as NovelAI V4.5 and V5, GPT Image or Gemini: the prompt writer leaves the looks to the sheet.
+
+**Reference pictures go to** sets who receives the reference pictures, sheets included:
 
 - **Automatic** (default): the image model when its connection takes reference pictures, otherwise the prompt writer.
 - **Image model**: only the image model. If the connection can't accept reference pictures, none are sent.
 - **Prompt writer**: only the Illustrator's prompt writer, which looks at them and describes what it sees in the image prompt.
 - **Both**: the image model and the prompt writer.
 
-Use the prompt writer option for image models that ignore reference pictures, such as NovelAI V5. It needs a writer model that reads images. If the writer refuses them, its request is sent again without the pictures, and that writer gets none until the server restarts. A writer whose connection is marked as not reading images gets none. Sending pictures to the writer costs tokens on every run. Up to four pictures go: the cards named in `[illustrate: characters="…"]`, or else the chat's active characters and persona, then the pictures of their worn [wardrobe](../characters/wardrobe.md#reference-pictures) items, then the pictures of active lorebook entries. In **What to carry over from the pictures**, you say what the writer should copy, such as only the character's appearance and not the art style. A Roleplay chat can set its own **Reference pictures go to** under **Send avatar references**.
+Use the prompt writer option for image connections that can't take reference pictures, such as Pollinations or NovelAI models before V4.5. It needs a writer model that reads images. If the writer refuses them, its request is sent again without the pictures, and that writer gets none until the server restarts. A writer whose connection is marked as not reading images gets none. Sending pictures to the writer costs tokens on every run. Up to four pictures go: the cards named in `[illustrate: characters="…"]`, or else the chat's active characters and persona, then the pictures of their worn [wardrobe](../characters/wardrobe.md#reference-pictures) items, then the pictures of active lorebook entries. In **What to carry over from the pictures**, you say what the writer should copy, such as only the character's appearance and not the art style. A Roleplay chat can set its own **Reference pictures go to** under **Send avatar references**.
 
 In a Roleplay chat, the pictures in a lorebook entry's **Reference images** go to the image model too, when the entry is active for the reply. Use them for a costume, a prop or a room the picture should match. No setting turns them on. Only an image service that accepts reference pictures gets them. Stability AI, Arli AI, SD Web UI and Draw Things get none, because they would start the picture from the entry's picture. With **Send avatar references** on, they follow **Reference pictures go to** like the avatars: **Prompt writer** sends them to the writer instead, after the cast's pictures. They come after the [World Maps](../agents/hierarchical-maps.md) **Location reference image** and the avatars, with no more than six pictures in all. An entry with **Position** set to **Outlet** sends its pictures only when its Outlet is used, and never from the Gallery's **Illustrate** button.
 

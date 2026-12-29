@@ -46,6 +46,7 @@ import {
   lstatSync,
   mkdirSync,
   openSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   renameSync,
@@ -66,6 +67,7 @@ import {
   STOP_TIMEOUT_MS,
   supervisedServerEnv,
 } from "../scripts/server-supervisor.mjs";
+import { savedChannel } from "./channel-names.mjs";
 import { ENGLISH, readPack, speak, spoken, t } from "./language.mjs";
 import {
   copyDataFolder,
@@ -119,6 +121,12 @@ const serverEntry = join(root, "packages/server/dist/index.js");
 const clientEntry = join(root, "packages/client/dist/index.html");
 /** The desktop app's own icons, which scripts/art/build-app-icons.mjs writes. */
 const icons = join(import.meta.dirname, "icons");
+/** The icons a person can choose instead (README, "The icon a person chooses"), in this system's shape. */
+const choicesFolder = join(icons, process.platform === "darwin" ? "choices-mac" : "choices");
+const iconChoices = readdirSync(choicesFolder)
+  .filter((file) => file.endsWith(".png"))
+  .map((file) => file.slice(0, -".png".length));
+const DEFAULT_ICON = "Default";
 const devTools = process.argv.includes("--devtools");
 const hidden = process.argv.includes("--hidden");
 /** A flag's value, as --name=<value> or --name <value>, or null without the flag. @param {string} name */
@@ -128,13 +136,9 @@ const flagValue = (name) => {
   const arg = process.argv[at];
   return arg.includes("=") ? arg.slice(arg.indexOf("=") + 1) : (process.argv[at + 1] ?? "");
 };
-/** --take-over-from=<folder>: the first run's copy without a dialog, or null. */
 const takeOverFrom = flagValue("--take-over-from");
-/** --move-data-to=<folder>: the data folder's move without a dialog, or null. */
 const moveDataTo = flagValue("--move-data-to");
-/** --remove-old-data=<yes or no>: the answer to the question after --move-data-to, or null, which leaves it open. */
 const removeOldData = flagValue("--remove-old-data");
-/** --source-mode=<on or off>: turns source mode on or off at this start, or null. */
 const sourceModeTo = flagValue("--source-mode");
 /** A start that shows no message: what it would say goes to stdout and the log only. */
 const quiet = hidden || moveDataTo !== null;
@@ -167,8 +171,12 @@ const defaultSettings = {
  *   whether to remove it, with when a file in it was last written to before its copy.
  * @property {string} [updateAskedFor] The new version the app has asked about, which it does once for each.
  * @property {string} [language] The language of the window's page when it is not English (followPageLanguage).
+ * @property {string} [icon] The app's icon by its name, when it is not the default one (chooseIcon).
  * @property {string} [sourceTold] Why there is no copy to run although source mode is on, which the app says once.
  * @property {import("./source-mode.mjs").LeftOut} [sourceLeftOut] The files whose changes did not fit a new version.
+ * @property {import("./channel-names.mjs").Channel} [channel] The release channel whose Engine runs, when it is not
+ *   Latest Stable, the built-in one (README, "Release channels").
+ * @property {string} [channelAskedFor] The newest commit of the channel's branch that the app has asked about.
  */
 
 /** A language other than English by its code, which is a file's name too. @param {unknown} code @returns {code is string} */
@@ -197,8 +205,12 @@ function readSettings() {
   if (isFolder(saved?.move?.to) && isFolder(saved.move.copy)) settings.move = saved.move;
   if (typeof saved?.updateAskedFor === "string") settings.updateAskedFor = saved.updateAskedFor;
   if (isLanguage(saved?.language)) settings.language = saved.language;
+  if (iconChoices.includes(saved?.icon)) settings.icon = saved.icon;
   if (typeof saved?.sourceTold === "string") settings.sourceTold = saved.sourceTold;
   if (Array.isArray(saved?.sourceLeftOut?.files)) settings.sourceLeftOut = saved.sourceLeftOut;
+  const channel = savedChannel(saved?.channel);
+  if (channel) settings.channel = channel;
+  if (typeof saved?.channelAskedFor === "string") settings.channelAskedFor = saved.channelAskedFor;
   return settings;
 }
 const settings = readSettings();
@@ -429,7 +441,7 @@ function loadConnection() {
 const STOP_MESSAGE = { type: "marinara:stop" };
 /** @type {BrowserWindow | null} */
 let window = null;
-/** The server address the window shows. */
+/** The server address the window shows. After a restart connection.origin can already be another one. */
 let windowOrigin = "";
 /** @type {import("node:child_process").ChildProcess | null} */
 let server = null;
@@ -472,7 +484,6 @@ let settlingMove = false;
 /** A move the person said yes to waits for the server to be ready. */
 let moveWaiting = false;
 const moving = () => settlingMove || moveWaiting || move !== null;
-/** The question about the old folder was asked in this run of the app. */
 let askedAboutOldFolder = false;
 /** @type {string | null} The folder this run of the app moved the data from. */
 let movedFrom = null;
@@ -493,6 +504,10 @@ let lostAtStart = null;
 let serverRequests = null;
 /** @type {import("./source-mode.mjs").SourceMode | null} Null until source mode is used (sourceMode). */
 let source = null;
+/** @type {import("./channel-mode.mjs").ChannelMode | null} Null until a release channel is used (channelMode). */
+let channel = null;
+/** What runs between two starts of the server that the app asked for (restartServer). @type {(() => Promise<void>) | null} */
+let betweenStarts = null;
 /** The server is being stopped to start it again on the other Engine: the copy of the source, or the built-in one. */
 let changingEngine = false;
 
@@ -594,7 +609,6 @@ function openOutside(/** @type {string} */ url) {
   if (/^https?:/u.test(url)) void shell.openExternal(url);
 }
 
-/** Runs an action now when the server is ready, or once it is (it is starting or restarting). */
 function whenServerReady(/** @type {() => void} */ action) {
   if (serverReady) action();
   else waitingForServer.add(action);
@@ -605,7 +619,6 @@ function openWindow() {
   whenServerReady(showWindow);
 }
 
-/** The tray's Open in browser: the server's address, the one the window loads, in the system browser. */
 function openInBrowser() {
   whenServerReady(() => openOutside(connection.origin));
 }
@@ -642,6 +655,13 @@ function createWindow() {
   });
   // The client asks for the focus when its notification is clicked (preload.cjs).
   window.webContents.ipc.on("bring-forward", showWindow);
+  // And here for a No to its first question.
+  window.webContents.ipc.on("quit", () => app.quit());
+  // And here for the app's icon: what it is, and first another one when the page names it.
+  window.webContents.ipc.handle("icon", (_event, /** @type {unknown} */ name) => {
+    if (name !== undefined) chooseIcon(name);
+    return { icons: [DEFAULT_ICON, ...iconChoices], current: settings.icon ?? DEFAULT_ICON };
+  });
   // The app has one window: links that would open another go to the system browser.
   window.webContents.setWindowOpenHandler(({ url }) => {
     openOutside(url);
@@ -685,10 +705,42 @@ function createWindow() {
   void window.loadURL(windowOrigin);
 }
 
-/** Windows takes a window's icon from the program and macOS from the app bundle; Linux needs it on the window. */
+/**
+ * The window's icon on Windows and Linux. Windows takes the default one from the program and macOS both from the app;
+ * Linux needs it on the window.
+ */
 function windowIcon() {
-  if (process.platform !== "linux") return {};
-  return { icon: nativeImage.createFromPath(join(icons, "icon.png")).resize({ width: 512, quality: "best" }) };
+  if (process.platform === "darwin" || (process.platform === "win32" && !settings.icon)) return {};
+  return { icon: iconPicture() };
+}
+
+/** The app's icon as the person has it. */
+function iconPicture() {
+  if (settings.icon) return nativeImage.createFromPath(join(choicesFolder, `${settings.icon}.png`));
+  return nativeImage.createFromPath(join(icons, "icon.png")).resize({ width: 512, quality: "best" });
+}
+
+/** Takes the icon that the window's page names, when the app has it, and saves it for the next start. */
+function chooseIcon(/** @type {unknown} */ name) {
+  const before = settings.icon;
+  const icon = name === DEFAULT_ICON ? undefined : iconChoices.find((choice) => choice === name);
+  if (icon === before || (!icon && name !== DEFAULT_ICON)) return;
+  settings.icon = icon;
+  // One that could not be saved would be gone at the next start.
+  if (saveSettings()) settings.icon = before;
+  else showIcon();
+}
+
+/** Shows the app's icon where it can change while the app runs; the macOS menu bar keeps the logo. */
+function showIcon() {
+  if (process.platform === "darwin") {
+    // Null gives the Dock the app bundle's own icon again.
+    const file = settings.icon ? join(choicesFolder, `${settings.icon}.png`) : null;
+    app.dock?.setIcon(/** @type {string} */ (file));
+    return;
+  }
+  for (const open of BrowserWindow.getAllWindows()) open.setIcon(iconPicture());
+  tray?.setImage(trayIcon());
 }
 
 /**
@@ -697,7 +749,7 @@ function windowIcon() {
  */
 function trayIcon() {
   const macos = process.platform === "darwin";
-  const source = nativeImage.createFromPath(join(icons, macos ? "menu-bar.png" : "icon.png"));
+  const source = macos ? nativeImage.createFromPath(join(icons, "menu-bar.png")) : iconPicture();
   // In points: macOS's menu bar icons are about 18 high and Windows's notification area icons 16. Linux sends the
   // largest copy and the panel scales it.
   const size = macos ? 18 : process.platform === "win32" ? 16 : 24;
@@ -760,13 +812,13 @@ function updateTrayMenu() {
   tray?.setContextMenu(trayMenu);
 }
 
-/**
- * The tray menu's entries for updates: the new version once there is one, the check and its switch.
- * @returns {Electron.MenuItemConstructorOptions[]}
- */
+/** @returns {Electron.MenuItemConstructorOptions[]} */
 function updateItems() {
   const version = updating ?? newVersion;
   return [
+    ...(settings.channel
+      ? [{ id: "channel", label: t("desktop.tray.channel", { label: settings.channel.label }), enabled: false }]
+      : []),
     ...(version
       ? [
           {
@@ -816,7 +868,6 @@ function changeSetting(key, on) {
   return !error;
 }
 
-/** Saves the hardware acceleration switch and offers the restart it needs. */
 async function changeHardwareAcceleration(/** @type {boolean} */ on) {
   // Not saved, or back to what this run started with: there is nothing to restart for.
   if (!changeSetting("hardwareAcceleration", on) || on === hardwareAcceleration) return;
@@ -833,9 +884,8 @@ async function changeHardwareAcceleration(/** @type {boolean} */ on) {
 }
 
 /**
- * Starts the app again through the same graceful stop as Quit. The new copy starts once this process has exited, and this
- * process exits only after its server has (superviseServer), so the new copy finds the server's port and data folder
- * free.
+ * Starts the app again through the same graceful stop as Quit. The new copy starts once this process has exited, which
+ * it does only after its server has (superviseServer), so the server's port and data folder are free by then.
  */
 function restart() {
   const appImage = appImageFile();
@@ -940,7 +990,10 @@ async function superviseServer() {
     // the server is detached: Node puts any other child in a job object that ends it at once when this process ends,
     // which drops its pending saves. Its process.ppid still names this process, which in-app restarts need.
     // Null for the built-in Engine.
-    const copy = source?.toStart() ?? null;
+    // A release channel's copy, else source mode's, which are never both on (README, "Release channels").
+    const fromChannel = channel?.toStart() ?? null;
+    const copy = fromChannel ?? source?.toStart() ?? null;
+    const runner = fromChannel ? channel : source;
     const child = fork(copy?.entry ?? serverEntry, [], {
       cwd: dataDir ?? root,
       execPath: copy?.program ?? process.execPath,
@@ -951,9 +1004,9 @@ async function superviseServer() {
         ELECTRON_RUN_AS_NODE: "1",
         MARINARA_STOP_WITH_PARENT: "true",
         // Where the copy of the source is that this server runs from. Undefined, the server does not get it.
-        MARINARA_SOURCE_COPY: copy?.folder,
+        MARINARA_SOURCE_COPY: runner === source ? copy?.folder : undefined,
         // And where it is when source mode is on but the built-in Engine runs: Professor Mari repairs a change there.
-        MARINARA_IDLE_SOURCE_COPY: source?.idleCopy() ?? undefined,
+        MARINARA_IDLE_SOURCE_COPY: runner === source ? (source?.idleCopy() ?? undefined) : undefined,
       },
       stdio: dataDir ? ["ignore", "pipe", "pipe", "ipc"] : ["ignore", "inherit", "inherit", "ipc"],
       detached: process.platform === "win32",
@@ -968,7 +1021,7 @@ async function superviseServer() {
     server = child;
     serverReady = false;
     opened = null;
-    if (copy) source?.watch(() => serverReady || server !== child, askServerToStop);
+    if (copy) runner?.watch(() => serverReady || server !== child, askServerToStop);
     blocked = false;
     child.on("message", (/** @type {{ type?: unknown, blocked?: unknown, folders?: any } | null} */ message) => {
       if (message?.type === "marinara:request" || message?.type === "marinara:said")
@@ -982,7 +1035,7 @@ async function superviseServer() {
       if (move?.placed && !newFolderWorks(move, blocked)) return askServerToStop();
       // A copy that cannot open the data does not work, so the built-in Engine takes over (stoppedEarly).
       if (copy && blocked) {
-        source?.cannotOpenData();
+        runner?.cannotOpenData();
         return askServerToStop();
       }
       serverReady = true;
@@ -1013,8 +1066,15 @@ async function superviseServer() {
     server = null;
     serverReady = false;
     if (quitting) {
-      await source?.stop(STOP_TIMEOUT_MS);
+      await Promise.all([source?.stop(STOP_TIMEOUT_MS), channel?.stop(STOP_TIMEOUT_MS)]);
       return app.exit(lastCode);
+    }
+    // What a restart of the Engine asked to do between two starts runs first, so a move that came at the same time does
+    // not lose it.
+    if (betweenStarts) {
+      const between = betweenStarts;
+      betweenStarts = null;
+      await between().catch((error) => process.stderr.write(`\n  [WARN] Before the next start: ${error}\n\n`));
     }
     if (move) {
       if (move.placed) goBack(move);
@@ -1027,7 +1087,7 @@ async function superviseServer() {
       if (await installNow(installing, saved)) return;
       continue;
     }
-    if (changingEngine || (copy && source?.stoppedEarly(wasReady, lastCode, lastSaid))) continue;
+    if (changingEngine || (copy && runner?.stoppedEarly(wasReady, lastCode, lastSaid))) continue;
     if (lastCode === RESTART_EXIT_CODE || restartAfterOutOfMemory(lastCode, startedAt)) continue;
     return fail(
       t(ready ? "desktop.start.serverStopped" : "desktop.start.serverStoppedEarly", {
@@ -1096,6 +1156,7 @@ async function answerServer(child, message) {
     const { createServerRequests } = await import("./source-requests.mjs");
     serverRequests ??= createServerRequests({
       sourceMode,
+      channelMode,
       busy: () => updating !== null || moving(),
       isServer: (one) => one === server && !quitting,
       ask: askToAccept,
@@ -1106,23 +1167,82 @@ async function answerServer(child, message) {
   }
 }
 
-/** Stops the server once it is ready, and starts it again. Resolves once the new one is ready. @returns {Promise<void>} */
-const restartServer = () =>
+/**
+ * Stops the server once it is ready, and starts it again. `between` runs while no server runs. Resolves once the new one
+ * is ready. @param {() => Promise<void>} [between] @returns {Promise<void>}
+ */
+const restartServer = (between) =>
   new Promise((done) =>
     whenServerReady(() => {
       changingEngine = true;
+      betweenStarts = between ?? null;
       waitingForServer.add(done);
       askServerToStop();
     }),
   );
 
+// ── Release channels (README, "Release channels") ──
+
+/** Release channels' own code, loaded at the first use. */
+async function channelMode() {
+  const { createChannelMode } = await import("./channel-mode.mjs");
+  return (channel ??= createChannelMode({
+    ...{
+      settings,
+      saveSettings,
+      progressWindow,
+      size,
+      count,
+      logLocation,
+      whenServerReady,
+      restartServer,
+      restartApp: restart,
+    },
+    store: () => readFolders()[1],
+    dataDir: () => dataDir,
+    blocked: () => blocked,
+    async choose({ message, detail, buttons, byItself }) {
+      if (quiet || quitting) return -1;
+      const { response } = await showMessage(
+        // One that comes by itself could take an Enter meant for the page.
+        {
+          type: "question",
+          message,
+          detail,
+          buttons,
+          defaultId: byItself ? buttons.length - 1 : 0,
+          cancelId: buttons.length - 1,
+          noLink: true,
+        },
+        visibleWindow(),
+      );
+      return quitting ? -1 : response;
+    },
+    tell(message, detail) {
+      process.stdout.write(`  [channel] ${message}. ${detail}\n`);
+      if (!quiet) showOnceReady("warning", message, detail);
+    },
+  }));
+}
+
 /** Downloads, checks and builds the copy of the source, then runs the Engine from it. */
-export const turnOnSourceMode = async () => (await sourceMode()).turnOn();
+export const turnOnSourceMode = async () => {
+  // As in Settings: a chosen release channel and source mode never run together.
+  // A channel that still runs after a switch for later counts too: channel mode is loaded then.
+  const refused = settings.channel || channel ? (await channelMode()).sourceModeRefused() : null;
+  if (refused) {
+    void showMessage(
+      { type: "warning", message: refused, buttons: [t("desktop.button.ok")], noLink: true },
+      visibleWindow(),
+    );
+    return /** @type {const} */ ({ outcome: "refused" });
+  }
+  return (await sourceMode()).turnOn();
+};
 /** The next start of the server is the built-in Engine again. The copy stays. Returns the error when that was not saved. */
 export const turnOffSourceMode = async () => (await sourceMode()).turnOff();
 /** Builds the copy again after a change in it, then runs the Engine from it. */
 export const rebuildSourceCopy = async () => (await sourceMode()).rebuild();
-/** Whether source mode is there, on and running, and how its copy is. */
 export const sourceModeState = async () => (await sourceMode()).state();
 
 /** Quit: closes the window and stops the server. The app exits once the server has (superviseServer). */
@@ -1672,6 +1792,8 @@ function placeRefusalText(refusal) {
       return t("desktop.move.inProgram", { folder: refusal.folder, program: refusal.program });
     case "in-downloads":
       return t("desktop.move.inDownloads", { folder: refusal.folder, downloads: refusal.downloads });
+    case "in-copies":
+      return t("desktop.move.inCopies", { folder: refusal.folder, copies: refusal.copies });
     case "unreadable":
       return t("desktop.move.cannotRead", { folder: refusal.folder, detail: refusal.detail });
     case "unwritable":
@@ -1710,6 +1832,7 @@ const checkPlace = (picked, from) =>
     programFolder,
     downloads: downloadsFolder(),
     env: process.env,
+    copies: ["source", "channels"].map((name) => join(app.getPath("userData"), name)),
   });
 
 /** The window, when it is on the screen: a message box belongs to it then. */
@@ -1997,9 +2120,9 @@ async function settleOldFolder({ folder: old, newest }, inUse) {
           t("desktop.oldFolder.usesNew", { folder: inUse }),
           t("desktop.oldFolder.found", { folder: old, size: size(found.bytes), files: count(found.files) }),
           ...(toldNewer ? [t("desktop.oldFolder.hasNewer")] : []),
-          ...(lstatSync(old).isSymbolicLink() ? [t("desktop.oldFolder.isLink", { folder: realpathSync(old) })] : []),
+          ...(lstatSync(old).isSymbolicLink() ? [t("desktop.oldFolder.linkOnly", { folder: realpathSync(old) })] : []),
         ].join("\n"),
-        buttons: [t("desktop.button.yes"), t("desktop.button.no")],
+        buttons: [t("desktop.oldFolder.remove"), t("desktop.oldFolder.keep")],
         defaultId: 1,
         cancelId: 1,
         noLink: true,
@@ -2237,7 +2360,11 @@ async function checkForUpdates(/** @type {boolean} */ asked) {
   if (quitting) return;
   updateTrayMenu();
   if (!answer) return askAboutUpdate(inWords);
-  if (inWords) void showMessage({ ...answer, buttons: [t("desktop.button.ok")], noLink: true }, visibleWindow());
+  // With the app up to date, a channel's branch can have a newer commit, and the channel answers in words for both.
+  const channelAnswers = !!settings.channel && answer.type === "info";
+  if (inWords && !channelAnswers)
+    void showMessage({ ...answer, buttons: [t("desktop.button.ok")], noLink: true }, visibleWindow());
+  if (settings.channel) void (await channelMode()).check(inWords && channelAnswers);
 }
 
 /** The sentence for what stopped a check or an update. The details go to the log. @param {unknown} error */
@@ -2506,6 +2633,7 @@ function addWindowSecret() {
 }
 
 async function start() {
+  if (settings.icon) showIcon();
   if (sourceModeTo !== null && !["on", "off"].includes(sourceModeTo)) return refuse(t("desktop.source.flagOnOrOff"));
   if (!existsSync(serverEntry) || !existsSync(clientEntry)) {
     return fail(t(app.isPackaged ? "desktop.start.filesMissing" : "desktop.start.notBuilt", { folder: root }));
@@ -2544,6 +2672,9 @@ async function start() {
     }
   }
   if (settings.sourceMode) await sourceMode();
+  // The chosen channel's copy is made before the Engine first starts, and without a channel its copies go.
+  if (app.isPackaged && (settings.channel || existsSync(join(app.getPath("userData"), "channels"))))
+    await (await channelMode()).prepare();
   if (sourceModeTo === "on") whenServerReady(() => void turnOnSourceMode());
   void superviseServer();
 }

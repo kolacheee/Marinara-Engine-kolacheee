@@ -3,7 +3,7 @@
 // carries that over when the party leaves and comes back.
 import { z } from "zod";
 import type { GameDungeonMap, GameDungeonWalk } from "./dungeon-map.js";
-import { promptSafeText } from "../../schemas/ruleset.schema.js";
+import { promptSafeText } from "../../schemas/prompt-safe-text.js";
 
 export const WORLD_MAP_DOORS_MAX = 24;
 export const WORLD_MAP_TRAPS_MAX = 32;
