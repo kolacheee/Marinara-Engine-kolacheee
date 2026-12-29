@@ -25,10 +25,10 @@ All of these live in **Illustrator settings** and apply to the current chat only
 
 - **Selfie model**: the image connection that draws the picture. The default is **Images default**: your default Images model from **Connections → Jobs**. With no default Images model it reads **None (no default Images model)**.
 - **Prompt model**: the text model that writes the picture description. The default is **Agent default**: the Illustrator's own model, otherwise your Agents model, otherwise the chat's model.
-- **Image style**: a saved set of art-style words, such as "anime". The default is the default style from Style Profiles in Advanced settings. See [Image style Profiles](../media/style-profiles.md).
+- **Image style**: a saved set of art-style words, such as "anime". The default is the default style from **Settings → Images & Video → Style Profiles**. See [Image style Profiles](../media/style-profiles.md).
 - **Images per generation**: how many variants to make for each illustration or selfie.
 - **Resolution**: the image size. It shows once selfies have an image model. The default is 896x1152.
-- **Send avatar references**: sends the avatar or sprite of whoever is in the selfie as a reference picture, your persona's too. Off by default. It works only if the image service accepts reference pictures.
+- **Send avatar references**: sends the avatar or sprite of whoever is in the selfie as a reference picture, your persona's too. Off by default. It works only if the image service accepts reference pictures. A [character sheet](../characters/sprites.md#character-sheet) with **Use as reference for illustrations** on goes in place of the avatar, and also when this setting is off.
 - **Attach card appearance**: adds the **Appearance** text of each character or persona in the selfie to the prompt. Off by default.
 
 **Resolution** options: 512x512, 512x768, 768x768, 768x1024, 896x1152 and 1024x1024. 896x1152 is a tall portrait that suits most selfies.

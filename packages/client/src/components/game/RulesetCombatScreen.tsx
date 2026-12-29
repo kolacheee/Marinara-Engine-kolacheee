@@ -104,7 +104,7 @@ export function RulesetCombatScreen({
   // Before the first turn the player sets their own down, and nobody acts until they begin.
   const deploy = !end && onDeploy ? view.deploy : undefined;
   const [deployPick, setDeployPick] = useState<string | null>(null);
-  // A tap that sets nobody down says why (a bad tap did nothing at all).
+  // A tap that sets nobody down says why.
   const [deployNote, setDeployNote] = useState(false);
   const placingId = deploy ? (deploy.ids.find((id) => id === deployPick) ?? deploy.ids[0]) : undefined;
   const placing = useMemo(

@@ -51,6 +51,7 @@ import { VisionDecisionHint } from "./VisionDecisionHint";
 import { useDecisionReadsPictures } from "../../hooks/use-decision-model";
 import { GenerationStylePicker, useGenerationStyle } from "../image-settings/GenerationStylePicker";
 import { Slider } from "./Slider";
+import { translate } from "../../localization/i18n";
 
 // Types
 
@@ -193,7 +194,7 @@ type SpriteFrameAdjustmentKey = keyof SpriteFrameAdjustments;
 
 class SpritePromptReviewCancelledError extends Error {
   constructor() {
-    super("Sprite generation cancelled");
+    super(translate("ui.ui.spritegenerationmodal.spriteGenerationCancelled"));
     this.name = "SpritePromptReviewCancelledError";
   }
 }
@@ -204,7 +205,7 @@ function isSpritePromptReviewCancelled(error: unknown): error is SpritePromptRev
 
 class SpriteGenerationAbortedError extends Error {
   constructor() {
-    super("Sprite generation cancelled");
+    super(translate("ui.ui.spritegenerationmodal.spriteGenerationCancelled"));
     this.name = "SpriteGenerationAbortedError";
   }
 }
@@ -413,12 +414,12 @@ const SLICE_GRID_CONTROLS: Array<{
   /** Zero is in the middle (min = -max): the track fills from there. */
   centered?: boolean;
 }> = [
-  { key: "marginX", label: "Side margin", min: 0, max: 18, step: 0.1 },
-  { key: "marginY", label: "Top/bottom margin", min: 0, max: 18, step: 0.1 },
-  { key: "gapX", label: "Column gap", min: 0, max: 24, step: 0.1 },
-  { key: "gapY", label: "Row gap", min: 0, max: 24, step: 0.1 },
-  { key: "offsetX", label: "Nudge X", min: -12, max: 12, step: 0.1, centered: true },
-  { key: "offsetY", label: "Nudge Y", min: -12, max: 12, step: 0.1, centered: true },
+  { key: "marginX", label: "ui.ui.spritegenerationmodal.sideMargin", min: 0, max: 18, step: 0.1 },
+  { key: "marginY", label: "ui.ui.spritegenerationmodal.topBottomMargin", min: 0, max: 18, step: 0.1 },
+  { key: "gapX", label: "ui.ui.spritegenerationmodal.columnGap", min: 0, max: 24, step: 0.1 },
+  { key: "gapY", label: "ui.ui.spritegenerationmodal.rowGap", min: 0, max: 24, step: 0.1 },
+  { key: "offsetX", label: "ui.ui.spritegenerationmodal.nudgeX", min: -12, max: 12, step: 0.1, centered: true },
+  { key: "offsetY", label: "ui.ui.spritegenerationmodal.nudgeY", min: -12, max: 12, step: 0.1, centered: true },
 ];
 
 const SLICE_EDGE_CONTROLS: Array<{
@@ -428,20 +429,20 @@ const SLICE_EDGE_CONTROLS: Array<{
   max: number;
   step: number;
 }> = [
-  { key: "cropTop", label: "Crop top", min: 0, max: 40, step: 0.5 },
-  { key: "cropBottom", label: "Crop bottom", min: 0, max: 40, step: 0.5 },
-  { key: "cropLeft", label: "Crop left", min: 0, max: 40, step: 0.5 },
-  { key: "cropRight", label: "Crop right", min: 0, max: 40, step: 0.5 },
+  { key: "cropTop", label: "ui.ui.spritegenerationmodal.cropTop", min: 0, max: 40, step: 0.5 },
+  { key: "cropBottom", label: "ui.ui.spritegenerationmodal.cropBottom", min: 0, max: 40, step: 0.5 },
+  { key: "cropLeft", label: "ui.ui.spritegenerationmodal.cropLeft", min: 0, max: 40, step: 0.5 },
+  { key: "cropRight", label: "ui.ui.spritegenerationmodal.cropRight", min: 0, max: 40, step: 0.5 },
 ];
 
 const SPRITE_FRAME_CONTROLS: Array<{
   key: SpriteFrameAdjustmentKey;
   label: string;
 }> = [
-  { key: "top", label: "Top" },
-  { key: "bottom", label: "Bottom" },
-  { key: "left", label: "Left" },
-  { key: "right", label: "Right" },
+  { key: "top", label: "settings.notifications.position.top" },
+  { key: "bottom", label: "ui.ui.spriteframeeditor.bottom" },
+  { key: "left", label: "settings.appearance.sidebarSideLeft" },
+  { key: "right", label: "settings.appearance.sidebarSideRight" },
 ];
 
 const SPRITE_FRAME_MAX_PAIR_CROP = 90;
@@ -481,7 +482,7 @@ function getGenerationErrorMessage(err: unknown): string {
   ) {
     return (err as { message: string }).message;
   }
-  return "Image generation failed";
+  return translate("ui.game.gamesurfacecomponent.imageGenerationFailed");
 }
 
 function isAbortError(err: unknown): boolean {
@@ -523,8 +524,8 @@ async function postSpriteGenerationRequest<T>(
       }
       throw new SpriteGenerationRequestTimeoutError(
         timeoutMs > SPRITE_GENERATION_REQUEST_TIMEOUT_MS
-          ? "Animated expression generation timed out. The video provider may still be busy; try again with fewer expressions or a faster video connection."
-          : "Sprite generation timed out after about 5 minutes. The image provider may still be busy; try again or use a faster image connection.",
+          ? translate("ui.ui.spritegenerationmodal.animatedTimedOut")
+          : translate("ui.ui.spritegenerationmodal.generationTimedOut"),
       );
     }
     throw err;
@@ -726,7 +727,7 @@ export function SpriteGenerationModal({
       .sort((a, b) => Number(isDefaultGenerationConnection(b)) - Number(isDefaultGenerationConnection(a)));
   }, [connectionsList]);
   const spriteGenerationUnavailable = spriteCapabilities?.spriteGenerationAvailable === false;
-  const spriteGenerationReason = spriteCapabilities?.reason ?? "Sprite generation is unavailable on this platform.";
+  const spriteGenerationReason = spriteCapabilities?.reason ?? localizeUi("ui.cards.sprites.generationUnavailable");
   const existingPortraitSprites = useMemo(() => {
     const seen = new Set<string>();
     return existingExpressionSprites.flatMap((sprite) => {
@@ -872,7 +873,6 @@ export function SpriteGenerationModal({
     };
   }, [characterSheetDataUrl, characterSheetReferenceOn, characterSheetUrl, localizeUi]);
 
-  // Auto-select first image connection
   const defaultImageConnectionId = imageConnections.find(isDefaultGenerationConnection)?.id ?? null;
   const defaultVideoConnectionId = videoConnections.find(isDefaultGenerationConnection)?.id ?? null;
   const effectiveConnectionId = animatedExpressionMode
@@ -906,6 +906,11 @@ export function SpriteGenerationModal({
         .filter((reference): reference is { url: string; role: PickedImageReference["role"] } => !!reference.url),
     [characterSheetDataUrl, referenceRowLimit, references],
   );
+  /** The sheet shows the looks, so with it among the sent pictures the appearance may stay empty (#11975). */
+  const sheetSent =
+    characterSheetReferenceOn &&
+    !!characterSheetDataUrl &&
+    sentReferences.some((reference) => reference.url === characterSheetDataUrl);
   const effectiveReferenceImages = useMemo(() => sentReferences.map((reference) => reference.url), [sentReferences]);
   const effectiveReferenceRoles = useMemo(() => sentReferences.map((reference) => reference.role), [sentReferences]);
 
@@ -1340,6 +1345,7 @@ export function SpriteGenerationModal({
     (expressions: string[], grid: SpriteGrid, matchedFullBodyMode: boolean, neutralFullBodyReference?: string) => ({
       connectionId: effectiveConnectionId,
       appearance,
+      ...(sheetSent ? { characterSheetReference: true } : {}),
       referenceImages: effectiveReferenceImages.length > 0 ? effectiveReferenceImages : undefined,
       referenceRoles: effectiveReferenceImages.length > 0 ? effectiveReferenceRoles : undefined,
       expressions,
@@ -1363,6 +1369,7 @@ export function SpriteGenerationModal({
     [
       generationStyle.style.sentId,
       appearance,
+      sheetSent,
       effectiveConnectionId,
       effectiveReferenceImages,
       effectiveReferenceRoles,
@@ -1385,7 +1392,7 @@ export function SpriteGenerationModal({
       neutralFullBodyReference?: string,
       reviewedPrompts?: ImagePromptOverride[],
     ): Promise<GenerateSheetResult> => {
-      if (!effectiveConnectionId) throw new Error("Image generation connection is required");
+      if (!effectiveConnectionId) throw new Error(localizeUi("ui.ui.spritegenerationmodal.imageConnectionRequired"));
       const signal = generationControllerRef.current?.signal;
       if (signal?.aborted) throw new SpriteGenerationAbortedError();
 
@@ -1427,18 +1434,19 @@ export function SpriteGenerationModal({
 
       return postSpriteGenerationRequest<GenerateSheetResult>("/sprites/generate-sheet", payload, signal);
     },
-    [effectiveConnectionId, openPromptReview, reviewImagePromptsBeforeSend, sheetRequestBody],
+    [effectiveConnectionId, openPromptReview, reviewImagePromptsBeforeSend, sheetRequestBody, localizeUi],
   );
 
   const requestGeneratedAnimatedExpressions = useCallback(
     async (expressions: string[]): Promise<GenerateSheetResult> => {
-      if (!effectiveConnectionId) throw new Error("Video generation connection is required");
+      if (!effectiveConnectionId) throw new Error(localizeUi("ui.ui.spritegenerationmodal.videoConnectionRequired"));
       const signal = generationControllerRef.current?.signal;
       if (signal?.aborted) throw new SpriteGenerationAbortedError();
 
       const payload = {
         connectionId: effectiveConnectionId,
         appearance,
+        ...(sheetSent ? { characterSheetReference: true } : {}),
         referenceImages: effectiveReferenceImages.length > 0 ? effectiveReferenceImages : undefined,
         expressions,
         nativeTransparentPng,
@@ -1484,12 +1492,14 @@ export function SpriteGenerationModal({
     },
     [
       appearance,
+      sheetSent,
       effectiveConnectionId,
       effectiveReferenceImages,
       nativeTransparentPng,
       noBackground,
       openPromptReview,
       reviewImagePromptsBeforeSend,
+      localizeUi,
     ],
   );
 
@@ -1505,7 +1515,7 @@ export function SpriteGenerationModal({
     ) => {
       const matched = neutralFullBodyReference !== undefined;
       const grid = matched ? getMatchedFullBodyBatchGrid(batchExpressions.length) : generationGrid;
-      let lastError = "Image generation failed";
+      let lastError = localizeUi("ui.game.gamesurfacecomponent.imageGenerationFailed");
 
       for (let attempt = 0; attempt < 2; attempt += 1) {
         if (generationControllerRef.current?.signal.aborted) throw new SpriteGenerationAbortedError();
@@ -1537,13 +1547,13 @@ export function SpriteGenerationModal({
             throw new Error(result.failedExpressions.map((entry) => `${entry.expression}: ${entry.error}`).join("; "));
           }
           if (result.cells.length < batchExpressions.length) {
-            throw new Error("The provider returned fewer sprites than requested");
+            throw new Error(localizeUi("ui.ui.spritegenerationmodal.theProviderReturnedFewerSpritesThanRequested"));
           }
           return createGeneratedSpritesFromResult(
             result,
             grid,
             matched
-              ? `Sprite ${batchIndex + 1}`
+              ? localizeUi("ui.ui.spritegenerationmodal.spriteNumber", { number: batchIndex + 1 })
               : localizeUi("ui.spriteGeneration.batch.pictureLabel", { number: batchIndex + 1 }),
           );
         } catch (err) {
@@ -1563,7 +1573,7 @@ export function SpriteGenerationModal({
   );
 
   const generateNeutralFullBodyCandidate = useCallback(async () => {
-    let lastError = "Image generation failed";
+    let lastError = localizeUi("ui.game.gamesurfacecomponent.imageGenerationFailed");
     const grid = { cols: 1, rows: 1 };
 
     for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -1580,9 +1590,13 @@ export function SpriteGenerationModal({
           throw new Error(result.failedExpressions.map((entry) => `${entry.expression}: ${entry.error}`).join("; "));
         }
         if (result.cells.length < 1) {
-          throw new Error("The provider did not return the neutral full-body sprite");
+          throw new Error(localizeUi("ui.ui.spritegenerationmodal.neutralMissing"));
         }
-        return createGeneratedSpritesFromResult(result, grid, "Neutral full-body");
+        return createGeneratedSpritesFromResult(
+          result,
+          grid,
+          localizeUi("ui.ui.spritegenerationmodal.neutralFullBody"),
+        );
       } catch (err) {
         if (
           isSpritePromptReviewCancelled(err) ||
@@ -1721,7 +1735,7 @@ export function SpriteGenerationModal({
         const generated = createGeneratedSpritesFromResult(
           result,
           { cols: 1, rows: result.cells.length },
-          "Animated expressions",
+          localizeUi("ui.ui.spritegenerationmodal.animatedExpressions"),
         );
 
         setGeneratedSheet(null);
@@ -1732,7 +1746,7 @@ export function SpriteGenerationModal({
 
         if (result.failedExpressions?.length) {
           const names = result.failedExpressions.map((f) => f.expression).join(", ");
-          setError(`Some animated expressions failed to generate: ${names}. You can save the successful GIFs.`);
+          setError(localizeUi("ui.ui.spritegenerationmodal.animatedPartlyFailed", { names }));
         } else {
           setError(null);
         }
@@ -1743,7 +1757,7 @@ export function SpriteGenerationModal({
         const generated = await generateNeutralFullBodyCandidate();
         if (controller.signal.aborted) throw new SpriteGenerationAbortedError();
         const candidate = generated.cells[0];
-        if (!candidate) throw new Error("The provider did not return the neutral full-body sprite");
+        if (!candidate) throw new Error(localizeUi("ui.ui.spritegenerationmodal.neutralMissing"));
         setNeutralFullBodyCandidate(candidate);
         setGeneratedSheet(generated.sheet?.dataUrl ?? null);
         setGeneratedSheets(generated.sheet ? [generated.sheet] : []);
@@ -1793,7 +1807,11 @@ export function SpriteGenerationModal({
 
       const result = await requestGeneratedSheet(cappedSelectedExpressions, generationGrid, false);
       if (controller.signal.aborted) throw new SpriteGenerationAbortedError();
-      const generated = createGeneratedSpritesFromResult(result, generationGrid, "Generated sheet");
+      const generated = createGeneratedSpritesFromResult(
+        result,
+        generationGrid,
+        localizeUi("ui.ui.spritegenerationmodal.generatedSheet"),
+      );
 
       setGeneratedSheet(generated.sheet?.dataUrl ?? null);
       setGeneratedSheets(generated.sheet ? [generated.sheet] : []);
@@ -1806,8 +1824,8 @@ export function SpriteGenerationModal({
         const names = result.failedExpressions.map((f) => f.expression).join(", ");
         warnings.push(
           spriteType === "full-body"
-            ? `Some poses failed to generate: ${names}. You can regenerate them individually.`
-            : `Some expressions failed to generate: ${names}. You can regenerate them individually.`,
+            ? localizeUi("ui.ui.spritegenerationmodal.posesPartlyFailed", { names })
+            : localizeUi("ui.ui.spritegenerationmodal.expressionsPartlyFailed", { names }),
         );
       }
       setError(warnings.length > 0 ? warnings.join(" ") : null);
@@ -2081,11 +2099,11 @@ export function SpriteGenerationModal({
       );
       setCleanupApplied(true);
     } catch (err: any) {
-      setError(err?.message || "Failed to apply background cleanup");
+      setError(err?.message || localizeUi("ui.ui.spritegenerationmodal.failedToApplyBackgroundCleanup"));
     } finally {
       setCleanupApplying(false);
     }
-  }, [cells, noBackground, performCleanup]);
+  }, [cells, noBackground, performCleanup, localizeUi]);
 
   const handleUseOriginal = useCallback(() => {
     setCells((prev) => prev.map((cell) => ({ ...cell, dataUrl: cell.rawDataUrl })));
@@ -2149,11 +2167,11 @@ export function SpriteGenerationModal({
       );
       handleCloseCellFrame();
     } catch (err: any) {
-      setError(err?.message || "Failed to frame sprite");
+      setError(err?.message || localizeUi("ui.ui.spriteframeeditor.failedToFrameSprite"));
     } finally {
       setFrameApplying(false);
     }
-  }, [activeFrameCell, activeFrameIndex, frameAdjustments, handleCloseCellFrame]);
+  }, [activeFrameCell, activeFrameIndex, frameAdjustments, handleCloseCellFrame, localizeUi]);
 
   const handleSliceAdjustmentChange = useCallback((key: NumericSliceAdjustmentKey, value: number) => {
     setSliceAdjustments((prev) => ({ ...prev, [key]: value }));
@@ -2184,7 +2202,8 @@ export function SpriteGenerationModal({
         const promise = new Promise<HTMLImageElement>((resolve, reject) => {
           const image = new Image();
           image.onload = () => resolve(image);
-          image.onerror = () => reject(new Error("Generated sheet could not be loaded"));
+          image.onerror = () =>
+            reject(new Error(localizeUi("ui.ui.spritegenerationmodal.generatedSheetCouldNotBeLoaded")));
           image.src = src;
         });
         imageCache.set(src, promise);
@@ -2230,7 +2249,7 @@ export function SpriteGenerationModal({
           const cellWidth = ex - sx;
           const cellHeight = ey - sy;
           if (cellWidth <= 0 || cellHeight <= 0) {
-            throw new Error("Slice settings leave no usable cell area");
+            throw new Error(localizeUi("ui.ui.spritegenerationmodal.sliceSettingsLeaveNoUsableCellArea"));
           }
 
           sx += percentToPixels(cellWidth, sliceAdjustments.cropLeft);
@@ -2245,14 +2264,14 @@ export function SpriteGenerationModal({
           const outputWidth = ex - sx;
           const outputHeight = ey - sy;
           if (outputWidth <= 0 || outputHeight <= 0) {
-            throw new Error("Slice settings leave no usable cell area");
+            throw new Error(localizeUi("ui.ui.spritegenerationmodal.sliceSettingsLeaveNoUsableCellArea"));
           }
 
           const canvas = document.createElement("canvas");
           canvas.width = outputWidth;
           canvas.height = outputHeight;
           const ctx = canvas.getContext("2d");
-          if (!ctx) throw new Error("Canvas is unavailable");
+          if (!ctx) throw new Error(localizeUi("ui.ui.canvasUnavailable"));
           ctx.drawImage(image, sx, sy, outputWidth, outputHeight, 0, 0, outputWidth, outputHeight);
           const dataUrl = canvas.toDataURL("image/png");
 
@@ -2277,7 +2296,7 @@ export function SpriteGenerationModal({
           }));
           reappliedCleanup = true;
         } catch (cleanupError: any) {
-          setError(cleanupError?.message || "Slices were adjusted, but background cleanup could not be reapplied");
+          setError(cleanupError?.message || localizeUi("ui.ui.spritegenerationmodal.cleanupNotReapplied"));
         }
       }
 
@@ -2287,7 +2306,7 @@ export function SpriteGenerationModal({
       setFrameAdjustments(DEFAULT_SPRITE_FRAME_ADJUSTMENTS);
       setFramePreviewUrl(null);
     } catch (err: any) {
-      setError(err?.message || "Failed to adjust sprite slices");
+      setError(err?.message || localizeUi("ui.ui.spritegenerationmodal.failedToAdjustSpriteSlices"));
     } finally {
       setSliceApplying(false);
     }
@@ -2300,6 +2319,7 @@ export function SpriteGenerationModal({
     performCleanup,
     singleImageMode,
     sliceAdjustments,
+    localizeUi,
   ]);
 
   const handleCellToggle = useCallback((idx: number) => {
@@ -2325,7 +2345,7 @@ export function SpriteGenerationModal({
       return { cell, expression };
     });
     if (saveTargets.some(({ expression }) => !expression || expression === "full_")) {
-      setError("Each selected sprite needs a valid expression label before saving.");
+      setError(localizeUi("ui.ui.spritegenerationmodal.labelNeeded"));
       return;
     }
     const counts = new Map<string, number>();
@@ -2337,9 +2357,11 @@ export function SpriteGenerationModal({
       .map(([expression]) => expression);
     if (duplicateExpressions.length > 0) {
       setError(
-        `Each selected sprite needs a unique expression label. Duplicate: ${duplicateExpressions
-          .map((expression) => expression.replace(/^full_/, "").replace(/_/g, " "))
-          .join(", ")}.`,
+        localizeUi("ui.ui.spritegenerationmodal.labelsNotUnique", {
+          names: duplicateExpressions
+            .map((expression) => expression.replace(/^full_/, "").replace(/_/g, " "))
+            .join(", "),
+        }),
       );
       return;
     }
@@ -2386,13 +2408,20 @@ export function SpriteGenerationModal({
           }),
         );
         setError(
-          `Saved ${saved.length} sprite${saved.length === 1 ? "" : "s"}, failed ${failed.length}: ${failed
-            .slice(0, 3)
-            .map(({ target, result }) => {
-              const message = result.reason instanceof Error ? result.reason.message : "Save failed";
-              return `${target.expression.replace(/^full_/, "").replace(/_/g, " ")} (${message})`;
-            })
-            .join("; ")}${failed.length > 3 ? "; ..." : ""}`,
+          localizeUi("ui.ui.spritegenerationmodal.savedPartly", {
+            count: saved.length,
+            failed: failed.length,
+            details: `${failed
+              .slice(0, 3)
+              .map(({ target, result }) => {
+                const message =
+                  result.reason instanceof Error
+                    ? result.reason.message
+                    : localizeUi("ui.ui.spritegenerationmodal.saveFailed");
+                return `${target.expression.replace(/^full_/, "").replace(/_/g, " ")} (${message})`;
+              })
+              .join("; ")}${failed.length > 3 ? "; ..." : ""}`,
+          }),
         );
         return;
       }
@@ -2408,11 +2437,11 @@ export function SpriteGenerationModal({
       setGenerationProgress(null);
       handleCloseCellFrame();
     } catch (err: any) {
-      setError(err?.message || "Failed to save sprites");
+      setError(err?.message || localizeUi("ui.ui.spritegenerationmodal.failedToSaveSprites"));
     } finally {
       setSaving(false);
     }
-  }, [cells, entityId, handleCloseCellFrame, onSpritesGenerated, onClose, spriteType]);
+  }, [cells, entityId, handleCloseCellFrame, onSpritesGenerated, onClose, spriteType, localizeUi]);
 
   const handleReset = useCallback(() => {
     // A failed picture's review still loading is dropped with the run it belongs to.
@@ -2462,7 +2491,7 @@ export function SpriteGenerationModal({
             generationUnavailable ||
             !effectiveConnectionId ||
             cappedSelectedExpressions.length === 0 ||
-            !appearance.trim() ||
+            (!appearance.trim() && !sheetSent) ||
             characterSheetLoading
           }
           title={generationUnavailable ? generationUnavailableReason : undefined}
@@ -2710,7 +2739,6 @@ export function SpriteGenerationModal({
               </label>
             )}
 
-            {/* Generation Connection */}
             <div>
               <label className="mb-1.5 block text-xs font-medium text-[var(--foreground)]">
                 {animatedExpressionMode
@@ -2751,6 +2779,11 @@ export function SpriteGenerationModal({
                 onAdd={openChooser}
                 modelName={referenceModelName}
               />
+              {sheetSent && (
+                <p className="text-[0.625rem] leading-relaxed text-[var(--muted-foreground)] max-sm:text-[13px]">
+                  {localizeUi("ui.characterSheetReference.appearanceOptional")}
+                </p>
+              )}
               {characterSheetLoading && (
                 <p className="flex items-center gap-1.5 text-[0.625rem] text-[var(--muted-foreground)] max-sm:text-[13px]">
                   <Loader2 size={12} className="shrink-0 animate-spin" aria-hidden />
@@ -2764,7 +2797,6 @@ export function SpriteGenerationModal({
               )}
             </div>
 
-            {/* Appearance Description */}
             <div>
               <label className="mb-1.5 block text-xs font-medium text-[var(--foreground)]">
                 {localizeUi("ui.ui.spritegenerationmodal.appearanceDescription")}
@@ -2868,7 +2900,6 @@ export function SpriteGenerationModal({
                   </div>
                 )}
 
-                {/* Expression Selection */}
                 <div>
                   <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                     <label className="block text-xs font-medium text-[var(--foreground)]">
@@ -3264,7 +3295,7 @@ export function SpriteGenerationModal({
                       key={key}
                       className="flex items-center gap-2 text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)]"
                     >
-                      <span className="w-28 shrink-0 text-[var(--foreground)]">{label}</span>
+                      <span className="w-28 shrink-0 text-[var(--foreground)]">{localizeUi(label)}</span>
                       <Slider
                         min={min}
                         max={max}
@@ -3283,7 +3314,7 @@ export function SpriteGenerationModal({
                       key={key}
                       className="flex items-center gap-2 text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)]"
                     >
-                      <span className="w-28 shrink-0 text-[var(--foreground)]">{label}</span>
+                      <span className="w-28 shrink-0 text-[var(--foreground)]">{localizeUi(label)}</span>
                       <Slider
                         min={min}
                         max={max}
@@ -3458,7 +3489,7 @@ export function SpriteGenerationModal({
                       <div className="grid gap-2 sm:grid-cols-2">
                         {SPRITE_FRAME_CONTROLS.map(({ key, label }) => (
                           <label key={key} className="flex items-center gap-2 text-[0.6875rem] max-sm:text-[13px]">
-                            <span className="w-12 shrink-0 text-[var(--foreground)]">{label}</span>
+                            <span className="w-12 shrink-0 text-[var(--foreground)]">{localizeUi(label)}</span>
                             <Slider
                               min={0}
                               max={80}
@@ -3530,7 +3561,6 @@ export function SpriteGenerationModal({
                         cell.selected ? "border-[var(--primary)] shadow-md" : "border-[var(--border)] opacity-50",
                       )}
                     >
-                      {/* Image */}
                       <button onClick={() => handleCellToggle(i)} className="block w-full">
                         <div className="aspect-square bg-[var(--secondary)]">
                           <img src={cell.dataUrl} alt={cell.expression} className="h-full w-full object-contain" />
@@ -3562,7 +3592,6 @@ export function SpriteGenerationModal({
                         {cell.selected ? <Check size={12} /> : <X size={12} />}
                       </div>
 
-                      {/* Expression label */}
                       <div className="space-y-1.5 p-1.5">
                         {/* One field: type a name, or pick a listed expression (a dropdown beside it showed the
                             same name twice, "Neutral" and "neutral"). */}

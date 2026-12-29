@@ -31,7 +31,9 @@ import {
 } from "@marinara-engine/shared";
 import { useTranslation } from "react-i18next";
 import {
+  RANGE_PULSE_CLASS,
   TACTICAL_BOARD_KEYFRAMES,
+  WATER_SHIMMER_CLASS,
   TERRAIN_PALETTES,
   TILE_ALPHA,
   TILE_TEXTURES,
@@ -249,8 +251,8 @@ export function RulesetCombatBoard({
       behavior: scrollBehavior(),
     });
   }, [scrolls, actor?.x, actor?.y]);
-  // Setting the party down, the room opens on the squares they may stand on (a 40 by 26 board opened at its top, the party's rows off below it): once, at the
-  // middle of them, and the player scrolls from there.
+  // While the party is set down, a board that scrolls opens on the squares they may stand on, which can be far
+  // down it: once, at the middle of them, and the player scrolls from there.
   const placed = useRef(false);
   useEffect(() => {
     if (!placing?.size) {
@@ -280,9 +282,8 @@ export function RulesetCombatBoard({
       top: box.scrollTop + at.top - frame.top - (box.clientHeight - at.height) / 2,
     });
   }, [scrolls, placing]);
-  // Opponents past the room's edge on a board that scrolls (on a phone nothing
-  // said where the rest of the fight was): a mark on that edge counts them, and takes the room to
-  // the nearest.
+  // Opponents past the room's edge on a board that scrolls: a mark on that edge counts them, and takes the
+  // room to the nearest.
   const foes = useMemo(
     () =>
       view.combatants.flatMap((one) =>
@@ -298,8 +299,8 @@ export function RulesetCombatBoard({
     up: [],
     down: [],
   });
-  // The part of the room that is actually on screen, where the marks sit (a "▶19" stood at the middle of the whole room, 311px above the window, when the room ran past
-  // what its column and the window show). Measured against the box the marks are laid out in.
+  // The part of the room that is actually on screen, where the marks sit: the room can run past what its
+  // column and the window show. Measured against the box the marks are laid out in.
   const stage = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
   useEffect(() => {
@@ -412,8 +413,7 @@ export function RulesetCombatBoard({
 
   // Opening a step that is finished ON THE BOARD (walking, aiming) takes the keyboard to the board,
   // onto the square of whoever is up. The button that opened the step has just been unmounted, so
-  // without this the focus falls to the page and neither the arrows nor Escape reach anything,
-  // which is exactly what a player who clicked the option with a mouse and then pressed Escape got.
+  // without this the focus falls to the page and neither the arrows nor Escape reach anything.
   const boardStage = step?.stage === "move" || step?.stage === "aim" || step?.stage === "carry" ? step.stage : null;
   const boardStepOption = boardStage ? step?.option.id : undefined;
   useEffect(() => {
@@ -595,7 +595,7 @@ export function RulesetCombatBoard({
     );
   }, [units]);
   // Board art (1.333): the pack the board names, else its environment's, and the props pack. Without
-  // one, every square is drawn as before.
+  // one, every square is drawn in its terrain's texture and colour.
   const boardArt = useBoardArt(grid.pack, grid.scene ?? grid.environment ?? environment);
   const cellArt = useMemo(
     () =>
@@ -758,6 +758,8 @@ export function RulesetCombatBoard({
   );
   const readingKey = reading ? rulesetCellKey(reading) : undefined;
   const readingHint = readingKey === undefined ? undefined : sentences.get(readingKey);
+  // What the strip under the board says: the square being read, or, failing that, the one line a
+  // fight nobody can reach has to say out loud.
   const said =
     readingHint ??
     (held?.cells?.length
@@ -919,7 +921,7 @@ export function RulesetCombatBoard({
                     }
                     // Hover reads a square for a mouse or a pen only. A phone fires the mouse's enter as
                     // part of a tap, and a page that changes under that enter has its tap taken for a
-                    // hover (Safari drops the click), which is how the first tap on a square did nothing.
+                    // hover: Safari drops the click.
                     onPointerEnter={(event) => {
                       if (event.pointerType !== "touch") setReading({ x: cell.x, y: cell.y });
                     }}
@@ -982,12 +984,11 @@ export function RulesetCombatBoard({
                     )}
                     {cell.terrain === "water" && !art?.ground && !view3d && (
                       <span
-                        className="pointer-events-none absolute inset-0"
+                        className={cn("pointer-events-none absolute inset-0", WATER_SHIMMER_CLASS)}
                         style={{
                           background:
                             "linear-gradient(115deg, transparent 30%, rgba(125,211,252,0.35) 50%, transparent 70%)",
                           backgroundSize: "200% 200%",
-                          animation: "tc-shimmer 3.5s linear infinite",
                         }}
                       />
                     )}
@@ -1018,20 +1019,23 @@ export function RulesetCombatBoard({
                     )}
                     {placing?.has(key) && (
                       <span
-                        className="pointer-events-none absolute inset-0 bg-emerald-400/50 ring-2 ring-inset ring-emerald-100/90"
-                        style={{ animation: "tc-move-range 1.5s ease-in-out infinite" }}
+                        className={cn(
+                          "pointer-events-none absolute inset-0 bg-emerald-400/50 ring-2 ring-inset ring-emerald-100/90",
+                          RANGE_PULSE_CLASS,
+                        )}
                       />
                     )}
                     {cell.reach && art?.reach && (
                       <span
-                        className="pointer-events-none absolute inset-0"
-                        style={{ ...boardSliceStyle(art.reach), animation: "tc-move-range 1.5s ease-in-out infinite" }}
+                        className={cn("pointer-events-none absolute inset-0", RANGE_PULSE_CLASS)}
+                        style={boardSliceStyle(art.reach)}
                       />
                     )}
                     {cell.reach && (
                       <span
                         className={cn(
                           "pointer-events-none absolute inset-0 ring-1 ring-inset",
+                          RANGE_PULSE_CLASS,
                           provokes
                             ? "bg-amber-400/35 ring-amber-300/70"
                             : cn(
@@ -1039,7 +1043,6 @@ export function RulesetCombatBoard({
                                 "ring-sky-300/70",
                               ),
                         )}
-                        style={{ animation: "tc-move-range 1.5s ease-in-out infinite" }}
                       />
                     )}
                     {/* The walk itself, over the highlight: every cell it passes through, drawn as it
@@ -1383,33 +1386,30 @@ export function RulesetCombatBoard({
                       )}
                       {/* What they are doing (a letter each, three at most) and a ring for a spell they hold
                       together, down the right side. The square's own sentence names them in full. */}
-                      {!combatant.defeated && (stances.length > 0 || combatant.concentrating) && (
-                        <div className="absolute -right-1.5 top-1/2 flex -translate-y-1/2 flex-col gap-px">
-                          {combatant.concentrating && (
-                            <span className="flex h-3 w-3 items-center justify-center rounded-full border border-sky-300 bg-sky-500/80 text-[0.45rem] font-black leading-none text-white">
-                              {t("game.combat.ruleset.board.concentratingBadge")}
-                            </span>
-                          )}
-                          {stances.slice(0, 3).map((stance) => (
-                            <span
-                              key={stance.id}
-                              title={stance.label}
-                              className="flex h-3 w-3 items-center justify-center rounded-full border border-emerald-200 bg-emerald-600/85 text-[0.45rem] font-black uppercase leading-none text-white"
-                            >
-                              {stance.label.charAt(0)}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                      {/* The health bar sits ON the token rather than under it: a bar below the circle
-                      is taller than the square it belongs to, and on a small board it laps over the
-                      combatant in the next row. */}
-                      {ai && (
-                        <span className="absolute -right-1.5 -top-1.5 rounded-[4px] bg-[#9dbdff] px-[3px] text-[0.45rem] font-black leading-tight text-[#140e1c]">
-                          {t("game.combat.ruleset.screen.aiTag")}
-                        </span>
-                      )}
-                      {/* What is on them, by icon where the art pack has one and by the first letters of its
+                    {!combatant.defeated && (stances.length > 0 || combatant.concentrating) && (
+                      <div className="absolute -right-1.5 top-1/2 flex -translate-y-1/2 flex-col gap-px">
+                        {combatant.concentrating && (
+                          <span className="flex h-3 w-3 items-center justify-center rounded-full border border-sky-300 bg-sky-500/80 text-[0.45rem] font-black leading-none text-white">
+                            {t("game.combat.ruleset.board.concentratingBadge")}
+                          </span>
+                        )}
+                        {stances.slice(0, 3).map((stance) => (
+                          <span
+                            key={stance.id}
+                            title={stance.label}
+                            className="flex h-3 w-3 items-center justify-center rounded-full border border-emerald-200 bg-emerald-600/85 text-[0.45rem] font-black uppercase leading-none text-white"
+                          >
+                            {stance.label.charAt(0)}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {ai && (
+                      <span className="absolute -right-1.5 -top-1.5 rounded-[4px] bg-[#9dbdff] px-[3px] text-[0.45rem] font-black leading-tight text-[#140e1c]">
+                        {t("game.combat.ruleset.screen.aiTag")}
+                      </span>
+                    )}
+                    {/* What is on them, by icon where the art pack has one and by the first letters of its
                       name where it does not: one letter is too many conditions' (Shielded, Stunned). */}
                       {marked.length > 0 && !combatant.defeated && (
                         <span className="absolute -left-1.5 -top-1.5 flex items-center gap-px">

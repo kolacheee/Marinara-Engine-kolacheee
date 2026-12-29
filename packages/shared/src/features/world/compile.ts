@@ -1925,7 +1925,7 @@ export function compileWorld({
           (a, b) => Math.abs((a.rank ?? 0) - asked) - Math.abs((b.rank ?? 0) - asked) || off(a) - off(b),
         )[0]!;
 
-  // Generator 2: sites out of the settlements, after everything else, so the rest is made as before.
+  // Generator 2: sites out of the settlements, after everything else, so they change nothing else.
   // Never in a strict world, which holds the brief's places and nothing invented beside them.
   if (generatorVersion >= 2 && !strict)
     places.push(...compileSites(seed, kit, places, kindOf, width, height, settlementsDepth));

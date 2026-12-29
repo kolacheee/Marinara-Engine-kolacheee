@@ -7,6 +7,7 @@ import {
   discardImportedLorebookImages,
 } from "../lorebook/lorebook-images.js";
 import {
+  encodePersonaCreate,
   parseChatImageGenerationRecord,
   normalizeGalleryDescription,
   type ChatImageGenerationRecord,
@@ -68,7 +69,6 @@ import { openMediaStore } from "../../platform/media-store.js";
 import { extensionFromImageMime, isAllowedImageBuffer, resolveInside } from "../../utils/security.js";
 import { logger } from "../../lib/logger.js";
 import { removeUnattachedAvatarFile } from "../image/avatar-file-lifecycle.js";
-import { encodePersonaCreate } from "../personas/persona-projector.js";
 import { parseStoredGenerationParameters } from "../../routes/generate/generate-route-utils.js";
 
 function resolveNativeSelectiveLogic(value: unknown): "and" | "and_all" | "or" | "not" | "not_all" {
@@ -770,6 +770,7 @@ async function importPersona(data: unknown, db: DB, tagging?: ImportTagging) {
     ...(d.avatarCrop === undefined ? {} : { avatarCrop: d.avatarCrop }),
     ...(d.trackerCardColors === undefined ? {} : { trackerCardColors: d.trackerCardColors }),
     ...(d.personaStats === undefined ? {} : { personaStats: d.personaStats }),
+    ...(d.trackerCustomFieldDefaults === undefined ? {} : { trackerCustomFieldDefaults: d.trackerCustomFieldDefaults }),
     ...(tagging
       ? { tags: withImportTags(Array.isArray(d.tags) ? d.tags : parseTagList(d.tags), tagging.source, tagging.options) }
       : d.tags === undefined
@@ -1087,7 +1088,6 @@ async function importPreset(data: unknown, db: DB, tagging?: ImportTagging) {
   }
   const p = d.preset;
 
-  // Create the base preset
   const newPreset = await storage.create(
     {
       name: String(p.name ?? "Imported Preset"),

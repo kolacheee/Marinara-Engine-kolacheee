@@ -123,6 +123,8 @@ To keep the effects, turn **Reduce ambient effects** off in **Settings → Appea
 
 If your Linux desktop shows no icon, start the app again to bring the window back. To quit, press <kbd>Ctrl</kbd>+<kbd>Q</kbd>.
 
+To give the app a different icon, use [**App icon**](../appearance/appearance-settings.md#app-icon) in **Settings → Appearance → Theme**. The icon in the macOS menu bar stays the same.
+
 The menu and the app's own messages use the language you choose in **Settings → General → App behavior → Language**.
 
 ## Update the app
@@ -135,6 +137,31 @@ The app looks for a new version when it starts. If you leave it running, **Check
 To stop the automatic checks, turn off **Check for updates automatically** in the menu of the tray icon. The app then looks only when you choose **Check for updates now**.
 
 The `.deb` install cannot replace itself, and neither can an AppImage in a folder it cannot write to. The app then offers **Open the download page**. Download the new version, quit Marinara and install it over the one you have.
+
+## Switch to a pre-release channel
+
+The app comes with **Latest Stable**, the newest release. You can switch it to a pre-release branch, such as **Staging/UAT** or **ui/kolacheee**, to try new features before they are released. Pre-release builds may be unfinished.
+
+1. Open **Settings → Advanced → Updates** and find **Release channel**.
+2. Pick a channel. The line below it says what that channel is.
+3. Click **Switch channel**, then **Accept** in the app's question.
+4. Click **Restart now**, or **Later** to switch the next time you start the app.
+
+The first start on a new channel takes ten minutes or more. The app downloads the branch from GitHub, checks every file, then installs and builds it in a window that shows the progress. After that, Marinara starts on that channel, and the menu of the tray icon shows **Channel:** followed by its name.
+
+When a channel saves your data in a newer storage format than your data has, the app first copies your data into the `storage-backups` folder inside your data folder and tells you where. Older versions cannot open data in a newer format, so keep that copy until you are sure you want to stay.
+
+### Update a pre-release channel
+
+Each time the app starts, it checks whether the channel's branch has a newer version and asks before it updates. It checks the channel only once the app itself is up to date. Click **Update** to build the new version while Marinara keeps running. Marinara restarts once it is built. With **Later**, the app asks again for the next newer version, or when you choose **Check for updates now** in the menu of the tray icon.
+
+### Go back to Latest Stable
+
+Pick **Latest Stable** under **Release channel**, click **Switch channel**, then restart the app. The app deletes the channel's files at the next start.
+
+If the channel already saved your data in a newer storage format, the app refuses to switch back, because Latest Stable cannot open that data. Stay on the channel until Latest Stable has caught up, or restore the copy in `storage-backups`.
+
+If a channel's build fails or does not start, Marinara runs Latest Stable for that start, tells you why, and tries again the next time it starts. The channel and [source mode](#let-professor-mari-change-marinaras-own-code) cannot be on at the same time: switching to a channel turns source mode off.
 
 ## Find your data and settings
 
@@ -162,9 +189,9 @@ You can move your data, for example to a second drive.
 1. Choose **Move data folder…** in the menu of the tray icon.
 2. Choose an empty folder, or a drive or a folder with other files in it. For those, the app offers to make a new folder named `Marinara Engine Data` there. Click **Make the folder**.
 3. Check both folders, then click **Move**. Marinara stops, which interrupts any reply it is writing. The app copies your data, checks the copy and starts again on the new folder.
-4. The app asks **Do you want to remove the old folder?** Click **No** to keep it. You can delete it yourself later.
+4. The app asks **Do you want to remove the old folder?** Click **Keep old folder** to keep it. You can delete it yourself later.
 
-> **Warning:** **Yes** deletes the old folder and everything in it.
+> **Warning:** **Remove old folder** deletes that folder and everything in it.
 
 If the move fails or you cancel it, the app keeps using the old folder.
 
@@ -267,7 +294,7 @@ The copy stays on the disk with its changes, and the app uses it again when you 
 - **Speech-to-text**, the microphone button in chat inputs, does not work in the app's window. Choose **Open in browser** in the menu of the tray icon and dictate there, in a browser that supports it, such as Chrome or Safari. On a Mac, the app cannot use the microphone at all.
 - **Spell-check** on Windows and Linux follows your system's language and works without an internet connection in English, French, German, Hindi, Korean, Polish, Portuguese, Russian and Spanish. For any other language, there is no spell-check on Linux, and Windows uses its own if it has that language installed. macOS uses its own spell-checker.
 - **Right-click** an underlined word to pick a suggestion or choose **Add to dictionary**. On macOS and Windows, **Add to dictionary** also puts the word in the system's dictionary, which other programs use. In any text field, a right-click offers **Cut**, **Copy** and **Paste**.
-- **Updates** come from the app itself. **Settings** has no **Release channel** and no **Apply update**.
+- **Updates** come from the app itself. **Settings** has **Release channel** but no **Apply update**. See [Switch to a pre-release channel](#switch-to-a-pre-release-channel).
 
 ## Uninstall the app
 

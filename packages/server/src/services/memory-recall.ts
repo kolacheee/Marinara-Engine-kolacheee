@@ -2,14 +2,17 @@
 // Chunks conversation messages into groups, embeds them, and provides
 // semantic recall: given a query, find the most relevant past
 // conversation fragments from specified chats.
+import { isNarratorMessage, NARRATOR_SPEAKER_NAME } from "@marinara-engine/shared";
 import { z } from "zod";
 import { eq, desc, and, gt, inArray, isNotNull, isNull, lt } from "../db/file-query.js";
 import type { DB } from "../db/connection.js";
 import { chats, messages, memoryChunks } from "../db/schema/index.js";
 import { newId, now } from "../utils/id-generator.js";
+import { shortVector } from "../utils/short-vector.js";
 import { localEmbed } from "../platform/local-models/local-embedder.js";
 import { isEmbeddingVector } from "./llm/embedding-vector.js";
 import { logger } from "../lib/logger.js";
+import type { PackedVector } from "../utils/packed-vector.js";
 import { parseRoleplayUserCommands } from "./generation/roleplay-commands.js";
 import { isLiteBuild } from "../config/runtime-config.js";
 const isLite = isLiteBuild();
@@ -94,13 +97,13 @@ function cosineSimilarity(a: ArrayLike<number>, b: ArrayLike<number>): number {
   return denom === 0 ? 0 : dot / denom;
 }
 
-function parseStoredEmbedding(value: string | Float64Array | null): number[] | Float64Array | null {
+function parseStoredEmbedding(value: string | PackedVector | null): number[] | PackedVector | null {
   if (!value) return null;
-  // The store holds memory_chunks embeddings as packed Float64Arrays (#5592); projected selects hand the vector back directly, so recall skips
+  // The store holds memory_chunks embeddings as packed vectors (#5592); projected selects hand the vector back directly, so recall skips
   // the per-chunk JSON.parse entirely. The string branch remains for values
   // the store declined to pack (non-canonical text) and for callers that pass
   // freshly serialized embeddings.
-  if (value instanceof Float64Array) return value;
+  if (typeof value !== "string") return value;
   try {
     const parsed = JSON.parse(value);
     return Array.isArray(parsed) && parsed.every((item) => typeof item === "number" && Number.isFinite(item))
@@ -169,18 +172,25 @@ export interface RecallMemoriesOptions extends MemoryRecallEmbeddingOptions {
   sentMessages?: { chatId: string; times: readonly string[] };
 }
 
+/** First message at or after a timestamp, or strictly after it for an inclusive end. */
+function messageBoundary(sortedTimes: readonly string[], time: string, after = false): number {
+  let low = 0;
+  let high = sortedTimes.length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    const value = sortedTimes[middle]!;
+    if (value < time || (after && value === time)) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
 /** Whether a chunk spanning `firstMessageAt`..`lastMessageAt` covers a message created at one of `sortedTimes`. */
 export function chunkCoversSentMessage(
   chunk: { firstMessageAt: string; lastMessageAt: string },
   sortedTimes: readonly string[],
 ): boolean {
-  let low = 0;
-  let high = sortedTimes.length;
-  while (low < high) {
-    const middle = (low + high) >>> 1;
-    if (sortedTimes[middle]! < chunk.firstMessageAt) low = middle + 1;
-    else high = middle;
-  }
+  const low = messageBoundary(sortedTimes, chunk.firstMessageAt);
   return low < sortedTimes.length && sortedTimes[low]! <= chunk.lastMessageAt;
 }
 
@@ -353,17 +363,15 @@ async function pruneStaleNativeMemoryChunks(
 
   if (chunks.length === 0) return;
 
-  const messageTimes = currentMessages.map((message) => message.createdAt);
-  const messageTimeSet = new Set(messageTimes);
+  // The store orders strings by locale. Use the same lexical order here as the timestamp comparisons below.
+  const messageTimes = currentMessages.map((message) => message.createdAt).sort();
   let invalidateFrom: string | null = null;
 
   for (const chunk of chunks) {
-    const hasAnchors = messageTimeSet.has(chunk.firstMessageAt) && messageTimeSet.has(chunk.lastMessageAt);
-    const spanMessageCount = hasAnchors
-      ? messageTimes.filter((createdAt) => createdAt >= chunk.firstMessageAt && createdAt <= chunk.lastMessageAt).length
-      : 0;
-
-    if (!hasAnchors || (chunk.messageCount > 0 && spanMessageCount !== chunk.messageCount)) {
+    const start = messageBoundary(messageTimes, chunk.firstMessageAt);
+    const end = messageBoundary(messageTimes, chunk.lastMessageAt, true);
+    const hasAnchors = messageTimes[start] === chunk.firstMessageAt && messageTimes[end - 1] === chunk.lastMessageAt;
+    if (!hasAnchors || (chunk.messageCount > 0 && end - start !== chunk.messageCount)) {
       invalidateFrom = chunk.firstMessageAt;
       break;
     }
@@ -449,7 +457,7 @@ async function embedPendingChunks(
     for (let i = 0; i < pending.length; i++) {
       await tx
         .update(memoryChunks)
-        .set({ embedding: JSON.stringify(embeddings[i]!), embeddingSpaceId })
+        .set({ embedding: JSON.stringify(shortVector(embeddings[i]!)), embeddingSpaceId })
         .where(eq(memoryChunks.id, pending[i]!.id));
     }
   });
@@ -541,6 +549,11 @@ async function lastChunkedMessageAt(db: DB, chatId: string): Promise<string | nu
   return last?.lastMessageAt ?? null;
 }
 
+/** What a chunk's line is made from. */
+function chunkSource(message: { role: string; characterId: string | null; content: string; extra: string }): string {
+  return JSON.stringify([message.content, isNarratorMessage(message) ? null : message.characterId]);
+}
+
 /** Chunk and embed the chat's next un-chunked messages, at most CHUNKS_PER_PASS chunks of them. */
 async function chunkAndEmbedPass(
   db: DB,
@@ -578,12 +591,13 @@ async function chunkAndEmbedPass(
       role: messages.role,
       characterId: messages.characterId,
       content: messages.content,
+      extra: messages.extra,
       createdAt: messages.createdAt,
     })
     .from(messages)
     .where(eq(messages.chatId, chatId))
     .orderBy(messages.createdAt);
-  const contentAtStart = new Map(allMessages.map((message) => [message.id, message.content]));
+  const sourceAtStart = new Map(allMessages.map((message) => [message.id, chunkSource(message)]));
   const [chat] = await db.select({ mode: chats.mode }).from(chats).where(eq(chats.id, chatId)).limit(1);
   if (chat?.mode === "roleplay") {
     for (const message of allMessages) {
@@ -625,10 +639,8 @@ async function chunkAndEmbedPass(
     }
   }
 
-  // Find the last chunk for this chat to know where to start
   const after = replaceExisting ? null : await lastChunkedMessageAt(db, chatId);
 
-  // Get eligible messages that haven't been chunked yet.
   const unchunked = after ? eligibleMessages.filter((message) => message.createdAt > after) : eligibleMessages;
 
   if (unchunked.length < CHUNK_SIZE) {
@@ -644,7 +656,6 @@ async function chunkAndEmbedPass(
     return "done";
   } // not enough to form a chunk yet
 
-  // Group into chunks of CHUNK_SIZE
   const chunksToCreate: Array<{
     content: string;
     messageCount: number;
@@ -665,8 +676,8 @@ async function chunkAndEmbedPass(
       const name =
         m.role === "user"
           ? nameMap.userName
-          : m.role === "narrator" || m.role === "system"
-            ? "Narrator"
+          : m.role === "system" || isNarratorMessage(m)
+            ? NARRATOR_SPEAKER_NAME
             : chat?.mode === "game"
               ? // (a game's replies are saved under a companion's id, though the Game Master wrote them)
                 "Game Master"
@@ -685,7 +696,6 @@ async function chunkAndEmbedPass(
   const embeddableChunks = splitMemoryChunksForEmbedding(chunksToCreate);
   if (embeddableChunks.length === 0) return "done";
 
-  // Embed all chunks using local model
   const texts = embeddableChunks.map((c) => c.content);
   const embeddings = await embedMemoryRecallTexts(texts, { ...options, inputType: "document" });
   if (
@@ -733,7 +743,7 @@ async function chunkAndEmbedPass(
       id: newId(),
       chatId,
       content: chunk.content,
-      embedding: JSON.stringify(embeddings[i]!),
+      embedding: JSON.stringify(shortVector(embeddings[i]!)),
       embeddingSpaceId,
       messageCount: chunk.messageCount,
       firstMessageAt: chunk.firstMessageAt,
@@ -745,20 +755,27 @@ async function chunkAndEmbedPass(
   if (options.signal?.aborted) throw options.signal.reason ?? new DOMException("Embedding was aborted", "AbortError");
   const savedCount = await db.transaction(async (tx) => {
     if (options.signal?.aborted) throw options.signal.reason ?? new DOMException("Embedding was aborted", "AbortError");
-    // A message can be edited, swiped or deleted while the embedder works. Storage then drops the saved chunks from that
-    // message on, and new ones must not leave a gap behind them. Of these chunks, only those before it still hold.
+    // A message can be edited, swiped, given another speaker or deleted while the embedder works. Storage then drops
+    // the saved chunks from that message on, and new ones must not leave a gap behind them. Of these chunks, only
+    // those before it still hold.
     if (!replaceExisting && (await lastChunkedMessageAt(tx, chatId)) !== after) return 0;
-    const currentContent = new Map(
+    const currentSource = new Map(
       (
         await tx
-          .select({ id: messages.id, content: messages.content })
+          .select({
+            id: messages.id,
+            role: messages.role,
+            characterId: messages.characterId,
+            content: messages.content,
+            extra: messages.extra,
+          })
           .from(messages)
           .where(eq(messages.chatId, chatId))
-      ).map((message) => [message.id, message.content]),
+      ).map((message) => [message.id, chunkSource(message)]),
     );
     const changed = unchunked
       .slice(0, passCount)
-      .find((message) => currentContent.get(message.id) !== contentAtStart.get(message.id));
+      .find((message) => currentSource.get(message.id) !== sourceAtStart.get(message.id));
     const current = changed ? rows.filter((row) => row.lastMessageAt < changed.createdAt) : rows;
     if (replaceExisting) {
       await tx.delete(memoryChunks).where(and(eq(memoryChunks.chatId, chatId), isNull(memoryChunks.sourceChatId)));
@@ -890,7 +907,6 @@ export async function recallMemories(
   let dimensionMismatchLogged = false;
   let sourceMismatchLogged = false;
 
-  // Score each chunk by cosine similarity
   const scored = chunks
     .map((chunk): RecalledMemory | null => {
       if (chunk.embeddingSpaceId !== embeddingSpaceId) {

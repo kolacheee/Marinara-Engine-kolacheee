@@ -128,8 +128,6 @@ import {
   shouldAppendMariArrival,
   summarizeDeleteReview,
   withoutProfessorMariContextFacet,
-  reviewRecordKeys,
-  withoutReviewedResults,
   resolveProfessorMariPresentationState,
   countBlockingReviews,
 } from "../../packages/client/src/lib/professor-mari-presentation.js";
@@ -141,17 +139,9 @@ import {
   computeFieldChanges,
   fieldChangeStyle,
   replyFixChat,
-  reviewRowFact,
   trackListChange,
   trackProseChange,
 } from "../../packages/client/src/lib/mari-edit-diff.js";
-import { replyCheckupRow } from "../../packages/client/src/lib/reply-checkup.js";
-import {
-  getMariAppearancePack,
-  isMariPackUnlocked,
-  playHoursFromMs,
-  resolveMariAppearancePack,
-} from "../../packages/client/src/lib/mari-work-animations.js";
 import {
   groupRunPhases,
   pastTenseStepTitle,
@@ -162,8 +152,6 @@ import {
   collectMariReferencedResources,
   findMariSettingReferences,
   isWorkspaceTraceItem,
-  firstSentence,
-  mariReferenceFact,
   mariReferenceTarget,
   selectMariReplyLinks,
 } from "../../packages/client/src/lib/mari-referenced-resources.js";
@@ -197,14 +185,11 @@ import {
 } from "../../packages/client/src/lib/command-icons.js";
 import {
   buildMariArrival,
-  chooseMariThread,
   isMariReplyFailure,
   mariCardIntent,
   mariFallbackFocus,
   mariFixRowId,
   mariPullAbout,
-  mariThreadContextFor,
-  readMariThread,
   type MariArrivalData,
 } from "../../packages/client/src/lib/mari-arrival.js";
 import {
@@ -1065,15 +1050,42 @@ assert.equal(
   const control = SETTINGS_SEARCHABLE_CONTROLS.find((entry) => entry.id === "hide-chat-help-button");
   assert.ok(control, "hide-chat-help-button exists");
   const translated = (key: string, fallback: string) =>
-    key === control.labelKey ? "Ocultar boton de ayuda" : key === control.descriptionKey ? "Quita la ayuda." : fallback;
+    key === control.labelKey ? "Boton de ayuda" : key === control.descriptionKey ? "Explica el chat." : fallback;
+  // Unlike staging, a language pack here has the new names under the switches' old keys.
+  const localizeWord = (text: string) => text;
   const ids = (query: string) =>
-    searchSettings(query, (text) => text, translated).flatMap((result) =>
+    searchSettings(query, localizeWord, translated).flatMap((result) =>
       result.type === "control" ? [result.control.id] : [],
     );
-  assert.ok(ids("ocultar boton").includes(control.id), "search matches the translated label");
-  assert.ok(ids("quita la").includes(control.id), "search matches the translated description");
-  assert.ok(ids("hide chat help").includes(control.id), "search still matches the English label");
+  assert.ok(ids("boton de ayuda").includes(control.id), "search matches the translated label");
+  assert.ok(ids("explica el").includes(control.id), "search matches the translated description");
+  assert.ok(ids("chat help").includes(control.id), "search still matches the English label");
   assert.ok(ids("tutorial").includes(control.id), "search still matches aliases");
+  const searchRows = buildOmnibarControlResults({
+    localize: localizeWord,
+    settingsToggleValues: {},
+    setters: { setTheme: () => {}, setUserStatusManual: () => {} },
+    t: translated as never,
+    theme: "dark",
+    userStatus: "active",
+  });
+  for (const [oldName, id] of [
+    ["hide chat help button", "hide-chat-help-button"],
+    ["hide help", "hide-chat-help-button"],
+    ["disable seasonal engine themes", "disable-seasonal-themes"],
+    ["disable seasonal", "disable-seasonal-themes"],
+    ["enable streaming", "enable-streaming"],
+  ] as const) {
+    assert.equal(ids(oldName)[0], id, `Settings finds "${oldName}" first`);
+    const top = searchOmnibar(oldName, {
+      commands: [],
+      chats: [],
+      resources: [],
+      connections: [],
+      controls: searchRows,
+    })[0];
+    assert.equal(top?.id, `settings-control:${id}`, `Search finds "${oldName}" first`);
+  }
 }
 
 assert.equal(inferProfessorMariCommandCenterCapability("make Luna's greeting shorter"), "edit");
@@ -1738,6 +1750,8 @@ assert.ok(!("mariDetailId" in mariSession));
   assert.deepEqual(matchOmnibarCapabilityAgentPackageIds("can Marinara make images?"), ["illustrator"]);
   assert.deepEqual(matchOmnibarCapabilityAgentPackageIds("does it play music"), ["spotify"]);
   assert.deepEqual(matchOmnibarCapabilityAgentPackageIds("world maps"), ["hierarchical-maps"]);
+  assert.deepEqual(matchOmnibarCapabilityAgentPackageIds("can we play Last Card?"), ["uno"], "a two-word name");
+  assert.deepEqual(matchOmnibarCapabilityAgentPackageIds("edit a character card"), [], "half the name is not enough");
   assert.deepEqual(
     matchOmnibarCapabilityAgentPackageIds("music and images"),
     ["spotify", "illustrator"],
@@ -2398,11 +2412,11 @@ assert.ok(!("mariDetailId" in mariSession));
     "slice 72: whole words only",
   );
   const settings = getOmnibarSettingsDestinations();
-  const hideHelp = settings.find((setting) => setting.controlId === "hide-chat-help-button")!;
-  const settingRefs = findMariSettingReferences(`Turn on **${hideHelp.title}**. The language stays.`, settings);
+  const helpButton = settings.find((setting) => setting.controlId === "hide-chat-help-button")!;
+  const settingRefs = findMariSettingReferences(`Turn off **${helpButton.title}**. The language stays.`, settings);
   assert.deepEqual(
     settingRefs.map((ref) => ref.id),
-    [hideHelp.id],
+    [helpButton.id],
     "only a bold exact label is a setting card",
   );
   assert.equal(mariReferenceTarget(settingRefs[0]!, settings)?.kind, "settings", "a setting card opens Settings");
@@ -3034,10 +3048,9 @@ assert.ok(!("mariDetailId" in mariSession));
   const sectionRow = controlResults.find((row) => row.id === "settings-section-detail:application");
   assert.equal(sectionRow?.control, undefined, "a row with no bound controlId still just navigates");
 
-  // These ids delete, spend money, or change security, so the exclusion rule means they must never be in the binding map — they should
+  // These ids spend money or change security, so the exclusion rule means they must never be in the binding map — they should
   // keep navigating to Settings instead of flipping in place.
   const deniedIds = [
-    "confirm-before-delete",
     "debug-mode",
     "include-private-notes-in-exports",
     "include-reasoning-in-exports",
@@ -4076,6 +4089,7 @@ assert.ok(!("mariDetailId" in mariSession));
     ["load history", "settings-control:messages-per-page"],
     ["voice typing", "settings-control:speech-to-text"],
     ["are you sure", "settings-control:confirm-before-delete"],
+    ["remove help", "settings-control:hide-chat-help-button"],
     ["toast position", "settings-control:notification-position"],
     ["rainbow mode", "settings-control:rgb-mode"],
     ["skin", "settings-control:visual-theme"],
@@ -4089,7 +4103,7 @@ assert.ok(!("mariDetailId" in mariSession));
     ["browse agents", "agent-library"],
     ["save backup", "backups"],
   ];
-  assert.equal(phrasePairs.length, 20, "the plan requires 20 phrase -> result pairs");
+  assert.equal(phrasePairs.length, 21, "the plan requires 21 phrase -> result pairs");
   for (const [phrase, expectedId] of phrasePairs) {
     const top = search(phrase).find((result) => result.id !== "ask-professor-mari");
     assert.equal(top?.id, expectedId, `"${phrase}" should surface ${expectedId} first, got ${top?.id}`);

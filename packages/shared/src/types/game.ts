@@ -54,7 +54,7 @@ export type GameSessionStatus = "setup" | "active" | "concluded";
 
 /**
  * Which Game Mode a game is played in, chosen when it is created and fixed for its lifetime.
- * - `classic`: the story-led Game Mode as it always was: narration, the scene map, menu or grid
+ * - `classic`: the story-led Game Mode: narration, the scene map, menu or grid
  *   battles. No setting kit, no generated world, no overworld, towns or dungeon maps.
  * - `overworld`: the Overworld RPG: a setting kit and a generated world walked on an overworld, with
  *   its towns, sites and dungeon maps.
@@ -62,7 +62,7 @@ export type GameSessionStatus = "setup" | "active" | "concluded";
 export type GameStyle = "classic" | "overworld";
 
 /** A game's style. A game made before the choice existed has none stored: it is Overworld when it
- *  has a world and Classic when it has none, so every older game plays exactly as it did. */
+ *  has a world and Classic when it has none. */
 export function gameStyleFromMetadata(metadata: Record<string, unknown> | null | undefined): GameStyle {
   const stored = metadata?.gameStyle;
   if (stored === "classic" || stored === "overworld") return stored;
@@ -306,7 +306,7 @@ export interface GameSetupConfig {
   /** A cruel opponent (a `cruel` temperament) may strike those already down. Absent is
    *  never: off unless the game asks for it. */
   cruelOpponents?: boolean;
-  /** Classic Marinara classes (combat overhaul): party members fight with the class progression kept
+  /** Classic Marinara classes: party members fight with the class progression kept
    *  on their card and opponents by tier and archetype, in Classic fights. Absent is off. */
   marinaraClasses?: boolean;
   /** With `marinaraClasses`, a party member who falls in a fight is gone for good. Absent is off. */
@@ -349,7 +349,7 @@ export interface GameSetupConfig {
   ruleset?: import("../schemas/ruleset.schema.js").RulesetRef;
   /** The setting kit chosen or written for a NEW game: the world's own words and the
    *  kinds of change it allows. The server stores it as `chat.metadata.gameWorldKit`. Absent means
-   *  no kit: the Game Master works from genre, setting and tone alone, as before. */
+   *  no kit: the Game Master works from genre, setting and tone alone. */
   worldKit?: import("../schemas/world-kit.schema.js").WorldKit;
   /** The generated world for a NEW game: its seed, generator version, grounding and
    *  brief, stored as `chat.metadata.gameWorld`. Needs `worldKit`; absent means no world. */
@@ -449,7 +449,7 @@ export function resolveGameImageDynamicPromptEnabled(
   return config.enableSpriteGeneration === true && config.gameImageDynamicPromptEnabled === true;
 }
 
-/** Retain the new prompt choice when an older/imported setup omits it; other undefined fields still clear as before. */
+/** Retain the new prompt choice when an older/imported setup omits it; other undefined fields still clear. */
 export function mergeGameSetupConfigPreservingDynamicPrompt(
   stored: Readonly<Partial<GameSetupConfig>>,
   submitted: Readonly<Partial<GameSetupConfig>>,
@@ -761,15 +761,11 @@ export interface GameDicePoolConsumption {
  */
 export interface GameDicePoolMismatch {
   /**
-   * `slot`: a slot other than the one spent, which covers a skipped slot and a reordered
-   * one alike. `value`: a number other than the one spent. `reuse`: a slot this turn had
-   * already spent.
+   * `slot`: a slot other than the one spent, which covers a skipped slot and a reordered one alike.
+   * `value`: a number other than the one spent. `reuse`: a slot this turn had already spent.
    *
-   * There is deliberately no attribute-order kind. The design re-grades "declaration
-   * before value" as a weak signal with no defensive worth — for a thinking model the DC
-   * is chosen in reasoning tokens long before any attribute is emitted — and the engine's
-   * own record writes `pool=` last, so a positional rule would flag the engine's own
-   * shape on every turn. A signal that fires on the correct answer is noise.
+   * There is no attribute-order kind: the engine's own record writes `pool=` last, so a positional
+   * rule would flag it on every turn.
    */
   kind: "slot" | "value" | "reuse";
   size: GameDicePoolSize;

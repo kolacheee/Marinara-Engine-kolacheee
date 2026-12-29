@@ -489,7 +489,6 @@ function VariableCard({
   touchTools?: boolean;
 }) {
   const { t: localizeUi } = useUiTranslation();
-  // Parse options
   const opts = useMemo<VariableOptionDraft[]>(() => {
     try {
       return typeof variable.options === "string" ? JSON.parse(variable.options) : (variable.options ?? []);
@@ -736,7 +735,6 @@ function VariableCard({
       {/* Expanded content */}
       {isExpanded && (
         <div className="space-y-3 border-t border-[var(--marinara-editor-divider)] px-3 py-3">
-          {/* Variable Name */}
           <div className="space-y-1">
             <label className="text-[0.625rem] font-medium text-[var(--muted-foreground)]">
               {localizeUi("ui.presets.variablecard.variableName")}
@@ -765,7 +763,6 @@ function VariableCard({
             </p>
           </div>
 
-          {/* Question */}
           <div className="space-y-1">
             <label className="text-[0.625rem] font-medium text-[var(--muted-foreground)]">
               {localizeUi("ui.presets.variablecard.questionShownToUser")}
@@ -892,7 +889,6 @@ function VariableCard({
             </div>
           )}
 
-          {/* Presentation */}
           <div className={cn("mari-editor-panel mari-editor-panel--soft space-y-2 p-2.5", isFreeText && "hidden")}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
@@ -904,9 +900,19 @@ function VariableCard({
               <div className="mari-editor-field flex p-0.5">
                 {(
                   [
-                    ["auto", "Auto"],
-                    ["buttons", isMultiSelect ? "Checkboxes" : "Radios"],
-                    ["listbox", isMultiSelect ? "Listbox" : "Dropdown"],
+                    ["auto", localizeUi("ui.presets.variablecard.auto")],
+                    [
+                      "buttons",
+                      isMultiSelect
+                        ? localizeUi("ui.presets.variablecard.checkboxes")
+                        : localizeUi("ui.presets.variablecard.radios"),
+                    ],
+                    [
+                      "listbox",
+                      isMultiSelect
+                        ? localizeUi("ui.presets.variablecard.listbox")
+                        : localizeUi("ui.presets.variablecard.dropdown"),
+                    ],
                   ] as const
                 ).map(([mode, label]) => (
                   <button
@@ -947,7 +953,6 @@ function VariableCard({
             </div>
           </div>
 
-          {/* Options */}
           <div className="space-y-1.5" data-preset-variable-option-root={variable.id}>
             <label className="text-[0.625rem] font-medium text-[var(--muted-foreground)]">
               {localizeUi("ui.presets.variablecard.options_6bf5da9")}
@@ -1106,7 +1111,9 @@ function VariableCard({
               onClick={() => {
                 const newOpt = {
                   id: `opt_${generateClientId()}`,
-                  label: `Option ${String.fromCharCode(65 + currentOpts().length)}`,
+                  label: localizeUi("ui.presets.sectionstab.optionLetter", {
+                    letter: String.fromCharCode(65 + currentOpts().length),
+                  }),
                   value: "",
                 };
                 updateOpts([...currentOpts(), newOpt]);

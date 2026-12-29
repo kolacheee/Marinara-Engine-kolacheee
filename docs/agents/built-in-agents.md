@@ -1,6 +1,6 @@
 # Downloadable Agents Reference
 
-This guide lists the official first-party agents in **Library → Agents**, by the group they appear under in **Chat settings → Agents**. The Library page sorts the same agents into its own sections, such as **Chat games** and **Adventure tools**. Agents do not ship with a fresh install. Their sources and catalog are public in [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents). Each entry says what the agent does, when it runs, where it works and its main settings. To install and turn agents on, read the [Agents overview](agents-overview.md) first. Entries marked **staging only** are available to Engine staging users; stable users see them after the package is promoted.
+This guide lists the official first-party agents in **Library → Agents**, by the group they appear under in **Chat settings → Agents**. The Library page sorts the same agents into its own sections, such as **Chat games** and **Adventure tools**. Agents do not ship with a fresh install. Their sources and catalog are public in [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents). Each entry says what the agent does, when it runs, where it works and its main settings. To install and turn agents on, read the [Agents overview](agents-overview.md) first.
 
 ## How to read this reference
 
@@ -54,16 +54,6 @@ A gacha game built from a world you describe. It has banners you can pull from, 
 - **Key settings**: install it, restart when prompted, then open **Home → Gacha Forge**. Uninstalling removes the tab after a restart.
 - **Full guide**: [Gacha Forge package guide](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/gacha-forge/README.md).
 
-### Modern Life Sim
-
-A life simulation. You live in a small town on a clock, with a job to keep, bills to pay, and energy and hunger to manage. The people around you come from your character cards, and a visual-novel narrator narrates the important scenes.
-
-- **Integration**: App in its own **Life Sim** tab in **Home**.
-- **Where it works**: Home.
-- **Availability**: **Staging only**, requiring Engine **2.4.4+** (below 4.0.0). It is an alpha. If an update changes something an older save depends on, Life Sim tells you when you open that save. You can start a new life or continue at your own risk.
-- **Key settings**: install it, restart when prompted, then open **Home → Life Sim**. It needs a text connection. An image connection is optional: without one, places show illustrated cards. Optional modules stay off until you switch them on for a life. The **Adult** module asks you to confirm that you are an adult.
-- **Full guide**: [Modern Life Sim package guide](https://github.com/Pasta-Devs/Marinara-Agents/blob/staging/packages/modern-life-sim/README.md).
-
 ### Story Writer
 
 A book you write together with the model. Set up the story, cast and lorebooks in a sidebar, leave author's instructions on a sticky note, and the model writes the next chapter when you ask. You can click anywhere in the text to change it, or write the first chapter yourself.
@@ -107,7 +97,7 @@ Rewrites the latest reply to remove banned words and repetition without changing
 
 ### Continuity Checker
 
-Fixes concrete logic errors in the latest reply, such as a character in two places at once or a broken timeline. When it finds problems, it shows a checklist so you pick which fixes to apply.
+Fixes concrete logic errors in the latest reply, such as a character in two places at once or a broken timeline. When it finds problems, it corrects the reply and lists the fixes in **Agent activity**.
 
 - **Phase**: Post-Processing.
 - **Where it works**: Roleplay.
@@ -148,11 +138,11 @@ A cheaper alternative to Knowledge Retrieval. It reads short descriptions of you
 
 ## Tracker agents
 
-Tracker agents keep a running record of the scene, the characters and your stats. **Add as Prompt Section** adds an agent's latest output to the prompt so the model stays consistent. It is on by default for every tracker except Expression Engine and Background.
+Tracker agents keep a running record of the scene, the characters and your stats. **Add as Prompt Section** adds an agent's latest output to the prompt so the model stays consistent. It is on by default for every tracker except Expression Engine, Background, Quartermaster, Relationship Tracker and Memory Nag. The last three add their own context.
 
 ### World State
 
-Tracks the date, time, weather, location, and which characters are present. This keeps the scene grounded so the model does not forget where and when the story happens.
+Tracks the date, time, weather, location, temperature and your own world fields. This keeps the scene grounded so the model does not forget where and when the story happens.
 
 - **Phase**: Post-Processing.
 - **Where it works**: Roleplay.
@@ -212,7 +202,7 @@ Tracks status bars for your own character, such as Satiety, Energy, and Hygiene,
 
 - **Phase**: Post-Processing.
 - **Where it works**: Roleplay.
-- **Key settings**: **Add as Prompt Section** (on by default). **Change outfits and forms from the story** (off by default, under **Wardrobe**) lets it switch your persona to the matching outfit or form from the persona's wardrobe when the story changes their clothes or transforms them, the way the Character Tracker does for characters (see [Wardrobe: Outfits and Transformations](../characters/wardrobe.md)). **Persona fields** has a switch for **Status**, **Status bars**, **RPG pools**, **Outfit** and **Custom fields**. **Status** and **Status bars** are on by default, the others off. **RPG pools** tracks HP, MP and the other pools from your persona's Roleplay Stats in each chat, starting from the values on the persona; attributes stay as set there. **Outfit** is a short line about what your persona wears, separate from the wardrobe. **Custom fields** takes one name per line under **Custom field names**; a chat without persona fields starts with these, and the agent fills them in. A field you turn off is left out of the agent's prompt, the trackers and the tracker state sent to prompts, in every chat. Values saved before stay and come back when you turn the field on again. See [Character colors and stats](../characters/colors-and-stats.md).
+- **Key settings**: **Add as Prompt Section** (on by default). **Change outfits and forms from the story** (off by default, under **Wardrobe**) lets it switch your persona to the matching outfit or form from the persona's wardrobe when the story changes their clothes or transforms them, the way the Character Tracker does for characters (see [Wardrobe: Outfits and Transformations](../characters/wardrobe.md)). **Persona fields** has a switch for **Status**, **Status bars**, **RPG pools**, **Outfit** and **Custom fields**. **Status** and **Status bars** are on by default, the others off. For status bars, the agent also reads each bar's **Minimum**, **Bad end** and **Tracking note** from the persona's card. **RPG pools** tracks HP, MP and the other pools from your persona's Roleplay Stats in each chat, starting from the values on the persona; attributes stay as set there. **Outfit** is a short line about what your persona wears, separate from the wardrobe. **Custom fields** takes one name per line under **Custom field names**; a chat without persona fields starts with these and with the **Tracker Custom Fields** of your persona, and the agent fills them in. A field you turn off is left out of the agent's prompt, the trackers and the tracker state sent to prompts, in every chat. Values saved before stay and come back when you turn the field on again. See [Character colors and stats](../characters/colors-and-stats.md).
 
 ### Custom Tracker
 
@@ -236,7 +226,7 @@ Manages the active persona's inventory, equipment slots, item quantities, storag
 
 - **Phase**: Post-Processing, with inventory context supplied to later replies.
 - **Where it works**: Roleplay. It tracks the active persona, not party members or NPCs.
-- **Availability**: requires Engine **2.4.6+**.
+- **Availability**: requires Engine **2.5.3+**.
 - **Set up**: install it, restart when prompted. In each Roleplay chat, turn on agents in **Chat settings → Agents**, add Quartermaster under **Trackers** and choose its model connection. Open the dock from the launcher above the Tracker panel.
 - **Key controls**: equip and store items, save outfits, restore inventory or revert recent tracker changes, and export or import a chat's setup. Image generation uses its own image connection. See the [Quartermaster package guide](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/quartermaster/README.md) before turning on the appearance macro or avatar replacement.
 
@@ -258,7 +248,7 @@ After each reply, Marinara uses word matching to give the tracker only the most 
 
 - **Phase**: Post-Processing.
 - **Where it works**: Roleplay only.
-- **Key settings**: **Vault sca connection** (default: the Agent connection), **Messages per batch** (20), **Maximum memories created per character** (10), **Maximum memories considered per character** (5) and **Maximum memories injected** (3). Use **Scan chat** for the first backfill and **Open vault** to search, add, edit, resolve, restore or delete memories.
+- **Key settings**: **Vault sca connection** (default: the Agent connection), **Messages per batch** (20), **Maximum memories created per character** (10), **Maximum memories considered per character** (5) and **Maximum memories injected** (3). Use **Create Memories** for the first backfill and **Open vault** to search, add, edit, resolve, restore or delete memories.
 - **Prompt placement**: without a preset marker, the chosen nags are added to the next reply's prompt inside `<context><memory_nags>…</memory_nags></context>`. Add a Memory Nag Agent section to place them yourself.
 - **Data**: the vault belongs to one chat and is kept if the package is turned off or uninstalled. Deleting a memory is permanent and always asks first.
 
@@ -273,7 +263,7 @@ Adds nested locations and spatial links to a story. You author regions, areas, r
 
 ## Misc agents
 
-Misc agents add extras such as images, music, audience reactions and card updates. This group also holds feature packages such as Calls, Storyboard and 2D and 3D Avatars, and the Conversation chat games (UNO to Wordle), which **Library → Agents** lists under **Chat games**.
+Misc agents add extras such as images, music, audience reactions and card updates. This group also holds feature packages such as Calls, Storyboard and 2D and 3D Avatars, and the Conversation chat games (Last Card to Five Letters), which **Library → Agents** lists under **Chat games**.
 
 ### Echo Chamber
 
@@ -285,13 +275,13 @@ Simulates a live audience reacting to your scene, in a floating **Echo** widget 
 
 ### Long-Term Memory
 
-Extracts lasting memories from chat summaries, character records and lorebooks into a package-owned vault, then recalls relevant context before the main reply. It supports vault browsing, source imports, review of pending drafts and preset-marker placement.
+Extracts lasting memories from chat messages, chat summaries, character records and lorebooks into a package-owned vault, then recalls relevant context before the main reply. It supports vault browsing, source imports, review of pending drafts and preset-marker placement.
 
 - **Integration**: Feature package with pre-generation context and memory management UI.
 - **Where it works**: Conversation, Roleplay and Game.
-- **Key settings**: recall token budget (128-16,384), maximum recalled chunks (1-100), score threshold, recent-message context (1-20), recall style, search weights, resolved-memory inclusion, recall preamble, extraction settings, source limits, prompt templates, AI keyword extraction and Game-mode extraction.
-- **Data**: use the Memory Settings backup controls to export or replace the vault, drafts and settings. **Delete all data** permanently removes memories, drafts, activity and indexes but keeps settings. Uninstalling keeps the vault for a later reinstall. Installing, updating or removing it needs a restart.
-- **Compatibility**: Engine `2.3.5` through before `4.0.0`. Permissions: `agent-runtime`, `chat-read`, `chat-write`, `routes`, `storage`, `ui`.
+- **Key settings**: recall token budget (128-16,384), score threshold, recent-message context (1-20), recall style, search weights, resolved-memory inclusion, recall preamble, extraction settings, source limits, prompt templates, AI keyword extraction and Game-mode extraction.
+- **Data**: use **Back up** and **Restore a backup** in the Memory Vault's **⋯** menu to export or replace the vault, drafts and settings. **Delete all data** permanently removes memories, drafts, activity and indexes but keeps settings. Uninstalling keeps the vault for a later reinstall. Installing, updating or removing it needs a restart.
+- **Compatibility**: Engine `2.5.3` through before `4.0.0`. Permissions: `agent-runtime`, `chat-read`, `chat-write`, `routes`, `storage`, `ui`.
 - **Leave stored messages out of Chat History** (Roleplay, on the chat's Long-Term Memory card): once the package has stored messages, they leave Chat History and only the newest few stay (10 by default). They remain in the chat and in the vault. This needs a package version that reports how far it has stored; older versions leave the switch with no effect.
 
 ### Illustrator
@@ -333,7 +323,7 @@ Adds in-world visual elements to the latest reply, such as a styled note or scre
 Reads the mood of the scene and plays matching music. It can use Spotify, YouTube, or local audio files.
 
 - **Phase**: Post-Processing.
-- **Where it works**: Roleplay and Game.
+- **Where it works**: Roleplay and Game. In Conversation, characters play songs through the **Music** command.
 - **Key settings**: a **Music player** setting picks the provider, and each provider needs its own setup. For the full steps for Spotify, YouTube, and local music, see [Music DJ](../media/music.md).
 
 ### Haptic Feedback
@@ -350,7 +340,7 @@ Adds clickable "What will you do?" choice buttons after each reply, for a choose
 
 - **Phase**: Post-Processing.
 - **Where it works**: Roleplay.
-- **Key settings**: **Edit** to rewrite the choices and **Re-roll** to generate new ones. **Guided** opens a window where you type what the new choices should do, then generates new choices that follow your instructions. Turn on **Add CYOA choices to the message box instead of sending them** in **Settings → Chatting → Message box** to have clicked choices go into your message box.
+- **Key settings**: **Edit** to rewrite the choices and **Re-roll** to generate new ones. **Guided** opens a window where you type what the new choices should do, then generates new choices that follow your instructions. Turn on **Add CYOA choices to draft** in **Settings → Chatting → Message box** to have clicked choices go into your message box.
 
 ### Storyboard
 
@@ -359,7 +349,7 @@ Plans still or animated storyboards from finished Roleplay exchanges and Game na
 - **Integration**: Agent package; Game and Roleplay use its prompt templates and settings through the Engine's Storyboard integration.
 - **Where it works**: Roleplay and Game.
 - **Key settings**: still or animation planners, image and video connections, keyframe count, duration, display mode, character-reference handling, Roleplay episode and style templates, and Game illustration and video templates.
-- **Compatibility**: Engine `2.3.5` through before `3.0.0`. Permissions: `agent-runtime`, `chat-read`, `prompt-context`, `storage`, `ui`. No restart needed.
+- **Compatibility**: Engine `2.4.2` through before `4.0.0`. Permissions: `agent-runtime`, `chat-read`, `prompt-context`, `storage`, `ui`. No restart needed.
 - **Full guide**: [Storyboard Agent: Roleplay and Game Mode](../game/storyboard.md).
 
 ### 2D Avatars
@@ -370,7 +360,7 @@ Shows characters and personas as animated 2D avatars that blink, talk and change
 - **Where it works**: Roleplay and Game, for characters and personas.
 - **Availability**: in **Library → Agents** for every install. Needs Marinara Engine 2.5.1 or newer.
 - **Key settings**: set up each avatar on the agent's page in **Agents**. The agent also carries the prompts that make blink and talk pictures and a mesh avatar from a sprite.
-- **Compatibility**: Engine `2.5.0` through before `4.0.0`, Capability API 1.73. Permissions: `agent-runtime`, `chat-read`, `storage`, `ui`. No restart needed.
+- **Compatibility**: Engine `2.5.1` through before `4.0.0`, Capability API 1.73. Permissions: `agent-runtime`, `chat-read`, `storage`, `ui`. No restart needed.
 - **Full guide**: [2D and 3D Avatars](avatars.md).
 
 ### 3D Avatars
@@ -392,13 +382,13 @@ Adds live audio and video calls with Conversation characters: calls you start, i
 - **Where it works**: Conversation.
 - **Key settings**: open **Chat settings → Agents → Calls** to turn calls on and choose speech, microphone, ringing and video behavior. See [Conversation Audio and Video Calls](../conversation/calls.md). Installing or removing it needs a restart.
 
-### UNO
+### Last Card
 
-Adds a rules-enforced UNO table for you and Conversation characters, with house rules and two to ten players.
+Adds a rules-enforced table for Last Card, a card game of matching colors and numbers, for you and Conversation characters, with house rules and two to ten players.
 
 - **Integration**: Conversation game package.
 - **Where it works**: Conversation.
-- **Key settings**: start it from the games picker or with `/uno`, then choose players and house rules. Installing or removing it needs a restart.
+- **Key settings**: start it from the games picker or with `/lastcard`, then choose players and house rules. Installing it needs a restart. Removing it does not.
 
 ### Chess
 
@@ -406,7 +396,7 @@ Adds a one-on-one Chess board with legal-move checks, check and checkmate detect
 
 - **Integration**: Conversation game package.
 - **Where it works**: Conversation.
-- **Key settings**: start it from the games picker or with `/chess`, then choose the opponent and your side. Installing or removing it needs a restart.
+- **Key settings**: start it from the games picker or with `/chess`, then choose the opponent and your side. Installing it needs a restart. Removing it does not.
 
 ### Poker
 
@@ -414,7 +404,7 @@ Adds a Texas Hold'em table for two to eight players, with blinds, betting rounds
 
 - **Integration**: Conversation game package.
 - **Where it works**: Conversation.
-- **Key settings**: start it from the games picker or with `/poker`, then choose players, starting chips and blinds. Installing or removing it needs a restart.
+- **Key settings**: start it from the games picker or with `/poker`, then choose players, starting chips and blinds. Installing it needs a restart. Removing it does not.
 
 ### 8-Ball Pool
 
@@ -422,7 +412,7 @@ Adds a one-on-one pool table with solids and stripes, aim and shot strength, fou
 
 - **Integration**: Conversation game package.
 - **Where it works**: Conversation.
-- **Key settings**: start it from the games picker or with `/8ball`, then choose the opponent. Installing or removing it needs a restart.
+- **Key settings**: start it from the games picker or with `/8ball`, then choose the opponent. Installing it needs a restart. Removing it does not.
 
 ### Tic-Tac-Toe
 
@@ -430,7 +420,7 @@ Adds a one-on-one Tic-Tac-Toe board with chosen or random marks, turn handling a
 
 - **Integration**: Conversation game package.
 - **Where it works**: Conversation.
-- **Key settings**: start it from the games picker or with `/tictactoe` (alias `/ttt`), then choose the opponent and mark. Installing or removing it needs a restart.
+- **Key settings**: start it from the games picker or with `/tictactoe` (alias `/ttt`), then choose the opponent and mark. Installing it needs a restart. Removing it does not.
 
 ### Rock-Paper-Scissors
 
@@ -438,7 +428,7 @@ Adds a one-on-one match where both choices stay hidden until the reveal.
 
 - **Integration**: Conversation game package.
 - **Where it works**: Conversation.
-- **Key settings**: start it from the games picker or with `/rps`, then choose the opponent and a best-of-three, five or seven match. Installing or removing it needs a restart.
+- **Key settings**: start it from the games picker or with `/rps`, then choose the opponent and a best-of-three, five or seven match. Installing it needs a restart. Removing it does not.
 
 ### Blackjack
 
@@ -448,13 +438,13 @@ Adds a Blackjack table against the house for Conversation characters.
 - **Where it works**: Conversation.
 - **Key settings**: start a table with `/blackjack` or from a character prompt, and enable **Blackjack** under **Chat settings → Agents → Commands** so characters can start a game on their own. Installing it needs a restart. Removing it does not.
 
-### Wordle
+### Five Letters
 
-Adds a daily Wordle word race with Conversation characters.
+Adds a daily five-letter word race with Conversation characters.
 
 - **Integration**: Conversation game package.
 - **Where it works**: Conversation.
-- **Key settings**: start today's game with `/wordle`, and enable **Wordle** under **Chat settings → Agents → Commands** so characters can start today's game on their own. Installing it needs a restart. Removing it does not.
+- **Key settings**: start today's game with `/fiveletters`, and enable **Five Letters** under **Chat settings → Agents → Commands** so characters can start today's game on their own. Installing it needs a restart. Removing it does not.
 
 ## Related guides
 

@@ -24,8 +24,10 @@ The buttons are icons. Their labels are below. Some appear only in certain situa
 | **Delete**                                                      | Deletes the message.                                                                                                                                                                                                                                                                                        |
 | **Translate** / **Hide translation**                            | Translates the message into your language, then hides the translation.                                                                                                                                                                                                                                      |
 | **Add reaction**                                                | Opens an emoji picker. Conversation only.                                                                                                                                                                                                                                                                   |
+| **Change speaker** | Group chats only. Gives an AI message to another character, or to the Narrator in Roleplay. See [Change who said a message](#change-who-said-a-message). |
 | **Hide from AI** / **Unhide from AI**                           | Stops or resumes sending this message to the model. In a Roleplay group chat it reads **Choose who to hide this from** and opens a character chooser.                                                                                                                                                    |
 | **Bookmark, pin or note**                                       | Bookmarks the message, pins it so it stays in the prompt past the history limit (up to 10 per chat), or adds a **Private note**. The model never sees a note unless you turn on **Narrator sees the note**, which works in one-character chats and in group chats with individual replies. |
+| **Masks** | Roleplay only, while the **Masks** command is on. Shows the truth behind the message's masked phrases, so you can read, change or remove it. See [Hide a truth behind a phrase](../roleplay/commands.md#hide-a-truth-behind-a-phrase). |
 | **Branch from here**                                            | Copies the chat up to this message into a new branch. Not in scene chats.                                                                                                                                                                                                                                   |
 | **Clone from here**                                             | Copies a scene chat up to this message into a new Roleplay. Scene chats only.                                                                                                                                                                                                                               |
 | **Peek prompt**                                                 | Shows the exact prompt for this reply. Latest AI message only.                                                                                                                                                                                                                                              |
@@ -65,15 +67,13 @@ Two settings in **Settings → Chatting → Editing & swipes** start an edit fas
 | **Delete more**                  | Selects this message and every message below it and opens the selection bar.               |
 | **Cancel**                       | Closes the dialog.                                                                         |
 
-In the selection bar, click messages to add them. **Select all messages above** and **Select all messages below** extend the selection, **Unselect all** clears it, and **Delete selected** removes the rest. The bar shows how many are selected.
-
-System messages, such as a "joined the chat" line, delete with one click and no dialog.
+In the selection bar, click messages to add them. **Select all messages above** and **Select all messages below** extend the selection, **Unselect all** clears it, and **Delete selected** deletes the selected messages. The bar shows how many are selected.
 
 Deleted messages go to the chat's Trash. To bring one back, click **Undo** on the notice, or **Restore** it in the **Trash** tab of the chat's message search within 30 days.
 
 ## Swipes: alternate replies
 
-A swipe is one version of an AI reply. One message can hold several, so you can compare answers and keep the one you like. A swipe control appears once a message has two or more. It shows the active swipe and the total, such as "2/4".
+A swipe is one version of an AI reply. One message can hold several, so you can compare answers and keep the one you like. In Conversation and Roleplay, AI replies have a swipe control that shows the active swipe and the total, such as "2/4". To show it only once a message has two or more swipes, turn off **Always show swipe controls** in **Settings → Appearance**.
 
 - **Previous swipe** and **Next swipe** step through the swipes.
 - The number box jumps to a swipe. Type a number and press <kbd>Enter</kbd>. Its label is **Jump to swipe 1-N**.
@@ -134,6 +134,19 @@ If you hide a message from one character and the message contains a whisper to t
 To hide a range, use `/hide` and `/unhide`. See [Slash Commands](slash-commands.md). Message numbers start at 1 at the first message.
 
 When Advanced Memory's **Decide who sees new messages** is on, new messages in a one-by-one group chat are hidden from absent characters automatically. Your own choice always wins. See [Deciding who sees new messages](../agents/advanced-memory.md#deciding-who-sees-new-messages).
+
+## Change who said a message
+
+In a group chat, you can give an AI message to another speaker without deleting it.
+
+1. Open **⋯** (**More actions**) on the message and click **Change speaker**. On a computer, you can also right-click the message.
+2. Pick a character. In Roleplay, you can also pick **Narrator**.
+
+The message shows the new speaker, and later turns read it as theirs. Its text, swipes, reasoning and time stay the same.
+
+- Every swipe the message has now changes with it, also when different speakers wrote them. A swipe you generate later belongs to whoever writes it.
+- If the message was hidden from the character you pick, that character can read it again.
+- A **Grouped** Conversation message that names its speakers in the text has no **Change speaker** button. Edit the names in the text instead.
 
 ## Open a character's card from a message
 

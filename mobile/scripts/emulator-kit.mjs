@@ -4,7 +4,9 @@
 // dependencies.
 import { execFileSync } from "node:child_process";
 import { connect } from "node:net";
+import { clickPastFirstStart } from "../../scripts/first-start-terms.mjs";
 import {
+  answerNo,
   click,
   clickThrough,
   homeWatch,
@@ -254,6 +256,13 @@ export async function installApp(apk) {
   );
 }
 
+/**
+ * Answers the very first screen of an app that was never opened, as an adult who accepts the terms of use.
+ * @param {{ run: (code: string) => Promise<any> }} page the connect screen's
+ */
+export const passFirstStart = (page) =>
+  waitFor("the first screen's button to accept", () => page.run(`(${clickPastFirstStart})()`), 30_000, 100);
+
 /** From Android 17 on an app needs a permission to reach this machine. emulator-local-network.mjs has the app ask for it. */
 export function allowLocalNetwork() {
   if (SDK >= 37) adb("shell", "pm", "grant", PACKAGE, "android.permission.ACCESS_LOCAL_NETWORK");
@@ -283,10 +292,12 @@ export function screenTree() {
   return xml;
 }
 
-/** Closes what the client shows a person once: the tutorial, then a note about the version or the season. @param {Awaited<ReturnType<typeof openPage>>} page */
+/** Closes what the client shows a person once: the tutorial, the question after it, then a note about the version or the season. @param {Awaited<ReturnType<typeof openPage>>} page */
 export async function closeWelcomes(page) {
   for (let round = 0; round < 3; round += 1) {
-    for (const name of ["Skip Tutorial", "Got it"]) await click(page, name);
+    await click(page, "Skip Tutorial");
+    await answerNo(page);
+    await click(page, "Got it");
     await sleep(700);
   }
   await page.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape" });

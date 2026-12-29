@@ -26,7 +26,7 @@ If it did not work: read the error next to the file. A file that is not a lorebo
 
 ## Download a lorebook from Chub
 
-Lorebooks shared on [Chub](https://chub.ai/lorebooks) can be imported without saving a file first.
+Lorebooks shared on [Chub](https://chub.ai/lorebooks) can be imported without saving a file first. When the phone app runs Marinara on the phone itself, **Download** is greyed out, and you import a lorebook file instead.
 
 1. Open **Library → Lorebooks** and click **Browse online** at the top. (In the classic layout, open the **Lorebooks** panel and click **Download**.) The Card Browser opens with the title **Browse lorebooks online**.
 2. Search, sort or filter by tags, then click a lorebook. Its page shows the description and its first 30 entries. Click an entry to read it.
@@ -56,7 +56,7 @@ An imported lorebook works with keywords right away. If you use semantic search,
 
 1. On the **Lorebooks** page, click **Select** (the check icon next to the title). In the classic **Lorebooks** panel, click the check-mark icon.
 2. Check each lorebook you want.
-3. Click **Export** in the bar at the bottom. The **Export lorebook** window opens.
+3. Click **Export**, which shows how many you picked. The **Export lorebook** window opens.
 4. Pick a format. Your browser downloads one zip with one file per lorebook in that format, such as `marinara-lorebooks.zip`.
 
 With one lorebook selected, you get that lorebook's file without a zip. To bring a zip back, import it in the **Import lorebook** window. Use **Marinara Native** so every field and folder comes back.

@@ -1,20 +1,10 @@
 // @ts-check
 // The language of the app's own text (language.mjs, README "Language"): node language-smoke.mjs <executable> on a
-// packaged app, or without one on the checkout's build (pnpm build first). It starts the app with test packs in its data
-// folder, chooses a language in the page's own Settings, and reads what the app would show: the labels of each tray
-// menu it builds, its message boxes and its progress window. A stub, loaded before the app's first line as in
-// takeover-smoke.mjs, records them and keeps every window hidden. The cases, each reported on its own:
-// - no choice yet: English;
-// - Polish chosen in Settings: the tray menu and the restart question are in Polish without a restart, with the texts
-//   the pack lacks in English and the buttons in their places;
-// - a page of another origin in the window, which says it is in German: not followed;
-// - a pack with harmful texts (markup, a missing folder, a button named like one of the system's, two buttons with the
-//   same name): each unfit text shows in English, and the buttons do what they did;
-// - a move of the data folder in a right-to-left language, on a packaged app: a refused folder is named, the move runs
-//   to its end under texts that hold markup and the word of its Cancel, and the progress window shows them as text;
-// - the next start speaks the language from its first menu on, and says in it that the data folder is gone;
-// - packs that cannot be used, a start with one of them, and a pack from before the app had texts of its own: English;
-// - on a packaged app, a first-run copy that is refused stays refused when the pack's words for it are "done".
+// packaged app, or without one on the checkout's build (pnpm build first). It starts the app with test packs in its
+// data folder, chooses a language in the page's own Settings, and reads what the app would show: the labels of each
+// tray menu it builds, its message boxes and its progress window. A stub, loaded before the app's first line as in
+// takeover-smoke.mjs, records them and keeps every window hidden. Each case is reported on its own (README, "Smoke test
+// and checks", lists them).
 import assert from "node:assert/strict";
 import {
   existsSync,
@@ -32,7 +22,8 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { freePort, launchApp, NO_UPDATES, ownFolders, quitApp } from "./smoke-app.mjs";
+import { clickPastFirstStart } from "../scripts/first-start-terms.mjs";
+import { clickPastLanguageScreen, freePort, launchApp, NO_UPDATES, ownFolders, quitApp } from "./smoke-app.mjs";
 
 const desktop = import.meta.dirname;
 const packaged = process.argv[2] ? resolve(process.argv[2]) : null;
@@ -324,6 +315,31 @@ async function check(name, run) {
 
 try {
   await launch();
+  await check("a No to the first question quits the app, and the next start asks again", async () => {
+    const asks = () =>
+      until(
+        () => inPage(() => document.querySelector('[data-answer="no"]') !== null).catch(() => false),
+        "the window asks for the age",
+      );
+    await asks();
+    const run = app();
+    // The second argument makes it a person's click.
+    await run.evaluate(
+      `void require("electron").BrowserWindow.getAllWindows()[0].webContents.executeJavaScript(${JSON.stringify(
+        "document.querySelector('[data-answer=\"no\"]').click()",
+      )}, true)`,
+    );
+    // An app with an inspector session waits for it to close before it exits (quitApp).
+    run.socket.close();
+    assert.notEqual(await Promise.race([run.closed, sleep(30_000, "still running")]), "still running");
+    await launch();
+    await asks();
+  });
+  await until(() => inPage(clickPastFirstStart).catch(() => false), "the window asks a new install for the age first");
+  await until(
+    () => inPage(clickPastLanguageScreen).catch(() => false),
+    "the window shows a new install's language screen",
+  );
   await pageRendered();
   await check("with no language chosen the tray menu is in English, and the settings name none", async () => {
     inEnglish(tray());

@@ -76,10 +76,8 @@ export interface GmPromptContext {
   sessionSummaries: SessionSummary[];
   sessionNumber: number;
   partyNames: string[];
-  /** Full character cards for each party member */
   partyCards?: Array<{ name: string; card: string }>;
   playerName: string;
-  /** Full player persona card */
   playerCard?: string | null;
   /** The player has no character of their own (no persona): they direct the party, so "you" is the
    *  party and every check names its roller. Absent or false is a player with a character. */
@@ -97,7 +95,6 @@ export interface GmPromptContext {
   tone: string;
   /** Server-computed time string, e.g. "Day 3, 14:30 (afternoon)" */
   gameTime?: string;
-  /** Server-computed weather state */
   weatherContext?: string;
   /** Server-computed encounter hint (if encounter was triggered) */
   encounterHint?: string;
@@ -132,7 +129,6 @@ export interface GmPromptContext {
   turnNumber?: number;
   /** Pre-computed passive perception hints to weave into narration */
   perceptionHints?: string;
-  /** Pre-computed party morale context */
   moraleContext?: string;
   /** Today's date, its festivals and birthdays, and those to come (world/calendar.ts). */
   calendar?: string;
@@ -153,7 +149,6 @@ export interface GmPromptContext {
   bestiaryNamed?: string[];
   /** Available sprite expressions per character (name → expressions + custom fullBody aliases) */
   characterSprites?: CharacterSpriteInfo[];
-  /** Player's current inventory items (for GM context) */
   /** `ownName` is the item's own name when `name` is a nickname the player gave it; `item` is the
    *  ruleset item it is, when it is one. */
   playerInventory?: Array<{
@@ -168,14 +163,14 @@ export interface GmPromptContext {
     quality?: GameInventoryQuality;
     maker?: string;
   }>;
-  /** Each bag's totals, the player's first (no `holder`). Read instead of `playerInventory` once
-   *  anybody but the player carries something, so the Game Master knows who holds what. */
-  /** Whose name the player's own bag goes by when it is not the player's (1.789 playtest): the first
+  /** Whose name the player's own bag goes by when it is not the player's (1.789): the first
    *  character card of a game with no persona, which plays as the player. */
   playerBagName?: string;
   /** The party members who have not taken their ruleset's starting gear yet (the
    *  Game Master's opening handed out class gear, then the kit doubled it). */
   startingGearWaiting?: string[];
+  /** Each bag's totals, the player's first (no `holder`). Read instead of `playerInventory` once
+   *  anybody but the player carries something, so the Game Master knows who holds what. */
   partyInventory?: Array<{
     holder?: string;
     items: Array<{
@@ -209,7 +204,6 @@ export interface GmPromptContext {
   /** The layers the game's ruleset really plays with, for what a layer hides without rewriting the
    *  ruleset (its coins). */
   rulesetLayerOptions?: RulesetLayerOptions;
-  /** Language for all narration and dialogue */
   language?: string;
   /** User-overridable GM instruction body. Wrapped in <instructions> before sending. */
   gameSystemPrompt?: string | null;
@@ -580,8 +574,6 @@ function bearerNote(status: GameInventoryBearerStatus | undefined, bindingLabel:
   return parts.join("; ");
 }
 
-/** The tag line for wearing: only the actions this ruleset has, putting on for slots and binding for a
- *  binding limit, so a model is never offered one the Engine would refuse every time. */
 /** The ruleset's coins, family by family, largest first: "Coin: sovereigns, marks, bits; Salt: cakes,
  *  pinches". */
 function promptCoins(
@@ -603,6 +595,8 @@ function promptLootTables(tables: ReadonlyArray<{ id: string; label: string }>):
   return tables.map((table) => `${table.id} (${normalizePromptText(table.label)})`).join(", ");
 }
 
+/** The tag line for wearing: only the actions this ruleset has, putting on for slots and binding for a
+ *  binding limit, so a model is never offered one the Engine would refuse every time. */
 function wearGrammarLine(slots: boolean, bindingLabel: string | undefined): string {
   const binding = bindingLabel === undefined ? undefined : normalizePromptText(bindingLabel);
   const actions = [...(slots ? ["equip", "unequip"] : []), ...(binding !== undefined ? ["bind", "unbind"] : [])];
@@ -701,7 +695,6 @@ function buildWidgetSummaryLines(widgets: HudWidget[]): string[] {
   });
 }
 
-/** Build the GM system prompt. Injects full game context (story arc, plot twists, map, etc.). */
 export function buildGmSystemPrompt(ctx: GmPromptContext): string {
   const plotTwists = normalizePromptTextList(ctx.plotTwists);
   const sessionSummaries = normalizePromptSessionSummaries(ctx.sessionSummaries);
@@ -1004,10 +997,6 @@ export function buildGmSceneState(
   return sections.join("\n");
 }
 
-/**
- * Build the GM format reminder — injected as the last user message so the
- * output format and available commands sit closest to generation in context.
- */
 /** A re-throw in words: which faces are thrown again, and whether until they clear it. */
 function rerollWords(reroll: { upTo: number; mode: "once" | "until" }): string {
   return `dice showing ${reroll.upTo} or less${reroll.mode === "until" ? ", until they show more than that" : ", once"}`;
@@ -2019,8 +2008,7 @@ export function buildRulesetRoleplayReminder(args: {
 }
 
 /** The ruleset rest the player's turn asks for by name ("we take a long rest"), the longest name that
- *  matches when several do, for the turn's reminder (a long rest the
- *  player asked for was told with no rest command, and nothing came back). */
+ *  matches when several do, for the turn's reminder. */
 export function rulesetRestAskedFor(
   ruleset: Pick<import("@marinara-engine/shared").RulesetDefinition, "rests">,
   text: string,
@@ -2044,6 +2032,10 @@ export function rulesetRestAskedFor(
 /** What a party member's sheet block says when they are dead on it (see `renderGameRulesetSheetBlocks`). */
 export const RULESET_SHEET_DEAD_MARK = "\nDEAD: healing, rest and potions do nothing for them";
 
+/**
+ * Build the GM format reminder — injected as the last user message so the
+ * output format and available commands sit closest to generation in context.
+ */
 export function buildGmFormatReminder(
   ctx: Pick<
     GmPromptContext,
@@ -2096,6 +2088,9 @@ export function buildGmFormatReminder(
     /** An MRPG game shared in a room: room players' characters who are away, and newly seated players
      *  the GM brings in with `[mrpg_join]`. */
     mrpgRoom?: { away: string[]; newcomers: string[]; partyLevel: number; underWay: boolean };
+    /** An MRPG game's gear the Game Master can hand out at the party's tier, by name
+     *  (`marinaraStoryGearNames`): only these names can be equipped. */
+    mrpgGear?: { weapons: string[]; armour: string[]; accessories: string[] };
     /** Special non-scene-advancing address mode inferred from the current player turn prefix. */
     addressMode?: "party" | "gm";
     /** The model is Claude and thinks natively (adaptive or extended thinking). It is not told to write
@@ -2107,8 +2102,7 @@ export function buildGmFormatReminder(
     /** The ruleset rest the player's turn asks for by name (`rulesetRestAskedFor`). */
     playerAsksRest?: string;
     /** The ruleset this game pinned, when the install can honour it. Its check guidance and
-     *  difficulty ladder replace the built-in skill-check lines. Absent is the Engine's own rules
-     *  and renders today's reminder byte for byte. */
+     *  difficulty ladder replace the built-in skill-check lines. Absent is the Engine's own rules. */
     ruleset?: import("@marinara-engine/shared").RulesetDefinition;
     /** A game with no ruleset's money and market, built from its setting kit (`worldKitItems`): taught as a ruleset's coins and market are, and nothing else of a ruleset. */
     kitItems?: import("@marinara-engine/shared").RulesetDefinition;
@@ -2123,10 +2117,10 @@ export function buildGmFormatReminder(
      *  in this reminder rather than in the system message because the reminder is what the engine
      *  parses back out of the turn, and because the game system message is rebuilt wholesale by
      *  `injectGameGmPromptRuntime` — anything spliced into it there would be overwritten. Empty or
-     *  absent (the normal case, and every case today) renders nothing at all. */
+     *  absent renders nothing. */
     experienceGmVerbs?: string[];
-    /** One-request dice (#6215): the chat's "Finish rolled turns in one request"
-     *  switch. Off, absent, or anything but `true` renders today's block byte for byte. */
+    /** One-request dice (#6215): the chat's "Finish rolled turns in one request" switch. Anything
+     *  but `true` leaves the block as it is. */
     oneRequestDice?: boolean;
     /** The sheet names the placeholder's `+NAME` form can resolve this turn. Without names the
      *  sheet-modifier sentence is dropped and only flat modifiers are taught. */
@@ -2171,8 +2165,8 @@ export function buildGmFormatReminder(
   const narratedFights = ctx.combatStyle === "narrated";
   const lines: string[] = [];
   const normalizedLanguage = normalizePromptLanguage(ctx.language);
-  // One-request dice (#6215). Everything this gates is additive: with the switch
-  // off every line below renders exactly the bytes it renders today.
+  // One-request dice (#6215). Everything this gates is additive: with the switch off no line below
+  // changes.
   const oneRequestDice = ctx.oneRequestDice === true;
   // A die the player threw is one d20, so it stands in only for a ruleset that rolls exactly that.
   // A pool ruleset has no `dice` at all, which is why the kind is read before the count.
@@ -2523,7 +2517,6 @@ export function buildGmFormatReminder(
         : [
             `- For other checks, declare the actual notation: [skill_check: skill="Endurance" dc="12" dice="3d6+2"]. These use the notation's modifier, not d20 character-sheet modifiers. For a pool, declare the per-die threshold and required successes: [skill_check: skill="Intimidation" dc="4" dice="6d10" resolution="successes" threshold="6"]. Each die at or above threshold counts once; dc is the number of successes needed. Exploding dice, botches, or other special pool rules are not implemented. Never invent pool results or omit its threshold.`,
           ]),
-      // A playtest GM narrated a sneak and a search as successes with no check at all.
       `- Never skip a check the action calls for. Sneaking, searching, spotting, persuading, climbing or anything else whose outcome is uncertain gets its check tag, for each character who attempts it; never narrate such an attempt succeeding or failing without one.`,
       // A gentle game: what is worth a roll, and what a failure may cost.
       ...(gentle ? GENTLE_GM_TURN_RULES.slice(1) : []),
@@ -2552,6 +2545,12 @@ export function buildGmFormatReminder(
         ? []
         : [
             `- [inventory: action="add|remove|give" item="Item A, Item B" count="3" who="Name" to="Name"] - every real item gain or loss, keep names short and use count/quantity for stacked items. An add is only for what the story puts in their hands in this reply: found, looted, bought, made, or given by someone there (add something made or gathered on a check in the reply that says it succeeded and is finished); never use add to hand a character something they need right now that the story never gave them. Everyone in the party carries their own things: who names the character whose bag an item goes into or comes out of. Leaving who out means the player (a remove without who takes from the rest of the party once the player has none left). A give moves items from the character in who to the character in to. An item listed as "Nickname (Name)" is one item: write either name in item, never both. For an item that comes in kinds, write the full name of the kind the story gives (an arrow of undead slaying, never only the family name), or the item does not have that kind's effect. Never write result, reason or now yourself: the Engine adds them, and a refused one did not happen.`,
+            // MRPG gear is the item tables': only an item's own name can be equipped.
+            ...(ctx.mrpgGear
+              ? [
+                  `  MRPG gear: when the story gives a weapon, armor or accessory, add it under one of these exact names so the party can equip it. The narration can still describe it in the story's own words. Weapons: ${ctx.mrpgGear.weapons.join(", ")}. Armor: ${ctx.mrpgGear.armour.join(", ")}. Accessories: ${ctx.mrpgGear.accessories.join("; ")}. The Engine converts a clear name such as "Ring of Strength" or "Iron Longsword" to the matching item, but any other name stays a story item the party cannot equip.`,
+                ]
+              : []),
             // Things made to last only so long (1.760), counted on the game's clock: Creation's.
             ...(ctx.ruleset
               ? [
@@ -2949,7 +2948,6 @@ export function insertStableGmInstructions<M extends { role: string; content: st
     at < 0 ? `${system.content}\n\n${text}` : `${system.content.slice(0, at)}${text}\n\n${system.content.slice(at)}`;
 }
 
-/** Build the setup prompt for initial game creation. */
 export interface SetupPromptContext {
   rating?: "sfw" | "nsfw";
   /** The player's own rating guidelines, used instead of the built-in text for `rating`. */
@@ -2958,19 +2956,14 @@ export interface SetupPromptContext {
   storyStyle?: GameStoryStyle;
   violence?: GameViolenceLevel;
   contentBoundaries?: string[];
-  /** Full persona card text (player character) */
   personaCard?: string | null;
-  /** Exact player persona name, when known */
   playerName?: string | null;
-  /** Full party member card texts */
   partyCards?: string[];
   /** Other human players need cards too, but the GM does not write companion arcs for them. */
   guestPlayerNames?: string[];
   /** Exact starting party member names selected by the user */
   partyNames?: string[];
-  /** GM character card text (if using a character as GM) */
   gmCharacterCard?: string | null;
-  /** Enable custom HUD widgets in the game blueprint */
   enableCustomWidgets?: boolean;
   /** User-selected HUD widgets that should be used instead of model-designed setup widgets. */
   customHudWidgets?: HudWidget[];
@@ -3375,7 +3368,6 @@ export function buildSetupPrompt(ctx: SetupPromptContext = {}): string {
   ].join("\n");
 }
 
-/** Build a prompt for concluding a session in one pass. */
 export function buildSessionConclusionPrompt(args: {
   language?: string | null;
   includeCharacterCards: boolean;
@@ -3445,7 +3437,6 @@ export function buildSessionConclusionPrompt(args: {
   ].join("\n");
 }
 
-/** Build the prompt for adjusting campaign progression at session end. */
 export function buildCampaignProgressionPrompt(language?: string | null, contentBoundaries: string[] = []): string {
   const normalizedLanguage = normalizePromptLanguage(language);
   const boundaries = gameContentBoundariesBlock(contentBoundaries, true);

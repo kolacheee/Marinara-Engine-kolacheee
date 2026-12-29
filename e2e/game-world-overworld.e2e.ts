@@ -152,7 +152,7 @@ test("a world game opens on the overworld, and a walk moves the party and the cl
     // The walk: the party is there, the clock has passed the trip, and the next turn will tell it.
     await card.getByRole("button", { name: "Walk there", exact: true }).click();
     // The 3D map draws slowly in a software-rendered test browser: the walk takes many seconds there.
-    await expect(page.getByRole("status").filter({ hasText: "Walked to Thornmere." })).toBeVisible({
+    await expect(page.getByRole("status").filter({ hasText: "Traveled to Thornmere." })).toBeVisible({
       timeout: 120_000,
     });
     await expect(page.getByRole("button", { name: /^Thornmere, .*: the party is here$/u })).toBeAttached();

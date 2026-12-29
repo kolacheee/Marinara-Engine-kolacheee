@@ -523,7 +523,6 @@ export function Modal({
       onTransitionEnd={handleAnimationEnd}
       {...(modeless ? {} : backdropDismiss)}
     >
-      {/* Backdrop */}
       {!modeless && (
         <div
           data-backdrop-dismiss-surface="true"
@@ -544,7 +543,6 @@ export function Modal({
         />
       )}
 
-      {/* Panel */}
       <div
         ref={panelRef}
         tabIndex={-1}
@@ -557,7 +555,7 @@ export function Modal({
         style={{
           ...panelStyle,
           // A resized dialog keeps its size, as far as the screen has room for it.
-          // A side it was never resized on follows its content, as before.
+          // A side it was never resized on follows its content.
           ...(size?.width ? { width: `min(${size.width}px, 100%)`, maxWidth: "none" } : {}),
           ...(size?.height ? { height: `min(${size.height}px, 100%)`, maxHeight: "100%" } : {}),
           // The shell's unlayered message-in keyframe would override this inline slide on phones.
@@ -591,7 +589,6 @@ export function Modal({
               {isWindowResizeCorner(edge) ? <WindowResizeGrip corner={edge} /> : null}
             </div>
           ))}
-        {/* Header */}
         {!hideHeader && (
           <div
             className={`shrink-0 flex items-center justify-between ${NEUTRAL_PANEL_HEADER} ${sheetHeader && !titleSlot ? "max-sm:relative max-sm:min-h-13 max-sm:justify-center max-sm:px-12" : ""}`}
@@ -615,7 +612,6 @@ export function Modal({
           </div>
         )}
 
-        {/* Content */}
         <div
           ref={contentRef}
           className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 ${NEUTRAL_PANEL_SCROLL_AREA} ${contentClassName ?? ""}`}

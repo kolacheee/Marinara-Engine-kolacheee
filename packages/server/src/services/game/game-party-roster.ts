@@ -2,8 +2,8 @@ import type { DB } from "../../db/connection.js";
 import { gameRosterPlace } from "./game-roster-place.js";
 // Game: who is in a game's party (#10605): matching names, recruiting and removing members, the party copy of an NPC
 // and the game cards the Game Master writes for them.
-import { normalizeCharacterLookupName } from "./name-normalization.js";
 import {
+  normalizeCharacterLookupName,
   type GameSetupConfig,
   type GameNpc,
   type RulesetCatalogEntriesById,
@@ -209,13 +209,10 @@ export interface MergeRecruitResult {
 }
 
 /**
- * Merge a single recruit into the freshest committed game metadata.
- *
- * Called from inside the `/party/recruit` patchMetadata updater so the recruit's party / card /
- * setup-config additions reconcile against metadata committed during the (multi-second) recruit-card
- * LLM window, rather than the pre-LLM snapshot. Re-reading gamePartyCharacterIds / gameCharacterCards /
- * gameSetupConfig from `current` keeps a concurrent /party/recruit or /party/remove on the same chat
- * from being reverted on the blob-level metadata write (#2627, residual concurrency facet of #2613).
+ * Merge a single recruit into the freshest committed game metadata. Called from inside the
+ * `/party/recruit` patchMetadata updater, so a concurrent /party/recruit or /party/remove that
+ * committed during the recruit-card LLM call is not reverted by the blob-level metadata write (#2613,
+ * #2627).
  */
 export function mergeRecruitIntoGameMetadata(input: MergeRecruitInput): MergeRecruitResult {
   const {

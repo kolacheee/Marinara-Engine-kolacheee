@@ -2,6 +2,7 @@
 // generating them.
 import { z } from "zod";
 import {
+  normalizeCharacterLookupName,
   gameRouteGenerateAssetsSchema,
   resolveGameSetupArtStylePrompt,
   type SceneIllustrationRequest,
@@ -73,7 +74,6 @@ import {
 } from "./scene-asset-npcs.js";
 import { parseStoredJson } from "./jsonish.js";
 import { findCharAvatarFuzzy } from "./npc-avatar-utils.js";
-import { normalizeCharacterLookupName } from "./name-normalization.js";
 import { trimmedStringOrNull } from "../../utils/large-json.js";
 import {
   GAME_ASSET_PORTRAIT_CONCURRENCY,
@@ -656,7 +656,6 @@ export function createGameAssets(db: DB) {
       let generatedIllustration: { tag: string; segment?: number } | null = null;
       const generatedNpcAvatars: Array<{ name: string; avatarUrl: string }> = [];
 
-      // Generate background
       if (!assetAbortSignal.aborted && backgroundGenerationEnabled && input.backgroundTag) {
         const slug = generatedBackgroundSlug(input.backgroundTag, gameArtFamily(meta));
         const backgroundDescription =
@@ -953,7 +952,6 @@ export function createGameAssets(db: DB) {
         }
       }
 
-      // Generate NPC avatars
       if (!assetAbortSignal.aborted && input.npcsNeedingAvatars?.length) {
         const forceNpcAvatarNames = new Set(
           (input.forceNpcAvatarNames ?? []).map((name) => normalizeJournalMatch(name)).filter(Boolean),

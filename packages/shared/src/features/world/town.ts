@@ -64,8 +64,8 @@ export interface WorldTown {
   settlementId: string;
   width: number;
   height: number;
-  /** One character per cell, row by row: "." open ground, "s" street, "q" the square; by hand also o, t, w
-   *  and (Phase 2) f, p, ~, b, h (WORLD_TOWN_GROUND). */
+  /** One character per cell, row by row: "." open ground, "s" street, "q" the square; by hand also o, t,
+   *  w, f, p, ~, b, h (WORLD_TOWN_GROUND). */
   ground: string;
   square: { x: number; y: number; w: number; h: number };
   buildings: WorldTownBuilding[];
@@ -563,7 +563,7 @@ function layOutTown(
  * anywhere free (a placed building's move is dropped), then the painted ground, sparing
  * every building and the cell before its door (which may be paved: street, square or path), the middle of
  * the square (its well, where walks to it end) and the market's stalls, then the decorations. What does not
- * fit is skipped, and said. A layout using Phase 2's placements, ground kinds or decorations must also leave
+ * fit is skipped, and said. A layout using placements, ground kinds or decorations must also leave
  * every door reachable from the square. Places count from 1.
  */
 function layOutByHand(
@@ -605,7 +605,7 @@ function layOutByHand(
     // A lot a cell back from its street (generator 3) gets its path when a building moves onto it.
     if (cells[lot.door.y * width + lot.door.x] === ".") cells[lot.door.y * width + lot.door.x] = "p";
   }
-  // Buildings placed anywhere free (Phase 2)
+  // Buildings placed anywhere free
   const middle = { x: square.x + Math.floor(square.w / 2), y: square.y + Math.floor(square.h / 2) };
   const isStall = (x: number, y: number) => stalls.some((stall) => stall.x === x && stall.y === y);
   const seenPlace = new Set<string>();
@@ -713,7 +713,7 @@ function layOutByHand(
       deco.push({ tile: each.tile, x: each.x, y: each.y });
     }
   }
-  // Every door reachable from the square (Phase 2 layouts)
+  // Every door reachable from the square
   const free = entry.place?.length || entry.deco?.length || /[fp~bh]/.test(entry.ground ?? "");
   if (free) {
     const reached = worldTownReach({ width, height, ground: cells.join(""), buildings, stalls, square });

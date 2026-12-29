@@ -389,9 +389,9 @@ export interface TacticalCombatState {
   formation?: TacticalFormation;
   /** Provenance for a generated grid. Optional so legacy snapshots remain valid. */
   battlefield?: TacticalBattlefieldProvenance;
-  /** Individual initiative: the order units take their turns in every round, rolled once
-   *  at the start. The unit whose turn it is is the first standing one in it that has not acted. Absent
-   *  on fights by side, which every fight before this was. */
+  /** Individual initiative: the order units take their turns in every round, rolled once at the start.
+   *  The unit whose turn it is is the first standing one in it that has not acted. Absent on fights by
+   *  side. */
   initiative?: { order: string[] };
 }
 

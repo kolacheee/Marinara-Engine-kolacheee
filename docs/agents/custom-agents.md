@@ -36,17 +36,17 @@ Abilities are opt-in powers. Each stays blocked until you turn on its toggle.
 
 - **Create lorebooks**: create a new agent-made lorebook when its lore output has no target.
 - **Edit lorebooks**: write lorebook entries or return lorebook update results.
-- **Edit messages**: replace the generated message text, or add continuation choices to it.
+- **Edit chat messages**: replace the generated message text, or add continuation choices to it.
 - **Edit trackers**: update game, character, persona or custom tracker state.
-- **Frontend styling**: apply a temporary visual style during generation.
+- **Change frontend styling**: apply a temporary visual style during generation.
 - **Change chat backgrounds**: change and save the background for a chat.
 - **Change character sprites**: change character and persona expressions shown in chat.
 - **Control media playback**: control Spotify, YouTube or local music.
 - **Control haptic devices**: send bounded commands to a connected haptic device.
 - **Edit About Me details**: change chat-specific About Me text. Public card changes still need your approval.
-- **Image generation**: send an image prompt to the image generator.
-- **Vectors/embeddings**: use vector context. Vectors let Marinara search text by meaning.
-- **Main prompt edits**: edit the prompt sent to the main model.
+- **Trigger image generation**: send an image prompt to the image generator.
+- **Access vectors and embeddings**: use vector context. Vectors let Marinara search text by meaning.
+- **Edit the main prompt**: edit the prompt sent to the main model.
 - **Create character cards**: propose a new character card. It is saved only after you review and accept it.
 - **Choose active chat characters**: choose which attached characters are enabled for the current Conversation or Roleplay reply.
 
@@ -60,7 +60,7 @@ Types that need no ability:
 
 - **Context Injection**: adds text before generation, or records a note after it. The easiest start.
 
-Types that need **Edit messages**:
+Types that need **Edit chat messages**:
 
 - **Text Rewrite**: replaces the message text after the reply.
 - **Interactive choices**: adds continuation choices to the message.
@@ -75,10 +75,10 @@ Types that need **Edit trackers** (for the exact format, see [What a tracker age
 
 Other types, each with its own ability:
 
-- **Lorebook Update** (Edit lorebooks): creates or updates lorebook entries.
-- **Image prompt** (Image generation): asks the image generator to draw a scene.
-- **Prompt Patch** (Main prompt edits): adds, prepends or replaces prompt sections.
-- **Frontend Style** (Frontend styling): applies a temporary styling effect.
+- **Lorebook Update** (Edit lorebooks or Create lorebooks): creates or updates lorebook entries.
+- **Image prompt** (Trigger image generation): asks the image generator to draw a scene.
+- **Prompt Patch** (Edit the main prompt): adds, prepends or replaces prompt sections.
+- **Frontend Style** (Change frontend styling): applies a temporary styling effect.
 - **Background change** (Change chat backgrounds): picks and saves an available background.
 - **Sprite change** (Change character sprites): changes expressions shown in chat.
 - **Spotify control**, **YouTube control**, **Local music control** (Control media playback): control playback.
@@ -130,15 +130,16 @@ To replace all fields, return a list. After this reply, only `Coins` and `Ration
 
 When nothing changed, the agent can return `{}`.
 
-- **Names**: Marinara finds a field by its name. Capital letters and extra spaces do not matter. A field without a name is ignored. A whole list saves each name the way the agent wrote it, so ask for the exact names.
-- **Values**: write every value in quotation marks, numbers too: `"10"`, not `10`. Without them, the main model sees an empty value.
+- **Names**: Marinara finds a field by its name. Capital letters and extra spaces do not matter. A field without a name is ignored. A whole list saves each name the way the agent wrote it, except on a field with a lock, so ask for the exact names.
+- **Values**: write text in quotation marks. A number works with or without them: Marinara saves `10` as the text `"10"`.
 - **Locks**: a [locked](../roleplay/hud-and-trackers.md#lock-mode) value stays as it is. Neither `removed` nor a list without the field deletes it. This is the same for every tracker result type.
-- **Phase**: choose **Parallel** or **Post-Processing**. Marinara does not save the tracker result of a **Pre-Generation** agent.
+- **Phase**: choose **Parallel** or **Post-Processing**. Marinara does not save the tracker result of a **Pre-Generation** agent, and the editor shows a note when you combine the two.
+- **Where it shows**: in Roleplay, what the agent saves shows in the [HUD](../roleplay/hud-and-trackers.md#the-hud-widgets) and goes into the main prompt. You do not need the matching downloadable tracker for that. You can edit and lock the values there. For **Persona Stats**, the agent's own **Persona fields** switches decide what shows while the downloadable **Persona Stats** is off.
 
 The other types work the same way, with these differences:
 
 - **Character Tracker**: the key is `presentCharacters`. Marinara finds a character by `characterId`, or by `name` when the agent gives no ID. Details left out of `updates` stay. A whole list removes the characters it leaves out. For the others, it keeps only the details it names, plus custom fields and stats. An empty list changes nothing.
-- **Persona Stats**: the keys are `stats` for the status bars and `status` for the status line. The agent can only change the value of bars your persona has. A list works like `updates`, so bars left out stay. New bars and `removed` are ignored. A value above the bar's maximum is lowered to it. `pools`, `outfit` and `customFields` work when their switches are on under **Persona fields**.
+- **Persona Stats**: the keys are `stats` for the status bars and `status` for the status line. The agent can only change the value of bars your persona has. A list works like `updates`, so bars left out stay. New bars and `removed` are ignored. A value above the bar's maximum is lowered to it, and a value below its minimum (0, unless the persona's card sets another one) is raised to it. `pools`, `outfit` and `customFields` work when their switches are on under **Persona fields**.
 - **Inventory Tracker**: the keys are `currencies`, `equipped` and `inventory`. Each takes changes or a whole list, and a key left out keeps its items. An item added to `equipped` leaves `inventory`. The short form works only for items that are already tracked. One item without a name, or with a `qty` below 1, makes Marinara refuse the whole reply.
 - **Game State**: the keys are `date`, `time`, `location`, `weather`, `temperature` and `worldCustomFields`. A key that is left out or `null` stays as it is. In `worldCustomFields`, a list keeps the fields it leaves out, so only `removed` deletes one. The short form does nothing here.
 
@@ -162,7 +163,7 @@ A new custom agent does not see the trackers. Under **Context Sources**, set **T
 
 ### Controls for image agents in a chat
 
-An agent with the **Image generation** ability gets two extra controls in **Chat settings → Agents → Custom agents**.
+An agent with the **Trigger image generation** ability gets two extra controls in **Chat settings → Agents → Custom agents**.
 
 - **Image model**: overrides the image connection for this agent in this chat only. Leave it on **Agent default** to keep the agent's own setting. The chat's **Image style** also applies to custom-agent images.
 - **Camera button**: makes an image now, without waiting for activation keywords. If the agent's template declines to write a prompt, you get an error toast instead of an image.
@@ -201,7 +202,7 @@ When someone adds the agent to a chat, a **Prompt Mode** dropdown lists your opt
 
 ## Other settings
 
-- **Model override**: use a different model for this agent, for example a cheaper one. Leave it empty to use the chat's model. The agent sends the generation parameters saved on that connection. See [Parameters for agents](../prompts/generation-parameters.md#parameters-for-agents).
+- **Model override**: use a different model for this agent, for example a cheaper one. Leave it empty to use the model with the **Agents** job, or the chat's model if there is none. The agent sends the generation parameters saved on that connection. See [Parameters for agents](../prompts/generation-parameters.md#parameters-for-agents).
 - **Agent Budget**: **Chat history** is how many recent messages the agent reads (default 5). **Max Output Tokens** is the number of tokens reserved for the agent's answer (default 4096, from 128 to 32768).
 - **Add as Prompt Section**: makes the agent's latest output available as a section you can place in a prompt preset.
 - **Context Sources**: what the agent reads besides its instructions. **Characters** and **Persona** each have three choices: **Off**, **Full card** or **Public summary**. **Public summary** sends only the name and the card's **Public summary** field. If that field is empty, only the name is sent. To write one, see [Card tab](../characters/creating-and-editing-characters.md#card). When several agents share one request, each source uses the widest choice among them: **Full card**, then **Public summary**, then **Off**.
@@ -214,7 +215,7 @@ Macros such as `{{user}}` and `{{char}}` work in the **Prompt Template**. See [M
 This agent rewrites every reply into British English.
 
 1. Name it `British English Editor`.
-2. Under **Custom Agent Abilities**, turn on **Edit messages**.
+2. Under **Custom Agent Abilities**, turn on **Edit chat messages**.
 3. Under **Result Type**, pick **Text Rewrite**. The phase switches to **Post-Processing**.
 4. Paste this into **Prompt Template**:
 
@@ -243,7 +244,7 @@ To export one agent, choose **Export** in the **⋯** menu at the top of its edi
 External imports are locked by default.
 
 1. Open **Settings → Advanced → Security** and turn on **Allow custom Agent imports**. No `.env` change is needed.
-2. Open **Library → Agents**, click **Import agents** (the download icon next to **Starter kits**), choose **Choose files** or **Choose folder**, and pick the agent files.
+2. Open **Library → Agents**, click **Import / Export**, then **Import**, (the download icon next to **Starter kits**), choose **Choose files** or **Choose folder**, and pick the agent files.
 3. Review the permission list Marinara shows. Approve only what the agent needs. Unchecked capabilities stay blocked.
 
 This lock affects only agents from files, folders or custom repositories. Agents you create and official agents from **Library → Agents** work normally. Each imported file gets a new custom identity, so it cannot replace an official agent.

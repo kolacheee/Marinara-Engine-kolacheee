@@ -6,8 +6,12 @@ import {
   getRoleplayStoryInfluence,
   MARI_PRESET_IDS,
   parseLorebookWriterOrder,
+  clampEditedPersonaStat,
+  findPersonaStatBar,
   partialInput,
   personaStatBarSchema,
+  personaStatRow,
+  type PersonaStatBar,
 } from "@marinara-engine/shared";
 import {
   cleanupDeletedMessagesInfluences,
@@ -36,6 +40,7 @@ import {
   clampChatSummaryPreviousCount,
   markAutonomousUnreadSchema,
   reassignMessagePersonaSchema,
+  changeMessageSpeakerSchema,
   normalizeChatSummaryEntries,
   normalizeSummaryReadBehind,
   normalizeAdvancedMemorySettings,
@@ -96,17 +101,14 @@ import { createMessageTrashStorage, MessageTrashPinnedLimitError } from "../serv
 import { createChatPresetsStorage } from "../services/storage/chat-presets.storage.js";
 import { createCharactersStorage } from "../services/storage/characters.storage.js";
 import { personaSnapshotFromIdentity, resolveChatUserIdentity } from "../services/chat-user-identity.js";
+import { configuredPersonaStatBars } from "../services/agents/persona-stat-bars.js";
 import { withAvatarFileLifecycleLock } from "../services/image/avatar-file-lifecycle.js";
 import { isFeatureEnabled } from "../services/features/feature-settings.js";
 import { createConnectionsStorage } from "../services/storage/connections.storage.js";
 import { createConnectionAccountsStorage, pickLimits } from "../services/storage/connection-accounts.storage.js";
 import { readChatModelOverride } from "../services/generation/connection-resolution.js";
 import { createLorebooksStorage } from "../services/storage/lorebooks.storage.js";
-import {
-  createGameStateStorage,
-  parseStoredRulesetLive,
-  parseStoredRulesetClocks,
-} from "../services/storage/game-state.storage.js";
+import { parseStoredRulesetLive, parseStoredRulesetClocks } from "../services/storage/game-state.storage.js";
 import {
   formatOwnerSpatialBreadcrumb,
   projectGameSnapshotLocation,
@@ -153,6 +155,7 @@ import { collectCapabilityLorebookClaims } from "../services/capability-packages
 import { mergeTrackerPortraitPicks, storedTrackerPortrait } from "../services/game/tracker-npc-portraits.js";
 import { parseLorebookWriteApprovalText } from "./generate/agent-write-approval.js";
 import { getLorebookNamingScheme, persistLorebookKeeperUpdates } from "./generate/lorebook-keeper-utils.js";
+import { trackerBackfillMessages } from "../services/generation/agent-retry/tracker-backfill.js";
 import { clampRoleplaySummaryMaxTokens } from "../services/generation/roleplay-summary-runtime.js";
 import {
   PersonaDmError,
@@ -203,6 +206,7 @@ import {
   dropRemovedChatCardVariables,
   seedNewRoleplayChatTrackerDefaults,
 } from "../services/chats/chat-card-setup.js";
+import { resolveTrackerCardSync } from "../services/chats/sync-tracker-cards.js";
 import {
   isHomeProfessorMariChat,
   hasProfessorMariCharacter,
@@ -268,15 +272,6 @@ import { randomUUID } from "node:crypto";
 import { resolveAgentsDefaultConnectionId } from "../services/generation/agent-resolution.js";
 import { resolveChatImagePlan } from "../services/image/chat-image-plan.js";
 import { GameCompanyFullError } from "../services/game/game-party-roster.js";
-
-export {
-  CHAT_LIST_OMITTED_METADATA_KEYS,
-  chatListQueryError,
-  normalizeChatForResponse,
-  omitChatListMetadata,
-  pageChatList,
-  withoutPromptOnlyExtra,
-} from "../services/chats/chat-records.js";
 
 /** Bar and pool rows a manual tracker edit may store (#10479). Color is required: the HUD always sends one, and
  *  `resolvePersonaStatBars` reads a colorless row as malformed and would fall back to the card. */
@@ -1888,7 +1883,6 @@ export async function chatsRoutes(app: FastifyInstance) {
     return reply.status(204).send();
   });
 
-  // Clear every conversation note targeting a chat
   app.delete<{ Params: { id: string } }>("/:id/notes", async (req, reply) => {
     await storage.clearNotes(req.params.id);
     return reply.status(204).send();
@@ -2156,6 +2150,13 @@ export async function chatsRoutes(app: FastifyInstance) {
     return summarizeChatUsage({ messages, swipesByMessage, agentRuns });
   });
 
+  // How many messages a tracker backfill can read (#11942): from the start marker, without the ones hidden from the AI.
+  app.get<{ Params: { id: string } }>("/:id/tracker-backfill/message-count", async (req, reply) => {
+    const chat = await storage.getById(req.params.id);
+    if (!chat) return notFound(reply, "Chat not found");
+    return { count: trackerBackfillMessages(await storage.listMessages(chat.id), chat.mode).length };
+  });
+
   // Older Roleplay messages no summary covers yet, which the next prompt still sends past the recent tail (#8831).
   app.get<{ Params: { id: string } }>("/:id/summary-backlog", async (req, reply) => {
     return answerChatRequest(reply, () => chatSummaryBacklog(storage, req.params.id));
@@ -2218,7 +2219,6 @@ export async function chatsRoutes(app: FastifyInstance) {
     return answerChatRequest(reply, () => refreshChatMemoryRecall(app.db, storage, req.params.id));
   });
 
-  // Clear all memory-recall chunks for this chat.
   app.delete<{ Params: { id: string } }>("/:id/memories", async (req, reply) => {
     return answerChatRequest(reply, async () => {
       await clearChatMemoryRecall(app.db, storage, req.params.id);
@@ -2226,7 +2226,6 @@ export async function chatsRoutes(app: FastifyInstance) {
     });
   });
 
-  // Delete one memory-recall chunk from this chat.
   app.delete<{ Params: { id: string; memoryId: string } }>("/:id/memories/:memoryId", async (req, reply) => {
     return answerChatRequest(reply, async () => {
       await deleteChatMemoryChunk(app.db, storage, req.params.id, req.params.memoryId);
@@ -2239,7 +2238,6 @@ export async function chatsRoutes(app: FastifyInstance) {
       Object.hasOwn(extra, key),
     );
 
-  // Create message
   app.post<{ Params: { id: string } }>("/:id/messages", async (req, reply) => {
     const input = createMessageSchema.parse({ ...(req.body as Record<string, unknown>), chatId: req.params.id });
     if (hasMariRunFields(parseExtra(input.extra))) {
@@ -2745,7 +2743,6 @@ export async function chatsRoutes(app: FastifyInstance) {
     return summary;
   });
 
-  // Reassign historical persona snapshots on user messages
   app.post<{ Params: { chatId: string } }>("/:chatId/messages/reassign-persona", async (req, reply) => {
     const chat = await storage.getById(req.params.chatId);
     if (!chat) return notFound(reply, "Chat not found");
@@ -2784,75 +2781,50 @@ export async function chatsRoutes(app: FastifyInstance) {
     });
   });
 
-  // Get game state for a specific message + swipe (does not fall back to latest)
-  app.get<{
-    Params: { chatId: string; messageId: string };
-    Querystring: { swipeIndex?: string | number };
-  }>("/:chatId/messages/:messageId/game-state", async (req, reply) => {
-    const message = await storage.getMessage(req.params.messageId);
-    if (!message || message.chatId !== req.params.chatId) {
-      return notFound(reply, "Message not found");
-    }
-    const chat = await storage.getById(req.params.chatId);
-    if (!chat) return notFound(reply, "Chat not found");
-
-    const rawSwipeIndex = req.query.swipeIndex;
-    if (typeof rawSwipeIndex === "string" && rawSwipeIndex.trim().length === 0) {
-      return reply.status(400).send({ error: "swipeIndex must be a non-negative integer" });
-    }
-    const swipeIndex =
-      rawSwipeIndex === undefined
-        ? typeof message.activeSwipeIndex === "number"
-          ? message.activeSwipeIndex
-          : 0
-        : typeof rawSwipeIndex === "number"
-          ? rawSwipeIndex
-          : Number(rawSwipeIndex);
-    if (!Number.isInteger(swipeIndex) || swipeIndex < 0) {
-      return reply.status(400).send({ error: "swipeIndex must be a non-negative integer" });
-    }
-
-    const gameStateStore = createGameStateStorage(app.db);
-    const rawRow = await gameStateStore.getByChatAndMessage(req.params.chatId, req.params.messageId, swipeIndex);
-    if (!rawRow) return reply.send(null);
-    const ownerSpatialProjection = await resolveOwnerSpatialProjection(
-      req.params.chatId,
-      {
-        exactAnchor: { messageId: req.params.messageId, swipeIndex },
-      },
-      chat.metadata,
-    );
-    const row = projectGameSnapshotLocation(rawRow, ownerSpatialProjection)!;
-    const manualOverrides = parseSnapshotJson<Record<string, string> | null>(row.manualOverrides, null);
-    if (manualOverrides && ownerSpatialProjection?.ownerMode === "game") {
-      delete manualOverrides.location;
-    }
-
-    return {
-      id: row.id,
-      chatId: row.chatId,
-      messageId: row.messageId,
-      swipeIndex: row.swipeIndex,
-      date: row.date,
-      time: row.time,
-      location: row.location,
-      weather: row.weather,
-      temperature: row.temperature,
-      worldCustomFields: normalizeWorldCustomFields(parseSnapshotJson(row.worldCustomFields, [])),
-      presentCharacters: parseSnapshotJson(row.presentCharacters, []),
-      recentEvents: parseSnapshotJson(row.recentEvents, []),
-      playerStats: parseSnapshotJson(row.playerStats, null),
-      personaStats: parseSnapshotJson(row.personaStats, null),
-      personaPools: parseSnapshotJson(row.personaPools, null),
-      manualOverrides,
-      fieldLocks: parseTrackerFieldLocks(row.fieldLocks),
-      hiddenTrackerFields: parseTrackerHiddenFields(row.hiddenTrackerFields),
-      rulesetLive: parseStoredRulesetLive(row.rulesetLive),
-      rulesetClocks: parseStoredRulesetClocks(row.rulesetClocks),
-      committed: (row.committed as any) === 1,
-      createdAt: row.createdAt,
-    };
-  });
+  // Change who said one saved reply of a group chat (#11891). Its text, swipes, reasoning and time stay as they are.
+  app.post<{ Params: { chatId: string; messageId: string } }>(
+    "/:chatId/messages/:messageId/speaker",
+    async (req, reply) => {
+      const parsed = changeMessageSpeakerSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return reply.status(400).send({ error: parsed.error.issues[0]?.message ?? "Invalid request body" });
+      }
+      const { characterId } = parsed.data;
+      return withChatMetadataPatchQueue(req.params.chatId, async () => {
+        const chat = await storage.getById(req.params.chatId);
+        if (!chat) return notFound(reply, "Chat not found");
+        const message = await storage.getMessage(req.params.messageId);
+        if (!message || message.chatId !== req.params.chatId) return notFound(reply, "Message not found");
+        if (message.role !== "assistant" && message.role !== "narrator") {
+          return reply.status(400).send({ error: "Only a character's or the Narrator's message can change speaker." });
+        }
+        const chatCharacterIds = resolveChatCharacterIds(chat.characterIds);
+        if (chat.mode === "game" || chatCharacterIds.length < 2) {
+          return reply.status(400).send({ error: "Only a group chat's messages can change speaker." });
+        }
+        if (characterId === null && chat.mode !== "roleplay") {
+          return reply.status(400).send({ error: "Only a Roleplay message can belong to the Narrator." });
+        }
+        if (characterId !== null && !chatCharacterIds.includes(characterId)) {
+          return reply.status(400).send({ error: "This character is not in the chat." });
+        }
+        // A narrator row (a scene's description, a dice roll) is the Narrator's already.
+        if (characterId === null && message.role === "narrator") return message;
+        const character = characterId === null ? null : await createCharactersStorage(app.db).getById(characterId);
+        if (characterId !== null && !character) return notFound(reply, "Character not found");
+        const updated = await storage.setMessageSpeaker(
+          req.params.messageId,
+          characterId && character
+            ? { characterId, characterName: readCharacterNameFromRow(character) || "Character" }
+            : null,
+        );
+        if (!updated) return notFound(reply, "Message not found");
+        // The reply to a player's /dm names its writer on the story's "Text from" card.
+        const syncedStoryChatId = await syncReplyCardToShownSwipe(req.params.chatId, req.params.messageId);
+        return syncedStoryChatId ? { ...updated, syncedStoryChatId } : updated;
+      });
+    },
+  );
 
   // Get latest game state for a chat (respects the active swipe of the last assistant message)
   app.get<{ Params: { id: string } }>("/:id/game-state", async (req, reply) => {
@@ -2907,7 +2879,6 @@ export async function chatsRoutes(app: FastifyInstance) {
           return [];
         }
       })();
-      // Build a name → avatarPath map from the chat's character records
       const nameToAvatar = new Map<string, string>();
       if (chatCharIds.length > 0) {
         const charRows = await app.db
@@ -2969,7 +2940,36 @@ export async function chatsRoutes(app: FastifyInstance) {
     return withChatMetadataPatchQueue(req.params.id, () => updateGameState(req, reply));
   });
 
-  async function updateGameState(req: { params: { id: string }; body: unknown }, reply: FastifyReply) {
+  // Bring the bars and custom fields of the chat's cards into the trackers it shows (#11941). Saved as a hand edit,
+  // like the State Editor's, so a regenerated reply keeps it.
+  app.post<{ Params: { id: string } }>("/:id/game-state/sync-from-cards", async (req, reply) => {
+    return withChatMetadataPatchQueue(req.params.id, async () => {
+      const chat = await storage.getById(req.params.id);
+      if (!chat) return notFound(reply, "Chat not found");
+      const { createGameStateStorage } = await import("../services/storage/game-state.storage.js");
+      const row = await createGameStateStorage(app.db).getForGeneration(req.params.id, {
+        preferLatestVisible: true,
+        visibleAnchor: resolveVisibleGameStateAnchor(await storage.listMessages(req.params.id)),
+      });
+      // Without a saved state the chat still starts from the cards by itself.
+      if (!row) return { added: [], updated: [] };
+      const { fields, added, updated } = await resolveTrackerCardSync(app.db, chat, row);
+      if (Object.keys(fields).length > 0) {
+        const target = row.messageId ? { messageId: row.messageId, swipeIndex: row.swipeIndex } : {};
+        const body = { ...fields, ...target, manual: true };
+        await updateGameState({ params: req.params, body }, reply, { keepBarValues: true });
+        if (reply.sent) return reply;
+      }
+      return { added, updated };
+    });
+  });
+
+  async function updateGameState(
+    req: { params: { id: string }; body: unknown },
+    reply: FastifyReply,
+    // "Sync from card" has bounded the values itself, and left the locked ones as they are.
+    { keepBarValues = false } = {},
+  ) {
     const { createGameStateStorage } = await import("../services/storage/game-state.storage.js");
     const gameStateStore = createGameStateStorage(app.db);
     const body = req.body as Record<string, unknown>;
@@ -3047,6 +3047,14 @@ export async function chatsRoutes(app: FastifyInstance) {
       const rows = manualPersonaStatRowsSchema.safeParse(body[key]);
       if (!rows.success) return reply.status(400).send({ error: `${key} must be a list of stat rows or null` });
       fields[key] = rows.data as any[];
+    }
+    if (fields.personaStats?.length && !keepBarValues) {
+      // What the card defines stays on the card; here it only bounds the value.
+      const identity = await resolveChatUserIdentity(createCharactersStorage(app.db), chat);
+      const bars = configuredPersonaStatBars(identity?.personaStats);
+      fields.personaStats = (fields.personaStats as PersonaStatBar[]).map((row) =>
+        personaStatRow(clampEditedPersonaStat(row, findPersonaStatBar(bars, row.name))),
+      );
     }
     if (body.fieldLocks !== undefined) fields.fieldLocks = normalizeTrackerFieldLocks(body.fieldLocks);
     if (body.hiddenTrackerFields !== undefined)
@@ -3315,7 +3323,6 @@ export async function chatsRoutes(app: FastifyInstance) {
     }
   };
 
-  // Delete a swipe without deleting the parent message
   app.delete<{ Params: { chatId: string; messageId: string; index: string } }>(
     "/:chatId/messages/:messageId/swipes/:index",
     async (req, reply) => {
@@ -3535,7 +3542,6 @@ export async function chatsRoutes(app: FastifyInstance) {
 
   // Branch (duplicate)
 
-  // Create a branch (copy) of an existing chat
   app.post<{ Params: { id: string } }>("/:id/branch", async (req, reply) => {
     return answerChatRequest(reply, () => branchChat(app.db, storage, req.params.id, req.body));
   });

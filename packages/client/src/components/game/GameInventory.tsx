@@ -591,10 +591,13 @@ export function GameInventory({
           next === 0 &&
           item.quantity > 1 &&
           !(await showConfirmDialog({
+            title: localizeUi("ui.chat.combinedplayerpanel.removeItem"),
             message: localizeUi("ui.game.gameinventory.removeAllValue1Confirm", {
               count: item.quantity,
               value1: gameInventoryStackLabel(item),
             }),
+            confirmLabel: localizeUi("ui.game.gameinventory.removeAll"),
+            tone: "destructive",
           }))
         ) {
           setAmountDraft(String(item.quantity));
@@ -713,7 +716,6 @@ export function GameInventory({
             : "relative flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-lg border border-white/10 bg-black shadow-[0_0_40px_rgba(0,0,0,0.8)] supports-[height:100dvh]:max-h-[85dvh]",
         )}
       >
-        {/* Header */}
         <div
           data-phone-toast-header
           className="flex items-center justify-between border-b border-white/8 bg-white/[0.02] px-4 py-3"

@@ -1,10 +1,9 @@
 // The in-game half of a ruleset character sheet: what changes during play.
 //
 // The BUILD (abilities, training, lists) lives on the game's copy of the card and is edited with
-// the shared `RulesetSheetEditor`. Everything else here is LIVE state — pool values, tracks, short
-// notes, conditions — and every change goes through `applyRulesetSheetOp`, the same function the
-// Game Master's `[sheet: ...]` commands go through. A player and the Game Master therefore obey
-// one set of rules: a pool that is empty cannot be spent from by either of them.
+// the shared `RulesetSheetEditor`. Everything else here is LIVE state (pool values, tracks, short
+// notes, conditions), and every change goes through `applyRulesetSheetOp`, as the Game Master's
+// `[sheet: ...]` commands do, so both obey one set of rules.
 //
 // Nothing here knows a system by name. Every pool, track, note, condition and rest is read out of
 // the definition, so a ruleset whose only resource is an empty-start "stress" track renders as
@@ -1086,7 +1085,7 @@ export function GameRulesetSheet({
                         title={text(pool.label)}
                       >
                         {text(pool.label)}
-                        {/* What its slots are cast at, where the pool says (a warlock's pact slots read no level). */}
+                        {/* What its slots are cast at, where the pool says. */}
                         {poolLevels[pool.key] !== undefined && (
                           <span className="ml-1 text-[0.6875rem] text-[var(--muted-foreground)]">
                             {localizeUi("game.ruleset.sheet.poolLevel", { level: poolLevels[pool.key]! })}

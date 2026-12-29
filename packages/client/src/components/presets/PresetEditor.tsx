@@ -156,7 +156,6 @@ import { toastDeleted } from "../../lib/deleted-toast";
 import { pickFiles } from "../../lib/pick-files";
 import { formatNumber } from "../../lib/format";
 
-// Tab definitions
 const TABS = [
   { id: "overview", label: "Overview", icon: FileText },
   { id: "sections", label: "Sections", icon: Layers },
@@ -189,24 +188,24 @@ const ROLE_ICONS: Record<string, FC<{ size: string | number; className?: string 
 };
 
 const MARKER_LABELS: Record<MarkerType, string> = {
-  character: "Character Info",
-  lorebook: "Lorebook Marker (All)",
-  persona: "Persona",
-  chat_history: "Chat History",
-  recent_history: "Recent History",
-  chat_summary: "Chat Summary",
-  older_summaries: "Older summaries",
-  current_scene_summary: "Current scene summary",
-  recalled_scenes: "Recalled scenes",
-  recalled_messages: "Recalled scenes",
-  memory_recall: "Memory Recall",
+  character: "ui.presets.sectionstab.markerCharacter",
+  lorebook: "ui.presets.sectionstab.markerLorebook",
+  persona: "ui.presets.sectionstab.markerPersona",
+  chat_history: "ui.presets.sectionstab.markerChatHistory",
+  recent_history: "ui.presets.sectionstab.markerRecentHistory",
+  chat_summary: "ui.presets.sectionstab.markerChatSummary",
+  older_summaries: "ui.presets.sectionstab.olderSummaries",
+  current_scene_summary: "ui.presets.sectionstab.markerCurrentSceneSummary",
+  recalled_scenes: "ui.presets.sectionstab.markerRecalledScenes",
+  recalled_messages: "ui.presets.sectionstab.markerRecalledScenes",
+  memory_recall: "ui.presets.sectionstab.markerMemoryRecall",
   // A locale key: `markerLabel` shows it through `localizeUi`.
   other_public_faces: "ui.presets.sectionstab.otherPublicFaces",
-  id_macro_cards: "ID macro cards",
-  world_info_before: "Lorebook Marker (Before)",
-  world_info_after: "Lorebook Marker (After)",
-  dialogue_examples: "Dialogue Examples",
-  agent_data: "Agent Data",
+  id_macro_cards: "ui.presets.sectionstab.markerIdMacroCards",
+  world_info_before: "ui.presets.sectionstab.markerWorldInfoBefore",
+  world_info_after: "ui.presets.sectionstab.markerWorldInfoAfter",
+  dialogue_examples: "ui.presets.sectionstab.markerDialogueExamples",
+  agent_data: "ui.presets.sectionstab.markerAgentData",
   // A locale key: `markerLabel` shows it through `localizeUi`.
   current_wardrobe: "ui.presets.sectionstab.currentWardrobe",
 };
@@ -493,7 +492,6 @@ export function PresetEditor() {
           title: localizeUi("ui.presets.preseteditor.saveBeforeExporting"),
           message: localizeUi("ui.presets.preseteditor.youHaveUnsavedPresetEditsSaveThemBeforeExporting"),
           confirmLabel: localizeUi("ui.presets.preseteditor.saveAndExport"),
-          cancelLabel: "Cancel",
         });
         if (!shouldSave) return;
         try {
@@ -693,7 +691,6 @@ export function PresetEditor() {
     if (review.fields.some(mine)) void restoreTakenOver();
   }, [mariReview.review, presetDetailId]);
 
-  // Parse sections in order
   const sectionOrder = useMemo(() => {
     if (!data?.preset) return [];
     const p = data.preset as any;
@@ -2305,7 +2302,7 @@ function SectionsTab({
       onCreateSection.mutate({
         presetId,
         identifier: opts?.isMarker ? opts.markerType : `section_${Date.now()}`,
-        name: opts?.isMarker ? markerLabel(opts.markerType!) : "New Section",
+        name: opts?.isMarker ? markerLabel(opts.markerType!) : localizeUi("ui.presets.sectionstab.newSection"),
         content: "",
         role: "system",
         isMarker: opts?.isMarker ?? false,
@@ -2315,7 +2312,7 @@ function SectionsTab({
   };
 
   const handleAddGroup = () => {
-    onCreateGroup.mutate({ presetId, name: "New group" });
+    onCreateGroup.mutate({ presetId, name: localizeUi("ui.presets.sectionstab.newGroup") });
   };
 
   // Drag & Drop
@@ -2449,7 +2446,9 @@ function SectionsTab({
       const created = await onCreateSection.mutateAsync({
         presetId,
         identifier: `${section.identifier ?? "section"}_copy_${Date.now()}`,
-        name: `${section.name ?? "Prompt block"} Copy`,
+        name: localizeUi("ui.presets.sectionstab.copyName", {
+          name: section.name ?? localizeUi("ui.presets.sectionstab.promptBlock"),
+        }),
         content: section.content ?? "",
         role: section.role ?? "system",
         enabled: isTrueFlag(section.enabled),
@@ -3240,7 +3239,9 @@ function SectionsTab({
                                 )}
                               >
                                 {localizeUi("ui.presets.sectionstab.markerType")}{" "}
-                                <strong>{markerLabel(mc.type as MarkerType) || "Unknown"}</strong>
+                                <strong>
+                                  {markerLabel(mc.type as MarkerType) || localizeUi("commandCenter.values.unknown")}
+                                </strong>
                                 <p className="mt-1 text-[var(--muted-foreground)]">
                                   {mc.type === "id_macro_cards"
                                     ? localizeUi("ui.presets.sectionstab.idMacroCardsDescription")
@@ -3389,10 +3390,18 @@ function SectionsTab({
             onCreateVariable.mutate({
               presetId,
               variableName: `VAR_${Date.now()}`,
-              question: "Choose an option",
+              question: localizeUi("ui.presets.sectionstab.chooseAnOption"),
               options: [
-                { id: `opt_${Date.now()}_a`, label: "Option A", value: "value_a" },
-                { id: `opt_${Date.now()}_b`, label: "Option B", value: "value_b" },
+                {
+                  id: `opt_${Date.now()}_a`,
+                  label: localizeUi("ui.presets.sectionstab.optionLetter", { letter: "A" }),
+                  value: "value_a",
+                },
+                {
+                  id: `opt_${Date.now()}_b`,
+                  label: localizeUi("ui.presets.sectionstab.optionLetter", { letter: "B" }),
+                  value: "value_b",
+                },
               ],
             })
           }
@@ -3465,7 +3474,6 @@ function SectionContentTextarea({
     focusedRef.current = true;
   };
 
-  // Cleanup timer on unmount
   useEffect(
     () => () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);

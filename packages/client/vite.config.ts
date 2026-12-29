@@ -146,7 +146,7 @@ function manualChunks(id: string) {
     return "game-world-data";
   // So is the world a game is set in (its kit, places, people, history and story), which grows with
   // every part of worldgen, rather than weight on the game tag parser's chunk.
-  if (/\/shared\/(?:dist|src)\/features\/world\//u.test(id)) return "game-world";
+  if (/\/shared\/(?:dist|src)\/features\/world\/(?!game-intro\.)/u.test(id)) return "game-world";
   // So is the sheet a ruleset builds (its fields, derived values and the math behind them), which grows
   // with every part of a sheet a ruleset can describe.
   if (/\/shared\/(?:dist|src)\/features\/rulesets\/(?:sheet-builder|sheet-math)\.(?:js|ts)$/u.test(id))
@@ -181,10 +181,6 @@ function manualChunks(id: string) {
   if (figure && /^(?:menagerie|small|wilds|bugs|fowl|sea|shades|wyrms)$/u.test(figure[2]!)) return "figure-creatures";
   // The world map's drawn landmarks grow with every setting: a chunk beside its scene's.
   if (/\/lib\/overworld3d\/(?:landmarks-more|refined|refined-new)\.js$/u.test(id)) return "overworld-landmarks";
-  // Rolldown otherwise coalesces the shared package's unassigned exports into
-  // one chunk. Keep its top-level modules within the same per-chunk budget.
-  const sharedModule = id.match(/\/shared\/(?:dist|src)\/([^/]+)\//u);
-  if (sharedModule) return `shared-${sharedModule[1]}`;
   if (!id.includes("/node_modules/")) return undefined;
   // Ignore checkout names, but keep pnpm peer suffixes so React and its consumers stay together.
   // Removing those suffixes splits eager React imports across chunks and creates startup cycles.
@@ -262,6 +258,7 @@ function bundleBudget(): Plugin {
           this.error("Legacy Motion 13 must load only with the dynamic package host");
         if (item.name === "vendor-validation-legacy")
           this.error("Legacy Zod 3 must load only with the dynamic package host");
+        if (item.name === "ruleset-schema") this.error("Opening Home must not load the Game ruleset validator");
         pending.push(...item.imports);
       }
 
@@ -374,6 +371,8 @@ export default defineConfig({
     rolldownOptions: {
       preserveEntrySignatures: false,
       treeshake: {
+        // The shared entry point re-exports validators for every mode. Only load the modules a screen uses.
+        moduleSideEffects: [{ test: /\/packages\/shared\/(?:dist|src)\//u, sideEffects: false }],
         // Strip debug console.log in production; keep warn/error and argument side effects.
         manualPureFunctions: process.env.NODE_ENV === "production" ? ["console.log"] : [],
       },
@@ -383,7 +382,11 @@ export default defineConfig({
           // Group only the selected modules, keeping each feature's dependencies
           // in their existing vendor/lazy boundaries instead of pulling them in.
           includeDependenciesRecursively: false,
-          groups: [{ name: manualChunks, debugName: "Marinara chunk boundaries" }],
+          groups: [
+            // Every glyph is a dynamic entry. Icons also imported by the app belong together, away from the rest of the catalog.
+            { name: "vendor-icons-shared", test: /lucide-react\/dist\/esm\/icons\//u, minShareCount: 2, priority: 1 },
+            { name: manualChunks, debugName: "Marinara chunk boundaries" },
+          ],
         },
       },
     },

@@ -1,4 +1,6 @@
 import {
+  chatIdForMariSession,
+  messageSpeakerId,
   partialInput,
   type PackageDocumentationRead,
   type StampedCapabilityCatalogPackage,
@@ -84,7 +86,6 @@ import {
 } from "../../config/runtime-config.js";
 import { logger } from "../../lib/logger.js";
 import { NotAvailableOnDeviceError } from "../../lib/app-error.js";
-import { chatIdForMariSession } from "../professor-mari/mari-session.js";
 import { createCharactersStorage } from "../storage/characters.storage.js";
 import { createChatsStorage, withChatSwipeSelectionQueue } from "../storage/chats.storage.js";
 import { createConnectionsStorage } from "../storage/connections.storage.js";
@@ -632,6 +633,7 @@ const PERSONA_VIEW_JSON_COLUMNS = [
   "avatarCrop",
   "trackerCardColors",
   "personaStats",
+  "trackerCustomFieldDefaults",
   "tags",
   "savedStatusOptions",
   "nameAliases",
@@ -1062,11 +1064,6 @@ function validationFromIssues(issues: MariDbValidationIssue[]): MariDbValidation
 }
 
 /**
- * A persona preview shows the flat persona view, like every other persona surface, so the change
- * receipt and in-field review name persona fields (`backstory`, `creatorNotes`), not card keys
- * (`extensions`, `creator_notes`). Restore works from `beforeRaw` / `afterRaw`, not from this.
- */
-/**
  * A change to a persona card. Personas are `characters` rows with `library: "persona"` since storage
  * format 12 (#10015); reviews and previews still call them personas, so the persona editor opens.
  */
@@ -1074,6 +1071,11 @@ function isPersonaCardChange(table: string, beforeRaw: Row | null | undefined, a
   return table === "characters" && (afterRaw ?? beforeRaw)?.library === "persona";
 }
 
+/**
+ * A persona preview shows the flat persona view, like every other persona surface, so the change
+ * receipt and in-field review name persona fields (`backstory`, `creatorNotes`), not card keys
+ * (`extensions`, `creator_notes`). Restore works from `beforeRaw` / `afterRaw`, not from this.
+ */
 function personaPreviewRow(raw: Row | null | undefined, parsed: Row | null | undefined): Row | null {
   const source = raw ?? parsed;
   if (!source) return null;
@@ -1986,6 +1988,7 @@ const CARD_EXTENSION_KEYS = new Set([
   "boxColor",
   "nameAliases",
   "personaStats",
+  "trackerCustomFieldDefaults",
 ]);
 
 /**
@@ -2898,15 +2901,13 @@ function truncateStr(value: string, max: number): string {
 }
 
 // Field-aware bounding for full-object reads (#4767)
-// A `.get` returns the whole parsed row, which for a heavy card (many long
-// alternate greetings, a big lorebook body) used to overflow the workspace
-// output cap and get sliced mid-field — silently, and sometimes dropping
-// name/description entirely. Instead we elide whole oversized fields (strings
-// and arrays, as a unit) largest-first, keeping the object structurally valid
-// and reporting exactly what was cut so the model can re-read any elided field
-// with `app_data { field, offset }`. A hard cap guarantees the serialized
-// overview stays under the char command cap even for pathological rows, so the
-// downstream compactOutput never has to re-slice it mid-JSON.
+// A `.get` returns the whole parsed row, which for a heavy card (many long alternate greetings, a
+// big lorebook body) would overflow the workspace output cap and get sliced mid-field. Instead we
+// elide whole oversized fields (strings and arrays, as a unit) largest-first, keeping the object
+// structurally valid and reporting exactly what was cut so the model can re-read any elided field
+// with `app_data { field, offset }`. A hard cap guarantees the serialized overview stays under the
+// char command cap even for pathological rows, so the downstream compactOutput never has to
+// re-slice it mid-JSON.
 const MARI_READ_OUTPUT_BUDGET = 24_000; // structured-elision target (pretty chars)
 const MARI_READ_HARD_CAP = 28_000; // absolute pretty-char ceiling, guaranteed
 const MARI_READ_FIELD_ELIDE_MIN = 200; // don't bother eliding values smaller than this
@@ -3977,8 +3978,8 @@ export class MariDbService {
         );
       }
       command = formatAppDataActionCommand(action, envelope);
-      // #7999: a value the action cannot read is refused, never replaced. An unreadable
-      // "apply" (0, "dry-run") used to write on every create and preview on every update.
+      // #7999: a value the action cannot read is refused, never replaced. An unreadable "apply" (0,
+      // "dry-run") would otherwise write on a create and preview on an update.
       const sent = envelope as Row;
       if (sent.apply != null && firstBoolean(sent, ["apply"]) === undefined) {
         throw new Error(
@@ -7922,7 +7923,7 @@ export class MariDbService {
         table: "custom_tools",
         id,
         message: customToolScriptsOffMessage(
-          "Script custom tools require CUSTOM_TOOL_SCRIPT_ENABLED=true and a server restart",
+          "Script custom tools require CUSTOM_TOOL_SCRIPT_ENABLED=true in the server's .env, which needs no restart",
         ),
       });
     }
@@ -9219,7 +9220,7 @@ export class MariDbService {
           postNumber,
           id: message.id,
           role: message.role,
-          characterId: message.characterId ?? null,
+          characterId: messageSpeakerId(message),
           content: typeof message.content === "string" ? message.content : "",
           createdAt: message.createdAt,
         }));
@@ -11549,8 +11550,8 @@ export class MariDbService {
     await this.ensurePendingHydrated();
     const id = newId();
     const requestedAt = now();
-    // #4813: the undo card is persisted (writePendingSidecar) and no longer self-evicts on a
-    // timer, so it survives a restart. expiresAt is the retention deadline used when pruning.
+    // #4813: the undo card is persisted (writePendingSidecar), so it survives a restart. expiresAt
+    // is the retention deadline used when pruning.
     const expiresAt = new Date(Date.now() + PENDING_REVIEW_RETENTION_MS).toISOString();
     const record: PendingRecord = {
       kind: "applied_review",
@@ -11688,9 +11689,9 @@ export class MariDbService {
       loaded.sort((a, b) => Date.parse(a.requestedAt) - Date.parse(b.requestedAt));
       loaded.forEach((record) => this.pending.set(record.id, record));
       for (const path of stale) safeRm(path);
-      // #6842: a review that only edited Professor Mari's own built-in card can never be
-      // restored, because startup rewrites that card, and she can no longer make one. Ones
-      // saved before that fix named no chat, so they followed the user into every chat.
+      // #6842: a review that only edited Professor Mari's own built-in card can never be restored,
+      // because startup rewrites that card, and she can no longer make one. Old ones name no chat,
+      // so they would follow the user into every chat.
       let retiredBuiltIn = 0;
       for (const record of loaded) {
         if (!onlyEditsBuiltInMariCard(record)) continue;

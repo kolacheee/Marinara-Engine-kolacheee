@@ -65,7 +65,7 @@ import {
 } from "../../hooks/use-lorebooks";
 import { LorebookPictureField } from "./LorebookPictureField";
 import { useFeatureEnabled } from "../../hooks/use-feature-settings";
-import { useCharacters, usePersonas } from "../../hooks/use-characters";
+import { useCharacterListRows, usePersonas } from "../../hooks/use-characters";
 import { useConnections, useDefaultEmbeddingConnection } from "../../hooks/use-connections";
 import { useTouchFolderDrag } from "../../hooks/use-touch-folder-drag";
 import { useSpatialContext } from "../../hooks/use-spatial-context";
@@ -238,26 +238,26 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 const CATEGORY_OPTIONS: Array<{ value: LorebookCategory; label: string; icon: typeof Globe }> = [
-  { value: "world", label: "World", icon: Globe },
-  { value: "character", label: "Character", icon: Users },
-  { value: "npc", label: "NPC", icon: Drama },
-  { value: "spellbook", label: "Spellbook", icon: Wand2 },
-  { value: "uncategorized", label: "Uncategorized", icon: BookOpen },
+  { value: "world", label: "commandCenter.values.lorebookCategory.world", icon: Globe },
+  { value: "character", label: "commandCenter.values.lorebookCategory.character", icon: Users },
+  { value: "npc", label: "commandCenter.values.lorebookCategory.npc", icon: Drama },
+  { value: "spellbook", label: "commandCenter.values.lorebookCategory.spellbook", icon: Wand2 },
+  { value: "uncategorized", label: "commandCenter.values.lorebookCategory.uncategorized", icon: BookOpen },
 ];
 
 type EntrySortKey = "order" | "entries" | "name-asc" | "name-desc" | "tokens" | "keys" | "fired" | "newest" | "oldest";
 
-const SORT_OPTIONS: Array<{ value: EntrySortKey; label: string; labelKey?: string }> = [
+const SORT_OPTIONS: Array<{ value: EntrySortKey; label: string }> = [
   // Where entries land in the prompt: Before, After, depth, Outlets, with Order inside each.
-  { value: "order", label: "Prompt order", labelKey: "lorebook.editor.sort.promptOrder" },
-  { value: "entries", label: "Entries" },
-  { value: "name-asc", label: "Name A→Z" },
-  { value: "name-desc", label: "Name Z→A" },
-  { value: "tokens", label: "Tokens ↓" },
-  { value: "keys", label: "Keys ↓" },
-  { value: "fired", label: "Fired ↓" },
-  { value: "newest", label: "Newest" },
-  { value: "oldest", label: "Oldest" },
+  { value: "order", label: "lorebook.editor.sort.promptOrder" },
+  { value: "entries", label: "editor.tabs.entries" },
+  { value: "name-asc", label: "ui.lorebooks.lorebookeditor.sortNameAscending" },
+  { value: "name-desc", label: "ui.lorebooks.lorebookeditor.sortNameDescending" },
+  { value: "tokens", label: "ui.lorebooks.lorebookeditor.sortTokens" },
+  { value: "keys", label: "ui.lorebooks.lorebookeditor.sortKeys" },
+  { value: "fired", label: "ui.lorebooks.lorebookeditor.sortFired" },
+  { value: "newest", label: "connections.list.sortNewest" },
+  { value: "oldest", label: "connections.list.sortOldest" },
 ];
 
 type BatchEntryChanges = BulkUpdateLorebookEntriesInput["changes"];
@@ -399,7 +399,7 @@ export function LorebookEditor() {
   const { data: rawLorebooks } = lorebooksQuery;
   const { data: rawEntries, refetch: refetchEntries } = useLorebookEntries(lorebookId);
   const { data: rawFolders, isError: foldersFailed } = useLorebookFolders(lorebookId);
-  const { data: rawCharacters } = useCharacters();
+  const { data: rawCharacters } = useCharacterListRows();
   const { data: rawPersonas } = usePersonas();
   const updateLorebook = useUpdateLorebook();
   const uploadLorebookImage = useUploadLorebookImage();
@@ -435,28 +435,18 @@ export function LorebookEditor() {
         backlinks.push({
           chatId: activeOwnerChatId,
           locationId: location.id,
-          locationName: location.name || "Untitled location",
+          locationName: location.name || t("ui.lorebooks.lorebookeditor.untitledLocation"),
         });
         byEntryId.set(entryId, backlinks);
       }
     }
     return byEntryId;
-  }, [activeOwnerChatId, spatialBacklinksQuery.data?.definition]);
+  }, [activeOwnerChatId, spatialBacklinksQuery.data?.definition, t]);
   const folders = useMemo(() => (rawFolders ?? []) as LorebookFolder[], [rawFolders]);
-  const characters = useMemo(() => {
-    if (!rawCharacters) return [] as Array<{ id: string; name: string; comment?: string | null; tags: string[] }>;
-    return (
-      rawCharacters as Array<{ id: string; data: string | Record<string, unknown>; comment?: string | null }>
-    ).map((c) => {
-      try {
-        const parsed = typeof c.data === "string" ? JSON.parse(c.data) : c.data;
-        const tags = Array.isArray(parsed?.tags) ? parsed.tags.map(String).filter(Boolean) : [];
-        return { id: c.id, name: parsed?.name ?? "Unknown", comment: c.comment, tags };
-      } catch {
-        return { id: c.id, name: "Unknown", comment: c.comment, tags: [] };
-      }
-    });
-  }, [rawCharacters]);
+  const characters = useMemo(
+    () => (rawCharacters ?? []).map((c) => ({ id: c.id, name: c.data.name, comment: c.comment, tags: c.data.tags })),
+    [rawCharacters],
+  );
   const characterTags = useMemo(
     () => Array.from(new Set(characters.flatMap((character) => character.tags))).sort((a, b) => a.localeCompare(b)),
     [characters],
@@ -465,10 +455,10 @@ export function LorebookEditor() {
     if (!rawPersonas) return [];
     return rawPersonas.map((p) => ({
       id: p.id,
-      name: p.name || "Unknown",
+      name: p.name || t("commandCenter.values.unknown"),
       comment: p.comment ?? null,
     }));
-  }, [rawPersonas]);
+  }, [rawPersonas, t]);
   const activeChatLorebookIds = useMemo(() => {
     if (!activeChat?.metadata) return [] as string[];
     try {
@@ -736,27 +726,28 @@ export function LorebookEditor() {
 
   const scopeSummary = useMemo(() => {
     if (!formEnabled) return null;
-    if (formIsGlobal) return { text: "Global" };
-    if (lorebookId && activeChatLorebookIds.includes(lorebookId)) return { text: "Attached to this chat" };
+    if (formIsGlobal) return { text: t("ui.lorebooks.lorebookeditor.global") };
+    if (lorebookId && activeChatLorebookIds.includes(lorebookId))
+      return { text: t("ui.lorebooks.lorebookeditor.attachedToThisChat") };
     if (formCharacterIds.length > 0 || formPersonaIds.length > 0) {
       return {
         characters:
           formCharacterIds.length > 0
             ? {
-                label: `${formCharacterIds.length} Character${formCharacterIds.length === 1 ? "" : "s"}:`,
+                label: t("ui.lorebooks.lorebookeditor.scopeCharacters", { count: formCharacterIds.length }),
                 names: formCharacterIds.map((id) => characterNameById.get(id) ?? id).join(", "),
               }
             : null,
         personas:
           formPersonaIds.length > 0
             ? {
-                label: `${formPersonaIds.length} Persona${formPersonaIds.length === 1 ? "" : "s"}:`,
+                label: t("ui.lorebooks.lorebookeditor.scopePersonas", { count: formPersonaIds.length }),
                 names: formPersonaIds.map((id) => personaNameById.get(id) ?? id).join(", "),
               }
             : null,
       };
     }
-    return { text: "Not active anywhere yet" };
+    return { text: t("ui.lorebooks.lorebookeditor.notActiveAnywhereYet") };
   }, [
     activeChatLorebookIds,
     characterNameById,
@@ -766,6 +757,7 @@ export function LorebookEditor() {
     formPersonaIds,
     lorebookId,
     personaNameById,
+    t,
   ]);
 
   const loadedLorebookIdRef = useRef<string | null>(null);
@@ -2279,7 +2271,7 @@ export function LorebookEditor() {
       setExpandedEntryId((result as LorebookEntry).id);
       setOvmDetail(true);
     }
-  }, [lorebookId, createEntry]);
+  }, [lorebookId, createEntry, t]);
 
   const handleClose = useCallback(() => {
     if (saving) return;
@@ -2765,7 +2757,7 @@ export function LorebookEditor() {
                   setFormCategory(next);
                   markLorebookDirty();
                 }}
-                options={CATEGORY_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label }))}
+                options={CATEGORY_OPTIONS.map((opt) => ({ value: opt.value, label: localizeUi(opt.label) }))}
               />
             </div>
             {lorebookId ? (
@@ -3262,7 +3254,7 @@ export function LorebookEditor() {
           >
             {SORT_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
-                {opt.labelKey ? localizeUi(opt.labelKey) : opt.label}
+                {localizeUi(opt.label)}
               </option>
             ))}
           </select>
@@ -4231,7 +4223,10 @@ export function LorebookEditor() {
                                   setFormCategory(next);
                                   markLorebookDirty();
                                 }}
-                                options={CATEGORY_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label }))}
+                                options={CATEGORY_OPTIONS.map((opt) => ({
+                                  value: opt.value,
+                                  label: localizeUi(opt.label),
+                                }))}
                                 className="mari-editor-field h-10 w-full min-w-0 px-3 py-0 text-xs"
                               />
                             </div>
@@ -4255,7 +4250,7 @@ export function LorebookEditor() {
                                     )}
                                   >
                                     <Icon size="0.8125rem" />
-                                    {opt.label}
+                                    {localizeUi(opt.label)}
                                   </button>
                                 );
                               })}
@@ -4668,11 +4663,11 @@ function VectorizeSection({
     return [
       {
         id: LOCAL_SIDECAR_CONNECTION_ID,
-        name: "Built-in model",
+        name: localizeUi("connections.add.device.builtIn"),
         embeddingModel: sidecarModelDisplayName ?? "local-sidecar",
       },
     ];
-  }, [sidecarModelDownloaded, sidecarModelDisplayName]);
+  }, [sidecarModelDownloaded, sidecarModelDisplayName, localizeUi]);
   const [selectedConnectionId, setSelectedConnectionId] = useState<string>("");
   // Held while it is the selection, so removing the model shows it as not downloaded instead of forgetting it.
   const builtinEmbeddingOption = useBuiltinEmbeddingOption(selectedConnectionId);
@@ -4794,7 +4789,6 @@ function VectorizeSection({
             connection: conn?.name ?? localizeUi("ui.lorebooks.vectorizesection.theSelectedConnection"),
           }),
           confirmLabel: localizeUi("ui.lorebooks.vectorizesection.reVectorizeAll"),
-          cancelLabel: "Cancel",
           tone: "default",
         });
         if (!confirmed) return;
@@ -4816,11 +4810,14 @@ function VectorizeSection({
           success: true,
           message:
             mode === "all"
-              ? `Re-vectorized ${data.vectorized} entries`
-              : `Vectorized ${data.vectorized} missing entries`,
+              ? localizeUi("ui.lorebooks.lorebookeditor.revectorizedEntries", { count: data.vectorized })
+              : localizeUi("ui.lorebooks.lorebookeditor.vectorizedMissingEntries", { count: data.vectorized }),
         });
       } catch (err) {
-        setResult({ success: false, message: err instanceof Error ? err.message : "Vectorization failed" });
+        setResult({
+          success: false,
+          message: err instanceof Error ? err.message : localizeUi("ui.lorebooks.lorebookeditor.vectorizationFailed"),
+        });
       } finally {
         setVectorizingMode(null);
       }
@@ -4838,7 +4835,6 @@ function VectorizeSection({
         value2: storedVectorCount === 1 ? "" : localizeUi("ui.noodle.stageprofileview.s"),
       }),
       confirmLabel: localizeUi("ui.lorebooks.vectorizesection.deleteVectors"),
-      cancelLabel: "Cancel",
       tone: "destructive",
     });
     if (!confirmed) return;
@@ -4850,10 +4846,13 @@ function VectorizeSection({
       await queryClient.invalidateQueries({ queryKey: lorebookKeys.entries(lorebookId) });
       setResult({
         success: true,
-        message: `Deleted ${data.cleared} stored vector${data.cleared === 1 ? "" : "s"}`,
+        message: localizeUi("ui.lorebooks.lorebookeditor.deletedStoredVectors", { count: data.cleared }),
       });
     } catch (err) {
-      setResult({ success: false, message: err instanceof Error ? err.message : "Failed to delete vectors" });
+      setResult({
+        success: false,
+        message: err instanceof Error ? err.message : localizeUi("ui.lorebooks.lorebookeditor.failedToDeleteVectors"),
+      });
     } finally {
       setClearingVectors(false);
     }

@@ -38,6 +38,8 @@ test.describe("Marinara accent defaults", () => {
       // A load, a reload, a screenshot and a dozen clicks: each click waits 2-4 s for a stable frame on CI
       // WebKit, so the steps alone took 50-66 s there (runs 42053259370, 42060999461, 42073643163; 13-15 s on a Mac).
       test.setTimeout(120_000);
+      // The reset turns the seasonal themes back on, so this needs a day without one.
+      await page.clock.install({ time: new Date(2027, 5, 15, 12) });
       await seedUIState(
         page,
         {
@@ -640,6 +642,13 @@ async function installAccentClock(page: Page) {
   return pauseAt;
 }
 
+async function pauseWhileActive(page: Page, pauseAt: number) {
+  await page.clock.pauseAt(pauseAt);
+  // Advancing the clock by 90 seconds puts the app to sleep. A user about to open a sidebar wakes it.
+  await page.mouse.move(2, 2);
+  await expect(page.locator("html")).not.toHaveAttribute("data-marinara-idle-rest");
+}
+
 async function waitForSidebarMotion(page: Page) {
   // The clock is fake, but the slide is a real 220 ms CSS transition and a tick skips while it runs. Advance the
   // clock only once the slide has ended, or every tick can still land inside it (run 46557669960).
@@ -687,7 +696,7 @@ for (const panel of ["chats", "resources", "tracker"] as const) {
       });
       await page.goto("/");
       await expect.poll(async () => (await readAccentPreferences(page)).ready).toBe(true);
-      await page.clock.pauseAt(pauseAt);
+      await pauseWhileActive(page, pauseAt);
       await page.evaluate(async () => {
         const { useUIStore } = await import("/src/stores/ui.store.ts" as string);
         useUIStore.getState().setAppAccentRgbMode(true);
@@ -757,7 +766,7 @@ test("accent ticks wait throughout a sidebar resize drag and resume after releas
   const handle = page.getByRole("separator", { name: "Resize sidebar", exact: true });
   await expect(handle).toBeVisible();
   await expect.poll(async () => (await readAccentPreferences(page)).ready).toBe(true);
-  await page.clock.pauseAt(pauseAt);
+  await pauseWhileActive(page, pauseAt);
   await page.evaluate(async () => {
     const { useUIStore } = await import("/src/stores/ui.store.ts" as string);
     useUIStore.getState().setAppAccentRgbMode(true);

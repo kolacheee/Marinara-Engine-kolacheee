@@ -1,10 +1,9 @@
 // The menu of a fight the ruleset resolves: what the actor on turn may do, who they may do it to,
 // and which pool pays for it.
 //
-// Every option on screen came off the server's own legal menu, with its own label, its own costs,
-// its own forecast and the exact ids it may be pointed at. Nothing here works out whether something
-// is allowed, what it would cost or how likely it is to land: an option the rules do not allow is
-// simply not sent, so nothing is ever greyed out by this file.
+// Every option comes off the server's own legal menu, with its label, its costs, its forecast and
+// the ids it may be pointed at. An option the rules do not allow is not sent, so nothing is greyed
+// out here.
 //
 // On a board, a step that picks a cell (walking, or aiming a shape) is drawn by the board rather
 // than listed here, so the half-made choice is HELD by the board and handed back down: one step,
@@ -1471,7 +1470,7 @@ export function RulesetCombatMenu({
                       ` · ${t("game.combat.ruleset.option.forecastFailSave", {
                         percent: Math.round(option.saveChances[combatant.id]! * 100),
                       })}`}
-                    {/* How far, on a board (the list said only the odds). */}
+                    {/* How far, on a board. */}
                     {option.distances?.[combatant.id] !== undefined &&
                       ` · ${t("game.combat.ruleset.target.distance", {
                         distance: rulesetRangeText(Math.round(option.distances[combatant.id]! * 10) / 10, distance, t),
@@ -1601,7 +1600,7 @@ export function RulesetCombatMenu({
                 onClick={() => send(option, step.targets, step.payWith, step.style, step.mode)}
                 className={MAIN}
               >
-                {t("game.combat.ruleset.target.confirm", { count: step.targets.length })}
+                {t("game.combat.ruleset.target.useOn", { count: step.targets.length })}
               </button>
             )}
           </div>

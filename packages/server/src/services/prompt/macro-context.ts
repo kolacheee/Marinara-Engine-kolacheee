@@ -62,7 +62,6 @@ import {
 } from "@marinara-engine/shared";
 import { activeGamePartyIds } from "@marinara-engine/shared";
 
-/** A persona card row read as its fields (null when missing). */
 const personaFieldsOrNull = <T extends Parameters<typeof readPersonaFields>[0]>(row: T | null) =>
   row ? readPersonaFields(row) : null;
 
@@ -124,6 +123,8 @@ export type PromptMacroMessage = {
   id?: string | null;
   content: string;
   characterId?: string | null;
+  /** Whom {{char}} means when the message is no character's own: a Narrator reply keeps the one it is saved under. */
+  macroCharacterId?: string | null;
 };
 
 export type PromptMacroActivityMessage = {
@@ -1249,7 +1250,8 @@ function macroContextForMessage(
   macroCtx: MacroContext,
   profilesById?: ReadonlyMap<string, CharacterMacroProfile>,
 ): MacroContext {
-  const profile = message.characterId ? profilesById?.get(message.characterId) : undefined;
+  const characterId = message.characterId || message.macroCharacterId;
+  const profile = characterId ? profilesById?.get(characterId) : undefined;
   if (!profile) return macroCtx;
   return scopePromptMacroContextToCharacter(macroCtx, profile);
 }

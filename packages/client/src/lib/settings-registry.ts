@@ -14,7 +14,6 @@
  * list to update. `omnibar-settings.test.ts` fails if a row ever points at an
  * id this file does not define.
  */
-import { isMarinaraAndroidShell } from "./android-bridge";
 import {
   SETTINGS_SECTION_BY_ID as ALL_SECTION_BY_ID,
   SETTINGS_SECTIONS as ALL_SETTINGS_SECTIONS,
@@ -22,6 +21,7 @@ import {
   type SettingsSectionId,
   type SettingsSectionMeta,
 } from "@marinara-engine/shared";
+import { isMarinaraAndroidShell } from "./android-bridge";
 import { RUNS_ON_PHONE } from "./build-flags";
 import { isInPhoneApp } from "./phone-app";
 
@@ -67,7 +67,7 @@ const PHONE_UPDATES_SECTION: SettingsSectionMeta = {
   label: "App version",
   description: "Which version this app runs, and a refresh of the app.",
   descriptionKey: "settings.sections.updates.phoneDescription",
-  aliases: ["version", "release", "updates", "refresh app"],
+  aliases: ["version", "release", "updates", "refresh app", "privacy policy"],
 };
 /** In the phone apps: which Engine the app opens, the one on this phone or one on another device. */
 const APP_ENGINE_SECTION: SettingsSectionMeta = {
@@ -183,6 +183,11 @@ export function settingsSectionDescription(
   return section.descriptionKey ? t(section.descriptionKey, section.description) : localize(section.description);
 }
 
+/** Search words in English and, where `en.json` has the same text, in the app's language. */
+export function settingsSearchWords(words: readonly string[], localize: (englishText: string) => string): string[] {
+  return [...new Set(words.flatMap((word) => [word, localize(word)]))];
+}
+
 export function settingsControlLabel(control: SettingsSearchableControlMeta, t: SettingsTranslate): string {
   return t(control.labelKey, control.label);
 }
@@ -235,10 +240,13 @@ const ALL_SETTINGS_CONTROLS: readonly SettingsSearchableControlMeta[] = [
       "overlay",
       "question mark",
       "hide help",
+      "remove help",
       "what's on this screen",
       "chat help",
+      // Its old name.
+      "Hide chat Help button",
     ],
-    keywords: ["remove help", "hide tutorial"],
+    keywords: ["hide tutorial"],
     kind: "Toggle",
   },
   {
@@ -361,7 +369,18 @@ const ALL_SETTINGS_CONTROLS: readonly SettingsSearchableControlMeta[] = [
     description:
       "Holiday decorations and Mari switches turn on by themselves at their time of year. Turn this off to keep your own look; holiday Maris still unlock.",
     descriptionKey: "settings.controls.disableSeasonalThemes.help",
-    aliases: ["seasonal themes", "holiday", "halloween", "christmas", "easter", "new year", "holiday Mari"],
+    aliases: [
+      "seasonal",
+      "seasonal themes",
+      "holiday",
+      "halloween",
+      "christmas",
+      "easter",
+      "new year",
+      "holiday Mari",
+      // Its old name.
+      "Disable seasonal Engine themes",
+    ],
     kind: "Toggle",
   },
   {
@@ -572,6 +591,16 @@ const ALL_SETTINGS_CONTROLS: readonly SettingsSearchableControlMeta[] = [
     kind: "Select",
   },
   {
+    id: "paid-agent-connection-warning",
+    sectionId: "notifications",
+    labelKey: "connections.defaults.paidWarning",
+    label: "Show paid agent connection warning",
+    description: "Warn when agents use your default agent connection. Your provider may charge for these calls.",
+    descriptionKey: "settings.notifications.paidAgentWarning.help",
+    aliases: ["paid account", "default agent connection", "billing", "tokens", "API charges", "popup"],
+    kind: "Toggle",
+  },
+  {
     id: "illustrator-reason-toasts",
     sectionId: "notifications",
     labelKey: "settings.notifications.illustratorReasonToasts.label",
@@ -669,10 +698,10 @@ const ALL_SETTINGS_CONTROLS: readonly SettingsSearchableControlMeta[] = [
     id: "enable-streaming",
     sectionId: "responses",
     labelKey: "settings.controls.enableStreaming.label",
-    label: "Enable streaming",
-    description: "Show AI responses as they generate.",
+    label: "Stream responses",
+    description: "Each response appears while the model writes it.",
     descriptionKey: "settings.search.enableStreaming.description",
-    aliases: ["stream", "typewriter", "response"],
+    aliases: ["stream", "typewriter", "response", "Enable streaming"],
     keywords: ["streaming", "typing effect"],
     kind: "Toggle",
   },
@@ -1197,6 +1226,18 @@ const ALL_SETTINGS_CONTROLS: readonly SettingsSearchableControlMeta[] = [
     descriptionKey: "settings.appearance.sidebarWidthHelp",
     aliases: ["sidebar", "width", "resize", "left panel", "right panel"],
     kind: "Slider",
+  },
+  {
+    // In the phone and desktop apps alone (useHiddenSettings).
+    id: "app-icon",
+    sectionId: "app-style",
+    labelKey: "settings.appearance.appIcon.title",
+    label: "App icon",
+    description: "Choose the icon this app has on your device.",
+    descriptionKey: "settings.appearance.appIcon.description",
+    aliases: ["icon", "logo", "home screen", "dock", "taskbar", "tray", "launcher"],
+    keywords: ["change icon", "gunterlie"],
+    kind: "Picker",
   },
   {
     id: "custom-cursor",
@@ -2356,6 +2397,8 @@ const PHONE_APP_CONTROLS: readonly SettingsSearchableControlMeta[] = [
 export const hasSetting = (id: string) => {
   if (id === APP_ENGINE_SECTION.id) return IN_PHONE_APP;
   if (PHONE_SWITCHES_SECTIONS.some((section) => section.id === id)) return RUNS_ON_PHONE;
+  // Only the old Android app (android/) can show or hide the status bar: neither the phone apps nor a browser can.
+  if (id === "android-status-bar") return isMarinaraAndroidShell();
   if (NEEDS_BROWSER_NOTIFICATIONS.has(id)) return !isInPhoneApp() || "Notification" in window;
   return !(RUNS_ON_PHONE && NOT_ON_PHONE.has(id));
 };
@@ -2390,7 +2433,7 @@ export function searchSettings(
       localize(section.label),
       section.description,
       settingsSectionDescription(section, localize, t),
-      ...control.aliases,
+      ...settingsSearchWords(control.aliases, localize),
     ]
       .join(" ")
       .toLowerCase();
@@ -2403,7 +2446,7 @@ export function searchSettings(
       localize(section.label),
       section.description,
       settingsSectionDescription(section, localize, t),
-      ...section.aliases,
+      ...settingsSearchWords(section.aliases, localize),
     ]
       .join(" ")
       .toLowerCase();

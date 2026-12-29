@@ -846,6 +846,9 @@ test("Android status bar setting reads and updates the native bridge", async ({ 
       };
       __androidStatusBarChanges?: boolean[];
     };
+    // Only the old Android app has this switch (#11866). It adds its name to the User-Agent (MainActivity.java).
+    const userAgent = `${navigator.userAgent} MarinaraEngine/Android`;
+    Object.defineProperty(navigator, "userAgent", { get: () => userAgent });
     let visible = true;
     nativeWindow.__androidStatusBarChanges = [];
     nativeWindow.MarinaraAndroid = {
@@ -1148,9 +1151,30 @@ test("Chat settings adds a formatted greeting after the setup wizard is skipped"
 }, testInfo) => {
   test.skip(!testInfo.project.name.includes("desktop"), "Greeting chooser behavior is covered on desktop.");
 
+  const fullLibraryReads: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (
+      request.method() === "GET" &&
+      url.pathname === "/api/characters" &&
+      url.searchParams.get("library") !== "persona"
+    )
+      fullLibraryReads.push(url.search);
+  });
   const suffix = Date.now().toString(36);
   const characterName = `Greeting Choice ${suffix}`;
-  const firstGreeting = '*The chalk pauses over the diagram.* "Observe."';
+  const playerDescription = "The player studies coastal birds.";
+  const playerResponse = await request.post("/api/characters", {
+    data: { data: { name: `Player ${suffix}`, description: playerDescription } },
+  });
+  expect(playerResponse.ok()).toBeTruthy();
+  const player = (await playerResponse.json()) as { id: string };
+  let personaListFailed = false;
+  await page.route(/\/api\/characters\?.*library=persona\b/, (route) => {
+    personaListFailed = true;
+    return route.fulfill({ status: 503, json: { error: "Personas unavailable" } });
+  });
+  const firstGreeting = '*The chalk pauses over the diagram.* "Observe." {{persona}}';
   const alternateGreeting = '*The page turns to a fresh proof.* "Begin here."';
   const characterResponse = await request.post("/api/characters", {
     data: {
@@ -1170,6 +1194,7 @@ test("Chat settings adds a formatted greeting after the setup wizard is skipped"
       name: "Skipped Setup Greeting Smoke",
       mode: "roleplay",
       characterIds: [],
+      playerCardId: player.id,
     },
   });
   expect(chatResponse.ok()).toBeTruthy();
@@ -1186,6 +1211,7 @@ test("Chat settings adds a formatted greeting after the setup wizard is skipped"
 
   try {
     await page.goto("/");
+    await expect(page.getByRole("button", { name: "Chat Settings", exact: true })).toBeVisible();
     await page.evaluate(() => {
       document.documentElement.style.setProperty("--marinara-chat-chrome-panel-text", "rgb(12, 34, 56)");
     });
@@ -1268,6 +1294,7 @@ test("Chat settings adds a formatted greeting after the setup wizard is skipped"
     });
     expect(Math.abs(rowWidths.row - rowWidths.list)).toBeLessThan(0.1);
     await expect(characterOption).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    expect(fullLibraryReads, "The setup wizard and Chat Settings should read the light character list").toEqual([]);
     await characterOption.click();
 
     const greetingDialog = page.getByRole("dialog", { name: "Choose a greeting", exact: true });
@@ -1280,6 +1307,8 @@ test("Chat settings adds a formatted greeting after the setup wizard is skipped"
     ).toHaveCSS("color", "rgb(12, 34, 56)");
 
     const firstOption = greetingDialog.getByRole("button", { name: /First Message/ });
+    expect(personaListFailed).toBe(true);
+    await expect(firstOption).toContainText(playerDescription);
     await expect(firstOption.locator(".mari-message-content").first()).toHaveCSS("color", "rgb(52, 86, 120)");
     await expect(firstOption.locator(".mari-message-content strong").first()).toHaveCSS("color", "rgb(34, 197, 94)");
 
@@ -1313,6 +1342,7 @@ test("Chat settings adds a formatted greeting after the setup wizard is skipped"
     await Promise.allSettled([
       request.delete(`/api/chats/${chat.id}`),
       request.delete(`/api/characters/${character.id}`),
+      request.delete(`/api/characters/${player.id}`),
     ]);
   }
 });
@@ -5351,7 +5381,7 @@ test("Character and persona sheets persist an explicit reference choice and fall
     await expandedSheet.click();
     await sheetPreview.click({ position: { x: 2, y: 2 } });
     await expect(sheetPreview).toBeHidden();
-    await expect(editor.getByRole("switch", { name: "Use character sheet" })).toBeChecked();
+    await expect(editor.getByRole("switch", { name: "Use as reference for illustrations" })).toBeChecked();
     await expect(editor.getByRole("heading", { name: "Choose from Character Gallery", exact: true })).toHaveCount(0);
     await editor
       .locator('[data-editor-subsection="character-sheet"]')
@@ -5407,7 +5437,7 @@ test("Character and persona sheets persist an explicit reference choice and fall
     await expect(personaEditor.getByRole("heading", { name: "Character Sheet", exact: true })).toBeVisible();
     await personaEditor.getByRole("button", { name: "Manage", exact: true }).click();
     await expect(personaEditor.getByAltText(`${personaName} character sheet`)).toBeVisible();
-    await expect(personaEditor.getByRole("switch", { name: "Use character sheet" })).toBeChecked();
+    await expect(personaEditor.getByRole("switch", { name: "Use as reference for illustrations" })).toBeChecked();
     await personaEditor
       .locator('[data-editor-subsection="character-sheet"]')
       .getByRole("button", { name: "Generate with AI", exact: true })
@@ -5528,6 +5558,141 @@ test("Character and persona sheets persist an explicit reference choice and fall
         ? request.delete(`/api/characters/personas/${importedPersonaId}`).catch(() => undefined)
         : Promise.resolve(),
     ]);
+  }
+});
+
+test("Portraits and sprites are drawn from the character sheet without a description", async ({ page, request }) => {
+  const suffix = Date.now().toString(36);
+  const sheetPicture = `data:image/gif;base64,${TRANSPARENT_GIF_BASE64}`;
+  const drawn = `data:image/png;base64,${TRANSPARENT_PNG_BASE64}`;
+  const connect = async (name: string, model: string) => {
+    const response = await request.post("/api/connections", {
+      data: { name: `${name} ${suffix}`, provider: "image_generation", imageGenerationSource: "openai", model },
+    });
+    expect(response.ok()).toBeTruthy();
+    return ((await response.json()) as { id: string }).id;
+  };
+  const takesPictures = await connect("Takes pictures", "gpt-image-2");
+  const textOnly = await connect("Text only", "dall-e-3");
+  const characterResponse = await request.post("/api/characters", { data: { data: { name: `Sheet only ${suffix}` } } });
+  expect(characterResponse.ok()).toBeTruthy();
+  const character = (await characterResponse.json()) as { id: string };
+  const path = `/api/characters/${character.id}`;
+  const extensions = async () => JSON.parse((await (await request.get(path)).json()).data).extensions;
+  type SentPicture = { appearance?: string; characterSheetReference?: boolean; referenceImages?: string[] };
+  const portraits: SentPicture[] = [];
+  const sprites: SentPicture[] = [];
+
+  try {
+    expect((await request.post(`${path}/avatar`, { data: { avatar: drawn, filename: "a.png" } })).ok()).toBeTruthy();
+    const upload = await request.post(`${path}/gallery/upload`, {
+      multipart: {
+        file: { name: "sheet.gif", mimeType: "image/gif", buffer: Buffer.from(TRANSPARENT_GIF_BASE64, "base64") },
+      },
+    });
+    expect(upload.ok()).toBeTruthy();
+    const characterSheetImageId = ((await upload.json()) as { id: string }).id;
+    const saved = await request.patch(path, {
+      data: { data: { extensions: { ...(await extensions()), characterSheetImageId } } },
+    });
+    expect(saved.ok()).toBeTruthy();
+    await page.route("**/api/characters/avatar-generation", async (route) => {
+      portraits.push(route.request().postDataJSON() as SentPicture);
+      await route.fulfill({ json: { image: drawn, prompt: "Portrait fixture" } });
+    });
+    await page.route("**/api/sprites/generate-sheet", async (route) => {
+      sprites.push(route.request().postDataJSON() as SentPicture);
+      await route.fulfill({
+        json: {
+          sheetBase64: TRANSPARENT_PNG_BASE64,
+          cells: [{ expression: "neutral", base64: TRANSPARENT_PNG_BASE64 }],
+        },
+      });
+    });
+
+    await page.goto("/");
+    await page.evaluate(async (id) => {
+      const { useUIStore } = await import("/src/stores/ui.store.ts" as string);
+      useUIStore.getState().setReviewImagePromptsBeforeSend(false);
+      useUIStore.getState().openCharacterDetail(id);
+    }, character.id);
+    const editor = page.locator(".mari-editor-shell");
+    await openImagesSubsection(editor, "Character Sheet");
+    // The card's switch shows with the sheet, before Manage opens the rest.
+    const section = editor.locator('[data-editor-subsection="character-sheet"]');
+    await expect(section.getByRole("button", { name: "Manage", exact: true })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    const forIllustrations = section.getByRole("switch", { name: "Use as reference for illustrations" });
+    await expect(forIllustrations).not.toBeChecked();
+
+    const useSheet = (dialog: Locator) =>
+      dialog.getByRole("checkbox", { name: /^Use the character sheet as a reference/ });
+    const portrait = page.getByRole("dialog").filter({ has: page.getByText("Use the character sheet as a reference") });
+    const openPortrait = async () => {
+      await openEditorSection(page, "Basics");
+      await editor
+        .locator(".mari-editor-band-actions")
+        .getByRole("button", { name: "Generate with AI", exact: true })
+        .click();
+      await waitForPickerWindow(portrait);
+    };
+    await openPortrait();
+    // With the card's switch off, the avatar is the likeness and an empty description draws nothing.
+    const useAvatar = portrait.getByRole("checkbox", { name: /Use current avatar as a reference/ });
+    const draw = portrait.getByRole("button", { name: /^(Generate|Regenerate)$/u });
+    await chooseConnection(page, portrait.locator("[data-connection-value]"), takesPictures);
+    await expect(useAvatar).toBeChecked();
+    await expect(useSheet(portrait)).not.toBeChecked();
+    await expect(draw).toBeDisabled();
+    await useSheet(portrait).check();
+    await draw.click();
+    await expect.poll(() => portraits.length).toBe(1);
+    expect(portraits[0]).toMatchObject({ appearance: "", characterSheetReference: true });
+    expect(portraits[0]!.referenceImages).toEqual([drawn, sheetPicture]);
+    await portrait.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(portrait).toHaveCount(0);
+
+    await openImagesSubsection(editor, "Character Sheet");
+    await forIllustrations.locator("..").click();
+    await expect.poll(async () => (await extensions()).useCharacterSheetAsReference).toBe(true);
+    await openPortrait();
+    await expect(useSheet(portrait)).toBeChecked();
+    await expect(useAvatar).not.toBeChecked();
+    // This model never sees a reference picture, so the sheet can't stand in for a description.
+    await chooseConnection(page, portrait.locator("[data-connection-value]"), textOnly);
+    await expect(useSheet(portrait)).toBeDisabled();
+    await expect(useSheet(portrait)).not.toBeChecked();
+    await expect(useAvatar).toBeChecked();
+    await expect(portrait.getByText(/can't take reference pictures, so write a description/)).toBeVisible();
+    await expect(draw).toBeDisabled();
+    await portrait.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(portrait).toHaveCount(0);
+
+    await openImagesSubsection(editor, "Sprites");
+    await editor.getByRole("button", { name: "Full-body", exact: true }).click();
+    await editor.getByRole("button", { name: "Add sprites", exact: true }).click();
+    await editor.getByRole("button", { name: "Generate Sprite", exact: true }).click();
+    const maker = page.getByRole("dialog", { name: "Generate Sprites" });
+    await waitForPickerWindow(maker);
+    await chooseConnection(page, maker.locator("[data-connection-value]"), takesPictures);
+    const make = maker.getByRole("button", { name: "Generate Pose Sheet", exact: true });
+    await expect(useSheet(maker)).toBeChecked();
+    await expect(maker.getByRole("checkbox", { name: /Use current avatar as a reference image/ })).not.toBeChecked();
+    await useSheet(maker).uncheck();
+    await expect(make).toBeDisabled();
+    await useSheet(maker).check();
+    await make.click();
+    await expect.poll(() => sprites.length).toBeGreaterThan(0);
+    expect(sprites[0]).toMatchObject({
+      appearance: "",
+      characterSheetReference: true,
+      referenceImages: [sheetPicture],
+    });
+  } finally {
+    await bestEffortDelete(request, path);
+    for (const id of [takesPictures, textOnly]) await bestEffortDelete(request, `/api/connections/${id}`);
   }
 });
 
@@ -6094,7 +6259,10 @@ test("character schedules export the live draft and import safely", async ({ pag
   }
 });
 
-test("agent connection warning borders follow the configured accent", async ({ page, request }, testInfo) => {
+test("agent connection warnings follow the accent and remember an explicit opt-out", async ({
+  page,
+  request,
+}, testInfo) => {
   const created = await request.post("/api/chats", {
     data: {
       name: "Agent connection warning",
@@ -6107,12 +6275,17 @@ test("agent connection warning borders follow the configured accent", async ({ p
   const chat = (await created.json()) as { id: string };
   const message =
     'Echo Chamber and Illustrator agents are using the default agent connection "Fixture model" (local-fixture). If this is a paid API model, agent calls may bill that provider.';
+  const failure = "Illustrator could not use the requested agent connection.";
+  let includeFailure = false;
   try {
     await page.route("**/api/generate", (route) =>
       route.fulfill({
         contentType: "text/event-stream",
         body: [
           { type: "agent_warning", data: { code: "default_agent_connection_active", message } },
+          ...(includeFailure
+            ? [{ type: "agent_warning", data: { code: "agent_connection_unavailable", message: failure } }]
+            : []),
           { type: "done", data: {} },
         ]
           .map((event) => `data: ${JSON.stringify(event)}\n\n`)
@@ -6122,8 +6295,11 @@ test("agent connection warning borders follow the configured accent", async ({ p
     await page.addInitScript((chatId) => localStorage.setItem("marinara-active-chat-id", chatId), chat.id);
     await page.goto("/");
     await setAppAccentColor(page, "#14b8a6");
-    await page.locator("textarea.mari-chat-input-textarea").fill("Show the model warning");
-    await page.locator("button.mari-chat-send-btn").click();
+    const send = async () => {
+      await page.locator("textarea.mari-chat-input-textarea").fill("Show the model warning");
+      await page.locator("button.mari-chat-send-btn").click();
+    };
+    await send();
     const warning = page.locator('[data-sonner-toast][data-type="warning"]').filter({ hasText: message });
     await expect(warning).toBeVisible();
     await testInfo.attach(`agent-warning-initial-${testInfo.project.name}.png`, {
@@ -6148,6 +6324,45 @@ test("agent connection warning borders follow the configured accent", async ({ p
     }
     await warning.getByRole("button", { name: "Close toast", exact: true }).click();
     await expect(warning).toBeHidden();
+
+    // Closing once keeps the warning enabled. Only the explicit action changes the saved preference.
+    await page.reload();
+    await send();
+    const optOut = warning.getByRole("button", { name: "Do not show again" });
+    await expect(optOut).toBeVisible();
+    await optOut.click();
+    await expect(warning).toBeHidden();
+    await page.reload();
+    includeFailure = true;
+    await send();
+    const unavailable = page.locator("[data-sonner-toast]").filter({ hasText: failure });
+    await expect(unavailable).toBeVisible();
+    await expect(unavailable.getByRole("button", { name: "Do not show again" })).toHaveCount(0);
+    await expect(warning).toBeHidden();
+    await unavailable.getByRole("button", { name: "Close toast" }).click();
+
+    await clickTopbarPanel(page, "settings");
+    const search = page.getByRole("searchbox", { name: "Search all settings" });
+    await search.fill("paid agent");
+    await search.press("Enter");
+    const control = page.locator("#settings-control-paid-agent-connection-warning");
+    await expect(control).toHaveAttribute("data-settings-search-target", "true");
+    await expect(control.getByRole("switch")).not.toBeChecked();
+    await testInfo.attach(`agent-warning-settings-${testInfo.project.name}.png`, {
+      body: await page.screenshot({ animations: "disabled" }),
+      contentType: "image/png",
+    });
+    // The keyboard and a click on the label both turn the switch.
+    await control.getByRole("switch").focus();
+    await page.keyboard.press("Space");
+    await expect(control.getByRole("switch")).toBeChecked();
+    await page.keyboard.press("Space");
+    await expect(control.getByRole("switch")).not.toBeChecked();
+    await control.getByText("Show paid agent connection warning").click();
+    await expect(control.getByRole("switch")).toBeChecked();
+    await page.getByRole("button", { name: "Close panel", exact: true }).click();
+    await send();
+    await expect(warning).toBeVisible();
   } finally {
     await request.delete(`/api/chats/${chat.id}`);
   }
@@ -8327,6 +8542,9 @@ test("Roleplay side panels synchronize their slide with the desktop shell resize
     await expect(slot).toHaveAttribute("data-sidebar-side", "right");
     await expect(panel).toHaveClass(/mari-shell-panel-enter-right/);
     await settle();
+    // A resting transform or promotion hint can disable ClearType on Windows (#11778).
+    await expect(panel).toHaveCSS("will-change", "auto");
+    await expect(panel).toHaveCSS("transform", "none");
     expect((await slot.boundingBox())?.width ?? 0).toBeGreaterThan(0);
     const centerWidthWithRightPanel = (await centerContent.boundingBox())?.width ?? 0;
     await page.getByRole("button", { name: "Close panel" }).click();
@@ -8358,6 +8576,7 @@ test("Roleplay side panels synchronize their slide with the desktop shell resize
     await expect(slot).not.toHaveCSS("width", "0px");
     await expect(panel).toHaveClass(/mari-shell-panel-enter-left/);
     await settle();
+    await expect(panel).toHaveCSS("transform", "none");
     const leftSlotBox = (await slot.boundingBox())!;
     const centerBoxWithLeftChats = (await centerContent.boundingBox())!;
     expect(leftSlotBox.width).toBeGreaterThan(0);
@@ -10484,8 +10703,8 @@ test("chat Help can be hidden permanently from the overlay or App Behavior", asy
       await expect(settingsWindowHelp).toBeVisible();
     }
 
-    await settingRow.getByText("Hide chat Help button", { exact: true }).click();
-    await expect(settingToggle).toBeChecked();
+    await settingRow.getByText("Chat Help button", { exact: true }).click();
+    await expect(settingToggle).not.toBeChecked();
     await expect(settingsWindowHelp).toHaveCount(0);
   } finally {
     await request.delete(`/api/chats/${chat.id}`);
@@ -13661,7 +13880,15 @@ function tourHighlightProblem(page: Page, targets: string[]) {
       ring.right - control.right,
       ring.bottom - control.bottom,
     ];
-    if (around.some((edge) => edge < -1 || edge > 9)) return `ring ${around.map(Math.round)} off ${target}`;
+    // When the toolbar touches the top of the screen, the outline sits two pixels inside the button.
+    const inset = target === "topbar-home" && control.top < 2 ? 2 : 1;
+    if (around.some((edge) => edge < -inset || edge > 9)) return `ring ${around.map(Math.round)} off ${target}`;
+    if (
+      target.startsWith("topbar-") &&
+      (Math.abs(around[0]! - around[2]!) > 1 || Math.abs(around[1]! - around[3]!) > 1)
+    ) {
+      return `uneven gaps ${around.map(Math.round)} around ${target}`;
+    }
     if (ring.left < -1 || ring.top < -1 || ring.right > innerWidth + 1) return "ring past the screen";
     const covers =
       card.left < control.right && card.right > control.left && card.top < control.bottom && card.bottom > control.top;
@@ -13736,6 +13963,8 @@ for (const sidebarSide of ["right", "left"] as const) {
     await nextTo("Home: Your Story Hub");
     await expect(sheet).toHaveCount(0);
     await expect.poll(() => tourHighlightProblem(page, ["home-hub", "topbar-home"])).toBe("");
+    await page.setViewportSize({ width: 874, height: 402 });
+    await expect.poll(() => tourHighlightProblem(page, ["topbar-home"])).toBe("");
     // The page still scrolls behind the card: once that area leaves the screen, Home's button shows the way.
     await page.setViewportSize({ width: 390, height: 844 });
     await expect.poll(() => tourHighlightProblem(page, ["home-hub"])).toBe("");
@@ -14733,7 +14962,7 @@ test("UI language selection downloads packs on demand and persists across reload
   await expect(page.getByText("Działanie aplikacji", { exact: true })).toBeVisible();
   await expect(page.getByPlaceholder("Szukaj w ustawieniach")).toBeVisible();
   await expect(page.getByRole("tab", { name: "Ogólne" })).toBeVisible();
-  await expect(page.getByText("Potwierdzaj przed usunięciem", { exact: true })).toBeVisible();
+  await expect(page.getByText("Przycisk pomocy czatu", { exact: true })).toBeVisible();
 
   expect(packs.downloads).toEqual(["pl"]);
   await page.getByRole("button", { name: "Refresh language pack", exact: true }).click();
@@ -14764,7 +14993,7 @@ test("UI language selection downloads packs on demand and persists across reload
   await expect(languageSelect).toHaveAttribute("data-value", "pl");
   await expect(page.getByText("Działanie aplikacji", { exact: true })).toBeVisible();
   await expect(page.getByPlaceholder("Szukaj w ustawieniach")).toBeVisible();
-  await expect(page.getByText("Potwierdzaj przed usunięciem", { exact: true })).toBeVisible();
+  await expect(page.getByText("Przycisk pomocy czatu", { exact: true })).toBeVisible();
 
   const translatedApplicationTitles = [
     { locale: "ar", direction: "rtl", title: "سلوك التطبيق" },
@@ -14820,7 +15049,7 @@ test("UI language selection downloads packs on demand and persists across reload
   // key must render in English when the selected locale has not translated it.
   await selectUILanguage(page, "es");
   await expect(page.getByRole("searchbox", { name: "Search all settings", exact: true })).toBeVisible();
-  await expect(page.getByText("Confirm before deleting", { exact: true })).toBeVisible();
+  await expect(page.getByText("Chat Help button", { exact: true })).toBeVisible();
 
   await selectUILanguage(page, "en");
   await expect(page.getByText("App Behavior", { exact: true })).toBeVisible();
@@ -14997,7 +15226,7 @@ test("Character and Persona panels launch card downloads and their local librari
   const cardLibrary = page.locator('[data-component="BotBrowserView"]');
   await expect(cardLibrary.getByText("Cards Library", { exact: true })).toBeVisible();
   await expect(cardLibrary.getByRole("heading", { name: "Browse character cards online" })).toBeVisible();
-  const searchError = cardLibrary.getByText("Search failed", { exact: true });
+  const searchError = cardLibrary.getByText("Couldn't search the site. Try again.", { exact: true });
   await expect(searchError).toBeVisible();
   await expect(searchError).toHaveClass(/marinara-chat-chrome-panel-title/);
   const sourceButton = cardLibrary.getByRole("button", { name: /ChubAI/u });
@@ -16072,7 +16301,9 @@ test("Music Player stays unavailable until Music DJ is installed", async ({ page
   await expect(musicPlayerToggle).toBeDisabled();
   await expect(musicPlayerToggle).not.toBeChecked();
   await musicPlayerRow.getByRole("button", { name: "Show help" }).click();
-  await expect(page.getByText("Shows the Music Player. Requires the Music DJ agent.")).toBeVisible();
+  await expect(
+    page.getByText("Shows the Music Player. Requires the Music DJ or Procedural Music agent."),
+  ).toBeVisible();
 
   await clickTopbarPanel(page, "agents");
   await page.getByLabel("Agents").getByRole("button", { name: "Browse agents", exact: true }).click();
@@ -16558,7 +16789,7 @@ test("Conversation Agents exposes matching collapsible command and feature setti
       ["poker", "Poker"],
       ["rock-paper-scissors", "Rock-Paper-Scissors"],
       ["tic-tac-toe", "Tic-Tac-Toe"],
-      ["uno", "UNO"],
+      ["uno", "Last Card"],
     ].map(([id, name]) => ({
       id,
       name,
@@ -16734,7 +16965,7 @@ test("Conversation Agents exposes matching collapsible command and feature setti
     await expect(drawer.getByText("Poker", { exact: true })).toBeVisible();
     await expect(drawer.getByText("Rock-Paper-Scissors", { exact: true })).toBeVisible();
     await expect(drawer.getByText("Tic-Tac-Toe", { exact: true })).toBeVisible();
-    await expect(drawer.getByText("UNO", { exact: true })).toBeVisible();
+    await expect(drawer.getByText("Last Card", { exact: true })).toBeVisible();
     const illustratorCard = agentsSection.locator(`#chat-settings-agent-menu-${chat.id}-illustrator`);
     const illustratorCardHeader = illustratorCard.locator("button[aria-expanded]").first();
     await expect(illustratorCard).toBeVisible();
@@ -20690,6 +20921,18 @@ test("Home Community and clock widgets are useful, timezone-aware, and optional"
   await expect(page.locator('[data-home-widget-id="clock"]')).toHaveCount(0);
 });
 
+const mobileBookmarkLabels = [
+  "Discord",
+  "Support",
+  "Credits",
+  "Documentation",
+  "Tutorial",
+  "Introduction to AI roleplay",
+  "FAQ",
+  "Achievements",
+  "Widgets",
+];
+
 test("mobile Home collects its bookmarks into a Marinara-colored menu", async ({ page }, testInfo) => {
   test.skip(!testInfo.project.name.includes("mobile"), "Mobile-only bookmark menu.");
 
@@ -20712,19 +20955,10 @@ test("mobile Home collects its bookmarks into a Marinara-colored menu", async ({
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
   await expect(menu).toBeVisible();
   await expect(menu).toHaveAttribute("data-bookmarks-motion", "slide");
-  await expect(menu.locator(":scope > a, :scope > button")).toHaveCount(8);
-  await expect(menu.locator(":scope > a img, :scope > button img")).toHaveCount(8);
+  await expect(menu.locator(":scope > a, :scope > button")).toHaveCount(mobileBookmarkLabels.length);
+  await expect(menu.locator(":scope > a img, :scope > button img")).toHaveCount(mobileBookmarkLabels.length);
   expect(await menu.evaluate((element) => element.scrollHeight <= element.clientHeight + 1)).toBe(true);
-  for (const label of [
-    "Discord",
-    "Support",
-    "Credits",
-    "Documentation",
-    "Tutorial",
-    "FAQ",
-    "Achievements",
-    "Widgets",
-  ]) {
+  for (const label of mobileBookmarkLabels) {
     await expect(menu.getByText(label, { exact: true })).toBeVisible();
   }
 
@@ -20787,7 +21021,7 @@ test("a landscape phone keeps Home's compact chrome", async ({ page }, testInfo)
   await expect(trigger).toBeVisible();
   await trigger.click();
   await expect(menu).toBeVisible();
-  await expect(menu.locator(":scope > a, :scope > button")).toHaveCount(8);
+  await expect(menu.locator(":scope > a, :scope > button")).toHaveCount(mobileBookmarkLabels.length);
   const menuBounds = await menu.boundingBox();
   expect(menuBounds).not.toBeNull();
   expect(menuBounds!.width).toBeLessThan(874 / 2);
@@ -22434,7 +22668,7 @@ test("with no connection, new-chat opens Add connection directly for every mode"
     await sidebar.locator(`[data-tour="${mode.tour}"]`).click();
     await sidebar.getByLabel(mode.label, { exact: true }).click();
 
-    // No dead-end gate box: the Add window opens at once (decision 29). #8456 made it add a provider only
+    // No dead-end gate box: the Add window opens at once. #8456 made it add a provider only
     // (7168593eb2), so it no longer names the chat that follows.
     const dialog = page.getByRole("dialog", { name: "New connection", exact: true });
     await expect(dialog).toBeVisible();
@@ -25096,6 +25330,7 @@ test("Updates tells an old install that it gets no further updates, and its bann
   const banner = page.getByRole("status").filter({ hasText: EN_MESSAGES["ui.app.oldInstall.title"]! });
   await expect(banner).toBeVisible();
   await expect(banner).toContainText("windows-x64.exe");
+  await expect(banner).toContainText(EN_MESSAGES["ui.app.oldInstall.headless"]!);
   await page.getByRole("button", { name: EN_MESSAGES["ui.app.banner.dismiss"]!, exact: true }).click();
   await expect(banner).toHaveCount(0);
   await page.reload();
@@ -25105,11 +25340,22 @@ test("Updates tells an old install that it gets no further updates, and its bann
   await panel.getByRole("tab", { name: "Advanced" }).click();
   await panel.locator("#settings-topic-updates").click();
   const section = panel.locator("#settings-section-updates");
-  await expect(section.getByText(EN_MESSAGES["settings.updates.oldInstall.notice"]!, { exact: true })).toBeVisible();
+  const notice = `${EN_MESSAGES["settings.updates.oldInstall.notice"]} ${EN_MESSAGES["ui.app.oldInstall.headless"]}`;
+  await expect(section.getByText(notice, { exact: true })).toBeVisible();
   await expect(banner).toHaveCount(0);
   const getApp = section.getByRole("link", { name: EN_MESSAGES["ui.app.oldInstall.getDesktop"]!, exact: true });
   await expect(getApp).toHaveAttribute("href", launcher.url);
-  await expect(section.getByRole("link", { name: EN_MESSAGES["ui.app.oldInstall.moveData"]! })).toBeVisible();
+  // The guides open in Marinara itself, the one about moving at its section.
+  const viewer = page.getByRole("dialog", { name: "Documentation", exact: true });
+  for (const [link, heading] of [
+    ["ui.app.oldInstall.getDocker", /Docker|Container/],
+    ["ui.app.oldInstall.moveData", "Move an existing install into an app"],
+  ] as const) {
+    await section.getByRole("button", { name: EN_MESSAGES[link]!, exact: true }).click();
+    await expect(viewer.getByRole("heading", { name: heading }).first()).toBeInViewport();
+    await viewer.getByRole("button", { name: "Close Documentation", exact: true }).click();
+    await expect(viewer).toHaveCount(0);
+  }
 
   await section.getByRole("button", { name: "Check for Updates", exact: true }).click();
   await expect(section.getByText("v3.1.0 available", { exact: true })).toBeVisible();
@@ -26186,8 +26432,8 @@ test("Background library organization works with desktop drag and touch drag", a
     await expect(page.locator(`[data-background-folder-filter-id="${folderId}"]`)).toContainText(`Alleys ${suffix}`);
 
     await page.getByRole("button", { name: `Delete folder Alleys ${suffix}` }).click();
-    await waitForPickerWindow(page.getByRole("dialog", { name: "Delete Background Folder", exact: true }));
-    await page.getByRole("button", { name: "Delete Folder", exact: true }).click();
+    await waitForPickerWindow(page.getByRole("dialog", { name: "Delete background folder", exact: true }));
+    await page.getByRole("button", { name: "Delete folder", exact: true }).click();
     await expect(page.locator(`[data-background-folder-filter-id="${folderId}"]`)).toHaveCount(0);
     await expect
       .poll(async () => {

@@ -10,7 +10,7 @@ Once that is done, open **Settings → Advanced → Access** on the server compu
 
 ## Is there a mobile app for Marinara?
 
-Yes, for Android. The [Android app](installation/android-app.md) runs Marinara on the phone by itself, and it can also open a Marinara on another device.
+Yes. The [Android app](installation/android-app.md) and the [iPhone and iPad app](installation/iphone-app.md) run Marinara on the phone or tablet by itself, and they can also open a Marinara on another device. The iPhone and iPad app is in testing and will come to the App Store once Apple has approved it.
 
 On any phone or tablet, you can also open Marinara from another device in a browser. Most browsers offer **Add to Home Screen** or **Install App**, which saves it as a PWA (a website that opens like an app, with no browser bar). On iPhone and iPad, see the [iOS PWA Guide](installation/ios-pwa.md).
 
@@ -55,9 +55,9 @@ To get instant replies in one chat, turn **Schedules** off in that chat's **Chat
 
 ## Do I need an API key to use Marinara?
 
-Yes, for online AI services. An **API key** is a secret code from an AI service that lets Marinara use your account there. You need at least one connection before you can start a chat. Open **Library → Connections**, click **New connection**, choose a service, paste your key and click **Connect**. See [Connecting to an AI Provider](connections/connecting-to-a-provider.md).
+Yes, for most online AI services. An **API key** is a secret code from an AI service that lets Marinara use your account there. You need at least one connection before you can start a chat. Open **Library → Connections**, click **New connection**, choose a service, paste your key and click **Connect**. See [Connecting to an AI Provider](connections/connecting-to-a-provider.md).
 
-Some options need no key. **AI Horde** works without an account: Marinara fills in its anonymous key. The subscription options (Claude, ChatGPT and Grok) sign in through a command-line tool. **Sidecar**, the built-in model, runs on the computer Marinara runs on, but it is made for helper jobs, not for your chats. See [Sidecar Setup](connections/local-model.md).
+Some options need no key of your own. **AI Horde** is free and works without an account there. **AI Horde** works without an account: Marinara fills in its anonymous key. The subscription options (Claude, ChatGPT and Grok) sign in through a command-line tool. **Sidecar**, the built-in model, runs on the computer Marinara runs on, but it is made for helper jobs, not for your chats. See [Sidecar Setup](connections/local-model.md).
 
 ## Which AI providers are supported?
 
@@ -113,11 +113,11 @@ Open **Settings → Data → Backup & restore** and click **Download backup**. T
 
 ## How do extensions work, and can I import third-party code?
 
-Only Professor Mari creates Personal Extension drafts by default. A draft starts off, and you approve its exact code before it runs. Third-party imports are hidden until the host sets `ENABLE_EXTERNAL_EXTENSIONS=true` in `.env` and you accept the warning under **Settings → Advanced → Security**. When Marinara runs on your phone in the Android app, extensions from other people do not run. Connect the app to a Marinara on a computer to use them. See [Personal Extensions](extending/personal-extensions.md).
+Only Professor Mari creates Personal Extension drafts by default. A draft starts off, and you approve its exact code before it runs. Third-party imports are hidden until the host sets `ENABLE_EXTERNAL_EXTENSIONS=true` in `.env` and you accept the warning under **Settings → Advanced → Security**. When Marinara runs on your phone or tablet in the Android app or the iPhone and iPad app, extensions from other people do not run. Connect the app to a Marinara on a computer to use them. See [Personal Extensions](extending/personal-extensions.md).
 
 ## Where is my data stored?
 
-On the device that runs Marinara. The desktop app and the Android app have a data folder of their own. Other installs use the `data` folder of the install. Nothing is stored in the cloud. See [Where Your Data Is Stored](data/where-data-is-stored.md).
+On the device that runs Marinara. The desktop app and the phone apps have a data folder of their own. Other installs use the `data` folder of the install. Marinara stores nothing in the cloud. The backup that an iPhone or iPad makes of itself, also in iCloud, includes the app's data. See [Where Your Data Is Stored](data/where-data-is-stored.md).
 
 ## Will I lose my data when I update?
 
@@ -133,7 +133,7 @@ It turns finished story text into images. Install **Storyboard** from **Library 
 
 ## Can characters talk out loud in a call?
 
-Yes, in Conversation mode. You need a model on the **Voice** job in **Connections**. See [Calls](conversation/calls.md) for the steps, including speech recognition for your microphone.
+Yes, in Conversation mode. Install **Calls** from **Agents → Agent Organizer**. You also need a model on the **Voice** job in **Connections**. See [Calls](conversation/calls.md) for the steps, including speech recognition for your microphone.
 
 ## Can Marinara generate images?
 
@@ -163,7 +163,7 @@ Holding a message opens its menu, so it doesn't select text. Use **Copy** in tha
 
 ## Where do I get help or report a bug?
 
-Start with [Troubleshooting](TROUBLESHOOTING.md). On Home, **Discord** opens the community chat and **Support** opens the project's support page. Report bugs and feature requests on the project's GitHub page.
+Start with [Troubleshooting](TROUBLESHOOTING.md). On Home, **Discord** opens the community chat and **Support** opens the project's support page. Report bugs and feature requests on the project's GitHub page. In the [Android app](installation/android-app.md#report-a-problem) and the [iPhone and iPad app](installation/iphone-app.md#report-a-problem), you can also report a problem without a GitHub account.
 
 ## Related guides
 
