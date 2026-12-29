@@ -231,7 +231,7 @@ const healthOf = (state: RulesetEncounterState, id: string) =>
     { count: sword.damage!.count, sides: sword.damage!.sides, flat: sword.damage!.flat },
     { count: 1, sides: 6, flat: 5 },
   );
-  assert.deepEqual(hero.defends, [{ label: "Dodge", dice: 9 }]);
+  assert.deepEqual(hero.defends, [{ id: "dodge", label: "Dodge", dice: 9 }]);
   assert.deepEqual(hero.soak, { all: 2 });
 }
 
