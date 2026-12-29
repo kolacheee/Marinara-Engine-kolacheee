@@ -1225,6 +1225,7 @@ import {
   resolveGameRuleset,
   type ResolvedGameRuleset,
 } from "../game/ruleset-registry.service.js";
+import { withAskedBuy } from "../game/asked-buys.js";
 import { createGameChanceStreamFilter } from "../game/chance-stream-filter.js";
 import {
   buildGameSkillModifierView,
@@ -11864,6 +11865,25 @@ export function createGenerationRunner(
 
           // The outcome rewrite must see the commands it is asked to retain or reject.
           const gameDraftWithCommands = fullResponse;
+
+          // What the player said they pay on a roll goes on the check, where the reply forgot it.
+          if (
+            chatMode === "game" &&
+            !input.impersonate &&
+            chatMeta.gameRuleset &&
+            /\[skill_check:/iu.test(fullResponse)
+          ) {
+            const sheets = await loadGameRulesetSheetContext(db, input.chatId);
+            const paid =
+              sheets &&
+              withAskedBuy(
+                fullResponse,
+                sheets.definition,
+                (await gameRepliesBefore(db, input.chatId, input.regenerateMessageId ?? null)).player ?? "",
+                sheets.playerName ?? "",
+              );
+            if (paid) fullResponse = paid;
+          }
 
           // One-request dice: the chance pass, branch arm (#6215)
           // One session per turn, two insertion points. This is the first: before spatial

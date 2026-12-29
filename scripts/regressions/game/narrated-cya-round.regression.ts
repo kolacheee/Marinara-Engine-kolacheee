@@ -161,6 +161,10 @@ const actionOf = (round: Round, name: string, label: RegExp) =>
   assert.notEqual(writeToldRound(other, "They wait.").sheet, "");
   assert.equal(writeToldRound(other, `[act: who="${who}" does="Full defense"]`).sheet, "");
   game.apply(writeToldRound(other, "They wait.").sheet);
+  // The harm a foe does names the roll it was done with, and the player's list has what lasts.
+  assert.match(blow.sheet[0]!, /from="[^"]*\(rolled -?\d+ against -?\d+/u);
+  const shown = told.shown.lasting?.find(({ name }) => name === "Raider 1");
+  assert.ok(shown?.items.some(({ label, free }) => label === "Sand in the eyes" && !!free));
 }
 
 // ── A danger without health ──

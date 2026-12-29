@@ -140,6 +140,8 @@ export interface ToldRound {
     max: number;
     /** Conditions it has as the round begins. */
     held: string[];
+    /** What of its side's losses it has already stood, which it is not shaken by again. */
+    stood?: string[];
     does: string[];
     effects: Array<
       { member: string } & ToldBlow & {
@@ -168,6 +170,8 @@ export interface ToldRound {
   passing?: Map<string, string[]>;
   /** Running from the fight is a chase, which no single throw settles. */
   runs?: true;
+  /** Conditions that end as whoever has them is hurt. */
+  wakes?: string[];
   /** What comes of somebody at the end of the round: whether the dying live. */
   ends?: Array<{ id: string; member: string; said: string; sheet: string[]; keeps: ToldKeep[]; unlessSaved?: true }>;
 }
@@ -403,8 +407,17 @@ function effects(
         ...(down ? { falls: true as const } : {}),
       },
       ...(card && ends.length ? { passing: ends.map(quoted) } : {}),
+      ...(card && was.down && !now.defeated && (!now.down || now.stable) ? { saved: true as const } : {}),
       ...(on.length && !card
-        ? { now: on.map((id) => labels.get(id)!), ...(stopped?.(was.id, after) ? { stops: true as const } : {}) }
+        ? {
+            now: on.map((id) =>
+              heldText(
+                labels.get(id)!,
+                now.tracked.find(({ condition }) => condition === id),
+              ),
+            ),
+            ...(stopped?.(was.id, after) ? { stops: true as const } : {}),
+          }
         : {}),
       cards: [...contests, ...attacks, ...(attacks.length ? [] : threw)].flatMap((event, at, all) => {
         const one = cardOf(definition, event, nameOf, at === all.length - 1 ? dealtText.slice(0, 80) : "");
@@ -413,6 +426,23 @@ function effects(
     });
   }
   return found;
+}
+
+/** A condition of a foe's with how long it lasts, as it is written down for the next reply. */
+const heldText = (label: string, entry: RulesetCombatant["tracked"][number] | undefined) =>
+  `${quoted(label).replace(/[,;=]/gu, " ")}${entry?.rounds ? ` for ${entry.rounds} rounds` : ""}${entry?.saveEnds ? " with a save each round" : ""}`;
+
+const HELD = /^(.+?)(?: for (\d+) rounds)?( with a save each round)?$/u;
+/** That line read back. */
+export function heldRead(item: string): { label: string; rounds?: number; saves: boolean } {
+  const [, label = item, rounds, saves] = HELD.exec(item) ?? [];
+  return { label, ...(rounds ? { rounds: Number(rounds) } : {}), saves: !!saves };
+}
+/** The line a round later, or nothing where its time is up. */
+function heldLater(item: string): string[] {
+  const { label, rounds } = heldRead(item);
+  if (rounds === undefined) return [item];
+  return rounds > 1 ? [item.replace(`${label} for ${rounds} rounds`, `${label} for ${rounds - 1} rounds`)] : [];
 }
 
 /** Somebody whose dying was stopped without a point of health: Spare the Dying, a healer's kit. */
@@ -541,7 +571,9 @@ export async function throwToldRound(input: {
   /** The player's own character, by id. */
   player?: string;
   /** Each foe's health as the story has counted it, and what still holds it, by id. */
-  counted?: ReadonlyMap<string, { value: number; max: number; held: string[] }>;
+  counted?: ReadonlyMap<string, { value: number; max: number; held: string[]; stood?: string[] }>;
+  /** How many of the foes' side are out of the fight already. */
+  fallen?: number;
   /** What this fight has put on the party that ends with it, by name. */
   passing?: ReadonlyMap<string, string[]>;
   /** What the player just wrote: actions it names come first. */
@@ -728,9 +760,82 @@ export async function throwToldRound(input: {
   // The foes act one after another, each seeing what the ones before it did.
   let running = base;
   let wrestled = false;
+  /** The start of somebody's turn, as the fight's own rules have it: who lies dying, whose nerve breaks. */
+  const beginning = (from: RulesetEncounterState, id: string) => {
+    const before = from.combatants.find((one) => one.id !== id && rulesetCombatStanding(one) && !one.down);
+    try {
+      return before
+        ? play(
+            { ...from, order: [before.id, id], turn: 0 },
+            { actorId: before.id, optionId: "end-turn", targetIds: [] },
+            `${id}:begins`,
+          )
+        : null;
+    } catch (error) {
+      logger.debug(error, "[game/narrated] The start of a turn could not be thrown");
+      return null;
+    }
+  };
+  /** Whether a foe loses heart over how many of its side are gone. */
+  const nerve = (foe: RulesetCombatant, stood: readonly string[]) => {
+    if (!definition.combat?.morale || !input.fallen) return null;
+    const gone = Array.from({ length: input.fallen }, (_, at) => ({
+      ...foe,
+      id: `gone${at}`,
+      down: true,
+      defeated: true as const,
+      leader: undefined,
+    }));
+    const done = beginning(
+      {
+        ...base,
+        combatants: [
+          ...base.combatants.map((one) =>
+            one.id === foe.id
+              ? { ...one, hasActed: true as const, moraleChecked: [...stood] as RulesetCombatant["moraleChecked"] }
+              : one,
+          ),
+          ...gone,
+        ],
+      },
+      foe.id,
+    );
+    const came = done?.events.flatMap((event) => (event.type === "morale" && event.actorId === foe.id ? [event] : []));
+    if (!came?.length) return null;
+    const last = came.at(-1)!;
+    return {
+      breaks: last.outcome === "held" ? null : last.outcome === "surrender" ? "gives up" : "runs",
+      rolled: last.roll !== undefined && last.score !== undefined ? `rolled ${last.roll} against ${last.score}` : "",
+      stood: done!.encounter.combatants.find((one) => one.id === foe.id)?.moraleChecked ?? [],
+    };
+  };
   const does = foes.map((foe) => {
     const said: string[] = [];
     const wrote: ToldRound["foes"][number]["effects"] = [];
+    const own = input.counted?.get(foe.id) ?? {
+      ...rulesetCombatHealth(definition, definition.combat!, foe),
+      held: [] as string[],
+    };
+    const heart = nerve(foe, own.stood ?? []);
+    const stood = heart ? { stood: [...heart.stood] } : own.stood?.length ? { stood: own.stood } : {};
+    if (heart?.breaks) {
+      const text = `loses heart${heart.rolled ? ` (morale: ${heart.rolled})` : ""} and ${heart.breaks}`;
+      return {
+        id: foe.id,
+        name: foe.name,
+        value: own.value,
+        max: own.max,
+        held: own.held,
+        ...stood,
+        does: [`${text}, out of the fight from here on. The Engine takes it off the list`],
+        effects: [{ member: foe.id, sheet: [], self: own.value, lines: [{ who: foe.name, what: text, results: [] }] }],
+      };
+    }
+    if (heart?.rolled) {
+      const text = `keeps its nerve (morale: ${heart.rolled})`;
+      said.push(text);
+      wrote.push({ member: foe.id, sheet: [], lines: [{ who: foe.name, what: text, results: [] }] });
+    }
     let now = turnOf(running, foe.id);
     let struck = false;
     for (let act = 0; act < FOE_ACTS; act++) {
@@ -848,27 +953,42 @@ export async function throwToldRound(input: {
       if (now.order[now.turn] !== foe.id) break;
     }
     running = now;
-    const {
-      value,
-      max,
-      held = [],
-    } = input.counted?.get(foe.id) ?? {
-      ...rulesetCombatHealth(definition, definition.combat!, foe),
-      held: [] as string[],
-    };
-    return {
-      id: foe.id,
-      name: foe.name,
-      value,
-      max,
-      held,
-      does: said,
-      effects: wrote,
-    };
+    const { value, max, held } = own;
+    return { id: foe.id, name: foe.name, value, max, held, ...stood, does: said, effects: wrote };
   });
+  // Whoever lies dying is a round nearer to it, or steadies. (Death saves are thrown and told on their own.)
+  const dying = definition.combat?.dying;
+  const ends: NonNullable<ToldRound["ends"]> = [];
+  if (dying && dying.kind !== "saves")
+    for (const one of base.combatants.filter(({ id }) => cards.has(id))) {
+      if (!one.down || one.stable || one.defeated) continue;
+      const done = beginning(base, one.id);
+      const effect = done && effects(definition, base, done.encounter, done.events, cards).get(one.id);
+      const now = done?.encounter.combatants.find(({ id }) => id === one.id);
+      if (!effect?.sheet.length || !now) continue;
+      const track = effect.sheet.flatMap((tag) => {
+        const [name, to] = [attribute(tag, "track"), attribute(tag, "to")];
+        return name && to ? [`${name} ${to}`] : [];
+      });
+      ends.push({
+        id: one.id,
+        member: one.name,
+        said: `${now.defeated ? "dies" : !now.down ? "comes round" : now.stable ? "stops dying and lies out cold" : "is still dying"}${track.length ? ` (${track.join(", ")})` : ""}`,
+        sheet: effect.sheet,
+        keeps: [],
+        unlessSaved: true,
+      });
+    }
+  const wakes = (definition.combat?.conditions ?? []).flatMap((one) =>
+    one.effects?.includes("ends-on-damage") || one.endsWhen?.includes("damaged")
+      ? [definition.sheet.live.conditions.find(({ id }) => id === one.condition)?.label ?? one.condition]
+      : [],
+  );
   return {
     foes: does,
     party,
+    ...(ends.length ? { ends } : {}),
+    ...(wakes.length ? { wakes } : {}),
     ...(turns > 1 ? { turns } : {}),
     ...(input.passing?.size ? { passing: new Map(input.passing) } : {}),
   };
@@ -1010,8 +1130,16 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
   const standing = () =>
     round.foes.filter((foe) => (left.get(foe.id) ?? 0) > 0).sort((a, b) => left.get(a.id)! - left.get(b.id)!);
   const sheet: string[] = [];
-  const held = new Map<string, string[]>();
+  const held = new Map(round.foes.map((foe) => [foe.id, [...foe.held]]));
   const out = new Set<string>();
+  const hurt = (id: string, harm: number) => {
+    left.set(id, Math.max(0, left.get(id)! - harm));
+    if (harm > 0 && round.wakes)
+      held.set(
+        id,
+        (held.get(id) ?? []).filter((item) => !round.wakes!.includes(heldRead(item).label)),
+      );
+  };
   const spentBy = new Map<string, Set<string>>();
   const healed = new Set<string>();
   const made = new Map<string, number>();
@@ -1132,7 +1260,7 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
               .trim(),
           );
         if (left.has(id)) {
-          left.set(id, Math.max(0, left.get(id)! - effect.harm));
+          hurt(id, effect.harm);
           if (effect.now) held.set(id, [...new Set([...(held.get(id) ?? []), ...effect.now])]);
           if (effect.stops) out.add(id);
         } else {
@@ -1155,7 +1283,7 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
     const harm = Number(/^\d+/u.exec(attribute(body!, "damage"))?.[0]);
     const foe = standing()[0];
     if (!harm || !foe || !who?.actions.some((one) => key(one.label) === key(attribute(body!, "skill")))) continue;
-    left.set(foe.id, Math.max(0, left.get(foe.id)! - harm));
+    hurt(foe.id, harm);
   }
   written = written.replace(FOE_OUT, (_, body: string) => {
     for (const name of body.split(/[;,]/u)) {
@@ -1236,18 +1364,34 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
     }),
     ...joined,
   ];
-  const heldNow = kept
+  const heldNow = round.kept
     ? [
         ...round.foes.filter((foe) => up.includes(foe)),
         ...round.party,
         ...(round.order ?? []).map((name) => ({ name })),
       ]
-        .filter(({ name }) => kept.get(name)?.length)
-        .map(({ name }) => `${name} = ${kept.get(name)!.join(", ")}`)
+        .filter(({ name }) => kept?.get(name)?.length)
+        .map(({ name }) => `${name} = ${kept!.get(name)!.join(", ")}`)
     : [
-        ...up.flatMap((foe) => (held.get(foe.id) ? [`${foe.name} = ${held.get(foe.id)!.map(quoted).join(", ")}`] : [])),
+        ...up.flatMap((foe) => {
+          const items = [
+            ...(held.get(foe.id) ?? []).flatMap(heldLater).map(quoted),
+            ...(foe.stood ?? []).map((what) => `stood ${what}`),
+          ];
+          return items.length ? [`${foe.name} = ${items.join(", ")}`] : [];
+        }),
         ...[...passing].flatMap(([who, items]) => (items.length ? [`${who} = ${items.join(", ")}`] : [])),
       ];
+  shown.lasting = heldNow.flatMap((entry) => {
+    const [name, list] = [entry.slice(0, entry.indexOf(" = ")), entry.slice(entry.indexOf(" = ") + 3)];
+    const items = list.split(", ").flatMap((item) => {
+      const aspect = TOLD_ASPECT.exec(item);
+      if (aspect) return [{ label: aspect[1]!, free: Number(aspect[2]) }];
+      // (how often something was done is the Engine's own count)
+      return /^(?:did \S+ \d+ times|stood \S+)$/u.test(item) ? [] : [{ label: item }];
+    });
+    return items.length ? [{ name, items }] : [];
+  });
   const state = heldNow.length ? ` [foe_state: ${heldNow.join("; ")}]` : "";
   return {
     content: `${written.trim()}\n[foes: ${list.join("; ")}]${state}`,

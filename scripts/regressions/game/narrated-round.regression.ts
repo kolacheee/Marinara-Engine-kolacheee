@@ -8,6 +8,7 @@ import {
   applySheetCommandTags,
   defaultRulesetSheetBuild,
   parseRulesetDefinition,
+  type RulesetDefinition,
   worldWildCreatures,
   type RulesetCatalogEntriesById,
 } from "../../../packages/shared/src/index.js";
@@ -16,8 +17,10 @@ process.env.DATA_DIR = mkdtempSync(join(tmpdir(), "narrated-round-"));
 process.env.FILE_STORAGE_DIR = join(process.env.DATA_DIR, "storage");
 const { narratedFightNow, narratedRound } =
   await import("../../../packages/server/src/services/game/narrated-foes.service.js");
-const { toldRoundText, writeToldRound } =
+const { heldRead, toldFoesHeld, toldRoundText, writeToldRound } =
   await import("../../../packages/server/src/services/game/narrated-round.service.js");
+
+const { withAskedBuy } = await import("../../../packages/server/src/services/game/asked-buys.js");
 
 const parsed = parseRulesetDefinition(
   JSON.parse(readFileSync(new URL("../../../docs/development/ruleset-5e-2014.example.json", import.meta.url), "utf8")),
@@ -235,4 +238,37 @@ assert.equal(
   writeToldRound(three, `${act3} ${act3} ${act3}`).shown.foes[0]!.left,
   Math.max(0, three.foes[0]!.value - each.reduce((sum, one) => sum + one, 0)),
 );
+
+// What a foe is held by lasts as long as it says, a round less each time, and ends as it is hurt where the rules say so.
+{
+  const foe = { ...round.foes[0]!, held: ["Asleep for 3 rounds", "Prone"], stood: ["first-fall"] };
+  const quiet = { ...round, foes: [foe], wakes: ["Asleep"], party: [] };
+  const page = writeToldRound(quiet, "They wait.").content;
+  assert.match(page, /= Asleep for 2 rounds, Prone, stood first-fall\]/u);
+  assert.deepEqual(toldFoesHeld(page).get(foe.name.toLowerCase()), [
+    "Asleep for 2 rounds",
+    "Prone",
+    "stood first-fall",
+  ]);
+  const last = writeToldRound({ ...quiet, foes: [{ ...foe, held: ["Asleep for 1 rounds"], stood: [] }] }, "They wait.");
+  assert.ok(!last.content.includes("foe_state"));
+  assert.deepEqual(heldRead("Held for 10 rounds with a save each round"), { label: "Held", rounds: 10, saves: true });
+}
+// What the player says they pay goes on the check that forgot it.
+{
+  const pays = {
+    resolution: {
+      buys: [
+        { id: "invoke", label: "Invoke an aspect" },
+        { id: "luck", label: "Luck" },
+      ],
+    },
+  } as unknown as RulesetDefinition;
+  const check = '[skill_check: skill="Provoke" dc="2"]';
+  const paid = '[skill_check: skill="Provoke" dc="2" buy="invoke"]';
+  assert.equal(withAskedBuy(check, pays, "I invoke my aspect Owed a Debt.", "Ada"), paid);
+  assert.equal(withAskedBuy(check, pays, "With luck nobody sees me.", "Ada"), check);
+  assert.match(withAskedBuy(check, pays, "I spend some luck on it.", "Ada"), /buy="luck"/u);
+  assert.match(withAskedBuy(check.replace("]", ' who="Bo"]'), pays, "I invoke my aspect.", "Ada"), /who="Bo"\]/u);
+}
 console.log("narrated round: ok");

@@ -1253,6 +1253,12 @@ export class RulesetCyaProvider implements CyaProvider {
       flow.stunt = { label: stunt.label, bonus: stunt.bonus };
       const value = this.fighters.choices(unit, { skills: [stunt.skill], bonus: offer.def.check?.bonus })[0]!;
       flow.choice = value;
+    } else {
+      // What a told fight rolls it with where the player named one, learned or not.
+      const [, type, id] = extras.find((one) => one.startsWith("with~"))?.split("~") ?? [];
+      const check = offer.def.check;
+      if (type === "skill" && id && check?.skills?.includes(id))
+        flow.choice = this.fighters.choices(unit, { skills: [id], bonus: check.bonus })[0];
     }
     if (offer.def.at === "zone" && !offer.def.check && !offer.def.win) return this.moveTo(ctx, unit, aimed!);
     const taken = (offer.def.extras ?? []).filter((one) => extras.includes(one.id)).map((one) => one.label);

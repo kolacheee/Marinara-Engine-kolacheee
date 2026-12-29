@@ -1516,6 +1516,8 @@ export interface GameFightLine {
 export interface GameFightRound {
   lines: GameFightLine[];
   foes: Array<{ name: string; left: number; max: number }>;
+  /** What stays on them, or on the place, into the next round: conditions, and aspects with the free uses left of them. */
+  lasting?: Array<{ name: string; items: Array<{ label: string; free?: number }> }>;
 }
 
 /**

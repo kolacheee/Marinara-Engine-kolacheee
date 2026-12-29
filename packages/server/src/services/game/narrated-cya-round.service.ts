@@ -356,6 +356,7 @@ function cardOf(definition: RulesetDefinition, roll: CyaRoll, name: string, deal
     dice: faces ? `${rolls.length}d${faces.length}` : roll.dice,
     ...(faces ? { faces: [...faces] } : {}),
     ...(roll.result ? { outcome: roll.result } : {}),
+    ...(roll.note ? { bought: roll.note } : {}),
     ...(resolution.kind === "roll-against" ? { against: "at-most" as const } : {}),
     // (without a die of their own the lower of two counts)
     ...(highest ? { highest: 1, ...(roll.total < Math.max(...rolls) ? { zeroDice: true } : {}) } : {}),
@@ -368,6 +369,13 @@ function cardOf(definition: RulesetDefinition, roll: CyaRoll, name: string, deal
       : {}),
     ...(dealt ? { damage: dealt } : {}),
   };
+}
+
+/** A foe's throw with what it was thrown against: a number, what the other side threw, or both. */
+function thrownText(own: CyaRoll, other: CyaRoll | undefined, name: string): string {
+  const of = ({ total, against }: CyaRoll) => `${total}${against === undefined ? "" : ` against ${against}`}`;
+  if (!other) return own.against === undefined ? "" : `rolled ${of(own)}`;
+  return `rolled ${of(own)}, ${name}'s ${other.label} ${of(other)}`;
 }
 
 const OUT: Record<string, string> = {
@@ -396,7 +404,13 @@ function saidOf(
     const { code = "", values = {}, actor } = entry;
     const who = nameOf(actor);
     const result = entry.rolls?.find((roll) => roll.who === actor)?.result;
-    const as = result ? ` (${result})` : "";
+    // How it was rolled: against the other side's roll, or against a number.
+    const [own, other] = [
+      entry.rolls?.find((roll) => roll.who === actor),
+      entry.rolls?.find((roll) => roll.who !== actor),
+    ];
+    const rolled = foe(actor) && own ? thrownText(own, other, nameOf(other?.who)) : "";
+    const as = result || rolled ? ` (${[result, rolled].filter(Boolean).join(", ")})` : "";
     if (code === "succeeds") return [`${attack ? "hit" : "works"}${as}`];
     if (code === "ties") return ["a tie"];
     if (code === "fails" || code === "fails_alone") return [`${attack ? "miss" : "fails"}${as}`];
@@ -517,6 +531,8 @@ export async function throwToldCyaRound(input: {
       .toLowerCase()
       .split(/[^\p{L}\p{N}]+/u)
       .filter((word) => word.length > 3 && asked.includes(word)).length;
+  const says = (label: string) =>
+    new RegExp(`(?<!\\p{L})${label.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, ".")}(?!\\p{L})`, "u").test(asked);
   const seedOf = (what: string) => Math.floor(marinaraRandom(`${seed}:${what}`)() * 2 ** 31);
 
   // Every command the fight gives a sheet is written down as it is given.
@@ -528,6 +544,12 @@ export async function throwToldCyaRound(input: {
     return done;
   };
 
+  let base = first;
+  const queue = first.units
+    .filter((unit) => unit.side === "party" && !unit.out)
+    .map((unit) => unit.id)
+    .sort((a, b) => Number(b === player) - Number(a === player));
+
   /** Whoever is asked something answers as the Engine's own fighters do; the player's character pays for a better roll
    *  only where the player spoke of it. */
   const settle = (state: CyaState, actor: string) => {
@@ -535,13 +557,21 @@ export async function throwToldCyaRound(input: {
     let paid = false;
     for (let step = 0; state.asking && step < 40; step++) {
       const { asking } = state;
-      const options = asking.options.filter((one) => !one.off);
+      // One free use of an aspect is one roll better: the first of the party has it, and the player comes first.
+      const free = (option: CyaOption) => {
+        const [what = "", how, id] = option.id.split("~") as [string?, string?, string?];
+        if (!/^(?:invoke|again)$/u.test(what) || how !== "free" || !queue.includes(actor)) return Infinity;
+        return base.openings.find((one) => one.id === id)?.free?.party ?? Infinity;
+      };
+      const options = asking.options.filter((one) => !one.off && free(one) > queue.indexOf(actor));
       const best = options.length > 1 ? provider.decide(ctx, asking, options) : options[0]?.id;
       let picked: CyaOption | undefined = options.find((one) => one.id === best) ?? options[0];
       if (asking.kind === "spend" && asking.unit === player && actor === player && picked?.id === "keep" && !paid) {
         // (of several aspects the one the player spoke of most)
         const wanted = options
-          .filter((one) => one.cost && (mentions(one.cost) || mentions(one.label)))
+          .filter(
+            (one) => (one.cost || one.id.startsWith("invoke~")) && (mentions(one.cost ?? "") || mentions(one.label)),
+          )
           .sort((a, b) => mentions(b.label) - mentions(a.label))[0];
         if (wanted) [picked, paid] = [wanted, true];
       }
@@ -590,6 +620,13 @@ export async function throwToldCyaRound(input: {
       }),
     );
     const sheets = new Map<string, string[]>();
+    // A foe's throw is named with the harm it did.
+    const threw = state.log.find((entry) => entry.rolls?.length && foeUnits.some((foe) => foe.id === entry.actor));
+    const own = threw?.rolls?.find((roll) => roll.who === threw.actor);
+    const other = threw?.rolls?.find((roll) => roll.who !== threw.actor);
+    const text =
+      own && blame.startsWith(`${nameOf(state, threw!.actor)}: `) && thrownText(own, other, nameOf(state, other?.who));
+    const how = text ? ` (${text})` : "";
     for (const [at, { unit, op }] of ops.entries()) {
       // Of a condition that came and went only what is true in the end is written.
       if (
@@ -607,7 +644,7 @@ export async function throwToldCyaRound(input: {
         definition,
         nameOf(state, unit),
         op,
-        back ? `${nameOf(state, back.target)}: ${String(back.values?.answer ?? "")}` : blame,
+        back ? `${nameOf(state, back.target)}: ${String(back.values?.answer ?? "")}` : `${blame}${how}`,
       );
       if (tag) sheets.set(unit, [...(sheets.get(unit) ?? []), tag]);
     }
@@ -621,7 +658,6 @@ export async function throwToldCyaRound(input: {
   };
 
   // Each of the party begins their turn: a turn that is lost, somebody helpless.
-  let base = first;
   const cannot = new Map<string, string>();
   const ends: NonNullable<ToldRound["ends"]> = [];
   for (const { id } of party) {
@@ -662,8 +698,22 @@ export async function throwToldCyaRound(input: {
       });
     const label = (action: CyaAction) => action.label.replace(/\s*\(\d+\/\d+\)$/u, "");
     // With something added to it, an action is thrown as one of its own: a stunt, or what the player asked for.
+    // What can be done with several skills is thrown with each that the player named, or the best few of their own.
+    const skillsFor = (action: CyaAction): CyaOption[] => {
+      const def = cya.actions.find((one) => one.id === action.id.split("~")[0]);
+      const of = def?.check?.skills ?? [];
+      if (!def || of.length < 2 || def.check?.weapon) return [];
+      const option = (skill: string) => ({ id: `with~skill~${skill}`, label: provider.fighters.label("skill", skill) });
+      const spoken = of.map(option).filter((one) => says(one.label));
+      if (spoken.length || id !== player || def.words !== "required") return spoken;
+      return provider.fighters
+        .choices(unit, def.check!)
+        .slice(0, 3)
+        .flatMap((one) => (one.type === "skill" ? [option(one.id)] : []));
+    };
     const each = menu.flatMap((action) => [
-      { action, extra: undefined as CyaOption | undefined },
+      ...(id === player && skillsFor(action).length ? [] : [{ action, extra: undefined as CyaOption | undefined }]),
+      ...skillsFor(action).map((extra) => ({ action, extra })),
       ...(action.extras ?? [])
         .filter((one) => !one.off && (one.id.startsWith("stunt~") || (id === player && mentions(one.label))))
         .map((extra) => ({ action, extra })),
@@ -737,7 +787,10 @@ export async function throwToldCyaRound(input: {
             },
           );
           const aim = target && !thing ? target : id;
-          const roll = done.state.log.flatMap((entry) => entry.rolls?.filter((one) => one.who === id) ?? []).at(-1);
+          const thrown = done.state.log.flatMap((entry) => entry.rolls?.filter((one) => one.who === id) ?? []);
+          // Several shots are a throw each, and what they did stands on the last that hit.
+          const rolls = attack ? thrown : thrown.slice(-1);
+          const hit = rolls.map((one) => !!one.good).lastIndexOf(true);
           const harm = done.harms.get(aim) ?? 0;
           const after = done.state.units.find((one) => one.id === aim)!;
           const before = base.units.find((one) => one.id === aim)!;
@@ -745,7 +798,14 @@ export async function throwToldCyaRound(input: {
             said: done.said,
             harm: Math.max(0, harm),
             sheet: [],
-            cards: roll ? [cardOf(definition, roll, unit.name, harm > 0 ? String(harm) : "")] : [],
+            cards: rolls.map((roll, nth) =>
+              cardOf(
+                definition,
+                roll,
+                unit.name,
+                harm > 0 && nth === (hit < 0 ? rolls.length - 1 : hit) ? String(harm) : "",
+              ),
+            ),
             ...(after.side === "foe" && !after.out && fighterData(after).lost ? { stops: true as const } : {}),
             ...(before.out === "dying" && after.out !== "dying" ? { saved: true as const } : {}),
             all: [...done.sheets.values()].flat(),
