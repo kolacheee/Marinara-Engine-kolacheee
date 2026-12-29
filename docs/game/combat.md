@@ -126,7 +126,7 @@ A Narrated battle leaves out everything that belongs to the battle screen:
 - **Numbers.** There are no health bars, action menu, board or combat log. In a game without a ruleset, Marinara rolls nothing for the fight.
 - **Battle narration** and **Turn order**. Both settings are hidden while Narrated is chosen, and so are the boss and companion options on the **New game** page.
 - **Rewards.** Marinara drops no loot and pays no experience, so characters on MRPG classes do not gain levels from these fights. The GM can still give items in the story.
-- **A ruleset's own fights.** If the ruleset resolves its own fights, the GM tells those fights instead. Marinara still rolls the attacks and checks, keeps your characters' health, resources and conditions on their sheets, and tells the GM what the enemies are likely to do and how their dice fall. The GM counts the enemies' health.
+- **A ruleset's own fights.** If the ruleset resolves its own fights, the GM tells those fights instead. Marinara still rolls the attacks and checks, keeps your characters' health, resources and conditions on their sheets, and tells the GM what the enemies are likely to do and how their dice fall. When an attack with rolled damage hits, the dice card shows the damage. When an enemy wounds a character, the message names what the enemy rolled. The GM counts the enemies' health.
 
 If the battle music keeps playing after a fight, the GM has not ended the fight yet. Write what ends the fight, for example "The last bandit runs, and we catch our breath."
 

@@ -39,7 +39,13 @@ import {
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
-import { rulesetAttackDice, rulesetSheetAttacks, weaponsDrawn } from "./ruleset-attack-check.service.js";
+import {
+  rulesetAttackDice,
+  rulesetSheetAttacks,
+  type ToldFightAttacks,
+  toldHitsThrown,
+  weaponsDrawn,
+} from "./ruleset-attack-check.service.js";
 import { createCombatDirector } from "./combat-director.service.js";
 import { loadBestiary, loadFightCatalogs } from "./combat-director-catalogs.js";
 import { gameRulesetBestiary } from "./region-spawns.service.js";
@@ -219,6 +225,17 @@ interface Likely {
   /** What an attack on them must reach, where the ruleset has such a number. */
   defense?: number;
   moves: string[];
+  /** The hits among those moves' dice, for the player to see what was rolled. */
+  rolls?: FoeRoll[];
+}
+
+/** A foe's attack that hit, as its dice were thrown for the prompt. */
+export interface FoeRoll {
+  move: string;
+  target: string;
+  dealt: number;
+  /** "19 against 16". */
+  roll: string;
 }
 
 /** The creature a foe is told of as: the one its name means, else for a person one of the ordinary people a party like this may meet, always the same. */
@@ -273,6 +290,44 @@ function cyaThrownTold(log: CyaState["log"], foe: string, nameOf: (id: string) =
       );
   }
   return said.length ? said.join("; ") : failed ? "missed" : "";
+}
+
+/** The hit among the events of one foe's move, where it was one attack at one person with dice added up. */
+function foeRoll(
+  definition: RulesetDefinition,
+  move: string,
+  events: ReturnType<typeof choiceThrown>,
+  nameOf: (id: string) => string,
+): FoeRoll[] {
+  if (rulesetAttackDice(definition) !== "over") return [];
+  const attacks = events.flatMap((event) => (event.type === "attack" ? [event] : []));
+  const [attack] = attacks;
+  if (!attack || attacks.length > 1 || attack.outcome === "miss") return [];
+  const dealt = events.reduce(
+    (sum, event) => sum + (event.type === "damage" && event.targetId === attack.targetId ? event.dealt : 0),
+    0,
+  );
+  return dealt > 0
+    ? [{ move, target: nameOf(attack.targetId), dealt, roll: `${attack.total} against ${attack.defense}` }]
+    : [];
+}
+
+/**
+ * Writes what a foe rolled beside each wound of the reply that is one of the hits thrown for it. A wound with no roll in
+ * sight looked made up: "Mirelle 27 to 18", and no attack anywhere (Sonnet D&D playtest, 2026-12-29).
+ */
+export function tellFoeRolls(content: string, rolls: readonly FoeRoll[]): string {
+  if (!rolls.length) return content;
+  const attribute = (tag: string, name: string) =>
+    new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`, "iu").exec(tag)?.[1]?.trim().toLowerCase() ?? "";
+  return content.replace(/\[sheet:[^\]]*\]/giu, (tag) => {
+    if (attribute(tag, "op") !== "damage" || attribute(tag, "now")) return tag;
+    const [who, from, amount] = [attribute(tag, "who"), attribute(tag, "from"), Number(attribute(tag, "amount"))];
+    const hit = rolls.find(
+      (one) => one.dealt === amount && nameKey(one.target) === who && from.includes(one.move.toLowerCase()),
+    );
+    return hit ? tag.replace(/(\bfrom\s*=\s*"[^"]*)"/iu, (_, said: string) => `${said} (${hit.roll})"`) : tag;
+  });
 }
 
 const nameKey = (name: string) => name.trim().toLowerCase();
@@ -392,7 +447,7 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
     moves: string[],
     defense?: number,
     health?: Likely["health"],
-    more?: Pick<Likely, "steps" | "holds">,
+    more?: Pick<Likely, "steps" | "holds" | "rolls">,
   ): Likely[] =>
     moves.length
       ? [
@@ -498,6 +553,7 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
   return foes.flatMap((of) => {
     const seen = new Set<string>();
     const moves: string[] = [];
+    const rolls: FoeRoll[] = [];
     const self = encounter.combatants.find((one) => one.id === of.id);
     // Whoever is asked is up: only the one whose turn it is has anything to do.
     encounter.turn = Math.max(0, encounter.order.indexOf(of.id));
@@ -519,6 +575,7 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
           try {
             const roller = (sides: number) => 1 + Math.floor(random() * sides);
             const events = choiceThrown(definition, encounter, choice, roller);
+            rolls.push(...foeRoll(definition, option.label, events, nameOf));
             return rulesetFightTold(events, nameOf)
               .join(" ")
               .replace(/^Round \d+: |\.$/gu, "");
@@ -537,30 +594,14 @@ export function narratedFoesLikely(fight: NarratedFight, party: NarratedParty): 
         ? encounter.combatants.find((one) => one.id === of.id)?.defense
         : undefined;
     const { value, max } = self ? rulesetCombatHealth(definition, definition.combat!, self) : { value: 0, max: 0 };
-    return listed(of, moves, defense, max > 0 ? healthTold(of.foe, value, max) : undefined);
+    return listed(
+      of,
+      moves,
+      defense,
+      max > 0 ? healthTold(of.foe, value, max) : undefined,
+      rolls.length ? { rolls } : {},
+    );
   });
-}
-
-/** One throw of a damage told in words, "1d8+3 piercing": at least 1. */
-export function damageThrown(damage: string, random: () => number): number {
-  let total = 0;
-  for (const [, count, sides, flat] of damage.matchAll(/(\d+)d(\d+)|([+-]\s*\d+)(?!\d*d)/gu))
-    if (flat) total += Number(flat.replace(/\s+/gu, ""));
-    else for (let die = 0; die < Number(count); die++) total += 1 + Math.floor(random() * Number(sides));
-  return Math.max(1, total);
-}
-
-/** What a critical hit does, thrown too: a natural 20 did the damage of any other hit (Sonnet D&D playtest, 2026-12-27). */
-function criticalDamage(definition: RulesetDefinition, damage: string, random: () => number): number | undefined {
-  const rule = definition.combat?.attackRoll?.critical ?? "none";
-  if (rule === "none") return undefined;
-  if (rule === "double-total") return damageThrown(damage, random) * 2;
-  const more = [...damage.matchAll(/(\d+)d(\d+)/gu)].reduce(
-    (sum, [dice, count, sides]) =>
-      sum + (rule === "max-dice" ? Number(count) * Number(sides) : damageThrown(dice, random)),
-    0,
-  );
-  return damageThrown(damage, random) + more;
 }
 
 /** How many successes a told attack's harm is thrown for: this many, and more. */
@@ -645,38 +686,51 @@ export function narratedPoolAttacksText(fight: NarratedFight, party: NarratedPar
 
 /** How the party's attacks are rolled in the story, and with what. Empty for a ruleset whose attacks are no such roll. */
 export function narratedPartyAttacksText(
-  party: Pick<NarratedParty, "definition" | "cards" | "live">,
+  party: Pick<NarratedParty, "definition" | "cards" | "live"> & Partial<Pick<NarratedParty, "partyCatalogs">>,
   fight?: Pick<NarratedFight, "round" | "page">,
 ): string {
-  const thrown = (card: string, attack: string, damage: string) => {
-    if (!fight || !/\dd\d/u.test(damage)) return "";
-    const random = marinaraRandom(`hits:${fight.round}:${fight.page.length}:${card}:${attack}`);
-    const hits = [0, 1, 2].map(() => damageThrown(damage, random)).join(", ");
-    const critical = criticalDamage(party.definition, damage, random);
-    return ` [damage thrown: ${hits}${critical ? `; critical hit: ${critical}` : ""}]`;
+  const thrown = (card: string, attack: { label: string; damage: string }) => {
+    const dice = fight && toldHitsThrown(party.definition, fight, card, attack);
+    return dice
+      ? ` [damage thrown: ${dice.hits.join(", ")}${dice.critical ? `; critical hit: ${dice.critical}` : ""}]`
+      : "";
   };
   const live = Object.fromEntries(Object.entries(party.live ?? {}).map(([name, one]) => [nameKey(name), one]));
   const under = rulesetAttackDice(party.definition) === "under";
   const lines = party.cards.flatMap((card) => {
-    const read = rulesetSheetAttacks(party.definition, { ...card, live: live[nameKey(card.name)] });
+    const read = rulesetSheetAttacks(
+      party.definition,
+      { ...card, live: live[nameKey(card.name)] },
+      party.partyCatalogs,
+    );
     if (!read?.attacks.length) return [];
-    const each = read.attacks
-      .slice(0, 5)
-      .map((one) =>
-        under
-          ? `${one.label} (hits on ${one.toHit} or less, ${one.damage} damage)${thrown(card.name, one.label, one.damage)}`
-          : `${one.label} (${one.toHit < 0 ? "" : "+"}${one.toHit} to hit, ${one.damage} damage)${thrown(card.name, one.label, one.damage)}`,
-      );
-    return [`- ${card.name}: ${under ? "" : `defense ${read.defense}; `}${each.join("; ")}.`];
+    const strikes = Math.max(1, ...read.attacks.map((one) => one.strikes ?? 1));
+    // (a cleric's Guiding Bolt was rolled with no bonus at all, Sonnet D&D playtest, 2026-12-29)
+    const each = [
+      ...read.attacks.filter((one) => !one.spell).slice(0, 5),
+      ...read.attacks.filter((one) => one.spell).slice(0, 4),
+    ].map((one) =>
+      under
+        ? `${one.label} (hits on ${one.toHit} or less, ${one.damage} damage)${thrown(card.name, one)}`
+        : `${one.label} (${one.toHit < 0 ? "" : "+"}${one.toHit} to hit, ${one.damage} damage)${thrown(card.name, one)}`,
+    );
+    return [
+      `- ${card.name}: ${under ? "" : `defense ${read.defense}; `}${strikes > 1 ? `${strikes} weapon attacks with one action; ` : ""}${each.join("; ")}.`,
+    ];
   });
   if (!lines.length) return "";
   return [
     under
       ? 'THE PARTY\'S ATTACKS. Roll an attack as a check named after the weapon: [skill_check: skill="the weapon" dc="0" who="the attacker"], with a dc below 0 where the shot or blow is harder. The Engine knows the number to roll. A hit does the weapon\'s damage unless the foe dodges, parries or blocks it.'
       : 'THE PARTY\'S ATTACKS. Roll an attack as a check named after the weapon, against the foe\'s defense: [skill_check: skill="the weapon" dc="the foe\'s defense" who="the attacker"]. The Engine adds the bonus to hit by itself. A hit does the weapon\'s damage.',
+    ...(lines.some((line) => line.includes(" weapon attacks with one action; "))
+      ? [
+          "Whoever has several weapon attacks with one action makes all of them when they attack, each with its own check, unless the first ones already ended it.",
+        ]
+      : []),
     ...(lines.some((line) => line.includes("[damage thrown: "))
       ? [
-          `The numbers behind "damage thrown" are already rolled for this reply: the first hit with that weapon does the first number, the second hit the second, and a critical hit the number named so.${lines.some((line) => line.includes("; critical hit: ")) ? " Write an attack's outcomes as a branch block, with a third passage after [on success]: [on critical], which tells the blow with the critical number. The engine keeps it in place of the success passage when the roll is a critical hit." : ""} Take off what armor stops, where the rules have it do so.`,
+          `The numbers behind "damage thrown" are already rolled for this reply: the first attack with that weapon does the first number if it hits, the second attack the second whether the first hit or missed, and a critical hit the number named so. The Engine shows the player the same number on the dice card.${lines.some((line) => line.includes("; critical hit: ")) ? " Write an attack's outcomes as a branch block, with a third passage after [on success]: [on critical], which tells the blow with the critical number. The engine keeps it in place of the success passage when the roll is a critical hit." : ""} Take off what armor stops, where the rules have it do so.`,
         ]
       : []),
     ...lines,
@@ -971,7 +1025,7 @@ export async function narratedFoesText(
   meta: Record<string, unknown>,
   replies: readonly string[],
   live: RulesetLiveStates | null,
-): Promise<{ text: string; saves?: NarratedSave[] }> {
+): Promise<{ text: string; saves?: NarratedSave[]; attacks?: ToldFightAttacks; rolls?: FoeRoll[] }> {
   const fight = narratedFightNow(replies);
   if (!fight) return { text: narratedFoughtText(replies) };
   try {
@@ -995,8 +1049,9 @@ export async function narratedFoesText(
       difficulty: normalizeGameDifficulty((meta.gameSetupConfig as { difficulty?: unknown } | undefined)?.difficulty),
     };
     const deadly = (meta.gameSetupConfig as { permadeath?: unknown } | undefined)?.permadeath === true;
+    const likely = narratedFoesLikely(fight, party);
     const text = [
-      narratedFoesPromptText(narratedFoesLikely(fight, party)),
+      narratedFoesPromptText(likely),
       narratedOutText(fight),
       narratedPartyAttacksText(party, fight),
       narratedPoolAttacksText(fight, party),
@@ -1007,7 +1062,12 @@ export async function narratedFoesText(
     ]
       .filter(Boolean)
       .join("\n\n");
-    return { text, saves: narratedSavesThrown(party, replies, deadly) };
+    return {
+      text,
+      saves: narratedSavesThrown(party, replies, deadly),
+      attacks: { round: fight.round, page: fight.page, catalogs: party.partyCatalogs, made: new Map() },
+      rolls: likely.flatMap((one) => one.rolls ?? []),
+    };
   } catch (error) {
     logger.warn(error, "[game/narrated] chatId=%s: the foes' likely actions could not be worked out", chatId);
     return { text: "" };

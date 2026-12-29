@@ -4,6 +4,8 @@ import {
   rulesetAttackNamed,
   rulesetSheetAttacks,
   rulesetShotTags,
+  type ToldFightAttacks,
+  toldHitDamage,
 } from "./ruleset-attack-check.service.js";
 import { currentRoomGeneration, type RoomGenerationPolicy } from "../multiplayer/generation-policy.js";
 import { marinaraCardClassicByName } from "./marinara-card-classic.service.js";
@@ -229,6 +231,8 @@ export interface SkillCheckRulesetContext {
   playerByPosition?: boolean;
   /** The defense of the foe a told fight is against, for an attack whose tag wrote none. */
   foeDefense?: number;
+  /** The told fight this turn is in, with what its prompt said of the party's attacks. */
+  toldAttacks?: ToldFightAttacks;
   /** Normalized names of the cards whose member was taken out of the party: a card stays when its
    *  member leaves. Nobody is away in a game whose party list cannot be read in full. */
   away?: Set<string>;
@@ -999,12 +1003,16 @@ function rulesetAttackFor(ruleset: SkillCheckRulesetContext, skill: string, who?
   const key = rulesetRollerKey(ruleset, who);
   const build = key ? ruleset.builds.get(key) : undefined;
   if (!key || !build) return undefined;
-  const read = rulesetSheetAttacks(ruleset.definition, {
-    name: ruleset.names?.get(key) ?? key,
-    build,
-    items: ruleset.items.get(key),
-    live: ruleset.live[key],
-  });
+  const read = rulesetSheetAttacks(
+    ruleset.definition,
+    {
+      name: ruleset.names?.get(key) ?? key,
+      build,
+      items: ruleset.items.get(key),
+      live: ruleset.live[key],
+    },
+    ruleset.toldAttacks?.catalogs,
+  );
   return read ? rulesetAttackNamed(skill, read.attacks) : undefined;
 }
 
@@ -1050,8 +1058,25 @@ export function rulesetStoryAttack(
     return { ruleset, request };
   const defense = ruleset.foeDefense ?? USUAL_DEFENSE;
   if (dice === "under") return { ruleset, request: request.dc === undefined ? { ...request, dc: 0 } : request };
-  if (definition.resolution.kind === "dice-sum")
-    return { ruleset, request: request.dc === undefined ? { ...request, dc: defense } : request, atDefense: true };
+  if (definition.resolution.kind === "dice-sum") {
+    // What the die's highest and lowest face do is the attack roll's own rule: where checks have none, a natural 20 of a
+    // told attack was no critical hit.
+    const { naturals } = definition.combat?.attackRoll ?? {};
+    const own = definition.resolution;
+    const [high, low] = [!!naturals && naturals.max !== "none", !!naturals && naturals.min !== "none"];
+    const check = high && low ? "both" : high ? "max-only" : low ? "min-only" : own.naturals.check;
+    return {
+      ruleset:
+        own.naturals.check !== "none" || check === "none"
+          ? ruleset
+          : {
+              ...ruleset,
+              definition: { ...definition, resolution: { ...own, naturals: { ...own.naturals, check } } },
+            },
+      request: request.dc === undefined ? { ...request, dc: defense } : request,
+      atDefense: true,
+    };
+  }
   const thrown = definition.combat!.attackRoll!.dice!;
   return {
     atDefense: true,
@@ -1179,6 +1204,12 @@ export function rulesetCheckEffectsFor(
     against,
     attack,
   );
+}
+
+/** The attack a check is, or undefined where it is another kind of check. */
+function rulesetAttackChecked(ruleset: SkillCheckRulesetContext, request: SkillCheckRequest) {
+  const target = rulesetCheckTargetFor(ruleset, request.skill, request.who, request.withAbility, request.purpose);
+  return !target || target.type === "ability" ? rulesetAttackFor(ruleset, request.skill, request.who) : undefined;
 }
 
 /** Whether a check is a told attack, named after something its roller attacks with: Bless and poison count for it as
@@ -2607,7 +2638,26 @@ export function resolveSkillCheckWithContext(
           ? sheet.fields.find((one) => one.id === armor.field)
           : undefined;
     const label = told.atDefense && named?.label;
-    return label ? { ...result, dcLabel: label.slice(0, 40) } : result;
+    const { toldAttacks } = context.ruleset;
+    const attack = toldAttacks ? rulesetAttackChecked(context.ruleset, request) : undefined;
+    const key = rulesetRollerKey(context.ruleset, request.who);
+    // The same number the prompt gave the Game Master for this hit, so that the player sees where the harm came from
+    // (a longsword "hit for 11" with no dice shown, Sonnet D&D playtest, 2026-12-29).
+    const damage =
+      attack && key
+        ? toldHitDamage(
+            context.ruleset.definition,
+            toldAttacks!,
+            context.ruleset.names?.get(key) ?? key,
+            attack,
+            result,
+          )
+        : undefined;
+    return {
+      ...result,
+      ...(label ? { dcLabel: label.slice(0, 40) } : {}),
+      ...(damage ? { damage: damage.slice(0, 80) } : {}),
+    };
   }
   const namedRoomCheck = !!context.roomCharacters && !!request.who;
   if (namedRoomCheck) {

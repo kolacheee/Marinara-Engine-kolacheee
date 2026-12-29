@@ -1,6 +1,13 @@
 // One generation from the request to its last event (#10605): the chat's checks, the prompt, the agents, the reply
 // and the work after it. routes/generate.routes.ts registers the routes and passes in the registries it shares.
-import { narratedFoeDefense, narratedFoesText, type NarratedSave } from "../game/narrated-foes.service.js";
+import {
+  type FoeRoll,
+  narratedFoeDefense,
+  narratedFoesText,
+  type NarratedSave,
+  tellFoeRolls,
+} from "../game/narrated-foes.service.js";
+import type { ToldFightAttacks } from "../game/ruleset-attack-check.service.js";
 import {
   wakenMarinaraParty,
   applyMarinaraMendTags,
@@ -3750,9 +3757,14 @@ export function createGenerationRunner(
       let narratedSaves: NarratedSave[] = [];
       /** Whether the story was already in a fight it tells itself when this turn began. */
       let toldFight = false;
+      /** What that fight's prompt said of the party's attacks, for the checks of the reply. */
+      let toldAttacks: ToldFightAttacks | undefined;
+      /** The hits its foes were thrown, which the wounds of the reply are shown with. */
+      let foeRolls: FoeRoll[] = [];
       const withFoeDefense = async (load: Promise<SkillCheckModifierContext>) => {
         const context = await load;
         if (context.ruleset && toldFoeDefense !== undefined) context.ruleset.foeDefense = toldFoeDefense;
+        if (context.ruleset && toldAttacks) context.ruleset.toldAttacks = toldAttacks;
         return context;
       };
       // The prompt and commands share one snapshot, including an older reply being continued.
@@ -6864,6 +6876,8 @@ export function createGenerationRunner(
             gmCtx.foesLikely = told.text;
             narratedSaves = told.saves ?? [];
             toldFight = !!told.saves;
+            toldAttacks = told.attacks;
+            foeRolls = told.rolls ?? [];
           }
           toldFoeDefense = narratedFoeDefense(gmCtx.foesLikely);
           gmCtx.calendar = await gameCalendarNotes(db, input.chatId, chatMeta);
@@ -12265,6 +12279,11 @@ export function createGenerationRunner(
                   .join(" ");
                 if (storySheet) {
                   fullResponse = `${storySheet}\n\n${fullResponse}`;
+                  contentReplaced = true;
+                }
+                const withRolls = tellFoeRolls(fullResponse, foeRolls);
+                if (withRolls !== fullResponse) {
+                  fullResponse = withRolls;
                   contentReplaced = true;
                 }
                 rulesetSheetTurn = applyGameRulesetSheetTurn(

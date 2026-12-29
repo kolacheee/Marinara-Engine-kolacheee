@@ -357,6 +357,11 @@ export function AnimatedSkillCheckResult({
           </span>
         </div>
       )}
+      {result.damage && (
+        <div className="skill-check-roll-meta">
+          <span>{localizeUi("ui.dice.animatedskillcheckresult.damage", { damage: result.damage })}</span>
+        </div>
+      )}
       {result.opposed && (
         <div className="skill-check-roll-meta">
           <span>

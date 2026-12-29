@@ -703,6 +703,8 @@ export interface SkillCheckResult {
   pushed?: number;
   /** What the number to reach is, where it is no difficulty: "Armor Class" for an attack told in the story. */
   dcLabel?: string;
+  /** What the hit did, on an attack told in the story: "8 slashing (1d8+3)". */
+  damage?: string;
   /** Somebody rolled against it (1.885): who, with what and how good at it, as asked, and what they rolled. */
   opposed?: { said: string; got: string };
   /** Narrative dice (1.141): net symbols, die ids beside their 1-based rolls, and the face symbols

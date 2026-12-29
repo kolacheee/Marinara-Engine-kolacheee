@@ -153,7 +153,7 @@ export function formatSkillCheckResultSummary(result: SkillCheckResult): string 
   const shift = result.shift
     ? ` Moved ${Math.abs(result.shift)} ${Math.abs(result.shift) === 1 ? "band" : "bands"} ${result.shift > 0 ? "better" : "worse"}.`
     : "";
-  return `${result.skill} check (${needed}): ${arithmetic}. ${getSkillCheckOutcomeLabel(result)}.${complication}${unmodified}${exact}${highest}${dark}${result.darkOutcome === "light" ? " Only light dice decide the outcome." : ""}${duality}${hunger}${groups}${pushed}${opposed}${plot}${shift}`;
+  return `${result.skill} check (${needed}): ${arithmetic}. ${getSkillCheckOutcomeLabel(result)}.${complication}${unmodified}${exact}${highest}${dark}${result.darkOutcome === "light" ? " Only light dice decide the outcome." : ""}${duality}${hunger}${groups}${pushed}${opposed}${plot}${shift}${result.damage ? ` Damage: ${result.damage}.` : ""}`;
 }
 
 function serializeSkillCheckAttribute(value: string): string {
@@ -294,6 +294,8 @@ export interface SkillCheckTagExtras {
   opposedGot?: string;
   /** `dcLabel="Armor Class"`, on the record of an attack: what its number is. */
   dcLabel?: string;
+  /** `damage="8 slashing (1d8+3)"`, on the record of an attack that hit. */
+  damage?: string;
 }
 
 /** A name in `from=`: no brackets, which would end the tag, and no semicolons, which part the names. */
@@ -414,6 +416,7 @@ function serializeSkillCheckExtras(extras: SkillCheckTagExtras | undefined): str
   }
   if (extras.pushed != null && Number.isInteger(extras.pushed) && extras.pushed >= 0)
     parts.push(`pushed="${extras.pushed}"`);
+  if (extras.damage) parts.push(`damage="${serializeSkillCheckAttribute(extras.damage).slice(0, 80)}"`);
   if (extras.dcLabel) parts.push(`dcLabel="${fromSaid(extras.dcLabel).slice(0, 40)}"`);
   if (extras.opposed) parts.push(`opposed="${fromSaid(extras.opposed)}"`);
   if (extras.opposed && extras.opposedGot) parts.push(`opposedGot="${fromSaid(extras.opposedGot)}"`);
@@ -521,6 +524,7 @@ export function serializeResolvedSkillCheckTag(result: SkillCheckResult, extras?
       : {}),
     ...(result.groups?.length ? { groups: result.groups } : {}),
     ...(result.pushed !== undefined ? { pushed: result.pushed } : {}),
+    ...(result.damage ? { damage: result.damage } : {}),
     ...(result.dcLabel ? { dcLabel: result.dcLabel } : {}),
     ...(result.opposed ? { opposed: result.opposed.said, opposedGot: result.opposed.got } : {}),
     ...(result.dark

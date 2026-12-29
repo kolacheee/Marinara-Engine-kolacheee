@@ -2,6 +2,8 @@
 // what the attacker adds to it, by the same reading a fight on numbers uses, so the story's rolls and a battle's agree.
 import {
   createRulesetEncounter,
+  marinaraRandom,
+  type RulesetCatalogEntriesById,
   type RulesetCombatAction,
   type RulesetDefinition,
   type RulesetLiveState,
@@ -19,6 +21,10 @@ export interface RulesetSheetAttack {
   damage: string;
   /** What each shot takes from the bag. A weapon with a magazine keeps count of it itself. */
   ammo?: { tag: string; per: number };
+  /** One action buys this many of it: Extra Attack. */
+  strikes?: number;
+  /** A spell or another ability of the sheet, rolled to hit like a weapon. */
+  spell?: true;
 }
 
 function damageText(damage: RulesetCombatAction["damage"]): string {
@@ -47,6 +53,8 @@ export const weaponsDrawn = (items: readonly RulesetSheetItem[] | undefined): Ru
 export function rulesetSheetAttacks(
   definition: RulesetDefinition,
   who: { name: string; build: RulesetSheetBuild; items?: readonly RulesetSheetItem[]; live?: RulesetLiveState },
+  /** The entries its rows came from, for the attacks its spells make. */
+  catalogs?: RulesetCatalogEntriesById,
 ): { defense: number; attacks: RulesetSheetAttack[] } | null {
   if (!rulesetAttackDice(definition)) return null;
   try {
@@ -64,18 +72,24 @@ export function rulesetSheetAttacks(
           build: who.build,
           ...(who.live ? { live: who.live } : {}),
           ...(items ? { items } : {}),
+          ...(catalogs ? { catalogs } : {}),
         },
       ],
     }).combatants;
     if (!fighter) return null;
     const attacks = fighter.actions.flatMap((action): RulesetSheetAttack[] =>
-      action.kind === "attack" && action.toHit !== undefined && action.targets.side === "enemy"
+      // (its own spells only: what a condition would grant it cannot do now)
+      (action.kind === "attack" || (action.kind === "ability" && action.id.startsWith("ability:"))) &&
+      action.toHit !== undefined &&
+      action.targets.side === "enemy"
         ? [
             {
               label: action.label,
               toHit: action.toHit,
               ranged: typeof action.range === "number" ? action.range > 0 : !!action.range,
               damage: damageText(action.damage),
+              ...(action.strikes && action.strikes > 1 ? { strikes: action.strikes } : {}),
+              ...(action.kind === "ability" ? { spell: true as const } : {}),
               ...(action.ammo && !action.clip
                 ? { ammo: { tag: action.ammo.tag, per: action.shots ?? action.ammo.per } }
                 : {}),
@@ -138,6 +152,7 @@ const AROUND = new Set([
   "weapon",
   "melee",
   "ranged",
+  "spell",
 ]);
 
 /** The attack a check means: the weapon it names ("Longbow attack"), or the best of the kind where it names none
@@ -157,6 +172,84 @@ export function rulesetAttackNamed(
       }),
     );
   if (!said.some((word) => ["attack", "attacks", "strike", "shot", "hit"].includes(word))) return undefined;
+  // (a spell is cast only where it is named, or a spell attack is asked for)
+  attacks = attacks.filter((one) => !!one.spell === said.includes("spell"));
   const ranged = said.includes("ranged") || said.includes("shot") ? true : said.includes("melee") ? false : undefined;
   return best(ranged === undefined ? attacks : attacks.filter((one) => one.ranged === ranged));
+}
+
+/** One throw of a damage told in words, "1d8+3 piercing": at least 1. */
+export function damageThrown(damage: string, random: () => number): number {
+  let total = 0;
+  for (const [, count, sides, flat] of damage.matchAll(/(\d+)d(\d+)|([+-]\s*\d+)(?!\d*d)/gu))
+    if (flat) total += Number(flat.replace(/\s+/gu, ""));
+    else for (let die = 0; die < Number(count); die++) total += 1 + Math.floor(random() * Number(sides));
+  return Math.max(1, total);
+}
+
+/** What a critical hit does, thrown too: a natural 20 did the damage of any other hit (Sonnet D&D playtest, 2026-12-27). */
+export function criticalDamage(
+  definition: RulesetDefinition,
+  damage: string,
+  random: () => number,
+): number | undefined {
+  const rule = definition.combat?.attackRoll?.critical ?? "none";
+  if (rule === "none") return undefined;
+  if (rule === "double-total") return damageThrown(damage, random) * 2;
+  const more = [...damage.matchAll(/(\d+)d(\d+)/gu)].reduce(
+    (sum, [dice, count, sides]) =>
+      sum + (rule === "max-dice" ? Number(count) * Number(sides) : damageThrown(dice, random)),
+    0,
+  );
+  return damageThrown(damage, random) + more;
+}
+
+/** The page of a told fight its dice belong to: the same page always throws the same. */
+export interface ToldFightPage {
+  round: number;
+  page: string;
+}
+
+/** What a reply's checks need to roll the party's attacks of a told fight as its prompt listed them. */
+export interface ToldFightAttacks extends ToldFightPage {
+  catalogs: RulesetCatalogEntriesById;
+  /** Attacks made so far in this reply, by attacker and weapon. */
+  made: Map<string, number>;
+}
+
+/** The damage of an attack just rolled: "8 slashing (1d8+3)", by the numbers its prompt named. Every attack uses its
+ *  number up, a miss too: the Game Master writes each one's outcomes before anybody knows which of them hit. */
+export function toldHitDamage(
+  definition: RulesetDefinition,
+  fight: ToldFightAttacks,
+  who: string,
+  attack: Pick<RulesetSheetAttack, "label" | "damage">,
+  outcome: { success: boolean; criticalSuccess: boolean },
+): string | undefined {
+  const thrown = toldHitsThrown(definition, fight, who, attack);
+  if (!thrown) return undefined;
+  const key = JSON.stringify([who.trim().toLowerCase(), attack.label]);
+  const made = fight.made.get(key) ?? 0;
+  fight.made.set(key, made + 1);
+  if (!outcome.success) return undefined;
+  const total = (outcome.criticalSuccess ? thrown.critical : undefined) ?? thrown.hits[made];
+  const [, dice = "", kind = ""] = /^(\S+)\s*(.*)$/u.exec(attack.damage) ?? [];
+  return total === undefined ? attack.damage : `${total}${kind ? ` ${kind}` : ""} (${dice})`;
+}
+
+/** How many attacks with one weapon have their damage thrown beforehand. */
+const HITS = 3;
+
+/** What the party's hits with one attack do in the next reply, thrown beforehand. Null where it has no dice. */
+export function toldHitsThrown(
+  definition: RulesetDefinition,
+  fight: ToldFightPage,
+  who: string,
+  attack: Pick<RulesetSheetAttack, "label" | "damage">,
+): { hits: number[]; critical?: number } | null {
+  if (!/\dd\d/u.test(attack.damage)) return null;
+  const random = marinaraRandom(`hits:${fight.round}:${fight.page.length}:${who.trim().toLowerCase()}:${attack.label}`);
+  const hits = Array.from({ length: HITS }, () => damageThrown(attack.damage, random));
+  const critical = criticalDamage(definition, attack.damage, random);
+  return { hits, ...(critical === undefined ? {} : { critical }) };
 }

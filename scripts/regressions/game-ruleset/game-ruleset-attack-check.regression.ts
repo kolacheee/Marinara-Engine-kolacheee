@@ -11,9 +11,9 @@ import { fiveEText } from "../fixtures/ruleset-harness.js";
 
 const { buildSkillCheckRulesetContext, resolveSkillCheckWithContext, rulesetCheckModifierFor } =
   await import("../../../packages/server/src/services/game/skill-check-resolution.service.js");
-const { rulesetAttackNamed, rulesetSheetAttacks, rulesetShotTags } =
+const { damageThrown, rulesetAttackNamed, rulesetSheetAttacks, rulesetShotTags } =
   await import("../../../packages/server/src/services/game/ruleset-attack-check.service.js");
-const { damageThrown, narratedFoeDefense, narratedPartyAttacksText } =
+const { tellFoeRolls, narratedFoeDefense, narratedPartyAttacksText } =
   await import("../../../packages/server/src/services/game/narrated-foes.service.js");
 
 const parsed = parseRulesetDefinition(JSON.parse(fiveEText));
@@ -98,6 +98,38 @@ assert.match(
   /Longbow \(\+5 to hit, 1d8\+3 piercing damage\) \[damage thrown: \d+, \d+, \d+; critical hit: \d+\]/u,
 );
 assert.equal(inFight, narratedPartyAttacksText({ definition, cards: [{ name: "Tamsin", build }], live: null }, page));
+// A hit says on its card what it did, by the very numbers the prompt named (Sonnet D&D playtest, 2026-12-29).
+{
+  const toldAttacks = { ...page, catalogs: {}, made: new Map() };
+  const fight = { ruleset: { ...context, toldAttacks } } as never as Parameters<typeof resolveSkillCheckWithContext>[0];
+  const hit = (face: number) => resolveSkillCheckWithContext(fight, { skill: "Longbow", dc: 13 }, () => face);
+  const [, , second, critical] = /Longbow [^[]*\[damage thrown: (\d+), (\d+), \d+; critical hit: (\d+)/u.exec(inFight)!;
+  assert.equal(hit(2).damage, undefined, "a miss does nothing, and uses the first number up");
+  const last = hit(15);
+  assert.equal(last.damage, `${second} piercing (1d8+3)`);
+  assert.equal(hit(20).damage, `${critical} piercing (1d8+3)`);
+  const kept = serializeResolvedSkillCheckTag(last);
+  assert.equal(parseSkillCheckTagBody(kept.slice(13, -1))?.resolvedResult?.damage, last.damage);
+  assert.equal(resolveSkillCheckWithContext(fight, { skill: "Dexterity", dc: 5 }, () => 15).damage, undefined);
+}
+// A spell of the sheet is rolled like a weapon where it is named, and never for a plain "attack".
+{
+  const spell = { label: "Guiding Bolt", toHit: 7, ranged: true, damage: "4d6 radiant", spell: true as const };
+  const all = [...read.attacks, spell];
+  assert.equal(rulesetAttackNamed("Guiding Bolt", all), spell);
+  assert.equal(rulesetAttackNamed("Guiding Bolt spell attack", all), spell);
+  assert.equal(rulesetAttackNamed("spell attack", all), spell);
+  assert.equal(rulesetAttackNamed("attack", all)?.label, "Longbow");
+}
+// A foe's blow is shown with what it rolled, where the wound is one of the hits thrown for it.
+{
+  const rolls = [{ move: "Greataxe", target: "Mirelle", dealt: 9, roll: "19 against 16" }];
+  const wound = (amount: number, from = "Orc: Greataxe") =>
+    `[sheet: who="Mirelle" op="damage" pool="Hit points" amount="${amount}" from="${from}"]`;
+  assert.equal(tellFoeRolls(`Hit. ${wound(9)}`, rolls), `Hit. ${wound(9, "Orc: Greataxe (19 against 16)")}`);
+  for (const other of [wound(8), wound(9, "Orc: Javelin"), '[sheet: who="Mirelle" op="rest" rest="short"]'])
+    assert.equal(tellFoeRolls(other, rolls), other);
+}
 assert.equal(
   damageThrown("1d8+3 piercing", () => 0.99),
   11,
