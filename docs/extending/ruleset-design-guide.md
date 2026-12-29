@@ -110,10 +110,10 @@ A game on your ruleset is played in one of four combat types. The player chooses
 - **Choose it when** one roll covers a whole exchange, being hurt means marks, consequences or conditions more than a long health bar, players can concede, push their luck or pay to change a result, or enemies are dangers to overcome and may have no health at all. It suits horror, investigation and drama.
 - **Leave it out when** your fights are built on long lists of attacks, spells and per-turn resources. Turn-Based shows those better.
 
-**Narrated** has no battle screen. The player writes, and the Game Master tells the fight in the story, with your ruleset's checks and sheet commands. If your ruleset has a bestiary and a `combat` or `cya` block, the Engine also tells the Game Master what each enemy is likely to do, how healthy it is, and what its dice show.
+**Narrated** has no battle screen. The player writes, and the Game Master tells the fight in the story. If your ruleset has a bestiary and a `combat` or `cya` block, the Engine rolls each round before the Game Master writes: what the party's actions would do, and what every enemy does. It then writes the wounds, costs and conditions on the sheets and counts the health of the enemies.
 
-- **Choose it when** fights are rare, quick or part of the scene, or your ruleset has no combat rules of its own. Offer it beside another type too, because some players want the story without a battle screen.
-- **Leave it out when** your rules must be applied exactly every time. The Game Master keeps track of the enemies and can make mistakes in a long fight.
+- **Choose it when** fights are rare, quick or part of the scene, and a character does one or two clear things in a round. It also suits a ruleset that has no combat rules of its own. Offer it beside another type too, because some players want the story without a battle screen.
+- **Leave it out when** a turn is made of several small actions, characters often react outside their turn, or distance decides what is possible. The Game Master tells one scene in each reply, so small steps and reactions get lost, and there is no board to measure on.
 
 **Quick test.** Go through these questions in order. The first "yes" is your main combat type:
 
