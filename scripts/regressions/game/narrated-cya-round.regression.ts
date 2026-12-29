@@ -84,6 +84,16 @@ const actionOf = (round: Round, name: string, label: RegExp) =>
   const next = await game.round(thug, "n", { page: told.content });
   assert.match(toldRoundText(next), /- Ada \([^)]*Revolver \d shots left/u);
 
+  // What the player asks for and nobody can do now has its reason, told once.
+  const page =
+    "[foes: Thug 1 (5 of 8 health left)] [foe_state: Ada = Revolver 0 shots left; Bo = Revolver 0 shots left]";
+  const empty = await game.round(thug, "n", { page, asked: "I shoot him, and Bo shoots too" });
+  assert.deepEqual(
+    empty.party.flatMap(({ cannot }) => cannot ?? []),
+    ["Shoot (the weapon is empty and has to be reloaded first)"],
+  );
+  assert.ok(!round.party.some(({ cannot }) => cannot));
+
   // What a foe does reaches the sheet by commands it takes.
   const hurt = await find(
     (seed) => game.round(thug, seed),

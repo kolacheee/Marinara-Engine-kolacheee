@@ -16,6 +16,7 @@ import {
   type CyaUnit,
   fighterData,
   marinaraRandom,
+  type RulesetCyaAction,
   type RulesetCyaProvider,
   type RulesetDefinition,
   type RulesetSheetOp,
@@ -769,6 +770,8 @@ export async function throwToldCyaRound(input: {
   const told: ToldRound["party"] = [];
   let runs = false;
   const offers = new Map<string, string>();
+  /** ("I bring Edwin round" names both of them: the one who was asked first is told) */
+  const answered = new Set<string>();
   for (const { id } of party) {
     const unit = base.units.find((one) => one.id === id)!;
     const why = cannot.get(id);
@@ -776,14 +779,50 @@ export async function throwToldCyaRound(input: {
       told.push({ id, name: unit.name, down: true, ...(why ? { why } : {}), actions: [] });
       continue;
     }
-    const menu = provider
-      .actions(cyaContext(structuredClone(base)), structuredClone(unit))
+    const shown = provider.actions(cyaContext(structuredClone(base)), structuredClone(unit));
+    const menu = shown
       .filter((action) => !action.off && action.id !== "concede" && action.uses !== "free")
       .filter((action) => {
         const chases = cya.actions.find((one) => one.id === action.id)?.win?.some((effect) => effect.chase);
         runs ||= !!chases;
         return !chases;
       });
+    // What is asked of them that they cannot do now has its reason: a second First Aid did nothing without a word.
+    const refused: string[] = [];
+    const words = spokenOf.get(id) ?? "";
+    const openTo = (def: RulesetCyaAction) => menu.some((action) => action.id.split("~")[0] === def.id);
+    const calls = (def: RulesetCyaAction) =>
+      (def.check?.skills ?? []).filter((skill) => askedFor(words, provider.fighters.label("skill", skill)));
+    const spentUp = (def: RulesetCyaAction) => !!def.times && (fighterData(unit).done?.[def.id] ?? 0) >= def.times;
+    const wanted = cya.actions.filter(
+      (def) =>
+        (def.by ?? "party") === "party" &&
+        def.at !== "zone" &&
+        def.group !== "leave" &&
+        !def.has &&
+        def.needs?.on !== "actor" &&
+        !answered.has(def.id) &&
+        !openTo(def) &&
+        (askedFor(words, def.label) || calls(def).length > 0),
+    );
+    const settled = new Set(cya.actions.filter(openTo).flatMap(calls));
+    for (const def of wanted.sort((a, b) => Number(spentUp(b)) - Number(spentUp(a)))) {
+      const by = calls(def);
+      if (by.some((skill) => settled.has(skill))) continue;
+      for (const skill of by) settled.add(skill);
+      const off = shown.find((action) => action.id.split("~")[0] === def.id)?.off;
+      const reason = spentUp(def)
+        ? "it was already tried as often as this fight allows"
+        : off === "empty"
+          ? "the weapon is empty and has to be reloaded first"
+          : off === "jammed"
+            ? "the weapon is jammed and has to be cleared first"
+            : off === "cost"
+              ? "there is not enough left to pay for it"
+              : "nobody here is in need of it or open to it";
+      answered.add(def.id);
+      refused.push(`${def.label} (${reason})`);
+    }
     const label = (action: CyaAction) => action.label.replace(/\s*\(\d+\/\d+\)$/u, "");
     // With something added to it, an action is thrown as one of its own: a stunt, or what the player asked for.
     // What can be done with several skills is thrown with each that the player named, or the best few of their own.
@@ -951,7 +990,7 @@ export async function throwToldCyaRound(input: {
         });
       }
     }
-    told.push({ id, name: unit.name, down: false, actions });
+    told.push({ id, name: unit.name, down: false, actions, ...(refused.length ? { cannot: refused } : {}) });
   }
 
   // The foes act one after another, each seeing what the ones before it did.
