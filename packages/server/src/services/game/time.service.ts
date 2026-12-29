@@ -97,6 +97,14 @@ export function formatGameTime(time: GameTime): string {
   return `Day ${time.day}, ${hourStr}:${minStr} (${tod})`;
 }
 
+/** The clock a text written by `formatGameTime` stands for; undefined for any other text. */
+export function readFormattedGameTime(text: unknown): GameTime | undefined {
+  const said = typeof text === "string" ? /^Day (\d{1,6}), (\d{2}):(\d{2})\b/u.exec(text) : null;
+  if (!said) return undefined;
+  const [day, hour, minute] = said.slice(1).map(Number) as [number, number, number];
+  return hour < 24 && minute < 60 ? { day, hour, minute } : undefined;
+}
+
 /** Create the initial game time (Day 1, morning). */
 export function createInitialTime(): GameTime {
   return { day: 1, hour: 8, minute: 0 };

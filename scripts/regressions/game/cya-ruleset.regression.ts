@@ -385,7 +385,18 @@ const under = (): Doc => ({
     }
   }
   assert.ok(asked.has("answer") && asked.has("spend"), [...asked].join());
-  for (const code of ["harm", "spends", "reloads", "out_down", "out_dying", "answered", "moves", "bout", "condition"])
+  for (const code of [
+    "harm_rolled",
+    "fails_alone",
+    "spends",
+    "reloads",
+    "out_down",
+    "out_dying",
+    "answered",
+    "moves",
+    "bout",
+    "condition",
+  ])
     assert.ok(seen.has(code), `${code} in ${[...seen].join(" ")}`);
 
   // Running away is a chase over places of its own, and it ends.
@@ -546,6 +557,8 @@ const under = (): Doc => ({
   const other = { ...thug!, id: "scout", moves: [{ action: "move", label: "Slips away" }] } as never;
   const wider = { ...cya, foes: { ...cya.foes, grades: [...cya.foes.grades, other] } };
   assert.ok(cyaArmedFoe(wider, fighters, thug!, ["knife"]).moves.some((move) => move.label === "Slips away"));
+  // Their own name goes before a list told of the whole group.
+  assert.equal(cyaArmedFoe(cya, fighters, thug!, ["knife"], "Cultist with a revolver").moves[0]!.label, "Revolver");
   assert.equal(cyaArmedFoe(cya, fighters, thug!, ["a bad mood"]), thug);
   assert.equal(
     cyaArmedFoe(cya, fighters, thug!, undefined, "Man with a hunting knife").moves[0]!.label,
@@ -997,7 +1010,7 @@ const sum = (): Doc => ({
     for (const entry of end.log) if (entry.actor === "foe1") seen.add(entry.code ?? "");
   }
   assert.ok(own, "an aspect kept in a field can be invoked");
-  assert.ok(seen.has("armor_held") && !seen.has("harm"), [...seen].join(" "));
+  assert.ok(seen.has("armor_held") && !seen.has("harm") && !seen.has("harm_rolled"), [...seen].join(" "));
   // A rest that puts a counter back to its start never takes any away when it is told so.
   const build = defaultRulesetSheetBuild(definition);
   const fate = (from: number) => {

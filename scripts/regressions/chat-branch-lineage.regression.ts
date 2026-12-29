@@ -906,7 +906,14 @@ try {
   const game = await create("Branch-scoped GM state", "game");
   const keptGameMessage = await addMessage(game.id, '[widget: clues, add: "First clue"]', "assistant");
   const omittedGameMessage = await addMessage(game.id, '[widget: clues, add: "Future clue"]', "assistant");
+  for (const [message, time] of [
+    [keptGameMessage, "Day 1, 16:48 (afternoon)"],
+    [omittedGameMessage, "Day 2, 09:05 (morning)"],
+  ] as const)
+    await trackerStore.create({ chatId: game.id, messageId: message.id, swipeIndex: 0, time } as never);
   await chatStorage.updateMetadata(game.id, {
+    gameTime: { day: 2, hour: 9, minute: 5 },
+    gameWorldRulesClock: 3425,
     gameBlueprint: {
       hudWidgets: [
         {
@@ -958,6 +965,8 @@ try {
   assert.equal(gameBranchResponse.statusCode, 200);
   const gameBranch = gameBranchResponse.json();
   assert.deepEqual(gameBranch.metadata.gameJournal.locations, ["Old Hall"]);
+  assert.deepEqual(gameBranch.metadata.gameTime, { day: 1, hour: 16, minute: 48 }, "the clock of the branch point");
+  assert.equal(gameBranch.metadata.gameWorldRulesClock, 1440 + 16 * 60 + 48);
   assert.deepEqual(
     gameBranch.metadata.gameJournal.entries.map((entry: { title: string }) => entry.title),
     ["Discovered: Old Hall"],

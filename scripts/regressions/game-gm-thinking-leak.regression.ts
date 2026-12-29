@@ -124,6 +124,16 @@ assert.equal(
   false,
   "a summary of the model's thoughts is no story, even with no ending named",
 );
+for (const providerThinking of [
+  "Let me look at the state. We're in combat, day 1. The player has declared: Garran attacks.",
+  "Okay, the user wants the next turn.",
+  "The rain drums on the planks. The ogre turns and [foes: Ogre",
+])
+  assert.equal(
+    thinkingOnlyReplyPromotable({ ...game, finishReason: null, providerThinking }),
+    false,
+    "planning out loud, or a text cut off with no ending named, is no story",
+  );
 assert.equal(
   thinkingOnlyReplyPromotable({ ...game, finishReason: undefined, providerThinking: "Nebel." }),
   true,

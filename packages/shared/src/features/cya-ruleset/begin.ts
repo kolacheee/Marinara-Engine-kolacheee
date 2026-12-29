@@ -55,7 +55,11 @@ export function cyaArmedFoe(
   if (!["person", "leader"].includes(foe.mind)) return foe;
   const own = foe.moves.filter((move) => move.damage !== undefined);
   // A weapon in what the story calls them is theirs too: "Bodyguard with revolver".
-  const named = (arms?.length ? arms : [carried(name)])
+  // Their own name goes before a list told of the whole group: the cultist with the club struck with the other one's
+  // knife (Sonnet Call of Cthulhu playtest, 2026-12-29).
+  const called = carried(name) === name ? undefined : fighters.known(carried(name));
+  const lists = !arms?.length || (called && !arms.some((words) => fighters.known(words)?.id === called.id));
+  const named = (lists ? [carried(name)] : arms)
     .flatMap((words) => {
       const arm = fighters.known(words);
       // It keeps the name the story has for it: a rapier fights as a sword.

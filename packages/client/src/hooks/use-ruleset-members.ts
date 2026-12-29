@@ -71,6 +71,15 @@ function useRulesetReader(): {
           : live.tracks
               .filter((one) => one.id === from.track)
               .map((one) => ({ ...rulesetTrackHealth(one), id: one.id }))[0];
+      // Out of it by a condition alone, where health isn't what decides it: the dead lie down too.
+      const struck = new Set(
+        [...Object.values(cya ?? {}), ...(definition.cya?.ends ?? [])].flatMap((one) => {
+          const end = one as { out?: string; conditions?: string[] } | null;
+          return end && typeof end === "object" && ["down", "dying", "dead"].includes(end.out ?? "")
+            ? (end.conditions ?? [])
+            : [];
+        }),
+      );
       const healthId = from && ("pool" in from ? from.pool : from.track);
       const labelOf = (id: string) =>
         [...definition.sheet.live.pools, ...definition.sheet.live.tracks].find((one) => one.id === id)?.label ?? id;
@@ -118,7 +127,10 @@ function useRulesetReader(): {
             }),
         ...(level === null ? {} : { level }),
         conditions: live.conditions.filter((one) => one.active).map((one) => text(one.label)),
-        ...(health && health.max > 0 && health.value <= 0 ? { down: true as const } : {}),
+        ...((health && health.max > 0 && health.value <= 0) ||
+        live.conditions.some((one) => one.active && struck.has(one.id))
+          ? { down: true as const }
+          : {}),
       };
     },
     [definition, lives, text],

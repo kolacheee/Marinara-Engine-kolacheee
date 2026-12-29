@@ -105,7 +105,16 @@ type Job =
       margin: number;
       own: boolean;
     }
-  | { do: "harm"; unit: string; by: string; amount: number; kind?: string; pierces?: boolean; name: string };
+  | {
+      do: "harm";
+      unit: string;
+      by: string;
+      amount: number;
+      kind?: string;
+      pierces?: boolean;
+      name: string;
+      dice?: string;
+    };
 
 interface Notes {
   flow?: Flow | null;
@@ -122,6 +131,12 @@ const notes = (state: CyaState): Notes => (state.data ??= {}) as Notes;
 const EVEN_MOST = 30;
 
 const add = (one = 0, other = 0) => one + other;
+
+/** The dice of a wound as they fell, and what was added to them: "5, 3, +2". */
+const diceTold = ({ total, faces }: { total: number; faces: number[] }) => {
+  const flat = total - faces.reduce((sum, face) => sum + face, 0);
+  return [...faces, ...(flat ? [`${flat > 0 ? "+" : ""}${flat}`] : [])].join(", ");
+};
 
 /** Whether an action takes the opening it is aimed at away. */
 const removes = (def: RulesetCyaAction) => [...(def.win ?? []), ...(def.tie ?? [])].some((effect) => effect.remove);
@@ -2025,7 +2040,9 @@ export class RulesetCyaProvider implements CyaProvider {
             ? "succeeds"
             : now.target && now.target.success !== false && !missed
               ? "answered"
-              : "fails",
+              : missed && answer && other
+                ? "fails_alone"
+                : "fails",
       values: { action: flow.name, ...(answer ? { answer: answer.label } : {}) },
       rolls: [
         cyaRollCard(definition, actor.id, now.actor, won),
@@ -2174,8 +2191,11 @@ export class RulesetCyaProvider implements CyaProvider {
         const of = effect.harm === "weapon" ? (arm?.damage ?? "margin") : effect.harm;
         const best = job.own && !!job.band && !!cya.best?.includes(job.band);
         const thrown = fighters.amount(self, of, job.margin, ctx.roll, best);
-        if (best && arm?.impales && effect.harm === "weapon")
-          thrown.total += fighters.amount(self, of.replace(/[+-]\s*[a-z][a-z_]*/giu, ""), 0, ctx.roll).total;
+        if (best && arm?.impales && effect.harm === "weapon") {
+          const deep = fighters.amount(self, of.replace(/[+-]\s*[a-z][a-z_]*/giu, ""), 0, ctx.roll);
+          thrown.total += deep.total;
+          thrown.faces.push(...deep.faces);
+        }
         const used = job.own ? flow?.choice : flow?.with;
         const kind =
           effect.kind ?? (effect.harm === "weapon" ? arm?.kind : undefined) ?? (used && flow?.def.kinds?.[used.id]);
@@ -2185,6 +2205,7 @@ export class RulesetCyaProvider implements CyaProvider {
           by: self.id,
           amount: Math.max(0, thrown.total),
           name,
+          ...(thrown.faces.length ? { dice: diceTold(thrown) } : {}),
           ...(kind ? { kind } : {}),
           ...(effect.pierces || arm?.pierces ? { pierces: true } : {}),
         });
@@ -2345,8 +2366,8 @@ export class RulesetCyaProvider implements CyaProvider {
     ctx.log({
       actor: unit.id,
       target: job.by,
-      code: "harm",
-      values: { amount, ...(kept ? { armor: kept } : {}) },
+      code: job.dice ? "harm_rolled" : "harm",
+      values: { amount, ...(kept ? { armor: kept } : {}), ...(job.dice ? { dice: job.dice } : {}) },
       tone,
     });
     const { left } = this.healthOf(unit);
@@ -2453,8 +2474,8 @@ export class RulesetCyaProvider implements CyaProvider {
     ctx.log({
       actor: unit.id,
       target: job.by,
-      code: "harm",
-      values: { amount },
+      code: job.dice ? "harm_rolled" : "harm",
+      values: { amount, ...(job.dice ? { dice: job.dice } : {}) },
       tone: unit.side === "foe" ? "good" : "bad",
     });
     const ways = this.ways(unit, amount, job.kind);

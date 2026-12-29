@@ -35,6 +35,13 @@ export function sentOutputBudget(
 const THOUGHT_SUMMARY =
   /^\s*\*\*[^*\n]{3,120}\*\*[ \t]*\n\s*(?:[^\n]{0,160}\b)?(?:I(?:'m|’m|'ve|’ve|'ll|’ll| am| have| will| need| think)|my)\b/iu;
 
+/** A model planning out loud: what it says to itself before it writes, never how a story opens. */
+const PLANNING_OPENER =
+  /^\s*(?:(?:ok(?:ay)?|alright|hmm|right|so)[,.]?\s+)?(?:let me (?:look|think|check|see|start|analy[sz]e|plan|parse|review|consider|work|figure)\b|(?:we|i) (?:need|have) to (?:write|respond|continue|produce|resolve|narrate|figure|generate|output)\b|the (?:user|player) (?:wants|asks|asked|is asking|has (?:declared|asked|chosen|sent|said))\b)/iu;
+
+/** Text that ends like a finished sentence, line or tag, in any script. */
+const ENDS_FINISHED = /[\p{P}\p{S}]\s*$/u;
+
 /**
  * Whether a reply with no visible text should show its provider thinking as the reply instead.
  *
@@ -56,6 +63,10 @@ export function thinkingOnlyReplyPromotable(args: {
   return (
     !replyUnfinished(args.finishReason) &&
     args.providerThinking.trim().length > 0 &&
-    !THOUGHT_SUMMARY.test(args.providerThinking)
+    !THOUGHT_SUMMARY.test(args.providerThinking) &&
+    !PLANNING_OPENER.test(args.providerThinking) &&
+    // A provider that names no ending says nothing about whether it was cut off, so the text has to.
+    // (gemini-4-hydrogen, 2026-12-29: 15,000 characters of planning that stopped mid-tag were shown as the story.)
+    (!!args.finishReason || ENDS_FINISHED.test(args.providerThinking))
   );
 }

@@ -406,7 +406,9 @@ function RulesetCombatantDetail({
               {t("game.combat.ruleset.status.concentrating", { label: combatant.concentrating })}
             </span>
           )}
-          {profile && <span className={CHIP}>{profile}</span>}
+          {profile && (
+            <span className="self-center">{t("game.combat.ruleset.status.tactics", { tactics: profile })}</span>
+          )}
         </div>
       )}
       {dyingValue && <RulesetDyingValue track={dyingValue} names={names} t={t} />}

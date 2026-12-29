@@ -87,7 +87,14 @@ export function cyaRecapLines(fight: CyaState): string[] {
   // Turn by turn, so the story gives each deed to whoever did it.
   // How each came out is its last throw: what somebody spent on it, or against it, may have turned the first one round
   // (Sonnet Fate playtest, 2026-12-29: a hit was told as a failure, and a miss as a success).
-  const deeds: Array<{ text: string; actor?: string; target?: string; result?: string; good?: boolean }> = [];
+  const deeds: Array<{
+    text: string;
+    actor?: string;
+    target?: string;
+    result?: string;
+    good?: boolean;
+    label?: string;
+  }> = [];
   for (const entry of fight.log) {
     const deed = deeds.at(-1);
     if (entry.code === "does" || entry.code === "does_so")
@@ -100,8 +107,10 @@ export function cyaRecapLines(fight: CyaState): string[] {
     else if (deed?.actor) {
       const own = entry.rolls?.find((roll) => roll.who === deed.actor);
       const answer = entry.rolls?.find((roll) => roll.who === deed.target);
-      if (own?.result && (deed.result === undefined || TURNS.has(entry.code ?? "")))
-        [deed.result, deed.good] = [own.result, own.good];
+      // Of several shots at once, one that hit is what came of it.
+      const another = !!own?.good && !deed.good && own.label === deed.label;
+      if (own?.result && (deed.result === undefined || another || TURNS.has(entry.code ?? "")))
+        [deed.result, deed.good, deed.label] = [own.result, own.good, own.label];
       else if (answer?.good && deed.result !== undefined && deed.good !== false && TURNS.has(entry.code ?? ""))
         [deed.result, deed.good] = ["turned aside after all", false];
     }

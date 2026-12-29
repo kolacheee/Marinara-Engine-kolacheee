@@ -23,6 +23,7 @@ import { formatOwnerSpatialBreadcrumb, resolveOwnerSpatialProjection } from "../
 import { createSpatialContextStorage } from "../storage/spatial-context.storage.js";
 import { restoreBranchHudLists, trimJournalForBranch } from "../game/branch-state.js";
 import type { Journal } from "../game/journal.service.js";
+import { gameClockMinutes, readFormattedGameTime } from "../game/time.service.js";
 import { createAdvancedMemoryService } from "../advanced-memory.js";
 import { copyAdvancedMemoryRecords, remapAdvancedMemoryMetadata } from "../advanced-memory-transfer.js";
 import { newId } from "../../utils/id-generator.js";
@@ -355,6 +356,23 @@ export async function branchChat(db: DB, storage: ChatsStorage, chatId: string, 
       for (const key of ["gameCombatState", "gameTacticalCombatSnapshot", "gameCombatChatId", "encounterActive"])
         delete settingsToKeep[key];
       if (settingsToKeep.gameActiveState === "combat") settingsToKeep.gameActiveState = "exploration";
+    }
+  }
+  // The clock goes back to where the branch is cut, as its game state does: a fight branched off from day 1 was followed
+  // by the source's day 2 (Sonnet Call of Cthulhu playtest, 2026-12-29).
+  if (sourceChat.mode === "game" && firstOmittedMessage && settingsToKeep.gameTime) {
+    const { createGameStateStorage } = await import("../storage/game-state.storage.js");
+    const states = createGameStateStorage(db);
+    for (const message of [...sourceMessagesToCopy].reverse().slice(0, 20)) {
+      const state = await states.getByChatAndMessage(chatId, message.id, message.activeSwipeIndex ?? 0);
+      if (!state) continue;
+      const time = readFormattedGameTime(state.time);
+      if (time) {
+        settingsToKeep.gameTime = time;
+        if (settingsToKeep.gameWorldRulesClock !== undefined)
+          settingsToKeep.gameWorldRulesClock = gameClockMinutes(time);
+      }
+      break;
     }
   }
   // A game's record of one turn's tellings (#6774) follows the copied turn and its swipe indexes.
