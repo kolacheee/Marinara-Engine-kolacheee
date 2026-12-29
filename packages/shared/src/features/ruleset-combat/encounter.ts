@@ -60,6 +60,7 @@ import {
   applyRulesetSheetOp,
   evaluateRulesetSheetLive,
   readRulesetLive,
+  readRulesetWoundPenalty,
   rulesetLiveConditionLasts,
   rulesetLiveConditionPoints,
   rulesetLiveWornOff,
@@ -2923,6 +2924,9 @@ function attackActions(
     const pooled = rulesetCombatIsPool(combat);
     const dice = pooled ? (parsed ?? { count: 0, sides: rulesetPoolDie(definition), flat: 0 }) : parsed;
     if (!name || !dice) return;
+    // A blow only some have at all (1.919): fangs.
+    const blows = (source.blows ?? []).filter((rule) => columnValue(row, rule.when.column) === rule.when.equals);
+    if (blows.some((rule) => rule.who && !(resolveRulesetValueRef(definition, build, rule.who, evaluated) > 0))) return;
     const proficient = columnValue(row, source.toHit.proficiency?.column) === true;
     const namedAbility = columnValue(row, source.toHit.ability?.column);
     const ability =
@@ -2995,8 +2999,7 @@ function attackActions(
     const tags = rowTags(source, row);
     if (tags.length && action.damage) action.damage.qualities = [...new Set(tags)];
     // What its blows do beyond harm (1.919): a sweep that knocks down, a bite that needs a hold and drinks.
-    for (const rule of source.blows ?? []) {
-      if (columnValue(row, rule.when.column) !== rule.when.equals) continue;
+    for (const rule of blows) {
       if (rule.onHit) action.onHit = [...(action.onHit ?? []), ...structuredClone(rule.onHit)];
       if (rule.targetHolds) action.targetHolds = structuredClone(rule.targetHolds);
       if (rule.drain) action.drain = { ...rule.drain };
@@ -9527,7 +9530,14 @@ export function rulesetSyncAbilities(
     const sheet = combatant.sheet;
     if (!sheet && !combatant.block?.abilities) continue;
     const ids = abilityConditionsOn(definition, combat, combatant, state);
-    if (ids.join("|") === (combatant.abilityConditions ?? []).join("|")) continue;
+    // Wounds that changed since are read again too (1.919): a frenzy that feels none had counted a closed one still.
+    const track = definition.resolution.penaltyFrom;
+    const wounds =
+      ids.length && track && sheet ? readRulesetWoundPenalty(definition, sheet.build, sheet.live, track) : 0;
+    if (ids.join("|") === (combatant.abilityConditions ?? []).join("|") && wounds === (combatant.abilityWounds ?? 0))
+      continue;
+    if (wounds) combatant.abilityWounds = wounds;
+    else delete combatant.abilityWounds;
     // A stat block with no sheet (1.515): its scores changed, and its saves and checks by what that
     // does to their modifiers. Feeblemind on a monster.
     if (!sheet) {

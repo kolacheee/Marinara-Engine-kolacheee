@@ -4267,7 +4267,7 @@ function mendAtTurn(ctx: RulesetCombatContext, actor: RulesetCombatant): void {
   if (after <= before) return;
   ctx.events.push({ type: "regenerates", actorId: actor.id, amount: after - before });
   if (actor.down && !actor.defeated && after > 0) revive(ctx, actor);
-  // Fewer wounds, and what they do reads them (1.919): a frenzy that feels none had counted a closed one still.
+  // Fewer wounds, and what conditions change may read them (1.919).
   rulesetSyncAbilities(ctx.definition, ctx.state);
 }
 

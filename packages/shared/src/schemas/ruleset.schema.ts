@@ -13835,10 +13835,12 @@ const combatAttackSourceSchema = z
             onHit: z.array(itemOnHitSchema).min(1).max(4).optional(),
             targetHolds: targetHoldsSchema.optional(),
             drain: drainSchema.optional(),
+            /** Only a sheet where this is above none has such a row at all: fangs are a vampire's. */
+            who: rulesetValueRefSchema.optional(),
           })
           .strict()
-          .refine((blow) => blow.onHit || blow.targetHolds || blow.drain, {
-            message: 'Say what the blow does: "onHit", "targetHolds" or "drain"',
+          .refine((blow) => blow.onHit || blow.targetHolds || blow.drain || blow.who, {
+            message: 'Say what the blow does: "onHit", "targetHolds", "drain" or "who"',
           }),
       )
       .min(1)
@@ -23040,6 +23042,7 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         const here = [...path, "blows", at2];
         if (typeOf(rule.when.column) === undefined)
           issue([...here, "when", "column"], `Unknown column "${rule.when.column}"`);
+        if (rule.who) checkRef(rule.who, [...here, "who"], derivedIds);
         rule.onHit?.forEach((entry, at3) => {
           if (!conditions.has(entry.condition))
             issue([...here, "onHit", at3, "condition"], `Unknown condition "${entry.condition}"`);

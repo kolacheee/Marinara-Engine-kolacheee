@@ -2378,6 +2378,8 @@ export interface RulesetCombatant {
   /** The conditions held that change their abilities (1.515), which their numbers were last worked
    *  out with. */
   abilityConditions?: string[];
+  /** The wound penalty those numbers were worked out with (1.919), as what a condition changes may read it. */
+  abilityWounds?: number;
   /** A stat block's scores as those conditions change them (1.515), where it has no sheet. */
   abilityScores?: Record<string, number>;
   /** Riding this combatant (1.496): where it goes, they go, and they walk no way of their own. */
