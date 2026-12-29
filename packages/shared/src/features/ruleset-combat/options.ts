@@ -2,6 +2,7 @@
 // forecast - picks an id from here, so legality is decided in exactly one place and a client never
 // computes it.
 
+import { rulesetDrawingBudget } from "./in-hand.js";
 import { rulesetStepAverageTimes } from "./creatures.js";
 import { withOwnRulesetPlanMemo, withRulesetPlanMemo } from "../rulesets/plan-memo.js";
 import {
@@ -7379,7 +7380,9 @@ function putAwayOptions(
   combat: RulesetCombat,
   actor: RulesetCombatant,
 ): RulesetCombatOption[] {
-  if (!actor.sheet?.items || actor.flags.pickedUp) return [];
+  if (!actor.sheet?.items) return [];
+  const price = rulesetDrawingBudget(definition, actor);
+  if (price === undefined ? actor.flags.pickedUp : (actor.budgets[price] ?? 0) < 1) return [];
   const slots = new Set(
     (combat.contests ?? []).flatMap((contest) =>
       contest.freeSlot && !rulesetSlotFree(definition, actor, contest.freeSlot.slot) ? [contest.freeSlot.slot] : [],
@@ -7395,6 +7398,7 @@ function putAwayOptions(
         id: `${RULESET_PUT_AWAY_OPTION_PREFIX}${index}`,
         kind: "item" as const,
         label: `Put away ${held.name ?? held.item.category}`,
+        ...(price === undefined ? {} : { budget: price }),
         targets: { side: "self" as const, count: 0 },
       },
     ];

@@ -251,3 +251,40 @@ const builderDoc = () => {
 console.log(
   "Engine asks 1.788: none is no dragon yet, an elf's languages given and never offered again, Second Wind out of a fight, a shovel for the grave spade; refused where unsaid; gated at 1.788.",
 );
+
+// ── The price of a use is taken once, though the reply spends it again ──
+// (Sonnet Werewolf playtest, 2026-12-29: a Gift's point of Gnosis was paid by the use and by a spend beside it.)
+{
+  const definition = parsed(
+    JSON.parse(
+      readFileSync(fileURLToPath(new URL("../../../docs/examples/rulesets/gravewatch.json", import.meta.url)), "utf8"),
+    ),
+  );
+  const flare = definition
+    .catalogs!.find((catalog) => catalog.id === "charms")!
+    .entries!.find((entry) => entry.id === "lantern-flare")!;
+  const price = (flare.mechanics as { cost: Array<{ pool: string; amount: number }> }).cost[0]!;
+  const build = rulesetSheetBuildSchema.parse({
+    lists: { charms: [{ name: flare.label, [RULESET_CATALOG_ROW_KEY]: "charms/lantern-flare" }] },
+  });
+  const before = readRulesetLive(definition, build, {}).pools.find((pool) => pool.key === price.pool)!.value;
+  const say = (content: string) => {
+    const done = applySheetCommandTags(content, {
+      definition,
+      cards: [{ name: "Wren", build }],
+      playerName: "Wren",
+      live: {},
+      catalogs: catalogsOf(definition),
+    });
+    assert.ok(
+      done.outcomes.every((one) => one.ok),
+      JSON.stringify(done.outcomes),
+    );
+    return readRulesetLive(definition, build, done.live.wren).pools.find((pool) => pool.key === price.pool)!.value;
+  };
+  const use = `[sheet: op="use" name="${flare.label}"]`;
+  const spend = `[sheet: op="spend" pool="${price.pool}" amount="${price.amount}"]`;
+  assert.equal(say(use), before - price.amount);
+  assert.equal(say(use + spend), before - price.amount, "paid once");
+  assert.equal(say(use + spend + spend), before - 2 * price.amount, "a second spend is one of its own");
+}

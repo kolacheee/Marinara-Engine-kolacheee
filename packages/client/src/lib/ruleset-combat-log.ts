@@ -2123,7 +2123,9 @@ export function rulesetCombatEventLine(
             bonus: event.bonus,
             save: names.save(event.save),
           })
-        : key("cover", { target: names.combatant(event.targetId), bonus: event.bonus, defense: event.defense });
+        : event.defense === undefined
+          ? key("coverHarder", { target: names.combatant(event.targetId), bonus: event.bonus })
+          : key("cover", { target: names.combatant(event.targetId), bonus: event.bonus, defense: event.defense });
     case "shot":
       return event.of !== undefined
         ? key("shotLoaded", { label: event.label, left: event.left, of: event.of })

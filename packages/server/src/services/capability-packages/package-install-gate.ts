@@ -9267,6 +9267,8 @@ function capabilityPackageInstallIssueFor(
   const combat908 = plainRecord(plainRecord(ruleset)?.combat);
   const steps915 = plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.builder)?.steps;
   const economy919 = plainRecord(combat908?.economy);
+  if (!declaresApi(921) && combat908?.drawing !== undefined)
+    return "A ruleset in which drawing a weapon costs a budget (combat.drawing) requires schemaVersion 2 and capabilityApi 1.921 or newer";
   if (
     !declaresApi(919) &&
     (namesKeyWithin(combat908, COMBAT_KEYS_919) ||

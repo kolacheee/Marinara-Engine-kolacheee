@@ -1177,6 +1177,24 @@ export function RulesetSheetBuilder({
           return values ? [{ id: entry.id, label: entry.label, values }] : [];
         })
       : [];
+    // A name typed by hand that the catalog knows brings the rest of its row, so a trait does what it says. Cells the
+    // player already filled in stay as they are. (Sonnet GURPS playtest, 2026-12-29.)
+    const naming = list.columns[0]?.id;
+    const same = (a: unknown, b: unknown) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+    const fillFromCatalog = (index: number) => {
+      const row = rawRows[index];
+      if (!row || !naming || blank(row[naming])) return;
+      const known = copies.find(
+        (entry) => same(entry.label, row[naming]) || same(entry.values[naming] ?? entry.label, row[naming]),
+      );
+      const missing = Object.entries(known?.values ?? {}).filter(([id, value]) => blank(row[id]) && !blank(value));
+      if (missing.length)
+        write(
+          rawRows.map((each, i) =>
+            i === index ? workOutRulesetListRow(list, { ...each, ...Object.fromEntries(missing) }) : each,
+          ),
+        );
+    };
     return (
       <div className="space-y-2">
         {pricedPool(current.pool)}
@@ -1217,6 +1235,7 @@ export function RulesetSheetBuilder({
                   <label
                     key={column.id}
                     className={`flex min-w-0 flex-col gap-0.5 ${column.type === "longtext" ? "col-span-full" : ""}`}
+                    onBlur={column.id === naming ? () => fillFromCatalog(index) : undefined}
                   >
                     <span className={labelClass}>
                       {rt(column.label)}

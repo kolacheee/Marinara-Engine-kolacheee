@@ -12736,10 +12736,16 @@ function takeBetterInHand(
     let best: { item: number; worth: number } | undefined;
     for (const one of weapons) {
       const trial = copyRulesetEncounter(fight.encounter);
-      if (!rulesetDrawInHand(definition, rulesetCombatant(trial, actorId)!, one.item).ok) continue;
+      const fighter = rulesetCombatant(trial, actorId)!;
+      const budgets = { ...fighter.budgets };
+      if (!rulesetDrawInHand(definition, fighter, one.item).ok) continue;
+      // Paid for (1.921), it is worth what it does from the next turn on.
+      fighter.budgets = budgets;
       const after = rulesetBestWorth(definition, state, trial, actorId, (fighter, candidate) =>
         rulesetBlowOf(fighter, candidate, one.item),
       )?.worth;
+      // Drawn for a price, it has to make up for the blow this turn goes without.
+      if (hands.costs && (after ?? 0) < 2 * (now ?? 0)) continue;
       if (after !== undefined && rulesetClearlyBetter(after, now) && after > (best?.worth ?? -Infinity))
         best = { item: one.item, worth: after };
     }
@@ -14088,6 +14094,8 @@ function runRulesetCommand(
           "This character already used their free object interaction this turn.",
           "ruleset_combat_interaction_spent",
         );
+      if (drawn.reason === "budget-spent")
+        return refuse(`This character has no ${drawn.budget} left to draw it with.`, "ruleset_combat_no-budget");
       return refuse("This character isn't carrying that, so they can't draw it.", "ruleset_combat_not_carried");
     }
     record(fight, [drawn.event]);

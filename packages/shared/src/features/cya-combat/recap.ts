@@ -80,15 +80,9 @@ export function cyaRecapLines(fight: CyaState): string[] {
   // The turns the story will want to know of, the latest last: who was struck down by whom, who broke, who ran.
   const name = (id?: string) => fight.units.find((unit) => unit.id === id)?.name ?? "";
   const told = fight.log
-    .filter((entry) =>
-      entry.text && entry.code !== "bout" ? !entry.code : entry.code === "bout" || entry.code === "does_so",
-    )
+    .filter((entry) => (entry.text && entry.code !== "bout" ? !entry.code : entry.code === "bout"))
     .slice(-12)
-    .map((entry) =>
-      entry.code === "does_so"
-        ? `${name(entry.actor)}: ${String(entry.values?.words ?? "")}`
-        : `${name(entry.actor)}: ${entry.text ?? ""}`,
-    );
+    .map((entry) => `${name(entry.actor)}: ${entry.text ?? ""}`);
   if (told.length) lines.push(`Said and done: ${told.join(" / ")}`);
   // Turn by turn, so the story gives each deed to whoever did it.
   // How each came out is its last throw: what somebody spent on it, or against it, may have turned the first one round
@@ -98,7 +92,7 @@ export function cyaRecapLines(fight: CyaState): string[] {
     const deed = deeds.at(-1);
     if (entry.code === "does" || entry.code === "does_so")
       deeds.push({
-        text: `round ${entry.round}, ${name(entry.actor)}${entry.target ? ` to ${name(entry.target)}` : ""}: ${String(entry.values?.action ?? "")}`,
+        text: `round ${entry.round}, ${name(entry.actor)}${entry.target ? ` to ${name(entry.target)}` : ""}: ${String(entry.values?.action ?? "")}${entry.code === "does_so" && entry.values?.words ? `, in their words "${String(entry.values.words)}"` : ""}`,
         actor: entry.actor,
         target: entry.target,
       });
@@ -108,14 +102,14 @@ export function cyaRecapLines(fight: CyaState): string[] {
       const answer = entry.rolls?.find((roll) => roll.who === deed.target);
       if (own?.result && (deed.result === undefined || TURNS.has(entry.code ?? "")))
         [deed.result, deed.good] = [own.result, own.good];
-      else if (answer?.good && deed.good && TURNS.has(entry.code ?? ""))
+      else if (answer?.good && deed.result !== undefined && deed.good !== false && TURNS.has(entry.code ?? ""))
         [deed.result, deed.good] = ["turned aside after all", false];
     }
   }
   if (deeds.length)
     lines.push(
-      `Who did what, the latest last (nobody did anything else): ${deeds
-        .slice(-14)
+      `Who did what, the latest last${deeds.length > 60 ? "" : " (nobody did anything else)"}: ${deeds
+        .slice(-60)
         .map((deed) => (deed.result ? `${deed.text} (${deed.result})` : deed.text))
         .join(" / ")}`,
     );

@@ -16,6 +16,8 @@ export interface CyaMeter {
   value: number;
   max: number;
   shape: "bar" | "boxes" | "number";
+  /** Which boxes are marked, where that is not simply the first ones. */
+  filled?: boolean[];
   /** `good` counts what is left (health); `bad` counts what was suffered (stress, Ruin). */
   tone: "good" | "bad" | "plain";
 }

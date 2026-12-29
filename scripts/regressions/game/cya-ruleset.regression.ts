@@ -1600,3 +1600,51 @@ type Inner = {
 
 console.info("Choose Your Action rulesets: ok");
 process.exit(0);
+
+// ── What a foe simply is cannot be cleared away; a full defense ends with the round; marked boxes keep their place ──
+{
+  const doc = sum();
+  const cya = doc.cya as { actions: Doc[]; foes: { grades: Doc[] } };
+  cya.actions.push({
+    id: "clear",
+    label: "Clear away an aspect",
+    at: "opening",
+    check: { skills: ["athletics"] },
+    win: [{ remove: true }],
+  });
+  cya.foes.grades[0]!.openings = [{ label: "Paid well", kind: "aspect", seen: true }];
+  const { provider, state } = table(make(doc as never), ["fair"], 11);
+  state.openings.push({ id: "sand", kind: "aspect", label: "Sand", on: "place", free: {} });
+  const own = state.openings.find((one) => one.label === "Paid well");
+  assert.ok(own, "the foe's own aspect is there to be used");
+  const clear = cyaView(provider, state).actions.find((one) => one.id === "clear");
+  assert.deepEqual(clear?.targets?.ids, ["sand"]);
+
+  let now = state;
+  const who = cyaView(provider, now).turn!.unit;
+  const did = commandCya(provider, now, { type: "act", unit: who, action: "full" });
+  assert.ok(did.ok);
+  now = did.state;
+  const leans = () => now.units.find((one) => one.id === who)!.leans?.length ?? 0;
+  assert.equal(leans(), 1);
+  for (let step = 0; step < 30 && !now.outcome; step++) {
+    const view = cyaView(provider, now);
+    if (view.turn?.unit === who && !view.asking && now.round > 1) break;
+    const done = commandCya(
+      provider,
+      now,
+      view.asking
+        ? { type: "answer", asking: view.asking.id, option: view.asking.options.find((one) => !one.off)!.id }
+        : { type: "pass", unit: view.turn!.unit },
+    );
+    assert.ok(done.ok);
+    now = done.state;
+  }
+  assert.ok(now.round > 1);
+  assert.equal(leans(), 0, "their next turn shows no bonus that is over");
+
+  const foe = now.units.find((one) => one.id === "foe1")!;
+  fighterData(foe).boxes = { body: [false, true] };
+  provider.fighters.refresh(foe);
+  assert.deepEqual(foe.meters.find((one) => one.id === "body")?.filled, [false, true]);
+}

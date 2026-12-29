@@ -958,6 +958,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
       say({ type: "cancelled", actorId: "brenna", optionId: "ability:0:0", label: "Fireball", byId: "lurker" }),
     ],
     ["cover", say({ type: "cover", targetId: "lurker", bonus: 2, defense: 15 })],
+    ["coverHarder", say({ type: "cover", targetId: "lurker", bonus: 2 })],
     [
       "hardness",
       say({ type: "hardness", targetId: "lurker", sourceId: "brenna", label: "Longsword", hardness: 6, dice: 4 }),

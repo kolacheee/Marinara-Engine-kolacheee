@@ -1617,6 +1617,8 @@ This question is a WINDOW, which pauses the whole fight: nothing else happens un
 
 **Movement before the action** (Capability API 1.918). With `"movementFirst": true` in `combat.economy`, spending the turn's action ends the walk: what is left of the movement is gone.
 
+**What drawing a weapon costs** (Capability API 1.921). Taking a carried weapon or shield in hand, or putting one away, normally uses the one free interaction a fighter has each turn. `"drawing": { "budget": "action" }` makes it cost one of that budget instead. `freeWhen`, `{ "value": <value reference>, "atLeast": 1 }`, names who still does it for nothing, such as a character with a quick-draw talent. A fighter who starts a fight with no weapon in hand still begins with the best one they carry.
+
 **A step with an action** (Capability API 1.919). `"step": { "distance": 1, "attacking": "on_the_run" }` in `combat.economy` lets an action go with a step of that distance and no more. Somebody who has walked farther may still attack, but holds the condition `attacking` for it. A condition's `stepShare`, such as `0.5`, allows that share of the full movement instead. With `"standing": "action"`, getting up costs the turn's main budget instead of movement.
 
 **Shots at close quarters** (Capability API 1.918). `combat.ranged.notWithin` forbids a shot or a throw at a target that near or nearer, in your own distance unit. A weapon that also has a reach is swung at them instead. `combat.ranged.stepsMost` limits how many range steps past the first count.

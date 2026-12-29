@@ -25,6 +25,8 @@ import {
   defaultRulesetSheetBuild,
   parseRulesetDefinition,
   rulesetCombatant,
+  rulesetDrawInHand,
+  rulesetInHand,
   rulesetCombatOptions,
   rulesetFightItemChanges,
   rulesetItemBook,
@@ -268,6 +270,20 @@ try {
   );
   refused(state, { type: "draw", unitId: "ada", item: 3 }, "ruleset_combat_not_carried");
   refused(state, { type: "draw", unitId: "foe", item: 0 }, "ruleset_combat_not-your-turn");
+
+  // ── Where drawing costs a budget (1.921), it is spent, and a second swap waits for the next turn ──
+  {
+    const price = ember.combat!.economy.budgets[0]!;
+    const priced = { ...ember, combat: { ...ember.combat!, drawing: { budget: price.id } } } as typeof ember;
+    const drawer = structuredClone(rulesetCombatant(start, "ada")!);
+    drawer.budgets[price.id] = 1;
+    assert.equal(rulesetInHand(priced, drawer)!.costs, price.label);
+    assert.ok(rulesetDrawInHand(priced, drawer, 2).ok);
+    assert.equal(drawer.budgets[price.id], 0);
+    assert.equal(drawer.flags.pickedUp, undefined, "the free interaction is untouched");
+    const again = rulesetDrawInHand(priced, drawer, 0);
+    assert.ok(!again.ok && again.reason === "budget-spent");
+  }
 
   // ── The ammunition picked is the ammunition shot, and written back ──
   {

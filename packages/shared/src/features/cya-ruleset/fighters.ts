@@ -419,6 +419,8 @@ export class CyaFighters {
           value: at.wound ? at.wound.filled : at.value,
           max: at.max,
           shape: boxed ? "boxes" : "number",
+          // Boxes marked one by one (Fate's stress): which ones, as a hit may fill the third and leave the first.
+          ...(at.wound && at.wound.marks.includes("") ? { filled: at.wound.marks.map((mark) => mark !== "") } : {}),
           tone: at.wound || this.cya.ends.some((end) => end.track === id && end.at === "max") ? "bad" : "plain",
         });
       };
@@ -453,6 +455,7 @@ export class CyaFighters {
           id,
           label: trackLabel(id),
           value: boxes.filter(Boolean).length,
+          filled: boxes,
           max: boxes.length,
           shape: "boxes",
           tone: "bad",

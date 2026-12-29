@@ -18601,6 +18601,22 @@ const combatObjectSchema = z
       .object({ upTo: z.number().min(0).max(1), condition: sheetId })
       .strict()
       .optional(),
+    /** What taking a carried weapon or shield in hand, or putting one away, costs in a fight (Capability API 1.921).
+     *  Without it, each is the turn's one free interaction with an object. `freeWhen` names what a character has to
+     *  have for it to cost nothing, as GURPS's Fast-Draw. */
+    drawing: z
+      .object({
+        budget: sheetId,
+        freeWhen: z
+          .object({
+            value: rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>,
+            atLeast: z.number().int().min(-1000).max(1000),
+          })
+          .strict()
+          .optional(),
+      })
+      .strict()
+      .optional(),
     /** Whoever stands between two of their foes counts as holding this condition against a melee attack of
      *  either, when both can act and each is beside them on opposite sides (Capability API 1.885). */
     flanking: z.object({ condition: sheetId }).strict().optional(),
@@ -22855,6 +22871,9 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         issue(at("readying", "concentrates"), "A spell held by concentration needs combat.concentration");
     }
     if (combat.offHand) checkBudget(combat.offHand.budget, at("offHand", "budget"));
+    if (combat.drawing) checkBudget(combat.drawing.budget, at("drawing", "budget"));
+    if (combat.drawing?.freeWhen)
+      checkRef(combat.drawing.freeWhen.value, at("drawing", "freeWhen", "value"), derivedIds);
     if (combat.offHand?.fullWhen) checkRef(combat.offHand.fullWhen, at("offHand", "fullWhen"), derivedIds);
 
     // Contests: the checks they read, the budget they spend and the conditions they touch all exist,

@@ -287,7 +287,12 @@ function CyaMeterView({ meter }: { meter: CyaMeter }) {
       {label}
       <span aria-hidden="true">
         {Array.from({ length: meter.max }, (_, at) => (
-          <i key={at} className={cn(at < meter.value && (meter.tone === "bad" ? "is-bad" : "is-full"))} />
+          <i
+            key={at}
+            className={cn(
+              (meter.filled ? meter.filled[at] : at < meter.value) && (meter.tone === "bad" ? "is-bad" : "is-full"),
+            )}
+          />
         ))}
       </span>
     </span>

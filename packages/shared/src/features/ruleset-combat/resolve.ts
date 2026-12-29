@@ -20444,7 +20444,13 @@ function resolveActionBodyIn(
       // What the ground the target stands on is worth, said out loud before the roll it changed.
       let guarded = rulesetDefenseAgainst(ctx.definition, ctx.combat, ctx.state, target, actor, action);
       if (guarded.cover > 0) {
-        ctx.events.push({ type: "cover", targetId: target.id, bonus: guarded.cover, defense: guarded.defense });
+        ctx.events.push({
+          type: "cover",
+          targetId: target.id,
+          bonus: guarded.cover,
+          // Rolling under one's skill, cover is a penalty and there is no number to reach.
+          ...(ctx.combat.attackRoll?.under ? {} : { defense: guarded.defense }),
+        });
       }
       if (symbolic) {
         // The to-hit number is the attacker's dice (some upgraded), the defense the difficulty dice

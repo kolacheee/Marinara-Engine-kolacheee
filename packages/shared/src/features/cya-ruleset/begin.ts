@@ -286,6 +286,7 @@ export function createRulesetCya(input: {
         label: opening.label,
         on: id,
         free: { party: opening.free },
+        data: { own: true },
         ...(opening.text ? { text: opening.text } : {}),
         ...(opening.seen ? {} : { hidden: true }),
       }),

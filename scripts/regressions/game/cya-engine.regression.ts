@@ -239,6 +239,14 @@ console.log("Choose Your Action: turns, answers, extra turns, openings, refusals
     { actor: "x", target: "a", code: "does", values: { action: "Stab" }, rolls: [] },
     { actor: "x", code: "foes_spend", rolls: [roll("x", true, "Success")] },
     { actor: "a", code: "spends", rolls: [roll("a", true, "Success")] },
+    // A tie is neither good nor bad, and a point spent on the answer still turns it.
+    { actor: "x", target: "a", code: "does", values: { action: "Pin" }, rolls: [] },
+    { actor: "x", code: "rolls", rolls: [{ ...roll("x", true, "Tie"), good: undefined }] },
+    { actor: "a", code: "spends", rolls: [roll("a", true, "Success")] },
+    // The player's own words come with how the deed went, never as something that simply happened.
+    { actor: "a", code: "does_so", values: { action: "Create", words: "Snared by a scarf" }, rolls: [] },
+    { actor: "a", code: "rolls", rolls: [roll("a", false, "Failure")] },
+    ...Array.from({ length: 20 }, () => ({ actor: "x", code: "does", values: { action: "Move" }, rolls: [] })),
   ].map((entry, at) => ({ ...entry, id: at + 1, round: 1 }));
   const told = cyaRecapLines({
     round: 1,
@@ -247,4 +255,7 @@ console.log("Choose Your Action: turns, answers, extra turns, openings, refusals
   } as unknown as CyaState).join("\n");
   assert.match(told, /Ada to Thug: Strike \(Success with Style\)/u);
   assert.match(told, /Thug to Ada: Stab \(turned aside after all\)/u);
+  assert.match(told, /Thug to Ada: Pin \(turned aside after all\)/u);
+  assert.match(told, /Ada: Create, in their words "Snared by a scarf" \(Failure\)/u);
+  assert.doesNotMatch(told, /Said and done/u);
 }

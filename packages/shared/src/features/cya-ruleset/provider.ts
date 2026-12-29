@@ -123,6 +123,9 @@ const EVEN_MOST = 30;
 
 const add = (one = 0, other = 0) => one + other;
 
+/** Whether an action takes the opening it is aimed at away. */
+const removes = (def: RulesetCyaAction) => [...(def.win ?? []), ...(def.tie ?? [])].some((effect) => effect.remove);
+
 export class RulesetCyaProvider implements CyaProvider {
   readonly id = CYA_RULESET_PROVIDER;
   readonly fighters: CyaFighters;
@@ -178,7 +181,10 @@ export class RulesetCyaProvider implements CyaProvider {
   begin(ctx: CyaContext, unit: CyaUnit) {
     const { state } = ctx;
     const data = fighterData(unit);
-    data.leans = data.leans?.filter((lean) => lean.until !== "turn");
+    if (data.leans?.some((lean) => lean.until === "turn")) {
+      data.leans = data.leans.filter((lean) => lean.until !== "turn");
+      this.fighters.refresh(unit);
+    }
     if (data.lost) {
       data.lost -= 1;
       data.satOut = state.round;
@@ -553,9 +559,13 @@ export class RulesetCyaProvider implements CyaProvider {
       return (here?.next ?? state.zones.map((one) => one.id)).filter((id) => id !== unit.at);
     }
     if (def.at === "opening")
-      return state.openings
-        .filter((one) => !one.hidden && (one.at === undefined || this.near(unit, one)))
-        .map((one) => one.id);
+      return (
+        state.openings
+          .filter((one) => !one.hidden && (one.at === undefined || this.near(unit, one)))
+          // What a foe simply is cannot be cleared away, only what somebody made. (Sonnet Fate playtest, 2026-12-29.)
+          .filter((one) => !(one.data?.own && removes(def)))
+          .map((one) => one.id)
+      );
     if (def.at === "nobody" || def.at === "self") return [];
     const side = state.units.filter((one) =>
       def.at === "anyone"
