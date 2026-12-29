@@ -72,7 +72,7 @@
 
 1. サービスアカウントのJSONキー(Google Cloudが発行する、サービスアカウントを指定したファイル)。
 2. OAuthのアクセストークン(たとえば`gcloud auth print-access-token`で取得したもの)。
-3. Vertex APIキー。
+3. Vertex APIキー。この種類のキーにはGoogleがモデルの一覧を提供しないため、モデルの選択画面にはMarinara独自の一覧が表示されます。
 
 Googleのドキュメントに沿ったMarinaraのコード内の注記によると、**Gemini 4 Argon**、**Gemini 4 Carbon**、**Gemini 4 Neon**は`global`、`us`、`eu`のロケーションでのみ動作し、`us-central1`のような単一のリージョンでは動きません。いずれを使う場合も、アドレスを`https://aiplatform.googleapis.com/v1/projects/YOUR_PROJECT_ID/locations/global`に設定してください。ほかのロケーションではGoogleがエラーを返し、Marinaraがそのエラーを表示します。
 
@@ -158,6 +158,8 @@ DeepSeekには、**OpenAI**にDeepSeekのアドレスを指定するのではな
 **AI Horde**はボランティアのコンピューターでモデルを動かす無料ネットワークです。タイルは専用アドレスで**OpenAI-compatible**接続を設定します。
 
 **APIキー**の初期値はアカウント不要の匿名キー`0000000000`です。匿名リクエストは待ち時間が最長です。`aihorde.net/register`の無料キーで短縮できます。自分のコンピューターを共有するとkudos（優先順位を上げるHordeポイント）を獲得します。
+
+kudosがない場合、AI Hordeは返信とプロンプト(メッセージと一緒にMarinaraが送る内容全体)の長さも制限します。ネットワークが混み合うと、この上限は小さくなります。そのときMarinaraは、短めの返信を求めて自動的にリクエストを送り直します。プロンプトが長すぎる場合は、いちばん古いメッセージを省いて送ります。
 
 一覧は現在稼働するモデルで、頻繁に変わります。待ち行列次第で数秒から数分かかります。タイムアウトしたら別モデルかサーバーの制限延長を試してください（[タイムアウト](#timeouts)参照）。
 

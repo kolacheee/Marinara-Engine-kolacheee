@@ -232,6 +232,7 @@ Veja [Atalhos de teclado e gestos de toque](../home/shortcuts-and-gestures.md) e
 | Seção | O que ela guarda | Leia mais |
 | --- | --- | --- |
 | **Atualizações** | **Canal de versões**, **Verificar atualizações** e **Atualizar o aplicativo** | [Atualizando o Marinara Engine](../UPGRADING.md) |
+| **Engine deste app** | Qual Engine o aplicativo do celular abre: o do celular ou o de outro dispositivo. Só nos aplicativos para celular. | [Aplicativo Android](../installation/android-app.md#switch-between-your-phone-and-another-device), [aplicativo para iPhone e iPad](../installation/iphone-app.md#switch-between-your-iphone-and-another-device) |
 | **Servidor** | **Reiniciar o servidor** | |
 | **Tempos limite e novas tentativas** | Quanto tempo esperar por backends lentos e **Repetir chamadas de provedor que falharam** | [Referência de configuração do servidor](../CONFIGURATION.md) |
 | **Parâmetros de requisição personalizados** | Controles reutilizáveis para campos de requisição específicos de cada provedor | [Parâmetros de geração](../prompts/generation-parameters.md) |

@@ -72,7 +72,7 @@
 
 1. 서비스 계정 JSON 키(Google Cloud가 발급하는, 서비스 계정을 지정한 파일).
 2. OAuth 접근 토큰. 예를 들어 `gcloud auth print-access-token`으로 얻은 토큰입니다.
-3. Vertex API 키.
+3. Vertex API 키. 이런 키에는 Google이 모델 목록을 제공하지 않으므로, 모델 선택 창에는 Marinara의 자체 목록이 표시됩니다.
 
 Google 문서를 따른 Marinara 코드의 주석에 따르면, **Gemini 4 Argon**, **Gemini 4 Carbon**, **Gemini 4 Neon**은 `us-central1` 같은 단일 리전이 아닌 `global`, `us`, `eu` 위치에서만 실행됩니다. 이 중 하나를 사용하려면 주소를 `https://aiplatform.googleapis.com/v1/projects/YOUR_PROJECT_ID/locations/global`로 설정하세요. 다른 위치를 쓰면 Google이 오류를 돌려주고 Marinara가 그 오류를 표시합니다.
 
@@ -158,6 +158,8 @@ DeepSeek에 연결할 때는 **OpenAI**에 DeepSeek의 주소를 지정하지 �
 **AI Horde**는 자원자가 자신의 컴퓨터에서 모델을 돌리는 무료 네트워크입니다. 타일은 해당 주소의 **OpenAI-compatible** 연결을 설정합니다.
 
 **API 키**는 계정 없이 쓰는 익명 키 `0000000000`으로 시작합니다. 익명 요청은 가장 오래 기다립니다. `aihorde.net/register`의 무료 키는 대기가 짧고, 컴퓨터를 공유하면 kudos(요청 순위를 올리는 Horde 점수)를 얻습니다.
+
+kudos가 없으면 AI Horde는 답변과 프롬프트(메시지와 함께 Marinara가 보내는 모든 내용)의 길이도 제한합니다. 네트워크가 붐비면 이 한도가 더 작아집니다. 그러면 Marinara가 더 짧은 답변으로 자동으로 다시 요청하고, 프롬프트가 너무 길면 가장 오래된 메시지를 빼고 보냅니다.
 
 목록은 현재 실행 중인 모델이라 자주 바뀝니다. 대기에 따라 수초~수분 걸립니다. 시간 초과면 다른 모델이나 서버 제한 연장을 시도하세요([시간 제한](#timeouts) 참고).
 

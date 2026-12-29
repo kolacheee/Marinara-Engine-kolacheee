@@ -4,6 +4,8 @@
 
 캐릭터 카드는 캐릭터 한 명의 이름, 성격, 인사말을 비롯한 정보를 담은 파일입니다. 기본 설정에서는 둘러보고 가져오는 데 계정도 API 키도 필요하지 않습니다.
 
+휴대폰 앱이 휴대폰 자체에서 Marinara를 실행할 때는 Card Browser가 없습니다. **Download** 버튼은 회색으로 표시되고, 탭하면 앱이 그 사실을 알려 줍니다. [카드 파일 가져오기](import-export.md#importing-a-character)는 그대로 할 수 있습니다.
+
 ## Card Browser 열기
 
 1. **Library**(라이브러리)를 연 다음 **Characters**(캐릭터)를 여세요.

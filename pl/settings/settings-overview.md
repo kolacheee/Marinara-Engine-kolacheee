@@ -232,6 +232,7 @@ Zobacz [Skróty klawiszowe i gesty dotykowe](../home/shortcuts-and-gestures.md) 
 | Sekcja | Co zawiera | Więcej informacji |
 | --- | --- | --- |
 | **Aktualizacje** | **Kanał wydań**, **Sprawdź aktualizacje** i **Odśwież aplikację** | [Aktualizacja aplikacji Marinara Engine](../UPGRADING.md) |
+| **Engine w tej aplikacji** | Wybór, którą instancję aplikacji Marinara Engine otwiera aplikacja mobilna: tę na telefonie czy na innym urządzeniu. Tylko aplikacje mobilne. | [Aplikacja na system Android](../installation/android-app.md#switch-between-your-phone-and-another-device), [aplikacja na iPhone'a i iPada](../installation/iphone-app.md#switch-between-your-iphone-and-another-device) |
 | **Serwer** | **Uruchom ponownie serwer** | |
 | **Limity czasu i ponawianie** | Czas oczekiwania na powolne backendy i **Ponawiaj nieudane wywołania dostawcy** | [Konfiguracja serwera](../CONFIGURATION.md) |
 | **Własne parametry żądań** | Opcje wielokrotnego użytku dla pól żądań specyficznych dla dostawcy | [Parametry generowania](../prompts/generation-parameters.md) |

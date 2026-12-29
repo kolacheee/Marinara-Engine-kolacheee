@@ -34,7 +34,7 @@ Diese Befehle funktionieren in Conversation und Roleplay.
 | `/del` | Löscht die letzte Nachricht oder die letzten paar Nachrichten, wie SillyTaverns `/del`. Fragt wie **Löschen** zuerst nach: Bei einer Nachricht öffnet sich der Dialog **Nachricht löschen**, bei mehreren die Auswahlleiste mit den ausgewählten Nachrichten, und du drückst **Ausgewählte löschen**. Format: `/del [count (optional)]`. Siehe [Eine Nachricht löschen](messages.md#delete-a-message). |
 | `/goto` | Scrollt den Chat zu einer Nachrichtennummer. Auch `/jump`, `/scroll`. Format: `/goto [number]`. |
 | `/hide` | Verbirgt Nachrichten in kommenden Zügen vor dem Modell. Format: `/hide [range] [name (optional)]`. |
-| `/unhide` | Holt global verborgene Nachrichten zurück. Format: `/unhide [range]`. |
+| `/unhide` | Schickt verborgene Nachrichten wieder an das Modell. Format: `/unhide [range] [name (optional)]`. |
 | `/sys` | Fügt eine Systemnachricht ein. Sie erscheint im Chat und lenkt das Modell, aber kein Charakter spricht sie. Auch `/system`. Format: `/sys [message]`. |
 | `/prompt` | Öffnet die Prompt-Vorschau dieses Chats, ohne eine Nachricht zu senden. `{{prompt}}` einzugeben bewirkt dasselbe. Siehe [Blick in den Prompt](peek-prompt.md). |
 | `/macros` | Listet Prompt-Makros wie `{{user}}` und `{{char}}` auf. Auch `/macro`. |
@@ -51,14 +51,17 @@ Beispiele:
 
 `/hide` und `/unhide` nehmen eine einzelne Nummer, einen Bereich oder eine Mischung: `/hide 5`, `/hide 3-8`, `/hide 2-5,9,12`. Verborgene Nachrichten bleiben im Chat, aber das Modell liest sie nicht.
 
-Füg in Roleplay nach dem Bereich einen Charakternamen hinzu, um die Nachrichten nur vor diesem Charakter zu verbergen. Andere Charaktere können die Nachrichten weiterhin sehen.
+Füg in Roleplay nach dem Bereich einen Charakternamen hinzu, um die Nachrichten nur vor diesem Charakter zu verbergen oder das wieder aufzuheben. Was andere Charaktere sehen können, ändert sich dadurch nicht.
 
 ```text
 /hide 3-8 Maukie
 /hide 2-5,9 "Powers That Be"
+/unhide 3-8 Maukie
 ```
 
-Setz Namen mit Leerzeichen in Anführungszeichen. Die älteren Formen mit dem Namen zuerst, etwa `/hide Maukie 3-8`, funktionieren weiterhin. Passt ein Name zu mehreren Charakteren, verwende den vollständigen Namen. Setz numerische Namen in Anführungszeichen, um sie von Nachrichtennummern zu unterscheiden, etwa `/hide 1 "123"`. Um das Verbergen vor bestimmten Charakteren zu prüfen oder aufzuheben, nutzt du in einem Roleplay-Gruppenchat die Avatar-Auswahl bei **Hide from AI** (vor der KI verbergen) an der Nachricht, in einem Chat mit nur einem Charakter **Unhide from AI** (für die KI wieder einblenden). `/unhide` hebt nur das globale Verbergen auf.
+Ohne Namen holt `/unhide` nur Nachrichten zurück, die vor allen verborgen sind. Mit einem Namen überspringt der Befehl diese Nachrichten.
+
+Setz Namen mit Leerzeichen in Anführungszeichen. Die älteren Formen mit dem Namen zuerst, etwa `/hide Maukie 3-8`, funktionieren weiterhin. Passt ein Name zu mehreren Charakteren, verwende den vollständigen Namen. Setz numerische Namen in Anführungszeichen, um sie von Nachrichtennummern zu unterscheiden, etwa `/hide 1 "123"`. Um zu sehen, vor wem eine Nachricht verborgen ist, öffne in einem Roleplay-Gruppenchat die Avatar-Auswahl **Hide from AI** (vor der KI verbergen) an der Nachricht.
 
 `/remind` erwartet eine Zeitangabe mit `h` (Stunden), `m` (Minuten) oder `s` (Sekunden) und dann eine Nachricht. Die Erinnerung wird nur in deiner Browser-Sitzung gespeichert. Lass den Tab also offen, bis die Erinnerung erscheint.
 
@@ -154,7 +157,7 @@ Diese Befehle funktionieren nur in einem Conversation-Chat.
 | `/games` | Öffnet die Auswahl der installierten Spiele. `/game` und `/play` machen dasselbe. |
 | `/selfie` | Sendet ein Selfie mit dem Illustrator-Agenten: das eines Charakters oder mit `me` dein eigenes, dazu eine Beschreibung des Motivs. Siehe [Ein Selfie von Hand anfordern](../conversation/selfies.md#ask-for-a-selfie-by-hand). Ergänze `with="Name, Name"` für ein Gruppenselfie. Format: `/selfie [name or me] [with="Name, Name"] [what it should show]`. |
 | `/video` | Lässt einen Charakter eine kurze Videonachricht schicken, mit den Einstellungen unter **Video messages** (Videonachrichten) dieses Chats. Siehe [Videonachrichten](../conversation/selfies.md#video-messages). Format: `/video [name (optional)]`. |
-| `/uno` | Startet eine Partie UNO mit den Charakteren im Chat. |
+| `/lastcard` | Startet eine Partie Last Card mit den Charakteren im Chat. |
 | `/chess` | Startet eine Schachpartie zu zweit mit einem Charakter. |
 | `/poker` | Startet eine Runde Texas Hold'em mit den Charakteren. |
 | `/8ball` | Startet eine 8-Ball-Poolpartie zu zweit mit einem Charakter. `/pool` macht dasselbe. |

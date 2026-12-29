@@ -91,14 +91,16 @@ Roleplay 채팅의 **Illustrator** 카드 위쪽에는 **Next image in this chat
 
 **Send avatar references**(아바타 참조 전송)는 캐릭터와 페르소나의 아바타나 스프라이트를 참조 이미지로 이미지 서비스에 보내, 모델이 얼굴이나 복장을 따라 그릴 수 있게 합니다. 참조 이미지를 받지 않는 서비스도 있습니다. Roleplay 채팅에서는 **Attach card appearance**와 같은 목록입니다. 동영상을 포함하면 **First frame**(첫 프레임)이 **Prompt only**인 클립은 캐릭터의 아바타나 스프라이트에서 시작하며, 선택지는 **Prompt only (avatar from Send avatar references)** 로 표시됩니다.
 
-이미지에 **Send avatar references**(아바타 참조 전송)을 켜면 **Reference pictures go to**(참조 이미지 전송 대상)에서 참조 그림을 받을 대상을 정합니다.
+[캐릭터 시트](../characters/sprites.md#character-sheet) 아래의 **Use as reference for illustrations**(일러스트 참조로 사용)이 켜진 캐릭터나 페르소나는 아바타 대신 그 시트를 보냅니다. 시트는 **Send avatar references**(아바타 참조 전송)이 꺼져 있어도 일러스트에 보냅니다. 이때는 시트만 보내고 아바타나 스프라이트는 보내지 않습니다.
+
+**Reference pictures go to**에서 시트를 포함한 참조 이미지를 받을 대상을 고릅니다.
 
 - **Automatic**(자동)(기본값): 이미지 모델의 연결이 참조 이미지를 받으면 이미지 모델에 보내고, 아니면 프롬프트 작성기에 보냅니다.
 - **Image model**(이미지 모델): 이미지 모델에만 보냅니다. 연결이 참조 이미지를 받을 수 없으면 아무것도 보내지 않습니다.
 - **Prompt writer**: Illustrator의 프롬프트 작성기에만 보냅니다. 작성기는 이미지를 보고 그 내용을 이미지 프롬프트에 설명합니다.
 - **Both**: 이미지 모델과 프롬프트 작성기에 보냅니다.
 
-NovelAI V5처럼 참조 그림을 무시하는 이미지 모델에는 프롬프트 작성 모델 옵션을 사용하세요. 이미지를 읽을 수 있는 작성 모델이 필요합니다. 작성기가 이미지를 거부하면 이미지 없이 요청을 다시 보내며, 서버를 다시 시작할 때까지 해당 작성기에는 이미지를 보내지 않습니다. 연결에 이미지를 읽지 않는다고 표시된 작성기에도 보내지 않습니다. 작성기에 이미지를 보내면 실행할 때마다 토큰이 듭니다. 그림은 최대 네 장까지 전송됩니다. `[illustrate: characters="…"]`에 이름이 나온 카드의 이미지, 또는 지정하지 않았다면 채팅의 활성 캐릭터와 페르소나의 이미지가 먼저 오고, 착용한 [옷장](../characters/wardrobe.md#reference-pictures) 항목의 이미지, 활성 로어북 항목의 이미지가 차례로 이어집니다. **What to carry over from the pictures**에는 그림체가 아닌 캐릭터의 외모만처럼, 작성 모델이 복사할 내용을 적습니다. Roleplay 채팅은 **Send avatar references** 아래에서 자체 **Reference pictures go to**를 설정할 수 있습니다.
+Pollinations나 V4.5 이전의 NovelAI 모델처럼 참조 이미지를 받지 못하는 이미지 연결에는 프롬프트 작성 모델 옵션을 사용하세요. 이미지를 읽는 작성 모델이 필요합니다. 작성기가 이미지를 거부하면 이미지 없이 요청을 다시 보내며, 서버를 다시 시작할 때까지 해당 작성기에는 이미지를 보내지 않습니다. 연결에 이미지를 읽지 않는다고 표시된 작성기에도 보내지 않습니다. 작성기에 이미지를 보내면 실행할 때마다 토큰이 듭니다. 그림은 최대 네 장까지 전송됩니다. `[illustrate: characters="…"]`에 이름이 나온 카드의 이미지, 또는 지정하지 않았다면 채팅의 활성 캐릭터와 페르소나의 이미지가 먼저 오고, 착용한 [옷장](../characters/wardrobe.md#reference-pictures) 항목의 이미지, 활성 로어북 항목의 이미지가 차례로 이어집니다. **What to carry over from the pictures**에는 그림체가 아닌 캐릭터의 외모만처럼, 작성 모델이 복사할 내용을 적습니다. Roleplay 채팅은 **Send avatar references** 아래에서 자체 **Reference pictures go to**를 설정할 수 있습니다.
 
 Roleplay 채팅에서는 답변에 활성화된 로어북 항목의 **참조 이미지** 그림도 이미지 모델로 전송됩니다. 그림에 맞춰야 하는 의상, 소품, 방에 사용하세요. 따로 켜는 설정은 없습니다. 참조 그림을 받는 이미지 서비스에만 전송됩니다. Stability AI, Arli AI, SD Web UI, Draw Things에는 보내지 않습니다. 이 서비스들은 항목의 그림에서 생성을 시작하기 때문입니다. **아바타 참조 전송**이 켜져 있으면 아바타처럼 **Reference pictures go to**를 따릅니다. **Prompt writer**를 선택하면 대신 등장인물의 이미지 다음에 작성기로 보냅니다. [World Maps](../agents/hierarchical-maps.md)의 **장소 참조 이미지**와 아바타 다음에 추가되며 전체 그림은 최대 6개입니다. **위치**이 **아웃렛**인 항목은 그 Outlet이 사용될 때만 그림을 보내며, 갤러리의 **이미지 생성** 버튼에서는 보내지 않습니다.
 

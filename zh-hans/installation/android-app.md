@@ -18,6 +18,10 @@ Marinara Engine 的 Android 应用可以独立在你的手机或平板上运行 
 1. 在手机上点击[下载 Android 应用](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android-app.apk)。下载的文件是 `marinara-engine-android-app.apk`。APK 就是 Android 的应用安装文件。
 2. 打开下载的文件，让 Android 安装这个应用。
 3. 打开 **Marinara Engine**。
+4. 在 **Are you 18 or older?**(你已满 18 岁吗？) 下面点击 **Yes**(是)。点击 **No**(否) 会关闭应用。
+5. 阅读使用条款的要点，然后点击 **Accept**(接受)。
+
+应用只问一次年龄。如果条款以后有改动，它可能会再显示一次。
 
 > **注意：** 名称里没有 `-app` 的 `marinara-engine-android.apk` 是 Termux APK。那是以前在 Android 上运行 Marinara 的方式，也是另一个独立的应用。见 [Termux 指南](android-termux.md)。
 
@@ -54,6 +58,8 @@ Marinara 前面的[登录代理](../REMOTE_ACCESS.md#login-proxies-forward-auth)
 
 点击 **Scan** 时，应用会请求使用相机。在 Android 17 及更新版本上，Android 第一次还会询问 **Nearby devices**(附近的设备) 权限。请允许它，否则应用无法访问你的网络。
 
+<a id="switch-between-your-phone-and-another-device"></a>
+
 ### 在手机和其他设备之间切换
 
 应用会打开你上次使用的 Marinara。要切换，打开 **Settings → Advanced → Engine in this app**(设置 → 高级 → 此应用中的 Engine)。如果 Marinara 在手机上运行，点击 **Connect to another device**(连接到其他设备)；如果它在其他设备上运行，点击 **Switch Engine**(切换 Engine)。也可以长按应用图标，然后点击 **Change server**(更换服务器)。
@@ -81,6 +87,10 @@ Marinara 直接在手机上运行时，有些功能不可用。
 
 Marinara 直接在手机上运行时，在你的聊天发往某个 AI 服务之前，会就这个服务询问一次。问题是 **Send your chats to …?**(把你的聊天发送给…?)，其中带有服务的名称。同意就点击 **Allow**(允许)。如果点击 **Not now**(暂不)，就不会向那里发送任何内容。要更改你的回答，请打开 **Connections**(连接)，点击账号上的 **⋯**，选择 **Edit account**(编辑账号)，然后查看 **What this phone sends**(这部手机发送的内容)。对于你手机上或家庭网络里的模型，不会询问。第一次用 Google Translate 或 DeepL 翻译消息时，也会出现同样的问题。这个回答可以在 **Chat Settings**(聊天设置) 的 **Translation**(翻译) 中更改。
 
+### 更换应用图标
+
+打开 **设置 → 外观 → 主题**，在 **应用图标** 下选择一个。离开应用几秒之后，主屏幕就会显示它。更换图标会关闭应用，所以下次打开时应用会重新启动。见 [App icon](../appearance/appearance-settings.md#app-icon)。
+
 <a id="leave-the-app-during-a-reply"></a>
 
 ### 在生成回复时离开应用
@@ -102,6 +112,8 @@ Marinara 写回复时，你可以使用其他应用，也可以锁定手机。�
 ## 更新应用
 
 应用不会自己检查有没有新版本。要查看你现在的版本，打开 **Settings → Advanced → App version**(设置 → 高级 → 应用版本)。
+
+如果应用是从 Google Play 安装的，Google Play 会更新它。如果你安装的是 GitHub 上的文件：
 
 1. 再次点击[下载 Android 应用](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android-app.apk)。这个链接下载的始终是最新版本。
 2. 打开下载的文件，让 Android 把它覆盖安装到现有的应用上。
@@ -173,6 +185,24 @@ Termux 里的数据以备份文件的形式导入应用。两个应用可以同�
 - 分支与它来源聊天之间的关联。分支本身都在，名称也在。
 - 已安装的智能体。它们的大部分数据会导入，重新安装智能体后就能再次看到这些数据。Slurp 的数据不会导入。
 - 你下载的模型、较旧的备份和日志。
+
+<a id="report-a-problem"></a>
+
+## 报告问题
+
+应用里有一个用来报告 bug 的表单。不需要 GitHub 或 Discord 账号。
+
+1. 打开 **Settings**(设置)，点按最下面的 **Report a problem**(报告问题)。在主页的书签里也能找到它，就在 **FAQ** 旁边。
+2. 选择问题的类型，写下发生了什么。不要填写密码、密钥或个人信息。图片无法发送，请用文字描述图片里的内容。
+3. 选择 **Offensive AI reply**(令人反感的 AI 回复) 时，还可以粘贴那条回复。应用会填好 AI 服务和当前聊天的模型。
+4. 点按 **Check before sending**(发送前检查)。应用会显示报告包含的全部内容。想修改或删掉什么，就点按 **Go back**(返回)。
+5. 点按 **Send**(发送)。
+
+如果没有成功，应用会说明原因，并保留你写的内容。点按 **Try again**(再试一次)。
+
+报告会发给 Discord 上的 Marinara 团队，90 天后删除。报告里没有联系方式，所以没有人能回复你。如果希望得到回复，请写信到 marinara_spaghetti@proton.me。
+
+和打开任何网站一样，这个请求也会显示你的网络地址。如果应用显示的是另一台设备上的 Marinara，还会显示那个 Marinara 的地址。
 
 ## 相关指南
 

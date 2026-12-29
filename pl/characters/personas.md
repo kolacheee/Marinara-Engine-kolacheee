@@ -120,6 +120,8 @@ Sekcja **Statystyki Roleplay** ma dwa osobne bloki. Oba zasilają pasek HUD, czy
 - **Włącz statystyki persony** włącza paski stanu, czyli wskaźniki potrzeb takich jak głód i nastrój. Świeżo włączony blok ma na starcie paski Satiety, Energy, Hygiene i Mood, każdy z wartością 100 na 100. Agent **Persona Stats** dostosowuje je w miarę rozwoju historii.
 - **Włącz statystyki Roleplay** włącza pule (Pools), czyli paski takie jak HP i MP, oraz atrybuty (Attributes), czyli liczby takie jak siła. Oba wyjaśnia przewodnik [Kolory postaci i Statystyki Roleplay](colors-and-stats.md). Świeżo włączony blok ma na starcie HP i MP z wartością 100 na 100 oraz STR, DEX, CON, INT, WIS i CHA z wartością 10. Te wartości są wysyłane razem z personą na potrzeby walki i trybu Game Mode oraz opcjonalnych rzutów. Agenci ich nie aktualizują.
 
+**Własne pola trackera** to pola tekstowe, które trackery na bieżąco aktualizują, na przykład obrażenia. Zobacz [Własne pola trackera](colors-and-stats.md#tracker-custom-fields).
+
 W sekcji **Game Mode** blok **Ikona trybu Game Mode** ustawia obraz twojego tokenu podczas walki w trybie Game Mode. Zobacz [Ikona trybu Game Mode](colors-and-stats.md#game-mode-icon). Gdy jest zainstalowany zestaw zasad Game Mode (zbiór reguł do gier w stylu stołowych RPG), blok **Ruleset sheets** (arkusze zestawów zasad) przechowuje twoją konfigurację początkową dla tego zestawu. Zobacz [Arkusze zestawów zasad](colors-and-stats.md#ruleset-sheets). Ustawione tu wartości są domyślnymi wartościami startowymi dla nowych czatów.
 
 ## Import i eksport person

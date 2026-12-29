@@ -4,6 +4,8 @@ El **Card browser** (Explorador de tarjetas), la página **Explorar en línea** 
 
 Una tarjeta de personaje es un archivo que contiene el nombre, la personalidad, el saludo inicial y otros detalles de un personaje. No necesitas una cuenta ni una API key (clave de API) para explorar e importar con la configuración predeterminada.
 
+Si la app del teléfono ejecuta Marinara en el propio teléfono, no tiene Card Browser. Los botones **Download** aparecen en gris y, si tocas uno, la app te lo dice. Aun así puedes [importar un archivo de tarjeta](import-export.md#importing-a-character).
+
 ## Abrir el Card Browser
 
 1. Abre **Biblioteca** y luego **Personajes**.

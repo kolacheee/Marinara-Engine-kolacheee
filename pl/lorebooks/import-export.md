@@ -28,7 +28,7 @@ Jeśli to nie zadziałało: przeczytaj błąd przy pliku. Plik, który nie jest 
 
 ## Pobieranie lorebooka z Chub
 
-Lorebooki udostępnione w serwisie [Chub](https://chub.ai/lorebooks) można importować bez wcześniejszego zapisywania pliku.
+Lorebooki udostępnione w serwisie [Chub](https://chub.ai/lorebooks) można zaimportować bez wcześniejszego zapisywania pliku. Gdy Marinara działa w aplikacji mobilnej na samym telefonie, przycisk **Download** jest wyszarzony i zamiast tego importujesz plik lorebooka.
 
 1. Otwórz **Biblioteka → Księgi wiedzy** i kliknij **Przeglądaj online** u góry. (W klasycznym układzie otwórz panel **Księgi wiedzy** i kliknij **Pobierz**.) Przeglądarka kart otworzy się z tytułem **Przeglądaj lorebooki online**.
 2. Wyszukuj, sortuj lub filtruj po tagach, a potem kliknij lorebook. Jego strona pokazuje opis i pierwszych 30 wpisów. Kliknij wpis, żeby go przeczytać.

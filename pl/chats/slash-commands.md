@@ -34,7 +34,7 @@ Te komendy działają w trybach Conversation i Roleplay.
 | `/del` | Usuwa ostatnią wiadomość lub kilka ostatnich, tak jak `/del` w aplikacji SillyTavern. Najpierw pyta o potwierdzenie, tak jak **Usuń**: przy jednej wiadomości otwiera okno **Usuń tę wiadomość**, a przy większej liczbie otwiera pasek zaznaczania z zaznaczonymi wiadomościami, po czym naciskasz **Usuń zaznaczone**. Format: `/del [count (optional)]`. Zobacz [Usuwanie wiadomości](messages.md#delete-a-message). |
 | `/goto` | Przewija czat do wiadomości o podanym numerze. Także `/jump`, `/scroll`. Format: `/goto [number]`. |
 | `/hide` | Ukrywa wiadomości przed modelem w kolejnych turach. Format: `/hide [range] [name (optional)]`. |
-| `/unhide` | Przywraca wiadomości ukryte globalnie. Format: `/unhide [range]`. |
+| `/unhide` | Znowu wysyła ukryte wiadomości do modelu. Format: `/unhide [range] [name (optional)]`. |
 | `/sys` | Dodaje wiadomość systemową. Widać ją w czacie i steruje modelem, ale nie wypowiada jej żadna postać. Także `/system`. Format: `/sys [message]`. |
 | `/prompt` | Otwiera podgląd promptu tego czatu bez wysyłania wiadomości. Wpisanie `{{prompt}}` robi to samo. Zobacz [Podgląd promptu](peek-prompt.md). |
 | `/macros` | Wypisuje makra promptu, takie jak `{{user}}` i `{{char}}`. Także `/macro`. |
@@ -51,14 +51,17 @@ Przykłady:
 
 Komendy `/hide` i `/unhide` przyjmują jeden numer, zakres albo ich połączenie: `/hide 5`, `/hide 3-8`, `/hide 2-5,9,12`. Ukryte wiadomości zostają w czacie, ale model ich nie czyta.
 
-W trybie Roleplay dopisz imię postaci po zakresie, aby ukryć wiadomości tylko przed tą postacią. Pozostałe postacie nadal widzą te wiadomości.
+W trybie Roleplay dopisz imię postaci po zakresie, aby ukryć wiadomości tylko przed tą postacią albo to cofnąć. To, co mogą zobaczyć pozostałe postacie, się nie zmienia.
 
 ```text
 /hide 3-8 Maukie
 /hide 2-5,9 "Powers That Be"
+/unhide 3-8 Maukie
 ```
 
-Imiona zawierające spacje ujmij w cudzysłów. Starsze formy z imieniem na początku, takie jak `/hide Maukie 3-8`, nadal działają. Jeśli imię pasuje do kilku postaci, podaj je w całości. Imiona złożone z cyfr ujmij w cudzysłów, aby odróżnić je od numerów wiadomości, na przykład `/hide 1 "123"`. Aby sprawdzić lub cofnąć ukrycie przed konkretnymi postaciami, użyj na wiadomości wyboru awatarów **Hide from AI** (ukrycie przed AI) w grupowym czacie Roleplay albo przycisku **Unhide from AI** (odkrycie przed AI) w czacie z jedną postacią. `/unhide` cofa tylko ukrycie globalne.
+Bez imienia `/unhide` przywraca tylko wiadomości ukryte przed wszystkimi. Z imieniem pomija te wiadomości.
+
+Imiona zawierające spacje ujmij w cudzysłów. Starsze formy z imieniem na początku, takie jak `/hide Maukie 3-8`, nadal działają. Jeśli imię pasuje do kilku postaci, podaj je w całości. Imiona złożone z cyfr ujmij w cudzysłów, aby odróżnić je od numerów wiadomości, na przykład `/hide 1 "123"`. Aby zobaczyć, przed kim wiadomość jest ukryta, otwórz na niej wybór awatarów **Hide from AI** (ukrycie przed AI) w grupowym czacie Roleplay.
 
 Komenda `/remind` przyjmuje czas z jednostką `h` (godziny), `m` (minuty) lub `s` (sekundy), a potem treść. Przypomnienie jest przechowywane tylko w sesji przeglądarki, więc zostaw kartę otwartą, aż się pojawi.
 
@@ -154,7 +157,7 @@ Te komendy działają wyłącznie w czacie Conversation.
 | `/games` | Otwiera wybór zainstalowanych gier. `/game` i `/play` robią to samo. |
 | `/selfie` | Wysyła selfie z użyciem agenta Illustrator: postaci albo twoje z `me`, wraz z opisem tego, co ma przedstawiać. Zobacz [Ręczne proszenie o selfie](../conversation/selfies.md#ask-for-a-selfie-by-hand). Dodaj `with="Name, Name"`, żeby zrobić grupowe selfie. Format: `/selfie [name or me] [with="Name, Name"] [what it should show]`. |
 | `/video` | Sprawia, że postać wysyła krótką wiadomość wideo, zgodnie z ustawieniami **Video messages** (wiadomości wideo) czatu. Zobacz [Wiadomości wideo](../conversation/selfies.md#video-messages). Format: `/video [name (optional)]`. |
-| `/uno` | Zaczyna partię UNO z postaciami z czatu. |
+| `/lastcard` | Zaczyna partię Last Card z postaciami z czatu. |
 | `/chess` | Zaczyna partię szachów jeden na jednego z postacią. |
 | `/poker` | Zaczyna partię pokera Texas Hold'em z postaciami. |
 | `/8ball` | Zaczyna partię bilarda 8-ball jeden na jednego z postacią. `/pool` robi to samo. |

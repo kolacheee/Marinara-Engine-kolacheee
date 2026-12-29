@@ -115,8 +115,8 @@ Bevor du anfängst: Füg eine Verbindung zur Bildgenerierung hinzu. Für animier
 1. Öffne **Add sprites** und klick auf **Sprite generieren**. Im Persona-Editor liegt die Schaltfläche unter **Sprite hinzufügen**. Das Fenster **Generate Sprites** öffnet sich.
 2. Wähl oben eine Quelle: **Expressions (Portrait)** oder **Full-body**.
 3. Wähl eine **Image Generation Connection** (Verbindung zur Bildgenerierung).
-4. Füg optional bis zu vier **Referenzbilder** hinzu, oder kreuz ein Kästchen an, um den aktuellen Avatar oder den Charakterbogen als Referenz zu verwenden. Hat der Charakter bereits Sprites, ist **Use a saved sprite as a reference image** (Gespeichertes Sprite als Referenzbild verwenden) eingeschaltet: Ein Gesicht mit ruhendem Ausdruck (neutral, falls vorhanden) wird mit der Anfrage gesendet, damit die neuen Sprites zu den vorhandenen passen.
-5. Prüfe die **Aussehensbeschreibung**. Sie beginnt mit demselben Aussehen, das der Avatar-Generator verwendet: dem Aussehen für Bilder, wenn es eingeschaltet ist, sonst dem Aussehen oder der Beschreibung der Karte. Sie ist Pflicht.
+4. Füge bei Bedarf **Referenzbilder** hinzu oder kreuze ein Kästchen an, um den aktuellen Avatar oder den [Charakterbogen](#character-sheet) als Referenz zu verwenden. Es werden bis zu vier Bilder gesendet, und jedes angekreuzte Kästchen zählt als eins. Hat der Charakter bereits Sprites, ist **Use a saved sprite as a reference image** (Gespeichertes Sprite als Referenzbild verwenden) eingeschaltet: Ein Gesicht mit ruhendem Ausdruck (neutral, falls vorhanden) wird mit der Anfrage gesendet, damit die neuen Sprites zu den vorhandenen passen.
+5. Prüfe die **Aussehensbeschreibung**. Sie beginnt mit demselben Aussehen, das der Avatar-Generator verwendet: dem Aussehen für Bilder, wenn es eingeschaltet ist, sonst dem Aussehen oder der Beschreibung der Karte. Sie ist Pflicht, außer wenn **Use the character sheet as a reference** (den Charakterbogen als Referenz verwenden) angekreuzt ist.
 6. Schalte optional **Transparent sprite background** (Transparenter Sprite-Hintergrund) ein. Marinara macht den Hintergrund durchsichtig. Ein Modell, das transparente Bilder erzeugt, wird um eines gebeten; seine Kanten bleiben genau wie gezeichnet erhalten. Jedes andere Modell zeichnet einen einfarbigen grünen, magentafarbenen oder cyanfarbenen Hintergrund, der sich von den Farben deiner **Aussehensbeschreibung** abhebt, und Marinara entfernt ihn. Die Zeile unter dem Kästchen zeigt, welcher Fall zutrifft. Welche Modelle transparente Bilder erzeugen, legst du an der Verbindung fest: siehe [Transparente Hintergründe](../media/image-providers.md#transparent-backgrounds).
 7. Leg **Anzahl der Ausdrücke** (bei Ganzkörperbildern **Anzahl der Posen**) fest und wähl aus, welche Gesichtsausdrücke oder Posen entstehen sollen.
 8. Optional für Gesichtsausdrücke: Hak **Gesichter markieren, die nicht zum Ausdruck passen** an. Ein [Decision-Modell, das Bilder liest](../connections/decision-models.md#features-that-look-at-pictures), sieht sich jedes gezeichnete Gesicht an und markiert diejenigen, die ihren Ausdruck möglicherweise nicht zeigen, mit **Prüfen**. So kannst du sie abwählen oder neu zeichnen lassen. Jedes Gesicht braucht einen Moment. Ohne ein solches Modell ist das Kästchen ausgegraut.
@@ -178,7 +178,14 @@ Klick auf **Select**, um Kontrollkästchen und **Select all sprites** (alle Spri
 
 ### Character Sheet
 
-Der **Charakterbogen** steht oben im Tab **Bilder**, über den Sprites, und lässt sich über **Verwalten** öffnen. Dort erstellst oder lädst du ein Sheet hoch. Schalte **Als Referenzbild verwenden** ein, damit es für die Ähnlichkeit des Charakters bevorzugt wird.
+Der Bereich **Charakterbogen** steht ganz oben im Tab **Bilder**, über den Sprites. Es ist ein Bild, das Bildmodellen zeigt, wie der Charakter aussieht, oft von mehreren Seiten. Klick auf **Verwalten**, um eins zu erstellen, hochzuladen oder auszuwählen.
+
+**Als Referenz für Illustrationen verwenden** ist ein Schalter, der nach einem Klick auf **Verwalten** erscheint. Er sendet den Bogen anstelle des Avatars in Bildern vom [Illustrator](../media/illustrator-agent.md), in [Selfies](../conversation/selfies.md) und in Clips. Illustrator und Selfies senden ihn auch dann, wenn **Avatar-Referenzen senden** aus ist. Clips richten sich nach dieser Einstellung. Der Bilddienst muss Referenzbilder annehmen, und manche berechnen jedes einzelne: NovelAI verlangt dafür Anlas.
+
+Wenn du einen Avatar, ein Outfit-Bild, Sticker, Emojis oder Sprites generierst, kannst du sie nach dem Bogen zeichnen lassen: klick ihn unter **Referenzbilder** an oder kreuze im Sprite-Generator **Charakterbogen als Referenz verwenden** an. Die Beschreibung kann dann leer bleiben. Ist **Als Referenz für Illustrationen verwenden** an, ist der Bogen anstelle des Avatars von Anfang an ausgewählt. Du kannst auch beide verwenden.
+
+Kann die Verbindung keine Referenzbilder annehmen, wähle eine andere Verbindung oder schreib eine Beschreibung.
+
 
 ## Sprites exportieren
 

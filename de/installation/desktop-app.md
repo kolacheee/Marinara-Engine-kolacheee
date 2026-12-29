@@ -127,6 +127,8 @@ Um die Effekte zu behalten, schalte **Umgebungseffekte reduzieren** unter **Eins
 
 Zeigt dein Linux-Desktop kein Symbol, starte die App noch einmal, um das Fenster zurückzuholen. Zum Beenden drückst du <kbd>Ctrl</kbd>+<kbd>Q</kbd>.
 
+Um der App ein anderes Symbol zu geben, verwende [**App-Symbol**](../appearance/appearance-settings.md#app-icon) in **Einstellungen → Erscheinungsbild → Theme**. Das Symbol in der Menüleiste von macOS bleibt gleich.
+
 Das Menü und die eigenen Meldungen der App erscheinen in der Sprache, die du unter **Settings → General → App behavior → Language** (Einstellungen → Allgemein → App-Verhalten → Sprache) auswählst.
 
 <a id="update-the-app"></a>

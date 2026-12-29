@@ -80,7 +80,7 @@ Las importaciones de terceros están bloqueadas y ocultas de forma predeterminad
 1. En la computadora que ejecuta Marinara, establece `ENABLE_EXTERNAL_EXTENSIONS=true` en el archivo `.env`. Marinara detecta el cambio por sí solo; recarga la página. Consulta [Interruptores de funciones](../settings/features.md#server-switches-in-env).
 2. Abre **Settings → Advanced → Security**, lee la advertencia y activa **Allow third-party extension imports** (Permitir importaciones de extensiones de terceros).
 
-> **Nota:** estos pasos no funcionan cuando Marinara se ejecuta en tu teléfono con la [app para Android](../installation/android-app.md). El interruptor no está ahí. Para usar extensiones de otras personas, conecta la app a un Marinara en una computadora: ve a **Settings → Advanced → Engine in this app** (Configuración → Avanzado → Engine en esta app) y toca **Connect to another device** (Conectar a otro dispositivo). Las Browser Extensions que Professor Mari escribe para ti en el teléfono sí se ejecutan.
+> **Nota:** estos pasos no funcionan cuando Marinara se ejecuta en tu teléfono o tableta con la [app de Android](../installation/android-app.md) o la [app para iPhone y iPad](../installation/iphone-app.md). El interruptor no está ahí. Para usar extensiones de otras personas, conecta la app a un Marinara en una computadora: ve a **Settings → Advanced → Engine in this app** (Configuración → Avanzado → Engine en esta app) y toca **Connect to another device** (Conectar a otro dispositivo). Las Browser Extensions que Professor Mari escribe para ti en el teléfono sí se ejecutan.
 
 Entonces **Importar** e **Importar carpeta** en **Biblioteca → Extensiones** abren un selector de archivos o carpetas. Formatos compatibles:
 

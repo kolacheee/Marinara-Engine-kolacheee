@@ -46,6 +46,25 @@ En la distribución clásica, estas secciones están en la pestaña **Appearance
 
 **Color de acento** acepta un color plano o un degradado, una mezcla suave de dos o más colores. Haz clic en **Reset to default** (Restablecer al predeterminado) para volver al predeterminado. El fondo de la app sigue el modo Dark o Light, y un tema personalizado puede definir el suyo. Solo uno de **Pulso del acento** y **Modo RGB** puede estar activado a la vez.
 
+### App icon
+
+La app de escritorio y las apps para el teléfono pueden mostrar otro icono. Los navegadores no tienen este ajuste, y el APK de Termux tampoco.
+
+1. Abre **Configuración → Apariencia → Tema**.
+2. En **App icon** (Icono de la app), elige uno de los siete iconos.
+
+Para volver al icono habitual, elige **Default** (Predeterminado).
+
+| App | Qué muestra tu icono |
+| --- | --- |
+| Android | La pantalla de inicio y la lista de apps, unos segundos después de que salgas de la app. |
+| iPhone y iPad | La pantalla de inicio, al instante. El sistema muestra un mensaje sobre el cambio. |
+| Windows | La ventana, la barra de tareas y el área de notificación. Los accesos directos conservan el icono predeterminado. |
+| macOS | El Dock, mientras la app está abierta. |
+| Linux | La ventana y la bandeja del sistema. El dock y el menú de aplicaciones pueden conservar el icono predeterminado. |
+
+La app guarda esta elección en el dispositivo donde la hiciste. No está en tus copias de seguridad ni en tu perfil, y tus otros dispositivos conservan su propio icono. Una actualización de la app no la cambia.
+
 ## Fuentes y tamaño del texto
 
 - **Font** (Fuente) elige la fuente de la app. Consulta [Fuentes personalizadas y Google Fonts](fonts.md).

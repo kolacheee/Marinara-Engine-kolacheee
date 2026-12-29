@@ -115,8 +115,8 @@ Antes de começar: adicione uma conexão de geração de imagens. Para sprites a
 1. Abra **Add sprites** e clique em **Gerar sprite**. No editor de persona, o botão fica em **Adicionar sprite**. A janela **Generate Sprites** abre.
 2. Escolha uma origem no topo: **Expressions (Portrait)** ou **Full-body**.
 3. Escolha uma **Image Generation Connection** (conexão de geração de imagens).
-4. Se quiser, adicione até quatro **Imagens de referência**, ou marque uma caixa para usar o avatar atual ou a ficha de personagem como referência. Quando o personagem já tem sprites, **Use a saved sprite as a reference image** (usar um sprite salvo como imagem de referência) fica ativado: o rosto em repouso (neutro, quando houver) é enviado com a requisição, para que os novos sprites se pareçam com os que você já tem.
-5. Confira a **Descrição da aparência**. Ela começa com a mesma aparência usada pelo gerador de avatares: a aparência para imagens quando está ativada; caso contrário, a aparência ou a descrição do card. Ela é obrigatória.
+4. Se quiser, adicione **Imagens de referência** ou marque uma caixa para usar o avatar atual ou a [ficha de personagem](#character-sheet) como referência. Até quatro imagens são enviadas, e cada caixa marcada conta como uma. Quando o personagem já tem sprites, **Use a saved sprite as a reference image** (usar um sprite salvo como imagem de referência) fica ativado: o rosto em repouso (neutro, quando houver) é enviado com a requisição, para que os novos sprites se pareçam com os que você já tem.
+5. Confira a **Descrição da aparência**. Ela começa com a mesma aparência usada pelo gerador de avatares: a aparência para imagens quando está ativada; caso contrário, a aparência ou a descrição do card. Ela é obrigatória, a menos que **Use the character sheet as a reference** (usar a ficha de personagem como referência) esteja marcada.
 6. Se quiser, ative **Transparent sprite background** (fundo transparente do sprite). Marinara deixa o plano de fundo transparente. Um modelo que desenha imagens transparentes recebe esse pedido, e as bordas são mantidas exatamente como foram desenhadas. Qualquer outro modelo desenha um fundo liso verde, magenta ou ciano, diferente das cores da **Descrição da aparência**, e Marinara o remove. A linha abaixo da caixa informa qual caso se aplica. A conexão define quais modelos desenham imagens transparentes: veja [Fundos transparentes](../media/image-providers.md#transparent-backgrounds).
 7. Defina **Número de expressões** (ou **Número de poses**, para corpo inteiro) e escolha quais expressões ou poses criar.
 8. Opcional, para expressões: marque **Flag faces that don't match their expression** (sinalizar rostos que não correspondem à expressão). Um [modelo de decisão que lê imagens](../connections/decision-models.md#features-that-look-at-pictures) analisa cada rosto depois de desenhado e marca com **Check** (verificar) os que talvez não mostrem a expressão esperada, para você desmarcar ou redesenhar. Cada rosto leva um instante. Sem um modelo assim, a caixa fica desativada.
@@ -178,7 +178,14 @@ Clique em **Select** para mostrar as caixas de seleção e **Select all sprites*
 
 ### Character Sheet
 
-A **Ficha de personagem** fica no topo da aba **Imagens**, acima dos sprites, e abre com **Gerenciar**. Crie ou envie uma ficha ali. Ative **Usar como imagem de referência** para dar preferência a ela na representação da aparência do personagem.
+A **Ficha de personagem** fica no topo da aba **Imagens**, acima dos sprites. É uma imagem que mostra aos modelos de imagem como o personagem é, muitas vezes de vários lados. Clique em **Manage** para criar, enviar ou escolher uma.
+
+**Usar como referência para ilustrações**, um botão que aparece depois que você clica em **Gerenciar**, envia a ficha no lugar do avatar nas imagens do [Illustrator](../media/illustrator-agent.md), nas [selfies](../conversation/selfies.md) e nos clipes. O Illustrator e as selfies a enviam mesmo com **Enviar referências de avatar** desativado. Os clipes seguem essa configuração. O serviço de imagens precisa aceitar imagens de referência, e alguns cobram por cada uma: a NovelAI cobra Anlas.
+
+Ao gerar um avatar, uma imagem de roupa, figurinhas, emojis ou sprites, você pode desenhá-los a partir da ficha: clique nela em **Imagens de referência** ou marque **Usar a ficha de personagem como referência** no gerador de sprites. Aí você pode deixar a descrição vazia. Com **Usar como referência para ilustrações** ativado, a ficha já vem escolhida desde o início, no lugar do avatar. Os dois podem ser usados juntos.
+
+Se a conexão não aceitar imagens de referência, escolha outra conexão ou escreva uma descrição.
+
 
 ## Exporte os sprites
 

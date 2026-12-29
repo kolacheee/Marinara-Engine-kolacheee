@@ -1,6 +1,8 @@
 # iOS / iPadOS PWA 가이드
 
-이 가이드에서는 iPhone이나 iPad에서 Marinara Engine을 쓰는 방법을 설명합니다. 이 기기에서는 아직 Marinara를 실행할 수 없으므로, 다른 기기에서 실행 중인 Marinara를 Safari에서 엽니다. 그런 다음 홈 화면에 PWA로 저장할 수 있습니다. PWA(Progressive Web App)는 앱처럼 자체 창에서 열리는 웹사이트입니다.
+앱 없이 iPhone이나 iPad에서 Marinara Engine을 사용합니다. 다른 기기에서 실행 중인 Marinara를 Safari로 엽니다. 그런 다음 홈 화면에 PWA로 저장할 수 있습니다. PWA(Progressive Web App)는 앱처럼 자체 창으로 열리는 웹사이트입니다.
+
+iPhone이나 iPad 자체에서 Marinara를 실행하려면 [iPhone 및 iPad 앱](iphone-app.md)을 참고하세요. 앱은 테스트 중이며, Apple의 승인을 받으면 App Store에 나옵니다.
 
 ## 주소를 전달받은 경우
 
@@ -29,7 +31,7 @@ iPhone이나 iPad에서는 `127.0.0.1`을 쓰지 마세요. 이 주소는 iPhone
 - [Docker 또는 Podman](containers.md)을 사용하는 홈 서버나 컴퓨터.
 - 이전 설치: [Windows](windows.md), [macOS 또는 Linux](macos-linux.md), [Android의 Termux](android-termux.md).
 
-[Android 앱](android-app.md)은 다른 기기에 서비스를 제공할 수 없습니다.
+[Android 앱](android-app.md)과 [iPhone 및 iPad 앱](iphone-app.md)은 다른 기기에 서버를 제공할 수 없습니다.
 
 <a id="quick-path"></a>
 <a id="connect-from-safari"></a>
@@ -107,6 +109,7 @@ Safari가 예전 버전의 앱을 계속 보여 주거나, 저장해 둔 앱이 
 
 ## 관련 가이드
 
+- [iPhone 및 iPad 앱 설치 가이드](iphone-app.md)
 - [원격 접근: 로그인과 IP 허용 목록](../REMOTE_ACCESS.md)
 - [자주 묻는 질문](../FAQ.md)
 - [Marinara Engine 문제 해결](../TROUBLESHOOTING.md)

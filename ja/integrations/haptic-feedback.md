@@ -12,8 +12,6 @@ Marinara Engineがデバイスと直接やり取りすることはありませ�
 
 Intiface Centralが起動していて、そのサーバーも起動していなければ、Marinaraはタッチの合図を送れません。**Haptic Feedback**エージェントのインストールも必要です。[エージェント: チャットを支えるAIヘルパー](../agents/agents-overview.md)を参照してください。
 
-> **ヒント:** まだおもちゃがなくても大丈夫です。[Lovense](https://www.lovense.com/r/dupchb)で割引価格で購入できます!
-
 ## Haptic Feedbackエージェントを追加する
 
 1. Conversation、Roleplay、Gameのいずれかのチャットを開きます。

@@ -213,7 +213,7 @@ Character Editor 会在独立标签页中打开。顶部路径显示 **资料库
 1. 把鼠标悬停在头像图块上，点击魔法棒按钮。**生成角色头像** 窗口会打开。
 2. 选择一个 **Image Generation Connection**(图像生成连接)。
 3. 检查或修改 **Avatar Prompt**(头像提示词)。勾选 **Use for image prompts** 且 **Appearance** 的 **Image tags** 非空时，就以这些标签为起点。否则依次使用 **Appearance**、**Description**、**Personality**，取第一个有内容的字段。
-4. 如果角色卡已经有头像，可以勾选 **Use current avatar as a reference**(用当前头像作参考)。
+4. 如果角色卡已经有头像，可以勾选 **Use current avatar as a reference**(用当前头像作参考)。如果它有[角色设定图](sprites.md#character-sheet)，可以勾选 **使用角色设定图作参考**，并将提示词留空。
 5. 点击 **Generate**(生成)。想再试一次就点 **Regenerate**(重新生成)。
 6. 对结果满意后，点击 **Use Avatar**(使用头像)。
 

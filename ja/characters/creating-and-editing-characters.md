@@ -213,7 +213,7 @@ Illustratorでは、**カードの外見を添付**に従います。[Illustrato
 1. アバターのタイルにカーソルを合わせ、魔法の杖のボタンをクリックします。**キャラクターのアバターを生成**ウィンドウが開きます。
 2. **Image Generation Connection**(画像生成の接続)を選びます。
 3. **Avatar Prompt**を確認または編集します。**Use for image prompts**(画像プロンプトに使用)にチェックが入り、**Appearance**の**Image tags**(画像タグ)が入力されていれば、それを初期値にします。それ以外は、**Appearance**、**Description**、**Personality**の順に、最初に本文が見つかった項目を使います。
-4. カードにすでにアバターがある場合は、**Use current avatar as a reference**(現在のアバターを参照画像として使う)にチェックを入れられます。
+4. カードにすでにアバターがある場合は、**Use current avatar as a reference**(現在のアバターを参照画像として使う)にチェックを入れられます。[キャラクターシート](sprites.md#character-sheet)がある場合は、**キャラクターシートを参照として使う**にチェックを入れて、プロンプトを空のままにできます。
 5. **Generate**(生成)をクリックします。やり直すときは**Regenerate**(再生成)をクリックします。
 6. 気に入った結果が出たら、**Use Avatar**をクリックします。
 

@@ -73,6 +73,8 @@ Cuando Music DJ se ejecuta en un chat de Roleplay, su tarjeta tiene una lista **
 - **Artist**: busca en torno a un artista, escrito en el campo **Artist**.
 - **Any Spotify**: deja que el DJ use la búsqueda de Spotify cuando una búsqueda encaje con la escena.
 
+<a id="set-up-youtube"></a>
+
 ## Configurar YouTube
 
 El modo YouTube necesita una API key gratuita de YouTube Data. Una API key es un código secreto que permite a Marinara usar un servicio en tu nombre. No hace falta iniciar sesión en YouTube ni tener Premium.
@@ -135,6 +137,8 @@ El reproductor muestra la carátula o miniatura de la pista, el título y el art
 - **Spotify**: aleatorio, **Previous**, reproducir o pausar, **Next**, repetir, volumen con silencio, **DJ**, el botón de laptop **Marinara player** y el engranaje **Music DJ setup**. Cuando Spotify no está conectado, el reproductor dice "Spotify not connected" y al tocar el reproductor se abre **Music DJ setup**.
 - **YouTube**: reproducir o pausar, una flecha que abre un pequeño panel de video 16:9, **Stop** y volumen con silencio.
 - **Custom**: reproducir o pausar y volumen.
+
+Si la app de Android o de iPhone ejecuta Marinara en el propio dispositivo, YouTube solo suena mientras ves su reproductor. El reproductor se abre debajo de la barra superior con la primera canción. Se pausa cuando algo lo tapa, cuando sales de la app o cuando haces clic en **Pause and hide video** (Pausar y ocultar el video), y sigue cuando vuelves a verlo. El reproductor de la app de iPhone no tiene control de volumen, porque iOS no deja que la app cambie el volumen de YouTube. Usa los botones de volumen de tu iPhone o iPad.
 
 ## DJ Mari: creador de listas de reproducción con IA
 

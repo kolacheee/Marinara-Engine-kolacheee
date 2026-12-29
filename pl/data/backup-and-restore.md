@@ -25,14 +25,14 @@ Plik `.zip` zawiera:
 
 - zapisane dane tekstowe (postacie, czaty, lorebooki, presety, połączenia i ustawienia);
 - przesłane i wygenerowane pliki, w tym awatary, sprite'y, tła, obrazy z galerii, czcionki, własne emoji i naklejki oraz własny dźwięk powiadomień;
-- plik `.encryption-key`, jeśli istnieje;
+- plik `.encryption-key`, jeśli istnieje. Aplikacja na iPhone'a i iPada go nie ma (zobacz [Zachowaj plik z kluczem szyfrowania](where-data-is-stored.md#keep-the-encryption-key-file));
 - plik `RESTORE.txt` z instrukcją ręcznego przywracania danych (zobacz [Ręczne przywracanie](#restore-by-hand)).
 
 Nazwy folderów znajdziesz w przewodniku [Gdzie Marinara przechowuje dane](where-data-is-stored.md).
 
 > **Ostrzeżenie:** Kopia zapasowa zawiera zapisane klucze API oraz plik `.encryption-key`, który je odblokowuje. Nigdy jej nie udostępniaj. Przechowuj ją w prywatnym miejscu.
 
-W systemie Android nie masz dostępu do folderu danych aplikacji. Użyj **Pobierz kopię zapasową**, aby skopiować dane poza urządzenie.
+Na Androidzie, iPhonie i iPadzie nie masz dostępu do folderu danych aplikacji, więc kopię z urządzenia zrobisz przez **Pobierz kopię zapasową**.
 
 Jeśli operacja się nie powiedzie: po komunikacie "Backup preparation timed out after one hour." spróbuj ponownie. Jeśli nie da się pobrać kopii z innego urządzenia, sprawdź sekret administratora (opis wyżej).
 
@@ -173,7 +173,7 @@ Użyj tej metody tylko wtedy, gdy nie da się użyć **Importuj profil**. W plik
 3. Skopiuj foldery oraz plik `.encryption-key` z rozpakowanego folderu do folderu danych. Zobacz [Gdzie Marinara przechowuje dane](where-data-is-stored.md).
 4. Uruchom aplikację Marinara Engine.
 
-Trzymaj plik `.encryption-key` razem z folderem `storage`, inaczej nie da się odczytać zapisanych kluczy API.
+Trzymaj plik `.encryption-key` razem z folderem `storage`, inaczej nie da się odczytać zapisanych kluczy API. Kopia zapasowa z aplikacji na iPhone'a lub iPada nie ma tego pliku, więc wpisz klucze API ponownie.
 
 Lista **Existing backups** (istniejące kopie zapasowe) w sekcji **Kopie zapasowe i przywracanie** zwykle jest pusta. Nie musisz jej używać.
 

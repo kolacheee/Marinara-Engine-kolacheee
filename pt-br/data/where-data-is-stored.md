@@ -12,6 +12,7 @@ Tudo o que você cria fica em uma pasta no computador que executa o servidor. Es
 
 - No aplicativo para computador, é `%APPDATA%\Marinara Engine\data` no Windows, `~/Library/Application Support/Marinara Engine/data` no macOS e `~/.config/Marinara Engine/data` no Linux, a menos que você a tenha movido.
 - No aplicativo Android, ela fica no armazenamento privado do aplicativo, que você não consegue abrir. Veja [Copie os seus dados do Android](#copy-your-data-from-android).
+- No aplicativo para iPhone e iPad, ela fica no armazenamento do próprio aplicativo. O aplicativo Arquivos não a mostra. O backup do próprio dispositivo, no iCloud ou em um computador, inclui essa pasta. Veja [Guardar uma cópia dos seus dados](../installation/iphone-app.md#keep-a-copy-of-your-data).
 - Nas outras instalações, é por padrão uma pasta chamada `data`, ao lado dos arquivos do servidor. Com `DATA_DIR` definida, é a pasta que `DATA_DIR` indica.
 - No contêiner oficial do Docker, é `/app/data`.
 - Para ver o caminho exato, abra **Configurações → Dados → Backup e restauração**: a linha **Pasta de dados:** abaixo das configurações de backup automático mostra o caminho. Você também pode buscar `data folder` nas Configurações. Ou olhe a janela em que você iniciou o Marinara (o terminal ou console). Ao iniciar, ele imprime uma linha que começa com `[storage] DATA_DIR=` seguida do caminho. Se você não encontra essa janela, procure uma pasta chamada `data` dentro da pasta do Marinara.
@@ -57,6 +58,8 @@ Os modelos que rodam neste computador ficam em mais duas pastas dentro da pasta 
 
 Eles podem ocupar vários gigabytes. **Baixar o backup** e os backups automáticos deixam as duas pastas de fora, então, depois de uma restauração em outro computador, Marinara baixa os modelos de novo quando você precisa deles. Para liberar espaço, remova um modelo pela página dele em **Biblioteca → Conexões → Neste dispositivo**, por exemplo, com **Remover arquivos** em **Embeddings** ou com o botão de lixeira em **Ditado**. Desenvolvedores podem ler [File-Native Storage](../development/file-storage.md).
 
+<a id="keep-the-encryption-key-file"></a>
+
 ## Mantenha o arquivo da chave de criptografia
 
 O Marinara criptografa as suas chaves de API salvas. A chave usada para isso é o arquivo `.encryption-key`, na pasta de dados.
@@ -64,6 +67,8 @@ O Marinara criptografa as suas chaves de API salvas. A chave usada para isso é 
 Se você copiar os seus dados para um computador novo sem esse arquivo, o Marinara não consegue ler as suas chaves de API salvas. Você precisa informá-las de novo. Copie-o junto com o resto da pasta de dados.
 
 Algumas configurações dão a chave pela variável de ambiente `ENCRYPTION_KEY`. Nesse caso, não há arquivo para copiar. Guarde esse valor em segurança, à parte. Veja a [Referência de configuração do servidor](../CONFIGURATION.md).
+
+No aplicativo para iPhone e iPad, a chave fica no Keychain do dispositivo, o lugar onde o iOS guarda as senhas. Não há arquivo de chave. Se você levar os seus dados para outro iPhone e a chave não for junto, um banner mostra as contas que precisam da chave de API de novo. Informe cada chave em **Connections** (Conexões).
 
 <a id="copy-your-data-from-android"></a>
 

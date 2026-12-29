@@ -4,6 +4,8 @@ Der **Card browser**, die Seite **Online suchen** in deiner Bibliothek, findet C
 
 Eine Charakterkarte ist eine Datei mit Name, Persönlichkeit, Begrüßung und weiteren Angaben zu einem Charakter. Zum Stöbern und Importieren brauchst du mit den Standardeinstellungen weder ein Konto noch einen API-Key.
 
+Wenn die Handy-App Marinara auf dem Handy selbst ausführt, hat sie keinen Card Browser. Die Schaltflächen **Download** sind ausgegraut, und wenn du darauf tippst, sagt dir die App das. Du kannst weiterhin [eine Kartendatei importieren](import-export.md#importing-a-character).
+
 ## Den Card Browser öffnen
 
 1. Öffne **Bibliothek**, dann **Charaktere**.

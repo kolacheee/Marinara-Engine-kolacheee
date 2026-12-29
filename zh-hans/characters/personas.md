@@ -120,6 +120,8 @@ Persona Editor 会在自己的标签页里打开为一个页面。顶部路径�
 - **Enable Persona stats**(启用人设状态) 会开启状态条，也就是饥饿、心情这类需求的量表。新开启时会有 Satiety、Energy、Hygiene 和 Mood 四条，数值都是 100，满值 100。**Persona Stats** 智能体会随着剧情推进调整它们。
 - **Enable Roleplay stats**(启用角色扮演属性) 会开启 Pools(HP、MP 这类条) 和 Attributes(力量这类数值)。两者的说明见[角色颜色与角色扮演属性](colors-and-stats.md)。新开启时，HP 和 MP 都是 100，满值 100，STR、DEX、CON、INT、WIS 和 CHA 都是 10。这些数值会随用户角色一起发送，用于战斗和 Game Mode，以及可选的掷骰。智能体不会更新它们。
 
+**追踪器自定义字段** 是由追踪器保持更新的文本字段，例如伤势。参见[追踪器自定义字段](colors-and-stats.md#tracker-custom-fields)。
+
 在 **Game Mode** 下，**Game Mode icon**(游戏模式图标) 区块设置你在 Game Mode 战斗中的棋子图片，见 [Game Mode 图标](colors-and-stats.md#game-mode-icon)。安装了 Game Mode 规则集（桌游式玩法的一套规则）后，**Ruleset sheets**(规则集人物卡) 区块会保存你在该规则集下的初始配置，见[规则集人物卡](colors-and-stats.md#ruleset-sheets)。这里设置的数值是新聊天的起始默认值。
 
 ## 导入和导出用户角色

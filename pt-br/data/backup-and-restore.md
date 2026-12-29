@@ -25,14 +25,14 @@ O `.zip` contém:
 
 - os seus dados de texto salvos (personagens, chats, lorebooks, presets, conexões, configurações);
 - os seus arquivos enviados e gerados, como avatares, sprites, planos de fundo, imagens da galeria, fontes, emojis e stickers personalizados e o seu som de notificação personalizado;
-- o arquivo `.encryption-key`, quando ele existe;
+- o arquivo `.encryption-key`, quando ele existe. O aplicativo para iPhone e iPad não tem esse arquivo (veja [Mantenha o arquivo da chave de criptografia](where-data-is-stored.md#keep-the-encryption-key-file));
 - uma nota `RESTORE.txt` sobre como restaurar os arquivos à mão (veja [Restaurar à mão](#restore-by-hand)).
 
 Para saber os nomes das pastas, veja [Onde o Marinara guarda os seus dados](where-data-is-stored.md).
 
 > **Aviso:** um backup contém as suas chaves de API salvas e o arquivo `.encryption-key` que as desbloqueia. Nunca o compartilhe. Guarde-o em um lugar privado.
 
-No Android, você não consegue acessar a pasta de dados do aplicativo. Por isso, **Baixar o backup** é a forma de tirar uma cópia do dispositivo.
+No Android, no iPhone e no iPad, você não tem acesso à pasta de dados do app, então **Baixar o backup** é o jeito de tirar uma cópia do aparelho.
 
 Se ele não funcionar: caso você veja "Backup preparation timed out after one hour.", tente de novo. Se outro dispositivo não conseguir baixar, confira o segredo de administrador (veja acima).
 
@@ -173,7 +173,7 @@ Use isto só se **Importar perfil** não puder ser usado. O `.zip` tem uma pasta
 3. Copie as pastas e o arquivo `.encryption-key` da pasta descompactada para a sua pasta de dados. Veja [Onde o Marinara guarda os seus dados](where-data-is-stored.md).
 4. Inicie o Marinara.
 
-Mantenha o arquivo `.encryption-key` na pasta `storage`, ou as chaves de API salvas não podem ser lidas.
+Mantenha o arquivo `.encryption-key` na pasta `storage`, ou as chaves de API salvas não podem ser lidas. Um backup do aplicativo para iPhone ou iPad não tem esse arquivo, então informe as suas chaves de API de novo.
 
 A lista **Existing backups** em **Backup e restauração** normalmente fica vazia. Você não precisa dela.
 

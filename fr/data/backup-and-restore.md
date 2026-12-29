@@ -25,14 +25,14 @@ Le `.zip` contient :
 
 - tes données texte enregistrées (personnages, chats, lorebooks, presets, connexions, réglages) ;
 - tes fichiers téléversés et générés, comme les avatars, les sprites, les arrière-plans, les images de la galerie, les polices, les emojis et stickers personnalisés, et ton son de notification personnalisé ;
-- le fichier `.encryption-key` (clé de chiffrement), quand il existe ;
+- le fichier `.encryption-key` (clé de chiffrement), quand il existe. L'application pour iPhone et iPad n'en a pas (voir [Garde le fichier de clé de chiffrement](where-data-is-stored.md#keep-the-encryption-key-file)) ;
 - une note `RESTORE.txt` sur la restauration manuelle des fichiers (voir [Restaurer à la main](#restore-by-hand)).
 
 Pour les noms des dossiers, voir [Où Marinara enregistre tes données](where-data-is-stored.md).
 
 > **Avertissement :** une sauvegarde contient tes clés API enregistrées et le fichier `.encryption-key` qui les déverrouille. Ne la partage jamais. Garde-la dans un endroit privé.
 
-Sur Android, tu ne peux pas atteindre le dossier de données de l'application. **Télécharger la sauvegarde** est donc le moyen de sortir une copie de l'appareil.
+Sur Android, iPhone et iPad, tu n'as pas accès au dossier de données de l'application : **Télécharger la sauvegarde** est donc le moyen d'en sortir une copie de l'appareil.
 
 Si ça n'a pas marché : si tu vois "Backup preparation timed out after one hour.", réessaie. Si un autre appareil ne peut pas télécharger, vérifie le secret d'administration (voir plus haut).
 
@@ -173,7 +173,7 @@ Utilise ceci seulement si **Importer un profil** ne peut pas être utilisé. Le 
 3. Copie les dossiers et le fichier `.encryption-key` du dossier dézippé dans ton dossier de données. Voir [Où Marinara enregistre tes données](where-data-is-stored.md).
 4. Démarre Marinara.
 
-Garde le fichier `.encryption-key` avec le dossier `storage`, sinon les clés API enregistrées ne peuvent pas être lues.
+Garde le fichier `.encryption-key` avec le dossier `storage`, sinon les clés API enregistrées ne peuvent pas être lues. Une sauvegarde de l'application pour iPhone ou iPad ne contient pas ce fichier. Saisis alors à nouveau tes clés API.
 
 La liste **Existing backups** (sauvegardes existantes) dans **Sauvegarde et restauration** est normalement vide. Tu n'en as pas besoin.
 

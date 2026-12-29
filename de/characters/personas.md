@@ -120,6 +120,8 @@ Diese Funktionen arbeiten wie bei Charakteren, nur mit der Persona als Gegenstan
 - **Persona-Werte aktivieren** schaltet Statusbalken ein, also Anzeigen für Bedürfnisse wie Hunger und Stimmung. Neu eingeschaltet beginnt der Block mit Satiety, Energy, Hygiene und Mood, jeweils bei 100 von 100. Der Agent **Persona Stats** passt sie im Lauf der Geschichte an.
 - **Roleplay-Werte aktivieren** schaltet Pools (Balken wie HP und MP) und Attribute (Zahlen wie Stärke) ein. Beides erklärt [Charakterfarben und Roleplay-Werte](colors-and-stats.md). Neu eingeschaltet beginnt der Block mit HP und MP bei 100 von 100 sowie STR, DEX, CON, INT, WIS und CHA bei 10. Diese Werte werden für Kampf und Game Mode sowie für optionale Würfe mit der Persona gesendet. Agenten aktualisieren sie nicht.
 
+**Eigene Tracker-Felder** sind Textfelder, die die Tracker aktuell halten, zum Beispiel Verletzungen. Siehe [Eigene Tracker-Felder](colors-and-stats.md#tracker-custom-fields).
+
 Unter **Game Mode** legt der Block **Game-Mode-Symbol** das Bild auf deinem Token bei einem Kampf in Game Mode fest. Siehe [Symbol für Game Mode](colors-and-stats.md#game-mode-icon). Ist ein Game-Mode-Regelsatz (ein Regelwerk für Spiele im Tabletop-Stil) installiert, enthält der Block **Ruleset sheets** (Regelsatzbögen) deine Startkonfiguration dafür. Siehe [Regelsatzbögen](colors-and-stats.md#ruleset-sheets). Die Werte, die du hier setzt, sind die Startvorgaben für neue Chats.
 
 ## Personas importieren und exportieren

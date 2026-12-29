@@ -1,6 +1,8 @@
 # iOS / iPadOS PWA गाइड
 
-iPhone या iPad पर Marinara Engine इस्तेमाल करें। Marinara अभी इन डिवाइस पर नहीं चल सकता, इसलिए आप Safari में किसी दूसरे डिवाइस पर चल रहा Marinara खोलते हैं। फिर उसे PWA के रूप में अपनी Home Screen (होम स्क्रीन) पर सेव कर सकते हैं। PWA (Progressive Web App) एक ऐसी वेबसाइट है जो ऐप की तरह अपनी अलग विंडो में खुलती है।
+ऐप के बिना iPhone या iPad पर Marinara Engine इस्तेमाल करें। आप Safari में किसी दूसरे डिवाइस पर चल रहा Marinara खोलते हैं। फिर उसे PWA के रूप में अपनी Home Screen पर सेव कर सकते हैं। PWA (Progressive Web App) ऐसी वेबसाइट है जो ऐप की तरह अपनी अलग विंडो में खुलती है।
+
+Marinara को iPhone या iPad पर ही चलाने के लिए [iPhone और iPad का ऐप](iphone-app.md) देखें। ऐप की अभी टेस्टिंग चल रही है, और Apple की मंज़ूरी मिलने पर वह App Store में आएगा।
 
 ## किसी ने आपको पता भेजा है
 
@@ -29,7 +31,7 @@ iPhone या iPad पर `127.0.0.1` इस्तेमाल न करें�
 - [Docker या Podman](containers.md) वाला होम सर्वर या कंप्यूटर।
 - पुराना इंस्टॉल: [Windows](windows.md), [macOS या Linux](macos-linux.md) या [Android पर Termux](android-termux.md)।
 
-[Android ऐप](android-app.md) दूसरे डिवाइस को सेवा नहीं दे सकता।
+[Android ऐप](android-app.md) और [iPhone और iPad का ऐप](iphone-app.md) दूसरे डिवाइस को सेवा नहीं दे सकते।
 
 <a id="quick-path"></a>
 <a id="connect-from-safari"></a>
@@ -107,6 +109,7 @@ PWA सबसे अच्छी तरह HTTPS पर चलता है, य
 
 ## मिलती-जुलती गाइड
 
+- [iPhone और iPad ऐप इंस्टॉलेशन गाइड](iphone-app.md)
 - [रिमोट एक्सेस: लॉगिन और IP अलाउलिस्ट](../REMOTE_ACCESS.md)
 - [अक्सर पूछे जाने वाले सवाल](../FAQ.md)
 - [Marinara Engine की समस्याएँ सुलझाना](../TROUBLESHOOTING.md)

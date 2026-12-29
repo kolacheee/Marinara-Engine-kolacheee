@@ -70,10 +70,13 @@ Ein [eigener Agent](../agents/custom-agents.md#what-a-tracker-agent-may-return) 
 Jedes Feld lässt sich bearbeiten, sodass du einen Wert korrigieren kannst, den die KI falsch erfasst hat. Deine Änderung wird sofort gespeichert. Die nächste Antwort geht von deinem korrigierten Wert aus, auch wenn du die korrigierte Antwort neu generierst oder per Swipe eine alternative Antwort wählst.
 
 1. Öffne den Tracker: Tippe am Telefon auf seine Schaltfläche, oder öffne am Computer seinen Abschnitt im Tracker-Panel oder im Trackers-Fenster.
-2. Klick auf den Wert und gib den neuen ein.
+2. Klick auf den Wert und gib den neuen ein. Am Telefon tippst du in **Player & Tracker** zweimal auf den Wert.
+3. Klick bei einem langen Text auf **Expand editor** (Editor vergrößern, die beiden Pfeile über dem Feld), um in einem großen Editor zu schreiben. Am Telefon füllt er den ganzen Bildschirm. Schließ ihn, um zu speichern.
+
+**Expand editor** erscheint, während du einen Text bearbeitest, etwa **Look**, **Outfit**, **Thinks**, einen Weltwert, ein eigenes Feld oder eine Quest. Hat das Feld nur eine Zeile, öffnet sich ein Text mit Zeilenumbrüchen sofort im großen Editor. Ändert eine Antwort das Feld, während der Editor offen ist, bleibt beim Schließen dein eingegebener Text erhalten, oder der Text der Antwort, falls du nichts eingegeben hast. Formuliert eine Antwort das Quest-Ziel um, das du gerade bearbeitest, oder entfernt sie es, schließt sich der Editor, ohne zu speichern. Ein Tracker, den du in ein eigenes Browserfenster herausgelöst hast, hat keinen **Expand editor**.
 
 - **World State**: **Location**, **Date**, **Time**, **Weather**, **Temperature** und eigene Weltfelder.
-- **Persona Stats**: eine Zeile **Status** und benannte Balken mit aktuellem Wert und Maximalwert. Balken lassen sich hinzufügen und entfernen. Sind im Agenten die passenden **Persona fields** eingeschaltet, zeigt es unter den Balken außerdem eine Zeile **Outfit**, deine eigenen Felder und deine RPG-Ressourcen wie HP und MP. Du kannst sie wie die Balken bearbeiten und sperren; Ressourcen und eigene Feldnamen stammen aus der Persona und den Einstellungen des Agenten.
+- **Persona Stats**: eine Zeile **Status** und benannte Balken mit aktuellem Wert und Maximalwert. Balken lassen sich hinzufügen und entfernen. Ein Balken mit [Bereichen auf der Karte der Persona](../characters/colors-and-stats.md#say-what-a-status-bar-means) zeigt auch den Namen seines aktuellen Bereichs. Ein Balken mit eigenem Minimum zeigt beide Enden, und sein Wert bleibt dazwischen. Sind die passenden **Persona fields** (Persona-Felder) im Agenten eingeschaltet, zeigt er unter den Balken außerdem eine Zeile **Outfit**, deine benutzerdefinierten Felder und deine RPG-Ressourcen wie HP und MP. Bearbeite und sperr sie wie die Balken. Die Ressourcen kommen von der Persona, die Namen der benutzerdefinierten Felder aus den Einstellungen des Agenten.
 - **Present Characters**: Charaktere hinzufügen oder entfernen. Emoji, Name, **Mood**, **Look**, **Outfit**, **Thinks** (private Gedanken) und eigene Felder jedes Charakters bearbeiten. Für jeden lässt sich ein Avatar hochladen. Die Schaltfläche **Auto** schaltet „Auto-generate avatars“ ein oder aus.
 - **Inventory**: Gegenstände hinzufügen oder entfernen. Namen und Stückzahlen bearbeiten.
 - **Inventory Tracker**: Einträge unter **Currencies**, **Equipped** und **Inventory** hinzufügen oder entfernen. Um einen Gegenstand in eine andere Gruppe zu verschieben, entferne ihn und füge ihn dort hinzu.
@@ -111,6 +114,27 @@ Solange mindestens ein Tracker manuell läuft, erscheint eine Schaltfläche zum 
 In **Agent activity** lässt du alle Tracker erneut laufen, wiederholst fehlgeschlagene Agenten und nutzt **Clear Trackers** (Tracker leeren). Siehe [Agent activity](getting-started.md#agent-activity).
 
 > **Warnung:** **Clear Trackers** löscht den gesamten erfassten Weltzustand des Chats und lässt sich nicht rückgängig machen.
+
+## Tracker aus früheren Nachrichten füllen
+
+Tracker lesen nur die neuesten Nachrichten. Wenn du in einem langen Chat einen Tracker einschaltest oder einen Balken oder ein eigenes Feld hinzufügst, lass ihn mit **Backfill Trackers** (Tracker nachholen) die Nachrichten lesen, die ihm fehlen.
+
+Bevor du anfängst: Schalte die Tracker für diesen Chat ein. Ein Durchlauf schickt viele Anfragen an das Modell. Sieh dir deshalb zuerst die Zahl an, die das Fenster zeigt.
+
+1. Öffne [Agent activity](getting-started.md#agent-activity) und klick unter **Re-run Trackers** (Tracker erneut laufen lassen) auf **Backfill Trackers**.
+2. Entferne unter **Trackers** das Häkchen bei jedem Tracker, der nicht laufen soll.
+3. Wähle unter **Messages** (Nachrichten) entweder **Whole chat** (ganzer Chat) oder **Last messages** (letzte Nachrichten) und eine Zahl. Der ganze Chat beginnt bei der Nachricht, die du mit **Mark as new start** (als neuen Anfang markieren) markiert hast, falls es eine gibt. Nachrichten, die vor der KI verborgen sind, bleiben außen vor.
+4. Stell **Messages per step** (Nachrichten pro Schritt) ein. So viele Nachrichten lesen die Tracker auf einmal, von alt nach neu.
+5. Prüf die Zeile ganz unten, zum Beispiel "12 steps, about 12 requests." (12 Schritte, etwa 12 Anfragen), und klick auf **Start Backfill** (Nachholen starten).
+
+Das Fenster zeigt, welche Nachrichten die Tracker gerade lesen. Du kannst es schließen und im Chat weiterlesen, aber bis zum Ende keine Nachricht senden. Um es wieder zu öffnen, klick in Agent activity auf **Show Backfill Progress** (Fortschritt zeigen). Am Ende erscheint eine Meldung, und die Tracker zeigen die neuen Werte. Sie sind an der neuesten Antwort gespeichert.
+
+- **Keep values that are already filled in** (bereits ausgefüllte Werte behalten; standardmäßig an): füllt nur, was leer ist oder noch seinen Startwert hat. Schalte es aus, um die jetzigen Werte zu ersetzen. [Gesperrte Felder](#lock-mode) behalten ihren Wert in beiden Fällen.
+- **Messages per step**: 5 bis 100, standardmäßig 20. Mit weniger Nachrichten pro Schritt erfassen die Tracker mehr Einzelheiten, und es passt auch bei Modellen mit kleinem Kontextfenster (der Textmenge, die ein Modell auf einmal lesen kann). Mit mehr Nachrichten pro Schritt sind es weniger Anfragen.
+
+Vor dem Ende wird nichts gespeichert. Wenn du auf **Stop** (Stopp) klickst, Marinara schließt oder ein Schritt zweimal fehlschlägt, bleiben die Tracker, wie sie waren.
+
+Falls es nicht geklappt hat: Die Fehlermeldung nennt die Nachrichten, die die Tracker nicht lesen konnten. Starte noch einmal mit weniger **Messages per step** oder nimm für die Tracker-Agenten ein Modell mit größerem Kontextfenster.
 
 <a id="the-trackers-window"></a>
 
@@ -167,6 +191,23 @@ Klick auf **Tracker bearbeiten** (den Stift) in der Kopfzeile des Panels. Die Ko
 
 Agenten aktualisieren die Werte deiner eigenen Felder. Ein Agent kann ein Weltfeld oder ein **Custom Tracker**-Feld auch löschen, indem er es in seiner Antwort unter `removed` nennt. Um ein Feld zu behalten, [sperre es](#lock-mode).
 
+<a id="bring-card-changes-into-a-chat"></a>
+
+### Kartenänderungen in einen Chat holen
+
+Ein Chat hat seine eigenen Balken und eigenen Felder. Wenn du auf einer Karte eins hinzufügst oder bei einem Balken das Maximum oder die Farbe änderst, bleibt ein schon begonnener Chat, wie er war. **Sync from card** (Von der Karte übernehmen) bringt ihn auf den neuen Stand und schickt nichts an ein Modell.
+
+1. Öffne **Anzeigeoptionen** (die Schieberegler) in der Kopfzeile des Tracker-Panels oder auf dem Handy im Tracker-Bereich.
+2. Klick auf **Mit Karte abgleichen**. Eine Meldung nennt, was hinzugefügt oder geändert wurde.
+
+Der [State Editor](#the-state-editor) hat dieselbe Schaltfläche. Sie erscheint nur, wenn im Chat der Agent **Persona Stats** oder **Character Tracker** eingeschaltet ist.
+
+- **Balken der Persona**: Fehlende Balken kommen dazu. Die anderen übernehmen Maximum und Farbe von der Karte. Ein Wert über dem neuen Maximum sinkt auf das Maximum, einer unter dem neuen Minimum steigt auf das Minimum. Ein gesperrter Wert oder ein gesperrtes Maximum bleibt, wie es ist.
+- **Eigene Felder der Persona**: Fehlende Felder von der Karte und aus den Einstellungen des Agenten **Persona Stats** kommen dazu.
+- **Charaktere in der Szene**: Eigene Felder, die auf ihrer Karte stehen und ihnen fehlen, kommen dazu.
+
+Aktuelle Werte bleiben erhalten, ebenso Balken und Felder, die nur der Chat hat.
+
 ### Ein neues Porträt erstellen
 
 Die große Charakterkarte kann ein neues Porträt erstellen, sobald Character Tracker eine Bildverbindung hat. Auf kompakten Karten öffnet **Charakterkarte hervorheben** die große Karte; das Trackers-Fenster zeigt immer große Karten. Das Tracker-Fenster zeigt immer große Karten. Wähle **Neues Porträt aus dem Aussehen erstellen** oder **Neues Porträt aus Aussehen und Outfit erstellen** für **Aussehen** und **Outfit**; Letzteres erscheint nur bei vorhandenem Outfit. Wähle **Neues Porträt aus dem Aussehen erstellen** oder, für **Aussehen** und **Outfit**, **Neues Porträt aus Aussehen und Outfit erstellen**; das zweite erscheint nur, wenn der Charakter ein Outfit hat. Mit **Change tracker art** kannst du stattdessen ein Bild auswählen (siehe [Selbst ein Bild auswählen](#choose-a-picture-yourself)). Bei Charakterkarten speichert das ein Porträt nur für die aktuelle Szene und ersetzt nicht den eigenen Avatar der Karte. Mit **Kartenporträt wiederherstellen** im selben Menü wechselst du wieder zum Porträt der Karte. Im selben Menü kannst du das Porträt vergrößern, verkleinern und seine Ansicht zurücksetzen; zieh das Bild selbst, um seinen Ausschnitt zu verschieben. Bis das neue Bild fertig ist, bleibt das alte (währenddessen dreht sich ⋯); bei Fehlern behältst du ebenfalls das alte. Bei angezeigten Ausdrucks-Sprites sind diese Optionen verborgen, bis **Expression Sprites für Tracker-Porträts verwenden** aus ist oder kein passender Sprite existiert.
@@ -222,12 +263,13 @@ Du öffnest ihn auf jedem dieser Wege:
 Er öffnet sich im Abschnitt des Trackers, von dem du kommst. World State öffnet sich zum Beispiel bei **Scene**.
 
 - **Zeile zum Zug**: die Zeile unter dem Suchfeld. Sie nennt die Nachricht und den Swipe, die du bearbeitest, zum Beispiel „Editing message #12 · swipe 2 of 3“. **Latest** kennzeichnet den neuesten Zug. Jeder Swipe hat seinen eigenen Zustand; wische also zuerst, um einen anderen zu bearbeiten.
-- **Abschnitte**: **Scene**, **Present Characters**, **Persona Stats**, **Inventory Tracker**, **Custom Tracker Fields** und **Active Quests**. Am Telefon stehen sie als Chips über dem Editor. Ein Punkt markiert einen geänderten Abschnitt.
+- **Abschnitte**: **Scene**, **Present Characters**, **Persona Stats**, **Inventory Tracker**, **Custom Tracker Fields** und **Active Quests**. Am Telefon stehen sie als Chips über dem Editor. Ein Punkt markiert einen geänderten Abschnitt. **Persona Stats** zeigt auch Felder, die in den Einstellungen des Agenten ausgeschaltet sind.
+- **Sync from card**: holt neue Balken und eigene Felder von den Karten in diesen Zug. Siehe [Kartenänderungen in einen Chat holen](#bring-card-changes-into-a-chat).
 - **Suche**: Gib einen Schlüssel oder Wert ein, etwa `mood`. Klick auf ein Ergebnis, um dorthin zu springen.
 - **Fields** (Felder): Jeder Abschnitt öffnet sich als **Fields**, mit Eingabefeldern für Text, Zahlen und An/Aus-Werte.
 - **No value**: Ein leeres Feld zeigt eine Auswahl aus **Text**, **Number** (Zahl) und **On/off** (an/aus).
 - **Add item** (Eintrag hinzufügen): fügt einen Eintrag hinzu und kopiert dabei den darüber.
-- **Add** (Hinzufügen): ergänzt einen Abschnitt oder eine leere Karte um ein benanntes Feld.
+- **Add** (Hinzufügen): ergänzt einen Abschnitt, eine leere Karte oder die eigenen Felder eines Charakters um ein benanntes Feld.
 - **×**: entfernt einen Eintrag oder leert einen Wert.
 - **JSON**: Hier bearbeitest du die Rohdaten. **Format** (formatieren) räumt sie auf. Ein Abschnitt mit fehlerhaftem JSON lässt sich erst speichern, wenn du den Fehler behoben hast.
 - **Revert** (zurücksetzen): macht deine Änderungen an einem Abschnitt rückgängig.

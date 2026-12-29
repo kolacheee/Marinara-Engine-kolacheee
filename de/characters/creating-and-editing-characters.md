@@ -211,7 +211,7 @@ Bevor du anfängst: Füg eine Verbindung zur Bildgenerierung hinzu. Die Schaltfl
 1. Zeig mit der Maus auf die Avatar-Kachel und klick auf die Zauberstab-Schaltfläche. Das Fenster **Generate Character avatar** öffnet sich.
 2. Wähl eine **Image Generation Connection** (Verbindung zur Bildgenerierung).
 3. Prüfe oder bearbeite den **Avatar-Prompt**. Er startet mit den **Bild-Tags** unter **Aussehen**, wenn **Für Bild-Prompts verwenden** angehakt ist und sie ausgefüllt sind. Andernfalls nutzt er **Aussehen**, dann **Beschreibung**, dann **Persönlichkeit** – das erste Feld, das Text enthält.
-4. Hat die Karte bereits einen Avatar, kannst du **Use current avatar as a reference** ankreuzen.
+4. Hat die Karte bereits einen Avatar, kannst du **Use current avatar as a reference** ankreuzen. Hat die Karte einen [Charakterbogen](sprites.md#character-sheet), kannst du **Charakterbogen als Referenz verwenden** ankreuzen und den Prompt leer lassen.
 5. Klick auf **Generate**. Für einen weiteren Versuch klick auf **Regenerate**.
 6. Gefällt dir das Ergebnis, klick auf **Use Avatar**.
 

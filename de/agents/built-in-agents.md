@@ -204,7 +204,7 @@ Führt Statusleisten für deinen eigenen Charakter mit, etwa Sättigung, Energie
 
 - **Phase**: Post-Processing.
 - **Einsatzbereich**: Roleplay.
-- **Wichtige Einstellungen**: **Add as Prompt Section** (standardmäßig an). Mit **Change outfits and forms from the story** unter **Wardrobe** (standardmäßig aus) kann der Agent bei einem Kleiderwechsel oder einer Verwandlung in der Geschichte das passende Outfit oder die passende Gestalt aus der Garderobe deiner Persona auswählen. Das entspricht dem Character Tracker für Charaktere (siehe [Wardrobe: Outfits und Verwandlungen](../characters/wardrobe.md)). **Persona fields** hat je einen Schalter für **Status**, **Statusleisten**, **RPG pools**, **Outfit** und **Custom fields**. **Status** und **Statusleisten** sind standardmäßig an, die anderen aus. **RPG pools** führt HP, MP und die anderen Ressourcen aus den Roleplay-Werten deiner Persona in jedem Chat mit, ausgehend von den Werten der Persona; Attribute bleiben wie dort eingestellt. **Outfit** ist eine kurze Zeile darüber, was deine Persona trägt, unabhängig von der Garderobe. Unter **Custom field names** nimmt **Custom fields** einen Namen pro Zeile an; ein Chat ohne Persona-Felder beginnt mit diesen, und der Agent füllt sie aus. Ein ausgeschaltetes Feld entfällt in jedem Chat im Prompt des Agenten, in den Trackern und im Tracker-Zustand, der an Prompts gesendet wird. Bereits gespeicherte Werte bleiben erhalten und erscheinen wieder, wenn du das Feld erneut einschaltest. Siehe [Charakterfarben und Roleplay-Werte](../characters/colors-and-stats.md).
+- **Wichtige Einstellungen**: **Add as Prompt Section** (standardmäßig an). Mit **Change outfits and forms from the story** unter **Wardrobe** (standardmäßig aus) kann der Agent bei einem Kleiderwechsel oder einer Verwandlung in der Geschichte das passende Outfit oder die passende Gestalt aus der Garderobe deiner Persona auswählen. Das entspricht dem Character Tracker für Charaktere (siehe [Wardrobe: Outfits und Verwandlungen](../characters/wardrobe.md)). Unter **Persona fields** (Persona-Felder) findest du Schalter für **Status**, **Status bars** (Statusleisten), **RPG pools** (RPG-Ressourcen), **Outfit** und **Custom fields** (benutzerdefinierte Felder). **Status** und **Status bars** sind standardmäßig an, die übrigen aus. Bei Statusleisten liest der Agent auch **Minimum**, **Bad end** (Schlechtes Ende) und **Tracking note** (Tracking-Notiz) jeder Leiste von der Karte der Persona. **RPG pools** verfolgt HP, MP und die übrigen Ressourcen aus den Roleplay-Werten deiner Persona in jedem Chat. Als Startwerte gelten die Werte der Persona. Ihre Attribute behalten die dort eingestellten Werte. **Outfit** ist eine kurze Zeile darüber, was deine Persona trägt, unabhängig von der Garderobe. Für **Custom fields** gibst du unter **Custom field names** (Namen benutzerdefinierter Felder) einen Namen pro Zeile ein. Ein Chat ohne Persona-Felder beginnt mit diesen Feldern und den **Tracker Custom Fields** (eigenen Tracker-Feldern) deiner Persona, und der Agent füllt sie aus. Schaltest du ein Feld aus, fehlt es in allen Chats im Prompt des Agenten, in den Trackern und im Tracker-Status, der an Prompts gesendet wird. Bereits gespeicherte Werte bleiben erhalten und erscheinen wieder, wenn du das Feld einschaltest. Siehe [Charakterfarben und Roleplay-Werte](../characters/colors-and-stats.md).
 
 ### Custom Tracker
 
@@ -265,7 +265,7 @@ Ergänzt eine Geschichte um verschachtelte Orte und räumliche Verknüpfungen. D
 
 ## Misc-Agenten
 
-Misc-Agenten liefern Extras wie Bilder, Musik, Publikumsreaktionen und Aktualisierungen von Karten. Zu dieser Gruppe gehören auch Funktionspakete wie Calls, Storyboard und 2D- und 3D-Avatare sowie die Chat-Spiele für Conversation (UNO bis Wordle), die **Bibliothek → Agenten** unter **Chat-Spiele** aufführt.
+Misc-Agenten liefern Extras wie Bilder, Musik, Publikumsreaktionen und Aktualisierungen von Karten. Zu dieser Gruppe gehören auch Funktionspakete wie Calls, Storyboard und 2D and 3D Avatars sowie die Chatspiele für Conversation (Last Card bis Five Letters), die **Bibliothek → Agenten** unter **Chat-Spiele** aufführt.
 
 ### Echo Chamber
 
@@ -384,13 +384,13 @@ Ergänzt Live-Audio- und -Videoanrufe mit Conversation-Charakteren: selbst gesta
 - **Einsatzbereich**: Conversation.
 - **Wichtige Einstellungen**: Öffne **Chat-Einstellungen → Agents → Calls**, um Anrufe einzuschalten und Sprachausgabe, Mikrofon, Klingeln und Videoverhalten festzulegen. Siehe [Audio- und Videoanrufe in Conversation](../conversation/calls.md). Installation und Entfernung erfordern einen Neustart.
 
-### UNO
+### Last Card
 
-Bringt einen regelgetreuen UNO-Tisch für dich und Conversation-Charaktere, mit Hausregeln und zwei bis zehn Mitspielenden.
+Bringt einen regelgetreuen Tisch für Last Card, ein Kartenspiel, bei dem du passende Farben und Zahlen ablegst, für dich und Conversation-Charaktere, mit Hausregeln und zwei bis zehn Mitspielenden.
 
 - **Integration**: Conversation-Spielepaket.
 - **Einsatzbereich**: Conversation.
-- **Wichtige Einstellungen**: Starte es über die Spieleauswahl oder mit `/uno` und wähle dann Mitspielende und Hausregeln. Installation und Entfernung erfordern einen Neustart.
+- **Wichtige Einstellungen**: Starte es über die Spieleauswahl oder mit `/lastcard` und wähle dann Mitspielende und Hausregeln. Installation und Entfernung erfordern einen Neustart.
 
 ### Chess
 
@@ -440,13 +440,13 @@ Ein Blackjack-Tisch gegen die Bank für Conversation-Charaktere.
 - **Einsatzbereich**: Conversation.
 - **Wichtige Einstellungen**: Starte mit `/blackjack` oder einem Charakter-Prompt. Aktiviere **Blackjack** unter **Chat-Einstellungen → Agenten → Befehle**, damit Charaktere selbst starten können. Installation braucht einen Neustart, Entfernen nicht.
 
-### Wordle
+### Five Letters
 
-Ein tägliches Wordle-Wortrennen mit Conversation-Charakteren.
+Bringt ein tägliches Wettraten um ein Wort mit fünf Buchstaben, gemeinsam mit Conversation-Charakteren.
 
 - **Integration**: Conversation-Spielepaket.
 - **Einsatzbereich**: Conversation.
-- **Wichtige Einstellungen**: Starte das heutige Spiel mit `/wordle`. Aktiviere **Wordle** unter **Chat-Einstellungen → Agenten → Befehle**, damit Charaktere selbst das Tagesspiel starten. Installation braucht einen Neustart, Entfernen nicht.
+- **Wichtige Einstellungen**: starte das heutige Spiel mit `/fiveletters` und aktiviere **Five Letters** unter **Chat-Einstellungen → Agenten → Befehle**, damit Charaktere das heutige Spiel selbst starten können. Die Installation braucht einen Neustart, das Entfernen nicht.
 
 ## Verwandte Anleitungen
 

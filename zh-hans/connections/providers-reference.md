@@ -72,7 +72,7 @@
 
 1. 服务连接 JSON 密钥（Google Cloud 给你的、指明某个服务连接的文件）。
 2. OAuth 访问 Token，例如 `gcloud auth print-access-token` 的输出。
-3. Vertex API 密钥。
+3. Vertex API 密钥。Google 不会为这类密钥列出它的模型，所以模型选择器显示的是 Marinara 自己的列表。
 
 根据 Marinara 代码里一条依照 Google 文档写的注释，**Gemini 4 Argon**、**Gemini 4 Carbon** 和 **Gemini 4 Neon** 只在 `global`、`us` 和 `eu` 这几个位置运行，不在 `us-central1` 这样的单个地区运行。要使用其中任何一个，把地址设为 `https://aiplatform.googleapis.com/v1/projects/YOUR_PROJECT_ID/locations/global`。用其他位置时，Google 会返回错误，Marinara 会把它显示出来。
 
@@ -158,6 +158,8 @@ GLM 5.4 仅在 GLM Coding Plan 提供。将 **地址** 设为 `https://api.z.ai/
 **AI Horde** 是志愿者在自己电脑运行模型的免费网络。其入口会用 AI Horde 地址创建 **OpenAI-compatible** 连接。
 
 **API 密钥** 初始为匿名密钥 `0000000000`，无需账号。匿名请求排队最久。`aihorde.net/register` 的免费密钥等待更短；分享电脑资源可赚 kudos（提高请求排队优先级的 Horde 积分）。
+
+没有 kudos 时，AI Horde 还会限制回复和提示词（Marinara 随你的消息一起发送的全部内容）的长度。网络繁忙时，上限会变得更小。这时 Marinara 会自动重新请求：要一条更短的回复；如果提示词太长，就去掉最早的消息。
 
 模型列表显示当前志愿者运行的模型，变化频繁。排队可能几秒或几分钟。超时可换模型，或提高服务器时限（见[超时](#timeouts)）。
 

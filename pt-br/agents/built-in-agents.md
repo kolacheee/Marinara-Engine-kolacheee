@@ -204,7 +204,7 @@ Acompanha as barras de status da persona (o personagem que você interpreta), co
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: Roleplay.
-- **Configurações principais**: **Add as Prompt Section** (ativado por padrão). **Change outfits and forms from the story** (mudar roupas e formas conforme a história, desativado por padrão em **Wardrobe**) troca a roupa ou forma da persona pela opção correspondente no guarda-roupa quando ela muda de roupa ou se transforma na história. Funciona como o Character Tracker para personagens (veja [Guarda-roupa: roupas e transformações](../characters/wardrobe.md)). **Persona fields** tem um botão liga/desliga para **Status**, **Status bars**, **RPG pools**, **Outfit** e **Custom fields**. **Status** e **Status bars** ficam ativados por padrão; os outros, desativados. **RPG pools** acompanha HP, MP e as outras reservas dos Status de Roleplay da persona em cada chat, começando pelos valores da persona; os atributos ficam como definidos nela. **Outfit** é uma linha curta sobre o que a persona veste, separada do guarda-roupa. **Custom fields** aceita um nome por linha em **Custom field names**; um chat sem campos de persona começa com esses, e o agente os preenche. Um campo que você desativa fica fora do prompt do agente, dos trackers e do estado dos trackers enviado aos prompts, em todos os chats. Os valores salvos antes são mantidos e voltam quando você ativa o campo novamente. Veja [Cores do personagem e Status de Roleplay](../characters/colors-and-stats.md).
+- **Configurações principais**: **Add as Prompt Section** (ativado por padrão). **Change outfits and forms from the story** (mudar roupas e formas conforme a história, desativado por padrão em **Wardrobe**) troca a roupa ou forma da persona pela opção correspondente no guarda-roupa quando ela muda de roupa ou se transforma na história. Funciona como o Character Tracker para personagens (veja [Guarda-roupa: roupas e transformações](../characters/wardrobe.md)). **Persona fields** (campos da persona) tem opções para **Status**, **Status bars** (barras de status), **RPG pools** (recursos de RPG), **Outfit** (roupa) e **Custom fields** (campos personalizados). **Status** e **Status bars** vêm ativados, e os demais desativados. Para as barras de status, o agente também lê **Minimum** (mínimo), **Bad end** (lado ruim) e **Tracking note** (nota de acompanhamento) de cada barra no card da persona. **RPG pools** acompanha HP, MP e os outros recursos do Status de Roleplay da persona em cada chat. Os recursos começam com os valores da persona, e os atributos ficam como foram definidos nela. **Outfit** é uma linha curta sobre o que a persona veste, separada do guarda-roupa. Para **Custom fields**, digite um nome por linha em **Custom field names** (nomes dos campos personalizados). Um chat sem campos da persona começa com esses nomes e com os **Tracker Custom Fields** (campos personalizados do tracker) da sua persona, e o agente preenche os campos. Um campo desativado fica de fora do prompt do agente, dos trackers e do estado dos trackers enviado aos prompts, em todos os chats. Os valores já salvos permanecem e voltam quando você reativa o campo. Veja [Cores do personagem e Status de Roleplay](../characters/colors-and-stats.md).
 
 ### Custom Tracker
 
@@ -265,7 +265,7 @@ Acrescenta à história locais aninhados e ligações espaciais. Você cria regi
 
 ## Misc agents
 
-Os agentes diversos acrescentam extras como imagens, música, reações da plateia e atualizações de cards. Esse grupo também inclui pacotes de recursos como Calls, Storyboard e 2D and 3D Avatars, além dos jogos de chat do Conversation (de UNO a Wordle), que **Biblioteca → Agentes** lista em **Jogos de chat**.
+Os agentes diversos acrescentam extras como imagens, música, reações da plateia e atualizações de cards. Este grupo também reúne pacotes de recursos como Calls, Storyboard e 2D and 3D Avatars, além dos jogos de chat do Conversation (de Last Card a Five Letters), que **Biblioteca → Agentes** lista em **Jogos de chat**.
 
 ### Echo Chamber
 
@@ -384,13 +384,13 @@ Acrescenta chamadas de áudio e de vídeo ao vivo com os personagens de Conversa
 - **Onde funciona**: Conversation.
 - **Configurações principais**: abra **Configurações do chat → Agents → Calls** para ativar as chamadas e escolher o comportamento da fala, do microfone, do toque e do vídeo. Veja [Chamadas de áudio e vídeo no Conversation](../conversation/calls.md). Instalar ou remover o pacote exige reiniciar.
 
-### UNO
+### Last Card
 
-Acrescenta uma mesa de UNO com as regras aplicadas automaticamente, para você e os personagens de Conversation, com regras da casa e de dois a dez jogadores.
+Acrescenta uma mesa com as regras aplicadas automaticamente para Last Card, um jogo de cartas de combinar cores e números, para você e os personagens de Conversation, com regras da casa e de dois a dez jogadores.
 
 - **Integração**: pacote de jogo do Conversation.
 - **Onde funciona**: Conversation.
-- **Configurações principais**: inicie pelo seletor de jogos ou com `/uno` e depois escolha os jogadores e as regras da casa. Instalar ou remover o pacote exige reiniciar.
+- **Configurações principais**: inicie pelo seletor de jogos ou com `/lastcard` e depois escolha os jogadores e as regras da casa. Instalar ou remover o pacote exige reiniciar.
 
 ### Chess
 
@@ -440,13 +440,13 @@ Mesa contra a casa para personagens Conversation.
 - **Onde funciona**: Conversation.
 - **Configurações principais**: inicie com `/blackjack` ou prompt de personagem. Ative **Blackjack** em **Configurações do chat → Agentes → Comandos** para iniciarem sozinhos. Instalar exige reinício, remover não.
 
-### Wordle
+### Five Letters
 
-Corrida diária de palavras Wordle com personagens Conversation.
+Acrescenta uma corrida diária para adivinhar uma palavra de cinco letras com os personagens de Conversation.
 
 - **Integração**: pacote de jogo do Conversation.
 - **Onde funciona**: Conversation.
-- **Configurações principais**: inicie hoje com `/wordle`. Ative **Wordle** em **Configurações do chat → Agentes → Comandos** para iniciarem sozinhos. Instalar exige reinício, remover não.
+- **Configurações principais**: comece o jogo de hoje com `/fiveletters` e ative **Five Letters** em **Configurações do chat → Agentes → Comandos** para que os personagens possam começar o jogo de hoje sozinhos. Instalar exige reiniciar, remover não.
 
 ## Guias relacionados
 

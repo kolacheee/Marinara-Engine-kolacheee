@@ -127,6 +127,8 @@ Jeśli uruchamiasz model na tym komputerze, wyłącz **Hardware acceleration**, 
 
 Jeśli w twoim systemie Linux nie widać ikony, uruchom aplikację jeszcze raz, a okno wróci. Żeby zakończyć jej pracę, naciśnij <kbd>Ctrl</kbd>+<kbd>Q</kbd>.
 
+Żeby zmienić ikonę aplikacji, użyj opcji [**Ikona aplikacji**](../appearance/appearance-settings.md#app-icon) w **Ustawienia → Wygląd → Motyw**. Ikona na pasku menu systemu macOS się nie zmienia.
+
 Menu i własne komunikaty aplikacji są w języku wybranym w **Settings → General → App behavior → Language** (ustawienia, ogólne, zachowanie aplikacji, język).
 
 <a id="update-the-app"></a>

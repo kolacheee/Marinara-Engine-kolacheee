@@ -702,13 +702,13 @@ A Engine, na versão leve, vem com o registro de agentes em tempo de execução 
 | `story-writer` | feature | Adiciona ao Home Story Writer, um espaço para escrever livros em conjunto |
 | `gacha-forge` | feature | Adiciona à Home um modo de jogo gacha |
 | `blackjack` | feature | Adiciona a mesa de Blackjack de Conversation |
-| `uno`                    | feature         | Acrescenta a mesa de UNO ao Conversation                                |
+| `uno`                    | feature         | Acrescenta a mesa de Last Card ao Conversation                          |
 | `chess`                  | feature         | Acrescenta o tabuleiro de Chess ao Conversation                             |
 | `poker`                  | feature         | Acrescenta a mesa de Texas Hold'em ao Conversation                         |
 | `eightball`              | feature         | Acrescenta a mesa de 8-Ball Pool ao Conversation                         |
 | `tic-tac-toe`            | feature         | Acrescenta o tabuleiro de Tic-Tac-Toe ao Conversation                     |
 | `rock-paper-scissors`    | feature         | Acrescenta as partidas de Rock-Paper-Scissors ao Conversation                     |
-| `wordle` | feature | Adiciona a corrida diária de Wordle de Conversation |
+| `wordle` | feature | Acrescenta a corrida diária de Five Letters ao Conversation |
 
 ### Tipos de resultado dos agentes
 

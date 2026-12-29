@@ -77,16 +77,65 @@ Zakładka **Stats** persony ma dwa osobne bloki, każdy z własnym przełącznik
 - **Paski stanu persony**, włączane przełącznikiem **Włącz statystyki persony**, śledzą potrzeby fizyczne i psychiczne. Paski startowe to Satiety, Energy, Hygiene i Mood, każdy na poziomie 100 ze 100. W sekcji **Paski stanu** każdy pasek ma kolor, ikonę, nazwę i wartość maksymalną. Kliknij **Dodaj**, aby dodać pasek, a X, aby go usunąć.
 - **Włącz statystyki Roleplay** działa tak samo jak w karcie postaci. Daje personie sekcję **Pools** (na starcie HP i MP na poziomie 100 ze 100) oraz sekcję **Attributes** (na starcie STR, DEX, CON, INT, WIS i CHA o wartości 10).
 
+<a id="say-what-a-status-bar-means"></a>
+
+#### Określanie, co oznacza pasek stanu
+
+Kliknij strzałkę na końcu paska stanu (**Więcej opcji**), żeby ustawić, jak ma działać. Każda opcja jest nieobowiązkowa. Pasek, którego nie zmienisz, ma zakres od 0 do swojego maksimum, a zła jest niska wartość.
+
+| Opcja | Co robi |
+| --- | --- |
+| **Minimum** (minimum) | Najniższa wartość paska. Może być mniejsza niż 0. Zostaw pole puste, jeśli ma to być 0. |
+| **Bad end** (zły koniec) | **Low is bad** (nisko znaczy źle) pasuje do paska takiego jak energia. **High is bad** (wysoko znaczy źle) pasuje do paska takiego jak zmęczenie. **Neither** (żaden) pasuje do paska, w którym dobry jest środek, na przykład do temperatury ciała. Ta opcja decyduje, kiedy okrągły wskaźnik pokazuje kolor ostrzegawczy, a agent **Persona Stats** ją odczytuje. |
+| **Tracking note** (notatka do śledzenia) | Mówi agentowi **Persona Stats**, co oznaczają końce paska i jak szybko pasek się zmienia. Mieści do 2000 znaków. Czyta ją tylko ten agent, a nie model, który pisze historię. |
+| **Ranges** (zakresy) | Nazwy części paska, na przykład Wypoczęta, Zmęczona i Wyczerpana. Pasek mieści ich do 20. |
+
+Aby dodać zakres:
+
+1. W sekcji **Ranges** kliknij **Add range** (dodanie zakresu).
+2. Ustaw **From** (od) i **To** (do). Obie wartości należą do zakresu.
+3. Wpisz **Label** (etykieta). Widać ją obok paska, dopóki wartość jest w tym zakresie.
+4. Opcjonalnie: w polu **Effect in the story (macros work)** (wpływ na historię) napisz, co ten stan robi z twoją personą, na przykład `Sluggish; yawns and tires more easily.`
+5. Opcjonalnie: kliknij **Add a color** (dodanie koloru). Pasek ma ten kolor, dopóki wartość jest w zakresie.
+6. Zapisz personę.
+
+Etykieta i wpływ bieżącego zakresu trafiają do promptu historii, obok wartości paska. Zakresy bez wpływu oraz te, w których wartości nie ma, niczego do promptu nie dodają. [Makra](../prompts/macros.md) we wpływie są wypełniane na nowo dla każdej odpowiedzi, więc `{{random::stumbles::yawns}}` za każdym razem może wybrać inne słowo.
+
+- Gdy dwa zakresy się pokrywają, liczy się pierwszy z listy.
+- Gdy wartość wypada między dwoma zakresami, na przykład 49,5 między 0-49 a 50-79, liczy się niższy zakres.
+
+Te opcje zostają na karcie persony. Zmiana działa od razu w każdym czacie z tą personą.
+
+Jeśli etykiety zakresu nie widać, sprawdź, czy pasek w czacie ma taką samą nazwę jak pasek na karcie.
+
 #### Kopiowanie i wklejanie pasków stanu jako JSON
 
 JSON to tekstowy format danych. Pozwala skopiować cały zestaw pasków stanu do innej persony albo wkleić zestaw z poradnika.
 
 1. Na zakładce **Statystyki** persony włącz **Włącz statystyki persony**.
-2. Obok **Paski stanu** kliknij **JSON**. Paski pojawią się jako lista, każdy z polami `name`, `value`, `max` i `color`. Pole `value` to początkowa wartość paska w nowym czacie.
+2. Obok **Paski stanu** kliknij **JSON**. Paski pojawią się jako lista, każdy z polami `name`, `value`, `max` i `color`. Pole `value` to początkowa wartość paska w nowym czacie. Pasek z [dodatkowymi opcjami](#say-what-a-status-bar-means) ma też `min`, `direction` (`low_bad`, `high_bad` lub `neutral`), `trackingNote` albo `ranges`. Zakres ma `min`, `max` i `label`, a może mieć też `color` i `effect`.
 3. Skopiuj tekst albo zastąp go wybraną listą.
 4. Kliknij **Zapisz** w nagłówku.
 
-Jeśli tekst nie jest prawidłowym JSON albo w pasku brakuje którejś z tych wartości lub `max` jest mniejsze niż 1, nad polem pojawia się błąd, a paski pozostają bez zmian, dopóki go nie poprawisz. Żeby znów zobaczyć paski jako wiersze, kliknij **Pola**.
+Jeśli tekst nie jest poprawnym kodem JSON, pasek nie ma `name`, `value`, `max` lub `color` albo nie da się użyć którejś z jego pozostałych wartości, błąd nad polem tekstowym mówi, co poprawić. Paski zostają bez zmian, dopóki tego nie poprawisz. Żeby znów zobaczyć paski jako wiersze, kliknij **Fields** (pola).
+
+<a id="tracker-custom-fields"></a>
+
+### Własne pola trackera
+
+**Własne pola trackera** to pola tekstowe, które trackery na bieżąco aktualizują, na przykład obrażenia albo reputacja. Każde ma nazwę i wartość początkową. Mają je postacie i persony, a działają także przy wyłączonych przełącznikach statystyk.
+
+- Pola postaci są kopiowane do każdego nowego czatu Roleplay z tą postacią. Aktualizuje je agent **Character Tracker**.
+- Pola persony wymagają włączenia **Custom fields** (pola niestandardowe) w **Persona fields** (pola persony) agenta **Persona Stats**. Czat, który nie ma jeszcze pól persony, zaczyna od nazw z ustawień agenta i od pól persony. Gdy ta sama nazwa jest w obu miejscach, używana jest wartość początkowa z persony.
+
+Żeby dodać pole do persony:
+
+1. W sekcji **Statystyki Roleplay** persony znajdź **Własne pola trackera** i kliknij **Dodaj**.
+2. Wpisz **Field name** (nazwę pola) i **Initial value** (wartość początkową).
+3. Opcjonalnie: w polu poniżej napisz, jak agent ma śledzić to pole, na przykład kiedy je zmieniać. Tę notatkę czyta tylko agent Persona Stats.
+4. Kliknij **Zapisz** w nagłówku.
+
+Czat, który ma już pola persony, zachowuje własną listę, gdy zmienisz kartę albo przełączysz się na inną personę. Aby dodać do niej nowe pola, użyj [Sync from card](../roleplay/hud-and-trackers.md#bring-card-changes-into-a-chat).
 
 <a id="mrpg-picks-on-a-card"></a>
 
@@ -151,13 +200,14 @@ Zakładka **Stats** ustawia stan początkowy czatu. Agenci aktualizują tylko wa
 | **Pools** postaci, takie jak HP | Agent **Character Tracker**, na podstawie walki, leczenia i wydarzeń fabularnych. Nie śledzi persony gracza. |
 | **Paski stanu persony** | Agent **Persona Stats**, po każdej wiadomości. |
 | **Pule** persony, takie jak HP | Agent **Persona Stats**, gdy w jego sekcji **Pola persony** włączona jest opcja **Pule RPG**. Każdy czat zaczyna od wartości zapisanych tutaj. |
+| **Własne pola trackera** | W przypadku postaci agent **Character Tracker**. W przypadku twojej persony agent **Persona Stats**, gdy w **Persona fields** włączone jest **Custom fields**. |
 | **Roleplay Stats** (Statystyki Roleplay), takie jak STR i DEX | Żaden agent. Są wysyłane razem z kartą na potrzeby walki i trybu Game Mode oraz opcjonalnych rzutów w trybie Roleplay lub Game Mode. |
 
 Jeśli nie włączysz odpowiedniego agenta, wartości należące do trackerów pozostają na ustawionych przez ciebie wartościach domyślnych. Sama zakładka **Stats** niczego nie aktualizuje w trakcie gry. Sposób włączania tych agentów opisuje przewodnik [Agenci do pobrania: przegląd pakietów](../agents/built-in-agents.md).
 
 ## Jak statystyki wyglądają na pasku HUD
 
-Włączone statystyki pojawiają się w trakcie czatu na pasku HUD. Pasek HUD to niewielki panel z bieżącymi wartościami. Paski są wyświetlane jako gradienty z kolorami przypisanymi do poziomów. Jak przenieść albo ukryć pasek HUD, opisuje przewodnik [Pasek HUD i trackery](../roleplay/hud-and-trackers.md).
+Włączone statystyki pojawiają się w trakcie czatu na pasku HUD. Pasek HUD to niewielki panel z bieżącymi wartościami. Paski są wyświetlane jako gradienty z kolorami przypisanymi do poziomów. Pasek stanu pokazuje też etykietę bieżącego [zakresu](#say-what-a-status-bar-means), a jeśli jego minimum nie wynosi 0, także oba końce. Jak przenieść albo ukryć pasek HUD, opisuje przewodnik [Pasek HUD i trackery](../roleplay/hud-and-trackers.md).
 
 ## Powiązane przewodniki
 

@@ -46,6 +46,25 @@ Dans la disposition classique, ces sections se trouvent dans l'onglet **Appearan
 
 **Couleur d'accentuation** accepte une couleur unie ou un dégradé, un fondu progressif entre deux couleurs ou plus. Clique sur **Rétablir la valeur par défaut** pour revenir à la valeur par défaut. L'arrière-plan de l'application suit le mode sombre ou clair, et un thème personnalisé peut définir le sien. Un seul des réglages **Pulsation de l'accent** et **Mode RGB** peut être activé à la fois.
 
+### App icon
+
+L'application de bureau et les applications pour téléphone peuvent afficher une autre icône. Ce réglage n'existe pas dans un navigateur, ni dans l'APK Termux.
+
+1. Ouvre **Paramètres → Apparence → Thème**.
+2. Sous **App icon** (icône de l'application), choisis l'une des sept icônes.
+
+Pour revenir à l'icône habituelle, choisis **Default** (par défaut).
+
+| Application | Ce qui affiche ton icône |
+| --- | --- |
+| Android | L'écran d'accueil et la liste des applications, quelques secondes après que tu as quitté l'application. |
+| iPhone et iPad | L'écran d'accueil, tout de suite. Le système affiche un message à ce sujet. |
+| Windows | La fenêtre, la barre des tâches et la zone de notification. Les raccourcis gardent l'icône par défaut. |
+| macOS | Le Dock, tant que l'application est ouverte. |
+| Linux | La fenêtre et la zone de notification. Le dock et le menu des applications peuvent garder l'icône par défaut. |
+
+L'application garde ce choix sur l'appareil où tu l'as fait. Il n'est ni dans tes sauvegardes ni dans ton profil, et tes autres appareils gardent leur propre icône. Une mise à jour de l'application ne le change pas.
+
 ## Polices et taille du texte
 
 - **Font** (police) choisit la police de l'application. Voir [Polices personnalisées et Google Fonts](fonts.md).

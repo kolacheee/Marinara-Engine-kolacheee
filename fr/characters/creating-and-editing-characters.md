@@ -211,7 +211,7 @@ Avant de commencer : ajoute une connexion de génération d'images. Le bouton d'
 1. Survole la vignette de l'avatar et clique sur le bouton baguette. La fenêtre **Generate Character avatar** (générer l'avatar du personnage) s'ouvre.
 2. Choisis une connexion dans **Image Generation Connection** (connexion de génération d'images).
 3. Vérifie ou modifie le **Prompt de l'avatar**. Il part des **Tags d'image** de **Apparence** quand **Utiliser pour les prompts d'image** est coché et qu'ils sont remplis. Sinon, il utilise **Apparence**, puis **Description**, puis **Personnalité**, le premier champ qui contient du texte.
-4. Si la fiche a déjà un avatar, tu peux cocher **Use current avatar as a reference** (utiliser l'avatar actuel comme référence).
+4. Si la fiche a déjà un avatar, tu peux cocher **Use current avatar as a reference** (utiliser l'avatar actuel comme référence). Si elle a une [fiche de personnage](sprites.md#character-sheet), tu peux cocher **Utiliser la fiche de personnage comme référence** et laisser le prompt vide.
 5. Clique sur **Generate** (générer). Pour un nouvel essai, clique sur **Regenerate** (régénérer).
 6. Quand le résultat te convient, clique sur **Use Avatar** (utiliser l'avatar).
 

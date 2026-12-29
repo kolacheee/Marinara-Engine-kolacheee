@@ -232,6 +232,7 @@ Marinara 为通知播放内置提示音。想使用你自己的声音：
 | 部分 | 包含的内容 | 更多内容 |
 | --- | --- | --- |
 | **Updates** | **发行通道**、**检查更新** 和 **刷新应用** | [升级 Marinara Engine](../UPGRADING.md) |
+| **此应用中的 Engine** | 手机应用打开哪个 Engine：手机上的，还是其他设备上的。仅限手机应用。 | [Android 应用](../installation/android-app.md#switch-between-your-phone-and-another-device)、[iPhone 和 iPad 应用](../installation/iphone-app.md#switch-between-your-iphone-and-another-device) |
 | **Server** | **重启服务器** | |
 | **超时与重试** | 后端响应缓慢时的等待时长，以及 **Retry failed provider calls**(重试失败的服务商调用) | [服务器配置参考](../CONFIGURATION.md) |
 | **自定义请求参数** | 用于服务商专有请求字段的可复用控件 | [生成参数](../prompts/generation-parameters.md) |

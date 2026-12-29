@@ -25,14 +25,14 @@ El `.zip` contiene:
 
 - tus datos de texto guardados (personajes, chats, lorebooks, presets, conexiones, ajustes);
 - tus archivos subidos y generados, como avatares, sprites, fondos, imágenes de la galería, fuentes, emoji y stickers personalizados, y tu sonido de notificación personalizado;
-- el archivo `.encryption-key`, cuando existe;
+- el archivo `.encryption-key`, cuando existe. La app para iPhone y iPad no tiene ninguno (consulta [Conserva el archivo de la clave de cifrado](where-data-is-stored.md#keep-the-encryption-key-file));
 - una nota `RESTORE.txt` sobre cómo restaurar los archivos a mano (consulta [Restaurar a mano](#restore-by-hand)).
 
 Para ver los nombres de las carpetas, consulta [Dónde guarda Marinara tus datos](where-data-is-stored.md).
 
 > **Advertencia:** una copia de seguridad contiene tus API keys (claves de API) guardadas y el archivo `.encryption-key` que las desbloquea. No la compartas nunca. Guárdala en un lugar privado.
 
-En Android no puedes acceder a la carpeta de datos de la app, así que **Descargar copia de seguridad** es la forma de sacar una copia del dispositivo.
+En Android, iPhone y iPad no puedes acceder a la carpeta de datos de la app, así que **Descargar copia de seguridad** es la forma de sacar una copia del dispositivo.
 
 Si no funcionó: si ves "Backup preparation timed out after one hour.", inténtalo de nuevo. Si otro dispositivo no puede descargar, revisa el secreto de administrador (consulta arriba).
 
@@ -173,7 +173,7 @@ Usa esto solo si no puedes usar **Importar perfil**. El `.zip` tiene una carpeta
 3. Copia las carpetas y el archivo `.encryption-key` de la carpeta descomprimida a tu carpeta de datos. Consulta [Dónde guarda Marinara tus datos](where-data-is-stored.md).
 4. Inicia Marinara.
 
-Mantén el archivo `.encryption-key` en la carpeta `storage`, o no se podrán leer las API keys guardadas.
+Mantén el archivo `.encryption-key` en la carpeta `storage`, o no se podrán leer las API keys guardadas. Una copia de seguridad de la app para iPhone o iPad no tiene ese archivo, así que vuelve a escribir tus API keys.
 
 La lista **Existing backups** de **Copias de seguridad y restauración** normalmente está vacía. No la necesitas.
 

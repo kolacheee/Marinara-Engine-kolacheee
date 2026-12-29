@@ -18,6 +18,10 @@ Ze starszą wersją aplikacja nadal może otworzyć aplikację Marinara na innym
 1. Na telefonie dotknij [Pobierz aplikację na system Android](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android-app.apk). Plik nazywa się `marinara-engine-android-app.apk`. APK to plik instalacyjny aplikacji na system Android.
 2. Otwórz pobrany plik i pozwól systemowi Android zainstalować aplikację.
 3. Otwórz **Marinara Engine**.
+4. Pod pytaniem **Are you 18 or older?** (Czy masz ukończone 18 lat?) dotknij **Yes** (tak). **No** (nie) zamyka aplikację.
+5. Przeczytaj najważniejsze punkty warunków użytkowania i dotknij **Accept** (akceptuję).
+
+Aplikacja pyta o wiek raz. Jeśli warunki się później zmienią, może pokazać je jeszcze raz.
 
 > **Uwaga:** `marinara-engine-android.apk`, bez `-app` w nazwie, to plik APK dla środowiska Termux. Jest to wcześniejszy sposób korzystania z aplikacji Marinara w systemie Android i osobna aplikacja. Zobacz [przewodnik dla środowiska Termux](android-termux.md).
 
@@ -54,6 +58,8 @@ Zanim zaczniesz, upewnij się, że drugie urządzenie wpuszcza twój telefon i m
 
 Po dotknięciu **Scan** aplikacja prosi o dostęp do aparatu. W systemie Android 17 i nowszych Android za pierwszym razem pyta też o uprawnienie **Nearby devices** (urządzenia w pobliżu). Zezwól na nie, bo bez niego aplikacja nie ma dostępu do twojej sieci.
 
+<a id="switch-between-your-phone-and-another-device"></a>
+
 ### Przełączanie między telefonem a innym urządzeniem
 
 Aplikacja otwiera ostatnio używaną aplikację Marinara: Żeby to zmienić, przejdź do **Ustawienia → Zaawansowane → Engine w tej aplikacji**. Dotknij **Connect to another device** (połączenie z innym urządzeniem), gdy Marinara działa na telefonie, albo **Switch Engine** (zmiana urządzenia), gdy działa na innym urządzeniu. Możesz też przytrzymać ikonę aplikacji i dotknąć **Change server** (zmiana serwera).
@@ -81,6 +87,10 @@ Gdy Marinara działa na samym telefonie, w **Settings → Advanced → Backgroun
 
 Gdy Marinara działa na samym telefonie, pyta raz o każdą usługę AI, zanim twoje czaty tam trafią. Pytanie brzmi **Send your chats to …?** (wysłać twoje czaty do …?) z nazwą usługi. Dotknij **Allow** (zezwól), jeśli się zgadzasz. Jeśli dotkniesz **Not now** (nie teraz), nic nie zostanie tam wysłane. Aby zmienić odpowiedź, otwórz **Connections** (Połączenia), dotknij **⋯** przy koncie, wybierz **Edit account** (edycja konta) i zajrzyj do sekcji **What this phone sends** (co wysyła ten telefon). Pytanie nie pojawia się przy modelu na twoim telefonie ani w sieci domowej. To samo pytanie pojawia się, gdy pierwszy raz tłumaczysz wiadomość przez Google Translate lub DeepL. Tę odpowiedź zmienisz w **Chat Settings** (ustawienia czatu), w sekcji **Translation** (tłumaczenie).
 
+### Zmiana ikony aplikacji
+
+Otwórz **Ustawienia → Wygląd → Motyw** i wybierz ikonę w sekcji **Ikona aplikacji**. Ekran główny pokaże ją kilka sekund po wyjściu z aplikacji. Zmiana zamyka aplikację, więc przy następnym otwarciu uruchomi się ona od nowa. Zobacz [App icon](../appearance/appearance-settings.md#app-icon).
+
 <a id="leave-the-app-during-a-reply"></a>
 
 ### Wychodzenie z aplikacji w trakcie odpowiedzi
@@ -102,6 +112,8 @@ Nie zamykaj aplikacji przesunięciem na liście ostatnich aplikacji i nie dotyka
 ## Aktualizacja aplikacji
 
 Aplikacja nie szuka nowych wersji sama. Swoją wersję sprawdzisz w **Settings → Advanced → App version** (ustawienia, zaawansowane, wersja aplikacji).
+
+Jeśli aplikacja została zainstalowana z Google Play, aktualizuje ją Google Play. Jeśli została zainstalowana z pliku z serwisu GitHub:
 
 1. Jeszcze raz dotknij [Pobierz aplikację na system Android](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android-app.apk). Ten link zawsze prowadzi do najnowszego wydania.
 2. Otwórz pobrany plik i pozwól systemowi Android zainstalować go na obecnej aplikacji.
@@ -173,6 +185,24 @@ Plik może pochodzić od kogoś innego, więc każdy import wyłącza poniższe 
 - Powiązanie gałęzi z czatem, z którego powstała. Same gałęzie są na miejscu, ze swoimi nazwami.
 - Zainstalowani agenci. Większość ich danych jest importowana i znów je zobaczysz, gdy zainstalujesz agenta. Dane agenta Slurp nie są importowane.
 - Pobrane modele, starsze kopie zapasowe i logi.
+
+<a id="report-a-problem"></a>
+
+## Zgłaszanie problemu
+
+Aplikacja ma formularz do zgłaszania błędów. Nie potrzebujesz do niego konta w serwisie GitHub ani Discord.
+
+1. Otwórz **Settings** (Ustawienia) i dotknij **Report a problem** (zgłoszenie problemu) na samym dole. Na ekranie głównym ten formularz jest też w skrótach, obok **FAQ**.
+2. Wybierz rodzaj problemu i napisz, co się stało. Nie podawaj haseł, kluczy ani danych osobowych. Obrazów nie można wysłać, więc opisz, co na nich widać.
+3. Po wybraniu **Offensive AI reply** (obraźliwa odpowiedź AI) możesz też wkleić tę odpowiedź. Aplikacja wpisuje usługę AI i model otwartego czatu.
+4. Dotknij **Check before sending** (sprawdzenie przed wysłaniem). Aplikacja pokazuje wszystko, co zawiera zgłoszenie. Żeby coś zmienić lub usunąć, dotknij **Go back** (powrót).
+5. Dotknij **Send** (wysłanie).
+
+Jeśli się nie udało, aplikacja podaje powód i zachowuje wpisany tekst. Dotknij **Try again** (ponowna próba).
+
+Zgłoszenie trafia do zespołu aplikacji Marinara na Discordzie i jest usuwane po 90 dniach. Nikt nie może na nie odpowiedzieć, bo nie zawiera danych kontaktowych. Jeśli chcesz dostać odpowiedź, napisz na adres marinara_spaghetti@proton.me.
+
+Tak jak przy każdej otwieranej stronie internetowej, żądanie pokazuje też twój adres internetowy. Gdy aplikacja jest połączona z innym urządzeniem, widać też adres aplikacji Marinara na tym urządzeniu.
 
 ## Powiązane przewodniki
 

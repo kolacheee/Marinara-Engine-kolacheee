@@ -46,6 +46,25 @@ Im klassischen Layout liegen diese Abschnitte im Tab **Appearance** hinter vier 
 
 **Akzentfarbe** akzeptiert eine einfarbige Angabe oder einen Farbverlauf, also einen weichen Übergang zwischen zwei oder mehr Farben. Klick auf **Auf Standard zurücksetzen**, um zum Standard zurückzukehren. Der App-Hintergrund richtet sich nach dem dunklen oder hellen Modus; ein eigenes Theme kann ihn selbst festlegen. Es kann immer nur eine der Optionen **Akzentpuls** und **RGB-Modus** an sein.
 
+### App icon
+
+Die Desktop-App und die Handy-Apps können ein anderes Symbol zeigen. Im Browser gibt es diese Einstellung nicht, in der Termux-APK auch nicht.
+
+1. Öffne **Einstellungen → Erscheinungsbild → Theme**.
+2. Wähl unter **App icon** (App-Symbol) eines der sieben Symbole.
+
+Um zum üblichen Symbol zurückzukehren, wähl **Default** (Standard).
+
+| App | Wo dein Symbol erscheint |
+| --- | --- |
+| Android | Auf dem Startbildschirm und in der App-Liste, ein paar Sekunden nachdem du die App verlassen hast. |
+| iPhone und iPad | Auf dem Home-Bildschirm, sofort. Das System zeigt dazu eine Meldung. |
+| Windows | Im Fenster, in der Taskleiste und im Infobereich. Verknüpfungen behalten das Standardsymbol. |
+| macOS | Im Dock, solange die App geöffnet ist. |
+| Linux | Im Fenster und im Infobereich. Dock und Anwendungsmenü behalten eventuell das Standardsymbol. |
+
+Die App merkt sich diese Auswahl auf dem Gerät, auf dem du sie getroffen hast. Sie steckt weder in deinen Backups noch in deinem Profil, und deine anderen Geräte behalten ihr eigenes Symbol. Ein Update der App ändert daran nichts.
+
 ## Schriftarten & Textgröße
 
 - **Font** (Schrift) legt die App-Schriftart fest. Siehe [Eigene Schriftarten und Google Fonts](fonts.md).

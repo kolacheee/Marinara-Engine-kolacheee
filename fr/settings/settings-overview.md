@@ -230,6 +230,7 @@ Voir [Raccourcis clavier et gestes tactiles](../home/shortcuts-and-gestures.md) 
 | Section | Ce qu'elle contient | Pour en savoir plus |
 | --- | --- | --- |
 | **Updates** | **Canal de publication**, **Rechercher des mises à jour** et **Actualiser l'application** | [Mettre à jour Marinara Engine](../UPGRADING.md) |
+| **Engine de cette app** | L'Engine qu'ouvre l'application mobile : celui du téléphone ou celui d'un autre appareil. Uniquement dans les applications mobiles. | [Application Android](../installation/android-app.md#switch-between-your-phone-and-another-device), [Application pour iPhone et iPad](../installation/iphone-app.md#switch-between-your-iphone-and-another-device) |
 | **Server** | **Redémarrer le serveur** | |
 | **Délais et nouvelles tentatives** | Le délai d'attente pour les backends lents, et **Retry failed provider calls** | [Référence de configuration du serveur](../CONFIGURATION.md) |
 | **Paramètres de requête personnalisés** | Des contrôles réutilisables pour les champs de requête propres aux fournisseurs | [Paramètres de génération](../prompts/generation-parameters.md) |

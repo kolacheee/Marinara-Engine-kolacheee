@@ -115,8 +115,8 @@ Zanim zaczniesz: dodaj połączenie do generowania obrazów. Do animowanych spri
 1. Otwórz **Dodaj sprite'y** i kliknij **Wygeneruj sprite**. W edytorze persony ten przycisk jest w sekcji **Dodaj sprite**. Otwiera się okno **Generate Sprites**.
 2. Na górze wybierz źródło: **Expressions (Portrait)** albo **Full-body**.
 3. Wybierz połączenie w polu **Image Generation Connection** (połączenie do generowania obrazów).
-4. Opcjonalnie dodaj maksymalnie cztery **Obrazy referencyjne** (Obrazy referencyjne) albo zaznacz pole wyboru, żeby użyć bieżącego awatara lub arkusza postaci jako referencji. Gdy postać ma już sprite'y, opcja **Use a saved sprite as a reference image** (Użyj zapisanego sprite'a jako obrazu referencyjnego) jest włączona: do żądania dołączana jest jej twarz w spoczynku (neutralna, jeśli taka istnieje), żeby nowe sprite'y wyglądały podobnie do tych, które już masz.
-5. Sprawdź **Opis wyglądu**. Na początku zawiera ten sam wygląd, którego używa generator awatara: wygląd do obrazów, gdy jest włączony, a w przeciwnym razie wygląd lub opis z karty. To pole jest wymagane.
+4. Opcjonalnie dodaj **Obrazy referencyjne** albo zaznacz pole, żeby użyć obecnego awatara lub [arkusza postaci](#character-sheet) jako referencji. Wysyłane są maksymalnie cztery obrazy, a każde zaznaczone pole liczy się jako jeden. Gdy postać ma już sprite'y, opcja **Use a saved sprite as a reference image** (Użyj zapisanego sprite'a jako obrazu referencyjnego) jest włączona: do żądania dołączana jest jej twarz w spoczynku (neutralna, jeśli taka istnieje), żeby nowe sprite'y wyglądały podobnie do tych, które już masz.
+5. Sprawdź **Opis wyglądu**. Na początku zawiera ten sam wygląd, którego używa generator awatara: wygląd do obrazów, gdy jest włączony, a w przeciwnym razie wygląd lub opis z karty. To pole jest wymagane, chyba że zaznaczono **Use the character sheet as a reference** (użycie arkusza postaci jako referencji).
 6. Opcjonalnie włącz **Transparent sprite background** (Przezroczyste tło sprite'a). Marinara robi tło przezroczyste. Model, który rysuje obrazy z przezroczystym tłem, dostaje takie żądanie, a jego krawędzie pozostają dokładnie takie, jak je narysowano. Każdy inny model rysuje jednolite tło zielone, magentowe albo cyjanowe, które różni się od kolorów z pola **Opis wyglądu** (Opis wyglądu), a Marinara je usuwa. Wiersz pod polem wyboru mówi, który sposób zostanie użyty. To, które modele rysują obrazy z przezroczystym tłem, ustawia się w połączeniu: zobacz [Przezroczyste tła](../media/image-providers.md#transparent-backgrounds).
 7. Ustaw **Liczba ekspresji** (liczba wyrazów twarzy) albo, przy całych sylwetkach, **Liczba póz** (liczba póz) i wybierz, które wyrazy twarzy albo pozy mają powstać.
 8. Opcjonalnie, dla wyrazów twarzy: zaznacz **Oznacz twarze, które nie pasują do przypisanej miny**. [Model decyzyjny odczytujący obrazy](../connections/decision-models.md#features-that-look-at-pictures) ogląda każdą twarz po narysowaniu i oznacza te, które mogą nie oddawać przypisanego wyrazu twarzy, etykietą **Sprawdź**, żeby można było je odznaczyć lub narysować ponownie. Każda twarz zajmuje chwilę. Bez takiego modelu pole jest wyszarzone.
@@ -178,7 +178,14 @@ Kliknij **Select**, żeby pokazać pola wyboru i **Select all sprites** (zaznacz
 
 ### Character Sheet
 
-**Arkusz postaci** znajduje się u góry zakładki **Obrazy**, nad sprite'ami, i otwiera się przyciskiem **Zarządzaj**. Tam utworzysz albo wgrasz arkusz. Włącz **Use as reference image** (użycie jako obrazu referencyjnego), żeby arkusz miał pierwszeństwo przy odwzorowaniu wyglądu postaci.
+**Arkusz postaci** znajduje się na górze karty **Obrazy**, nad sprite'ami. To obraz, który pokazuje modelom obrazów, jak wygląda postać, często z kilku stron. Kliknij **Manage** (zarządzanie), żeby utworzyć, wgrać lub wybrać arkusz.
+
+**Użyj jako referencji do ilustracji**, przełącznik widoczny po kliknięciu **Zarządzaj**, wysyła arkusz zamiast awatara na obrazach od agenta [Illustrator](../media/illustrator-agent.md), w [selfie](../conversation/selfies.md) i w klipach. Agent Illustrator i selfie wysyłają go nawet wtedy, gdy opcja **Wysyłaj referencje awatarów** jest wyłączona. Klipy stosują się do tego ustawienia. Usługa obrazów musi przyjmować obrazy referencyjne, a niektóre pobierają opłatę za każdy z nich: NovelAI pobiera Anlas.
+
+Gdy generujesz awatar, obraz stroju, naklejki, emoji lub sprite'y, możesz je narysować na podstawie arkusza: kliknij go w sekcji **Obrazy referencyjne** albo zaznacz **Użyj arkusza postaci jako referencji** w generatorze sprite'ów. Opis może wtedy zostać pusty. Gdy opcja **Użyj jako referencji do ilustracji** jest włączona, arkusz jest wybrany od początku zamiast awatara. Możesz użyć obu.
+
+Jeśli połączenie nie przyjmuje obrazów referencyjnych, wybierz inne połączenie albo napisz opis.
+
 
 ## Eksportowanie sprite'ów
 

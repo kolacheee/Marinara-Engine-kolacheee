@@ -702,13 +702,13 @@ Personal Extensions(个人扩展) 是存在服务器上、按精确哈希审批�
 | `story-writer` | feature | 在 Home 添加共同创作书籍的工作区 Story Writer |
 | `gacha-forge` | feature | 在 Home 中添加扭蛋游戏模式 |
 | `blackjack` | feature | 添加 Conversation 的 Blackjack 牌桌 |
-| `uno` | feature | 添加 Conversation 的 UNO 牌桌 |
+| `uno` | feature | 添加 Conversation 的 Last Card 牌桌 |
 | `chess` | feature | 添加 Conversation 的国际象棋棋盘 |
 | `poker` | feature | 添加 Conversation 的德州扑克牌桌 |
 | `eightball` | feature | 添加 Conversation 的八球台球桌 |
 | `tic-tac-toe` | feature | 添加 Conversation 的井字棋棋盘 |
 | `rock-paper-scissors` | feature | 添加 Conversation 的石头剪刀布对局 |
-| `wordle` | feature | 添加 Conversation 每日 Wordle 竞赛 |
+| `wordle` | feature | 添加 Conversation 的每日 Five Letters 竞赛 |
 
 ### 智能体结果类型
 

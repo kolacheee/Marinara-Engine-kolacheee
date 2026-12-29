@@ -28,7 +28,7 @@ Wenn es nicht funktioniert hat: Lies den Fehler neben der Datei. Eine Datei, die
 
 ## Ein Lorebook von Chub herunterladen
 
-Lorebooks auf [Chub](https://chub.ai/lorebooks) kannst du importieren, ohne vorher eine Datei zu speichern.
+Lorebooks auf [Chub](https://chub.ai/lorebooks) kannst du importieren, ohne vorher eine Datei zu speichern. Wenn die Handy-App Marinara auf dem Handy selbst ausführt, ist **Download** ausgegraut, und du importierst stattdessen eine Lorebook-Datei.
 
 1. Öffne **Bibliothek → Lorebooks** und klick oben auf **Online suchen**. (Im klassischen Layout öffnest du das Panel **Lorebooks** und klickst auf **Herunterladen**.) Der Card Browser öffnet sich mit dem Titel **Lorebooks online durchsuchen**.
 2. Suche, sortiere oder filtere nach Tags und klick dann auf ein Lorebook. Seine Seite zeigt die Beschreibung und die ersten 30 Einträge. Klick auf einen Eintrag, um ihn zu lesen.

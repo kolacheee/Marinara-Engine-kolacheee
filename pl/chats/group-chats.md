@@ -42,7 +42,7 @@ Otwórz **Ustawienia czatu → Czat grupowy**. Ta sekcja pojawia się tylko wted
 - Jedna odpowiedź mówi głosem wszystkich postaci. W trybie Roleplay ta opcja to **Merged (Narrator)** (odpowiedź scalona z narracją), a w trybie Conversation **Grouped** (grupowo). Jest domyślna. W trybie Roleplay narrator to głos opisujący scenę i jest częścią tej samej odpowiedzi.
 - **Individual** (osobno) daje każdej postaci własną odpowiedź.
 
-Zmiana trybu dotyczy tylko odpowiedzi napisanych po niej. Odpowiedź napisana jako **Narrator** zachowuje tę etykietę i awatary, a odpowiedź napisana przez jedną postać zachowuje jej imię. Dodanie postaci do czatu jeden na jeden działa tak samo: wcześniejsze odpowiedzi zachowują imię swojej postaci, a powitanie dodane przez **Wybierz powitanie** jest pokazywane jako wiadomość tej postaci.
+Zmiana trybu dotyczy tylko odpowiedzi napisanych po niej. Odpowiedź napisana jako **Narrator** zachowuje tę etykietę i awatary, a odpowiedź napisana przez jedną postać zachowuje jej imię. Dodanie postaci do czatu jeden na jeden działa tak samo: wcześniejsze odpowiedzi zachowują imię swojej postaci, a powitanie dodane przez **Wybierz powitanie** jest pokazywane jako wiadomość tej postaci. Scalone odpowiedzi sprzed wersji 2.5.2 nie zawierają informacji, że mówił narrator, więc **Individual** pokazuje je pod imieniem pierwszej postaci. Aby poprawić pojedynczą odpowiedź, użyj opcji [Change speaker](messages.md#change-who-said-a-message) (zmiana mówiącego).
 
 W trybie Conversation przełączenie na **Individual** pokazuje ostrzeżenie **Individual replies can use many tokens**. Każda odpowiadająca postać to osobne zapytanie do modelu, a duże grupy z funkcją Autonomiczne wiadomości szybko zużywają tokeny.
 

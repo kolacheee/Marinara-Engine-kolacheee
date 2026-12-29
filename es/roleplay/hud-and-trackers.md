@@ -70,10 +70,13 @@ Un [agente personalizado](../agents/custom-agents.md#what-a-tracker-agent-may-re
 Todos los campos son editables, así que puedes corregir un valor en el que la IA se equivocó. Tu edición se guarda al instante. La siguiente respuesta parte de tu valor corregido, también cuando regeneras la respuesta que corregiste o generas un swipe (respuesta alternativa) de ella.
 
 1. Abre el tracker: toca su botón en un teléfono, o abre su sección en el panel de trackers o en la ventana Trackers en una computadora.
-2. Haz clic en el valor y escribe el nuevo.
+2. Haz clic en el valor y escribe el nuevo. En un teléfono, toca dos veces el valor en **Player & Tracker**.
+3. Para un texto largo, haz clic en **Expand editor** (Ampliar editor; las dos flechas sobre el campo) y escribe en un editor grande. En un teléfono ocupa toda la pantalla. Ciérralo para guardar.
+
+**Expand editor** aparece mientras editas un texto como **Look**, **Outfit**, **Thinks**, un valor del mundo, un campo personalizado o una misión. Si el campo tiene una sola línea, un texto con saltos de línea se abre de inmediato en el editor grande. Si una respuesta cambia el campo mientras el editor está abierto, al cerrarlo se conserva el texto que escribiste, o el de la respuesta si no escribiste nada. Cuando una respuesta reformula o quita el objetivo de misión que estás editando, el editor se cierra sin guardar. Un tracker sacado a su propia ventana del navegador no tiene **Expand editor**.
 
 - **World State**: **Location**, **Date**, **Time**, **Weather**, **Temperature** y los campos personalizados del mundo.
-- **Persona Stats**: una línea de **Status** y barras con nombre, con un valor actual y un valor máximo. Añade o quita barras. Con los **Persona fields** (Campos de persona) correspondientes activados en el agente, también muestra una línea de **Atuendo**, tus campos personalizados y tus reservas de RPG, como HP y MP, debajo de las barras. Edítalos y bloquéalos igual que las barras; las reservas y los nombres de campos personalizados provienen de la persona y de los ajustes del agente.
+- **Persona Stats**. Una línea de **Status** y barras con nombre, valor actual y máximo. Añade o quita barras. Una barra con [rangos en la tarjeta de la persona](../characters/colors-and-stats.md#say-what-a-status-bar-means) también muestra el nombre de su rango actual. Una barra con un mínimo propio muestra los dos extremos, y su valor se queda entre ellos. Si activas los interruptores correspondientes en **Persona fields** (Campos de la persona) del agente, también muestra una línea de **Outfit**, tus campos personalizados y tus reservas de RPG, como HP y MP, debajo de las barras. Edítalos y bloquéalos igual que las barras. Las reservas vienen de la persona y los nombres de los campos, de los ajustes del agente.
 - **Present Characters**: añade o quita personajes. Edita el emoji, el nombre, el **Mood**, el **Look**, el **Outfit**, los **Thinks** (pensamientos privados) y los campos personalizados de cada uno. Puedes subir un avatar para cada uno. El botón **Auto** activa o desactiva "Auto-generate avatars".
 - **Inventory**: añade o quita objetos. Edita los nombres y las cantidades.
 - **Inventory Tracker**: añade o quita entradas en **Currencies**, **Equipped** e **Inventory**. Para mover un objeto a otro grupo, quítalo y añádelo allí.
@@ -111,6 +114,27 @@ Mientras haya al menos un tracker manual, aparece un botón de refresco: en la f
 **Agent activity** es el lugar para volver a ejecutar todos los trackers, reintentar agentes fallidos y usar **Clear Trackers**. Consulta [Agent activity](getting-started.md#agent-activity).
 
 > **Advertencia:** **Clear Trackers** borra todo el estado del mundo registrado del chat y no se puede deshacer.
+
+## Completar los trackers con mensajes anteriores
+
+Los trackers solo leen los mensajes más recientes. Si activas uno en un chat largo, o si añades una barra o un campo personalizado, usa **Backfill Trackers** (Completar trackers) para que lea los mensajes que le faltan.
+
+Antes de empezar: activa los trackers en este chat. Esta función envía muchas solicitudes al modelo, así que mira primero la cantidad que muestra la ventana.
+
+1. Abre [Agent activity](getting-started.md#agent-activity) y haz clic en **Backfill Trackers**, debajo de **Re-run Trackers** (Volver a ejecutar los trackers).
+2. En **Trackers**, desmarca la casilla de cada tracker que no deba ejecutarse.
+3. En **Messages** (Mensajes), elige **Whole chat** (Todo el chat), o **Last messages** (Últimos mensajes) y una cantidad. Todo el chat empieza en el mensaje que marcaste con **Mark as new start** (Marcar como nuevo inicio), si hay uno. Los mensajes ocultos a la IA quedan fuera.
+4. Ajusta **Messages per step** (Mensajes por paso). Los trackers leen esa cantidad de mensajes a la vez, del más antiguo al más reciente.
+5. Revisa la línea de abajo, por ejemplo "12 steps, about 12 requests." (12 pasos, unas 12 solicitudes), y haz clic en **Start Backfill** (Empezar).
+
+La ventana muestra qué mensajes leen los trackers. Puedes cerrarla y seguir leyendo el chat, pero no puedes enviar un mensaje hasta que termine. Para volver a verla, haz clic en **Show Backfill Progress** (Mostrar el progreso) en Agent activity. Al terminar, un mensaje lo indica y los trackers muestran los valores nuevos, guardados en la respuesta más reciente.
+
+- **Keep values that are already filled in** (Conservar los valores ya completados; activado de forma predeterminada): completa solo lo que está vacío o sigue en su valor inicial. Desactívalo para reemplazar los valores que tienes ahora. Los [campos bloqueados](#lock-mode) conservan su valor en ambos casos.
+- **Messages per step**: de 5 a 100, 20 de forma predeterminada. Con menos mensajes por paso se captan más detalles y caben en modelos con una ventana de contexto pequeña (la cantidad de texto que un modelo puede leer a la vez). Con más mensajes por paso se hacen menos solicitudes.
+
+Nada se guarda antes del final. Si haces clic en **Stop** (Detener), cierras Marinara o un paso falla dos veces, los trackers quedan como estaban.
+
+Si no funcionó: el error indica los mensajes que los trackers no pudieron leer. Empieza de nuevo con menos **Messages per step**, o usa un modelo con una ventana de contexto más grande para los agentes de tracker.
 
 <a id="the-trackers-window"></a>
 
@@ -167,6 +191,23 @@ Haz clic en **Editar trackers** (el lápiz) en la cabecera del panel. La cabecer
 
 Los agentes actualizan los valores de tus campos personalizados. Un agente también puede borrar un campo del mundo o un campo de **Custom Tracker** si lo nombra en `removed` en su respuesta. Para conservar un campo, [bloquéalo](#lock-mode).
 
+<a id="bring-card-changes-into-a-chat"></a>
+
+### Llevar los cambios de una tarjeta a un chat
+
+Un chat guarda sus propias barras y campos personalizados. Si añades uno a una tarjeta, o cambias el máximo o el color de una barra, un chat que ya empezaste se queda como estaba. **Sync from card** (Sincronizar desde la tarjeta) lo pone al día y no envía nada a ningún modelo.
+
+1. Abre **Opciones de visualización** (los controles deslizantes) en el encabezado del panel de trackers o, en un teléfono, en la hoja de trackers.
+2. Haz clic en **Sincronizar con la tarjeta**. Un mensaje indica qué se ha añadido o actualizado.
+
+El [State Editor](#the-state-editor) tiene el mismo botón. Solo aparece cuando el chat tiene activado el agente **Persona Stats** o **Character Tracker**.
+
+- **Barras de la persona**: añade las barras que el chat no tiene y toma de la tarjeta el máximo y el color de las demás. Un valor por encima del nuevo máximo baja hasta él, y uno por debajo del nuevo mínimo sube hasta él. Un valor o un máximo bloqueado se queda como está.
+- **Campos personalizados de la persona**: añade los que faltan de la tarjeta y de los ajustes del agente **Persona Stats**.
+- **Personajes de la escena**: añade los campos personalizados que tiene su tarjeta y ellos no.
+
+Los valores actuales se conservan, y también las barras y los campos que solo tiene el chat.
+
 ### Crear un retrato nuevo
 
 La tarjeta grande de un personaje puede crear un retrato nuevo cuando el Character Tracker tiene una conexión de imágenes. En una tarjeta compacta, haz clic en **Feature character card** (Destacar tarjeta de personaje) para abrir la grande. La ventana Trackers siempre muestra tarjetas grandes. Todos los botones de imagen están en el menú **⋯** de la esquina superior derecha del retrato (pasa el puntero sobre el retrato para verlo; en pantallas táctiles siempre está visible). Elige **Crear un retrato nuevo a partir del aspecto**, o **Crear un retrato nuevo a partir del aspecto y el atuendo** para **Aspecto** y **Atuendo**; esta opción solo aparece si el personaje tiene un atuendo. **Cambiar el arte del tracker** te permite elegir una imagen en su lugar (consulta [Elegir una imagen tú mismo](#choose-a-picture-yourself)). En las tarjetas de personaje, esto guarda un retrato solo para la escena actual y no reemplaza el avatar propio de la tarjeta; **Restaurar retrato de la tarjeta**, en el mismo menú, vuelve al retrato de la tarjeta. El mismo menú permite acercar o alejar el retrato y restablecer su vista; arrastra la imagen para mover su enfoque. El retrato anterior queda hasta que el nuevo esté listo (el ⋯ gira mientras tanto) y se conserva si falla. Los sprites de expresión ocultan estas opciones hasta desactivar **Usar sprites de expresión en los retratos de los trackers** o no haber un sprite adecuado.
@@ -222,12 +263,13 @@ El **State Editor** muestra todos los valores de los trackers del turno actual e
 Se abre en la sección del tracker desde el que llegaste. World State se abre en **Scene**, por ejemplo.
 
 - **Línea del turno**: la línea debajo del cuadro de búsqueda. Indica el mensaje y el swipe que estás editando, por ejemplo "Editing message #12 · swipe 2 of 3". **Latest** marca el turno más reciente. Cada swipe tiene su propio estado, así que cambia primero de swipe para editar otro.
-- **Secciones**: **Scene**, **Present Characters**, **Persona Stats**, **Inventory Tracker**, **Custom Tracker Fields** y **Active Quests**. En un teléfono son chips sobre el editor. Un punto marca una sección cambiada.
+- **Secciones**: **Scene**, **Present Characters**, **Persona Stats**, **Inventory Tracker**, **Custom Tracker Fields** y **Active Quests**. En un teléfono son chips sobre el editor. Un punto marca una sección cambiada. **Persona Stats** también muestra los campos que están desactivados en los ajustes del agente.
+- **Sync from card**: trae a este turno las barras y los campos personalizados nuevos de las tarjetas. Consulta [Llevar los cambios de una tarjeta a un chat](#bring-card-changes-into-a-chat).
 - **Búsqueda**: escribe una clave o un valor, como `mood`. Haz clic en un resultado para ir a él.
 - **Fields** (Campos): cada sección se abre como **Fields**, con cuadros para texto, números y valores de sí/no.
 - **No value** (Sin valor): un campo vacío muestra una opción para elegir entre **Text** (Texto), **Number** (Número) u **On/off** (Sí/no).
 - **Add item** (Añadir elemento): añade una entrada, copiando la de arriba.
-- **Add** (Añadir): añade un campo con nombre a una sección o a una tarjeta vacía.
+- **Add** (Añadir): añade un campo con nombre a una sección, a una tarjeta vacía o a los campos personalizados de un personaje.
 - **×**: quita una entrada o vacía un valor.
 - **JSON**: edita los datos sin procesar. **Format** (Dar formato) los ordena. Una sección con JSON roto no se puede guardar hasta que lo corrijas.
 - **Revert** (Revertir): deshace tus cambios en una sección.

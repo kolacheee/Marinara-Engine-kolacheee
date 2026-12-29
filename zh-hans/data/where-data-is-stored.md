@@ -12,6 +12,7 @@ Marinara 运行在你自己的电脑上，角色、聊天和设置都保存在�
 
 - 在桌面应用中，除非你移动过它，否则在 Windows 上是 `%APPDATA%\Marinara Engine\data`，在 macOS 上是 `~/Library/Application Support/Marinara Engine/data`，在 Linux 上是 `~/.config/Marinara Engine/data`。
 - 在 Android 应用中，它位于应用的私有存储空间里，你无法打开。参见[从 Android 复制数据](#copy-your-data-from-android)。
+- 在 iPhone 和 iPad 应用中，它位于应用自己的存储空间里。“文件”应用不会显示它。设备自带的备份，无论是在 iCloud 里还是在电脑上，都包含这个文件夹。参见[给数据留一份副本](../installation/iphone-app.md#keep-a-copy-of-your-data)。
 - 在其他安装方式中，默认是服务器文件旁边一个名为 `data` 的文件夹。如果设置了 `DATA_DIR`，就是 `DATA_DIR` 指定的文件夹。
 - 在官方 Docker 容器中，它是 `/app/data`。
 - 要查看确切路径，打开 **设置 → 数据 → 备份与恢复**：自动备份设置下方的 **数据文件夹：** 一行会显示路径。也可以在设置中搜索 `data folder`。或者查看你启动 Marinara 时所用的窗口（终端或控制台）。Marinara 启动时会打印一行以 `[storage] DATA_DIR=` 开头、后面跟着路径的内容。如果找不到那个窗口，请在 Marinara 文件夹里查找名为 `data` 的文件夹。
@@ -57,6 +58,8 @@ Marinara 运行在你自己的电脑上，角色、聊天和设置都保存在�
 
 它们可能占用几个 GB。**下载备份**和自动备份都不包含这两个文件夹，因此在另一台电脑上恢复后，Marinara 会在需要时重新下载。要释放空间，可以在**资料库 → 连接 → 本设备上**的模型页面移除模型，例如点击**嵌入**上的**移除文件**，或**听写**上的垃圾桶按钮。开发者可以阅读[文件原生存储](../development/file-storage.md)。
 
+<a id="keep-the-encryption-key-file"></a>
+
 ## 保管加密密钥文件
 
 Marinara 会加密你保存的 API 密钥。用于加密的密钥是数据文件夹中的 `.encryption-key` 文件。
@@ -64,6 +67,8 @@ Marinara 会加密你保存的 API 密钥。用于加密的密钥是数据文件
 如果把数据复制到新电脑时没有带上这个文件，Marinara 就无法读取已保存的 API 密钥，你必须重新填写。请把它和数据文件夹的其余内容一起复制。
 
 有些部署通过 `ENCRYPTION_KEY` 环境变量提供密钥。这种情况下没有文件需要复制，请单独妥善保管该值。参见[服务器配置参考](../CONFIGURATION.md)。
+
+在 iPhone 和 iPad 应用中，密钥保存在设备的钥匙串里，也就是 iOS 存放密码的地方，没有密钥文件。如果你把数据转移到另一部 iPhone，而密钥没有一起转移，会有一条横幅列出需要重新填写 API 密钥的账号。请在 **Connections**(连接) 中逐个填写。
 
 <a id="copy-your-data-from-android"></a>
 

@@ -213,7 +213,7 @@ Illustrator에서는 **Attach card appearance**(카드 외형 첨부) 설정을 
 1. 아바타 타일 위에 마우스를 올리고 마법봉 버튼을 클릭하세요. **Generate Character avatar**(캐릭터 아바타 생성) 창이 열립니다.
 2. **Image Generation Connection**(이미지 생성 연결)을 고르세요.
 3. **Avatar Prompt**(아바타 프롬프트)를 확인하거나 고치세요. **Use for image prompts**가 체크되어 있고 **Appearance**의 **Image tags**가 채워져 있으면 그 태그로 시작합니다. 그렇지 않으면 **Appearance**, **Description**, **Personality** 중 먼저 텍스트가 있는 것을 씁니다.
-4. 카드에 이미 아바타가 있으면 **Use current avatar as a reference**(현재 아바타를 참조로 사용)를 체크할 수 있습니다.
+4. 카드에 이미 아바타가 있으면 **Use current avatar as a reference**(현재 아바타를 참조로 사용)를 체크할 수 있습니다. [캐릭터 시트](sprites.md#character-sheet)가 있으면 **Use the character sheet as a reference**(캐릭터 시트를 참조로 사용)을 체크하고 프롬프트를 비워 둘 수 있습니다.
 5. **Generate**(생성)를 클릭하세요. 다시 시도하려면 **Regenerate**(재생성)를 클릭하세요.
 6. 결과가 마음에 들면 **Use Avatar**(아바타 사용)를 클릭하세요.
 

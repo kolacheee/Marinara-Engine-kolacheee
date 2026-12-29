@@ -12,6 +12,7 @@ Todo lo que creas vive en una sola carpeta de la computadora que ejecuta el serv
 
 - En la app de escritorio es `%APPDATA%\Marinara Engine\data` en Windows, `~/Library/Application Support/Marinara Engine/data` en macOS y `~/.config/Marinara Engine/data` en Linux, a menos que la hayas movido.
 - En la app de Android está en el almacenamiento privado de la app, que no puedes abrir. Consulta [Copiar tus datos desde Android](#copy-your-data-from-android).
+- En la app para iPhone y iPad está en el almacenamiento propio de la app. La app Archivos no la muestra. La copia de seguridad que hace el propio dispositivo, en iCloud o en una computadora, la incluye. Consulta [Guardar una copia de tus datos](../installation/iphone-app.md#keep-a-copy-of-your-data).
 - En otras instalaciones es, de forma predeterminada, una carpeta llamada `data` junto a los archivos del servidor. Si `DATA_DIR` está definida, es la carpeta que nombra `DATA_DIR`.
 - En el contenedor oficial de Docker es `/app/data`.
 - Para ver la ruta exacta, abre **Configuración → Datos → Copias de seguridad y restauración**: la línea **Carpeta de datos:** debajo de los ajustes de copia de seguridad automática la muestra. También puedes buscar `data folder` en Settings. O mira la ventana donde iniciaste Marinara (la terminal o la consola). Al arrancar, imprime una línea que empieza con `[storage] DATA_DIR=` seguida de la ruta. Si no encuentras esa ventana, busca una carpeta llamada `data` dentro de la carpeta de Marinara.
@@ -57,6 +58,8 @@ Los modelos que se ejecutan en esta computadora se guardan en otras dos carpetas
 
 Pueden ocupar varios gigabytes. **Descargar copia de seguridad** y las copias de seguridad automáticas excluyen ambas carpetas, así que, después de restaurar los datos en otra computadora, Marinara vuelve a descargarlas cuando las necesitas. Para liberar espacio, elimina un modelo desde su página en **Biblioteca → Conexiones → En este dispositivo**, por ejemplo con **Eliminar archivos** en **Embeddings** o con el botón de papelera en **Dictado**. Los desarrolladores pueden leer [Almacenamiento basado en archivos](../development/file-storage.md).
 
+<a id="keep-the-encryption-key-file"></a>
+
 ## Conserva el archivo de la clave de cifrado
 
 Marinara cifra tus API keys (claves de API) guardadas. La clave para esto es el archivo `.encryption-key` de la carpeta de datos.
@@ -64,6 +67,8 @@ Marinara cifra tus API keys (claves de API) guardadas. La clave para esto es el 
 Si copias tus datos a una computadora nueva sin este archivo, Marinara no puede leer tus API keys guardadas. Tendrás que escribirlas de nuevo. Cópialo junto con el resto de la carpeta de datos.
 
 Algunas configuraciones dan la clave mediante la variable de entorno `ENCRYPTION_KEY`. Entonces no hay ningún archivo que copiar. Guarda ese valor a salvo por separado. Consulta la [Referencia de configuración del servidor](../CONFIGURATION.md).
+
+En la app para iPhone y iPad, la clave está en el llavero del dispositivo, donde iOS guarda las contraseñas. No hay archivo de clave. Si pasas tus datos a otro iPhone y la clave no va con ellos, un banner nombra las cuentas que necesitan de nuevo su API key. Escribe cada una en **Connections** (Conexiones).
 
 <a id="copy-your-data-from-android"></a>
 

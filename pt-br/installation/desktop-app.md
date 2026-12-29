@@ -127,6 +127,8 @@ Para manter os efeitos, desative **Reduzir efeitos de ambiente** em **Configura�
 
 Se o seu ambiente gráfico do Linux não mostrar nenhum ícone, inicie o aplicativo de novo para trazer a janela de volta. Para sair, pressione <kbd>Ctrl</kbd>+<kbd>Q</kbd>.
 
+Para dar outro ícone ao app, use [**Ícone do aplicativo**](../appearance/appearance-settings.md#app-icon) em **Configurações → Aparência → Tema**. O ícone da barra de menus do macOS não muda.
+
 O menu e as mensagens do próprio aplicativo usam o idioma que você escolhe em **Settings → General → App behavior → Language** (Configurações → Geral → Comportamento do aplicativo → Idioma).
 
 <a id="update-the-app"></a>

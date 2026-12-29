@@ -204,7 +204,7 @@ Tracker 에이전트는 장면, 캐릭터, 내 스탯을 계속 기록합니다.
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay.
-- **주요 설정**: **Add as Prompt Section**(기본 켜짐). **Wardrobe** 아래에 있는 **Change outfits and forms from the story**는 기본으로 꺼져 있습니다. 이 설정을 켜면 이야기에서 페르소나가 옷을 갈아입거나 변신할 때 페르소나의 옷장에서 일치하는 의상이나 모습으로 바꿉니다. Character Tracker가 캐릭터에 적용하는 방식과 같습니다([옷장: 의상과 변신](../characters/wardrobe.md) 참고). **Persona fields**(페르소나 필드)에는 **Status**(상태), **Status bars**(상태바), **RPG pools**(RPG 풀), **Outfit**(복장), **Custom fields**(사용자 지정 필드) 스위치가 있습니다. **Status**와 **Status bars**는 기본적으로 켜져 있고 나머지는 꺼져 있습니다. **RPG pools**는 각 채팅에서 페르소나의 Roleplay Stats에 설정된 HP, MP 등의 풀을 추적합니다. 페르소나에 설정된 값에서 시작하며, 속성은 설정된 값 그대로 유지됩니다. **Outfit**은 옷장과 별개로 페르소나가 입은 옷을 짧게 설명하는 한 줄입니다. **Custom fields**는 **Custom field names** 아래에 한 줄에 하나씩 이름을 입력합니다. 페르소나 필드가 없는 채팅은 이 필드들로 시작하며 에이전트가 내용을 채웁니다. 필드를 끄면 모든 채팅에서 에이전트의 프롬프트, 트래커, 프롬프트에 보내는 트래커 상태에서 해당 필드가 제외됩니다. 이전에 저장된 값은 유지되며 필드를 다시 켜면 돌아옵니다. [캐릭터 색상과 롤플레이 스탯](../characters/colors-and-stats.md)을 참고하세요.
+- **주요 설정**: **Add as Prompt Section**(기본 켜짐). **Wardrobe** 아래에 있는 **Change outfits and forms from the story**는 기본으로 꺼져 있습니다. 이 설정을 켜면 이야기에서 페르소나가 옷을 갈아입거나 변신할 때 페르소나의 옷장에서 일치하는 의상이나 모습으로 바꿉니다. Character Tracker가 캐릭터에 적용하는 방식과 같습니다([옷장: 의상과 변신](../characters/wardrobe.md) 참고). **Persona fields**에는 **Status**, **Status bars**, **RPG pools**, **Outfit**, **Custom fields**를 켜고 끄는 스위치가 있습니다. 기본으로 **Status**와 **Status bars**는 켜져 있고 나머지는 꺼져 있습니다. 상태바의 경우 에이전트는 페르소나 카드에서 막대마다 **Minimum**(최솟값), **Bad end**(나쁜 쪽), **Tracking note**(추적 메모)도 읽습니다. **RPG pools**는 페르소나의 Roleplay Stats에 있는 HP, MP 등 자원을 채팅마다 추적합니다. 처음에는 페르소나에 적힌 값을 쓰며 능력치는 거기서 설정한 값을 유지합니다. **Outfit**은 페르소나가 입고 있는 것을 담은 짧은 문구이며 옷장과는 별개입니다. **Custom fields**를 쓰려면 **Custom field names**에 한 줄에 이름 하나씩 적으세요. 페르소나 필드가 없는 채팅은 이 이름과 페르소나의 **Tracker Custom Fields**(트래커 커스텀 필드)로 시작하고 에이전트가 값을 채웁니다. 끈 필드는 모든 채팅에서 에이전트 프롬프트, 트래커, 프롬프트로 보내는 트래커 상태에서 빠집니다. 기존 값은 저장된 채로 남고 필드를 다시 켜면 돌아옵니다. [캐릭터 색상과 롤플레이 스탯](../characters/colors-and-stats.md)을 참고하세요.
 
 ### Custom Tracker
 
@@ -265,7 +265,7 @@ Roleplay 채팅마다 짧고 편집 가능한 기억 보관함을 유지합니�
 
 ## Misc 에이전트
 
-기타 에이전트는 이미지, 음악, 관객 반응, 카드 업데이트 등의 기능을 더합니다. 이 그룹에는 Calls, Storyboard, 2D 및 3D Avatars 같은 기능 패키지와 Conversation 채팅 게임(UNO부터 Wordle까지)도 들어 있습니다. **Library → Agents**(라이브러리 → 에이전트)에서는 이 게임들을 **Chat games**(채팅 게임) 아래에 표시합니다.
+기타 에이전트는 이미지, 음악, 관객 반응, 카드 업데이트 등의 기능을 더합니다. 이 그룹에는 Calls, Storyboard, 2D and 3D Avatars 같은 기능 패키지와 Conversation 채팅 게임(Last Card부터 Five Letters까지)도 있으며, **Library → Agents**(라이브러리 → 에이전트)에서는 **Chat games**(채팅 게임) 아래에 표시됩니다.
 
 ### Echo Chamber
 
@@ -384,13 +384,13 @@ Conversation 캐릭터와 실시간 음성 통화와 영상 통화를 할 수 �
 - **사용 가능한 곳**: Conversation.
 - **주요 설정**: **Chat settings → Agents → Calls**를 열어 통화를 켜고 음성, 마이크, 벨소리, 영상 동작을 정하세요. [Conversation 음성 통화와 영상 통화](../conversation/calls.md)를 참고하세요. 설치하거나 제거하면 재시작해야 합니다.
 
-### UNO
+### Last Card
 
-규칙이 강제되는 UNO 테이블을 열어 Conversation 캐릭터들과 함께 즐길 수 있게 합니다. 하우스 룰이 있으며 2명에서 10명까지 참여할 수 있습니다.
+규칙이 강제되는 Last Card 테이블을 열어 Conversation 캐릭터들과 함께 즐길 수 있게 합니다. Last Card는 색과 숫자를 맞추는 카드 게임입니다. 하우스 룰이 있으며 2명에서 10명까지 참여할 수 있습니다.
 
 - **연동 방식**: Conversation 게임 패키지.
 - **사용 가능한 곳**: Conversation.
-- **주요 설정**: 게임 선택기에서 시작하거나 `/uno`로 시작한 뒤 참가자와 하우스 룰을 고르세요. 설치하거나 제거하면 재시작해야 합니다.
+- **주요 설정**: 게임 선택기에서 시작하거나 `/lastcard`로 시작한 뒤 참가자와 하우스 룰을 고르세요. 설치하거나 제거하면 재시작해야 합니다.
 
 ### Chess
 
@@ -440,13 +440,13 @@ Conversation 캐릭터의 하우스 상대 Blackjack 테이블.
 - **사용 가능한 곳**: Conversation.
 - **주요 설정**: `/blackjack` 또는 캐릭터 요청으로 시작합니다. 자체 시작을 허용하려면 **채팅 설정 → 에이전트 → Commands**에서 **Blackjack**을 켜세요. 설치는 재시작 필요, 제거는 불필요합니다.
 
-### Wordle
+### Five Letters
 
-Conversation 캐릭터와 일일 Wordle 단어 경주.
+Conversation 캐릭터와 함께 매일 다섯 글자 영어 단어 맞히기 경주를 펼칩니다.
 
 - **연동 방식**: Conversation 게임 패키지.
 - **사용 가능한 곳**: Conversation.
-- **주요 설정**: `/wordle`로 오늘 게임을 시작하세요. **채팅 설정 → 에이전트 → Commands**에서 **Wordle**을 켜면 자체 시작합니다. 설치는 재시작 필요, 제거는 불필요합니다.
+- **주요 설정**: `/fiveletters`로 오늘의 게임을 시작하고, **Chat settings → Agents → Commands**(채팅 설정 → 에이전트 → 명령어)에서 **Five Letters**를 켜면 캐릭터가 스스로 오늘의 게임을 시작할 수 있습니다. 설치하려면 다시 시작해야 하지만, 제거할 때는 필요 없습니다.
 
 ## 관련 가이드
 

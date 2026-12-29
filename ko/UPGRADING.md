@@ -7,12 +7,13 @@
 | 설치 방식 | 업데이트 방법 |
 | --- | --- |
 | 데스크톱 앱 | 앱이 물으면 **Install and restart**(설치하고 재시작)를 클릭하세요. [데스크톱 앱](#desktop-app)을 참고하세요. |
-| Android 앱 | 최신 APK를 다운로드해 여세요. [Android 앱](#android-app)을 참고하세요. |
+| Android 앱 | 앱을 받은 곳에서 업데이트하세요. [Android 앱](#android-app)을 참고하세요. |
 | Docker 또는 Podman | 새 이미지를 받고 다시 시작하세요. [Docker 또는 Podman](#docker-or-podman)을 참고하세요. |
 | Windows 설치 프로그램 또는 `start.bat` | Marinara를 닫았다가 다시 여세요. [Windows](#windows)를 참고하세요. |
 | macOS 또는 Linux의 `start.sh` | `./start.sh`를 다시 실행하세요. [macOS와 Linux](#macos-and-linux)를 참고하세요. |
 | Android의 Termux | 런처를 실행하거나 Termux APK를 쓰세요. [Android (Termux)](#android-termux)를 참고하세요. |
-| iPhone 또는 iPad | 서버 기기를 업데이트하세요. [iPhone과 iPad](#iphone-and-ipad)를 참고하세요. |
+| iPhone 또는 iPad 앱 | App Store에 나온 뒤에는 App Store에서 업데이트를 받습니다. [iPhone과 iPad](#iphone-and-ipad)를 참고하세요. |
+| iPhone 또는 iPad의 Safari | Marinara를 실행하는 기기를 업데이트하세요. [iPhone과 iPad](#iphone-and-ipad)를 참고하세요. |
 
 Windows, `start.sh`, Termux 행은 Marinara를 실행하는 이전 방식을 설명하며, 버전 3.0이 이 방식의 마지막 버전입니다. 앱으로 전환하려면 [기존 설치를 앱으로 옮기기](#move-an-existing-install-into-an-app)를 참고하세요.
 
@@ -51,10 +52,10 @@ Linux에서 `.deb`로 설치한 앱은 스스로를 새 버전으로 바꿀 수 
 
 ### Android 앱
 
-앱은 새 버전이 있는지 스스로 확인하지 않습니다.
+앱은 새 버전이 있는지 스스로 확인하지 않습니다. 새 버전은 앱을 받은 곳에서 받으세요.
 
-1. 휴대폰에서 [최신 Android 앱을 다운로드하세요](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android-app.apk).
-2. 다운로드한 파일을 열고 Android가 지금 앱 위에 덮어 설치하도록 허용하세요.
+- Google Play에서 앱을 설치했다면 Google Play가 앱을 업데이트합니다.
+- GitHub의 파일로 설치했다면 휴대폰에서 [최신 Android 앱을 다운로드](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android-app.apk)하세요. 다운로드한 파일을 열고 Android가 지금 앱 위에 덮어 설치하도록 허용하세요.
 
 > **경고:** 앱을 먼저 제거하지 마세요. 앱을 제거하면 Android가 채팅과 캐릭터도 함께 삭제합니다.
 
@@ -122,7 +123,11 @@ Termux APK를 쓴다면 [최신 Termux APK](https://github.com/Pasta-Devs/Marina
 
 ### iPhone과 iPad
 
-이 기기들은 서버를 실행하지 않습니다. 홈 화면 아이콘은 PWA로, 홈 화면에 저장해 두면 앱처럼 열리는 웹사이트입니다.
+**iPhone 및 iPad 앱:** 앱은 기기 자체에서 Marinara를 실행합니다. 앱은 테스트 중이며, Apple의 승인을 받으면 App Store에 나옵니다. 그 뒤에는 App Store에서 업데이트를 받습니다. [앱 업데이트하기](installation/iphone-app.md#update-the-app)를 참고하세요. 앱에서 다른 기기의 Marinara를 연다면 그 기기의 Marinara도 업데이트하세요.
+
+> **경고:** 업데이트하려고 앱을 삭제하지 마세요. 앱을 삭제하면 iOS가 채팅과 캐릭터도 함께 삭제합니다.
+
+**Safari 또는 홈 화면 아이콘:** Marinara는 다른 기기에서 실행됩니다. 아이콘은 PWA로, 홈 화면에 저장해 두면 앱처럼 열리는 웹사이트입니다.
 
 1. Marinara 서버를 실행하는 컴퓨터, 컨테이너 호스트, Android 기기를 업데이트하세요. 위에서 그 기기에 해당하는 항목을 참고하세요.
 2. 홈 화면 앱이나 Safari 탭을 다시 불러오세요.
@@ -201,9 +206,16 @@ git checkout -B staging origin/staging
 
 Termux에서 백업을 만들고 Android 앱에서 가져옵니다. [Termux에서 데이터 옮겨 오기](installation/android-app.md#move-your-data-over-from-termux)를 참고하세요.
 
+### iPhone 및 iPad 앱으로 옮기기
+
+Safari나 홈 화면 아이콘으로 쓰는 경우 채팅은 Marinara를 실행하는 컴퓨터나 서버에 있습니다. 두 가지 방법 중에서 고르세요.
+
+- **채팅을 그대로 두기.** 앱을 그 Marinara에 연결하세요. 아무것도 옮길 필요가 없습니다. [다른 기기의 Marinara에 연결하기](installation/iphone-app.md#connect-to-marinara-on-another-device)를 참고하세요.
+- **채팅을 iPhone이나 iPad로 옮기기.** 그러면 다른 기기는 더 이상 필요 없습니다. Marinara를 실행하는 기기에서 백업을 만들고 앱에서 가져오세요. [다른 Marinara에서 데이터 옮겨 오기](installation/iphone-app.md#move-your-data-over-from-another-marinara)를 참고하세요.
+
 ## 앱에서 업데이트하기
 
-Marinara는 GitHub에 새 버전이 있는지 확인할 수 있습니다. 일부 설치 방식에서는 브라우저에서 바로 업데이트를 적용할 수도 있습니다. 데스크톱 앱은 스스로 업데이트하고 Android 앱에는 업데이트 확인이 없으므로, 이 섹션은 두 앱에 해당하지 않습니다.
+Marinara는 GitHub에 새 버전이 있는지 확인할 수 있습니다. 일부 설치 방식에서는 브라우저에서 바로 업데이트를 적용할 수도 있습니다. 데스크톱 앱은 스스로 업데이트하고 휴대폰 앱에는 업데이트 확인 기능이 없으므로, 이 섹션은 이 앱들에 해당하지 않습니다.
 
 1. **Settings**(설정)를 여세요.
 2. **Advanced** 탭으로 이동하세요.
@@ -277,6 +289,7 @@ Marinara는 GitHub에 새 버전이 있는지 확인할 수 있습니다. 일부
 
 업데이트는 앱 코드만 교체하며, 데이터 폴더나 `marinara-data` 볼륨은 건드리지 않습니다. 채팅, 캐릭터, 페르소나, 로어북, 프리셋, 연결, 설정은 모두 그대로 남습니다. 데이터가 어디에 있는지는 [Marinara 백업과 복원](data/backup-and-restore.md)에서 확인하세요.
 
+- **나이와 이용 약관.** 아직 묻지 않은 설치는 업데이트한 뒤에 만 18세 이상인지 한 번 묻고 이용 약관을 보여 줍니다. [나이를 확인하고 약관에 동의하기](home/welcome.md#confirm-your-age-and-accept-the-terms)를 참고하세요. 답할 때까지 기다리는 것은 앱의 페이지뿐입니다. 서버는 자동 업데이트와 멀티플레이어 게스트의 연결을 포함해 계속 실행됩니다.
 - **선택 패키지.** 공식 에이전트, 지도, 통화, Conversation 게임이 함께 들어 있던 버전에서 업데이트하면, 처음 실행할 때 그에 해당하는 선택 패키지를 다운로드합니다. 선택 항목, 설정, 기록은 그대로 유지됩니다. 이 첫 실행 동안에는 서버를 온라인 상태로 두세요. 다운로드 원본에 연결하지 못하면 Marinara는 아무것도 지우지 않고 다음 실행 때 다시 시도합니다.
 - **가이드 언어.** **Settings → General → Language → Documentation language**(설정 → 일반 → 언어 → 문서 언어)에서 다운로드한 문서 언어를 쓰고 있다면, 업데이트 후 처음 실행할 때 그 언어 팩을 새로 받습니다. 다운로드 원본에 연결하지 못하면 Marinara는 설치된 팩을 그대로 두고, 팩에 없는 가이드는 영어로 표시하며, 다음 실행 때 다시 시도합니다.
 - **Music & Sound Effects 계정.** 이 계정 유형이 없던 버전에서 업데이트하면 생성 기능을 켠 Audio 계정마다 별도의 Music & Sound Effects 계정이 생깁니다. 예전의 독립적인 ElevenLabs Game 설정에서도 계정이 만들어질 수 있어 여러 개가 보일 수 있습니다. 음성 계정과 음성 할당은 그대로 유지되며, 저장된 Game 계정 ID도 바뀌지 않습니다. 생성은 해당 이전 계정을 사용할 수 있고 음악이나 효과음 옵션이 켜져 있을 때만 작동합니다. 그렇지 않으면 적합한 다른 계정을 고르세요. 이전된 계정을 삭제해도 재시작할 때 다시 만들어지지 않습니다. 프로필에서 복원한 엔드포인트는 로컬에서 검토하고 저장할 때까지 사용할 수 없습니다.
@@ -335,6 +348,7 @@ Marinara는 GitHub에 새 버전이 있는지 확인할 수 있습니다. 일부
 - [Marinara Engine 문제 해결](TROUBLESHOOTING.md)
 - [데스크톱 앱 설치 가이드](installation/desktop-app.md)
 - [Android 앱 설치 가이드](installation/android-app.md)
+- [iPhone 및 iPad 앱 설치 가이드](installation/iphone-app.md)
 - [Windows 설치 가이드](installation/windows.md)
 - [macOS / Linux 설치 가이드](installation/macos-linux.md)
 - [컨테이너로 실행하기(Docker / Podman)](installation/containers.md)

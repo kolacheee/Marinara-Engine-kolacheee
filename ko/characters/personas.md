@@ -118,6 +118,8 @@ Persona Editor는 [캐릭터 편집기](creating-and-editing-characters.md)와 �
 - **Enable Persona stats**(페르소나 능력치 활성화)는 허기와 기분 같은 욕구를 나타내는 미터인 상태 막대를 켭니다. 새로 켜면 Satiety, Energy, Hygiene, Mood가 각각 100 중 100으로 시작합니다. **Persona Stats**(페르소나 스탯) 에이전트가 이야기 전개에 따라 이 값을 조정합니다.
 - **Enable Roleplay stats**(롤플레이 스탯 활성화)는 Pools(HP와 MP 같은 막대)와 Attributes(힘 같은 숫자)를 켭니다. 둘 다 [캐릭터 색상과 롤플레이 스탯](colors-and-stats.md)에서 설명합니다. 새로 켜면 HP와 MP가 100 중 100으로, STR, DEX, CON, INT, WIS, CHA가 10으로 시작합니다. 이 값은 전투와 Game Mode(게임 모드)에서, 그리고 선택적 굴림에서 페르소나와 함께 전송됩니다. 에이전트는 이 값을 갱신하지 않습니다.
 
+**Tracker custom fields**(트래커 사용자 지정 필드)는 부상처럼 트래커가 최신 상태로 유지하는 텍스트 필드입니다. [트래커 커스텀 필드](colors-and-stats.md#tracker-custom-fields)를 참고하세요.
+
 **Game Mode** 아래의 **Game Mode icon**(Game Mode 아이콘) 블록은 Game Mode 전투에서 내 토큰에 표시할 그림을 정합니다. [Game Mode 아이콘](colors-and-stats.md#game-mode-icon)을 참고하세요. Game Mode 규칙 집합(테이블톱 방식 게임용 규칙 모음)이 설치되어 있으면 **Ruleset sheets**(룰셋 시트) 블록에 그 규칙 집합에서 쓸 내 시작 빌드가 들어갑니다. [규칙 집합 시트](colors-and-stats.md#ruleset-sheets)를 참고하세요. 여기서 정한 값은 새 채팅을 시작할 때의 기본값입니다.
 
 ## 페르소나 가져오기와 내보내기

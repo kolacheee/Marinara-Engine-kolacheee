@@ -213,7 +213,7 @@ Zanim zaczniesz: dodaj połączenie do generowania obrazów. Przycisk awatara AI
 1. Najedź na kafelek awatara i kliknij przycisk różdżki. Otwiera się okno **Generate Character avatar** (generowanie awatara postaci).
 2. Wybierz połączenie w polu **Image Generation Connection** (połączenie do generowania obrazów).
 3. Przejrzyj lub popraw pole **Prompt awatara**. Prompt zaczyna się od tagów z zakładki **Tagi obrazów** w sekcji **Wygląd**, gdy zaznaczono **Używaj do promptów obrazów** i wpisano tagi. W przeciwnym razie korzysta z pola **Wygląd**, potem **Opis**, a potem **Osobowość**, zależnie od tego, które pierwsze zawiera tekst.
-4. Jeśli karta ma już awatar, można zaznaczyć pole wyboru **Use current avatar as a reference** (użycie bieżącego awatara jako referencji).
+4. Jeśli karta ma już awatar, można zaznaczyć pole wyboru **Use current avatar as a reference** (użycie bieżącego awatara jako referencji). Jeśli karta ma [arkusz postaci](sprites.md#character-sheet), możesz zaznaczyć **Użyj arkusza postaci jako referencji** i zostawić prompt pusty.
 5. Kliknij **Generate** (generuj). Żeby spróbować ponownie, kliknij **Regenerate**.
 6. Kiedy wynik ci się podoba, kliknij **Use Avatar** (użycie awatara).
 

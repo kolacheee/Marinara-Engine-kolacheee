@@ -73,6 +73,8 @@ Roleplay 채팅에서 Music DJ가 실행되면 카드에 **Spotify source**(Spot
 - **Artist**(아티스트): 아티스트 한 명을 중심으로 검색합니다. 아티스트는 **Artist** 입력란에 입력합니다.
 - **Any Spotify**: 장면에 검색이 어울릴 때 DJ가 Spotify 검색을 쓰도록 합니다.
 
+<a id="set-up-youtube"></a>
+
 ## YouTube 설정
 
 YouTube 모드에는 무료 YouTube Data API 키가 필요합니다. API 키는 Marinara가 사용자를 대신해 서비스를 이용할 수 있게 해 주는 비밀 코드입니다. YouTube 로그인이나 Premium은 필요 없습니다.
@@ -135,6 +137,8 @@ Music DJ는 처음 찾은 폴더를 씁니다. 이 채팅의 폴더, 캐릭터�
 - **Spotify**: 셔플, **Previous**(이전), 재생 또는 일시 정지, **Next**(다음), 반복, 음소거가 있는 볼륨, **DJ**, 노트북 모양의 **Marinara player** 버튼, **Music DJ setup** 톱니바퀴. Spotify가 연결되지 않았으면 플레이어에 "Spotify not connected"가 표시되고, 플레이어를 누르면 **Music DJ setup**이 열립니다.
 - **YouTube**: 재생 또는 일시 정지, 작은 16:9 영상 패널을 여는 화살표, **Stop**(중지), 음소거가 있는 볼륨.
 - **Custom**: 재생 또는 일시 정지와 볼륨.
+
+Android 앱이나 iPhone 앱이 기기 자체에서 Marinara를 실행할 때는 플레이어가 보이는 동안에만 YouTube가 재생됩니다. 플레이어는 첫 곡과 함께 상단 바 아래에 열립니다. 무언가에 가려지거나, 앱을 벗어나거나, **Pause and hide video**(일시 정지하고 영상 숨기기)를 클릭하면 일시 정지되고, 다시 보이면 이어서 재생됩니다. iPhone 앱의 플레이어에는 볼륨 조절이 없습니다. iOS에서는 앱이 YouTube의 볼륨을 바꿀 수 없기 때문입니다. iPhone이나 iPad의 볼륨 버튼을 사용하세요.
 
 ## DJ Mari: AI 플레이리스트 제작
 

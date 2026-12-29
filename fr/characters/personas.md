@@ -120,6 +120,8 @@ Ces fonctions marchent comme sur les personnages, avec le persona pour sujet :
 - **Activer Persona Stats** active les barres d'état, des jauges pour des besoins comme la faim et l'humeur. Au départ, il y a Satiety, Energy, Hygiene et Mood, chacune à 100 sur 100. L'agent **Persona Stats** les ajuste au fil de l'histoire.
 - **Activer les statistiques Roleplay** active les Pools (des barres comme HP et MP) et les Attributes (des nombres comme la force). Les deux sont expliqués dans [Couleurs des personnages et Caractéristiques de Roleplay](colors-and-stats.md). Au départ, HP et MP sont à 100 sur 100, et STR, DEX, CON, INT, WIS et CHA à 10. Ces valeurs sont envoyées avec le persona pour le combat et le Game Mode, ainsi que pour les jets facultatifs. Les agents ne les mettent pas à jour.
 
+Les **Champs personnalisés du tracker** sont des champs de texte que les trackers tiennent à jour, comme les blessures. Voir [Champs personnalisés du tracker](colors-and-stats.md#tracker-custom-fields).
+
 Sous **Game Mode**, un bloc **Icône de Game Mode** définit l'image de ton pion dans un combat en Game Mode. Voir [Icône de Game Mode](colors-and-stats.md#game-mode-icon). Quand un ensemble de règles de Game Mode (des règles pour des jeux façon jeu de table) est installé, un bloc **Fiches d'ensemble de règles** (fiches d'ensembles de règles) contient ta configuration de départ pour cet ensemble. Voir [Fiches d'ensembles de règles](colors-and-stats.md#ruleset-sheets). Les valeurs que tu définis servent de valeurs de départ par défaut pour les nouveaux chats.
 
 ## Importer et exporter des personas

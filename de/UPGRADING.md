@@ -7,12 +7,13 @@ Bring Marinara Engine auf eine neuere Version, such in der App nach Updates und 
 | So hast du installiert | So aktualisierst du |
 | --- | --- |
 | Desktop-App | Klick auf **Install and restart** (installieren und neu starten), wenn die App fragt. Siehe [Desktop-App](#desktop-app). |
-| Android-App | Lade die neueste APK herunter und öffne sie. Siehe [Android-App](#android-app). |
+| Android-App | Aktualisiere sie dort, woher du sie hast. Siehe [Android-App](#android-app). |
 | Docker oder Podman | Hol das neue Image und starte neu. Siehe [Docker oder Podman](#docker-or-podman). |
 | Windows-Installer oder `start.bat` | Schließ Marinara und öffne es wieder. Siehe [Windows](#windows). |
 | `start.sh` unter macOS oder Linux | Führ `./start.sh` erneut aus. Siehe [macOS und Linux](#macos-and-linux). |
 | Termux unter Android | Führ den Launcher aus oder nimm die Termux-APK. Siehe [Android (Termux)](#android-termux). |
-| iPhone oder iPad | Aktualisiere das Gerät, auf dem der Server läuft. Siehe [iPhone und iPad](#iphone-and-ipad). |
+| App für iPhone oder iPad | Sobald sie im App Store ist, kommen Updates von dort. Siehe [iPhone und iPad](#iphone-and-ipad). |
+| iPhone oder iPad in Safari | Aktualisiere das Gerät, auf dem Marinara läuft. Siehe [iPhone und iPad](#iphone-and-ipad). |
 
 Die Zeilen zu Windows, `start.sh` und Termux zeigen frühere Wege, Marinara auszuführen. Version 3.0 ist die letzte Version für sie. Zum Wechsel in eine App siehe [Eine bestehende Installation in eine App umziehen](#move-an-existing-install-into-an-app).
 
@@ -47,10 +48,10 @@ Eine `.deb`-Installation unter Linux kann sich nicht selbst ersetzen. Sie bietet
 
 ### Android-App
 
-Die App sucht nicht von selbst nach neuen Versionen.
+Die App sucht nicht von selbst nach neuen Versionen. Hol dir neue Versionen dort, woher du die App hast.
 
-1. [Lade auf deinem Handy die neueste Android-App herunter](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android-app.apk).
-2. Öffne die heruntergeladene Datei und lass Android sie über die vorhandene App installieren.
+- Wenn du die App aus Google Play installiert hast, aktualisiert Google Play sie.
+- Wenn du die Datei von GitHub installiert hast, [lade auf deinem Handy die neueste Android-App herunter](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android-app.apk). Öffne die heruntergeladene Datei und lass Android sie über die vorhandene App installieren.
 
 > **Warnung:** Entfern die App nicht vorher. Android löscht deine Chats und Charaktere zusammen mit ihr.
 
@@ -118,7 +119,11 @@ Nutzt du die Termux-APK, [lade die neueste herunter](https://github.com/Pasta-De
 
 ### iPhone und iPad
 
-Diese Geräte führen den Server nicht aus. Das Symbol auf dem Home-Bildschirm ist eine PWA, also eine Website, die auf dem Home-Bildschirm gespeichert ist und sich wie eine App öffnet.
+**Mit der App für iPhone und iPad:** Mit der App läuft Marinara auf dem Gerät selbst. Sie wird noch getestet und kommt in den App Store, sobald Apple sie freigegeben hat. Updates kommen dann aus dem App Store. Siehe [App aktualisieren](installation/iphone-app.md#update-the-app). Wenn die App ein Marinara auf einem anderen Gerät öffnet, aktualisiere Marinara auch dort.
+
+> **Warnung:** Entfern die App nicht, um sie zu aktualisieren. iOS löscht deine Chats und Charaktere zusammen mit ihr.
+
+**Mit Safari oder einem Symbol auf dem Home-Bildschirm:** Marinara läuft auf einem anderen Gerät. Das Symbol ist eine PWA, also eine Website, die auf dem Home-Bildschirm gespeichert ist und sich wie eine App öffnet.
 
 1. Aktualisiere den Rechner, den Container-Host oder das Android-Gerät, auf dem dein Marinara-Server läuft. Nutz dafür den passenden Abschnitt oben.
 2. Lad die App auf dem Home-Bildschirm oder den Safari-Tab neu.
@@ -197,9 +202,16 @@ Nimm diesen Weg, wenn du Marinara headless betreibst, zum Beispiel auf einem Ser
 
 Du legst in Termux ein Backup an und importierst es in der Android-App. Siehe [Daten aus Termux übernehmen](installation/android-app.md#move-your-data-over-from-termux).
 
+### Zur App für iPhone und iPad
+
+Deine Chats liegen auf dem Computer oder Server, auf dem Marinara läuft, auch wenn du es in Safari oder über ein Symbol auf dem Home-Bildschirm öffnest. Du hast zwei Möglichkeiten:
+
+- **Lass sie dort.** Verbinde die App mit diesem Marinara. Du musst nichts übertragen. Siehe [Mit Marinara auf einem anderen Gerät verbinden](installation/iphone-app.md#connect-to-marinara-on-another-device).
+- **Übertrag sie auf dein iPhone oder iPad.** Dann braucht die App kein anderes Gerät mehr. Du legst dort, wo Marinara läuft, ein Backup an und importierst es in der App. Siehe [Daten aus einem anderen Marinara übernehmen](installation/iphone-app.md#move-your-data-over-from-another-marinara).
+
 ## Update aus der App heraus
 
-Marinara kann bei GitHub nach einer neueren Version suchen. Manche Installationen können das Update auch aus dem Browser einspielen. Die Desktop-App aktualisiert sich stattdessen selbst, und die Android-App hat keine Update-Prüfung. Dieser Abschnitt gilt also nicht für sie.
+Marinara kann bei GitHub nach einer neueren Version suchen. Manche Installationen können das Update auch aus dem Browser einspielen. Die Desktop-App aktualisiert sich stattdessen selbst, und die Handy-Apps haben keine Update-Prüfung. Dieser Abschnitt gilt also nicht für sie.
 
 1. Öffne **Settings** (Einstellungen).
 2. Wechsle zum Tab **Advanced**.
@@ -273,6 +285,7 @@ Nutz sie, wenn die App veraltet oder leer aussieht, obwohl der Server schon aktu
 
 Ein Update ersetzt den Programmcode, nicht deinen Datenordner oder das Volume `marinara-data`. Chats, Charaktere, Personas, Lorebooks, Presets, Verbindungen und Einstellungen bleiben, wo sie sind. Wo die Daten liegen, steht unter [Marinara sichern und wiederherstellen](data/backup-and-restore.md).
 
+- **Alter und Nutzungsbedingungen.** Eine Installation, die noch nicht gefragt hat, fragt nach dem Update einmal, ob du 18 oder älter bist, und zeigt die Nutzungsbedingungen. Siehe [Alter bestätigen und Nutzungsbedingungen annehmen](home/welcome.md#confirm-your-age-and-accept-the-terms). Bis du antwortest, wartet nur die Seite der App. Der Server läuft weiter, mit seinen automatischen Updates und den Verbindungen von Gästen im Mehrspielermodus.
 - **Optionale Pakete.** Kommst du von einer Version, die Erstanbieter-Agenten, Karten, Anrufe oder Conversation-Spiele mitgeliefert hat, lädt der erste Start die passenden optionalen Pakete herunter. Deine Auswahl, deine Einstellungen und der Verlauf bleiben erhalten. Lass den Server für diesen ersten Start online. Ist die Download-Quelle nicht erreichbar, versucht Marinara es beim nächsten Start erneut und löscht nichts.
 - **Sprache der Anleitungen.** Nutzt du eine heruntergeladene Doku-Sprache (**Einstellungen → Allgemein → Sprache → Dokumentationssprache**), frischt der erste Start nach einem Update sie auf. Ist die Quelle nicht erreichbar, behält Marinara dein installiertes Paket, zeigt fehlende Anleitungen auf Englisch und versucht es beim nächsten Start erneut.
 - **Konten für Music & Sound Effects.** Beim Upgrade von einer Version ohne diesen Kontotyp bekommt jedes Audio-Konto mit eingeschalteter Generierung ein separates Konto für Music & Sound Effects. Ältere eigenständige ElevenLabs-Einstellungen für Game können ein eigenes erzeugen, sodass du mehr als eines sehen kannst. Sprachkonten und Stimmenzuweisungen bleiben unverändert, und gespeicherte Game-Konto-IDs ändern sich nicht. Die Generierung funktioniert nur, wenn das passende migrierte Konto verfügbar ist und darin die Option für Musik oder Soundeffekte eingeschaltet ist. Wähle andernfalls ein anderes geeignetes Konto. Entfernst du ein migriertes Konto, wird es beim Neustart nicht neu angelegt. Aus einem Profil wiederhergestellte Endpunkte bleiben unverfügbar, bis du sie lokal geprüft und gespeichert hast.
@@ -331,6 +344,7 @@ Fehlermeldungen und Lösungen findest du unter [Fehlerbehebung in Marinara Engin
 - [Fehlerbehebung in Marinara Engine](TROUBLESHOOTING.md)
 - [Installationsanleitung für die Desktop-App](installation/desktop-app.md)
 - [Installationsanleitung für die Android-App](installation/android-app.md)
+- [Installationsanleitung für die App für iPhone und iPad](installation/iphone-app.md)
 - [Installationsanleitung für Windows](installation/windows.md)
 - [Installationsanleitung für macOS und Linux](installation/macos-linux.md)
 - [Im Container betreiben (Docker / Podman)](installation/containers.md)

@@ -127,6 +127,8 @@ Para conservar los efectos, desactiva **Reducir efectos ambientales** en **Confi
 
 Si tu escritorio de Linux no muestra ningún icono, vuelve a iniciar la app para recuperar la ventana. Para salir, pulsa <kbd>Ctrl</kbd>+<kbd>Q</kbd>.
 
+Para darle otro icono a la app, usa [**Icono de la app**](../appearance/appearance-settings.md#app-icon) en **Configuración → Apariencia → Tema**. El icono de la barra de menús de macOS no cambia.
+
 El menú y los mensajes propios de la app usan el idioma que eliges en **Settings → General → App behavior → Language** (Configuración → General → Comportamiento de la app → Idioma).
 
 <a id="update-the-app"></a>

@@ -204,7 +204,7 @@ Kiedy postać wraca po opuszczeniu sceny, tracker używa jej ostatnich zapisanyc
 
 - **Faza**: Post-Processing.
 - **Gdzie działa**: Roleplay.
-- **Najważniejsze ustawienia**: **Add as Prompt Section** (domyślnie włączone). **Change outfits and forms from the story** (zmiana strojów i form na podstawie fabuły, domyślnie wyłączone w **Wardrobe**) pozwala wybrać pasujący strój lub formę z garderoby persony, gdy w fabule zmienia ona ubranie lub przechodzi przemianę. Działa tak jak Character Tracker dla postaci (zobacz [Garderoba: stroje i przemiany](../characters/wardrobe.md)). Sekcja **Pola persony** ma przełączniki **Status**, **Paski stanu**, **Pule RPG**, **Strój** i **Własne pola**. **Status** i **Paski stanu** są domyślnie włączone, a pozostałe wyłączone. **Pule RPG** śledzą HP, MP i inne pule ze statystyk Roleplay persony w każdym czacie, zaczynając od wartości zapisanych w personie; atrybuty pozostają takie, jak tam ustawiono. **Strój** to krótki wiersz opisujący ubranie persony, niezależny od garderoby. Opcja **Własne pola** przyjmuje po jednej nazwie w wierszu w polu **Nazwy własnych pól**; czat bez pól persony zaczyna od tych pól, a agent je uzupełnia. Wyłączone pole jest pomijane w prompcie agenta, trackerach i stanie trackerów wysyłanym do promptów, w każdym czacie. Wcześniej zapisane wartości pozostają i wracają po ponownym włączeniu pola. Zobacz [Kolory postaci i Statystyki Roleplay](../characters/colors-and-stats.md).
+- **Najważniejsze ustawienia**: **Add as Prompt Section** (domyślnie włączone). **Change outfits and forms from the story** (zmiana strojów i form na podstawie fabuły, domyślnie wyłączone w **Wardrobe**) pozwala wybrać pasujący strój lub formę z garderoby persony, gdy w fabule zmienia ona ubranie lub przechodzi przemianę. Działa tak jak Character Tracker dla postaci (zobacz [Garderoba: stroje i przemiany](../characters/wardrobe.md)). W **Persona fields** (pola persony) są przełączniki **Status**, **Status bars** (paski stanu), **RPG pools** (pule RPG), **Outfit** (strój) i **Custom fields** (pola niestandardowe). **Status** i **Status bars** są domyślnie włączone, a pozostałe wyłączone. W przypadku pasków stanu agent odczytuje też z karty persony **Minimum** (minimum), **Bad end** (zły koniec) i **Tracking note** (notatka do śledzenia) każdego paska. **RPG pools** śledzi HP, MP i inne pule ze statystyk Roleplay persony w każdym czacie. Pule zaczynają od wartości z karty persony, a atrybuty pozostają takie, jak ustawiono na karcie. **Outfit** to krótki wiersz opisujący ubranie persony, niezależny od garderoby. Dla **Custom fields** wpisz po jednej nazwie w wierszu w **Custom field names** (nazwy pól niestandardowych). Czat, w którym nie ma pól persony, zaczyna od tych pól i od **Tracker Custom Fields** (własnych pól trackera) twojej persony, a agent je uzupełnia. Wyłączone pole nie trafia do promptu agenta, trackerów ani stanu trackerów przekazywanego w promptach, w żadnym czacie. Zapisane wartości pozostają i wracają po ponownym włączeniu pola. Zobacz [Kolory postaci i Statystyki Roleplay](../characters/colors-and-stats.md).
 
 ### Custom Tracker
 
@@ -265,7 +265,7 @@ Dodaje do fabuły zagnieżdżone miejsca i powiązania przestrzenne. Tworzysz re
 
 ## Agenci różni
 
-Agenci różni wnoszą dodatki: obrazy, muzykę, reakcje publiczności i aktualizacje kart postaci. Ta grupa zawiera też pakiety funkcji, takie jak Calls, Storyboard i 2D and 3D Avatars, oraz gry czatowe w trybie Conversation (od UNO po Wordle), które **Biblioteka → Agenci** wymienia w sekcji **Gry na czacie**.
+Agenci różni wnoszą dodatki: obrazy, muzykę, reakcje publiczności i aktualizacje kart postaci. Ta grupa zawiera też pakiety funkcji, takie jak Calls, Storyboard i 2D and 3D Avatars, oraz gry czatowe trybu Conversation (od Last Card do Five Letters), które **Biblioteka → Agenci** pokazuje w sekcji **Gry na czacie**.
 
 ### Echo Chamber
 
@@ -384,13 +384,13 @@ Dodaje rozmowy audio i wideo na żywo z postaciami w trybie Conversation: rozmow
 - **Gdzie działa**: Conversation.
 - **Najważniejsze ustawienia**: otwórz **Ustawienia czatu → Agents → Calls**, aby włączyć rozmowy i wybrać zachowanie mowy, mikrofonu, dzwonka i wideo. Zobacz [Rozmowy audio i wideo w trybie Conversation](../conversation/calls.md). Instalacja i usunięcie wymagają ponownego uruchomienia.
 
-### UNO
+### Last Card
 
-Dodaje stół do gry UNO z pilnowaniem zasad, przeznaczony dla ciebie i postaci w trybie Conversation, z zasadami domowymi i od dwóch do dziesięciu graczy.
+Dodaje stół z pilnowaniem zasad do Last Card, gry karcianej w dopasowywanie kolorów i liczb, przeznaczony dla ciebie i postaci w trybie Conversation, z zasadami domowymi i od dwóch do dziesięciu graczy.
 
 - **Integracja**: pakiet gry w trybie Conversation.
 - **Gdzie działa**: Conversation.
-- **Najważniejsze ustawienia**: uruchom grę z listy gier albo komendą `/uno`, a potem wybierz graczy i zasady domowe. Instalacja i usunięcie wymagają ponownego uruchomienia.
+- **Najważniejsze ustawienia**: uruchom grę z listy gier albo komendą `/lastcard`, a potem wybierz graczy i zasady domowe. Instalacja i usunięcie wymagają ponownego uruchomienia.
 
 ### Chess
 
@@ -440,13 +440,13 @@ Stół Blackjack przeciw kasynu dla postaci Conversation.
 - **Gdzie działa**: Conversation.
 - **Główne ustawienia**: zacznij przez `/blackjack` lub prompt postaci. Włącz **Blackjack** w **Ustawienia czatu → Agenci → Commands**, aby postacie zaczynały same. Instalacja wymaga restartu, usunięcie nie.
 
-### Wordle
+### Five Letters
 
-Codzienny wyścig słowny Wordle z postaciami Conversation.
+Dodaje codzienny wyścig w zgadywaniu pięcioliterowego słowa z postaciami w trybie Conversation.
 
 - **Integracja**: pakiet gry w trybie Conversation.
 - **Gdzie działa**: Conversation.
-- **Główne ustawienia**: zacznij dzisiejszy `/wordle`. Włącz **Wordle** w **Ustawienia czatu → Agenci → Commands**, aby postacie zaczynały same. Instalacja wymaga restartu, usunięcie nie.
+- **Najważniejsze ustawienia**: zacznij dzisiejszą grę poleceniem `/fiveletters` i włącz **Five Letters** w **Ustawienia czatu → Agenci → Komendy**, żeby postacie mogły same zaczynać dzisiejszą grę. Instalacja wymaga ponownego uruchomienia, usunięcie nie.
 
 ## Powiązane przewodniki
 

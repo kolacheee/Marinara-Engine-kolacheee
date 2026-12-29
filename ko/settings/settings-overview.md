@@ -230,6 +230,7 @@ Marinara는 알림에 기본 내장 소리를 재생합니다. 직접 고른 소
 | 섹션 | 포함된 항목 | 자세히 보기 |
 | --- | --- | --- |
 | **Updates** | **Release channel**(릴리스 채널), **Check for updates**(업데이트 확인), **Refresh app**(앱 새로고침) | [Marinara Engine 업데이트](../UPGRADING.md) |
+| **Engine in this app**(이 앱의 Engine) | 휴대폰 앱에서 열 Engine을 휴대폰의 Engine과 다른 기기의 Engine 중에서 고릅니다. 휴대폰 앱에만 있습니다. | [Android 앱](../installation/android-app.md#switch-between-your-phone-and-another-device), [iPhone 및 iPad 앱](../installation/iphone-app.md#switch-between-your-iphone-and-another-device) |
 | **Server** | **Restart server**(서버 재시작) | |
 | **Timeouts & retries** | 응답이 느린 백엔드를 기다릴 시간과 **Retry failed provider calls**(실패한 프로바이더 호출 재시도) | [서버 설정 참고 문서](../CONFIGURATION.md) |
 | **Custom request parameters** | 제공자별 요청 필드에 재사용할 수 있는 조작 항목 | [생성 파라미터](../prompts/generation-parameters.md) |

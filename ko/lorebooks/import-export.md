@@ -28,7 +28,7 @@ Marinara는 파일에 들어 있던 날짜를 생성 날짜로 그대로 씁니�
 
 ## Chub에서 로어북 다운로드하기
 
-[Chub](https://chub.ai/lorebooks)에 공유된 로어북은 먼저 파일을 저장하지 않아도 가져올 수 있습니다.
+[Chub](https://chub.ai/lorebooks)에 공유된 로어북은 파일을 먼저 저장하지 않고도 가져올 수 있습니다. 휴대폰 앱이 휴대폰 자체에서 Marinara를 실행할 때는 **Download**가 회색으로 표시되므로, 대신 로어북 파일을 가져오세요.
 
 1. **Library → Lorebooks**(라이브러리 → 로어북)를 열고 위쪽의 **Browse online**(온라인 둘러보기)을 클릭하세요. (클래식 레이아웃에서는 **Lorebooks** 패널을 열고 **Download**(다운로드)를 클릭하세요.) **Browse lorebooks online**(온라인 로어북 둘러보기)이라는 제목으로 Card Browser가 열립니다.
 2. 검색하거나 정렬하거나 태그로 필터링한 다음 로어북을 클릭하세요. 해당 페이지에 설명과 처음 30개 항목이 표시됩니다. 항목을 클릭하면 읽을 수 있습니다.

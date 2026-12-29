@@ -18,6 +18,10 @@ Marinara EngineのAndroidアプリは、スマートフォンやタブレット�
 1. スマートフォンで[Androidアプリをダウンロード](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android-app.apk)をタップします。ファイル名は`marinara-engine-android-app.apk`です。APKとは、Androidアプリのインストール用ファイルです。
 2. ダウンロードしたファイルを開き、Androidにアプリをインストールさせます。
 3. **Marinara Engine**を開きます。
+4. **Are you 18 or older?**(18歳以上ですか?)の下の**Yes**(はい)をタップします。**No**(いいえ)を選ぶとアプリが閉じます。
+5. 利用規約の要点を読み、**Accept**(同意する)をタップします。
+
+アプリが年齢を尋ねるのは一度だけです。あとで規約が変わると、もう一度表示されることがあります。
 
 > **Note:** 名前に`-app`が付かない`marinara-engine-android.apk`は、Termux APKです。AndroidでMarinaraを動かす以前からの方法で、別のアプリです。[Termuxのガイド](android-termux.md)を参照してください。
 
@@ -54,6 +58,8 @@ Marinaraの手前にある[ログイン用プロキシ](../REMOTE_ACCESS.md#logi
 
 **Scan**をタップすると、アプリはカメラの使用許可を求めます。Android 17以降では、初回に**Nearby devices**(付近のデバイス)の許可も求められます。許可しないとアプリがネットワークに接続できないため、許可してください。
 
+<a id="switch-between-your-phone-and-another-device"></a>
+
 ### スマートフォンと別のデバイスを切り替える
 
 アプリは、最後に使ったMarinaraを開きます。切り替えるには、**Settings → Advanced → Engine in this app**(設定 → 詳細設定 → このアプリのEngine)を開きます。Marinaraがスマートフォンで動いている場合は**Connect to another device**(別のデバイスに接続)、別のデバイスで動いている場合は**Switch Engine**(Engineを切り替え)をタップします。アプリのアイコンを長押しして、**Change server**(サーバーを変更)をタップしてもかまいません。
@@ -81,6 +87,10 @@ Marinaraの手前にある[ログイン用プロキシ](../REMOTE_ACCESS.md#logi
 
 スマートフォン自体でMarinaraを動かしている場合は、チャットがAIサービスに送られる前に、サービスごとに1回だけ確認があります。表示される質問は、サービス名の入った**Send your chats to …?**(チャットを…に送りますか?)です。同意する場合は**Allow**(許可)をタップします。**Not now**(今はしない)をタップすると、そのサービスには何も送られません。答えを変えるには、**Connections**(接続)を開き、アカウントの **⋯** をタップし、**Edit account**(アカウントの編集)を選んで、**What this phone sends**(このスマートフォンが送るもの)を見てください。スマートフォン上のモデルや自宅のネットワーク上のモデルについては、質問は出ません。Google TranslateやDeepLで初めてメッセージを翻訳するときにも、同じ質問が表示されます。その答えは、**Chat Settings**(チャット設定)の**Translation**(翻訳)で変えられます。
 
+### アプリのアイコンを変える
+
+**設定 → 外観 → テーマ**を開き、**アプリのアイコン**から1つ選びます。アプリを離れてから数秒後に、ホーム画面のアイコンが変わります。このときアプリは閉じるので、次に開くと最初から起動します。[App icon](../appearance/appearance-settings.md#app-icon)を参照してください。
+
 <a id="leave-the-app-during-a-reply"></a>
 
 ### 返信の途中でアプリを離れる
@@ -102,6 +112,8 @@ Marinaraが返信を書いているあいだに、別のアプリを使ったり
 ## アプリをアップデートする
 
 アプリは、新しいバージョンがあるかを自分では確認しません。今のバージョンは**Settings → Advanced → App version**(設定 → 詳細設定 → アプリのバージョン)で確認できます。
+
+Google Playからアプリをインストールした場合は、Google Playがアップデートします。GitHubのファイルからインストールした場合は、次のようにします。
 
 1. もう一度[Androidアプリをダウンロード](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android-app.apk)をタップします。このリンクからは、いつでも最新のリリースをダウンロードできます。
 2. ダウンロードしたファイルを開き、Androidに今のアプリへ上書きインストールさせます。
@@ -173,6 +185,24 @@ Termuxにあるデータは、バックアップファイルを使ってアプ�
 - 分岐と分岐元のチャットとのつながり。分岐そのものは、名前と一緒に残ります。
 - インストール済みのエージェント。データの大部分は移され、エージェントをインストールするとまた使えます。ただし、Slurpのデータは移されません。
 - ダウンロードしたモデル、以前のバックアップ、ログ。
+
+<a id="report-a-problem"></a>
+
+## 問題を報告する
+
+アプリには、不具合を報告するためのフォームがあります。GitHubやDiscordのアカウントは必要ありません。
+
+1. **Settings**(設定)を開き、一番下の**Report a problem**(問題を報告)をタップします。ホーム画面のブックマークでは、**FAQ**の隣にあります。
+2. 問題の種類を選び、何が起きたかを書きます。パスワード、キー、個人情報は書かないでください。画像は送れないため、何が写っているかを文章で説明してください。
+3. **Offensive AI reply**(不快なAIの返信)では、その返信を貼り付けることもできます。AIサービスと、開いているチャットのモデルはアプリが入力します。
+4. **Check before sending**(送信前に確認)をタップします。報告に含まれる内容がすべて表示されます。変更したり取り除いたりするには、**Go back**(戻る)をタップします。
+5. **Send**(送信)をタップします。
+
+うまくいかなかった場合は、理由が表示され、書いた内容はそのまま残ります。**Try again**(もう一度試す)をタップしてください。
+
+報告はDiscordのMarinaraチームに届き、90日後に削除されます。連絡先が含まれないため、報告に返信することはできません。返信が必要な場合は、こちらにメールを送ってください: marinara_spaghetti@proton.me
+
+ほかのウェブサイトを開くときと同じように、リクエストによってインターネット上のアドレスも相手に伝わります。アプリで別のデバイスのMarinaraを開いているときは、そのMarinaraのアドレスも伝わります。
 
 ## 関連ガイド
 

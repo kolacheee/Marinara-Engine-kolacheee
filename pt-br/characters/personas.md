@@ -118,6 +118,8 @@ Estes recursos funcionam como nos personagens, com a persona como assunto:
 - **Ativar o Persona Stats** liga as barras de status, medidores de necessidades como fome e humor. Ao ativar do zero, você recebe Satiety, Energy, Hygiene e Mood, cada uma em 100 de 100. O agente **Persona Stats** ajusta esses valores conforme a história avança.
 - **Ativar atributos de Roleplay** liga os Pools (barras como HP e MP) e os Attributes (números como força). Os dois são explicados em [Cores do personagem e Status de Roleplay](colors-and-stats.md). Ao ativar do zero, você recebe HP e MP em 100 de 100 e STR, DEX, CON, INT, WIS e CHA em 10. Esses valores são enviados com a persona para o combate e o Game Mode, e para as rolagens opcionais. Os agentes não os atualizam.
 
+Os **Campos personalizados do tracker** são campos de texto que os trackers mantêm atualizados, como ferimentos. Veja [Campos personalizados do tracker](colors-and-stats.md#tracker-custom-fields).
+
 Em **Game Mode**, um bloco **Ícone de Game Mode** define a imagem do seu marcador em um combate do Game Mode. Veja [Ícone de Game Mode](colors-and-stats.md#game-mode-icon). Quando um conjunto de regras do Game Mode (regras para jogos no estilo RPG de mesa) está instalado, um bloco **Fichas de conjuntos de regras** contém a sua configuração inicial para ele. Veja [Fichas de conjuntos de regras](colors-and-stats.md#ruleset-sheets). Os valores que você define são os padrões iniciais para novos chats.
 
 ## Importar e exportar personas

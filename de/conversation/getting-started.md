@@ -56,13 +56,13 @@ Jede Familie hat einen eigenen Schalter. Alle sind zunächst an, außer **Videos
 | **Music** | Songs über den aktiven Music Player abspielen. | Music DJ |
 | **Haptics** | Verbundene Haptik-Geräte steuern. | Haptic Feedback |
 | **Calls** | Dich für einen Anruf anklingeln. | Calls |
-| **UNO** | Eine Partie UNO starten oder annehmen. | UNO |
+| **Last Card** | Eine Partie Last Card starten oder annehmen. | Last Card |
 | **Chess** | Eine Schachpartie annehmen. | Chess |
 | **Poker** | Sich zu Texas Hold'em setzen. | Poker |
 | **8-Ball Pool** | Eine Partie Pool aufbauen. | 8-Ball Pool |
 | **Tic-Tac-Toe** | Eine Tic-Tac-Toe-Partie annehmen. | Tic-Tac-Toe |
 | **Rock-Paper-Scissors** | Eine Partie annehmen. | Rock-Paper-Scissors |
-| Weitere Spiele, nach dem jeweiligen Spiel benannt | Starte das Spiel oder nimm eine Einladung dazu an. | Das jeweilige Spiel, etwa Blackjack oder Wordle |
+| Weitere Spiele, nach dem jeweiligen Spiel benannt | Starte das Spiel oder nimm eine Einladung dazu an. | Das jeweilige Spiel, etwa Blackjack oder Five Letters |
 
 Zu **Influence** und **Notes** siehe [Eine Conversation mit einem Roleplay oder Game verknüpfen](../chats/connected-chats.md). Die letzte Spalte nennt den Agenten, den du unter **Library → Agents** installierst.
 
@@ -114,7 +114,7 @@ Mehr Hilfe: [Fehlerbehebung bei Marinara Engine](../TROUBLESHOOTING.md).
 
 - [Selfies](selfies.md): Charaktere senden generierte Fotos von sich selbst.
 - [Audio- und Videoanrufe in Conversation](calls.md)
-- [Tischspiele](table-games.md): Starte eine Partie mit `/uno`, `/chess`, `/poker`, `/8ball`, `/tictactoe` oder `/rps`.
+- [Tischspiele](table-games.md): Starte eine Partie mit `/lastcard`, `/chess`, `/poker`, `/8ball`, `/tictactoe` oder `/rps`.
 - [Zeitpläne der Charaktere und autonome Nachrichten](schedules.md)
 - [Profile in Conversation Mode](profiles.md)
 - [Eigene Emojis, Sticker und GIFs](emoji-stickers-gifs.md)

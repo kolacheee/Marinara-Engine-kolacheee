@@ -12,6 +12,7 @@ Tout ce que tu crées vit dans un seul dossier sur l'ordinateur qui exécute le 
 
 - Dans l'application de bureau, c'est `%APPDATA%\Marinara Engine\data` sous Windows, `~/Library/Application Support/Marinara Engine/data` sous macOS et `~/.config/Marinara Engine/data` sous Linux, sauf si tu l'as déplacé.
 - Dans l'application Android, il est dans le stockage privé de l'application, que tu ne peux pas ouvrir. Voir [Copier tes données depuis Android](#copy-your-data-from-android).
+- Dans l'application pour iPhone et iPad, il est dans le stockage propre à l'application. L'application Fichiers ne le montre pas. La sauvegarde de l'appareil lui-même, dans iCloud ou sur un ordinateur, le contient. Voir [Garder une copie de tes données](../installation/iphone-app.md#keep-a-copy-of-your-data).
 - Dans les autres installations, c'est par défaut un dossier nommé `data` à côté des fichiers du serveur. Si `DATA_DIR` est défini, c'est le dossier que `DATA_DIR` indique.
 - Dans le conteneur Docker officiel, c'est `/app/data`.
 - Pour voir le chemin exact, ouvre **Paramètres → Données → Sauvegarde et restauration** : la ligne **Dossier de données :** sous les réglages de sauvegarde automatique l'affiche. Tu peux aussi rechercher `data folder` dans les réglages. Ou regarde la fenêtre où tu as démarré Marinara (le terminal ou la console). Au démarrage, elle affiche une ligne qui commence par `[storage] DATA_DIR=` suivie du chemin. Si tu ne trouves pas cette fenêtre, cherche un dossier nommé `data` dans le dossier Marinara.
@@ -57,6 +58,8 @@ Les modèles qui s'exécutent sur cet ordinateur se trouvent dans deux autres do
 
 Ils peuvent occuper plusieurs gigaoctets. **Télécharger la sauvegarde** et les sauvegardes automatiques excluent ces deux dossiers : après une restauration sur un autre ordinateur, Marinara les télécharge donc de nouveau quand tu en as besoin. Pour libérer cet espace, supprime un modèle depuis sa page dans **Bibliothèque → Connexions → Sur cet appareil**, par exemple avec **Supprimer les fichiers** dans **Embeddings** ou le bouton corbeille dans **Dictée**. Les développeurs peuvent lire le [stockage par fichiers](../development/file-storage.md).
 
+<a id="keep-the-encryption-key-file"></a>
+
 ## Garde le fichier de clé de chiffrement
 
 Marinara chiffre tes clés API enregistrées. La clé pour cela est le fichier `.encryption-key` dans le dossier de données.
@@ -64,6 +67,8 @@ Marinara chiffre tes clés API enregistrées. La clé pour cela est le fichier `
 Si tu copies tes données vers un nouvel ordinateur sans ce fichier, Marinara ne peut pas lire tes clés API enregistrées. Tu dois les saisir à nouveau. Copie-le avec le reste du dossier de données.
 
 Certaines installations donnent la clé par la variable d'environnement `ENCRYPTION_KEY`. Dans ce cas, il n'y a pas de fichier à copier. Garde cette valeur en lieu sûr, à part. Voir la [référence de configuration du serveur](../CONFIGURATION.md).
+
+Dans l'application pour iPhone et iPad, la clé se trouve dans le trousseau de l'appareil, là où iOS garde les mots de passe. Il n'y a pas de fichier de clé. Si tu transfères tes données vers un autre iPhone et que la clé ne suit pas, une bannière nomme les comptes qui ont de nouveau besoin de leur clé API. Saisis chaque clé dans **Connections** (Connexions).
 
 <a id="copy-your-data-from-android"></a>
 

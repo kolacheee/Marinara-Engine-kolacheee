@@ -77,16 +77,65 @@ La pestaña **Stats** de una persona tiene dos bloques separados, cada uno con s
 - **Barras de estado de la persona**, que se activan con **Activar estadísticas de la persona**, siguen necesidades físicas y mentales. Las barras iniciales son Satiety, Energy, Hygiene y Mood, cada una en 100 de 100. En **Barras de estado**, cada barra tiene un color, un icono, un nombre y un máximo. Haz clic en **Add** para crear una y en la X para quitar una.
 - **Activar estadísticas de Roleplay** funciona como en una tarjeta de personaje. Le da a tu persona **Pools** (que empiezan con HP y MP en 100 de 100) y **Attributes** (que empiezan con STR, DEX, CON, INT, WIS y CHA en 10).
 
+<a id="say-what-a-status-bar-means"></a>
+
+#### Explicar qué significa una barra de estado
+
+Haz clic en la flecha al final de una barra de estado (**Más opciones**) para definir cómo funciona. Todas las opciones son opcionales. Una barra que no toques va de 0 a su máximo, y el valor malo es el bajo.
+
+| Opción | Qué hace |
+| --- | --- |
+| **Minimum** (Mínimo) | El valor más bajo de la barra. Puede ser menor que 0. Déjalo vacío para usar 0. |
+| **Bad end** (Extremo malo) | **Low is bad** (Bajo es malo) sirve para una barra como Energía. **High is bad** (Alto es malo) sirve para una barra como Fatiga. **Neither** (Ninguno) sirve para una barra cuyo punto bueno está en el medio, como la temperatura corporal. Decide cuándo un indicador circular muestra su color de aviso, y el agente **Persona Stats** lo lee. |
+| **Tracking note** (Nota de seguimiento) | Le dice al agente **Persona Stats** qué significan los extremos de la barra y con qué rapidez cambia. Admite hasta 2000 caracteres. Solo la lee ese agente, no el modelo que escribe la historia. |
+| **Ranges** (Rangos) | Nombres para partes de la barra, como Descansada, Cansada y Agotada. Una barra admite hasta 20. |
+
+Para añadir un rango:
+
+1. En **Ranges**, haz clic en **Add range** (Añadir rango).
+2. Define **From** (Desde) y **To** (Hasta). Los dos valores pertenecen al rango.
+3. Escribe un **Label** (Etiqueta). Aparece junto a la barra mientras el valor está en este rango.
+4. Opcional: en **Effect in the story (macros work)** (Efecto en la historia), escribe qué le hace este estado a tu persona, por ejemplo `Sluggish; yawns and tires more easily.`
+5. Opcional: haz clic en **Add a color** (Añadir un color). La barra tiene ese color mientras el valor está en el rango.
+6. Guarda la persona.
+
+La etiqueta y el efecto del rango actual van al prompt de la historia, junto al valor de la barra. Los rangos sin efecto, y aquellos en los que no está el valor, no añaden nada al prompt. Las [macros](../prompts/macros.md) del efecto se rellenan de nuevo en cada respuesta, así que `{{random::stumbles::yawns}}` puede elegir otra palabra cada vez.
+
+- Cuando dos rangos se solapan, cuenta el primero de la lista.
+- Cuando un valor cae entre dos rangos, como 49,5 entre 0-49 y 50-79, cuenta el rango inferior.
+
+Estas opciones se quedan en la tarjeta de la persona. Un cambio se aplica al instante en todos los chats que usan esa persona.
+
+Si la etiqueta del rango no aparece, comprueba que la barra del chat se llame igual que la barra de la tarjeta.
+
 #### Copiar o pegar barras de estado como JSON
 
 JSON es un formato de texto sin formato para datos. Te permite copiar un conjunto completo de barras de estado a otra persona, o pegar uno de una guía.
 
 1. En la pestaña **Stats** de la persona, activa **Activar estadísticas de la persona**.
-2. Junto a **Barras de estado**, haz clic en **JSON**. Las barras aparecen como una lista, cada una con un `name`, `value`, `max` y `color`. El `value` es el valor inicial de la barra en un chat nuevo.
+2. Junto a **Barras de estado**, haz clic en **JSON**. Las barras aparecen como una lista, cada una con un `name`, `value`, `max` y `color`. El `value` es el valor inicial de la barra en un chat nuevo. Una barra con [más opciones](#say-what-a-status-bar-means) también tiene `min`, `direction` (`low_bad`, `high_bad` o `neutral`), `trackingNote` o `ranges`. Un rango tiene `min`, `max` y `label`, y puede tener `color` y `effect`.
 3. Copia el texto o reemplázalo por la lista que quieras.
 4. Haz clic en **Guardar** en el encabezado.
 
-Si el texto no es JSON válido, o a una barra le falta uno de esos valores o tiene un `max` menor que 1, aparece un error encima del cuadro y las barras se mantienen como estaban hasta que lo corrijas. Para volver a ver las barras como filas, haz clic en **Campos**.
+Si el texto no es JSON válido, a una barra le falta `name`, `value`, `max` o `color`, o alguno de sus otros valores no se puede usar, un error encima del cuadro dice qué corregir. Las barras se quedan como estaban hasta que lo corrijas. Para volver a ver las barras como filas, haz clic en **Fields** (Campos).
+
+<a id="tracker-custom-fields"></a>
+
+### Campos personalizados del tracker
+
+Los **Campos personalizados del tracker** son campos de texto que los trackers mantienen al día, como las heridas o la reputación. Cada uno tiene un nombre y un valor inicial. Los tienen tanto los personajes como las personas, y funcionan aunque los interruptores de estadísticas estén desactivados.
+
+- Los campos de un personaje se copian en cada chat nuevo de Roleplay con ese personaje. El agente **Character Tracker** los actualiza.
+- Los campos de una persona necesitan que **Custom fields** (Campos personalizados) esté activado en **Persona fields** (Campos de la persona), en el agente **Persona Stats**. Un chat que aún no tiene campos de la persona empieza con los nombres de los ajustes del agente y con los de la persona. Si los dos tienen el mismo nombre, se usa el valor inicial de la persona.
+
+Para añadir un campo a una persona:
+
+1. En la sección **Estadísticas de Roleplay** de la persona, busca **Campos personalizados del tracker** y haz clic en **Añadir**.
+2. Escribe un **Field name** (Nombre del campo) y un **Initial value** (Valor inicial).
+3. Opcional: en el cuadro de debajo, escribe cómo debe seguir el agente ese campo, por ejemplo cuándo cambiarlo. Solo el agente Persona Stats lee esta nota.
+4. Haz clic en **Guardar** en el encabezado.
+
+Un chat que ya tiene campos de la persona conserva su propia lista cuando cambias la tarjeta o pasas a otra persona. Para añadirle los campos nuevos, usa [Sync from card](../roleplay/hud-and-trackers.md#bring-card-changes-into-a-chat).
 
 <a id="mrpg-picks-on-a-card"></a>
 
@@ -151,13 +200,14 @@ La pestaña **Stats** define el estado inicial del chat. Los agentes solo actual
 | **Pools** del personaje, como HP | El agente **Character Tracker**, a partir del combate, la curación y los eventos de la historia. No sigue la persona del jugador. |
 | **Barras de estado de la persona** | El agente **Persona Stats**, después de cada mensaje. |
 | **Pools** de la persona, como HP | El agente **Persona Stats**, cuando **RPG pools** (Reservas RPG) está activado en sus **Persona fields** (Campos de la persona). Cada chat empieza con los valores de aquí. |
+| **Campos personalizados del tracker** | En los personajes, el agente **Character Tracker**. En tu persona, el agente **Persona Stats**, si **Custom fields** está activado en **Persona fields**. |
 | **Roleplay Stats** (Estadísticas de Roleplay), como STR y DEX | Ningún agente. Se envían con la tarjeta para el combate y Game Mode, y para las tiradas opcionales en Roleplay o Game Mode. |
 
 Si no activas el agente correspondiente, los valores de los trackers se quedan en los predeterminados que definiste. La pestaña **Stats** por sí sola no actualiza nada durante el juego. Para activar estos agentes, consulta [Referencia de agentes descargables](../agents/built-in-agents.md).
 
 ## Cómo se muestran las estadísticas en el HUD
 
-Las estadísticas activadas aparecen en el HUD durante un chat. El HUD es el panel pequeño que muestra tus valores en vivo. Las barras se muestran como gradientes con código de color. Consulta [HUD y trackers](../roleplay/hud-and-trackers.md) para saber cómo moverlo u ocultarlo.
+Las estadísticas activadas aparecen en el HUD durante un chat. El HUD es el panel pequeño que muestra tus valores en vivo. Las barras se muestran como gradientes con código de color. Una barra de estado también muestra la etiqueta de su [rango](#say-what-a-status-bar-means) actual, y los dos extremos cuando su mínimo no es 0. Consulta [HUD y trackers](../roleplay/hud-and-trackers.md) para saber cómo mover u ocultar el HUD.
 
 ## Guías relacionadas
 

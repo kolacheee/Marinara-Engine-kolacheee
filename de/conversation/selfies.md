@@ -28,7 +28,7 @@ Alle liegen in den **Illustrator-Einstellungen** und gelten nur für den aktuell
 - **Bildstil**: ein gespeicherter Satz von Wörtern zum Zeichenstil, etwa „Anime“. Standardmäßig gilt der Standardstil aus den Stilprofilen in den erweiterten Einstellungen. Siehe [Bildstil-Profile](../media/style-profiles.md).
 - **Bilder pro Generierung**: wie viele Varianten pro Illustration oder Selfie erstellt werden.
 - **Resolution**: die Bildgröße. Sie erscheint, sobald Selfies ein Bildmodell haben. Standard ist 896x1152.
-- **Avatar-Referenzen senden**: sendet den Avatar oder das Sprite aller Personen im Selfie als Referenzbild, auch die deiner Persona. Standardmäßig aus. Es funktioniert nur, wenn der Bilddienst Referenzbilder akzeptiert.
+- **Avatar-Referenzen senden**: sendet den Avatar oder das Sprite aller Personen im Selfie als Referenzbild, auch die deiner Persona. Standardmäßig aus. Es funktioniert nur, wenn der Bilddienst Referenzbilder akzeptiert. Ein [Charakterbogen](../characters/sprites.md#character-sheet) mit eingeschaltetem **Als Referenz für Illustrationen verwenden** ersetzt den Avatar, auch wenn diese Einstellung aus ist.
 - **Aussehen aus der Karte anhängen**: fügt dem Prompt den Text **Aussehen** jedes Charakters oder jeder Persona im Selfie hinzu. Standardmäßig aus.
 
 Die Optionen für **Resolution** sind 512x512, 512x768, 768x768, 768x1024, 896x1152 und 1024x1024. 896x1152 ist ein hohes Porträtformat, das zu den meisten Selfies passt.

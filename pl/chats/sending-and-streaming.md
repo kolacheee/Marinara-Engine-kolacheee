@@ -61,7 +61,7 @@ Po zamknięciu formularza wszystkie niedołączone obrazy są usuwane, także po
 
 W modelu obrazów NovelAI prompt zawiera osobny opis każdej wybranej osoby, która ma tagi obrazów. Jeśli włączysz **Write the prompt for me**, Prompt Model napisze także te opisy. Widać je na podglądzie promptu, a Marinara wysyła je razem z zatwierdzonym promptem.
 
-O wysyłaniu awatarów osób do modelu obrazów jako obrazów referencyjnych decyduje ustawienie samego czatu: w Conversation ustawienie selfie, w Roleplay ustawienie Illustratora, a w Game ustawienie tego trybu. Jeśli awatary zostały wysłane jako obrazy referencyjne, informuje o tym wiersz pod obrazem.
+O wysyłaniu awatarów osób do modelu obrazów jako obrazów referencyjnych decyduje ustawienie samego czatu: w Conversation ustawienie selfie, w Roleplay ustawienie Illustratora, a w Game ustawienie tego trybu. [Arkusz postaci](../characters/sprites.md#character-sheet) z włączoną opcją **Użyj jako referencji do ilustracji** jest wysyłany nawet wtedy, gdy to ustawienie jest wyłączone. Jeśli awatary lub arkusze zostały wysłane jako obrazy referencyjne, pod obrazem pojawia się o tym informacja.
 
 Dołączony obraz zachowuje powiązanie z galerią. Kliknij go w wysłanej wiadomości, żeby otworzyć przeglądarkę obrazów z opcją **Wygeneruj ponownie** i podglądem promptu. Nowa wersja zastępuje obraz w wiadomości, a usunięcie go z galerii usuwa go też z wiadomości.
 
@@ -92,7 +92,7 @@ Oprócz **Dołącz pliki lub zdjęcia** i **Wygeneruj obraz** menu plusa oferuje
   - **Text a character** (napisz do postaci) w Roleplay pyta, do kogo piszesz, o treść wiadomości i, przy połączonym czacie Conversation, czy ma trafić do połączonego czatu, czy do czatu prywatnego. Zobacz [Pisanie do postaci z fabuły](connected-chats.md#text-a-character-from-the-story).
   - **New scene** (nowa scena) pyta, co się dzieje. Bez opisu scena kontynuuje dotychczasową rozmowę. Funkcja tworzy scenę Roleplay jako odgałęzienie czatu, tak jak `/scene`.
   - **HTML panel** (panel HTML) w Roleplay pyta, co ma pokazać panel, i daje cztery punkty wyjścia: **Map** (mapa), **Letter** (list), **Notice board** (tablica ogłoszeń) i **Character sheet** (karta postaci). Panel jest wyświetlany jako statyczny obraz bez skryptów, więc nie jest interaktywny.
-  - **Wiadomości** to podmenu z opcjami **Ukryj wiadomości**, **Pokaż ukryte wiadomości** i **Przejdź do wiadomości**. Pierwsze dwie komendy proszą o numer jednej wiadomości lub pierwszej i ostatniej w zakresie. Liczenie zaczyna się od pierwszej wiadomości w czacie. W Roleplay **Ukryj wiadomości** może ukryć je tylko przed jedną postacią. **Przejdź do wiadomości** pyta o jeden numer i przewija do niego.
+  - **Messages** (wiadomości) to podmenu z **Hide messages** (ukryj wiadomości), **Unhide messages** (odkryj wiadomości) i **Go to message** (przejdź do wiadomości). Pierwsze dwie komendy proszą o numer jednej wiadomości lub pierwszej i ostatniej w zakresie. Liczenie zaczyna się od pierwszej wiadomości w czacie. W Roleplay obie mogą dotyczyć tylko jednej postaci. **Go to message** prosi o jeden numer i przewija czat do tej wiadomości.
   - W **Illustrate** (zilustruj) podaj, co ma przedstawiać obraz, i opcjonalnie zakres wiadomości, na przykład od 4 do 9. Wybierz dowolną liczbę osób spośród postaci z czatu i **Me** albo pozostaw wybór scenie. Zostaw zakres pusty, aby użyć najnowszych wiadomości.
   - Jeśli czegoś brakuje, na przykład tekstu przypomnienia, formularz informuje o tym obok pola i nie uruchamia komendy.
   - Po zamknięciu formularza dane pozostają w tym czacie do chwili uruchomienia komendy.
@@ -150,6 +150,8 @@ Zanim pojawi się pierwsze słowo, widać imię postaci i trzy animowane kropki.
 
 Jeśli postać ma status zajęty albo nieobecny, zamiast kropek pojawia się wskaźnik oczekiwania. Odpowiedź rusza, gdy postać jest dostępna.
 
+Usługa może odrzucić żądanie, jeśli w krótkim czasie było ich zbyt wiele. Marinara czeka wtedy i ponawia próbę, maksymalnie 6 razy. W tym czasie linia obok kropek odlicza sekundy i podaje numer następnej próby, na przykład **Rate limited. Retrying in 12s (3/6)…** (limit żądań, ponowienie za 12 s). Jeśli twoje konto ma limit **Requests per minute** (żądania na minutę), linia może też pokazać **Pacing requests. Continuing in 4s…** (rozkładanie żądań w czasie, wznowienie za 4 s). Odpowiedź można zatrzymać także podczas czekania.
+
 ## Podgląd myślenia modelu
 
 Niektóre modele zwracają ukryty zapis rozumowania, nazywany "myśleniem". Gdy odpowiedź go ma, na wiadomości pojawia się ikona mózgu **View model thoughts** (podgląd myśli modelu). Kliknij ją, żeby przeczytać rozumowanie.
@@ -188,7 +190,7 @@ Jeśli błąd się powtarza, zobacz [Rozwiązywanie problemów](../TROUBLESHOOTI
 
 ## Wolne łącza i karty na telefonie
 
-Długa odpowiedź może chwilę potrwać. Możesz ją zatrzymać w każdej chwili. Na telefonie przeglądarka może wstrzymać kartę z czatem, gdy przełączysz się gdzie indziej. Jeśli odpowiedź była w trakcie streamingu, Marinara pokazuje **Finishing in background...** (kończenie w tle), a potem sprawdza, czy odpowiedź zakończyła się na serwerze. Jeśli się nie pojawiła, odśwież czat za chwilę.
+Długa odpowiedź może chwilę potrwać. Możesz ją zatrzymać w każdej chwili. Na telefonie przeglądarka może wstrzymać kartę z czatem, gdy przełączysz się gdzie indziej. Jeśli odpowiedź była w trakcie streamingu, Marinara pokazuje **Finishing in background...** (kończenie w tle), a potem sprawdza, czy odpowiedź zakończyła się na serwerze. Jeśli się nie pojawiła, odśwież czat za chwilę. Jeśli odpowiedź nie powiodła się pod twoją nieobecność, komunikat o błędzie podaje przyczynę.
 
 ## Powiązane przewodniki
 

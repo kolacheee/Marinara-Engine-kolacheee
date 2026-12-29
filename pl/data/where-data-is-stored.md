@@ -12,6 +12,7 @@ Wszystko, co tworzysz, leży w jednym folderze na komputerze, na którym działa
 
 - W aplikacji desktopowej jest to `%APPDATA%\Marinara Engine\data` w systemie Windows, `~/Library/Application Support/Marinara Engine/data` w systemie macOS i `~/.config/Marinara Engine/data` w systemie Linux, o ile folder nie został przeniesiony.
 - W aplikacji na system Android leży on w prywatnej pamięci aplikacji, której nie możesz otworzyć. Zobacz [Skopiuj dane z Androida](#copy-your-data-from-android).
+- W aplikacji na iPhone'a i iPada leży on we własnej pamięci aplikacji. Aplikacja Pliki go nie pokazuje. Własna kopia zapasowa urządzenia, w iCloud lub na komputerze, obejmuje ten folder. Zobacz [Kopia twoich danych](../installation/iphone-app.md#keep-a-copy-of-your-data).
 - W pozostałych instalacjach jest to domyślnie folder o nazwie `data`, który leży obok plików serwera. Gdy ustawiono `DATA_DIR`, jest to folder wskazany w `DATA_DIR`.
 - W oficjalnym kontenerze Docker jest to `/app/data`.
 - Aby zobaczyć dokładną ścieżkę, otwórz **Ustawienia → Dane → Kopie zapasowe i przywracanie**: pokazuje ją wiersz **Folder danych:** pod ustawieniami automatycznych kopii zapasowych. Możesz też wyszukać `data folder` w ustawieniach. Albo spójrz na okno, w którym uruchomiono aplikację Marinara Engine (terminal lub konsolę). Przy starcie aplikacja wypisuje tam linię zaczynającą się od `[storage] DATA_DIR=`, a po niej ścieżkę. Jeśli nie możesz znaleźć tego okna, poszukaj folderu `data` wewnątrz folderu aplikacji Marinara Engine.
@@ -57,6 +58,8 @@ Modele uruchamiane na tym komputerze znajdują się w dwóch dodatkowych foldera
 
 Mogą zajmować kilka gigabajtów. **Pobierz kopię zapasową** i automatyczne kopie zapasowe pomijają oba foldery, więc po przywróceniu danych na innym komputerze Marinara pobiera je ponownie, gdy są potrzebne. Żeby zwolnić miejsce, usuń model z jego strony w **Biblioteka → Połączenia → Na tym urządzeniu**, na przykład przyciskiem **Usuń pliki** w sekcji **Embeddingi** albo przyciskiem z koszem w sekcji **Dyktowanie**. Programiści mogą przeczytać [Przechowywanie danych w plikach](../development/file-storage.md).
 
+<a id="keep-the-encryption-key-file"></a>
+
 ## Zachowaj plik z kluczem szyfrowania
 
 Marinara szyfruje zapisane klucze API. Kluczem do tego szyfrowania jest plik `.encryption-key` w folderze danych.
@@ -64,6 +67,8 @@ Marinara szyfruje zapisane klucze API. Kluczem do tego szyfrowania jest plik `.e
 Jeśli skopiujesz dane na nowy komputer bez tego pliku, Marinara nie odczyta zapisanych kluczy API. Musisz wtedy wpisać je ponownie. Kopiuj ten plik razem z resztą folderu danych.
 
 Niektóre konfiguracje podają klucz przez zmienną środowiskową `ENCRYPTION_KEY` zamiast przez plik. Wtedy nie ma pliku do skopiowania. Przechowuj tę wartość bezpiecznie osobno. Zobacz [Konfiguracja serwera](../CONFIGURATION.md).
+
+W aplikacji na iPhone'a i iPada klucz jest w pęku kluczy urządzenia, czyli tam, gdzie iOS przechowuje hasła. Nie ma pliku z kluczem. Jeśli przeniesiesz dane na innego iPhone'a, a klucz nie przejdzie razem z nimi, baner wymieni konta, które znowu potrzebują swojego klucza API. Wpisz każdy klucz w **Connections** (Połączenia).
 
 <a id="copy-your-data-from-android"></a>
 

@@ -1,6 +1,6 @@
 # Das Tutorial beim ersten Start
 
-Das Tutorial ist eine geführte Tour, die beim ersten Öffnen von Marinara Engine startet, nachdem du [deine Sprache gewählt](welcome.md#choose-your-language) hast. Professor Mari, die eingebaute Assistentin, führt dich durch die wichtigsten Bereiche der App. In dieser Anleitung erfährst du, wie du die Tour überspringst, sie erneut ansiehst und was jeder Schritt zeigt. Wenn KI-Roleplay neu für dich ist, erstellt ein zweites Tutorial mit dir deinen ersten Charakter und deinen ersten Chat: siehe [Die Einführung in KI-Roleplay durchspielen](#play-the-introduction-to-ai-roleplay).
+Das Tutorial ist eine geführte Tour, die startet, wenn du Marinara Engine zum ersten Mal öffnest und dort [die Nutzungsbedingungen angenommen](welcome.md#confirm-your-age-and-accept-the-terms) und [deine Sprache gewählt](welcome.md#choose-your-language) hast. Professor Mari, die eingebaute Assistentin, führt dich durch die wichtigsten Bereiche der App. In dieser Anleitung erfährst du, wie du die Tour überspringst, sie erneut ansiehst und was jeder Schritt zeigt. Wenn KI-Roleplay neu für dich ist, erstellt ein zweites Tutorial mit dir deinen ersten Charakter und deinen ersten Chat: siehe [Die Einführung in KI-Roleplay durchspielen](#play-the-introduction-to-ai-roleplay).
 
 ## Das Tutorial erneut ansehen
 
@@ -47,11 +47,11 @@ So startest du die Einführung später oder spielst sie noch einmal:
 
 Die Einführung braucht das neue Layout (**Einstellungen → Erscheinungsbild → Theme → Neues Layout**, standardmäßig an).
 
-Maris Karte steht neben den echten Bildschirmen, und ein Ring zeigt, was du als Nächstes anklickst oder ausfüllst. Eine Karte, die dich um etwas bittet, geht weiter, sobald du es getan hast. Eine Karte, auf der du etwas schreiben sollst, hat eine Schaltfläche **Next** (Weiter), die aktiv wird, sobald Text im Feld steht.
+Maris Karte steht neben den echten Bildschirmen, und ein Ring zeigt, was du als Nächstes anklickst oder ausfüllst. Eine Karte, die dich um etwas bittet, geht weiter, sobald du es getan hast. Die Karte für deine erste Nachricht geht weiter, sobald dein Charakter geantwortet hat. Eine Karte, auf der du etwas schreiben sollst, hat eine Schaltfläche **Next** (Weiter), die aktiv wird, sobald Text im Feld steht.
 
 Du wählst deinen eigenen Weg:
 
-- **Dein Charakter.** Wähl **Write my own** (Selbst schreiben) oder **Pick one made by others** (Einen fertigen aussuchen), um Charakterkarten anzusehen, die andere online teilen.
+- **Dein Charakter.** Wähl **Write my own** (Selbst schreiben) oder **Pick one made by others** (Einen fertigen aussuchen), um Charakterkarten anzusehen, die andere online teilen. Wenn die Handy-App Marinara auf dem Handy selbst ausführt, verlinkt Mari stattdessen Websites mit Charakterkarten. Dort lädst du eine als Datei herunter, und sie zeigt dir, wie du sie importierst.
 - **Deine Persona.** Das bist du in der Geschichte. Du kannst sie überspringen.
 - **Die KI.** **A free one** (Eine kostenlose) nutzt AI Horde. Dort stellen Freiwillige ihre Computer zur Verfügung. Das kostet nichts und braucht keine Anmeldung, kann aber langsam sein. Wähl **I have a key** (Ich habe einen Key), wenn du einen API-Key (einen geheimen Code, ähnlich einem Passwort) von einem anderen Dienst hast. Mit **Skip for now** (Vorerst überspringen) spielst du die Einführung zu Ende, aber dein Charakter kann erst antworten, wenn du ein Konto hinzufügst.
 

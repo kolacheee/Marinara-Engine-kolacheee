@@ -12,6 +12,7 @@ Marinara는 내 컴퓨터에서 직접 실행되고, 캐릭터, 채팅, 설정�
 
 - 데스크톱 앱에서는 폴더를 옮기지 않았다면 Windows에서 `%APPDATA%\Marinara Engine\data`, macOS에서 `~/Library/Application Support/Marinara Engine/data`, Linux에서 `~/.config/Marinara Engine/data`입니다.
 - Android 앱에서는 앱 전용 저장 공간 안에 있으며, 직접 열 수 없습니다. [Android에서 데이터 복사하기](#copy-your-data-from-android)를 참고하세요.
+- iPhone 및 iPad 앱에서는 앱 전용 저장 공간 안에 있습니다. 파일 앱에는 보이지 않습니다. iCloud에 있든 컴퓨터에 있든, 기기 자체 백업에는 이 폴더가 들어갑니다. [데이터 사본 보관하기](../installation/iphone-app.md#keep-a-copy-of-your-data)를 참고하세요.
 - 다른 방식으로 설치했다면 기본적으로 서버 파일 옆에 있는 `data`라는 폴더입니다. `DATA_DIR`을 설정했다면 `DATA_DIR`이 가리키는 폴더입니다.
 - 공식 Docker 컨테이너에서는 `/app/data`입니다.
 - 정확한 경로를 보려면 **Settings → Data → Backup & restore**(설정 → 데이터 → 백업 및 복원)를 여세요. 자동 백업 설정 아래의 **Data folder:**(데이터 폴더:) 줄에 표시됩니다. Settings에서 `data folder`를 검색해도 됩니다. 또는 Marinara를 시작한 창(터미널 또는 콘솔)을 확인하세요. 시작할 때 `[storage] DATA_DIR=`로 시작하고 경로가 이어지는 줄이 출력됩니다. 그 창을 찾을 수 없다면 Marinara 폴더 안에서 `data`라는 폴더를 찾아보세요.
@@ -57,6 +58,8 @@ Marinara는 내 컴퓨터에서 직접 실행되고, 캐릭터, 채팅, 설정�
 
 이 폴더들은 수 GB를 차지할 수 있습니다. **Download backup**과 자동 백업에는 두 폴더가 모두 포함되지 않으므로 다른 컴퓨터에서 복원하면 필요할 때 Marinara가 다시 다운로드합니다. 공간을 확보하려면 **Library → Connections → On this device**(라이브러리 → 연결 → 이 기기)의 해당 모델 페이지에서 모델을 제거하세요. 예를 들어 **Embeddings**(임베딩)의 **Remove files**(파일 제거)나 **Dictation**(받아쓰기)의 휴지통 버튼을 사용하세요. 개발자는 [파일 네이티브 저장소](../development/file-storage.md)를 읽어 보세요.
 
+<a id="keep-the-encryption-key-file"></a>
+
 ## 암호화 키 파일 보관하기
 
 Marinara는 저장한 API 키를 암호화합니다. 이때 쓰는 키는 데이터 폴더 안의 `.encryption-key` 파일입니다.
@@ -64,6 +67,8 @@ Marinara는 저장한 API 키를 암호화합니다. 이때 쓰는 키는 데이
 이 파일 없이 데이터를 새 컴퓨터로 복사하면 Marinara는 저장된 API 키를 읽을 수 없습니다. 그러면 키를 다시 입력해야 합니다. 이 파일은 데이터 폴더의 나머지와 함께 복사하세요.
 
 일부 환경에서는 파일 대신 `ENCRYPTION_KEY` 환경 변수로 키를 전달합니다. 그 경우에는 복사할 파일이 없습니다. 그 값을 따로 안전하게 보관하세요. [서버 설정 참고 문서](../CONFIGURATION.md)를 참고하세요.
+
+iPhone 및 iPad 앱에서는 키가 기기의 키체인, 즉 iOS가 암호를 보관하는 곳에 있습니다. 키 파일은 없습니다. 데이터를 다른 iPhone으로 옮겼는데 키가 함께 옮겨지지 않으면, API 키를 다시 입력해야 하는 계정의 이름이 배너에 표시됩니다. 각 키를 **Connections**(연결)에서 입력하세요.
 
 <a id="copy-your-data-from-android"></a>
 

@@ -18,6 +18,10 @@
 1. 휴대폰에서 [Android 앱 다운로드](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android-app.apk)를 누르세요. 파일 이름은 `marinara-engine-android-app.apk`입니다. APK는 Android 앱 설치 파일입니다.
 2. 다운로드한 파일을 열고 Android가 앱을 설치하도록 허용하세요.
 3. **Marinara Engine**을 여세요.
+4. **Are you 18 or older?**(만 18세 이상인가요?) 아래에서 **Yes**(예)를 누르세요. **No**(아니요)를 누르면 앱이 닫힙니다.
+5. 이용 약관의 주요 내용을 읽고 **Accept**(동의)를 누르세요.
+
+앱은 나이를 한 번만 묻습니다. 나중에 약관이 바뀌면 한 번 더 보여 줄 수 있습니다.
 
 > **참고:** 이름에 `-app`이 없는 `marinara-engine-android.apk`는 Termux APK입니다. Android에서 Marinara를 실행하던 이전 방식이며, 이 앱과는 별개의 앱입니다. [Android (Termux) 설치 가이드](android-termux.md)를 참고하세요.
 
@@ -54,6 +58,8 @@ Marinara 앞에 있는 [로그인 프록시](../REMOTE_ACCESS.md#login-proxies-f
 
 **Scan**을 누르면 앱이 카메라 권한을 요청합니다. Android 17 이상에서는 처음에 **Nearby devices**(근처 기기) 권한도 묻습니다. 이 권한이 없으면 앱이 네트워크에 접근할 수 없으므로 허용하세요.
 
+<a id="switch-between-your-phone-and-another-device"></a>
+
 ### 휴대폰과 다른 기기 사이에서 전환하기
 
 앱은 마지막으로 사용한 Marinara를 엽니다. 전환하려면 **Settings → Advanced → Engine in this app**(설정 → 고급 → 이 앱의 Engine)으로 이동하세요. Marinara가 휴대폰에서 실행 중이면 **Connect to another device**(다른 기기에 연결)를, 다른 기기에서 실행 중이면 **Switch Engine**(Engine 전환)을 누르세요. 앱 아이콘을 길게 누른 다음 **Change server**(서버 변경)를 눌러도 됩니다.
@@ -81,6 +87,10 @@ Marinara를 휴대폰 자체에서 실행할 때는 **Settings → Advanced → 
 
 Marinara를 휴대폰 자체에서 실행할 때는 채팅을 AI 서비스로 보내기 전에 서비스마다 한 번씩 묻습니다. 질문은 서비스 이름이 들어간 **Send your chats to …?**(채팅을 …(으)로 보낼까요?)입니다. 동의하면 **Allow**(허용)를 누르세요. **Not now**(나중에)를 누르면 그 서비스로 아무것도 보내지 않습니다. 답을 바꾸려면 **Connections**(연결)를 열고 계정의 **⋯** 을 누른 다음 **Edit account**(계정 편집)를 고르고 **What this phone sends**(이 휴대폰이 보내는 것) 아래를 보세요. 휴대폰이나 집 네트워크에 있는 모델에 대해서는 묻지 않습니다. Google Translate나 DeepL로 메시지를 처음 번역할 때도 같은 질문이 나옵니다. 그 답은 **Chat Settings**(채팅 설정)의 **Translation**(번역)에서 바꿀 수 있습니다.
 
+### 앱 아이콘 바꾸기
+
+**Settings → Appearance → Theme**(설정 → 모양 → 테마)를 열고 **App icon**(앱 아이콘)에서 하나를 고르세요. 앱에서 나가고 몇 초 뒤에 홈 화면에 표시됩니다. 이때 앱이 닫히므로 다음에 열면 새로 시작합니다. [App icon](../appearance/appearance-settings.md#app-icon)을 참고하세요.
+
 <a id="leave-the-app-during-a-reply"></a>
 
 ### 답변을 쓰는 동안 앱에서 나가기
@@ -102,6 +112,8 @@ Marinara가 답변을 쓰는 동안 다른 앱을 쓰거나 휴대폰을 잠가�
 ## 앱 업데이트하기
 
 앱은 새 버전이 있는지 스스로 확인하지 않습니다. 지금 버전을 보려면 **Settings → Advanced → App version**(설정 → 고급 → 앱 버전)을 여세요.
+
+Google Play에서 앱을 설치했다면 Google Play가 앱을 업데이트합니다. GitHub의 파일로 설치했다면 다음과 같이 하세요.
 
 1. [Android 앱 다운로드](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android-app.apk)를 다시 누르세요. 이 링크로는 항상 최신 릴리스를 받습니다.
 2. 다운로드한 파일을 열고 Android가 지금 앱 위에 덮어 설치하도록 허용하세요.
@@ -173,6 +185,24 @@ Termux에 있는 데이터는 백업 파일로 앱에 옮깁니다. 두 앱을 �
 - 분기와 원래 채팅을 잇는 링크. 분기는 이름과 함께 그대로 있습니다.
 - 설치한 에이전트. 에이전트의 데이터는 대부분 옮겨지며, 그 에이전트를 설치하면 다시 나타납니다. Slurp의 데이터는 옮겨지지 않습니다.
 - 다운로드한 모델, 예전 백업, 로그.
+
+<a id="report-a-problem"></a>
+
+## 문제 신고하기
+
+앱에는 버그를 신고하는 양식이 있습니다. GitHub나 Discord 계정이 없어도 쓸 수 있습니다.
+
+1. **Settings**(설정)를 열고 맨 아래의 **Report a problem**(문제 신고)을 누르세요. 홈에서는 북마크의 **FAQ** 옆에도 있습니다.
+2. 문제의 종류를 고르고 무슨 일이 있었는지 쓰세요. 비밀번호, 키, 개인 정보는 쓰지 마세요. 그림은 보낼 수 없으니 무엇이 보이는지 글로 설명하세요.
+3. **Offensive AI reply**(불쾌한 AI 답변)를 고르면 그 답변도 붙여 넣을 수 있습니다. AI 서비스와 열려 있는 채팅의 모델은 앱이 채워 넣습니다.
+4. **Check before sending**(보내기 전에 확인)을 누르세요. 신고에 들어가는 내용이 모두 표시됩니다. 바꾸거나 빼고 싶은 것이 있으면 **Go back**(뒤로)을 누르세요.
+5. **Send**(전송)를 누르세요.
+
+보내지 못하면 앱이 이유를 알려 주고, 쓴 내용은 그대로 남습니다. **Try again**(다시 시도)을 누르세요.
+
+신고는 Discord의 Marinara 팀에 전달되고 90일 뒤에 삭제됩니다. 연락처가 들어 있지 않아 아무도 답장할 수 없습니다. 답장을 받으려면 다음 주소로 메일을 보내세요: marinara_spaghetti@proton.me
+
+웹사이트를 열 때와 마찬가지로 요청을 보내면 인터넷 주소도 상대에게 보입니다. 앱에서 다른 기기의 Marinara를 열었다면 그 Marinara의 주소도 보입니다.
 
 ## 관련 가이드
 

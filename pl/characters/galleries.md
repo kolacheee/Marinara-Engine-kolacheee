@@ -45,8 +45,9 @@ Zanim zaczniesz: dodaj połączenie do generowania obrazów.
 1. Otwórz **Obrazy → Galeria** i kliknij **Generuj z AI**.
 2. Wybierz **Typ** i edytuj prompt, jeśli chcesz innego wyglądu lub miejsca. Wiersz **Styl tego obrazu** pod modelem obrazów pokazuje styl graficzny, jaki otrzyma obraz. Wybierz **Zmień**, żeby użyć innego stylu tylko dla tego obrazu. Zobacz [Styl jednego obrazu](../media/style-profiles.md#style-for-one-picture). Gdy model potrafi pracować na podstawie obrazów, w **Referencje** są obrazy, które dostaje. Zobacz [Wybieranie obrazów referencyjnych](#choose-reference-pictures).
 3. Dla arkusza naklejek lub emoji podaj nazwy w polu **Naklejki do narysowania** albo **Emoji do narysowania**, rozdzielając je przecinkami. Na jednym arkuszu mieści się do 16 elementów.
-4. Kliknij **Generuj**.
-5. Kliknij **Zapisz jako tło**, **Zapisz naklejki**, **Zapisz emoji** albo **Zapisz jako arkusz postaci**.
+4. Naklejki i emoji można narysować na podstawie awatara albo [arkusza postaci](sprites.md#character-sheet): zaznacz pole wyboru przy tym, którego chcesz użyć.
+5. Kliknij **Generuj**.
+6. Kliknij **Save as Background** (zapisanie jako tło), **Save Stickers** (zapisanie naklejek), **Save Emoji** (zapisanie emoji) albo **Zapisz jako arkusz postaci**.
 
 <a id="choose-reference-pictures"></a>
 

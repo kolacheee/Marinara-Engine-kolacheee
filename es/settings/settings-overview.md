@@ -232,6 +232,7 @@ Consulta [Atajos de teclado y gestos táctiles](../home/shortcuts-and-gestures.m
 | Sección | Qué contiene | Para saber más |
 | --- | --- | --- |
 | **Updates** | **Canal de versiones**, **Buscar actualizaciones** y **Refrescar app** | [Actualizar Marinara Engine](../UPGRADING.md) |
+| **Engine de esta app** | Qué Engine abre la app del teléfono: el del teléfono o el de otro dispositivo. Solo en las apps para teléfonos. | [App de Android](../installation/android-app.md#switch-between-your-phone-and-another-device), [App para iPhone y iPad](../installation/iphone-app.md#switch-between-your-iphone-and-another-device) |
 | **Server** | **Reiniciar el servidor** | |
 | **Tiempos de espera y reintentos** | Cuánto esperar a los backends lentos y **Retry failed provider calls** (Reintentar las llamadas fallidas al proveedor) | [Referencia de configuración del servidor](../CONFIGURATION.md) |
 | **Parámetros de solicitud personalizados** | Controles reutilizables para campos de solicitud específicos de cada proveedor | [Parámetros de generación](../prompts/generation-parameters.md) |

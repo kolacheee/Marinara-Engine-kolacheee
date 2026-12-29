@@ -80,7 +80,7 @@ Windows और Android पर कोई सपोर्टेड प्रोस
 1. जिस कंप्यूटर पर Marinara चलता है, वहाँ `.env` फ़ाइल में `ENABLE_EXTERNAL_EXTENSIONS=true` सेट करें। Marinara बदलाव खुद पढ़ लेता है; पेज रीलोड करें। [फ़ीचर स्विच](../settings/features.md#server-switches-in-env) देखें।
 2. **Settings → Advanced → Security** खोलें, चेतावनी पढ़ें और **Allow third-party extension imports** (थर्ड-पार्टी एक्सटेंशन इंपोर्ट की इजाज़त दें) चालू करें।
 
-> **ध्यान दें:** जब Marinara आपके फ़ोन पर [Android ऐप](../installation/android-app.md) में चलता है, तब ये चरण काम नहीं करते। वहाँ यह स्विच नहीं होता। दूसरे लोगों के एक्सटेंशन इस्तेमाल करने के लिए ऐप को कंप्यूटर पर चल रहे Marinara से कनेक्ट करें: **Settings → Advanced → Engine in this app** (सेटिंग्स → एडवांस्ड → इस ऐप में Engine) पर जाएँ और **Connect to another device** (दूसरे डिवाइस से कनेक्ट करें) पर टैप करें। Professor Mari फ़ोन पर आपके लिए जो Browser Extensions लिखती है, वे वहाँ चलते हैं।
+> **Note:** जब Marinara आपके फ़ोन या टैबलेट पर [Android ऐप](../installation/android-app.md) में या [iPhone और iPad के ऐप](../installation/iphone-app.md) में चल रहा हो, तब ये कदम काम नहीं करते। वहाँ यह स्विच नहीं होता। दूसरे लोगों के एक्सटेंशन इस्तेमाल करने के लिए ऐप को कंप्यूटर पर चल रहे Marinara से कनेक्ट करें: **Settings → Advanced → Engine in this app** (सेटिंग्स → एडवांस्ड → इस ऐप में Engine) पर जाएँ और **Connect to another device** (दूसरे डिवाइस से कनेक्ट करें) पर टैप करें। Professor Mari फ़ोन पर आपके लिए जो Browser Extensions लिखती है, वे वहाँ चलते हैं।
 
 इसके बाद **लाइब्रेरी → एक्सटेंशन** में **इंपोर्ट करें** और **फ़ोल्डर इंपोर्ट करें** फ़ाइल या फ़ोल्डर चुनने का विकल्प खोलते हैं। सपोर्टेड फ़ॉर्मैट:
 

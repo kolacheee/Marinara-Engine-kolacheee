@@ -73,6 +73,8 @@ Music DJがRoleplayのチャットで動いているとき、そのカードに�
 - **Artist**: 1人のアーティストの周辺を探します。アーティストは**Artist**欄に入力します。
 - **Any Spotify**: 場面に検索が合うときは、DJにSpotify検索を使わせます。
 
+<a id="set-up-youtube"></a>
+
 ## YouTubeの設定
 
 YouTubeモードには、無料のYouTube Data APIキーが必要です。APIキーとは、Marinaraが代わりにサービスを使えるようにする秘密の文字列です。YouTubeへのログインもPremiumも必要ありません。
@@ -135,6 +137,8 @@ Music DJは、最初に見つかったフォルダーを使います。探す順
 - **Spotify**: シャッフル、**Previous**、再生と一時停止、**Next**、リピート、ミュート付きの音量、**DJ**、ノート型コンピューターのアイコンの**Marinara player**ボタン、**Music DJ setup**の歯車。Spotifyが接続されていないときは、プレイヤーに「Spotify not connected」と表示され、タップすると**Music DJ setup**が開きます。
 - **YouTube**: 再生と一時停止、16:9の小さな動画パネルを開く矢印、**Stop**、ミュート付きの音量。
 - **Custom**: 再生と一時停止、音量。
+
+AndroidアプリやiPhoneアプリが端末自体でMarinaraを動かしている場合、YouTubeはプレーヤーが見えている間だけ再生されます。プレーヤーは、最初の曲と一緒に上部バーの下に開きます。何かに隠れたとき、アプリを離れたとき、**Pause and hide video**(一時停止して動画を隠す)をクリックしたときに一時停止し、また見えるようになると続きを再生します。iPhoneアプリのプレーヤーには音量の調節がありません。iOSでは、アプリからYouTubeの音量を変えられないためです。iPhoneやiPadの音量ボタンを使います。
 
 ## DJ Mari: AIによるプレイリスト作成
 

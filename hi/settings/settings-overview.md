@@ -230,6 +230,7 @@ Marinara नोटिफ़िकेशन के लिए एक बिल्�
 | सेक्शन | इसमें क्या है | और पढ़ें |
 | --- | --- | --- |
 | **Updates** | **रिलीज़ चैनल**, **अपडेट जाँचें** और **ऐप रिफ़्रेश करें** | [Marinara Engine को अपडेट करना](../UPGRADING.md) |
+| **इस ऐप का Engine** | फ़ोन का ऐप कौन-सा Engine खोलता है: फ़ोन वाला या किसी दूसरे डिवाइस वाला। सिर्फ़ फ़ोन के ऐप में। | [Android ऐप](../installation/android-app.md#switch-between-your-phone-and-another-device), [iPhone और iPad का ऐप](../installation/iphone-app.md#switch-between-your-iphone-and-another-device) |
 | **Server** | **सर्वर रीस्टार्ट करें** | |
 | **टाइमआउट और दोबारा कोशिश** | धीमे बैकएंड के लिए कितनी देर इंतज़ार करना है, और **Retry failed provider calls** | [सर्वर कॉन्फ़िगरेशन रेफ़रेंस](../CONFIGURATION.md) |
 | **कस्टम रिक्वेस्ट पैरामीटर** | प्रोवाइडर की खास रिक्वेस्ट फ़ील्ड के लिए दोबारा इस्तेमाल किए जा सकने वाले कंट्रोल | [जेनरेशन पैरामीटर](../prompts/generation-parameters.md) |

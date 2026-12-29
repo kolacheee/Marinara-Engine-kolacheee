@@ -232,6 +232,7 @@ Siehe [Tastenkürzel und Touch-Gesten](../home/shortcuts-and-gestures.md) und [T
 | Abschnitt | Was er enthält | Mehr dazu |
 | --- | --- | --- |
 | **Updates** | **Release-Kanal**, **Nach Updates suchen** und **App aktualisieren** | [Marinara Engine aktualisieren](../UPGRADING.md) |
+| **Engine in dieser App** | Welche Engine die Handy-App öffnet: die auf dem Handy oder eine auf einem anderen Gerät. Nur in den Handy-Apps. | [Android-App](../installation/android-app.md#switch-between-your-phone-and-another-device), [App für iPhone und iPad](../installation/iphone-app.md#switch-between-your-iphone-and-another-device) |
 | **Server** | **Server neu starten** | |
 | **Zeitlimits & Wiederholungen** | Wie lange auf langsame Backends gewartet wird, und **Retry failed provider calls** | [Server-Konfiguration – Referenz](../CONFIGURATION.md) |
 | **Eigene Anfrageparameter** | Wiederverwendbare Steuerelemente für anbieterspezifische Anfragefelder | [Generierungsparameter](../prompts/generation-parameters.md) |

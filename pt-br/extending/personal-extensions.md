@@ -80,7 +80,7 @@ As importações de terceiros ficam bloqueadas e ocultas por padrão, porque exe
 1. No computador que executa Marinara, defina `ENABLE_EXTERNAL_EXTENSIONS=true` no arquivo `.env`. Marinara detecta a mudança sozinho; recarregue a página. Veja [Chaves de recursos](../settings/features.md#server-switches-in-env).
 2. Abra **Configurações → Avançado → Segurança**, leia o aviso e ative **Allow third-party extension imports** (permitir a importação de extensões de terceiros).
 
-> **Observação:** estes passos não funcionam quando Marinara roda no seu celular pelo [aplicativo Android](../installation/android-app.md). A chave não aparece lá. Para usar extensões de outras pessoas, conecte o aplicativo a um Marinara em um computador: vá em **Settings → Advanced → Engine in this app** (Configurações → Avançado → Engine neste aplicativo) e toque em **Connect to another device** (conectar a outro dispositivo). As Browser Extensions que a Professor Mari escreve para você no celular rodam.
+> **Observação:** estes passos não funcionam quando Marinara roda no celular ou tablet pelo [aplicativo Android](../installation/android-app.md) ou pelo [aplicativo para iPhone e iPad](../installation/iphone-app.md). A chave não aparece lá. Para usar extensões de outras pessoas, conecte o aplicativo a um Marinara em um computador: vá em **Settings → Advanced → Engine in this app** (Configurações → Avançado → Engine neste aplicativo) e toque em **Connect to another device** (conectar a outro dispositivo). As Browser Extensions que a Professor Mari escreve para você no celular rodam.
 
 Então **Importar** e **Importar pasta** em **Biblioteca → Extensões** abrem um seletor de arquivos ou pastas. Formatos compatíveis:
 

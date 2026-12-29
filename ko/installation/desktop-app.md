@@ -127,6 +127,8 @@ AppImage는 앱 전체가 들어 있는 파일 하나입니다. 시스템에는 
 
 Linux 데스크톱에 아이콘이 보이지 않는다면 앱을 한 번 더 시작하세요. 그러면 창이 다시 나타납니다. 종료하려면 <kbd>Ctrl</kbd>+<kbd>Q</kbd>를 누르세요.
 
+앱 아이콘을 바꾸려면 **Settings → Appearance → Theme**(설정 → 모양 → 테마)의 [**App icon**(앱 아이콘)](../appearance/appearance-settings.md#app-icon)을 사용하세요. macOS 메뉴 막대의 아이콘은 바뀌지 않습니다.
+
 메뉴와 앱 자체 메시지는 **Settings → General → App behavior → Language**(설정 → 일반 → 앱 동작 → 언어)에서 고른 언어로 표시됩니다.
 
 <a id="update-the-app"></a>

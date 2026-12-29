@@ -77,16 +77,65 @@ Der Tab **Stats** einer Persona hat zwei getrennte Blöcke mit jeweils eigenem S
 - **Statusleisten der Persona**, eingeschaltet über **Persona-Werte aktivieren**, führen körperliche und seelische Bedürfnisse mit. Die Startleisten sind Satiety, Energy, Hygiene und Mood, jeweils bei 100 von 100. Unter **Statusleisten** hat jede Leiste eine Farbe, ein Symbol, einen Namen und ein Maximum. Klick auf **Add**, um eine anzulegen, und auf das X, um eine zu entfernen.
 - **Roleplay-Werte aktivieren** funktioniert wie bei einer Charakterkarte. Die Persona bekommt **Pools** (Start: HP und MP mit 100 von 100) und **Attributes** (Start: STR, DEX, CON, INT, WIS und CHA mit 10).
 
+<a id="say-what-a-status-bar-means"></a>
+
+#### Festlegen, was eine Statusleiste bedeutet
+
+Klick auf den Pfeil am Ende einer Statusleiste (**Weitere Optionen**), um festzulegen, wie sie funktioniert. Jede Option ist freiwillig. Eine Leiste, die du nicht anpasst, reicht von 0 bis zu ihrem Maximum, und ein niedriger Wert ist der schlechte.
+
+| Option | Was sie bewirkt |
+| --- | --- |
+| **Minimum** (Minimum) | Der niedrigste Wert der Leiste. Er darf unter 0 liegen. Lass das Feld für 0 leer. |
+| **Bad end** (Schlechtes Ende) | **Low is bad** (Niedrig ist schlecht) passt zu einer Leiste wie Energie. **High is bad** (Hoch ist schlecht) passt zu einer Leiste wie Müdigkeit. **Neither** (Keins) passt zu einer Leiste mit guter Mitte, etwa der Körpertemperatur. Die Einstellung bestimmt, wann eine runde Anzeige ihre Warnfarbe zeigt, und der Agent **Persona Stats** liest sie. |
+| **Tracking note** (Tracking-Notiz) | Sagt dem Agenten **Persona Stats**, was die Enden der Leiste bedeuten und wie schnell sie sich ändert. Bis zu 2.000 Zeichen. Nur dieser Agent liest sie, nicht das Modell, das die Geschichte schreibt. |
+| **Ranges** (Bereiche) | Namen für Teile der Leiste, etwa Ausgeruht, Müde und Erschöpft. Eine Leiste fasst bis zu 20. |
+
+So fügst du einen Bereich hinzu:
+
+1. Klick unter **Ranges** auf **Add range** (Bereich hinzufügen).
+2. Stell **From** (Von) und **To** (Bis) ein. Beide Werte gehören zum Bereich.
+3. Gib ein **Label** (Bezeichnung) ein. Es steht neben der Leiste, solange der Wert in diesem Bereich liegt.
+4. Optional: Beschreib unter **Effect in the story (macros work)** (Wirkung in der Geschichte), was dieser Zustand mit deiner Persona macht, zum Beispiel `Sluggish; yawns and tires more easily.`
+5. Optional: Klick auf **Add a color** (Farbe hinzufügen). Die Leiste hat diese Farbe, solange der Wert im Bereich liegt.
+6. Speichere die Persona.
+
+Bezeichnung und Wirkung des aktuellen Bereichs stehen im Prompt der Geschichte neben dem Wert der Leiste. Bereiche ohne Wirkung und Bereiche, in denen der Wert nicht liegt, fügen dem Prompt nichts hinzu. [Makros](../prompts/macros.md) in der Wirkung werden für jede Antwort neu ausgefüllt, `{{random::stumbles::yawns}}` kann also jedes Mal ein anderes Wort wählen.
+
+- Überschneiden sich zwei Bereiche, zählt der erste in der Liste.
+- Liegt ein Wert zwischen zwei Bereichen, etwa 49,5 zwischen 0–49 und 50–79, zählt der untere Bereich.
+
+Diese Optionen bleiben auf der Karte der Persona. Eine Änderung gilt sofort in jedem Chat mit dieser Persona.
+
+Wird die Bezeichnung des Bereichs nicht angezeigt, prüf, ob die Leiste im Chat genauso heißt wie die Leiste auf der Karte.
+
 #### Statusleisten als JSON kopieren oder einfügen
 
 JSON ist ein Klartextformat für Daten. Damit kannst du einen ganzen Satz Statusleisten in eine andere Persona kopieren oder einen Satz aus einer Anleitung einfügen.
 
 1. Schalte im Tab **Statistik** der Persona **Persona-Werte aktivieren** ein.
-2. Klick neben **Statusleisten** auf **JSON**. Die Leisten erscheinen als Liste, jeweils mit `name`, `value`, `max` und `color`. `value` ist der Startwert der Leiste in einem neuen Chat.
+2. Klick neben **Statusleisten** auf **JSON**. Die Leisten erscheinen als Liste, jeweils mit `name`, `value`, `max` und `color`. `value` ist der Startwert der Leiste in einem neuen Chat. Eine Leiste mit [weiteren Optionen](#say-what-a-status-bar-means) hat außerdem `min`, `direction` (`low_bad`, `high_bad` oder `neutral`), `trackingNote` oder `ranges`. Ein Bereich hat `min`, `max` und `label` und kann `color` und `effect` haben.
 3. Kopiere den Text oder ersetze ihn durch die gewünschte Liste.
 4. Klick in der Kopfzeile auf **Speichern**.
 
-Ist der Text kein gültiges JSON, fehlt einer Leiste einer dieser Werte oder liegt ihr `max` unter 1, erscheint über dem Feld ein Fehler. Die Leisten bleiben unverändert, bis du ihn behebst. Klick auf **Felder**, um die Leisten wieder als Zeilen zu sehen.
+Ist der Text kein gültiges JSON, fehlt einer Leiste `name`, `value`, `max` oder `color` oder lässt sich einer ihrer anderen Werte nicht verwenden, steht über dem Textfeld, was du korrigieren musst. Die Leisten bleiben bis dahin, wie sie waren. Um die Leisten wieder als Zeilen zu sehen, klick auf **Fields** (Felder).
+
+<a id="tracker-custom-fields"></a>
+
+### Eigene Tracker-Felder
+
+**Eigene Tracker-Felder** sind Textfelder, die die Tracker aktuell halten, zum Beispiel Verletzungen oder ein Ruf. Jedes Feld hat einen Namen und einen Startwert. Es gibt sie bei Charakteren und Personas, und sie funktionieren auch, wenn die Schalter für die Werte aus sind.
+
+- Die Felder eines Charakters werden in jeden neuen Roleplay-Chat mit diesem Charakter kopiert. Der Agent **Character Tracker** aktualisiert sie.
+- Für die Felder einer Persona muss beim Agenten **Persona Stats** unter **Persona fields** (Persona-Felder) die Option **Custom fields** (eigene Felder) eingeschaltet sein. Ein Chat, der noch keine Persona-Felder hat, beginnt mit den Namen aus den Einstellungen des Agenten und denen der Persona. Kommt ein Name an beiden Stellen vor, gilt der Startwert der Persona.
+
+So fügst du einer Persona ein Feld hinzu:
+
+1. Such im Abschnitt **Roleplay-Werte** der Persona nach **Eigene Tracker-Felder** und klick auf **Hinzufügen**.
+2. Gib einen **Field name** (Feldname) und einen **Initial value** (Startwert) ein.
+3. Optional: Schreib in das Feld darunter, wie der Agent den Wert führen soll, zum Beispiel wann er ihn ändert. Nur der Agent Persona Stats liest diese Notiz.
+4. Klick in der Kopfzeile auf **Speichern**.
+
+Ein Chat, der schon Persona-Felder hat, behält seine eigene Liste, wenn du die Karte änderst oder zu einer anderen Persona wechselst. Um ihm die neuen Felder hinzuzufügen, nimm [Sync from card](../roleplay/hud-and-trackers.md#bring-card-changes-into-a-chat).
 
 <a id="mrpg-picks-on-a-card"></a>
 
@@ -151,13 +200,14 @@ Der Tab **Stats** legt den Startzustand des Chats fest. Agenten aktualisieren nu
 | **Pools** eines Charakters wie HP | Der Agent **Character Tracker**, abhängig von Kämpfen, Heilung und Ereignissen der Geschichte. Die Persona des Spielers verfolgt er nicht. |
 | **Statusleisten der Persona** | Der Agent **Persona Stats**, nach jeder Nachricht. |
 | **Vorräte** der Persona, etwa HP | Der Agent **Persona Stats**, wenn **RPG pools** unter seinen **Persona fields** an ist. Jeder Chat beginnt mit den Werten von hier. |
+| **Eigene Tracker-Felder** | Bei Charakteren der Agent **Character Tracker**. Bei deiner Persona der Agent **Persona Stats**, wenn **Custom fields** unter seinen **Persona fields** eingeschaltet ist. |
 | **Roleplay-Werte** wie STR und DEX | Kein Agent. Sie werden mit der Karte für Kampf und Game Mode mitgeschickt sowie für optionale Würfe in Roleplay oder Game Mode. |
 
 Schaltest du den passenden Agenten nicht ein, bleiben die Tracker-Werte auf den Standardwerten, die du gesetzt hast. Der Tab **Stats** allein aktualisiert während des Spiels nichts. Wie du diese Agenten einschaltest, steht unter [Referenz der herunterladbaren Agenten](../agents/built-in-agents.md).
 
 ## Wie die Werte im HUD erscheinen
 
-Eingeschaltete Werte erscheinen während eines Chats im HUD. Das HUD ist das kleine Panel mit deinen aktuellen Werten. Balken erscheinen als farbcodierte Verläufe. Wie du es verschiebst oder ausblendest, steht unter [HUD und Tracker](../roleplay/hud-and-trackers.md).
+Eingeschaltete Werte erscheinen während eines Chats im HUD. Das HUD ist das kleine Panel mit deinen aktuellen Werten. Balken erscheinen als farbcodierte Verläufe. Eine Statusleiste zeigt außerdem die Bezeichnung ihres aktuellen [Bereichs](#say-what-a-status-bar-means) und, wenn ihr Minimum nicht 0 ist, beide Enden. Wie du das HUD verschiebst oder ausblendest, steht unter [HUD und Tracker](../roleplay/hud-and-trackers.md).
 
 ## Verwandte Anleitungen
 

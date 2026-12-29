@@ -9,7 +9,7 @@ Marinara installiert seine offiziellen Agenten aus einem Katalog, dem es vertrau
 Optionale offizielle Agenten installierst du in der App: **Library → Agents** (Bibliothek → Agenten). Marinara wählt den Katalog von [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents), der zu seiner Hauptversion passt.
 
 - **Updates:** Marinara fragt nach, bevor es eine neue Version eines installierten Pakets herunterlädt. **Not now** (jetzt nicht) behält die aktuelle Version, und **Update** bleibt auf der Agents-Seite verfügbar. Eine frische Installation hat keine Pakete.
-- **Speicherort der Pakete:** `DATA_DIR/capability-packages`. Docker-Volumes, eigene Datenordner, Backups und normale Updates lassen sie unangetastet. Das gilt für Desktop, Docker und Termux. iOS und andere Browser nutzen die Pakete auf ihrem Host-Server.
+- **Speicherort der Pakete:** `DATA_DIR/capability-packages`. Docker-Volumes, eigene Datenordner, Backups und normale Updates behalten sie bei. Das gilt für Desktop, Docker und Termux. Ein Browser auf einem anderen Gerät, etwa Safari auf einem iPhone, nutzt die Pakete des Marinara, das er öffnet. Wenn Marinara in der [App für iPhone und iPad](../installation/iphone-app.md) selbst läuft, führt es nur Pakete aus, die es auf diesem Gerät aus dem offiziellen Katalog heruntergeladen hat.
 - **Speicherplatz:** Marinara behält von jedem Paket die aktuelle und die vorherige Version und löscht ältere Versionen sowie die temporären Kopien in `DATA_DIR/capability-runtime-snapshots`. Paketdaten werden nie gelöscht.
 - **Offline:** Installierte Pakete laufen in ihrer Version weiter, wenn GitHub nicht erreichbar ist, ein Update abgelehnt wird oder die Prüfung fehlschlägt.
 

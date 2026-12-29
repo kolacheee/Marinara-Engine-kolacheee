@@ -73,6 +73,8 @@ Music DJ 在 Roleplay 聊天里运行时，它的卡片上有一个 **Spotify so
 - **Artist**：围绕一位艺人搜索，在 **Artist** 输入框里填写。
 - **Any Spotify**：当搜索适合当前场景时，让 DJ 使用 Spotify 搜索。
 
+<a id="set-up-youtube"></a>
+
 ## 设置 YouTube
 
 YouTube 模式需要一个免费的 YouTube Data API 密钥。API 密钥是一串秘密代码，Marinara 拿着它就能代表你使用某项服务。不需要登录 YouTube，也不需要 Premium。
@@ -135,6 +137,8 @@ Music DJ 使用它找到的第一个文件夹：先是这个聊天的文件夹�
 - **Spotify**：随机播放、**Previous**、播放或暂停、**Next**、循环、带静音的音量、**DJ**、笔记本电脑形状的 **Marinara player** 按钮，以及 **Music DJ setup** 齿轮。没连上 Spotify 时，播放器会显示“Spotify not connected”，点播放器会打开 **Music DJ setup**。
 - **YouTube**：播放或暂停、一个打开 16:9 小视频面板的箭头、**Stop**，以及带静音的音量。
 - **Custom**：播放或暂停和音量。
+
+如果 Android 或 iPhone 应用直接在设备上运行 Marinara，只有在你看得到播放器时 YouTube 才会播放。播放器会随第一首歌在顶部栏下方打开。播放器被遮住、你离开应用，或点击 **Pause and hide video**(暂停并隐藏视频) 时，播放会暂停；再次看到播放器时会继续播放。iPhone 应用的播放器没有音量控件，因为 iOS 不允许应用更改 YouTube 的音量。请使用 iPhone 或 iPad 上的音量键。
 
 ## DJ Mari：AI 歌单生成
 

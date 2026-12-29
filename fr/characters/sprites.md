@@ -115,8 +115,8 @@ Avant de commencer : ajoute une connexion de génération d'images. Pour les spr
 1. Ouvre **Add sprites** et clique sur **Générer un sprite**. Dans l'éditeur de persona, le bouton se trouve dans **Ajouter un sprite**. La fenêtre **Generate Sprites** s'ouvre.
 2. En haut, choisis une source : **Expressions (Portrait)** ou **Full-body**.
 3. Choisis une connexion dans **Image Generation Connection** (connexion de génération d'images).
-4. Si tu veux, ajoute jusqu'à quatre **Images de référence**, ou coche une case pour utiliser l'avatar actuel ou la fiche de personnage comme référence. Quand le personnage a déjà des sprites, **Use a saved sprite as a reference image** (utiliser un sprite enregistré comme image de référence) est activé : son visage au repos (neutre s'il en existe un) accompagne la requête, pour que les nouveaux sprites ressemblent à ceux que tu as.
-5. Vérifie la **Description de l'apparence**. Elle reprend au départ la même apparence que le générateur d'avatar : l'apparence pour les images si elle est activée, sinon l'apparence ou la description de la fiche. Ce champ est obligatoire.
+4. Tu peux ajouter des **Images de référence**, ou cocher une case pour utiliser l'avatar actuel ou la [fiche de personnage](#character-sheet) comme référence. Jusqu'à quatre images sont envoyées, et chaque case cochée compte pour une. Quand le personnage a déjà des sprites, **Use a saved sprite as a reference image** (utiliser un sprite enregistré comme image de référence) est activé : son visage au repos (neutre s'il en existe un) accompagne la requête, pour que les nouveaux sprites ressemblent à ceux que tu as.
+5. Vérifie la **Description de l'apparence**. Elle reprend au départ la même apparence que le générateur d'avatar : l'apparence pour les images si elle est activée, sinon l'apparence ou la description de la fiche. Elle est obligatoire, sauf si **Use the character sheet as a reference** (utiliser la fiche de personnage comme référence) est coché.
 6. Si tu le souhaites, active **Transparent sprite background** (fond de sprite transparent). Marinara rend l'arrière-plan transparent. Un modèle qui dessine des images transparentes reçoit cette demande, et ses contours sont conservés exactement tels qu'ils ont été dessinés. Tout autre modèle dessine un fond uni vert, magenta ou cyan, différent des couleurs du champ **Description de l'apparence**, et Marinara le retire. La ligne sous la case indique quel comportement s'applique. Les modèles qui dessinent des images transparentes sont définis sur la connexion : voir [Arrière-plans transparents](../media/image-providers.md#transparent-backgrounds).
 7. Règle **Nombre d'expressions**, ou **Nombre de poses** pour le corps entier, et choisis les expressions ou les poses à créer.
 8. Facultatif, pour les expressions : coche **Signaler les visages qui ne correspondent pas à leur expression**. Un [modèle de décision qui lit les images](../connections/decision-models.md#features-that-look-at-pictures) examine chaque visage après sa création et marque ceux qui pourraient ne pas correspondre à leur expression avec **À vérifier**, pour que tu puisses les décocher ou les redessiner. Chaque visage prend un peu de temps. Sans un tel modèle, la case est grisée.
@@ -178,7 +178,14 @@ Clique sur **Select** pour afficher les cases à cocher et **Select all sprites*
 
 ### Character Sheet
 
-La **Fiche de personnage** se trouve en haut de l'onglet **Images**, au-dessus des sprites, et s'ouvre avec **Gérer**. Crée ou téléverse une fiche à cet endroit. Active **Use as reference image** (utiliser comme image de référence) pour qu'elle soit privilégiée pour la ressemblance du personnage.
+La **Fiche de personnage** se trouve en haut de l'onglet **Images**, au-dessus des sprites. C'est une image qui montre aux modèles d'image à quoi ressemble le personnage, souvent sous plusieurs angles. Clique sur **Gérer** pour en créer, téléverser ou choisir une.
+
+**Utiliser comme référence pour les illustrations**, un interrupteur qui apparaît après un clic sur **Gérer**, envoie la fiche à la place de l'avatar dans les images de l'[Illustrator](../media/illustrator-agent.md), les [selfies](../conversation/selfies.md) et les clips. Illustrator et les selfies l'envoient même quand **Envoyer l'avatar en référence** est désactivé. Les clips suivent ce réglage. Le service d'image doit accepter les images de référence, et certains facturent chacune d'elles : NovelAI prend des Anlas.
+
+Quand tu génères un avatar, une image de tenue, des stickers, des emojis ou des sprites, tu peux les dessiner d'après la fiche : clique dessus sous **Images de référence**, ou coche **Utiliser la fiche de personnage comme référence** dans le générateur de sprites. Tu peux alors laisser la description vide. Quand **Utiliser comme référence pour les illustrations** est activé, la fiche est choisie dès le départ, à la place de l'avatar. Tu peux utiliser les deux.
+
+Si la connexion n'accepte pas les images de référence, choisis une autre connexion ou écris une description.
+
 
 ## Exporter des sprites
 

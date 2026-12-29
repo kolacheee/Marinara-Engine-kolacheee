@@ -70,10 +70,13 @@ Każdy wpis pojawia się jako mała zaokrąglona etykietka. Liczba sztuk, na prz
 Każde pole można edytować, więc wartość źle ustawioną przez AI da się poprawić. Zmiana zapisuje się od razu. Kolejna odpowiedź wychodzi od poprawionej wartości, także wtedy, gdy ponownie generujesz poprawioną odpowiedź albo tworzysz jej nowy swipe.
 
 1. Otwórz tracker: na telefonie dotknij jego przycisku, a na komputerze otwórz jego sekcję w panelu trackerów albo w oknie Trackers.
-2. Kliknij wartość i wpisz nową.
+2. Kliknij wartość i wpisz nową. Na telefonie dotknij wartości dwa razy w **Player & Tracker**.
+3. Przy długim tekście kliknij **Expand editor** (rozwinięcie edytora, dwie strzałki nad polem), żeby pisać w dużym edytorze. Na telefonie wypełnia on cały ekran. Zamknij go, żeby zapisać tekst.
+
+**Expand editor** pojawia się podczas edycji tekstu, takiego jak **Look**, **Outfit**, **Thinks**, wartość świata, własne pole albo zadanie. Gdy pole ma tylko jeden wiersz, tekst z podziałami wierszy od razu otwiera się w dużym edytorze. Jeśli odpowiedź zmieni pole, gdy edytor jest otwarty, po zamknięciu zostaje tekst wpisany przez ciebie, a jeśli nic nie zostało wpisane, tekst z odpowiedzi. Gdy odpowiedź przeformułuje albo usunie cel zadania, który edytujesz, edytor zamyka się bez zapisywania. Tracker wydzielony do osobnego okna przeglądarki nie ma przycisku **Expand editor**.
 
 - **World State**: pola **Location**, **Date**, **Time**, **Weather**, **Temperature** oraz własne pola świata.
-- **Persona Stats**: linia **Status** oraz nazwane paski z wartością bieżącą i maksymalną. Paski da się dodawać i usuwać. Po włączeniu odpowiednich **Persona fields** (pola persony) w agencie pokazuje też wiersz **Strój**, własne pola i pule RPG, takie jak HP i MP, pod paskami. Edytuj i blokuj je tak jak paski; pule i nazwy własnych pól pochodzą z persony i ustawień agenta.
+- **Persona Stats**: linia **Status** oraz nazwane paski z wartością bieżącą i maksymalną. Paski da się dodawać i usuwać. Pasek, który ma [zakresy na karcie persony](../characters/colors-and-stats.md#say-what-a-status-bar-means), pokazuje też nazwę bieżącego zakresu. Pasek z własnym minimum pokazuje oba końce, a jego wartość zostaje między nimi. Po włączeniu odpowiednich opcji **Persona fields** (pola persony) w agencie pod paskami pojawią się wiersz **Outfit** (strój), pola niestandardowe oraz pule RPG, takie jak HP i MP. Edytuj i blokuj je tak samo jak paski. Pule pochodzą z karty persony, a nazwy pól niestandardowych z ustawień agenta.
 - **Present Characters**: dodawanie i usuwanie postaci. Każdej z nich da się zmienić emoji, imię, pola **Mood**, **Look**, **Outfit**, **Thinks** (prywatne myśli) i własne pola. Do każdej postaci można wgrać awatar. Przycisk **Auto** włącza i wyłącza "Auto-generate avatars".
 - **Inventory**: dodawanie i usuwanie przedmiotów oraz zmiana nazw i liczby sztuk.
 - **Inventory Tracker**: dodawanie i usuwanie wpisów w grupach **Currencies**, **Equipped** i **Inventory**. Aby przenieść przedmiot do innej grupy, usuń go i dodaj w tamtej grupie.
@@ -111,6 +114,27 @@ Gdy przynajmniej jeden tracker działa ręcznie, pojawia się przycisk odśwież
 W **Agent activity** (aktywność agentów) uruchomisz ponownie wszystkie trackery, ponowisz działanie agentów, którym się nie udało, i użyjesz **Clear Trackers** (wyczyszczenie trackerów). Zobacz [Agent activity](getting-started.md#agent-activity).
 
 > **Ostrzeżenie:** **Clear Trackers** kasuje cały śledzony stan świata w czacie i nie da się tego cofnąć.
+
+## Uzupełnij trackery z wcześniejszych wiadomości
+
+Trackery czytają tylko najnowsze wiadomości. Jeśli włączysz tracker w długim czacie albo dodasz pasek lub własne pole, użyj **Backfill Trackers** (uzupełnienie trackerów), żeby tracker przeczytał wiadomości, które go ominęły.
+
+Zanim zaczniesz: włącz trackery w tym czacie. Uzupełnianie wysyła do modelu wiele żądań, więc najpierw sprawdź liczbę podaną w oknie.
+
+1. Otwórz [Agent activity](getting-started.md#agent-activity) i kliknij **Backfill Trackers** pod przyciskiem **Re-run Trackers** (ponowne uruchomienie trackerów).
+2. W sekcji **Trackers** odznacz każdy tracker, który nie ma się uruchomić.
+3. W sekcji **Messages** (wiadomości) wybierz **Whole chat** (cały czat) albo **Last messages** (ostatnie wiadomości) i podaj liczbę. Cały czat zaczyna się od wiadomości oznaczonej przez **Mark as new start** (oznacz jako nowy początek), jeśli taka jest. Wiadomości ukryte przed AI są pomijane.
+4. Ustaw **Messages per step** (wiadomości na krok). Tyle wiadomości trackery czytają naraz, od najstarszych do najnowszych.
+5. Sprawdź wiersz na dole, na przykład "12 steps, about 12 requests." (12 kroków, około 12 żądań), i kliknij **Start Backfill** (rozpocznij uzupełnianie).
+
+Okno pokazuje, które wiadomości czytają trackery. Możesz je zamknąć i dalej czytać czat, ale do końca uzupełniania nie wyślesz wiadomości. Żeby znów je zobaczyć, kliknij **Show Backfill Progress** (pokaż postęp) w Agent activity. Na koniec pojawi się komunikat, a trackery pokażą nowe wartości, zapisane przy najnowszej odpowiedzi.
+
+- **Keep values that are already filled in** (zachowaj wartości, które już są wpisane; domyślnie włączone): uzupełnia tylko to, co jest puste albo nadal ma wartość początkową. Wyłącz tę opcję, żeby zastąpić obecne wartości. [Zablokowane pola](#lock-mode) w obu przypadkach zachowują swoją wartość.
+- **Messages per step**: od 5 do 100, domyślnie 20. Mniej wiadomości na krok pozwala wychwycić więcej szczegółów i mieści się w modelach z małym oknem kontekstu (ilością tekstu, którą model czyta naraz). Więcej wiadomości na krok oznacza mniej żądań.
+
+Przed końcem nic nie jest zapisywane. Jeśli klikniesz **Stop** (zatrzymaj), zamkniesz aplikację Marinara albo jeden krok nie uda się dwa razy, trackery zostaną takie, jakie były.
+
+Jeśli się nie udało: komunikat o błędzie podaje wiadomości, których trackery nie mogły przeczytać. Zacznij od nowa z mniejszą liczbą **Messages per step** albo użyj dla agentów śledzących modelu z większym oknem kontekstu.
 
 <a id="the-trackers-window"></a>
 
@@ -167,6 +191,23 @@ Kliknij **Edytuj trackery** (ołówek) w nagłówku panelu. Nagłówek zmienia s
 
 Agenci aktualizują wartości twoich własnych pól. Agent może też usunąć pole świata albo pole **Custom Tracker**, gdy poda jego nazwę w `removed` w swojej odpowiedzi. Aby zachować pole, [zablokuj je](#lock-mode).
 
+<a id="bring-card-changes-into-a-chat"></a>
+
+### Przenieś zmiany z karty do czatu
+
+Czat ma własne paski i własne pola. Gdy dodasz coś do karty albo zmienisz maksimum lub kolor paska, rozpoczęty już czat zostaje taki, jaki był. **Sync from card** (synchronizuj z kartą) go aktualizuje i niczego nie wysyła do modelu.
+
+1. Otwórz **Opcje wyświetlania** (suwaki) w nagłówku panelu trackerów albo, na telefonie, w arkuszu trackerów.
+2. Kliknij **Synchronizuj z karty**. Komunikat wymienia, co dodano lub zaktualizowano.
+
+[State Editor](#the-state-editor) ma ten sam przycisk. Widać go tylko wtedy, gdy w czacie włączony jest agent **Persona Stats** lub **Character Tracker**.
+
+- **Paski persony**: dodaje paski, których czat nie ma, a pozostałym nadaje maksimum i kolor z karty. Wartość powyżej nowego maksimum spada do niego, a wartość poniżej nowego minimum do niego rośnie. Zablokowana wartość lub zablokowane maksimum się nie zmienia.
+- **Własne pola persony**: dodaje brakujące pola z karty i z ustawień agenta **Persona Stats**.
+- **Postacie w scenie**: dodaje własne pola, które są na ich karcie, a których im brakuje.
+
+Bieżące wartości zostają, podobnie jak paski i pola, które ma tylko czat.
+
 ### Utwórz nowy portret
 
 Duża karta postaci może utworzyć nowy portret, gdy Character Tracker ma połączenie obrazów. Na kompaktowej karcie kliknij **Wyróżnij kartę postaci**, żeby otworzyć dużą. Okno Trackers zawsze pokazuje duże karty. Wszystkie przyciski obrazu znajdują się w menu **⋯** w prawym górnym rogu portretu (najedź na portret, żeby je zobaczyć; na ekranach dotykowych jest zawsze widoczne). Wybierz **Utwórz nowy portret na podstawie wyglądu** albo **Utwórz nowy portret na podstawie wyglądu i stroju**, żeby użyć pól **Wygląd** i **Strój**; druga opcja pojawia się tylko, gdy postać ma strój. **Zmień grafikę trackera** pozwala zamiast tego wybrać obraz (zobacz [Samodzielny wybór obrazu](#choose-a-picture-yourself)). W przypadku kart postaci zapisuje to portret tylko dla bieżącej sceny i nie zastępuje awatara samej karty, a **Przywróć portret z karty** w tym samym menu przywraca portret z karty. To menu pozwala też przybliżyć lub oddalić portret i zresetować jego widok; przeciągnij sam obraz, żeby przesunąć kadr. Stary portret zostaje do ukończenia nowego (w tym czasie ⋯ się obraca); jeśli tworzenie zawiedzie, zachowujesz stary. Postacie wyświetlane jako sprite wyrazu twarzy ukrywają te opcje do czasu wyłączenia **Używaj sprite’ów ekspresji w portretach trackera** lub braku pasującego sprite'a.
@@ -222,12 +263,13 @@ Możesz go otworzyć z każdego z tych miejsc:
 Edytor otwiera się na sekcji trackera, z którego go otwarto. Na przykład World State otwiera go na sekcji **Scene**.
 
 - **Linia tury**: wiersz pod polem wyszukiwania. Podaje wiadomość i swipe, które edytujesz, na przykład "Editing message #12 · swipe 2 of 3". **Latest** (najnowsza) oznacza najnowszą turę. Każdy swipe ma własny stan, więc żeby edytować inny, najpierw przełącz swipe'a.
-- **Sekcje**: **Scene**, **Present Characters**, **Persona Stats**, **Inventory Tracker**, **Custom Tracker Fields** i **Active Quests**. Na telefonie są chipami nad edytorem. Kropka oznacza sekcję ze zmianami.
+- **Sekcje**: **Scene**, **Present Characters**, **Persona Stats**, **Inventory Tracker**, **Custom Tracker Fields** i **Active Quests**. Na telefonie są chipami nad edytorem. Kropka oznacza sekcję ze zmianami. **Persona Stats** pokazuje też pola wyłączone w ustawieniach agenta.
+- **Sync from card**: przenosi nowe paski i własne pola z kart do tej tury. Zobacz [Przenieś zmiany z karty do czatu](#bring-card-changes-into-a-chat).
 - **Wyszukiwanie**: wpisz klucz lub wartość, na przykład `mood`. Kliknij wynik, aby od razu do niego przejść.
 - **Fields** (pola): każda sekcja otwiera się jako **Fields**, z polami na tekst, liczby i wartości włącz/wyłącz.
 - **No value** (brak wartości): puste pole pokazuje wybór między **Text** (tekst), **Number** (liczba) i **On/off** (włącz/wyłącz).
 - **Add item** (dodanie elementu): dodaje wpis, kopiując ten powyżej.
-- **Add** (dodaj): dodaje nazwane pole do sekcji albo do pustej karty.
+- **Add** (dodaj): dodaje nazwane pole do sekcji, do pustej karty albo do własnych pól postaci.
 - **×**: usuwa wpis albo czyści wartość.
 - **JSON**: edycja surowych danych. **Format** (formatuj) porządkuje dane. Sekcji z błędnym kodem JSON nie da się zapisać, dopóki go nie naprawisz.
 - **Revert** (cofnij): cofa twoje zmiany w jednej sekcji.

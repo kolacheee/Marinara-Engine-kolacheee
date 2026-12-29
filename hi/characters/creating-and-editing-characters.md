@@ -213,7 +213,7 @@ Illustrator के लिए ये **कार्ड की दिखावट 
 1. अवतार टाइल पर माउस ले जाएँ और वैंड बटन पर क्लिक करें। **Generate Character avatar** विंडो खुलती है।
 2. कोई **Image Generation Connection** चुनें।
 3. **Avatar Prompt** जाँचें या बदलें। **Use for image prompts** पर टिक हो और **Appearance** के **Image tags** भरे हों, तो प्रॉम्प्ट उन टैग से शुरू होता है। वरना यह **Appearance**, फिर **Description**, फिर **Personality** इस्तेमाल करता है, इनमें से जिसमें पहले टेक्स्ट मिले।
-4. अगर कार्ड पर पहले से अवतार है, तो आप **Use current avatar as a reference** पर टिक लगा सकते हैं।
+4. अगर कार्ड पर पहले से अवतार है, तो आप **Use current avatar as a reference** पर टिक लगा सकते हैं। अगर उसके पास [कैरेक्टर शीट](sprites.md#character-sheet) है, तो आप **कैरेक्टर शीट को रेफ़रेंस के रूप में इस्तेमाल करें** पर टिक करके प्रॉम्प्ट खाली छोड़ सकते हैं।
 5. **Generate** पर क्लिक करें। दोबारा कोशिश करने के लिए **Regenerate** पर क्लिक करें।
 6. नतीजा पसंद आने पर **Use Avatar** पर क्लिक करें।
 

@@ -72,7 +72,7 @@ Un agrégateur est un service où une seule clé donne accès aux modèles de no
 
 1. Une clé JSON de compte de service (un fichier fourni par Google Cloud qui désigne un compte de service).
 2. Un jeton d'accès OAuth, par exemple issu de `gcloud auth print-access-token`.
-3. Une clé API Vertex.
+3. Une clé API Vertex. Google ne donne pas la liste de ses modèles pour ces clés : le sélecteur de modèles affiche donc la liste propre à Marinara.
 
 **Gemini 4 Argon**, **Gemini 4 Carbon** et **Gemini 4 Neon** ne fonctionnent que dans les emplacements `global`, `us` et `eu`, pas dans une région unique comme `us-central1`, d'après une note du code de Marinara qui suit la documentation de Google. Pour utiliser l'un de ces modèles, règle l'adresse sur `https://aiplatform.googleapis.com/v1/projects/YOUR_PROJECT_ID/locations/global`. Avec un autre emplacement, Google renvoie une erreur, et Marinara l'affiche.
 
@@ -158,6 +158,8 @@ Connecte DeepSeek avec sa propre tuile, plutôt que de diriger **OpenAI** vers l
 **AI Horde** est un réseau gratuit où des bénévoles font tourner des modèles sur leurs ordinateurs. Sa tuile crée une connexion **OpenAI-compatible** avec son adresse.
 
 **Clé API** contient d’abord `0000000000`, clé anonyme sans compte. Les requêtes anonymes attendent le plus. Une clé gratuite de `aihorde.net/register` réduit l’attente. Partager ton ordinateur rapporte des kudos (points Horde qui font avancer tes demandes).
+
+Sans kudos, AI Horde limite aussi la longueur d'une réponse et d'un prompt (tout ce que Marinara envoie avec ton message). Les limites baissent quand le réseau est très sollicité. Marinara refait alors la demande de lui-même : avec une réponse plus courte et, si le prompt est trop long, sans les messages les plus anciens.
 
 La liste des modèles actifs change souvent. La file détermine l’attente, de quelques secondes à plusieurs minutes. En cas d’expiration, essaie un autre modèle ou augmente les limites du serveur (voir [Délais](#timeouts)).
 

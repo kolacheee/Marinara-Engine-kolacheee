@@ -204,7 +204,7 @@ Suit les barres d'état de ton propre personnage, comme Satiety, Energy et Hygie
 
 - **Phase** : Post-Processing.
 - **Où ça marche** : Roleplay.
-- **Réglages clés** : **Add as Prompt Section** (activé par défaut). **Change outfits and forms from the story**, désactivé par défaut sous **Wardrobe**, laisse l'agent choisir la tenue ou la forme correspondante dans la garde-robe de ton persona quand l'histoire lui fait changer de vêtements ou le transforme. Le Character Tracker fait de même pour les personnages (voir [Garde-robe : tenues et transformations](../characters/wardrobe.md)). **Persona fields** (champs du persona) propose un interrupteur pour **Status** (statut), **Status bars** (barres d'état), **RPG pools** (réserves RPG), **Outfit** (tenue) et **Custom fields** (champs personnalisés). **Status** et **Status bars** sont activés par défaut, les autres désactivés. **RPG pools** suit les HP, MP et les autres réserves des Caractéristiques de Roleplay de ton persona dans chaque chat, en partant des valeurs du persona ; les attributs restent tels que tu les y as définis. **Outfit** est une courte ligne sur ce que porte ton persona, distincte de la garde-robe. **Custom fields** accepte un nom par ligne sous **Custom field names** (noms des champs personnalisés) ; un chat sans champs de persona commence avec ceux-ci, et l'agent les remplit. Un champ que tu désactives est exclu du prompt de l'agent, des trackers et de l'état des trackers envoyé aux prompts, dans tous les chats. Les valeurs déjà enregistrées sont conservées et reviennent quand tu réactives le champ. Voir [Couleurs des personnages et Caractéristiques de Roleplay](../characters/colors-and-stats.md).
+- **Réglages clés** : **Add as Prompt Section** (activé par défaut). **Change outfits and forms from the story**, désactivé par défaut sous **Wardrobe**, laisse l'agent choisir la tenue ou la forme correspondante dans la garde-robe de ton persona quand l'histoire lui fait changer de vêtements ou le transforme. Le Character Tracker fait de même pour les personnages (voir [Garde-robe : tenues et transformations](../characters/wardrobe.md)). **Persona fields** (champs du persona) propose un interrupteur pour **Status**, **Status bars** (barres d'état), **RPG pools** (réserves de RPG), **Outfit** et **Custom fields** (champs personnalisés). **Status** et **Status bars** sont activés par défaut. Les autres sont désactivés. Pour les barres d'état, l'agent lit aussi **Minimum** (minimum), **Bad end** (mauvais côté) et **Tracking note** (note de suivi) de chaque barre sur la fiche du persona. **RPG pools** suit les HP, les MP et les autres réserves des caractéristiques de Roleplay du persona dans chaque chat, en partant des valeurs de sa fiche. Les attributs gardent les valeurs de la fiche. **Outfit** est une courte ligne qui décrit ce que porte ton persona, indépendamment de la garde-robe. Pour **Custom fields**, saisis un nom par ligne sous **Custom field names** (noms des champs personnalisés). Un chat sans champs de persona commence avec ces champs et avec les **Tracker Custom Fields** (champs personnalisés du tracker) de ton persona, que l'agent remplit. Dans tous les chats, un champ désactivé disparaît du prompt de l'agent, des trackers et de l'état du tracker envoyé dans les prompts. Les valeurs déjà enregistrées sont conservées et reviennent quand tu réactives le champ. Voir [Couleurs des personnages et Caractéristiques de Roleplay](../characters/colors-and-stats.md).
 
 ### Custom Tracker
 
@@ -265,7 +265,7 @@ Ajoute à une histoire des lieux imbriqués et des liens spatiaux. Tu crées des
 
 ## Misc Agents
 
-Les Misc Agents ajoutent des extras comme des images, de la musique, des réactions du public et des mises à jour de fiches. Ce groupe contient aussi des packages de fonctionnalité comme Calls, Storyboard et 2D and 3D Avatars, ainsi que les jeux de chat Conversation (de UNO à Wordle), que **Bibliothèque → Agents** classe sous **Jeux de chat**.
+Les Misc Agents ajoutent des extras comme des images, de la musique, des réactions du public et des mises à jour de fiches. Ce groupe contient aussi des paquets de fonctionnalités comme Calls, Storyboard et 2D and 3D Avatars, ainsi que les jeux de chat de Conversation (de Last Card à Five Letters), que **Bibliothèque → Agents** affiche sous **Jeux de chat**.
 
 ### Echo Chamber
 
@@ -384,13 +384,13 @@ Ajoute des appels audio et vidéo en direct avec les personnages de Conversation
 - **Où ça marche** : Conversation.
 - **Réglages clés** : ouvre **Réglages du chat → Agents → Calls** pour activer les appels et régler la voix, le micro, la sonnerie et la vidéo. Voir [Appels audio et vidéo en Conversation](../conversation/calls.md). L'installer ou le retirer demande un redémarrage.
 
-### UNO
+### Last Card
 
-Ajoute une table de UNO avec application des règles, pour toi et les personnages de Conversation, avec des règles maison et de deux à dix joueurs.
+Ajoute une table avec application des règles pour Last Card, un jeu de cartes où l'on associe couleurs et chiffres, pour toi et les personnages de Conversation, avec des règles maison et de deux à dix joueurs.
 
 - **Intégration** : package de jeu pour Conversation.
 - **Où ça marche** : Conversation.
-- **Réglages clés** : lance-le depuis le sélecteur de jeux ou avec `/uno`, puis choisis les joueurs et les règles maison. L'installer ou le retirer demande un redémarrage.
+- **Réglages clés** : lance-le depuis le sélecteur de jeux ou avec `/lastcard`, puis choisis les joueurs et les règles maison. L'installer ou le retirer demande un redémarrage.
 
 ### Chess
 
@@ -440,13 +440,13 @@ Table contre la banque pour les personnages Conversation.
 - **Où ça marche** : Conversation.
 - **Réglages clés** : lance avec `/blackjack` ou un prompt de personnage. Active **Blackjack** dans **Réglages du chat → Agents → Commandes** pour les lancements autonomes. Installation avec redémarrage, retrait sans.
 
-### Wordle
+### Five Letters
 
-Course de mots Wordle quotidienne avec les personnages Conversation.
+Ajoute une course quotidienne pour trouver un mot de cinq lettres avec les personnages de Conversation.
 
 - **Intégration** : package de jeu pour Conversation.
 - **Où ça marche** : Conversation.
-- **Réglages clés** : lance le jeu du jour avec `/wordle`. Active **Wordle** dans **Réglages du chat → Agents → Commandes** pour les lancements autonomes. Installation avec redémarrage, retrait sans.
+- **Réglages clés** : lance la partie du jour avec `/fiveletters`, et active **Five Letters** sous **Réglages du chat → Agents → Commandes** pour que les personnages puissent lancer eux-mêmes la partie du jour. L'installation demande un redémarrage, pas le retrait.
 
 ## Guides associés
 

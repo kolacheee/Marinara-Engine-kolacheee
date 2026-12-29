@@ -115,8 +115,8 @@ Expression Engine 既能看到表情（`happy`），也能看到完整名称（`
 1. 打开 **Add sprites**，点击 **Generate sprite**(生成立绘)。在用户角色编辑器里，这个按钮在 **Add sprite** 里。**Generate Sprites** 窗口会打开。
 2. 在顶部选择来源：**Expressions (Portrait)**(表情半身像) 或 **Full-body**。
 3. 选择一个 **Image Generation Connection**(图像生成连接)。
-4. 可以添加最多四张 **参考图**，或者勾选复选框，把当前头像或角色设定图当作参考。角色已有立绘时，**Use a saved sprite as a reference image**(使用已保存的立绘作为参考图) 默认开启：请求会附上角色的静息表情图（有 neutral 时就用它），让新立绘与已有立绘保持一致。
-5. 检查 **外貌描述**。初始内容与头像生成器使用的外观相同：开启图片外观覆盖时使用图片外观，否则使用卡片的外观或描述。这一项必填。
+4. 也可以添加 **参考图**，或勾选复选框，把当前头像或[角色设定图](#character-sheet)用作参考。最多发送四张图片，每个勾选的复选框算一张。角色已有立绘时，**Use a saved sprite as a reference image**(使用已保存的立绘作为参考图) 默认开启：请求会附上角色的静息表情图（有 neutral 时就用它），让新立绘与已有立绘保持一致。
+5. 检查 **外貌描述**。初始内容与头像生成器使用的外观相同：开启图片外观覆盖时使用图片外观，否则使用卡片的外观或描述。除非勾选了 **Use the character sheet as a reference**(使用角色设定图作参考)，否则这一项必填。
 6. 可以开启 **Transparent sprite background**(透明立绘背景)。Marinara 会让背景透明。能生成透明背景图片的模型会收到相应要求，生成图片的边缘会原样保留。其他模型会画一层和 **外貌描述** 里的颜色都不同的纯绿色、洋红或青色背景，再由 Marinara 去掉。复选框下方的文字会说明采用哪种方式。哪些模型能生成透明背景图片，在连接中设置：见[透明背景](../media/image-providers.md#transparent-backgrounds)。
 7. 设置 **表情数量**（全身图则是 **姿势数量**），并挑选要生成哪些表情或姿势。
 8. 可选，仅限表情：勾选 **Flag faces that don't match their expression**(标记不符合指定表情的面部图片)。[能读取图片的判定模型](../connections/decision-models.md#features-that-look-at-pictures)会在每张脸画好后查看它，用 **Check**(检查) 标记可能没有体现指定表情的图片，方便取消勾选或重新绘制。每张脸需要一点时间。没有这类模型时，复选框会显示为灰色。
@@ -178,7 +178,14 @@ Marinara 会保留一份安全副本。界面上会出现一行“Last cleanup h
 
 ### Character Sheet
 
-**Character Sheet** 位于 **Images** 选项卡顶部、立绘上方，点击 **Manage**(管理) 即可打开，在那里创建或上传设定图。打开 **Use as reference image**(用作参考图)，还原角色长相时就会优先使用它。
+**角色设定图** 位于 **图片** 标签页顶部，在立绘上方。它是一张向图像模型展示角色长相的图片，通常包含多个角度。点击 **Manage**(管理) 创建、上传或选择设定图。
+
+**用作插图参考** 是点击 **管理** 后出现的开关。打开后，[Illustrator](../media/illustrator-agent.md) 的图片、[自拍](../conversation/selfies.md)和短片会发送设定图，代替头像。即使 **发送头像参考图** 关闭，Illustrator 和自拍也会发送它。短片遵循该设置。图像服务必须接受参考图，有些服务会按张收费：NovelAI 会消耗 Anlas。
+
+生成头像、服装图片、贴纸、表情或立绘时，可以依照设定图绘制：在 **参考图** 下点击它，或在立绘生成器中勾选 **使用角色设定图作参考**。这样就可以将描述留空。打开 **用作插图参考** 后，一开始就会选中设定图，代替头像。两者可以同时使用。
+
+如果该连接不支持参考图片，请选择其他连接或写一段描述。
+
 
 ## 导出立绘
 

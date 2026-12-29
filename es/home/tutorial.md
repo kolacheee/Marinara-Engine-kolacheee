@@ -1,6 +1,6 @@
 # El tutorial de primera vez
 
-El tutorial es un recorrido guiado que empieza la primera vez que abres Marinara Engine, después de [elegir tu idioma](welcome.md#choose-your-language). Professor Mari, el asistente integrado, te muestra las partes principales de la app. Usa esta guía para saltar el recorrido, volver a verlo o ver qué cubre cada paso. Si el roleplay con IA es nuevo para ti, un segundo tutorial crea contigo tu primer personaje y tu primer chat: consulta [Hacer la introducción al roleplay con IA](#play-the-introduction-to-ai-roleplay).
+El tutorial es un recorrido guiado que empieza la primera vez que abres Marinara Engine, después de [aceptar los términos](welcome.md#confirm-your-age-and-accept-the-terms) y [elegir tu idioma](welcome.md#choose-your-language). Professor Mari, el asistente integrado, te muestra las partes principales de la app. Usa esta guía para saltar el recorrido, volver a verlo o ver qué cubre cada paso. Si el roleplay con IA es nuevo para ti, un segundo tutorial crea contigo tu primer personaje y tu primer chat: consulta [Hacer la introducción al roleplay con IA](#play-the-introduction-to-ai-roleplay).
 
 ## Volver a ver el tutorial
 
@@ -47,11 +47,11 @@ Para empezar la introducción más tarde, o para repetirla:
 
 La introducción necesita el diseño nuevo (**Configuración → Apariencia → Tema → Nueva distribución**, activado de forma predeterminada).
 
-La tarjeta de Mari se muestra junto a las pantallas reales, y un anillo indica en qué hacer clic o qué rellenar después. Una tarjeta que te pide hacer algo avanza cuando lo has hecho. Una tarjeta que te pide escribir tiene un botón **Next** (Siguiente) que se activa cuando el campo tiene texto.
+La tarjeta de Mari se muestra junto a las pantallas reales, y un anillo indica en qué hacer clic o qué rellenar después. Una tarjeta que te pide hacer algo avanza cuando lo has hecho. La tarjeta de tu primer mensaje avanza cuando tu personaje ha respondido. Una tarjeta que te pide escribir tiene un botón **Next** (Siguiente) que se activa cuando el campo tiene texto.
 
 Tú eliges el camino:
 
-- **Tu personaje.** Elige **Write my own** (Escribir el mío) o **Pick one made by others** (Elegir uno hecho por otras personas) para ver tarjetas de personaje que la gente comparte en línea.
+- **Tu personaje.** Elige **Write my own** (Escribir el mío) o **Pick one made by others** (Elegir uno hecho por otras personas) para ver tarjetas de personaje que la gente comparte en línea. Si la app del teléfono ejecuta Marinara en el propio teléfono, Mari te da en su lugar enlaces a sitios web con tarjetas de personaje. Allí descargas una como archivo, y ella te muestra cómo importarla.
 - **Tu persona.** Es quien eres tú en la historia. Puedes saltarla.
 - **La IA.** **A free one** (Una gratis) usa AI Horde, donde hay voluntarios que comparten sus computadoras. No cuesta nada ni pide registro, pero puede ser lenta. Elige **I have a key** (Tengo una clave) si tienes una API key (clave de API: un código secreto, como una contraseña) de otro servicio. Con **Skip for now** (Saltar por ahora) terminas la introducción, pero tu personaje no puede responder hasta que añadas una cuenta.
 

@@ -45,8 +45,9 @@ Bevor du anfängst: Füge eine Verbindung zur Bildgenerierung hinzu.
 1. Öffne **Bilder → Galerie** und klick auf **Mit KI generieren**.
 2. Wähle einen **Typ** und bearbeite den Prompt, wenn du ein anderes Aussehen oder einen anderen Ort möchtest. Die Zeile **Stil** unter dem Bildmodell zeigt den Zeichenstil, den das Bild bekommt. Wähle **Ändern**, um nur für dieses Bild einen anderen Stil zu verwenden. Siehe [Stil für ein einzelnes Bild](../media/style-profiles.md#style-for-one-picture). Wenn das Modell mit Bildern arbeiten kann, enthält **Referenzbilder** die Bilder, die es bekommt. Siehe [Referenzbilder auswählen](#choose-reference-pictures).
 3. Liste bei einem Sticker- oder Emoji-Bogen die Namen unter **Zu zeichnende Sticker** oder **Zu zeichnende Emojis** auf, durch Kommas getrennt. Auf einen Bogen passen bis zu 16.
-4. Klick auf **Generieren**.
-5. Klick auf **Als Hintergrund speichern**, **Sticker speichern** oder **Emojis speichern** oder auf **Als Charakterbogen speichern**.
+4. Sticker und Emojis lassen sich nach dem Avatar oder dem [Charakterbogen](sprites.md#character-sheet) zeichnen: Kreuz das Kästchen für das gewünschte Bild an.
+5. Klick auf **Generieren**.
+6. Klick auf **Save as Background**, **Save Stickers** oder **Save Emoji** oder auf **Als Charakterbogen speichern**.
 
 <a id="choose-reference-pictures"></a>
 

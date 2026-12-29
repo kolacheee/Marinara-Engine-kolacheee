@@ -1,6 +1,6 @@
 # Komendy trybu Roleplay
 
-Komendy to działania, które postać może samodzielnie podjąć w czacie w trybie Roleplay. Postać zapisuje komendę w odpowiedzi jako krótki tekst w nawiasach kwadratowych, na przykład `[illustrate: ...]`. Marinara odczytuje zawartość nawiasów, wykonuje działanie i ukrywa komendę w wiadomości. Używaj ich, gdy chcesz, żeby postacie pokazywały obrazy, odtwarzały dźwięki, zachowywały sekrety lub rozpoczynały walkę bez twojej prośby. Wszystkie są opcjonalne i początkowo wyłączone.
+Komendy to działania, które postać może samodzielnie podjąć w czacie w trybie Roleplay. Postać zapisuje komendę w odpowiedzi jako krótki tekst w nawiasach kwadratowych, na przykład `[illustrate: ...]`. Marinara odczytuje zawartość nawiasów, wykonuje działanie i ukrywa komendę w wiadomości. Używaj ich, gdy chcesz, żeby postacie pokazywały obrazy, odtwarzały dźwięki, zachowywały sekrety, ukrywały, kim ktoś jest, lub rozpoczynały walkę bez twojej prośby. Wszystkie są opcjonalne i początkowo wyłączone.
 
 <a id="turn-on-a-command"></a>
 
@@ -16,9 +16,9 @@ Komendy to działania, które postać może samodzielnie podjąć w czacie w try
 - **Whisper** (szept): użyj czatu z jedną postacią albo czatu grupowego z generowaniem **Individual** (osobno).
 - **Sygnały dźwiękowe**: odtwarzanie dźwięków z Zasobów gry nie wymaga niczego więcej. Aby generować nowe dźwięki, wybierz połączenie muzyki i efektów dźwiękowych z włączonymi efektami dźwiękowymi.
 - **Gallery Pictures**: obrazy z opisem w galerii każdej postaci. Dostępnych jest do 20 najnowszych, z pominięciem emoji i naklejek. Zobacz [Opisywanie obrazów](../characters/galleries.md#describe-pictures).
-- **Documents** (dokumenty), **HTML Artifacts** (artefakty HTML), **Personal Notes** (osobiste notatki), **Reminders** (przypomnienia), **Rolls** (rzuty), **Direct Messages** (wiadomości prywatne), **Interruptions** (przerywanie): nic więcej.
+- **Dokumenty**, **Artefakty HTML**, **Masks** (maski), **Osobiste notatki**, **Przypomnienia**, **Rzuty**, **Wiadomości prywatne**, **Przerwania**: nie wymagają niczego więcej.
 
-**Rzuty**, **Walka**, **Dokumenty** i **Szept** pozwalają też wybrać, kto może ich używać: **Wszystkie** postacie lub tylko **Narrator**. Narratorem jest postać wybrana w polu **Postać narratora**. Może używać komend przeznaczonych tylko dla narratora i czytać notatki, przypomnienia i szepty wszystkich.
+**Rzuty**, **Walka**, **Dokumenty**, **Szept** i **Masks** pozwalają też wybrać, kto może ich używać: **Wszystkie** postacie lub tylko **Narrator**. Narratorem jest postać wybrana w polu **Postać narratora**. Może używać komend przeznaczonych tylko dla narratora i czytać notatki, przypomnienia, szepty i maski wszystkich.
 
 Jeśli to nie zadziałało: wyszarzonej komendzie brakuje agenta albo właściwego typu czatu. Przeczytaj wiersz pod jej przełącznikiem.
 
@@ -76,6 +76,7 @@ Wybierz **Kto może rozpocząć walkę**: **Wszystkie** postacie lub tylko **Nar
 Włącz **Szept**, żeby używać prywatnych wtrąceń, sekretów i wizji wewnątrz odpowiedzi. Służy do tego komenda `[whisper: character="name" text="the secret"]`. Wskaż dokładnie jedną postać z czatu lub swoją personę. Tylko ta postać, narrator i nadawca otrzymują tekst w swoich promptach. Nadawcą jest postać, która szepcze, lub twoja persona, gdy używasz funkcji Impersonate. Marinara ignoruje szept z nieznanym lub niejednoznacznym imieniem, żeby sekret nie wyciekł.
 
 - **Reveal a secret** (ujawnij sekret) pokazuje szept na twoim ekranie. Zmienia tylko to, co widzisz, a nie to, co wiedzą postacie. Szepty do twojej persony widać od razu.
+- Gdy głos czyta odpowiedź, szepcze to, co wyszeptano do twojej persony. Szepty do postaci nigdy nie są czytane na głos. Zobacz [Szepty do twojej persony](../media/tts-setup.md#whispers-to-your-persona).
 - **Edit whisper** (edytuj szept) pozwala zmienić tekst, a potem wybrać **Save** (zapisz). Aby usunąć szept, wyczyść jego tekst i wybierz **Save**. **Cancel** (anuluj) pozostawia go bez zmian.
 - Szept możesz wpisać we własnej wiadomości, aby wyszeptać coś jednej postaci. Taki sam zapis w nawiasach działa przy edycji wiadomości postaci lub narratora. Tekst może zajmować kilka wierszy, na przykład `text="I love you."`.
 - Wiadomość zawierająca tylko szept jest ukryta przed postaciami, które nie są jej odbiorcami.
@@ -87,6 +88,35 @@ Szepty mogą czytać też agenci:
 - Każdy szept jest oznaczony jako prywatny i wskazuje odbiorcę. Agent może wykorzystać szept w swoim tekście, na przykład we wpisie lorebooka lub notatce trackera, a inne postacie mogą potem zobaczyć ten tekst.
 - W hostowanym pokoju gry wieloosobowej agenci i kolejność odpowiedzi **Smart** nie dostają szeptów.
 - Relationship Tracker i Memory Nag samodzielnie czytają czat i nie widzą szeptów.
+
+## Ukrywanie prawdy za określeniem
+
+Włącz **Masks**, żeby postać lub narrator mogli coś przed tobą ukryć, na przykład kim jest nieznajomy albo co jest w pudełku, i z góry ustalić prawdę. Służy do tego komenda `[mask: show="a man in a green sweater" truth="Joe Smith"]`. Czytasz tylko określenie, jako część zdania. Późniejsze odpowiedzi dostają określenie i prawdę, więc historia pozostaje spójna. Maski działają w czatach z jedną postacią i w obu rodzajach czatów grupowych.
+
+Kto dostaje prawdę w swoim prompcie:
+
+- W czacie z jedną postacią lub przy generowaniu **Scalone (narrator)**: postać lub narrator, którzy odpowiadają.
+- Przy generowaniu **Indywidualnie**: postać, która napisała maskę, narrator oraz postacie, które maska wymienia w `known="name, name"`. Marinara ignoruje imię, którego nie zna lub które pasuje do dwóch postaci. Wszyscy inni dostają tylko określenie.
+- Twoja persona dostaje tylko określenie, gdy używasz **Impersonate** (pisania jako persona).
+
+**Masked phrases** (zamaskowane określenia) pod przełącznikiem ustala, co widzisz:
+
+| Opcja | Co widzisz |
+| --- | --- |
+| **Hidden** (ukryte, domyślnie) | Nic nie oznacza określenia i żadne powiadomienie nie mówi, że postać użyła maski. |
+| **Spoiler** | Określenie ma kropkowane podkreślenie. Wybierz je, żeby przeczytać prawdę lub wybrać **Edytuj**. |
+
+Żeby przeczytać, zmienić lub usunąć maskę, także przy **Hidden**:
+
+1. Pod wiadomością otwórz **More actions** (więcej działań) i wybierz **Masks**. Gdy komenda jest włączona, każda wiadomość ma tę pozycję, więc nie zdradza ona maski.
+2. Zmień tekst w polu **Truth** (prawda), a potem wybierz **Zapisz**. Przy generowaniu **Indywidualnie** możesz też włączyć postacie w sekcji **Who else knows the truth** (kto jeszcze zna prawdę).
+3. Żeby zdjąć maskę, wybierz **Remove** (usuń). Określenie zostaje w wiadomości. Późniejsze odpowiedzi nie dostają już prawdy.
+
+Możesz napisać maskę we własnej wiadomości lub podczas edycji dowolnej wiadomości. Gdy edytujesz wiadomość z maską, zostaw jej określenie w tekście. Jeśli je usuniesz lub zmienisz, maska też zniknie.
+
+> **Uwaga:** Prawda może dotrzeć do ciebie inaczej. Postać może się wygadać w odpowiedzi. Agenci, którzy czytają szepty, na przykład trackery i Lorebook Keeper, czytają też maski, a ich teksty mogą zdradzić prawdę. [Peek Prompt](../chats/peek-prompt.md) pokazuje cały prompt, razem z każdą prawdą.
+
+Podsumowania czatu i [Advanced Memory Recall](../agents/advanced-memory.md) czytają tylko określenie. W hostowanym pokoju wieloosobowym goście i agenci też dostają tylko określenie.
 
 ## Notatki w grupie z generowaniem połączonym
 

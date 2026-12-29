@@ -45,8 +45,9 @@ Galleryの**AIで生成**では、画像生成の接続を使って、このキ�
 1. **画像 → ギャラリー**を開き、**AIで生成**をクリックします。
 2. **Type**を選び、別の見た目や場所にしたい場合はプロンプトを編集します。画像モデルの下の**スタイル**行には、画像に適用される画風が表示されます。この画像だけ別のスタイルにするには、**変更**を選んでください。[1枚の画像だけに使うスタイル](../media/style-profiles.md#style-for-one-picture)を参照してください。モデルが画像をもとに作業できる場合、**参照画像**にはモデルに送る画像が入ります。[参照画像を選ぶ](#choose-reference-pictures)を参照してください。
 3. ステッカーや絵文字のシートでは、**Stickers to draw**(描くステッカー)または**Emoji to draw**(描く絵文字)に、名前をカンマ区切りで並べます。1枚のシートに最大16個入れられます。
-4. **Generate**(生成)をクリックします。
-5. **Save as Background**(背景として保存)、**Save Stickers**(ステッカーを保存)、**Save Emoji**(絵文字を保存)、または**Save as Character Sheet**(キャラクターシートとして保存)をクリックします。
+4. ステッカーと絵文字は、アバターまたは[キャラクターシート](sprites.md#character-sheet)をもとに描けます:使いたい方のチェックボックスにチェックを入れます。
+5. **Generate**(生成)をクリックします。
+6. **Save as Background**(背景として保存)、**Save Stickers**(スタンプを保存)、**Save Emoji**(絵文字を保存)、または**Save as Character Sheet**(キャラクターシートとして保存)をクリックします。
 
 <a id="choose-reference-pictures"></a>
 

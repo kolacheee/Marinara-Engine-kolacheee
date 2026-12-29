@@ -80,7 +80,7 @@ Windows와 Android에는 지원되는 프로세스 샌드박스가 없으므로 
 1. Marinara를 실행하는 컴퓨터의 `.env` 파일에 `ENABLE_EXTERNAL_EXTENSIONS=true`를 설정하세요. Marinara가 변경을 자동으로 감지합니다. 페이지를 새로 고치세요. [기능 스위치](../settings/features.md#server-switches-in-env)를 참고하세요.
 2. **Settings → Advanced → Security**를 열고 경고를 읽은 다음 **Allow third-party extension imports**를 켜세요.
 
-> **참고:** Marinara를 휴대폰의 [Android 앱](../installation/android-app.md)에서 실행하면 이 단계는 통하지 않습니다. 거기에는 이 스위치가 없습니다. 다른 사람이 만든 확장을 쓰려면 앱을 컴퓨터의 Marinara에 연결하세요. **Settings → Advanced → Engine in this app**(설정 → 고급 → 이 앱의 Engine)으로 이동해 **Connect to another device**(다른 기기에 연결)를 누르면 됩니다. 휴대폰에서 Professor Mari가 작성해 준 Browser Extension은 실행됩니다.
+> **참고:** 휴대폰이나 태블릿의 [Android 앱](../installation/android-app.md) 또는 [iPhone 및 iPad 앱](../installation/iphone-app.md)에서 Marinara를 실행하는 경우에는 이 단계를 사용할 수 없습니다. 거기에는 이 스위치가 없습니다. 다른 사람이 만든 확장을 쓰려면 앱을 컴퓨터의 Marinara에 연결하세요. **Settings → Advanced → Engine in this app**(설정 → 고급 → 이 앱의 Engine)으로 이동해 **Connect to another device**(다른 기기에 연결)를 누르면 됩니다. 휴대폰에서 Professor Mari가 작성해 준 Browser Extension은 실행됩니다.
 
 그러면 **Library → Extensions**의 **Import**와 **Import folder**가 파일 또는 폴더 선택기를 엽니다. 지원 형식은 다음과 같습니다.
 

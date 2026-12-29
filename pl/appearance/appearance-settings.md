@@ -46,6 +46,25 @@ W klasycznym układzie te sekcje znajdują się w zakładce **Wygląd** pod czte
 
 **Kolor akcentu** przyjmuje jednolity kolor albo gradient, czyli płynne przejście między dwoma lub większą liczbą kolorów. Kliknij **Przywróć domyślne**, żeby wrócić do wartości domyślnej. Tło aplikacji zależy od trybu ciemnego lub jasnego, a własny motyw może ustawić inne. Naraz może być włączone tylko jedno z ustawień **Pulsowanie akcentu** i **Tryb RGB**.
 
+### App icon
+
+Aplikacja na komputer i aplikacje na telefon mogą pokazywać inną ikonę. W przeglądarce tego ustawienia nie ma, w pakiecie Termux APK też nie.
+
+1. Otwórz **Ustawienia → Wygląd → Motyw**.
+2. W części **App icon** (ikona aplikacji) wybierz jedną z siedmiu ikon.
+
+Żeby wrócić do zwykłej ikony, wybierz **Default** (domyślna).
+
+| Aplikacja | Gdzie widać twoją ikonę |
+| --- | --- |
+| Android | Na ekranie głównym i na liście aplikacji, kilka sekund po wyjściu z aplikacji. |
+| iPhone i iPad | Na ekranie początkowym, od razu. System pokazuje komunikat o zmianie. |
+| Windows | W oknie, na pasku zadań i w obszarze powiadomień. Skróty zachowują domyślną ikonę. |
+| macOS | W Docku, dopóki aplikacja jest otwarta. |
+| Linux | W oknie i w zasobniku systemowym. Dok i menu aplikacji mogą zachować domyślną ikonę. |
+
+Aplikacja zapamiętuje ten wybór na urządzeniu, na którym go dokonasz. Nie ma go w kopiach zapasowych ani w profilu, a inne urządzenia zachowują własną ikonę. Aktualizacja aplikacji go nie zmienia.
+
 ## Czcionki i rozmiar tekstu
 
 - **Czcionka** wybiera czcionkę aplikacji. Zobacz [Własne czcionki i Google Fonts](fonts.md).

@@ -213,7 +213,7 @@ Antes de empezar: añade una conexión de generación de imágenes. El botón de
 1. Pasa el cursor sobre la casilla del avatar y haz clic en el botón de varita. Se abre la ventana **Generate Character avatar** (Generar avatar de personaje).
 2. Elige una **Image Generation Connection** (Conexión de generación de imágenes).
 3. Revisa o edita el **Avatar Prompt** (Prompt del avatar). Parte de las **Image tags** de **Appearance** cuando **Use for image prompts** está marcado y hay etiquetas. Si no, usa **Appearance**, luego **Description** y luego **Personality**, el primero que tenga texto.
-4. Si la tarjeta ya tiene un avatar, puedes marcar **Use current avatar as a reference** (Usar el avatar actual como referencia).
+4. Si la tarjeta ya tiene un avatar, puedes marcar **Use current avatar as a reference** (Usar el avatar actual como referencia). Si tiene una [hoja del personaje](sprites.md#character-sheet), puedes marcar **Usar la hoja del personaje como referencia** y dejar el prompt vacío.
 5. Haz clic en **Generate** (Generar). Para volver a intentarlo, haz clic en **Regenerate** (Regenerar).
 6. Haz clic en **Use Avatar** (Usar avatar) cuando te guste el resultado.
 

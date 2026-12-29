@@ -34,7 +34,7 @@ Funcionan en Conversation y Roleplay.
 | `/del` | Elimina el último mensaje o los últimos mensajes, como `/del` de SillyTavern. Primero pide confirmación, como **Eliminar**: para un mensaje abre el diálogo **Eliminar mensaje**; para varios abre la barra de selección con esos mensajes seleccionados, y pulsas **Eliminar seleccionados**. Formato: `/del [count (optional)]`. Consulta [Eliminar un mensaje](messages.md#delete-a-message). |
 | `/goto` | Desplaza el chat hasta un número de mensaje. También `/jump`, `/scroll`. Formato: `/goto [number]`. |
 | `/hide` | Oculta mensajes al modelo en los turnos siguientes. Formato: `/hide [range] [name (optional)]`. |
-| `/unhide` | Vuelve a mostrar los mensajes ocultos globalmente. Formato: `/unhide [range]`. |
+| `/unhide` | Vuelve a enviar al modelo los mensajes ocultos. Formato: `/unhide [range] [name (optional)]`. |
 | `/sys` | Añade un mensaje de sistema. Aparece en el chat y guía al modelo, pero ningún personaje lo dice. También `/system`. Formato: `/sys [message]`. |
 | `/prompt` | Abre la vista previa del prompt de este chat sin enviar un mensaje. Escribir `{{prompt}}` hace lo mismo. Consulta [Ver el prompt](peek-prompt.md). |
 | `/macros` | Enumera las macros de prompt, como `{{user}}` y `{{char}}`. También `/macro`. |
@@ -51,14 +51,17 @@ Ejemplos:
 
 `/hide` y `/unhide` aceptan un número, un rango o una mezcla: `/hide 5`, `/hide 3-8`, `/hide 2-5,9,12`. Los mensajes ocultos siguen en el chat, pero el modelo no los lee.
 
-En Roleplay, añade un nombre de personaje después del rango para ocultar los mensajes solo a ese personaje. Los demás personajes pueden seguir viendo los mensajes.
+En Roleplay, añade un nombre de personaje después del rango para ocultar los mensajes solo a ese personaje, o para deshacerlo. Lo que pueden ver los demás personajes no cambia.
 
 ```text
 /hide 3-8 Maukie
 /hide 2-5,9 "Powers That Be"
+/unhide 3-8 Maukie
 ```
 
-Escribe entre comillas los nombres que contienen espacios. Las formas anteriores con el nombre primero, como `/hide Maukie 3-8`, siguen funcionando. Si un nombre coincide con varios personajes, usa el nombre completo. Escribe entre comillas los nombres numéricos para distinguirlos de los números de mensaje, por ejemplo `/hide 1 "123"`. Para revisar o deshacer la ocultación por personaje, usa el selector de avatares **Hide from AI** (Ocultar a la IA) del mensaje en un chat grupal de Roleplay, o **Unhide from AI** (Mostrar a la IA) en un chat con un solo personaje. `/unhide` solo deshace la ocultación global.
+Sin un nombre, `/unhide` solo recupera los mensajes ocultos a todos. Con un nombre, omite esos mensajes.
+
+Escribe entre comillas los nombres que contienen espacios. Las formas anteriores con el nombre primero, como `/hide Maukie 3-8`, siguen funcionando. Si un nombre coincide con varios personajes, usa el nombre completo. Escribe entre comillas los nombres numéricos para distinguirlos de los números de mensaje, por ejemplo `/hide 1 "123"`. Para ver a quién se le oculta un mensaje, abre su selector de avatares **Hide from AI** (Ocultar a la IA) en un chat grupal de Roleplay.
 
 `/remind` toma un tiempo con `h` (horas), `m` (minutos) o `s` (segundos) y luego un mensaje. El recordatorio se guarda solo en la sesión de tu navegador, así que mantén la pestaña abierta hasta que aparezca.
 
@@ -154,7 +157,7 @@ Solo funcionan en un chat de Conversation.
 | `/games` | Abre el selector de juegos instalados. `/game` y `/play` hacen lo mismo. |
 | `/selfie` | Envía una selfie con el agente Illustrator: la de un personaje, o la tuya con `me`, más lo que debe mostrar. Consulta [Pedir una selfie manualmente](../conversation/selfies.md#ask-for-a-selfie-by-hand). Añade `with="Name, Name"` para una selfie grupal. Formato: `/selfie [name or me] [with="Name, Name"] [what it should show]`. |
 | `/video` | Hace que un personaje envíe un mensaje de video corto, con los ajustes de **Video messages** (Mensajes de video) del chat. Consulta [Mensajes de video](../conversation/selfies.md#video-messages). Formato: `/video [name (optional)]`. |
-| `/uno` | Inicia una partida de UNO con los personajes del chat. |
+| `/lastcard` | Inicia una partida de Last Card con los personajes del chat. |
 | `/chess` | Inicia una partida de ajedrez uno contra uno con un personaje. |
 | `/poker` | Inicia una partida de Texas Hold'em con los personajes. |
 | `/8ball` | Inicia una partida uno contra uno de billar bola 8 con un personaje. `/pool` hace lo mismo. |

@@ -21,13 +21,27 @@ Hast du noch keine Verbindung, öffnet Marinara zuerst das Fenster zum Hinzufüg
 
 Eine Online-KI bringt Marinara nicht mit. Die meisten verbinden sich mit einem Online-Dienst. Du kannst auch **Sidecar** herunterladen, das eingebaute Modell, das ohne API-Key auf dem Computer läuft, auf dem Marinara läuft. Es eignet sich für kleine Hilfsaufgaben wie Tracker, nicht für deine Chats. Siehe [Sidecar einrichten](../connections/local-model.md).
 
-Beim ersten Öffnen fragt Marinara nach deiner Sprache. Danach startet eine kurze geführte Tour. Siehe [Das Tutorial beim ersten Start](tutorial.md). Die letzte Karte bietet die [Einführung in KI-Rollenspiele](tutorial.md#play-the-introduction-to-ai-roleplay) an, die dir hilft, deinen ersten Charakter und Chat zu erstellen. Du kannst sie auch später über **Die Engine kennenlernen** auf der Startseite starten. Hängst du bei einem Schritt fest? Frag Professor Mari, die eingebaute Assistentin: [Professor Mari, deine Assistentin in der App](professor-mari.md).
+Beim ersten Öffnen fragt Marinara nach deinem Alter und deiner Sprache. Danach startet eine kurze geführte Tour. Siehe [Das Tutorial beim ersten Start](tutorial.md). Die letzte Karte bietet die [Einführung in KI-Rollenspiele](tutorial.md#play-the-introduction-to-ai-roleplay) an, die dir hilft, deinen ersten Charakter und Chat zu erstellen. Du kannst sie auch später über **Die Engine kennenlernen** auf der Startseite starten. Hängst du bei einem Schritt fest? Frag Professor Mari, die eingebaute Assistentin: [Professor Mari, deine Assistentin in der App](professor-mari.md).
+
+<a id="confirm-your-age-and-accept-the-terms"></a>
+
+### Alter bestätigen und Nutzungsbedingungen annehmen
+
+Marinara Engine ist nur für Erwachsene. Noch vor allem anderen fragt es, ob du 18 oder älter bist, und zeigt die Nutzungsbedingungen. Eine Installation aus der Zeit vor diesem Bildschirm fragt nach ihrem Update.
+
+1. Klick unter **Are you 18 or older?** (Bist du 18 oder älter?) auf **Yes** (Ja). Marinara fragt das einmal und bei dieser Installation nie wieder.
+2. Lies die wichtigsten Punkte. Die Links öffnen die vollständigen Nutzungsbedingungen (**Terms of use**) und die Datenschutzerklärung (**Privacy policy**).
+3. Klick auf **Accept** (Annehmen). Ändern sich die Bedingungen später, zeigt Marinara sie vielleicht noch einmal.
+
+Der Server behält beide Antworten, deshalb fragen deine anderen Browser auf keinem Gerät noch einmal. Die App auf jedem Handy fragt selbst einmal. Auf einem Server, den mehrere Personen nutzen, gilt eine Antwort für alle.
+
+**No** (Nein) schließt die Desktop-App und die Android-App. Ein Browser und ein iPhone zeigen stattdessen **Marinara Engine is for adults only** (Marinara Engine ist nur für Erwachsene), und du schließt die Seite oder die App selbst. Hast du aus Versehen auf **No** geklickt, schließ den Browser-Tab oder die App und öffne Marinara wieder.
 
 <a id="choose-your-language"></a>
 
 ### Deine Sprache wählen
 
-Eine neue Installation zeigt vor allem anderen die Sprachen, jede mit ihrem eigenen Namen. Gibt es Marinara in der Sprache deines Geräts, ist sie schon ausgewählt.
+Danach zeigt eine neue Installation die Sprachen, jede mit ihrem eigenen Namen. Gibt es Marinara in der Sprache deines Geräts, ist sie schon ausgewählt.
 
 1. Wähl eine Sprache.
 2. Klick auf **Continue** (Weiter). Jede Sprache außer Englisch wird einmal heruntergeladen, dieser Schritt braucht also eine Internetverbindung.

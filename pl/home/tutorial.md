@@ -1,6 +1,6 @@
 # Samouczek przy pierwszym uruchomieniu
 
-Samouczek to wycieczka z przewodnikiem, która zaczyna się przy pierwszym otwarciu Marinara Engine, po [wybraniu języka](welcome.md#choose-your-language). Professor Mari, wbudowana asystentka, oprowadza cię po najważniejszych częściach aplikacji. Ten przewodnik pomoże ci pominąć samouczek, obejrzeć go ponownie albo sprawdzić, co obejmuje każdy krok. Jeśli roleplay z AI to dla ciebie nowość, drugi samouczek pomoże ci stworzyć pierwszą postać i pierwszy czat: zobacz [Przejście wprowadzenia do roleplayu z AI](#play-the-introduction-to-ai-roleplay).
+Samouczek to oprowadzenie z przewodnikiem, które uruchamia się przy pierwszym otwarciu aplikacji Marinara Engine, po [zaakceptowaniu warunków](welcome.md#confirm-your-age-and-accept-the-terms) i [wyborze języka](welcome.md#choose-your-language). Professor Mari, wbudowana asystentka, oprowadza cię po najważniejszych częściach aplikacji. Ten przewodnik pomoże ci pominąć samouczek, obejrzeć go ponownie albo sprawdzić, co obejmuje każdy krok. Jeśli roleplay z AI to dla ciebie nowość, drugi samouczek pomoże ci stworzyć pierwszą postać i pierwszy czat: zobacz [Przejście wprowadzenia do roleplayu z AI](#play-the-introduction-to-ai-roleplay).
 
 ## Ponowne uruchomienie samouczka
 
@@ -47,11 +47,11 @@ Kliknij **Wprowadzenie do roleplayu z AI** na ostatniej karcie wycieczki, żeby 
 
 Wprowadzenie wymaga nowego układu (**Ustawienia → Wygląd → Motyw → Nowy układ**, domyślnie włączony).
 
-Karta Mari stoi obok prawdziwych ekranów, a obwódka pokazuje, co teraz kliknąć lub wypełnić. Karta, która prosi o zrobienie czegoś, przechodzi dalej, gdy to zrobisz. Karta, która prosi o wpisanie tekstu, ma przycisk **Next** (dalej), aktywny dopiero wtedy, gdy w polu jest tekst.
+Karta Mari stoi obok prawdziwych ekranów, a obwódka pokazuje, co teraz kliknąć lub wypełnić. Karta, która prosi o zrobienie czegoś, przechodzi dalej, gdy to zrobisz. Karta z twoją pierwszą wiadomością przechodzi dalej, gdy postać odpowie. Karta, która prosi o wpisanie tekstu, ma przycisk **Next** (dalej), aktywny dopiero wtedy, gdy w polu jest tekst.
 
 Drogę wybierasz samodzielnie:
 
-- **Twoja postać.** Wybierz **Write my own** (napiszę własną) albo **Pick one made by others** (wybiorę gotową), żeby przejrzeć karty postaci, które ludzie udostępniają w internecie.
+- **Twoja postać.** Wybierz **Write my own** (napiszę własną) albo **Pick one made by others** (wybiorę gotową), żeby przejrzeć karty postaci, które ludzie udostępniają w internecie. Gdy Marinara działa w aplikacji mobilnej na samym telefonie, Mari podaje zamiast tego linki do stron z kartami postaci. Pobierasz tam kartę jako plik, a ona pokazuje, jak go zaimportować.
 - **Twoja persona.** To ty w tej historii. Możesz ją pominąć.
 - **AI.** **A free one** (darmowa) korzysta z AI Horde, gdzie wolontariusze udostępniają swoje komputery. Nic nie kosztuje i nie wymaga rejestracji, ale może działać powoli. Wybierz **I have a key** (mam klucz), jeśli masz klucz API (tajny kod, trochę jak hasło) od innej usługi. Z opcją **Skip for now** (na razie pomiń) dokończysz wprowadzenie, ale postać nie odpowie, dopóki nie dodasz konta.
 

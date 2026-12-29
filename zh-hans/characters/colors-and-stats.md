@@ -77,16 +77,65 @@ Roleplay 聊天和 Legacy 游戏会使用这些属性。新的 Roleplay 聊天�
 - **Persona status bars**(人设状态条) 用 **Enable Persona stats**(启用人设状态) 开启，用来追踪生理和心理需求。初始的状态条是 Satiety、Energy、Hygiene 和 Mood，数值都是 100，满值 100。在 **Status bars**(状态条) 下，每条都有颜色、图标、名字和最大值。点击 **Add** 新增一条，点击 X 删除一条。
 - **Enable Roleplay stats**(启用角色扮演属性) 的机制和角色卡一样，给你的用户角色提供 **Pools**(初始为 HP 和 MP，数值都是 100，满值 100) 和 **Attributes**(初始为 STR、DEX、CON、INT、WIS 和 CHA，全部为 10)。
 
+<a id="say-what-a-status-bar-means"></a>
+
+#### 说明状态条的含义
+
+点击状态条末尾的箭头(**更多选项**)，设置它的工作方式。每个选项都可以不填。没有改动的状态条从 0 到它的最大值，数值低表示状态差。
+
+| 选项 | 作用 |
+| --- | --- |
+| **Minimum**(最小值) | 状态条的最低值，可以小于 0。留空表示 0。 |
+| **Bad end**(差的一端) | **Low is bad**(低表示差) 适合精力这类状态条。**High is bad**(高表示差) 适合疲劳这类状态条。**Neither**(都不是) 适合中间值才好的状态条，例如体温。它决定圆形仪表什么时候显示警告颜色，**Persona Stats** 智能体也会读取它。 |
+| **Tracking note**(追踪备注) | 告诉 **Persona Stats** 智能体状态条两端的含义，以及变化有多快。最多 2,000 个字符。只有这个智能体会读取，写故事的模型不会读取。 |
+| **Ranges**(区间) | 给状态条的各个部分起名字，例如精神饱满、疲惫和筋疲力尽。每条最多 20 个。 |
+
+添加区间：
+
+1. 在 **Ranges** 下点击 **Add range**(添加区间)。
+2. 设置 **From**(从) 和 **To**(到)。两个值都属于这个区间。
+3. 输入 **Label**(标签)。数值在这个区间里时，标签会显示在状态条旁边。
+4. 可选：在 **Effect in the story (macros work)**(对故事的影响) 中写下这种状态对用户角色的影响，例如 `Sluggish; yawns and tires more easily.`
+5. 可选：点击 **Add a color**(添加颜色)。数值在这个区间里时，状态条会显示这种颜色。
+6. 保存用户角色。
+
+当前区间的标签和影响会写进故事的提示词，放在状态条数值旁边。没有写影响的区间，以及数值不在其中的区间，不会给提示词增加任何内容。影响里的[宏](../prompts/macros.md)会在每次回复时重新填入，所以 `{{random::stumbles::yawns}}` 每次都可能选到不同的词。
+
+- 两个区间重叠时，以列表中靠前的那个为准。
+- 数值落在两个区间之间时，例如 0-49 和 50-79 之间的 49.5，以较低的区间为准。
+
+这些选项保存在用户角色的卡片上。改动会立即在使用这个用户角色的所有聊天中生效。
+
+如果没有显示区间的标签，请检查聊天里的状态条和卡片上的状态条名字是否相同。
+
 #### 以 JSON 复制或粘贴状态条
 
 JSON 是一种纯文本数据格式。用它可以把整组状态条复制到另一个用户角色，也可以粘贴指南中提供的一组状态条。
 
 1. 在用户角色的 **Stats** 选项卡中，开启 **Enable Persona stats**。
-2. 点击 **Status bars** 旁的 **JSON**。状态条会显示为一个列表，每条都有 `name`、`value`、`max` 和 `color`。`value` 是新聊天中状态条的初始值。
+2. 点击 **Status bars** 旁的 **JSON**。状态条会显示为一个列表，每条都有 `name`、`value`、`max` 和 `color`。`value` 是新聊天中状态条的初始值。设置了[更多选项](#say-what-a-status-bar-means)的状态条还会有 `min`、`direction`（`low_bad`、`high_bad` 或 `neutral`）、`trackingNote` 或 `ranges`。每个区间都有 `min`、`max` 和 `label`，还可以有 `color` 和 `effect`。
 3. 复制文字，或替换成你想用的列表。
 4. 点击顶部的 **保存**。
 
-如果文字不是有效的 JSON，或某条状态条缺少上述值、`max` 小于 1，输入框上方就会显示错误。修正之前，状态条会保持原样。要恢复为逐行显示，点击 **Fields**(字段)。
+如果文本不是合法的 JSON，或者某条状态条缺了 `name`、`value`、`max` 或 `color`，或者它的其他值无法使用，文本框上方的错误会说明要改什么。在你改正之前，状态条保持原样。想重新按行查看状态条，点击 **Fields**(字段)。
+
+<a id="tracker-custom-fields"></a>
+
+### 追踪器自定义字段
+
+**追踪器自定义字段** 是由追踪器保持更新的文本字段，例如伤势或名声。每个字段都有名称和初始值。角色和用户角色都有这些字段，属性开关关闭时也能使用。
+
+- 角色的字段会复制到每个有该角色的新 Roleplay 聊天里，由 **Character Tracker** 智能体更新。
+- 用户角色的字段需要在 **Persona Stats** 智能体的 **Persona fields**(用户角色字段) 下开启 **Custom fields**(自定义字段)。还没有用户角色字段的聊天，会从智能体设置里的名称和用户角色上的字段开始。两边有同名字段时，使用用户角色上的初始值。
+
+给用户角色添加字段：
+
+1. 在用户角色的 **角色扮演属性** 部分找到 **追踪器自定义字段**，点击 **添加**。
+2. 填写 **Field name**(字段名称) 和 **Initial value**(初始值)。
+3. 可选：在下方的文本框里写明智能体该怎样追踪这个字段，例如什么时候修改它。只有 Persona Stats 智能体会读取这条备注。
+4. 点击顶部的 **保存**。
+
+已经有用户角色字段的聊天，在你修改卡片或切换到其他用户角色时，会保留自己的列表。要把新字段加进去，请使用 [Sync from card](../roleplay/hud-and-trackers.md#bring-card-changes-into-a-chat)。
 
 <a id="mrpg-picks-on-a-card"></a>
 
@@ -151,13 +200,14 @@ JSON 是一种纯文本数据格式。用它可以把整组状态条复制到另
 | 角色的 **Pools**，例如 HP | **Character Tracker** 智能体，根据战斗、治疗和剧情事件修改。它不追踪玩家的用户角色。 |
 | **Persona status bars** | **Persona Stats** 智能体，在每条消息之后修改。 |
 | 用户角色的 **Pools**，比如 HP | **Persona Stats** 智能体，需在其 **Persona fields**(用户角色字段) 下开启 **RPG pools**(RPG 状态池)。每个聊天都从这里的值开始。 |
+| **追踪器自定义字段** | 角色的字段由 **Character Tracker** 智能体修改。用户角色的字段由 **Persona Stats** 智能体修改，前提是在其 **Persona fields** 下开启 **Custom fields**。 |
 | **Roleplay Stats**(角色扮演属性)，例如 STR 和 DEX | 没有智能体修改。它们会随卡片一起发送，用于战斗和 Game Mode，以及 Roleplay 或 Game Mode 中的可选掷骰。 |
 
 如果不开启对应的智能体，由追踪器管理的数值就一直停在你设定的默认值上。单靠 **Stats** 选项卡，游玩时不会更新任何东西。要开启这些智能体，见[可下载智能体参考](../agents/built-in-agents.md)。
 
 ## 属性在 HUD 里怎么显示
 
-开启的属性会在聊天过程中显示在 HUD 里。HUD 就是显示你实时数值的那个小面板。各种条以按颜色区分的渐变显示。移动或隐藏 HUD 的方法见 [HUD 与追踪器](../roleplay/hud-and-trackers.md)。
+开启的属性会在聊天过程中显示在 HUD 里。HUD 就是显示你实时数值的那个小面板。各种条以按颜色区分的渐变显示。状态条还会显示当前[区间](#say-what-a-status-bar-means)的标签；最小值不是 0 时，也会显示两端的值。移动或隐藏 HUD 的方法见 [HUD 与追踪器](../roleplay/hud-and-trackers.md)。
 
 ## 相关指南
 

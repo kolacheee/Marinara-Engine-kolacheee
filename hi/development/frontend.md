@@ -702,13 +702,13 @@ Personal Extensions सर्वर पर सेव, हैश से हूब
 | `story-writer` | feature | साथ किताब लिखने का कार्यक्षेत्र Story Writer, Home में जोड़ता है |
 | `gacha-forge` | feature | Home में एक गाचा गेम मोड जोड़ता है |
 | `blackjack` | feature | Conversation की Blackjack टेबल जोड़ता है |
-| `uno`                    | feature         | Conversation में UNO की टेबल जोड़ता है                              |
+| `uno`                    | feature         | Conversation में Last Card की टेबल जोड़ता है                        |
 | `chess`                  | feature         | Conversation में शतरंज का बोर्ड जोड़ता है                            |
 | `poker`                  | feature         | Conversation में Texas Hold'em की टेबल जोड़ता है                     |
 | `eightball`              | feature         | Conversation में 8-Ball Pool की टेबल जोड़ता है                       |
 | `tic-tac-toe`            | feature         | Conversation में Tic-Tac-Toe का बोर्ड जोड़ता है                      |
 | `rock-paper-scissors`    | feature         | Conversation में Rock-Paper-Scissors के मैच जोड़ता है                |
-| `wordle` | feature | Conversation की दैनिक Wordle दौड़ जोड़ता है |
+| `wordle` | feature | Conversation में रोज़ की Five Letters रेस जोड़ता है |
 
 ### एजेंट रिज़ल्ट टाइप
 

@@ -73,6 +73,8 @@ Gdy Music DJ działa w czacie Roleplay, jego karta ma listę **Spotify source** 
 - **Artist**: szuka wokół jednego wykonawcy, wpisanego w polu **Artist**.
 - **Any Spotify**: pozwala agentowi korzystać z wyszukiwarki Spotify, gdy wyszukiwanie pasuje do sceny.
 
+<a id="set-up-youtube"></a>
+
 ## Konfiguracja YouTube
 
 Tryb YouTube wymaga darmowego klucza YouTube Data API. Klucz API to tajny kod, dzięki któremu Marinara korzysta z usługi w twoim imieniu. Logowanie do YouTube ani Premium nie są potrzebne.
@@ -135,6 +137,8 @@ Odtwarzacz pokazuje okładkę lub miniaturę utworu, tytuł oraz wykonawcę albo
 - **Spotify**: losowa kolejność, **Previous**, odtwarzanie lub pauza, **Next**, powtarzanie, głośność z wyciszeniem, **DJ**, przycisk laptopa **Marinara player** i koło zębate **Music DJ setup**. Gdy Spotify nie jest podłączone, odtwarzacz pokazuje napis "Spotify not connected", a dotknięcie odtwarzacza otwiera **Music DJ setup**.
 - **YouTube**: odtwarzanie lub pauza, strzałka otwierająca mały panel wideo 16:9, **Stop** oraz głośność z wyciszeniem.
 - **Custom**: odtwarzanie lub pauza i głośność.
+
+Gdy Marinara działa w aplikacji na Androida albo na iPhone'a na samym urządzeniu, YouTube gra tylko wtedy, gdy widzisz jego odtwarzacz. Odtwarzacz otwiera się pod górnym paskiem razem z pierwszym utworem. Wstrzymuje się, gdy coś go zasłoni, gdy opuścisz aplikację albo gdy klikniesz **Pause and hide video** (wstrzymanie i ukrycie wideo), i gra dalej, gdy znowu go widzisz. Odtwarzacz w aplikacji na iPhone'a nie ma regulacji głośności, bo iOS nie pozwala aplikacji zmieniać głośności YouTube. Użyj przycisków głośności na swoim iPhonie lub iPadzie.
 
 ## DJ Mari: playlisty układane przez AI
 

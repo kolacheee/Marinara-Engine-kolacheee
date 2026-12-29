@@ -72,7 +72,7 @@ Un agregador es un servicio en el que una sola clave da acceso a modelos de much
 
 1. Una clave JSON de cuenta de servicio (un archivo que te da Google Cloud y que nombra una cuenta de servicio).
 2. Un token de acceso OAuth, por ejemplo de `gcloud auth print-access-token`.
-3. Una API key de Vertex.
+3. Una API key de Vertex. Google no ofrece la lista de sus modelos con estas API keys, así que el selector de modelos muestra la lista propia de Marinara.
 
 **Gemini 4 Argon**, **Gemini 4 Carbon** y **Gemini 4 Neon** solo se ejecutan en las ubicaciones `global`, `us` y `eu`, no en una sola región como `us-central1`, según una nota en el código de Marinara que sigue la documentación de Google. Para usar cualquiera de ellos, establece la dirección en `https://aiplatform.googleapis.com/v1/projects/YOUR_PROJECT_ID/locations/global`. Con otra ubicación, Google devuelve un error y Marinara lo muestra.
 
@@ -158,6 +158,8 @@ Conecta DeepSeek con su propia ficha, no apuntando **OpenAI** a la dirección de
 **AI Horde** es una red gratuita de voluntarios que ejecutan modelos en sus computadoras. Su ficha configura una conexión **OpenAI-compatible** con su dirección.
 
 **API key** empieza con `0000000000`, clave anónima que funciona sin cuenta. Las solicitudes anónimas esperan más. Una clave gratis de `aihorde.net/register` espera menos. Compartir tu computadora da kudos (puntos Horde que adelantan solicitudes).
+
+Sin kudos, AI Horde también limita lo largos que pueden ser una respuesta y un prompt (todo lo que Marinara envía con tu mensaje). Los límites bajan cuando la red está saturada. En ese caso, Marinara vuelve a pedirla por sí sola: una respuesta más corta y, si el prompt es demasiado largo, sin los mensajes más antiguos.
 
 La lista muestra modelos activos y cambia con frecuencia. La cola puede tardar segundos o minutos. Si expira, prueba otro modelo o aumenta los límites del servidor (consulta [Tiempos de espera](#timeouts)).
 

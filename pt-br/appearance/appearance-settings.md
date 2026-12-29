@@ -46,6 +46,25 @@ No layout clássico, essas seções ficam na aba **Aparência**, atrás de quatr
 
 A **Cor de destaque** aceita uma cor sólida ou um gradiente, uma transição suave entre duas ou mais cores. Clique em **Voltar ao padrão** para voltar ao padrão. O plano de fundo do aplicativo acompanha o modo Escuro ou Claro, e um tema personalizado pode definir o próprio. Só uma das opções **Pulsação do destaque** e **Modo RGB** pode ficar ativada por vez.
 
+### App icon
+
+O aplicativo para computador e os aplicativos para celular podem mostrar outro ícone. Navegadores não têm essa configuração, e o APK do Termux também não.
+
+1. Abra **Configurações → Aparência → Tema**.
+2. Em **App icon** (ícone do aplicativo), escolha um dos sete ícones.
+
+Para voltar ao ícone de sempre, escolha **Default** (padrão).
+
+| Aplicativo | Onde o seu ícone aparece |
+| --- | --- |
+| Android | Na tela inicial e na lista de aplicativos, alguns segundos depois que você sai do aplicativo. |
+| iPhone e iPad | Na Tela de Início, na hora. O sistema mostra uma mensagem sobre a troca. |
+| Windows | Na janela, na barra de tarefas e na área de notificação. Os atalhos mantêm o ícone padrão. |
+| macOS | No Dock, enquanto o aplicativo está aberto. |
+| Linux | Na janela e na bandeja do sistema. O dock e o menu de aplicativos podem manter o ícone padrão. |
+
+O aplicativo guarda essa escolha no dispositivo em que você a fez. Ela não vai para os seus backups nem para o seu perfil, e os seus outros dispositivos mantêm o próprio ícone. Uma atualização do aplicativo não muda isso.
+
 ## Fontes e tamanho do texto
 
 - **Fonte** escolhe a fonte do aplicativo. Veja [Fontes personalizadas e Google Fonts](fonts.md).

@@ -73,6 +73,8 @@ Läuft Music DJ in einem Roleplay-Chat, hat seine Karte eine Liste **Spotify sou
 - **Artist**: im Umfeld eines Interpreten suchen, den du im Feld **Artist** einträgst.
 - **Any Spotify**: den DJ die Spotify-Suche nutzen lassen, wenn sich eine Suche für die Szene eignet.
 
+<a id="set-up-youtube"></a>
+
 ## YouTube einrichten
 
 Der YouTube-Modus braucht einen kostenlosen YouTube-Data-API-Key. Ein API-Key ist ein geheimer Code, mit dem Marinara einen Dienst für dich nutzen darf. Ein YouTube-Login oder Premium ist nicht nötig.
@@ -135,6 +137,8 @@ Der Player zeigt Cover oder Vorschaubild des Titels sowie Titel und Interpret od
 - **Spotify**: Zufallswiedergabe, **Previous**, Play oder Pause, **Next**, Wiederholung, Lautstärke mit Stummschaltung, **DJ**, die Laptop-Schaltfläche **Marinara player** und das Zahnrad **Music DJ setup**. Ist Spotify nicht verbunden, steht im Player „Spotify not connected“, und ein Tipp auf den Player öffnet **Music DJ setup**.
 - **YouTube**: Play oder Pause, ein Pfeil, der ein kleines 16:9-Videopanel öffnet, **Stop** sowie Lautstärke mit Stummschaltung.
 - **Custom**: Play oder Pause und Lautstärke.
+
+Wenn die Android- oder die iPhone-App Marinara auf dem Gerät selbst ausführt, spielt YouTube nur, solange du den Player siehst. Der Player öffnet sich mit dem ersten Song unter der oberen Leiste. Er pausiert, wenn etwas ihn verdeckt, wenn du die App verlässt oder wenn du auf **Pause and hide video** (Video pausieren und ausblenden) klickst, und spielt weiter, sobald du ihn wieder siehst. Der Player in der iPhone-App hat keinen Lautstärkeregler, weil iOS die App die Lautstärke von YouTube nicht ändern lässt. Nutz die Lautstärketasten an deinem iPhone oder iPad.
 
 ## DJ Mari: Playlists von der KI
 
