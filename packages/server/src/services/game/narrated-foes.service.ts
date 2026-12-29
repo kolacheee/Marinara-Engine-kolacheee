@@ -753,6 +753,12 @@ export async function narratedRound(
     player,
     asked,
     seed: `round:${fight.round}:${fight.page.length}`,
+    passing: new Map(
+      members.flatMap(({ name }) => {
+        const items = held.get(nameKey(name));
+        return items ? [[name, items] as const] : [];
+      }),
+    ),
     counted: new Map(
       foes.map(({ foe, id }) => {
         const one = encounter.combatants.find((unit) => unit.id === id)!;

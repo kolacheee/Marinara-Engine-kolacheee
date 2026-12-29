@@ -134,4 +134,61 @@ assert.match(
   writeToldRound(shooting, `${act} ${act} ${act}`).content,
   /\[inventory: action="remove" item="Arrows" count="2" who="Ada"\]/u,
 );
+// One command stands for every attack of an action, and commands past the actions somebody has are an attack each.
+// The player's list holds all of them, and a foe who is down is struck no more (Sonnet D&D playtest, 2026-12-29).
+const swinging = structuredClone(round);
+const [foeOne, foeTwo] = swinging.foes;
+foeOne!.value = foeOne!.max = foeTwo!.value = foeTwo!.max = 20;
+const swing = (harm: number) => ({
+  at: new Map(
+    swinging.foes.map(({ id }) => [id, { said: `hit, ${harm}`, harm, sheet: [], cards: [], shown: { harm } }] as const),
+  ),
+  own: [],
+});
+swinging.party[0]!.actions = [
+  { ...blow, label: "Sword", side: "foe", most: 1, strikes: 2, throws: [8, 5, 7, 3].map(swing) },
+  { ...blow, label: "Surge", side: "self", most: 1, strikes: 1, more: true, throws: [{ at: new Map(), own: [] }] },
+];
+const sword = (at: string) => `[act: who="Ada" does="Sword" at="${at}"]`;
+const after = (reply: string) => writeToldRound(swinging, reply).shown.foes.map(({ left: now }) => now);
+assert.deepEqual(after(sword(foeOne!.name)), [7, 20], "both attacks at one");
+assert.deepEqual(after(sword(`${foeOne!.name}, ${foeTwo!.name}`)), [12, 15], "one at each");
+assert.deepEqual(after(`${sword(foeOne!.name)} ${sword(foeTwo!.name)}`), [12, 15], "a command for each attack");
+assert.deepEqual(
+  after(`${sword(foeOne!.name)} [act: who="Ada" does="Surge"] ${sword(foeTwo!.name)}`),
+  [7, 10],
+  "one more action is one more command",
+);
+const listed = writeToldRound(swinging, sword(foeOne!.name)).shown.lines[0]!;
+assert.deepEqual([listed.who, listed.what, listed.results.map(({ harm: did }) => did)], ["Ada", "Sword", [8, 5]]);
+
+// Healing a friend counts from the health they have, and help that names nobody goes to whoever needs it. What the fight
+// put on them ends with it.
+const mending = structuredClone(round);
+mending.party[0]!.actions = [
+  {
+    ...blow,
+    label: "Mend",
+    side: "friend",
+    most: 1,
+    strikes: 1,
+    throws: [
+      {
+        at: new Map([
+          ["party1", { said: "", harm: 0, sheet: [], cards: [] }],
+          [mending.party[1]!.id, { said: "heals 4", harm: -4, sheet: ["[healed]"], cards: [], passing: ["Blessed"] }],
+        ]),
+        own: ['[sheet: who="Ada" op="note" field="Concentrating on" value="Mend"]'],
+      },
+    ],
+  },
+];
+const mended = writeToldRound(mending, '[act: who="Ada" does="Mend"]');
+assert.ok(mended.sheet.includes("[healed]"));
+assert.match(mended.content, /\[foe_state: [^\]]*Bo = Blessed/u);
+const following = (await narratedRound(narratedFightNow([page, mended.content])!, party))!;
+assert.deepEqual(following.passing?.get("Bo"), ["Blessed"]);
+const finished = writeToldRound(following, "It is over. [state: exploration]").sheet;
+assert.match(finished, /who="Bo" op="condition" condition="Blessed" state="off"/u);
+assert.match(finished, /who="Ada" op="note" field="Concentrating on" value=""/u);
 console.log("narrated round: ok");

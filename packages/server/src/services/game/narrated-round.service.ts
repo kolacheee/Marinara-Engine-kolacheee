@@ -15,6 +15,9 @@ import {
   rulesetWindowOptions,
   serializeResolvedSkillCheckTag,
   withRulesetPlanMemo,
+  type GameFightLine,
+  type GameFightResult,
+  type GameFightRound,
   type RulesetCombatant,
   type RulesetCombatChoice,
   type RulesetCombatEvent,
@@ -49,9 +52,11 @@ export function withToldAspect(items: readonly string[], item: string): string[]
 
 /** How many actions of each party member are thrown, and how often an attack is. */
 const ACTIONS = 14;
-const ATTACKS = 3;
+const ATTACKS = 8;
 /** Most things one foe does in its turn. */
 const FOE_ACTS = 4;
+/** Rounds that what is put on somebody lasts at most, to be over once the fight is. */
+const PASSING = 20;
 
 type Card = RulesetSheetReader;
 interface RulesetSheetReader {
@@ -76,6 +81,10 @@ export interface ToldEffect {
   all?: string[];
   /** It brought somebody dying out of danger. */
   saved?: true;
+  /** The same for the player's own list of the round. */
+  shown?: Omit<GameFightResult, "to">;
+  /** What it put on a party member that ends with the fight at the latest. */
+  passing?: string[];
 }
 
 /** What changes among the things that last to the next reply and stand on no sheet, by the name of whose they are. */
@@ -99,6 +108,8 @@ interface ToldBlow {
   keeps?: ToldKeep[];
   /** What the foe itself lost by it. */
   self?: number;
+  /** For the player's own list of the round. */
+  lines?: GameFightLine[];
 }
 
 export interface ToldAction {
@@ -109,6 +120,8 @@ export interface ToldAction {
   bonus?: true;
   /** Attacks one use of it makes. */
   strikes: number;
+  /** Using it gives another action in the same turn. */
+  more?: true;
   /** What one attack with it shoots out of whose bag. */
   shoots?: { item: string; per: number; held: number };
   cost: string;
@@ -145,6 +158,8 @@ export interface ToldRound {
   order?: string[];
   /** What the player may add to an action, with what it means: thrown once they ask for it. */
   offers?: Map<string, string>;
+  /** What this fight put on the party that ends with it, by whose it is. */
+  passing?: Map<string, string[]>;
   /** Running from the fight is a chase, which no single throw settles. */
   runs?: true;
   /** What comes of somebody at the end of the round: whether the dying live. */
@@ -183,8 +198,9 @@ function answered(
   encounter: RulesetEncounterState,
   roller: (sides: number) => number,
   player: string | undefined,
-): { encounter: RulesetEncounterState; events: RulesetCombatEvent[] } {
+): { encounter: RulesetEncounterState; events: RulesetCombatEvent[]; answers: GameFightLine[] } {
   const events: RulesetCombatEvent[] = [];
+  const answers: GameFightLine[] = [];
   for (let asked = 0; encounter.window && asked < 16; asked++) {
     const { id: window, waiting, kind } = encounter.window;
     const actorId = waiting[0]!;
@@ -203,10 +219,22 @@ function answered(
     let step = applyRulesetCombatChoice(definition, encounter, choice, roller);
     if (step.events.some((event) => event.type === "refused"))
       step = applyRulesetCombatChoice(definition, encounter, pass, roller);
+    else if (choice.optionId !== RULESET_PASS_OPTION && kind !== "spend") {
+      const option = menu.find((one) => one.id === choice.optionId);
+      const cost = costText(option?.cost);
+      if (option)
+        answers.push({
+          who: encounter.combatants.find((one) => one.id === actorId)?.name ?? "",
+          what: option.label,
+          answer: true,
+          ...(cost ? { cost } : {}),
+          results: [],
+        });
+    }
     encounter = step.state;
     events.push(...step.events);
   }
-  return { encounter, events };
+  return { encounter, events, answers };
 }
 
 const sum = (values: readonly number[]) => values.reduce((total, one) => total + one, 0);
@@ -322,6 +350,9 @@ function effects(
     const kept = on.filter((id) => !brief.has(id));
     const sheet = card ? sheetTags(definition, card, was, now, hurts, healed, kept, off, nameOf) : [];
     if (!said.length && !sheet.length) continue;
+    const ends = now.tracked.flatMap(({ condition, rounds, concentration }) =>
+      kept.includes(condition) && (rounds === null ? concentration : rounds <= PASSING) ? [labels.get(condition)!] : [],
+    );
     const dealtText = hurts
       .map(
         (event) =>
@@ -332,6 +363,40 @@ function effects(
       said: said.join(", "),
       harm: dealt - healed,
       sheet,
+      shown: {
+        ...(attacks.length
+          ? {
+              rolls: attacks.map(({ total, kept, defense, outcome, pool, under }) => ({
+                total: under ? kept : total,
+                against: under ? under.skill : defense,
+                ...(under ? { under: true as const } : pool ? { successes: true as const } : {}),
+                result:
+                  outcome === "miss"
+                    ? ("miss" as const)
+                    : outcome === "critical"
+                      ? ("critical" as const)
+                      : ("hit" as const),
+              })),
+            }
+          : threw.length
+            ? {
+                rolls: threw.map(({ total, difficulty, success, pool }) => ({
+                  total,
+                  against: difficulty,
+                  ...(pool ? { successes: true as const } : {}),
+                  result: success ? ("saves" as const) : ("fails" as const),
+                })),
+              }
+            : {}),
+        ...(contests.length ? { works: contests.at(-1)!.winner === "actor" } : {}),
+        ...(turned ? { turned: true as const } : {}),
+        ...(hurts.length ? { harm: dealt } : {}),
+        ...(hurts.length && kinds ? { kind: kinds } : {}),
+        ...(healed ? { healed } : {}),
+        ...(on.length ? { now: on.map((id) => labels.get(id)!) } : {}),
+        ...(down ? { falls: true as const } : {}),
+      },
+      ...(card && ends.length ? { passing: ends.map(quoted) } : {}),
       ...(on.length && !card
         ? { now: on.map((id) => labels.get(id)!), ...(stopped?.(was.id, after) ? { stops: true as const } : {}) }
         : {}),
@@ -455,6 +520,8 @@ export async function throwToldRound(input: {
   player?: string;
   /** Each foe's health as the story has counted it, and what still holds it, by id. */
   counted?: ReadonlyMap<string, { value: number; max: number; held: string[] }>;
+  /** What this fight has put on the party that ends with it, by name. */
+  passing?: ReadonlyMap<string, string[]>;
   /** What the player just wrote: actions it names come first. */
   asked?: string;
   seed: string;
@@ -474,7 +541,7 @@ export async function throwToldRound(input: {
     const step = applyRulesetCombatChoice(definition, from, choice, roller);
     if (step.events.some((event) => event.type === "refused")) return null;
     const rest = answered(definition, state, step.state, roller, player);
-    return { encounter: rest.encounter, events: [...step.events, ...rest.events] };
+    return { encounter: rest.encounter, events: [...step.events, ...rest.events], answers: rest.answers };
   };
   const foes = base.combatants.filter((one) => one.side === "enemy" && rulesetCombatStanding(one));
   const stopped = (id: string, after: RulesetEncounterState) =>
@@ -504,14 +571,18 @@ export async function throwToldRound(input: {
             .sort((a, b) => a.first - b.first)
             .map(({ option }) => option);
       const actions: ToldAction[] = [];
+      const gives = (id: string) => !!one.actions.find((action) => action.id === id)?.gives;
+      // Every attack of the action, and of the one more that something they have gives them.
+      const again = options.some((option) => gives(option.id)) ? 2 : 1;
       for (const option of options) {
         // (other requests are served in between)
         await new Promise((resolve) => setImmediate(resolve));
         if (actions.length >= ACTIONS) break;
         const thrown = (): ToldAction[] => {
           const own = one.actions.find((action) => action.id === option.id);
-          const strikes = Math.max(1, own?.strikes ?? 1);
-          const may = rulesetOptionTargets(definition, from, one.id, option);
+          const strikes = option.kind === "attack" ? Math.max(1, own?.strikes ?? 1) : 1;
+          // (nothing thrown is read in the memo: healing a friend read the health from before it)
+          const may = withRulesetPlanMemo(() => rulesetOptionTargets(definition, from, one.id, option));
           const enemies = may.filter((id) => foes.some((foe) => foe.id === id));
           const friends = may.filter((id) => cards.has(id));
           const side = option.targets.side === "ally" ? "friend" : option.targets.side === "self" ? "self" : "foe";
@@ -528,7 +599,8 @@ export async function throwToldRound(input: {
                 ? [aims.slice(0, count)]
                 : aims.map((id) => (repeat ? Array.from({ length: count }, () => id) : [id]));
           const throws: ToldThrow[] = [];
-          for (let nth = 0; nth < (option.kind === "attack" ? Math.min(ATTACKS, strikes + 1) : 1); nth++) {
+          const uses = option.kind !== "attack" ? 1 : strikes > 1 ? Math.min(ATTACKS, strikes * again) : 2;
+          for (let nth = 0; nth < uses; nth++) {
             const at = new Map<string, ToldEffect>();
             let cost: string[] = [];
             for (const targetIds of groups) {
@@ -540,7 +612,7 @@ export async function throwToldRound(input: {
                 for (const [id, effect] of did) if (id !== one.id && targetIds.includes(id)) at.set(id, effect);
                 const self = did.get(one.id);
                 if (self && targetIds.includes(one.id)) {
-                  const spent = self.sheet.filter((tag) => /op="spend"/u.test(tag));
+                  const spent = self.sheet.filter((tag) => /op="(?:spend|note)"/u.test(tag));
                   at.set(one.id, { ...self, sheet: self.sheet.filter((tag) => !spent.includes(tag)) });
                   cost = spent;
                 } else if (self) cost = self.sheet;
@@ -558,13 +630,14 @@ export async function throwToldRound(input: {
               most: repeat ? 1 : Math.max(1, count),
               ...(option.budget && option.budget !== "action" ? { bonus: true as const } : {}),
               strikes,
+              ...(gives(option.id) ? { more: true as const } : {}),
               ...shotOf(own, cards.get(one.id)!.items),
               cost: costText(option.cost),
               throws,
             },
           ];
         };
-        actions.push(...withRulesetPlanMemo(thrown));
+        actions.push(...thrown());
       }
       party.push({ id: one.id, name: one.name, down, actions });
     }
@@ -576,6 +649,7 @@ export async function throwToldRound(input: {
   const does = foes.map((foe) => {
     const effectsOnParty = new Map<string, string[]>();
     const said: string[] = [];
+    const lines: GameFightLine[] = [];
     let now = turnOf(running, foe.id);
     let struck = false;
     for (let act = 0; act < FOE_ACTS; act++) {
@@ -619,7 +693,21 @@ export async function throwToldRound(input: {
         )
         .join("; ");
       said.push(
-        `${option.label}${at.length ? ` at ${[...new Set(at)].map(nameOf).join(", ")}` : ""}${outcome ? `: ${outcome}` : ""}`,
+        `${option.label}${at.length ? ` at ${[...new Set(at)].map(nameOf).join(", ")}` : ""}${done.answers
+          .map(({ who, what, cost }) => ` (${who} answers with ${what}${cost ? `, for ${cost}` : ""})`)
+          .join("")}${outcome ? `: ${outcome}` : ""}`,
+      );
+      lines.push(
+        {
+          who: foe.name,
+          what: option.label,
+          results: [...new Set([...at, ...did.keys()])].flatMap((id) =>
+            id !== foe.id && (did.get(id)?.said || at.includes(id))
+              ? [{ to: nameOf(id), ...(did.get(id)?.shown ?? {}) }]
+              : [],
+          ),
+        },
+        ...done.answers,
       );
       for (const [id, { sheet }] of did)
         if (cards.has(id))
@@ -648,10 +736,13 @@ export async function throwToldRound(input: {
       max,
       held,
       does: said,
-      effects: [...effectsOnParty].map(([member, sheet]) => ({ member, sheet })),
+      effects: [
+        ...[...effectsOnParty].map(([member, sheet]) => ({ member, sheet })),
+        ...(lines.length ? [{ member: foe.id, sheet: [], lines }] : []),
+      ],
     };
   });
-  return { foes: does, party };
+  return { foes: does, party, ...(input.passing?.size ? { passing: new Map(input.passing) } : {}) };
 }
 
 const ordinal = (at: number) => ["1st", "2nd", "3rd"][at] ?? `${at + 1}th`;
@@ -672,22 +763,31 @@ export function toldRoundText(round: ToldRound): string {
   const lasts = (name: string) => (round.kept?.get(name)?.length ? ` (${round.kept.get(name)!.join(", ")})` : "");
   return [
     "THIS ROUND OF THE FIGHT. The Engine has already rolled all of it, and keeps every number itself. You tell the story of these results. Never roll for an attack, a spell or a save in this fight, never make up damage, and never change who was hit.",
-    'THE PARTY ACTS FIRST. For each thing on this list that one of the party does in this reply, write [act: who="Name" does="Action" at="Target"] at the point where it happens, with the action as written here and a target by its name here (several: "Orc 1, Orc 2"). Tell at once how it turns out, exactly as the list says: these are no checks and have no branch blocks. The player\'s own character does only what the player wrote. Every companion who is up does something of their own. In one reply each of them takes one action, with all the attacks it has, and at most one bonus action. Write no [sheet: ...] command for what an [act: ...] costs, harms or heals: the Engine writes it.',
+    'THE PARTY ACTS FIRST. For each thing on this list that one of the party does in this reply, write [act: who="Name" does="Action" at="Target"] at the point where it happens, with the action as written here and a target by its name here (several: "Orc 1, Orc 2"). Tell at once how it turns out, exactly as the list says: these are no checks and have no branch blocks. The player\'s own character does only what the player wrote. Every companion who is up does something of their own. In one reply each of them takes one action and at most one bonus action. An action with several attacks makes all of them, in one [act: ...]: at="Orc 1" for all of them at one foe, at="Orc 1, Orc 2" for the first at one and the rest at the other. Tell every one of them, hit or miss. Write no [sheet: ...] command for what an [act: ...] costs, harms or heals: the Engine writes it.',
     ...round.party.map(
       ({ name, down, why, actions }) =>
         `- ${name}${lasts(name)}${why ? `: ${why}, and does nothing in this reply.` : down ? " is down and does nothing." : ":"}${actions
           .map((one) => {
             const said = one.throws.map(({ at }, nth) => {
               const text = throwText(at, nameOf, one.side === "foe" ? foes : 0);
-              return one.throws.length > 1 ? `${ordinal(nth)} use ${text}` : text;
+              const more = one.strikes > 1 && nth === one.strikes ? "with one more action: " : "";
+              return one.throws.length > 1
+                ? `${more}${ordinal(nth)} ${one.strikes > 1 ? "attack" : "use"} ${text}`
+                : text;
             });
+            // What the whole action does to each foe on its own, so that nobody has to count.
+            const fells = round.foes.filter(
+              ({ id, value }) =>
+                sum(one.throws.slice(0, one.strikes).map(({ at }) => Math.max(0, at.get(id)?.harm ?? 0))) >= value,
+            );
             const about = [
-              one.strikes > 1 ? `${one.strikes} attacks with one action` : "",
+              one.strikes > 1 ? `${one.strikes} attacks with one action, all in one [act]` : "",
+              one.more ? "gives one more action in this reply" : "",
               one.bonus ? "bonus action" : "",
               one.cost,
               one.most > 1 ? `up to ${one.most} targets` : "",
             ].filter(Boolean);
-            return `\n  - ${one.label}${about.length ? ` (${about.join("; ")})` : ""}${said.some(Boolean) ? `: ${said.join("; ")}` : ""}`;
+            return `\n  - ${one.label}${about.length ? ` (${about.join("; ")})` : ""}${said.some(Boolean) ? `: ${said.join("; ")}` : ""}${fells.length ? `. By itself enough to fell ${fells.map(({ name }) => name).join(", ")}` : ""}`;
           })
           .join("")}`,
     ),
@@ -765,6 +865,8 @@ export interface ToldRoundWritten {
   sheet: string;
   /** The last foe fell or left in this reply. */
   over: boolean;
+  /** The round as the player may read it: who did what, and how it came out. */
+  shown: GameFightRound;
 }
 
 /** The reply with the round written into it: dice cards where the party acted, and the foes as they now stand. */
@@ -794,7 +896,9 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
   const did = new Set<string>();
   const saved = new Set<string>();
   const shot = new Map<string, { who: string; item: string; count: number; held: number }>();
-  let written = content.replace(ACT, (_, body: string) => {
+  const lines: GameFightLine[] = [];
+  const passing = new Map([...(round.passing ?? [])].map(([who, items]) => [who, [...items]]));
+  const doing = (body: string) => {
     const who = named(attribute(body, "who"), round.party);
     const what = attribute(body, "does");
     const action =
@@ -802,57 +906,109 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
       (who.actions.find((one) => key(one.label) === key(what)) ??
         who.actions.find((one) => words(what).length && words(one.label).every((word) => words(what).includes(word))) ??
         who.actions.find((one) => words(what).length && words(what).every((word) => words(one.label).includes(word))));
-    if (!who || !action || who.down) {
+    return who && action && !who.down ? { who, action } : null;
+  };
+  // How often each action is written: one command stands for all the attacks of an action, unless there are more
+  // commands than actions, which are then an attack each.
+  const times = new Map<string, number>();
+  const furthered = new Set<string>();
+  for (const [, body] of content.matchAll(ACT)) {
+    const does = doing(body!);
+    if (!does) continue;
+    const count = `${does.who.id}:${does.action.label}`;
+    times.set(count, (times.get(count) ?? 0) + 1);
+    if (does.action.more) furthered.add(does.who.id);
+  }
+  let written = content.replace(ACT, (_, body: string) => {
+    const { who, action } = doing(body) ?? {};
+    if (!who || !action) {
       logger.info("[game/narrated] An action of the story is not on its list: %s", body.trim().slice(0, 200));
       return "";
     }
     const count = `${who.id}:${action.label}`;
-    const nth = made.get(count) ?? 0;
-    made.set(count, nth + 1);
-    const thrown = action.throws[Math.min(nth, action.throws.length - 1)]!;
+    const first = made.get(count) ?? 0;
+    const swings = times.get(count)! > (furthered.has(who.id) ? 2 : 1) ? 1 : action.strikes;
+    made.set(count, first + swings);
+    const thrownAt = (nth: number) => action.throws[Math.min(nth, action.throws.length - 1)]!;
     const among: ReadonlyArray<{ id: string; name: string }> = action.side === "foe" ? standing() : round.party;
     const said = attribute(body, "at")
       .split(/[,;]| and /u)
       .flatMap((name) => (name.trim() ? [named(name, among)] : []))
       .flatMap((one) => (one ? [one.id] : []));
-    const fallback = action.side === "foe" ? standing()[0]?.id : who.id;
-    const targets = [...new Set(said.length ? said : fallback ? [fallback] : [])].slice(0, action.most);
+    // Help that names nobody goes to whoever it helps most.
+    const helped = [...thrownAt(first).at].sort(([, a], [, b]) => a.harm - b.harm)[0];
+    const fallback =
+      action.side === "foe"
+        ? standing()[0]?.id
+        : action.side === "friend" && helped && helped[1].harm < 0
+          ? helped[0]
+          : who.id;
+    const aimed = [...new Set(said.length ? said : fallback ? [fallback] : [])];
     const cards: string[] = [];
-    // The later attacks of one action cost nothing again.
-    if (action.strikes < 2 || nth % action.strikes === 0) sheet.push(...thrown.own);
-    for (const tag of thrown.own) {
-      const pool = attribute(tag, "pool");
-      if (pool) spentBy.set(key(who.name), new Set([...(spentBy.get(key(who.name)) ?? []), key(pool)]));
-    }
+    const line: GameFightLine = {
+      who: who.name,
+      what: action.label,
+      ...(action.cost ? { cost: action.cost } : {}),
+      results: [],
+    };
+    lines.push(line);
     usedBy.add(`${key(who.name)}/${key(action.label)}`);
-    if (action.shoots) {
-      const { item, per, held: most } = action.shoots;
-      const from = `${who.id}/${key(item)}`;
-      shot.set(from, { who: who.name, item, held: most, count: (shot.get(from)?.count ?? 0) + per });
-    }
-    for (const id of targets) {
-      const effect = thrown.at.get(id);
-      if (!effect) continue;
-      did.add(`${count}@${id}`);
-      if (effect.saved) saved.add(id);
-      if (effect.all) sheet.push(...effect.all);
-      if (nth === 0)
-        keep(
-          thrown.keeps?.get(id),
-          attribute(body, "named")
-            .replace(/["“”[\],;=]/gu, " ")
-            .trim(),
-        );
-      if (left.has(id)) {
-        left.set(id, Math.max(0, left.get(id)! - effect.harm));
-        if (effect.now) held.set(id, [...new Set([...(held.get(id) ?? []), ...effect.now])]);
-        if (effect.stops) out.add(id);
-      } else {
-        sheet.push(...effect.sheet);
-        if (effect.sheet.some((tag) => /op="restore"/u.test(tag)))
-          healed.add(key(round.party.find((one) => one.id === id)?.name ?? ""));
+    for (let nth = first; nth < first + swings; nth++) {
+      const thrown = thrownAt(nth);
+      // The later attacks of one action cost nothing again.
+      if (action.strikes < 2 || nth % action.strikes === 0) sheet.push(...thrown.own);
+      for (const tag of thrown.own) {
+        // What they hold on to by concentrating is over with the fight too.
+        const [field, value] = [attribute(tag, "field"), attribute(tag, "value").replace(/[,;=]/gu, " ")];
+        if (attribute(tag, "op") !== "note" || !field) continue;
+        const others = (passing.get(who.name) ?? []).filter((item) => !item.startsWith(`${field}: `));
+        passing.set(who.name, value ? [...others, `${field}: ${value}`] : others);
       }
-      cards.push(...effect.cards.map((card) => serializeResolvedSkillCheckTag(card)));
+      for (const tag of thrown.own) {
+        const pool = attribute(tag, "pool");
+        if (pool) spentBy.set(key(who.name), new Set([...(spentBy.get(key(who.name)) ?? []), key(pool)]));
+      }
+      // One attack after another: the next of those it names once the one before is down.
+      const up = aimed.filter((id) => !left.has(id) || left.get(id)! > 0);
+      const targets =
+        action.strikes > 1 && action.most === 1
+          ? up.slice(Math.min(nth - first, Math.max(0, up.length - 1))).slice(0, 1)
+          : up.slice(0, action.most);
+      if (action.shoots && (nth === first || targets.length)) {
+        const { item, per, held: most } = action.shoots;
+        const from = `${who.id}/${key(item)}`;
+        shot.set(from, { who: who.name, item, held: most, count: (shot.get(from)?.count ?? 0) + per });
+      }
+      for (const id of targets) {
+        const effect = thrown.at.get(id);
+        if (!effect) continue;
+        const to = [...round.foes, ...round.party].find((one) => one.id === id)?.name ?? "";
+        if (effect.passing) passing.set(to, [...new Set([...(passing.get(to) ?? []), ...effect.passing])]);
+        did.add(`${count}@${id}`);
+        if (effect.saved) saved.add(id);
+        if (effect.all) sheet.push(...effect.all);
+        if (nth === 0)
+          keep(
+            thrown.keeps?.get(id),
+            attribute(body, "named")
+              .replace(/["“”[\],;=]/gu, " ")
+              .trim(),
+          );
+        if (left.has(id)) {
+          left.set(id, Math.max(0, left.get(id)! - effect.harm));
+          if (effect.now) held.set(id, [...new Set([...(held.get(id) ?? []), ...effect.now])]);
+          if (effect.stops) out.add(id);
+        } else {
+          sheet.push(...effect.sheet);
+          if (effect.sheet.some((tag) => /op="restore"/u.test(tag)))
+            healed.add(key(round.party.find((one) => one.id === id)?.name ?? ""));
+        }
+        // (whether it falls is counted with everything done to it before)
+        const falls = left.has(id) ? left.get(id) === 0 : effect.shown?.falls;
+        const { falls: _, ...shown } = effect.shown ?? { text: effect.said };
+        line.results.push({ to, ...shown, ...(falls ? { falls: true as const } : {}) });
+        cards.push(...effect.cards.map((card) => serializeResolvedSkillCheckTag(card)));
+      }
     }
     return cards.join(" ");
   });
@@ -879,6 +1035,7 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
       for (const one of foe.effects) {
         const blow = one.unless?.find(({ by }) => did.has(by)) ?? one;
         sheet.push(...blow.sheet);
+        lines.push(...(blow.lines ?? []));
         keep(blow.keeps);
         if (blow.self) left.set(foe.id, Math.max(0, left.get(foe.id)! - blow.self));
       }
@@ -911,9 +1068,28 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
       return !!last && ![...kinds].some((kind) => last === kind || last === `${kind}s`);
     });
   written = written.replace(/\[(?:foes|foe_state):[^\]]*\]/giu, "");
-  if (ended) return { content: written.trim(), sheet: sheet.join(" "), over: true };
-  if (!up.length && !joined.length)
-    return { content: `${written.trim()}\n[state: exploration]`, sheet: sheet.join(" "), over: true };
+  const shown: GameFightRound = {
+    lines,
+    foes: round.foes.map((foe) => ({ name: foe.name, left: left.get(foe.id) ?? 0, max: foe.max })),
+  };
+  if (ended || (!up.length && !joined.length)) {
+    // What was put on somebody for the fight is over with it.
+    for (const [who, items] of passing)
+      for (const item of items) {
+        const [field, value] = item.split(": ");
+        sheet.push(
+          value
+            ? `[sheet: who="${quoted(who)}" op="note" field="${quoted(field!)}" value=""]`
+            : `[sheet: who="${quoted(who)}" op="condition" condition="${quoted(item)}" state="off"]`,
+        );
+      }
+    return {
+      content: ended ? written.trim() : `${written.trim()}\n[state: exploration]`,
+      sheet: sheet.join(" "),
+      over: true,
+      shown,
+    };
+  }
   const list = [
     ...up.map((foe) => {
       const now = left.get(foe.id)!;
@@ -931,7 +1107,15 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
       ]
         .filter(({ name }) => kept.get(name)?.length)
         .map(({ name }) => `${name} = ${kept.get(name)!.join(", ")}`)
-    : up.flatMap((foe) => (held.get(foe.id) ? [`${foe.name} = ${held.get(foe.id)!.map(quoted).join(", ")}`] : []));
+    : [
+        ...up.flatMap((foe) => (held.get(foe.id) ? [`${foe.name} = ${held.get(foe.id)!.map(quoted).join(", ")}`] : [])),
+        ...[...passing].flatMap(([who, items]) => (items.length ? [`${who} = ${items.join(", ")}`] : [])),
+      ];
   const state = heldNow.length ? ` [foe_state: ${heldNow.join("; ")}]` : "";
-  return { content: `${written.trim()}\n[foes: ${list.join("; ")}]${state}`, sheet: sheet.join(" "), over: false };
+  return {
+    content: `${written.trim()}\n[foes: ${list.join("; ")}]${state}`,
+    sheet: sheet.join(" "),
+    over: false,
+    shown,
+  };
 }

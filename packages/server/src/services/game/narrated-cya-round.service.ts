@@ -825,6 +825,13 @@ export async function throwToldCyaRound(input: {
         sheet: [...one.sheets.values()].flat(),
         keeps: one.keeps,
         self: one.harms.get(id) ?? 0,
+        lines: [
+          {
+            who: name,
+            what: move.label,
+            results: aim ? [{ to: nameOf(running, aim), ...(one.said ? { text: one.said } : {}) }] : [],
+          },
+        ],
       });
       effects.push({
         member: aim ?? id,

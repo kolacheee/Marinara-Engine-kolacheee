@@ -1249,7 +1249,12 @@ import {
   type GameDicePoolTarget,
 } from "../game/dice-pool.service.js";
 import { createGameDicePoolsStorage } from "../storage/game-dice-pools.storage.js";
-import type { GameDiceTurnNotice, GenerationFallbackNotice, GenerationInfo } from "@marinara-engine/shared";
+import type {
+  GameDiceTurnNotice,
+  GameFightRound,
+  GenerationFallbackNotice,
+  GenerationInfo,
+} from "@marinara-engine/shared";
 import { applyMapUpdateCommand, parseMapUpdateCommands, withActiveGameMapMeta } from "../game/map-position.service.js";
 import { applyAllSegmentEdits } from "../game/segment-edits.js";
 import type { CharacterData, ChatMetadata, GameMap, GameNpc, Lorebook, LorebookEntry } from "@marinara-engine/shared";
@@ -11402,6 +11407,7 @@ export function createGenerationRunner(
           let gameOutcomeNarrationFailed = false;
           let brokenTurn: ReturnType<typeof gameBrokenTurn> = null;
           let gameDiceTurnNotice: GameDiceTurnNotice | null = null;
+          let gameFightRound: GameFightRound | null = null;
           /** Live sheet state after any check in this turn bought something with a pool. Set by the
            *  check pass and read by the sheet-command pass, which is the order they happened in. */
           let checkSpendLive: RulesetLiveStates | null = null;
@@ -12270,6 +12276,7 @@ export function createGenerationRunner(
                 const thrown = toldRound && fullResponse.trim() ? writeToldRound(toldRound, fullResponse) : undefined;
                 if (thrown) {
                   fullResponse = thrown.content;
+                  gameFightRound = thrown.shown;
                   contentReplaced = true;
                 }
                 const storySheet = [
@@ -13675,11 +13682,12 @@ export function createGenerationRunner(
             } else await saveTurnRulesetState(messageId, swipeIndex, tx);
             await saveTurnClock(store, messageId, swipeIndex, tx);
             // The recovery record captures both rows before later generation extras are written.
-            if (toolDiceRollResults.length || gameDiceTurnNotice) {
+            if (toolDiceRollResults.length || gameDiceTurnNotice || gameFightRound) {
               const updated = await store.updateMessageExtraForSwipe(messageId, swipeIndex, {
                 diceRollResults: toolDiceRollResults,
                 diceRollResult: null,
                 ...(gameDiceTurnNotice ? { gameDiceTurn: gameDiceTurnNotice } : {}),
+                ...(gameFightRound ? { gameFightRound } : {}),
               });
               if (!updated) throw new Error("Missing shared Game dice results.");
             }
@@ -14571,6 +14579,8 @@ export function createGenerationRunner(
                 gameDiceTurnNotice,
               );
               if (mergedDiceTurn || input.continueMessageId) extraUpdate.gameDiceTurn = mergedDiceTurn;
+              // (a new version of the reply never keeps the round of the one before)
+              if (gameFightRound || !input.continueMessageId) extraUpdate.gameFightRound = gameFightRound;
             } else if (chatMode === "roleplay" && !input.impersonate) {
               // Roleplay results stay behind their command disclosure.
               extraUpdate.diceRollResult = null;
