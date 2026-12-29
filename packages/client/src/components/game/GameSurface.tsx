@@ -17418,7 +17418,8 @@ function GameSurfaceComponent({
                   </div>
                 ) : null}
               </div>
-              <GameHudQuest quest={menuQuest} />
+              {/* in a fight the story tells, the quest waits in the journal: it stood over the foes */}
+              <GameHudQuest quest={toldFightShown ? undefined : menuQuest} />
             </div>
           )}
         <div data-gm-layer="" className="gm-skin" />

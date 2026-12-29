@@ -124,7 +124,7 @@ export function ToldFightStage({
             <li key={member.id}>
               <i data-stage-fighter={member.id} className={cn(!figures.has(member.id) && "is-empty")} />
               <div>
-                <b>{member.name}</b>
+                <b title={member.name}>{member.name}</b>
                 {bars.map((bar) => (
                   <span key={bar.label ?? bar.kind} className={`is-${bar.kind}`}>
                     <em>{bar.label ?? t(`game.menu.bar.${bar.kind}`)}</em>
@@ -146,7 +146,7 @@ export function ToldFightStage({
               <li key={id}>
                 <i data-stage-fighter={id} className={cn(!figures.has(id) && "is-empty")} />
                 <div>
-                  <b>{foe.name}</b>
+                  <b title={foe.name}>{foe.name}</b>
                   <span className={`is-${state}`}>
                     <em>{t(`game.hud.enemy.${state}`)}</em>
                   </span>
