@@ -9267,6 +9267,12 @@ function capabilityPackageInstallIssueFor(
   const combat908 = plainRecord(plainRecord(ruleset)?.combat);
   const steps915 = plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.builder)?.steps;
   const economy919 = plainRecord(combat908?.economy);
+  if (
+    !declaresApi(923) &&
+    Array.isArray(combat908?.contests) &&
+    combat908.contests.some((contest) => plainRecord(contest)?.notSelf !== undefined)
+  )
+    return 'A ruleset with a contest nobody tries on themselves ("notSelf" on a contest) requires schemaVersion 2 and capabilityApi 1.923 or newer';
   if (!declaresApi(922) && plainRecord(combat908?.injuries)?.note !== undefined)
     return "A ruleset that writes injuries down on the sheet (combat.injuries.note) requires schemaVersion 2 and capabilityApi 1.922 or newer";
   if (!declaresApi(921) && combat908?.drawing !== undefined)

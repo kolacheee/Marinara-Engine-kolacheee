@@ -17118,6 +17118,8 @@ const combatContestBaseSchema = z
     /** Who it may be taken on (Capability API 1.193): the other side, the actor's own, or anybody,
      *  the actor included. The other side when left out. */
     targets: z.enum(["enemy", "ally", "any"]).optional(),
+    /** Never at the actor themselves, with `targets` of "ally" or "any" (Capability API 1.923): nobody aids themselves. */
+    notSelf: z.literal(true).optional(),
     /** Offered only on a target that holds this condition (Capability API 1.193): the wounded. */
     targetHolds: sheetId.optional(),
     /** Offered only on a target that is dying and not yet stable (Capability API 1.193). */
@@ -23003,6 +23005,8 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         issue([...path, "freeSlot", "slot"], `Unknown item slot "${contest.freeSlot.slot}"`);
       }
       if (contest.targetHolds) conditionId(contest.targetHolds, [...path, "targetHolds"]);
+      if (contest.notSelf && contest.targets !== "ally" && contest.targets !== "any")
+        issue([...path, "notSelf"], '"notSelf" is on a contest pointed at an "ally" or "any" creature');
       contest.actorHolds?.forEach((id, holdIndex) => conditionId(id, [...path, "actorHolds", holdIndex]));
       // A size of the fight's own (1.587).
       if (

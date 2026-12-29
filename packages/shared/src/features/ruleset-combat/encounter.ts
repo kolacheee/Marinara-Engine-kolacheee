@@ -7056,6 +7056,7 @@ function contestActions(
       ...(strikes > 0 ? { strikes } : {}),
       // Until no rest at all: for this fight.
       ...(contest.oncePerTarget ? { oncePerTarget: { until: "" } } : {}),
+      ...(contest.notSelf ? { notSelf: true as const } : {}),
       contest: {
         id: contest.id,
         ...(contest.strike ? { strike: true as const } : {}),

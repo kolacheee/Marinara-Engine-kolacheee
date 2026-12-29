@@ -1969,7 +1969,8 @@ const capabilityPackageManifestBaseSchema = z
 // 1.920: `cya.weapons.crossfire` (dice for a shot at somebody a friend is fighting hand to hand).
 // 1.921: `combat.drawing` (what drawing a weapon or putting it away costs).
 // 1.922: `combat.injuries.note` (the text field where injuries are written down).
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 922 } as const);
+// 1.923: `combat.contests[].notSelf` (a contest nobody tries on themselves).
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 923 } as const);
 
 const capabilityApiVersionSchema = z
   .object({
