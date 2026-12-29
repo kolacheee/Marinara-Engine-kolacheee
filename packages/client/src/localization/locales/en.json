@@ -7176,6 +7176,7 @@
   "game.fightRound.result": "{{to}}: {{outcome}}",
   "game.fightRound.rollAgainst": "rolled {{total}} against {{against}}, {{result}}",
   "game.fightRound.rollSuccesses": "{{total}} successes against {{against}}, {{result}}",
+  "game.fightRound.rollSure": "{{result}} without a roll ({{sure}})",
   "game.fightRound.rollSymbols": "rolled {{dice}} against {{against}}, left over: {{left}}, {{result}}",
   "game.fightRound.rollUnder": "rolled {{total}} with a target of {{against}} or less, {{result}}",
   "game.fightRound.saves": "saved",

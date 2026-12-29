@@ -306,6 +306,8 @@ function cardOf(
     event.type === "save" ? (definition.sheet.saves.find((one) => one.id === event.save)?.label ?? event.save) : "";
   const { rolls, modifier, total, pool, mode } = event.type === "contest" ? event.attacker : event;
   if (pool?.symbols || !rolls.length) return null;
+  // (a blow at a sleeper hits whatever is rolled: the card called it a failure, Sonnet OSE playtest, 2026-12-29)
+  if (event.type === "attack" && event.sure && event.total < event.defense) return null;
   const { resolution, combat } = definition;
   const dice = combat?.attackRoll?.dice ?? (resolution.kind === "dice-sum" ? resolution.dice : undefined);
   const sides = resolution.kind === "dice-pool" ? resolution.die.sides : (dice?.sides ?? 20);
@@ -484,10 +486,11 @@ function effects(
       shown: {
         ...(attacks.length
           ? {
-              rolls: attacks.map(({ total, kept, defense, outcome, pool, under, answer }) => ({
+              rolls: attacks.map(({ total, kept, defense, outcome, pool, under, answer, sure }) => ({
                 total: under ? kept : total,
                 against: under ? under.skill : defense,
                 ...(under ? { under: true as const } : pool ? { successes: true as const } : {}),
+                ...(sure ? { sure: labels.get(sure) ?? sure } : {}),
                 ...(pool?.symbols ? { symbols: symbolsOf(definition, pool)! } : {}),
                 result:
                   outcome === "miss"

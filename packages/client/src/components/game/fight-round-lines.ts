@@ -24,17 +24,20 @@ function outcome(result: GameFightResult, localize: Localize): string {
   const harm = result.harm === undefined ? "" : String(result.harm);
   return [
     result.text ?? "",
-    ...(result.rolls ?? []).flatMap(({ total, against, under, successes, symbols, result: came, answer }) => [
+    ...(result.rolls ?? []).flatMap(({ total, against, under, successes, symbols, sure, result: came, answer }) => [
       localize(
-        symbols
-          ? "game.fightRound.rollSymbols"
-          : under
-            ? "game.fightRound.rollUnder"
-            : successes
-              ? "game.fightRound.rollSuccesses"
-              : "game.fightRound.rollAgainst",
+        sure
+          ? "game.fightRound.rollSure"
+          : symbols
+            ? "game.fightRound.rollSymbols"
+            : under
+              ? "game.fightRound.rollUnder"
+              : successes
+                ? "game.fightRound.rollSuccesses"
+                : "game.fightRound.rollAgainst",
         {
           total,
+          sure,
           against,
           ...(symbols
             ? {

@@ -1486,6 +1486,8 @@ export interface GameFightResult {
     under?: true;
     successes?: true;
     result: "hit" | "critical" | "miss" | "saves" | "fails";
+    /** What of theirs let it hit whatever was rolled: asleep, held. */
+    sure?: string;
     /** Dice of symbols: what went in on either side, and what was left once the symbols cancelled out. */
     symbols?: { dice: string; against: string; left: string };
     /** The defense rolled against it, at or under a number, and whether it was made. */
