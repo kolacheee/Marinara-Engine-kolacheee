@@ -118,6 +118,8 @@ export interface ToldAction {
   /** At how many at once. */
   most: number;
   bonus?: true;
+  /** The id of something with so many uses in a fight that no sheet counts. */
+  limited?: string;
   /** Attacks one use of it makes. */
   strikes: number;
   /** How many actions of the turn it takes, where a turn has several. */
@@ -140,8 +142,10 @@ export interface ToldRound {
     max: number;
     /** Conditions it has as the round begins. */
     held: string[];
-    /** What of its side's losses it has already stood, which it is not shaken by again. */
-    stood?: string[];
+    /** What the fight's own rules remember of it to the next reply, as `toldMemory` reads it. */
+    memory?: string[];
+    /** What it puts on itself that lasts beyond this round. */
+    gets?: string[];
     does: string[];
     effects: Array<
       { member: string } & ToldBlow & {
@@ -438,6 +442,14 @@ export function heldRead(item: string): { label: string; rounds?: number; saves:
   const [, label = item, rounds, saves] = HELD.exec(item) ?? [];
   return { label, ...(rounds ? { rounds: Number(rounds) } : {}), saves: !!saves };
 }
+/** What is written down of a fighter's means between two replies: losses it has stood, uses and points it has spent, and
+ *  what has to recharge. A Game Master's reply starts the Engine's fight anew, and a foe spent its last Willpower again. */
+const MEMORY = /^(stood|used|paid|waits|idle) (\S+)(?: (\d+))?$/u;
+export function toldMemory(item: string): { what: string; id: string; count: number } | null {
+  const [, what, id, count] = MEMORY.exec(item) ?? [];
+  return what && id ? { what, id, count: Number(count ?? 1) } : null;
+}
+
 /** The line a round later, or nothing where its time is up. */
 function heldLater(item: string): string[] {
   const { label, rounds } = heldRead(item);
@@ -571,7 +583,7 @@ export async function throwToldRound(input: {
   /** The player's own character, by id. */
   player?: string;
   /** Each foe's health as the story has counted it, and what still holds it, by id. */
-  counted?: ReadonlyMap<string, { value: number; max: number; held: string[]; stood?: string[] }>;
+  counted?: ReadonlyMap<string, { value: number; max: number; held: string[]; memory?: string[] }>;
   /** How many of the foes' side are out of the fight already. */
   fallen?: number;
   /** What this fight has put on the party that ends with it, by name. */
@@ -678,6 +690,7 @@ export async function throwToldRound(input: {
                   ? Math.min(ATTACKS, strikes * again)
                   : 2;
           let start = from;
+          let limited = false;
           for (let nth = 0; nth < uses; nth++) {
             let last: RulesetEncounterState | undefined;
             const at = new Map<string, ToldEffect>();
@@ -688,6 +701,8 @@ export async function throwToldRound(input: {
                 const done = play(start, { actorId: one.id, optionId: option.id, targetIds }, what);
                 if (!done) continue;
                 last ??= done.encounter;
+                const left = done.encounter.combatants.find(({ id }) => id === one.id)?.uses[option.id];
+                limited ||= left !== undefined && left < (one.uses[option.id] ?? left);
                 const did = effects(definition, start, done.encounter, done.events, cards, stopped);
                 if (side !== "foe")
                   for (const other of done.encounter.combatants.filter(({ id }) => cards.has(id))) {
@@ -742,6 +757,10 @@ export async function throwToldRound(input: {
               most: repeat ? 1 : Math.max(1, count),
               ...(option.budget && option.budget !== "action" ? { bonus: true as const } : {}),
               strikes,
+              // (what a sheet counts is spent there)
+              ...(limited && !throws.some(({ own }) => own.some((tag) => /op="(?:spend|use)"/u.test(tag)))
+                ? { limited: option.id }
+                : {}),
               ...(price > 1 ? { price } : {}),
               ...(option.kind === "attack" ? { attack: true as const } : {}),
               ...(gives(option.id) ? { more: true as const } : {}),
@@ -816,8 +835,11 @@ export async function throwToldRound(input: {
       ...rulesetCombatHealth(definition, definition.combat!, foe),
       held: [] as string[],
     };
-    const heart = nerve(foe, own.stood ?? []);
-    const stood = heart ? { stood: [...heart.stood] } : own.stood?.length ? { stood: own.stood } : {};
+    const known = (own.memory ?? []).flatMap((item) => toldMemory(item) ?? []);
+    const before = known.flatMap(({ what, id }) => (what === "stood" ? [id] : []));
+    const heart = nerve(foe, before);
+    const stood = (heart?.stood ?? before).map((trigger) => `stood ${trigger}`);
+    const paid = new Map(known.flatMap(({ what, id, count }) => (what === "paid" ? [[id, count] as const] : [])));
     if (heart?.breaks) {
       const text = `loses heart${heart.rolled ? ` (morale: ${heart.rolled})` : ""} and ${heart.breaks}`;
       return {
@@ -826,7 +848,6 @@ export async function throwToldRound(input: {
         value: own.value,
         max: own.max,
         held: own.held,
-        ...stood,
         does: [`${text}, out of the fight from here on. The Engine takes it off the list`],
         effects: [{ member: foe.id, sheet: [], self: own.value, lines: [{ who: foe.name, what: text, results: [] }] }],
       };
@@ -845,7 +866,9 @@ export async function throwToldRound(input: {
       );
       const harms = menu.filter((option) => foe.actions.some((one) => one.id === option.id && one.damage));
       // Its last act is a blow where it has not struck yet, not one more thing to get ready with.
-      const from = !struck && act === FOE_ACTS - 1 && harms.length ? harms : menu;
+      // Nor does it spend two replies running on getting ready: a thug took cover round after round.
+      const due = act === FOE_ACTS - 1 || known.some(({ what }) => what === "idle");
+      const from = !struck && due && harms.length ? harms : menu;
       const firstOf = (options: RulesetCombatOption[]) =>
         options.length
           ? rankRulesetChoices(definition, state, now, foe.id, 5, options).find(({ candidate }) =>
@@ -866,12 +889,22 @@ export async function throwToldRound(input: {
         break;
       }
       if (!done) break;
+      for (const cost of [option.cost ?? []].flat())
+        if ("pool" in cost && cost.pool) paid.set(cost.pool, (paid.get(cost.pool) ?? 0) + cost.amount);
       const nameOf = (id: string) => base.combatants.find((one) => one.id === id)?.name ?? id;
       const at = (choice.targetIds ?? []).filter((id) => id !== foe.id);
       const told = (before: RulesetEncounterState, done: NonNullable<ReturnType<typeof play>>) => {
         const did = effects(definition, before, done.encounter, done.events, cards);
         const roll = done.events.flatMap((event) =>
-          event.type === "attack" && !event.pool && !event.under ? [`${event.total} against ${event.defense}`] : [],
+          event.type === "attack"
+            ? [
+                event.under
+                  ? `rolled ${event.kept} with a target of ${event.under.skill} or less`
+                  : event.pool
+                    ? `${event.total} successes against ${event.defense}`
+                    : `${event.total} against ${event.defense}`,
+              ]
+            : [],
         );
         const outcome = [...new Set([...at, ...did.keys()])]
           .filter((id) => id !== foe.id)
@@ -954,7 +987,35 @@ export async function throwToldRound(input: {
     }
     running = now;
     const { value, max, held } = own;
-    return { id: foe.id, name: foe.name, value, max, held, ...stood, does: said, effects: wrote };
+    const last = now.combatants.find((one) => one.id === foe.id) ?? foe;
+    const labels = new Map(definition.sheet.live.conditions.map((one) => [one.id, one.label]));
+    const gets = last.tracked.flatMap((entry) =>
+      (entry.rounds === null || entry.rounds > 1) && !foe.tracked.some(({ condition }) => condition === entry.condition)
+        ? [heldText(labels.get(entry.condition) ?? entry.condition, { ...entry, rounds: entry.rounds ?? PASSING / 2 })]
+        : [],
+    );
+    const memory = [
+      ...stood,
+      ...Object.entries(last.uses).flatMap(([id, left]) => {
+        const spent =
+          (foe.uses[id] ?? left) - left + (known.find((one) => one.what === "used" && one.id === id)?.count ?? 0);
+        return spent > 0 ? [`used ${id} ${spent}`] : [];
+      }),
+      ...last.spent.map((id) => `waits ${id}`),
+      ...(struck || !said.length ? [] : ["idle turn"]),
+      ...[...paid].map(([pool, amount]) => `paid ${pool} ${amount}`),
+    ];
+    return {
+      id: foe.id,
+      name: foe.name,
+      value,
+      max,
+      held,
+      ...(memory.length ? { memory } : {}),
+      ...(gets.length ? { gets } : {}),
+      does: said,
+      effects: wrote,
+    };
   });
   // Whoever lies dying is a round nearer to it, or steadies. (Death saves are thrown and told on their own.)
   const dying = definition.combat?.dying;
@@ -1218,6 +1279,14 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
     };
     lines.push(line);
     usedBy.add(`${key(who.name)}/${key(action.label)}`);
+    if (action.limited && first === 0) {
+      const items = passing.get(who.name) ?? [];
+      const had = items.map(toldMemory).find((one) => one?.what === "used" && one.id === action.limited)?.count ?? 0;
+      passing.set(who.name, [
+        ...items.filter((item) => toldMemory(item)?.id !== action.limited),
+        `used ${action.limited} ${had + 1}`,
+      ]);
+    }
     for (let nth = first; nth < first + swings; nth++) {
       const thrown = thrownAt(nth);
       // The later attacks of one action cost nothing again.
@@ -1340,7 +1409,7 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
   if (ended || (!up.length && !joined.length)) {
     // What was put on somebody for the fight is over with it.
     for (const [who, items] of passing)
-      for (const item of items) {
+      for (const item of items.filter((one) => !toldMemory(one))) {
         const [field, value] = item.split(": ");
         sheet.push(
           value
@@ -1375,8 +1444,10 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
     : [
         ...up.flatMap((foe) => {
           const items = [
-            ...(held.get(foe.id) ?? []).flatMap(heldLater).map(quoted),
-            ...(foe.stood ?? []).map((what) => `stood ${what}`),
+            ...[...(held.get(foe.id) ?? []), ...(out.has(foe.id) ? [] : (foe.gets ?? []))]
+              .flatMap(heldLater)
+              .map(quoted),
+            ...(foe.memory ?? []),
           ];
           return items.length ? [`${foe.name} = ${items.join(", ")}`] : [];
         }),
@@ -1388,7 +1459,9 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
       const aspect = TOLD_ASPECT.exec(item);
       if (aspect) return [{ label: aspect[1]!, free: Number(aspect[2]) }];
       // (how often something was done is the Engine's own count)
-      return /^(?:did \S+ \d+ times|stood \S+)$/u.test(item) ? [] : [{ label: item }];
+      return toldMemory(item) || /^did \S+ \d+ times$/u.test(item)
+        ? []
+        : [{ label: item.replace(/ for (\d+) rounds/u, (said, rounds) => (Number(rounds) > PASSING ? "" : said)) }];
     });
     return items.length ? [{ name, items }] : [];
   });
