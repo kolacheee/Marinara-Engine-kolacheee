@@ -345,6 +345,18 @@ export async function branchChat(db: DB, storage: ChatsStorage, chatId: string, 
       : undefined;
   const branchCharacterIds = resolveChatCharacterIds(newChat.characterIds);
   settingsToKeep = remapAdvancedMemoryMetadata(settingsToKeep, sourceToBranchedMessageId, branchCharacterIds, true);
+  // A fight under way hangs on the message that opened it. A branch cut before that message is not in it: with the old
+  // anchor kept, no later fight of the branch could start ("Battle anchor is not in this chat.").
+  const combat = settingsToKeep.gameCombatState as { startMessageId?: unknown } | null | undefined;
+  if (combat && typeof combat.startMessageId === "string") {
+    const anchor = sourceToBranchedMessageId.get(combat.startMessageId);
+    if (anchor) settingsToKeep.gameCombatState = { ...combat, startMessageId: anchor };
+    else {
+      for (const key of ["gameCombatState", "gameTacticalCombatSnapshot", "gameCombatChatId", "encounterActive"])
+        delete settingsToKeep[key];
+      if (settingsToKeep.gameActiveState === "combat") settingsToKeep.gameActiveState = "exploration";
+    }
+  }
   // A game's record of one turn's tellings (#6774) follows the copied turn and its swipe indexes.
   const inventoryTurn = readGameInventoryTurn(settingsToKeep.gameInventoryTurn);
   const branchedInventoryTurnId = inventoryTurn && sourceToBranchedMessageId.get(inventoryTurn.messageId);
