@@ -13,6 +13,7 @@ import {
   gameRouteExperienceGenerationSchema,
   gameRouteExperienceStateBodySchema,
   gameRouteGameStartSchema,
+  gameRouteFightPictureSchema,
   gameRouteGenerateAssetsSchema,
   gameRouteGenerateSceneVideoSchema,
   gameRouteGenerateStoryboardSchema,
@@ -104,6 +105,7 @@ import { narrateCombatBeats, NoCombatNarratorError } from "../services/game/comb
 import { isRollableDiceNotation, rollDice, symbolDiceResolution } from "../services/game/dice.service.js";
 import { createExperienceGeneration } from "../services/game/experience-generation.service.js";
 import { createExperienceState, EXPERIENCE_STATE_KEEP_ANCHORS } from "../services/game/experience-state.service.js";
+import { createFightPictures } from "../services/game/fight-pictures.service.js";
 import { createGameAssets } from "../services/game/game-assets.service.js";
 import { parseMeta, type StoredChatRecord } from "../services/game/game-chat-records.js";
 import { createGameCombat } from "../services/game/game-combat.service.js";
@@ -1156,6 +1158,13 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   const { previewGameAssets, generateGameAssets } = createGameAssets(app.db);
 
   app.post("/generate-assets/preview", async (req) => previewGameAssets(gameRouteGenerateAssetsSchema.parse(req.body)));
+
+  const fightPictures = createFightPictures(app.db);
+  app.post("/fight-picture", async (req, reply) =>
+    fightPictures.find(gameRouteFightPictureSchema.parse(req.body), (timeoutMs, label) =>
+      createResponseAbortSignal(reply, timeoutMs, label),
+    ),
+  );
 
   app.post("/generate-assets", async (req, reply) =>
     generateGameAssets(gameRouteGenerateAssetsSchema.parse(req.body), (timeoutMs, label) =>

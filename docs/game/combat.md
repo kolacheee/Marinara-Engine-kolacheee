@@ -137,7 +137,9 @@ If the battle music keeps playing after a fight, the GM has not ended the fight 
 Choose Your Action and Narrated battles can show a generated picture of the place instead of the Overworld's scenery. Open **Chat settings**, expand **Combat style** and set **Fight background** to **Generated picture**.
 
 - The game needs image generation: turn on its Illustrator and choose an image connection.
-- Marinara asks for one picture for each battle. The scenery is shown until the picture is ready.
+- Pictures are kept in your background library and used again. For each battle, Marinara looks for a picture of the same place, then for one of a similar place, and then for a background of yours that shows the place. It makes a new picture only when none of them fits. The scenery is shown until a picture is ready.
+- Similar places are compared by meaning when an Embeddings model is set in **Connections**, and by their words when none is.
+- The same picture can be repainted for the time of day and the weather, such as the mill ford at night or in the rain. Each version is made once and then kept. Turn this off with **Repaint for the time of day** and **Repaint for the weather**. An image connection that can't start from a picture makes one picture for the day and one for the night instead.
 - If no picture can be made, the battle keeps the scenery and a message tells you.
 - The picture shows the place only. In a Narrated battle, your party and the opponents are drawn standing on it.
 

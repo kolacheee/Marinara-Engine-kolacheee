@@ -1082,6 +1082,23 @@ export const gameRouteImagePromptOverrideSchema = z
   .max(32)
   .optional();
 
+/** Where a fight is: what a picture of it is found by, and kept under. */
+const fightPlaceSchema = z.object({
+  place: z.string().max(200).optional(),
+  /** The battlefield it is laid out like. */
+  kind: z.string().max(40).optional(),
+  /** What the place is known by: a bridge, an altar. */
+  marks: z.array(z.string().max(40)).max(8),
+  /** What the story says of it. */
+  words: z.string().max(5000),
+});
+
+export const gameRouteFightPictureSchema = fightPlaceSchema.extend({
+  chatId: z.string().min(1),
+  /** Have the picture repainted for this weather and time of day where it shows others. */
+  make: z.boolean().optional(),
+});
+
 export const gameRouteGenerateAssetsSchema = z.object({
   chatId: z.string().min(1),
   /** Background tag that didn't resolve (the scene model suggested it). */
@@ -1091,7 +1108,7 @@ export const gameRouteGenerateAssetsSchema = z.object({
   /** Force user-requested background generation instead of reusing an existing slug. */
   forceBackground: z.boolean().optional(),
   /** The background is a fight's battlefield: where none can be made, the story's own background stays as it is. */
-  backgroundForFight: z.boolean().optional(),
+  backgroundForFight: fightPlaceSchema.optional(),
   /** NPCs needing portraits: [{ name, description }] */
   npcsNeedingAvatars: z
     .array(

@@ -102,7 +102,6 @@ import { ExperiencePeopleSpritesContext } from "../../hooks/use-overworld-view";
 import { BoardPlaceContext, type BoardPlace } from "./Board3dBackdrop";
 import { overworld3dOn } from "../../lib/overworld3d-on";
 import { sceneryTold, toldFightScene } from "../../lib/fight-scenery-words";
-import { encodeAssetPath } from "../game-assets/encode-asset-path";
 import { FightPictureContext, fightPictureAsk, type FightPictureAsk } from "./fight-picture";
 import {
   getCombatStyle,
@@ -503,7 +502,7 @@ type GameAssetGenerationPayload = {
   backgroundTag?: string;
   backgroundDescription?: string;
   forceBackground?: boolean;
-  backgroundForFight?: boolean;
+  backgroundForFight?: FightPictureAsk["where"];
   npcsNeedingAvatars?: Array<{ name: string; description: string; gender?: string | null; pronouns?: string | null }>;
   forceNpcAvatarNames?: string[];
   illustration?: import("@marinara-engine/shared").SceneIllustrationRequest;
@@ -553,6 +552,8 @@ type GameSceneVideoPromptPreview = {
 
 type GameAssetGenerationResult = {
   generatedBackground: string | null;
+  /** The new picture behind a fight, in the background library. */
+  fightPicture?: string;
   fallbackBackground?: string | null;
   generatedIllustration: { tag: string; segment?: number } | null;
   generatedNpcAvatars: Array<{ name: string; avatarUrl: string }>;
@@ -6455,30 +6456,47 @@ function GameSurfaceComponent({
   const fightPicturesRef = useRef(new Map<string, Promise<string | null>>());
   const fightsPictured = chatMeta.gameFightBackground === "picture" && gameImageGenerationEnabled;
   const makeFightPicture = useCallback(
-    ({ tag, description }: FightPictureAsk) => {
-      const key = `${activeChatId}:${tag}`;
+    async (ask: FightPictureAsk, conditions: string, show: (url: string) => void) => {
+      const urlOf = (filename: string) => `/api/backgrounds/file/${encodeURIComponent(filename)}`;
+      const seek = (make: boolean) =>
+        withTimeout(
+          (signal) =>
+            api.post<{ filename: string | null; versionWaits?: true }>(
+              "/game/fight-picture",
+              { ...ask.where, chatId: activeChatId, make },
+              { signal },
+            ),
+          GAME_ASSET_GENERATION_TIMEOUT_MS,
+          () => {},
+        );
+      const key = `${activeChatId}:${ask.key}:${conditions}`;
       const asked = fightPicturesRef.current.get(key);
-      if (asked) return asked;
-      const making = runGameAssetGeneration({
-        chatId: activeChatId,
-        backgroundTag: tag,
-        backgroundDescription: description,
-        backgroundForFight: true,
-      })
-        .then(async (result) => {
-          const made = result?.generatedBackground;
-          if (!made) throw new Error("No picture was made");
-          const path = (await fetchManifest()).data?.assets[made]?.path;
-          return path ? `/api/game-assets/file/${encodeAssetPath(path)}` : null;
-        })
-        .catch(() => {
+      const making =
+        asked ??
+        (async () => {
+          const found = await seek(false);
+          if (found.filename) {
+            show(urlOf(found.filename));
+            if (!found.versionWaits) return found.filename;
+            return (await seek(true)).filename ?? found.filename;
+          }
+          const result = await runGameAssetGeneration({
+            chatId: activeChatId,
+            backgroundTag: "battlefield",
+            backgroundDescription: ask.description,
+            backgroundForFight: ask.where,
+          });
+          if (!result?.fightPicture) throw new Error("No picture was made");
+          return result.fightPicture;
+        })().catch(() => {
           toast.error(localizeUi("game.combat.picture.failed"));
           return null;
         });
       fightPicturesRef.current.set(key, making);
-      return making;
+      const filename = await making;
+      if (filename) show(urlOf(filename));
     },
-    [activeChatId, fetchManifest, localizeUi, runGameAssetGeneration],
+    [activeChatId, localizeUi, runGameAssetGeneration],
   );
 
   const applyGeneratedAssets = useCallback(
@@ -15890,7 +15908,7 @@ function GameSurfaceComponent({
                               deck={toldFight.deck}
                               picture={fightPictureAsk({
                                 ...toldFight,
-                                light: boardLight,
+                                kind: toldFight.environment,
                                 people: [...foesToldLeft, ...partyMembers].map((one) => one.name),
                               })}
                               members={partyMembers}

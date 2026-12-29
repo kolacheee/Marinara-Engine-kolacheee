@@ -1,29 +1,32 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { backgroundTimeOfDay, backgroundWeatherVersion, tacticalLandmarksTold } from "@marinara-engine/shared";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+
+import { useGameStateStore } from "../../stores/game-state.store";
 
 export interface FightPictureAsk {
-  /** One picture is kept for each of these: a place, by day or by night. */
-  tag: string;
+  /** Which fight it is for. */
+  key: string;
+  /** Where the fight is: a picture of a similar place is shown again. */
+  where: { place?: string; kind?: string; marks: string[]; words: string };
   /** What the image provider is told. */
   description: string;
 }
 
-/** Makes, or finds, the picture of the place a fight is in (null: none could be made). Null while the game draws its
- *  fights in the Overworld's own scenery. */
-export const FightPictureContext = createContext<((ask: FightPictureAsk) => Promise<string | null>) | null>(null);
-
-const slugOf = (text: string) =>
-  text
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
-    .replace(/^-+|-+$/gu, "")
-    .slice(0, 48);
+/** Finds, or has made, the picture of the place a fight is in, and shows it: the nearest one at once, and the one for this
+ *  hour and weather when it is ready. Null while the game draws its fights in the Overworld's own scenery. */
+export const FightPictureContext = createContext<
+  ((ask: FightPictureAsk, conditions: string, show: (url: string) => void) => Promise<void>) | null
+>(null);
 
 /** What to ask for: the ground alone, since the fighters are drawn standing on it. */
 export function fightPictureAsk(fight: {
   id: string;
   place?: string;
   words: string;
-  light?: string | null;
+  /** The battlefield it is laid out like. */
+  kind?: string;
+  /** What the fighters stand on over the water. */
+  deck?: string;
   /** Who is in the fight: what is told of them is left out, or the picture would have them in it a second time. */
   people?: readonly string[];
 }): FightPictureAsk {
@@ -41,16 +44,21 @@ export function fightPictureAsk(fight: {
     .join(" ")
     .trim()
     .slice(0, 700);
+  const place = fight.place?.trim().slice(0, 200);
+  const told = [place, words].filter(Boolean).join(". ");
   return {
-    tag: ["battlefield", slugOf(fight.place ?? ""), slugOf(fight.id).slice(-24), fight.light ?? ""]
-      .filter(Boolean)
-      .join("-"),
+    key: [place, fight.kind, fight.id].filter(Boolean).join("|"),
+    where: {
+      ...(place ? { place } : {}),
+      ...(fight.kind ? { kind: fight.kind } : {}),
+      marks: [...new Set([...tacticalLandmarksTold(told), ...(fight.deck ? [fight.deck] : [])])],
+      words,
+    },
     description: [
       "An empty battlefield, seen from the side and slightly above.",
       "Flat open ground fills the lower two thirds across the whole width, and the place itself stands behind it.",
       "Show the place only: no people, no creatures, no text.",
       fight.place ? `The place: ${fight.place}.` : "",
-      fight.light ? `Light: ${fight.light}.` : "",
       words ? `From the story: ${words}` : "",
     ]
       .filter(Boolean)
@@ -58,23 +66,26 @@ export function fightPictureAsk(fight: {
   };
 }
 
-/** The picture of this fight's place, once there is one. */
+/** The picture of this fight's place, once there is one, and the one for the hour and the weather when they turn. */
 export function useFightPicture(ask: FightPictureAsk | null): string | null {
   const make = useContext(FightPictureContext);
-  const [made, setMade] = useState<{ tag: string; url: string } | null>(null);
-  const tag = ask?.tag;
-  const description = ask?.description ?? "";
+  const [made, setMade] = useState<{ key: string; url: string } | null>(null);
+  const hour = useGameStateStore((state) => backgroundTimeOfDay(state.current?.time));
+  const weather = useGameStateStore((state) => backgroundWeatherVersion(state.current?.weather));
+  const latest = useRef(ask);
+  latest.current = ask;
+  const key = ask?.key;
   useEffect(() => {
-    if (!make || !tag) return;
+    const asked = latest.current;
+    if (!make || !key || !asked) return;
     let gone = false;
-    void make({ tag, description }).then((url) => {
-      if (!gone && url) setMade({ tag, url });
+    void make(asked, `${hour}|${weather}`, (url) => {
+      if (!gone) setMade({ key, url });
     });
     return () => {
       gone = true;
     };
     // The place's words may be told anew while its picture stays the same.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [make, tag]);
-  return make && made && made.tag === tag ? made.url : null;
+  }, [make, key, hour, weather]);
+  return make && made && made.key === key ? made.url : null;
 }

@@ -26,9 +26,15 @@ const ask = fightPictureAsk({
   id: "m1",
   place: "Old forest road",
   words: "A felled pine blocks the way. Two orcs step out. Dana draws her sword.",
-  light: "day",
+  kind: "water",
+  deck: "bridge",
   people: ["Orc", "Dana Reyes", "Dana"],
 });
 assert.match(ask.description, /felled pine/u);
 assert.doesNotMatch(ask.description, /orcs|Dana/u);
-assert.match(ask.tag, /^battlefield-old-forest-road-m1-day$/u);
+assert.deepEqual(ask.where, {
+  place: "Old forest road",
+  kind: "water",
+  marks: ["bridge"],
+  words: "A felled pine blocks the way.",
+});

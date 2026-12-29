@@ -1,7 +1,7 @@
 // Choose Your Action on the screen: the place behind it, foes and party at its sides, what has happened down the middle,
 // and what the player may do under that. The server plays the fight (/game/cya); this shows it and sends one command at
 // a time.
-import { useContext, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LogOut, MessageCircle, Package, ScanEye, Sparkles, Swords, type LucideIcon } from "lucide-react";
 import type {
@@ -22,7 +22,6 @@ import { useRulesetStrings } from "../../hooks/use-capability-packages";
 import type { CombatSurfaceContext } from "./combat-styles";
 import { FightEnd, FightMenu, FightNotice, FightOrder, FightPortrait, type FightCommand } from "./FightHud";
 import { FightScenery } from "./FightScenery";
-import { BoardPlaceContext } from "./Board3dBackdrop";
 import { fightPictureAsk, useFightPicture } from "./fight-picture";
 import { sceneryTold } from "../../lib/fight-scenery-words";
 import { createEmptyGameState } from "../../hooks/use-game-state-patcher";
@@ -87,13 +86,14 @@ function CyaFight({ ctx }: { ctx: CombatSurfaceContext }) {
   const [told, setTold] = useState(0);
   /** The fighters as they stood before the lines still to be told. */
   const [before, setBefore] = useState<Unit[] | null>(null);
-  const { light } = useContext(BoardPlaceContext);
+  const ground = fight?.scene ? sceneryTold(fight.look, fight.scene) : null;
   const picture = useFightPicture(
     fight?.scene
       ? fightPictureAsk({
           id: `${chatId}-${fight.anchor}`,
           words: fight.scene,
-          light,
+          kind: ground?.environment,
+          deck: ground?.deck,
           people: fight.units.map((unit) => unit.name),
         })
       : null,

@@ -3682,6 +3682,14 @@ export function ChatSettingsDrawer({
                   }
                   background={metadata.gameFightBackground === "picture" ? "picture" : "scenery"}
                   onBackgroundChange={(gameFightBackground) => updateMeta.mutate({ id: chat.id, gameFightBackground })}
+                  pictureWeather={metadata.gameFightPictureWeather !== false}
+                  onPictureWeatherChange={(gameFightPictureWeather) =>
+                    updateMeta.mutate({ id: chat.id, gameFightPictureWeather })
+                  }
+                  pictureTime={metadata.gameFightPictureTime !== false}
+                  onPictureTimeChange={(gameFightPictureTime) =>
+                    updateMeta.mutate({ id: chat.id, gameFightPictureTime })
+                  }
                   narration={readCombatNarrationMode(metadata.gameCombatNarration)}
                   onNarrationChange={(gameCombatNarration) => updateMeta.mutate({ id: chat.id, gameCombatNarration })}
                 />

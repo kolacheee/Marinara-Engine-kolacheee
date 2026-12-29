@@ -41,6 +41,7 @@ import {
   buildSceneIllustrationProviderPrompt,
   buildNpcPortraitProviderPrompt,
   generateBackground,
+  generateChatBackground,
   generateSceneIllustration,
   generateNpcPortrait,
 } from "./game-asset-generation.js";
@@ -86,6 +87,7 @@ import { addGeneratedIllustrationToGallery } from "./game-scene-media.js";
 import type { DB } from "../../db/connection.js";
 import { createCharacterGalleryStorage } from "../storage/character-gallery.storage.js";
 import { createPersonaGalleryStorage } from "../storage/persona-gallery.storage.js";
+import { newFightPicture } from "./fight-pictures.service.js";
 import { createGameMetaLoaders } from "./game-meta-loaders.js";
 
 export function createGameAssets(db: DB) {
@@ -649,6 +651,7 @@ export function createGameAssets(db: DB) {
       });
 
       let generatedBackground: string | null = null;
+      let fightPicture: string | null = null;
       let fallbackBackground: string | null = null;
       let generatedIllustration: { tag: string; segment?: number } | null = null;
       const generatedNpcAvatars: Array<{ name: string; avatarUrl: string }> = [];
@@ -660,7 +663,17 @@ export function createGameAssets(db: DB) {
           input.backgroundDescription?.trim() || input.backgroundTag.replace(/:/g, " ").replace(/-/g, " ");
         const promptOverride = promptOverrideById.get(gameImagePromptReviewId("background", slug));
 
-        const tag = await generateBackground({
+        const fightAt = input.backgroundForFight;
+        const paint = fightAt
+          ? (request: Parameters<typeof generateBackground>[0]) =>
+              // Kept in the background library, where the next fight in a similar place finds it.
+              generateChatBackground({
+                ...request,
+                ...newFightPicture(meta, fightAt, latestImageState),
+                sourceMode: "game",
+              })
+          : generateBackground;
+        const tag = await paint({
           chatId: input.chatId,
           locationSlug: slug,
           sceneDescription: backgroundDescription,
@@ -693,9 +706,11 @@ export function createGameAssets(db: DB) {
           force: input.forceBackground === true,
           signal: assetAbortSignal,
         });
-        if (tag) {
+        if (tag && fightAt) {
+          fightPicture = tag;
+        } else if (tag) {
           generatedBackground = tag;
-        } else if (!input.backgroundForFight) {
+        } else if (!fightAt) {
           fallbackBackground = pickFallbackBackgroundTag(
             input.backgroundTag,
             worldAssetsForFamily(getAssetManifest().assets, gameArtFamily(meta)) ?? {},
@@ -1108,7 +1123,13 @@ export function createGameAssets(db: DB) {
         );
       }
 
-      return { generatedBackground, fallbackBackground, generatedIllustration, generatedNpcAvatars };
+      return {
+        generatedBackground,
+        ...(fightPicture ? { fightPicture } : {}),
+        fallbackBackground,
+        generatedIllustration,
+        generatedNpcAvatars,
+      };
     } finally {
       releaseAssetGeneration();
     }

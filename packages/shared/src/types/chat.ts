@@ -1002,6 +1002,9 @@ export interface ChatMetadata {
   /** How much of a battle is told in prose (battle narration). Absent means every blow. */
   /** What stands behind a Narrated or Choose Your Action fight: the Overworld's scenery (absent), or a picture. */
   gameFightBackground?: "scenery" | "picture";
+  /** That picture is repainted for the weather, and for the time of day (absent: yes). */
+  gameFightPictureWeather?: boolean;
+  gameFightPictureTime?: boolean;
   gameCombatNarration?: import("../features/combat-narration.js").CombatNarrationMode;
   /** Live tactical (grid) battle snapshot — restored on page refresh while a tactical fight is in progress. */
   gameTacticalCombatSnapshot?: import("../features/tactical-combat/types.js").TacticalCombatState | null;
