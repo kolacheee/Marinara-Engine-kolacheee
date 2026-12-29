@@ -94,7 +94,8 @@ export function rulesetCheckBuys(
     .slice(0, 4);
 }
 
-/** A failed roll with a bonus added as often as makes it a success, or null where `most` times does not. Only on rolls
+/** A failed roll with a bonus added as often as makes it a success (or a success that one bonus lifts into a better band:
+ *  a tie that an invoked aspect turns into a success, Sonnet Fate playtest, 2026-12-29), or null where `most` times does not. Only on rolls
  *  read as a sum; a fumble stays one. */
 export function rulesetRollBoughtUp(
   definition: RulesetDefinition,
@@ -103,10 +104,11 @@ export function rulesetRollBoughtUp(
   most: number,
 ): { result: SkillCheckResult; times: number } | null {
   const { resolution } = definition;
-  if (result.success || result.criticalFailure || result.automatic) return null;
+  if (result.criticalFailure || result.automatic) return null;
+  if (result.success && (resolution.kind !== "dice-sum" || !result.outcome)) return null;
   const under = resolution.kind === "roll-against" && resolution.against === "at-most";
   if (resolution.kind !== "dice-sum" && resolution.kind !== "roll-against") return null;
-  for (let times = 1; times <= most; times++) {
+  for (let times = 1; times <= (result.success ? 1 : most); times++) {
     // Under a number, the bonus is room on the number itself, so the record keeps the faces that were thrown.
     const total = result.total + (under ? 0 : bonus * times);
     const dc = result.dc + (under ? bonus * times : 0);
@@ -125,7 +127,7 @@ export function rulesetRollBoughtUp(
       total,
       fraction: total > 0 ? dc / total : Infinity,
     }) as SkillCheckResult;
-    if (read.success) return { result: read, times };
+    if (read.success && (!result.success || read.outcome !== result.outcome)) return { result: read, times };
   }
   return null;
 }

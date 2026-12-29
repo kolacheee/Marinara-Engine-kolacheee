@@ -2117,7 +2117,7 @@ function resolveRulesetCheckAndSheet(
     }
   let result = resolveRulesetSkillCheck(ruleset, request, rollD20, kept, issued, dice);
   for (const buy of buys) {
-    if (result.success || result.automatic) break;
+    if (result.automatic || (result.success && bought.length)) break;
     if (buy.bonus !== undefined) {
       // (a better number does not beat what the other side rolled against theirs)
       if (request.opposition?.against) continue;
