@@ -6416,6 +6416,7 @@
   "game.combat.ruleset.screen.limitRound": "{{left}} left this round",
   "game.combat.ruleset.screen.limitTurn": "{{left}} left this turn",
   "game.combat.ruleset.screen.mayAnswer": "{{name}} can react",
+  "game.combat.ruleset.screen.misses": "Misses {{names}}.",
   "game.combat.ruleset.screen.movement": "Movement",
   "game.combat.ruleset.screen.movePer": "{{distance}} per {{budget}}",
   "game.combat.ruleset.screen.name": "Name",

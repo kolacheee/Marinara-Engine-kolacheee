@@ -311,4 +311,54 @@ assert.equal(all(failed.events, "actionCheck")[0]!.pool.difficulty, 2);
 const offered = rulesetCombatOptions(definition, ward(30), "ada").find((one) => one.label === "Tend")!;
 assert.ok((offered.forecast?.averageDamage ?? 0) > 0.5, "worth something");
 
+// One of the kind with another weapon fights alone.
+const odd = fight(foe("a", "mob"), foe("b", "mob"), foe("c", "mob"), foe("hero", "hand", "party"));
+rulesetCombatant(odd, "b")!.actions.find((one) => one.label === "club")!.label = "Nail gun";
+assert.deepEqual(all(act(odd, "a", "club", "hero", []).events, "groupActs"), [
+  { type: "groupActs", actorId: "a", others: 1 },
+]);
+
+// An injury (1.922) is written down on its victim's sheet, and one suffered with none left replaces the healed ones.
+const noted = (document: Record<string, any>) => {
+  (document.sheet.live.tracks ??= []).push({ id: "hurts", label: "Hurts", min: 0, max: 9, default: 0 });
+  (document.sheet.live.text ??= []).push({ id: "hurt_notes", label: "What hurts", maxLength: 40 });
+  document.combat.injuries.track = "hurts";
+  document.combat.injuries.note = "hurt_notes";
+  document.combat.injuries.results[0].text = "It bleeds.";
+};
+const writing = parsed(doc(noted));
+const wound = (from: State) =>
+  applyRulesetCombatChoice(
+    writing,
+    { ...from, turn: 0 },
+    { actorId: "x", optionId: "club", targetIds: ["ada"] },
+    (
+      (faces: number[]) => (sides: number) =>
+        Math.min(sides, faces.shift() ?? 1)
+    )([hit, two, 1, 1]),
+  ).state;
+const bleeding = createRulesetEncounter({
+  definition: writing,
+  seed: 1,
+  roller: () => 1,
+  bestiary: catalogs,
+  combatants: [foe("x", "boss"), healer],
+});
+bleeding.order = ["x", "ada"];
+bleeding.turn = 0;
+const written = (state: State) => rulesetCombatant(state, "ada")!.sheet!.live.text?.hurt_notes;
+const once = wound(bleeding);
+assert.equal(written(once), "Gashed: It bleeds.");
+rulesetCombatant(once, "x")!.budgets.act = 1;
+const again = wound(once);
+assert.equal(written(again), "Gashed: It bleeds.\nGashed: It bleeds.");
+// Healed, and hurt anew in the same fight.
+const healed = structuredClone(once);
+rulesetCombatant(healed, "x")!.budgets.act = 1;
+rulesetCombatant(healed, "ada")!.sheet!.live.tracks!.hurts = 0;
+rulesetCombatant(healed, "ada")!.sheet!.live.text!.hurt_notes = "An old scar.";
+assert.equal(written(wound(healed)), "Gashed: It bleeds.");
+refuses((d) => (noted(d), (d.combat.injuries.note = "nowhere")), /not a live text field/);
+refuses((d) => (noted(d), delete d.combat.injuries.track), /where a track counts them/);
+
 console.log("Symbol fights count groups, further hits, creatures' strain and stances in dice.");

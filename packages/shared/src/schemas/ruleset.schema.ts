@@ -17864,6 +17864,9 @@ const combatInjuriesSchema = z
     /** Creatures of these threat tiers are killed by a critical hit, with nothing thrown (Capability API 1.919). */
     fells: uniqueIds(8).optional(),
     track: sheetId.optional(),
+    /** The live text field where each injury's name and `text` are written down for somebody with a sheet
+     *  (Capability API 1.922). With `track` at 0, a new one replaces what is written there. */
+    note: sheetId.optional(),
     onDown: z.literal(true).optional(),
     results: z
       .array(
@@ -22812,6 +22815,11 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       const counted = track !== undefined ? sheet.live.tracks.find((one) => one.id === track) : undefined;
       if (track !== undefined && (!counted || counted.kinds))
         issue(at("injuries", "track"), `"${track}" is not a plain live track`);
+      const { note } = combat.injuries;
+      if (note !== undefined && !sheet.live.text.some((one) => one.id === note))
+        issue(at("injuries", "note"), `"${note}" is not a live text field`);
+      if (note !== undefined && track === undefined)
+        issue(at("injuries", "note"), "Injuries are written down where a track counts them");
       results.forEach((result, index) => {
         const path = (...rest: (string | number)[]) => at("injuries", "results", index, ...rest);
         const last = index === results.length - 1;

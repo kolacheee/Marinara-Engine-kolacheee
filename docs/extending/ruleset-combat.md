@@ -721,7 +721,7 @@ A creature's `defend` may be a record with one number for each roll, such as `{ 
 
 **Groups, further hits and dice for stances (Capability API 1.919).** More keys for a symbol fight:
 
-- `symbols.groups`, `{ "tiers": ["minion"], "upTo": 4 }`: creatures of these threat tiers fight as groups of one kind. The first of a group to attack in a round does it for all of them, with one more die upgraded for each other member still standing. The others may only move until the next round.
+- `symbols.groups`, `{ "tiers": ["minion"], "upTo": 4 }`: creatures of these threat tiers fight as groups of one kind with the same attacks. The first of a group to attack in a round does it for all of them, with one more die upgraded for each other member still standing. The others may only move until the next round.
 - `symbols.upgradesPast`: an upgrade past the last die adds a die, and the next one upgrades it.
 - `symbols.intoMelee`: how many difficulty dice are upgraded for a shot at somebody who has a friend of the shooter beside them. An attack's `engaged` adds difficulty dice to a shot at somebody beside the shooter. Both need a board.
 - `symbols.creaturePools`, `["strain"]`: creatures lose these live pools too. The points come out of the creature's own `pools`, `{ "strain": 14 }`, and it falls when none is left. A creature without `pools` loses health instead.
@@ -729,7 +729,7 @@ A creature's `defend` may be a record with one number for each roll, such as `{ 
 - `initiative.upgrades` and `checks[].upgrades`: values that say how many of those dice are upgraded.
 - A modifier's `as`: `"setback"` or `"upgrade"` makes a flat change to `defense` setback dice or upgraded difficulty dice. `"upgrade"` on `attacks` upgrades the holder's own dice. `"whenTarget": "only-foe-engaged"` counts only against the one foe beside the holder.
 
-In `combat.injuries`, `again` is added for each further critical bought in one hit, which lets a critical spend have a `max` above 1. `worse` and `spared` are values read off the sheet of whoever deals the hit and whoever suffers it. An attack's `injuryPlus` is added too. A critical hit kills creatures whose tier is in `fells` without a throw.
+In `combat.injuries`, `again` is added for each further critical bought in one hit, which lets a critical spend have a `max` above 1. `worse` and `spared` are values read off the sheet of whoever deals the hit and whoever suffers it. An attack's `injuryPlus` is added too. A critical hit kills creatures whose tier is in `fells` without a throw. `note` (Capability API 1.922) names a live text field: the name and `text` of every injury are written there for somebody with a sheet, so the player can read what each one does. It needs `track`; an injury suffered while the track is at 0 replaces what is written there.
 
 An entry's `needsCheck` makes its user throw a check first:
 

@@ -1938,7 +1938,7 @@ export function rulesetSymbolAgainst(
 }
 
 /** Everybody who fights as one group with this creature (1.919), itself among them, fallen members left out: the ones
- *  of its kind on its side, so many to a group in the order they joined the fight. Empty for whoever fights alone. */
+ *  of its kind on its side with the same weapons, so many to a group in the order they joined the fight. Empty for whoever fights alone. */
 export function rulesetGroupOf(
   combat: RulesetCombat,
   state: RulesetEncounterState,
@@ -1947,7 +1947,12 @@ export function rulesetGroupOf(
   const groups = combat.symbols?.groups;
   const kind = (one: RulesetCombatant) =>
     !one.sheet && one.block?.tier && groups?.tiers.includes(one.block.tier)
-      ? `${one.side}|${one.creature?.entryId ?? one.name.replace(/[\s#\d]+$/, "")}`
+      ? [
+          one.side,
+          one.creature?.entryId ?? one.name.replace(/[\s#\d]+$/, ""),
+          // One with a gun does not stab along with the ones with knives.
+          ...one.actions.filter((action) => action.damage && !action.reaction).map((action) => action.label),
+        ].join("|")
       : undefined;
   const mine = groups ? kind(actor) : undefined;
   if (!groups || !mine) return [];

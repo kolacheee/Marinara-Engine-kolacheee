@@ -222,7 +222,11 @@ export function rulesetArmAsTold(
     armOfItsOwn(definition, foe, told);
   if (!near) return;
   near.told = true;
-  const trade = told.name.toLowerCase() === told.word && blowArm(near) === told.arm;
+  // "A knife" may be the creature's own better-named one, but a machete is a machete.
+  const trade =
+    told.name.toLowerCase() === told.word &&
+    /^(?:knife|gun|pistol|rifle|club|blade|sword|axe|bow|spear|staff)$/u.test(told.word) &&
+    blowArm(near) === told.arm;
   if (!same && !trade) near.label = told.name;
   if (told.arm === "fire" && blowArm(near) === "fire" && !same && near.damage) {
     const fire = definition.combat?.damageTypes?.find((type) => type.toLowerCase() === "fire");

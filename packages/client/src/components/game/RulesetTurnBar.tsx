@@ -170,7 +170,13 @@ export function RulesetQuestion({
   return (
     <div className="gm-rulequestion">
       <p>{prompt}</p>
-      {caught && <p className="gm-muted">{t("game.combat.ruleset.screen.catches", { names: caught })}</p>}
+      {caught && (
+        <p className="gm-muted">
+          {view.window?.spend && !view.window.spend.hit
+            ? t("game.combat.ruleset.screen.misses", { names: caught })
+            : t("game.combat.ruleset.screen.catches", { names: caught })}
+        </p>
+      )}
       {answerer && spends.size > 0 && <Budgets combatant={answerer} marks={marks} spentExcept={spends} />}
       {(view.window?.waiting ?? 0) > 0 && (
         <p className="gm-muted">{t("game.combat.ruleset.screen.waiting", { count: view.window!.waiting })}</p>

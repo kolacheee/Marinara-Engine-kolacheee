@@ -4485,6 +4485,26 @@ function movePool(
   ctx.events.push({ type: "spend", actorId: target.id, pool, label: now.label, amount, on, lost: true });
 }
 
+/** Writes an injury down on its victim's sheet (1.922), after the ones they already had. With none of those left, what
+ *  still stands there has healed. The oldest make way where the field is full. */
+function noteInjury(
+  definition: RulesetDefinition,
+  target: RulesetCombatant,
+  field: string,
+  held: number,
+  injury: { label: string; text?: string },
+): void {
+  const text = definition.sheet.live.text.find((one) => one.id === field);
+  if (!target.sheet || !text) return;
+  const written = held > 0 ? (target.sheet.live.text?.[field] ?? "") : "";
+  const lines = [
+    ...written.split("\n").filter(Boolean),
+    injury.text ? `${injury.label}: ${injury.text}` : injury.label,
+  ];
+  while (lines.length > 1 && lines.join("\n").length > text.maxLength) lines.shift();
+  writeRulesetSheet(definition, target, { op: "note", field, value: lines.join("\n") });
+}
+
 /** Thrown on the ruleset's table of injuries (1.885), for a critical hit or for being dropped: the dice, and more for
  *  every injury they already have. */
 function injure(
@@ -4526,6 +4546,7 @@ function injure(
   });
   const source = rulesetCombatant(ctx.state, sourceId) ?? target;
   if (target.sheet && table.track) moveTrack(ctx, source, target, table.track, 1);
+  if (target.sheet && table.note) noteInjury(ctx.definition, target, table.note, held, result);
   else target.injured = held + 1;
   if (result.setback) {
     const waiting = (target.symbolDice ??= {});
