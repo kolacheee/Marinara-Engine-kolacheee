@@ -2181,6 +2181,15 @@ export function rulesetCombatEventLine(
       });
     case "steppedBack":
       return key("steppedBack", { actor: names.combatant(event.actorId), from: names.combatant(event.from) });
+    case "groupActs":
+      return key("groupActs", { actor: names.combatant(event.actorId), count: event.others });
+    case "actionCheck":
+      return key(event.success ? "actionCheck" : "actionCheckFailed", {
+        actor: names.combatant(event.actorId),
+        check: event.check,
+        label: event.label,
+        successes: event.successes,
+      });
     case "severalHits":
       return key("severalHits", {
         actor: names.combatant(event.actorId),

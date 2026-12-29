@@ -705,6 +705,40 @@ Each injury somebody already has adds `perHeld` to the throw. `track` is the pla
 
 **What stays with the Game Master.** Advantage on a save, a check or a contest buys nothing: only an attack's roll is spent.
 
+**More of rolling under a skill (Capability API 1.919).** Keys of `combat.attackRoll`, for a fight with `under`:
+
+- `under.criticalBy`: higher totals that are still critical hits for a high skill, `[{ "skill": 15, "upTo": 5 }]`.
+- `criticalHits` and `criticalMisses`: tables thrown on after a critical hit or miss. A result of `criticalHits` may multiply the harm (`times`), take the highest face of each die (`greatest`), cut the target's armor (`armorTimes`) or count as a major wound (`major`). Results of both may put on a `condition` or make somebody drop what they hold (`drops`).
+- `aims`: ways to make any weapon attack, picked as the attack is chosen. Each changes the attack roll (`toHit`) or the defense against it (`defense`). A body part may have `armor` of its own, `wounds` that multiply what gets through, and `limb`, the most a limb can lose and what a crippled one does.
+- `least`: kinds of harm that never come to less than 1 before armor.
+- `defend.live` reads the defense numbers again as the sheet changes. `defend.retreat` is what stepping back adds to each roll, once between two turns. A roll's `notAgainst` lists attack qualities it can't answer.
+- An attack's `armorDivisor` divides the target's armor. `spendsDefense` names defense rolls its user loses until their next turn. A mode's `moreHits`, `{ "per": 2, "most": 3 }`, lets one roll land several shots.
+- `ranged.byDistance` is a table of what the distance takes off a shot. A modifier's `skillMost` caps the skill of an attack.
+
+A creature's `defend` may be a record with one number for each roll, such as `{ "dodge": 8, "parry": 10 }`. Each number wears down as a character's does.
+
+**Wounds that slow and stun (Capability API 1.919).** `combat.wounded` has three parts, all with `under`. `shock` puts on a condition whose number is the health just lost, until the end of the wounded one's next turn. `major` asks for a roll when one hit takes more than a share of the maximum, and a failure puts on the conditions in `failed`. `slowed` halves the movement and named defense rolls of a creature below a share of its health. A condition's `recovers` gives its holder a roll at the start or end of each turn to end it.
+
+**Groups, further hits and dice for stances (Capability API 1.919).** More keys for a symbol fight:
+
+- `symbols.groups`, `{ "tiers": ["minion"], "upTo": 4 }`: creatures of these threat tiers fight as groups of one kind. The first of a group to attack in a round does it for all of them, with one more die upgraded for each other member still standing. The others may only move until the next round.
+- `symbols.upgradesPast`: an upgrade past the last die adds a die, and the next one upgrades it.
+- `symbols.intoMelee`: how many difficulty dice are upgraded for a shot at somebody who has a friend of the shooter beside them. An attack's `engaged` adds difficulty dice to a shot at somebody beside the shooter. Both need a board.
+- `symbols.creaturePools`, `["strain"]`: creatures lose these live pools too. The points come out of the creature's own `pools`, `{ "strain": 14 }`, and it falls when none is left. A creature without `pools` loses health instead.
+- A spend may have `strikes: true` (the hit strikes once more for the same harm) or `gives`, `{ "budget": "maneuver", "count": 1, "limit": "extra_maneuver" }`, where `limit` is a pool of `spendLimits` that the purchase counts against. A spend with `named: true` can only be bought with an attack whose `buys` lists it: `"buys": ["disorient"]` on a mace. An item's attack mode may add `difficulty` dice and its own `buys`, which is automatic fire. A mode with `withOther: true` is offered only while its user holds another weapon that has such a mode.
+- `initiative.upgrades` and `checks[].upgrades`: values that say how many of those dice are upgraded.
+- A modifier's `as`: `"setback"` or `"upgrade"` makes a flat change to `defense` setback dice or upgraded difficulty dice. `"upgrade"` on `attacks` upgrades the holder's own dice. `"whenTarget": "only-foe-engaged"` counts only against the one foe beside the holder.
+
+In `combat.injuries`, `again` is added for each further critical bought in one hit, which lets a critical spend have a `max` above 1. `worse` and `spared` are values read off the sheet of whoever deals the hit and whoever suffers it. An attack's `injuryPlus` is added too. A critical hit kills creatures whose tier is in `fells` without a throw.
+
+An entry's `needsCheck` makes its user throw a check first:
+
+```json
+"needsCheck": { "check": "medicine", "difficulty": 1, "hurt": { "half": 1, "down": 2 }, "perSuccess": 1, "restore": { "pool": "strain", "symbol": "a" } }
+```
+
+A failed check means the entry does nothing, though its cost is spent. `hurt` adds difficulty dice for a target below half its health, or down. `perSuccess` adds to the amount healed. `restore` gives the target a point of a live pool for each of that symbol. `value`, `{ "every": 2 }`, sets the number of the conditions the entry puts on: 1, and 1 more for every two successes past the first.
+
 ## Saves, conditions and dying
 
 These sections cover what a save protects against, conditions that have a number value, and dying.
@@ -1582,6 +1616,8 @@ This question is a WINDOW, which pauses the whole fight: nothing else happens un
 **Backing out of a melee, or running from it** (Capability API 1.918). `combat.withdrawal`, `{ "upTo": 0.5, "condition": "retreating" }`, says how far somebody may walk out of an opponent's reach and still act: here half of their movement. Walking farther is a retreat: it uses up the action, and the condition you name stays on whoever walks until their next turn starts. Write what a retreat costs in that condition, such as an attack bonus for enemies and a shield that doesn't count. The board marks the cells that would be a retreat and says so before the step is taken, and the creatures the Engine plays weigh the cost too.
 
 **Movement before the action** (Capability API 1.918). With `"movementFirst": true` in `combat.economy`, spending the turn's action ends the walk: what is left of the movement is gone.
+
+**A step with an action** (Capability API 1.919). `"step": { "distance": 1, "attacking": "on_the_run" }` in `combat.economy` lets an action go with a step of that distance and no more. Somebody who has walked farther may still attack, but holds the condition `attacking` for it. A condition's `stepShare`, such as `0.5`, allows that share of the full movement instead. With `"standing": "action"`, getting up costs the turn's main budget instead of movement.
 
 **Shots at close quarters** (Capability API 1.918). `combat.ranged.notWithin` forbids a shot or a throw at a target that near or nearer, in your own distance unit. A weapon that also has a reach is swung at them instead. `combat.ranged.stepsMost` limits how many range steps past the first count.
 
