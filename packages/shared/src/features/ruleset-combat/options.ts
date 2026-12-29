@@ -5150,6 +5150,12 @@ function optionFrom(
   if (action.afterAttack && !rulesetTookAttackAction(actor, action.afterAttack)) return null;
   // Only on its holder's own turn before they have attacked in it (1.247): Reckless Attack.
   if (action.beforeAttack && (!rulesetOnOwnTurn(state, actor) || (actor.flags.attacks ?? 0) > 0)) return null;
+  // Nor beside another of the same kind that is on them already (1.919): one all-out attack at a time.
+  if (action.beforeAttack && action.targets.side === "self") {
+    const groupOf = (id: string) => combat.conditions?.find((one) => one.condition === id)?.oneAtATime;
+    const groups = new Set((action.applies ?? []).flatMap((one) => groupOf(one.condition) ?? []));
+    if (groups.size && actor.tracked.some((entry) => groups.has(groupOf(entry.condition) ?? ""))) return null;
+  }
   // A cap on attacks a turn (as Slow's): one that has made them all makes no more, however
   // many strikes an action would give. It is a cap on the holder's own turn, as Slow's is.
   if (

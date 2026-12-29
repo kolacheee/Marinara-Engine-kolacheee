@@ -5892,6 +5892,7 @@ function rulesetCandidatesAfterMoving(
     x: actor.x,
     y: actor.y,
     movementLeft: actor.movementLeft,
+    walkedCells: actor.flags.walkedCells,
     span: actor.span,
     squeezedFrom: actor.squeezedFrom,
   };
@@ -5915,6 +5916,8 @@ function rulesetCandidatesAfterMoving(
     actor.x = cell.x;
     actor.y = cell.y;
     actor.movementLeft = 0;
+    // Farther than goes with an action, it only strikes on the run there (1.919).
+    if (definition.combat?.economy.step) actor.flags.walkedCells = (home.walkedCells ?? 0) + cell.cost;
     if (costBudget !== undefined && cell.actions) actor.budgets[costBudget] = (budgetLeft ?? 0) - cell.actions;
     if (squeeze) {
       actor.squeezedFrom = home.squeezedFrom ?? span;
@@ -5931,6 +5934,8 @@ function rulesetCandidatesAfterMoving(
       actor.x = home.x;
       actor.y = home.y;
       actor.movementLeft = home.movementLeft;
+      if (home.walkedCells === undefined) delete actor.flags.walkedCells;
+      else actor.flags.walkedCells = home.walkedCells;
       if (costBudget !== undefined) {
         if (budgetLeft === undefined) delete actor.budgets[costBudget];
         else actor.budgets[costBudget] = budgetLeft;
