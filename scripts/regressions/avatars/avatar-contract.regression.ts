@@ -209,7 +209,8 @@ function walk(dir: string): string[] {
   });
 }
 for (const file of walk(clientSrc)) {
-  if (file.startsWith(rendererRoot)) continue;
+  // a declaration file only names types: it loads nothing (fork: lib/asset-packs.d.ts for the 3D views' JavaScript)
+  if (file.startsWith(rendererRoot) || file.endsWith(".d.ts")) continue;
   assert.equal(
     heavyImport.test(readFileSync(file, "utf8")),
     false,

@@ -24,11 +24,11 @@ import {
   worldSettingFestivals,
   worldSettingMoved,
   type GameWorld,
-} from "../../packages/shared/src/index.js";
+} from "../../../packages/shared/src/index.js";
 import {
   worldSettingForEditor,
   worldSettingWritten,
-} from "../../packages/server/src/services/game/world-editor.service.js";
+} from "../../../packages/server/src/services/game/world-editor.service.js";
 
 const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!);
 assert.ok(parsed.ok);

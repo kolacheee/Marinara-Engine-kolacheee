@@ -24,7 +24,7 @@ import {
   storyTurnPromptText,
   type GameWorld,
   type StoryScriptInput,
-} from "../../packages/shared/src/index.js";
+} from "../../../packages/shared/src/index.js";
 
 const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!);
 assert.ok(parsed.ok);

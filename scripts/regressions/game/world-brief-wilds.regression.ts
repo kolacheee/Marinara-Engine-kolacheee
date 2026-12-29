@@ -2,7 +2,7 @@
 // (a cursed wood was a hamlet 44 days from the village at its edge, Sonnet Trophy playtest, 2026-12-27).
 import assert from "node:assert/strict";
 
-import { WORLD_STARTER_KITS, checkWorldBrief, parseWorldKit } from "../../packages/shared/src/index.js";
+import { WORLD_STARTER_KITS, checkWorldBrief, parseWorldKit } from "../../../packages/shared/src/index.js";
 
 const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!);
 assert.ok(parsed.ok);
