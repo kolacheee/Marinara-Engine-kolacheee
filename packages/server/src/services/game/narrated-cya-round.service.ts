@@ -260,7 +260,10 @@ function changed(before: Kept, after: Kept): ToldKeep[] {
   return [...new Set([...before.keys(), ...after.keys()])].flatMap((who) => {
     const [had, has] = [before.get(who) ?? [], after.get(who) ?? []];
     const gone = had.filter((item) => !has.includes(item));
-    const add = has.filter((item) => !had.includes(item));
+    // The same once more is new as well: the roll that used up the one before it left somebody without the next (Sonnet
+    // Trophy playtest, 2026-12-29).
+    const copies = (items: readonly string[], item: string) => items.filter((one) => one === item).length;
+    const add = [...new Set(has)].filter((item) => copies(has, item) > copies(had, item));
     return gone.length || add.length ? [{ who, gone, add }] : [];
   });
 }
