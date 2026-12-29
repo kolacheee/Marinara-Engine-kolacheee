@@ -367,7 +367,9 @@ function attackPlaceName(place: number, t: TFunction): string {
 function bonusNamer(names: RulesetCombatNames, t: TFunction): (bonus: RulesetConditionBonus) => string {
   return (bonus) =>
     bonus.rangeStep !== undefined
-      ? t("game.combat.ruleset.roll.rangeStep", { step: bonus.rangeStep })
+      ? bonus.rangeStep === 0
+        ? t("game.combat.ruleset.roll.distance")
+        : t("game.combat.ruleset.roll.rangeStep", { step: bonus.rangeStep })
       : bonus.split !== undefined
         ? t("game.combat.ruleset.roll.split", { actions: bonus.split })
         : bonus.multipleAttack !== undefined
@@ -1240,7 +1242,7 @@ export function rulesetCombatEventLine(
     case "letFall":
       return key("letFall", {
         actor: names.combatant(event.actorId),
-        condition: names.condition(event.condition),
+        condition: event.label ?? names.condition(event.condition),
         items: event.labels.join(", "),
       });
     case "lent":
@@ -2164,6 +2166,48 @@ export function rulesetCombatEventLine(
         total: event.total,
         label: event.label,
         ...(event.text ? { text: event.text } : {}),
+      });
+    case "criticalTable":
+      return key(event.text ? "criticalTableText" : "criticalTable", {
+        actor: names.combatant(event.actorId),
+        table: event.table,
+        rolls: event.rolls.join(" + "),
+        total: event.total,
+        label: event.label,
+        ...(event.text ? { text: event.text } : {}),
+      });
+    case "majorWound":
+      return key(event.held ? "majorWoundHeld" : "majorWoundFailed", {
+        target: names.combatant(event.targetId),
+        rolls: event.rolls.join(" + "),
+        total: event.total,
+        at: event.at,
+        conditions: event.conditions.map((one) => names.condition(one)).join(", "),
+      });
+    case "recovers":
+      return key(event.success ? "recoversEnds" : "recoversStays", {
+        actor: names.combatant(event.actorId),
+        condition: names.condition(event.condition),
+        rolls: event.rolls.join(" + "),
+        total: event.total,
+        at: event.at,
+      });
+    case "steppedBack":
+      return key("steppedBack", { actor: names.combatant(event.actorId), from: names.combatant(event.from) });
+    case "groupActs":
+      return key("groupActs", { actor: names.combatant(event.actorId), count: event.others });
+    case "actionCheck":
+      return key(event.success ? "actionCheck" : "actionCheckFailed", {
+        actor: names.combatant(event.actorId),
+        check: event.check,
+        label: event.label,
+        successes: event.successes,
+      });
+    case "severalHits":
+      return key("severalHits", {
+        actor: names.combatant(event.actorId),
+        target: names.combatant(event.targetId),
+        hits: event.hits,
       });
     case "symbol-spend": {
       const symbol = names.symbol?.(event.symbol) ?? event.symbol;

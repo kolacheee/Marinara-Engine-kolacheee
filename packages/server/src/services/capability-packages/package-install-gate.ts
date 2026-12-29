@@ -77,6 +77,37 @@ const COMBAT_KEYS_918: ReadonlySet<string> = new Set([
   "withdrawal",
 ]);
 
+const COMBAT_KEYS_919: ReadonlySet<string> = new Set([
+  "aims",
+  "armorDivisor",
+  "attackSuccesses",
+  "byDistance",
+  "creaturePools",
+  "criticalBy",
+  "criticalHits",
+  "criticalMisses",
+  "dieTargets",
+  "extraTurnsPlain",
+  "felledBy",
+  "fells",
+  "hurtsUnarmed",
+  "injuryPlus",
+  "intoMelee",
+  "notAgainst",
+  "notWith",
+  "perFight",
+  "rangeTargets",
+  "retreat",
+  "sees",
+  "spared",
+  "spendsDefense",
+  "stepShare",
+  "stops",
+  "upgradesPast",
+  "whenDown",
+  "worse",
+]);
+
 /** Whether one of these keys is written anywhere inside a value (1.918). */
 function namesKeyWithin(value: unknown, keys: ReadonlySet<string>): boolean {
   if (Array.isArray(value)) return value.some((one) => namesKeyWithin(one, keys));
@@ -9232,6 +9263,16 @@ function capabilityPackageInstallIssueFor(
   }
   const combat908 = plainRecord(plainRecord(ruleset)?.combat);
   const steps915 = plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.builder)?.steps;
+  const economy919 = plainRecord(combat908?.economy);
+  if (
+    !declaresApi(919) &&
+    (namesKeyWithin(combat908, COMBAT_KEYS_919) ||
+      combat908?.wounded !== undefined ||
+      combat908?.surprise === "none" ||
+      economy919?.step !== undefined ||
+      economy919?.standing !== undefined)
+  )
+    return "A ruleset with the closer wound, pool and range rules of combat (such as combat.wounded, combat.felledBy, combat.economy.step or combat.ranged.byDistance) requires schemaVersion 2 and capabilityApi 1.919 or newer";
   if (!declaresApi(918) && namesKeyWithin(combat908, COMBAT_KEYS_918))
     return "A ruleset with the closer turn rules of combat (such as combat.withdrawal, combat.surprise, combat.initiative.delays or a condition's flatCheck) requires schemaVersion 2 and capabilityApi 1.918 or newer";
   if (

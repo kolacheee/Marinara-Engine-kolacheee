@@ -137,7 +137,14 @@ export function rulesetMenuGroups(options: DirectedRulesetOption[] | undefined):
     // of them (Command, whose plain cast is one of its ways). One Magic Circle, not twelve.
     const found = (options ?? []).filter((option) => {
       // One that helps a friend (steadying the dying) is no contest to whoever looks for it: it stands with Help.
-      const under = option.kind === "contest" && option.targets?.side === "ally" ? "standard" : option.kind;
+      // What a spell called up is sent somewhere from where it strikes, not from among one's own steps: out of its
+      // reach it seemed to have nothing to do (Sonnet D&D fight, 2026-12-29).
+      const under =
+        option.kind === "contest" && option.targets?.side === "ally"
+          ? "standard"
+          : option.id.startsWith(RULESET_SUMMON_MOVE_OPTION_PREFIX)
+            ? "attack"
+            : option.kind;
       if (under !== kind) return false;
       if (!option.variantOf) return true;
       if (offered.has(option.variantOf) || standsFor.has(option.variantOf)) return false;
@@ -561,6 +568,8 @@ export function rulesetUnaimableKey(option: DirectedRulesetOption): string {
   if (option.blocked === "no-cover") return "game.combat.ruleset.menu.noCover";
   if (option.blocked) return "game.combat.ruleset.menu.noFreeHand";
   if (option.afterWalk) return "game.combat.ruleset.menu.movedAlready";
+  if (option.afterGroup) return "game.combat.ruleset.menu.groupActed";
+  if (option.afterStep) return "game.combat.ruleset.menu.walkedTooFar";
   if (option.futile) return "game.combat.ruleset.menu.fullHealth";
   return option.besideOnly ? "game.combat.ruleset.menu.noFoeBeside" : "game.combat.ruleset.menu.nobodyToAim";
 }

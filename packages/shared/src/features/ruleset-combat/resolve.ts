@@ -218,6 +218,7 @@ import {
   rulesetConditionPoints,
   rulesetHeldEntries,
   rulesetRestacked,
+  rulesetStepWithAction,
 } from "./encounter.js";
 import {
   rulesetAreaCells,
@@ -271,6 +272,9 @@ import {
   rulesetMarkHexes,
 } from "./grid.js";
 import {
+  rulesetActionCheckDice,
+  rulesetGroupOf,
+  rulesetOwnUpgrades,
   rulesetAttackModifierReaches,
   rulesetTargetMoment,
   RULESET_READY_OPTION_PREFIX,
@@ -366,6 +370,8 @@ import {
   rulesetAttackTarget,
   rulesetLaterTurn,
   rulesetUnderDefense,
+  rulesetSkillMost,
+  limbMost,
   rulesetIsPlaceless,
   rulesetPlacedAsReadied,
   rulesetPlacedFrom,
@@ -517,10 +523,15 @@ import {
   rulesetTrackValue,
   writeRulesetDeath,
 } from "./dying-value.js";
+import { rulesetPastArmor, rulesetUnderCritical, rulesetUnderMishap } from "./under.js";
 
 /** Everything one step of the fight needs: the rules, the state it is changing, its dice and the
  *  events it has produced so far. */
 interface RulesetCombatContext {
+  /** How many shots of the attack being made hit (1.919), where it is more than one. */
+  severalHits?: number;
+  /** How many more times the hit being made strikes (1.919), bought with its symbols. */
+  strikesMore?: number;
   /** The place in its maker's turn the attack being resolved takes (1.856), from 1. Absent for an attack
    *  that takes none, which gives up nothing. Set where the attack is counted, carried with it when it
    *  is held, and read by its roll. */
@@ -1150,6 +1161,8 @@ function criticalExtra(
 }
 
 interface RulesetDamageInput {
+  /** What the way it was aimed, the weapon and a critical hit do to the armor and past it (1.919). */
+  past?: { aim?: RulesetCombatAction["aim"]; armorDivisor?: number; armorTimes?: number };
   sourceId?: string;
   label?: string;
   damageType?: string;
@@ -1248,11 +1261,15 @@ function applyDamage(
     // its kind, never below 1 once anything got through.
     const armorRule = ctx.combat.attackRoll?.under ? ctx.combat.attackRoll.armor : undefined;
     if (armorRule && type && !input.unblockable) {
-      const value = Math.max(0, target.soak?.all ?? 0);
-      const through = Math.max(0, dealt - value);
-      const times = ctx.combat.attackRoll?.wounds?.[type] ?? 1;
-      dealt = through > 0 ? Math.max(1, Math.floor(through * times)) : 0;
+      // Never less than 1 before armor (1.919).
+      if (dealt < 1 && input.rolls.length && ctx.combat.attackRoll?.least?.includes(type)) dealt = 1;
+      const past = rulesetPastArmor(ctx.combat, target, type, dealt, input.past);
+      const { value, through, times } = past;
+      dealt = past.dealt;
       armored = { value, through, ...(times !== 1 ? { times } : {}) };
+      // A limb loses no more than what cripples it (1.919).
+      const limb = input.past?.aim?.limb;
+      if (limb) dealt = Math.min(dealt, limbMost(limb.over, before.max));
     }
     const resistant =
       !input.ignoresResistance &&
@@ -4338,10 +4355,10 @@ function spendSymbols(
   hit: boolean,
   /** What a side that chose for itself (1.382) chose. The Engine picks for a side not here. */
   chosen: NonNullable<RulesetHeldAttack["roll"]["spends"]> = {},
-  criticalCost?: number,
-): { damage: number; critical: boolean } {
-  const combat = rulesetCombatForBlow(ctx.combat, criticalCost);
-  const out = { damage: 0, critical: false };
+  blow: Pick<RulesetCombatAction, "criticalCost" | "buys"> = {},
+): { damage: number; critical: number; strikes: number } {
+  const combat = rulesetCombatForBlow(ctx.combat, blow.criticalCost, blow.buys);
+  const out = { damage: 0, critical: 0, strikes: 0 };
   const whom = (on: "attacker" | "target" | "attacker-ally" | "target-ally") =>
     rulesetSymbolSpendHolder(ctx.state, actor, target, on);
   const apply = (picks: RulesetSymbolSpendPick[], chooser: RulesetCombatant) => {
@@ -4364,7 +4381,15 @@ function spendSymbols(
         ...(spend.critical ? { critical: true as const } : {}),
       });
       if (spend.damage) out.damage += spend.damage * times;
-      if (spend.critical) out.critical = true;
+      if (spend.critical) out.critical += times;
+      if (spend.strikes) out.strikes += times;
+      if (spend.gives) {
+        const { budget, count, limit } = spend.gives;
+        const left = (chooser.budgets[budget] ?? 0) + count * times;
+        chooser.budgets[budget] = left;
+        if (limit) countRulesetSpend(chooser, [{ pool: limit, amount: times }]);
+        ctx.events.push({ type: "gives", actorId: chooser.id, optionId: spend.id, label: spend.label, budget, left });
+      }
       for (const [rule, key] of [
         [spend.boost, "boost"],
         [spend.setback, "setback"],
@@ -4420,7 +4445,34 @@ function movePool(
   sourceId: string,
   on: string,
 ): void {
-  if (!target.sheet || by === 0) return;
+  if (by === 0) return;
+  if (!target.sheet) {
+    // Somebody without a sheet (1.919): out of the pool their block gives them, or else out of their health.
+    if (!ctx.combat.symbols?.creaturePools?.includes(pool)) return;
+    const own = target.pools?.[pool];
+    const harm = (amount: number) =>
+      applyDamage(ctx, target, {
+        sourceId,
+        label: on,
+        rolls: [],
+        flat: amount,
+        amount,
+        ignoresResistance: true as const,
+      });
+    if (!own) {
+      if (by < 0) harm(-by);
+      return;
+    }
+    const value = Math.max(0, Math.min(own.max, own.value + by));
+    const amount = Math.abs(value - own.value);
+    if (amount === 0) return;
+    own.value = value;
+    if (by > 0) return;
+    const label = ctx.definition.sheet.live.pools.find((one) => one.id === pool)?.label ?? pool;
+    ctx.events.push({ type: "spend", actorId: target.id, pool, label, amount, on, lost: true });
+    if (value === 0) harm(healthOf(ctx, target).value);
+    return;
+  }
   if (by > 0) {
     restorePool(ctx, target, pool, { sourceId, rolls: [], flat: by, amount: by });
     return;
@@ -4435,13 +4487,30 @@ function movePool(
 
 /** Thrown on the ruleset's table of injuries (1.885), for a critical hit or for being dropped: the dice, and more for
  *  every injury they already have. */
-function injure(ctx: RulesetCombatContext, target: RulesetCombatant, sourceId: string): void {
+function injure(
+  ctx: RulesetCombatContext,
+  target: RulesetCombatant,
+  sourceId: string,
+  /** What the blow adds (1.919), and how many times over it was made critical. */
+  blow: { plus?: number; criticals?: number } = {},
+): void {
   const table = ctx.combat.injuries;
   const dice = table ? parseRulesetCombatDice(table.dice) : null;
   if (!table || !dice || target.object || target.defeated) return;
+  // Too slight to be thrown for (1.919): a critical hit is the end of it.
+  if (blow.criticals && !target.sheet && target.block?.tier && table.fells?.includes(target.block.tier)) {
+    slay(ctx, target, sourceId, table.label);
+    return;
+  }
+  const maker = blow.criticals ? rulesetCombatant(ctx.state, sourceId) : undefined;
+  const more =
+    (blow.plus ?? 0) +
+    Math.max(0, (blow.criticals ?? 1) - 1) * (table.again ?? 0) +
+    (table.worse && maker ? (rulesetHolderValue(ctx.definition, maker, table.worse) ?? 0) : 0) -
+    (table.spared ? (rulesetHolderValue(ctx.definition, target, table.spared) ?? 0) : 0);
   const held = target.sheet && table.track ? trackValue(ctx, target, table.track) : (target.injured ?? 0);
   const rolls = rollRulesetDice(ctx.roll, dice.count, dice.sides);
-  const bonus = dice.flat + held * table.perHeld;
+  const bonus = dice.flat + held * table.perHeld + more;
   const total = sumOf(rolls) + bonus;
   const result = table.results.find((one) => one.upTo === undefined || total <= one.upTo)!;
   ctx.events.push({
@@ -4488,7 +4557,7 @@ function spendAsked(
   symbols: Readonly<Record<string, number>>,
   hit: boolean,
   chosen: NonNullable<RulesetHeldAttack["roll"]["spends"]>,
-  criticalCost?: number,
+  blow: Pick<RulesetCombatAction, "criticalCost" | "buys"> = {},
 ): "attacker" | "target" | undefined {
   const asking = ctx.state.askSpends;
   if (!asking?.length || (ctx.state.window && !ctx.nestHit) || hasFallingAnswer(ctx)) return undefined;
@@ -4503,7 +4572,8 @@ function spendAsked(
       critical: false,
       natural: false,
       symbols: { ...symbols },
-      ...(criticalCost ? { criticalCost } : {}),
+      ...(blow.criticalCost ? { criticalCost: blow.criticalCost } : {}),
+      ...(blow.buys ? { buys: blow.buys } : {}),
       spends: chosen,
     },
     mine: [],
@@ -5471,7 +5541,8 @@ function applyConditionId(
             ...(applies.endsWhenHolder.attacks ? { attacks: true as const } : {}),
             ...(applies.endsWhenHolder.casts ? { casts: [...applies.endsWhenHolder.casts] } : {}),
             ...(applies.endsWhenHolder.castsAtFoes ? { castsAtFoes: true as const } : {}),
-            ...(applies.endsWhenHolder.moves ? { moves: true as const } : {}),
+            ...(applies.endsWhenHolder.moves ? { moves: applies.endsWhenHolder.moves } : {}),
+            ...(applies.endsWhenHolder.defends ? { defends: true as const } : {}),
             ...(applies.endsWhenHolder.acts ? { acts: true as const } : {}),
             ...(applies.endsWhenHolder.uses ? { uses: [...applies.endsWhenHolder.uses] } : {}),
             ...(applies.endsWhenHolder.downed ? { downed: true as const } : {}),
@@ -5514,8 +5585,15 @@ function applyConditionId(
     const dice = parseRulesetCombatDice(rule.duplicates.dice);
     if (dice) putOn.duplicatesLeft = Math.max(1, Math.min(rule.duplicates.count, rollAmount(ctx, dice).total));
   }
+  // On top of what is held (1.919): one number for the two.
+  const adding = rule?.value?.adds ? target.tracked.find((one) => one.condition === condition) : undefined;
+  if (adding)
+    putOn.points = rulesetPointsHeld(
+      rule!.value!,
+      rulesetPointsHeld(rule!.value!, adding.points) + rulesetPointsHeld(rule!.value!, putOn.points),
+    );
   // With a number (1.860), one that neither raises what is held nor may outlast it changes nothing.
-  const entries = rule?.value && stackEntry(ctx, rule, target, putOn);
+  const entries = rule?.value && (adding ? [putOn] : stackEntry(ctx, rule, target, putOn));
   if (entries && !entries.includes(putOn)) {
     const holds = rulesetConditionPoints(ctx.definition, target, condition);
     ctx.events.push({
@@ -5536,6 +5614,12 @@ function applyConditionId(
         if (entry.condition === condition && entry.source === extra.sourceId) endEntry(ctx, other, entry, "moved");
       }
     }
+  }
+  // Part of their full movement goes with an action from here on (1.919), and no more of it.
+  if (rule?.stepShare && target.movementLeft !== undefined && rulesetOnOwnTurn(ctx.state, target)) {
+    const most = rulesetStepWithAction(ctx.combat, target, new Set([condition]));
+    if (most !== undefined)
+      target.movementLeft = Math.min(target.movementLeft, Math.max(0, most - (target.flags.walkedCells ?? 0)));
   }
   // Put on again while it holds, one that stacks counts one more (1.189), up to its most.
   const before = target.tracked.find((entry) => entry.condition === condition);
@@ -6136,17 +6220,176 @@ function switchOff(ctx: RulesetCombatContext, holder: RulesetCombatant, index: n
   ctx.events.push({ type: "letFall", actorId: holder.id, condition: held.item.toggle.label, labels: [name] });
 }
 
+type RulesetCriticalResult = NonNullable<NonNullable<RulesetCombat["attackRoll"]>["criticalHits"]>["results"][number];
+
+/** What a critical hit or a critical miss comes to on the ruleset's table (1.919): thrown, said, and what it puts on
+ *  `on` or makes them drop. */
+function criticalTable(
+  ctx: RulesetCombatContext,
+  how: "hit" | "miss",
+  actor: RulesetCombatant,
+  target: RulesetCombatant,
+): RulesetCriticalResult | undefined {
+  const attack = ctx.combat.attackRoll;
+  const table = how === "hit" ? attack?.criticalHits : attack?.criticalMisses;
+  const dice = table ? parseRulesetCombatDice(table.dice) : null;
+  if (!table || !dice) return undefined;
+  const rolls = rollRulesetDice(ctx.roll, dice.count, dice.sides);
+  const total = sumOf(rolls) + dice.flat;
+  const results: readonly RulesetCriticalResult[] = table.results;
+  const result = results.find((one) => one.upTo === undefined || total <= one.upTo)!;
+  ctx.events.push({
+    type: "criticalTable",
+    on: how,
+    actorId: actor.id,
+    targetId: target.id,
+    table: table.label,
+    rolls,
+    total,
+    label: result.label,
+    ...(result.text ? { text: result.text } : {}),
+  });
+  return result;
+}
+
+/** What a result of those tables does to whom it befalls (1.919). */
+function befall(
+  ctx: RulesetCombatContext,
+  one: RulesetCombatant,
+  result: RulesetCriticalResult,
+  sourceId: string,
+): void {
+  if (one.defeated || one.object) return;
+  if (result.condition)
+    applyConditionId(
+      ctx,
+      one,
+      result.condition,
+      { condition: result.condition, duration: result.rounds ? { rounds: result.rounds } : "instant" },
+      { sourceId },
+    );
+  if (result.drops) letFall(ctx, one, result.condition ?? "", result.drops, result.label);
+}
+
+/** What a hit does beside the health it takes (1.919): shock by the points lost, and a roll to stay up where the hit
+ *  was a major wound, or left a limb useless. */
+function woundedBy(
+  ctx: RulesetCombatContext,
+  target: RulesetCombatant,
+  sourceId: string,
+  lost: number,
+  greatest: number,
+  how: { aim?: RulesetCombatAction["aim"]; major?: true },
+): void {
+  const rule = ctx.combat.wounded;
+  if (lost <= 0 || target.defeated || target.object || target.down) return;
+  const max = healthOf(ctx, target).max;
+  const limb = how.aim?.limb;
+  const crippled = !!limb && greatest > max * limb.over;
+  if (crippled)
+    applyConditionId(ctx, target, limb!.condition, { condition: limb!.condition, duration: "instant" }, { sourceId });
+  const shock = rule?.shock;
+  if (shock && !(shock.unless && (rulesetHolderValue(ctx.definition, target, shock.unless) ?? 0) > 0)) {
+    const each = shock.per && max >= shock.per * 2 ? Math.floor(max / shock.per) : 1;
+    const points = Math.floor(lost / each);
+    if (points > 0)
+      applyConditionId(
+        ctx,
+        target,
+        shock.condition,
+        { condition: shock.condition, value: { const: points }, duration: { rounds: 1 } },
+        { sourceId },
+      );
+  }
+  const major = rule?.major;
+  if (!major || !(how.major || crippled || greatest > max * major.over)) return;
+  const thrown = underCheck(ctx, target, major.check, major.bonus, how.aim?.major ?? 0);
+  if (!thrown) return;
+  const badly = !thrown.made && major.badly && thrown.total - thrown.at >= major.badly.by;
+  const conditions = thrown.made ? [] : badly ? [major.badly!.condition] : major.failed;
+  ctx.events.push({
+    type: "majorWound",
+    targetId: target.id,
+    rolls: thrown.rolls,
+    total: thrown.total,
+    at: thrown.at,
+    held: thrown.made,
+    conditions: [...conditions],
+  });
+  for (const condition of conditions)
+    if (!target.defeated) applyConditionId(ctx, target, condition, { condition, duration: "instant" }, { sourceId });
+}
+
+/** A roll of the attack dice at or under a number of somebody's own (1.919): a sheet's, or a creature's ability. */
+function underCheck(
+  ctx: RulesetCombatContext,
+  who: RulesetCombatant,
+  check: RulesetValueRef,
+  bonus?: RulesetValueRef,
+  more = 0,
+): { rolls: number[]; total: number; at: number; made: boolean } | undefined {
+  const attack = ctx.combat.attackRoll;
+  const read = (ref: RulesetValueRef) =>
+    !who.sheet && typeof ref === "object" && "abilityScore" in ref && typeof ref.abilityScore === "string"
+      ? who.block?.abilities?.[ref.abilityScore]
+      : rulesetHolderValue(ctx.definition, who, ref);
+  const own = read(check);
+  if (!attack?.under || own === undefined) return undefined;
+  const at = own + ((bonus && read(bonus)) || 0) + more;
+  const rolls = throwOwnDice(ctx, who, "saves", attack.dice.count, attack.dice.sides);
+  const total = sumOf(rolls);
+  return { rolls, total, at, made: total <= attack.under.critical || (total < attack.under.fumble && total <= at) };
+}
+
+/** A roll at or under a number that shakes off a condition (1.919). */
+function recoversFrom(
+  ctx: RulesetCombatContext,
+  holder: RulesetCombatant,
+  entry: RulesetTrackedCondition,
+  at: "turn-start" | "turn-end",
+): boolean {
+  const rule = ctx.combat.conditions?.find((one) => one.condition === entry.condition)?.recovers;
+  if (!rule || rule.at !== at || holder.object || holder.down) return false;
+  const thrown = underCheck(ctx, holder, rule.check, rule.bonus);
+  if (!thrown) return false;
+  const { made: success, ...roll } = thrown;
+  ctx.events.push({ type: "recovers", actorId: holder.id, condition: entry.condition, ...roll, success });
+  if (success) removeCondition(ctx, holder, entry.condition, "save");
+  return success;
+}
+
+/** Steps back out of a blow (1.919), into the cell straight away from it; false where there is none free. */
+function stepBack(ctx: RulesetCombatContext, target: RulesetCombatant, from: RulesetCombatant): boolean {
+  const path = rulesetPushPath(ctx.state, from.id, target.id, 1);
+  const to = path[0];
+  const at = rulesetPositionOf(target);
+  const grid = ctx.state.board?.grid;
+  if (!to || !at || !grid || Math.abs(elevationAt(grid, at.x, at.y) - elevationAt(grid, to.x, to.y)) > 1) return false;
+  target.x = to.x;
+  target.y = to.y;
+  target.flags.retreated = true;
+  return true;
+}
+
 /** What a condition makes its holder let fall (1.266): it lies where they stand. */
 function letFall(
   ctx: RulesetCombatContext,
   holder: RulesetCombatant,
   condition: string,
-  drops: RulesetBehaviorDrops,
+  drops: Pick<RulesetBehaviorDrops, "slots" | "tags">,
+  /** What made them, where it is no condition (1.919). */
+  label?: string,
 ): void {
   const things = rulesetThingsToDrop(holder, drops);
   if (!things.length) return;
   holder.dropped = [...(holder.dropped ?? []), ...things];
-  ctx.events.push({ type: "letFall", actorId: holder.id, condition, labels: things.map((thing) => thing.label) });
+  ctx.events.push({
+    type: "letFall",
+    actorId: holder.id,
+    condition,
+    ...(label ? { label } : {}),
+    labels: things.map((thing) => thing.label),
+  });
 }
 
 /** A newly gained immunity ends a condition already on its holder (Capability API 1.132). */
@@ -6291,6 +6534,22 @@ function payForChoice(ctx: RulesetCombatContext, combatant: RulesetCombatant, bu
   const economy = ctx.combat.economy;
   if (economy.movementFirst && budget === economy.budgets[0]!.id && rulesetOnOwnTurn(ctx.state, combatant))
     endWalk(combatant);
+  // Only a step goes with the action (1.919), what was walked before it counted.
+  if (economy.step && budget === economy.budgets[0]!.id && rulesetOnOwnTurn(ctx.state, combatant)) {
+    const step = rulesetStepWithAction(
+      ctx.combat,
+      combatant,
+      new Set(rulesetCombatConditions(ctx.definition, combatant)),
+    );
+    if (step !== undefined && combatant.movementLeft !== undefined) {
+      const left = Math.max(0, step - (combatant.flags.walkedCells ?? 0));
+      combatant.movementLeft = Math.min(combatant.movementLeft, left);
+      const modes = combatant.modeLeft;
+      if (modes)
+        for (const mode of Object.keys(modes) as Array<keyof typeof modes>)
+          modes[mode] = Math.min(modes[mode] ?? 0, left);
+    }
+  }
   spendBudget(ctx, combatant, budget, price);
 }
 
@@ -6871,6 +7130,12 @@ function tickConditionsNow(ctx: RulesetCombatContext, actor: RulesetCombatant, a
   for (const rule of ctx.combat.conditions ?? []) {
     if (rule.value?.decreases?.at === at) trackCarried(ctx.definition, actor, rule.condition);
   }
+  // Brought into the fight on the sheet (1.919), shaken off as one put on here is.
+  for (const { condition, recovers } of ctx.combat.conditions ?? []) {
+    if (!recovers || !actor.sheet?.live.conditions?.includes(condition)) continue;
+    if (!actor.tracked.some((one) => one.condition === condition))
+      recoversFrom(ctx, actor, { condition, rounds: null }, at);
+  }
   const counted = new Set(numbered.size ? rulesetAllEntries(actor) : []);
   for (const entry of [...actor.tracked]) {
     // What it harms its holder with now (1.189), once for each time it is on, before the save that
@@ -6901,7 +7166,7 @@ function tickConditionsNow(ctx: RulesetCombatContext, actor: RulesetCombatant, a
       );
       if (savedAgainst(ctx, actor, entry, saved)) continue;
     }
-    if (flatCheckEnds(ctx, actor, entry, at)) continue;
+    if (flatCheckEnds(ctx, actor, entry, at) || recoversFrom(ctx, actor, entry, at)) continue;
     if (numbered.has(entry.condition)) continue;
     // A clock counts the holder's turns down as each one ends, or, where it says so, as each begins.
     if (entry.rounds === null || at !== (entry.clock ?? "turn-end") || ticksOnSource(ctx, actor, entry)) continue;
@@ -9803,7 +10068,8 @@ function applyChoice(
     return finish();
   }
   // Shown only to say why it can't be used after a walk (1.917).
-  if (option.afterWalk || option.blocked) return refusal(state, choice.actorId, "unknown-option", choice.optionId);
+  if (option.afterWalk || option.afterStep || option.blocked)
+    return refusal(state, choice.actorId, "unknown-option", choice.optionId);
   // Offered only with an alteration that makes it usable now (1.253).
   if (option.alterNeeded && !alters?.some((alter) => alter.id === option.alterNeeded)) {
     return refusal(state, choice.actorId, "bad-alter", choice.optionId);
@@ -10023,6 +10289,8 @@ function applyChoice(
       else delete walking.airborne;
       ctx.events.push({ type: "lift", actorId: walking.id, up: option.id === RULESET_TAKE_OFF_OPTION });
     } else resolveStand(ctx, walking, option);
+    // How far they have come in all this turn (1.919), counted once the walk is paid for.
+    if (combat.economy.step && walking.flags.walkedCells) stirs(ctx, walking, "moved");
     const ended = outcomeNow(ctx);
     if (ended !== "ongoing") pushOutcome(ctx, ended);
     return finish();
@@ -11689,7 +11957,8 @@ function throwCheck(
   if (rulesetCombatIsSymbol(ctx.combat)) {
     // Each side throws its own dice and the more net successes wins (1.382).
     const bonuses = rollBonuses(ctx, checkModifiers());
-    const thrown = throwSymbols(ctx, who, modifier, bonusTotal(bonuses), mode);
+    const upgrades = who.checkUpgrades?.[check];
+    const thrown = throwSymbols(ctx, who, modifier, bonusTotal(bonuses), mode, upgrades ? { upgrades } : {});
     return {
       check,
       rolls: thrown.rolls,
@@ -11999,7 +12268,10 @@ function resolveContest(
       removeCondition(ctx, on, entry.condition, "contest");
     }
   }
-  for (const entry of result.applies ?? []) {
+  // What it was won by (1.919), a side that failed its own roll counted as making it by 0.
+  const wonBy = Math.max(1, marginOf(attacker) - Math.max(0, marginOf(defender)));
+  for (const listed of result.applies ?? []) {
+    const entry = listed.value === "margin" ? { ...listed, value: wonBy } : listed;
     applyConditionId(ctx, target, entry.condition, contestApplies(entry), {
       sourceId: actor.id,
       ...(entry.of === "this-turn" ? { thisTurn: true as const } : {}),
@@ -12052,7 +12324,7 @@ function contestApplies(entry: RulesetContestApplies): RulesetCombatApplies {
       entry.rounds !== undefined ? { rounds: entry.rounds, ...(entry.of ? { of: "source" as const } : {}) } : "instant",
     ...(entry.endsAfter ? { endsAfter: entry.endsAfter } : {}),
     ...(entry.endsAway ? { endsAway: { ...entry.endsAway } } : {}),
-    ...(entry.value !== undefined ? { value: entry.value } : {}),
+    ...(typeof entry.value === "number" ? { value: entry.value } : {}),
   };
 }
 
@@ -12977,6 +13249,7 @@ function endsWithFight(definition: RulesetDefinition, entry: RulesetTrackedCondi
   return (
     entry.rounds !== null ||
     !!rule?.flatEnds ||
+    !!rule?.recovers ||
     !!entry.endsAfter ||
     !!entry.endsWhenHolder ||
     !!entry.concentration ||
@@ -17087,16 +17360,20 @@ function lightRuleAtRoundEnd(ctx: RulesetCombatContext): void {
  * asked as every step ends, and on every cell of a walk.
  */
 function stirs(ctx: RulesetCombatContext, actor: RulesetCombatant, how: "moved" | "acted"): void {
+  const perCell = ctx.combat.distance?.perCell;
+  // Only once they walked farther than it bears (1.919).
+  const moved = (moves: true | { over: number } | undefined) =>
+    typeof moves === "object" ? !!perCell && (actor.flags.walkedCells ?? 0) * perCell > moves.over : !!moves;
   // What moving, or doing anything at all, takes off them (1.303): One with Shadows.
   for (const entry of rulesetAllEntries(actor).filter((one) =>
-    how === "moved" ? one.endsWhenHolder?.moves : one.endsWhenHolder?.acts,
+    how === "moved" ? moved(one.endsWhenHolder?.moves) : one.endsWhenHolder?.acts,
   )) {
     if (stillOn(actor, entry)) endEntry(ctx, actor, entry, "spent");
   }
   // And what its rule says moving or acting ends, however it was put on (1.311): camouflage.
   for (const condition of rulesetCombatConditions(ctx.definition, actor)) {
     const ends = ctx.combat.conditions?.find((rule) => rule.condition === condition)?.endsWhenHolder;
-    if (how === "moved" ? ends?.moves : ends?.acts) removeCondition(ctx, actor, condition, "spent");
+    if (how === "moved" ? moved(ends?.moves) : ends?.acts) removeCondition(ctx, actor, condition, "spent");
   }
   const hiding = actor.hiding;
   if (!hiding) return;
@@ -19336,6 +19613,45 @@ function reflectsAction(
 }
 
 /** The action as it is resolved, its maker and it known to whatever it sets off (1.545). */
+/** The check an action asks of its user first (1.919): the action as its result makes it, more healed or a higher
+ *  number, or none where it failed. */
+function actionCheck(
+  ctx: RulesetCombatContext,
+  actor: RulesetCombatant,
+  action: RulesetCombatAction,
+  targets: RulesetCombatant[],
+): RulesetCombatAction | null {
+  const rule = action.needsCheck!;
+  if (!rulesetCombatIsSymbol(ctx.combat)) return action;
+  const input = rulesetActionCheckDice(ctx.definition, ctx.combat, ctx.state, actor, action, targets[0]);
+  delete actor.symbolDice;
+  const thrown = { ...throwRulesetSymbolPool(ctx.definition, ctx.roll, input), penalty: 0 };
+  const success = thrown.successes >= rulesetSymbolNeeded(ctx.definition);
+  ctx.events.push({
+    type: "actionCheck",
+    actorId: actor.id,
+    optionId: action.id,
+    label: action.label,
+    check: ctx.combat.checks?.find((one) => one.id === rule.check)?.label ?? rule.check,
+    success,
+    successes: thrown.successes,
+    pool: symbolRecord(thrown),
+  });
+  if (rule.restore && targets[0] && !targets[0].defeated) {
+    const points = thrown.symbols[rule.restore.symbol] ?? 0;
+    if (points > 0) movePool(ctx, targets[0], rule.restore.pool, points, actor.id, action.label);
+  }
+  if (!success) return null;
+  const value = rule.value ? 1 + Math.floor((thrown.successes - 1) / rule.value.every) : undefined;
+  return {
+    ...action,
+    ...(action.heal && rule.perSuccess
+      ? { heal: { ...action.heal, flat: action.heal.flat + thrown.successes * rule.perSuccess } }
+      : {}),
+    ...(value !== undefined && action.applies ? { applies: action.applies.map((one) => ({ ...one, value })) } : {}),
+  };
+}
+
 function resolveActionBody(
   ctx: RulesetCombatContext,
   actor: RulesetCombatant,
@@ -19358,6 +19674,10 @@ function resolveActionBody(
   ctx.attackPlace = held ? held.place : pending?.place;
   let result: RulesetHitHold | null;
   try {
+    // A check of its user's own comes first (1.919), and where it fails nothing else happens.
+    const tried = action.needsCheck && !held ? actionCheck(ctx, actor, action, targets) : action;
+    if (!tried) return null;
+    action = tried;
     result = resolveActionBodyIn(ctx, actor, action, targets, payWith, held, styleId, spend);
   } finally {
     if (before) ctx.acting = before;
@@ -19986,6 +20306,10 @@ function resolveActionBodyIn(
     let extraDice = 0;
     // Under `symbol-pool` (1.382), what the hit's successes and its maker's spends add to its harm.
     let symbolHarm = 0;
+    // How many times over they made it critical, and what the hit does, for a second one just like it (1.919).
+    let criticals = 0;
+    let sameHit: { rolls: number[]; flat: number; amount: number } | undefined;
+    delete ctx.strikesMore;
     // What lasted one attack, on either side of it: noted when the roll is made and spent once this
     // blow is over, landed or not, so it counts for the blow's damage as well as its roll.
     let used: { mine: RulesetTrackedCondition[]; theirs: RulesetTrackedCondition[] } | null = null;
@@ -20078,7 +20402,7 @@ function resolveActionBodyIn(
       critical = outcome === "critical";
       if (symbolic && roll.symbols) {
         // Held again for whoever picks their own spends and has not yet (1.382).
-        const asks = spendAsked(ctx, actor, target, roll.symbols, landed, roll.spends ?? {}, action.criticalCost);
+        const asks = spendAsked(ctx, actor, target, roll.symbols, landed, roll.spends ?? {}, action);
         if (asks) {
           return {
             ...held,
@@ -20092,9 +20416,11 @@ function resolveActionBodyIn(
             hit: landed,
           };
         }
-        const bought = spendSymbols(ctx, actor, target, roll.symbols, landed, roll.spends, action.criticalCost);
+        const bought = spendSymbols(ctx, actor, target, roll.symbols, landed, roll.spends, action);
         if (landed) symbolHarm = rulesetSymbolSuccessHarm(ctx.definition, ctx.combat, roll.total) + bought.damage;
         if (landed && bought.critical) critical = true;
+        if (landed) criticals = bought.critical;
+        if (landed) ctx.strikesMore = bought.strikes;
       }
     } else if (action.toHit !== undefined && !action.autoHit) {
       const why: RulesetAttackModeWhy = { up: [], down: [] };
@@ -20135,8 +20461,16 @@ function resolveActionBodyIn(
             action.ability,
           ).filter(({ modifier }) => rulesetAttackModifierReaches(modifier, ctx.state, actor, target, action)),
         );
+        const upgrades =
+          (action.upgrades ?? 0) + rulesetOwnUpgrades(ctx.definition, ctx.combat, ctx.state, actor, target, action);
+        // One of a group acts for all of them this round (1.919).
+        const others = rulesetGroupOf(ctx.combat, ctx.state, actor).filter((one) => one.id !== actor.id);
+        if (others.some((one) => one.groupActed !== ctx.state.round)) {
+          for (const one of others) one.groupActed = ctx.state.round;
+          ctx.events.push({ type: "groupActs", actorId: actor.id, others: others.length });
+        }
         const thrown = throwSymbols(ctx, actor, toHit, bonusTotal(bonuses), mode, {
-          ...(action.upgrades ? { upgrades: action.upgrades } : {}),
+          ...(upgrades ? { upgrades } : {}),
           ...rulesetSymbolAgainst(ctx.combat, ctx.state, actor, target, action, guarded),
         });
         const outcome = thrown.successes >= rulesetSymbolNeeded(ctx.definition) ? "hit" : "miss";
@@ -20180,6 +20514,7 @@ function resolveActionBodyIn(
               natural: false,
               symbols: { ...thrown.symbols },
               ...(action.criticalCost ? { criticalCost: action.criticalCost } : {}),
+              ...(action.buys ? { buys: action.buys } : {}),
             },
             mine: used.mine.map((entry) => entry.condition),
             hurt: [],
@@ -20191,7 +20526,7 @@ function resolveActionBodyIn(
           };
         }
         // Held for whoever picks their own spends (1.382), before anything is spent.
-        const asks = spendAsked(ctx, actor, target, thrown.symbols, landed, {}, action.criticalCost);
+        const asks = spendAsked(ctx, actor, target, thrown.symbols, landed, {}, action);
         if (asks) {
           return {
             targetId: target.id,
@@ -20205,6 +20540,7 @@ function resolveActionBodyIn(
               natural: false,
               symbols: { ...thrown.symbols },
               ...(action.criticalCost ? { criticalCost: action.criticalCost } : {}),
+              ...(action.buys ? { buys: action.buys } : {}),
               spends: { [asks]: [] },
             },
             mine: used.mine.map((entry) => entry.condition),
@@ -20218,10 +20554,12 @@ function resolveActionBodyIn(
             hit: landed,
           };
         }
-        const bought = spendSymbols(ctx, actor, target, thrown.symbols, landed, {}, action.criticalCost);
+        const bought = spendSymbols(ctx, actor, target, thrown.symbols, landed, {}, action);
         if (landed) {
           symbolHarm = rulesetSymbolSuccessHarm(ctx.definition, ctx.combat, thrown.successes) + bought.damage;
-          critical = bought.critical;
+          critical = bought.critical > 0;
+          criticals = bought.critical;
+          ctx.strikesMore = bought.strikes;
         }
       } else if (pooled) {
         // The to-hit number is the pool, what the attacker's conditions add is dice, and the
@@ -20410,7 +20748,11 @@ function resolveActionBodyIn(
           );
         }
         const moved = under ? guarded.above - guarded.cover : 0;
-        const skill = toHit + bonusTotal(bonuses) + moved;
+        const skill = Math.min(
+          toHit + bonusTotal(bonuses) + moved,
+          under ? rulesetSkillMost(ctx.definition, ctx.state, actor, target, action) : Infinity,
+        );
+        const criticalUpTo = under ? rulesetUnderCritical(ctx.combat, skill) : 0;
         const bands = ctx.combat.attackRoll!.outcomes === "resolution" ? ctx.definition.resolution.outcomes : undefined;
         // A critical range the attacker's sheet reads (1.81) widens a critical face down to it.
         const criticalFrom =
@@ -20432,7 +20774,7 @@ function resolveActionBodyIn(
           let outcome: "hit" | "miss" | "critical" = under
             ? kept >= under.fumble
               ? "miss"
-              : kept <= under.critical
+              : kept <= criticalUpTo
                 ? "critical"
                 : kept <= skill
                   ? "hit"
@@ -20504,11 +20846,33 @@ function resolveActionBodyIn(
         // its best defense for the blow and what adds to its defense, at or under.
         const defending =
           under && outcome === "hit" ? rulesetUnderDefense(ctx.definition, ctx.state, target, actor, action) : null;
+        // One roll for several shots (1.919): one more for each so many points under the skill.
+        let hits =
+          under && action.moreHits && outcome !== "miss"
+            ? Math.min(action.moreHits.most, 1 + Math.max(0, Math.floor((skill - kept) / action.moreHits.per)))
+            : 1;
+        let steppedBack = false;
         let underAnswer: { label: string; dice: number; rolls: number[]; successes: number } | undefined;
         if (defending) {
-          const against = defending.value + guarded.defense + moved;
+          let against = defending.value + guarded.defense + moved + (action.aim?.defense ?? 0);
           const rolls = throwOwnDice(ctx, target, "saves", dice.count, dice.sides);
-          const held = sumOf(rolls) < under!.fumble && (sumOf(rolls) <= under!.critical || sumOf(rolls) <= against);
+          const answers = (at: number) =>
+            sumOf(rolls) < under!.fumble && (sumOf(rolls) <= under!.critical || sumOf(rolls) <= at);
+          let held = answers(against);
+          // A step back that makes the difference (1.919).
+          if (!held && defending.retreat && answers(against + defending.retreat) && stepBack(ctx, target, actor)) {
+            against += defending.retreat;
+            held = true;
+            steppedBack = true;
+          }
+          // Several shots (1.919): one turned aside, and one more for each point it was made by.
+          if (hits > 1 && held) {
+            const turned = 1 + Math.max(0, against - sumOf(rolls));
+            if (turned < hits) {
+              hits -= turned;
+              held = false;
+            }
+          }
           underAnswer = { label: defending.label, dice: against, rolls, successes: held ? 1 : 0 };
           if (target.defends?.some((one) => one.label === defending.label && one.again))
             target.flags.defended = {
@@ -20516,6 +20880,9 @@ function resolveActionBodyIn(
               [defending.label]: (target.flags.defended?.[defending.label] ?? 0) + 1,
             };
           if (held) outcome = "miss";
+          // What defending takes off them (1.919): an aim.
+          for (const entry of rulesetAllEntries(target).filter((one) => one.endsWhenHolder?.defends))
+            if (stillOn(target, entry)) endEntry(ctx, target, entry, "spent");
         }
         ctx.events.push({
           type: "attack",
@@ -20546,6 +20913,17 @@ function resolveActionBodyIn(
             : {}),
           ...(underAnswer ? { answer: underAnswer } : {}),
         });
+        if (action.spendsDefense)
+          actor.flags.unready = [...new Set([...(actor.flags.unready ?? []), ...action.spendsDefense])];
+        if (steppedBack) ctx.events.push({ type: "steppedBack", actorId: target.id, from: actor.id });
+        if (hits > 1 && outcome !== "miss") {
+          ctx.severalHits = hits;
+          ctx.events.push({ type: "severalHits", actorId: actor.id, targetId: target.id, hits });
+        } else delete ctx.severalHits;
+        if (under && outcome === "miss" && rulesetUnderMishap(ctx.combat, skill, kept)) {
+          const mishap = criticalTable(ctx, "miss", actor, target);
+          if (mishap) befall(ctx, actor, mishap, actor.id);
+        }
         // Help is spent by the attack it was given for, landed or not.
         spendHelp(actor, target);
         // One that counts as two toward the later ones (1.918): counted once it is rolled, so it takes its own place.
@@ -20978,6 +21356,8 @@ function resolveActionBodyIn(
         target,
         {
           ...part,
+          ...(criticalResult?.times ? { amount: part.amount * criticalResult.times } : {}),
+          ...(past ? { past } : {}),
           ...(qualities ? { qualities } : {}),
           ...(action.entry ? { entry: action.entry } : {}),
           ...(ignores ? { ignoresResistance: true as const } : {}),
@@ -20989,6 +21369,7 @@ function resolveActionBodyIn(
         damageSaves,
       );
       dealt += partDealt;
+      greatestHit = Math.max(greatestHit, partDealt);
       if (part.savedBadly && partDealt > 0) hurtBadly = true;
       if (saps) sappedDealt += partDealt;
       if (part.drains) drained += partDealt;
@@ -21010,6 +21391,18 @@ function resolveActionBodyIn(
     // Keep the old path unchanged unless this hit actually has damage modifiers. A modified blow
     // collects its amounts so additions happen once and times changes the whole hit before hide.
     const land = (part: RulesetDamageInput) => (modifiers.length ? parts.push(part) : landNow(part));
+    // What a critical hit does beside getting past every defense (1.919).
+    const criticalResult =
+      critical && ctx.combat.attackRoll?.under && action.damage ? criticalTable(ctx, "hit", actor, target) : undefined;
+    const past =
+      ctx.combat.attackRoll?.under && (action.aim || action.armorDivisor || criticalResult?.armorTimes !== undefined)
+        ? {
+            ...(action.aim ? { aim: action.aim } : {}),
+            ...(action.armorDivisor ? { armorDivisor: action.armorDivisor } : {}),
+            ...(criticalResult?.armorTimes !== undefined ? { armorTimes: criticalResult.armorTimes } : {}),
+          }
+        : undefined;
+    let greatestHit = 0;
     // Whether it was hurt as the blow came (1.393), before any of the blow lands: Colossus Slayer.
     const hurtBefore = rulesetCombatHurt(ctx.definition, ctx.combat, target);
     // Whether they were down already (1.677), so a blow that drops them is told from one that lands
@@ -21118,7 +21511,7 @@ function resolveActionBodyIn(
       // At its most against what it names (1.185): Blight on a plant. Another amount instead against
       // what it names (1.629): a Horn of Blasting's 10d6 to glass.
       const rolled =
-        action.maxAgainst && rulesetTargetIs(ctx.definition, target, action.maxAgainst)
+        criticalResult?.greatest || (action.maxAgainst && rulesetTargetIs(ctx.definition, target, action.maxAgainst))
           ? maxAmount(
               action.amountAgainst && rulesetTargetIs(ctx.definition, target, action.amountAgainst.is)
                 ? action.amountAgainst.amount
@@ -21142,6 +21535,7 @@ function resolveActionBodyIn(
       const thrown = Math.max(0, rolled.total + sumOf(bonus.rolls) + bonus.flat + symbolHarm - soaked);
       // Never less than the weapon's floor.
       const total = Math.max(thrown, action.damage.floor ?? 0);
+      if (ctx.strikesMore) sameHit = { rolls: [], flat: total, amount: total };
       land({
         sourceId: actor.id,
         label: action.label,
@@ -21447,6 +21841,35 @@ function resolveActionBodyIn(
         });
       }
     }
+    // What its symbols bought another hit with (1.919).
+    for (let n = 0; sameHit && n < (ctx.strikesMore ?? 0) && !target.defeated && healthOf(ctx, target).value > 0; n++) {
+      dealt += applyDamage(ctx, target, {
+        sourceId: actor.id,
+        label: action.label,
+        ...(action.damage?.type ? { damageType: action.damage.type } : {}),
+        ...(action.damage?.qualities ? { qualities: action.damage.qualities } : {}),
+        ...sameHit,
+      });
+    }
+    delete ctx.strikesMore;
+    // The rest of the shots that hit with it (1.919), each through the armor on its own.
+    const more = action.moreHits && action.damage && action.toHit !== undefined ? (ctx.severalHits ?? 1) - 1 : 0;
+    delete ctx.severalHits;
+    for (let n = 0; n < more && !target.defeated && healthOf(ctx, target).value > 0; n++) {
+      const thrown = rollAmount(ctx, action.damage!, undefined, action.damage!.reroll);
+      const one = applyDamage(ctx, target, {
+        sourceId: actor.id,
+        label: action.label,
+        ...(action.damage!.type ? { damageType: action.damage!.type } : {}),
+        ...(action.damage!.qualities ? { qualities: action.damage!.qualities } : {}),
+        rolls: thrown.rolls,
+        flat: thrown.flat,
+        amount: thrown.total,
+        ...(past ? { past } : {}),
+      });
+      dealt += one;
+      greatestHit = Math.max(greatestHit, one);
+    }
     const pastRescue = ctx.pastRescue;
     if (dealt > 0 && rulesetDyingValue(ctx.definition)?.rescue)
       ctx.pastRescue = (candidate) =>
@@ -21455,12 +21878,22 @@ function resolveActionBodyIn(
     if (before) afterBlow(ctx, target, dealt, critical, hurtBadly);
     if (pastRescue !== undefined) ctx.pastRescue = pastRescue;
     else delete ctx.pastRescue;
+    if (criticalResult && !target.down) befall(ctx, target, criticalResult, actor.id);
+    if ((ctx.combat.wounded || action.aim?.limb) && action.damage)
+      woundedBy(ctx, target, actor.id, dealt, greatestHit, {
+        ...(action.aim ? { aim: action.aim } : {}),
+        ...(criticalResult?.major && dealt > 0 ? { major: true as const } : {}),
+      });
     // Dust at 0 (1.787): whoever its damage leaves at 0 dies outright, never dying. One that hung on
     // at 1 is not down; a thing is broken as it was.
     if (action.fellsKill && dealt > 0 && target.down && !target.defeated && !target.object)
       slay(ctx, target, actor.id, action.label);
     if (ctx.combat.injuries && dealt > 0) {
-      if (critical) injure(ctx, target, actor.id);
+      if (critical)
+        injure(ctx, target, actor.id, {
+          criticals: Math.max(1, criticals),
+          ...(action.injuryPlus ? { plus: action.injuryPlus } : {}),
+        });
       if (ctx.combat.injuries.onDown && !downBefore && target.down) injure(ctx, target, actor.id);
     }
     // Dropped by this blow (1.677): a giant spider's poison leaves them stable, poisoned and paralyzed.
@@ -23111,7 +23544,15 @@ function rethrowInitiative(definition: RulesetDefinition, combat: RulesetCombat,
     if (combatant.defeated) continue;
     const now = rulesetInitiativeModifierNow(definition, combat, combatant);
     const thrown = combat.initiative.pool
-      ? rulesetPoolInitiative(definition, combat, ctx.roll, now)
+      ? rulesetPoolInitiative(
+          definition,
+          combat,
+          ctx.roll,
+          now,
+          combat.initiative.upgrades
+            ? rulesetHolderValue(definition, combatant, combat.initiative.upgrades)
+            : undefined,
+        )
       : (() => {
           const faces = throwInitiativeDice(combat, ctx.roll);
           return { roll: faces, modifier: now, total: sumOf(faces) + now };

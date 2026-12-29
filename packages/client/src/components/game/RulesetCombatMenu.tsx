@@ -33,7 +33,11 @@ import {
   RULESET_PASS_OPTION,
   rulesetItemSlotPayment,
 } from "@marinara-engine/shared";
-import { RULESET_ABORT_OPTION, RULESET_SLOT_OPTION_PREFIX } from "@marinara-engine/shared";
+import {
+  RULESET_ABORT_OPTION,
+  RULESET_SLOT_OPTION_PREFIX,
+  RULESET_SUMMON_MOVE_OPTION_PREFIX,
+} from "@marinara-engine/shared";
 import type { Combatant, DirectedRulesetOption, DirectedRulesetView } from "@marinara-engine/shared";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { ArtIcon } from "./ArtIcon";
@@ -197,6 +201,7 @@ const WINDOW_PROMPTS = {
 const TOUCH_PROMPTS = new Set([
   "game.combat.ruleset.board.aimPrompt",
   "game.combat.ruleset.board.movePrompt",
+  "game.combat.ruleset.board.summonMovePrompt",
   "game.combat.ruleset.board.teleportLeavePrompt",
   "game.combat.ruleset.board.teleportPrompt",
 ]);
@@ -1211,7 +1216,9 @@ export function RulesetCombatMenu({
       const carries = step.stage === "aim" ? (option.teleport?.carries ?? option.designates) : undefined;
       const prompt =
         step.stage === "move"
-          ? "game.combat.ruleset.board.movePrompt"
+          ? option.id.startsWith(RULESET_SUMMON_MOVE_OPTION_PREFIX)
+            ? "game.combat.ruleset.board.summonMovePrompt"
+            : "game.combat.ruleset.board.movePrompt"
           : option.teleport
             ? option.teleport.cells.length === 0
               ? "game.combat.ruleset.board.teleportLeavePrompt"

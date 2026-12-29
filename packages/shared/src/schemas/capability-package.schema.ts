@@ -1961,7 +1961,12 @@ const capabilityPackageManifestBaseSchema = z
 //        `opportunity.also` and `standardEffects`; on contests `freeSlot`; on conditions `alwaysHit`, `fatal`,
 //        `flatCheck`, `seesPast`, `raisesCover`, `catchesUnready`, `attacksCountTwice` and `wearsItem`. Catalog
 //        entries: pools counted in levels, areas that start at a point, saves thrown together, `notInMelee`.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 918 } as const);
+// 1.919: pools, wounds and symbols closer to the table. Under `combat`: `wounded`, `felledBy`, `economy.step`,
+//        `standing` and `extraTurnsPlain`, `ranged.byDistance`, `attackRoll` criticals by skill, critical tables, `aims`
+//        and `defend.retreat`, `pool.rangeTargets`, more under `mends`, `provoked`, `injuries` and `symbols` (minion
+//        groups, foes' pools); on conditions `recovers`, `stepShare`, `dieTargets` and `attackSuccesses`; on attacks
+//        `armorDivisor`, `buys`, `spendsDefense`, `engaged` and `blows`. Catalog entries: `healRoll`, `needsCheck`.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 919 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

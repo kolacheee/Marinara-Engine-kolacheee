@@ -1108,6 +1108,72 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
       "injury",
       say({ type: "injury", targetId: "brenna", table: "Wounds", rolls: [4], bonus: 1, total: 5, label: "Broken arm" }),
     ],
+    [
+      "criticalTable",
+      say({
+        type: "criticalTable",
+        on: "miss",
+        actorId: "brenna",
+        targetId: "lurker",
+        table: "Critical miss",
+        rolls: [3, 1, 1],
+        total: 5,
+        label: "Drops the weapon",
+      }),
+    ],
+    [
+      "majorWound",
+      say({
+        type: "majorWound",
+        targetId: "lurker",
+        rolls: [6, 5, 2],
+        total: 13,
+        at: 11,
+        held: false,
+        conditions: ["poisoned"],
+      }),
+    ],
+    [
+      "recovers",
+      say({
+        type: "recovers",
+        actorId: "corwin",
+        condition: "poisoned",
+        rolls: [3, 2, 4],
+        total: 9,
+        at: 11,
+        success: true,
+      }),
+    ],
+    ["steppedBack", say({ type: "steppedBack", actorId: "brenna", from: "lurker" })],
+    ["groupActs", say({ type: "groupActs", actorId: "lurker", others: 2 })],
+    [
+      "actionCheck",
+      say({
+        type: "actionCheck",
+        actorId: "corwin",
+        optionId: "ability:0:1",
+        label: "Treat wounds",
+        check: "Medicine",
+        success: true,
+        successes: 2,
+        pool: { dice: 3, target: 0, symbols: { s: 2 }, difficulty: 1 },
+      }),
+    ],
+    [
+      "actionCheckFailed",
+      say({
+        type: "actionCheck",
+        actorId: "corwin",
+        optionId: "ability:0:1",
+        label: "Treat wounds",
+        check: "Medicine",
+        success: false,
+        successes: 0,
+        pool: { dice: 3, target: 0, symbols: {}, difficulty: 1 },
+      }),
+    ],
+    ["severalHits", say({ type: "severalHits", actorId: "brenna", targetId: "lurker", hits: 3 })],
     ["morale", say({ type: "morale", actorId: "lurker", trigger: "hurt", outcome: "flee", roll: 9, score: 7 })],
     ["fled", say({ type: "fled", actorId: "lurker" })],
     ["moraleCheck", say({ type: "moraleCheck", actorId: "lurker", trigger: "leader-down" })],
@@ -1696,6 +1762,17 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
   assert.equal(printed.get("budget"), "Brenna has 0 Bonus action left.");
   assert.equal(printed.get("uses"), "Thorns: 1 of 3 left.");
   assert.equal(printed.get("prayed"), "Corwin prays: Bless.");
+  assert.equal(printed.get("criticalTable"), "Critical miss for Brenna (3 + 1 + 1 = 5): Drops the weapon.");
+  assert.equal(
+    printed.get("majorWound"),
+    "Thorn Lurker takes a major wound and rolls 6 + 5 + 2 = 13 against 11: Poisoned.",
+  );
+  assert.equal(printed.get("recovers"), "Corwin rolls 3 + 2 + 4 = 9 against 11 and shakes off Poisoned.");
+  assert.equal(printed.get("steppedBack"), "Brenna steps back from Thorn Lurker to avoid the blow.");
+  assert.equal(printed.get("groupActs"), "Thorn Lurker acts for its whole group, with 2 others behind it.");
+  assert.equal(printed.get("actionCheck"), "Corwin succeeds at Medicine for Treat wounds (successes: 2).");
+  assert.equal(printed.get("actionCheckFailed"), "Corwin fails Medicine, so Treat wounds does nothing.");
+  assert.equal(printed.get("severalHits"), "3 of Brenna's shots hit Thorn Lurker.");
   assert.equal(printed.get("flatCheck"), "Corwin rolls 16 against 15 and shakes off Poisoned.");
   assert.equal(printed.get("recharge"), "Thorns is ready again: 5, needing 5.");
   assert.equal(printed.get("signature"), "Thorn Lurker takes a legendary action: Wail, for 2 points, with 1 left.");

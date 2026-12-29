@@ -1036,6 +1036,42 @@ export function rulesetActiveConditions(
   ]);
 }
 
+/** The ruleset's own ways to make a weapon attack (1.919), as modes of a weapon that does harm of this kind. */
+export function rulesetAimModes(combat: RulesetCombat, type: string | undefined): RulesetCombatMode[] {
+  return (combat.attackRoll?.aims ?? []).flatMap((aim) =>
+    aim.kinds && !(type && aim.kinds.includes(type))
+      ? []
+      : [{ id: `aim-${aim.id}`, label: aim.label, toHit: aim.toHit, aim }],
+  );
+}
+
+/** How far somebody may walk in a turn and still act (1.919), in cells: the ruleset's step, or the part of their full
+ *  movement a condition gives. Undefined where walking and acting have nothing to do with each other. */
+export function rulesetStepWithAction(
+  combat: RulesetCombat,
+  combatant: RulesetCombatant,
+  held: ReadonlySet<string>,
+): number | undefined {
+  const step = combat.economy.step;
+  const perCell = combat.distance?.perCell;
+  if (!step || !perCell || combatant.movement === undefined) return undefined;
+  const share = Math.max(
+    0,
+    ...(combat.conditions ?? []).map((rule) => (held.has(rule.condition) ? (rule.stepShare ?? 0) : 0)),
+  );
+  return Math.max(1, Math.floor(step.distance / perCell), Math.ceil(combatant.movement * share));
+}
+
+/** Whether they have walked farther this turn than goes with an action (1.919). */
+export function rulesetPastStep(
+  combat: RulesetCombat,
+  combatant: RulesetCombatant,
+  held: ReadonlySet<string>,
+): boolean {
+  const step = combatant.flags.walkedCells ? rulesetStepWithAction(combat, combatant, held) : undefined;
+  return step !== undefined && combatant.flags.walkedCells! > step;
+}
+
 function activeConditions(
   definition: RulesetDefinition,
   combat: RulesetCombat,
@@ -1061,6 +1097,8 @@ function activeConditions(
     if (!insideWorksOn(definition, combatant, zone, rule)) continue;
     for (const condition of rule.inside?.conditions ?? []) active.add(condition);
   }
+  // Walked farther than goes with an action (1.919): what an attack after that is made with.
+  if (combat.economy.step && rulesetPastStep(combat, combatant, active)) active.add(combat.economy.step.attacking);
   const zoned = inside.flatMap(({ label, rule, zone }): RulesetActiveCondition[] => {
     const works = insideWorksOn(definition, combatant, zone, rule);
     return (works && rule.inside?.immune) || rule.forbids?.components || rule.forbids?.casts
@@ -2430,7 +2468,17 @@ export function rulesetSymbolSpendBudget(
   const poolRoom = (spend: RulesetSymbolSpend): number => {
     const { id, by, on } = spend.pool!;
     const holder = rulesetSymbolSpendHolder(state, actor, target, on);
-    if (!holder?.sheet) return 0;
+    if (!holder) return 0;
+    if (!holder.sheet) {
+      // A creature's own, or out of its health (1.919). Nobody strikes themselves down with their own attack.
+      if (!definition.combat?.symbols?.creaturePools?.includes(id)) return 0;
+      const own = holder.pools?.[id];
+      const gone = moved.get(`${holder.id}|${id}`) ?? 0;
+      if (own) return Math.max(0, by > 0 ? own.max - own.value - gone : own.value + gone - (holder === actor ? 1 : 0));
+      if (by > 0) return 0;
+      const health = rulesetCombatHealth(definition, definition.combat, holder).value;
+      return Math.max(0, health + gone - (holder === actor ? 1 : 0));
+    }
     const pool = readRulesetLive(definition, holder.sheet.build, holder.sheet.live, holder.sheet.items).pools.find(
       (one) => !one.listId && one.key === id,
     );
@@ -2443,6 +2491,12 @@ export function rulesetSymbolSpendBudget(
       if (on === undefined) continue;
       const holder = rulesetSymbolSpendHolder(state, actor, target, on);
       if (!holder || holder.defeated) return 0;
+    }
+    // A budget is given on one's own turn, and only as often as the turn's limit allows (1.919).
+    if (spend.gives) {
+      if (state.order[state.turn] !== actor.id) return 0;
+      const limit = spend.gives.limit ? actor.limits?.[spend.gives.limit] : undefined;
+      if (limit) return Math.min(spend.max, Math.max(0, limit.max - limit.spent));
     }
     if (spend.condition) {
       const holder = rulesetSymbolSpendHolder(state, actor, target, spend.condition.on)!;
@@ -2517,7 +2571,7 @@ export function rulesetSymbolSpendStanding(
   by: RulesetSymbolSpend["by"],
   hit: boolean,
 ): { chosen: RulesetSymbolSpendPick[]; choices: RulesetSymbolSpend[]; engine: RulesetSymbolSpendPick[] } | undefined {
-  const combat = definition.combat && rulesetCombatForBlow(definition.combat, held.roll.criticalCost);
+  const combat = definition.combat && rulesetCombatForBlow(definition.combat, held.roll.criticalCost, held.roll.buys);
   const symbols = held.roll.symbols;
   const actor = rulesetCombatant(state, rollerId);
   const target = rulesetCombatant(state, held.targetId);
@@ -4127,6 +4181,7 @@ function itemAttackActions(
       return [moded];
     };
     const offHand = attack.offHand && combat.offHand ? combat.offHand : undefined;
+    const aimModes = rulesetAimModes(combat, type);
     const weapon: RulesetCombatAction = {
       id: `item:${index}`,
       kind: "attack",
@@ -4152,10 +4207,15 @@ function itemAttackActions(
         : {}),
       ...(criticalCost ? { criticalCost } : {}),
       ...(pierce ? { pierce } : {}),
+      ...(attack.buys ? { buys: [...attack.buys] } : {}),
+      ...(attack.engaged ? { engaged: attack.engaged } : {}),
+      ...(attack.injuryPlus ? { injuryPlus: attack.injuryPlus } : {}),
+      ...(attack.armorDivisor ? { armorDivisor: attack.armorDivisor } : {}),
+      ...(attack.spendsDefense ? { spendsDefense: attack.spendsDefense } : {}),
       ...(ammo ? { ammo: riders ? { ...ammo, riders } : ammo } : {}),
       ...(clip ? { clip } : {}),
-      ...(attack.modes?.length || shotModes.length
-        ? { modes: [...(attack.modes ?? []).flatMap((mode) => modeOf(mode)), ...shotModes] }
+      ...(attack.modes?.length || shotModes.length || aimModes.length
+        ? { modes: [...(attack.modes ?? []).flatMap((mode) => modeOf(mode)), ...shotModes, ...aimModes] }
         : {}),
       ...(attack.onHit?.length
         ? {
@@ -4860,6 +4920,7 @@ function mechanicsAction(
   if (mechanics.targetsUpTo) action.targetsUpTo = mechanics.targetsUpTo;
   // Clears growth where it lands (1.318).
   if (mechanics.clears) action.clears = mechanics.clears;
+  if (mechanics.needsCheck) action.needsCheck = structuredClone(mechanics.needsCheck);
   if (mechanics.oncePerTarget)
     action.oncePerTarget = {
       until: mechanics.oncePerTarget.until,
@@ -5902,6 +5963,11 @@ function blockActions(
     ...(action.upgrades ? { upgrades: action.upgrades } : {}),
     ...(action.criticalCost ? { criticalCost: action.criticalCost } : {}),
     ...(action.pierce ? { pierce: action.pierce } : {}),
+    ...(action.buys ? { buys: [...action.buys] } : {}),
+    ...(action.engaged ? { engaged: action.engaged } : {}),
+    ...(action.injuryPlus ? { injuryPlus: action.injuryPlus } : {}),
+    ...(action.armorDivisor ? { armorDivisor: action.armorDivisor } : {}),
+    ...(action.spendsDefense ? { spendsDefense: action.spendsDefense } : {}),
     ...(action.autoHit ? { autoHit: true } : {}),
     ...(action.needs ? { needs: [...action.needs] } : {}),
     ...(action.needs && action.needsAny ? { needsAny: true as const } : {}),
@@ -6303,6 +6369,9 @@ function sheetCombatant(
         input.roll,
         resolveRulesetValueRef(definition, build, combat.initiative.pool, evaluated) +
           fightAdjust(definition, build, evaluated, combat.initiative.pool),
+        combat.initiative.upgrades
+          ? resolveRulesetValueRef(definition, build, combat.initiative.upgrades, evaluated)
+          : undefined,
       )
     : { roll: input.initiativeRoll, modifier, total: sumOf(input.initiativeRoll) + modifier };
   const saves: Record<string, number> = {};
@@ -6330,6 +6399,13 @@ function sheetCombatant(
         ]),
       )
     : undefined;
+  // How many of a symbol check's dice are upgraded (1.919).
+  const upgraded = (combat.checks ?? []).flatMap((check) =>
+    check.upgrades
+      ? [[check.id, Math.max(0, Math.round(resolveRulesetValueRef(definition, build, check.upgrades, evaluated)))]]
+      : [],
+  );
+  const checkUpgrades = upgraded.length ? (Object.fromEntries(upgraded) as Record<string, number>) : undefined;
   const abilities = (combat.abilities ?? []).map((source, index) =>
     abilityActions(definition, combat, source, index, build, catalogs, evaluated, perCell, input.items),
   );
@@ -6811,10 +6887,12 @@ function sheetCombatant(
       ...(hurtsUnarmed ? { hurtsUnarmed } : {}),
     })) ??
     // A defense rolled at or under (1.893): its number, kept where `dice` is.
-    combat.attackRoll?.defend?.rolls.map(({ label, value, blows, armed, again }) => ({
+    combat.attackRoll?.defend?.rolls.map(({ id, label, value, blows, armed, again, notAgainst }) => ({
+      id,
       label,
       dice: read(value),
       ...(again ? { again } : {}),
+      ...(notAgainst ? { notAgainst } : {}),
       ...(blows ? { blows } : {}),
       ...(armed ? { armed } : {}),
     }));
@@ -6920,6 +6998,7 @@ function sheetCombatant(
     ...(hardness > 0 ? { hardness } : {}),
     ...(defends ? { defends } : {}),
     ...(limits ? { limits } : {}),
+    ...(checkUpgrades ? { checkUpgrades } : {}),
     speed: combat.economy.movement ? resolveRulesetValueRef(definition, build, combat.economy.movement, evaluated) : 0,
     // Ways of moving besides walking, off the same sheet (1.113). Nought is not moving that way.
     ...(() => {
@@ -7230,8 +7309,14 @@ export function rulesetMovementAllowance(
   if (carries && state && rulesetMountLoad(definition, combat, state, combatant) > carries.weight) {
     speed = carries.slowedSpeed !== undefined ? Math.min(speed, carries.slowedSpeed) : speed / 2;
   }
+  // A creature too badly hurt to go at its full pace (1.919).
+  const slowed = combat.wounded?.slowed;
+  const limps =
+    !!slowed && !combatant.sheet && !!combatant.health && combatant.health.value < combatant.health.max * slowed.below;
+  if (limps) speed /= 2;
   if (!Number.isFinite(speed) || speed <= 0) return 0;
-  return Math.max(1, Math.floor(speed / perCell));
+  const up = limps || changes.some(({ modifier }) => modifier.times !== undefined && modifier.round === "up");
+  return Math.max(1, up ? Math.ceil(speed / perCell) : Math.floor(speed / perCell));
 }
 
 /**
@@ -7354,7 +7439,10 @@ export function grantRulesetMovement(
 
 /** Cells moved, or spent standing up: off the allowance, and off every way of moving alike (1.113). */
 export function spendRulesetMovement(combatant: RulesetCombatant, cells: number): void {
-  if (cells > 0) combatant.flags.walked = true;
+  if (cells > 0) {
+    combatant.flags.walked = true;
+    combatant.flags.walkedCells = (combatant.flags.walkedCells ?? 0) + cells;
+  }
   combatant.movementLeft = Math.max(0, (combatant.movementLeft ?? 0) - cells);
   if (!combatant.modeLeft) return;
   for (const mode of Object.keys(combatant.modeLeft) as RulesetMoveMode[]) {
@@ -8312,12 +8400,23 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
             }
           : {}),
         ...(block.guard && combat.symbols?.guard ? { guard: { ...block.guard } } : {}),
+        ...(block.pools && combat.symbols?.creaturePools
+          ? { pools: Object.fromEntries(Object.entries(block.pools).map(([id, max]) => [id, { value: max, max }])) }
+          : {}),
         ...(block.hardness && rulesetCombatIsPool(combat) ? { hardness: block.hardness } : {}),
-        ...(block.defend !== undefined && combat.pool?.defend?.rolls
+        ...(typeof block.defend === "number" && combat.pool?.defend?.rolls
           ? { defends: [{ label: combat.pool.defend.label, dice: block.defend }] }
-          : block.defend !== undefined && combat.attackRoll?.defend
+          : typeof block.defend === "number" && combat.attackRoll?.defend
             ? { defends: [{ label: combat.attackRoll.defend.label, dice: block.defend }] }
-            : {}),
+            : typeof block.defend === "object" && combat.attackRoll?.defend
+              ? {
+                  // Its own number for each of the ruleset's rolls (1.919), answering what they answer.
+                  defends: combat.attackRoll.defend.rolls.flatMap(({ value: _, id, ...roll }) => {
+                    const dice = typeof block.defend === "object" ? block.defend[id] : undefined;
+                    return dice === undefined ? [] : [{ id, ...roll, dice }];
+                  }),
+                }
+              : {}),
         ...(() => {
           const size = combat.sizes ? (block.size ?? combat.sizes.default) : undefined;
           return size !== undefined ? { size } : {};
@@ -8407,9 +8506,10 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
   // Whether they are is the dice's to say, one throw for a side (1.918).
   const surpriseRolls: RulesetCombatEvent[] = [];
   const mayBe = [...new Set(input.surprised ?? [])].flatMap((id) => rulesetCombatant(state, id) ?? []);
-  if (!combat.surprise) for (const { id } of mayBe) surprise(id);
-  for (const side of combat.surprise ? new Set(mayBe.map((one) => one.side)) : []) {
-    const { dice, atMost, own } = combat.surprise!;
+  const rule = combat.surprise;
+  if (!rule) for (const { id } of mayBe) surprise(id);
+  for (const side of rule && rule !== "none" ? new Set(mayBe.map((one) => one.side)) : []) {
+    const { dice, atMost, own } = rule as Exclude<typeof rule, "none" | undefined>;
     const thrown = Array.from({ length: dice.count }, () => roll(dice.sides));
     const total = sumOf(thrown);
     const caught = mayBe.filter(
@@ -9110,8 +9210,10 @@ export function rulesetPoolInitiative(
   combat: RulesetCombat,
   roll: RulesetCombatRoller,
   dice: number,
+  /** How many of them are upgraded in a symbol fight (1.919). */
+  upgrades?: number,
 ): { roll: number[]; modifier: number; total: number } {
-  const thrown = throwRulesetCombatPool(definition, roll, dice);
+  const thrown = throwRulesetCombatPool(definition, roll, dice, "normal", undefined, upgrades);
   return { roll: thrown.rolls, modifier: dice, total: thrown.successes + (combat.initiative.plus ?? 0) };
 }
 

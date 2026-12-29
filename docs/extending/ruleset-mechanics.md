@@ -565,6 +565,8 @@ A combat condition's `hangsOn` may set `"ends": true`: after it works, the condi
 
 ### Other condition effects
 
+A condition whose number grows (Capability API 1.919). `"value": { "max": 3, "adds": true }` adds the numbers when the condition is put on again, up to `max`: aiming for a second turn. `endsWhenHolder` can also end it when its holder walks farther than a distance in one turn, `"moves": { "over": 1 }`, or rolls to defend themselves, `"defends": true`. A contest may put a condition on with `"value": "margin"`, the number it was won by. A speed modifier with `"round": "up"` rounds half a speed up.
+
 Rolls, blows and turns a condition changes (Capability API 1.918), each a key of an entry in `combat.conditions`:
 
 - `flatCheck` asks for a bare roll of the attack dice, with no modifiers, before anything aimed at one creature takes effect. `own` is what the holder has to roll to reach a foe, and `against` is what a foe has to roll to reach the holder: `{ "own": 11 }` for blinded, `{ "against": 5 }` for concealed. When several apply, the highest is rolled once. If the check fails, the action is spent and nothing happens.

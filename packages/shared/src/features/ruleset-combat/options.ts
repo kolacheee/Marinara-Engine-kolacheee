@@ -10,7 +10,11 @@ import {
   rulesetSymbolAttackForecast,
   rulesetSymbolChance,
   rulesetSymbolDice,
+  rulesetSymbolNeeded,
+  rulesetSymbolOutcomes,
+  rulesetSymbolSuccess,
   rulesetSymbolSuccessDistribution,
+  type RulesetSymbolThrowInput,
   type RulesetSymbolSpend,
   type RulesetSymbolDice,
 } from "./symbols.js";
@@ -150,6 +154,7 @@ import {
   rulesetIgnoredByCreature,
   rulesetMovesOnly,
   rulesetMovementAllowance,
+  rulesetPastStep,
   rulesetSlipCost,
   rulesetSpeedZero,
   rulesetLightMatches,
@@ -163,6 +168,7 @@ import {
   rulesetCombatHealth,
 } from "./encounter.js";
 import { rulesetRecoveryDc } from "./dying-value.js";
+import { rulesetDefendsNow, rulesetPastArmor, rulesetUnderCritical } from "./under.js";
 import {
   rulesetAirborne,
   rulesetBlowKind,
@@ -1868,6 +1874,16 @@ export function rulesetRangeStep(
   action: RulesetCombatAction,
 ): { value: number; step: number } | null {
   const each = combat.ranged?.step;
+  const table = combat.ranged?.byDistance;
+  if (table) {
+    // Off the ruleset's own table (1.919), whatever the weapon.
+    if (!positioned(state) || !rulesetPositionOf(actor) || !rulesetPositionOf(target)) return null;
+    if (rulesetBlowKind(state, actor, target, action) !== "ranged") return null;
+    const far = rulesetCombatantDistance(state, actor, target) * (combat.distance?.perCell ?? 1);
+    const at = table.findIndex((one) => far <= one.upTo);
+    const { value } = table[at < 0 ? table.length - 1 : at]!;
+    return value === 0 ? null : { value, step: 0 };
+  }
   if (each === undefined || !positioned(state) || !rulesetPositionOf(actor) || !rulesetPositionOf(target)) return null;
   const reach = rulesetOptionReach(state, actor.id, action.id, action.range);
   const away = rulesetCombatantDistance(state, actor, target);
@@ -1884,7 +1900,7 @@ export function rulesetSymbolAgainst(
   actor: RulesetCombatant,
   target: RulesetCombatant,
   action: RulesetCombatAction,
-  guarded: { defense: number; cover: number },
+  guarded: { defense: number; cover: number; setback?: number; upgrades?: number },
 ): { difficulty: number; difficultyUpgrades: number; setback: number } {
   const blow = rulesetBlowKind(state, actor, target, action);
   const cover = combat.symbols?.coverAs === "setback" ? guarded.cover : 0;
@@ -1894,11 +1910,79 @@ export function rulesetSymbolAgainst(
     const away = rulesetCombatantDistance(state, actor, target) * (combat.distance?.perCell ?? 1);
     band = (bands.find((one) => away <= one.upTo) ?? bands[bands.length - 1]!).difficulty;
   }
+  // A shot at somebody beside the shooter, and one at somebody a friend of theirs fights (1.919).
+  let close = 0;
+  let crossed = 0;
+  if (blow === "ranged" && positioned(state) && rulesetPositionOf(actor) && rulesetPositionOf(target)) {
+    if (action.engaged && rulesetCombatantDistance(state, actor, target) <= 1) close = action.engaged;
+    if (
+      combat.symbols?.intoMelee &&
+      state.combatants.some(
+        (one) =>
+          one.id !== actor.id &&
+          one.id !== target.id &&
+          one.side === actor.side &&
+          rulesetCombatStanding(one) &&
+          !!rulesetPositionOf(one) &&
+          rulesetCombatantDistance(state, one, target) <= 1,
+      )
+    )
+      crossed = combat.symbols.intoMelee;
+  }
   return {
-    difficulty: Math.max(0, guarded.defense - cover + band),
-    difficultyUpgrades: target.guard?.upgrades ?? 0,
-    setback: cover + (target.guard?.[blow] ?? 0),
+    difficulty: Math.max(0, guarded.defense - cover + band + close + (action.difficulty ?? 0)),
+    difficultyUpgrades: (target.guard?.upgrades ?? 0) + (guarded.upgrades ?? 0) + crossed,
+    setback: cover + (target.guard?.[blow] ?? 0) + (guarded.setback ?? 0),
   };
+}
+
+/** Everybody who fights as one group with this creature (1.919), itself among them, fallen members left out: the ones
+ *  of its kind on its side, so many to a group in the order they joined the fight. Empty for whoever fights alone. */
+export function rulesetGroupOf(
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+  actor: RulesetCombatant,
+): RulesetCombatant[] {
+  const groups = combat.symbols?.groups;
+  const kind = (one: RulesetCombatant) =>
+    !one.sheet && one.block?.tier && groups?.tiers.includes(one.block.tier)
+      ? `${one.side}|${one.creature?.entryId ?? one.name.replace(/[\s#\d]+$/, "")}`
+      : undefined;
+  const mine = groups ? kind(actor) : undefined;
+  if (!groups || !mine) return [];
+  const all = state.combatants.filter((one) => kind(one) === mine);
+  const start = Math.floor(all.indexOf(actor) / groups.upTo) * groups.upTo;
+  return all.slice(start, start + groups.upTo).filter((one) => one === actor || rulesetCombatStanding(one));
+}
+
+/** How many of an attack's own dice are upgraded beyond what its maker's skill does (1.919): by what they hold, and by
+ *  the rest of their group. */
+export function rulesetOwnUpgrades(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+  actor: RulesetCombatant,
+  target: RulesetCombatant,
+  action: RulesetCombatAction,
+): number {
+  const held = rulesetConditionModifiers(
+    definition,
+    combat,
+    actor,
+    "attacks",
+    state,
+    undefined,
+    undefined,
+    action.ability,
+  ).reduce(
+    (sum, { modifier }) =>
+      modifier.as === "upgrade" &&
+      rulesetAttackModifierReaches({ ...modifier, as: undefined }, state, actor, target, action, definition)
+        ? sum + (modifier.flat ?? 0)
+        : sum,
+    0,
+  );
+  return held + Math.max(0, rulesetGroupOf(combat, state, actor).length - 1);
 }
 
 /** Whether a change to defense counts against this attack. */
@@ -1936,10 +2020,19 @@ export function rulesetDefenseAgainst(
   attacker: RulesetCombatant | undefined,
   /** The blow itself, where one weapon ignores cover against this target (1.189). */
   action?: RulesetCombatAction,
-): { defense: number; cover: number; above: number; guards: RulesetConditionBonus[]; unguarded: number } {
+): {
+  defense: number;
+  cover: number;
+  above: number;
+  guards: RulesetConditionBonus[];
+  unguarded: number;
+  /** What the target's conditions are worth in dice in a symbol fight (1.919). */
+  setback: number;
+  upgrades: number;
+} {
   // What the target's own conditions add. Defense is never rolled, so each is its flat number.
   const struck = rulesetTargetAsStruck(definition, combat, state, attacker, target, action);
-  const modifiers = rulesetKindsCounted(
+  const every = rulesetKindsCounted(
     rulesetConditionModifiers(definition, combat, struck, "defense", state).filter(
       ({ condition, modifier }) =>
         defenseModifierReaches(definition, modifier, state, target, attacker, action) &&
@@ -1950,6 +2043,9 @@ export function rulesetDefenseAgainst(
     ),
     (one) => one.modifier,
   );
+  const modifiers = every.filter(({ modifier }) => !modifier.as);
+  const inDice = (as: "setback" | "upgrade") =>
+    every.reduce((sum, { modifier }) => (modifier.as === as ? sum + (modifier.flat ?? 0) : sum), 0);
   const guards: RulesetConditionBonus[] = modifiers
     .filter(({ modifier }) => modifier.atLeast === undefined)
     .map(({ condition, level, derived, item, points, modifier }) => ({
@@ -2014,7 +2110,15 @@ export function rulesetDefenseAgainst(
   const highGround = combat.elevation?.highGround;
   const above = typeof highGround === "object" && rulesetAbove(state, attacker, target) ? highGround.bonus : 0;
   const raised = guards.reduce((total, guard) => total + guard.value, 0);
-  return { defense: defense + cover - above, cover, above, guards, unguarded: defense - raised + cover - above };
+  return {
+    defense: defense + cover - above,
+    cover,
+    above,
+    guards,
+    unguarded: defense - raised + cover - above,
+    setback: inDice("setback"),
+    upgrades: inDice("upgrade"),
+  };
 }
 
 /** The most cover an attacker's conditions let this attack ignore (1.705): a Wand of the War Mage's
@@ -2725,6 +2829,48 @@ function contestEased(
   return eased ? { advantage: true, disadvantage: false } : undefined;
 }
 
+/** The dice of the check an action asks of its user first (1.919), as it is thrown at this target. */
+export function rulesetActionCheckDice(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  state: RulesetEncounterState | undefined,
+  actor: RulesetCombatant,
+  action: Pick<RulesetCombatAction, "needsCheck">,
+  target: RulesetCombatant | undefined,
+): RulesetSymbolThrowInput & { dice: number; bonus: number; mode: RulesetCombatRollMode; difficulty: number } {
+  const check = action.needsCheck!;
+  const health = target ? rulesetCombatHealth(definition, combat, target) : undefined;
+  const hurt = target?.down
+    ? (check.hurt?.down ?? 0)
+    : health && health.value * 2 < health.max
+      ? (check.hurt?.half ?? 0)
+      : 0;
+  const { modifiers, mode } = contestSide(definition, combat, actor, { check: check.check }, state);
+  return {
+    dice: actor.checks?.[check.check] ?? 0,
+    upgrades: actor.checkUpgrades?.[check.check] ?? 0,
+    difficulty: check.difficulty + hurt,
+    bonus: rulesetBonusDice(modifiers).flat + rulesetCombatPenalty(definition, actor),
+    boost: actor.symbolDice?.boost,
+    setback: actor.symbolDice?.setback,
+    mode,
+  };
+}
+
+/** Whether this weapon and another with a mode for two weapons at once (1.919) are both in their holder's hands. */
+function holdsAnotherSuch(actor: RulesetCombatant, action: RulesetCombatAction): boolean {
+  const dropped = new Set(rulesetDroppedItems(actor));
+  const held = (one: RulesetCombatAction) => {
+    const index = rulesetActionItemIndex(one);
+    if (index === undefined || dropped.has(index)) return false;
+    return actor.drawn?.[String(index)] ?? !!actor.sheet?.items?.[index]?.worn;
+  };
+  return (
+    held(action) &&
+    actor.actions.some((one) => one.id !== action.id && one.modes?.some((mode) => mode.withOther) && held(one))
+  );
+}
+
 /** How likely each total one side of a contest reaches is. */
 function contestTotals(
   definition: RulesetDefinition,
@@ -2745,6 +2891,7 @@ function contestTotals(
       definition,
       rulesetSymbolDice(definition, {
         dice: check.modifier,
+        upgrades: check.check ? combatant.checkUpgrades?.[check.check] : undefined,
         bonus: bonus.flat + rulesetCombatPenalty(definition, combatant),
         boost: combatant.symbolDice?.boost,
         setback: combatant.symbolDice?.setback,
@@ -4232,7 +4379,8 @@ function forecastFor(
         { ...action, toHit: action.toHit },
         target,
       );
-      if (bonus.dice.length === 0) forecast.rollUnder = toHit + bonus.flat;
+      if (bonus.dice.length === 0)
+        forecast.rollUnder = Math.min(toHit + bonus.flat, rulesetSkillMost(definition, state, actor, target, action));
     }
   }
   // The whole blow, clauses and all. A clause with a save of its own is counted in full: a forecast
@@ -4240,7 +4388,7 @@ function forecastFor(
   // harm is what its dice are worth after what the first target soaks; healing is an amount.
   if (action.damage) {
     const damage = rulesetDamageInEffect(definition, combat, actor, action.damage);
-    const average = rulesetAverageHarm(
+    let average = rulesetAverageHarm(
       definition,
       combat,
       damage,
@@ -4248,6 +4396,9 @@ function forecastFor(
       actor,
       rulesetDamageMinimum(definition, actor, damage),
     );
+    // Rolled at or under skill (1.919): what gets past this target's armor there, and every shot expected to hit.
+    if (target && combat.attackRoll?.armor && !rulesetCombatIsPool(combat) && damage.type)
+      average = averagePastArmor(combat, target, action, damage, average) * expectedHits(combat, action, forecast);
     forecast.averageDamage = Math.round(average * 100) / 100;
     if (symbolDice && symbolTarget) {
       // Over every way the throw may come out (1.382): what its successes add, what each side's
@@ -4255,7 +4406,7 @@ function forecastFor(
       const openSpends = new Map<RulesetSymbolSpend, number>();
       const expected = rulesetSymbolAttackForecast(
         definition,
-        rulesetCombatForBlow(combat, action.criticalCost),
+        rulesetCombatForBlow(combat, action.criticalCost, action.buys),
         symbolDice,
         average,
         Math.max(
@@ -4271,6 +4422,22 @@ function forecastFor(
       forecast.averageDamage = Math.round(expected.averageDamage * 100) / 100;
       forecast.worth = Math.round(expected.worth * 100) / 100;
     }
+  } else if (action.heal && action.needsCheck && rulesetCombatIsSymbol(combat)) {
+    // Healing that waits on a check (1.919): what every way it may come out gives, failures and all.
+    const success = rulesetSymbolSuccess(definition);
+    const needed = rulesetSymbolNeeded(definition);
+    const base = rulesetAverageDamage(action.heal);
+    const expected = rulesetSymbolOutcomes(
+      definition,
+      rulesetSymbolDice(
+        definition,
+        rulesetActionCheckDice(definition, combat, state, actor, action, target ?? undefined),
+      ),
+    ).reduce((sum, one) => {
+      const made = success === undefined ? 0 : (one.symbols[success] ?? 0);
+      return made >= needed ? sum + one.chance * (base + made * (action.needsCheck!.perSuccess ?? 0)) : sum;
+    }, 0);
+    forecast.averageDamage = Math.round(expected * 100) / 100;
   } else if (action.heal) forecast.averageDamage = Math.round(rulesetAverageDamage(action.heal) * 100) / 100;
   if (action.innate && action.use?.perCostStep && forecast.averageDamage !== undefined) {
     const steps = Math.max(0, action.innate.level - action.innate.baseLevel);
@@ -4415,12 +4582,24 @@ export function rulesetWeaponNow(
 export function rulesetTargetMoment(
   state: RulesetEncounterState | undefined,
   target: RulesetCombatant | undefined,
-  when: "surprised" | "not-yet-acted" | "unaware",
+  when: "surprised" | "not-yet-acted" | "unaware" | "only-foe-engaged",
   definition?: RulesetDefinition,
   actor?: RulesetCombatant,
 ): boolean {
   if (!target) return false;
   if (when === "surprised") return !!target.surprised;
+  // Alone with them (1.919): no other foe beside the attacker, or without a board none left at all.
+  if (when === "only-foe-engaged") {
+    if (!state || !actor) return false;
+    const placed = positioned(state) && !!rulesetPositionOf(actor);
+    const beside = state.combatants.filter(
+      (one) =>
+        one.side !== actor.side &&
+        rulesetCombatStanding(one) &&
+        (!placed || (!!rulesetPositionOf(one) && rulesetCombatantDistance(state, actor, one) <= 1)),
+    );
+    return beside.length === 1 && beside[0]!.id === target.id;
+  }
   // Nobody watching (1.918): caught unaware, helpless, or with the attacker out of its sight.
   if (when === "unaware") {
     if (target.surprised) return true;
@@ -4465,7 +4644,8 @@ export function rulesetAttackModifierReaches(
     attacks?: "weapon" | "spell" | "any";
     blow?: "melee" | "ranged";
     atTypesIn?: string[];
-    whenTarget?: "surprised" | "not-yet-acted" | "unaware";
+    whenTarget?: "surprised" | "not-yet-acted" | "unaware" | "only-foe-engaged";
+    as?: "upgrade" | "setback";
     targetHoldsFromSelf?: string[];
     at?: RulesetTargetIs;
   },
@@ -4476,6 +4656,8 @@ export function rulesetAttackModifierReaches(
   /** Read for a change narrowed to what the holder's sheet chose (1.429); without it, none reaches. */
   definition?: RulesetDefinition,
 ): boolean {
+  // Counted as upgraded dice, never added (1.919): see `rulesetOwnUpgrades`.
+  if (modifier.as) return false;
   // Only at a target surprised, or not yet acted (1.544): Assassinate.
   if (modifier.whenTarget && !rulesetTargetMoment(state, target, modifier.whenTarget, definition, actor)) return false;
   // Only at somebody it holds itself (1.553): Grappler.
@@ -4837,9 +5019,14 @@ export function rulesetUnderDefense(
   target: RulesetCombatant,
   attacker: RulesetCombatant,
   action: RulesetCombatAction,
-): { label: string; value: number } | null {
+): { label: string; value: number; retreat?: number } | null {
   const combat = definition.combat;
   if (!combat?.attackRoll?.under || !combat.attackRoll.defend || !target.defends?.length) return null;
+  const qualities = [...(action.damage?.qualities ?? []), ...(action.qualities ?? [])];
+  // Stepping back as they do (1.919), once between two turns.
+  const retreat = rulesetMayStepBack(definition, state, target, attacker, action)
+    ? combat.attackRoll.defend.retreat
+    : undefined;
   if (target.down || target.defeated || !rulesetCombatStanding(target)) return null;
   if (rulesetCombatEffects(definition, combat, target, state).has("cannot-act")) return null;
   const blow = rulesetBlowKind(state, attacker, target, action);
@@ -4851,16 +5038,65 @@ export function rulesetUnderDefense(
         (!own.range || own.reach !== undefined) &&
         !rulesetActionDropped(target, own),
     );
-  let best: { label: string; value: number } | null = null;
-  for (const one of target.defends) {
+  let best: { label: string; value: number; retreat?: number } | null = null;
+  for (const one of rulesetDefendsNow(definition, target)) {
+    if (one.id !== undefined && target.flags.unready?.includes(one.id)) continue;
+    if (one.notAgainst?.some((quality) => qualities.includes(quality))) continue;
     if ((one.blows && one.blows !== blow) || (one.armed && !armed())) continue;
     // A parry made again before their next turn is a worse one, and a block is made once (1.909).
     const used = one.again ? (target.flags.defended?.[one.label] ?? 0) : 0;
     if (one.again?.uses !== undefined && used >= one.again.uses) continue;
     const value = one.dice - used * (one.again?.less ?? 0);
-    if (!best || value > best.value) best = { label: one.label, value };
+    const more = (one.id !== undefined && retreat?.[one.id]) || 0;
+    // Of two as good with the step, the one that needs it less.
+    const lead = best ? value + more - best.value - (best.retreat ?? 0) : 1;
+    if (!best || lead > 0 || (lead === 0 && value > best.value))
+      best = { label: one.label, value, ...(more ? { retreat: more } : {}) };
   }
   return best;
+}
+
+/** Whether this target may step back from this blow (1.919): a melee attack, a target on their feet who can walk and
+ *  has not stepped back since their last turn. Whether there is a free cell to step to is asked when it is rolled. */
+export function rulesetMayStepBack(
+  definition: RulesetDefinition,
+  state: RulesetEncounterState,
+  target: RulesetCombatant,
+  attacker: RulesetCombatant,
+  action: RulesetCombatAction,
+): boolean {
+  const combat = definition.combat!;
+  return (
+    !!combat.attackRoll?.defend?.retreat &&
+    !target.flags.retreated &&
+    positioned(state) &&
+    !!rulesetPositionOf(target) &&
+    rulesetBlowKind(state, attacker, target, action) === "melee" &&
+    !target.insideOf &&
+    !target.mountedOn &&
+    rulesetProneCondition(definition, combat, target) === null &&
+    !rulesetSpeedZero(definition, combat, target, state)
+  );
+}
+
+/** The highest skill this attack may be rolled at (1.919), where something on its maker caps it. */
+export function rulesetSkillMost(
+  definition: RulesetDefinition,
+  state: RulesetEncounterState,
+  actor: RulesetCombatant,
+  target: RulesetCombatant,
+  action: RulesetCombatAction,
+): number {
+  let most = Infinity;
+  for (const entry of rulesetActiveConditions(definition, definition.combat!, actor, state))
+    for (const modifier of entry.modifiers ?? [])
+      if (
+        modifier.skillMost !== undefined &&
+        modifier.to === "attacks" &&
+        rulesetAttackModifierReaches(modifier, state, actor, target, action, definition)
+      )
+        most = Math.min(most, modifier.skillMost);
+  return most;
 }
 
 /** The share of totals of these dice at or under a number (1.893). */
@@ -5026,6 +5262,55 @@ export function rulesetAverageHarm(
   );
 }
 
+/** A blow's average harm once the target's armor is taken off each way its dice may fall (1.919). */
+function averagePastArmor(
+  combat: RulesetCombat,
+  target: RulesetCombatant,
+  action: RulesetCombatAction,
+  damage: NonNullable<RulesetCombatAction["damage"]>,
+  average: number,
+): number {
+  const type = damage.type!.trim().toLowerCase();
+  const how = {
+    ...(action.aim ? { aim: action.aim } : {}),
+    ...(action.armorDivisor ? { armorDivisor: action.armorDivisor } : {}),
+  };
+  const spread = damage.count > 0 ? diceDistribution(damage.count, damage.sides) : null;
+  const most = action.aim?.limb ? limbMost(action.aim.limb.over, target.health?.max) : Infinity;
+  const own = damage.count > 0 ? (damage.count * (damage.sides + 1)) / 2 + damage.flat : damage.flat;
+  // Whatever else is in the blow comes on top of its own dice.
+  const past = (harm: number) => Math.min(most, rulesetPastArmor(combat, target, type, Math.max(0, harm), how).dealt);
+  if (!spread) return past(average);
+  const more = Math.round(average - Math.max(0, own));
+  return spread.reduce((sum, share, total) => (share > 0 ? sum + share * past(total + damage.flat + more) : sum), 0);
+}
+
+/** The most a limb can lose (1.919): just past the share that cripples it. */
+export function limbMost(over: number, max: number | undefined): number {
+  return max === undefined ? Infinity : Math.floor(max * over) + 1;
+}
+
+/** How many of its shots an attack that hits is expected to land (1.919). */
+function expectedHits(
+  combat: RulesetCombat,
+  action: RulesetCombatAction,
+  forecast: NonNullable<RulesetCombatOption["forecast"]>,
+): number {
+  const more = action.moreHits;
+  const dice = combat.attackRoll?.dice;
+  if (!more || !dice || forecast.rollUnder === undefined) return 1;
+  const spread = diceDistribution(dice.count, dice.sides);
+  if (!spread) return 1;
+  let hits = 0;
+  let share = 0;
+  spread.forEach((chance, total) => {
+    if (chance <= 0 || total > forecast.rollUnder!) return;
+    share += chance;
+    hits += chance * Math.min(more.most, 1 + Math.floor((forecast.rollUnder! - total) / more.per));
+  });
+  return share > 0 ? hits / share : 1;
+}
+
 /** As many targets as a sequence's strikes now take (1.550), its heads counted as they stand. */
 function perHeadTargets(actor: RulesetCombatant, action: RulesetCombatAction): number {
   return (action.sequence ?? []).reduce((total, step) => {
@@ -5119,6 +5404,12 @@ function optionFrom(
   if (action.afterAttack && !rulesetTookAttackAction(actor, action.afterAttack)) return null;
   // Only on its holder's own turn before they have attacked in it (1.247): Reckless Attack.
   if (action.beforeAttack && (!rulesetOnOwnTurn(state, actor) || (actor.flags.attacks ?? 0) > 0)) return null;
+  // Nor beside another of the same kind that is on them already (1.919): one all-out attack at a time.
+  if (action.beforeAttack && action.targets.side === "self") {
+    const groupOf = (id: string) => combat.conditions?.find((one) => one.condition === id)?.oneAtATime;
+    const groups = new Set((action.applies ?? []).flatMap((one) => groupOf(one.condition) ?? []));
+    if (groups.size && actor.tracked.some((entry) => groups.has(groupOf(entry.condition) ?? ""))) return null;
+  }
   // A cap on attacks a turn (as Slow's): one that has made them all makes no more, however
   // many strikes an action would give. It is a cap on the holder's own turn, as Slow's is.
   if (
@@ -5472,6 +5763,8 @@ function optionFrom(
       if (kept !== undefined && mode.id !== kept) return [];
       const moded = rulesetModedAction(definition, action, mode.id);
       if (!moded || !rulesetShotsAvailable(actor, moded)) return [];
+      // Two weapons at once (1.919): only with another in the other hand.
+      if (mode.withOther && !holdsAnotherSuch(actor, action)) return [];
       // One that spends the item's charges only while it has them (1.190).
       if (mode.charges && rulesetItemChargesLeft(actor, mode.charges) < mode.charges.cost) return [];
       // A call only where it says (1.614): Children of the Night's bats away from the sun.
@@ -5850,7 +6143,7 @@ function symbolDiceAgainst(
   const against = rulesetSymbolAgainst(combat, state, actor, target, action, guarded);
   return rulesetSymbolDice(definition, {
     dice: toHit,
-    upgrades: action.upgrades,
+    upgrades: (action.upgrades ?? 0) + rulesetOwnUpgrades(definition, combat, state, actor, target, action),
     difficulty: against.difficulty,
     difficultyUpgrades: against.difficultyUpgrades,
     bonus: bonus.flat + rulesetCombatPenalty(definition, actor),
@@ -5934,14 +6227,21 @@ function landChanceAgainst(
   if (under) {
     const { count, sides } = combat.attackRoll!.dice;
     const answer = rulesetUnderDefense(definition, state, target, actor, action);
-    const blocks = answer ? (rulesetChanceAtMost(count, sides, answer.value + defense) ?? 0) : 0;
+    const blocks = answer
+      ? (rulesetChanceAtMost(
+          count,
+          sides,
+          answer.value + (answer.retreat ?? 0) + defense + (action.aim?.defense ?? 0),
+        ) ?? 0)
+      : 0;
     const distribution = diceDistribution(count, sides);
     if (!distribution || bonus.dice.length > 0) return null;
-    const skill = toHit + bonus.flat;
+    const skill = Math.min(toHit + bonus.flat, rulesetSkillMost(definition, state, actor, target, action));
+    const critical = rulesetUnderCritical(combat, skill);
     let chance = 0;
     distribution.forEach((share, total) => {
       if (share === 0 || total >= under.fumble) return;
-      if (total <= under.critical) chance += share;
+      if (total <= critical) chance += share;
       else if (total <= skill) chance += share * (1 - blocks);
     });
     return chance;
@@ -6679,7 +6979,9 @@ function movementOptions(
       targets: { side: "self", count: 0 },
       ...(provokes.length ? { provokes } : {}),
     };
-    if (budget) return rulesetCanPay(actor, budget) ? [{ ...stand, budget }] : [];
+    // Getting up is what the turn is spent on (1.919).
+    const paid = budget ?? (combat.economy.standing === "action" ? combat.economy.budgets[0]!.id : undefined);
+    if (paid) return rulesetCanPay(actor, paid) ? [{ ...stand, budget: paid }] : [];
     const cost = rulesetStandCost(actor);
     if (left < cost) return [];
     return [{ ...stand, movementCost: cost }];
@@ -7605,6 +7907,23 @@ export function rulesetUncompelledOptions(
       const id = option.ready?.optionId ?? option.id;
       if (actor.actions.some((one) => one.stationary && one.id === id)) option.futile = option.afterWalk = true;
     }
+  // Walked farther than a step (1.919): only an attack still goes with it.
+  if (combat.economy.step && rulesetPastStep(combat, actor, new Set(rulesetCombatConditions(definition, actor)))) {
+    const main = combat.economy.budgets[0]!.id;
+    for (const option of options) {
+      const id = option.ready?.optionId ?? option.id;
+      if (option.budget !== main || option.kind === "move") continue;
+      const action = actor.actions.find((one) => one.id === id);
+      if (action && (action.toHit !== undefined || action.contest?.strike || action.sequence)) continue;
+      option.futile = option.afterStep = true;
+    }
+  }
+  // Another of its group acted for all of them this round (1.919).
+  if (combat.symbols?.groups && actor.groupActed === state.round) {
+    const main = combat.economy.budgets[0]!.id;
+    for (const option of options)
+      if (option.budget === main && option.kind !== "move") option.futile = option.afterGroup = true;
+  }
   // No hand free for it (1.918): shown, so the player sees what to put away.
   for (const option of options) {
     const needs = actor.actions.find((one) => one.id === (option.ready?.optionId ?? option.id))?.contest?.freeSlot;

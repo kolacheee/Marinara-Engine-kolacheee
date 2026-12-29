@@ -28,8 +28,8 @@ export interface RulesetRehearsal {
 // hard a fight is belongs to the game's difficulty and to the Game Master, and losing one is no fault (the owner, 2026-12-28).
 /** Won every time for less of the party's health than this, a fight is no fight. */
 const SCRATCHED = 0.1;
-/** So is one over in fewer rounds than this that cost less than a quarter of it. */
-const AT_ONCE = { rounds: 2.5, lost: 0.25 };
+/** So is one over within two rounds that cost less than this. */
+const AT_ONCE = { rounds: 2.05, lost: 0.15 };
 /** Lost every time with less of the opponents' health gone than this, it is hopeless. */
 const HARDLY_TOUCHED = 0.25;
 const TRIES = 6;
