@@ -370,6 +370,7 @@ export interface RulesetConditionBonus {
   multipleAttack?: number;
   /** The step of range a shot went into (1.885): 2 for the second, whose penalty this is; `condition` is
    *  then empty. */
+  /** 0 where a table of distances says it (1.919). */
   rangeStep?: number;
   /** The actions a turn was split into (1.885), whose lost dice these are; `condition` is then empty. */
   split?: number;

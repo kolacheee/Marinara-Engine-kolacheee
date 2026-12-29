@@ -561,6 +561,7 @@ export function rulesetUnaimableKey(option: DirectedRulesetOption): string {
   if (option.blocked === "no-cover") return "game.combat.ruleset.menu.noCover";
   if (option.blocked) return "game.combat.ruleset.menu.noFreeHand";
   if (option.afterWalk) return "game.combat.ruleset.menu.movedAlready";
+  if (option.afterStep) return "game.combat.ruleset.menu.walkedTooFar";
   if (option.futile) return "game.combat.ruleset.menu.fullHealth";
   return option.besideOnly ? "game.combat.ruleset.menu.noFoeBeside" : "game.combat.ruleset.menu.nobodyToAim";
 }

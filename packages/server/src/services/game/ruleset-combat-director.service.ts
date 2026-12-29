@@ -3922,7 +3922,7 @@ export function rulesetMenu(
         (option) => !asked || rulesetAnswerDeflects(definition, encounter, asked, option.id) !== false,
       )
     : rulesetCombatOptions(definition, encounter, actorId).filter(
-        (option) => !option.futile || option.heals || option.afterWalk || option.blocked,
+        (option) => !option.futile || option.heals || option.afterWalk || option.afterStep || option.blocked,
       );
   const entries = rulesetCatalogEntriesByRef(asked?.sheet?.catalogs ?? {});
   const offered = menu.map((option) => {

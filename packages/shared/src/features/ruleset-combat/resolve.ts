@@ -9846,7 +9846,7 @@ function applyChoice(
     return finish();
   }
   // Shown only to say why it can't be used after a walk (1.917).
-  if (option.afterWalk || option.blocked) return refusal(state, choice.actorId, "unknown-option", choice.optionId);
+  if (option.afterWalk || option.afterStep || option.blocked) return refusal(state, choice.actorId, "unknown-option", choice.optionId);
   // Offered only with an alteration that makes it usable now (1.253).
   if (option.alterNeeded && !alters?.some((alter) => alter.id === option.alterNeeded)) {
     return refusal(state, choice.actorId, "bad-alter", choice.optionId);

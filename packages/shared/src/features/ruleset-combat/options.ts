@@ -1877,9 +1877,8 @@ export function rulesetRangeStep(
     if (rulesetBlowKind(state, actor, target, action) !== "ranged") return null;
     const far = rulesetCombatantDistance(state, actor, target) * (combat.distance?.perCell ?? 1);
     const at = table.findIndex((one) => far <= one.upTo);
-    const step = at < 0 ? table.length : at + 1;
-    const value = table[step - 1]!.value;
-    return value === 0 ? null : { value, step };
+    const { value } = table[at < 0 ? table.length - 1 : at]!;
+    return value === 0 ? null : { value, step: 0 };
   }
   if (each === undefined || !positioned(state) || !rulesetPositionOf(actor) || !rulesetPositionOf(target)) return null;
   const reach = rulesetOptionReach(state, actor.id, action.id, action.range);
