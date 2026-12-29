@@ -209,6 +209,11 @@ const ARMS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:spear(?:s?(?:man|woman|maiden))?|halberd(?:ier)?|glaive|polearm|pike(?:man|woman)?|lancer?)\b/, "spear"],
   [/\bcrossbow(?:man|woman)?\b/, "crossbow"],
   [/\b(?:longbow|shortbow|recurve bow|hunting bow|archer|bow(?:man|woman)|bow and (?:arrows?|quiver))\b/, "bow"],
+  // a tool or a toy that shoots is held as a pistol (Genesys playtest, 2026-12-29: a nail-gun man drawn with a maul)
+  [
+    /\b(?:nail|rivet|staple|flare|stun|dart|bolt|glue|paint ?ball|zip|ray|laser|plasma|needle) ?guns?\b|\b(?:tasers?|blasters?|sidearms?|laser pistols?)\b/,
+    "pistol",
+  ],
   [/\b(?:shotgun)\b/, "shotgun"],
   [/\b(?:rifle)\b/, "rifle"],
   [/\brevolver\b/, "revolver"],

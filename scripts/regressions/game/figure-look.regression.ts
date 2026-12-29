@@ -347,6 +347,10 @@ assert.equal(figureLook("a man, a brass hourglass at the belt").build, undefined
 assert.equal(withWeapon({}, "Wolf claws").look?.arm, "none");
 assert.equal(withWeapon({}, "Fire axe").look?.arm, "axe");
 assert.equal(withWeapon({ look: { arm: "bat" } }, "Knife").look?.arm, "bat");
+// one who shoots is drawn with what he shoots, not the maul the story gave him (Genesys playtest, 2026-12-29)
+assert.equal(figureLook("a foreman with a nail gun").arm, "pistol");
+assert.equal(withWeapon({ look: { arm: "hammer" } }, "Nail gun").look?.arm, "pistol");
+assert.equal(withWeapon({ look: { arm: "rifle" } }, "Bayonet").look?.arm, "rifle");
 assert.deepEqual(figureLook("a shaved-headed kid in a red Bulls jersey"), {
   hair: "none",
   top: "tee",
