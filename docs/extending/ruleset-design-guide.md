@@ -113,7 +113,7 @@ A game on your ruleset is played in one of four combat types. The player chooses
 **Narrated** has no battle screen. The player writes, and the Game Master tells the fight in the story. If your ruleset has a bestiary and a `combat` or `cya` block, the Engine rolls each round before the Game Master writes: what the party's actions would do, and what every enemy does. It then writes the wounds, costs and conditions on the sheets and counts the health of the enemies.
 
 - **Choose it when** fights are rare, quick or part of the scene, and a character does one or two clear things in a round. It also suits a ruleset that has no combat rules of its own. Offer it beside another type too, because some players want the story without a battle screen.
-- **Leave it out when** a turn is made of several small actions, characters often react outside their turn, or distance decides what is possible. The Game Master tells one scene in each reply, so small steps and reactions get lost, and there is no board to measure on.
+- **Leave it out when** a turn is made of several small actions, characters often react outside their turn, a roll often buys a small bonus or penalty for somebody else's next roll, or distance decides what is possible. The Game Master tells one scene in each reply, so small steps, reactions and short-lived bonuses get lost, and there is no board to measure on.
 
 **Quick test.** Go through these questions in order. The first "yes" is your main combat type:
 
