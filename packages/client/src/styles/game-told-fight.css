@@ -13,7 +13,16 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  padding: max(9rem, 24%) 2rem 0;
+  /* below the place card and the quest, however tall they stand (D&D Narrated playtest, 2026-12-29: the place and the
+     quest covered the ogre) */
+  padding: max(
+      9rem,
+      24%,
+      calc(var(--gm-place-bottom, 0px) + 1rem),
+      calc(var(--gm-quest-foot, 0px) + 1rem),
+      calc(var(--gm-partyfloat-bottom, 0px) + 1rem)
+    )
+    2rem 0;
   pointer-events: none;
 }
 .gm-toldfight__side {
@@ -50,11 +59,16 @@
   font-size: 0.6875rem;
 }
 .gm-toldfight__side b {
+  /* two lines before it is cut (Genesys playtest, 2026-12-29: "Rustcrow ..." for every one of the gang) */
+  display: -webkit-box;
   overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-size: 0.875rem;
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 .gm-toldfight__side b::first-letter {
   text-transform: uppercase;
@@ -117,7 +131,7 @@
 @media (max-width: 767px) {
   .gm-toldfight__ground {
     gap: 0.5rem;
-    padding: 7rem 0.5rem 0;
+    padding: max(7rem, calc(var(--gm-place-bottom, 0px) + 0.5rem)) 0.5rem 0;
   }
   .gm-toldfight__side {
     max-width: 50%;

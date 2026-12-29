@@ -69,6 +69,8 @@ export function layRails(S, place, spot) {
   }
   // the track itself, once where lines share it, in pieces from post to post; and each station once, with the lines that call there
   const free = (x, y, nx, ny) => { let least = 2; for (const s of [1, -1]) { let d = 0; while (d < 2 && G.in(Math.floor(x + nx * s * (d + .1)), Math.floor(y + ny * s * (d + .1))) && (isWay(G.at(Math.floor(x + nx * s * (d + .1)), Math.floor(y + ny * s * (d + .1)))) || isWater(G.at(Math.floor(x + nx * s * (d + .1)), Math.floor(y + ny * s * (d + .1)))))) d += .1; least = Math.min(least, d); } return least; };
+  // where each station really stands, in kilometers: the town draws the city in, a ride takes the time of the real way
+  const km = new Map(); for (const line of place.rails || []) for (const stop of line.stops) if (stop.name && !km.has(stop.name)) km.set(stop.name, [stop.x, stop.y]);
   S.track = []; S.stations = []; const laidAt = new Map(), cell = (x, y) => Math.floor(x / 4) + ',' + Math.floor(y / 4);
   for (const line of S.rails) { for (let i = 1; i < line.pts.length; i++) { const [ax, ay] = line.pts[i - 1], [bx, by] = line.pts[i], len = Math.hypot(bx - ax, by - ay); if (len < .05) continue; const n = Math.max(1, Math.round(len / 4)), dx = (bx - ax) / len, dy = (by - ay) / len;
       for (let k = 0; k < n; k++) { const a = [ax + dx * len * k / n, ay + dy * len * k / n], b = [ax + dx * len * (k + 1) / n, ay + dy * len * (k + 1) / n], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; let had = false;
@@ -77,6 +79,6 @@ export function layRails(S, place, spot) {
     for (const s of line.stops) { const had = S.stations.find((o) => o.name === s.name); if (had) { if (!had.lines.includes(line.name)) had.lines.push(line.name); continue; }
       let best = null; for (let i = 1; i < line.pts.length; i++) { const [ax, ay] = line.pts[i - 1], [bx, by] = line.pts[i], len = Math.hypot(bx - ax, by - ay) || 1, dx = (bx - ax) / len, dy = (by - ay) / len, u = Math.min(len, Math.max(0, (s.x - ax) * dx + (s.y - ay) * dy)), d = Math.hypot(ax + dx * u - s.x, ay + dy * u - s.y); if (!best || d < best.d - .1 || (d < best.d + .1 && len > best.len)) best = { d, ax, ay, dx, dy, len, u }; }
       // the platforms lie on a straight, not round a corner
-      const u = best.len > 7.4 ? Math.min(best.len - 3.7, Math.max(3.7, best.u)) : best.len / 2, x = best.ax + best.dx * u, y = best.ay + best.dy * u; Object.assign(s, { x, y }); S.stations.push({ name: s.name, x, y, dx: best.dx, dy: best.dy, kind: line.kind, free: free(x, y, -best.dy, best.dx), lines: [line.name] }); } }
+      const u = best.len > 7.4 ? Math.min(best.len - 3.7, Math.max(3.7, best.u)) : best.len / 2, x = best.ax + best.dx * u, y = best.ay + best.dy * u; Object.assign(s, { x, y }); S.stations.push({ name: s.name, x, y, dx: best.dx, dy: best.dy, kind: line.kind, free: free(x, y, -best.dy, best.dx), lines: [line.name], ...(km.has(s.name) ? { km: km.get(s.name) } : {}) }); } }
   S.railCity = String(place.name || '').toLowerCase();
 }

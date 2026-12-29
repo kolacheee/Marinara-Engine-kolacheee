@@ -37,6 +37,7 @@ import {
   layOutInterior,
   parseWorldKit,
   worldBuildingHasRooms,
+  worldNamedPlaceUse,
   worldInterior,
   worldInteriorByHand,
   worldInteriorPeopleAt,
@@ -541,6 +542,15 @@ try {
   assert.equal(named("The Old Quarter"), false, "a story's quarter has no rooms");
   assert.equal(named("The Harbour Inn"), true, "a story's inn has");
   assert.equal(named("Mother Agatha's"), true, "a plain name has");
+  // Open ground is no building, whatever building its name has in it.
+  assert.equal(named("Pump House Yard"), false, "a yard has no rooms");
+  assert.equal(named("Courtyard of the Old Temple"), false, "nor a temple's courtyard");
+  assert.equal(named("Garden behind the inn, Old Town"), false, "nor a garden behind an inn");
+  assert.equal(named("The Garden Shed"), true, "a shed in a garden has");
+  assert.equal(named("Yard Office"), true, "and an office in a yard");
+  // A house for machines is a workroom, not a hall.
+  assert.equal(worldNamedPlaceUse("Monvale Pump House"), "workshop", "a pump house is a works");
+  assert.equal(worldNamedPlaceUse("Old Gas Works"), "workshop", "and a gas works");
 
   // ── A place's tags decide what it is furnished as, and the evening follows ──
   {

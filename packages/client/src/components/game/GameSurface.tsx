@@ -453,7 +453,7 @@ import { GameMenu } from "./menu/GameMenu";
 import { SessionEnd } from "./menu/SessionEnd";
 import { CampPage } from "./menu/CampPage";
 import type { StoredMenuCard } from "./menu/game-menu-types";
-import { GameHudBar, GameHudPlace, GameKeys, GameHudQuest } from "./GameHud";
+import { GameHudBar, GameHudPlace, GameKeys, GameHudQuest, partyFloatBottom } from "./GameHud";
 import { useStoryQuests } from "../../hooks/use-game-company";
 import { useGameKeys } from "../../hooks/use-game-keys";
 import { useGameMenuStore } from "../../stores/game-menu.store";
@@ -16113,7 +16113,11 @@ function GameSurfaceComponent({
                   <div
                     data-game-float="map-and-party"
                     data-mari-part="game-hud"
+                    ref={overhaulActive ? partyFloatBottom : undefined}
                     className={cn(
+                      // in the new layout: under the place card and over a told fight, which hid the Story Points
+                      // (Genesys playtest, 2026-12-29)
+                      overhaulActive && "gm-partyfloat",
                       // On a phone it stops short of the control-button rows in the right half of the chat. On an
                       // ultrawide screen it keeps to a 90rem play area around the narration, as the widget rails do,
                       // instead of the far corner (QC panel 6, p11-08, p8-13).
@@ -17446,7 +17450,8 @@ function GameSurfaceComponent({
                   </div>
                 ) : null}
               </div>
-              <GameHudQuest quest={menuQuest} />
+              {/* in a fight the story tells, the quest waits in the journal: it stood over the foes */}
+              <GameHudQuest quest={toldFightShown ? undefined : menuQuest} />
             </div>
           )}
         <div data-gm-layer="" className="gm-skin" />

@@ -155,7 +155,18 @@
    2026-12-27). */
 .gm-storyclocks,
 .gm-trackers {
-  top: max(6rem, calc(var(--gm-place-bottom, 5.5rem) + 0.5rem));
+  top: max(6rem, calc(var(--gm-place-bottom, 5.5rem) + 0.5rem), calc(var(--gm-partyfloat-bottom, 0px) + 0.5rem));
+}
+/* the ruleset's party sheet and clocks: under the place card (they lay behind it), and over a fight the story tells,
+   where a Story Point is spent (Genesys playtest, 2026-12-29) */
+.gm-partyfloat {
+  top: calc(var(--gm-place-bottom, 5.5rem) + 0.5rem) !important;
+  z-index: 27;
+}
+/* in a fight the story tells, the story's trackers make way for the fighters they stood over (D&D, Genesys and Call
+   of Cthulhu playtests, 2026-12-29) */
+[data-chat-mode="game"]:has(.gm-toldfight) :is(.gm-trackers, .gm-storyclocks) {
+  display: none;
 }
 /* the ruleset's own clocks start at the card's height too, under it (Sonnet V20 playtest, 2026-12-28) */
 [data-component="GameProgressClocks"] {

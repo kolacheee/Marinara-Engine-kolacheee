@@ -72,6 +72,7 @@ import {
   WORLD_SEEN_RADIUS,
   WORLD_TOWN_HD2D_CELLS_PER_MINUTE,
   WORLD_TOWN_SPOT,
+  worldTownRideSchema,
   WORLD_WALK_STEPS_MAX,
   WORLD_WAYSTONE_REACH,
   worldAddedPlace,
@@ -307,6 +308,8 @@ export const visitTownSchema = z.object({
   to: z.string().min(1).max(16),
   label: z.string().trim().min(1).max(120).optional(),
   walked: z.number().min(0).max(20000).optional(),
+  /** The last leg went by train (fork): on top of the walk to the station. */
+  rode: worldTownRideSchema.optional(),
   /** A spot the story waits at (`storyTownSpots`) that the party came to, in cells of the whole 3D town. */
   at: z
     .object({
@@ -2810,7 +2813,7 @@ export function createOverworld(db: DB) {
     }));
     return { home, kept, carried };
   };
-  const visitTown = async (chatId: string, { to, label, walked, at }: z.infer<typeof visitTownSchema>) => {
+  const visitTown = async (chatId: string, { to, label, walked, rode, at }: z.infer<typeof visitTownSchema>) => {
     const chats = createChatsStorage(db);
     const chat = await chats.getById(chatId);
     if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
@@ -2830,7 +2833,7 @@ export function createOverworld(db: DB) {
     const minutes =
       walked === undefined
         ? worldTownMinutes(found.town, found.at, to)
-        : Math.max(1, Math.round(walked / WORLD_TOWN_HD2D_CELLS_PER_MINUTE));
+        : Math.max(1, Math.round(walked / WORLD_TOWN_HD2D_CELLS_PER_MINUTE)) + (rode?.minutes ?? 0);
     let visit: WorldTownVisit | undefined;
     let time: GameTime | undefined;
     const updated = await chats.patchMetadata(chatId, (fresh) => {
@@ -2850,6 +2853,7 @@ export function createOverworld(db: DB) {
         // The story's spots the party came to since the last turn told, for its step events.
         steps: [...(found.visit?.steps ?? []), ...(at ? [at] : [])].slice(-WORLD_WALK_STEPS_MAX),
         ...(spot ? { label } : {}),
+        ...(spot && rode ? { rode } : {}),
       };
       time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), minutes);
       return {

@@ -74,8 +74,11 @@ export function ToldFightStage({
 
   const party = members.map((member) => {
     const stored = storedCard?.(member.id);
-    const bars: MemberBar[] = ofRuleset?.(stored).bars ?? memberBars(cards[member.id], stored);
-    const health = bars.find((bar) => bar.kind === "hp" && !bar.open);
+    const sheet = ofRuleset?.(stored);
+    const bars: MemberBar[] = sheet?.bars ?? memberBars(cards[member.id], stored);
+    // A ruleset's sheet says itself who is down: its first bar may be stress that counts up from nothing (Fate
+    // playtests, 2026-12-29: both fencers drawn lying on the floor, unhurt, through the whole fight)
+    const health = sheet ? { value: sheet.down ? 0 : 1, max: 1 } : bars.find((bar) => bar.kind === "hp" && !bar.open);
     return { member, health, bars: bars.filter((bar) => !bar.open).slice(0, 2) };
   });
   const opponents = useMemo(() => {
@@ -124,7 +127,7 @@ export function ToldFightStage({
             <li key={member.id}>
               <i data-stage-fighter={member.id} className={cn(!figures.has(member.id) && "is-empty")} />
               <div>
-                <b>{member.name}</b>
+                <b title={member.name}>{member.name}</b>
                 {bars.map((bar) => (
                   <span key={bar.label ?? bar.kind} className={`is-${bar.kind}`}>
                     <em>{bar.label ?? t(`game.menu.bar.${bar.kind}`)}</em>
@@ -146,7 +149,7 @@ export function ToldFightStage({
               <li key={id}>
                 <i data-stage-fighter={id} className={cn(!figures.has(id) && "is-empty")} />
                 <div>
-                  <b>{foe.name}</b>
+                  <b title={foe.name}>{foe.name}</b>
                   <span className={`is-${state}`}>
                     <em>{t(`game.hud.enemy.${state}`)}</em>
                   </span>

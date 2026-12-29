@@ -1693,6 +1693,8 @@ export function useTownVisit() {
       label?: string;
       walked?: number;
       spot?: { x: number; y: number };
+      /** The last leg went by train. */
+      rode?: { line: string; from: string; minutes: number };
     }) =>
       api.post<{
         visit: WorldTownVisit;
@@ -1706,6 +1708,7 @@ export function useTownVisit() {
         to: data.to,
         ...(data.label ? { label: data.label } : {}),
         ...(data.walked !== undefined ? { walked: data.walked } : {}),
+        ...(data.rode ? { rode: data.rode } : {}),
         // a spot the story waits at
         ...(data.spot ? { at: data.spot } : {}),
       }),

@@ -149,6 +149,10 @@ export interface Hd2dTownApi {
   goToSpot(name: string): void;
   /** The elevated railway's named stations, the nearest first, each with its line; none in a town without one. */
   stations(): Array<{ name: string; line: string; far: number }>;
+  /** By train from the station at hand to another by name (dry: only how). Null: at no station, or no line between. */
+  ride(name: string, dry?: boolean): { line: string; from: string; to: string; minutes: number } | null;
+  /** A station's name as the story would say it ("Grenelle station"). */
+  stationWords(name: string): string;
   /** Out of the building the party is in, onto the street before its door. */
   stepOut(): void;
   takeWalked(): number;

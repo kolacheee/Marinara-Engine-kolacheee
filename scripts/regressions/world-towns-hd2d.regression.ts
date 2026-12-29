@@ -136,6 +136,20 @@ const visit = worldTownVisitSchema.parse({
 });
 assert.match(worldTownVisitText(game, town, visit, 12), /walked to a goldsmith's shop in St Giles\./u);
 assert.equal(worldTownVisitSchema.safeParse({ ...visit, label: "x".repeat(121) }).success, false);
+// a ride on the elevated railway is told as one, with its minutes and the fare left to the story
+assert.match(
+  worldTownVisitText(
+    game,
+    town,
+    worldTownVisitSchema.parse({
+      ...visit,
+      label: "Clark and Lake station",
+      rode: { line: "Loop Elevated", from: "Quincy", minutes: 9 },
+    }),
+    12,
+  ),
+  /taken the Loop Elevated from Quincy to Clark and Lake station \(about 9 minutes.*fare/u,
+);
 
 // ── One spot a settlement, latest first ──
 let spots: WorldTownHd2dSpot[] = [];

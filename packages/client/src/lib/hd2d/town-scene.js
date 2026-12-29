@@ -2205,6 +2205,22 @@ function goToSpot(name) {
     const at = kind === 'square' ? (() => { const mx = cells.reduce((s, c) => s + c[0], 0) / cells.length, my = cells.reduce((s, c) => s + c[1], 0) / cells.length; return cells.reduce((b, c) => (Math.hypot(c[0] - mx, c[1] - my) < Math.hypot(b[0] - mx, b[1] - my) ? c : b)); })() : cells[n % cells.length], c = W.nearFree(...at);
     W.told = { name, x: c[0] + .5, y: c[1] + .5 }; keys.clear(); L.pos.set(c[0] + .5, c[1] + .5); L.queue = []; W.trail = []; W.leftDoor = null; setBeside(.4, .1); lastCell = null; tick(0, true); cam.position.copy(camGoal()); save(); return; } }
 
+const stationWords = (name) => (/station|bahnhof|\bstop\b|halt\b/i.test(name) ? name : `${name} station`);
+/** A station is at hand within this many cells of the party: the street under its platforms. */
+const AT_STATION = 6;
+/** How a ride goes from the station at hand to one by name: the line (or two, with one change) and the minutes spent
+ *  waiting and riding, at about 20 km/h with the stops (the real way's length, a seventh longer than straight). */
+function ridePlan(name) {
+  const T = world && !IN ? townOf(g2spec()) : null, all = T?.L ? T.Q.city.S.stations || [] : []; if (!all.length) return null;
+  const X = AC.x * MW + world.lead.pos.x, Y = AC.y * MH + world.lead.pos.y, from = all.map((s) => [Math.hypot(s.x - X, s.y - Y), s]).filter(([d]) => d <= AT_STATION).sort((a, b) => a[0] - b[0])[0]?.[1], to = all.find((s) => s.name === name);
+  if (!from || !to || from.name === to.name) return null;
+  // the real way's length; a city saved before stations knew theirs: a cell of the drawn town as some 12 metres
+  const km = (a, b) => (a.km && b.km ? Math.hypot(a.km[0] - b.km[0], a.km[1] - b.km[1]) : Math.hypot(a.x - b.x, a.y - b.y) * .012) * 1.15, mins = (k) => k * 3;
+  const both = from.lines.find((l) => to.lines.includes(l));
+  if (both) return { line: both, from: from.name, to: to.name, minutes: Math.max(2, Math.round(3 + mins(km(from, to)))) };
+  let best = null; for (const via of all) { if (via === from || via === to) continue; const a = from.lines.find((l) => via.lines.includes(l)), b = to.lines.find((l) => via.lines.includes(l)); if (!a || !b) continue; const k = km(from, via) + km(via, to); if (!best || k < best.k) best = { k, a, b, via }; }
+  return best && { line: `${best.a}, changing at ${best.via.name} to the ${best.b}`, from: from.name, to: to.name, minutes: Math.round(6 + mins(best.k)) }; }
+
 function load(arriveAt) {
   $('busy')?.classList.remove('off');
   setTimeout(async () => {
@@ -2578,6 +2594,11 @@ const api = {
   /** The elevated railway's named stations, the nearest first, each with its line. */
   stations() { const T = world && townOf(g2spec()), all = T?.L ? T.Q.city.S.stations || [] : []; if (!all.length) return []; const X = AC.x * MW + world.lead.pos.x, Y = AC.y * MH + world.lead.pos.y, seen = new Set();
     return all.filter((s) => s.name && !seen.has(s.name) && seen.add(s.name)).map((s) => ({ name: s.name, line: s.lines.join(', '), far: Math.hypot(s.x - X, s.y - Y) })).sort((a, b) => a.far - b.far); },
+  /** By train from the station the party stands at to another (dry: only how; else the party is set down there, and
+   *  the ride is not counted as walked). Null when the party stands at no station, or no line runs between the two. */
+  ride(name, dry = false) { const plan = ridePlan(name); if (!plan || dry) return plan; const walked = walkedAcc; goToSpot(stationWords(name)); walkedAcc = walked; return plan; },
+  /** A station's name as the story would say it, so that a quarter of the same name doesn't take it ("Grenelle"). */
+  stationWords,
   /** Out of the building the party is in, onto the street before its door. */
   stepOut() { if (IN) leaveHouse(); },
   /** Back into the building the party stands before (its door key), as when the view is drawn anew. False when that door isn't at hand. */
