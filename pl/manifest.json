@@ -1,6 +1,6 @@
 {
   "language": "pl",
-  "sourceCommit": "33ba5f72a",
+  "sourceCommit": "db3ae223f",
   "files": [
     {
       "path": "CONFIGURATION.md",
@@ -509,8 +509,8 @@
     },
     {
       "path": "game/mrpg-classes.md",
-      "sha256": "55367d4e7e0ce41f1f185772ad0183605c8eb6e0f3fe91cb73944f236ad18bd0",
-      "bytes": 17977
+      "sha256": "c7d8c66c37d0500dc047ef74226a207b470b376697f538f0a572187f35a40cf1",
+      "bytes": 18374
     },
     {
       "path": "game/party-and-npcs.md",
