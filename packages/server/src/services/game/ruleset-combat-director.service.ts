@@ -6493,9 +6493,9 @@ function rulesetCandidatesFrom(
         const treats = (result: RulesetCombatContestResult) =>
           ally && (result.ends ?? []).some((entry) => entry.on === "target" && theirs.has(entry.condition));
         // What a result puts on them that they do not hold yet, or hold at a lower number.
-        const adds = (entry: { condition: string; value?: number }) =>
+        const adds = (entry: { condition: string; value?: number | "margin" }) =>
           !theirs.has(entry.condition) ||
-          (entry.value !== undefined &&
+          (typeof entry.value === "number" &&
             entry.value > (rulesetConditionPoints(definition, target, entry.condition) ?? 0));
         // What a result puts on them, read as any condition is: a shove with nowhere to send them
         // (cornered, or held in place) does nothing.
@@ -7697,11 +7697,16 @@ function rulesetByResult(
 
 /** A condition a contest's result puts on, as an action's: for the rounds it names, else until it is ended
  *  (escaping a grapple, standing up). */
-function rulesetContestApplied(entry: { condition: string; rounds?: number; value?: number }): RulesetCombatApplies {
+function rulesetContestApplied(entry: {
+  condition: string;
+  rounds?: number;
+  value?: number | "margin";
+}): RulesetCombatApplies {
   return {
     condition: entry.condition,
     duration: entry.rounds !== undefined ? { rounds: entry.rounds } : "until-dispelled",
-    ...(entry.value !== undefined ? { value: entry.value } : {}),
+    // What it will be won by is not known yet (1.919): three is a fair guess.
+    ...(entry.value !== undefined ? { value: entry.value === "margin" ? 3 : entry.value } : {}),
   };
 }
 
