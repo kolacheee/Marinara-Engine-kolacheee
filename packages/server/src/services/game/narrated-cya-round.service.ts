@@ -24,6 +24,7 @@ import {
 import {
   TOLD_ASPECT,
   TOLD_MAKES_TEXT,
+  askedFor,
   askedOfEach,
   TOLD_NEW_NAME,
   withToldAspect,
@@ -638,19 +639,26 @@ export async function throwToldCyaRound(input: {
           .sort((a, b) => named(b, friends) - named(a, friends));
         picked = spoken ?? picked;
         if (picked && invoking(picked)) invoked.add(aspectOf(picked));
+      } else if (asking.kind === "answer" && asking.unit && queue.includes(asking.unit)) {
+        // How the player said they meet a blow, "she dodges", is how they meet it.
+        const words = spokenOf.get(asking.unit) ?? "";
+        picked = options.find((one) => askedFor(words, one.label)) ?? picked;
       } else if (
         asking.kind === "spend" &&
-        asking.unit === player &&
-        actor === player &&
+        asking.unit === actor &&
+        queue.includes(actor) &&
         picked?.id === "keep" &&
         !paid
       ) {
-        // (of several aspects the one the player spoke of most)
+        // (of several aspects the one the player spoke of most, and only for whom it was spoken of)
+        const words = spokenOf.get(actor) ?? "";
         const wanted = options
           .filter(
-            (one) => (one.cost || one.id.startsWith("invoke~")) && (mentions(one.cost ?? "") || mentions(one.label)),
+            (one) =>
+              (one.cost || one.id.startsWith("invoke~")) &&
+              (mentions(one.cost ?? "", words) || mentions(one.label, words)),
           )
-          .sort((a, b) => mentions(b.label) - mentions(a.label))[0];
+          .sort((a, b) => mentions(b.label, words) - mentions(a.label, words))[0];
         if (wanted) [picked, paid] = [wanted, true];
       }
       state.asking = null;
@@ -890,6 +898,12 @@ export async function throwToldCyaRound(input: {
           const rolls = attack ? thrown : thrown.slice(-1);
           const hit = rolls.map((one) => !!one.good).lastIndexOf(true);
           const harm = done.harms.get(aim) ?? 0;
+          // (whoever goes down of a wound has no health left, which is more than the blow did)
+          const dealt = done.state.log.reduce(
+            (sum, { code, actor, values }) =>
+              /^harm(?:_rolled)?$/u.test(code ?? "") && actor === aim ? sum + (Number(values?.amount) || 0) : sum,
+            0,
+          );
           const after = done.state.units.find((one) => one.id === aim)!;
           const before = base.units.find((one) => one.id === aim)!;
           at.set(aim, {
@@ -901,7 +915,7 @@ export async function throwToldCyaRound(input: {
                 definition,
                 roll,
                 unit.name,
-                harm > 0 && nth === (hit < 0 ? rolls.length - 1 : hit) ? String(harm) : "",
+                harm > 0 && nth === (hit < 0 ? rolls.length - 1 : hit) ? String(dealt || harm) : "",
               ),
             ),
             ...(after.side === "foe" && !after.out && fighterData(after).lost ? { stops: true as const } : {}),

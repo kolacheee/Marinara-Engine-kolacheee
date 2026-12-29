@@ -17,7 +17,7 @@ process.env.DATA_DIR = mkdtempSync(join(tmpdir(), "narrated-round-"));
 process.env.FILE_STORAGE_DIR = join(process.env.DATA_DIR, "storage");
 const { narratedFightNow, narratedRound } =
   await import("../../../packages/server/src/services/game/narrated-foes.service.js");
-const { heldRead, toldFoesHeld, toldRoundText, writeToldRound } =
+const { askedOfEach, heldRead, toldFoesHeld, toldRoundText, writeToldRound } =
   await import("../../../packages/server/src/services/game/narrated-round.service.js");
 
 const { withAskedBuy } = await import("../../../packages/server/src/services/game/asked-buys.js");
@@ -396,5 +396,15 @@ assert.equal(
   assert.equal(withAskedBuy(check, pays, "With luck nobody sees me.", "Ada"), check);
   assert.match(withAskedBuy(check, pays, "I spend some luck on it.", "Ada"), /buy="luck"/u);
   assert.match(withAskedBuy(check.replace("]", ' who="Bo"]'), pays, "I invoke my aspect.", "Ada"), /who="Bo"\]/u);
+}
+// A sentence that goes on about a friend is the friend's, not the player's character's.
+{
+  const two = [
+    { id: "ada", name: "Ada" },
+    { id: "ben", name: "Ben Hollis" },
+  ];
+  const said = askedOfEach("Ben strikes the wolf. If a blow comes, he dodges. I aim.", two, "ada");
+  assert.match(said.get("ben")!, /strikes.*dodges/u);
+  assert.equal(said.get("ada")!.trim(), "i aim");
 }
 console.log("narrated round: ok");

@@ -7166,7 +7166,17 @@ export function rulesetCombatOptions(
   // read for every option and target, which worked each one out afresh thousands of times a menu.
   const work = () => withRulesetPlanMemo(() => combatOptions(definition, state, actorId));
   const kept = keptMenus.get(state);
-  if (!kept || kept.definition !== definition || reachUnbought || placeless || placedFrom || lairLent || freeUse || rulesetDefiance()) return work();
+  if (
+    !kept ||
+    kept.definition !== definition ||
+    reachUnbought ||
+    placeless ||
+    placedFrom ||
+    lairLent ||
+    freeUse ||
+    rulesetDefiance()
+  )
+    return work();
   let menu = kept.menus.get(actorId);
   if (!menu) kept.menus.set(actorId, (menu = work()));
   else rulesetNoteFight(state);
