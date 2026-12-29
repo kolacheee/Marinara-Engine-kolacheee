@@ -287,6 +287,7 @@ function creatureAction(action: RulesetCreatureAction): RulesetStatBlockAction {
     ...(action.criticalCost ? { criticalCost: action.criticalCost } : {}),
     ...(action.pierce ? { pierce: action.pierce } : {}),
     ...(action.armorDivisor ? { armorDivisor: action.armorDivisor } : {}),
+    ...(action.spendsDefense ? { spendsDefense: action.spendsDefense } : {}),
     ...(action.autoHit ? { autoHit: true } : {}),
     ...(action.needs ? { needs: [...action.needs] } : {}),
     ...(action.needs && action.needsAny ? { needsAny: true as const } : {}),

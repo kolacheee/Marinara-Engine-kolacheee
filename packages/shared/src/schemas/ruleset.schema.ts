@@ -9671,6 +9671,9 @@ const creatureActionFullSchema = z
     pierce: z.number().int().min(1).max(100).optional(),
     /** The target's armor is divided by this before it takes anything off (Capability API 1.919). */
     armorDivisor: z.number().min(0.1).max(100).optional(),
+    /** Rolls of `combat.attackRoll.defend` its user has not until their next turn once it struck (Capability API 1.919):
+     *  a heavy weapon that has to be readied before it can parry. */
+    spendsDefense: z.array(sheetId).min(1).max(4).optional(),
     /** The amount simply lands: no roll to make. */
     autoHit: z.boolean().optional(),
     damage: creatureDamageSchema.optional(),
@@ -12420,6 +12423,9 @@ export const rulesetItemAttackSchema = z
     /** The target's armor is divided by this before it takes anything off (Capability API 1.919), with
      *  `combat.attackRoll.armor`: a laser's 2. */
     armorDivisor: z.number().min(0.1).max(100).optional(),
+    /** Rolls of `combat.attackRoll.defend` its user has not until their next turn once it struck (Capability API 1.919):
+     *  a heavy weapon that has to be readied before it can parry. */
+    spendsDefense: z.array(sheetId).min(1).max(4).optional(),
     /** A condition the target takes when the harm the blow dealt reaches `atLeast`, for `rounds` of
      *  their own turns or until something takes it off. `atLeast: 0` (Capability API 1.511) is any
      *  hit, harm or not: a net's restraint. */
@@ -16778,12 +16784,13 @@ const combatCheckSchema = z.object({ id: sheetId, label, value: rulesetValueRefS
 
 /** A condition a contest's result puts on. `rounds` gives it a clock; without one it lasts until
  *  something ends it. `value` (Capability API 1.862) is the number it goes on at, for a condition that
- *  holds one (a condition held at 2). */
+ *  holds one (a condition held at 2); `"margin"` (Capability API 1.919), with `attackRoll.under`, what the contest was
+ *  won by, a loser who failed their own roll counted as making it by 0. */
 const contestAppliesSchema = z
   .object({
     condition: sheetId,
     rounds: z.number().int().min(1).max(100).optional(),
-    value: z.number().int().min(1).max(100).optional(),
+    value: z.union([z.number().int().min(1).max(100), z.literal("margin")]).optional(),
     /** `rounds` counted on the winner's turns, from their next one (Capability API 1.918): with 1, "until the
      *  end of your next turn", 2e's Grapple. `"this-turn"` with 1 ends with the turn it was won in: 2e's Feint. */
     of: z.enum(["source", "this-turn"]).optional(),
@@ -17984,6 +17991,9 @@ const combatObjectSchema = z
         /** What harm of a kind that got past the armor is multiplied by (Capability API 1.893), rounded
          *  down and never below 1: GURPS's cutting 1.5 and impaling 2. Kinds it does not name stay as they are. */
         wounds: z.record(z.string(), z.number().min(0.25).max(5)).optional(),
+        /** Kinds of harm whose dice never come to less than 1 before armor (Capability API 1.919), however much is taken
+         *  off them. */
+        least: z.array(z.string().trim().min(1).max(80)).min(1).max(12).optional(),
         /** Words a damage column or an item's damage may start with in place of dice (Capability API
          *  1.893), each read off the attacker's sheet as the fight begins: `count` dice of `sides`, plus
          *  `flat`, plus any number written after the word. GURPS's "sw+1" and "thr-1". */
@@ -22918,7 +22928,7 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
           );
       }
       // A condition put on at a number (1.862) holds one, no higher than its max.
-      const valued = (entry: { condition: string; value?: number }, where: (string | number)[]) => {
+      const valued = (entry: { condition: string; value?: number | "margin" }, where: (string | number)[]) => {
         if (entry.value === undefined) return;
         const held = combat.conditions?.find((one) => one.condition === entry.condition)?.value;
         if (!held)
@@ -22926,7 +22936,7 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
             [...where, "value"],
             `"${entry.condition}" holds no value, so write one under its combat.conditions entry before a contest puts it on at ${entry.value}`,
           );
-        else if (entry.value > held.max)
+        else if (typeof entry.value === "number" && entry.value > held.max)
           issue([...where, "value"], `"${entry.condition}" holds a value of ${held.max} at most, not ${entry.value}`);
       };
       const damageTypes = combat.damageTypes?.map((type) => type.trim().toLowerCase());

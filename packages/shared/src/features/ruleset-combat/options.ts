@@ -4765,7 +4765,7 @@ export function rulesetUnderDefense(
 ): { label: string; value: number; retreat?: number } | null {
   const combat = definition.combat;
   if (!combat?.attackRoll?.under || !combat.attackRoll.defend || !target.defends?.length) return null;
-  const qualities = action.damage?.qualities ?? [];
+  const qualities = [...(action.damage?.qualities ?? []), ...(action.qualities ?? [])];
   // Stepping back as they do (1.919), once between two turns.
   const retreat = rulesetMayStepBack(definition, state, target, attacker, action)
     ? combat.attackRoll.defend.retreat
@@ -4783,6 +4783,7 @@ export function rulesetUnderDefense(
     );
   let best: { label: string; value: number; retreat?: number } | null = null;
   for (const one of rulesetDefendsNow(definition, target)) {
+    if (one.id !== undefined && target.flags.unready?.includes(one.id)) continue;
     if (one.notAgainst?.some((quality) => qualities.includes(quality))) continue;
     if ((one.blows && one.blows !== blow) || (one.armed && !armed())) continue;
     // A parry made again before their next turn is a worse one, and a block is made once (1.909).
@@ -4790,7 +4791,9 @@ export function rulesetUnderDefense(
     if (one.again?.uses !== undefined && used >= one.again.uses) continue;
     const value = one.dice - used * (one.again?.less ?? 0);
     const more = (one.id !== undefined && retreat?.[one.id]) || 0;
-    if (!best || value + more > best.value + (best.retreat ?? 0))
+    // Of two as good with the step, the one that needs it less.
+    const lead = best ? value + more - best.value - (best.retreat ?? 0) : 1;
+    if (!best || lead > 0 || (lead === 0 && value > best.value))
       best = { label: one.label, value, ...(more ? { retreat: more } : {}) };
   }
   return best;

@@ -4160,6 +4160,7 @@ function itemAttackActions(
       ...(criticalCost ? { criticalCost } : {}),
       ...(pierce ? { pierce } : {}),
       ...(attack.armorDivisor ? { armorDivisor: attack.armorDivisor } : {}),
+      ...(attack.spendsDefense ? { spendsDefense: attack.spendsDefense } : {}),
       ...(ammo ? { ammo: riders ? { ...ammo, riders } : ammo } : {}),
       ...(clip ? { clip } : {}),
       ...(attack.modes?.length || shotModes.length || aimModes.length
@@ -5905,6 +5906,7 @@ function blockActions(
     ...(action.criticalCost ? { criticalCost: action.criticalCost } : {}),
     ...(action.pierce ? { pierce: action.pierce } : {}),
     ...(action.armorDivisor ? { armorDivisor: action.armorDivisor } : {}),
+    ...(action.spendsDefense ? { spendsDefense: action.spendsDefense } : {}),
     ...(action.autoHit ? { autoHit: true } : {}),
     ...(action.needs ? { needs: [...action.needs] } : {}),
     ...(action.needs && action.needsAny ? { needsAny: true as const } : {}),

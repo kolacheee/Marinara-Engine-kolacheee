@@ -573,6 +573,8 @@ export interface RulesetStatBlockAction {
   pierce?: number;
   /** What the target's armor is divided by (1.919). */
   armorDivisor?: number;
+  /** Defense rolls its user has not until their next turn (1.919). */
+  spendsDefense?: string[];
   autoHit?: boolean;
   /** Senses a target must have for this to affect it (Capability API 1.127). */
   needs?: string[];
@@ -1120,6 +1122,8 @@ export interface RulesetCombatAction {
   pierce?: number;
   /** What the target's armor is divided by (1.919). */
   armorDivisor?: number;
+  /** Defense rolls its user has not until their next turn (1.919). */
+  spendsDefense?: string[];
   /** The per-die target a pool fight throws this attack against, where the ruleset lets it move: a
    *  weapon's own. Without one the attack is thrown against the pool's usual target. */
   target?: number;
@@ -2035,7 +2039,7 @@ export interface RulesetCombatContestResult {
 export interface RulesetContestApplies {
   condition: string;
   rounds?: number;
-  value?: number;
+  value?: number | "margin";
   of?: "source" | "this-turn";
   endsAfter?: "attacked-by-source" | "own-attack";
   endsAway?: { beyond: number };
@@ -2582,6 +2586,8 @@ export interface RulesetCombatant {
     walked?: true;
     /** How much of the walk was spent this turn (1.919), which an action's step is measured against. */
     walkedCells?: number;
+    /** Defense rolls a blow of its own took from it until its next turn (1.919). */
+    unready?: string[];
     /** Stepped back from a blow since its last turn (1.919). */
     retreated?: true;
     /** Cells walked this turn since it backed out of an opponent's reach (1.918). */

@@ -1251,6 +1251,8 @@ function applyDamage(
     // its kind, never below 1 once anything got through.
     const armorRule = ctx.combat.attackRoll?.under ? ctx.combat.attackRoll.armor : undefined;
     if (armorRule && type && !input.unblockable) {
+      // Never less than 1 before armor (1.919).
+      if (dealt < 1 && input.rolls.length && ctx.combat.attackRoll?.least?.includes(type)) dealt = 1;
       const past = rulesetPastArmor(ctx.combat, target, type, dealt, input.past);
       const { value, through, times } = past;
       dealt = past.dealt;
@@ -5392,6 +5394,12 @@ function applyConditionId(
       }
     }
   }
+  // Part of their full movement goes with an action from here on (1.919), and no more of it.
+  if (rule?.stepShare && target.movementLeft !== undefined && rulesetOnOwnTurn(ctx.state, target)) {
+    const most = rulesetStepWithAction(ctx.combat, target, new Set([condition]));
+    if (most !== undefined)
+      target.movementLeft = Math.min(target.movementLeft, Math.max(0, most - (target.flags.walkedCells ?? 0)));
+  }
   // Put on again while it holds, one that stacks counts one more (1.189), up to its most.
   const before = target.tracked.find((entry) => entry.condition === condition);
   const replaced = entries && before ? rulesetHeldEntries(before).filter((one) => !entries.includes(one)) : [];
@@ -6899,6 +6907,12 @@ function tickConditionsNow(ctx: RulesetCombatContext, actor: RulesetCombatant, a
   }
   for (const rule of ctx.combat.conditions ?? []) {
     if (rule.value?.decreases?.at === at) trackCarried(ctx.definition, actor, rule.condition);
+  }
+  // Brought into the fight on the sheet (1.919), shaken off as one put on here is.
+  for (const { condition, recovers } of ctx.combat.conditions ?? []) {
+    if (!recovers || !actor.sheet?.live.conditions?.includes(condition)) continue;
+    if (!actor.tracked.some((one) => one.condition === condition))
+      recoversFrom(ctx, actor, { condition, rounds: null }, at);
   }
   const counted = new Set(numbered.size ? rulesetAllEntries(actor) : []);
   for (const entry of [...actor.tracked]) {
@@ -12030,7 +12044,10 @@ function resolveContest(
       removeCondition(ctx, on, entry.condition, "contest");
     }
   }
-  for (const entry of result.applies ?? []) {
+  // What it was won by (1.919), a side that failed its own roll counted as making it by 0.
+  const wonBy = Math.max(1, marginOf(attacker) - Math.max(0, marginOf(defender)));
+  for (const listed of result.applies ?? []) {
+    const entry = listed.value === "margin" ? { ...listed, value: wonBy } : listed;
     applyConditionId(ctx, target, entry.condition, contestApplies(entry), {
       sourceId: actor.id,
       ...(entry.of === "this-turn" ? { thisTurn: true as const } : {}),
@@ -12083,7 +12100,7 @@ function contestApplies(entry: RulesetContestApplies): RulesetCombatApplies {
       entry.rounds !== undefined ? { rounds: entry.rounds, ...(entry.of ? { of: "source" as const } : {}) } : "instant",
     ...(entry.endsAfter ? { endsAfter: entry.endsAfter } : {}),
     ...(entry.endsAway ? { endsAway: { ...entry.endsAway } } : {}),
-    ...(entry.value !== undefined ? { value: entry.value } : {}),
+    ...(typeof entry.value === "number" ? { value: entry.value } : {}),
   };
 }
 
@@ -13008,6 +13025,7 @@ function endsWithFight(definition: RulesetDefinition, entry: RulesetTrackedCondi
   return (
     entry.rounds !== null ||
     !!rule?.flatEnds ||
+    !!rule?.recovers ||
     !!entry.endsAfter ||
     !!entry.endsWhenHolder ||
     !!entry.concentration ||
@@ -20591,6 +20609,8 @@ function resolveActionBodyIn(
             : {}),
           ...(underAnswer ? { answer: underAnswer } : {}),
         });
+        if (action.spendsDefense)
+          actor.flags.unready = [...new Set([...(actor.flags.unready ?? []), ...action.spendsDefense])];
         if (steppedBack) ctx.events.push({ type: "steppedBack", actorId: target.id, from: actor.id });
         if (hits > 1 && outcome !== "miss") {
           ctx.severalHits = hits;
