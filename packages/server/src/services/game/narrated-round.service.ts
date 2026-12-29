@@ -4,6 +4,7 @@
 // health. Left to the Game Master, half of a fight's numbers were wrong or made up (Sonnet D&D playtests, 2026-12-29).
 import {
   applyRulesetCombatChoice,
+  applyRulesetSheetOp,
   marinaraRandom,
   readRulesetLive,
   RULESET_ENGINE_SPENDS_OPTION,
@@ -111,6 +112,8 @@ export interface ToldThrow {
 /** What one move of a foe writes. */
 interface ToldBlow {
   sheet: string[];
+  /** What it put on whom that ends with the fight at the latest. */
+  passing?: Array<{ to: string; items: string[] }>;
   keeps?: ToldKeep[];
   /** What the foe itself lost by it. */
   self?: number;
@@ -206,7 +209,15 @@ export interface ToldRound {
   /** Conditions that end as whoever has them is hurt. */
   wakes?: string[];
   /** What comes of somebody at the end of the round: whether the dying live. */
-  ends?: Array<{ id: string; member: string; said: string; sheet: string[]; keeps: ToldKeep[]; unlessSaved?: true }>;
+  ends?: Array<{
+    id: string;
+    member: string;
+    said: string;
+    sheet: string[];
+    keeps: ToldKeep[];
+    unlessSaved?: true;
+    going?: true;
+  }>;
 }
 
 const key = (name: string) => name.trim().toLowerCase();
@@ -392,7 +403,9 @@ function effects(
     const hurts = events.flatMap((event) => (event.type === "damage" && event.targetId === was.id ? [event] : []));
     const heals = events.flatMap((event) => (event.type === "heal" && event.targetId === was.id ? [event] : []));
     const dealt = sum(hurts.map((event) => event.dealt));
-    const healed = sum(heals.map((event) => (event.blocked ? 0 : (event.gained ?? event.amount))));
+    const healed =
+      sum(heals.map((event) => (event.blocked ? 0 : (event.gained ?? event.amount)))) +
+      sum(events.map((event) => (event.type === "regenerates" && event.actorId === was.id ? event.amount : 0)));
     const [had, has] = [conditionsOf(was), conditionsOf(now)];
     const on = [...has].filter((id) => !had.has(id) && labels.has(id));
     const off = [...had].filter((id) => !has.has(id) && labels.has(id));
@@ -465,12 +478,33 @@ function effects(
         rounds !== null && rounds <= 1 && !(card && endsAfter === "own-attack") ? [condition] : [],
       ),
     );
+    // The party has had its turns when a foe strikes: what costs somebody their next turn, or lasts through it, is still
+    // on them in the next reply. A daze and a fall are over with that turn.
+    const clocks = new Map(
+      now.tracked.flatMap((entry): Array<[string, number]> => {
+        if (!card || had.has(entry.condition)) return [];
+        const rule = definition.combat?.conditions?.find((one) => one.condition === entry.condition);
+        const over = entry.condition === now.dazed?.condition || rule?.effects?.includes("half-move-to-stand");
+        if (entry.rounds === null) return over && !entry.concentration ? [[entry.condition, 2]] : [];
+        const byFoe = before.combatants.find((one) => one.id === entry.source)?.side === "enemy";
+        const passes = entry.clockOf === "source" || !entry.clock;
+        return byFoe && passes && entry.rounds <= PASSING ? [[entry.condition, entry.rounds + 1]] : [];
+      }),
+    );
+    for (const id of clocks.keys()) brief.delete(id);
     const kept = on.filter((id) => !brief.has(id));
     const sheet = card ? sheetTags(definition, card, was, now, hurts, healed, kept, off, nameOf) : [];
     if (!said.length && !sheet.length) continue;
     const ends = now.tracked.flatMap((entry) =>
-      kept.includes(entry.condition) && (entry.rounds === null ? entry.concentration : entry.rounds <= PASSING)
-        ? [passingText(labels.get(entry.condition)!, entry)]
+      kept.includes(entry.condition) &&
+      (clocks.has(entry.condition) ||
+        (entry.rounds === null ? entry.concentration || entry.saveEnds : entry.rounds <= PASSING))
+        ? [
+            passingText(labels.get(entry.condition)!, {
+              ...entry,
+              rounds: clocks.get(entry.condition) ?? entry.rounds,
+            }),
+          ]
         : [],
     );
     const dealtText = hurts
@@ -540,6 +574,7 @@ function effects(
               heldText(
                 labels.get(id)!,
                 now.tracked.find(({ condition }) => condition === id),
+                now.dazed?.condition === id,
               ),
             ),
             ...(stopped?.(was.id, after) ? { stops: true as const } : {}),
@@ -555,8 +590,9 @@ function effects(
 }
 
 /** A condition of a foe's with how long it lasts, as it is written down for the next reply. */
-const heldText = (label: string, entry: RulesetCombatant["tracked"][number] | undefined) =>
-  `${quoted(label).replace(/[,;=]/gu, " ")}${entry?.rounds ? ` for ${entry.rounds} rounds` : ""}${entry?.saveEnds ? " with a save each round" : ""}`;
+const heldText = (label: string, entry: RulesetCombatant["tracked"][number] | undefined, dazed = false) =>
+  // (a daze costs one turn, the one it takes in this reply)
+  `${quoted(label).replace(/[,;=]/gu, " ")}${dazed ? " for 1 rounds" : entry?.rounds ? ` for ${entry.rounds} rounds` : ""}${entry?.saveEnds ? " with a save each round" : ""}`;
 
 const HELD = /^(.+?)(?: for (\d+) rounds)?( with a save each round)?$/u;
 /** That line read back. */
@@ -576,7 +612,7 @@ export function toldMemory(item: string): { what: string; id: string; count: num
  *  taken once stayed on for a whole fight (Sonnet Genesys playtest, 2026-12-29). */
 const ATTACK_ENDS = " or one attack";
 const passingText = (label: string, entry: RulesetCombatant["tracked"][number]) =>
-  `${quoted(label).replace(/[,;=]/gu, " ")}${entry.rounds ? ` for ${entry.endsAfter === "own-attack" ? Math.max(2, entry.rounds) : entry.rounds} rounds` : ""}${entry.endsAfter === "own-attack" ? ATTACK_ENDS : ""}`;
+  `${quoted(label).replace(/[,;=]/gu, " ")}${entry.rounds ? ` for ${entry.endsAfter === "own-attack" ? Math.max(2, entry.rounds) : entry.rounds} rounds` : ""}${entry.saveEnds ? " with a save each round" : ""}${entry.endsAfter === "own-attack" ? ATTACK_ENDS : ""}`;
 const passingLabel = (item: string) => heldRead(item.replace(ATTACK_ENDS, "")).label;
 
 /** The line a round later, or nothing where its time is up. */
@@ -700,6 +736,37 @@ const costText = (cost: RulesetCombatOption["cost"]) =>
 
 const DODGE = "standard:dodge";
 
+/** The fight with some conditions off one of its fighters. */
+function withoutConditions(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  who: string,
+  conditions: readonly string[],
+): RulesetEncounterState {
+  return {
+    ...encounter,
+    combatants: encounter.combatants.map((one) => {
+      if (one.id !== who) return one;
+      const tracked = one.tracked.filter(({ condition }) => !conditions.includes(condition));
+      if (!one.sheet) return { ...one, tracked };
+      const { build, items } = one.sheet;
+      let live = one.sheet.live;
+      for (const condition of conditions) {
+        const off = applyRulesetSheetOp(
+          definition,
+          build,
+          live,
+          { op: "condition", condition, active: false },
+          undefined,
+          items,
+        );
+        if (off.ok) live = off.live;
+      }
+      return { ...one, tracked, sheet: { ...one.sheet, live } };
+    }),
+  };
+}
+
 /** Whether an option is something the party does to somebody, which the list throws. */
 const tellable = (option: RulesetCombatOption) =>
   // ("block" is an action off a creature's stat block; dodging is told for what it does to the foes' attacks)
@@ -710,6 +777,31 @@ const tellable = (option: RulesetCombatOption) =>
     option.kind === "contest") &&
   !option.blocked &&
   !option.futile;
+
+/** What the player asks for each of the party: the sentences that name them, and for the player's own character those that
+ *  name nobody. */
+export function askedOfEach(
+  asked: string,
+  party: ReadonlyArray<{ id: string; name: string }>,
+  player: string | undefined,
+): Map<string, string> {
+  const sentences = asked.split(/[.!?;\n]+/u);
+  return new Map(
+    party.map(({ id }) => {
+      const of = sentences.filter((sentence) => {
+        const said = new Set(key(sentence).split(/[^\p{L}\p{N}]+/u));
+        const named = party.filter((one) => {
+          const first = key(one.name).split(" ")[0]!;
+          return first.length > 1 && said.has(first);
+        });
+        return named.length
+          ? named.some((one) => one.id === id) || (id === player && /\b(?:I|my|me)\b/u.test(sentence))
+          : id === player;
+      });
+      return [id, key(of.join(" "))] as const;
+    }),
+  );
+}
 
 /** Whether the player's words ask for something by its name: every longer word of it, or most of several. */
 function askedFor(asked: string, label: string): boolean {
@@ -775,6 +867,11 @@ export async function throwToldRound(input: {
   const stopped = (id: string, after: RulesetEncounterState) =>
     !rulesetCombatOptions(definition, turnOf(after, id), id).some(tellable);
   const asked = key(input.asked ?? "");
+  const spokenOf = askedOfEach(
+    input.asked ?? "",
+    base.combatants.filter(({ id }) => cards.has(id)),
+    player,
+  );
   const party: ToldRound["party"] = [];
   // Where a turn has several actions, whoever attacks again does it after the attack before.
   const main = definition.combat?.economy?.budgets[0];
@@ -804,11 +901,12 @@ export async function throwToldRound(input: {
       // paid for and the claws rolled without it (Sonnet Werewolf playtest, 2026-12-29).
       const ready: RulesetCombatOption[] = [];
       let from = before;
-      if (!down && one.id === player && asked)
+      const wanted = spokenOf.get(one.id) ?? "";
+      if (!down && wanted)
         for (const option of rulesetCombatOptions(definition, before, one.id)) {
           if (ready.length > 2) break;
           if (!tellable(option) || option.id === DODGE || option.kind === "attack" || giving(option.id)) continue;
-          if (option.targets.side !== "self" || !askedFor(asked, option.label)) continue;
+          if (option.targets.side !== "self" || !askedFor(wanted, option.label)) continue;
           const targetIds = option.targets.count ? [one.id] : [];
           const done = play(from, { actorId: one.id, optionId: option.id, targetIds }, `${one.id}:${option.id}:0`);
           const next = done && turnOf(done.encounter, one.id);
@@ -874,6 +972,18 @@ export async function throwToldRound(input: {
                   : // (what gives another action may be used more than once)
                     1 + again;
           let start = origin;
+          // What helps with one attack helps the first: a point of Willpower counted in both (Sonnet Werewolf playtest,
+          // 2026-12-29).
+          const holder = origin.combatants.find(({ id }) => id === one.id) ?? one;
+          const once = [
+            ...holder.tracked.flatMap(({ condition, endsAfter }) => (endsAfter === "own-attack" ? [condition] : [])),
+            ...(input.passing?.get(one.name) ?? []).flatMap((item) => {
+              const label = item.endsWith(ATTACK_ENDS) && passingLabel(item);
+              return definition.sheet.live.conditions.flatMap((entry) =>
+                label && quoted(entry.label).replace(/[,;=]/gu, " ") === label ? [entry.id] : [],
+              );
+            }),
+          ];
           let limited = false;
           for (let nth = 0; nth < uses; nth++) {
             let last: RulesetEncounterState | undefined;
@@ -929,6 +1039,8 @@ export async function throwToldRound(input: {
                 logger.debug(error, "[game/narrated] A party member's action could not be thrown");
               }
             }
+            if (nth === 0 && once.length && !several && option.kind === "attack")
+              start = withoutConditions(definition, origin, one.id, once);
             if (at.size || cost.length) throws.push({ at, own: cost, ...(gains ? { gains } : {}) });
             const after = several && last?.combatants.find(({ id }) => id === one.id);
             if (after)
@@ -1155,17 +1267,19 @@ export async function throwToldRound(input: {
             (tag) => /\bop="(?:spend|use)"/u.test(tag) && key(attribute(tag, "who")) === key(quoted(one.by)),
           ),
         }));
-        return { said: [answers, outcome].filter(Boolean).join(" "), lines, sheet, harm, answers: paid };
+        const passing = [...did].flatMap(([id, { passing: items }]) => (items ? [{ to: nameOf(id), items }] : []));
+        return { said: [answers, outcome].filter(Boolean).join(" "), lines, sheet, harm, answers: paid, passing };
       };
       const plain = told(now, done);
       const bare = (before: RulesetEncounterState, thrown: typeof plain): ToldBlow => {
         const without = thrown.answers.some(({ uses }) => uses) && play(before, choice, `${foe.id}:${act}`, true);
-        const { sheet, lines } = without ? told(before, without) : thrown;
+        const { sheet, lines, passing } = without ? told(before, without) : thrown;
         return {
           sheet: thrown.sheet,
+          passing: thrown.passing,
           lines: thrown.lines,
           ...(thrown.answers.length ? { answers: thrown.answers } : {}),
-          ...(without ? { tired: { sheet, lines } } : {}),
+          ...(without ? { tired: { sheet, lines, passing } } : {}),
         };
       };
       // What the party does first in the same reply, a raised shield, a blessing, counts against it: the same dice again.
@@ -1276,6 +1390,21 @@ export async function throwToldRound(input: {
         unlessSaved: true,
       });
     }
+  // What burns or bleeds somebody, and what closes their wounds or fills their points again, does so once a round.
+  for (const one of base.combatants.filter(({ id }) => cards.has(id))) {
+    if (one.down || one.defeated) continue;
+    const done = beginning(base, one.id);
+    const effect = done && effects(definition, base, done.encounter, done.events, cards).get(one.id);
+    const sheet = effect?.sheet.filter((tag) => /\bop="(?:damage|restore)"/u.test(tag)) ?? [];
+    const { harm, kind, healed, points } = effect?.shown ?? {};
+    const said = [
+      harm ? `takes ${harm}${kind ? ` ${kind}` : ""}` : "",
+      healed ? `heals ${healed}` : "",
+      ...(points ?? []).map(({ label, by }) => `${label} ${by > 0 ? "+" : ""}${by}`),
+    ].filter(Boolean);
+    if (sheet.length && said.length)
+      ends.push({ id: one.id, member: one.name, said: said.join(", "), sheet, keeps: [], going: true });
+  }
   const wakes = (definition.combat?.conditions ?? []).flatMap((one) =>
     one.effects?.includes("ends-on-damage") || one.endsWhen?.includes("damaged")
       ? [definition.sheet.live.conditions.find(({ id }) => id === one.condition)?.label ?? one.condition]
@@ -1316,7 +1445,7 @@ export function toldRoundText(round: ToldRound): string {
       " Write no [sheet: ...] command for what an [act: ...] costs, harms or heals: the Engine writes it.",
     ...round.party.map(
       ({ name, down, why, actions, ready }) =>
-        `- ${name}${lasts(name)}${why ? `: ${why}, and does nothing in this reply.` : down ? " is down and does nothing." : ready ? ` (first ${ready.join(" and ")}, as the player wrote; everything else here already counts it):` : ":"}${actions
+        `- ${name}${lasts(name)}${why ? `: ${why}, and does nothing in this reply.` : down ? " is down and does nothing." : ready ? ` (first ${ready.join(" and ")}, as the player wrote, which leaves them their action in this same reply; everything else here already counts it):` : ":"}${actions
           .map((one) => {
             const said = one.throws.map(({ at }, nth) => {
               const text = throwText(at, nameOf, one.side === "foe" ? foes : 0);
@@ -1381,6 +1510,7 @@ export function toldRoundText(round: ToldRound): string {
 }
 
 const ACT = /\[act:([^\]]*)\]/giu;
+const ACT_ANY = /\[act:/iu;
 const ACT_PARTS = /\[([^\][:=]+)\]\s*\[act\]\s*\[([^\][:=]+)\](?:\s*\[([^\][:=]+)\])?/giu;
 /** What helps or hampers a next roll, as the round keeps it. */
 const NEXT_ROLL = /^next roll((?: (?:bonus|dice|dark) [+-]\d+)+) for \S+(?: from (.+))?$/u;
@@ -1435,9 +1565,19 @@ export interface ToldRoundWritten {
 /** The reply with the round written into it: dice cards where the party acted, and the foes as they now stand. */
 export function writeToldRound(round: ToldRound, told: string): ToldRoundWritten {
   // Some models write the command as brackets of its parts, which showed on the page and did nothing.
-  const reply = told.replace(ACT_PARTS, (all, who: string, what: string, at: string | undefined) =>
+  let reply = told.replace(ACT_PARTS, (all, who: string, what: string, at: string | undefined) =>
     named(who, round.party) ? `[act: who="${who.trim()}" does="${what.trim()}" at="${(at ?? "").trim()}"]` : all,
   );
+  const labels = round.party.flatMap(({ id, down, actions }) =>
+    down ? [] : actions.map(({ label }) => ({ id, label })),
+  );
+  // Or the bare name of the action on a line of its own.
+  if (!ACT_ANY.test(reply))
+    reply = reply.replace(/^[ \t]*[[(*_-]*([^\n[\]]{3,80}?)[\])*_.]*[ \t]*$/gmu, (line, said: string) => {
+      const action = labels.find(({ label }) => key(label) === key(said));
+      const who = round.party.find(({ id }) => id === action?.id);
+      return action && who ? `[act: who="${quoted(who.name)}" does="${quoted(action.label)}"]` : line;
+    });
   // What somebody got ready with is paid for where the reply forgot to write it.
   const acts = [...reply.matchAll(ACT)].map(([, body]) => ({
     who: named(attribute(body!, "who"), round.party)?.id,
@@ -1514,6 +1654,11 @@ export function writeToldRound(round: ToldRound, told: string): ToldRoundWritten
   /** What was put on somebody in this very reply, which an attack in it did not use up. */
   const started = new Set<string>();
   const attacked = new Set<string>();
+  const begins = (to: string, items: readonly string[]) => {
+    const names = items.map(passingLabel);
+    for (const name of names) started.add(`${to}/${name}`);
+    passing.set(to, [...(passing.get(to) ?? []).filter((item) => !names.includes(passingLabel(item))), ...items]);
+  };
   const doing = (body: string) => {
     const who = named(attribute(body, "who"), round.party);
     const what = attribute(body, "does");
@@ -1545,6 +1690,9 @@ export function writeToldRound(round: ToldRound, told: string): ToldRoundWritten
     // (where a turn has several actions, every attack in it counts, whatever it is made with)
     const counted = round.turns && action.attack ? `${who.id}:` : count;
     const first = made.get(counted) ?? 0;
+    // (what somebody gets ready with does its work once, and is paid for once)
+    const same = action.side === "self" && !action.more && !action.throws.some(({ at }) => at.get(who.id)?.harm);
+    if (first > 0 && (same || who.ready?.includes(action.label))) return "";
     const swings = times.get(count)! > (furthered.has(who.id) ? 2 : 1) ? 1 : action.strikes;
     made.set(counted, first + swings);
     const thrownAt = (nth: number) => action.throws[Math.min(nth, action.throws.length - 1)]!;
@@ -1610,14 +1758,10 @@ export function writeToldRound(round: ToldRound, told: string): ToldRoundWritten
         const effect = thrown.at.get(id);
         if (!effect) continue;
         const to = [...round.foes, ...round.party].find((one) => one.id === id)?.name ?? "";
-        if (effect.passing) {
-          const names = effect.passing.map(passingLabel);
-          for (const name of names) started.add(`${to}/${name}`);
-          passing.set(to, [
-            ...(passing.get(to) ?? []).filter((item) => !names.includes(passingLabel(item))),
-            ...effect.passing,
-          ]);
-        }
+        if (effect.passing) begins(to, effect.passing);
+        // (their attacks of this reply count it already)
+        if (who.ready?.includes(action.label))
+          for (const item of effect.passing ?? []) started.delete(`${to}/${passingLabel(item)}`);
         did.add(`${count}@${id}`);
         if (effect.saved) saved.add(id);
         if (effect.all) sheet.push(...effect.all);
@@ -1691,11 +1835,15 @@ export function writeToldRound(round: ToldRound, told: string): ToldRoundWritten
         const does = (blow.lines ?? []).filter(({ results }) => !results.length || results.some(({ to }) => !fell(to)));
         lines.push(...does, ...now.map(({ line }) => line));
         for (const { by, uses } of [...now, ...(blow.answers ?? [])]) if (uses) busy.add(`${key(by)}/${uses}`);
+        for (const { to, items } of blow.passing ?? []) begins(to, items);
         keep(blow.keeps?.filter(({ who }) => !fell(who)));
         if (blow.self) left.set(foe.id, Math.max(0, left.get(foe.id)! - blow.self));
       }
   }
-  for (const one of round.ends ?? []) if (!one.unlessSaved || (!ended && !saved.has(one.id))) sheet.push(...one.sheet);
+  for (const { member, said, going } of round.ends ?? [])
+    if (going && !ended) lines.push({ who: member, what: said, results: [] });
+  for (const one of (round.ends ?? []).filter(({ going }) => !going || !ended))
+    if (!one.unlessSaved || (!ended && !saved.has(one.id))) sheet.push(...one.sheet);
   const up = round.foes.filter(standsYet);
   // What the reply wrote for the same wounds, costs and healing is the Engine's now.
   const kinds = new Set(round.foes.flatMap((foe) => words(toldFoeKind(foe.name))));

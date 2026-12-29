@@ -24,6 +24,7 @@ import {
 import {
   TOLD_ASPECT,
   TOLD_MAKES_TEXT,
+  askedOfEach,
   TOLD_NEW_NAME,
   withToldAspect,
   type ToldAction,
@@ -551,26 +552,7 @@ export async function throwToldCyaRound(input: {
       .filter((word) => word.length > 3 && text.includes(word)).length;
   // What the player asks for each of the party: the sentences that name them, and for the player's own character those
   // that name nobody. A friend's bargain was asked for by name and never thrown.
-  const sentences = (input.asked ?? "").split(/[.!?;\n]+/u);
-  const spokenOf = new Map(
-    party.map(({ id }) => {
-      const of = sentences.filter((sentence) => {
-        const named = party.filter((one) => {
-          const first = key(one.name).split(" ")[0]!;
-          return (
-            first.length > 1 &&
-            key(sentence)
-              .split(/[^\p{L}\p{N}]+/u)
-              .includes(first)
-          );
-        });
-        return named.length
-          ? named.some((one) => one.id === id) || (id === player && /\b(?:I|my|me)\b/u.test(sentence))
-          : id === player;
-      });
-      return [id, key(of.join(" "))] as const;
-    }),
-  );
+  const spokenOf = askedOfEach(input.asked ?? "", party, player);
   const says = (label: string) =>
     new RegExp(`(?<!\\p{L})${label.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, ".")}(?!\\p{L})`, "u").test(asked);
   const seedOf = (what: string) => Math.floor(marinaraRandom(`${seed}:${what}`)() * 2 ** 31);
