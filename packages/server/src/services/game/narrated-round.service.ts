@@ -7,6 +7,7 @@ import {
   marinaraRandom,
   readRulesetLive,
   RULESET_ENGINE_SPENDS_OPTION,
+  RULESET_ABORT_OPTION,
   RULESET_PASS_OPTION,
   rulesetCombatHealth,
   rulesetCombatOptions,
@@ -246,8 +247,13 @@ function answered(
   for (let asked = 0; encounter.window && asked < 16; asked++) {
     const { id: window, waiting, kind } = encounter.window;
     const actorId = waiting[0]!;
+    // Nobody gives up a turn to defend: the party has had its own by then, and a foe takes its own all the same.
+    const turnFor = (id: string) =>
+      id === RULESET_ABORT_OPTION ||
+      !!encounter.combatants.find((one) => one.id === actorId)?.actions.find((action) => action.id === id)?.aborts;
     const menu = rulesetWindowOptions(definition, encounter, actorId).filter(
-      (option) => (actorId !== player || !option.cost) && (!mute || option.id === RULESET_PASS_OPTION),
+      (option) =>
+        (actorId !== player || !option.cost) && !turnFor(option.id) && (!mute || option.id === RULESET_PASS_OPTION),
     );
     const pass: RulesetCombatChoice = { actorId, optionId: RULESET_PASS_OPTION, targetIds: [], window };
     const choice =
