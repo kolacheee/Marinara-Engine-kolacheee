@@ -24,6 +24,8 @@ Wenn es nicht funktioniert hat:
 
 Für einen selbst betriebenen Sprachserver wie Kokoro oder AllTalk siehe [Dein eigener Sprachserver](../media/tts-setup.md#your-own-speech-server).
 
+<a id="use-whatever-model-the-server-has-loaded"></a>
+
 ## Das jeweils geladene Servermodell nutzen
 
 Ein lokaler oder selbst gehosteter Server kann mit dem Modell antworten, das er gerade geladen hat. Deshalb kann seine Verbindung ein Modell **Standard** enthalten. In der Verbindungstabelle steht dazu „Das Modell, das der Server gerade geladen hat“, und es hat keinen Stern.
@@ -34,7 +36,9 @@ Ein lokaler oder selbst gehosteter Server kann mit dem Modell antworten, das er 
 - Nutze **Standard** wie jedes andere Modell: Mach es im Bereich **Hauptmodell** zu **Main** oder wähl es unter **Modell für diesen Chat**.
 - Klick auf **Standard**, um ihm eigene Einstellungen zu geben, etwa Parameter und Prompt-Preset, genau wie einem benannten Modell.
 
-**Standard** erscheint bei einem Server auf deinem Rechner oder in deinem Netzwerk sowie für die Grok CLI, die einen eigenen Standard hat (siehe [Abonnement-CLIs](subscription-clis.md)). Ein gehosteter API-Dienst braucht einen Modellnamen.
+**Standard** ist verfügbar bei einem Server auf deinem Rechner oder in deinem Netzwerk sowie für die Grok CLI, die einen eigenen Standard hat (siehe [Abonnement-CLIs](subscription-clis.md)). Ein gehosteter API-Dienst braucht einen Modellnamen.
+
+<a id="addresses-of-common-local-servers"></a>
 
 ## Adressen verbreiteter lokaler Server
 
@@ -58,6 +62,8 @@ In **Edit model** (Modell bearbeiten) warnt das Adressfeld: „Only use URLs fro
 
 Unter Windows kann ein laufender Server trotzdem blockiert sein. Erkennt Marinara ihn nicht, blockiert ihn womöglich die Windows Defender Firewall. Öffne **Windows Security → Firewall & network protection → Allow an app through firewall** (Windows-Sicherheit → Firewall- und Netzwerkschutz → Zugriff von App durch Firewall zulassen) und füge Node.js oder dein Serverprogramm hinzu.
 
+<a id="test-the-connection"></a>
+
 ## Die Verbindung testen
 
 **Verbinden** hat die Adresse bereits geprüft. So prüfst du, ob das Modell antwortet:
@@ -68,6 +74,8 @@ Unter Windows kann ein laufender Server trotzdem blockiert sein. Erkennt Marinar
 Besteht der Test, öffne einen Chat und wähl das Modell in **Modell für diesen Chat**. Siehe [Ein Modell für einen einzelnen Chat wählen](connecting-to-a-provider.md#choosing-a-model-for-one-chat).
 
 Schlägt der Test fehl, prüf, ob der Server läuft und ein Modell geladen hat und ob Adresse und Port genau stimmen. Bei einem Server auf einem anderen Rechner prüf die Schritte unten.
+
+<a id="reach-a-server-on-another-computer"></a>
 
 ## Einen Server auf einem anderen Rechner erreichen
 
@@ -89,15 +97,17 @@ Unter Android ist diese Einstellung standardmäßig an, solange du sie nicht set
 
 Dasselbe Modell kann auch Entscheidungsfragen beantworten, etwa Aktivierungsprüfungen für Agenten, ohne dass eine zweite Kopie geladen wird. Öffne **Bibliothek → Verbindungen**, klick auf **Neue Verbindung**, öffne den Tab **Entscheidung**, wähle **Eigener Entscheidungsserver** und gib dieselbe Adresse ein. (Im klassischen Layout findest du am Modell unter **⋯** die Option **Dieses Modell für Entscheidungen verwenden**, die sie für dich einträgt.) Siehe [Decision-Modelle](decision-models.md#on-a-server-you-already-run).
 
+<a id="requests-go-in-task-order"></a>
+
 ## Anfragen kommen in Aufgabenreihenfolge dran
 
 Über eine OpenAI-kompatible Verbindung zu einem Server auf deinem eigenen Rechner oder in deinem Heimnetzwerk schickt Marinara zwei Anfragen gleichzeitig, in dieser Aufgabenreihenfolge: zuerst Agenten, die vor der Antwort laufen, dann die Antwort, dann Agenten, die parallel dazu oder danach laufen, und schließlich alles andere. Einer der beiden Plätze bleibt für die Antwort frei. So muss die Antwort nie auf einen Tracker oder einen Helfer für Erinnerungen warten.
 
-Verarbeitet dein Server eine andere Anzahl von Anfragen gleichzeitig (zum Beispiel über `OLLAMA_NUM_PARALLEL` in Ollama oder die Einstellung für parallele Anfragen in LM Studio oder KoboldCpp), klick auf der Verbindungskarte auf **Schlüssel, Adresse, Guthaben**, um **Verbindung bearbeiten** zu öffnen. Öffne **Weitere Optionen** und setze **Parallele Anfragen** auf dieselbe Zahl (bei leerem Feld wird 2 angezeigt). Bei zwei oder mehr lassen Tracker und Aufgaben im Hintergrund einen Platz für die Antwort frei. Bei 1 läuft alles strikt nacheinander. Eine Antwort muss dann unter Umständen warten, bis ein laufender Tracker fertig ist.
+Verarbeitet dein Server eine andere Anzahl von Anfragen gleichzeitig (zum Beispiel über `OLLAMA_NUM_PARALLEL` in Ollama oder die Einstellung für parallele Anfragen in LM Studio oder KoboldCpp), klick auf der Verbindungskarte auf **Schlüssel, Adresse, Guthaben**, um **Verbindung bearbeiten** zu öffnen. Öffne **Weitere Optionen** und setze **Parallele Anfragen** auf dieselbe Zahl (bei leerem Feld wird 2 angezeigt). Bei zwei oder mehr lassen Tracker und Aufgaben im Hintergrund einen Platz für die Antwort frei. Bei 1 sendet Marinara eine Anfrage nach der anderen, sodass eine Antwort möglicherweise warten muss, bis ein laufender Tracker fertig ist.
 
 ## Der Schalter Treat as local/custom endpoint
 
-In **Edit model** sitzt unter **Local / custom endpoint** ein Schalter namens **Treat as local/custom endpoint** (als lokalen/eigenen Endpunkt behandeln). Er ist standardmäßig aus. Er erscheint nur bei älteren Modellen, die an keine Verbindung gebunden sind. Bei Modellen, die du jetzt hinzufügst, erscheint er nie.
+In **Edit model** sitzt unter **Local / custom endpoint** ein Schalter namens **Treat as local/custom endpoint** (als lokalen/eigenen Endpunkt behandeln). Standardmäßig ist es aus. Der Schalter erscheint nur bei älteren Modellen, die an keine Verbindung gebunden sind. Bei Modellen, die du jetzt hinzufügst, erscheint er nie.
 
 Schalte ihn für einen Proxy oder einen selbst gehosteten Server ein, der kein bekannter Dienst ist. Dann versucht Marinara Tool-Aufrufe immer, und Professor Mari darf statt ausschließlich nativer Tool-Aufrufe ein Ersatzverfahren für Tools nutzen (ein JSON-Tool-Protokoll). Schalte ihn ein, wenn Professor Mari nach einem Tool-Einsatz stehen bleibt oder wenn dein Server zwar OpenAI-Kompatibilität verspricht, Tool-Aufrufe aber nicht gut beherrscht. Funktioniert dein Modell ohne ihn, lass ihn aus.
 
@@ -106,6 +116,8 @@ Schalte ihn für einen Proxy oder einen selbst gehosteten Server ein, der kein b
 ### Nur Chat-Completion
 
 Marinara sendet jede Anfrage als Nachrichtenliste an den Chat-Completions-Endpunkt des Servers (`/v1/chat/completions`). Es hat keinen Text-Completion-Modus und keine eigenen Instruct-Vorlagen: Der Server wandelt die Nachrichten mit seiner Chat-Vorlage in das Prompt-Format des Modells um. Kommen Antworten im falschen Format an, korrigiere die Vorlage auf dem Server, etwa mit `--jinja` oder `--chat-template <name>` bei llama.cpp oder mit der Einstellung für die Chat-Vorlage in LM Studio, KoboldCpp oder TabbyAPI.
+
+<a id="which-samplers-reach-which-server"></a>
 
 ### Welche Sampler welchen Server erreichen
 
@@ -165,6 +177,8 @@ Ein Wert, den du unter **Maximales Kontextfenster** eingibst, gehört dir: Die A
 Meldet der Server nichts, bekommt das Modell einen angenommenen Wert von 32K (32.768 Tokens). Die Verbindungsseite zeigt ihn als „32K Kontext (angenommen)“, und der Modell-Editor weist unter **Maximales Kontextfenster** darauf hin. Vor dieser Änderung gespeicherte Modelle behalten ihre bisherigen 128K (ebenfalls als angenommen angezeigt, weil Marinara sie nicht von einer eigenen Eingabe unterscheiden kann). Stell den Wert ein, mit dem der Server tatsächlich läuft. Ein Server mit kleinerem Kontext kürzt den Prompt selbst, oft am Anfang. So können Charakterkarte und Anweisungen verloren gehen, ohne dass ein Fehler erscheint.
 
 Professor Mari sendet vor deiner Frage etwa 15.000 Tokens (ihre Anweisungen und Tools). Deshalb braucht sie ein Modell mit mindestens 16K Kontext; 32K lassen Platz für ihre Antworten.
+
+<a id="thinking-models"></a>
 
 ### Modelle, die nachdenken
 

@@ -48,6 +48,8 @@ Jeśli to nie zadziałało:
 - **The service is busy, or your credit is used up.** Doładuj środki na stronie usługi albo poczekaj i spróbuj ponownie.
 - Komunikat **Marinara could not reach** oznacza, że nie udało się połączyć z usługą. Sprawdź połączenie z internetem, a potem kliknij **Try again**.
 
+<a id="adding-a-proxy"></a>
+
 ### Dodawanie proxy
 
 Proxy to serwer przekazujący twoje żądania do modelu, na przykład reverse proxy prowadzone przez społeczność. Większość serwerów proxy przyjmuje żądania w formacie OpenAI. Zakładki **Proxy** użyj też dla dowolnego adresu zgodnego z OpenAI: pośrednika, usługi hostowanej, której nie ma na liście, albo własnego adresu URL otrzymanego od kogoś.
@@ -61,6 +63,8 @@ Proxy obsługujące wyłącznie format Claude lub Gemini skonfiguruj w sekcji **
 
 **Edytuj** pokazuje, gdzie działa model połączenia (**Usługa online**, **Proxy** lub **Na tym komputerze**), przed nazwą usługi. Decyduje o tym adres, a nie użyta zakładka: adres na tym komputerze, taki jak `http://127.0.0.1:5001/v1`, pokazuje **Na tym komputerze**, nawet jeśli dodano go w **Proxy**.
 
+<a id="optional-connection-fields"></a>
+
 ### Opcjonalne pola połączenia
 
 Zostaw je puste, chyba że ich potrzebujesz. Nazwa jest tytułem okna na kroku z kluczem: kliknij ją, żeby ją zmienić. Pozostałe pola są pod **Więcej opcji** na kroku z kluczem.
@@ -71,6 +75,8 @@ Zostaw je puste, chyba że ich potrzebujesz. Nazwa jest tytułem okna na kroku z
 - **Równoległe żądania**: ile żądań działa jednocześnie. Puste pole oznacza brak limitu, z wyjątkiem połączenia zgodnego z OpenAI na twoim komputerze lub w sieci domowej (albo oznaczonego jako samodzielnie hostowane) – wtedy oznacza dwa żądania naraz. Dozwolone wartości to od 1 do 16. Gdy żądania czekają na wolne miejsce, są obsługiwane według kolejności zadań: najpierw agenci działający przed odpowiedzią, potem odpowiedź, następnie agenci działający równolegle z nią lub po niej, a na końcu wszystko inne. Przy limicie co najmniej dwóch żądań zawsze jest wolne miejsce na odpowiedź.
 
 Niektóre usługi zamiast klucza używają logowania na twoim komputerze. Mają etykietę **Sign in** (logowanie) i nie mają pola klucza. Zobacz [Połączenia abonamentowe z Claude, ChatGPT i Grok](subscription-clis.md). Serwer na twoim komputerze opisuje przewodnik [Podłączanie modelu lokalnego lub samodzielnie hostowanego](local-self-hosted.md). Po nieudanym teście pojawia się **Continue anyway** (kontynuuj mimo to). Ta opcja zapisuje połączenie bez zaliczonego testu.
+
+<a id="adding-a-music--sound-effects-connection"></a>
 
 ### Dodawanie połączenia muzyki i efektów dźwiękowych
 
@@ -102,6 +108,8 @@ W miarę rozrastania się listy pojawiają się kolejne narzędzia. **Szukaj po�
 Każde połączenie ma przycisk **⋯** z opcjami **Edytuj**, **Zastąp klucz** i **Dodaj model**. W oknie **Edytuj** znajdziesz też **Użyj tego połączenia** (wyłączenie połączenia bez usuwania), [opcjonalne pola](#optional-connection-fields) oraz **Usuń połączenie** w jego menu **⋯**. Grupowanie modeli w folderach opisuje przewodnik [Porządkowanie połączeń](organizing-connections.md).
 
 **Połączenie** to jeden zapisany klucz, jedno logowanie albo jeden adres dla jednej usługi. Jeśli używasz dwóch kluczy w tej samej usłudze, masz dwa połączenia. **Model** to jeden model AI zapisany z połączenia. Każdy zapisany model ma własne ustawienia.
+
+<a id="choosing-the-model-for-each-job"></a>
 
 ## Wybór modelu do każdego zadania
 
@@ -141,6 +149,8 @@ Funkcja, która nie może działać bez określonego rodzaju modelu, pokazuje et
 
 **Połącz** już testuje klucz. Żeby przetestować go ponownie później, kliknij **⋯** na połączeniu i wybierz **Edytuj**. Klucz i adres są ponownie sprawdzane podczas wpisywania, jeszcze przed zapisem. Połączenia, których nie da się tak sprawdzić, na przykład usługi z logowaniem i usługi mediów, mają zamiast tego przycisk **Testuj połączenie**.
 
+<a id="choosing-a-model-for-one-chat"></a>
+
 ## Wybór modelu dla jednego czatu
 
 Nowy czat używa twojego modelu **Main**. Żeby dać jednemu czatowi inny model, kliknij przycisk modelu w polu wiadomości (ikona układu scalonego; najedź na nią, żeby zobaczyć bieżący model) albo użyj pola **Model** (model) w **Ustawienia czatu → Połączenie**. Oba otwierają okno **Model for this chat** (model dla tego czatu):
@@ -159,7 +169,7 @@ Jeśli test albo wiadomość się nie uda, sprawdź najpierw te rzeczy:
 - Zły lub wygasły klucz. Kliknij **⋯** na połączeniu, wybierz **Replace key** (zastąpienie klucza) i wklej klucz jeszcze raz. Połączenie bez klucza pokazuje **Wymaga klucza**.
 - Wyłączone połączenie. Pokazuje **Wyłączone**. Kliknij **⋯**, wybierz **Edytuj** i włącz **Użyj tego połączenia**.
 - Klucz z innej usługi. Każda usługa wymaga własnego klucza.
-- Zablokowany adres w polu **Address**. Puste pole oznacza własny adres usługi.
+- Zablokowany adres w polu **Address**. Zostaw pole puste, żeby użyć adresu samej usługi.
 
 Więcej sposobów naprawy znajdziesz w przewodniku [Rozwiązywanie problemów w aplikacji Marinara Engine](../TROUBLESHOOTING.md).
 

@@ -35,7 +35,7 @@ Dans un long chat, les messages les plus anciens ne tiennent plus dans le contex
 Marinara peut utiliser plusieurs types de modèles :
 
 | Type                       | Son rôle                                                                                                               | Nécessaire ?                            |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| --- | --- | --- |
 | **Modèle de chat**             | Écrit les réponses.                                                                                                        | Oui, un seul suffit pour commencer.       |
 | **Modèle de décision**         | Répond à de petites questions sur le chat : oui ou non, quelle option choisir parmi quelques possibilités, ou quelle quantité. Certains peuvent aussi regarder des images.                                           | Facultatif.                          |
 | **Modèle d'embeddings**        | Transforme un texte en nombres qui représentent son sens, pour que Marinara retrouve des faits sur ton univers et des souvenirs par leur sens. Il n'écrit jamais de texte. | Facultatif. Sans modèle, **Recherche propre à Marinara** en récupère un petit la première fois qu'il en a besoin (sauf sur les builds Lite et sur Android). Un meilleur modèle se télécharge séparément dans **Bibliothèque → Connexions → Sur cet appareil → Embeddings** ; il utilise le programme installé lors du téléchargement de Sidecar. |
@@ -52,5 +52,5 @@ Le prompt, c'est tout le texte que Marinara envoie au modèle pour une réponse.
 
 - [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md)
 - [Modèles de décision](../connections/decision-models.md)
-- [Recherche sémantique dans les lorebooks](../lorebooks/semantic-search.md)
+- [Recherche sémantique pour les lorebooks](../lorebooks/semantic-search.md)
 - [Professor Mari](professor-mari.md)

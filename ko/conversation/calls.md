@@ -20,7 +20,9 @@ Marinara는 브라우저에서 마이크나 카메라를 녹음합니다. 입력
 
 **시작하기 전에:** 캐릭터가 한 명 이상 있는 Conversation 채팅과 응답을 쓰는 모델의 연결이 필요합니다([AI 제공자에 연결하기](../connections/connecting-to-a-provider.md) 참고).
 
-1. 선택 사항: Text to Speech를 설정하세요([Text to Speech 설정](#set-up-text-to-speech) 참고). 설정하지 않으면 모든 캐릭터가 텍스트로만 참여합니다.
+시작하기 전에: **Calls**를 설치하고 캐릭터가 한 명 이상 있는 Conversation 채팅을 여세요. 응답을 쓰는 모델의 계정도 필요합니다([AI 제공자에 연결하기](../connections/connecting-to-a-provider.md) 참고). Text to Speech는 선택 사항이며, 없으면 캐릭터가 텍스트로 응답합니다. 기본 마이크 모드에는 Local Whisper를 한 번 다운로드해야 합니다([Local Whisper 다운로드하기](#download-local-whisper) 참고). 통화 채팅에 직접 입력할 수도 있습니다.
+
+1. 선택 사항: Text to Speech를 설정하세요([Text to Speech 설정](#set-up-text-to-speech) 참고).
 2. 채팅을 연 다음 **Chat settings**(채팅 설정) → **Agents** → **Calls**를 여세요.
 3. **Audio/Video Calls**를 켜세요. 대화 이름 옆에 통화 버튼이 나타납니다.
 4. **Call Audio Pipeline**을 켜세요. 입력만 하거나 듣기만 하더라도 이 설정이 없으면 통화를 시작할 수 없습니다. 마이크도 이 설정이 켭니다.
@@ -38,23 +40,25 @@ Marinara는 브라우저에서 마이크나 카메라를 녹음합니다. 입력
 
 같은 섹션의 마스터 **Commands**(명령어) 스위치는 통화 중 명령을 쓰려면 켜져 있어야 합니다. 통화 자체는 꺼져 있어도 시작할 수 있습니다.
 
+<a id="set-up-text-to-speech"></a>
+
 ### Text to Speech 설정하기
 
 Text to Speech는 어떤 캐릭터가 어떤 음성으로 말할 수 있는지 정합니다. 전체 안내는 [Text to Speech(TTS) 설정](../media/tts-setup.md)을 읽으세요. 간단한 절차는 다음과 같습니다.
 
-1. **Connections**(연결)를 열고 **Jobs**(작업) 페이지의 **Voice**(음성) 행을 클릭하세요.
+1. **Connections**(연결)을 열고 **Jobs**(작업) 탭에서 **Voice**(음성(음성 합성)) 줄을 클릭하세요.
 2. 음성 모델이나 음성 서비스를 고르세요. 하나를 고르면 Text to Speech가 켜집니다. 해당 모델의 연결에서 키와 주소를 가져옵니다.
 3. **Voice** 행의 톱니바퀴를 클릭해 **Voice settings**를 여세요.
 4. **Who speaks**에서 **Shared voice**를 고르거나, **Character and persona voices**에서 캐릭터와 페르소나마다 음성을 지정하세요. 캐릭터별 음성을 쓰면 그룹 통화에서 누가 말하는지 따라가기 쉽습니다.
 5. **Preview**(미리보기)를 클릭해 소리가 나는지 확인하세요.
 
-Marinara가 찾을 수 있는 음성이 없는 캐릭터는 이번 통화에서 텍스트로만 참여합니다.
+Marinara가 캐릭터의 음성을 찾지 못하면 해당 캐릭터는 통화 중에 텍스트로만 답변합니다.
 
 ### Audio input mode 고르기
 
 **Call Audio Pipeline**이 켜져 있으면 **Audio input mode** 목록이 나타납니다. 잘 모르겠다면 기본값을 그대로 두세요.
 
-| 모드 | 하는 일 |
+| 모드 | 동작 |
 | --- | --- |
 | **Mic recording + Local Whisper**(기본값) | 음소거를 해제한 동안 녹음하고, 무음은 무시하며, 내 음성을 내 컴퓨터에서 텍스트로 바꿉니다. Firefox에 가장 적합합니다. |
 | **Browser speech recognition** | 브라우저에 내장된 음성 도구를 씁니다. 지원 여부는 브라우저마다 다릅니다. 지원하지 않으면 Marinara가 Local Whisper로 대신합니다. |
@@ -90,8 +94,6 @@ Marinara가 찾을 수 있는 음성이 없는 캐릭터는 이번 통화에서 
 
 통화 중에 Conversation을 벗어나면 채팅 이름, 경과 시간, **End call**이 있는 떠 있는 팝아웃으로 줄어듭니다. 팝아웃을 클릭하면 돌아옵니다. 다른 곳을 둘러보는 동안에도 통화는 계속됩니다.
 
-백그라운드 재생과 아래의 마이크 컨트롤은 Calls 1.6.0 이상이 필요합니다.
-
 Marinara는 다른 탭에 있는 동안에도 음성 답변을 재생하려고 시도합니다. 브라우저가 재생을 일시 중지하면 통화 탭으로 돌아가 클릭하거나 탭하여 다시 재생하세요.
 
 ### 마이크 컨트롤
@@ -112,12 +114,12 @@ Marinara는 다른 탭에 있는 동안에도 음성 답변을 재생하려고 �
 
 이 부분은 선택 사항이며 고급 기능입니다. **Character video presence**는 정지된 아바타 타일을 캐릭터의 AI 생성 반복 클립으로 바꿉니다. 기본값은 꺼짐입니다. 이 스위치는 **Chat settings** → **Agents** → **Calls**에 있습니다.
 
-**시작하기 전에:** **Connections**에서 Video Generation 연결을 추가하고, 하나를 **Default for Videos**로 지정하거나 매번 고르세요.
+시작하기 전에: **Connections**(연결)에서 동영상 생성 연결을 추가하고 **Jobs**(작업) 탭에서 **Video**(동영상) 작업에 지정하거나, 매번 직접 고르세요.
 
 1. 캐릭터 편집기나 페르소나 편집기를 여세요.
-2. **Sprites**(스프라이트) 탭을 연 다음 **Clips** 하위 탭을 여세요.
-3. **Generate Clips**(클립 생성)를 클릭하세요. 직접 만든 클립을 추가하려면 **Upload extra**(추가 업로드)를 클릭하세요.
-4. **Generate Call Clips**(통화 클립 생성) 창에서 **Video Generation Connection**을 고르고 **Use avatar as reference**(아바타를 참조로 사용)를 선택하세요.
+2. **Images**(이미지) 섹션을 열고 **Sprites**(스프라이트)로 이동한 다음 **Clips**(클립)를 여세요. **Clips**는 Calls가 설치되어 있을 때만 표시됩니다.
+3. **Generate clips**(클립 생성)를 클릭하세요. 직접 만든 클립을 추가하려면 **Upload extra**(추가 업로드)를 클릭하세요.
+4. **Generate call clips**(통화 클립 생성) 창에서 **Video generation model**을 고르고 **Use avatar as reference**(아바타를 참조로 사용)를 선택하세요.
 5. 만들 표준 클립을 고르세요. **Idle**, **Talking**, **Laughing**, **Angry**, **Crying**, **Sighing**입니다. **Clip name**(영상 이름)과 동작 설명으로 사용자 지정 클립 하나를 직접 정의할 수도 있습니다.
 
 소리 내어 말하는 차례에 Marinara는 `[sighs]` 같은 대사 속 음성 신호를 읽고, 어울리는 반응 클립을 고른 다음 Idle로 돌아갑니다. 클립이 없어도 통화는 막히지 않으며, 그 캐릭터는 정지된 아바타로 표시됩니다. 잘라 낸 클립은 잘라 낸 범위 안에서 반복됩니다. [캐릭터 스프라이트(표정과 전신)](../characters/sprites.md)를 참고하세요.
@@ -127,11 +129,13 @@ Marinara는 다른 탭에 있는 동안에도 음성 답변을 재생하려고 �
 - **Automatic video clips generation**(기본값은 꺼짐)은 필요한 참가자에게 **Idle**과 **Talking**만 만듭니다. 반응 클립과 사용자 지정 클립은 자동으로 만들지 않습니다.
 - **Custom clips**(기본값은 꺼짐)는 캐릭터가 실시간 통화에서 일회성 클립을 드물게 요청하고, 준비된 사용자 지정 클립을 다시 재생하게 합니다. 모든 기분이 아니라 특별한 요청을 위한 기능입니다.
 
-**Character video presence**를 끄면 이 둘도 함께 꺼집니다. 여기의 클립은 재사용하는 반복 영상이며, 장면 영상을 담는 갤러리 **Videos**와는 다릅니다.
+**Character video presence**를 끄면 이 둘도 함께 꺼집니다. 이 클립은 재사용할 수 있는 캐릭터의 반복 영상이며, 장면 영상을 담는 갤러리 **Videos**와는 다릅니다.
 
 ## 음성 인식 설정(고급)
 
 **Mic recording + Local Whisper** 모드를 쓰거나 직접 운영하는 음성 인식 서버를 쓰려는 경우에만 필요합니다.
+
+<a id="download-local-whisper"></a>
 
 ### Local Whisper 다운로드
 
@@ -149,13 +153,15 @@ Local Whisper는 Marinara를 실행하는 컴퓨터에서 내 음성을 텍스�
 
 휴지통 아이콘 **Delete Local Whisper**는 모델을 지웁니다. Calls를 제거하면 다운로드한 Whisper 모델도 함께 지워집니다. 다시 설치해도 직접 고르기 전에는 모델을 다시 다운로드하지 않습니다.
 
-작동하지 않는 경우: Marinara Lite 빌드에서는 "Local Whisper is disabled in Lite mode. Use a full Marinara install to download and run the local speech model."가 표시됩니다. "native ONNX runtime"에 관한 메시지가 보이면 내 플랫폼용 음성 엔진이 없는 것입니다. Marinara를 실행하는 것과 같은 Node 빌드로 의존성을 다시 설치한 다음 다시 시작하세요.
+작동하지 않는 경우: "This device can't run the local model for this."(이 기기에서는 이 작업에 쓰는 로컬 모델을 실행할 수 없습니다.)는 Android나 Intel 프로세서를 쓰는 Mac처럼 그 기기용 음성 엔진이 없다는 뜻입니다. 대신 [직접 운영하는 음성 인식 서버를 사용](#use-your-own-speech-to-text-server)하세요. Lite 빌드에는 음성 엔진이 들어 있지 않으므로 일반 설치가 필요하다는 메시지가 나옵니다. 설치에 빠진 부분이 있다는 메시지가 나오면 Marinara를 실행하는 것과 같은 Node 빌드로 의존성을 다시 설치한 다음 다시 시작하세요.
+
+<a id="use-your-own-speech-to-text-server"></a>
 
 ### 직접 운영하는 음성 인식 서버 사용하기
 
 Local Whisper가 내 언어나 억양을 잘 알아듣지 못하면 음성을 다른 음성 인식 서버로 보내세요. OpenAI 음성 인식 형식(`/audio/transcriptions` 주소)을 받는 서버라면 직접 운영하든 OpenAI나 Groq 같은 서비스를 쓰든 상관없이 작동합니다.
 
-1. **Connections**를 열고 **Jobs** 페이지의 **Dictation**(받아쓰기) 행에서 톱니바퀴를 클릭하세요. **Speech to text**(음성 인식) 서버 설정이 그곳에 있습니다. Calls를 설치하지 않으면 숨겨져 있습니다.
+1. **Connections**(연결)을 열고 **Jobs**(작업) 탭에서 **Dictation**(받아쓰기(음성을 텍스트로)) 줄의 톱니바퀴를 클릭하세요. **Speech to text**(음성 인식) 서버 설정이 그곳에 있습니다. Calls를 설치하지 않으면 숨겨져 있습니다.
 2. **Server URL**(서버 URL)을 입력하세요. 예를 들면 `http://localhost:8000/v1`입니다.
 3. 서버가 요구하면 **API key**(API 키)를 입력하세요. 암호화해서 저장하며 가려진 채로 표시됩니다.
 4. 서버가 쓰는 **Model**(모델) 이름을 입력하세요. 비워 두면 `whisper-1`을 보냅니다.
@@ -185,7 +191,7 @@ Local Whisper가 내 언어나 억양을 잘 알아듣지 못하면 음성을 �
 | **Automatic video clips generation** | 전역 | 꺼짐 |
 | **Custom clips** | 전역 | 꺼짐 |
 
-한 채팅에서 바꾼 전역 설정은 모든 Conversation 통화에서 바뀝니다. **Generate voice cues in [tags]**는 모델에게 소리 내어 말하는 대사 안에 `[whispering]`, `[laughing]`, `[sighs]` 같은 짧은 신호를 넣게 합니다. 이 신호는 TTS가 대사를 읽는 방식을 바꾸고 반응 클립을 고르는 데 도움이 됩니다. 대사를 꾸밈없이 두려면 끄세요.
+한 채팅에서 바꾼 전역 설정은 모든 Conversation 통화에서 바뀝니다. **Generate voice cues in [tags]** 는 모델에게 소리 내어 말하는 대사 안에 `[whispering]`, `[laughing]`, `[sighs]` 같은 짧은 신호를 넣게 합니다. 이 신호는 TTS가 대사를 읽는 방식을 바꾸고 반응 클립을 고르는 데 도움이 됩니다. 대사를 꾸밈없이 두려면 끄세요.
 
 ## 통화 중 명령
 
@@ -204,7 +210,7 @@ Local Whisper가 내 언어나 억양을 잘 알아듣지 못하면 음성을 �
 | 캐릭터가 내 말을 듣지 못합니다 | **Call Audio Pipeline**이 켜져 있는지, 브라우저가 Marinara 페이지의 마이크를 허용하는지 확인하세요. Firefox이거나 브라우저 음성 인식이 작동하지 않으면 Local Whisper를 다운로드해 **Mic recording + Local Whisper**를 쓰세요. |
 | 브라우저 음성 옵션이 아무 일도 하지 않습니다 | Firefox에는 Chromium과 Safari 브라우저에 있는 Web Speech 인식이 없습니다. **Mic recording + Local Whisper**나 **Manual system dictation**을 쓰세요. |
 | 캐릭터가 말하지 않고 글자로 입력합니다 | Text to Speech 설정과 음성 지정을 확인하세요. [Text to Speech(TTS) 설정](../media/tts-setup.md)을 참고하세요. |
-| 모델이 내 말을 잘못 이해합니다 | **Whisper Base (Multilingual)**을 써 보거나, 잡음을 줄이거나, 모델이 지원한다면 **Provider-native audio/video**를 쓰세요. Whisper가 잘 처리하지 못하는 언어라면 [직접 운영하는 음성 인식 서버를 사용](#use-your-own-speech-to-text-server)하고 그 서버의 **Language**를 설정하세요. |
+| 모델이 내 말을 잘못 이해합니다 | **Whisper Base (Multilingual)** 을 써 보거나, 잡음을 줄이거나, 모델이 지원한다면 **Provider-native audio/video**를 쓰세요. Whisper가 잘 처리하지 못하는 언어라면 [직접 운영하는 음성 인식 서버를 사용](#use-your-own-speech-to-text-server)하고 그 서버의 **Language**를 설정하세요. |
 | 카메라나 화면 버튼이 비활성화되어 있습니다 | **Provider-native audio/video** 모드를 쓰고 **Camera and screen input**을 켜세요. 모델도 카메라나 화면 입력을 받아야 합니다. |
 | 캐릭터가 통화 도중 응답을 멈춥니다 | 채팅의 모델 연결을 확인한 다음 통화 채팅에서 메시지를 다시 보내세요. |
 | 휴대폰에서 통화가 작동하지 않습니다 | 통화 채팅은 **Open call chat**으로 열립니다. 음성은 TTS가 설정되어 있는지 확인하세요. 마이크는 같은 Local Whisper 및 권한 단계가 적용됩니다. |

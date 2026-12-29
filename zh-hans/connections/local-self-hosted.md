@@ -24,6 +24,8 @@
 
 自行运行 Kokoro 或 AllTalk 等语音服务器的方法，见[自己的语音服务器](../media/tts-setup.md#your-own-speech-server)。
 
+<a id="use-whatever-model-the-server-has-loaded"></a>
+
 ## 使用服务器当前加载的模型
 
 本地或自托管服务器可以用当前加载的模型作答，因此它的连接可以包含一个 **Default**(默认) 模型。在 Connections 表格里，它显示为“服务器当前加载的模型”，没有星标。
@@ -35,6 +37,8 @@
 - 点击 **Default**，即可像具名模型一样为它单独设置参数、提示词预设等。
 
 **Default** 会在服务器位于你的电脑或网络上时显示，也适用于自带默认模型的 Grok CLI（见[订阅服务 CLI](subscription-clis.md)）。托管 API 服务需要模型名称。
+
+<a id="addresses-of-common-local-servers"></a>
 
 ## 常见本地服务器的地址
 
@@ -58,6 +62,8 @@
 
 在 Windows 上，服务器明明在运行，也可能被拦住。如果 Marinara 检测不到它，可能是 Windows Defender Firewall 挡住了。打开 **Windows Security → Firewall & network protection → Allow an app through firewall**(Windows 安全中心 → 防火墙和网络保护 → 允许应用通过防火墙)，把 Node.js 或你的服务器程序加进去。
 
+<a id="test-the-connection"></a>
+
 ## 测试连接
 
 **Connect** 已经检查过这个地址。要检查模型是否能回答：
@@ -68,6 +74,8 @@
 通过后，打开一个聊天，在 **此聊天的模型** 里选这个模型。见[为单个聊天选择模型](connecting-to-a-provider.md#choosing-a-model-for-one-chat)。
 
 测试失败时，确认服务器在运行并且已经加载了模型，地址和端口也完全一致。服务器在另一台电脑上时，核对下面的步骤。
+
+<a id="reach-a-server-on-another-computer"></a>
 
 ## 连接另一台电脑上的服务器
 
@@ -89,15 +97,17 @@ PROVIDER_LOCAL_URLS_ENABLED=true
 
 同一个模型也能回答判定问题，例如智能体激活检查，不需要再加载一份。打开 **Library → Connections**，点击 **新建连接**，打开 **Decision**(判定) 选项卡，选择 **Own decision server**(自己的判定服务器)，填入同样的地址。（在经典布局里，模型的 **⋯** 菜单有 **Use this model for decisions**(将此模型用于判定) 快捷操作，会替你填好地址。）见 [Decision 模型](decision-models.md#on-a-server-you-already-run)。
 
+<a id="requests-go-in-task-order"></a>
+
 ## 请求按任务顺序排队
 
 通过 OpenAI 兼容连接访问你自己的电脑或家庭网络上的服务器时，Marinara 会同时发送最多两个请求，并按任务顺序排队：先是回复前运行的智能体，然后是回复，再是与回复同时或在回复后运行的智能体，最后是其他所有任务。其中一个空位会留给回复，因此追踪器或记忆辅助智能体不会让回复排在它后面等待。
 
-如果服务器设置的同时运行请求数不同（例如 Ollama 的 `OLLAMA_NUM_PARALLEL`，或 LM Studio、KoboldCpp 的并行设置），点击连接卡片上的 **密钥、地址、余额** 打开 **编辑连接**，展开 **更多选项**，把 **并行请求数** 设为相同的数值（留空时显示 2）。设为 2 或更大时，追踪器和后台任务会为回复留出一个空位。设为 1 时，所有请求都严格逐个运行，因此回复可能需要等待正在运行的追踪器完成。
+如果服务器设置的同时运行请求数不同（例如 Ollama 的 `OLLAMA_NUM_PARALLEL`，或 LM Studio、KoboldCpp 的并行设置），点击连接卡片上的 **密钥、地址、余额** 打开 **编辑连接**，展开 **更多选项**，把 **并行请求数** 设为相同的数值（留空时显示 2）。设为 2 或更大时，追踪器和后台任务会为回复留出一个空位。设为 1 时，Marinara 每次只发送一个请求，所以回复可能要等正在运行的追踪器完成。
 
 ## Treat as local/custom endpoint 开关
 
-在 **Edit model** 里，**Local / custom endpoint**(本地 / 自定义端点) 下面有一个名为 **Treat as local/custom endpoint**(按本地/自定义端点处理) 的开关，默认关闭。它只对没有绑定连接的旧模型显示。现在添加的模型永远不会显示它。
+在 **编辑模型** 里，**本地 / 自定义端点** 下有一个名为 **视为本地或自定义端点** 的开关。它默认关闭。这个开关只对没有绑定连接的旧模型显示。现在添加的模型永远不会显示它。
 
 代理或自托管服务器不是已知服务时，开启它。开启后，Marinara 会一律尝试工具调用，并让 Professor Mari 改用备用的工具方案（一套 JSON 工具协议），而不是只走原生工具调用。如果 Professor Mari 用完工具就停住不动，或者服务器声称兼容 OpenAI、却处理不好工具调用，就开启它。模型不开也正常的话，保持关闭即可。
 
@@ -106,6 +116,8 @@ PROVIDER_LOCAL_URLS_ENABLED=true
 ### 仅支持聊天补全
 
 Marinara 把每个请求作为消息列表发送到服务器的聊天补全端点（`/v1/chat/completions`）。它没有文本补全模式，也没有自己的指令模板：服务器用自己的聊天模板，把消息转换成模型的提示词格式。如果回复格式不对，要在服务器上修正模板，例如使用 llama.cpp 的 `--jinja` 或 `--chat-template <name>`，或者调整 LM Studio、KoboldCpp 或 TabbyAPI 的聊天模板设置。
+
+<a id="which-samplers-reach-which-server"></a>
 
 ### 各服务器会收到哪些采样参数
 
@@ -166,9 +178,13 @@ Marinara 会根据模型的 **最大上下文窗口** 调整提示词大小，�
 
 Professor Mari 在你的问题之前会发送约 15,000 Token（她的指令和工具），所以她需要至少 16K 上下文的模型，32K 才能给她的回答留出空间。
 
+<a id="thinking-models"></a>
+
 ### 推理模型
 
 模型以 `reasoning_content`、`<think>`、`<thinking>` 或 `<thought>` 标签，或 Gemma 的通道标记返回推理内容时，Marinara 会把它收在 **查看模型思考过程** 里。其他包装标记可以在 **高级参数** 的 **思考标签** 下添加。**推理强度：关闭** 会发送 `reasoning_effort: "none"` 和 `chat_template_kwargs: {"enable_thinking": false}`，从而关闭 Qwen 3 及类似聊天模板的推理。其他级别不会发送到自有服务器上的模型，少数无论在哪运行都接受此设置的模型系列除外（例如 Kimi K3 和 OpenAI 的 GPT-5 及后续型号），因此 **高级参数** 会将推理强度显示为未发送。
+
+<a id="marinara-in-docker"></a>
 
 ### Docker 中的 Marinara
 

@@ -1,6 +1,6 @@
 # 카드 CSS 테마 가이드
 
-Card CSS는 캐릭터 카드나 페르소나 카드에 채팅 안에서 보이는 고유한 모양을 입힙니다. 카드의 **Creator Notes**(제작자 노트)에 CSS를 넣으면 Marinara가 그 캐릭터의 메시지에 적용합니다. 스타일을 입힐 수 있는 곳은 채팅뿐이며, 앱의 나머지 부분은 절대 바뀌지 않습니다. 이 가이드는 카드 제작자를 위한 것입니다.
+Card CSS는 캐릭터 카드나 페르소나 카드에 채팅 안에서 보이는 고유한 모양을 입힙니다. 카드의 **Creator notes**(제작자 노트)에 CSS를 넣으면 Marinara가 그 캐릭터의 메시지에 적용합니다. 스타일을 입힐 수 있는 곳은 채팅뿐이며, 앱의 나머지 부분은 절대 바뀌지 않습니다. 이 가이드는 카드 제작자를 위한 것입니다.
 
 ## 시작하기 전에
 
@@ -37,19 +37,19 @@ Card CSS는 캐릭터 카드나 페르소나 카드에 채팅 안에서 보이�
 
 먼저 카드에 CSS를 넣고, 그다음 채팅에서 켭니다.
 
-1. Character Editor(캐릭터 편집기)에서 캐릭터를 열고 **Creator Notes**를 찾으세요. 페르소나는 Persona Editor(페르소나 편집기)에 같은 필드가 있습니다.
-2. **Creator Notes**에 시작용 블록을 붙여넣고 카드를 저장하세요.
+1. Character Editor(캐릭터 편집기)에서 캐릭터를 열고 **Creator notes**를 찾으세요. 페르소나는 Persona Editor(페르소나 편집기)에 같은 필드가 있습니다.
+2. **Creator notes**에 시작용 블록을 붙여넣고 카드를 저장하세요.
 3. 그 캐릭터와의 채팅을 여세요.
 4. **Chat settings**를 연 다음 **Characters**로 이동하세요(Game에서는 **Party**).
 5. **Card theming**에서 **Exclusive**(단독)나 **Chat**(채팅)을 고르세요. 처음에는 **Disabled**(비활성화됨) 상태입니다.
 
 캐릭터의 메시지가 곧바로 바뀝니다.
 
-작동하지 않는 경우: **Disabled**, **Exclusive**, **Chat** 버튼은 채팅에 참여 중인 캐릭터의 **Creator Notes**에 CSS가 있을 때만 나타납니다. 페르소나의 CSS만으로는 버튼이 나타나지 않으므로, 페르소나의 테마를 쓰려면 채팅에 `<style>` 블록이 있는 캐릭터도 하나 있어야 합니다. `<style>` 블록이 저장됐는지 확인하세요. Roleplay(롤플레이) 채팅에서 **Color character names in text**(본문의 캐릭터 이름에 색상 적용)는 **Characters**의 **Add character**(캐릭터 추가) 아래에 있습니다.
+작동하지 않는 경우: **Disabled**, **Exclusive**, **Chat** 버튼은 채팅에 참여 중인 캐릭터의 **Creator notes**에 CSS가 있을 때만 나타납니다. 페르소나의 CSS만으로는 버튼이 나타나지 않으므로, 페르소나의 테마를 쓰려면 채팅에 `<style>` 블록이 있는 캐릭터도 하나 있어야 합니다. `<style>` 블록이 저장됐는지 확인하세요. Roleplay(롤플레이) 채팅에서 **Color character names in text**(본문의 캐릭터 이름에 색상 적용)는 **Characters**의 **Add character**(캐릭터 추가) 아래에 있습니다.
 
 어느 레이아웃에서든 이름이 분홍빛으로 빛나고 본문이 연분홍이 됩니다. 말풍선 규칙은 보라색 그라데이션과 분홍 테두리를 더합니다. `.mari-message-bubble`은 **Bubbles** 레이아웃과 롤플레이에만 있으므로, 기본 Conversation 레이아웃인 **Linear**에서는 말풍선 규칙이 아무 효과도 내지 않습니다.
 
-놓칠 수 없는 테스트를 하려면 이 규칙을 쓰세요. 모든 모드와 레이아웃에 있는 메시지 본문을 대상으로 하며, 본문 배경을 선명한 분홍으로 바꿉니다.
+결과가 눈에 잘 띄는 테스트를 하려면 이 규칙을 쓰세요. 모든 모드와 레이아웃에 있는 메시지 본문을 대상으로 하며, 본문 배경을 선명한 분홍으로 바꿉니다.
 
 ```css
 [data-card-css] .mari-message-content {
@@ -59,7 +59,7 @@ Card CSS는 캐릭터 카드나 페르소나 카드에 채팅 안에서 보이�
 
 ## Card theming의 동작 방식
 
-**Creator Notes**에 CSS가 있는 캐릭터가 활성 상태이면 Marinara는 모든 `<style>` 블록을 읽고, 위험한 부분을 제거하고([스타일을 적용할 수 없는 것](#what-you-cannot-style) 참고), CSS가 채팅에만 닿도록 범위를 한정한 뒤, 그 선택자가 앱 자체의 메시지 스타일보다 우선하도록 주입합니다.
+**Creator notes**에 CSS가 있는 캐릭터가 활성 상태이면 Marinara는 모든 `<style>` 블록을 읽고, 위험한 부분을 제거하고([스타일을 적용할 수 없는 것](#what-you-cannot-style) 참고), CSS가 채팅에만 닿도록 범위를 한정한 뒤, 그 선택자가 앱 자체의 메시지 스타일보다 우선하도록 주입합니다.
 
 적용 방식은 **Chat settings → Characters**(Game에서는 **Party**)에서 채팅별로 고릅니다.
 
@@ -120,11 +120,11 @@ Marinara는 CSS가 채팅에만 닿도록 다시 씁니다.
 </style>
 ```
 
-Game mode(게임 모드)는 기본적인 수준까지 지원합니다. **Chat** 모드에서는 카드 CSS가 게임 화면 전체에 닿으므로 `[data-card-css]`가 게임 영역에 테마를 입힙니다. Game은 자체 레이아웃을 쓰고 메시지 말풍선이 없으므로 영역 배경처럼 넓게 겨냥하세요. 게임 서술을 캐릭터별로(**Exclusive**) 꾸미는 기능은 아직 제공하지 않습니다.
+Game mode(게임 모드)는 기본적인 수준까지 지원합니다. **Chat** 모드에서는 카드 CSS가 게임 화면 전체에 닿으므로 `[data-card-css]`가 게임 영역에 테마를 입힙니다. Game은 자체 레이아웃을 쓰고 메시지 말풍선이 없으므로 영역 배경처럼 넓은 부분을 꾸미세요. 게임 서술을 캐릭터별로(**Exclusive**) 꾸미는 기능은 아직 제공하지 않습니다.
 
 ## 스타일을 적용할 수 있는 것
 
-Roleplay와 Conversation은 같은 뼈대를 씁니다. 아래의 `mari-*` 클래스와 `data-*` 속성만 쓰세요. 다른 클래스는 버전마다 바뀝니다.
+Roleplay와 Conversation은 같은 구조를 씁니다. 아래의 `mari-*` 클래스와 `data-*` 속성만 쓰세요. 다른 클래스는 버전마다 바뀝니다.
 
 | 선택자 | 대상 |
 | --- | --- |
@@ -140,7 +140,7 @@ Roleplay와 Conversation은 같은 뼈대를 씁니다. 아래의 `mari-*` 클�
 | `[data-card-css] p`, `[data-card-css] span` | 본문 안의 문단과 인라인 span. |
 | `[data-grouped]` | 같은 캐릭터가 이어서 보낸 메시지. Conversation 전용입니다. 묶음의 첫 메시지에는 `[data-card-css]:not([data-grouped])`를 쓰세요. |
 
-레이아웃을 바꾸려면 **Settings → Conversation → Conversation layout → Chat Layout**(설정 → 대화 → 대화 레이아웃 → 채팅 레이아웃)을 여세요. **Linear**에는 말풍선이 없으므로 `.mari-message-content`(본문)와 `[data-card-css]`(행)에 스타일을 주세요.
+레이아웃을 바꾸려면 **Settings → Conversation → Conversation layout → Chat layout**(설정 → 대화 → 대화 레이아웃 → 채팅 레이아웃)을 여세요. **Linear**에는 말풍선이 없으므로 `.mari-message-content`(본문)와 `[data-card-css]`(행)에 스타일을 주세요.
 
 말풍선을 꾸민 예입니다.
 
@@ -168,7 +168,7 @@ Conversation의 **Linear** 레이아웃에서는 캐릭터가 글을 쓰는 동�
 | --- | --- |
 | `[data-card-css] .mari-typing-text` | 라벨. |
 | `[data-card-css] .mari-typing-dots span` | 움직이는 점. |
-| `[data-card-css] .mari-typing-indicator` | 행. 이름을 `data-typing-name`으로 담고 있습니다. |
+| `[data-card-css] .mari-typing-indicator` | 행. `data-typing-name` 속성에 캐릭터의 이름이 들어 있습니다. |
 
 ```css
 [data-card-css] .mari-typing-text {
@@ -241,16 +241,17 @@ Conversation 모드에서 아바타를 클릭하면 "about me"가 담긴 프로�
 | 차단 대상 | 이유 |
 | --- | --- |
 | `url(https://...)` | 추적과 데이터 유출을 막기 위해 네트워크 요청을 허용하지 않습니다. 인라인 이미지와 글꼴을 위한 `url(data:...)`만 허용합니다. |
-| 외부 URL을 쓰는 `@font-face` | `data:` 글꼴 소스만 남습니다. 앱 글꼴을 덮어쓰지 못하도록 글꼴 패밀리 이름이 바뀝니다. |
+| 외부 URL이나 `local()`을 쓰는 `@font-face` | `data:` 글꼴 소스만 남으며, `local()`을 쓰는 규칙은 제거됩니다. 앱 글꼴을 덮어쓰지 못하도록 글꼴 패밀리 이름이 바뀝니다. |
 | `@import` | 외부 스타일시트를 불러올 수 없습니다. |
-| `:has()` 선택자 | 채팅 바깥의 요소를 살펴볼 수 없습니다. |
-| 중첩 규칙과 `~` 또는 `+`로 시작하는 선택자 | 카드 CSS가 범위 밖에 닿지 못하도록 버려집니다. 일반 선택자로 작성하세요. |
+| `:has()` 선택자 | 채팅 바깥의 요소를 확인할 수 있기 때문입니다. |
+| 중첩 규칙, 규칙 안의 `@scope`, `@scope` 바로 안에 쓴 선언, `~` 또는 `+`로 시작하는 선택자 | 카드 CSS가 범위 밖에 닿지 못하도록 버려집니다. 일반 선택자로 작성하세요. |
+| `@media`, `@supports`, `@container`의 조건에서 따옴표 밖에 있는 대괄호, 중괄호, 세미콜론 | 블록 전체가 버려집니다. `@supports selector([data-grouped])`가 그런 예입니다. 소괄호는 쓸 수 있습니다. |
 | `content:` 안의 HTML | 장식용 텍스트는 쓸 수 있지만 `<`와 `>`는 제거되고 길이는 200자로 제한됩니다. `attr()`과 `counter()`는 허용됩니다. |
-| `position: fixed` | `position: absolute`로 바뀌므로 전체 화면을 덮을 수 없습니다. |
+| `position: fixed` 또는 값을 직접 쓰지 않은 `position` | `fixed`는 `absolute`로 바뀌므로 전체 화면을 덮을 수 없습니다. 변수, 함수, `inherit` 같은 키워드는 `static`으로 바뀝니다. `static`, `relative`, `absolute`, `sticky` 중 하나로 작성하세요. |
 | `!important` | 제거됩니다. 카드 CSS가 앱 스타일을 강제로 덮어쓸 수 없습니다. |
 | 앱 테마 토큰 | `--primary`, `--background` 같은 토큰은 제거됩니다. 카드 CSS로 앱 UI의 색을 바꿀 수 없습니다. |
 
-채팅 안에서는 색, 배경, 테두리, 글꼴에 대해 카드 CSS가 앱 자체의 메시지 스타일보다 우선합니다. 검사 과정에서 제거되는 항목, 채팅 바깥의 모든 것, 앱이 인라인이나 `!important`로 적용하는 스타일은 이길 수 없습니다. **Settings**에서 지정하는 전체 채팅 글자 색과 크기가 그런 예입니다.
+채팅 안에서는 색, 배경, 테두리, 글꼴에 대해 카드 CSS가 앱 자체의 메시지 스타일보다 우선합니다. 검사 과정에서 제거된 항목을 되살리거나 채팅 바깥을 꾸미거나, 앱이 인라인이나 `!important`로 적용하는 스타일을 덮어쓸 수는 없습니다. **Settings**에서 지정하는 전체 채팅 글자 색과 크기가 그런 예입니다.
 
 사용자 지정 글꼴은 base64 `data:` URI로 넣거나 시스템 글꼴 목록을 쓰세요.
 
@@ -271,7 +272,7 @@ Conversation 모드에서 아바타를 클릭하면 "about me"가 담긴 프로�
 
 ## 예시 모음: Eldritch Grimoire
 
-이 예시는 모든 모드에서 주요 훅을 사용합니다. 빛나는 이름, 테마에 맞춘 세리프 본문, 고리를 두른 아바타, 모서리에 룬을 넣고 움직이는 롤플레이 말풍선, Conversation 말풍선, 으스스한 입력 중 표시, 게임 화면이 들어 있습니다. **Creator Notes**에 붙여넣은 다음 **Chat settings → Characters**(Game에서는 **Party**)에서 Card theming 모드를 고르세요. 게임 화면에는 **Chat**으로 설정하세요. 색, `content` 글리프, 글꼴을 바꿔서 나만의 카드로 만들어 보세요.
+이 예시는 모든 모드에서 주요 훅을 사용합니다. 빛나는 이름, 테마에 맞춘 세리프 본문, 고리를 두른 아바타, 모서리에 룬을 넣고 움직이는 롤플레이 말풍선, Conversation 말풍선, 으스스한 입력 중 표시, 게임 화면이 들어 있습니다. **Creator notes**에 붙여넣은 다음 **Chat settings → Characters**(Game에서는 **Party**)에서 Card theming 모드를 고르세요. 게임 화면에는 **Chat**으로 설정하세요. 색, `content` 글리프, 글꼴을 바꿔서 나만의 카드로 만들어 보세요.
 
 ```html
 <style>
@@ -412,8 +413,9 @@ Technical constraints:
 - Wrap roleplay-only CSS in @chat-mode roleplay { ... }, conversation-only in
   @chat-mode conversation { ... }; CSS outside applies everywhere.
 - Blocked: url(https://...), @import, :has(), !important, app theme tokens
-  (--primary, etc.). position: fixed becomes absolute. Use url(data:...) and
-  rgba() colors.
+  (--primary, etc.). Write position as a plain value: static, relative, absolute
+  or sticky. fixed becomes absolute; a variable, a function or a keyword such as
+  inherit becomes static. Use url(data:...) and rgba() colors.
 - [data-grouped] marks continuation messages, in Conversation mode ONLY
   (roleplay rows never carry it); there, use
   [data-card-css]:not([data-grouped]) for first-in-group.

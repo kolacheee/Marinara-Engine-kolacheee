@@ -1,6 +1,6 @@
 # Guia de temas com Card CSS
 
-O Card CSS dá a um card de personagem ou de persona um visual próprio no chat. Você coloca CSS no campo **Creator Notes** (notas do criador) do card, e Marinara o aplica nas mensagens daquele personagem. Ele só pode estilizar o chat, nunca o resto do aplicativo. Este guia é para quem cria cards.
+O Card CSS dá a um card de personagem ou de persona um visual próprio no chat. Você coloca CSS no campo **Creator notes** (notas do criador) do card, e Marinara o aplica nas mensagens daquele personagem. Ele só pode estilizar o chat, nunca o resto do aplicativo. Este guia é para quem cria cards.
 
 ## Antes de começar
 
@@ -10,7 +10,7 @@ Termos usados neste guia:
 - **Card CSS** é o CSS colocado dentro de um card. Ele define o tema das mensagens daquele card.
 - **Tema do card** é o controle, por chat, que liga o Card CSS. Ele fica em **Configurações do chat → Characters** (configurações do chat → personagens), ou em **Party** (equipe) no Game.
 - Um **seletor** é a parte de uma regra de CSS que escolhe quais elementos serão estilizados. Um espaço entre dois seletores significa "dentro de", então `.a .b` corresponde a um `.b` que está dentro de um `.a`.
-- Um **layout** é a forma como as mensagens ficam dispostas. O Conversation tem o layout de linhas **Linear** e o layout **Bubbles**.
+- Um **Layout** é a forma como as mensagens ficam dispostas. O Conversation tem o layout de linhas **Linear** e o layout **Bubbles**.
 
 ## Início rápido
 
@@ -37,19 +37,19 @@ Veja um bloco inicial para colar no passo 2:
 
 Você acrescenta o CSS ao card e depois liga o recurso no chat.
 
-1. Abra o personagem no Character Editor e localize o campo **Creator Notes**. As personas têm o mesmo campo no Persona Editor.
-2. Cole o bloco inicial no campo **Creator Notes** e salve o card.
+1. Abra o personagem no Character Editor e localize o campo **Creator notes**. As personas têm o mesmo campo no Persona Editor.
+2. Cole o bloco inicial no campo **Creator notes** e salve o card.
 3. Abra um chat com esse personagem.
 4. Abra **Configurações do chat** e depois **Characters** (ou **Party** no Game).
 5. Escolha **Exclusive** ou **Chat** em **Tema do card**. O modo começa em **Disabled**.
 
 As mensagens do personagem mudam na hora.
 
-Se não funcionou: os botões **Disabled**, **Exclusive** e **Chat** só aparecem quando um personagem ativo no chat tem CSS no campo **Creator Notes**. O CSS de persona sozinho não faz os botões aparecerem, então o tema de uma persona também precisa de um personagem no chat com um bloco `<style>`. Verifique se o seu bloco `<style>` foi salvo. Nos chats de Roleplay, **Colorir os nomes dos personagens no texto** fica em **Characters**, logo abaixo de **Adicionar personagem**.
+Se não funcionou: os botões **Disabled**, **Exclusive** e **Chat** só aparecem quando um personagem ativo no chat tem CSS no campo **Creator notes**. O CSS de persona sozinho não faz os botões aparecerem, então o tema de uma persona também precisa de um personagem no chat com um bloco `<style>`. Verifique se o seu bloco `<style>` foi salvo. Nos chats de Roleplay, **Colorir os nomes dos personagens no texto** fica em **Characters**, logo abaixo de **Adicionar personagem**.
 
 O nome ganha um brilho rosa e o texto fica rosa-claro em todos os layouts. A regra da bolha acrescenta um degradê roxo com borda rosa. `.mari-message-bubble` só existe no layout **Bubbles** e no roleplay, então no layout padrão de Conversation, o **Linear**, a regra da bolha não faz nada.
 
-Para um teste que não deixa dúvida, use esta regra. Ela atinge o texto da mensagem, que existe em todos os modos e layouts, e deixa o plano de fundo dele rosa vibrante.
+Para um teste bem visível, use esta regra. Ela atinge o texto da mensagem, que existe em todos os modos e layouts, e deixa o plano de fundo dele rosa vibrante.
 
 ```css
 [data-card-css] .mari-message-content {
@@ -59,7 +59,7 @@ Para um teste que não deixa dúvida, use esta regra. Ela atinge o texto da mens
 
 ## Como funciona o Tema do card
 
-Quando um personagem com CSS no campo **Creator Notes** está ativo, Marinara lê todos os blocos `<style>`, remove tudo o que for perigoso (veja [O que você não pode estilizar](#what-you-cannot-style)), delimita o escopo do CSS para que ele alcance apenas o chat e o insere de modo que os seletores dele tenham prioridade sobre a estilização de mensagens do próprio aplicativo.
+Quando um personagem com CSS no campo **Creator notes** está ativo, Marinara lê todos os blocos `<style>`, remove tudo o que for perigoso (veja [O que você não pode estilizar](#what-you-cannot-style)), delimita o escopo do CSS para que ele alcance apenas o chat e o insere de modo que os seletores dele tenham prioridade sobre a estilização de mensagens do próprio aplicativo.
 
 A forma de aplicação é escolhida por chat em **Configurações do chat → Characters** (ou **Party** no Game).
 
@@ -120,11 +120,11 @@ Coloque as regras dentro de `@chat-mode roleplay`, `@chat-mode conversation` ou 
 </style>
 ```
 
-O Game Mode tem suporte básico. No modo **Chat**, o Card CSS alcança toda a superfície do jogo, então `[data-card-css]` dá tema à área do jogo. O Game tem um layout próprio e não tem bolhas de mensagem, então mire em algo amplo, como o plano de fundo da área. A estilização por personagem (**Exclusive**) da narração do jogo ainda não está disponível.
+O Game Mode tem suporte básico. No modo **Chat**, o Card CSS alcança toda a superfície do jogo, então `[data-card-css]` dá tema à área do jogo. O Game tem um layout próprio e não tem bolhas de mensagem, então estilize partes amplas, como o plano de fundo da área. A estilização por personagem (**Exclusive**) da narração do jogo ainda não está disponível.
 
 ## O que você pode estilizar
 
-Roleplay e Conversation têm o mesmo esqueleto. Fique com as classes `mari-*` e os atributos `data-*` abaixo. As outras classes mudam de uma versão para outra.
+Roleplay e Conversation têm a mesma estrutura. Fique com as classes `mari-*` e os atributos `data-*` abaixo. As outras classes mudam de uma versão para outra.
 
 | Seletor | O que atinge |
 | --- | --- |
@@ -168,7 +168,7 @@ No layout **Linear** de Conversation, uma linha "(name) is typing..." aparece en
 | --- | --- |
 | `[data-card-css] .mari-typing-text` | O rótulo. |
 | `[data-card-css] .mari-typing-dots span` | Os pontinhos animados. |
-| `[data-card-css] .mari-typing-indicator` | A linha. Ela carrega o nome em `data-typing-name`. |
+| `[data-card-css] .mari-typing-indicator` | A linha. O atributo `data-typing-name` dela contém o nome do personagem. |
 
 ```css
 [data-card-css] .mari-typing-text {
@@ -232,6 +232,8 @@ O cartão da janelinha é o elemento de escopo. Mire nele com `[data-card-css].m
 }
 ```
 
+<a id="what-you-cannot-style"></a>
+
 ## O que você não pode estilizar
 
 O sanitizador remove estes itens por segurança.
@@ -239,16 +241,17 @@ O sanitizador remove estes itens por segurança.
 | Bloqueado | Motivo |
 | --- | --- |
 | `url(https://...)` | Nada de requisições de rede, para evitar rastreamento e vazamento de dados. Só `url(data:...)` é permitido, para imagens e fontes embutidas. |
-| `@font-face` com URLs externas | Só ficam as fontes de origem `data:`. O nome da família é renomeado, para não sobrepor as fontes do aplicativo. |
+| `@font-face` com URLs externas ou `local()` | Só ficam as fontes de origem `data:`, e uma regra que usa `local()` é descartada. O nome da família é renomeado, para não sobrepor as fontes do aplicativo. |
 | `@import` | Nada de carregar folhas de estilo externas. |
-| Seletores `:has()` | Não podem sondar elementos fora do chat. |
-| Regras aninhadas e seletores que começam com `~` ou `+` | Descartados, para que o Card CSS não alcance nada fora do próprio escopo. Escreva seletores comuns. |
+| Seletores `:has()` | Poderiam verificar elementos fora do chat. |
+| Regras aninhadas, `@scope` dentro de uma regra, declarações escritas diretamente em `@scope` e seletores que começam com `~` ou `+` | Descartados, para que o Card CSS não alcance nada fora do próprio escopo. Escreva seletores comuns. |
+| Colchetes, chaves ou ponto e vírgula na condição de `@media`, `@supports` ou `@container`, fora de aspas | O bloco inteiro é descartado, como em `@supports selector([data-grouped])`. Parênteses são permitidos. |
 | HTML em `content:` | Texto decorativo é permitido, mas `<` e `>` são removidos e o texto fica limitado a 200 caracteres. `attr()` e `counter()` são permitidos. |
-| `position: fixed` | Vira `position: absolute`, então não há sobreposições em tela cheia. |
+| `position: fixed`, ou um `position` que não é um valor simples | `fixed` vira `absolute`, então não há sobreposições em tela cheia. Uma variável, uma função ou uma palavra-chave como `inherit` vira `static`. Escreva `static`, `relative`, `absolute` ou `sticky`. |
 | `!important` | Removido, para que o Card CSS não force a sobreposição dos estilos do aplicativo. |
-| Tokens de tema do aplicativo | Tokens como `--primary` e `--background` são removidos, para que o Card CSS não repinte a interface do aplicativo. |
+| Tokens de tema do aplicativo | Tokens como `--primary` e `--background` são removidos, então o Card CSS não pode mudar as cores da interface do aplicativo. |
 
-O Card CSS tem prioridade sobre os estilos de mensagem do próprio aplicativo em cores, planos de fundo, bordas e fontes dentro do chat. Ele não vence o que o sanitizador remove, nada que esteja fora do chat, nem os estilos que o aplicativo aplica em linha ou com `!important`. A cor e o tamanho globais da fonte do chat, definidos em **Settings**, são um exemplo.
+O Card CSS tem prioridade sobre os estilos de mensagem do próprio aplicativo em cores, planos de fundo, bordas e fontes dentro do chat. Ele não pode recuperar o que o sanitizador remove, estilizar nada fora do chat nem substituir os estilos que o aplicativo aplica em linha ou com `!important`. A cor e o tamanho globais da fonte do chat, definidos em **Settings**, são um exemplo.
 
 Para uma fonte personalizada, embuta-a com um URI `data:` em base64 ou use uma pilha de fontes do sistema.
 
@@ -269,7 +272,7 @@ Para uma fonte personalizada, embuta-a com um URI `data:` em base64 ou use uma p
 
 ## Vitrine: Eldritch Grimoire
 
-Este exemplo usa os principais ganchos em todos os modos: nomes brilhantes, texto serifado com tema, um avatar com anel, uma bolha de roleplay animada com runa no canto, uma bolha de Conversation, um indicador de digitação sinistro e a superfície do jogo. Cole-o no campo **Creator Notes** e escolha um modo de Tema do card em **Configurações do chat → Characters** (ou **Party** no Game). Defina **Chat** para a superfície do jogo. Troque as cores, o glifo de `content` e as fontes para deixar tudo com a sua cara.
+Este exemplo usa os principais ganchos em todos os modos: nomes brilhantes, texto serifado com tema, um avatar com anel, uma bolha de roleplay animada com runa no canto, uma bolha de Conversation, um indicador de digitação sinistro e a superfície do jogo. Cole-o no campo **Creator notes** e escolha um modo de Tema do card em **Configurações do chat → Characters** (ou **Party** no Game). Defina **Chat** para a superfície do jogo. Troque as cores, o glifo de `content` e as fontes para deixar tudo com a sua cara.
 
 ```html
 <style>
@@ -410,8 +413,9 @@ Technical constraints:
 - Wrap roleplay-only CSS in @chat-mode roleplay { ... }, conversation-only in
   @chat-mode conversation { ... }; CSS outside applies everywhere.
 - Blocked: url(https://...), @import, :has(), !important, app theme tokens
-  (--primary, etc.). position: fixed becomes absolute. Use url(data:...) and
-  rgba() colors.
+  (--primary, etc.). Write position as a plain value: static, relative, absolute
+  or sticky. fixed becomes absolute; a variable, a function or a keyword such as
+  inherit becomes static. Use url(data:...) and rgba() colors.
 - [data-grouped] marks continuation messages, in Conversation mode ONLY
   (roleplay rows never carry it); there, use
   [data-card-css]:not([data-grouped]) for first-in-group.

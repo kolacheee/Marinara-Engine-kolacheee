@@ -25,7 +25,7 @@ Avec plusieurs dés, ou un bonus, le détail s'affiche aussi :
 [dice: 3d8+2 = 18 (4, 6, 6 +2)]
 ```
 
-Le GM peut aussi demander un jet dans sa narration avec `[dice: 3d8+2]`. Marinara fournit les vrais nombres et affiche la même carte animée. Cela fonctionne avec les connexions limitées au texte, y compris les abonnements Claude et Grok. Quand le GM lance les dés plusieurs fois dans un tour, chaque carte de dés attend son tour : ferme-en une pour voir la suivante. Tous les jets sont enregistrés dans le swipe actif (la réponse alternative) de ce tour et restent dans **Logs** (journaux) après un rechargement. Continuer un tour conserve ses jets précédents. Régénérer crée un nouvel ensemble de jets pour le nouveau swipe.
+Le GM peut aussi demander un jet dans sa narration avec `[dice: 3d8+2]`. Marinara fournit les vrais nombres et affiche la même carte animée. Cela fonctionne avec les connexions limitées au texte, y compris les abonnements Claude et Grok. Quand le GM lance les dés plusieurs fois dans un tour, les cartes de dés apparaissent une par une. Ferme une carte pour voir la suivante. Tous les jets sont enregistrés dans le swipe actif (la réponse alternative) de ce tour et restent dans **Journaux** après un rechargement. Continuer un tour conserve ses jets précédents. Régénérer crée un nouvel ensemble de jets pour le nouveau swipe.
 
 ## Lancer des dés personnalisés
 
@@ -47,7 +47,7 @@ Le menu de dés comporte un champ de texte pour un jet personnalisé en notation
 
 Si ça n'a pas marché : un texte qui n'est ni `NdM` ni un simple `dM`, éventuellement suivi de `kh`, `kl`, `dh` ou `dl` et d'un nombre, échoue avec une erreur qui indique le format attendu.
 
-Tu peux lancer au maximum 100 dés à la fois, et chaque dé peut avoir au plus 1000 faces. Un jet simple qui dépasse ces limites y est ramené, et la carte affiche la notation réduite : `500d6` donne donc une carte `100d6`. Un jet qui garde ou écarte des dés et dépasse les limites, comme `101d6kh3`, est refusé avec une erreur de dépassement des limites, car réduire le nombre de dés changerait ceux qui sont gardés.
+Tu peux lancer au maximum 100 dés à la fois, et chaque dé peut avoir au plus 1 000 faces. Un jet simple qui dépasse ces limites y est ramené, et la carte affiche la notation réduite : `500d6` donne donc une carte `100d6`. Un jet qui garde ou écarte des dés et dépasse les limites, comme `101d6kh3`, est refusé avec une erreur de dépassement des limites, car réduire le nombre de dés changerait ceux qui sont gardés.
 
 <a id="skill-checks"></a>
 
@@ -66,8 +66,6 @@ Le jet lance un d20 et ajoute deux modificateurs :
 
 Dans une partie partagée, chaque jet lit les caractéristiques du personnage qu'il nomme.
 
-<a id="mrpg-games"></a>
-
 #### Parties MRPG
 
 Dans une partie utilisant les classes **MRPG**, c'est-à-dire toute nouvelle partie, le modificateur de caractéristique vient des caractéristiques MRPG du personnage, celles que lui donne sa classe active (voir [Classes MRPG](mrpg-classes.md#what-the-stats-mean)). Les éventuelles caractéristiques Legacy qui restent sur une fiche mise à niveau ne sont pas utilisées. Chaque compétence s'appuie sur une caractéristique :
@@ -82,15 +80,11 @@ Dans une partie utilisant les classes **MRPG**, c'est-à-dire toute nouvelle par
 | Résistance | Insight, Religion, Wisdom |
 | Chance | Persuasion, Deception, Performance, Charisma |
 
-Le jet ajoute un cinquième de la part de cette caractéristique qui dépasse 3, arrondi à l'inférieur, de -1 à +5. Une caractéristique faible (2 ou moins) retire 1, une caractéristique ordinaire n'ajoute rien, la meilleure caractéristique d'un nouveau personnage ajoute environ +1, une caractéristique de niveau 10 ajoute +2 et la meilleure au niveau maximum ajoute +5. Comme les caractéristiques suivent la classe active, changer de classe modifie aussi ces bonus.
-
-<a id="legacy-games"></a>
+Le jet ajoute un cinquième de la part de cette caractéristique qui dépasse 3, arrondi à l'inférieur, de -1 à +5. Une caractéristique faible (2 ou moins) retire 1, une caractéristique ordinaire n'ajoute rien, la meilleure caractéristique d'un nouveau personnage ajoute environ +1, la meilleure caractéristique au niveau 10 ajoute +2 et les meilleures caractéristiques aux niveaux les plus élevés ajoutent +5. Comme les caractéristiques suivent la classe active, changer de classe modifie aussi ces bonus.
 
 #### Parties Legacy
 
 Dans une partie **Legacy**, le modificateur vient de la caractéristique directrice de la compétence sur la fiche du personnage. Chaque compétence est rattachée automatiquement à une caractéristique : Stealth utilise Dexterity, Perception utilise Wisdom, Persuasion utilise Charisma. Une compétence que Marinara ne reconnaît pas utilise Intelligence.
-
-<a id="the-result"></a>
 
 #### Le résultat
 
@@ -101,26 +95,26 @@ Si le total atteint ou dépasse le DC, le jet réussit. Deux résultats passent 
 
 Le bandeau affiche **CRITICAL SUCCESS**, **SUCCESS**, **FAILURE** ou **CRITICAL FAILURE**.
 
+<a id="skill-checks-in-a-gentle-game"></a>
+
 ### Jets de compétence dans une partie Doux
 
-Dans une partie au style narratif **Doux**, le GM demande moins de tests, et le jet lui-même fonctionne de la même façon. Voir [Le style narratif Doux](getting-started.md#the-gentle-story-style).
+Dans une partie dont le style d'histoire est **Gentle** (doux), le GM demande moins de jets de compétence, et le jet lui-même fonctionne de la même façon. Voir [Le style d'histoire Gentle](story-settings.md#the-gentle-story-style).
 
 - Le GM ne demande un test que si la compétence ou le choix de ton personnage peut changer l'issue.
-- Il ne lance jamais de dés contre quelque chose que ton personnage ne peut pas contrôler ou qui fait partie de son identité, comme un handicap, une maladie chronique, son corps ou son passé. L'histoire le présente comme une part de lui, avec les façons dont il s'y adapte déjà.
+- Il ne fait jamais de jet contre quelque chose que ton personnage ne peut pas contrôler ou qui fait partie de lui, comme un handicap, une maladie chronique, son corps ou ses origines. L'histoire le présente comme un aspect de sa personne, avec les façons dont il s'y adapte déjà.
 - La bienveillance, la confiance et l'évolution des relations entre personnages viennent de ce qu'ils font ensemble, pas d'un jet.
-- Un test raté met en échec la tentative, pas le personnage : elle échoue, prend plus de temps, coûte quelque chose ou attire l'attention. Un **CRITICAL FAILURE** est une complication plus importante, pas une catastrophe.
+- Un jet raté complique la tentative, sans s'en prendre au personnage : elle échoue, prend plus de temps, coûte quelque chose ou attire l'attention. Un **CRITICAL FAILURE** est une complication plus importante, pas une catastrophe.
 
 ### Avantage et désavantage
 
-Le GM peut demander un jet avec avantage (lancer deux d20 et garder le plus haut) ou avec désavantage (garder le plus bas). Le bandeau affiche le mode à côté du DC et signale le dé retenu. Si le GM demande les deux à la fois, Marinara laisse ce jet de côté au lieu de deviner : tu n'obtiens alors aucun bandeau pour lui.
+Le GM peut demander un jet avec avantage (lancer deux d20 et garder le plus haut) ou avec désavantage (garder le plus bas). Le bandeau affiche le mode à côté du DC et signale le dé retenu. Si le GM demande les deux à la fois, Marinara ne lance pas les dés pour ce test, car il ne devine pas quel mode utiliser : aucun bandeau n'apparaît donc pour ce test.
 
 ### Lancer ton propre d20 à l'avance
 
 Mets un `d20` en attente depuis le menu de dés avant que le jet n'ait lieu. Le jet utilise alors ton nombre au lieu de lancer un nouveau dé. Tes modificateurs de compétence et de caractéristique s'appliquent toujours.
 
 Pour savoir comment le GM termine un tour après un jet, et ce que cela coûte, consulte [Comment un tour avec des dés est raconté](#how-a-rolled-turn-is-narrated).
-
-<a id="games-that-use-a-ruleset"></a>
 
 ### Parties utilisant un ensemble de règles
 
@@ -148,23 +142,21 @@ Avec une connexion qui prend en charge l'outil de dés, le GM peut plutôt obten
 
 #### Terminer un tour avec des dés en une seule requête
 
-Sans cette option, un tour qui lance des dés coûte deux requêtes. **Finish rolled turns in one request** supprime la seconde. L'option est activée par défaut. Désactive-la dans un chat pour que ce chat réécrive plutôt chaque tour avec des dés en utilisant les vrais nombres.
+Sans cette option, un tour qui lance des dés coûte deux requêtes. **Terminer les tours avec des dés en une requête** supprime la seconde. L'option est activée par défaut. Désactive-la dans un chat pour que ce chat réécrive plutôt chaque tour avec des dés en utilisant les vrais nombres.
 
-Cela fonctionne parce que le GM fixe son texte avant qu'un nombre existe. Il ne voit jamais un jet avant de décider ce qui arrive : il ne peut donc pas orienter l'issue. Marinara lance les dés ensuite et enregistre son propre résultat. Tant que l'interrupteur est activé, le GM écrit un test de l'une de ces trois façons :
+Cela fonctionne parce que le GM termine son texte avant le moindre jet de dés. Le GM ne voit jamais un jet avant de décider ce qui arrive : il ne peut donc pas orienter l'issue. Marinara lance les dés ensuite et enregistre son propre résultat. Tant que l'interrupteur est activé, le GM écrit un test de l'une de ces trois façons :
 
-- **Deux issues.** Le GM écrit le test sans nombres, puis une ligne de réussite et une ligne d'échec. Marinara lance les dés, garde la moitié choisie par le jet et supprime l'autre avant que tu lises le tour.
+- **Deux issues.** Le GM écrit le test sans nombres, puis une ligne de réussite et une ligne d'échec. Marinara lance les dés, garde la ligne qui correspond au résultat et supprime l'autre ligne avant que tu lises le tour.
 - **Seulement un nombre.** Pour des dégâts, des soins, de l'or, une durée, une quantité ou une distance, le GM écrit un espace réservé comme `[[roll: 2d6+3]]` au milieu de la phrase, et Marinara met le nombre à sa place. Un espace réservé peut nommer un modificateur de fiche, comme dans `[[roll: 1d8+STR]]`. Cette forme n'est proposée que si ta partie a une fiche à lire, et un nom que Marinara ne peut pas résoudre est refusé plutôt que traité comme zéro. Passe le pointeur sur un nombre issu d'un espace réservé pour voir ses dés. Chacun apparaît aussi dans **Logs** comme sa propre ligne de jet.
-- **Trois fins ou plus.** Le GM demande la valeur et s'arrête. Marinara lance les dés et l'enregistre, le tour se termine sans l'issue, et le GM raconte ce que signifiait le nombre au début du tour suivant.
+- **Trois fins ou plus.** Le GM demande la valeur et s'arrête. Marinara lance les dés et l'enregistre, le tour se termine sans l'issue, et le GM raconte ce que signifie le nombre au début du tour suivant.
 
-Un test écrit sous aucune de ces formes revient au dernier comportement : rien ne reste non résolu et rien n'est inventé.
+Si le GM écrit un test qui ne suit aucune de ces formes, Marinara le traite comme le troisième cas : aucun test ne reste non résolu et aucun résultat n'est inventé.
 
 - **Narrate dice outcomes immediately** n'est pas utilisé tant que cette option est activée. Il reste visible mais désactivé, et sa valeur enregistrée est conservée pour le moment où tu désactiveras cette option.
 - Les tours existants ne changent pas. L'interrupteur ne concerne que les tours générés après son activation.
 - Un tour peut encore coûter plus d'une requête dans deux cas : **Autoriser le modèle à utiliser des outils** (autoriser l'usage des outils) est activé et l'outil de dés figure dans ta liste d'outils (un appel d'outil coûte un aller-retour complet supplémentaire), ou un **Game tool provider** (fournisseur des outils du jeu) autre que **Same as narrator** (comme le narrateur) est défini (il fait toujours une requête de planification).
 - Quand quelque chose ne peut pas être lancé, un court avis remplace le nombre, jamais une valeur inventée. **Logs** indique ce qui a été omis.
 - Pendant l'écriture du tour, les espaces réservés et les blocs de branches sont retenus hors du texte en streaming (l'affichage au fil de l'écriture) : tu ne vois donc jamais un nombre changer.
-
-<a id="symbol-dice-by-name"></a>
 
 ### Dés à symboles par leur nom
 
@@ -180,25 +172,25 @@ Une réserve de succès doit indiquer à la fois un seuil par dé et le nombre d
 
 C'est la réserve dont dispose une partie sans ensemble de règles. Une partie dont l'ensemble de règles repose sur des réserves de dés est différente : consulte [Tests avec un ensemble de règles](rulesets.md#checks-on-a-ruleset).
 
-L'attribut `dice=` d'un test n'accepte que la notation simple `NdM`. Les demandes comme `4d6kh3`, `3d6!` ou `4dF` ne sont pas lancées : Marinara consigne la notation non prise en charge et retire les nombres inventés, et l'issue reste ouverte.
+L'attribut `dice=` d'un test n'accepte que la notation simple `NdM`. Les demandes comme `4d6kh3`, `3d6!` ou `4dF` ne sont pas lancées : Marinara consigne la notation non prise en charge et retire les nombres inventés, et le test reste non résolu.
 
 ### Laisser le Game Master voir un dé de chaque taille
 
-**Let the Game Master see one die of each size** (laisser le Game Master voir un dé de chaque taille) se trouve sous **Finish rolled turns in one request**. Il est désactivé par défaut. Il sert un cas que les formes à l'aveugle ne peuvent pas traiter : un nombre qui doit choisir entre trois fins ou plus, comme une marge de réussite ou une table de localisation des coups. Sans lui, ce test termine le tour et il est raconté au tour suivant.
+**Laisser le Game Master voir un dé de chaque taille** se trouve sous **Terminer les tours avec des dés en une requête**. Il est désactivé par défaut. Il aide dans un cas que les tests à l'aveugle ne peuvent pas traiter : un nombre qui doit choisir entre trois fins ou plus, comme une marge de réussite ou une table de localisation des coups. Sans ce réglage, un tel test termine le tour et il est raconté au tour suivant.
 
-Quand il est activé, Marinara lance un dé de chaque taille standard avant le tour et montre au GM la prochaine valeur de chacun, pour qu'il puisse écrire ce qu'elle signifie dans la même passe.
+Quand il est activé, Marinara lance un dé de chaque taille standard avant le tour et montre au GM la prochaine valeur de chacun, pour qu'il puisse écrire ce qu'elle signifie dans la même réponse.
 
-> **Avertissement :** le GM voit alors le nombre avant de décider quoi tester et à quelle difficulté. Il peut choisir une difficulté que le dé qu'il détient dépassera, ou éviter de demander un test tant qu'il détient un mauvais nombre. Marinara ne peut pas savoir si une difficulté convient à la fiction : il ne peut donc pas détecter cela. Une séance étrangement héroïque peut cacher une chance arrangée.
+> **Avertissement :** le GM voit alors le nombre avant de décider quoi tester et à quelle difficulté. Il peut choisir une difficulté que le prochain jet dépassera, ou éviter de demander un test quand le prochain jet est faible. Marinara ne peut pas savoir si une difficulté convient à la fiction : il ne peut donc pas détecter cela. Si une session se passe étrangement bien, le GM choisit peut-être les tests en fonction des jets.
 
 Ce que Marinara impose sans la coopération du GM :
 
-- Les valeurs sortent dans l'ordre et aucune ne sort deux fois.
+- Marinara utilise les valeurs dans l'ordre et n'utilise jamais deux fois la même.
 - Tous les nombres du registre viennent de Marinara. Le jet, le modificateur, le total et l'issue sont recalculés à partir de la file et de ta fiche. Un nombre qui ne correspond pas est remplacé, et **Logs** le signale.
-- La difficulté est maintenue entre 1 et 40. Une partie avec un ensemble de règles peut aller jusqu'au bout de l'échelle de difficulté de son ensemble de règles.
-- Un swipe, une régénération ou une continuation du même tour reçoit les mêmes valeurs : impossible donc de relancer pour tenter sa chance.
+- La difficulté est limitée entre 1 et 40. Une partie avec un ensemble de règles peut aller jusqu'au bout de l'échelle de difficulté de son ensemble de règles.
+- Un swipe, une régénération ou une continuation du même tour utilise les mêmes valeurs : tu ne peux donc pas relancer pour obtenir un meilleur nombre.
 - **Values shown per size** (valeurs montrées par taille) fixe combien de valeurs le GM voit par taille. La valeur par défaut est 1. Les jets suivants de cette taille dans un tour ne sont pas vus et sont racontés au tour suivant.
-- **Rethrow after idle turns** (relancer après des tours sans utilisation, 3 par défaut) relance un dé non dépensé après ce nombre de tours. Sans cela, une valeur basse pourrait rester en tête de file pendant tout le reste du chat. Mets 0 pour désactiver la relance.
-- Si le GM demande plus de jets que la file n'en contient, le test garde sa question, perd tous ses nombres et est raconté au tour suivant. **Logs** indique quel tour.
+- **Relancer après des tours sans utilisation** (3 par défaut) relance une valeur inutilisée après ce nombre de tours. Sans cela, une valeur basse pourrait rester en tête de file pendant tout le reste du chat. Mets 0 pour désactiver la relance.
+- Si le GM demande plus de jets que la file n'en contient, Marinara retire tous les nombres du test, conserve la question et demande au GM de le raconter au tour suivant. **Journaux** indique quel tour.
 
 ## Guides associés
 

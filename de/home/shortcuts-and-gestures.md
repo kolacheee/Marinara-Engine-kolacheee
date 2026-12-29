@@ -29,7 +29,7 @@ Diese funktionieren am Computer oder auf einem Tablet mit angeschlossener Tastat
 Öffnest du einen Chat oder Professor Mari per Tastatur (Suche, Tab-Tasten, Zurück), kannst du sofort im Nachrichtenfeld schreiben. Auf jeder anderen Seite liegt der Tastaturfokus auf dem Titel, sodass du mit <kbd>Tab</kbd> vom Seitenanfang aus weitergehst.
 
 | Tastenkürzel | Wirkung |
-| ----------------------------------------------------------------------------------- | ------------------------------------- |
+| --- | --- |
 | <kbd>Alt</kbd>+<kbd>←</kbd>, oder Zurück am Mausgehäuse                             | Zur vorigen Seite |
 | <kbd>Alt</kbd>+<kbd>→</kbd>, oder Vorwärts am Mausgehäuse                          | Nach Zurück wieder vorwärts |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd> oder <kbd>Alt</kbd>+<kbd>Page Up</kbd>   | Voriger Tab |
@@ -46,7 +46,7 @@ Tab-Kürzel verwenden <kbd>Alt</kbd>+<kbd>Shift</kbd>, weil Browser <kbd>Ctrl</k
 ### Überall
 
 | Tastenkürzel | Wirkung |
-| ------------------------------------------ | ------------------------------------------------------------------------------ |
+| --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd>               | Search öffnen oder schließen |
 | <kbd>Ctrl</kbd>+<kbd>J</kbd>               | Professor-Mari-Chat öffnen (Windows/Linux, nicht beim Tippen) |
 | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> | Suchergebnisse durchgehen und öffnen (ein Schalter wird nie für dich vorausgewählt) |
@@ -59,7 +59,7 @@ Tab-Kürzel verwenden <kbd>Alt</kbd>+<kbd>Shift</kbd>, weil Browser <kbd>Ctrl</k
 ### Nachrichtenfeld
 
 | Tastenkürzel | Wirkung |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| --- | --- |
 | <kbd>Enter</kbd>                                                   | Senden (bei Send on Enter im Modus) |
 | <kbd>Shift</kbd>+<kbd>Enter</kbd>                                  | Neue Zeile, wenn Enter sendet |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd>                                   | Senden, wenn Send on Enter aus ist |
@@ -71,7 +71,7 @@ Tab-Kürzel verwenden <kbd>Alt</kbd>+<kbd>Shift</kbd>, weil Browser <kbd>Ctrl</k
 ### Nachrichten
 
 | Tastenkürzel | Wirkung |
-| -------------------------------- | ----------------------------------------------------------------------------------- |
+| --- | --- |
 | <kbd>↑</kbd> <kbd>↓</kbd>        | Zur vorigen oder nächsten Nachricht wechseln, während eine Nachricht oder eine ihrer Schaltflächen den Fokus hat |
 | <kbd>Home</kbd> <kbd>End</kbd>   | Zur ersten Nachricht (drück <kbd>Home</kbd> erneut, um frühere zu laden) oder zur neuesten springen, während eine Nachricht den Fokus hat |
 | <kbd>Alt</kbd>+<kbd>R</kbd>      | Letzte Antwort neu generieren (nicht in Game Mode; am Mac nicht während der Eingabe in einem Feld) |
@@ -83,7 +83,7 @@ Tab-Kürzel verwenden <kbd>Alt</kbd>+<kbd>Shift</kbd>, weil Browser <kbd>Ctrl</k
 ### Editoren
 
 | Tastenkürzel | Wirkung |
-| -------------------------------------------------------- | ---------------------------------------------------------------------- |
+| --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>S</kbd>                             | Offenen Editor speichern |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | Version speichern: den Charakter oder die Persona speichern und die Version erhöhen |
 | <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd>         | In Prompt-/Dateieditoren ein-/ausrücken |
@@ -94,14 +94,14 @@ Tab-Kürzel verwenden <kbd>Alt</kbd>+<kbd>Shift</kbd>, weil Browser <kbd>Ctrl</k
 ### Game Mode
 
 | Tastenkürzel | Wirkung |
-| ------------------------------------------------------ | ------------------------------------ |
+| --- | --- |
 | <kbd>↑</kbd> <kbd>↓</kbd> oder <kbd>W</kbd> <kbd>S</kbd> | Kampfaktionen durchgehen |
 | <kbd>Enter</kbd> oder <kbd>Space</kbd>                   | Markierte Kampfaktion wählen |
 
 ## Touch-Gesten
 
 | Geste | Wirkung |
-| ----------------------------------------- | --------------------------------------------------------------- |
+| --- | --- |
 | Vom linken Rand hereinwischen | Das oberste Element schließen, dann zur Startseite zurück |
 | Titel der Topbar seitlich wischen | Nächster oder voriger Tab |
 | Topbar herunterziehen | Search öffnen, oder Professor Mari beim Ziehen zu ihr |
@@ -120,10 +120,12 @@ Halte eine Nachricht gedrückt, um ihre Aktionen zu öffnen. Auch jede Wisch- un
 
 - **Zurück:** **‹** oben auf einer Seite oder **Startseite**.
 - **Tabs wechseln:** der Tab-Button oben rechts öffnet **Alle Tabs**.
-- **Suche:** Tipp auf einem Handy oder einem hochkant gehaltenen Tablet auf den Titel in der oberen Leiste, am Computer oder auf einem quer gehaltenen Tablet auf die Schaltfläche **+**.
+- **[Suche](search.md):** Tipp auf einem Handy oder einem hochkant gehaltenen Tablet auf den Titel in der oberen Leiste, am Computer oder auf einem quer gehaltenen Tablet auf die Schaltfläche **+**.
 - **Chats aktualisieren:** **Liste aktualisieren** im **⋯**-Menü der Chatliste (am Computer der Kreispfeil oben).
 - **Antworten:** Auf einem Handy zeigt **‹ 2 / 3 ›** unter der neuesten Antwort, welche Version gerade zu sehen ist. Tipp darauf oder halte die Nachricht gedrückt, um ihre Aktionen zu öffnen, die auch die anderen Versionen auflisten. Am Computer wechseln die Pfeile **‹ 2 / 3 ›** unter der Antwort zwischen den Versionen. Ein Klick auf die Zahl zeigt sie alle.
 - **Chat-Aktionen:** Halte die Chatzeile gedrückt.
+
+<a id="turning-swipes-off"></a>
 
 ### Wischen ausschalten
 

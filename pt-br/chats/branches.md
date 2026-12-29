@@ -1,8 +1,8 @@
 # Ramificações de chat
 
-Uma ramificação é uma cópia de um chat até uma mensagem. Use-a para testar um caminho diferente enquanto o original fica a salvo. Este guia mostra como criar, trocar, visualizar, renomear, excluir, exportar e importar ramificações.
+Uma ramificação é uma cópia de um chat até uma mensagem. Use-a para testar um caminho diferente enquanto o original fica a salvo.
 
-Todas as ramificações de um chat ficam agrupadas. Na lista de chats, o chat mantém uma única linha e mostra um contador de ramificações. Quando pelo menos uma ramificação do grupo registra de qual chat veio, clique no contador para abrir a árvore; uma ramificação sem esse registro fica diretamente abaixo do chat. Se nenhuma ramificação do grupo tem o registro (ramificações antigas ou importadas), o grupo continua em uma só linha; abra as ramificações dele em **Ramificações do chat**. Uma ramificação criada a partir de outra ramificação fica aninhada abaixo dela, então você vê uma árvore. Cada ramificação tem um nome de exibição e a hora em que esteve ativa pela última vez, então você pode rotulá-las como "final feliz" e "final sombrio". O nome de exibição é independente do nome do chat. Um grupo de Game mantém uma só linha, porque as sessões de Game são sessões numeradas, não ramificações.
+Todas as ramificações de um chat ficam agrupadas. Na lista de chats, o chat mantém uma única linha e mostra um contador de ramificações. Quando pelo menos uma ramificação do grupo registra de qual chat veio, clique no contador para abrir a árvore; uma ramificação sem esse registro fica diretamente abaixo do chat. Se nenhuma ramificação do grupo tem o registro (ramificações antigas ou importadas), o grupo continua em uma só linha; abra as ramificações dele em **Chat branches** (ramificações do chat). Uma ramificação criada a partir de outra ramificação aparece aninhada abaixo dela na árvore. Cada ramificação tem um nome de exibição e a hora em que esteve ativa pela última vez, então você pode rotulá-las como "final feliz" e "final sombrio". O nome de exibição é independente do nome do chat. Um grupo de Game mantém uma só linha, porque suas entradas são sessões numeradas de Game, não ramificações.
 
 ## Ramificar a partir daqui
 
@@ -18,10 +18,10 @@ A ramificação:
 - Usa as mesmas **Alternativas dos campos do card** do chat de origem. Mudar uma delas na ramificação mantém o chat de origem como estava. Veja [Use um campo alternativo em chats selecionados](../characters/creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats).
 - Copia todas as mensagens, com todos os swipes e a informação de qual swipe estava ativo. Veja [Ações de mensagem](messages.md).
 - Copia o estado de tracker e de jogo ligado às mensagens copiadas.
-- Mantém o trabalho do Advanced Memory em um chat de Roleplay. As memórias de cenas anteriores já concluídas continuam prontas para serem lembradas. A cena a partir da qual você ramifica volta a ser a cena em andamento, e as memórias antigas dela são descartadas. Veja [Memory Recall e resumos do chat](../agents/memory.md).
+- Mantém os dados do Advanced Memory em um chat de Roleplay. As memórias de cenas anteriores já concluídas ainda podem ser recuperadas. A cena a partir da qual você ramifica volta a ser a cena em andamento, e as memórias antigas dela são descartadas. Veja [Advanced Memory Recall](../agents/advanced-memory.md#prepare-existing-history).
 - Fica na mesma pasta de chats que o chat de origem.
 
-Os resumos diários e semanais não são levados junto. Os resumos contínuos que ficam totalmente dentro das mensagens copiadas são levados junto. Os resumos que cruzam o ponto da ramificação, e os resumos antigos sem dados de mensagem, ficam de fora, e a ramificação começa esses resumos do zero.
+Os resumos diários e semanais não são copiados. Os resumos contínuos que abrangem apenas mensagens copiadas são copiados. Os resumos que cruzam o ponto da ramificação, e os resumos antigos sem dados de mensagem, ficam de fora, e a ramificação cria novos resumos.
 
 Se não funcionou: **Branch from here** não aparece em um chat de cena. Os chats de cena têm **Clone from here** (clonar a partir daqui) no lugar. Veja [Cenas: criando uma ramificação do roleplay](../roleplay/scenes.md).
 
@@ -49,7 +49,7 @@ O gráfico mostra onde cada ramificação se separou, algo que a lista não most
 O gráfico abre em uma janela própria, que você pode mover e redimensionar. No celular, ele abre como um painel. Cada chat do grupo ganha uma linha, na mesma ordem da lista de chats. As mensagens seguem da esquerda para a direita, um ponto por mensagem.
 
 - Pontos cinza são as suas mensagens, pontos na cor de destaque são respostas dos personagens e círculos vazados são mensagens do narrador ou do sistema.
-- Uma ramificação desenha apenas as próprias mensagens. Uma linha a liga à mensagem a partir da qual ela foi criada.
+- A linha de uma ramificação mostra apenas as próprias mensagens. Uma linha a liga à mensagem a partir da qual ela foi criada.
 - Uma ramificação sem ponto de separação registrado é desenhada a partir do chat do topo, com uma linha tracejada, e a legenda mostra **Fork not recorded** (ponto de ramificação não registrado). Isso vale para ramificações antigas e para ramificações cujo chat de origem foi excluído.
 - Trechos longos sem nenhuma separação são recolhidos em um marcador **··· N ···**, em que N é o número de mensagens ocultas. Clique nele para mostrá-las. **Expand all** (expandir tudo) abre todos os trechos, e **Collapse long runs** (recolher trechos longos) os recolhe de novo.
 - Os pontos de separação e a mensagem mais recente de cada ramificação têm um círculo. Toque nele, aponte o mouse para ele ou coloque o foco nele com o teclado para ver o número da mensagem, quem a escreveu e o começo do texto.
@@ -89,3 +89,10 @@ Esta seção é para quem desenvolve sobre os dados das ramificações.
 - Ramificar uma ramificação registra essa ramificação como a ramificação pai, não a raiz original.
 - Assim que pelo menos uma ramificação de um grupo registra a origem, clicar no contador na lista de chats abre a árvore. Uma ramificação de origem desconhecida fica diretamente abaixo do chat. Um grupo sem nenhuma origem conhecida mantém uma só linha, e as ramificações dele são acessadas por **Ramificações do chat**.
 - Excluir um chat pai não muda a origem registrada dos filhos dele. Excluir o grupo inteiro exclui todos os chats do grupo.
+
+## Guias relacionados
+
+- [Exportar e importar chats](export-import.md): exportar uma ramificação ou importar uma de um arquivo.
+- [Como gerenciar a lista de chats](managing-chats.md): grupos de ramificações na lista de chats.
+- [Cenas: ramificar um Roleplay](../roleplay/scenes.md): **Clone from here** em chats de cena.
+- [Ações de mensagem](messages.md): swipes, que uma ramificação copia.

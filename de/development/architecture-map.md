@@ -27,7 +27,7 @@ Nutze diese Codes, wenn du Verschiebungen planst, Issues beschriftest oder einen
 | `FEATURE-IMPORT` | Importer für SillyTavern und Marinara sowie Migrationshelfer | Import-Routen/-Services |
 | `TEST` | Versionierte Regressions- und Browser-Smoke-Tests, bei Bedarf zusätzlich temporäre Belegtests | `scripts/regressions`, `e2e` und temporäre Dateien unter `packages/server/src/**/__tests__/`, die nach Gebrauch verschwinden |
 
-Am besten verrät schon der Pfad den Abschnitt. Ein Kommentar wie `// Section: MODE-GAME` hilft nur so lange, wie eine Datei noch in einem gemischten Ordner liegt.
+Wähle möglichst einen Dateipfad, der zeigt, zu welchem Abschnitt der Code gehört. Ein Kommentar wie `// Section: MODE-GAME` hilft nur so lange, wie eine Datei noch in einem gemischten Ordner liegt.
 
 ## Paketgrenzen
 
@@ -69,7 +69,7 @@ Aktueller Aufbau der obersten Ebene:
 
 Wichtige Überschneidungen im aktuellen Stand:
 
-- `components/game` importiert aus `components/chat` gemeinsam genutzte UI-Bausteine wie Wettereffekte, das Overlay für angeheftete Bilder sowie Chat-Werkzeugleiste und Bedienfenster. Die Galerie liegt in den Chat-Einstellungen (`features/chat-settings/ChatGalleryPanel.tsx`), und Game Mode versorgt sie über `hooks/use-chat-gallery-actions.ts`.
+- `components/game` importiert aus `components/chat` gemeinsam genutzte UI-Bausteine wie Wettereffekte, die Einblendung angehefteter Bilder sowie die Chat-Werkzeugleiste und ihre Bedienfenster. Die Galerie liegt in den Chat-Einstellungen (`features/chat-settings/ChatGalleryPanel.tsx`). Der Game Mode übergibt ihr seine Bilder über `hooks/use-chat-gallery-actions.ts`.
 - `components/chat` importiert Spielzustand und Begegnungszustand für Roleplay-Features.
 - `hooks/use-generate.ts` fasst Chat-Zustand, Agent-Zustand, Spielzustand, Game-Mode-Zustand, Übersetzungszustand und UI-Einstellungen an.
 - Die Helfer `lib/game-*` gehören allein zum Game Mode, liegen aber neben den globalen Helfern.
@@ -81,7 +81,7 @@ Fastify-API, dateinativer Speicher und Anbieter-Integrationen. Aktuell sind es m
 Aktueller Aufbau der obersten Ebene:
 
 - `app.ts`, `index.ts`: App-Factory, Bootstrap, statische Auslieferung, Hydration des Dateispeichers und Seeder.
-- `routes`: viele Routendateien. Die meisten sind schlanke CRUD-APIs, aber `game.routes.ts` ist eine große Orchestrierungsdatei. `generate.routes.ts` registriert die Generierungsrouten, und `services/generation/run-generation.ts` führt jede Generierung aus. Ein Ordner `routes/generate/` enthält die bisher aus dem Generierungspfad herausgelösten Teile, darunter die Token-Ausgabekette (`generation-stream-output.ts`), die Tool-Aufrufrunden (`tool-rounds.ts`), das Parsen von Antwortbefehlen und die Textbereinigung sowie das Speichern der Antwort (`save-generated-reply.ts`).
+- `routes`: viele Routen-Dateien. Die meisten sind schlanke CRUD-APIs. `game.routes.ts` enthält die Orchestrierungs-Routen für Game Mode; Assets, Board-Packs, Kreaturen-Packs, Inventar, Regelsätze, Kachelpakete und Welten sind in benachbarte Dateien `game-*.routes.ts` ausgelagert. `generate.routes.ts` registriert die Generierungs-Routen, und `services/generation/run-generation.ts` führt jede Generierung aus. Im Ordner `routes/generate/` liegen die bisher aus dem Generierungspfad herausgelösten Teile, darunter die Token-Ausgabekette (`generation-stream-output.ts`), die Tool-Aufrufrunden (`tool-rounds.ts`), das Parsen von Antwortbefehlen und die Textbereinigung sowie das Speichern der Antwort (`save-generated-reply.ts`).
 - `services/storage`: Storage-Fassade für Chats, Charaktere, Prompts, Lorebooks, Einstellungen, Assets, Themes und Spielzustand.
 - `services/llm`: Anbieter-Registry, Basisvertrag für Anbieter, OpenAI-kompatible Anbieter, Brücke zum lokalen Sidecar.
 - `services/prompt`: gemeinsame Prompt-Zusammenstellung für die Generierung außerhalb des Game Mode.
@@ -90,7 +90,7 @@ Aktueller Aufbau der obersten Ebene:
 - `services/sidecar`: Modellverwaltung, Szenenanalyse, Szenennachbearbeitung.
 - `platform/local-models`: die lokale Laufzeit mit Modell-Downloads, Laufzeitinstallationen, Modellprozessen und Worker-Threads.
 - `services/agents`: Ausführung von Agenten und Wissens-Routing.
-- Feature-Grundlagen: `services/import`, `services/lorebook`, `services/image`, `services/haptic`, `services/tools`, `services/regex`, `services/professor-mari`, `services/mari-db`, `services/turn-games`, `services/spotify`, `services/video`, `services/generation`, `services/chat-summary`, `services/achievements`, `services/prompt-overrides`, `services/setup`, `services/noodle`, `services/memory-recall`, `services/avatars` (Speicherung und Generierung der Avatar-Modelle sowie der Emotionsklassifikator für die Avatar-Agenten), `speech-to-text.service.ts` und `discord-webhook.ts`.
+- Feature-Grundlagen: `services/import`, `services/lorebook`, `services/image`, `services/haptic`, `services/tools`, `services/regex`, `services/professor-mari`, `services/mari-db`, `services/turn-games`, `services/spotify`, `services/video`, `services/generation`, `services/chat-summary`, `services/achievements`, `services/prompt-overrides`, `services/setup`, `services/noodle`, `services/memory-recall.ts`, `services/capability-packages` (optionale Agentenpakete), `services/multiplayer`, `services/extensions` (Personal Extensions), `services/decision`, `services/spatial-context` (hierarchische Karten), `services/knowledge`, `services/backup`, `services/updates`, `services/roleplay`, `services/features` (Funktionsschalter), `services/avatars` (Speicherung und Generierung der Avatar-Modelle sowie der Emotionsklassifikator für die Avatar-Agenten), `speech-to-text.service.ts` und `discord-webhook.ts`.
 - `bin/mari.ts`: das Kommandozeilen-Tool `mari` (der einzige `bin`-Eintrag des Pakets), das mit einem laufenden lokalen Server kommuniziert.
 - `assets/`: mitgelieferte Daten des Servers, etwa Standardhintergründe, Standard-Game-Assets, Board-Pakete, Overworld-Tiles, Mari-Skills, das Claude-Code-Plugin, Lockdateien für Laufzeitanforderungen und das Runner-Skript für persönliche Erweiterungen.
 - `db/schema`: Definitionen der Dateitabellen für die Daten unter `DATA_DIR/storage`.
@@ -112,12 +112,7 @@ Das sind die globalen Grundlagen:
 
 - Persistenz von Chats und Nachrichten: `packages/server/src/routes/chats.routes.ts`, `packages/server/src/services/storage/chats.storage.ts`, gemeinsame Chat-Typen und -Schemas.
 - Charaktere und Personas: Charakter-Routen, Storage, Schemas sowie die Charakter-Hooks und -Editoren im Client.
-  - Der Spieler eines Chats ist eine Karten-ID aus einer der beiden Bibliotheken (#10015). Lies sie mit `chatPlayerCardId(chat)`, nie nur aus
-    einem der beiden gespeicherten Felder (`personaCharacterId` für eine aus Charaktere gespielte Karte, `personaId` für eine Persona):
-    Eine in die andere Bibliothek verschobene Karte behält ihre ID im bisherigen Feld, und ihre `library` gibt an, wie sie
-    gelesen wird. Der Server löst sie mit `resolveChatUserIdentity` auf, Clients finden sie mit
-    `findChatPlayerCard` in ihren Kartenlisten, und Lorebook-Verknüpfungen werden mit `lorebookLinkedToCards` abgeglichen. Schreibzugriffe senden `playerCardId`, das
-    der Server nach der Bibliothek der Karte einsortiert. Pakete lesen `player` aus Chat-Datensätzen (Capability API 1.844).
+  - Der Spieler eines Chats ist eine Karten-ID aus einer der beiden Bibliotheken (#10015). Lies sie mit `chatPlayerCardId(chat)`, nie mit einem der beiden gespeicherten Felder allein (`personaCharacterId` für eine aus Characters gespielte Karte, `personaId` für eine Persona): Eine in die andere Bibliothek verschobene Karte behält ihre ID in dem Feld, in dem sie gespeichert war, und ihre `library` gibt an, ob sie als Charakter oder Persona behandelt wird. Der Server löst sie mit `resolveChatUserIdentity` auf, Clients finden sie mit `findChatPlayerCard` in ihren Kartenlisten, und Lorebook-Verknüpfungen werden mit `lorebookLinkedToCards` abgeglichen. Schreibzugriffe senden `playerCardId`, das der Server in dem Feld speichert, das zur Bibliothek der Karte passt. Pakete lesen `player` auf Chat-Datensätzen (Capability API 1.844).
 - Verbindungen und Anbieter: Verbindungs-Routen, Storage, gemeinsame Anbieter-Konstanten und `services/llm`.
 - Prompt-Presets, Lorebooks, Regex, eigene Tools: gemeinsame Grundlagen für Autorenarbeit und Prompt-Einfügung.
 - Transport der Generierung: `packages/client/src/hooks/use-generate.ts`, `packages/server/src/routes/generate.routes.ts`, `packages/server/src/services/generation/run-generation.ts` und die Anbieter-Registry.
@@ -169,13 +164,18 @@ Diese Dateien bremsen künftige Arbeit am ehesten aus, weil sie viele Belange an
 
 | Datei | Abschnitt | Belang |
 | --- | --- | --- |
+| `packages/shared/src/schemas/ruleset.schema.ts` | Regelsätze | Eine Schemadatei enthält den gesamten Vertrag für Regelsätze. |
+| `packages/shared/src/features/ruleset-combat/resolve.ts` | Regelsatzkämpfe | Die Kampfauflösung für alle Regelsatzfunktionen liegt in einem Modul. |
 | `packages/server/src/services/generation/run-generation.ts` | gemeinsame Generierung und Agenten | Streaming, Prompt, Agenten, Storage und Nebeneffekte liegen in einer Funktion. |
-| `packages/server/src/routes/game.routes.ts` | `MODE-GAME` | API-Handler, GM-Ablauf, Szenenanalyse, Assets, Kampf und Persistenz sind eng verkoppelt. |
 | `packages/client/src/components/game/GameSurface.tsx` | `MODE-GAME` | Rendering, Zustandsorchestrierung, Assets, Logs, Erzählung, Kampf und Effekte sind eng verkoppelt. |
-| `packages/client/src/features/chat-settings/ChatSettingsDrawer.tsx` | gemischte Chat-Einstellungen | Die Herauslösung der Abschnitte läuft bereits in `features/chat-settings/sections`, trotzdem bleibt das Panel groß. |
+| `packages/server/src/services/capability-packages/package-install-gate.ts` | optionale Agentenpakete | Die Installationsprüfung für den gesamten Vertrag der Capability-Pakete sitzt in einer einzigen Prüfstelle. |
+| `packages/server/src/services/game/ruleset-combat-director.service.ts` | `MODE-GAME` | Nach Regelsatz aufgelöste Kämpfe: Schrittprotokoll, Aktionsmenüs und Zurückschreiben in die Bögen. |
+| `packages/server/src/services/mari-db/mari-db.service.ts` | Professor Mari | Professor Maris Datenbankzugriffe und Änderungen über viele Tabellen hinweg, mit Maskierung geheimer Werte. |
+| `packages/client/src/components/panels/SettingsPanel.tsx` | Einstellungen | Viele Einstellungstabs und Bedienelemente teilen sich eine große Komponente. |
+| `packages/server/src/services/advanced-memory.ts` | Gedächtnis | Chat-Zusammenfassungen, Gedächtniseinstellungen und Erinnerungsabruf teilen sich einen Dienst. |
 | `packages/client/src/components/game/GameNarration.tsx` | `MODE-GAME` | Anzeige-Rendering und Befehlsformatierung hängen eng zusammen. |
 | `packages/client/src/components/game/GameCombatUI.tsx` | `MODE-GAME` | Kampfanzeige, Bedienelemente und Logs lassen sich in kleinere Panels und Hooks zerlegen. |
-| `packages/client/src/components/chat/RoleplayHUD.tsx` | `MODE-ROLEPLAY` | Ein Teil ist über `RoleplayHUDActionsMenu.tsx` und `RoleplayHUDPanels.tsx` bereits abgetrennt. |
+| `packages/client/src/features/chat-settings/ChatSettingsDrawer.tsx` | gemischte Chat-Einstellungen | Die Herauslösung der Abschnitte läuft bereits in `features/chat-settings/sections`, trotzdem bleibt das Panel groß. |
 
 ## Zielstruktur
 
@@ -261,7 +261,7 @@ packages/shared/src/
   utils/
 ```
 
-Die alte flache Aufteilung in `types`, `schemas` und `constants` erzählt längst nicht mehr die ganze Geschichte. Unter `packages/shared/src/features/` liegen inzwischen Agenten, Function Calls, Ordner-Pakete, Zug-Spiele, Regelsätze und Kampf sowie der Weltgenerator. Der erste Aufräumschritt in `shared` sollte trotzdem auf Typ-Ebene und in kleinen Etappen passieren, nicht als große Dateiverschiebung.
+Das Paket besteht nicht mehr nur aus den alten flachen Ordnern `types`, `schemas` und `constants`. Unter `packages/shared/src/features/` liegen inzwischen Agenten, Function Calls, Ordner-Pakete, Zug-Spiele, Regelsätze und Kampf sowie der Weltgenerator. Der erste Aufräumschritt in `shared` sollte trotzdem auf Typ-Ebene und in kleinen Etappen passieren, nicht als große Dateiverschiebung.
 
 ## Regeln für die Migration
 

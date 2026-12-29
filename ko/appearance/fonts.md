@@ -8,7 +8,7 @@
 2. **Fonts & text size**(글꼴 및 텍스트 크기) 섹션을 찾으세요.
 3. **Font**(폰트) 드롭다운을 열고 폰트를 고르세요.
 
-새 폰트를 가장 쉽게 추가하는 방법은 [Google Fonts](#downloading-from-google-fonts)입니다. 기본값은 **Default (Inter)**이며, 화면에서 읽기 좋도록 고른 깔끔한 폰트입니다. 직접 추가한 폰트는 같은 드롭다운에서 그 아래에 나타납니다.
+새 폰트를 가장 쉽게 추가하는 방법은 [Google Fonts](#downloading-from-google-fonts)입니다. 기본값은 **Default (Inter)** 이며, 화면에서 읽기 좋도록 고른 깔끔한 폰트입니다. 직접 추가한 폰트는 같은 드롭다운에서 그 아래에 나타납니다.
 
 선택한 폰트는 기기 사이에 동기화됩니다. 같은 Marinara 서버에 연결된 모든 브라우저가 그 폰트로 바뀝니다. [설정 개요](../settings/settings-overview.md)를 참고하세요.
 

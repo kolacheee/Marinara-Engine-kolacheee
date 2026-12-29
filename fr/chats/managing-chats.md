@@ -61,6 +61,8 @@ Le nom du chat n'est là que pour toi. Il n'est pas envoyé au modèle.
 
 Voir [Vue d'ensemble des Réglages du chat](chat-settings.md) pour savoir comment ouvrir le panneau.
 
+<a id="delete-a-chat"></a>
+
 ## Supprimer un chat
 
 1. Clique sur le ⋯ de la ligne du chat, ou fais un clic droit sur la ligne, et choisis **Supprimer**. Sur un écran tactile, tu peux aussi balayer la ligne vers la gauche, ou appuyer longuement dessus, puis toucher **Supprimer**.
@@ -76,6 +78,8 @@ Si le chat a plusieurs branches, la boîte de dialogue indique combien et propos
 Pour gérer les branches sans supprimer le chat, voir [Branches de chat](branches.md).
 
 Le réglage global **Confirmer avant de supprimer** décide si Marinara demande confirmation avant de déplacer un chat, un personnage, un persona, un lorebook ou un preset dans Suppressions récentes. Il est désactivé par défaut, car **Annuler** et **Suppressions récentes** permettent de récupérer l'élément. Il se trouve dans **Paramètres → Général → Confirmations et aide**. La suppression définitive (**Supprimer maintenant** ou **Vider la corbeille** dans Suppressions récentes) demande toujours confirmation.
+
+<a id="recently-deleted"></a>
 
 ### Suppressions récentes
 
@@ -138,6 +142,8 @@ Chaque ligne affiche son nombre de messages après son ancienneté. Un chat avec
 
 La liste affiche d'abord 40 chats, puis ajoute les 40 suivants quand tu fais défiler vers la fin.
 
+<a id="when-the-list-updates"></a>
+
 ## Quand la liste s'actualise
 
 Pour que l'application reste rapide, la liste des chats ne se recharge pas en permanence :
@@ -148,6 +154,8 @@ Pour que l'application reste rapide, la liste des chats ne se recharge pas en pe
 - Un chat visible à l'écran vérifie toutes les 15 secondes, et chaque fois que tu y reviens, si un autre appareil a ajouté un tour, un swipe ou une modification à son message le plus récent. Si c'est le cas, les nouveaux tours apparaissent automatiquement et la liste Chats s'actualise aussi. Cette vérification attend pendant que cet appareil écrit une réponse ou enregistre une modification.
 - Le serveur ne peut pas pousser les autres changements vers ton appareil. Si deux appareils sont ouverts côte à côte, quitte l'application puis reviens-y pour voir les changements de réglages, d'anciens messages ou d'autres chats faits sur l'autre appareil.
 
+<a id="selecting-multiple-chats"></a>
+
 ## Sélectionner plusieurs chats
 
 1. Clique sur le bouton en forme de coche, **Select chats** (sélectionner des chats), en haut de la liste.
@@ -156,9 +164,11 @@ Pour que l'application reste rapide, la liste des chats ne se recharge pas en pe
 
 **Exporter** télécharge les chats sélectionnés sous forme d'un fichier `.zip` contenant des fichiers `.jsonl`. **Supprimer** les retire (si **Confirmer avant de supprimer** est activé, une boîte de dialogue **Supprimer N chats ?** demande d'abord confirmation), et un message **N chats déplacés dans Suppressions récentes** avec **Annuler** s'affiche pendant quelques secondes. **Annuler** les remet tous ; ensuite, restaure-les depuis [Suppressions récentes](#recently-deleted) dans un délai de 30 jours. Clique de nouveau sur le bouton coche pour quitter le mode de sélection. Changer d'onglet efface aussi la sélection.
 
+<a id="applying-a-chat-setup-to-several-chats"></a>
+
 ### Appliquer une configuration de chat à plusieurs chats
 
-Dans les onglets Conversation et Roleplay, **Configuration de chat** applique une [configuration de chat](settings-profiles.md) à chaque chat sélectionné. Choisis **Par défaut** pour rétablir les réglages par défaut, ce qui désactive les messages autonomes. La connaissance des autres chats est activée par défaut : ce choix la laisse donc activée. Pour désactiver les deux dans plusieurs chats à la fois, enregistre une configuration de chat avec les deux désactivés et applique-la.
+Dans les onglets Conversation et Roleplay, **Configuration de chat** applique une [configuration de chat](settings-profiles.md) à chaque chat sélectionné. Choisis **Default** (par défaut) pour les remettre sur les réglages par défaut, ce qui désactive les messages autonomes. La conscience entre chats est activée par défaut, donc appliquer **Par défaut** la laisse activée. Pour désactiver les deux dans plusieurs chats à la fois, enregistre une configuration de chat avec les deux désactivés et applique-la.
 
 1. Sélectionne les chats, puis clique sur **Configuration de chat**.
 2. Choisis une configuration de chat dans la liste.

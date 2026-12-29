@@ -1,39 +1,58 @@
 # Kämpfe im Regelsatz
 
-Diese Seite hilft dir zu entscheiden, wie dein Regelsatz an einem Kampf beteiligt ist: Der `battle`-Block stellt Marinaras Kampfsystem den Charakterbogen bereit, und der `combat`-Block löst den gesamten Kampf nach den eigenen Regeln des Regelsatzes auf, mit dessen Bestiarium, Brett, Reaktionen und vergleichenden Proben. Sie richtet sich an Regelsatz-Autoren. Bevor du anfängst, lies [Regelsätze für Game Mode schreiben](writing-rulesets.md).
+Diese Seite hilft dir zu entscheiden, wie dein Regelsatz an einem Kampf beteiligt ist: Der `battle`-Block lässt Marinaras Kampfsystem Werte vom Charakterbogen verwenden, und der `combat`-Block löst den gesamten Kampf nach den eigenen Regeln des Regelsatzes auf, mit dessen Bestiarium, Brett, Reaktionen und vergleichenden Proben. Sie richtet sich an Regelsatz-Autoren. Bevor du anfängst, lies [Regelsätze für Game Mode schreiben](writing-rulesets.md).
+
+Wenn dein Regelsatz etwas braucht, das die Engine noch nicht kann, [öffne ein Issue](https://github.com/Pasta-Devs/Marinara-Engine/issues/new/choose) im Repository von Marinara Engine und beschreibe, was deine Regeln brauchen.
 
 Abschnitte auf dieser Seite:
 
 - [Kämpfe: Den Bogen Marinaras Kampfsystem bereitstellen](#battles-lending-the-sheet-to-marinaras-combat)
-  - [Was in den Kampf hinein- und aus ihm herausgetragen wird](#what-is-carried-in-and-what-is-carried-out)
+  - [Was ein Kampf vom Bogen liest und zurückschreibt](#what-a-battle-reads-from-the-sheet-and-writes-back)
   - [Wie aus einem Eintrag eine Fertigkeit wird](#how-an-entry-becomes-a-skill)
 - [Kampfregeln: Ein Kampf, den deine eigenen Regeln auflösen](#combat-a-fight-your-own-rules-resolve)
-  - [Alle Schlüssel](#every-key)
-  - [Rettungswürfe gegen Zustände, Schaden oder Magie](#saves-against-conditions-damage-or-magic)
-  - [Sterben als einzelner Zähler](#dying-as-one-counter)
-  - [Vier Erfolgsgrade](#four-degrees-of-success)
-  - [Ein Kampf mit Würfelpools: dice-pool](#a-fight-thrown-in-pools-dice-pool)
-  - [Ein Kampf mit Symbolwürfeln: symbol-pool](#a-fight-thrown-in-symbol-dice-symbol-pool)
-  - [Mindestschadenswürfel](#minimum-damage-dice)
-  - [Ein Treffer, der benommen macht](#a-hit-that-dazes)
-  - [Das Ziel bestimmt die Wundart](#the-target-chooses-the-wound-kind)
-  - [Initiative, die Angriffe verschieben](#initiative-that-attacks-move)
-  - [Was ein Kampf aus mechanics liest](#what-a-fight-reads-from-mechanics)
-  - [Kreaturen: Ein Bestiarium für Kämpfe](#creatures-a-bestiary-a-fight-reads)
-  - [Positionen: Ein Kampf auf einem Brett](#positions-a-fight-on-a-board)
   - [Was der Server im Kampf mit deinem Block macht](#what-a-fight-does-with-your-block-on-the-server)
   - [Auf dem Bildschirm](#on-screen)
-  - [Vergleichende Proben: Packen, Stoßen, Losreißen](#contests-grabbing-shoving-breaking-free)
-  - [Spätere Angriffe und Aktionen mit höheren Kosten](#later-attacks-and-actions-that-cost-more)
+- [Alle Schlüssel](#every-key)
+  - [Aktionen und Zustände](#actions-and-conditions)
+  - [Schaden und Zahlen, die ein Zustand verändert](#damage-and-numbers-a-condition-changes)
+  - [Stufen, die als Zustände zählen](#levels-that-count-as-conditions)
+  - [Vergleichende Proben, Sterben, Schaden und Bedrohung](#contests-dying-damage-and-threat)
+  - [Schlüssel, die an anderer Stelle erklärt werden](#keys-explained-elsewhere)
+- [Angriffe und Schaden](#attacks-and-damage)
+  - [Was ein Kampf aus `mechanics` liest](#what-a-fight-reads-from-mechanics)
+- [Wie Würfe aufgelöst werden](#how-rolls-are-resolved)
+  - [Vier Erfolgsgrade](#four-degrees-of-success)
+  - [Ein Kampf mit Würfelpools: `dice-pool`](#a-fight-thrown-in-pools-dice-pool)
+  - [Ein Kampf mit Symbolwürfeln: `symbol-pool`](#a-fight-thrown-in-symbol-dice-symbol-pool)
+- [Rettungswürfe, Zustände und Sterben](#saves-conditions-and-dying)
+  - [Rettungswürfe gegen Zustände, Schaden oder Magie](#saves-against-conditions-damage-or-magic)
   - [Zustände mit einem Wert](#conditions-with-a-value)
-  - [Fenster: Den Kampf für eine Entscheidung anhalten](#windows-holding-the-fight-open)
-  - [Noch nicht umgesetzt](#not-yet)
+  - [Sterben als einzelner Zähler](#dying-as-one-counter)
+- [Züge, Aktionen und vergleichende Proben](#turns-actions-and-contests)
+  - [Spätere Angriffe und Aktionen mit höheren Kosten](#later-attacks-and-actions-that-cost-more)
+  - [Vergleichende Proben: Packen, Stoßen, Losreißen](#contests-grabbing-shoving-breaking-free)
+- [Kreaturen und Gegner](#creatures-and-opponents)
+  - [Kreaturen: Ein Bestiarium für Kämpfe](#creatures-a-bestiary-a-fight-reads)
+- [Positionen: Ein Kampf auf einem Brett](#positions-a-fight-on-a-board)
+  - [Bewegung und Gehen, das eine Aktion kostet](#movement-and-walking-that-costs-an-action)
+  - [Andere Arten der Bewegung und Fliegen](#other-ways-of-moving-and-flying)
+  - [Nahkampfreichweite, Fernkampfreichweite und Flächen](#reach-range-and-areas)
+  - [Sichtlinie, Deckung und Höhe](#line-of-sight-cover-and-height)
+  - [Angriffe auf jemanden, der weggeht](#strikes-at-somebody-walking-away)
+  - [Was ein Gegner auf dem Brett macht](#what-an-opponent-does-with-a-board)
+- [Fenster: Den Kampf für eine Entscheidung anhalten](#windows-holding-the-fight-open)
+  - [Angeben, auf welchen Moment ein Eintrag wartet](#saying-which-moment-an-entry-waits-for)
+  - [Auf einen bestimmten Zauber oder nur bestimmte Schläge antworten](#answering-one-spell-or-only-some-blows)
+  - [Stürze, Verbündete, Ziele und Zuganfänge](#falls-allies-targets-and-turn-starts)
+- [Noch nicht umgesetzt](#not-yet)
+
+<a id="battles-lending-the-sheet-to-marinaras-combat"></a>
 
 ## Kämpfe: Den Bogen Marinaras Kampfsystem bereitstellen
 
-Standardmäßig weiß ein Kampf nichts vom Bogen. Er erstellt seine Kämpfer wie bisher. Ein Charakter kann einen Kampf daher verlassen, ohne dass sich die Trefferpunkte auf seinem Bogen verändert haben.
+Standardmäßig liest ein Kampf den Charakterbogen nicht. Er erstellt seine Kämpfer wie bisher, und die Trefferpunkte auf dem Bogen eines Charakters ändern sich durch den Kampf nicht.
 
-Ein optionaler `battle`-Block ändert das in genau einer Hinsicht: Er stellt dem Kampf die Zahlen des Bogens bereit und schreibt das Kampfergebnis zurück. **Dadurch folgt der Kampf nicht deinen Regeln.** Würfelberechnung, Treffer und Schadenshöhe bestimmt weiterhin Marinara. Deshalb wird Gesundheit als Anteil des Maximums übertragen, nicht als deine eigene Zahl. Ein auf dem Bogen halb gesunder Charakter beginnt den Kampf mit der Hälfte der von Marinara erzeugten Gesundheitsleiste. Dein Gesundheitspool von 9 Punkten wird nie direkt in einen Kampf übernommen, in dem ein Treffer 12 Schaden verursacht.
+Ein optionaler `battle`-Block ändert das: Der Kampf liest die Zahlen vom Bogen und schreibt das Kampfergebnis auf den Bogen zurück. **Dadurch folgt der Kampf nicht deinen Regeln.** Würfelberechnung, Treffer und Schadenshöhe bestimmt weiterhin Marinara. Deshalb wird Gesundheit als Anteil des Maximums übertragen, nicht als deine eigene Zahl. Ein auf dem Bogen halb gesunder Charakter beginnt den Kampf mit der Hälfte der von Marinara erzeugten Gesundheitsleiste. Dein Gesundheitspool von 9 Punkten wird nie direkt in einen Kampf übernommen, in dem ein Treffer 12 Schaden verursacht.
 
 ```json
 "battle": {
@@ -44,26 +63,30 @@ Ein optionaler `battle`-Block ändert das in genau einer Hinsicht: Er stellt dem
 ```
 
 - `health`: Erforderlich. Der laufende Pool für die Trefferpunkte des Charakters im Kampf. Er muss zu `sheet.live.pools` gehören und darf keine Liste mit Pool-Zeilen sein.
-- `energy`: Optional. Ein vom Kampf verbrauchbarer laufender Pool, der zur MP-Leiste wird. Er muss sich von `health` unterscheiden, weil der Kampf keine Trefferpunkte als Energie verbrauchen kann.
+- `energy`: Optional. Ein vom Kampf verbrauchbarer laufender Pool, der zur MP-Leiste wird. Er muss sich von `health` unterscheiden, weil der Kampf keine Trefferpunkte für Fertigkeiten ausgeben kann.
 - `slots`: Optional. Laufende Pools, aus denen ein Kampf jeweils einen Platz verbraucht, mit einer `level`-Angabe von 1 bis 9: `[{ "pool": "slots_1", "level": 1 }]`. Jede Stufe und jeder Pool dürfen nur einmal vorkommen.
-- `skills`: Optional, höchstens acht. Die Bogenlisten, deren Zeilen zu Kampffertigkeiten werden. Es zählen nur Zeilen aus einem deiner Kataloge und nur dann, wenn ihr ursprünglicher Eintrag einen `mechanics`-Block hat. Eine von Hand eingegebene Zeile beschreibt keine Wirkung in Zahlen. `onlyWhen` nennt eine gesetzte boolesche Spalte, etwa für einen vorbereiteten Zauber. `alwaysWhen` nennt eine Spalte samt Wert, die eine Zeile trotzdem zulassen, etwa Zauber, die ohne Vorbereitung gewirkt werden. Das ist eine Ausnahme zu `onlyWhen` und wird ohne diese danebenstehende Angabe abgelehnt.
+- `skills`: Optional, höchstens acht. Die Bogenlisten, deren Zeilen zu Kampffertigkeiten werden. Es zählen nur Zeilen aus einem deiner Kataloge und nur dann, wenn ihr ursprünglicher Eintrag einen `mechanics`-Block hat. Eine von Hand eingegebene Zeile beschreibt keine Wirkung in Zahlen. `onlyWhen` nennt eine gesetzte boolesche Spalte, etwa für einen vorbereiteten Zauber. `alwaysWhen` nennt eine Spalte samt Wert, die eine Zeile trotzdem zulassen, etwa Zauber, die ohne Vorbereitung gewirkt werden. `alwaysWhen` ist eine Ausnahme zu `onlyWhen` und wird abgelehnt, wenn `onlyWhen` fehlt.
 
-### Was in den Kampf hinein- und aus ihm herausgetragen wird
+<a id="what-a-battle-reads-from-the-sheet-and-writes-back"></a>
 
-**Hinein**, für jedes Gruppenmitglied mit im Spiel vorhandenem Bogen: Der Anteil des Gesundheitspools an seinem Maximum bestimmt die Ausgangsposition auf Marinaras Gesundheitsleiste. Der Energiepool wird zu MP, jeder Platzpool zu den Plätzen seiner Stufe und die markierten Zeilen zu Fertigkeiten. Maximale Trefferpunkte, Angriff, Verteidigung, Geschwindigkeit und Stufe bleiben Marinaras eigene Zahlen. Ein Charakter mit null im Gesundheitspool beginnt am Boden, weil der Bogen das vorgibt. Ein Charakter über null beginnt nie mit weniger als einem Trefferpunkt, damit ein kleiner Anteil niemanden durch Rundung außer Gefecht setzt.
+### Was ein Kampf vom Bogen liest und zurückschreibt
+
+**Hinein**, für jedes Gruppenmitglied mit im Spiel vorhandenem Bogen: Der Anteil des Gesundheitspools an seinem Maximum bestimmt die Füllung der Gesundheitsleiste zu Kampfbeginn. Der Energiepool wird zu MP, jeder Platzpool zu den Plätzen seiner Stufe und die markierten Zeilen zu Fertigkeiten. Maximale Trefferpunkte, Angriff, Verteidigung, Geschwindigkeit und Stufe bleiben Marinaras eigene Zahlen. Ein Charakter mit 0 im Gesundheitspool beginnt den Kampf am Boden. Ein Charakter über null beginnt nie mit weniger als einem Trefferpunkt, damit ein kleiner Anteil niemanden durch Rundung außer Gefecht setzt.
 
 **Heraus**, sobald der Kampf endet: Der verbliebene Anteil der Gesundheitsleiste wird auf die eigene Skala des Gesundheitspools zurückgerechnet. Die Differenz zum Kampfbeginn wird als Schaden oder Heilung angewendet. Energie und Plätze sind Anzahlen statt Anteile und werden unverändert zurückgeschrieben. Alles folgt denselben Regeln wie die Schaltflächen des Bogens. Eine vom Bogen abgelehnte Änderung wird übersprungen und gemeldet, nicht erzwungen. Hat ein Kampf die Trefferpunkte eines Kämpfers nicht verändert, schreibt er überhaupt keine Gesundheitsänderung. Die beiden Umrechnungen können deshalb nicht von selbst einen Bogen verändern.
 
-**In keiner Richtung**: Angriffswürfe, Rettungswürfe, Konzentration und die Zusatzwirkung höherer Kosten. Diese Angaben stehen im `mechanics`-Block für ein echtes Kampfsystem, das sie eines Tages liest. Diese Verbindung wendet sie nicht an; ein Regelsatz sollte das auch nicht behaupten.
+**In keiner Richtung**: Angriffswürfe, Rettungswürfe, Konzentration und die Zusatzwirkung höherer Kosten. Der `mechanics`-Block kann diese Angaben für ein Kampfsystem deklarieren, das sie liest. Ein `battle`-Block wendet sie nicht an, und dein Regelsatz sollte das auch nicht behaupten.
 
-Ein abgebrochener Kampf schreibt nichts zurück. Löschst du die Nachricht, in der er begonnen hat, oder erreicht der Kampf sein Ende nicht, bleibt der Bogen genau wie zuvor: Der Kampf hat nicht stattgefunden.
+Ein abgebrochener Kampf schreibt nichts zurück. Löschst du die Nachricht, in der er begonnen hat, oder erreicht der Kampf sein Ende nicht, ändert sich der Bogen nicht.
+
+<a id="how-an-entry-becomes-a-skill"></a>
 
 ### Wie aus einem Eintrag eine Fertigkeit wird
 
 Der `mechanics`-Block eines Katalogeintrags wird so gelesen:
 
-- `kind` wird zum Typ der Fertigkeit. `utility`-Einträge und alles mit `reaction` entfallen, weil Marinaras Kampfsystem dafür keinen Platz hat.
-- `amount` bestimmt die Stärke als Multiplikator des eigenen Angriffs des Kämpfers, nicht als Schadenszahl. Größere Würfel treffen niemals schwächer. Der Multiplikator bleibt im Bereich, den bereits generierte Fertigkeiten verwenden.
+- `kind` wird zum Typ der Fertigkeit. `utility`-Einträge und alles mit `reaction` entfallen, weil Marinaras Kampfsystem sie nicht unterstützt.
+- `amount` bestimmt die Stärke als Multiplikator des eigenen Angriffs des Kämpfers, nicht als Schadenszahl. Größere Würfel ergeben niemals eine schwächere Fertigkeit. Der Multiplikator bleibt im Bereich, den bereits generierte Fertigkeiten verwenden.
 - `range` und `area.size` werden durch `units.distance.perCell` des Katalogs geteilt, um Rasterzellen zu erhalten. Sie werden nie auf null abgerundet. Eine Explosion verwendet ihren Radius, ein Kegel dessen Hälfte, eine Linie eine Zelle. Flächeneffekte treffen alle abgedeckten Gegner und beachten `friendlyFire`.
 - `damageType` wird zum Element der Fertigkeit. `targets` wird nicht übertragen: Marinaras Kampfsystem entscheidet anhand des Fertigkeitstyps, auf wen Heilung, Verstärkung oder Angriff zielen dürfen.
 - `cost` auf dem Energiepool wird zu MP-Kosten; mehrere Energiekosten werden addiert. `cost` von genau einem Zauberplatz verbraucht einen Platz dieser Stufe. Marinaras Kampfsystem berechnet eine Energiemenge oder einen Platz, nie beides. Einträge mit Kosten von zwei Plätzen, Plätzen zweier Stufen oder einem Platz plus Energie werden deshalb im Kampf ausgelassen. Dasselbe gilt für Kosten auf anderen Pools, etwa Trefferpunkten oder Klassenressourcen, weil die Engine sie sonst kostenlos gewähren würde.
@@ -71,11 +94,13 @@ Der `mechanics`-Block eines Katalogeintrags wird so gelesen:
 
 `coverage.combat` bleibt davon getrennt und behält seine Bedeutung: Setze es nur, wenn Kämpfe deinen Systemregeln folgen.
 
+<a id="combat-a-fight-your-own-rules-resolve"></a>
+
 ## Kampfregeln: Ein Kampf, den deine eigenen Regeln auflösen
 
-Der obige `battle`-Block stellt einem Kampf die Zahlen des Bogens bereit, während Marinara weiter rechnet. Der optionale `combat`-Block beschreibt dagegen, wie deine Regeln einen Kampf AUFLÖSEN. Er parametrisiert eine von der Engine bereitgestellte Kampfart, genauso wie `resolution` eine Probenart parametrisiert. Jeder Name darin stammt von dir. Es gibt drei Kampfarten: `attack-vs-defense`, bei der Würfel addiert und mit einer Zahl verglichen werden, `dice-pool`, bei der ein Kampf die eigenen Pools deines `dice-pool`-Regelsatzes wirft und Erfolge zählt (siehe unten „Ein Kampf mit Würfelpools“), und `symbol-pool`, bei der ein Kampf die Erzählwürfel deines `symbol-pool`-Regelsatzes wirft und die verbleibenden Symbole ausgibt (siehe unten „Ein Kampf mit Symbolwürfeln“).
+Der obige `battle`-Block stellt einem Kampf die Zahlen des Bogens bereit, während Marinara weiter rechnet. Der optionale `combat`-Block beschreibt dagegen, wie deine Regeln einen Kampf AUFLÖSEN. Er legt die Parameter einer von der Engine bereitgestellten Kampfart fest, genauso wie `resolution` die Parameter einer Probenart festlegt. Die Namen darin wählst du selbst. Es gibt drei Kampfarten: `attack-vs-defense`, bei der Würfel addiert und mit einer Zahl verglichen werden, `dice-pool`, bei der ein Kampf die eigenen Pools deines `dice-pool`-Regelsatzes wirft und Erfolge zählt (siehe unten „Ein Kampf mit Würfelpools“), und `symbol-pool`, bei der ein Kampf die Erzählwürfel deines `symbol-pool`-Regelsatzes wirft und die verbleibenden Symbole ausgibt (siehe unten „Ein Kampf mit Symbolwürfeln“).
 
-**Ein Spiel mit einem Regelsatz, der `combat` deklariert, kämpft nach deinem Block.** Die Werte der Gruppe kommen von ihren eigenen Bögen, die Gegner aus deinem Bestiarium oder deiner Bedrohungsskala. Jeder Zug wird mit deinen Würfeln aufgelöst. Alles, was ein Charakter verbraucht oder verliert, wird unmittelbar auf seinen Bogen zurückgeschrieben; das Schließen des Tabs mitten im Kampf verliert also nichts. Der Kampfbildschirm spielt das in deinen Begriffen aus: deine Angriffe und Fähigkeiten im Menü, deine Budgets, deine Zustände und ein Protokoll mit der tatsächlichen Rechnung. Was noch fehlt, steht unter "Noch nicht umgesetzt".
+**Ein Spiel mit einem Regelsatz, der `combat` deklariert, kämpft nach deinem Block.** Die Werte der Gruppe kommen von ihren eigenen Bögen, die Gegner aus deinem Bestiarium oder deiner Bedrohungsskala. Jeder Zug wird mit deinen Würfeln aufgelöst. Alles, was ein Charakter verbraucht oder verliert, wird unmittelbar auf seinen Bogen zurückgeschrieben; das Schließen des Tabs mitten im Kampf verliert also nichts. Der Kampfbildschirm verwendet deine Bezeichnungen: Das Menü listet deine Angriffe und Fähigkeiten auf, und der Bildschirm zeigt deine Budgets, deine Zustände und ein Protokoll mit der tatsächlichen Rechnung. Noch nicht unterstützte Funktionen stehen unter „Noch nicht umgesetzt“.
 
 ```json
 "combat": {
@@ -103,7 +128,7 @@ Der obige `battle`-Block stellt einem Kampf die Zahlen des Bogens bereit, währe
 }
 ```
 
-Das ist der vollständige Ember-Roads-Block, nach dem ein Spiel mit Ember Roads kämpft. Der 5e-Entwurf verwendet dieselben Schlüssel für ein d20-System:
+Das ist eine gekürzte Kopie des Ember-Roads-Blocks: Die vollständige Fassung in [`ember-roads.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/ember-roads.json) enthält außerdem `distance`, Bewegung, Reichweite, eine `wounded`-Stufe, Proben, vergleichende Proben und eine Bedrohungsskala. Die 5e-Testkopie der Engine verwendet dieselben Schlüssel für ein d20-System:
 
 ```json
 "combat": {
@@ -139,17 +164,39 @@ Das ist der vollständige Ember-Roads-Block, nach dem ein Spiel mit Ember Roads 
 }
 ```
 
-### Alle Schlüssel
+<a id="what-a-fight-does-with-your-block-on-the-server"></a>
 
-- `kind`: `"attack-vs-defense"` (eine Seite würfelt gegen die Verteidigung der anderen; ein Treffer verursacht Schaden), `"dice-pool"` (siehe „Ein Kampf mit Würfelpools“) oder `"symbol-pool"` (siehe „Ein Kampf mit Symbolwürfeln“). Jeder folgende Schlüssel bedeutet bei allen dasselbe und wird so gelesen, wie die jeweilige Art Zahlen liest.
-- `health`: Erforderlich. Was der Kampf abzieht. Entweder `{ "pool": "grit" }`, ein laufender Pool, den er verringert und dessen etwaiger temporärer Puffer zuerst Schaden aufnimmt, oder `{ "track": "harm" }`, eine Wundleiste, die er MARKIERT. Eine Wundleiste braucht daneben `damageKinds`. Oder `{ "track": "wounds" }` für eine einfache Leiste (ohne `levels` oder `boxes`), die sich von ihrem `min` bis zu ihrem `max` FÜLLT (Capability API 1.383): Schaden addiert die Punkte, Heilung zieht sie ab, und eine Leiste auf ihrem `max` bedeutet das Aus im Kampf, wie ein Pool auf null. Wounds in Genesys ist eine solche Leiste, mit dem Wound Threshold als `max`; geht man in einem System erst JENSEITS der Schwelle zu Boden, liegt das `max` um eins darüber. Eine einfache Gesundheitsleiste beginnt auf ihrem `default` (nicht auf einem `startFrom`), darf nicht auf ihrem `max` beginnen und nimmt kein `damageKinds` an. Ein vom Bogen berechnetes `max` gehört jeweils dem Charakter selbst, wie das Maximum eines Pools. Keine Leiste gewährt temporäre Punkte.
+### Was der Server im Kampf mit deinem Block macht
+
+Ein Spiel mit einem Regelsatz, der `combat` deklariert, erhält einen entsprechend aufgelösten Kampf im selben gespeicherten Kampfdatensatz wie bisher:
+
+- **Wer teilnimmt.** Der Game Master nennt die Beteiligten. Die Engine liest die Werte jedes Gruppenmitglieds vom eigenen Bogen. Ein Mitglied ohne Bogen für deinen Regelsatz wird namentlich abgelehnt, statt nicht von dir verfasste Zahlen zu erhalten.
+- **Woher die Gegnerwerte stammen**, in dieser Reihenfolge: die vom Game Master benannte Bestiariumkreatur; eine Kreatur, deren Beschriftung dem Gegnernamen entspricht; ein vom Game Master für diesen Kampf vorgeschlagener und auf deine Bedrohungsskala begrenzter Werteblock; zuletzt eine einfache Kreatur aus den Zahlen der Stufe. Jeder Rückgriff und jede Begrenzung wird in einfachen Worten protokolliert. Ohne Bestiariumeintrag, Vorschlag und Bedrohungsskala lehnt die Engine den Kampf ab, statt Werte zu erfinden.
+- **Deine Bögen sind der Datensatz.** Gesundheit, Pools, Zustände, Konzentration und Zähler deiner Sterberegel werden nach jeder angenommenen Aktion über die Bogenregeln geschrieben. Ein Neuladen mitten im Kampf zeigt dadurch exakt den hinterlassenen Zustand. Es gibt keine abschließende Kampfabrechnung, die davon abweichen könnte.
+- **Das Menü legt fest, was erlaubt ist.** Jeder Handelnde, Spieler wie Gegner, wählt eine ID aus demselben von deinem Block erzeugten Menü. Ein von der Engine gesteuerter Gegner verwendet ihre Taktik. Ein vom Game Master gesteuerter Gegner soll eine ID aus genau diesem Menü wählen, sieht deine Zahlen und erfährt nie vorab das Würfelergebnis.
+- **Deine Würfel.** Ein Kampf führt seinen eigenen Seed und Positionszähler. Nach dem Laden von der Festplatte setzt er damit dieselbe Würfelfolge fort.
+
+<a id="on-screen"></a>
+
+### Auf dem Bildschirm
+
+Der Kampf läuft auf dem Kampfbildschirm in deinen Begriffen. Das Menü enthält deine Angriffe, Fähigkeiten, vergleichenden Proben und aufgeführten Standardaktionen, jeweils mit Kosten aus deinen Budgets und Pools. Angezeigt werden Zugreihenfolge, Runde, alle benannten Zustände mit verbleibenden Runden, temporäre Punkte, Konzentration und die beiden Zähler deiner Sterberegel. Eine Sterberegel mit `kind: "value"` erscheint als ein Zähler, der als Pips gezeichnet wird, mit Verwundet und Verdammt daneben, wenn sie über 0 liegen. Das Protokoll nennt jede Probe: "Miras Erholungsprobe: 15 gegen 12, Erfolg. Sterbend 2 auf 1." Die Zusammenfassung des Kampfes für den Game Master nennt Sterbend, Verwundet und Verdammt mit ihren Zahlen. Das Protokoll zeigt die echte Rechnung in deinen Begriffen, etwa: "Juno greift Rust jackal mit Road axe an: 8 (5 + 3) + 3 = 11 gegen Guard 6, ein Treffer." Jede angenommene Aktion wird sofort auf den Bogen geschrieben. Beim Neuladen mitten im Kampf werden daher die richtigen Zahlen angezeigt. Nach dem Kampf wird der Game Master angewiesen, diese Zahlen nicht erneut zu verändern.
+
+Ein Kampf mit Positionen erscheint auf dem Brett statt auf der Porträtbühne. Siehe Positionen für die Bedienung. Jede Entfernung auf dem Brett, im Menü und im Protokoll verwendet DEINE Einheit, etwa: "Juno bewegt sich für 6 Schritte auf 4, 6 und hat noch 2 Schritte übrig."
+
+<a id="every-key"></a>
+
+## Alle Schlüssel
+
+Hier findest du jeden Schlüssel des `combat`-Blocks mit seinen möglichen Werten und seiner Wirkung.
+
+- `kind`: `"attack-vs-defense"` (eine Seite würfelt gegen die Verteidigung der anderen; ein Treffer verursacht Schaden), `"dice-pool"` (siehe „Ein Kampf mit Würfelpools“) oder `"symbol-pool"` (siehe „Ein Kampf mit Symbolwürfeln“). Jeder folgende Schlüssel bedeutet bei allen drei Kampfarten dasselbe. Jede Kampfart liest die Zahlen auf ihre eigene Weise.
+- `health`: Erforderlich. Was Schaden im Kampf verringert. Entweder `{ "pool": "grit" }`, ein laufender Pool, den er verringert und dessen etwaiger temporärer Puffer zuerst Schaden aufnimmt, oder `{ "track": "harm" }`, eine Wundleiste, die er MARKIERT. Eine Wundleiste braucht daneben `damageKinds`. Oder `{ "track": "wounds" }` für eine einfache Leiste (ohne `levels` oder `boxes`), die sich von ihrem `min` bis zu ihrem `max` FÜLLT (Capability API 1.383): Schaden addiert die Punkte, Heilung zieht sie ab, und eine Leiste auf ihrem `max` bedeutet das Aus im Kampf, wie ein Pool auf null. Wounds in Genesys ist eine solche Leiste, mit dem Wound Threshold als `max`; geht man in einem System erst JENSEITS der Schwelle zu Boden, liegt das `max` um eins darüber. Eine einfache Gesundheitsleiste beginnt auf ihrem `default` (nicht auf einem `startFrom`), darf nicht auf ihrem `max` beginnen und nimmt kein `damageKinds` an. Ein vom Bogen berechnetes `max` gehört jeweils dem Charakter selbst, wie das Maximum eines Pools. Keine Leiste gewährt temporäre Punkte.
 - `defense`: Erforderlicher Wertverweis. Ein vom Spieler eingegebenes Feld oder ein von dir berechneter abgeleiteter Wert.
-- `initiative`: Erforderlich. Die zu Beginn einmal gewürfelten Würfel und ein optionaler Modifikatorverweis. Bei Gleichstand gewinnt der höhere Modifikator, danach die Reihenfolge beim Aufstellen des Kampfes. `"each": "round"` würfelt die Initiative aller zu Beginn jeder neuen Runde erneut, mit dem Modifikator, wie er dann steht (ein Modifikator, der eine Wundleiste liest, ist bei Verwundung also langsamer), und die Runde beginnt bei dem, der in der neuen Reihenfolge vorn liegt. Capability API 1.47. Ein `dice-pool`-Kampf kann die Initiative stattdessen als Pool werfen: `pool` (ein Wertverweis) gibt die Zahl der Würfel an, und deren Erfolge plus `plus` ergeben die Zahl, ohne `dice` oder `modifier` daneben. `resource`, das `pool` braucht, behält diese Zahl und lässt Angriffe sie verschieben (siehe unten „Initiative, die Angriffe verschieben“). Capability API 1.48.
-- `attackRoll`: Erforderlich bei `attack-vs-defense` und abgelehnt bei `dice-pool`, das die eigenen Pools deiner Auflösung wirft. Die Würfel; ob zweimal gewürfelt und ein Wurf behalten wird (`advantage`); die Wirkung der äußersten Seiten eines einzelnen Würfels (`naturals.max`: `critical`, `hit` oder `none`; `naturals.min`: `miss` oder `none`); und die Wirkung eines kritischen Treffers auf den Schaden (`critical`: `double-dice` würfelt die Schadenswürfel erneut, `max-dice` addiert ihre höchsten Augenzahlen einmal, `double-total` verursacht das Doppelte des gewürfelten Schlags, `none` ist ein gewöhnlicher Treffer; siehe [Vier Erfolgsgrade](#four-degrees-of-success)). Besondere Augenzahlen setzen wie bei Proben einen einzelnen Würfel voraus. Rettungswürfe im Kampf verwenden dieselben Würfel. `criticalFrom` erweitert den Bereich kritischer Augenzahlen: ein vom Bogen des Angreifers gelesener Wert, der die niedrigste natürliche Augenzahl angibt, die als kritischer Treffer zählt, etwa `{ "field": "critical_from" }` für einen Champion in 5e, auf dessen Bogen 19 steht. Er wird auf die höchste Seite des Würfels begrenzt, ein Wert unter 2 bedeutet überhaupt keinen Bereich (nur die höchste Seite, wie bei einem Charakter, dessen Feld auf 0 belassen ist), und er braucht einen einzelnen Würfel mit `naturals.max` auf `critical`. Capability API 1.81. Mit `outcomes: "resolution"` lesen Angriffe und Rettungswürfe deine Ergebnisstufen (siehe [Vier Erfolgsgrade](#four-degrees-of-success)).
-  `multipleAttack` (Capability API 1.856) zieht von jedem Angriff nach dem ersten eines Zuges einen Abzug ab: `steps` listet bis zu sechs Abzüge von -100 bis 0 auf; der letzte wiederholt sich. `[-5, -10]` bedeutet keinen Abzug beim ersten Angriff, -5 beim zweiten und -10 beim dritten und jedem weiteren. `lighter` enthält die Stufen für als `lighter` markierte Angriffe; sein optionales `column` nennt eine Ja-Nein-Spalte, die die Zeilen deiner `attacks`-Listen markiert. Ein Kampf mit Würfel- oder Symbolpools lehnt dies ab, weil es eine Zahl zu einem summierten Wurf addiert. Siehe [Spätere Angriffe und Aktionen mit höheren Kosten](#later-attacks-and-actions-that-cost-more).
-- `economy`: Erforderlich. `budgets` beschreibt, was ein Zug enthalten darf: ID, Beschriftung, `per` (`turn` füllt zu Beginn des eigenen Zuges auf, `round` zu Beginn einer neuen Runde) und `count`. Das ZUERST deklarierte Budget ist das Hauptbudget; es bezahlt Standardaktionen. `movement` ist ein optionaler Wertverweis für die Bewegungsweite eines Zuges in deiner eigenen Entfernungseinheit. Er wird bei Kämpfen auf einem Brett gelesen; siehe Positionen.
-  `movementCosts` (Capability API 1.864) lässt Gehen ein Budget verbrauchen; siehe **Gehen, das eine Aktion kostet** unter [Positionen](#positions-a-fight-on-a-board).
-- `attacks`: Optional. Bogenlisten, deren Zeilen Waffen sind. `name` nennt die Textspalte für den Zeilennamen, `damage.dice` die Würfelspalte. `toHit.ability`, `toHit.proficiency`, `toHit.bonus`, `damage.ability`, `damage.bonus` und `damage.type` nennen jeweils eine Spalte derselben Liste. Eine `ability`-Spalte ist ein `enum` mit einer deiner Attributs-IDs; andere Werte addieren nichts. Eine `proficiency`-Spalte ist ein `boolean`; ist sie gesetzt, wird dein Übungsbonus addiert. Eine Zeile ohne lesbare Würfel ist kein Angriff. Ein Seil in derselben Liste bleibt also nur ein Seil. `toHit.skill` nennt eine `enum`-Spalte mit einer deiner Fertigkeits-IDs: Die Zeile addiert, was eine Probe dieser Fertigkeit addiert, und nennt die Zeile ein eigenes `ability`, tritt dieses an die Stelle des Attributs der Fertigkeit, genau wie `with=` es bei einer Probe austauscht (Capability API 1.47). `abilityChoices` ordnet einem Wert der Attributsspalte der Zeile zwei oder mehr deiner Attributs-IDs zu (Capability API 1.793): Eine Zeile, die diesen Wert liest, greift mit dem Attribut an, das den höchsten Bonus zum Treffen liefert, und verursacht ihren Schaden mit demselben Attribut. Dafür steht Finesse aus SRD 5.1, geschrieben als `{ "finesse": ["str", "dex"] }` mit `finesse` unter den Werten der Spalte. Der Wert wird abgelehnt, wenn er selbst ein Attribut ist, eines nennt, das deinem Charakterbogen fehlt, oder von keiner Attributsspalte angeboten wird. `toHit.sheetBonus` (Capability API 1.800) addiert eine Zahl vom Bogen zum Treffen: `value` ist ein beliebiger Wertverweis, und `when: { "column": ..., "equals": ... }` beschränkt ihn auf die Zeilen, deren Spalte diesen Wert enthält. Archery aus SRD 5.1, „+2 Bonus auf Angriffswürfe mit Fernkampfwaffen“, liest das `listSum` einer Merkmalsspalte bei Zeilen, deren `reach` 0 ist; ein geworfener Dolch erhält also keinen Bonus. `strikes` ist ein optionaler Wertverweis, der angibt, wie viele Angriffe EIN Verbrauch des Listenbudgets kauft. Wählt der Charakter eine Zeile, während er keine Angriffe in Reserve hat, wird das Budget verbraucht und der Rest vorgemerkt. Solange Angriffe vorgemerkt sind, kostet jede Zeile mit `strikes` überhaupt kein Budget. Andere Waffen, andere Ziele und Bewegung dazwischen ergeben sich so von selbst aus dem Menü. `strikesCappedBy` nennt eine boolesche Spalte, die IHRE EIGENE Zeile auf einen einzelnen Angriff begrenzt, egal wie viele die Liste kauft. Das ist für Waffen gedacht, die pro Zug nur einmal schießen, unabhängig von der Angriffsanzahl ihres Trägers; dafür steht die Loading-Eigenschaft von SRD 5.1. Bei einer Liste, die ohnehin nur einen Angriff pro Budgetverbrauch kauft, wäre das bedeutungslos und wird abgelehnt. Die vorgemerkten Angriffe gehören dem KÄMPFER, nicht einer Liste. Deklarieren zwei Waffenlisten eines Charakters beide `strikes`, greifen ihre Zeilen auf denselben Vorrat zu. Er wird am Ende des Zuges gelöscht, der ihn gekauft hat. Ohne Angabe kauft die Liste einen Angriff pro Budgetverbrauch, wie alle Kämpfe vor dieser Erweiterung.
+- `initiative`: Erforderlich. Die zu Beginn einmal gewürfelten Würfel und ein optionaler Modifikatorverweis. Bei Gleichstand gewinnt der höhere Modifikator, danach die Reihenfolge beim Aufstellen des Kampfes. `"each": "round"` würfelt die Initiative aller zu Beginn jeder neuen Runde erneut, mit dem Modifikator, wie er dann steht (ein Modifikator, der eine Wundleiste liest, ist nach einer Verwundung also niedriger), und die Runde beginnt bei dem, der in der neuen Reihenfolge vorn liegt. Capability API 1.47. Ein `dice-pool`-Kampf kann die Initiative stattdessen als Pool werfen: `pool` (ein Wertverweis) gibt die Zahl der Würfel an, und deren Erfolge plus `plus` ergeben die Zahl, ohne `dice` oder `modifier` daneben. `resource`, das `pool` braucht, behält diese Zahl und lässt Angriffe sie verschieben (siehe unten „Initiative, die Angriffe verschieben“). Capability API 1.48.
+- `attackRoll`: Erforderlich bei `attack-vs-defense` und abgelehnt bei `dice-pool`, das die Pools aus deiner `resolution` würfelt. Die Würfel; ob zweimal gewürfelt und ein Wurf behalten wird (`advantage`); die Wirkung der äußersten Seiten eines einzelnen Würfels (`naturals.max`: `critical`, `hit` oder `none`; `naturals.min`: `miss` oder `none`); und die Wirkung eines kritischen Treffers auf den Schaden (`critical`: `double-dice` würfelt die Schadenswürfel erneut, `max-dice` addiert ihre höchsten Augenzahlen einmal, `double-total` verursacht doppelt so viel, wie der Schlag gewürfelt hat, `none` ist ein gewöhnlicher Treffer; siehe [Vier Erfolgsgrade](#four-degrees-of-success)). Besondere Augenzahlen setzen wie bei Proben einen einzelnen Würfel voraus. Rettungswürfe im Kampf verwenden dieselben Würfel. `criticalFrom` erweitert den Bereich kritischer Augenzahlen: ein vom Bogen des Angreifers gelesener Wert, der die niedrigste natürliche Augenzahl angibt, die als kritischer Treffer zählt, etwa `{ "field": "critical_from" }` für einen Champion in 5e, auf dessen Bogen 19 steht. Er wird auf die höchste Seite des Würfels begrenzt, ein Wert unter 2 bedeutet überhaupt keinen Bereich (nur die höchste Seite, wie bei einem Charakter, dessen Feld auf 0 belassen ist), und er braucht einen einzelnen Würfel mit `naturals.max` auf `critical`. Capability API 1.81. `outcomes: "resolution"` lässt Angriffe und Rettungswürfe deine Ergebnisbereiche lesen (siehe [Vier Erfolgsgrade](#four-degrees-of-success)). `multipleAttack` (Capability API 1.856) zieht von jedem Angriff nach dem ersten eines Zuges einen Abzug ab: `steps` listet die Abzüge, von -100 bis 0, bis zu sechs, und der letzte wiederholt sich. `[-5, -10]` bedeutet kein Abzug beim ersten Angriff, -5 beim zweiten und -10 beim dritten und jedem danach. `lighter` nennt die Schritte für Angriffe, die mit `lighter` markiert sind, und seine optionale `column` eine boolesche Spalte, die die Zeilen deiner `attacks`-Listen markiert. Ein dice-pool- oder symbol-pool-Kampf lehnt `multipleAttack` ab, weil der Abzug nur bei einer Würfelsumme funktioniert. Siehe [Spätere Angriffe und Aktionen, die mehr kosten](#later-attacks-and-actions-that-cost-more).
+- `economy`: Erforderlich. `budgets` listet auf, was in einem Zug ausgegeben werden kann. Jedes Budget hat eine ID, eine Beschriftung, `per` (`turn` füllt zu Beginn des eigenen Zuges auf, `round` zu Beginn einer neuen Runde) und `count`. Das ZUERST deklarierte Budget ist das Hauptbudget; es bezahlt Standardaktionen. `movement` ist ein optionaler Wertverweis für die Bewegungsweite eines Zuges in deiner eigenen Entfernungseinheit. Er wird bei Kämpfen auf einem Brett gelesen; siehe Positionen. `movementCosts` (Capability API 1.864) lässt Gehen ein Budget kosten, siehe **Gehen, das eine Aktion kostet** unter [Positionen](#positions-a-fight-on-a-board).
+- `attacks`: Optional. Bogenlisten, deren Zeilen Waffen sind. `name` nennt die Textspalte für den Zeilennamen, `damage.dice` die Würfelspalte. `toHit.ability`, `toHit.proficiency`, `toHit.bonus`, `damage.ability`, `damage.bonus` und `damage.type` nennen jeweils eine Spalte derselben Liste. Eine `ability`-Spalte ist ein `enum` mit einer deiner Attributs-IDs; andere Werte addieren nichts. Eine `proficiency`-Spalte ist ein `boolean`; ist sie gesetzt, wird dein Übungsbonus addiert. Eine Zeile ohne lesbare Würfel ist kein Angriff. Ein Seil in derselben Liste bleibt also nur ein Seil. `toHit.skill` nennt eine `enum`-Spalte mit einer deiner Fertigkeits-IDs: Die Zeile addiert denselben Bonus wie eine Probe dieser Fertigkeit. Nennt sie ein eigenes `ability`, ersetzt dieses das Attribut der Fertigkeit, genau wie `with=` bei einer Probe (Capability API 1.47). `abilityChoices` ordnet einem Wert der Attributsspalte der Zeile zwei oder mehr deiner Attributs-IDs zu (Capability API 1.793): Eine Zeile, die diesen Wert liest, greift mit dem Attribut an, das den höchsten Bonus zum Treffen liefert, und verursacht ihren Schaden mit demselben Attribut. Dafür steht Finesse aus SRD 5.1, geschrieben als `{ "finesse": ["str", "dex"] }` mit `finesse` unter den Werten der Spalte. Der Wert wird abgelehnt, wenn er selbst ein Attribut ist, eines nennt, das deinem Charakterbogen fehlt, oder von keiner Attributsspalte angeboten wird. `toHit.sheetBonus` (Capability API 1.800) addiert eine Zahl vom Bogen zum Treffen: `value` ist ein beliebiger Wertverweis, und `when: { "column": ..., "equals": ... }` beschränkt ihn auf die Zeilen, deren Spalte diesen Wert enthält. Archery aus SRD 5.1, „+2 Bonus auf Angriffswürfe mit Fernkampfwaffen“, liest das `listSum` einer Merkmalsspalte bei Zeilen, deren `reach` 0 ist; ein geworfener Dolch erhält also keinen Bonus. `strikes` ist ein optionaler Wertverweis, der angibt, wie viele Angriffe du jedes Mal erhältst, wenn du das Budget dieser Liste ausgibst. Wählt der Charakter eine Zeile, während er keine Angriffe in Reserve hat, wird das Budget verbraucht und der Rest vorgemerkt. Solange Angriffe vorgemerkt sind, kostet jede Zeile mit `strikes` überhaupt kein Budget. Andere Waffen, andere Ziele und Bewegung dazwischen ergeben sich so von selbst aus dem Menü. `strikesCappedBy` nennt eine boolesche Spalte, die IHRE EIGENE Zeile auf einen einzelnen Angriff begrenzt, egal wie viele die Liste kauft. Das ist für Waffen gedacht, die pro Zug nur einmal schießen, unabhängig von der Angriffsanzahl ihres Trägers; dafür steht die Loading-Eigenschaft von SRD 5.1. Bei einer Liste, die ohnehin nur einen Angriff pro Budgetverbrauch kauft, wäre das bedeutungslos und wird abgelehnt. Die vorgemerkten Angriffe gehören dem KÄMPFER, nicht einer Liste. Deklarieren zwei Waffenlisten eines Charakters beide `strikes`, greifen ihre Zeilen auf denselben Vorrat zu. Er wird am Ende des Zuges gelöscht, der ihn gekauft hat. Ohne `strikes` gibt die Liste einen Angriff pro Budgetverbrauch, wie alle Kämpfe vor dieser Erweiterung.
 
   ```json
   {
@@ -161,99 +208,102 @@ Das ist der vollständige Ember-Roads-Block, nach dem ein Spiel mit Ember Roads 
   }
   ```
 
-- `abilities`: Optional. Bogenlisten, deren katalogmarkierte Zeilen Fähigkeiten sind, mit denselben Filtern `onlyWhen` und `alwaysWhen` wie `battle.skills`. Die Wirkung bestimmt `mechanics` des jeweiligen Eintrags. Der Block legt das standardmäßig verbrauchte `budget`, den addierten `toHit` eines Angriffswurfs und die `saveDifficulty` für Rettungswürfe gegen den Eintrag fest. Ein Eintrag mit einem eigenen Rettungswurf oder einem zum Beenden eines angewendeten Zustands wird abgelehnt, wenn seine Zielliste keine `saveDifficulty` hat: Ein Rettungswurf gegen nichts wäre immer erfolgreich.
-  Mit Capability API 1.108 wählt `byColumn: { "column": "class", "values": { "cleric": { "toHit": { "derived": "spell_attack_cleric" }, "saveDifficulty": { "derived": "spell_dc_cleric" } }, "wizard": { "toHit": { "derived": "spell_attack_wizard" }, "saveDifficulty": { "derived": "spell_dc_wizard" } } }` die Verweise nach der Klasse einer Zeile aus. Ein Kleriker 3 / Magier 2 kann den Angriff des Klerikers aus Übungsbonus plus Wisdom und die Schwierigkeit aus 8 plus diesem Angriff ableiten und die des Magiers stattdessen aus Intelligence. Die Spalte muss in der Liste der Quelle existieren, und `values` enthält 1 bis 20 Einträge. Jeder Eintrag kann einen der beiden Verweise ersetzen; ein ausgelassener Verweis, ein fehlender Spaltenwert oder ein nicht aufgeführter Wert behält den eigenen Verweis der Quelle. Der Kampf, die Zeilenzusammenfassung des Bogens und die Zusammenfassung des Game Master lesen dieselben Zahlen pro Zeile. Sowohl `stamp` als auch `byColumn` erfordern schemaVersion 2 und capabilityApi 1.108 oder neuer.
-  `actions` (Capability API 1.856) ist `{ "column": "beats" }`: wie viel ihres Budgets eine Nutzung einer Zeile verbraucht, gelesen aus einer Zahlenspalte derselben Liste. Eine ganze Zahl von 1 bis 10 zählt. Ein leeres Feld, eine 0 oder alles andere zählt als 1. Das eigene `mechanics.actions` eines Eintrags hat Vorrang. Siehe [Spätere Angriffe und Aktionen mit höheren Kosten](#later-attacks-and-actions-that-cost-more).
-  `invented: false` (Capability API 1.874): Ein vom Game Master erfundener Gegner erhält nichts aus dieser Liste, ob Boss oder nicht – etwa die Zauber eines 2e-Pakets. Ein Bestiariumswesen mit Bogen erhält sie weiterhin, ebenso die Party. Nur `false` ist zulässig; lass den Schlüssel weg, damit erfundene Gegner die Liste erhalten dürfen.
-- `standard`: Optional, aus der geschlossenen Liste `dash`, `disengage`, `dodge`, `help`, `hide`, `ready`. `dodge` (Angriffe gegen den Ausweichenden werden zweimal gewürfelt, der schlechtere Wurf zählt) und `help` (der nächste Angriff des unterstützten Verbündeten wird zweimal gewürfelt, der bessere zählt) werden immer aufgelöst. `dash` (noch einmal dieselbe Bewegungsweite) und `disengage` (in diesem Zug greift dich niemand für das Weggehen an) werden auf einem Brett aufgelöst und ohne Brett nur protokolliert. `hide` markiert seinen Nutzer nur als versteckt, außer `combat.hiding` macht daraus einen echten Wurf (Capability API 1.287). `ready` markiert seinen Nutzer nur als vorbereitet und hält nichts bereit, außer `combat.readying` setzt es wirklich um (Capability API 1.288); [Ready](ruleset-mechanics.md) beschreibt beides.
-- `standardCosts`: Optional (Capability API 1.856). Was eine Standardaktion vom ersten Budget verbraucht, wenn es mehr als eins ist: `{ "ready": 2 }` lässt Ready zwei kosten. Jede Angabe ist eine ganze Zahl von 1 bis 10, und jede genannte Aktion muss in deiner `standard`-Liste stehen. Eine durch einen Eintrag auf einem anderen Budget gewährte Standardaktion kostet weiterhin eins aus diesem Budget.
-- `standardEffects`: Optional, für den Teil einer Standardaktion, den ihr Kennzeichen nicht ausdrückt. Derzeit gibt es das nur für `dodge`: `{ "dodge": { "saves": ["dex_save"] } }` nennt die Rettungswürfe, die ein ausweichender Charakter für die Dauer des Ausweichens zweimal würfelt, wobei der bessere zählt. Nenne nur auf dem Bogen deklarierte Rettungswürfe und nur dann, wenn `standard` auch `dodge` enthält. Ohne diese Angabe bleibt Ausweichen wie bisher: schwerer zu treffen und sonst nichts. `{ "help": { "beside": true } }` (Capability API 1.771) bietet Help nur neben einem Gegner an, und die Hilfe gilt nur gegen einen Gegner, der neben dem Helfer stand; dafür muss `help` in deiner `standard`-Liste stehen.
-- `conditions`: Optional. Bildet DEINE Zustands-IDs auf ihre Wirkungen ab. Bogen und Kampf verwenden dadurch dieselben Zustände, und ein vergifteter Charakter bleibt danach vergiftet. Die Wirkungsliste ist geschlossen: `own-attacks-advantage`, `own-attacks-disadvantage`, `attacks-against-advantage`, `attacks-against-disadvantage`, `attacks-against-adjacent-advantage`, `attacks-against-far-disadvantage`, `attacks-from-adjacent-critical`, `cannot-act`, `cannot-react`, `speed-zero`, `half-move-to-stand`, `ends-on-damage`, `own-saves-advantage`, `own-saves-disadvantage`, `own-checks-advantage`, `own-checks-disadvantage`, `resist-all`, `cannot-target-source`, `cannot-target-source-side` (1.278) und `cannot-approach-source`. `failsSaves` nennt Rettungswürfe, die der Zustand ohne Wurf scheitern lässt. Die sechs Wirkungen mit Entfernungs- oder Bewegungsbezug (`attacks-against-adjacent-advantage`, `attacks-against-far-disadvantage`, `attacks-from-adjacent-critical`, `speed-zero`, `half-move-to-stand`, `cannot-approach-source`) werden auf einem Brett gelesen und sagen ohne Brett nichts aus; siehe Positionen. `cannot-react` hält den betroffenen Charakter aus dem durch Bewegung geöffneten Fenster heraus; er wird nie gefragt. Vier weitere Schlüssel stehen neben den Wirkungen:
+<a id="actions-and-conditions"></a>
+
+### Aktionen und Zustände
+
+- `abilities`: Optional. Bogenlisten, deren katalogmarkierte Zeilen Fähigkeiten sind, mit denselben Filtern `onlyWhen` und `alwaysWhen` wie `battle.skills`. Die Wirkung bestimmt `mechanics` des jeweiligen Eintrags. Der Block legt das standardmäßig verbrauchte `budget`, den addierten `toHit` eines Angriffswurfs und die `saveDifficulty` für Rettungswürfe gegen den Eintrag fest. Ein Eintrag mit einem eigenen Rettungswurf oder einem zum Beenden eines angewendeten Zustands wird abgelehnt, wenn seine Zielliste keine `saveDifficulty` hat: Ein Rettungswurf ohne Schwierigkeit wäre immer erfolgreich. Mit Capability API 1.108 wählt `byColumn: { "column": "class", "values": { "cleric": { "toHit": { "derived": "spell_attack_cleric" }, "saveDifficulty": { "derived": "spell_dc_cleric" } }, "wizard": { "toHit": { "derived": "spell_attack_wizard" }, "saveDifficulty": { "derived": "spell_dc_wizard" } } }` die Verweise nach der Klasse einer Zeile aus. Ein Kleriker 3 / Magier 2 kann den Angriff des Klerikers aus Übungsbonus plus Wisdom und die Schwierigkeit aus 8 plus diesem Angriff ableiten und die des Magiers stattdessen aus Intelligence. Die Spalte muss in der Liste der Quelle existieren, und `values` enthält 1 bis 20 Einträge. Jeder Eintrag kann einen der beiden Verweise ersetzen; ein ausgelassener Verweis, ein fehlender Spaltenwert oder ein nicht aufgeführter Wert behält den eigenen Verweis der Quelle. Der Kampf, die Zeilenzusammenfassung des Bogens und die Zusammenfassung des Game Master lesen dieselben Zahlen pro Zeile. Sowohl `stamp` als auch `byColumn` erfordern schemaVersion 2 und capabilityApi 1.108 oder neuer. `actions` (Capability API 1.856) ist `{ "column": "beats" }`: wie viel seines Budgets eine Nutzung einer Zeile verbraucht, gelesen aus einer Zahlenspalte derselben Liste. Es zählt eine ganze Zahl von 1 bis 10. Eine leere Zelle, eine 0 oder alles andere wird als 1 gelesen. Das eigene `mechanics.actions` eines Eintrags kommt zuerst. Siehe [Spätere Angriffe und Aktionen, die mehr kosten](#later-attacks-and-actions-that-cost-more). `invented: false` (Capability API 1.874): Ein vom Game Master erfundener Gegner erhält nichts aus dieser Liste, ob Boss oder nicht – etwa die Zauber eines 2e-Pakets. Der Bogen einer Bestiariumkreatur erhält sie weiterhin, ebenso der Bogen der Gruppe. Nur `false` wird akzeptiert; lass den Schlüssel weg, damit erfundene Gegner die Liste haben dürfen.
+- `standard`: Optional, aus der geschlossenen Liste `dash`, `disengage`, `dodge`, `help`, `hide`, `ready`. `dodge` (Angriffe gegen den Ausweichenden werden zweimal gewürfelt, der schlechtere Wurf zählt) und `help` (der nächste Angriff des unterstützten Verbündeten wird zweimal gewürfelt, der bessere zählt) werden immer aufgelöst. `dash` (noch einmal dieselbe Bewegungsweite) und `disengage` (in diesem Zug greift dich niemand für das Weggehen an) werden auf einem Brett aufgelöst und ohne Brett nur protokolliert. `hide` markiert seinen Nutzer nur als versteckt, sofern `combat.hiding` daraus keinen echten Wurf macht (Capability API 1.287). `ready` markiert seinen Nutzer nur als bereit und hebt keine Aktion auf, sofern `combat.readying` nicht gesetzt ist (Capability API 1.288); [Ready](ruleset-mechanics.md) beschreibt beides.
+- `standardCosts`: Optional (Capability API 1.856). Was eine Standardaktion vom ersten Budget verbraucht, wenn das mehr als eins ist: `{ "ready": 2 }` lässt Ready zwei kosten. Jeder Preis ist eine ganze Zahl von 1 bis 10, und jede genannte Aktion muss in deiner `standard`-Liste stehen. Eine Standardaktion, die ein Eintrag auf einem anderen Budget gewährt, kostet weiterhin eins von diesem Budget.
+- `standardEffects`: Optional. Fügt einer Standardaktion weitere Wirkungen hinzu. Derzeit unterstützen das nur `dodge` und `help`. `{ "dodge": { "saves": ["dex_save"] } }` nennt die Rettungswürfe, die ein ausweichender Charakter für die Dauer des Ausweichens zweimal würfelt, wobei der bessere zählt. Nenne nur auf dem Bogen deklarierte Rettungswürfe und nur dann, wenn `standard` auch `dodge` enthält. Ohne diese Angabe bleibt Ausweichen wie bisher: schwerer zu treffen und sonst nichts. `{ "help": { "beside": true } }` (Capability API 1.771) bietet Help nur neben einem Gegner an, und die Hilfe gilt nur gegen einen Gegner, der neben dem Helfer stand; dafür muss `help` in deiner `standard`-Liste stehen.
+- `conditions`: Optional. Bildet DEINE Zustands-IDs auf ihre Wirkungen ab. Bogen und Kampf verwenden dadurch dieselben Zustände, und ein vergifteter Charakter bleibt danach vergiftet. Die Wirkungsliste ist geschlossen: `own-attacks-advantage`, `own-attacks-disadvantage`, `attacks-against-advantage`, `attacks-against-disadvantage`, `attacks-against-adjacent-advantage`, `attacks-against-far-disadvantage`, `attacks-from-adjacent-critical`, `cannot-act`, `cannot-react`, `speed-zero`, `half-move-to-stand`, `ends-on-damage`, `own-saves-advantage`, `own-saves-disadvantage`, `own-checks-advantage`, `own-checks-disadvantage`, `resist-all`, `cannot-target-source`, `cannot-target-source-side` (1.278) und `cannot-approach-source`. `failsSaves` nennt Rettungswürfe, die der Zustand ohne Wurf scheitern lässt. Die sechs Wirkungen mit Entfernungs- oder Bewegungsbezug (`attacks-against-adjacent-advantage`, `attacks-against-far-disadvantage`, `attacks-from-adjacent-critical`, `speed-zero`, `half-move-to-stand`, `cannot-approach-source`) werden auf einem Brett gelesen und sagen ohne Brett nichts aus; siehe Positionen. Ein Kämpfer mit `cannot-react` wird nie gefragt, ob er jemanden angreifen möchte, der weggeht. Ein Zustand kann außerdem folgende Schlüssel haben:
   - `modifiers`: Die Zahlen, die der Zustand verändert, solange er besteht. Siehe unten „Zahlen, die ein Zustand verändert“.
-  - `saves`: Welche deiner Rettungswürfe die beiden Rettungswurfwirkungen und jeder Modifikator für Rettungswürfe betreffen. Ohne Angabe gelten sie für alle. Eine Angabe, neben der keines von beidem steht, wird abgelehnt.
-  - `skills`: Welche deiner Fertigkeiten die beiden Probenwirkungen und jeder Modifikator für Proben betreffen, der keine eigenen Fertigkeiten nennt. Ohne Angabe gelten sie für alle. Eine Angabe, neben der keines von beidem steht, wird abgelehnt. Die vergleichenden Proben eines Kampfes würfeln die eigenen Probenwerte des Kampfes, keine Fertigkeiten; etwas, das auf Fertigkeiten eingegrenzt ist, erreicht sie also nie. Eine Probe außerhalb eines Kampfes mit einer dieser Fertigkeiten liest es (siehe [Proben außerhalb eines Kampfes](ruleset-items.md#checks-outside-a-fight)). Capability API 1.53.
+  - `saves`: Welche deiner Rettungswürfe die beiden Rettungswurfwirkungen und jeder Modifikator für Rettungswürfe betreffen. Ohne Angabe gelten sie für alle. `saves` wird abgelehnt, wenn der Zustand weder eine Rettungswurfwirkung noch einen Modifikator für Rettungswürfe hat.
+  - `skills`: Welche deiner Fertigkeiten die beiden Probenwirkungen und jeder Modifikator für Proben betreffen, der keine eigenen `skills` nennt. Ohne Angabe gelten sie für alle. `skills` wird abgelehnt, wenn der Zustand weder eine Probenwirkung noch einen Modifikator für Proben hat. Die vergleichenden Proben eines Kampfes würfeln die eigenen Probenwerte des Kampfes, keine Fertigkeiten; etwas, das auf Fertigkeiten eingegrenzt ist, erreicht sie also nie. Eine Probe außerhalb eines Kampfes mit einer dieser Fertigkeiten liest es (siehe [Proben außerhalb eines Kampfes](ruleset-items.md#checks-outside-a-fight)). Capability API 1.53.
   - `whileSourceInSight`: Was nur gilt, solange der Verursacher im Sichtfeld des Betroffenen ist. `true` macht den gesamten Zustand davon abhängig. Eine Liste eigener Wirkungen begrenzt nur diese und lässt den Rest bestehen. Das braucht etwa eine Furchtwirkung, die weiteres Annähern unabhängig davon verhindert, ob die Quelle sichtbar ist. Eine nicht im Zustand enthaltene Wirkung wird abgelehnt. Ohne Brett kann keine Sichtlinie unterbrochen werden; dann gilt alles in beiden Fällen.
   - `endsWhenSourceDown`: Der Zustand endet, sobald sein Verursacher zu Boden geht.
   - Sinne (Capability API 1.127): Das `lacks` eines Zustands nennt Sinne, die sein Betroffener nicht hat, und das `mechanics.needs` eines Katalogeintrags oder das `needs` einer Kreaturenaktion nennt Sinne, die ein Ziel haben muss, damit sie auf es wirken. Für Deafened in 5e schreibst du `"lacks": ["hearing"]`, für Command `"needs": ["hearing"]` in seine Mechanik. Ein tauber Betroffener fehlt im Zielmenü von Command. Eine Fläche oder Wirkung auf mehrere Ziele, die Gehör braucht, überspringt dieses Ziel vollständig: kein Rettungswurf, kein Schaden, keine Zustände. Sobald Deafened endet, ist das Ziel wieder zulässig. Jede Liste hat ein bis vier verschiedene Sinn-IDs in den eigenen Worten des Regelsatzes; die Engine kennt keine Namen von Sinnen.
-  - Nur nutzbar, solange der Bogen es zulässt (Capability API 1.166): Das `mechanics.usableWhen` eines Katalogeintrags ist `{ "value": <value reference>, "atLeast": n, "atMost": n }` (eine Grenze oder beide). Im Kampf wird der Eintrag im Zug seines Besitzers oder in einem Reaktionsfenster nur angeboten, solange der vom Bogen, Live-Zustand und den Gegenständen seines Besitzers gelesene Wert innerhalb der Grenzen liegt; er wird bei jedem Zeichnen des Menüs gelesen. Protection in 5e braucht einen Schild in der Hand: `"usableWhen": { "value": { "itemStat": { "from": "worn", "pick": "count", "category": "shield" } }, "atLeast": 1 }`. Das „keine schwere Rüstung“ von Rage ist dasselbe mit `"atMost": 0` auf der Zahl schwerer Rüstungen. Eine als Werteblock geschriebene Kreatur hat keinen Bogen, also hält sie nichts zurück.
+  - Nur nutzbar, solange der Bogen es zulässt (Capability API 1.166): Das `mechanics.usableWhen` eines Katalogeintrags ist `{ "value": <value reference>, "atLeast": n, "atMost": n }` (eine Grenze oder beide). Im Kampf wird der Eintrag im Zug seines Besitzers oder in einem Reaktionsfenster nur angeboten, solange der vom Bogen, Live-Zustand und den Gegenständen seines Besitzers gelesene Wert innerhalb der Grenzen liegt; er wird bei jedem Zeichnen des Menüs gelesen. Protection in 5e braucht einen Schild in der Hand: `"usableWhen": { "value": { "itemStat": { "from": "worn", "pick": "count", "category": "shield" } }, "atLeast": 1 }`. Das „keine schwere Rüstung“ von Rage ist dasselbe mit `"atMost": 0` auf der Zahl schwerer Rüstungen. Eine als Werteblock geschriebene Kreatur hat keinen Bogen, daher gilt diese Grenze für sie nicht.
   - Zustände, die nur auferlegt werden, solange der Bogen des Auferlegenden es zulässt (Capability API 1.167): Ein `applies`-Eintrag an der Mechanik eines Katalogeintrags oder an der Nutzung eines Gegenstands kann `"when"` tragen, in derselben Form wie `usableWhen`. Es wird in dem Moment, in dem der Zustand auferlegt würde, vom Bogen, Live-Zustand und den Gegenständen dessen gelesen, der ihn auferlegt, und ein Eintrag außerhalb seiner Grenzen wird übersprungen; die anderen gelten weiterhin. Rage in 5e legt innerhalb der Grenze von vier Einträgen `raging` und einen von drei Schadenszuständen auf: `{ "condition": "raging_damage_2", "duration": { "rounds": 10 }, "when": { "value": { "derived": "barbarian_level" }, "atMost": 8 } }`, dann `raging_damage_3` mit `"atLeast": 9, "atMost": 15` und `raging_damage_4` mit `"atLeast": 16`. Wer ohne Bogen auferlegt, legt jeden Eintrag auf. Der Werteblock einer Kreatur und das `onEnd` eines Zustands haben keinen Bogen eines Auferlegenden zum Lesen; `when` wird dort daher abgelehnt. Erfordert schemaVersion 2 und capabilityApi 1.167 oder neuer.
-  - Kreaturentypen und Zielprüfungen (Capability API 1.168): `combat.creatureTypes` listet auf, was ein Kampfbeteiligter sein kann, `{ "types": [{ "id": "dragon", "label": "Dragon" }, ...], "tags": [{ "id":
-"devil", "label": "devil" }], "field": "race", "default": "humanoid" }`.
-    Eine Kreatur nennt ihren eigenen `type` und ihre `tags`; der Typ eines Charakters ist der Wert des Text- oder Auswahlfelds `field`, wenn er einer der Typen ist, sonst `default` (Charaktere in 5e sind Humanoide). Eine Zielprüfung ist `{ "types": [...], "tags": [...] }` und besteht bei jeder einzelnen Übereinstimmung; ein Kampfbeteiligter ohne Typ und ohne Tags passt nie. Sie steht an drei Stellen: Das `targetIs` eines Schadensbestandteils fügt diesen Bestandteil nur einem passenden Ziel zu (ein Drachentöter: `"plus": [{ "dice": "3d6", "type": "slashing", "targetIs": { "types": ["dragon"] } }]`, Weihwasser: `{ "dice": "2d6", "type": "radiant", "targetIs": { "types": ["fiend", "undead"] } }`); das `targetIs` eines `applies`-Eintrags legt diesen Zustand nur einem passenden Ziel auf; und `mechanics.targetTypes: { "is": test, "not": test }` sagt, wer überhaupt gewählt oder erfasst werden darf (Animal Friendship: `{ "is": { "types": ["beast"] } }`; Sleep: `{ "not": { "types": ["undead"] } }`). Eine Fläche übergeht jeden, den `targetTypes` ausschließt. Eine Vorhersage zählt einen `targetIs`-Bestandteil nur gegen ein Ziel, das er erreichen würde; der einfache Durchschnitt auf dem Bogen lässt ihn weg. Das Kampfpanel und der Game Master sehen Typ und Tags jedes Kampfbeteiligten. Erfordert schemaVersion 2 und capabilityApi 1.168 oder neuer.
+  - Kreaturentypen und Zielprüfungen (Capability API 1.168): `combat.creatureTypes` listet auf, was ein Kampfbeteiligter sein kann, `{ "types": [{ "id": "dragon", "label": "Dragon" }, ...], "tags": [{ "id": "devil", "label": "devil" }], "field": "race", "default": "humanoid" }`. Eine Kreatur nennt ihren eigenen `type` und ihre `tags`; der Typ eines Charakters ist der Wert des Text- oder Auswahlfelds `field`, wenn er einer der Typen ist, sonst `default` (Charaktere in 5e sind Humanoide). Eine Zielprüfung ist `{ "types": [...], "tags": [...] }` und besteht bei jeder einzelnen Übereinstimmung; ein Kampfbeteiligter ohne Typ und ohne Tags passt nie. Sie steht an drei Stellen: Das `targetIs` eines Schadensbestandteils fügt diesen Bestandteil nur einem passenden Ziel zu (ein Drachentöter: `"plus": [{ "dice": "3d6", "type": "slashing", "targetIs": { "types": ["dragon"] } }]`, Weihwasser: `{ "dice": "2d6", "type": "radiant", "targetIs": { "types": ["fiend", "undead"] } }`); das `targetIs` eines `applies`-Eintrags legt diesen Zustand nur einem passenden Ziel auf; und `mechanics.targetTypes: { "is": test, "not": test }` sagt, wer überhaupt gewählt oder erfasst werden darf (Animal Friendship: `{ "is": { "types": ["beast"] } }`; Sleep: `{ "not": { "types": ["undead"] } }`). Eine Fläche übergeht jeden, den `targetTypes` ausschließt. Eine Vorhersage zählt einen `targetIs`-Bestandteil nur gegen ein Ziel, das er erreichen würde; der einfache Durchschnitt auf dem Bogen lässt ihn weg. Das Kampfpanel und der Game Master sehen Typ und Tags jedes Kampfbeteiligten. Erfordert schemaVersion 2 und capabilityApi 1.168 oder neuer.
   - Enden von Zuständen (Capability API 1.125): Charm Person verwendet `"endsWhen": ["harmed-by-source-side"]`. Schaden über null durch den, der ihn auferlegt hat, oder durch jemanden auf dessen Seite, oder ein Angriff, ein Rettungswurf oder ein schädlicher Zustand, den diese auf seinen Betroffenen richten, beendet ihn, nachdem die schädliche Aktion vollständig aufgelöst ist, auch wenn der Angriff verfehlt oder der Rettungswurf gelingt. `"saveWhenDamaged": true` wiederholt einen Zugrettungswurf bei Schaden: Jeder Schaden über null wiederholt das `saveEnds` der auferlegenden Aktion mit deren gespeicherter Schwierigkeit; ein Erfolg beendet ihn. Ohne gespeicherten Rettungswurf oder gespeicherte Schwierigkeit wird nichts gewürfelt. Hypnotic Pattern verwendet `"endsWhen": ["damaged"]` und `"shakeOff": { "budget": "action" }`: Jeder Schaden über null beendet ihn sofort, oder ein anderer Kampfbeteiligter auf der Seite des Betroffenen kann in seinem eigenen Zug dieses Budget ausgeben, um ihn zu beenden. `shakeOff.reach` ist in der Entfernungseinheit des Regelsatzes angegeben und beträgt standardmäßig eine Zelle; ohne Brett wird keine Entfernung gemessen. Die Aktionsökonomie muss ihr Budget deklarieren. `endsWhen` hat einen oder zwei verschiedene Einträge. Diese Schlüssel lassen das Enden beim Zu-Boden-Gehen der Quelle und das Enden der Konzentration unverändert. Für einen Rettungswurf nur bei Schaden über null, nie zu Beginn oder am Ende eines Zuges, verwende `saveEnds.at: "damaged"` (Capability API 1.129): Der Eintrag für Dominate Person ist `{"condition":"dominated","duration":"until-save","saveEnds":{"save":"wis_save","at":"damaged"}}` und würfelt einmal pro Schlag mit der gespeicherten Schwierigkeit der auferlegenden Aktion, ohne `saveWhenDamaged` zu brauchen.
-  - `value` (Capability API 1.860): Die Zahl, die ein Zustand trägt, etwa frightened 2. Sie ist
-    `{ "max": 4, "decreases": { "at": "turn-end", "by": 1 } }`; `decreases` ist optional. Siehe
-    [Zustände mit einem Wert](#conditions-with-a-value).
-  - Die Aktionsökonomie (Capability API 1.76), wie Haste und Slow sie verändern:
+  - `value` (Capability API 1.860): die Zahl, die ein Zustand hat, etwa frightened 2. Sie ist `{ "max": 4, "decreases": { "at": "turn-end", "by": 1 } }`, und `decreases` ist optional. Siehe [Zustände mit einem Wert](#conditions-with-a-value).
+  - Änderungen an der Aktionsökonomie (Capability API 1.76), für Wirkungen wie Haste und Slow:
     - `budgets`: `[{ "budget": "haste", "flat": 1 }]` gibt seinem Betroffenen in jedem Zug so viel mehr (oder weniger) eines Zugbudgets, nie unter null. Nur ein Budget, das sich mit `per` pro Zug auffüllt, lässt sich so verändern. Ein Budget kann mit `"count": 0` für eines deklariert werden, das nur ein Zustand füllt, und der Bildschirm zeigt es nur, solange jemand etwas davon hat. Ein erfundener Gegner gibt nie eines aus.
-    - `grants`: `{ "budget": "haste", "standard": ["dash", "disengage", "hide"], "attacks": true,
-"items": true }`
-      sagt, wofür dieses Budget ausgegeben werden darf: für die genannten Standardaktionen (aus der eigenen `standard`-Liste des Regelsatzes, nie auf dem ersten Budget, wo jede Standardaktion bereits liegt), für einen Waffenangriff mit einem einzelnen Schlag (egal wie viele Angriffe eine Aktion sonst in die Hand geben würde; bei einer Kreatur ein Angriff ihres Werteblocks auf ein Ziel, nie ein Mehrfachangriff) und für die Nutzung eines Gegenstands: `true` für jeden Gegenstand oder `{ "tags": ["mundane"] }` nur für einen Gegenstand mit einem dieser Gegenstands-Tags (Use an Object in 5e ist die Nutzung eines gewöhnlichen Gegenstands, nie die Aktivierung eines magischen Gegenstands). Sie werden angeboten, sobald das Budget, das sie sonst verbrauchen würden, aufgebraucht ist, und nur im eigenen Zug des Betroffenen: Eine Gewährung bezahlt nie eine Reaktion.
+    - `grants`: `{ "budget": "haste", "standard": ["dash", "disengage", "hide"], "attacks": true, "items": true }` sagt, wofür dieses Budget ausgegeben werden darf: für die genannten Standardaktionen (aus der eigenen `standard`-Liste des Regelsatzes, nie auf dem ersten Budget, wo jede Standardaktion bereits liegt), für einen Waffenangriff mit einem einzelnen Schlag (auch wenn eine Aktion normalerweise mehr Angriffe gewährt; bei einer Kreatur ein Angriff ihres Werteblocks auf ein Ziel, nie ein Mehrfachangriff) und für die Nutzung eines Gegenstands: `true` für jeden Gegenstand oder `{ "tags": ["mundane"] }` nur für einen Gegenstand mit einem dieser Gegenstands-Tags (Use an Object in 5e ist die Nutzung eines gewöhnlichen Gegenstands, nie die Aktivierung eines magischen Gegenstands). Sie werden angeboten, sobald das Budget, das sie sonst verbrauchen würden, aufgebraucht ist, und nur im eigenen Zug des Betroffenen: Eine Gewährung bezahlt nie eine Reaktion.
     - `exclusive`: `["action", "bonus"]`, zwei Budgets, von denen ein Zug nur eines ausgibt: Wird eines ausgegeben, leert das das andere.
-    - `attacksPerTurn`: Wie viele Angriffe (Aktionen, die zum Treffen würfeln, jeder angreifende Teil einer Folge und eine vergleichende Probe, die die Stelle eines Angriffs einnimmt, etwa ein Packen) sein Betroffener in seinem eigenen Zug ausführt, egal was eine Aktion geben würde. Eine Reaktion im Zug eines anderen wird weder begrenzt noch gezählt.
-    - `onEnd`: `{ "applies": [{ "condition": "lethargic", "duration": { "rounds": 1 } }] }`, was er hinterlässt, wenn er endgültig endet (er läuft ab, ein Rettungswurf oder Schaden beendet ihn, die Konzentration bricht), nie, wenn er erneut auferlegt wird. Es hält einige `rounds` (nie `"until-save"` oder `"instant"`). Wird es mitten im eigenen Zug des Betroffenen hinterlassen, beginnen seine Runden mit dem nächsten Zug; eine Runde ist also der ganze nächste Zug.
-  - Wenn ein Kampf endet, wie auch immer er endet, verschwindet jeder Zustand, den er mit einer Uhr, einem `endsAfter` oder einer Konzentration auferlegt hat, vom Bogen, ohne etwas zu hinterlassen, und die Konzentration endet. Ein Zustand ohne Uhr (das Liegen nach einem Sturz) bleibt.
+    - `attacksPerTurn`: Wie viele Angriffe (Aktionen, die zum Treffen würfeln, jeder angreifende Teil einer Folge und eine vergleichende Probe, die die Stelle eines Angriffs einnimmt, etwa ein Packen) sein Betroffener höchstens in seinem eigenen Zug ausführen darf, egal wie viele Angriffe eine Aktion gewährt. Eine Reaktion im Zug eines anderen wird weder begrenzt noch gezählt.
+    - `onEnd`: `{ "applies": [{ "condition": "lethargic", "duration": { "rounds": 1 } }] }`, die Zustände, die er auferlegt, wenn er endgültig endet (er läuft ab, ein Rettungswurf oder Schaden beendet ihn, die Konzentration bricht), nie, wenn er erneut auferlegt wird. Jeder auferlegte Zustand hält eine bestimmte Anzahl `rounds` (nie `"until-save"` oder `"instant"`). Wird ein Zustand mitten im eigenen Zug des Betroffenen auferlegt, beginnen seine Runden mit dem nächsten Zug; eine Runde ist also der ganze nächste Zug.
+  - Wenn ein Kampf endet, wie auch immer er endet, verschwindet jeder Zustand, den er mit einer Dauer in Runden, einem `endsAfter` oder Konzentration auferlegt hat, vom Bogen, ohne `onEnd` auszulösen, und die Konzentration endet. Ein Zustand ohne Zeitbegrenzung (das Liegen nach einem Sturz) bleibt.
 
-  `own-saves-advantage` und sein Gegenstück würfeln den Rettungswurf wie einen Angriff zweimal und behalten einen Wurf; sie heben sich gegenseitig auf. `own-checks-advantage` und sein Gegenstück tun dasselbe mit der Seite des Betroffenen in einer vergleichenden Probe, wo ein Kampf seine Attributsproben ablegt, und mit seinen Proben außerhalb eines Kampfes. `resist-all` halbiert jede Schadensart zusätzlich zu den eigenen Resistenzen des Ziels und hebt sich auf dieselbe Weise mit einer Verwundbarkeit auf. `cannot-target-source` verhindert, dass der Betroffene irgendetwas auf den Verursacher richtet (`cannot-target-source-side`, 1.278: oder auf jemanden auf dessen Seite, sofern diese nicht seine eigene ist). `cannot-approach-source` verhindert, dass er näher an diese Person herangeht als seine aktuelle Zelle, einschließlich des gesamten Weges. Ein Umweg zu einer ebenso weit entfernten Zelle wird weiterhin angeboten; ein Weg, der zwischendurch näher vorbeiführt und auf der anderen Seite endet, nicht.
+<a id="damage-and-numbers-a-condition-changes"></a>
 
-  ```json
-  { "condition": "restrained", "effects": ["own-saves-disadvantage"], "saves": ["dex_save"] }
-  ```
+### Schaden und Zahlen, die ein Zustand verändert
 
-  **Schaden, den ein Zustand verändert (Capability API 1.133).** `damage` verändert, was sein Betroffener verursacht; `damage-taken` verändert, was sein Betroffener erleidet. Beide nehmen `flat`, `dice` (und `minus`) oder `times: 0.5 | 2` an. Additionen erfolgen einmal pro Angriffstreffer, auch wenn der Treffer mehrere Schadensbestandteile hat; kritische Treffer verdoppeln die hinzugefügten Würfel so, wie der Regelsatz seine anderen Würfel verdoppelt. Rettungswürfe und automatische Treffer erhalten keine. `times` verändert den ganzen Treffer nach den Additionen und vor der Resistenz und rundet die Summe über seine Bestandteile hinweg einmal ab. Hinzugefügte Mengen treffen mit ihrem eigenen `damageType` auf Resistenz, ohne Angabe mit der Art des Treffers. Additionen derselben Art kommen vor der Resistenz zu dieser Menge hinzu.
+`own-saves-advantage` und sein Gegenstück würfeln den Rettungswurf wie einen Angriff zweimal und behalten einen Wurf; sie heben sich gegenseitig auf. `own-checks-advantage` und sein Gegenstück tun dasselbe mit der Seite des Betroffenen in einer vergleichenden Probe, wo ein Kampf seine Attributsproben ablegt, und mit seinen Proben außerhalb eines Kampfes. `resist-all` halbiert jede Schadensart zusätzlich zu den eigenen Resistenzen des Ziels und hebt sich auf dieselbe Weise mit einer Verwundbarkeit auf. `cannot-target-source` verhindert, dass der Betroffene irgendetwas auf den Verursacher richtet (`cannot-target-source-side`, 1.278: oder auf jemanden auf dessen Seite, sofern diese nicht seine eigene ist). `cannot-approach-source` verhindert, dass er näher an diese Person herangeht als seine aktuelle Zelle, einschließlich des gesamten Weges. Ein Umweg zu einer ebenso weit entfernten Zelle wird weiterhin angeboten; ein Weg, der zwischendurch näher vorbeiführt und auf der anderen Seite endet, nicht.
 
-  `attacks` ist `weapon`, `spell` oder `any` (Standard). Zeilen von Angriffslisten und Angriffe angelegter Gegenstände sind Waffen, ebenso Angriffswürfe von Werteblöcken gegen ein einzelnes Ziel; Katalogfähigkeiten (einschließlich des Zauberwirkens von Kreaturen) und Gegenstandsnutzungen sind Zauber- oder andere Angriffe. `blow: "melee" | "ranged"` folgt 1.118; eine Wurfwaffe in Reichweite gilt also als Nahkampf. `ability` nennt das Attribut, das für den Angriffswurf gewählt wurde: das Attribut einer Zeile oder das erste beste Attribut, das ein Gegenstand anbietet (einschließlich Finesse). Einfache Werteblockaktionen haben keines und passen nie zu einer Attributseinschränkung. Diese Schlüssel und `damageType` werden bei anderen Modifikatorzielen abgelehnt. `fromSource: true` gibt es nur für `damage-taken`: Der Treffer muss von dem kommen, der den verfolgten Zustand auferlegt hat. Ein nicht verfolgter Zustand, eine Stufe oder ein Gegenstand hat keine auferlegende Quelle und kann nicht passen.
+```json
+{ "condition": "restrained", "effects": ["own-saves-disadvantage"], "saves": ["dex_save"] }
+```
 
-  Deklariere in 5e diese Zustands-IDs auf dem Bogen und setze dann diese Einträge in `combat.conditions`:
+**Schaden, den ein Zustand verändert (Capability API 1.133).** `damage` verändert, was sein Betroffener verursacht; `damage-taken` verändert, was sein Betroffener erleidet. Beide nehmen `flat`, `dice` (und `minus`) oder `times: 0.5 | 2` an. Additionen erfolgen einmal pro Angriffstreffer, auch wenn der Treffer mehrere Schadensbestandteile hat; kritische Treffer verdoppeln die hinzugefügten Würfel so, wie der Regelsatz seine anderen Würfel verdoppelt. Rettungswürfe und automatische Treffer erhalten keine, es sei denn, die Änderung setzt `alsoUnrolled` (Capability API 1.471 oder neuer). `times` multipliziert den ganzen Treffer nach den Additionen und vor der Resistenz und rundet die Summe über seine Bestandteile hinweg einmal ab. Hinzugefügte Mengen treffen mit ihrem eigenen `damageType` auf Resistenz, ohne `damageType` mit der Art des Treffers. Additionen derselben Art kommen vor der Resistenz zu dieser Menge hinzu.
 
-  ```json
-  [
-    {
-      "condition": "divine_favor",
-      "modifiers": [{ "to": "damage", "attacks": "weapon", "dice": "1d4", "damageType": "radiant" }]
-    },
-    {
-      "condition": "rage",
-      "modifiers": [{ "to": "damage", "attacks": "weapon", "blow": "melee", "ability": "str", "flat": 2 }]
-    },
-    {
-      "condition": "enfeebled",
-      "modifiers": [{ "to": "damage", "attacks": "weapon", "ability": "str", "times": 0.5 }]
-    },
-    {
-      "condition": "hunters_mark",
-      "modifiers": [{ "to": "damage-taken", "attacks": "weapon", "fromSource": true, "dice": "1d6" }]
-    }
-  ]
-  ```
+`attacks` ist `weapon`, `spell` oder `any` (Standard). Zeilen von Angriffslisten und Angriffe angelegter Gegenstände sind Waffen, ebenso Angriffswürfe von Werteblöcken gegen ein einzelnes Ziel; Katalogfähigkeiten (einschließlich des Zauberwirkens von Kreaturen) und Gegenstandsnutzungen sind Zauber- oder andere Angriffe. `blow: "melee" | "ranged"` folgt 1.118; eine Wurfwaffe in Reichweite gilt also als Nahkampf. `ability` nennt das Attribut, das für den Angriffswurf gewählt wurde: das Attribut einer Zeile oder das erste beste Attribut, das ein Gegenstand anbietet (einschließlich Finesse). Eine Werteblockaktion hat keines, sofern sie nicht ihre eigene `ability` nennt; eine Werteblockaktion ohne Attribut passt also nie zu einer Attributseinschränkung. Diese Schlüssel und `damageType` werden bei anderen Modifikatorzielen abgelehnt. `fromSource: true` gibt es nur für `damage-taken`: Der Treffer muss von dem kommen, der den verfolgten Zustand auferlegt hat. Ein nicht verfolgter Zustand, eine Stufe oder ein Gegenstand hat keine auferlegende Quelle und kann nicht passen.
 
-  Divine Favor und Rage kommen auf ihren Wirkenden, Ray of Enfeeblement und Hunter's Mark auf ihr Ziel. Hex verwendet den `damage-taken`-Eintrag der Markierung mit `attacks: "any"` und `damageType: "necrotic"`. Stufen und bei Gegenständen die Wirkungen von `worn`, `carried` und dem `otherwise` einer Anforderung teilen sich diese Modifikatoren. Das Angriffsmenü zählt nur die eigenen Additionen und Multiplikatoren des Betroffenen; die Markierung eines Ziels wird dort nie versprochen. Bogen- und Promptzusammenfassungen beschreiben die eigenen Schadensmodifikatoren des Betroffenen, und die Kampfansicht beschreibt auch eingehende. Pakete, die eines der beiden Ziele verwenden, erfordern schemaVersion 2 und capabilityApi 1.133 oder neuer, auch wenn der Gegenstand in einer separaten Katalogdatei liegt.
+Deklariere in 5e diese Zustands-IDs auf dem Bogen und setze dann diese Einträge in `combat.conditions`:
 
-  **Zahlen, die ein Zustand verändert.** Jeder Eintrag in `modifiers` nennt, was er verändert (`to`), und um wie viel:
-  - `defense`: die Zahl, die ein Angriff gegen den Betroffenen erreichen muss. Nur eine feste Zahl.
-  - `attacks`, `saves`, `checks`: die eigenen Angriffswürfe, Rettungswürfe und Proben des Betroffenen in vergleichenden Proben. Eine feste Zahl oder `dice`, die bei jedem dieser Würfe gewürfelt werden (`"1d4"`); `minus: true` zieht die Würfel ab, statt sie zu addieren.
-  - `speed`: wie weit der Betroffene geht, in deiner eigenen Entfernungseinheit (`flat`), oder `times` 0,5 oder 2 für die Hälfte oder das Doppelte, angewendet nach allen festen Änderungen. Wird wie `speed-zero` nur auf einem Brett gelesen.
-  - `health-max`: `times` 0,5 und nichts anderes halbiert das Gesundheitsmaximum des Betroffenen, abgerundet und nie unter 1 (Capability API 1.115). Eine Gesundheitsleiste aus Kästchen hat kein Maximum, das sich halbieren ließe. Gesundheit über dem halbierten Maximum geht bei Kampfbeginn verloren, und Heilung geht nie darüber hinaus.
+```json
+[
+  {
+    "condition": "divine_favor",
+    "modifiers": [{ "to": "damage", "attacks": "weapon", "dice": "1d4", "damageType": "radiant" }]
+  },
+  {
+    "condition": "rage",
+    "modifiers": [{ "to": "damage", "attacks": "weapon", "blow": "melee", "ability": "str", "flat": 2 }]
+  },
+  {
+    "condition": "enfeebled",
+    "modifiers": [{ "to": "damage", "attacks": "weapon", "ability": "str", "times": 0.5 }]
+  },
+  {
+    "condition": "hunters_mark",
+    "modifiers": [{ "to": "damage-taken", "attacks": "weapon", "fromSource": true, "dice": "1d6" }]
+  }
+]
+```
 
-  Ein fester Modifikator darf außerdem `kind` tragen. Ein Zustand mit `value` darf anstelle von `flat` auch `perValue` schreiben (ebenso in einem `budgets`-Eintrag). Beides braucht Capability API 1.860: siehe [Zustände mit einem Wert](#conditions-with-a-value).
+Divine Favor und Rage kommen auf ihren Wirkenden, Ray of Enfeeblement und Hunter's Mark auf ihr Ziel. Hex verwendet den `damage-taken`-Eintrag der Markierung mit `attacks: "any"` und `damageType: "necrotic"`. Stufen und bei Gegenständen die Wirkungen von `worn`, `carried` und dem `otherwise` einer Anforderung teilen sich diese Modifikatoren. Das Angriffsmenü zählt nur die eigenen Additionen und Multiplikatoren des Betroffenen; Schaden, der von einer Markierung auf dem Ziel abhängt, wird dort nie eingerechnet. Bogen- und Promptzusammenfassungen beschreiben die eigenen Schadensmodifikatoren des Betroffenen, und die Kampfansicht beschreibt auch eingehende. Pakete, die eines der beiden Ziele verwenden, erfordern schemaVersion 2 und capabilityApi 1.133 oder neuer, auch wenn der Gegenstand in einer separaten Katalogdatei liegt.
 
-  Ein Modifikator für `checks` darf eigene `skills` nennen und einer für `saves` eigene `saves`; sie grenzen ihn dann anstelle der Angaben des Zustands ein. Beide dürfen mit `mode: "advantage"` oder `"disadvantage"` zweimal würfeln lassen. Das zählt zusammen mit den gleichnamigen Wirkungen und hebt sich wie diese auf, mit oder ohne Zahl daneben; ein Zustand kann also Sneak erschweren und zugleich Climb erleichtern. Diese drei Schlüssel brauchen Capability API 1.53.
+**Zahlen, die ein Zustand verändert.** Jeder Eintrag in `modifiers` nennt, was er verändert (`to`), und um wie viel:
+- `defense`: die Zahl, die ein Angriff gegen den Betroffenen erreichen muss. Nur eine feste Zahl.
+- `attacks`, `saves`, `checks`: die eigenen Angriffswürfe, Rettungswürfe und Proben des Betroffenen in vergleichenden Proben. Eine feste Zahl oder `dice`, die bei jedem dieser Würfe gewürfelt werden (`"1d4"`); `minus: true` zieht die Würfel ab, statt sie zu addieren.
+- `speed`: wie weit der Betroffene geht, in deiner eigenen Entfernungseinheit (`flat`), oder `times` 0,5 oder 2 für die Hälfte oder das Doppelte, angewendet nach allen festen Änderungen. Wird wie `speed-zero` nur auf einem Brett gelesen.
+- `health-max`: `times` 0,5 und nichts anderes halbiert das Gesundheitsmaximum des Betroffenen, abgerundet und nie unter 1 (Capability API 1.115). Eine Gesundheitsleiste aus Kästchen hat kein Maximum, das sich halbieren ließe. Gesundheit über dem halbierten Maximum geht bei Kampfbeginn verloren, und Heilung geht nie darüber hinaus.
 
-  ```json
-  { "condition": "muddy", "modifiers": [{ "to": "checks", "skills": ["sneak"], "mode": "disadvantage" }] }
-  ```
+Ein Modifikator mit einem festen Wert darf auch `kind` tragen, und ein Zustand, der einen `value` hält, darf `perValue` anstelle von `flat` schreiben (auch in einem `budgets`-Eintrag). Beides ist Capability API 1.860: siehe [Zustände mit einem Wert](#conditions-with-a-value).
 
-  Eine feste Zahl trägt ihr eigenes Vorzeichen, und 0 wird abgelehnt. Jeder Modifikator erscheint im Protokoll neben dem Wurf, den er verändert hat, mit dem Namen des Zustands („12 + 5 + 3 (Blessed) = 20“), und Trefferchance und Gewinnchance im Menü berücksichtigen ihn. Verschiedene Zustände addieren sich; derselbe Zustand zweimal bleibt ein einziger Zustand.
+Ein Modifikator für `checks` darf eigene `skills` nennen und einer für `saves` eigene `saves`; sie grenzen ihn dann anstelle der Angaben des Zustands ein. Beide dürfen mit `mode: "advantage"` oder `"disadvantage"` zweimal würfeln lassen. Das zählt zusammen mit den gleichnamigen Wirkungen und hebt sich wie diese auf, mit oder ohne Zahl daneben; ein Zustand kann also Sneak erschweren und zugleich Climb erleichtern. Diese drei Schlüssel brauchen Capability API 1.53.
 
-  ```json
-  "conditions": [
-    { "condition": "blessed", "modifiers": [{ "to": "attacks", "dice": "1d4" }, { "to": "saves", "dice": "1d4" }] },
-    { "condition": "shielded", "modifiers": [{ "to": "defense", "flat": 5 }] },
-    { "condition": "slowed", "modifiers": [{ "to": "speed", "times": 0.5 }, { "to": "defense", "flat": -2 }] }
-  ]
-  ```
+```json
+{ "condition": "muddy", "modifiers": [{ "to": "checks", "skills": ["sneak"], "mode": "disadvantage" }] }
+```
 
-- `levels`: Optional. Stufen einer laufenden Leiste, die als Zustände zählen, solange die Leiste hoch genug steht. So drückt man einen Zustand aus, der sich in Stufen verschlimmert, etwa Erschöpfung. Jeder Eintrag nennt eine einfache `track` (keine Wundleiste), die Stufe `at`, ab der er beginnt, und was er bewirkt, mit denselben `effects`, `modifiers`, `failsSaves`, `saves` und `skills` wie ein Zustand. Jede von der Leiste erreichte Stufe zählt; sie addieren sich also, während die Leiste steigt. Eine Stufe hat keine Quelle und endet nur, wenn das Gelesene sinkt. `half-move-to-stand`, `ends-on-damage`, `cannot-target-source`, `cannot-target-source-side` und `cannot-approach-source` werden daher bei einer Stufe abgelehnt. Nur ein Kämpfer mit Bogen hat Leisten. Das Protokoll nennt eine Stufe nach ihrer Leiste und Zahl („- 1 (Heat 3)“).
+Eine feste Zahl trägt ihr eigenes Vorzeichen, und 0 wird abgelehnt. Jeder Modifikator erscheint im Protokoll neben dem Wurf, den er verändert hat, mit dem Namen des Zustands („12 + 5 + 3 (Blessed) = 20“), und Trefferchance und Gewinnchance im Menü berücksichtigen ihn. Verschiedene Zustände addieren sich; derselbe Zustand zweimal bleibt ein einziger Zustand.
+
+```json
+"conditions": [
+  { "condition": "blessed", "modifiers": [{ "to": "attacks", "dice": "1d4" }, { "to": "saves", "dice": "1d4" }] },
+  { "condition": "shielded", "modifiers": [{ "to": "defense", "flat": 5 }] },
+  { "condition": "slowed", "modifiers": [{ "to": "speed", "times": 0.5 }, { "to": "defense", "flat": -2 }] }
+]
+```
+
+<a id="levels-that-count-as-conditions"></a>
+
+### Stufen, die als Zustände zählen
+
+- `levels`: Optional. Stufen einer laufenden Leiste, die als Zustände zählen, solange die Leiste hoch genug steht. So drückt man einen Zustand aus, der sich in Stufen verschlimmert, etwa Erschöpfung. Jeder Eintrag nennt eine einfache `track` (keine Wundleiste), die Stufe `at`, ab der er beginnt, und was er bewirkt, mit denselben `effects`, `modifiers`, `failsSaves`, `saves` und `skills` wie ein Zustand. Jede von der Leiste erreichte Stufe zählt; sie addieren sich also, während die Leiste steigt. Eine Stufe hat keine Quelle und endet nur, wenn der Wert der zugehörigen Leiste sinkt. `half-move-to-stand`, `ends-on-damage`, `cannot-target-source`, `cannot-target-source-side` und `cannot-approach-source` werden daher bei einer Stufe abgelehnt. Nur ein Kämpfer mit Bogen hat Leisten. Das Protokoll nennt eine Stufe nach ihrer Leiste und Zahl („- 1 (Heat 3)“).
 
   Anstelle von `track` kann eine Stufe einen `derived`-Wert lesen (Capability API 1.54), der mit Live-Zustand und Gegenständen des Charakters berechnet wird, sodass niemand etwas ankreuzen muss: Ember Roads verlangsamt jeden, der 10 Bulk oder mehr trägt.
 
@@ -281,166 +331,132 @@ Das ist der vollständige Ember-Roads-Block, nach dem ein Spiel mit Ember Roads 
   ]
   ```
 
-  `"defeats": true` nimmt den Betroffenen bei Kampfbeginn endgültig aus dem Kampf, bevor sich jemand bewegt (Capability API 1.115). Das und die verlorene Gesundheit eines halbierten Maximums werden einmal bei Kampfbeginn abgerechnet; jede andere Stufe wird gelesen, sobald die Zahl gelesen wird, die sie verändert.
+  `"defeats": true` nimmt den Betroffenen bei Kampfbeginn endgültig aus dem Kampf, bevor sich jemand bewegt (Capability API 1.115). Die Engine wendet `defeats` und den Gesundheitsverlust durch ein halbiertes Maximum nur einmal bei Kampfbeginn an; jede andere Stufe wird gelesen, sobald die Zahl gelesen wird, die sie verändert.
 
   Auch Gegner führen Leisten (Capability API 1.115). Einer ohne Bogen beginnt mit den `tracks`, die ihm gegeben werden, nach deinen Leisten-IDs: Eine Kreatur, die der Game Master vorschlägt, kann sie nennen (`"tracks": { "exhaustion": 2 }`), ebenso ein Bestiariumgegner, der in einen Kampf gestellt wird. Die `conditionImmunities` einer Kreatur können eine Leiste nennen, die eine Stufe liest; dann berührt sie keine Stufe dieser Leiste, mit Bogen oder ohne: die gegen Erschöpfung immunen Untoten und Konstrukte in 5e.
 
   Modifikatoren, Stufen und die Probenwirkungen brauchen Capability API 1.45.
 
+<a id="contests-dying-damage-and-threat"></a>
+
+### Vergleichende Proben, Sterben, Schaden und Bedrohung
+
 - `checks` und `contests`: Optional. Was eine vergleichende Probe liest, und die vergleichenden Proben, die jeder im Kampf beginnen darf: Packen, Stoßen, Losreißen. Siehe unten „Vergleichende Proben“. Capability API 1.43.
-- `concentration`: Optional. Das laufende `text`-Feld für die aufrechterhaltene Wirkung, der durch Schaden erzwungene `save`, die Untergrenze `floor` der Schwierigkeit und `fromDamage`, der Anteil des erlittenen Schadens, der sie bei einem höheren Wert bestimmt. Der Beginn einer zweiten Konzentrationsfähigkeit beendet die erste. Ein misslungener Rettungswurf beendet sie und entfernt die von ihr aufrechterhaltenen Zustände.
-- `dying`: Optional, mit `kind: "saves"` oder `kind: "value"`. Bei `"saves"` die beiden Leisten für die Würfe – die nötige Anzahl entspricht jeweils ihrem Maximum –, die `dice`, `succeedAt`, die Wirkungen der äußersten Augenzahlen (`naturals.max`: `revive-1` oder `success`; `naturals.min`: `one-failure` oder `two-failures`), die Kosten von Schaden am Boden (`damageWhileDown`, `criticalWhileDown`) und die `condition` eines niedergestreckten Charakters. Ohne diesen Block liegt ein Charakter bei null am Boden und wird durch Heilung wieder aufgerichtet.
-  Bei `kind: "value"` verwendet die Regel stattdessen einen einzelnen steigenden und fallenden Zähler; siehe unten „Sterben als einzelner Zähler“. Capability API 1.875.
+- `concentration`: Optional. Das laufende `text`-Feld für die aufrechterhaltene Wirkung, der durch Schaden erzwungene `save`, die Untergrenze `floor` der Schwierigkeit und `fromDamage`, der Anteil des erlittenen Schadens, der die Schwierigkeit bestimmt, wenn er höher als `floor` ist. Der Beginn einer zweiten Konzentrationsfähigkeit beendet die erste. Ein misslungener Rettungswurf beendet die Konzentration und entfernt die von ihr aufrechterhaltenen Zustände.
+- `dying`: Optional, mit `kind: "saves"` oder `kind: "value"`. Bei `"saves"` die beiden Leisten für die Würfe – die nötige Anzahl entspricht jeweils ihrem Maximum –, die `dice`, `succeedAt`, die Wirkungen der äußersten Augenzahlen (`naturals.max`: `revive-1` oder `success`; `naturals.min`: `one-failure` oder `two-failures`), die Kosten von Schaden am Boden (`damageWhileDown`, `criticalWhileDown`) und die `condition` eines niedergestreckten Charakters. Ohne diesen Block liegt ein Charakter bei null am Boden und wird durch Heilung wieder aufgerichtet. Bei `kind: "value"` gilt stattdessen die Regel eines einzigen Zählers, der steigt und fällt; siehe „Sterben als ein Zähler“ weiter unten. Capability API 1.875.
 - `damageTypes`: Optional. Die Schadenstypen deines Systems, ohne Beachtung der Groß- und Kleinschreibung abgeglichen.
-- `damageKinds`: Erforderlich, wenn `health` eine Wundleiste nennt, und bei einem Pool abgelehnt. Nur eine Markierung trägt eine Art; ein Punktepool hat keinen Speicherplatz dafür. Siehe [Wundleisten](ruleset-sheets.md#wound-tracks-health-that-is-a-track-not-a-number). Der Block bestimmt, welche der `kinds` der Leiste ein Treffer markiert und wie viele Kästchen er ankreuzt. `default` gilt für alles nicht Zugeordnete, einschließlich Treffern ganz ohne Typ. `byType` bildet deine `damageTypes` auf Arten ab. Die Schlüssel werden wie die Typen ohne Beachtung der Groß- und Kleinschreibung abgeglichen; `"Fire"` und `"fire"` sind daher ein Schlüssel, und die Angabe beider wird abgelehnt. `marks` hat keinen Standard, weil die beiden Antworten gegensätzlich sind: `"per-point"`, wenn der Schadenswurf Gesundheitsstufen zählt – drei Schaden markieren drei Kästchen, und ein Punkt Schadensminderung lohnt sich –, oder `"per-blow"`, wenn nur zählt, ob ein Treffer ankommt – dann markiert er unabhängig von seiner Stärke ein Kästchen. Auch ein Treffer mit mehreren Schadensbestandteilen markiert dabei nur ein Kästchen und verwendet die schwerste angekommene Art. Gib an, welches Modell dein System nutzt. `{ "default": "bashing", "byType": { "fire": "aggravated" }, "marks": "per-point" }`.
+- `damageKinds`: Erforderlich, wenn `health` eine Wundleiste nennt, und bei einem Pool abgelehnt. Nur die Markierungen einer Wundleiste speichern eine Schadensart; ein Punktepool kann das nicht. Siehe [Wundleisten](ruleset-sheets.md#wound-tracks-health-that-is-a-track-not-a-number). Der Block bestimmt, welche der `kinds` der Leiste ein Treffer markiert und wie viele Kästchen er ankreuzt. `default` gilt für alles nicht Zugeordnete, einschließlich Treffern ganz ohne Typ. `byType` bildet deine `damageTypes` auf Arten ab. Die Schlüssel werden wie die Typen ohne Beachtung der Groß- und Kleinschreibung abgeglichen; `"Fire"` und `"fire"` sind daher ein Schlüssel, und die Angabe beider wird abgelehnt. `marks` hat keinen Standard, weil die beiden Antworten gegensätzlich sind: `"per-point"`, wenn der Schadenswurf Gesundheitsstufen zählt – drei Schaden markieren drei Kästchen, und ein Punkt Schadensminderung lohnt sich –, oder `"per-blow"`, wenn nur zählt, ob ein Treffer ankommt – dann markiert er unabhängig von seiner Stärke ein Kästchen. Auch ein Treffer mit mehreren Schadensbestandteilen markiert dabei nur ein Kästchen und verwendet die schwerste angekommene Art. Gib an, welches Modell dein System nutzt. `{ "default": "bashing", "byType": { "fire": "aggravated" }, "marks": "per-point" }`.
 - `pool`: Erforderlich bei `dice-pool`, abgelehnt bei `attack-vs-defense`. Siehe „Ein Kampf mit Würfelpools“.
 - `spendLimits`: Optional. Wie viel eines laufenden Pools ein Kämpfer im Kampf pro `turn` oder pro `round` ausgeben darf, gleich welcher Kampfart: `[{ "pool": "blood", "max": { "derived": "blood_per_turn" }, "per": "turn" }]`. `max` wird einmal zu Kampfbeginn gelesen. Kosten über das hinaus, was vom Limit übrig ist, sind nicht bezahlbar und fehlen daher im Menü, egal wie viel im Pool ist. Ein Limit pro Zug beginnt zu Beginn des eigenen Zuges seines Besitzers neu, eines pro Runde, wenn eine Runde beginnt. Ein mit direkten Zahlen geschriebener Gegner bezahlt nichts von einem Bogen, ein Limit bindet ihn also nie; ein als Bogen geschriebener Gegner bezahlt aus seinen eigenen Pools und unterliegt dem Limit wie jeder andere. Capability API 1.47.
-- `threat`: Optional und für ein Bestiarium erforderlich. `tiers` ist die Skala für die Gegnerauswahl: ID, Beschriftung, `health`-Bereich, `defense`, `toHit`, `damagePerRound`-Bereich und `saveDifficulty`. Jede ausgelieferte Kreatur nennt eine dieser Stufen. Ein nicht vorab geschriebener Gegner wird auf die vom Game Master gewünschte Stufe begrenzt, damit nichts außerhalb deiner Skala landet. Der Bereich `damagePerRound` beschreibt den Schaden einer Kreatur gegen EIN Ziel pro Runde, einschließlich ihrer gesamten Angriffsfolge.
-  Eine Stufe kann `worth` tragen, den Wert, mit dem eine Kreatur dieser Stufe auf ein Begegnungsbudget angerechnet wird (die Erfahrungspunkte nach Herausforderungsgrad in 5e), und `threat` kann `budget` tragen, das festlegt, was ein Kampf für die Gruppe, die ihn bestreitet, enthalten darf (Capability API 1.803):
+- `threat`: Optional und für ein Bestiarium erforderlich. `tiers` ist die Skala für die Gegnerauswahl: ID, Beschriftung, `health`-Bereich, `defense`, `toHit`, `damagePerRound`-Bereich und `saveDifficulty`. Jede ausgelieferte Kreatur nennt eine dieser Stufen. Ein nicht vorab geschriebener Gegner wird auf die vom Game Master gewünschte Stufe begrenzt, damit nichts außerhalb deiner Skala landet. Der Bereich `damagePerRound` beschreibt den Schaden einer Kreatur gegen EIN Ziel pro Runde, einschließlich ihrer gesamten Angriffsfolge. Eine Stufe kann `worth` tragen, den Wert, mit dem eine Kreatur dieser Stufe auf ein Begegnungsbudget angerechnet wird (die Erfahrungspunkte nach Herausforderungsgrad in 5e), und `threat` kann `budget` tragen, das festlegt, was ein Kampf für die Gruppe, die ihn bestreitet, enthalten darf (Capability API 1.803):
   - `level`: die Zahlenfelder, deren Summe die Stufe eines Mitglieds ergibt (5e: eines pro Klasse).
   - `steps`: die Schwierigkeitsschritte, beginnend mit dem niedrigsten, jeweils `{ "id", "label" }`.
   - `byLevel`: `[{ "level": 5, "worth": [500, 750, 1100] }]`, ein Wert je Schritt für ein Mitglied ab dieser Stufe, mit aufsteigenden Stufen.
   - `crowd`: optional, `[{ "from": 2, "times": 1.5 }]`, der Faktor, mit dem der Wert der Gegner multipliziert wird, sobald es mindestens so viele sind; `smallParty` und `largeParty` lassen bei einer Gruppe unterhalb der ersten Grenze eine Zeile weiter oben lesen und bei einer Gruppe oberhalb der zweiten eine Zeile weiter unten (die Multiplikatoren von 5e 2014). Lass es für das Budget von SRD 5.2 weg, das die Werte unverändert addiert.
   - `forGame`: optional, der Schritt, auf dem jede Game-Schwierigkeit (`casual`, `normal`, `hard`, `brutal`) gespielt wird. Ohne Angabe nehmen sie die Schritte der Reihe nach; alle, die über den letzten hinausgehen, werden auf dem letzten gespielt.
 
-  Der Game Master erfährt den Wert jeder Stufe und das Budget der Gruppe, bevor er einen Kampf schreibt. Ein von ihm erfundener Kampf mit einem höheren Wert wird herabgestuft: Der erfundene Gegner mit dem höchsten Wert wird um eine Stufe herabgesetzt, und das wird wiederholt, bis der Kampf ins Budget passt; ein Kampf mit einem Boss darf den nächsthöheren Schritt erreichen. Eine Kreatur aus dem Bestiarium und eine, die aus einem früheren Kampf zurückkehrt, werden mit ihren bestehenden Werten gezählt, und ein Story-Kampf bleibt seinem Autor überlassen. Was herabgestuft wurde, steht in den Anpassungen des Kampfes.
+  Der Game Master erfährt den Wert jeder Stufe und das Budget der Gruppe, bevor er einen Kampf schreibt. Ein von ihm erfundener Kampf mit einem höheren Wert wird herabgestuft: Der erfundene Gegner mit dem höchsten Wert wird um eine Stufe herabgesetzt, und das wird wiederholt, bis der Kampf ins Budget passt; ein Kampf mit einem Boss darf den nächsthöheren Schritt erreichen. Eine Kreatur aus dem Bestiarium und eine, die aus einem früheren Kampf zurückkehrt, werden mit ihren bestehenden Werten gezählt, und einen vom Autor einer Story geschriebenen Kampf verändert die Engine nicht. Was herabgestuft wurde, steht in den Anpassungen des Kampfes.
 
-### Rettungswürfe gegen Zustände, Schaden oder Magie
+<a id="keys-explained-elsewhere"></a>
 
-Ein Modifikator mit `to: "saves"` kann `against` tragen. Es braucht mindestens eines von `conditions` (Zustands-IDs des Bogens), `damage` (Schadensarten) oder `magic: true`. Eine einzelne Übereinstimmung genügt; `saves` grenzt den Rettungswurf weiterhin zusätzlich ein (als UND). Verwende den `mode: "advantage"` des Modifikators, nicht `effects`, um Vorteil auf diese Weise einzugrenzen. Diese Modifikatoren funktionieren bei Zuständen, bei erreichten Stufen von Leisten oder abgeleiteten Werten und bei Gegenstandswirkungen. Für Rassenmerkmale leitest du einen Wert aus der Rassenwahl des Bogens ab und hängst den Modifikator an eine Stufe, die erreicht ist, wenn dieser Wert 1 ist. Beispielmodifikatoren:
+### Schlüssel, die an anderer Stelle erklärt werden
 
-```json
-[
-  {
-    "$comment": "Dwarven Resilience",
-    "to": "saves",
-    "mode": "advantage",
-    "against": { "conditions": ["poisoned"], "damage": ["poison"] }
-  },
-  { "$comment": "Fey Ancestry", "to": "saves", "mode": "advantage", "against": { "conditions": ["charmed"] } },
-  {
-    "$comment": "Gnome Cunning",
-    "to": "saves",
-    "saves": ["int_save", "wis_save", "cha_save"],
-    "mode": "advantage",
-    "against": { "magic": true }
-  }
-]
-```
+Schlüssel, die weiter unten auf dieser Seite erklärt werden: `symbols` (Ein Kampf mit Symbolwürfeln), `damage` (Mindestschadenswürfel), `daze` (Ein Treffer, der benommen macht), `creatureTypes` und `sizes` (Kreaturen), `styles`, `distance`, `ranged`, `cover`, `elevation` und `opportunity` (Positionen) sowie `signatureAtTurnStart` (Fenster). `hiding` und `readying` sind oben unter `standard` beschrieben.
 
-Brave verwendet `conditions: ["frightened"]`. Magic Resistance verwendet `magic: true` ohne `saves`, an einer aus dem Bogen abgeleiteten Stufe oder einer Leistenstufe einer Kreatur. Das `applies` einer Aktion zählt, auch wenn der Rettungswurf den Zustand verhindert; ihr Schaden umfasst jeden `plus`-Bestandteil. Schadensnamen werden ohne Beachtung der Groß- und Kleinschreibung abgeglichen. Magie bedeutet die Qualität `"magical"` aus 1.101: `mechanics.qualities` eines Katalogeintrags (auch ohne Schaden), `damage.qualities` einer Kreaturenaktion oder die Tags einer Gegenstandswaffe. Ein Zauber muss diese Qualität tragen; sein Name oder sein Katalog allein macht ihn nicht magisch. Ein Rettungswurf zum Beenden eines Zustands, einschließlich `saveWhenDamaged` und `saveEnds.at: "damaged"`, richtet sich nur gegen diesen Zustand. Konzentrations- und Todesrettungswürfe richten sich gegen nichts. Außerhalb eines Kampfes tragen Rettungswurfanforderungen des Game Master weder eine strukturierte Quelle noch einen Zustand; `against` passt nie auf solche Anforderungen. Bogen, Gegenstandsdetails, Kampfdetails und die Bogenzusammenfassung des Game Master zeigen diese Einschränkungen. Erfordert schemaVersion 2 und capabilityApi 1.134 oder neuer.
+Schlüssel, die auf anderen Seiten erklärt werden:
 
-### Sterben als einzelner Zähler
+- `roundSeconds`: wie viele Sekunden Spielzeit eine Runde dauert, von 1 bis 3.600 (5e: 6). Siehe [Mechaniken für Regelsatzeinträge](ruleset-mechanics.md).
+- `display`: wie der Kampfbildschirm dein System darstellt: ein kurzer Name für die Verteidigungsspalte, das Ausblenden dieser Spalte und welche Ressourcen des Bogens unter einem Zug angezeigt werden. Siehe [Mechaniken für Regelsatzeinträge](ruleset-mechanics.md).
+- `offHand`: aus welchem Budget ein zweiter Angriff mit einer Waffe in der anderen Hand bezahlt wird und ob sein Schaden einen positiven Attributsmodifikator behält. Ohne diesen Schlüssel gibt es keine Angriffe mit der Nebenhand. Siehe [Gegenstände im Regelsatz](ruleset-items.md).
+- `sheetHides`: Spalten in Bogenlisten, deren Wörter Resistenzen, Verwundbarkeiten, Immunitäten oder Zustandsimmunitäten hinzufügen. Siehe [Gegenstände im Regelsatz](ruleset-items.md).
+- `poses`: bei welchen aktiven Zuständen der betroffene Charakter schleichend dargestellt wird und welche Fähigkeiten durch Beten gewirkt werden. Wird nur von der Bilddarstellung und den Kampfmarkierungen gelesen. Siehe [Mechaniken für Regelsatzeinträge](ruleset-mechanics.md).
+- `mounts`: das Reiten auf einer willigen Kreatur derselben Seite. Siehe [Mechaniken für Regelsatzeinträge](ruleset-mechanics.md).
+- `underwater`: Kämpfen unter Wasser und Luftanhalten. Siehe [Mechaniken für Regelsatzeinträge](ruleset-mechanics.md).
+- `jumping`: Weit- und Hochsprünge. Siehe [Mechaniken für Regelsatzeinträge](ruleset-mechanics.md).
+- `languages`: welche Zeilen einer Bogenliste die Sprachen eines Charakters nennen. Siehe [Mechaniken für Regelsatzeinträge](ruleset-mechanics.md).
+- `senses`: Sinne, die dort funktionieren, wo Augen nicht helfen, etwa Dunkelsicht, Blindsicht und wahre Sicht, bis zu 12. Siehe [Mechaniken für Regelsatzeinträge](ruleset-mechanics.md).
+- `sight`: wie sich Ungesehenbleiben auf Angriffe auswirkt, welcher Sinn das Sehen ist und wie Dunkelheit und Licht im Kampf wirken. Siehe [Mechaniken für Regelsatzeinträge](ruleset-mechanics.md).
+- `components`: was für den Einsatz von etwas nötig sein kann, etwa die verbalen, somatischen und materiellen Komponenten von 5e, bis zu 8. Siehe [Mechaniken für Regelsatzeinträge](ruleset-mechanics.md).
+- `casting`: wie viele Zauber in einen Zug passen, etwa nach der Bonusaktions-Zauberregel von 5e. Siehe [Mechaniken für Regelsatzeinträge](ruleset-mechanics.md).
+- `behavior`: wie jeder von der Engine gespielte Kämpfer im Kampf vorgeht (Temperament, Rolle, Ziele und mehr), sofern sein Kreaturentyp oder Werteblock nichts anderes vorgibt. Siehe [Mechaniken für Regelsatzeinträge](ruleset-mechanics.md).
+- `minds`: wie klug die Engine für einen von ihr gespielten Kämpfer taktisch vorgeht, abgelesen an einem seiner Attributswerte in bis zu fünf Stufen. Siehe [Mechaniken für Regelsatzeinträge](ruleset-mechanics.md).
+- `morale`: wann ein von der Engine gespielter Kämpfer den Mut verliert und ob er flieht oder sich ergibt. Siehe [Mechaniken für Regelsatzeinträge](ruleset-mechanics.md).
 
-Manche Systeme erfassen Sterben als eine steigende und fallende Zahl statt als zwei Wurfzähler. `combat.dying` mit `kind: "value"` (Capability API 1.875) führt diese Regel im Kampf aus, und der Bogen behält das Ergebnis. Der Block nennt drei laufende Leisten deines Bogens und die Zahlen der Regel:
+<a id="attacks-and-damage"></a>
 
-```json
-"dying": {
-  "kind": "value",
-  "track": "dying",
-  "wounded": "wounded",
-  "doomed": "doomed",
-  "diesAt": { "derived": "dies_at" },
-  "down": { "normal": 1, "critical": 2 },
-  "recovery": { "dice": { "count": 1, "sides": 20 }, "dc": 10 },
-  "damageWhileDown": { "normal": 1, "critical": 2 },
-  "condition": "unconscious",
-  "movesInitiative": true,
-  "rescue": { "pool": "hero_points" }
-}
-```
+## Angriffe und Schaden
 
-| Schlüssel | Wirkung |
-| --- | --- |
-| `track` | Der Zähler eines niedergestreckten Charakters. Erforderlich. |
-| `wounded` | Optional. Ein zweiter Zähler: Immer wenn das Sterben endet, steigt er um 1, außer durch `rescue` oder eine Heilung mit `sparesWounded`. Geht der Charakter erneut zu Boden, beginnt das Sterben um diesen Wert höher. |
-| `doomed` | Optional. Ein dritter Zähler, der die tödliche Grenze senkt. Er wird beim Tod gelöscht. |
-| `diesAt` | Die tödliche Grenze: eine ganze Zahl von 1 bis 20 oder ein vom Bogen berechneter Wert, sodass ein Talent sie erhöhen kann. |
-| `down` | Der Zählerstand nach einem niederschlagenden Treffer beziehungsweise einem kritischen Treffer. Jeweils 1 bis 10. |
-| `recovery` | Die unmodifizierte Probe zu Beginn jedes eigenen Zuges: ein Würfel (`count` ist immer 1) mit `sides` von 2 bis 1000, gegen `dc` plus den aktuellen Zählerstand. `dc` ist eine ganze Zahl von 1 bis 100 oder ab Capability API 1.876 ein vom Bogen berechneter Wert, sodass ein Talent ihn senken kann. |
-| `damageWhileDown` | Um wie viel ein Treffer beziehungsweise ein kritischer Treffer den Zähler erhöht, solange der Charakter am Boden liegt. |
-| `condition` | Optional. Der Zustand des niedergestreckten Charakters. |
-| `movesInitiative` | Optional, nur `true`. Ein niedergestreckter Charakter erhält seinen Zug unmittelbar vor dem Zug, in dem er zu Boden ging. |
-| `rescue` | Optional (Capability API 1.876). `pool` nennt einen laufenden Pool, etwa Heldenpunkte, der vollständig verbraucht wird, um den Charakter zu retten, wenn der Zähler ihn töten würde. Es darf nicht der Gesundheitspool sein. |
+So wird aus einem Angriff, einem Zauber oder einer Nutzung aus dem Menü ein Wurf und eine Menge.
 
-`track`, `wounded` und `doomed` müssen drei verschiedene einfache laufende Leisten sein. Eine Wundleiste wird abgelehnt, ebenso eine ausblendbare Leiste oder die Gesundheitsleiste. Jede zählt ab 0; ein anderes `min` oder `default` als 0 wird daher ebenso abgelehnt wie ein `startFrom`. Ein festes `diesAt`, als Zahl oder `const`, muss eine ganze Zahl von 1 bis 20 sein und darf das Maximum von `track` nicht überschreiten. Ein vom Bogen berechnetes `diesAt` wird auf dieses Maximum begrenzt. Gib der Sterbeleiste daher ein Maximum, das mindestens so hoch ist wie die höchste mögliche Grenze von `diesAt`. Sonst kann der Zähler die Grenze nicht abbilden, und ein Charakter an der Grenze sähe genauso aus wie einer knapp davor.
+<a id="what-a-fight-reads-from-mechanics"></a>
 
-Ein vom Bogen berechnetes `recovery.dc` wird bei jeder Probe vom eigenen Bogen des sterbenden Charakters gelesen. Nachkommastellen werden abgeschnitten, und das Ergebnis wird auf 1 bis 100 begrenzt. Liefert der Bogen gar keine Zahl, ist `dc` gleich 1.
+### Was ein Kampf aus `mechanics` liest
 
-Was im Kampf für ein Gruppenmitglied mit Bogen passiert:
+`kind` entscheidet, ob `amount` Schaden oder Heilung bedeutet. Alles mit `reaction` fehlt im Menü, ebenso `utility`, sofern der Eintrag nicht verändert, was der Zug selbst enthalten darf; siehe unten. `attackRoll` würfelt mit dem `toHit` der Liste gegen die Verteidigung des Ziels; `autoHit` überspringt das vollständig. `save` würfelt den eigenen Rettungswurf des Ziels gegen die `saveDifficulty` der Liste. `onSuccess` legt fest, ob bei Erfolg die Hälfte oder nichts übrig bleibt. `targetCount` bestimmt die Zahl der Ziele. Eine Fähigkeit ohne Angriffswurf – etwa eine Fläche mit Rettungswürfen für alle oder etwas, das automatisch trifft – würfelt ihre Würfel EINMAL für alle Ziele. Eine Fähigkeit mit Angriffswurf je Ziel würfelt ihren Schaden bei jedem Treffer neu. `applies` setzt Zustände auf die betroffenen Ziele. Jeder hat eine `duration` von `instant` (ohne eigene Zeitbegrenzung; er bleibt, bis etwas ihn entfernt), `until-save` (braucht daneben `saveEnds`) oder `{ "rounds": n }`. Optional nennt `saveEnds` den Rettungswurf und dessen Wiederholung bei `turn-end` oder `turn-start`. Runden zählen die eigenen Züge des Betroffenen jeweils an deren Ende herunter; `{ "rounds": 1, "at": "turn-start" }` zählt sie jeweils an deren Beginn, und so drückt man „bis zum Beginn deines nächsten Zuges“ aus. `"of": "source"` (Capability API 1.119) zählt stattdessen die Züge dessen, der ihn auferlegt hat, beginnend mit dessen nächstem; so drückt man „bis zum Ende deines nächsten Zuges“ für jemand anderen aus. Das `{ "duration": { "rounds": 1, "of": "source" }, "endsAfter": "attacked" }` von Guiding Bolt gibt dem nächsten Angriffswurf gegen sein Ziel vor dem Ende des nächsten Zuges des Wirkenden Vorteil. Verlässt die Quelle den Kampf, zählen die Runden in den eigenen Zügen des Betroffenen. Das `delays` eines Kampfzustands (Capability API 1.120) kann Aktionen des Betroffenen verzögern. Nutzt er eine Aktion aus einem seiner `catalogs` und bezahlt sie mit seinem `budget`, würfelt die Engine einen Würfel mit `chance.sides` Seiten. Bei `chance.atLeast` oder mehr wird die Aktion verzögert. Zu Beginn des nächsten Zuges des Betroffenen wird sie mit dem Budget dieses Zuges abgeschlossen und normal aufgelöst, einschließlich Reaktionen darauf. Kann er nicht handeln oder hat er nichts von diesem Budget übrig, geht die Aktion verloren. Was sie gekostet hat, bleibt in jedem Fall verbraucht. Slow in 5e ist `"delays": { "catalogs": ["spells"], "budget": "action", "chance": { "sides": 20, "atLeast": 11 } }`. `endsAfter` entfernt den Zustand nach dem ersten `own-attack` (dem nächsten Angriffswurf des Betroffenen), `attacked` (dem nächsten Angriffswurf gegen den Betroffenen) oder `own-save` (dem nächsten Rettungswurf des Betroffenen), auch wenn noch Runden übrig sind; `{ "duration": { "rounds": 1 }, "endsAfter": "own-attack" }` bedeutet also „bei seinem nächsten Angriff vor dem Ende seines nächsten Zuges“. Ein Zustand, der einen Angriff lang hält, gilt für den gesamten Angriff einschließlich seines Schadens. Legt derselbe Treffer eine neue Kopie des Zustands auf, bleibt diese bestehen. Beides braucht Capability API 1.45. `temporary` gewährt temporäre Punkte auf dem Gesundheitspool. Sie addieren sich nie; der größere Puffer bleibt. `scales` erhöht die Menge um die zusätzlichen WÜRFEL, die seine Tabelle für den gelesenen Wert vorgibt. `cost` wird über den eigenen `use`-Befehl des Bogens bezahlt. `budget` ändert, welches Budget der Eintrag verbraucht.
 
-| Zeitpunkt | Ergebnis |
-| --- | --- |
-| Auf 0 gefallen | Der Zähler wird auf `down.normal` gesetzt, nach einem kritischen Treffer oder einem eigenen kritischen Fehlschlag beim Rettungswurf gegen durchgekommenen Schaden auf `down.critical`, jeweils plus Verwundet. Die `condition` wird auferlegt, sofern der Sturz nicht tödlich ist. |
-| Zu Boden gegangen, mit `movesInitiative` | Der eigene Zug rückt unmittelbar vor den Zug, in dem der Charakter zu Boden ging. Die erste Probe ist damit eine Runde entfernt. Niemand verliert oder wiederholt einen Zug. Ist die Initiative eine `resource` oder wird sie `each` Runde gewürfelt, folgt die nächste Runde stattdessen diesen Zahlen; die Probe kann also früher kommen. |
-| Beginn des eigenen Zuges | Die Erholungsprobe. Erreichen der Schwierigkeit ist ein Erfolg, Unterschreiten ein Fehlschlag. Mindestens zehn darüber oder darunter ist kritisch. Die höchste Würfelseite verbessert das Ergebnis um eine Stufe, die niedrigste verschlechtert es um eine. Der Zähler ändert sich um -2, -1, +1 oder +2. |
-| Schaden am Boden | Der Zähler steigt um `damageWhileDown.normal`, nach einem kritischen Treffer oder einem solchen kritischen Fehlschlag um `.critical`. Verwundet wird nicht erneut addiert. |
-| Zähler erreicht durch eine Probe 0 oder jemand stabilisiert den Charakter | Verwundet steigt um 1. Der Charakter bleibt bei 0 Gesundheit, behält die `condition` und legt keine weiteren Proben ab. |
-| Schaden bei stabilem Zustand auf 0 | Das Sterben beginnt wie beim Niederschlagen erneut, einschließlich Verwundet. |
-| Über 0 geheilt | Die `condition` endet, und der Charakter handelt im nächsten eigenen Zug. Bei einem noch sterbenden Charakter wird der Zähler auf 0 gesetzt und Verwundet steigt um 1, außer die Heilung nennt `sparesWounded`. Ein bereits stabiler Charakter erhielt Verwundet beim Erreichen von 0; Heilung lässt den Wert unverändert. |
-| Zähler erreicht `diesAt` minus Verdammt | Der Charakter ist tot. Zuerst wird Verdammt gelöscht, dann wird Sterben als `diesAt` geschrieben, damit der Bogen weiterhin den Tod zeigt. |
-| Zähler würde diese Grenze erreichen, mit `rescue` | Enthält der Pool mindestens 1, wird er vollständig verbraucht und der Charakter lebt: Der Zähler wird 0, Verwundet bleibt unverändert, und der Charakter liegt stabil bei 0 Gesundheit mit der `condition`. Ist der Pool leer, stirbt er. |
-| Verdammt senkt die Grenze auf 0 | Sofort tot. |
-
-Ein paar Einzelheiten:
-
-- **Der Zustand bleibt.** Solange jemand nach dieser Regel bei 0 liegt, entfernt nichts die `condition`: weder Schaden noch eine ablaufende Uhr noch das Kampfende. Sie endet erst durch Heilung über 0. Ein anderer Zustand, der bei Schaden endet, endet weiterhin.
-- **Das Sterben beginnt zuerst.** Alles, was das Niederschlagen danach auslöst, zählt als Schaden am Boden: der Sturz eines Fliegenden oder Schaden durch eine Wirkung, die seine Konzentration zurückgehalten hat.
-- **Was eine Rettung abdeckt.** Sie reagiert auf jeden Anstieg des Zählers bis zur Grenze: Niederschlagen, Schaden am Boden, eine gescheiterte Erholungsprobe oder misslungene erste Hilfe. Sie geschieht automatisch, und das Protokoll nennt den Verbrauch. Senkt Verdammt die Grenze auf den aktuellen Stand, wird nichts verbraucht und der Charakter stirbt. Dasselbe gilt für sofort tödliche Wirkungen; auch bei einem ohnehin sicher tödlichen Schlag wird nichts verbraucht. Nach einer Rettung beginnt ein weiterer Treffer das Sterben erneut, wie bei jedem stabilen Charakter.
-- **Die Probe ist unmodifiziert.** Wirkungen, die Rettungswürfe ändern, beeinflussen sie nicht.
-- **Mit 0 in den Kampf.** Ein Charakter, der mit 0 Gesundheit beginnt, wird vom Bogen gelesen: Ein Sterbezähler über 0 bleibt erhalten, und ein Zähler von 0 gilt nur mit der Stabil-Markierung auf dem Bogen als stabil. Sonst beginnt das Sterben bei `down.normal` plus Verwundet, wie frisch niedergeschlagen. Ein verbliebener Sterbezähler bei Gesundheit über 0 wird zu Kampfbeginn gelöscht, ohne Verwundet zu erhöhen. Ein Gruppenmitglied, das eine Bestiariumskreatur mit Bogen ist, folgt derselben Regel.
-- **Gegner und Verbündete ohne Bogen.** Ein Gegner bei 0 scheidet wie in jedem Kampf aus, ebenso ein Verbündeter, der ohne Bogen aus einem Werteblock kämpft.
-- **Niemand steht mehr.** Der Kampf ist verloren, sobald niemand in der Party mehr steht, auch wenn ein Mitglied noch stirbt. Er läuft nur weiter, solange ein sterbendes Mitglied ein bei 0 wirksames `regenerates` hat, das es zu Beginn seines Zuges wieder aufrichten könnte.
-- **Sofortiger Tod.** Die Stärke eines einzelnen Schlags tötet nach dieser Regel nie von sich aus. Ein Schlag tötet nur, indem er den Zähler an die Grenze bringt. `instantDeath` gehört zu `kind: "saves"` und wird hier nicht gelesen.
-- **Held Ground.** Solange es wirkt, liegen die Niedergestreckten stabil. Endet es im Kampf und bringt sie die Freigabe zu Boden, beginnt sofort das Sterben, ohne Wurf für ihre Schuld (eine Freigabe, die sie nicht zu Boden bringt, tötet sie). Außerhalb eines Kampfes wird die Schuld mit Todesrettungswürfen beglichen. Diese Regel würfelt sie nicht, daher erfährt der Game Master davon und entscheidet, wie bei einem Regelsatz ohne Sterberegel.
-
-Außerhalb eines Kampfes gilt dieselbe Regel für die Bogenbefehle des Game Master, die Schaltfläche **Rast**, benutzte Gegenstände und Gegenstände, die bei Berührung schaden. Schaden bei 0 erhöht Sterben, ebenso jeder Schaden eines Zustands beim Verstreichen von Tagen: Drei Tage mit jeweils Schaden erhöhen den Zähler dreimal, ob gemeinsam oder einzeln vergangen; der Schaden, der auf 0 bringt, beginnt das Sterben. Heilung beendet es und erhöht Verwundet, falls der Charakter noch starb. Ein toter Charakter wird durch einen einfachen Befehl weder geheilt noch durch Rast zurückgeholt. Innerhalb einer Game-Master-Antwort zählt ein Niederschlagen einmal, egal wie es geschrieben ist: Sterben steigt um den größeren Wert aus der von Hand geschriebenen Zahl und der Regel, nie um ihre Summe. Eigene Änderungen des Spielers auf dem Bogen lösen die Regel nicht aus, doch ein Bogen an seiner Grenze zeigt weiterhin den Tod. Gesundheit auf einer Leiste statt in einem Pool wird außerhalb eines Kampfes nicht aufgelöst, wie bei der Rettungswurfvariante.
-
-`rescue` und `sparesWounded` funktionieren auch dort. Schaden wird in der geschriebenen Reihenfolge aufgelöst, sodass ein späterer Schaden den Pool leer vorfindet. Während ein Charakter stirbt, zeigt die Bogenzusammenfassung des Game Master den Zähler mit Grenze und der erforderlichen Zahl der nächsten Erholungsprobe: „Sterben 2 von 4 (Erholungs-DC 12)“. Ein aus anderem Grund nicht mehr rettbarer Charakter, etwa durch eine Stufe mit `defeats`, erhält keine solche Zahl.
-
-Was beim Game Master bleibt:
-
-- Einen Pool ausgeben, um das Sterben vor der tödlichen Grenze zu beenden. `rescue` wirkt nur an der Grenze.
-- Sofortiger Tod durch einen gewaltigen Schlag. Die Regel liest `instantDeath` nicht.
-- Verwundet nach Behandlung oder Rast beenden. Das geschieht außerhalb eines Kampfes.
-- Nichttödliche Angriffe und Regeneration, die Sterben unter der Todesgrenze hält.
-- Erholungsproben für Gegner.
-- Erholungsproben in der Geschichte, die der Game Master durch manuelles Erhöhen oder Senken von Sterben ausführen kann.
-
-Ein Regelsatz mit diesem Schlüssel deklariert Capability API 1.875; eine ältere Engine lehnt ihn ab. Ein vom Bogen gelesenes `recovery.dc`, `rescue`, `sparesWounded` sowie `recoveryDc` und `raisesDying` einer vergleichenden Probe brauchen 1.876.
-
-#### Erste Hilfe und Heilung ohne zusätzliches Verwundet
-
-Erste Hilfe ist eine vergleichende Probe gegen die eigene Erholungszahl des sterbenden Charakters (Capability API 1.876). `recoveryDc` wird zur Zahl addiert, die er gerade bei einer Erholungsprobe erreichen müsste:
+`plus` enthält neben `amount` bis zu drei WEITERE Mengen desselben Treffers. Jede wird getrennt gewürfelt und typisiert, etwa „und 2d6 Feuer“. Ein Bestandteil lautet `{ "dice": "2d6", "flat": 1, "type": "fire" }` und kann einen eigenen `save` tragen: `{ "save": "con_save", "difficulty": 13, "onSuccess": "none" | "half" }`. Diesen würfelt das ZIEL auch dann, wenn die Aktion bereits einen anderen Rettungswurf verlangt hat. Bei Erfolg lässt `none` nichts von diesem Bestandteil übrig und `half` die Hälfte; der Rest des Treffers bleibt in beiden Fällen unberührt. Ohne `difficulty` wird die Zahl des Rettungswurfs der Aktion verwendet, danach die `saveDifficulty` der Liste. Ein kritischer Treffer verdoppelt die Würfel jedes Bestandteils nach derselben Regel wie die der ersten Menge. Ein Bestandteil ohne `type` verwendet die Schadensart des Treffers. Der gesamte Treffer bleibt EINE Konzentrationsprüfung mit dem summierten Schaden und eine Prüfung auf Niedergeschlagenwerden. Ein Bestandteil braucht ein `amount`, zu dem er gehört; `heal` trägt keinen.
 
 ```json
 {
-  "id": "first_aid",
-  "label": "Administer First Aid",
-  "budget": "actions",
-  "actions": 2,
-  "attacker": { "checks": ["medicine"] },
-  "targets": "ally",
-  "targetDying": true,
-  "recoveryDc": 5,
-  "onWin": { "stabilizes": true },
-  "onCriticalLoss": { "raisesDying": 1 }
+  "kind": "attack",
+  "attackRoll": true,
+  "amount": { "dice": "1d8" },
+  "damageType": "piercing",
+  "plus": [{ "dice": "2d6", "type": "fire" }]
 }
 ```
 
-Bei Sterben 2 und einem `dc` von 10 ist das eine Probe gegen 17. Ein Erfolg stabilisiert den Charakter, und Verwundet steigt wie üblich um 1. Ein kritischer Fehlschlag erhöht Sterben um 1 und kann ihn töten oder ein `rescue` auslösen.
+Drei Schlüssel beschreiben die Wirkung eines Eintrags auf das Aktionsbudget des Zuges. Ein `utility`-Eintrag mit mindestens einem davon wird angeboten statt verworfen:
 
-- **`recoveryDc`** ist eine Zahl von 0 bis 100. Es braucht `"targetDying": true` und eine Sterberegel mit `kind: "value"` und ersetzt `defender`, `difficulty` und `defenderDc`. Der Kampf bietet die Probe nur gegen jemanden an, der stirbt und noch nicht stabil ist.
-- **`onCriticalLoss.raisesDying`** ist eine ganze Zahl von 1 bis 10. Es braucht dieselben beiden Voraussetzungen und einen Kampf mit vier Ergebnissen (`attackRoll.outcomes` auf `"resolution"`), wie alles in `onCriticalLoss`. Es darf allein oder neben `appliesToActor` stehen.
-- **Ein benötigtes Werkzeug.** Ein getragener Gegenstand kann einen Zustand auf seinem Träger halten (`worn.keepsOn`), und `actorHolds` der vergleichenden Probe kann diesen Zustand verlangen. So wird erste Hilfe nur jemandem angeboten, der die Werkzeuge zur Hand hat.
+- `free`: Der Eintrag kostet überhaupt kein Budget. Die unter `cost` genannten Ressourcen werden trotzdem bezahlt. Gleichzeitig darf kein `budget` angegeben sein.
+- `gives`: Bis zu vier Angaben wie `[{ "budget": "action", "count": 1 }]`. Die Nutzung erhöht diese Budgets sofort. Der neue Bestand ist auf das normale Zugbudget plus Zugabe begrenzt, damit sich nichts für spätere Züge ansparen lässt.
+- `standard`: `{ "actions": ["dash", "disengage", "hide"], "budget": "bonus" }`. Der Besitzer darf diese Standardaktionen mit DIESEM Budget bezahlen. Sie werden neben den gewöhnlichen Aktionen als `standard:<id>@<budget>` angeboten. Besteht der Eintrag nur aus dieser Erlaubnis, bleibt er selbst dem Menü fern, denn eine Erlaubnis ist keine auswählbare Aktion.
 
-Eine Heilung, die Sterben ohne Erhöhung von Verwundet beendet, nennt `"sparesWounded": true` am Katalogeintrag oder der Gegenstandsnutzung. Es wird bei allem außer `heal` abgelehnt, ebenso bei einem Regelsatz, dessen Sterberegel kein `wounded` hat.
+Zwei weitere Schlüssel legen die Kosten eines Angriffs oder einer Nutzung fest (Capability API 1.856). Sie stehen an jedem Eintrag, der aus dem Menü gewählt wird, und am `use` eines Gegenstands:
+
+- `actions`: eine ganze Zahl von 1 bis 10, wie viel seines Budgets eine Nutzung verbraucht. Ohne Angabe eins. Der ganze Preis kommt aus einem Budget: dem eigenen des Eintrags (seinem `budget` oder dem seiner Liste) oder einem, das die `grants` eines Zustands dafür anbieten. Zusätzliche Aktionen, die ein Zustand zum eigenen Budget des Eintrags hinzufügt, zählen zum Preis. Ein gewährtes Budget ist getrennt und wird nie zum eigenen des Eintrags addiert, zwei auf dem einen und eins auf dem anderen bezahlen also keine Nutzung, die drei kostet. Eine Nutzung wird nur angeboten, solange ein Budget den ganzen Preis hält. Sie darf nicht neben `free` stehen, nicht an einem Eintrag, der nur eine `standard`- oder `hiding`-Erlaubnis gibt, weil niemand einen solchen Eintrag nutzt, und nicht neben einem `rescue`, das kein `budget` nennt, weil kein Budget dafür aufkommen würde. Die eigene Zahl des Eintrags kommt vor der `actions`-Spalte der Liste.
+- `lighter: true`: Ein Angriff mit diesem Eintrag verwendet die `lighter`-Stufen von `combat.attackRoll.multipleAttack` statt der üblichen. Ohne diese Stufen wird der Schlüssel abgelehnt. Das `attack` eines Gegenstands nimmt denselben Schlüssel an.
+
+Siehe [Spätere Angriffe und Aktionen mit höheren Kosten](#later-attacks-and-actions-that-cost-more).
+
+Ein Eintrag mit dem neuen `kind: "rider"` ist PASSIV: Niemand wählt ihn aus, er steht nie im Menü und fügt dem ersten passenden Treffer eines Zeitraums automatisch einen weiteren Schadensbestandteil hinzu. Er trägt `rider` und keine anderen aktiv auszuführenden Angaben:
+
+```json
+{
+  "kind": "rider",
+  "rider": {
+    "on": "hit",
+    "sources": ["attacks"],
+    "requires": { "column": "finesse" },
+    "when": ["advantage", "ally-adjacent-no-disadvantage"],
+    "oncePer": "turn",
+    "amount": { "dice": "1d6" }
+  },
+  "scales": {
+    "from": { "field": "level" },
+    "table": [
+      [1, 0],
+      [3, 1]
+    ]
+  }
+}
+```
+
+`sources` nennt die Angriffslisten, auf die der Zusatzeffekt wirkt, und `requires` eine als wahr gewertete Spalte ihrer Zeilen. So kann ein Zusatzeffekt seine Einschränkung auf bestimmte Waffen beschreiben, ohne dass die Engine wissen muss, was eine Waffe ist. Fehlen beide Angaben, gilt der Zusatzeffekt für jeden Treffer seines Besitzers. Eine aus der Tasche gehaltene Waffe ist keine Zeile; `weapons` (Capability API 1.70) nennt daher zusätzlich die Gegenstands-Tags, bei denen der Effekt auslöst: `"weapons": { "tags": ["finesse", "ranged"] }` löst bei einem Treffer mit einer gehaltenen Waffe aus, die eines dieser Tags trägt, einschließlich ihres Schlags mit der Nebenhand. Wer nur `weapons` nennt, löst bei keiner Zeile aus, und wer nur Zeilen nennt, bei keiner gehaltenen Waffe. Bei `when` reicht EINE Bedingung: `advantage` ist der letztlich angewendete Vorteil des Angriffswurfs. `ally-adjacent` ist ein aufrecht stehender, handlungsfähiger Verbündeter des Angreifers, auf einem Brett höchstens eine Zelle vom Ziel entfernt und ohne Brett an beliebiger Position. `ally-adjacent-no-disadvantage` (Capability API 1.126) verlangt außerdem, dass der endgültige Wurf nach dem Aufheben von Vorteil und Nachteil nicht mit Nachteil erfolgt; das obige Beispiel verwendet es für Sneak Attack. `oncePer` ist `turn` (frisch zu Beginn jedes Zuges, damit auch ein Angriff während eines fremden Zuges einen Zusatzeffekt tragen kann) oder `round`. `amount` wächst mit den eigenen `scales` des Eintrags. `type` ist die Schadensart und verwendet standardmäßig die des Treffers.
+
+<a id="how-rolls-are-resolved"></a>
+
+## Wie Würfe aufgelöst werden
+
+Diese Abschnitte erklären, wie ein Wurf anhand von Erfolgsgraden, gezählten Erfolgen oder Symbolen ausgewertet wird.
+
+<a id="four-degrees-of-success"></a>
 
 ### Vier Erfolgsgrade
 
-Manche Systeme lesen einen Angriff oder Rettungswurf als eines von vier Ergebnissen: kritischer Erfolg, Erfolg, Misserfolg oder kritischer Misserfolg. Setze `attackRoll.outcomes` auf `"resolution"`, damit der Kampf die in `resolution.outcomes` deklarierten Stufen statt eines einfachen Treffers oder Fehlschlags liest. Die Stufen allein zu deklarieren reicht nicht: Ohne den Schalter würfelt und vergleicht ein Kampf wie bisher. Dafür ist Capability API 1.855 nötig.
+Manche Systeme lesen einen Angriff oder einen Rettungswurf als eines von vier Ergebnissen: einen kritischen Erfolg, einen Erfolg, einen Fehlschlag oder einen kritischen Fehlschlag. Setz `attackRoll.outcomes` auf `"resolution"`, und der Kampf liest die Bereiche, die du in `resolution.outcomes` deklariert hast, statt eines bloßen Treffers oder Fehlschlags. Die Bereiche zu deklarieren reicht allein nicht: Ohne diesen Schalter würfelt und vergleicht ein Kampf wie bisher. Es braucht Capability API 1.855.
 
-Der Schalter hat fünf Voraussetzungen. Fehlen sie, wird der Regelsatz abgelehnt:
+Der Schalter hat fünf Voraussetzungen, ohne die der Regelsatz abgelehnt wird:
 
 - `resolution.kind` ist `"dice-sum"`, denn nur ein addierter Wurf hat einen Abstand zur Verteidigung oder Schwierigkeit.
 - `resolution.outcomes` ist deklariert und wird mit `by: "margin"` gelesen, also danach, wie weit der Wurf über der Verteidigung oder Schwierigkeit liegt.
@@ -457,15 +473,15 @@ Jede Stufe wird anhand ihrer Flags gelesen, nicht anhand ihres Namens:
 | Misserfolg | ein Fehlschlag | der volle Schaden |
 | Kritisch und Misserfolg | ein Fehlschlag | das Doppelte |
 
-Ein Kampf mit Rettungswurf verwendet denselben Würfel wie der Angriff (`attackRoll.dice`), deshalb gelten dieselben Stufen auch für Rettungswürfe. Das Ergebnis eines Rettungswurfs folgt seiner Stufe. Jede Regel, die nach einem gelungenen Rettungswurf fragt, erhält daher die Antwort der Stufe. Eine Legendary Resistance macht aus einem Misserfolg einen gewöhnlichen Erfolg; ein einfacher Rettungswurf nimmt damit die Hälfte des Schadens. Evasion nimmt bei jedem Erfolg keinen und bei jedem Misserfolg den halben Schaden. `failedBy` eines Rettungswurfs liest weiterhin den Zahlenabstand, nicht die Stufe. Eine natürliche 20, die einen Misserfolg auf eine Erfolgsstufe hebt, ändert daher nichts daran, wie weit der Wurf zu niedrig lag. Schadensmodifikatoren durch Zustände greifen nach dem grundlegenden Anteil, wie nach `half`.
+Ein Kampf mit einem Rettungswurf verwendet denselben Würfel wie der Angriff (`attackRoll.dice`), sodass dieselben Bereiche auch die Rettungswürfe lesen. Das Ergebnis eines Rettungswurfs folgt seinem Bereich, sodass jede Regel, die fragt, ob ein Rettungswurf gelungen ist, die Antwort des Bereichs sieht. Eine Legendary Resistance verwandelt einen Fehlschlag in einen gewöhnlichen Erfolg, sodass bei einem einfachen Rettungswurf die Hälfte des Schadens bleibt. Evasion lässt bei jedem Erfolg nichts durch und bei jedem Fehlschlag die Hälfte. Das `failedBy` eines Rettungswurfs liest weiterhin den numerischen Abstand, nicht den Bereich, sodass eine natürliche 20, die einen Fehlschlag in einen Erfolgsbereich hebt, nichts daran ändert, wie weit der Wurf darunterlag. Schadensmodifikatoren aus Zuständen greifen erst nach dem Anteil, den ein einfacher Rettungswurf übrig lässt, so wie sie nach `half` greifen.
 
 `onSuccess: "basic"` ist der neue Wert für einen Rettungswurf. Er steht neben `none`, `half` und `negates` im `save` einer Aktion oder eines Eintrags und neben `none` und `half` im eigenen Rettungswurf einer `plus`-Klausel. Er wird abgelehnt, wenn `attackRoll.outcomes` nicht `"resolution"` ist.
 
-`critical: "double-total"` verursacht das Doppelte des gewürfelten Schlags, Würfel und fester Anteil zusammen, sowohl für den ersten Betrag als auch für jede `plus`-Klausel. Es verdoppelt die skalierte Summe, während `double-dice` nur die Würfel erneut wirft und den festen Anteil unverändert lässt. Die eigenen Schadensmodifikatoren des Angreifers werden mitverdoppelt, positive wie negative, die Schadensreduktionen des Ziels dagegen nicht. Eine Klausel, die nur bei einem kritischen Treffer gilt, wird nicht erneut verdoppelt. Das funktioniert mit und ohne den Schalter.
+`critical: "double-total"` verursacht doppelt so viel, wie der Schlag gewürfelt hat, Würfel und fester Anteil zusammen, für die erste Menge und jeden `plus`-Bestandteil. Es verdoppelt die skalierte Gesamtsumme, während `double-dice` nur die Würfel erneut würfelt und den festen Teil unangetastet lässt. Die eigenen Schadensmodifikatoren des Angreifers werden mitverdoppelt, positive wie negative, die Schadensminderungen des Ziels jedoch nicht. Ein Bestandteil, den es nur bei einem kritischen Treffer gibt, wird nicht noch einmal verdoppelt. Es funktioniert mit und ohne die Einstellung `outcomes`.
 
-Ein Angriffsereignis nennt die Stufe, in der das Ergebnis schließlich liegt. Das Kampfprotokoll gibt diese Stufe statt „Treffer“, „Fehlschlag“ oder „kritisch“ aus. Ändert ein Effekt das Ergebnis nach dem Wurf, etwa wenn Adamantine einen kritischen Treffer in einen Treffer verwandelt, nennt das Ereignis die Stufe des Regelsatzes für das neue Ergebnis, oder keine Stufe, wenn keine passt. Das `outcome` des Ereignisses bleibt `hit`, `miss` oder `critical`.
+Ein Angriffsereignis nennt den Bereich des endgültigen Ergebnisses, und das Kampfprotokoll gibt diesen Bereich statt „hit“, „miss“ oder „critical“ aus. Wenn ein Effekt das Ergebnis nach dem Wurf ändert, etwa wenn Adamantine einen kritischen Treffer in einen Treffer verwandelt, nennt das Ereignis den Bereich des Regelsatzes für das neue Ergebnis oder keinen Bereich, wenn keiner darauf passt. Das `outcome` des Ereignisses ist weiterhin `hit`, `miss` oder `critical`.
 
-Ein Rettungswurfereignis nennt die Stufe, in der sein Wurf gelandet ist. Macht eine Legendary Resistance aus einem misslungenen Rettungswurf einen Erfolg, behält das Rettungswurfereignis seine gewürfelte Stufe. Im Protokoll folgt darauf eine Zeile für Legendary Resistance.
+Ein Rettungswurfereignis nennt den Bereich, in dem sein Wurf gelandet ist. Wenn eine Legendary Resistance einen misslungenen Rettungswurf in einen Erfolg verwandelt, behält das Rettungswurfereignis seinen gewürfelten Bereich, und im Protokoll folgt ihm eine Legendary-Resistance-Zeile.
 
 Vergleichende Proben lesen dieselben Stufen. Eine Probe mit `defenderDc`, `onCriticalWin` oder `onCriticalLoss` liest anhand dieser Stufen ihren Abstand zu diesem Wert: Ein kritischer Erfolg kann mehr bewirken als ein Erfolg, und ein kritischer Fehlschlag kann dem Handelnden einen Zustand auferlegen. Siehe [Gegen den eigenen DC des Ziels würfeln](#rolled-against-the-targets-own-dc).
 
@@ -499,16 +515,18 @@ Das sind die Erfolgsgrade der 2e-Remaster-Regeln, bei denen eine natürliche 20 
 
 Ein Rettungswurf mit `{ "save": "reflex", "difficulty": 20, "onSuccess": "basic" }` nimmt dann bei einem kritischen Erfolg keinen Schaden, bei einem Erfolg die Hälfte, bei einem Misserfolg den vollen und bei einem kritischen Misserfolg den doppelten Schaden. Was eine Stufe auf das Ziel anwendet, etwa einen Zustand mit einem Wert bei Misserfolg und einem höheren bei kritischem Misserfolg, wird mit `on` geschrieben (siehe [Zustände mit einem Wert](#conditions-with-a-value)).
 
+<a id="a-fight-thrown-in-pools-dice-pool"></a>
+
 ### Ein Kampf mit Würfelpools: `dice-pool`
 
-Ein `dice-pool`-Regelsatz zählt Erfolge, statt Würfel zu addieren, und seine Kämpfe können das auch. `"kind": "dice-pool"` setzt voraus, dass `resolution.kind` den Wert `"dice-pool"` hat, und liest den Bogen so, wie es deine Pool-Proben bereits tun: **Jede Zahl, die ein Wurf addiert, ist eine Anzahl Würfel, und jede Zahl, die er erreichen muss, ist eine Anzahl Erfolge.** Umbenannt wird also nichts:
+Ein `dice-pool`-Regelsatz zählt Erfolge, statt Würfel zu addieren, und seine Kämpfe können das auch. `"kind": "dice-pool"` setzt voraus, dass `resolution.kind` den Wert `"dice-pool"` hat, und liest den Bogen so, wie es deine Pool-Proben bereits tun: **Jede Zahl, die ein Wurf addiert, ist eine Anzahl Würfel, und jede Zahl, die er erreichen muss, ist eine Anzahl Erfolge.** Du verwendest dieselben Schlüssel wie in anderen Kämpfen:
 
 - Ein Trefferwert (der einer Angriffszeile, das `toHit` einer Fähigkeitsliste, der einer Kreaturenaktion) ist der Pool, den ein Angriff wirft. Der Würfel, der Zielwert, den ein Würfel erreichen muss, und die Augenzahlen, bei denen verdoppelt, explodiert, gestrichen und gepatzt wird, stammen aus deiner `resolution`. Die Wundleiste, die dein `resolution.penaltyFrom` nennt, zieht ihren Abzug vom Pool ab, wie bei einer Probe.
 - `defense` ist die Zahl der Erfolge, die ein Angriff braucht, und nie weniger als einer. Der Modifikator eines Zustands für `defense` und Deckung (`cover.bonus` oder `cover.threeQuarters`) addieren sich dazu.
-- Jeder Erfolg über die benötigten hinaus fügt einen Schadenswürfel hinzu. Ein Patzer verfehlt, egal was er gezählt hat. Kritische Treffer gibt es nicht: Ein starker Treffer ist seine zusätzlichen Würfel wert.
+- Jeder Erfolg über die benötigte Anzahl hinaus fügt einen Schadenswürfel hinzu. Ein Patzer verfehlt immer. Kritische Treffer gibt es nicht. Ein starker Treffer erhält stattdessen zusätzliche Schadenswürfel.
 - Die Zahl eines Rettungswurfs ist sein Pool und seine Schwierigkeit die Zahl der nötigen Erfolge. Eine vergleichende Probe wirft die Probe jeder Seite als Pool, und die Seite mit mehr Erfolgen gewinnt.
 - Der Modifikator eines Zustands für Angriffe, Rettungswürfe oder Proben besteht aus hinzugefügten oder abgezogenen Würfeln; er ist also eine `flat`-Zahl, und ein gewürfelter Modifikator (`dice`) wird abgelehnt.
-- Schaden sind Würfel deines Würfeltyps: Das `dice` einer Menge (einer Kreatur, eines Eintrags) gibt an, wie viele, und muss von deinem Würfeltyp sein, und ihr `flat`-Teil sind automatische Erfolge, die nie geworfen werden. Bei der Schadenswürfelspalte einer Angriffszeile wird die Anzahl gelesen, `damage.ability` addiert den Wert dieses Attributs als Würfel, und `damage.bonus` addiert automatische Erfolge. `perCostStep` und `scales` fügen wie bisher Würfel hinzu. Heilung und temporäre Punkte sind Mengen und werden wie bisher addiert.
+- Schaden wird mit dem Würfeltyp deines Regelsatzes gewürfelt. Das `dice` einer Menge (einer Kreatur oder eines Eintrags) legt die Anzahl der Würfel fest und muss deinen Würfeltyp verwenden. Ihr `flat`-Teil zählt als automatische Erfolge und wird nicht gewürfelt. Bei der Schadenswürfelspalte einer Angriffszeile wird die Anzahl gelesen, `damage.ability` addiert den Wert dieses Attributs als Würfel, und `damage.bonus` addiert automatische Erfolge. `perCostStep` und `scales` fügen wie bisher Würfel hinzu. Heilung und temporäre Punkte sind Mengen und werden wie bisher addiert.
 - Initiative ist eine Summe (`initiative.dice` und `modifier`) oder ein Pool, wenn du einen verlangst (`initiative.pool`, siehe unten), und eine Sterberegel behält ihre eigenen Würfel.
 
 Was ein Pool-Kampf darüber hinaus würfelt, steht in seinem `pool`-Block:
@@ -521,16 +539,91 @@ Was ein Pool-Kampf darüber hinaus würfelt, steht in seinem `pool`-Block:
 }
 ```
 
-- `advantage`: ob ein Wurf, der sich in eine Richtung neigt, zweimal geworfen wird und der mit mehr Erfolgen zählt (ein Patzer zählt weniger als jeder Wurf ohne Patzer). Ohne diese Angabe wirft ein Kampf einmal, egal was ein Zustand sagt.
+- `advantage`: ob ein Wurf mit Vorteil oder Nachteil zweimal gewürfelt wird. Bei Vorteil zählt der Wurf mit mehr Erfolgen (ein Patzer zählt weniger als jeder Wurf ohne Patzer). Ohne diesen Schlüssel würfelt ein Kampf nur einmal, selbst wenn ein Zustand Vorteil gewährt.
 - `damageTarget`: der Zielwert je Würfel, gegen den Schadens- und Schadensminderungswürfel geworfen werden. Ohne Angabe der Standardzielwert deiner Auflösung. Diese Würfel zählen jede Augenzahl ab diesem Wert einmal und sonst nichts: Bei ihnen wird nichts verdoppelt, nichts explodiert, nichts gestrichen und nichts gepatzt.
-- `soak`: was ein Ziel vom Schaden eines Treffers abzieht, nach Schadensart. `all` ist ein Wertverweis für jede Art und `byKind` einer pro Art deiner Gesundheitsleiste, der für seine Art Vorrang vor `all` hat; eine Art, die von keinem der beiden erfasst wird, wird nicht absorbiert. Mit `"roll": true` wirft das Ziel so viele Würfel gegen den Schadenszielwert, und jeder Erfolg zieht einen Punkt ab. Mit `"roll": false` wird die Zahl von den Schadenswürfeln abgezogen, bevor sie geworfen werden; sie berührt also nie automatische Erfolge, die eine geworfene Schadensminderung wie jeden anderen Erfolg abzieht. Nichts sinkt unter null, und für einen Schlag, der nichts gezählt hat, wird keine Schadensminderung geworfen. Eine Kreatur gibt ihre eigenen Zahlen als `soak: { "all": 1, "byKind": { "knock": 3 } }` an; dafür muss das `soak` des Blocks festlegen, wie Schadensminderung genommen wird. Resistenz, Verwundbarkeit, Immunität und `resist-all` gelten nach der Schadensminderung für den Rest.
+- `soak`: was ein Ziel vom Schaden eines Treffers abzieht, nach Schadensart. `all` ist ein Wertverweis für jede Art und `byKind` einer pro Art deiner Gesundheitsleiste, der für seine Art Vorrang vor `all` hat; eine Art, die von keinem der beiden erfasst wird, wird nicht absorbiert. Mit `"roll": true` wirft das Ziel so viele Würfel gegen den Schadenszielwert, und jeder Erfolg zieht einen Punkt ab. Mit `"roll": false` wird die Zahl von den Schadenswürfeln abgezogen, bevor sie geworfen werden; sie berührt also nie automatische Erfolge, die eine geworfene Schadensminderung wie jeden anderen Erfolg abzieht. Der Schaden sinkt nie unter 0. Gegen einen Treffer, der keinen Schaden verursacht hat, würfelt das Ziel keine Schadensminderung. Eine Kreatur gibt ihre eigenen Zahlen als `soak: { "all": 1, "byKind": { "knock": 3 } }` an; dafür muss das `soak` des Blocks festlegen, wie Schadensminderung genommen wird. Resistenz, Verwundbarkeit, Immunität und `resist-all` gelten nach der Schadensminderung für den Rest.
 - `hardness`: ein Wertverweis für die Härte eines Kämpfers, wo Initiative eine Zahl ist, die Angriffe verschieben. Siehe [Rüstung und getragene Wirkungen im Kampf](ruleset-items.md#armor-and-worn-effects-in-a-fight).
 
-Der Schaden für jedes Ziel wird für dieses Ziel geworfen, denn was ein Treffer über die nötigen Erfolge hinaus verdient hat und was das Ziel absorbiert, gehört zu ihm. Der zweite Bestandteil eines Schlags und ein Zusatzeffekt sind jeweils ein eigener Schadenspool ihrer eigenen Art, ohne zusätzliche Würfel aus dem Treffer. Das Menü sagt einen Pool exakt voraus: die Chance, die nötigen Erfolge zu erreichen, und was die Schadenswürfel nach der Schadensminderung des ersten Ziels wert sind.
+Die Engine würfelt den Schaden für jedes Ziel getrennt, weil jedes Ziel seine eigenen zusätzlichen Erfolge und seine eigene Schadensminderung hat. Der zweite Bestandteil eines Schlags und ein Zusatzeffekt sind jeweils ein eigener Schadenspool ihrer eigenen Art, ohne zusätzliche Würfel aus dem Treffer. Das Menü sagt einen Pool exakt voraus: die Chance, die nötigen Erfolge zu erreichen, und den erwarteten Schaden nach der Schadensminderung des ersten Ziels.
 
 Gravewatch ist so geschrieben: Seine Wächter werfen einen Grundwert und eine Tätigkeit, absorbieren Knock-Schaden mit Sinew und Tear-Schaden überhaupt nicht, dürfen pro Zug einen Punkt Resolve ausgeben und würfeln die Initiative jede Runde neu.
 
 **Ansagen in umgekehrter Reihenfolge ist nicht umgesetzt.** Manche Systeme lassen alle ihre Aktion ansagen, bevor jemand handelt, die Langsamsten zuerst. In einem Kampf, in dem jeder Kämpfer eine Aktion wählt, sobald er an der Reihe ist, ändert eine vorherige Ansage nichts, was eine Regel liest; ein Schlüssel hätte also nichts auszudrücken.
+
+#### Mindestschadenswürfel
+
+Ein Pool-Kampf kann selbst gegen starke Schadensminderung eine Mindestanzahl an Schadenswürfeln garantieren, wie **Overwhelming** in Exalted:
+
+```json
+"damage": { "minimum": { "derived": "overwhelming" } }
+```
+
+Das ist `combat.damage.minimum`, ein Wertverweis, der vom aktuellen Bogen des **Angreifers** gelesen wird. Nachdem statische Schadensminderung Würfel vom ersten Schadenspool eines Treffers abgezogen hat, wird der Pool auf mindestens diese Zahl angehoben. Es sind ganze Würfel, abgerundet und zwischen null und `resolution.pool.max` begrenzt, keine automatischen Erfolge: Jeder verbleibende Würfel kann scheitern. Gewürfelte Schadensminderung zieht nach dem Schadenswurf weiterhin Erfolge ab; sie verkleinert keinen Würfelpool, das Minimum schützt Erfolge also nicht vor ihr. Resistenz und Immunität gelten weiterhin. Schläge im ausgebenden Stil ignorieren das Minimum, so wie sie Waffenschaden und Schadensminderung ignorieren; Schläge im nehmenden Stil verwenden es.
+
+Eine Waffe kann das gemeinsame Minimum mit `item.attack.damage.minimum` überschreiben. Es nimmt dieselben Wertverweise auf ihren Träger an oder `{ "stat": "overwhelming" }` für einen der eigenen Zahlenwerte des Gegenstands. Auch eine deklarierte Null überschreibt das gemeinsame Minimum. Das unterscheidet sich vom bestehenden `floor` einer Waffe, das eine Schadensmenge nach der Schadensminderung garantiert. Zusätzliche Schadensbestandteile und Zusatzeffekte erhalten kein weiteres Minimum. Der Kampfdatensatz und das Protokoll zeigen das aufgelöste Minimum neben den Würfeln. Sowohl der Kampfschlüssel als auch der Waffenschlüssel brauchen in einem Paket **Capability API 1.146**, auch für Waffen in externen Katalogdateien.
+
+#### Ein Treffer, der benommen macht
+
+```json
+"daze": {
+  "over": { "abilityScore": "stamina" },
+  "measure": "damage",
+  "condition": "dazed",
+  "text": "The blow leaves them reeling until their next turn passes."
+}
+```
+
+`combat.daze` ist für Pool-Kämpfe gedacht. `over` liest den aktuellen Bogen des **Ziels** unmittelbar vor dem Treffer. Ein einzelner Treffer muss nach Schadensminderung, Rettungswürfen und Resistenz **echt mehr** Schaden verursachen als diese Zahl. Seine Schadensbestandteile zählen zusammen; getrennte Treffer summieren sich nie zu einer Benommenheit. Auf einer Leiste, die pro Schlag markiert, zählt ein schadender Treffer als eine Stufe. Ein Schlag, der Initiative statt Gesundheit nimmt, kann nicht benommen machen. `measure` ist derzeit nur `"damage"`.
+
+Das Ziel setzt genau seinen nächsten Zug aus. Weitere benommen machende Treffer vor diesem Zug lassen nicht noch mehr Züge aussetzen. Auch im ausgesetzten Zug werden die verbleibenden Runden von Zuständen heruntergezählt und die übrigen Änderungen am Zugende durchgeführt, einschließlich Rundenwechseln und neuer Initiativewürfe. Speichern und Neuladen des Kampfes bewahrt das anstehende Aussetzen. `condition` nennt, wenn angegeben, einen deklarierten Bogenzustand. Der Kampf markiert ihn, bis der ausgesetzte Zug vorbei ist oder der Kampf endet. Ein bereits vorhandener Zustand bleibt bestehen; Zustandsimmunität verhindert die Markierung, aber nicht das Aussetzen. `text` ist optionaler Erzähltext, keine weitere Wirkung. Das Protokoll und der Kampfkontext des Game Master halten den Treffer und das Aussetzen fest. Der Schlüssel braucht **Capability API 1.147**.
+
+#### Das Ziel bestimmt die Wundart
+
+Ergänze `remap` in der bestehenden Zuordnung `combat.damageKinds`; behalte ihr `default`, `byType` und `marks`:
+
+```json
+"damageKinds": {
+  "default": "bashing",
+  "byType": { "bullet": "lethal", "fire": "aggravated" },
+  "marks": "per-point",
+  "remap": [
+    { "when": { "field": "vampire" }, "from": "lethal", "to": "bashing", "tags": ["firearm"] }
+  ]
+}
+```
+
+Ein Pool-Kampf bestimmt zuerst mit seiner gewöhnlichen Zuordnung die Art des Angriffs und liest dann das `when` jeder Umordnung am **Ziel**. Eine Zahl ungleich null schaltet die Regel ein. `from` und `to` müssen beide Arten der Gesundheitswundleiste sein. Die erste passende Regel gewinnt; Umordnungen werden nicht verkettet. Höchstens 12 dürfen angegeben werden. Mit `tags` muss mindestens eines zum Angriff passen: Eine Waffe trägt bereits `item.tags`, und Katalogmechaniken und Kreaturenschaden tragen bereits `qualities`. Diese Namen stammen aus `items.tags`. Ohne `tags` kann jeder Angriff dieser Art passen. Ein neues Feld für Angriffs-Tags ist nicht nötig.
+
+Die sich ergebende Art bestimmt sowohl die **Schadensminderung** als auch die Wundmarkierungen. So kann der tödliche Treffer einer Schusswaffe gegen einen Vampir zu Schlagschaden werden und die Schadensminderung für Schlagschaden verwenden; dieselbe Schusswaffe gegen jemand anderen oder eine Klinge gegen diesen Vampir behält ihre gewöhnliche Art. Der ursprüngliche _Schadenstyp_ des Angriffs bleibt für Resistenz und Immunität unverändert. Jeder Schadensbestandteil verwendet seine eigene Art und die Tags des Angriffs. Der Kampfdatensatz und das Protokoll zeigen die ursprüngliche und die umgeordnete Art, und die Schadensvorhersage liest dieselbe Regel. Eine einfache Kreatur ohne Bogen kann einen konstanten Verweis erfüllen, aber keine Bogenwerte für diese Regeln liefern; gib ihr dafür einen Kreaturenbogen. Nur der neue Schlüssel `remap` braucht **Capability API 1.148**; ältere Zuordnungen von Schadensarten behalten ihre bisherige Kompatibilität.
+
+#### Initiative, die Angriffe verschieben
+
+Manche Pool-Systeme führen die Initiative den ganzen Kampf über als Zahl und lassen Angriffe sie verschieben: Eine Angriffsart nimmt sie dem Ziel weg, eine andere gibt die eigene des Angreifers als Schaden aus, und ein Kämpfer, dessen Initiative auf einen festgelegten Wert fällt, bricht zusammen. Ein `dice-pool`-Kampf kann das ausdrücken (Capability API 1.48):
+
+```json
+"initiative": {
+  "pool": { "abilityMod": "nerve" },
+  "plus": 3,
+  "resource": {
+    "base": 3,
+    "styles": [
+      { "id": "press", "label": "Press", "takes": { "gain": 1 } },
+      { "id": "telling", "label": "Telling blow", "spends": { "onMiss": [[0, 1], [6, 2], [11, 3]] } }
+    ],
+    "crash": { "at": 0, "condition": "reeling", "bonus": 5, "recoverAfter": 3 }
+  }
+}
+```
+
+- **Die Eröffnung.** Jeder wirft zu Kampfbeginn `pool` Würfel, und die Erfolge plus `plus` sind seine Zahl. `resource` braucht daher `pool`: Ein summierter Initiativewurf legt nur die Zugreihenfolge fest. Das `initiativeModifier` einer Kreatur ist ihr Pool, weil jede Zahl, die ein Pool-Kampf addiert, aus Würfeln besteht. Die Zahl bleibt erhalten: Sie wird nie neu geworfen (`each` wird neben `resource` abgelehnt), und zu Beginn jeder Runde wird die Reihenfolge nach den aktuellen Zahlen sortiert.
+- **Stile.** Jeder Angriff (eine Angriffszeile, eine Fähigkeit oder ein Katalogeintrag, der zum Treffen würfelt und Schaden verursacht, eine Kreaturenaktion, die das tut, und eine aus anderen Aktionen zusammengesetzte Aktion) wird einmal pro Stil angeboten, und ein Spieler wählt den Stil vor dem Ziel. Bis zu vier Stile; jeder nimmt oder gibt aus, und mindestens einer nimmt. Eine Wahl ohne Stil erfolgt im ersten; eine Wahl in einem Stil, in dem der Angriff nicht angeboten wird, wird abgelehnt. Ein Angriff behält den Stil, in dem er ausgeführt wurde, bis er vorbei ist, auch wenn eine Antwort die Zahl seines Urhebers ändert, bevor er trifft.
+- **Ein nehmender Stil.** Bei einem Treffer wird der Schaden wie üblich geworfen (die zusätzlichen Würfel aus dem Treffer, die Würfel der Waffe, Schadensminderung nach Art, automatische Erfolge), und der Schaden wird von der Initiativezahl des Ziels statt von seiner Gesundheit abgezogen. Der Angreifer gewinnt diese Menge plus `gain`.
+- **Ein ausgebender Stil.** Wird nur angeboten, solange die Zahl des Angreifers über der Zusammenbruchsgrenze liegt (0 ohne `crash`), und nie für eine aus anderen Aktionen zusammengesetzte Aktion, weil die Zahl für einen einzelnen Schlag ausgegeben wird. Bei einem Treffer entspricht die Anzahl der Schadenswürfel der Zahl des Angreifers zum Zeitpunkt des Angriffs. Sie werden gegen den Schadenszielwert gewürfelt. Sonst zählt nichts: keine Waffenwürfel, keine zusätzlichen Würfel aus dem Treffer, keine automatischen Erfolge und keine Schadensminderung. Der Treffer markiert Gesundheit mit der eigenen Schadensart des Angriffs. Hat der Angriff mindestens ein Ziel getroffen, kehrt die Zahl des Angreifers danach zu `base` zurück. Hat er alle Ziele verfehlt, verliert der Angreifer die Menge, die `onMiss` für seine Zahl zum Zeitpunkt des Angriffs vorgibt. `onMiss` ist eine Stufentabelle aus aufsteigenden Paaren `[at least, lose]`. Unterhalb der ersten Stufe geht nichts verloren.
+- **Zusammenbruch.** Fällt die Zahl eines Kämpfers auf `crash.at` oder darunter, ist er zusammengebrochen. Er erhält die `condition` (einen deiner eigenen Zustände, optional), und wer den Zusammenbruch verursacht hat, erhält `bonus`. Lässt ein Fehlschlag den Angreifer zusammenbrechen, bekommt niemand den Bonus. Ein zusammengebrochener Kämpfer kann keinen ausgebenden Stil nutzen. Der Zusammenbruch endet und der Zustand wird entfernt, sobald seine Zahl wieder über `crash.at` steigt, nach `recoverAfter` seiner eigenen Züge (seine Zahl kehrt zu Beginn dieses Zuges zu `base` zurück) oder wenn der Kampf endet. Ein Kämpfer mit einem Eröffnungswurf von `crash.at` oder niedriger beginnt den Kampf zusammengebrochen. `base` muss höher als `crash.at` sein, sonst würde die Rückkehr zu `base` ihn erneut zusammenbrechen lassen.
+
+Das Menü zeigt für jeden Stil eine eigene Vorhersage: die Trefferchance und wie viel Initiative ein nehmender Stil nehmen oder welchen Schaden ein ausgebender verursachen würde. Die Statusanzeige zeigt die Zahl aller Beteiligten, und das Protokoll nennt jede Änderung samt Grund: „Ada gewinnt 5 Initiative für den Zusammenbruch von Rats und steht bei 14.“ Die Auswahl der Engine wägt einen Schlag im nehmenden Stil einen Zug voraus ab: erst nehmen und dann ausgeben gegen jetzt ausgeben und danach erneut von `base` aus.
+
+<a id="a-fight-thrown-in-symbol-dice-symbol-pool"></a>
 
 ### Ein Kampf mit Symbolwürfeln: `symbol-pool`
 
@@ -561,142 +654,518 @@ Was die Symbole bewirken, legt der `symbols`-Block fest:
 ```
 
 - `soak`: Was ein Ziel von jedem Treffer abzieht, von seinem Bogen gelesen. `all` ist ein Wertverweis für jede Schadensart und `byKind` einer je Art deiner Gesundheitsleiste, der für seine Art Vorrang vor `all` hat. Eine Kreatur gibt ihre eigene Schadensminderung als `soak: { "all": 2 }` an; dafür muss dieses `soak` deklariert sein.
-- `spends`: Bis zu 16 Optionen, die mit den nach einem Angriffswurf übrig gebliebenen Symbolen gekauft werden können. Für `cost` Einheiten von `symbol` wird eine Option einmal gekauft, und `max` (eins) sagt, wie oft ein Wurf sie kaufen darf. Eine Ausgabe, die eine `condition` oder einen `critical` gibt, wirkt einmal, ihr `max` bleibt also eins. Keine zwei Ausgaben legen bei demselben Wurf denselben Zustand (oder zwei derselben `oneAtATime`-Art) demselben Ziel auf. Eine Ausgabe wird nicht gekauft, wenn sie nichts bewirken würde: Ihr Zustand würde nicht auferlegt (abgehalten oder eine seiner Art bereits vorhanden), oder ihre Leiste hat keinen Platz für einen ganzen Schritt in diese Richtung (Platz, den eine frühere Ausgabe desselben Wurfs bereits verbraucht haben kann). `by` sagt, welche Seite sie wählt: Der Angreifer gibt die ihm günstigen Symbole aus (Vorteil, Triumph), das Ziel die ihm günstigen (Bedrohung, Verzweiflung). Ein bestimmtes Symbol wird von einer Seite ausgegeben; eine Ausgabe kauft nie mit den Erfolgen, die bereits den Schlag treffen lassen und seinen Schaden erhöhen.
+- `spends`: Bis zu 16 Optionen, die mit den nach einem Angriffswurf übrig gebliebenen Symbolen gekauft werden können. Für `cost` Einheiten von `symbol` wird eine Option einmal gekauft, und `max` (eins) sagt, wie oft ein Wurf sie kaufen darf. Eine Ausgabe, die eine `condition` oder einen `critical` gibt, wirkt einmal, ihr `max` bleibt also eins. Keine zwei Ausgaben legen bei demselben Wurf denselben Zustand (oder zwei derselben `oneAtATime`-Art) demselben Ziel auf. Eine Ausgabe wird nicht gekauft, wenn sie nichts bewirken würde: Ihr Zustand kann nicht auferlegt werden (das Ziel ist immun oder hat schon einen Zustand dieser Art), oder ihre Leiste hat keinen Platz für einen ganzen Schritt in diese Richtung (Platz, den eine frühere Ausgabe desselben Wurfs bereits verbraucht haben kann). `by` sagt, welche Seite sie wählt: Der Angreifer gibt die ihm günstigen Symbole aus (Vorteil, Triumph), das Ziel die ihm günstigen (Bedrohung, Verzweiflung). Ein bestimmtes Symbol kann nur von einer Seite ausgegeben werden. Erfolge können nie für eine Ausgabe verwendet werden, weil sie bereits über den Treffer entscheiden und seinen Schaden erhöhen.
 - `when`: Wird nur bei einem `hit`, nur bei einem `miss` oder bei beidem gekauft (`any`, der Standard). `damage` (Schaden, der vor der Schadensminderung zum Treffer hinzukommt) und `critical` (der Treffer ist kritisch, sodass eine Klausel mit `onCritical` greift und das Protokoll ihn als kritisch ausweist) brauchen `"when": "hit"` und `"by": "attacker"`.
 - Was eine Ausgabe bewirkt, beliebig kombiniert: `condition` legt jemandem einen deiner Zustände auf, für `rounds` oder bis etwas ihn beendet; `track` verschiebt eine einfache Live-Leiste um `by` (Anstrengung, Stress), nie die Gesundheitsleiste; `boost` und `setback` fügen dem nächsten Wurf des Betroffenen in diesem Kampf so viele Würfel hinzu, die dieser Wurf verbraucht. `on` ist `attacker`, `target`, `attacker-ally` oder `target-ally`. Ein Verbündeter ist der nächste dieser Seite, der einen Zug macht; eine Ausgabe, für die es keinen solchen Verbündeten gibt, wird nicht gekauft.
-- `worth`: Optional. Der Wert, den die KI der Ausgabe in Schadenspunkten beimisst. Ohne Angabe berechnet die Engine ihn aus den Wirkungen: Schaden zählt seine Punkte, ein Zustand ist zwei wert, ein Würfel auf den nächsten Wurf etwas mehr als einen halben, ein Leistenschritt einen halben, gegen die andere Seite oder für die eigene Seite des Wählenden, wenn er dort eine Leiste senkt oder Verstärkungswürfel hinzufügt. Eine Ausgabe, die ihrem Wählenden nichts wert ist, wird nie gekauft.
+- `worth`: Optional. Der Wert, den die KI der Ausgabe in Schadenspunkten beimisst. Ohne Angabe berechnet die Engine ihn aus den Wirkungen: Schaden zählt seine Punkte, ein Zustand ist zwei wert, ein Würfel auf den nächsten Wurf etwas mehr als einen halben, ein Leistenschritt einen halben. Diese Werte zählen, wenn die Wirkung der Gegenseite schadet oder wenn sie auf der eigenen Seite des Wählenden eine Leiste senkt oder einen Verstärkungswürfel hinzufügt. Eine Ausgabe, die ihrem Wählenden nichts wert ist, wird nie gekauft.
 
-Die Engine kauft für jede Seite die Ausgaben, die für ihre vorhandenen Symbole am meisten wert sind, für Spieler wie für Gegner, und nennt jede im Protokoll. Ein Spieler kann stattdessen selbst wählen: Ist auf dem Kampfbildschirm „Choose my own symbol spends“ angekreuzt, wartet ein Wurf, der einem von ihm gespielten Gruppenmitglied etwas zum Kaufen lässt, während er Ausgaben einzeln auswählt, für den Rest die Auswahl der Engine übernimmt oder nichts weiter ausgibt. Seine Wahl unterliegt denselben Regeln wie die der Engine (Kosten, `max`, `when` und was tatsächlich wirken würde). Für alle anderen wählt weiterhin die Engine. Ein Regelsatz braucht dafür nichts. Symbole, die niemand ausgibt, bleiben auf dem Wurf, damit der Game Master sie erzählen kann. Die Menüvorhersage zählt jeden möglichen Ausgang des Wurfs: die Trefferchance und den Schaden eines Treffers mit seinen Erfolgen und Ausgaben nach Schadensminderung. Die KI bewertet jeden Angriff danach und zieht ab, was die Ausgaben der Gegenseite sie kosten würden.
+Die Engine kauft für jede Seite die Ausgaben, die für ihre vorhandenen Symbole am meisten wert sind, für Spieler wie für Gegner, und nennt jede im Protokoll. Ein Spieler kann die Ausgaben stattdessen selbst wählen. Ist auf dem Kampfbildschirm „Choose my own symbol spends“ angekreuzt, hält der Kampf an, sobald ein Wurf einem seiner Gruppenmitglieder eine Ausgabe ermöglicht. Der Spieler kann dann Ausgaben einzeln auswählen, die Engine den Rest wählen lassen oder nichts weiter ausgeben. Seine Wahl unterliegt denselben Regeln wie die der Engine (Kosten, `max`, `when` und was tatsächlich wirken würde). Für alle anderen wählt weiterhin die Engine. Ein Regelsatz braucht dafür nichts. Symbole, die niemand ausgibt, bleiben auf dem Wurf, damit der Game Master sie erzählen kann. Die Menüvorhersage zählt jeden möglichen Ausgang des Wurfs: die Trefferchance und den Schaden eines Treffers mit seinen Erfolgen und Ausgaben nach Schadensminderung. Die KI bewertet jeden Angriff danach und zieht ab, was die Ausgaben der Gegenseite sie kosten würden.
 
-**Was beim Game Master bleibt.** Die Kosten einer Ausgabe gehören dem Regelsatz, nicht der einzelnen Waffe. Eine Waffe mit eigenem kritischem Wert wird daher als Ausgabe geschrieben, die der ganze Regelsatz teilt; die eigene Tabelle eines kritischen Treffers würfelt der Game Master. Vorteil auf einem Rettungswurf, einer Probe oder einer vergleichenden Probe kauft nichts: Nur der Wurf eines Angriffs wird ausgegeben. Eine Aufwertung der Schwierigkeitswürfel im Kampf ist nicht umgesetzt.
+**Was beim Game Master bleibt.** Die Kosten einer Ausgabe gehören dem Regelsatz, nicht der einzelnen Waffe. Eine Waffe kann daher keinen eigenen kritischen Wert haben: Du schreibst den kritischen Treffer als Ausgabe, die alle Waffen teilen. Auf Tabellen für kritische Treffer würfelt der Game Master. Vorteil auf einem Rettungswurf, einer Probe oder einer vergleichenden Probe kauft nichts: Nur der Wurf eines Angriffs wird ausgegeben. Eine Aufwertung der Schwierigkeitswürfel im Kampf ist nicht umgesetzt.
 
-### Mindestschadenswürfel
+<a id="saves-conditions-and-dying"></a>
 
-Ein Pool-Kampf kann selbst gegen starke Schadensminderung Würfel behalten, wie **Overwhelming** in Exalted:
+## Rettungswürfe, Zustände und Sterben
+
+Diese Abschnitte erklären, wovor ein Rettungswurf schützt, wie Zustände mit einem Zahlenwert funktionieren und wie das Sterben funktioniert.
+
+<a id="saves-against-conditions-damage-or-magic"></a>
+
+### Rettungswürfe gegen Zustände, Schaden oder Magie
+
+Ein Modifikator mit `to: "saves"` kann `against` tragen. Es braucht mindestens eines von `conditions` (Zustands-IDs des Bogens), `damage` (Schadensarten) oder `magic: true`. Eine einzelne Übereinstimmung genügt. Setzt du zusätzlich `saves`, muss der Rettungswurf auch zu `saves` passen. Verwende den `mode: "advantage"` des Modifikators, nicht `effects`, um Vorteil auf diese Weise einzugrenzen. Diese Modifikatoren funktionieren bei Zuständen, bei erreichten Stufen von Leisten oder abgeleiteten Werten und bei Gegenstandswirkungen. Für Rassenmerkmale leitest du einen Wert aus der Rassenwahl des Bogens ab und hängst den Modifikator an eine Stufe, die erreicht ist, wenn dieser Wert 1 ist. Beispielmodifikatoren:
 
 ```json
-"damage": { "minimum": { "derived": "overwhelming" } }
+[
+  {
+    "$comment": "Dwarven Resilience",
+    "to": "saves",
+    "mode": "advantage",
+    "against": { "conditions": ["poisoned"], "damage": ["poison"] }
+  },
+  { "$comment": "Fey Ancestry", "to": "saves", "mode": "advantage", "against": { "conditions": ["charmed"] } },
+  {
+    "$comment": "Gnome Cunning",
+    "to": "saves",
+    "saves": ["int_save", "wis_save", "cha_save"],
+    "mode": "advantage",
+    "against": { "magic": true }
+  }
+]
 ```
 
-Das ist `combat.damage.minimum`, ein Wertverweis, der vom aktuellen Bogen des **Angreifers** gelesen wird. Nachdem statische Schadensminderung Würfel vom ersten Schadenspool eines Treffers abgezogen hat, wird der Pool auf mindestens diese Zahl angehoben. Es sind ganze Würfel, abgerundet und zwischen null und `resolution.pool.max` begrenzt, keine automatischen Erfolge: Jeder verbleibende Würfel kann scheitern. Gewürfelte Schadensminderung zieht nach dem Schadenswurf weiterhin Erfolge ab; sie verkleinert keinen Würfelpool, das Minimum schützt Erfolge also nicht vor ihr. Resistenz und Immunität gelten weiterhin. Schläge im ausgebenden Stil ignorieren das Minimum, so wie sie Waffenschaden und Schadensminderung ignorieren; Schläge im nehmenden Stil verwenden es.
+Brave verwendet `conditions: ["frightened"]`. Magic Resistance verwendet `magic: true` ohne `saves`, an einer aus dem Bogen abgeleiteten Stufe oder einer Leistenstufe einer Kreatur. Das `applies` einer Aktion zählt, auch wenn der Rettungswurf den Zustand verhindert; ihr Schaden umfasst jeden `plus`-Bestandteil. Schadensnamen werden ohne Beachtung der Groß- und Kleinschreibung abgeglichen. Magie bedeutet die Qualität `"magical"` aus 1.101: `mechanics.qualities` eines Katalogeintrags (auch ohne Schaden), `damage.qualities` einer Kreaturenaktion oder die Tags einer Gegenstandswaffe. Ein Zauber muss diese Qualität tragen; sein Name oder sein Katalog allein macht ihn nicht magisch. Ein Rettungswurf zum Beenden eines Zustands, einschließlich `saveWhenDamaged` und `saveEnds.at: "damaged"`, richtet sich nur gegen diesen Zustand. Konzentrations- und Todesrettungswürfe richten sich gegen nichts. Außerhalb eines Kampfes tragen Rettungswurfanforderungen des Game Master weder eine strukturierte Quelle noch einen Zustand; `against` passt nie auf solche Anforderungen. Bogen, Gegenstandsdetails, Kampfdetails und die Bogenzusammenfassung des Game Master zeigen diese Einschränkungen. Erfordert schemaVersion 2 und capabilityApi 1.134 oder neuer.
 
-Eine Waffe kann das gemeinsame Minimum mit `item.attack.damage.minimum` überschreiben. Es nimmt dieselben Wertverweise auf ihren Träger an oder `{ "stat": "overwhelming" }` für einen der eigenen Zahlenwerte des Gegenstands. Auch eine deklarierte Null überschreibt das gemeinsame Minimum. Das unterscheidet sich vom bestehenden `floor` einer Waffe, das eine Schadensmenge nach der Schadensminderung garantiert. Zusätzliche Schadensbestandteile und Zusatzeffekte erhalten kein weiteres Minimum. Der Kampfdatensatz und das Protokoll zeigen das aufgelöste Minimum neben den Würfeln. Sowohl der Kampfschlüssel als auch der Waffenschlüssel brauchen in einem Paket **Capability API 1.146**, auch für Waffen in externen Katalogdateien.
+<a id="conditions-with-a-value"></a>
 
-### Ein Treffer, der benommen macht
+### Zustände mit einem Wert
 
-```json
-"daze": {
-  "over": { "abilityScore": "stamina" },
-  "measure": "damage",
-  "condition": "dazed",
-  "text": "The blow leaves them reeling until their next turn passes."
-}
-```
+Manche Zustände haben einen Zahlenwert: frightened 2 legt -2 auf Würfe, und slowed 1 nimmt einem Zug eine Aktion. Gib dem Zustand einen `value`, und der Kampf merkt sich die Zahl, zählt sie herunter und zeigt sie an. Die folgenden Schlüssel sind optional. Sie brauchen Capability API 1.860, und ein Paket, das einen davon ausliefert, deklariert das.
 
-`combat.daze` ist für Pool-Kämpfe gedacht. `over` liest den aktuellen Bogen des **Ziels** unmittelbar vor dem Treffer. Ein einzelner Treffer muss nach Schadensminderung, Rettungswürfen und Resistenz **echt mehr** Schaden verursachen als diese Zahl. Seine Schadensbestandteile zählen zusammen; getrennte Treffer summieren sich nie zu einer Benommenheit. Auf einer Leiste, die pro Schlag markiert, zählt ein schadender Treffer als eine Stufe. Ein Schlag, der Initiative statt Gesundheit nimmt, kann nicht benommen machen. `measure` ist derzeit nur `"damage"`.
-
-Das Ziel setzt genau seinen nächsten Zug aus. Weitere benommen machende Treffer vor diesem Zug lassen nicht noch mehr Züge aussetzen. Der ausgesetzte Zug lässt die Uhren von Zuständen und die übrige Zugbuchhaltung weiterlaufen, einschließlich Rundenwechseln und neu gewürfelter Initiative. Speichern und Neuladen des Kampfes bewahrt das anstehende Aussetzen. `condition` nennt, wenn angegeben, einen deklarierten Bogenzustand. Der Kampf markiert ihn, bis der ausgesetzte Zug vorbei ist oder der Kampf endet. Ein bereits vorhandener Zustand bleibt bestehen; Zustandsimmunität verhindert die Markierung, aber nicht das Aussetzen. `text` ist optionaler Erzähltext, keine weitere Wirkung. Das Protokoll und der Kampfkontext des Game Master halten den Treffer und das Aussetzen fest. Der Schlüssel braucht **Capability API 1.147**.
-
-### Das Ziel bestimmt die Wundart
-
-Ergänze `remap` in der bestehenden Zuordnung `combat.damageKinds`; behalte ihr `default`, `byType` und `marks`:
+Dieses Beispiel gilt für ein erfundenes System. Dread hat einen Wert bis 4 und sinkt um 1, wenn der Zug seines Betroffenen endet. Mire nimmt für jeden Punkt eine Aktion. Beides sind Zustände, die der Bogen auflistet, und `action` ist das erste Budget in `combat.economy`.
 
 ```json
-"damageKinds": {
-  "default": "bashing",
-  "byType": { "bullet": "lethal", "fire": "aggravated" },
-  "marks": "per-point",
-  "remap": [
-    { "when": { "field": "vampire" }, "from": "lethal", "to": "bashing", "tags": ["firearm"] }
+{
+  "conditions": [
+    {
+      "condition": "dread",
+      "value": { "max": 4, "decreases": { "at": "turn-end", "by": 1 } },
+      "modifiers": [
+        { "to": "attacks", "perValue": -1, "kind": "status" },
+        { "to": "saves", "perValue": -1, "kind": "status" },
+        { "to": "checks", "perValue": -1, "kind": "status" },
+        { "to": "defense", "perValue": -1, "kind": "status" }
+      ]
+    },
+    {
+      "condition": "mire",
+      "value": { "max": 3 },
+      "budgets": [{ "budget": "action", "perValue": -1 }]
+    }
   ]
 }
 ```
 
-Ein Pool-Kampf bestimmt zuerst mit seiner gewöhnlichen Zuordnung die Art des Angriffs und liest dann das `when` jeder Umordnung am **Ziel**. Eine Zahl ungleich null schaltet die Regel ein. `from` und `to` müssen beide Arten der Gesundheitswundleiste sein. Die erste passende Regel gewinnt; Umordnungen werden nicht verkettet. Höchstens 12 dürfen angegeben werden. Mit `tags` muss mindestens eines zum Angriff passen: Eine Waffe trägt bereits `item.tags`, und Katalogmechaniken und Kreaturenschaden tragen bereits `qualities`. Diese Namen stammen aus `items.tags`. Ohne `tags` kann jeder Angriff dieser Art passen. Ein neues Feld für Angriffs-Tags ist nicht nötig.
+#### Die Zahl
 
-Die sich ergebende Art bestimmt sowohl die **Schadensminderung** als auch die Wundmarkierungen. So kann der tödliche Treffer einer Schusswaffe gegen einen Vampir zu Schlagschaden werden und die Schadensminderung für Schlagschaden verwenden; dieselbe Schusswaffe gegen jemand anderen oder eine Klinge gegen diesen Vampir behält ihre gewöhnliche Art. Der ursprüngliche _Schadenstyp_ des Angriffs bleibt für Resistenz und Immunität unverändert. Jeder Schadensbestandteil verwendet seine eigene Art und die Tags des Angriffs. Der Kampfdatensatz und das Protokoll zeigen die ursprüngliche und die umgeordnete Art, und die Schadensvorhersage liest dieselbe Regel. Eine einfache Kreatur ohne Bogen kann einen konstanten Verweis erfüllen, aber keine Bogenwerte für diese Regeln liefern; gib ihr dafür einen Kreaturenbogen. Nur der neue Schlüssel `remap` braucht **Capability API 1.148**; ältere Zuordnungen von Schadensarten behalten ihre bisherige Kompatibilität.
+- **`value`** hält eine ganze Zahl von 1 bis `max`, und `max` liegt zwischen 1 und 100. `decreases` senkt sie um `by` (1 bis `max`), wenn der Zug seines Betroffenen beginnt oder endet, und bei 0 ist der Zustand vorbei. Alle `rounds` und jeder Rettungswurf, mit denen der Zustand auferlegt wurde, laufen wie immer. Ein Zustand mit einem `value` nimmt weder `stacks` noch `oneAtATime`, denn er ist bereits eine einzige Zahl.
+- **`perValue`** ist eine feste Änderung, mit der Zahl multipliziert, bei dread 2 ergibt `-1` also -2. Sie steht an einem Modifikator anstelle von `flat`, von -100 bis 100, und an einem `budgets`-Eintrag anstelle von `flat`, von -10 bis 10. Sie wird abgelehnt an einem Modifikator, der auch `flat`, `dice`, `times`, `mode` oder `atLeast` hat, und an einem Zustand ohne `value`. Eine Stufe oder ein Gegenstand hat keine eigene Zahl, also schreiben sie `flat`.
+- **Ein Budget wird gekürzt, wenn ein Zug beginnt.** Mire 1 nimmt seine Aktion, wenn der nächste Zug seines Betroffenen beginnt, nie mitten in einem Zug, sodass eine Aktion, die ein Zustand oder ein Verbündeter mitten im Zug übergeben hat, nicht davon aufgezehrt wird.
+- **Auferlegen.** `applies` nimmt `"value": 2`, eine einfache ganze Zahl von 1 bis 100, die nicht über dem `max` des Zustands liegt. Derselbe Schlüssel akzeptiert auch eine Zahl, die vom Bogen des Wirkenden gelesen wird, und beide Formen funktionieren. Ohne Zahl wird der Zustand mit 1 auferlegt.
+- **Erneut auferlegen.** Die höhere Zahl zählt, und Zahlen addieren sich nie. Dread 1 auf dread 3 lässt dread 3. Bei gleicher Zahl bleibt die, die länger hält. Zwei gleiche Zahlen, die auf verschiedene Weise enden, etwa die eine durch einen Rettungswurf und die andere durch ihre Runden, bleiben beide, bis beide vorbei sind.
+- **Zwei Dauern.** Ein niedrigerer Wert mit längerer Dauer bleibt im Hintergrund erhalten. Mire 2 für 1 Runde zusätzlich zu mire 1 für 6 Runden zählt als mire 2. Nach dieser Runde gilt für die übrigen 5 Runden mire 1. Die Runden und das Herunterzählen des niedrigeren Werts laufen gleichzeitig mit denen des höheren Werts. Sobald der höhere endet, wird der niedrigere wirksam.
+- **Was endet.** Endet eine Wirkung von selbst (durch ihre Runden, ihren Rettungswurf, das Zu-Boden-Gehen ihrer Quelle oder das Ende der Konzentration), wird nur ihr eigener Wert entfernt, und der Wert im Hintergrund wird wirksam. Eine Heilung entfernt den gesamten Zustand einschließlich der Werte im Hintergrund.
 
-### Initiative, die Angriffe verschieben
+<a id="numbers-of-one-kind"></a>
 
-Manche Pool-Systeme führen die Initiative den ganzen Kampf über als Zahl und lassen Angriffe sie verschieben: Eine Angriffsart nimmt sie dem Ziel weg, eine andere gibt die eigene des Angreifers als Schaden aus, und wer auf eine festgelegte Linie fällt, ist zusammengebrochen. Ein `dice-pool`-Kampf kann das ausdrücken (Capability API 1.48):
+#### Zahlen derselben Art
+
+Bei einem einzelnen Wurf addieren sich zwei Abzüge derselben Art nicht. Gib jedem Modifikator ein `kind`, einen Namen, den dein Regelsatz wählt, und jede Art zählt ihren besten Bonus und ihren schlechtesten Abzug. Ein Bonus und ein Abzug derselben Art zählen beide. Arten werden nur am Namen unterschieden, also addieren sich `"status"` und `"item"`, und ebenso ein Modifikator ohne `kind`.
 
 ```json
-"initiative": {
-  "pool": { "abilityMod": "nerve" },
-  "plus": 3,
-  "resource": {
-    "base": 3,
-    "styles": [
-      { "id": "press", "label": "Press", "takes": { "gain": 1 } },
-      { "id": "telling", "label": "Telling blow", "spends": { "onMiss": [[0, 1], [6, 2], [11, 3]] } }
-    ],
-    "crash": { "at": 0, "condition": "reeling", "bonus": 5, "recoverAfter": 3 }
+{
+  "conditions": [
+    { "condition": "cowed", "modifiers": [{ "to": "attacks", "flat": -2, "kind": "status" }] },
+    { "condition": "bolstered", "modifiers": [{ "to": "attacks", "flat": 1, "kind": "status" }] },
+    { "condition": "cursed", "modifiers": [{ "to": "attacks", "flat": -1 }] }
+  ]
+}
+```
+
+Ein Kämpfer mit cowed, bolstered und cursed erhält -2 und +1 für status, also -1, dazu die -1 des Fluchs ohne Art: insgesamt -2. Cowed und dread zusammen verwenden den stärkeren der beiden Abzüge.
+
+- Einschränkungen gelten zuerst. Ein Abzug, der nur für Fernangriffe gilt, wird nur bei einem Fernangriff mit anderen Abzügen verglichen.
+- Bei Schaden werden Modifikatoren derselben Art innerhalb einer Schadensart verglichen. Ein Modifikator, der keinen `damageType` nennt, addiert sich zur eigenen Art des Schlags, konkurriert also bei einem Feuerschlag mit einem, der Feuer nennt.
+- `kind` steht an einem festen oder `perValue`-Modifikator eines Zustands, einer Stufe oder eines Gegenstands sowie an den Modifikatoren des eigenen `contextual` eines Eintrags. Es wird neben `dice`, `times`, `diceTimes`, `criticalDice`, `mode`, `add`, `atLeast` und `rescue` abgelehnt und braucht `flat` oder `perValue`.
+- Der Abzug von `multipleAttack` hat keine Art und wird daher immer addiert.
+- Ein Wurf nennt nur den Abzug, der gezählt hat: „14 + 9 - 2 (Dread 2) = 21“.
+
+#### Ergebnisse, die einen Zustand auferlegen
+
+Ein `applies`-Eintrag darf `on` tragen, die IDs der Bereiche (`resolution.outcomes.tiers`) des Rettungswurfs der Aktion, bei denen er auferlegt wird, ein gelungener Rettungswurf eingeschlossen. Ohne `on` wird ein Eintrag auferlegt, wenn der Rettungswurf misslingt. Er braucht `attackRoll.outcomes` auf `"resolution"` (siehe [Vier Erfolgsgrade](#four-degrees-of-success)), und er gilt nur für eine Aktion, die einen Rettungswurf würfelt.
+
+Eine erfundene Kreaturenaktion, Wail, die bei jedem Ergebnis eine andere Zahl dread auferlegt. Ein kritischer Fehlschlag lässt das Ziel außerdem eine Runde lang fliehen:
+
+```json
+{
+  "id": "wail",
+  "name": "Wail",
+  "budget": "action",
+  "save": { "save": "wis_save", "difficulty": 14, "onSuccess": "none" },
+  "applies": [
+    { "condition": "dread", "value": 1, "on": ["success"], "duration": "instant" },
+    { "condition": "dread", "value": 2, "on": ["failure"], "duration": "instant" },
+    { "condition": "dread", "value": 3, "on": ["critical_failure"], "duration": "instant" },
+    { "condition": "fleeing", "on": ["critical_failure"], "duration": { "rounds": 1 } }
+  ]
+}
+```
+
+Ein kritischer Erfolg legt nichts auf. Derselbe Zustand darf mehrfach aufgeführt werden, wenn jeder Eintrag sein `on` nennt, und für denselben Zustand darf kein Bereich zweimal genannt werden.
+
+#### Außerhalb eines Kampfes
+
+- **Auf dem Bogen.** Die Zahl wird mit dem Zustand gespeichert, und ein Kampf beginnt mit der Zahl, die der Bogen hält. Ein Zustand, der jeden Zug herunterzählt, wie dread es tut, endet mit dem Kampf, wie jeder Zustand mit einer Dauer in Runden. Einer, der weder `decreases` noch eine Dauer in Runden hat, behält danach seine Zahl.
+- **Der Game Master** setzt die Zahl mit `[sheet: who="Name" op="condition" condition="Dread" state="on" value="2"]`. Anders als ein Zauber setzt das die Zahl genau, es kann sie also auch senken. Bei einem Zustand ohne `value` wird das `value` des Befehls ignoriert, und er funktioniert wie bisher.
+- **Die Bogenansicht** gibt einem Zustand mit Wert eine Zahl zum Erhöhen oder Senken.
+- **Proben außerhalb eines Kampfes** lesen dieselben Abzüge und dieselbe Regel für Arten.
+
+#### Grenzen
+
+- `kind` gilt nur für Modifikatoren. Ein Bonus, der schon in der eigenen Zahl eines Bogens steckt, etwa Rüstung in der Verteidigung, hat keine Art.
+- Solange der Kampf läuft, würfelt ein Wert im Hintergrund keine Rettungswürfe, bis er wirksam wird. Wenn der Kampf endet, werden Rettungswürfe, die Erfolge oder Fehlschläge zählen, auch für wartende Zahlen gewürfelt.
+- Ein Bannzauber nimmt jede Zahl weg, die seine Zauber auferlegt haben, auch eine wartende, und lässt die Zahlen, die etwas anderes auferlegt hat.
+- Außerhalb eines Kampfes behält der Bogen für jeden Zustand einen Wert und eine Dauer. Eine höhere Zahl, die für einige Tage auferlegt wird, ersetzt eine niedrigere, und der Zustand endet, wenn diese Tage vorbei sind, auch wo die niedrigere keine Zeitbegrenzung hatte. Von zwei Dauern bei demselben Wert behält der Bogen die, die mehr ganze Tage hält, wenn jeder Tag mit Rasten verbracht wird, und bei Gleichstand die, die länger hält, wenn kein Tag so verbracht wird.
+- Zwei Zauber eines Wirkenden bei derselben Stufe werden von einem Bannzauber auf einen von ihnen nicht unterschieden, sodass beide Zahlen verschwinden können.
+- `raisesMax` wird an einem Zustand mit Wert abgelehnt. Erhöhe das Gesundheitsmaximum mit einem eigenen Zustand.
+- Bei `appliesOneOf` wird ein Zustand einmal aufgeführt, mit jedem Ergebnis in seinem `on`. Derselbe Zustand darf ein Ergebnis nicht zweimal nennen, egal wie ihre `paidSteps` sind. Bei `sustains` kann ein Zustand bei verschiedenen Ergebnissen nicht verschieden lange halten.
+- Ein Befehl des Game Masters während eines Kampfes wird beim nächsten Schritt des Kampfes durch die eigenen Werte des Kampfes überschrieben, wie bei jedem Bogenwert.
+
+<a id="dying-as-one-counter"></a>
+
+### Sterben als einzelner Zähler
+
+Manche Systeme führen das Sterben als eine einzige Zahl, die steigt und fällt, statt als zwei Zähler für Würfe. `combat.dying` mit `kind: "value"` (Capability API 1.875) wendet diese Regel im Kampf an, und der Bogen speichert das Ergebnis. Der Block nennt drei laufende Leisten deines Bogens und die Zahlen, die die Regel verwendet:
+
+```json
+"dying": {
+  "kind": "value",
+  "track": "dying",
+  "wounded": "wounded",
+  "doomed": "doomed",
+  "diesAt": { "derived": "dies_at" },
+  "down": { "normal": 1, "critical": 2 },
+  "recovery": { "dice": { "count": 1, "sides": 20 }, "dc": 10 },
+  "damageWhileDown": { "normal": 1, "critical": 2 },
+  "condition": "unconscious",
+  "movesInitiative": true,
+  "rescue": { "pool": "hero_points" }
+}
+```
+
+| Schlüssel | Wirkung |
+| --- | --- |
+| `track` | Der Zähler eines niedergestreckten Charakters. Erforderlich. |
+| `wounded` | Optional. Ein zweiter Zähler: Immer wenn das Sterben endet, steigt er um 1, außer durch `rescue` oder eine Heilung mit `sparesWounded`. Geht der Charakter erneut zu Boden, beginnt das Sterben um diesen Wert höher. |
+| `doomed` | Optional. Ein dritter Zähler, der die tödliche Grenze senkt. Er wird beim Tod gelöscht. |
+| `diesAt` | Die tödliche Grenze: eine ganze Zahl von 1 bis 20 oder ein vom Bogen berechneter Wert, sodass ein Talent sie erhöhen kann. |
+| `down` | Der Wert, auf den der Zähler gesetzt wird, wenn ein Treffer den Charakter zu Boden bringt, und der Wert bei einem kritischen Treffer. Jeweils von 1 bis 10. |
+| `recovery` | Die schlichte Probe zu Beginn jedes Zuges des Charakters: ein Würfel (`count` ist immer 1) mit `sides` von 2 bis 1000, gegen `dc` plus den aktuellen Zähler. `dc` ist eine ganze Zahl von 1 bis 100 oder ab Capability API 1.876 ein Wert, den dein Bogen berechnet, sodass ein Talent ihn senken kann. |
+| `damageWhileDown` | Wie weit ein Treffer den Zähler anhebt, solange der Charakter am Boden liegt, und wie weit ein kritischer Treffer. |
+| `condition` | Optional. Der Zustand des niedergestreckten Charakters. |
+| `movesInitiative` | Optional, nur `true`. Ein niedergestreckter Charakter erhält seinen Zug unmittelbar vor dem Zug, in dem er zu Boden ging. |
+| `rescue` | Optional (Capability API 1.876). `pool` nennt einen laufenden Pool, etwa Heldenpunkte, der vollständig verbraucht wird, um den Charakter zu retten, wenn der Zähler ihn töten würde. Es darf nicht der Gesundheitspool sein. |
+
+`track`, `wounded` und `doomed` müssen drei verschiedene einfache lebende Leisten sein. Eine Wundleiste wird abgelehnt, ebenso eine Leiste, die verborgen sein kann, und die Leiste, auf der die Gesundheit liegt. Jede zählt ab 0, daher werden ein `min` oder `default` ungleich 0 abgelehnt, ebenso ein `startFrom`. Ein festes `diesAt`, geschrieben als Zahl oder als `const`, muss eine ganze Zahl von 1 bis 20 sein und darf das Maximum von `track` nicht überschreiten. Ein `diesAt`, das dein Bogen berechnet, wird auf dieses Maximum gekappt; gib der Sterbeleiste daher ein Maximum, das mindestens so hoch ist wie die höchste Grenze, die `diesAt` ergeben kann. Sonst kann der Zähler die Grenze nicht ablesen, und ein Charakter an der Grenze sähe aus wie einer knapp davor.
+
+Ein `recovery.dc`, das dein Bogen berechnet, wird bei jeder Probe vom Bogen des sterbenden Charakters selbst gelesen. Ein Bruchteil wird auf eine ganze Zahl abgeschnitten, und das Ergebnis wird zwischen 1 und 100 gehalten. Gibt der Bogen gar keine Zahl her, ist `dc` 1.
+
+#### Was mit einem Sterbenden geschieht
+
+Was ein Kampf damit macht, für ein Gruppenmitglied mit Bogen:
+
+| Zeitpunkt | Ergebnis |
+| --- | --- |
+| Auf 0 gefallen | Der Zähler wird auf `down.normal` gesetzt, nach einem kritischen Treffer oder einem eigenen kritischen Fehlschlag beim Rettungswurf gegen durchgekommenen Schaden auf `down.critical`, jeweils plus Verwundet. Die `condition` wird auferlegt, sofern der Sturz nicht tödlich ist. |
+| Zu Boden gegangen, mit `movesInitiative` | Der eigene Zug rückt unmittelbar vor den Zug, in dem der Charakter zu Boden ging. Die erste Probe ist damit eine Runde entfernt. Niemand verliert oder wiederholt einen Zug. Ist die Initiative eine `resource` oder wird sie `each` Runde gewürfelt, folgt die nächste Runde stattdessen diesen Zahlen; die Probe kann also früher kommen. |
+| Beginn seines Zuges | Die Erholungsprobe. Den Schwierigkeitsgrad zu erreichen ist ein Erfolg, ihn zu verfehlen ein Fehlschlag. Liegt das Ergebnis um 10 oder mehr darüber oder darunter, ist es kritisch. Die höchste Augenzahl des Würfels hebt das Ergebnis um eine Stufe, die niedrigste senkt es um eine Stufe. Der Zähler ändert sich um -2, -1, +1 oder +2. |
+| Schaden am Boden | Der Zähler steigt um `damageWhileDown.normal`, nach einem kritischen Treffer oder einem solchen kritischen Fehlschlag um `.critical`. Verwundet wird nicht erneut addiert. |
+| Zähler erreicht durch eine Probe 0 oder jemand stabilisiert den Charakter | Verwundet steigt um 1. Der Charakter bleibt bei 0 Gesundheit, behält die `condition` und legt keine weiteren Proben ab. |
+| Schaden bei stabilem Zustand auf 0 | Das Sterben beginnt wie beim Niederschlagen erneut, einschließlich Verwundet. |
+| Über 0 geheilt | Der `condition` fällt ab, und er handelt in seinem nächsten Zug. Wer noch im Sterben lag, dessen Zähler geht auf 0, und Verwundet steigt um 1, außer die Heilung sagt `sparesWounded`. Wer schon stabil war, bekam sein Verwundet, als der Zähler 0 erreichte, und die Heilung lässt es, wie es ist. |
+| Zähler erreicht `diesAt` minus Verdammt | Der Charakter ist tot. Zuerst wird Verdammt gelöscht, dann wird Sterben als `diesAt` geschrieben, damit der Bogen weiterhin den Tod zeigt. |
+| Zähler würde diese Grenze erreichen, mit `rescue` | Enthält der Pool mindestens 1, wird er vollständig verbraucht und der Charakter lebt: Der Zähler wird 0, Verwundet bleibt unverändert, und der Charakter liegt stabil bei 0 Gesundheit mit der `condition`. Ist der Pool leer, stirbt er. |
+| Verdammt senkt die Grenze auf 0 | Sofort tot. |
+
+Ein paar Einzelheiten:
+
+- **Der Zustand bleibt.** Solange jemand nach dieser Regel bei 0 liegt, entfernt nichts die `condition`: weder Schaden noch eine ablaufende Uhr noch das Kampfende. Sie endet erst durch Heilung über 0. Ein anderer Zustand, der bei Schaden endet, endet weiterhin.
+- **Das Sterben beginnt zuerst.** Jeder Schaden, den das Zu-Boden-Gehen danach verursacht, zählt als Schaden am Boden, etwa der Fall eines Fliegenden oder der Schaden durch einen Effekt, den seine Konzentration zurückgehalten hat.
+- **Was eine Rettung durch den Pool abdeckt.** Sie wird immer ausgelöst, wenn der Zähler die Grenze erreichen würde: durch Zu-Boden-Gehen, einen Treffer am Boden, eine misslungene Erholungsprobe oder einen kritischen Fehlschlag bei der Ersten Hilfe. Sie geschieht von selbst, und das Protokoll nennt, was ausgegeben wurde. Wenn Verdammt die Grenze dorthin senkt, wo der Charakter steht, wird nichts ausgegeben, und er stirbt. Das gilt auch für einen Effekt, der sofort tötet; und bei einem Treffer, der ohnehin sicher tötet, wird nichts ausgegeben. Nach einer solchen Rettung lässt ein weiterer Treffer das Sterben von Neuem beginnen, wie bei jedem, der stabil ist.
+- **Die Probe ist schlicht.** Effekte, die Rettungswürfe verändern, berühren sie nicht.
+- **Mit 0 in den Kampf.** Ein Charakter, der den Kampf mit 0 Gesundheit beginnt, wird vom Bogen abgelesen: Ein Sterbend-Zähler über 0 bleibt erhalten, und ein Zähler von 0 gilt nur dann als stabil, wenn der Bogen die Stabil-Markierung trägt. Andernfalls beginnt er bei `down.normal` plus Verwundet zu sterben, als wäre er gerade gefallen. Ein Sterbend-Zähler an einem Charakter mit Gesundheit über 0 wird zu Kampfbeginn gelöscht, ohne dass Verwundet hinzukommt. Ein Gruppenmitglied, das eine Kreatur aus dem Bestiarium mit Bogen ist, folgt derselben Regel.
+- **Gegner und Verbündete ohne Bogen.** Ein Gegner bei 0 scheidet wie in jedem Kampf aus, ebenso ein Verbündeter, der ohne Bogen aus einem Werteblock kämpft.
+- **Niemand steht mehr.** Der Kampf ist verloren, sobald niemand in der Party mehr steht, auch wenn ein Mitglied noch stirbt. Er läuft nur weiter, solange ein sterbendes Mitglied ein bei 0 wirksames `regenerates` hat, das es zu Beginn seines Zuges wieder aufrichten könnte.
+- **Sofortiger Tod.** Die Stärke eines einzelnen Schlags tötet nach dieser Regel nie von sich aus. Ein Schlag tötet nur, indem er den Zähler an die Grenze bringt. `instantDeath` gehört zu `kind: "saves"` und wird hier nicht gelesen.
+- **Held Ground.** Solange Held Ground aktiv ist, bleiben Charaktere, die dadurch zu Boden gehen, stabil. Endet es während eines Kampfes und bringt seine Freigabe sie auf 0, beginnen sie sofort zu sterben, und für das, was sie schulden, wird nichts gewürfelt (eine Freigabe, die sie nicht auf 0 bringt, tötet sie). Außerhalb eines Kampfes wird eine Schuld von Held Ground mit Todesrettungswürfen beglichen, die diese Regel nicht würfelt; der Game Master wird darauf hingewiesen und regelt es selbst, wie bei einem Regelsatz ohne Sterberegel.
+
+Außerhalb eines Kampfes läuft dieselbe Regel für die Bogenbefehle des Game Masters, die Schaltfläche **Rest** (Rast), benutzte Gegenstände und Gegenstände, die bei Berührung verletzen. Wer bei 0 verletzt wird, dessen Sterbend steigt, und ebenso bei jedem Schaden, den ein Zustand im Lauf der Tage zufügt: Drei Tage, die ihn je verletzen, heben es dreimal, ob sie zusammen oder einzeln vergehen, und der Schaden, der ihn auf 0 bringt, lässt das Sterben beginnen. Heilung beendet es und hebt Verwundet, wenn er noch im Sterben lag, und ein toter Charakter wird durch einen schlichten Befehl weder geheilt noch durch Rast zurückgeholt. Innerhalb einer Antwort des Game Masters zählt ein Sturz nur einmal, wie auch immer er geschrieben ist: Sterbend steigt um die größere der beiden Zahlen, der vom Game Master von Hand geschriebenen und der der Regel selbst, nie um die Summe. Eigene Änderungen eines Spielers am Bogen lösen die Regel nicht aus, doch ein Bogen an seiner Grenze weist weiterhin tot aus. Gesundheit, die auf einer Leiste statt in einem Pool liegt, wird außerhalb eines Kampfes nicht abgerechnet, wie bei der Art mit Rettungswürfen.
+
+`rescue` und `sparesWounded` wirken auch dort. Schäden werden in der Reihenfolge abgerechnet, in der sie geschrieben sind, sodass nach einer Rettung, die den Pool verbraucht, späterer Schaden auf einen leeren Pool trifft. Solange ein Charakter im Sterben liegt, nennt die Bogenzusammenfassung des Game Masters den Zähler mit seiner Grenze und die Zahl, die seine nächste Erholungsprobe erreichen muss: „Sterbend 2 von 4 (Erholungs-DC 12)“. Ein Charakter, der aus einem anderen Grund nicht mehr zu retten ist, etwa durch eine Stufe mit `defeats`, bekommt keine solche Zahl.
+
+Was beim Game Master bleibt:
+
+- Einen Pool ausgeben, um das Sterben vor der tödlichen Grenze zu beenden. `rescue` wirkt nur an der Grenze.
+- Sofortiger Tod durch einen gewaltigen Schlag. Die Regel liest `instantDeath` nicht.
+- Verwundet nach Behandlung oder Rast beenden. Das geschieht außerhalb eines Kampfes.
+- Nichttödliche Angriffe und Regeneration, die Sterben unter der Todesgrenze hält.
+- Erholungsproben für Gegner.
+- Erholungsproben in der Geschichte, die der Game Master durch manuelles Erhöhen oder Senken von Sterben ausführen kann.
+
+Ein Regelsatz mit diesem Schlüssel deklariert Capability API 1.875; eine ältere Engine lehnt ihn ab. Ein vom Bogen gelesenes `recovery.dc`, `rescue`, `sparesWounded` sowie `recoveryDc` und `raisesDying` einer vergleichenden Probe brauchen 1.876.
+
+<a id="first-aid-and-healing-that-spares-wounded"></a>
+
+#### Erste Hilfe und Heilung ohne zusätzliches Verwundet
+
+Erste Hilfe ist eine vergleichende Probe gegen die eigene Erholungszahl des sterbenden Charakters (Capability API 1.876). `recoveryDc` wird zur Zahl addiert, die er gerade bei einer Erholungsprobe erreichen müsste:
+
+```json
+{
+  "id": "first_aid",
+  "label": "Administer First Aid",
+  "budget": "actions",
+  "actions": 2,
+  "attacker": { "checks": ["medicine"] },
+  "targets": "ally",
+  "targetDying": true,
+  "recoveryDc": 5,
+  "onWin": { "stabilizes": true },
+  "onCriticalLoss": { "raisesDying": 1 }
+}
+```
+
+Bei jemandem mit Sterbend 2 und einem `dc` von 10 ist das eine Probe gegen 17. Ein Erfolg lässt ihn stabil zurück, und Verwundet steigt wie üblich um 1. Ein kritischer Fehlschlag hebt sein Sterbend um 1, was ihn töten oder eine `rescue` auslösen kann.
+
+- **`recoveryDc`** ist eine Zahl von 0 bis 100. Es braucht `"targetDying": true` und eine Sterberegel mit `kind: "value"` und ersetzt `defender`, `difficulty` und `defenderDc`. Der Kampf bietet die Probe nur gegen jemanden an, der stirbt und noch nicht stabil ist.
+- **`onCriticalLoss.raisesDying`** ist eine ganze Zahl von 1 bis 10. Es braucht dieselben beiden Voraussetzungen und einen Kampf mit vier Ergebnissen (`attackRoll.outcomes` auf `"resolution"`), wie alles in `onCriticalLoss`. Es darf allein oder neben `appliesToActor` stehen.
+- **Benötigte Werkzeuge.** Ein getragener Gegenstand kann einen Zustand bei seinem Träger halten (`worn.keepsOn`), und das `actorHolds` der vergleichenden Probe kann diesen Zustand verlangen, sodass Erste Hilfe nur jemandem angeboten wird, der das Werkzeug zur Hand hat.
+
+Eine Heilung, die Sterben ohne Erhöhung von Verwundet beendet, nennt `"sparesWounded": true` am Katalogeintrag oder der Gegenstandsnutzung. Es wird bei allem außer `heal` abgelehnt, ebenso bei einem Regelsatz, dessen Sterberegel kein `wounded` hat.
+
+<a id="turns-actions-and-contests"></a>
+
+## Züge, Aktionen und vergleichende Proben
+
+Diese Abschnitte erklären, was ein Zug verbrauchen darf und welche Manöver vergleichende Proben statt Angriffe sind.
+
+<a id="later-attacks-and-actions-that-cost-more"></a>
+
+### Spätere Angriffe und Aktionen mit höheren Kosten
+
+Manche Systeme geben einem Zug drei Aktionen, lassen manches zwei davon kosten und ziehen von jedem Angriff nach dem ersten einen Abzug ab. Zwei Gruppen von Schlüsseln drücken das aus, und beide brauchen Capability API 1.856. Diese Kostenregeln gelten für jeden Regelsatz, unabhängig davon, ob er einen dieser Schlüssel angibt:
+
+- Eine Teleportation, gepaart mit einem freien Schlag, kostet, was die Teleportation kostet, wenn der Schlag zuerst kommt.
+- Ein freier Zauber, über einen gewirkt, der andere vervielfacht, kostet, was dieser kostet.
+- Eine Variante eines Zaubers ohne eigene Listenzeile – gewirkt von einer Kreatur, erlaubt von einem Zustand oder gespeichert in einem Gegenstand oder einer Kreatur – verbraucht das Budget der Liste ihres Zaubers.
+- Der erwartete Schaden einer `sequence` lässt eine Folgeaktion aus, deren erster Angriff dieses Ziel nicht erreichen kann, und bei einer Kreatur am Boden einen Angriff, der nur in der Luft ausgeführt wird (`whileFlying`). Ein Gegner, der eine Aktion wählt, liest diese Zahl.
+- Eine `sequence`, die nur aus `whileFlying`-Angriffen besteht, wird einer Kreatur am Boden nicht angeboten.
+
+#### Ein Abzug auf spätere Angriffe
+
+Schreib `multipleAttack` innerhalb von `attackRoll`. Der erste Angriff eines Zuges erhält keinen Abzug, der zweite die erste Stufe, der dritte die zweite Stufe; die letzte Stufe wiederholt sich für jeden weiteren Angriff.
+
+```json
+"combat": {
+  "attackRoll": {
+    "dice": { "count": 1, "sides": 20 },
+    "multipleAttack": {
+      "steps": [-5, -10],
+      "lighter": { "column": "nimble", "steps": [-4, -8] }
+    }
   }
 }
 ```
 
-- **Die Eröffnung.** Jeder wirft zu Kampfbeginn `pool` Würfel, und die Erfolge plus `plus` sind seine Zahl. `resource` braucht daher `pool`: Addierte Würfel ergeben eine Reihenfolge, keine Anzahl Würfel. Das `initiativeModifier` einer Kreatur ist ihr Pool, weil jede Zahl, die ein Pool-Kampf addiert, aus Würfeln besteht. Die Zahl bleibt erhalten: Sie wird nie neu geworfen (`each` wird neben `resource` abgelehnt), und zu Beginn jeder Runde wird die Reihenfolge nach den aktuellen Zahlen sortiert.
-- **Stile.** Jeder Angriff (eine Angriffszeile, eine Fähigkeit oder ein Katalogeintrag, der zum Treffen würfelt und Schaden verursacht, eine Kreaturenaktion, die das tut, und eine aus anderen Aktionen zusammengesetzte Aktion) wird einmal pro Stil angeboten, und ein Spieler wählt den Stil vor dem Ziel. Bis zu vier Stile; jeder nimmt oder gibt aus, und mindestens einer nimmt. Eine Wahl ohne Stil erfolgt im ersten; eine Wahl in einem Stil, in dem der Angriff nicht angeboten wird, wird abgelehnt. Ein Angriff behält den Stil, in dem er ausgeführt wurde, bis er vorbei ist, auch wenn eine Antwort die Zahl seines Urhebers ändert, bevor er trifft.
-- **Ein nehmender Stil.** Bei einem Treffer wird der Schaden wie üblich geworfen (die zusätzlichen Würfel aus dem Treffer, die Würfel der Waffe, Schadensminderung nach Art, automatische Erfolge), und was er zählt, wird von der Zahl des Ziels statt von seiner Gesundheit abgezogen. Der Angreifer gewinnt alles davon plus `gain`.
-- **Ein ausgebender Stil.** Wird nur angeboten, solange die Zahl des Angreifers über der Zusammenbruchslinie liegt (0 ohne `crash`), und nie für eine aus anderen Aktionen zusammengesetzte Aktion, weil eine Zahl für einen einzelnen Schlag ausgegeben wird. Bei einem Treffer ist der Schaden die Zahl des Angreifers zum Zeitpunkt des Angriffs, als Würfel gegen den Schadenszielwert, und sonst nichts: keine Waffenwürfel, keine zusätzlichen Würfel aus dem Treffer, keine automatischen Erfolge, keine Schadensminderung. Er markiert Gesundheit mit der eigenen Schadensart des Angriffs. Ist der Angriff vorbei, kehrt eine Zahl, die irgendwo getroffen hat, zu `base` zurück, und eine, die nirgends getroffen hat, verliert, was `onMiss` bei der Zahl vorgibt, mit der sie eingesetzt wurde (eine Stufentabelle: aufsteigende Paare `[at least, lose]`; unter der ersten Stufe nichts).
-- **Zusammenbruch.** Eine Zahl, die auf `crash.at` oder darunter fällt, ist zusammengebrochen: Die `condition` (einer deiner eigenen Zustände, optional) wird dem Betroffenen auferlegt, und wer ihn dorthin gebracht hat, gewinnt `bonus`. Ein Fehlschlag, der seinen eigenen Urheber zusammenbrechen lässt, gibt niemandem einen Bonus. Ein zusammengebrochener Kämpfer kann nicht ausgeben. Der Zusammenbruch endet samt Zustand, wenn seine Zahl wieder über die Linie steigt, nach `recoverAfter` seiner eigenen Züge (seine Zahl kehrt zu Beginn dieses Zuges zu `base` zurück) und wenn der Kampf endet, wie auch immer er endet. Wer mit seinem Eröffnungswurf auf oder unter der Linie liegt, beginnt den Kampf zusammengebrochen. `base` muss über `crash.at` liegen, sonst würde die Rückkehr dorthin den Kämpfer erneut zusammenbrechen lassen.
+- **Was als Angriff zählt.** Alles mit Angriffswurf: eine Waffe, ein Zauberangriff, die Aktion einer Kreatur, jeder Angriff innerhalb einer `sequence` und eine mit `strike` markierte vergleichende Probe. Bei einer Probe betrifft der Abzug nur den Wurf des Angreifers, nie den des Verteidigers.
+- **Ein Angriff, unabhängig von der Zielzahl.** Eine einzelne Nutzung gegen mehrere Ziele oder eine Fläche ist ein Angriff. Jeder Wurf darin erhält denselben Abzug.
+- **Nur im eigenen Zug des Angreifers.** Ein als Reaktion im eigenen Zug ausgeführter Angriff zählt wie jeder andere. Ein Angriff außerhalb des eigenen Zuges erhält keinen Abzug und zählt nicht, außer er wurde vorbereitet (siehe nächster Punkt). Auch Hortaktionen und legendäre Aktionen erhalten keinen Abzug und zählen nicht.
+- **Ein vorbereiteter Angriff** behält den Platz, den er beim Vorbereiten hatte, und dessen Abzug, auch wenn er im Zug eines anderen ausgelöst wird. Nach einem Angriff vorbereitet ist er der zweite Angriff. Ein Angriff nach dem Vorbereiten ändert daran nichts.
+- **Ein auf einen späteren Zug verschobener Angriff** zählt einmal, wenn er eintrifft, und nicht in dem Zug, in dem er begonnen wurde.
+- **Leichtere Angriffe.** Der ausgeführte Angriff bestimmt seine Stufen. Markiere eine Waffe mit einer Ja-Nein-Spalte und nenne diese in `lighter.column`, oder schreib `lighter: true` an die `mechanics` eines Katalogeintrags, die Aktion einer Kreatur oder das `attack` eines Gegenstands. `lighter` ohne `lighter.steps` wird überall abgelehnt.
+- **Nur summierte Würfel.** Ein `dice-pool`- oder `symbol-pool`-Kampf lehnt `multipleAttack` ab.
+- **Was Spieler sehen.** Die Chancen im Menü, in einem Fenster und bei der Abwägung eines Gegners enthalten den Abzug. Das Protokoll nennt ihn nach seiner Position im Zug: „12 + 9 - 5 (zweiter Angriff) = 16“, dann „dritter Angriff“, dann „Angriff 4“ und so weiter.
 
-Das Menü zeigt für jeden Stil eine eigene Vorhersage: die Trefferchance und was ein nehmender Stil nehmen oder welchen Schaden ein ausgebender verursachen würde. Die Statusanzeige zeigt die Zahl aller Beteiligten, und das Protokoll nennt jede Änderung samt Grund: „Ada gewinnt 5 Initiative für den Zusammenbruch von Rats und steht bei 14.“ Die Auswahl der Engine wägt einen Schlag im nehmenden Stil einen Zug voraus ab: erst nehmen und dann ausgeben gegen jetzt ausgeben und danach erneut von der Basis aus.
+#### Eine Aktion, die mehr als eins kostet
 
-### Was ein Kampf aus `mechanics` liest
+Gib einer Aktion mit `actions` Kosten als ganze Zahl von 1 bis 10. Für die Herkunft gilt der erste Treffer:
 
-`kind` entscheidet, ob `amount` Schaden oder Heilung bedeutet. Alles mit `reaction` fehlt im Menü, ebenso `utility`, sofern der Eintrag nicht verändert, was der Zug selbst enthalten darf; siehe unten. `attackRoll` würfelt mit dem `toHit` der Liste gegen die Verteidigung des Ziels; `autoHit` überspringt das vollständig. `save` würfelt den eigenen Rettungswurf des Ziels gegen die `saveDifficulty` der Liste. `onSuccess` legt fest, ob bei Erfolg die Hälfte oder nichts übrig bleibt. `targetCount` bestimmt die Zahl der Ziele. Eine Fähigkeit ohne Angriffswurf – etwa eine Fläche mit Rettungswürfen für alle oder etwas, das trifft – würfelt ihre Würfel EINMAL für alle Ziele. Eine Fähigkeit mit Angriffswurf je Ziel würfelt ihren Schaden bei jedem Treffer neu. `applies` setzt Zustände auf die betroffenen Ziele. Jeder hat eine `duration` von `instant` (ohne eigene Zeitbegrenzung; er bleibt, bis etwas ihn entfernt), `until-save` (braucht daneben `saveEnds`) oder `{ "rounds": n }`. Optional nennt `saveEnds` den Rettungswurf und dessen Wiederholung bei `turn-end` oder `turn-start`. Runden zählen die eigenen Züge des Betroffenen jeweils an deren Ende herunter; `{ "rounds": 1, "at": "turn-start" }` zählt sie jeweils an deren Beginn, und so drückt man „bis zum Beginn deines nächsten Zuges“ aus. `"of": "source"` (Capability API 1.119) zählt stattdessen die Züge dessen, der ihn auferlegt hat, beginnend mit dessen nächstem; so drückt man „bis zum Ende deines nächsten Zuges“ für jemand anderen aus. Das `{ "duration": { "rounds": 1, "of": "source" }, "endsAfter": "attacked" }` von Guiding Bolt gibt dem nächsten Angriffswurf gegen sein Ziel vor dem Ende des nächsten Zuges des Wirkenden Vorteil. Verlässt die Quelle den Kampf, zählen die Runden in den eigenen Zügen des Betroffenen. Das `delays` eines Kampfzustands (Capability API 1.120) hält zurück, was sein Betroffener nutzt: Eine Aktion aus einem seiner `catalogs`, bezahlt mit seinem `budget`, würfelt einen Würfel mit `chance.sides` Seiten, und bei `chance.atLeast` oder mehr geschieht sie noch nicht. Zu Beginn des nächsten Zuges des Betroffenen wird sie mit demselben Budget abgeschlossen und läuft weiter, wie sie gelaufen wäre, samt Antworten; kann er nicht handeln oder hat er nichts von diesem Budget, ist sie verloren. Was sie gekostet hat, bleibt in jedem Fall verbraucht. Slow in 5e ist `"delays": { "catalogs": ["spells"], "budget": "action", "chance": { "sides": 20, "atLeast": 11 } }`. `endsAfter` entfernt den Zustand nach dem ersten `own-attack` (dem nächsten Angriffswurf des Betroffenen), `attacked` (dem nächsten Angriffswurf gegen den Betroffenen) oder `own-save` (dem nächsten Rettungswurf des Betroffenen), egal was seine Uhr sagt; `{ "duration": { "rounds": 1 }, "endsAfter": "own-attack" }` bedeutet also „bei seinem nächsten Angriff vor dem Ende seines nächsten Zuges“. Ein Zustand, der einen Angriff lang hält, hält den ganzen Angriff einschließlich seines Schadens, und ein frischer, den derselbe Schlag auferlegt, bleibt bestehen. Beides braucht Capability API 1.45. `temporary` gewährt temporäre Punkte auf dem Gesundheitspool. Sie addieren sich nie; der größere Puffer bleibt. `scales` erhöht die Menge um die zusätzlichen WÜRFEL, die seine Tabelle für den gelesenen Wert vorgibt. `cost` wird über den eigenen `use`-Befehl des Bogens bezahlt. `budget` überschreibt den verbrauchten Teil des Aktionsbudgets.
+1. Das eigene `actions` des Eintrags: die `mechanics` eines Katalogeintrags, das `use` eines Gegenstands, eine Kreaturenaktion oder eine vergleichende Probe.
+2. Die `actions`-Spalte der Fähigkeitenliste: `{ "list": "knacks", "budget": "beats", "actions": { "column": "beats" } }` in `combat.abilities` liest die Kosten jeder Zeile aus ihrer `beats`-Spalte. Nur eine ganze Zahl von 1 bis 10 zählt. Ein leeres Feld, eine 0 oder alles andere zählt als 1.
+3. Eins.
 
-`plus` enthält neben `amount` bis zu drei WEITERE Mengen desselben Treffers. Jede wird getrennt gewürfelt und typisiert, etwa "und 2d6 Feuer". Ein Bestandteil lautet `{ "dice": "2d6", "flat": 1, "type": "fire" }` und kann einen eigenen `save` tragen: `{ "save": "con_save", "difficulty": 13, "onSuccess": "none" | "half" }`. Diesen würfelt das ZIEL unabhängig von den bisherigen Anforderungen der Aktion. Bei Erfolg lässt `none` nichts von diesem Bestandteil übrig und `half` die Hälfte; der Rest des Treffers bleibt in beiden Fällen unberührt. Ohne `difficulty` wird die Zahl des Rettungswurfs der Aktion verwendet, danach die `saveDifficulty` der Liste. Ein kritischer Treffer verdoppelt die Würfel jedes Bestandteils nach derselben Regel wie die der ersten Menge. Ein Bestandteil ohne `type` verwendet die Schadensart des Treffers. Der gesamte Treffer bleibt EINE Konzentrationsprüfung mit dem summierten Schaden und eine Prüfung auf Niedergeschlagenwerden. Ein Bestandteil braucht ein `amount`, zu dem er gehört; `heal` trägt keinen.
+So werden Kosten bezahlt:
 
-```json
-{
-  "kind": "attack",
-  "attackRoll": true,
-  "amount": { "dice": "1d8" },
-  "damageType": "piercing",
-  "plus": [{ "dice": "2d6", "type": "fire" }]
-}
-```
+- **Alles aus einem Budget.** Eine Aktion wird nur angeboten, solange ein Budget die gesamten Kosten deckt. Zusätzliche Aktionen, die ein Zustand dem eigenen Budget der Aktion hinzufügt, zählen, weil sie in diesem Budget liegen. Ein von einem Zustand gewährtes Budget bleibt getrennt: Es wird nie zum eigenen des Handelnden addiert und bezahlt die Aktion nur, wenn es allein die gesamten Kosten deckt.
+- **Mehrere Schläge mit einem Verbrauch.** Kauft eine Angriffsliste mehrere Schläge mit einem Verbrauch (`strikes`), gelten die Kosten für diesen Verbrauch; die übrigen Schläge bleiben kostenlos.
+- **Standardaktionen.** `standardCosts` bepreist sie nach Namen: `"standardCosts": { "ready": 2 }`. Eine, die ein Eintrag auf einem anderen Budget gewährt, kostet weiterhin eins von diesem Budget, egal was die `actions`-Spalte der Zeile dieses Eintrags sagt.
+- **Ready.** Nur eine Aktion mit Kosten von eins kann vorbereitet werden; das Vorbereiten kostet `standardCosts.ready`. Die Reaktion, die die vorbereitete Aktion auslöst, kostet eins.
+- **Zurückgehaltene und längere Zauber.** Ein bis zum nächsten Zug zurückgehaltener oder über mehrere Züge gewirkter Zauber bezahlt jedes Mal seine eigenen Kosten, wenn er bezahlt.
+- **Aktionen, die immer eins kosten.** Aufrechterhaltung (`sustains`), das Bewegen einer Zone, das Abschütteln von etwas und das Aufnehmen von etwas kosten eins.
+- **Was ein Spieler sieht.** Eine Option, die mehr als eins kostet, sagt es, „Spends 2 × Beat“, und ihre Budgetmarkierung zeigt die Zahl. Das Menü des Game Master sagt dasselbe. Ein Gegner vergleicht den Wert einer Option, die zwei Aktionen kostet, pro Aktion, gibt also nicht zwei gute Angriffe für einen Zauber auf, der nur etwas mehr als ein Angriff wert ist. Eine Ablehnung sagt, dass das Budget unter dem Preis lag, nicht nur, dass es leer war.
 
-Drei Schlüssel beschreiben die Wirkung eines Eintrags auf das Aktionsbudget des Zuges. Ein `utility`-Eintrag mit mindestens einem davon wird angeboten statt verworfen:
+#### Ein Zug mit drei Aktionen
 
-- `free`: Der Eintrag kostet überhaupt kein Budget. Die unter `cost` genannten Ressourcen werden trotzdem bezahlt. Gleichzeitig darf kein `budget` angegeben sein.
-- `gives`: Bis zu vier Angaben wie `[{ "budget": "action", "count": 1 }]`. Die Nutzung erhöht diese Budgets sofort. Der neue Bestand ist auf das normale Zugbudget plus Zugabe begrenzt, damit sich nichts für spätere Züge ansparen lässt.
-- `standard`: `{ "actions": ["dash", "disengage", "hide"], "budget": "bonus" }`. Der Besitzer darf diese Standardaktionen mit DIESEM Budget bezahlen. Sie werden neben den gewöhnlichen Aktionen als `standard:<id>@<budget>` angeboten. Besteht der Eintrag nur aus dieser Erlaubnis, bleibt er selbst dem Menü fern, denn eine Erlaubnis ist keine auswählbare Aktion.
-
-Zwei weitere Schlüssel legen die Kosten eines Angriffs oder einer Nutzung fest (Capability API 1.856). Sie stehen an jedem Eintrag, der aus dem Menü gewählt wird, und am `use` eines Gegenstands:
-
-- `actions`: Eine ganze Zahl von 1 bis 10 gibt an, wie viel seines Budgets eine Nutzung verbraucht. Ohne Angabe ist es eins. Die gesamten Kosten kommen aus einem Budget: dem eigenen des Eintrags (seinem `budget` oder dem seiner Liste) oder einem Budget, das die `grants` eines Zustands dafür anbieten. Zusätzliche Aktionen, die ein Zustand dem eigenen Budget des Eintrags hinzufügt, zählen mit. Ein gewährtes Budget bleibt getrennt und wird nie zum eigenen addiert: Zwei übrige Aktionen im einen und eine im anderen bezahlen keine Nutzung, die drei kostet. Eine Nutzung wird nur angeboten, solange ein Budget die gesamten Kosten deckt. Der Schlüssel darf nicht neben `free` stehen, nicht an einem Eintrag, der nur eine `standard`- oder `hiding`-Erlaubnis gibt, weil niemand diesen wählt, und nicht neben einem `rescue` ohne `budget`, weil nichts dafür zahlen würde. Die eigene Zahl des Eintrags hat Vorrang vor der `actions`-Spalte der Liste.
-- `lighter: true`: Ein Angriff mit diesem Eintrag verwendet die `lighter`-Stufen von `combat.attackRoll.multipleAttack` statt der üblichen. Ohne diese Stufen wird der Schlüssel abgelehnt. Das `attack` eines Gegenstands nimmt denselben Schlüssel an.
-
-Siehe [Spätere Angriffe und Aktionen mit höheren Kosten](#later-attacks-and-actions-that-cost-more).
-
-Ein Eintrag mit dem neuen `kind: "rider"` ist PASSIV: Niemand wählt ihn aus, er steht nie im Menü und fügt dem ersten passenden Treffer eines Zeitraums automatisch einen weiteren Schadensbestandteil hinzu. Er trägt `rider` und keine anderen aktiv auszuführenden Angaben:
+Dieses Beispiel macht aus dem `act`-Budget von Ember Roads drei Beats pro Zug (die ID bleibt `act`, weil vergleichende Proben und Second Breath es über diese ID verbrauchen und gewähren). Es enthält einen Zauber, der zwei davon kostet, ein leichtes Messer und ein Ready mit Kosten von zwei. Es zeigt nur die Schlüssel, die diese beiden Regeln betreffen; der Rest des Blocks entspricht dem Ember-Roads-Beispiel oben. Der Bogen hat eine `gear`-Liste mit den in `attacks` genannten Spalten und einer Ja-Nein-Spalte `nimble` sowie eine `knacks`-Liste mit einer Zahlenspalte `beats`.
 
 ```json
-{
-  "kind": "rider",
-  "rider": {
-    "on": "hit",
-    "sources": ["attacks"],
-    "requires": { "column": "finesse" },
-    "when": ["advantage", "ally-adjacent-no-disadvantage"],
-    "oncePer": "turn",
-    "amount": { "dice": "1d6" }
+"combat": {
+  "attackRoll": {
+    "dice": { "count": 1, "sides": 20 },
+    "multipleAttack": {
+      "steps": [-5, -10],
+      "lighter": { "column": "nimble", "steps": [-4, -8] }
+    }
   },
-  "scales": {
-    "from": { "field": "level" },
-    "table": [
-      [1, 0],
-      [3, 1]
+  "economy": {
+    "budgets": [
+      { "id": "act", "label": "Beat", "per": "turn", "count": 3 },
+      { "id": "answer", "label": "Answer", "per": "round", "count": 1 }
     ]
+  },
+  "standard": ["dodge", "ready"],
+  "standardCosts": { "ready": 2 },
+  "readying": { "budget": "answer" },
+  "attacks": [
+    {
+      "list": "gear",
+      "budget": "act",
+      "name": "name",
+      "toHit": { "ability": { "column": "swing" } },
+      "damage": { "dice": { "column": "damage" }, "ability": { "column": "swing" }, "type": { "column": "harm" } }
+    }
+  ],
+  "abilities": [{ "list": "knacks", "budget": "act", "actions": { "column": "beats" } }]
+}
+```
+
+Ein Eintrag in der `knacks`-Liste mit Angriffswurf und eigenen Kosten, die Vorrang vor der `beats`-Spalte haben:
+
+```json
+{
+  "id": "ember-lance",
+  "label": "Ember Lance",
+  "rows": [{ "list": "knacks", "values": { "name": "Ember Lance" } }],
+  "mechanics": {
+    "kind": "attack",
+    "attackRoll": true,
+    "amount": { "dice": "3d6" },
+    "damageType": "fire",
+    "actions": 2
   }
 }
 ```
 
-`sources` nennt die Angriffslisten, von denen der Effekt ausgeht, und `requires` eine als wahr gewertete Spalte ihrer Zeilen. So kann ein Zusatzeffekt seine Einschränkung auf bestimmte Waffen beschreiben, ohne dass die Engine wissen muss, was eine Waffe ist. Fehlen beide Angaben, gilt jeder Treffer des Besitzers. Eine aus der Tasche gehaltene Waffe ist keine Zeile; `weapons` (Capability API 1.70) nennt daher zusätzlich die Gegenstands-Tags, bei denen der Effekt auslöst: `"weapons": { "tags": ["finesse",
-"ranged"] }` löst bei einem Treffer mit einer gehaltenen Waffe aus, die eines dieser Tags trägt, einschließlich ihres Schlags mit der Nebenhand. Wer nur `weapons` nennt, löst bei keiner Zeile aus, und wer nur Zeilen nennt, bei keiner gehaltenen Waffe. Bei `when` reicht EINE Bedingung: `advantage` ist der letztlich angewendete Vorteil des Angriffswurfs. `ally-adjacent` ist ein aufrecht stehender, handlungsfähiger Verbündeter des Angreifers, auf einem Brett höchstens eine Zelle vom Ziel entfernt und ohne Brett an beliebiger Position. `ally-adjacent-no-disadvantage` (Capability API 1.126) verlangt außerdem, dass der endgültige Wurf nach dem Aufheben von Vorteil und Nachteil nicht mit Nachteil erfolgt; das obige Beispiel verwendet es für Sneak Attack. `oncePer` ist `turn` (frisch zu Beginn jedes Zuges, damit auch ein Angriff während eines fremden Zuges einen Zusatzeffekt tragen kann) oder `round`. `amount` wächst mit den eigenen `scales` des Eintrags. `type` ist die Schadensart und verwendet standardmäßig die des Treffers.
+Zwei Züge nach diesen Regeln:
+
+| Übrige Beats | Angriff | Abzug auf den Wurf |
+| --- | --- | --- |
+| 3 | Ember Lance, 2 Beats, erster Angriff | keiner |
+| 1 | Ein Schwertschlag, zweiter Angriff | -5 |
+
+| Übrige Beats | Angriff | Abzug auf den Wurf |
+| --- | --- | --- |
+| 3 | Ein Messerstich, erster Angriff | keiner |
+| 2 | Ein Messerstich, zweiter Angriff | -4 |
+| 1 | Ein Schwertschlag, dritter Angriff | -10 |
+
+Das Schwert ist nicht als `nimble` markiert und erhält deshalb die gewöhnliche Stufe für den dritten Angriff, unabhängig von den vorherigen Abzügen des Messers. Nimmt ein Zustand einen Beat weg, bleiben zwei im Zug: Ember Lance wird weiterhin angeboten, danach nichts mehr. Ready kostet zwei Beats und wird daher mit zwei oder drei übrigen angeboten; es kann einen Angriff für einen Beat vorbereiten, aber nicht Ember Lance. Ein nach einem Angriff im eigenen Zug vorbereiteter Schwertschlag wird im Zug eines anderen mit -5 ausgelöst. Wird er zuerst vorbereitet und der Schlag danach ausgeführt, wird er ohne Abzug ausgelöst. Eine Hortaktion oder ein legendärer Zauber erfolgt in einem geliehenen Zug: Dafür werden genug Beats zum Bezahlen der Kosten bereitgestellt, unabhängig vom Rest des eigenen Zuges der Kreatur. Es gibt keinen Abzug, auch nach drei eigenen Angriffen.
+
+<a id="contests-grabbing-shoving-breaking-free"></a>
+
+### Vergleichende Proben: Packen, Stoßen, Losreißen
+
+Manche Züge sind kein Angriff gegen eine Verteidigung, sondern eine vergleichende Probe: Beide Seiten würfeln, und wer besser abschneidet, setzt sich durch. Jemanden packen, ihn umstoßen oder wegstoßen und sich losreißen haben alle dieselbe Form; ein Regelsatz beschreibt daher jede davon als Daten:
+
+```json
+"checks": [
+  { "id": "brawn", "label": "Brawn", "value": { "abilityMod": "brawn" } },
+  { "id": "wits", "label": "Wits", "value": { "abilityMod": "wits" } }
+],
+"contests": [
+  {
+    "id": "grab",
+    "label": "Grab",
+    "budget": "act",
+    "attacker": { "checks": ["brawn"] },
+    "defender": { "checks": ["brawn", "wits"] },
+    "onWin": { "applies": [{ "condition": "held" }] }
+  },
+  {
+    "id": "break_free",
+    "label": "Break free",
+    "budget": "act",
+    "attacker": { "checks": ["brawn", "wits"] },
+    "defender": { "checks": ["brawn"] },
+    "from": { "holding": "held" },
+    "onWin": { "ends": [{ "condition": "held", "on": "actor" }] }
+  },
+  {
+    "id": "shove",
+    "label": "Shove back",
+    "budget": "act",
+    "attacker": { "checks": ["brawn"] },
+    "defender": { "checks": ["brawn"] },
+    "ties": "attacker",
+    "onWin": { "push": 4 }
+  }
+]
+```
+
+- **`checks`** sind die Zahlen, die eine vergleichende Probe liest, jeweils ein Wert vom Bogen, der einmal zu Kampfbeginn gelesen wird, wie eine Verteidigung oder ein Rettungswurf. Eine mit direkten Zahlen geschriebene Kreatur gibt ihre eigenen an (`"checks": { "brawn": 2 }`); eine mit Bogen liest sie daraus. Bis zu zwölf.
+- **Der Wurf.** Beide Seiten werfen deine `attackRoll.dice` und addieren den besten der Werte, die sie hier verwenden dürfen (`attacker.checks`, `defender.checks`). Die höhere Summe gewinnt; bei Gleichstand gewinnt der Verteidiger, sofern `ties` nicht `"attacker"` angibt. Das Protokoll nennt beide Seiten: „Juno versucht Grab bei Ash-hound: 12 (6 + 6) + 3 = 15 mit Brawn gegen 2 (1 + 1) + 2 = 4 mit Brawn und gewinnt.“
+- **Gewinnen** bewirkt, was `onWin` angibt, mindestens eine Sache:
+  - `applies` erlegt dem Verlierer Zustände auf, mit dem Gewinner als Quelle; ein Zustand, den du mit `endsWhenSourceDown` markierst, endet also, wenn der Festhaltende zu Boden geht. `rounds` legt fest, wie viele Runden ein Zustand anhält. Ohne diese Angabe hält er, bis etwas ihn beendet.
+  - `ends` entfernt Zustände vom Handelnden oder vom Ziel.
+  - `push` bewegt den Verlierer so weit in deiner Entfernungseinheit geradewegs vom Gewinner weg und hält vor allem Festen, vor jedem Stehenden, am Rand des Bretts und an einer Ecke, die zu eng zum Hindurchzwängen ist. Die Bewegung ist erzwungen: Sie verbraucht nichts von seiner Bewegung, und niemand greift ihn dabei an. Ein Kampf ohne Brett bewegt niemanden. Verlieren bewirkt nichts; genau das ist ein misslungenes Packen. In einem Kampf mit vier Ergebnissen kann ein kritischer Fehlschlag etwas bewirken: siehe Gegen die eigene DC des Ziels gewürfelt, unten.
+- **`from: { "holding": "held" }`** richtet eine vergleichende Probe nur auf den, der dem Handelnden diesen Zustand auferlegt hat, und bringt sie nur ins Menü, solange der Handelnde diesen Zustand hat. So drückst du Losreißen aus.
+- **`reach`**, in deiner Entfernungseinheit, gibt an, wie weit sie reicht; ohne Angabe bis in die Nachbarzelle. `reach` und `push` brauchen `combat.distance`.
+- **`strike: true`** lässt sie die Stelle eines Angriffs einnehmen, wenn eine Aktion mehrere kauft, so wie ein Angriff: Als Erstes gewählt verbraucht sie das Budget und lässt die übrigen Angriffe vorgemerkt; mit vorgemerkten Angriffen gewählt kostet sie einen davon. Die 5e-Referenz packt und stößt auf diese Weise. Eine vergleichende Probe mit `strike` zählt für `combat.attackRoll.multipleAttack` außerdem als Angriff, und der Wurf ihres Angreifers nimmt den Abzug. Der Wurf des Verteidigers nie.
+- **`actions`** (Capability API 1.856) gibt an, wie viel ihres Budgets eine Nutzung der Probe verbraucht: eine ganze Zahl von 1 bis 10, ohne Angabe eins.
+- **Im Menü** hat eine vergleichende Probe eine eigene Gruppe und nennt ihre Gewinnchance. Ein von der Engine gespielter Gegner berücksichtigt sie wie andere Optionen, bewertet sie aber niedrig: Packen oder Stoßen bereitet spätere Aktionen vor, und Losreißen ist am meisten wert, jedoch nur, solange man festgehalten wird. Ein Game Master, der einen Gegner spielt, wählt sie aus demselben Menü.
+- Bei einem vom Game Master erfundenen Gegner werden die Probenwerte auf seine Stufe begrenzt, wie seine Trefferchance.
+
+Vergleichende Proben brauchen bei einem als Paket ausgelieferten Regelsatz Capability API 1.43.
+
+<a id="rolled-against-the-targets-own-dc"></a>
+
+#### Gegen den eigenen DC des Ziels würfeln
+
+In manchen Systemen würfelt das Ziel eines Beinstellens oder einer Drohung nichts. Der Handelnde würfelt eine Probe gegen eine Zahl, die aus dem eigenen Rettungswurf oder der eigenen Probe des Ziels gebildet wird, und die Probe hat vier mögliche Ergebnisse. Schreib `defenderDc` anstelle von `defender` oder `difficulty`. Sag in einem Kampf, der vier Ergebnisse liest, mit `onCriticalWin`, was ein kritischer Erfolg bewirkt, und mit `onCriticalLoss`, was ein kritischer Fehlschlag bewirkt. Jeder Schlüssel in diesem Teil braucht Capability API 1.862, `value` und `damage` eingeschlossen.
+
+Dieses Beispiel zeigt Beinstellen und Drohen im Stil von 2e. Der Bogen hat die Rettungswürfe `reflex` und `will`, `combat.checks` enthält `athletics` und `intimidation`, `frightened` ist ein Zustand mit `value`, der Kampf liest vier Ergebnisse wie unter [Vier Erfolgsgrade](#four-degrees-of-success), und `combat.distance` ist gesetzt, weil Demoralizes `reach` es braucht:
+
+```json
+"contests": [
+  {
+    "id": "trip",
+    "label": "Trip",
+    "budget": "action",
+    "strike": true,
+    "attacker": { "checks": ["athletics"] },
+    "defenderDc": { "save": "reflex" },
+    "onWin": { "applies": [{ "condition": "prone" }] },
+    "onCriticalWin": {
+      "applies": [{ "condition": "prone" }],
+      "damage": { "dice": "1d6", "type": "bludgeoning" }
+    },
+    "onCriticalLoss": { "appliesToActor": [{ "condition": "prone" }] }
+  },
+  {
+    "id": "demoralize",
+    "label": "Demoralize",
+    "budget": "action",
+    "reach": 30,
+    "attacker": { "checks": ["intimidation"] },
+    "defenderDc": { "save": "will" },
+    "onWin": { "applies": [{ "condition": "frightened", "value": 1 }] },
+    "onCriticalWin": { "applies": [{ "condition": "frightened", "value": 2 }] }
+  }
+]
+```
+
+Der DC ist 10 plus der Bonus des Ziels auf diesen Rettungswurf. Ein Kämpfer mit Athletics +7 stellt einem Ziel mit Reflex +5 ein Bein; der DC ist also 15:
+
+| Würfel | Summe | Ergebnis | Was passiert |
+| --- | --- | --- | --- |
+| 18 | 25 | Kritischer Erfolg | Das Ziel fällt zu Boden und erleidet 1d6 Wuchtschaden |
+| 8 | 15 | Erfolg | Das Ziel fällt zu Boden |
+| 7 | 14 | Fehlschlag | Nichts |
+| 1 | 8 | Kritischer Fehlschlag | Der Kämpfer fällt zu Boden |
+
+Die Summe 8 verfehlt um 7, also ein Fehlschlag, und die natürliche 1 setzt sie um eine Stufe herab. Trip ist eine `strike`-Probe, daher erhält ein zweiter Angriff im selben Zug die -5 von `multipleAttack`: Eine gewürfelte 8 beim zweiten Angriff ergibt insgesamt 10, einen Fehlschlag. Das Protokoll zeigt Wurf und Stufe: „Juno versucht Trip gegen Ash-hound: 18 + 7 = 25 mit Athletics gegen Reflex DC 15, Kritischer Erfolg: gelingt.“
+
+- **`defenderDc`** ist `{ "save": <save id> }` oder `{ "check": <id in combat.checks> }`, mit einer optionalen `base` von 0 bis 100 (10, wenn weggelassen). Die DC ist `base` plus die Zahl des Ziels für diesen Rettungswurf oder diese Probe im Moment der vergleichenden Probe. Ein Ziel ohne Zahl dafür zählt 0.
+- **Was für den DC zählt.** Zustandsmodifikatoren des Ziels auf diesen Rettungswurf oder diese Probe zählen, feste Zahlen und mit `add` vom Bogen gelesene Werte. Modifikatoren derselben Art zählen wie unter [Zahlen derselben Art](#numbers-of-one-kind). Nichts, was zu einem Wurf gehört, zählt, weil das Ziel nicht würfelt: zusätzliche Würfel, Vorteil oder Nachteil, ein für nach dem Wurf zurückgehaltener Bonus, Deckung und das Misslingen eines Rettungswurfs ohne Würfeln.
+- **Einer von vieren.** Eine vergleichende Probe nennt einen der Schlüssel `defender`, `difficulty`, `defenderDc` und `recoveryDc` (siehe [Erste Hilfe und Heilung ohne zusätzliches Verwundet](#first-aid-and-healing-that-spares-wounded)). `defenderDc` und `recoveryDc` werden in einem `dice-pool`- oder `symbol-pool`-Kampf abgelehnt, weil dort keine Summe den Wert erreichen kann, ebenso bei einer Probe mit `pulls` oder `from`, die gegen den DC zum Entkommen aus dem Griff gewürfelt wird.
+- **In einem Kampf mit zwei Ergebnissen** gewinnt der Handelnde, wenn die Summe den DC erreicht, wie bei `difficulty`. `ties` gilt nicht.
+- **In einem Kampf mit vier Ergebnissen** (`attackRoll.outcomes` auf `"resolution"`) liest eine Probe mit `defenderDc`, `onCriticalWin` oder `onCriticalLoss` die Stufen von `resolution.outcomes` anhand ihres Abstands zum DC, einschließlich einer natürlichen 20 oder 1. Beide Erfolgsstufen gewinnen, beide Fehlschlagsstufen verlieren. Eine `difficulty`-Probe ohne diese Schlüssel wird wie bisher ohne Stufe gewonnen oder verloren.
+- **`onCriticalWin`** nimmt dieselben Schlüssel wie `onWin` an und führt sie bei einem kritischen Erfolg anstelle von `onWin` aus. Ohne Angabe bewirkt ein kritischer Erfolg, was `onWin` sagt.
+- **`onCriticalLoss`** ist `{ "appliesToActor": [...] }`: ein bis acht Zustände, jeweils `{ "condition", "rounds", "value" }`, wobei nur `condition` erforderlich ist. Bei einem kritischen Fehlschlag werden sie dem Handelnden auferlegt, der selbst als Quelle gilt. Ein gewöhnlicher Fehlschlag bewirkt nichts. Gegen jemanden, der stirbt, darf es auch `raisesDying` nennen.
+- **Wo die kritischen Schlüssel funktionieren.** `onCriticalWin` und `onCriticalLoss` brauchen einen Kampf mit vier Ergebnissen und eine Probe gegen `defenderDc`, `difficulty` oder `recoveryDc`. Sie werden in einem Kampf mit zwei Ergebnissen, bei einer Probe mit `defender`, bei der das Ziel würfelt, und bei einer Probe mit `pulls` oder `from` abgelehnt.
+- **Nach dem Wurf.** Die Stufe wird gelesen, sobald alle nachträglichen Änderungen vorliegen, etwa ein zurückgehaltener Bonus oder ein abgezogener Würfel. Eine Rettung, die einen Fehlschlag zum Erfolg macht, ergibt einen gewöhnlichen Erfolg, nie einen kritischen. Ein zurückgehaltener Bonus und ein als 20 gezählter Würfel ändern die Summe wie jede andere Änderung und können daher einen kritischen Erfolg erreichen.
+- **`value`** an einem `applies`-Eintrag von `onWin`, `onCriticalWin` oder `appliesToActor` legt den Zustand mit diesem Wert auf, wie das `applies` einer Aktion (siehe [Zustände mit einem Wert](#conditions-with-a-value)). Der Zustand muss `value` deklarieren, und die Zahl darf dessen `max` nicht überschreiten. Ein `both.applies`-Eintrag darf auch `{ "condition": "frightened", "value": 2 }` schreiben, ohne `rounds`. Eine bloße ID funktioniert dort weiterhin.
+- **`damage`** an `onWin` oder `onCriticalWin` ist `{ "dice", "flat", "type" }`, mit Würfeln, einem festen Betrag oder beidem. Listet der Block `combat.damageTypes` auf, muss `type` einer davon sein. Das Ziel erleidet den Schaden als einfachen Betrag nach den Zuständen und dem Stoß des Ergebnisses. Resistenzen, Schwächen und Immunitäten des Ziels zählen. Es ist kein Treffer: Er öffnet keinen `hit`-Moment, löst keinen Zusatzeffekt aus und wird bei einem kritischen Erfolg nie verdoppelt.
+- **Im Menü** zeigt die Probe eine Gewinnchance: Erfolg und kritischer Erfolg zusammen. Ein von der Engine gespielter Gegner wägt alle vier Ergebnisse ab: den Schaden, was jeder Erfolg auferlegt und was ein kritischer Fehlschlag ihm selbst auferlegen würde.
+- **Das Protokoll** nennt den Rettungswurf oder die Probe, gegen die gewürfelt wurde, samt DC. In einem Kampf mit vier Ergebnissen nennt es auch die Stufe mit der Beschriftung deines Regelsatzes.
+
+<a id="creatures-and-opponents"></a>
+
+## Kreaturen und Gegner
+
+Diese Abschnitte behandeln die Gegner in einem Kampf, ob vorab geschrieben oder erfunden.
+
+<a id="creatures-a-bestiary-a-fight-reads"></a>
 
 ### Kreaturen: Ein Bestiarium für Kämpfe
 
@@ -773,11 +1242,11 @@ Die folgenden Zahlen sind die direkte Schreibweise für eine Kreatur. Eine in de
 - `traits`: Kurze Paare aus Name und Text für den Game Master. Sie werden nie regeltechnisch aufgelöst. Alles mit Zahlen gehört deshalb in eine Aktion.
 - `signaturePoints`: Punkte, die zu Beginn des eigenen Zuges zurückkehren und für `signature`-Aktionen ausgegeben werden.
 - `riders`: Bis zu vier Zusatzeffekte wie `rider` an einem Katalogeintrag, hier direkt im Block. Jeder hat die Form `{ "id": "pack", "name": "Pack", "on": "hit", "oncePer": "turn" | "round", "amount": { "dice": "1d6" } }`, mit optionalem `type` und optionalen `actions` für die eigenen Aktionen dieses Blocks, bei denen er auslöst. Ein Block-Zusatzeffekt liest keine Bogenliste; deshalb hat er die Schlüssel `sources` und `requires` nicht. Eine als Bogen geschriebene Kreatur erhält wie ein Charakter die Zusatzeffekte ihrer Listen.
-- `actions`: Bis zu zwölf, jeweils mit eigener `id`. Eine Aktion enthält die Angaben eines handgeschriebenen Werteblocks (`toHit`, `autoHit`, `damage`, `save`, `applies`, `targetCount`, `reach`, `range`, `area`) sowie vier nur für Kreaturen vorgesehene Angaben. `reach` ist die Nahkampfreichweite, `range` die Wurf- oder Schussreichweite und `area` die betroffene Form, alles in deiner eigenen Entfernungseinheit. `range` darf eine einfache Zahl sein oder `{ "normal": 30, "long": 120 }`, wenn größere Entfernung mit einem Abzug erreichbar bleibt. `area` lautet `{ "shape": "burst" | "cone" | "line", "size": n, "friendlyFire": false }`; siehe Positionen:
+- `actions`: Bis zu sechzehn (zwölf vor Capability API 1.754), jeweils mit eigener `id`. Eine Aktion enthält die Angaben eines handgeschriebenen Werteblocks (`toHit`, `autoHit`, `damage`, `save`, `applies`, `targetCount`, `reach`, `range`, `area`) sowie vier nur für Kreaturen vorgesehene Angaben. `reach` ist die Nahkampfreichweite, `range` die Wurf- oder Schussreichweite und `area` die betroffene Form, alles in deiner eigenen Entfernungseinheit. `range` darf eine einfache Zahl sein oder `{ "normal": 30, "long": 120 }`, wenn größere Entfernung mit einem Abzug erreichbar bleibt. `area` lautet `{ "shape": "burst" | "cone" | "line", "size": n, "friendlyFire": false }`; siehe Positionen:
   - `uses`: `{ "per": "encounter" | "day", "count": n }`. Sind die Nutzungen aufgebraucht, verschwindet die Aktion aus dem Menü.
   - `recharge`: `{ "dice": { "count": 1, "sides": 6 }, "from": 5 }`. Die Aktion beginnt verfügbar, wird bei Nutzung verbraucht und würfelt zu Beginn des eigenen Zuges der Kreatur. `from` oder höher stellt sie wieder her. Das Protokoll zeigt die Würfel in beiden Fällen.
   - `damage.alternatives` (Capability API 1.102): Bis zu vier Mengen, die sie anstelle ihrer ersten verursacht, jede `{ "when": ..., "dice": "1d10", "flat": 3 }`; die erste, die zutrifft, gewinnt. Art, Bestandteile und Qualitäten bleiben die der Aktion. `"when": "twoHanded"` trifft zu, sofern die Kreatur nicht `"shield": true` hat; das ist „oder 8 (1d10 + 3) Hiebschaden, wenn mit zwei Händen geführt“ in 5e. `"when": { "selfHealthAtMost": 0.5 }` trifft zu, solange ihre Gesundheit höchstens diesen Anteil ihres Höchstwerts beträgt; das ist das „oder 5 (2d4) Stichschaden, wenn der Schwarm die Hälfte seiner Trefferpunkte oder weniger hat“ eines Schwarms. Die Vorhersage des Menüs und der Schlag lesen sie beide so, wie sie gerade steht.
-  - `sequence`: Andere Aktionen desselben Blocks in Reihenfolge, jede mit eigenem Ziel. **So wird eine Kreatur geschrieben, die mit einer Aktion zweimal angreift.** Ein Budget bezahlt die gesamte Folge. Eine Folge hat keine eigenen Wirkungen und darf nie eine andere Folge nennen.
+  - `sequence`: Andere Aktionen desselben Blocks in Reihenfolge, jede mit eigenem Ziel. **So wird eine Kreatur geschrieben, die mit einer Aktion zweimal angreift.** Ein Budget bezahlt die gesamte Folge. Eine Folge hat keinen eigenen Angriff oder Schaden und darf nie eine andere Folge nennen.
   - `actions` und `lighter` (Capability API 1.856): `actions` gibt an, wie viel ihres Budgets eine Nutzung verbraucht, als ganze Zahl von 1 bis 10 (ohne Angabe eins). `lighter: true` lässt ihre Angriffe die `lighter`-Stufen von `combat.attackRoll.multipleAttack` verwenden. Eine Folge wird einmal mit ihrem eigenen `actions` bezahlt; die genannten Aktionen werden nicht erneut berechnet. Eine `free`-, `signature`- oder `lair`-Aktion verbraucht kein Budget und nimmt daher kein `actions` an. Siehe [Spätere Angriffe und Aktionen mit höheren Kosten](#later-attacks-and-actions-that-cost-more).
   - `signature`: `{ "cost": n }`, bezahlt mit den eigenen Punkten der Kreatur statt mit einem Budget und nur, während jemand anderes handelt. Der Kampf bietet sie im Fenster zwischen zwei Zügen an; siehe Fenster.
   - `reaction`: Dasselbe Objekt wie `mechanics.reaction` eines Katalogeintrags (siehe Fenster): Die Aktion steht in keinem Zugmenü und wird stattdessen in dem Moment angeboten, den sie nennt. Eine Reaktion ist nicht zugleich eine Signaturaktion, und keine Folge darf eine enthalten.
@@ -793,10 +1262,10 @@ Die folgenden Zahlen sind die direkte Schreibweise für eine Kreatur. Eine in de
       "applies": [{ "condition": "parrying", "duration": { "rounds": 1 }, "endsAfter": "attacked" }]
     }
     ```
-- Ein Rettungswurf braucht eine Schwierigkeit an der Aktion selbst: `save.difficulty` für einen durch die Aktion erzwungenen Rettungswurf oder `saveDifficulty` für einen durch Rettungswurf endenden Zustand, wenn die Aktion keinen eigenen Rettungswurf hat. Auch bei einer Kreatur mit Bogen wird eine Blockaktion in direkten Zahlen geschrieben; die Schwierigkeit steht daher an der Aktion. Der eigene Rettungswurf eines Schadensbestandteils darf seine `difficulty` auslassen und auf dieselbe Zahl zurückgreifen.
-- `damage.plus` ist dieselbe Liste von Schadensbestandteilen wie `plus` an einem Katalogeintrag und wird genauso gelesen: `"damage": { "dice": "1d6", "flat": 2, "type": "piercing", "plus": [{ "dice": "1d4", "type": "fire" }] }` beschreibt einen Biss mit eigenem Feuerschaden, auf den Resistenzen und Verdopplung getrennt angewendet werden.
+- A save needs a difficulty on the action itself: `save.difficulty` for a save the action forces, or `saveDifficulty` for a condition that ends on a save when the action has no save of its own. A block action is written in plain numbers even on a creature with a sheet, so that number lives on the action. A clause's own save may leave its `difficulty` out and fall back to that same number.
+- `damage.plus` ist dieselbe Liste von Schadensbestandteilen wie `plus` eines Katalogeintrags und wird genauso gelesen: `"damage": { "dice": "1d6", "flat": 2, "type": "piercing", "plus": [{ "dice": "1d4", "type": "fire" }] }` ist ein Biss, dessen Feuerschaden eine eigene Menge ist, auf die Resistenz und Verdopplung getrennt angewendet werden.
 
-Eine Kreaturenaktion kann mit `heal` Trefferpunkte zurückgeben (Würfel, ein fester Betrag oder beides), begrenzt auf das Maximum ihres Ziels. `targets: "ally"` erreicht ihre eigene Seite, einschließlich ihrer selbst; `targets: "any"` erreicht beide Seiten. Ohne `targets` erreicht sie wie bisher die andere Seite. Diese Schlüssel brauchen Capability API 1.121. Eine Heilung trägt kein `damage`, `toHit`, `save` oder `area`; `targets` nimmt kein `self` oder `sequence` an, und eine Folge trägt keinen der beiden Schlüssel. Healing Touch eines Deva ist:
+Eine Kreaturenaktion kann mit `heal` Trefferpunkte zurückgeben (Würfel, ein fester Betrag oder beides), begrenzt auf das Maximum ihres Ziels. `targets: "ally"` erreicht ihre eigene Seite, einschließlich ihrer selbst; `targets: "any"` erreicht beide Seiten. Ohne `targets` erreicht sie die andere Seite. Diese Schlüssel brauchen Capability API 1.121. Eine Heilung kann kein `damage`, `toHit`, `save` oder `area` haben. Eine Aktion mit `targets` kann nicht gleichzeitig `self` oder `sequence` haben, und eine Folge kann weder `heal` noch `targets` haben. Healing Touch eines Deva ist:
 
 ```json
 {
@@ -827,7 +1296,7 @@ Das `spellcasting` einer Kreatur (Capability API 1.123) wirkt Katalogzauber, ohn
 
 Für einen Vettelzirkel ergänzt du neben `spells` `"coven": { "id": "marsh_hags", "size": 3, "within": 30 }` und an jedem gemeinsamen Zauber `"coven": true`. Diese Zauber werden nur angeboten, solange mindestens drei stehende Kampfbeteiligte auf der Seite des Wirkenden diese Zirkel-ID tragen, jeder innerhalb von 30 Entfernungseinheiten des Regelsatzes um den Wirkenden, gemessen als einfache Zellenentfernung. Ohne Brett zählen alle stehenden Mitglieder. Die Nutzungen jedes Zaubers bilden einen gemeinsamen Pool für den Zirkel, geschlüsselt nach Zirkel-ID und Eintrag. Ein Zirkelblock braucht einen Zirkelzauber und ein Zirkelzauber den Block; doppelte Einträge werden abgelehnt. Eine vom Game Master vorgeschlagene Kreatur verliert beim Begrenzen ihr `spellcasting`, weil eine Bedrohungsskala eine Zauberliste nicht begrenzen kann.
 
-Die Testkopie eines 5e-Entwurfs der Engine, `docs/development/ruleset-5e-2014.example.json`, enthält ein Bestiarium mit fünf handgeschriebenen Kreaturen. Sie decken eine Aktionsfolge, Wiederaufladung, einen Rettungswurf mit Zustand, Resistenzen und Immunitäten, begrenzte Nutzungen, Signaturpunkte und eine als Bogen geschriebene Kreatur ab. Das vollständige SRD-Bestiarium findest du in `catalogs/creatures.json` des offiziellen [Pakets 5e (SRD 5.1)](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014).
+Die 5e-Testkopie der Engine, `docs/development/ruleset-5e-2014.example.json`, enthält ein Bestiarium mit fünf handgeschriebenen Kreaturen. Sie decken eine Aktionsfolge, Wiederaufladung, einen Rettungswurf mit Zustand, Resistenzen und Immunitäten, begrenzte Nutzungen, Signaturpunkte und eine als Bogen geschriebene Kreatur ab. Das vollständige SRD-Bestiarium findest du in `catalogs/creatures.json` des offiziellen [Pakets 5e (SRD 5.1)](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014).
 
 #### Eine Kreatur in den eigenen Begriffen deines Regelsatzes
 
@@ -866,11 +1335,11 @@ Eine Kreatur muss nicht mit direkten Zahlen geschrieben werden. Gib ihr stattdes
 - Auch der Game Master kann eine solche Kreatur erfinden. Sie wird auf ihre Stufe begrenzt; siehe "Nicht vorab geschriebene Gegner".
 - Ein Paket mit einer solchen Kreatur deklariert Capability API 1.34.
 
-Der Toll Sergeant des 5e-Entwurfs setzt dasselbe auf einem d20-Bogen um: Rüstungsklasse, Trefferpunkte, Rettungswürfe und zwei Angriffe pro Aktion stammen alle aus seinen eigenen Feldern und seiner Angriffsliste.
+Der Toll Sergeant der 5e-Testkopie setzt dasselbe auf einem d20-Bogen um: Rüstungsklasse, Trefferpunkte, Rettungswürfe und zwei Angriffe pro Aktion stammen alle aus seinen eigenen Feldern und seiner Angriffsliste.
 
 #### Nicht vorab geschriebene Gegner
 
-Erfindet der Game Master einen Gegner, begrenzt die Engine den Vorschlag vor jedem Wurf auf deine `threat`-Skala: Gesundheit auf den Stufenbereich, Verteidigung, Trefferbonus und Rettungswurfschwierigkeiten auf höchstens zwei über den jeweiligen Stufenwert. Der Schaden wird so weit verringert, bis die beste Runde der Kreatur – ihre stärkste Folge oder Einzelaktion gegen ein Ziel – innerhalb von `damagePerRound` der Stufe liegt. Zuerst sinkt die Würfelzahl, dann der feste Anteil, dann wird ein Angriff aus einer Folge entfernt und erst danach die Würfelgröße reduziert. Nichts wird auf null reduziert. Im Regelsatz unbekannte Namen werden entfernt: unbekannte Schadenstypen, Zustände und Rettungswürfe sowie alles nach den ersten sechs Aktionen. Eine nicht deklarierte Stufe fällt auf die unterste deiner Skala zurück. Jede Änderung wird als einfacher Satz zurückgegeben, damit das Protokoll sie erklären kann.
+Erfindet der Game Master einen Gegner, begrenzt die Engine den Vorschlag vor jedem Wurf auf deine `threat`-Skala: Gesundheit auf den Stufenbereich, Verteidigung, Trefferbonus und Rettungswurfschwierigkeiten auf höchstens zwei über den jeweiligen Stufenwert. Der Schaden wird so weit verringert, bis die beste Runde der Kreatur – ihre stärkste Folge oder Einzelaktion gegen ein Ziel – innerhalb von `damagePerRound` der Stufe liegt. Zuerst sinkt die Würfelzahl, dann der feste Anteil, dann wird ein Angriff aus einer Folge entfernt und erst danach die Würfelgröße reduziert. Der Schaden wird nie auf null reduziert. Im Regelsatz unbekannte Namen werden entfernt: unbekannte Schadenstypen, Zustände und Rettungswürfe sowie alles nach den ersten sechs Aktionen. Eine nicht deklarierte Stufe fällt auf die unterste deiner Skala zurück. Jede Änderung wird als einfacher Satz zurückgegeben, damit das Protokoll sie erklären kann.
 
 Auch eine erfundene Kreatur darf wie eine Bestiariumkreatur als `sheet` geschrieben sein. So erhält ein erfundener Magier Plätze und Zauber. Der Game Master sieht die IDs deines Bogens samt erlaubten Inhalten, die vom Kampf gelesenen Listen und die dafür in deinen Katalogen angebotenen Namen. Ein Zauber wird dadurch benannt statt beschrieben: Eine Zeile, die einen Katalogeintrag ohne Beachtung der Groß- und Kleinschreibung nennt, wird zu diesem Eintrag. Die eigenen Werte des Game Master, etwa ob der Zauber vorbereitet ist, werden darübergelegt. Der Bogen wird nachsichtig gelesen, weil er von einem Modell stammt. Unbekannte Namen entfallen, Werte werden an ihr Feld oder ihre Spalte angepasst, und neben dem Bogen geschriebene Zahlen werden nicht verwendet.
 
@@ -878,7 +1347,7 @@ Eine erfundene Kreatur, die kein Boss ist, bleibt auf das vom Regelsatz Erlaubte
 
 Eine Liste, deren Quelle für Kampffähigkeiten `invented: false` nennt, wird dem Game Master für einen erfundenen Bogen nicht gezeigt. Trotzdem eingetragene Zeilen werden entfernt, ob Boss oder nicht; ein Satz nennt die entfernten Zeilen.
 
-Einen Boss darf der Game Master als mögliche Ausnahme vollständig selbst schreiben. Bei ihm wird nur eine gesperrte Liste entfernt und nichts ergänzt.
+Der Game Master darf einen Boss vollständig selbst schreiben, einschließlich Ausnahmen von deinen Regeln. In diesem Schritt entfernt die Engine bei einem Boss nur Listen mit `invented: false` und ergänzt nichts.
 
 Danach werden beide auf ihre Stufe begrenzt:
 
@@ -889,9 +1358,9 @@ Dein eigenes Bestiarium wird niemals begrenzt. Seine Daten stammen von dir; die 
 
 #### Kreaturen in der Wildnis
 
-Capability API 1.863 ergänzt drei Schlüssel für wilde Begegnungen auf der Weltkarte eines Spiels, bei denen die Party auf Wegen und in der Wildnis zufällig den Kreaturen des Landes begegnet. Die Engine prüft diese Schlüssel beim Import deines Regelsatzes. Die wilden Begegnungen, die sie auslesen, gibt es in dieser Version noch nicht; vorerst bereiten die Schlüssel dein Bestiarium darauf vor. Ein Regelsatz, der einen davon nutzt, deklariert 1.863.
+Capability API 1.863 ergänzt drei Schlüssel für Begegnungen in der Wildnis auf der Weltkarte eines Spiels, bei denen die Gruppe unterwegs auf Straßen und in der Wildnis zufällig auf die Kreaturen des Landes trifft. Die Engine prüft diese Schlüssel beim Import deines Regelsatzes. Die Begegnungen in der Wildnis, die sie lesen, sind in dieser Version noch nicht enthalten; vorerst bereiten die Schlüssel dein Bestiarium nur darauf vor. Ein Regelsatz, der einen davon nutzt, deklariert 1.863.
 
-Die Weltkarte gibt jedem Landstrich eine Gefahrenstufe von 1 bis 30: niedrig dort, wo ein Spiel beginnt, höher in seinen rauen, fernen Regionen. `combat.threat.wildLevels` legt als `[lowest, highest]` fest, welche Party-Stufen dieser Bereich abdeckt. Ein 5e-Regelsatz schreibt `[1, 20]`. Ohne Angabe verwendet die Engine das niedrigste und höchste `byLevel` deines Begegnungsbudgets oder 1 bis 20, wenn du kein Budget hast.
+Die Weltkarte gibt jedem Landstrich eine Gefahrenstufe von 1 bis 30: niedrig dort, wo ein Spiel beginnt, höher in seinen rauen, entlegenen Gegenden. `combat.threat.wildLevels` gibt als `[lowest, highest]` an, welche Stufen deiner Gruppe dieser Bereich abdeckt. Ein 5e-Regelsatz würde `[1, 20]` schreiben. Ohne diese Angabe verwendet die Engine das niedrigste und höchste `byLevel` deines Begegnungsbudgets oder 1 bis 20, wenn du kein Budget hast.
 
 Jede Kreatur kann angeben, wo sie lebt:
 
@@ -899,13 +1368,15 @@ Jede Kreatur kann angeben, wo sie lebt:
 "creature": { "tier": "pack", "habitats": ["forest", "swamp"], "…": "…" }
 ```
 
-Die Landtypen sind `grassland`, `forest`, `desert`, `snow`, `swamp`, `mountain`, `coast`, `ruins`, `underground` und `urban`. Eine Kreatur mit `habitats` wird nur in diesem Land angetroffen. Eine Kreatur ohne diese Angabe wird dort angetroffen, wo nichts lebt, das diesen Landtyp nennt.
+Die Landschaften sind `grassland`, `forest`, `desert`, `snow`, `swamp`, `mountain`, `coast`, `ruins`, `underground` und `urban`. Eine Kreatur mit `habitats` wird nur in der angegebenen Landschaft angetroffen. Eine Kreatur ohne diese Angabe wird überall dort angetroffen, wo keine Kreatur lebt, die diese Landschaft nennt.
 
-Schreib `"wild": false` an eine Kreatur, die nie zufällig angetroffen werden soll, etwa einen fest eingeplanten Bösewicht oder eine Gestalt, in die ein Zauber jemanden verwandelt. Eine Kreatur mit `legendaryResistance`, `lairInitiative` oder `signaturePoints` zählt als Boss und wird ebenfalls nie zufällig angetroffen.
+Schreib `"wild": false` bei einer Kreatur, die nie zufällig angetroffen werden soll, etwa einem für eine bestimmte Szene vorgesehenen Schurken oder einer Gestalt, in die ein Zauber jemanden verwandelt. Eine Kreatur mit `legendaryResistance`, `lairInitiative` oder `signaturePoints` zählt als Boss und wird ebenfalls nie zufällig angetroffen.
 
-### Positionen: Ein Kampf auf einem Brett
+<a id="positions-a-fight-on-a-board"></a>
 
-Ein Kampf bleibt in der Vorstellung, bis dein Block den Wert einer Brettzelle angibt. Mit `distance` kann er auf einem Raster stattfinden. Dann bekommen Bewegung, Nah- und Fernkampfreichweiten, Flächen, Sichtlinien, Deckung und Angriffe auf Weggehende eine Bedeutung. Jede Zahl stammt von dir; die Engine stellt nur das Brett bereit.
+## Positionen: Ein Kampf auf einem Brett
+
+Ein Kampf bleibt in der Vorstellung, bis dein Block die Größe einer Brettzelle angibt. Mit `distance` kann er auf einem Raster stattfinden. Dann bekommen Bewegung, Nah- und Fernkampfreichweiten, Flächen, Sichtlinien, Deckung und Angriffe auf Weggehende eine Bedeutung. Jede Zahl stammt von dir; die Engine stellt nur das Brett bereit.
 
 ```json
 "distance": { "label": "ft", "perCell": 5 },
@@ -920,11 +1391,11 @@ Ember Roads deklariert davon eine einzige Zeile und sonst nichts. Genau darum ge
 "distance": { "label": "paces", "perCell": 2 }
 ```
 
-**Die Zelle.** `distance.perCell` gibt an, wie viel DEINER Einheit eine Zelle entspricht. `label` benennt diese Einheit. Alle Entfernungen des Blocks verwenden sie: `economy.movement`, `speed` einer Kreatur, `reach` und `range` einer Waffe sowie `reach` und `range` einer Kreaturenaktion. Ein Katalog mit eigenen `units.distance` rechnet seine `mechanics.range` und `area.size` mit seinem eigenen `perCell` um; ohne eigene Angabe verwendet er diese. Eine positive Entfernung wird auf die nächste Zelle gerundet, niemals auf null. Alles mit einer positiven Zahl reicht daher mindestens eine Zelle weit. Null ist keine kurze Entfernung, sondern behält ihre eigene Bedeutung: `mechanics.range` gleich 0 bedeutet selbst oder Berührung; eine Berührung eines anderen reicht bis in die Nachbarzelle. Eine Waffenzeile mit 0 in ihrer `reach`- oder `range`-Spalte hat dagegen keine entsprechende Entfernung.
+**Die Zelle.** `distance.perCell` gibt an, wie viel DEINER Einheit eine Zelle entspricht. `label` benennt diese Einheit. Alle Entfernungen im `combat`-Block verwenden sie: `economy.movement`, `speed` einer Kreatur, `reach` und `range` einer Waffe sowie `reach` und `range` einer Kreaturenaktion. Ein Katalog mit eigenen `units.distance` rechnet seine `mechanics.range` und `area.size` mit seinem eigenen `perCell` um; ohne eigene Angabe verwendet er diese. Eine positive Entfernung wird auf die nächste Zelle gerundet, niemals auf null. Alles mit einer positiven Zahl reicht daher mindestens eine Zelle weit. Null ist keine kurze Entfernung, sondern behält ihre eigene Bedeutung: `mechanics.range` gleich 0 bedeutet selbst oder Berührung; eine Berührung eines anderen reicht bis in die Nachbarzelle. Eine Waffenzeile mit 0 in ihrer `reach`- oder `range`-Spalte hat dagegen keine entsprechende Entfernung.
 
-**Ob ein Kampf auf einem Brett stattfindet.** Zwei Voraussetzungen müssen erfüllt sein: Dein Block deklariert `distance`, und das Spiel ist auf den Kampfstil **Tactical** eingestellt. Mit **Turn-Based** oder einem Regelsatz ohne `distance` bleibt der Kampf wie bisher in der Vorstellung: Jeder kann jeden anvisieren, und nichts von den folgenden Angaben wird gelesen.
+**Ob ein Kampf auf einem Brett stattfindet.** Zwei Voraussetzungen müssen erfüllt sein: Dein Block deklariert `distance`, und das Spiel ist auf den Kampfstil **Tactical** eingestellt. Mit **Turn-Based** oder einem Regelsatz ohne `distance` bleibt der Kampf in der Vorstellung: Jeder kann jeden anvisieren, und nichts von den folgenden Angaben wird gelesen. Mit **Narrated** startet die Engine keinen Regelsatz-Kampf: Der Game Master beschreibt den Kampf als Teil der Geschichte, und dein `combat`-Block löst nichts auf.
 
-**Welche Stile ein Spiel verwenden darf.** `combat.styles` nennt die Kampfstile, die ein Spiel mit deinem Regelsatz verwenden darf, per ID: `classic`, `tactical` oder einen von einem Client registrierten Stil (bis zu 8, jeden einmal und mindestens einen von `classic` und `tactical`). Ohne Angabe werden wie bisher alle Stile angeboten. Ein Regelsatz, dessen Regeln ein Brett brauchen (Flächen, Reichweite, Deckung, Flankieren), gibt `"styles": ["tactical"]` an: Der Assistent für ein neues Spiel und die Spieleinstellungen bieten dann nur **Tactical** an, sodass seine Kämpfe immer Positionen haben. Ein Spiel, das bereits mit einem nicht aufgeführten Stil gespeichert wurde, verwendet den ersten aufgeführten Stil, den der Client darstellen kann (auf einem Client ohne einen der aufgeführten registrierten Stile den ersten aufgeführten eingebauten Stil). Ein Spiel kann weder mit einem ausgelassenen Stil erstellt noch in seinen Einstellungen auf einen solchen umgestellt werden. Ein bereits laufender Kampf behält den Stil, mit dem er begonnen hat. Die Liste gilt unabhängig davon, ob der Combat Director eingeschaltet ist; sie schränkt damit auch Marinaras eigene Turn-Based- und Tactical-Kämpfe mit deinem Regelsatz ein. Ein Regelsatz, der `styles` verwendet, braucht Capability API 1.379.
+**Welche Stile ein Spiel verwenden darf.** `combat.styles` nennt die Kampfstile, die ein Spiel mit deinem Regelsatz verwenden darf, per ID: `classic`, `tactical`, `narrated` oder einen von einem Client registrierten Stil (bis zu 8, jeden einmal und mindestens einen von `classic`, `tactical` und `narrated`). Ohne Angabe werden alle Stile angeboten. Der Stil `classic` heißt in der App **Rundenbasiert**. Ein Regelsatz, dessen Regeln ein Brett brauchen (Flächen, Reichweite, Deckung, Flankieren), gibt `"styles": ["tactical"]` an: Der Assistent für ein neues Spiel und die Spieleinstellungen bieten dann nur **Tactical** an, sodass seine Kämpfe immer Positionen haben. Ein Spiel, das bereits mit einem nicht aufgeführten Stil gespeichert wurde, verwendet den ersten aufgeführten Stil, den der Client darstellen kann (auf einem Client ohne einen der aufgeführten registrierten Stile den ersten aufgeführten eingebauten Stil). Ein Spiel kann weder mit einem ausgelassenen Stil erstellt noch in seinen Einstellungen auf einen solchen umgestellt werden. Ein bereits laufender Kampf behält den Stil, mit dem er begonnen hat. Die Liste gilt unabhängig davon, ob der Combat Director eingeschaltet ist; sie schränkt damit auch Marinaras eigene Turn-Based- und Tactical-Kämpfe mit deinem Regelsatz ein. Ein Regelsatz, der `styles` verwendet, braucht Capability API 1.379 oder 1.878, wenn er von den dreien nur `narrated` aufführt. Führe `narrated` auf, wenn dein Regelsatz Spielern diese Wahl lassen soll.
 
 ```json
 "combat": {
@@ -936,9 +1407,13 @@ Ember Roads deklariert davon eine einzige Zeile und sonst nichts. Genau darum ge
 
 **Was Spieler sehen.** Das Brett wird mit dem Gelände des taktischen Stils gezeichnet. Jedes Feld ist eine Schaltfläche, per Zeiger oder Pfeiltasten erreichbar, und nennt seine Art, seine Belegung und seine Bedeutung für die angefangene Auswahl. Bei Bewegung leuchten die vom Menü angebotenen Felder auf, jeweils mit Kosten IN DEINER EINHEIT. Der Weg wird eingezeichnet. Felder, deren Weg einen Angriff provoziert, erscheinen bernsteinfarben; unter dem Brett werden die Angreifer genannt. Eine Option mit Zielauswahl hebt erlaubte Ziele gleichzeitig auf dem Brett und in der Liste hervor. Eine Option mit `area` zielt auf ein Feld. Das Feld unter dem Zeiger zeigt die Betroffenen, einschließlich Verbündeter. Die verbleibende Bewegungsweite steht neben deinen Budgets, wieder in deiner Einheit. Der Bildschirm misst nichts davon selbst: Jedes Feld, jede Kostenangabe, jeder Weg, jedes Ziel und jeder Zielpunkt kommen vom Server.
 
-**Bewegung.** Die Zugreichweite ist `economy.movement` eines Gruppenmitglieds oder `speed` der Kreatur, geteilt durch `perCell` und ABGERUNDET, mindestens aber eine Zelle, solange Bewegung überhaupt möglich ist. Sie füllt sich zu Beginn des eigenen Zuges auf und darf vor, zwischen und nach Aktionen verbraucht werden: gehen, angreifen, weitergehen. Unter `economy.movementCosts` beginnt ein Zug ohne Bewegungsweite, die stattdessen gekauft wird (siehe unten **Gehen, das eine Aktion kostet**). Ein Feld kostet beim Betreten einen Punkt, schwieriges Gelände mehr. Es gibt acht Richtungen mit gleichen Kosten, wie auf den dafür vorgesehenen Tischrollenspielrastern. Verbündete dürfen passiert werden, doch auf niemandem darf die Bewegung enden. Gegner gelten als Wände. Feste Hindernisse dürfen weder betreten noch diagonal zwischen zwei solchen Zellen umgangen werden.
+<a id="movement-and-walking-that-costs-an-action"></a>
 
-**Gehen, das eine Aktion kostet** (Capability API 1.864). Ohne weitere Angabe beginnt jeder Zug mit seiner ganzen Bewegungsweite und `dash` fügt eine weitere hinzu. Ein System, in dem Bewegung eine Zugaktion verbraucht, schreibt `movementCosts` in `combat.economy`:
+### Bewegung und Gehen, das eine Aktion kostet
+
+**Bewegung.** Die Zugreichweite ist `economy.movement` eines Gruppenmitglieds oder `speed` der Kreatur, geteilt durch `perCell` und ABGERUNDET, mindestens aber eine Zelle, solange Bewegung überhaupt möglich ist. Sie füllt sich zu Beginn des eigenen Zuges auf und darf vor, zwischen und nach Aktionen verbraucht werden: gehen, angreifen, weitergehen. Unter `economy.movementCosts` beginnt ein Zug ohne Bewegung, und Gehen wird stattdessen gekauft (siehe **Gehen, das eine Aktion kostet** unten). Ein Feld kostet beim Betreten einen Punkt, schwieriges Gelände mehr. Es gibt acht Richtungen mit gleichen Kosten, wie auf den dafür vorgesehenen Tischrollenspielrastern. Verbündete dürfen passiert werden, doch auf niemandem darf die Bewegung enden. Gegner gelten als Wände. Feste Hindernisse dürfen weder betreten noch diagonal zwischen zwei solchen Zellen umgangen werden.
+
+**Gehen, das eine Aktion kostet** (Capability API 1.864). Ohne Angabe beginnt jeder Zug mit seiner ganzen Bewegungsweite, und `dash` fügt eine weitere hinzu. Ein System, in dem Bewegung eine der Aktionen des Zuges verbraucht, schreibt `movementCosts` in `combat.economy`:
 
 ```json
 "economy": {
@@ -948,14 +1423,14 @@ Ember Roads deklariert davon eine einzige Zeile und sonst nichts. Genau darum ge
 }
 ```
 
-`budget` ist das Budget, das den Weg bezahlt. Es muss eines der `budgets` sein und `per: "turn"` haben, damit gekaufte Bewegung nicht in den nächsten Zug übertragen wird. Der Schlüssel braucht außerdem `economy.movement` und `combat.distance.perCell`, da es sonst weder eine kaufbare Geschwindigkeit noch ein Brett gibt.
+`budget` ist das Budget, aus dem ein Gang bezahlt wird. Es muss eines der `budgets` sein und `per: "turn"` haben, damit nichts, was ein Gang gekauft hat, in den nächsten Zug mitgenommen werden kann. Der Schlüssel braucht außerdem `economy.movement` und `combat.distance.perCell`, denn ohne sie gibt es keine Bewegungsweite zu kaufen und kein Brett.
 
 - Ein Zug und ein Kampf beginnen ohne verfügbare Bewegungsweite.
 - Wählst du einen Weg über die verbleibende Weite hinaus, wird für 1 dieses Budgets die volle Geschwindigkeit gekauft, so oft der Weg es braucht, mit einer Auswahl. Es gibt keine eigene Schaltfläche. Bezahlt wird beim Losgehen; ein durch eine Reaktion unterbrochener Weg wird beim Fortsetzen nicht erneut berechnet.
 - Wählt der Besitzer etwas anderes, das dieses Budget verbraucht (einen Angriff, einen Zauber, Aufstehen), verfällt die verbleibende Bewegungsweite. Kostenlose Optionen, Reaktionen und aus einem anderen Budget bezahlte Aktionen beenden sie nicht. Was die Option selbst gewährt, etwa `dash`, bleibt erhalten.
 - Aufstehen, Aufsitzen und Absitzen kosten 1 dieses Budgets und keine Bewegung.
 - Springen, vorsichtiges Gehen, Herausklettern sowie Aufwärts- und Abwärtsfliegen sind ebenfalls Bewegungen. Jede wird angeboten, wenn die verbleibende Weite oder der Kauf von Geschwindigkeit ihre Kosten deckt, und kauft das Nötige auf dieselbe Weise.
-- Gekaufte Geschwindigkeit ergänzt alle Bewegungsarten zugleich, auch Fliegen und Schwimmen. Ein Weg, der sie mischt, wird anhand der schnellsten Geschwindigkeit berechnet.
+- Eine gekaufte Bewegungsweite fügt jede Art der Bewegung auf einmal hinzu, Fliegen und Schwimmen eingeschlossen. Ein Gang, der sie mischt, wird nach der schnellsten Bewegungsweite berechnet.
 
 Nimm eine Geschwindigkeit von 25 auf einem Fünf-Fuß-Raster, mit drei Aktionen pro Zug auf offenem Gelände:
 
@@ -969,19 +1444,23 @@ Nimm eine Geschwindigkeit von 25 auf einem Fünf-Fuß-Raster, mit drei Aktionen 
 | Dreimal angreifen | Kein Weg wird angeboten |
 | 25 ft gehen, dann eine Option mit Kosten von 2 | 3 |
 
-`dash` funktioniert wie bisher: Es gewährt für seine Kosten die volle Geschwindigkeit. Ein Regelsatz mit Gehkosten lässt `dash` üblicherweise aus `standard` weg. Ein Zustand, der `dash` aus einem eigenen Budget gewährt, bildet eine zusätzliche Aktion ab, die nur für Bewegung ausgegeben werden darf.
+`dash` gewährt für seine Kosten eine volle Bewegungsweite. Ein Regelsatz mit Gehkosten lässt `dash` meist aus `standard` weg. Ein Zustand, der `dash` mit einem eigenen Budget gewährt, ist die Art, eine zusätzliche Aktion zu schreiben, die nur für Bewegung ausgegeben werden darf.
 
 Auf dem Brett leuchtet jede mit dem verbleibenden Budget erreichbare Zelle mit ihrer Entfernung. Eine Zelle, die Aktionen kostet, ergänzt „1 Aktion“ oder „2 Aktionen“ und wird blasser gezeichnet. Das Kampfprotokoll ergänzt bei einem Weg mit gekaufter Bewegung „(verbraucht 2 Aktionen)“.
+
+<a id="other-ways-of-moving-and-flying"></a>
+
+### Andere Arten der Bewegung und Fliegen
 
 **Andere Arten der Bewegung** (Capability API 1.113). Die `speeds` einer Kreatur geben an, wie sie sich außer durch Gehen bewegt, `{ "fly": 60, "swim": 30, "climb": 30, "burrow": 20 }` in deiner Einheit, und `"hover": true` sagt, dass ein Flieger keine Bewegung braucht, um in der Luft zu bleiben (das braucht eine `fly`-Geschwindigkeit). Die eines Gruppenmitglieds kommen über `economy.movementModes` vom Bogen, Wertverweise mit denselben Schlüsseln, so wie die Schwimmgeschwindigkeit einer Rasse oder die Fluggeschwindigkeit eines Zaubers; eine Null bedeutet keine Bewegung auf diese Art. `speed` und `economy.movement` bleiben das Gehen. Auf einem Brett gilt:
 
 - Die Bewegungsweite ist die der schnellsten Art, auf die sich jemand bewegt, und jede bewegte Zelle wird von allen Arten zugleich abgezogen. Eine Kreatur, die 30 geht und 60 fliegt, kann also 10 gehen und dann 40 fliegen und nie mehr als 30 gehen.
-- Ein Flieger betritt für eine Zelle alles, was nicht fest ist, einschließlich Wasser und Absätzen beliebiger Höhe.
+- Ein Flieger betritt jede nicht feste Zelle für die Bewegungskosten einer Zelle, einschließlich Wasser und Absätzen beliebiger Höhe.
 - Ein Schwimmer durchquert Wasser für eine Zelle und geht an Land.
-- Ein Kletterer nimmt einen Absatz beliebiger Höhe für das, was der betretene Boden kostet.
-- Die Grabgeschwindigkeit wird für den Game Master mitgeführt und bewegt sich wie ein Gang, da ein Brett keinen Boden hat, durch den man graben könnte.
+- Ein Kletterer überwindet einen Absatz beliebiger Höhe zu den Bewegungskosten des Bodens, den er betritt.
+- Die Grabgeschwindigkeit wird dem Game Master angezeigt und funktioniert wie Gehen, da ein Brett keinen Boden hat, durch den man graben könnte.
 
-Jeder Schritt wird auf die günstigste Art gemacht, von der noch genug übrig ist. Ein Kampf ohne Brett liest nichts davon, und wer nur geht, bewegt sich genau wie bisher.
+Jeder Schritt nutzt die günstigste Bewegungsart, für die noch genug Bewegungsweite übrig ist. Ein Kampf ohne Brett liest nichts davon, und wer nur geht, ist davon nicht betroffen.
 
 **Flughöhe** (Capability API 1.114). Auf einem Brett, dessen Regelsatz `combat.elevation.levelHeight` und `combat.distance.perCell` angibt, werden einem Flieger dort, wo er steht, Fly up und Fly down angeboten, die jeweils eine Höhenstufe seines Flugs kosten (eine Höhenstufe von 5 Fuß auf Zellen von 5 Fuß ist eine Zelle). Er kann bis zu 20 Höhenstufen über dem Boden steigen, über dem er sich befindet. Solange er oben ist:
 
@@ -989,11 +1468,15 @@ Jeder Schritt wird auf die günstigste Art gemacht, von der noch genug übrig is
 - Die Entfernung zwischen ihm und jemand anderem ist der größere Wert aus ebener Entfernung und Höhenunterschied. Ein Schwert mit 5 Fuß Reichweite kann einen Drachen 30 Fuß über dem Boden also nicht berühren, und auch dessen eigener Biss erreicht den Ritter nicht.
 - Er hat gegenüber jedem, der tiefer ist, die Anhöhe, wie ein Hügel sie ihm geben würde.
 - Das Verlassen der Reichweite von jemandem, für den er zu hoch ist, zieht keinen Angriff auf sich.
-- Niedergeschlagen, zu Boden geworfen oder auf eine Geschwindigkeit von null gehalten, fällt er auf den Boden darunter, wie `falling` es angibt, sofern er nicht `hover` hat.
+- Wird er niedergeschlagen oder umgestoßen oder sinkt seine Geschwindigkeit auf 0, fällt er auf den Boden darunter, wie `falling` es angibt, sofern er nicht `hover` hat.
 
 Fliegt er auf Boden, der so hoch ist wie er oder höher, landet er dort, so wie ein Flieger am Boden auf eine Klippe fliegt. Es gibt keinen neuen Schlüssel: Eine Engine vor 1.114 hält Flieger am Boden; ein Paket, das sich auf Höhe verlässt, deklariert also 1.114.
 
-**In der Luft** (Capability API 1.354). Auf jedem Brett wird gesondert festgehalten, ob ein Flieger in der Luft ist: Ein Flieger ohne Gehbewegung oder mit `hover` beginnt in der Luft. Einer am Boden hebt mit der kostenlosen Option „Take off“ ab, indem er nach oben fliegt oder einen Schritt macht, den er nur fliegend zurücklegen kann (über Wasser oder dort, wo Fliegen billiger ist als Gehen). Er landet mit der kostenlosen Option „Land“ (nur mit Gehbewegung) oder wenn er zu Boden geht, umgestoßen oder auf Geschwindigkeit null festgehalten wird, sofern er nicht schwebt. Zum Boden hinunterzufliegen hält ihn auf Bodenhöhe in der Luft, bis er landet. Solange er in der Luft ist, verwendet er seine Fluggrafik als Kreaturengrafik. Sonst liest noch nichts in den Regeln diesen Zustand.
+**In der Luft** (Capability API 1.354). Auf jedem Brett wird gesondert festgehalten, ob ein Flieger in der Luft ist: Ein Flieger ohne Gehbewegung oder mit `hover` beginnt in der Luft. Einer am Boden hebt mit der kostenlosen Option „Take off“ ab, indem er nach oben fliegt oder einen Schritt macht, den er nur fliegend zurücklegen kann (über Wasser oder dort, wo Fliegen billiger ist als Gehen). Er landet mit der kostenlosen Option „Land“ (nur mit Gehbewegung) oder wenn er zu Boden geht, umgestoßen oder auf Geschwindigkeit null festgehalten wird, sofern er nicht schwebt. Zum Boden hinunterzufliegen hält ihn auf Bodenhöhe in der Luft, bis er landet. Solange er in der Luft ist, verwendet er seine Fluggrafik als Kreaturengrafik. Noch keine andere Regel verwendet diesen Zustand.
+
+<a id="reach-range-and-areas"></a>
+
+### Nahkampfreichweite, Fernkampfreichweite und Flächen
 
 **Nah- und Fernkampfreichweite.** Eine Waffenzeile liest sie aus `combat.attacks[].reach` und `.range`, jeweils eine Spalte derselben Liste oder dieselbe Zahl für jede Zeile:
 
@@ -1015,17 +1498,16 @@ Liest eine Spalte für eine Zeile 0, hat die Zeile keine entsprechende Reichweit
 
 Eine Zeile mit BEIDEN Angaben ist eine Wurfwaffe: innerhalb ihrer Nahkampfreichweite ein Schlag, außerhalb ein Wurf. Die folgenden Fernkampfregeln betreffen sie also nicht im Nahkampf. Sie kann auch einen Weggehenden treffen, anders als ein Bogen.
 
-Eine Kreaturenaktion darf ihre `area` in deiner Einheit angeben: `{ "shape": "cone",
-"size": 15 }`, mit `"friendlyFire": false`, um die eigene Seite zu verschonen. So wird eine Atemwaffe auf dem Brett zu einem echten Kegel statt zu einer Zielanzahl. Eine Aktionsfolge hat keine eigene Form; ihre einzelnen Aktionen tragen ihre Formen. Ein Kampf ohne Brett ignoriert die Form und verwendet `targetCount`. Ein Kreatureneintrag kann deshalb beides enthalten und in beiden Darstellungen zutreffen.
+Eine Kreaturenaktion darf ihre `area` in deiner Einheit angeben: `{ "shape": "cone", "size": 15 }`, mit `"friendlyFire": false`, um die eigene Seite zu verschonen. So wird eine Atemwaffe auf dem Brett zu einem echten Kegel statt zu einer Zielanzahl. Eine Aktionsfolge hat keine eigene Form; ihre einzelnen Aktionen tragen ihre Formen. Ein Kampf ohne Brett ignoriert die Form und verwendet `targetCount`. Setz deshalb beide Schlüssel an einer Kreaturenaktion, um beide Fälle abzudecken.
 
-**Wie weit eine Form geschickt werden darf.** Das legt `range` fest: Eine hundert Fuß weit geworfene Kugel hat eine solche Angabe. Ohne Reichweite explodiert eine Kreisfläche dort, wo sie abgelegt wird, auf der eigenen Zelle des Handelnden. Ein Kegel oder eine Linie darf innerhalb der eigenen Länge anvisiert werden, weil das Zielfeld hier nur die Richtung angibt. Das gilt für `mechanics.area` eines Katalogeintrags genauso wie für Kreaturen.
+**Wie weit eine Form geschickt werden darf.** Das legt `range` fest: Eine hundert Fuß weit geworfene Kugel hat eine Reichweite von 100 Fuß. Ohne Reichweite explodiert eine Kreisfläche dort, wo sie abgelegt wird, auf der eigenen Zelle des Handelnden. Ein Kegel oder eine Linie darf innerhalb der eigenen Länge anvisiert werden, weil das Zielfeld hier nur die Richtung angibt. Das gilt für `mechanics.area` eines Katalogeintrags genauso wie für Kreaturen.
 
 `ranged` legt den Nachteil eines Fernangriffs jenseits seiner gewöhnlichen Entfernung `normal` oder bei einem Gegner in der Nachbarzelle fest. Beide Angaben sind `"disadvantage"` oder `"normal"`. Ohne den Block kostet beides nichts. Ein Nahkampfschlag ist kein Fernangriff und wird von keiner Regel betroffen; dasselbe gilt für eine Wurfwaffe innerhalb ihrer Nahkampfreichweite.
 
-**Flächen.** `mechanics.area` eines Eintrags wird zu einer echten Form auf dem Brett, die auf eine Zelle statt auf eine Person zielt. `targetCount` sagt darüber nichts aus: Die Form bestimmt die Zahl der Betroffenen. Alle in den erfassten Zellen werden getroffen, Freund wie Feind, außer der Eintrag setzt `"friendlyFire": false`.
+**Flächen.** `mechanics.area` eines Eintrags wird zu einer echten Form auf dem Brett, die auf eine Zelle statt auf eine Person zielt. `targetCount` wird dabei nicht angewendet: Die Form bestimmt die Zahl der Betroffenen. Alle in den erfassten Zellen werden getroffen, Freund wie Feind, außer der Eintrag setzt `"friendlyFire": false`.
 
 ```
-burst, size 2, aimed at X        cone, size 3, aimed right      line, size 3, aimed right
+burst, size 1, aimed at X        cone, size 3, aimed right      line, size 3, aimed right
 . . . . .                        . . . .                        . . . .
 . # # # .                        . . # .                        A # # #
 . # X # .                        A # # #                        . . . .
@@ -1037,17 +1519,21 @@ Eine Kreisfläche umfasst jede Zelle innerhalb ihrer Größe um den Zielpunkt. E
 
 Eine Linie in der `mechanics.area` eines Eintrags oder in der `area` einer Kreaturenaktion kann `width` in derselben Einheit wie `size` tragen, auf Zellen gerundet, mindestens eine (Capability API 1.128), zum Beispiel `{ "shape": "line", "size": 60, "width": 10 }` für eine 60 Fuß lange und 10 Fuß breite Linie; lass es für eine Zelle weg. Bei einer geraden Zellenbreite liegt die zusätzliche Spalte links vom Wirkenden.
 
-**Sichtlinie und Deckung.** Zwischen beiden wird eine gerade Linie von Zellen betrachtet: Eine Wand oder ein Berg darauf blockiert einen Fernangriff und die weitere Ausbreitung einer Fläche, und das Ziel erscheint dann nicht im Menü. Über Wasser hinweg wird gesehen: Ein Schuss überquert einen Fluss, und eine Linienfläche setzt sich darüber fort. Die eigenen Kämpfe der Engine verwenden dieselbe Sichtprüfung.
+<a id="line-of-sight-cover-and-height"></a>
+
+### Sichtlinie, Deckung und Höhe
+
+**Sichtlinie und Deckung.** Die Engine prüft eine gerade Linie von Zellen zwischen Angreifer und Ziel: Eine Wand oder ein Berg darauf blockiert einen Fernangriff und die weitere Ausbreitung einer Fläche, und das Ziel erscheint dann nicht im Menü. Über Wasser hinweg wird gesehen: Ein Schuss überquert einen Fluss, und eine Linienfläche setzt sich darüber fort. Die eigenen Kämpfe der Engine verwenden dieselbe Sichtprüfung.
 
 Deckung wird vom Standort des Angreifers aus gelesen, nach den Eckenlinien der optionalen Rasterregel des DMG: von der besten Ecke des Angreifers je eine Linie zu jeder Ecke der Zelle des Ziels. Drei oder vier Linien durch eine Wand oder einen Berg sind Dreivierteldeckung; jede Linie durch eines davon oder durch Gelände, das als Deckung zählt (Wald, Ruinen), ist halbe Deckung; niedriges Gelände allein ist nie mehr als halbe Deckung. Ein Ziel, das der Angreifer überhaupt nicht sehen kann, hat vollständige Deckung und erscheint nicht im Menü. Gegen einen Angriff hat ein Ziel, das auf als Deckung zählendem Gelände steht, wie bisher mindestens halbe Deckung; einem Rettungswurf hilft nur, was zwischen dem Ziel und der Wirkung liegt.
 
 - `cover.bonus` ist, was halbe Deckung zur Verteidigung addiert, gegen die ein Angriff gewürfelt wird, und das Protokoll nennt es.
 - `cover.threeQuarters` (Capability API 1.74) ist, was Dreivierteldeckung addiert; ohne diese Angabe gilt `bonus` für beide.
-- `cover.saves` (1.74) nennt die Rettungswürfe, denen Deckung ebenfalls hilft, gegen den eigenen Rettungswurf einer Aktion (nie gegen einen Rettungswurf, der einen Zustand beendet oder die Konzentration erhält): vom Landepunkt einer Kreisfläche aus und bei allem anderen von ihrem Urheber aus. Auch das nennt das Protokoll.
+- `cover.saves` (1.74) nennt die Rettungswürfe, bei denen Deckung ebenfalls hilft. Das gilt für den Rettungswurf einer Aktion, nie für einen Rettungswurf zum Beenden eines Zustands oder zum Aufrechterhalten der Konzentration. Bei einer Kreisfläche wird die Deckung von deren Landepunkt aus gemessen, bei allem anderen von der Kreatur aus, die die Aktion eingesetzt hat. Auch diesen Bonus nennt das Protokoll.
 - `cover.creatures` (1.74) macht jeden, der im Weg steht, zu halber Deckung, Freund wie Feind.
 - Ein Rettungswurf, dessen Text sagt, dass das Ziel keinen Vorteil aus Deckung zieht (Sacred Flame in 5e), gibt `"ignoresCover": true` an (1.74), am `mechanics.save` eines Eintrags, am `save` einer Kreaturenaktion oder am `save` einer Gegenstandsnutzung.
 
-**Höhe.** Ein Brett kann Höhe haben, bis zu drei Höhenstufen, und jeder Kampf mit Positionen geht und sieht danach, egal was der Regelsatz sagt: Eine Höhenstufe hinaufzusteigen kostet eine Zelle mehr, hinunter kostet nichts, ein Absatz von zwei Höhenstufen oder mehr ist eine Klippe, die niemand begeht (und niemand wird hinaufgestoßen), und Gelände, das höher als beide Enden ist, blockiert die Sicht. Beim Schießen von höherem Gelände nach unten verbirgt niedrige Deckung dazwischen nichts. Ein Regelsatz gibt mit `elevation` an, was sein System hinzufügt (Capability API 1.75; das braucht `distance`):
+**Höhe.** Ein Brett kann Höhe haben, bis zu drei Höhenstufen, und jeder Kampf mit Positionen geht und sieht danach, egal was der Regelsatz sagt: Eine Höhenstufe hinaufzusteigen kostet eine Zelle mehr, hinunter kostet nichts, ein Absatz von zwei Höhenstufen oder mehr ist eine Klippe, die niemand hinauf- oder hinabgehen kann und auf die niemand hinaufgestoßen werden kann. Gelände, das höher als Angreifer und Ziel liegt, blockiert die Sicht. Beim Schießen von höherem Gelände nach unten verbirgt niedrige Deckung dazwischen nichts. Ein Regelsatz gibt mit `elevation` an, was sein System hinzufügt (Capability API 1.75; das braucht `distance`):
 
 ```json
 "elevation": {
@@ -1063,375 +1549,33 @@ Deckung wird vom Standort des Angreifers aus gelesen, nach den Eckenlinien der o
 - `rangeBonus` gibt an, wie viele Zellen weiter ein Schuss von höherem Gelände reicht.
 - `falling` ist, was ein Sturz bewirkt: Wer von einem Absatz von zwei Höhenstufen oder mehr gestoßen wird, landet unten und erleidet `dice` für jede Strecke `per` des Falls (Höhenstufen mal `levelHeight`), höchstens `max` Würfel der Art `type`, und erhält danach den Zustand aus `prone`, wenn einer angegeben ist. Die Würfel werden so geworfen, wie das System Schaden wirft: addiert oder bei `dice-pool` als Erfolge gezählt, abzüglich der Schadensminderung. Ein Sturz ist ein Schlag wie jeder andere; er kann also jemanden zu Boden bringen oder seine Konzentration brechen. Das Protokoll nennt, wie tief jemand gefallen ist. Ohne `falling` wird der Sturz vermerkt und bewirkt nichts.
 
+<a id="strikes-at-somebody-walking-away"></a>
+
+### Angriffe auf jemanden, der weggeht
+
 **Angriffe auf Weggehende.** Mit `opportunity.budget` gilt: Verlässt ein Kämpfer die Reichweite eines aufrecht stehenden, handlungsfähigen Gegners, der dieses Budget und einen Nahkampfangriff hat, STOPPT die Bewegung an dieser Stelle. Der Gegner wird gefragt, ob er angreifen möchte. Der Angriff verbraucht das Budget und wird genau wie derselbe Angriff im eigenen Zug aufgelöst. Verstreichenlassen kostet nichts. Anschließend wird die Bewegung dort fortgesetzt, wo sie angehalten wurde, und bezahlt jede betretene Zelle. Streckt der Angriff den Gehenden nieder, endet die Bewegung an seinem Sturzort. Jeder Gegner bekommt für eine gesamte Bewegung eine Gelegenheit, unabhängig davon, wie oft der Weg seine Reichweite verlässt. `disengage` verhindert das für den Rest des Zuges. Ohne `opportunity` kennt der Regelsatz diesen Ablauf überhaupt nicht.
 
 Die Nachfrage ist ein FENSTER, das den gesamten Kampf anhält. Nichts anderes bewegt sich, bis alle Befragten geantwortet haben. Das Fenster eines Gruppenmitglieds beantwortet der Spieler mit dem Angriff oder der danebenstehenden Option **Pass** (passen). Für alle anderen antwortet ihre steuernde Instanz, bei einem Boss des Game Master dessen eigene Entscheidung. Siehe Fenster unten.
 
-**Was ein Gegner auf dem Brett tut.** Ein nicht fremdgesteuerter Gegner bewertet jede erreichbare Zelle zusammen mit jeder von dort möglichen Option. Für jeden provozierten Angriff zieht er Wert ab. Kann er seine beste Aktion bereits vom aktuellen Standort ausführen, bleibt er vorzugsweise stehen. Ist nichts in Reichweite, nähert er sich und sprintet zuerst, sofern deine `standard`-Liste `dash` enthält. Unter `movementCosts` wägt er einen Weg mit Aktionskosten gegen einen Angriff ab, nähert sich auch ohne anfängliche Bewegungsweite, verbraucht seine letzte Aktion nicht für ein Disengage ohne anschließenden Weg, teleportiert nicht, wenn ein bezahlbarer Weg genügt, und sprintet nicht mit einem aus dem Gehbudget bezahlten `dash`.
+<a id="what-an-opponent-does-with-a-board"></a>
+
+### Was ein Gegner auf dem Brett macht
+
+**Was ein Gegner auf dem Brett tut.** Ein von der Engine gespielter Gegner bewertet jede erreichbare Zelle zusammen mit jeder von dort möglichen Option. Für jeden provozierten Angriff zieht er Wert ab. Kann er seine beste Aktion bereits vom aktuellen Standort ausführen, bleibt er vorzugsweise stehen. Ist nichts in Reichweite, nähert er sich und sprintet zuerst, sofern deine `standard`-Liste `dash` enthält. Unter `movementCosts` wägt er einen Gang, der eine Aktion kostet, gegen einen Angriff ab, nähert sich, obwohl er gar keine Bewegung hat, gibt keine letzte Aktion für ein Disengage aus, mit dem er nicht weggehen kann, teleportiert nicht, wo ein bezahlbarer Gang genügt, und sprintet nicht mit einem `dash`, das aus dem Bewegungsbudget bezahlt wird.
 
 **Mögliche Ablehnungen.** `out-of-reach` (außerhalb der Reichweite), `no-line-of-sight` (ein festes Hindernis steht im Weg), `unreachable` (ein Feld ist nicht bezahlbar oder kein erlaubtes Bewegungsende) und `bad-cell` (ein unerlaubter Zielpunkt für eine Fläche).
 
-### Was der Server im Kampf mit deinem Block macht
+<a id="windows-holding-the-fight-open"></a>
 
-Ein Spiel mit einem Regelsatz, der `combat` deklariert, erhält einen entsprechend aufgelösten Kampf im selben gespeicherten Kampfdatensatz wie bisher:
+## Fenster: Den Kampf für eine Entscheidung anhalten
 
-- **Wer teilnimmt.** Der Game Master nennt die Beteiligten. Die Engine liest die Werte jedes Gruppenmitglieds vom eigenen Bogen. Ein Mitglied ohne Bogen für deinen Regelsatz wird namentlich abgelehnt, statt nicht von dir verfasste Zahlen zu erhalten.
-- **Woher die Gegnerwerte stammen**, in dieser Reihenfolge: die vom Game Master benannte Bestiariumkreatur; eine Kreatur, deren Beschriftung dem Gegnernamen entspricht; ein vom Game Master für diesen Kampf vorgeschlagener und auf deine Bedrohungsskala begrenzter Werteblock; zuletzt eine einfache Kreatur aus den Zahlen der Stufe. Jeder Rückgriff und jede Begrenzung wird in einfachen Worten protokolliert. Ohne Bestiariumeintrag, Vorschlag und Bedrohungsskala lehnt ein Regelsatz den Kampf ab, statt Werte zu erfinden.
-- **Deine Bögen sind der Datensatz.** Gesundheit, Pools, Zustände, Konzentration und Zähler deiner Sterberegel werden nach jeder angenommenen Aktion über die Bogenregeln geschrieben. Ein Neuladen mitten im Kampf zeigt dadurch exakt den hinterlassenen Zustand. Es gibt keine abschließende Kampfabrechnung, die davon abweichen könnte.
-- **Dein Menü allein bestimmt die Erlaubnis.** Jeder Handelnde, Spieler wie Gegner, wählt eine ID aus demselben von deinem Block erzeugten Menü. Ein von der Engine gesteuerter Gegner verwendet ihre Taktik. Ein vom Game Master gesteuerter Gegner soll eine ID aus genau diesem Menü wählen, sieht deine Zahlen und erfährt nie vorab das Würfelergebnis.
-- **Deine Würfel.** Ein Kampf führt seinen eigenen Seed und Positionszähler. Nach dem Laden von der Festplatte setzt er damit dieselbe Würfelfolge fort.
-
-### Auf dem Bildschirm
-
-Der Kampf läuft auf dem Kampfbildschirm in deinen Begriffen. Das Menü enthält deine Angriffe, Fähigkeiten, vergleichenden Proben und aufgeführten Standardaktionen, jeweils mit Kosten aus deinen Budgets und Pools. Angezeigt werden Zugreihenfolge, Runde, alle benannten Zustände mit verbleibenden Runden, temporäre Punkte, Konzentration und die beiden Zähler deiner Sterberegel. Eine Sterberegel mit `kind: "value"` erscheint als einzelner Zähler mit Punkten, daneben Verwundet und Verdammt, sofern über 0. Das Protokoll nennt jede Probe: „Miras Erholungsprobe: 15 gegen 12, Erfolg. Sterben von 2 auf 1.“ Die Kampfzusammenfassung des Game Master nennt Sterben, Verwundet und Verdammt als Zahlen. Das Protokoll zeigt die echte Rechnung in deinen Begriffen, etwa: "Juno greift Rust jackal mit Road axe an: 8 (5 + 3) + 3 = 11 gegen Guard 6, ein Treffer." Jede angenommene Aktion wird sofort auf den Bogen geschrieben. Neuladen mitten im Kampf ist daher exakt, und der Game Master wird anschließend angewiesen, diese Zahlen nicht erneut zu verändern.
-
-Ein Kampf mit Positionen erscheint auf dem Brett statt auf der Porträtbühne. Siehe Positionen für die Bedienung. Jede Entfernung auf dem Brett, im Menü und im Protokoll verwendet DEINE Einheit, etwa: "Juno bewegt sich für 6 Schritte auf 4, 6 und hat noch 2 Schritte übrig."
-
-### Vergleichende Proben: Packen, Stoßen, Losreißen
-
-Manche Züge sind kein Angriff gegen eine Verteidigung, sondern eine vergleichende Probe: Beide Seiten würfeln, und wer besser abschneidet, setzt sich durch. Jemanden packen, ihn umstoßen oder wegstoßen und sich losreißen haben alle dieselbe Form; ein Regelsatz beschreibt daher jede davon als Daten:
-
-```json
-"checks": [
-  { "id": "brawn", "label": "Brawn", "value": { "abilityMod": "brawn" } },
-  { "id": "wits", "label": "Wits", "value": { "abilityMod": "wits" } }
-],
-"contests": [
-  {
-    "id": "grab",
-    "label": "Grab",
-    "budget": "act",
-    "attacker": { "checks": ["brawn"] },
-    "defender": { "checks": ["brawn", "wits"] },
-    "onWin": { "applies": [{ "condition": "held" }] }
-  },
-  {
-    "id": "break_free",
-    "label": "Break free",
-    "budget": "act",
-    "attacker": { "checks": ["brawn", "wits"] },
-    "defender": { "checks": ["brawn"] },
-    "from": { "holding": "held" },
-    "onWin": { "ends": [{ "condition": "held", "on": "actor" }] }
-  },
-  {
-    "id": "shove",
-    "label": "Shove back",
-    "budget": "act",
-    "attacker": { "checks": ["brawn"] },
-    "defender": { "checks": ["brawn"] },
-    "ties": "attacker",
-    "onWin": { "push": 4 }
-  }
-]
-```
-
-- **`checks`** sind die Zahlen, die eine vergleichende Probe liest, jeweils ein Wert vom Bogen, der einmal zu Kampfbeginn gelesen wird, wie eine Verteidigung oder ein Rettungswurf. Eine mit direkten Zahlen geschriebene Kreatur gibt ihre eigenen an (`"checks": { "brawn": 2 }`); eine mit Bogen liest sie daraus. Bis zu zwölf.
-- **Der Wurf.** Beide Seiten werfen deine `attackRoll.dice` und addieren den besten der Werte, die sie hier verwenden dürfen (`attacker.checks`, `defender.checks`). Die höhere Summe gewinnt; bei Gleichstand gewinnt der Verteidiger, sofern `ties` nicht `"attacker"` angibt. Das Protokoll nennt beide Seiten: „Juno versucht Grab bei Ash-hound: 12 (6 + 6) + 3 = 15 mit Brawn gegen 2 (1 + 1) + 2 = 4 mit Brawn und gewinnt.“
-- **Gewinnen** bewirkt, was `onWin` angibt, mindestens eine Sache:
-  - `applies` erlegt dem Verlierer Zustände auf, mit dem Gewinner als Quelle; ein Zustand, den du mit `endsWhenSourceDown` markierst, endet also, wenn der Festhaltende zu Boden geht. `rounds` gibt einem Zustand eine Uhr; ohne diese Angabe hält er, bis etwas ihn beendet.
-  - `ends` entfernt Zustände vom Handelnden oder vom Ziel.
-  - `push` bewegt den Verlierer so weit in deiner Entfernungseinheit geradewegs vom Gewinner weg und hält vor allem Festen, vor jedem Stehenden, am Rand des Bretts und an einer Ecke, die zu eng zum Hindurchzwängen ist. Die Bewegung ist erzwungen: Sie verbraucht nichts von seiner Bewegung, und niemand greift ihn dabei an. Ein Kampf ohne Brett bewegt niemanden.
-    Verlieren bewirkt nichts; genau das ist ein misslungenes Packen. Ein kritischer Fehlschlag kann in einem Kampf mit vier Ergebnissen etwas bewirken: siehe unten „Gegen den eigenen DC des Ziels würfeln“.
-- **`from: { "holding": "held" }`** richtet eine vergleichende Probe nur auf den, der dem Handelnden diesen Zustand auferlegt hat, und bringt sie nur ins Menü, solange er besteht: So drückt man Losreißen aus.
-- **`reach`**, in deiner Entfernungseinheit, gibt an, wie weit sie reicht; ohne Angabe bis in die Nachbarzelle. `reach` und `push` brauchen `combat.distance`.
-- **`strike: true`** lässt sie die Stelle eines Angriffs einnehmen, wenn eine Aktion mehrere kauft, so wie ein Angriff: Als Erstes gewählt verbraucht sie das Budget und lässt die übrigen Angriffe vorgemerkt; mit vorgemerkten Angriffen gewählt kostet sie einen davon. Die 5e-Referenz packt und stößt auf diese Weise. Eine `strike`-Probe zählt außerdem als Angriff für `combat.attackRoll.multipleAttack`, und der Wurf des Angreifers erhält den Abzug. Der Wurf des Verteidigers nie.
-- **`actions`** (Capability API 1.856) gibt an, wie viel ihres Budgets eine Nutzung der Probe verbraucht: eine ganze Zahl von 1 bis 10, ohne Angabe eins.
-- **Im Menü** hat eine vergleichende Probe eine eigene Gruppe und nennt ihre Gewinnchance. Ein von der Engine gespielter Gegner wägt sie wie alles andere ab, aber zurückhaltend: Packen oder Stoßen bereitet etwas vor, und Losreißen ist am meisten wert, jedoch nur, solange man festgehalten wird. Ein Game Master, der einen Gegner spielt, wählt sie aus demselben Menü.
-- Bei einem vom Game Master erfundenen Gegner werden die Probenwerte auf seine Stufe begrenzt, wie seine Trefferchance.
-
-Vergleichende Proben brauchen bei einem als Paket ausgelieferten Regelsatz Capability API 1.43.
-
-#### Gegen den eigenen DC des Ziels würfeln
-
-In manchen Systemen würfelt das Ziel eines Beinstellens oder einer Drohung nicht. Der Handelnde legt eine Probe gegen einen Wert ab, der aus dem eigenen Rettungswurf oder der Probe des Ziels entsteht, und die Probe hat vier mögliche Ergebnisse. Schreib `defenderDc` anstelle von `defender` oder `difficulty`. In einem Kampf mit vier Ergebnissen legt `onCriticalWin` fest, was ein kritischer Erfolg bewirkt, und `onCriticalLoss`, was ein kritischer Fehlschlag bewirkt. Jeder Schlüssel in diesem Teil braucht Capability API 1.862, einschließlich `value` und `damage`.
-
-Dieses Beispiel zeigt Beinstellen und Drohen im Stil von 2e. Der Bogen hat die Rettungswürfe `reflex` und `will`, `combat.checks` enthält `athletics` und `intimidation`, `frightened` ist ein Zustand mit `value`, der Kampf liest vier Ergebnisse wie unter [Vier Erfolgsgrade](#four-degrees-of-success), und `combat.distance` ist gesetzt, weil Demoralizes `reach` es braucht:
-
-```json
-"contests": [
-  {
-    "id": "trip",
-    "label": "Trip",
-    "budget": "action",
-    "strike": true,
-    "attacker": { "checks": ["athletics"] },
-    "defenderDc": { "save": "reflex" },
-    "onWin": { "applies": [{ "condition": "prone" }] },
-    "onCriticalWin": {
-      "applies": [{ "condition": "prone" }],
-      "damage": { "dice": "1d6", "type": "bludgeoning" }
-    },
-    "onCriticalLoss": { "appliesToActor": [{ "condition": "prone" }] }
-  },
-  {
-    "id": "demoralize",
-    "label": "Demoralize",
-    "budget": "action",
-    "reach": 30,
-    "attacker": { "checks": ["intimidation"] },
-    "defenderDc": { "save": "will" },
-    "onWin": { "applies": [{ "condition": "frightened", "value": 1 }] },
-    "onCriticalWin": { "applies": [{ "condition": "frightened", "value": 2 }] }
-  }
-]
-```
-
-Der DC ist 10 plus der Bonus des Ziels auf diesen Rettungswurf. Ein Kämpfer mit Athletics +7 stellt einem Ziel mit Reflex +5 ein Bein; der DC ist also 15:
-
-| Würfel | Summe | Ergebnis | Was passiert |
-| --- | --- | --- | --- |
-| 18 | 25 | Kritischer Erfolg | Das Ziel fällt zu Boden und erleidet 1d6 Wuchtschaden |
-| 8 | 15 | Erfolg | Das Ziel fällt zu Boden |
-| 7 | 14 | Fehlschlag | Nichts |
-| 1 | 8 | Kritischer Fehlschlag | Der Kämpfer fällt zu Boden |
-
-Die Summe 8 verfehlt um 7, also ein Fehlschlag, und die natürliche 1 setzt sie um eine Stufe herab. Trip ist eine `strike`-Probe, daher erhält ein zweiter Angriff im selben Zug die -5 von `multipleAttack`: Eine gewürfelte 8 beim zweiten Angriff ergibt insgesamt 10, einen Fehlschlag. Das Protokoll zeigt Wurf und Stufe: „Juno versucht Trip gegen Ash-hound: 18 + 7 = 25 mit Athletics gegen Reflex DC 15, Kritischer Erfolg: gelingt.“
-
-- **`defenderDc`** ist `{ "save": <save id> }` oder `{ "check": <id in combat.checks> }`, mit optionalem `base` von 0 bis 100 (ohne Angabe 10). Der DC ist `base` plus der Wert des Ziels für diesen Rettungswurf oder diese Probe zum Zeitpunkt der vergleichenden Probe. Hat das Ziel keinen solchen Wert, zählt 0.
-- **Was für den DC zählt.** Zustandsmodifikatoren des Ziels auf diesen Rettungswurf oder diese Probe zählen, feste Zahlen und mit `add` vom Bogen gelesene Werte. Modifikatoren derselben Art zählen wie unter [Zahlen derselben Art](#numbers-of-one-kind). Nichts, was zu einem Wurf gehört, zählt, weil das Ziel nicht würfelt: zusätzliche Würfel, Vorteil oder Nachteil, ein für nach dem Wurf zurückgehaltener Bonus, Deckung und das Misslingen eines Rettungswurfs ohne Würfeln.
-- **Einer von vieren.** Eine vergleichende Probe nennt einen der Schlüssel `defender`, `difficulty`, `defenderDc` und `recoveryDc` (siehe [Erste Hilfe und Heilung ohne zusätzliches Verwundet](#first-aid-and-healing-that-spares-wounded)). `defenderDc` und `recoveryDc` werden in einem `dice-pool`- oder `symbol-pool`-Kampf abgelehnt, weil dort keine Summe den Wert erreichen kann, ebenso bei einer Probe mit `pulls` oder `from`, die gegen den DC zum Entkommen aus dem Griff gewürfelt wird.
-- **In einem Kampf mit zwei Ergebnissen** gewinnt der Handelnde, wenn die Summe den DC erreicht, wie bei `difficulty`. `ties` gilt nicht.
-- **In einem Kampf mit vier Ergebnissen** (`attackRoll.outcomes` auf `"resolution"`) liest eine Probe mit `defenderDc`, `onCriticalWin` oder `onCriticalLoss` die Stufen von `resolution.outcomes` anhand ihres Abstands zum DC, einschließlich einer natürlichen 20 oder 1. Beide Erfolgsstufen gewinnen, beide Fehlschlagsstufen verlieren. Eine `difficulty`-Probe ohne diese Schlüssel wird wie bisher ohne Stufe gewonnen oder verloren.
-- **`onCriticalWin`** nimmt dieselben Schlüssel wie `onWin` an und führt sie bei einem kritischen Erfolg anstelle von `onWin` aus. Ohne Angabe bewirkt ein kritischer Erfolg, was `onWin` sagt.
-- **`onCriticalLoss`** ist `{ "appliesToActor": [...] }`: ein bis acht Zustände, jeweils `{ "condition", "rounds", "value" }`, wobei nur `condition` erforderlich ist. Bei einem kritischen Fehlschlag werden sie dem Handelnden auferlegt, der selbst als Quelle gilt. Ein gewöhnlicher Fehlschlag bewirkt nichts. Gegen jemanden, der stirbt, darf es auch `raisesDying` nennen.
-- **Wo die kritischen Schlüssel funktionieren.** `onCriticalWin` und `onCriticalLoss` brauchen einen Kampf mit vier Ergebnissen und eine Probe gegen `defenderDc`, `difficulty` oder `recoveryDc`. Sie werden in einem Kampf mit zwei Ergebnissen, bei einer Probe mit `defender`, bei der das Ziel würfelt, und bei einer Probe mit `pulls` oder `from` abgelehnt.
-- **Nach dem Wurf.** Die Stufe wird gelesen, sobald alle nachträglichen Änderungen vorliegen, etwa ein zurückgehaltener Bonus oder ein abgezogener Würfel. Eine Rettung, die einen Fehlschlag zum Erfolg macht, ergibt einen gewöhnlichen Erfolg, nie einen kritischen. Ein zurückgehaltener Bonus und ein als 20 gezählter Würfel ändern die Summe wie jede andere Änderung und können daher einen kritischen Erfolg erreichen.
-- **`value`** an einem `applies`-Eintrag von `onWin`, `onCriticalWin` oder `appliesToActor` legt den Zustand mit diesem Wert auf, wie das `applies` einer Aktion (siehe [Zustände mit einem Wert](#conditions-with-a-value)). Der Zustand muss `value` deklarieren, und die Zahl darf dessen `max` nicht überschreiten. Ein `both.applies`-Eintrag darf auch `{ "condition": "frightened", "value": 2 }` schreiben, ohne `rounds`. Eine bloße ID funktioniert dort weiterhin.
-- **`damage`** an `onWin` oder `onCriticalWin` ist `{ "dice", "flat", "type" }`, mit Würfeln, einem festen Betrag oder beidem. Listet der Block `combat.damageTypes` auf, muss `type` einer davon sein. Das Ziel erleidet den Schaden als einfachen Betrag nach den Zuständen und dem Stoß des Ergebnisses. Resistenzen, Schwächen und Immunitäten des Ziels zählen. Es ist kein Treffer: Er öffnet keinen `hit`-Moment, löst keinen Zusatzeffekt aus und wird bei einem kritischen Erfolg nie verdoppelt.
-- **Im Menü** zeigt die Probe eine Gewinnchance: Erfolg und kritischer Erfolg zusammen. Ein von der Engine gespielter Gegner wägt alle vier Ergebnisse ab: den Schaden, was jeder Erfolg auferlegt und was ein kritischer Fehlschlag ihm selbst auferlegen würde.
-- **Das Protokoll** nennt den Rettungswurf oder die Probe, gegen die gewürfelt wurde, samt DC. In einem Kampf mit vier Ergebnissen nennt es auch die Stufe mit der Beschriftung deines Regelsatzes.
-
-### Spätere Angriffe und Aktionen mit höheren Kosten
-
-Manche Systeme geben einem Zug drei Aktionen, lassen manches zwei davon kosten und ziehen von jedem Angriff nach dem ersten einen Abzug ab. Zwei Gruppen von Schlüsseln drücken das aus; beide brauchen Capability API 1.856. Ein Regelsatz ohne diese Schlüssel spielt sich wie bisher, abgesehen von drei Kosten, einer Prognose und einem Menüeintrag, die zuvor falsch waren und jetzt für jeden Regelsatz stimmen:
-
-- Eine Teleportation mit einem kostenlosen Schlag kostet die Kosten der Teleportation, wenn der Schlag zuerst erfolgt. Bisher war sie kostenlos.
-- Ein kostenloser Zauber, der durch einen andere Zauber duplizierenden Zauber gewirkt wird, kostet dessen Kosten. Bisher war er kostenlos.
-- Eine Zaubervariante ohne eigene Listenzeile, die von einer Kreatur gewirkt, von einem Zustand erlaubt oder in einem Gegenstand oder einer Kreatur gespeichert wird, verbraucht das Budget der Liste ihres Zaubers. Bisher verbrauchte sie das erste Budget des Regelsatzes.
-- Der erwartete Schaden einer `sequence` lässt einen Folgeangriff aus, dessen erster Angriff dieses Ziel nicht erreichen kann, ebenso einen nur in der Luft möglichen Angriff (`whileFlying`) einer Kreatur am Boden. Bisher zählten beide mit; ein Gegner liest diesen Wert bei der Aktionswahl.
-- Eine `sequence` nur aus `whileFlying`-Angriffen wird einer Kreatur am Boden nicht angeboten. Bisher verbrauchte sie die Aktion und bewirkte nichts.
-
-#### Ein Abzug auf spätere Angriffe
-
-Schreib `multipleAttack` innerhalb von `attackRoll`. Der erste Angriff eines Zuges erhält keinen Abzug, der zweite die erste Stufe, der dritte die zweite Stufe; die letzte Stufe wiederholt sich für jeden weiteren Angriff.
-
-```json
-"combat": {
-  "attackRoll": {
-    "dice": { "count": 1, "sides": 20 },
-    "multipleAttack": {
-      "steps": [-5, -10],
-      "lighter": { "column": "nimble", "steps": [-4, -8] }
-    }
-  }
-}
-```
-
-- **Was als Angriff zählt.** Alles mit Angriffswurf: eine Waffe, ein Zauberangriff, die Aktion einer Kreatur, jeder Angriff innerhalb einer `sequence` und eine mit `strike` markierte vergleichende Probe. Bei einer Probe betrifft der Abzug nur den Wurf des Angreifers, nie den des Verteidigers.
-- **Ein Angriff, unabhängig von der Zielzahl.** Eine einzelne Nutzung gegen mehrere Ziele oder eine Fläche ist ein Angriff. Jeder Wurf darin erhält denselben Abzug.
-- **Nur im eigenen Zug des Angreifers.** Ein als Reaktion im eigenen Zug ausgeführter Angriff zählt wie jeder andere. Ein Angriff außerhalb des eigenen Zuges erhält keinen Abzug und zählt nicht, außer er wurde vorbereitet (siehe nächster Punkt). Auch Hortaktionen und legendäre Aktionen erhalten keinen Abzug und zählen nicht.
-- **Ein vorbereiteter Angriff** behält den Platz, den er beim Vorbereiten hatte, und dessen Abzug, auch wenn er im Zug eines anderen ausgelöst wird. Nach einem Angriff vorbereitet ist er der zweite Angriff. Ein Angriff nach dem Vorbereiten ändert daran nichts.
-- **Ein auf einen späteren Zug verschobener Angriff** zählt einmal, wenn er eintrifft, und nicht in dem Zug, in dem er begonnen wurde.
-- **Leichtere Angriffe.** Der ausgeführte Angriff bestimmt seine Stufen. Markiere eine Waffe mit einer Ja-Nein-Spalte und nenne diese in `lighter.column`, oder schreib `lighter: true` an die `mechanics` eines Katalogeintrags, die Aktion einer Kreatur oder das `attack` eines Gegenstands. `lighter` ohne `lighter.steps` wird überall abgelehnt.
-- **Nur summierte Würfel.** Ein `dice-pool`- oder `symbol-pool`-Kampf lehnt `multipleAttack` ab.
-- **Was Spieler sehen.** Die Chancen im Menü, in einem Fenster und bei der Abwägung eines Gegners enthalten den Abzug. Das Protokoll nennt ihn nach seiner Position im Zug: „12 + 9 - 5 (zweiter Angriff) = 16“, dann „dritter Angriff“, dann „Angriff 4“ und so weiter.
-
-#### Eine Aktion, die mehr als eins kostet
-
-Gib einer Aktion mit `actions` Kosten als ganze Zahl von 1 bis 10. Für die Herkunft gilt der erste Treffer:
-
-1. Das eigene `actions` des Eintrags: die `mechanics` eines Katalogeintrags, das `use` eines Gegenstands, eine Kreaturenaktion oder eine vergleichende Probe.
-2. Die `actions`-Spalte der Fähigkeitenliste: `{ "list": "knacks", "budget": "beats", "actions": { "column": "beats" } }` in `combat.abilities` liest die Kosten jeder Zeile aus ihrer `beats`-Spalte. Nur eine ganze Zahl von 1 bis 10 zählt. Ein leeres Feld, eine 0 oder alles andere zählt als 1.
-3. Eins.
-
-So werden Kosten bezahlt:
-
-- **Alles aus einem Budget.** Eine Aktion wird nur angeboten, solange ein Budget die gesamten Kosten deckt. Zusätzliche Aktionen, die ein Zustand dem eigenen Budget der Aktion hinzufügt, zählen, weil sie in diesem Budget liegen. Ein von einem Zustand gewährtes Budget bleibt getrennt: Es wird nie zum eigenen des Handelnden addiert und bezahlt die Aktion nur, wenn es allein die gesamten Kosten deckt.
-- **Mehrere Schläge mit einem Verbrauch.** Kauft eine Angriffsliste mehrere Schläge mit einem Verbrauch (`strikes`), gelten die Kosten für diesen Verbrauch; die übrigen Schläge bleiben kostenlos.
-- **Standardaktionen.** `standardCosts` legt ihre Kosten nach Namen fest: `"standardCosts": { "ready": 2 }`. Eine durch einen Eintrag auf einem anderen Budget gewährte Standardaktion kostet weiterhin eins aus diesem Budget, unabhängig von der `actions`-Spalte der Eintragszeile.
-- **Ready.** Nur eine Aktion mit Kosten von eins kann vorbereitet werden; das Vorbereiten kostet `standardCosts.ready`. Die Reaktion, die die vorbereitete Aktion auslöst, kostet eins.
-- **Zurückgehaltene und längere Zauber.** Ein bis zum nächsten Zug zurückgehaltener oder über mehrere Züge gewirkter Zauber bezahlt jedes Mal seine eigenen Kosten, wenn er bezahlt.
-- **Weiterhin eins.** Aufrechterhalten (`sustains`), eine Zone verschieben, etwas abschütteln und etwas aufheben kosten eins.
-- **Was Spieler sehen.** Eine Option mit Kosten über eins sagt das, etwa „Verbraucht 2 × Beat“, und ihre Budgetmarkierung zeigt die Zahl. Das Menü des Game Masters sagt dasselbe. Ein Gegner vergleicht den Wert einer Option mit Kosten von zwei pro Aktion, damit er nicht zwei gute Angriffe für einen Zauber aufgibt, der nur etwas mehr als einer wert ist. Bei Ablehnung steht dort, dass das Budget die Kosten nicht deckt, nicht nur, dass es leer ist.
-
-#### Ein Zug mit drei Aktionen
-
-Dieses Beispiel macht aus dem `act`-Budget von Ember Roads drei Beats pro Zug (die ID bleibt `act`, weil vergleichende Proben und Second Breath es über diese ID verbrauchen und gewähren). Es enthält einen Zauber, der zwei davon kostet, ein leichtes Messer und ein Ready mit Kosten von zwei. Es zeigt nur die Schlüssel, die diese beiden Regeln betreffen; der Rest des Blocks entspricht dem Ember-Roads-Beispiel oben. Der Bogen hat eine `gear`-Liste mit den in `attacks` genannten Spalten und einer Ja-Nein-Spalte `nimble` sowie eine `knacks`-Liste mit einer Zahlenspalte `beats`.
-
-```json
-"combat": {
-  "attackRoll": {
-    "dice": { "count": 1, "sides": 20 },
-    "multipleAttack": {
-      "steps": [-5, -10],
-      "lighter": { "column": "nimble", "steps": [-4, -8] }
-    }
-  },
-  "economy": {
-    "budgets": [
-      { "id": "act", "label": "Beat", "per": "turn", "count": 3 },
-      { "id": "answer", "label": "Answer", "per": "round", "count": 1 }
-    ]
-  },
-  "standard": ["dodge", "ready"],
-  "standardCosts": { "ready": 2 },
-  "readying": { "budget": "answer" },
-  "attacks": [
-    {
-      "list": "gear",
-      "budget": "act",
-      "name": "name",
-      "toHit": { "ability": { "column": "swing" } },
-      "damage": { "dice": { "column": "damage" }, "ability": { "column": "swing" }, "type": { "column": "harm" } }
-    }
-  ],
-  "abilities": [{ "list": "knacks", "budget": "act", "actions": { "column": "beats" } }]
-}
-```
-
-Ein Eintrag in der `knacks`-Liste mit Angriffswurf und eigenen Kosten, die Vorrang vor der `beats`-Spalte haben:
-
-```json
-{
-  "id": "ember-lance",
-  "label": "Ember Lance",
-  "rows": [{ "list": "knacks", "values": { "name": "Ember Lance" } }],
-  "mechanics": {
-    "kind": "attack",
-    "attackRoll": true,
-    "amount": { "dice": "3d6" },
-    "damageType": "fire",
-    "actions": 2
-  }
-}
-```
-
-Zwei Züge nach diesen Regeln:
-
-| Übrige Beats | Angriff | Abzug auf den Wurf |
-| --- | --- | --- |
-| 3 | Ember Lance, 2 Beats, erster Angriff | keiner |
-| 1 | Ein Schwertschlag, zweiter Angriff | -5 |
-
-| Übrige Beats | Angriff | Abzug auf den Wurf |
-| --- | --- | --- |
-| 3 | Ein Messerstich, erster Angriff | keiner |
-| 2 | Ein Messerstich, zweiter Angriff | -4 |
-| 1 | Ein Schwertschlag, dritter Angriff | -10 |
-
-Das Schwert ist nicht als `nimble` markiert und erhält deshalb die gewöhnliche Stufe für den dritten Angriff, unabhängig von den vorherigen Abzügen des Messers. Nimmt ein Zustand einen Beat weg, bleiben zwei im Zug: Ember Lance wird weiterhin angeboten, danach nichts mehr. Ready kostet zwei Beats und wird daher mit zwei oder drei übrigen angeboten; es kann einen Angriff für einen Beat vorbereiten, aber nicht Ember Lance. Ein nach einem Angriff im eigenen Zug vorbereiteter Schwertschlag wird im Zug eines anderen mit -5 ausgelöst. Wird er zuerst vorbereitet und der Schlag danach ausgeführt, wird er ohne Abzug ausgelöst. Eine Hortaktion oder ein legendärer Zauber erfolgt in einem geliehenen Zug: Dafür werden genug Beats zum Bezahlen der Kosten bereitgestellt, unabhängig vom Rest des eigenen Zuges der Kreatur. Es gibt keinen Abzug, auch nach drei eigenen Angriffen.
-
-### Zustände mit einem Wert
-
-Manche Zustände tragen eine Zahl: frightened 2 gibt -2 auf Würfe, und slowed 1 nimmt einem Zug eine Aktion. Gib dem Zustand `value`, damit der Kampf die Zahl speichert, herunterzählt und anzeigt. Ein Regelsatz ohne die folgenden Schlüssel spielt sich wie bisher. Sie brauchen Capability API 1.860; ein Paket mit einem davon deklariert sie.
-
-Dieses Beispiel ist für ein erfundenes System. Dread trägt eine Zahl bis 4 und sinkt am Ende des Zuges seines Betroffenen um 1. Mire nimmt für jeden Punkt eine Aktion. Beide Zustände stehen auf dem Bogen, und `action` ist das erste Budget in `combat.economy`.
-
-```json
-{
-  "conditions": [
-    {
-      "condition": "dread",
-      "value": { "max": 4, "decreases": { "at": "turn-end", "by": 1 } },
-      "modifiers": [
-        { "to": "attacks", "perValue": -1, "kind": "status" },
-        { "to": "saves", "perValue": -1, "kind": "status" },
-        { "to": "checks", "perValue": -1, "kind": "status" },
-        { "to": "defense", "perValue": -1, "kind": "status" }
-      ]
-    },
-    {
-      "condition": "mire",
-      "value": { "max": 3 },
-      "budgets": [{ "budget": "action", "perValue": -1 }]
-    }
-  ]
-}
-```
-
-#### Die Zahl
-
-- **`value`** trägt eine ganze Zahl von 1 bis `max`, wobei `max` zwischen 1 und 100 liegt. `decreases` senkt sie um `by` (1 bis `max`), wenn der Zug des Betroffenen beginnt oder endet; bei 0 endet der Zustand. Etwaige `rounds` oder Rettungswürfe, mit denen der Zustand auferlegt wurde, laufen wie bisher. Ein Zustand mit `value` nimmt weder `stacks` noch `oneAtATime` an, weil er bereits eine einzige Zahl ist.
-- **`perValue`** ist eine feste Änderung, multipliziert mit der Zahl: `-1` unter dread 2 ergibt also -2. Es steht an einem Modifikator anstelle von `flat`, von -100 bis 100, und an einem `budgets`-Eintrag anstelle von `flat`, von -10 bis 10. Es wird an einem Modifikator mit `flat`, `dice`, `times`, `mode` oder `atLeast` und an einem Zustand ohne `value` abgelehnt. Eine Stufe oder ein Gegenstand hat keine eigene Zahl und schreibt daher `flat`.
-- **Ein Budget wird zu Zugbeginn gekürzt.** Mire 1 nimmt seine Aktion, wenn der nächste Zug des Betroffenen beginnt, nie mitten im Zug. Eine Aktion, die ein Zustand oder Verbündeter mitten im Zug gewährt, wird dadurch also nicht verbraucht.
-- **Auferlegen.** `applies` nimmt `"value": 2` an: eine einfache ganze Zahl von 1 bis 100, die das `max` des Zustands nicht übersteigt. Derselbe Schlüssel nahm bereits eine vom Bogen des Wirkenden gelesene Zahl an; beide Formen funktionieren. Ohne Zahl beginnt der Zustand bei 1.
-- **Erneut auferlegen.** Die höhere Zahl zählt; Zahlen werden nie addiert. Dread 1 auf dread 3 lässt dread 3 bestehen. Bei gleicher Zahl bleibt die längere Dauer. Zwei gleiche Zahlen, die auf unterschiedliche Weise enden, etwa durch Rettungswurf und durch Rundenablauf, bleiben beide bestehen, bis beide vorbei sind.
-- **Zwei Dauern.** Eine niedrigere Zahl mit längerer Dauer wartet darunter. Mire 2 für 1 Runde über mire 1 für 6 Runden ergibt mire 2; nach dieser Runde gilt mire 1 für die übrigen 5. Eine wartende Zahl lässt ihre Runden weiterlaufen und zählt ebenso herunter wie die darüber. Sie übernimmt, sobald diese endet.
-- **Was endet.** Das eigene Ende einer Wirkung, etwa ihre Runden, ihr Rettungswurf, das Ausfallen ihrer Quelle oder die sie haltende Konzentration, entfernt nur ihre eigene Zahl; darunter Wartendes übernimmt. Eine Heilung entfernt alles, einschließlich wartender Werte.
-
-#### Zahlen derselben Art
-
-Bei einem Wurf werden zwei Abzüge derselben Art nicht addiert. Gib jedem Modifikator `kind`, einen von deinem Regelsatz gewählten Namen: Jede Art zählt ihren höchsten Bonus und ihren stärksten Abzug. Ein Bonus und ein Abzug derselben Art zählen beide. Arten unterscheiden sich nur nach Namen; `"status"` und `"item"` werden daher addiert, ebenso ein Modifikator ohne `kind`.
-
-```json
-{
-  "conditions": [
-    { "condition": "cowed", "modifiers": [{ "to": "attacks", "flat": -2, "kind": "status" }] },
-    { "condition": "bolstered", "modifiers": [{ "to": "attacks", "flat": 1, "kind": "status" }] },
-    { "condition": "cursed", "modifiers": [{ "to": "attacks", "flat": -1 }] }
-  ]
-}
-```
-
-Ein Kämpfer mit cowed, bolstered und cursed erhält -2 und +1 für status, also -1, dazu die -1 des Fluchs ohne Art: insgesamt -2. Cowed und dread zusammen verwenden den stärkeren der beiden Abzüge.
-
-- Einschränkungen kommen zuerst. Ein Abzug nur auf Fernkampfangriffe konkurriert nur bei einem Fernkampfangriff.
-- Bei Schaden konkurrieren Arten innerhalb einer Schadensart. Ein Modifikator ohne `damageType` addiert zur eigenen Art des Schlags und konkurriert bei einem Feuerschlag daher mit einem, der Feuer nennt.
-- `kind` steht an einem festen oder `perValue`-Modifikator eines Zustands, einer Stufe oder eines Gegenstands sowie an den Modifikatoren des eigenen `contextual` eines Eintrags. Es wird neben `dice`, `times`, `diceTimes`, `criticalDice`, `mode`, `add`, `atLeast` und `rescue` abgelehnt und braucht `flat` oder `perValue`.
-- Der Abzug von `multipleAttack` hat keine Art und wird daher immer addiert.
-- Ein Wurf nennt nur den Abzug, der gezählt hat: „14 + 9 - 2 (Dread 2) = 21“.
-
-#### Ergebnisse, die einen Zustand auferlegen
-
-Ein `applies`-Eintrag darf `on` tragen: die IDs der Ergebnisstufen (`resolution.outcomes.tiers`) des Rettungswurfs der Aktion, bei denen er auferlegt wird, einschließlich eines erfolgreichen Rettungswurfs. Ohne `on` wird ein Eintrag wie bisher bei einem misslungenen Rettungswurf auferlegt. Dafür muss `attackRoll.outcomes` auf `"resolution"` stehen (siehe [Vier Erfolgsgrade](#four-degrees-of-success)); es geht nur an einer Aktion mit Rettungswurf.
-
-Ein erfundener Zauber, Wail, der bei jedem Ergebnis einen anderen dread-Wert auferlegt. Ein kritischer Fehlschlag lässt das Ziel zusätzlich eine Runde lang fliehen:
-
-```json
-{
-  "id": "wail",
-  "name": "Wail",
-  "budget": "action",
-  "save": { "save": "wis_save", "difficulty": 14, "onSuccess": "none" },
-  "applies": [
-    { "condition": "dread", "value": 1, "on": ["success"], "duration": "instant" },
-    { "condition": "dread", "value": 2, "on": ["failure"], "duration": "instant" },
-    { "condition": "dread", "value": 3, "on": ["critical_failure"], "duration": "instant" },
-    { "condition": "fleeing", "on": ["critical_failure"], "duration": { "rounds": 1 } }
-  ]
-}
-```
-
-Ein kritischer Erfolg legt nichts auf. Derselbe Zustand darf mehrfach aufgeführt werden, wenn jeder Eintrag sein `on` nennt; keine Stufe darf für denselben Zustand doppelt genannt werden.
-
-#### Außerhalb eines Kampfes
-
-- **Auf dem Bogen.** Die Zahl wird mit dem Zustand gespeichert, und ein Kampf beginnt mit der Zahl auf dem Bogen. Ein Zustand, der wie dread jeden Zug herunterzählt, endet mit dem Kampf, wie alles mit einer Rundenuhr. Einer ohne `decreases` und ohne Rundenuhr behält seine Zahl danach.
-- **Der Game Master** setzt die Zahl mit `[sheet: who="Name" op="condition" condition="Dread" state="on" value="2"]`. Anders als ein Zauber setzt dies die Zahl genau und kann sie daher auch senken. Bei einem Zustand ohne `value` wird das `value` des Befehls ignoriert; er funktioniert wie bisher.
-- **Die Bogenansicht** gibt einem Zustand mit Wert eine Zahl zum Erhöhen oder Senken.
-- **Proben außerhalb eines Kampfes** lesen dieselben Abzüge und dieselbe Regel für Arten.
-
-#### Grenzen
-
-- `kind` sieht nur Modifikatoren. Ein bereits im eigenen Bogenwert enthaltener Bonus, etwa Rüstung in der Verteidigung, hat keine Art.
-- Während des Kampfes macht eine darunter wartende niedrigere Zahl keine Rettungswürfe, bis sie übernimmt. Am Kampfende werden Rettungswürfe, die Erfolge oder Fehlschläge zählen, auch für wartende Zahlen gewürfelt.
-- Ein Bann entfernt jede Zahl, die seine Zauber auferlegt haben, einschließlich wartender Zahlen, und lässt anders auferlegte Zahlen bestehen.
-- Außerhalb eines Kampfes speichert der Bogen eine Zahl und eine Uhr pro Zustand. Eine für einige Tage auferlegte höhere Zahl ersetzt eine niedrigere; der Zustand endet nach diesen Tagen, auch wenn die niedrigere keine Uhr hatte. Von zwei Uhren bei einer Zahl behält der Bogen diejenige, die bei täglicher Rast mehr ganze Tage hält; bei Gleichstand diejenige, die ohne einen einzigen Rasttag länger hält.
-- Zwei Zauber eines Wirkenden auf derselben Stufe werden beim Bannen eines davon nicht unterschieden; beide Zahlen können daher verschwinden.
-- `raisesMax` wird an einem Zustand mit Wert abgelehnt. Erhöhe das Gesundheitsmaximum mit einem eigenen Zustand.
-- Bei `appliesOneOf` wird ein Zustand einmal aufgeführt, mit allen Ergebnissen in seinem `on`. Derselbe Zustand darf ein Ergebnis nicht doppelt nennen, unabhängig von seinen `paidSteps`. Bei `sustains` darf ein Zustand nicht je nach Ergebnis unterschiedlich lange dauern.
-- Ein Game-Master-Befehl während eines Kampfes wird bei dessen nächstem Schritt durch den eigenen Bogen des Kampfes ersetzt, wie jeder Bogenwert.
-
-### Fenster: Den Kampf für eine Entscheidung anhalten
-
-Manche Momente gehören einer anderen Person als der gerade handelnden. Die Engine hält den Kampf für sie an, statt für sie zu entscheiden. Diese Pause ist ein Fenster.
+In manchen Momenten kann ein anderer Kämpfer als der gerade Handelnde reagieren. Die Engine hält den Kampf an und fragt ihn, statt für ihn zu entscheiden. Diese Pause heißt Fenster.
 
 Sieben Situationen öffnen eines. Zwei davon ergeben sich aus deinen vorhandenen Deklarationen:
 
-- **Jemand löst sich aus dem Nahkampf.** Verlässt eine Bewegung die Reichweite eines angreifenden Gegners, stoppt sie bei diesem Schritt und fragt ihn. Siehe oben "Angriffe auf Weggehende".
+- **Jemand löst sich aus dem Nahkampf.** Verlässt eine Bewegung die Reichweite eines Gegners, der angreifen könnte, stoppt sie bei diesem Schritt und fragt ihn. Siehe oben "Angriffe auf Weggehende".
 - **Zwischen zwei Zügen.** Endet ein Zug, wird vor dem nächsten jeder Gegner mit `signaturePoints` gefragt, der eine eigene `signature`-Aktion bezahlen kann. Nur in diesem Moment werden solche Aktionen gekauft, sofern `combat.signatureAtTurnStart` nichts anderes festlegt. Sie erscheinen auf keinem Zugmenü, auch nicht dem eigenen.
-- **Der Zug eines Gegners beginnt** (Capability API 1.805). Mit `"combat": {"signatureAtTurnStart": true}` wird jeder mit `signaturePoints` auch zu Beginn des Zugs eines Gegners gefragt, nachdem alles geschehen ist, was dieser Beginn auslöst (Zustände, Rettungswürfe, Reaktionen), und bevor der Gegner handelt: Ein Boss antwortet dem Helden, der gleich handeln wird, wie bei der Vorwegnahme in einem generischen Kampf. Hortaktionen behalten ihren eigenen Zähler und werden dort nicht angeboten. Ohne diese Angabe werden Signaturaktionen nur zwischen Zügen gekauft, wie die legendären Aktionen in 5e. Ein Regelsatz, der dies nutzt, braucht Capability API 1.805.
+- **Der Zug eines Gegners beginnt** (Capability API 1.805). Mit `"combat": {"signatureAtTurnStart": true}` wird jeder mit `signaturePoints` auch zu Beginn des Zugs eines Gegners gefragt, nachdem alles geschehen ist, was dieser Beginn auslöst (Zustände, Rettungswürfe, Reaktionen), und bevor der Gegner handelt: Ein Boss kann damit vor dem Zug eines Helden handeln, wie bei der Vorwegnahme in einem generischen Kampf. Hortaktionen folgen ihrem eigenen Zeitplan und werden dort nicht angeboten. Ohne diese Angabe werden Signaturaktionen nur zwischen Zügen gekauft, wie die legendären Aktionen in 5e. Ein Regelsatz, der dies nutzt, braucht Capability API 1.805.
 - **Jemand nutzt etwas.** Vor der Auflösung wird jeder Beteiligte der ANDEREN Seite gefragt, der einen auf diesen Moment wartenden Eintrag besitzt, egal auf wen die Nutzung zielt, sofern dieser Eintrag den Nutzenden erreicht. Eine Standardaktion und eine vergleichende Probe öffnen keinen solchen Moment.
 - **Etwas wird auf jemanden gerichtet.** Vor der Auflösung wird jeder anvisierte Beteiligte der ANDEREN Seite gefragt, der einen auf diesen Moment wartenden Eintrag besitzt. Heilung durch einen Freund ist keine zu beantwortende Bedrohung; eine befreundete Aktion öffnet daher kein Fenster.
 - **Ein Angriffswurf trifft jemanden.** Vor dem Schaden wird der Getroffene gefragt, wenn er einen auf diesen Moment wartenden Eintrag besitzt. Was er einsetzt, zählt für diesen Angriff; siehe unten „Der Moment nach einem Treffer“.
@@ -1440,17 +1584,21 @@ Sieben Situationen öffnen eines. Zwei davon ergeben sich aus deinen vorhandenen
 
 - **Jemand beginnt seinen Zug.** Bevor er handelt, für einen Eintrag, der ihn auf seiner Zielseite erreicht (Capability API 1.131).
 
-Die letzten sechs Momente fordert ein Katalogeintrag oder eine eigene Aktion einer Kreatur an, indem er oder sie benennt, worauf gewartet wird. Öffnet eine Aktion sowohl `used` als auch `aimed`, wird zuerst zur Nutzung gefragt; bricht niemand sie ab, werden als Nächstes die Anvisierten gefragt, und aufgelöst wird sie, sobald beide Fragen beantwortet sind. Zum Getroffenwerden wird jedes Mal gefragt, wenn einer ihrer Würfe trifft, zum Verletztwerden erst, wenn die ganze Aktion vorbei ist.
+Die letzten sechs Momente fordert ein Katalogeintrag oder eine eigene Aktion einer Kreatur an, indem er oder sie den gewünschten Moment nennt. Öffnet eine Aktion sowohl ein `used`- als auch ein `aimed`-Fenster, kommt das `used`-Fenster zuerst. Bricht niemand die Aktion ab, werden als Nächstes die Ziele gefragt. Die Aktion wird nach beiden Fenstern aufgelöst. Das `hit`-Fenster öffnet sich nach jedem erfolgreichen Angriffswurf, das `harmed`-Fenster erst nach dem Ende der gesamten Aktion.
 
 Was ein Fenster unabhängig vom Auslöser tut:
 
-- **Solange es offen ist, geschieht nichts anderes.** Weder handelt die Person am Zug weiter, noch endet ihr Zug, noch öffnet sich ein weiteres Fenster. Der Kampf wartet. Ein Sturz hält seine Landung zurück, bis der Aktionsschritt, der ihn verursacht hat, abgeschlossen ist; nach weiteren Stürzen wird danach gefragt.
+- **Solange es offen ist, geschieht nichts anderes.** Weder handelt die Person am Zug weiter, noch endet ihr Zug, noch öffnet sich ein weiteres Fenster. Der Kampf wartet. Bei einem Sturz wird die Landung aufgeschoben, bis der Aktionsschritt, der ihn verursacht hat, abgeschlossen ist; nach weiteren Stürzen wird danach gefragt.
 - **Es fragt nacheinander** in Zugreihenfolge, jeden genau einmal. Passen ist immer möglich und kostenlos. Wer befragt würde, aber keine ausführbare Option hat, wird übersprungen.
-- **Es setzt exakt am angehaltenen Punkt fort.** Eine Bewegung durchläuft die noch ausstehenden Zellen und bezahlt jede betretene.
+- **Der Kampf geht genau dort weiter, wo er angehalten wurde.** Eine Bewegung durchläuft die noch ausstehenden Zellen und bezahlt jede betretene.
 - **Die steuernde Instanz antwortet.** Das Fenster deines Gruppenmitglieds gehört dir, mit der Option und **Pass** daneben im Menü. Für einen Gegner antwortet seine steuernde Instanz. Ein Boss des Game Master wird über den Game Master gefragt, mit Verstreichenlassen als möglicher Antwort.
 - **Es wird mit dem Kampf gespeichert.** Nach dem Schließen mitten in einer Bewegung bleiben beim Fortsetzen dieselben Personen zu befragen und dieselben Zellen zu durchlaufen.
 
 Für die ersten beiden Fenster deklarierst du nichts zusätzlich: Ein Regelsatz mit `opportunity.budget` erhält das eine, ein Bestiarium mit `signaturePoints` das andere. Ohne beide Angaben erscheinen sie nie.
+
+<a id="saying-which-moment-an-entry-waits-for"></a>
+
+### Angeben, auf welchen Moment ein Eintrag wartet
 
 **Den Moment benennen, auf den ein Eintrag wartet.** Schreibe `mechanics.reaction` als Objekt statt als `true`:
 
@@ -1458,14 +1606,14 @@ Für die ersten beiden Fenster deklarierst du nichts zusätzlich: Ein Regelsatz 
 "reaction": { "on": "aimed", "at": "source", "cancels": true }
 ```
 
-- `on` ist `used`, `aimed`, `hit`, `harmed`, `falls` oder `turn-start` und bringt den Eintrag auf das Menü dieses Fensters. Nur diese sechs Momente beobachtet die Engine. Ein Eintrag mit bloßem `"reaction": true` sagt nur, dass er nicht während eines Zuges gewählt wird. Das reicht für kein Angebot; er bleibt in keinem Menü.
+- `on` ist `used`, `aimed`, `hit`, `harmed`, `falls` oder `turn-start` und bringt den Eintrag auf das Menü dieses Fensters. Nur diese sechs Momente beobachtet die Engine. Ein Eintrag mit bloßem `"reaction": true` sagt nur, dass er nicht während eines Zuges gewählt wird. Das legt nicht fest, wann er angeboten werden soll. Deshalb erscheint er nie in einem Menü.
 - `at` ist `source` (Standard), `target` oder `chosen`. `source` richtet die Aktion auf den Verursacher des Moments und setzt das Ziel selbst, ohne Auswahlfrage. `chosen` behält die eigenen Ziele des Eintrags bei und fragt nach. `target` richtet sich auf die Kreatur, um die es in dem Moment geht. Eine Antwort auf `falls` wirkt auf die gewählten Fallenden.
-- `cancels` verhindert vollständig, was das Fenster angehalten hat. Nur ein `used`- oder `aimed`-Eintrag darf es angeben: Ein bereits eingetretener Moment lässt sich nicht absagen, und ein Treffer ist bereits gewürfelt.
+- `cancels` verhindert die Ausführung der angehaltenen Aktion. Nur ein `used`- oder `aimed`-Eintrag darf es angeben: Ein bereits eingetretener Moment lässt sich nicht absagen, und ein Treffer ist bereits gewürfelt.
 - `against` beschränkt, worauf der Eintrag antwortet, auf Dinge, die aus bestimmten Katalogen genutzt werden: `"against": { "catalogs": ["spells"] }` antwortet auf einen Zauber und auf nichts anderes. Eine Aktion ohne Eintrag dahinter (eine Waffe auf einer Liste, die eigene Aktion einer Kreatur) stammt aus keinem Katalog und öffnet den Moment daher nie für einen Eintrag, der Kataloge nennt. Lässt du `against` weg, antwortet der Eintrag auf alles.
 
 Gib auch ein `budget` an, sonst wird das Standardbudget der Liste verbraucht. Eine Reaktion verwendet fast immer ein eigenes Budget. Das verhindert mehrere davon in einem Zug.
 
-**Die Kosten werden vor der ersten Nachfrage bezahlt.** Eine abgebrochene Aktion wird an ihrer Wirkung gehindert, nicht am Kauf: Budget und Pool-Ressourcen sind bereits verbraucht. Falls dein System sie erstattet, lässt sich das noch nicht ausdrücken.
+**Die Kosten der Aktion werden vor der ersten Nachfrage bezahlt.** Ein Abbruch verhindert die Ausführung der Aktion, erstattet aber ihre Kosten nicht: Budget und Pool-Punkte sind bereits verbraucht. Eine Erstattung kann ein Regelsatz noch nicht deklarieren.
 
 Ein Konter wird so geschrieben und antwortet auf einem Brett nur jemandem innerhalb seiner eigenen `range`:
 
@@ -1479,7 +1627,7 @@ Ein Konter wird so geschrieben und antwortet auf einem Brett nur jemandem innerh
 }
 ```
 
-**Ein Konter, der nur so hoch reicht** (Capability API 1.116). `"upTo": "paid"` an einer `used`-Reaktion, die abbricht, stoppt nur, was nicht höher bezahlt wurde als die Antwort selbst, und `"above": { "check": <value>, "dc": 10 }` ist die Probe, die etwas Höheres trotzdem stoppt, gegen `dc` plus dessen Stufe. Counterspell in 5e stoppt einen Zauber der Stufe seines Zauberplatzes oder niedriger, verlangt darüber eine Probe mit dem Zauberwirkungsattribut gegen 10 + die Stufe des Zaubers und kann wie jeder Zauber höher gewirkt werden:
+**Ein Konter mit einer Stufengrenze** (Capability API 1.116). Mit `"upTo": "paid"` stoppt eine abbrechende `used`-Reaktion nur Aktionen, die auf derselben oder einer niedrigeren Stufe bezahlt wurden als die Reaktion. `"above": { "check": <value>, "dc": 10 }` ergänzt eine Probe gegen `dc` plus die Stufe der Aktion, mit der sich auch eine Aktion höherer Stufe stoppen lässt. Counterspell in 5e stoppt zum Beispiel einen Zauber auf der Stufe seines Zauberplatzes oder darunter. Für höhere Zauber braucht es eine Probe mit dem Zauberwirkungsattribut gegen 10 + die Stufe des Zaubers. Wie jeder Zauber kann es auf höherer Stufe gewirkt werden:
 
 ```json
 "reaction": {
@@ -1491,7 +1639,7 @@ Ein Konter wird so geschrieben und antwortet auf einem Brett nur jemandem innerh
 }
 ```
 
-Die Stufe von allem Bezahlten ist die Stufe des Pools, aus dem es stammt: das eigene `level` eines Pools, ein vom Bogen seines Besitzers gelesener Wert, wenn er einen nennt (die Paktplätze in 5e, gewirkt auf der Platzstufe des Hexenmeisters), und sonst sein Platz in seiner Gruppe, wobei der erste Pool 1 ist. Was nichts gekostet hat oder aus einem Pool ohne Gruppe stammt, hat Stufe 0; jeder solche Konter stoppt es also. Die Probe verwendet die eigenen Würfel des Kampfes mit den Zuständen des Antwortenden, die auf Proben wirken; ein `dice-pool`-Kampf hat keine Schwierigkeit zu erreichen und lehnt `above` ab. Eine Kreatur ohne Bogen schreibt ihre Probe als `{ "const": n }`. Das Protokoll nennt die Stufe und den Wurf, wann immer die Antwort über sich selbst hinausreicht, und die übliche Zeile folgt, wenn sie stoppt. Ohne `above` wird etwas Höheres nicht gestoppt, und was die Antwort gekostet hat, bleibt verbraucht.
+Die Stufe von allem Bezahlten ist die Stufe des Pools, aus dem es stammt: das eigene `level` eines Pools, ein vom Bogen seines Besitzers gelesener Wert, wenn er einen nennt (die Paktplätze in 5e, gewirkt auf der Platzstufe des Hexenmeisters), und sonst sein Platz in seiner Gruppe, wobei der erste Pool 1 ist. Was nichts gekostet hat oder aus einem Pool ohne Gruppe stammt, hat Stufe 0; jeder solche Konter stoppt es also. Die Probe verwendet die eigenen Würfel des Kampfes mit den Zuständen des Antwortenden, die auf Proben wirken; ein `dice-pool`-Kampf hat keine Schwierigkeit zu erreichen und lehnt `above` ab. Eine Kreatur ohne Bogen schreibt ihre Probe als `{ "const": n }`. Versucht eine Reaktion, eine Aktion höherer Stufe zu stoppen, zeigt das Protokoll die Stufe und den Wurf. Bei Erfolg folgt die übliche Zeile. Ohne `above` wird eine Aktion höherer Stufe nicht gestoppt, und die Kosten der Reaktion bleiben verbraucht.
 
 **Der Moment nach einem Treffer.** Mit einem Eintrag für `hit` drückt man Shield, eine Parade und Uncanny Dodge aus. Der Angriff wird nach seinem Wurf angehalten, und der Getroffene wird gefragt, bevor Schaden verursacht wird. Was er einsetzt, zählt für diesen Angriff: Sein Wurf wird nicht wiederholt, aber erneut geprüft, und zwar gegen die Verteidigung des Getroffenen, wie sie jetzt steht. Ein Zustand, der zur Verteidigung addiert, kann den Treffer also in einen Fehlschlag verwandeln, und eine besondere Augenzahl, die immer trifft, trifft weiterhin. Ein Zustand, der einen Angriff lang hält (`endsAfter: "attacked"`) und als Antwort auferlegt wird, deckt diesen Angriff samt seinem Schaden ab und wird durch ihn verbraucht. So drückt man „halbiere den Schaden dieses Angriffs“ aus: `resist-all` für einen Angriff.
 
@@ -1509,7 +1657,11 @@ Der Angriff setzt genau dort fort, wo er angehalten wurde: mit seinen übrigen Z
 
 Ein Paket, das einen solchen Moment nennt, braucht Capability API 1.33, eines mit `used` oder `against` braucht 1.44 und eines, das auf `hit` wartet, 1.46.
 
-**Einen Zauber beim Namen beantworten** (Capability API 1.117). `against` kann neben `catalogs` auch `entries` als `<catalog>/<entry>` nennen, und eine Übereinstimmung mit einem von beiden öffnet den Moment. `also` nimmt dieselbe Antwort bei bis zu drei weiteren Momenten an, jeder mit eigenem `against`. Das `noDamageFrom` eines Zustands hält den Schaden dieser Einträge vollständig von seinem Betroffenen fern, solange er besteht, egal welcher Art der Schaden ist. Shield in 5e wird genommen, wenn ein Angriff trifft und wenn Magic Missile auf seinen Wirkenden gerichtet wird, und darunter bewirkt Magic Missile nichts:
+<a id="answering-one-spell-or-only-some-blows"></a>
+
+### Auf einen bestimmten Zauber oder nur bestimmte Schläge antworten
+
+**Einen Zauber beim Namen beantworten** (Capability API 1.117). `against` kann neben `catalogs` auch `entries` als `<catalog>/<entry>` nennen, und eine Übereinstimmung mit einem von beiden löst die Reaktion aus. `also` nimmt dieselbe Antwort bei bis zu drei weiteren Momenten an, jeder mit eigenem `against`. Das `noDamageFrom` eines Zustands hält den Schaden dieser Einträge vollständig von seinem Betroffenen fern, solange er besteht, egal welcher Art der Schaden ist. Shield in 5e wird genommen, wenn ein Angriff trifft und wenn Magic Missile auf seinen Wirkenden gerichtet wird, und darunter bewirkt Magic Missile nichts:
 
 ```json
 "reaction": {
@@ -1528,13 +1680,17 @@ Ein Paket, das einen solchen Moment nennt, braucht Capability API 1.33, eines mi
 
 Nur der erste Moment darf abbrechen; eine Reaktion, die abbricht, hat also kein `also`. Der Katalog, den ein Eintrag nennt, muss einer sein, den der Regelsatz hat. Ein Eintrag, der nicht darin steht, öffnet den Moment nie. Ein so ferngehaltener Schlag erscheint im Protokoll als einer, gegen den das Ziel immun ist.
 
-**Nur auf manche Schläge antworten** (Capability API 1.118). Ein `hit`-Moment kann `"blow": "melee"` oder `"blow": "ranged"` angeben. Ein Schlag ist Nahkampf, solange sein Ziel in der Reichweite der Waffe steht; ein aus der Ferne geworfener Dolch ist also Fernkampf und derselbe Dolch neben seinem Ziel Nahkampf. Eine Waffe mit Nahkampfreichweite und ohne Fernkampfreichweite ist immer Nahkampf, eine mit Fernkampfreichweite und ohne Nahkampfreichweite immer Fernkampf. In einem Kampf ohne Brett gilt eine Waffe mit Nahkampfreichweite als in der Hand geschwungen. `"seesSource": true` öffnet jeden Moment außer `falls` nur, solange sein Besitzer den Verursacher sieht. Das bedeutet eine Sichtlinie zwischen ihnen auf dem Brett (ohne Brett sieht jeder jeden) und nie jemanden, der die Standardaktion Hide genommen hat, bis diese zu Beginn seines nächsten Zuges endet. Parry in 5e ist beides:
+**Nur auf manche Schläge antworten** (Capability API 1.118). Ein `hit`-Moment kann `"blow": "melee"` oder `"blow": "ranged"` angeben. Ein Schlag ist Nahkampf, solange sein Ziel in der Reichweite der Waffe steht; ein aus der Ferne geworfener Dolch ist also Fernkampf und derselbe Dolch neben seinem Ziel Nahkampf. Eine Waffe mit Nahkampfreichweite und ohne Fernkampfreichweite ist immer Nahkampf, eine mit Fernkampfreichweite und ohne Nahkampfreichweite immer Fernkampf. In einem Kampf ohne Brett gilt eine Waffe mit Nahkampfreichweite als Nahkampfwaffe. `"seesSource": true` öffnet jeden Moment außer `falls` nur, solange sein Besitzer den Verursacher sieht. Das bedeutet eine Sichtlinie zwischen ihnen auf dem Brett (ohne Brett sieht jeder jeden) und nie jemanden, der die Standardaktion Hide genommen hat, bis diese zu Beginn seines nächsten Zuges endet. Parry in 5e ist beides:
 
 ```json
 "reaction": { "on": "hit", "blow": "melee", "seesSource": true }
 ```
 
 Beide Schlüssel dürfen auch an einem Moment in `also` stehen, `blow` jedoch nur an einem `hit`-Moment.
+
+<a id="falls-allies-targets-and-turn-starts"></a>
+
+### Stürze, Verbündete, Ziele und Zuganfänge
 
 **Einen Sturz auffangen** (Capability API 1.124). Eine Reaktion auf `falls`, auch in `also`, antwortet auf eine Kreatur, die von einem Absatz fällt, oder auf einen Flieger, der zu Boden gezwungen wird, bevor der Sturz Schaden verursacht oder sie liegen lässt. Ihre Reichweite und Zielseite werden gegen den Fallenden geprüft, und ihre Antwort wirkt auf diese Kreatur. Für Feather Fall gibst du dem Eintrag diese Mechanik und deklarierst `feather_falling` in den laufenden Zuständen des Bogens:
 
@@ -1550,9 +1706,9 @@ Beide Schlüssel dürfen auch an einem Moment in `also` stehen, `blow` jedoch nu
 }
 ```
 
-Sein Eintrag in `combat.conditions` ist `{ "condition": "feather_falling", "fallsSafely": true }`. Solange dieser Zustand besteht, verhindert er Sturzschaden und das Liegen, das ein Sturz auferlegen würde; er entfernt keinen Zustand, der den Sturz verursacht hat. Verwende `targets: "self"` für eine Antwort nur auf den eigenen Sturz des Wirkenden. Ein Sturz hat keinen Quelleintrag; seine Reaktion kann also kein `cancels`, `blow`, `seesSource` oder `against` tragen. Ein Eintrag mit einem einzigen Ziel fragt bei jedem Sturz einzeln. Das löst die Landung auf; einen verlangsamten Abstieg verfolgt es nicht.
+Sein Eintrag in `combat.conditions` ist `{ "condition": "feather_falling", "fallsSafely": true }`. Solange dieser Zustand besteht, verhindert er Sturzschaden und das Liegen, das ein Sturz auferlegen würde; er entfernt keinen Zustand, der den Sturz verursacht hat. Verwende `targets: "self"` für eine Antwort nur auf den eigenen Sturz des Wirkenden. Ein Sturz hat keinen Quelleintrag; seine Reaktion kann also kein `cancels`, `blow`, `seesSource` oder `against` tragen. Ein Eintrag mit einem einzigen Ziel fragt bei jedem Sturz einzeln. Der Zustand wirkt sich nur auf die Landung aus. Einen verlangsamten Fall verfolgt die Engine nicht.
 
-**Für eine andere Kreatur antworten** (Capability API 1.131). `for` ist standardmäßig `self`; `ally` schließt den Besitzer aus, `any` schließt ihn ein. Beide fragen Besitzer auf der Seite des Ziels innerhalb des verlangten `within`, in der Entfernungseinheit des Katalogs, und nur bei `aimed` oder `hit`. Diese Schlüssel funktionieren auch an jedem `also`-Moment. `seesSource` verlangt weiterhin Sicht auf den Angreifer. Protection legt der Quelle `own-attacks-disadvantage` auf, bevor die Angriffswürfel geworfen werden. Seine Dauer `this-action` endet, wenn die Aktion aufgelöst oder abgebrochen wird. Ohne ausdrückliche Reichweite zur Quelle erreicht die Antwort eines Umstehenden diese Quelle; `within` misst die Entfernung zur geschützten Kreatur. Deklariere `protected_attack` auf dem Bogen und gib seinem Kampfzustand diese Wirkung:
+**Für eine andere Kreatur antworten** (Capability API 1.131). `for` ist standardmäßig `self`; `ally` schließt den Besitzer aus, `any` schließt ihn ein. Beide fragen Besitzer auf der Seite des Ziels innerhalb des verlangten `within`, in der Entfernungseinheit des Katalogs, und nur bei `aimed` oder `hit`. Diese Schlüssel funktionieren auch an jedem `also`-Moment. `seesSource` verlangt weiterhin Sicht auf den Angreifer. In diesem Beispiel legt Protection der Quelle `own-attacks-disadvantage` auf, bevor die Angriffswürfel geworfen werden. Seine Dauer `this-action` endet, wenn die Aktion aufgelöst oder abgebrochen wird. Ohne ausdrückliche Reichweite zur Quelle erreicht die Antwort eines Umstehenden diese Quelle; `within` misst die Entfernung zur geschützten Kreatur. Deklariere `protected_attack` auf dem Bogen und gib seinem Kampfzustand diese Wirkung:
 
 ```json
 {
@@ -1564,7 +1720,7 @@ Sein Eintrag in `combat.conditions` ist `{ "condition": "feather_falling", "fall
 }
 ```
 
-**Die Antwort auf das Ziel legen.** `at: "target"` wirkt auf die angegriffene Kreatur, während `source` der Angreifer bleibt. Shield Guardian bildet den Träger des Amuletts als Verbündeten innerhalb von 5 ab; `parrying` gewährt `+2` Verteidigung. Der angehaltene Treffer prüft nach der Antwort die Verteidigung dieses Verbündeten erneut:
+**Die Antwort auf das Ziel legen.** `at: "target"` wirkt auf die angegriffene Kreatur, während `source` der Angreifer bleibt. In diesem Shield-Guardian-Beispiel ist der Träger des Amuletts ein Verbündeter innerhalb von 5; `parrying` gewährt `+2` Verteidigung. Nach der Reaktion wird der angehaltene Treffer gegen die neue Verteidigung dieses Verbündeten geprüft:
 
 ```json
 {
@@ -1577,7 +1733,7 @@ Sein Eintrag in `combat.conditions` ist `{ "condition": "feather_falling", "fall
 }
 ```
 
-**Zu Beginn eines Zuges.** `on: "turn-start"` fragt, wenn eine Kreatur auf der Zielseite des Eintrags innerhalb seiner Reichweite ihren Zug beginnt, bevor sie handelt. Diese Kreatur ist die `source`. Ein schädlicher Eintrag antwortet der anderen Seite, ein hilfreicher Eintrag seiner eigenen. Er kann kein `cancels`, `blow`, `against` oder `upTo` tragen. Die Kreaturenaktion Unnerving Mask verlangt einen Wisdom-Rettungswurf; eine Runde auf der Uhr der betroffenen Kreatur hält durch diesen Zug und läuft an seinem Ende ab (lass `of: "source"` weg):
+**Zu Beginn eines Zuges.** `on: "turn-start"` fragt, wenn eine Kreatur auf der Zielseite des Eintrags innerhalb seiner Reichweite ihren Zug beginnt, bevor sie handelt. Diese Kreatur ist die `source`. Ein schädlicher Eintrag antwortet der anderen Seite, ein hilfreicher Eintrag seiner eigenen. Er kann kein `cancels`, `blow`, `against` oder `upTo` tragen. Die Kreaturenaktion Unnerving Mask verlangt einen Wisdom-Rettungswurf; eine Dauer von einer Runde, gezählt anhand der Züge der betroffenen Kreatur, gilt für diesen Zug und endet mit ihm (lass `of: "source"` weg):
 
 ```json
 {
@@ -1616,19 +1772,21 @@ Sein Eintrag in `combat.conditions` ist `{ "condition": "feather_falling", "fall
 }
 ```
 
-### Noch nicht umgesetzt
+<a id="not-yet"></a>
 
-Die Grenzen werden ausdrücklich genannt, damit ein Regelsatz nichts behauptet, was die Engine nicht tut:
+## Noch nicht umgesetzt
 
-- **Jenseits des einfachen Bretts**: kein Überfliegen von Hindernissen. Eine Kreatur wird nur durch ihren eigenen Gang, den Gang eines Reittiers, eine Teleportation, das, was sie stößt (eine vergleichende Probe, ein Eintrag, die Aktion einer Kreatur oder eine Zone), und jemanden, der sie mit sich zieht, bewegt.
-- **Eine vergleichende Probe ist einfach gehalten.** Ihr Wurf öffnet kein Fenster, aber auf einen Sturz, den sie verursacht, darf geantwortet werden.
+Die Engine unterstützt Folgendes nicht, daher sollte dein Regelsatz das auch nicht behaupten. Wenn deine Regeln eine dieser Funktionen oder etwas anderes brauchen, das die Engine noch nicht kann, [öffne ein Issue](https://github.com/Pasta-Devs/Marinara-Engine/issues/new/choose) im Repository von Marinara Engine und beschreibe, was deine Regeln brauchen.
+
+- **Das Brett hat Grenzen.** Eine fliegende Kreatur kann auf keiner Höhe eine feste Zelle passieren. Eine Kreatur bewegt sich nur durch ihr eigenes Gehen, das Gehen eines Reittiers, eine Teleportation, einen Stoß (durch eine vergleichende Probe, einen Eintrag, eine Kreaturenaktion oder eine Zone) oder indem sie mitgezogen wird.
+- **Eine vergleichende Probe öffnet kein Fenster.** Auf ihren Wurf kann nicht reagiert werden, auf einen dadurch verursachten Sturz schon.
 - **Ein Eintrag kann nur auf sechs Momente warten**, `used`, `aimed`, `hit`, `harmed`, `falls` und `turn-start`; siehe Fenster oben. Diese Momente beobachtet die Engine für einen Eintrag. Die beiden anderen Fenster – Weggehen und die Pause zwischen Zügen – öffnet der Kampf selbst; Einträge können sie nicht anfordern. Es gibt keinen Moment für einen Rettungswurf oder einen Tod.
-- **Keine Verkettung.** Der Kampf hält ein einzelnes Fenster statt eines Stapels. Innerhalb eines Fensters öffnet deshalb nichts ein weiteres: Ein Konter kann nicht selbst gekontert werden, der Schaden einer Reaktion löst keinen weiteren Moment aus, und ein innerhalb eines Fensters ausgeführter Angriff wird bei einem Treffer nicht angehalten. Ein beantwortbarer Sturz, der während eines Fensters verursacht wird, wird zurückgehalten, bis es sich schließt, und dann der Reihe nach erfragt.
-- **Nur ein Angriffswurf ist ein Treffer.** Was ohne Angriffswurf trifft (Geschosse, die treffen, eine Fläche, gegen die alle einen Rettungswurf ablegen), öffnet keinen `hit`-Moment.
-- **Schadensmodifikatoren gehören zu Angriffstreffern.** Eine Antwort kann ihrem Besitzer einen Schadensmodifikator geben oder eingehenden Schaden mit `resist-all` halbieren; Schadensmodifikatoren verändern nie eine Wirkung, die nur auf einem Rettungswurf beruht.
+- **Fenster werden nicht verkettet.** Im Kampf ist immer nur ein Fenster offen. Innerhalb eines Fensters öffnet deshalb nichts ein weiteres: Ein Konter kann nicht selbst gekontert werden, der Schaden einer Reaktion löst keinen weiteren Moment aus, und ein innerhalb eines Fensters ausgeführter Angriff wird bei einem Treffer nicht angehalten. Ein beantwortbarer Sturz, der während eines Fensters verursacht wird, wird zurückgehalten, bis es sich schließt, und dann der Reihe nach erfragt.
+- **Nur ein Angriffswurf ist ein Treffer.** Was ohne Angriffswurf Schaden verursacht (Geschosse, die automatisch treffen, eine Fläche, gegen die alle einen Rettungswurf ablegen), öffnet keinen `hit`-Moment.
+- **Schadensmodifikatoren gehören zu Angriffstreffern.** Eine Antwort kann ihrem Besitzer einen Schadensmodifikator geben oder eingehenden Schaden mit `resist-all` halbieren; Schadensmodifikatoren verändern eine Wirkung, die nur auf einem Rettungswurf beruht, nur dann, wenn sie `alsoUnrolled` setzen.
 - **Es gibt keine Erstattung.** Die Kosten einer abgebrochenen Aktion bleiben verbraucht.
-- **Was ein Zustand verändert, ist eine geschlossene Liste.** Verteidigung, Angriffswürfe, Rettungswürfe, Proben in vergleichenden Proben, Geschwindigkeit, Gesundheitsmaximum sowie verursachter und erlittener Schaden (auch bei Stufen und Gegenstandswirkungen). Schadensmodifikatoren verändern nur Angriffstreffer; sie addieren nie etwas zu Schaden aus Rettungswürfen oder zu automatischen Treffern.
+- **Ein Zustand kann nur diese Werte verändern:** Verteidigung, Angriffswürfe, Rettungswürfe, Proben in vergleichenden Proben, Geschwindigkeit, Gesundheitsmaximum sowie verursachter und erlittener Schaden. Diese Liste gilt auch für Stufen und Gegenstandswirkungen. Schadensmodifikatoren verändern nur Angriffstreffer; sie addieren nur dann etwas zu Schaden aus Rettungswürfen oder zu automatischen Treffern, wenn sie `alsoUnrolled` setzen.
 - **Eine mit direkten Zahlen geschriebene Kreatur hat keine Wundleiste.** Verwendet der Regelsatz Gesundheit als Leiste, verliert eine solche Kreatur weiterhin Punkte. Mit einem `sheet` markieren Treffer dagegen Kästchen, nachdem ihre eigenen `resist`, `vulnerable` und `immune` angewendet wurden.
 - **Ein Zusatzeffekt löst selbstständig aus.** `on` hat nur den Wert `hit`. Daher verbraucht der erste passende Treffer des Zeitraums den Effekt. Es gibt keinen Moment, in dem du nach seiner Nutzung gefragt wirst.
-- **Eine Zahl, die Angriffe verschieben, ist einfach gehalten.** Ein Schlag im ausgebenden Stil wirft die Zahl und sonst nichts; keine Waffe verändert sie, auch nicht ihr `floor` (ein robustes Ziel absorbiert einen Schlag im nehmenden Stil, und seine Härte stoppt einen im ausgebenden Stil, doch sonst verkleinert nichts den einen oder den anderen). Ein Zusammenbruch endet nach einer festen Zahl von Zügen, egal wie tief er war, und ein in einem Fenster ausgeführter Angriff (ein Angriff auf jemanden, der sich losreißt, eine Reaktion, eine Signaturaktion) erfolgt im ersten Stil.
+- **Initiative, die Angriffe verschieben, hat Grenzen.** Ein Schlag im ausgebenden Stil würfelt nur die Initiativezahl. Keine Waffe verändert sie, auch nicht ihr `floor`. Nur die Schadensminderung des Ziels verringert einen Schlag im nehmenden Stil, und nur seine Härte stoppt einen im ausgebenden Stil. Ein Zusammenbruch endet nach einer festen Anzahl von Zügen, egal wie weit die Zahl unter die Grenze gefallen ist. Ein Angriff in einem Fenster (ein Angriff auf jemanden, der sich entfernt, eine Reaktion oder eine Signaturaktion) verwendet den ersten Stil.
 - **Ein erfundener Gegner absorbiert nichts und hat keine Härte.** Eine Kreatur, die der Game Master für einen Kampf erfindet, wird auf deine Bedrohungsskala begrenzt, und diese sagt nichts über Schadensminderung oder Härte aus; die Kreatur hat daher keines von beidem.

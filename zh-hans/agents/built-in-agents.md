@@ -1,6 +1,6 @@
 # 可下载智能体参考
 
-本指南按分组列出 **Library → Agents**(资料库 → 智能体) 里的官方第一方智能体。全新安装并不自带智能体。它们的源码和目录公开在 [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents)。每个条目都会说明这个智能体做什么、什么时候运行、在哪里可用，以及主要设置。安装和启用智能体的步骤，请先看[智能体](agents-overview.md)。标记为 **staging only**(仅 staging) 的条目供 Engine staging 用户使用；包发布到稳定版之后，稳定版用户也会看到这些条目。
+本指南按智能体在 **聊天设置 → 智能体** 下所属的分组，列出 **资料库 → 智能体** 里的官方智能体。资料库页面把同样的智能体归入自己的分区，例如 **聊天游戏** 和 **冒险工具**。全新安装并不自带智能体。它们的源码和目录公开在 [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents)。每个条目都会说明这个智能体做什么、什么时候运行、在哪里可用，以及主要设置。安装和启用智能体的步骤，请先看[智能体](agents-overview.md)。标记为 **staging only**(仅 staging) 的条目供 Engine staging 用户使用；包发布到稳定版之后，稳定版用户也会看到这些条目。
 
 ## 如何阅读本参考
 
@@ -8,7 +8,7 @@
 
 每个条目都列出同样几条速查信息。
 
-- **阶段**或**集成方式**：流水线智能体在什么时候运行。**Pre-Generation**(生成前) 在回复之前运行，可以往提示词里加文字。**Parallel**(并行) 与回复同时运行，看不到最终成文。**Post-Processing**(生成后) 在回复之后运行，能读到回复内容。有些还能改写它。World Maps、Calls 和 Conversation(对话模式) 小游戏这类功能包则直接接入各自的聊天界面。应用类会在自己的 **Home**(主页) 标签页中打开。
+- **阶段** 或 **集成**：流水线智能体的运行时机：**生成前**、**并行** 或 **后处理**（见[智能体何时运行](agents-overview.md#when-agents-run)）。World Maps、Calls 和 Conversation(对话模式) 小游戏这类功能包则直接接入各自的聊天界面。应用会在自己的 **主页** 标签页里打开。
 - **适用范围**：哪些聊天模式接受这个智能体。多数智能体用在 Roleplay(角色扮演) 里。
 - **主要设置**：最可能需要改动的设置，位于 **Chat settings**(聊天设置) 里这个智能体的卡片上。
 
@@ -16,11 +16,13 @@
 
 在 Roleplay 里，Illustrator 的运行间隔按聊天分别设置，位置在 **Chat settings** 里它的卡片上。它设置里的值就是默认值，供没有单独设置的聊天使用。Illustrator 也接受 **0**：这时它永远不会自动运行，但仍可用于 Gallery 操作。
 
+<a id="activation-keywords-and-questions"></a>
+
 ### Activation Keywords 与激活问题
 
 大多数流程智能体都有与[自定义智能体](custom-agents.md#activation-keywords)相同的 **Activation Keywords**(激活关键词) 区域。填好后，智能体会在无事可做的回合跳过运行。例如，给 Prose Guardian 填入与 **Banned Words**(禁用词) 列表相同的词，并把 **Scan Depth**(扫描深度) 设为 1：这样只有新回复里出现这些词时，它才会运行。关键词不区分大小写，也会匹配单词中的一部分，所以 `voss` 也能匹配 `Vossberg`；这最多只会让智能体多运行一次。也可以用[激活问题](custom-agents.md#activation-questions)，让 Decision 模型回答一个是非问题，以此决定是否运行。
 
-这一区域留空时，智能体照常运行。追踪器跳过一个回合时，会保留上次的状态，直到再次运行。Storyboard、Illustrator、Knowledge Retrieval 和 Knowledge Router 有各自的激活规则，不显示这一区域。
+留空时，只要运行安排允许，智能体就会在每个回合运行。追踪器跳过一个回合后，会保持上次状态，直到下次运行。Storyboard、Illustrator、Knowledge Retrieval 和 Knowledge Router 有各自的激活规则，因此不显示这个区域。
 
 ## 应用类
 
@@ -38,32 +40,21 @@
 
 ### Slurp
 
-一款为你的角色准备的私密社交应用。把角色和用户角色变成创作者，发布公开或上锁的照片，再看着模拟观众关注、订阅、购买、评论和私信。它默认针对成人内容调校。一切都是虚构的：价格是假的，也不会发生任何真实付款。
+一款为你的角色准备的私密社交应用。把角色和用户角色变成创作者，发布公开或上锁的照片，再看着模拟观众关注、订阅、购买、评论和私信。它默认针对成人内容调校。一切都是模拟的：价格是虚构的，也不会发生任何真实付款。
 
 - **集成方式**：应用，位于 **Home** 中自己的 **Slurp** 标签页。
 - **适用范围**：Home。
 - **主要设置**：安装后在提示时重启，然后打开 **Home → Slurp**。想让某个聊天里的角色记住最近的 Slurp 帖子和私信，就在该聊天的 **Chat settings** 中，到 **关联聊天** 下开启 **Include Slurp activity**(包含 Slurp 动态)。同时还要在 Slurp 的设置里为该聊天模式开启内容延续。**Slurp Settings → Autopurge** 会删除旧的 Slurp 媒体以节省空间。它默认关闭。
-- **旧名称**：旧版目录里它叫 **Slurp Remastered**，旁边是已停用的 **Slurp Legacy**，后者不再更新。
 - **完整指南**：[Slurp 包指南](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/slurp2/README.md)。
 
 ### Gacha Forge
 
-一款根据你描述的世界搭建的抽卡游戏：可以抽的卡池、由模型撰写并绘制的角色阵容、由视觉小说式旁白讲述的剧情章节，以及战斗、装备和活动。你的世界书可以为这个世界提供素材，不过一段手写的场景设定就够用了。
+一款根据你描述的世界搭建的抽卡游戏。游戏里有可供抽取的卡池、由模型编写设定并绘制形象的角色阵容、由视觉小说式旁白讲述的剧情章节，以及战斗、装备和活动。你的世界书可以为这个世界提供详细设定，不过一段手写的场景设定就够用了。
 
 - **集成方式**：应用，位于 **Home** 中自己的 **Gacha Forge** 标签页。
 - **适用范围**：Home。
 - **主要设置**：安装后在提示时重启，然后打开 **Home → Gacha Forge**。卸载后，重启时会移除这个标签页。
 - **完整指南**：[Gacha Forge 包指南](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/gacha-forge/README.md)。
-
-### Modern Life Sim
-
-一款人生模拟游戏。你生活在一座按时钟运转的小镇里，要保住一份工作，按时付账单，还得照顾自己的精力和饥饿。身边的人来自你的角色卡，重要的场景由视觉小说式的旁白讲述。
-
-- **集成方式**：应用，位于 **Home** 中自己的 **Life Sim** 标签页。
-- **适用范围**：Home。
-- **可用性**：**Staging only**(仅 staging)，需要 Engine **2.4.4+**(低于 4.0.0)。目前是 alpha 版。如果某次更新改动了旧存档依赖的内容，打开那个存档时 Life Sim 会提示你。你可以开始新的人生，也可以自担风险继续。
-- **主要设置**：安装后在提示时重启，然后打开 **Home → Life Sim**。它需要一个文本连接。图像连接是可选的：没有的话，地点会显示插画卡片。可选模块默认关闭，直到你为某段人生开启它们。**Adult** 模块会要求你确认自己已经成年。
-- **完整指南**：[Modern Life Sim 包指南](https://github.com/Pasta-Devs/Marinara-Agents/blob/staging/packages/modern-life-sim/README.md)。
 
 ### Story Writer
 
@@ -71,7 +62,6 @@
 
 - **集成方式**：应用，位于 **Home** 中自己的 **Story Writer** 标签页。
 - **适用范围**：Home。
-- **可用性**：需要比 **v2.5.1** 更新的 Marinara Engine(下一个正式版本或当前的 staging 构建)。
 - **主要设置**：安装后在提示时重启，然后打开 **Home → Story Writer**，在侧栏里选择一个文本连接。故事都保存在你的 Marinara 服务器上。可以开始新故事、回到旧故事，也可以把它们下载为 Markdown 或纯文本。
 - **完整指南**：[Story Writer 包指南](https://github.com/Pasta-Devs/Marinara-Agents/blob/staging/packages/story-writer/README.md)。
 
@@ -80,17 +70,17 @@
 以你的角色组成的单人乙女游戏。恋爱对象会记住选择、发消息、约会；游玩赚取 Starlight，解锁支线和服装，没有真实付费或体力计时。
 
 - **集成**: **主页** 内独立 **Otome Hearth** 标签应用。
-- **适用位置**: Home.
+- **适用范围**：Home。
 - **可用条件**: 需要 Engine **2.5.1+**（低于 4.0.0），请求网络连接、服务器路由、本地存储和 **主页** 标签界面。
-- **主要设置**: 安装后按提示重启，打开 **Home → Otome Hearth**。在应用内配置角色设定集、**Lines & Veils** 内容界限，以及可选 **Remind Me** 追踪。
+- **主要设置**：安装后按提示重启，打开 **Home → Otome Hearth**。在应用内配置角色设定集、**Lines & Veils** 内容界限，以及可选 **Remind me** 追踪。
 - **完整指南**: [Otome Hearth](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/otome-forge/README.md).
 
 ### Saucelings
 
-位于 **Home → Saucelings** 和主页组件的虚拟宠物。选一个角色照顾，它按自己的日程喂食、玩耍、抱抱，由你补上遗漏。
+一只住在 **Home → Saucelings** 和 Home 小组件里的虚拟宠物。从你的角色里选一位当照看者，让角色按自己的作息喂它、陪它玩、抱抱它，角色没有照看宠物的时候，就由你来照看。
 
 - **集成**: 独立 **Saucelings** 标签及 **主页** 组件应用。
-- **适用位置**: Home.
+- **适用范围**：Home。
 - **可用条件**: 需要 Engine **2.5.0+**（低于 4.0.0），请求聊天提示词上下文、服务器路由、本地存储及 **主页** 标签和组件界面。
 - **主要设置**: 安装后按提示重启，打开 **Home → Saucelings**，在 **Nook**、**Journal**、**Album**、**Menagerie**、**设置** 管理宠物。
 - **完整指南**: [Saucelings](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/saucelings/README.md).
@@ -105,7 +95,7 @@
 
 - **阶段**：Post-Processing。
 - **适用范围**：Roleplay。
-- **主要设置**：**Banned Words**(禁用词，默认 `ozone`)、**Prefer In Writing**(偏好用词) 和 **Remove From Writing**(剔除用词) 三个输入框。**改写完成前暂存消息** 默认开启，会把回复藏到润色结束再显示。关闭之后，原始回复先出现，随后再被替换。
+- **主要设置**：**禁用词**（默认 `ozone`）、**写作偏好** 和 **从写作中移除** 文本框。**改写完成前暂存消息**（默认开启）会在清理完成之前隐藏回复。关闭时，会先显示原始回复，之后再替换为清理过的版本。
 
 ### Continuity Checker
 
@@ -130,7 +120,7 @@
 
 - **阶段**：Pre-Generation。
 - **适用范围**：仅 Roleplay。
-- **主要设置**：**Story Push Mode**(剧情推动方式)（**Natural** 沿着当前线索往下走，**Random Event** 加入一个合理的意外）。它还可以维护一条隐藏的长线剧情，叫 **Secret Plot**(秘密剧情)。见 [Narrative Director 与 Secret Plot](../roleplay/narrative-director.md)。
+- **主要设置**：没有推动剧情的设置。点击消息框上方的 **Push Story**(推进剧情)，选择 **Naturally**(自然推进)（沿着当前线索往下走）或 **Randomly**(随机推进)（加入一个合理的意外），用于下一条回复。它还可以维护一条隐藏的长线剧情，叫 **Secret Plot**(秘密剧情)。见 [Narrative Director 与 Secret Plot](../roleplay/narrative-director.md)。
 
 ### Knowledge Retrieval
 
@@ -194,11 +184,11 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **阶段**：Post-Processing。
 - **适用范围**：Roleplay。
-- **主要设置**：**Add as Prompt Section**(默认开启)，以及可选的 **Auto-Generate NPC Avatars**(自动生成 NPC 头像) 设置，它有自己的图像连接选择器。**Include the outfit in portraits**(在肖像中包含服装) 默认开启。关闭后，肖像只按外貌来画。 **Change outfits and forms from the story**(根据剧情更换服装和形态) 位于 **Wardrobe**(衣橱) 下，默认关闭。开启后，故事里角色换衣或变身时，追踪器可以从角色卡的衣橱里为聊天角色切换到匹配的服装或形态，也可以移除它，让立绘随之变化（见[用衣橱给角色换装](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe)）。它的 **Wardrobe instruction**(衣橱指令) 会加在追踪器提示词之后，可以编辑。返回 Character Tracker 结果且有权编辑追踪器的自定义智能体也有此设置。**角色字段** 中有 **表情符号**、**心情**、**外貌**、**服装**、**想法** 和 **属性** 的开关，默认全部开启。关闭某个字段后，所有聊天的追踪器提示词、角色卡片、Game Mode 队伍卡片，以及发送给聊天、智能体和自定义工具提示词的追踪器状态中，都会省略该字段（Storyboard 仍会读取已保存的值）。之前保存的值会保留，重新开启字段后就会恢复显示。新 NPC 肖像根据 **外貌** 绘制，因此使用 **自动生成 NPC 头像** 时要保持开启。**默认自定义字段** 每行填写一个名称。追踪器今后添加的角色都会带有这些自定义字段，并会在添加角色的那次更新中按要求填写。已经追踪的角色会保留原有字段。
+- **主要设置**：**Add as Prompt Section**(默认开启)，以及可选的 **Auto-Generate NPC Avatars**(自动生成 NPC 头像) 设置，它有自己的图像连接选择器。**Include the outfit in portraits**(在肖像中包含服装) 默认开启。关闭后，肖像只按角色的 **Look**(外貌) 来画。**Change outfits and forms from the story**(根据剧情更换服装和形态)（默认关闭，位于 **Wardrobe**(衣橱) 下）让追踪器在故事改变角色衣着或让角色变身时，从角色卡的衣橱里为聊天角色切换到匹配的服装或形态，也能再次脱下或移除，让立绘随之变化（见[让 Character Tracker 更换服装](../characters/wardrobe.md#let-the-character-tracker-change-outfits)）。它的 **Wardrobe instruction**(衣橱指令) 会加在追踪器提示词之后，可以编辑。返回 Character Tracker 结果且允许编辑追踪器的自定义智能体也有相同设置。**Character fields**(角色字段) 为 **Emoji**、**Mood**、**Look**、**Outfit**、**Thoughts** 和 **Stats** 各提供了一个开关，默认全部开启。你关闭的字段，在所有聊天中都会从追踪器的提示词、角色卡、Game Mode 的队伍卡片，以及发送给聊天、智能体和自定义工具提示词的追踪器状态中排除（Storyboard 仍会读取已保存的值）。之前保存的值会保留下来，重新开启该字段后就会恢复。新的 NPC 肖像依据 **Look** 绘制，所以如果你使用 **Auto-Generate NPC Avatars**，请保持它开启。**Default custom fields**(默认自定义字段) 每行填写一个名称。此后追踪器新加入的角色都会带上这些自定义字段，并且会在加入他们的那次更新中让追踪器填写它们。已经在追踪中的角色保留原有字段。
 
 ### Beholder
 
-按身体部位追踪每个角色的服装，以及手持物品、伤口、缺失的身体部位、明确裸露的部位和非人类物种。最近一次通过验证的快照会显示在 Roleplay **Chat settings** 里 Beholder 的抽屉中。它会传给 Beholder 的下一次追踪调用，以及下一条主回复。
+按身体部位追踪每个角色的服装，以及手持物品、伤口、缺失的身体部位、明确裸露的部位和非人类物种。最近一次通过验证的快照会显示在 Roleplay **Chat settings** 里 Beholder 的抽屉中。Marinara 会在 Beholder 的下一次追踪调用和生成下一条主回复时发送这份快照。
 
 - **阶段**：Post-Processing。
 - **适用范围**：仅 Roleplay。
@@ -214,7 +204,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **阶段**：Post-Processing。
 - **适用范围**：Roleplay。
-- **主要设置**：**Add as Prompt Section**(默认开启)。**根据剧情更换服装和形态**（默认关闭，位于 **衣橱** 下）会在剧情中用户角色换装或变身时，从用户角色的衣橱中切换到匹配的服装或形态，和 Character Tracker 对角色的处理方式一样（见[用衣橱为角色换装](../characters/creating-and-editing-characters.md)）。**Persona fields**(用户角色字段) 为 **Status**(状态)、**Status bars**(状态条)、**RPG pools**(RPG 状态池)、**Outfit**(穿着) 和 **Custom fields**(自定义字段) 分别提供开关。**Status** 和 **Status bars** 默认开启，其余默认关闭。**RPG pools** 在每个聊天中追踪用户角色的 Roleplay Stats 里的 HP、MP 等状态池，初始值取自用户角色卡；属性则保持卡片中的设定。**Outfit** 是一句简短的穿着说明，与衣橱独立。**Custom fields** 在 **Custom field names**(自定义字段名称) 下每行填写一个名称；还没有用户角色字段的聊天会以这些字段为起点，由智能体填入内容。关闭某个字段后，所有聊天的智能体提示词、追踪器以及发送给提示词的追踪器状态都会排除该字段。之前保存的值会保留，重新开启字段后就会恢复显示。见[角色颜色与角色扮演属性](../characters/colors-and-stats.md)。
+- **主要设置**：**添加为提示词区段**（默认开启）。开启后，用户角色在故事里换衣或变身时，它会从用户角色的衣橱里选出对应的服装或形态，和 Character Tracker 对其他角色的处理方式一样（见[衣橱：服装与变身形态](../characters/wardrobe.md)）。**人设字段** 里有 **状态**、**状态条**、**RPG 资源池**、**服装** 和 **自定义字段** 的开关。**状态** 和 **状态条** 默认开启，其他默认关闭。资源从用户角色卡片里的数值起算，属性则沿用卡片设定。**Outfit** 用一行短文字描述用户角色的穿着，和衣橱相互独立。**服装** 是一行简短文字，说明你的用户角色穿什么，与衣橱无关。**自定义字段** 在 **自定义字段名称** 下每行填写一个名称；没有用户角色字段的聊天会从这些字段开始，由智能体填写内容。关闭字段后，所有聊天里的智能体提示词、追踪器以及发送给提示词的追踪器状态都会省略该字段。之前保存的值会保留，重新开启字段后就会恢复显示。见[角色颜色与角色扮演属性](../characters/colors-and-stats.md)。
 
 ### Custom Tracker
 
@@ -254,19 +244,19 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 ### Memory Nag
 
-为每个 Roleplay 聊天维护一个简短、可编辑的记忆库。它分批扫描聊天，按当前和过去的参与者整理记忆，并把已经解决的记忆移到可以恢复的 Resolved 列表。原话很重要时，一条记忆可以逐字保留一句简短的对白。
+为每个 Roleplay 聊天维护一个简短、可编辑的记忆库。它分批扫描聊天，按当前和过去的参与者整理记忆，并把已经解决的记忆移到 Resolved 列表，可从中恢复。原话很重要时，一条记忆可以逐字保留一句简短的对白。
 
-每次回复之后，词语匹配只会把最相关的活跃记忆交给追踪器。追踪器判断当前场景是否需要提醒，并且只能从这些记忆里挑选。它不能在回忆时创造新记忆。
+每次回复之后，Marinara 会通过词语匹配，只把最相关的活跃记忆交给追踪器。追踪器判断当前场景是否需要提醒，并且只能从这些记忆里挑选。它不能在回忆时创造新记忆。
 
 - **阶段**：Post-Processing。
 - **适用范围**：仅 Roleplay。
 - **主要设置**：**Vault sca connection**(默认使用 Agent 连接)、**Messages per batch**(20)、**Maximum memories created per character**(10)、**Maximum memories considered per character**(5) 和 **Maximum memories injected**(3)。用 **Scan chat** 完成首次回填，用 **Open vault** 搜索、添加、编辑、解决、恢复或删除记忆。
-- **提示词位置**：没有预设标记时，选中的提醒会放在 `<context><memory_nags>…</memory_nags></context>` 里进入下一次回复。添加一个 Memory Nag Agent 段落，就能自己决定它们的位置。
+- **提示词位置**：没有预设标记时，选中的提醒会放在 `<context><memory_nags>…</memory_nags></context>` 里加入下一次回复的提示词。添加一个 Memory Nag Agent 段落，就能自己决定它们的位置。
 - **数据**：记忆库只属于一个聊天；停用或卸载这个包后，它仍会保留。删除记忆是永久性的，并且总会先询问。
 
 ### World Maps
 
-为故事加入嵌套的地点和空间关联。你可以编写大区、区域、房间和通路，在地点之间移动，当前位置也会为生成补充空间上下文。Game Mode(游戏模式) 也会获得世界地图视图。
+为故事加入嵌套的地点和空间关联。你可以编写大区、区域、房间和通路，在地点之间移动，当前位置会作为上下文加入提示词。Game Mode(游戏模式) 也会获得世界地图视图。
 
 - **集成方式**：功能包，提供地图界面和聊天上下文，而不是生成阶段的智能体。
 - **适用范围**：Roleplay 和 Game。
@@ -275,11 +265,11 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 ## 杂项类智能体
 
-杂项类智能体提供图像、音乐、观众反应、角色卡更新之类的附加功能。
+杂项类智能体提供图像、音乐、观众反应、角色卡更新之类的附加功能。这组还包括 Calls、Storyboard、2D 和 3D Avatars 等功能包，以及 Conversation 聊天游戏（从 UNO 到 Wordle）；**资料库 → 智能体** 把这些游戏列在 **聊天游戏** 下。
 
 ### Echo Chamber
 
-模拟一群实时观众对你的场景做出反应，显示在聊天区域里浮动的 **Echo** 小组件中。每 30 秒放出一条新反应。
+模拟一群实时观众对你的场景做出反应，显示在聊天区域里浮动的 **Echo** 小组件中。默认每 30 秒放出一条新反应。可以在设置里修改，范围是 1 到 300 秒。
 
 - **阶段**：Parallel。
 - **适用范围**：Roleplay。
@@ -301,8 +291,8 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 生成图像和视频。它为重要时刻撰写画面提示词，再发送给你的图像或视频服务。
 
 - **阶段**：Post-Processing。
-- **适用范围**：Roleplay。
-- **主要设置**：Illustrator 默认每 5 条用户消息和 AI 回复运行一次。要修改这个值，就在每个 Roleplay 聊天的卡片上设置 **Image Run Interval**(图像运行间隔)。**Illustrator makes** 设为 **Pictures and clips** 或 **Clips only** 时，自动短片使用 **Video Run Interval**(视频运行间隔)。把 **Video Run Interval** 设为 **0** 就会关闭自动短片。设置包括 **提示词模型**、**Image style**、**附加卡片外观** 和 **发送头像参考图**。完整设置步骤见 [Illustrator 智能体](../media/illustrator-agent.md)。
+- **适用范围**：Roleplay。Game Mode 改用 **Chat settings** 中的 **Game Illustrator**(游戏插画师) 开关；安装 Illustrator 也会加入 Conversation 自拍功能。
+- **主要设置**：按聊天设置的 **Image Run Interval**(图像运行间隔) 和 **Video Run Interval**(视频运行间隔)（见[控制绘图频率](../media/illustrator-agent.md#control-how-often-it-draws)）。设置包括 **提示词模型**、**Image style**、**附加卡片外观** 和 **发送头像参考图**。完整设置步骤见 [Illustrator 智能体](../media/illustrator-agent.md)。
 
 ### Lorebook Keeper
 
@@ -310,7 +300,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **阶段**：Post-Processing。
 - **适用范围**：Roleplay。在 Game Mode 里，名为 **Game Session Keeper** 的会话结束版本会做同样的事。
-- **主要设置**：默认每 8 条用户消息和 AI 回复运行一次。**目标世界书** 决定条目写到哪里，并提供自动选择选项。高级提示词可以返回一个可写世界书的名称，或者 `world`、`npc`、`scene` 或 `player` 这类别名。别名对应的目标不存在时，会自动创建并关联到这个聊天。不指定目标时，仍保持单世界书的行为。
+- **主要设置**：默认每 8 条用户和助手消息运行一次。**目标世界书** 决定条目写入哪里，也可以选择自动。高级提示词可以返回一个可写世界书的名称，或者 `world`、`npc`、`scene` 或 `player` 这类别名。别名对应的目标不存在时，会自动创建并关联到这个聊天。不指定目标时，Lorebook Keeper 会和以前一样写入一本世界书。
 - **从聊天历史中排除已存储消息**（Lorebook Keeper 卡片）：截至最后成功运行的消息移出历史，留最新若干条（默认 10）。消息留在聊天，事实通过世界书进入提示词。开启 **分批移除旧消息** 则整批移除。
 - **与摘要一起运行**：开启自动摘要后随摘要同一回复运行，不用独立计数。新条目与排除消息在摘要回合一起改变提示词，缓存只失效一次。关闭自动摘要则用自身计数。
 
@@ -336,7 +326,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **阶段**：Post-Processing。
 - **适用范围**：Roleplay 和 Game。
-- **主要设置**：**Music Player**(音乐播放器) 设置用来选择服务商，每个服务商都要单独配置。Spotify、YouTube 和本地音乐的完整步骤见 [Music DJ](../media/music.md)。
+- **主要设置**：**音乐播放器** 设置决定使用哪个提供商，每个提供商都需要单独设置。Spotify、YouTube 和本地音乐的完整步骤见 [Music DJ](../media/music.md)。
 
 ### Haptic Feedback
 
@@ -352,11 +342,11 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **阶段**：Post-Processing。
 - **适用范围**：Roleplay。
-- **主要设置**：**Edit**(编辑) 用来改写选项，**Re-roll**(重掷) 用来生成一批新的。**引导** 会打开一个窗口，输入新选项应如何展开后，就会按这个方向重新生成。在 **设置 → 聊天中 → 消息输入框** 中开启 **Add CYOA choices to the message box instead of sending them**(把 CYOA 选项放进消息框，而不是直接发送)，点击的选项就会进入你的消息框。
+- **主要设置**：**编辑** 用来改写选项，**重新随机** 用来生成新选项。**引导** 会打开一个窗口，你在里面写明新选项应该怎样，然后它会按你的指示生成新选项。在 **设置 → 聊天中 → 消息框** 里开启 **将 CYOA 选项添加到消息框，而不是直接发送**，点击的选项就会放进消息框。
 
 ### Storyboard
 
-根据已完成的 Roleplay 往来对话和 Game 旁白，规划静态或动态的分镜。规划和面向服务商的格式化分开进行，从而在各个关键帧和视频之间保持故事顺序、角色身份和选定的风格。
+根据已完成的 Roleplay 往来对话和 Game 旁白，规划静态或动态的分镜。通过独立的规划步骤和适合各服务商的格式，从而在各个关键帧和视频之间保持故事顺序、角色身份和选定的风格。
 
 - **集成方式**：智能体包；Game 和 Roleplay 通过 Engine 的 Storyboard 集成使用它的提示词模板和设置。
 - **适用范围**：Roleplay 和 Game。
@@ -446,16 +436,16 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 供 Conversation 角色与庄家对战的 Blackjack 牌桌。
 
-- **集成**：Conversation 游戏包。
-- **适用位置**：Conversation。
+- **集成方式**：Conversation 游戏包。
+- **适用范围**：Conversation。
 - **主要设置**：用 `/blackjack` 或角色提示开始。在 **聊天设置 → 智能体 → 命令** 开启 **Blackjack**，允许角色自主开局。安装需重启，移除不需要。
 
 ### Wordle
 
 与 Conversation 角色进行每日 Wordle 单词竞赛。
 
-- **集成**：Conversation 游戏包。
-- **适用位置**：Conversation。
+- **集成方式**：Conversation 游戏包。
+- **适用范围**：Conversation。
 - **主要设置**：用 `/wordle` 开始今日游戏。在 **聊天设置 → 智能体 → 命令** 开启 **Wordle**，允许角色自主开始今日游戏。安装需重启，移除不需要。
 
 ## 相关指南

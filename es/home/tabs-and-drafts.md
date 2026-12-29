@@ -34,6 +34,8 @@ Haz clic derecho en una pestaña en una computadora, o mantenla presionada en un
 
 En un teléfono o una tableta en vertical, cierra una pestaña con la **X** de su tarjeta en **Todas las pestañas**. Durante unos segundos aparece el mensaje **Pestaña cerrada** con **Deshacer**: **Deshacer** devuelve la pestaña a su lugar.
 
+<a id="split-view-two-pages-at-once"></a>
+
 ## Vista dividida: dos páginas a la vez
 
 En una computadora, puedes mostrar dos páginas una al lado de la otra, como un chat y el personaje que estás editando.

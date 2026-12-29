@@ -12,7 +12,7 @@ Para encontrar el editor, abre **Biblioteca → Configuraciones de chat → Ajus
 
 Marinara tiene 10 perfiles de estilo integrados. **Auto** es el predeterminado. Puedes editar cualquiera de ellos y restablecer un perfil integrado a sus valores originales en cualquier momento.
 
-Términos que se usan más abajo:
+Términos usados abajo:
 
 - SDXL es Stable Diffusion XL, un modelo de imagen abierto y popular que puedes ejecutar en tu computadora o a través de un servicio en la nube.
 - Un checkpoint es un archivo de modelo de imagen ya entrenado. Illustrious, Pony y NovelAI son ejemplos que se nombran aquí.
@@ -51,7 +51,7 @@ Puedes editar un perfil integrado en el sitio, o usar **Clone** para conservar e
 2. Haz clic en **Clonar**. Marinara hace una copia con el nombre del original y "Custom" añadido, la selecciona para editar. Tu estilo predeterminado sigue siendo el mismo.
 3. Cambia el campo **Name** por algo que reconozcas.
 4. Elige una **Prompt grammar** (se explica en la siguiente sección).
-5. Rellena **Style text** con una descripción simple del aspecto que quieres. Cuando una IA escribe el prompt de imagen, como hacen el Illustrator, los selfies y Noodle, sigue tu Style text en lugar de copiarlo. A otras imágenes, como los avatares, se les puede añadir el Style text tal como está escrito.
+5. Rellena **Style text** con una descripción simple del aspecto que quieres. Cuando una IA escribe el prompt de imagen, como hacen el Illustrator, los selfies y Noodle, sigue tu Style text en lugar de copiarlo. Para otras imágenes, como los avatares, Marinara puede añadir tu Style text al prompt exactamente como lo escribiste.
 6. Añade **Positive tags** (palabras que incluir) y **Negative tags** (palabras que evitar).
 7. Abre la pestaña **Etiquetas por imagen** para añadir etiquetas extra para cada tipo de imagen (avatar, retrato, selfie, fondo, ilustración, sprite).
 8. Para convertir tu clon en el predeterminado de toda la app, haz clic en **Establecer como predeterminado**. Un chat o modelo de imagen con su propio perfil de estilo sigue usando ese.
@@ -60,6 +60,8 @@ Dos botones te ayudan a gestionar los perfiles:
 
 - **Reset** funciona solo en perfiles integrados. Restaura ese perfil integrado a sus valores originales.
 - **Delete** funciona solo en perfiles que creaste tú, y solo mientras exista más de un perfil.
+
+<a id="prompt-grammar-modes"></a>
 
 ## Modos de gramática de prompt
 
@@ -73,7 +75,7 @@ Dos botones te ayudan a gestionar los perfiles:
 
 ### Gramática del prompt: Off
 
-Elige **Off** para desactivar el procesamiento de gramática y la limpieza del prompt en cualquier perfil de estilo. Marinara no divide ni reescribe el texto proporcionado, elimina duplicados, concilia etiquetas de género ni mueve frases como `no watermark` al prompt negativo. Los espacios, saltos de línea y signos de puntuación dentro de cada fuente se conservan tal como se proporcionaron.
+Elige **Off** para desactivar el procesamiento de gramática y la limpieza del prompt en cualquier perfil de estilo. Marinara no divide ni reescribe el texto proporcionado, elimina duplicados, concilia etiquetas de género ni mueve frases como `no watermark` al prompt negativo. Marinara no cambia los espacios, los saltos de línea ni los signos de puntuación dentro de cada fragmento del texto de origen.
 
 Por ejemplo, esta secuencia conserva cada marcador de participante junto a su descripción:
 
@@ -95,7 +97,7 @@ El **Test bench** (banco de pruebas), dentro del editor de Style Profiles, previ
 2. Escribe un prompt aproximado en **Sample input**.
 3. Lee los cuadros **Final positive prompt** y **Final negative prompt**.
 
-El Test bench también muestra una nota corta sobre la limpieza. Cuando no cambia nada, dice "No cleanup needed for this sample." (No se necesita limpieza para esta muestra). Cuando edita tu prompt, dice cuántos fragmentos duplicados o mal colocados limpió.
+El Test bench también muestra una nota corta sobre la limpieza. Si la limpieza no cambia nada, la nota dice "No cleanup needed for this sample." (No se necesita limpieza para esta muestra). Si la limpieza modifica tu prompt, la nota indica cuántos fragmentos duplicados o mal colocados limpió.
 
 ## Cómo limpia Marinara el prompt
 
@@ -138,6 +140,8 @@ Marinara puede tomar un perfil de estilo de tres lugares. Gana la elección más
 
 La sección **Local image defaults** aparece solo para los servicios enumerados en [Proveedores de generación de imágenes y configuración](image-providers.md#local-image-defaults-per-connection): **SD Web UI (AUTOMATIC1111 / Forge)**, **ComfyUI**, **NovelAI**, **Draw Things**, **Arli AI**, **SwarmUI** y **RunPod Serverless (ComfyUI)**. Para cualquier otro servicio, la elección pasa al estilo predeterminado. Para definir un perfil por modelo, abre el modelo de imagen, despliega **Local image defaults** y elige un perfil en la lista de perfiles de estilo. Déjalo en **Use global default** (Usar el predeterminado global) para seguir la elección global. Cuando Marinara puede adivinar un buen perfil a partir del nombre del modelo, muestra un botón "Use ..." que lo aplica con un solo clic.
 
+<a id="style-for-one-picture"></a>
+
 ## Estilo para una imagen
 
 Los generadores de imágenes que abres tú muestran una línea debajo del modelo de imagen, **Estilo: <name> · Cambiar**. Son el generador de avatares de los editores de personajes y personas, **Crear con IA** (hojas de personaje, fondos, stickers, emojis y portadas de lorebooks) y el generador de sprites. La línea empieza con el estilo del chat que tienes abierto, o el estilo que eligió su configuración de chat o de partida. Si no hay un chat abierto, o el chat no tiene estilo, muestra el estilo propio del modelo de imagen y luego el estilo predeterminado, en el orden indicado arriba.
@@ -146,11 +150,11 @@ Selecciona **Cambiar** para elegir otro perfil de la misma lista que **Estilo de
 
 ## Imágenes que crea Professor Mari
 
-Professor Mari escribe sus propios prompts de imágenes, así que su comando `mari images` los envía a tu modelo de imágenes exactamente como los escribió. No se agrega ningún perfil de estilo, etiqueta por imagen ni prefijo de prompt de la conexión. Pídele que use tu estilo y agregará `--style`, que aplica el perfil elegido arriba (el propio del modelo de imágenes y luego el **Default style** global), o `--style <name>` para un perfil específico. Puede enumerar tus perfiles y leer uno completo antes de elegir.
+Professor Mari escribe sus propios prompts de imagen. Su comando `mari images` los envía a tu modelo de imagen tal como los escribió. No agrega ningún perfil de estilo, etiquetas por tipo de imagen ni prefijo de prompt de la conexión. Si le pides que use tu estilo, agrega `--style`, que aplica el perfil propio del modelo de imagen o el **Default style** global si el modelo no tiene uno. También puede usar `--style <name>` para aplicar un perfil concreto. Puede enumerar tus perfiles y leer uno completo antes de elegir.
 
 Cada imagen que crea registra su prompt original, el perfil usado (si lo hay) y el prompt exacto enviado, para que pueda mostrarte qué cambió un estilo.
 
-En un modelo NovelAI V4 o posterior, da a cada personaje de la imagen su propio prompt, siguiendo las mismas reglas que Illustrator, para que sus aspectos no se mezclen. Se conserva el tamaño que pide incluso cuando está activado el ajuste **Choose resolution from character count** (Elegir la resolución según el número de personajes) del modelo; ese ajuste solo elige un tamaño cuando ella lo deja en manos del modelo.
+Con un modelo NovelAI V4 o más reciente, da a cada personaje de la imagen su propio prompt, siguiendo las mismas reglas que el Illustrator, para que sus apariencias no se mezclen. Marinara conserva el tamaño que ella pide incluso cuando está activado el ajuste **Choose resolution from character count** (Elegir la resolución según el número de personajes) del modelo. Ese ajuste solo elige un tamaño cuando ella no pide uno.
 
 ## Guías relacionadas
 

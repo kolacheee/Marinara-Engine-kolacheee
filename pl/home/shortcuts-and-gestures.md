@@ -29,7 +29,7 @@ Działają na komputerze oraz na tablecie z podłączoną klawiaturą, trzymanym
 Gdy czat lub Professor Mari otwiera się z klawiatury (przez wyszukiwarkę Search, skróty kart lub Wstecz), pole wiadomości jest gotowe do pisania. Na każdej innej otwieranej stronie fokus klawiatury trafia na jej tytuł, więc <kbd>Tab</kbd> pozwala przechodzić dalej od góry strony.
 
 | Skrót | Działanie |
-| ----------------------------------------------------------------------------------- | ------------------------------------- |
+| --- | --- |
 | <kbd>Alt</kbd>+<kbd>←</kbd>, lub przycisk Wstecz myszy                             | Powrót do poprzedniej strony |
 | <kbd>Alt</kbd>+<kbd>→</kbd>, lub przycisk Dalej myszy                          | Dalej po powrocie |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd> lub <kbd>Alt</kbd>+<kbd>Page Up</kbd>   | Poprzednia karta |
@@ -46,7 +46,7 @@ Karty używają <kbd>Alt</kbd>+<kbd>Shift</kbd>, bo przeglądarki rezerwują <kb
 ### Wszędzie
 
 | Skrót | Działanie |
-| ------------------------------------------ | ------------------------------------------------------------------------------ |
+| --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd>               | Otwórz/zamknij Search |
 | <kbd>Ctrl</kbd>+<kbd>J</kbd>               | Otwórz Professor Mari (Windows/Linux, poza pisaniem) |
 | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> | Wybieraj i otwieraj wyniki Search (przełącznik nigdy nie jest wybierany za ciebie) |
@@ -59,7 +59,7 @@ Karty używają <kbd>Alt</kbd>+<kbd>Shift</kbd>, bo przeglądarki rezerwują <kb
 ### Pole wiadomości
 
 | Skrót | Działanie |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| --- | --- |
 | <kbd>Enter</kbd>                                                   | Wyślij (Send on Enter włączone dla trybu) |
 | <kbd>Shift</kbd>+<kbd>Enter</kbd>                                  | Nowa linia, gdy Enter wysyła |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd>                                   | Wyślij przy wyłączonym Send on Enter |
@@ -71,7 +71,7 @@ Karty używają <kbd>Alt</kbd>+<kbd>Shift</kbd>, bo przeglądarki rezerwują <kb
 ### Wiadomości
 
 | Skrót | Działanie |
-| -------------------------------- | ----------------------------------------------------------------------------------- |
+| --- | --- |
 | <kbd>↑</kbd> <kbd>↓</kbd> | Przejdź do poprzedniej lub następnej wiadomości, gdy fokus jest na wiadomości lub jednym z jej przycisków |
 | <kbd>Home</kbd> <kbd>End</kbd> | Przejdź do pierwszej wiadomości (naciśnij <kbd>Home</kbd> ponownie, żeby wczytać wcześniejsze) albo do najnowszej, gdy wiadomość ma fokus |
 | <kbd>Alt</kbd>+<kbd>R</kbd> | Wygeneruj ostatnią odpowiedź ponownie (poza trybem Game Mode; na Macu poza pisaniem w polu) |
@@ -83,7 +83,7 @@ Karty używają <kbd>Alt</kbd>+<kbd>Shift</kbd>, bo przeglądarki rezerwują <kb
 ### Edytory
 
 | Skrót | Działanie |
-| -------------------------------------------------------- | ---------------------------------------------------------------------- |
+| --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>S</kbd>                             | Zapisz otwarty edytor |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | Zapisz wersję: zapisz postać lub personę i zwiększ jej numer wersji |
 | <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd>         | Zwiększ/zmniejsz wcięcie w promptach i plikach |
@@ -94,14 +94,14 @@ Karty używają <kbd>Alt</kbd>+<kbd>Shift</kbd>, bo przeglądarki rezerwują <kb
 ### Game Mode
 
 | Skrót | Działanie |
-| ------------------------------------------------------ | ------------------------------------ |
+| --- | --- |
 | <kbd>↑</kbd> <kbd>↓</kbd> lub <kbd>W</kbd> <kbd>S</kbd> | Przejdź po akcjach walki |
 | <kbd>Enter</kbd> lub <kbd>Space</kbd>                   | Wybierz podświetloną akcję |
 
 ## Gesty dotykowe
 
 | Gest | Działanie |
-| ----------------------------------------- | --------------------------------------------------------------- |
+| --- | --- |
 | Przesuń od lewej krawędzi | Zamknij element na wierzchu, a potem wróć na ekran główny |
 | Przesuń tytuł paska w bok | Następna/poprzednia karta |
 | Pociągnij górny pasek w dół | Otwórz Search lub Professor Mari, ciągnąc w jej stronę |
@@ -120,10 +120,12 @@ Przytrzymaj wiadomość, żeby otworzyć jej działania. Każde przesunięcie i 
 
 - **Wstecz:** **‹** u góry strony lub **Strona główna**.
 - **Zmiana kart:** przycisk u góry po prawej otwiera **Wszystkie karty**.
-- **Wyszukiwanie:** stuknij tytuł na górnym pasku na telefonie lub tablecie trzymanym pionowo albo przycisk **+** na komputerze lub tablecie trzymanym poziomo.
+- **[Wyszukiwanie](search.md):** stuknij tytuł na górnym pasku na telefonie lub tablecie trzymanym pionowo albo przycisk **+** na komputerze lub tablecie trzymanym poziomo.
 - **Odświeżanie:** **Odśwież listę** w **⋯** listy Chats (komputer: okrągła strzałka u góry).
 - **Odpowiedzi:** na telefonie **‹ 2 / 3 ›** pod najnowszą odpowiedzią pokazuje, która wersja jest na ekranie. Stuknij ten licznik albo przytrzymaj wiadomość, żeby otworzyć jej działania z listą pozostałych wersji. Na komputerze strzałki **‹ 2 / 3 ›** pod odpowiedzią przełączają wersje, a kliknięcie licznika pokazuje je wszystkie.
 - **Akcje czatu:** przytrzymaj wiersz.
+
+<a id="turning-swipes-off"></a>
 
 ### Wyłączanie gestów
 

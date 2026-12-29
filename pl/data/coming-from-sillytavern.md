@@ -51,10 +51,12 @@ Możesz też wpisać termin z aplikacji SillyTavern w wyszukiwarce (**Ctrl+K** a
 - **Wyszukiwarka znajduje wszystko.** **Ctrl+K** znajduje czaty, postacie, ustawienia i przewodniki, uruchamia polecenia oraz odpowiada na pytania z pomocą asystentki Professor Mari.
 - **Professor Mari.** Wbudowana asystentka aplikacji Marinara odpowiada na pytania o aplikację i może tworzyć dla ciebie postacie, lorebooki i agentów. Otwórz jej czat z ekranu głównego.
 
+<a id="not-available-or-different"></a>
+
 ## Funkcje niedostępne lub działające inaczej
 
 | W aplikacji SillyTavern | W aplikacji Marinara |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | STscript (potoki, zmienne, domknięcia, `/run`) | Stały zestaw [komend slash](../chats/slash-commands.md). Nie łączą się w łańcuchy ani nie uruchamiają skryptów. Do powtarzanego tekstu użyj własnej szybkiej odpowiedzi lub makra. |
 | Logit bias | Niedostępne. |
 | CFG (classifier-free guidance) | Niedostępne. |

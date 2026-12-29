@@ -6,49 +6,50 @@ Marinara आपके अपने डिवाइस पर चलता है
 
 | आपका डिवाइस | गाइड |
 | --- | --- |
-| Windows | [Windows इंस्टॉलेशन](installation/windows.md) |
-| macOS या Linux | [macOS / Linux इंस्टॉलेशन गाइड](installation/macos-linux.md) |
+| Windows, macOS या Linux | [डेस्कटॉप ऐप](installation/desktop-app.md) |
+| Android फ़ोन या टैबलेट | [Android ऐप](installation/android-app.md) |
 | Docker या Podman | [कंटेनर से चलाना (Docker / Podman)](installation/containers.md) |
-| Android फ़ोन या टैबलेट | [Android इंस्टॉलेशन गाइड](installation/android-termux.md) |
 | iPhone या iPad | [iOS / iPadOS PWA गाइड](installation/ios-pwa.md) |
 
 ## कौन सा तरीका चुनें?
 
-- **Windows:** Windows इंस्टॉलर इस्तेमाल करें। यह सब कुछ सेट कर देता है और डेस्कटॉप पर शॉर्टकट भी बना देता है।
-- **Android:** [APK डाउनलोड करें](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk)। डाउनलोड की गई फ़ाइल खोलें, फिर ऐप में **Install / Start Marinara** पर टैप करें।
-- **macOS, Linux या होम सर्वर:** इनमें से एक तरीका चुनें। नेटिव गाइड में Marinara एक लॉन्चर स्क्रिप्ट के ज़रिए सीधे आपके कंप्यूटर पर चलता है। Docker में Node.js की ज़रूरत नहीं पड़ती और कुछ भी बिल्ड नहीं करना पड़ता, लेकिन पहले Docker इंस्टॉल करना होता है।
-- **iPhone या iPad:** इन डिवाइस पर Marinara सर्वर नहीं चला सकता। इसे किसी कंप्यूटर, होम सर्वर या Android डिवाइस पर चलाएँ, फिर Safari में खोलें। iOS गाइड में इसका तरीका बताया गया है।
-- **कोड में बदलाव करना चाहते हैं:** सोर्स से चलाएँ। इसका मतलब है कि आप कोड डाउनलोड करके ऐप को अपने डिवाइस पर बिल्ड करते हैं। Windows, macOS और Linux, और Android, तीनों गाइड में यह तरीका बताया गया है।
+- **Windows, macOS या Linux:** डेस्कटॉप ऐप इस्तेमाल करें। आप एक फ़ाइल डाउनलोड करते हैं, और Marinara अपनी विंडो में खुलता है। अगर आप इस कंप्यूटर पर पहले से Marinara इस्तेमाल करते हैं, तो ऐप आपका डेटा कॉपी करने का विकल्प देता है।
+- **Android:** Android ऐप इस्तेमाल करें। यह Marinara को फ़ोन पर अपने दम पर चलाता है। यह किसी दूसरे डिवाइस पर चल रहा Marinara भी खोल सकता है।
+- **होम सर्वर या बिना स्क्रीन वाला कोई और कंप्यूटर:** Docker या Podman इस्तेमाल करें। कंटेनर में Node.js की ज़रूरत नहीं पड़ती और कुछ भी बिल्ड नहीं करना पड़ता, लेकिन पहले Docker इंस्टॉल करना होता है।
+- **iPhone या iPad:** Marinara अभी इन डिवाइस पर नहीं चल सकता। इसे किसी कंप्यूटर या होम सर्वर पर चलाएँ, फिर Safari में खोलें। iOS गाइड में इसका तरीका बताया गया है।
+- **कोड में बदलाव करना चाहते हैं:** सोर्स से चलाएँ। इसका मतलब है कि आप कोड डाउनलोड करके ऐप को अपने कंप्यूटर पर बिल्ड करते हैं। [Windows पर लॉन्चर के बिना](installation/windows.md#manual-setup-without-the-launcher) या [macOS और Linux पर लॉन्चर के बिना](installation/macos-linux.md#manual-setup-without-the-launcher) देखें।
 
-Android पर Marinara **Termux** के अंदर चलता है। Termux एक मुफ़्त Android ऐप है, जो आपके फ़ोन में एक छोटा Linux सिस्टम जोड़ देता है। APK आपके लिए Termux सेट कर देता है।
+### इंस्टॉल करने के पुराने तरीके
+
+नया इंस्टॉल करना हो, तो ऊपर बताए ऐप्स में से कोई एक इस्तेमाल करें। ये तरीके आगे के किसी रिलीज़ में हटा दिए जाएँगे; देखें [मौजूदा इंस्टॉल को ऐप में ले जाना](UPGRADING.md#move-an-existing-install-into-an-app)। सर्वर जैसी जगहों पर Marinara को हेडलेस (बिना विंडो के) चलाने का सपोर्ट Docker या Podman के साथ बना रहेगा।
+
+| पुराना तरीका | गाइड |
+| --- | --- |
+| Windows इंस्टॉलर या `start.bat` | [Windows इंस्टॉलेशन](installation/windows.md) |
+| macOS या Linux पर `start.sh` | [macOS / Linux इंस्टॉलेशन गाइड](installation/macos-linux.md) |
+| Android पर Termux | [Android पर Termux से इंस्टॉलेशन](installation/android-termux.md) |
 
 ## आपको क्या चाहिए
 
 - जवाब लिखने के लिए एक AI सेवा, जिसे इंस्टॉल करने के बाद जोड़ना होगा। Marinara मुफ़्त है, लेकिन ज़्यादातर AI सेवाएँ इस्तेमाल के हिसाब से पैसे लेती हैं। AI Horde और OpenRouter के मुफ़्त मॉडल से आप बिना पैसे दिए शुरुआत कर सकते हैं। [किसी AI प्रोवाइडर से कनेक्ट करना](connections/connecting-to-a-provider.md) देखें।
+- डेस्कटॉप ऐप के लिए: और कुछ नहीं।
+- Android ऐप के लिए: Android 8 या उससे नया वर्ज़न। Marinara को फ़ोन पर ही चलाने के लिए काफ़ी नया **Android System WebView** भी चाहिए। [शुरू करने से पहले](installation/android-app.md#before-you-start) देखें।
 - सोर्स से चलाने के लिए: **Node.js** 24, 25 या 26, और **Git**। Node.js ऐप को चलाता है। Git कोड डाउनलोड करता है और उसे अपडेट करता है। प्लैटफ़ॉर्म की गाइड में दोनों के डाउनलोड लिंक दिए गए हैं।
 - Docker या Podman के लिए: Node.js की ज़रूरत नहीं। सुझाया गया Compose सेटअप प्रोजेक्ट फ़ाइलें डाउनलोड करने के लिए एक बार Git इस्तेमाल करता है।
 
 ## Marinara खोलना
 
-Marinara चलने लगे तो उसी डिवाइस के ब्राउज़र में यह पता खोलें। इसे किसी दूसरे डिवाइस से इस्तेमाल न करें।
+डेस्कटॉप ऐप और Android ऐप Marinara को अपनी विंडो में दिखाते हैं। बाकी किसी भी इंस्टॉल में, जब Marinara चल रहा हो, तो उसी डिवाइस के ब्राउज़र में यह पता खोलें। इसे किसी दूसरे डिवाइस से इस्तेमाल न करें।
 
 ```text
 http://127.0.0.1:7860
 ```
 
-`127.0.0.1` का मतलब है यही डिवाइस। `7860` डिफ़ॉल्ट पोर्ट है, यानी वह नंबर जिस पर ऐप सुनता है। लॉन्चर (वे स्क्रिप्ट जो Marinara चालू करती हैं) आपके नेटवर्क के दूसरे डिवाइस को भी इस तक पहुँचने देते हैं, लेकिन जब तक आप लॉगिन सेट नहीं करते, वे डिवाइस ब्लॉक रहते हैं। Docker या Podman वाला इंस्टॉल तब तक सिर्फ़ इसी डिवाइस पर जवाब देता है, जब तक आप उसकी पोर्ट वाली लाइन नहीं बदलते। [कंटेनर](installation/containers.md#open-marinara-from-another-device) देखें।
+`127.0.0.1` का मतलब यह डिवाइस है। `7860` डिफ़ॉल्ट पोर्ट है, यानी वह नंबर जिस पर ऐप कनेक्शन सुनता है।
 
 ## अपने फ़ोन पर Marinara खोलना (एक ही Wi-Fi पर)
 
-आम तौर पर ऐसा होता है: Marinara घर के कंप्यूटर पर चलता है, और आप उसे उसी Wi-Fi से जुड़े फ़ोन या टैबलेट पर खोलना चाहते हैं।
-
-1. कंप्यूटर पर Marinara उसके लॉन्चर से शुरू करें: `start.bat`, `start.sh`, `start-termux.sh` या Windows इंस्टॉलर। लॉन्चर दूसरे डिवाइस को कनेक्ट करने देते हैं। अगर आप इसके बजाय `pnpm start` चलाते हैं, तो पहले `.env` फ़ाइल में `HOST=0.0.0.0` जोड़ें। Docker या Podman के लिए पहले [Marinara को दूसरे डिवाइस से खोलना](installation/containers.md#open-marinara-from-another-device) के स्टेप पूरे करें।
-2. लॉगिन सेट करें। कंप्यूटर पर `http://localhost:7860` खोलें, **सेटिंग्स → एडवांस्ड → एक्सेस** में जाएँ और **रिमोट लॉगिन** में यूज़रनेम और पासवर्ड सेट करें। (या फ़ोन पर Marinara खोलें: उसे रोकने वाला पेज सर्वर लॉग में दिया एक बार इस्तेमाल होने वाला सेटअप कोड लेता है।)
-3. कंप्यूटर का लोकल IP पता ढूँढें। Windows पर `ipconfig` चलाएँ और **IPv4 Address** पढ़ें। macOS या Linux पर `hostname -I` चलाएँ। यह `192.168.1.50` जैसा दिखता है।
-4. उसी Wi-Fi से जुड़े फ़ोन के ब्राउज़र में `http://192.168.1.50:7860` खोलें। अपना पता इस्तेमाल करें, और अगर आपने `PORT` बदला है तो वह भी।
-5. अपने यूज़रनेम और पासवर्ड से साइन इन करें। ब्राउज़र साइन इन रहता है।
-
-घर से बाहर हैं या किसी दूसरे नेटवर्क पर हैं? Tailscale इस्तेमाल करें: [Tailscale से कहीं से भी कनेक्ट करना](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale) देखें। iPhone के लिए [iOS / iPadOS PWA गाइड](installation/ios-pwa.md) देखें। पेज लोड न हो तो [समस्या-समाधान](TROUBLESHOOTING.md) देखें।
+Android फ़ोन पर [Android ऐप](installation/android-app.md) किसी दूसरे डिवाइस के बिना Marinara चलाता है। कंप्यूटर या घरेलू सर्वर पर चल रहे Marinara को फ़ोन से खोलने के लिए [फ़ोन या टैबलेट से पहुँच](REMOTE_ACCESS.md#access-from-a-phone-or-tablet) देखें। iPhone के लिए [iOS / iPadOS PWA गाइड](installation/ios-pwa.md) देखें।
 
 ## इंस्टॉल के बाद
 
@@ -56,10 +57,7 @@ http://127.0.0.1:7860
 
 ## मिलती-जुलती गाइड
 
-- [Windows इंस्टॉलेशन](installation/windows.md)
-- [macOS / Linux इंस्टॉलेशन गाइड](installation/macos-linux.md)
-- [कंटेनर से चलाना (Docker / Podman)](installation/containers.md)
-- [Android (Termux) इंस्टॉलेशन](installation/android-termux.md)
-- [iOS / iPadOS PWA गाइड](installation/ios-pwa.md)
 - [Marinara Engine को अपडेट करना](UPGRADING.md)
+- [रिमोट एक्सेस: लॉगिन और IP अलाउलिस्ट](REMOTE_ACCESS.md)
+- [सर्वर कॉन्फ़िगरेशन रेफ़रेंस](CONFIGURATION.md)
 - [Marinara Engine की शुरुआत](home/welcome.md)

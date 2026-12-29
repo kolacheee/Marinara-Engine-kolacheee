@@ -13,9 +13,9 @@ Salve um chat em um arquivo, compartilhe-o como uma história legível ou carreg
 
 Os arquivos **Markdown** e **Story** deixam de fora as mensagens de sistema e as mensagens ocultas para você. A importação de chat aceita apenas `.jsonl`, então exporte em **JSONL** se você quiser importar o chat depois.
 
-Um arquivo **JSONL** deixa de fora alguns endereços salvos com o chat: o webhook do espelhamento no Discord, o endereço do DeepLX, a chave do DeepL e o endereço do Intiface. A importação também nunca os traz. Se você usa esses dados, digite-os de novo no painel **Configurações do chat** do chat importado.
+Um arquivo **JSONL** deixa de fora alguns endereços salvos com o chat: o webhook do espelhamento no Discord, o endereço do DeepLX, a chave do DeepL e o endereço do Intiface. A importação também ignora esses endereços. Se você usa esses dados, digite-os de novo no painel **Configurações do chat** do chat importado.
 
-Um arquivo **JSONL** do chat inteiro também mantém a memória do chat: as memórias da Memory Recall de qualquer chat e, em um chat de Roleplay, os resumos de cenas, as recordações e as configurações da Advanced Memory. Um chat importado mantém esses dados nesta instalação ou em outra. Os personagens são identificados primeiro pelo id e depois pelo nome. O arquivo não tem vetores de busca, então a fonte de embeddings os recria em segundo plano depois da importação. A Advanced Memory recupera suas cenas desde a primeira resposta, e as memórias da Memory Recall são recuperadas assim que seus vetores estão prontos. Uma exportação por intervalo deixa a memória de fora.
+Um arquivo **JSONL** do chat inteiro também mantém a memória do chat: as memórias do Memory Recall de qualquer chat e, em um chat de Roleplay, os resumos das cenas, as recordações e as configurações do Advanced Memory. O chat importado mantém essa memória, seja nesta instalação ou em outra. Os personagens dele são associados primeiro pelo id e depois pelo nome. O arquivo não traz vetores de busca, então a sua fonte de embeddings os recria em segundo plano depois da importação. O Advanced Memory lembra as cenas desde a primeira resposta, e as memórias do Memory Recall são recuperadas assim que os vetores delas ficam prontos. Uma exportação de intervalo deixa a memória de fora.
 
 ## Exportar um único chat
 
@@ -26,6 +26,8 @@ Um arquivo **JSONL** do chat inteiro também mantém a memória do chat: as mem�
 Você também pode abrir o menu **⋯** de um chat na lista de chats e escolher **Exportar** e depois um formato.
 
 O navegador baixa o arquivo. Ele contém a ramificação que você está vendo, com as mensagens dela.
+
+<a id="export-part-of-a-chat"></a>
 
 ## Exportar parte de um chat
 
@@ -46,6 +48,8 @@ Marinara exporta todas as mensagens, da primeira à última que você escolheu. 
 4. Clique em **Export** (exportar) na barra.
 
 O navegador baixa um arquivo `.zip` com uma transcrição em JSONL por chat. A exportação em massa sempre usa **JSONL**. Veja [Como gerenciar a lista de chats](managing-chats.md#selecting-multiple-chats).
+
+<a id="import-a-chat-as-a-new-chat"></a>
 
 ## Importar um chat como um chat novo
 
@@ -79,4 +83,4 @@ Duas configurações decidem se o texto oculto entra nos arquivos de exportaçã
 | **Include reasoning in exports** (incluir o raciocínio nas exportações) | Acrescenta o pensamento salvo do modelo a todos os formatos. Nos arquivos **Markdown** e **Story**, ele fica em uma seção recolhível **Thinking** (pensamento), abaixo da mensagem. |
 | **Include private notes in exports** (incluir as notas privadas nas exportações) | Acrescenta as suas notas privadas de mensagem às exportações em **JSONL** e **Text**. |
 
-> **Aviso:** deixe as duas desativadas antes de compartilhar uma transcrição. O raciocínio oculto e as notas privadas podem conter coisas que você não pretendia enviar.
+> **Aviso:** deixe as duas desativadas antes de compartilhar uma transcrição. O raciocínio oculto e as notas privadas podem conter coisas que você não pretendia compartilhar.

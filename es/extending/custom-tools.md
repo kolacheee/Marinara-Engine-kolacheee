@@ -12,7 +12,7 @@ Antes de empezar: tus herramientas están en la página **Custom tools** (Herram
 
 Para una primera prueba, elige **Static Result**: no necesita nada más.
 
-### Cómo crear una herramienta
+<a id="creating-a-tool"></a>
 
 1. Abre **Library → Custom tools** y haz clic en **New tool** (Nueva herramienta). Se abre un editor de herramientas en blanco.
 2. Escribe un nombre en snake_case en minúsculas, como `check_weather`. Es el nombre exacto que usa la IA para llamarla. Empieza con una letra minúscula y luego usa letras minúsculas, números y guiones bajos.
@@ -39,6 +39,8 @@ En la página **Custom tools**, cada herramienta de la lista muestra su nombre, 
 
 En el diseño clásico, el encabezado **Herramientas** tiene **Crear función**, **Importar funciones desde ZIP o JSON** y **Exportar funciones a ZIP**, y cada fila tiene **Editar la función** y **Eliminar herramienta**.
 
+<a id="add-parameters"></a>
+
 ## Añadir parámetros
 
 Los parámetros son las entradas que la IA envía cuando llama a tu herramienta. Cada uno tiene un nombre, un tipo, una marca de obligatorio y una descripción.
@@ -52,6 +54,8 @@ Los parámetros son las entradas que la IA envía cuando llama a tu herramienta.
 Añade más filas con **Add Parameter**, o quita una fila con su botón de menos. Una fila con el nombre vacío se descarta al guardar.
 
 Si parece que la IA nunca llama a una herramienta importada, puede que sus parámetros no sean válidos, y entonces la app omite la herramienta sin avisarte. Borra los parámetros y vuelve a añadirlos a mano.
+
+<a id="choose-an-execution-type"></a>
 
 ## Elegir un tipo de ejecución
 
@@ -81,7 +85,7 @@ El único campo es **Webhook URL**. La app envía una solicitud POST, que es una
 
 Si activas **Include hidden chat context**, el cuerpo también incluye un valor `context`. El servicio responde con JSON o texto plano, y esa respuesta vuelve a la IA.
 
-Una dirección de webhook suele contener un token secreto, así que, después de guardar, **Webhook URL** muestra puntos en lugar de la dirección. Deja los puntos para conservar la dirección guardada o reemplázalos por una nueva.
+La dirección de un webhook suele contener un token secreto, así que después de guardar, **Webhook URL** muestra puntos en lugar de la dirección. Deja los puntos para conservar la dirección guardada, o reemplázalos por una nueva.
 
 Ejemplo: una herramienta llamada `check_weather` con un parámetro obligatorio de tipo string llamado `city`, y esta **Webhook URL**:
 
@@ -104,11 +108,13 @@ Si no funcionó: comprueba que la dirección empieza con `https://` y es accesib
 
 Una herramienta **Script** ejecuta un fragmento corto de JavaScript en el servidor y devuelve el resultado. JavaScript es un lenguaje de programación común. Su descripción dice **Runs a JavaScript expression server-side.**
 
-Las herramientas de tipo script están desactivadas de forma predeterminada. Si tu servidor no las ha activado, **Script** aparece atenuado en el menú desplegable **Tipo de ejecución**, y un aviso ámbar dice **Las herramientas Script están desactivadas en este servidor.** Para activarlas, el administrador del servidor añade esta línea al archivo `.env` del servidor. Marinara detecta el cambio por sí solo, así que no hace falta reiniciar (consulta [Interruptores de funciones](../configuration/features.md#server-switches-in-env)); después, recarga la página.
+Las herramientas de tipo script están desactivadas de forma predeterminada. Si tu servidor no las ha activado, **Script** aparece atenuado en el menú desplegable **Tipo de ejecución**, y un aviso ámbar dice **Las herramientas Script están desactivadas en este servidor.** Para activarlas, el administrador del servidor añade esta línea al archivo `.env` del servidor. Marinara detecta el cambio por sí solo, así que no hace falta reiniciar (consulta [Interruptores de funciones](../settings/features.md#server-switches-in-env)); después, recarga la página.
 
 ```text
 CUSTOM_TOOL_SCRIPT_ENABLED=true
 ```
+
+Si la app del teléfono ejecuta Marinara en el propio teléfono, activa en su lugar **Run custom script tools** (Ejecutar herramientas de script personalizadas) en **Settings → Advanced → Custom script tools** (Configuración → Avanzado → Herramientas de script personalizadas). Se aplica al instante.
 
 El único campo es **Script Body**. El script lee `args` (los valores que envió la IA) y debe hacer `return` de un resultado. Están disponibles `JSON`, `Math` y `Date`.
 
@@ -129,7 +135,7 @@ Un script ejecuta código real en tu servidor, dentro de un sandbox (un área ai
 
 El sandbox no es un aislamiento completo del sistema operativo. Alguien que pueda crear herramientas todavía podría escribir un script que desperdicie CPU o memoria. Activa las herramientas de tipo script solo en servidores en los que confíes, y ten cuidado con los scripts escritos por otras personas.
 
-Si no funcionó: cuando **Script** esté atenuado, pide al administrador que ponga `CUSTOM_TOOL_SCRIPT_ENABLED=true` y luego recarga la página.
+Si no funcionó: cuando **Script** esté atenuado, pide al administrador que ponga `CUSTOM_TOOL_SCRIPT_ENABLED=true` y luego recarga la página. Si Marinara se ejecuta en tu teléfono, activa **Run custom script tools** en su lugar.
 
 ### Incluir contexto oculto del chat
 
@@ -195,4 +201,4 @@ Una importación omite cualquier herramienta cuyo nombre choque con una herramie
 
 - [Crear agentes personalizados](../agents/custom-agents.md)
 - [Integración con Home Assistant](../integrations/home-assistant.md)
-- [Referencia de configuración del servidor](../CONFIGURATION.md)
+- [Server Configuration Reference](../CONFIGURATION.md)

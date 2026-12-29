@@ -4,11 +4,11 @@ Das brauchst du nur, wenn du Karten erstellst, die andere spielen sollen. Mit de
 
 ## Was es bewirkt
 
-Eine Persona ist die Charakterkarte, die dich in einem Chat vertritt. Siehe [Personas](personas.md). Normalerweise schreibst du eine selbst, bevor du spielst. Mit der Spielervorbereitung bringt die Karte stattdessen eine Persona-Vorlage mit: die fünf Persona-Felder (**Description**, **Personality**, **Backstory**, **Appearance** und **Scenario**) mit Lücken für den Spieler und dazu die Fragen, die diese Lücken füllen.
+Eine Persona ist die Charakterkarte, die dich in einem Chat vertritt. Siehe [Personas](personas.md). Normalerweise schreibst du eine selbst, bevor du spielst. Mit Player Setup bringt die Karte stattdessen eine Persona-Vorlage mit: die fünf Persona-Felder (**Description**, **Personality**, **Backstory**, **Appearance** und **Scenario**) mit Lücken für den Spieler und dazu die Fragen, die diese Lücken füllen.
 
-Startet ein Spieler mit der Karte einen Roleplay- oder Conversation-Chat, kann er **Create your persona** (deine Persona erstellen) wählen, die Fragen beantworten und so eine neue, gewöhnliche Persona erhalten. Die Antworten werden einmalig in den Text geschrieben. Der Spieler kann die Persona wie jede andere bearbeiten, behalten oder löschen. Die Karte ändert sich nicht.
+Startet ein Spieler mit der Karte einen Roleplay- oder Conversation-Chat, kann er **Create your persona** (deine Persona erstellen) wählen, die Fragen beantworten und so eine neue, gewöhnliche Persona erhalten. Marinara schreibt die Antworten einmalig in den Text der Persona. Der Spieler kann die Persona wie jede andere bearbeiten, behalten oder löschen. Die Karte ändert sich nicht.
 
-Eine Karte kann außerdem Charakterfragen stellen. Ihre Antworten werden im jeweiligen Chat gespeichert statt in einer Persona. Siehe [Charakterfragen](#character-questions). Die Spielervorbereitung nutzt die vorhandene Makro-Syntax und führt keine Skripte aus.
+Eine Karte kann außerdem Charakterfragen stellen. Die Antworten darauf werden im Chat gespeichert statt in einer Persona. Siehe [Charakterfragen](#character-questions). Player Setup nutzt die vorhandene Makro-Syntax und führt keine Skripte aus.
 
 ## Als Autor einrichten
 
@@ -20,7 +20,7 @@ Schaltest du den Schalter aus, werden die Felder der Spielervorbereitung ausgebl
 
 ### Professor Mari schreiben lassen
 
-Frag [Professor Mari](../home/professor-mari.md), zum Beispiel: „Schreib eine unterhaltsame Spielervorbereitung für Königin Ayrene, mit einer Persona-Vorlage.“ Sie schreibt die Fragen und die Persona-Felder und schaltet die Spielervorbereitung ein. Die App prüft ihre Arbeit vor dem Speichern. Ein falsch geschriebener Name, ein `{{name}}` ohne zugehörige Frage oder eine Bedingung, der ihr `#` fehlt, geht zur Korrektur an sie zurück. Bei einer Charakterfrage setzt sie außerdem deren `{{name}}` in eines der eigenen Felder der Karte ein. Ihre Änderungen erscheinen auf einer Änderungskarte, die du prüfen oder rückgängig machen kannst.
+Frag [Professor Mari](../home/professor-mari.md), zum Beispiel: „Schreib ein lustiges Player Setup für Königin Ayrene, mit einer Persona-Vorlage.“ Sie schreibt die Fragen und die Persona-Felder und schaltet Player Setup ein. Die App prüft ihre Arbeit vor dem Speichern. Ein falsch geschriebener Name, ein `{{name}}` ohne zugehörige Frage oder eine Bedingung, der ihr `#` fehlt, geht zur Korrektur an Mari zurück. Bei einer Charakterfrage setzt sie außerdem deren `{{name}}` in eines der eigenen Felder der Karte ein. Ihre Änderungen erscheinen auf einer Änderungskarte, die du prüfen oder rückgängig machen kannst.
 
 ### Persona-Fragen hinzufügen
 
@@ -54,15 +54,17 @@ Mit `{{#if}}` zeigst du Text nur bei bestimmten Antworten an:
 {{#if knowsHer == yes}}Grew up next door to {{char}}. {{relationToAna}}{{/if}}
 ```
 
-Eine Frage, die nur innerhalb eines `{{#if}}` vorkommt, wird nur gestellt, wenn die Bedingung erfüllt ist. Hier ist `relationToAna` eine Anschlussfrage, die erscheint, sobald der Spieler **yes** antwortet. Vergleiche ignorieren Groß- und Kleinschreibung.
+Eine Frage, die nur innerhalb eines `{{#if}}` vorkommt, wird nur gestellt, wenn die Bedingung erfüllt ist. Hier ist `relationToAna` eine Anschlussfrage, die erscheint, sobald der Spieler **Yes** antwortet. Vergleiche ignorieren Groß- und Kleinschreibung.
 
 `{{user}}` und `{{char}}` bleiben in der erstellten Persona als Makros stehen. Andere Makros (Platzhalter, die Marinara ausfüllt, etwa `{{random}}` für eine Zufallszahl oder `{{time}}` für die Uhrzeit) werden beim Erstellen der Persona einmalig ausgefüllt oder bleiben leer, wenn sie zu diesem Zeitpunkt keinen Wert haben.
 
 Die **Rendered preview** (gerenderte Vorschau) ganz unten zeigt die Persona, die aus Beispielantworten entsteht, und listet die gestellten Fragen der Reihe nach auf.
 
+<a id="character-questions"></a>
+
 ### Charakterfragen
 
-Derselbe Tab hat eine zweite Liste, **Charakterfragen**. Sie funktionieren wie Persona-Fragen, aber die Antworten werden im Chat gespeichert, nicht in einer Persona. Setz den Namen in eines der eigenen Felder der Karte ein (**Description**, **Personality**, **Backstory**, **Appearance** oder **Scenario**), denn diese Felder liest das Modell. In Conversation-Chats liest das Modell außerdem **Über mich** und **Verhalten in Conversation** der Karte im Tab **Gespräch**. Ein Name dort funktioniert also ebenfalls, und der Tab Gespräch bietet dieselben **Verfügbare Variablen**.
+Derselbe Abschnitt hat eine zweite Liste, **Character questions** (Charakterfragen). Sie funktionieren wie Persona-Fragen, aber die Antworten werden im Chat gespeichert, nicht in einer Persona. Setz den Namen in eines der eigenen Felder der Karte ein (**Description**, **Personality**, **Backstory**, **Appearance** oder **Scenario**), denn diese Felder liest das Modell. In Conversation-Chats liest das Modell außerdem **About me** und **Convo behavior** der Karte im Abschnitt **Conversation**, ein Name funktioniert dort also ebenfalls, und dieser Abschnitt bietet dieselben **Available variables**.
 
 ```text
 {{char}} treats {{relationshipToUser}} with open warmth.
@@ -70,13 +72,13 @@ Derselbe Tab hat eine zweite Liste, **Charakterfragen**. Sie funktionieren wie P
 
 Eine Begrüßung kann das `{{name}}` einer Charakterfrage verwenden und zeigt dann die Antwort des Spielers. Eine Begrüßung kann auch das `{{name}}` einer Persona-Frage verwenden, etwa `Ah, so you are a {{class}}`. Es wird aber nur ausgefüllt, wenn der Spieler diese Persona im Einrichtungsassistenten für neue Chats erstellt, und zwar in der ersten Nachricht und ihren alternativen Begrüßungen. Bei einer vorhandenen Persona oder Quick Start erscheint das Tag unverändert, und der Charakter-Editor warnt dich. Klick in eine Begrüßung, und ihre **Available variables** zeigen beide Arten, jeweils beschriftet.
 
-Die Antworten werden als Chat-Variablen gespeichert. So liest die Karte in jedem Chat einen anderen Wert und muss nie bearbeitet werden. Eine Charakterfrage wird immer gestellt, wenn die Karte im Chat ist, egal ob der Spieler eine Persona erstellt. Das Fenster zeigt **About you** (Über dich) nur, wenn gerade eine Persona entsteht.
+Die Antworten werden als Chat-Variablen gespeichert. So kann jeder Chat der Karte andere Werte geben, und du musst die Karte nie bearbeiten. Eine Charakterfrage wird immer gestellt, wenn die Karte im Chat ist, egal ob der Spieler eine Persona erstellt. Das Fenster zeigt **About you** (Über dich) nur, wenn gerade eine Persona entsteht.
 
 Drei Dinge solltest du wissen:
 
-- **Eine Antwort, die nie ausgefüllt wird, bleibt als Tag stehen.** Eine Freitextfrage ohne Standardwert wird nicht vorbelegt. Ein Chat, der ohne den Einrichtungsassistenten gestartet wurde, zeigt deshalb `{{name}}` unverändert an. Auswahlfragen belegen ihre erste Option vor, was die meisten Karten abdeckt.
-- **Deklarieren zwei Karten in einem Chat denselben Namen, teilen sie sich einen Wert.** Beide lesen die zuletzt gespeicherte Antwort. Das Fenster warnt dich.
-- **Eine Karte, die einen Chat verlässt, nimmt ihre Antworten mit.** Wird ein Charakter entfernt, werden die Chat-Variablen gelöscht, die seinen Charakterfragen gehören, außer ein anderer Charakter im Chat deklariert denselben Namen.
+- **Eine Antwort, die nie ausgefüllt wird, bleibt als Tag stehen.** Eine Freitextfrage hat keinen Standardwert, deshalb zeigt ein Chat, der ohne den Einrichtungsassistenten gestartet wurde, `{{name}}` unverändert an. Eine Auswahlfrage verwendet ihre erste Option als Standard, was die meisten Karten abdeckt.
+- **Deklarieren zwei Karten in einem Chat denselben Namen, teilen sie sich einen Wert.** Beide Karten verwenden die zuletzt gespeicherte Antwort. Das Fenster warnt dich.
+- **Eine Karte, die einen Chat verlässt, nimmt ihre Antworten mit.** Wird ein Charakter entfernt, werden die Chat-Variablen gelöscht, die seine Charakterfragen angelegt haben, außer ein anderer Charakter im Chat deklariert denselben Namen.
 
 ## Die Fragen als Spieler beantworten
 
@@ -87,16 +89,16 @@ Drei Dinge solltest du wissen:
 5. Klick auf **Review persona** (Persona prüfen), um den Namen und die Felder zu sehen, die aus deinen Antworten entstehen. Die Stellen, die deine Antworten ausgefüllt haben, sind hervorgehoben. Die Vorschau speichert nichts.
 6. Klick auf **Create persona** (Persona erstellen) oder auf **Save answers** (Antworten speichern), wenn du keine erstellst. Die Charakterantworten werden im Chat gespeichert, und der Einrichtungsassistent macht weiter.
 
-Wenn es nicht funktioniert hat: Wurde die Persona erstellt, aber nicht ausgewählt, wähl sie unter **Your Persona** aus. Konnten die Antworten nicht gespeichert werden, verwendet der Chat stattdessen den eigenen Standardtext jeder Karte.
+Wenn es nicht funktioniert hat: Wurde die Persona erstellt, aber nicht ausgewählt, wähl sie unter **Your Persona** aus. Konnten die Antworten nicht gespeichert werden, verwendet der Chat stattdessen die Standardwerte der jeweiligen Karte.
 
 Die Fragen werden in den Einrichtungsassistenten für neue Roleplay- und Conversation-Chats gestellt. Quick Start und der Start eines Chats direkt von einer Charakterkarte aus stellen sie noch nicht. Ein so gestarteter Chat belegt die erste Option jeder Auswahlfrage vor, sodass `{{relationshipToUser}}` einen Wert bekommt und nicht als Tag erscheint; eine Freitextfrage bleibt als unverändertes Tag stehen. Antwortest du im Einrichtungsassistenten, ersetzt das diesen Standardwert nur für diesen Chat.
 
 Du kannst auch nach der Einrichtung antworten, über **Chat-Einstellungen**:
 
 - Die Auswahl **Persona** in einem Roleplay- oder Conversation-Chat listet **Create your persona** für jede Karte im Chat auf, die das anbietet. Nutze sie, wenn du den Einrichtungsassistenten übersprungen hast oder später eine neue Persona willst. Siehe [Die Persona für einen Chat auswählen](choosing-your-persona.md).
-- Die Markierung für die Spielervorbereitung neben einem Charakter unter **Characters** (Charaktere) öffnet nur die Charakterfragen dieser Karte erneut. Sie startet mit den Antworten, die der Chat bereits hat. Speicherst du eine Änderung, bleiben die anderen Antworten also, wie sie waren. Das Speichern stellt außerdem eine Antwort wieder her, die du unter **Chat-Variablen** gelöscht hast. Die Antworten anderer Karten bleiben unberührt, außer bei einem Namen, den zwei Karten teilen: Er ist ein einziger Wert, also lesen beide Karten die neue Antwort.
+- Die Markierung für die Spielervorbereitung neben einem Charakter unter **Characters** (Charaktere) öffnet nur die Charakterfragen dieser Karte erneut. Sie zeigt die Antworten, die im Chat bereits gespeichert sind. Änderst du eine Antwort und speicherst, bleiben die anderen also gleich. Das Speichern stellt außerdem eine Antwort wieder her, die du unter **Chat-Variablen** gelöscht hast. Die Antworten anderer Karten werden nicht geändert. Die Ausnahme ist ein Name, den zwei Karten teilen: Er hat einen einzigen Wert, also verwenden beide Karten die neue Antwort.
 
-Fügst du einem laufenden Roleplay- oder Conversation-Chat eine Karte mit Charakterfragen hinzu, über **Chat-Einstellungen** oder indem du sie auf den Chat ziehst, stellt der Chat zuerst ihre Fragen. In einem Roleplay-Chat bietet er danach ihre Begrüßung mit deinen eingesetzten und markierten Antworten an. Ein Conversation-Chat hat keine Begrüßung, deshalb endet der Ablauf nach den Fragen.
+Fügst du einem laufenden Roleplay- oder Conversation-Chat eine Karte mit Charakterfragen hinzu, über **Chat-Einstellungen** oder indem du sie auf den Chat ziehst, stellt der Chat zuerst ihre Fragen. In einem Roleplay-Chat bietet Marinara danach die Begrüßung der Karte an, mit deinen eingesetzten und hervorgehobenen Antworten. Ein Conversation-Chat hat keine Begrüßung, deshalb endet der Ablauf nach den Fragen.
 
 ## Karten mit Spielervorbereitung teilen
 

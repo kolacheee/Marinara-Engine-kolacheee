@@ -1,0 +1,133 @@
+# 機能スイッチ
+
+サーバーの一部の動作はオプションです。**削除したチャットメッセージを復元**以外のスイッチは初期状態でオフです。このスイッチは、削除したメッセージを**元に戻す**で復元できるように、初期状態でオンになっています。**設定**内の次の場所にあります。
+
+- **Stable lorebook picks**(ロアブックの選択を固定)、**Lorebook activation stats**(ロアブックの有効化統計)、**Vectors on for new lorebooks**(新しいロアブックのベクトルをオンにする): **Settings → Advanced → Lorebooks**(設定 → 詳細設定 → ロアブック)。
+- **失敗したプロバイダーの呼び出しを再試行**と**重み付きシャッフル**: **設定 → 詳細設定 → タイムアウトと再試行**。
+- **削除したチャットメッセージを復元**: **設定 → データ → 最近削除した項目**。
+
+設定でスイッチの名前を検索することもできます。各スイッチが個別の検索結果として表示されます。
+
+変更はすぐに反映されます。サーバーの再起動やページの再読み込みは不要です。
+
+<a id="overview"></a>
+
+<a id="switches-at-a-glance"></a>
+
+## スイッチの一覧
+
+スイッチの一覧はここにまとめています。ほかのガイドからも、この一覧にリンクしています。
+
+| スイッチ | デフォルト | 設定内の場所 | 環境変数 | 再起動の必要性 |
+| --- | --- | --- | --- | --- |
+| **ロアブックの選択を固定** | オフ | **設定 → 詳細設定 → ロアブック** | `LOREBOOK_STABLE_GROUP_WINNERS` | なし |
+| **失敗したプロバイダーの呼び出しを再試行** | オフ | **設定 → 詳細設定 → タイムアウトと再試行** | `PROVIDER_RETRY_TRANSIENT_ERRORS` | なし |
+| **ロアブックの発動統計** | オフ | **設定 → 詳細設定 → ロアブック** | なし | なし |
+| **削除したチャットメッセージを復元** | オン | **設定 → データ → 最近削除した項目** | なし | なし |
+| **新しいロアブックのベクトルをオンにする** | オフ | **設定 → 詳細設定 → ロアブック** | `LOREBOOK_NEW_BOOK_VECTORS` | なし |
+| **重み付きシャッフル** | オフ | **設定 → 詳細設定 → タイムアウトと再試行** | なし | なし |
+
+「再起動の必要性」は、スイッチと環境変数の両方について示しています。設定画面での変更はすぐに反映され、`.env`内の変数の変更は、Marinaraがファイルを読み込むとすぐに反映されます([再起動とホットリロード](../CONFIGURATION.md#restart-or-hot-reload)を参照)。設定キーは[スイッチ](#switches)に記載しています。
+
+<a id="server-switches-in-env"></a>
+
+## .envのサーバースイッチ
+
+これらは機能スイッチではありませんが、ほかの人が書いたコードやサーバーの機能をオンにするため、機能スイッチと合わせてよく質問されます。すべてデフォルトはオフで、`.env`でのみ設定できます。
+
+| 変数 | 使えるようになるもの | 再起動の必要性 |
+| --- | --- | --- |
+| `CUSTOM_TOOL_SCRIPT_ENABLED` | カスタムツールエディターの**スクリプト**タイプ。[カスタムツール](../extending/custom-tools.md#script)を参照してください。 | なし |
+| `ENABLE_EXTERNAL_EXTENSIONS` | **設定 → 詳細設定 → セキュリティ**の**サードパーティー製拡張機能のインポートを許可**スイッチ。[個人用拡張機能](../extending/personal-extensions.md#allow-third-party-imports)を参照してください。 | なし |
+| `ENABLE_CUSTOM_AGENT_REPOS` | **カスタムエージェントのインポートを許可**がオンのときの、**ライブラリー → エージェント → カスタムソース**にあるGitHubのエージェントリポジトリー。 | なし |
+| `MULTIPLAYER_ENABLED` | マルチプレイヤーのルーム。[任意のマルチプレイヤー](../CONFIGURATION.md#optional-multiplayer)を参照してください。 | あり |
+
+「なし」は、Marinaraが`.env`の変更を自動で読み込むことを意味します。その後、アプリに反映されるようページを再読み込みしてください。`.env`の監視がオフの場合(`MARINARA_ENV_WATCH=0`)は、代わりに再起動してください。
+
+<a id="switches"></a>
+
+## スイッチ
+
+<a id="stable-lorebook-picks"></a>
+
+### Reuse lorebook group picks
+
+設定キー: `stableLorebookGroupPicks`。環境変数: `LOREBOOK_STABLE_GROUP_WINNERS`。
+
+オン: ロアブックの包含グループは、一致する候補が同じ間、そのチャットで同じ採用項目を維持します。別のチャットや候補集合では異なる選択が可能です。
+
+オフ: 生成のたびに採用項目を抽選し直します。
+
+<a id="retry-failed-provider-calls"></a>
+
+### Retry provider connection errors
+
+設定キー: `providerRetry`。環境変数: `PROVIDER_RETRY_TRANSIENT_ERRORS`。
+
+オン: 接続拒否・到達不能、またはゲートウェイの502・503を、短いランダムな待機を挟んで最大2回再試行します。テキストが届く前だけが対象です。504や途中で切れた接続は再試行しません。接続にフォールバックがある場合は、この処理ではなく直ちにフォールバックを試します。
+
+オフ: レート制限だけを再試行します。
+
+### ロアブックの有効化統計
+
+設定キー: `usageAndActivationStats`。環境変数はありません。
+
+オン: 返信が正常に保存されたあと、Marinaraはどのロアブックのエントリーが有効になったかを記録します。これにより、ロアブックエディターで、使われた回数によってエントリーを並べ替えたり絞り込んだりできます。**Continue**(続ける)で追加したテキストは、有効化の記録に加わりません。
+
+オフ: 何も記録されず、ロアブックエディターに有効化の統計は表示されません。
+
+<a id="keep-deleted-conversation-messages"></a>
+
+### 削除したチャットメッセージの復元
+
+設定キー: `messageTrash`。環境変数はありません。
+
+オン(デフォルト): 削除したチャットメッセージは、チャット検索の**ゴミ箱**タブに移り、**メッセージをゴミ箱に移動しました**という通知に**元に戻す**が表示されます。30日以内ならゴミ箱タブで**復元**を使えます。30日を過ぎると完全に削除されます。Gameのメッセージと、ロールバックによる削除は、引き続き元に戻せません。
+
+オフ: 削除したメッセージはすぐに削除されます。
+
+### Vectors on for new lorebooks
+
+設定キー: `newLorebookVectors`。環境変数: `LOREBOOK_NEW_BOOK_VECTORS`。
+
+オン: 新しいロアブックは**Vectors**(ベクトル)がオンの状態で作成され、エントリーをすぐにベクトル化して意味で検索できます。
+
+オフ: 新しいロアブックは**Vectors**がオフの状態で作成されます。キーワードは引き続き使え、後からそのロアブックで**Vectors**をオンにできます。
+
+このスイッチが設定するのは、独自の**Vectors**の値を持たずに作成されるロアブックの初期値だけです。対象は、**Create lorebook**(ロアブックを作成)(スイッチが表示され、その本に使う値を変更できます)、ファイルに独自の設定がないインポート、Game ModeやLorebook Keeperが作成する本です。既存のロアブックはそれぞれの設定を維持します。Professor Mariが作成するロアブックは、すでに**Vectors**がオンの状態で作成されます。
+
+### 重み付きシャッフル
+
+設定キー: `weightedShuffle`。環境変数はありません。
+
+オン: シャッフルの候補にある各モデルに重みが付き、重みが大きいモデルほど選ばれやすくなります。チャットのモデル選択にあるシャッフル一覧で、モデルの横に重みの入力欄が表示されます。[一部のモデルをより頻繁に選ぶ](../connections/organizing-connections.md#pick-some-models-more-often)を参照してください。
+
+オフ: プールのどのモデルも同じ確率で選ばれます。保存した重みは残ります。
+
+## 優先順位
+
+1. **環境変数。** 設定されていれば、オン・オフとも保存済みスイッチより優先します。Settingsでは変数名を付けてロック表示します。空の値は未設定と見なします。
+2. **保存済みスイッチ。** [概要](#overview)の表にある設定の場所で保存した値です。
+3. **デフォルト。** **削除したチャットメッセージを復元**はオンで、それ以外はオフです。
+
+| 変数 | 対象 | 値 |
+| --- | --- | --- |
+| `LOREBOOK_STABLE_GROUP_WINNERS` | ロアブックのグループの選択を再利用 | `true`、`1`、`yes`、`on`でオン。それ以外はオフ。 |
+| `PROVIDER_RETRY_TRANSIENT_ERRORS` | プロバイダーの接続エラーを再試行 | `true`、`1`、`yes`、`on`でオン。それ以外はオフ。 |
+| `LOREBOOK_NEW_BOOK_VECTORS` | Vectors on for new lorebooks | `true`、`1`、`yes`、`on`でオンになります。それ以外の値はオフです。 |
+
+環境変数は確認のたびに読むため、`.env`変更は再起動なしで反映されます。
+
+## 開発者向け
+
+<a id="where-the-settings-are-stored"></a>
+
+すべてのスイッチは、アプリ設定`features`に真偽値のJSONオブジェクトとしてまとめて保存します。デフォルトと異なる値だけを保存します。キーがない場合、オブジェクトが空の場合、値を読み取れない場合は、すべてデフォルトになります。**削除したチャットメッセージを復元**を除くすべてのスイッチがオフです。サーバーはコピーをメモリー上に保持し、`features`行への書き込みがあると即座に更新します。APIは`GET`と`PUT /api/app-settings/features`です。`PUT`はオブジェクト全体を置き換え、不明なキーや真偽値以外の値を拒否します。
+
+レジストリーは`packages/shared/src/schemas/feature-settings.schema.ts`で、スイッチ名とデフォルトを定義します。`FEATURE_SWITCH_NAMES`、`FEATURE_SWITCH_DEFAULTS`、`featureSettingsSchema`へ追加し、英語カタログの`settings.features.<key>`にラベルとヘルプを用意します。さらに`packages/client/src/components/panels/settings/FeatureSwitchesSettings.tsx`の`SERVER_SWITCHES`へ登録するとSettingsに表示されます。サーバーでは`packages/server/src/services/features/feature-settings.ts`の`isFeatureEnabled("<key>")`、クライアントでは`packages/client/src/hooks/use-feature-settings.ts`の`useFeatureEnabled("<key>")`を使って確認します。
+
+## 関連ガイド
+
+- [設定の概要](settings-overview.md)
+- [サーバー設定リファレンス](../CONFIGURATION.md#feature-switches)
+- [メッセージの操作](../chats/messages.md)

@@ -4,12 +4,14 @@ Der Agent **Illustrator** kann Hintergründe für deine Geschichte malen: auf Wu
 
 Für Bilder, die du selbst hochlädst und auswählst, siehe [Hintergrund-Bibliothek](../appearance/chat-backgrounds.md). Wie ein Chat das angezeigte Bild auswählt – über den Background-Agenten, angeheftete Orte und Galeriebilder –, erklärt [Hintergründe, die der Geschichte folgen](../roleplay/backgrounds.md).
 
-## Bevor du anfängst
+## Bevor du loslegst
 
 - Installiere **Illustrator** unter **Bibliothek → Agenten**. Siehe [Illustrator-Agent](illustrator-agent.md).
 - Weise ihm ein Bildmodell zu: Lege auf der Seite **Aufgaben** (**Aufgaben ›** auf der Seite Verbindungen) die Aufgabe **Bilder** fest oder wähle ein Modell unter **Einrichtung öffnen** bei Illustrator. Siehe [Anbieter für Bildgenerierung und Einrichtung](image-providers.md).
 
 Gemalte Hintergründe funktionieren in Roleplay- und Game-Chats, nicht in Conversation. In Conversation meldet die App „Scene background generation is available in Roleplay and Game modes.“
+
+<a id="paint-a-background-now"></a>
 
 ## Jetzt einen Hintergrund malen
 
@@ -34,6 +36,8 @@ Ist diese Option eingeschaltet, malt Illustrator einen Hintergrund, wenn die Ges
 
 Illustrator prüft die Szene im **Bild-Ausführungsintervall** (alle 5 Nachrichten, sofern du es nicht änderst). Soll er stattdessen jede Antwort prüfen, nutze [Prüfungen mit einem Decision-Modell](#check-every-reply-with-a-decision-model). Im Game Mode umfasst der Schalter **Game Illustrator** auch Hintergründe.
 
+<a id="reusing-pictures-you-already-have"></a>
+
 ### Vorhandene Bilder wiederverwenden
 
 Bevor Illustrator einen neuen Ort malt, sucht er in dieser Reihenfolge nach einem vorhandenen Bild:
@@ -47,6 +51,8 @@ Groß- und Kleinschreibung, Akzente und „'s“ spielen keine Rolle, und der ge
 Passt kein Name und hast du auf der Illustrator-Karte **Reuse a library background that looks like the place** eingeschaltet, sieht sich ein [Decision-Modell, das Bilder lesen kann](../connections/decision-models.md#features-that-look-at-pictures), bis zu 4 Bibliotheksbilder an, deren Namen ein Wort mit dem Ort gemeinsam haben, und zeigt ein passendes an. Wenn dein Modell für **Embeddings** Bilder lesen kann, etwa das integrierte Nemotron-3.5-Embed-1B, kommen die 2 Bilder zuerst, die dem Ort am ähnlichsten sehen, auch wenn sie kein Wort mit ihm gemeinsam haben (siehe [Integriertes Embedding-Modell](../connections/providers-reference.md#built-in-embedding-model)). Erst wenn keines passt, wird ein neues gemalt. Die Option ist standardmäßig aus und ohne ein solches Modell ausgegraut.
 
 Damit ein Ort sein Bild behält, benenn die Datei nach dem Ort (`kitchen.png` für „Kitchen“) oder gib ihr ein Tag aus mindestens zwei Wörtern, etwa `smith house kitchen` (siehe [Einen Hintergrund taggen](../appearance/chat-backgrounds.md#tag-a-background)). Tags aus nur einem Wort wie `kitchen` oder `night` werden hier ignoriert, weil sie meist beschreiben, wie ein Bild aussieht.
+
+<a id="weather-versions-of-backgrounds"></a>
 
 ## Wetterversionen von Hintergründen
 
@@ -105,6 +111,8 @@ So funktioniert es:
 Zeigt der Chat eine Tageszeitvariante, erscheint dieselbe Zeile wie bei Wetterbildern, etwa **Dieses Bild für Nacht**, mit **Bild neu erstellen**.
 
 In der Hintergrundbibliothek liegen Varianten unter ihrem normalen Bild. Die Karte zeigt ihre Anzahl; beim Öffnen stehen sie unter **Wetter- und Tageszeitversionen**.
+
+<a id="check-every-reply-with-a-decision-model"></a>
 
 ## Jede Antwort mit einem Decision-Modell prüfen
 

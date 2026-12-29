@@ -4,27 +4,36 @@ Kurze Antworten auf häufige Fragen zu Marinara Engine. Jede verlinkt auf die An
 
 ## Wie erreiche ich Marinara Engine vom Handy oder von einem anderen Gerät aus?
 
-Marinara läuft als Server auf einem Computer, und du öffnest die App im Browser. Die Startskripte lassen andere Geräte den Server erreichen, die Zugriffskontrolle blockiert sie aber, bis du auf dem Host-Computer eine Anmeldung (einen Benutzernamen und ein Passwort) einrichtest. Bis dahin sieht ein entferntes Gerät nur die Seite **Access blocked**.
+Marinara läuft als Server auf einem Computer, und du öffnest die App auf dem anderen Gerät im Browser. Andere Geräte bleiben blockiert, bis der Server erreichbar und eine Anmeldung (ein Benutzername und ein Passwort) eingerichtet ist. Bis dahin sieht ein entferntes Gerät die Seite **Access blocked** mit einem Formular für den einmaligen Einrichtungscode aus dem Server-Log. Ein Gerät, das sich direkt über seine IP-Adresse per Tailscale verbindet, braucht keine Anmeldung: siehe [Mit Tailscale von überall aus verbinden](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale).
 
-1. Lass Marinara auf dem Host-Computer laufen.
-2. Ermittle die lokale IP-Adresse des Hosts. Unter Windows führst du `ipconfig` aus und liest **IPv4 Address** ab. Unter macOS oder Linux führst du `hostname -I` aus.
-3. Öffne auf dem anderen Gerät `http://<host IP>:7860` im Browser, zum Beispiel `http://192.168.1.42:7860`. `7860` ist der Standard-Port.
-4. Richte eine Anmeldung ein. Öffne Marinara auf dem anderen Gerät: Die blockierte Seite hat ein Formular **Setup code** (Einrichtungscode). Den einmaligen Code findest du im Server-Log auf dem Host-Computer (unter Docker führst du `docker logs <container> 2>&1 | grep "setup code"` aus). Gib ihn dann zusammen mit einem neuen Benutzernamen und Passwort ein. Oder öffne in einem Browser, der auf dem Host schon angemeldet ist, **Settings → Advanced → Access** (Einstellungen → Erweitert → Zugriff).
-5. Melde dich an. Um weitere Geräte ohne Passworteingabe hinzuzufügen, nutze **Add a device** (Gerät hinzufügen) in **Settings → Advanced → Access**.
-
-Bei gewöhnlichen Desktop-Installationen braucht derselbe Computer (`127.0.0.1`) kein Passwort. Ein Reverse-Proxy auf demselben Computer zählt als entfernter Besucher und braucht die Anmeldung. Alle Optionen, Einrichtungscodes und Docker erklärt [Fernzugriff](REMOTE_ACCESS.md#option-1-login-recommended). Für Geräte in verschiedenen Netzwerken nimm Tailscale: siehe [Mit Tailscale von überall aus verbinden](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale). Klappt die Verbindung nicht, siehe [Fehlerbehebung](TROUBLESHOOTING.md).
+Öffne danach auf dem Server-Rechner **Einstellungen → Erweitert → Zugriff**. Scanne unter **Open on a phone or tablet** den QR-Code mit dem anderen Gerät oder gib die angezeigte Adresse ein. Bei der Desktop-App und Docker ist vorher ein zusätzlicher Schritt nötig. Alle Schritte stehen unter [Zugriff vom Handy oder Tablet](REMOTE_ACCESS.md#access-from-a-phone-or-tablet). Für Geräte in verschiedenen Netzwerken nutze [Tailscale](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale). Klappt die Verbindung nicht, siehe [Die App lädt auf dem Handy oder einem anderen Gerät nicht](TROUBLESHOOTING.md#app-not-loading-on-mobile--another-device).
 
 ## Gibt es eine Handy-App für Marinara?
 
-Eine eigene native App gibt es nicht. Auf Handy und Tablet nutzt du die Web-App im Browser. Die meisten Browser bieten **Add to Home Screen** (Zum Startbildschirm hinzufügen) oder **Install App** (App installieren) an. Damit speicherst du sie als PWA, also als Website, die sich wie eine App öffnet, ohne Browserleiste.
+Ja, für Android. Die [Android-App](installation/android-app.md) führt Marinara direkt auf dem Handy aus und kann auch ein Marinara auf einem anderen Gerät öffnen.
 
-Unter Android kannst du außerdem [die neueste APK herunterladen](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk). Sie führt Marinara über Termux auf dem Handy aus. Siehe [Android-Installation](installation/android-termux.md). Für iPhone und iPad siehe die [iOS-PWA-Anleitung](installation/ios-pwa.md).
+Auf jedem Handy und Tablet kannst du Marinara von einem anderen Gerät auch im Browser öffnen. Die meisten Browser bieten **Add to Home Screen** (Zum Startbildschirm hinzufügen) oder **Install App** (App installieren) an. Damit speicherst du sie als PWA, also als Website, die sich wie eine App öffnet, ohne Browserleiste. Für iPhone und iPad siehe die [iOS-PWA-Anleitung](installation/ios-pwa.md).
 
-In der Android-App bietet der Launcher **Open in browser** (im Browser öffnen), **Retry connection** (Verbindung erneut versuchen) und **Install / Start Marinara** an. Um deine Auswahl später zu ändern, nutze **Settings → Appearance → Layout → Open Android launcher (app or browser)**. Ältere APKs melden sich manuell unter `/android-login` an.
+## Gibt es eine Desktop-App für Marinara?
+
+Ja, für Windows, macOS und Linux. Mit ihr läuft Marinara in einem eigenen Fenster, ohne Browser, Node.js oder Git. Siehe die [Installationsanleitung für die Desktop-App](installation/desktop-app.md).
+
+## Welche Android-Datei brauche ich?
+
+Ein Release kann zwei Android-Dateien haben, und das sind zwei getrennte Apps.
+
+- `marinara-engine-android-app.apk` ist die Android-App. Mit ihr läuft Marinara eigenständig auf dem Handy. Nimm diese.
+- `marinara-engine-android.apk` ist die Termux-APK, der frühere Weg. Sie öffnet ein Marinara, das in Termux läuft, und kann Termux für dich einrichten. Siehe [Android-Installation mit Termux](installation/android-termux.md).
+
+In der Termux-APK bietet der Launcher **Open in browser** (im Browser öffnen), **Retry connection** (Verbindung erneut versuchen) und **Install / Start Marinara** an. Um deine Auswahl später zu ändern, nutze **Settings → Appearance → Layout → Open Android launcher (app or browser)**. Ältere APKs melden sich manuell unter `/android-login` an.
+
+## Kann ich den Windows-Installer, die Startskripte oder Termux weiter nutzen?
+
+Ja, vorerst. Ein späteres Release entfernt sie. Die Desktop-App ersetzt den Windows-Installer und die Startskripte, und die Android-App ersetzt Termux. Wie du deine Chats und Charaktere mitnimmst, steht unter [Eine vorhandene Installation in eine App umziehen](UPGRADING.md#move-an-existing-install-into-an-app). Docker, Podman und der Start aus dem Quellcode mit `pnpm start` bleiben.
 
 ## Kann ich mit anderen Menschen spielen?
 
-Ja. Mit dem optionalen Mehrspielermodus teilen sich mehrere Menschen einen Conversation-, Roleplay- oder Game-Chat. Alle schalten die Einstellung ein und hosten dann oder treten bei. Gäste brauchen keinen KI-Key. Ein Passwort macht einen unbekannten Host nicht sicher. Lies vor dem Einschalten [Einrichtung, Warnungen und Grenzen des Mehrspielermodus](CONFIGURATION.md#optional-multiplayer).
+Ja. Mit dem optionalen Mehrspielermodus teilen sich mehrere Menschen einen Conversation-, Roleplay- oder Game-Chat. Alle schalten die Einstellung ein und hosten dann oder treten bei. Gäste brauchen keinen KI-Key. Ein Passwort macht einen unbekannten Host nicht sicher. Lies vor dem Einschalten die Hinweise zur Einrichtung, die Warnungen und die Grenzen unter [Mehrspielermodus](settings/multiplayer.md).
 
 ## Was sind die drei Chat-Modi?
 
@@ -104,11 +113,11 @@ Modelle können nur eine begrenzte Textmenge auf einmal lesen, deshalb fallen in
 
 ## Wie funktionieren Erweiterungen, und kann ich fremden Code importieren?
 
-Standardmäßig legt nur Professor Mari Entwürfe für Personal Extensions (persönliche Erweiterungen) an. Ein Entwurf ist zunächst ausgeschaltet, und du gibst seinen exakten Code frei, bevor er läuft. Importe von Drittanbietern sind ausgeblendet, bis der Host `ENABLE_EXTERNAL_EXTENSIONS=true` in der `.env` setzt und du die Warnung unter **Settings → Advanced → Security** bestätigst. Siehe [Personal Extensions](extending/personal-extensions.md).
+Standardmäßig legt nur Professor Mari Entwürfe für Personal Extensions (persönliche Erweiterungen) an. Ein Entwurf ist zunächst ausgeschaltet, und du gibst seinen exakten Code frei, bevor er läuft. Importe von Drittanbietern sind ausgeblendet, bis der Host `ENABLE_EXTERNAL_EXTENSIONS=true` in der `.env` setzt und du die Warnung unter **Settings → Advanced → Security** bestätigst. Läuft Marinara in der Android-App auf deinem Handy, werden Erweiterungen von anderen Personen nicht ausgeführt. Um sie zu nutzen, verbinde die App mit einem Marinara auf einem Computer. Siehe [Personal Extensions](extending/personal-extensions.md).
 
 ## Wo werden meine Daten gespeichert?
 
-Auf dem Computer, auf dem Marinara läuft, im Ordner `data` deiner Installation. In der Cloud wird nichts gespeichert. Siehe [Wo Marinara deine Daten speichert](data/where-data-is-stored.md).
+Auf dem Gerät, auf dem Marinara läuft. Die Desktop-App und die Android-App haben jeweils einen eigenen Datenordner. Andere Installationen nutzen den Ordner `data` der Installation. In der Cloud wird nichts gespeichert. Siehe [Wo Marinara deine Daten speichert](data/where-data-is-stored.md).
 
 ## Verliere ich beim Update meine Daten?
 

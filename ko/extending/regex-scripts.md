@@ -22,7 +22,7 @@ She smiles Hello there.
 
 전역 스크립트는 **Regex scripts**(정규식 스크립트) 페이지에 있습니다. **Library → Regex scripts**(라이브러리 → 정규식 스크립트)를 여세요. 왼쪽에는 스크립트 목록이 **실행 순서대로** 표시되고 오른쪽에서 선택한 스크립트를 편집할 수 있습니다. (클래식 레이아웃에서는 **Presets**(프리셋) 패널의 **Regexes**(정규식) 섹션에 있습니다.)
 
-### 단계별로 정규식 스크립트 만들기
+<a id="creating-a-regex-script"></a>
 
 1. **Library → Regex scripts**를 여세요.
 2. **New script**(새 스크립트)를 클릭하세요. 새 스크립트가 편집기에 열립니다.
@@ -30,7 +30,7 @@ She smiles Hello there.
 4. **Find Pattern (Regex)**(패턴 찾기 (정규식))에 `\*([^*]+)\*`를 입력하세요([편집기 입력란](#editor-fields) 참고).
 5. **Replace With**(교체할 내용)에 `$1`을 입력하세요.
 6. **Apply To**(적용 대상)에서 **AI Output**을 선택된 상태로 두세요. 기본 적용 방식인 **Only Display**가 안전한 선택입니다([스크립트가 실행되는 위치 고르기](#choose-where-a-script-runs) 참고).
-7. **Live Test**(라이브 테스트)에 `*She smiles* Hello there.`를 붙여 넣으세요. **Result:**에 `She smiles Hello there.`가 표시되어야 합니다.
+7. **Live Test**(라이브 테스트)에 `*She smiles* Hello there.`를 붙여 넣으세요. **Result:** 에 `She smiles Hello there.`가 표시되어야 합니다.
 8. **Save**(저장)를 클릭하세요. 초록색 **Saved**(저장됨) 표시가 잠깐 나타납니다.
 9. 채팅에서 확인하세요. AI 답변에 별표 사이의 텍스트가 있으면 별표가 더 이상 보이지 않습니다.
 
@@ -43,20 +43,22 @@ She smiles Hello there.
 **Regex scripts** 페이지의 목록에는 각 스크립트의 실행 번호, 이름, 패턴과 켜기/끄기 스위치가 표시됩니다. 상단의 **Import**(가져오기)는 파일에서 스크립트를 불러오고, 편집기의 **⋯** 메뉴에 있는 **Export**(내보내기)는 선택한 스크립트를 저장합니다.
 
 - 목록에서 스크립트를 위아래로 끌어 실행 순서를 바꾸세요.
-- 스크립트의 **⋯**를 클릭하거나 스크립트를 오른쪽 클릭하면 **Duplicate**(복제), **Export**, **Export for SillyTavern**(SillyTavern용으로 내보내기), **Select**(선택), **Delete**(삭제)가 나옵니다. 터치 화면에서는 스크립트를 길게 누르세요. **Export for SillyTavern**은 SillyTavern의 Regex 확장에서 가져올 수 있는 형식으로 스크립트를 저장합니다. 스크립트 편집기의 **⋯** 메뉴에도 있습니다. 스크립트의 캐릭터와 프리셋 제한은 Marinara에 남습니다.
+- 스크립트의 **⋯** 를 클릭하거나 스크립트를 오른쪽 클릭하면 **Duplicate**(복제), **Export**, **Export for SillyTavern**(SillyTavern용으로 내보내기), **Select**(선택), **Delete**(삭제)가 나옵니다. 터치 화면에서는 스크립트를 길게 누르세요. **Export for SillyTavern**은 SillyTavern의 Regex 확장에서 가져올 수 있는 형식으로 스크립트를 저장합니다. 스크립트 편집기의 **⋯** 메뉴에도 있습니다. 스크립트의 캐릭터와 프리셋 제한은 Marinara에 남습니다.
 - 목록 위의 **Select**를 누르면 스크립트마다 체크 상자가 나타납니다. 여러 개를 고른 다음 목록 아래 바에서 **On or off**(켜기 또는 끄기)로 켜거나 끄고, **Export**로 파일 하나에 내보내거나, **Delete**로 삭제하세요.
 
 클래식 레이아웃에서는 **Regexes** 목록의 각 행에 스크립트 이름, **AI** 또는 **User** 태그, `/pattern/flags` 형태의 패턴, 켜기/끄기 토글(곧바로 적용됨), 연필 아이콘인 **Edit regex**(정규식 편집), 휴지통 아이콘인 **Delete regex**(정규식 삭제)가 표시됩니다. 스크립트가 없으면 목록에 "No regexes yet"이 표시됩니다. 행의 손잡이를 끌어 실행 순서를 바꾸세요.
 
-스크립트를 찾으려면 **Search regexes**에 입력하세요. 스크립트 이름과 패턴을 검색하며, 일치하는 항목이 있는 폴더를 엽니다. 검색 중에는 스크립트를 끌어 순서를 바꿀 수 없습니다.
+**Search regexes**(정규식 검색)에서 스크립트 이름과 패턴을 검색하세요. 일치하는 스크립트가 담긴 폴더는 자동으로 열립니다. 검색 중에는 스크립트를 끌어 순서를 바꿀 수 없습니다.
+
+<a id="organize-scripts-in-folders"></a>
 
 ### 폴더로 스크립트 정리하기
 
-1. **New Folder**(새 폴더)로 폴더를 만들고 이름을 지정하세요.
+1. **New folder**(새 폴더)로 폴더를 만들고 이름을 지정하세요.
 2. 스크립트 행의 폴더 아이콘을 클릭해 **Move to folder**(폴더로 이동)를 여세요.
 3. 폴더를 고르세요. 최상위로 옮기려면 **No folder (top level)**(폴더 없음, 최상위)을 고르세요.
 
-폴더 이름을 클릭하면 펼치거나 접을 수 있습니다. 폴더 스위치를 끄면 모든 채팅에서 그 안의 스크립트가 일시 중지되며 헤더에 **Paused**(일시 중지됨)가 표시됩니다. 각 스크립트의 스위치 설정은 유지됩니다. 활성화되어 있지만 일시 중지된 폴더 안에 있는 스크립트에는 회색 스위치와 **Paused by folder** 라벨이 표시됩니다. 일시 중지된 폴더 안의 폴더도 일시 중지됩니다. 폴더를 삭제하면 스크립트는 상위 폴더나 최상위로 이동하고 각자의 스위치 설정을 따릅니다. 폴더 안에 폴더를 넣을 수 있습니다. [폴더 안의 폴더](../characters/library-organization.md#folders-inside-folders)를 참고하세요.
+폴더 이름을 클릭하면 펼치거나 접을 수 있습니다. 폴더 스위치를 끄면 모든 채팅에서 그 안의 스크립트가 일시 중지되며 헤더에 **Paused**(일시 중지됨)가 표시됩니다. 각 스크립트의 스위치 설정은 유지됩니다. 켜진 스크립트가 일시 중지된 폴더에 있으면 스위치가 회색으로 표시되고 **Paused by folder**(폴더로 인해 일시 중지됨) 라벨이 붙습니다. 일시 중지된 폴더 안의 폴더도 일시 중지됩니다. 폴더를 삭제하면 스크립트는 바로 위 폴더나 최상위로 이동하고 각자의 스위치 설정을 따릅니다. 폴더 안에 폴더를 넣을 수 있습니다. [폴더 안의 폴더](../characters/library-organization.md#folders-inside-folders)를 참고하세요.
 
 폴더는 실행 순서를 바꾸지 않습니다. **Execution order**(실행 순서)를 클릭하면 전체 목록이 실행 순서대로 표시됩니다. 스크립트 손잡이를 끌어 순서를 바꾸세요. 폴더가 없으면 목록은 이미 실행 순서대로 표시됩니다.
 
@@ -110,7 +112,7 @@ She smiles Hello there.
 - **Whole result**(전체 결과): 바꾸기가 끝난 뒤 전체 메시지에서 제거하며, 패턴과 일치하지 않는 부분에서도 제거합니다. 새 스크립트는 이 설정으로 시작합니다.
 - **Matched text (like SillyTavern)**(일치한 텍스트(SillyTavern 방식)): `$0`, `{{match}}`, `$1`로 다시 넣는 일치한 텍스트에서만 제거합니다. **Replace With**에 직접 입력한 텍스트와 나머지 메시지는 그대로 유지되며, 패턴과 일치하지 않는 부분은 바뀌지 않습니다.
 
-SillyTavern에서 가져온 스크립트는 **Matched text**를 사용합니다. 이 옵션이 생기기 전에 가져온 스크립트는 **Whole result**를 사용했습니다. 그런 스크립트가 너무 많은 텍스트를 제거한다면 다시 가져오거나 **Matched text**로 바꾸세요.
+SillyTavern에서 가져온 스크립트는 **Matched text**를 사용합니다. 예전에 가져온 스크립트가 너무 많은 부분을 제거한다면 [이전 스크립트와 메시지](#older-scripts-and-messages)를 참고하세요.
 
 ### Live Test
 
@@ -122,7 +124,7 @@ SillyTavern에서 가져온 스크립트는 **Matched text**를 사용합니다.
 
 ### Apply To
 
-**Apply To**는 스크립트가 채팅의 어느 쪽을 지켜볼지 정합니다. 최소 하나는 선택해 두세요. 둘 다 고를 수도 있습니다.
+**Apply To**는 스크립트가 채팅의 어느 쪽에서 실행될지 정합니다. 최소 하나는 선택해 두세요. 둘 다 고를 수도 있습니다.
 
 - **AI Output**: AI 답변에 실행됩니다.
 - **User Input**: 내 메시지에 실행됩니다.
@@ -157,14 +159,12 @@ SillyTavern에서 가져온 스크립트는 **Matched text**를 사용합니다.
 - 응답하는 캐릭터 자신의 답변은 같은 그룹 턴의 앞선 답변을 포함해 **AI Output**으로 취급됩니다.
 - 캐릭터 제한은 여전히 바꿔 쓴 프롬프트를 누가 받을지 결정합니다. 생각을 숨기는 스크립트에서 제외된 내레이터는 원래 생각을 그대로 유지합니다.
 
-<a id="limit-a-script-to-one-character"></a>
-
 ## 스크립트를 캐릭터 한 명에게만 적용하기
 
 스크립트를 모든 곳에서 실행하는 대신 특정 캐릭터에게 묶을 수 있습니다. 방법은 두 가지입니다.
 
 - 편집기에서: **Apply To** 카드의 **Specific Characters**(특정 캐릭터)를 켜고 캐릭터를 한 명 이상 고르세요. 토글이 꺼져 있으면 스크립트는 "Applies to all characters" 상태입니다. 켰다면 캐릭터를 최소 한 명은 고르세요.
-- 캐릭터에서: 캐릭터를 열고 **Advanced**(고급) 탭으로 가서 **Regex Scripts**(정규식 스크립트) 카드를 찾으세요. 이 카드에는 그 캐릭터의 스크립트만 나오며, 카드 자체에 **Create regex**, 가져오기, 내보내기 버튼이 있습니다. 캐릭터를 먼저 저장하세요. 저장하지 않으면 카드에 아직 스크립트를 추가할 수 없다고 표시됩니다.
+- 캐릭터에서: 캐릭터를 열고 **프롬프트 및 스크립트** 섹션으로 가서 **Regex scripts**(정규식 스크립트)를 찾으세요. 이 카드에는 그 캐릭터의 스크립트만 나오며, 카드 자체에 **Create regex**, 가져오기, 내보내기 버튼이 있습니다. 캐릭터를 먼저 저장하세요. 저장하지 않으면 아직 스크립트를 추가할 수 없다고 표시됩니다.
 
 이 카드에서 전체 편집기를 열면 Character Editor를 벗어납니다. 캐릭터에 저장하지 않은 변경 사항이 있으면 앱이 먼저 경고합니다.
 
@@ -186,9 +186,22 @@ SillyTavern에서 가져온 스크립트는 **Matched text**를 사용합니다.
 
 - 그 방식을 프리셋 기본값으로 지정하세요.
 - [기본 채팅 구성](../chats/settings-profiles.md#choosing-the-default-chat-setup)에 저장하세요.
-- 방식을 고른 다음 **Reset view**(보기 초기화) 옆의 즐겨찾는 배치 별을 클릭하세요([새 채팅의 배치 고르기](../chats/chat-settings.md#choosing-a-layout-for-new-chats) 참고).
+- 방식을 고른 다음 **Reset view**(보기 초기화) 옆의 즐겨찾는 배치 별을 클릭하세요([새 채팅의 배치 고르기](../chats/windows-and-layouts.md#choose-a-layout-for-new-chats) 참고).
 
 방식 아래에는 캐릭터별 범위 스크립트가 각각의 스위치와 함께 나열됩니다. 이 스위치는 스크립트 자체의 설정이므로, 바꾸면 모든 채팅에서 그 스크립트가 바뀝니다. 방식이 제어하는 것은 화면 표시 쪽 스크립트입니다. 프롬프트 쪽 스크립트는 항상 답변을 생성하는 캐릭터를 따릅니다.
+
+<a id="limit-a-script-to-prompt-presets"></a>
+
+## 스크립트를 특정 프롬프트 프리셋에만 적용하기
+
+스크립트를 특정 프롬프트 프리셋을 사용하는 동안에만 실행할 수도 있습니다. 방법은 두 가지입니다.
+
+- 편집기에서: **Apply To** 카드의 **Specific Prompt Presets**(특정 프롬프트 프리셋)를 켜고 **Add prompt preset…**(프롬프트 프리셋 추가…) 항목으로 프리셋을 하나 이상 고르세요. 그러면 선택한 프리셋 중 하나가 활성 상태일 때만 스크립트가 실행됩니다. 토글이 꺼져 있으면 스크립트는 "Applies to all prompt presets" 상태입니다. 켰다면 프리셋을 최소 하나는 고르세요.
+- 프리셋에서: 프리셋을 열고 **Regex**(정규식) 섹션으로 이동하세요. **Regex scripts** 카드에는 해당 프리셋에 연결된 스크립트가 나옵니다. **Create regex**를 클릭하면 처음부터 해당 프리셋에 연결된 스크립트를 만들 수 있고, **Add existing script**(기존 스크립트 추가)를 사용하면 이미 있는 스크립트를 연결할 수 있습니다.
+
+전역 스크립트를 프리셋에 연결하면 다른 프리셋에서는 실행되지 않습니다. 같은 섹션에 프리셋의 **Scoped regex default**도 있습니다. [프리셋](../prompts/presets.md)을 참고하세요.
+
+<a id="import-and-replace-scripts"></a>
 
 ## 스크립트 가져오기와 교체하기
 
@@ -201,9 +214,9 @@ Marinara는 SillyTavern 캐릭터 카드에 함께 들어 있는 정규식 스�
 
 이 선택지는 캐릭터 하나를 가져오는 창과 **Import from SillyTavern folder**(SillyTavern 폴더에서 가져오기) 과정에 나타납니다. 패턴이 비어 있거나 안전성 검사를 통과하지 못한 스크립트는 건너뛰며, 슬래시 명령, World Info, 추론에만 실행되는 스크립트도 건너뜁니다. 가져오기 결과에 그 개수가 표시됩니다. 폴더 가져오기는 `settings.json`에 있는 SillyTavern의 전역 스크립트도 가져옵니다.
 
-SillyTavern에서 내보낸 정규식 `.json` 파일을 가져오려면 **Library → Regex scripts**를 열고 위쪽의 **Import**(가져오기)를 클릭하세요. 캐릭터의 **Advanced** 탭에서는 **Regex Scripts** 카드의 **Import regexes from JSON**(JSON에서 정규식 가져오기)으로 그 캐릭터의 스크립트를 가져올 수 있습니다. [SillyTavern에서 가져오기](../data/importing-from-sillytavern.md)를 참고하세요.
+SillyTavern에서 내보낸 정규식 `.json` 파일을 가져오려면 **Library → Regex scripts**를 열고 위쪽의 **Import**(가져오기)를 클릭하세요. 캐릭터의 **Advanced** 탭에서는 **Regex scripts** 카드의 **Import regexes from JSON**(JSON에서 정규식 가져오기)으로 그 캐릭터의 스크립트를 가져올 수 있습니다. [SillyTavern에서 가져오기](../data/importing-from-sillytavern.md)를 참고하세요.
 
-모든 설치에는 **Clean HTML (Outgoing Prompt)**라는 전역 스크립트도 있습니다. AI에 보내는 내용에서 HTML을 제거하며 화면에 표시되는 메시지는 그대로 둡니다. 카드의 HTML을 AI에 보내야 한다면 이 스크립트를 끄세요.
+모든 설치에는 **Clean HTML (Outgoing Prompt)** 라는 전역 스크립트도 있습니다. AI에 보내는 내용에서 HTML을 제거하며 화면에 표시되는 메시지는 그대로 둡니다. 카드의 HTML을 AI에 보내야 한다면 이 스크립트를 끄세요.
 
 **Export regexes to JSON**(정규식을 JSON으로 내보내기)은 모든 전역 스크립트를 파일 하나로 저장합니다. 스크립트를 선택한 상태에서 **Export**를 쓰면 선택한 스크립트만 저장합니다. 정규식 JSON 내보내기는 개별 스크립트 설정을 유지합니다. 폴더 소속과 일시 중지 설정도 유지하려면 **Export profile**(프로필 내보내기)에서 **Marinara Native**를 사용하세요. [프로필 내보내기](../data/backup-and-restore.md#export-a-profile)를 참고하세요. 정규식 JSON에서 가져온 스크립트는 최상위에 나타납니다. 가져온 다음 폴더로 옮기세요.
 
@@ -215,7 +228,7 @@ SillyTavern에서 내보낸 정규식 `.json` 파일을 가져오려면 **Librar
 4. 업데이트된 팩을 가져오세요.
 5. 팩을 폴더에 보관한다면 새 스크립트를 그 폴더로 옮기세요.
 
-삭제에 실패한 항목은 다시 시도할 수 있도록 선택된 상태로 남습니다. 선택하지 않은 스크립트는 그대로 유지됩니다. 프리셋 연결은 정규식 편집기에서 계속 설정할 수 있습니다.
+삭제에 실패한 항목은 다시 시도할 수 있도록 선택된 상태로 남습니다. 선택하지 않은 스크립트는 그대로 유지됩니다. 새 스크립트를 특정 프롬프트 프리셋에서만 실행하려면 [스크립트를 특정 프롬프트 프리셋에만 적용하기](#limit-a-script-to-prompt-presets)를 참고하세요.
 
 <a id="safety-and-performance"></a>
 
@@ -237,6 +250,13 @@ Regex pattern is unsafe: avoid nested quantifiers, ambiguous quantified alternat
 `a+`나 `(a+)` 같은 단일 반복, 또는 `.*` 하나 같은 넓은 와일드카드 하나는 괜찮습니다.
 
 안전한 패턴이라도 긴 메시지에서는 바꾸기 한 번마다 시간 제한이 있습니다. 어떤 스크립트가 한 메시지에서 너무 오래 걸리면, 앱은 그 메시지에 한해서만 해당 스크립트를 건너뜁니다. 스크립트는 켜진 채로 남아 다음 메시지에서 다시 시도합니다. 새 패턴은 먼저 **Live Test**에서 짧은 예시 텍스트로 시험하세요.
+
+<a id="older-scripts-and-messages"></a>
+
+## 이전 스크립트와 메시지
+
+- 예전에 가져온 스크립트의 **Trim from**: **Trim from**이 생기기 전에 가져온 스크립트는 **Whole result**를 사용합니다. 그런 스크립트가 너무 많은 부분을 제거한다면 다시 가져오거나 **Matched text**로 바꾸세요.
+- 예전에 보낸 메시지: 일부 이전 메시지에는 **Only Display**와 **Both** 스크립트의 결과가 이미 저장된 텍스트에 반영되어 있습니다. 그런 메시지는 스크립트가 두 번 적용되지 않도록 저장된 모습 그대로 표시됩니다.
 
 ## 관련 가이드
 

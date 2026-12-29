@@ -19,15 +19,28 @@ Marinara Engine 是一个用来和 AI 角色聊天、玩角色扮演的应用。
 
 如果还没有连接，Marinara 会先打开添加连接的窗口。
 
-Marinara 不自带在线 AI。多数人会连到在线服务。你也可以下载 **Sidecar**，这是一个在运行 Marinara 的电脑上运行、不需要 API 密钥的内置模型。它适合追踪器等轻量辅助任务，不适合聊天。见 [Sidecar 设置](../connections/local-model.md)。
+Marinara 不自带在线 AI。多数人会连到在线服务。你也可以下载 **Sidecar**，这是一个在运行 Marinara 的电脑上运行、不需要 API 密钥的内置模型。它适合追踪器之类的小型辅助任务，不适合用来聊天。见[Sidecar 设置](../connections/local-model.md)。
 
-第一次打开 Marinara 时，会开始一段简短的引导。见[首次使用的引导教程](tutorial.md)。哪一步卡住了？问问内置助手 Professor Mari：[Professor Mari，你的应用内助手](professor-mari.md)。
+第一次打开 Marinara 时，它会询问你的语言。之后会开始一段简短的引导介绍。见[首次使用的引导教程](tutorial.md)。它的最后一张卡片提供 [AI 角色扮演入门](tutorial.md#play-the-introduction-to-ai-roleplay)，帮你创建第一个角色和聊天。之后也可以在主页的 **了解引擎** 里开始。哪一步卡住了？问问内置助手 Professor Mari：[Professor Mari，你的应用内助手](professor-mari.md)。
+
+<a id="choose-your-language"></a>
+
+### 选择你的语言
+
+新安装后会先显示语言列表，每种语言都用自己的名称书写。如果列表里有你设备的语言，它已经选好了。
+
+1. 选一种语言。
+2. 点击 **Continue**(继续)。除英语外，每种语言都要下载一次，所以这一步需要联网。
+
+如果下载失败，点击 **Try again**(重试)，或者点击 **Continue in English**(用英语继续)。之后可以在 **设置 → 常规 → 语言** 里更改语言。
+
+<a id="finding-your-way-around"></a>
 
 ## 熟悉界面
 
 Marinara 有两个固定区域，无论使用什么主题，它们的位置都不变：
 
-- **顶栏。**左侧是点击后返回主页的 Marinara 标志（鼠标指向它时会亮起），以及每个已打开的聊天、角色或页面的标签页。右侧的 **+** 按钮（搜索，或 <kbd>Ctrl</kbd>+<kbd>K</kbd>，Mac 上是 <kbd>⌘</kbd>+<kbd>K</kbd>）可以查找或打开各种内容：聊天、角色、正则脚本、背景、设置、指南，或向 Professor Mari 提问。随后是松饼按钮 🥞（**AIO**，All-in-one 的缩写），用于显示聊天发送的提示词（见 [AIO](../prompts/prompt-viewer.md)）。再后面是用于查看这些指南的 **Docs**(文档)、打开聊天时显示的 **Chat settings**(聊天设置)，以及打开侧边栏资料库视图的 **Library**。侧边栏显示时，按钮会亮起（在聊天视图中也一样），再按一次即可隐藏侧边栏。想把侧边栏停靠在左侧，可以使用[外观设置](../appearance/appearance-settings.md)里的**资料库位置**；**资料库**按钮随后会移到顶栏左边的标志旁。
+- **顶栏。** 左侧是点击后返回主页的 Marinara 标志（鼠标指向它时会亮起），以及每个已打开的聊天、角色或页面的标签页。右侧的 **+** 按钮（搜索，或 <kbd>Ctrl</kbd>+<kbd>K</kbd>，Mac 上是 <kbd>⌘</kbd>+<kbd>K</kbd>）可以查找或打开各种内容：聊天、角色、正则脚本、背景、设置、指南，或者向 Professor Mari 提的问题（见[搜索](search.md)）。随后是松饼按钮 🥞（**AIO**，All-in-one 的缩写），用于显示聊天发送的提示词（见 [AIO](../prompts/prompt-viewer.md)）。再后面是用于查看这些指南的 **Docs**(文档)、打开聊天时显示的 **Chat settings**(聊天设置)，以及打开侧边栏资料库视图的 **Library**。侧边栏显示时，按钮会亮起（在聊天视图中也一样），再按一次即可隐藏侧边栏。想把侧边栏停靠在左侧，可以使用[外观设置](../appearance/appearance-settings.md)里的**资料库位置**；**资料库**按钮随后会移到顶栏左边的标志旁。
 - 右侧的**侧边栏**，顶部有 **Chats | Library**(聊天 | 资料库) 切换按钮。**Chats** 在 **Conversation**、**Roleplay** 和 **Game** 选项卡下列出聊天（见[管理聊天列表](../chats/managing-chats.md)）。**Library** 列出 **Characters**(角色)、**Personas**(用户角色)、**Lorebooks**(世界书)、**Presets**(预设)、**聊天方案**、**Regex scripts**(正则脚本)、**Connections**(连接)、**Agents**(智能体)、**Custom tools**(自定义工具) 和**资源**，后面是 **Settings**(设置) 和 **Extensions**(扩展)。选择一项，就会在中间打开对应页面。
 
 Engine 在处理当前没有显示的任务时，顶栏 **+** 左边会出现 **Working**(处理中) 标记（手机上是带数字的圆形按钮）。点击可查看正在运行的任务及其模型：
@@ -49,9 +62,11 @@ Engine 在处理当前没有显示的任务时，顶栏 **+** 左边会出现 **
 
 没有打开任何聊天时，显示的就是主页。顶部有问候语、版本号，以及 **Conversation**、**Roleplay** 和 **Game**，分别以对应模式新建一个聊天。还没设置模型时，**新建连接** 会打开 **新建连接** 窗口。**Professor**(教授) 会在自己的标签页里打开 Professor Mari，已安装的应用（比如 Story Writer）也会在这里添加按钮，**Widgets**(小组件) 则用来选择下方显示哪些卡片。
 
-**继续面板（超宽屏幕）。**屏幕宽度达到约 2560 像素时（按页面本身计算，分屏视图的两侧分别计算），小组件保持主页平时的宽度，高度随内容调整，**继续**面板紧挨着它们，两者一起在页面上居中。面板包含最近一次 Conversation 或 Roleplay 聊天的最新几个回合、向该聊天发送消息的回复框（点击**发送**或按 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>）、**打开聊天**、**在旁边打开**（在[分屏视图](tabs-and-drafts.md#split-view-two-pages-at-once)的另一侧打开聊天），以及列出其他最近聊天的**也在等你**。**隐藏面板**可以收起它，**Widgets** 旁的**显示面板**可以重新打开。低于这个宽度时，主页保持原样。
+**继续面板（超宽屏幕）。** 屏幕宽度达到约 2560 像素时（按页面本身计算，分屏视图的两侧分别计算），小组件保持主页平时的宽度，高度随内容调整，**继续**面板紧挨着它们，两者一起在页面上居中。面板包含最近一次 Conversation 或 Roleplay 聊天的最新几个回合、向该聊天发送消息的回复框（点击**发送**或按 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>）、**打开聊天**、**在旁边打开**（在[分屏视图](tabs-and-drafts.md#split-view-two-pages-at-once)的另一侧打开聊天），以及列出其他最近聊天的**也在等你**。**隐藏面板**可以收起它，**Widgets** 旁的**显示面板**可以重新打开。低于这个宽度时，主页保持原样。
 
 在经典布局中（在 **Settings → Appearance → Theme → New layout**(设置 → 外观 → 主题 → 新布局) 下关闭新布局），主页看起来像网页浏览器，有标签页、搜索栏，以及 **Discord**、**Support**(支持)、**Credits**(致谢)、**Documentation**(文档)、**Tutorial**(教程)、**FAQ**(常见问题)、**Achievements**(成就) 和 **Widgets** 书签。
+
+<a id="choose-a-chat-mode"></a>
 
 ## 选择聊天模式
 
@@ -59,7 +74,9 @@ Engine 在处理当前没有显示的任务时，顶栏 **+** 左边会出现 **
 
 - **Conversation**：普通的 AI 聊天，界面像即时通讯软件。见 [Conversation 模式：入门](../conversation/getting-started.md)。
 - **Roleplay**：和一个或多个角色一起展开的故事。应用会追踪场景，比如地点和时间。见 [Roleplay 模式：入门](../roleplay/getting-started.md)。
-- **Game**：单人游戏。AI 担任讲故事的游戏主持人（Game Master）。你会有一队同伴（队伍）、掷骰、地图和任务。见 [Game Mode：入门](../game/getting-started.md)。
+- **Game**：单人游戏。AI 担任叙述故事的游戏主持人（Game Master）。你会有一队同伴（队伍）、掷骰、地图和任务。见 [Game Mode：入门](../game/getting-started.md)。
+
+<a id="home-widgets"></a>
 
 ## 主页小组件
 
@@ -89,6 +106,8 @@ Engine 在处理当前没有显示的任务时，顶栏 **+** 左边会出现 **
 | **今日角色** | 从你的角色库里选出的一个角色，带有 **Start a chat**(开始聊天) 和 **View character**(查看角色)。 | 否 |
 | **Clock & calendar**(时钟与日历) | 今天的日期和时间。 | 否 |
 | **成就** | 你最近获得的成就和最接近完成的成就。需要开启成就设置。 | 否 |
+
+<a id="things-to-try"></a>
 
 ## 试试这些
 

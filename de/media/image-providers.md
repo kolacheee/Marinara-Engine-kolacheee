@@ -74,7 +74,7 @@ Hinweise zu den einfachen Diensten:
 - **NanoGPT**: bündelt mehrere Anbieter, nutze also seine Modellliste. Marinara sendet die von NanoGPT für jedes Modell gelisteten Größen, etwa `1.5k` mit Seitenverhältnis statt `1344x768`, und nur so viele Referenzbilder, wie das Modell annimmt. Lehnt es einen negativen Prompt ab, wird ohne ihn gezeichnet und eine Serverwarnung protokolliert.
 - **LinkAPI**: ein Gateway mit eigenem Key, das du wie die anderen über den Tab **Bild** einrichtest. Verwende eine Modell-ID aus der Liste von LinkAPI.
 - **Pollinations**: der schnellste Weg, die Bildgenerierung auszuprobieren. Ein Konto ist nicht nötig.
-- **Stable Horde**: ein Netzwerk aus freiwillig geteilter Rechenleistung. Ein kostenloser Key bringt dich in der Warteschlange weiter nach vorn.
+- **Stable Horde**: ein Netzwerk aus freiwillig geteilter Rechenleistung. Ein kostenloser API-Key gibt deinen Anfragen eine höhere Priorität in der Warteschlange.
 - **SD Web UI** und **Draw Things**: Starte die Software mit eingeschalteter Programmierschnittstelle. Marinara behandelt Draw Things wie einen AUTOMATIC1111-Server (die App läuft unter macOS oder iOS).
 - **Block Entropy**: Marinara hat dafür keine eigene Behandlung und schickt deshalb OpenAI-kompatible Anfragen. Ob das zusammenpasst, ist nicht bestätigt. Teste den Dienst mit **Test image**, bevor du dich darauf verlässt.
 
@@ -84,9 +84,9 @@ Bei Verbindungen für **OpenAI (DALL-E)**, **xAI / Grok Imagine**, **Together AI
 
 ### GPT Image 2.6
 
-GPT Image 2.6 läuft über eine Verbindung für **OpenAI (DALL-E)**. **GPT Image 2.6 Flare** ist das schnellere Modell. **GPT Image 2.6 Sunburst** liefert höhere Qualität und bleibt über Bearbeitungen hinweg stabiler. Beide unterstützen dieselben Größen und transparenten Hintergründe wie GPT Image 2.5, und **Image quality** (Bildqualität) reicht bis **Max**.
+GPT Image 2.6 läuft über eine Verbindung für **OpenAI (DALL-E)**. **GPT Image 2.6 Flare** ist das schnellere Modell. **GPT Image 2.6 Sunburst** liefert höhere Qualität und liefert über mehrere Bearbeitungen hinweg einheitlichere Ergebnisse. Beide unterstützen dieselben Größen und transparenten Hintergründe wie GPT Image 2.5, und **Image quality** (Bildqualität) reicht bis **Max**.
 
-Das Modell plant jedes Bild, bevor es zeichnet. Soll es weniger planen, füge `{"complexity": "low"}` oder `{"complexity": "medium"}` zu den **Custom Parameters** (eigene Parameter) des Bildmodells hinzu. Der Standard ist `high`. Eine höhere Komplexität kann länger dauern und bei einer Bearbeitung mehr verändern, als du verlangt hast.
+Das Modell plant jedes Bild, bevor es zeichnet. Soll es weniger planen, füge `{"complexity": "low"}` oder `{"complexity": "medium"}` zu den **Custom parameters** (eigene Parameter) des Bildmodells hinzu. Der Standard ist `high`. Eine höhere Komplexität kann länger dauern und bei einer Bearbeitung mehr verändern, als du verlangt hast.
 
 GPT Image 2.6 kann auch ein kurzes GIF in Endlosschleife erzeugen. Marinara fordert eines nur dort an, wo eine Funktion oder ein heruntergeladener Agent GIFs anbietet:
 
@@ -100,7 +100,7 @@ GPT Image 2.6 kann auch ein kurzes GIF in Endlosschleife erzeugen. Marinara ford
 | Gesendete Bilder | Keine. Ein GIF entsteht allein aus dem Prompt |
 | Transparenter Hintergrund | Nein |
 
-OpenAI erlaubt mehr Frames, veröffentlicht aber nicht, wie viele Pixel ein GIF haben darf. Deshalb bleibt Marinara bei 12 kleinen Frames. **OpenAI (ChatGPT)**, **OpenRouter Images**, **NanoGPT**, ToAPIs und andere Dienste können keine GIFs erzeugen. Marinara lehnt solche Anfragen ab, bevor es irgendetwas sendet, du zahlst also nichts. Bei einer Verbindung vom Typ **OpenAI-compatible** (OpenAI-kompatibel) versucht Marinara es wie bei OpenAI.
+OpenAI erlaubt mehr Frames, veröffentlicht aber nicht, wie viele Pixel ein GIF haben darf. Deshalb bleibt Marinara bei 12 kleinen Frames. **OpenAI (ChatGPT)**, **OpenRouter Images**, **NanoGPT** und andere Dienste können keine GIFs erzeugen. Marinara lehnt solche Anfragen ab, bevor es irgendetwas sendet, du zahlst also nichts. Marinara schickt GIF-Anfragen an eine Verbindung vom Typ **OpenAI-compatible** genauso wie an OpenAI.
 
 Ein gescheitertes GIF wird nie durch ein Standbild ersetzt. Antwortet der Dienst mit einem Standbild, schlägt die Anfrage fehl. Das Modell, das bei der Aufgabe **Images** unter **If it fails** (falls es fehlschlägt) eingetragen ist, wird nur versucht, wenn es GIFs erzeugen kann.
 
@@ -117,11 +117,11 @@ Dieser Dienst nutzt statt eines API-Keys deinen ChatGPT-Tarif. Für Bilder brauc
 
 ### Arli AI
 
-Der Dienst führt gehostete Stable-Diffusion-Modelle aus. Ein Modell ist Pflicht, tipp also den Namen des gewünschten Bildmodells von Arli AI ein. Er nutzt dieselben Felder unter **Local Image Defaults** (Standardwerte für lokale Bilder) wie SD Web UI, siehe [Local Image Defaults](#local-image-defaults-per-connection). Das erste Referenzbild dient als Ausgangsbild. Dieser Dienst ist nur für Bilder gedacht. Für Chat-Modelle von Arli AI siehe [Unterstützte KI-Anbieter](../connections/providers-reference.md#arli-ai).
+Der Dienst führt gehostete Stable-Diffusion-Modelle aus. Ein Modell ist Pflicht, tipp also den Namen des gewünschten Bildmodells von Arli AI ein. Er nutzt dieselben Felder unter **Local image defaults** (Standardwerte für lokale Bilder) wie SD Web UI, siehe [Local Image Defaults](#local-image-defaults-per-connection). Das erste Referenzbild dient als Ausgangsbild. Dieser Dienst ist nur für Bilder gedacht. Für Chat-Modelle von Arli AI siehe [Unterstützte KI-Anbieter](../connections/providers-reference.md#arli-ai).
 
 ### NovelAI
 
-NovelAI konzentriert sich auf Anime-Bilder. Für V4, V4.5 und V5 sendet Marinara native Charakter-Prompts für Storyboards, Illustrator-Szenen und Professor Maris Bilder: einen pro sichtbarem Charakter, auch bei nur einem. Ein Prompt enthält nur dann eine Position, wenn die Szene eine klare räumliche Anordnung hat; sonst platziert NovelAI die Charaktere selbst. Präzise Referenzbilder funktionieren mit V4.5 und V5.
+NovelAI hat seinen Schwerpunkt auf Artwork im Anime-Stil. Bei V4-, V4.5- und V5-Modellen sendet Marinara für Storyboards, Illustrator-Szenen und Bilder von Professor Mari native Prompts für die einzelnen Charaktere, einen für jeden sichtbaren Charakter, auch wenn nur einer sichtbar ist. Ein Charakter-Prompt enthält nur dann eine Position, wenn die Szene ein klares Layout hat; sonst platziert NovelAI die Charaktere selbst. Präzise Referenzbilder funktionieren auf V4.5- und V5-Modellen.
 
 ### Venice.ai
 
@@ -139,7 +139,7 @@ Marinara lädt den aktuellen Katalog von Atlas Cloud für Text-to-Image und Imag
 
 Erstelle bei [fal.ai](https://fal.ai/dashboard/keys) einen API-Key. Die Startliste enthält `fal-ai/flux/schnell` und `fal-ai/flux/dev`. Du kannst die ID eines anderen Text-to-Image-Endpunkts mit kompatibler Ein- und Ausgabe eintippen. **Test provider** prüft nur die Einrichtung. **Test image** sendet eine echte Anfrage und verbraucht fal.ai-Guthaben.
 
-Marinara sendet den Prompt und die Maße und lädt das erste zurückgegebene Bild herunter. Negative Prompts werden als Text angehängt. Nutze **Custom Parameters** für Modelloptionen wie `seed`, `num_inference_steps` oder `image_size`. Der Dienst nutzt synchrone Text-to-Image-Anfragen, sendet keine Referenzbilder und setzt unterbrochene Aufträge nicht fort. Siehe die [API-Referenz](https://fal.ai/models/fal-ai/flux/schnell/api) des Modells.
+Marinara sendet den Prompt und die Maße und lädt das erste zurückgegebene Bild herunter. Negative Prompts werden als Text angehängt. Nutze **Custom parameters** für Modelloptionen wie `seed`, `num_inference_steps` oder `image_size`. Der Dienst nutzt synchrone Text-to-Image-Anfragen, sendet keine Referenzbilder und setzt unterbrochene Aufträge nicht fort. Siehe die [API-Referenz](https://fal.ai/models/fal-ai/flux/schnell/api) des Modells.
 
 ### SpicyAPI
 
@@ -147,15 +147,15 @@ Erstelle in der [SpicyAPI-Konsole](https://spicyapi.ai/console/keys) einen Key u
 
 Wähle den Dienst **SpicyAPI**. Nutze weder **OpenAI (DALL-E)** noch eine OpenAI-kompatible Verbindung mit einer SpicyAPI-Adresse. Die Adresse im OpenAI-Stil von SpicyAPI verarbeitet nur Text.
 
-Jedes Modell hat eigene Einstellungen. Marinara fragt bei SpicyAPI nach, welche das Modell akzeptiert, und sendet nur diese, in der nächstliegenden Form, die das Modell anbietet (Seitenverhältnis, Breite und Höhe oder eine feste Größe). Hat ein Modell kein Feld für einen negativen Prompt, wird der negative Prompt ans Ende des Prompts angehängt. Nutze **Custom Parameters** für weitere Optionen wie `seed`, `resolution` oder `loras`.
+Jedes Modell hat eigene Einstellungen. Marinara fragt bei SpicyAPI nach, welche das Modell akzeptiert, und sendet nur diese, in der nächstliegenden Form, die das Modell anbietet (Seitenverhältnis, Breite und Höhe oder eine feste Größe). Hat ein Modell kein Feld für einen negativen Prompt, wird der negative Prompt ans Ende des Prompts angehängt. Nutze **Custom parameters** für weitere Optionen wie `seed`, `resolution` oder `loras`.
 
 Jedes Bild ist ein Auftrag. Marinara wartet, fragt nach etwa einer Minute erneut nach und lädt dann das Ergebnis herunter. Bricht die Verbindung ab, nimmt Marinara denselben Auftrag wieder auf, statt für einen neuen zu bezahlen. Edit-Modelle (IDs, die auf `/edit` enden) erhalten deine Referenzbilder. SpicyAPI nimmt bis zu 1 MB pro Bild und 2 MB pro Anfrage an, deshalb verkleinert Marinara größere Bilder und lässt überzählige weg, die nicht hineinpassen.
 
 ### SwarmUI
 
-SwarmUI kann ComfyUI-Arbeit über seine eigene Warteschlange verteilen. Ein lokaler Server ohne Benutzerkonten braucht keinen Key. Verlangt dein Server ein Konto, füge ein Swarm Auth Token in **API key** ein. Die Modellliste zeigt die Modelle auf deinem SwarmUI-Server.
+SwarmUI kann ComfyUI-Arbeit über seine eigene Warteschlange verteilen. Ein lokaler Server ohne Benutzerkonten braucht keinen Key. Verlangt dein Server ein Konto, füge ein Swarm Auth Token in **API-Key** ein. Die Modellliste zeigt die Modelle auf deinem SwarmUI-Server.
 
-Das Feld **ComfyUI workflow (optional)** kann leer bleiben. Lass es leer, um die eigenen Bildeinstellungen von SwarmUI zu nutzen, oder füge einen Workflow ein (siehe unten). Schalte **Save images in SwarmUI** (Bilder in SwarmUI speichern) unter **Local Image Defaults** ein, um jedes Bild zusätzlich im Ausgabeordner von SwarmUI abzulegen. Marinara behält in jedem Fall eine eigene Kopie.
+Das Feld **ComfyUI workflow (optional)** kann leer bleiben. Lass es leer, um die eigenen Bildeinstellungen von SwarmUI zu nutzen, oder füge einen Workflow ein (siehe unten). Schalte **Save images in SwarmUI** (Bilder in SwarmUI speichern) unter **Local image defaults** ein, um jedes Bild zusätzlich im Ausgabeordner von SwarmUI abzulegen. Marinara behält in jedem Fall eine eigene Kopie.
 
 ### Lokale Dienste im eigenen Netzwerk
 
@@ -179,7 +179,7 @@ Grundlage ist das angezeigte Bild. Ein Wechsel zu einem Dienst ohne Maskenunters
 
 ## ComfyUI-Workflow-JSON und RunPod
 
-Bei **ComfyUI**, **SwarmUI** und **RunPod Serverless (ComfyUI)** erscheint ein Feld **ComfyUI workflow (optional)** oder **(required)**. Füge dort ein Workflow-JSON ein, das du in ComfyUI über **Save (API Format)**, **Export (API)** oder **Export to API** exportiert hast, je nach ComfyUI-Version. Bei ComfyUI und SwarmUI ist es optional, bei RunPod Pflicht. RunPod braucht dein RunPod-API-Token als API-Key, eine **RunPod endpoint ID** und den Workflow.
+Bei **ComfyUI**, **SwarmUI** und **RunPod Serverless (ComfyUI)** erscheint ein Feld **ComfyUI workflow (optional)** oder **(required)**. Füge dort ein Workflow-JSON ein, das du in ComfyUI über **Save (API format)**, **Export (API)** oder **Export to API** exportiert hast, je nach ComfyUI-Version. Für ComfyUI und SwarmUI ist er optional, für RunPod erforderlich. RunPod braucht dein RunPod-API-Token als API-Key, eine **RunPod-Endpoint-ID** und den Workflow.
 
 Setze diese Textmarker an die Stellen im Workflow, an denen Marinara einen Wert einfüllen soll:
 
@@ -193,11 +193,13 @@ Am wichtigsten ist `%prompt%`. Fehlt er, warnt dich der Editor. Bei ComfyUI nutz
 
 Die vollständigen Exportschritte, Beispiele, die Regeln für Anführungszeichen, Referenzbilder, charakterspezifische Workflows, den Netzwerkzugriff und die Fehlerbehebung findest du unter [ComfyUI-Workflow einrichten](comfyui.md).
 
+<a id="local-image-defaults-per-connection"></a>
+
 ## Local Image Defaults pro Verbindung
 
 Bei **SD Web UI (AUTOMATIC1111 / Forge)**, **ComfyUI**, **NovelAI**, **Draw Things**, **Arli AI**, **SwarmUI** und **RunPod Serverless (ComfyUI)** erscheint an einem Bildmodell das Panel **Local image defaults**. Draw Things und Arli AI zeigen die Felder von SD Web UI. SwarmUI und RunPod zeigen die Felder von ComfyUI. Diese Werte gelten nur, wenn dieses Modell ein Bild erzeugt. **Reset** (Zurücksetzen) stellt die eingebauten Werte wieder her.
 
-Jeder Dienst hat ein Feld **Seed**. Mit -1 bleibt jedes Bild zufällig. Jede andere Zahl nutzt jedes Mal genau diesen Seed. Die übrigen Felder hängen vom Dienst ab.
+Jeder Dienst hat ein Feld **Seed**. Mit -1 bekommt jedes Bild einen zufälligen Seed. Jede andere Zahl wird jedes Mal als Seed verwendet. Die übrigen Felder hängen vom Dienst ab.
 
 | Dienst | Feld | Standard |
 | --- | --- | --- |
@@ -217,9 +219,11 @@ Jeder Dienst hat ein Feld **Seed**. Mit -1 bleibt jedes Bild zufällig. Jede and
 
 Jeder Dienst hat außerdem die Felder **Prompt prefix** und **Negative prefix**. Text darin wird jedem Prompt dieses Modells vorangestellt. AUTOMATIC1111 / Forge und ComfyUI haben ein Feld **Clip skip**. AUTOMATIC1111 / Forge ergänzt den Schalter **Restore faces**. ComfyUI ergänzt einen Schalter, der einen 1x1-Platzhalter hochlädt, wenn kein Referenzbild mitkommt. Er spielt nur bei eigenen Workflows mit Referenz-Platzhaltern eine Rolle. NovelAI ergänzt **Guidance rescale** und **UC preset**.
 
-NovelAIs **Schritte** und **Prompt-Guidance** sind anfangs leer: **Automatisch** sendet den im leeren Feld gezeigten Modellstandard. V5 nutzt 23 Schritte und Guidance 7, V4.5 Guidance 5, V4 Guidance 5.5. Gib eigene Zahlen ein oder leere das Feld für Automatik. Ältere Verbindungen mit den früheren eingebauten Werten 28 Schritte oder Guidance 6 verwenden jetzt Automatik.
+Bei NovelAI sind **Steps** und **Prompt guidance** standardmäßig leer. Das bedeutet **Automatic** (automatisch): Marinara sendet den Standardwert, den NovelAI selbst für das Modell vorsieht, und zeigt ihn im leeren Feld an. Das sind 23 Schritte und eine Guidance von 7 bei V5, 5 bei V4.5 und 5,5 bei V4. Gib eine Zahl ein, um deinen eigenen Wert zu nutzen. Leere das Feld, um zum automatischen Wert zurückzukehren.
 
 NovelAI hat außerdem die Einstellung **Background dataset for backgrounds**, die standardmäßig aus ist. Wenn du sie einschaltest, wird bei V4.5- und V5-Modellen für Hintergrundbilder (Hintergründe in Charakter- und Persona-Galerien, Szenenhintergründe für Chats und Illustrator, Ortsbilder in der Chat-Galerie und Game-Hintergründe) der NovelAI-Tag `background dataset` vorangestellt. NovelAIs Hintergrunddatensatz liefert eher fotografische Bilder. Lass die Einstellung deshalb aus, wenn deine Hintergründe zu einem Chat im Anime-Stil passen sollen.
+
+<a id="transparent-backgrounds"></a>
 
 ## Transparente Hintergründe
 
@@ -229,7 +233,7 @@ Sprites sowie Sticker- und Emoji-Bögen sehen mit einem transparenten Hintergrun
 - **Supported** (Unterstützt): Das Modell oder der Workflow liefert Bilder mit einem wirklich transparenten Hintergrund, etwa ein ComfyUI-Workflow, der den Hintergrund vor dem Speichern entfernt.
 - **Not supported** (Nicht unterstützt): Es wird immer die einfarbige Fläche verwendet, die Marinara entfernt, selbst wenn das Modell mehr könnte.
 
-Wenn das Modell transparente Bilder erzeugt, wird für Sprites und Bögen ein transparenter Hintergrund angefordert und das Ergebnis genau wie gezeichnet beibehalten. Andernfalls wird das Modell um einen einfarbigen grünen, magentafarbenen oder cyanfarbenen Hintergrund gebeten, den Marinara entfernt. Unabhängig von der Einstellung wird ein Bild, das bereits transparent zurückkommt, nie erneut bereinigt. Liefert ein Modell mit Transparenzunterstützung ein Bild mit undurchsichtigem Hintergrund, bleibt es unverändert und wird bei der Sprite-Prüfung markiert. Dort entfernt **Apply cleanup** (Bereinigung anwenden) den Hintergrund.
+Wenn das Modell transparente Bilder erzeugt, wird für Sprites und Bögen ein transparenter Hintergrund angefordert und das Ergebnis genau wie gezeichnet beibehalten. Andernfalls wird das Modell um einen einfarbigen grünen, magentafarbenen oder cyanfarbenen Hintergrund gebeten, den Marinara entfernt. Unabhängig von der Einstellung wird ein Bild, das bereits transparent zurückkommt, nie erneut bereinigt. Liefert ein Modell mit Transparenzunterstützung ein Bild mit undurchsichtigem Hintergrund, bleibt es unverändert und wird bei der Sprite-Prüfung markiert. Dort entfernt **Apply Cleanup** (Bereinigung anwenden) den Hintergrund.
 
 NovelAI erhält dafür seine eigenen Tags, `transparent background, alpha transparency`, ohne die Ersatzanweisung für einen einfarbigen Hintergrund. Ein Modell, das Tags verwendet, würde diese als etwas verstehen, das es zeichnen soll.
 
@@ -254,19 +258,19 @@ Ein Referenzbild ist ein vorhandenes Bild, das du zusammen mit dem Prompt schick
 | Venice.ai, Z.AI | Bei Text-to-Image nicht unterstützt |
 | Together AI, Pollinations, Stable Horde, fal.ai | Nicht unterstützt |
 
-Präzise Referenzen von NovelAI funktionieren mit V4.5- und V5-Modellen wie `nai-diffusion-4-5-full` oder `nai-diffusion-5-full`. Bei einem älteren Modell rendert Marinara ohne Referenzen und protokolliert eine Warnung auf dem Server. V5 hat keine Stiltreue und ignoriert deshalb **Stiltreue (nur V4.5)**. Jede Referenz kostet bei jedem Bild den von NovelAI festgelegten Preis von 5 Anlas pro Referenzbild.
+Präzise Referenzbilder funktionieren bei NovelAI auf V4.5- und V5-Modellen wie `nai-diffusion-4-5-full` oder `nai-diffusion-5-full`. Auf einem älteren Modell erzeugt Marinara das Bild ohne die Referenzen und schreibt eine Warnung ins Server-Log. V5 kennt keine Stiltreue und ignoriert deshalb **Stiltreue (nur V4.5)**. NovelAI berechnet bei jedem erzeugten Bild 5 Anlas pro Referenzbild.
 
-Um diese Kosten zu begrenzen, setze **Referenzbilder pro Bild** in den NovelAI-Einstellungen der Verbindung. Ein leeres Feld bedeutet keine Grenze. Die Stilreferenz zählt mit. Hat ein Chat-Bild (Illustrator, Selfies, erneut generierte Bilder) mehr Referenzen als erlaubt, lässt Marinara zuerst Lorebook-Bilder weg, dann den Maps-Ort, dann Outfit-Bilder; die eigenen Bilder der Charaktere bleiben am längsten erhalten. Andere Funktionen, die an diese Verbindung senden, etwa Game Mode und Agentenpakete, behalten ihre ersten Bilder. Bei einer Grenze von 0 werden gar keine Referenzen gesendet.
+Um diese Kosten zu begrenzen, stell in den NovelAI-Einstellungen der Verbindung **Referenzbilder pro Bild** ein. Bleibt das Feld leer, gibt es kein Limit. Die Stilreferenz zählt mit. Hat ein Chatbild (Illustrator, Selfies, Regenerate) mehr Referenzen als das Limit erlaubt, lässt Marinara zuerst Lorebook-Bilder weg, dann den Maps-Ort, dann Outfit-Bilder. Die eigenen Bilder der Charaktere bleiben am längsten erhalten. Bei anderen Funktionen, die diese Verbindung nutzen, etwa Game Mode und Agentenpaketen, behält Marinara die ersten Bilder in der Liste und lässt den Rest weg. Ein Limit von 0 sendet gar keine Referenzen.
 
-Bei V5 teilen Chat-Bilder (Illustrator, Selfies, erneut generierte Bilder) NovelAI mit, wozu jede Referenz dient. Ein Avatar, Character Sheet oder Verwandlungsbild zeigt, wer der Charakter ist. Es wird deshalb mit ausgeschaltetem **Prefer same outfit** gesendet, und die Kleidung aus dem Prompt hat Vorrang. Beim Bild eines getragenen Outfits ist die Option eingeschaltet, damit das Outfit erhalten bleibt. Ein in der Garderobe als **Nur das Outfit** markiertes Bild geht als Outfit-Referenz an NovelAI, die die Kleidung übernimmt, nicht das Gesicht. Das funktioniert am besten, wenn der Prompt die Kleidung nennt, auch nur mit ein oder zwei Wörtern: Ohne Kleidung im Prompt übernimmt NovelAI weiterhin das Outfit aus den Referenzen. Orts- und Lorebook-Bilder werden wie bisher gesendet.
+Bei V5 sagen Chatbilder (Illustrator, Selfies, Regenerate) NovelAI, wozu jede Referenz dient. Ein Avatar, Character Sheet oder Verwandlungsbild zeigt, wer der Charakter ist. Es wird deshalb mit ausgeschaltetem **Prefer same outfit** (gleiches Outfit bevorzugen) gesendet, und die Kleidung im Prompt hat Vorrang. Ein Bild eines getragenen Outfits wird mit eingeschalteter Option gesendet, damit das Outfit erhalten bleibt. Ein in der Garderobe mit **Nur das Outfit** markiertes Bild geht als Outfit-Referenz an NovelAI, die die Kleidung übernimmt und nicht das Gesicht. Das funktioniert am besten, wenn der Prompt die Kleidung nennt, auch nur mit ein oder zwei Wörtern: Ohne Kleidung im Prompt kopiert NovelAI das Outfit weiterhin aus den Referenzen. Orts- und Lorebook-Bilder behalten ihre üblichen Einstellungen.
 
-**Charakterreferenzen ohne ihren Zeichenstil** sendet diese Bilder als Character-Referenz an NovelAI statt als Character & Style. So vermitteln die Bilder, wer der Charakter ist und was er trägt, während die Stil-Tags deines Prompts den Look festlegen. Sie gilt auch für Avatarbilder, die beim Generieren eines Outfits in der Garderobe eines Charakters gesendet werden, und für Charaktere, die Agentenpakete wie Otome Hearth zeichnen. Die Option ist standardmäßig aus und gilt nur für V5.
+**Charakterreferenzen ohne ihren Zeichenstil** sendet diese Bilder als NovelAIs Character-Referenz statt als Character & Style. Die Bilder vermitteln also, wer der Charakter ist und was er trägt, während die Stil-Tags deines Prompts den Kunststil bestimmen. Das betrifft auch die Avatar-Bilder, die gesendet werden, wenn du in der Garderobe eines Charakters ein Outfit generierst, und die Charaktere, die von Agentenpaketen wie Otome Hearth gezeichnet werden. Die Option ist standardmäßig aus und gilt nur für V5.
 
 ## Anfragen zur Mediengenerierung in die Warteschlange stellen
 
 Der Schalter **Queue media generation requests** (Anfragen zur Mediengenerierung in die Warteschlange stellen) sitzt unter **Einstellungen → Medien → Generierungsstandards**. Standardmäßig ist er an.
 
-Ist er an, schickt Marinara Bildaufträge an jede Bildverbindung einzeln nacheinander und Videoaufträge an jede Videoverbindung ebenso, jeweils in einer eigenen Warteschlange. Ein Bild und ein Video für dieselbe Verbindung können gleichzeitig laufen. Das gilt für jede Funktion, die sie anfordert: den Illustrator, Tracker, Befehle, die Gallery, Game-Assets und heruntergeladene Agenten wie Slurp. Zwei Modelle mit derselben Adresse und demselben API-Key teilen sich eine Warteschlange. Verschiedene Verbindungen laufen weiterhin gleichzeitig. Bei NovelAI kommt außerdem eine kurze Pause zwischen den Aufträgen hinzu. Antwortet NovelAI, dass es ausgelastet ist, wartet Marinara und versucht es noch zweimal.
+Ist er an, schickt Marinara Bildaufträge an jede Bildverbindung einzeln nacheinander und Videoaufträge an jede Videoverbindung ebenso, jeweils in einer eigenen Warteschlange. Ein Bild und ein Video für dieselbe Verbindung können gleichzeitig laufen. Die Warteschlangen gelten für jede Funktion, die Bilder oder Videos anfordert: den Illustrator, Tracker, Befehle, die Gallery, Game-Assets und heruntergeladene Agenten wie Slurp. Zwei Modelle mit derselben Adresse und demselben API-Key teilen sich eine Warteschlange. Verschiedene Verbindungen laufen weiterhin gleichzeitig. NovelAI bekommt außerdem eine kurze Pause zwischen den Aufträgen, und wenn es meldet, dass es ausgelastet ist, wartet Marinara und versucht es noch zweimal.
 
 Lass ihn an bei Diensten, die zwei gleichzeitige Anfragen ablehnen. Schalte ihn nur aus, wenn dein Dienst viele Anfragen gleichzeitig verkraftet und es schneller gehen soll.
 

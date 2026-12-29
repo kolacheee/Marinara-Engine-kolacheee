@@ -1,6 +1,6 @@
 # Anleitung für iOS / iPadOS (PWA)
 
-Nutze Marinara Engine auf einem iPhone oder iPad. Apple lässt den Marinara-Server auf diesen Geräten nicht laufen, deshalb öffnest du in Safari einen Server, der auf einem anderen Gerät läuft. Danach kannst du ihn als PWA auf deinem Home-Bildschirm ablegen. Eine PWA (Progressive Web App) ist eine Website, die sich wie eine App in einem eigenen Fenster öffnet.
+Nutze Marinara Engine auf einem iPhone oder iPad. Marinara kann auf diesen Geräten noch nicht laufen, deshalb öffnest du in Safari ein Marinara, das auf einem anderen Gerät läuft. Danach kannst du ihn als PWA auf deinem Home-Bildschirm ablegen. Eine PWA (Progressive Web App) ist eine Website, die sich wie eine App in einem eigenen Fenster öffnet.
 
 ## Jemand hat dir die Adresse geschickt
 
@@ -16,42 +16,36 @@ Das war’s. Der Rest dieser Anleitung erklärt, wie du den Server selbst einric
 
 1. Installiere und starte Marinara auf einem Rechner, einem Heimserver oder einem Android-Handy (siehe die Liste unten). Lass es laufen.
 2. Richte auf diesem Rechner eine Anmeldung ein. Siehe [Fernzugriff](../REMOTE_ACCESS.md#option-1-login-recommended).
-3. Ermittle die IP-Adresse des Rechners (siehe unten).
-4. Öffne auf deinem iPhone oder iPad **Safari** und ruf `http://` auf, gefolgt von dieser IP-Adresse und `:7860`.
+3. Geh in Marinara auf diesem Computer zu **Einstellungen → Erweitert → Zugriff**. Unter **Auf Handy oder Tablet öffnen** siehst du die Adresse und einen QR-Code dazu. Zeigt es keine Adresse an, siehe unten [Die Adresse selbst herausfinden](#find-the-address-yourself).
+4. Scann auf deinem iPhone oder iPad den QR-Code mit der Kamera, oder öffne **Safari** und geh zu der Adresse.
 
 Nimm auf deinem iPhone oder iPad nicht `127.0.0.1`. Diese Adresse bezeichnet das iPhone selbst.
 
 ## Wo der Server läuft
 
-Der Server kann auf einem dieser Geräte laufen:
+Lass Marinara auf einem dieser Geräte laufen:
 
-- Ein Windows-PC: [Installationsanleitung für Windows](windows.md).
-- Ein Mac oder Linux-Rechner: [Installationsanleitung für macOS und Linux](macos-linux.md).
-- Ein Android-Handy mit Termux: [Installationsanleitung für Android (Termux)](android-termux.md).
-- Ein Docker- oder Podman-Container: [Im Container betreiben](containers.md).
+- Ein Windows-, macOS- oder Linux-Rechner mit der [Desktop-App](desktop-app.md). Folge dann [Andere Geräte verbinden lassen](desktop-app.md#let-other-devices-connect).
+- Ein Heimserver oder Rechner mit [Docker oder Podman](containers.md).
+- Eine frühere Installation: [Windows](windows.md), [macOS oder Linux](macos-linux.md) oder [Termux auf Android](android-termux.md).
 
-## Verbindung aus Safari herstellen
+Die [Android-App](android-app.md) kann andere Geräte nicht bedienen.
 
-Bevor du anfängst: Der Server muss laufen und dein Gerät hereinlassen, meist über eine Anmeldung. Siehe [Fernzugriff](../REMOTE_ACCESS.md).
+<a id="quick-path"></a>
+<a id="connect-from-safari"></a>
+<a id="find-the-address-yourself"></a>
 
-1. Bring das Server-Gerät und dein iPhone oder iPad ins selbe Netzwerk, etwa dein WLAN zu Hause. Um dich von anderswo zu verbinden, nutz Tailscale, ein kostenloses Werkzeug, das deine Geräte über das Internet in einem privaten Netzwerk verbindet.
-2. Ermittle die IP-Adresse des Server-Geräts. Führ auf dem Server-Rechner einen Befehl in einem Terminal aus (einem Fenster, in das du Befehle eintippst) und lies die Adresse ab. Sie sieht etwa so aus: `192.168.1.42`.
+## Marinara in Safari öffnen
 
-   - Windows (Eingabeaufforderung): `ipconfig`. Lies die **IPv4 Address** (IPv4-Adresse) ab.
-   - Linux: `hostname -I`.
-   - macOS: `ipconfig getifaddr en0`.
+1. Folge auf dem Server-Gerät [Zugriff vom Handy oder Tablet](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet): Richte eine Anmeldung ein und such die Adresse unter **Einstellungen → Erweitert → Zugriff**. Wird dort keine Adresse angezeigt, siehe [Die Adresse selbst finden](../REMOTE_ACCESS.md#find-the-address-yourself).
+2. Scanne den QR-Code auf deinem iPhone oder iPad mit der Kamera oder öffne **Safari** und ruf die Adresse auf, zum Beispiel `http://192.168.1.42:7860`.
+3. Melde dich mit Benutzername und Passwort des Servers an. Siehst du stattdessen eine Einrichtungsseite, gib den einmaligen Einrichtungscode aus dem Log des Servers ein und wähl einen Benutzernamen und ein Passwort.
 
-3. Öffne **Safari** und ruf diese Adresse auf. Ersetze `<host-ip>` durch diese IP-Adresse. Der Standard-Port ist `7860`.
+Der Startbildschirm von Marinara erscheint. Nimm auf deinem iPhone oder iPad nicht `127.0.0.1`. Diese Adresse bezeichnet das iPhone selbst. Um dich aus einem anderen Netzwerk zu verbinden, nutz [Tailscale](../REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale).
 
-```text
-http://<host-ip>:7860
-```
+Wenn es nicht funktioniert hat: Prüf, ob der Server noch läuft und ob beide Geräte im selben Netzwerk oder in Tailscale sind. Prüf die IP-Adresse und den Port. Siehe [Fehlerbehebung in Marinara Engine](../TROUBLESHOOTING.md#app-not-loading-on-mobile--another-device).
 
-4. Der Startbildschirm von Marinara erscheint.
-
-Siehst du eine Anmeldeseite, melde dich mit Benutzername und Passwort des Servers an. Siehst du eine Einrichtungsseite, gib den einmaligen Einrichtungscode aus dem Log des Servers ein und wähl einen Benutzernamen und ein Passwort. Siehe [Fernzugriff](../REMOTE_ACCESS.md).
-
-Wenn es nicht funktioniert hat: Prüf, ob der Server noch läuft und ob beide Geräte im selben Netzwerk oder in Tailscale sind. Prüf die IP-Adresse und den Port. Siehe [Fehlerbehebung in Marinara Engine](../TROUBLESHOOTING.md).
+<a id="add-to-home-screen"></a>
 
 ## Zum Home-Bildschirm hinzufügen
 
@@ -62,6 +56,8 @@ Wenn es nicht funktioniert hat: Prüf, ob der Server noch läuft und ob beide Ge
 
 Auf deinem Home-Bildschirm erscheint ein Marinara-Symbol. Tipp darauf, um Marinara in einem eigenen Fenster zu öffnen, ohne Safari-Adressleiste.
 
+<a id="what-the-home-screen-app-keeps"></a>
+
 ### Was die App auf dem Home-Bildschirm behält
 
 Die App auf dem Home-Bildschirm hat ihren eigenen Browserspeicher, getrennt von Safari. Deine Chats, Charaktere und die meisten Einstellungen liegen auf dem Server und sind daher alle vorhanden. Was Marinara pro Browser speichert, beginnt in der App von vorn: der Fortschritt unter **Zum Ausprobieren**, die Anordnung der Home-Widgets und die bereits gesehenen Tipps zu den Chat-Modi.
@@ -71,6 +67,8 @@ Die App auf dem Home-Bildschirm hat ihren eigenen Browserspeicher, getrennt von 
 Eine PWA funktioniert am besten über HTTPS, eine sichere Verbindung, die mit `https://` beginnt. Eine einfache `http://`-Adresse funktioniert in Safari. Manche iOS- und iPadOS-Versionen schränken eine Home-Bildschirm-App auf einer einfachen `http://`-Adresse aber ein. Passiert das, stell Marinara über HTTPS bereit oder behalte es als Safari-Lesezeichen.
 
 Tailscale allein macht aus einer Adresse noch kein HTTPS. Nutze eine Tailscale-Konfiguration, die HTTPS bereitstellt, oder bitte den Server-Betreiber, Marinara hinter HTTPS zu legen. Siehe [Fernzugriff](../REMOTE_ACCESS.md#serving-over-https).
+
+<a id="clearing-and-reinstalling-the-pwa"></a>
 
 ## Die PWA löschen und neu installieren
 
@@ -95,7 +93,7 @@ Manchmal behält Safari eine ältere Version der App, oder die gespeicherte App 
 - Gibt es noch keine Anmeldung, gib auf der Einrichtungsseite den einmaligen Einrichtungscode aus dem Server-Log ein.
 - Gibt der Server keinen Code aus, richte die Anmeldung auf dem Server-Gerät unter **Settings → Advanced → Access** ein.
 - Ein **403** kann bedeuten, dass dein iPhone nicht in `IP_ALLOWLIST` steht. Diese Liste ändert der Server-Betreiber.
-- Die PWA kann die Server-Anmeldung nicht zurücksetzen. Der Server-Betreiber führt dafür auf dem Server im Marinara-Ordner `node scripts/reset-login.mjs` aus (in Docker: `docker exec <container> node scripts/reset-login.mjs`) oder ändert eine in `.env` gesetzte Anmeldung.
+- Die PWA kann die Server-Anmeldung nicht zurücksetzen. Der Server-Betreiber kann sie zurücksetzen: siehe [Option 1: Anmeldung](../REMOTE_ACCESS.md#option-1-login-recommended).
 
 Siehe [Ausgesperrt nach dem Update](../REMOTE_ACCESS.md#locked-out-after-updating).
 

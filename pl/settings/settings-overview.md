@@ -46,7 +46,7 @@ Ustawienia mają dziesięć zakładek. Na tablecie **Gesty dotykowe** znajdują 
 | **Conversation** | **Układ Conversation**, **Harmonogramy i strefa czasowa** (strefa czasowa obowiązująca harmonogramy wszystkich postaci oraz **Harmonogramy postaci**), **Tło Conversation**. Zobacz [Harmonogramy](../conversation/schedules.md). |
 | **Roleplay** | **Panel trackerów**, **Wiadomości Roleplay**, **Awatary**, **Visual Novel** |
 | **Game** | **Tekst gry**, **Grafika gry**, **Zasoby gry**. Zobacz [Zasoby gry](../game/game-assets.md). |
-| **Multimedia** | **Domyślne ustawienia generowania**, **Generowanie obrazów**, **Generowanie wideo**, **Nadpisania promptów**. Rozmiary obrazów (kanwy), style i szablony promptów obrazów są w **Biblioteka → Konfiguracje czatu → Ustawienia obrazów**; sekcja **Generowanie obrazów** tutaj pokazuje bieżące ustawienia i otwiera tę stronę. Dopóki nie zainstalujesz agenta Illustrator, ta zakładka pokazuje tylko **Pobierz agenta Illustrator**: jej pozostałe sekcje (domyślne ustawienia generowania, kolejka mediów, nadpisania promptów) pojawiają się po zainstalowaniu agenta. Tworzenie obrazów z czatu lub galerii działa bez niego. Zobacz [Profile stylu obrazów](../media/style-profiles.md) i [Nadpisania promptów](../prompts/prompt-overrides.md). |
+| **Multimedia** | **Domyślne ustawienia generowania**, **Generowanie obrazów**, **Generowanie wideo**, **Nadpisania promptów**. Rozmiary obrazów (kanwy), style i szablony promptów obrazów są w **Biblioteka → Konfiguracje czatu → Ustawienia obrazów**; sekcja **Generowanie obrazów** tutaj pokazuje bieżące ustawienia i otwiera tę stronę. Dopóki nie zainstalujesz agenta Illustrator, ta zakładka pokazuje tylko **Pobierz agenta Illustrator**: jej pozostałe sekcje (domyślne ustawienia generowania, kolejka mediów, nadpisania promptów) pojawiają się po zainstalowaniu agenta. Tworzenie obrazów z czatu lub galerii działa bez niego. Zobacz [Profile stylu obrazów](../media/style-profiles.md) i [Nadpisania promptów](../media/prompt-overrides.md). |
 | **Dane** | **Import z SillyTavern**, **Kopie zapasowe i przywracanie**, **Ostatnio usunięte**, **Eksport czatów**, **Czyszczenie danych**, **Usuń dane**. Zobacz [Kopia zapasowa i przywracanie danych aplikacji Marinara](../data/backup-and-restore.md) i [Czyszczenie i resetowanie danych](../data/clearing-data.md). |
 | **Zaawansowane** | **Aktualizacje**, **Serwer**, **Limity czasu i ponawianie**, **Własne parametry żądań**, **Księgi wiedzy**, **Bezpieczeństwo**, **Dostęp**, **Multiplayer**, **Rozwiązywanie problemów**. Zobacz [Zakładka Advanced](#the-advanced-tab). |
 
@@ -76,9 +76,11 @@ Po wyłączeniu opcji **Nowy układ** w **Ustawienia → Wygląd → Motyw** ust
 | **Professor Mari** | Wyszukiwanie, szybkie odpowiedzi, rozmiar okien wyszukiwania i asystentki Professor Mari, jej uprawnienia i wygląd. Zobacz [Professor Mari](../home/professor-mari.md). |
 | **Powiadomienia** | Miejsce powiadomień, dźwięki, powiadomienia przeglądarki i Androida oraz push przez ntfy. Zobacz [Powiadomienia](#notifications). |
 
+<a id="language"></a>
+
 ### Język
 
-| Ustawienie | Co robi |
+| Ustawienie | Do czego służy |
 | --- | --- |
 | **Language** (język) | Ustawia język interfejsu. Nie zmienia promptów modelu ani treści czatów. Tekst, który nie został jeszcze przetłumaczony, pokazuje się po angielsku. Arabski używa układu od prawej do lewej. Domyślnie: English. |
 | **Język dokumentacji** (język dokumentacji) | Ustawia język wbudowanych przewodników. Zobacz niżej. Domyślnie: English. |
@@ -89,7 +91,7 @@ W przypadku **Język dokumentacji** angielski jest wbudowany. Wybierz inny języ
 
 ### Potwierdzenia, pomoc i dodatki
 
-| Ustawienie | Co robi |
+| Ustawienie | Do czego służy |
 | --- | --- |
 | **Potwierdzaj usunięcia, które można cofnąć** | Pyta, zanim czat, postać, persona, lorebook lub preset trafi do sekcji Ostatnio usunięte. Domyślnie: wyłączone, bo Cofnij i Ostatnio usunięte pozwalają go przywrócić. Usuwanie na stałe zawsze wymaga potwierdzenia. |
 | **Pokaż pomoc czatu w Ustawieniach czatu** | Pokazuje **Co jest na tym ekranie?** w Ustawieniach czatu dla czatów Conversation, Roleplay i Game (przycisk **?** w klasycznym układzie). Wyłącz, żeby usunąć tę opcję. Domyślnie: włączone. |
@@ -100,7 +102,9 @@ W przypadku **Język dokumentacji** angielski jest wbudowany. Wybierz inny języ
 
 Opcje **Pokaż pasek stanu Androida** i **Otwórz program uruchamiający dla Androida (aplikacja lub przeglądarka)** są w **Ustawienia → Wygląd → Układ** i tylko w aplikacji na Androida.
 
-### Notifications
+<a id="notifications"></a>
+
+### Powiadomienia
 
 Aplikacja odtwarza wbudowany sygnał powiadomień. Aby użyć własnego dźwięku:
 
@@ -112,6 +116,10 @@ Aplikacja odtwarza wbudowany sygnał powiadomień. Aby użyć własnego dźwięk
 Dźwięk odtwarza się na każdym urządzeniu połączonym z tym serwerem. Da się go odsłuchać, podmienić albo usunąć. Jeśli nie da się odczytać pliku, aplikacja odtwarza wbudowany sygnał. Plik wchodzi w skład kopii zapasowych i eksportów profilu.
 
 **Powiadomienia w tle** obejmują wiadomości w trybie Conversation, które postacie wysyłają same. **Powiadomienia o ukończeniu generowania** obejmują odpowiedzi, które uruchamiasz samodzielnie w trybach Conversation, Roleplay i Game Mode. Oba działają, gdy aplikacja jest otwarta, ale nieaktywna. Nigdy nie pokazują treści wiadomości. Ustawienie **Położenie powiadomień** określa, gdzie pojawiają się komunikaty błędów i inne powiadomienia, zarówno na komputerach, jak i tabletach oraz telefonach. **Na dole** (domyślnie) pokazuje je w prawym dolnym rogu na komputerze lub tablecie trzymanym poziomo oraz wzdłuż dolnej krawędzi na telefonie lub tablecie trzymanym pionowo, zawsze nad polem wiadomości i przyciskami okna. **Na górze** pokazuje je u góry na środku, tuż pod górnym paskiem oraz nagłówkiem strony, paskiem narzędzi lub przyciskami czatu poniżej niego, aby nie zasłaniać tych kontrolek. Gdy przejdziesz na inną stronę, powiadomienia dotyczące poprzedniej strony znikają.
+
+W aplikacji Marinara Engine na telefonie oba rodzaje są w kolumnie **This app** (ta aplikacja). Pojawiają się tylko wtedy, gdy aplikacji nie ma na ekranie. Gdy pierwszy raz włączasz któryś z nich, telefon pyta, czy aplikacja może wysyłać ci powiadomienia.
+
+<a id="get-notifications-on-your-phone-while-marinara-is-closed"></a>
 
 #### Powiadomienia po zamknięciu Marinara
 
@@ -130,7 +138,7 @@ Dwa przełączniki wybierają zdarzenia:
 
 Powiadomienie podaje autora i „Open Marinara to read it.”. **Pokaż podgląd wiadomości** wysyła zamiast tego początek, do 200 znaków. Dotknięcie otwiera czat pod **Adres do otwarcia**, początkowo adresem użytym przy włączeniu. Zmień, jeśli telefon używa innego.
 
-> **Uwaga:** Przy `ntfy.sh` tytuły i podglądy przechodzą przez publiczny serwer; znający temat mogą je czytać. Użyj **Nowy temat**, jeśli wyciekł. Aby zachować dane u siebie, uruchom ntfy i wpisz adres w **Serwer ntfy**. Działa serwer lokalny.
+> **Uwaga:** Przy usłudze `ntfy.sh` tytuły i podglądy powiadomień przechodzą przez publiczny serwer, a każdy, kto zna temat, może je przeczytać. Jeśli ktoś inny poznał temat, kliknij **New topic** (nowy temat). Żeby wszystko zostało na twoich własnych urządzeniach, uruchom własny serwer ntfy i wpisz jego adres w polu **ntfy server** (serwer ntfy). Serwer w twojej sieci lokalnej też zadziała.
 
 Błąd testu ma wyjaśnienie. Najczęściej serwer Marinara nie może połączyć się z **Serwer ntfy**.
 
@@ -171,7 +179,7 @@ Sekcja **Odpowiedzi** zawiera **Wyświetlaj odpowiedzi w miarę ich napływania 
 
 Te zasady zmieniają sposób obsługi tekstu czatu w **Ustawienia → Czatowanie → Formatowanie tekstu**. Ustawienia **Bold dialogue in quotes** i **Convert LaTeX symbols** zmieniają tylko wygląd tekstu, więc zapisane wiadomości zostają bez zmian. Ustawienie **Quote style** przepisuje cudzysłowy w tekście, który wpisujesz i zapisujesz.
 
-| Ustawienie | Co robi |
+| Ustawienie | Do czego służy |
 | --- | --- |
 | **Bold dialogue in quotes** | Pokazuje tekst w cudzysłowie pogrubiony. Domyślnie włączone. |
 | **Convert LaTeX symbols** | Pokazuje polecenia matematyczne LaTeX jako symbole. Kod zostaje bez zmian. Domyślnie włączone. |
@@ -206,6 +214,8 @@ Te przełączniki leżą w **Ustawienia → Czatowanie → Informacje o wiadomo�
 
 Opcje **Dołączaj rozumowanie do eksportu** i **Dołączaj prywatne notatki do eksportu** są w **Ustawienia → Dane → Eksport czatów**. Zobacz [Eksport i import czatów](../chats/export-import.md).
 
+<a id="the-shortcuts-tab"></a>
+
 ## Zakładka Skróty
 
 - **Skróty klawiszowe** zawiera wszystkie klawisze, na które reaguje aplikacja Marinara, pogrupowane według miejsca działania, z opcją **Przeczytaj poradnik**. Naciśnij <kbd>?</kbd>, gdy nie piszesz, aby otworzyć tę sekcję.
@@ -215,6 +225,8 @@ Na telefonie lub tablecie te dwie sekcje są rozdzielone: **Gesty dotykowe** maj
 
 Zobacz [Skróty klawiszowe i gesty dotykowe](../home/shortcuts-and-gestures.md) i [Gesty dotykowe](../chats/messages.md#touch-gestures).
 
+<a id="the-advanced-tab"></a>
+
 ## Zakładka Advanced
 
 | Sekcja | Co zawiera | Więcej informacji |
@@ -223,15 +235,15 @@ Zobacz [Skróty klawiszowe i gesty dotykowe](../home/shortcuts-and-gestures.md) 
 | **Serwer** | **Uruchom ponownie serwer** | |
 | **Limity czasu i ponawianie** | Czas oczekiwania na powolne backendy i **Ponawiaj nieudane wywołania dostawcy** | [Konfiguracja serwera](../CONFIGURATION.md) |
 | **Własne parametry żądań** | Opcje wielokrotnego użytku dla pól żądań specyficznych dla dostawcy | [Parametry generowania](../prompts/generation-parameters.md) |
-| **Księgi wiedzy** | **Stabilne wybory lorebooka** i **Statystyki aktywacji lorebooka** | [Przełączniki funkcji](../configuration/features.md) |
+| **Lorebooki** | **Stabilne wybory lorebooka** i **Statystyki aktywacji lorebooka** | [Przełączniki funkcji](features.md) |
 | **Bezpieczeństwo** | Sekret administratora, **Zezwalaj na import własnych agentów**, **Zezwalaj na import rozszerzeń innych firm** i **Wczytuj w wiadomościach obrazy z innych stron** | [Dostęp zdalny](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions) |
-| **Dostęp** | Logowanie zdalne, **Dodaj urządzenie** i reguły dostępu do tego serwera | [Dostęp zdalny](../REMOTE_ACCESS.md) |
+| **Dostęp** | Zdalne logowanie, **Otwórz na telefonie lub tablecie** (adres i kod QR), **Dodaj urządzenie** oraz to, co ten serwer wpuszcza | [Dostęp zdalny](../REMOTE_ACCESS.md) |
 | **Multiplayer** | Wspólna gra na jednym czacie z różnych urządzeń (funkcja w trakcie tworzenia) | [Konfiguracja serwera](../CONFIGURATION.md) |
 | **Rozwiązywanie problemów** | **Kopiuj diagnostykę wsparcia**, **Tryb debugowania** (zapisuje dane wysyłane do modeli w konsoli serwera), **Otwórz konsolę** i **Show tap timings** | [Rozwiązywanie problemów w aplikacji Marinara Engine](../TROUBLESHOOTING.md#the-app-feels-slow-on-a-phone-or-tablet) |
 
 ## Jak ustawienia synchronizują się między urządzeniami
 
-Aplikacja zapisuje większość ustawień na serwerze, więc podążają za tobą między przeglądarkami i urządzeniami.
+Aplikacja zapisuje większość ustawień na serwerze, więc te same ustawienia obowiązują w każdej przeglądarce i na każdym urządzeniu, z których korzystasz.
 
 1. Zmieniasz ustawienie w **Settings**.
 2. Mniej więcej sekundę później aplikacja zapisuje je na serwerze.
@@ -246,7 +258,7 @@ Oprócz sekcji **Ustawienia** synchronizują się też: sposób sortowania każd
 Ustawienie z oznaczeniem **Tylko na tym urządzeniu** obok nazwy jest zapisywane tylko w tej przeglądarce. Ustaw je ponownie na każdym urządzeniu. Są to:
 
 | Ustawienie                                                          | Gdzie                                         |
-| ------------------------------------------------------------------- | --------------------------------------------- |
+| --- | --- |
 | **Rozmiar wyświetlania**, **Rozmiar czcionki czatu**                  | **Ustawienia → Wygląd → Czcionki i rozmiar tekstu** |
 | **Szerokość paska bocznego na komputerze** (ustawiana też przez przeciąganie krawędzi paska bocznego) | **Ustawienia → Wygląd → Układ** |
 | **Nowy układ**, **Pulsowanie akcentu**, **Tryb RGB**                  | **Ustawienia → Wygląd → Motyw**                |
@@ -265,4 +277,4 @@ Zobacz [Ustawienia wyglądu](../appearance/appearance-settings.md). Jeśli nie d
 - [Ustawienia wyglądu](../appearance/appearance-settings.md)
 - [Działania na wiadomości: edycja, usuwanie, swipe'y, ponowne generowanie](../chats/messages.md)
 - [Gdzie Marinara przechowuje dane](../data/where-data-is-stored.md)
-- [Rozwiązywanie problemów w aplikacji Marinara Engine](../TROUBLESHOOTING.md)
+- [Rozwiązywanie problemów](../TROUBLESHOOTING.md)

@@ -96,10 +96,12 @@ Jede Farbe hat einen eigenen Wert für Dunkel und Hell. Ihr Name endet je nach v
 - **Nachrichtenanzahl anzeigen** zeigt am Ende jeder Zeile in der Chatliste an, wie viele Nachrichten der jeweilige Chat hat. Die Option ist standardmäßig an.
 - **Show Android status bar** (Android-Statusleiste anzeigen) zeigt die Statusleiste des Handys in der Android-App.
 
+<a id="effects"></a>
+
 ## Effekte
 
-- **Dynamic weather effects (rain, snow, fog, etc.)** (dynamische Wettereffekte wie Regen, Schnee, Nebel usw.) ist standardmäßig an. Die Option zeigt Wetter passend zu Wetter und Tageszeit der Geschichte und benötigt für den Chat den aktivierten Agenten **World State**. Siehe [Agenten: KI-Helfer für deine Chats](../agents/agents-overview.md).
-- **Umgebungseffekte reduzieren** stoppt dekorative Animationen, Partikel, rotierende Vorschauen und das schrittweise Einblenden von Text.
+- **Dynamische Wettereffekte (Regen, Schnee, Nebel usw.)** ist standardmäßig an. Es zeigt Wetter passend zu Wetter und Tageszeit der Geschichte, über die der Agent **World State** Buch führt. In einem Roleplay-Chat kannst du das Wetter auch selbst wählen, ganz ohne Agenten: siehe [Das Wetter selbst einstellen](../roleplay/backgrounds.md#set-the-weather-yourself).
+- **Umgebungseffekte reduzieren** stoppt dekorative Animationen, Partikel, rotierende Vorschauen und das schrittweise Einblenden von Text. Die Desktop-App schaltet die Einstellung ein, wenn du **Hardwarebeschleunigung** im [Menü ihres Tray-Symbols](../installation/desktop-app.md#use-the-tray-icon) ausschaltest. Du kannst sie wieder ausschalten.
 - **Würfelwürfe als Text anzeigen** (standardmäßig aus) zeigt jeden Wurf als kurze Textzeile mit Würfeln, Ergebnissen und Summe statt als animierte Würfel. Gewürfelt wird weiterhin, und Modell und Spiel erhalten die Ergebnisse. Das gilt in allen Chat-Modi, auch für Würfel in Fertigkeitsproben.
 - **Reduced paint effects** (reduzierte Paint-Effekte) vereinfacht aufwendige durchsichtige Panels und Schatten, damit langsamere Geräte flüssig bleiben.
 
@@ -116,6 +118,8 @@ Der Abschnitt beginnt mit der Bezeichnung **Hintergrund des geöffneten Chats**;
 Die Auswahl am Ende des Abschnitts zeigt den Hintergrund des geöffneten Chats (oder **Standardhintergrund**) und bis zu drei Bilder unter **Zuletzt verwendet**. Klick auf ein Bild, um es in diesem Chat zu verwenden, oder auf **Bibliothek durchstöbern**, um ein anderes zu wählen. Im Chat hat **Chat-Einstellungen → Hintergrund** dieselbe Funktion.
 
 Siehe [Hintergrundbibliothek](chat-backgrounds.md).
+
+<a id="chat-buttons--windows"></a>
 
 ## Chat-Schaltflächen & Fenster
 

@@ -4,7 +4,7 @@ Exclua de forma permanente alguns dos seus dados ou todos eles com **Excluir dad
 
 Para excluir um chat ou um personagem, use o botão de excluir próprio dele. Veja [Gerenciando chats](../chats/managing-chats.md) e [Criando e editando personagens](../characters/creating-and-editing-characters.md).
 
-**Antes de começar:** faça um backup. **Excluir dados** não usa [Excluídos recentemente](../chats/managing-chats.md#recently-deleted): o que remove é excluído para sempre. Excluídos recentemente só mantém por 30 dias os itens que você exclui um de cada vez. A etapa de aviso tem uma caixa **Salvar um backup primeiro** que copia tudo para a pasta `backups` antes de excluir. Veja [Fazer backup e restaurar o Marinara](backup-and-restore.md). Se você usa o Marinara a partir de outro dispositivo, você também precisa do segredo de administrador. Veja [Acesso remoto](../REMOTE_ACCESS.md).
+**Antes de começar:** mantenha um backup. **Excluir dados** não usa [Excluídos recentemente](../chats/managing-chats.md#recently-deleted): o que remove é excluído para sempre. Excluídos recentemente só mantém por 30 dias os itens que você exclui um de cada vez. A etapa de aviso tem uma caixa **Salvar um backup primeiro** que copia tudo para a pasta `backups` antes de excluir. A etapa de confirmação pode salvar um para você, ou você pode baixar um antes. Veja [Fazer backup e restaurar o Marinara](backup-and-restore.md). Se você usa o Marinara a partir de outro dispositivo, você também precisa do segredo de administrador. Veja [Acesso remoto](../REMOTE_ACCESS.md).
 
 ## Limpar algumas categorias
 
@@ -15,16 +15,20 @@ Para excluir um chat ou um personagem, use o botão de excluir próprio dele. Ve
 5. Opcional: marque **Salvar um backup primeiro**. Isso demora mais e precisa de espaço livre equivalente ao tamanho dos seus dados. Se o backup falhar, nada é excluído.
 6. Clique em **Confirmar a exclusão**, ou em **Cancelar** para parar. Nada é excluído até você confirmar.
 
-Quando funciona, uma mensagem diz que os dados selecionados foram limpos. Se a requisição falhar, aparece uma mensagem de erro ("Failed to clear selected data."). Alguns dados já podem ter sido limpos, então confira o que sobrou. Confira se você tem acesso de administrador.
+A limpeza continua se você fechar Settings. Bibliotecas grandes podem levar alguns minutos. Quando funciona, uma mensagem diz que os dados selecionados foram limpos. Se a requisição falhar, aparece uma mensagem de erro ("Failed to clear selected data."). Alguns dados já podem ter sido limpos, então confira o que sobrou. Confira se você tem acesso de administrador.
 
 ## Limpar tudo
 
 1. Em **Excluir dados**, clique em **Apagar todos os dados**. Você não precisa marcar nenhuma caixa.
-2. O aviso pergunta: "Delete all supported data categories except Professor Mari? There is no undo."
+2. O aviso pergunta: "Delete all supported data except Professor Mari? This cannot be undone."
 3. Opcional: marque **Salvar um backup primeiro**.
 4. Clique em **Confirmar a exclusão**, ou em **Cancelar** para parar.
 
 Isso faz o mesmo que marcar todas as oito categorias.
+
+## Se a limpeza parou no meio
+
+Tudo o que já foi excluído continua excluído. **Excluir dados** informa que uma limpeza não terminou e indica as categorias. Clique em **Finish clearing** (concluir a limpeza) e depois em **Confirm delete** para excluir o restante. A mensagem "Clearing stopped partway" significa o mesmo: execute de novo para terminar.
 
 ## As oito categorias de dados
 
@@ -51,7 +55,7 @@ Mais detalhes:
 - **Media & assets** também exclui a lista de recursos e as imagens de chat.
 - Arquivos de fontes de conhecimento são arquivos que você enviou para agentes de conhecimento. Temas sincronizados são os seus temas personalizados salvos no Marinara, incluindo os temas iniciais que você baixou. Você pode baixar os temas iniciais de novo na galeria de temas.
 
-Algumas categorias alcançam arquivos fora da sua própria pasta. **Chats & messages** exclui a pasta `gallery` inteira, incluindo as imagens de galeria de personagens e personas, mesmo que você não tenha marcado **Characters** nem **Personas**.
+Algumas categorias excluem arquivos que seus nomes não sugerem. **Chats & messages** exclui a pasta `gallery` inteira, incluindo as imagens de galeria de personagens e personas, mesmo que você não tenha marcado **Characters** nem **Personas**.
 
 Limpar não toca nas suas outras configurações, na pasta `backups/` nem no arquivo `.encryption-key`. Também deixa intactos as Personal Extensions, os recursos do Game Mode, os emojis e stickers personalizados, o seu som de notificação, as imagens de lorebooks, presets, agentes e conexões e os arquivos de memória de longo prazo. Veja [Onde o Marinara guarda os seus dados](where-data-is-stored.md).
 
@@ -63,4 +67,4 @@ A Professor Mari é a assistente embutida na tela inicial. **Excluir dados** nun
 
 - [Fazer backup e restaurar o Marinara](backup-and-restore.md)
 - [Onde o Marinara guarda os seus dados](where-data-is-stored.md)
-- [Acesso remoto](../REMOTE_ACCESS.md)
+- [Acesso remoto: login e lista de IPs permitidos](../REMOTE_ACCESS.md)

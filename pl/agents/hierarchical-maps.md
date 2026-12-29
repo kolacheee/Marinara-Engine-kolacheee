@@ -1,8 +1,6 @@
 # World Maps: konfiguracja, tworzenie map i podróże
 
-> **Aktualna zgodność:** Ten przewodnik opisuje pakiet World Maps **1.8.1**, który działa z aplikacją Marinara Engine **2.5.2-3.x** na czatach Roleplay i Game.
-
-World Maps daje fabule mapę miejsc, które mogą leżeć jedno w drugim, na przykład wybrzeże, miasto, dzielnicę i karczmę. Marinara zawsze wie, gdzie jest drużyna, a AI korzysta z tego, żeby zachować spójność. Żeby wypróbować pakiet: zainstaluj **World Maps** w **Biblioteka → Agenci**, uruchom aplikację ponownie, a potem wykonaj kroki z sekcji [Szybki start](#quick-start).
+World Maps daje fabule mapę miejsc, które mogą leżeć jedno w drugim, na przykład wybrzeże, miasto, dzielnicę i karczmę. Działa na czatach Roleplay i Game. Marinara zawsze wie, gdzie jest drużyna, a AI korzysta z tego, żeby zachować spójność. Żeby wypróbować pakiet: zainstaluj **World Maps** w **Biblioteka → Agenci**, uruchom aplikację ponownie, a potem wykonaj kroki z sekcji [Szybki start](#quick-start).
 
 Zamiast jednego pola tekstowego z miejscem akcji świat to zbiór zagnieżdżonych miejsc:
 
@@ -17,14 +15,14 @@ The Shattered Coast
 
 Marinara pilnuje jednej wiążącej lokalizacji bieżącej w tej hierarchii. Aktualna
 ścieżka nawigacji, szczegóły dokładnego miejsca, pobliskie cele podróży i
-pasująca wiedza o świecie mogą stanowić podstawę kolejnej odpowiedzi. Mapa
+pasująca wiedza o świecie mogą służyć jako kontekst kolejnej odpowiedzi. Mapa
 potrafi też podążyć za wyraźnym ruchem albo odkryciem, które ustala ostatnia
 wiadomość użytkownika. Widoczna narracja AI może opisać wynik, ale sama nie
 przenosi mapy ani nie wymyśla lokalizacji.
 
 Mapy mogą działać osobno w każdym czacie albo być podpięte do jednego wspólnego
-świata zapisanego na połączeniu. Szablony tworzą czyste kopie, które z czasem mogą
-się rozejść. Wspólny świat działa inaczej: trzyma jedną wiążącą hierarchię i jeden
+świata zapisanego na połączeniu. Szablony tworzą niezależne kopie, które można
+zmieniać osobno. Wspólny świat działa inaczej: trzyma jedną wiążącą hierarchię i jeden
 zestaw grafik, a każdy podpięty czat zachowuje własną lokalizację bieżącą,
 historię podróży, migawki i powiązania z mapami Game.
 
@@ -47,12 +45,12 @@ Dostępne cele podróży trafiają do kontekstu modelu. Przy włączonych wybora
 ## Wybór właściwego powiązania mapy
 
 Biblioteka zawiera dwa zasoby wielokrotnego użytku zapisane na połączeniu, a każdy
-czat trzyma własną lokalizację bieżącą i własną historię. Nazwa zasobu nie jest
-jego tożsamością: World Maps dopisuje **(copy)** albo numer, gdy nowo
-zapisany zasób miałby taką samą nazwę jak istniejący.
+czat trzyma własną lokalizację bieżącą i własną historię. World Maps rozróżnia zasoby
+po wewnętrznym identyfikatorze, a nie po nazwie. Gdy nowo zapisany zasób
+miałby taką samą nazwę jak istniejący, World Maps dopisuje **(copy)** albo numer.
 
 | Zasób albo stan                | Właściciel                            | Kiedy wybrać                                                                         | Na co wpływają późniejsze zmiany                            |
-| ------------------------------ | ------------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| --- | --- | --- | --- |
 | **Niezależna mapa czatu**      | Jeden czat Roleplay albo Game         | Ta fabuła ma mieć własny świat                                                       | Tylko ten czat                                              |
 | **Niezależny szablon**         | Twoje konto                           | Potrzebny jest punkt wyjścia do wielokrotnego użytku                                 | Tylko nowe kopie; istniejące czaty się nie zmieniają        |
 | **Wiążący wspólny świat**      | Twoje konto                           | Kilka czatów ma korzystać z jednej utrzymywanej hierarchii                           | Wspólną definicję, z której korzystają podpięte czaty       |
@@ -63,6 +61,8 @@ Kopiowanie to nie podpięcie. Przyciski **Use template**, **Add to chat**
 i **Independent copy** tworzą osobne mapy. Przycisk **Use shared world** podczas
 konfiguracji trybu Game oraz **Link to chat** w bibliotece podpinają czat do
 wiążącego wspólnego świata.
+
+<a id="quick-start"></a>
 
 ## Szybki start
 
@@ -110,7 +110,7 @@ Po wybraniu opcji **Use template** okno wyboru pokazuje najpierw sekcję
   sprawdzenia. Szablon na połączeniu nigdy nie jest zmieniany.
 
 Lokalizacje z wybranego zasobu stają się hierarchicznym światem początkowym.
-Zapasowa zwykła mapa Game nie jest wtedy awansowana na jej miejsce.
+Zwykła mapa Game nie jest używana w zastępstwie.
 
 World Maps da się też dodać do istniejącej gry później, w sekcji **Chat
 Settings → Agents**.
@@ -164,7 +164,7 @@ najpierw skasuj odwołania do grafiki.
 
 ## Odłączenie, wymiana i zaczynanie od nowa
 
-Każde z tych działań odpowiada na inne pytanie:
+Wybierz działanie odpowiednie do tego, co chcesz zrobić:
 
 - Żeby przerwać współdzielenie, ale zachować bieżącą hierarchię podpiętego
   czatu, zapisz albo odrzuć oczekujące zmiany w edytorze, a potem wybierz
@@ -256,7 +256,7 @@ be added?**
 Wybierz rozmiar:
 
 | Rozmiar    | Orientacyjny wynik |
-| ---------- | ------------------ |
+| --- | --- |
 | **Small**  | 8 miejsc           |
 | **Medium** | 16 miejsc          |
 | **Large**  | 28 miejsc          |
@@ -306,8 +306,10 @@ wybory CYOA.
 
 Nazwy lokalizacji nadrzędnych dają orientację, ale ich opisy, prywatna pamięć
 modelu, grafiki i powiązana z nimi wiedza o świecie nie są dziedziczone. Jeśli
-bieżąca lokalizacja to `Tower → Floor 7 → Alchemy Lab`, aktywne są szczegóły
-laboratorium, a wieża i piętro wnoszą do ścieżki nawigacji tylko swoje nazwy.
+bieżąca lokalizacja to `Tower → Floor 7 → Alchemy Lab`, model dostaje szczegóły
+laboratorium, ale z wieży i piętra tylko ich nazwy.
+
+<a id="which-location-text-the-model-reads"></a>
 
 ### Które opisy lokalizacji czyta model
 
@@ -327,11 +329,14 @@ zasad albo faktów, które mają działać tylko w tym dokładnym miejscu.
 
 ## Poruszanie się w trakcie fabuły
 
-World Maps przenosi drużynę na dwa sposoby: przez podróż wybraną na mapie i dotarcie opisane w twojej wiadomości. Ruch zapisuje się razem z turą, więc
-lokalizacja podąża za wybraną historią wiadomości i wybranym swipe'em. Ponowne
-uruchomienie aplikacji Marinara Engine nie resetuje celowo lokalizacji bieżącej,
+World Maps przenosi drużynę na dwa sposoby: przez podróż wybraną na mapie i przez
+dotarcie opisane w twojej wiadomości. Ruch zapisuje się razem z turą, więc
+lokalizacja odpowiada wybranej historii wiadomości i wybranemu swipe'owi. Ponowne
+uruchomienie aplikacji Marinara Engine nie powinno resetować lokalizacji bieżącej,
 a przełączenie na inną gałąź wiadomości albo inny swipe przywraca migawkę
 przestrzenną zapisaną razem z tą historią.
+
+<a id="choose-a-destination-and-how-to-travel"></a>
 
 ### Wybór celu i sposobu podróży
 
@@ -342,7 +347,7 @@ Wybierz miejsce w panelu **Story map** lub na pasku **Story location**, a potem 
 | **Step by step** | Drużyna przesuwa się o jeden przystanek najkrótszą trasą. Każda kolejna wiadomość przesuwa ją o następny przystanek aż do celu. |
 | **Travel now** | Drużyna pokonuje całą trasę i dociera do celu w tej turze. |
 
-Nic się nie przesuwa, dopóki nie wyślesz wiadomości, dzięki czemu lokalizacja i tura pozostają zgodne. Model piszący odpowiedź dostaje informację o przebytej trasie, a przy podróży krok po kroku także o pozostałych przystankach.
+Drużyna nie rusza się, dopóki nie wyślesz wiadomości, dzięki czemu lokalizacja i tura pozostają zgodne. Przy odpowiedzi model dostaje informację, którą trasą poszła drużyna, a przy podróży krok po kroku także to, które przystanki jeszcze zostały.
 
 Trasa może prowadzić przez lokalizacje nadrzędne, podrzędne i dostępne bezpośrednie przejścia. Gdy cel jest dalej niż o jeden ruch, mapa fabuły wymienia przystanki w sekcji **Shortest route** (najkrótsza trasa). Jeśli żadne przejście nie łączy miejsc, pokazuje **No available route from here** (brak dostępnej trasy stąd).
 
@@ -354,7 +359,7 @@ Na przykład przejście z piętra Floor 1 na równorzędne piętro Floor 25 z op
 
 ### Podróż prowadzona przez użytkownika i odkrywanie nowych miejsc
 
-O automatycznych zmianach mapy decyduje ostatnia wiadomość użytkownika:
+Automatyczne zmiany mapy opierają się na twojej ostatniej wiadomości:
 
 - Bezpośredni ruch drużyny w czasie teraźniejszym albo w trybie rozkazującym
   ustala dotarcie na miejsce. Zdania "Idziemy do kuchni" oraz "Ona wychodzi
@@ -363,8 +368,8 @@ O automatycznych zmianach mapy decyduje ostatnia wiadomość użytkownika:
 - Wyraźne dotarcie do ważnego, nazwanego i trwałego miejsca, do którego da się
   wrócić, albo odkrycie takiego miejsca może dodać je do świata. Zdanie
   "Odkrywamy ukrytą komnatę" może utworzyć taką lokalizację i przenieść tam fabułę.
-- Widoczna odpowiedź może opisać skutek, ale sama narracja AI nigdy nie zezwala
-  na ruch ani na utworzenie nowej lokalizacji.
+- Widoczna odpowiedź może opisać skutek, ale sama narracja AI nigdy nie przenosi
+  drużyny ani nie dodaje lokalizacji.
 - Przyszłe zamiary, nieudana lub nieukończona podróż, wzmianki, ruch samych
   postaci NPC, miejsca wyobrażone, tymczasowe obozy, korytarze, pojazdy i inne
   przejściowe szczegóły nie tworzą lokalizacji ani nie przesuwają znacznika.
@@ -402,7 +407,7 @@ Pasek **Story location** pojawia się nad polem wiadomości i pokazuje bieżące
 
 Na telefonie pasek jest przyciskiem mapy. Stuknij go, żeby otworzyć mapę fabuły, a potem stuknij pinezkę na górze mapy, żeby wyświetlić listę pobliskich miejsc.
 
-Na mapie z wieloma poziomami pasek zachowuje bieżące miejsce na widoku i zaczyna się od "…", gdy miejsca nadrzędne się nie mieszczą. Kliknij pasek i wybierz, co pokazuje, w sekcji **Show in bar** (pokaż na pasku): **As much as fits** (tyle, ile się zmieści), **Current place only** (tylko bieżące miejsce), **Current and two above** (bieżące i dwa poziomy wyżej) lub **Full path** (pełna ścieżka). Wybór jest zapisywany na tym urządzeniu, a pełna ścieżka jest zawsze widoczna w sekcji **Full path** tego samego panelu.
+Na mapie z wieloma poziomami zagnieżdżenia pasek zawsze pokazuje bieżące miejsce. Zaczyna się od "…", gdy nadrzędne miejsca się nie mieszczą. Kliknij pasek i w sekcji **Show in bar** wybierz, co ma pokazywać: **As much as fits**, **Current place only**, **Current and two above** albo **Full path**. Wybór zapisuje się na tym urządzeniu, a pełna ścieżka zawsze widnieje pod **Full path** w tym samym panelu.
 
 ### Podróż w trybie Game
 
@@ -412,8 +417,8 @@ przenoszą drużyny. Wybierz miejsce, kliknij **Step by step** albo **Travel now
 
 Kiedy ostatnia wiadomość użytkownika ustala dotarcie drużyny na miejsce,
 wygenerowana odpowiedź w trybie Game może wysłać ukrytą komendę zmieniającą
-lokalizację w hierarchii. Szczegóły bieżącej lokalizacji stanowią wtedy podstawę
-dla postaci GM, drużyny, grafiki sceny i pasującej referencji dla storyboardu.
+lokalizację w hierarchii. Szczegóły bieżącej lokalizacji są wtedy używane przez
+postać GM i drużynę oraz przy tworzeniu grafiki sceny i pasującej referencji dla storyboardu.
 
 ## Hierarchical world map a zwykła mapa Game
 
@@ -426,7 +431,7 @@ Tryb Game może zawierać dwa systemy map:
 
 Kiedy start gry należy do World Maps, świat początkowy pochodzi
 z wybranego szablonu albo sprawdzonego szkicu. Zwykła mapa Game nie jest wtedy
-używana ponownie jako materiał do promptu ani awansowana na zapasową hierarchię.
+wysyłana do modelu ani używana jako zapasowa hierarchia.
 
 W zaawansowanych konfiguracjach lokalizacja w hierarchii może być powiązana
 z całą mapą Game, jedną komórką siatki albo jednym węzłem. Wybranie powiązanej
@@ -440,12 +445,12 @@ Referencje lokalizacji i tła map podrzędnych są od siebie niezależne, nawet 
 korzystają z tego samego obrazu z galerii.
 
 | Grafika                      | Do czego służy                                                                                                                                    | Czy trafia do generowania obrazów?                                                                                 |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| --- | --- | --- |
 | **Location reference image** | Ustala wizualną tożsamość dokładnego bieżącego miejsca. Wybierz grafikę z galerii czatu albo ze wspólnej Global Gallery, albo utwórz ją przez AI. | Tak, jeśli włączona jest opcja **Use for Roleplay illustrations and Game storyboards**, a żądanie się kwalifikuje. |
 | **Child map background**     | Wyświetla się za przesuwalnymi lokalizacjami podrzędnymi przy prezentacji Map. Każda warstwa mapy może mieć własne tło.                           | Nie. Służy wyłącznie do wyświetlania.                                                                              |
 
-Referencje postaci i persony pilnują tego, kto jest obecny, a referencja
-lokalizacji pilnuje tego, gdzie dzieje się scena. U dostawców, którzy to
+Referencje postaci i persony pomagają zachować spójny wygląd osób w scenie.
+Referencja lokalizacji pomaga zachować spójny wygląd miejsca. U dostawców, którzy to
 obsługują, połączenie obu pomaga zachować spójność postaci i teł na kolejnych
 obrazach.
 
@@ -511,7 +516,7 @@ szablon używany przy podglądzie i generowaniu automatycznych grafik lokalizacj
 Zmienne mają składnię `${variableName}` i można je wstawiać z poziomu edytora.
 
 | Zmienna                                             | Znaczenie                                                                   |
-| --------------------------------------------------- | --------------------------------------------------------------------------- |
+| --- | --- |
 | `${locationName}`                                   | Nazwa lokalizacji                                                           |
 | `${locationDescription}`                            | Jawny opis dokładnej lokalizacji                                            |
 | `${locationType}`                                   | Region, Settlement, Place, Building, Floor albo Room                        |
@@ -580,8 +585,7 @@ promptów:
   wiedzy o świecie i kontekstu mapy, bez wysyłania żądania do modelu.
 - **Turn prompt insert** steruje globalnym tekstem systemowym dla trybów Roleplay
   i Game, który przedstawia bieżącą lokalizację podczas zwykłych tur. Marinara
-  zachowuje wokół niego własne opakowanie `<spatial_context>` i wymagane zmienne
-  wiążące.
+  zachowuje wokół niego własne opakowanie `<spatial_context>` i wymagane zmienne.
 
 Pole **Connection Override** na tej samej stronie wpływa na szkice i rozbudowy
 map tworzone przez AI. Zostaw je puste, żeby korzystać z połączenia bieżącego
@@ -596,7 +600,7 @@ i przed zapisem korzystaj z rozwiniętych podglądów.
 ### Eksport przenośnej mapy
 
 Przyciskiem **Export** w edytorze czatu, szablonu albo wspólnego świata pobierzesz
-roboczą hierarchię jako plik `.world-map.json`. Najpierw wybierz, ile powiązanej wiedzy ma podróżować z mapą:
+roboczą hierarchię jako plik `.world-map.json`. Najpierw wybierz, ile powiązanej wiedzy ma zawierać plik:
 
 | Wariant wiedzy | Zawartość pliku |
 | --- | --- |
@@ -608,7 +612,7 @@ Przed udostępnieniem pliku sprawdź listę lorebooków, liczbę wpisów, szacow
 
 Pozostaw opcję **Include map artwork** włączoną, aby w tym
 samym pliku umieścić powiązane grafiki lokalizacji i tła map lokalizacji
-podrzędnych. Wyłącz ją, jeśli potrzebujesz mniejszej kopii. Starsze pliki `.hierarchical-map.json` nadal można importować.
+podrzędnych. Wyłącz ją, jeśli potrzebujesz mniejszej kopii. Pliki `.hierarchical-map.json` też można importować.
 
 ### Import mapy i przywracanie przenośnej wiedzy
 
@@ -661,6 +665,8 @@ dane. Nie edytuj wyeksportowanego pliku JSON, żeby obejść te zabezpieczenia.
 
 ## Rozwiązywanie problemów
 
+<a id="world-maps-is-missing-from-chat-settings"></a>
+
 ### Brakuje pakietu World Maps w panelu Ustawienia czatu
 
 Zainstaluj pakiet i uruchom aplikację Marinara Engine ponownie. Czat musi być typu Roleplay albo Game. Włącz przełącznik **Włącz agentów**, a potem pakiet **World Maps** w sekcji **Narzędzia przygodowe**.
@@ -710,7 +716,7 @@ Otwórz edytor i wybierz **Replace / start over**. W razie potrzeby najpierw zap
 
 ### Miejsce pokazuje No available route from here
 
-Żadna ścieżka przez aktywne lokalizacje nadrzędne, podrzędne i dostępne bezpośrednie przejścia nie łączy bieżącej lokalizacji z tym miejscem. Dodaj bezpośrednie przejście w edytorze albo przywróć zarchiwizowane miejsce na trasie. Przeglądanie nigdy nie przemieszcza fabuły.
+Żadna droga przez aktywne lokalizacje nadrzędne, podrzędne i dostępne bezpośrednie przejścia nie łączy bieżącej lokalizacji z tym miejscem. Dodaj bezpośrednie przejście w edytorze albo przywróć zarchiwizowane miejsce po drodze. Przeglądanie mapy nigdy nie przenosi drużyny.
 
 ### Automatyczne prompty grafik zawierają niechciane treści
 

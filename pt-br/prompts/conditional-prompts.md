@@ -18,7 +18,7 @@ Write a reply of normal length.
 {{/if}}
 ```
 
-O bloco pode ficar em uma linha só ou ocupar várias, e você pode aninhar blocos.
+Você pode escrever um bloco em uma linha só ou em várias e pode aninhar blocos.
 
 ## Operadores
 
@@ -70,7 +70,7 @@ No specific scene is set.
 
 Qualquer um dos lados da condição pode ser:
 
-1. Uma palavra-chave de campo ou de identidade, como `char`, `user`, `group`, `persona`, `description`, `personality`, `scenario`, `input`, `model` ou `reasoning`. Elas leem os mesmos valores das macros correspondentes. `group` lista os outros personagens ativos, sem contar quem está respondendo no momento.
+1. Uma palavra-chave de campo ou de identidade, como `char` (também `character` ou `speaker`), `user`, `group`, `persona`, `description`, `personality`, `scenario`, `outfit`, `personaOutfit`, `input`, `model` ou `reasoning`. Elas leem os mesmos valores das macros correspondentes. `group` lista os outros personagens ativos, sem contar quem está respondendo no momento.
 2. Um valor literal entre aspas, como `"Alice"`.
 3. O nome de uma variável de preset, como `length`. Veja [Variáveis de preset](preset-variables.md).
 4. Uma consulta explícita de variável, escrita como `var:name` ou `var.name`.
@@ -81,7 +81,7 @@ Uma palavra solta que não seja palavra-chave é tratada como nome de variável.
 
 ### Aspas
 
-Coloque o texto fixo entre aspas duplas retas ou aspas simples retas. Dentro de um valor entre aspas, escape uma aspa com barra invertida e escreva `\n` para quebrar a linha. Sempre coloque entre aspas um literal que tenha espaço, como `"Dr Smith"`. Um valor de várias palavras sem aspas é lido como um único nome de variável.
+Coloque o texto fixo entre aspas duplas ou simples, retas ou curvas. Dentro de um valor entre aspas, escape uma aspa com barra invertida e escreva `\n` para quebrar a linha. Sempre coloque entre aspas um literal que tenha espaço, como `"Dr Smith"`. Um valor de várias palavras sem aspas é lido como um único nome de variável.
 
 ## Blocos de grupo para vários personagens
 
@@ -144,7 +144,7 @@ Antes de começar: escolha um modelo de decisão em **Decision model** (modelo d
 
 Ele pode responder sim ou não (`decision:`) ou escolher uma entre várias respostas (`decision_choice:`), e um modelo embutido que lê imagens também pode analisar as imagens e os clipes do chat. Para ver os tipos de resposta com mais exemplos, veja [O que um modelo de decisão pode responder](../connections/decision-models.md#what-a-decision-model-can-answer).
 
-Algumas ideias: descrever um novo lugar apenas quando a cena mudou, carregar regras de ritmo de combate apenas durante uma luta, segurar a intensificação em um preset de desenvolvimento lento ou fazer só o personagem abordado responder diretamente em um bloco de grupo.
+Algumas ideias: descrever um novo lugar apenas quando a cena mudou, carregar regras de ritmo de combate apenas durante uma luta, evitar que um preset de desenvolvimento lento se intensifique rápido demais ou fazer só o personagem abordado responder diretamente em um bloco de grupo.
 
 ### Sim ou não: `decision:`
 
@@ -174,8 +174,6 @@ O modelo escolhe entre "angry", "sad" e "none of these". Escreva a declaração 
 
 Para dizer o que uma opção significa na sua história, acrescente critérios depois dela, separados por dois-pontos, com o mesmo tipo de aspas nas duas partes: `== "angry":"Kaelen raises his voice, makes threats or breaks something"`. O modelo continua respondendo "angry". Se uma opção tiver critérios diferentes em vários lugares, valem os primeiros.
 
-<a id="sticky-and-cooldown"></a>
-
 ### Sticky e cooldown
 
 Acrescente `sticky:` e `cooldown:` depois de uma declaração para manter a resposta dela por alguns turnos, em vez de perguntar em todo turno.
@@ -188,15 +186,13 @@ Keep combat pacing rules in effect.
 
 - `sticky:N`: depois de um sim, a declaração continua sim por N turnos sem ser perguntada.
 - `cooldown:N`: começa quando o sticky termina, ou logo depois do sim. Por N turnos, a declaração vale não e não é perguntada.
-- Um turno é cada mensagem nova que o modelo de decisão lê. Regenerar ou dar swipe na mesma mensagem é o mesmo turno, então refazer uma resposta nunca reduz um temporizador.
-- Uma declaração retida não é perguntada e não conta em **Decision statements per turn** (declarações de decisão por turno).
-- Para `decision_choice:`, o sticky mantém a opção escolhida, e o cooldown faz toda comparação valer não.
+- Um turno é cada mensagem nova que o modelo de decisão lê. Regenerar ou dar swipe na mesma mensagem é o mesmo turno, então refazer uma resposta não avança a contagem regressiva de um temporizador.
+- Enquanto sticky ou cooldown se aplica, a declaração não é perguntada e não conta em **Decision statements per turn** (declarações de decisão por turno).
+- Para `decision_choice:`, o sticky mantém a opção escolhida, e, durante o cooldown, toda comparação é falsa.
 - Uma declaração escrita em vários lugares usa o sticky e o cooldown mais longos.
-- O Peek Prompt mostra a resposta retida e nunca avança um temporizador.
+- O Peek Prompt mostra a resposta armazenada e não avança nenhum temporizador.
 
 Para uma entrada de lorebook ativada pelo campo **Decision** dela, use os próprios **Sticky** e **Cooldown** da entrada.
-
-<a id="until-and-while"></a>
 
 ### Until e while
 
@@ -224,8 +220,6 @@ Com **sticky**, acrescente `:and` (também `:restrict`) ou `:or` (também `:exte
 | `while:"..." sticky:5` ou `while:"...":or sticky:5` | Por pelo menos mais 5 turnos, e depois enquanto a declaração while for verdadeira. |
 | `while:"...":and sticky:5` | Por no máximo mais 5 turnos, e se desativa mais cedo se a declaração while for falsa. |
 
-<a id="checking-every-few-turns"></a>
-
 ### Verificar a cada poucos turnos
 
 Acrescente `every:N` para perguntar uma declaração apenas a cada N turnos.
@@ -238,10 +232,8 @@ Describe the new weather in a sentence.
 
 - Ela é perguntada no primeiro turno em que é alcançada, depois 3 turnos mais tarde, e assim por diante. Entre as verificações, ela vale não, não é perguntada e não conta em **Decision statements per turn**.
 - Regenerar ou dar swipe não avança a programação.
-- Sticky e cooldown continuam retendo a resposta. `every:` só decide quando perguntar uma declaração que não está retida.
+- Sticky e cooldown continuam valendo. `every:` só decide quando perguntar uma declaração que sticky ou cooldown ainda não esteja respondendo.
 - Uma declaração escrita em vários lugares usa o menor `every:`.
-
-<a id="priority"></a>
 
 ### Prioridade
 
@@ -257,9 +249,11 @@ Quando um plano de prompt tem mais declarações que o orçamento de **Decision 
 - Uma declaração escrita em vários lugares usa a maior prioridade.
 - As declarações do próprio prompt (preset, cards, persona, notas do autor) são planejadas primeiro. As declarações de lorebook usam as vagas que sobram, qualquer que seja a prioridade delas.
 
+<a id="pictures-and-clips"></a>
+
 ### Imagens e clipes
 
-Um modelo de decisão embutido que lê imagens (Liquid d1, Valen, Winnow) também pode analisar as imagens e os clipes do chat. Ele só faz isso quando a declaração pede: `pictures:N` envia as N imagens mais recentes (até 3), e `clips:1` envia o clipe mais recente (só na versão completa do Valen). Sem esses modificadores, só o texto é enviado.
+Um modelo de decisão embutido que lê imagens (Liquid d1, Valen, Winnow) também pode analisar as imagens e os clipes do chat. Ele só faz isso quando a declaração pede: `pictures:N` envia as N imagens mais recentes (até 3), e `clips:1` envia o clipe mais recente (somente na versão completa do Valen). Sem esses modificadores, só o texto é enviado.
 
 ```text
 {{#if decision:"The picture shows the character at the beach" pictures:1}}...{{/if}}
@@ -267,22 +261,20 @@ Um modelo de decisão embutido que lê imagens (Liquid d1, Valen, Winnow) també
 ```
 
 - As imagens são arquivos enviados, selfies da galeria e ilustrações; os clipes são vídeos de cena gerados. Cada um tem o tamanho reduzido primeiro.
-- Cada imagem ou clipe torna a declaração mais lenta. Os detalhes do modelo mostram quanto tempo cada um leva no seu computador depois que ele rodar nele.
-- `media_within:N` só pergunta a declaração quando uma das N mensagens mais recentes tem uma imagem (ou um clipe, com `clips:`). Nos outros turnos, ela conta como não e não é perguntada.
+- Cada imagem ou clipe torna a declaração mais lenta. Depois que o modelo roda no seu computador, os detalhes dele mostram quanto tempo uma imagem ou um clipe leva ali.
+- `media_within:N` só pergunta a declaração quando uma das N mensagens mais recentes tem uma imagem (ou um clipe, com `clips:`). Nos outros turnos, ela vale não e não é perguntada.
 - As declarações que pedem as mesmas imagens compartilham uma solicitação. Um modelo que só lê texto, ou uma conexão Decision hospedada, nunca recebe nenhuma.
 
 Você pode combinar todos os modificadores em qualquer ordem: `decision:"..." priority:high sticky:3 cooldown:5 every:2`.
 
 ### Sem resposta significa não
 
-Uma condição de decisão é falsa sempre que não há resposta: nenhum modelo de decisão foi definido, ele não respondeu a tempo ou falhou. Para `decision_choice:`, toda comparação é falsa. Planeje levando isso em conta.
+Uma condição de decisão é falsa sempre que não há resposta: nenhum modelo de decisão foi definido, ele não respondeu a tempo ou falhou. Para `decision_choice:`, toda comparação é falsa.
 
-- Use uma decisão para acrescentar ou cortar orientações, nunca para levar conteúdo de que a história depende.
 - Dê a cada bloco de decisão um padrão: nada, ou um `{{else}}` adequado a qualquer turno.
 - Não encadeie decisões de modo que uma resposta errada mude várias outras.
-- Não condicione consentimento, avisos de conteúdo ou instruções de segurança a uma decisão.
 
-Qualquer modelo pode errar. Escreva para "um modelo de decisão", não para um produto específico.
+Qualquer modelo pode responder errado. Para o restante destas orientações, veja [Planejar para respostas erradas](../connections/decision-models.md#plan-for-wrong-answers).
 
 <a id="writing-statements"></a>
 
@@ -298,14 +290,12 @@ Para testar a redação:
 
 1. Selecione um modelo em **Decision model** e clique em **Test** (testar). Isso verifica a conexão com uma amostra fixa. Não testa a sua declaração.
 2. Adicione a declaração ao prompt e envie mensagens em que ela deve ser verdadeira e mensagens em que deve ser falsa.
-3. Use o **Peek Prompt** para ver qual ramo foi enviado. Abra **Decision diagnostics** (diagnóstico de decisões) e escolha **Test decisions** (testar decisões) para obter novas respostas sem gerar uma réplica. Testes hospedados podem gerar cobranças. Veja [Como testar declarações de decisão](../chats/peek-prompt.md#testing-decision-statements).
+3. Use o **Peek prompt** para ver qual ramo foi enviado. Abra **Decision diagnostics** (diagnóstico de decisões) e escolha **Test decisions** (testar decisões) para obter novas respostas sem gerar uma réplica. Testes hospedados podem gerar cobranças. Veja [Como testar declarações de decisão](../chats/peek-prompt.md#testing-decision-statements).
 4. Ajuste a redação e teste novamente. Para ver as respostas das gerações em andamento, ative Debug Mode ou os [logs de depuração](../CONFIGURATION.md#logging-levels).
 
 <a id="limits-and-cost"></a>
 
 ### Limites e custo
-
-<a id="statement-allowance"></a>
 
 #### Orçamento de declarações
 
@@ -317,7 +307,7 @@ Para testar a redação:
 
 As perguntas de ativação de agentes e a ordem de resposta Smart são separadas dessa configuração.
 
-Só entram no plano de uma etapa as declarações que ela pode usar: seções e grupos de preset ativados, opções de variáveis selecionadas e conteúdo de entradas de lorebook ativadas. Uma condição fixa pode excluir uma declaração, como `{{#if char == "Dottore" && decision:"..."}}` enquanto o personagem é Mira. Uma condição de variável não exclui, porque as variáveis podem mudar durante a montagem do prompt. As declarações retidas por sticky, cooldown ou `every:` não ocupam vaga. As declarações que ficam de fora valem não.
+Só entram no plano de uma etapa as declarações que ela pode usar: seções e grupos de preset ativados, opções de variáveis selecionadas e conteúdo de entradas de lorebook ativadas. Uma condição fixa pode excluir uma declaração, como `{{#if char == "Dottore" && decision:"..."}}` enquanto o personagem é Mira. Uma condição de variável não exclui, porque as variáveis podem mudar durante a montagem do prompt. As declarações que sticky, cooldown ou `every:` impedem de perguntar não ocupam vaga. As declarações que ficam de fora valem não.
 
 #### Solicitações e tempo
 
@@ -337,11 +327,7 @@ As respostas ausentes ou que falharam não vão para o cache, então uma nova te
 
 #### Cache de prompts
 
-O cache de prompts do provedor é separado do cache de respostas do Marinara. Ele pode reutilizar um início inalterado do prompt enviado ao seu modelo de chat. Mudar um ramo de decisão pode impedir a reutilização a partir daquele ponto, embora uma parte anterior inalterada ainda possa se qualificar. A cobrança depende do provedor.
-
-Coloque os blocos de decisão que mudam com frequência no fim do prompt, como nas instruções depois do histórico ou em uma nota do autor pouco profunda. Mantenha uma decisão perto do início somente quando a resposta dela raramente muda. As opções de variáveis de preset funcionam do mesmo jeito, porque o texto delas entra onde `{{name}}` aparece.
-
-Em uma conta Anthropic direta com **Ativar o cache de prompt** (ativar o cache de prompt) ligado, Marinara marca o fim do prompt de sistema e uma mensagem do chat que fica **Profundidade do cache** (profundidade do cache) mensagens antes da mais recente (5 por padrão). Uma mudança antes do histórico pode invalidar o limite do sistema e o histórico posterior. Uma mudança depois do limite marcado no histórico pode preservar a parte em cache. Quando o chat tem um resumo, uma terceira marca fica logo antes de **Past Events**: o turno que salva um novo resumo reenvia Past Events e o histórico, enquanto o prompt de sistema anterior continua sendo lido do cache. Os modelos Claude do OpenRouter recebem a mesma marca. Os comprimentos mínimos de cache variam por modelo. Veja o guia atual do provedor: o [guia de cache de prompts da Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) ou o [guia de cache de prompts da OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching).
+O cache de prompt do provedor, que reaproveita um início de prompt sem mudanças, é separado deste cache de respostas. Uma ramificação de decisão alterada pode impedir esse reaproveitamento a partir de onde ela está, então coloque os blocos de decisão que mudam com frequência perto do fim do prompt. Veja [Ordenar as seções para o cache de prompt](presets.md#order-sections-for-prompt-caching).
 
 <a id="when-a-decision-branch-never-appears"></a>
 
@@ -350,12 +336,12 @@ Em uma conta Anthropic direta com **Ativar o cache de prompt** (ativar o cache d
 Causas prováveis, em ordem:
 
 1. Nenhum modelo de decisão foi definido. Toda condição de decisão é falsa. O editor mostra um aviso sob qualquer campo que use uma.
-2. O modelo de decisão não está respondendo: chave errada, falta de créditos ou limite de solicitações em uma conexão hospedada, um modelo local parado ou lento demais, ou um modelo de decisão instalado que não iniciou.
-3. É um modelo de raciocínio que se abstém antes da resposta.
+2. O modelo de decisão não está respondendo: chave errada, falta de créditos ou limite de solicitações em uma conexão hospedada, um modelo local parado ou lento demais, ou um modelo de decisão instalado que não iniciou. Veja a [solução de problemas de modelos de decisão](../connections/decision-models.md#troubleshooting).
+3. É um modelo de raciocínio, que por padrão não responde às verificações executadas antes da resposta.
 4. Há declarações demais na etapa de planejamento, acima do orçamento.
 5. Ele responde, mas abaixo do limiar. Geralmente é a redação.
 
-Veja o que o **Test** informa e use o **Peek Prompt** para ver os ramos que foram enviados. Ele lista as declarações ainda sem resposta, que valem não. Com o nível de log em debug, cada declaração, a resposta dela e se ela foi lida como sim ficam registradas. Veja [Níveis de log](../CONFIGURATION.md#logging-levels). A correção raramente está no preset. Geralmente é a redação, ou um ramo que leva algo de que o prompt não pode abrir mão.
+Veja o que o **Test** informa e use o **Peek prompt** para ver os ramos que foram enviados. Ele lista as declarações ainda sem resposta, que valem não. Com o nível de log em debug, cada declaração, a resposta dela e se ela contou como sim ficam registradas. Veja [Níveis de log](../CONFIGURATION.md#logging-levels). A estrutura do preset raramente é o problema. A causa costuma ser a redação da declaração ou um ramo que contém texto necessário ao prompt em todos os turnos.
 
 ## Guias relacionados
 

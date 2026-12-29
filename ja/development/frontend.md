@@ -44,7 +44,7 @@ Marinara Engineは、Conversation、Roleplay、Game Modeの3つのモードを�
 ナビゲーションは状態が駆動します。URLルーターはありません。何を描画するかは`stores/ui.store.ts`のZustandストアが決めます。
 
 | 遷移先                 | ストアの項目          | 呼び出す関数                                      |
-| ---------------------- | -------------------- | ------------------------------------------------- |
+| --- | --- | --- |
 | キャラクターエディターを開く  | `characterDetailId`  | `openCharacterDetail(id)`                          |
 | ロアブックエディターを開く  | `lorebookDetailId`   | `openLorebookDetail(id)`                           |
 | プリセットエディターを開く  | `presetDetailId`     | `openPresetDetail(id)`                             |
@@ -67,7 +67,7 @@ Marinara Engineは、Conversation、Roleplay、Game Modeの3つのモードを�
 
 UIと実行時の状態には、`packages/client/src/stores/`にあるZustandストア群を使います。`ui.store.ts`は永続化されるストアです。`modal-sizes.store.ts`はサイズ変更可能なダイアログのサイズだけを専用のストレージキーに保存し、サイズ変更でUIのスナップショットを書き直さないようにします。残りは、チャット、エージェント、ゲーム、ローカルモデルのランタイム、翻訳、ダイアログ、バックフィルの実行時状態を保持します。
 
-現在のストアファイルは次のとおりです: `agent.store.ts`、`backfill.store.ts`、`chat-tools-menu.store.ts`、`chat.store.ts`、`combat-screen.store.ts`、`conversation-games.store.ts`、`dialog.store.ts`、`encounter.store.ts`、`floating-window.store.ts`、`gallery.store.ts`、`game-asset.store.ts`、`game-mode.store.ts`、`game-state.store.ts`、`modal-sizes.store.ts`、`roleplay-sheet.store.ts`、`sidecar.store.ts`、`translation.store.ts`、`ui.store.ts`。テーブルゲームのストアは、それぞれのダウンロードできるパッケージに移りました。`conversation-games.store.ts`が扱うのは、Conversationのゲームの選択と準備だけです。`combat-screen.store.ts`は表示中の戦闘画面とラウンドを追跡し、その間だけ上部バーに戦闘の操作を表示できるようにします。`roleplay-sheet.store.ts`は、Roleplayチャットでどのメンバーのルールセットのシートを開いているかを追跡します。
+現在のストアファイルは次のとおりです: `agent.store.ts`、`backfill.store.ts`、`chat-tools-menu.store.ts`、`chat.store.ts`、`combat-screen.store.ts`、`conversation-games.store.ts`、`dialog.store.ts`、`encounter.store.ts`、`floating-window.store.ts`、`gallery.store.ts`、`game-asset.store.ts`、`game-mode.store.ts`、`game-state.store.ts`、`impersonate-draft.store.ts`、`modal-sizes.store.ts`、`roleplay-sheet.store.ts`、`sidecar.store.ts`、`translation.store.ts`、`ui.store.ts`。テーブルゲームのストアは、それぞれのダウンロードできるパッケージに移りました。`conversation-games.store.ts`が扱うのは、Conversationのゲームの選択と準備だけです。`combat-screen.store.ts`は表示中の戦闘画面とラウンドを追跡し、戦闘画面の表示中だけ上部バーに戦闘操作を表示します。`roleplay-sheet.store.ts`はRoleplayチャットで開いているメンバーのルールセットシートを追跡します。`impersonate-draft.store.ts`は、送信前にImpersonateがメッセージ欄へ書き込む、チャットごとの下書きを保持します。
 
 #### `ui.store.ts`: 設定とUIの外枠
 
@@ -91,13 +91,13 @@ UIと実行時の状態には、`packages/client/src/stores/`にあるZustandス
 永続化しません。アクティブなチャットセッションを追跡します。
 
 - `activeChatId`: 表示中のチャット。
-- `messages`: 現在のメッセージ配列。
-- `isStreaming`、`streamBuffer`: 生成中の状態。
+- `isStreaming`、`streamingChatId`、`streamBuffer` / `streamBuffers`: 生成中の状態。
 - `inputDrafts`: チャットごとの下書きメッセージ。
-- `currentInput`: チャット入力欄の現在の値。
 - `perChatTyping`: 入力中インジケーターの状態。
 - `unreadCounts`、`chatNotifications`: 通知バッジ。
 - `abortControllers`: 実行中の生成をキャンセルするためのもの。
+
+メッセージはこのストアにはなく、React Queryのキャッシュ(`useChatMessages`)にあります。入力中にストアを購読するコンポーネントが再レンダリングされないよう、現在の入力値はストアのフィールドではなく、`chat.store.ts`内の専用アクセサーを持つモジュールレベルのスナップショットになっています。
 
 #### `agent.store.ts`: エージェントの実行
 
@@ -107,8 +107,8 @@ UIと実行時の状態には、`packages/client/src/stores/`にあるZustandス
 - `thoughtBubbles`: リアルタイムに表示するエージェントの思考。
 - `echoMessages`: エコーチェンバー(視聴者のチャットを模したもの)。
 - `cyoaChoices`: 分岐選択肢のUI。
-- `debugLog`: パフォーマンス指標とトークン使用量。
-- `failedAgentTypes`: エラーになったエージェント(再試行UI用)。
+- `lastResults`、`taskProgress`: エージェントごとの最新の結果と、リアルタイムの進捗項目。
+- `failedAgentTypes`、`failedAgentFailures`: エラーになったエージェント(再試行UI用)。
 
 #### `game-state.store.ts`: RPGコンパニオン
 
@@ -149,7 +149,7 @@ Roleplayモードのシーンと世界の状態を保持します。
 ### チャットのフック(`use-chats.ts`)
 
 | フック                              | 種類           | 説明                                          |
-| ---------------------------------- | -------------- | -------------------------------------------- |
+| --- | --- | --- |
 | `useChats()`                       | クエリー          | すべてのチャット                                    |
 | `useChat(id)`                      | クエリー          | IDで指定した1件のチャット                            |
 | `useChatMessages(chatId, perPage)` | 無限クエリー | チャットのメッセージをページ単位で取得                |
@@ -168,7 +168,7 @@ Roleplayモードのシーンと世界の状態を保持します。
 ### キャラクターのフック(`use-characters.ts`)
 
 | フック                  | 種類     | 説明                            |
-| ---------------------- | -------- | -------------------------------------- |
+| --- | --- | --- |
 | `useCharacters()`      | クエリー    | すべてのキャラクター                         |
 | `useCharacter(id)`     | クエリー    | 1件のキャラクター(カードデータを解析済み) |
 | `useCreateCharacter()` | ミューテーション | キャラクターを作成                       |
@@ -186,7 +186,7 @@ Roleplayモードのシーンと世界の状態を保持します。
 ### プリセットのフック(`use-presets.ts`)
 
 | フック                           | 種類     | 説明                                                          |
-| ------------------------------ | -------- | ---------------------------------------------------------- |
+| --- | --- | --- |
 | `usePresets()`                 | クエリー    | すべてのプリセット                                                |
 | `usePresetFull(id)` | Query | セクション、グループ、変数を含む1つのプリセット |
 | `useDefaultPreset()` | クエリー | デフォルトのプリセット |
@@ -201,7 +201,7 @@ Roleplayモードのシーンと世界の状態を保持します。
 ### エージェントのフック(`use-agents.ts`)
 
 | フック                | 種類     | 説明                     |
-| -------------------- | -------- | ------------------------------- |
+| --- | --- | --- |
 | `useAgentConfigs()`  | クエリー    | すべてのエージェント設定        |
 | `useCreateAgent()` | ミューテーション | カスタムエージェントを作成 |
 | `useUpdateAgent()` | ミューテーション | エージェント設定を更新 |
@@ -225,7 +225,7 @@ Roleplayモードのシーンと世界の状態を保持します。
 `src/hooks/`フォルダーには、機能ごとのフックが多数あります。代表的なものは次のとおりです。
 
 | ファイル                        | 用途                                       |
-| ------------------------------ | ----------------------------------------- |
+| --- | --- |
 | `use-connections.ts`           | API接続のCRUDと接続テスト             |
 | `use-lorebooks.ts`             | ロアブックとエントリーのCRUD                    |
 | `use-scene.ts`                 | シーンの計画、作成、終了       |
@@ -288,7 +288,7 @@ AIゲームマスター(GM)の画面です。chatフォルダーの外、`compon
 リソースの種類ごとに、チャット領域と入れ替わる全画面エディターがあります。
 
 | エディター            | ファイル                                          | 扱う内容                                                                         |
-| ----------------- | --------------------------------------------- | ------------------------------------------------------------------------------- |
+| --- | --- | --- |
 | カードエディター | `components/cards/CardEditorScreen.tsx` | キャラクターとペルソナのカード: 項目、アバター、画像、ステータス、バージョン、メタデータ |
 | Lorebook Editor   | `components/lorebooks/LorebookEditor.tsx`     | ロアブックのメタデータと、キー、発動条件、挿入設定を持つエントリー   |
 | Preset Editor     | `components/presets/PresetEditor.tsx`         | プロンプトのセクション、グループ、マーカー、生成パラメーター、choice block          |
@@ -304,7 +304,7 @@ AIゲームマスター(GM)の画面です。chatフォルダーの外、`compon
 現在のウィンドウの種類には次のようなものがあります(網羅ではなく代表例です)。
 
 | 種類                        | コンポーネント                     | 用途                                    |
-| -------------------------- | ----------------------------- | ------------------------------------------ |
+| --- | --- | --- |
 | `create-character`         | `CreateCharacterModal`        | キャラクターの簡易作成(名前とアバター) |
 | `create-connection`        | `CreateConnectionModal`       | 接続の簡易作成                   |
 | `create-persona`           | `CreatePersonaModal`          | ペルソナの簡易作成                      |
@@ -326,6 +326,8 @@ AIゲームマスター(GM)の画面です。chatフォルダーの外、`compon
 
 ウィンドウの共通パターン: どのウィンドウも`{ open, onClose }`を受け取り、中身を`Modal`ベースコンポーネントで包み、API呼び出しにはミューテーションを使い、`mutation.isPending`から読み込み中の表示を出します。
 
+<a id="panel-system-componentspanels"></a>
+
 ### パネルシステム(`components/panels/`)
 
 パネルはサイドバー内でチャットと入れ替わって開き、検索、並べ替え、絞り込みができるリソース一覧を表示します。リソースをクリックすると、中央ペインにそのエディターが開きます。
@@ -340,7 +342,7 @@ AIゲームマスター(GM)の画面です。chatフォルダーの外、`compon
 ### UIプリミティブ(`components/ui/`)
 
 | コンポーネント          | 説明                                                            |
-| ------------------ | --------------------------------------------------------------------- |
+| --- | --- |
 | `Modal`            | 基本のウィンドウ。背景クリック、Escキー、開閉アニメーションに対応。`resizeKey`を指定するとコンピューターで辺や角からサイズ変更でき(中央位置を保持)、専用ストア`modal-sizes.store.ts`でキーごとにサイズを記憶します。 |
 | `ColorPicker`      | 単色またはグラデーションのピッカー。プリセットの見本付き                   |
 | `ExpandedTextarea` | 長い文章を編集するための全画面ポータルオーバーレイ              |
@@ -383,7 +385,7 @@ UIコンポーネントはすべて制御コンポーネント(valueとonChange)
 | コンポーネント内のメディアクエリー | `useMatchMedia`。`PHONE_LAYOUT_QUERY`などの名前付きクエリーを使います | `hooks/use-match-media.ts` |
 | 選択またはドロップしたファイルの読み取り | `readBlobAsDataUrl` | `lib/read-file.ts` |
 
-削除前には`showConfirmDialog({ ..., tone: "destructive" })`で確認し、ブラウザーの`confirm()`は使わないでください。
+削除は、ブラウザーの`confirm()`ではなく、`showConfirmDialog({ ..., tone: "destructive" })`で先に確認します。
 
 ## APIクライアント(`lib/api-client.ts`)
 
@@ -394,7 +396,7 @@ import { api, ApiError } from "@/lib/api-client";
 ```
 
 | メソッド                         | シグネチャ           | 説明                           |
-| ------------------------------ | ------------------- | ------------------------------------- |
+| --- | --- | --- |
 | `api.get<T>(path)`             | `GET /api{path}`    | JSONを取得                            |
 | `api.post<T>(path, body)`      | `POST /api{path}`   | JSONを送信し、JSONを受け取る               |
 | `api.put<T>(path, body)`       | `PUT /api{path}`    | 全体を更新                            |
@@ -405,6 +407,8 @@ import { api, ApiError } from "@/lib/api-client";
 | `api.streamEvents(path, body)` | `POST /api{path}`   | SSEの非同期ジェネレーター(すべてのイベント種別) |
 
 エラーは`ApiError`としてthrowされます。`status`と`message`のプロパティーを持ちます。
+
+<a id="pickers-and-dropdowns"></a>
 
 ## ピッカーとドロップダウン
 
@@ -459,7 +463,7 @@ import { api, ApiError } from "@/lib/api-client";
 
 Personal Extensionsは、サーバーに保存され、ハッシュの完全一致で承認される、サンドボックス内で動くコードです。AddonsのUIは`use-personal-extensions.ts`を使います。`PersonalExtensionInjector.tsx`は、承認済みのBrowser用コードを不透明オリジンのサンドボックス化iframe内の専用Workerで実行し、変更不可のアクティブチャットのコンテキストスナップショットを仲介します。コンテキストの項目は常に存在します。アクティブなチャットがないときは`chatId`と`characterId`が`null`になり、`characterIds`は空になります。アクティブなキャラクターカードと選択中のペルソナの一部の項目を読むには、別途宣言してハッシュに紐づけた権限が必要です。サーバー側の拡張機能は、macOSのSeatbeltまたはLinuxのBubblewrap内の独立したNodeプロセスで動き、どちらのバックエンドも使えない場合は動作を停止します。外部ソースを使うには、`.env`のゲートに加えて、一覧表示、承認、実行の各境界でDanger Zoneのオプトインが必要です。
 
-この機能を変更する前に、[Personal Extensionのアーキテクチャ](personal-extensions.md)を読んでください。
+この機能を変更する前に、[Personal Extensionのアーキテクチャ](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/docs/development/personal-extensions.md)を読んでください。
 
 ## 共有パッケージ(`packages/shared`)
 
@@ -479,7 +483,7 @@ Personal Extensionsは、サーバーに保存され、ハッシュの完全一�
 入力の検証はすべて`packages/shared/src/schemas/`のZodスキーマで行います。代表的なファイルは次のとおりです。
 
 | スキーマファイル             | 対象エンティティー                                                           |
-| ----------------------- | ------------------------------------------------------------------ |
+| --- | --- |
 | `agent.schema.ts`       | AgentConfigの作成と更新、エージェントのフェーズ、結果の種別          |
 | `character.schema.ts`   | キャラクターカード、互換性のメタデータ、character book、グループ   |
 | `chat.schema.ts`        | チャットの作成、メッセージの作成、生成リクエスト                   |
@@ -497,7 +501,7 @@ Personal Extensionsは、サーバーに保存され、ハッシュの完全一�
 エンティティーの型定義は`packages/shared/src/types/`にあります。主なファイルの例は次のとおりです。
 
 | 型のファイル             | 主なインターフェイス                                                                                              |
-| --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `agent.ts`            | `AgentConfig`, `AgentResult`, `AgentContext`, `ToolDefinition`, `ToolCall`, `ToolResult`, `BUILT_IN_AGENTS` |
 | `character.ts`        | `Character`, `CharacterCardV2`, `CharacterData`, `RPGStatsConfig`                                           |
 | `chat.ts`             | `Chat`, `ChatMetadata`, `Message`, `MessageExtra`, `GenerationInfo`, `StreamEvent`                          |
@@ -514,18 +518,18 @@ Personal Extensionsは、サーバーに保存され、ハッシュの完全一�
 ### ユーティリティー
 
 | ファイル              | 用途                                                                                                                                    |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| --- | --- |
 | `macro-engine.ts` | `resolveMacros(template, context)`: `{{date}}`、`{{char}}`、`{{random}}`、`{{roll:2d6}}`、`{{getvar::name}}`などのマクロを置き換えます     |
 | `xml-wrapper.ts`  | `nameToXmlTag()`: 表示名をXMLタグ用のスラッグに変換します(「World Info (Before)」は「world_info_before」になります)                           |
 
 ## APIエンドポイント
 
-サーバー(`packages/server`)は`/api`以下にREST APIを公開します。以下は全体像であり、網羅した一覧ではありません。正確な情報は`packages/server/src/routes/index.ts`と個々のルートファイルにあります。
+サーバー(`packages/server`)は`/api`以下にREST APIを公開します。以下は全体像であり、網羅した一覧ではありません。正確な情報は`packages/server/src/routes/index.ts`と個々のルートファイルにあります。そこで登録されていても以下で説明していないプレフィックスには、`/api/access`、`/api/admin`、`/api/android-auth`、`/api/audio`、`/api/chat-insights`、`/api/connection-accounts`、`/api/csrf`、`/api/custom-agent-repositories`、`/api/decision`、`/api/docs`、`/api/library-folders`、`/api/local-models`、`/api/multiplayer`、`/api/notices`、`/api/source-mode`、`/api/ui-languages`、`/api/utility-sidecar`があります。
 
 ### 主要リソース
 
 | プレフィックス               | メソッド                  | 説明                                                                                |
-| -------------------- | ------------------------ | ----------------------------------------------------------------------------------- |
+| --- | --- | --- |
 | `/api/characters`    | GET, POST, PATCH, DELETE | キャラクターのCRUD、グループ、エクスポート(JSONまたはPNG)                                               |
 | `/api/chats`         | GET, POST, PATCH, DELETE | チャットのCRUD、メッセージ、メタデータ、接続と接続解除                                     |
 | `/api/prompts`       | GET, POST, PATCH, DELETE | プリセットのCRUD、セクション、グループ、choice block、エクスポート                                      |
@@ -544,14 +548,14 @@ Personal Extensionsは、サーバーに保存され、ハッシュの完全一�
 ### 生成
 
 | エンドポイント                     | メソッド | 説明                                          |
-| ---------------------------- | ------ | ---------------------------------------------------- |
+| --- | --- | --- |
 | `/api/generate`              | POST   | エージェントパイプラインを伴うメインのSSE生成          |
 | `/api/generate/retry-agents` | POST   | 呼び出し側が指定したエージェント種別をSSEで再実行 |
 
 ### チャットの機能
 
 | プレフィックス                    | エンドポイント                        | 説明                  |
-| ------------------------- | -------------------------------- | ---------------------------- |
+| --- | --- | --- |
 | `/api/chat-folders`       | CRUDと並べ替え                | チャットフォルダーの管理       |
 | `/api/conversation` | schedule, status, activity, autonomous | 自律メッセージ送信システム |
 | `/api/scene`              | create, plan, conclude           | シーンの分岐             |
@@ -568,7 +572,7 @@ Personal Extensionsは、サーバーに保存され、ハッシュの完全一�
 ### メディアとアセット
 
 | プレフィックス                        | 説明                  |
-| ----------------------------- | ---------------------------- |
+| --- | --- |
 | `/api/avatars/file/:filename` | アバター画像の配信         |
 | `/api/backgrounds`            | 背景のCRUDとアップロード  |
 | `/api/sprites/:characterId`   | スプライトの表情の管理 |
@@ -588,7 +592,7 @@ Personal Extensionsは、サーバーに保存され、ハッシュの完全一�
 ### 外部サービスとの連携
 
 | プレフィックス                          | 説明                  |
-| ------------------------------- | ---------------------------- |
+| --- | --- |
 | `/api/bot-browser/chub/*`       | Chubのキャラクター検索        |
 | `/api/bot-browser/janny/*`      | JannyAIの検索                  |
 | `/api/bot-browser/pygmalion/*`  | Pygmalionの検索               |
@@ -601,7 +605,7 @@ Personal Extensionsは、サーバーに保存され、ハッシュの完全一�
 ### システム
 
 | エンドポイント                        | 説明                             |
-| ------------------------------- | --------------------------------------- |
+| --- | --- |
 | `/api/updates/check` | GitHubリリースに対するバージョン確認。gitインストールの場合は、チェックアウトがアップデートチャンネルからどれだけ遅れているかも確認 |
 | `/api/updates/channel` | アップデートチャンネル、現在のブランチ、チャンネル一覧 |
 | `/api/updates/apply` | アップデートを適用 |
@@ -623,17 +627,23 @@ Personal Extensionsは、サーバーに保存され、ハッシュの完全一�
 
 ## PWAへの対応
 
-このアプリはVitePWAで構成したProgressive Web Appです。
+このアプリはProgressive Web Appです。
 
 - マニフェスト: `public/manifest.json`。アプリ名は「Marinara Engine」、表示モードはstandalone、テーマはダークです。
 - アイコン: 64pxのファビコン、192pxと512pxのマスカブルアイコン、スプラッシュ用のロゴ。
-- Service worker: Workboxを`registerType: "prompt"`で使用するため、新しいバージョンはユーザーが受け入れるまで待機します。
-- キャッシュ: 静的アセットはキャッシュし、`/api/*`のルートはNetworkOnlyです。
+- Service Worker: `public/sw.js`です。手書きのファイルで、`main.tsx`で登録します。ページから通知を出せない環境(Android版Chrome、iPhoneにインストールしたアプリ)でメッセージの通知を表示し、通知がクリックされるとアプリを開きます。ファイルはキャッシュせず、`fetch`ハンドラーもありません。新しいバージョンは確認なしで切り替わり、2.5.4までのバージョンが同じアドレスに置いていたWorkboxのworkerのキャッシュを削除します。
+- キャッシュ: ブラウザー自身のキャッシュを使い、サーバーの`platform/client-static-config.ts`が付けるヘッダーに従います。`assets/`のファイルは名前にフィンガープリントを、Professor Mariのスプライトパックはアドレスにバージョンを含むため、どちらも1年間残ります。その他の画像は1日残ります。差し替えた画像は、アップデートから1日以内に表示されます。`index.html`は毎回ブラウザーがサーバーに問い合わせます。
+- workerがない環境: スマートフォン版アプリにはこのファイルが含まれません。Viteの開発サーバーではクライアントが登録しません。デスクトップアプリのウィンドウではService Workerを使えません(`desktop/preload.cjs`)。
 - キープアライブ: `lib/keep-alive.ts`がWeb Locks APIとBroadcastChannelのpingを使い、タブがスリープしないようにします。
 
 ### バージョン不一致の検出
 
 `App.tsx`は5分ごとに`/api/health`をポーリングします。サーバーのバージョンがクライアントのキャッシュ済みバージョンと異なる場合、クライアントは`lib/browser-runtime.ts`の`forceRefreshSpa`で自身を再読み込みします。この関数はService workerの登録を解除し、キャッシュを消去します。
+
+アップデートの前から開いたままのタブは、新しいビルドにないスクリプトを必要とすることがあります。また、サーバーに接続できない間は、どのスクリプトも読み込めません。Viteはどちらの場合も`vite:preloadError`を通知します。すると、同じファイルの`registerPreloadErrorRecovery`が`/api/health`に問い合わせます。
+
+- エラーも含めて何らかの応答があれば、そのスクリプトはもう存在しません。ページは一度だけ再読み込みし、新しいビルドに切り替わります。
+- リクエストが失敗するか、5秒以内に応答がなければ、サーバーに接続できない状態です。この場合、ページは再読み込みしません。再読み込みすると、Marinaraの代わりにブラウザーのエラーページが表示されるためです。サーバーに接続できないことは、`App.tsx`の`AppRecoveryBoundary`が表示します。ページは数秒ごとに問い合わせを繰り返し、サーバーが応答すると再読み込みします。
 
 ## エージェントシステム
 
@@ -652,7 +662,7 @@ Personal Extensionsは、サーバーに保存され、ハッシュの完全一�
 軽量なEngine本体は、実行時のエージェントレジストリーが空の状態で出荷されます。公開カタログの[Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents)からインストールしたパッケージが、検証済みのエージェントマニフェスト、クライアントとサーバーの機能エントリーポイント、UIのスロットを実行時に追加します。有効な定義は互換性のために`BUILT_IN_AGENTS`から参照できますが、実体は同梱の実装ではなくインストール済みパッケージです。公式カタログには次のパッケージがあります。
 
 | エージェント                    | フェーズ           | 機能                                                      |
-| ------------------------ | --------------- | ----------------------------------------------------------------- |
+| --- | --- | --- |
 | `prose-guardian`         | post_processing | 文章の質を保つ(繰り返しの抑制、描写重視)       |
 | `continuity`             | post_processing | 整合性の問題を検出し、書き直しの指示を出せる        |
 | `director`               | pre_generation  | 物語の方向づけと、任意でSecret Plotの状態を挿入する       |

@@ -62,6 +62,8 @@ Clique em **⋯** no fim da linha de um modelo ou clique com o botão direito na
 | **Exportar** | Salva o modelo em um arquivo. |
 | **Remove** (remover) | Exclui o modelo depois que você confirma. A confirmação lista o que usa o modelo. |
 
+<a id="folders"></a>
+
 ## Pastas
 
 As pastas agrupam os seus modelos, por exemplo **RP** e **Work**. Um modelo fica em uma pasta só.
@@ -80,6 +82,8 @@ O Shuffle faz o chat escolher um modelo diferente a cada resposta que escreve. U
 2. Em um chat, abra **Model for this chat** pela caixa de mensagem, ou **Configurações do chat → Conexão → Modelo**, e escolha **Shuffle** (sortear).
 
 A partir daí, cada resposta sorteia um modelo do seu conjunto do Shuffle.
+
+<a id="pick-some-models-more-often"></a>
 
 ### Escolha alguns modelos com mais frequência
 
@@ -105,6 +109,8 @@ O painel clássico de Conexões tem mais algumas ferramentas. Mude para ele com 
 - **⋯** em uma conexão também tem **Testar**, **Selecionar modelos** (mover ou excluir vários de uma vez), **Duplicar** e **Desligar** / **Ligar**.
 - **Mais ações** (três pontos), no topo do painel, tem **Recolher todas as conexões**, **Abrir todas as conexões**, **Mostrar apenas Desativada ou Precisa de chave** e **Mostrar selos de custo**.
 
+<a id="export-and-import"></a>
+
 ## Exportar e importar
 
 Você pode exportar as conexões para um arquivo, para fazer backup ou levá-las a outra instalação, e importá-las depois.
@@ -115,7 +121,7 @@ Você pode exportar as conexões para um arquivo, para fazer backup ou levá-las
 - **Exportar tudo:** clique em **Exportar todas as conexões** (o ícone de envio ao lado de **Importar**) no topo da página Conexões. Marinara lembra que o arquivo não tem chaves. Clique em **Export** (exportar).
 - **Importar:** clique em **Importar** no topo da página Conexões. Solte um ou mais arquivos (`.json`, `.jsonl` ou `.zip`) na janela, ou clique para procurar os arquivos. Isso inclui o `marinara-connections.zip` que você exportou. Cada conexão importada fica com a chave vazia até você preenchê-la.
 
-Um modelo sozinho é baixado como um arquivo `.connection.json`. Vários vêm juntos como `marinara-connections.zip`. As estrelas vão junto. O catálogo de modelos do serviço não vai, então ele é carregado de novo na primeira vez que você abrir os modelos da conexão.
+Um modelo sozinho é baixado como um arquivo `.connection.json`. Vários vêm juntos como `marinara-connections.zip`. As estrelas vão junto. O catálogo de modelos do serviço não é incluído, então ele é carregado de novo na primeira vez que você abrir os modelos da conexão.
 
 ## Guias relacionados
 

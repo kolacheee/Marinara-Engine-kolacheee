@@ -38,6 +38,8 @@ Las opciones de **Filtrar por fuente**, **Todas las fuentes**, **Mis subidas**, 
 
 En el selector del chat, tocar una imagen o hacer clic en ella la aplica a este chat; no hay un botón aparte para hacerlo.
 
+<a id="import-a-background"></a>
+
 ### Importar un fondo
 
 1. En la ventana **Background Library**, busca **Import Backgrounds** (Importar fondos) junto al cuadro de búsqueda.
@@ -55,7 +57,11 @@ Cada archivo debe ser JPG, PNG, GIF, WebP o AVIF, de hasta 20 MB. Marinara compr
 - Las fichas de carpeta **All folders** (Todas las carpetas), **Favorites** (Favoritos) y **Unfiled** (Sin archivar), más una ficha por cada carpeta, filtran por carpeta.
 - En las etiquetas, **All** (Todas) borra los filtros de etiquetas. Expande **Tags** (Etiquetas) y elige una o más etiquetas. Una imagen coincide si tiene cualquiera de las etiquetas elegidas.
 
+- **Versiones** (el botón de capas) aparece cuando la biblioteca tiene versiones de una imagen según el clima o la hora del día. Desactivado, esas versiones quedan debajo de su imagen original. Activado, cada una es una imagen propia en la cuadrícula, con su propio menú **⋯**. Consulta [Fondos creados por Illustrator](../media/scene-backgrounds.md).
+
 Haz clic en la estrella de una imagen para añadirla a tus favoritos. No cambia el fondo predeterminado.
+
+<a id="find-pictures-by-what-they-show"></a>
 
 ### Buscar imágenes por lo que muestran
 
@@ -92,6 +98,8 @@ Solo puedes renombrar las imágenes **My upload**.
 1. Haz clic en el lápiz (**Rename background**, Renombrar el fondo) de la imagen.
 2. Escribe el nuevo nombre. No necesitas la extensión del archivo.
 3. Haz clic en **Save** (Guardar).
+
+<a id="tag-a-background"></a>
 
 ### Etiquetar un fondo
 
@@ -142,7 +150,7 @@ En 0 se lee **Off** y los fondos se mantienen nítidos. El predeterminado es 0.
 
 | Ajuste | Dónde se guarda |
 | --- | --- |
-| El fondo de un chat | Con ese chat en el servidor. Sigue al chat en cualquier dispositivo. |
+| El fondo de un chat | Con ese chat en el servidor. La ves en cualquier dispositivo donde abras el chat. |
 | Las carpetas y sus asignaciones | En el servidor, con la biblioteca. |
 | El fondo de Roleplay predeterminado y **Desenfoque del fondo** | Por dispositivo. No se sincronizan entre navegadores ni dispositivos. |
 

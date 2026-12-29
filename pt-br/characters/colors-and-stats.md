@@ -14,6 +14,8 @@ A aba **Colors** define três cores: a cor do nome, a cor do diálogo e a cor da
 
 **Extract Colors from Avatar** (extrair as cores do avatar) escolhe as três cores a partir da imagem do avatar. Enquanto não existe avatar, o botão fica desativado e mostra **Upload an avatar first**. Depois, você ainda pode mudar qualquer cor manualmente.
 
+<a id="the-three-colors"></a>
+
 ### As três cores
 
 Defina cada uma pelo campo de cor ou digite um valor:
@@ -24,7 +26,7 @@ Defina cada uma pelo campo de cor ou digite um valor:
 | **Cor de destaque do diálogo** | O texto dentro das aspas de diálogo. | `#ffd700` |
 | **Cor da caixa de mensagem** | O fundo do balão de mensagem do Roleplay. | `#123456` |
 
-**Cor de exibição do nome** também aceita um gradiente CSS, uma transição suave entre cores:
+**Name display color** também aceita um gradiente CSS, uma transição suave entre cores:
 
 ```text
 linear-gradient(90deg, #f59e0b, #ef4444)
@@ -36,9 +38,11 @@ Para mudar a transparência, use **Configurações → Roleplay → Mensagens de
 
 O controle deslizante multiplica a transparência salva na cor da caixa de mensagem do seu personagem e da sua persona: uma cor com alfa próprio, como `rgba(255, 255, 255, 0.25)` ou `#FFFFFF40`, aparece com esse alfa multiplicado pelo valor do controle deslizante. Os valores de cor que você salvou continuam como estão. As cores do nome e do diálogo não são afetadas.
 
-Com **Aplicar as cores do preset** (aplicar cores do preset) ativado, a cor de fundo escolhida para o widget do chat define o preenchimento do balão, e o controle deslizante determina a transparência desse preenchimento diretamente.
+Com **Use widget colors in chat** (usar as cores do widget no chat) ativado, a cor de fundo escolhida para o widget do chat define o preenchimento do balão, e o controle deslizante determina a transparência desse preenchimento diretamente.
 
-Os pontos de personalização do plano de fundo dos temas personalizados e o Card CSS ainda podem substituir o estilo dos balões do aplicativo.
+As configurações de plano de fundo dos temas personalizados e o Card CSS ainda podem substituir o estilo dos balões do aplicativo.
+
+<a id="where-your-colors-show"></a>
 
 ### Onde as cores aparecem
 
@@ -84,30 +88,36 @@ JSON é um formato de texto simples para dados. Ele permite copiar um conjunto i
 
 Se o texto não for JSON válido, ou se faltar um desses valores em uma barra ou ela tiver um `max` menor que 1, um erro aparece acima da caixa e as barras ficam como estavam até você corrigir. Para ver as barras como linhas novamente, clique em **Campos**.
 
+<a id="mrpg-picks-on-a-card"></a>
+
 ### Escolhas de MRPG em um card
 
-As duas abas **Stats** têm uma seção **Game Mode** com um bloco **MRPG**, para partidas com classes MRPG (toda partida nova). Cada partida rola de novo os status MRPG de cada personagem, então o card não guarda números, só três escolhas. Um assistente guiado pede cada uma delas em uma etapa:
+As duas abas **Estatísticas** têm uma seção **Game Mode** com um bloco **MRPG**, para partidas com classes MRPG (toda partida nova). Cada partida rola de novo os status MRPG de cada personagem, então o card não guarda números, só três escolhas. Um assistente guiado pede cada uma delas em uma etapa:
 
 1. **Árvore**: a árvore em que o personagem começa. **Auto** deduz a árvore a partir da descrição e da personalidade do card e mostra em qual árvore isso resulta.
-2. **Forte em**: até dois status nos quais o personagem progride bem. Cada status diz o que faz.
-3. **Fraco em**: um status no qual ele progride mal, ou nenhum.
+2. **Forte em**: até dois status que crescem mais rápido neste personagem. O assistente mostra o que cada status faz.
+3. **Fraco em**: um status que cresce mais devagar, ou nenhum.
 4. **Revisão**: a classe em que o personagem começa uma partida nova, no nível 1, com a fileira, todos os status, MP e Stamina.
 
 Cada escolha é preservada à medida que você a faz, e **Voltar**, **Avançar** e os nomes das etapas permitem mudar de etapa. Clique em **Concluir** na última etapa. Em seguida, o bloco mostra a revisão: a classe inicial e os status dela, com os fortes e o fraco marcados. Clique em **Editar** para passar pelo assistente de novo. Salve o card normalmente para manter as mudanças.
 
-As escolhas de pontos fortes e fracos influenciam o crescimento oculto do personagem em cada partida. A árvore irmã vem do temperamento dele na partida, e não do card. Veja [Game Mode: classes MRPG](../game/mrpg-classes.md#choose-a-characters-trees).
+As escolhas **Forte em** e **Fraco em** tornam o crescimento de alguns status mais ou menos provável em cada partida. A árvore irmã do personagem depende do temperamento dele na partida, e não do card. Veja [Game Mode: classes MRPG](../game/mrpg-classes.md#choose-a-characters-trees).
 
 Os **Status de Roleplay** abaixo do bloco são os pools e os atributos descritos acima. Os chats de Roleplay e as partidas Legacy usam esses valores. Uma partida MRPG usa o bloco MRPG e nunca cria uma ficha a partir deles.
 
+<a id="game-mode-icon"></a>
+
 ### Ícone de Game Mode
 
-As duas abas **Stats** têm um bloco **Ícone de Game Mode**. Ele define a imagem no token redondo deste personagem ou desta persona no tabuleiro durante um combate em Game Mode. Um pequeno token ao lado das opções mostra o que o tabuleiro vai desenhar.
+As duas abas **Stats** têm um bloco **Ícone de Game Mode**. Ele define a imagem no token redondo deste personagem ou desta persona no tabuleiro durante um combate em Game Mode. Um pequeno token ao lado das opções mostra como ele vai ficar no tabuleiro.
 
 - **Avatar** é o padrão. Usa o avatar ou, quando não há avatar, as iniciais.
 - **Custom image** (imagem personalizada) usa uma imagem da própria galeria do card. Escolha uma das imagens exibidas ali ou envie uma nova, que é adicionada à galeria. Salve o card uma vez antes de usar esta opção.
 - **Initials** (iniciais) sempre mostra as iniciais, mesmo com um avatar.
 
 A mesma imagem aparece para este personagem nos outros estilos de combate. Se você excluir a imagem escolhida da galeria, o bloco avisa. Escolha outra ou volte para **Avatar**.
+
+<a id="ruleset-sheets"></a>
 
 ### Fichas de conjuntos de regras
 
@@ -123,12 +133,14 @@ Você também pode pedir à Professor Mari que preencha ou altere uma ficha, por
 
 Alguns conjuntos trazem magias, ataques e características prontas. As listas que eles preenchem têm um botão **Add from catalog** (adicionar do catálogo), que abre um seletor com busca. As linhas que ele adiciona são cópias que você edita como qualquer outra.
 
-- Uma célula que o conjunto mantém para você, como usos que acompanham um valor de atributo ou um recurso de classe que cresce com o nível, aparece no lugar, mas não aceita digitação. Ela traz a observação "Set by the ruleset" e é recalculada toda vez que você edita a ficha.
+- Algumas células são preenchidas pelo conjunto de regras, como um número de usos baseado em um valor de atributo ou um recurso de classe que cresce com o nível. Você vê essas células, mas não pode digitar nelas. Elas mostram a observação "Set by the ruleset" e são recalculadas toda vez que você edita a ficha.
 - Quando o texto do próprio conjunto para uma dessas linhas mudou desde que você a escolheu, uma linha abaixo da lista diz quantas linhas têm texto mais novo, com um botão **Review** (revisar). A revisão mostra cada linha com o seu texto ao lado do texto do conjunto, e uma marcação por linha. **Update selected** (atualizar as selecionadas) grava só as linhas marcadas. Só o texto é comparado. Números, botões liga/desliga e tudo o que você digitou em outra coluna ficam como estão.
 
 Uma ficha de um conjunto que você não tem instalado é mantida. Ela aparece como uma linha com um botão **Remove** (remover), nunca é enviada à IA, volta a ser editável quando você instala esse conjunto e vai junto com o card quando você o exporta. Uma ficha de um conjunto instalado que esta versão não consegue ler, por exemplo uma salva por uma versão mais nova, também é mantida como está. A entrada dela só oferece **Remove this sheet** (remover esta ficha), para que uma ficha nova nunca a sobrescreva por acidente. Cada ficha tem um limite de 64 KB.
 
 As fichas de conjuntos de regras são independentes de **Ativar Status de Roleplay**. Uma partida com as regras próprias do Marinara as ignora. Uma partida com um conjunto de regras usa a ficha no lugar dos Attributes acima para os testes.
+
+<a id="how-agents-update-your-stats"></a>
 
 ## Como os agentes atualizam os status
 

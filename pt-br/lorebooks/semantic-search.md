@@ -2,9 +2,9 @@
 
 Com a busca semântica, uma entrada do lorebook é acionada pelo sentido, e não só pelas palavras-chave exatas. Assim, uma entrada com a palavra-chave "espada" pode corresponder a uma mensagem que diz "lâmina". Use quando o seu texto usa muitas palavras diferentes para a mesma ideia.
 
-Isso funciona com embeddings, listas de números que capturam o sentido de um texto. Marinara salva um embedding, também chamado de vetor, para cada entrada. Criar esses embeddings se chama vetorização. Durante o chat, Marinara gera o embedding das suas mensagens recentes e localiza as entradas mais próximas.
+Isso funciona com embeddings, que são listas de números que representam o sentido de um texto. Marinara salva um embedding, também chamado de vetor, para cada entrada. Criar esses embeddings se chama vetorização. Durante o chat, Marinara gera o embedding das suas mensagens recentes e localiza as entradas mais próximas.
 
-A busca semântica acrescenta correspondências. As suas palavras-chave continuam funcionando. As correspondências por palavra-chave e por sentido têm a mesma prioridade dentro dos orçamentos, então, quando nem tudo cabe, quem decide é a **Order** (ordem) da entrada.
+A busca semântica acrescenta correspondências. As suas palavras-chave continuam funcionando. As correspondências por palavra-chave e por sentido têm a mesma prioridade dentro dos orçamentos. Quando nem todas as correspondências cabem, a **Order** (ordem) da entrada decide quais são acrescentadas.
 
 ## Como configurar a busca semântica
 
@@ -16,8 +16,8 @@ Antes de começar: você precisa de uma conexão cujo serviço ofereça embeddin
 
 Opção 1: uma conexão com um modelo de embeddings.
 
-1. Abra **Connections** (Conexões) e clique no modelo para abrir **Edit model** (editar modelo).
-2. Clique em **More** (mais) e localize **Semantic search (embeddings)** (busca semântica por embeddings).
+1. Abra **Conexões** e clique no modelo para abrir **Editar modelo**.
+2. Clique em **Mais** e localize **Busca semântica (embeddings)**.
 3. Digite o nome de um modelo de embeddings, como `text-embedding-3-small`. Se não tiver certeza do nome, procure na documentação do seu serviço ou use o modelo embutido.
 4. Salve o modelo.
 5. Clique em **Test embedding** (testar embedding) para conferir. Marinara salva primeiro, gera o embedding de um exemplo curto e mostra o tamanho do vetor, como "1536 dimensions", ou o erro que o serviço devolveu.
@@ -30,7 +30,7 @@ Para tornar uma fonte o padrão de todas as conexões que não definem nenhuma, 
 
 ### Passo 2: ative Vectors
 
-A busca semântica vem desativada em lorebooks novos.
+Um lorebook novo começa com **Vectors** desativado, a menos que você tenha ativado **Vectors** na janela **Create lorebook** (criar lorebook) ou **Vectors on for new lorebooks** (vetores ativados para novos lorebooks) em **Settings → Advanced → Features** (Configurações → Avançado → Recursos).
 
 1. Abra o lorebook e clique em **Configurações do lorebook** (a aba **Visão geral** no layout clássico).
 2. Ative **Vectors**. Com ele ativado, as entradas também podem ser encontradas pelo sentido. Com ele desativado, as palavras-chave continuam funcionando e o lorebook não é vetorizado.
@@ -39,7 +39,7 @@ Com **Vectors** desativado, o painel diz "Semantic search is disabled by the lor
 
 ### Passo 3: vetorize as entradas
 
-1. No painel **Semantic search (embeddings)**, escolha uma fonte no menu suspenso. A primeira opção é **No semantic search**. Em seguida vem **Built-in model**, quando disponível, e depois as suas conexões elegíveis.
+1. No painel **Semantic search (embeddings)**, escolha uma fonte no menu suspenso. A primeira opção é **No semantic search**. Em seguida vêm os modelos embutidos, quando baixados (**Modelo embutido (embeddings)**, depois **Modelo embutido**), e depois as suas conexões elegíveis.
 2. Clique em **Vectorize N missing**, por exemplo "Vectorize 5 missing".
 3. Espere. Um chip mostra o progresso, como "8/12 entries vectorized", e fica verde quando todas terminam.
 
@@ -57,7 +57,7 @@ Depois que você liga **Vetores**, o painel aparece em **Configurações do lore
 
 **Include character context** (incluir o contexto dos personagens) também busca nas respostas recentes dos personagens, separado das suas mensagens, e fica com a correspondência mais forte. Ele gera embeddings de mais texto e vem desativado por padrão. **Mensagens da consulta** passa então a valer também para as respostas dos personagens.
 
-Um **Limite de pontuação** baixo, como 0.2, deixa passar mais entradas, mas corre o risco de trazer correspondências fora do assunto. Um alto, como 0.5, só aceita sentidos bem próximos. Comece pelo padrão.
+Um **Score threshold** baixo, como 0.2, encontra mais entradas correspondentes, mas corre o risco de trazer correspondências fora do assunto. Um alto, como 0.5, só aceita sentidos bem próximos. Comece pelo padrão.
 
 **Limite de vetores** conta só as correspondências por sentido. Os seus orçamentos de tokens normais continuam valendo.
 
@@ -72,7 +72,7 @@ Um **Limite de pontuação** baixo, como 0.2, deixa passar mais entradas, mas co
 
 Os vetores salvos pertencem ao modelo que os criou. Depois de trocar de modelo, use **Re-vectorize N entries** ou **Re-vectorize all** para que todas as entradas usem o mesmo modelo. Uma execução "missing only" que devolve um tamanho de vetor diferente é recusada com "Embedding dimensions changed. Use Re-vectorize all entries instead of only missing entries before switching embedding models."
 
-Uma falha é silenciosa. Durante o chat, Marinara gera o embedding das suas mensagens com o modelo de embeddings da conexão ativa, ou com o modelo do **Embedding provider** dela. Se a conexão não definir nenhum dos dois, usa a fonte da tarefa **Embeddings** ou o modelo embutido. Se o tamanho de vetor desse modelo for diferente do dos vetores das suas entradas, Marinara pula essas entradas na correspondência semântica e não mostra nenhum erro. Vetorize com a mesma fonte que você usa no chat, e vetorize de novo depois de qualquer troca de modelo.
+Durante o chat, Marinara gera o embedding das suas mensagens com o modelo de embeddings da conexão ativa, ou com o modelo do **Embedding provider** dela. Se a conexão não definir nenhum dos dois, usa a fonte da tarefa **Embeddings** ou o modelo embutido. Entradas vetorizadas com outro modelo são ignoradas na correspondência semântica. Quando as entradas foram vetorizadas com um modelo diferente do padrão de **Embeddings**, o painel avisa com uma contagem e oferece **Re-vectorize with** (vetorizar de novo com) esse modelo. Vetorize com a mesma fonte que você usa no chat, e vetorize de novo depois de qualquer troca de modelo.
 
 ## A busca semântica e o Knowledge Router
 
@@ -82,5 +82,5 @@ Quando um lorebook está vetorizado, o agente **Knowledge Router** também usa a
 
 - [Visão geral dos lorebooks](overview.md)
 - [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md)
-- [Configuração do Sidecar](../connections/local-model.md)
+- [Como configurar o Sidecar](../connections/local-model.md)
 - [Fontes de conhecimento: agentes Retrieval e Router](../agents/knowledge-sources.md)

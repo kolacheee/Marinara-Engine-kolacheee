@@ -4,7 +4,7 @@ Une configuration de chat est un lot nommé de réglages de chat réutilisables 
 
 Les configurations de chat se trouvent en haut de **Réglages du chat** : clique sur **Modifier** en haut de Réglages du chat pour afficher la ligne **Configuration de chat**. Elles fonctionnent en Conversation et en Roleplay. Les chats Game n'affichent pas les contrôles de configuration de chat.
 
-Un **prompt preset** (preset de prompt) est autre chose. Il règle la structure du prompt système (le texte que Marinara envoie à l'IA) et les valeurs de génération, et tu le modifies sur la page **Bibliothèque → Presets**. Voir [Éditeur de presets et gestionnaire de prompts](../prompts/presets.md). Une configuration de chat est le lot plus large, et elle peut inclure un preset de prompt parmi ses éléments.
+Un **Prompt preset** (preset de prompt) est autre chose. Il règle la structure du prompt système (le texte que Marinara envoie à l'IA) et les valeurs de génération, et tu le modifies sur la page **Bibliothèque → Presets**. Voir [Éditeur de presets et gestionnaire de prompts](../prompts/presets.md). Une configuration de chat est le lot plus large, et elle peut inclure un preset de prompt parmi ses éléments.
 
 ## Appliquer une configuration de chat
 
@@ -23,18 +23,20 @@ Si ça n'a pas marché : quand les valeurs du chat ne correspondent à aucune co
 
 1. À côté du menu déroulant, appuie sur **Nouveau** ("Nouvelle configuration de chat à partir des réglages de ce chat"). L'éditeur de configurations de chat s'ouvre avec les réglages de ce chat dans ses emplacements. Pour modifier une configuration de chat enregistrée, sélectionne-la et clique sur **Modifier**. La configuration de chat Par défaut ne peut pas être modifiée.
 2. Saisis un nom dans **Nom de la configuration de chat**.
-3. Remplis les emplacements (voir la liste ci-dessous).
+3. Remplis les emplacements (voir le tableau ci-dessous).
 4. Appuie sur **Save and choose chats…** (enregistrer et choisir les chats).
 5. Pour utiliser la configuration de chat dans les nouveaux chats, coche **Définir par défaut**. La liste commence par **Nouveaux chats Conversation** ou **Nouveaux chats Roleplay**.
 6. Coche les chats existants qui doivent recevoir la configuration de chat maintenant.
 7. Appuie sur **Apply to N chats** (appliquer à N chats), ou sur **Save** (enregistrer) si aucun n'est coché.
 
-L'éditeur regroupe les emplacements sous **Chat**, **Story** (histoire), **Pictures** (images) et **Behind the scenes** (en coulisses). Les emplacements sont :
+L'assistant regroupe les emplacements ainsi :
 
-- **Connection** (connexion), **Prompt preset** (preset de prompt) et **Parameters** (paramètres)
-- **Agents**, **Tools** (outils) et **Memory & summary** (mémoire et résumé)
-- **Persona**, **Lorebooks** et **Background** (arrière-plan)
-- **Image style** (style d'image) et **Translation** (traduction)
+| Groupe | Emplacements |
+| --- | --- |
+| **Chat** | **Connexion**, **Preset de prompt**, **Agents**, **Outils** |
+| **Histoire** | **Persona**, **Arrière-plan**, **Lorebooks** |
+| **Images** | **Style d'image** |
+| **Dans les coulisses** | **Paramètres**, **Mémoire et résumé**, **Traduction** |
 
 Pour remplir les emplacements :
 
@@ -44,6 +46,8 @@ Pour remplir les emplacements :
 - **Paramètres**, **Mémoire et résumé** et **Traduction** indiquent seulement si la configuration de chat les contient. Modifie-les dans Réglages du chat, puis enregistre-les dans la configuration de chat.
 
 Sur la page de configuration **Nouveau roleplay**, **Utiliser une configuration de chat** en bas ouvre une page pour choisir une configuration de chat, avec **Nouveau** à côté du champ de configuration de chat et **Modifier** à côté d'une configuration de chat enregistrée. Après l'enregistrement, la page sélectionne cette configuration de chat. **Appliquer et démarrer** l'applique et démarre le roleplay, et **Retour** revient à la page de configuration.
+
+<a id="the-chat-setups-tab"></a>
 
 ## L'onglet Configurations de chat
 
@@ -78,6 +82,8 @@ Chaque chat garde sa propre copie des réglages d'une configuration de chat : en
 
 Quand aucun autre chat n'utilise la configuration de chat, **Enregistrer** fonctionne sans rien demander. Les salons multijoueurs ne sont jamais mis à jour de cette façon.
 
+<a id="choosing-the-default-chat-setup"></a>
+
 ## Choisir la configuration de chat par défaut
 
 L'épingle à côté du menu déroulant marque la configuration de chat utilisée automatiquement pour les nouveaux chats de ce mode. Une seule configuration de chat par mode peut être celle par défaut. Ses étiquettes sont **Définir cette configuration de chat par défaut pour les nouveaux chats de ce mode**, **Cette configuration de chat est celle par défaut pour les nouveaux chats de ce mode** et **Sélectionne une configuration de chat pour la définir par défaut**. Tu peux aussi cocher **Définir par défaut** dans l'éditeur.
@@ -86,7 +92,7 @@ L'épingle à côté du menu déroulant marque la configuration de chat utilisé
 
 **Exporter la configuration de chat (.json)** télécharge un fichier `.marinara-settings-profile.json` que tu peux garder en sauvegarde ou partager. **Importer une configuration de chat (.json)** crée une nouvelle configuration de chat à partir d'un fichier compatible et n'écrase jamais une configuration de chat existante. Les exports plus anciens restent importables. Un import qui échoue affiche **Échec de l'importation**.
 
-Les configurations de chat enregistrent des réglages, pas les secrets des fournisseurs. Une configuration de chat exportée ou importée laisse aussi de côté le webhook du miroir Discord, l'adresse DeepLX, la clé DeepL et l'adresse Intiface. Les configurations de chat que tu enregistres sur cette installation les conservent. Les fichiers exportés laissent de côté le persona, les lorebooks et les choix de variables de preset, car ils appartiennent à cette installation.
+Les configurations de chat enregistrent des réglages, pas les secrets des fournisseurs. Une configuration de chat exportée ou importée laisse aussi de côté le webhook du miroir Discord, l'adresse DeepLX, la clé DeepL, l'adresse Intiface et le dossier Music DJ. Les configurations de chat que tu enregistres sur cette installation les conservent. Les fichiers exportés laissent de côté le persona, les lorebooks et les choix de variables de preset, car ils appartiennent à cette installation.
 
 ## La configuration de chat Par défaut
 
@@ -103,7 +109,7 @@ Quand un nouveau chat utilise une configuration de chat par défaut qui a une di
 Une configuration de chat enregistre la façon dont le chat dialogue avec le modèle :
 
 - La connexion.
-- Le preset de prompt (appelé source du prompt en Conversation), avec les choix que tu as faits pour ses [variables de preset](../prompts/preset-variables.md). Appliquer la configuration de chat donne ces choix au chat. Une configuration de chat enregistrée avant qu'elle puisse les contenir laisse au chat ses propres choix.
+- Le preset de prompt (appelé source du prompt en Conversation), avec les choix que tu as faits pour ses [variables de preset](../prompts/preset-variables.md). Appliquer la configuration de chat donne ces choix au chat. Si une configuration de chat a été enregistrée avant que les profils ne conservent ces choix, le chat garde ses choix actuels.
 - Les agents et les outils.
 - La traduction, Memory Recall et Paramètres avancés.
 - La disposition des fenêtres et des boutons : positions, tailles, épinglages, verrouillages, outils rangés dans Réglages du chat ou détachés, fenêtres de contrôles ouvertes, et positions des boutons sur ordinateur et téléphone. Les configurations de chat sans disposition enregistrée, comme **Par défaut**, laissent la disposition du chat telle quelle.
@@ -112,13 +118,13 @@ Une configuration de chat enregistre la façon dont le chat dialogue avec le mod
 
 Une configuration de chat peut aussi contenir des **choix de départ** : un persona, des lorebooks à activer et un arrière-plan.
 
-- Appliquer la configuration de chat copie ces choix dans le chat. Si la configuration de chat en laisse un vide, le chat conserve le sien.
+- Appliquer la configuration de chat copie ces choix dans le chat. Si la configuration de chat ne contient pas de choix pour l'un d'eux, le chat garde ce qu'il a déjà.
 - Les autres réglages de la configuration de chat remplacent toujours ceux du chat.
-- Ces choix ne restent pas liés. Un changement fait ensuite dans le chat reste dans ce chat.
+- Ces choix ne sont pas liés au profil. Les modifications faites ensuite dans le chat ne modifient pas le profil.
 - **Enregistrer les réglages actuels du chat dans cette configuration de chat** remplace les lorebooks de la configuration de chat par ceux ajoutés au chat avec **Ajouter un lorebook** ou en appliquant une configuration de chat. Un lorebook créé par Lorebook Keeper pour le chat n'est pas enregistré. Si aucun lorebook n'a été ajouté, la configuration de chat n'en a plus après l'enregistrement. La configuration de chat conserve son propre persona et son propre arrière-plan. Une configuration de chat sans arrière-plan prend celui du chat quand tu enregistres dans cette configuration de chat.
 - La mise à jour des autres chats ne change jamais leur persona, leurs lorebooks ni leur arrière-plan.
 
-Une configuration de chat ne remplace pas le contenu qui appartient au chat : personnages, sprites, résumé, tags, prompt de scène et **Notes de l'auteur**. Elle ne contient pas non plus d'historique de conversation ni d'état en cours, comme les variables de macro, les personnages que tu as désactivés ou un salon multijoueur. Une configuration de chat enregistrée dans une ancienne version peut encore contenir des **Notes de l'auteur**, mais son application conserve celles du chat.
+Une configuration de chat ne remplace pas le contenu qui appartient au chat : personnages, sprites, résumé, tags, prompt de scène et **Notes de l'auteur**. Il ne contient pas non plus d'historique de conversation ni d'état en cours, comme les variables de macro, les personnages que tu as désactivés ou un salon multijoueur. Une configuration de chat enregistrée dans une version antérieure peut encore contenir des **Notes de l'auteur**, mais l'appliquer conserve celles du chat.
 
 ### Ce que copie Save and update
 
@@ -133,13 +139,20 @@ Une configuration de chat ne remplace pas le contenu qui appartient au chat : pe
 - La disposition des fenêtres.
 - Les choix de variables de preset, uniquement dans les chats qui utilisent le même preset de prompt que la configuration de chat.
 
-Tout le reste demeure tel que chaque chat l'a réglé :
+Chaque chat conserve ses propres éléments :
 
 - Sa connexion, son preset de prompt et son prompt personnalisé.
 - Son histoire et ses personnages.
 - Ses lorebooks et son arrière-plan.
 - Ses **Notes de l'auteur** et sa progression.
-- Les commandes Roleplay que seul son narrateur peut utiliser.
-- Le fait que Noodle puisse ou non utiliser ses messages.
+- Le choix des commandes Roleplay que seul son narrateur peut utiliser.
+- Le choix d'autoriser ou non Noodle à utiliser ses messages.
 
-Paramètres avancés et la description automatique des images (activée ou non, et la connexion qui décrit les images) ne changent que dans les chats qui utilisent la connexion de la configuration de chat, car ils sont définis pour cette connexion. Les emplois du temps des personnages ne changent que s'ils ont été activés ou désactivés dans le chat depuis lequel tu enregistres. Knowledge Retrieval, Knowledge Router, Lorebook Keeper et Expression Engine restent activés ou désactivés, avec leurs modèles de prompt, comme chaque chat les a réglés. Chaque chat choisit lui-même leurs sources, leur lorebook ou leurs sprites.
+Paramètres avancés et la description automatique des images (activée ou non, et la connexion qui décrit les images) ne changent que dans les chats qui utilisent la connexion de la configuration de chat, car ils sont définis pour cette connexion. Les emplois du temps des personnages ne changent que s'ils ont été activés ou désactivés dans le chat depuis lequel tu enregistres. Knowledge Retrieval, Knowledge Router, Lorebook Keeper et Expression Engine restent activés ou désactivés comme avant dans chaque chat, avec les mêmes modèles de prompt. Chaque chat conserve ses propres choix de sources, de lorebook ou de sprites pour ces agents.
+
+## Guides associés
+
+- [Vue d'ensemble des réglages du chat](chat-settings.md) : les réglages qu'un profil enregistre.
+- [Éditeur de presets et gestionnaire de prompts](../prompts/presets.md) : les presets de prompt qu'un profil peut inclure.
+- [Fenêtres, panneaux et dispositions](windows-and-layouts.md) : la disposition des fenêtres qu'un profil peut enregistrer.
+- [Gérer ta liste de chats](managing-chats.md#applying-a-chat-setup-to-several-chats) : appliquer un profil à plusieurs chats.

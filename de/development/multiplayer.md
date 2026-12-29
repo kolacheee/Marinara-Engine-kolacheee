@@ -2,19 +2,15 @@
 
 Die ursprüngliche Raumentwicklung findest du unter [#6790](https://github.com/Pasta-Devs/Marinara-Engine/issues/6790), das Gruppenspiel unter [#10984](https://github.com/Pasta-Devs/Marinara-Engine/issues/10984). Dieses Dokument beschreibt die Grenzen der Implementierung und die erforderlichen Nachweise. Es behauptet weder, dass der Mehrspielermodus verfügbar ist, noch dass eine Plattform Tests bestanden hat.
 
-<a id="smallest-architecture"></a>
-
 ## Kleinste Architektur
 
 Ein Host besitzt einen neuen geteilten Chat, den gespeicherten Spielzustand und die KI-Verbindungen. Er wählt Menschen und KI-Charaktere ohne feste Teilnehmer- oder Kartenobergrenze. Conversation, Roleplay und Game behalten ihre Modi. Eine Einladung macht keinen alten privaten Verlauf öffentlich.
 
-Der Transport nutzt einen eigenen HTTPS-Listener mit kleinen JSON-Aktionen und begrenztem Long Polling. Fastify, Node HTTPS und Zod sind bereits installiert. WebRTC würde Signalisierung, ICE/TURN-Konfiguration und Fragen zur Lebensdauer mobiler Host-Tabs hinzufügen; WebSocket bräuchte eine weitere Serverabhängigkeit und einen Streaming-Parser. Private geteilte Chats verwenden stattdessen das vorhandene HTTPS. Es ist der einzige Raumtransport. Der Listener registriert nur Raumoperationen, nie die normale Engine-API. Gäste verbinden sich direkt mit dem Host, ohne zentrales Relay. Einladungen geben keinem Teilnehmer Zugriff auf Dateien, Bibliotheken, Einstellungen, Zugangsdaten oder andere Chats des Gegenübers. Halte den normalen Engine-Verwaltungsport privat; nur der separate Raumport gehört in die Einladung.
+Der Transport nutzt einen eigenen HTTPS-Listener mit kleinen JSON-Aktionen und begrenztem Long Polling. Fastify, Node HTTPS und Zod sind bereits installiert. WebRTC würde Signalisierung, ICE/TURN-Konfiguration und Fragen zur Lebensdauer mobiler Host-Tabs hinzufügen; WebSocket bräuchte eine weitere Serverabhängigkeit und einen Streaming-Parser. Private geteilte Chats nutzen HTTPS, sodass beide Ergänzungen entfallen. Es ist der einzige Raumtransport. Der Listener registriert nur Raumoperationen, nie die normale Engine-API. Gäste verbinden sich direkt mit dem Host, ohne zentrales Relay. Einladungen geben keinem Teilnehmer Zugriff auf Dateien, Bibliotheken, Einstellungen, Zugangsdaten oder andere Chats des Gegenübers. Halte den normalen Engine-Verwaltungsport privat; nur der separate Raumport gehört in die Einladung.
 
-Die eigene vertrauenswürdige Engine des Gasts verbindet sich mit dem Host. TLS muss Zertifikatskette und Hostnamen erfolgreich prüfen; die Einladung bindet zusätzlich den Zertifikatsfingerabdruck des Hosts. Prüfe diese Bindung, bevor Passwort oder Persona gesendet werden. Folge keinen Weiterleitungen, wechsle nicht auf HTTP, deaktiviere keine Zertifikatsprüfung und richte keine automatische Routerweiterleitung ein. Der Host kann für den Raum `MULTIPLAYER_SSL_CERT` und `MULTIPLAYER_SSL_KEY` setzen. Sind beide leer, nutzt der Listener das vorhandene Paar `SSL_CERT` und `SSL_KEY`. Eine unvollständige Überschreibung verhindert das Hosten. Siehe [HTTPS einrichten](../CONFIGURATION.md#prepare-the-hosts-https-address).
+Die eigene vertrauenswürdige Engine des Gasts verbindet sich mit dem Host. TLS muss Zertifikatskette und Hostnamen erfolgreich prüfen. Die Einladung legt zusätzlich den Fingerabdruck des Host-Zertifikats fest. Prüfe ihn, bevor du ein Passwort oder eine Persona sendest. Folge keinen Weiterleitungen, wechsle nicht zu HTTP, deaktiviere die Zertifikatsprüfung nicht und richte keine automatische Portweiterleitung im Router ein. Der Host kann für den Raum `MULTIPLAYER_SSL_CERT` und `MULTIPLAYER_SSL_KEY` setzen. Sind beide Werte leer, nutzt der Listener das vorhandene Paar aus `SSL_CERT` und `SSL_KEY`. Ist nur einer der beiden Werte gesetzt, kann der Host keinen Raum öffnen. Siehe [HTTPS einrichten](../settings/multiplayer.md#prepare-the-hosts-https-address).
 
 Die Gastansicht ist vertrauenswürdiger mitgelieferter Code in einer Sandbox mit opaker Origin, ohne Netzwerk, Downloads, Navigation, Speicher, native Bridge oder Verwaltungszugriff. Ein authentifizierter MessageChannel überträgt nur validierte Raumansichten und eine kleine ausdrücklich definierte Menge von Aktionen. Das übergeordnete Fenster liefert lokale Darstellungspräferenzen; Teilnehmer dürfen keine Styles, ausführbaren Code, abzurufenden URLs oder beliebigen API-Aufrufe liefern. Eine geteilte Szene enthält eine feste Anzahl von Farb- oder Audiosamples. Der Empfänger zeichnet Pixel auf ein Canvas oder spielt Samples auf Wunsch über Web Audio ab. Text von Teilnehmern wird als Text dargestellt. Bestehende Rich-Chat-Renderer liegen außerhalb dieser Grenze. Der Android-Wrapper injiziert eine native Bridge in jeden Frame und muss für Gäste gesperrt bleiben, bis ein Kontext ohne Bridge implementiert und auf einem echten Gerät geprüft ist.
-
-<a id="trust-boundaries"></a>
 
 ## Vertrauensgrenzen
 
@@ -29,15 +25,11 @@ Die Gastansicht ist vertrauenswürdiger mitgelieferter Code in einer Sandbox mit
 
 Auch ein authentifizierter Teilnehmer bleibt nicht vertrauenswürdig. Prompt-Text bleibt unverändert; Berechtigungen werden im Code durchgesetzt, nicht durch Escaping oder Aufforderungen an ein Modell, sicher zu handeln. Der Host und seine KI-Anbieter können geteilte Inhalte lesen. Wie jede direkte Verbindung zeigt diese Architektur dem Host die IP-Adresse der verbindenden Engine. Andere Bibliotheks- oder Gerätedaten des Gasts sind nicht Teil des Protokolls. Schutz vor jeder Browser- oder Betriebssystemlücke wird nicht versprochen.
 
-<a id="activation-and-lifetime"></a>
-
 ## Aktivierung und Lebensdauer
 
 `MULTIPLAYER_ENABLED=true` ist eine Voraussetzung, die einen Neustart erfordert. Fehlende, falsche oder ungültige Werte deaktivieren den Mehrspielermodus. Zusätzlich ist die Aktivierung in Settings nötig; keine der beiden Einstellungen startet Netzwerkverkehr. Hosten und Beitreten erfordern jeweils eine ausdrückliche Aktion. Ein Neustart stellt keinen laufenden Raum wieder her. Stop, Kick und Leave widerrufen die jeweiligen Zugangsdaten und verhindern spätere Aktionen oder verspätete Zustellungen.
 
 Solange eine der beiden Freigaben fehlt, gibt es keine Sitzungsdurchsuchungen, Zertifikatsverfügbarkeitsprüfungen, Host-/Gast-Abfragen oder autonomen Raumaufgaben. Der Server liest die Aktivierungsflags, der Client speichert eine Verfügbarkeitsabfrage zwischen; ausdrückliche Settings-Aktionen können sie aktualisieren. Direkte API-Anfragen bei deaktivierter Funktion werden weiterhin abgelehnt. Die Bereinigung gespeicherter Sitzungen wartet bis zur Aktivierung und nimmt keinen Netzwerkverkehr wieder auf.
-
-<a id="proof-before-enabling-the-feature"></a>
 
 ## Nachweise vor der Aktivierung
 
@@ -48,8 +40,6 @@ Solange eine der beiden Freigaben fehlt, gibt es keine Sitzungsdurchsuchungen, Z
 - Bestehende Einrichtung, Drawer, Sidebar und Eingabe auf Desktop und Mobilgeräten prüfen, einschließlich klarer Leave-/Stop- und Wiederherstellungsbedienung. Lücken bei echten Geräten festhalten.
 
 Unvollständige Ausbaustufen bleiben deaktiviert. Alle drei Modi und ihre Sicherheitsgrenzen müssen fertig sein, bevor #6790 als abgeschlossen gilt.
-
-<a id="command-and-feature-compatibility"></a>
 
 ## Befehls- und Funktionskompatibilität
 
@@ -82,13 +72,11 @@ Spielernamen begleiten ihre Nachrichten im Modellverlauf. Der Host bindet Spiele
 
 Gäste der Version 1, die die erweiterte Ansicht unterstützen, senden `X-Marinara-Adventure: 1`. Bei Gästen ohne diesen Header lässt der Host das erweiterte Abenteuer, Vorschläge, Szene, Ausrüstungsangebote, Taschensteuerung und neue Kampffelder weg. Ältere Gäste lehnen unbekannte Felder ab. Der Header wählt nur die Form der Antwort. Für beide gelten dieselben Sichtbarkeits- und Besitzprüfungen.
 
-<a id="recovery-and-limits"></a>
-
 ## Wiederherstellung und Grenzen
 
 Jeder authentifizierte Teilnehmer hat eine gespeicherte monoton steigende Aktionssequenz und begrenzte Operationsbelege. Eine Wiederholung liefert das vorige Ergebnis; ein Replay bleibt veraltet, auch nachdem sein Beleg aus dem Cache mit 128 Einträgen gefallen ist. Persona-Snapshots an Nachrichten ändern sich nicht mit späteren Persona-Wechseln. Namen menschlicher und KI-Personas müssen für gezieltes Flüstern und Proben eindeutig sein.
 
-Anzeige- und Persona-Namen sind öffentlich und beweisen daher nie, wem ein Platz gehört. Ein Spieler, der geht oder verstummt, bekommt seinen alten Platz nur zurück, wenn seine Engine den privaten Wiederbeitrittsschlüssel dieses Platzes vorlegt: das Sitzungstoken aus der Aufnahme, die ihm den Platz ursprünglich zugewiesen hat, erneut als Bearer der neuen Beitrittsanfrage gesendet. Ohne ihn erhält eine Anfrage mit denselben Namen einen Namenskonflikt, und die Sitzungen des Platzes bleiben unberührt. Beide Engines halten den Schlüssel nur im Arbeitsspeicher. Nach einem Neustart der Gast-Engine entfernt der Host den alten Platz, bevor dieser Spieler dieselbe Persona wieder verwenden kann.
+Anzeige- und Persona-Namen sind öffentlich und beweisen daher nie, wem ein Platz gehört. Ein Spieler, der geht oder inaktiv wird, bekommt seinen alten Platz nur zurück, wenn seine Engine den privaten Wiederbeitrittsschlüssel dieses Platzes vorlegt: das Sitzungstoken aus der Aufnahme, die ihm den Platz ursprünglich zugewiesen hat, erneut als Bearer der neuen Beitrittsanfrage gesendet. Ohne ihn erhält eine Anfrage mit denselben Namen einen Namenskonflikt, und die Sitzungen des Platzes bleiben unberührt. Beide Engines halten den Schlüssel nur im Arbeitsspeicher. Nach einem Neustart der Gast-Engine entfernt der Host den alten Platz, bevor dieser Spieler dieselbe Persona wieder verwenden kann.
 
 Persona-Wechsel in Game gelten ab der nächsten Rundengrenze. Vorhandene Bögen, aktuelle Werte, Inventarbesitz und Tracker-Datenschutzschlüssel folgen der stabilen Teilnehmeridentität; alte Nachrichten behalten ihre ursprüngliche Zuordnung. Belegt ein NPC vorher den gewünschten Namen, bleibt die alte Persona aktiv und der Spieler sieht einen Namenskonflikt. Vom Host veranlasstes Passen, Entfernen, Pausieren und Fortsetzen hinterlässt lokalisierte Ereignisse im selben Verlauf.
 
@@ -97,8 +85,6 @@ Game speichert erforderliche Teilnehmer, jede Einreichungsrevision und einen ein
 Es gibt keine feste Obergrenze für Menschen oder KI-Charaktere. Protokollversion 1 begrenzt Aktionen auf 16 KiB, außer Anfragen für Szenenvorschauen, die bis zu 112 KiB nutzen dürfen. Snapshots können bis zu 256 KiB und 100 aktuelle Nachrichten enthalten. Jede Textnachricht darf bis zu 8.000 Zeichen umfassen. Aufnahme-Warteschlangen, Listener-Sockets, Anfragen, Long Polls, Sitzungen, Passwortableitungen und Generierungsarbeit sind begrenzt. Pro Sitzung läuft eine Teilnehmerabfrage, pro Gast-Engine eine Connector-Abfrage. Komprimierung und Weiterleitungen werden nicht akzeptiert. Passwörter/Tokens stehen nie in URLs oder geteilten Snapshots.
 
 Größere Räume hängen von Host-Ressourcen, Verbindungsdurchsatz und Modellkontext ab. Mitglieder werden nie stillschweigend entfernt, damit ein Update passt. Überschreitet ein geteiltes Update das Transportbudget, behält der Gast den letzten gültigen Zustand und kann gehen; der Host kann den Raum weiter verwalten und die Datenmenge verringern, damit Abfragen wieder funktionieren.
-
-<a id="verification-record"></a>
 
 ## Prüfbericht
 

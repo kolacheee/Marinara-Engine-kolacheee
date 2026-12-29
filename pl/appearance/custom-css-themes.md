@@ -93,6 +93,8 @@ Jeśli masz już motyw o tej samej nazwie, podgląd proponuje jego aktualizację
 
 Nie można zainstalować motywu, który wyświetla tekst proszący o hasła lub klucze albo podszywa się pod aplikację Marinara Engine. Nigdy nie wpisuj klucza ani hasła na prośbę motywu.
 
+<a id="themes-with-html"></a>
+
 ### Motywy z HTML
 
 Niektóre motywy dodają do każdej wiadomości mały blok HTML, nazywany szablonem wiadomości. Marinara usuwa z niego skrypty, linki, obrazy i formularze, ale HTML od kogoś innego nadal może wprowadzać w błąd. Takie motywy można instalować tylko przy włączonej opcji **Zezwalaj na motywy z HTML (akceptuję ryzyko)**. Gdy przełącznik jest wyłączony, zainstalowany motyw wyświetla się bez swojego HTML.
@@ -137,6 +139,8 @@ Ustawienia i Biblioteka zawsze używają motywu aplikacji.
 ## Kto może zmieniać motywy
 
 Na komputerze, na którym działa Marinara, sekret nie jest potrzebny. Na innym urządzeniu, na przykład telefonie, tworzenie, importowanie, klonowanie, edytowanie i usuwanie motywów wymaga sekretu administratora. Wpisz go w sekcji **Ustawienia → Zaawansowane → Bezpieczeństwo**. Wybranie już zainstalowanego motywu nie wymaga sekretu. Zobacz [Sekret administratora](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions).
+
+<a id="ready-made-chat-window-styles"></a>
 
 ## Gotowe style okien czatu
 
@@ -184,7 +188,7 @@ Dalsza część tego przewodnika to materiał referencyjny dla osób, które sam
 
 Marinara ma dwa sposoby na dodanie własnego kodu CSS i oba mogą być aktywne jednocześnie.
 
-- Własny motyw przemalowuje całą aplikację. Wolno mu nadpisywać podstawowe zmienne aplikacji Marinara Engine, używać `!important` oraz `position: fixed`.
+- Własny motyw zmienia wygląd całej aplikacji. Wolno mu nadpisywać podstawowe zmienne aplikacji Marinara Engine, używać `!important` oraz `position: fixed`.
 - Card CSS jest osadzony w karcie postaci lub persony i włącza się go osobno dla każdego czatu. Jest czyszczony ostrzej: nie może nadpisać podstawowych zmiennych, `!important` zostaje usunięty, a `position: fixed` zamienia się w `position: absolute`. Nadaje styl wiadomościom w czacie, a nie całej aplikacji. Zobacz [Przewodnik po stylowaniu kart w CSS](card-css-theming.md).
 
 ## Limity rozmiaru i nazwy
@@ -214,21 +218,21 @@ Edytor motywu ma rozwijaną sekcję **CSS Variable Reference**. Kliknij ją, aby
 
 Motyw może ustawić dowolną zmienną CSS używaną przez aplikację Marinara Engine, nie tylko te. Niektóre efekty mają własne zmienne. Na przykład `--marinara-theme-accent-pulse: enabled` prosi o animację pulsowania akcentu.
 
-## Która zmienna nadaje kolor danemu obszarowi
+## Która zmienna ustala kolor której części aplikacji
 
-Niektóre zmienne nadają kolor większej liczbie obszarów, niż sugeruje ich nazwa w tabeli, a Ustawienia zastępują dwie z nich inną. Jeśli zmiana pozornie nic nie robi, znajdź tutaj dany obszar.
+Niektóre zmienne ustalają kolory większej liczby elementów, niż sugerują ich nazwy w tabeli, a w ustawieniach dwie z nich przyjmują wartość trzeciej. Jeśli zmiana wydaje się nie mieć skutku, znajdź tutaj daną część aplikacji.
 
-| Obszar | Zmienna nadająca kolor |
+| Część aplikacji | Zmienna ustalająca kolor |
 | --- | --- |
 | Pasek boczny i panel otwarty obok niego lub w osobnym pływającym oknie (Ustawienia, Czaty, Postacie, Persony, Lorebooki, Presety, Połączenia, Agenci) | `--sidebar` |
 | Strony edytorów (postaci, person, presetów, lorebooków, połączeń i agentów) | `--sidebar` w trybie ciemnym z domyślnym motywem wizualnym, w pozostałych przypadkach `--background` |
 | Karty, pola wewnątrz edytorów oraz panele i przyciski kontrolek czatu | `--card` |
 | Menu: menu kontekstowe, listy i selektory, menu pola czatu i asystentki Professor Mari, wyskakujące okna, podpowiedzi i dymki pomocy | `--mari-menu-bg`. Gdy nie ustawiono, używa `--mari-window-bg`, a potem `--card` (zobacz [Styl menu](#styling-menus)) |
 | Przyciski odbierania połączenia przychodzącego i kilka innych małych przycisków nakładanych na inne elementy | `--popover` |
-| Ustawienia czatu i pozostałe okna czatu | `--mari-window-bg`. Gdy nie jest ustawiona, używa własnego koloru stylu widgetów czatu (style Mari i Dottore go ustawiają), a następnie `--card`. Przy tych stylach samo `--card` nie zmienia koloru okien; ustaw `--mari-window-bg` (zobacz [Styl okien i rozwijanych sekcji czatu](#styling-chat-windows-and-drawers)) |
+| Ustawienia czatu i pozostałe okna czatu | `--mari-window-bg`. Gdy nie jest ustawiona, używa własnego koloru stylu widgetów czatu (style **Prof. Mari** i **Dottore** ustawiają własny), a w dalszej kolejności `--card`. Przy tych stylach samo `--card` nie zmienia koloru okien; ustaw `--mari-window-bg` (zobacz [Styl okien i rozwijanych sekcji czatu](#styling-chat-windows-and-drawers)) |
 | Strona pod wszystkimi elementami | `--background` |
 
-**W Ustawieniach** zarówno `--background`, jak i `--secondary` mają wartość `--sidebar`, więc zmiana `--background` nic tam nie daje. Karty sekcji Ustawień używają tego koloru z kryciem 55%, więc przezroczystość `--sidebar` nakłada się dwukrotnie: przy kryciu 0,65 karty mają ostatecznie około 0,36.
+**W panelu Settings** zmienne `--background` i `--secondary` są obie ustawione na `--sidebar`, więc zmiana `--background` niczego tam nie daje. Karty sekcji w ustawieniach mają 55% nieprzezroczystości tego koloru, więc półprzezroczysty `--sidebar` sprawia, że karty są jeszcze bardziej przezroczyste: przy nieprzezroczystości 0,65 karty mają w efekcie około 0,36.
 
 **W przezroczystym ("szklanym") motywie** pozostaw `--background` nieprzezroczyste, a obszary nad nim zrób półprzezroczyste. Panel unoszący się nad inną treścią wymaga większego krycia, żeby zachować czytelność, niż panel obok niej. Gdy panele są nieczytelne, najpierw zwiększ krycie `--sidebar`, potem `--card`, a następnie kolorów `--mari-window-*`:
 
@@ -239,6 +243,8 @@ Niektóre zmienne nadają kolor większej liczbie obszarów, niż sugeruje ich n
   --card: rgb(24 40 64 / 0.8);
 }
 ```
+
+<a id="styling-chat-windows-and-drawers"></a>
 
 ## Styl okien i rozwijanych sekcji czatu
 
@@ -335,6 +341,8 @@ Ustaw zmienną w `:root`, aby zmienić wszystkie okna, albo na wybranym selektor
 }
 ```
 
+<a id="styling-menus"></a>
+
 ## Styl menu
 
 Menu kontekstowe, listy i selektory otwierane z pola, menu pola czatu i asystentki Professor Mari, okna emoji i inne wyskakujące okna oraz dymki pomocy mają klasę `.mari-menu`. Wyglądają jak okna czatu, więc motyw ustawiający zmienne `--mari-window-*` otrzymuje pasujące menu. Aby nadać menu własny wygląd, ustaw te zmienne:
@@ -357,18 +365,18 @@ Na przykład poniższy kod sprawia, że każde menu jest bardziej przezroczyste 
 }
 ```
 
-Gdy w **Ustawienia → Wygląd** włączona jest opcja **Tint menus with the accent color**, kolor akcentu nakłada się na tło menu. Żeby użyć innego koloru, ustaw `--mari-menu-tint` w `:root`, na przykład `--mari-menu-tint: #7cc8ff;`. Przyjmuje jeden kolor, nie gradient, i nie działa przy wyłączonym przełączniku. Kolor jest używany dokładnie tak, jak go zapiszesz, więc sprawdź, czy szary tekst nadal jest na nim czytelny.
+Gdy w **Settings → Appearance** włączony jest **Tint menus with the accent color** (podbarwianie menu kolorem akcentu), na tle menu leży półprzezroczysta warstwa koloru akcentu. Aby użyć innego koloru, ustaw `--mari-menu-tint` w `:root`, na przykład `--mari-menu-tint: #7cc8ff;`. Przyjmuje jeden kolor, nie gradient, i nic nie robi przy wyłączonym przełączniku. Twój kolor jest używany tak, jak go zapiszesz, więc sprawdź, czy szary tekst na nim nadal jest czytelny.
 
 - **Model dla tego czatu** pozostaje nieprzezroczysty, żeby złożone tło czatu nigdy nie prześwitywało przez nazwy modeli. Przy włączonej opcji **Zastosuj kolory presetu** stosuje `--mari-menu-bg` i `--mari-window-bg` tak jak pozostałe menu.
-- Przy włączonej opcji **Zastosuj kolory presetu** menu czatu przejmują kolory stylu widgetów czatu, jeśli motyw nie ustawia żadnej z tych zmiennych. Zmienne `--mari-chat-*` malują wiadomości i pola wpisywania, a nie menu.
-- Tam, gdzie efekty są ograniczone, nie ma rozmycia, więc przezroczyste tło menu leży na jednolitym kolorze strony.
+- Przy włączonym **Use widget colors in chat** menu czatu przyjmują kolory stylu widgetów czatu, jeśli motyw nie ustawia żadnej z tych dwóch zmiennych. Zmienne `--mari-chat-*` ustalają kolory wiadomości i pól wpisywania, a nie menu.
+- Tam, gdzie efekty są ograniczone, nie ma rozmycia, więc półprzezroczyste tło menu leży na nieprzezroczystym kolorze strony.
 - Wiersz pod wskaźnikiem otrzymuje delikatny odcień koloru tekstu menu, żeby pasował do dowolnego tła menu. `--accent` go nie zmienia.
 - Tło ustawione dla **Menus and pop-ups** w edytorze interfejsu zastępuje całe tło menu, w tym opisane wyżej nieprzezroczyste tła i zabarwienie akcentem. Przezroczysty kolor w tym miejscu sprawia, że **Model dla tego czatu** też staje się przezroczysty.
-- Na telefonie wiele menu otwiera się jako panel od dołu ekranu. Używają tych samych zmiennych, ale panel ma własne zaokrąglenie u góry. Na iPhone i iPad większość takich paneli nie ma rozmycia, więc tam przezroczyste tło menu też leży na jednolitym kolorze strony.
+- Na telefonie wiele menu otwiera się jako panel wysuwany od dołu ekranu. Używają tych samych zmiennych, z tą różnicą, że taki panel ma własne zaokrąglenie u góry. Na urządzeniach iPhone i iPad większość takich paneli nie ma rozmycia, więc półprzezroczyste tło menu leży tam również na nieprzezroczystym kolorze strony.
 
 ## Stylowanie pływających paneli
 
-Na komputerze Ustawienia, Czaty, Postacie, Persony, Lorebooki, Presety, Połączenia i Agenci mogą unosić się w osobnym oknie (zobacz [Panel obok miejsca pracy](../settings/settings-overview.md#float-a-panel-beside-your-work-computer)). To nie są okna czatu, więc powyższe klasy ich nie obejmują. Motyw może korzystać z tych selektorów:
+Na komputerze panele Settings, Chats, Characters, Personas, Lorebooks, Presets, Connections i Agents mogą pływać we własnym oknie (zobacz [Pływające okno panelu obok twojej pracy (komputer)](../chats/windows-and-layouts.md#float-a-panel-beside-your-work-computer)). Te okna nie są oknami czatu, więc powyższe klasy ich nie obejmują. Motyw może użyć tych:
 
 | Część | Klasa lub atrybut |
 | --- | --- |
@@ -377,7 +385,7 @@ Na komputerze Ustawienia, Czaty, Postacie, Persony, Lorebooki, Presety, Połącz
 | Jego pasek tytułu | `.mari-snap-float__header` |
 | Położenie okna | `data-snap-float` na `.mari-snap-float`: `"free"` przy dowolnym położeniu, `"left"` lub `"right"` po zadokowaniu przy krawędzi ekranu, `"max"` przy wypełnieniu ekranu |
 
-Tło okna to `--sidebar`, więc motyw ustawiający `--sidebar` już zmienia jego kolor. Użyj klas do obramowań, zaokrągleń, cieni lub rozmycia za oknem. Reguły motywu nadpisują ustawienia domyślne bez `!important`:
+Tłem okna jest `--sidebar`, więc motyw, który ustawia `--sidebar`, już zmienia tło okna. Klas używaj do obramowań, zaokrągleń, cieni albo rozmycia za oknem. Reguły twojego motywu nadpisują wartości domyślne bez `!important`:
 
 ```css
 .mari-snap-float__panel {

@@ -25,7 +25,7 @@ Si ça n'a pas marché : les personnages restent silencieux tant que ta présenc
 
 Dans **Réglages du chat → Messagerie autonome**, **Plafond de prises de contact du chat** limite le nombre de prises de contact que les personnages peuvent envoyer par jour dans ce chat.
 
-- **Default chat ceiling (talkativeness-based)** prend la limite de la sociabilité de chaque personnage (tableau ci-dessous).
+- **Plafond par défaut du chat (selon la loquacité)** définit la limite selon la loquacité de chaque personnage (tableau ci-dessous).
 - **Numeric value** affiche un champ numérique. Saisis un nombre entier de 1 ou plus. Les nombres élevés peuvent signifier beaucoup de requêtes au modèle et de notifications.
 
 Un personnage peut aussi avoir sa propre **Daily safety limit** (définie dans son emploi du temps). La limite d'un personnage fonctionne ainsi :
@@ -42,6 +42,8 @@ Un personnage peut aussi avoir sa propre **Daily safety limit** (définie dans s
 | 20 à 39 | 3 |
 | moins de 20 | 2 |
 
+<a id="turn-on-schedules"></a>
+
 ## Activer les emplois du temps
 
 **Avant de commencer :** active **Messages autonomes**.
@@ -52,7 +54,7 @@ Un personnage peut aussi avoir sa propre **Daily safety limit** (définie dans s
 4. Attends la fin. Une liste **Edit schedules** apparaît alors, avec une ligne par personnage. Une ligne indique combien de jours sont remplis (par exemple **3 days scheduled**) ou **Create schedule**. La liste s'affiche seulement une fois que des emplois du temps existent.
 5. Clique sur la ligne d'un personnage pour ouvrir son éditeur d'emploi du temps (section suivante).
 
-Un emploi du temps appartient au personnage et sert dans chaque chat Conversation. Désactiver **Schedules** dans un chat le garde désactivé là et garde l'emploi du temps.
+Un emploi du temps appartient au personnage et sert dans chaque chat Conversation. Si tu désactives **Emplois du temps** dans un chat, ce réglage reste désactivé pour ce chat, mais l'emploi du temps est conservé.
 
 Chaque demande d'emploi du temps utilise le modèle de la tâche **Emplois du temps** dans **Connexions → Tâches**. Si cette tâche n'a pas de modèle, elle utilise celui du chat, ou le modèle principal si aucun chat n'est ouvert. Le modèle **En cas d'échec** de la tâche répond une fois si le premier renvoie une erreur. Le **Gestionnaire des emplois du temps des personnages** et l'éditeur ont chacun une liste **Modèle de génération** qui remplace la tâche pour cette fenêtre seulement ; ce choix n'est pas enregistré. Les renouvellements et les autres endroits qui génèrent des emplois du temps utilisent la tâche.
 
@@ -76,7 +78,7 @@ En haut, **Routine profile** montre un résumé de la semaine en langage simple.
 
 Ouvre **Tuning** pour les contrôles principaux.
 
-- **Chat talkativeness** : un curseur avec **Rare**, **Quiet**, **Balanced**, **Social** et **Very frequent**. La valeur par défaut est **Balanced**. Il règle la fréquence à laquelle le personnage lance des messages et se joint aux discussions de groupe, ainsi que sa limite quotidienne par défaut.
+- **Loquacité dans le chat** : un curseur avec **Rare**, **Quiet**, **Balanced**, **Social** et **Very frequent**. La valeur par défaut est **Balanced**. Il règle la fréquence à laquelle le personnage prend l'initiative d'écrire et se joint aux discussions de groupe, ainsi que sa limite quotidienne par défaut.
 - **Wait before checking in** : les minutes de silence avant que le personnage puisse faire un check-in. La valeur par défaut est 120. Tu peux utiliser de 15 à 360.
 - **Check-in moments** : des pastilles pour **Morning**, **Goodnight**, **Meal breaks**, **After busy** et **Long absence**. Toutes sont activées. Clique sur l'une pour la désactiver.
 
@@ -86,11 +88,11 @@ Ouvre **Advanced timing** dans **Tuning** pour trois contrôles de plus.
 - **Delay while you're away** : des minutes en plus avant que le personnage réponde quand son statut est **Away**. Laisse vide pour un délai aléatoire de 1 à 3 minutes. Tu peux utiliser de 0 à 120.
 - **Delay while you're busy** : la même chose quand son statut est **Busy**. Laisse vide pour un délai aléatoire de 2 à 5 minutes. Tu peux utiliser de 0 à 120.
 
-Une réponse à une `@mention` respecte aussi ces délais : 0 fait donc répondre le personnage immédiatement. Quand le champ reste vide, la réponse à une `@mention` arrive plus vite : 5 à 15 secondes avec **Absent**, 30 à 90 secondes avec **Occupé**.
+Une réponse déclenchée par une `@mention` attend aussi ces délais : avec 0, le personnage répond donc tout de suite. Si tu laisses un champ vide, une réponse à une `@mention` arrive plus vite : de 5 à 15 secondes quand le statut est **Absent**, de 30 à 90 secondes quand il est **Occupé**.
 
 ### Temps partagé : lier les emplois du temps des personnages
 
-Lie les personnages qui partagent leur quotidien, comme des colocataires, une escouade ou un couple. **IA de l'emploi du temps** planifie alors la semaine de ce personnage autour des leurs. Un lien ne modifie jamais l'emploi du temps de l'autre personnage.
+Lie les personnages qui partagent leur quotidien, par exemple des colocataires, les membres d'une escouade ou un couple. **IA de l'emploi du temps** planifie alors la semaine de ce personnage en fonction des semaines des personnages liés. Un lien ne modifie jamais l'emploi du temps de l'autre personnage.
 
 1. Ouvre **Temps partagé** dans l'éditeur d'emploi du temps.
 2. Clique sur **Lier des personnages** et choisis un ou plusieurs personnages. Chacun obtient une ligne. Les personnages du chat ouvert figurent en premier, sous **Dans ce chat**.
@@ -101,17 +103,17 @@ Lie les personnages qui partagent leur quotidien, comme des colocataires, une es
 | Type de lien | Résultat |
 | --- | --- |
 | **Ensemble** | Les deux personnages planifient leur semaine l'un en fonction de l'autre. |
-| **Suit** | Ce personnage s'adapte à l'emploi du temps de l'autre. |
-| **Mène** | L'autre personnage s'adapte à l'emploi du temps de celui-ci. |
+| **Follows** (suit) | L'emploi du temps de ce personnage est planifié en fonction de celui de l'autre. |
+| **Leads** (mène) | L'emploi du temps de l'autre personnage est planifié en fonction de celui-ci. |
 
-Chaque paire de personnages possède un seul lien. Les éditeurs des deux personnages l'affichent, chacun de son point de vue (**Suit** d'un côté devient **Mène** de l'autre), et tu peux le modifier ou le supprimer depuis l'un ou l'autre. Si les liens **Suit** forment une boucle de trois personnages ou plus (A suit B, B suit C et C suit A), chaque paire directement liée planifie sa semaine ensemble, comme avec **Ensemble**.
+Chaque paire de personnages a un seul lien. Leurs deux éditeurs le montrent de leur propre point de vue : **Follows** d'un côté correspond à **Leads** de l'autre. Tu peux modifier ou retirer le lien des deux côtés. Si des liens **Follows** forment une boucle entre trois personnages ou plus (A suit B, B suit C et C suit A), les deux personnages de chaque paire directement liée tiennent compte de l'emploi du temps de l'autre, comme avec **Together**.
 
 Quand tu génères les emplois du temps de plusieurs personnages à la fois, avec **Générer** dans **Réglages du chat** ou dans le **Gestionnaire des emplois du temps des personnages**, ceux des personnages liés sont planifiés en groupe :
 
-1. **IA de l'emploi du temps** définit d'abord ce que chaque groupe lié fait ensemble, comme un entraînement d'équipe ou un dîner, à la même heure pour tous ses membres. Le **Gestionnaire des emplois du temps des personnages** affiche alors **Planification du temps partagé** sur les lignes.
-2. La semaine de chaque personnage est ensuite rédigée autour de ces projets. Les personnages que les autres suivent passent en premier, puis ceux qui les suivent s'adaptent aux nouveaux emplois du temps.
+1. **IA de l'emploi du temps** décide d'abord ce que chaque groupe lié fait ensemble, comme un entraînement d'équipe ou un dîner, à la même heure pour tout le groupe. Dans le **Gestionnaire des emplois du temps des personnages**, les lignes affichent **Planning shared time** pendant cette étape.
+2. La semaine de chaque personnage est ensuite préparée autour de ces activités. Les emplois du temps des personnages que d'autres suivent sont préparés en premier, puis ceux des personnages qui les suivent sont planifiés en fonction de ces nouveaux emplois du temps.
 
-Les projets auxquels participe un emploi du temps figurent dans son éditeur sous **Temps partagé**, après **Prévu avec le groupe**. Ils sont en lecture seule ; génère à nouveau le groupe pour les modifier.
+Les activités de groupe prévues dans un emploi du temps sont indiquées dans son éditeur sous **Shared time**, après **Planned with the group** (prévu avec le groupe). Elles sont en lecture seule. Génère à nouveau les emplois du temps du groupe pour les modifier.
 
 La carte **Emploi du temps hebdomadaire** de l'**Éditeur de personnage** (section **Conversation**) nomme les personnages liés sous le résumé, après **Temps partagé avec**. Les lignes sous **Modifier les emplois du temps** dans **Réglages du chat** et dans le **Gestionnaire des emplois du temps des personnages** les nomment aussi.
 
@@ -123,13 +125,13 @@ Un emploi du temps garde en mémoire les emplois du temps liés sur lesquels il 
 - une ligne pour ce personnage sous **Temps partagé** dans l'éditeur,
 - une ligne sur la carte **Emploi du temps hebdomadaire** dans l'**Éditeur de personnage**.
 
-Un lien ajouté après la rédaction de l'emploi du temps, ou un personnage lié sans emploi du temps, ne marque rien comme périmé.
+Ajouter un lien après la préparation de l'emploi du temps, ou lier un personnage sans emploi du temps, ne signale aucun emploi du temps comme obsolète.
 
 #### Réécrire les emplois du temps liés
 
 Quand tu enregistres un emploi du temps modifié sur lequel d'autres personnages se basent, l'éditeur propose **Réécrire N emplois du temps liés** avant de se fermer. Il réécrit les semaines de ces personnages autour de celle que tu as enregistrée et les enregistre directement, comme **Générer**, en affichant la progression de chacun. Clique sur **Terminé** pour passer cette étape. Un personnage lié dont l'emploi du temps est périmé à cause de celui-ci peut aussi être réécrit seul, avec **Réécrire** sur sa ligne sous **Temps partagé**.
 
-> **Remarque :** chaque lien **Ensemble** ou **Suit** ajoute l'emploi du temps de l'autre personnage à la requête Schedule AI : plus de liens consomment donc plus de tokens. Un lien **Mène** n'ajoute rien à la requête de ce personnage, sauf si les liens forment une boucle : une boucle compte comme **Ensemble**. Un personnage lié qui n'a pas encore d'emploi du temps est décrit par **Ce qu'ils partagent** et par le résumé de sa fiche (ou le début de sa description). Générer plusieurs personnages liés à la fois ajoute une requête Schedule AI par groupe pour leurs projets communs.
+> **Remarque :** chaque lien **Together** ou **Follows** ajoute l'emploi du temps de l'autre personnage à la requête de Schedule AI. Plus de liens utilisent donc plus de tokens. Un lien **Leads** n'ajoute rien à la requête de ce personnage, sauf si les liens forment une boucle. La boucle compte alors comme **Together**. Un personnage lié qui n'a pas encore d'emploi du temps est décrit par **What they share** et le résumé de sa fiche (ou le début de sa description). Générer plusieurs personnages liés à la fois nécessite une requête supplémentaire à Schedule AI par groupe pour prévoir les activités communes.
 
 ### Schedule AI : réécrire la semaine
 
@@ -148,7 +150,7 @@ Ouvre **Schedule AI** pour que le modèle réécrive l'emploi du temps. Choisis 
 4. Clique sur le bouton qui nomme ton action, comme **Rewrite week**.
 5. Clique sur **Save schedule** pour garder le résultat. Jusque-là, c'est un brouillon (**Unsaved draft**).
 
-Si ça n'a pas marché : ton brouillon est conservé. Si l'appel échoue encore après le modèle **En cas d'échec**, clique à nouveau sur le bouton. Une réponse dont le format est incorrect n'est pas envoyée au modèle **En cas d'échec**. Clique sur **Stop** ou ferme l'éditeur pour annuler une requête en cours. Si l'éditeur affiche **Edit generated schedule JSON**, le modèle a renvoyé un texte illisible. Corrige le texte là et clique sur **Apply to draft**.
+Si ça n'a pas marché : ton brouillon est conservé. Si l'appel échoue encore après le modèle **En cas d'échec**, clique à nouveau sur le bouton. Une réponse que le modèle a écrite dans le mauvais format n'est pas envoyée au modèle **En cas d'échec**. Clique sur **Arrêter** ou ferme l'éditeur pour annuler une requête en cours. Si l'éditeur affiche **Modifier le JSON de l'emploi du temps généré**, le modèle a renvoyé un texte que Marinara n'a pas pu lire. Corrige-le dans ce champ et clique sur **Appliquer au brouillon**.
 
 ### Activités quotidiennes
 
@@ -171,11 +173,11 @@ Clique sur **Exporter l'emploi du temps** pour télécharger le brouillon comme 
 
 ## Obtenir une réponse quand un personnage est hors ligne
 
-Quand un personnage est **Hors ligne**, ton message reste sans réponse. Une carte en dessous indique qui est hors ligne, ce qu'il fait et quand son emploi du temps prévoit son retour, par exemple "Mira est hors ligne" avec "dort · de retour vers 07:00" en dessous. Elle reste jusqu'à l'arrivée d'une réponse, même après avoir rechargé le chat.
+Quand un personnage est **Hors ligne**, ton message reste sans réponse. Une carte en dessous dit qui est hors ligne, ce qu'il fait et quand il est de retour selon son emploi du temps, par exemple "Mira is offline" et, juste en dessous, "sleeping · back around 7:00 AM". Elle reste jusqu'à l'arrivée d'une réponse, même après un rechargement du chat.
 
 Clique sur **Répondre maintenant** pour que le personnage réponde quand même. Il répond comme s'il avait consulté son téléphone.
 
-Avec les messages autonomes activés, la carte ajoute "répondra à son retour" : le personnage répond alors de lui-même quand son emploi du temps prévoit son retour. Avec les messages autonomes désactivés, personne ne répond tant que tu ne cliques pas sur **Répondre maintenant** ou n'envoies pas un autre message après son retour.
+Quand les messages autonomes sont activés, la carte ajoute "they'll reply when they're back" : le personnage répond alors de lui-même dès qu'il est de retour selon son emploi du temps. Quand les messages autonomes sont désactivés, personne ne répond tant que tu n'as pas cliqué sur **Get reply now** ou envoyé un autre message une fois le personnage de retour.
 
 Quand un personnage est **Occupé** ou **Absent**, la même carte indique qu'il répondra à son retour, et **Répondre maintenant** met fin à l'attente. Choisir un personnage dans le sélecteur **Déclencher une réponse** fonctionne de la même façon : il répond immédiatement, même s'il est **Hors ligne**.
 
@@ -215,17 +217,32 @@ Avec **Schedule Updates** activé dans **Réglages du chat → Agents → Comman
 | Règle | Détail |
 | --- | --- |
 | Premier check-in | Le personnage attend que tu aies été silencieux pendant son délai **Wait before checking in** (120 minutes par défaut). |
-| Réaction | Une réaction de ta part sans nouveau message ouvre une attente plus courte. |
+| Réaction | Si tu réagis sans envoyer de nouveau message, le délai avant une prise de nouvelles est plus court. |
 | Statut **Offline** | Pas de check-in. |
 | Statut **Busy** | L'attente est trois fois plus longue. |
 | Relances | Jusqu'à deux de plus pendant que tu restes silencieux, trois au total. La première relance vient après deux fois l'attente, la seconde après quatre fois l'attente. |
 | Ta réponse | Le compte repart à zéro. |
 | Plusieurs personnages prêts | Celui qui a la plus haute sociabilité et le meilleur timing passe en premier. Un personnage **Online** passe avant. |
 
-Dans un chat de groupe où chaque personnage répond dans sa propre réponse (voir [Chats de groupe](../chats/group-chats.md)), les personnages partagent une limite quotidienne et un rythme. Après le check-in d'un personnage, le check-in suivant de n'importe qui attend comme une relance. Tout personnage dont l'attente est écoulée peut l'envoyer, et celui qui a le moins de check-ins ce jour-là passe en premier. Après une longue absence, un seul personnage fait un check-in.
+Dans un chat de groupe où chaque personnage répond dans sa propre réponse (voir [Chats de groupe](../chats/group-chats.md)), les personnages partagent une limite quotidienne et un même rythme de prise de nouvelles. Après le check-in d'un personnage, le check-in suivant de n'importe qui attend comme une relance. Tout personnage dont l'attente est écoulée peut l'envoyer, et celui qui a le moins de check-ins ce jour-là passe en premier. Après une longue absence, un seul personnage fait un check-in.
+
+<a id="let-group-characters-talk-to-each-other"></a>
+
+## Laisser les personnages du groupe parler entre eux
+
+Active **Échanges entre personnages** dans **Réglages du chat → Messages autonomes** pour laisser les personnages se parler entre eux, pas seulement à toi. L'option est désactivée par défaut et n'apparaît que dans un chat de groupe. Elle fonctionne avec ou sans emplois du temps des personnages.
+
+- **Après ton message.** Dans un chat **Individuel**, une fois que les personnages t'ont répondu, un autre répond au dernier après une courte pause. Plus un personnage est sociable, plus il a de chances d'être celui qui répond. Jusqu'à deux autres réponses peuvent suivre, chacune selon le degré de bavardage du personnage qui répond. Envoyer un nouveau message ou appuyer sur **Arrêter** y met fin. Cela fonctionne que les **Messages autonomes** soient activés ou non, uniquement dans le chat ouvert, et ne compte pas dans la limite quotidienne de messages. Dans un chat **Groupé**, les personnages se parlent déjà dans une seule réponse.
+- **De leur propre initiative.** Seulement si les **Messages autonomes** sont aussi activés. Une fois le chat silencieux pendant le délai de prise de nouvelles d'un personnage, celui-ci peut lancer une conversation avec les autres. Les personnages plus bavards le font plus souvent. Un personnage hors ligne, occupé, en pause dans le groupe ou dans une scène n'y participe pas. Les personnages ne commencent à discuter qu'après que tu as écrit au moins une fois dans le chat.
+- **La forme des échanges.** Dans un chat **Groupé**, le personnage qui commence et les autres parlent dans une seule réponse. Dans un chat **Individuel**, les autres répondent un à un, jusqu'à trois réponses par échange. Après une prise de nouvelles, les autres peuvent aussi y répondre de la même façon.
+- **Quand les échanges s'arrêtent.** Après deux échanges que tu n'as pas vus, les personnages attendent que tu ouvres le chat. Après six échanges depuis ton dernier message, ils attendent que tu écrives quelque chose, que tu les aies lus ou non. Chaque échange sans réponse de ta part allonge aussi un peu l'attente avant le suivant.
+- **Limites.** Les échanges spontanés et les réponses à une prise de nouvelles partagent la limite quotidienne de messages des messages autonomes. Dans un groupe **Individuel**, les échanges et les réponses déclenchées par une `@mention` n'utilisent jamais la dernière prise de nouvelles du groupe pour la journée.
+- **Où cela fonctionne.** Les échanges spontanés fonctionnent tant que Marinara est ouvert, dans ce chat ou en arrière-plan, et sur le serveur quand aucun navigateur n'a Marinara ouvert.
+- **Avec un Roleplay lié.** Quand le chat suit l'heure de son Roleplay, les personnages ne commencent pas d'échange pendant que tu joues à ce Roleplay.
 
 ## Guides associés
 
 - [Mode Conversation : premiers pas](getting-started.md)
 - [Profils du mode Conversation](profiles.md)
-- [Vue d'ensemble des réglages du chat](../chats/chat-settings.md)
+- [Vue d'ensemble des Chat Settings](../chats/chat-settings.md)
+- [Chats de groupe et conversations de groupe](../chats/group-chats.md)

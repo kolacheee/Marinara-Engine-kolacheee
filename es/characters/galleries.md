@@ -1,6 +1,6 @@
 # Galerías de personaje y de persona
 
-La **Gallery** (Galería), parte de la pestaña **Images** (Imágenes) de los editores de personaje y de persona, guarda imágenes y videos adjuntos a un personaje o una persona, así que se conservan aunque borres chats. Úsala para hojas de referencia, variantes de atuendo y paquetes de imágenes importados. También puedes crear imágenes nuevas con IA y etiquetar una imagen de la galería como emoji personalizado, sticker o fondo que sigue al personaje en todos los chats.
+La **Galería**, parte de la pestaña **Imágenes** de los editores de personaje y de persona, guarda imágenes y videos junto con un personaje o una persona, así que no se eliminan cuando borras chats. Úsala para hojas de referencia, variantes de atuendo y paquetes de imágenes importados. También puedes crear imágenes nuevas con IA y etiquetar una imagen de la galería como emoji personalizado, sticker o fondo que sigue al personaje en todos los chats.
 
 ## Encontrar la galería
 
@@ -11,7 +11,7 @@ La galería tiene dos subpestañas:
 - **Images** (Imágenes) contiene las imágenes que subes.
 - **Videos** contiene los videos que subes, más los videos de escena y los clips de videollamada asociados a este personaje.
 
-La galería propia de un chat es distinta. Contiene las ilustraciones de escena y los archivos adjuntos generados de ese único chat. Guarda allí el arte de escena de corta duración, y aquí el arte duradero.
+La galería propia de un chat es distinta. Contiene las ilustraciones de escena y los archivos adjuntos generados de ese único chat. Guarda allí el arte de escena temporal, y aquí el que quieras conservar a largo plazo.
 
 ### Agregar imágenes
 
@@ -34,7 +34,7 @@ Los tipos admitidos son MP4, WebM y MOV. Los videos más recientes aparecen prim
 **Generar con IA** en la Gallery crea imágenes nuevas para este personaje o persona con tu conexión de generación de imágenes. Elige qué crear en **Type** (Tipo):
 
 | Tipo                | Qué obtienes                                                                                                               |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | **Character sheet** (Hoja de personaje) | Una hoja de referencia, guardada de la misma forma que desde la sección **Character Sheet**.                                             |
 | **Background** (Fondo)      | Una imagen ancha de un lugar, que parte del escenario de la tarjeta. Se guarda en la Gallery y se etiqueta como fondo de chat. |
 | **Sticker sheet** (Hoja de stickers)   | Una imagen con varios stickers, recortada para que haya un sticker por imagen.                                                       |
@@ -43,11 +43,22 @@ Los tipos admitidos son MP4, WebM y MOV. Los videos más recientes aparecen prim
 Antes de empezar: agrega una conexión de generación de imágenes.
 
 1. Abre **Images → Gallery** y haz clic en **Generar con IA**.
-2. Elige un **Type** y edita el prompt (las instrucciones enviadas a la IA) si quieres otro aspecto o lugar.
-   La línea **Estilo** debajo del modelo de imagen muestra el estilo artístico que tendrá la imagen. Selecciona **Cambiar** para usar otro estilo solo en esta imagen. Consulta [Estilo para una sola imagen](../media/style-profiles.md#style-for-one-picture).
+2. Elige un **Type** y edita el prompt (las instrucciones enviadas a la IA) si quieres otro aspecto o lugar. La línea **Estilo** debajo del modelo de imagen muestra el estilo artístico que tendrá la imagen. Selecciona **Cambiar** para usar otro estilo solo en esta imagen. Consulta [Estilo para una sola imagen](../media/style-profiles.md#style-for-one-picture). Cuando el modelo puede trabajar a partir de imágenes, **Referencias** contiene las imágenes que se le envían. Consulta [Elegir imágenes de referencia](#choose-reference-pictures).
 3. Para una hoja de stickers o emojis, enumera los nombres en **Stickers to draw** (Stickers a dibujar) o **Emoji to draw** (Emojis a dibujar), separados por comas. Caben hasta 16 en una hoja.
 4. Haz clic en **Generate** (Generar).
 5. Haz clic en **Save as Background** (Guardar como fondo), **Save Stickers** (Guardar stickers) o **Save Emoji** (Guardar emojis), o en **Save as Character Sheet** (Guardar como hoja de personaje).
+
+<a id="choose-reference-pictures"></a>
+
+### Elegir imágenes de referencia
+
+La fila **Referencias** está en esta ventana y en el generador de sprites. Empieza con el avatar o la hoja del personaje cuando el tipo de imagen los usa.
+
+1. Haz clic en **Add** (Añadir). Elige imágenes en **Galería** o archivos en **Dispositivo**. También puedes soltar imágenes en cualquier parte de la ventana.
+2. Indica para qué sirve cada imagen: **Parecido**, **Atuendo**, **Pose**, **Lugar**, **Estilo** u **Otros**. Marinara lo añade al prompt, por ejemplo «Picture 2: outfit to wear».
+3. Arrastra las imágenes para cambiar su orden.
+
+Un modelo solo acepta cierta cantidad de imágenes. Las que superan su límite se marcan como **No enviada**. Arrastra una al principio para enviarla, o haz clic en **Quitar las sobrantes**. Un modelo que solo dibuja a partir del prompt lo indica y conserva tu selección por si cambias de modelo.
 
 ### Corregir el recorte de una hoja
 
@@ -100,9 +111,11 @@ Las imágenes pintadas en un chat se pueden mover aquí desde la galería del ch
 
 Al exportar como **Marinara Native**, se conservan todas las etiquetas (emoji, sticker y fondo) junto con la galería.
 
+<a id="describe-pictures"></a>
+
 ## Describir imágenes
 
-Cualquier imagen de la galería puede tener una descripción breve de lo que muestra. Los chats de Conversation usan las descripciones de los emojis y stickers etiquetados para elegir cuáles ofrecer (consulta [Describir emojis y stickers](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers)). La descripción se guarda con la imagen y viaja en una exportación **Marinara Native**.
+Cualquier imagen de la galería puede tener una descripción breve de lo que muestra. Los chats de Conversation usan las descripciones de los emojis y stickers etiquetados para elegir cuáles ofrecer (consulta [Describir emojis y stickers](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers)). La descripción se guarda con la imagen y se incluye en una exportación **Marinara Native**.
 
 - Para escribir una, haz clic en el botón de etiqueta de la esquina superior izquierda de la imagen y elige **Add description** (Agregar descripción), o **Edit description** (Editar descripción) para cambiarla.
 - Para que las escriba la IA, haz clic en **Select images** (Seleccionar imágenes), elige las imágenes y luego haz clic en **Describe with AI** (Describir con IA). El modelo **Image reading** (Lectura de imágenes) mira cada una y escribe una descripción breve. Si algunas ya tienen una, elige describir solo las que no tienen o todas de nuevo.
@@ -110,6 +123,8 @@ Cualquier imagen de la galería puede tener una descripción breve de lo que mue
 Antes de empezar: las descripciones con IA necesitan un modelo que pueda leer imágenes. Marinara usa el modelo **Image reading** si configuras uno en **Behind the scenes** (Entre bastidores) en los ajustes de tu conexión y, en caso contrario, el modelo de tus agentes. Se envían hasta 8 imágenes a la vez, así que una selección grande tarda un momento.
 
 La galería propia de un chat tiene el mismo **Describe with AI** en su modo de selección.
+
+<a id="reuse-a-gallery-image-in-messages-and-greetings"></a>
 
 ## Reutilizar una imagen de la galería en mensajes y saludos
 
@@ -135,6 +150,8 @@ No funciona en:
 
 Un enlace completo contiene el id interno del personaje, y los ids se vuelven a generar al importar un personaje, así que los enlaces completos se rompen para cualquiera con quien compartas el personaje. La forma `self` no lleva id. Sobrevive a una exportación e importación **Marinara Native**, porque las imágenes de la galería viajan dentro de la exportación con sus nombres de archivo. Las exportaciones **Compatible PNG Card** y **Compatible JSON** no incluyen la galería, así que ninguna referencia de galería puede funcionar después de compartir de esa forma. Usa **Marinara Native** cuando un personaje use imágenes de la galería.
 
+<a id="save-web-images-from-greetings"></a>
+
 ### Guardar imágenes web de los saludos
 
 Muchas tarjetas muestran en sus saludos imágenes de otros sitios web, y esos enlaces pueden romperse. Cuando **First Message** o **Saludos alternativos** muestran imágenes web, **Diálogo y saludos iniciales** tiene un botón **Save images locally** (Guardar imágenes localmente).
@@ -147,9 +164,11 @@ No se descarga nada hasta que haces clic en el botón. Solo se guardan imágenes
 
 **Restore web links** (Restaurar enlaces web) vuelve a poner los enlaces originales en los saludos. Las copias guardadas permanecen en la galería hasta que las borres. Las imágenes de los lorebooks quedan fuera de esta función.
 
+<a id="which-videos-are-listed"></a>
+
 ## Qué videos aparecen en la lista
 
-La subpestaña **Videos** muestra los videos de escena generados en chats con este personaje, y los clips de videollamada. Qué personaje muestra un video depende de su origen:
+La subpestaña **Videos** muestra los videos de escena generados en chats con este personaje, y los clips de videollamada. Las galerías en las que aparece un video dependen de su origen:
 
 - Un mensaje de video de Conversation aparece en la lista de los personajes que muestra: el que lo envió y cualquiera que nombre. Basta con un nombre de pila cuando nadie más en el chat lo comparte, siempre que esté escrito con mayúscula inicial. Se incluye a todos los del chat cuando el texto pide una foto o un selfie de grupo. Los nombres entre comillas no cuentan.
 - La galería de tu persona muestra un clip solo cuando nombra a tu persona.

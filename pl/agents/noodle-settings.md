@@ -23,18 +23,18 @@ Wszystkie ustawienia Noodle są globalne. Obejmują każdą personę i każdy cz
 
 Odświeżenie to moment, w którym AI pisze porcję wpisów, odpowiedzi, podań dalej i polubień dla zaproszonych kont. Ta sekcja ustala model, którym Noodle pisze, oraz to, jak często Noodle odświeża się samodzielnie.
 
-- **Generation model** (model do generowania): model, którego Noodle używa do pisania wpisów, odpowiedzi, podań dalej, polubień i tekstów profili. Na start jest nieustawiony, z tekstem zastępczym **Choose connection**. Musisz go wybrać, zanim ruszy jakiekolwiek odświeżenie. Model, który widzi obrazy, dostaje też do ośmiu ostatnich powiązanych obrazów z wpisów i komentarzy. Model wyłącznie tekstowy, który je odrzuca, dostaje ponowne zapytanie bez obrazów.
+- **Generation model** (model do generowania): model, którego Noodle używa do pisania wpisów, odpowiedzi, podań dalej, polubień i tekstów profili. Na start jest nieustawiony, z tekstem zastępczym **Choose connection**. Musisz go wybrać, zanim ruszy jakiekolwiek odświeżenie. Model, który widzi obrazy, dostaje też do ośmiu ostatnich powiązanych obrazów z wpisów i komentarzy. Jeśli model wyłącznie tekstowy odrzuci obrazy, Noodle ponawia próbę bez nich.
 - **Refreshes/day**: od 0 do 24, domyślnie **2**. Tyle automatycznych odświeżeń odbywa się dziennie. Wartość 0 je wyłącza. Nie ogranicza to ręcznego odświeżania.
 
 ### Automatyczny harmonogram
 
 Kiedy **Refreshes/day** ma wartość powyżej 0, Marinara dzieli dobę na równe okna i losuje jedną godzinę w każdym z nich. Zaplanowane godziny razem ze strefą czasową widać w sekcji **Automatic schedule** (automatyczny harmonogram). Kliknij ikonę ołówka obok przyszłej godziny, żeby przenieść ją na inną godzinę. Godzin minionych, zrealizowanych i powtórzonych nie da się wybrać.
 
-Automatyczne odświeżenia działają wewnątrz serwera, więc strona Noodle może być zamknięta, ale aplikacja Marinara Engine musi działać. Jeśli odświeżenie się nie uda, harmonogram pokazuje błąd i ponawia próbę później, a po kolejnych niepowodzeniach czeka coraz dłużej. Jeśli kilka zaplanowanych godzin przepadnie, jedno udane odświeżenie nadrabiające pokrywa je wszystkie.
+Automatyczne odświeżenia działają wewnątrz serwera, więc strona Noodle może być zamknięta, ale aplikacja Marinara Engine musi działać. Jeśli odświeżenie się nie uda, harmonogram pokazuje błąd i ponawia próbę później, a po kolejnych niepowodzeniach czeka coraz dłużej. Jeśli kilka zaplanowanych godzin przepadnie, jedno udane odświeżenie nadrabia je wszystkie.
 
 ## Translation
 
-Przełącznik **Translate posts automatically** (automatyczne tłumaczenie wpisów) jest domyślnie **off** i wymaga Noodle 1.5.0 lub nowszego. Pokazuje tłumaczenie pod każdym wpisem i komentarzem, którego nie napisała żadna z twoich person, bez klikania przycisku **Translate** (tłumaczenie) przy każdym z nich. Noodle korzysta z domyślnych ustawień tłumaczenia, które zapisuje przycisk **Save translator defaults** (zapisanie domyślnych ustawień tłumaczenia) w sekcji **Translation** (tłumaczenie) ustawień czatu. Bez zapisanych ustawień domyślnych używa usługi Google Translate i tłumaczy na angielski. Zobacz [Tłumaczenie wiadomości](../integrations/message-translation.md). Pod tekstem, który już jest w języku docelowym, nie pojawia się dodatkowa kopia, tłumaczenie, które ukryjesz, pozostaje ukryte, a wyłączenie przełącznika zatrzymuje tłumaczenia jeszcze oczekujące.
+Przełącznik **Translate posts automatically** (automatyczne tłumaczenie wpisów) jest domyślnie **off**. Pokazuje tłumaczenie pod każdym wpisem i komentarzem, którego nie napisała żadna z twoich person, bez klikania przycisku **Translate** (tłumaczenie) przy każdym z nich. Noodle korzysta z domyślnych ustawień tłumaczenia, które zapisuje przycisk **Save translator defaults** (zapisanie domyślnych ustawień tłumaczenia) w sekcji **Translation** (tłumaczenie) ustawień czatu. Bez zapisanych ustawień domyślnych używa usługi Google Translate i tłumaczy na angielski. Zobacz [Tłumaczenie wiadomości](../integrations/message-translation.md). Pod tekstem, który już jest w języku docelowym, nie pojawia się dodatkowa kopia, tłumaczenie, które ukryjesz, pozostaje ukryte, a wyłączenie przełącznika zatrzymuje tłumaczenia jeszcze oczekujące.
 
 Tłumaczenia, zarówno automatyczne, jak i wykonane przyciskiem **Translate**, są przechowywane w tej przeglądarce. Wracają po odświeżeniu osi czasu, wyjściu z zakładki Noodle albo przeładowaniu strony. Na innym urządzeniu albo w przeglądarce z wyczyszczonymi danymi teksty są tłumaczone od nowa. Przycisk **Reset Noodle Timeline** (wyczyszczenie osi czasu Noodle) również je usuwa.
 
@@ -48,6 +48,8 @@ Sekcja **Invites** (zaproszenia) decyduje o tym, które postacie mogą wziąć u
 - **Characters**: każda postać z twojej biblioteki. Każdy wiersz ma przycisk zaproszenia albo usunięcia oraz status: **Invited**, **Included by folder** albo **Not invited**.
 
 Zapraszanie z folderu to jednorazowa operacja zbiorcza, a nie synchronizacja na żywo. Postacie dodane do folderu później nie zostaną zaproszone automatycznie.
+
+<a id="random-users"></a>
 
 ## Losowi użytkownicy
 
@@ -96,7 +98,7 @@ Ta sekcja pozwala Noodle dołączać do części wpisów obrazy stworzone przez 
 
 Jeśli to nie działa: przy włączonym generowaniu obrazów i braku sprawnego modelu obrazów odświeżenie zostaje zablokowane komunikatem "Choose an image generation connection for Noodle first." Nieudany obraz jest ponawiany raz. Jeśli druga próba też zawiedzie, odświeżenie idzie dalej i publikuje czysty wpis tekstowy.
 
-Szablon tych promptów obrazów nazywa się **Noodle Post Image**. Edytujesz go w **Ustawienia → Multimedia → Nadpisania promptów**. Twoje instrukcje obrazów trafiają do tego szablonu, a wynik przechodzi przez twój profil stylu. Zobacz [Prompt Overrides dla obrazów i wideo](../prompts/prompt-overrides.md) oraz [Profile stylu obrazów](../media/style-profiles.md). Professor Mari nie ma karty postaci, więc jej wpisy z obrazami korzystają z wbudowanego awatara i wbudowanych grafik referencyjnych.
+Szablon tych promptów obrazów nazywa się **Noodle Post Image**. Edytujesz go w **Ustawienia → Multimedia → Nadpisania promptów**. Twoje instrukcje obrazów trafiają do tego szablonu, a wynik przechodzi przez twój profil stylu. Zobacz [Prompt Overrides dla obrazów i wideo](../media/prompt-overrides.md) oraz [Profile stylu obrazów](../media/style-profiles.md). Professor Mari nie ma karty postaci, więc jej wpisy z obrazami korzystają z wbudowanego awatara i wbudowanych grafik referencyjnych.
 
 ## Image Understanding
 
@@ -161,6 +163,8 @@ Możesz używać każdej z tych funkcji osobno albo obu naraz.
 - **Wpisy nie wspominają o niedawnym czacie**: włącz **Allow Noodle references** w tym czacie i sprawdź, czy postać jest zaproszona. Kontekst czatu jest dla AI wskazówką, a nie gwarancją.
 - **Aktywność z Noodle nie pojawia się w czatach**: włącz odpowiedni tryb w **Carryover to chats** i zwiększ **Carry hours**, jeśli aktywność jest zbyt stara.
 - **Wpisy nie mają obrazów**: włącz **Image generation**, wybierz działający model obrazów i sprawdź **Images/refresh**.
+
+<a id="settings-and-defaults"></a>
 
 ## Ustawienia i wartości domyślne
 

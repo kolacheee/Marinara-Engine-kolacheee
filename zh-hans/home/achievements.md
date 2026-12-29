@@ -28,7 +28,7 @@ Marinara 有 52 项内置成就：下表中有 24 项，分成四类（**Milesto
 
 | 成就 | 分类 | 解锁条件 |
 | --- | --- | --- |
-| **Diligent Student** | Milestone | 通过 **开始使用**（或最后一张卡片的 **X**，或 **带我了解 AI 基础知识**）完成首次使用教程。**跳过** 不算。见[首次使用的引导教程](tutorial.md#skip-the-tutorial)。 |
+| **Diligent Student** | Milestone | 用 **开始使用** 完成首次教程（也可以用最后一张卡片上的 **X**、**带我了解 AI 基础知识** 或 **AI 角色扮演入门**）。**跳过** 不算。见[首次教程](tutorial.md#skip-the-tutorial)。 |
 | **Hello World** | Milestone | 给 Professor Mari 发出第一条消息。 |
 | **Please Handle With Care** | Milestone | 把 Professor Mari 的图片在屏幕上拖来拖去。 |
 | **One Of Us** | Community | 点击 **Discord** 书签，或 **Community** 小组件里的 **Discord** 链接。 |
@@ -45,6 +45,8 @@ Marinara 有 52 项内置成就：下表中有 24 项，分成四类（**Milesto
 - **Collection** 统计的是你资料库里该类型的全部内容，包括导入和下载来的。对于 **Hoarder**，内置的 Professor Mari 角色永远不计入。
 - 社区类成就只要点开链接就算数，不需要在对方网站上注册。
 
+<a id="explorer-achievements"></a>
+
 ## 探索者成就
 
 完成 **Things to try**(试试这些) 一条路线的所有任务，就会解锁 **Explorer**(探索者) 分类里对应的成就。每条路线各有一项：Core(基础功能) 对应 **Fresh Out Of The Oven**(新鲜出炉)，接着是 **Cast Of Thousands**(千人千面)、**Shutterbug**(快门狂魔)、**Chronically Online**(全年在线)、**Set Dresser**(布景高手)、**Keeper Of Lore**(设定守护者)、**Plot Armor**(主角光环)、**Roll For Initiative**(先攻掷起来)、**Prompt Whisperer**(提示词知音)、**Interior Decorator**(装修大师) 和 **Bells And Whistles**(十八般才艺)。新布局中还有 **Tab Hoarder**(标签页收藏家) 和 **Dress To Impress**(盛装登场)。**Neat Freak**(收纳强迫症) 和 **Storm Chaser**(追风逐雨) 原来所属的路线已并入“你的工作区”和“主题”：已经获得的会保留，但现在无法再获得。跳过的任务不计入，所以做过的任务要勾选完成。见[入门](welcome.md#things-to-try)。
@@ -56,6 +58,8 @@ Marinara 有 52 项内置成就：下表中有 24 项，分成四类（**Milesto
 已安装的智能体可以添加自己的成就。它们显示在同一个窗口里，位于内置成就之后，归在 **From Noodle**(来自 Noodle) 这样的标题下。它们遵循相同的规则，智能体还可以显示自己的徽章图片。
 
 移除智能体后，它的区块会消失，你的解锁记录仍会保留。重新安装后，这些成就会再次显示为已解锁。顶部的总数也算上了你已安装的智能体。
+
+<a id="turn-achievements-on-or-off"></a>
 
 ## 开启或关闭成就
 
@@ -70,7 +74,7 @@ Marinara 有 52 项内置成就：下表中有 24 项，分成四类（**Milesto
 发生被统计的操作（比如创建聊天或点击书签）时，以及你打开窗口时，Marinara 都会检查你的计数。
 
 - 某个操作解锁了徽章、而且设置是开启的，会弹出一条标题为 **Achievement unlocked** 的提示，写明是哪一枚徽章，比如 **Hoarder II**。
-- 打开窗口时，可能会解锁你早已通过别的方式达成的徽章。这类解锁是静默的：卡片直接显示为已解锁，不会弹出提示。
+- 打开窗口时，可能会解锁你早已通过别的方式达成的徽章。这些徽章不会弹出提示，卡片会直接显示为已解锁。
 - 徽章一旦解锁就会一直保持，哪怕之后删掉聊天、角色、世界书或用户角色。
 - 已解锁卡片上的 **Progress** 进度条显示的是你当前的计数，所以徽章已经拿到了，卡片上却可能写着 **2 / 5**。这是正常的。
 

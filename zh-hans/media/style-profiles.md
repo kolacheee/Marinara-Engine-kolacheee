@@ -12,7 +12,7 @@
 
 Marinara 内置了 10 套风格方案，默认使用 **Auto**。每一套都可以编辑，内置方案也能随时恢复成原始值。
 
-下文用到的名词：
+下面会用到几个术语：
 
 - SDXL 指 Stable Diffusion XL，一个流行的开源图像模型，可以跑在自己的电脑上，也可以通过云服务使用。
 - checkpoint 指一个训练好的图像模型文件。这里提到的例子有 Illustrious、Pony 和 NovelAI。
@@ -51,7 +51,7 @@ Marinara 内置了 10 套风格方案，默认使用 **Auto**。每一套都可�
 2. 点击 **Clone**。Marinara 会复制一份，名称为原名称加上“Custom”，并选中它进入编辑。默认风格保持不变。
 3. 把 **Name** 输入框改成一个自己认得出的名字。
 4. 选择 **Prompt grammar**(提示词语法)，下一节会讲。
-5. 在 **Style text**(风格描述) 里用大白话写出想要的观感。由 AI 撰写图像提示词时（Illustrator、自拍和 Noodle 都是这样），AI 会参照你的 Style text 来写，而不是照抄。其他图像（比如头像）可能会按原样加入 Style text。
+5. 在 **Style text**(风格文本) 里用大白话写出想要的观感。由 AI 撰写图像提示词时（Illustrator、自拍和 Noodle 都是这样），AI 会参照你的 Style text 来写，而不是照抄。对于其他图像（比如头像），Marinara 可能会把 Style text 原样加进提示词。
 6. 添加 **Positive tags**(正向标签，要包含的词) 和 **Negative tags**(负向标签，要避开的词)。
 7. 打开 **Per-image tags**(单图标签) 选项卡，给每种图像（头像、肖像、自拍、背景、插图、立绘）补充各自的标签。
 8. 要把副本设为全应用默认，点击 **设为默认**。聊天或图像模型若有自己的风格方案，仍继续使用原来的方案。
@@ -60,6 +60,8 @@ Marinara 内置了 10 套风格方案，默认使用 **Auto**。每一套都可�
 
 - **Reset**(重置) 只对内置方案有效，作用是把该内置方案恢复成原始值。
 - **Delete**(删除) 只对自己新建的方案有效，而且方案总数多于一个时才能用。
+
+<a id="prompt-grammar-modes"></a>
 
 ## 提示词语法模式
 
@@ -95,7 +97,7 @@ Marinara 仍会拼接已配置的来源，比如连接前缀、方案标签、�
 2. 在 **Sample input**(示例输入) 里随手写一段提示词。
 3. 查看 **Final positive prompt**(最终正向提示词) 和 **Final negative prompt**(最终负向提示词) 两个框。
 
-测试台还会给出一句关于清理的说明。什么都没改动时，它显示“No cleanup needed for this sample.”改动了提示词时，它会说明清理掉了多少个重复或位置不对的片段。
+测试台还会给出一句关于清理的说明。如果没有改动，会显示“No cleanup needed for this sample.”这条提示。如果改动了提示词，会告诉你清理了多少个重复或位置不对的片段。
 
 ## Marinara 如何清理提示词
 
@@ -138,6 +140,8 @@ Marinara 会从三个地方挑选风格方案，越具体的选择优先级越�
 
 **Local image defaults** 部分只对[图像生成服务商与设置](image-providers.md#local-image-defaults-per-connection)中列出的服务显示：**SD Web UI (AUTOMATIC1111 / Forge)**、**ComfyUI**、**NovelAI**、**Draw Things**、**Arli AI**、**SwarmUI** 和 **RunPod Serverless (ComfyUI)**。其余服务一律回落到默认风格。要给单个模型指定风格方案，打开该图像模型，展开 **Local image defaults**，在风格方案列表里选一个方案。保持 **Use global default** 就是跟随全局选择。当 Marinara 能从模型名猜出合适的方案时，会显示一个“Use ...”按钮，点一下即可套用。
 
+<a id="style-for-one-picture"></a>
+
 ## 为单张图片选择风格
 
 手动打开的图片生成窗口会在图像模型下方显示一行 **风格：<name> · 更改**。这些窗口包括角色和用户角色编辑器中的头像生成器、**使用 AI 创建**（角色设定图、背景、贴纸、表情符号和世界书封面）以及立绘生成器。这一行初始显示当前打开的聊天所用的风格，或其聊天方案、游戏设置选定的风格。没有打开聊天，或聊天没有指定风格时，会按上文的顺序先使用图像模型自己的风格，再使用默认风格。
@@ -146,11 +150,11 @@ Marinara 会从三个地方挑选风格方案，越具体的选择优先级越�
 
 ## Professor Mari 生成的图片
 
-Professor Mari 自己撰写图像提示词，所以她的 `mari images` 命令会把提示词按原样发给图像模型，不添加风格方案、分图像类型标签或连接的提示词前缀。让她使用你的风格，她就会加上 `--style`，应用上面选定的方案（先用图像模型自己的，再用全局 **Default style**）；也可以用 `--style <name>` 指定某个方案。她能列出你的方案，并在选择前完整阅读其中一个。
+Professor Mari 自己编写图片提示词，因此她的 `mari images` 命令会原样发给图像模型。风格方案、单张图片的标签和连接的提示词前缀都不会附加。请她使用你的风格时，她会加上 `--style`，应用图像模型自己的方案；模型没有设置方案时，则使用全局 **Default style**。她也可以加上 `--style <name>` 来指定某个方案。她可以先列出你的方案，读完其中一个的完整内容再选择。
 
 她生成的每张图片都会记录原始提示词、使用的方案（如果有）和实际发出的提示词，所以她能告诉你风格改了什么。
 
-在 NovelAI V4 或更新的模型上，她会遵循与 Illustrator 相同的规则，为画面中的每个角色分别提供提示词，避免外貌混在一起。即使模型开启了 **Choose resolution from character count**(根据角色数量选择分辨率)，也会保留她要求的尺寸；只有她把尺寸交给模型决定时，这项设置才会选择尺寸。
+使用 NovelAI V4 或更新的模型时，她会按照与 Illustrator 相同的规则，为图片里的每个角色分别编写提示词，避免混淆角色的外貌。即使模型开启了 **Choose resolution from character count**(根据角色数量选择分辨率) 设置，也会保留她要求的尺寸；只有她没有指定尺寸时，这项设置才会选择尺寸。
 
 ## 相关指南
 

@@ -46,13 +46,13 @@ Settings에는 탭이 10개 있습니다. 태블릿에서는 **Touch gestures**(
 | **Conversation**(대화) | **Conversation layout**(대화 레이아웃), **Schedules & time zone**(스케줄 및 시간대)(모든 캐릭터의 스케줄에 적용되는 시간대와 **Character schedules**(캐릭터 스케줄)), **Conversation background**(대화 배경). [스케줄](../conversation/schedules.md)을 참고하세요. |
 | **Roleplay**(롤플레이) | **Tracker panel**(트래커 패널), **Roleplay messages**(롤플레이 메시지), **Avatars**, **Visual Novel**(비주얼 노벨) |
 | **Game**(게임) | **Game text**(게임 텍스트), **Game art**(게임 아트), **Game assets**(게임 에셋). [게임 에셋](../game/game-assets.md)을 참고하세요. |
-| **Media**(미디어) | **Generation defaults**(생성 기본값), **Image generation**(이미지 생성), **Video generation**(동영상 생성), **Prompt overrides**(프롬프트 재정의). 그림 크기(캔버스), 스타일, 이미지 프롬프트 템플릿은 **Library → Chat setups → Image settings**(라이브러리 → 채팅 구성 → 이미지 설정)에 있습니다. 여기의 **Image generation**은 현재 설정을 보여 주고 해당 화면을 엽니다. Illustrator 에이전트를 설치하기 전까지 이 탭에는 **Download Illustrator agent**(Illustrator 에이전트 다운로드)만 표시됩니다. 나머지 섹션(생성 기본값, 미디어 대기열, 프롬프트 재정의)은 에이전트를 설치하면 나타납니다. 에이전트 없이도 채팅이나 갤러리에서 그림을 만들 수 있습니다. [이미지 스타일 프로필](../media/style-profiles.md)과 [프롬프트 재정의](../prompts/prompt-overrides.md)를 참고하세요. |
+| **Media**(미디어) | **Generation defaults**(생성 기본값), **Image generation**(이미지 생성), **Video generation**(동영상 생성), **Prompt overrides**(프롬프트 재정의). 그림 크기(캔버스), 스타일, 이미지 프롬프트 템플릿은 **Library → Chat setups → Image settings**(라이브러리 → 채팅 구성 → 이미지 설정)에 있습니다. 여기의 **Image generation**(이미지 생성)은 설정된 내용을 보여 주고 그 페이지를 엽니다. Illustrator 에이전트를 설치하기 전에는 이 탭에 **Download Illustrator agent**(Illustrator 에이전트 다운로드)만 표시됩니다. 다른 섹션(생성 기본값, 미디어 대기열, 프롬프트 재정의)는 에이전트를 설치하면 나타납니다. 채팅이나 갤러리에서 그림을 만드는 데에는 에이전트가 없어도 됩니다. [스타일 프로필](../media/style-profiles.md)과 [프롬프트 재정의](../media/prompt-overrides.md)를 참고하세요. |
 | **Data** | **SillyTavern import**, **Backup & restore**, **Recently deleted**(최근 삭제 항목), **Chat exports**(채팅 내보내기), **Storage cleanup**(저장 공간 정리), **Delete data**. [Marinara 백업과 복원](../data/backup-and-restore.md)과 [데이터 지우기와 초기화](../data/clearing-data.md)를 참고하세요. |
 | **Advanced** | **Updates**, **Server**(서버), **Timeouts & retries**(타임아웃 및 재시도), **Custom request parameters**(사용자 지정 요청 매개변수), **Lorebooks**(로어북), **Security**, **Access**, **Multiplayer**(멀티플레이어), **Troubleshooting**(문제 해결). [Advanced 탭](#the-advanced-tab)을 참고하세요. |
 
 개인 확장과 외부 확장은 Settings에 없습니다. 별도 페이지인 **Library → Extensions**(라이브러리 → 확장)에 있습니다. [개인 확장](../extending/personal-extensions.md)을 참고하세요.
 
-### 클래식 레이아웃
+### 클래식 레이아웃에서
 
 **Settings → Appearance → Theme**에서 **New layout**을 끄면 Settings는 탭이 6개인 패널로 표시됩니다. 섹션은 같지만 묶이는 방식이 다릅니다.
 
@@ -78,7 +78,7 @@ Settings에는 탭이 10개 있습니다. 태블릿에서는 **Touch gestures**(
 
 ### Language
 
-| 설정 | 하는 일 |
+| 설정 | 기능 |
 | --- | --- |
 | **Language** | 인터페이스 언어를 정합니다. 모델 프롬프트나 채팅 내용은 바꾸지 않습니다. 아직 번역되지 않은 글은 영어로 표시됩니다. 아랍어는 오른쪽에서 왼쪽으로 읽는 배치를 씁니다. 기본값: 영어. |
 | **Documentation language**(문서 언어) | 내장 가이드의 언어를 정합니다. 아래 내용을 참고하세요. 기본값: 영어. |
@@ -89,10 +89,10 @@ Settings에는 탭이 10개 있습니다. 태블릿에서는 **Touch gestures**(
 
 ### 확인, 도움말과 부가 기능
 
-| 설정 | 하는 일 |
+| 설정 | 기능 |
 | --- | --- |
 | **Confirm deletes you can undo** | 채팅, 캐릭터, 페르소나, 로어북, 프리셋을 Recently deleted로 보내기 전에 확인합니다. Undo와 Recently deleted로 되찾을 수 있으므로 기본값은 꺼짐입니다. 영구 삭제할 때는 항상 확인합니다. |
-| **Show chat help in Chat settings** | Conversation, Roleplay, Game 채팅의 Chat settings에 **What's on this screen?**를 표시합니다(클래식 레이아웃에서는 **?** 버튼). 없애려면 끄세요. 기본값: 켜짐. |
+| **Show chat help in Chat settings** | Conversation, Roleplay, Game 채팅의 Chat settings에 **What's on this screen?** 를 표시합니다(클래식 레이아웃에서는 **?** 버튼). 없애려면 끄세요. 기본값: 켜짐. |
 | **Walkthroughs** | **Replay the welcome tour**(환영 둘러보기 다시 보기), 이 기기의 안내 다시 보기, **Reset chat tips**(채팅 모드 도움말 다시 보기). [첫 실행 튜토리얼](../home/tutorial.md)을 참고하세요. |
 | **Achievements**(업적) | 업적을 기록하고, 잠금 해제 알림과 업적 위젯을 표시합니다. [업적](../home/achievements.md)을 참고하세요. 기본값: 켜짐. |
 | **Seasonal themes** | Marinara의 계절 테마가 해당 시기에 자동으로 켜집니다. 직접 설정한 모습을 유지하려면 끄세요. 기본값: 켜짐. |
@@ -100,7 +100,9 @@ Settings에는 탭이 10개 있습니다. 태블릿에서는 **Touch gestures**(
 
 **Show Android status bar**(Android 상태 표시줄 표시)와 **Open Android launcher**(Android 런처 열기, 앱 또는 브라우저)는 **Settings → Appearance → Layout**(설정 → 모양 → 레이아웃)에 있으며, Android 앱에서만 표시됩니다.
 
-### Notifications
+<a id="notifications"></a>
+
+### 알림
 
 Marinara는 알림에 기본 내장 소리를 재생합니다. 직접 고른 소리를 쓰려면 다음 단계를 따르세요.
 
@@ -113,10 +115,13 @@ Marinara는 알림에 기본 내장 소리를 재생합니다. 직접 고른 소
 
 **Background notifications**(백그라운드 알림)는 캐릭터가 스스로 보내는 Conversation 메시지를 알려 줍니다. **Generation completion notifications**(생성 완료 알림)는 Conversation, Roleplay, Game Mode에서 직접 시작한 응답을 알려 줍니다. 둘 다 Marinara를 열어 둔 채 다른 창을 보고 있을 때 작동합니다. 메시지 내용은 절대 표시하지 않습니다. **Notification position**(알림 위치)에서 컴퓨터, 태블릿, 휴대폰 모두 오류 메시지와 다른 알림을 표시할 위치를 고릅니다. **Bottom**(하단)(기본값)은 컴퓨터나 가로로 든 태블릿에서는 오른쪽 아래 모서리에, 휴대폰이나 세로로 든 태블릿에서는 아래쪽 가장자리에 표시하며, 항상 메시지 입력란과 대화 상자 버튼 위에 놓입니다. **Top**(상단)은 상단 바와 그 아래의 페이지 헤더, 도구 모음 또는 채팅 버튼 바로 밑의 위쪽 가운데에 표시하므로 조작 항목을 가리지 않습니다. 다른 페이지로 이동하면 이전 페이지에 관한 알림은 사라집니다.
 
+휴대폰의 Marinara Engine 앱에서는 두 종류 모두 **This app**(이 앱) 아래에 있습니다. 앱이 화면에 없는 동안에만 알림이 표시됩니다. 처음 켤 때 앱이 알림을 보내도 되는지 휴대폰이 묻습니다.
+
 <a id="get-notifications-on-your-phone-while-marinara-is-closed"></a>
+
 #### Marinara를 닫아도 휴대폰 알림 받기
 
-**푸시 알림(ntfy)**는 모든 탭과 Android 앱을 닫아도 도착합니다. 서버가 Android·iPhone 앱이 있는 무료 ntfy 서비스로 보냅니다.
+**푸시 알림(ntfy)** 는 모든 탭과 Android 앱을 닫아도 도착합니다. 서버가 Android·iPhone 앱이 있는 무료 ntfy 서비스로 보냅니다.
 
 먼저 ntfy 앱을 설치하세요. 서버 컴퓨터에서 Marinara를 열거나 이 기기에 관리자 비밀 키가 있어야 합니다. [원격 접근](../REMOTE_ACCESS.md) 참고.
 
@@ -131,7 +136,7 @@ Marinara는 알림에 기본 내장 소리를 재생합니다. 직접 고른 소
 
 작성자와 “Open Marinara to read it.”을 표시합니다. **메시지 미리보기 표시**를 켜면 대신 처음 최대 200자를 보냅니다. 누르면 **열 주소**에서 채팅을 엽니다. 처음에는 활성화한 주소이므로 폰 주소가 다르면 바꾸세요.
 
-> **참고:** `ntfy.sh`는 제목과 미리보기가 공개 서버를 지나며 주제를 아는 사람이 읽을 수 있습니다. 유출되면 **새 토픽**을 누르세요. 자체 장비에만 두려면 ntfy 서버를 운영하고 **ntfy 서버**에 주소를 넣으세요. 로컬 네트워크도 됩니다.
+> **참고:** `ntfy.sh`를 쓰면 알림 제목과 미리보기가 공개 서버를 거치므로, 주제를 아는 사람은 누구나 읽을 수 있습니다. 다른 사람이 주제를 알게 되었다면 **New topic**(새 주제)을 클릭하세요. 모든 것을 내 기기 안에서만 처리하려면 ntfy 서버를 직접 운영하고 그 주소를 **ntfy server**(ntfy 서버)에 입력하세요. 로컬 네트워크에 있는 서버도 쓸 수 있습니다.
 
 테스트 실패 시 이유를 표시합니다. 흔히 Marinara 서버가 **ntfy 서버** 주소에 접근하지 못한 경우입니다.
 
@@ -172,7 +177,7 @@ Marinara는 알림에 기본 내장 소리를 재생합니다. 직접 고른 소
 
 **Settings → Chatting → Text formatting**(설정 → 채팅 중 → 텍스트 서식)의 이 규칙들은 채팅 글을 다루는 방식을 바꿉니다. **Bold dialogue in quotes**(따옴표 안의 대사를 굵게 표시)와 **Convert LaTeX symbols**(LaTeX 기호 변환)는 글이 보이는 모양만 바꾸므로 저장된 메시지는 그대로입니다. **Quote style**(따옴표 스타일)은 입력해서 저장하는 글의 따옴표를 다시 씁니다.
 
-| 설정 | 하는 일 |
+| 설정 | 기능 |
 | --- | --- |
 | **Bold dialogue in quotes** | 따옴표 안의 글을 굵게 표시합니다. 기본값은 켜짐입니다. |
 | **Convert LaTeX symbols** | LaTeX 수식 명령을 기호로 표시합니다. 코드는 그대로 둡니다. 기본값은 켜짐입니다. |
@@ -207,6 +212,8 @@ Marinara는 알림에 기본 내장 소리를 재생합니다. 직접 고른 소
 
 **Include reasoning in exports**(내보내기에 추론 포함)와 **Include private notes in exports**(내보내기에 비공개 메모 포함)는 **Settings → Data → Chat exports**(설정 → 데이터 → 채팅 내보내기)에 있습니다. [채팅 내보내기와 가져오기](../chats/export-import.md)를 참고하세요.
 
+<a id="the-shortcuts-tab"></a>
+
 ## Shortcuts 탭
 
 - **Keyboard shortcuts**는 Marinara에서 쓰는 모든 키를 작동 위치별로 나열하며 **Read the guide**(가이드 읽기)를 제공합니다. 입력 중이 아닐 때 <kbd>?</kbd>를 누르면 열립니다.
@@ -216,6 +223,8 @@ Marinara는 알림에 기본 내장 소리를 재생합니다. 직접 고른 소
 
 [키보드 단축키와 터치 동작](../home/shortcuts-and-gestures.md)과 [터치 제스처](../chats/messages.md#touch-gestures)를 참고하세요.
 
+<a id="the-advanced-tab"></a>
+
 ## Advanced 탭
 
 | 섹션 | 포함된 항목 | 자세히 보기 |
@@ -224,15 +233,15 @@ Marinara는 알림에 기본 내장 소리를 재생합니다. 직접 고른 소
 | **Server** | **Restart server**(서버 재시작) | |
 | **Timeouts & retries** | 응답이 느린 백엔드를 기다릴 시간과 **Retry failed provider calls**(실패한 프로바이더 호출 재시도) | [서버 설정 참고 문서](../CONFIGURATION.md) |
 | **Custom request parameters** | 제공자별 요청 필드에 재사용할 수 있는 조작 항목 | [생성 파라미터](../prompts/generation-parameters.md) |
-| **Lorebooks** | **Stable lorebook picks**(안정적인 로어북 선택)와 **Lorebook activation stats**(로어북 활성화 통계) | [기능 스위치](../configuration/features.md) |
+| **Lorebooks**(로어북) | **Stable lorebook picks**(안정적인 로어북 선택)와 **Lorebook activation stats**(로어북 활성화 통계) | [기능 스위치](features.md) |
 | **Security** | 관리자 시크릿, **Allow custom Agent imports**(사용자 지정 에이전트 가져오기 허용), **Allow third-party extension imports**(서드파티 확장 가져오기 허용), **Load images from other websites in messages**(메시지에서 다른 웹사이트의 이미지 불러오기) | [원격 접근](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions) |
-| **Access** | 원격 로그인, **Add a device**(기기 추가), 이 서버가 허용하는 접근 | [원격 접근](../REMOTE_ACCESS.md) |
+| **Access** | 원격 로그인, **Open on a phone or tablet**(휴대폰이나 태블릿에서 열기)(주소와 QR 코드), **Add a device**(기기 추가), 이 서버가 허용하는 접근 | [원격 접근](../REMOTE_ACCESS.md) |
 | **Multiplayer** | 여러 기기에서 하나의 채팅을 함께 플레이하기(개발 중) | [서버 설정 참고 문서](../CONFIGURATION.md) |
 | **Troubleshooting** | **Copy support diagnostics**(지원 진단 정보 복사), **Debug mode**(디버그 모드)(모델 요청 내용을 서버 콘솔에 기록), **Open console**(콘솔 열기), **Show tap timings** | [문제 해결](../TROUBLESHOOTING.md#the-app-feels-slow-on-a-phone-or-tablet) |
 
 ## 설정이 기기 사이에서 동기화되는 방식
 
-Marinara는 대부분의 설정을 서버에 저장합니다. 그래서 브라우저와 기기를 옮겨 다녀도 설정이 따라옵니다.
+Marinara는 대부분의 설정을 서버에 저장합니다. 그래서 어느 브라우저와 기기에서나 같은 설정이 적용됩니다.
 
 1. **Settings**에서 설정을 바꾸세요.
 2. 약 1초 뒤에 Marinara가 그 설정을 서버에 저장합니다.
@@ -247,7 +256,7 @@ Marinara는 대부분의 설정을 서버에 저장합니다. 그래서 브라�
 이름 옆에 **This device only**(이 기기에만 적용)가 표시된 설정은 이 브라우저에만 저장됩니다. 기기마다 다시 설정하세요. 해당 설정은 다음과 같습니다.
 
 | 설정 | 위치 |
-| ------------------------------------------------------------------- | --------------------------------------------- |
+| --- | --- |
 | **Display size**(디스플레이 사이즈), **Chat font size**(채팅 폰트 사이즈) | **Settings → Appearance → Fonts & text size** |
 | **Desktop sidebar width**(데스크톱 사이드바 너비)(사이드바 가장자리를 끌어서도 조절 가능) | **Settings → Appearance → Layout**(설정 → 모양 → 레이아웃) |
 | **New layout**, **Accent pulse**(강조 효과), **RGB mode**(RGB 모드) | **Settings → Appearance → Theme** |
@@ -266,4 +275,4 @@ Marinara는 대부분의 설정을 서버에 저장합니다. 그래서 브라�
 - [모양 설정](../appearance/appearance-settings.md)
 - [메시지 조작](../chats/messages.md)
 - [Marinara가 데이터를 저장하는 위치](../data/where-data-is-stored.md)
-- [Marinara Engine 문제 해결](../TROUBLESHOOTING.md)
+- [문제 해결](../TROUBLESHOOTING.md)

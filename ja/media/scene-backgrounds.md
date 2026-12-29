@@ -11,10 +11,12 @@
 
 生成した背景はRoleplayとGameのチャットで使えます。Conversationでは使えません。Conversationでは「Scene background generation is available in Roleplay and Game modes.」と表示されます。
 
+<a id="paint-a-background-now"></a>
+
 ## 今すぐ背景を描く
 
 1. チャットのスライダーボタンで**チャット設定**を開き、**Gallery**(ギャラリー)を展開します。
-2. **Background**(背景)をクリックします。処理中は**Generating...**と表示されます。
+2. **Background**(背景)をクリックします。処理中は**Generating...** と表示されます。
 3. 完成すると、新しい画像が背景ライブラリーに追加され、チャットの背後に表示されます。「Background generated.」と表示されれば完了です。
 
 同じ場所をもう一度描くと、別の画像が追加されます。前の画像と、その天候別や時間帯別のバージョンはライブラリーに残るので、それらを表示しているチャットは引き続き使えます。
@@ -34,6 +36,8 @@ Marinaraはシーンをもとにプロンプトを組み立てます。ゲーム
 
 Illustratorは**Image Run Interval**(画像の実行間隔)に従ってシーンを確認します(変更しなければ5メッセージごと)。返信のたびに確認するには、[Decisionモデルによる確認](#check-every-reply-with-a-decision-model)を使ってください。Game Modeでは、**Game Illustrator**スイッチが背景にも適用されます。
 
+<a id="reusing-pictures-you-already-have"></a>
+
 ### 手持ちの画像を再利用する
 
 Illustratorは新しい場所を描く前に、次の順で手持ちの画像を探します。
@@ -47,6 +51,8 @@ Illustratorは新しい場所を描く前に、次の順で手持ちの画像を
 名前に一致するものがなく、Illustratorカードで**Reuse a library background that looks like the place**(場所に合うライブラリーの背景を再利用)をオンにしている場合、[画像を読み取れる判定モデル](../connections/decision-models.md#features-that-look-at-pictures)が、場所の名前と共通の単語を持つライブラリーの画像を最大4枚確認し、合うものを表示します。内蔵のNemotron-3.5-Embed-1Bのように**埋め込み**モデルが画像を読み取れる場合は、場所と共通の単語がなくても、その場所に最もよく似た画像2枚を先に確認します([内蔵の埋め込みモデル](../connections/providers-reference.md#built-in-embedding-model)を参照)。どれも合わない場合にだけ、新しい画像を描きます。デフォルトではオフで、対応するモデルがなければグレー表示になります。
 
 同じ場所で同じ画像を使い続けるには、場所に合わせたファイル名(「Kitchen」なら`kitchen.png`)にするか、`smith house kitchen`のような2語以上のタグを付けます([背景にタグを付ける](../appearance/chat-backgrounds.md#tag-a-background)を参照)。`kitchen`や`night`のような1語だけのタグは、通常は画像の見た目を表すため、ここでは無視されます。
+
+<a id="weather-versions-of-backgrounds"></a>
 
 ## 天気に合わせた背景
 
@@ -105,6 +111,8 @@ Illustratorは新しい場所を描く前に、次の順で手持ちの画像を
 時間帯別バージョンの表示中は、天候画像と同じように**この夜の画像**などの行と**画像を作り直す**が表示されます。
 
 背景ライブラリでは、各バージョンは通常の画像の下にまとまります。カードに数が表示され、開くと**天候・時間帯別バージョン**に一覧が出ます。
+
+<a id="check-every-reply-with-a-decision-model"></a>
 
 ## Decisionモデルで返信のたびに確認する
 

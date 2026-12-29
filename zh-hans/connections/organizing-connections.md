@@ -62,6 +62,8 @@
 | **Export**(导出) | 将模型保存为文件。 |
 | **Remove**(移除) | 在你确认后删除这个模型。确认窗口会列出用到它的东西。 |
 
+<a id="folders"></a>
+
 ## 文件夹
 
 文件夹用来给模型分组，比如 **RP** 和 **Work**。一个模型只放在一个文件夹里。
@@ -80,6 +82,8 @@ Shuffle 让聊天每写一条回复就换一个模型。用它可以把请求分
 2. 在聊天里，从聊天输入框打开 **Model for this chat**，或者打开 **Chat settings → Connection → Model**(聊天设置 → 连接 → 模型)，然后选 **Shuffle**。
 
 之后每条回复都会从你的 Shuffle 池里随机挑一个模型。
+
+<a id="pick-some-models-more-often"></a>
 
 ### 让某些模型更常被选中
 
@@ -105,6 +109,8 @@ Shuffle 让聊天每写一条回复就换一个模型。用它可以把请求分
 - 连接上的 **⋯** 还有 **Test**(测试)、**Select models**(选择模型)（一次移动或删除多个）、**Duplicate** 和 **Turn off**(关闭) / **Turn on**(开启)。
 - 面板顶部的 **More actions**(更多操作，三个点) 里有 **Fold all connections**(折叠全部连接)、**Open all connections**(展开全部连接)、**Show only Off or Needs key**(只显示 Off 或 Needs key 的连接) 和 **Show cost badges**(显示费用徽章)。
 
+<a id="export-and-import"></a>
+
 ## 导出与导入
 
 连接可以导出成文件，用来备份，或者搬到另一个安装环境，之后再导入回来。
@@ -115,7 +121,7 @@ Shuffle 让聊天每写一条回复就换一个模型。用它可以把请求分
 - **导出全部：** 点击 Connections 页面顶部的 **Export all connections**(导出全部连接)（**Import**(导入) 旁边的上传图标）。Marinara 会提醒你文件里不含密钥。点击 **Export**。
 - **导入：** 点击 Connections 页面顶部的 **Import**。把一个或多个文件（`.json`、`.jsonl` 或 `.zip`）拖进窗口，或者点击窗口浏览选择。你导出的 `marinara-connections.zip` 也可以导入。每个导入的连接在你补上密钥之前，密钥都是空的。
 
-单个模型下载下来是一个 `.connection.json` 文件。多个则一起打包成 `marinara-connections.zip`。星标会一并导出。服务的模型目录不会，所以第一次打开该连接的模型时会重新加载。
+单个模型下载下来是一个 `.connection.json` 文件。多个则一起打包成 `marinara-connections.zip`。星标会一并导出。服务的模型目录不包含在内，所以第一次打开该连接的模型时会重新加载。
 
 ## 相关指南
 

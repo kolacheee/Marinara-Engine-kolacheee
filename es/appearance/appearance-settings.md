@@ -96,10 +96,12 @@ Cada color tiene su propio valor para Dark y Light, y su nombre termina en **(Os
 - **Mostrar recuentos de mensajes** muestra cuántos mensajes tiene cada chat al final de su fila en la lista de chats. Está activado de forma predeterminada.
 - **Show Android status bar** (Mostrar la barra de estado de Android) muestra la barra de estado del teléfono en la app de Android.
 
+<a id="effects"></a>
+
 ## Efectos
 
-- **Dynamic weather effects (rain, snow, fog, etc.)** (efectos de clima dinámicos: lluvia, nieve, niebla, etc.) está activado de forma predeterminada. Muestra el clima según el clima y la hora del día de la historia, y necesita que el agente **World State** esté activado para el chat. Consulta [Agentes: ayudantes de IA para tus chats](../agents/agents-overview.md).
-- **Reducir efectos ambientales** detiene la animación decorativa, las partículas, las vistas previas giratorias y la aparición gradual del texto.
+- **Dynamic weather effects (rain, snow, fog, etc.)** (efectos de clima dinámicos: Muestra el clima según el clima y la hora del día de la historia, que lleva el agente **World State**. En un chat de Roleplay también puedes elegir tú el clima, sin ningún agente: consulta [Definir el clima tú mismo](../roleplay/backgrounds.md#set-the-weather-yourself).
+- **Reducir efectos ambientales** detiene la animación decorativa, las partículas, las vistas previas giratorias y la aparición gradual del texto. La app de escritorio la activa cuando desactivas **Aceleración por hardware** en [el menú de su icono de la bandeja](../installation/desktop-app.md#use-the-tray-icon). Puedes volver a desactivarlo.
 - **Mostrar tiradas como texto** (desactivado por defecto) muestra cada tirada como una línea breve con los dados, sus resultados y el total, en lugar de dados animados. Las tiradas siguen ocurriendo y el modelo y el juego reciben sus resultados. Se aplica en todos los modos de chat, incluidos los dados de las pruebas de habilidad.
 - **Reduced paint effects** (efectos de pintura reducidos) aplana las transparencias y las sombras costosas, para que los dispositivos más lentos sigan funcionando con fluidez.
 
@@ -116,6 +118,8 @@ La sección empieza con el nombre **Fondo del chat abierto**; su selector está 
 El selector al final de la sección muestra el fondo del chat abierto (o **Fondo predeterminado**) y hasta tres elecciones **Recientes**. Haz clic en una imagen para usarla en este chat, o en **Explorar la biblioteca** para elegir otra. En un chat, **Ajustes del chat → Fondo** hace lo mismo.
 
 Consulta [Biblioteca de fondos](chat-backgrounds.md).
+
+<a id="chat-buttons--windows"></a>
 
 ## Botones y ventanas del chat
 

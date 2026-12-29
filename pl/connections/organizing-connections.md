@@ -18,7 +18,7 @@ Niektóre połączenia sięgają do modeli kilku twórców, na przykład NanoGPT
 
 Kliknij **⋯** w wierszu połączenia:
 
-| Działanie | Co robi |
+| Akcja | Do czego służy |
 | --- | --- |
 | **Edytuj połączenie** | Otwiera jego ustawienia: **Nazwa**, **Adres**, **Klucz API**, **Używaj tego połączenia** (wyłącz połączenie bez usuwania), **Zużycie i saldo** oraz **Więcej opcji** z polami **Żądania na minutę** i **Równoległe żądania**. Klucz i adres są sprawdzane podczas wpisywania. Połączenia, których nie da się tak sprawdzić, na przykład usługi wymagające logowania i usługi mediów, mają zamiast tego przycisk **Testuj połączenie**. **Usuń połączenie** znajduje się w menu **⋯** edytora. |
 | **Zastąp klucz** | Pozwala wkleić nowy klucz. Jeśli stary klucz jest też na innych połączeniach, Marinara pyta, czy zaktualizować również je. |
@@ -48,7 +48,7 @@ Na komputerze możesz przeciągnąć wiersz modelu na czat, żeby użyć tego mo
 
 Kliknij **⋯** na końcu wiersza modelu albo kliknij wiersz prawym przyciskiem myszy:
 
-| Działanie | Co robi |
+| Akcja | Do czego służy |
 | --- | --- |
 | **Otwórz** | Otwiera ustawienia modelu. |
 | **Duplikuj** | Tworzy pełną kopię z tymi samymi ustawieniami. Pozostajesz na liście; komunikat potwierdzenia ma przycisk **Otwórz**. |
@@ -62,6 +62,8 @@ Kliknij **⋯** na końcu wiersza modelu albo kliknij wiersz prawym przyciskiem 
 | **Eksportuj** | Zapisuje model do pliku. |
 | **Remove** (usunięcie) | Usuwa model po potwierdzeniu. Okno potwierdzenia wymienia, co z niego korzysta. |
 
+<a id="folders"></a>
+
 ## Foldery
 
 Foldery grupują twoje modele, na przykład **RP** i **Work**. Model należy do jednego folderu.
@@ -72,6 +74,8 @@ Foldery grupują twoje modele, na przykład **RP** i **Work**. Model należy do 
 
 W widoku **Według folderu** każdy folder wymienia swoje modele z nazwami ich połączeń, a modele bez folderu są w grupie **Poza folderami**. Kliknij **⋯** na folderze albo kliknij go prawym przyciskiem myszy, żeby zmienić jego nazwę lub go usunąć. To samo menu zawiera opcje **Nowy podfolder** i **Przenieś folder**: foldery mogą zawierać inne foldery, zobacz [Foldery wewnątrz folderów](../characters/library-organization.md#folders-inside-folders). Folder umieszczony w innym folderze jest w nim wyświetlany. Usunięcie folderu zachowuje jego modele: wraz z podfolderami trafiają do folderu nadrzędnego albo do grupy **Poza folderami**. Klasyczny panel pokazuje te same foldery i pozwala też nadać folderowi ikonę i kolor.
 
+<a id="shuffle"></a>
+
 ## Funkcja Shuffle
 
 Funkcja Shuffle pozwala czatowi wybierać inny model przy każdej odpowiedzi. Przydaje się, gdy żądania mają się rozkładać na kilka usług albo modeli.
@@ -80,6 +84,8 @@ Funkcja Shuffle pozwala czatowi wybierać inny model przy każdej odpowiedzi. Pr
 2. W czacie otwórz okno **Model for this chat** z pola wiadomości albo **Ustawienia czatu → Connection → Model** (ustawienia czatu, połączenie, model) i wybierz **Shuffle** (losowanie).
 
 Każda odpowiedź losuje wtedy model z twojej puli Shuffle.
+
+<a id="pick-some-models-more-often"></a>
 
 ### Częstsze wybieranie niektórych modeli
 
@@ -105,6 +111,8 @@ Klasyczny panel Połączenia ma kilka dodatkowych narzędzi. Przełącz się na 
 - Menu **⋯** połączenia zawiera też **Testuj**, **Wybierz modele** (przeniesienie lub usunięcie kilku naraz), **Duplikuj** oraz **Wyłącz** / **Włącz**.
 - Menu **Więcej działań** (trzy kropki) u góry panelu zawiera **Zwiń wszystkie połączenia**, **Rozwiń wszystkie połączenia**, **Pokaż tylko wyłączone lub wymagające klucza** i **Pokazuj plakietki kosztów**.
 
+<a id="export-and-import"></a>
+
 ## Eksport i import
 
 Połączenia da się wyeksportować do pliku jako kopię zapasową albo po to, żeby przenieść je do innej instalacji, a później zaimportować.
@@ -115,7 +123,7 @@ Połączenia da się wyeksportować do pliku jako kopię zapasową albo po to, �
 - **Eksport wszystkiego:** kliknij **Eksportuj wszystkie połączenia** (ikonę przesyłania obok **Importuj**) u góry strony Połączenia. Marinara przypomina, że plik nie zawiera kluczy. Kliknij **Eksportuj**.
 - **Import:** kliknij **Importuj** u góry strony Połączenia. Upuść na okno jeden plik lub kilka plików (`.json`, `.jsonl` albo `.zip`) albo kliknij, żeby je wskazać. Obejmuje to także wyeksportowany plik `marinara-connections.zip`. Każde zaimportowane połączenie ma pusty klucz, dopóki go nie uzupełnisz.
 
-Jeden model pobiera się jako plik `.connection.json`. Kilka modeli pobiera się razem jako `marinara-connections.zip`. Gwiazdki trafiają do eksportu. Katalog modeli usługi już nie, więc wczytuje się ponownie przy pierwszym otwarciu modeli połączenia.
+Jeden model pobiera się jako plik `.connection.json`. Kilka modeli pobiera się razem jako `marinara-connections.zip`. Gwiazdki trafiają do eksportu. Eksport nie zawiera katalogu modeli usługi, więc katalog wczytuje się ponownie przy pierwszym otwarciu modeli połączenia.
 
 ## Powiązane przewodniki
 

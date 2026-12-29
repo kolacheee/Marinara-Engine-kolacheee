@@ -14,6 +14,8 @@ Não existe botão de salvar. O jogo se salva sozinho enquanto você joga.
 
 Para voltar a um momento anterior, veja [Como o jogo salva](#how-your-game-saves).
 
+<a id="opening-session"></a>
+
 ## Abrir Session
 
 A aba **Sessões** do painel do jogo é onde você encerra sessões, inicia novas e lê o histórico.
@@ -26,17 +28,19 @@ A seção **Sessão** de **Configurações do chat** mostra o número e o status
 
 No layout clássico, clique ou toque no botão **Sessão** (o ícone de pena), perto do canto superior direito do chat; no celular, ele fica no menu **Ferramentas do chat**. Ele abre como uma janela com duas abas, **Histórico de sessões** e **Diário**. Fique em **Histórico de sessões** para os passos abaixo.
 
+<a id="end-a-session"></a>
+
 ## Encerrar uma sessão
 
 Encerre uma sessão quando quiser fechar um capítulo e deixar o GM resumi-lo.
 
 1. Abra a aba **Sessões** do painel do jogo (no layout clássico, **Histórico de sessões**).
 2. Encontre a sessão atual no topo, com o rótulo **Session N (Current)**.
-3. Nessa linha, clique no botão **Encerrar a sessão** (o ícone quadrado pequeno). A linha tem vários botões pequenos de ícone, então passe o ponteiro sobre eles para ler as dicas. **Encerrar a sessão**, na seção **Sessão** de **Configurações do chat**, faz o mesmo. Uma janela chamada **Encerrar a sessão** pede confirmação.
-4. Opcional: escreva uma nota em **What do you want to happen in the next session (optional)?** (até 5.000 caracteres). Deixe a caixa vazia para que o GM conduza a história.
-5. Clique em **End Session** na janela. Clique em **Cancel** (cancelar) para desistir.
+3. Nessa linha, clique no botão **End session** (encerrar sessão), o ícone quadrado pequeno. A linha tem vários botões pequenos de ícone, então passe o ponteiro sobre eles para ler as dicas. **Encerrar a sessão**, na seção **Sessão** de **Configurações do chat**, faz o mesmo. Uma janela chamada **End session** pede confirmação.
+4. Opcional: escreva uma nota em **What do you want to happen in the next session (optional)?** (até 5.000 caracteres). Deixe a caixa vazia para que o GM decida.
+5. Clique em **End session** na janela. Clique em **Cancel** (cancelar) para desistir.
 
-O título da janela muda para **Ending Session** enquanto o GM escreve o resumo. Espere nesta tela até terminar. A sessão é então marcada como concluída e entra no histórico.
+O título da janela muda para **Ending session** enquanto o GM escreve o resumo. Espere nesta tela até terminar. A sessão é então marcada como concluída e entra no histórico.
 
 Se não funcionou, confira se o modelo do GM está acessível. O resumo é uma requisição ao modelo e pode falhar como qualquer outra. Tente de novo e veja [Solução de problemas do Marinara Engine](../TROUBLESHOOTING.md).
 
@@ -101,7 +105,7 @@ Game Mode guarda um instantâneo da configuração usada para criar cada campanh
 3. Confira a aventura, o elenco, o modelo, o prompt, os parâmetros de geração, o visual, o storyboard e as configurações das ferramentas de mundo que ficaram salvos.
 4. Clique em **Copy setup** (copiar a configuração) para copiar o texto, ou em **Download setup** (baixar a configuração) para salvar um arquivo de texto.
 
-> **Aviso:** o texto inclui as suas preferências longas de jogador e as instruções personalizadas do GM. Um arquivo baixado também contém as diretrizes de classificação e os limites de conteúdo do jogo. Leia o texto antes de publicá-lo. Credenciais, URLs de servidor, chaves de API e IDs do banco de dados local nunca entram.
+> **Aviso:** o texto inclui as suas preferências longas de jogador e as instruções personalizadas do GM. Um arquivo baixado também guarda as diretrizes da classificação e os limites de conteúdo do jogo. Leia o texto antes de publicá-lo. Credenciais, URLs de servidor, chaves de API e IDs do banco de dados local nunca entram.
 
 Cards de personagem, personas, lorebooks, modelos e conexões aparecem citados, mas não vão junto, então outro jogador precisa ter os próprios equivalentes. Campanhas criadas antes de os instantâneos existirem não têm como recuperar configurações que nunca foram salvas, então **Initial Game Setup** só aparece quando existe um instantâneo confiável.
 
@@ -116,6 +120,8 @@ A visualização pode mostrar **World Overview**, **Story Arc**, **Plot Twists**
 
 Para mudar essas anotações, clique em **Edit Spoilers**, edite o texto e clique em **Save Spoilers**. Alguns campos são JSON, um formato de texto estruturado. Só edite esses campos se você conhecer o formato, porque um JSON inválido não é salvo.
 
+<a id="editing-game-data-by-hand"></a>
+
 ## Editar os dados do jogo à mão
 
 Quando o GM erra alguma coisa, como a reputação de um NPC ou uma missão que continua aberta, você mesmo pode corrigir os dados salvos.
@@ -126,21 +132,22 @@ Quando o GM erra alguma coisa, como a reputação de um NPC ou uma missão que c
 4. Altere os valores em **Fields** (campos) ou mude para **JSON** para ver os dados brutos.
 5. Clique em **Review changes** (revisar alterações) para ver exatamente o que muda e depois clique em **Save changes** (salvar alterações).
 
-> **Aviso:** edições manuais podem corromper um jogo. Antes de cada salvamento, Marinara tenta criar um checkpoint marcado como **Before a State Editor save** (veja [Como o jogo salva](#how-your-game-saves)). Carregue esse checkpoint para desfazer uma edição ruim. Um jogo tão novo que ainda não tem o primeiro turno salvo ainda não tem nada para guardar em checkpoint.
+> **Aviso:** edições manuais podem corromper um jogo. Antes de cada salvamento, Marinara tenta criar um checkpoint marcado como **Before a State Editor save** (veja [Como o jogo salva](#how-your-game-saves)). Carregue esse checkpoint para desfazer uma edição ruim. Um jogo novo que ainda não tem o primeiro turno salvo ainda não pode ter um checkpoint.
 
 Se não funcionou, o editor diz por quê e mantém o seu rascunho para você corrigi-lo. Se o jogo alterou os mesmos dados enquanto você editava, o salvamento é recusado para não desfazer a alteração do jogo. **Reload** (recarregar) mostra a versão do jogo e descarta os seus rascunhos.
 
-Você pode alterar estas seções: **Party Cards**, **Party Sheet**, **NPCs**, **Journal**, **Player Notes**, **Inventory**, **Story**, **Session Summaries**, **World Edits**, **Story Script** e **HUD Widgets**. Uma seção só aparece quando o jogo tem esses dados, então um jogo sem mundo não tem **World Edits** (edições do mundo). Seções como **World**, **Maps & Position**, **Time, Weather & Morale**, **Combat** e **Settings** são marcadas como **Read-only** (somente leitura): você pode lê-las e buscar nelas, mas o próprio jogo cuida delas. Preferências de prompt, imagem, música e dados são alteradas em **Configurações do chat**.
+Você pode alterar estas seções: **Party Cards**, **Party Sheet**, **NPCs**, **Journal**, **Player Notes**, **Inventory**, **Story**, **Session Summaries** e **HUD Widgets**. Uma seção só aparece quando o jogo tem esses dados, então um jogo sem ficha de equipe não tem **Party Sheet**. Seções como **Maps & Position**, **Time, Weather & Morale**, **Combat** e **Settings** são marcadas como **Read-only** (somente leitura): você pode lê-las e buscar nelas, mas só o jogo pode alterá-las. Preferências de prompt, imagem, música e dados são alteradas em **Configurações do chat**.
 
 Regras que as verificações aplicam:
 
 - Os nomes não podem mudar, porque cards, NPCs, a equipe e as bolsas se encontram pelo nome. Não dá para adicionar nem remover integrantes da equipe aqui.
 - A reputação de um NPC vai de -100 a 100.
-- Em **Inventory**, você pode alterar a quantidade, o apelido e o portador de um item, e se ele está vestido, sintonizado ou ligado. Deixe uma pilha de fora para removê-la, ou adicione uma sem id para adicionar um item.
+- Em **Inventory**, você pode alterar a quantidade, o apelido e o portador de um item, e se ele está vestido, sintonizado ou ligado. Exclua uma pilha dos dados para removê-la, ou adicione uma pilha sem id para adicionar um item.
 - Em **Session Summaries**, só o texto de uma sessão pode mudar.
-- **World Edits** guarda as suas edições manuais sobre o mundo, como lugares renomeados ou pessoas adicionadas. O mundo em si nunca muda.
 
 A janela funciona como o State Editor do Roleplay. Veja [O State Editor](../roleplay/hud-and-trackers.md#the-state-editor).
+
+<a id="how-your-game-saves"></a>
 
 ## Como o jogo salva
 
@@ -153,7 +160,7 @@ Para voltar:
 1. Abra **Configurações do chat → Sessão** e clique em **Pontos de controle** (no layout clássico, **Controles do jogo → Pontos de controle**). Eles aparecem do mais recente para o mais antigo.
 2. Clique em **Load** (carregar) no momento que você quer.
 
-**Load** leva o jogo de volta àquele momento. O tracker, o mapa, as **World Edits**, a história, os cards e as fichas da equipe, os NPCs, o diário, as suas anotações, o inventário, os resumos de sessão, os planos de história do GM, os widgets do HUD, o tempo, o clima e o moral voltam todos. Uma mensagem de sistema marca o ponto em que o jogo voltou. As suas configurações continuam como estão. **Delete** (excluir) remove um checkpoint de vez.
+**Load** leva o jogo de volta àquele momento. O tracker, o mapa, a história, os cards e as fichas da equipe, os NPCs, o diário, as suas anotações, o inventário, os resumos de sessão, os planos de história do GM, os widgets do HUD, o tempo, o clima e o moral voltam todos. Uma mensagem de sistema marca o ponto em que o jogo voltou. As suas configurações continuam como estão. **Delete** (excluir) remove um checkpoint de vez.
 
 Para desfazer só um turno ruim, use **Repetir o turno** em **Configurações do chat → Ferramentas do jogo** (**Controles do jogo** no layout clássico), ou dê swipe para outra versão da resposta.
 

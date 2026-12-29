@@ -34,6 +34,8 @@ Kliknij zakładkę prawym przyciskiem myszy na komputerze albo naciśnij ją i p
 
 Na telefonie lub tablecie w pionie zamknij zakładkę przyciskiem **X** na jej karcie w widoku **Wszystkie karty**. Na kilka sekund pojawia się komunikat **Zamknięto zakładkę** z przyciskiem **Cofnij**: **Cofnij** przywraca zakładkę na poprzednie miejsce.
 
+<a id="split-view-two-pages-at-once"></a>
+
 ## Widok podzielony: dwie strony naraz
 
 Na komputerze możesz wyświetlić dwie strony obok siebie, na przykład czat i edytowaną postać.

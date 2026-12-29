@@ -18,7 +18,7 @@ Write a reply of normal length.
 {{/if}}
 ```
 
-Blok może zmieścić się w jednej linii albo zająć kilka, a bloki można zagnieżdżać.
+Blok możesz zapisać w jednej linii albo w kilku, a bloki można zagnieżdżać.
 
 ## Operatory
 
@@ -70,7 +70,7 @@ No specific scene is set.
 
 Każda strona warunku może być:
 
-1. Słowem kluczowym pola lub tożsamości, na przykład `char`, `user`, `group`, `persona`, `description`, `personality`, `scenario`, `input`, `model` albo `reasoning`. Odczytują one te same wartości co odpowiadające im makra. `group` wymienia pozostałe aktywne postacie, bez tej, która właśnie odpowiada.
+1. Słowem kluczowym pola lub tożsamości, na przykład `char` (także `character` lub `speaker`), `user`, `group`, `persona`, `description`, `personality`, `scenario`, `outfit`, `personaOutfit`, `input`, `model` albo `reasoning`. Odczytują one te same wartości co odpowiadające im makra. `group` wymienia pozostałe aktywne postacie, bez tej, która właśnie odpowiada.
 2. Wartością w cudzysłowie, na przykład `"Alice"`.
 3. Nazwą zmiennej presetu, na przykład `length`. Zobacz [Zmienne presetu](preset-variables.md).
 4. Jawnym odwołaniem do zmiennej, zapisanym jako `var:name` albo `var.name`.
@@ -81,7 +81,7 @@ Gołe słowo, które nie jest słowem kluczowym, Marinara bierze za nazwę zmien
 
 ### Cudzysłowy
 
-Stały tekst ujmij w prosty cudzysłów podwójny albo pojedynczy. Wewnątrz wartości w cudzysłowie znak cudzysłowu poprzedź ukośnikiem wstecznym, a nową linię zapisz jako `\n`. Wartość ze spacją, taką jak `"Dr Smith"`, zawsze ujmuj w cudzysłów. Kilka słów bez cudzysłowu Marinara czyta jako jedną nazwę zmiennej.
+Stały tekst ujmij w cudzysłów podwójny albo pojedynczy, prosty lub typograficzny. Wewnątrz wartości w cudzysłowie znak cudzysłowu poprzedź ukośnikiem wstecznym, a nową linię zapisz jako `\n`. Wartość ze spacją, taką jak `"Dr Smith"`, zawsze ujmuj w cudzysłów. Kilka słów bez cudzysłowu Marinara czyta jako jedną nazwę zmiennej.
 
 ## Bloki grupowe dla wielu postaci
 
@@ -144,7 +144,7 @@ Zanim zaczniesz: wybierz model decyzyjny w **Decision model** (model decyzyjny) 
 
 Może odpowiadać tak lub nie (`decision:`) albo wybierać jedną z kilku odpowiedzi (`decision_choice:`), a wbudowany model odczytujący obrazy może też oglądać obrazy i klipy z czatu. Rodzaje odpowiedzi i więcej przykładów znajdziesz w sekcji [Na co może odpowiedzieć model decyzyjny](../connections/decision-models.md#what-a-decision-model-can-answer).
 
-Pomysły: opisz nowe miejsce tylko wtedy, gdy scena się przeniosła, dołączaj zasady tempa walki tylko podczas walki, wstrzymaj eskalację w presecie powolnego rozwoju relacji albo w bloku grupowym każ odpowiadać bezpośrednio tylko tej postaci, do której ktoś się zwrócił.
+Pomysły: opisz nowe miejsce tylko wtedy, gdy scena się przeniosła, dołączaj zasady tempa walki tylko podczas walki, zapobiegaj zbyt szybkiej eskalacji w presecie powolnego rozwoju relacji albo w bloku grupowym każ odpowiadać bezpośrednio tylko tej postaci, do której ktoś się zwrócił.
 
 ### Tak lub nie: `decision:`
 
@@ -174,8 +174,6 @@ Model wybiera między "angry", "sad" i "none of these". Napisz stwierdzenie jako
 
 Żeby powiedzieć, co dana opcja oznacza w twojej historii, dopisz po niej kryteria, oddzielone dwukropkiem, z tym samym rodzajem cudzysłowu w obu częściach: `== "angry":"Kaelen raises his voice, makes threats or breaks something"`. Model nadal odpowiada "angry". Jeśli jedna opcja ma w kilku miejscach różne kryteria, używane są pierwsze.
 
-<a id="sticky-and-cooldown"></a>
-
 ### Sticky i cooldown
 
 Dopisz `sticky:` i `cooldown:` po stwierdzeniu, żeby zachować jego odpowiedź przez kilka tur, zamiast pytać w każdej turze.
@@ -187,16 +185,14 @@ Keep combat pacing rules in effect.
 ```
 
 - `sticky:N`: po odpowiedzi tak stwierdzenie pozostaje prawdziwe przez N tur bez pytania.
-- `cooldown:N`: zaczyna się po zakończeniu sticky albo zaraz po odpowiedzi tak. Przez N tur stwierdzenie oznacza nie i nie jest zadawane.
+- `cooldown:N`: zaczyna się po zakończeniu sticky albo zaraz po odpowiedzi tak. Przez N tur stwierdzenie jest traktowane jako nie i nie jest zadawane.
 - Tura to każda nowa wiadomość czytana przez model decyzyjny. Regeneracja lub swipe tej samej wiadomości to ta sama tura, więc ponowne losowanie nigdy nie skraca licznika.
-- Zatrzymane stwierdzenie nie jest zadawane i nie liczy się do **Decision statements per turn** (stwierdzenia decyzyjne na turę).
-- Dla `decision_choice:` sticky zachowuje wybraną opcję, a cooldown traktuje każde porównanie jako nie.
+- Gdy obowiązuje sticky lub cooldown, stwierdzenie nie jest zadawane i nie liczy się do **Stwierdzenia decyzyjne na turę**.
+- Dla `decision_choice:` sticky zachowuje wybraną opcję, a podczas cooldown każde porównanie jest fałszywe.
 - Stwierdzenie zapisane w kilku miejscach używa najdłuższego sticky i cooldown.
 - Peek Prompt pokazuje zachowaną odpowiedź i nigdy nie przesuwa licznika.
 
 Dla wpisu lorebooka aktywowanego przez jego pole **Decision** (decyzja) użyj zamiast tego własnych ustawień **Sticky** (utrzymanie aktywności) i **Cooldown** (przerwa) wpisu.
-
-<a id="until-and-while"></a>
 
 ### Until i while
 
@@ -224,8 +220,6 @@ Przy **sticky** dopisz `:and` (także `:restrict`) lub `:or` (także `:extend`) 
 | `while:"..." sticky:5` lub `while:"...":or sticky:5` | Przez co najmniej 5 następnych tur, a potem dopóki stwierdzenie while jest prawdziwe. |
 | `while:"...":and sticky:5` | Przez najwyżej 5 następnych tur i wyłącza się wcześniej, jeśli stwierdzenie while jest fałszywe. |
 
-<a id="checking-every-few-turns"></a>
-
 ### Sprawdzanie co kilka tur
 
 Dopisz `every:N`, żeby zadawać stwierdzenie tylko co N tur.
@@ -236,12 +230,10 @@ Describe the new weather in a sentence.
 {{/if}}
 ```
 
-- Pytanie pada w pierwszej turze, w której aplikacja do niego dociera, następnie 3 tury później i tak dalej. Między sprawdzeniami stwierdzenie oznacza nie, nie jest zadawane i nie liczy się do **Decision statements per turn**.
+- Pytanie pada w pierwszej turze, w której aplikacja do niego dociera, następnie 3 tury później i tak dalej. Między sprawdzeniami stwierdzenie jest traktowane jako nie, nie jest zadawane i nie liczy się do **Decision statements per turn**.
 - Regeneracja lub swipe nie przesuwa harmonogramu.
-- Sticky i cooldown nadal zatrzymują odpowiedź. `every:` decyduje tylko o tym, kiedy zadawane jest stwierdzenie, którego nic nie zatrzymuje.
+- Sticky i cooldown nadal obowiązują. `every:` decyduje tylko o tym, kiedy zadawać stwierdzenie, na które sticky ani cooldown nie dostarczają już odpowiedzi.
 - Stwierdzenie zapisane w kilku miejscach używa najmniejszego `every:`.
-
-<a id="priority"></a>
 
 ### Priorytet
 
@@ -253,13 +245,15 @@ Gdy plan promptu zawiera więcej stwierdzeń, niż pozwala limit **Decision stat
 ```
 
 - Stwierdzenia o wysokim priorytecie są zadawane pierwsze, a o niskim ostatnie. Przy jednakowym priorytecie decyduje kolejność w prompcie.
-- Stwierdzenia ponad limit oznaczają nie, począwszy od najniższego priorytetu, a Peek Prompt je wymienia.
+- Stwierdzenia ponad limit są traktowane jako nie, począwszy od najniższego priorytetu, a Peek Prompt je wymienia.
 - Stwierdzenie zapisane w kilku miejscach używa najwyższego priorytetu.
 - Najpierw planowane są własne stwierdzenia promptu (preset, karty, persona, notatki autora). Stwierdzenia lorebooków wykorzystują miejsca, które zostały, niezależnie od priorytetu.
 
+<a id="pictures-and-clips"></a>
+
 ### Obrazy i klipy
 
-Wbudowany model decyzyjny odczytujący obrazy (Liquid d1, Valen, Winnow) może też oglądać obrazy i klipy z czatu. Robi to tylko na żądanie stwierdzenia: `pictures:N` wysyła N najnowszych obrazów (najwyżej 3), a `clips:1` wysyła najnowszy klip (tylko pełne wydanie Valen). Bez nich wysyłany jest tylko tekst.
+Wbudowany model decyzyjny odczytujący obrazy (Liquid d1, Valen, Winnow) może też oglądać obrazy i klipy z czatu. Robi to tylko na żądanie stwierdzenia: `pictures:N` wysyła N najnowszych obrazów (do 3), a `clips:1` wysyła najnowszy klip (tylko pełna wersja Valen). Bez tych modyfikatorów wysyłany jest tylko tekst.
 
 ```text
 {{#if decision:"The picture shows the character at the beach" pictures:1}}...{{/if}}
@@ -267,22 +261,20 @@ Wbudowany model decyzyjny odczytujący obrazy (Liquid d1, Valen, Winnow) może t
 ```
 
 - Obrazy to przesłane pliki, selfie z galerii i ilustracje; klipy to wygenerowane filmy ze scen. Każdy z nich jest najpierw pomniejszany.
-- Każdy obraz lub klip wydłuża ocenę stwierdzenia. Po uruchomieniu modelu na twoim komputerze jego szczegóły pokazują, ile czasu zajmuje jeden z nich.
-- `media_within:N` odpytuje stwierdzenie tylko wtedy, gdy jedna z N najnowszych wiadomości zawiera obraz (albo klip przy `clips:`). W pozostałych turach oznacza ono nie i nie jest odpytywane.
+- Każdy obraz lub klip spowalnia ocenę stwierdzenia. Po pierwszym uruchomieniu modelu na twoim komputerze jego szczegóły pokazują, ile czasu zajmuje przetworzenie jednego obrazu lub klipu.
+- `media_within:N` zadaje stwierdzenie tylko wtedy, gdy w jednej z N najnowszych wiadomości jest obraz (albo klip, przy `clips:`). W pozostałych turach jest ono traktowane jako nie i nie jest zadawane.
 - Stwierdzenia żądające tych samych obrazów dzielą jedno żądanie. Model odczytujący tylko tekst ani hostowane połączenie Decision nigdy nie otrzymują obrazów.
 
 Wszystkie modyfikatory można łączyć w dowolnej kolejności: `decision:"..." priority:high sticky:3 cooldown:5 every:2`.
 
 ### Brak odpowiedzi oznacza nie
 
-Warunek decyzyjny jest fałszywy zawsze, gdy nie ma odpowiedzi: model decyzyjny nie został wybrany, nie odpowiedział na czas albo zawiódł. Dla `decision_choice:` każde porównanie jest fałszywe. Uwzględnij to w projekcie.
+Warunek decyzyjny jest fałszywy zawsze, gdy nie ma odpowiedzi: model decyzyjny nie został wybrany, nie odpowiedział na czas albo zawiódł. Dla `decision_choice:` każde porównanie jest fałszywe.
 
-- Używaj decyzji do dodawania lub przycinania wskazówek, nigdy do przenoszenia treści, od której zależy historia.
 - Daj każdemu blokowi decyzyjnemu wartość domyślną: nic albo `{{else}}`, które pasuje do każdej tury.
 - Nie łącz decyzji tak, by jedna błędna odpowiedź zmieniała kilka innych.
-- Nie uzależniaj zgody, ostrzeżeń o treści ani instrukcji bezpieczeństwa od decyzji.
 
-Każdy model może odpowiedzieć błędnie. Pisz dla "modelu decyzyjnego", a nie dla jednego produktu.
+Każdy model może odpowiedzieć błędnie. Dalsze wskazówki znajdziesz w sekcji [Przygotuj się na błędne odpowiedzi](../connections/decision-models.md#plan-for-wrong-answers).
 
 <a id="writing-statements"></a>
 
@@ -298,14 +290,12 @@ Jak sprawdzić sformułowanie:
 
 1. Wybierz model w **Decision model** i kliknij **Test** (test). To sprawdza połączenie na stałym przykładzie. Nie testuje twojego stwierdzenia.
 2. Dodaj stwierdzenie do promptu i wyślij wiadomości, dla których powinno być prawdziwe, oraz takie, dla których powinno być fałszywe.
-3. Użyj **Peek Prompt**, żeby zobaczyć, która gałąź została wysłana. Otwórz **Decision diagnostics** (diagnostyka decyzji), a potem wybierz **Testuj decyzje**, żeby otrzymać świeże odpowiedzi bez generowania odpowiedzi na czacie. Testy hostowane mogą kosztować. Zobacz [Testowanie stwierdzeń decyzyjnych](../chats/peek-prompt.md#testing-decision-statements).
+3. Użyj **Peek prompt**, żeby zobaczyć, która gałąź została wysłana. Otwórz **Decision diagnostics** (diagnostyka decyzji), a potem wybierz **Testuj decyzje**, żeby otrzymać świeże odpowiedzi bez generowania odpowiedzi na czacie. Testy hostowane mogą kosztować. Zobacz [Testowanie stwierdzeń decyzyjnych](../chats/peek-prompt.md#testing-decision-statements).
 4. Popraw sformułowanie i sprawdź ponownie. Żeby zobaczyć odpowiedzi z bieżących generowań, włącz Debug Mode albo [logowanie debug](../CONFIGURATION.md#logging-levels).
 
 <a id="limits-and-cost"></a>
 
 ### Limity i koszty
-
-<a id="statement-allowance"></a>
 
 #### Limit stwierdzeń
 
@@ -317,7 +307,7 @@ Jak sprawdzić sformułowanie:
 
 Pytania aktywacyjne agentów i Smart response order są oddzielne od tego ustawienia.
 
-Do planu danego etapu wchodzą tylko stwierdzenia, których ten etap może użyć: włączone sekcje i grupy presetu, wybrane opcje zmiennych i treść aktywowanych wpisów lorebooka. Stały warunek może wykluczyć stwierdzenie, na przykład `{{#if char == "Dottore" && decision:"..."}}`, gdy postacią jest Mira. Warunek zmiennej tego nie robi, bo zmienne mogą się zmienić podczas budowania promptu. Stwierdzenia zatrzymane przez sticky, cooldown lub `every:` nie zajmują miejsca. Pominięte stwierdzenia oznaczają nie.
+Do planu danego etapu wchodzą tylko stwierdzenia, których ten etap może użyć: włączone sekcje i grupy presetu, wybrane opcje zmiennych i treść aktywowanych wpisów lorebooka. Stały warunek może wykluczyć stwierdzenie, na przykład `{{#if char == "Dottore" && decision:"..."}}`, gdy postacią jest Mira. Warunek zmiennej tego nie robi, bo zmienne mogą się zmienić podczas budowania promptu. Stwierdzenia, które nie są zadawane z powodu sticky, cooldown lub `every:`, nie zajmują miejsca. Pominięte stwierdzenia są traktowane jako nie.
 
 #### Żądania i czas
 
@@ -337,11 +327,7 @@ Brakujące lub nieudane odpowiedzi nie trafiają do pamięci podręcznej, więc 
 
 #### Pamięć podręczna promptu
 
-Pamięć podręczna promptu u dostawcy jest oddzielna od pamięci podręcznej odpowiedzi w aplikacji Marinara. Może ponownie wykorzystać niezmieniony początek promptu wysyłanego do modelu czatu. Zmiana gałęzi decyzyjnej może zatrzymać ponowne użycie od tego miejsca dalej, choć wcześniejsza niezmieniona część nadal może się kwalifikować. Rozliczenia zależą od dostawcy.
-
-Umieszczaj często zmieniające się bloki decyzyjne późno w prompcie, na przykład w instrukcjach po historii albo w płytkiej notatce autora. Decyzję blisko początku zostaw tylko wtedy, gdy jej odpowiedź rzadko się zmienia. Tak samo działają opcje zmiennych presetu, bo ich tekst trafia tam, gdzie występuje `{{name}}`.
-
-Przy bezpośrednim koncie Anthropic z włączonym **Włącz zapis promptu w pamięci podręcznej** (włącz pamięć podręczną promptu) Marinara oznacza koniec promptu systemowego oraz wiadomość czatu oddaloną o **Głębokość pamięci podręcznej** (głębokość pamięci podręcznej) wiadomości od najnowszej (domyślnie 5). Zmiana przed historią może unieważnić granicę systemową i późniejszą historię. Zmiana po oznaczonej granicy historii może zachować część z pamięci podręcznej. Gdy czat ma podsumowanie, trzecie oznaczenie trafia tuż przed **Past Events**: tura zapisująca nowe podsumowanie wysyła ponownie Past Events i historię, a wcześniejszy prompt systemowy nadal jest odczytywany z pamięci podręcznej. Modele Claude w OpenRouter otrzymują to samo oznaczenie. Minimalne długości pamięci podręcznej zależą od modelu. Zobacz aktualny [przewodnik Anthropic po pamięci podręcznej promptu](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) lub [przewodnik OpenAI po pamięci podręcznej promptu](https://developers.openai.com/api/docs/guides/prompt-caching).
+Pamięć podręczna promptów u dostawcy, która ponownie wykorzystuje niezmieniony początek promptu, jest niezależna od tej pamięci odpowiedzi. Zmieniona gałąź decyzyjna może przerwać to wykorzystanie od miejsca, w którym się znajduje, więc umieszczaj często zmieniające się bloki decyzyjne późno w prompcie. Zobacz [Układanie sekcji pod kątem pamięci podręcznej promptów](presets.md#order-sections-for-prompt-caching).
 
 <a id="when-a-decision-branch-never-appears"></a>
 
@@ -350,12 +336,12 @@ Przy bezpośrednim koncie Anthropic z włączonym **Włącz zapis promptu w pami
 Najbardziej prawdopodobne przyczyny, w kolejności:
 
 1. Nie wybrano modelu decyzyjnego. Każdy warunek decyzyjny jest fałszywy. Edytor pokazuje ostrzeżenie pod każdym polem, które go używa.
-2. Model decyzyjny nie odpowiada: błędny klucz, brak środków lub limit żądań na połączeniu hostowanym, model lokalny zatrzymany lub zbyt wolny albo zainstalowany model decyzyjny, który nie wystartował.
-3. To model rozumujący, który wstrzymuje się przed odpowiedzią.
+2. Model decyzyjny nie odpowiada: błędny klucz, brak środków lub limit żądań na połączeniu hostowanym, model lokalny zatrzymany lub zbyt wolny albo zainstalowany model decyzyjny, który nie wystartował. Zobacz [Rozwiązywanie problemów z modelami decyzyjnymi](../connections/decision-models.md#troubleshooting).
+3. To model rozumujący, który domyślnie nie odpowiada na sprawdzenia wykonywane przed odpowiedzią na czacie.
 4. Zbyt wiele stwierdzeń na etapie planowania, ponad limit.
 5. Odpowiada, ale poniżej swojego progu. Zwykle chodzi o sformułowanie.
 
-Sprawdź, co zgłasza **Test**, i użyj **Peek Prompt**, żeby zobaczyć wysłane gałęzie. Peek Prompt wymienia stwierdzenia, które nie mają jeszcze odpowiedzi i oznaczają nie. Przy poziomie logowania debug każde stwierdzenie, jego odpowiedź i to, czy odczytano ją jako tak, trafiają do logów. Zobacz [Poziomy logowania](../CONFIGURATION.md#logging-levels). Problem rzadko leży w presecie. Zwykle chodzi o sformułowanie albo o gałąź, która niesie coś, bez czego prompt nie może się obejść.
+Sprawdź, co zgłasza **Test**, i użyj **Peek prompt**, żeby zobaczyć wysłane gałęzie. Peek Prompt wymienia stwierdzenia, które nie mają jeszcze odpowiedzi i są traktowane jako nie. Przy poziomie logowania debug każde stwierdzenie, jego odpowiedź i to, czy potraktowano ją jako tak, trafiają do logów. Zobacz [Poziomy logowania](../CONFIGURATION.md#logging-levels). Problem rzadko leży w strukturze presetu. Przyczyną zwykle jest sformułowanie stwierdzenia albo gałąź zawierająca tekst, którego prompt potrzebuje za każdym razem.
 
 ## Powiązane przewodniki
 

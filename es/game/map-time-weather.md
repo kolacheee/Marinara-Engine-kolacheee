@@ -82,13 +82,13 @@ Una maldición, un dios u otro gran poder puede fijar un lugar a un solo ambient
 
 Una condición fija abarca el lugar y todo lo que contiene, así que fijar una región también fija sus pueblos. Cuando las condiciones se superponen, tiene prioridad el lugar más cercano, por lo que un pueblo dentro de una región maldita puede tener su propio tiempo fijo. Una condición fija también puede abarcar el mundo entero. La escena no puede levantarla pidiendo otro tiempo; solo el GM puede hacerlo.
 
-Para ver el clima en pantalla, activa **Dynamic weather effects (rain, snow, fog, etc.)** (Efectos de clima dinámicos: lluvia, nieve, niebla, etc.) en la configuración de apariencia. Esta opción está activada de forma predeterminada. Entonces aparecen partículas de lluvia, nieve y niebla sobre el juego, que coinciden con el clima y la hora del día. Consulta [Configuración de apariencia](../appearance/appearance-settings.md).
+Para ver el clima en pantalla, activa **Settings → Appearance → Weather effects** (Configuración → Apariencia → Efectos de clima dinámicos (lluvia, nieve, niebla, etc.)). Esta opción está activada de forma predeterminada. Entonces aparecen partículas de lluvia, nieve y niebla sobre el juego, que coinciden con el clima y la hora del día. Consulta [Configuración de apariencia](../appearance/appearance-settings.md).
 
 ## Moral del grupo
 
 El juego mantiene una puntuación oculta de moral del grupo de 0 a 100. Tiene cinco niveles, del más bajo al más alto: Broken (Quebrada), Low (Baja), Steady (Estable), High (Alta) e Inspired (Inspirada).
 
-La moral sube cuando ganas una pelea, completas una misión o encuentras un tesoro. Baja cuando pierdes una pelea, fallas una misión o pierdes a un aliado. Con el tiempo, vuelve poco a poco hacia el punto medio. No se muestra como un número. Da color a cómo el GM describe el ánimo de tu grupo. No cambia tus tiradas de dados.
+La moral sube cuando ganas una pelea, completas una misión o encuentras un tesoro. Baja cuando pierdes una pelea, fallas una misión o pierdes a un aliado. Con el tiempo, vuelve poco a poco hacia el punto medio. No se muestra como un número. La moral afecta a cómo el GM describe el ánimo de tu grupo. No cambia tus tiradas de dados.
 
 ## Guías relacionadas
 

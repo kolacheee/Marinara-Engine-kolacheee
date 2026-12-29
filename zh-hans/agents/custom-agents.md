@@ -22,11 +22,11 @@
 
 **Pipeline Phase** 决定智能体在什么时候运行。
 
-- **Pre-Generation**(生成前)：在回复之前运行，可以补充上下文或修改提示词。
+- **生成前**：在回复之前。它可以添加上下文或更改提示词。
 - **Parallel**(并行)：与回复同时运行，看不到写完的回复。
 - **Post-Processing**(生成后)：在回复之后运行，可以读取回复，部分结果类型还能修改回复。
 
-有些结果类型会强制指定阶段。**Text Rewrite**(文本改写) 会切到 **Post-Processing**。**Prompt Patch**(提示词补丁) 和 **Character Activity**(角色活动) 会切到 **Pre-Generation**。
+有些结果类型会强制使用某个阶段。**Text Rewrite** 会切换到 **后处理**。**Prompt Patch** 和 **角色活动** 会切换到 **生成前**。
 
 Post-Processing 智能体还会多出一个 **Turn Data Access**(回合数据访问) 区域，里面有两个开关：**Pre-generation injections**(生成前注入) 和 **Parallel agent results**(并行智能体结果)。打开它们，智能体就能读到同一回合内其他智能体的产出。
 
@@ -63,28 +63,105 @@ Post-Processing 智能体还会多出一个 **Turn Data Access**(回合数据访
 需要 **Edit messages** 的类型：
 
 - **Text Rewrite**：在回复之后替换消息文本。
-- **Interactive Choices**(互动选项)：给消息添加续写选项。
+- **Interactive choices**(互动选项)：给消息添加续写选项。
 
-需要 **Edit trackers** 的类型：
+需要 **Edit trackers** 的类型（确切格式见[追踪器智能体可以返回什么](#what-a-tracker-agent-may-return)）：
 
 - **Character Tracker**(角色追踪器)：更新在场角色。
-- **Persona Stats**(用户角色属性)：更新用户角色的属性、状态和物品栏。
-- **Custom Tracker**(自定义追踪器)：替换自定义追踪器的字段。
+- **Persona Stats**(用户角色属性)：更新用户角色的状态条和状态文字。
+- **Custom Tracker**(自定义追踪器)：更新自定义追踪器的字段，可以只给出改动，也可以给出全新的完整列表。
+- **Inventory Tracker**(物品追踪器)：更新货币、已装备的装具和随身携带的物品。
 - **Game State**(游戏状态)：更新世界状态类的游戏数据。
 
 其他类型各自需要一项对应的能力：
 
 - **Lorebook Update**(世界书更新)：创建或更新世界书条目（Edit lorebooks）。
-- **Image Prompt**(图像提示词)：让图像生成器画出一个场景（Image generation）。
+- **Image prompt**(图像提示词)：让图像生成器画出一个场景（Image generation）。
 - **Prompt Patch**：添加、前置或替换提示词段落（Main prompt edits）。
 - **Frontend Style**(前端样式)：应用临时的样式效果（Frontend styling）。
-- **Background Change**(更换背景)：选定并保存一张可用的背景（Change chat backgrounds）。
-- **Sprite Change**(更换立绘)：更改聊天中显示的表情（Change character sprites）。
-- **Spotify Control**(Spotify 控制)、**YouTube Control**(YouTube 控制)、**Local Music Control**(本地音乐控制)：控制播放（Control media playback）。
-- **Haptic Command**(触觉指令)：向触觉设备发送受限指令（Control haptic devices）。
-- **About Me Update**(About Me 更新)：更新聊天专属的 About Me 文本，并提出公开资料的修改建议（Edit About Me details）。
-- **Character Card Creation**(角色卡创建)：提议一张可编辑的角色卡，等你批准（Create character cards）。
-- **Character Activity**：选择当前回复使用的角色卡（Choose active chat characters）。它在回复之前运行，并且必须至少选中一个已加入聊天的角色。
+- **Background change**(更换背景)：选定并保存一张可用的背景（Change chat backgrounds）。
+- **Sprite change**(更换立绘)：更改聊天中显示的表情（Change character sprites）。
+- **Spotify control**(Spotify 控制)、**YouTube control**(YouTube 控制)、**Local music control**(本地音乐控制)：控制播放（Control media playback）。
+- **Haptic command**(触觉指令)：向触觉设备发送受限指令（Control haptic devices）。
+- **About me update**(About Me 更新)：更新聊天专属的 About Me 文本，并提出公开资料的修改建议（Edit About Me details）。
+- **Character card creation**(角色卡创建)：提议一张可编辑的角色卡，等你批准（Create character cards）。
+- **Character activity**：选择当前回复使用的角色卡（Choose active chat characters）。它在回复之前运行，并且必须至少选中一个已加入聊天的角色。
+
+<a id="what-a-tracker-agent-may-return"></a>
+
+### 追踪器智能体可以返回什么
+
+编辑追踪器的智能体可以只返回改动的部分，也可以返回全新的完整列表。只返回改动更短，而且智能体不会因为漏写而删掉字段。下面的例子针对 **Custom Tracker**，一开始有三个字段：`Coins` 是 12，`Torches` 是 3，`Reputation` 是中立。
+
+要返回改动，把修改过的和新增的字段放进 `updates`，把要删除的名称放进 `removed`。两者可以只用一个。下面这个回答会修改 `Coins`，添加 `Rations`，删除 `Torches`，并让 `Reputation` 保持原样：
+
+```json
+{
+  "fields": {
+    "updates": [
+      { "name": "Coins", "value": "10" },
+      { "name": "Rations", "value": "4" }
+    ],
+    "removed": ["Torches"]
+  }
+}
+```
+
+简写形式省去 `fields`，效果相同：
+
+```json
+{
+  "updates": [
+    { "name": "Coins", "value": "10" },
+    { "name": "Rations", "value": "4" }
+  ],
+  "removed": ["Torches"]
+}
+```
+
+要替换所有字段，就返回一个列表。下面这个回答之后，只剩下 `Coins` 和 `Rations`。空列表会删除所有字段：
+
+```json
+{
+  "fields": [
+    { "name": "Coins", "value": "10" },
+    { "name": "Rations", "value": "4" }
+  ]
+}
+```
+
+没有任何变化时，智能体可以返回 `{}`。
+
+- **名称**：Marinara 按名称查找字段，大小写和多余的空格都不影响。没有名称的字段会被忽略。完整列表会按智能体写的样子保存每个名称（带锁定的字段除外），所以要让它使用准确的名称。
+- **值**：文本要写在引号里。数字加不加引号都可以：Marinara 会把 `10` 保存为文本 `"10"`。
+- **锁定**：[锁定](../roleplay/hud-and-trackers.md#lock-mode)的值保持不变。`removed` 不会删除它，不含该字段的列表也不会。所有追踪器结果类型都是如此。
+- **阶段**：选择 **Parallel** 或 **Post-Processing**。Marinara 不会保存 **Pre-Generation** 智能体的追踪器结果。两者同时选用时，编辑器会显示一条说明。
+- **显示位置**：在 Roleplay 里，智能体保存的内容会显示在 [HUD](../roleplay/hud-and-trackers.md#the-hud-widgets) 上，也会进入主提示词。不需要对应的可下载追踪器。你可以在 HUD 上编辑和锁定这些值。对于 **Persona Stats**，只要可下载的 **Persona Stats** 处于关闭状态，显示哪些内容就由智能体自己的 **Persona fields** 开关决定。
+
+其他类型的用法相同，区别如下：
+
+- **Character Tracker**：键是 `presentCharacters`。Marinara 按 `characterId` 查找角色；智能体没有给出 ID 时，按 `name` 查找。`updates` 里没写的信息会保留。完整列表会移除其中没有的角色。对其余角色，只保留列表写出的信息，以及自定义字段和属性。空列表不会改变任何内容。
+- **Persona Stats**(用户角色属性)：键是 `stats`（状态条）和 `status`（状态文字）。智能体只能修改用户角色已有状态条的值。列表的作用和 `updates` 相同，所以没写的状态条会保留。新的状态条和 `removed` 会被忽略。超过状态条最大值的数值会降到最大值。在 **Persona fields**(用户角色字段) 里开启相应开关后，`pools`、`outfit` 和 `customFields` 才有效。
+- **Inventory Tracker**：键是 `currencies`、`equipped` 和 `inventory`。每个键都可以接受改动或完整列表，没写的键会保留原有物品。添加到 `equipped` 的物品会从 `inventory` 中移除。简写形式只适用于追踪器里已有的物品。只要有一件物品没有名称，或 `qty` 小于 1，Marinara 就会拒绝整个回答。
+- **Game State**：键是 `date`、`time`、`location`、`weather`、`temperature` 和 `worldCustomFields`。没写的键或值为 `null` 的键保持原样。在 `worldCustomFields` 里，列表会保留没有写出的字段，所以只有 `removed` 能删除字段。简写形式在这里不起作用。
+
+### 让追踪器智能体读取当前的值
+
+新建的自定义智能体看不到追踪器。在 **Context Sources**(上下文来源) 下，把 **Tracker data**(追踪器数据) 设为 **All**(全部)，或者设为 **Pick**(选择) 并选中 **Custom fields**(自定义字段) 等部分。之后，智能体会以 JSON 形式在 `<current_game_state>` 里收到回复之前的值。选中 **Custom fields** 时，内容如下：
+
+```json
+{
+  "playerStats": {
+    "customTrackerFields": [
+      { "name": "Coins", "value": "12" },
+      { "name": "Torches", "value": "3" }
+    ]
+  },
+  "fieldLocks": { "player.custom.name:Torches.value": true }
+}
+```
+
+`fieldLocks` 列出锁定的值。你可以在 **Prompt Template** 里使用这些名称，例如“更新 `customTrackerFields` 中有变化的字段。使用它们的准确名称。”
 
 ### 图像智能体在聊天中的控制项
 
@@ -123,14 +200,17 @@ Post-Processing 智能体还会多出一个 **Turn Data Access**(回合数据访
 2. 点击 **Add option**(添加选项)。
 3. 给它起个名字，写一句简短说明，再写完整的提示词。
 
-有人把这个智能体加进聊天时，会看到一个 **Prompt Mode**(提示词模式) 下拉菜单，列出你的选项。一个选项都没有时，只显示默认提示词。
+有人把这个智能体加进聊天时，会看到一个 **Prompt Mode**(提示词模式) 下拉菜单，列出你的选项。如果你没有添加任何选项，就只有默认提示词可用。
+
+<a id="other-settings"></a>
 
 ## 其他设置
 
 - **Model override**(模型覆盖)：给这个智能体换一个模型，比如更便宜的模型。留空就沿用聊天的模型。智能体会发送该连接上保存的生成参数。见[智能体参数](../prompts/generation-parameters.md#parameters-for-agents)。
-- **Agent Budget**(智能体预算)：**聊天历史** 是智能体读取的最近消息条数（默认 5）。**Max Output Tokens**(最大输出 Token 数) 是预留的输出空间（默认 4096，范围 128 到 32768）。
-- **Add as Prompt Section**(作为提示词段落加入)：把智能体的最新输出作为一个段落暴露出来，可以放进提示词预设。
+- **智能体预算**：**聊天历史** 是智能体读取的最近消息数量（默认 5）。**最大输出 token 数** 是为智能体的回答预留的 token 数量（默认 4096，范围 128 到 32768）。
+- **Add as Prompt Section**(作为提示词段落加入)：让智能体的最新输出可以作为一个段落放进提示词预设。
 - **Context Sources**(上下文来源)：智能体除指令之外还会读取哪些内容。**Characters**(角色) 和 **Persona**(人设) 各有三个选项：**Off**(关闭)、**Full card**(完整卡片) 或 **Public summary**(公开简介)。**Public summary** 只发送名字和卡片的 **Public summary** 字段。字段为空时，只发送名字。填写方法见 [Card 选项卡](../characters/creating-and-editing-characters.md#card)。多个智能体共享一次请求时，每种来源都采用其中范围最广的选项，依次是 **Full card**、**Public summary**、**Off**。
+- **Previous output**(上一次输出)（位于 **Context Sources** 下）：智能体会读取自己上一次成功的输出。开启 **JSON context output**(JSON 上下文输出) 时，返回 `{"text":"main prompt content","agent-context":"private continuation context"}`。只有 `text` 会进入主提示词。**Hide output as spoilers**(将输出作为剧透隐藏) 会让保存的输出保持折叠。重新生成时不会读取被替换的回合，已删除的消息和未选中的备选回复也不能提供上下文。
 
 `{{user}}`、`{{char}}` 这类宏在 **Prompt Template** 里同样有效。见[宏](../prompts/macros.md)。
 
@@ -159,7 +239,9 @@ Post-Processing 智能体还会多出一个 **Turn Data Access**(回合数据访
 {"editedText":"The colour of the harbour caught her eye.","changes":[{"description":"color to colour, harbor to harbour"}]}
 ```
 
-Marinara 把 `editedText` 换进回复里。`changes` 里的说明会显示为一小段摘要。
+Marinara 用 `editedText` 替换回复。`changes` 里的说明会显示为一小段摘要。
+
+<a id="import-and-export-agents"></a>
 
 ## 导入和导出智能体
 
@@ -168,12 +250,14 @@ Marinara 把 `editedText` 换进回复里。`changes` 里的说明会显示为�
 外部导入默认是锁住的。
 
 1. 打开 **Settings → Advanced → Security**(设置 → 高级 → 安全)，开启 **Allow custom Agent imports**(允许导入自定义智能体)。不需要改 `.env`。
-2. 打开 **Library → Agents**，点击 **Import agents**(导入智能体)（**Starter kits**(入门套装) 旁的下载图标），选择 **Choose Files**(选择文件) 或 **选择文件夹…**，再选择智能体文件。
+2. 打开 **Library → Agents**，点击 **Import agents**(导入智能体)（**Starter kits**(入门套装) 旁的下载图标），选择 **Choose files**(选择文件) 或 **选择文件夹…**，再选择智能体文件。
 3. 检查 Marinara 列出的权限清单。只批准这个智能体确实需要的权限。没勾选的能力保持禁用。
 
 这个锁只影响来自文件、文件夹或自定义仓库的智能体。你自己创建的智能体，以及从 **Library → Agents** 安装的官方智能体，照常可用。每个导入的文件都会得到一个新的自定义身份，所以它无法顶替官方智能体。
 
 出于安全考虑，Marinara 会忽略附带的函数，清空工具选择，清理临时 CSS，并在导入的智能体改动消息、追踪器、世界书、背景、立绘、媒体、触觉设备、About Me 数据、提示词或图像之前，先核对已批准的能力。可信的函数要单独导入，检查之后再自己挂载到智能体上。把 **Allow custom Agent imports**关掉，导入的智能体就会停止运行。
+
+<a id="activation-questions"></a>
 
 ## 激活问题
 
@@ -183,7 +267,7 @@ Marinara 把 `editedText` 换进回复里。`changes` 里的说明会显示为�
 2. 输入最多 500 个字符的 **Question**(问题)。其中可以使用 `{{user}}` 和 `{{char}}` 宏。
 3. 把 **Run when probability is at least**(运行所需的最低概率) 设为这个智能体的阈值。“是”的概率达到这个值时智能体才运行，所以值越高，跳过的次数越多。编辑器会为你的模型给出推荐值：本地聊天模型和 Decision 连接为 0.5，大多数内置判定模型为 0.3 或 0.5，内置 Open-Jev 模型为 0.1。切换模型之后，用自己的聊天核对一下。见[阈值](../connections/decision-models.md#thresholds)。
 4. 可选：在 **Show the decision model**(向决策模型展示) 下，选择供问题查看的 **Pictures**(图片)（最新 1 到 3 张）或 **Clips**(视频片段)，并通过 **Ask only when a picture or clip is in**(仅在以下消息中有图片或视频片段时询问) 指定最近几条消息。需要能读取这些内容的内置判定模型（Liquid d1、Valen 或 Winnow，视频片段则需要 Valen 完整版），否则控件会变灰。设定消息范围后，如果其中没有图片或视频片段，这一回合就会跳过智能体。每张图片或每段视频都会让问题回答得更慢。见[图片和视频片段](../connections/decision-models.md#pictures-and-clips)。
-5. 可选：设置 **Bypass the question after this many messages without a successful run**(连续指定消息数未成功运行后跳过问题)。经过这么多条消息后，问题就会被跳过，这样一个一直回答“否”的模型就无法让智能体永远沉默。关键词和频率仍然适用。
+5. 可选：设置 **Bypass the question after this many messages without a successful run**(连续指定消息数未成功运行后跳过问题)。经过这么多条消息后，问题就会被跳过，这样一个一直回答“否”的模型就无法让智能体从此再也不运行。关键词和频率仍然适用。
 
 把问题写成关于最新消息的陈述，例如 `The latest message moves the scene to a new place.`，小模型回答它比回答 `Did the scene change?` 更可靠。见[编写陈述](../prompts/conditional-prompts.md#writing-statements)。
 
@@ -193,13 +277,15 @@ Marinara 把 `editedText` 换进回复里。`changes` 里的说明会显示为�
 - **Scan Depth** 同时决定关键词和问题使用哪些消息。
 - 生成前和并行智能体使用回复之前的聊天。生成后智能体还能看到写完的回复。
 - 超时、模型不可用或答案无效时，智能体正常运行。时限取决于模型类型，以及模型是否需要先推理。见[时限](../connections/decision-models.md#time-limits)。
-- 带有激活问题或判定陈述的导入智能体会显示一条通知，链接到 Decision 模型指南。没有 Decision 模型时，只要关键词和 **Trigger Cadence**(触发频率) 允许，智能体就会运行，提示词里的陈述按否处理。
+- 带有激活问题或判定陈述的导入智能体会显示一条通知，链接到 Decision 模型指南。没有 Decision 模型时，只要关键词和 **Trigger Cadence**(触发频率) 允许，智能体就会运行，提示词里的判定陈述按“否”处理。
 
 除 [Activation Keywords 与激活问题](built-in-agents.md#activation-keywords-and-questions)列出的例外之外，可下载智能体也以同样的方式使用激活问题。内置的 Illustrator 还有自己固定的检查来判断新地点和天气，见 [Decision 模型检查](../media/scene-backgrounds.md#check-every-reply-with-a-decision-model)。
 
+<a id="decision-statements-in-the-agents-prompt"></a>
+
 ## 智能体提示词中的判定陈述
 
-激活问题决定智能体是否运行。**Prompt Template** 里的判定陈述决定运行中的智能体会收到什么指示。语法见[条件提示词](../prompts/conditional-prompts.md#asking-the-decision-model)：
+激活问题决定智能体是否运行。**Prompt Template** 里的判定陈述控制运行中的智能体收到哪些指示。语法见[条件提示词](../prompts/conditional-prompts.md#asking-the-decision-model)：
 
 ```text
 {{#if decision:"In the latest message, the characters move to a different location"}}
@@ -213,7 +299,7 @@ Leave the location as it is.
 
 - 生成前和并行智能体读取回复之前的聊天，并与主提示词共享答案。生成后智能体读取写完的回复，它们的陈述会带上这条回复重新询问。
 - 重新运行智能体时，会复用同一回合、同一模型、同一组陈述下仍在缓存中的成功答案。见[答案复用](../prompts/conditional-prompts.md#answer-reuse)。
-- 在智能体提示词里，`{{char}}` 指代聊天中的所有角色，所以群聊里的 `{{char}} is angry` 会变成“Kaelen, Alyssa is angry”。请直接写出角色名，或者写“a character”。
+- 在智能体提示词里，`{{char}}` 会被替换为聊天中所有角色的名字，所以群聊里的 `{{char}} is angry` 会变成“Kaelen, Alyssa is angry”。请直接写出角色名，或者写“a character”。
 - 没有答案时，陈述按否处理。要让 `{{else}}` 分支也说得通，因为很多用户没有 Decision 模型。
 
 从 Marinara-Agents 安装的智能体也以同样的方式渲染提示词。
@@ -221,6 +307,7 @@ Leave the location as it is.
 ## 相关指南
 
 - [智能体：聊天里的 AI 帮手](agents-overview.md)
+- [智能体仓库与外部扩展](agent-repositories.md)
 - [Decision 模型](../connections/decision-models.md)
 - [可下载智能体参考](built-in-agents.md)
 - [自定义工具](../extending/custom-tools.md)

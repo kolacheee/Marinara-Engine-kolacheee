@@ -45,7 +45,7 @@ Les autres boutons :
 - **Save as default** (enregistrer par défaut) enregistre tes choix sur le preset, pour qu'ils soient pré-remplis la prochaine fois.
 - **Skip** (passer) ferme la fenêtre sans enregistrer.
 
-Le bouton **Confirmer les choix** reste désactivé tant qu'une variable à choix unique n'a pas de valeur. Les variables **Boolean toggle** et **Multi-select** ne le bloquent pas, même si rien n'est choisi. Passer à un autre preset efface tes choix pour l'ancien.
+Le bouton **Confirmer les choix** reste désactivé tant qu'une variable à choix unique n'a pas de valeur. Les variables **Interrupteur booléen** et **Sélection multiple** ne le bloquent pas, même si rien n'est choisi. Passer à un autre preset efface tes choix pour l'ancien.
 
 ## Modifier tes réponses plus tard
 
@@ -57,9 +57,9 @@ Marinara résout d'abord les macros intégrées, comme `{{user}}` et `{{char}}`.
 
 ## Blocs de décision dans les options
 
-La valeur d'une option peut contenir un bloc de décision, `{{#if decision:"..."}}`, comme tout autre texte de prompt. Seules les options sélectionnées dans le chat sont interrogées, et elles comptent dans **Decision statements per turn** (énoncés de décision par tour). Pour une variable **Choix aléatoire**, toutes les options du vivier sont interrogées, car chacune peut être tirée. Voir [Interroger le Decision model](conditional-prompts.md#asking-the-decision-model).
+La valeur d'une option peut contenir un bloc de décision, `{{#if decision:"..."}}`, comme tout autre texte de prompt. Marinara n'interroge le modèle de décision que sur les énoncés des options sélectionnées dans le chat, et ces énoncés comptent dans **Énoncés de décision par tour**. Pour une variable **Choix aléatoire**, Marinara interroge le modèle sur toutes les options du vivier, car chacune peut être tirée. Voir [Interroger le modèle de décision](conditional-prompts.md#asking-the-decision-model).
 
-La valeur d'une variable arrive là où se trouve son `{{name}}`. Si une décision change cette valeur près du début d'un preset, tu peux perdre une grande part de la réutilisation du cache de prompts du service. Place plus loin le contenu qui change souvent. Voir [Blocs de décision et cache de prompts](presets.md#decision-blocks-and-prompt-caching).
+Une valeur modifiée par une décision peut empêcher la réutilisation du cache de prompts à partir de l'endroit où se trouve son `{{name}}`. Voir [Blocs de décision et cache de prompts](presets.md#decision-blocks-and-prompt-caching).
 
 ## Messages d'accueil
 

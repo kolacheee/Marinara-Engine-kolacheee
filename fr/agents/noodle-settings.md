@@ -23,18 +23,18 @@ Tous les réglages de Noodle sont globaux. Ils s'appliquent à chaque persona et
 
 Un rafraîchissement, c'est le moment où l'IA écrit une série de posts, de réponses, de reposts et de likes pour les comptes invités. Cette section règle le modèle avec lequel Noodle écrit et la fréquence de ses rafraîchissements automatiques.
 
-- **Generation model** (modèle de génération) : le modèle que Noodle utilise pour écrire les posts, les réponses, les reposts, les likes et le texte des profils. Au départ, rien n'est sélectionné et le texte indicatif affiche **Choose connection**. Tu dois en choisir un avant qu'un rafraîchissement puisse s'exécuter. Un modèle capable de voir les images reçoit aussi jusqu'à huit images récentes et pertinentes issues des posts et des commentaires. Un modèle texte seul qui les rejette est relancé sans les images.
+- **Generation model** (modèle de génération) : le modèle que Noodle utilise pour écrire les posts, les réponses, les reposts, les likes et le texte des profils. Au départ, rien n'est sélectionné et le texte indicatif affiche **Choose connection**. Tu dois en choisir un avant qu'un rafraîchissement puisse s'exécuter. Un modèle capable de voir les images reçoit aussi jusqu'à huit images récentes et pertinentes issues des posts et des commentaires. Si un modèle texte seul rejette les images, Noodle réessaie sans elles.
 - **Refreshes/day** (rafraîchissements par jour) : de 0 à 24, **2** par défaut. C'est le nombre de rafraîchissements automatiques lancés chaque jour. 0 les désactive. Cela ne limite pas les rafraîchissements manuels.
 
 ### Automatic schedule
 
 Quand **Refreshes/day** est au-dessus de 0, Marinara découpe la journée en fenêtres égales et tire un horaire au hasard dans chacune. Les horaires prévus, avec leur fuseau horaire, s'affichent sous **Automatic schedule** (planification automatique). Clique sur le crayon à côté d'un horaire à venir pour le déplacer sur une autre heure. Les horaires passés, déjà exécutés ou en double ne peuvent pas être choisis.
 
-Les rafraîchissements automatiques s'exécutent dans le serveur : la page Noodle peut donc être fermée, mais Marinara doit tourner. Si un rafraîchissement échoue, la planification affiche l'erreur et retente plus tard, en attendant de plus en plus longtemps après des échecs répétés. Si plusieurs horaires prévus sont manqués, un seul rafraîchissement de rattrapage réussi les couvre.
+Les rafraîchissements automatiques s'exécutent dans le serveur : la page Noodle peut donc être fermée, mais Marinara doit tourner. Si un rafraîchissement échoue, la planification affiche l'erreur et retente plus tard, en attendant de plus en plus longtemps après des échecs répétés. Si plusieurs horaires prévus sont manqués, un seul rafraîchissement de rattrapage réussi les rattrape tous.
 
 ## Translation
 
-**Translate posts automatically** (traduire automatiquement les posts), désactivé (**off**) par défaut, demande Noodle 1.5.0 ou une version plus récente. Il affiche une traduction sous chaque post et chaque commentaire qui ne vient pas de l'un de tes personas, sans avoir à cliquer sur **Translate** (traduire) pour chacun. Noodle utilise les réglages de traduction par défaut enregistrés depuis la section **Translation** (traduction) des réglages d'un chat, avec le bouton **Save translator defaults** (enregistrer les réglages de traduction par défaut). Sans réglages par défaut enregistrés, il traduit vers l'anglais avec Google Translate. Voir [Traduction des messages](../integrations/message-translation.md). Un texte déjà écrit dans la langue cible n'est pas doublé d'une traduction, une traduction que tu masques reste masquée, et désactiver l'interrupteur arrête les traductions encore en attente.
+**Translate posts automatically** (traduire automatiquement les posts), désactivé (**off**) par défaut, affiche une traduction sous chaque post et chaque commentaire qui ne vient pas de l'un de tes personas, sans avoir à cliquer sur **Translate** (traduire) pour chacun. Noodle utilise les réglages de traduction par défaut enregistrés depuis la section **Translation** (traduction) des réglages d'un chat, avec le bouton **Save translator defaults** (enregistrer les réglages de traduction par défaut). Sans réglages par défaut enregistrés, il traduit vers l'anglais avec Google Translate. Voir [Traduction des messages](../integrations/message-translation.md). Un texte déjà écrit dans la langue cible n'est pas doublé d'une traduction, une traduction que tu masques reste masquée, et désactiver l'interrupteur arrête les traductions encore en attente.
 
 Les traductions, automatiques ou obtenues avec **Translate**, sont conservées dans ce navigateur. Elles réapparaissent après un rafraîchissement du fil, une sortie de Noodle ou un rechargement de la page. Sur un autre appareil, ou dans un navigateur dont les données ont été effacées, la traduction est refaite. **Reset Noodle Timeline** (réinitialiser la timeline de Noodle) les efface aussi.
 
@@ -48,6 +48,8 @@ La section **Invites** (invitations) choisit quels personnages peuvent participe
 - **Characters** (personnages) : tous les personnages de ta bibliothèque. Chaque ligne a un bouton pour inviter ou retirer, et un statut : **Invited**, **Included by folder** ou **Not invited**.
 
 Inviter depuis un dossier est une action groupée ponctuelle, pas une synchronisation permanente. Les personnages que tu ajoutes ensuite au dossier ne sont pas invités automatiquement.
+
+<a id="random-users"></a>
 
 ## Utilisateurs aléatoires
 
@@ -96,13 +98,13 @@ Cette section permet à Noodle de joindre des images créées par l'IA à certai
 
 Si ça n'a pas marché : quand la génération d'images est activée sans modèle d'image utilisable, le rafraîchissement est bloqué avec le message "Choose an image generation connection for Noodle first." Une image en échec est retentée une fois. Si elle échoue de nouveau, le rafraîchissement continue et publie un post propre, en texte seul.
 
-Le gabarit de ces prompts d'image s'appelle **Noodle Post Image**. Modifie-le dans **Paramètres → Médias → Remplacements de prompt**. Tes instructions d'image sont insérées dans ce gabarit, et le résultat passe par ton profil de style. Voir [Prompt Overrides pour l'image et la vidéo](../prompts/prompt-overrides.md) et [Profils de style d'image](../media/style-profiles.md). Professor Mari n'a pas de fiche de personnage : ses posts illustrés utilisent donc son avatar et ses illustrations de référence intégrés.
+Le gabarit de ces prompts d'image s'appelle **Noodle Post Image**. Modifie-le dans **Paramètres → Médias → Remplacements de prompt**. Tes instructions d'image sont insérées dans ce gabarit, et le résultat passe par ton profil de style. Voir [Prompt Overrides pour l'image et la vidéo](../media/prompt-overrides.md) et [Profils de style d'image](../media/style-profiles.md). Professor Mari n'a pas de fiche de personnage : ses posts illustrés utilisent donc son avatar et ses illustrations de référence intégrés.
 
 ## Image Understanding
 
 Cette section décide comment le rédacteur du fil voit les images déjà présentes dans la timeline.
 
-- **Show images to the writer** (montrer les images au rédacteur) : activé (**on**) par défaut. Le rédacteur reçoit jusqu'à huit images récentes de la timeline quand son modèle accepte les images. Désactivé, il n'en reçoit aucune.
+- **Show images to the writer** (montrer les images au rédacteur) : activé (**on**) par défaut. Le rédacteur reçoit jusqu'à huit images récentes de la timeline quand son modèle accepte les images. Quand cette option est désactivée, le rédacteur ne reçoit aucune image.
 - **Image captioning** (description des images) : un modèle capable de voir les images décrit les images de la timeline, pour qu'un rédacteur texte seul puisse les suivre lui aussi. Tant que tu ne le modifies pas, ce réglage suit le réglage de description des images défini pour **Generation model**. **Use connection default** (utiliser le réglage de la connexion) y revient.
 - **Captioning model** (modèle de description) : apparaît quand la description est activée. **Use Noodle generation connection** (utiliser la connexion de génération de Noodle) utilise le modèle choisi dans **Generation model**. Choisis-en un autre quand ce modèle ne sait pas voir les images.
 
@@ -127,7 +129,7 @@ Ce remplacement ne porte que sur la voix et le ton. Les règles qui garantissent
 
 ## Carryover
 
-La section **Carryover** (reprise) pousse l'activité Noodle récente dans tes chats. Une fois activée, le prompt d'un chat reçoit un bloc "Recent Social Media Activity" qui décrit ce que tes personnages ont fait sur Noodle.
+La section **Carryover** (reprise) ajoute l'activité Noodle récente à tes chats. Une fois activée, le prompt d'un chat reçoit un bloc "Recent Social Media Activity" qui décrit ce que tes personnages ont fait sur Noodle.
 
 - **Carryover to chats** : trois interrupteurs, tous désactivés (**off**) par défaut : **Conversations**, **Roleplays** et **Games**. Active les modes qui doivent recevoir l'activité Noodle.
 - **Carry hours** (heures de reprise) : de 1 à 720, **48** par défaut. C'est la profondeur, en heures, sur laquelle Noodle cherche de l'activité.
@@ -161,6 +163,8 @@ Tu peux n'en utiliser qu'un seul, ou les deux ensemble.
 - **Les posts ne parlent pas d'un chat récent** : active **Allow Noodle references** dans ce chat et vérifie que le personnage est invité. Le contexte du chat oriente l'IA, il ne garantit rien.
 - **L'activité Noodle n'apparaît pas dans les chats** : active le mode correspondant sous **Carryover to chats**, et augmente **Carry hours** si l'activité est trop ancienne.
 - **Les posts n'ont pas d'images** : active **Image generation**, choisis un modèle d'image qui fonctionne et vérifie **Images/refresh**.
+
+<a id="settings-and-defaults"></a>
 
 ## Réglages et valeurs par défaut
 

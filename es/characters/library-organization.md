@@ -2,6 +2,8 @@
 
 La página **Characters** (Personajes) de la Library (a la derecha) enumera todos los personajes que has creado o importado. Úsala para buscar, ordenar, agrupar personajes en carpetas, marcar favoritos, filtrar por etiquetas y exportar o eliminar muchos a la vez.
 
+<a id="the-characters-page"></a>
+
 ## La página Characters
 
 Abre **Library → Characters** (Biblioteca → Personajes). La página muestra tus personajes como tarjetas de retrato. En la parte superior:
@@ -22,6 +24,8 @@ En una ventana ancha, la página Personajes, como Inicio y las demás listas de 
 
 Haz clic en una tarjeta para abrir el personaje. Su botón **Chat** inicia un chat con ese personaje. Si tienes muchos personajes, haz clic en **Cargar más** al final. Con el teclado, las teclas de flecha te mueven entre los nombres de las tarjetas (<kbd>Home</kbd> y <kbd>End</kbd> van al primero y al último), y <kbd>Enter</kbd> abre la tarjeta.
 
+<a id="very-wide-windows-the-side-panel"></a>
+
 ### Ventanas muy anchas: el panel lateral
 
 Cuando la propia página es muy ancha (unos 2.560 píxeles o más con la barra lateral abierta, como en un monitor ultrapanorámico), Personajes, Personas, Lorebooks y Presets muestran un **panel lateral** junto a la lista. La lista conserva su ancho habitual de unos 1.300 píxeles, el panel está justo a su lado y ambos se centran juntos en la página. Documentación, Configuración, Inicio y un chat con ventanas acopladas a su lado siguen la misma regla. Las ventanas más estrechas, incluidas las de 1.920 y 1.440 píxeles, no cambian. Las páginas sin panel lateral (los editores, Conexiones, Configuraciones de chat, Scripts regex y los chats de Conversation) se centran con ese mismo ancho en lugar de extenderse por toda la pantalla. En la página de Professor Mari, sus respuestas y el cuadro donde escribes conservan un ancho de lectura de unos 800 píxeles, centrado, en todas las pantallas.
@@ -31,6 +35,8 @@ Cuando la propia página es muy ancha (unos 2.560 píxeles o más con la barra l
 - Para un lorebook, muestra sus entradas en una tabla (palabras clave, tokens, cuándo se activa cada una); haz clic en una entrada para leerla. Para un preset, muestra sus detalles y los chats que lo usan. Ambos tienen **Abrir editor** y **Abrir al lado**.
 - **Abrir al lado** abre el elemento en el segundo lado de la vista dividida, y la lista queda en el primero. En la vista dividida, cada lado es más estrecho, así que el panel deja de mostrarse ahí.
 - **Ocultar panel**, en la fila del título del panel, lo oculta en ese tipo de página (Personajes, Lorebooks…), en todos los dispositivos. **Mostrar panel**, junto al título de la página, lo vuelve a mostrar.
+
+<a id="a-cards-actions"></a>
 
 ### Acciones de una tarjeta
 
@@ -55,6 +61,8 @@ Arrastra una tarjeta y suéltala antes o después de otra. El menú de orden cam
 3. Arrastra una tarjeta sobre la carpeta o usa **Move to folder** en el menú de la tarjeta.
 
 Una carpeta abierta sin contenido indica que está vacía y cómo llenarla. Haz clic en el nombre de una carpeta para plegarla o desplegarla. El número junto al nombre indica cuántos personajes contiene. La opción **Delete folder** (Eliminar carpeta) del menú **⋯** de la carpeta elimina solo la carpeta: sus personajes vuelven a la página.
+
+<a id="export-or-delete-many-characters"></a>
 
 ### Exportar o eliminar muchos personajes
 
@@ -81,6 +89,8 @@ Desde la parte superior del panel puedes:
 La biblioteca completa conserva la tarjeta seleccionada, el orden y la posición de desplazamiento cuando abres un personaje para editarlo y vuelves.
 
 Cada fila muestra el avatar, el nombre, una línea de título opcional, el creador y la versión, hasta 3 etiquetas y una estimación aproximada de tokens (fragmentos de texto). Una pequeña insignia de estrella marca un favorito. Pasa el cursor sobre una fila para ver **Duplicate** (Duplicar) y **Delete** (Eliminar). Si tienes muchos personajes, haz clic en **Load more** (Cargar más) en la parte inferior para cargar la siguiente página.
+
+<a id="search"></a>
 
 ## Búsqueda
 
@@ -111,7 +121,7 @@ El menú desplegable de orden del panel clásico tiene:
 | **Most tokens** (Más tokens) | Primero las tarjetas más grandes, por el tamaño estimado que se muestra en cada fila. Las carpetas se ordenan por el total de sus tarjetas. |
 | **Fewest tokens** (Menos tokens) | Primero las tarjetas más pequeñas. |
 
-Los órdenes por tamaño te ayudan a encontrar tarjetas que reducir o ampliar. El recuento es una estimación del texto de la propia tarjeta, no un recuento del tokenizador de tu modelo. Las personas, los lorebooks y los presets de prompt ofrecen los mismos dos órdenes.
+La ordenación por tamaño te ayuda a encontrar tarjetas que quieras abreviar o ampliar. La cifra estima el tamaño del texto propio de la tarjeta y no procede del tokenizador de tu modelo. Las personas, los lorebooks y los presets de prompts ofrecen las mismas dos opciones.
 
 Para fijar un orden manual, arrastra una fila hacia arriba o hacia abajo, o pulsa <kbd>Alt</kbd>+<kbd>Up</kbd> o <kbd>Alt</kbd>+<kbd>Down</kbd> en una fila con el foco. Cualquiera de las dos cosas cambia el orden a **Manual order**.
 
@@ -123,13 +133,15 @@ Las carpetas agrupan personajes relacionados, por ejemplo por historia o por ser
 2. Renómbrala: haz doble clic en ella, tócala dos veces, o selecciónala y pulsa <kbd>F2</kbd>. Escribe el nuevo nombre y pulsa <kbd>Enter</kbd>.
 3. Arrastra la fila de un personaje sobre la carpeta para meterlo dentro. Una vez que tienes una carpeta, una línea de ayuda dice **Drag and drop characters to folders, double-click or double-tap to rename** (Arrastra y suelta personajes en carpetas, haz doble clic o toca dos veces para renombrar).
 
-Para sacar un personaje, pasa el cursor sobre su fila dentro de la carpeta y haz clic en el botón de quitar de la carpeta, o arrástralo fuera. Haz clic en una carpeta para expandirla o contraerla. El número junto a su nombre es cuántos personajes contiene.
+Para sacar un personaje, pasa el cursor sobre su fila dentro de la carpeta y haz clic en el botón de quitar de la carpeta, o arrástralo fuera. Haz clic en una carpeta para expandirla o contraerla. El número junto a su nombre muestra cuántos personajes contiene.
 
 En una pantalla táctil, mantén pulsada una fila para tomarla y luego arrástrala. Deslizar el dedo con normalidad sigue desplazando la lista.
 
-Para mover varios a la vez, sostén una fila y toca otras filas con un segundo dedo para llevarlas también como una pila. Luego suelta la pila sobre una carpeta.
+Para mover varios a la vez, sostén una fila y toca otras filas con un segundo dedo para añadirlas a una pila. Luego arrastra la pila sobre una carpeta.
 
 Para eliminar una carpeta, pasa el cursor sobre ella y haz clic en su botón de papelera. Una carpeta con personajes te pide que confirmes: **Delete "name"? Its N characters will stay in the library and move out of the folder.** (¿Eliminar "nombre"? Sus N personajes permanecerán en la biblioteca y saldrán de la carpeta). Una carpeta vacía se elimina de inmediato. Eliminar una carpeta nunca elimina los personajes que contiene.
+
+<a id="folders-inside-folders"></a>
 
 ## Carpetas dentro de carpetas
 
@@ -141,7 +153,7 @@ Una carpeta puede contener otras carpetas, hasta seis niveles de profundidad. Po
 
 En las páginas Personajes y Personas, al abrir una carpeta se muestran las carpetas que contiene encima de sus tarjetas, y la fila de regreso sube una carpeta a la vez. En las páginas de listas, una carpeta dentro de otra aparece debajo de ella, con sangría, y al cerrar una carpeta se ocultan las carpetas que contiene. El número junto a una carpeta cuenta lo que contienen ella y sus subcarpetas. Una búsqueda muestra cada carpeta con una coincidencia, en su nivel. Los selectores, como los de presets y lorebooks en **Ajustes del chat**, también muestran las subcarpetas debajo de su carpeta.
 
-Al eliminar una carpeta que está dentro de otra, su contenido, incluidas las subcarpetas, pasa a la carpeta superior. Al eliminar una carpeta del nivel superior, sus subcarpetas pasan al nivel superior.
+Al eliminar una carpeta que está dentro de otra, lo que contenía, subcarpetas incluidas, pasa a esa otra carpeta. Al eliminar una carpeta del nivel superior, sus subcarpetas pasan al nivel superior.
 
 Una carpeta no puede colocarse dentro de sí misma ni de una de sus propias subcarpetas, ni superar los seis niveles de profundidad. Marinara te explica el motivo cuando lo intentas.
 
@@ -160,6 +172,8 @@ Abre un personaje y haz clic en su estrella **Favorito** (o en **⋯ › Añadir
 - **Non-favs** muestra solo los personajes que no son favoritos.
 
 También puedes elegir **Favorites** en el menú desplegable de orden para poner los favoritos arriba.
+
+<a id="tags"></a>
 
 ### Etiquetas
 

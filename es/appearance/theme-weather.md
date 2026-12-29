@@ -20,7 +20,7 @@ Esta es una noche lluviosa sin tema: trazos finos y pálidos sobre un velo azul 
 
 ## Ver el clima mientras trabajas
 
-No tienes que esperar a que llueva en la historia. Puedes establecer el clima por tu cuenta.
+No tienes que esperar a que llueva en la historia. Puedes establecer el clima por tu cuenta. La forma más rápida no necesita ningún agente: en un chat de Roleplay, abre **Ajustes del chat → Fondo** y elige un **Efecto del clima**. Para definir también la hora del día y climas poco comunes, usa el tracker **World State**:
 
 1. Abre **Library → Settings → Appearance** (Biblioteca → Configuración → Apariencia), comprueba que **Dynamic weather effects** (Efectos de clima dinámicos: lluvia, nieve, niebla, etc.) esté activado (en **Effects**, Efectos) y que **Reduce Ambient Animations & Effects** (Reducir animaciones y efectos ambientales) esté desactivado.
 2. Abre un chat de Roleplay, abre **Ajustes del chat → Agentes** y activa **World State**.
@@ -79,7 +79,7 @@ Los colores que se ven bien sobre un fondo oscuro pueden desaparecer sobre uno c
 Cada tipo de clima tiene un nombre corto. Usas ese nombre en el token, como `snow` en `--mari-weather-snow-color`.
 
 | Cuando la historia dice | La app dibuja | Nombre en los tokens |
-| ----------------------------------- | ------------------------------------------------- | ---------------------------------------------------------- |
+| --- | --- | --- |
 | rain, downpour | Trazos de lluvia | `rain` |
 | storm, thunder, lightning | Lluvia intensa con destellos de relámpagos | `rain` (destello: `lightning-color`, rayos: `lightning-bolt`) |
 | snow, sleet, blizzard, frost, cold | Copos de nieve | `snow` |
@@ -104,7 +104,7 @@ Las estrellas no aparecen en noches con niebla o nieve, y las luciérnagas se ma
 Cada tipo de la tabla acepta los mismos tres ajustes. Coloca el nombre del tipo en medio del token.
 
 | Token | Qué hace | Valores |
-| --------------------------- | ---------------------------- | ---------------------------------------------------------- |
+| --- | --- | --- |
 | `--mari-weather-snow-color` | El color | Un color simple: `#fff0f7`, `white`, `rgb(...)`, `hsl(...)` |
 | `--mari-weather-snow-size` | El tamaño de cada partícula | De `0.5` (la mitad) a `3` (el triple) |
 | `--mari-weather-snow-shape` | Puntos redondos o cuadrados pequeños | `round` o `square` |
@@ -200,7 +200,7 @@ Si tu fondo ya tiene una luna pintada, desactiva la luna de la app para que no h
 Estos ajustes cambian toda la capa del clima a la vez:
 
 | Token | Qué hace | Valores |
-| -------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| --- | --- | --- |
 | `--mari-weather-amount` | Cuántas partículas caen | De `0.25` (un cuarto) a `1` (normal). Un tema puede reducir el clima, pero nunca añadir más. |
 | `--mari-weather-speed` | La velocidad a la que caen las cosas | De `0.5` (media velocidad) a `1.5` |
 | `--mari-weather-strength` | La intensidad con la que se ven las partículas | De `0.5` (tenue) a `1.5` (intenso) |
@@ -315,7 +315,7 @@ Todos los temas iniciales de la galería de temas exhiben el clima. Descarga uno
 
 ## Guías relacionadas
 
-- [Guía para crear temas](theme-author-guide.md)
-- [Temas CSS personalizados](custom-css-themes.md)
+- [Guía para autores de temas](theme-author-guide.md)
+- [Temas de CSS personalizado](custom-css-themes.md)
 - [HUD y trackers de Roleplay](../roleplay/hud-and-trackers.md)
-- [Ajustes de apariencia](appearance-settings.md)
+- [Configuración de apariencia](appearance-settings.md)

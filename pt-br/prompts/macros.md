@@ -21,6 +21,8 @@ As macros rodam dentro do Marinara e não precisam de configuração nem de chav
 - As variáveis de preset (o coringa `{{NAME}}`) precisam de um preset de prompt que as defina. Veja [Variáveis de preset](preset-variables.md).
 - A macro de agente `{{agent::TYPE}}` só mostra texto depois que o agente correspondente roda e produz uma saída.
 
+<a id="identity-character-and-persona-macros"></a>
+
 ## Macros de identidade, personagem e persona
 
 Estas macros trazem os nomes e os campos do card de quem fala e do personagem que responde. O usuário é você (ou a persona ativa). O personagem é o bot que está respondendo.
@@ -35,12 +37,13 @@ Estas macros trazem os nomes e os campos do card de quem fala e do personagem qu
 | `{{charNamePhonetic}}` | O nome Phonetic do personagem, ou `{{char}}` quando esse campo está vazio. |
 | `{{characters}}` | Todos os personagens do chat, incluindo os inativos, separados por vírgulas. Esta macro acrescenta apenas os nomes; ela não adiciona os cards dos personagens inativos ao prompt. |
 | `{{group}}` | Todos os outros personagens ativos do chat em grupo, sem contar quem está respondendo. A persona não faz parte dessa lista de personagens. |
-| `{{persona}}` | Os campos Description, Personality, Backstory, Appearance e Scenario da persona, unidos por quebras de linha. Resumo público não é incluído. |
+| `{{persona}}` | Os campos Description, Personality, Backstory, Appearance, Scenario e Example Dialogue da persona, unidos por quebras de linha. Campos vazios são ignorados. Resumo público não é incluído. |
 | `{{personaDescription}}` | O campo Description da persona. |
 | `{{personaPersonality}}` | O campo Personality da persona. |
 | `{{personaBackstory}}` | O campo Backstory da persona. |
 | `{{personaAppearance}}` | O campo Appearance da persona. |
 | `{{personaScenario}}` | O campo Scenario da persona. |
+| `{{personaOutfit}}` | A roupa que a sua persona usa neste chat, definida no **Wardrobe** (guarda-roupa) do chat. Vazio quando não há roupa em uso. |
 | `{{personaPublicFace}}` | O campo Resumo público da persona: o que os outros poderiam saber sobre você. |
 
 As macros de campo do personagem leem o card do personagem atual:
@@ -51,6 +54,7 @@ As macros de campo do personagem leem o card do personagem atual:
 | `{{personality}}` | Personality |
 | `{{backstory}}` | Backstory |
 | `{{appearance}}` | Appearance |
+| `{{outfit}}` | A roupa que o personagem usa neste chat, definida no **Wardrobe** do chat. Vazio quando não há roupa em uso. Veja [Usar um item em um chat](../characters/wardrobe.md#wear-an-item-in-a-chat). |
 | `{{scenario}}` | Scenario |
 | `{{publicFace}}` | Resumo público |
 | `{{example}}` | Example Dialogue |
@@ -62,38 +66,6 @@ Em um chat com um só personagem, essas macros apontam para ele. No chat em grup
 A macro `{{group}}` acompanha o personagem que está respondendo no momento, inclusive durante gerações individuais dentro do grupo. Por exemplo: se Pantalone responde em um grupo de Roleplay formado por Powers That Be, Maukie e Pantalone, `{{group}}` resulta em `Powers That Be, Maukie`. Um card de personagem continua nessa lista mesmo que o nome dele coincida com `{{user}}`.
 
 O campo Phonetic tem duas funções. Ele define como o nome é pronunciado na conversão de texto em voz. E também alimenta as macros `{{charNamePhonetic}}` e `{{userNamePhonetic}}`. O campo aparece tanto no **Character Editor** quanto no **Persona Editor**.
-
-### Referenciar outro card pelo ID
-
-Para referenciar outro personagem, copie o ID do card e coloque-o diretamente entre chaves duplas, como `{{V1StGXR8_Z5jdHi6B-myT}}`. Não inclua os caracteres literais `<` ou `>`. Marinara substitui a macro pelo nome do personagem. Em chats de Roleplay que usam um preset de prompt, também acrescenta o card referenciado ao prompt de sistema, no marcador **Cards por macro de ID** do preset quando houver um. Nos outros chats, a macro só vira o nome. Isso funciona em mensagens do chat, campos de prompt e **Notas do autor** e, em chats de Roleplay com preset, também em entradas de lorebook ativadas.
-
-Acrescente um ponto e uma palavra após o ID para escolher o que a macro fornece:
-
-| Macro | Vira | Card adicionado |
-| --- | --- | --- |
-| `{{V1StGXR8_Z5jdHi6B-myT}}` | O nome | Descrição, Personalidade, História do personagem, Aparência, Cenário e Exemplo de diálogo |
-| `{{V1StGXR8_Z5jdHi6B-myT.name}}` | O nome | Nenhum |
-| `{{V1StGXR8_Z5jdHi6B-myT.appearance}}` | O texto daquele campo | Nenhum |
-| `{{V1StGXR8_Z5jdHi6B-myT.all}}` | O nome | Todos os campos acima, além de Prompt de sistema, Instruções pós-histórico, Prompt de profundidade, Sobre mim, Comportamento no Convo, Criador, Versão, Tags, atributos de RPG e padrões dos trackers |
-
-As palavras dos campos são `description`, `personality`, `backstory`, `appearance`, `scenario`, `publicFace` e `example` (ou `example_dialogue`). Maiúsculas e minúsculas não fazem diferença. As macros dentro do campo são preenchidas como se fossem daquele card, então `{{char}}` no campo vira o nome do personagem referenciado. Uma palavra que Marinara não conhece, como `{{V1StGXR8_Z5jdHi6B-myT.secrets}}`, fica exatamente como você digitou.
-
-As saudações iniciais do card referenciado não são adicionadas. Os lorebooks ativados vinculados a esse card são adicionados junto com ele e mantêm suas regras normais de palavras-chave, ativação constante, filtros, probabilidade e orçamento de tokens. Um prompt acrescenta no máximo oito cards de personagens referenciados; os IDs seguintes ainda viram nomes.
-
-Se o personagem já está no chat, a macro ainda vira o nome dele. Em um chat com um personagem e em um grupo Mesclado, o card dele já está no prompt, então não é adicionado uma segunda vez. Em um grupo Individual, o turno de cada personagem tem apenas o próprio card. Uma referência a um membro adiciona o card dele aos turnos dos outros membros que a leem, e o turno do próprio membro não recebe uma segunda cópia. O ID de um membro em uma resposta personificada só vira o nome.
-
-Em um grupo Individual, uma referência acrescenta o card apenas aos turnos que leem essa referência. Isso vale igualmente para um membro, um personagem fora do chat e uma persona:
-
-| Onde está a referência | Turnos que recebem o card |
-| --- | --- |
-| As seções do preset, as **Notas do autor** ou uma entrada de lorebook para todos os personagens | Todos os turnos |
-| O card de personagem do próprio membro | O turno desse membro |
-| Uma entrada de lorebook limitada a determinados personagens ou tags de personagens | Os turnos desses personagens |
-| Uma mensagem do chat | Os turnos dos personagens que veem a mensagem |
-
-Um personagem não vê uma mensagem oculta para ele ou anterior ao início do seu intervalo de conhecimento. Cada turno recebe uma cópia de um card, independentemente de quantas referências lê.
-
-Para referenciar uma persona diferente da ativa, acrescente `persona-` antes do ID copiado, como `{{persona-P1StGXR8_Z5jdHi6B-myT}}`. Marinara substitui a macro pelo nome da persona e acrescenta Descrição, Personalidade, História do personagem, Aparência e Cenário desse card ao mesmo contexto de Cards por macro de ID. As mesmas palavras funcionam após o ID de uma persona: `.name` e uma palavra de campo não acrescentam card, e `.all` também acrescenta Exemplo de diálogo, Criador, Versão e Sobre mim. Dentro do campo de uma persona, `{{user}}` vira o nome dessa persona. Os lorebooks ativados vinculados a essa persona mantêm suas regras normais de ativação.
 
 ## Macros do Conversation Mode
 
@@ -110,13 +82,13 @@ Você edita esses campos na parte **Perfil de conversa** do **Character Editor**
 
 ## Macros de posicionamento no Conversation Mode
 
-O Conversation Mode insere vários blocos no prompt automaticamente. Com estas macros, um preset **move** um bloco para o ponto onde você colocar a macro. Ao usar uma delas, Marinara renderiza o bloco ali e **pula** a inserção automática, então o conteúdo nunca aparece duplicado. Cada macro tem um ou mais apelidos, e todos se comportam do mesmo jeito.
+O Conversation Mode insere vários blocos no prompt automaticamente. Com estas macros, um preset **Move** um bloco para o ponto onde você colocar a macro. Ao usar uma delas, Marinara renderiza o bloco ali e **pula** a inserção automática, então o conteúdo nunca aparece duplicado. Cada macro tem um ou mais apelidos, e todos se comportam do mesmo jeito.
 
 | Macro (e apelidos) | Insere |
 | --- | --- |
 | `{{context}}`, `{{status}}` | O bloco de contexto / status da conversa. |
 | `{{commands}}`, `{{commandList}}` | O lembrete com os comandos disponíveis. |
-| `{{reactRules}}`, `{{emojiReact}}` | As regras de **reação** com emoji personalizado. |
+| `{{reactRules}}`, `{{emojiReact}}` | Nada. É um marcador antigo mantido para que presets antigos continuem funcionando: as regras de reação agora fazem parte do bloco `{{commands}}`. |
 | `{{replyRules}}` | As regras de **resposta** com emoji personalizado e figurinha. |
 | `{{memories}}`, `{{memoryRecall}}` | O bloco de memória recuperada. |
 | `{{lorebook}}`, `{{lore}}` | As inserções de lorebook. |
@@ -135,7 +107,7 @@ Estas macros descrevem o chat atual e a requisição atual.
 | `{{chatId}}` | O ID do chat atual. |
 | `{{lastGenerationType}}` | Uma etiqueta que indica por que esta resposta está sendo gerada. |
 | `{{idle_duration}}` | Quanto tempo passou desde a última atividade no chat, em texto como `8 minutes` ou `1 hour 5 minutes`. |
-| `{{gameStoryboardKeyframeCount}}` | O alvo atual de **Quadros-chave por turno** do Game Mode, de 1 a 6. O padrão é `3`. |
+| `{{gameStoryboardKeyframeCount}}` | O alvo atual de **Keyframes per turn** do Game Mode, de 1 a 200. O padrão é `3`. |
 | `{{agent::TYPE}}` | A saída salva de um agente do tipo indicado. |
 
 `{{reasoning}}` informa o nível que o modelo recebe, depois de combinados o seu preset, a conexão e as configurações do chat. **Maximum** aparece como o nível mais alto que o modelo aceita, então pode ser `max`, `xhigh` ou `high`. Como `off` é lido como falso, `{{#if reasoning}}` mantém um bloco só enquanto o modelo pensa. Se o seu preset ou chat já tiver uma variável própria chamada `reasoning`, essa variável mantém o nome.
@@ -148,17 +120,19 @@ A macro `{{agent::TYPE}}` insere a saída salva de um agente (um ajudante que ro
 
 No **Modelo de prompt** de um agente, `{{agent::TYPE}}` insere o estado salvo de um tracker ativo no chat: `world-state`, `character-tracker`, `persona-stats`, `quest`, `custom-tracker`, `inventory-tracker` ou `beholder`. É o texto que a seção desse tracker adiciona ao preset, exceto que, com Markdown, omite a linha para o narrador não descrever o estado de novo. Numa resposta normal, o agente vê o estado anterior. Ao reexecutar um agente de pós-processamento numa mensagem, vê o estado salvo nela.
 
-O próprio tipo do agente insere sua última saída apenas com **Saída anterior** ativado em **Fontes de contexto**. Outros tipos não inserem nada no prompt do agente, e agentes com resultado **Atividade dos personagens** não leem estados de trackers. Não há suporte a nomear o próprio tipo numa condição de decisão: as decisões são planejadas uma vez para todos os agentes, então a condição pode ficar sem resposta e valer como não.
+O próprio tipo do agente insere sua última saída apenas com **Saída anterior** ativado em **Fontes de contexto**. Outros tipos não inserem nada no prompt do agente, e agentes com resultado **Atividade dos personagens** não leem estados de trackers. Não há suporte a nomear o próprio tipo numa condição de decisão: as decisões são planejadas uma vez para todos os agentes, então essa declaração pode ficar sem resposta e contar como não.
 
 ## Macros de Outlet de lorebook
 
 A macro `{{outlet::name}}` insere o conteúdo das entradas de lorebook cujo campo **Position** está em **Outlet** e cujo campo **Outlet name** é exatamente igual a `name`. Nos nomes de outlet, maiúsculas e minúsculas fazem diferença. Por exemplo, `{{outlet::character_rules}}` não corresponde a um outlet chamado `Character_Rules`.
 
-As entradas de outlet continuam usando a ativação normal do lorebook. Palavras-chave, modo Constant, probabilidade, filtros, momento de acionar, limites de entrada e orçamentos de tokens decidem se uma entrada está ativa na geração atual. As entradas ativas com o mesmo nome de outlet são unidas na ordem do campo **Order**, separadas por quebras de linha. Elas entram só na macro, e não também em uma posição normal de lorebook. Um chat de Conversation é a exceção: um Outlet que seu prompt nunca usa entra no bloco de lore em vez de ser descartado.
+As entradas de outlet continuam usando a ativação normal do lorebook. Palavras-chave, modo Constant, probabilidade, filtros, momento de acionar, limites de entrada e orçamentos de tokens decidem se uma entrada está ativa na geração atual. As entradas ativas com o mesmo nome de outlet são unidas na ordem do campo **Order**, separadas por quebras de linha. Elas entram só na macro, e não também em uma posição normal de lorebook. Um chat de Conversation é a exceção: se o prompt dele nunca usa um outlet, as entradas desse outlet são adicionadas ao bloco do lorebook em vez de serem ignoradas.
 
 Use as macros de outlet nas seções de prompt do preset e no prompt de um chat de Conversation (o prompt de **Conversation Mode** do preset ou a edição feita no próprio chat). Chats de Game não as preenchem. A macro funciona mesmo quando aparece antes do marcador de lorebook do preset, e o preset não precisa de um marcador de lorebook quando usa apenas entradas de outlet. Um outlet desconhecido ou inativo resulta em nada. Uma entrada de outlet não expande outra macro de outlet, então não há recursão entre outlets.
 
 ## Macro de tamanho do lorebook
+
+> **Nota:** `{{lorebooksize::ID}}` está obsoleta. Para ordenar entradas automaticamente, escolha **Growing** (crescente) em **Lorebook Writer**.
 
 `{{lorebooksize::ID}}` resulta no total de entradas do lorebook com esse ID. Troque `ID` pelo ID do lorebook, que você pode copiar do painel **Lorebooks**. Por exemplo, se um lorebook tiver o ID `V1StGXR8_Z5jdHi6B-myT` e contiver 151 entradas, `{{lorebooksize::V1StGXR8_Z5jdHi6B-myT}}` resulta em `151`.
 
@@ -183,7 +157,7 @@ Use esta macro em seções de prompt, campos de cards de personagem, conteúdo d
 {{include::Shared lore::Rules of the arena}}
 ```
 
-A entrada incluída não precisa ser acionada e pode estar desativada, então você pode manter entradas que existem só para serem incluídas. As macros do texto incluído funcionam normalmente, e ele também pode incluir outras entradas. Se uma inclusão leva de volta a uma entrada dentro da qual ela já está, como uma entrada que inclui a si mesma, essa inclusão resulta em nada, em vez de se repetir para sempre. Uma entrada ou um lorebook não encontrado também resulta em nada.
+A entrada incluída não precisa ser acionada e pode estar desativada, então você pode manter entradas que existem só para serem incluídas. As macros do texto incluído funcionam normalmente, e ele também pode incluir outras entradas. Se uma inclusão leva de volta a uma entrada dentro da qual ela já está, como uma entrada que inclui a si mesma, essa inclusão é substituída por um texto vazio, em vez de se repetir para sempre. A inclusão de uma entrada ou de um lorebook não encontrado também é substituída por um texto vazio.
 
 Escreva nomes e IDs como texto simples. As macros dentro deles, como em `{{include::{{char}}}}`, não são preenchidas.
 
@@ -208,7 +182,7 @@ Por exemplo, `{{#if weekday.world_state == "Monday"}}Use the weekday routine.{{/
 
 ## Macros de sorteio e dados
 
-Estas macros trazem acaso para os prompts. Use a macro de sorteio (`{{random}}`) para números e escolhas, e a macro de rolagem (`{{roll}}`) para dados.
+Estas macros acrescentam aleatoriedade aos prompts. Use a macro de sorteio (`{{random}}`) para números e escolhas, e a macro de rolagem (`{{roll}}`) para dados.
 
 | Macro | Comportamento |
 | --- | --- |
@@ -255,7 +229,7 @@ Com as variáveis, uma parte do prompt guarda um valor e outra parte, mais adian
 
 | Macro | Comportamento |
 | --- | --- |
-| `{{setvar::name::value}}` | Guarda um valor e não deixa nada no texto. |
+| `{{setvar::name::value}}` | Guarda um valor e não insere nada. |
 | `{{getvar::name}}` | Lê um valor guardado (nada, se ele nunca foi definido). |
 | `{{addvar::name::value}}` | Soma os números quando os dois valores são numéricos; caso contrário, acrescenta o novo texto. |
 | `{{addnumvar::name::value}}` | Extensão do Marinara: sempre soma um número a um valor numérico guardado. Números ausentes ou inválidos contam como 0; uma soma que estoura o limite é ignorada. |
@@ -266,6 +240,8 @@ As variáveis são resolvidas da esquerda para a direita em uma mesma montagem d
 
 Qualquer `{{NAME}}` que não seja uma macro embutida é procurado pelo nome: primeiro entre as variáveis do preset, depois entre as do chat. Se nenhuma tiver esse nome, a etiqueta fica no texto exatamente como você digitou. A variável do preset tem prioridade quando as duas usam o mesmo nome. Veja [Variáveis de preset](preset-variables.md) para saber sobre o lado do preset.
 
+<a id="chat-variables"></a>
+
 ### Variáveis do chat
 
 Você não precisa usar `{{setvar}}` para criar uma variável. A seção **Variáveis do chat** do painel **Configurações do chat** permite digitar diretamente um nome e um valor e usar esse nome onde as macros funcionam, inclusive nas suas próprias mensagens. Adicione `char1` com o valor `Mary`, digite `{{char1}} walks in.` e a IA lê "Mary walks in."
@@ -274,10 +250,11 @@ Em um prompt de agente, `{{getvar::difficulty}}` lê a variável de chat `diffic
 
 Regras das variáveis do chat:
 
-- Os nomes aceitam letras, números e sublinhados, e precisam começar com uma letra ou sublinhado. Nomes com exatamente 21 caracteres são reservados para referências a personagens. Um nome com ponto ou hífen ainda pode ser definido e lido com `{{setvar}}` e `{{getvar}}`, mas não é resolvido na forma direta `{{name}}`.
+- Os nomes aceitam letras, números e sublinhados, e precisam começar com uma letra ou sublinhado e ter no máximo 64 caracteres. Nomes com exatamente 21 caracteres são reservados para referências a personagens. Um nome com ponto ou hífen ainda pode ser definido e lido com `{{setvar}}` e `{{getvar}}`, mas não é resolvido na forma direta `{{name}}`.
 - Não é possível usar o nome de uma macro embutida. `{{char}}` sempre significa o personagem.
 - Sua mensagem continua mostrando a etiqueta que você digitou. O valor é inserido ao montar o prompt, então alterá-lo depois também muda os turnos anteriores que o usaram.
-- A seção também lista variáveis definidas por `{{setvar}}`, pois elas compartilham um único armazenamento por chat.
+- A seção também lista variáveis definidas por `{{setvar}}`, pois elas compartilham um único armazenamento por chat. Uma seção do prompt ou uma entrada de lorebook que define o mesmo nome sobrescreve o seu valor.
+- As variáveis pertencem só a um chat e continuam lá depois de reiniciar.
 
 Para conhecer o painel, veja [Visão geral do painel Chat Settings](../chats/chat-settings.md).
 
@@ -288,12 +265,13 @@ Estas macros dão forma ao texto ao redor delas.
 | Macro | Comportamento |
 | --- | --- |
 | `{{newline}}` / `{{\n}}` | Insere uma quebra de linha. |
-| `{{trim}}` | Some do texto e corta os espaços em volta daquele ponto. |
+| `{{trim}}` | Some da saída. Depois, os espaços em branco no início e no fim do resultado inteiro são removidos. |
 | `{{trimStart}}` | Corta os espaços no início do texto ao redor. |
 | `{{trimEnd}}` | Corta os espaços no fim do texto ao redor. |
 | `{{uppercase}}...{{/uppercase}}` | Deixa o texto envolvido em MAIÚSCULAS. |
 | `{{lowercase}}...{{/lowercase}}` | Deixa o texto envolvido em minúsculas. |
 | `{{noop}}` | Some da saída. Serve como marcador inofensivo enquanto você edita. |
+| `{{original}}` | Some da saída. Existe para que presets importados do SillyTavern não deixem a etiqueta no texto. |
 | `{{// comment}}` | Uma nota do autor que some da saída. |
 | `{{banned "text"}}` | Some da saída. Não filtra nem bloqueia nada. |
 
@@ -314,25 +292,51 @@ Você também pode digitar `/macros` na caixa do chat (a forma curta `/macro` ta
 
 ## Condições com macros
 
-Os blocos condicionais (`{{#if ...}}`) podem combinar comparações com `||` (OU), `&&` (E) e parênteses. As listas de igualdade podem usar a forma compacta `{{#if character == "Maukie" || "Pantalone"}}`. Veja em [Prompts condicionais](conditional-prompts.md) a precedência, exemplos de chat em grupo e a lista completa de operadores.
-
-Uma condição também pode consultar o seu modelo de decisão sobre a cena, por exemplo `{{#if decision:"The latest message moves the scene to a new place"}}` para sim ou não, e `{{#if decision_choice:"The kind of scene in the latest message" == "combat"}}` para escolher uma opção. Sem modelo de decisão, ou sem resposta, essas condições valem não. Veja [Consultar o modelo de decisão](conditional-prompts.md#asking-the-decision-model). Opções que você pode acrescentar depois de uma declaração:
-
-- `sticky:3 cooldown:5` mantém um sim por três turnos e depois deixa a declaração em descanso por cinco. Veja [Sticky e cooldown](conditional-prompts.md#sticky-and-cooldown).
-- `until:"..."` ou `while:"..."` mantém um sim enquanto uma segunda declaração permitir. Veja [Until e while](conditional-prompts.md#until-and-while).
-- `every:3` só pergunta uma declaração a cada três turnos. Veja [Verificar a cada poucos turnos](conditional-prompts.md#checking-every-few-turns).
-- `pictures:1`, `clips:1` e `media_within:3` deixam um modelo embutido que lê essas mídias analisar as imagens e os clipes mais recentes do chat e esperar por um deles. Veja [Imagens e clipes](conditional-prompts.md#pictures-and-clips).
-- `priority:high` ou `priority:low` escolhe quais declarações cabem em um plano de prompt. Veja [Prioridade](conditional-prompts.md#priority) e [Limites e custo](conditional-prompts.md#limits-and-cost).
+Os blocos condicionais (`{{#if ...}}`) mantêm ou removem texto com base em macros, variáveis ou uma pergunta para o modelo de decisão, como `{{#if character == "Maukie" || "Pantalone"}}` ou `{{#if decision:"The latest message moves the scene to a new place"}}`. Veja em [Prompts condicionais](conditional-prompts.md) os operadores, exemplos de chat em grupo e todas as opções de decisão.
 
 ## Erros comuns
 
 - Não escreva variáveis dentro de um bloco `{{random::...}}`. Um `{{setvar}}` dentro de uma opção do sorteio roda para todas as opções antes da escolha, e não só para a opção sorteada.
 - Não use uma variável local como se fosse global. Ela só persiste dentro do chat em que foi definida.
 - Uma seção do prompt ou entrada de lorebook que execute `{{setvar}}` sobrescreve uma variável do chat com o mesmo nome, porque as duas usam um único armazenamento por chat. Use nomes diferentes se quiser manter as duas.
-- `{{prompt}}` não é uma macro. Se a mensagem inteira for `{{prompt}}`, Marinara abre o visualizador **Peek Prompt** em vez de enviá-la. Veja [Peek Prompt](../chats/peek-prompt.md).
+- `{{prompt}}` não é uma macro. Se a mensagem inteira for `{{prompt}}`, Marinara abre o visualizador **Peek prompt** em vez de enviá-la. Veja [Peek Prompt](../chats/peek-prompt.md).
 - As Custom Tools não usam texto de `{{macro}}`. Não cole `{{roll:1d20}}` em um campo de ferramenta esperando que a macro seja resolvida.
 - O modelo de prompt de **Impersonate** aceita só alguns marcadores, não a lista completa de macros. Os nomes também são diferentes, então uma macro que funciona em um card pode não funcionar ali.
 - Saídas de macro grandes ou com muitos níveis de aninhamento são cortadas em silêncio. Não aparece nenhum erro, então mantenha as expansões em um tamanho razoável.
+
+<a id="reference-another-card-by-its-id"></a>
+
+## Cite outro card pelo ID
+
+Para referenciar outro personagem, copie o ID do card e coloque-o diretamente entre chaves duplas, como `{{V1StGXR8_Z5jdHi6B-myT}}`. Não inclua os caracteres literais `<` ou `>`. Marinara substitui a macro pelo nome do personagem. Em chats de Roleplay que usam um preset de prompt, também acrescenta o card referenciado ao prompt de sistema, no marcador **Cards por macro de ID** do preset quando houver um. Nos outros chats, a macro só é substituída pelo nome. Isso funciona em mensagens do chat, campos de prompt e **Notas do autor** e, em chats de Roleplay com preset, também em entradas de lorebook ativadas.
+
+Acrescente um ponto e uma palavra depois do ID para escolher o que a macro insere:
+
+| Macro | Vira | Card adicionado |
+| --- | --- | --- |
+| `{{V1StGXR8_Z5jdHi6B-myT}}` | O nome | Descrição, Personalidade, História do personagem, Aparência, Cenário e Exemplo de diálogo |
+| `{{V1StGXR8_Z5jdHi6B-myT.name}}` | O nome | Nenhum |
+| `{{V1StGXR8_Z5jdHi6B-myT.appearance}}` | O texto daquele campo | Nenhum |
+| `{{V1StGXR8_Z5jdHi6B-myT.all}}` | O nome | Todos os campos acima, além de Prompt de sistema, Instruções pós-histórico, Prompt de profundidade, Sobre mim, Comportamento no Convo, Criador, Versão, Tags, atributos de RPG e padrões dos trackers |
+
+As palavras de campo são `description`, `personality`, `backstory`, `appearance`, `scenario`, `publicFace` e `example` (ou `example_dialogue`). Maiúsculas e minúsculas não fazem diferença. As macros dentro do campo são resolvidas com os dados daquele card, então `{{char}}` no campo vira o nome do personagem citado. Uma palavra que Marinara não conhece, como `{{V1StGXR8_Z5jdHi6B-myT.secrets}}`, fica exatamente como você digitou.
+
+As saudações iniciais do card referenciado não são adicionadas. Os lorebooks ativados vinculados a esse card são adicionados junto com ele e mantêm suas regras normais de palavras-chave, ativação constante, filtros, probabilidade e orçamento de tokens. Um prompt acrescenta no máximo oito cards de personagens referenciados; os IDs seguintes ainda viram nomes.
+
+Se o personagem já está no chat, a macro ainda vira o nome dele. Em um chat com um personagem e em um grupo Mesclado, o card dele já está no prompt, então não é adicionado uma segunda vez. Em um grupo Individual, o turno de cada personagem tem apenas o próprio card. Uma referência a um membro adiciona o card dele aos turnos dos outros membros que a leem, e o turno do próprio membro não recebe uma segunda cópia. O ID de um membro em uma resposta personificada só vira o nome.
+
+Em um grupo Individual, uma referência acrescenta o card apenas aos turnos que leem essa referência. Isso vale igualmente para um membro, um personagem fora do chat e uma persona:
+
+| Onde está a referência | Turnos que recebem o card |
+| --- | --- |
+| As seções do preset, as **Notas do autor** ou uma entrada de lorebook para todos os personagens | Todos os turnos |
+| O card de personagem do próprio membro | O turno desse membro |
+| Uma entrada de lorebook limitada a determinados personagens ou tags de personagens | Os turnos desses personagens |
+| Uma mensagem do chat | Os turnos dos personagens que veem a mensagem |
+
+Um personagem não vê uma mensagem oculta para ele nem uma mensagem anterior ao início do intervalo de conhecimento dele. Um turno recebe só uma cópia de um card, mesmo que leia várias referências a esse card.
+
+Para referenciar uma persona diferente da ativa, acrescente `persona-` antes do ID copiado, como `{{persona-P1StGXR8_Z5jdHi6B-myT}}`. Marinara substitui a macro pelo nome da persona e acrescenta Descrição, Personalidade, História do personagem, Aparência e Cenário desse card ao mesmo contexto de Cards por macro de ID. As mesmas palavras funcionam após o ID de uma persona: `.name` e uma palavra de campo não acrescentam card, e `.all` também acrescenta Exemplo de diálogo, Criador, Versão e Sobre mim. Dentro do campo de uma persona, `{{user}}` vira o nome dessa persona. Os lorebooks ativados vinculados a essa persona mantêm suas regras normais de ativação.
 
 ## Guias relacionados
 

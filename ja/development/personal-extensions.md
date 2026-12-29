@@ -2,6 +2,8 @@
 
 Personal Extensions(個人用拡張機能)は、デフォルトで無効になっており、ハッシュによる承認を受けたコードだけが、隔離された2つの実行環境で動きます。デフォルトで使える拡張機能は、Professor Mariが作成した下書きだけです。それ以外の入手元はすべてExternal Extensions(外部拡張機能)にあたり、運用者が開く独立した2つのゲートが必要になります。
 
+このページには、メンテナー向けの不変条件、ルート、検証をまとめています。ユーザー向けの流れは[個人用拡張機能](../extending/personal-extensions.md)に、作者向けのAPI、マニフェスト、制限は[個人用拡張機能を書く](../extending/writing-personal-extensions.md)にあります。
+
 ## セキュリティ不変条件
 
 次の性質は常に成り立たせてください。
@@ -27,7 +29,7 @@ Personal Extensions(個人用拡張機能)は、デフォルトで無効にな�
 
 ## 保存とポリシー
 
-`installed_extensions`のファイルテーブルには、メタデータ、実行対象のコード、`contentHash`、`approvedHash`、入手元、および過去10件までの実行対象コードのリビジョンを保存します。拡張機能ごとの非公開設定には、`extension-storage:`を接頭辞に持つ`app_settings`のキーを使います。Danger Zoneのオプトインは`external-extensions-enabled`です。
+`installed_extensions`のファイルテーブルには、メタデータ、実行対象のコード、`contentHash`、`approvedHash`、入手元、および設定した上限(0〜10、デフォルトは10、`PERSONAL_EXTENSION_MAX_REVISIONS`)までの過去の実行対象コードのリビジョンを保存します。拡張機能ごとの非公開設定には、`extension-storage:`を接頭辞に持つ`app_settings`のキーを使います。Danger Zoneのオプトインは`external-extensions-enabled`です。
 
 起動時には`preparePersonalExtensionTrust`が動きます。ハッシュを持たないレガシーな行は残しますが、無効かつ未承認にします。保存されたハッシュが実行対象の項目と一致しなくなった行も、無効にしたうえでフィンガープリントを取り直します。
 
@@ -39,11 +41,14 @@ Personal Extensions(個人用拡張機能)は、デフォルトで無効にな�
 
 - `GET /policy`は、両方のゲートの状態とサーバーサンドボックスが使えるかどうかを返します。
 - `PATCH /policy/external`は、Danger Zoneのオプトインを変更します。`.env`側のゲートが開いていない場合、`true`への変更は拒否します。
+- `GET /revision-history`と`PATCH /revision-history`は、リビジョンの上限を読み取り、変更します。上限を下げると古いリビジョンが削除されます。リクエストで削除を確認するまで、`409 confirmation_required`が返ります。
 - `GET /`は、Professor Mariの下書きを一覧します。外部の下書きが含まれるのは、両方のゲートが開いているときだけです。
 - `POST /`は、External Extensionをインポートします。両方のゲートが開いていなければ拒否します。
 - `PATCH /:id`は、下書きの編集または無効化を行います。
 - `POST /:id/approve`は、現在のハッシュと完全に一致する内容を承認し、外部側のゲートを適用します。対応するOSサンドボックスがない場合、Serverの承認は拒否します。
 - `POST /:id/rollback`は、無効状態の過去のリビジョンへ戻します。
+- `GET`、`PATCH`、`DELETE /:id/storage`は、拡張機能の専用ストレージへのアクセスを仲介します。
+- `POST /:id/context`は、指定したアクティブなチャットについて、権限の範囲内のキャラクターとペルソナの項目を返します。
 - `DELETE /:id`は、拡張機能と非公開設定を削除します。
 
 承認済みのBrowserランタイムのメタデータは`GET /runtime/client`から読み取ります。サンドボックス化されたコードは`GET /:id/sandbox.html?hash=...`が配信します。ページ全体で動くコードとCSSは、`GET /:id/page-runtime.js?hash=...`と`GET /:id/page-style.css?hash=...`が配信します。いずれのエンドポイントでも、ハッシュが完全に一致し、有効かつ承認済みで、ポリシー上も許可されている必要があります。ページ用のエンドポイントではさらに、入手元が外部であることと`full_page_access`が必要です。
@@ -82,7 +87,7 @@ Browser Extension APIのバージョン5では、`marinara.context.get()`と`mar
 
 `characterId`は単一キャラクターのチャット向けの補助であり、グループチャットでは`null`のままです。アクティブな参加者はすべて`characterIds`に入ります。`personaId`が得られるのは`read_active_persona`があるときだけです。アクティブなチャットがない場合、`chatId`、`characterId`、`personaId`、`persona`は`null`になり、`characterIds`と`characters`は空になります。これらの識別子は、拡張機能ごとの非公開ストレージのキーとして安全に使えます。
 
-`read_active_characters`があると、`characters`にはアクティブなカードの`id`、`name`、`description`、`personality`、`scenario`、`firstMessage`、`exampleDialogue`、`creator`、`characterVersion`、`tags`、`backstory`、`appearance`、`aboutMe`、`conversationDisplayName`だけが入ります。`read_active_persona`があると、`persona`には`id`、`name`、`description`、`personality`、`scenario`、`backstory`、`appearance`、`tags`、`aboutMe`、`conversationDisplayName`だけが入ります。サーバーはどちらもアクティブなチャットから導き、項目ごとと全体の両方に上限をかけます。クライアントから渡されたレコードIDを、参照範囲の根拠として受け入れることはありません。
+`read_active_characters`と`read_active_persona`は、作者向けガイドの[アクティブなチャットのコンテキストを使う](../extending/writing-personal-extensions.md#use-active-chat-context)にある許可済みの項目を追加します。その一覧と`personal-extension-context.ts`の許可リストは、同じ内容に保ってください。サーバーはどちらもアクティブなチャットから導き、項目ごとと全体の両方に上限をかけます。クライアントから渡されたレコードIDを、参照範囲の根拠として受け入れることはありません。
 
 要求する機能は拡張機能のペイロードで宣言し、リビジョンごとに保存し、Settingsと承認ウィンドウに表示し、実行対象のハッシュにも含めます。ホストはまずIDだけのスナップショットを送り、そのあとで承認済みの拡張機能ごとの仲介役を通して内容を補います。Workerは独自に、宣言されていないレコードを捨て、IDが`characterIds`にないキャラクターのレコードを拒否し、ペイロードにあらためて上限をかけ、結果を凍結します。
 
@@ -95,16 +100,7 @@ Browser Extension APIのバージョン5では、`marinara.context.get()`と`mar
 - `panel`: Marinaraの信頼されたExtensionsサイドパネルを開く項目です
 - `command`: 同じ拡張機能のリビジョンにある既存の`button`、`menu-item`、`panel`を起動する、Command Centerの項目です。
 
-コマンドは`targetContributionId`を持ち、`onActivate`や`onEvent`のコールバックはありません。ホストは拡張ID、コンテンツハッシュ、コントリビューションIDで対象を解決します。対象が見つからない場合や、別のリビジョンの対象である場合はフェイルクローズします。たとえば次のように書きます。
-
-```js
-marinara.ui.registerContribution({
-  id: "open-weather",
-  kind: "command",
-  label: "Open weather controls",
-  targetContributionId: "weather-panel",
-});
-```
+コマンドは`targetContributionId`を持ち、`onActivate`や`onEvent`のコールバックはありません。ホストは拡張ID、コンテンツハッシュ、コントリビューションIDで対象を解決します。対象が見つからない場合や、別のリビジョンの対象である場合はフェイルクローズします。作者向けの例は[個人用拡張機能を書く](../extending/writing-personal-extensions.md#add-a-marinara-rendered-panel)にあります。
 
 サイドパネルのボタンは`position: "header"`、`"before-content"`、`"after-content"`を受け付けます。上部バーのボタンでは`position`を省略します。アイコンはMarinaraのLucideアイコンカタログの、長さなどを制限したケバブケース名です。未対応の名前はパズルアイコンにフォールバックします。
 

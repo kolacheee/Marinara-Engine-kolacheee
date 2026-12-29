@@ -38,6 +38,8 @@ Die Auswahlmöglichkeiten unter **Nach Quelle filtern** – **Alle Quellen**, **
 
 In der Auswahl des Chats nutzt du ein Bild für diesen Chat, indem du darauf tippst oder klickst; dafür gibt es keine eigene Schaltfläche.
 
+<a id="import-a-background"></a>
+
 ### Einen Hintergrund importieren
 
 1. Suche im Fenster **Background Library** neben dem Suchfeld **Import Backgrounds** (Hintergründe importieren).
@@ -55,7 +57,11 @@ Jede Datei muss JPG, PNG, GIF, WebP oder AVIF sein und darf bis zu 20 MB groß s
 - Die Ordner-Chips **All folders** (alle Ordner), **Favorites** (Favoriten) und **Unfiled** (ohne Ordner) sowie je ein Chip pro Ordner filtern nach Ordner.
 - Unter den Tags hebt **All** alle Tag-Filter auf. Klapp **Tags** auf und wähle ein oder mehrere Tags (Schlagwörter). Ein Bild passt, wenn es eines der gewählten Tags hat.
 
+- **Versionen** (die Schaltfläche mit den Ebenen) erscheint, sobald die Bibliothek Wetter- oder Tageszeitversionen eines Bildes enthält. Ist es aus, stehen diese Versionen unter ihrem einfachen Bild. Ist es an, ist jede ein eigenes Bild im Raster mit eigenem Menü **⋯**. Siehe [Von Illustrator erstellte Hintergründe](../media/scene-backgrounds.md).
+
 Klick auf den Stern an einem Bild, um es deinen Favoriten hinzuzufügen. Am Standard-Hintergrund ändert das nichts.
+
+<a id="find-pictures-by-what-they-show"></a>
 
 ### Bilder anhand ihres Inhalts finden
 
@@ -92,6 +98,8 @@ Umbenennen lassen sich nur Bilder mit der Beschriftung **My upload**.
 1. Klick auf dem Bild auf den Stift (**Rename background**, Hintergrund umbenennen).
 2. Gib den neuen Namen ein. Die Dateiendung brauchst du nicht.
 3. Klick auf **Save** (Speichern).
+
+<a id="tag-a-background"></a>
 
 ### Einen Hintergrund taggen
 
@@ -142,7 +150,7 @@ Bei 0 zeigt er **Off**, und die Hintergründe bleiben scharf. Der Standard ist 0
 
 | Einstellung | Gespeichert |
 | --- | --- |
-| Der Hintergrund eines Chats | Mit diesem Chat auf dem Server. Er begleitet den Chat auf jedes Gerät. |
+| Der Hintergrund eines Chats | Mit diesem Chat auf dem Server. Du siehst ihn auf jedem Gerät, auf dem du den Chat öffnest. |
 | Ordner und ihre Zuordnungen | Auf dem Server, zusammen mit der Bibliothek. |
 | Der Standard-Hintergrund für Roleplay und **Hintergrundunschärfe** | Pro Gerät. Sie werden nicht zwischen Browsern oder Geräten synchronisiert. |
 

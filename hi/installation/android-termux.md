@@ -1,18 +1,24 @@
 # Android (Termux) इंस्टॉलेशन गाइड
 
-Marinara Engine को Android फ़ोन या टैबलेट पर चलाएँ। Marinara, Termux के अंदर चलता है। Termux एक मुफ़्त ऐप है जो आपके फ़ोन में एक छोटा Linux सिस्टम जोड़ देता है। इसे Marinara के Android ऐप से (सबसे आसान) या Termux में हाथ से सेट कर सकते हैं।
+> **Note:** नया इंस्टॉल करना हो, तो [Android ऐप](android-app.md) इस्तेमाल करें। वह Marinara को फ़ोन पर अपने दम पर, Termux के बिना चलाता है। अपनी चैट और कैरेक्टर उसमें ले जाने के लिए [Termux से अपना डेटा लाना](android-app.md#move-your-data-over-from-termux) देखें। आगे आने वाला कोई रिलीज़ यह तरीका हटा देगा; [मौजूदा इंस्टॉल को ऐप में ले जाना](../UPGRADING.md#move-an-existing-install-into-an-app) देखें।
+
+Marinara Engine को Android फ़ोन या टैबलेट पर Termux के अंदर चलाएँ। Termux एक मुफ़्त ऐप है जो आपके फ़ोन में एक छोटा Linux सिस्टम जोड़ देता है। इसे Termux APK से, यानी एक ऐसे ऐप से जो ज़्यादातर स्टेप खुद कर देता है, या Termux में हाथ से सेट कर सकते हैं।
+
+नीचे "ऐप" और "APK" का मतलब Termux APK है, यानी `marinara-engine-android.apk`। Android ऐप एक अलग फ़ाइल है: `marinara-engine-android-app.apk`।
 
 ## Termux और F-Droid के बारे में
 
-Marinara एक Linux सर्वर है, कोई नेटिव Android ऐप नहीं, इसलिए उसे चलने के लिए Termux चाहिए। F-Droid एक मुफ़्त और ओपन-सोर्स ऐप स्टोर है। Android ऐप का सेटअप Termux का स्थिर F-Droid बिल्ड डाउनलोड करता है। Termux का एक प्रयोगात्मक Google Play बिल्ड भी है। वह पहले से इंस्टॉल हो तो Marinara उसे स्वीकार कर लेता है, लेकिन यह गाइड F-Droid ही सुझाती है।
+इस तरह इंस्टॉल करने पर Marinara एक Linux सर्वर होता है, इसलिए उसे चलने के लिए Termux चाहिए। F-Droid एक मुफ़्त और ओपन-सोर्स ऐप स्टोर है। Termux APK, Termux का स्थिर F-Droid बिल्ड डाउनलोड करता है। Termux का एक प्रयोगात्मक Google Play बिल्ड भी है। वह पहले से इंस्टॉल हो तो Marinara उसे स्वीकार कर लेता है, लेकिन यह गाइड F-Droid ही सुझाती है।
 
 Termux को [Termux on F-Droid](https://f-droid.org/en/packages/com.termux/) से इंस्टॉल करें। Termux या उसके प्लगइन ऐप अलग-अलग सोर्स से न मिलाएँ, क्योंकि उनके सिग्नेचर मेल खाने चाहिए। [Termux के आधिकारिक इंस्टॉलेशन नोट](https://github.com/termux/termux-app#installation) देखें।
 
-## Android ऐप से इंस्टॉल करना
+<a id="install-with-the-android-app"></a>
 
-Marinara Engine का Android ऐप Termux सेट करता है, फिर लोकल सर्वर चालू होने पर Marinara खोल देता है। इस दौरान Android आपसे कुछ सिस्टम प्रॉम्प्ट मंज़ूर करने को कहता है।
+## Termux APK से इंस्टॉल करना
 
-1. [नया Android APK डाउनलोड करें](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk) पर टैप करें। APK यानी Android ऐप की इंस्टॉल फ़ाइल।
+Termux APK, Termux को सेट करता है, फिर लोकल सर्वर चालू होने पर Marinara खोल देता है। इस दौरान Android आपसे कुछ सिस्टम प्रॉम्प्ट मंज़ूर करने को कहता है।
+
+1. [सबसे नया Termux APK डाउनलोड करें](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk) पर टैप करें। APK यानी Android ऐप की इंस्टॉल फ़ाइल।
 2. APK इंस्टॉल करें, फिर ऐप खोलें।
 3. **Install / Start Marinara** पर टैप करें।
 4. अगर Termux इंस्टॉल नहीं है, तो Android के इंस्टॉल प्रॉम्प्ट मंज़ूर करें, जिनमें इस ऐप को ऐप इंस्टॉल करने की अनुमति देना भी शामिल है, ताकि यह Termux को F-Droid से इंस्टॉल कर सके।
@@ -87,7 +93,7 @@ Android ऐप (APK) हमेशा अपनी रिलीज़ पर ल�
 
 ## Marinara को दूसरे डिवाइस से खोलना
 
-लॉन्चर आपके Wi-Fi के दूसरे डिवाइस को Marinara तक पहुँचने देता है, लेकिन जब तक आप लॉगिन सेट नहीं करते, उन्हें ब्लॉक रखता है। [अक्सर पूछे जाने वाले सवाल](../FAQ.md#how-do-i-access-marinara-engine-from-my-phone-or-another-device) और [रिमोट एक्सेस](../REMOTE_ACCESS.md) देखें।
+लॉन्चर आपके Wi-Fi के दूसरे डिवाइस को Marinara तक पहुँचने देता है, लेकिन जब तक आप लॉगिन सेट नहीं करते, उन्हें ब्लॉक रखता है। यह दूसरे डिवाइस के लिए पता `LAN access:` के बाद दिखाता है। स्टेप जानने के लिए [फ़ोन या टैबलेट से एक्सेस करना](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet) देखें।
 
 अगर अपडेट के बाद कोई दूसरा डिवाइस साइन इन नहीं कर पाता, तो [अपडेट के बाद लॉक आउट हो जाना](../REMOTE_ACCESS.md#locked-out-after-updating) देखें। Termux में यह कमांड ऐप का लॉगिन हटा देती है और हर ब्राउज़र को साइन आउट कर देती है:
 
@@ -98,6 +104,7 @@ cd "$HOME/Marinara-Engine" && node scripts/reset-login.mjs
 ## मिलती-जुलती गाइड
 
 - [Marinara Engine इंस्टॉलेशन](../INSTALLATION.md)
+- [Android ऐप इंस्टॉलेशन गाइड](android-app.md)
 - [iOS / iPadOS PWA गाइड](ios-pwa.md)
 - [Marinara Engine को अपडेट करना](../UPGRADING.md)
 - [अक्सर पूछे जाने वाले सवाल](../FAQ.md)

@@ -4,6 +4,8 @@
 
 **Token 契约版本 1**（`:root` 上的 `--mari-tokens-version: 1`）。本指南里的名称会在不同版本之间保持可用。如果必须改名，就会提高版本号，并在末尾的[变更](#changes) 里列出。其余内容（其他 `--ov-*`、`--mari-*` 和 `--marinara-*` 变量、Tailwind 类、元素结构）都属于内部实现，可能在任何更新中改变。
 
+<a id="your-first-theme-step-by-step"></a>
+
 ## 一步步制作第一个主题
 
 主题是一小组用 CSS 写的设置；网页用这种语言设置颜色和字体。不懂 CSS 也能开始。每行的形式是 `--name: value;`：一个 **Token**（以 `--` 开头的具名设置）、一个冒号、设置值和一个分号。
@@ -53,6 +55,8 @@
 
 图片和字体必须包含在主题里。主题无法从其他网站加载任何内容，因此 CSS 里的图片外链或 Google Font 链接都不会生效。
 
+<a id="ask-professor-mari-to-make-the-art"></a>
+
 ### 让 Professor Mari 制作图片
 
 如果已经在 **Connections**(连接) 里设置了图像模型（Codex、NovelAI、ComfyUI、OpenAI 图像模型等），Professor Mari 就能为主题制作图片并放进去。直接用日常语言告诉她，例如“给我的 Harbor 主题做一张夜空背景图”或“给首页卡片加个黄铜边框”。
@@ -94,6 +98,8 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 - 过渡开始前最多等待一秒（`transition-delay`，或 `transition` 里的第二个时间值）。如果主题延迟更久才改变外观，就会被拒绝，避免检查完屏幕很久以后才出现内容。动画可以使用任意延迟。
 
 恢复外观的办法始终可用：URL 里的 `?safe`、**连按三次 Escape**，或 Ctrl+K > “自定义主题” 都能关闭主题。新主题会询问“要保留此主题吗？”，30 秒后恢复原样。
+
+<a id="colour-tokens"></a>
 
 ## 颜色 Token
 
@@ -230,6 +236,8 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 
 主题有环境叠加层时，应用还会在 `<html>` 上提供 `--mari-center-x`：聊天面板的水平中心位置，让遮罩无论侧边栏是否打开，都能保持阅读列不受遮挡。`--mari-gutter-mask` 就使用这个值。
 
+<a id="pictures"></a>
+
 ## 图片
 
 主题把图片放在主题文件的 `images` 里，CSS 通过名称引用：
@@ -249,6 +257,8 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 - `theme:` 名称也能按名称找到主题的 `backgrounds`，所以随主题提供给聊天背景图库的图片，也能用于 CSS，无论用户是否将其添加到图库。
 - 应用主题时，每张图片都会变成一个简短的同源 `blob:` URL：不会下载任何内容，同一张图片在多处使用也只解码一次。
 - GIF、APNG、动态 WebP 和带 `<animate>` 的 SVG 都算动态图片。导入预览会说明这一点，开启 Reduce motion(减少动态效果) 后，它们会显示为第一帧。
+
+<a id="backdrops"></a>
 
 ## 背景图
 
@@ -304,6 +314,8 @@ img[data-mari-part="backdrop"][data-default-background] {
   opacity: 0 !important;
 }
 ```
+
+<a id="weather"></a>
 
 ## 天气
 
@@ -466,8 +478,8 @@ Petal OS(像素天气和自带花瓣)、NEON//GRID(青色雨丝) 和 Lantern Pat
 只有当前主题需要时才会出现这些部件，默认页面不会多出额外部件。
 
 - **焦点边框。**`--mari-focus-frame` 接受完整的 `border-image` 值，例如 `url("theme:frame.png") 24 fill / 24px / 6px stretch`，并在读者当前关注的内容上绘制边框：最新回复、Ctrl+K、打开的对话框和首页的最近聊天。在其他元素（消息模板里）上添加 `data-mari-focus-surface`，也能加上边框。自 v1.5 起，边框只能通过 `--mari-focus-frame-outset` 向表面外延伸（最多 2rem）；值中包含 `fill` 时完全不外扩，避免盖住聊天；写在 `--mari-focus-frame` 内部的外扩值会被忽略。边框是 `border-image`：CSS 后面针对同一元素的 `border` 简写会重置它，因此那里应分别设置 `border-color`、`border-width` 和 `border-style`。
-- **窗口标题。**设置 `--mari-window-title`(任意值，例如 `on`) 会在每条消息、首页组件和消息框顶部添加标题行：`[data-mari-part="window-title"]`，带有 `data-window`(`message`、`home-widget`、`composer`，自 v1.5 起还包括 `narration`、`omnibar`、`window` 和 `dialog`)，内部有 `window-title-text`(说话者、组件标题或“Message”) 和空的 `window-buttons`，可用来放 `_ [] X` 装饰。
-- **聊天行预览。**设置 `--mari-chat-row-preview`(任意值，例如 `on`) 会在聊天列表中每个聊天名称下方显示最新一句：`[data-mari-part="chat-row-preview"]`，带有 `data-role`(`user`、`assistant`、`narrator` 等)，以 `[data-mari-part="chat-row-preview-who"]` 开头（自己的消息显示“You:”，群聊里显示说话者名字）。它会让位给该行的实时状态（“typing…”、“Unsent draft”），所以一行不会同时显示两者。未设置此 Token 时，不会获取或绘制预览文字。
+- **窗口标题。** 设置 `--mari-window-title`(任意值，例如 `on`) 会在每条消息、首页组件和消息框顶部添加标题行：`[data-mari-part="window-title"]`，带有 `data-window`(`message`、`home-widget`、`composer`，自 v1.5 起还包括 `narration`、`omnibar`、`window` 和 `dialog`)，内部有 `window-title-text`(说话者、组件标题或“Message”) 和空的 `window-buttons`，可用来放 `_ [] X` 装饰。
+- **聊天行预览。** 设置 `--mari-chat-row-preview`(任意值，例如 `on`) 会在聊天列表中每个聊天名称下方显示最新一句：`[data-mari-part="chat-row-preview"]`，带有 `data-role`(`user`、`assistant`、`narrator` 等)，以 `[data-mari-part="chat-row-preview-who"]` 开头（自己的消息显示“You:”，群聊里显示说话者名字）。它会让位给该行的实时状态（“typing…”、“Unsent draft”），所以一行不会同时显示两者。未设置此 Token 时，不会获取或绘制预览文字。
 - **卡片后方的环境层。**`--mari-ambient-placement: behind-cards` 把环境层移到消息、首页组件和面板下方（仍在背景图上方），而非聊天上方。`--mari-ambient-mask`(完整的 `mask` 值) 控制显示区域，`--mari-ambient-mask: var(--mari-gutter-mask)` 让窗口中间保持无遮挡，让雨落在两侧留白处，不盖住文字。`--mari-gutter-clear` 设置无遮挡区域的半宽（26rem）。
 
 ### 消息数据
@@ -528,6 +540,8 @@ Chat settings > Theme(聊天设置 → 主题) 可以为单个聊天设置主题
 
 每台设备根据自己的时钟决定配色方案（不参与同步），所以不同地点的手机和电脑都能显示对应的外观。主题文件也可以建议使用自动切换：`"settings": { "colorScheme": "time", "dayStart": "07:00", "nightStart": "19:00" }`(或 `"system"`)。导入预览会像其他设置一样提供这项选择。
 
+<a id="theme-files"></a>
+
 ## 主题文件
 
 导出会将一个主题写入一个 JSON 文件：
@@ -565,6 +579,8 @@ Chat settings > Theme(聊天设置 → 主题) 可以为单个聊天设置主题
 
 只有 `kind`、`name` 和 `css` 必填。`templates` 见“消息模板”。`settings` 的键包括：`colorScheme`(`dark`、`light`、`time` 或 `system`)、`dayStart`、`nightStart`、`visualStyle`、`accent`、`accentLight`、`background`、`backgroundLight`、`fontFamily`、`accentPulse`、`fontSize`(Display Size(显示大小)，单位 px：12、14、16、17、19、22、26、30 或 34) 和 `reduceMotion`(true 或 false)。导入时会先显示预览，默认勾选建议的设置，但 Visual Style(视觉风格)、Accent Pulse、Display Size 和 Reduce motion 需要用户自己勾选；用户还可以决定是否将背景添加到图库。小于 4 KiB 的图片保持内嵌，以一个“small icons”标签显示。字体随主题加载（以 `@font-face` 规则形式），也随主题移除。导入与已安装主题同名的主题时，会提供更新选项；更新不会把同一背景重复添加到图库。CSS 文本上限为 256 KiB；图片、缩略图、字体和背景共用 6 MiB。如果某张图片超出限制，只会略过该图片并标出大小，其余主题内容仍可安装。普通 `.css` 文件、`{ "name", "css" }` 和旧的 `marinara.theme-folder` 导出文件仍可导入。
 
+<a id="keeping-a-theme-fast"></a>
+
 ## 让主题保持流畅
 
 手机和平板，尤其是用 Safari 的 iPad，每次点击都容易感受到低效 CSS 带来的迟缓。大多数主题没有问题；下面这些写法在测试中会拖慢主题：
@@ -592,6 +608,8 @@ Settings > Appearance > Accessibility(设置 → 外观 → 无障碍) 会应用
 
 使用上面的状态和仪表 Token，而不是写死绿色和红色，色盲友好开关就也能作用于主题。无论主题怎么改，跳转链接（`.mari-skip-link`）始终可用。主题尝试修改这些内容时，导入预览会告知用户。
 
+<a id="safety"></a>
+
 ## 安全
 
 - 顶栏（包括全屏自动隐藏状态）、聊天侧边栏及其聊天行、资料库侧边栏、Ctrl+K 和消息框可以改样式，但不能隐藏、移动、遮盖、淡化、用滤镜消除或使其无法点击。防护机制会在主题加载后、2.5 秒和 10 秒时、打开聊天时、打开面板时、配色方案改变时、窗口尺寸变化时，以及主题自己的动画开始或结束时，对比启用和关闭主题的测量结果；如果主题破坏了其中一项，就会在该标签页关闭主题。
@@ -607,6 +625,8 @@ Settings > Appearance > Accessibility(设置 → 外观 → 无障碍) 会应用
 - 天气 Token 按允许列表读取：已知 Token 名称、限制在规定范围内的数字、固定列表里的词和普通颜色（不允许 `url()`、渐变或颜色函数以外的函数）。天气图片必须是主题自己的图片（经过 SVG 重建和尺寸限制后，由应用为它们生成的同源地址）；其他地址一律忽略。主题写入的内容不会作为代码执行，闪电闪光保留应用的强度和时机。
 - 消息模板不能使用创建对话框、菜单或公告的角色属性，也不能使用应用自己的 `data-` 属性或 `mari-`/`ov-` 类名。
 - 试用主题（“要保留此主题吗？”）只发生在当前标签页：保留之后才会同步到其他设备。没有回应就会恢复原样；鼠标悬停或焦点移到提示栏上会暂停倒计时。连按三次 Escape 会在该标签页关闭自定义主题；用于关闭 Ctrl+K、菜单或应用对话框的 Escape 不计入。
+
+<a id="changes"></a>
 
 ## 变更
 

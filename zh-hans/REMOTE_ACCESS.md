@@ -1,24 +1,50 @@
 # 远程访问：登录与 IP 允许列表
 
-本指南介绍怎样从另一台设备访问 Marinara Engine，比如手机、笔记本电脑或者 Docker 容器。要在家里 Wi-Fi 下用手机打开它，只需下面五步。后面的内容介绍主要方案——登录，以及 IP 允许列表、HTTPS 和管理员密钥。反向代理、登录代理和“保存被拦截”的 CSRF 提示在文末的[参考](#reference)中。
+本指南介绍怎样从另一台设备访问 Marinara Engine，比如手机、笔记本电脑或者 Docker 容器。要在连着家里 Wi-Fi 的手机上打开它，按下面的步骤做就够了。后面的内容介绍主要方案——登录，以及 IP 允许列表、HTTPS 和管理员密钥。反向代理、登录代理和“保存被拦截”的 CSRF 提示在文末的[参考](#reference)中。
 
 先明确几个贯穿全文的说法：
 
-- `.env` 文件：Marinara Engine 文件夹里的一个纯文本设置文件，和 `package.json` 放在一起。
+- `.env` 文件：服务器读取的纯文本设置文件。位置取决于 Marinara 的安装方式，见 [.env 文件在哪里](#where-the-env-file-lives)。
 - 环回（Loopback）：真正运行服务器的那台机器，地址是 `127.0.0.1` 或 `localhost`。
 - 远程访问：在运行服务器的那台机器以外的任何设备上打开 Marinara。
 
-## 在手机上打开 Marinara（同一 Wi-Fi）
+<a id="open-marinara-on-your-phone-same-wi-fi"></a>
 
-最常见的情况是：Marinara 运行在家里的电脑上，你想在连着同一 Wi-Fi 的手机或平板上使用它。
+<a id="access-from-a-phone-or-tablet"></a>
 
-1. 在电脑上用启动脚本启动 Marinara：`start.bat`、`start.sh`、`start-termux.sh` 或 Windows 安装程序。这些启动方式允许其他设备连接。如果改用 `pnpm start`，先在 `.env` 文件中加上 `HOST=0.0.0.0`。Docker 或 Podman 用户先按[从另一台设备打开 Marinara](installation/containers.md#open-marinara-from-another-device)操作。
-2. 设置登录。在电脑上打开 `http://localhost:7860`，进入 **Settings → Advanced → Access**(设置 → 高级 → 访问)，在 **Remote login**(远程登录) 下设置用户名和密码。（也可以在手机上打开 Marinara：拦截页面可以接受服务器日志里的一次性设置码。）
-3. 找到电脑的局域网 IP 地址。Windows 上运行 `ipconfig`，查看 **IPv4 Address**(IPv4 地址)。macOS 或 Linux 上运行 `hostname -I`。地址形如 `192.168.1.50`。
-4. 手机连接同一 Wi-Fi 后，在浏览器里打开 `http://192.168.1.50:7860`。换成你自己的地址；改过 `PORT` 的话，端口也换成你的。
-5. 用用户名和密码登录。浏览器会保持登录。
+## 从手机或平板访问
 
-不在家，或连着其他网络？使用 Tailscale，见[用 Tailscale 从任何地方连接](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale)。iPhone 用户见 [iOS 和 iPadOS](installation/ios-pwa.md)。页面无法载入时，见[故障排查](TROUBLESHOOTING.md)。
+按以下步骤，即可从同一网络中的手机、平板或另一台电脑打开 Marinara。设备不在同一网络时，改用 [Tailscale](#connect-from-anywhere-with-tailscale)。
+
+开始之前，先让其他设备能够连接服务器：
+
+- **启动脚本**（`start.bat`、`start.sh`、`start-termux.sh`、Windows 安装程序）：无需操作。它们会监听所有网络接口。
+- **桌面应用：** 按[让其他设备连接](installation/desktop-app.md#let-other-devices-connect)操作。
+- **Docker 或 Podman：** 按[从其他设备打开 Marinara](installation/containers.md#open-marinara-from-another-device)操作。
+- **`pnpm start`：** 在 `.env` 中设置 `HOST=0.0.0.0`，然后重启。
+- **Android 应用：** 在应用里运行的 Marinara 只响应这个应用，所以其他设备打不开它。
+
+1. 设置登录（见[选项 1](#option-1-login-recommended)）。在其他设备上，可以用服务器日志里的一次性设置码，在阻止访问的页面上完成设置。
+2. 在运行 Marinara 的电脑上，打开 **Settings → Advanced → Access**(设置 → 高级 → 访问)。**Open on a phone or tablet**(在手机或平板上打开) 下会显示地址及其二维码，例如 `http://192.168.1.50:7860`。如果有多个地址，选择其他设备所用网络对应的地址。
+3. 在其他设备上，用相机扫描二维码，或在浏览器中打开地址。请改为在 Android 应用里[连接到那个 Marinara](installation/android-app.md#connect-to-marinara-on-another-device)。
+4. 用用户名和密码登录。要添加更多设备而不用输入密码，可以使用 **Settings → Advanced → Access** 中的 **Add a device**(添加设备)。
+
+不要在另一台设备上使用 `127.0.0.1` 或 `localhost`。那个地址指的是设备自己。在 iPhone 或 iPad 上，之后可以把 Marinara 添加到主屏幕：见[添加到主屏幕](installation/ios-pwa.md#add-to-home-screen)。
+
+<a id="find-the-address-yourself"></a>
+
+### 自己查找地址
+
+Docker 中的 **Access**(访问) 不会显示地址，因为 Marinara 无法看到电脑本身的地址。如果显示 **Marinara answers only this computer**，先按上文设置 `HOST`。查找地址的方法：
+
+- Windows（命令提示符）：运行 `ipconfig`，查看 **IPv4 Address**(IPv4 地址)。
+- Linux：运行 `hostname -I`。
+- macOS：运行 `ipconfig getifaddr en0`。
+- Termux：启动脚本会在 `LAN access:` 后输出完整地址。
+
+在其他设备上打开 `http://<address>:7860`；如果改过 `PORT`，使用自己的端口。Docker 要使用发布的端口。
+
+如果页面完全无法加载，可能是连不上服务器。检查 `HOST` 设置、`PORT` 值和防火墙。如果返回 403，则说明设备可以连接，但尚未获准访问。重新检查登录或允许列表。更多原因见[手机或其他设备上无法加载应用](TROUBLESHOOTING.md#app-not-loading-on-mobile--another-device)。
 
 <a id="connect-from-anywhere-with-tailscale"></a>
 
@@ -28,7 +54,7 @@
 
 1. 在运行 Marinara 的电脑和你的另一台设备上都安装 Tailscale。从 [tailscale.com/download](https://tailscale.com/download) 下载。
 2. 两台设备都用同一个账号登录 Tailscale。
-3. 用 `start.sh`、`start.bat`、`start-termux.sh` 或 Windows 安装程序启动 Marinara。这几种方式允许其他设备连接。如果改用 `pnpm start`，先在 `.env` 文件里加上 `HOST=0.0.0.0`（见[.env 文件在哪里](#where-the-env-file-lives)）。
+3. 用 `start.sh`、`start.bat`、`start-termux.sh` 或 Windows 安装程序启动 Marinara。这几种方式允许其他设备连接。如果改用 `pnpm start`，先在 `.env` 文件里加上 `HOST=0.0.0.0`（见[.env 文件在哪里](#where-the-env-file-lives)）。桌面应用则按[让其他设备连接](installation/desktop-app.md#let-other-devices-connect)操作。
 4. 找到运行 Marinara 的那台电脑的 Tailscale 地址。在那台电脑上打开 Tailscale 应用，或者运行 `tailscale ip -4`。地址以 `100.` 开头，例如 `100.101.102.103`。
 5. 在另一台设备上开启 Tailscale，然后在浏览器里打开 `http://100.101.102.103:7860`。地址换成你自己的；改过 `PORT` 的话，端口也换成你的。Marinara 会直接打开，不会出现登录页面。
 
@@ -44,7 +70,7 @@
 
 1. 环回地址（`127.0.0.1` 或 `::1`），也就是运行服务器的这台机器本身。同一台机器上的反向代理或隧道转发过来的访客不算在内，见[同一台电脑上的反向代理和隧道](#reverse-proxies-and-tunnels-on-the-same-computer)。
 2. 你 tailnet 里的 Tailscale 设备。Tailscale 是一款私有网络工具，地址落在 `100.64.0.0/10` 段。
-3. 同一台主机上的 Docker 客户端。Marinara 认得常见的 `172.16.0.0/12` 网桥段，以及容器里检测到的具体默认网关，因此 Docker Desktop 和自定义地址池也都能覆盖。
+3. 同一台主机上的 Docker 客户端。Marinara 认得容器自身的网络，以及容器里检测到的具体默认网关，因此 Docker Desktop 和自定义地址池也都能覆盖，但仅在尚未设置登录、`IP_ALLOWLIST` 或 `TRUSTED_AUTH_PROXY` 时才会这样处理。设置 `BYPASS_AUTH_DOCKER=true` 后，它还会信任整个 `172.16.0.0/12` 桥接网段，即使已设置登录也一样；见[访问控制](CONFIGURATION.md#access-control)。
 
 其余一律拦截，包括连着同一个 Wi-Fi 的手机和公网客户端，直到你设置登录为止。被拦截的设备在浏览器里打开 Marinara 会看到一个深色的设置页面，标题写着 **This Marinara Engine install needs a login before remote devices can connect.**，页面上有一个填写服务器日志里一次性设置码的表单，这样你就能在那台设备上设置登录。
 
@@ -54,11 +80,7 @@
 
 ## .env 文件在哪里
 
-所有访问相关的设置都写在项目根目录的 `.env` 文件里，和 `package.json` 同级。还没有这个文件的话，复制一份示例：
-
-```bash
-cp .env.example .env
-```
+`.env` 的位置取决于 Marinara 的安装方式：桌面应用放在数据文件夹中，Docker 放在 `/app/data/.env`，其他安装方式放在项目文件夹中。Marinara 首次启动时会创建一个空文件。位置表和添加一行设置的方法，见[编辑 .env 文件](CONFIGURATION.md#edit-the-env-file)。
 
 用任意文本编辑器打开 `.env`。多数访问设置几秒内就会生效，不用重启，包括 Basic Auth、IP 允许列表、管理员密钥和 CSRF 来源。少数底层设置仍然需要重启，比如 `PORT`、`HOST` 和 HTTPS 证书路径。
 
@@ -68,13 +90,14 @@ cp .env.example .env
 HOST=0.0.0.0
 ```
 
-启动脚本（`start.bat`、`start.sh`）会自动设置 `HOST=0.0.0.0`，直接运行 `pnpm start` 则不会。
+启动脚本（`start.bat`、`start.sh`、`start-termux.sh`）会自动设置 `HOST=0.0.0.0`，直接运行 `pnpm start` 或桌面应用则不会。
 
 不同启动方式下的默认绑定地址：
 
 | 启动方式 | `HOST` 默认值 |
 | --- | --- |
 | `pnpm start`、`start-local.bat` | `127.0.0.1` |
+| 桌面应用 | `127.0.0.1`，除非在它的 `.env` 中设置了 `HOST` |
 | `start.sh`、`start.bat`、Windows 安装程序、`start-termux.sh` | `0.0.0.0` |
 | Docker 镜像 | 容器内为 `0.0.0.0` |
 | `docker-compose.yml` | 只在 `127.0.0.1` 上发布端口 |
@@ -96,9 +119,9 @@ HOST=0.0.0.0
 
 登录就是每台远程设备都要输入的一个用户名和密码。有三种设置方式：
 
-- **在 Settings 里设置。**在已经登录的浏览器里，或者在运行 Marinara 的那台电脑上（打开 `http://localhost:7860`），到 **Settings → Advanced → Access**(设置 → 高级 → 访问)。在 **Remote login** 下设置用户名和密码。还没有登录时，Marinara 拦下的设备，比如 Docker 主机上的浏览器，可以在同一个地方输入服务器日志里的设置码。
-- **用设置码，在任意设备上。**在没有设置登录、且服务器监听范围超出环回地址时，服务器会在日志里打印一个一次性设置码。日志行以 `[login] One-time setup code:` 开头。在运行 Marinara 的终端里找它。在 Docker 里，运行 `docker logs <container> 2>&1 | grep "setup code"`。只要还没有设置登录，日志里的拒绝警告就会重复这个设置码。然后在任意设备上打开 Marinara。拦下该设备的页面有一个表单，填设置码、用户名和密码。设置码形如 `XXXX-XXXX-XXXX-XXXX`，大小写、空格和短横线都不影响。每个设置码只能用一次；重启或重置后会打印一个新的。在 Docker 里，这个页面还会显示怎样在数据文件夹（`/app/data/.env`）里的 `.env` 文件中，或 compose 文件的 `environment:` 列表中设置登录（然后运行 `docker compose up -d`）。主机上没有浏览器的 Docker 和 NAS 安装适合这样用。Marinara 会在屏幕底部以卡片形式，向本机访客和已登录的会话显示一条缺少登录的横幅。
-- **在 `.env` 里设置。**加两行：
+- **在 Settings 里设置。** 在已经登录的浏览器里，或者在运行 Marinara 的那台电脑上（打开 `http://localhost:7860`），到 **Settings → Advanced → Access**(设置 → 高级 → 访问)。在 **Remote login** 下设置用户名和密码。还没有登录时，Marinara 拦下的设备，比如 Docker 主机上的浏览器，可以在同一个地方输入服务器日志里的设置码。
+- **用设置码，在任意设备上。** 在没有设置登录、且服务器监听范围超出环回地址时，服务器会在日志里打印一个一次性设置码。日志行以 `[login] One-time setup code:` 开头。在运行 Marinara 的终端里找它。在 Docker 里，运行 `docker logs <container> 2>&1 | grep "setup code"`。只要还没有设置登录，日志里的拒绝警告就会重复这个设置码。然后在任意设备上打开 Marinara。拦下该设备的页面有一个表单，填设置码、用户名和密码。设置码形如 `XXXX-XXXX-XXXX-XXXX`，大小写、空格和短横线都不影响。每个设置码只能用一次；重启或重置后会打印一个新的。在 Docker 里，这个页面还会显示怎样在数据文件夹（`/app/data/.env`）里的 `.env` 文件中，或 compose 文件的 `environment:` 列表中设置登录（然后运行 `docker compose up -d`）。主机上没有浏览器的 Docker 和 NAS 安装适合这样用。Marinara 会在屏幕底部以卡片形式，向本机访客和已登录的会话显示一条缺少登录的横幅。
+- **在 `.env` 里设置。** 加两行：
 
 ```env
 BASIC_AUTH_USER=alice
@@ -119,11 +142,11 @@ openssl rand -base64 24
 2. 在登录页输入你的用户名和密码。
 3. 应用应该正常加载。浏览器最多会保持登录一年，直到你退出登录。脚本和 API 客户端每次请求都要带上用户名和密码（Basic Auth）。
 
-不输密码也能在另一台设备上登录，用配对码。在已登录的设备上，打开 **Settings → Advanced → Access**，选择 **Add a device**。然后在新设备的登录页输入这个码。每个码只能用一次，有效几分钟。过期的码会收到自己的提示；重新生成一个就行。在 **Signed-in devices** 下，可以看到每台设备的登录方式和首次登录的日期。可以让任何设备退出登录，包括你正在用的这台。也可以修改或移除密码。这时 Marinara 会要求输入当前密码，除非你在运行 Marinara 的那台电脑上操作，或者设置了 `ADMIN_SECRET`。
+不输密码也能在另一台设备上登录，用配对码。在已登录的设备上，打开 **Settings → Advanced → Access**，选择 **Add a device**。然后在新设备的登录页输入这个码。每个码只能用一次，有效几分钟。如果配对码已过期，页面会显示提示。重新生成一个就行。在 **Signed-in devices** 下，可以看到每台设备的登录方式和首次登录的日期。可以让任何设备退出登录，包括你正在用的这台。也可以修改或移除密码。这时 Marinara 会要求输入当前密码，除非你在运行 Marinara 的那台电脑上操作，或者设置了 `ADMIN_SECRET`。
 
 如果忘了密码，在运行 Marinara 的电脑上，到 Marinara 文件夹里运行 `node scripts/reset-login.mjs`。在 Docker 里，运行 `docker exec <container> node scripts/reset-login.mjs`。它会删除应用里设置的登录，并让每个浏览器退出登录。如果服务器监听范围超出环回地址，它随后会打印一个新的设置码。只有这条命令用不了时，才改为从数据文件夹里删除 `.remote-login.json` 和 `.remote-sessions.json`。用默认的 `/app/data` 时，运行 `docker exec <container> rm -f /app/data/.remote-login.json /app/data/.remote-sessions.json`；如果你改过 `DATA_DIR`，就用那个文件夹。你在 `.env` 里设置的登录要在 `.env` 里修改。
 
-**没有浏览器的无头服务器？**这取决于启动 Marinara 的方式（见上方的**不同启动方式下的默认绑定地址**）。用 `start.sh`（或其他设置了 `HOST=0.0.0.0` 的启动脚本）启动时，它会监听所有网络接口，并在日志里打印设置码：从另一台设备打开 `http://<server-address>:7860`，输入这个码。用 `pnpm start` 启动时，它只在环回地址上监听，也不会打印设置码。这时，在自己的电脑上运行 `ssh -L 7860:127.0.0.1:7860 user@server`，然后在那里打开 `http://localhost:7860` 并使用 **Settings**。
+**没有浏览器的无头服务器？** 这取决于启动 Marinara 的方式（见上方的**不同启动方式下的默认绑定地址**）。用 `start.sh`（或其他设置了 `HOST=0.0.0.0` 的启动脚本）启动时，它会监听所有网络接口，并在日志里打印设置码：从另一台设备打开 `http://<server-address>:7860`，输入这个码。用 `pnpm start` 启动时，它只在环回地址上监听，也不会打印设置码。这时，在自己的电脑上运行 `ssh -L 7860:127.0.0.1:7860 user@server`，然后在那里打开 `http://localhost:7860` 并使用 **Settings**。
 
 如果 15 分钟内输错了 10 个不同的密码或设置码，Marinara 会以 **429 Too Many Requests** 拒绝来自该地址的登录，直到这 15 分钟过去。在此之前输对一次密码就会清零计数。主机上的反向代理或隧道转发过来的访客共用一个计数，其中一人登录成功也不会清零。重启服务器同样会清零。之前登录过的浏览器只要输对密码仍然能进，所以别人输错密码不会把你挡在自己常用的设备之外。登录页会告诉你还要等几分钟。如果忘了密码，登录页有 **Forgot the password?** 提示。
 
@@ -138,6 +161,8 @@ openssl rand -base64 24
 - `/api/health` 地址，这样运行状态监控能继续工作。打不开应用的访问者只会收到 `{"status": "ok"}`；版本、系统和模型详情只留给这台电脑、受信任的网络和已登录的浏览器。
 
 重要提醒：Basic Auth 只是把密码编码，并没有加密。任何人只要能监听未加密的连接就能读到它。如果要把 Marinara 暴露到公网，一定要给 Basic Auth 配上 HTTPS(见下文)。
+
+<a id="option-2-ip-allowlist"></a>
 
 ## 方案 2：IP 允许列表
 
@@ -210,6 +235,8 @@ SSL_KEY=/path/to/key.pem
 
 要更换密钥，点击 **Replace admin secret**(更换管理员密钥)。旧密钥会在所有设备上失效。要关闭它，点击 **Remove admin secret**(移除管理员密钥)。Marinara 只保存密钥的指纹，放在数据文件夹里的 `.admin-secret.json` 中。删除这个文件也会移除密钥。
 
+<a id="set-the-admin-secret-in-env"></a>
+
 ### 在 .env 里设置管理员密钥
 
 1. 在 `.env` 里设一个足够强的随机值并保存。几秒内生效，不用重启。
@@ -244,7 +271,7 @@ ADMIN_SECRET=some-long-random-string
 
 较新的版本在访问经由反向代理、隧道、Tailscale Serve 或 Tailscale Funnel 到达时，会要求登录。旧版本会不要密码就放行这些访问。如果你现在看到登录页、设置页或 **403**，原因就在这里。
 
-**升级说明：**如果你用 Tailscale Serve，或者同一台电脑上的其他代理，而且从没设置过密码，那么更新之后你的其他设备就被锁在外面了。同一台电脑上的代理通常是连接一个只在环回地址上监听的服务器，所以服务器不会打印设置码。请改在运行 Marinara 的那台电脑上设置登录。
+**升级说明：** 如果你用 Tailscale Serve，或者同一台电脑上的其他代理，而且从没设置过密码，那么更新之后你的其他设备就被锁在外面了。同一台电脑上的代理通常是连接一个只在环回地址上监听的服务器，所以服务器不会打印设置码。请改在运行 Marinara 的那台电脑上设置登录。
 
 重新进入的方法：
 
@@ -256,13 +283,17 @@ ADMIN_SECRET=some-long-random-string
 
 Marinara 会请求搜索引擎不要索引其页面（`X-Robots-Tag: noindex, nofollow`）。这不能保护你的安装，也不会移除已经被索引的页面。请使用上面的访问控制来保持你的安装私密。
 
+<a id="reference"></a>
+
 ## 参考
 
 下面的细节适用于超出家庭网络的配置：受信任的网络、反向代理或隧道、登录代理，以及保存被拦截（CSRF）的提示。
 
+<a id="private-network-bypass-reference"></a>
+
 ### 私有网络放行（参考）
 
-有几个开关可以为可信的私有网络解除封锁。它们适用于特殊场景。登录是更好的选择。和 IP 允许列表一样，它们要求地址栏中使用 IP 地址、`localhost`、本机名称或 `TRUSTED_HOSTS` 中的名称（见[方案 2](#option-2-ip-allowlist)）。这些开关及其风险见[访问控制](CONFIGURATION.md#access-control)。
+有几个开关可以为可信的私有网络解除这些访问限制。它们适用于特殊场景。登录是更好的选择。和 IP 允许列表一样，它们要求地址栏里是 IP 地址、`localhost`、这台电脑自己的名称或 `TRUSTED_HOSTS` 里的名称（见[方案 2](#option-2-ip-allowlist)）。这些开关及其风险见[访问控制](CONFIGURATION.md#access-control)。
 
 <a id="tailscale-and-docker-bypass"></a>
 
@@ -276,13 +307,15 @@ Docker Desktop、OrbStack 和 rootless Docker 会让每台使用已发布端口�
 
 ### 同一台电脑上的反向代理和隧道
 
-运行 Marinara 的那台机器上的反向代理或隧道，例如 nginx、Caddy、Traefik、HAProxy、Cloudflare Tunnel、Tailscale Serve 或 Funnel、ngrok，是从环回地址连接 Marinara 的。Marinara 会根据代理添加的转发请求头，把这些访客和你区分开：`Forwarded`、`X-Forwarded-For`、`X-Real-IP`、`X-Forwarded-Host`、`X-Forwarded-Proto`、`CF-Connecting-IP`、`True-Client-IP`、Tailscale 的身份请求头，或者 `Via`。之后它会把每个请求当作真正的远程访客对待：
+运行 Marinara 的那台机器上的反向代理或隧道，例如 nginx、Caddy、Traefik、HAProxy、Cloudflare Tunnel、Tailscale Serve 或 Funnel、ngrok，是从环回地址连接 Marinara 的。Marinara 靠代理添加的转发请求头把代理的访客和你区分开：`Forwarded`、`X-Forwarded-For`、`X-Real-IP`、`X-Forwarded-Host`、`X-Forwarded-Proto`、`CF-Connecting-IP`、`True-Client-IP`、Tailscale 的身份请求头，或者 `Via`。之后它会把每个请求当作真正的远程访客对待：
 
 - 登录生效（见[方案 1](#option-1-login-recommended)）。没有登录时，访客看到的是设置页面。在这台电脑上的 **Settings** 里，或者在 `.env` 里设置登录。
 - `IP_ALLOWLIST` 会拦下转发过来的访客，因为代理隐藏了他们的真实地址。
 - 高权限操作需要管理员密钥，只限环回使用的功能仍然不可用。
 
 你自己在这台机器上用 `http://127.0.0.1:7860` 或 `http://localhost:7860` 打开的浏览器，仍然不需要密码。
+
+<a id="add-a-forwarding-header"></a>
 
 #### 添加转发请求头
 
@@ -300,7 +333,7 @@ HAProxy 需要在 `defaults` 或 `backend` 一节加上这一行：
 option forwardfor
 ```
 
-没有转发请求头时，Marinara 只能通过指向另一台电脑的 Host（域名或局域网地址）、位于另一地址的浏览器页面，或 nginx 1.29.7 之前默认使用的 HTTP/1.0，来区分访客和你。其余请求都算作本机访问，跳过登录。nginx 1.29.7 及以后使用 HTTP/1.1，并发送 `Host: 127.0.0.1:7860`，因此调用代理的脚本看起来就像你自己的浏览器。如果代理原样传递访客的 Host，访客就能发送 `Host: localhost`。Marinara 发现代理转发了没有转发请求头的访客时，会在服务器日志里发出警告，**Settings → Advanced → Access** 也会在 **These can open Marinara without a password:**(这些设备无需密码即可打开 Marinara：) 下列出代理的访客。
+没有转发请求头时，Marinara 只能靠这几点把访客和你区分开：指向另一台计算机（域名或局域网地址）的 Host、来自其他地址的浏览器页面，或者 1.29.7 之前的 nginx 默认使用的 HTTP/1.0。其他请求都算作来自这台电脑，会跳过登录。nginx 1.29.7 及更高版本使用 HTTP/1.1，并发送 `Host: 127.0.0.1:7860`，所以调用代理的脚本看起来就像你自己的浏览器。如果代理把访客的 Host 原样传过来，访客就可以发送 `Host: localhost`。当 Marinara 发现代理在没有转发请求头的情况下转来的访客时，服务器日志会发出警告，**Settings → Advanced → Access** 也会在 **These can open Marinara without a password:**(以下对象可以免密码打开 Marinara：) 下列出代理的访客。
 
 转发原始连接的工具，例如 `socat` 或 `ssh -R`，不会添加任何请求头，所以它们的流量看起来就像本地流量。不要用它们来公开 Marinara。
 
@@ -331,10 +364,10 @@ TRUSTED_AUTH_PROXY=192.168.1.5
 
 设置之前：
 
-- **代理必须在每条路径上都要求登录。**这包括 `/api/`、WebSocket 连接和静态文件。代理不经登录就放行的路径，对所有人开放。
-- **Marinara 不能被绕过代理访问到。**把 Marinara 绑定到只有代理能访问的地址，或者用防火墙拦住它的端口。在 Docker 里，把代理和 Marinara 放在同一个 Docker 网络上，给代理一个固定地址，并且不要发布 Marinara 的端口。如果代理运行在 Docker 主机上，只在环回地址上发布端口（`127.0.0.1:7860:7860`）：Docker Desktop 和 OrbStack 会让已发布端口的每个局域网客户端都显示为 Docker 网关地址，也就是和代理相同的地址。如果另一台设备能直接连上 Marinara，它就会跳过代理的登录。
-- **只列出代理自己的地址。**范围必须限定在私有地址空间内；Marinara 会忽略其他范围。它会为每个范围记一条警告，因为范围内的每台设备都会跳过登录。
-- **像对待其他代理一样加上公网名称。**把主机名放进 `TRUSTED_HOSTS`，把来源放进 `CSRF_TRUSTED_ORIGINS`（见[保存为什么被拦截（CSRF）](#why-is-my-save-blocked-csrf)）。
+- **代理必须在每条路径上都要求登录。** 这包括 `/api/`、WebSocket 连接和静态文件。代理不经登录就放行的路径，对所有人开放。
+- **Marinara 不能被绕过代理访问到。** 把 Marinara 绑定到只有代理能访问的地址，或者用防火墙拦住它的端口。在 Docker 里，把代理和 Marinara 放在同一个 Docker 网络上，给代理一个固定地址，并且不要发布 Marinara 的端口。如果代理运行在 Docker 主机上，只在环回地址上发布端口（`127.0.0.1:7860:7860`）：Docker Desktop 和 OrbStack 会让已发布端口的每个局域网客户端都显示为 Docker 网关地址，也就是和代理相同的地址。如果另一台设备能直接连上 Marinara，它就会跳过代理的登录。
+- **只列出代理自己的地址。** 范围必须限定在私有地址空间内；Marinara 会忽略其他范围。它会为每个范围记一条警告，因为范围内的每台设备都会跳过登录。
+- **像对待其他代理一样加上公网名称。** 把主机名放进 `TRUSTED_HOSTS`，把来源放进 `CSRF_TRUSTED_ORIGINS`（见[保存为什么被拦截（CSRF）](#why-is-my-save-blocked-csrf)）。
 
 设置了 `TRUSTED_AUTH_PROXY` 时，Marinara 也会让自动的 Docker 信任失效。不是代理的直连访客需要 Marinara 登录或 IP 允许列表。Marinara 随后也不会再显示“尚无登录”横幅。
 
@@ -398,4 +431,4 @@ TRUSTED_HOSTS=chat.example.com
 
 - [服务器配置参考](CONFIGURATION.md)：`.env` 设置的完整清单和各种边界情况。
 - [Marinara Engine 故障排查](TROUBLESHOOTING.md)：连接报错、移动端访问等问题。
-- [常见问题](FAQ.md)：从另一台设备访问 Marinara 的快速上手说明。
+- [常见问题](FAQ.md)，提供常见问题的简短回答。

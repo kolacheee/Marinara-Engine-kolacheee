@@ -93,6 +93,8 @@ Hast du bereits ein Theme mit demselben Namen, bietet die Vorschau an, es zu akt
 
 Ein Theme kann nicht installiert werden, wenn es Text schreibt, der nach Passwörtern oder Schlüsseln fragt oder sich als Marinara ausgibt. Gib niemals einen Schlüssel oder ein Passwort ein, weil ein Theme danach fragt.
 
+<a id="themes-with-html"></a>
+
 ### Themes mit HTML
 
 Manche Themes fügen jeder Nachricht ein kleines HTML-Feld hinzu, das Nachrichtenvorlage heißt. Marinara entfernt daraus Skripte, Links, Bilder und Formulare, doch HTML von jemand anderem könnte dich trotzdem täuschen. Diese Themes lassen sich nur installieren, solange **Allow themes with HTML (I accept the risk)** eingeschaltet ist. Ist der Schalter aus, wird ein installiertes Theme ohne sein HTML angezeigt.
@@ -137,6 +139,8 @@ Die Einstellungen und die Bibliothek verwenden immer das App-Theme.
 ## Wer Themes ändern kann
 
 Auf dem Rechner, auf dem Marinara läuft, ist kein Secret nötig. Von einem anderen Gerät aus, etwa einem Handy, brauchst du zum Erstellen, Importieren, Klonen, Bearbeiten und Entfernen von Themes das Admin-Secret. Gib es unter **Settings → Advanced → Security** (Einstellungen → Erweitert → Sicherheit) ein. Um ein bereits installiertes Theme auszuwählen, ist kein Secret nötig. Siehe [Das Admin-Secret](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions).
+
+<a id="ready-made-chat-window-styles"></a>
 
 ## Fertige Stile für Chat-Fenster
 
@@ -184,7 +188,7 @@ Der Rest dieser Anleitung ist Referenzmaterial für alle, die Theme-CSS von Hand
 
 Marinara kennt zwei Wege, eigenes CSS einzubringen, und beide können gleichzeitig aktiv sein.
 
-- Ein eigenes Theme färbt die ganze App neu ein. Es darf Marinaras Kernvariablen überschreiben, `!important` verwenden und `position: fixed` nutzen.
+- Ein eigenes Theme verändert das Aussehen der ganzen App. Es darf Marinaras Kernvariablen überschreiben, `!important` verwenden und `position: fixed` nutzen.
 - Card CSS ist in eine Charakterkarte oder Persona-Karte eingebettet und wird pro Chat eingeschaltet. Es wird strenger bereinigt: Es kann keine Kernvariablen überschreiben, `!important` wird entfernt, und aus `position: fixed` wird `position: absolute`. Es gestaltet Chatnachrichten, nicht die ganze App. Siehe die [Anleitung zum Card-CSS-Theming](card-css-theming.md).
 
 ## Grenzen für Größe und Name
@@ -214,21 +218,21 @@ Im Theme-Editor gibt es eine ausklappbare **CSS Variable Reference** (CSS-Variab
 
 Ein Theme kann jede CSS-Variable setzen, die Marinara verwendet, nicht nur diese. Manche Effekte haben eigene Variablen. Zum Beispiel fordert `--marinara-theme-accent-pulse: enabled` die pulsierende Akzent-Animation an.
 
-## Welche Variable welche Fläche einfärbt
+## Welche Variable welchen Teil der App färbt
 
-Manche Variablen färben mehr Flächen ein, als ihr Name in der Tabelle vermuten lässt, und in den Einstellungen werden zwei davon durch eine andere ersetzt. Scheint eine Änderung nichts zu bewirken, schlag die Fläche hier nach.
+Manche Variablen färben mehr, als ihr Name in der Tabelle vermuten lässt, und in den Einstellungen übernehmen zwei davon den Wert einer dritten. Wenn eine Änderung scheinbar nichts bewirkt, schlag den betreffenden Teil der App hier nach.
 
-| Fläche | Eingefärbt durch |
+| Teil der App | Gefärbt von |
 | --- | --- |
 | Die Seitenleiste und ein daneben geöffnetes oder in einem eigenen Fenster schwebendes Panel (Einstellungen, Chats, Charaktere, Personas, Lorebooks, Presets, Verbindungen, Agenten) | `--sidebar` |
 | Editor-Seiten (Charakter-, Persona-, Preset-, Lorebook-, Verbindungs- und Agenten-Editoren) | `--sidebar` im dunklen Modus mit dem visuellen Theme Default, sonst `--background` |
 | Karten, die Kästen in Editoren sowie die Panels und Schaltflächen der Chat-Bedienelemente | `--card` |
 | Menüs: Kontextmenüs, Listen und Auswahlfelder, die Menüs des Nachrichtenfelds und von Professor Mari, Pop-ups, Hinweise und Hilfeblasen | `--mari-menu-bg`. Ist die Variable nicht gesetzt, wird `--mari-window-bg` verwendet, danach `--card` (siehe [Menüs gestalten](#styling-menus)) |
 | Die Antwortschaltflächen eines eingehenden Anrufs und einige andere kleine Schaltflächen, die über etwas anderem liegen | `--popover` |
-| Chat-Einstellungen und die anderen Chat-Fenster | `--mari-window-bg`. Nicht gesetzt fällt es auf die eigene Farbe des Chat-Widget-Stils zurück (die Stile Mari und Dottore legen eine fest), danach auf `--card`. Bei diesen Stilen färbt `--card` allein die Fenster nicht um; setze `--mari-window-bg` (siehe [Chat-Fenster und aufklappbare Abschnitte gestalten](#styling-chat-windows-and-drawers)) |
+| Chat-Einstellungen und die anderen Chat-Fenster | `--mari-window-bg`. Ohne Wert greift es auf die eigene Farbe des Chat-Widget-Stils zurück (die Stile **Prof. Mari** und **Dottore** setzen eine), dann auf `--card`. Mit diesen Stilen färbt `--card` allein die Fenster nicht um; setze `--mari-window-bg` (siehe [Chat-Fenster und aufklappbare Abschnitte gestalten](#styling-chat-windows-and-drawers)) |
 | Die Seite hinter allem | `--background` |
 
-**Innerhalb der Einstellungen** sind `--background` und `--secondary` beide auf `--sidebar` gesetzt. Eine Änderung an `--background` bewirkt dort also nichts. Die Abschnittskarten in den Einstellungen werden mit 55 % dieser Farbe gezeichnet. Ein durchscheinendes `--sidebar` wirkt dadurch zweimal: Bei einer Deckkraft von 0,65 kommen die Karten auf etwa 0,36.
+**In den Einstellungen** sind `--background` und `--secondary` beide auf `--sidebar` gesetzt, deshalb bewirkt eine Änderung von `--background` dort nichts. Die Abschnittskarten der Einstellungen werden mit 55 % der Deckkraft dieser Farbe gezeichnet. Ein durchscheinendes `--sidebar` macht die Karten also noch durchscheinender: Bei einer Deckkraft von 0,65 haben die Karten am Ende etwa 0,36.
 
 **Für ein durchscheinendes („Glas“-)Theme** lass `--background` undurchsichtig und mach die darüberliegenden Flächen durchscheinend. Ein Panel, das über anderen Inhalten schwebt, braucht mehr Deckkraft, um lesbar zu bleiben, als eines daneben. Sind Panels schwer zu lesen, erhöhe zuerst die Deckkraft von `--sidebar`, dann von `--card` und danach die der Farben unter `--mari-window-*`:
 
@@ -239,6 +243,8 @@ Manche Variablen färben mehr Flächen ein, als ihr Name in der Tabelle vermuten
   --card: rgb(24 40 64 / 0.8);
 }
 ```
+
+<a id="styling-chat-windows-and-drawers"></a>
 
 ## Chat-Fenster und aufklappbare Abschnitte gestalten
 
@@ -335,6 +341,8 @@ Setze eine Variable in `:root`, um alle Fenster zu ändern, oder an einem Selekt
 }
 ```
 
+<a id="styling-menus"></a>
+
 ## Menüs gestalten
 
 Kontextmenüs, die Listen und Auswahlfelder, die sich aus einem Feld öffnen, die Menüs im Nachrichtenfeld und bei Professor Mari, Emoji- und andere Pop-ups sowie Hilfeblasen haben alle die Klasse `.mari-menu`. Sie sehen wie die Chat-Fenster aus, sodass ein Theme mit gesetzten `--mari-window-*`-Variablen passende Menüs erhält. Für ein eigenes Aussehen der Menüs setzt du diese Variablen:
@@ -357,18 +365,18 @@ Dieses Beispiel macht jedes Menü durchsichtiger als die Fenster, mit stärkerer
 }
 ```
 
-Ist **Tint menus with the accent color** unter **Einstellungen → Darstellung** an, liegt eine Tönung in der Akzentfarbe über deinem Menühintergrund. Für eine andere Farbe setzt du `--mari-menu-tint` auf `:root`, zum Beispiel `--mari-menu-tint: #7cc8ff;`. Die Variable nimmt eine einzelne Farbe, keinen Verlauf, und hat bei ausgeschaltetem Schalter keine Wirkung. Deine Farbe wird genau wie angegeben verwendet; prüf deshalb, ob der graue Text darauf noch lesbar ist.
+Ist **Tint menus with the accent color** (Menüs mit der Akzentfarbe tönen) unter **Einstellungen → Erscheinungsbild** an, liegt eine durchscheinende Schicht der Akzentfarbe über deinem Menühintergrund. Willst du dafür eine andere Farbe, setze `--mari-menu-tint` in `:root`, zum Beispiel `--mari-menu-tint: #7cc8ff;`. Die Variable nimmt eine einzelne Farbe, keinen Verlauf, und bewirkt nichts, solange der Schalter aus ist. Deine Farbe wird so verwendet, wie du sie schreibst; prüfe also, ob der graue Text darauf noch lesbar ist.
 
 - **Modell für diesen Chat** bleibt undurchsichtig, damit ein unruhiger Chat-Hintergrund nie durch die Modellnamen scheint. Mit eingeschaltetem **Preset-Farben anwenden** folgt es wie die anderen Menüs `--mari-menu-bg` und `--mari-window-bg`.
-- Mit eingeschaltetem **Preset-Farben anwenden** übernehmen die Chat-Menüs die Farben des Chat-Widget-Stils, wenn das Theme keine der beiden Variablen setzt. Die Variablen `--mari-chat-*` färben Nachrichten und Eingabefelder, keine Menüs.
-- Bei reduzierten Effekten gibt es keine Unschärfe; ein durchsichtiger Menühintergrund liegt dann auf der undurchsichtigen Seitenfarbe.
+- Ist **Use widget colors in chat** an, übernehmen die Menüs des Chats die Farben des Chat-Widget-Stils, wenn das Theme keine der beiden Variablen setzt. Die `--mari-chat-*`-Variablen färben Nachrichten und Eingabefelder, nicht Menüs.
+- Wo Effekte reduziert sind, gibt es keine Unschärfe, ein durchscheinender Menühintergrund liegt dann auf der deckenden Seitenfarbe.
 - Die Zeile unter dem Mauszeiger erhält einen leichten Farbton der Menütextfarbe und passt so zu jedem Menühintergrund. `--accent` ändert ihn nicht.
 - Ein im UI Editor für **Menüs und Pop-ups** gesetzter Hintergrund ersetzt den gesamten Menühintergrund, einschließlich der oben genannten undurchsichtigen Hintergründe und der Akzenttönung. Eine durchsichtige Farbe dort macht auch **Modell für diesen Chat** durchsichtig.
-- Auf einem Handy öffnen sich viele Menüs als Panel vom unteren Bildschirmrand. Sie verwenden dieselben Variablen, haben aber oben ihre eigene Rundung. Auf iPhone und iPad haben die meisten dieser Panels keine Unschärfe; auch dort liegt ein durchsichtiger Menühintergrund auf der undurchsichtigen Seitenfarbe.
+- Am Telefon öffnen sich viele Menüs als Panel vom unteren Bildschirmrand. Sie nutzen dieselben Variablen, nur dass ein solches Panel oben eine eigene Rundung hat. Auf iPhone und iPad haben die meisten dieser Panels keine Unschärfe, ein durchscheinender Menühintergrund liegt dort also ebenfalls auf der deckenden Seitenfarbe.
 
 ## Schwebende Panels gestalten
 
-Am Computer können Einstellungen, Chats, Charaktere, Personas, Lorebooks, Presets, Verbindungen und Agenten in einem eigenen Fenster schweben (siehe [Ein Panel neben deiner Arbeit schweben lassen](../settings/settings-overview.md#float-a-panel-beside-your-work-computer)). Diese Fenster sind keine Chat-Fenster, deshalb greifen die obigen Klassen hier nicht. Ein Theme kann diese verwenden:
+Am Computer können Settings, Chats, Characters, Personas, Lorebooks, Presets, Connections und Agents in einem eigenen Fenster schweben (siehe [Ein Panel neben deiner Arbeit schweben lassen (Computer)](../chats/windows-and-layouts.md#float-a-panel-beside-your-work-computer)). Diese Fenster sind keine Chat-Fenster, deshalb erreichen die Klassen oben sie nicht. Ein Theme kann diese nutzen:
 
 | Teil | Klasse oder Attribut |
 | --- | --- |
@@ -377,7 +385,7 @@ Am Computer können Einstellungen, Chats, Charaktere, Personas, Lorebooks, Prese
 | Seine Titelleiste | `.mari-snap-float__header` |
 | Wo das Fenster sitzt | `data-snap-float` auf `.mari-snap-float`: `"free"` bei freier Platzierung, `"left"` oder `"right"` beim Andocken an einen Bildschirmrand, `"max"`, wenn es den Bildschirm ausfüllt |
 
-Der Fensterhintergrund ist `--sidebar`. Ein Theme, das `--sidebar` setzt, färbt ihn daher bereits um. Nutze die Klassen für Ränder, Rundungen, Schatten oder Unschärfe hinter dem Fenster. Die Regeln deines Themes überschreiben die Standardwerte ohne `!important`:
+Der Hintergrund des Fensters ist `--sidebar`, ein Theme, das `--sidebar` setzt, ändert also bereits seinen Hintergrund. Nutze die Klassen für Rahmen, Rundungen, Schatten oder eine Unschärfe hinter dem Fenster. Die Regeln deines Themes überschreiben die Standardwerte ohne `!important`:
 
 ```css
 .mari-snap-float__panel {

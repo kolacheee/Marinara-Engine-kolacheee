@@ -19,15 +19,28 @@ Marinara Engine은 AI 캐릭터와 채팅하고 롤플레이하는 앱입니다.
 
 아직 연결이 없으면 Marinara가 연결 추가 창을 먼저 엽니다.
 
-Marinara에는 온라인 AI가 들어 있지 않습니다. 대부분은 온라인 서비스에 연결합니다. Marinara가 실행 중인 컴퓨터에서 API 키 없이 실행되는 내장 모델 **Sidecar**를 다운로드할 수도 있습니다. 채팅용이 아니라 트래커 같은 가벼운 보조 작업에 적합합니다. [Sidecar 설정](../connections/local-model.md)을 참고하세요.
+Marinara에는 온라인 AI가 들어 있지 않습니다. 대부분은 온라인 서비스에 연결합니다. Marinara가 실행 중인 컴퓨터에서 API 키 없이 실행되는 내장 모델 **Sidecar**를 다운로드할 수도 있습니다. 트래커 같은 작은 보조 작업에 적합하며, 채팅용은 아닙니다. [Sidecar 설정](../connections/local-model.md)을 참고하세요.
 
-Marinara를 처음 열면 짧은 안내 투어가 시작됩니다. [첫 실행 튜토리얼](tutorial.md)을 참고하세요. 단계 중간에 막히면 내장 어시스턴트인 Professor Mari에게 물어보세요. [Professor Mari, 앱 안의 어시스턴트](professor-mari.md)를 참고하세요.
+Marinara를 처음 열면 언어를 묻습니다. 그다음 짧은 안내 투어가 시작됩니다. [첫 실행 튜토리얼](tutorial.md)을 참고하세요. 마지막 카드에서 첫 캐릭터와 채팅을 만들도록 도와주는 [AI 롤플레이 입문](tutorial.md#play-the-introduction-to-ai-roleplay)을 시작할 수 있습니다. 나중에 홈의 **Things to try**(엔진 배우기)에서 시작할 수도 있습니다. 어느 단계에서 막혔나요? 단계 중간에 막히면 내장 어시스턴트인 Professor Mari에게 물어보세요. [Professor Mari, 앱 안의 어시스턴트](professor-mari.md)를 참고하세요.
+
+<a id="choose-your-language"></a>
+
+### 언어 고르기
+
+새로 설치하면 무엇보다 먼저 언어 목록이 각 언어의 이름으로 표시됩니다. 각 언어는 그 언어로 쓴 이름으로 표시됩니다. 기기의 언어가 목록에 있으면 이미 선택되어 있습니다.
+
+1. 언어를 고르세요.
+2. **Continue**(계속)를 클릭하세요. 영어를 제외한 언어는 한 번 다운로드되므로 이 단계에는 인터넷 연결이 필요합니다.
+
+다운로드에 실패하면 **Try again**(다시 시도)이나 **Continue in English**(영어로 계속)를 클릭하세요. 언어는 나중에 **Settings → General → Language**(설정 → 일반 → 언어)에서 바꿀 수 있습니다.
+
+<a id="finding-your-way-around"></a>
 
 ## 화면 구성과 탐색
 
 Marinara에는 어떤 테마를 쓰든 위치가 바뀌지 않는 두 영역이 있습니다.
 
-- **상단 바.** 왼쪽에는 Home(홈)으로 이동하는 Marinara 로고(포인터를 올리면 밝아집니다)와 열어 둔 채팅, 캐릭터, 페이지마다 하나씩 생기는 탭이 있습니다. 오른쪽의 **+** 버튼(Search, 또는 <kbd>Ctrl</kbd>+<kbd>K</kbd>, Mac에서는 <kbd>⌘</kbd>+<kbd>K</kbd>)으로 채팅, 캐릭터, 정규식 스크립트, 배경, 설정, 가이드를 찾거나 열고 Professor Mari에게 질문할 수 있습니다. 그다음의 팬케이크 버튼 🥞(**AIO**, All-in-one의 줄임말)은 채팅이 보내는 프롬프트를 보여 줍니다([AIO](../prompts/prompt-viewer.md) 참고). 이어서 이 가이드를 여는 **Docs**(문서), 채팅이 열려 있을 때 표시되는 **Chat settings**(채팅 설정), 사이드바의 Library 화면을 여는 **Library**가 있습니다. 사이드바가 표시되는 동안에는 Chats 화면에서도 버튼에 불이 켜지며, 다시 누르면 사이드바를 숨깁니다. 사이드바를 왼쪽에 고정하려면 [모양 설정](../appearance/appearance-settings.md)의 **Library side**(라이브러리 위치)를 참고하세요. 그러면 **Library**가 상단 바 왼쪽의 로고 옆으로 이동합니다.
+- **상단 바.** 왼쪽에는 Home(홈)으로 이동하는 Marinara 로고(포인터를 올리면 밝아집니다)와 열어 둔 채팅, 캐릭터, 페이지마다 하나씩 생기는 탭이 있습니다. 오른쪽의 **+** 버튼(Search, 또는 <kbd>Ctrl</kbd>+<kbd>K</kbd>, Mac에서는 <kbd>⌘</kbd>+<kbd>K</kbd>)으로 채팅, 캐릭터, 정규식 스크립트, 배경, 설정, 가이드를 찾거나 열고 Professor Mari에게 질문할 수 있습니다. 채팅, 캐릭터, 정규식 스크립트, 배경, 설정, 가이드 또는 Professor Mari에게 할 질문입니다([검색](search.md) 참고). 그다음에 있는 팬케이크 버튼 🥞(**AIO**, All-in-one의 줄임말)은 채팅이 보내는 프롬프트를 보여 줍니다([AIO](../prompts/prompt-viewer.md) 참고). 이어서 이 가이드를 여는 **Docs**(문서), 채팅이 열려 있을 때 표시되는 **Chat settings**(채팅 설정), 사이드바의 Library 화면을 여는 **Library**(라이브러리)가 있습니다. 사이드바가 표시되는 동안에는 Chats 화면에서도 버튼에 불이 켜지며, 다시 누르면 사이드바를 숨깁니다. 사이드바를 왼쪽에 고정하려면 [모양 설정](../appearance/appearance-settings.md)의 **Library side**(라이브러리 위치)를 참고하세요. 그러면 **Library**(라이브러리)가 상단 바 왼쪽의 로고 옆으로 이동합니다.
 - 오른쪽의 **사이드바** 위쪽에는 **Chats | Library**(채팅 | 라이브러리) 전환 버튼이 있습니다. **Chats**는 **Conversation**, **Roleplay**, **Game** 탭에 채팅을 나열합니다([채팅 목록 관리하기](../chats/managing-chats.md) 참고). **Library**에는 **Characters**(캐릭터), **Personas**(페르소나), **Lorebooks**(로어북), **Presets**(프리셋), **Chat setups**(채팅 구성), **Regex scripts**(정규식 스크립트), **Connections**(연결), **Agents**, **Custom tools**(사용자 지정 도구), **Assets**(에셋), 그리고 **Settings**(설정)와 **Extensions**(확장)가 있습니다. 하나를 고르면 가운데에 해당 페이지가 열립니다.
 
 Engine이 현재 보고 있지 않은 작업을 하는 동안 상단 바의 **+** 왼쪽에 **Working** 칩이 나타납니다(휴대폰에서는 숫자가 있는 둥근 버튼). 클릭하면 실행 중인 작업과 사용하는 모델을 볼 수 있습니다.
@@ -53,13 +66,17 @@ Engine이 현재 보고 있지 않은 작업을 하는 동안 상단 바의 **+*
 
 클래식 레이아웃(**Settings → Appearance → Theme → New layout**(설정 → 모양 → 테마 → 새 레이아웃)에서 새 레이아웃을 끄면 적용됨)에서는 홈이 웹 브라우저처럼 보입니다. 탭, 검색 바, **Discord**, **Support**(지원), **Credits**(크레딧), **Documentation**(문서), **Tutorial**(튜토리얼), **FAQ**, **Achievements**(업적), **Widgets** 북마크가 있습니다.
 
+<a id="choose-a-chat-mode"></a>
+
 ## 채팅 모드 고르기
 
 채팅을 시작할 때 모드를 고릅니다.
 
 - **Conversation**: 메신저 앱처럼 생긴 단순한 AI 채팅입니다. [Conversation Mode: 시작하기](../conversation/getting-started.md)를 참고하세요.
 - **Roleplay**: 캐릭터 한 명 이상이 나오는 이야기입니다. 앱이 장소와 시간 같은 장면 정보를 추적합니다. [Roleplay Mode: 시작하기](../roleplay/getting-started.md)를 참고하세요.
-- **Game**: 1인용 게임입니다. AI가 이야기를 들려주는 게임 마스터 역할을 합니다. 동료 무리(파티), 주사위 굴림, 지도, 퀘스트가 함께합니다. [Game Mode: 시작하기](../game/getting-started.md)를 참고하세요.
+- **Game**: 1인용 게임입니다. AI가 이야기를 서술하는 게임 마스터 역할을 합니다. 동료 무리(파티), 주사위 굴림, 지도, 퀘스트가 함께합니다. [Game Mode: 시작하기](../game/getting-started.md)를 참고하세요.
+
+<a id="home-widgets"></a>
 
 ## 홈 위젯
 
@@ -89,6 +106,8 @@ Professor Mari에게 부탁하면 개인 위젯을 만들어 줍니다. 설치�
 | **Character of the day**(오늘의 캐릭터) | 라이브러리의 캐릭터 하나를 **Start a chat**(채팅 시작), **View character**(캐릭터 보기)와 함께 보여 줍니다. | 아니요 |
 | **Clock & calendar**(시계 및 달력) | 오늘 날짜와 시간입니다. | 아니요 |
 | **Achievements** | 최근 업적과 가장 가까운 다음 업적입니다. Achievements 설정이 켜져 있어야 합니다. | 아니요 |
+
+<a id="things-to-try"></a>
 
 ## 시도해 볼 것
 

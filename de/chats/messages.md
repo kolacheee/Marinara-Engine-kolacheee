@@ -35,7 +35,7 @@ Die Schaltflächen sind Symbole. Ihre Beschriftungen stehen unten. Manche ersche
 | **Mark as new start** (als neuen Anfang markieren) | Nur in Roleplay. Lässt das Gedächtnis des Modells für diesen Chat bei dieser Nachricht beginnen, wenn Advanced Memory (die Langzeitgedächtnis-Funktion von Marinara) eingeschaltet ist. Siehe [Advanced Memory](../agents/memory.md). |
 | **Pause speaking** / **Resume speaking** / **Restart speaking** (Sprachausgabe anhalten / fortsetzen / neu starten) | Steuert die gesprochene Audioausgabe, wenn Text to Speech (eine Stimme liest Nachrichten vor) eingeschaltet ist und gerade spricht. |
 
-Mehr dazu: [Peek Prompt](peek-prompt.md), [Chat-Verzweigungen](branches.md), [Szenen](../roleplay/scenes.md) (ein Szenen-Chat ist ein kurzes Roleplay, das von einem Chat abzweigt), [Nachrichtenübersetzung](../integrations/message-translation.md), [Text to Speech (TTS) einrichten](../media/tts-setup.md), [Geführte Generierung und Impersonate](guided-and-impersonate.md), [private Notizen](../roleplay/getting-started.md#your-private-notes).
+Mehr dazu: [Peek Prompt](peek-prompt.md), [Chat-Verzweigungen](branches.md), [Szenen](../roleplay/scenes.md) (ein Szenen-Chat ist ein kurzes Roleplay, das von einem Chat abzweigt), [Nachrichtenübersetzung](../integrations/message-translation.md), [Text to Speech (TTS) einrichten](../media/tts-setup.md), [Geführte Generierung und Impersonate](guided-and-impersonate.md), [private Notizen](../roleplay/commands.md#your-private-notes).
 
 ## Eine Nachricht bearbeiten
 
@@ -50,11 +50,13 @@ Mehr dazu: [Peek Prompt](peek-prompt.md), [Chat-Verzweigungen](branches.md), [Sz
 Mit zwei Einstellungen unter **Einstellungen → Chatten → Bearbeiten & Swipes** startest du eine Bearbeitung schneller. Beide sind standardmäßig an.
 
 - **Pfeiltaste nach oben bearbeitet letzte Nachricht**: Drück bei leerem Eingabefeld <kbd>Up</kbd>, um die neueste Nachricht zu bearbeiten, ob von dir oder der KI. <kbd>Ctrl</kbd>+<kbd>Up</kbd> bearbeitet stattdessen deine eigene neueste Nachricht. Der Cursor steht am Textende. Nach dem Speichern oder Abbrechen bist du wieder im Eingabefeld.
-- **Double-click edits messages** (Doppelklick bearbeitet Nachrichten): Doppelklick oder Doppeltipp auf eine Roleplay-Nachricht.
+- **Doppelklick bearbeitet Nachrichten**: Doppelklick oder Doppeltipp auf eine Roleplay-Nachricht.
+
+<a id="delete-a-message"></a>
 
 ## Eine Nachricht löschen
 
-1. Klick an der Nachricht auf **Delete**. Das Dialogfenster **Delete message** (Nachricht löschen) öffnet sich.
+1. Klick an der Nachricht auf **Delete**. Das Dialogfenster **Nachricht löschen** öffnet sich.
 2. Wähl eine Option.
 
 | Option | Funktion |
@@ -79,7 +81,9 @@ Ein Swipe ist eine Fassung einer KI-Antwort. Eine Nachricht kann mehrere davon e
 - Das Zahlenfeld springt zu einem Swipe. Tipp eine Nummer ein und drück <kbd>Enter</kbd>. Seine Beschriftung lautet **Jump to swipe 1-N**.
 - Beim neuesten Swipe wird die Vorwärts-Schaltfläche zu **Generate next swipe** (nächsten Swipe generieren) und erzeugt einen neuen Swipe.
 
-Den letzten Swipe kannst du nicht löschen. Die App meldet dann „Cannot delete the last remaining swipe“. Nimm stattdessen **Delete this message**.
+Den letzten Swipe kannst du nicht löschen. Die App meldet dann „Cannot delete the last remaining swipe“. Nimm stattdessen **Diese Nachricht löschen**.
+
+<a id="touch-gestures"></a>
 
 ## Touch-Gesten
 
@@ -95,13 +99,15 @@ Schalte die Wischgesten mit **Wischgesten auf Touchscreens** auf einem Handy unt
 
 Beim ersten Öffnen von Marinara auf einem Telefon, Tablet oder Computer zeigt eine kurze Tour, wo du auf diesem Gerät was findest, einschließlich der Gesten auf Touchscreens. Nach der ersten Antwort eines Chats kann ein kleiner Tipp erscheinen; pro Besuch zeigt ein Chat höchstens einen. Die Hilfe des jeweiligen Chat-Modus öffnest du über **What's on this screen?** in den Chat-Einstellungen (siehe [Hilfe für jeden Chat-Modus](../home/tutorial.md#help-for-each-chat-mode)). Unter **Einstellungen › Allgemein › Bestätigungen & Hilfe › Einführungen** kannst du die Tour erneut starten oder die Tipps zurücksetzen.
 
+<a id="regenerate-continue-and-retry"></a>
+
 ## Neu generieren, fortsetzen und erneut versuchen
 
 Diese drei sehen ähnlich aus, tun aber Unterschiedliches.
 
 | Aktion | Ergebnis |
 | --- | --- |
-| **Neu generieren** | Ein neuer Swipe. Das Original bleibt erhalten. Auf einem Touchscreen fragt die App nur beim ersten Mal „Neue Antwort generieren?“; am Computer fragt sie nie. Nachdem du **Generieren** gewählt hast, fragt sie nicht erneut (mit **Vor Neugenerierung auf Touchscreens nachfragen** unter **Einstellungen › Chatten › Bearbeiten & Swipes** schaltest du die Rückfrage wieder ein). Ist eine Vorgabe aktiviert, heißt die Schaltfläche **Neu generieren (geführt)**. |
+| **Regenerate** | Ein neuer Swipe. Das Original bleibt erhalten. Auf einem Touchscreen fragt die App nur beim ersten Mal „Neue Antwort generieren?“; am Computer fragt sie nie. Nachdem du **Generieren** gewählt hast, fragt sie nicht erneut (mit **Vor Neugenerierung auf Touchscreens nachfragen** unter **Einstellungen › Chatten › Bearbeiten & Swipes** schaltest du die Rückfrage wieder ein). Ist **Use drafts to guide replies** eingeschaltet und enthält das Nachrichtenfeld Text, heißt die Schaltfläche **Neu generieren (geführt)**. |
 | **Weiterschreiben** (oder `/continue`) | Mehr Text in derselben Nachricht, ohne neuen Swipe. |
 | Leeres **Send** (Senden) | Eine frische Antwort. |
 
@@ -129,15 +135,17 @@ Klick auf **Hide from AI**, um eine Nachricht in späteren Zügen aus dem Prompt
 
 In einem Roleplay-Gruppenchat heißt der Eintrag **Wähle, vor wem dies verborgen wird** (oder **Ändern, vor wem dies verborgen ist**, wenn die Nachricht bereits verborgen ist) und öffnet eine Avatar-Auswahl. Wähl den Gruppen-Avatar, um die Nachricht vor allen zu verbergen, oder einen oder mehrere Charaktere, um sie nur vor diesen zu verbergen. Eine durchgestrichene Augenmarkierung an der Nachricht zeigt, wer sie nicht sehen kann. In einem Chat mit nur einem Charakter verbirgt die Schaltfläche die Nachricht direkt oder macht sie wieder sichtbar.
 
-Verbirgst du eine Nachricht vor einem Charakter, erhält er eine Flüsternachricht darin trotzdem, aber nichts vom Rest. Verbirgst du sie vor allen, entfallen auch die Flüsternachrichten. Siehe [Flüstern und Geheimnisse](../roleplay/getting-started.md#whispers-and-secrets).
+Verbirgst du eine Nachricht vor einem Charakter, und enthält sie eine Flüsternachricht an ihn, erhält er diese trotzdem, aber nicht den Rest der Nachricht. Verbirgst du sie vor allen, entfallen auch die Flüsternachrichten. Siehe [Flüstern und Geheimnisse](../roleplay/commands.md#whispers-and-secrets).
 
 Einen Bereich verbirgst du mit `/hide` und `/unhide`. Siehe [Slash-Befehle](slash-commands.md). Die Nachrichtennummern beginnen bei 1 mit der ersten Nachricht.
 
-Ist in Advanced Memory **Decide who sees new messages** (entscheiden, wer neue Nachrichten sieht) eingeschaltet, werden neue Nachrichten in einem Gruppenchat, in dem die Charaktere einzeln nacheinander antworten, automatisch vor abwesenden Charakteren verborgen. Deine eigene Auswahl hat immer Vorrang. Siehe [Entscheiden, wer neue Nachrichten sieht](../agents/memory.md#deciding-who-sees-new-messages).
+Ist in Advanced Memory **Decide who sees new messages** (entscheiden, wer neue Nachrichten sieht) eingeschaltet, werden neue Nachrichten in einem Gruppenchat, in dem die Charaktere einzeln nacheinander antworten, automatisch vor abwesenden Charakteren verborgen. Deine eigene Auswahl hat immer Vorrang. Siehe [Entscheiden, wer neue Nachrichten sieht](../agents/advanced-memory.md#deciding-who-sees-new-messages).
 
 ## Die Karte eines Charakters über eine Nachricht öffnen
 
 Klick oder tippe auf das Bild eines Charakters neben seiner Nachricht, um es in voller Größe zu sehen. Die Schaltfläche **Charakterkarte von {name} öffnen** (das Personensymbol) schließt die Bildansicht und öffnet die Karte dieses Charakters. So kannst du ihn bearbeiten, ohne den Umweg über die Chat-Einstellungen zu nehmen. Bei einer Gruppenantwort mit wechselnden Bildern öffnet sie den Charakter, der beim Tippen angezeigt wurde.
+
+<a id="message-display-toggles"></a>
 
 ## Anzeigeschalter für Nachrichten
 
@@ -148,4 +156,11 @@ Diese Schalter findest du unter **Einstellungen → Chatten → Nachrichteninfos
 | **Show message numbers** (Nachrichtennummern anzeigen) | Aus | Eine Nummer an jeder Nachricht – dieselben Nummern, die `/goto`, `/hide` und `/unhide` verwenden. |
 | **Show token usage on messages** (Token-Verbrauch an Nachrichten anzeigen) | Aus | Prompt- und Antwort-Tokens jeder KI-Antwort (Tokens sind kleine Textstücke, die das Modell zählt), dazu Cache-Treffer und Antwortzeit, wenn verfügbar. |
 | **Show model name on messages** (Modellnamen an Nachrichten anzeigen) | Aus | Das Modell, das die jeweilige Antwort geschrieben hat. |
-| **Show "older messages not sent" note** (Hinweis „ältere Nachrichten nicht gesendet“ anzeigen) | An | Einen Hinweis unter einer Antwort, etwa „1109 older messages not sent“, wenn ältere Nachrichten nicht in den Prompt gepasst haben. Hinweise auf eine abgeschnittene oder leere Antwort erscheinen immer. |
+| **Show when older messages were left out** | An | Einen Hinweis unter einer Antwort, etwa „1109 older messages not sent“, wenn ältere Nachrichten nicht in den Prompt gepasst haben. Hinweise auf eine abgeschnittene oder leere Antwort erscheinen immer. |
+
+## Verwandte Anleitungen
+
+- [Nachrichten senden und streamen](sending-and-streaming.md): Antworten senden, stoppen und erneut versuchen.
+- [Chat-Verzweigungen](branches.md): **Branch from here** und die Liste der Verzweigungen.
+- [Geführte Generierung und Impersonate](guided-and-impersonate.md): geführtes Neugenerieren und gespeicherte Vorgaben.
+- [Slash-Befehle – Referenz](slash-commands.md): `/continue`, `/hide`, `/unhide` und `/goto`.

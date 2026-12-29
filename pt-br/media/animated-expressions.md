@@ -1,8 +1,10 @@
 # Expressões animadas
 
-As expressões animadas são pequenas animações em loop usadas como sprites de retrato de um personagem. O sprite é a arte do personagem em pé que Marinara mostra durante um chat. Um sprite de expressão comum é uma imagem parada, como um rosto feliz. A expressão animada aparece no lugar dele e é salva como GIF, um arquivo de imagem que roda sozinho uma animação curta em loop.
+As expressões animadas são pequenas animações em loop que você pode usar como sprites de retrato de um personagem. O sprite é a arte do personagem em pé que Marinara mostra durante um chat. Um sprite de expressão comum é uma imagem parada, como um rosto feliz. A expressão animada aparece no lugar dele e é salva como GIF, um arquivo de imagem que roda sozinho uma animação curta em loop.
 
-Marinara cria uma em duas etapas. Ele pede a uma conexão de **Video Generation** (geração de vídeo) um clipe curto da expressão e depois converte o clipe em um GIF em loop no seu computador. Depois de salva, ela funciona como qualquer outro sprite. O agente **Expression Engine**, que você baixa, a mostra quando a cena pede aquela emoção. Veja [Sprites de personagem (expressões e corpo inteiro)](../characters/sprites.md) e [Referência dos agentes para download](../agents/built-in-agents.md).
+Marinara cria uma expressão animada em duas etapas. Ele pede a uma conexão de **Video generation** (geração de vídeo) um clipe curto da expressão e depois converte o clipe em um GIF em loop no seu computador. Depois de salva, ela funciona como qualquer outro sprite. O agente **Expression Engine**, que você baixa, a mostra quando a cena pede aquela emoção. Veja [Sprites de personagem (expressões e corpo inteiro)](../characters/sprites.md) e [Referência dos agentes para download](../agents/built-in-agents.md).
+
+<a id="before-you-start"></a>
 
 ## Antes de começar
 
@@ -32,15 +34,17 @@ Você usa o mesmo gerador de sprites dos sprites parados.
 7. Escolha as expressões que quer gerar.
 8. Clique em **Generate Animated Portrait** para uma expressão, ou em **Generate Animated Portraits** para várias.
 
-Durante o processo, aparece "Generating animated portrait GIFs...". Ao terminar, confira os resultados e clique no botão de salvar para adicioná-los ao personagem ou à persona. Se uma expressão falhar, Marinara mantém as que ficaram prontas e lista os nomes das que falharam, para você tentar de novo.
+Durante a geração, aparece "Generating animated portrait GIFs...". Ao terminar, confira os resultados e clique no botão de salvar para adicioná-los ao personagem ou à persona. Se uma expressão falhar, Marinara mantém as que ficaram prontas e lista os nomes das que falharam, para você tentar de novo.
 
-As expressões animadas demoram mais do que os sprites parados, porque são criadas uma por vez. Comece com poucas.
+As expressões animadas demoram mais do que os sprites parados, porque Marinara as gera uma por vez. Comece com poucas.
 
 Com **Revisar prompts antes de enviar** ativado em **Configurações → Mídia → Padrões de geração**, Marinara faz uma pausa para você ler e editar cada prompt antes que ele vá para o serviço.
 
 ## Duração e formato
 
 Toda expressão animada é um clipe de retrato na vertical, em 9:16, e isso não pode ser alterado. Para mudar a duração de cada clipe, abra **Settings → Media**, encontre **Geração de vídeos** e defina **Animated expression length** (duração da expressão animada). O padrão é 3 segundos. O intervalo vai de 1 a 8 segundos. Marinara salva um GIF pequeno em loop, com 512 pixels de largura. Um clipe mais curto gera um arquivo menor e um loop mais fechado.
+
+<a id="backgrounds-are-not-removed"></a>
 
 ## O plano de fundo não é removido
 
@@ -58,3 +62,4 @@ Nos sprites parados, o plano de fundo pode ser removido para o personagem flutua
 - [Sprites de personagem (expressões e corpo inteiro)](../characters/sprites.md)
 - [Geração de vídeo de cena](scene-video.md)
 - [Referência dos agentes para download](../agents/built-in-agents.md)
+- [Avatares 2D e 3D](../agents/avatars.md)

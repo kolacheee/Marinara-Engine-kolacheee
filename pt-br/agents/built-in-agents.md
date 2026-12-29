@@ -1,6 +1,6 @@
 # Referência dos agentes para download
 
-Este guia lista os agentes oficiais da equipe do projeto em **Biblioteca → Agentes**, por grupo. Os agentes não vêm com uma instalação nova. O código-fonte e o catálogo deles são públicos em [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents). Cada entrada diz o que o agente faz, quando ele roda, onde funciona e quais são as principais configurações. Para instalar e ativar agentes, leia primeiro [Agentes: ajudantes de IA para os seus chats](agents-overview.md). As entradas marcadas como **staging only** (somente staging) ficam disponíveis para quem usa o Engine em staging; quem usa a versão estável passa a vê-las depois que o pacote é promovido.
+Este guia lista os agentes oficiais de **Biblioteca → Agentes**, pelo grupo em que aparecem em **Configurações do chat → Agentes**. A página da biblioteca organiza os mesmos agentes em seções próprias, como **Jogos de chat** e **Ferramentas de aventura**. Os agentes não vêm com uma instalação nova. O código-fonte e o catálogo deles são públicos em [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents). Cada entrada diz o que o agente faz, quando ele roda, onde funciona e quais são as principais configurações. Para instalar e ativar agentes, leia primeiro [Agentes: ajudantes de IA para os seus chats](agents-overview.md). As entradas marcadas como **staging only** (somente staging) ficam disponíveis para quem usa o Engine em staging; quem usa a versão estável passa a vê-las depois que o pacote é promovido.
 
 ## Como usar esta referência
 
@@ -8,7 +8,7 @@ Instale um agente pela **Biblioteca → Agentes** e depois adicione-o a cada cha
 
 Cada entrada traz as mesmas informações rápidas.
 
-- **Fase** ou **Integração**: quando um agente do pipeline roda. **Pre-Generation** roda antes da resposta e pode acrescentar texto ao prompt. **Parallel** roda ao mesmo tempo que a resposta e não enxerga o texto pronto. **Post-Processing** roda depois da resposta e consegue lê-la. Alguns conseguem reescrevê-la. Já os pacotes de recurso, como World Maps, Calls e os jogos de Conversation, se encaixam na tela do chat em vez disso. Os Apps abrem na própria aba da **Home**.
+- **Fase** ou **Integração**: quando um agente do pipeline roda: **Pre-generation**, **Parallel** ou **Post-Processing** (veja [Quando os agentes rodam](agents-overview.md#when-agents-run)). Já os pacotes de recurso, como World Maps, Calls e os jogos de Conversation, se encaixam na tela do chat em vez disso. Os Apps abrem na própria aba da **Home**.
 - **Onde funciona**: os modos de chat que aceitam o agente. A maioria dos agentes funciona em Roleplay.
 - **Configurações principais**: as configurações que você tem mais chance de mudar, no card do agente em **Configurações do chat**.
 
@@ -16,11 +16,13 @@ Um intervalo de execução faz o agente rodar uma vez a cada tantas mensagens do
 
 No Roleplay, o intervalo de execução do Illustrator é definido por chat, no card dele em **Configurações do chat**. O valor da configuração do agente é o padrão para os chats que não têm um valor próprio. Illustrator também aceita **0**: ele nunca roda automaticamente e continua disponível nas ações da Gallery.
 
+<a id="activation-keywords-and-questions"></a>
+
 ### Palavras-chave de ativação e perguntas
 
 A maioria dos agentes do pipeline tem a mesma seção **Palavras-chave de ativação** dos [agentes personalizados](custom-agents.md#activation-keywords). Preencha-a para pular o agente nos turnos em que ele não tem nada a fazer. Por exemplo, dê ao Prose Guardian as mesmas palavras da lista **Palavras proibidas** e defina **Profundidade de análise** como 1: assim, ele só roda quando uma delas aparece na nova resposta. As palavras-chave correspondem a qualquer parte de uma palavra, sem diferenciar maiúsculas de minúsculas, então `voss` também corresponde a `Vossberg`; isso só custa uma execução extra. Uma [pergunta de ativação](custom-agents.md#activation-questions) pode, em vez disso, condicionar a execução a uma pergunta de sim ou não ao seu modelo de decisão.
 
-Deixe a seção vazia e o agente roda como antes. Um tracker que pula um turno mantém o último estado até rodar de novo. Storyboard, Illustrator, Knowledge Retrieval e Knowledge Router têm suas próprias regras de ativação e não mostram essa seção.
+Deixe a seção vazia para o agente rodar em todos os turnos permitidos pela programação dele. Quando um tracker pula um turno, ele mantém o último estado até rodar de novo. Storyboard, Illustrator, Knowledge Retrieval e Knowledge Router têm regras próprias de ativação e não mostram essa seção.
 
 ## Apps
 
@@ -38,32 +40,21 @@ Adiciona a linha do tempo pública local e opcional do Noodle, em uma aba própr
 
 ### Slurp
 
-Um aplicativo social privado para os seus personagens. Transforme personagens e personas em Creators, publique fotos públicas ou bloqueadas e veja uma plateia simulada seguir, assinar, comprar, comentar e mandar mensagens. Por padrão, ele é ajustado para conteúdo adulto. É tudo faz de conta: os preços são fictícios e nenhum pagamento real acontece.
+Um aplicativo social privado para os seus personagens. Transforme personagens e personas em Creators, publique fotos públicas ou bloqueadas e veja uma plateia simulada seguir, assinar, comprar, comentar e mandar mensagens. Por padrão, ele é ajustado para conteúdo adulto. Tudo é simulado: os preços são fictícios e nenhum pagamento real acontece.
 
 - **Integração**: App na própria aba **Slurp** da **Home**.
 - **Onde funciona**: Home.
 - **Configurações principais**: instale, reinicie quando solicitado e depois abra **Home → Slurp**. Para que os personagens de um chat se lembrem dos posts e das mensagens recentes do Slurp, ative **Include Slurp activity** (incluir atividade do Slurp) nas **Configurações do chat** desse chat, em **Chats conectados**. A transferência de contexto também precisa estar ativada para esse modo de chat nas configurações do Slurp. **Slurp Settings → Autopurge** (configurações do Slurp → limpeza automática) remove mídias antigas do Slurp para economizar espaço. Vem desativado por padrão.
-- **Nomes antigos**: catálogos antigos mostram o pacote como **Slurp Remastered**, ao lado do aposentado **Slurp Legacy**, que não recebe mais atualizações.
 - **Guia completo**: [guia do pacote Slurp](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/slurp2/README.md).
 
 ### Gacha Forge
 
-Um jogo gacha construído a partir de um mundo que você descreve: banners para girar, um elenco que o modelo escreve e desenha, capítulos de história contados por um narrador de visual novel, além de batalhas, equipamentos e eventos. Os seus lorebooks podem alimentar o mundo, mas um cenário escrito à mão já basta.
+Um jogo gacha construído a partir de um mundo que você descreve. Ele tem banners para girar, um elenco que o modelo escreve e desenha, capítulos de história contados por um narrador de visual novel, além de batalhas, equipamentos e eventos. Os seus lorebooks podem fornecer detalhes sobre o mundo, mas um cenário escrito à mão já basta.
 
 - **Integração**: App na própria aba **Gacha Forge** da **Home**.
 - **Onde funciona**: Home.
 - **Configurações principais**: instale, reinicie quando solicitado e depois abra **Home → Gacha Forge**. Desinstalar remove a aba depois de reiniciar.
 - **Guia completo**: [guia do pacote Gacha Forge](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/gacha-forge/README.md).
-
-### Modern Life Sim
-
-Uma simulação de vida. Você vive em uma cidadezinha com o relógio correndo, com um emprego para manter, contas para pagar e energia e fome para cuidar. As pessoas ao seu redor vêm dos seus cards de personagem, e um narrador de visual novel conta as cenas que importam.
-
-- **Integração**: App na própria aba **Life Sim** da **Home**.
-- **Onde funciona**: Home.
-- **Disponibilidade**: **Staging only**, com Engine **2.4.4+** (abaixo de 4.0.0). É uma versão alfa. Se uma atualização mudar algo de que um save antigo depende, o Life Sim avisa quando você abre esse save. Você pode começar uma vida nova ou continuar por sua conta e risco.
-- **Configurações principais**: instale, reinicie quando solicitado e depois abra **Home → Life Sim**. Ele precisa de uma conexão de texto. Uma conexão de imagem é opcional: sem ela, os lugares mostram cartões ilustrados. Os módulos opcionais ficam desligados até você ativá-los para uma vida. O módulo **Adult** (adulto) pede que você confirme que é maior de idade.
-- **Guia completo**: [guia do pacote Modern Life Sim](https://github.com/Pasta-Devs/Marinara-Agents/blob/staging/packages/modern-life-sim/README.md).
 
 ### Story Writer
 
@@ -71,11 +62,9 @@ Um livro que você escreve junto com o modelo. Configure a história, o elenco e
 
 - **Integração**: App na própria aba **Story Writer** da **Home**.
 - **Onde funciona**: Home.
-- **Disponibilidade**: precisa de uma versão do Marinara Engine mais recente que **v2.5.1** (a próxima versão ou uma compilação atual de staging).
 - **Configurações principais**: instale, reinicie quando solicitado, depois abra **Home → Story Writer** e escolha uma conexão de texto na barra lateral dele. As histórias são salvas no seu servidor do Marinara. Você pode começar novas, voltar às antigas e baixá-las em Markdown ou texto simples.
 - **Guia completo**: [guia do pacote Story Writer](https://github.com/Pasta-Devs/Marinara-Agents/blob/staging/packages/story-writer/README.md).
 
-<a id="otome-hearth"></a>
 ### Otome Hearth
 
 Jogo otome solo feito com seus personagens. Os interesses românticos lembram escolhas, mandam mensagens, saem em encontros e liberam histórias e roupas com Starlight ganho jogando, sem dinheiro real nem temporizador de energia.
@@ -83,13 +72,12 @@ Jogo otome solo feito com seus personagens. Os interesses românticos lembram es
 - **Integração**: App em sua aba **Otome Hearth** de **Início**.
 - **Onde funciona**: Home.
 - **Disponibilidade**: Requer Engine **2.5.1+** (abaixo de 4.0.0). Pede conexões de rede, rotas do servidor, armazenamento local e interface de aba **Início**.
-- **Configurações principais**: Instale, reinicie quando solicitado e abra **Início → Otome Hearth**. Configure bíblias de personagens, limites **Lines & Veils** e rastreamento opcional **Remind Me** na app.
+- **Configurações principais**: Instale, reinicie quando solicitado e abra **Início → Otome Hearth**. Configure bíblias de personagens, limites **Lines & Veils** e rastreamento opcional **Remind me** na app.
 - **Guia completo**: [Otome Hearth](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/otome-forge/README.md).
 
-<a id="saucelings"></a>
 ### Saucelings
 
-Pet virtual em **Início → Saucelings** e widgets. Escolha um personagem cuidador que alimenta, brinca e abraça por sua agenda enquanto você cobre o que falta.
+Um bichinho virtual em **Home → Saucelings** e nos widgets da Home. Escolha um dos seus personagens como cuidador para alimentar o bichinho, brincar e fazer carinho nele seguindo a própria agenda. Você cuida do bichinho quando o cuidador não cuida.
 
 - **Integração**: App em sua aba **Saucelings** e widgets de **Início**.
 - **Onde funciona**: Home.
@@ -107,7 +95,7 @@ Reescreve a última resposta para tirar palavras banidas e repetições sem muda
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: Roleplay.
-- **Configurações principais**: as caixas de texto **Banned Words** (padrão `ozone`), **Prefer In Writing** e **Remove From Writing**. A opção **Segurar a mensagem até a reescrita** (ativada por padrão) esconde a resposta até a limpeza terminar. Sem ela, a resposta bruta aparece primeiro e é trocada em seguida.
+- **Configurações principais**: as caixas de texto **Banned Words** (padrão `ozone`), **Prefer In Writing** e **Remove From Writing**. A opção **Segurar a mensagem até a reescrita** (ativada por padrão) esconde a resposta até a limpeza terminar. Quando ela está desativada, a resposta original aparece primeiro e depois é substituída pela versão revisada.
 
 ### Continuity Checker
 
@@ -128,11 +116,11 @@ Observa como um personagem muda durante o jogo e sugere edições no card desse 
 
 ### Narrative Director
 
-Cria um empurrãozinho pontual na história quando você pede. Com esse agente ativo em um chat de Roleplay, aparece o botão **Push Story**. Clique nele para preparar a próxima resposta, que então avança a trama ou traz uma surpresa.
+Cria um empurrãozinho pontual na história quando você pede. Com esse agente ativo em um chat de Roleplay, aparece o botão **Push Story**. Clique nele para aplicar um empurrão à próxima resposta, que então avança a trama ou traz uma surpresa.
 
 - **Fase**: Pre-Generation.
 - **Onde funciona**: só em Roleplay.
-- **Configurações principais**: a opção **Story Push Mode** (**Natural** avança os fios já abertos, **Random Event** acrescenta uma surpresa plausível). Ele também pode manter um arco de longo prazo escondido chamado **Secret Plot**. Veja [Narrative Director e Secret Plot](../roleplay/narrative-director.md).
+- **Configurações principais**: não há uma configuração de avanço. Clique em **Push Story** (avançar a história) acima da caixa de mensagem e escolha **Naturally** (naturalmente, para avançar os fios já abertos) ou **Randomly** (aleatoriamente, para acrescentar uma surpresa plausível) para a próxima resposta. Ele também pode manter um arco de longo prazo escondido chamado **Secret Plot**. Veja [Narrative Director e Secret Plot](../roleplay/narrative-director.md).
 
 ### Knowledge Retrieval
 
@@ -196,11 +184,11 @@ Quando um personagem volta depois de sair da cena, o tracker reutiliza as últim
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: Roleplay.
-- **Configurações principais**: **Add as Prompt Section** (ativado por padrão) e a configuração opcional **Auto-Generate NPC Avatars**, com seletor próprio de conexão de imagem. A opção **Include the outfit in portraits** (incluir a roupa nos retratos) vem ativada por padrão. Desative-a para desenhar os retratos só a partir da aparência. **Mudar roupas e formas conforme a história** (desativado por padrão, em **Guarda-roupa**) permite que o tracker troque a roupa ou forma de um personagem do chat pela correspondente no guarda-roupa do card quando a história muda as roupas dele ou o transforma, ou remova a escolha, para que os sprites acompanhem a mudança (veja [Vestir um personagem com o guarda-roupa](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe)). A **Instrução do Guarda-roupa** é acrescentada depois do prompt do tracker e pode ser editada. Um agente personalizado que retorna resultados do Character Tracker e pode editar trackers tem a mesma configuração. **Campos do personagem** tem um botão liga/desliga para **Emoji**, **Humor**, **Aparência**, **Roupa**, **Pensamentos** e **Status**, todos ativados por padrão. Um campo desativado fica de fora do prompt do tracker, dos cartões de personagem, dos cartões da equipe do Game Mode e do estado do tracker enviado aos prompts de chat, agentes e ferramentas personalizadas, em todos os chats (o Storyboard ainda lê os valores salvos). Os valores salvos antes são mantidos e voltam quando você ativa o campo novamente. Os novos retratos de NPCs são desenhados a partir de **Aparência**, então mantenha esse campo ativado se usar **Gerar avatares de NPCs automaticamente**. **Campos personalizados padrão** aceita um nome por linha. Os personagens que o tracker adicionar daqui em diante recebem esses campos personalizados, e o tracker recebe a instrução de preenchê-los na atualização que os adiciona. Os personagens que ele já acompanha mantêm os campos que têm.
+- **Configurações principais**: **Add as Prompt Section** (ativado por padrão) e a configuração opcional **Auto-Generate NPC Avatars**, com seletor próprio de conexão de imagem. A opção **Include the outfit in portraits** (incluir a roupa nos retratos) vem ativada por padrão. Desative-a para desenhar os retratos só a partir de **Look** (aparência). **Change outfits and forms from the story** (mudar roupas e formas conforme a história), desativado por padrão, em **Wardrobe** (guarda-roupa), permite que o tracker mude um personagem do chat para a roupa ou forma correspondente no guarda-roupa do card quando a história troca as roupas dele ou o transforma, ou retire o item de novo, para que os sprites acompanhem (veja [Deixar o Character Tracker trocar as roupas](../characters/wardrobe.md#let-the-character-tracker-change-outfits)). A **Wardrobe instruction** (instrução do guarda-roupa) dele é adicionada depois do prompt do tracker e pode ser editada. Um agente personalizado que retorna resultados de Character Tracker e pode editar trackers tem a mesma configuração. **Character fields** (campos de personagem) traz uma chave para **Emoji**, **Mood**, **Look**, **Outfit**, **Thoughts** e **Stats**, todas ativadas por padrão. Um campo que você desativa fica de fora do prompt do tracker, dos cartões de personagem, dos cartões do grupo no Game Mode e do estado do tracker enviado aos prompts do chat, dos agentes e das ferramentas personalizadas, em todos os chats (o Storyboard continua lendo valores salvos). Valores salvos antes permanecem e voltam quando você ativa o campo de novo. Novos retratos de NPC são desenhados a partir de **Look**, então deixe-o ativado se você usa **Auto-Generate NPC Avatars**. **Default custom fields** (campos personalizados padrão) aceita um nome por linha. Os personagens que o tracker adicionar a partir daí recebem esses campos personalizados, e o tracker é instruído a preenchê-los já na atualização que os adiciona. Os personagens que ele já acompanha mantêm os campos que têm.
 
 ### Beholder
 
-Acompanha a roupa de cada personagem por parte do corpo, os itens que ele segura, ferimentos, partes do corpo ausentes, partes explicitamente descobertas e espécies não humanas. O instantâneo validado mais recente aparece na gaveta do Beholder nas **Configurações do chat** do Roleplay. Ele vai para a próxima chamada de acompanhamento do Beholder e para a próxima resposta principal.
+Acompanha a roupa de cada personagem por parte do corpo, os itens que ele segura, ferimentos, partes do corpo ausentes, partes explicitamente descobertas e espécies não humanas. O instantâneo validado mais recente aparece na gaveta do Beholder nas **Configurações do chat** do Roleplay. Marinara envia esse instantâneo junto com a próxima chamada de acompanhamento do Beholder e a próxima resposta principal.
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: só em Roleplay.
@@ -216,7 +204,7 @@ Acompanha as barras de status da persona (o personagem que você interpreta), co
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: Roleplay.
-- **Configurações principais**: **Add as Prompt Section** (ativado por padrão). **Mudar roupas e formas conforme a história** (desativado por padrão, em **Guarda-roupa**) permite trocar a persona pela roupa ou forma correspondente do guarda-roupa dela quando a história muda suas roupas ou a transforma, como o Character Tracker faz com os personagens (veja [Vestir um personagem com o guarda-roupa](../characters/creating-and-editing-characters.md)). **Persona fields** tem um botão liga/desliga para **Status**, **Status bars**, **RPG pools**, **Outfit** e **Custom fields**. **Status** e **Status bars** ficam ativados por padrão; os outros, desativados. **RPG pools** acompanha HP, MP e as outras reservas dos Status de Roleplay da persona em cada chat, começando pelos valores da persona; os atributos ficam como definidos nela. **Outfit** é uma linha curta sobre o que a persona veste, separada do guarda-roupa. **Custom fields** aceita um nome por linha em **Custom field names**; um chat sem campos de persona começa com esses, e o agente os preenche. Um campo que você desativa fica fora do prompt do agente, dos trackers e do estado dos trackers enviado aos prompts, em todos os chats. Os valores salvos antes são mantidos e voltam quando você ativa o campo novamente. Veja [Cores do personagem e Status de Roleplay](../characters/colors-and-stats.md).
+- **Configurações principais**: **Add as Prompt Section** (ativado por padrão). **Change outfits and forms from the story** (mudar roupas e formas conforme a história, desativado por padrão em **Wardrobe**) troca a roupa ou forma da persona pela opção correspondente no guarda-roupa quando ela muda de roupa ou se transforma na história. Funciona como o Character Tracker para personagens (veja [Guarda-roupa: roupas e transformações](../characters/wardrobe.md)). **Persona fields** tem um botão liga/desliga para **Status**, **Status bars**, **RPG pools**, **Outfit** e **Custom fields**. **Status** e **Status bars** ficam ativados por padrão; os outros, desativados. **RPG pools** acompanha HP, MP e as outras reservas dos Status de Roleplay da persona em cada chat, começando pelos valores da persona; os atributos ficam como definidos nela. **Outfit** é uma linha curta sobre o que a persona veste, separada do guarda-roupa. **Custom fields** aceita um nome por linha em **Custom field names**; um chat sem campos de persona começa com esses, e o agente os preenche. Um campo que você desativa fica fora do prompt do agente, dos trackers e do estado dos trackers enviado aos prompts, em todos os chats. Os valores salvos antes são mantidos e voltam quando você ativa o campo novamente. Veja [Cores do personagem e Status de Roleplay](../characters/colors-and-stats.md).
 
 ### Custom Tracker
 
@@ -256,19 +244,19 @@ Mantém uma rede editável de relações entre os cards de personagem de um chat
 
 ### Memory Nag
 
-Mantém um cofre de memórias curto e editável para cada chat de Roleplay. Ele examina o chat em lotes, organiza as memórias por participantes atuais e anteriores e move as memórias resolvidas para uma lista Resolved que pode ser restaurada. Uma memória pode guardar uma fala curta palavra por palavra quando a formulação exata importa.
+Mantém um cofre de memórias curto e editável para cada chat de Roleplay. Ele examina o chat em lotes, organiza as memórias por participantes atuais e anteriores e move as memórias resolvidas para uma lista Resolved, de onde você pode restaurá-las. Uma memória pode guardar uma fala curta palavra por palavra quando a formulação exata importa.
 
-Depois de cada resposta, uma correspondência de palavras entrega ao tracker só as memórias ativas mais relevantes. O tracker decide se a cena pede um lembrete e só pode escolher entre essas memórias. Ele não pode criar uma memória nova durante a recordação.
+Depois de cada resposta, Marinara usa a correspondência de palavras para entregar ao tracker só as memórias ativas mais relevantes. O tracker decide se a cena pede um lembrete e só pode escolher entre essas memórias. Ele não pode criar uma memória nova durante a recordação.
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: só em Roleplay.
 - **Configurações principais**: **Vault sca connection** (padrão: a conexão do Agent), **Messages per batch** (20), **Maximum memories created per character** (10), **Maximum memories considered per character** (5) e **Maximum memories injected** (3). Use **Scan chat** para o primeiro preenchimento e **Open vault** para pesquisar, adicionar, editar, resolver, restaurar ou excluir memórias.
-- **Posição no prompt**: sem um marcador do preset, os lembretes escolhidos entram na próxima resposta dentro de `<context><memory_nags>…</memory_nags></context>`. Adicione uma seção Memory Nag Agent para posicioná-los você mesmo.
+- **Posição no prompt**: sem um marcador do preset, os lembretes escolhidos são adicionados ao prompt da próxima resposta dentro de `<context><memory_nags>…</memory_nags></context>`. Adicione uma seção Memory Nag Agent para posicioná-los você mesmo.
 - **Dados**: o cofre pertence a um único chat e continua salvo se o pacote for desativado ou desinstalado. Excluir uma memória é permanente e sempre pede confirmação antes.
 
 ### World Maps
 
-Acrescenta à história locais aninhados e ligações espaciais. Você cria regiões, áreas, salas e ligações, se move entre os locais, e a posição atual acrescenta contexto espacial à geração. O Game Mode também ganha uma visão de mapa-múndi.
+Acrescenta à história locais aninhados e ligações espaciais. Você cria regiões, áreas, salas e ligações, se move entre os locais, e a localização atual é adicionada ao prompt como contexto. O Game Mode também ganha uma visão de mapa-múndi.
 
 - **Integração**: pacote de recurso com interface de mapa e contexto de chat, em vez de um agente de fase de geração.
 - **Onde funciona**: Roleplay e Game.
@@ -277,11 +265,11 @@ Acrescenta à história locais aninhados e ligações espaciais. Você cria regi
 
 ## Misc agents
 
-Os agentes diversos acrescentam extras como imagens, música, reações do público e atualizações de card.
+Os agentes diversos acrescentam extras como imagens, música, reações da plateia e atualizações de cards. Esse grupo também inclui pacotes de recursos como Calls, Storyboard e 2D and 3D Avatars, além dos jogos de chat do Conversation (de UNO a Wordle), que **Biblioteca → Agentes** lista em **Jogos de chat**.
 
 ### Echo Chamber
 
-Simula uma plateia ao vivo reagindo à sua cena, em um widget flutuante **Echo** na área do chat. Ele revela uma reação nova a cada 30 segundos.
+Simula uma plateia ao vivo reagindo à sua cena, em um widget flutuante **Echo** na área do chat. Ele revela uma reação nova a cada 30 segundos por padrão. Você pode mudar isso nas configurações dele, de 1 a 300 segundos.
 
 - **Fase**: Parallel.
 - **Onde funciona**: Roleplay.
@@ -303,8 +291,8 @@ Extrai lembranças duradouras de resumos de chat, registros de personagem e lore
 Cria imagens e vídeos. Ele escreve prompts visuais para os momentos importantes e os envia ao seu serviço de imagem ou de vídeo.
 
 - **Fase**: Post-Processing.
-- **Onde funciona**: Roleplay.
-- **Configurações principais**: por padrão, Illustrator roda uma vez a cada 5 mensagens do usuário e do assistente. Mude isso com **Image Run Interval** (intervalo de execução de imagens) no card de cada chat de Roleplay. Os clipes automáticos usam **Video Run Interval** (intervalo de execução de vídeos) quando **Illustrator makes** está em **Pictures and clips** ou **Clips only**. Defina **Video Run Interval** como **0** para desligar os clipes automáticos. Entre as configurações estão **Modelo de prompt**, **Estilo da imagem**, **Anexar a aparência do card** e **Enviar referências de avatar**. Para configurar tudo, veja [Agente Illustrator](../media/illustrator-agent.md).
+- **Onde funciona**: Roleplay. O Game Mode usa a opção **Game Illustrator** em **Chat settings**, e instalar o Illustrator também adiciona selfies ao Conversation.
+- **Configurações principais**: **Image Run Interval** e **Video Run Interval**, definidos por chat (veja [Controlar a frequência dos desenhos](../media/illustrator-agent.md#control-how-often-it-draws)). Entre as configurações estão **Modelo de prompt**, **Estilo da imagem**, **Anexar a aparência do card** e **Enviar referências de avatar**. Para configurar tudo, veja [Agente Illustrator](../media/illustrator-agent.md).
 
 ### Lorebook Keeper
 
@@ -312,7 +300,7 @@ Cria e atualiza entradas de lorebook a partir dos fatos importantes do seu chat,
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: Roleplay. No Game Mode, uma variante de fim de sessão chamada **Game Session Keeper** faz o mesmo trabalho.
-- **Configurações principais**: por padrão, roda uma vez a cada 8 mensagens do usuário e do assistente. **Lorebook de destino** define para onde vão as entradas, com uma opção de escolha automática. Prompts avançados podem retornar o nome de um lorebook gravável ou um alias, como `world`, `npc`, `scene` ou `player`. Os destinos de alias ausentes são criados e vinculados ao chat. Sem destino, continua valendo o comportamento de um único lorebook.
+- **Configurações principais**: por padrão, roda uma vez a cada 8 mensagens do usuário e do assistente. **Lorebook de destino** define para onde vão as entradas, com uma opção de escolha automática. Prompts avançados podem retornar o nome de um lorebook gravável ou um alias, como `world`, `npc`, `scene` ou `player`. Os destinos de alias ausentes são criados e vinculados ao chat. Se nenhum destino for indicado, o Lorebook Keeper escreve em um único lorebook, como antes.
 - **Excluir mensagens armazenadas do histórico do chat** (no card do Lorebook Keeper do chat): as mensagens até a última execução bem-sucedida do Keeper saem do histórico do chat, mantendo as mais recentes (10 por padrão). Elas continuam no chat, e seus fatos chegam ao prompt pelo lorebook. Com **Descartar mensagens antigas em blocos** ativado, elas saem um bloco inteiro por vez.
 - **Executar com resumos** (no card Lorebook Keeper do chat): com resumos automáticos, executa na mesma resposta em vez do contador. As novas entradas e as mensagens que ficam fora do Histórico do chat mudam o prompt no turno do resumo e quebram cache uma vez. Sem resumos usa seu contador.
 
@@ -338,7 +326,7 @@ Lê o clima da cena e toca a música que combina. Ele pode usar Spotify, YouTube
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: Roleplay e Game.
-- **Configurações principais**: a configuração **Music Player** escolhe o provedor, e cada provedor precisa da sua própria configuração. Para o passo a passo completo do Spotify, do YouTube e da música local, veja [Music DJ](../media/music.md).
+- **Configurações principais**: a configuração **Music player** escolhe o provedor, e cada provedor precisa da sua própria configuração. Para o passo a passo completo do Spotify, do YouTube e da música local, veja [Music DJ](../media/music.md).
 
 ### Haptic Feedback
 
@@ -354,11 +342,11 @@ Acrescenta botões de escolha clicáveis, no estilo "What will you do?", depois 
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: Roleplay.
-- **Configurações principais**: **Edit** para reescrever as opções e **Re-roll** para gerar opções novas. **Com orientação** abre uma janela onde você digita o que as novas opções devem fazer e depois gera outras seguindo essa orientação. Ative **Add CYOA choices to the message box instead of sending them** (adicionar as escolhas CYOA à caixa de mensagem em vez de enviá-las) em **Configurações → Conversando → Caixa de mensagem** para que as escolhas clicadas vão para a sua caixa de mensagem.
+- **Configurações principais**: **Edit** para reescrever as opções e **Re-roll** para gerar opções novas. **Guided** (guiado) abre uma janela em que você digita o que as novas opções devem fazer e depois gera as opções de novo seguindo o que você escreveu. Ative **Add CYOA choices to the message box instead of sending them** (adicionar as escolhas CYOA à caixa de mensagem em vez de enviá-las) em **Configurações → Conversando → Caixa de mensagem** para que as escolhas clicadas vão para a sua caixa de mensagem.
 
 ### Storyboard
 
-Planeja storyboards, estáticos ou animados, a partir de trocas já concluídas do Roleplay e da narração do Game. O planejamento separado e a formatação que leva em conta o provedor preservam a ordem da história, a identidade dos personagens e o estilo escolhido nos quadros-chave e nos vídeos.
+Planeja storyboards, estáticos ou animados, a partir de trocas já concluídas do Roleplay e da narração do Game. As etapas separadas de planejamento e a formatação adequada a cada provedor preservam a ordem da história, a identidade dos personagens e o estilo escolhido nos quadros-chave e nos vídeos.
 
 - **Integração**: pacote de agente; o Game e o Roleplay usam os modelos de prompt e as configurações dele por meio da integração do Storyboard no Engine.
 - **Onde funciona**: Roleplay e Game.
@@ -444,21 +432,19 @@ Acrescenta uma partida para dois jogadores em que as duas escolhas ficam escondi
 - **Onde funciona**: Conversation.
 - **Configurações principais**: inicie pelo seletor de jogos ou com `/rps` e depois escolha o oponente e se a partida é melhor de três, de cinco ou de sete. Instalar ou remover o pacote exige reiniciar.
 
-<a id="blackjack"></a>
 ### Blackjack
 
 Mesa contra a casa para personagens Conversation.
 
-- **Integração**: pacote de jogo Conversation.
+- **Integração**: pacote de jogo do Conversation.
 - **Onde funciona**: Conversation.
 - **Configurações principais**: inicie com `/blackjack` ou prompt de personagem. Ative **Blackjack** em **Configurações do chat → Agentes → Comandos** para iniciarem sozinhos. Instalar exige reinício, remover não.
 
-<a id="wordle"></a>
 ### Wordle
 
 Corrida diária de palavras Wordle com personagens Conversation.
 
-- **Integração**: pacote de jogo Conversation.
+- **Integração**: pacote de jogo do Conversation.
 - **Onde funciona**: Conversation.
 - **Configurações principais**: inicie hoje com `/wordle`. Ative **Wordle** em **Configurações do chat → Agentes → Comandos** para iniciarem sozinhos. Instalar exige reinício, remover não.
 

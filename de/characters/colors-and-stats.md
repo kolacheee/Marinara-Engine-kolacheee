@@ -14,6 +14,8 @@ Der Tab **Colors** stellt drei Farben ein: die Namensfarbe, die Dialogfarbe und 
 
 **Extract Colors from Avatar** (Farben aus dem Avatar übernehmen) wählt alle drei Farben aus dem Avatarbild. Solange noch kein Avatar vorhanden ist, ist die Schaltfläche deaktiviert und trägt die Beschriftung **Upload an avatar first**. Danach kannst du jede Farbe trotzdem von Hand ändern.
 
+<a id="the-three-colors"></a>
+
 ### Die drei Farben
 
 Stell jede Farbe über das Farbfeld ein oder tippe einen Wert ein:
@@ -34,11 +36,13 @@ linear-gradient(90deg, #f59e0b, #ef4444)
 
 Die Transparenz änderst du unter **Einstellungen → Roleplay → Roleplay-Nachrichten → Hintergrunddeckkraft der Roleplay-Nachrichten**.
 
-Der Schieberegler skaliert die Transparenz, die in der Farbe der Nachrichtenbox deines Charakters und deiner Persona gespeichert ist: Eine Farbe mit eigenem Alpha, etwa `rgba(255, 255, 255, 0.25)` oder `#FFFFFF40`, zeigt sich in diesem Alpha, multipliziert mit dem eingestellten Wert des Schiebereglers. Deine gespeicherten Farbwerte bleiben, wie sie sind. Namens- und Dialogfarben sind davon nicht betroffen.
+Der Schieberegler skaliert die Transparenz, die in der Farbe der Nachrichtenbox deines Charakters und deiner Persona gespeichert ist: Hat eine Farbe einen eigenen Alpha-Wert (Transparenz), etwa `rgba(255, 255, 255, 0.25)` oder `#FFFFFF40`, verwendet die Sprechblase diesen Wert multipliziert mit dem Wert des Schiebereglers. Deine gespeicherten Farbwerte bleiben, wie sie sind. Namens- und Dialogfarben sind davon nicht betroffen.
 
-Ist **Preset-Farben anwenden** an, bestimmt die Hintergrundfarbe, die du für das Chat-Widget wählst, die Füllung der Sprechblase, und der Schieberegler legt die Transparenz dieser Füllung direkt fest.
+Ist **Preset-Farben anwenden** an, bestimmt die Hintergrundfarbe, die du für das Chat-Widget wählst, die Farbe der Sprechblase, und allein der Schieberegler legt ihre Transparenz fest.
 
-Hintergrund-Hooks benutzerdefinierter Themes und Card CSS können die app-eigene Gestaltung der Sprechblasen weiterhin überschreiben.
+Hintergrundeinstellungen benutzerdefinierter Themes und Card CSS können die app-eigene Gestaltung der Sprechblasen weiterhin überschreiben.
+
+<a id="where-your-colors-show"></a>
 
 ### Wo die Farben auftauchen
 
@@ -84,24 +88,28 @@ JSON ist ein Klartextformat für Daten. Damit kannst du einen ganzen Satz Status
 
 Ist der Text kein gültiges JSON, fehlt einer Leiste einer dieser Werte oder liegt ihr `max` unter 1, erscheint über dem Feld ein Fehler. Die Leisten bleiben unverändert, bis du ihn behebst. Klick auf **Felder**, um die Leisten wieder als Zeilen zu sehen.
 
+<a id="mrpg-picks-on-a-card"></a>
+
 ### MRPG-Auswahl auf einer Karte
 
-Beide **Stats**-Tabs haben einen Abschnitt **Game Mode** mit einem Block **MRPG** für Spiele mit MRPG-Klassen (also jedes neue Spiel). Die MRPG-Werte jedes Charakters werden in jedem Spiel neu ausgewürfelt. Deshalb stehen auf der Karte keine Zahlen, sondern nur drei Festlegungen. Ein Assistent fragt sie Schritt für Schritt ab:
+Beide Tabs **Statistik** haben einen Abschnitt **Game Mode** mit einem Block **MRPG** für Spiele mit MRPG-Klassen (also jedes neue Spiel). Die MRPG-Werte jedes Charakters werden in jedem Spiel neu ausgewürfelt. Deshalb stehen auf der Karte keine Zahlen, sondern nur drei Festlegungen. Ein Assistent fragt sie Schritt für Schritt ab:
 
 1. **Tree** (Baum): der Baum, in dem der Charakter beginnt. **Auto** leitet ihn aus Beschreibung und Persönlichkeit der Karte ab und zeigt den daraus ermittelten Baum an.
-2. **Strong in** (Stark in): bis zu zwei Werte, bei denen der Charakter gut wächst. Bei jedem Wert steht, was er bewirkt.
-3. **Weak in** (Schwach in): ein Wert, bei dem der Charakter schlecht wächst, oder keiner.
-4. **Review** (Übersicht): die Klasse, mit der der Charakter in einem neuen Spiel auf Stufe 1 beginnt, mit seiner Reihe, allen Werten, MP und Stamina.
+2. **Stark in**: bis zu zwei Werte, die bei diesem Charakter schneller steigen. Der Assistent zeigt, was jeder Wert bewirkt.
+3. **Schwach in**: ein Wert, der langsamer steigt, oder keiner.
+4. **Übersicht**: die Klasse, mit der der Charakter in einem neuen Spiel auf Stufe 1 beginnt, mit seiner Kampfreihe, allen Werten, MP und Stamina.
 
-Jede Festlegung bleibt erhalten, sobald du sie triffst. Mit **Back** (Zurück), **Next** (Weiter) und den Schrittnamen wechselst du zwischen den Schritten. Klick im letzten Schritt auf **Finish** (Fertig). Danach zeigt der Block die Übersicht: die Startklasse und ihre Werte, wobei die starken und schwachen markiert sind. Mit **Edit** (Bearbeiten) öffnest du den Assistenten erneut. Speichere die Karte wie gewohnt, um die Änderungen zu behalten.
+Jede Festlegung bleibt erhalten, sobald du sie triffst. Mit **Zurück**, **Weiter** und den Schrittnamen wechselst du zwischen den Schritten. Klick im letzten Schritt auf **Fertig**. Danach zeigt der Block die Übersicht: die Startklasse und ihre Werte, wobei die starken und schwachen markiert sind. Mit **Bearbeiten** öffnest du den Assistenten erneut. Speichere die Karte wie gewohnt, um die Änderungen zu behalten.
 
-Die Auswahl der starken und schwachen Werte beeinflusst das verborgene Wachstum des Charakters in jedem Spiel. Sein Schwesterbaum ergibt sich im Spiel aus seinem Temperament, nicht aus der Karte. Siehe [Game Mode: MRPG-Klassen](../game/mrpg-classes.md#choose-a-characters-trees).
+Die Auswahl unter **Stark in** und **Schwach in** macht es in jedem Spiel wahrscheinlicher oder unwahrscheinlicher, dass bestimmte Werte steigen. Sein Schwesterbaum ergibt sich im Spiel aus seinem Temperament, nicht aus der Karte. Siehe [Game Mode: MRPG-Klassen](../game/mrpg-classes.md#choose-a-characters-trees).
 
 Die **Roleplay-Werte** unter dem Block sind die oben beschriebenen Ressourcen und Attribute. Roleplay-Chats und Legacy-Spiele verwenden sie. Ein MRPG-Spiel verwendet stattdessen den MRPG-Block und erstellt nie einen Bogen aus den Roleplay-Werten.
 
+<a id="game-mode-icon"></a>
+
 ### Symbol für Game Mode
 
-Beide **Stats**-Tabs haben einen Block **Game-Mode-Symbol**. Er legt das Bild auf dem runden Token dieses Charakters oder dieser Persona fest, das bei einem Kampf in Game Mode auf dem Spielfeld erscheint. Ein kleines Token neben den Optionen zeigt, was das Spielfeld darstellen wird.
+Beide **Stats**-Tabs haben einen Block **Game-Mode-Symbol**. Er legt das Bild auf dem runden Token dieses Charakters oder dieser Persona fest, das bei einem Kampf in Game Mode auf dem Spielfeld erscheint. Ein kleines Token neben den Optionen zeigt als Vorschau, wie es auf dem Spielfeld aussehen wird.
 
 - **Avatar** ist der Standard. Es verwendet den Avatar oder, wenn keiner vorhanden ist, die Initialen.
 - **Custom image** (eigenes Bild) verwendet ein Bild aus der Galerie der Karte. Wähle eines der dort angezeigten Bilder oder lade ein neues hoch, das der Galerie hinzugefügt wird. Speichere die Karte einmal, bevor du diese Option nutzt.
@@ -109,26 +117,30 @@ Beide **Stats**-Tabs haben einen Block **Game-Mode-Symbol**. Er legt das Bild au
 
 Dasselbe Bild erscheint für diesen Charakter auch in den anderen Kampfstilen. Löschst du das ausgewählte Bild aus der Galerie, weist der Block darauf hin. Wähle ein anderes oder wechsle zurück zu **Avatar**.
 
+<a id="ruleset-sheets"></a>
+
 ### Regelsatzbögen
 
 Ist ein Game-Mode-Regelsatz installiert, etwa 5e (SRD 5.1), bekommen beide **Stats**-Tabs unter den Bereichen oben einen Block **Ruleset sheets** (Regelsatzbögen). Er hat einen aufklappbaren Eintrag je installiertem Regelsatz. Er erscheint auch, wenn eine Karte noch einen Bogen für einen Regelsatz enthält, den du nicht mehr hast.
 
 Ein Bogen ist die Startkonfiguration dieses Charakters für diesen Regelsatz. Ein neues Spiel mit dem Regelsatz übernimmt eine Kopie davon. Änderungen im Spiel bleiben in diesem Spiel und gelangen nie zurück auf die Karte.
 
-1. Klapp den Eintrag auf und klick auf **Add a sheet** (Bogen hinzufügen). Du bekommst einen leeren Bogen, in dem jeder Wert auf dem Standard des Regelsatzes steht.
+1. Klapp den Eintrag auf und klick auf **Bogen hinzufügen**. Du bekommst einen leeren Bogen, in dem jeder Wert auf dem Standard des Regelsatzes steht.
 2. Füll ihn aus. Der Aufbau kommt vom Regelsatz: Attributswerte mit ihren Modifikatoren, nach Abschnitten gruppierte Felder, Listen wie Angriffe und Zauber sowie Fertigkeiten und Rettungswürfe mit einer Ausbildungsstufe und einem Zusatzbonus. Berechnete Werte wie ein Übungsbonus oder die passive Wahrnehmung aktualisieren sich beim Tippen und lassen sich nicht bearbeiten.
 3. Speichere Charakter oder Persona wie gewohnt.
 
 Du kannst auch Professor Mari bitten, einen Bogen auszufüllen oder zu ändern, etwa: „Gib Rook einen Brawn-Wert von 2 und füge Rooks Ausrüstung ein Brecheisen hinzu.“ Sie schreibt nur den Bogen dieses Regelsatzes, hält jeden Wert innerhalb der Grenzen des Regelsatzes und zeigt die Änderung auf einer Änderungskarte.
 
-Manche Regelsätze bringen fertige Zauber, Angriffe und Merkmale mit. Listen, die sie füllen, haben eine Schaltfläche **Add from catalog** (Aus Katalog hinzufügen), die eine durchsuchbare Auswahl öffnet. Die Zeilen, die sie hinzufügt, sind Kopien, die du wie jede andere bearbeiten kannst.
+Manche Regelsätze bringen fertige Zauber, Angriffe und Merkmale mit. Listen, die sie füllen, haben eine Schaltfläche **Aus dem Katalog hinzufügen**, die eine durchsuchbare Auswahl öffnet. Die Zeilen, die sie hinzufügt, sind Kopien, die du wie jede andere bearbeiten kannst.
 
-- Eine Zelle, die der Regelsatz für dich verwaltet, etwa Anwendungen, die einem Attributswert folgen, oder eine Klassenressource, die mit der Stufe wächst, wird an Ort und Stelle angezeigt, lässt sich aber nicht bearbeiten. Sie trägt den Hinweis „Set by the ruleset“ und wird bei jeder Bearbeitung des Bogens neu berechnet.
-- Hat sich der Text des Regelsatzes für eine dieser Zeilen geändert, seit du sie ausgewählt hast, nennt eine Zeile unter der Liste, wie viele Zeilen neueren Text haben, zusammen mit der Schaltfläche **Review** (Prüfen). Die Prüfung zeigt jede Zeile mit deinem Text neben dem des Regelsatzes und mit einem Häkchen pro Zeile. **Update selected** (Auswahl aktualisieren) schreibt nur die angehakten Zeilen. Verglichen wird nur Text. Zahlen, Schalter und alles, was du in eine andere Spalte getippt hast, bleiben unberührt.
+- Manche Zellen füllt der Regelsatz aus, etwa eine Anzahl von Anwendungen, die von einem Attributswert abhängt, oder eine Klassenressource, die mit der Stufe wächst. Du kannst diese Zellen sehen, aber nichts darin eingeben. Sie zeigen den Hinweis „Vom Regelsatz festgelegt“ und werden bei jeder Bearbeitung des Bogens neu berechnet.
+- Hat sich der Text des Regelsatzes für eine dieser Zeilen geändert, seit du sie ausgewählt hast, nennt eine Zeile unter der Liste, wie viele Zeilen neueren Text haben, zusammen mit der Schaltfläche **Prüfen**. Die Prüfung zeigt jede Zeile mit deinem Text neben dem des Regelsatzes und mit einem Häkchen pro Zeile. **Auswahl aktualisieren** schreibt nur die angehakten Zeilen. Verglichen wird nur Text. Zahlen, Schalter und alles, was du in eine andere Spalte getippt hast, bleiben unberührt.
 
-Ein Bogen für einen Regelsatz, den du nicht installiert hast, bleibt erhalten. Er erscheint als eine Zeile mit der Schaltfläche **Remove** (Entfernen), wird nie an die KI geschickt, lässt sich wieder bearbeiten, sobald du den Regelsatz installierst, und reist beim Export mit der Karte mit. Ein Bogen für einen installierten Regelsatz, den diese Version nicht lesen kann, etwa einer, den eine neuere Version gespeichert hat, bleibt ebenfalls unverändert erhalten. Sein Eintrag bietet nur **Remove this sheet** (diesen Bogen entfernen) an, damit ein neuer Bogen ihn nie versehentlich überschreibt. Jeder Bogen darf höchstens 64 KB groß sein.
+Ein Bogen für einen Regelsatz, den du nicht installiert hast, bleibt erhalten. Er erscheint als eine Zeile mit der Schaltfläche **Entfernen** und wird nie an die KI geschickt. Sobald du den Regelsatz installierst, kannst du ihn wieder bearbeiten. Beim Export der Karte wird er mit exportiert. Ein Bogen für einen installierten Regelsatz, den diese Version nicht lesen kann, etwa einer, den eine neuere Version gespeichert hat, bleibt ebenfalls unverändert erhalten. Sein Eintrag bietet nur **Diesen Bogen entfernen** an, damit ein neuer Bogen ihn nie versehentlich überschreibt. Jeder Bogen darf höchstens 64 KB groß sein.
 
 Regelsatzbögen sind unabhängig von **Roleplay-Werte aktivieren**. Ein Spiel mit den eigenen Regeln von Marinara ignoriert sie. Ein Spiel mit Regelsatz nutzt für seine Proben den Bogen statt der Attribute oben.
+
+<a id="how-agents-update-your-stats"></a>
 
 ## Wie Agenten die Werte aktualisieren
 
@@ -139,7 +151,7 @@ Der Tab **Stats** legt den Startzustand des Chats fest. Agenten aktualisieren nu
 | **Pools** eines Charakters wie HP | Der Agent **Character Tracker**, abhängig von Kämpfen, Heilung und Ereignissen der Geschichte. Die Persona des Spielers verfolgt er nicht. |
 | **Statusleisten der Persona** | Der Agent **Persona Stats**, nach jeder Nachricht. |
 | **Vorräte** der Persona, etwa HP | Der Agent **Persona Stats**, wenn **RPG pools** unter seinen **Persona fields** an ist. Jeder Chat beginnt mit den Werten von hier. |
-| **Roleplay Stats** wie STR und DEX | Kein Agent. Sie werden mit der Karte für Kampf und Game Mode mitgeschickt sowie für optionale Würfe in Roleplay oder Game Mode. |
+| **Roleplay-Werte** wie STR und DEX | Kein Agent. Sie werden mit der Karte für Kampf und Game Mode mitgeschickt sowie für optionale Würfe in Roleplay oder Game Mode. |
 
 Schaltest du den passenden Agenten nicht ein, bleiben die Tracker-Werte auf den Standardwerten, die du gesetzt hast. Der Tab **Stats** allein aktualisiert während des Spiels nichts. Wie du diese Agenten einschaltest, steht unter [Referenz der herunterladbaren Agenten](../agents/built-in-agents.md).
 

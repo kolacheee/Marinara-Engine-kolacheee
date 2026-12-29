@@ -1,8 +1,8 @@
 # Recursos do jogo: música, som, sprites e planos de fundo
 
-Os recursos do jogo são os arquivos de mídia que o Game Mode toca e mostra: música, som, arte de personagens e planos de fundo de cena. Este guia mostra como usar o conjunto inicial, enviar os seus próprios arquivos no **Asset Browser** (navegador de recursos), limitar os recursos que um jogo pode usar e gerar efeitos sonoros e música.
+Os recursos do jogo são os arquivos de mídia que o Game Mode toca e mostra: música, som, arte de personagens e planos de fundo de cena. Este guia mostra como usar o conjunto inicial, enviar os seus próprios arquivos no **Asset browser** (navegador de recursos), limitar os recursos que um jogo pode usar e gerar efeitos sonoros e música.
 
-O Game Mode lê a biblioteca sozinho. Ele escolhe a música, o som ambiente e os planos de fundo a partir da cena, então você não atribui recursos à mão durante o jogo.
+O Game Mode usa a biblioteca automaticamente. Ele escolhe a música, o som ambiente e os planos de fundo a partir da cena, então você não atribui recursos à mão durante o jogo.
 
 | Categoria | O que é |
 | --- | --- |
@@ -24,22 +24,22 @@ As pastas **Backgrounds** e **Sprites** do Asset Browser começam vazias. Nenhum
 
 Todo o áudio incluído tem licença CC0 (domínio público, livre para usar). Os créditos de cada arquivo ficam em um arquivo `CREDITS.md` que acompanha os recursos no disco. Ele não aparece no aplicativo.
 
-Os arquivos e as pastas incluídos são protegidos. Você não pode excluí-los nem movê-los no **Asset Browser**, mas pode renomeá-los ou copiá-los.
+Os arquivos e as pastas incluídos são protegidos. Você não pode excluí-los nem movê-los no **Asset browser**, mas pode renomeá-los ou copiá-los.
 
 ## Abrir o Asset Browser
 
-O **Asset Browser** é um gerenciador de arquivos para os recursos do jogo. Abra-o em **Settings** (Configurações):
+O **Asset browser** é um gerenciador de arquivos para os recursos do jogo. Abra-o em **Settings** (Configurações):
 
-1. Abra **Settings**.
+1. Abra **Settings** (Configurações).
 2. Vá para a aba **Game**.
-3. Localize **Recursos do jogo** e clique em **Asset Browser**.
+3. Localize **Recursos do jogo** e clique em **Asset browser**.
 
 Ou abra-o a partir de um jogo:
 
 1. Abra um chat de Game Mode.
 2. Clique ou toque no botão **Game Assets** (o ícone de pasta), perto do canto superior direito do chat. Você pode arrastá-lo para outro lugar no computador ou no celular.
 
-O botão só aparece em chats de Game Mode. Ele abre **Game Assets** com o **Asset Browser** dentro, como uma janela móvel no computador ou um painel de largura total no celular. Se você usou **Devolver para Configurações do chat** para movê-lo, abra a seção **Game Assets** em Configurações do chat.
+O botão só aparece em chats de Game Mode. Ele abre **Game Assets** com o **Asset browser** dentro, como uma janela móvel no computador ou um painel de largura total no celular. Se você usou **Devolver para Configurações do chat** para movê-lo, abra a seção **Game Assets** em Configurações do chat.
 
 A barra de ferramentas mostra uma trilha de navegação que começa em **Game Assets**, um botão liga/desliga entre **Grid view** e **List view**, os botões **Upload**, **New**, **Rescan** e **Open in system folder** e uma caixa **Search in folder**. Em telas mais largas, uma árvore de pastas à esquerda ajuda a pular entre as categorias.
 
@@ -49,7 +49,7 @@ Marinara confere cada envio com as regras de [Tipos e tamanhos de arquivo](#file
 
 ### Enviar pelo Asset Browser
 
-1. Abra o **Asset Browser**.
+1. Abra o **Asset browser**.
 2. Abra uma das cinco pastas de categoria, ou uma subpasta dentro dela.
 3. Clique em **Upload** (enviar) e escolha os arquivos, ou arraste os arquivos para a área de arquivos.
 
@@ -60,8 +60,8 @@ Você precisa estar dentro de uma pasta de categoria. Se soltar arquivos no nív
 1. Abra **Settings** e vá para a aba **Game**.
 2. Em **Game Assets**, escolha uma categoria em **Type** (tipo): **Music**, **Ambient**, **Sound Effects**, **Sprites** ou **Backgrounds**.
 3. Defina o destino em **Folder** (pasta), ou mantenha o padrão.
-4. Clique em **Choose Files** (escolher arquivos) e selecione os seus arquivos.
-5. Clique em **Upload to Server** (enviar ao servidor).
+4. Clique em **Choose files** (escolher arquivos) e selecione os seus arquivos.
+5. Clique em **Upload to server** (enviar ao servidor).
 
 Se não funcionou, a mensagem de erro lista os tipos de arquivo aceitos para aquela categoria. Para música, confira o caminho da pasta (veja [A regra da pasta de música](#the-music-folder-rule)).
 
@@ -75,6 +75,8 @@ Valores padrão de **Folder**:
 | **Sprites** | `generic-fantasy` |
 | **Backgrounds** | `custom` |
 
+<a id="file-types-and-sizes"></a>
+
 ### Tipos e tamanhos de arquivo
 
 | Categoria | Tipos de arquivo aceitos |
@@ -85,12 +87,14 @@ Valores padrão de **Folder**:
 
 Arquivos de áudio e de imagem podem ter até 50 MB cada. Arquivos de texto podem ter até 10 MB.
 
+<a id="the-music-folder-rule"></a>
+
 ### A regra da pasta de música
 
 Toda trilha de música precisa ficar em um caminho de três níveis, `state/genre/intensity`, por exemplo `exploration/fantasy/calm`. Se o caminho não bater, o envio falha. É por essa organização que o Game Mode sabe quando tocar cada trilha.
 
 - Estado: `exploration`, `dialogue`, `combat`, `travel_rest`.
-- Gênero: `fantasy`, `horror`, `romance`, `mystery`, `scifi`, `modern`, `slice_of_life`, `adventure`, `drama`, `custom` ou a família de um cenário (veja abaixo), como `wuxia`.
+- Gênero: `fantasy`, `horror`, `romance`, `mystery`, `scifi`, `modern`, `slice_of_life`, `adventure`, `drama` ou `custom`.
 - Intensidade: `calm`, `tense`, `intense`.
 
 As pastas de ambiente, efeito sonoro, sprite e plano de fundo não têm essa regra. Dê às subpastas delas o nome que quiser.
@@ -115,13 +119,13 @@ No computador, clique com o botão direito em um arquivo ou pasta, ou use o menu
 | **Open in system folder** (abrir na pasta do sistema) | Mostra a pasta no gerenciador de arquivos do computador. |
 | **Delete folder** (excluir pasta) | Se houver arquivos dentro, marque **Delete everything inside** (excluir tudo o que está dentro) antes. |
 
-**New** (novo), na barra de ferramentas, cria **New folder**, **New text file** ou **New markdown file** na pasta atual. Para agir sobre vários arquivos, marque as caixas de seleção deles. Uma barra mostra quantos estão selecionados, com **Select all** (selecionar tudo), **Move**, **Copy** e **Delete**. Pastas grandes carregam em partes, com um botão **Load more** (carregar mais).
+**New** (novo), na barra de ferramentas, cria **New folder**, **New text file** ou **New markdown file** na pasta atual. Para agir sobre vários arquivos, marque as caixas de seleção deles. Uma barra mostra quantos estão selecionados, com **Select all** (selecionar tudo), **Move**, **Copy** e **Delete**. Pastas grandes carregam em partes. Clique em **Load more** (carregar mais) para ver a próxima parte.
 
 Cada pasta pode guardar uma nota curta. Clique no texto de descrição, ou na dica **Add description...** (adicionar descrição), para escrever uma. As cinco pastas de categoria têm descrições fixas.
 
 ### Reanalisar depois de mudanças feitas por fora
 
-Marinara mantém uma lista interna dos recursos para que o Game Mode os encontre rápido. Os envios feitos pelo aplicativo a atualizam automaticamente. Se você copiar arquivos para a pasta de recursos do jogo no seu computador, por fora do aplicativo, clique em **Rescan** (reanalisar) para ler a pasta de novo. **Rescan** fica na barra de ferramentas do **Asset Browser** e em **Recursos do jogo**, em **Settings**.
+Marinara mantém uma lista interna dos recursos para que o Game Mode os encontre rápido. Os envios feitos pelo aplicativo a atualizam automaticamente. Se você copiar arquivos para a pasta de recursos do jogo no seu computador, por fora do aplicativo, clique em **Rescan** (reanalisar) para ler a pasta de novo. **Rescan** fica na barra de ferramentas do **Asset browser** e em **Recursos do jogo**, em **Settings**.
 
 ### Abrir a pasta no seu computador
 
@@ -137,20 +141,24 @@ Um chat de Game Mode pode usar só algumas das suas pastas de recursos, por exem
 
 Uma barra mostra "All folders included" ou quantas pastas estão excluídas. **Reset to all** (redefinir para todas) inclui tudo de novo. A escolha fica salva só para aquele chat. Ela muda as pastas das quais o Game Mode pode escolher, e não exclui nem esconde nenhum arquivo.
 
+<a id="match-assets-by-meaning"></a>
+
 ## Encontrar recursos pelo significado
 
-O Game Mode e as **Deixas sonoras** do Roleplay escolhem um recurso pelas palavras nos nomes de suas pastas e arquivos, então um pedido de "fogo crepitando" não encontra um arquivo chamado `hearth.ogg`. **Encontrar recursos pelo significado** também compara significados. A opção usa embeddings: números que um modelo cria a partir de texto, de modo que textos sobre a mesma coisa tenham números próximos. Funciona para música, som ambiente, efeitos sonoros e planos de fundo.
+O Game Mode e os **Sound Cues** (sinais sonoros) do Roleplay escolhem um recurso pelas palavras nos nomes das pastas e do arquivo. Por isso, um pedido de "crackling fire" (fogo crepitando) não encontra um arquivo chamado `hearth.ogg` (lareira). **Match assets by meaning** (encontrar recursos pelo significado) também compara os significados. A opção usa embeddings: números que um modelo gera a partir de um texto, de modo que textos sobre a mesma coisa recebem números próximos. Ela funciona com música, som ambiente, efeitos sonoros e planos de fundo.
 
 **Antes de começar:** escolha um modelo para a tarefa **Embeddings** em **Conexões**, ou mantenha **Nenhuma (modelo local embutido)**. Veja [Embeddings](../connections/providers-reference.md#embeddings).
 
-1. Abra **Configurações** e vá para a aba **Importações**.
+1. Abra **Settings** e vá para a aba **Data**.
 2. Em **Recursos do jogo**, ative **Encontrar recursos pelo significado**.
 
-A configuração começa desativada. Quando você a ativa, Marinara vetoriza cada arquivo de música, som ambiente, efeito sonoro e plano de fundo: cria os números de cada arquivo uma vez. Uma biblioteca grande demora, e até terminar uma cena pode usar a correspondência por palavras. Depois disso, apenas arquivos novos ou alterados são vetorizados, por exemplo, após um upload ou **Analisar de novo**. Se você mudar o modelo de **Embeddings**, Marinara vetoriza a biblioteca novamente.
+A opção começa desativada. Quando você a ativa, Marinara vetoriza todos os arquivos de música, ambiente, efeito sonoro e plano de fundo: gera os números de cada arquivo uma única vez. Uma biblioteca grande leva um tempo e, até isso terminar, uma cena pode usar apenas a correspondência por palavras. Depois disso, só os arquivos novos ou alterados são vetorizados, por exemplo depois de um envio ou de um **Rescan**. Se você trocar o modelo de **Embeddings**, Marinara vetoriza a biblioteca de novo.
 
-Marinara compara um pedido com a categoria, os nomes das pastas, o nome do arquivo, as notas das pastas e, no caso de um som gerado, a descrição de cada recurso. Com um modelo de embeddings que leia imagens, como o Nemotron-3.5-Embed-1B embutido, um plano de fundo também é comparado pelo que sua imagem mostra, então um nome de arquivo vago importa menos. Um arquivo precisa ter significado próximo o bastante para ser escolhido. Se nenhum tiver, a correspondência por palavras decide, como acontece com a configuração desativada.
+Marinara compara um pedido com a categoria, os nomes das pastas, o nome do arquivo e as notas das pastas de cada recurso e, no caso de um som gerado, com a descrição dele. Com um modelo de embedding que lê imagens, como o Nemotron-3.5-Embed-1B embutido, um plano de fundo também é comparado pelo que a imagem mostra, então um nome de arquivo vago importa menos. Um arquivo precisa ter um significado próximo o bastante para ser escolhido. Se nenhum arquivo tiver um significado próximo o bastante, Marinara faz a correspondência por palavras, como acontece com a opção desativada.
 
 Se não funcionar: teste o modelo de embeddings com **Testar embedding** na conexão dele. **Nenhuma (modelo local embutido)** não funciona nas versões Lite nem no Android, então escolha um modelo de embeddings nesses casos; caso contrário, a correspondência usa apenas palavras.
+
+<a id="generated-sound-effects-and-music"></a>
 
 ## Efeitos sonoros e música gerados
 
@@ -176,13 +184,13 @@ Cada botão liga/desliga precisa que a função correspondente esteja ativada na
 Durante o jogo:
 
 - **Sound effects.** Depois dos turnos do GM (o mestre do jogo), Marinara pede ao serviço sons curtos que combinem com a cena.
-- **Music.** Marinara compõe uma trilha instrumental, de cerca de dois minutos, para cada lugar que a equipe visita e para cada tipo de luta, como uma luta contra chefe. Cada trilha é criada uma vez e reaproveitada. A trilha de um lugar novo começa em uma troca de cena posterior, para a música não entrar no meio da cena. A trilha de uma luta entra gradualmente assim que fica pronta.
+- **Music.** Marinara compõe uma trilha instrumental, de cerca de dois minutos, para cada lugar que a equipe visita e para cada tipo de luta, como uma luta contra chefe. Cada trilha é criada uma vez e reaproveitada. A trilha de um lugar novo começa em uma troca de cena posterior, para a música não mudar no meio da cena. A trilha de uma luta entra gradualmente assim que fica pronta.
 
 Os sons e as trilhas gerados ficam salvos com os seus recursos do jogo, então o mesmo som não é criado duas vezes. Um som gerado também mantém a descrição usada para criá-lo. O Game Mode e as **Deixas sonoras** do Roleplay podem então escolhê-lo para um pedido posterior formulado de outra maneira. Se o **Music DJ** tocar música no jogo, o Game Mode não gera música.
 
 ## Pasta de música personalizada do Music DJ
 
-O **Music DJ** é um agente auxiliar que pode tocar música durante um jogo. No modo Custom, ele toca trilhas de uma pasta que você escolhe. Quando você ativa o **Music DJ** em um chat, as configurações dele mostram **Apply to** (aplicar a). Essa opção salva a pasta para este chat, para o único personagem do chat ou para todos os chats. **In use:** (em uso) mostra a pasta que o chat toca. Com **All chats (default)** (todos os chats, padrão), a fonte **Game Assets** recebe um caminho dentro dos seus recursos do jogo, como `music` ou `music/combat`. Para dar a um chat ou personagem uma pasta própria, veja [Use uma pasta diferente para um chat ou personagem](../media/music.md#use-a-different-folder-for-a-chat-or-character).
+O **Music DJ** é um agente auxiliar que pode tocar música durante um jogo. No modo Custom, ele toca trilhas de uma pasta que você escolhe. Quando você ativa o **Music DJ** em um chat, as configurações dele mostram **Apply to** (aplicar a). Essa opção define se a pasta é salva para este chat, para o único personagem do chat ou para todos os chats. **In use:** (em uso) mostra a pasta que o chat toca. Com **All chats (default)** (todos os chats, padrão), a fonte **Game Assets** recebe um caminho dentro dos seus recursos do jogo, como `music` ou `music/combat`. Para dar a um chat ou personagem uma pasta própria, veja [Use uma pasta diferente para um chat ou personagem](../media/music.md#use-a-different-folder-for-a-chat-or-character).
 
 O editor completo do **Music DJ** tem uma seção **Custom Music Library** (biblioteca de música personalizada). **Use Game Assets music folder** (usar a pasta de música dos recursos do jogo) alterna entre dois modos:
 

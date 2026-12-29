@@ -24,24 +24,28 @@
 
 Kokoro나 AllTalk처럼 직접 운영하는 음성 서버는 [자체 음성 서버](../media/tts-setup.md#your-own-speech-server)를 참고하세요.
 
+<a id="use-whatever-model-the-server-has-loaded"></a>
+
 ## 서버에 불러온 모델 그대로 사용하기
 
 로컬 또는 자체 호스팅 서버는 현재 불러온 모델로 답할 수 있으므로, 연결에 **Default**(기본값) 모델을 둘 수 있습니다. Connections 표에는 "Whatever model the server has loaded"라고 표시되며 별표가 없습니다.
 
 - llama.cpp와 KoboldCpp는 모델 하나를 실행하며, 요청에 어떤 이름이 들어 있어도 그 모델로 답하므로 Default는 모델 이름을 보내지 않습니다.
 - Ollama와 LM Studio는 이름이 필요합니다. 이 경우 Default는 서버에서 어떤 모델이 실행 중인지 확인하고(Ollama의 `/api/ps`, LM Studio의 불러온 모델) 그 이름을 보냅니다. Ollama에 실행 중인 모델이 없으면 "Ollama has no model running"과 함께 답변이 멈춥니다. `ollama run <model>`로 모델을 실행하거나 이름이 있는 모델을 추가하세요. 일반적인 주소(포트 11434)의 Ollama가 실행 중인 모델을 묻는 요청에 응답하지 않으면, 이름 없이 요청을 보내는 대신 "Ollama did not say which model is running"과 함께 답변이 멈춥니다.
-- 내 컴퓨터나 네트워크의 서버용 연결을 새로 만들면 서버에 따라 **Default** 모델이 들어 있을 수 있습니다. 없다면, 또는 나중에 추가하려면 연결의 **⋯**을 클릭하고 **Add model**(모델 추가)을 고르세요. **Default**가 첫 번째 행에 있습니다.
+- 내 컴퓨터나 네트워크의 서버용 연결을 새로 만들면 서버에 따라 **Default** 모델이 들어 있을 수 있습니다. 없다면, 또는 나중에 추가하려면 연결의 **⋯** 을 클릭하고 **Add model**(모델 추가)을 고르세요. **Default**가 첫 번째 행에 있습니다.
 - **Default**도 다른 모델처럼 쓰세요. **Main model** 상자에서 **Main**으로 지정하거나, **Model for this chat**에서 고르세요.
 - **Default**를 클릭하면 이름이 있는 모델처럼 매개변수와 프롬프트 프리셋 등의 자체 설정을 지정할 수 있습니다.
 
 **Default**는 내 컴퓨터나 네트워크의 서버와 자체 기본값이 있는 Grok CLI에 표시됩니다([구독 CLI](subscription-clis.md) 참고). 호스팅된 API 서비스에는 모델 이름이 필요합니다.
+
+<a id="addresses-of-common-local-servers"></a>
 
 ## 많이 쓰는 로컬 서버의 주소
 
 포트는 서버가 컴퓨터에서 사용하는 번호가 붙은 통로입니다. `localhost`는 지금 이 컴퓨터라는 뜻이므로, Marinara와 서버가 같은 컴퓨터에서 돌아간다면 이 주소를 그대로 쓰면 됩니다(Docker는 제외, [Docker에서 Marinara 사용하기](#marinara-in-docker) 참고).
 
 | 서버 | 주소 | 참고 |
-| --------------------- | --------------------------- | ------------------------------------------------------------- |
+| --- | --- | --- |
 | Ollama | `http://localhost:11434/v1` | |
 | LM Studio | `http://localhost:1234/v1` | |
 | KoboldCpp | `http://localhost:5001/v1` | |
@@ -58,6 +62,8 @@ Kokoro나 AllTalk처럼 직접 운영하는 음성 서버는 [자체 음성 서�
 
 Windows에서는 서버가 실행 중이어도 차단될 수 있습니다. Marinara가 서버를 감지하지 못한다면 Windows Defender 방화벽이 막고 있을 수 있습니다. **Windows Security → Firewall & network protection → Allow an app through firewall**(Windows 보안 → 방화벽 및 네트워크 보호 → 방화벽을 통해 앱 허용)을 열고 Node.js나 사용 중인 서버 프로그램을 추가하세요.
 
+<a id="test-the-connection"></a>
+
 ## 연결 테스트하기
 
 **Connect**가 이미 주소를 확인했습니다. 모델이 답하는지 확인하려면 다음과 같이 하세요.
@@ -68,6 +74,8 @@ Windows에서는 서버가 실행 중이어도 차단될 수 있습니다. Marin
 테스트를 통과하면 채팅을 열고 **Model for this chat**(이 채팅의 모델)에서 모델을 고르세요. [한 채팅에 쓸 모델 고르기](connecting-to-a-provider.md#choosing-a-model-for-one-chat)를 참고하세요.
 
 테스트가 실패하면 서버가 모델을 불러온 채로 실행 중인지, 주소와 포트가 정확히 일치하는지 확인하세요. 다른 컴퓨터의 서버라면 아래 단계도 확인하세요.
+
+<a id="reach-a-server-on-another-computer"></a>
 
 ## 다른 컴퓨터의 서버에 연결하기
 
@@ -87,17 +95,19 @@ Android에서는 이 설정을 따로 지정하지 않으면 기본적으로 켜
 
 ## 판정에 모델 사용하기
 
-같은 모델이 두 번째 사본을 불러오지 않고도 에이전트 활성화 확인 같은 판정 질문에 답할 수 있습니다. **Library → Connections**를 열고 **New connection**을 클릭한 다음 **Decision**(판단) 탭을 열고 **Own decision server**(자체 판단 서버)를 골라 같은 주소를 입력하세요. (클래식 레이아웃에서는 모델의 **⋯**에 있는 **Use this model for decisions**(이 모델을 결정에 사용) 바로가기가 주소를 채워 줍니다.) [Decision 모델](decision-models.md#on-a-server-you-already-run)을 참고하세요.
+같은 모델이 두 번째 사본을 불러오지 않고도 에이전트 활성화 확인 같은 판정 질문에 답할 수 있습니다. **Library → Connections**를 열고 **New connection**을 클릭한 다음 **Decision**(판단) 탭을 열고 **Own decision server**(자체 판단 서버)를 골라 같은 주소를 입력하세요. (클래식 레이아웃에서는 모델의 **⋯** 에 있는 **Use this model for decisions**(이 모델을 결정에 사용) 바로가기가 주소를 채워 줍니다.) [Decision 모델](decision-models.md#on-a-server-you-already-run)을 참고하세요.
+
+<a id="requests-go-in-task-order"></a>
 
 ## 작업 순서에 따른 요청 처리
 
 내 컴퓨터나 홈 네트워크의 서버에 대한 OpenAI 호환 연결은 Marinara의 요청을 한 번에 2개씩 받습니다. 처리 순서는 답변 전에 실행되는 에이전트, 답변, 답변과 함께 또는 답변 후에 실행되는 에이전트, 그 밖의 모든 작업입니다. 두 자리 중 하나는 답변용으로 비워 두므로, 트래커나 기억 보조 작업 때문에 답변이 뒤에서 기다리는 일이 없습니다.
 
-서버가 한 번에 처리하는 요청 수가 다르다면(예: Ollama의 `OLLAMA_NUM_PARALLEL` 또는 LM Studio나 KoboldCpp의 병렬 처리 설정), 연결 카드의 **Key, address, balance**(키, 주소, 잔액)를 클릭해 **Edit connection**(연결 편집)를 열고, **More options**에서 **Parallel requests**를 같은 수로 설정하세요(비워 두면 2가 표시됩니다). 2개 이상이면 트래커와 백그라운드 작업은 답변용으로 한 자리를 비워 둡니다. 1이면 모든 요청을 반드시 하나씩 처리하므로, 실행 중인 트래커가 끝날 때까지 답변이 기다릴 수 있습니다.
+서버가 동시에 처리하는 요청 수가 다르면(예: Ollama의 `OLLAMA_NUM_PARALLEL`, LM Studio나 KoboldCpp의 병렬 설정), 연결 카드의 **Key, address, balance**(키, 주소, 잔액)을 클릭해 **Edit connection**(연결 편집)을 열고 **More options**(추가 옵션)을 연 다음 **Parallel requests**(병렬 요청)을 같은 수로 설정하세요(비어 있으면 2로 표시됩니다). 2 이상이면 트래커와 백그라운드 작업이 답변을 위해 하나를 비워 둡니다. 1이면 Marinara가 요청을 한 번에 하나씩 보내므로 실행 중인 트래커가 끝날 때까지 답변이 기다릴 수 있습니다.
 
 ## Treat as local/custom endpoint 토글
 
-**Edit model**에서 **Local / custom endpoint**(로컬/사용자 지정 엔드포인트) 아래에 **Treat as local/custom endpoint**(로컬/사용자 지정 엔드포인트로 취급) 토글이 있습니다. 기본값은 꺼짐입니다. 연결에 묶여 있지 않은 이전 모델에만 표시됩니다. 지금 추가하는 모델에는 표시되지 않습니다.
+**Edit model**에서 **Local / custom endpoint**(로컬/사용자 지정 엔드포인트) 아래에 **Treat as local/custom endpoint**(로컬/사용자 지정 엔드포인트로 취급) 토글이 있습니다. 기본값은 꺼짐입니다. 이 토글은 연결에 묶이지 않은 예전 모델에만 표시됩니다. 지금 추가하는 모델에는 표시되지 않습니다.
 
 알려진 서비스가 아닌 프록시나 자체 호스팅 서버라면 켜세요. 켜면 Marinara가 항상 도구 호출을 시도하며, Professor Mari가 네이티브 도구 호출만 쓰는 대신 대체 도구 방식(JSON 도구 프로토콜)도 쓸 수 있게 됩니다. Professor Mari가 도구를 쓴 뒤 멈추거나, 서버가 OpenAI 호환이라고 하면서 도구 호출을 제대로 처리하지 못한다면 켜세요. 이 토글 없이도 모델이 잘 작동한다면 꺼 두세요.
 
@@ -106,6 +116,8 @@ Android에서는 이 설정을 따로 지정하지 않으면 기본적으로 켜
 ### 채팅 완성만 지원
 
 Marinara는 모든 요청을 메시지 목록으로 서버의 채팅 완성 엔드포인트(`/v1/chat/completions`)에 보냅니다. 텍스트 완성 모드나 자체 instruct 템플릿은 없습니다. 서버가 채팅 템플릿으로 메시지를 모델의 프롬프트 형식으로 바꿉니다. 답변 형식이 잘못되면 서버의 템플릿을 수정하세요. 예를 들어 llama.cpp의 `--jinja`나 `--chat-template <name>`, 또는 LM Studio, KoboldCpp, TabbyAPI의 채팅 템플릿 설정을 사용하세요.
+
+<a id="which-samplers-reach-which-server"></a>
 
 ### 서버별로 전달되는 샘플러
 
@@ -166,9 +178,13 @@ Marinara는 모델의 **Max context window**(최대 컨텍스트 크기)에 맞�
 
 Professor Mari는 질문 앞에 약 15,000토큰(자신의 지침과 도구)을 보내므로 컨텍스트가 16K 이상인 모델이 필요합니다. 32K면 답변할 여유도 생깁니다.
 
+<a id="thinking-models"></a>
+
 ### 추론 모델
 
 Marinara는 모델의 추론이 `reasoning_content`, `<think>`, `<thinking>`, `<thought>` 태그 또는 Gemma의 채널 마커로 전달되면 **View model thoughts**(모델의 생각 보기) 안에 숨깁니다. 다른 래퍼는 **Advanced parameters**의 **Thinking tags**(추론 태그)에 추가하세요. **Reasoning Effort: Off**(추론 강도: 꺼짐)는 `reasoning_effort: "none"`과 `chat_template_kwargs: {"enable_thinking": false}`를 보내 Qwen 3와 비슷한 채팅 템플릿의 추론을 끕니다. 어디서 실행하든 추론 강도를 받는 일부 모델 계열(Kimi K3, OpenAI의 GPT-5 이상 등)을 제외하면 다른 단계는 자체 서버의 모델에 전송되지 않으므로, **Advanced parameters**에 Reasoning Effort가 전송되지 않는 것으로 표시됩니다.
+
+<a id="marinara-in-docker"></a>
 
 ### Docker에서 Marinara 사용하기
 

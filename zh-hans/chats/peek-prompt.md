@@ -35,9 +35,9 @@ Marinara 不会发出消息，而是清空输入框并打开这个窗口。`{{pr
 | **Prompt preview** | 一般的预览。 |
 | **Decision test preview** | 用一次决策测试的答案拼装出的提示词。它没有发给聊天模型。 |
 
-在经典布局中，相同的标签以标题旁的角标显示：**Exact Text Model Request**、**Live Preview**、**Raw Messages** 和 **Prompt Preview**。
+在经典布局里，同样的标签是标题旁边的徽章：**Exact Text Model Request**、**实时预览**、**Raw Messages** 和 **提示词预览**。
 
-角标下面是一个信息面板，可以显示连接和模型（自建服务器会显示它在 **连接** 页面上的名字，比如 KoboldCpp）、估算的 Token 数，回复完成后还会显示真实的提示词 Token 数。对于回复，还会显示回复消耗的 Token 数和结束原因：**达到输出上限（最大输出 Token 数），已截断**、**已完成：回复结束或遇到停止字符串**、**遇到停止字符串，已停止** 等。多数本地服务器会把遇到停止字符串报告为正常结束。Token 是一小段文本，模型统计长度时数的是 Token，不是单词。面板还会用标签列出这次用到的取值，比如 **Temperature**(温度)、**Max Output Tokens**(最大输出 Token 数)、**Thinking**(思考)、**Reasoning**(推理)、**Verbosity**(详细度)、**Service tier**(服务层级) 和 **Assistant Prefill**(助手预填)，以及 **Top P**、**Top K** 和 **Min P** 这类采样取值。**Service tier**、**Assistant Prefill** 这类标签和采样取值都属于高级模型设置，刚开始可以先不管。如果第一个模型失败、由你的备用模型写出了回复，面板会写明失败的模型和一个简短的原因，比如“key rejected”或“rate limited”。
+角标下面是一个信息面板，可以显示连接和模型（自建服务器会显示它在 **连接** 页面上的名字，比如 KoboldCpp）、估算的 Token 数，回复完成后还会显示真实的提示词 Token 数。对于回复，它还会显示回复用了多少 token，以及为什么结束：**达到输出上限（最大输出 Token 数），已截断**、**已完成：回复结束或遇到停止字符串**、**遇到停止字符串，已停止** 等。多数本地服务器会把遇到停止字符串报告为正常结束。Token 是一小段文本，模型统计长度时数的是 Token，不是单词。它还会用标签显示所用的值，例如 **温度**、**最大输出 token 数**、**思考**、**推理**、**详略程度**、**服务档位** 和 **助手预填充**，以及 **Top P**、**Top K**、**Min P** 等采样值。**服务档位** 和 **助手预填充** 等标签以及各项采样值，都属于高级模型设置。一开始可以不管它们。如果第一个模型失败、由备用模型写了回复，面板会列出失败的模型和简短原因，例如“密钥被拒绝”或“请求过于频繁”。
 
 顶部的 **tokens sent (provider count)**(已发送 Token，服务商统计) 是服务商报告的请求 Token 数。回复前或预览时，这里显示的是 **~tokens (estimate)**(约 Token 数，估算)。大纲下的 **Estimate: System · Replies · You**(估算：系统 · 回复 · 你) 一行是各部分自身估算值的总和。如果服务商统计的数量更多，差额会列为 **Other**(其他)：包括消息格式、工具、图片以及服务商自己的 Token 统计方式。
 
@@ -47,7 +47,7 @@ Marinara 不会发出消息，而是清空输入框并打开这个窗口。`{{pr
 
 **Exact request** 是那条回复当时原样发出的请求。它保存在回复结束后运行的一切操作之前，比如自动摘要或隐藏消息，所以里面可能有下一条回复收不到的消息。点击 **Show current context**(显示当前上下文)，就会按聊天现在的状态拼装提示词，但不会发送。点击 **Show sent request**(显示已发送的请求) 即可返回。
 
-在 Individual 模式的 Roleplay 群聊中，如果开启了 **其他角色的公开摘要** 且有多个活跃角色，实时预览会在下一条回复接收摘要的位置显示所有活跃角色的公开摘要，并附上说明。每个角色自己的回合会省略自己的公开摘要，因此要查看该角色实际收到的内容，可以在最新回复上打开 Peek Prompt。开启 Advanced Memory 时，预览会改为显示第一个活跃角色的回合，不包含该角色自己的公开摘要。见[群聊](group-chats.md)。
+在 Individual 模式的 Roleplay 群聊中，如果开启了 **其他角色的公开摘要** 且有多个活跃角色，实时预览会在下一条回复接收摘要的位置显示所有活跃角色的公开摘要，并附上说明。角色自己的回合不包含它自己的公开摘要，所以想确切看到某个角色收到了什么，请在最新的回复上打开 Peek Prompt。开启 Advanced Memory 时，预览会改为显示第一个活跃角色的回合，不包含该角色自己的公开摘要。见[群聊](group-chats.md)。
 
 ### 复制提示词
 
@@ -61,7 +61,7 @@ Marinara 不会发出消息，而是清空输入框并打开这个窗口。`{{pr
 
 ### 在提示词中查找文字
 
-使用顶部的 **Find**(查找) 输入框，或者在窗口内按 <kbd>Ctrl</kbd>+<kbd>F</kbd>(Mac 上是 <kbd>Cmd</kbd>+<kbd>F</kbd>)。查找不区分大小写，会搜索整份提示词，包括收起的区块和聊天记录。计数器会显示当前匹配项，比如“2 of 5”。用向上、向下按钮，或者 <kbd>Enter</kbd> 和 <kbd>Shift</kbd>+<kbd>Enter</kbd>，在匹配项之间切换。到达任意一端后，会从另一端接着找。只要 **Find** 里有文字，窗口就会显示消息的完整文本。清空它就会回到区块视图。
+使用顶部的 **Find**(查找) 输入框，或者在窗口内按 <kbd>Ctrl</kbd>+<kbd>F</kbd>(Mac 上是 <kbd>Cmd</kbd>+<kbd>F</kbd>)。查找不区分大小写，会搜索整份提示词，包括收起的区块和聊天记录。计数器会显示当前匹配项，比如“2 of 5”。用向上、向下按钮，或者 <kbd>Enter</kbd> 和 <kbd>Shift</kbd>+<kbd>Enter</kbd>，在匹配项之间切换。从最后一个匹配项会跳回第一个，从第一个则会跳到最后一个。只要 **Find** 里有文字，窗口就会显示消息的完整文本。清空它就会回到区块视图。
 
 ## 用 Reply checkup 检查回复
 
@@ -90,6 +90,8 @@ Marinara 发现回复质量差的可能原因时，窗口会在提示词上方�
 
 想看一条被引导的回复背后用了什么方向，就用消息上的 **Stored guidance**(已保存的引导)。见[引导生成与 Impersonate](guided-and-impersonate.md#read-stored-guidance)。
 
+<a id="testing-decision-statements"></a>
+
 ## 测试 Decision 语句
 
 [Decision 模型](../connections/decision-models.md)会为世界书等功能回答“是或否”问题。Peek Prompt 里的 **Decision diagnostics**(决策诊断) 可以检查和测试当前聊天的这些问题。
@@ -108,4 +110,11 @@ Marinara 发现回复质量差的可能原因时，窗口会在提示词上方�
 
 即使你是从较早的回复打开 Peek Prompt，测试也使用当前的聊天和设置，不会重建当时的决策请求。测试涵盖提示词语句和世界书决策，不包括智能体激活和回复后决策。
 
-在 Advanced Memory(Marinara 的长期记忆功能，见[记忆功能与聊天摘要](../agents/memory.md)) 中开启 **Use Decision model**(使用决策模型) 后，面板还会显示 **Advanced Memory activity**(Advanced Memory 活动)。这些已保存的报告列出最近一次回忆和场景结束检查，以及所用的模型、时间、分数、选择和备用处理状态。它们描述的是过去的调用，不是当前的预览；即使提示词里没有 Decision 语句，它们也可能出现。兼容的备选回复可以复用较早的回忆报告。每份报告最多保留 128 个结果，选中的排在前面，其余的只计数。下一次符合条件的 Decision 模型调用之后会出现新报告。查看报告不会发出任何模型请求。
+在 Advanced Memory(Marinara 的长期记忆功能，见[高级记忆功能](../agents/advanced-memory.md)) 中开启 **Use Decision model**(使用决策模型) 后，面板还会显示 **Advanced Memory activity**(Advanced Memory 活动)。这些已保存的报告列出最近一次回忆和场景结束检查，以及所用的模型、时间、分数、选择和备用处理状态。它们描述的是过去的调用，不是当前的预览；即使提示词里没有 Decision 语句，它们也可能出现。兼容的备选回复可以复用较早的回忆报告。每份报告最多保留 128 个结果，选中的排在前面，其余的只计数。下一次符合条件的 Decision 模型调用之后会出现新报告。查看报告不会发出任何模型请求。
+
+## 相关指南
+
+- [生成参数](../prompts/generation-parameters.md)：随提示词发送的参数值。
+- [世界书 Token 预算与递归](../lorebooks/token-budgets.md)：条目被省略的原因。
+- [记忆功能与聊天摘要](../agents/memory.md)：提示词可以包含的记忆。
+- [Marinara Engine 故障排查](../TROUBLESHOOTING.md)：常见问题的解决方法。

@@ -34,6 +34,8 @@ Fais un clic droit sur un onglet sur ordinateur, ou un appui long sur un écran 
 
 Sur téléphone ou tablette à la verticale, ferme un onglet avec le **X** sur sa carte dans **Tous les onglets**. Un message **Onglet fermé** avec **Annuler** s'affiche pendant quelques secondes : **Annuler** remet l'onglet à sa place.
 
+<a id="split-view-two-pages-at-once"></a>
+
 ## Vue fractionnée : deux pages à la fois
 
 Sur ordinateur, tu peux afficher deux pages côte à côte, par exemple un chat et le personnage que tu modifies.

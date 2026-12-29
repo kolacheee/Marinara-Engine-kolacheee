@@ -1,5 +1,7 @@
 # macOS / Linuxインストールガイド
 
+> **Note:** 新しくインストールする場合は、[デスクトップアプリ](desktop-app.md)を使ってください。Node.js、Git、ブラウザーは不要で、すでにあるインストールからデータをコピーできます。`start.sh`ランチャーは今後のリリースで削除されます。[既存のインストールをアプリに移行する](../UPGRADING.md#move-an-existing-install-into-an-app)を参照してください。サーバーなどでMarinaraをヘッドレス(ウィンドウなし)で動かす使い方は、今後も[DockerまたはPodman](containers.md)でサポートされます。[手動セットアップ](#manual-setup-without-the-launcher)は、これからも使えます。
+
 MacまたはLinuxのコンピューターにMarinara Engineをインストールし、`start.sh`ランチャーで起動します。インストール後、Marinaraは自分のコンピューターで動きます。
 
 ## 始める前に
@@ -105,9 +107,11 @@ AUTO_OPEN_BROWSER=false
 
 `PORT`はポート(アドレスのコロンのあとの番号。デフォルトは7860)を設定します。ランチャーでは、ローカルネットワーク上のほかのデバイスからMarinaraに届くようになります。ただし、ログインを設定するまで、Marinaraはそれらのデバイスからの接続をブロックします。[リモートアクセス](../REMOTE_ACCESS.md)を参照してください。
 
-## Marinaraをアップデートする
+## Marinaraのアップデート
 
 `./start.sh`を実行すると、最初にMarinaraがアップデートされます。チャット、キャラクター、設定はそのまま残ります。自分でコードを変更していた場合、ランチャーはその変更をいったん退避し、アップデート後に元に戻します。アップデートを飛ばす方法、アプリ内の**アップデートを適用**ボタン、手動のコマンドについては、[Marinara Engineのアップデート](../UPGRADING.md#macos-and-linux)を参照してください。
+
+<a id="manual-setup-without-the-launcher"></a>
 
 ## ランチャーを使わない手動セットアップ
 
@@ -160,7 +164,7 @@ Marinaraは、生成するスプライト(キャラクターの画像)に透過�
    brew install python@3.11
    ```
 
-2. Marinaraのフォルダーで次のコマンドを実行します。
+2. Marinaraのフォルダーで、次を実行します。
 
    ```bash
    pnpm backgroundremover:install
@@ -181,11 +185,12 @@ rm -rf node_modules .pnpm .pnpm-store
 ./start.sh
 ```
 
-ほかの対処法は、[Marinara Engineのトラブルシューティング](../TROUBLESHOOTING.md)を参照してください。
+ほかの対処法については、[Marinara Engineのトラブルシューティング](../TROUBLESHOOTING.md)を参照してください。
 
 ## 関連ガイド
 
 - [Marinara Engineのインストール](../INSTALLATION.md)
+- [デスクトップアプリのインストールガイド](desktop-app.md)
 - [Marinara Engineのアップデート](../UPGRADING.md)
 - [リモートアクセス: ログインとIP許可リスト](../REMOTE_ACCESS.md)
 - [Marinara Engineのトラブルシューティング](../TROUBLESHOOTING.md)

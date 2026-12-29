@@ -17,7 +17,7 @@ Les personas sont regroupés par dossier. Ceux qui n'ont pas de dossier apparais
 
 Sur téléphone, le changement de persona partage un menu avec le changement de modèle. Touche le bouton **Modèle et persona** près de la zone de saisie (il affiche l'initiale de ton persona, ou une icône de personne quand aucun n'est défini), puis ouvre l'onglet **Personas**. L'onglet **Modèles** se trouve dans le même menu.
 
-Changer de persona en cours de chat ne réécrit pas les messages précédents. Chaque message déjà envoyé garde le persona sous lequel il est parti.
+Changer de persona en cours de chat ne réécrit pas les messages précédents. Chaque message déjà envoyé garde le persona que tu utilisais au moment de l'envoi.
 
 ## Depuis Réglages du chat
 
@@ -30,11 +30,15 @@ Pour retirer le persona, clique sur le X à côté, ou choisis **None** dans le 
 
 Si ça n'a pas marché : tu ne peux choisir que des personas que tu as déjà créés. Crées-en un d'abord, ou utilise **Créer ton persona** depuis le sélecteur (voir [Préparation du joueur](interactive-onboarding.md)).
 
-En Game Mode, cette section est présentée comme ton équipe en jeu, mais elle garde l'étiquette **Persona**.
+En Game Mode, cette section décrit ton équipe en jeu, mais elle garde l'étiquette **Persona**.
+
+<a id="color-your-name-in-messages"></a>
 
 ### Colorer ton nom dans les messages
 
-Dans un chat Roleplay, la section **Persona** contient **Colorer le nom du persona dans le texte**. Ce réglage colore le nom de ton persona, son nom d'affichage en Conversation et ses **Autres noms** avec la couleur du nom du persona dans les messages. Tant que tu ne le modifies pas, il suit **Colorer les noms des personnages dans le texte** dans la section **Personnages**. Un personnage du chat qui porte le même nom garde sa propre couleur. Le persona doit avoir une couleur de nom, dans l'onglet **Couleurs**, pour que cela apparaisse.
+Dans un chat Roleplay, la section **Persona** contient **Colorer le nom du persona dans le texte**. Cette option affiche le nom de ton persona, son nom d'affichage Conversation et ses **Other names** (autres noms) dans la couleur de son nom à l'intérieur des messages. Tant que tu ne le modifies pas, il suit **Colorer les noms des personnages dans le texte** dans la section **Personnages**. Un personnage du chat qui porte le même nom garde sa propre couleur. Pour que la couleur s'affiche, définis celle du nom du persona dans la section **Couleurs** de l'éditeur de persona.
+
+<a id="send-only-your-public-summary"></a>
 
 ### Envoyer uniquement ton résumé public
 

@@ -4,7 +4,7 @@ Dzięki wyszukiwaniu semantycznemu wpis lorebooka aktywuje się na podstawie zna
 
 Działa to dzięki embeddingom, czyli listom liczb, które oddają znaczenie tekstu. Marinara przechowuje jeden embedding, nazywany też wektorem, dla każdego wpisu. Budowanie ich nazywa się wektoryzacją. Podczas czatu Marinara tworzy embedding ostatnich wiadomości i szuka najbliższych wpisów.
 
-Wyszukiwanie semantyczne dokłada dopasowania. Słowa kluczowe działają dalej. Dopasowania po słowach kluczowych i dopasowania semantyczne mają równy priorytet w limitach, więc gdy nie wszystko się mieści, decyduje ustawienie **Order** (kolejność) wpisu.
+Wyszukiwanie semantyczne dokłada dopasowania. Słowa kluczowe działają dalej. Dopasowania po słowach kluczowych i dopasowania semantyczne mają równy priorytet w ramach limitów. Gdy nie wszystkie dopasowania się mieszczą, ustawienie **Kolejność** wpisu decyduje, które zostaną dodane.
 
 ## Konfiguracja wyszukiwania semantycznego
 
@@ -16,8 +16,8 @@ Zanim zaczniesz: potrzebujesz połączenia, którego usługa oferuje embeddingi,
 
 Opcja 1: połączenie z modelem embeddingów.
 
-1. Otwórz **Połączenia** i kliknij model, żeby otworzyć **Edytuj model**.
-2. Kliknij **Więcej** i znajdź **Wyszukiwanie semantyczne (embeddingi)**.
+1. Otwórz **Connections** (Połączenia) i przejdź do edycji konta.
+2. Znajdź sekcję **Semantic search (embeddings)** (wyszukiwanie semantyczne).
 3. Wpisz nazwę modelu embeddingów, na przykład `text-embedding-3-small`. Jeśli nie znasz nazwy, sprawdź dokumentację usługi albo użyj zamiast tego modelu wbudowanego.
 4. Zapisz model.
 5. Kliknij **Test embedding** (test embeddingu), żeby to sprawdzić. Marinara najpierw zapisuje zmiany, tworzy embedding krótkiego przykładu i pokazuje rozmiar wektora, na przykład "1536 dimensions", albo błąd zwrócony przez usługę.
@@ -30,7 +30,7 @@ Opcja 2: model wbudowany. Działa na twoim komputerze bez klucza API, a na liśc
 
 ### Krok 2: włącz Vectors
 
-W nowych lorebookach wyszukiwanie semantyczne jest wyłączone.
+Nowy lorebook zaczyna z wyłączoną opcją **Wektory**, chyba że włączysz **Wektory** w oknie **Utwórz lorebook** albo **Wektory włączone dla nowych lorebooków** w **Ustawienia → Zaawansowane → Funkcje**.
 
 1. Otwórz lorebook i kliknij **Ustawienia lorebooka** (zakładka **Przegląd** w klasycznym układzie).
 2. Włącz **Vectors**. Gdy przełącznik jest włączony, wpisy można znaleźć także po znaczeniu. Gdy jest wyłączony, słowa kluczowe działają dalej, a lorebook nie jest wektoryzowany.
@@ -39,7 +39,7 @@ Kiedy **Vectors** jest wyłączony, panel pokazuje napis "Semantic search is dis
 
 ### Krok 3: zwektoryzuj wpisy
 
-1. W panelu **Semantic search (embeddings)** wybierz źródło z listy rozwijanej. Pierwsza opcja to **No semantic search**. Zaraz po niej stoi **Built-in model**, o ile jest dostępny, a dalej twoje pasujące połączenia.
+1. W panelu **Semantic search (embeddings)** wybierz źródło z listy rozwijanej. Pierwsza opcja to **No semantic search**. Dalej są pobrane modele wbudowane (**Wbudowany model (embeddingi)**, a potem **Wbudowany model**), a po nich twoje pasujące połączenia.
 2. Kliknij **Vectorize N missing**, na przykład "Vectorize 5 missing".
 3. Zaczekaj. Kafelek pokazuje postęp, na przykład "8/12 entries vectorized", i robi się zielony, gdy wszystkie wpisy są gotowe.
 
@@ -57,7 +57,7 @@ Po włączeniu przełącznika **Wektory** panel pojawia się w **Ustawienia lore
 
 **Include character context** (uwzględnianie kontekstu postaci) przeszukuje też ostatnie odpowiedzi postaci, osobno od twoich wiadomości, i zachowuje silniejsze dopasowanie. Tworzy embedding dodatkowego tekstu i domyślnie jest wyłączone. Ustawienie **Wiadomości zapytania** obejmuje wtedy także odpowiedzi postaci.
 
-Niski **Próg wyniku**, na przykład 0.2, przepuszcza więcej wpisów, ale grozi dopasowaniami nie na temat. Wysoki, na przykład 0.5, łapie tylko bliskie znaczenia. Zacznij od wartości domyślnej.
+Niski **Score threshold**, na przykład 0,2, przepuszcza więcej wpisów, ale grozi dopasowaniami nie na temat. Wysoki, na przykład 0.5, łapie tylko bliskie znaczenia. Zacznij od wartości domyślnej.
 
 **Limit wektorów** liczy tylko dopasowania po znaczeniu. Zwykłe limity tokenów nadal obowiązują.
 
@@ -72,7 +72,7 @@ Niski **Próg wyniku**, na przykład 0.2, przepuszcza więcej wpisów, ale grozi
 
 Zapisane wektory należą do modelu, który je stworzył. Po zmianie modelu użyj **Re-vectorize N entries** albo **Re-vectorize all**, żeby wszystkie wpisy korzystały z tego samego modelu. Wektoryzacja w trybie "tylko brakujące", która zwraca inny rozmiar wektora, zostaje odrzucona z komunikatem "Embedding dimensions changed. Use Re-vectorize all entries instead of only missing entries before switching embedding models."
 
-Jedna awaria jest cicha. Podczas czatu Marinara tworzy embedding twoich wiadomości modelem embeddingów aktywnego połączenia albo modelem z jego pola **Embedding provider**. Jeśli połączenie nie ustawia żadnego z nich, używa źródła z zadania **Embeddings** albo modelu wbudowanego. Jeśli rozmiar wektora tego modelu różni się od wektorów twoich wpisów, Marinara pomija te wpisy przy dopasowaniu semantycznym i nie pokazuje żadnego błędu. Wektoryzuj tym samym źródłem, którego używasz w czacie, i powtarzaj wektoryzację po każdej zmianie modelu.
+Podczas czatu Marinara tworzy embedding twoich wiadomości modelem embeddingów aktywnego połączenia albo modelem z jego pola **Embedding provider**. Jeśli połączenie nie ustawia żadnego z nich, używa źródła z zadania **Embeddings** albo modelu wbudowanego. Wpisy zwektoryzowane innym modelem są pomijane przy dopasowaniu semantycznym. Gdy wpisy zwektoryzowano innym modelem niż domyślny dla zadania **Embeddingi**, panel ostrzega o tym, podając ich liczbę, i oferuje **Wektoryzuj ponownie za pomocą:** tego modelu. Wektoryzuj tym samym źródłem, którego używasz w czacie, i powtarzaj wektoryzację po każdej zmianie modelu.
 
 ## Wyszukiwanie semantyczne a agent Knowledge Router
 

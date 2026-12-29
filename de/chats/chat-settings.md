@@ -2,6 +2,8 @@
 
 **Chat-Einstellungen** ist das Panel mit den Optionen für den geöffneten Chat: sein Modell, seine Charaktere, Agenten, Suche, Zusammenfassungen, Verzweigungen und Galerie. Die meisten Einstellungen gelten nur für diesen Chat.
 
+<a id="opening-chat-settings"></a>
+
 ## Chat-Einstellungen öffnen
 
 Öffne einen Chat und klick oben rechts auf **Chat-Einstellungen**. Auf einem Handy oder hochkant gehaltenen Tablet tippst du oben rechts auf das Schieberegler-Symbol. Wie sich die Abschnitte öffnen, hängt vom Bildschirm ab:
@@ -23,7 +25,7 @@ Tippe oben in den Chat-Einstellungen in **Einstellung suchen**. Anstelle der Abs
 - <kbd>Esc</kbd> leert die Suche und bringt die Abschnitte an ihre vorherige Stelle zurück. Am Computer springst du mit <kbd>/</kbd> zum Feld, solange die Chat-Einstellungen den Tastaturfokus haben.
 - Die Suche ändert nie eine Einstellung.
 
-Während ein Chat geöffnet ist, listet <kbd>Ctrl</kbd>+<kbd>K</kbd> Treffer unter **Einstellungen dieses Chats** auf. Wähl einen, um die Chat-Einstellungen dort zu öffnen.
+Bei geöffnetem Chat führt die [Suche](../home/search.md) (<kbd>Ctrl</kbd>+<kbd>K</kbd>) Treffer unter **Einstellungen dieses Chats** auf. Wähl einen, um die Chat-Einstellungen dort zu öffnen.
 
 Auf einem Handy oder Tablet steht das Feld oben auf der Seite Schnellzugriff und unter **Alle Einstellungen**. Ein Ergebnis öffnet die Seite dieses Abschnitts.
 
@@ -47,11 +49,13 @@ Welche Abschnitte du siehst, hängt vom Chat-Modus ab. Den Abschnitt **Impersona
 - **Chatname**: Der Name in deiner Chatliste. Klick darauf, um ihn umzubenennen. Er wird nie an das Modell gesendet.
 - **Chat-Verzweigungen**: Verzweigungen wechseln, umbenennen, exportieren und importieren. Siehe [Chat-Verzweigungen](branches.md).
 - **Connection** (Verbindung): Welches Modell in diesem Chat antwortet. Siehe unten.
-- **Prompt-Preset**: Der gespeicherte Prompt-Aufbau für diesen Chat. In einem Spiel enthält der Abschnitt außerdem Erzählstil, Gewalt, inhaltliche Grenzen und Altersfreigabe-Richtlinien. Siehe [Während eines Spiels ändern](../game/getting-started.md#change-them-during-a-game).
+- **Alternativen für Kartenfelder**: Wählt für diesen Chat eine alternative Version eines Kartenfelds. Siehe [Ein alternatives Feld in ausgewählten Chats verwenden](../characters/creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats).
+- **Prompt-Preset**: Der gespeicherte Prompt-Aufbau für diesen Chat. In einem Spiel enthält der Abschnitt außerdem Erzählstil, Gewalt, inhaltliche Grenzen und Altersfreigabe-Richtlinien. Siehe [Während eines Spiels ändern](../game/story-settings.md#change-them-during-a-game).
+- **Preset-Variablen**: Die Auswahl für die Variablen des Prompt-Presets in diesem Chat. Siehe [Preset-Variablen](../prompts/preset-variables.md). (Roleplay, wenn das Preset Variablen hat.)
 - **Erweiterte Parameter**: Überschreibt für diesen Chat Generierungseinstellungen wie die Temperature. Siehe [Generierungsparameter](../prompts/generation-parameters.md).
 - **Persona**: Wen du spielst. Siehe [Die Persona für einen Chat auswählen](../characters/choosing-your-persona.md). (Conversation, Roleplay.)
 - **Characters** (Charaktere): Die Charaktere im Chat. (Conversation, Roleplay.)
-- **Garderobe**: Das Outfit und die Gestalt, die jeder Charakter und deine Persona in diesem Chat tragen. Das Menü jedes Eintrags zeigt seine Beschreibung. Ist kein Outfit ausgewählt, wird das Standardoutfit der Karte getragen und im Menü steht **Standard (Name)**; **Keines** legt es ab. Eine Gestalt mit eigenem Text legt das Standardoutfit ebenfalls ab. Das Standardoutfit ist auch unter seinem Namen aufgeführt: Wählst du es dort aus, wird es als vollständiges Outfit über jeder Gestalt getragen, mit seiner Erinnerung nach dem Chatverlauf. Die Schaltfläche zum Aufklappen neben einem getragenen Eintrag zeigt ihn vollständig, und **In Karte bearbeiten** öffnet die Karte bei diesem Eintrag. Siehe [Einen Charakter mit der Garderobe einkleiden](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe). (Nur sichtbar, wenn eine Karte im Chat eine Garderobe hat.)
+- **Garderobe**: Das Outfit und die Gestalt, die jeder Charakter und deine Persona in diesem Chat tragen. Das Menü jedes Eintrags zeigt seine Kurzbeschreibung. Ohne gewähltes Outfit wird das Standard-Outfit der Karte getragen, und das Menü zeigt **Standard (Name)**. **Keines** legt es ab. Auch eine Gestalt mit eigenem Text legt das Standard-Outfit ab. Das Standard-Outfit steht außerdem unter seinem eigenen Namen in der Liste. Wählst du es dort aus, wird es zusätzlich zu jeder Gestalt als vollständiges Outfit angewendet, mit seiner Erinnerung nach dem Chatverlauf. Die Schaltfläche zum Aufklappen neben einem getragenen Eintrag zeigt ihn vollständig, und **In Karte bearbeiten** öffnet die Karte bei diesem Eintrag. Siehe [Garderobe: Outfits und Verwandlungen](../characters/wardrobe.md#wear-an-item-in-a-chat). (Nur sichtbar, wenn eine Karte im Chat eine Garderobe hat.)
 - **Ruleset** (Regelsatz): Spielt den Chat nach einem Regelsatz für Tischrollenspiele, mit Würfelproben und Charakterbögen. Siehe [Roleplay: Mit einem Regelsatz spielen](../roleplay/rulesets.md). (Roleplay.)
 - **Party**: Ersetzt **Persona** und **Characters** und vereint beides an einer Stelle. (Game.)
 - **Gruppenchat**: Wer in einer Gruppe spricht. Siehe [Gruppenchats](group-chats.md). (Chats mit mehr als einem Charakter.)
@@ -64,16 +68,18 @@ Welche Abschnitte du siehst, hängt vom Chat-Modus ab. Den Abschnitt **Impersona
 - **Agents** (Agenten): Schaltet Helfer ein. Siehe [Agenten: KI-Helfer für deine Chats](../agents/agents-overview.md).
 - **Agent activity** (Agentenaktivität): Zeigt, was Agenten getan haben. Tracker neu ausführen, Agenten erneut versuchen oder stoppen, Tracker leeren. Siehe [Agent activity](../roleplay/getting-started.md#agent-activity). (Roleplay, mit eingeschalteten Agenten oder Advanced Memory.)
 - **Author's Notes** (Autorennotizen): Eine Notiz, die das Modell in jedem Zug liest. Siehe [Author's Notes](../roleplay/getting-started.md#authors-notes). (Roleplay.)
-- **Background** (Hintergrund): Das Hintergrundbild des Chats. (Roleplay, Game.)
+- **Hintergrund**: Das Hintergrundbild des Chats. In Roleplay gibt es dort auch **Wettereffekt**, womit du Regen, Schnee und anderes Wetter von Hand startest. (Roleplay, Game.)
 - **Galerie**: Die Bilder und Videos des Chats. Siehe [Die Chat-Galerie](chat-gallery.md).
 - **Widgets**: Welche HUD-Widgets im Spiel erscheinen. (Game.)
+- **Kampfstil** und **Icon packs**: Wie Kämpfe ablaufen und welche Bilder dieses Spiel für seine Symbole nutzt. (Game.)
+- **Szenenanweisungen**: Die Anweisungen eines Szenen-Chats. Siehe [Szenen: Ein Roleplay verzweigen](../roleplay/scenes.md). (Szenen-Chats.)
 - **Impersonate**: Einstellungen für den Befehl `/impersonate`. (Roleplay.)
 - **Memory Recall**: Erinnert sich an frühere Teile des Chats. Siehe [Memory Recall und Chat-Zusammenfassungen](../agents/memory.md). (Nicht in der Lite-Version.)
 - **Funktionsaufrufe**: Lässt das Modell in diesem Chat Tools (Funktionen) nutzen.
 - **Translation** (Übersetzung): Automatische Übersetzung von Nachrichten. Siehe [Nachrichtenübersetzung](../integrations/message-translation.md).
 - **Nutzung**: Die Tokens, die dieser Chat verbraucht hat, und die Kosten, sofern der Dienst sie meldet. Siehe [Die Nutzung eines Chats ansehen](#see-what-a-chat-used).
 
-Conversation-Chats haben außerdem die Abschnitte Autonome Nachrichten (Charaktere schreiben dir von sich aus zuerst), Commands (Aktionen, die Charaktere selbst ausführen) und Notizen. Sie werden in [Conversation Mode: Erste Schritte](../conversation/getting-started.md) beschrieben.
+Conversation-Chats haben außerdem die Abschnitte Autonomous Messaging (Charaktere schreiben dir von sich aus zuerst), Commands (Aktionen, die Charaktere selbst ausführen), **Automatische Zusammenfassung** und Notizen. Sie werden in [Conversation Mode: Erste Schritte](../conversation/getting-started.md).
 
 ## Das Modell für einen Chat wählen
 
@@ -85,6 +91,8 @@ Im Abschnitt **Connection** wählst du das Modell, das in diesem Chat antwortet.
 4. Wähl ein Modell. Die Auswahl ist dieselbe wie bei der Modell-Schaltfläche im Eingabebereich des Chats. Das aktuelle Modell bleibt oben, darunter stehen zuletzt genutzte und mit Stern markierte Modelle, nach Verbindung gruppiert. Durchsuche Modelle und Verbindungen oder öffne mit **Browse** (Durchsuchen) den Katalog einer Verbindung.
 
 **Wie Main** hebt die eigene Auswahl des Chats auf, sodass sich der Chat mitändert, wenn du Main änderst. **Shuffle** (Zufallsauswahl) wählt für jede Antwort ein anderes Modell aus deinem Pool. Siehe [Shuffle](../connections/organizing-connections.md#shuffle). Braucht eine Verbindung einen Key oder ist sie ausgeschaltet, führt ihr Modell zur passenden Reparaturaktion. Wie du eine Verbindung hinzufügst, steht unter [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
+
+<a id="see-what-a-chat-used"></a>
 
 ## Die Nutzung eines Chats ansehen
 
@@ -111,54 +119,42 @@ Eine Chat-Variable ist ein Name für ein Textstück. Leg zum Beispiel `char1` mi
 2. Tippe auf **Add variable** (Variable hinzufügen) und füll dann **name** (Name) und **value** (Wert) der Zeile aus.
 3. Drück <kbd>Enter</kbd> oder klick außerhalb des Feldes, um zu speichern. Die Papierkorb-Schaltfläche entfernt eine Variable.
 
-Namen bestehen aus Buchstaben, Zahlen und Unterstrichen, beginnen mit einem Buchstaben oder Unterstrich und haben höchstens 64 Zeichen. Ein Name mit genau 21 Zeichen ist für Charakterverweise reserviert. Ein Name, der zu einem eingebauten Makro gehört, etwa `char` oder `user`, wird abgelehnt.
+Deine Nachricht zeigt weiterhin den Tag, den du eingegeben hast. Nur das Modell sieht den Wert. Die Namensregeln und das Zusammenspiel mit `{{setvar}}` stehen unter [Chat-Variablen](../prompts/macros.md#chat-variables).
 
-- Deine Nachricht zeigt weiterhin den Tag, den du eingegeben hast. Nur das Modell sieht den Wert. Änderst du einen Wert später, ändert das jeden früheren Zug, der den Tag verwendet hat.
-- Variablen gehören nur zu diesem Chat und bleiben nach einem Neustart erhalten.
-- Es ist derselbe Speicher, den `{{setvar}}` nutzt. Setzt ein Prompt-Abschnitt oder Lorebook-Eintrag denselben Namen, überschreibt er deinen Wert.
-
-Bei vielen Variablen klick auf **Search and edit all in the State Editor** (alle im State Editor suchen und bearbeiten). Er listet alle Variablen auf, sodass du suchen, bearbeiten, viele auf einmal als JSON einfügen und die Änderungen vor dem Speichern prüfen kannst. Siehe [Der State Editor](../roleplay/hud-and-trackers.md#the-state-editor). Weitere Makros in doppelten geschweiften Klammern erklärt [Prompt-Makros](../prompts/macros.md).
+Bei vielen Variablen klick auf **Alles im State Editor durchsuchen und bearbeiten**. Er listet alle Variablen auf, sodass du suchen, bearbeiten, viele auf einmal als JSON einfügen und die Änderungen vor dem Speichern prüfen kannst. Siehe [Der State Editor](../roleplay/hud-and-trackers.md#the-state-editor).
 
 ## Chat-Setups
 
 Ein Chat-Setup ist ein gespeichertes Bündel von Chat-Einstellungen, das du auf andere Chats anwenden kannst. Am Computer liegt die Chat-Setup-Leiste unter **Bearbeiten** oben im Panel. In Game erscheint sie nicht. Speichern, Anwenden, Importieren, Exportieren und das Festlegen eines Standards beschreibt [Chat-Setups](settings-profiles.md).
 
-## Das Fenster verschieben, anheften und sperren
-
-Am Computer starten die Chat-Einstellungen rechts als **Angedockt**. Soll das Panel als Fenster über dem Chat schweben, klick in der Titelleiste auf **⋯** und dann auf **Wieder als Fenster anzeigen**. **Links andocken** oder **Rechts andocken** im selben Menü dockt es wieder an. In der geteilten Ansicht enthält dieses Menü keine Einträge zum Andocken; klick dort stattdessen auf **Bearbeiten** und wähl **Schwebend** oder **Angedockt**. Ein angedocktes Panel wird breiter oder schmaler, wenn du den Griff an seinem linken Rand ziehst, wie bei der Bibliothek. Es teilt sich die Breite mit der Bibliothek. Ein Doppelklick auf den Griff oder **Standardbreite** unter **Bearbeiten** setzt sie zurück. Der Inhalt eines schwebenden Fensters ordnet sich passend zur Größe an, und es öffnet sich an seiner gespeicherten Position.
-
-- Verschieben: Zieh die Titelleiste. Oder fokussiere die Titelleiste und nutze die Pfeiltasten, mit <kbd>Umschalt</kbd> für größere Schritte.
-- Größe ändern: Zieh eine Kante oder Ecke. Oder fokussiere den Griff unten rechts und nutze die Pfeiltasten.
-- Anheften: Klick in seiner Titelleiste auf **⋯** und dann auf **Fenster anheften**. Ein angeheftetes Fenster bleibt offen, wenn du woanders klickst oder <kbd>Esc</kbd> drückst, und öffnet sich nach dem Neuladen wieder. Ein nicht angeheftetes Fenster schließt sich, wenn du außerhalb klickst oder <kbd>Esc</kbd> drückst, außer du schreibst gerade oder nutzt ein geöffnetes Menü.
-- Sperren: Klick auf **⋯** und dann auf **Fenster sperren**. Das Fenster lässt sich weder verschieben noch in der Größe ändern, und seine Schaltfläche bleibt an ihrem Platz. Öffnen kannst du es weiterhin.
-- Schließen: Klick auf **X**. Angedockt schließt es sich auch, wenn du darin <kbd>Esc</kbd> drückst (außer beim Tippen in einem Feld oder bei einem geöffneten Menü); ein Klick woanders lässt es offen.
-
-Die Titelleiste des Fensters enthält nur **⋯** und **X**. Seine anderen Schaltflächen, etwa **Ansicht zurücksetzen**, stehen als Einträge im **⋯**-Menü neben den Dock-Optionen, **Fenster anheften** und **Fenster sperren**.
-
-Fenster bleiben im Chatbereich. Ein Fenster oder eine Schaltfläche kann neben dem Nachrichtenfeld sitzen, verdeckt es aber nie. Am Telefon öffnen sich die Chat-Einstellungen als Panel über die ganze Breite, das oberhalb der Tastatur Platz findet.
-
-## Hilfe, Tracker und Ansicht zurücksetzen
+## Hilfe, Tracker und Reset View
 
 Diese Schaltflächen sitzen in der Titelleiste.
 
 - **What's on this screen?** (im **⋯**-Menü; auf einem Handy oder Tablet am Ende von **Alle Einstellungen**) blendet Beschriftungen ein, die die Bedienelemente des Chats erklären. Auf einem Handy oder Tablet schließt es zuerst die Chat-Einstellungen. Zum Entfernen schaltest du **Einstellungen → Allgemein → Bestätigungen & Hilfe → Show chat help in Chat settings** aus. Im klassischen Layout ist es die Schaltfläche **?** in der Titelleiste.
-- **Ansicht zurücksetzen** (der kreisförmige Pfeil) fragt nach einer Bestätigung und stellt dann die Ausgangsanordnung dieses Chats wieder her: Herausgelöste Abschnitte kehren zurück, und Fenstergrößen, Positionen, Anheftungen und Sperren werden zurückgesetzt.
-- **Favorite layout** (Lieblingsanordnung, die Stecknadel) speichert diese Anordnung für neue Chats. Siehe [Eine Anordnung für neue Chats wählen](#choosing-a-layout-for-new-chats).
+- **Ansicht zurücksetzen** (der kreisförmige Pfeil) fragt nach einer Bestätigung und stellt dann die ursprüngliche Anordnung dieses Chats wieder her. Siehe [Jeder Chat behält seine eigene Anordnung](windows-and-layouts.md#each-chat-keeps-its-own-layout).
+- **Favorite layout** (Lieblingsanordnung, die Stecknadel) speichert diese Anordnung für neue Chats. Siehe [Eine Anordnung für neue Chats wählen](windows-and-layouts.md#choose-a-layout-for-new-chats).
 - **Tracker-Panel** (der Würfel) schaltet das Panel in einem Roleplay-Chat mit Agenten oder Advanced Memory ein und aus. Es sitzt in der Titelleiste, egal ob die Chat-Einstellungen angedockt sind oder schweben. Der Schalter **Tracker-Panel** im **Schnellzugriff** (neben **Agenten** und **Übersetzen**) und der Eintrag **Tracker-Panel** unter **Agenten → Tracker-Steuerung** sind derselbe Schalter. Über „tracker“ in **Einstellung suchen** oder **Ctrl+K** findest du ihn. Am Computer öffnet sich das Panel neben dem Chat (auf einem iPad im Querformat über dem Rand des Chats). Auf einem Handy oder Tablet in beliebiger Ausrichtung öffnet es die Szenenleiste unter der oberen Leiste. Es ändert auch die Einstellung Tracker-Panel unter **Einstellungen → Roleplay → Tracker-Panel**.
 
 Ist das Tracker-Panel ausgeblendet, nutzen die Tracker am Computer das [Trackers-Fenster](../roleplay/hud-and-trackers.md#the-trackers-window). Ist neben deinen Nachrichten wenig Platz, erscheint es zunächst als kleine Schaltfläche **Trackers**. Mit dem Würfel blendest du das Tracker-Panel wieder ein.
 
-## Einen Abschnitt in einem eigenen Fenster öffnen
+## Fenster und Anordnungen
 
-Löse einen Abschnitt heraus, um ihm ein eigenes Fenster zu geben.
+<a id="popping-a-section-out-into-its-own-window"></a>
+<a id="control-windows-and-their-buttons"></a>
+<a id="choosing-a-layout-for-new-chats"></a>
+<a id="moving-pinning-and-locking-the-window"></a>
+<a id="each-chat-keeps-its-own-window-layout"></a>
+<a id="the-phones-chat-tools-menu"></a>
+<a id="changing-how-chat-windows-look"></a>
 
-1. Klick im Abschnitt auf die Schaltfläche **Pop out** (herauslösen, das Quadrat mit dem Pfeil neben seinem **?**). Am Computer kannst du auch die Überschrift des Abschnitts aus den Chat-Einstellungen herausziehen.
-2. Verschiebe das neue Fenster, ändere seine Größe, hefte es an oder sperre es wie die Chat-Einstellungen. Es ist anfangs nicht angeheftet, deshalb verkleinert es ein Klick außerhalb zu einer Schaltfläche.
-3. Um es zurückzulegen, klick auf **Zurück in die Chat-Einstellungen** (der gebogene Pfeil neben **X**) oder zieh das Fenster auf die Chat-Einstellungen.
+Am Computer ist Chat Settings ein Fenster, das du [verschieben, in der Größe ändern, anheften und sperren](windows-and-layouts.md#move-pin-and-lock-a-chat-window) kannst. [Jeden Abschnitt kannst du außerdem auslagern](windows-and-layouts.md#pop-a-section-out-into-its-own-window), sodass er ein eigenes Fenster bekommt. [Jeder Chat merkt sich seine Anordnung](windows-and-layouts.md#each-chat-keeps-its-own-layout), und der Stern neben **Ansicht zurücksetzen** speichert eine [Lieblingsanordnung für neue Chats](windows-and-layouts.md#choose-a-layout-for-new-chats). Siehe [Fenster, Panels und Anordnungen](windows-and-layouts.md), einschließlich [Das Menü für Chat-Tools auf dem Handy](windows-and-layouts.md#the-phones-chat-tools-menu) und [Das Aussehen der Chat-Fenster ändern](windows-and-layouts.md#change-how-chat-windows-look).
 
-**X** verkleinert den Abschnitt zu einer kleinen Schaltfläche mit seinem Symbol. Zieh die Schaltfläche an die gewünschte Stelle und klick darauf, um das Fenster wieder zu öffnen. Tracker lassen sich ebenso aus dem Fenster Trackers herauslösen, ihre Rückkehr-Schaltfläche heißt **Put back in Trackers** (zurück zu Trackers).
+## Verwandte Anleitungen
 
 Im klassischen Layout auf dem Telefon schließt das Herauslösen die Chat-Einstellungen und fügt den Abschnitt zum Drei-Punkte-Menü **Chat tools** (Chat-Tools) hinzu. Tippe auf die Punkte und dann auf das runde Symbol des Abschnitts. Tippe auf **Zurück in die Chat-Einstellungen**, um ihn zurückzulegen.
+
+<a id="docking-windows-beside-the-chat"></a>
 
 ## Fenster neben dem Chat andocken
 
@@ -176,49 +172,7 @@ Jede Seite bietet Platz für bis zu drei Spalten. Auf Bildschirmen ab 1.280 Pixe
 Auf einem Touchscreen hältst du einen Tab kurz gedrückt, bevor du ihn ziehst, damit ein kurzes Wischen weiterhin durch die Tabs scrollt. Halte ihn etwas länger, um sein Menü zu öffnen. Auf sehr breiten Bildschirmen (ab etwa 2.560 Pixeln, gemessen auf der Seite selbst) behält der Chat seine übliche Seitenbreite von etwa 1.300 Pixeln. Die Spalten sitzen direkt daneben, und die gesamte Gruppe steht mittig, etwa Tracker, deine Nachrichten und Chat-Einstellungen nebeneinander.
 
 Angedockte Chat-Einstellungen bekommen rechts neben der Seitenleiste eine eigene Spalte, wenn neben dem Chat genug Platz ist. Ließe die Spalte weniger als 560 Pixel für deine Nachrichten übrig, wird die Seitenleiste ausgeblendet, solange die Chat-Einstellungen angedockt sind (siehe oben). Ist überhaupt kein Platz für eine Spalte, nehmen die Chat-Einstellungen stattdessen den Platz der Seitenleiste am rechten Rand ein. Die Dock-Anordnung wird auf diesem Gerät gespeichert. Angedockte Fenster behalten deinen Chat-Widget-Stil, etwa Dottore oder Professor Mari: Die Tabs sitzen im fenstereigenen Rahmen und nutzen dessen Farben und Schrift. Die Schaltflächen eines angedockten Fensters bleiben im **⋯**-Menü am Ende seiner Tab-Zeile. Auf Handys und Tablets im Hochformat gibt es kein Andocken; ihre Fenster öffnen sich als Panels über die ganze Breite.
-
-## Das Menü „Chat tools“ am Telefon
-
-Dieses Menü gehört zum klassischen Layout. Die verschiebbare Drei-Punkte-Schaltfläche enthält die Tools, die du aus den Chat-Einstellungen herausgenommen hast. Tippe darauf, um runde Symbolschaltflächen auszuklappen, und dann auf ein Tool. Tippe erneut auf die Punkte, um sie wieder einzuklappen. Tracker-Schaltflächen, die Kartenschaltfläche in Game und Character Profiles bleiben separat.
-
-Zieh die Drei-Punkte-Schaltfläche, um das Menü zu verschieben. Öffne es und nutze das Schloss oben, um es an seinem Platz festzuhalten. Solange es entsperrt ist, ziehst du ein Tool nach oben oder unten, um die Reihenfolge zu ändern, oder du fokussierst es und nutzt die Pfeiltasten. Die Sperre verhindert sowohl Verschieben als auch Umordnen. Das Menü folgt deinem Chat-Widget-Stil.
-
-## Steuerungsfenster und ihre Schaltflächen
-
-Einige Tools öffnen eigene kleine Fenster: **Verknüpfter Chat** und Bedienelemente aus installierten Paketen. In einem Game liegen die Tools im neuen Layout in den Abschnitten **Sitzung**, **Lautstärke** und **Game-Tools** der Chat-Einstellungen (siehe [Die Bedienelemente des Games](../game/getting-started.md#the-games-controls)). Im klassischen Layout sind auch **Spielsteuerung**, **Sitzung**, **Lautstärke** und **Spielressourcen** eines Games eigene Bedienfenster.
-
-Am Computer liegen diese Schaltflächen anfangs oben rechts im Chat. Klick auf eine, um ihr Fenster zu öffnen. Schließt du das Fenster, kehrt die Schaltfläche zurück. Im klassischen Layout auf dem Telefon stehen sie im Menü **Chat tools** und öffnen sich als Panels über die ganze Breite.
-
-Um eines davon in den Chat-Einstellungen zu behalten, öffne sein Fenster und wähle **Zurück in die Chat-Einstellungen**. Mit der Pop-out-Schaltfläche des Abschnitts trennst du es wieder ab. **Ansicht zurücksetzen** stellt die Ausgangsanordnung wieder her.
-
-Zieh eine Schaltfläche, um sie zu verschieben. Beim Ziehen richtet sie sich an benachbarten Schaltflächen aus. Halte <kbd>Alt</kbd> gedrückt, um sie frei zu platzieren, oder nutze die Pfeiltasten, während sie fokussiert ist. **Calls** (Anrufe) bleibt in Conversation eine gewöhnliche Schaltfläche. In Game sind **Character Profiles** (Charakterprofile) und die Schaltfläche **Map** (Karte) am Telefon verschiebbar, und ihr Schloss hält die Positionen jedes Spiels fest.
-
-## Jeder Chat merkt sich seine Fensteranordnung
-
-Jeder Chat merkt sich Fenstergrößen und -positionen, Anheftungen und Sperren, herausgelöste Abschnitte und Schaltflächenpositionen. Die Positionen am Telefon sowie Reihenfolge und Sperre des Menüs Chat tools werden getrennt von den Positionen am Computer gespeichert. Ein [Chat-Setup](settings-profiles.md) kann eine Anordnung für andere Chats speichern.
-
-## Eine Anordnung für neue Chats wählen
-
-Die Stecknadel neben **Ansicht zurücksetzen** macht deine aktuelle Anordnung zur Ausgangsanordnung für neue Chats desselben Modus. Conversation, Roleplay und Game haben jeweils einen eigenen Favoriten.
-
-1. Ordne Fenster und Schaltflächen an. Leg Tools in den Chat-Einstellungen ab oder löse sie heraus.
-2. Blende die Hinweise zur Anordnung aus, wenn sie auch in neuen Chats verborgen sein sollen.
-3. Klick auf die Stecknadel. Sie ist ausgefüllt, wenn die aktuelle Anordnung, die Hinweise und der Modus für Zugeordnete Regex-Skripte zu deinem gespeicherten Favoriten passen.
-
-Der Favorit speichert Positionen, Größen, Anheftungen, Sperren, herausgelöste oder eingebettete Tools, die Auswahl für die Hinweise zur Anordnung und den Modus des Chats für [Zugeordnete Regex-Skripte](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting). Steht der Chat auf **Use preset default** (Preset-Standard verwenden), wird kein Modus gespeichert; neue Chats folgen dann ihrem Prompt-Preset. Charaktere, Modell, KI-Einstellungen und Nachrichten bleiben beim Chat.
-
-Um den Favoriten zu ersetzen, ändere die Anordnung und klick erneut auf die Stecknadel. Um ihn nicht mehr zu verwenden, klick auf die ausgefüllte Stecknadel. Das betrifft nur Chats, die du danach anlegst.
-
-Wendest du ein Chat-Setup mit eigener gespeicherter Anordnung an, hat diese Vorrang vor dem Favoriten. Ein Chat-Setup ohne gespeicherte Anordnung lässt die Anordnung des Favoriten bestehen. Chat-Setups übernehmen weiterhin ihre eigene Einstellung für die Hinweise und ihren eigenen Modus für Zugeordnete Regex-Skripte. Siehe [Chat-Setups](settings-profiles.md#favorite-window-layouts).
-
-Nach einem Update von einer älteren Version ist deine bisherige Anordnung der Tool-Schaltflächen in allen drei Modi bereits als Favorit markiert, bis du sie ersetzt oder entfernst. Eine neue Installation hat die Tools in den Chat-Einstellungen und keinen Favoriten.
-
-## Das Aussehen der Chat-Fenster ändern
-
-Öffne **Einstellungen → Erscheinungsbild → Chat-Schaltflächen & Fenster** und such **Chat widget style** (Chat-Widget-Stil). **Default** (Standard) behält das Marinara-Aussehen bei. **Dottore** nutzt Eisblau, helles Metall und abgeschrägte Ecken. **Prof. Mari** nutzt Edelsteinblau, warmes Gold und bogenförmige Rahmen. Beide folgen dem hellen und dunklen Modus und gestalten die verschiebbaren Schaltflächen, Fenster und Abschnitte in allen drei Chat-Modi.
-
-- Mit **Font** (Schrift), **Shape** (Form) und drei Farbwählern unter den Presets mischst du das Aussehen. In Marinara installierte Schriften erscheinen in der Schriftliste. Wählst du ein Preset erneut, setzt es Schrift, Form und eigene Farben zurück.
-- **Button size (px)** legt die Größe verschiebbarer Chat-Schaltflächen fest, von 32 bis 96. Ein leeres Feld behält den Standard bei.
-- **Preset-Schrift anwenden**, **Preset-Form anwenden** und **Preset-Farben anwenden** übertragen den Stil auf Nachrichten, Eingabefelder und Chat-Bedienelemente. Jeder Schalter wirkt für sich, und alle sind anfangs aus. Conversation-Nachrichten übernehmen Schrift und Farben, behalten aber ihre eigene Form. Ist **Preset-Farben anwenden** an, behält wörtliche Rede die eigene Dialogue Highlight Color des jeweiligen Charakters oder der jeweiligen Persona.
-
-Diese Auswahl verschiebt deine Fenster nicht. Sie wird mit deinen App-Einstellungen gespeichert und mit Browsern synchronisiert, die mit demselben Server verbunden sind. Siehe [Eigene CSS-Themes](../appearance/custom-css-themes.md#ready-made-chat-window-styles).
+- [Chat-Setups](settings-profiles.md): Chat-Einstellungen speichern und auf andere Chats anwenden.
+- [Chat-Verzweigungen](branches.md): der Abschnitt **Chat-Verzweigungen**.
+- [Gruppenchats und Gruppen-Conversations](group-chats.md): der Abschnitt **Gruppenchat**.
+- [Eine Conversation mit einem Roleplay oder Game verbinden](connected-chats.md): der Abschnitt **Verbundene Chats**.

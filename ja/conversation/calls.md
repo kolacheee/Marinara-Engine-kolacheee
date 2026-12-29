@@ -20,14 +20,16 @@ Marinaraは、ブラウザーでマイクまたはカメラを録音します。
 
 始める前に: キャラクターが1人以上いるConversationのチャットと、返信を書くモデルの接続が必要です([AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)を参照)。
 
-1. 任意: Text to Speechを設定します([Text to Speechの設定](#set-up-text-to-speech)を参照)。設定しないと、キャラクターは全員、文字だけで参加します。
+始める前に: **Calls**をインストールし、キャラクターが1人以上いて、返信を書くモデルのアカウントを設定したConversationのチャットを開いてください([AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)を参照)。Text to Speechは任意です。設定しない場合、キャラクターは文字で返信します。デフォルトのマイクモードでは、Local Whisperを一度ダウンロードする必要があります([Local Whisperのダウンロード](#download-local-whisper)を参照)。代わりに、通話チャットで文字を入力することもできます。
+
+1. 任意: Text to Speechを設定します([Text to Speechの設定](#set-up-text-to-speech)を参照)。
 2. チャットを開き、**Chat settings → Agents → Calls**を開きます。
 3. **Audio/Video Calls**をオンにします。会話の名前の隣に、通話ボタンが表示されます。
 4. **Call Audio Pipeline**をオンにします。これをオフにすると、通話を始められません。文字を入力するだけ、聞くだけの場合でも同じです。マイクも有効になります。
 5. **Audio input mode**を選びます(下記を参照)。
 6. **Start call**をクリックします。
 
-うまくいかなかった場合: 「Conversation call audio is not enabled in Chat settings」と表示されたら、**Call Audio Pipeline**がオフです。これはグローバルな設定なので、1つのチャットでオンにすると、すべてのConversationの通話でオンになります。
+うまくいかなかった場合:「Conversation call audio is not enabled in Chat settings」と表示されたら、**Call Audio Pipeline**がオフです。これはグローバルな設定なので、1つのチャットでオンにすると、すべてのConversationの通話でオンになります。
 
 新しいチャットでは、先にセットアップページを完了してから、そのチャットの**Chat settings**を開いてください。Callsの設定は、Callsをインストールしたときだけ表示されます。
 
@@ -38,23 +40,25 @@ Marinaraは、ブラウザーでマイクまたはカメラを録音します。
 
 同じセクションにあるマスターの**Commands**スイッチも、通話中のコマンドのためにオンにする必要があります。通話そのものは、オフのままでも始められます。
 
+<a id="set-up-text-to-speech"></a>
+
 ### Text to Speechの設定
 
 Text to Speechは、どのキャラクターが、どの声で話せるかを決めます。全体の手順は[Text to Speech(TTS)のセットアップ](../media/tts-setup.md)を読んでください。要点は次のとおりです。
 
-1. **Connections**(接続)を開き、**Jobs**(用途)ページの**Voice**(音声)の行をクリックします。
+1. **接続**を開き、**用途**タブの**音声合成(Text to Speech)** の行をクリックします。
 2. 音声モデルまたは音声サービスを選びます。選ぶとText to Speechがオンになります。そのモデルの接続からキーとアドレスが使われます。
 3. **Voice**の行の歯車をクリックして、**Voice settings**(音声の設定)を開きます。
 4. **Who speaks**(話すキャラクター)で**Shared voice**(共通の声)を選ぶか、**Character and persona voices**(キャラクターとペルソナの声)でそれぞれに声を設定します。キャラクターごとに声を決めると、グループ通話が聞き分けやすくなります。
 5. **Preview**(プレビュー)をクリックして、音声が聞こえることを確認します。
 
-キャラクターにMarinaraが特定できる声がない場合、そのキャラクターは、通話中は文字だけになります。
+Marinaraがキャラクターの声を見つけられない場合、そのキャラクターは通話中にテキストだけで返信します。
 
 ### Audio input modeの選択
 
 **Call Audio Pipeline**がオンのときは、**Audio input mode**の一覧が表示されます。迷ったら、デフォルトのままにしてください。
 
-| モード | 働き |
+| モード | 動作 |
 | --- | --- |
 | **Mic recording + Local Whisper**(デフォルト) | ミュートを解除しているあいだ録音し、無音を無視して、自分のコンピューター上で音声をテキストに変えます。Firefoxに最適です。 |
 | **Browser speech recognition** | ブラウザーに組み込まれた音声認識ツールを使います。対応状況はさまざまです。使えないときは、MarinaraがLocal Whisperに切り替えます。 |
@@ -77,7 +81,7 @@ Text to Speechは、どのキャラクターが、どの声で話せるかを決
 
 通話のコンポーザーには、**Message in call**ボックス、**Send**、絵文字、GIF、スタンプのピッカー、モデルのクイック切り替えがあります。通話チャットでは、ファイルの添付には対応していません。
 
-| コントロール | 働き |
+| 項目 | 動作 |
 | --- | --- |
 | マイク | ミュートとミュート解除を切り替えます。ツールチップはモードによって変わります。例: **Unmute microphone with Local Whisper**。 |
 | **Turn camera on** / **Turn camera off** | **Provider-native audio/video**モードで、**Camera and screen input**がオンのときだけ。 |
@@ -89,8 +93,6 @@ Text to Speechは、どのキャラクターが、どの声で話せるかを決
 ミュートのまましばらく話さないでいると、「You are muted! Remember to unmute yourself first if you want to talk.」と表示されます。
 
 通話中にConversationを離れると、通話は、チャット名、経過時間、**End call**を表示する、浮かぶポップアウトに縮小されます。ポップアウトをクリックすると、元に戻ります。閲覧しているあいだも、通話は続きます。
-
-バックグラウンド再生と以下のマイク操作には、Calls 1.6.0以降が必要です。
 
 Marinaraは、別のタブを開いている間も音声の返信を再生しようとします。ブラウザーが再生を一時停止した場合は、通話のタブに戻り、クリックまたはタップして再開してください。
 
@@ -112,12 +114,12 @@ Marinaraは、別のタブを開いている間も音声の返信を再生しよ
 
 この部分は、任意で、上級者向けです。**Character video presence**は、静止したアバターのタイルを、キャラクターのAI生成のループ動画クリップに置き換えます。デフォルトではオフです。スイッチは、**Chat settings → Agents → Calls**にあります。
 
-始める前に: **Connections**でVideo Generationの接続を追加し、**Default for Videos**にするか、毎回選んでください。
+始める前に:**接続**で動画生成の接続を追加し、**用途**タブの**動画**の用途に設定するか、毎回選びます。
 
 1. キャラクターまたはペルソナのエディターを開きます。
-2. **Sprites**タブを開き、**Clips**サブタブに進みます。
-3. **Generate Clips**をクリックするか、**Upload extra**で自分のクリップを追加します。
-4. **Generate Call Clips**ウィンドウで、**Video Generation Connection**を選び、**Use avatar as reference**を選びます。
+2. **Images**(画像)セクションを開いて**Sprites**(スプライト)に進み、**Clips**(クリップ)を開きます。**Clips**はCallsがインストールされているときだけ表示されます。
+3. **Generate clips**をクリックするか、**Upload extra**で自分のクリップを追加します。
+4. **Generate call clips**(通話クリップを生成)ウィンドウで**Video generation model**(動画生成モデル)を選び、**Use avatar as reference**(アバターを参照として使う)を選びます。
 5. 標準のクリップを選びます: **Idle**、**Talking**、**Laughing**、**Angry**、**Crying**、**Sighing**。**Clip name**と動きの説明を入力して、自分だけのクリップを定義することもできます。
 
 声に出して話すターンのあいだ、Marinaraは`[sighs]`のような行の中の声のキューを読み取り、合うリアクションのクリップを選び、その後Idleに戻します。クリップがなくても、通話は止まりません。キャラクターは、静止したアバターを表示します。トリミングしたクリップは、そのトリミング範囲の中でループします。[キャラクタースプライト(表情と全身)](../characters/sprites.md)を参照してください。
@@ -127,15 +129,17 @@ Marinaraは、別のタブを開いている間も音声の返信を再生しよ
 - **Automatic video clips generation**(デフォルトはオフ)は、参加者に必要な**Idle**と**Talking**だけを作ります。リアクションやカスタムのクリップは、自動では作られません。
 - **Custom clips**(デフォルトはオフ)は、キャラクターが、ライブ通話で1回限りのクリップをまれに依頼し、用意できたものを再生できるようにします。特別な依頼のためのもので、毎回の気分のためのものではありません。
 
-**Character video presence**をオフにすると、この2つもオフになります。クリップは、再利用できるプレゼンスのループです。シーン動画を入れるGalleryの**Videos**ではありません。
+**Character video presence**をオフにすると、この2つもオフになります。これらのクリップは、再利用できるキャラクターのループ動画です。シーン動画を保存するGalleryの**Videos**とは別のものです。
 
 ## Speech-to-textの設定(上級)
 
 **Mic recording + Local Whisper**モードのとき、または自分の音声認識サーバーを使いたいときだけ必要です。
 
+<a id="download-local-whisper"></a>
+
 ### Local Whisperのダウンロード
 
-Local Whisperは、Marinaraを動かしているコンピューター上で、音声をテキストに変えます。そのため、マイクの音声は文字起こしのために外へ出ません。ただし、通話の一部として、テキストは引き続きモデルに送られます。音声認識の対応が弱いブラウザー(Firefoxなど)では、もっとも確実なマイクの経路です。
+Local Whisperは、Marinaraを動かしているコンピューター上で、音声をテキストに変えます。そのため、マイクの音声が文字起こしのために外部へ送られることはありません。ただし、通話の一部として、テキストは引き続きモデルに送られます。音声認識の対応が弱いブラウザー(Firefoxなど)では、もっとも確実なマイクの経路です。
 
 始める前に: Callsをインストールしてください。インストールしないと、このセクションは表示されません。
 
@@ -149,13 +153,15 @@ Local Whisperは、Marinaraを動かしているコンピューター上で、�
 
 ごみ箱アイコンの**Delete Local Whisper**で、モデルを削除します。Callsをアンインストールすると、ダウンロードしたWhisperモデルも削除されます。再インストールしても、自分で選ぶまで、再ダウンロードはされません。
 
-うまくいかなかった場合: MarinaraのLiteビルドでは、「Local Whisper is disabled in Lite mode. Use a full Marinara install to download and run the local speech model.」と表示されます。「native ONNX runtime」についてのメッセージが表示された場合は、お使いのプラットフォーム用の音声エンジンが見つかりません。Marinaraを動かしているのと同じNodeのビルドで、依存関係を再インストールしてから、再起動してください。
+うまくいかなかった場合: 「This device can't run the local model for this.」(このデバイスでは、これに使うローカルモデルを動かせません)は、AndroidやIntelプロセッサーを搭載したMacのように、お使いのデバイス用の音声エンジンがないという意味です。代わりに[自分の音声認識サーバーを使ってください](#use-your-own-speech-to-text-server)。Liteビルドには音声エンジンが含まれていないため、通常のインストールが必要だというメッセージが表示されます。インストールに足りない部分があるというメッセージが表示された場合は、Marinaraを動かしているのと同じNodeのビルドで、依存関係を再インストールしてから、再起動してください。
+
+<a id="use-your-own-speech-to-text-server"></a>
 
 ### 自分の音声認識サーバーを使う
 
 Local Whisperが、自分の言語やアクセントで苦戦する場合は、代わりに別の音声認識サーバーに音声を送ります。OpenAIの音声認識の形式(`/audio/transcriptions`のアドレス)を受け付けるサーバーであれば、自分で動かしているものでも、OpenAIやGroqのようなサービスでも使えます。
 
-1. **Connections**を開き、**Jobs**(用途)ページの**Dictation**(音声入力)の行の歯車をクリックします。そこに**Speech to text**(音声認識)サーバーの設定があります。Callsがインストールされていないと、表示されません。
+1. **接続**を開き、**用途**タブの**音声入力(Speech to Text)** の行にある歯車をクリックします。そこに**Speech to text**(音声認識)サーバーの設定があります。Callsがインストールされていないと、表示されません。
 2. **Server URL**を入力します。例: `http://localhost:8000/v1`。
 3. サーバーが必要とする場合は、**API key**を入力します。暗号化されて保存され、伏せて表示されます。
 4. サーバーが使う**Model**名を入力します。空にすると、`whisper-1`を送ります。
@@ -169,7 +175,7 @@ Local Whisperが、自分の言語やアクセントで苦戦する場合は、�
 
 うまくいかなかった場合: **Test**の下のメッセージを読んでください。「Could not reach the speech-to-text server」は、アドレスが違うか、サーバーが停止しているという意味です。`STT_LOCAL_URLS_ENABLED`を挙げているメッセージは、サーバーが別のコンピューター上にあるという意味です。サーバーから返る数字のうち、401はたいていAPIキーの誤り、404はアドレスかモデル名の誤りです。通話がそれでもLocal Whisperを使う場合は、**Library → Agents**(ライブラリー → エージェント)からCallsをアップデートしてください。
 
-## 設定とデフォルト
+## 設定とデフォルト値
 
 **Per chat**の設定は、1つのチャットに適用されます。**Global**の設定は、すべてのConversationの通話に適用されます。
 
@@ -185,7 +191,7 @@ Local Whisperが、自分の言語やアクセントで苦戦する場合は、�
 | **Automatic video clips generation** | Global | オフ |
 | **Custom clips** | Global | オフ |
 
-1つのチャットで変えたグローバルな設定は、すべてのConversationの通話に影響します。**Generate voice cues in [tags]**は、声に出して話す行の中に、`[whispering]`、`[laughing]`、`[sighs]`のような短いキューを加えるようモデルに頼みます。キューは、TTSが行を読む方法を形作り、リアクションのクリップの選択にも役立ちます。声に出して話す行をそのままにしたい場合は、オフにします。
+1つのチャットで変えたグローバルな設定は、すべてのConversationの通話に影響します。**Generate voice cues in [tags]** は、声に出して話す行の中に、`[whispering]`、`[laughing]`、`[sighs]`のような短いキューを加えるようモデルに頼みます。キューは、TTSが行を読む方法を形作り、リアクションのクリップの選択にも役立ちます。声に出して話す行をそのままにしたい場合は、オフにします。
 
 ## 通話中のコマンド
 
@@ -204,14 +210,14 @@ Local Whisperが、自分の言語やアクセントで苦戦する場合は、�
 | キャラクターに自分の声が聞こえない | **Call Audio Pipeline**がオンで、ブラウザーがMarinaraのページでマイクを許可していることを確認してください。Firefoxや、ブラウザーの音声認識が使えない場合は、Local Whisperをダウンロードして、**Mic recording + Local Whisper**を使ってください。 |
 | ブラウザーの音声認識を選んでも何も起きない | Firefoxには、ChromiumとSafariのブラウザーが持つWeb Speech認識がありません。**Mic recording + Local Whisper**か、**Manual system dictation**を使ってください。 |
 | キャラクターが話さずに文字を入力する | Text to Speechの設定と声の割り当てを確認してください。[Text to Speech(TTS)のセットアップ](../media/tts-setup.md)を参照してください。 |
-| モデルが話した内容を取り違える | **Whisper Base (Multilingual)**を試すか、雑音を減らすか、モデルが対応していれば**Provider-native audio/video**を使ってください。Whisperが苦手な言語では、[自分の音声認識サーバーを使い](#use-your-own-speech-to-text-server)、その**Language**を設定してください。 |
+| モデルが話した内容を取り違える | **Whisper Base (Multilingual)** を試すか、雑音を減らすか、モデルが対応していれば**Provider-native audio/video**を使ってください。Whisperが苦手な言語では、[自分の音声認識サーバーを使い](#use-your-own-speech-to-text-server)、その**Language**を設定してください。 |
 | カメラまたは画面のボタンが無効になっている | **Provider-native audio/video**モードを使い、**Camera and screen input**をオンにしてください。モデルもカメラや画面の入力に対応している必要があります。 |
 | キャラクターが通話の途中で返信しなくなった | そのチャットのモデルの接続を確認して、通話チャットでもう一度メッセージを送ってください。 |
 | スマートフォンで通話がうまく動かない | 通話チャットは**Open call chat**で開きます。音声については、TTSが設定されていることを確認してください。マイクについては、同じLocal Whisperと、許可の手順が当てはまります。 |
 
 ## 関連ガイド
 
-- [Text to Speech(TTS)のセットアップ](../media/tts-setup.md)
+- [Text to Speech (TTS)の設定](../media/tts-setup.md)
 - [Sidecarのセットアップ](../connections/local-model.md)
 - [キャラクタースプライト(表情と全身)](../characters/sprites.md)
 - [Conversationモード: はじめに](getting-started.md)

@@ -34,6 +34,8 @@ Clique com o botão direito em uma aba no computador ou toque nela e mantenha o 
 
 No celular ou tablet na vertical, feche uma aba com o **X** no cartão dela em **Todas as abas**. Uma mensagem **Aba fechada** com **Desfazer** aparece por alguns segundos: **Desfazer** coloca a aba de volta onde estava.
 
+<a id="split-view-two-pages-at-once"></a>
+
 ## Exibição dividida: duas páginas ao mesmo tempo
 
 No computador, você pode mostrar duas páginas lado a lado, como um chat e o personagem que está editando.

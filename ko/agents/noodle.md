@@ -84,8 +84,8 @@ Noodle 타임라인은 Marinara의 Home 브라우저 안에서 열립니다. 나
 
 캐릭터의 프로필을 편집하면 입력란 아래에 설정 두 개가 더 나타나며, 바로 저장됩니다.
 
-- **Use this character's image instructions in Noodle images**(Noodle 이미지에 이 캐릭터의 이미지 지침 사용): 캐릭터 편집기 **Images**(이미지) 탭의 **Selfie instructions**를 그 캐릭터의 Noodle 이미지에 더합니다. **Edit image instructions**(이미지 지침 편집)를 누르면 캐릭터 편집기에서 해당 필드가 열립니다(Noodle 1.5.17 이상과 Capability API 1.826 이상의 Marinara Engine 필요. 이전 Noodle 버전은 **Convo** 탭을 엽니다). Slurp에서 이 캐릭터의 선택을 따로 정하기 전까지는 Slurp도 같은 선택을 씁니다. Noodle 1.5.4 이상이 필요합니다.
-- **Image connection**(이미지 연결): 이 캐릭터의 Noodle 이미지에 쓸 이미지 모델을 고릅니다. **Use Noodle image connection**(Noodle 이미지 연결 사용)을 고르면 [Noodle 설정](noodle-settings.md#image-generation)의 모델을 그대로 씁니다. Noodle 1.5.5 이상이 필요합니다.
+- **Use this character's image instructions in Noodle images**(Noodle 이미지에 이 캐릭터의 이미지 지침 사용): 캐릭터 편집기 **Images**(이미지) 섹션의 **Selfie instructions**(셀카 지침)를 그 캐릭터의 Noodle 이미지에 더합니다. **Edit image instructions**(이미지 지침 편집)를 누르면 캐릭터 편집기의 해당 입력란이 열립니다. Slurp에서 이 캐릭터의 선택을 따로 정하기 전까지는 Slurp도 같은 선택을 씁니다.
+- **Image connection**(이미지 연결): 이 캐릭터의 Noodle 이미지에 쓸 이미지 모델을 고릅니다. **Use Noodle image connection**(Noodle 이미지 연결 사용)을 고르면 [Noodle 설정](noodle-settings.md#image-generation)의 모델을 그대로 씁니다.
 
 프로필에는 **Following**과 **Followers**(팔로워) 수, 그리고 **Posts**(게시물), **Likes**, **Media**(미디어, 이미지가 있는 게시물) 탭 3개도 표시됩니다.
 
@@ -99,7 +99,7 @@ Noodle 타임라인은 Marinara의 Home 브라우저 안에서 열립니다. 나
 
 ### 계정 전환
 
-페르소나마다 전용 Noodle 계정이 있습니다. 왼쪽 사이드바 맨 아래에 있는 페르소나 이름과 아바타가 버튼입니다. 클릭하면 **Switch account**(계정 전환)가 열리고 다른 페르소나를 고를 수 있습니다. 이렇게 하면 Noodle 안에서 게시, 좋아요, 답글, 팔로우를 하는 주체가 바뀝니다. 각 채팅은 자신의 페르소나를 유지합니다.
+페르소나마다 전용 Noodle 계정이 있습니다. 왼쪽 사이드바 맨 아래에 있는 페르소나 이름과 아바타가 버튼입니다. 클릭하면 **Switch account**(계정 전환)가 열리고 다른 페르소나를 고를 수 있습니다. 이렇게 하면 Noodle 안에서 게시, 좋아요, 답글, 팔로우를 하는 페르소나가 바뀝니다. 각 채팅에 설정된 페르소나는 그대로 유지됩니다.
 
 ## 타임라인 새로 고치기
 

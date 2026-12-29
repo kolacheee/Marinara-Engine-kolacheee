@@ -4,7 +4,7 @@ Lösche einen Teil deiner Daten oder alle Daten endgültig mit **Daten löschen*
 
 Um einen einzelnen Chat oder Charakter zu löschen, nutze stattdessen seine eigene Löschen-Schaltfläche. Siehe [Chats verwalten](../chats/managing-chats.md) und [Charaktere anlegen und bearbeiten](../characters/creating-and-editing-characters.md).
 
-**Bevor du anfängst:** Erstelle ein Backup. **Daten löschen** nutzt [Kürzlich gelöscht](../chats/managing-chats.md#recently-deleted) nicht: Was es entfernt, ist endgültig weg. Kürzlich gelöscht bewahrt nur einzeln gelöschte Einträge 30 Tage lang auf. Im Warnschritt gibt es das Kästchen **Zuerst ein Backup speichern**, das vor dem Löschen alles in den Ordner `backups` kopiert. Siehe [Marinara sichern und wiederherstellen](backup-and-restore.md). Nutzt du Marinara von einem anderen Gerät aus, brauchst du außerdem das Admin-Secret. Siehe [Fernzugriff](../REMOTE_ACCESS.md).
+**Bevor du anfängst:** Bewahre ein Backup auf. **Daten löschen** nutzt [Kürzlich gelöscht](../chats/managing-chats.md#recently-deleted) nicht: Was es entfernt, ist endgültig weg. Kürzlich gelöscht bewahrt nur einzeln gelöschte Einträge 30 Tage lang auf. Im Warnschritt gibt es das Kästchen **Zuerst ein Backup speichern**, das vor dem Löschen alles in den Ordner `backups` kopiert. Beim Bestätigen kannst du eines speichern lassen oder vorher selbst eines herunterladen. Siehe [Marinara sichern und wiederherstellen](backup-and-restore.md). Nutzt du Marinara von einem anderen Gerät aus, brauchst du außerdem das Admin-Secret. Siehe [Fernzugriff](../REMOTE_ACCESS.md).
 
 ## Einige Kategorien löschen
 
@@ -15,16 +15,20 @@ Um einen einzelnen Chat oder Charakter zu löschen, nutze stattdessen seine eige
 5. Optional: Kreuze **Zuerst ein Backup speichern** an. Das dauert länger und braucht etwa so viel freien Speicherplatz, wie deine Daten belegen. Schlägt das Backup fehl, wird nichts gelöscht.
 6. Klick auf **Löschen bestätigen**, oder auf **Abbrechen**, um abzubrechen. Bis du bestätigst, wird nichts gelöscht.
 
-Hat es geklappt, meldet eine Nachricht, dass die gewählten Daten gelöscht wurden. Schlägt die Anfrage fehl, erscheint eine Fehlermeldung („Failed to clear selected data.“). Manche Daten können schon gelöscht sein. Prüfe daher, was übrig ist. Prüfe auch, ob du Admin-Zugang hast.
+Das Löschen läuft weiter, wenn du die Einstellungen schließt. Bei großen Bibliotheken kann es einige Minuten dauern. Hat es geklappt, meldet eine Nachricht, dass die gewählten Daten gelöscht wurden. Schlägt die Anfrage fehl, erscheint eine Fehlermeldung („Failed to clear selected data.“). Manche Daten können schon gelöscht sein. Prüfe daher, was übrig ist. Prüfe auch, ob du Admin-Zugang hast.
 
 ## Alles löschen
 
 1. Klicke unter **Daten löschen** auf **Alle Daten löschen**. Du musst kein Kästchen ankreuzen.
-2. Die Warnung fragt: „Delete all supported data categories except Professor Mari? There is no undo.“
+2. Die Warnung fragt: „Alle unterstützten Daten außer Professor Mari löschen? Dies kann nicht rückgängig gemacht werden.“
 3. Optional: Kreuze **Zuerst ein Backup speichern** an.
 4. Klick auf **Löschen bestätigen**, oder auf **Abbrechen**, um abzubrechen.
 
 Das Ergebnis ist dasselbe, als würdest du alle acht Kästchen ankreuzen.
+
+## Wenn das Löschen unterbrochen wurde
+
+Alles bisher Gelöschte bleibt gelöscht. **Daten löschen** meldet, dass ein Löschvorgang nicht abgeschlossen wurde, und nennt die Kategorien. Klick auf **Löschen abschließen** und dann auf **Löschen bestätigen**, um den Rest zu löschen. Die Meldung „Das Löschen wurde unterbrochen“ bedeutet dasselbe: Starte den Vorgang erneut, um ihn abzuschließen.
 
 ## Die acht Datenkategorien
 
@@ -36,7 +40,7 @@ Jede Kategorie löscht nur, was in ihrer Zeile steht, mit Ausnahme des Galerieor
 | **Characters** | Alle Charaktere und Gruppen samt ihren Avataren, außer Professor Mari. |
 | **Personas** | Alle Personas und Gruppen samt ihren Avataren. |
 | **Lorebooks** | Alle Lorebooks, Einträge und Ordner. |
-| **Voreinstellungen** | Alle Prompt-Presets und Preset-Ordner außer **Marinara's Universal Preset**, das auf seine eingebaute Version zurückgesetzt wird. |
+| **Presets** | Alle Prompt-Presets und Preset-Ordner, außer **Marinara's Universal Preset**, das auf seine eingebaute Version zurückgesetzt wird. |
 | **Connections** | Alle gespeicherten Verbindungen sowie die damit verbundenen Modellauswahlen und Spracheinstellungen. |
 | **Automation & add-ons** | Alle Agenten-Einstellungen, eigene Tools, Regex-Skripte samt ihren Ordnern und synchronisierte Themes. Nicht Personal Extensions oder External Extensions. |
 | **Media & assets** | Hintergründe, Avatare, Sprites, Galerie, Szenenvideos, Schriftarten und Dateien von Wissensquellen. |
@@ -51,7 +55,7 @@ Mehr Details:
 - **Media & assets** löscht auch die Asset-Liste und Chat-Bilder.
 - Dateien von Wissensquellen sind Dateien, die du für Wissens-Agenten hochgeladen hast. Synchronisierte Themes sind deine eigenen Themes, die in Marinara gespeichert sind, einschließlich heruntergeladener Starter-Themes. Du kannst Starter-Themes erneut aus der Theme-Galerie herunterladen.
 
-Manche Kategorien greifen auf Dateien außerhalb ihres Namens zu. **Chats & messages** löscht den ganzen Ordner `gallery`, auch die Galeriebilder von Charakteren und Personas, selbst wenn du **Characters** oder **Personas** nicht angekreuzt hast.
+Manche Kategorien löschen Dateien, die du ihrem Namen nach nicht erwarten würdest. **Chats & messages** löscht den ganzen Ordner `gallery`, auch die Galeriebilder von Charakteren und Personas, selbst wenn du **Characters** oder **Personas** nicht angekreuzt hast.
 
 Das Löschen berührt deine übrigen Einstellungen nicht, den Ordner `backups/` und die Datei `.encryption-key`. Es lässt außerdem Personal Extensions, Assets von Game Mode, eigene Emojis und Sticker, deinen Benachrichtigungston, Bilder von Lorebooks, Presets, Agenten und Verbindungen sowie Daten des Langzeitgedächtnisses unberührt. Siehe [Wo Marinara deine Daten speichert](where-data-is-stored.md).
 

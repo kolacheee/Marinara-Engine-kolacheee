@@ -1,18 +1,24 @@
 # Przewodnik instalacji na Android (Termux)
 
-Uruchom aplikację Marinara Engine na telefonie lub tablecie z systemem Android. Marinara działa wewnątrz aplikacji Termux. Ta darmowa aplikacja daje telefonowi mały system Linux. Konfigurację da się przeprowadzić przez aplikację Marinara na system Android (najprościej) albo ręcznie w środowisku Termux.
+> **Uwaga:** Przy nowej instalacji użyj [aplikacji na system Android](android-app.md). Działa ona na telefonie samodzielnie, bez aplikacji Termux. Jak przenieść do niej czaty i postacie, opisuje sekcja [Przenoszenie danych ze środowiska Termux](android-app.md#move-your-data-over-from-termux). Późniejsze wydanie usunie ten sposób; zobacz [Przenoszenie istniejącej instalacji do aplikacji](../UPGRADING.md#move-an-existing-install-into-an-app).
+
+Uruchom aplikację Marinara Engine na telefonie lub tablecie z systemem Android wewnątrz aplikacji Termux. Ta darmowa aplikacja daje telefonowi mały system Linux. Konfigurację da się przeprowadzić przez plik APK dla środowiska Termux, czyli aplikację, która wykonuje większość kroków, albo ręcznie w środowisku Termux.
+
+Poniżej "aplikacja" i "plik APK" oznaczają plik APK dla środowiska Termux, `marinara-engine-android.apk`. Aplikacja na system Android to inny plik, `marinara-engine-android-app.apk`.
 
 ## O środowisku Termux i sklepie F-Droid
 
-Marinara to serwer linuksowy, a nie natywna aplikacja na system Android, więc do działania potrzebuje aplikacji Termux. F-Droid to darmowy sklep z aplikacjami o otwartym kodzie źródłowym. Konfiguracja w aplikacji na system Android pobiera stabilną wersję aplikacji Termux ze sklepu F-Droid. Termux ma też eksperymentalną wersję w sklepie Google Play. Jeśli jest już zainstalowana, Marinara ją akceptuje, ale ten przewodnik zaleca sklep F-Droid.
+Przy tym sposobie instalacji Marinara to serwer linuksowy, więc do działania potrzebuje aplikacji Termux. F-Droid to darmowy sklep z aplikacjami o otwartym kodzie źródłowym. Plik APK dla środowiska Termux pobiera stabilną wersję aplikacji Termux ze sklepu F-Droid. Termux ma też eksperymentalną wersję w sklepie Google Play. Jeśli jest już zainstalowana, Marinara ją akceptuje, ale ten przewodnik zaleca sklep F-Droid.
 
 Zainstaluj aplikację Termux ze strony [Termux w sklepie F-Droid](https://f-droid.org/en/packages/com.termux/). Nie mieszaj aplikacji Termux ani jej aplikacji dodatkowych z różnych źródeł, ponieważ ich podpisy muszą być zgodne. Zobacz [oficjalne uwagi instalacyjne projektu Termux](https://github.com/termux/termux-app#installation).
 
-## Instalacja przez aplikację na system Android
+<a id="install-with-the-android-app"></a>
 
-Aplikacja Marinara Engine na system Android konfiguruje środowisko Termux, a potem, gdy lokalny serwer już działa, otwiera aplikację Marinara Engine. Po drodze Android prosi o zatwierdzenie kilku komunikatów systemowych.
+## Instalacja przez plik APK dla środowiska Termux
 
-1. Dotknij [Pobierz najnowszy plik APK dla Androida](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk). APK to plik instalacyjny aplikacji na system Android.
+Plik APK dla środowiska Termux konfiguruje to środowisko, a potem, gdy lokalny serwer już działa, otwiera aplikację Marinara Engine. Po drodze Android prosi o zatwierdzenie kilku komunikatów systemowych.
+
+1. Dotknij [Pobierz najnowszy plik APK dla środowiska Termux](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk). APK to plik instalacyjny aplikacji na system Android.
 2. Zainstaluj plik APK, a potem otwórz aplikację.
 3. Dotknij przycisku **Install / Start Marinara** (instalacja i uruchomienie).
 4. Jeśli aplikacja Termux nie jest zainstalowana, zatwierdź komunikaty instalacyjne systemu Android, w tym pozwolenie na instalowanie aplikacji przez tę aplikację, żeby mogła zainstalować aplikację Termux ze sklepu F-Droid.
@@ -87,7 +93,7 @@ Podczas aktualizacji program uruchamiający usuwa też nieużywane pakiety z lok
 
 ## Otwieranie aplikacji Marinara Engine z innego urządzenia
 
-Program uruchamiający pozwala innym urządzeniom w twojej sieci Wi-Fi łączyć się z aplikacją Marinara Engine, ale blokuje je, dopóki nie ustawisz logowania. Zobacz [Najczęściej zadawane pytania](../FAQ.md#how-do-i-access-marinara-engine-from-my-phone-or-another-device) i [Dostęp zdalny](../REMOTE_ACCESS.md).
+Program uruchamiający pozwala innym urządzeniom w twojej sieci Wi-Fi łączyć się z aplikacją Marinara Engine, ale blokuje je, dopóki nie ustawisz logowania. Adres dla innych urządzeń wypisuje po `LAN access:`. Instrukcje znajdziesz w sekcji [Dostęp z telefonu lub tabletu](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet).
 
 Jeśli inne urządzenie nie może się zalogować po aktualizacji, zobacz [Zablokowany dostęp po aktualizacji](../REMOTE_ACCESS.md#locked-out-after-updating). W aplikacji Termux to polecenie usuwa logowanie do aplikacji i wylogowuje wszystkie przeglądarki:
 
@@ -98,6 +104,7 @@ cd "$HOME/Marinara-Engine" && node scripts/reset-login.mjs
 ## Powiązane przewodniki
 
 - [Instalacja aplikacji Marinara Engine](../INSTALLATION.md)
+- [Przewodnik instalacji aplikacji na system Android](android-app.md)
 - [Przewodnik po PWA na iOS / iPadOS](ios-pwa.md)
 - [Aktualizacja aplikacji Marinara Engine](../UPGRADING.md)
 - [Najczęściej zadawane pytania](../FAQ.md)

@@ -18,7 +18,7 @@ Esses agentes usam geração aumentada por recuperação (RAG): Marinara encontr
 | Melhor para | Fontes menores, ou um resumo enxuto | Lorebooks grandes com boas descrições de entrada |
 
 - **Knowledge Retrieval** lê todas as entradas ativas dos lorebooks escolhidos, mais os arquivos enviados, e pede à IA que resuma os fatos que combinam com as mensagens recentes. Isso custa mais, porque a IA lê todo o texto de origem.
-- **Knowledge Router** monta um pequeno catálogo das suas entradas. Cada linha tem um ID, um nome, algumas palavras-chave e um resumo curto. A IA escolhe entradas no catálogo, e Marinara as acrescenta na íntegra. A IA nunca lê todas as entradas, então o roteador continua barato mesmo com um lorebook grande.
+- **Knowledge Router** monta um pequeno catálogo das suas entradas. Cada linha do catálogo tem um ID, um nome, algumas palavras-chave e um resumo curto. A IA escolhe entradas no catálogo, e Marinara as acrescenta na íntegra. A IA nunca lê todas as entradas, então o roteador continua barato mesmo com um lorebook grande.
 
 Você pode adicionar os dois ao mesmo chat, mas eles se sobrepõem e aumentam o custo. O editor de agentes avisa quando os dois estão configurados. Escolha um só.
 
@@ -28,13 +28,15 @@ Antes de começar: instale o agente pela **Biblioteca → Agentes**. Veja [Agent
 
 1. Em um chat de Roleplay, abra **Configurações do chat**.
 2. Encontre a seção **Agents** e ative **Ativar agentes**.
-3. Clique em **Add Agent** (adicionar agente).
+3. Clique em **Add agent** (adicionar agente).
 4. Abra o grupo **Memória e lore** e escolha **Knowledge Retrieval** ou **Knowledge Router**.
 5. Na janela de configuração, escolha as fontes (veja abaixo).
 
 O cartão de configurações do agente aparece então em **Agents**, e ele roda a cada novo turno. Enquanto o Knowledge Retrieval trabalha, o indicador de progresso pode mostrar **Retrieving knowledge...**.
 
 > **Observação:** esses agentes rodam só em turnos novos. Eles não rodam de novo quando você regenera uma resposta.
+
+<a id="choose-the-sources"></a>
 
 ## Escolha as fontes
 
@@ -53,6 +55,8 @@ Os tipos aceitos são `.txt`, `.md`, `.csv`, `.json`, `.xml`, `.html`, `.htm`, `
 
 - Todo arquivo, com exceção do PDF, é lido como texto simples. Um arquivo que não é texto, como uma imagem renomeada para `.txt`, é enviado, mas acrescenta conteúdo ilegível.
 - Um PDF digitalizado, feito só de imagem, não tem camada de texto. O agente insere um marcador no lugar do conteúdo. Use um PDF com texto selecionável ou ative **Buscar arquivos por página** com um modelo de embeddings que leia imagens (abaixo).
+
+<a id="search-files-by-page"></a>
 
 ## Buscar arquivos por página
 
@@ -78,14 +82,14 @@ Isso importa principalmente para o Knowledge Router, que escolhe as entradas pel
 
 O roteador usa a descrição apenas para escolher entradas. Ela não vai para a IA principal como conteúdo da história. Sem descrição, o roteador recorre ao começo do conteúdo da entrada, o que é menos preciso.
 
-Quando você escolhe os lorebooks de origem do roteador, um selo de cobertura aparece ao lado de **Fixed source override**, por exemplo **75% described (9/12)**. O ponto fica verde a partir de 75%, âmbar de 25% a 74% e vermelho abaixo de 25%. Para lorebooks vazios, ele mostra **No entries yet**. Mire no verde.
+Quando você escolhe os lorebooks de origem do roteador, um selo de cobertura aparece ao lado de **Fixed source override**, por exemplo **75% described (9/12)**. O ponto fica verde a partir de 75%, âmbar de 25% a 74% e vermelho abaixo de 25%. Para lorebooks vazios, o selo mostra **No entries yet**. Mire no verde.
 
 ## Opcional: pré-seleção por significado
 
 O Knowledge Router também consegue encontrar entradas candidatas por significado, não só por palavra-chave. Isso usa um embedder, um modelo pequeno que transforma texto em números para que Marinara possa comparar significados. O roteador funciona sem ele.
 
 1. Abra o editor de lorebooks e encontre **Semantic search (embeddings)** (busca semântica por embeddings).
-2. Escolha uma conexão que tenha um modelo de embedding. Se você definiu uma tarefa **Embeddings** na página **Tarefas** em **Conexões**, ele já vem escolhido, a não ser que você tenha escolhido outra fonte antes.
+2. Escolha uma conexão que tenha um modelo de embedding. Se você definiu a tarefa **Embeddings** na aba **Jobs** (tarefas) de **Connections** (Conexões), a conta do modelo dessa tarefa é selecionada automaticamente, a não ser que você tenha escolhido outra fonte antes.
 3. Use a mesma fonte de embedding da conexão do seu chat. Vetores de tamanho diferente são ignorados.
 4. Clique no botão de vetorizar. Ele mostra quantas entradas ainda precisam de vetores. **Re-vectorize all** refaz todas as entradas.
 

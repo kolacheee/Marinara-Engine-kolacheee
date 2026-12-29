@@ -7,18 +7,20 @@ Podepnij lorebook do postaci albo persony, a będzie się sam włączał w odpow
 | Cecha | Podpięcie (Assign) | Osadzenie (Embed) |
 | --- | --- | --- |
 | Co się dzieje | Postać lub persona wskazuje na lorebook w twojej bibliotece. | Lorebook zostaje zapisany w karcie postaci. |
-| Kiedy się włącza | W czatach z tą postacią lub personą. | Tak samo, a do tego podróżuje razem z kartą. |
+| Kiedy się włącza | W czatach z tą postacią lub personą. | Tak samo, a do tego jest częścią karty. |
 | Eksportuje się z kartą | Nie | Tak |
 | Dostępne dla | Postaci i person | Tylko postaci |
 
 Najczęściej wystarczy podpięcie. Osadzaj tylko wtedy, gdy zamierzasz udostępnić kartę razem z jej lorebookiem.
 
-## Zakładka **Lorebook** w edytorze
+<a id="the-lorebook-tab-in-the-editor"></a>
 
-Zakładkę **Lorebook** ma zarówno edytor postaci, jak i edytor persony.
+## Sekcja **Lorebook** w edytorze
+
+Edytor postaci i edytor persony mają sekcję **Lorebook**.
 
 1. Otwórz postać albo personę do edycji.
-2. Kliknij zakładkę **Lorebook**. Sekcja **Lorebooks** (lorebooki) ma dwa przyciski: **New** (nowy) i **Przypisz lorebook**.
+2. Otwórz sekcję **Lorebook**. Sekcja **Lorebooks** (lorebooki) ma dwa przyciski: **New** (nowy) i **Assign lorebook** (podpięcie lorebooka).
 
 **New** tworzy lorebook od razu podpięty do tej postaci lub persony, z kategorią ustawioną na **Character**. **Przypisz lorebook** podpina lorebook, który już masz.
 
@@ -26,7 +28,7 @@ Zakładkę **Lorebook** ma zarówno edytor postaci, jak i edytor persony.
 
 Zanim zaczniesz: lista wyboru pokazuje tylko lorebooki, których pole **Kategoria** ma wartość **Postać**, także przy edycji persony. Jeśli jakiegoś lorebooka brakuje, otwórz go, ustaw **Kategoria** na **Postać** w **Ustawienia lorebooka** (zakładka **Przegląd** w klasycznym układzie), zapisz i spróbuj ponownie.
 
-1. W zakładce **Lorebook** kliknij **Przypisz lorebook**.
+1. W sekcji **Lorebook** kliknij **Assign lorebook**.
 2. Wpisz fragment nazwy w polu wyszukiwania.
 3. Kliknij lorebook. Pojawia się znacznik wyboru.
 4. Zostaw **Scope** (zasięg) na opcji **All chats with** z nazwą albo zmień to ustawienie (zobacz niżej).
@@ -38,7 +40,7 @@ Lorebooka globalnego nie da się dodatkowo podpiąć. Zobacz [Lorebooki – prze
 
 ### Scope
 
-**Scope** decyduje, które czaty mogą korzystać z podpiętego lorebooka. Pod uwagę brane są wyłącznie czaty z tą postacią albo z tą personą.
+**Scope** decyduje, które czaty mogą korzystać z podpiętego lorebooka. Lorebook może się włączyć tylko w czatach, które zawierają tę postać albo używają tej persony.
 
 | Scope | Efekt |
 | --- | --- |
@@ -52,7 +54,7 @@ Lorebooka globalnego nie da się dodatkowo podpiąć. Zobacz [Lorebooki – prze
 
 Zanim zaczniesz: najpierw podepnij lorebook do postaci (zobacz wyżej).
 
-1. Otwórz postać i kliknij zakładkę **Lorebook**.
+1. Otwórz postać i jej sekcję **Lorebook**.
 2. W wierszu lorebooka kliknij **Embed into card** (osadzenie w karcie).
 
 W wierszu pojawia się plakietka **Embedded**, a wpisy eksportują się od teraz razem z kartą.
@@ -96,9 +98,11 @@ Zestaw aktywnych lorebooków da się zmienić tylko dla tego czatu.
 - Ikona przekreślonego oka (**Disable in this chat**) ukrywa tutaj automatycznie włączany lorebook bez usuwania podpięcia. Lorebook ma wtedy przekreśloną nazwę i plakietkę **Disabled**.
 - Ikona oka (**Enable in this chat**) włącza go z powrotem.
 
+Żeby włączyć lub wyłączyć pojedyncze wpisy w jednym czacie, kliknij ikonę ołówka (**Edytuj wpisy lorebooka**) obok lorebooka. Przełącznik każdego wpisu zmienia tam tylko ten czat. Pozostałe zmiany w tym miejscu dotyczą samego lorebooka.
+
 ### Budżet tokenów lorebooków
 
-**Budżet tokenów lorebooków** ogranicza, ile tokenów tekstu z lorebooków może dodać ten czat. Domyślna wartość to 8192, a 0 oznacza brak limitu. Działa dodatkowo obok własnego **Token Budget** każdego lorebooka. Zobacz [Limity tokenów i rekurencja w lorebookach](token-budgets.md).
+**Budżet tokenów lorebooków** ogranicza, ile tokenów tekstu z lorebooków może dodać ten czat. Domyślna wartość to 8192, a 0 oznacza brak limitu. Działa dodatkowo obok własnego **Token budget** każdego lorebooka. Zobacz [Limity tokenów i rekurencja w lorebookach](token-budgets.md).
 
 ## Powiązane przewodniki
 

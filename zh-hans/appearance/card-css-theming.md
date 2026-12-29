@@ -1,6 +1,6 @@
 # 角色卡 CSS 主题指南
 
-角色卡 CSS 让角色卡或用户角色卡在聊天里拥有自己的外观。把 CSS 嵌进卡的 **Creator Notes**(创作者备注)，Marinara 就会把它应用到这个角色的消息上。它只能给聊天设置样式，碰不到应用的其他部分。本指南写给角色卡作者。
+角色卡 CSS 让角色卡或用户角色卡在聊天里拥有自己的外观。把 CSS 嵌进卡的 **Creator notes**(创作者备注)，Marinara 就会把它应用到这个角色的消息上。它只能给聊天设置样式，碰不到应用的其他部分。本指南写给角色卡作者。
 
 ## 开始之前
 
@@ -37,19 +37,19 @@
 
 先把 CSS 加到卡上，再到聊天里把它开启。
 
-1. 在 Character Editor(角色编辑器) 里打开角色，找到 **Creator Notes**。用户角色在 Persona Editor(用户角色编辑器) 里有同样的字段。
-2. 把起步代码粘进 **Creator Notes**，保存角色卡。
+1. 在 Character Editor(角色编辑器) 里打开角色，找到 **Creator notes**。用户角色在 Persona Editor(用户角色编辑器) 里有同样的字段。
+2. 把起步代码粘进 **Creator notes**，保存角色卡。
 3. 打开与这个角色的聊天。
 4. 打开 **Chat settings**，再进入 **Characters**，Game 中则是 **Party**。
 5. 在 **卡片主题** 下选择 **Exclusive**(独占) 或 **Chat**(聊天)。它初始为 **Disabled**(禁用)。
 
 角色的消息会立刻变样。
 
-如果没有生效：只有当聊天里的某个活跃角色在 **Creator Notes** 中写了 CSS 时，**Disabled**、**Exclusive** 和 **Chat** 按钮才会出现。光有用户角色的 CSS 不会让它们出现，所以用户角色的主题还需要聊天里有一个带 `<style>` 块的角色。确认你的 `<style>` 块已经保存。在 Roleplay(角色扮演) 聊天里，**Color character names in text**(为正文中的角色名称着色) 位于 **Characters** 中，在 **Add character**(添加角色) 下方。
+如果没有成功：只有当聊天里的某个活跃角色在 **Creator notes** 中写了 CSS 时，**Disabled**、**Exclusive** 和 **Chat** 按钮才会出现。光有用户角色的 CSS 不会让它们出现，所以用户角色的主题还需要聊天里有一个带 `<style>` 块的角色。确认你的 `<style>` 块已经保存。在 Roleplay(角色扮演) 聊天里，**Color character names in text**(为正文中的角色名称着色) 位于 **Characters** 中，在 **Add character**(添加角色) 下方。
 
 在所有布局下，名字都会泛起粉色光晕，正文变成淡粉色。气泡规则会加上紫色渐变和粉色边框。`.mari-message-bubble` 只存在于 **Bubbles** 布局和 Roleplay 里，所以在 Conversation 默认的 **Linear** 布局下，气泡规则不起作用。
 
-想做一次不会看漏的测试，就用下面这条规则。它针对消息正文，任何模式和布局下都存在，会把正文背景变成亮粉色。
+想让测试效果一眼可见，就用下面这条规则。它针对消息正文，任何模式和布局下都存在，会把正文背景变成亮粉色。
 
 ```css
 [data-card-css] .mari-message-content {
@@ -59,7 +59,7 @@
 
 ## 卡片主题的工作方式
 
-当一个在 **Creator Notes** 里写了 CSS 的角色处于活跃状态时，Marinara 会读取每一段 `<style>` 块，剥掉一切危险内容（见[哪些东西不能改](#what-you-cannot-style)），给 CSS 加上作用域，让它只能影响聊天，然后注入这段 CSS，让它的选择器盖过应用自带的消息样式。
+当一个在 **Creator notes** 里写了 CSS 的角色处于活跃状态时，Marinara 会读取每一段 `<style>` 块，剥掉一切危险内容（见[哪些东西不能改](#what-you-cannot-style)），给 CSS 加上作用域，让它只能影响聊天，然后注入这段 CSS，让它的选择器盖过应用自带的消息样式。
 
 具体怎么应用，在每个聊天的 **Chat settings → Characters** 里选择，Game 中则在 **Party** 里。
 
@@ -124,7 +124,7 @@ Game Mode(游戏模式) 目前只有基础支持。在 **Chat** 模式下，角�
 
 ## 哪些东西可以改
 
-Roleplay 和 Conversation 用的是同一套骨架。请只用下表里的 `mari-*` 类和 `data-*` 属性。其他类名在版本之间会变。
+Roleplay 和 Conversation 使用相同的结构。请只用下表里的 `mari-*` 类和 `data-*` 属性。其他类名在版本之间会变。
 
 | 选择器 | 作用对象 |
 | --- | --- |
@@ -140,7 +140,7 @@ Roleplay 和 Conversation 用的是同一套骨架。请只用下表里的 `mari
 | `[data-card-css] p`、`[data-card-css] span` | 正文里的段落和行内 span。 |
 | `[data-grouped]` | 同一角色连续发出的后续消息。仅限 Conversation。想选中一组里的第一条，用 `[data-card-css]:not([data-grouped])`。 |
 
-要切换布局，打开 **设置 → 对话 → 对话布局 → 聊天布局**。**Linear** 布局没有气泡，所以给 `.mari-message-content`(正文) 和 `[data-card-css]`(消息行) 设置样式。
+要更改布局，请打开 **设置 → 对话 → 对话布局 → 聊天布局**。在 **Linear** 里没有气泡，请为 `.mari-message-content`（文字）和 `[data-card-css]`（整行）设置样式。
 
 一个做过样式的气泡：
 
@@ -168,7 +168,7 @@ Roleplay 和 Conversation 用的是同一套骨架。请只用下表里的 `mari
 | --- | --- |
 | `[data-card-css] .mari-typing-text` | 提示文字。 |
 | `[data-card-css] .mari-typing-dots span` | 跳动的点。 |
-| `[data-card-css] .mari-typing-indicator` | 整行。它以 `data-typing-name` 的形式携带名字。 |
+| `[data-card-css] .mari-typing-indicator` | 整行。它的 `data-typing-name` 属性保存角色的名字。 |
 
 ```css
 [data-card-css] .mari-typing-text {
@@ -232,6 +232,8 @@ Roleplay 和 Conversation 用的是同一套骨架。请只用下表里的 `mari
 }
 ```
 
+<a id="what-you-cannot-style"></a>
+
 ## 哪些东西不能改
 
 出于安全考虑，净化器会剥掉下面这些内容。
@@ -239,16 +241,17 @@ Roleplay 和 Conversation 用的是同一套骨架。请只用下表里的 `mari
 | 被拦截的写法 | 原因 |
 | --- | --- |
 | `url(https://...)` | 不允许发网络请求，防止追踪和数据泄露。只允许 `url(data:...)`，用于内嵌图片和字体。 |
-| 带外部 URL 的 `@font-face` | 只保留 `data:` 形式的字体来源。字体族名会被改名，免得盖掉应用自己的字体。 |
+| 带外部 URL 或 `local()` 的 `@font-face` | 只保留 `data:` 形式的字体来源，使用 `local()` 的规则会被丢弃。字体族名会被改名，免得盖掉应用自己的字体。 |
 | `@import` | 不允许加载外部样式表。 |
-| `:has()` 选择器 | 不能探测聊天之外的元素。 |
-| 嵌套规则，以及以 `~` 或 `+` 开头的选择器 | 会被丢弃，这样角色卡 CSS 就无法越出自己的作用范围。请改写成普通选择器。 |
+| `:has()` 选择器 | 可能探测到聊天之外的元素。 |
+| 嵌套规则、规则内的 `@scope`、直接写在 `@scope` 里的声明，以及以 `~` 或 `+` 开头的选择器 | 会被丢弃，这样角色卡 CSS 就无法越出自己的作用范围。请改写成普通选择器。 |
+| `@media`、`@supports` 或 `@container` 的条件里，引号之外的方括号、花括号或分号 | 整个块都会被丢弃，例如 `@supports selector([data-grouped])`。圆括号可以用。 |
 | `content:` 里的 HTML | 装饰性文字可以用，但 `<` 和 `>` 会被剥掉，文字上限 200 个字符。`attr()` 和 `counter()` 允许使用。 |
-| `position: fixed` | 会被改写成 `position: absolute`，因此做不出全屏遮罩层。 |
+| `position: fixed`，或者没有直接写明值的 `position` | `fixed` 会被改写成 `absolute`，因此做不出全屏遮罩层。变量、函数或 `inherit` 这类关键词会变成 `static`。请写 `static`、`relative`、`absolute` 或 `sticky`。 |
 | `!important` | 会被剥掉，所以角色卡 CSS 无法强行盖过应用样式。 |
 | 应用主题变量 | 像 `--primary`、`--background` 这类变量会被剥掉，所以角色卡 CSS 无法给应用界面换色。 |
 
-在聊天内部，角色卡 CSS 设置的颜色、背景、边框和字体优先于应用自带的消息样式。它赢不了的是：被净化器剥掉的写法、聊天之外的一切，以及应用用行内样式或 `!important` 设置的样式。**Settings** 里的全局聊天字体颜色和字号就是一例。
+在聊天内部，角色卡 CSS 设置的颜色、背景、边框和字体优先于应用自带的消息样式。它无法恢复被净化器剥掉的内容，无法设置聊天之外的样式，也无法覆盖应用用行内样式或 `!important` 设置的样式。**Settings** 里的全局聊天字体颜色和字号就是一例。
 
 要用自定义字体，就用 base64 的 `data:` URI 内嵌它，或者使用系统字体栈。
 
@@ -269,7 +272,7 @@ Roleplay 和 Conversation 用的是同一套骨架。请只用下表里的 `mari
 
 ## 示例展示：Eldritch Grimoire
 
-这个例子在每种模式下都用到了主要的钩子：泛着光的名字、带主题的衬线正文、加了描边的头像、带角落符文的动态 Roleplay 气泡、Conversation 气泡、诡异的正在输入提示，以及游戏界面。把它粘进 **Creator Notes**，再到 **Chat settings → Characters** 里选择一种卡片主题模式，Game 中则在 **Party** 里选。游戏界面要设为 **Chat**。把颜色、`content` 里的字符和字体换掉，这套主题就成了你自己的。
+这个例子在每种模式下都用到了主要的钩子：泛着光的名字、带主题的衬线正文、加了描边的头像、带角落符文的动态 Roleplay 气泡、Conversation 气泡、诡异的正在输入提示，以及游戏界面。把它粘进 **Creator notes**，再到 **Chat settings → Characters** 里选择一种卡片主题模式，Game 中则在 **Party** 里选。游戏界面要设为 **Chat**。把颜色、`content` 里的字符和字体换掉，这套主题就成了你自己的。
 
 ```html
 <style>
@@ -410,8 +413,9 @@ Technical constraints:
 - Wrap roleplay-only CSS in @chat-mode roleplay { ... }, conversation-only in
   @chat-mode conversation { ... }; CSS outside applies everywhere.
 - Blocked: url(https://...), @import, :has(), !important, app theme tokens
-  (--primary, etc.). position: fixed becomes absolute. Use url(data:...) and
-  rgba() colors.
+  (--primary, etc.). Write position as a plain value: static, relative, absolute
+  or sticky. fixed becomes absolute; a variable, a function or a keyword such as
+  inherit becomes static. Use url(data:...) and rgba() colors.
 - [data-grouped] marks continuation messages, in Conversation mode ONLY
   (roleplay rows never carry it); there, use
   [data-card-css]:not([data-grouped]) for first-in-group.

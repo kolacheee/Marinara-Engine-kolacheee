@@ -2,19 +2,15 @@
 
 Pierwotne prace nad pokojami śledź w [#6790](https://github.com/Pasta-Devs/Marinara-Engine/issues/6790), a grę drużynową w [#10984](https://github.com/Pasta-Devs/Marinara-Engine/issues/10984). Dokument opisuje granice implementacji i wymagane dowody. Nie stwierdza, że gra wieloosobowa jest dostępna ani że dana platforma przeszła testy.
 
-<a id="smallest-architecture"></a>
-
 ## Minimalna architektura
 
 Jeden gospodarz posiada nowy wspólny czat, zapisany stan gry i połączenia AI. Wybiera ludzi i postacie AI bez stałego limitu uczestników lub kart. Conversation, Roleplay i Game zachowują istniejące tryby. Zaproszenie nigdy nie udostępnia starej prywatnej historii.
 
-Transport to osobny serwer HTTPS z małymi akcjami JSON i ograniczonym długim odpytywaniem. Fastify, Node HTTPS i Zod są już zainstalowane. WebRTC dodałby sygnalizację, konfigurację ICE/TURN i problemy z czasem życia mobilnej karty gospodarza; WebSocket wymagałby kolejnej zależności serwerowej i parsera strumieniowego. Prywatne wspólne czaty wykorzystują HTTPS bez tych dodatków. To jedyny transport pokoju. Nasłuch rejestruje wyłącznie operacje pokoju, nigdy zwykłe API Engine. Gość łączy się bezpośrednio z gospodarzem, bez centralnego pośrednika. Zaproszenie nie daje dostępu do plików, bibliotek, ustawień, danych logowania ani innych czatów drugiej strony. Zwykły port administracyjny Engine pozostaje prywatny; do zaproszenia trafia tylko oddzielny port pokoju.
+Transport to osobny serwer HTTPS z małymi akcjami JSON i ograniczonym długim odpytywaniem. Fastify, Node HTTPS i Zod są już zainstalowane. WebRTC dodałby sygnalizację, konfigurację ICE/TURN i problemy z czasem życia mobilnej karty gospodarza; WebSocket wymagałby kolejnej zależności serwerowej i parsera strumieniowego. Prywatne wspólne czaty używają HTTPS, więc żaden z tych dodatków nie jest potrzebny. To jedyny transport pokoju. Nasłuch rejestruje wyłącznie operacje pokoju, nigdy zwykłe API Engine. Gość łączy się bezpośrednio z gospodarzem, bez centralnego pośrednika. Zaproszenie nie daje dostępu do plików, bibliotek, ustawień, danych logowania ani innych czatów drugiej strony. Zwykły port administracyjny Engine pozostaje prywatny; do zaproszenia trafia tylko oddzielny port pokoju.
 
-Własny zaufany Engine gościa łączy się z gospodarzem. TLS musi zweryfikować łańcuch certyfikatu i nazwę hosta; zaproszenie dodatkowo przypina odcisk certyfikatu gospodarza. Sprawdź to powiązanie przed wysłaniem hasła lub persony. Nie podążaj za przekierowaniami, nie przechodź na HTTP, nie wyłączaj weryfikacji certyfikatów ani nie konfiguruj automatycznego przekierowania routera. Gospodarz może ustawić `MULTIPLAYER_SSL_CERT` i `MULTIPLAYER_SSL_KEY` dla pokoju. Gdy oba są puste, nasłuch używa istniejącej pary `SSL_CERT` i `SSL_KEY`. Częściowe nadpisanie blokuje hostowanie. Zobacz [Konfiguracja HTTPS](../CONFIGURATION.md#prepare-the-hosts-https-address).
+Własny zaufany Engine gościa łączy się z gospodarzem. TLS musi zweryfikować łańcuch certyfikatu i nazwę hosta; zaproszenie dodatkowo przypina odcisk certyfikatu gospodarza. Sprawdź to powiązanie przed wysłaniem hasła lub persony. Nie podążaj za przekierowaniami, nie przechodź na HTTP, nie wyłączaj weryfikacji certyfikatów ani nie konfiguruj automatycznego przekierowania routera. Gospodarz może ustawić dla pokoju `MULTIPLAYER_SSL_CERT` i `MULTIPLAYER_SSL_KEY`. Gdy oba pola są puste, serwer używa pary `SSL_CERT` i `SSL_KEY`. Podanie tylko jednej wartości blokuje utworzenie pokoju. Zobacz [konfigurację HTTPS](../settings/multiplayer.md#prepare-the-hosts-https-address).
 
 Widok gościa to zaufany dostarczony kod w piaskownicy o nieprzezroczystym pochodzeniu, bez sieci, pobierania, nawigacji, pamięci, mostka natywnego i dostępu administracyjnego. Uwierzytelniony MessageChannel przenosi tylko zweryfikowane projekcje pokoju i mały jawny zbiór akcji. Rodzic dostarcza lokalne preferencje wyglądu; uczestnicy nie dostarczają stylów, kodu, adresów do pobrania ani dowolnych wywołań API. Wspólna scena przenosi stałą liczbę próbek koloru lub dźwięku. Odbiorca rysuje piksele na płótnie albo na żądanie odtwarza próbki przez Web Audio. Tekst uczestników jest wyświetlany jako tekst. Istniejące rozbudowane renderery czatów leżą poza tą granicą. Natywna aplikacja opakowująca na Androidzie wstrzykuje mostek do każdej ramki i musi pozostać niedostępna dla gości, dopóki kontekst bez mostka nie zostanie wdrożony i sprawdzony na fizycznym urządzeniu.
-
-<a id="trust-boundaries"></a>
 
 ## Granice zaufania
 
@@ -29,15 +25,11 @@ Widok gościa to zaufany dostarczony kod w piaskownicy o nieprzezroczystym pocho
 
 Uwierzytelniony uczestnik nadal nie jest zaufany. Tekst promptu pozostaje dosłowny; autoryzację wymusza kod, a nie modyfikowanie promptów czy prośba do modelu o bezpieczeństwo. Gospodarz i jego dostawcy AI mogą czytać wspólne treści. Jak każde połączenie bezpośrednie, ten projekt ujawnia gospodarzowi IP łączącego się Engine. Inne dane biblioteki lub urządzenia gościa nie należą do protokołu. Nie obiecuje on ochrony przed każdą luką przeglądarki lub systemu.
 
-<a id="activation-and-lifetime"></a>
-
 ## Aktywacja i czas życia
 
 `MULTIPLAYER_ENABLED=true` jest warunkiem wymagającym restartu. Brak wartości, fałsz i niepoprawne wartości wyłączają grę wieloosobową. Potrzebna jest oddzielna aktywacja Settings; żadne z tych ustawień nie uruchamia sieci. Hostowanie i dołączanie wymagają jawnych działań. Restart nigdy nie przywraca aktywnego pokoju. Stop, Kick i Leave unieważniają właściwe dane sesji oraz blokują późniejsze akcje i spóźnione dostarczenia.
 
 Gdy choć jedna zgoda jest wyłączona, nie ma przeglądania sesji, kontroli dostępności certyfikatów, odpytywania gospodarza/gościa ani autonomicznych zadań pokoju. Serwer odczytuje flagi, a klient buforuje jeden odczyt dostępności, odświeżany jawną czynnością Settings. Bezpośrednie żądania do wyłączonego API nadal są odrzucane. Sprzątanie zapisanych sesji czeka na aktywację i nie wznawia sieci.
-
-<a id="proof-before-enabling-the-feature"></a>
 
 ## Dowody przed włączeniem
 
@@ -48,8 +40,6 @@ Gdy choć jedna zgoda jest wyłączona, nie ma przeglądania sesji, kontroli dos
 - Sprawdź konfigurację, szufladę, panel boczny i pole wiadomości na komputerach oraz urządzeniach mobilnych, z czytelnymi Leave/Stop i odzyskiwaniem. Zapisz braki testów fizycznych urządzeń.
 
 Niepełne etapy pozostają wyłączone. Wszystkie trzy tryby i ich granice bezpieczeństwa muszą być gotowe przed zamknięciem #6790 jako ukończonego.
-
-<a id="command-and-feature-compatibility"></a>
 
 ## Zgodność poleceń i funkcji
 
@@ -82,13 +72,11 @@ Imiona graczy towarzyszą ich wiadomościom w historii modelu. Gospodarz wiąże
 
 Goście wersji 1 obsługujący rozszerzony widok wysyłają `X-Marinara-Adventure: 1`. Gospodarz pomija rozszerzoną przygodę, sugestie, scenę, oferty sprzętu, kontrolki torby i nowe pola walki dla gości bez tego nagłówka. Starsi goście odrzucają nieznane pola. Nagłówek wybiera tylko postać odpowiedzi. Te same kontrole widoczności i własności dotyczą obu wariantów.
 
-<a id="recovery-and-limits"></a>
-
 ## Odzyskiwanie i limity
 
 Każdy uwierzytelniony uczestnik ma zapisaną monotoniczną sekwencję akcji i ograniczone potwierdzenia operacji. Ponowienie zwraca poprzedni wynik; odtworzenie pozostaje nieaktualne po usunięciu potwierdzenia z pamięci 128 wpisów. Migawki person w wiadomościach nie zmieniają się po późniejszej zmianie persony. Nazwy ludzi i AI muszą być jednoznaczne dla adresowanych szeptów/testów.
 
-Nazwy wyświetlane i nazwy person są publiczne, więc nigdy nie dowodzą, kto jest właścicielem miejsca. Gracz, który wyjdzie lub przestanie się odzywać, odzyskuje swoje dawne miejsce tylko wtedy, gdy jego Engine przedstawi prywatny klucz ponownego dołączenia do tego miejsca: token sesji z przyjęcia, które pierwotnie przydzieliło mu miejsce, wysłany ponownie jako token okaziciela (bearer) nowego żądania dołączenia. Bez niego żądanie z tymi samymi nazwami dostaje konflikt nazw, a sesje tego miejsca pozostają nienaruszone. Oba Engine trzymają klucz wyłącznie w pamięci. Po restarcie Engine gościa gospodarz usuwa stare miejsce, zanim ten gracz będzie mógł znowu użyć tej samej persony.
+Nazwy wyświetlane i nazwy person są publiczne, więc nigdy nie dowodzą, kto jest właścicielem miejsca. Gracz, który wyjdzie lub stanie się nieaktywny, odzyskuje swoje dawne miejsce tylko wtedy, gdy jego Engine przedstawi prywatny klucz ponownego dołączenia do tego miejsca: token sesji z przyjęcia, które pierwotnie przydzieliło mu miejsce, wysłany ponownie jako token okaziciela (bearer) nowego żądania dołączenia. Bez niego żądanie z tymi samymi nazwami dostaje konflikt nazw, a sesje tego miejsca pozostają nienaruszone. Oba Engine trzymają klucz wyłącznie w pamięci. Po restarcie Engine gościa gospodarz usuwa stare miejsce, zanim ten gracz będzie mógł znowu użyć tej samej persony.
 
 Zmiany persony Game obowiązują od następnej granicy rundy. Istniejące arkusze, bieżące statystyki, własność ekwipunku i klucze prywatności trackerów podążają za trwałą tożsamością uczestnika; stare wiadomości zachowują autora. Jeśli NPC zajmie żądaną nazwę przed tą granicą, stara persona pozostaje aktywna, a gracz widzi konflikt nazwy. Pasowanie, usuwanie, pauzy i wznowienia gospodarza pozostawiają przetłumaczone zdarzenia w tej samej historii.
 
@@ -97,8 +85,6 @@ Game zapisuje wymaganych uczestników, każdą rewizję zgłoszenia i unikatowy 
 Nie ma stałej górnej liczby ludzi lub AI. Protokół wersji 1 ogranicza akcje do 16 KiB, z wyjątkiem żądania podglądu sceny, które może mieć do 112 KiB. Migawki mogą zawierać do 256 KiB i 100 ostatnich wiadomości. Każda wiadomość tekstowa może mieć do 8 000 znaków. Kolejki przyjęć, gniazda, żądania, długie odpytywania, sesje, wyprowadzanie haseł i generowanie są ograniczone. Na sesję przypada jedno aktywne odpytywanie uczestnika, na Engine gościa jedno odpytywanie łącznika. Kompresja i przekierowania są odrzucane. Hasła/tokeny nigdy nie trafiają do URL-i ani wspólnych migawek.
 
 Większe pokoje zależą od zasobów gospodarza, przepustowości i kontekstu modelu. Nikt nie jest po cichu usuwany, by aktualizacja się zmieściła. Przy przekroczeniu limitu transportu gość zachowuje ostatni poprawny stan i może wyjść; gospodarz nadal zarządza pokojem i może zmniejszyć dane, by odpytywanie wróciło.
-
-<a id="verification-record"></a>
 
 ## Rejestr weryfikacji
 

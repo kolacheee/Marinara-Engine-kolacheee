@@ -9,12 +9,14 @@ Instala uno de estos en la computadora que va a ejecutar Marinara:
 - Docker Desktop (Windows o macOS) o Docker Engine (Linux).
 - Podman, un reemplazo de Docker que no necesita un servicio en segundo plano y funciona sin acceso de root.
 
-Términos que se usan más abajo:
+Términos usados abajo:
 
 - **Image (imagen):** una copia descargable de solo lectura de Marinara. Ejecutas una imagen para crear un contenedor.
 - **Volume (volumen):** almacenamiento que gestiona la herramienta de contenedores. Conserva tus datos cuando eliminas y vuelves a crear el contenedor.
 
 Las imágenes oficiales están en `ghcr.io/pasta-devs/marinara-engine`.
+
+<a id="start-marinara"></a>
 
 ## Iniciar Marinara
 
@@ -66,9 +68,11 @@ docker volume inspect PROJECT_marinara-data
 
 Reemplaza `PROJECT_marinara-data` con el nombre que imprimió el primer comando.
 
-Marinara también crea un archivo de configuración vacío en `/app/data/.env` dentro del volumen en el primer arranque. Añade ahí las configuraciones del servidor. Sobreviven a los reinicios y a las actualizaciones de imagen. Consulta la [Referencia de configuración del servidor](../CONFIGURATION.md).
+Marinara también crea un archivo de configuración vacío en `/app/data/.env` dentro del volumen en el primer arranque. Añade ahí las configuraciones del servidor. Sobreviven a los reinicios y a las actualizaciones de imagen. Este no es el archivo `.env` junto a `docker-compose.yml`: Compose lee ese otro archivo solo para rellenar los valores `${...}` de `docker-compose.yml`, como `PORT` y `TRUSTED_HOSTS`. Cualquier otra línea que contenga no llega a Marinara. Consulta la [Referencia de configuración del servidor](../CONFIGURATION.md).
 
 Cada vez que el contenedor arranca, corrige la propiedad de la carpeta de datos para que la app pueda escribir en ella. Arranca como root, corrige la propiedad y luego cambia a un usuario sin privilegios de root. Esto funciona para el volumen y para una carpeta que montes desde tu computadora.
+
+<a id="open-marinara-from-another-device"></a>
 
 ## Abrir Marinara desde otro dispositivo
 
@@ -104,7 +108,7 @@ Docker Desktop, OrbStack y Docker sin root (rootless) muestran todos los disposi
    docker compose up -d
    ```
 
-6. En el otro dispositivo, abre `http://YOUR_COMPUTER_IP:7860`. Si definiste `PORT`, usa ese puerto. La página pide tu inicio de sesión.
+6. En el otro dispositivo, abre `http://YOUR_COMPUTER_IP:7860`. Si definiste `PORT`, usa ese puerto. La página pide tu inicio de sesión. Para encontrar la dirección IP de la computadora, consulta [Encontrar la dirección por tu cuenta](../REMOTE_ACCESS.md#find-the-address-yourself).
 
 Si omites `BASIC_AUTH_USER` y `BASIC_AUTH_PASS`, la página pide en su lugar un código de configuración de un solo uso. Búscalo en los registros y luego escríbelo en la página con un nombre de usuario y una contraseña nuevos.
 
@@ -212,6 +216,8 @@ Para construir la imagen lite, usa el archivo de compilación lite:
 docker build -f Dockerfile.lite -t marinara-engine:lite .
 ```
 
+<a id="troubleshooting"></a>
+
 ## Solución de problemas
 
 **La página no carga, o el puerto ya está en uso.** Consulta la solución del puerto en [Iniciar Marinara](#start-marinara).
@@ -224,6 +230,6 @@ Para más ayuda, consulta [Solución de problemas de Marinara Engine](../TROUBLE
 
 ## Guías relacionadas
 
-- [Referencia de configuración del servidor](../CONFIGURATION.md)
+- [Server Configuration Reference](../CONFIGURATION.md)
 - [Acceso remoto: inicio de sesión y lista de IP permitidas](../REMOTE_ACCESS.md)
 - [Solución de problemas de Marinara Engine](../TROUBLESHOOTING.md)

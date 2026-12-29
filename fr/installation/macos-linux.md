@@ -1,5 +1,7 @@
 # Guide d'installation macOS / Linux
 
+> **Remarque :** pour une nouvelle installation, utilise l'[application de bureau](desktop-app.md). Elle n'a besoin ni de Node.js, ni de Git, ni d'un navigateur, et elle peut copier les données d'une installation que tu as déjà. Une version ultérieure supprimera le lanceur `start.sh` ; voir [Passer d'une installation existante à une application](../UPGRADING.md#move-an-existing-install-into-an-app). Faire tourner Marinara sans fenêtre (headless), par exemple sur un serveur, reste pris en charge avec [Docker ou Podman](containers.md). L'[installation manuelle](#manual-setup-without-the-launcher) reste.
+
 Installe Marinara Engine sur un Mac ou un ordinateur Linux et démarre-le avec le lanceur `start.sh`. Marinara tourne ensuite sur ton propre ordinateur.
 
 ## Avant de commencer
@@ -109,6 +111,8 @@ AUTO_OPEN_BROWSER=false
 
 Lancer `./start.sh` met d'abord Marinara à jour. Tes chats, tes personnages et tes réglages restent en place. Si tu as modifié le code toi-même, le lanceur met tes modifications de côté et les remet en place après la mise à jour. Pour sauter une mise à jour, pour le bouton **Appliquer la mise à jour** de l'application et pour les commandes manuelles, voir [Mettre à jour Marinara Engine](../UPGRADING.md#macos-and-linux).
 
+<a id="manual-setup-without-the-launcher"></a>
+
 ## Installation manuelle sans le lanceur
 
 La plupart des gens devraient utiliser le lanceur. Pour exécuter chaque étape toi-même, il te faut pnpm. Node.js 24 inclut Corepack, un outil qui active pnpm. Node.js 25 ne l'inclut pas.
@@ -181,11 +185,12 @@ rm -rf node_modules .pnpm .pnpm-store
 ./start.sh
 ```
 
-Pour d'autres solutions, voir [Résoudre les problèmes de Marinara Engine](../TROUBLESHOOTING.md).
+Pour d'autres solutions, consulte [Résoudre les problèmes de Marinara Engine](../TROUBLESHOOTING.md).
 
 ## Guides associés
 
 - [Installation de Marinara Engine](../INSTALLATION.md)
+- [Guide d'installation de l'application de bureau](desktop-app.md)
 - [Mettre à jour Marinara Engine](../UPGRADING.md)
 - [Accès à distance : connexion et liste d'autorisation d'IP](../REMOTE_ACCESS.md)
 - [Résoudre les problèmes de Marinara Engine](../TROUBLESHOOTING.md)

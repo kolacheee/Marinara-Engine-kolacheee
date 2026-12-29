@@ -2,19 +2,15 @@
 
 Suis le travail initial sur les salons dans [#6790](https://github.com/Pasta-Devs/Marinara-Engine/issues/6790) et le jeu en équipe dans [#10984](https://github.com/Pasta-Devs/Marinara-Engine/issues/10984). Ce document consigne les limites d'implémentation et les preuves requises. Il n'affirme ni que le multijoueur est disponible, ni qu'une plateforme a passé les tests.
 
-<a id="smallest-architecture"></a>
-
 ## Architecture minimale
 
 Un hôte possède un nouveau chat partagé, l'état de jeu enregistré et ses connexions IA. Il choisit les participants humains et IA sans plafond fixe de personnes ou de fiches. Conversation, Roleplay et Game conservent leurs modes. Une invitation ne partage jamais un ancien historique privé.
 
-Le transport retenu est un serveur HTTPS dédié avec de petites actions JSON et de l'interrogation longue bornée. Fastify, Node HTTPS et Zod sont déjà installés. WebRTC ajouterait signalisation, configuration ICE/TURN et contraintes de durée de vie de l'onglet hôte mobile ; WebSocket nécessiterait une autre dépendance serveur et un analyseur de flux. Les chats privés partagés réutilisent HTTPS sans ces ajouts. C'est l'unique transport du salon. Le serveur n'enregistre que les opérations de salon, jamais l'API Engine ordinaire. La connexion invité-hôte est directe, sans relais central. Une invitation ne donne accès ni aux fichiers, bibliothèques, réglages, identifiants ni aux autres chats du pair. Garde le port d'administration Engine privé ; seul le port distinct du salon figure dans l'invitation.
+Le transport retenu est un serveur HTTPS dédié avec de petites actions JSON et de l'interrogation longue bornée. Fastify, Node HTTPS et Zod sont déjà installés. WebRTC ajouterait signalisation, configuration ICE/TURN et contraintes de durée de vie de l'onglet hôte mobile ; WebSocket nécessiterait une autre dépendance serveur et un analyseur de flux. Les chats privés partagés utilisent HTTPS : aucun de ces ajouts n'est donc nécessaire. C'est l'unique transport du salon. Le serveur n'enregistre que les opérations de salon, jamais l'API Engine ordinaire. La connexion invité-hôte est directe, sans relais central. Une invitation ne donne accès ni aux fichiers, bibliothèques, réglages, identifiants ni aux autres chats du pair. Garde le port d'administration Engine privé ; seul le port distinct du salon figure dans l'invitation.
 
-L'Engine de confiance de l'invité se connecte à l'hôte. TLS doit valider la chaîne du certificat et le nom d'hôte ; l'invitation épingle en plus l'empreinte du certificat de l'hôte. Vérifie ce lien avant d'envoyer mot de passe ou persona. Ne suis pas les redirections, ne bascule pas vers HTTP, ne désactive pas la validation des certificats et ne configure pas automatiquement de redirection du routeur. L'hôte peut définir `MULTIPLAYER_SSL_CERT` et `MULTIPLAYER_SSL_KEY` pour le salon. Quand les deux sont vides, le serveur utilise la paire existante `SSL_CERT` et `SSL_KEY`. Un remplacement partiel bloque l'hébergement. Voir [Configurer HTTPS](../CONFIGURATION.md#prepare-the-hosts-https-address).
+L'Engine de confiance de l'invité se connecte à l'hôte. TLS doit valider la chaîne de certificats et le nom d'hôte. L'invitation fixe aussi l'empreinte du certificat de l'hôte. Vérifie cette empreinte avant d'envoyer un mot de passe ou un persona. Ne suis pas les redirections, ne passe pas à HTTP, ne désactive pas la validation des certificats et ne configure pas automatiquement de redirection sur le routeur. L'hôte peut définir `MULTIPLAYER_SSL_CERT` et `MULTIPLAYER_SSL_KEY` pour le salon. Si les deux valeurs sont vides, le serveur du salon utilise la paire `SSL_CERT` et `SSL_KEY` existante. Si l'hôte ne renseigne qu'une des deux valeurs, il ne peut pas héberger le salon. Voir [Configurer HTTPS](../settings/multiplayer.md#prepare-the-hosts-https-address).
 
 La vue invitée est du code fourni de confiance, dans un bac à sable à origine opaque, sans réseau, téléchargement, navigation, stockage, pont natif ni accès administratif. Un MessageChannel authentifié ne transporte que des projections validées du salon et un petit ensemble explicite d'actions. Le parent fournit les préférences locales de présentation ; les pairs ne peuvent fournir styles, code, URL à récupérer ni appels API arbitraires. Une scène partagée contient un nombre fixe d'échantillons de couleur ou audio. Le destinataire dessine les pixels sur un canevas ou lit les échantillons avec Web Audio sur demande. Leur texte est affiché comme texte. Les moteurs de rendu riches des chats restent hors de cette limite. L'enveloppe Android injecte un pont natif dans chaque frame et doit rester indisponible aux invités tant qu'un contexte sans pont n'est pas implémenté et vérifié sur appareil physique.
-
-<a id="trust-boundaries"></a>
 
 ## Frontières de confiance
 
@@ -29,15 +25,11 @@ La vue invitée est du code fourni de confiance, dans un bac à sable à origine
 
 Un pair authentifié reste non fiable. Le texte du prompt reste intact ; l'autorisation est imposée par le code, pas par l'échappement du prompt ni une demande au modèle d'être prudent. L'hôte et ses fournisseurs IA peuvent lire le contenu partagé. Comme toute connexion directe, ce modèle révèle à l'hôte l'adresse IP de l'Engine connecté. Aucune autre donnée de bibliothèque ou d'appareil de l'invité ne fait partie du protocole. Cela ne promet pas de protection contre toute faille de navigateur ou de système.
 
-<a id="activation-and-lifetime"></a>
-
 ## Activation et durée de vie
 
 `MULTIPLAYER_ENABLED=true` est un prérequis appliqué uniquement au redémarrage. Valeurs absentes, fausses ou invalides désactivent le multijoueur. Une activation distincte dans Settings est nécessaire ; aucun de ces réglages ne démarre le réseau. Héberger et rejoindre exigent chacun une action explicite. Un redémarrage ne restaure jamais un salon actif. Stop, Kick et Leave révoquent les identifiants concernés et empêchent les actions ultérieures ou livraisons tardives.
 
 Tant que l'une des deux autorisations manque, il n'y a ni recherche de sessions, ni vérification de disponibilité des certificats, ni interrogation hôte/invité, ni tâche autonome de salon. Le serveur lit les indicateurs ; le client met en cache une lecture de disponibilité, actualisable par une action explicite de Settings. Les appels directs aux API désactivées restent refusés. Le nettoyage des sessions enregistrées attend l'activation, sans reprendre le réseau.
-
-<a id="proof-before-enabling-the-feature"></a>
 
 ## Preuves avant activation
 
@@ -48,8 +40,6 @@ Tant que l'une des deux autorisations manque, il n'y a ni recherche de sessions,
 - Tester configuration, tiroir, barre latérale et zone de saisie existants sur ordinateur et mobile, avec Leave/Stop et récupération clairs. Consigner les lacunes de test sur appareils physiques.
 
 Les étapes incomplètes restent désactivées. Les trois modes et leurs frontières de sécurité sont nécessaires avant de déclarer #6790 terminé.
-
-<a id="command-and-feature-compatibility"></a>
 
 ## Compatibilité des commandes et fonctions
 
@@ -82,13 +72,11 @@ Les noms des joueurs accompagnent leurs messages dans l'historique du modèle. L
 
 Les invités de version 1 qui prennent en charge la vue étendue envoient `X-Marinara-Adventure: 1`. Pour les invités sans cet en-tête, l'hôte omet l'aventure étendue, les suggestions, la scène, les offres d'équipement, les commandes de sac et les nouveaux champs de combat. Les anciens invités rejettent les champs inconnus. L'en-tête sélectionne seulement la forme de la réponse. Les mêmes contrôles de visibilité et de propriété s'appliquent aux deux.
 
-<a id="recovery-and-limits"></a>
-
 ## Récupération et limites
 
 Chaque participant authentifié possède une séquence d'actions monotone persistante et des reçus d'opérations bornés. Une nouvelle tentative retourne le résultat précédent ; une répétition reste périmée après la sortie de son reçu du cache de 128 entrées. Les instantanés de persona des messages ne changent jamais lors d'un changement ultérieur de persona. Les noms humains et IA doivent être sans ambiguïté pour les murmures/tests ciblés.
 
-Les noms d'affichage et de persona sont publics : ils ne prouvent donc jamais à qui appartient une place. Un joueur qui part ou ne donne plus signe de vie ne retrouve son ancienne place que si son Engine présente la clé de reconnexion privée de cette place : le jeton de session de l'admission qui l'a placé la première fois, renvoyé comme jeton porteur (bearer) de la nouvelle demande pour rejoindre. Sans elle, une demande qui utilise les mêmes noms reçoit un conflit de nom et les sessions de la place restent intactes. Les deux Engines ne gardent la clé qu'en mémoire. Après un redémarrage de l'Engine invité, l'hôte retire l'ancienne place avant que ce joueur puisse réutiliser le même persona.
+Les noms d'affichage et de persona sont publics : ils ne prouvent donc jamais à qui appartient une place. Un joueur qui part ou devient inactif ne retrouve son ancienne place que si son Engine présente la clé de reconnexion privée de cette place : le jeton de session de l'admission qui l'a placé la première fois, renvoyé comme jeton porteur (bearer) de la nouvelle demande pour rejoindre. Sans elle, une demande qui utilise les mêmes noms reçoit un conflit de nom et les sessions de la place restent intactes. Les deux Engines ne gardent la clé qu'en mémoire. Après un redémarrage de l'Engine invité, l'hôte retire l'ancienne place avant que ce joueur puisse réutiliser le même persona.
 
 Les changements de persona Game s'appliquent à la prochaine frontière de tour. Fiches existantes, statistiques actuelles, propriété de l'inventaire et clés de confidentialité des suivis suivent l'identité stable du participant ; les anciens messages gardent leur attribution. Si un NPC prend le nom demandé entre-temps, l'ancienne persona reste active et le joueur voit un conflit de nom. Passages, retraits, pauses et reprises de l'hôte laissent des événements localisés dans le même historique.
 
@@ -97,8 +85,6 @@ Game enregistre participants requis, révision de chaque soumission et réservat
 Aucun plafond fixe de participants humains ou IA. Le protocole version 1 limite chaque action à 16 KiB, sauf une demande d'aperçu de scène, qui peut utiliser jusqu'à 112 KiB. Les instantanés peuvent contenir jusqu'à 256 KiB et 100 messages récents. Chaque message texte peut contenir jusqu'à 8 000 caractères. Files d'approbation, sockets d'écoute, requêtes, interrogations longues, sessions, dérivations de mots de passe et génération sont bornés. Une interrogation de pair est active par session, une de connecteur par Engine invité. Compression et redirections sont refusées. Les mots de passe/jetons n'apparaissent jamais dans les URL ou instantanés partagés.
 
 Les grands salons dépendent des ressources de l'hôte, du débit et du contexte du modèle. Aucun participant n'est retiré silencieusement pour faire tenir une mise à jour. Si celle-ci dépasse le budget de transport, l'invité garde son dernier état valide et peut partir ; l'hôte peut toujours gérer le salon et réduire les données pour rétablir les interrogations.
-
-<a id="verification-record"></a>
 
 ## Registre de vérification
 

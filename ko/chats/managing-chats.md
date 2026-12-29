@@ -35,7 +35,7 @@
 1. 원하는 모드의 탭을 클릭하세요.
 2. 목록 위쪽의 **New**(새로 만들기)를 클릭하세요. 툴팁은 탭에 따라 **New Conversation**(새 대화), **New Roleplay**(새 롤플레이), **New Game**(새 게임) 중 하나입니다. 홈의 **Conversation**(대화), **Roleplay**, **Game**에서도 채팅을 시작할 수 있습니다.
 
-Marinara가 채팅을 만들고 새 탭에 설정 페이지를 엽니다. 주요 선택 항목은 한 페이지에 모여 있고, 나머지는 **More options**(옵션 더 보기)에 있습니다. [Conversation 모드 시작하기](../conversation/getting-started.md), [Roleplay 모드 시작하기](../roleplay/getting-started.md), [Game Mode 시작하기](../game/getting-started.md)를 참고하세요. 설정을 마치기 전에는 채팅이 목록에 표시되지 않습니다. 설정을 나갈 때 보관하기로 선택하면 **Setup not finished**(설정이 완료되지 않음)로 표시되어 나중에 돌아올 수 있습니다. 채팅의 처음 이름은 **New Conversation**, **New Roleplay**, **New Game** 중 하나입니다. 캐릭터를 고르면 홈, Chats 목록, 캐릭터 페이지 중 어디에서 시작했든 **Luna**나 **Luna, Sam**처럼 캐릭터 이름을 채팅 이름으로 사용합니다. 같은 이름의 채팅이 이미 있으면 새 채팅에 **Luna (2)**, **Luna (3)**처럼 번호를 붙입니다. 모드는 모든 목록에서 이름 옆에 표시되므로 이름에 포함하지 않습니다. Conversation이나 Roleplay용 기본 채팅 구성을 고정해 두었다면 Marinara가 새 채팅에 그 구성을 적용합니다. [채팅 구성](settings-profiles.md)을 참고하세요.
+Marinara가 채팅을 만들고 새 탭에 설정 페이지를 엽니다. 주요 선택 항목은 한 페이지에 모여 있고, 나머지는 **More options**(옵션 더 보기)에 있습니다. [Conversation 모드 시작하기](../conversation/getting-started.md), [Roleplay 모드 시작하기](../roleplay/getting-started.md), [Game Mode 시작하기](../game/getting-started.md)를 참고하세요. 설정을 마치기 전에는 채팅이 목록에 표시되지 않습니다. 설정을 나갈 때 보관하기로 선택하면 **Setup not finished**(설정이 완료되지 않음)로 표시되어 나중에 돌아올 수 있습니다. 채팅의 처음 이름은 **New Conversation**, **New Roleplay**, **New Game** 중 하나입니다. 캐릭터를 고르면 홈, Chats 목록, 캐릭터 페이지 중 어디에서 시작했든 **Luna**나 **Luna, Sam**처럼 캐릭터 이름을 채팅 이름으로 사용합니다. 같은 이름의 채팅이 이미 있으면 새 채팅에 **Luna (2)**, **Luna (3)** 처럼 번호를 붙입니다. 모드는 모든 목록에서 이름 옆에 표시되므로 이름에 포함하지 않습니다. Conversation이나 Roleplay용 기본 채팅 구성을 고정해 두었다면 Marinara가 새 채팅에 그 구성을 적용합니다. [채팅 구성](settings-profiles.md)을 참고하세요.
 
 작동하지 않는 경우: 저장된 연결이 없으면 채팅 대신 **New connection**(새 연결) 창이 열립니다. 서비스를 고르고 **Connect**(연결)를 클릭한 다음 모델을 고르세요. 전체 단계는 [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)에 있습니다.
 
@@ -61,6 +61,8 @@ Marinara가 채팅을 만들어 열고 **Imported N messages**(메시지 N개를
 
 패널을 여는 방법은 [채팅 설정](chat-settings.md)을 참고하세요.
 
+<a id="delete-a-chat"></a>
+
 ## 채팅 삭제하기
 
 1. 채팅 줄의 ⋯ 버튼을 클릭하거나 줄을 마우스 오른쪽 버튼으로 클릭하고 **Delete**를 고르세요. 터치 화면에서는 줄을 왼쪽으로 스와이프하거나 길게 누른 다음 **Delete**를 탭할 수도 있습니다.
@@ -76,6 +78,8 @@ Marinara가 채팅을 만들어 열고 **Imported N messages**(메시지 N개를
 채팅을 지우지 않고 분기를 관리하려면 [채팅 분기](branches.md)를 참고하세요.
 
 앱 전체 설정인 **Confirm deletes you can undo**는 채팅, 캐릭터, 페르소나, 로어북, 프리셋을 Recently deleted로 옮기기 전에 Marinara가 확인을 요청할지 정합니다. **Undo**와 **Recently deleted**로 항목을 되돌릴 수 있으므로 기본값은 꺼짐입니다. **Settings → General → Confirmations & help**(설정 → 일반 → 확인 및 도움말)에 있습니다. 영구 삭제(Recently deleted의 **Delete now**나 **Empty trash**)는 항상 확인을 요청합니다.
+
+<a id="recently-deleted"></a>
 
 ### 최근 삭제 항목
 
@@ -118,7 +122,7 @@ Marinara가 채팅을 만들어 열고 **Imported N messages**(메시지 N개를
 
 ### 모든 채팅에서 메시지 찾기
 
-<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>를 누르거나(Mac에서는 <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>), 상단 바의 **+** 버튼(Search)으로 이 기능을 찾으세요. 모든 채팅을 검색하며, 모드, 캐릭터, 보낸 사람, 날짜로 거를 수 있습니다.
+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>(Mac에서는 <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>)를 누르거나, 상단 표시줄의 **+** 버튼(검색)으로 찾으세요. 모든 채팅을 검색하며, 모드, 캐릭터, 보낸 사람, 날짜로 거를 수 있습니다.
 
 ### 정렬
 
@@ -138,6 +142,8 @@ Marinara가 채팅을 만들어 열고 **Imported N messages**(메시지 N개를
 
 목록에는 처음에 채팅 40개가 표시되며, 끝부분까지 스크롤하면 다음 40개가 추가됩니다.
 
+<a id="when-the-list-updates"></a>
+
 ## 목록 갱신 시점
 
 앱 속도를 유지하기 위해 Chats 목록은 계속해서 다시 불러오지 않습니다.
@@ -148,6 +154,8 @@ Marinara가 채팅을 만들어 열고 **Imported N messages**(메시지 N개를
 - 화면에 열린 채팅은 15초마다, 그리고 해당 채팅으로 돌아올 때마다 다른 기기에서 턴이나 스와이프를 추가했는지, 가장 최근 메시지를 편집했는지 확인합니다. 변경이 있으면 새 턴이 자동으로 나타나고 Chats 목록도 새로 고칩니다. 이 기기에서 답변을 작성하거나 변경 사항을 저장하는 동안에는 기다립니다.
 - 서버가 다른 변경 사항을 기기로 푸시할 수는 없습니다. 두 기기를 나란히 열어 두었다면 앱을 나갔다 돌아와야 다른 기기에서 바꾼 설정, 이전 메시지, 다른 채팅이 표시됩니다.
 
+<a id="selecting-multiple-chats"></a>
+
 ## 채팅 여러 개 선택하기
 
 1. 목록 위쪽의 체크 표시 버튼(**Select chats**)을 클릭하세요.
@@ -156,9 +164,11 @@ Marinara가 채팅을 만들어 열고 **Imported N messages**(메시지 N개를
 
 **Export**는 선택한 채팅을 `.jsonl` 파일들이 담긴 `.zip` 파일 하나로 다운로드합니다. **Delete**는 선택한 채팅을 삭제하며(**Confirm deletes you can undo**가 켜져 있으면 **Delete N chats?** 대화 상자에서 먼저 확인을 요청합니다), **Undo**가 있는 **Moved N chats to Recently deleted**(채팅 N개를 최근 삭제 항목으로 이동했습니다) 메시지를 몇 초 동안 표시합니다. **Undo**는 삭제한 채팅을 모두 되돌립니다. 그 뒤에는 30일 이내에 [최근 삭제 항목](#recently-deleted)에서 복원하세요. 선택 모드를 끝내려면 체크 표시 버튼을 다시 클릭하세요. 탭을 바꿔도 선택이 해제됩니다.
 
+<a id="applying-a-chat-setup-to-several-chats"></a>
+
 ### 여러 채팅에 채팅 구성 적용하기
 
-Conversation과 Roleplay 탭의 **Chat setup**(채팅 구성)은 선택한 모든 채팅에 [채팅 구성](settings-profiles.md)을 적용합니다. **Default**(기본값)를 고르면 기본 설정으로 돌아가며 자율 메시지가 꺼집니다. 채팅 간 인식은 기본적으로 켜져 있으므로 Default에서도 켜진 채로 남습니다. 여러 채팅에서 둘 다 한 번에 끄려면 두 기능을 끈 채팅 구성을 저장하고 적용하세요.
+Conversation과 Roleplay 탭의 **Chat setup**(채팅 구성)은 선택한 모든 채팅에 [채팅 구성](settings-profiles.md)을 적용합니다. **Default**(기본값)를 고르면 기본 설정으로 돌아가며 자율 메시지가 꺼집니다. 채팅방 인지는 기본으로 켜져 있으므로 **Default**를 골라도 켜진 채로 남습니다. 여러 채팅에서 둘 다 한 번에 끄려면 두 기능을 끈 채팅 구성을 저장하고 적용하세요.
 
 1. 채팅을 선택한 다음 **Chat setup**을 클릭하세요.
 2. 목록에서 채팅 구성을 고르세요.

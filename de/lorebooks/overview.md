@@ -32,7 +32,7 @@ Wenn es nicht funktioniert hat: Prüf, ob das Lorebook im Chat aktiv ist (siehe 
 
 ## Ein Lorebook in einem Chat aktiv machen
 
-Ein Lorebook speist die KI nur, wenn es im geöffneten Chat aktiv ist. Dafür gibt es drei Wege.
+Die KI bekommt die Einträge eines Lorebooks nur, wenn das Lorebook im geöffneten Chat aktiv ist. Dafür gibt es drei Wege.
 
 | Weg | Wo du ihn einstellst | Aktiv in |
 | --- | --- | --- |
@@ -41,6 +41,8 @@ Ein Lorebook speist die KI nur, wenn es im geöffneten Chat aktiv ist. Dafür gi
 | Zu einem Chat hinzugefügt | **Chat-Einstellungen → Lorebooks** | Nur diesem Chat |
 
 Ein Lorebook kann nicht zugleich global und verknüpft sein. Ist der Schalter aus (**Aus: nur dort, wo es unten verknüpft ist**), zeigt der Text daneben, wo es aktiv ist, etwa **Not active anywhere yet**. Schaltest du ihn ein, entfernt Marinara beim Speichern seine Charakter- und Persona-Verknüpfungen.
+
+Um einem anderen Lorebook dieselben Verknüpfungen zu geben, klick im Tab **Übersicht** auf **Copy links**, öffne das andere Lorebook, klick auf **Paste links** und speichere. Beim Einfügen werden dessen vorhandene Verknüpfungen ergänzt.
 
 Auch ein aktives Lorebook braucht einen eingeschalteten Schalter **Enabled**. Wie du Lorebooks verknüpfst, steht unter [Lorebooks mit Charakteren und Personas verknüpfen](linking-to-characters.md).
 
@@ -62,7 +64,7 @@ Die **Lorebook-Einstellungen** haben außerdem diese Schalter. **Aktiviert** und
 - **Aktiviert** (**Entries can activate**) schaltet das ganze Lorebook ein oder aus. Standardmäßig ist es an.
 - **In jedem Chat aktiv (global)** macht das Lorebook in jedem Chat aktiv.
 - **Recursive** erlaubt, dass der Text eines aktivierten Eintrags weitere Einträge auslöst. Standardmäßig ist es aus.
-- **Vectors** erlaubt Einträgen, auch über ihre Bedeutung zu passen. Standardmäßig ist es aus, und Schlüsselwörter funktionieren in jedem Fall.
+- **Vektoren** erlaubt Einträgen, auch über ihre Bedeutung zu passen. Ein neues Lorebook beginnt mit dem Wert von **Vectors on for new lorebooks** unter **Settings → Advanced → Features** (standardmäßig aus) oder mit deiner Auswahl im Fenster **Lorebook erstellen**. Schlüsselwörter funktionieren in jedem Fall.
 
 Das Panel **Semantic search (embeddings)** unter den Schaltern beschreibt [Semantische Suche für Lorebooks](semantic-search.md).
 
@@ -107,14 +109,14 @@ Darunter sitzen drei Symbol-Schaltflächen. Zeig mit der Maus darauf, um ihren N
 
 - **New** öffnet das Fenster **Lorebook erstellen**.
 - **Importieren** öffnet die Leiste **Lorebook importieren** oben auf der Seite mit den Importoptionen und einer Schaltfläche **Durchsuchen…**. Siehe [Lorebooks importieren und exportieren](import-export.md).
-- **Select** (Auswählen) schaltet die Mehrfachauswahl ein, damit du mehrere Lorebooks auf einmal exportieren oder löschen kannst.
+- **Select** (Auswählen) schaltet die Mehrfachauswahl ein, damit du mehrere Lorebooks auf einmal über **Aktivieren** und **Deaktivieren** ein- oder ausschalten, exportieren oder löschen kannst.
 
 Unter den Schaltflächen:
 
 - **Search lorebooks** (Lorebooks durchsuchen) filtert nach Name, Beschreibung, verknüpften Charakter- oder Persona-Namen und Tags (Schlagwörtern). `tag:name` funktioniert hier ebenfalls.
 - **Tags** neben dem Suchfeld zeigt nur Lorebooks mit allen von dir ausgewählten Tags oder **Ohne Tags**. Siehe [Tags](../characters/library-organization.md#tags).
 - **Sort order** (Sortierreihenfolge) bietet **Manual order** (manuelle Reihenfolge), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Meiste Tokens** und **Wenigste Tokens**. Die Größensortierungen nutzen die geschätzte Größe aller Einträge eines Lorebooks, einschließlich deaktivierter Einträge. Diese Größe steht auch in jeder Zeile. Mit **Manual order** ziehst du die Lorebooks an ihren Platz oder nutzt <kbd>Alt</kbd>+<kbd>Pfeil nach oben</kbd> und <kbd>Alt</kbd>+<kbd>Pfeil nach unten</kbd>.
-- **New Folder** (Neuer Ordner) legt einen Bibliotheksordner an. Zieh ein Lorebook darauf. Auf dem Handy hältst du das Lorebook gedrückt und ziehst es dann. Diese Ordner sind unabhängig von den Eintragsordnern innerhalb eines Lorebooks. Ordner können weitere Ordner enthalten: siehe [Ordner in Ordnern](../characters/library-organization.md#folders-inside-folders).
+- **New folder** (Neuer Ordner) legt einen Bibliotheksordner an. Zieh ein Lorebook darauf. Auf dem Handy hältst du das Lorebook gedrückt und ziehst es dann. Diese Ordner sind von den Eintragsordnern innerhalb eines Lorebooks getrennt. Ordner können weitere Ordner enthalten: siehe [Ordner in Ordnern](../characters/library-organization.md#folders-inside-folders).
 
 Jede Zeile hat die Schaltflächen **Copy** (Kopieren; dupliziert das Lorebook) und **Delete** (Löschen). Sie erscheinen, wenn du mit der Maus über die Zeile fährst, und sind auf Mobilgeräten immer sichtbar. Ein ausgeschaltetes Lorebook zeigt ein **OFF**-Badge. Klick auf das Bild, um es hochzuladen oder zu ersetzen.
 
@@ -122,13 +124,13 @@ Jede Zeile hat die Schaltflächen **Copy** (Kopieren; dupliziert das Lorebook) u
 
 Eine Kategorie ist eine Beschriftung für deine Bibliothek. Sie ändert nichts daran, wann das Lorebook aktiv wird. Die Tabs sind **All**, **Active** (Lorebooks, die für den geöffneten Chat relevant sind), **World**, **Character**, **NPC**, **Spellbook** und **Other**. Die Kategorie eines Lorebooks änderst du in den **Lorebook-Einstellungen**, wo **Other** **Uncategorized** heißt.
 
-### Ein Lorebook-Set speichern
+## Ein Lorebook-Set speichern
 
-Ein Lorebook-Set ist eine benannte Gruppe von Lorebooks, die du gemeinsam nutzt, etwa für eine Spielwelt. Du wählst die ganze Gruppe statt jedes Lorebook einzeln. Ein Set verweist auf deine Lorebooks und kopiert sie nicht.
+Ein Lorebook-Set ist eine benannte Gruppe von Lorebooks, die du zusammen nutzt, etwa die Lorebooks für eine Welt. Du wählst die ganze Gruppe auf einmal statt jedes Lorebook einzeln. Ein Set verweist auf deine Lorebooks und kopiert sie nicht.
 
 1. Klick auf der Seite **Lorebooks** auf **Sets** (neben **Bücher**), dann auf **Neues Set**. Im klassischen Panel **Lorebooks** klickst du auf **Neues Set**; das neue Set öffnet sich unter **Lorebook-Sets**.
 2. Gib unter **Setname** einen Namen ein.
-3. Klick auf **Lorebooks auswählen** und hake die Lorebooks an. Jede Änderung wird automatisch gespeichert.
+3. Klick auf **Choose lorebooks** (Lorebooks auswählen) und hak die Lorebooks für das Set an. Jede Änderung wird automatisch gespeichert.
 
 Zum späteren Bearbeiten klickst du unter **Lorebook-Sets** auf das Set. **Set löschen** entfernt nur das Set; seine Lorebooks bleiben in der Bibliothek. Ein gelöschtes Lorebook verschwindet aus allen Sets.
 
@@ -138,8 +140,6 @@ Wähle ein Set unter **Gespeichertes Set verwenden** oberhalb von **Lorebooks au
 - Bei den festen Quell-Lorebooks eines Agenten, etwa Knowledge Router. Siehe [Wissensquellen: Retrieval- und Router-Agenten](../agents/knowledge-sources.md#choose-the-sources).
 
 Ein Set ersetzt die dort gewählten Lorebooks. Danach kannst du für den Chat oder Agenten Lorebooks ergänzen oder entfernen, ohne das gespeicherte Set zu ändern.
-
-Um einzelne Einträge nur für einen Chat ein- oder auszuschalten, öffne **Chat-Einstellungen → Lorebooks** und klick auf den Stift (**Lorebook-Einträge bearbeiten**) neben dem Lorebook. Die Eintragsschalter gelten nur für diesen Chat. Andere Änderungen dort ändern das Lorebook selbst.
 
 ## Verwandte Anleitungen
 

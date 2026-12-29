@@ -22,11 +22,11 @@ Der Agent erscheint jetzt unter **Your agents** (Deine Agenten) auf der Seite **
 
 Die **Pipeline Phase** legt fest, wann der Agent läuft.
 
-- **Pre-Generation**: vor der Antwort. Der Agent kann Kontext ergänzen oder den Prompt verändern.
+- **Pre-generation**: vor der Antwort. Der Agent kann Kontext ergänzen oder den Prompt verändern.
 - **Parallel**: gleichzeitig mit der Antwort. Die fertige Antwort sieht er nicht.
 - **Post-Processing**: nach der Antwort. Der Agent kann die Antwort lesen und sie bei manchen Ergebnistypen bearbeiten.
 
-Manche Ergebnistypen erzwingen eine Phase. **Text Rewrite** stellt auf **Post-Processing** um. **Prompt Patch** und **Character Activity** stellen auf **Pre-Generation** um.
+Manche Ergebnistypen erzwingen eine Phase. **Text Rewrite** stellt auf **Post-Processing** um. **Prompt Patch** und **Character activity** stellen auf **Pre-generation** um.
 
 Agenten in der Phase **Post-Processing** bekommen zusätzlich den Bereich **Turn Data Access** (Zugriff auf Zugdaten) mit zwei Schaltern: **Pre-generation injections** und **Parallel agent results**. Schalte sie ein, damit der Agent lesen kann, was andere Agenten im selben Zug erzeugt haben.
 
@@ -63,28 +63,105 @@ Typen, die keine Fähigkeit brauchen:
 Typen, die **Edit messages** brauchen:
 
 - **Text Rewrite**: ersetzt nach der Antwort den Nachrichtentext.
-- **Interactive Choices**: hängt der Nachricht Auswahlmöglichkeiten zum Weitermachen an.
+- **Interactive choices**: hängt der Nachricht Auswahlmöglichkeiten zum Weitermachen an.
 
-Typen, die **Edit trackers** brauchen:
+Typen, die **Edit trackers** brauchen (das genaue Format steht unter [Was ein Tracker-Agent zurückgeben kann](#what-a-tracker-agent-may-return)):
 
 - **Character Tracker**: aktualisiert die anwesenden Charaktere.
-- **Persona Stats**: aktualisiert Werte, Status und Inventar der Persona.
-- **Custom Tracker**: ersetzt die Felder deines eigenen Trackers.
+- **Persona Stats**: aktualisiert die Statusbalken und die Statuszeile deiner Persona.
+- **Custom Tracker**: aktualisiert die Felder deines eigenen Trackers, über einzelne Änderungen oder als ganze neue Liste.
+- **Inventory Tracker**: aktualisiert Währungen, angelegte Ausrüstung und mitgeführte Gegenstände.
 - **Game State**: aktualisiert Spieldaten nach Art des Weltzustands.
 
 Weitere Typen, jeweils mit eigener Fähigkeit:
 
 - **Lorebook Update** (Edit lorebooks): erstellt oder aktualisiert Lorebook-Einträge.
-- **Image Prompt** (Image generation): lässt die Bildgenerierung eine Szene zeichnen.
+- **Image prompt** (Image generation): lässt die Bildgenerierung eine Szene zeichnen.
 - **Prompt Patch** (Main prompt edits): ergänzt Prompt-Abschnitte, stellt sie voran oder ersetzt sie.
 - **Frontend Style** (Frontend styling): wendet einen zeitweiligen Stileffekt an.
-- **Background Change** (Change chat backgrounds): wählt einen verfügbaren Hintergrund aus und speichert ihn.
-- **Sprite Change** (Change character sprites): ändert die im Chat gezeigten Gesichtsausdrücke.
-- **Spotify Control**, **YouTube Control**, **Local Music Control** (Control media playback): steuern die Wiedergabe.
-- **Haptic Command** (Control haptic devices): schickt einen begrenzten Befehl an ein haptisches Gerät.
-- **About Me Update** (Edit About Me details): aktualisiert den chatspezifischen About-Me-Text und schlägt öffentliche Änderungen vor.
-- **Character Card Creation** (Create character cards): schlägt eine bearbeitbare Charakterkarte zur Freigabe vor.
-- **Character Activity** (Choose active chat characters): wählt die Charakterkarten aus, die für die aktuelle Antwort genutzt werden. Dieser Typ läuft vor der Antwort und muss mindestens einen angehängten Charakter auswählen.
+- **Background change** (Change chat backgrounds): wählt einen verfügbaren Hintergrund aus und speichert ihn.
+- **Sprite change** (Change character sprites): ändert die im Chat gezeigten Gesichtsausdrücke.
+- **Spotify control**, **YouTube control**, **Local music control** (Control media playback): steuern die Wiedergabe.
+- **Haptic command** (Control haptic devices): schickt einen begrenzten Befehl an ein haptisches Gerät.
+- **About me update** (Edit About Me details): aktualisiert den chatspezifischen About-Me-Text und schlägt öffentliche Änderungen vor.
+- **Character card creation** (Create character cards): schlägt eine bearbeitbare Charakterkarte zur Freigabe vor.
+- **Character activity** (Choose active chat characters): wählt die Charakterkarten aus, die für die aktuelle Antwort genutzt werden. Dieser Typ läuft vor der Antwort und muss mindestens einen angehängten Charakter auswählen.
+
+<a id="what-a-tracker-agent-may-return"></a>
+
+### Was ein Tracker-Agent zurückgeben kann
+
+Ein Agent, der einen Tracker bearbeitet, kann nur die Änderungen zurückgeben oder eine ganze neue Liste. Änderungen sind kürzer, und der Agent kann kein Feld löschen, indem er es weglässt. Die Beispiele gelten für **Custom Tracker**. Sie gehen von drei Feldern aus: `Coins` ist 12, `Torches` ist 3 und `Reputation` ist neutral.
+
+Für Änderungen kommen geänderte und neue Felder unter `updates` und die Namen der zu löschenden Felder unter `removed`. Das eine geht auch ohne das andere. Diese Antwort ändert `Coins`, fügt `Rations` hinzu, löscht `Torches` und lässt `Reputation`, wie es ist:
+
+```json
+{
+  "fields": {
+    "updates": [
+      { "name": "Coins", "value": "10" },
+      { "name": "Rations", "value": "4" }
+    ],
+    "removed": ["Torches"]
+  }
+}
+```
+
+Die Kurzform lässt `fields` weg und bewirkt dasselbe:
+
+```json
+{
+  "updates": [
+    { "name": "Coins", "value": "10" },
+    { "name": "Rations", "value": "4" }
+  ],
+  "removed": ["Torches"]
+}
+```
+
+Um alle Felder zu ersetzen, gibt der Agent eine Liste zurück. Nach dieser Antwort sind nur noch `Coins` und `Rations` übrig. Eine leere Liste löscht alle Felder:
+
+```json
+{
+  "fields": [
+    { "name": "Coins", "value": "10" },
+    { "name": "Rations", "value": "4" }
+  ]
+}
+```
+
+Hat sich nichts geändert, kann der Agent `{}` zurückgeben.
+
+- **Namen**: Marinara findet ein Feld über seinen Namen. Groß- und Kleinschreibung sowie zusätzliche Leerzeichen spielen keine Rolle. Ein Feld ohne Namen wird ignoriert. Eine ganze Liste speichert jeden Namen so, wie der Agent ihn geschrieben hat, außer bei einem Feld mit einer Sperre. Verlange deshalb die genauen Namen.
+- **Werte**: Text gehört in Anführungszeichen. Eine Zahl geht mit oder ohne: Marinara speichert `10` als den Text `"10"`.
+- **Sperren**: Ein [gesperrter](../roleplay/hud-and-trackers.md#lock-mode) Wert bleibt, wie er ist. Weder `removed` noch eine Liste ohne das Feld löscht ihn. Das gilt für alle Tracker-Ergebnistypen.
+- **Phase**: Wähle **Parallel** oder **Post-Processing**. Das Tracker-Ergebnis eines Agenten in der Phase **Pre-Generation** speichert Marinara nicht, und der Editor zeigt einen Hinweis, wenn du beides kombinierst.
+- **Wo es erscheint**: In Roleplay erscheint im [HUD](../roleplay/hud-and-trackers.md#the-hud-widgets), was der Agent speichert, und es geht in den Hauptprompt ein. Den passenden herunterladbaren Tracker brauchst du dafür nicht. Du kannst die Werte dort bearbeiten und sperren. Bei **Persona Stats** bestimmen die Schalter unter **Persona fields** des Agenten selbst, was erscheint, solange der herunterladbare Agent **Persona Stats** ausgeschaltet ist.
+
+Die anderen Typen funktionieren genauso, mit diesen Unterschieden:
+
+- **Character Tracker**: Der Schlüssel ist `presentCharacters`. Marinara findet einen Charakter über `characterId` oder, wenn der Agent keine ID angibt, über `name`. Angaben, die in `updates` fehlen, bleiben erhalten. Eine ganze Liste entfernt die Charaktere, die sie weglässt. Bei den übrigen behält sie nur die genannten Angaben, dazu eigene Felder und Charakterwerte. Eine leere Liste ändert nichts.
+- **Persona Stats**: Die Schlüssel sind `stats` für die Statusbalken und `status` für die Statuszeile. Der Agent kann nur den Wert von Balken ändern, die deine Persona hat. Eine Liste wirkt wie `updates`, weggelassene Balken bleiben also erhalten. Neue Balken und `removed` werden ignoriert. Ein Wert über dem Maximum des Balkens wird darauf gesenkt. `pools`, `outfit` und `customFields` funktionieren, wenn ihre Schalter unter **Persona fields** (Persona-Felder) eingeschaltet sind.
+- **Inventory Tracker**: Die Schlüssel sind `currencies`, `equipped` und `inventory`. Jeder nimmt Änderungen oder eine ganze Liste an, und ein weggelassener Schlüssel behält seine Einträge. Ein Gegenstand, der zu `equipped` hinzukommt, verschwindet aus `inventory`. Die Kurzform funktioniert nur bei Einträgen, die schon erfasst sind. Schon ein Eintrag ohne Namen oder mit einem `qty` unter 1 führt dazu, dass Marinara die ganze Antwort ablehnt.
+- **Game State**: Die Schlüssel sind `date`, `time`, `location`, `weather`, `temperature` und `worldCustomFields`. Ein Schlüssel, der fehlt oder `null` ist, bleibt, wie er ist. In `worldCustomFields` behält eine Liste die Felder, die sie weglässt. Nur `removed` löscht also ein Feld. Die Kurzform bewirkt hier nichts.
+
+### Einen Tracker-Agenten die aktuellen Werte lesen lassen
+
+Ein neuer eigener Agent sieht die Tracker nicht. Stell unter **Context Sources** (Kontextquellen) die Einstellung **Tracker data** (Tracker-Daten) auf **All** (Alle), oder stell sie auf **Pick** (Auswählen) und wähle Bereiche wie **Custom fields** (Eigene Felder). Der Agent bekommt dann die Werte von vor der Antwort als JSON in `<current_game_state>`. Wenn **Custom fields** ausgewählt ist, sieht das so aus:
+
+```json
+{
+  "playerStats": {
+    "customTrackerFields": [
+      { "name": "Coins", "value": "12" },
+      { "name": "Torches", "value": "3" }
+    ]
+  },
+  "fieldLocks": { "player.custom.name:Torches.value": true }
+}
+```
+
+`fieldLocks` führt die gesperrten Werte auf. Diese Namen kannst du in deiner **Prompt Template** verwenden, zum Beispiel: „Aktualisiere die Felder in `customTrackerFields`, die sich geändert haben. Verwende ihre genauen Namen.“
 
 ### Steuerelemente für Bildagenten in einem Chat
 
@@ -117,20 +194,23 @@ Ein Agent bekommt pro Lauf höchstens 16 Runden mit Tool-Aufrufen (weniger, wenn
 
 ## Named prompt options
 
-Ein Agent kann mehrere Prompt-Varianten enthalten. So wählt jeder Chat eine davon aus, ohne dass du den Agenten bearbeitest.
+Ein Agent kann mehrere Prompt-Varianten haben. So wählt jeder Chat eine davon aus, ohne dass du den Agenten bearbeitest.
 
 1. Suche unter **Prompt Template** den Bereich **Named prompt options** (benannte Prompt-Varianten).
 2. Klick auf **Add option** (Variante hinzufügen).
 3. Gib der Variante einen Namen und eine kurze Beschreibung und schreib dann ihren vollständigen Prompt.
 
-Fügt jemand den Agenten einem Chat hinzu, listet ein Dropdown-Menü **Prompt Mode** deine Varianten auf. Gibt es keine, erscheint nur der Standard-Prompt.
+Fügt jemand den Agenten einem Chat hinzu, listet ein Dropdown-Menü **Prompt Mode** deine Varianten auf. Fügst du keine Varianten hinzu, ist nur der Standard-Prompt verfügbar.
+
+<a id="other-settings"></a>
 
 ## Weitere Einstellungen
 
 - **Model override** (Modell überschreiben): Nutze für diesen Agenten ein anderes Modell, zum Beispiel ein günstigeres. Bleibt das Feld leer, nutzt er das Modell des Chats. Der Agent sendet die auf dieser Verbindung gespeicherten Generierungsparameter. Siehe [Parameter für Agenten](../prompts/generation-parameters.md#parameters-for-agents).
-- **Agent Budget** (Agent-Budget): **Chat-Verlauf** gibt an, wie viele der letzten Nachrichten der Agent liest (Standard 5). **Max Output Tokens** ist der für die Ausgabe reservierte Platz (Standard 4.096, von 128 bis 32.768).
-- **Add as Prompt Section** (Als Prompt-Abschnitt hinzufügen): stellt die jüngste Ausgabe des Agenten als Abschnitt bereit, den du in ein Prompt-Preset einfügen kannst.
+- **Agent Budget** (Agent-Budget): **Chat-Verlauf** gibt an, wie viele der letzten Nachrichten der Agent liest (Standard 5). **Max Output Tokens** ist die Anzahl der Tokens, die für die Antwort des Agenten reserviert werden (Standard 4.096, von 128 bis 32.768).
+- **Add as Prompt Section** (Als Prompt-Abschnitt hinzufügen): macht die jüngste Ausgabe des Agenten als Abschnitt verfügbar, den du in ein Prompt-Preset einfügen kannst.
 - **Kontextquellen**: was der Agent neben seinen Anweisungen liest. **Charaktere** und **Persona** bieten jeweils drei Möglichkeiten: **Aus**, **Vollständige Karte** oder **Öffentliche Zusammenfassung**. **Öffentliche Zusammenfassung** sendet nur den Namen und das Feld **Öffentliche Zusammenfassung** der Karte. Ist dieses Feld leer, wird nur der Name gesendet. Wie du es ausfüllst, steht unter [Tab „Card“](../characters/creating-and-editing-characters.md#card). Teilen sich mehrere Agenten eine Anfrage, wird für jede Quelle die umfangreichste ihrer Einstellungen genutzt: zuerst **Vollständige Karte**, dann **Öffentliche Zusammenfassung**, dann **Aus**.
+- **Vorherige Ausgabe** (unter **Context Sources**): Der Agent liest seine eigene letzte erfolgreiche Ausgabe. Mit **JSON-Kontextausgabe** gibst du `{"text":"main prompt content","agent-context":"private continuation context"}` zurück. Nur `text` geht in den Haupt-Prompt ein. **Ausgabe als Spoiler verbergen** hält gespeicherte Ausgaben eingeklappt. Bei Neugenerierungen wird der ersetzte Zug ausgelassen; gelöschte Nachrichten und inaktive Swipes können keinen Kontext liefern.
 
 Makros wie `{{user}}` und `{{char}}` funktionieren in der **Prompt Template**. Siehe [Makros](../prompts/macros.md).
 
@@ -159,7 +239,9 @@ Nach jeder Antwort liefert der Agent JSON wie dieses:
 {"editedText":"The colour of the harbour caught her eye.","changes":[{"description":"color to colour, harbor to harbour"}]}
 ```
 
-Marinara setzt `editedText` in die Antwort ein. Die Notizen aus `changes` erscheinen als kurze Zusammenfassung.
+Marinara ersetzt die Antwort durch `editedText`. Die Notizen aus `changes` erscheinen als kurze Zusammenfassung.
+
+<a id="import-and-export-agents"></a>
 
 ## Agenten importieren und exportieren
 
@@ -168,12 +250,14 @@ Um einen Agenten zu exportieren, wählst du im Menü **⋯** oben im Editor **Ex
 Externe Importe sind standardmäßig gesperrt.
 
 1. Öffne **Settings → Advanced → Security** und schalte **Allow custom Agent imports** (Import eigener Agenten erlauben) ein. Eine Änderung an der `.env` ist nicht nötig.
-2. Öffne **Library → Agents**, klick auf **Import agents** (Agenten importieren), das Download-Symbol neben **Starter kits** (Einsteigerpakete), wähl **Choose Files** (Dateien wählen) oder **Ordner auswählen…** und such die Agent-Dateien aus.
+2. Öffne **Library → Agents**, klick auf **Import agents** (Agenten importieren), das Download-Symbol neben **Starter kits** (Einsteigerpakete), wähl **Choose files** (Dateien wählen) oder **Ordner auswählen…** und such die Agent-Dateien aus.
 3. Prüf die Liste der Berechtigungen, die Marinara anzeigt. Bestätige nur, was der Agent braucht. Nicht angehakte Fähigkeiten bleiben gesperrt.
 
 Diese Sperre betrifft nur Agenten aus Dateien, Ordnern oder eigenen Repositories. Agenten, die du selbst anlegst, und offizielle Agenten unter **Library → Agents** funktionieren ganz normal. Jede importierte Datei bekommt eine neue eigene Identität und kann deshalb keinen offiziellen Agenten ersetzen.
 
 Zur Sicherheit ignoriert Marinara mitgelieferte Funktionen, entfernt Tool-Auswahlen, bereinigt temporäres CSS und prüft die freigegebenen Fähigkeiten, bevor ein importierter Agent Nachrichten, Tracker, Lorebooks, Hintergründe, Sprites, Medien, haptische Geräte, About-Me-Daten, Prompts oder Bilder ändern darf. Importiere vertrauenswürdige Funktionen getrennt, sieh sie durch und häng sie dem Agenten selbst an. Schaltest du **Allow custom Agent imports** wieder aus, laufen importierte Agenten nicht mehr.
+
+<a id="activation-questions"></a>
 
 ## Aktivierungsfragen
 
@@ -183,7 +267,7 @@ Eine Aktivierungsfrage prüft, ob die jüngste Szene deinen Agenten braucht. Sie
 2. Gib eine **Question** (Frage) mit bis zu 500 Zeichen ein. Die Makros `{{user}}` und `{{char}}` funktionieren darin.
 3. Setze **Run when probability is at least** (ab dieser Wahrscheinlichkeit ausführen) auf die Schwelle für diesen Agenten. Der Agent läuft, wenn die Wahrscheinlichkeit für „ja“ die Schwelle erreicht; höhere Werte überspringen also mehr Läufe. Der Editor zeigt einen empfohlenen Wert für dein Modell: 0,5 für lokale Chat-Modelle und Decision-Verbindungen, 0,3 oder 0,5 für die meisten eingebauten Decision-Modelle oder 0,1 für die eingebauten Open-Jev-Modelle. Prüf ihn an deinen eigenen Chats, nachdem du das Modell gewechselt hast. Siehe [Schwellenwerte](../connections/decision-models.md#thresholds).
 4. Optional: Wähl unter **Show the decision model** **Pictures** (die neuesten 1 bis 3) oder **Clips**, die das Modell bei der Frage ansehen soll, und mit **Ask only when a picture or clip is in**, in wie vielen der neuesten Nachrichten ein Bild oder Clip vorkommen muss. Dafür brauchst du ein eingebautes Decision-Modell, das sie lesen kann (Liquid d1, Valen oder Winnow, für Clips die Vollversion von Valen); sonst ist die Option ausgegraut. Ist ein Nachrichtenfenster festgelegt, wird der Agent in Zügen ohne Bild oder Clip darin übersprungen. Jedes Bild und jeder Clip verlangsamt die Frage. Siehe [Bilder und Clips](../connections/decision-models.md#pictures-and-clips).
-5. Optional: Setze **Bypass the question after this many messages without a successful run** (Frage nach dieser Anzahl Nachrichten ohne erfolgreiche Ausführung umgehen). Nach so vielen Nachrichten wird die Frage übersprungen, damit ein Modell, das immer wieder „nein“ antwortet, den Agenten nicht dauerhaft stilllegen kann. Schlüsselwörter und Takt gelten weiterhin.
+5. Optional: Setze **Bypass the question after this many messages without a successful run** (Frage nach dieser Anzahl Nachrichten ohne erfolgreiche Ausführung umgehen). Nach so vielen Nachrichten wird die Frage übersprungen, damit ein Modell, das immer wieder „nein“ antwortet, nicht dafür sorgen kann, dass der Agent nie wieder läuft. Schlüsselwörter und Takt gelten weiterhin.
 
 Formuliere die Frage als Aussage über die neueste Nachricht, etwa `The latest message moves the scene to a new place.` Ein kleines Modell hat das zuverlässiger beantwortet als `Did the scene change?` Siehe [Aussagen formulieren](../prompts/conditional-prompts.md#writing-statements).
 
@@ -193,13 +277,15 @@ So läuft es ab:
 - **Scan Depth** legt die Nachrichten fest, die Schlüsselwörter und Frage gemeinsam nutzen.
 - Agenten vor oder parallel zur Generierung nutzen den Chat vor der Antwort. Agenten in der Nachverarbeitung sehen auch die fertige Antwort.
 - Bei Zeitüberschreitung, nicht verfügbarem Modell oder ungültiger Antwort läuft der Agent normal. Das Zeitlimit hängt vom Modelltyp ab und davon, ob das Modell zuerst nachdenken muss. Siehe [Zeitlimits](../connections/decision-models.md#time-limits).
-- Importierte Agenten mit einer Aktivierungsfrage oder Decision-Aussagen zeigen einen Hinweis mit Link zur Anleitung für Decision-Modelle. Ohne Decision-Modell läuft der Agent, sobald Schlüsselwörter und **Trigger Cadence** (Ausführungstakt) es erlauben, und Aussagen im Prompt gelten als nein.
+- Importierte Agenten mit einer Aktivierungsfrage oder Decision-Aussagen zeigen einen Hinweis mit Link zur Anleitung für Decision-Modelle. Ohne Decision-Modell läuft der Agent, sobald Schlüsselwörter und **Trigger Cadence** (Ausführungstakt) es erlauben, und Decision-Aussagen in Prompts werden als „nein“ behandelt.
 
 Aktivierungsfragen funktionieren bei herunterladbaren Agenten genauso, mit Ausnahme der unter [Aktivierungs-Schlüsselwörter und Fragen](built-in-agents.md#activation-keywords-and-questions) genannten Agenten. Der eingebaute Illustrator hat außerdem eigene feste Prüfungen für neue Orte und Wetter. Siehe [Prüfungen durch ein Decision-Modell](../media/scene-backgrounds.md#check-every-reply-with-a-decision-model).
 
+<a id="decision-statements-in-the-agents-prompt"></a>
+
 ## Decision-Bedingungen im Agenten-Prompt
 
-Eine Aktivierungsfrage entscheidet, ob der Agent läuft. Eine Decision-Bedingung in der **Prompt Template** entscheidet, welche Anweisungen ein laufender Agent erhält. Die Syntax steht unter [Bedingte Prompts](../prompts/conditional-prompts.md#asking-the-decision-model):
+Eine Aktivierungsfrage entscheidet, ob der Agent läuft. Eine Decision-Bedingung in der **Prompt Template** steuert, welche Anweisungen ein laufender Agent erhält. Die Syntax steht unter [Bedingte Prompts](../prompts/conditional-prompts.md#asking-the-decision-model):
 
 ```text
 {{#if decision:"In the latest message, the characters move to a different location"}}
@@ -213,14 +299,15 @@ Damit schickst du in ruhigen Zügen einen kleineren Prompt. Ein Tracker kann den
 
 - Agenten vor oder parallel zur Generierung lesen den Chat vor der Antwort und teilen ihre Antworten mit dem Haupt-Prompt. Agenten in der Nachverarbeitung lesen die fertige Antwort; ihre Aussagen werden mit ihr erneut abgefragt.
 - Ein erneuter Agentenlauf verwendet erfolgreiche Antworten wieder, die für denselben Zug, dasselbe Modell und dieselben Aussagen noch im Cache liegen. Siehe [Antworten wiederverwenden](../prompts/conditional-prompts.md#answer-reuse).
-- In einem Agenten-Prompt benennt `{{char}}` alle Charaktere im Chat. In einer Gruppe wird aus `{{char}} is angry` daher „Kaelen, Alyssa is angry“. Nenne den Charakter beim Namen oder schreib „a character“.
-- Ohne Antwort gilt eine Aussage als nein. Gestalte den `{{else}}`-Zweig sinnvoll, denn viele Nutzer haben kein Decision-Modell.
+- In einem Agenten-Prompt wird `{{char}}` durch die Namen aller Charaktere im Chat ersetzt. In einer Gruppe wird aus `{{char}} is angry` daher „Kaelen, Alyssa is angry“. Nenne den Charakter beim Namen oder schreib „a character“.
+- Ohne Antwort wird eine Aussage als „nein“ behandelt. Gestalte den `{{else}}`-Zweig sinnvoll, denn viele Nutzer haben kein Decision-Modell.
 
 Agenten, die aus Marinara-Agents installiert wurden, verarbeiten ihre Prompts auf dieselbe Weise.
 
 ## Verwandte Anleitungen
 
 - [Agenten: KI-Helfer für deine Chats](agents-overview.md)
+- [Agenten-Repositories und externe Erweiterungen](agent-repositories.md)
 - [Decision-Modelle](../connections/decision-models.md)
 - [Referenz der herunterladbaren Agenten](built-in-agents.md)
 - [Eigene Tools](../extending/custom-tools.md)

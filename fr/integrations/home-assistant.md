@@ -146,11 +146,13 @@ Ce service lance une réponse de l'IA sans message visible.
 - `chat_id` : le chat à utiliser. Laissé vide, c'est le Primary Chat qui est utilisé.
 - `user_message` : un message facultatif à joindre au tour de réponse.
 
+<a id="troubleshooting"></a>
+
 ## Dépannage
 
 ### Le formulaire de configuration annonce qu'il n'arrive pas à se connecter
 
-Vérifie que Marinara tourne et que le **Host** et le **Port** correspondent à son adresse d'écoute (par défaut `localhost` et `7860`). Si Home Assistant tourne sur un autre appareil, Marinara le bloque, sauf si l'appareil figure dans `IP_ALLOWLIST`. L'intégration ne peut transmettre aucun mot de passe : un Marinara protégé par une connexion la rejette donc aussi. Voir [Accès à distance](../REMOTE_ACCESS.md). Ces règles restent valables après la configuration. Si Marinara bloque plus tard l'appareil, les capteurs et la liste des chats cessent de se mettre à jour, sans prévenir.
+Vérifie que Marinara tourne et que le **Hôte** et le **Port** correspondent à son adresse d'écoute (par défaut `localhost` et `7860`). Si Home Assistant tourne sur un autre appareil, Marinara le bloque, sauf si l'appareil figure dans `IP_ALLOWLIST`. L'intégration ne peut transmettre aucun mot de passe : un Marinara protégé par une connexion la rejette donc aussi. Voir [Accès à distance](../REMOTE_ACCESS.md). Ces règles restent valables après la configuration. Si Marinara bloque plus tard l'appareil, les capteurs et la liste des chats cessent de se mettre à jour sans afficher d'erreur.
 
 ### L'IA tente un outil d'appareil, mais rien ne se passe
 
@@ -166,7 +168,7 @@ Vérifie que l'agent existe dans Marinara, sous Agents. S'il manque, appuie sur 
 
 ### Retrouver l'adresse du webhook à la main
 
-Tu en auras rarement besoin, puisque chaque outil a déjà l'adresse. Ouvre **Settings → Devices & Services → Marinara Engine** dans Home Assistant. Le webhook suit ce format, où 8123 est le port Home Assistant par défaut :
+Tu auras rarement besoin de l'adresse, puisque chaque outil l'a déjà. Ouvre **Settings → Devices & Services → Marinara Engine** dans Home Assistant. Le webhook suit ce format, où 8123 est le port Home Assistant par défaut :
 
 ```text
 http://<homeassistant-ip>:8123/api/webhook/<webhook-id>
@@ -181,4 +183,4 @@ Supprime l'intégration dans **Settings → Devices & Services → Marinara Engi
 - [Outils personnalisés](../extending/custom-tools.md)
 - [Agents : des aides IA pour tes chats](../agents/agents-overview.md)
 - [Configuration du serveur](../CONFIGURATION.md)
-- [Accès à distance](../REMOTE_ACCESS.md)
+- [Accès à distance : connexion et liste d'autorisation d'IP](../REMOTE_ACCESS.md)

@@ -30,11 +30,15 @@ Przełączenie persony w trakcie czatu nie zmienia wcześniejszych wiadomości. 
 
 Jeśli to nie zadziałało: możesz wybrać tylko te persony, które już utworzono. Najpierw utwórz personę albo użyj opcji **Utwórz swoją personę** w oknie wyboru (zobacz [Konfiguracja gracza](interactive-onboarding.md)).
 
-W trybie Game Mode ta sekcja jest przedstawiona jako twoja drużyna w grze, ale nadal ma etykietę **Persona**.
+W trybie Game Mode ta sekcja opisuje twoją drużynę w grze, ale nadal ma etykietę **Persona**.
+
+<a id="color-your-name-in-messages"></a>
 
 ### Kolor imienia w wiadomościach
 
-W czacie Roleplay sekcja **Persona** ma opcję **Koloruj imię persony w tekście**. Nadaje ona imieniu persony, jej nazwie wyświetlanej w trybie Conversation oraz wpisom **Inne imiona** w wiadomościach kolor imienia persony. Dopóki nie zmienisz tej opcji, dziedziczy ustawienie **Koloruj imiona postaci w tekście** z sekcji **Postacie**. Postać o tym samym imieniu zachowuje swój kolor. Żeby zobaczyć efekt, ustaw kolor imienia persony w zakładce **Kolory**.
+W czacie Roleplay sekcja **Persona** ma opcję **Koloruj imię persony w tekście**. Nadaje ona imieniu persony, jej nazwie wyświetlanej w trybie Conversation oraz wpisom **Other names** (inne nazwy) w wiadomościach kolor imienia persony. Dopóki nie zmienisz tej opcji, dziedziczy ustawienie **Koloruj imiona postaci w tekście** z sekcji **Postacie**. Postać o tym samym imieniu zachowuje swój kolor. Żeby zobaczyć efekt, ustaw kolor imienia persony w sekcji **Colors** (kolory) edytora persony.
+
+<a id="send-only-your-public-summary"></a>
 
 ### Wysyłanie tylko publicznego podsumowania
 

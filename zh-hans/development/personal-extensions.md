@@ -2,6 +2,8 @@
 
 个人扩展默认禁用，代码要按哈希批准后才能跑，并且分处两套彼此隔离的运行时。默认可用的扩展只有 Professor Mari 起草的那一类。其余来源一律算外部扩展，必须开启两道彼此独立、需人工操作的开关才能使用。
 
+本页收录供维护者使用的不变量、路由和验证。用户流程见[个人扩展](../extending/personal-extensions.md)，作者 API、清单和限制见[编写个人扩展](../extending/writing-personal-extensions.md)。
+
 ## 安全不变量
 
 下面这些性质必须始终成立：
@@ -27,7 +29,7 @@
 
 ## 存储与策略
 
-`installed_extensions` 文件表保存元数据、可执行代码、`contentHash`、`approvedHash`、来源，以及最多十份历史可执行版本。扩展的私有设置存在 `app_settings` 中以 `extension-storage:` 为前缀的键里。Danger Zone 的手动启用项对应 `external-extensions-enabled`。
+`installed_extensions` 文件表保存元数据、可执行代码、`contentHash`、`approvedHash`、来源，以及不超过设定上限的历史可执行版本（0–10，默认 10，`PERSONAL_EXTENSION_MAX_REVISIONS`）。扩展的私有设置存在 `app_settings` 中以 `extension-storage:` 为前缀的键里。Danger Zone 的手动启用项对应 `external-extensions-enabled`。
 
 启动时会运行 `preparePersonalExtensionTrust`。没有哈希的遗留行会保留下来，但置为禁用且未批准。存储哈希与可执行字段对不上的行同样会被禁用，并重新计算指纹。
 
@@ -39,11 +41,14 @@
 
 - `GET /policy` 返回两道开关的状态和服务端沙箱的可用性。
 - `PATCH /policy/external` 修改 Danger Zone 手动启用项，`.env` 那道开关没开启时会拒绝设为 `true`。
+- `GET /revision-history` 和 `PATCH /revision-history` 读取和更改修订版本的数量上限。降低上限会清除较旧的修订版本，在请求确认删除之前会返回 `409 confirmation_required`。
 - `GET /` 列出 Professor 草稿，只有两道开关都开启时才一并列出外部草稿。
 - `POST /` 导入一个外部扩展，两道开关没有都开启就会被拒绝。
 - `PATCH /:id` 编辑或禁用一份草稿。
 - `POST /:id/approve` 批准当前那份精确哈希，套用外部开关策略，操作系统没有受支持的沙箱时拒绝批准服务器扩展。
 - `POST /:id/rollback` 恢复某份此前的禁用版本。
+- `GET`、`PATCH` 和 `DELETE /:id/storage` 负责中转对扩展私有存储的访问。
+- `POST /:id/context` 返回指定活动聊天里权限范围内的角色和用户角色字段。
 - `DELETE /:id` 删除扩展及其私有设置。
 
 已批准的浏览器运行时元数据从 `GET /runtime/client` 读取。沙箱代码由 `GET /:id/sandbox.html?hash=...` 提供。完整页面代码和 CSS 由 `GET /:id/page-runtime.js?hash=...` 和 `GET /:id/page-style.css?hash=...` 提供。所有端点都要求哈希完全一致，且扩展仍处于启用、已批准、策略允许的状态；页面相关的端点还额外要求来源是外部扩展并带有 `full_page_access`。
@@ -82,7 +87,7 @@ worker 能拿到的只有：
 
 `characterId` 只是单人聊天下的便利字段，群聊时始终是 `null`；`characterIds` 则包含每一位活动参与者。`personaId` 只有在拿到 `read_active_persona` 时才有值。没有活动聊天时，`chatId`、`characterId`、`personaId` 和 `persona` 都是 `null`，`characterIds` 和 `characters` 为空。扩展可以放心把这些标识符当作自己私有存储里的键。
 
-有了 `read_active_characters`，`characters` 里也只能出现活动角色卡的 `id`、`name`、`description`、`personality`、`scenario`、`firstMessage`、`exampleDialogue`、`creator`、`characterVersion`、`tags`、`backstory`、`appearance`、`aboutMe` 和 `conversationDisplayName`。有了 `read_active_persona`，`persona` 里也只能出现 `id`、`name`、`description`、`personality`、`scenario`、`backstory`、`appearance`、`tags`、`aboutMe` 和 `conversationDisplayName`。这两组数据都由服务器根据当前活动聊天推导，逐字段和整体都做上限限制，并且绝不会把客户端传来的记录 ID 当成访问范围的凭据。
+`read_active_characters` 和 `read_active_persona` 会加入作者指南[使用当前聊天的上下文](../extending/writing-personal-extensions.md#use-active-chat-context)一节列出的许可字段；请让那份列表与 `personal-extension-context.ts` 里的许可列表保持一致。这两组数据都由服务器根据当前活动聊天推导，逐字段和整体都做上限限制，并且绝不会把客户端传来的记录 ID 当成访问范围的凭据。
 
 能力在扩展载荷中声明，随每一份版本一起持久保存，显示在 Settings(设置) 和批准窗口里，并计入可执行哈希。宿主先发出只含 ID 的快照，再通过获批的、按扩展隔离的代理接口把内容补全。Worker 这边会独立地丢弃未声明的记录，拒收 ID 不在 `characterIds` 里的角色记录，再次做上限限制，最后冻结结果。
 
@@ -95,16 +100,7 @@ worker 能拿到的只有：
 - `panel`：一个入口，点开后进入 Marinara 受信任的 Extensions 侧边面板。
 - `command`：Command Center(命令中心) 里的一个条目，用来激活同一扩展修订版本中已有的 `button`、`menu-item` 或 `panel`。
 
-命令包含 `targetContributionId`，没有 `onActivate` 或 `onEvent` 回调。宿主按扩展 ID、内容哈希和贡献项 ID 解析目标。目标缺失或来自其他修订版本时，按拒绝方式失败。例如：
-
-```js
-marinara.ui.registerContribution({
-  id: "open-weather",
-  kind: "command",
-  label: "Open weather controls",
-  targetContributionId: "weather-panel",
-});
-```
+命令包含 `targetContributionId`，没有 `onActivate` 或 `onEvent` 回调。宿主按扩展 ID、内容哈希和贡献项 ID 解析目标。目标缺失或来自其他修订版本时，按拒绝方式失败。面向作者的示例见[编写个人扩展](../extending/writing-personal-extensions.md#add-a-marinara-rendered-panel)。
 
 侧栏按钮接受 `position: "header"`、`"before-content"` 或 `"after-content"`。顶栏按钮省略 `position`。图标使用 Marinara 的 Lucide 图标目录中受限的 kebab-case 名称；不支持的名称会回退到拼图图标。
 

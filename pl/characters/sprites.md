@@ -9,7 +9,7 @@ Są dwa rodzaje sprite'ów:
 - **Facial Expressions** (wyrazy twarzy) to portrety dla nastrojów takich jak radość, smutek albo złość.
 - **Full-body** (całe sylwetki) to obrazy całej postaci w pozach takich jak idle, walk albo battle stance.
 
-Sprite'y widać na ekranie w trybie Roleplay Mode i Game Mode, ale nie w czatach w trybie Conversation. Wgrywać je można w każdym trybie, bo postać zachowuje swoje sprite'y w każdym czacie. Persona ma tę samą sekcję **Sprite'y**.
+Sprite'y widać na ekranie w trybie Roleplay Mode i Game Mode, ale nie w czatach w trybie Conversation. Wgrywać je można w każdym trybie, bo sprite'y postaci są dostępne w każdym czacie. Persona ma tę samą sekcję **Sprite'y**.
 
 ## Gdzie znaleźć sprite'y
 
@@ -18,6 +18,8 @@ Sprite'y widać na ekranie w trybie Roleplay Mode i Game Mode, ale nie w czatach
 3. Na górze wybierz kategorię: **Facial Expressions**, **Full-body** albo **Clips**.
 
 Poniższe sekcje opisują kategorie **Facial Expressions** i **Full-body**. Kategoria **Klipy** należy do funkcji rozmów. Zobacz [Rozmowy audio i wideo w trybie Conversation](../conversation/calls.md).
+
+<a id="upload-your-own-sprites"></a>
 
 ## Wgrywanie własnych sprite'ów
 
@@ -46,6 +48,8 @@ Nazwa każdego pliku bez rozszerzenia i bez nazwy persony na początku staje si�
 
 Jeśli to nie zadziałało: nieudany lub częściowy import zgłasza błąd zamiast sukcesu z zerem obrazów. Sprawdź typy plików wymienione wyżej.
 
+<a id="name-variants"></a>
+
 ### Warianty nazw
 
 | Nazwa pliku | Co oznacza |
@@ -55,6 +59,8 @@ Jeśli to nie zadziałało: nieudany lub częściowy import zgłasza błąd zami
 | `angry_formalwear_soaked_01.png` | Angry, strój wizytowy, przemoczenie. Liczba na końcu oznacza tylko kolejną wersję tego samego obrazka. |
 
 Agent Expression Engine widzi zarówno wyraz twarzy (`happy`), jak i pełną nazwę (`happy_pajamas`). Jeśli żaden sprite nie pasuje do wszystkich słów, najpierw pomijane jest ostatnie słowo. Gdy więc brakuje sprite'a `happy_pajamas_wounded`, używany jest sprite `happy_pajamas`, a potem dowolny sprite happy.
+
+<a id="how-sprites-show-up-in-your-chat"></a>
 
 ## Jak sprite'y pokazują się na czacie
 
@@ -69,6 +75,8 @@ W trybie Roleplay sprite'ami steruje agent Expression Engine. Agent to pomocnik,
 - Agent Expression Engine jest włączony dla czatu.
 - Przynajmniej jedna postać albo persona jest wybrana jako właściciel sprite'ów.
 - Przynajmniej jedno źródło sprite'ów jest włączone.
+
+Gdy pierwszy raz dodajesz Expression Engine do czatu w stylu wyświetlania Classic, karta pyta **Pokazywać sprite'y na scenie?** Kliknij **Użyj sceny**, żeby przełączyć czat na Visual Novel, gdzie sprite'y stoją nad polem tekstowym pokazującym odpowiedź akapit po akapicie. **Zostaw za wiadomościami** niczego nie zmienia. Później możesz to zmienić stylem wyświetlania na tej samej karcie.
 
 Wyszukanie ustawienia sprite'ów, na przykład Awatary z wyrazami twarzy, w ustawieniach czatu bez agenta Expression Engine informuje o jego braku i oferuje **Dodaj Expression Engine** (albo **Pobierz Expression Engine**, jeśli nie jest zainstalowany).
 
@@ -98,6 +106,8 @@ Kiedy właściciel sprite'ów jest już włączony, na kafelku **Expression Engi
 
 Rozmiar i stopień przezroczystości ustawiają cztery suwaki. **Rozmiar ekspresji** i **Rozmiar całej postaci** działają w zakresie od 5% do 200%. **Krycie ekspresji** i **Krycie całej postaci** działają w zakresie od 0% do 100%. Rozmiary i krycie startują na 100%.
 
+<a id="generate-sprites-with-ai"></a>
+
 ## Generowanie sprite'ów przy pomocy AI
 
 Zanim zaczniesz: dodaj połączenie do generowania obrazów. Do animowanych sprite'ów potrzebne jest też połączenie wideo. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
@@ -109,10 +119,10 @@ Zanim zaczniesz: dodaj połączenie do generowania obrazów. Do animowanych spri
 5. Sprawdź **Opis wyglądu**. Na początku zawiera ten sam wygląd, którego używa generator awatara: wygląd do obrazów, gdy jest włączony, a w przeciwnym razie wygląd lub opis z karty. To pole jest wymagane.
 6. Opcjonalnie włącz **Transparent sprite background** (Przezroczyste tło sprite'a). Marinara robi tło przezroczyste. Model, który rysuje obrazy z przezroczystym tłem, dostaje takie żądanie, a jego krawędzie pozostają dokładnie takie, jak je narysowano. Każdy inny model rysuje jednolite tło zielone, magentowe albo cyjanowe, które różni się od kolorów z pola **Opis wyglądu** (Opis wyglądu), a Marinara je usuwa. Wiersz pod polem wyboru mówi, który sposób zostanie użyty. To, które modele rysują obrazy z przezroczystym tłem, ustawia się w połączeniu: zobacz [Przezroczyste tła](../media/image-providers.md#transparent-backgrounds).
 7. Ustaw **Liczba ekspresji** (liczba wyrazów twarzy) albo, przy całych sylwetkach, **Liczba póz** (liczba póz) i wybierz, które wyrazy twarzy albo pozy mają powstać.
-8. Opcjonalnie, dla wyrazów twarzy: zaznacz **Oznacz twarze, które nie pasują do przypisanej miny**. [Model decyzyjny odczytujący obrazy](../connections/decision-models.md#features-that-look-at-pictures) ogląda każdą twarz po narysowaniu i oznacza te, które mogą nie oddawać swojego wyrazu, etykietą **Sprawdź**, żeby można było odznaczyć je albo narysować ponownie. Każda twarz zajmuje chwilę. Bez takiego modelu pole wyboru jest wyszarzone.
+8. Opcjonalnie, dla wyrazów twarzy: zaznacz **Oznacz twarze, które nie pasują do przypisanej miny**. [Model decyzyjny odczytujący obrazy](../connections/decision-models.md#features-that-look-at-pictures) ogląda każdą twarz po narysowaniu i oznacza te, które mogą nie oddawać przypisanego wyrazu twarzy, etykietą **Sprawdź**, żeby można było je odznaczyć lub narysować ponownie. Każda twarz zajmuje chwilę. Bez takiego modelu pole jest wyszarzone.
 9. Kliknij **Generate** (generuj).
 
-Gdy obrazy dotrą, każdy z nich możesz włączyć albo wyłączyć, zmienić mu nazwę i wykadrować. Potem zapisz zaznaczone obrazy w sprite'ach postaci. Jeśli dokładnie jeden zapisany sprite w tej kategorii ma wygenerowaną etykietę, zapis zastępuje jego obraz i zachowuje jego folder oraz uchwyt. Sprite, któremu zmieniono nazwę na inną niż ta etykieta, zostaje zachowany. Przy powtarzających się etykietach w różnych folderach zastąp właściwy sprite ręcznie.
+Gdy obrazy dotrą, każdy z nich możesz włączyć albo wyłączyć, zmienić mu nazwę i wykadrować. Potem zapisz zaznaczone obrazy w sprite'ach postaci. Jeśli dokładnie jeden zapisany sprite w tej kategorii ma wygenerowaną etykietę, zapis zastępuje jego obraz i zachowuje jego folder oraz uchwyt. Sprite, któremu nadasz inną etykietę, nie zostanie zastąpiony. Przy powtarzających się etykietach w różnych folderach zastąp właściwy sprite ręcznie.
 
 W źródle **Full-body**, jeśli postać ma już portretowe wyrazy twarzy, zaznacz **Match existing expression sprites** (dopasowanie do istniejących sprite'ów z wyrazami twarzy), żeby powstały pozy całej sylwetki odpowiadające każdej nazwie wyrazu twarzy.
 
@@ -126,7 +136,7 @@ W źródle **Expressions (Portrait)** opcja **Generate animated portraits** (gen
 
 Sprite wygląda najlepiej, kiedy widać samą postać. Wygenerowane sprite'y korzystają z natywnej przezroczystości, o ile model ją obsługuje. W przeciwnym razie Marinara usuwa jednolity, dobrany kolor tła z miękką krawędzią i wypłukuje ten kolor z włosów, tkanin oraz innych częściowo przezroczystych pikseli. Starsze sprite'y z białym tłem nadal działają.
 
-Obraz, który już ma przezroczyste tło, nigdy nie jest czyszczony ponownie: usuwanie tła tylko zmiękczyłoby dobre krawędzie. Gdy model rysujący obrazy z przezroczystym tłem mimo to zwróci obraz z jednolitym tłem, Marinara zachowuje go bez zmian i informuje o tym na etapie przeglądania wyników. Kliknij **Zastosuj czyszczenie**, żeby usunąć to tło, albo zachowaj obrazy takie, jakie są.
+Obraz, który już ma przezroczyste tło, nigdy nie jest czyszczony ponownie: ponowne usuwanie tła tylko rozmyłoby już czyste krawędzie. Gdy model rysujący obrazy z przezroczystym tłem mimo to zwróci obraz z jednolitym tłem, Marinara zachowuje go bez zmian i informuje o tym na etapie przeglądania wyników. Kliknij **Zastosuj czyszczenie**, żeby usunąć to tło, albo zachowaj obrazy takie, jakie są.
 
 ### Ręczne czyszczenie jednego sprite'a
 
@@ -156,11 +166,13 @@ Otwórz sprite'a postaci, żeby zobaczyć jego podgląd i dostępne działania. 
 - **Folder** (folder; w podglądzie postaci) albo **Move sprite** (przeniesienie sprite'a; na kafelku persony) wybiera folder albo **No folder** (bez folderu) bez przeciągania.
 - **Delete** (usunięcie) usuwa ten sprite po potwierdzeniu. W edytorze persony **Usuń wszystkie** z nazwą kategorii usuwa całą kategorię, nawet przy aktywnym wyszukiwaniu.
 
+<a id="folders-and-selection"></a>
+
 ### Foldery i zaznaczanie
 
 Kliknij **New folder** (nowy folder), żeby utworzyć zwinięty folder o nazwie **unnamed**. Dwukrotnie kliknij lub dotknij jego nazwy, żeby ją zmienić, a strzałką rozwiń folder. Wyrazy twarzy i sprite'y całej sylwetki mają osobne foldery. Foldery stoją nad sprite'ami luzem i można zmieniać ich kolejność przeciąganiem.
 
-Przeciągaj sprite'y do folderu albo przeciągnij sprite'a z folderu na obszar luzem, żeby go z folderu zdjąć. Na telefonie przytrzymaj kafelek, żeby zacząć przeciąganie. Zwykłe przesunięcie palcem dalej przewija widok. Foldery tylko porządkują: nigdy nie wybierają aktywnego zestawu ani nie ukrywają obrazów przed czatami czy agentami. Usunięcie folderu zostawia jego sprite'y luzem.
+Przeciągaj sprite'y do folderu albo przeciągnij sprite'a z folderu na obszar luzem, żeby go z folderu zdjąć. Na telefonie przytrzymaj kafelek, żeby zacząć przeciąganie. Zwykłe przesunięcie palcem dalej przewija widok. Foldery służą tylko do porządkowania. Nie decydują o tym, które sprite'y są aktywne, i nie ukrywają obrazów przed czatami czy agentami. Jeśli usuniesz folder, jego sprite'y pozostaną poza folderami.
 
 Kliknij **Select**, żeby pokazać pola wyboru i **Select all sprites** (zaznaczenie wszystkich sprite'ów), a potem przeciągnij zaznaczone sprite'y razem albo użyj czyszczenia i usuwania. **Cancel** (anulowanie) kończy tryb zaznaczania. Wyszukiwanie filtruje widoczne sprite'y. Brak wyników wyszukiwania nie oznacza, że biblioteka jest pusta.
 

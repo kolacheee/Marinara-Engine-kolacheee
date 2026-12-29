@@ -33,9 +33,11 @@ Active **Emplois du temps**, puis choisis ton fuseau horaire dans le champ qui a
 
 Change-les plus tard dans **Réglages du chat → Messagerie autonome**. Si les personnages écrivent trop souvent, désactive **Messages autonomes** là, ou règle ta présence sur **Do Not Disturb**.
 
+<a id="choose-which-commands-a-character-can-use"></a>
+
 ## Choisir quelles Commands un personnage peut utiliser
 
-Les Commands sont des actions que le personnage décide de faire seul. Tu ne les tapes pas. Après la configuration, ouvre **Réglages du chat → Agents → Commandes**. L'interrupteur principal **Commandes** contrôle toutes les familles : quand il est désactivé, aucune famille ne fonctionne.
+Les Commands sont des actions que le personnage décide de faire seul. Tu ne les tapes pas. Après la configuration, ouvre **Réglages du chat → Agents → Commandes**. L'interrupteur principal **Commandes** contrôle toutes les familles de commandes : quand il est désactivé, aucune ne fonctionne.
 
 Chaque famille a son propre interrupteur. Tous sont activés, sauf **Videos** et **Gallery Pictures** que tu dois activer toi-même. Les familles qui dépendent d'un agent facultatif apparaissent seulement quand tu installes cet agent depuis **Library → Agents** (Bibliothèque → Agents).
 
@@ -66,6 +68,8 @@ Pour **Influence** et **Notes**, voir [Chats connectés](../chats/connected-chat
 
 **Gallery Pictures** présente à chaque personnage jusqu'à 20 des images les plus récentes de sa propre galerie, à partir de leurs descriptions, et le personnage en choisit une quand elle convient. Les images sans description et celles marquées comme emojis ou stickers ne sont pas proposées. Pour ajouter des descriptions, voir [Décrire les images](../characters/galleries.md#describe-pictures).
 
+<a id="your-presence-status"></a>
+
 ## Ton statut de présence
 
 Ta présence est une pastille colorée en bas de la liste des chats. Elle est la même dans tous les chats. Clique dessus pour choisir :
@@ -81,6 +85,8 @@ Si tu restes **Active** et ne fais rien pendant 10 minutes, Marinara passe à **
 
 À côté de la pastille, le champ de statut affiche "Ton statut" quand il est vide. Saisis ton activité actuelle (jusqu'à 120 caractères) pour que les personnages la connaissent. Les entrées récentes apparaissent sous **Statut récent** pour que tu puisses les réutiliser. Le **×** à côté d'une entrée récente la retire de la liste ; ton statut actuel reste en place.
 
+<a id="react-and-get-notified"></a>
+
 ## Réagir et être notifié
 
 Utilise **Add reaction** sur un message pour réagir avec un emoji. Les réponses suivantes peuvent voir ta réaction. Avec la commande **Reactions**, les personnages peuvent réagir à tes messages et à ceux des autres.
@@ -89,17 +95,7 @@ Quand un personnage écrit dans un chat que tu ne regardes pas, une bulle d'avat
 
 ## Bon à savoir
 
-Un chat Conversation n'utilise pas le **First Message** (message d'accueil) ni le **Dialogue Highlight Color** et le **Message Box Color** de la fiche du personnage. Le **Name Display Color** colore toujours le nom au-dessus de chaque message. Voir [Où tes couleurs s'affichent](../characters/colors-and-stats.md#where-your-colors-show).
-
-## Fonctions associées
-
-- [Selfies](selfies.md) : les personnages envoient des photos d'eux-mêmes générées.
-- [Audio et appels vidéo en Conversation](calls.md)
-- [Jeux de table](table-games.md) : lance une partie avec `/uno`, `/chess`, `/poker`, `/8ball`, `/tictactoe` ou `/rps`.
-- [Emplois du temps des personnages et messages autonomes](schedules.md)
-- [Profils du mode Conversation](profiles.md)
-- [Emojis, stickers et GIF personnalisés](emoji-stickers-gifs.md)
-- [Chats connectés](../chats/connected-chats.md)
+Un chat Conversation n'utilise pas le **First Message** (message d'accueil) ni le **Dialogue highlight color** et le **Message box color** de la fiche du personnage. Le **Name display color** colore toujours le nom au-dessus de chaque message. Voir [Où tes couleurs s'affichent](../characters/colors-and-stats.md#where-your-colors-show).
 
 ## Dépannage
 
@@ -111,3 +107,16 @@ Un chat Conversation n'utilise pas le **First Message** (message d'accueil) ni l
 | Un selfie ne ressemble pas au personnage | Voir [Selfies](selfies.md). |
 
 Plus d'aide : [Résoudre les problèmes de Marinara Engine](../TROUBLESHOOTING.md).
+
+<a id="related-features"></a>
+
+## Guides associés
+
+- [Selfies](selfies.md) : les personnages envoient des photos d'eux-mêmes générées.
+- [Audio et appels vidéo en Conversation](calls.md)
+- [Jeux de table](table-games.md) : lance une partie avec `/uno`, `/chess`, `/poker`, `/8ball`, `/tictactoe` ou `/rps`.
+- [Emplois du temps des personnages et messages autonomes](schedules.md)
+- [Profils du mode Conversation](profiles.md)
+- [Emojis, stickers et GIF personnalisés](emoji-stickers-gifs.md)
+- [Scènes : créer une branche Roleplay](../roleplay/scenes.md) : lancer une courte scène Roleplay depuis un chat.
+- [Chats connectés](../chats/connected-chats.md)

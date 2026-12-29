@@ -6,7 +6,7 @@ Os vídeos de cena funcionam nos chats de Roleplay e de Game Mode. Já os chats 
 
 O Game Mode e **Animate illustration** (animar a ilustração) sempre partem de uma imagem, então gere ou faça upload de uma antes. Em Roleplay, `/video` e o botão **Video** da galeria seguem a configuração **First frame** (primeiro quadro) do Illustrator. Sem um First frame escolhido, eles não precisam de imagem.
 
-Os vídeos de cena usam um tipo de conexão à parte, **Video Generation** (geração de vídeo), e não a geração de imagens comum. Os clipes prontos são salvos com o chat e aparecem na galeria, onde você pode fixar, baixar ou assistir a cada um.
+Os vídeos de cena usam um tipo de conexão à parte, **Video generation** (geração de vídeo), e não a geração de imagens comum. Os clipes prontos são salvos com o chat e aparecem na galeria, onde você pode fixar, baixar ou assistir a cada um.
 
 ## Configure um serviço de vídeo
 
@@ -31,17 +31,17 @@ Cada serviço preenche um endereço padrão e, quando faz sentido, um modelo pad
 
 O **Google AI Studio** abrange duas famílias. **Gemini Omni** usa `gemini-omni-flash-preview`. **Google Veo** usa `veo-3.1-generate-preview`. O modelo que você escolhe decide qual delas roda.
 
-No **ComfyUI**, use `http://127.0.0.1:8188` e cole um fluxo de trabalho de vídeo em formato de API em **ComfyUI workflow (required)** (fluxo de trabalho do ComfyUI, obrigatório). Ele é obrigatório. Veja [Configuração de workflows do ComfyUI](comfyui.md#comfyui-video-workflows) para conhecer os marcadores e os nós de saída.
+No **ComfyUI**, use `http://127.0.0.1:8188` e cole um fluxo de trabalho de vídeo em formato de API em **ComfyUI workflow (required)** (fluxo de trabalho do ComfyUI, obrigatório). Veja [Configuração de workflows do ComfyUI](comfyui.md#comfyui-video-workflows) para conhecer os marcadores e os nós de saída.
 
-No **SwarmUI**, Marinara preenche `http://127.0.0.1:7801`. Cole um fluxo de trabalho de vídeo em formato de API em **ComfyUI workflow (required)**. Ele é obrigatório. O SwarmUI não consegue usar os marcadores `%reference_image_name%`, então use `%reference_image%`. Se o seu servidor exigir uma conta, cole um Swarm Auth Token em **API key** (chave de API).
+No **SwarmUI**, Marinara preenche `http://127.0.0.1:7801`. Cole um fluxo de trabalho de vídeo em formato de API em **ComfyUI workflow (required)**. O SwarmUI não consegue usar os marcadores `%reference_image_name%`, então use `%reference_image%`. Se o seu servidor exigir uma conta, cole um Swarm Auth Token em **API key** (chave de API).
 
 ### Defina como modelo de vídeo padrão
 
-Para usar um modelo de vídeo quando um chat não tem um próprio, defina a tarefa **Vídeo** na página **Tarefas** (**Tarefas ›** abaixo de **Modelo principal** na página **Conexões**). As Configurações do chat o mostram como **Conexão de vídeo padrão**. Sem um modelo no chat e sem um padrão, as ações de vídeo avisam que você precisa escolher um.
+Para usar um modelo de vídeo quando um chat não tem o próprio, defina a tarefa **Vídeo** na aba **Tarefas** (**Tarefas ›** abaixo de **Modelo principal** na página **Conexões**). As Configurações do chat o mostram como **Conexão de vídeo padrão**. Sem um modelo no chat e sem um padrão, as ações de vídeo avisam que você precisa escolher um.
 
 ### Video prompting instructions
 
-Cada modelo de vídeo tem uma caixa **Video prompting instructions** (instruções de prompt de vídeo). Diga ali à IA que escreve os seus prompts de vídeo o que o seu modelo de vídeo espera, como movimentos de câmera, tamanho do prompt ou som. Ela orienta as animações da galeria no Roleplay, as mensagens de vídeo do Conversation e o **Image-aware shot planning** (planejamento de tomadas com base na imagem) do Storyboard. Se a IA copiar uma frase inteira dela para o prompt, Marinara remove essa frase. Os vídeos de cena do Game Mode, os clipes das chamadas e as expressões animadas escrevem os prompts deles separadamente e a ignoram.
+Cada modelo de vídeo tem uma caixa **Video prompting instructions** (instruções de prompt de vídeo). Use essa caixa para dizer à IA que escreve os seus prompts de vídeo o que o seu modelo de vídeo espera, como movimentos de câmera, tamanho do prompt ou som. Essas instruções orientam as animações da galeria no Roleplay, as mensagens de vídeo do Conversation e o **Image-aware shot planning** (planejamento de tomadas com base na imagem) do Storyboard. Se a IA copiar uma frase inteira dessas instruções para o prompt, Marinara remove essa frase. Os vídeos de cena do Game Mode, os clipes das chamadas e as expressões animadas escrevem os prompts deles separadamente e ignoram essas instruções.
 
 ### Padrões de vídeo por modelo
 
@@ -59,6 +59,8 @@ Duração padrão, faixa de duração, proporção e resolução de cada serviç
 
 O Gemini Omni não tem campo de resolução, e a duração dele vai no texto do prompt. O Google Veo força 8 segundos sempre que anima uma imagem de referência, porque precisa de 8 segundos para misturar o primeiro e o último quadro.
 
+<a id="seedance-reference-frames"></a>
+
 ### Quadros de referência do Seedance
 
 O Seedance precisa buscar a sua imagem de referência por um link público na web. Um servidor local do Marinara não tem um, então as instalações locais simples exigem um passo a mais.
@@ -71,14 +73,14 @@ Se o seu servidor Marinara já tiver um endereço público, você pode definir u
 
 ## Gere um vídeo pela galeria
 
-Os chats de Roleplay e de Game Mode podem criar vídeos de cena pela galeria. Abra **Configurações do chat** e expanda **Gallery** (galeria). A galeria tem uma aba **Images** e uma aba **Videos**, cada uma com um contador.
+Os chats de Roleplay e de Game Mode podem criar vídeos de cena pela galeria. Abra **Configurações do chat** e expanda **Gallery** (galeria). A galeria tem uma aba **Images** e uma aba **Videos**, cada uma com um contador. Esta é a galeria do chat, não a galeria de um card de personagem (veja [Galerias de personagens e personas](../characters/galleries.md)).
 
 ### No Roleplay
 
 **Video**, na linha de ações no topo da galeria, cria um clipe da resposta mais recente, como `/video`. Acrescente uma descrição depois de `/video` para dizer o que o clipe deve mostrar.
 
 - **First frame**: segue a configuração **First frame** do Illustrator. Pode ser uma nova imagem do Illustrator da resposta mais recente (desenhada primeiro e depois animada), o avatar ou sprite do personagem, ou nenhuma imagem. Sem nenhuma escolhida, o clipe é criado só a partir da história.
-- **Avatar**: o clipe parte de quem a sua descrição mencionar primeiro, incluindo a sua persona. Basta uma parte do nome que ninguém mais compartilhe, com inicial maiúscula ("Lena" para "Dr. Lena Kowalski"). Sem ninguém mencionado, ele parte do personagem do chat.
+- **Avatar**: o clipe parte de quem a sua descrição mencionar primeiro, incluindo a sua persona. Você pode usar uma parte do nome que ninguém mais compartilhe, escrita com inicial maiúscula ("Lena" para "Dr. Lena Kowalski"). Se a descrição não mencionar ninguém, o clipe parte do personagem do chat.
 - **Revisão**: com **Revisar prompts antes de enviar** ativado, você pode revisar e editar o prompt do clipe antes.
 - **Contexto**: a IA lê a mesma quantidade de mensagens recentes que o Illustrator lê para uma imagem (o **Histórico do chat** do Illustrator, em **Agent Budget**, na tela de configuração dele).
 - **Sem imagem**: quando o clipe parte de nenhuma imagem ou de um avatar, a IA descreve a própria cena. As instruções dela são o **Roleplay Clip Director**, em **Configurações → Mídia → Substituições de prompt**.
@@ -101,11 +103,11 @@ Se não houver imagem, Marinara diz "Add or generate a gallery image before gene
 2. Passe o mouse sobre a imagem.
 3. Clique em **Animate illustration** (o ícone de filme).
 
-Com a revisão de prompt ativada, uma janela mostra o prompt exato compilado, a duração, a proporção e a resolução daquela imagem. A sua edição vale só para aquele clipe. Em Roleplay, a IA que planeja o movimento lê a mesma quantidade de mensagens recentes que o Illustrator, terminando na resposta à qual a imagem pertence. As instruções reaproveitáveis dela são o **Roleplay Gallery Animation Director**, em **Configurações → Mídia → Substituições de prompt**.
+Com a revisão de prompt ativada, uma janela mostra o prompt exato compilado, a duração, a proporção e a resolução daquela imagem. A sua edição vale só para aquele clipe. Em Roleplay, a IA que planeja o movimento lê a mesma quantidade de mensagens recentes que o Illustrator, terminando na resposta à qual a imagem pertence. As instruções reaproveitáveis dela são o **Roleplay gallery animation director**, em **Configurações → Mídia → Substituições de prompt**.
 
 Cada clipe em **Videos** toca ali mesmo, com a duração e o nome do modelo. Use **Pin video to chat** ou **Download scene video** (baixar o vídeo de cena). Sem clipes, a aba mostra **No videos yet** (ainda não há vídeos).
 
-## Como escolher um serviço
+## Como escolher o serviço
 
 Os oito serviços criam clipes curtos a partir da sua imagem.
 
@@ -125,10 +127,10 @@ Os trabalhos de vídeo demoram. O serviço inicia o trabalho, e Marinara aguarda
 
 Os modelos do Atlas Cloud não aceitam todos as mesmas configurações. Antes de cada requisição, Marinara lê o esquema de entrada publicado do modelo em `static.atlascloud.ai` e adapta os seus padrões a ele.
 
-- A imagem de origem vai no campo de imagem que aquele modelo usa.
-- A duração do clipe muda para a duração mais próxima que o modelo oferece. Um modelo limitado a 5 ou 10 segundos transforma um padrão de 8 segundos em 10.
-- A resolução muda para o nível mais próximo que o modelo oferece. Os modelos que recebem um tamanho em pixels recebem o `width*height` mais próximo da sua proporção e resolução.
-- Uma configuração que o modelo não tem fica de fora, então vale o padrão do próprio modelo.
+- Marinara coloca a imagem de origem no campo de imagem que o modelo usa.
+- Marinara muda a duração do clipe para a duração mais próxima que o modelo oferece. Para um modelo limitado a 5 ou 10 segundos, um padrão de 8 segundos vira 10.
+- Marinara muda a resolução para o nível mais próximo que o modelo oferece. Os modelos que recebem um tamanho em pixels recebem o `width*height` mais próximo da sua proporção e resolução.
+- Marinara deixa de fora uma configuração à qual o modelo não tem suporte, então vale o padrão do próprio modelo.
 
 O log do servidor lista cada valor alterado em uma linha que começa com `[video-gen/atlas-cloud] fitted request`. Se não for possível ler o esquema, Marinara envia a mesma requisição geral de antes.
 
@@ -159,9 +161,9 @@ O Game Mode tem um segundo lugar para criar um vídeo de cena, o **Game Assets**
 Cada chat escolhe o próprio modelo de vídeo em **Configurações do chat → Agentes → Vídeos de cena**.
 
 - O **Roleplay** mostra um cartão **Vídeos de cena** ("Generate manual MP4 scene videos from gallery images"). Ele tem um controle só, a lista de modelos de vídeo.
-- O **Game Mode** mostra um cartão **Vídeos de cena** ("Generate MP4 scene videos from game illustrations") com mais controles. A lista de modelos de vídeo escolhe o modelo. **Prompt de vídeo do Game** é o modelo de prompt que decide como a imagem se anima. O padrão embutido é **Cinematic Scene Video**. **Edit Video Prompt Presets** (editar os presets de prompt de vídeo) adiciona e edita as suas próprias cópias para este chat.
+- O **Game Mode** mostra um cartão **Vídeos de cena** ("Generate MP4 scene videos from game illustrations") com mais controles. A lista de modelos de vídeo escolhe o modelo. **Prompt de vídeo do Game** é o modelo de prompt que decide como a imagem se anima. O padrão embutido é **Cinematic Scene Video**. Use **Edit Video Prompt Presets** (editar os presets de prompt de vídeo) para adicionar e editar as suas próprias cópias para este chat.
 
-**Prompt de vídeo do Game** controla os vídeos manuais da galeria e do Game Assets no Game Mode. As animações da galeria no Roleplay usam o **Roleplay Gallery Animation Director**. O agente Storyboard tem o próprio **Prompt de vídeo do storyboard** padrão. Cada chat pode substituí-lo em **Configurações do chat → Agents → Storyboards**. Redefinir volta ao padrão do agente Storyboard.
+**Prompt de vídeo do Game** controla os vídeos manuais da galeria e do Game Assets no Game Mode. As animações da galeria no Roleplay usam o **Roleplay gallery animation director**. O agente Storyboard tem o próprio **Prompt de vídeo do storyboard** padrão. Cada chat pode substituí-lo em **Configurações do chat → Agents → Storyboards**. Redefinir volta ao padrão do agente Storyboard.
 
 Ao criar um chat de Game Mode, o assistente de configuração tem um seletor de modelo de vídeo na etapa **Features** (recursos), depois que você ativa a geração visual.
 
@@ -170,8 +172,8 @@ Ao criar um chat de Game Mode, o assistente de configuração tem um seletor de 
 Alguns padrões de vídeo valem para o aplicativo inteiro. Abra **Configurações → Mídia** e encontre **Geração de vídeos** ("Set default clip lengths and edit reusable video prompts for Game, Gallery, and Calls").
 
 - **Scene video fallback length** (duração de reserva do vídeo de cena): usada só quando o modelo de vídeo selecionado não tem duração própria. O padrão é 10 segundos. A faixa vai de 1 a 60.
-- **Substituições de prompt de geração de vídeos**: edita os modelos reaproveitáveis de prompt de vídeo. **Roleplay Gallery Animation Director** define as instruções enviadas ao Modelo de prompt antes de um clipe da galeria no Roleplay. A variável `${durationSeconds}` dele vira a duração do clipe.
-- **Videos per reply** (vídeos por resposta): quantas mensagens de vídeo os personagens de Conversation podem enviar em uma resposta e quantos clipes o Illustrator acrescenta a uma resposta de Roleplay. O padrão é 3. A faixa vai de 1 a 10. Cada personagem de Conversation envia no máximo um. A opção existe para chats em grupo e para quando você pede vários vídeos de uma vez. Aumente para deixar mais personagens enviarem um clipe. Diminua para economizar requisições. Os clipes acima do limite são ignorados. `/video` e o botão **Video** da galeria não entram nessa contagem.
+- **Substituições de prompt de geração de vídeos**: edita os modelos reaproveitáveis de prompt de vídeo. **Roleplay gallery animation director** define as instruções enviadas ao Modelo de prompt antes de um clipe da galeria no Roleplay. A variável `${durationSeconds}` dele vira a duração do clipe.
+- **Max videos per reply** (vídeos por resposta): quantas mensagens de vídeo os personagens de Conversation podem enviar em uma resposta e quantos clipes o Illustrator acrescenta a uma resposta de Roleplay. O padrão é 3. A faixa vai de 1 a 10. Cada personagem de Conversation envia no máximo um. Esse limite importa em chats em grupo e quando você pede vários vídeos de uma vez. Aumente para deixar mais personagens enviarem um clipe. Diminua para economizar requisições. Os clipes acima do limite são ignorados. `/video` e o botão **Video** da galeria não entram nessa contagem.
 - **Animated expression length** pertence aos sprites animados de retrato. Veja [Expressões animadas](animated-expressions.md).
 
 ## Storyboards
@@ -204,6 +206,6 @@ Confira se a conexão tem uma chave de API válida e acesso a vídeo. Abra a con
 
 - [Expressões animadas](animated-expressions.md)
 - [Guia do agente Storyboard](../game/storyboard.md)
-- [Storyboards com LTX 2.3 no Game Mode](../game/ltx-2-3-storyboards.md)
+- [Storyboards com LTX 2.3 no Game Mode](ltx-2-3-storyboards.md)
 - [Provedores de IA compatíveis](../connections/providers-reference.md)
 - [Referência de configuração do servidor](../CONFIGURATION.md)

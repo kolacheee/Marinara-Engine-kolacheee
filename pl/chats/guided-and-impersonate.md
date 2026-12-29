@@ -1,6 +1,6 @@
 # Sterowane generowanie i Impersonate
 
-Dwa sposoby na kierowanie czatem. Sterowane generowanie nadaje kolejnej odpowiedzi kierunek bez publikowania widocznej wiadomości. Funkcja Impersonate każe modelowi napisać twoją własną odpowiedź. Menu Quick replies (szybkie odpowiedzi) stawia obie akcje obok przycisku **Send** (wysłanie).
+Możesz kierować czatem na dwa sposoby. Sterowane generowanie nadaje kolejnej odpowiedzi kierunek bez publikowania widocznej wiadomości. Funkcja Impersonate każe modelowi napisać twoją własną odpowiedź. Menu Quick replies (szybkie odpowiedzi) stawia obie akcje obok przycisku **Send** (wysłanie).
 
 ## Sterowanie odpowiedzią komendą /guided
 
@@ -23,7 +23,7 @@ Zamiast `/guided` możesz wpisać `/narrator`, `/narrate` albo `/nar`. Na czacie
 
 ## Sterowanie ponownym generowaniem
 
-Ten sposób wykorzystuje tekst z pola wiadomości jako jednorazową wskazówkę dla ponownego generowania.
+Podczas ponownego generowania Marinara może użyć tekstu z pola wiadomości jako wskazówki dla nowej odpowiedzi.
 
 1. Otwórz **Ustawienia → Czatowanie → Edycja i swipe'y** i włącz **Guide swipes/regens with chat input** (sterowanie swipe'ami i ponownym generowaniem tekstem z pola wiadomości). Domyślnie jest wyłączone.
 2. Na czacie wpisz wskazówkę w polu wiadomości, ale jej nie wysyłaj.
@@ -35,6 +35,8 @@ Jeśli to nie zadziałało: przycisk musi nosić nazwę **Regenerate (guided)**.
 
 Wiadomość zapamiętuje wskazówkę. Późniejsze **Wygeneruj ponownie** przy pustym polu używa jej ponownie, więc każdy nowy swipe trzyma się tej samej wskazówki. Aby wrócić do swipe'ów bez wskazówki, usuń ją zgodnie z opisem w sekcji [Usuwanie zapisanych wskazówek](#remove-stored-guidance). Opróżnienie pola wiadomości jej nie usuwa.
 
+<a id="read-stored-guidance"></a>
+
 ## Odczytywanie wskazówek Stored guidance
 
 Marinara zapisuje wskazówkę, która pokierowała odpowiedzią.
@@ -44,12 +46,16 @@ Marinara zapisuje wskazówkę, która pokierowała odpowiedzią.
 
 Okno podaje, skąd pochodzi wskazówka: **/guided**, **Guided regenerate** (sterowane ponowne generowanie) albo **Game start** (konfiguracja trybu Game Mode). Przy wskazówkach z `/guided` i ze sterowanego ponownego generowania przycisk **Copy /guided** kopiuje gotową do użycia komendę `/guided`, którą możesz wkleić na innym czacie.
 
+<a id="remove-stored-guidance"></a>
+
 ## Usuwanie zapisanych wskazówek
 
-1. Kliknij ikonę **Zapisane wskazówki** (zwój) przy wiadomości AI.
+1. Kliknij ikonę **Stored guidance** (zapisana wskazówka, zwój) na wiadomości AI.
 2. Kliknij **Usuń wskazówki**.
 
 Okno się zamyka. Przy odpowiedzi wygenerowanej ponownie ze wskazówką lub przez `/guided` znika też ikona zwoju. Oglądana odpowiedź zachowuje swój tekst. Następne **Wygeneruj ponownie** tworzy nowy swipe bez wskazówki. Pozostałe swipe'y wiadomości zachowują własne wskazówki. Wskazówki **Początek gry** nie można usunąć, bo pochodzi z konfiguracji trybu Game Mode.
+
+<a id="write-your-reply-with-impersonate"></a>
 
 ## Pisanie odpowiedzi funkcją Impersonate
 
@@ -70,6 +76,8 @@ Krótki odpowiednik to `/imp`. **Regenerate** działa na wiadomości napisanej p
 
 Opublikowana wiadomość liczy się jako twoja tura, więc agenci i trackery działają jak przy samodzielnie wpisanej wiadomości, chyba że **Pomiń agentów dla tej odpowiedzi** jest włączone. Wybranie opcji CYOA z włączonym **Używaj wyborów fabularnych jako kierunku** od razu zamawia też odpowiedź postaci. Aby wcześniej przeczytać i poprawić wiadomość, zleć Impersonate napisanie szkicu.
 
+<a id="write-a-draft-first"></a>
+
 ### Najpierw napisz szkic
 
 Szkic trafia do pola wiadomości zamiast do czatu. Nie jest zapisywany, a do chwili wysłania nic się nie uruchamia: ani odpowiedź postaci, ani agenci, ani trackery, ani zmiany stanu świata.
@@ -80,12 +88,12 @@ Szkic trafia do pola wiadomości zamiast do czatu. Nie jest zapisywany, a do chw
 
 Szkic pojawia się stopniowo w polu wiadomości. Podczas pisania nad polem widnieje **Pisanie następnej wiadomości…**. Kliknij tam **Zatrzymaj** lub przycisk zatrzymania w polu, aby zachować dotychczasowy tekst. Po zakończeniu popraw go i kliknij **Wyślij**. Do chwili wysłania wiersz nad polem oferuje:
 
-| Przycisk | Działanie |
+| Przycisk | Do czego służy |
 | --- | --- |
 | **Ponów** | Pisze szkic ponownie według tej samej wskazówki i zastępuje tekst w polu. |
 | **Cofnij** | Odrzuca szkic i przywraca poprzednią zawartość pola. |
 
-Pisanie trwa również po przejściu do innego czatu lub innej karty. Po powrocie szkic jest w polu wiadomości tego czatu. Każdy czat ma własny szkic.
+Marinara nadal pisze szkic po przejściu do innego czatu lub innej karty. Po powrocie szkic jest w polu wiadomości tego czatu. Każdy czat ma własny szkic.
 
 Aby wybrać jednorazowo, bez zmiany ustawienia:
 
@@ -97,6 +105,8 @@ Aby wybrać jednorazowo, bez zmiany ustawienia:
 Menu **Szybkie odpowiedzi** obok **Wyślij** też zawiera obie opcje: **Impersonate** stosuje ustawienie, a druga akcja robi odwrotnie. Obie działają przy pustym polu, tak jak `/impersonate`: wtedy model wybiera, co powiesz. Tekst w polu służy jako wskazówka.
 
 Gdy **Używaj wyborów fabularnych jako kierunku** jest włączone, a **Cel wyniku** ma wartość **Szkic wiadomości**, kliknięcie opcji CYOA tworzy szkic z tą opcją jako wskazówką. Opcje pozostają na ekranie do wysłania.
+
+<a id="the-impersonate-settings"></a>
 
 ### Ustawienia Impersonate
 
@@ -139,3 +149,22 @@ Szybkie odpowiedzi są domyślnie włączone wraz ze wszystkimi trzema akcjami, 
 | **Impersonate** | Generuje odpowiedź persony, używając wpisanego tekstu jako wskazówki. Stosuje **Cel wyniku**, a w Roleplay druga akcja obok robi odwrotnie (**Impersonate jako szkic** lub **Impersonate i wyślij**). Ukryta w czatach Conversation. |
 
 Gdy włączona jest jedna akcja, jej przycisk stoi obok **Send**. Gdy jest ich więcej, zwijają się do przycisku z trzema kropkami (**Quick replies**), który otwiera menu.
+
+### Własne szybkie odpowiedzi
+
+Własna szybka odpowiedź to twój przycisk wysyłający ustalony tekst: wiadomość, makro takie jak `{{random}}` albo komendę slash, na przykład `/continue`.
+
+1. Otwórz **Ustawienia → Ogólne → Input & Editing** (wprowadzanie i edycja) i włącz **Szybkie odpowiedzi**.
+2. W sekcji **Custom quick replies** (własne szybkie odpowiedzi) kliknij **Dodaj**.
+3. Wpisz nazwę przycisku w polu **Button label** (etykieta przycisku).
+4. Wpisz wysyłaną treść w polu poniżej (**Message, macro, or /slash command to send**, czyli wiadomość, makro lub komenda slash do wysłania).
+5. Opcjonalnie: kliknij przycisk ikony (**Wybierz ikonę szybkiej odpowiedzi**) i wybierz emoji.
+
+Przycisk pojawia się w menu szybkich odpowiedzi obok **Wyślij** w czatach Conversation i Roleplay. Kliknięcie wstawia jego tekst w miejsce wpisanego tekstu w polu wiadomości i go wysyła. Pozycja z pustym polem tekstowym nie pojawia się w menu. Bez etykiety przycisk używa początku swojego tekstu. Żeby go usunąć, kliknij **Remove quick reply** (usunięcie szybkiej odpowiedzi, przycisk kosza).
+
+## Powiązane przewodniki
+
+- [Komendy slash](slash-commands.md): wszystkie komendy, w tym `/guided`, `/impersonate` i `/send`.
+- [Wysyłanie wiadomości i odpowiedzi strumieniowe](sending-and-streaming.md): pole wiadomości, menu plusa i sposób pojawiania się odpowiedzi.
+- [Akcje wiadomości](messages.md): ponowne generowanie, swipe'y i kontynuowanie.
+- [Persony](../characters/personas.md): persona, w której imieniu pisze Impersonate.

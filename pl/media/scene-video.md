@@ -6,7 +6,7 @@ Wideo sceny działa w czatach w trybie Roleplay i Game Mode. Czaty w trybie Conv
 
 Tryb Game Mode i przycisk **Animate illustration** (animowanie ilustracji) zawsze zaczynają od obrazu, więc najpierw go wygeneruj lub wgraj. W trybie Roleplay komenda `/video` i przycisk **Video** (wideo) w galerii korzystają z ustawienia **First frame** (pierwsza klatka) agenta Illustrator. Bez wybranej pierwszej klatki nie potrzebują żadnego obrazu.
 
-Wideo sceny korzysta z osobnego rodzaju połączenia, **Video Generation** (generowanie wideo), a nie ze zwykłego generowania obrazów. Gotowe klipy zapisują się razem z czatem i pokazują się w galerii, gdzie można je przypiąć, pobrać lub obejrzeć.
+Wideo sceny korzysta z osobnego rodzaju połączenia, **Video generation** (generowanie wideo), a nie ze zwykłego generowania obrazów. Gotowe klipy zapisują się razem z czatem i pokazują się w galerii, gdzie można je przypiąć, pobrać lub obejrzeć.
 
 ## Konfiguracja usługi wideo
 
@@ -31,13 +31,13 @@ Każda usługa wpisuje domyślny adres, a tam, gdzie ma to zastosowanie, także 
 
 **Google AI Studio** obejmuje dwie rodziny modeli. **Gemini Omni** korzysta z `gemini-omni-flash-preview`. **Google Veo** korzysta z `veo-3.1-generate-preview`. To, która rodzina zadziała, zależy od wybranego modelu.
 
-Przy **ComfyUI** użyj adresu `http://127.0.0.1:8188` i wklej workflow wideo w formacie API do pola **ComfyUI workflow (required)** (workflow ComfyUI, wymagany). Workflow jest wymagany. Opis symboli zastępczych i węzłów wyjściowych znajdziesz w przewodniku [Konfiguracja workflow w ComfyUI](comfyui.md#comfyui-video-workflows).
+Przy **ComfyUI** użyj adresu `http://127.0.0.1:8188` i wklej workflow wideo w formacie API do pola **ComfyUI workflow (required)** (workflow ComfyUI, wymagany). Opis symboli zastępczych i węzłów wyjściowych znajdziesz w przewodniku [Konfiguracja workflow w ComfyUI](comfyui.md#comfyui-video-workflows).
 
-Przy **SwarmUI** Marinara wpisuje adres `http://127.0.0.1:7801`. Wklej workflow wideo w formacie API do pola **ComfyUI workflow (required)**. Workflow jest wymagany. SwarmUI nie obsługuje symboli zastępczych `%reference_image_name%`, więc użyj `%reference_image%`. Jeśli twój serwer wymaga konta, wklej Swarm Auth Token do pola **API key** (klucz API).
+Przy **SwarmUI** Marinara wpisuje adres `http://127.0.0.1:7801`. Wklej workflow wideo w formacie API do pola **ComfyUI workflow (required)**. SwarmUI nie obsługuje symboli zastępczych `%reference_image_name%`, więc użyj `%reference_image%`. Jeśli twój serwer wymaga konta, wklej Swarm Auth Token do pola **API key** (klucz API).
 
 ### Ustawienie domyślnego modelu wideo
 
-Żeby używać modelu wideo, gdy czat nie ma własnego, ustaw zadanie **Wideo** na stronie **Zadania** (**Zadania ›** pod **Model Main** na stronie **Połączenia**). W **Ustawienia czatu** widnieje ono jako **Default video provider** (domyślny dostawca wideo). Gdy nie ma ani modelu w czacie, ani domyślnego, akcje wideo pokazują ostrzeżenie z prośbą o wybór.
+Żeby używać modelu wideo, gdy czat nie ma własnego, ustaw zadanie **Wideo** w zakładce **Zadania** (**Zadania ›** pod **Model Main** na stronie **Połączenia**). W **Ustawienia czatu** widnieje ono jako **Default video provider** (domyślny dostawca wideo). Gdy nie ma ani modelu w czacie, ani domyślnego, akcje wideo pokazują ostrzeżenie z prośbą o wybór.
 
 ### Instrukcje do promptów wideo
 
@@ -45,7 +45,7 @@ Każdy model wideo ma pole **Video prompting instructions** (instrukcje do promp
 
 ### Ustawienia domyślne wideo dla modelu
 
-Model wideo ma panel **Video defaults** (domyślne ustawienia wideo) z domyślną długością klipu, proporcjami obrazu i rozdzielczością. Mają one pierwszeństwo przed zapasową długością obowiązującą w całej aplikacji.
+Model wideo ma panel **Video defaults** (domyślne ustawienia wideo) z domyślną długością klipu, proporcjami obrazu i rozdzielczością. Te ustawienia mają pierwszeństwo przed zastępczą długością obowiązującą w całej aplikacji.
 
 Domyślna długość, zakres, proporcje obrazu i rozdzielczość dla każdej usługi:
 
@@ -59,6 +59,8 @@ Domyślna długość, zakres, proporcje obrazu i rozdzielczość dla każdej us�
 
 Gemini Omni nie ma pola rozdzielczości, a długość trafia do treści promptu. Google Veo wymusza 8 sekund zawsze, gdy animuje obraz referencyjny, bo tyle czasu potrzebuje na połączenie pierwszej i ostatniej klatki.
 
+<a id="seedance-reference-frames"></a>
+
 ### Klatki referencyjne w Seedance
 
 Seedance musi pobrać obraz referencyjny przez publiczny link. Lokalny serwer Marinara Engine go nie ma, więc zwykła instalacja lokalna wymaga jednego dodatkowego kroku.
@@ -71,7 +73,7 @@ Jeśli serwer Marinara Engine ma już publiczny adres, zamiast tego możesz usta
 
 ## Tworzenie wideo w galerii
 
-Czaty w trybie Roleplay i Game Mode mogą tworzyć wideo sceny z poziomu galerii. Otwórz **Ustawienia czatu** i rozwiń sekcję **Gallery** (galeria). Galeria ma zakładkę **Images** (obrazy) i zakładkę **Videos** (filmy), każdą z licznikiem.
+Czaty w trybie Roleplay i Game Mode mogą tworzyć wideo sceny z poziomu galerii. Otwórz **Ustawienia czatu** i rozwiń sekcję **Gallery** (galeria). Galeria ma zakładkę **Images** (obrazy) i zakładkę **Videos** (filmy), każdą z licznikiem. To galeria czatu, a nie galeria na karcie postaci (zobacz [Galerie postaci i person](../characters/galleries.md)).
 
 ### W trybie Roleplay
 
@@ -101,7 +103,7 @@ Jeśli nie ma żadnego obrazu, Marinara pokazuje komunikat "Add or generate a ga
 2. Najedź kursorem na obraz.
 3. Kliknij **Animate illustration** (ikona kliszy filmowej).
 
-Przy włączonym przeglądaniu promptu okno pokazuje dokładny skompilowany prompt, czas trwania, proporcje obrazu i rozdzielczość dla tego obrazu. Twoja poprawka dotyczy tylko tego jednego klipu. W trybie Roleplay AI planujące ruch czyta tyle ostatnich wiadomości, ile agent Illustrator, kończąc na odpowiedzi, do której należy obraz. Jego instrukcje wielokrotnego użytku to **Roleplay Gallery Animation Director** w **Ustawienia → Media → Nadpisania promptów**.
+Przy włączonym przeglądaniu promptu okno pokazuje dokładny skompilowany prompt, czas trwania, proporcje obrazu i rozdzielczość dla tego obrazu. Twoja poprawka dotyczy tylko tego jednego klipu. W trybie Roleplay AI planujące ruch czyta tyle ostatnich wiadomości, ile agent Illustrator, kończąc na odpowiedzi, do której należy obraz. Jego instrukcje wielokrotnego użytku to **Roleplay gallery animation director** w **Ustawienia → Media → Nadpisania promptów**.
 
 Każdy klip w zakładce **Videos** odtwarza się na miejscu i pokazuje swoją długość oraz nazwę modelu. Użyj przycisku **Pin video to chat** albo **Download scene video**. Dopóki nie ma żadnych klipów, zakładka pokazuje napis **No videos yet**.
 
@@ -125,10 +127,10 @@ Zadania wideo trwają długo. Usługa uruchamia zadanie, a Marinara czeka i spra
 
 Modele Atlas Cloud nie przyjmują jednakowych ustawień. Przed każdym żądaniem Marinara odczytuje opublikowany schemat wejściowy modelu z `static.atlascloud.ai` i dopasowuje do niego twoje ustawienia domyślne.
 
-- Obraz źródłowy trafia do pola obrazu używanego przez dany model.
-- Długość klipu zmienia się na najbliższą długość oferowaną przez model. Model ograniczony do 5 lub 10 sekund zamienia domyślne 8 sekund na 10.
-- Rozdzielczość zmienia się na najbliższy poziom oferowany przez model. Modele przyjmujące rozmiar w pikselach otrzymują najbliższe `width*height` dla twoich proporcji i rozdzielczości.
-- Ustawienie, którego model nie ma, jest pomijane, więc obowiązuje wartość domyślna modelu.
+- Marinara umieszcza obraz źródłowy w polu obrazu używanym przez dany model.
+- Marinara zmienia długość klipu na najbliższą długość oferowaną przez model. Dla modelu ograniczonego do 5 lub 10 sekund domyślne 8 sekund zmienia się na 10.
+- Marinara zmienia rozdzielczość na najbliższy poziom oferowany przez model. Modele przyjmujące rozmiar w pikselach otrzymują najbliższe `width*height` dla twoich proporcji i rozdzielczości.
+- Marinara pomija ustawienie, którego model nie obsługuje, więc obowiązuje wartość domyślna modelu.
 
 Log serwera wymienia wszystkie zmienione wartości w wierszu zaczynającym się od `[video-gen/atlas-cloud] fitted request`. Jeśli nie da się odczytać schematu, Marinara wysyła takie samo ogólne żądanie jak wcześniej.
 
@@ -159,9 +161,9 @@ Przycisk **Generate video** pozostaje nieaktywny, dopóki gra nie ma zarówno mo
 Każdy czat wybiera własny model wideo w **Ustawienia czatu → Agenci → Wideo scen**.
 
 - Tryb **Roleplay** pokazuje kafelek **Wideo scen** ("Generate manual MP4 scene videos from gallery images"). Ma on jedną kontrolkę, listę modeli wideo.
-- Tryb **Game Mode** pokazuje kafelek **Wideo scen** ("Generate MP4 scene videos from game illustrations") z większą liczbą kontrolek. Lista modeli wideo wybiera model. **Prompt wideo gry** to szablon decydujący o tym, jak animuje się obraz. Wbudowany szablon domyślny to **Cinematic Scene Video**. **Edit Video Prompt Presets** dodaje i edytuje twoje własne kopie dla tego czatu.
+- Tryb **Game Mode** pokazuje kafelek **Wideo scen** ("Generate MP4 scene videos from game illustrations") z większą liczbą kontrolek. Lista modeli wideo wybiera model. **Prompt wideo gry** to szablon decydujący o tym, jak animuje się obraz. Wbudowany szablon domyślny to **Cinematic Scene Video**. Użyj **Edit Video Prompt Presets**, żeby dodawać i edytować własne kopie dla tego czatu.
 
-Szablon **Prompt wideo gry** steruje ręcznymi filmami z galerii i z **Game Assets** w trybie Game Mode. Animacje z galerii w trybie Roleplay korzystają zamiast tego z ustawienia **Roleplay Gallery Animation Director**. Agent Storyboard ma własny domyślny szablon **Prompt filmu Storyboard**. Każdy czat może go nadpisać w **Ustawienia czatu → Agents → Storyboards**. Zresetowanie przywraca wartość domyślną agenta Storyboard.
+Szablon **Prompt wideo gry** steruje ręcznymi filmami z galerii i z **Game Assets** w trybie Game Mode. Animacje z galerii w trybie Roleplay korzystają zamiast tego z ustawienia **Roleplay gallery animation director**. Agent Storyboard ma własny domyślny szablon **Prompt filmu Storyboard**. Każdy czat może go nadpisać w **Ustawienia czatu → Agents → Storyboards**. Zresetowanie przywraca wartość domyślną agenta Storyboard.
 
 Przy tworzeniu czatu w trybie Game Mode kreator konfiguracji ma wybór modelu wideo w kroku **Features**, po włączeniu generowania wizualnego.
 
@@ -170,8 +172,8 @@ Przy tworzeniu czatu w trybie Game Mode kreator konfiguracji ma wybór modelu wi
 Część ustawień domyślnych wideo obowiązuje w całej aplikacji. Otwórz **Ustawienia → Media** i znajdź sekcję **Generowanie wideo** ("Set default clip lengths and edit reusable video prompts for Game, Gallery, and Calls").
 
 - **Scene video fallback length** (zapasowa długość wideo sceny): używana tylko wtedy, gdy wybrany model wideo nie ma własnej długości. Wartość domyślna to 10 sekund. Zakres wynosi od 1 do 60.
-- **Nadpisania promptów generowania wideo**: edycja szablonów promptów wideo wielokrotnego użytku. **Roleplay Gallery Animation Director** ustala instrukcje wysyłane do modelu promptów przed powstaniem klipu z galerii w trybie Roleplay. Jego zmienna `${durationSeconds}` zostaje zastąpiona długością klipu.
-- **Videos per reply** (filmy na odpowiedź): ile wiadomości wideo postacie Conversation mogą wysłać w jednej odpowiedzi i ile klipów agent Illustrator dodaje do jednej odpowiedzi Roleplay. Wartość domyślna to 3. Zakres wynosi od 1 do 10. Każda postać Conversation wysyła najwyżej jeden klip. Ustawienie służy czatom grupowym i prośbom o kilka filmów naraz. Zwiększ wartość, żeby więcej postaci mogło wysłać klip. Zmniejsz ją, żeby oszczędzić żądania. Klipy ponad limit są pomijane. `/video` i przycisk **Video** w galerii nie wliczają się do limitu.
+- **Nadpisania promptów generowania wideo**: edycja szablonów promptów wideo wielokrotnego użytku. **Roleplay gallery animation director** ustala instrukcje wysyłane do modelu promptów przed powstaniem klipu z galerii w trybie Roleplay. Jego zmienna `${durationSeconds}` zostaje zastąpiona długością klipu.
+- **Filmy na odpowiedź**: ile wiadomości wideo postacie Conversation mogą wysłać w jednej odpowiedzi i ile klipów agent Illustrator dodaje do jednej odpowiedzi Roleplay. Wartość domyślna to 3. Zakres wynosi od 1 do 10. Każda postać Conversation wysyła najwyżej jeden klip. Ten limit ma znaczenie w czatach grupowych i gdy prosisz o kilka filmów naraz. Zwiększ wartość, żeby więcej postaci mogło wysłać klip. Zmniejsz ją, żeby oszczędzić żądania. Klipy ponad limit są pomijane. `/video` i przycisk **Video** w galerii nie wliczają się do limitu.
 - **Animated expression length** należy do animowanych sprite'ów portretowych. Zobacz [Animowane wyrazy twarzy](animated-expressions.md).
 
 ## Storyboardy
@@ -204,6 +206,6 @@ Sprawdź, czy połączenie ma poprawny klucz API i dostęp do wideo. Otwórz po�
 
 - [Animowane wyrazy twarzy](animated-expressions.md)
 - [Przewodnik po agencie Storyboard](../game/storyboard.md)
-- [Storyboardy LTX 2.3 w Game Mode](../game/ltx-2-3-storyboards.md)
+- [Storyboardy LTX 2.3 w Game Mode](ltx-2-3-storyboards.md)
 - [Obsługiwani dostawcy AI](../connections/providers-reference.md)
 - [Konfiguracja serwera](../CONFIGURATION.md)

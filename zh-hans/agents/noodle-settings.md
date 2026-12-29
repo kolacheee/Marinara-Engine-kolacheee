@@ -11,7 +11,7 @@
 3. 用标题下方的按钮选择一个页面。
 
 | 页面 | 分区 |
-|---|---|
+| --- | --- |
 | **General**(常规) | [Refresh](#refresh)、[Translation](#translation) |
 | **Timeline**(时间线) | [Activity](#activity)、[Image Generation](#image-generation) |
 | **Participants**(参与者) | [Invites](#invites)、**Ambient Profiles**(背景账号)（见 [Random users](#random-users)）、[Active Accounts](#active-accounts) |
@@ -19,11 +19,13 @@
 
 Noodle 的所有设置都是全局的，对每一个用户角色、每一个聊天都生效。改动即时保存。完整的默认值列表见[设置项与默认值](#settings-and-defaults)。
 
+<a id="refresh"></a>
+
 ## Refresh(刷新)
 
 刷新就是 AI 替受邀账号写出一批帖子、回复、转发和点赞。这一节设置 Noodle 用来写内容的模型，以及它自己多久刷新一次。
 
-- **Generation model**(生成模型)：Noodle 用来写帖子、回复、转发、点赞和资料文本的模型。初始未设置，占位文字是 **Choose connection**。不选一个的话，任何刷新都跑不起来。能看图的模型还会收到最多八张来自帖子和评论的近期相关图片。纯文本模型如果拒绝这些图片，会去掉图片重试。
+- **Generation model**(生成模型)：Noodle 用来写帖子、回复、转发、点赞和资料文本的模型。初始未设置，占位文字是 **Choose connection**。不选一个的话，任何刷新都跑不起来。能看图的模型还会收到最多八张来自帖子和评论的近期相关图片。纯文本模型如果拒绝这些图片，Noodle 会去掉图片重试。
 - **Refreshes/day**(每天刷新次数)：0 到 24，默认 **2**。每天自动刷新的次数。设为 0 就关闭自动刷新。它不限制手动刷新。
 
 ### Automatic schedule(自动日程)
@@ -32,11 +34,15 @@ Noodle 的所有设置都是全局的，对每一个用户角色、每一个聊�
 
 自动刷新在服务器里执行，所以 Noodle 页面可以关掉，但 Marinara 必须在运行。刷新失败时，日程里会显示错误并在稍后重试，连续失败后等待时间会更长。如果错过了好几个计划时刻，一次成功的补跑刷新就会把它们一起补上。
 
+<a id="translation"></a>
+
 ## Translation(翻译)
 
-**Translate posts automatically**(自动翻译帖子)（默认 **off**，需要 Noodle 1.5.0 或更高版本）会在每一条不由你的用户角色发出的帖子和评论下方显示译文，不用再逐条点击 **Translate**(翻译)。Noodle 沿用从某个聊天的 **Translation** 设置里保存下来的翻译默认设置（**Save translator defaults**(保存翻译默认设置)）。没有保存过默认设置时，它用 Google Translate 翻译成英语。见[消息翻译](../integrations/message-translation.md)。本来就是目标语言的文字不会再多出一份译文，你隐藏的译文会一直保持隐藏，关闭这个开关后，还在等待的翻译会停止。
+**Translate posts automatically**(自动翻译帖子)（默认 **off**）会在每一条不由你的用户角色发出的帖子和评论下方显示译文，不用再逐条点击 **Translate**(翻译)。Noodle 沿用从某个聊天的 **Translation** 设置里保存下来的翻译默认设置（**Save translator defaults**(保存翻译默认设置)）。没有保存过默认设置时，它用 Google Translate 翻译成英语。见[消息翻译](../integrations/message-translation.md)。本来就是目标语言的文字不会再多出一份译文，你隐藏的译文会一直保持隐藏，关闭这个开关后，还在等待的翻译会停止。
 
 不管是自动翻译的，还是点 **Translate** 翻译的，译文都保存在当前这个浏览器里。刷新、离开 Noodle 或者重新加载页面之后，译文会重新显示。换一台设备，或者换成清除了数据的浏览器，就会重新翻译。**Reset Noodle Timeline**(重置 Noodle 时间线) 也会清掉这些译文。
+
+<a id="invites"></a>
 
 ## Invites(邀请)
 
@@ -49,6 +55,8 @@ Noodle 的所有设置都是全局的，对每一个用户角色、每一个聊�
 
 按文件夹邀请是一次性的批量操作，不是实时同步。之后再往文件夹里添加的角色不会自动受邀。
 
+<a id="random-users"></a>
+
 ## Random users(随机用户)
 
 随机用户是 6 个内置的背景账号，不来自你的角色库：Thread Countess、Packet Soup、Orbit Notice、Glass Bulletin、Moth Hour 和 Brine Index。每个都有一小段简介。
@@ -56,6 +64,8 @@ Noodle 的所有设置都是全局的，对每一个用户角色、每一个聊�
 在 **Invites** 里 **Characters** 列表顶部的 **Random users** 那一行开启它们。默认 **off**，关闭时显示 **Ambient fake profiles**，开启时显示 **Enabled**。开启后，它们可以在刷新中发帖、点赞、转发、回复和关注。它们永远无法被关注。
 
 **Participants** 页面上的 **Ambient Profiles** 可以编辑这些身份，或者重新生成一组不同的身份。重新生成会保留帖子和关系，但会移除资料图片。
+
+<a id="active-accounts"></a>
 
 ## Active Accounts(活跃账号)
 
@@ -68,16 +78,20 @@ Noodle 的所有设置都是全局的，对每一个用户角色、每一个聊�
 
 Noodle 先选定活跃账号，然后才去准备首次的资料。只有还没有生成过资料的活跃角色才会收到资料请求。写时间线的请求也只拿到这次刷新选中的那些账号的角色卡。
 
+<a id="activity"></a>
+
 ## Activity(动态)
 
 每一项都限制单次刷新最多能产出多少内容。某一项设为 0，就不再产出这一类动态。
 
 | 项目 | 默认值 | 取值范围 |
-|---|---|---|
+| --- | --- | --- |
 | **Posts** | 8 | 0 到 100 |
 | **Replies** | 12 | 0 到 200 |
 | **Reposts** | 4 | 0 到 100 |
 | **Likes** | 18 | 0 到 500 |
+
+<a id="image-generation"></a>
 
 ## Image Generation(图像生成)
 
@@ -96,17 +110,21 @@ Noodle 先选定活跃账号，然后才去准备首次的资料。只有还没�
 
 如果没有成功：开启了图像生成却没有可用的图像模型，刷新会被拦下，提示“Choose an image generation connection for Noodle first.”生成失败的图像会重试一次。第二次仍然失败的话，刷新照常继续，发布一条干净的纯文字帖子。
 
-这些图像提示词的模板叫 **Noodle Post Image**，可以在 **设置 → 媒体 → 提示词覆盖** 里修改。你的图像指令会传进这个模板，结果再经过你的风格方案处理。见[图像与视频的提示词覆盖](../prompts/prompt-overrides.md)和[图像风格方案](../media/style-profiles.md)。Professor Mari 没有角色卡，所以她的图像帖子用的是她内置的头像和参考图。
+这些图片提示词的模板是 **Noodle Post Image**。在 **设置 → 媒体 → 提示词覆盖** 下编辑它。你的图像指令会传进这个模板，结果再经过你的风格方案处理。见[图像与视频的提示词覆盖](../media/prompt-overrides.md)和[图像风格方案](../media/style-profiles.md)。Professor Mari 没有角色卡，所以她的图像帖子用的是她内置的头像和参考图。
+
+<a id="image-understanding"></a>
 
 ## Image Understanding(图片理解)
 
 这一节决定时间线写手怎样看到时间线上已有的图片。
 
-- **Show images to the writer**(把图片给写手看)：默认 **on**。写手的模型接受图片时，最多会收到八张近期的时间线图片。关闭后，什么图片都收不到。
+- **Show images to the writer**(把图片给写手看)：默认 **on**。写手的模型接受图片时，最多会收到八张近期的时间线图片。关闭后，写手不会收到任何图片。
 - **Image captioning**(图像描述)：由一个能看图的模型描述时间线图片，这样纯文本的写手也能跟上。在你改动之前，它跟随 **Generation model** 的图像描述设置。**Use connection default**(使用连接默认值) 会恢复成跟随。
 - **Captioning model**(描述用模型)：开启图像描述时出现。**Use Noodle generation connection**(使用 Noodle 生成连接) 会使用 **Generation model**。那个模型看不了图片时，就另选一个。
 
 即使关闭了 **Show images to the writer**，图像描述仍会把时间线图片发给描述用模型。
+
+<a id="timeline-writing"></a>
 
 ## Timeline Writing(时间线写作)
 
@@ -121,19 +139,25 @@ Noodle 先选定活跃账号，然后才去准备首次的资料。只有还没�
 
 这个覆盖项只管说话方式和语气。保证刷新结果有效的那些规则，例如允许哪些结构化动作，始终生效。
 
+<a id="world--lore"></a>
+
 ## World / Lore(世界与设定)
 
 **Lorebook context**(世界书上下文)（默认 **off**）让刷新可以使用世界书条目。开启后，每一次刷新都会在近期的 Noodle 帖子和回复文本以及活跃角色的资料里查找世界书关键词。命中的条目会作为世界设定上下文，提供给这次刷新里的账号。只有关联到活跃角色的世界书，或者标记为全局的世界书，才能触发。触发的内容在每次刷新中有 8,192 个 Token(模型切分文本的最小单位) 的硬性预算。
 
+<a id="carryover"></a>
+
 ## Carryover(延续)
 
-**Carryover** 把近期的 Noodle 动态推送进你的聊天。开启后，聊天的提示词里会多出一段“Recent Social Media Activity”内容，说明你的角色们在 Noodle 上做了什么。
+**Carryover** 把近期的 Noodle 动态加入你的聊天。开启后，聊天的提示词里会多出一段“Recent Social Media Activity”内容，说明你的角色们在 Noodle 上做了什么。
 
 - **Carryover to chats**：三个开关，默认全部 **off**：**Conversations**、**Roleplays** 和 **Games**。哪些模式应该收到 Noodle 动态，就开启哪些。
 - **Carry hours**(延续时长)：1 到 720，默认 **48**。Noodle 往回追溯多少小时。
 - **Carry items**(延续条数)：1 到 50，默认 **8**。一个聊天回合最多加入多少条摘要。
 
 延续只取那些在 Noodle 上受邀的角色的动态，外加这个聊天当前的用户角色。仅仅因为文件夹而被纳入是不够的。整段延续内容在每次聊天生成时有 8,192 个 Token 的硬性预算。如果按条数上限会超出预算，Marinara 会保留放得下的最新几条摘要，并按时间顺序显示。
+
+<a id="reset-noodle"></a>
 
 ## Reset Noodle(重置 Noodle)
 
@@ -162,10 +186,12 @@ Noodle 和聊天可以双向共享上下文。开启一个不等于开启另一�
 - **Noodle 动态没有出现在聊天里**：开启对应模式的 **Carryover to chats**，如果动态太旧，就把 **Carry hours** 调大。
 - **帖子没有配图**：开启 **Image generation**，选一个能用的图像模型，再检查 **Images/refresh**。
 
+<a id="settings-and-defaults"></a>
+
 ## 设置项与默认值
 
 | 设置项 | 默认值 | 取值范围或选项 |
-|---|---|---|
+| --- | --- | --- |
 | **Generation model** | 无 | 任意文本模型（刷新必需） |
 | **Professor Mari participates** | on | on 或 off |
 | **Refreshes/day** | 2 | 0 到 24(设为 0 关闭自动刷新) |

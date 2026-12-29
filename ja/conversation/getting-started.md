@@ -33,6 +33,8 @@ Conversationのチャットは、キャラクターの挨拶(**First message**(�
 
 これらは後から**チャット設定 → 自律メッセージ**で変更できます。キャラクターのメッセージが多すぎる場合は、そこで**自律メッセージ**をオフにするか、自分の在席状況を**Do Not Disturb**に設定してください。
 
+<a id="choose-which-commands-a-character-can-use"></a>
+
 ## キャラクターが使えるCommandsの選択
 
 Commandsは、キャラクターが自分で決めて行う操作です。自分で入力する必要はありません。セットアップの後、**Chat settings → Agents → Commands**を開いてください。マスターの**Commands**スイッチがすべての系統を制御します。オフのときは、どの系統も動きません。
@@ -66,6 +68,8 @@ Commandsは、キャラクターが自分で決めて行う操作です。自分
 
 **Gallery Pictures**では、各キャラクターに自分のギャラリーの新しい画像を最大20枚、説明文で提示し、場面に合うものをキャラクターが選びます。説明のない画像や、絵文字またはステッカーとしてタグ付けされた画像は提示されません。説明の追加については、[画像の説明](../characters/galleries.md#describe-pictures)を参照してください。
 
+<a id="your-presence-status"></a>
+
 ## 在席ステータス
 
 在席ステータスは、チャット一覧の下部にある色付きのピルです。どのチャットでも同じです。クリックして選びます。
@@ -79,7 +83,9 @@ Commandsは、キャラクターが自分で決めて行う操作です。自分
 
 **Active**のまま10分間何も操作しないと、Marinaraは**Idle**にし、戻ってくると再び**Active**にします。ステータスを自分で選んだ場合、この自動切り替えは、もう一度**Active**を選ぶまで止まります。**Idle**ではチェックインは止まりません。
 
-ピルの隣にはステータスの入力欄があり、空のときは「自分のステータス」と表示されます。キャラクターに伝わるように、現在の活動を入力します(120文字まで)。最近の入力は**Recent status**の下に表示されるので、再利用できます。最近の項目の隣にある**×**で、その項目を一覧から削除できます。現在のステータスは変わりません。
+ピルの隣にはステータスの入力欄があり、空のときは「自分のステータス」と表示されます。キャラクターに伝わるように、現在の活動を入力します(120文字まで)。最近の入力は**Recent status**の下に表示されるので、再利用できます。最近の項目の隣にある **×** で、その項目を一覧から削除できます。現在のステータスは変わりません。
+
+<a id="react-and-get-notified"></a>
 
 ## リアクションと通知
 
@@ -89,17 +95,7 @@ Commandsは、キャラクターが自分で決めて行う操作です。自分
 
 ## 知っておくと役立つこと
 
-Conversationのチャットでは、キャラクターカードの**First Message**、**Dialogue Highlight Color**、**Message Box Color**は使いません。**Name Display Color**は、上の名前の色として引き続き使われます。[色が表示される場所](../characters/colors-and-stats.md#where-your-colors-show)を参照してください。
-
-## 関連機能
-
-- [自撮り写真](selfies.md): キャラクターが、自分の生成した写真を送ってきます。
-- [Conversationの音声通話とビデオ通話](calls.md)
-- [Conversationモードのテーブルゲーム](table-games.md): `/uno`、`/chess`、`/poker`、`/8ball`、`/tictactoe`、`/rps`でゲームを始めます。
-- [キャラクタースケジュールと自律メッセージ](schedules.md)
-- [Conversationモードのプロフィール(表示名、About Me、振る舞い)](profiles.md)
-- [カスタム絵文字、カスタムスタンプ、GIF](emoji-stickers-gifs.md)
-- [ConversationをRoleplayやGameにつなぐ](../chats/connected-chats.md)
+Conversationチャットでは、キャラクターカードの**最初のメッセージ**、**セリフのハイライト色**、**メッセージボックスの色**は使われません。**名前の表示色**は、引き続き各メッセージの上の名前に色を付けます。[色が表示される場所](../characters/colors-and-stats.md#where-your-colors-show)を参照してください。
 
 ## トラブルシューティング
 
@@ -111,3 +107,16 @@ Conversationのチャットでは、キャラクターカードの**First Messag
 | 自撮り写真がキャラクターに似ていない | [自撮り写真](selfies.md)を参照してください。 |
 
 詳しくは、[Marinara Engineのトラブルシューティング](../TROUBLESHOOTING.md)を参照してください。
+
+<a id="related-features"></a>
+
+## 関連ガイド
+
+- [自撮り写真](selfies.md): キャラクターが、自分の生成した写真を送ってきます。
+- [Conversationの音声通話とビデオ通話](calls.md)
+- [Conversationモードのテーブルゲーム](table-games.md): `/uno`、`/chess`、`/poker`、`/8ball`、`/tictactoe`、`/rps`でゲームを始めます。
+- [キャラクタースケジュールと自律メッセージ](schedules.md)
+- [Conversationモードのプロフィール(表示名、About Me、振る舞い)](profiles.md)
+- [カスタム絵文字、カスタムスタンプ、GIF](emoji-stickers-gifs.md)
+- [シーン: Roleplayの分岐](../roleplay/scenes.md): チャットから短いRoleplayのシーンを始める。
+- [ConversationをRoleplayやGameにつなぐ](../chats/connected-chats.md)

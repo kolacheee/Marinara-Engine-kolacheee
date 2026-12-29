@@ -48,6 +48,8 @@ Si ça n'a pas marché :
 - **The service is busy, or your credit is used up.** veut dire que le service est occupé, ou que ton crédit est épuisé. Ajoute du crédit sur le site du service, ou attends et réessaie.
 - **Marinara could not reach** s'affiche quand Marinara n'a pas pu joindre le service. Vérifie ta connexion internet, puis clique sur **Try again**.
 
+<a id="adding-a-proxy"></a>
+
 ### Ajouter un proxy
 
 Un proxy est un serveur qui transmet tes requêtes à un modèle, par exemple un proxy inverse géré par une communauté. La plupart des proxies acceptent le format de requête d'OpenAI. Utilise aussi l'onglet **Proxy** pour toute adresse compatible avec OpenAI : une passerelle, un service hébergé absent de la liste ou une URL personnalisée que quelqu'un t'a donnée.
@@ -61,6 +63,8 @@ Un proxy qui ne comprend que le format de Claude ou de Gemini se configure sous 
 
 **Modifier** indique où tourne le modèle de la connexion (**Service en ligne**, **Proxy** ou **Sur cet ordinateur**) avant le nom du service. Cela dépend de l'adresse, pas de l'onglet utilisé : une adresse sur cet ordinateur, comme `http://127.0.0.1:5001/v1`, affiche **Sur cet ordinateur** même si tu l'as ajoutée sous **Proxy**.
 
+<a id="optional-connection-fields"></a>
+
 ### Champs facultatifs de la connexion
 
 Laisse ces champs vides, sauf si tu en as besoin. Le nom est le titre de la fenêtre à l'étape de la clé : clique dessus pour le changer. Les autres champs se trouvent sous **Plus d'options** à cette étape.
@@ -71,6 +75,8 @@ Laisse ces champs vides, sauf si tu en as besoin. Le nom est le titre de la fen�
 - **Requêtes en parallèle** : le nombre de requêtes exécutées en même temps. Vide veut dire sans limite, sauf pour une connexion compatible OpenAI sur ton propre ordinateur ou ton réseau domestique (ou une connexion marquée comme auto-hébergée), où un champ vide signifie deux requêtes à la fois. Les valeurs autorisées vont de 1 à 16. Quand des requêtes attendent une place, elles passent dans l'ordre des tâches : les agents qui s'exécutent avant la réponse, puis la réponse, puis les agents qui s'exécutent en parallèle ou après elle, puis tout le reste. Avec deux requêtes simultanées ou plus, la réponse trouve toujours une place libre.
 
 Certains services utilisent une identification sur ton ordinateur au lieu d'une clé. Ils affichent l'étiquette **Sign in** (se connecter) et n'ont pas de champ de clé. Voir [Connexions par abonnement Claude, ChatGPT et Grok](subscription-clis.md). Pour un serveur sur ton propre ordinateur, voir [Connecter un modèle local ou auto-hébergé](local-self-hosted.md). Après un test raté, **Continue anyway** (continuer quand même) apparaît. Ce bouton enregistre la connexion sans test réussi.
+
+<a id="adding-a-music--sound-effects-connection"></a>
 
 ### Ajouter une connexion Musique et effets sonores
 
@@ -102,6 +108,8 @@ D'autres outils apparaissent à mesure que ta liste grandit. **Rechercher des co
 Chaque connexion dispose d'un bouton **⋯** avec **Modifier**, **Remplacer la clé** et **Ajouter un modèle**. **Modifier** contient aussi **Utiliser cette connexion** (désactive la connexion sans la supprimer), les [champs facultatifs](#optional-connection-fields) et, dans son menu **⋯**, **Supprimer la connexion**. Pour regrouper les modèles dans des dossiers, voir [Organiser les connexions](organizing-connections.md).
 
 Une **connexion**, c'est une clé, une identification ou une adresse enregistrée pour un service. Si tu utilises deux clés pour le même service, tu as deux connexions. Un **modèle** est un modèle d'IA que tu as enregistré depuis une connexion. Chaque modèle enregistré garde ses propres réglages.
+
+<a id="choosing-the-model-for-each-job"></a>
 
 ## Choisir le modèle de chaque tâche
 
@@ -141,6 +149,8 @@ Une fonction qui ne peut pas marcher sans un certain type de modèle affiche une
 
 **Connecter** teste déjà la clé. Pour tester de nouveau plus tard, clique sur **⋯** sur la connexion et choisis **Modifier**. La clé et l'adresse sont de nouveau vérifiées pendant la saisie, avant l'enregistrement. Les connexions qui ne peuvent pas être vérifiées ainsi, comme les services avec identification et les services multimédias, proposent à la place un bouton **Tester la connexion**.
 
+<a id="choosing-a-model-for-one-chat"></a>
+
 ## Choisir un modèle pour un seul chat
 
 Un nouveau chat utilise ton modèle **Principal**. Pour donner un autre modèle à un chat, clique sur le bouton du modèle dans la zone de saisie du chat (l'icône de puce ; passe le pointeur dessus pour voir le modèle actuel), ou utilise le champ **Modèle** dans **Réglages du chat → Connexion**. Les deux ouvrent **Modèle pour ce chat** :
@@ -159,7 +169,7 @@ Si un test ou un message échoue, commence par vérifier ces points :
 - Une clé erronée ou expirée. Clique sur **⋯** sur la connexion, choisis **Remplacer la clé** et colle à nouveau la clé. Une connexion sans clé affiche **Clé requise**.
 - Une connexion désactivée. Elle affiche **Off**. Clique sur **⋯**, choisis **Modifier** et active **Utiliser cette connexion**.
 - Une clé venant d'un autre service. Chaque service exige sa propre clé.
-- Une **Address** bloquée. Vide, elle utilise l'adresse propre au service.
+- Une **Adresse** bloquée. Laisse ce champ vide pour utiliser l'adresse propre au service.
 
 Pour d'autres solutions, consulte [Résoudre les problèmes de Marinara Engine](../TROUBLESHOOTING.md).
 

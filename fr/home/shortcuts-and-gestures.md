@@ -29,7 +29,7 @@ Ces raccourcis fonctionnent sur ordinateur et sur tablette avec clavier, dans le
 Quand un chat ou Professor Mari s'ouvre au clavier (Search, raccourcis d'onglets, retour), la zone de message est prête pour la saisie. Toute autre page qui s'ouvre place le focus clavier sur son titre, pour que <kbd>Tab</kbd> poursuive depuis le haut de cette page.
 
 | Raccourci | Action |
-| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| --- | --- |
 | <kbd>Alt</kbd>+<kbd>←</kbd>, ou bouton retour de la souris                             | Revenir à la page précédente |
 | <kbd>Alt</kbd>+<kbd>→</kbd>, ou bouton avance de la souris                          | Avancer après un retour |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd> ou <kbd>Alt</kbd>+<kbd>Page Up</kbd>   | Onglet précédent |
@@ -46,7 +46,7 @@ Les raccourcis d’onglets utilisent <kbd>Alt</kbd>+<kbd>Shift</kbd>, car le nav
 ### Partout
 
 | Raccourci | Action |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd>               | Ouvrir/fermer Search |
 | <kbd>Ctrl</kbd>+<kbd>J</kbd>               | Ouvrir Professor Mari (Windows/Linux, hors saisie) |
 | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> | Parcourir et ouvrir les résultats Search (un interrupteur n'est jamais sélectionné à ta place) |
@@ -59,7 +59,7 @@ Les raccourcis d’onglets utilisent <kbd>Alt</kbd>+<kbd>Shift</kbd>, car le nav
 ### Zone de message
 
 | Raccourci | Action |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | <kbd>Enter</kbd>                                                   | Envoyer (Send on Enter actif pour le mode) |
 | <kbd>Shift</kbd>+<kbd>Enter</kbd>                                  | Nouvelle ligne si Enter envoie |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd>                                   | Envoyer si Send on Enter désactivé |
@@ -71,7 +71,7 @@ Les raccourcis d’onglets utilisent <kbd>Alt</kbd>+<kbd>Shift</kbd>, car le nav
 ### Messages
 
 | Raccourci | Action |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | <kbd>↑</kbd> <kbd>↓</kbd>        | Passer au message précédent ou suivant quand un message ou l'un de ses boutons a le focus |
 | <kbd>Home</kbd> <kbd>End</kbd> | Aller au premier message (appuie encore sur <kbd>Home</kbd> pour en charger de plus anciens) ou au dernier, quand un message a le focus |
 | <kbd>Alt</kbd>+<kbd>R</kbd>      | Régénérer la dernière réponse (hors Game Mode ; sur Mac, hors saisie dans un champ) |
@@ -83,7 +83,7 @@ Les raccourcis d’onglets utilisent <kbd>Alt</kbd>+<kbd>Shift</kbd>, car le nav
 ### Éditeurs
 
 | Raccourci | Action |
-| -------------------------------------------------------- | ---------------------------------------------------------------------- |
+| --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>S</kbd>                             | Enregistrer l’éditeur ouvert |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | Enregistrer une version : enregistrer le personnage ou le persona et augmenter son numéro de version |
 | <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd>         | Indenter/désindenter dans les éditeurs de prompts et fichiers |
@@ -94,14 +94,14 @@ Les raccourcis d’onglets utilisent <kbd>Alt</kbd>+<kbd>Shift</kbd>, car le nav
 ### Game Mode
 
 | Raccourci | Action |
-| ------------------------------------------------------ | ------------------------------------ |
+| --- | --- |
 | <kbd>↑</kbd> <kbd>↓</kbd> ou <kbd>W</kbd> <kbd>S</kbd> | Parcourir les actions de combat |
 | <kbd>Enter</kbd> ou <kbd>Space</kbd>                   | Choisir l’action surlignée |
 
 ## Gestes tactiles
 
 | Geste | Action |
-| ----------------------------------------- | --------------------------------------------------------------- |
+| --- | --- |
 | Glisser depuis le bord gauche | Fermer ce qui est au premier plan, puis revenir à l'accueil |
 | Balayer le titre latéralement | Onglet suivant/précédent |
 | Tirer la barre supérieure vers le bas | Ouvrir Search ou Professor Mari en tirant vers elle |
@@ -120,10 +120,12 @@ Maintiens un message appuyé pour ouvrir ses actions. Chaque balayage et glissem
 
 - **Retour :** **‹** en haut de page ou **Accueil**.
 - **Onglets :** le bouton en haut à droite montre **Tous les onglets**.
-- **Recherche :** appuie sur le titre dans la barre du haut sur téléphone ou tablette en mode portrait, ou sur le bouton **+** sur ordinateur ou tablette en mode paysage.
+- **[Recherche](search.md) :** appuie sur le titre dans la barre du haut sur téléphone ou tablette en mode portrait, ou sur le bouton **+** sur ordinateur ou tablette en mode paysage.
 - **Actualiser :** **Actualiser la liste** dans **⋯** de Chats (sur ordinateur, flèche circulaire en haut).
 - **Réponses :** sur téléphone, **‹ 2 / 3 ›** sous la dernière réponse indique la version affichée. Appuie dessus, ou fais un appui long sur le message, pour ouvrir ses actions, qui listent les autres versions. Sur ordinateur, les flèches **‹ 2 / 3 ›** sous la réponse changent de version, et cliquer sur le compteur les affiche toutes.
 - **Actions du chat :** appui long sur la ligne.
+
+<a id="turning-swipes-off"></a>
 
 ### Désactiver les balayages
 

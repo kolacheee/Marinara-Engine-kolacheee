@@ -1,8 +1,10 @@
 # Windows 安装指南
 
-用安装程序（步骤最少）或从源码在 Windows 电脑上安装 Marinara Engine。装好后，Marinara 就运行在你自己的电脑上。
+> **注意：** 全新安装时，请使用[桌面应用](desktop-app.md)。它不需要 Node.js、Git 或浏览器，还可以从你已有的安装复制数据。以后的某个版本会移除 Windows 安装程序和 `start.bat`；见[把现有安装迁移到应用](../UPGRADING.md#move-an-existing-install-into-an-app)。今后仍支持用 [Docker 或 Podman](containers.md) 以无头方式（没有窗口）运行 Marinara，例如在服务器上。[手动搭建](#manual-setup-without-the-launcher)的方式会保留。
 
-## 准备工作
+用 Windows 安装程序或从源码在 Windows 电脑上安装 Marinara Engine。装好后，Marinara 就运行在你自己的电脑上。
+
+## 开始之前
 
 需要 Windows 10 或 Windows 11(64 位)、几个 GB 的可用磁盘空间，安装过程中还要能联网。安装程序建议预留约 2.5 GB 的可用空间。
 
@@ -81,6 +83,8 @@
 
 如果没有成功：`[ERROR] Node.js 24 LTS or newer is required` 表示 Node.js 版本太旧。从 [nodejs.org](https://nodejs.org) 安装 Node.js 24 或更新版本，然后再运行一次 `start.bat`。
 
+<a id="manual-setup-without-the-launcher"></a>
+
 ### 不用启动脚本的手动搭建
 
 这种方式需要 `pnpm` 命令。下面的命令都在 `Marinara-Engine` 文件夹里运行。
@@ -88,10 +92,10 @@
 > [!TIP]
 > 在 PowerShell 里，用 `npm.cmd` 和 `pnpm.cmd` 代替 `npm` 和 `pnpm`（例如 `pnpm.cmd install --force`）。许多电脑上的 PowerShell 会拦截它们的快捷脚本，提示“running scripts is disabled on this system”。命令提示符不受影响。也可以跳过本节，直接运行 `.\start.bat`，它会自动完成全部安装和构建。
 
-1. 安装 pnpm，只需运行一次。
+1. 安装 pnpm，只需运行一次。Marinara 使用 pnpm 12.15.0。
 
    ```bat
-   npm install -g pnpm
+   npm install -g pnpm@12.15.0
    ```
 
 2. 安装依赖（应用需要的各个组成部分），构建应用，然后启动服务器。
@@ -112,7 +116,7 @@ HOST=0.0.0.0
 
 ## 从其他设备打开 Marinara
 
-安装程序、它的快捷方式和 `start.bat` 都允许网络里的其他设备访问 Marinara，但在你设置登录之前会拦住它们。具体步骤见[远程访问](../REMOTE_ACCESS.md)和[常见问题](../FAQ.md#how-do-i-access-marinara-engine-from-my-phone-or-another-device)。
+安装程序、它的快捷方式和 `start.bat` 都允许网络里的其他设备访问 Marinara，但在你设置登录之前会拦住它们。具体步骤见[从手机或平板访问](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet)。
 
 ## 更新 Marinara
 
@@ -148,6 +152,7 @@ BACKGROUNDREMOVER_AUTO_INSTALL=true
 ## 相关指南
 
 - [Marinara Engine 安装](../INSTALLATION.md)
+- [桌面应用安装指南](desktop-app.md)
 - [升级 Marinara Engine](../UPGRADING.md)
 - [Marinara Engine 故障排查](../TROUBLESHOOTING.md)
 - [常见问题](../FAQ.md)

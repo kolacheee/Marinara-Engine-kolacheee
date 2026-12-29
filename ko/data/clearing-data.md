@@ -4,7 +4,7 @@
 
 채팅 하나나 캐릭터 하나만 지우려면 각자의 삭제 버튼을 쓰세요. [채팅 관리하기](../chats/managing-chats.md)와 [캐릭터 만들기와 편집하기](../characters/creating-and-editing-characters.md)를 참고하세요.
 
-**시작하기 전에:** 백업을 만드세요. **Delete data**(데이터 삭제)는 [최근 삭제 항목](../chats/managing-chats.md#recently-deleted)을 사용하지 않으며, 삭제한 데이터는 영구히 사라집니다. 최근 삭제 항목은 하나씩 삭제한 항목만 30일 동안 보관합니다. 경고 단계의 **Save a backup first**(먼저 백업 저장) 상자를 체크하면 삭제 전에 모든 데이터를 `backups` 폴더에 복사합니다. [Marinara 백업과 복원](backup-and-restore.md)을 참고하세요. 다른 기기에서 Marinara를 쓴다면 관리자 시크릿도 필요합니다. [원격 접근](../REMOTE_ACCESS.md)을 참고하세요.
+**시작하기 전에:** 백업을 보관하세요. **Delete data**(데이터 삭제)는 [최근 삭제된 항목](../chats/managing-chats.md#recently-deleted)을 사용하지 않습니다. 제거한 항목은 영구히 사라집니다. 최근 삭제 항목은 하나씩 삭제한 항목만 30일 동안 보관합니다. 경고 단계의 **Save a backup first**(먼저 백업 저장) 상자를 체크하면 삭제 전에 모든 데이터를 `backups` 폴더에 복사합니다. 확인 단계에서 백업을 저장할 수도 있고, 먼저 다운로드해 둘 수도 있습니다. [Marinara 백업과 복원](backup-and-restore.md)을 참고하세요. 다른 기기에서 Marinara를 쓴다면 관리자 시크릿도 필요합니다. [원격 접근](../REMOTE_ACCESS.md)을 참고하세요.
 
 ## 일부 항목만 지우기
 
@@ -15,16 +15,20 @@
 5. 선택 사항: **Save a backup first**를 체크하세요. 시간이 더 걸리며 데이터 크기 정도의 여유 공간이 필요합니다. 백업에 실패하면 아무것도 삭제되지 않습니다.
 6. **Confirm delete**(삭제 확인)를 클릭하거나, 그만두려면 **Cancel**(취소)을 클릭하세요. 확인하기 전에는 아무것도 삭제되지 않습니다.
 
-정상적으로 지워지면 선택한 데이터를 지웠다는 메시지가 표시됩니다. 요청이 실패하면 "Failed to clear selected data."(선택한 데이터를 지우지 못했습니다.)라는 오류 메시지가 나타납니다. 일부 데이터는 이미 지워졌을 수 있으니 남은 데이터를 확인하세요. 관리자 접근 권한도 확인하세요.
+Settings를 닫아도 지우기는 계속됩니다. 라이브러리가 크면 몇 분 걸릴 수 있습니다. 정상적으로 지워지면 선택한 데이터를 지웠다는 메시지가 표시됩니다. 요청이 실패하면 "Failed to clear selected data."(선택한 데이터를 지우지 못했습니다.)라는 오류 메시지가 나타납니다. 일부 데이터는 이미 지워졌을 수 있으니 남은 데이터를 확인하세요. 관리자 접근 권한도 확인하세요.
 
 ## 전부 지우기
 
 1. **Delete data**에서 **Clear all data**(모든 데이터 지우기)를 클릭하세요. 체크박스를 미리 체크할 필요는 없습니다.
-2. 경고 창이 이렇게 묻습니다: "Delete all supported data categories except Professor Mari? There is no undo."
+2. 경고 창이 이렇게 묻습니다: "Delete all supported data except Professor Mari? This cannot be undone."
 3. 선택 사항: **Save a backup first**를 체크하세요.
 4. **Confirm delete**를 클릭하거나, 그만두려면 **Cancel**을 클릭하세요.
 
 체크박스 8개를 모두 체크하고 지우는 것과 결과가 같습니다.
+
+## 지우기가 도중에 멈췄을 때
+
+이미 삭제된 데이터는 삭제된 상태로 남습니다. **Delete data**(데이터 삭제)에 지우기가 완료되지 않았다는 안내와 해당 항목이 표시됩니다. **Finish clearing**(남은 항목 삭제)을 클릭한 다음 **Confirm delete**를 클릭해 나머지를 삭제하세요. "Clearing stopped partway" 메시지도 같은 뜻입니다. 다시 실행해 완료하세요.
 
 ## 8가지 데이터 항목
 
@@ -36,7 +40,7 @@
 | **Characters**(캐릭터) | Professor Mari를 제외한 모든 캐릭터와 그룹, 그리고 해당 아바타. |
 | **Personas**(페르소나) | 모든 페르소나와 그룹, 그리고 해당 아바타. |
 | **Lorebooks**(로어북) | 모든 로어북, 항목, 폴더. |
-| **Presets** | 모든 프롬프트 프리셋과 프리셋 폴더를 삭제합니다. 단, **Marinara's Universal Preset**은 기본 제공 버전으로 돌아갑니다. |
+| **Presets**(프리셋) | **Marinara's Universal Preset**(Marinara 범용 프리셋)을 제외한 모든 프롬프트 프리셋과 프리셋 폴더. 이 프리셋은 기본 제공 버전으로 되돌아갑니다. |
 | **Connections**(연결) | 저장된 모든 연결, 그리고 연결에 묶인 모델 선택과 음성 설정. |
 | **Automation & add-ons**(자동화 및 애드온) | 모든 에이전트 설정, 사용자 지정 도구, 정규식 스크립트, 동기화된 테마. Personal Extensions와 External Extensions는 제외합니다. |
 | **Media & assets**(미디어 및 에셋) | 배경, 아바타, 스프라이트, 갤러리, 장면 영상, 글꼴, 지식 소스 파일. |
@@ -51,7 +55,7 @@
 - **Media & assets**는 에셋 목록과 채팅 이미지도 함께 삭제합니다.
 - 지식 소스 파일은 지식 에이전트용으로 업로드한 파일입니다. 동기화된 테마는 다운로드한 시작 테마를 포함해 Marinara에 저장한 사용자 지정 테마입니다. 시작 테마는 테마 갤러리에서 다시 다운로드할 수 있습니다.
 
-일부 항목은 이름과 다른 파일까지 지웁니다. **Chats & messages**는 **Characters**나 **Personas**를 체크하지 않았더라도 캐릭터와 페르소나의 갤러리 이미지를 포함한 `gallery` 폴더 전체를 삭제합니다.
+일부 범주는 이름만으로는 알기 어려운 파일까지 삭제합니다. **Chats & messages**는 **Characters**나 **Personas**를 체크하지 않았더라도 캐릭터와 페르소나의 갤러리 이미지를 포함한 `gallery` 폴더 전체를 삭제합니다.
 
 지우기는 나머지 설정, `backups/` 폴더, `.encryption-key` 파일을 건드리지 않습니다. Personal Extensions, Game Mode 에셋, 사용자 지정 이모지와 스티커, 알림 소리, 로어북, 프리셋, 에이전트, 연결의 이미지, 장기 기억 파일도 그대로 남습니다. [Marinara가 데이터를 저장하는 위치](where-data-is-stored.md)를 참고하세요.
 

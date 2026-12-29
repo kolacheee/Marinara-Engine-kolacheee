@@ -40,9 +40,24 @@ curl -fsSL https://x.ai/cli/install.sh | bash
 
 ## Claude (Subscription)
 
-从这里往下的几节都是可选设置，不用它们也能聊天。
+这个服务通过 Claude Code 使用你的 Claude 套餐。如果你电脑上的 Claude Code 不低于 Marinara 需要的版本，并且 `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI` 不是 `false`，Marinara 就运行它；否则运行 Marinara 自己的那份 Claude Code。
 
-这个服务通过 Claude Code 使用你的 Claude 套餐。它在模型编辑器（**Edit model**(编辑模型)）里多出三项控件：提示词缓存、**Fast mode**(快速模式) 和 **Diagnose model routing**(诊断模型路由)。
+Marinara 启动 Claude Code 时，会关闭它的使用统计、错误报告和更新检查。要重新打开这些功能，就在运行 Marinara 的电脑上，往 [`.env` 文件](../CONFIGURATION.md#edit-the-env-file)里加一行 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=`，`=` 后面什么都不写。
+
+它在模型编辑器（**Edit model**(编辑模型)）里多出三项控件：提示词缓存、**Fast mode**(快速模式) 和 **Diagnose model routing**(诊断模型路由)。下文会逐一介绍，不用它们也能聊天。
+
+<a id="when-marinara-downloads-claude-code"></a>
+
+### Marinara 何时下载 Claude Code
+
+在电脑上从源码安装的 Marinara 和 Docker 版都自带一份 Claude Code。桌面应用不带，因此小了约 400 MB。如果桌面应用在你的电脑上找不到足够新的 Claude Code，就会在你第一次测试这个账号或用它发送消息时下载自己的那份。Android 上没有可下载的版本，所以 Marinara 会使用 Termux 里安装的 Claude Code。
+
+- 下载约 190 MB，在数据文件夹里占用约 400 MB 磁盘空间。
+- 它从 npm 仓库下载；如果你设置了[出站代理](../CONFIGURATION.md#outbound-http-proxy)，会经过这个代理。Marinara 会在使用前校验文件。
+- 在此之前，添加账号的窗口和模型编辑器里的 **Provider tests**(连接测试) 会提示 Marinara 将下载 Claude Code，并显示大小。下载时会显示进度。你发送的消息会等到下载完成。
+- 你仍需要用 `claude login` 登录一次，和添加账号时的第 2 步一样。
+
+如果下载失败，模型编辑器会显示出了什么问题。点击 **Try again**(重试)，或者用 `npm i -g @anthropic-ai/claude-code` 自己安装 Claude Code 后再测试这个账号。只要 `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI` 不是 `false`，Marinara 就会使用这份安装。要关闭下载，设置 `CLAUDE_SUBSCRIPTION_DOWNLOAD_CLI=false`（见[集成与其他](../CONFIGURATION.md#integrations-and-extras)）。
 
 ### 延长 Token 缓存
 
@@ -79,7 +94,7 @@ curl -fsSL https://x.ai/cli/install.sh | bash
 
 在模型编辑器里，**Use the Grok CLI default**(使用 Grok CLI 默认值) 会把模型留空，让 CLI 自己选。编辑器指出，角色扮演时最稳妥的通常是 `grok-composer-2.5-fast`，因为 Marinara 以无界面方式运行 CLI，并关闭了 Grok 自带的工具、记忆、网络搜索、计划和子智能体。
 
-Marinara 也会排除 CLI 原本会从主目录加载的编程内容：Claude Code 和 Cursor 规则、`CLAUDE.md` 文件、技能、钩子和 MCP 服务器。发给 xAI 的聊天请求不会携带这些内容，每次请求也更小。Grok 回复的 Token 计数来自 CLI 本身，包括 xAI 从缓存读取的 Token。
+Marinara 也会阻止 CLI 加载主目录里用于编程的文件和设置：Claude Code 和 Cursor 规则、`CLAUDE.md` 文件、技能、钩子和 MCP 服务器。发给 xAI 的聊天请求不会携带这些内容，每次请求也更小。Grok 回复的 Token 计数来自 CLI 本身，包括 xAI 从缓存读取的 Token。
 
 ## 套餐用量
 

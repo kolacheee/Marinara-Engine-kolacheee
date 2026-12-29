@@ -4,6 +4,8 @@ In dieser Anleitung erfährst du, wie du eigene Themes erstellst und teilst. Der
 
 **Token-Vertrag Version 1** (`--mari-tokens-version: 1` auf `:root`). Die Namen in dieser Anleitung funktionieren auch nach neuen Releases weiter. Muss sich einer ändern, steigt die Versionsnummer, und die Änderung steht am Ende unter [Änderungen](#changes). Alles andere (weitere `--ov-*`-, `--mari-*`- und `--marinara-*`-Variablen, Tailwind-Klassen, Elementstruktur) ist intern und kann sich mit jedem Update ändern.
 
+<a id="your-first-theme-step-by-step"></a>
+
 ## Dein erstes Theme, Schritt für Schritt
 
 Ein Theme ist eine kurze Liste von Einstellungen in CSS, der Sprache, mit der Webseiten Farben und Schriftarten festlegen. Für den Einstieg brauchst du keine CSS-Kenntnisse. Jede Zeile sieht so aus: `--name: value;` – ein **Token** (eine benannte Einstellung, die mit `--` beginnt), ein Doppelpunkt, der Wert und ein Semikolon.
@@ -19,7 +21,7 @@ Ein Theme ist eine kurze Liste von Einstellungen in CSS, der Sprache, mit der We
 Die Tokens, die die meisten zuerst ändern:
 
 | Token | Was es einfärbt |
-| ---------------- | -------------------------------------------- |
+| --- | --- |
 | `--background`   | Die Seite hinter allem |
 | `--foreground`   | Haupttext |
 | `--primary`      | Schaltflächen, Links und Hervorhebungen |
@@ -52,6 +54,8 @@ Ein kleines Theme:
 Öffne **Bilder und Angaben zum Teilen (Autor, Version, Vorschaubild, Schriftarten)** unter dem Editor und klick auf **Bilder hinzufügen**. Klick auf den Namen eines Bildes, um es an der Cursorposition in dein CSS einzufügen. Unter [Bilder](#pictures) und [Hintergrundbilder](#backdrops) erfährst du, wo Bilder eingesetzt werden können.
 
 Bilder und Schriftarten müssen im Theme enthalten sein. Ein Theme kann nichts von anderen Webseiten laden. Ein Link zu einem Bild oder einer Google-Schrift in deinem CSS funktioniert daher nicht.
+
+<a id="ask-professor-mari-to-make-the-art"></a>
 
 ### Professor Mari um Grafiken bitten
 
@@ -104,6 +108,8 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 Der Weg zurück funktioniert immer: `?safe` in der URL, **dreimal Escape** oder Strg+K > „Eigenes Theme“
 schaltet das Theme aus. Ein neues Theme fragt „Dieses Theme behalten?“ und kehrt nach 30 Sekunden zur vorherigen Darstellung zurück.
 
+<a id="colour-tokens"></a>
+
 ## Farb-Tokens
 
 ### Basis (von jedem visuellen Stil definiert)
@@ -122,7 +128,7 @@ Grenze Hell und Dunkel getrennt mit `[data-theme="light"]` und `[data-theme="dar
 ### Neues Layout
 
 | Token | Verwendung |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `--ov-line`                                                      | Feine Linien und Panel-Rahmen |
 | `--ov-text`, `--ov-muted`, `--ov-dim`                            | Text, sekundärer Text, blasser Text |
 | `--ov-accent`                                                    | Akzentstellen (standardmäßig `--primary`) |
@@ -137,7 +143,7 @@ Grenze Hell und Dunkel getrennt mit `[data-theme="light"]` und `[data-theme="dar
 Jedes Token verwendet standardmäßig die Darstellung der App. Der helle Modus hat eigene, gut lesbare Werte. Die visuellen Stile SillyTavern und Stage verwenden dezentere Farben für Chat-Modi und Home (dieselben Farbtöne mit etwa halb so viel Farbe), damit sie zu diesen Stilen passen; eigene Werte eines Themes haben weiterhin Vorrang.
 
 | Token | Verwendung |
-| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `--mari-font-ui`                                                                                         | Die Schrift der gesamten App |
 | `--mari-font-heading`                                                                                    | Seiten- und Abschnittstitel |
 | `--mari-font-chat`                                                                                       | Nachrichtentext in Roleplay- und Conversation-Chats |
@@ -161,7 +167,7 @@ Jedes Token verwendet standardmäßig die Darstellung der App. Der helle Modus h
 Diese haben erst einen Wert, wenn ein Theme ihn setzt. Bis dahin gilt die eigene Einstellung des Nutzers.
 
 | Token | Verwendung |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `--mari-text-outline`                                                                                                                                                                                                        | Der Umriss des Nachrichtentexts, zum Beispiel `0` zum Ausschalten oder `1px #3b2a1a`. Sonst gilt die Einstellung Text-Umriss / Kontur des Nutzers |
 | `--mari-dialogue-color`                                                                                                                                                                                                      | Dialogfarbe, wenn Charakter oder Persona keine eigene hat (deren eigene Farbe hat weiterhin Vorrang) |
 | `--mari-chat-font-size`                                                                                                                                                                                                      | Größe des Nachrichtentexts. Die Mindestgröße unter Barrierefreiheit gilt weiterhin |
@@ -186,7 +192,7 @@ Diese haben erst einen Wert, wenn ein Theme ihn setzt. Bis dahin gilt die eigene
 Wie die v1.1-Tokens hat die erste Gruppe keine Wirkung, bis ein Theme sie setzt.
 
 | Token | Verwendung |
-| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `--mari-message-time`                                                                          | Die Farbe der Nachrichtenzeiten (`[data-mari-part="time"]`) in jedem Chat-Modus |
 | `--mari-chat-wash`                                                                             | Die Tönung über dem Hintergrund eines Roleplay-Chats als vollständiger `background`-Wert. Standardmäßig dunkel, in Hell lavendelweiß. `none` entfernt sie |
 | `--mari-lore-constant`, `--mari-lore-selective`, `--mari-lore-normal`                          | Die Statuspunkte der Lorebook-Einträge |
@@ -199,7 +205,7 @@ Wie die v1.1-Tokens hat die erste Gruppe keine Wirkung, bis ein Theme sie setzt.
 Diese ersetzen zuvor fest in der App vorgegebene Werte und fallen auf die Standarddarstellung zurück:
 
 | Token | Verwendung |
-| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `--mari-chrome-accent`                                                              | Die Unterstreichung des aktiven Tabs, Editor-Rahmen, Auswahlfelder und Verbindungsansichten |
 | `--mari-chrome-muted`                                                               | Grauer sekundärer Text in Panels, Seitenleisten und Home (Standard: 58 % der Textfarbe der Bedienoberfläche) |
 | `--mari-resource-accent`, `--mari-resource-<type>`                                  | Die Bibliotheksfarben je Typ: `characters`, `personas`, `lorebooks`, `presets`, `connections`, `agents`, `settings`, `backgrounds`, `browser` |
@@ -219,7 +225,7 @@ Für lange Antworten und Bereiche, die zuvor interne Klassen erforderten. Jedes 
 es setzt, außer dort, wo ein Standardwert angegeben ist.
 
 | Token | Verwendung |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `--mari-chat-column`                                       | Die gemeinsame Roleplay-Spalte für Nachrichten und Nachrichtenbox (Standard 58rem). Die eigene Einstellung unter Chat-Einstellungen → Breite des Chat-Bereichs hat weiterhin Vorrang |
 | `--mari-message-measure`                                   | Die maximale Zeilenlänge des Nachrichtentexts, zum Beispiel `68ch` (Roleplay und Conversation) |
 | `--mari-chat-line-height`                                  | Zeilenhöhe des Nachrichtentexts in jedem Chat-Modus (Standard 1,5). Barrierefreiheit → Zeilenabstand hat weiterhin Vorrang |
@@ -243,6 +249,8 @@ es setzt, außer dort, wo ein Standardwert angegeben ist.
 Die App stellt außerdem `--mari-center-x` auf `<html>` bereit, solange ein Theme eine Umgebungsebene hat: die
 horizontale Mitte des Chat-Bereichs. So kann eine Maske die Lesespalte freihalten, unabhängig davon, ob die Seitenleisten
 geöffnet sind. `--mari-gutter-mask` verwendet diesen Wert.
+
+<a id="pictures"></a>
 
 ## Bilder
 
@@ -271,6 +279,8 @@ Ein Theme enthält seine Bilder unter `images` in der Theme-Datei. Sein CSS verw
 - GIF, APNG, animiertes WebP und SVG mit `<animate>` gelten als bewegte Bilder. Die Importvorschau
   weist darauf hin; mit Bewegung reduzieren zeigen sie ihren ersten Frame.
 
+<a id="backdrops"></a>
+
 ## Hintergrundbilder
 
 Setze `--mari-app-backdrop` auf `:root`, um eine Grafik hinter der App anzuzeigen:
@@ -293,7 +303,7 @@ vom Nutzer gewählter Chat-Hintergrund bleibt darüber sichtbar. Panels behalten
 sodass Lorebooks dasselbe Panel erhalten wie Charaktere. Über einem Hintergrundbild steht jede ganze Seite außerdem auf einer fast deckenden Fläche aus deinem `--background` (`--mari-page-floor`, standardmäßig 94 %), damit lange Listen und Editoren lesbar bleiben. Setz `--mari-page-floor` auf eine andere Farbe oder auf `transparent`, damit mehr vom Bild durchscheint. Ein Theme, das diesen Hook mit `!important` gestaltet, ersetzt die Fläche durch sein eigenes Panel.
 
 | Token | Standard |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `--mari-app-backdrop`            | Ein Bild oder Verlauf |
 | `--mari-app-backdrop-size`       | `cover` (versuch `auto` oder `64px` für Kacheln) |
 | `--mari-app-backdrop-position`   | `center` |
@@ -346,6 +356,8 @@ img[data-mari-part="backdrop"][data-default-background] {
 }
 ```
 
+<a id="weather"></a>
+
 ## Wetter
 
 Wenn die Geschichte Wetter hat (Einstellungen > Darstellung > Effekte > Dynamische Wettereffekte, mit eingeschaltetem World State-Agenten),
@@ -373,7 +385,7 @@ Farbschemas und beim Bearbeiten des Themes, prüft jeden Wert und ignoriert alle
 versteht. So funktioniert Wetter für Tag und Nacht (oder je Chat) wie jedes andere Token.
 
 | Token | Werte |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `--mari-weather-style`           | `smooth` (Standard) oder `pixel`: Die Ebene wird in niedriger Auflösung gezeichnet und scharf hochskaliert; Partikel werden zu quadratischen Zellen |
 | `--mari-weather-pixel-size`      | 2 bis 6 (px pro Zelle), Standard 3 |
 | `--mari-weather-<kind>-color`    | Eine einfache Farbe (`#hex`, ein Farbname, `rgb()`, `hsl()`), keine Verläufe oder Bilder |
@@ -397,7 +409,7 @@ Arten: `rain`, `snow`, `hail`, `fog`, `dust`, `leaf` (windiges Wetter), `petal` 
 Während das Wetter eines Chats angezeigt wird, trägt `<html>` zwei Wörter aus festen Listen (nie den eigenen Text der Geschichte):
 
 | Attribut | Werte |
-| ------------------- | --------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `data-mari-weather` | `clear`, `cloudy`, `rain`, `storm`, `snow`, `hail`, `fog`, `sand`, `ash`, `embers`, `wind`, `blossom`, `aurora` |
 | `data-mari-sky`     | `dawn`, `day`, `dusk`, `night`                                                                                  |
 | `data-mari-shelter` | `indoors` oder `outdoors` (fehlt, wenn die App es nicht erkennen kann) |
@@ -443,7 +455,7 @@ Beide halten bei `prefers-reduced-motion` und der App-Einstellung „Umgebungsan
 ### Auf `<html>`
 
 | Attribut | Werte |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `data-theme`                    | `dark`, `light`                                                                                          |
 | `data-visual-theme`             | `default` (Marinara), `sillytavern` (Dottore), `stage`                                                   |
 | `data-overhaul`                 | `on` (neues Layout, Desktop), `mobile` (neues Layout, Smartphone und Tablet); im alten Layout nicht vorhanden |
@@ -474,7 +486,7 @@ Beide halten bei `prefers-reduced-motion` und der App-Einstellung „Umgebungsan
 ### Einzelne Teile
 
 | Selektor | Bedeutung |
-| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `[data-mari-part="message"]`                                                           | Eine Nachrichtenzeile in jedem Chat-Modus: die volle Chat-Breite mit Avatar, Namenszeile und Sprechblase darin. Gestalte die Sprechblase (`bubble` unten), nicht diese Zeile, sonst sitzt jede Sprechblase in einem zweiten Kasten. Hat auch `data-message-id` und `data-message-role` (`user`, `assistant`, `system`, …) sowie die Nachrichtendaten unten |
 | `[data-mari-part="bubble"]`                                                            | Die Sprechblase selbst, in Roleplay und Conversation (`.mari-rp-bubble` / `.texting-bubble`). Hintergrund, Rahmen, Radius und Schatten gehören hierher |
 | `[data-mari-part="message"][data-latest]`                                              | Die neueste Antwort des Charakters |
@@ -548,7 +560,7 @@ Jede Nachricht enthält Angaben zum Verfasser, ihrer Nummer und der benötigten 
 und `attr()` sowie als CSS-Variablen für `content:` und `counter()`:
 
 | Attribut | Variable | Wert |
-| --------------------- | ------------------ | ------------------------------------------------------------------------------------------ |
+| --- | --- | --- |
 | `data-character-id`   |                    | Die ID des Charakters (fehlt bei deinen eigenen Nachrichten) |
 | `data-character-name` | `--mari-msg-char`  | Der Anzeigename (`--mari-msg-char` ist eine Zeichenfolge in Anführungszeichen) |
 | `data-character`      |                    | Der Name kleingeschrieben mit `-` statt Leerzeichen, für Selektoren: `[data-character="captain-faye"]` |
@@ -625,6 +637,8 @@ verschiedenen Orten zeigen also jeweils die richtige Hälfte. Eine Theme-Datei k
 `"settings": { "colorScheme": "time", "dayStart": "07:00", "nightStart": "19:00" }` (oder
 `"system"`). Die Importvorschau bietet das wie jede andere Einstellung an.
 
+<a id="theme-files"></a>
+
 ## Theme-Dateien
 
 Beim Export wird ein Theme als eine JSON-Datei gespeichert:
@@ -676,6 +690,8 @@ haben zusammen 6 MiB. Ein Bild, das nicht hineinpasst, wird einzeln unter Angabe
 des Themes wird trotzdem installiert. Reine `.css`-Dateien, `{ "name", "css" }` und der ältere
 `marinara.theme-folder`-Export lassen sich weiterhin importieren.
 
+<a id="keeping-a-theme-fast"></a>
+
 ## Ein Theme schnell halten
 
 Auf Smartphones und Tablets, vor allem iPads mit Safari, macht sich langsames CSS bei jedem Tippen bemerkbar. Die meisten Themes laufen gut;
@@ -701,7 +717,7 @@ als Literale auf jedem Element in die Ebene `mari-protected` geschrieben (lib/ac
 ein Theme sie nicht aufheben kann, auch nicht durch Neudefinieren von Variablen. Solange eine Option aus ist, kann ein Theme Folgendes setzen:
 
 | Token | Verwendung |
-| ------------------------------------------------------ | ---------------------------------------------------------------- |
+| --- | --- |
 | `--mari-focus-ring-color` | Der normale Fokusring der App (standardmäßig `--primary`) |
 | `--mari-cvd-good`, `--mari-cvd-warn`, `--mari-cvd-bad` | Status- und Anzeigefarben, wenn du ein eigenes Blau-Orange-Paar möchtest |
 
@@ -719,6 +735,8 @@ Bei Grafiken haben drei weitere Einstellungen Vorrang vor einem Theme:
 Nutze die Status- und Anzeige-Tokens oben statt fester Grün- und Rottöne, damit der Schalter für Farben bei Farbsehschwäche
 auch dein Theme erreicht. Sprunglinks (`.mari-skip-link`) bleiben erreichbar, egal was ein Theme macht.
 Die Importvorschau zeigt dem Nutzer an, wenn ein Theme eine dieser Einstellungen zu ändern versucht.
+
+<a id="safety"></a>
 
 ## Sicherheit
 
@@ -784,6 +802,8 @@ Die Importvorschau zeigt dem Nutzer an, wenn ein Theme eine dieser Einstellungen
   dem Behalten. Ohne Antwort wird zurückgekehrt; Darüberfahren oder Fokussieren der Leiste pausiert den Countdown. Dreimal Escape
   schaltet eigene Themes im Tab aus. Ein Escape, das Strg+K, ein Menü oder ein von der App angezeigtes Dialogfenster
   schließt, zählt nicht.
+
+<a id="changes"></a>
 
 ## Änderungen
 

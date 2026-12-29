@@ -45,7 +45,7 @@ Możesz zaimportować zapis czatu w pliku `.jsonl` z aplikacji SillyTavern lub M
 
 1. Kliknij zakładkę trybu, w którym ma się znaleźć czat.
 2. Kliknij przycisk **Importuj** (strzałka pobierania) u góry listy. Jego etykieta to **Importuj czat JSONL z aplikacji SillyTavern lub Marinara**.
-3. Wybierz plik `.jsonl`.
+3. Wskaż plik `.jsonl`.
 
 Marinara tworzy czat, otwiera go i pokazuje **Imported N messages**. Formaty eksportu i eksport zbiorczy opisuje przewodnik [Eksport i import czatów](export-import.md).
 
@@ -60,6 +60,8 @@ Nazwa czatu jest tylko dla ciebie. Nie trafia do modelu.
 3. Wpisz nową nazwę, a potem naciśnij <kbd>Enter</kbd> albo kliknij znak zaznaczenia.
 
 Jak otworzyć ten panel, opisuje [Panel **Ustawienia czatu** – przegląd](chat-settings.md).
+
+<a id="delete-a-chat"></a>
 
 ## Usuwanie czatu
 
@@ -76,6 +78,8 @@ Jeśli czat ma kilka gałęzi, okno podaje ich liczbę i daje dwie możliwości:
 Jak zarządzać gałęziami bez usuwania czatu, opisuje [Gałęzie czatu](branches.md).
 
 Ustawienie całej aplikacji **Confirm deletes you can undo** decyduje, czy Marinara pyta, zanim czat, postać, persona, lorebook lub preset trafi do sekcji Ostatnio usunięte. Domyślnie jest wyłączone, bo **Cofnij** i **Ostatnio usunięte** pozwalają przywrócić element. Znajdziesz je w **Ustawienia → Ogólne → Potwierdzenia i pomoc**. Trwałe usuwanie (**Usuń teraz** lub **Opróżnij kosz** w sekcji Ostatnio usunięte) zawsze wymaga potwierdzenia.
+
+<a id="recently-deleted"></a>
 
 ### Ostatnio usunięte
 
@@ -138,6 +142,8 @@ Każdy wiersz pokazuje liczbę wiadomości po informacji o czasie. W czacie z ga
 
 Lista początkowo pokazuje 40 czatów i dodaje kolejne 40, gdy przewiniesz ją prawie do końca.
 
+<a id="when-the-list-updates"></a>
+
 ## Kiedy lista się odświeża
 
 Żeby aplikacja działała szybko, lista czatów nie odświeża się przez cały czas:
@@ -148,6 +154,8 @@ Lista początkowo pokazuje 40 czatów i dodaje kolejne 40, gdy przewiniesz ją p
 - Czat otwarty na ekranie co 15 sekund i po każdym powrocie do niego sprawdza, czy inne urządzenie dodało turę, swipe lub edycję jego najnowszej wiadomości. Jeśli tak, nowe tury pojawiają się same, a lista czatów też się odświeża. Sprawdzanie czeka, gdy to urządzenie pisze odpowiedź lub zapisuje zmianę.
 - Serwer nie może sam wysłać innych zmian do twojego urządzenia. Jeśli masz otwartą aplikację na dwóch urządzeniach obok siebie, przełącz się z niej do innej aplikacji i wróć, żeby zobaczyć zmiany ustawień, starszych wiadomości lub innych czatów z drugiego urządzenia.
 
+<a id="selecting-multiple-chats"></a>
+
 ## Zaznaczanie wielu czatów
 
 1. Kliknij przycisk **Select chats** (wybór czatów) ze znakiem zaznaczenia u góry listy.
@@ -156,9 +164,11 @@ Lista początkowo pokazuje 40 czatów i dodaje kolejne 40, gdy przewiniesz ją p
 
 **Eksportuj** pobiera zaznaczone czaty jako jeden plik `.zip` z plikami `.jsonl`. **Usuń** usuwa je (jeśli **Confirm deletes you can undo** jest włączone, najpierw pyta okno **Usunąć czaty (N)?**), a potem na kilka sekund pojawia się komunikat **Przeniesiono czaty do sekcji Ostatnio usunięte: N** z przyciskiem **Cofnij**. **Cofnij** przywraca je wszystkie; później przywróć je z sekcji [Ostatnio usunięte](#recently-deleted) w ciągu 30 dni. Kliknij ponownie przycisk ze znakiem zaznaczenia, żeby wyjść z trybu zaznaczania. Przełączenie zakładki też czyści zaznaczenie.
 
+<a id="applying-a-chat-setup-to-several-chats"></a>
+
 ### Stosowanie konfiguracji czatu do kilku czatów
 
-Na zakładkach Conversation i Roleplay **Konfiguracja czatu** stosuje [konfigurację czatu](settings-profiles.md) do każdego zaznaczonego czatu. Wybierz **Domyślne**, żeby przywrócić ustawienia domyślne, co wyłącza wiadomości autonomiczne. Świadomość innych czatów jest domyślnie włączona, więc ta opcja pozostawia ją włączoną. Żeby wyłączyć obie funkcje w wielu czatach naraz, zapisz konfigurację czatu z obiema wyłączonymi i zastosuj ją.
+Na zakładkach Conversation i Roleplay **Konfiguracja czatu** stosuje [konfigurację czatu](settings-profiles.md) do każdego zaznaczonego czatu. Wybierz **Domyślne**, żeby przywrócić ustawienia domyślne, co wyłącza wiadomości autonomiczne. Świadomość innych czatów jest domyślnie włączona, więc zastosowanie opcji **Domyślny** pozostawia ją włączoną. Żeby wyłączyć obie funkcje w wielu czatach naraz, zapisz konfigurację czatu z obiema wyłączonymi i zastosuj ją.
 
 1. Zaznacz czaty, a potem kliknij **Konfiguracja czatu**.
 2. Wybierz konfigurację czatu z listy.

@@ -1,6 +1,6 @@
 # 다운로드 가능한 에이전트 레퍼런스
 
-이 가이드에서는 **Library → Agents**(라이브러리 → 에이전트)에 있는 Marinara의 공식 자체 제작 에이전트를 그룹별로 소개합니다. 새로 설치한 상태에는 에이전트가 들어 있지 않습니다. 에이전트의 소스와 카탈로그는 [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents)에 공개되어 있습니다. 항목마다 에이전트가 하는 일, 실행 시점, 사용 가능한 곳, 주요 설정을 적어 두었습니다. 에이전트를 설치하고 켜는 방법은 [에이전트: 채팅을 도와주는 AI](agents-overview.md)를 먼저 읽어 보세요. **staging only**(staging 전용)로 표시된 항목은 Engine staging 사용자가 쓸 수 있으며, 안정 버전 사용자에게는 패키지가 안정 버전으로 올라간 뒤 표시됩니다.
+이 가이드에서는 **Library → Agents**(라이브러리 → 에이전트)의 공식 에이전트를 **Chat settings → Agents**(채팅 설정 → 에이전트)에 표시되는 그룹별로 소개합니다. 라이브러리 페이지에서는 같은 에이전트를 **Chat games**(채팅 게임), **Adventure tools**(모험 도구) 같은 자체 섹션으로 나눕니다. 새로 설치한 상태에는 에이전트가 들어 있지 않습니다. 에이전트의 소스와 카탈로그는 [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents)에 공개되어 있습니다. 항목마다 에이전트가 하는 일, 실행 시점, 사용 가능한 곳, 주요 설정을 적어 두었습니다. 에이전트를 설치하고 켜는 방법은 [에이전트: 채팅을 도와주는 AI](agents-overview.md)를 먼저 읽어 보세요. **staging only**(staging 전용)로 표시된 항목은 Engine staging 사용자가 쓸 수 있으며, 안정 버전 사용자에게는 패키지가 안정 버전으로 올라간 뒤 표시됩니다.
 
 ## 이 문서를 읽는 법
 
@@ -8,7 +8,7 @@
 
 항목마다 같은 요약 정보를 보여 줍니다.
 
-- **단계** 또는 **연동 방식**: 파이프라인 에이전트가 언제 실행되는지입니다. **Pre-Generation**(생성 전)은 답변 전에 실행되며 프롬프트에 텍스트를 추가할 수 있습니다. **Parallel**(병렬)은 답변과 동시에 실행되므로 완성된 텍스트를 보지 못합니다. **Post-Processing**(후처리)은 답변 뒤에 실행되어 답변을 읽을 수 있습니다. 일부는 답변을 고쳐 쓰기도 합니다. World Maps, Calls, Conversation 게임 같은 기능 패키지는 실행 단계 대신 해당 채팅 화면에 바로 연결됩니다. Apps는 전용 **Home**(홈) 탭에서 열립니다.
+- **단계** 또는 **연동 방식**: 파이프라인 에이전트가 실행되는 시점입니다. **Pre-generation**(생성 전), **Parallel**(병렬), **Post-Processing**(후처리)이 있습니다([에이전트 실행 시점](agents-overview.md#when-agents-run) 참고). World Maps, Calls, Conversation 게임 같은 기능 패키지는 실행 단계 대신 해당 채팅 화면에 바로 연결됩니다. Apps는 전용 **Home**(홈) 탭에서 열립니다.
 - **사용 가능한 곳**: 그 에이전트를 추가할 수 있는 채팅 모드입니다. 대부분의 에이전트는 Roleplay에서 동작합니다.
 - **주요 설정**: 가장 자주 바꾸게 되는 설정으로, **Chat settings**(채팅 설정)의 에이전트 카드에 있습니다.
 
@@ -16,11 +16,13 @@
 
 Roleplay에서는 Illustrator의 실행 간격을 채팅마다 **Chat settings**의 Illustrator 카드에서 설정합니다. 에이전트 설정에 지정한 값은 자체 값이 없는 채팅에 적용되는 기본값입니다. Illustrator는 **0**도 허용합니다. 0이면 자동으로 실행되지 않으며, Gallery 작업에서는 계속 쓸 수 있습니다.
 
+<a id="activation-keywords-and-questions"></a>
+
 ### 활성화 키워드와 질문
 
 대부분의 파이프라인 에이전트에는 [사용자 지정 에이전트](custom-agents.md#activation-keywords)와 같은 **Activation Keywords**(활성화 키워드) 섹션이 있습니다. 할 일이 없는 턴에 에이전트를 건너뛰려면 이 섹션을 채우세요. 예를 들어 Prose Guardian에 **Banned Words**(금지어) 목록과 같은 단어를 넣고 **Scan Depth**(깊이 스캔)를 1로 설정하면, 새 답변에 그 단어가 나올 때만 실행됩니다. 키워드는 대소문자를 구분하지 않고 단어의 어느 부분에 있든 일치하므로 `voss`는 `Vossberg`에도 일치합니다. 이 경우 실행이 한 번 더 일어날 뿐입니다. 대신 [활성화 질문](custom-agents.md#activation-questions)으로 Decision 모델에 예 또는 아니요로 답하는 질문을 보내 실행 여부를 정할 수도 있습니다.
 
-섹션을 비워 두면 에이전트는 이전처럼 실행됩니다. 턴을 건너뛴 트래커는 다시 실행될 때까지 마지막 상태를 유지합니다. Storyboard, Illustrator, Knowledge Retrieval, Knowledge Router에는 자체 활성화 규칙이 있으며 이 섹션이 표시되지 않습니다.
+섹션을 비워 두면 에이전트가 스케줄이 허용하는 모든 턴에 실행됩니다. 턴을 건너뛴 트래커는 다음 실행까지 마지막 상태를 유지합니다. Storyboard, Illustrator, Knowledge Retrieval, Knowledge Router에는 자체 활성화 규칙이 있으며 이 섹션이 표시되지 않습니다.
 
 ## Apps
 
@@ -38,32 +40,21 @@ Apps는 **Home**에 전용 탭이 있습니다. 채팅에 추가하지 않고 �
 
 ### Slurp
 
-캐릭터를 위한 비공개 소셜 앱입니다. 캐릭터와 페르소나를 크리에이터로 만들어 공개 사진이나 잠긴 사진을 올리면, 가상의 관객이 팔로우하고, 구독하고, 구매하고, 댓글과 메시지를 보냅니다. 기본 설정은 성인 콘텐츠에 맞춰져 있습니다. 모두 가상의 놀이입니다. 가격은 허구이며 실제 결제는 일어나지 않습니다.
+캐릭터를 위한 비공개 소셜 앱입니다. 캐릭터와 페르소나를 크리에이터로 만들어 공개 사진이나 잠긴 사진을 올리면, 가상의 관객이 팔로우하고, 구독하고, 구매하고, 댓글과 메시지를 보냅니다. 기본 설정은 성인 콘텐츠에 맞춰져 있습니다. 모든 활동은 시뮬레이션입니다. 가격은 허구이며 실제 결제는 일어나지 않습니다.
 
 - **연동 방식**: **Home**의 전용 **Slurp** 탭에서 열리는 앱입니다.
 - **사용 가능한 곳**: Home.
 - **주요 설정**: 설치하고 안내가 나오면 다시 시작한 다음 **Home → Slurp**을 여세요. 채팅의 캐릭터가 최근 Slurp 게시물과 메시지를 기억하게 하려면 그 채팅의 **Chat settings**에서 **Connected chats**(연결된 채팅) 아래에 있는 **Include Slurp activity**(Slurp 활동 포함)를 켜세요. Slurp 설정에서도 해당 채팅 모드의 이어받기가 켜져 있어야 합니다. **Slurp Settings → Autopurge**는 공간을 아끼기 위해 오래된 Slurp 미디어를 지웁니다. 기본값은 꺼짐입니다.
-- **이전 이름**: 이전 카탈로그에서는 **Slurp Remastered**라는 이름으로, 지원이 끝나 더 이상 업데이트되지 않는 **Slurp Legacy** 옆에 표시됩니다.
 - **전체 가이드**: [Slurp 패키지 가이드](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/slurp2/README.md).
 
 ### Gacha Forge
 
-내가 설명한 세계로 만들어지는 가챠 게임입니다. 뽑기를 돌릴 배너, 모델이 쓰고 그리는 등장인물, 비주얼 노벨 내레이터가 들려주는 스토리 챕터, 그리고 전투, 장비, 이벤트가 있습니다. 로어북으로 세계를 채울 수도 있지만 직접 쓴 시나리오만으로도 충분합니다.
+내가 설명한 세계로 만들어지는 가챠 게임입니다. 뽑기를 돌릴 배너, 모델이 설정을 쓰고 그림을 그리는 등장인물, 비주얼 노벨 내레이터가 들려주는 스토리 챕터, 그리고 전투, 장비, 이벤트가 있습니다. 로어북으로 세계의 세부 설정을 제공할 수도 있지만 직접 쓴 시나리오만으로도 충분합니다.
 
 - **연동 방식**: **Home**의 전용 **Gacha Forge** 탭에서 열리는 앱입니다.
 - **사용 가능한 곳**: Home.
 - **주요 설정**: 설치하고 안내가 나오면 다시 시작한 다음 **Home → Gacha Forge**를 여세요. 제거하면 재시작 후 탭이 사라집니다.
 - **전체 가이드**: [Gacha Forge 패키지 가이드](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/gacha-forge/README.md).
-
-### Modern Life Sim
-
-인생 시뮬레이션입니다. 시간이 흐르는 작은 마을에서 살아가며 일자리를 지키고, 청구서를 내고, 기력과 허기를 챙겨야 합니다. 주변 사람들은 내 캐릭터 카드에서 나오며, 중요한 장면은 비주얼 노벨 내레이터가 들려줍니다.
-
-- **연동 방식**: **Home**의 전용 **Life Sim** 탭에서 열리는 앱입니다.
-- **사용 가능한 곳**: Home.
-- **제공 범위**: **Staging only**(staging 전용). Engine **2.4.4+**(4.0.0 미만)가 필요합니다. 알파 버전입니다. 업데이트가 이전 저장 데이터에 필요한 부분을 바꾸면 그 저장 데이터를 열 때 Life Sim이 알려 줍니다. 새 인생을 시작하거나 위험을 감수하고 계속할 수 있습니다.
-- **주요 설정**: 설치하고 안내가 나오면 다시 시작한 다음 **Home → Life Sim**을 여세요. 텍스트 연결이 필요합니다. 이미지 연결은 선택 사항이며, 없으면 장소에 일러스트 카드가 표시됩니다. 선택형 모듈은 인생마다 직접 켜기 전까지 꺼져 있습니다. **Adult** 모듈은 성인인지 확인해 달라고 요청합니다.
-- **전체 가이드**: [Modern Life Sim 패키지 가이드](https://github.com/Pasta-Devs/Marinara-Agents/blob/staging/packages/modern-life-sim/README.md).
 
 ### Story Writer
 
@@ -71,28 +62,25 @@ Apps는 **Home**에 전용 탭이 있습니다. 채팅에 추가하지 않고 �
 
 - **연동 방식**: **Home**의 전용 **Story Writer** 탭에서 열리는 앱입니다.
 - **사용 가능한 곳**: Home.
-- **제공 범위**: **v2.5.1**보다 새로운 Marinara Engine(다음 릴리스 또는 현재 staging 빌드)이 필요합니다.
 - **주요 설정**: 설치하고 안내가 나오면 다시 시작한 다음, **Home → Story Writer**를 열고 사이드바에서 텍스트 연결을 고르세요. 이야기는 Marinara 서버에 저장됩니다. 새 이야기를 시작하고, 이전 이야기로 돌아가고, Markdown이나 일반 텍스트로 다운로드할 수 있습니다.
 - **전체 가이드**: [Story Writer 패키지 가이드](https://github.com/Pasta-Devs/Marinara-Agents/blob/staging/packages/story-writer/README.md).
 
-<a id="otome-hearth"></a>
 ### Otome Hearth
 
 캐릭터로 만든 1인용 오토메 게임입니다. 연애 상대가 선택을 기억하고 메시지와 데이트를 하며, 플레이로 얻은 Starlight로 외전과 의상을 엽니다. 현금 결제나 스태미나 타이머는 없습니다.
 
 - **통합**: **홈**의 전용 **Otome Hearth** 탭 앱.
-- **사용 위치**: Home.
+- **사용 가능한 곳**: Home.
 - **지원 조건**: Engine **2.5.1+**(4.0.0 미만) 필요. 네트워크 연결, 서버 경로, 로컬 저장소, **홈** 탭 UI를 요청합니다.
-- **주요 설정**: 설치하고 안내 시 재시작한 뒤 **홈 → Otome Hearth**를 여세요. 캐릭터 설정집, **Lines & Veils** 콘텐츠 한도, 선택적 **Remind Me** 추적을 앱에서 설정합니다.
+- **주요 설정**: 설치하고 안내 시 재시작한 뒤 **홈 → Otome Hearth**를 여세요. 캐릭터 설정집, **Lines & Veils** 콘텐츠 한도, 선택적 **Remind me** 추적을 앱에서 설정합니다.
 - **전체 가이드**: [Otome Hearth](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/otome-forge/README.md).
 
-<a id="saucelings"></a>
 ### Saucelings
 
-**홈 → Saucelings**와 위젯의 가상 반려동물입니다. 돌보는 캐릭터가 자기 일정으로 먹이고 놀고 안아 주며 부족한 부분은 내가 채웁니다.
+**Home → Saucelings**와 Home 위젯에서 키우는 가상 펫입니다. 내 캐릭터 한 명을 돌보미로 정하면 그 캐릭터가 자기 일정에 맞춰 펫에게 먹이를 주고, 놀아 주고, 안아 줍니다. 돌보미가 돌보지 않을 때는 직접 펫을 돌봅니다.
 
 - **통합**: 전용 **Saucelings** 탭과 **홈** 위젯 앱.
-- **사용 위치**: Home.
+- **사용 가능한 곳**: Home.
 - **지원 조건**: Engine **2.5.0+**(4.0.0 미만) 필요. 채팅 프롬프트 맥락, 서버 경로, 로컬 저장소, **홈** 탭과 위젯 UI를 요청합니다.
 - **주요 설정**: 설치 후 안내 시 재시작하고 **홈 → Saucelings**의 **Nook**, **일지**, **Album**, **Menagerie**, **설정**에서 관리하세요.
 - **전체 가이드**: [Saucelings](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/saucelings/README.md).
@@ -107,7 +95,7 @@ Writer 에이전트는 이야기나 문장을 다듬습니다. 답변 전에 방
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay.
-- **주요 설정**: **Banned Words**(기본값 `ozone`), **Prefer In Writing**(작문 시 선호), **Remove From Writing**(작문에서 제외) 입력란. **Hold message until rewrite**(리라이트까지 메시지 보류)는 기본으로 켜져 있으며, 정리가 끝날 때까지 답변을 숨깁니다. 끄면 다듬기 전 답변이 먼저 보였다가 나중에 교체됩니다.
+- **주요 설정**: **Banned Words**(기본값 `ozone`), **Prefer In Writing**(작문 시 선호), **Remove From Writing**(작문에서 제외) 입력란. **Hold message until rewrite**(리라이트까지 메시지 보류)는 기본으로 켜져 있으며, 정리가 끝날 때까지 답변을 숨깁니다. 끄면 다듬기 전 답변이 먼저 표시되고, 나중에 다듬은 답변으로 교체됩니다.
 
 ### Continuity Checker
 
@@ -128,11 +116,11 @@ Writer 에이전트는 이야기나 문장을 다듬습니다. 답변 전에 방
 
 ### Narrative Director
 
-요청하면 이야기에 한 번짜리 자극을 넣어 줍니다. 이 에이전트가 Roleplay 채팅에서 활성화되어 있으면 **Push Story**(스토리 전개) 버튼이 나타납니다. 버튼을 누르면 다음 답변이 준비되어, 줄거리를 진전시키거나 뜻밖의 사건을 더합니다.
+요청하면 이야기에 한 번짜리 자극을 넣어 줍니다. 이 에이전트가 Roleplay 채팅에서 활성화되어 있으면 **Push Story**(스토리 전개) 버튼이 나타납니다. 버튼을 누르면 다음 답변에 이야기 전개 지침이 적용되어, 줄거리를 진전시키거나 뜻밖의 사건을 더합니다.
 
 - **단계**: Pre-Generation.
 - **사용 가능한 곳**: Roleplay 전용.
-- **주요 설정**: **Story Push Mode**(**Natural**은 진행 중인 이야기를 밀고 나가고, **Random Event**는 그럴듯한 돌발 사건을 더합니다). **Secret Plot**(비밀 플롯)이라는 숨은 장기 전개를 따로 둘 수도 있습니다. [Narrative Director와 Secret Plot](../roleplay/narrative-director.md)을 참고하세요.
+- **주요 설정**: 전개를 미는 설정은 따로 없습니다. 다음 답변의 전개를 정하려면 메시지 입력란 위의 **Push Story**(스토리 전개)를 클릭하고 현재 이야기를 전개하는 **Naturally**(자연스럽게) 또는 그럴듯한 돌발 사건을 추가하는 **Randomly**(무작위로)를 고르세요. **Secret Plot**(비밀 플롯)이라는 숨은 장기 전개를 따로 둘 수도 있습니다. [Narrative Director와 Secret Plot](../roleplay/narrative-director.md)을 참고하세요.
 
 ### Knowledge Retrieval
 
@@ -196,18 +184,18 @@ Tracker 에이전트는 장면, 캐릭터, 내 스탯을 계속 기록합니다.
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay.
-- **주요 설정**: **Add as Prompt Section**(기본 켜짐), 그리고 전용 이미지 연결 선택기가 있는 선택 사항인 **Auto-Generate NPC Avatars**(NPC 아바타 자동 생성) 설정. **Include the outfit in portraits**(초상화에 복장 포함)는 기본으로 켜져 있습니다. 외형만으로 초상화를 그리려면 끄세요. **Change outfits and forms from the story**(이야기에 따라 의상과 모습 변경)는 **Wardrobe**(옷장) 아래에 있으며 기본값은 꺼짐입니다. 이야기에서 채팅 캐릭터가 옷을 갈아입거나 변신하면 트래커가 카드의 옷장에서 일치하는 의상이나 모습으로 전환하거나 다시 해제해 스프라이트에도 반영되게 합니다([옷장으로 캐릭터 옷 입히기](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe) 참고). **Wardrobe instruction**(옷장 지시사항)은 트래커 프롬프트 뒤에 추가되며 수정할 수 있습니다. Character Tracker 결과를 반환하고 트래커를 수정할 수 있는 사용자 지정 에이전트에도 같은 설정이 있습니다. **Character fields**(캐릭터 필드)에는 **Emoji**(이모지), **Mood**(기분), **Look**(외모), **Outfit**(의상), **Thoughts**(생각), **Stats**(스탯) 스위치가 있으며 모두 기본으로 켜져 있습니다. 끈 필드는 모든 채팅에서 트래커 프롬프트, 캐릭터 카드, Game Mode 파티 카드, 채팅·에이전트·사용자 지정 도구 프롬프트로 전송되는 트래커 상태에서 제외됩니다(Storyboard는 저장된 값을 계속 읽습니다). 이전에 저장된 값은 유지되며 필드를 다시 켜면 돌아옵니다. 새 NPC 초상화는 **Look**을 바탕으로 그리므로 **Auto-Generate NPC Avatars**를 쓴다면 켜 두세요. **Default custom fields**(기본 사용자 지정 필드)에는 한 줄에 이름을 하나씩 입력합니다. 이후 트래커가 추가하는 캐릭터에는 이 사용자 지정 필드들이 생기며, 캐릭터를 추가하는 업데이트에서 트래커에 필드를 채우도록 요청합니다. 이미 추적 중인 캐릭터는 기존 필드를 유지합니다.
+- **주요 설정**: **Add as Prompt Section**(기본 켜짐), 그리고 전용 이미지 연결 선택기가 있는 선택 사항인 **Auto-Generate NPC Avatars**(NPC 아바타 자동 생성) 설정. **Include the outfit in portraits**(초상화에 복장 포함)는 기본으로 켜져 있습니다. 캐릭터의 **Look**만으로 초상화를 그리려면 끄세요. **Change outfits and forms from the story**(이야기에 따라 의상과 모습 변경)는 **Wardrobe**(옷장) 아래에 있으며 기본값은 꺼짐입니다. 이야기에서 채팅 캐릭터가 옷을 갈아입거나 변신하면 카드의 옷장에서 일치하는 의상이나 모습을 골라 적용하거나 다시 벗기므로 스프라이트도 따라 바뀝니다([Character Tracker가 의상을 바꾸게 하기](../characters/wardrobe.md#let-the-character-tracker-change-outfits) 참고). **Wardrobe instruction**(옷장 지시사항)은 트래커 프롬프트 뒤에 추가되며 편집할 수 있습니다. Character Tracker 결과를 반환하고 트래커를 편집할 수 있는 사용자 지정 에이전트에도 같은 설정이 있습니다. **Character fields**(캐릭터 필드)에는 **Emoji**, **Mood**, **Look**, **Outfit**, **Thoughts**, **Stats** 스위치가 있으며 기본으로 모두 켜져 있습니다. 끈 필드는 모든 채팅에서 트래커 프롬프트, 캐릭터 카드, Game Mode의 파티 카드, 그리고 채팅, 에이전트, 사용자 지정 도구 프롬프트에 전달되는 트래커 상태에서 빠집니다(Storyboard는 저장된 값을 계속 읽습니다). 이전에 저장된 값은 남아 있으며 필드를 다시 켜면 돌아옵니다. 새 NPC 초상화는 **Look**을 바탕으로 그리므로 **Auto-Generate NPC Avatars**를 쓴다면 켜 두세요. **Default custom fields**(기본 사용자 지정 필드)는 한 줄에 이름 하나씩 입력합니다. 이후 트래커가 새로 추가하는 캐릭터는 이 사용자 지정 필드를 받으며, 트래커는 캐릭터를 추가하는 바로 그 업데이트에서 값을 채우도록 요청받습니다. 이미 추적 중인 캐릭터는 기존 필드를 유지합니다.
 
 ### Beholder
 
-각 캐릭터의 옷을 신체 부위별로 추적하고, 들고 있는 물건, 상처, 없어진 신체 부위, 명시적으로 드러난 부위, 인간이 아닌 종족도 기록합니다. 최근 검증된 스냅샷은 Roleplay **Chat settings**의 Beholder 서랍에 표시됩니다. 이 스냅샷은 Beholder의 다음 추적 호출과 다음 메인 답변에 전달됩니다.
+각 캐릭터의 옷을 신체 부위별로 추적하고, 들고 있는 물건, 상처, 없어진 신체 부위, 명시적으로 드러난 부위, 인간이 아닌 종족도 기록합니다. 최근 검증된 스냅샷은 Roleplay **Chat settings**의 Beholder 서랍에 표시됩니다. Marinara는 이 스냅샷을 Beholder의 다음 추적 호출과 다음 메인 답변에 전달합니다.
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay 전용.
 - **주요 설정**: **Chat settings → Agents → Trackers**(채팅 설정 → 에이전트 → 트래커)에서 추가한 다음, **Configure Beholder**(Beholder 설정)를 열어 연결, 모델, 프롬프트, 컨텍스트, 출력 제한을 고르세요. **Add as Prompt Section**은 기본으로 켜져 있습니다.
 - **프롬프트 템플릿**: Beholder 연결 뒤에 있는 모델에 맞는 템플릿을 고르세요. Marinara는 모델을 감지할 수 없으므로 직접 골라야 합니다. 잘못 골라도 치명적이지는 않지만 결과가 나빠집니다.
   - **SOTA model — one prompt**(고성능 모델용 단일 프롬프트, 기본값): 추적하는 모든 필드를 한 번의 호출로 처리합니다. 강력한 범용 모델을 쓰세요.
-  - **Beholder local model — five passes**(Beholder 로컬 모델용 5회 처리): 내 컴퓨터에서 실행하는, 목적에 맞게 훈련된 [Beholder](https://huggingface.co/GetBeholder/Beholder-GGUF) 추출기(예: koboldcpp나 llama.cpp 뒤의 `Beholder-Q8_0.gguf`)용으로, 추적 영역마다 하나씩 좁은 호출 5개를 사용합니다. 이 모델은 한 번에 한 영역씩 답하므로 단일 프롬프트 템플릿으로는 일부 상태만 반환합니다. 오프라인에서 무료로 실행됩니다.
+  - **Beholder local model — five passes**(Beholder 로컬 모델용 5회 처리): 내 컴퓨터에서 실행하는, 목적에 맞게 훈련된 [Beholder](https://huggingface.co/GetBeholder/Beholder-GGUF) 추출기(예: koboldcpp나 llama.cpp 뒤의 `Beholder-Q8_0.gguf`)용으로, 추적 영역마다 하나씩, 범위를 한정한 호출 5개를 사용합니다. 이 모델은 한 번에 한 영역씩 답하므로 단일 프롬프트 템플릿으로는 일부 상태만 반환합니다. 오프라인에서 무료로 실행됩니다.
 - **출처**: AGPL-3.0-only 라이선스의 [GetBeholder/Beholder-ME](https://github.com/GetBeholder/Beholder-ME)를 바탕으로 만들었습니다. 공식 패키지는 이전 확장 기능의 DOM, 폴링, 로컬 저장소 런타임을 불러오지 않습니다.
 
 ### Persona Stats
@@ -216,7 +204,7 @@ Tracker 에이전트는 장면, 캐릭터, 내 스탯을 계속 기록합니다.
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay.
-- **주요 설정**: **Add as Prompt Section**(기본 켜짐). **Wardrobe** 아래의 **Change outfits and forms from the story**(이야기에 따라 의상과 모습 변경)는 기본적으로 꺼져 있습니다. 켜면 이야기에서 페르소나가 옷을 갈아입거나 변신할 때 페르소나의 옷장에서 일치하는 의상이나 모습으로 전환합니다. Character Tracker가 캐릭터에 적용하는 것과 같은 방식입니다([옷장으로 캐릭터 옷 입히기](../characters/creating-and-editing-characters.md) 참고). **Persona fields**에는 **Status**(상태), **Status bars**(상태바), **RPG pools**, **Outfit**(의상), **Custom fields** 스위치가 있습니다. **Status**와 **Status bars**는 기본적으로 켜져 있고 나머지는 꺼져 있습니다. **RPG pools**는 각 채팅에서 페르소나의 Roleplay Stats에 설정된 HP, MP 등의 풀을 추적합니다. 페르소나에 설정된 값에서 시작하며, 속성은 설정된 값 그대로 유지됩니다. **Outfit**은 옷장과 별개로 페르소나가 입은 옷을 짧게 설명하는 한 줄입니다. **Custom fields**는 **Custom field names** 아래에 한 줄에 하나씩 이름을 입력합니다. 페르소나 필드가 없는 채팅은 이 필드들로 시작하며 에이전트가 내용을 채웁니다. 필드를 끄면 모든 채팅에서 에이전트의 프롬프트, 트래커, 프롬프트에 보내는 트래커 상태에서 해당 필드가 제외됩니다. 이전에 저장된 값은 유지되며 필드를 다시 켜면 돌아옵니다. [캐릭터 색상과 롤플레이 스탯](../characters/colors-and-stats.md)을 참고하세요.
+- **주요 설정**: **Add as Prompt Section**(기본 켜짐). **Wardrobe** 아래에 있는 **Change outfits and forms from the story**는 기본으로 꺼져 있습니다. 이 설정을 켜면 이야기에서 페르소나가 옷을 갈아입거나 변신할 때 페르소나의 옷장에서 일치하는 의상이나 모습으로 바꿉니다. Character Tracker가 캐릭터에 적용하는 방식과 같습니다([옷장: 의상과 변신](../characters/wardrobe.md) 참고). **Persona fields**(페르소나 필드)에는 **Status**(상태), **Status bars**(상태바), **RPG pools**(RPG 풀), **Outfit**(복장), **Custom fields**(사용자 지정 필드) 스위치가 있습니다. **Status**와 **Status bars**는 기본적으로 켜져 있고 나머지는 꺼져 있습니다. **RPG pools**는 각 채팅에서 페르소나의 Roleplay Stats에 설정된 HP, MP 등의 풀을 추적합니다. 페르소나에 설정된 값에서 시작하며, 속성은 설정된 값 그대로 유지됩니다. **Outfit**은 옷장과 별개로 페르소나가 입은 옷을 짧게 설명하는 한 줄입니다. **Custom fields**는 **Custom field names** 아래에 한 줄에 하나씩 이름을 입력합니다. 페르소나 필드가 없는 채팅은 이 필드들로 시작하며 에이전트가 내용을 채웁니다. 필드를 끄면 모든 채팅에서 에이전트의 프롬프트, 트래커, 프롬프트에 보내는 트래커 상태에서 해당 필드가 제외됩니다. 이전에 저장된 값은 유지되며 필드를 다시 켜면 돌아옵니다. [캐릭터 색상과 롤플레이 스탯](../characters/colors-and-stats.md)을 참고하세요.
 
 ### Custom Tracker
 
@@ -240,7 +228,7 @@ Tracker 에이전트는 장면, 캐릭터, 내 스탯을 계속 기록합니다.
 
 - **단계**: Post-Processing이며, 이후 답변에 인벤토리 컨텍스트를 제공합니다.
 - **사용 가능한 곳**: Roleplay. 파티원이나 NPC가 아닌 활성 페르소나를 추적합니다.
-- **제공 범위**: Engine **2.4.6+**가 필요합니다.
+- **제공 범위**: Engine **2.4.6+** 가 필요합니다.
 - **설정 방법**: 설치하고 안내가 나오면 다시 시작하세요. 각 Roleplay 채팅의 **Chat settings → Agents**에서 에이전트를 켜고, **Trackers**에 Quartermaster를 추가한 다음 모델 연결을 고르세요. Tracker panel 위의 실행 버튼으로 플로팅 패널을 여세요.
 - **주요 기능**: 아이템 장착과 보관, 의상 저장, 인벤토리 복원이나 최근 트래커 변경 되돌리기, 채팅 설정 내보내기와 가져오기. 이미지 생성은 전용 이미지 연결을 사용합니다. 외모 매크로나 아바타 교체를 켜기 전에 [Quartermaster 패키지 가이드](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/quartermaster/README.md)를 확인하세요.
 
@@ -258,17 +246,17 @@ Roleplay 그룹 채팅에 있는 캐릭터 카드 사이의 관계와, 각 캐�
 
 Roleplay 채팅마다 짧고 편집 가능한 기억 보관함을 유지합니다. 채팅을 묶음 단위로 읽고, 현재와 과거 참여자별로 기억을 정리하며, 해결된 기억은 복원할 수 있는 Resolved 목록으로 옮깁니다. 정확한 표현이 중요할 때는 짧은 대사 한 줄을 기억에 그대로 담을 수 있습니다.
 
-답변이 끝날 때마다 단어 일치 방식으로 가장 관련 있는 활성 기억만 트래커에 넘깁니다. 트래커는 장면에 상기가 필요한지 판단하고, 넘겨받은 기억 중에서만 고를 수 있습니다. 회상 중에는 새 기억을 만들 수 없습니다.
+답변이 끝날 때마다 Marinara는 단어 일치 방식으로 가장 관련 있는 활성 기억만 트래커에 넘깁니다. 트래커는 장면에 상기(기억을 떠올리게 하는 알림)가 필요한지 판단하고, 넘겨받은 기억 중에서만 고를 수 있습니다. 회상 중에는 새 기억을 만들 수 없습니다.
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay 전용.
 - **주요 설정**: **Vault sca connection**(기본값: Agent 연결), **Messages per batch**(20), **Maximum memories created per character**(10), **Maximum memories considered per character**(5), **Maximum memories injected**(3). 첫 백필에는 **Scan chat**을 쓰고, 기억을 검색, 추가, 편집, 해결, 복원, 삭제하려면 **Open vault**를 쓰세요.
-- **프롬프트 배치**: 프리셋 마커가 없으면 선택된 상기 내용은 다음 답변의 `<context><memory_nags>…</memory_nags></context>` 안에 들어갑니다. 직접 배치하려면 Memory Nag Agent 섹션을 추가하세요.
+- **프롬프트 배치**: 프리셋 마커가 없으면 선택된 상기 내용은 다음 답변의 프롬프트에서 `<context><memory_nags>…</memory_nags></context>` 안에 들어갑니다. 직접 배치하려면 Memory Nag Agent 섹션을 추가하세요.
 - **데이터**: 보관함은 채팅 하나에 속하며, 패키지를 끄거나 제거해도 남아 있습니다. 기억 삭제는 영구적이며 항상 먼저 확인을 요청합니다.
 
 ### World Maps
 
-중첩된 장소와 공간 연결을 이야기에 더합니다. 지역, 구역, 방, 연결 통로를 직접 만들고 장소 사이를 이동하며, 현재 위치가 생성에 공간 컨텍스트를 더합니다. Game Mode에서는 세계 지도 화면도 쓸 수 있습니다.
+중첩된 장소와 공간 연결을 이야기에 더합니다. 지역, 구역, 방, 연결 통로를 직접 만들고 장소 사이를 이동하며, 현재 위치가 컨텍스트로 프롬프트에 추가됩니다. Game Mode에서는 세계 지도 화면도 쓸 수 있습니다.
 
 - **연동 방식**: 생성 단계 에이전트 대신 지도 UI와 채팅 컨텍스트를 제공하는 기능 패키지입니다.
 - **사용 가능한 곳**: Roleplay, Game.
@@ -277,11 +265,11 @@ Roleplay 채팅마다 짧고 편집 가능한 기억 보관함을 유지합니�
 
 ## Misc 에이전트
 
-Misc 에이전트는 이미지, 음악, 관객 반응, 카드 업데이트 같은 부가 요소를 더합니다.
+기타 에이전트는 이미지, 음악, 관객 반응, 카드 업데이트 등의 기능을 더합니다. 이 그룹에는 Calls, Storyboard, 2D 및 3D Avatars 같은 기능 패키지와 Conversation 채팅 게임(UNO부터 Wordle까지)도 들어 있습니다. **Library → Agents**(라이브러리 → 에이전트)에서는 이 게임들을 **Chat games**(채팅 게임) 아래에 표시합니다.
 
 ### Echo Chamber
 
-장면에 반응하는 실시간 관객을 흉내 내어 채팅 영역에 떠 있는 **Echo**(에코) 위젯에 보여 줍니다. 30초마다 새 반응이 하나씩 공개됩니다.
+장면에 반응하는 실시간 관객을 흉내 내어 채팅 영역에 떠 있는 **Echo**(에코) 위젯에 보여 줍니다. 기본으로 30초마다 새 반응이 하나씩 공개됩니다. 설정에서 1~300초로 바꿀 수 있습니다.
 
 - **단계**: Parallel.
 - **사용 가능한 곳**: Roleplay.
@@ -303,8 +291,8 @@ Misc 에이전트는 이미지, 음악, 관객 반응, 카드 업데이트 같�
 이미지와 동영상을 만듭니다. 중요한 장면의 시각 프롬프트를 써서 내 이미지 또는 동영상 서비스로 보냅니다.
 
 - **단계**: Post-Processing.
-- **사용 가능한 곳**: Roleplay.
-- **주요 설정**: Illustrator는 기본적으로 사용자와 어시스턴트 메시지 5개마다 한 번 실행됩니다. Roleplay 채팅마다 카드의 **Image Run Interval**(이미지 실행 간격)로 이 값을 바꿀 수 있습니다. **Illustrator makes**가 **Pictures and clips** 또는 **Clips only**이면 자동 클립은 **Video Run Interval**(동영상 실행 간격)을 사용합니다. 자동 클립을 끄려면 **Video Run Interval**을 **0**으로 설정하세요. 설정에는 **Prompt model**, **Image style**, **Attach card appearance**, **Send avatar references**가 있습니다. 전체 설정 방법은 [Illustrator 에이전트](../media/illustrator-agent.md)에서 설명합니다.
+- **사용 가능한 곳**: Roleplay. Game Mode는 대신 **Chat settings**의 **Game Illustrator** 스위치를 사용하며, Illustrator를 설치하면 Conversation 셀카도 추가됩니다.
+- **주요 설정**: 채팅별로 설정하는 **Image Run Interval**(이미지 실행 간격)과 **Video Run Interval**(동영상 실행 간격)([그리는 빈도 조절하기](../media/illustrator-agent.md#control-how-often-it-draws) 참고). 설정에는 **Prompt model**, **Image style**, **Attach card appearance**, **Send avatar references**가 있습니다. 전체 설정 방법은 [Illustrator 에이전트](../media/illustrator-agent.md)에서 설명합니다.
 
 ### Lorebook Keeper
 
@@ -312,7 +300,7 @@ Misc 에이전트는 이미지, 음악, 관객 반응, 카드 업데이트 같�
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay. Game Mode에서는 세션 종료 시점에 실행되는 변형인 **Game Session Keeper**가 같은 일을 합니다.
-- **주요 설정**: 기본적으로 사용자와 어시스턴트 메시지 8개마다 한 번 실행됩니다. 항목을 넣을 곳은 **Target lorebook**(적용할 로어북)으로 정하며, 자동 선택 옵션도 있습니다. 고급 프롬프트는 쓰기 가능한 로어북 이름이나 `world`, `npc`, `scene`, `player` 같은 별칭을 반환할 수 있습니다. 별칭 대상이 없으면 새로 만들어 채팅에 연결합니다. 대상을 정하지 않으면 단일 로어북 동작이 그대로 유지됩니다.
+- **주요 설정**: 기본적으로 사용자와 어시스턴트 메시지 8개마다 한 번 실행됩니다. 항목을 넣을 곳은 **Target lorebook**(적용할 로어북)으로 정하며, 자동 선택 옵션도 있습니다. 고급 프롬프트는 쓰기 가능한 로어북 이름이나 `world`, `npc`, `scene`, `player` 같은 별칭을 반환할 수 있습니다. 별칭 대상이 없으면 새로 만들어 채팅에 연결합니다. 대상을 정하지 않으면 Lorebook Keeper는 이전처럼 로어북 하나에 기록합니다.
 - **저장된 메시지를 채팅 기록에서 제외**(Lorebook Keeper 카드): 마지막 성공 실행까지 기록에서 빼고 최신 일부(기본 10개)를 남깁니다. 채팅에는 남고 사실은 로어북으로 프롬프트에 갑니다. **오래된 메시지 단계별 제거**는 단계째로 뺍니다.
 - **요약과 함께 실행**: 자동 요약과 같은 답장에 실행하며 자체 횟수를 쓰지 않습니다. 새 항목과 제외 기록을 요약 턴에 함께 바꿔 캐시가 한 번 깨집니다. 요약을 끄면 자체 횟수를 씁니다.
 
@@ -338,7 +326,7 @@ Misc 에이전트는 이미지, 음악, 관객 반응, 카드 업데이트 같�
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay, Game.
-- **주요 설정**: 제공자는 **Music Player**(음악 플레이어) 설정에서 고르며, 제공자마다 설정이 따로 필요합니다. Spotify, YouTube, 로컬 음악의 전체 절차는 [Music DJ](../media/music.md)에서 설명합니다.
+- **주요 설정**: 제공자는 **Music player**(음악 플레이어) 설정에서 고르며, 제공자마다 설정이 따로 필요합니다. Spotify, YouTube, 로컬 음악의 전체 절차는 [Music DJ](../media/music.md)에서 설명합니다.
 
 ### Haptic Feedback
 
@@ -354,7 +342,7 @@ Misc 에이전트는 이미지, 음악, 관객 반응, 카드 업데이트 같�
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay.
-- **주요 설정**: 선택지를 고쳐 쓰는 **Edit**(편집)와 새로 만드는 **Re-roll**(리롤). **Guided**(유도)를 누르면 새 선택지의 방향을 입력하는 창이 열리고, 입력한 내용에 맞춰 선택지를 다시 만듭니다. 클릭한 선택지를 메시지 입력란에 넣으려면 **Settings → Chatting → Message box**(설정 → 채팅 중 → 메시지 입력창)에서 **Add CYOA choices to the message box instead of sending them**(CYOA 선택지를 전송하지 않고 메시지 입력란에 추가)을 켜세요.
+- **주요 설정**: 선택지를 고쳐 쓰는 **Edit**(편집)와 새로 만드는 **Re-roll**(리롤). **Guided**(가이드)는 새 선택지가 무엇을 해야 하는지 입력하는 창을 열고, 그 내용에 맞춰 선택지를 새로 만듭니다. 클릭한 선택지를 메시지 입력란에 넣으려면 **Settings → Chatting → Message box**(설정 → 채팅 중 → 메시지 입력창)에서 **Add CYOA choices to the message box instead of sending them**(CYOA 선택지를 전송하지 않고 메시지 입력란에 추가)을 켜세요.
 
 ### Storyboard
 
@@ -444,22 +432,20 @@ Conversation 캐릭터와 실시간 음성 통화와 영상 통화를 할 수 �
 - **사용 가능한 곳**: Conversation.
 - **주요 설정**: 게임 선택기에서 시작하거나 `/rps`로 시작한 뒤 상대와 3판 2선승, 5판 3선승, 7판 4선승 중 하나를 고르세요. 설치하거나 제거하면 재시작해야 합니다.
 
-<a id="blackjack"></a>
 ### Blackjack
 
 Conversation 캐릭터의 하우스 상대 Blackjack 테이블.
 
-- **통합**: Conversation 게임 패키지.
-- **사용 위치**: Conversation.
+- **연동 방식**: Conversation 게임 패키지.
+- **사용 가능한 곳**: Conversation.
 - **주요 설정**: `/blackjack` 또는 캐릭터 요청으로 시작합니다. 자체 시작을 허용하려면 **채팅 설정 → 에이전트 → Commands**에서 **Blackjack**을 켜세요. 설치는 재시작 필요, 제거는 불필요합니다.
 
-<a id="wordle"></a>
 ### Wordle
 
 Conversation 캐릭터와 일일 Wordle 단어 경주.
 
-- **통합**: Conversation 게임 패키지.
-- **사용 위치**: Conversation.
+- **연동 방식**: Conversation 게임 패키지.
+- **사용 가능한 곳**: Conversation.
 - **주요 설정**: `/wordle`로 오늘 게임을 시작하세요. **채팅 설정 → 에이전트 → Commands**에서 **Wordle**을 켜면 자체 시작합니다. 설치는 재시작 필요, 제거는 불필요합니다.
 
 ## 관련 가이드

@@ -4,22 +4,27 @@
 
 ## 가져올 수 있는 파일
 
-Marinara가 파일 종류를 알아서 판별합니다. 두 종류 모두 `.json` 파일이며, 계정이나 API 키가 필요하지 않습니다.
+Marinara가 파일 종류를 알아서 판별합니다. 계정이나 API 키가 필요하지 않습니다.
 
-- Marinara에서 내보낸 로어북. 모든 필드와 폴더가 그대로 유지됩니다.
-- 다른 도구의 World Info 파일. SillyTavern World Info나 V2 캐릭터 카드의 "character-book" 형식이 여기에 해당합니다. Marinara가 필드를 자기 필드에 맞춰 옮깁니다.
+| 파일 | 설명 |
+| --- | --- |
+| `.json` | 모든 필드와 폴더를 유지하는 Marinara 내보내기 로어북, 또는 SillyTavern World Info나 V2 캐릭터 카드의 "character-book" 형식 같은 다른 도구의 World Info 파일입니다. Marinara가 필드를 자기 필드에 맞춰 옮깁니다. |
+| `.md` 또는 `.csv` | Marinara가 내보내는 형식의 Markdown 또는 CSV 파일입니다. 파일마다 파일 이름을 딴 새 로어북이 됩니다. 형식은 [Markdown이나 CSV에서 항목 가져오기](#import-entries-from-markdown-or-csv)를 참고하세요. |
+| `.zip` | 일괄 내보내기처럼 위 파일 여러 개를 담은 zip입니다. Marinara가 압축을 풀고 각 파일을 가져옵니다. |
 
 ## 로어북 가져오기
 
 1. **Library → Lorebooks**(라이브러리 → 로어북)를 여세요.
 2. 위쪽의 **Browse online**(온라인에서 찾아보기)과 **New lorebook**(새 로어북) 사이에 있는 **Import**(가져오기)를 클릭하세요.
 3. 페이지 위쪽의 **Import lorebook**(로어북 가져오기) 표시줄에 가져오기 옵션과 결과가 표시됩니다. 원하면 옵션을 설정한 다음 **Browse…**(찾아보기…)를 클릭하고 `.json` 파일을 고르세요. 컴퓨터에서는 **Drop files here**(여기에 파일 놓기)라고 적힌 상자 위로 파일을 끌어다 놓아도 됩니다. (클래식 레이아웃에서는 상자에 **Drop one or more lorebook files here or click to browse**(하나 이상의 로어북 파일을 여기에 놓거나 클릭하여 찾아보세요)라고 적혀 있습니다.) 여러 파일을 한 번에 고를 수 있으며, Marinara 파일과 World Info 파일을 섞어도 됩니다.
-4. 결과가 나올 때까지 기다리세요. 파일마다 초록색 체크와 함께 **Imported lorebook**이 표시되거나, 빨간색 표시와 함께 오류가 나옵니다. 파일이 여러 개면 요약 줄에 성공한 개수와 실패한 개수가 표시됩니다.
+4. 창이 저절로 닫힐 때까지 기다리세요. 로어북 이름이나 가져온 개수가 메시지로 표시됩니다. 새 로어북은 **Lorebooks** 패널에 있습니다.
 5. **Close**(닫기)를 클릭하세요. 새 로어북이 **Lorebooks** 페이지에 있습니다.
 
 Marinara는 파일에 들어 있던 날짜를 생성 날짜로 그대로 씁니다.
 
 작동하지 않는 경우: 파일 옆의 오류를 읽어 보세요. 로어북이 아니거나 손상된 파일은 그 파일만 실패하고, 다른 파일은 그대로 가져옵니다.
+
+<a id="download-a-lorebook-from-chub"></a>
 
 ## Chub에서 로어북 다운로드하기
 
@@ -39,7 +44,7 @@ Chub는 성인용 로어북을 필터링할 수 없으므로 이 로어북들은
 ## 로어북 내보내기
 
 1. **Library → Lorebooks**에서 로어북을 클릭해 여세요.
-2. 로어북 페이지 위쪽의 **⋯**를 클릭한 다음 **Export**(내보내기)를 클릭하세요.
+2. 로어북 페이지 위쪽의 **⋯** 를 클릭한 다음 **Export**(내보내기)를 클릭하세요.
 3. **Export lorebook** 창에서 형식을 고르세요. 브라우저가 파일을 다운로드합니다.
 
 | 형식 | 만들어지는 것 | 쓰는 경우 |
@@ -53,15 +58,18 @@ Chub는 성인용 로어북을 필터링할 수 없으므로 이 로어북들은
 
 1. **Lorebooks** 페이지에서 **Select**(선택)(제목 옆의 체크 아이콘)를 클릭하세요. 클래식 **Lorebooks** 패널에서는 체크 표시 아이콘을 클릭하세요.
 2. 원하는 로어북을 하나씩 체크하세요.
-3. 아래쪽 막대에서 **Export**(내보내기)를 클릭하세요.
+3. 아래쪽 막대에서 **Export**(내보내기)를 클릭하세요. **Export lorebook** 창이 열립니다.
+4. 형식을 고르세요. 브라우저가 선택한 형식의 파일을 로어북마다 하나씩 담은 zip 하나를 다운로드합니다. 파일 이름은 `marinara-lorebooks.zip` 등입니다.
 
-브라우저가 `marinara-lorebooks.zip`을 다운로드합니다. 일괄 내보내기는 항상 **Marinara Native**를 쓰므로, 다시 가져오면 모든 정보가 그대로 돌아옵니다.
+로어북을 하나만 선택하면 zip 없이 해당 로어북의 파일을 받습니다. zip을 다시 가져오려면 **Import lorebook** 창에서 가져오세요. 모든 필드와 폴더를 되살리려면 **Marinara Native**를 쓰세요.
+
+<a id="import-entries-from-markdown-or-csv"></a>
 
 ## Markdown이나 CSV에서 항목 가져오기
 
 Markdown이나 CSV 텍스트 파일에서 로어북에 항목을 추가할 수 있습니다. 예를 들어 내보낸 뒤에 편집한 파일을 쓸 수 있습니다.
 
-1. 로어북을 열고 편집기 헤더에서 **Import entries from Markdown or CSV**(마크다운 또는 CSV에서 항목 가져오기)를 클릭하세요.
+1. 로어북을 열고 편집기 헤더의 **…**(**More actions**)를 클릭한 다음 **Import entries from Markdown or CSV**(마크다운 또는 CSV에서 항목 가져오기)를 클릭하세요.
 2. **Import entries**(항목 가져오기) 창에서 **Choose file**(파일 선택)을 클릭하거나, 상자에 텍스트를 붙여 넣으세요.
 3. **Format**(형식)을 확인하세요. Marinara가 텍스트를 보고 형식을 추측합니다.
 4. 미리보기를 읽어 보세요. Markdown은 항목마다 `## Name` 제목 하나, 선택 사항인 `Keys: a, b` 줄, 그다음 본문 텍스트를 쓰세요. CSV는 name, keys, content가 있는 머리글 행을 쓰고, 선택 사항으로 folder, enabled, constant, probability 열을 둘 수 있습니다. 미리보기에는 준비된 항목 수가 표시되고, 오류와 경고가 줄별로 나열됩니다.

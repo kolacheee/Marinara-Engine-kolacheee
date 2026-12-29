@@ -1,6 +1,6 @@
 # Presupuestos de tokens y recursión en lorebooks
 
-Los presupuestos limitan cuánto texto de los lorebooks (libros de trasfondo) llega a la IA, para que los lorebooks no desplacen el chat. Esta guía cubre el **Token Budget** (Presupuesto de tokens) y el **Límite de entradas** de cada lorebook, el **Lorebook token budget** (Presupuesto de tokens del lorebook) del chat, cómo Marinara recorta las entradas y el escaneo **Recursive** (Recursivo).
+Los presupuestos limitan cuánto texto de los lorebooks (libros de trasfondo) se envía a la IA, para que los lorebooks no ocupen el espacio que necesita el chat. Esta guía cubre el **Token Budget** (Presupuesto de tokens) y el **Límite de entradas** de cada lorebook, el **Lorebook token budget** (Presupuesto de tokens del lorebook) del chat, cómo Marinara recorta las entradas y el escaneo **Recursive** (Recursivo).
 
 Los tokens son fragmentos pequeños de texto que los modelos cuentan. La ventana de contexto de un modelo es cuánto texto puede leer de una vez, contado en tokens. El texto de los lorebooks comparte esa ventana con el resto del prompt (las instrucciones enviadas a la IA).
 
@@ -17,7 +17,7 @@ Marinara aplica dos presupuestos cada vez que arma un prompt. Una entrada se omi
 2. Haz clic en **Ajustes del libro** (la pestaña **Overview** en el diseño clásico).
 3. En **Escaneo**, establece **Presupuesto de tokens** y **Límite de entradas**, y luego haz clic en **Guardar**.
 
-| Ajuste | Predeterminado | Qué hace |
+| Ajuste | Valor predeterminado | Qué hace |
 | --- | --- | --- |
 | **Token Budget** | 2048 | La mayor cantidad de tokens que este lorebook añade en una respuesta. 0 significa ilimitado. |
 | **Límite de entradas** | 100 | La mayor cantidad de entradas que este lorebook añade en una respuesta. Rango de 1 a 1000. |
@@ -44,6 +44,8 @@ Cuando coinciden más entradas de las que permite un presupuesto, Marinara añad
 
 Marinara añade cada entrada que todavía cabe. Cuando una no cabe, omite esa entrada y sigue revisando el resto, así que una entrada más pequeña todavía puede entrar después de que se omitiera una más grande.
 
+<a id="seeing-skipped-entries-in-active-context"></a>
+
 ## Ver las entradas omitidas en Contexto activo
 
 1. Abre **Chat settings**.
@@ -60,7 +62,9 @@ Si se omitieron entradas coincidentes, un aviso en la parte superior dice "N mat
 
 Una entrada con el texto en blanco, o con un texto que las macros convierten en nada, no aparece en la lista. Sus macros se siguen ejecutando, así que un `{{setvar}}` dentro de ella sigue estableciendo la variable. Con ambos presupuestos en 0, solo el límite de la ubicación puede listar entradas omitidas.
 
-Si lorebooks grandes se siguen omitiendo, **Contexto activo** sugiere los agentes **Knowledge Retrieval** o **Knowledge Router**. Consulta [Fuentes de conocimiento](../agents/knowledge-sources.md). Estos agentes suelen funcionar mejor con lorebooks grandes que un límite más alto.
+Si lorebooks grandes se siguen omitiendo, **Contexto activo** sugiere los agentes **Knowledge Retrieval** o **Knowledge Router**. Consulta [Fuentes de conocimiento](../agents/knowledge-sources.md). Estos agentes suelen funcionar mejor con lorebooks grandes que un presupuesto más alto.
+
+<a id="recursive-scanning"></a>
 
 ## Escaneo recursivo
 
@@ -69,9 +73,9 @@ Normalmente Marinara escanea solo tus mensajes recientes en busca de palabras cl
 1. Abre el lorebook y haz clic en **Ajustes del libro** (en un teléfono, el botón de controles deslizantes de la parte superior). En el diseño clásico, abre la pestaña **Resumen**.
 2. En **Escaneo**, activa **Recursivo**. Está desactivado de forma predeterminada.
 3. Establece **Profundidad máxima** si quieres cambiar hasta dónde llega el encadenamiento. Aparece al activar **Recursivo**.
-4. Haz clic en **Guardar**.
+4. Haz clic en **Save** (Guardar).
 
-**Profundidad máxima** es el número de pasadas de escaneo adicionales. El valor predeterminado es 3 y el rango es de 1 a 10. Los valores más altos encuentran más trasfondo conectado y usan más procesamiento.
+**Profundidad máxima** es el número de pasadas de escaneo adicionales. El valor predeterminado es 3 y el rango es de 1 a 10. Los valores más altos encuentran más entradas relacionadas y usan más tiempo de procesamiento.
 
 Cada entrada también tiene tres interruptores en **Comportamiento**, en su panel, que deciden cómo participa:
 
@@ -87,6 +91,6 @@ La recursión no se salta los presupuestos. Las entradas encontradas por una pas
 
 ## Guías relacionadas
 
-- [Entradas de lorebook: claves, posición y tiempo](entries.md)
-- [Resumen de lorebooks](overview.md)
-- [Fuentes de conocimiento: agentes Retrieval y Router](../agents/knowledge-sources.md)
+- [Entradas de lorebook: claves, posición y momento de activación](entries.md)
+- [Visión general de los lorebooks](overview.md)
+- [Fuentes de conocimiento: agentes de recuperación y de enrutamiento](../agents/knowledge-sources.md)

@@ -1,10 +1,12 @@
 # Encuentros de combate (Roleplay)
 
-Un encuentro de combate le da a una escena de Roleplay una pantalla de batalla por turnos, con barras de salud, listas de enemigos y del grupo, y un registro de combate. Es opcional. Un chat sin él funciona como antes. Game Mode tiene su propio combate aparte: consulta [Combate de Game Mode](../game/combat.md).
+Un encuentro de combate le da a una escena de Roleplay una pantalla de batalla por turnos, con barras de salud, listas de enemigos y del grupo, y un registro de combate. Es opcional. Un chat sin él se juega como un Roleplay normal. Game Mode tiene su propio combate aparte: consulta [¿Qué combate es este?](../game/combat.md#which-combat-is-this).
 
 ## Activar el combate
 
 Un agente es un ayudante que se ejecuta junto con las respuestas. El agente **Combat** añade la función de batalla. Está desactivado de forma predeterminada, así que lo activas en cada chat.
+
+Antes de empezar: instala **Combat** desde **Biblioteca → Agentes**.
 
 1. Abre el chat. Abre **Ajustes del chat** (arriba a la derecha).
 2. Ve a **Agents**.
@@ -17,7 +19,7 @@ Si no funcionó: sin el botón, el agente **Combat** no está activo en este cha
 
 ## Iniciar un encuentro
 
-1. Haz clic en **Encounter**. Se abre la caja **Configure Combat Narrative**. Define el estilo de escritura que usa la IA.
+1. Haz clic en **Encounter**. Se abre la caja **Configure Combat Narrative**. En esta caja defines el estilo de escritura que usa la IA.
 2. Elige el estilo para **Combat Narration** (mientras ocurre la pelea) y para **Summary Narration** (el resumen que se escribe en el chat cuando termina). Los dos grupos tienen los mismos cuatro ajustes, que se listan abajo. Los valores predeterminados funcionan, así que puedes hacer clic en **Begin Combat** de inmediato.
 3. Opcional: elige un **Spellbook**. Un spellbook es un lorebook (libro de trasfondo, un conjunto guardado de datos del mundo) que lista los hechizos y habilidades disponibles en la pelea. Déjalo en **None** si no usas ninguno.
 4. Haz clic en **Begin Combat**. Haz clic en **Cancel** para cerrar la caja sin una pelea.
@@ -29,7 +31,7 @@ Ves "Initializing combat encounter..." mientras la IA construye los enemigos, tu
 | Tiempo verbal | **Present Tense** (presente), **Past Tense** (pasado) |
 | Persona | **First Person** (primera persona), **Second Person** (segunda persona), **Third Person** (tercera persona) |
 | Narración | **Omniscient** (omnisciente): lo sabe todo. **Limited** (limitado): sabe lo que sabe un personaje. |
-| Punto de vista | Una caja de texto para indicar a través de los ojos de quién se cuenta la escena. Déjala en blanco para un narrador neutral. |
+| Punto de vista | Una caja de texto para el personaje cuyo punto de vista sigue la narración. Déjala en blanco para un narrador neutral. |
 
 ## Jugar tu turno
 
@@ -52,19 +54,24 @@ Si no funcionó: si la IA devuelve datos que la app no puede leer, aparece una p
 
 - **Conclude** en la barra superior termina la pelea antes de tiempo. Una caja pide confirmación y luego se escribe un resumen del combate en el chat.
 - La **X** de la barra superior cierra y descarta la pelea, después de una caja de confirmación titulada **End Combat**. No se escribe ningún resumen.
-- Cuando un bando gana, un banner muestra **VICTORY**, **DEFEAT**, **FLED** o **INTERRUPTED**. Se escribe un resumen en el chat con tu estilo de **Summary Narration**. Cuando esté listo, haz clic en **Close Combat Window**.
+- Cuando un bando gana, un banner muestra **Victory**, **Defeat**, **FLED** o **INTERRUPTED**. Se escribe un resumen en el chat con tu estilo de **Summary Narration**. Cuando esté listo, haz clic en **Close Combat Window**.
 
 Si el resumen falla, el botón dice **Close Anyway**. Haz clic en él para volver a la escena sin resumen.
 
+## Dejar que los personajes inicien una pelea
+
+Activa el comando **Combat** para que un personaje inicie una pelea con `[combat]` cuando la escena pase al combate. Consulta [Dejar que los personajes inicien una pelea](commands.md#let-characters-start-a-fight).
+
 ## En qué se diferencia del combate de Game Mode
 
-- Un encuentro de Roleplay lo inicias tú con **Encounter**. En Game Mode, el Game Master (director del juego) inicia el combate cuando la historia lo requiere.
+- Un encuentro de Roleplay lo inicias con **Encounter**, o lo inicia un personaje con el comando **Combat**. En Game Mode, el Game Master (director del juego) inicia el combate cuando la historia lo requiere.
 - El combate de Roleplay necesita el agente **Combat**. El combate de Game Mode no.
 - Los dos sistemas usan pantallas de batalla diferentes.
 
 ## Guías relacionadas
 
 - [Roleplay Mode: primeros pasos](getting-started.md)
+- [Comandos de Roleplay](commands.md)
 - [Agentes: ayudantes de IA para tus chats](../agents/agents-overview.md)
 - [Referencia de agentes descargables](../agents/built-in-agents.md)
 - [Combate de Game Mode](../game/combat.md)

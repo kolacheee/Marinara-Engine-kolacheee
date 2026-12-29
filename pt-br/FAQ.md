@@ -4,27 +4,36 @@ Respostas curtas para as dúvidas mais comuns sobre Marinara Engine. Cada uma tr
 
 ## Como acesso Marinara Engine pelo celular ou por outro dispositivo?
 
-Marinara roda como um servidor em um computador, e você o abre em um navegador. Os scripts de inicialização deixam outros dispositivos alcançarem o servidor, mas o controle de acesso os bloqueia até você definir um login (um nome de usuário e uma senha) no computador anfitrião. Até lá, um dispositivo remoto só vê uma página **Access blocked** (acesso bloqueado).
+Marinara roda como um servidor em um computador, e você o abre em um navegador no outro dispositivo. Outros dispositivos ficam bloqueados até que o servidor possa ser acessado e um login (um nome de usuário e uma senha) seja definido. Até lá, um dispositivo remoto vê uma página **Access blocked** (acesso bloqueado) com um formulário para o código de configuração de uso único do log do servidor. Um dispositivo que se conecta diretamente pelo Tailscale usando o endereço IP não precisa de login: veja [Conectar de qualquer lugar com o Tailscale](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale).
 
-1. Mantenha Marinara em execução no computador anfitrião.
-2. Descubra o endereço IP local do anfitrião. No Windows, execute `ipconfig` e veja **IPv4 Address**. No macOS ou no Linux, execute `hostname -I`.
-3. No outro dispositivo, abra `http://<host IP>:7860` em um navegador, por exemplo `http://192.168.1.42:7860`. `7860` é a porta padrão.
-4. Defina um login. No outro dispositivo, abra Marinara: a página bloqueada tem um formulário **Setup code** (código de configuração). Encontre o código de uso único no log do servidor, no computador anfitrião (no Docker, execute `docker logs <container> 2>&1 | grep "setup code"`), e digite-o com um novo nome de usuário e uma nova senha. Ou, em um navegador que já tem sessão iniciada no anfitrião, abra **Settings → Advanced → Access** (Configurações → Avançado → Acesso).
-5. Entre. Para adicionar mais dispositivos sem digitar a senha, use **Add a device** (adicionar um dispositivo) em **Settings → Advanced → Access**.
-
-Nas instalações comuns de desktop, o próprio computador (`127.0.0.1`) não precisa de senha. Um proxy reverso no mesmo computador conta como visitante remoto e precisa do login. Para todas as opções, os códigos de configuração e o Docker, veja [Acesso remoto](REMOTE_ACCESS.md#option-1-login-recommended). Para dispositivos em redes diferentes, use o Tailscale: veja [Conectar de qualquer lugar com o Tailscale](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale). Se você não conseguir se conectar, veja [Solução de problemas](TROUBLESHOOTING.md).
+Depois disso, abra **Settings → Advanced → Access** (Configurações → Avançado → Acesso) no computador do servidor. Em **Open on a phone or tablet** (abrir no celular ou no tablet), escaneie o QR code com o outro dispositivo ou digite o endereço mostrado. O aplicativo para computador e o Docker precisam de um passo extra antes. Para todos os passos, veja [Acesso pelo celular ou tablet](REMOTE_ACCESS.md#access-from-a-phone-or-tablet). Para dispositivos em redes diferentes, use o [Tailscale](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale). Se você não conseguir se conectar, veja [O aplicativo não carrega no celular / em outro dispositivo](TROUBLESHOOTING.md#app-not-loading-on-mobile--another-device).
 
 ## Existe um aplicativo de celular para Marinara?
 
-Não existe um aplicativo nativo separado. No celular ou no tablet, use o aplicativo web em um navegador. A maioria dos navegadores oferece **Add to Home Screen** ou **Install App** (adicionar à tela inicial ou instalar o aplicativo), o que salva o aplicativo como um PWA (um site que abre como um aplicativo, sem a barra do navegador).
+Sim, para Android. O [aplicativo Android](installation/android-app.md) executa Marinara no próprio celular e também pode abrir um Marinara em outro aparelho.
 
-No Android, também é possível [baixar o APK mais recente](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk). Ele roda Marinara no celular pelo Termux. Veja [Instalação no Android](installation/android-termux.md). No iPhone e no iPad, veja o [Guia do PWA para iOS](installation/ios-pwa.md).
+Em qualquer celular ou tablet, você também pode abrir em um navegador o Marinara de outro dispositivo. A maioria dos navegadores oferece **Add to Home Screen** ou **Install App** (adicionar à tela inicial ou instalar o aplicativo), o que salva o aplicativo como um PWA (um site que abre como um aplicativo, sem a barra do navegador). No iPhone e no iPad, veja o [Guia do PWA para iOS](installation/ios-pwa.md).
 
-No aplicativo Android, o inicializador oferece **Open in browser** (abrir no navegador), **Retry connection** (tentar conectar novamente) e **Install / Start Marinara**. Para mudar a sua escolha depois, use **Configurações → Aparência → Layout → Abrir o inicializador do Android (aplicativo ou navegador)**. APKs antigos fazem login manualmente em `/android-login`.
+## Existe um aplicativo do Marinara para computador?
+
+Sim, para Windows, macOS e Linux. Ele roda Marinara em uma janela própria e não precisa de navegador, de Node.js nem de Git. Veja o [Guia de instalação do aplicativo para computador](installation/desktop-app.md).
+
+## De qual arquivo para Android eu preciso?
+
+Uma versão pode ter dois arquivos para Android, e eles são aplicativos separados.
+
+- `marinara-engine-android-app.apk` é o aplicativo Android. Ele roda Marinara no celular por conta própria. Use este.
+- `marinara-engine-android.apk` é o APK para Termux, o jeito antigo. Ele abre um Marinara que roda no Termux e pode configurar o Termux para você. Veja [Instalação no Android com o Termux](installation/android-termux.md).
+
+No APK para Termux, o inicializador oferece **Open in browser** (abrir no navegador), **Retry connection** (tentar conectar novamente) e **Install / Start Marinara**. Para mudar a sua escolha depois, use **Configurações → Aparência → Layout → Abrir o inicializador do Android (aplicativo ou navegador)**. APKs antigos fazem login manualmente em `/android-login`.
+
+## Posso continuar usando o instalador do Windows, os scripts de inicialização ou o Termux?
+
+Sim, por enquanto. Uma versão futura vai removê-los. O aplicativo para computador substitui o instalador do Windows e os scripts de inicialização, e o aplicativo Android substitui o Termux. Para levar os seus chats e personagens com você, veja [Passar uma instalação existente para um aplicativo](UPGRADING.md#move-an-existing-install-into-an-app). O Docker, o Podman e rodar a partir do código-fonte com `pnpm start` continuam.
 
 ## Posso jogar com outras pessoas?
 
-Sim. O multijogador opcional permite que várias pessoas compartilhem um mesmo chat de Conversation, Roleplay ou Game. Cada pessoa ativa a configuração e depois hospeda ou entra. Convidados não precisam de chave de IA. Uma senha não torna seguro um anfitrião desconhecido. Leia a [configuração, os avisos e os limites do multijogador](CONFIGURATION.md#optional-multiplayer) antes de ativá-lo.
+Sim. O multijogador opcional permite que várias pessoas compartilhem um mesmo chat de Conversation, Roleplay ou Game. Cada pessoa ativa a configuração e depois hospeda ou entra. Convidados não precisam de chave de IA. Uma senha não torna seguro um anfitrião desconhecido. Leia [Multijogador](settings/multiplayer.md) para conhecer a configuração, os avisos e os limites antes de ativá-lo.
 
 ## Quais são os três modos de chat?
 
@@ -74,7 +83,7 @@ Um card de personagem é o perfil salvo de um personagem de IA: nome, avatar, pe
 
 ## O que é um lorebook e como uso um deles com vários personagens?
 
-Um lorebook é um conjunto de fatos do mundo. Cada entrada entra no prompt só quando as palavras de acionamento dela aparecem no chat. Você pode:
+Um lorebook é um conjunto de fatos do mundo. Cada entrada é adicionada ao prompt só quando as palavras de acionamento dela aparecem no chat. Você pode:
 
 1. Preencher **Linked Characters** (personagens vinculados) ou **Linked Personas** (personas vinculadas) no editor de lorebooks. Assim, o lorebook funciona em qualquer chat com eles.
 2. Abrir **Configurações do chat → Lorebooks → Adicionar um lorebook** para anexá-lo a um chat.
@@ -104,11 +113,11 @@ Abra **Configurações → Dados → Backup e restauração** e clique em **Baix
 
 ## Como funcionam as extensões e posso importar código de terceiros?
 
-Por padrão, só a Professor Mari cria rascunhos de Personal Extension. Um rascunho começa desativado, e você aprova o código exato dele antes que ele rode. As importações de terceiros ficam ocultas até o anfitrião definir `ENABLE_EXTERNAL_EXTENSIONS=true` no `.env` e você aceitar o aviso em **Configurações → Avançado → Segurança**. Veja [Extensões pessoais](extending/personal-extensions.md).
+Por padrão, só a Professor Mari cria rascunhos de Personal Extension. Um rascunho começa desativado, e você aprova o código exato dele antes que ele rode. As importações de terceiros ficam ocultas até o anfitrião definir `ENABLE_EXTERNAL_EXTENSIONS=true` no `.env` e você aceitar o aviso em **Configurações → Avançado → Segurança**. Quando Marinara roda no seu celular pelo aplicativo Android, as extensões de outras pessoas não são executadas. Para usá-las, conecte o aplicativo a um Marinara em um computador. Veja [Extensões pessoais](extending/personal-extensions.md).
 
 ## Onde meus dados ficam guardados?
 
-No computador que executa Marinara, na pasta `data` da sua instalação. Nada fica guardado na nuvem. Veja [Onde os seus dados ficam guardados](data/where-data-is-stored.md).
+No dispositivo que executa Marinara. O aplicativo para computador e o aplicativo Android têm cada um a sua própria pasta de dados. As outras instalações usam a pasta `data` da instalação. Nada fica guardado na nuvem. Veja [Onde os seus dados ficam guardados](data/where-data-is-stored.md).
 
 ## Vou perder meus dados ao atualizar?
 

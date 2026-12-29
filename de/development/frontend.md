@@ -44,7 +44,7 @@ Der Client liegt in `packages/client`. Er spricht über REST und Server-Sent Eve
 Die Navigation läuft über den Zustand, nicht über URLs – einen Router gibt es nicht. Was gerendert wird, steuert der Zustand-Store `stores/ui.store.ts`:
 
 | Navigationsziel        | Store-Feld           | Auslösende Funktion                               |
-| ---------------------- | -------------------- | ------------------------------------------------- |
+| --- | --- | --- |
 | Charakter-Editor öffnen | `characterDetailId`  | `openCharacterDetail(id)`                          |
 | Lorebook-Editor öffnen  | `lorebookDetailId`   | `openLorebookDetail(id)`                           |
 | Preset-Editor öffnen    | `presetDetailId`     | `openPresetDetail(id)`                             |
@@ -67,7 +67,7 @@ Die großen Editoren und schweren Komponenten lädt `AppShell.tsx` verzögert na
 
 Für Oberflächen- und Laufzeitzustand nutzt der Client mehrere Zustand-Stores unter `packages/client/src/stores/`. `ui.store.ts` wird persistiert; `modal-sizes.store.ts` speichert nur die Größen verstellbarer Dialogfenster unter einem eigenen Speicherschlüssel, damit eine Größenänderung nie den UI-Snapshot neu schreibt. Die übrigen halten Laufzeitzustand für Chats, Agenten, Spiele, die lokale Modell-Laufzeit, Übersetzung, Dialogfenster und Backfill.
 
-Aktuell existieren diese Store-Dateien: `agent.store.ts`, `backfill.store.ts`, `chat-tools-menu.store.ts`, `chat.store.ts`, `combat-screen.store.ts`, `conversation-games.store.ts`, `dialog.store.ts`, `encounter.store.ts`, `floating-window.store.ts`, `gallery.store.ts`, `game-asset.store.ts`, `game-mode.store.ts`, `game-state.store.ts`, `modal-sizes.store.ts`, `roleplay-sheet.store.ts`, `sidecar.store.ts`, `translation.store.ts` und `ui.store.ts`. Die Stores der Tischspiele sind in ihre herunterladbaren Pakete umgezogen; `conversation-games.store.ts` verfolgt nur noch die Spielauswahl und Einrichtung in Conversation. `combat-screen.store.ts` verfolgt, welche Kampfansicht und welche Runde angezeigt werden, damit die obere Leiste nur dann die Kampfsteuerung zeigt. `roleplay-sheet.store.ts` verfolgt, wessen Regelsatzbogen in einem Roleplay-Chat geöffnet ist.
+Aktuell existieren diese Store-Dateien: `agent.store.ts`, `backfill.store.ts`, `chat-tools-menu.store.ts`, `chat.store.ts`, `combat-screen.store.ts`, `conversation-games.store.ts`, `dialog.store.ts`, `encounter.store.ts`, `floating-window.store.ts`, `gallery.store.ts`, `game-asset.store.ts`, `game-mode.store.ts`, `game-state.store.ts`, `impersonate-draft.store.ts`, `modal-sizes.store.ts`, `roleplay-sheet.store.ts`, `sidecar.store.ts`, `translation.store.ts` und `ui.store.ts`. Die Stores der Tischspiele sind in ihre herunterladbaren Pakete umgezogen; `conversation-games.store.ts` verfolgt nur noch die Spielauswahl und Einrichtung in Conversation. `combat-screen.store.ts` verfolgt die angezeigte Kampfansicht und ihre Runde, damit die obere Leiste nur dann Kampfsteuerungen zeigt. `roleplay-sheet.store.ts` merkt sich, für welches Mitglied ein Roleplay-Chat gerade einen Regelsatzbogen geöffnet hat. `impersonate-draft.store.ts` enthält den Entwurf pro Chat, den Impersonate in die Nachrichtenbox schreibt, bevor der Nutzer ihn sendet.
 
 #### `ui.store.ts`: Einstellungen und Oberflächenrahmen
 
@@ -91,13 +91,13 @@ Synchronisierte eigene Themes liegen nicht in `ui.store.ts`. Sie kommen per Reac
 Nicht persistiert. Verfolgt die aktive Chat-Sitzung:
 
 - `activeChatId`: welcher Chat angezeigt wird.
-- `messages`: das aktuelle Nachrichten-Array.
-- `isStreaming`, `streamBuffer`: laufende Generierung.
+- `isStreaming`, `streamingChatId`, `streamBuffer` / `streamBuffers`: laufende Generierung.
 - `inputDrafts`: Nachrichtenentwürfe pro Chat.
-- `currentInput`: der aktuelle Wert des Chat-Eingabefelds.
 - `perChatTyping`: Zustand der Tipp-Anzeige.
 - `unreadCounts`, `chatNotifications`: Benachrichtigungs-Badges.
 - `abortControllers`: laufende Generierungen abbrechen.
+
+Nachrichten liegen nicht in diesem Store, sondern im React-Query-Cache (`useChatMessages`). Der aktuelle Eingabewert ist ein Snapshot auf Modulebene in `chat.store.ts` mit eigenen Zugriffsfunktionen, kein Store-Feld. So löst Tippen bei Store-Abonnenten kein erneutes Rendern aus.
 
 #### `agent.store.ts`: Agenten-Ausführung
 
@@ -107,8 +107,8 @@ Verfolgt den Zustand der Agenten-Pipeline während und nach der Generierung:
 - `thoughtBubbles`: die Überlegungen der Agenten, in Echtzeit angezeigt.
 - `echoMessages`: die Echokammer (simulierter Zuschauer-Chat).
 - `cyoaChoices`: die Oberfläche für Verzweigungsentscheidungen.
-- `debugLog`: Leistungsdaten und Token-Verbrauch.
-- `failedAgentTypes`: Agenten mit Fehler (für die Wiederholen-Oberfläche).
+- `lastResults`, `taskProgress`: das neueste Ergebnis pro Agent und laufende Fortschrittseinträge.
+- `failedAgentTypes`, `failedAgentFailures`: Agenten mit Fehler (für die Wiederholen-Oberfläche).
 
 #### `game-state.store.ts`: RPG-Begleiter
 
@@ -149,7 +149,7 @@ Alle Hooks liegen in `src/hooks/` und folgen dem Muster `use-{entity}.ts`. Die T
 ### Chat-Hooks (`use-chats.ts`)
 
 | Hook                               | Typ            | Beschreibung                                 |
-| ---------------------------------- | -------------- | -------------------------------------------- |
+| --- | --- | --- |
 | `useChats()`                       | Query          | Alle Chats                                   |
 | `useChat(id)`                      | Query          | Einzelner Chat per ID                        |
 | `useChatMessages(chatId, perPage)` | Infinite Query | Seitenweise Nachrichten eines Chats          |
@@ -168,7 +168,7 @@ Alle Hooks liegen in `src/hooks/` und folgen dem Muster `use-{entity}.ts`. Die T
 ### Charakter-Hooks (`use-characters.ts`)
 
 | Hook                   | Typ      | Beschreibung                           |
-| ---------------------- | -------- | -------------------------------------- |
+| --- | --- | --- |
 | `useCharacters()`      | Query    | Alle Charaktere                        |
 | `useCharacter(id)`     | Query    | Einzelner Charakter mit geparsten Kartendaten |
 | `useCreateCharacter()` | Mutation | Charakter anlegen                      |
@@ -186,7 +186,7 @@ Alle Hooks liegen in `src/hooks/` und folgen dem Muster `use-{entity}.ts`. Die T
 ### Preset-Hooks (`use-presets.ts`)
 
 | Hook                           | Typ      | Beschreibung                                                |
-| ------------------------------ | -------- | ---------------------------------------------------------- |
+| --- | --- | --- |
 | `usePresets()`                 | Query    | Alle Presets                                               |
 | `usePresetFull(id)` | Query | Ein Preset mit seinen Abschnitten, Gruppen und Variablen |
 | `useDefaultPreset()`           | Query    | Das Standard-Preset                                        |
@@ -201,7 +201,7 @@ Alle Hooks liegen in `src/hooks/` und folgen dem Muster `use-{entity}.ts`. Die T
 ### Agenten-Hooks (`use-agents.ts`)
 
 | Hook                 | Typ      | Beschreibung                    |
-| -------------------- | -------- | ------------------------------- |
+| --- | --- | --- |
 | `useAgentConfigs()`  | Query    | Alle Agenten-Konfigurationen    |
 | `useCreateAgent()`   | Mutation | Eigenen Agenten anlegen         |
 | `useUpdateAgent()`   | Mutation | Agenten-Konfiguration aktualisieren |
@@ -225,7 +225,7 @@ Der komplexeste Hook. Er liefert `{ generate, retryAgents }` zurück.
 Im Ordner `src/hooks/` stecken außerdem viele funktionsspezifische Hooks. Eine repräsentative Auswahl:
 
 | Datei                          | Zweck                                     |
-| ------------------------------ | ----------------------------------------- |
+| --- | --- |
 | `use-connections.ts`           | CRUD für API-Verbindungen samt Test       |
 | `use-lorebooks.ts`             | CRUD für Lorebooks und Einträge            |
 | `use-scene.ts`                 | Szenen planen, anlegen, abschließen        |
@@ -288,7 +288,7 @@ Die Fläche für den KI-Game-Master. Sie liegt außerhalb des Chat-Ordners, näm
 Jeder Ressourcentyp hat einen vollflächigen Editor, der den Chatbereich ersetzt:
 
 | Editor            | Datei                                         | Verwaltet                                                                       |
-| ----------------- | --------------------------------------------- | ------------------------------------------------------------------------------- |
+| --- | --- | --- |
 | Karteneditor      | `components/cards/CardEditorScreen.tsx`       | Charakter- und Persona-Karten: Felder, Avatar, Bilder, Werte, Versionen, Metadaten |
 | Lorebook Editor   | `components/lorebooks/LorebookEditor.tsx`     | Lorebook-Metadaten und Einträge mit Schlüsselwörtern, Aktivierungsregeln, Einfüge-Einstellungen |
 | Preset Editor     | `components/presets/PresetEditor.tsx`         | Prompt-Abschnitte, Gruppen, Marker, Generierungsparameter, Auswahlblöcke        |
@@ -304,7 +304,7 @@ Die Fenster rendert `components/layout/ModalRenderer.tsx`. Die Komponente liest 
 Aktuell gibt es unter anderem diese Fenstertypen (die Liste ist beispielhaft, nicht vollständig):
 
 | Typ                        | Komponente                    | Zweck                                      |
-| -------------------------- | ----------------------------- | ------------------------------------------ |
+| --- | --- | --- |
 | `create-character`         | `CreateCharacterModal`        | Charakter schnell anlegen (Name und Avatar) |
 | `create-connection`        | `CreateConnectionModal`       | Verbindung schnell anlegen                 |
 | `create-persona`           | `CreatePersonaModal`          | Persona schnell anlegen                    |
@@ -340,7 +340,7 @@ Panels behalten ihren Zustand über ein `mountedPanels`-Set, das in einem `useSt
 ### UI-Bausteine (`components/ui/`)
 
 | Komponente         | Beschreibung                                                           |
-| ------------------ | --------------------------------------------------------------------- |
+| --- | --- |
 | `Modal`            | Basisfenster mit Klick auf den Hintergrund, Esc-Taste sowie Ein- und Ausblendanimation. `resizeKey` macht es am Rechner größenverstellbar (an Kanten und Ecken, bleibt zentriert) und merkt sich die Größe je Schlüssel im eigenen Store `modal-sizes.store.ts` |
 | `ColorPicker`      | Auswahl einer Volltonfarbe oder eines Verlaufs mit vorgegebenen Farbfeldern |
 | `ExpandedTextarea` | Bildschirmfüllendes Portal-Overlay zum Bearbeiten langer Texte        |
@@ -383,7 +383,7 @@ Nutze diese Elemente, bevor du eigene Bedienelemente oder Hilfsfunktionen schrei
 | Eine Medienabfrage in einer Komponente | `useMatchMedia`, mit einer benannten Abfrage wie `PHONE_LAYOUT_QUERY` | `hooks/use-match-media.ts` |
 | Eine gewählte oder abgelegte Datei lesen | `readBlobAsDataUrl` | `lib/read-file.ts` |
 
-Vor dem Löschen fragt `showConfirmDialog({ ..., tone: "destructive" })` nach, niemals das `confirm()` des Browsers.
+Frag vor dem Löschen mit `showConfirmDialog({ ..., tone: "destructive" })` nach, nie mit dem `confirm()` des Browsers.
 
 ## API-Client (`lib/api-client.ts`)
 
@@ -394,7 +394,7 @@ import { api, ApiError } from "@/lib/api-client";
 ```
 
 | Methode                        | Signatur            | Beschreibung                          |
-| ------------------------------ | ------------------- | ------------------------------------- |
+| --- | --- | --- |
 | `api.get<T>(path)`             | `GET /api{path}`    | JSON abrufen                          |
 | `api.post<T>(path, body)`      | `POST /api{path}`   | JSON senden, JSON empfangen           |
 | `api.put<T>(path, body)`       | `PUT /api{path}`    | Vollständige Aktualisierung           |
@@ -405,6 +405,8 @@ import { api, ApiError } from "@/lib/api-client";
 | `api.streamEvents(path, body)` | `POST /api{path}`   | Asynchroner SSE-Generator (alle Ereignistypen) |
 
 Fehler werfen `ApiError` – dieses Objekt trägt die Eigenschaften `status` und `message`.
+
+<a id="pickers-and-dropdowns"></a>
 
 ## Auswahlfelder und Dropdown-Menüs
 
@@ -459,7 +461,7 @@ Synchronisiertes Theme-CSS kann die eingebaute Accent-Pulse-Engine mit `--marina
 
 Personal Extensions sind auf dem Server gespeicherter Sandbox-Code, der per exaktem Hash freigegeben wird. Die Addons-Oberfläche nutzt `use-personal-extensions.ts`; `PersonalExtensionInjector.tsx` führt freigegebenen Browser-Code in einem eigenen Worker innerhalb eines Sandbox-iframes mit undurchsichtigem Ursprung aus und vermittelt unveränderliche Snapshots des aktiven Chat-Kontexts. Die Kontextfelder sind immer vorhanden; außerhalb eines aktiven Chats sind `chatId` und `characterId` `null`, und `characterIds` ist leer. Begrenzte Felder der aktiven Charakterkarte und der ausgewählten Persona brauchen separat deklarierte, an den Hash gebundene Berechtigungen. Server-Erweiterungen laufen in einem separaten Node-Prozess unter macOS Seatbelt oder Linux Bubblewrap und verweigern den Start, wenn keines von beidem verfügbar ist. Für externe Quellen braucht es zusätzlich die `.env`-Freigabe und das Opt-in in der Danger Zone – geprüft beim Auflisten, bei der Freigabe und zur Laufzeit.
 
-Lies [Architektur der Personal Extensions](personal-extensions.md), bevor du an dieser Funktion etwas änderst.
+Lies [Architektur der Personal Extensions](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/docs/development/personal-extensions.md), bevor du an dieser Funktion etwas änderst.
 
 ## Gemeinsames Paket (`packages/shared`)
 
@@ -479,7 +481,7 @@ Die wichtigsten Dateien in `packages/shared/src/constants/`:
 Alle Eingaben werden über Zod-Schemas aus `packages/shared/src/schemas/` geprüft. Repräsentative Dateien:
 
 | Schema-Datei            | Entitäten                                                          |
-| ----------------------- | ------------------------------------------------------------------ |
+| --- | --- |
 | `agent.schema.ts`       | AgentConfig anlegen und aktualisieren, Agenten-Phasen, Ergebnistypen |
 | `character.schema.ts`   | Charakterkarten, Kompatibilitäts-Metadaten, Character Books, Gruppen |
 | `chat.schema.ts`        | Chat anlegen, Nachricht anlegen, Generierungsanfrage              |
@@ -497,7 +499,7 @@ Im selben Ordner liegen außerdem Schemas für App-Einstellungen, Chat-Einstellu
 Die Typdefinitionen der Entitäten liegen in `packages/shared/src/types/`. Eine Auswahl der wichtigsten Dateien:
 
 | Typ-Datei             | Zentrale Interfaces                                                                                         |
-| --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `agent.ts`            | `AgentConfig`, `AgentResult`, `AgentContext`, `ToolDefinition`, `ToolCall`, `ToolResult`, `BUILT_IN_AGENTS` |
 | `character.ts`        | `Character`, `CharacterCardV2`, `CharacterData`, `RPGStatsConfig`                                           |
 | `chat.ts`             | `Chat`, `ChatMetadata`, `Message`, `MessageExtra`, `GenerationInfo`, `StreamEvent`                          |
@@ -514,18 +516,18 @@ Die Typdefinitionen der Entitäten liegen in `packages/shared/src/types/`. Eine 
 ### Hilfsfunktionen
 
 | Datei             | Zweck                                                                                                                                      |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| --- | --- |
 | `macro-engine.ts` | `resolveMacros(template, context)`: ersetzt Makros wie `{{date}}`, `{{char}}`, `{{random}}`, `{{roll:2d6}}` und `{{getvar::name}}`     |
 | `xml-wrapper.ts`  | `nameToXmlTag()`: wandelt einen Anzeigenamen in einen XML-Tag-Slug um (aus „World Info (Before)“ wird „world_info_before“)                           |
 
 ## API-Endpunkte
 
-Der Server (`packages/server`) stellt REST-APIs unter `/api` bereit. Was folgt, ist eine grobe Landkarte, keine vollständige Liste. Maßgeblich sind die Datei `packages/server/src/routes/index.ts` und die einzelnen Route-Dateien.
+Der Server (`packages/server`) stellt REST-APIs unter `/api` bereit. Was folgt, ist eine grobe Landkarte, keine vollständige Liste. Maßgeblich sind die Datei `packages/server/src/routes/index.ts` und die einzelnen Route-Dateien. Dort registrierte Präfixe, die unten nicht beschrieben werden, sind unter anderem `/api/access`, `/api/admin`, `/api/android-auth`, `/api/audio`, `/api/chat-insights`, `/api/connection-accounts`, `/api/csrf`, `/api/custom-agent-repositories`, `/api/decision`, `/api/docs`, `/api/library-folders`, `/api/local-models`, `/api/multiplayer`, `/api/notices`, `/api/source-mode`, `/api/ui-languages` und `/api/utility-sidecar`.
 
 ### Kernressourcen
 
 | Präfix               | Methoden                 | Beschreibung                                                                               |
-| -------------------- | ------------------------ | ----------------------------------------------------------------------------------------- |
+| --- | --- | --- |
 | `/api/characters`    | GET, POST, PATCH, DELETE | CRUD für Charaktere, Gruppen, Export (JSON oder PNG)                                        |
 | `/api/chats`         | GET, POST, PATCH, DELETE | CRUD für Chats, Nachrichten, Metadaten, verbinden und trennen                              |
 | `/api/prompts`       | GET, POST, PATCH, DELETE | CRUD für Presets, Abschnitte, Gruppen, Auswahlblöcke, Export                               |
@@ -544,14 +546,14 @@ Die Gedächtnis-Werkzeuge der Agenten laufen über `/api/agents/memory/:agentTyp
 ### Generierung
 
 | Endpunkt                     | Methode | Beschreibung                                         |
-| ---------------------------- | ------ | ---------------------------------------------------- |
+| --- | --- | --- |
 | `/api/generate`              | POST   | Die zentrale SSE-Generierung samt Agenten-Pipeline    |
 | `/api/generate/retry-agents` | POST   | SSE-Wiederholung für die vom Aufrufer genannten Agententypen |
 
 ### Chat-Funktionen
 
 | Präfix                    | Endpunkte                        | Beschreibung                 |
-| ------------------------- | -------------------------------- | ---------------------------- |
+| --- | --- | --- |
 | `/api/chat-folders`       | CRUD plus Sortierung             | Verwaltung der Chat-Ordner   |
 | `/api/conversation` | schedule, status, activity, autonomous | System für autonome Nachrichten |
 | `/api/scene`              | create, plan, conclude           | Szenenverzweigung            |
@@ -568,7 +570,7 @@ Die Gedächtnis-Werkzeuge der Agenten laufen über `/api/agents/memory/:agentTyp
 ### Medien und Assets
 
 | Präfix                        | Beschreibung                 |
-| ----------------------------- | ---------------------------- |
+| --- | --- |
 | `/api/avatars/file/:filename` | Ausliefern von Avatar-Bildern |
 | `/api/backgrounds`            | CRUD für Hintergründe samt Upload |
 | `/api/sprites/:characterId`   | Verwaltung der Sprite-Gesichtsausdrücke |
@@ -588,7 +590,7 @@ Die Gedächtnis-Werkzeuge der Agenten laufen über `/api/agents/memory/:agentTyp
 ### Externe Integrationen
 
 | Präfix                          | Beschreibung                 |
-| ------------------------------- | ---------------------------- |
+| --- | --- |
 | `/api/bot-browser/chub/*`       | Charaktersuche auf Chub      |
 | `/api/bot-browser/janny/*`      | Suche auf JannyAI            |
 | `/api/bot-browser/pygmalion/*`  | Suche auf Pygmalion          |
@@ -601,7 +603,7 @@ Die Gedächtnis-Werkzeuge der Agenten laufen über `/api/agents/memory/:agentTyp
 ### System
 
 | Endpunkt                        | Beschreibung                            |
-| ------------------------------- | --------------------------------------- |
+| --- | --- |
 | `/api/updates/check` | Versionsabgleich mit den GitHub-Releases; bei Git-Installationen auch der Abstand der Entwicklungs-Installation zu ihrem Update-Kanal |
 | `/api/updates/channel` | Update-Kanal, aktueller Branch und Kanalliste |
 | `/api/updates/apply` | Ein Update einspielen |
@@ -623,17 +625,23 @@ Die Gedächtnis-Werkzeuge der Agenten laufen über `/api/agents/memory/:agentTyp
 
 ## PWA-Unterstützung
 
-Die App ist eine Progressive Web App, konfiguriert über VitePWA:
+Die App ist eine Progressive Web App:
 
 - Manifest: `public/manifest.json` mit dem App-Namen „Marinara Engine“, dem Anzeigemodus standalone und dunklem Theme.
 - Symbole: ein 64px-Favicon, maskierbare Symbole in 192px und 512px sowie ein Splash-Logo.
-- Service Worker: Workbox mit `registerType: "prompt"`, sodass eine neue Version wartet, bis der Nutzer sie annimmt.
-- Caching: statische Assets werden zwischengespeichert; `/api/*`-Routen laufen mit NetworkOnly.
+- Service Worker: `public/sw.js`, von Hand geschrieben und in `main.tsx` registriert. Er zeigt Benachrichtigungen über Nachrichten dort an, wo eine Seite das nicht darf (Chrome auf Android, eine installierte App auf dem iPhone), und öffnet die App, wenn jemand darauf klickt. Er speichert keine Dateien im Cache und hat keinen `fetch`-Handler. Eine neue Version übernimmt ohne Rückfrage und entfernt die Caches des Workbox-Workers, den Versionen bis 2.5.4 unter derselben Adresse hatten.
+- Caching: der eigene Cache des Browsers. Er richtet sich nach den Headern in `platform/client-static-config.ts` des Servers. Dateien unter `assets/` tragen einen Fingerabdruck im Namen und die Sprite-Pakete von Professor Mari eine Version in der Adresse, deshalb bleiben beide ein Jahr. Andere Bilder bleiben einen Tag: Ein ersetztes Bild erscheint innerhalb eines Tages nach einem Update. Nach `index.html` fragt der Browser jedes Mal.
+- Wo es keinen Worker gibt: Die Handy-Apps lassen die Datei weg, auf dem Vite-Entwicklungsserver registriert der Client sie nicht, und das Fenster der Desktop-App hat keine Service Worker (`desktop/preload.cjs`).
 - Keep-alive: `lib/keep-alive.ts` nutzt die Web Locks API und BroadcastChannel-Pings, damit der Tab nicht einschläft.
 
 ### Erkennung von Versionsunterschieden
 
 `App.tsx` fragt alle 5 Minuten `/api/health` ab. Weicht die Server-Version von der zwischengespeicherten Client-Version ab, lädt sich der Client über `forceRefreshSpa` in `lib/browser-runtime.ts` neu. Diese Funktion meldet den Service Worker ab und leert die Caches.
+
+Ein Tab, der über ein Update hinweg offen bleibt, braucht womöglich ein Skript, das es im neuen Build nicht mehr gibt, und solange der Server nicht erreichbar ist, lädt gar kein Skript. Vite meldet beides als `vite:preloadError`. `registerPreloadErrorRecovery` in derselben Datei fragt dann `/api/health` ab:
+
+- Jede Antwort, auch ein Fehler, bedeutet, dass es das Skript nicht mehr gibt. Die Seite lädt einmal mit dem neuen Build neu.
+- Schlägt die Anfrage fehl oder kommt innerhalb von 5 Sekunden keine Antwort, ist der Server nicht erreichbar. Die Seite lädt dann nicht neu, weil sonst die Fehlerseite des Browsers Marinara ersetzen würde. `AppRecoveryBoundary` in `App.tsx` zeigt an, dass der Server nicht erreichbar ist. Die Seite fragt alle paar Sekunden erneut und lädt neu, sobald der Server antwortet.
 
 ## Agenten-System
 
@@ -652,7 +660,7 @@ Die Gedächtnis-Werkzeuge der Agenten – etwa das Secret-Plot-Panel des Narrati
 Die schlanke Engine startet mit einer leeren Agenten-Registry zur Laufzeit. Erst Pakete aus dem öffentlichen Katalog [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents) steuern geprüfte Agenten-Manifeste, Client- und Server-Einstiegspunkte sowie UI-Slots zur Laufzeit bei. Der Kompatibilität halber liegen die aktiven Definitionen weiterhin unter `BUILT_IN_AGENTS` – sie stammen aber aus installierten Paketen, nicht aus mitgelieferten Implementierungen. Der offizielle Katalog enthält diese Pakete:
 
 | Agent                    | Phase           | Aufgabe                                                           |
-| ------------------------ | --------------- | ----------------------------------------------------------------- |
+| --- | --- | --- |
 | `prose-guardian`         | post_processing | Wacht über die Schreibqualität (keine Wiederholungen, zeigen statt erzählen) |
 | `continuity`             | post_processing | Erkennt Widersprüche und kann Hinweise zum Umschreiben liefern    |
 | `director`               | pre_generation  | Fügt Erzählvorgaben und optional den Secret-Plot-Zustand ein      |
@@ -708,11 +716,11 @@ Agenten liefern typisierte Ergebnisse, die das Frontend verarbeitet. Die Union `
 
 ## Chat-Modi
 
-### Conversation Mode
+### Modus Conversation
 
 Reiner Dialog mit einem oder mehreren KI-Charakteren. Charaktere können verschiedene Status haben (online, abwesend, bitte nicht stören, offline), die Zeitpunkt und Stil der Antwort beeinflussen. Mitgelieferte Agenten werden pro Chat hinzugefügt, nicht global aktiviert.
 
-### Roleplay Mode
+### Modus Roleplay
 
 Ein dichtes Erzählerlebnis mit Verfolgung des Spielzustands: Szenenkontext (Ort, Zeit, Wetter), Anwesenheit und Stimmung der Charaktere, Spielerwerte, Inventar und Quests, Kampfbegegnungen, World Info aus Lorebooks und Sprite-Gesichtsausdrücke.
 
@@ -773,4 +781,4 @@ pnpm build
 ## Verwandte Anleitungen
 
 - [Architektur-Landkarte (für Entwickler)](architecture-map.md)
-- [Dateibasierte Speicherung (für Entwickler)](file-storage.md)
+- [Dateinativer Speicher (für Entwickler)](file-storage.md)

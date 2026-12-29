@@ -1,8 +1,6 @@
 # World Maps: configuración, creación y viajes
 
-> **Compatibilidad actual:** esta guía corresponde a World Maps **1.8.1**, que admite Marinara Engine **2.5.2 a 3.x** en chats de Roleplay y Game.
-
-World Maps le da a tu historia un mapa de lugares que pueden estar unos dentro de otros, como una costa, un pueblo, un distrito y una posada. Marinara siempre sabe dónde está el grupo, y la IA usa eso para mantener la coherencia. Para probarlo: instala **World Maps** desde **Library → Agents** (Biblioteca → Agentes), reinicia y sigue el [Inicio rápido](#quick-start).
+World Maps le da a tu historia un mapa de lugares que pueden estar unos dentro de otros, como una costa, un pueblo, un distrito y una posada. Funciona en chats de Roleplay y Game. Marinara siempre sabe dónde está el grupo, y la IA usa eso para mantener la coherencia. Para probarlo: instala **World Maps** desde **Library → Agents** (Biblioteca → Agentes), reinicia y sigue el [Inicio rápido](#quick-start).
 
 En lugar de una sola ubicación de texto libre, el mundo es un conjunto de lugares anidados:
 
@@ -15,9 +13,9 @@ The Shattered Coast
     └── Old Sewers
 ```
 
-Marinara mantiene una ubicación actual con autoridad dentro de esta jerarquía. La ruta de navegación actual, los detalles de la ubicación exacta, los destinos cercanos y el trasfondo vinculado que cumpla los requisitos pueden anclar la siguiente respuesta. Maps también puede seguir el movimiento o el descubrimiento que el último mensaje del usuario deje establecido de forma explícita. La narración visible de la IA puede describir el resultado, pero no puede mover el mapa ni inventar ubicaciones por su cuenta.
+Marinara mantiene una ubicación actual con autoridad dentro de esta jerarquía. La ruta de navegación actual, los detalles de la ubicación exacta, los destinos cercanos y el trasfondo vinculado que cumpla los requisitos pueden servir de contexto para la siguiente respuesta. Maps también puede seguir el movimiento o el descubrimiento que el último mensaje del usuario deje establecido de forma explícita. La narración visible de la IA puede describir el resultado, pero no puede mover el mapa ni inventar ubicaciones por su cuenta.
 
-Los mapas pueden ser independientes en cada chat o estar vinculados a un único mundo compartido que pertenece a tu conexión. Las plantillas crean copias limpias que luego pueden divergir. Un mundo compartido, en cambio, mantiene una sola jerarquía canónica y un solo conjunto de ilustraciones, mientras que cada chat vinculado conserva su propia ubicación actual, su historial de viajes, sus instantáneas y sus vínculos de Game.
+Los mapas pueden ser independientes en cada chat o estar vinculados a un único mundo compartido que pertenece a tu conexión. Las plantillas crean copias independientes que puedes modificar por separado. Un mundo compartido, en cambio, mantiene una sola jerarquía canónica y un solo conjunto de ilustraciones, mientras que cada chat vinculado conserva su propia ubicación actual, su historial de viajes, sus instantáneas y sus vínculos de Game.
 
 ## Descripción general de funciones
 
@@ -37,7 +35,7 @@ Los destinos disponibles están en el contexto del modelo. Con las opciones CYOA
 
 ## Elige la relación de mapa adecuada
 
-La biblioteca contiene dos recursos reutilizables que pertenecen a tu conexión, mientras que cada chat conserva su propia ubicación y su propio historial en tiempo de ejecución. El nombre visible de un recurso no es su identidad: World Maps agrega **(copy)** o un número cuando un recurso recién guardado tendría el mismo nombre que otro.
+La biblioteca contiene dos recursos reutilizables que pertenecen a tu conexión, mientras que cada chat conserva su propia ubicación y su propio historial en tiempo de ejecución. World Maps distingue los recursos por un ID interno, no por su nombre. World Maps agrega **(copy)** o un número cuando un recurso recién guardado tendría el mismo nombre que otro.
 
 | Recurso o estado | Pertenece a | Elígelo cuando | Qué afectan las ediciones posteriores |
 | --- | --- | --- | --- |
@@ -48,6 +46,8 @@ La biblioteca contiene dos recursos reutilizables que pertenecen a tu conexión,
 | **Copia independiente separada** | Un chat que antes estaba vinculado | Esta historia debe conservar su mapa actual pero dejar de recibir ediciones del mundo compartido | Solo al chat separado |
 
 Copiar no es vincular. **Use template**, **Add to chat** e **Independent copy** crean mapas separados. **Use shared world** durante la configuración de Game y **Link to chat** en la biblioteca conectan el chat al mundo compartido canónico.
+
+<a id="quick-start"></a>
 
 ## Inicio rápido
 
@@ -89,7 +89,7 @@ Después de elegir **Use template**, el selector muestra primero **Shared worlds
 - **Use shared world** vincula la nueva partida de Game a ese mundo canónico de tu conexión. La partida sigue conservando su propia ubicación actual, su historial, sus instantáneas, sus vínculos y sus descubrimientos sin publicar.
 - **Use template** crea una copia de trabajo propia de la partida para que la revises. Nunca edita la plantilla de la conexión.
 
-Las ubicaciones del recurso que elijas se convierten en el mundo jerárquico inicial. No se promociona en su lugar ningún mapa de Game normal de reserva.
+Las ubicaciones del recurso que elijas se convierten en el mundo jerárquico inicial. No se usa en su lugar un mapa de Game normal de reserva.
 
 También puedes agregar World Maps a una partida de Game existente más adelante, desde **Ajustes del chat → Agentes**.
 
@@ -121,7 +121,7 @@ Los mundos compartidos y las plantillas conservan las referencias a ilustracione
 
 ## Separar, reemplazar o empezar de cero
 
-Estas acciones responden a preguntas distintas:
+Elige la acción que corresponda a lo que quieres hacer:
 
 - Para dejar de compartir pero conservar la jerarquía actual del chat vinculado, guarda o descarta los cambios pendientes del editor y luego elige **Detach and keep copy**. El chat pasa a ser independiente y deja de recibir actualizaciones canónicas.
 - Para seguir compartiendo pero usar otro mundo canónico, abre la biblioteca de mundos con el chat de destino indicado y elige **Link to chat** en el mundo de reemplazo. Las comprobaciones de compatibilidad con el historial se siguen aplicando.
@@ -213,14 +213,16 @@ Cada generación con un mapa guardado y activo recibe un único bloque de contex
 
 El índice de ubicaciones conocidas permite que la respuesta reconozca una llegada a otro punto del mundo guardado. Los destinos cercanos también pueden alimentar la prosa normal o las opciones CYOA.
 
-Los nombres de los padres dan orientación, pero las descripciones del padre, su memoria privada, sus ilustraciones y el trasfondo vinculado a él no se heredan. Si la ubicación actual es `Tower → Floor 7 → Alchemy Lab`, los detalles del laboratorio están activos mientras que la torre y el piso solo aportan su nombre a la ruta de navegación.
+Los nombres de los padres dan orientación, pero las descripciones del padre, su memoria privada, sus ilustraciones y el trasfondo vinculado a él no se heredan. Si la ubicación actual es `Tower → Floor 7 → Alchemy Lab`, el modelo recibe los detalles del laboratorio, pero solo los nombres de la torre y del piso.
+
+<a id="which-location-text-the-model-reads"></a>
 
 ### Qué texto de ubicación lee el modelo
 
 Además del nombre, cada ubicación tiene tres campos descriptivos en el panel **Details** del editor. Solo dos llegan al modelo durante una historia.
 
 | Campo                    | Se envía con los turnos de Roleplay y Game | También se usa en                                                            |
-| ------------------------ | --------------------------------- | ----------------------------------------------------------------------- |
+| --- | --- | --- |
 | **Public description** (Descripción pública)   | Sí, para la ubicación actual     | El mapa de la historia, las ampliaciones con IA y el prompt automático de ilustraciones           |
 | **Private model memory** (Memoria privada del modelo) | Sí, para la ubicación actual     | Ampliaciones con IA de esa ubicación. Solo la ve el modelo.                 |
 | **Awareness summary** (Resumen orientativo)    | No                                | Nada fuera del editor. Los borradores de IA pueden rellenarlo y las exportaciones lo conservan. |
@@ -231,18 +233,20 @@ Si **Public description** está vacío, se le indica al modelo que no hay una de
 
 ## Moverse durante una historia
 
-Maps mueve al grupo de dos maneras: mediante viajes que eliges en el mapa y mediante llegadas que describe tu mensaje. El movimiento se guarda con el turno, así que la ubicación sigue al historial de mensajes y al swipe (respuesta alternativa) que tengas seleccionados. Reiniciar Marinara no restablece a propósito la ubicación actual; cambiar de rama de mensajes o de swipe restaura la instantánea espacial guardada con ese historial seleccionado.
+Maps mueve al grupo de dos maneras: con los viajes que eliges en el mapa y con las llegadas que describe tu mensaje. El movimiento se guarda con el turno, así que la ubicación coincide con el historial de mensajes y el swipe (respuesta alternativa) que selecciones. Reiniciar Marinara no debería restablecer la ubicación actual; cambiar de rama de mensajes o de swipe restaura la instantánea espacial guardada con ese historial seleccionado.
+
+<a id="choose-a-destination-and-how-to-travel"></a>
 
 ### Elegir un destino y cómo viajar
 
 Selecciona un lugar en el **Story map** o en la barra **Story location** y elige cómo llega allí el grupo:
 
 | Botón           | Qué sucede cuando envías tu siguiente mensaje                                                                   |
-| ---------------- | -------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | **Step by step** | El grupo avanza una parada por la ruta más corta. Cada mensaje posterior lo hace avanzar una parada más hasta llegar. |
 | **Travel now**   | El grupo recorre toda la ruta y llega al destino en ese turno.                                 |
 
-Nada se mueve hasta que envías un mensaje, lo que mantiene sincronizados la ubicación y el turno. La respuesta recibe información sobre la ruta que tomó el grupo y, en los viajes paso a paso, las paradas que faltan.
+El grupo no se mueve hasta que envías un mensaje, lo que mantiene sincronizados la ubicación y el turno. Al responder, el modelo sabe qué ruta tomó el grupo y, en un viaje paso a paso, qué paradas quedan.
 
 Una ruta puede usar padres, hijos y enlaces directos disponibles. Cuando el destino está a más de un movimiento, el mapa de la historia enumera sus paradas en **Shortest route** (Ruta más corta). Cuando ninguna ruta conecta los dos lugares, muestra **No available route from here** (No hay ninguna ruta disponible desde aquí).
 
@@ -254,11 +258,11 @@ Por ejemplo, ir del Piso 1 a su hermano Piso 25 con **Step by step** lleva dos t
 
 ### Seguir los viajes que dirige el usuario y descubrir lugares nuevos
 
-El último mensaje del usuario es la autoridad para los cambios automáticos del mapa:
+Los cambios automáticos del mapa se basan en tu último mensaje:
 
 - El movimiento directo del grupo protagonista, en presente o en imperativo, establece la llegada. “Vamos a la Cocina” y “Ella entra en la zona exterior; la seguimos” pueden mover a ubicaciones conocidas que coincidan.
 - La llegada explícita a un lugar significativo, con nombre, duradero y al que se pueda volver —o su descubrimiento— puede agregarlo al mundo. “Descubrimos una habitación oculta” puede crear esa ubicación y entrar en ella.
-- La respuesta visible puede narrar la consecuencia, pero la narración de la IA por sí sola nunca autoriza un movimiento ni una ubicación nueva.
+- La respuesta visible puede narrar la consecuencia, pero la narración de la IA por sí sola nunca mueve al grupo ni añade una ubicación.
 - Las intenciones futuras, los viajes fallidos o sin terminar, las simples menciones, el movimiento de un NPC (personaje no jugador) solo, los lugares imaginados, los campamentos temporales, los pasillos, los vehículos y otros detalles pasajeros no crean ni mueven ubicaciones.
 
 El modelo todavía tiene que interpretar cómo se expresa el usuario y emitir una directiva oculta de Maps, que la aplicación valida. Los distintos modelos de lenguaje pueden variar ante una prosa ambigua. Usa **Travel now** para un movimiento que no dependa del modelo, o **Set current story location** para corregir un estado ya guardado.
@@ -286,13 +290,13 @@ La barra **Story location** aparece sobre el cuadro de mensaje y muestra dónde 
 
 En un teléfono, la barra es un botón de mapa. Tócalo para abrir el mapa de la historia y luego toca el marcador de la parte superior del mapa para ver la lista de lugares cercanos.
 
-La barra mantiene visible tu ubicación actual en un mapa con muchos niveles y empieza con "…" cuando los lugares superiores no caben. Haz clic en la barra y elige qué muestra en **Show in bar** (Mostrar en la barra): **As much as fits** (Todo lo que quepa), **Current place only** (Solo el lugar actual), **Current and two above** (El actual y dos superiores) o **Full path** (Ruta completa). La elección se conserva en este dispositivo y la ruta completa siempre aparece en **Full path** en el mismo panel.
+En un mapa con muchos niveles anidados, la barra siempre muestra tu lugar actual. Empieza con "…" cuando los lugares que están por encima no caben. Haz clic en la barra y elige qué muestra en **Show in bar** (Mostrar en la barra): **As much as fits** (Todo lo que quepa), **Current place only** (Solo el lugar actual), **Current and two above** (El actual y dos por encima) o **Full path** (Ruta completa). La elección se guarda en este dispositivo, y la ruta completa siempre se muestra en **Full path** en ese mismo panel.
 
 ### Viajes en Game
 
 Game Mode agrega un **Hierarchical world map**. **You are here** marca la ubicación actual de la historia. Explorar, centrar el mapa e inspeccionar no mueven al grupo. Selecciona un lugar, elige **Step by step** o **Travel now** y luego envía el siguiente turno de Game con **Hablar con el grupo** y **Hablar con el GM** desactivados.
 
-Cuando el último mensaje del usuario establece la llegada del grupo, la respuesta generada de Game puede emitir el comando oculto que actualiza la ubicación jerárquica. Los detalles de la ubicación actual anclan entonces al GM (director del juego), al grupo, al arte de la escena y a la referencia de Storyboard (secuencia de viñetas) que corresponda.
+Cuando el último mensaje del usuario establece la llegada del grupo, la respuesta generada de Game puede emitir el comando oculto que actualiza la ubicación jerárquica. El GM (director del juego), el grupo, el arte de la escena y la referencia de Storyboard (secuencia de viñetas) que corresponda usan entonces los detalles de la ubicación actual.
 
 ## El mapa de mundo jerárquico frente al mapa de Game normal
 
@@ -301,7 +305,7 @@ Una partida de Game puede contener dos sistemas de mapas:
 - **World Maps** es la ubicación de la historia o del mundo con autoridad, como `The Shattered Coast → Brinewatch → Tideglass Inn`.
 - Un mapa de cuadrícula o de nodos normal de Game es el detalle local o táctico dentro de esa ubicación de la historia, y además participa en el tiempo y el clima de Game.
 
-Cuando World Maps se encarga del arranque de Game, la plantilla que elijas o el borrador que revises aportan el mundo inicial. El mapa de Game normal no se reutiliza como entrada del prompt ni se promociona como jerarquía de reserva.
+Cuando World Maps se encarga del arranque de Game, la plantilla que elijas o el borrador que revises aportan el mundo inicial. El mapa de Game normal no se envía al modelo ni se usa como jerarquía de reserva.
 
 En configuraciones avanzadas, una ubicación jerárquica puede vincularse a un mapa de Game entero, a una celda de la cuadrícula o a un nodo. Seleccionar una posición de Game vinculada prepara el movimiento jerárquico correspondiente; las posiciones sin vincular mantienen su comportamiento táctico normal. Guarda la jerarquía antes de editar los vínculos. Borrar un vínculo no elimina ninguno de los dos mapas.
 
@@ -314,7 +318,7 @@ Las referencias de ubicación y los fondos de los mapas de hijos son independien
 | **Location reference image** | Ancla la identidad visual del lugar actual exacto. Elige arte del chat o de la Global Gallery compartida, o créalo con IA. | Sí, cuando **Use for Roleplay illustrations and Game storyboards** está activado y la solicitud cumple los requisitos. |
 | **Child map background** | Aparece detrás de las ubicaciones hijas movibles de un padre que usa la presentación Map. Cada capa del mapa puede tener su propio fondo. | No. Es solo visual. |
 
-Las referencias de personaje o de persona conservan quién está presente; la referencia de ubicación conserva dónde ocurre la escena. Cuando el proveedor lo admite, combinarlas ayuda a mantener coherentes tanto los personajes como los fondos entre imágenes.
+Las referencias de personaje o de persona mantienen la coherencia de las personas que aparecen en la escena. La referencia de ubicación mantiene la coherencia del lugar. Cuando el proveedor lo admite, combinarlas ayuda a mantener coherentes tanto los personajes como los fondos entre imágenes.
 
 La canalización de imágenes agrega esta instrucción cuando hay adjunta una referencia de ubicación que cumple los requisitos:
 
@@ -399,7 +403,7 @@ El trasfondo de la ubicación actual no necesita coincidencia de palabras clave,
 La página principal **Agents → World Maps** contiene dos sistemas globales de prompts:
 
 - **Generation prompt** es una biblioteca con nombre para Roleplay y Game, pensada para los borradores y las ampliaciones de mapa con IA. Cada chat puede elegir una opción por su cuenta. La vista previa resuelta usa la configuración, los personajes, el trasfondo y el contexto de mapa reales, sin hacer ninguna solicitud al modelo.
-- **Turn prompt insert** controla el texto global de sistema de Roleplay y Game que presenta la ubicación actual durante los turnos normales. Marinara mantiene a su alrededor el contenedor `<spatial_context>` que pertenece a la aplicación y las variables de autoridad obligatorias.
+- **Turn prompt insert** controla el texto global de sistema de Roleplay y Game que presenta la ubicación actual durante los turnos normales. Marinara mantiene a su alrededor su propio contenedor `<spatial_context>` y las variables obligatorias.
 
 El **Connection Override** de esa misma página afecta a los borradores y las ampliaciones de mapa con IA. Déjalo vacío para usar la conexión del chat actual. Estos ajustes no reemplazan la anulación **Maps location artwork**, que está aparte, en los ajustes globales de generación.
 
@@ -409,7 +413,7 @@ Estos controles están pensados para personalización avanzada. Conserva las var
 
 ### Exportar un mapa portátil
 
-Usa **Export** desde el editor de un chat, de una plantilla o de un mundo compartido para descargar la jerarquía de trabajo como un archivo `.world-map.json`. Antes de descargarlo, elige cuánto trasfondo vinculado debe viajar con él:
+Usa **Export** desde el editor de un chat, de una plantilla o de un mundo compartido para descargar la jerarquía de trabajo como un archivo `.world-map.json`. Antes de descargarlo, elige cuánto trasfondo vinculado incluir en el archivo:
 
 | Opción de trasfondo | Contenido del archivo |
 | --- | --- |
@@ -419,7 +423,7 @@ Usa **Export** desde el editor de un chat, de una plantilla o de un mundo compar
 
 Antes de compartir el archivo, revisa los lorebooks de la lista, el número de entradas, el tamaño estimado y la correspondencia desplegable entre ubicaciones y trasfondo. Los lorebooks completos pueden contener notas privadas o sin relación con el mapa.
 
-Deja **Include map artwork** activado para incluir en el mismo archivo las imágenes de ubicación referenciadas y los fondos de los mapas de hijos. Desactívalo cuando quieras una copia de seguridad más pequeña. Los archivos `.hierarchical-map.json` antiguos siguen siendo importables.
+Deja **Include map artwork** activado para incluir en el mismo archivo las imágenes de ubicación referenciadas y los fondos de los mapas de hijos. Desactívalo cuando quieras una copia de seguridad más pequeña. Los archivos `.hierarchical-map.json` también se importan.
 
 ### Importar un mapa y restaurar trasfondo portátil
 
@@ -453,6 +457,8 @@ Las ubicaciones archivadas se pueden restaurar desde el panel Details. World Map
 La eliminación permanente quita la ubicación del borrador de trabajo y limpia sus referencias de jerarquía y de enlaces directos cuando haces clic en **Save**. Cerrar sin guardar sigue descartando la eliminación. Las ubicaciones eliminadas ya no aparecen en las exportaciones; las ubicaciones archivadas que siguen protegidas se siguen exportando para que sus ID estables puedan dar soporte al historial y a los datos vinculados. No edites el JSON exportado para saltarte estas protecciones.
 
 ## Solución de problemas
+
+<a id="world-maps-is-missing-from-chat-settings"></a>
 
 ### World Maps no aparece en Ajustes del chat
 
@@ -503,7 +509,7 @@ Abre el editor y elige **Replace / start over**. Si hace falta, guarda antes una
 
 ### Un lugar muestra No available route from here
 
-Ninguna ruta de padres e hijos activos y enlaces directos disponibles conecta la ubicación actual con ese lugar. Añade un enlace directo en el editor o restaura un lugar archivado en el camino. Explorar nunca mueve la historia.
+Ningún camino de padres e hijos activos y enlaces directos disponibles conecta la ubicación actual con ese lugar. Agrega un enlace directo en el editor, o restaura un lugar archivado que esté en el camino. Explorar el mapa nunca mueve al grupo.
 
 ### Los prompts automáticos de ilustraciones incluyen material no deseado
 
@@ -522,7 +528,7 @@ Comprueba que World Maps esté activo para el chat, que la jerarquía esté **En
 
 ### El trasfondo vinculado no se activa
 
-Comprueba que la entrada esté adjunta a la ubicación actual exacta y que la entrada y el lorebook estén activados y no excluidos del chat. El trasfondo vinculado a un padre no se hereda. En un mapa importado, revisa el resumen de la importación. **Map only** no lleva contenido de lorebooks, así que importa un archivo exportado con **Map + linked entries** o **Map + complete lorebooks** y luego elige la coincidencia exacta, el destino ambiguo o la copia aparte.
+Comprueba que la entrada esté adjunta a la ubicación actual exacta y que la entrada y el lorebook estén activados y no excluidos del chat. El trasfondo vinculado a un padre no se hereda. En un mapa importado, revisa el resumen de la importación. **Map only** no incluye contenido de lorebooks, así que importa un archivo exportado con **Map + linked entries** o **Map + complete lorebooks** y luego elige la coincidencia exacta, el destino ambiguo o la copia aparte.
 
 ## Guías relacionadas
 

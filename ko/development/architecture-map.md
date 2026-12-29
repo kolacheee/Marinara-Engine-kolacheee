@@ -27,7 +27,7 @@
 | `FEATURE-IMPORT` | SillyTavern 및 Marinara 가져오기 도구와 마이그레이션 헬퍼 | 가져오기 라우트/서비스 |
 | `TEST` | 추적 대상 회귀 및 브라우저 스모크 커버리지, 필요할 때 만드는 임시 검증 테스트 | `scripts/regressions`, `e2e`, 그리고 사용 후 삭제하는 임시 `packages/server/src/**/__tests__/` 파일 |
 
-가능하면 경로 자체가 섹션을 드러내게 하세요. `// Section: MODE-GAME` 같은 주석은 파일이 아직 여러 성격이 섞인 폴더에 남아 있을 때만 쓸모가 있습니다.
+가능하면 코드가 어느 섹션에 속하는지 드러나는 파일 경로를 쓰세요. `// Section: MODE-GAME` 같은 주석은 파일이 아직 여러 성격이 섞인 폴더에 남아 있을 때만 쓸모가 있습니다.
 
 ## 패키지 경계
 
@@ -43,7 +43,7 @@
 - `utils`: 매크로 확장, XML 래핑, 음악 점수 계산 같은 순수 헬퍼.
 - `features`: 에이전트 매니페스트와 레지스트리, 함수 호출 정의, 폴더 패키지, 턴제 게임 엔진 계약과 레지스트리(게임 자체는 선택적 패키지로 제공), Game Mode 규칙 집합과 그 전투(`rulesets`, `ruleset-combat`, `tactical-combat`, `combat-*` 파일), 그리고 `world`에 있는 월드 생성기와 그 공유 파일(세계관 키트, 세계, 타일 팩, 보드 팩, 크리처 팩). `marinara-*.ts` 파일(`ai`, `bestiary`, `bestiary-threat`, `classes`, `combat`, `items`, `loot`, `party`)은 Engine 자체 규칙 집합인 Classic Marinara의 순수 데이터와 수학 연산입니다.
 
-규칙:
+규칙은 다음과 같습니다.
 
 - React, DOM, Fastify, 서버 저장소, 파일 시스템, 네트워크, 제공자 SDK 코드는 넣지 않습니다.
 - 클라이언트와 서버가 같은 계약이나 같은 순수 알고리즘을 써야 할 때만 이곳으로 옮깁니다.
@@ -69,7 +69,7 @@ React 19와 Vite PWA를 씁니다. 현재 소스 파일이 수백 개 있습니�
 
 지금 경계를 넘나드는 지점:
 
-- `components/game`은 날씨 효과, 고정된 이미지 오버레이, 채팅 도구 모음과 제어 창 같은 공통 화면 요소를 `components/chat`에서 가져옵니다. 갤러리는 Chat Settings(`features/chat-settings/ChatGalleryPanel.tsx`)에 있으며, Game Mode는 `hooks/use-chat-gallery-actions.ts`를 통해 갤러리에 데이터를 전달합니다.
+- `components/game`은 날씨 효과, 고정 이미지 오버레이, 채팅 도구 모음과 제어 창처럼 공유하는 화면 요소를 `components/chat`에서 가져옵니다. 갤러리는 Chat Settings(`features/chat-settings/ChatGalleryPanel.tsx`)에 있으며, Game Mode는 `hooks/use-chat-gallery-actions.ts`를 통해 갤러리에 이미지를 전달합니다.
 - `components/chat`이 roleplay 기능을 위해 세계 상태와 인카운터 상태를 가져다 씁니다.
 - `hooks/use-generate.ts`가 채팅 상태, 에이전트 상태, 세계 상태, Game Mode 상태, 번역 상태, UI 설정까지 건드립니다.
 - `lib/game-*` 헬퍼는 게임 전용인데 전역 헬퍼 옆에 놓여 있습니다.
@@ -81,7 +81,7 @@ Fastify API, 파일 네이티브 저장소, 제공자 연동을 담당합니다.
 현재 최상위 구성:
 
 - `app.ts`, `index.ts`: 앱 팩토리, 부트스트랩, 정적 파일 서빙, 파일 저장소 하이드레이션, 시더.
-- `routes`: 라우트 파일이 많습니다. 대부분은 얇은 CRUD API지만 `game.routes.ts`는 덩치 큰 오케스트레이션 파일입니다. `generate.routes.ts`는 생성 라우트를 등록하고 `services/generation/run-generation.ts`는 각 생성을 실행합니다. `routes/generate/` 폴더에는 지금까지 생성 경로에서 떼어낸 조각들이 들어 있습니다. 토큰 출력 체인(`generation-stream-output.ts`), 도구 호출 라운드(`tool-rounds.ts`), 답변 명령 파싱과 텍스트 정리, 답변 저장(`save-generated-reply.ts`)이 여기에 포함됩니다.
+- `routes`: 라우트 파일이 많습니다. 대부분은 얇은 CRUD API입니다. `game.routes.ts`에는 Game Mode 오케스트레이션 라우트가 있고, 에셋, 보드 팩, 크리처 팩, 인벤토리, 규칙 집합, 타일 팩, 월드는 같은 디렉터리의 `game-*.routes.ts` 파일로 나뉘어 있습니다. `generate.routes.ts`는 생성 라우트를 등록하고, `services/generation/run-generation.ts`가 각 생성을 실행합니다. `routes/generate/` 폴더에는 지금까지 생성 경로에서 떼어낸 조각들이 들어 있습니다. 토큰 출력 체인(`generation-stream-output.ts`), 도구 호출 라운드(`tool-rounds.ts`), 답변 명령 파싱과 텍스트 정리, 답변 저장(`save-generated-reply.ts`)이 여기에 포함됩니다.
 - `services/storage`: 채팅, 캐릭터, 프롬프트, 로어북, 설정, 에셋, 테마, 세계 상태를 위한 저장소 파사드 계층.
 - `services/llm`: 제공자 레지스트리, 기본 제공자 계약, OpenAI 호환 제공자, 로컬 사이드카 브리지.
 - `services/prompt`: 게임 외 생성에 쓰는 공통 프롬프트 조립.
@@ -90,7 +90,7 @@ Fastify API, 파일 네이티브 저장소, 제공자 연동을 담당합니다.
 - `services/sidecar`: 모델 관리, 장면 분석, 장면 후처리.
 - `platform/local-models`: 모델 다운로드, 런타임 설치, 모델 프로세스와 워커 스레드를 포함하는 로컬 런타임.
 - `services/agents`: 에이전트 실행과 지식 라우팅.
-- 기능 기반: `services/import`, `services/lorebook`, `services/image`, `services/haptic`, `services/tools`, `services/regex`, `services/professor-mari`, `services/mari-db`, `services/turn-games`, `services/spotify`, `services/video`, `services/generation`, `services/chat-summary`, `services/achievements`, `services/prompt-overrides`, `services/setup`, `services/noodle`, `services/memory-recall`, `services/avatars`(아바타 에이전트용 아바타 모델 저장, 생성, 감정 분류기), `speech-to-text.service.ts`, `discord-webhook.ts`.
+- 기능 기반: `services/import`, `services/lorebook`, `services/image`, `services/haptic`, `services/tools`, `services/regex`, `services/professor-mari`, `services/mari-db`, `services/turn-games`, `services/spotify`, `services/video`, `services/generation`, `services/chat-summary`, `services/achievements`, `services/prompt-overrides`, `services/setup`, `services/noodle`, `services/memory-recall.ts`, `services/capability-packages`(선택적 에이전트 패키지), `services/multiplayer`, `services/extensions`(Personal Extensions), `services/decision`, `services/spatial-context`(계층형 지도), `services/knowledge`, `services/backup`, `services/updates`, `services/roleplay`, `services/features`(기능 스위치), `services/avatars`(아바타 에이전트용 아바타 모델 저장, 생성, 감정 분류기), `speech-to-text.service.ts`, `discord-webhook.ts`.
 - `bin/mari.ts`: 실행 중인 로컬 서버와 통신하는 `mari` 명령줄 도구(패키지의 유일한 `bin` 항목).
 - `assets/`: 기본 배경, 기본 게임 에셋, 보드 팩, 오버월드 타일, Mari 스킬, Claude Code 플러그인, 런타임 요구 사항 잠금 파일, 개인 확장 실행 스크립트 등 서버와 함께 제공되는 데이터.
 - `db/schema`: `DATA_DIR/storage` 아래에 저장되는 데이터의 파일 테이블 정의.
@@ -112,12 +112,7 @@ Fastify API, 파일 네이티브 저장소, 제공자 연동을 담당합니다.
 
 - 채팅과 메시지 영속화: `packages/server/src/routes/chats.routes.ts`, `packages/server/src/services/storage/chats.storage.ts`, 공통 채팅 타입과 스키마.
 - 캐릭터와 페르소나: 캐릭터 라우트, 저장소, 스키마, 그리고 클라이언트의 캐릭터 훅과 편집기.
-  - 채팅의 플레이어는 두 라이브러리 중 한 곳에 있는 카드 ID 하나입니다(#10015). `chatPlayerCardId(chat)`으로 읽으세요. 저장된 두 필드 중
-    하나만 읽으면 안 됩니다(Characters에서 플레이하는 카드는 `personaCharacterId`, 페르소나는 `personaId`).
-    다른 라이브러리로 옮긴 카드도 원래 분류된 필드에 ID를 유지하며, 카드를 어떻게 읽을지는 `library`가 나타냅니다.
-    서버는 `resolveChatUserIdentity`로 카드를 찾고, 클라이언트는 `findChatPlayerCard`로 카드 목록에서 찾으며,
-    로어북 연결은 `lorebookLinkedToCards`로 일치 여부를 확인합니다. 쓰기에서는 `playerCardId`를 보내며,
-    서버가 카드의 라이브러리에 따라 저장합니다. 패키지는 채팅 레코드의 `player`를 읽습니다(Capability API 1.844).
+  - 채팅의 플레이어는 두 라이브러리 중 하나에 있는 카드 ID 하나입니다(#10015). 저장된 필드 둘 중 하나만 읽지 말고 `chatPlayerCardId(chat)`으로 읽으세요(`personaCharacterId`는 Characters에서 플레이하는 카드, `personaId`는 페르소나). 다른 라이브러리로 이동한 카드는 원래 속했던 필드에 ID를 유지하며, `library`가 그 카드를 캐릭터로 다루는지 페르소나로 다루는지 나타냅니다. 서버는 `resolveChatUserIdentity`로 찾고, 클라이언트는 `findChatPlayerCard`로 카드 목록에서 찾으며, 로어북 연결은 `lorebookLinkedToCards`로 일치시킵니다. 쓰기는 `playerCardId`를 보내며 서버는 카드의 라이브러리에 맞는 필드에 넣습니다. 패키지는 채팅 레코드의 `player`를 읽습니다(Capability API 1.844).
 - 연결과 제공자: 연결 라우트, 저장소, 공통 제공자 상수, `services/llm`.
 - 프롬프트 프리셋, 로어북, 정규식, 사용자 지정 도구: 공통 저작 기반과 프롬프트 주입 기반.
 - 생성 전송: `packages/client/src/hooks/use-generate.ts`, `packages/server/src/routes/generate.routes.ts`, `packages/server/src/services/generation/run-generation.ts`, 제공자 레지스트리.
@@ -169,13 +164,18 @@ Fastify API, 파일 네이티브 저장소, 제공자 연동을 담당합니다.
 
 | 파일 | 섹션 | 문제점 |
 | --- | --- | --- |
+| `packages/shared/src/schemas/ruleset.schema.ts` | 규칙 집합 | 스키마 파일 하나에 규칙 집합 계약 전체가 들어 있습니다. |
+| `packages/shared/src/features/ruleset-combat/resolve.ts` | 규칙 집합 전투 | 모든 규칙 집합 기능의 전투 처리가 한 모듈에 있습니다. |
 | `packages/server/src/services/generation/run-generation.ts` | 공통 생성 및 에이전트 | 스트리밍, 프롬프트, 에이전트, 저장소, 부수 효과가 한 함수에 있습니다. |
-| `packages/server/src/routes/game.routes.ts` | `MODE-GAME` | API 핸들러, GM 흐름, 장면 분석, 에셋, 전투, 영속화가 얽혀 있습니다. |
 | `packages/client/src/components/game/GameSurface.tsx` | `MODE-GAME` | 렌더링, 상태 조율, 에셋, 로그, 나레이션, 전투, 이펙트가 얽혀 있습니다. |
-| `packages/client/src/features/chat-settings/ChatSettingsDrawer.tsx` | 채팅 설정 혼재 | `features/chat-settings/sections`로 섹션을 떼어내는 작업이 진행 중이지만 드로어는 아직 큽니다. |
+| `packages/server/src/services/capability-packages/package-install-gate.ts` | 선택적 에이전트 패키지 | 기능 패키지 계약 전체의 설치 검증이 하나의 게이트에 있습니다. |
+| `packages/server/src/services/game/ruleset-combat-director.service.ts` | `MODE-GAME` | 규칙 집합으로 처리하는 전투: 단계 원장, 행동 메뉴, 시트에 결과 쓰기. |
+| `packages/server/src/services/mari-db/mari-db.service.ts` | Professor Mari | 시크릿을 가리면서 여러 테이블에 걸쳐 수행하는 Professor Mari의 데이터베이스 읽기와 편집. |
+| `packages/client/src/components/panels/SettingsPanel.tsx` | 설정 | 여러 Settings 탭과 컨트롤이 하나의 큰 컴포넌트에 있습니다. |
+| `packages/server/src/services/advanced-memory.ts` | 기억 | 채팅 요약, 기억 설정, 회상이 하나의 서비스에 있습니다. |
 | `packages/client/src/components/game/GameNarration.tsx` | `MODE-GAME` | 표시 렌더링과 명령 서식 처리가 단단히 붙어 있습니다. |
 | `packages/client/src/components/game/GameCombatUI.tsx` | `MODE-GAME` | 전투 표시, 조작, 로그를 더 작은 패널과 훅으로 나눌 수 있습니다. |
-| `packages/client/src/components/chat/RoleplayHUD.tsx` | `MODE-ROLEPLAY` | `RoleplayHUDActionsMenu.tsx`와 `RoleplayHUDPanels.tsx`로 일부는 이미 분리했습니다. |
+| `packages/client/src/features/chat-settings/ChatSettingsDrawer.tsx` | 채팅 설정 혼재 | `features/chat-settings/sections`로 섹션을 떼어내는 작업이 진행 중이지만 드로어는 아직 큽니다. |
 
 ## 목표 구조
 
@@ -261,7 +261,7 @@ packages/shared/src/
   utils/
 ```
 
-예전의 평평한 `types`, `schemas`, `constants` 구성만으로는 더 이상 전체를 설명하지 못합니다. 지금은 `packages/shared/src/features/`가 에이전트, 함수 호출, 폴더 패키지, 턴제 게임, 규칙 집합과 전투, 월드 생성기를 담고 있습니다. 공통 패키지의 첫 정리는 파일을 대거 옮기는 대신 타입 수준에서 조금씩 진행하는 편이 좋습니다.
+이 패키지는 더 이상 예전처럼 `types`, `schemas`, `constants` 폴더만 나란히 둔 구성이 아닙니다. 지금은 `packages/shared/src/features/`가 에이전트, 함수 호출, 폴더 패키지, 턴제 게임, 규칙 집합과 전투, 월드 생성기를 담고 있습니다. 공통 패키지의 첫 정리는 파일을 대거 옮기는 대신 타입 수준에서 조금씩 진행하는 편이 좋습니다.
 
 ## 이동 규칙
 

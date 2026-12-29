@@ -2,9 +2,9 @@
 
 Avec la recherche sémantique, une entrée de lorebook (un recueil de faits sur ton univers) s'active par le sens, et plus seulement sur des mots-clés exacts. Une entrée associée au mot-clé "sword" peut alors correspondre à un message qui parle de "blade". Utilise-la quand tu emploies beaucoup de mots différents pour une même idée.
 
-Elle s'appuie sur les embeddings, des listes de nombres qui capturent le sens d'un texte. Marinara enregistre un embedding, aussi appelé vecteur, pour chaque entrée. Les construire, c'est ce qu'on appelle la vectorisation. Au moment du chat, Marinara calcule l'embedding de tes messages récents et retrouve les entrées les plus proches.
+Elle s'appuie sur les embeddings, des listes de nombres qui représentent le sens d'un texte. Marinara enregistre un embedding, aussi appelé vecteur, pour chaque entrée. Les construire, c'est ce qu'on appelle la vectorisation. Au moment du chat, Marinara calcule l'embedding de tes messages récents et retrouve les entrées les plus proches.
 
-La recherche sémantique ajoute des correspondances. Tes mots-clés continuent de fonctionner. Face aux budgets, les correspondances par mot-clé et les correspondances sémantiques ont la même priorité : quand tout ne tient pas, c'est le champ **Order** (ordre) des entrées qui tranche.
+La recherche sémantique ajoute des correspondances. Tes mots-clés continuent de fonctionner. Les correspondances par mot-clé et les correspondances sémantiques ont la même priorité dans les limites des budgets. Quand toutes ne tiennent pas, le champ **Ordre** des entrées détermine lesquelles sont ajoutées.
 
 ## Configurer la recherche sémantique
 
@@ -30,7 +30,7 @@ Pour faire d'une source la valeur par défaut de toutes les connexions qui n'en 
 
 ### Étape 2 : activer Vectors
 
-La recherche sémantique est désactivée pour les nouveaux lorebooks.
+Un nouveau lorebook commence avec **Vecteurs** désactivé, sauf si tu as activé **Vecteurs** dans la fenêtre **Créer un lorebook** ou **Vecteurs activés pour les nouveaux lorebooks** dans **Paramètres → Avancé → Fonctionnalités**.
 
 1. Ouvre le lorebook et clique sur **Réglages du lorebook** (l'onglet **Vue d'ensemble** dans la disposition classique).
 2. Active **Vectors**. Quand il est activé, les entrées peuvent aussi être trouvées par le sens. Quand il est désactivé, les mots-clés fonctionnent toujours et le lorebook n'est pas vectorisé.
@@ -39,7 +39,7 @@ Tant que **Vectors** est désactivé, le panneau indique "Semantic search is dis
 
 ### Étape 3 : vectoriser les entrées
 
-1. Dans le panneau **Semantic search (embeddings)**, choisis une source dans le menu déroulant. La première option est **No semantic search** (pas de recherche sémantique). **Built-in model** vient ensuite, quand il est disponible, puis tes connexions éligibles.
+1. Dans le panneau **Semantic search (embeddings)**, choisis une source dans le menu déroulant. La première option est **No semantic search** (pas de recherche sémantique). Les modèles intégrés viennent ensuite, s'ils sont téléchargés (**Modèle intégré (embeddings)**, puis **Modèle intégré**), puis tes connexions éligibles.
 2. Clique sur **Vectorize N missing**, par exemple "Vectorize 5 missing".
 3. Attends. Une pastille affiche la progression, par exemple "8/12 entries vectorized", et passe au vert quand toutes les entrées sont traitées.
 
@@ -72,7 +72,7 @@ Une valeur basse de **Seuil de score**, comme 0,2, laisse passer plus d'entrées
 
 Les vecteurs enregistrés appartiennent au modèle qui les a produits. Après un changement de modèle, utilise **Re-vectorize N entries** ou **Re-vectorize all** pour que toutes les entrées s'appuient sur le même modèle. Un traitement limité aux entrées manquantes qui renvoie une taille de vecteur différente est refusé avec ce message : "Embedding dimensions changed. Use Re-vectorize all entries instead of only missing entries before switching embedding models."
 
-Un échec, lui, est silencieux. Au moment du chat, Marinara calcule l'embedding de tes messages avec le modèle d'embedding de la connexion active, ou avec le modèle de son réglage **Embedding provider**. Si la connexion ne définit ni l'un ni l'autre, Marinara utilise la source de la tâche **Embeddings**, ou le modèle intégré. Si la taille de vecteur de ce modèle diffère de celle des vecteurs de tes entrées, Marinara écarte ces entrées de la correspondance sémantique et n'affiche aucune erreur. Vectorise avec la source que tu utilises pendant le chat, et revectorise après chaque changement de modèle.
+Au moment du chat, Marinara calcule l'embedding de tes messages avec le modèle d'embedding de la connexion active, ou avec le modèle de son réglage **Embedding provider**. Si la connexion ne définit ni l'un ni l'autre, Marinara utilise la source de la tâche **Embeddings**, ou le modèle intégré. Les entrées vectorisées avec un autre modèle sont écartées de la correspondance sémantique. Quand des entrées ont été vectorisées avec un autre modèle que celui par défaut pour **Embeddings**, le panneau t'avertit en indiquant leur nombre et propose **Revectoriser avec** ce modèle. Vectorise avec la source que tu utilises pendant le chat, et revectorise après chaque changement de modèle.
 
 ## La recherche sémantique et le Knowledge Router
 

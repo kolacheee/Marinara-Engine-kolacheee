@@ -27,7 +27,7 @@ Marinara limpa a caixa e abre a janela em vez de enviar uma mensagem. `{{prompt_
 
 A linha abaixo do título indica qual versão do prompt você está lendo, seguida do modelo e da contagem de tokens.
 
-| Rótulo | Significado |
+| Etiqueta | Significado |
 | --- | --- |
 | **Exact request** | A requisição literal que foi enviada ao modelo. |
 | **Live preview** | Uma prévia montada neste momento. |
@@ -35,7 +35,7 @@ A linha abaixo do título indica qual versão do prompt você está lendo, segui
 | **Prompt preview** | Uma prévia geral. |
 | **Decision test preview** | Um prompt montado com as respostas de um teste de decisões. Ele não foi enviado ao modelo de chat. |
 
-No layout clássico, os mesmos rótulos aparecem em um selo ao lado do título: **Exact Text Model Request**, **Live Preview**, **Raw Messages** e **Prompt Preview**.
+No layout clássico, os mesmos rótulos aparecem em um selo ao lado do título: **Exact Text Model Request**, **Live preview**, **Raw Messages** e **Prompt preview**.
 
 Abaixo dele, um painel de informações pode mostrar a conexão e o modelo (um servidor próprio mostra o nome que tem na página **Conexões**, como KoboldCpp), uma contagem estimada de tokens e a contagem real de tokens do prompt depois que a resposta termina. Para uma resposta, ele também mostra quantos tokens ela usou e por que terminou: **Cortada no limite de saída (Máximo de tokens de saída)**, **Concluída: fim da resposta ou uma string de parada**, **Interrompida em uma string de parada** e semelhantes. A maioria dos servidores locais informa uma string de parada como um término normal. Um token é um pedacinho de texto que os modelos contam no lugar das palavras. O painel também mostra tags com os valores usados, como **Temperatura**, **Máximo de tokens de saída**, **Raciocínio**, **Raciocínio**, **Verbosidade**, **Nível de serviço** e **Preenchimento inicial do assistente**, e valores de amostragem como **Top P**, **Top K** e **Min P**. Tags como **Nível de serviço** e **Preenchimento inicial do assistente**, e os valores de amostragem, são configurações avançadas do modelo. No começo, você pode ignorá-las. Se o primeiro modelo falhou e o seu modelo de reserva escreveu a resposta, o painel mostra o modelo que falhou e um motivo curto, como "key rejected" ou "rate limited".
 
@@ -47,7 +47,7 @@ Parte do texto é adicionada em uma profundidade do chat: a **Nota do autor**, e
 
 Uma **Exact request** é a requisição do jeito que foi enviada para aquela resposta. Ela foi salva antes de tudo o que foi executado depois da resposta, como um resumo automático ou a ocultação de mensagens, então pode conter mensagens que a próxima resposta não vai receber. Clique em **Show current context** (mostrar o contexto atual) para montar o prompt a partir do chat como ele está agora, sem enviá-lo. Clique em **Show sent request** (mostrar a requisição enviada) para voltar.
 
-Em um chat de Roleplay em grupo no modo Individual, com **Resumos públicos dos outros** ativado e mais de um personagem ativo, a pré-visualização ao vivo mostra o Resumo público de todos os personagens ativos na posição em que a próxima resposta os recebe, e uma nota avisa disso. O turno de cada personagem deixa de fora o próprio Resumo público, então abra Espiar o prompt na resposta mais recente para ver exatamente o que aquele personagem recebeu. Com Advanced Memory ativado, a pré-visualização mostra o turno do primeiro personagem ativo, sem o Resumo público dele. Veja [Chats em grupo](group-chats.md).
+Em um chat de Roleplay em grupo no modo Individual, com **Resumos públicos dos outros** ativado e mais de um personagem ativo, a pré-visualização ao vivo mostra o Resumo público de todos os personagens ativos na posição em que a próxima resposta os recebe, e uma nota avisa disso. O turno de um personagem deixa de fora o próprio resumo público, então abra o Peek Prompt na resposta mais recente para ver exatamente o que aquele personagem recebeu. Com Advanced Memory ativado, a pré-visualização mostra o turno do primeiro personagem ativo, sem o Resumo público dele. Veja [Chats em grupo](group-chats.md).
 
 ### Copiar o prompt
 
@@ -61,7 +61,7 @@ Os botões no canto superior direito, antes do botão de fechar, são:
 
 ### Buscar texto no prompt
 
-Use o campo **Find** (buscar) no topo, ou pressione <kbd>Ctrl</kbd>+<kbd>F</kbd> (<kbd>Cmd</kbd>+<kbd>F</kbd> no Mac) dentro da janela. A busca não diferencia maiúsculas de minúsculas e procura no prompt inteiro, incluindo as seções fechadas e o histórico do chat. O contador mostra a correspondência atual, por exemplo "2 of 5". Use os botões para cima e para baixo, ou <kbd>Enter</kbd> e <kbd>Shift</kbd>+<kbd>Enter</kbd>, para passar de uma correspondência a outra. Ao chegar a uma das pontas, a busca continua pela outra. Enquanto **Find** tem texto, a janela mostra o texto completo das mensagens. Limpe o campo para voltar às seções.
+Use o campo **Find** (buscar) no topo, ou pressione <kbd>Ctrl</kbd>+<kbd>F</kbd> (<kbd>Cmd</kbd>+<kbd>F</kbd> no Mac) dentro da janela. A busca não diferencia maiúsculas de minúsculas e procura no prompt inteiro, incluindo as seções fechadas e o histórico do chat. O contador mostra a correspondência atual, por exemplo "2 of 5". Use os botões para cima e para baixo, ou <kbd>Enter</kbd> e <kbd>Shift</kbd>+<kbd>Enter</kbd>, para passar de uma correspondência a outra. Da última correspondência, a busca volta à primeira; da primeira, volta à última. Enquanto **Find** tem texto, a janela mostra o texto completo das mensagens. Limpe o campo para voltar às seções.
 
 ## Verificar uma resposta com o Reply checkup
 
@@ -110,4 +110,11 @@ Se não funcionou: **Could not prepare the decision test. Check the chat connect
 
 Os testes usam o chat e as configurações atuais, mesmo quando você abriu o Peek Prompt a partir de uma resposta antiga. Eles não reconstroem as requisições de decisão originais. Eles cobrem as declarações do prompt e as decisões de lorebook, não a ativação de agentes nem as decisões posteriores à resposta.
 
-Quando **Use Decision model** (usar modelo de decisão) está ativado no Advanced Memory (o recurso de memória de longo prazo do Marinara, veja [Memory Recall e resumos do chat](../agents/memory.md)), o painel também mostra **Advanced Memory activity** (atividade do Advanced Memory). Esses relatórios salvos mostram a recuperação e a verificação de fim de cena mais recentes, com o modelo, o tempo, as pontuações, as seleções e o estado do fallback. Eles descrevem chamadas anteriores, não a prévia atual, e podem aparecer mesmo quando o prompt não tem declarações de decisão. Swipes compatíveis podem reutilizar um relatório de recuperação anterior. Cada relatório guarda até 128 resultados, com os selecionados primeiro, e conta os restantes. Novos relatórios aparecem depois da próxima chamada elegível ao modelo de decisão. Consultá-los não faz nenhuma requisição ao modelo.
+Quando **Use Decision model** (usar modelo de decisão) está ativado no Advanced Memory (o recurso de memória de longo prazo do Marinara, veja [Recuperação do Advanced Memory](../agents/advanced-memory.md)), o painel também mostra **Advanced Memory activity** (atividade do Advanced Memory). Esses relatórios salvos mostram a recuperação e a verificação de fim de cena mais recentes, com o modelo, o tempo, as pontuações, as seleções e o estado do fallback. Eles descrevem chamadas anteriores, não a prévia atual, e podem aparecer mesmo quando o prompt não tem declarações de decisão. Swipes compatíveis podem reutilizar um relatório de recuperação anterior. Cada relatório guarda até 128 resultados, com os selecionados primeiro, e conta os restantes. Novos relatórios aparecem depois da próxima chamada elegível ao modelo de decisão. Consultá-los não faz nenhuma requisição ao modelo.
+
+## Guias relacionados
+
+- [Parâmetros de geração](../prompts/generation-parameters.md): os valores enviados com o prompt.
+- [Orçamentos de tokens e recursão de lorebooks](../lorebooks/token-budgets.md): por que uma entrada ficou de fora.
+- [Memory Recall e resumos do chat](../agents/memory.md): as memórias que um prompt pode conter.
+- [Solução de problemas do Marinara Engine](../TROUBLESHOOTING.md): soluções para problemas comuns.

@@ -2,6 +2,8 @@
 
 Karta postaci to plik, który definiuje postać AI: kim jest, jak mówi, jak wygląda i od czego zaczyna się czat z nią. Pisze się ją w edytorze **Character Editor** (edytor postaci). AI czyta pola karty przy każdej odpowiedzi, więc im jaśniej i konkretniej piszesz, tym spójniejsza jest postać.
 
+<a id="create-a-character"></a>
+
 ## Tworzenie postaci
 
 1. Otwórz **Biblioteka**, a potem **Postacie**.
@@ -17,6 +19,8 @@ Jeśli opuścisz nową postać przed kliknięciem **Zapisz**, aplikacja zapyta, 
 
 Jeśli masz już plik karty, kliknij zamiast tego **Importuj**. Zobacz [Importowanie i eksportowanie kart postaci](import-export.md). Żeby znaleźć postacie stworzone przez inne osoby, kliknij **Przeglądaj online**. Zobacz [Przeglądarka kart](bot-browser.md).
 
+<a id="start-a-chat-with-your-character"></a>
+
 ### Rozpoczynanie czatu z postacią
 
 Kliknij **Czat** u góry edytora. Jeśli postać nie ma jeszcze czatów, pojawia się pytanie o tryb nowego czatu: **Conversation**, **Roleplay** albo **Game**. Gdy postać ma już czaty, przycisk **Czat** pokazuje ostatnie z nich, a pod nimi opcję nowego czatu.
@@ -29,7 +33,7 @@ Możesz też wybrać postać przy rozpoczynaniu czatu. Zobacz [Tryb Roleplay: pi
 
 Edytor postaci otwiera się jako strona w osobnej zakładce. Ścieżka u góry to **Biblioteka › Postacie ›** i imię postaci; kliknij **Postacie**, żeby wrócić do biblioteki.
 
-U góry strony są elementy używane najczęściej:
+Na górze strony są elementy, których używasz najczęściej:
 
 - **Czat**. Zobacz [Rozpoczynanie czatu z postacią](#start-a-chat-with-your-character).
 - **Zapisz**. Gdy nie ma nic do zapisania, widnieje napis **Zapisano**, a po zmianie – **Niezapisane zmiany** z przyciskiem **Zapisz**. W trakcie pracy pokazuje napis **Przesyłanie…** (wgrywa się awatar), **Tworzenie embeddingów…** (lorebook jest dołączany do karty) albo **Zapisywanie…**. Skrót <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> na komputerze Mac) też zapisuje. **Zapisz** zachowuje numer wersji karty.
@@ -39,7 +43,7 @@ U góry strony są elementy używane najczęściej:
   - **Zapytaj Professor Mari**, czyli pytanie do Professor Mari o tę kartę.
   - **Eksportuj**. Zobacz [Importowanie i eksportowanie kart postaci](import-export.md).
   - **Zaktualizuj z pliku karty...**. Zobacz [Aktualizowanie posiadanej postaci](import-export.md#update-a-character-you-already-have).
-  - **Przenieś do person**, czyli przeniesienie tej samej karty do person. Zobacz [Przenoszenie karty między postaciami a personami](personas.md#move-a-card-between-characters-and-personas).
+  - **Przenieś do person** przenosi tę kartę do twoich person. Zobacz [Przenoszenie karty między Characters a Personas](personas.md#move-a-card-between-characters-and-personas).
   - **Importuj postać jako personę**, czyli skopiowanie tej karty do nowej persony. Zobacz [Persony](personas.md).
   - **Duplikuj**, czyli utworzenie i otwarcie kopii wraz ze sprite'ami postaci.
   - **Usuń postać**.
@@ -51,6 +55,8 @@ Pod nimi sekcja **Na tej karcie** wymienia używane części karty: zawsze **Kar
 Gdy wpisujesz tag w polu **+ tag**, pod nim pojawiają się pasujące tagi używane już w bibliotece: kliknij jeden (albo naciśnij <kbd>↓</kbd> i <kbd>Enter</kbd>), żeby dodać go w istniejącej pisowni. Tag wpisany inną wielkością liter niż istniejący przyjmuje jego pisownię.
 
 Na tablecie albo w wąskim oknie obrazek jest mały i znajduje się obok komentarza, wiersza twórcy i tagów, a pod nim są przyciski **Przytnij**, **Generuj** i **Zastąp**. Na telefonie **Przytnij**, **Generuj** i **Zastąp** to małe przyciski z ikonami pod obrazkiem (najedź na przycisk lub przytrzymaj go, żeby zobaczyć jego nazwę); są też w menu **⋯** w prawym górnym rogu jako **Przytnij obraz**, **Wygeneruj obraz** i **Zastąp obraz**. Części karty tworzą jeden rząd przycisków przewijany w poziomie, a części z **+** drugi, więc pierwsze pole jest blisko góry ekranu.
+
+<a id="the-inspector-on-a-very-wide-window"></a>
 
 ### Inspektor w bardzo szerokim oknie
 
@@ -77,6 +83,8 @@ Części, które mają własne przewodniki:
 
 Poniższe sekcje omawiają **Szczegóły**, **Karta**, **Obrazy**, **Głos** i **Zaawansowane**, a do tego awatary i historię wersji.
 
+<a id="images"></a>
+
 ## Obrazy
 
 Sekcja **Obrazy** zbiera wszystko, co dotyczy wyglądu postaci na obrazach. Przyciski u góry przenoszą do poszczególnych części:
@@ -88,13 +96,18 @@ Sekcja **Obrazy** zbiera wszystko, co dotyczy wyglądu postaci na obrazach. Przy
 
 Sekcja **Obrazy** persony ma te same części z wyjątkiem pola **Instrukcje selfie**.
 
+<a id="metadata-tab"></a>
+<a id="basics"></a>
+
+<a id="details"></a>
+
 ## Szczegóły
 
 **Szczegóły** zbierają dane o tożsamości karty i jej porządkowaniu. Pomagają sortować, udostępniać i śledzić kartę. Większość z nich nie trafia do AI.
 
 - **Character ID**. Wartość tylko do odczytu. Pojawia się po zapisaniu karty. Kliknij **Copy** (kopiowanie), żeby ją skopiować.
 - **Name**. Wyświetlana nazwa. W promptach to `{{char}}`, symbol zastępczy, który Marinara zamienia na nazwę postaci.
-- **Other names** (inne nazwy). Przezwiska, pełne imiona i nazwiska lub tytuły, których używa postać, np. `Clark Kent, Kal-El, Mr. Kent`. Wpisz je po przecinku i naciśnij <kbd>Enter</kbd> albo kliknij **Add** (dodaj). W czatach Roleplay mogą przybierać kolor imienia, a Character Tracker łączy postać śledzoną pod jednym z tych imion z jej kartą. Zobacz [Kolory postaci](colors-and-stats.md#the-three-colors).
+- **Other names** (inne nazwy). Przezwiska, pełne imiona i nazwiska lub tytuły, których używa postać, np. `Clark Kent, Kal-El, Mr. Kent`. Wpisz je po przecinku i naciśnij <kbd>Enter</kbd> albo kliknij **Add** (dodaj). W czatach Roleplay mogą przybierać kolor imienia. Character Tracker powiąże też z kartą postać śledzoną pod jedną z tych nazw. Zobacz [Kolory postaci](colors-and-stats.md#the-three-colors).
 - **Creator**. Osoba, która stworzyła kartę, podawana jako autor przy udostępnianiu.
 - **Wersja**. Numer wersji karty, na przykład `1.0`, który trafia do eksportowanych kart (Chub go pokazuje). Nowa karta zaczyna od `1.0`. W dowolnej chwili możesz samodzielnie wpisać numer. Przy włączonym przełączniku **Historia wersji** numer rośnie o jeden krok (1.0 → 1.1) tylko wtedy, gdy użyjesz **Zapisz wersję** u góry edytora. **Zapisz** zachowuje numer. Nic innego go nie zmienia: ani utworzenie karty czy ustawienie pierwszego obrazka, ani zmiany zapisane w edytorze karty w czacie, ani agenci, Professor Mari, importy czy eksporty. Historia wersji zachowuje wcześniejsze wersje tylko przy włączonym przełączniku. Przy wyłączonym przełączniku numer pozostaje bez zmian, a **Zapisz wersję** jest ukryte.
 - **Talkativeness**. Suwak od 0 do 100 procent. Decyduje o tym, jak często ta postać odzywa się na czatach grupowych. Domyślnie 50 procent.
@@ -104,6 +117,12 @@ Sekcja **Obrazy** persony ma te same części z wyjątkiem pola **Instrukcje sel
 **Podziel opis na pola** to przycisk pod polem **Wersja**. Przenosi oznaczone etykietami fragmenty tekstu (osobowość, wygląd, historia postaci, scenariusz, zasady, przykładowy dialog) z pola **Opis** do ich własnych pól. Najpierw widzisz krótkie podsumowanie, a jego zastosowanie zapisuje kartę, zachowując niepodzieloną kartę w historii wersji. Przycisk jest nieaktywny, gdy pole **Opis** jest puste.
 
 Tutaj znajduje się też panel **Historia wersji**. Zobacz [Historia wersji](#version-history).
+
+<a id="card-tab"></a>
+<a id="personality--story"></a>
+<a id="appearance"></a>
+
+<a id="card"></a>
 
 ## Karta
 
@@ -121,7 +140,7 @@ Tutaj znajduje się też panel **Historia wersji**. Zobacz [Historia wersji](#ve
 
 **Publiczne podsumowanie** to to, co pozostałe postacie mogłyby zobaczyć lub wiedzieć o postaci: wygląd, sposób bycia, rola, reputacja i relacje, które nie są tajemnicą. Pomiń sekrety, wewnętrzne myśli, prywatną historię i instrukcje odgrywania postaci. Nigdy nie jest wysyłane jako część karty tej postaci. Prompt czyta je tylko tam, gdzie umieścisz makro `{{publicFace}}` albo `{{personaPublicFace}}` dla swojej persony. Zobacz [Makra promptów](../prompts/macros.md#identity-character-and-persona-macros). W grupowym czacie Roleplay z odpowiedziami Individual opcja **Podsumowania publiczne innych** wysyła je do tur pozostałych postaci. Zobacz [Więcej ustawień Individual](../chats/group-chats.md#more-individual-settings). Agent, którego źródło **Postacie** lub **Persona** jest ustawione na **Publiczne podsumowanie**, czyta je zamiast karty. Zobacz [Inne ustawienia](../agents/custom-agents.md#other-settings). Przy włączonym **Wysyłaj podsumowania publiczne** funkcja Impersonate w trybie Roleplay czyta je zamiast karty. Zobacz [Ustawienia Impersonate](../chats/guided-and-impersonate.md#the-impersonate-settings).
 
-Sekcja **Wygląd** ma dwie zakładki: **Proza** i **Tagi obrazów**. **Proza** to sam tekst opisu wyglądu. **Tagi obrazów** zawierają krótkie tagi do promptów obrazów, na przykład słowo wyzwalające LoRA (słowo kluczowe, które włącza własny styl obrazu). Wpisanie tagów zaznacza **Używaj do promptów obrazów**, a kropka na zakładce pokazuje, że są używane. Gdy to pole jest zaznaczone, a tagi wpisane, prompty obrazów używają ich dokładnie w zapisanej formie, a proza zostaje jako kontekst w tle. Odznacz je, żeby zachować tagi bez używania ich: prompty obrazów wracają wtedy do zakładki **Proza**. Z tagów wypełnia się też wstępnie prompt awatara AI. Narrator zawsze widzi tekst z zakładki **Proza**. Sekcja **Obrazy** odsyła tutaj przyciskiem **Przejdź do wyglądu**. Zakładka ma własną różdżkę. Zobacz [Tagi obrazów z różdżki](#image-tags-from-the-wand).
+Sekcja **Wygląd** ma dwie zakładki: **Proza** i **Tagi obrazów**. **Proza** to sam tekst opisu wyglądu. **Tagi obrazów** zawierają krótkie tagi do promptów obrazów, na przykład słowo wyzwalające LoRA (słowo kluczowe, które włącza własny styl obrazu). Wpisanie tagów zaznacza **Używaj do promptów obrazów**, a kropka na zakładce pokazuje, że są używane. Gdy to pole jest zaznaczone, a pole zawiera tagi, prompty obrazów używają ich dokładnie w zapisanej formie, a proza jest dołączana tylko jako dodatkowy kontekst. Odznacz je, żeby zachować tagi bez używania ich: prompty obrazów wracają wtedy do zakładki **Proza**. Tagi służą też do wypełnienia promptu awatara AI. Narrator zawsze widzi tekst z zakładki **Proza**. Sekcja **Obrazy** odsyła tutaj przyciskiem **Przejdź do wyglądu**. Zakładka ma własną różdżkę. Zobacz [Tagi obrazów z różdżki](#image-tags-from-the-wand).
 
 Pod tagami pole **Tagi negatywne** wymienia cechy, z którymi postać nigdy nie powinna być rysowana, na przykład `bangs` dla postaci, której długie włosy ciągle dostają grzywkę. Korzysta z tego samego pola **Używaj do promptów obrazów**: wpisanie tagów negatywnych też je zaznacza. Jeśli tagi powyżej pozostaną puste, prompty obrazów nadal używają pola **Proza**, razem z tagami negatywnymi. To, gdzie trafiają, zależy od obrazu:
 
@@ -146,6 +165,8 @@ Sekcja **Dialogi i powitania** ustala, jak zaczyna się czat i jak brzmi postać
 
 Powitania i przykładowe wiadomości mogą pokazywać obrazy z galerii postaci. Zobacz [Ponowne używanie obrazu z galerii w wiadomościach i powitaniach](galleries.md#reuse-a-gallery-image-in-messages-and-greetings). Gdy powitania pokazują obrazy z innych stron internetowych, przycisk **Save images locally** (zapisanie obrazów lokalnie) zachowuje ich kopię w galerii. Zobacz [Zapisywanie obrazów z sieci w powitaniach](galleries.md#save-web-images-from-greetings).
 
+<a id="write-a-card-field-with-the-wand"></a>
+
 ### Generowanie pola karty różdżką
 
 Pola **Podsumowanie**, **Opis**, **Osobowość**, **Historia postaci**, **Wygląd** (obie zakładki), **Scenariusz**, **Publiczne podsumowanie**, **Przykładowy dialog**, **Pierwsza wiadomość** i każde **Alternatywne powitanie** mają nad polem przycisk z samą ikoną różdżki. Jego podpowiedź wskazuje pole, które wypełnia.
@@ -160,6 +181,8 @@ Zanim zaczniesz: skonfiguruj działające połączenie tekstowe. Zobacz [Łącze
 Różdżka używa domyślnego połączenia tekstowego agentów, a jeśli go nie ma, domyślnego połączenia tekstowego. Skonfigurowane zapasowe połączenie agentów nadal obowiązuje.
 
 Różdżka zastępuje tylko wybrane pole w niezapisanej wersji roboczej. Jeśli generowanie się nie powiedzie, twój tekst zostaje. Jeśli podczas oczekiwania edytujesz to pole albo przełączysz się na inną kartę, spóźniony wynik nie nadpisze twojej pracy. Do używania różdżki nie potrzebujesz asystentki Professor Mari.
+
+<a id="image-tags-from-the-wand"></a>
 
 #### Tagi obrazów z różdżki
 
@@ -187,7 +210,7 @@ Gdy postać ma awatar, w sekcji **Szczegóły** pojawia się narzędzie kadrowan
 
 Zanim zaczniesz: dodaj połączenie do generowania obrazów. Przycisk awatara AI pojawia się dopiero wtedy, gdy takie połączenie istnieje. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
-1. Najedź na kafelek awatara i kliknij przycisk różdżki. Otwiera się okno **Generate Character Avatar** (generowanie awatara postaci).
+1. Najedź na kafelek awatara i kliknij przycisk różdżki. Otwiera się okno **Generate Character avatar** (generowanie awatara postaci).
 2. Wybierz połączenie w polu **Image Generation Connection** (połączenie do generowania obrazów).
 3. Przejrzyj lub popraw pole **Prompt awatara**. Prompt zaczyna się od tagów z zakładki **Tagi obrazów** w sekcji **Wygląd**, gdy zaznaczono **Używaj do promptów obrazów** i wpisano tagi. W przeciwnym razie korzysta z pola **Wygląd**, potem **Opis**, a potem **Osobowość**, zależnie od tego, które pierwsze zawiera tekst.
 4. Jeśli karta ma już awatar, można zaznaczyć pole wyboru **Use current avatar as a reference** (użycie bieżącego awatara jako referencji).
@@ -198,9 +221,9 @@ Rozmiar obrazka pochodzi z kanwy **Portrety** w **Biblioteka → Konfiguracje cz
 
 ## Głos
 
-Sekcja **Głos** ustala, jak brzmi postać podczas odczytywania tekstu przez syntezę mowy.
+**Głos** określa, jak brzmi postać, gdy Text to Speech (zamiana tekstu na mowę) czyta jej wiadomości na głos.
 
-- **Voice**. Głos tej postaci. Zmiana zapisuje się od razu, bez klikania **Save**. To samo ustawienie co wiersz tej postaci w ustawieniach zadania **Głos** w panelu **Połączenia**. Puste pole oznacza głos domyślny. Jeśli karta o pasującej nazwie, na przykład oryginał kopii AU, ma głos, w pustym polu widać nazwę tego głosu, bo ta karta również z niego korzysta.
+- **Voice**. Głos tej postaci. Zmiana zapisuje się od razu, bez klikania **Save**. To samo ustawienie co wiersz tej postaci w ustawieniach zadania **Voice** w panelu **Connections**. Puste pole oznacza głos domyślny. Jeśli inna karta o pasującej nazwie ma głos (na przykład ta karta jest jej kopią z alternatywnego uniwersum, czyli AU), puste pole pokazuje nazwę tego głosu, bo ta karta również z niego korzysta.
 - **Preview** (Odsłuchaj). Odtwarza krótką kwestię tym głosem. Pada w niej nazwa postaci albo, jeśli jest ustawiona, nazwa z pola **Phonetic name** (nazwa fonetyczna).
 - **Phonetic name**. Opcjonalny zapis, który służy wyłącznie do poprawienia wymowy. Należy do karty, więc kliknij **Save**, żeby go zachować.
 
@@ -214,7 +237,9 @@ Sekcja **Zaawansowane** zawiera ustawienia promptu. Dla zwykłej postaci zostaw 
 - **Post-History Instructions**. Tekst umieszczany po historii czatu, tuż przed tym, jak AI zacznie pisać, na przykład "Stay in character".
 - **Prompt na głębokości**. Tekst wstawiany do historii czatu. **Głębokość** określa, ile wiadomości wstecz: 0 oznacza miejsce tuż po najnowszej wiadomości. Domyślna wartość to 4. **Rola** to **System**, **Użytkownik** albo **Asystent**. Domyślnie System. Gdy opcja **Przetwarzanie końcowe wiadomości** ma wartość **Łącz wiadomości o tej samej roli** (domyślną), prompt na głębokości z rolą System jest wysyłany wewnątrz wiadomości, za którą wypada – twojej albo AI; zobacz [Podgląd promptu](../chats/peek-prompt.md).
 
-Sekcja **Skrypty regex** zbiera skrypty typu znajdź i zamień, działające tylko dla tej jednej postaci. Zobacz [Skrypty regex](../extending/regex-scripts.md).
+Sekcja **Regex scripts** zbiera skrypty typu znajdź i zamień, działające tylko dla tej jednej postaci. Zobacz [Skrypty regex](../extending/regex-scripts.md).
+
+<a id="use-an-alternate-field-in-selected-chats"></a>
 
 ## Alternatywne pola w wybranych czatach
 
@@ -241,65 +266,13 @@ Zasady:
 
 Aby usunąć wariant, kliknij jego przycisk kosza, potwierdź **Delete** (usunięcie), a potem kliknij **Save**. Jego czaty wracają do oryginalnego pola. Usunięcie wariantu nigdy nie usuwa oryginalnego pola.
 
+<a id="dress-a-character-with-the-wardrobe"></a>
+
 ## Ubieranie postaci za pomocą garderoby
 
-Sekcja **Garderoba** znajduje się tuż pod polem **Wygląd** w zakładce **Karta**. Przechowuje wyglądy, które można wybrać w czacie bez kopiowania całego pola Wygląd:
+**Garderoba** znajduje się tuż pod **Wygląd** w części **Karta**. Przechowuje stroje, które uzupełniają wygląd, i przemiany, które go zastępują, dzięki czemu czat może zmieniać wygląd postaci bez kopiowania całej karty. Wybierz, co postać nosi, w **Chat settings → Wardrobe** (Ustawienia czatu → Garderoba). Zobacz [Garderoba: stroje i przemiany](wardrobe.md).
 
-- **Strój** uzupełnia pole Wygląd. W czatach, w których postać go nosi, AI czyta Wygląd, a po nim `Outfit (name): …`.
-- **Przemiana** zastępuje pole Wygląd, na przykład formą wilkołaka, wzmocnioną formą albo przebraniem. AI czyta `Form (name): …` zamiast pola Wygląd, a domyślny strój również zostaje zdjęty. Nadal można nałożyć na to strój wybrany w czacie.
-
-Element bez prozy też się liczy. AI czyta zamiast niej jego opis, a jeśli go nie ma – zaznaczone tagi obrazów, na przykład `Outfit (Pyjamas): striped flannel pyjamas`, albo `Current outfit: name`, jeśli nie ma żadnego z tych tekstów. Przemiana bez prozy nie zastępuje pola Wygląd: Wygląd karty i domyślny strój pozostają, a za nimi pojawia się wiersz przemiany. Wygląd, który składa się tylko z nazwy i folderu sprite'ów, nie przepada.
-
-Nic się nie zmienia, dopóki czat nie wybierze któregoś elementu, więc zwykła gra działa tak jak wcześniej. Jedynym wyjątkiem jest opisany niżej **domyślny strój**.
-
-1. Kliknij **Dodaj strój** albo **Dodaj przemianę**.
-2. Opcjonalnie: kliknij tytuł, na przykład **Strój 1**, i wpisz nazwę, taką jak `Pyjamas`. Nazwy mogą mieć najwyżej 60 znaków.
-3. Opcjonalnie: wpisz jednowierszowy **Opis**, na przykład `white terry bathrobe`, o długości do 120 znaków. Pojawia się pod menu elementu w **Ustawienia czatu › Garderoba**, a Character Tracker czyta go, żeby wybrać element. Historia widzi go w krótkim przypomnieniu `<current_wardrobe>`, gdy element jest używany albo gdy przywoła go tag będący słowem kluczowym (zobacz niżej **Tagi jako słowa kluczowe**).
-4. Opisz jego wygląd w zakładce **Proza** albo zapisz kilka słów i pozwól różdżce dokończyć opis (zobacz niżej **Uzupełnianie elementu różdżką**). W dowolnej chwili możesz przełączać między **Strój** a **Przemiana**; **?** obok przełącznika wyjaśnia oba rodzaje.
-5. Opcjonalnie: otwórz **Tagi obrazów** i dodaj tagi oraz **Tagi negatywne** do promptów obrazów, tak jak w polu Wygląd.
-6. Opcjonalnie: wybierz folder sprite'ów w sekcji **Sprite'y**, na przykład folder `Pyjamas`. Menu wymienia foldery wyrazów twarzy i całej sylwetki; folder twarzy i folder całej sylwetki o tej samej nazwie stanowią jedną opcję, a folder zawierający tylko jeden rodzaj ma odpowiednie oznaczenie, na przykład `Beach (full-body only)`. Foldery tworzysz w zakładce **Obrazy**, w sekcji **Sprite'y**.
-7. Opcjonalnie: otwórz **Obrazy** i kliknij **Dodaj obraz**, żeby dodać do czterech obrazów wyglądu, każdy z podpisem, albo **Wygeneruj z AI**, żeby narysować obraz (zobacz niżej **Generowanie obrazu elementu**).
-8. Opcjonalnie: w sekcji **Tagi** wpisz etykiety, takie jak `date, sportswear`, i naciśnij Enter albo kliknij **Dodaj**. Lista pod polem proponuje tagi z innych elementów karty. Kliknij tag, żeby stał się **słowem kluczowym**: podświetli się i pokaże klucz. Zobacz niżej **Tagi jako słowa kluczowe**.
-9. Opcjonalnie, tylko dla strojów: kliknij gwiazdkę obok przycisku usuwania, żeby ustawić **domyślny strój** karty. Tylko jeden strój może być domyślny; oznaczenie innego przenosi to ustawienie.
-10. Kliknij **Zapisz**.
-
-Aby skopiować garderobę do innej karty, otwórz menu **⋯** obok nagłówka **Garderoba**. **Eksportuj JSON** zapisuje stroje i przemiany tej karty w pliku JSON (**Eksportuj JSON z obrazami (N)** dołącza też ich obrazy). **Importuj plik JSON...** wczytuje plik garderoby z aplikacji Marinara lub Slurp, a **Wklej JSON...** przyjmuje wklejony JSON. W obu przypadkach lista otwiera się bezpośrednio w sekcji Garderoba, gdzie możesz wybrać elementy do dodania. Następnie kliknij **Zapisz**.
-
-**Uzupełnianie elementu różdżką**: różdżka na końcu wiersza **Proza** i **Tagi obrazów** otwartego elementu przepisuje ten element; nigdy nie tworzy nowego. Utwórz element, naszkicuj kilka szczegółów, na przykład nazwę `outfit a for beach` i wiersz prozy, a potem kliknij różdżkę. W zakładce **Proza** tworzy nazwę, **Opis** i prozę na podstawie dotychczasowej treści elementu, z polami **Opis** i **Wygląd** karty jako odniesieniem. Strój zawiera tylko to, co postać nosi i ma przy sobie; przemiana – cały zmieniony wygląd. Nazwa, która brzmi już jak ostateczna, na przykład `Beach bikini set`, zostaje; robocza jest zastępowana. W zakładce **Tagi obrazów** różdżka tworzy tagi elementu: tagi ubrań dla stroju, bo tagi samej karty opisują już ciało, albo cały wygląd dla przemiany, której tagi zastępują tagi karty. Istniejące tagi, których nie wyjaśnia tekst elementu, takie jak wyzwalacz LoRA, pozostają na początku, a **Tagi negatywne** nie zmieniają się. Różdżka używa tego samego połączenia co różdżka karty (zobacz [Pisanie pola karty różdżką](#write-a-card-field-with-the-wand)) i zmienia tylko niezapisaną kopię roboczą. Jeśli w trakcie pracy zmienisz te pola albo przełączysz kartę, spóźniony wynik nie nadpisze twojej pracy.
-
-**Generowanie obrazu elementu**: w sekcji **Obrazy** elementu kliknij **Wygeneruj z AI**. Otwiera się generator awatara z kadrem od głowy do stóp, żeby pokazać cały strój. Prompt jest wypełniany tak, jak wysłałby go czat używający tylko tego elementu: **Wygląd**, a po nim strój, albo sama przemiana, w postaci tagów obrazów, jeśli karta ich używa, wraz z tagami negatywnymi. Awatar karty jest proponowany jako referencja podobieństwa. Kliknij **Add to Pictures** (dodaj do obrazów), żeby dodać wynik do obrazów elementu, gdzie możesz dodać podpis albo zaznaczyć **Awatar podczas noszenia**.
-
-**Domyślny strój** to ubranie postaci w czacie, w którym nie wybrano stroju, na przykład jej codzienny ubiór. Działa jak wybrany strój: AI czyta go po polu Wygląd, a jego tagi obrazów, folder sprite'ów i obrazy referencyjne są używane. Działa jednak dyskretnie: wybrany strój jest dodatkowo przypominany AI po historii czatu, żeby narrator o nim nie zapomniał, a domyślny nie, więc historia może swobodnie zmieniać ubrania. Wybranie innego stroju w czacie zastępuje go; ponowne wybranie **Domyślny (nazwa)** go przywraca. **Brak** całkowicie zdejmuje strój, także domyślny, więc czat czyta pole Wygląd karty w zapisanej formie. Aktywna przemiana z prozą też zdejmuje domyślny strój, bo wprowadza własny wygląd, z ubraniem lub bez. Menu wymienia też domyślny strój pod jego własną nazwą: wybranie go w tym miejscu nakłada go jako pełny strój, razem z przypomnieniem, i pozostaje on założony pod każdą przemianą.
-
-**Tagi jako słowa kluczowe** przywołują stroje i przemiany, które postać ma, ale których nie używa, gdy pasują do rozwoju historii. Gdy jedna z dwóch ostatnich wiadomości wymienia słowo kluczowe (jako całe słowo, bez względu na wielkość liter), notatka `<current_wardrobe>` wymienia ten element z opisem, na przykład `Saved outfits Miyu owns that fit the scene, to use only if the story calls for a change` albo `Forms Miyu can take that fit the scene, to use only if the story calls for one`. W każdej turze wymienia najwyżej trzy elementy na postać; gdy pasuje więcej, na przykład kilka strojów `casual`, pojawiają się na zmianę. Używane już elementy nigdy nie trafiają na tę listę, a same tagi nigdy nie trafiają do AI.
-
-Żeby wybrać, co postać nosi w czacie, otwórz **Ustawienia czatu** i rozwiń **Garderoba**. Każda postać i persona z elementami garderoby dostaje menu **Strój**, a gdy karta ma przemianę – także menu **Forma**. Wybierz **Brak**, żeby zdjąć strój, albo **Pierwotna**, żeby zakończyć przemianę. Jeśli karta ma domyślny strój, menu zawiera też **Domyślny (nazwa)** – to strój używany przez czat, dopóki nie wybierzesz innego – oraz ten sam strój pod jego nazwą jako pełny wybór. Gdy wybrana jest przemiana z prozą, menu zaczyna zamiast tego od **Brak**, bo przemiana zdejmuje dyskretnie używany domyślny strój. Każde menu czyści tylko swój wybór, więc karta wraca do zapisanej postaci po wyczyszczeniu obu. Wybór zapisuje się w czacie, nie w karcie, i obowiązuje od następnej odpowiedzi.
-
-Character Tracker może zmieniać strój i formę za ciebie. Włącz **Zmieniaj stroje i formy na podstawie fabuły** w jego ustawieniach **Garderoba**. Gdy w odpowiedzi postać zmienia ubranie lub się przemienia, tracker wybiera pasujący strój lub formę z garderoby tej postaci, a krótki komunikat informuje o zmianie. Może też zdjąć strój, gdy ubrania nie opisuje żaden z zapisanych strojów (szlafrok po prysznicu): postać nosi wtedy to, co tracker wpisze w jej polu **Strój**, również bez domyślnego stroju. Wskazanie domyślnego stroju po nazwie przywraca go dyskretnie, a przy przemianie z prozą nakłada go jako jawny wybór. Zakończenie przemiany przywraca pierwotną formę. Tracker nigdy nie zmienia persony: do tego włącz to samo ustawienie w **Persona Stats**, który zmienia strój i formę persony w taki sam sposób. Persona będąca też jedną z postaci czatu pozostaje pod opieką Character Tracker. Nazwa, która nie pasuje do żadnego elementu, pozostawia wybór bez zmian. Zablokuj pole **Strój** postaci w trackerze, żeby zachować jej strój, albo pole **Wygląd**, żeby zachować formę. Narrator widzi nowy strój od następnej odpowiedzi. Swipe ani ponowne wygenerowanie odpowiedzi nie cofają zmiany; wybierz strój ponownie w sekcji **Garderoba**, jeśli chcesz go przywrócić.
-
-Jak korzystają z tego prompty obrazów:
-
-- Gdy karta używa pola **Tagi obrazów**, zaznaczone tagi stroju trafiają po nich. Bez zaznaczonych tagów dodawana jest zamiast nich proza stroju. Jego **Tagi negatywne** są dodawane do tagów karty.
-- Zaznaczone tagi przemiany i jej tagi negatywne zastępują tagi karty. Bez nich prompty obrazów używają prozy przemiany, nigdy tagów karty. Przemiana bez prozy i zaznaczonych tagów zachowuje tagi karty.
-- Opis sceny, w tym wiersz stroju agenta Character Tracker, nadal ma pierwszeństwo przed garderobą.
-
-Jak korzystają z tego sprite'y: gdy w czacie używany jest element z folderem sprite'ów, czat od razu pokazuje sprite'y z tego folderu oraz folderu drugiego rodzaju (wyrazów twarzy albo całej sylwetki) o tej samej nazwie. **Expression Engine** też wybiera spośród nich. Dla stroju wyraz twarzy, którego brakuje w folderze, pochodzi ze sprite'ów bez folderu, a jeśli go tam nie ma – z innego folderu. Przemiana pokazuje tylko sprite'y ze swojego folderu; dopiero gdy nie ma w nim żadnych twarzy albo sprite'ów całej sylwetki, pobiera je z pozostałych. Gdy używane są przemiana i strój, pierwszeństwo ma folder przemiany. Usunięty folder jest traktowany jak brak folderu. Awatar 2D zbudowany ze sprite'ów korzysta z tego samego folderu, a zapisana konfiguracja PNGTuber pokazuje wersję każdej twarzy z tego folderu, jeśli taka istnieje.
-
-Jak korzysta z tego narrator: w czacie, w którym używany jest jakiś element, prompt kończy się krótką notatką `<current_wardrobe>` po historii czatu. Podaje każdą używaną przemianę i strój w jednym krótkim wierszu – opis albo początek prozy (na przykład `Raven has taken the "Possessed" form: white hair, red glowing eyes, horns, dark aura.`) – dla postaci i persony oraz wyjaśnia, że forma zmienia wygląd postaci, a strój zastępuje zawarte w nim ubranie. Pełny wygląd pozostaje w polu Wygląd. Dalej pojawiają się elementy przywołane przez **Tagi jako słowa kluczowe**. Czaty, w których nie używa się żadnego elementu i nie pasuje żadne słowo kluczowe, nie dostają tej notatki. Żeby umieścić notatkę w innym miejscu w trybie Roleplay, dodaj znacznik **Bieżąca garderoba** do swojego [presetu](../prompts/presets.md) i przeciągnij go tam; ukryj znacznik, żeby pominąć notatkę.
-
-Gdy element nie jest używany, jego folder nie bierze udziału w zwykłym wyborze agenta Expression Engine: zwykłe `neutral` pokazuje sprite `neutral` bez folderu, a nie `neutral_white` stroju. Agent nadal widzi te sprite'y i może wybrać jeden po pełnej nazwie, a wyraz twarzy dostępny tylko w tym folderze nadal jest używany. Foldery niepowiązane z żadnym elementem działają jak wcześniej. W **Obrazy › Sprite'y** powiązany folder pokazuje plakietkę, na przykład **Strój · White Raven**; kliknij ją, żeby otworzyć ten element w garderobie. Z kolei przy elemencie przycisk **Pokaż White Raven w sekcji Sprite'y** pod wyborem folderu otwiera folder.
-
-Jak korzystają z tego obrazy referencyjne: przy włączonym **Wysyłaj referencje awatarów** Illustrator, selfie i klipy (z wyjątkiem klipu rozpoczynającego się od awatara) wysyłają obrazy referencyjne noszonego stroju po awatarze albo arkuszu postaci, a pierwszy obraz referencyjny aktywnej przemiany zamiast nich. Obraz z wyłączoną opcją **Referencja do generowania obrazów** nigdy nie jest wysyłany (zobacz niżej). W przypadku agenta Illustrator zależą od opcji **Obrazy referencyjne trafiają do**, więc autor promptu też może je zobaczyć (zobacz [Illustrator](../media/illustrator-agent.md)); selfie zawsze wysyłają je do modelu obrazów, tak jak awatar. Własny obraz każdej postaci trafia jako pierwszy; obrazy strojów wypełniają pozostałe miejsca. Usługa obrazów, która zaczyna obraz od pierwszej referencji, taka jak Stability AI, dostaje tylko pierwszy obraz referencyjny przemiany. Klip, którego pierwszą klatką jest awatar, nie wysyła obrazów garderoby: zaczyna od awatara, a jeśli go nie ma – od sprite'a. Ponowne generowanie obrazu wysyła te same obrazy, w zakresie obsługiwanym przez połączenie użyte do ponownego generowania: połączenie, które zaczyna od pierwszej referencji, dostaje tylko obrazy przemian. Eksportowane karty przenoszą te obrazy. W NovelAI V5 zaznacz **Tylko strój** pod obrazem stroju, jeśli ubranie nosi na nim ktoś inny: NovelAI wykorzysta wtedy ubranie, a nie twarz tej osoby (zobacz [Dostawcy obrazów](../media/image-providers.md)).
-
-**Obraz jako awatar**: otwórz **Obrazy** stroju lub przemiany. Możesz też kliknąć okrągły obraz w wierszu elementu, żeby je otworzyć. Pod jednym z obrazów zaznacz **Awatar podczas noszenia**. Żeby wykadrować go jak awatar, kliknij **Dostosuj kadr**. W czacie, w którym używany jest ten element, obraz zastępuje awatar postaci lub persony. Pojawia się obok wiadomości (także starszych), w nagłówku czatu i w portretach trackera. Karta zachowuje własny awatar: biblioteka pokazuje zwykły, a każdy inny czat korzysta z własnych wyborów garderoby. Aktywna przemiana ma decydujący głos. Pokazuje własny oznaczony obraz, a jeśli go nie ma – zwykły awatar, nawet gdy strój pod nią ma taki obraz. Niektóre rzeczy nadal mają pierwszeństwo. Sprite'y ekspresji mają je tam, gdzie zastępują awatary (**Awatary ekspresji**, **Używaj sprite’ów ekspresji w portretach trackera**). Tak samo portret sceny ustawiony w trackerze. Lista czatów i powiadomienia zachowują zwykły awatar.
-
-**Awatar czy referencja – osobno dla każdego obrazu**: każdy obraz ma też opcję **Referencja do generowania obrazów**, domyślnie włączoną. Odznacz ją dla obrazu, który ma być tylko awatarem: nigdy nie trafi wtedy do generowania obrazów. Te dwie opcje są niezależne, więc prosty portret może być awatarem, a arkusz postaci z kilkoma ujęciami – referencją. W przypadku przemiany jej pierwszy obraz będący referencją zastępuje awatar lub arkusz postaci przy generowaniu obrazów.
-
-Jak używane są tagi: oznaczają elementy dla ciebie i agentów (nie zmieniają kolejności) i nigdy nie trafiają do AI ani promptów obrazów. Zwinięty element pokazuje tagi pod nazwą. Element przyjmuje do 20 tagów po najwyżej 40 znaków; tag różniący się od istniejącego tylko wielkością liter jest pomijany. Pakiety agentów mogą wyświetlać elementy z tagami i wybierać je po tagu, na przykład strój z tagiem `date`, oraz zmieniać tagi elementu bez ruszania reszty karty. **Professor Mari** też może je czytać i zapisywać.
-
-Presety mogą umieszczać sam strój za pomocą `{{outfit}}` i `{{personaOutfit}}`. Są puste, gdy nic nie jest używane. Pole Wygląd już zawiera strój, więc większość presetów nie potrzebuje żadnego z tych makr.
-
-Żeby usunąć element, kliknij jego przycisk kosza, potwierdź **Usuń**, a potem kliknij **Zapisz**. Czaty, które go wybrały, przestają go używać; ich drugi wybór pozostaje.
+<a id="version-history"></a>
 
 ## Historia wersji
 
@@ -333,7 +306,7 @@ Na czacie w trybie Roleplay opcjonalny agent może zaproponować drobne poprawki
 
 Jeśli tekst zmienił się od czasu zgłoszenia propozycji, aplikacja ostrzega, zanim pozwoli wymusić edycję. Jak włączyć i wyłączyć takich agentów, opisuje [Agenci: pomocnicy AI w czatach](../agents/agents-overview.md).
 
-## Jeśli to nie zadziałało
+## Jeśli coś nie działa
 
 - **Różdżka nic nie robi albo zgłasza błąd.** Sprawdź, czy masz działające połączenie tekstowe. Przy błędzie wersja robocza nigdy nie zostaje nadpisana.
 - **Brak przycisku awatara AI.** Najpierw dodaj połączenie do generowania obrazów.
@@ -341,6 +314,7 @@ Jeśli tekst zmienił się od czasu zgłoszenia propozycji, aplikacja ostrzega, 
 
 ## Powiązane przewodniki
 
+- [Garderoba: stroje i przemiany](wardrobe.md)
 - [Persony](personas.md)
 - [Importowanie i eksportowanie kart postaci](import-export.md)
 - [Porządkowanie biblioteki postaci](library-organization.md)

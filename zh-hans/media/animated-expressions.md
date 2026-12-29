@@ -2,7 +2,9 @@
 
 动态表情是一小段循环播放的动画，用作角色的立绘。立绘就是聊天时 Marinara 显示的那张站姿角色画。普通的表情立绘是一张静态图，比如一张笑脸。动态表情会在它的位置上播放，并存成 GIF，这是一种本身就能循环播放一小段动画的图像文件。
 
-Marinara 分两步做出一个动态表情：先让一个 **Video Generation**(视频生成) 连接生成一小段表情视频，再在你的电脑上把这段视频转成循环播放的 GIF。存好之后，它和其他立绘用起来完全一样。可下载的 **Expression Engine** 智能体会在场景需要某种情绪时显示它。见[角色立绘](../characters/sprites.md)和[可下载智能体参考](../agents/built-in-agents.md)。
+Marinara 分两步做出一个动态表情：先让一个 **Video generation**(视频生成) 连接生成一小段表情视频，再在你的电脑上把这段视频转成循环播放的 GIF。存好之后，它和其他立绘用起来完全一样。可下载的 **Expression Engine** 智能体会在场景需要某种情绪时显示它。见[角色立绘](../characters/sprites.md)和[可下载智能体参考](../agents/built-in-agents.md)。
+
+<a id="before-you-start"></a>
 
 ## 开始之前
 
@@ -32,15 +34,17 @@ Animated expression GIF conversion requires ffmpeg. Install ffmpeg and make it a
 7. 选择要生成的表情。
 8. 生成单个表情点击 **Generate Animated Portrait**，一次生成多个则点击 **Generate Animated Portraits**。
 
-运行过程中会显示“Generating animated portrait GIFs...”生成结束后，检查结果，点击保存按钮把它们加到角色或用户角色上。如果某个表情失败，Marinara 会保留已完成的部分，并列出失败的表情名，方便重试。
+生成过程中会显示“Generating animated portrait GIFs...”生成结束后，检查结果，点击保存按钮把它们加到角色或用户角色上。如果某个表情失败，Marinara 会保留已完成的部分，并列出失败的表情名，方便重试。
 
-动态表情一次只生成一个，所以比静态立绘慢。先从少量开始。
+Marinara 一次只生成一个动态表情，所以比生成静态立绘慢。先从少量开始。
 
 在 **设置 → 媒体 → 生成默认设置** 里开启 **Review prompts before sending**(发送前检查提示词) 后，Marinara 会暂停，让你在每条提示词发给服务之前先读一遍、改一改。
 
 ## 时长与画面比例
 
 每个动态表情都是 9:16 的竖版立绘片段，这个比例无法更改。要调整每段片段的时长，打开 **Settings → Media**(设置 → 媒体)，找到 **视频生成**，设置 **Animated expression length**(动态表情时长)。默认 3 秒，范围是 1 到 8 秒。Marinara 保存的是一个宽 512 像素的小体积循环 GIF。片段越短，文件越小，循环也越紧凑。
+
+<a id="backgrounds-are-not-removed"></a>
 
 ## 背景不会被去除
 
@@ -58,3 +62,4 @@ Animated expression GIF conversion requires ffmpeg. Install ffmpeg and make it a
 - [角色立绘](../characters/sprites.md)
 - [场景视频生成](scene-video.md)
 - [可下载智能体参考](../agents/built-in-agents.md)
+- [2D 与 3D 虚拟形象](../agents/avatars.md)

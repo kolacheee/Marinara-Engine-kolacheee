@@ -1,8 +1,8 @@
 # 애니메이션 표정
 
-애니메이션 표정은 캐릭터의 초상화 스프라이트로 쓰이는 짧은 반복 애니메이션입니다. 스프라이트는 채팅 중에 Marinara가 보여 주는 서 있는 캐릭터 그림입니다. 보통의 표정 스프라이트는 웃는 얼굴 같은 정지 이미지입니다. 애니메이션 표정은 그 자리에서 재생되며 GIF로 저장됩니다. GIF는 짧은 애니메이션을 스스로 반복 재생하는 이미지 파일입니다.
+애니메이션 표정은 캐릭터의 초상화 스프라이트로 쓸 수 있는 짧은 반복 애니메이션입니다. 스프라이트는 채팅 중에 Marinara가 보여 주는 서 있는 캐릭터 그림입니다. 보통의 표정 스프라이트는 웃는 얼굴 같은 정지 이미지입니다. 애니메이션 표정은 그 자리에서 재생되며 GIF로 저장됩니다. GIF는 짧은 애니메이션을 스스로 반복 재생하는 이미지 파일입니다.
 
-Marinara는 애니메이션 표정을 두 단계로 만듭니다. **Video Generation**(동영상 생성) 연결에 그 표정을 담은 짧은 클립을 요청한 다음, 내 컴퓨터에서 그 클립을 반복 재생되는 GIF로 변환합니다. 저장한 뒤에는 다른 스프라이트와 똑같이 작동합니다. 다운로드해서 쓰는 **Expression Engine** 에이전트가 장면에 그 감정이 필요할 때 애니메이션 표정을 표시합니다. [캐릭터 스프라이트](../characters/sprites.md)와 [다운로드 가능한 에이전트 레퍼런스](../agents/built-in-agents.md)를 참고하세요.
+Marinara는 애니메이션 표정을 두 단계로 만듭니다. **Video generation**(동영상 생성) 연결에 그 표정을 담은 짧은 클립을 요청한 다음, 내 컴퓨터에서 그 클립을 반복 재생되는 GIF로 변환합니다. 저장한 뒤에는 다른 스프라이트와 똑같이 작동합니다. 다운로드해서 쓰는 **Expression Engine** 에이전트가 장면에 그 감정이 필요할 때 애니메이션 표정을 표시합니다. [캐릭터 스프라이트](../characters/sprites.md)와 [다운로드 가능한 에이전트 레퍼런스](../agents/built-in-agents.md)를 참고하세요.
 
 <a id="before-you-start"></a>
 
@@ -36,7 +36,7 @@ Animated expression GIF conversion requires ffmpeg. Install ffmpeg and make it a
 
 생성하는 동안 "Generating animated portrait GIFs..."가 표시됩니다. 끝나면 결과를 확인하고 저장 버튼을 클릭해 캐릭터나 페르소나에 추가하세요. 표정 하나가 실패해도 Marinara는 완성된 표정을 남겨 두고 실패한 표정의 이름을 보여 주므로, 그 표정만 다시 시도할 수 있습니다.
 
-애니메이션 표정은 하나씩 만들어지므로 정지 스프라이트보다 오래 걸립니다. 처음에는 몇 개만 만들어 보세요.
+애니메이션 표정은 Marinara가 하나씩 생성하므로 정지 스프라이트보다 오래 걸립니다. 처음에는 몇 개만 만들어 보세요.
 
 **Review prompts before sending**(전송 전 프롬프트 검토)이 켜져 있으면(**Settings → Media → Generation defaults**(설정 → 미디어 → 생성 기본값)) Marinara가 잠시 멈추므로, 각 프롬프트가 서비스로 가기 전에 읽고 고칠 수 있습니다.
 
@@ -62,3 +62,4 @@ Animated expression GIF conversion requires ffmpeg. Install ffmpeg and make it a
 - [캐릭터 스프라이트](../characters/sprites.md)
 - [장면 동영상 생성](scene-video.md)
 - [다운로드 가능한 에이전트 레퍼런스](../agents/built-in-agents.md)
+- [2D와 3D 아바타](../agents/avatars.md)

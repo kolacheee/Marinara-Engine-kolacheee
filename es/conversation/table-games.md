@@ -31,7 +31,7 @@ Si no funcionó: el comando no existe o no hace nada cuando el juego no está in
 
 Otras formas de empezar un juego:
 
-- Escribe `/games` para elegir entre los juegos instalados.
+- Escribe `/games` (o `/game` o `/play`) para elegir entre los juegos instalados.
 - Dilo en un mensaje normal, como "let's play uno", "start a game of chess" o "deal me into poker". Se abre la ventana de configuración y tu mensaje se envía igualmente, para que un personaje pueda reaccionar a tu invitación. Esto ocurre solo cuando todavía no hay un juego en marcha.
 - Un personaje puede ofrecer o aceptar un juego por su cuenta. Su respuesta empieza entonces el juego de inmediato con las reglas predeterminadas y sin ventana de configuración. Si está ocupado o lo rechaza, lo dice con su personalidad.
 - Un personaje solo puede hacer esto cuando el interruptor **Commands** del juego está activado (consulta [Dejar que los personajes empiecen juegos por su cuenta](#let-characters-start-games-on-their-own)).
@@ -96,6 +96,13 @@ En **Tic-Tac-Toe**, elige al oponente y si juegas con **X**, **O** o una marca a
 
 En **Rock-Paper-Scissors**, elige al oponente y una partida al mejor de tres, cinco o siete. Elige **Rock**, **Paper** o **Scissors** en cada ronda. Las elecciones permanecen ocultas hasta que ambas están hechas, y entonces se actualizan el resultado y el marcador.
 
+## Blackjack, Wordle y otros paquetes de juegos
+
+Blackjack y Wordle también son paquetes de juegos oficiales para el modo Conversation. Instálalos de la misma forma. Una vez instalados, inicias uno desde `/games`, y tiene su propio interruptor **Commands** (consulta [Dejar que los personajes empiecen juegos](#let-characters-start-games-on-their-own)).
+
+- **Blackjack**: juega al blackjack contra la banca.
+- **Wordle**: una palabra al día, en una carrera con tus personajes.
+
 ## Terminar un juego antes de tiempo
 
 Cada tablero tiene un botón X.
@@ -107,6 +114,8 @@ Cada tablero tiene un botón X.
 - **Tic-Tac-Toe** y **Rock-Paper-Scissors**: usa el botón de cerrar o de terminar del tablero para borrar la partida.
 
 Terminar un juego antes de tiempo borra su estado y no registra ningún ganador.
+
+<a id="let-characters-start-games-on-their-own"></a>
 
 ## Dejar que los personajes empiecen juegos por su cuenta
 

@@ -18,13 +18,13 @@ Music DJは既存の曲を再生します。Marinaraで新しい音楽や効果�
 | **YouTube** | 無料のGoogle APIキー | 無料 | ログインもPremiumも不要で再生する |
 | **Custom** | 不要 | 無料 | 自分の音声ファイルを流す |
 
-有効なソースは、上部バーに固定される小さな**Music Player**(音楽プレイヤー)として表示されます。スマートフォンや幅の狭いウィンドウでは、ドラッグして動かせる小さな丸いウィジェットになります。
+有効なソースは、上部バーに固定される小さな**Music player**(音楽プレイヤー)として表示されます。スマートフォンや幅の狭いウィンドウでは、ドラッグして動かせる小さな丸いウィジェットになります。
 
 Music DJの設定は、共通の1か所で行います。**Library → Agents**(ライブラリー → エージェント)を開き、**Music DJ**を開きます。ミニプレイヤーの歯車アイコン(ツールチップは**Music DJ setup**)をクリックしても開けます。
 
 ### 音楽ソースの選択
 
-**Music DJ**の編集画面では、**Music Player**欄に**Spotify**、**YouTube**、**Custom**の3つのボタンがあります。その下の行に、現在動いているものが表示されます。たとえば「Visible player: Spotify. Saved provider: Spotify.」のように表示されます。この選択はアプリ全体で共有され、チャットごとには保存されません。**Custom**で再生するフォルダーは、チャットやキャラクターごとに変えられます。[チャットやキャラクターごとに別のフォルダーを使う](#use-a-different-folder-for-a-chat-or-character)を参照してください。
+**Music DJ**エディターの**ミュージックプレーヤー**欄には、3つのボタンがあります。**Spotify**、**YouTube**、**カスタム**です。その下の行に、どのプレイヤーが有効かが表示されます。たとえば「Visible player: Spotify。保存済みのプロバイダー:Spotify」。Saved provider: Spotify.」のように表示されます。**カスタム**で再生するフォルダーは、チャットやキャラクターごとに変えられます。[チャットやキャラクターごとに別のフォルダーを使う](#use-a-different-folder-for-a-chat-or-character)を参照してください。
 
 ## Spotifyの設定
 
@@ -48,7 +48,7 @@ Spotifyのログインと許可のウィンドウが開きます。許可する�
 Spotifyは、スマートフォン、デスクトップのSpotifyアプリ、アプリ内プレイヤーなどのデバイスを通じて再生します。
 
 - デスクトップでは、ミニプレイヤーのノート型コンピューターのアイコン(**Enable Marinara player**または**Use Marinara player**)をクリックすると、ブラウザーのタブが「Marinara Engine」という名前のSpotifyデバイスになります。タブでのストリーミングにはPremiumが必要です。
-- モバイルでは、プレイヤーはスマートフォン自身のSpotifyデバイスを優先するため、再生はバックグラウンドのタブではなくスマートフォンで行われます。
+- モバイルでは、プレイヤーはスマートフォン自身のSpotifyデバイスを優先するため、音楽はバックグラウンドのタブではなくスマートフォンで再生されます。
 - デバイスが遠隔からの音量操作に対応していない場合、スライダーの代わりに**Use device volume**が表示されます。デバイス本体の音量ボタンを使ってください。
 
 ### 別のコンピューターで動かしているSpotify
@@ -71,7 +71,7 @@ Music DJがRoleplayのチャットで動いているとき、そのカードに�
 - **Liked Songs**: 保存済みの曲から優先的に選びます。
 - **Playlist**: 1つのプレイリストの中だけから選びます。プレイリストは**Playlist**の一覧で選びます。
 - **Artist**: 1人のアーティストの周辺を探します。アーティストは**Artist**欄に入力します。
-- **Any Spotify**: 場面に合うときは、DJにSpotify検索を使わせます。
+- **Any Spotify**: 場面に検索が合うときは、DJにSpotify検索を使わせます。
 
 ## YouTubeの設定
 
@@ -93,9 +93,11 @@ Customモードでは、Marinaraを動かしているコンピューターの音
 **Music DJ**の編集画面で、**Custom Music Library**を探します。ここには**Use Game Assets music folder**というスイッチが1つあります。
 
 - **On**(オン): CustomモードはGame Assetsにアップロードした音声を読み込みます。Game Assetsは、Game Mode用のMarinaraの素材ライブラリーです。**Game Assets music folder**でフォルダーを指定します。ライブラリー全体なら`music`、サブフォルダーなら`music/combat`のように入力します。**Open Folder**を押すと、サーバーのコンピューター上でそのフォルダーが開きます。
-- **Off**(オフ): Customモードはサーバーのデバイス上のフォルダーを読み込みます。**Select Folder**を押すと、サーバーのコンピューターでフォルダー選択画面が開きます。**Default music folder on this device**にパスを貼り付けてもかまいません。専用のフォルダーがないチャットは、すべてこのフォルダーを使います。
+- **Off**(オフ): Customモードはサーバーのデバイス上のフォルダーを読み込みます。**Select Folder**を押すと、サーバーのコンピューターでフォルダー選択画面が開きます。**Default music folder on this device**にパスを貼り付けてもかまいません。専用のフォルダーがないチャットは、すべてこのデフォルトのフォルダーを使います。
 
 Game Assetsの外にあるフォルダーから再生するには、サーバー上でのローカルアクセスが必要です。入力したフォルダーのパスを保存するにも、フォルダー選択画面と同じアクセスが必要です。ログインや管理用のシークレットなしで別のデバイスから使っている場合、どちらもブロックされることがあります。[リモートアクセス: ログインとIP許可リスト](../REMOTE_ACCESS.md)を参照してください。
+
+<a id="use-a-different-folder-for-a-chat-or-character"></a>
 
 ### チャットやキャラクターごとに別のフォルダーを使う
 
@@ -111,22 +113,22 @@ Game Assetsの外にあるフォルダーから再生するには、サーバー
 | キャラクターの名前 | そのキャラクターだけが参加するすべてのチャットです。キャラクターが1人のチャットでだけ表示されます。 |
 | **All chats (default)**(すべてのチャット、デフォルト) | 専用のフォルダーがないすべてのチャットです。**Music DJ**の編集画面で設定したデフォルトのフォルダーです。 |
 
-Music DJは、最初に見つかったフォルダーを使います。探す順番は、このチャットのフォルダー、キャラクターのフォルダー、デフォルトのフォルダーです。グループチャットでは、キャラクターのフォルダーは使われません。チャットやキャラクターのフォルダーは、デフォルトのソースがGame Assetsの場合でも再生されます。
+Music DJは、最初に見つかったフォルダーを使います。探す順番は、このチャットのフォルダー、キャラクターのフォルダー、デフォルトのフォルダーです。グループチャットでは、キャラクターのフォルダーは使われません。デフォルトのソースがGame Assetsの場合でも、Music DJはチャットやキャラクターのフォルダーから再生します。
 
 この端末上にそのチャット専用のフォルダーがなく、チャットがGame Assetsから再生しているあいだは、**This chat**を選ぶと**ゲームアセットの音楽フォルダー**も表示されます。`music/combat`のようなGame Assetsのサブフォルダーを入力すると、このチャットだけでそのフォルダーが再生されます。空欄のままにすると、デフォルトが使われます。
 
-**In use:**には、このチャットで再生するフォルダーと、その出どころが表示されます。出どころは**This chat**、**From**とキャラクターの名前、**Default**のどれかです。
+**In use:** には、このチャットで再生するフォルダーと、その出どころが表示されます。出どころは**This chat**、**From**とキャラクターの名前、**Default**のどれかです。
 
 - **Use default**(デフォルトを使用)は、このチャットのフォルダーの指定を外します。そのあと、チャットではキャラクターのフォルダーか、デフォルトのフォルダーが再生されます。
 - **Unlink from**(リンクを解除)とキャラクターの名前が書かれたボタンは、そのキャラクターのフォルダーの指定をすべてのチャットから外します。
 
-チャットにMusic DJを追加するときにも、同じ**Apply to**の選択肢が表示されます。チャット専用のフォルダーは、チャットのエクスポート、チャットセットアップ、**プロファイルをエクスポート**のファイルには含まれません。エージェントのエクスポートには、デフォルトのフォルダーとキャラクターのフォルダーが含まれません。どのパスもこのサーバー上のファイルを指しているため、別のサーバーでは意味がありません。
+チャットにMusic DJを追加するときにも、同じ**Apply to**の選択肢が表示されます。チャット専用のフォルダーは、チャットのエクスポート、チャットセットアップ、**プロファイルをエクスポート**のファイルには含まれません。エージェントのエクスポートには、デフォルトのフォルダーとキャラクターのフォルダーが含まれません。どのパスもこのサーバー上のファイルを指しているため、そのパスは別のサーバーでは機能しません。
 
 ## 音楽プレイヤーの使い方
 
-**Music Player**は、デスクトップでは上部バーの小さなバッジ、モバイルではドラッグできるウィジェットです。表示と非表示を切り替えるには、**Settings → General → Extras**(設定 → 一般 → 追加機能)を開き、**Music Player**をオンまたはオフにします。デフォルトではオンです。オンの状態でMusic DJをインストールしていないと、プレイヤーの表示は**Download Music DJ Agent to configure**になり、**Browse agents**(エージェントを探す)ボタンが表示されます。
+**Music player**は、デスクトップでは上部バーの小さなバッジ、モバイルではドラッグできるウィジェットです。表示と非表示を切り替えるには、**Settings → General → Extras**(設定 → 一般 → 追加機能)を開き、**Music player**をオンまたはオフにします。デフォルトでオンです。オンの状態でMusic DJをインストールしていないと、プレイヤーの表示は**Download Music DJ Agent to configure**になり、**Browse agents**(エージェントを探す)ボタンが表示されます。
 
-新しいプロファイルでは、ソースは最初**YouTube**になっています。ソースは、プレイヤーの丸いソース切り替えボタン(ツールチップは「Switch to ... player」)、編集画面の**Music Player**のボタン、チャットの**Music DJ**設定のどれかで変更できます。
+新しいプロファイルでは、ソースは最初**YouTube**になっています。ソースは、プレイヤーの丸いソース切り替えボタン(ツールチップは「Switch to ...player」)、編集画面の**Music player**のボタン、チャットの**Music DJ**設定のどれかで変更できます。
 
 プレイヤーには、曲のカバー画像またはサムネイル、タイトル、アーティスト名またはチャンネル名が表示されます。操作できる内容は、ソースによって変わります。
 
@@ -136,20 +138,24 @@ Music DJは、最初に見つかったフォルダーを使います。探す順
 
 ## DJ Mari: AIによるプレイリスト作成
 
-Spotifyのミニプレイヤーにある**DJ**ボタン(「DJ Mari composes a playlist for you!」)は、テーマに沿ったプレイリストを作ります。DJ Mariは、ペルソナ、いちばんよく使うキャラクター、すべてのチャットの最近のやり取りをもとに、接続済みのAIモデルにプレイリストを作らせます。見つかった曲は、「DJ Mari」と当日の日付を組み合わせた名前の新しいSpotifyプレイリストに追加され、再生が始まります。
+Spotifyのミニプレイヤーにある**DJ**ボタン(「DJ Mari composes a playlist for you!」)は、テーマに沿ったプレイリストを作ります。DJ Mariは、ペルソナ、いちばんよく使うキャラクター、すべてのチャットの最近のやり取りをもとに、接続済みのAIモデルにプレイリストを作らせます。見つかった曲は、「DJ Mari」と当日の日付を組み合わせた名前の新しいSpotifyプレイリストに追加され、そのプレイリストの再生が始まります。
 
-必要なものは2つです。
+DJ Mariに必要なものは2つです。
 
 - **Music DJ**エージェントにモデルが割り当てられていること。割り当てがないと、「Configure a model connection on the Music DJ agent before using DJ Mari.」と表示されます。[AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)を参照してください。
-- 一致するSpotifyの曲が少なくとも25曲あること。選ぶのは最大50曲です。25曲に満たない場合は、Liked Songsを増やしてからやり直すよう案内されます。
+- 一致するSpotifyの曲が少なくとも25曲あること。DJ Mariは最大50曲を選びます。一致する曲が25曲に満たない場合は、Liked Songsを増やしてからやり直すようDJ Mariが案内します。
 
 成功すると、「DJ Mari playlist is ready」と**Open playlist**ボタンが表示されます。
+
+<a id="music-dj-in-game-mode"></a>
 
 ## Game ModeでのMusic DJ
 
 Game Modeには、Game Assetsを使った独自の背景音楽があります。代わりにMusic DJを使うには、Gameの設定で**Music DJ**トグル(「Use the Music DJ for this game instead of local music assets」)をオンにします。デフォルトではオフです。オンにすると、Roleplayと同じ**Spotify**、**YouTube**、**Custom**の選択肢と設定欄が使えます。
 
 Spotifyの場合は、シーンのたびに、サーバーが選んだソースから実在する候補曲の短いリストを作り、AIがその中から1曲を選びます。これにより、AIが存在しない曲を作り出すことを防ぎます。Game Modeでは、一度に1曲をループ再生します。現在のシーンの曲を選び直すには、**Game controls**(ゲームの操作)を開き、**Retry Music DJ**を選びます。[Gameの操作](../game/getting-started.md#the-games-controls)を参照してください。
+
+<a id="the-conversation-music-command"></a>
 
 ## ConversationのMusicコマンド
 
@@ -158,20 +164,41 @@ Conversationでは、Music DJをエージェントとして追加できません
 1. チャットの**Commands**(コマンド)セクションを開き、親となる**Commands**トグルをオンにします。
 2. **Music**(「Let characters play songs through the active Music Player」)をオンにします。
 
-これで、キャラクターはSpotify向けに曲名を挙げたり、YouTube向けに曲の雰囲気を書いたりでき、Marinaraが有効なソースで再生します。Music DJをどこでも有効にしていなくても動きます。必要なのは、Spotifyの接続か、保存済みのYouTubeキーだけです。Spotifyが接続されていない場合や再生の権限がない場合、Spotify向けの曲コマンドは何も起こさず、エラーも表示しません。
+これで、キャラクターはSpotify向けに曲名を挙げたり、YouTube向けに曲の雰囲気を書いたりでき、Marinaraが有効なソースで再生します。Music DJをどこでも有効にしていなくても動きます。このコマンドに必要なのは、Spotifyの接続か、保存済みのYouTubeキーだけです。Spotifyが接続されていない場合や再生の権限がない場合、Spotify向けの曲コマンドは何も起こさず、エラーも表示しません。
+
+<a id="generate-music-and-sound-effects"></a>
 
 ## 音楽と効果音の生成
 
 MarinaraはMusic DJなしでも、新しいインストゥルメンタル音楽や効果音を作れます。Game ModeとGacha Forgeは両方を作り、Roleplayの**サウンドキュー**は効果音を作ります。ElevenLabs、SunoAPI、または自分の互換サーバーの**音楽と効果音**接続が必要です。追加するには、**ライブラリー → 接続 → 新しい接続**を開いて**音楽**をクリックします。[音楽と効果音接続の追加](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-connection)と[生成された効果音と音楽](../game/game-assets.md#generated-sound-effects-and-music)を参照してください。
 
+### 互換オーディオサーバーでGameの音楽と効果音を生成する
+
+1. **ライブラリー → 接続 → 新しい接続**で**音楽**をクリックし、**独自の音楽サーバー**をクリックします。**サーバーアドレス**とキーを入力し、**接続**をクリックします。接続のモデルエディターが開きます。既存の**音楽と効果音**接続を変更する場合は、**モデルを編集**で開き、**カスタム互換サーバー**を選びます。
+2. アドレスとキーを確認し、音楽や効果音のサーバーのモデルを入力します。
+3. **Generation API format**を設定し、サーバーが提供するエンドポイントパスを入力します。パスが空の機能は使えません。
+4. **Music generation**(音楽生成)、**Sound-effect generation**(効果音生成)、またはその両方をオンにします。
+5. Gameのセットアップかゲームのオーディオ設定で、この接続を選びます。音声の接続は、**音声合成(Text to Speech)** の用途の音声設定で別に選んだままにしてください([Text to Speech(TTS)の設定](tts-setup.md)を参照)。
+
+エンドポイントのパスは、接続のBase URLに追加されます。`http://localhost:8002/v1`の場合は`chat/completions`を指定すると、`/v1/chat/completions`にアクセスします。ローカルのHTTPエンドポイントには、`.env`で`TTS_LOCAL_URLS_ENABLED=true`の設定が必要です。
+
+対応するAPI形式は次の2種類です。
+
+- **Prompt JSON → MP3 audio**は`{ "model": "your-model", "prompt": "the requested sound", "duration": 5, "response_format": "mp3" }`を送信し、MP3のバイト列を受け取ります。Gameの音楽はコンテキストトラックの長さ(デフォルトは120秒)を使います。効果音は5秒を要求します。
+- **Chat Completions → inline audio (ACE-Step compatible)** は、`model`、ユーザーの`messages`を1件、`stream: false`、および`duration`、`instrumental: true`、`format: "mp3"`を持つ`audio_config`を送信します。`choices[0].message.audio`内のインラインのMP3を受け付けます。形式は、base64データURLを含むACE-StepのオーディオURL配列、またはbase64の`data`を持つオブジェクトです。[ACE-Step互換APIの仕様](https://github.com/ace-step/ACE-Step-1.5/blob/main/docs/en/Openrouter_API_DOC.md)を参照してください。リモートの結果URLや非同期ジョブAPIには対応していません。
+
+サーバーが実装している機能だけをオンにしてください。OpenAI互換の音声エンドポイントがあるだけでは、音楽や効果音に対応しているとは限りません。Infermaticなどのサービスは、これらの形式のいずれかを提供するか、アダプターを用意する必要があります。ElevenLabsやSunoAPIのネイティブ生成には、**Music & Sound Effects**でそのソースを使ってください。[接続リファレンス](../connections/providers-reference.md#music--sound-effects)を参照してください。
+
+場面に応じた音楽は、エリアや遭遇の段階ごとに一度だけ生成され、再利用されます。繰り返す効果音には音声キャッシュを使います。生成に失敗しても、キャッシュ済みの音声は使えるままで、再試行できます。
+
 ## トラブルシューティング
 
-- **ミニプレイヤーが見当たらない**: **Settings → General → Extras**(設定 → 一般 → 追加機能)で**Music Player**をオンにします。
+- **ミニプレイヤーが見当たらない**:**Settings → General → Extras**(設定 → 一般 → 追加機能)で**Music player**をオンにします。
 - **Spotifyで何も再生されない**: 再生にはSpotify Premiumと、動作中のSpotifyデバイスが必要です。どれかのデバイスでデスクトップアプリを開くか、デスクトップで**Enable Marinara player**をクリックします。
 - **別のコンピューターでSpotifyのログインウィンドウが失敗する**: 「Browser couldn't reach the callback?」の貼り付けボックスを使うか、サーバーに`SPOTIFY_REDIRECT_URI`を設定します。
 - **YouTubeの検索が失敗する**: プロジェクトで**YouTube Data API v3**が有効になっていること、キーにHTTPリファラー制限がかかっていないことを確認します。1日のクォータに達した場合は、翌日にやり直すか、別のキーを使います。
 - **リモートアクセスで、デバイスのフォルダーからCustomの音楽が再生されない、または入力したフォルダーのパスが保存されない**: どちらにも、サーバー上でのローカルアクセスが必要です。[リモートアクセス: ログインとIP許可リスト](../REMOTE_ACCESS.md)を参照してください。
-- **チャットで違うフォルダーが再生される**: チャットの**Music DJ**の設定で**In use:**を確認します。**This chat**(このチャット)はキャラクターのフォルダーより優先されるため、もう一度キャラクターのフォルダーに従わせるには**Use default**(デフォルトを使用)をクリックします。
+- **チャットで違うフォルダーが再生される**: チャットの**Music DJ**の設定で**In use:** を確認します。**This chat**(このチャット)のフォルダーはキャラクターのフォルダーより優先されるため、もう一度キャラクターのフォルダーを使うには**Use default**(デフォルトを使用)をクリックします。
 - **Conversationでキャラクターの曲コマンドが効かない**: Spotifyを接続するかYouTubeキーを保存し、**Commands**と**Music**のトグルがオンになっていることを確認します。
 
 ## 関連ガイド

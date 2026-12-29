@@ -9,7 +9,7 @@
 3. 원하면 캐릭터를 만들 때처럼 **Choose avatar**(아바타 선택)를 클릭해 사진을 추가하세요.
 4. **Name**(이름)을 입력하세요. 유일한 필수 필드입니다.
 5. **Description**(설명)에 이름, 외모, 행동 방식을 적으세요.
-6. 위쪽의 **Save**(저장)를 클릭하세요. 이 전에는 아무것도 저장되지 않습니다.
+6. 위쪽의 **Save**(저장)를 클릭하세요. 그전에는 아무것도 저장되지 않습니다.
 
 페르소나가 저장되고 Persona Editor에서 열리면 나머지를 채울 수 있습니다. 클래식 레이아웃에서는 **New persona**를 클릭하면 **Create persona**(페르소나 만들기) 창이 열립니다.
 
@@ -57,7 +57,7 @@ Persona Editor는 자체 탭의 페이지로 열립니다. 위쪽 경로에는 *
 
 자동으로 저장되는 내용은 없습니다. 저장하지 않은 변경 사항이 있는 상태로 편집기를 나가면 Marinara가 먼저 **Save**, **Don't save**(저장 안 함), **Keep editing**(계속 편집) 중 하나를 고르도록 묻습니다.
 
-**On this persona**(이 페르소나에 적용)에는 페르소나의 구성 요소인 **Card**(**Description** 포함), **Persona lorebook**(페르소나 로어북), **Details**(세부 정보)가 나열됩니다. 클릭하면 해당 부분으로 이동합니다. 나머지 요소에는 **+**가 붙어 있습니다. **Images**(이미지), **Colors**(색상), **Conversation profile**(대화 프로필), **Roleplay stats**(롤플레이 스탯), **Game Mode**(게임 모드)를 클릭하면 페이지에 추가됩니다.
+**On this persona**(이 페르소나에 적용)에는 페르소나의 구성 요소인 **Card**(**Description** 포함), **Persona lorebook**(페르소나 로어북), **Details**(세부 정보)가 나열됩니다. 클릭하면 해당 부분으로 이동합니다. 나머지 요소에는 **+** 가 붙어 있습니다. **Images**(이미지), **Colors**(색상), **Conversation profile**(대화 프로필), **Roleplay stats**(롤플레이 스탯), **Game Mode**(게임 모드)를 클릭하면 페이지에 추가됩니다.
 
 창이 매우 넓으면 페르소나 편집기에도 Character Editor와 같은 **Inspector**(검사기)가 필드 옆에 표시됩니다([매우 넓은 창의 Inspector](creating-and-editing-characters.md#the-inspector-on-a-very-wide-window) 참고). **Preview**(미리보기)에는 페르소나의 **Description**, **Personality**(성격), **Appearance**(모양), **Backstory**(배경 이야기)가 표시되고 `{{user}}`는 페르소나 이름으로 표시됩니다. **Chats with this persona**(이 페르소나로 하는 채팅)도 있습니다.
 
@@ -85,8 +85,6 @@ Persona Editor는 [캐릭터 편집기](creating-and-editing-characters.md)와 �
 - **Tags**.
 - **Creator notes**(제작자 노트). AI에는 절대 전송되지 않습니다.
 
-<a id="card-tab"></a>
-
 ### Card
 
 **Card**에는 AI에 나를 설명하는 필드가 들어 있습니다. **Description**은 항상 표시되고, 나머지 필드는 처음에는 그 아래의 **+** 버튼으로 표시됩니다. 각 필드에 예상 토큰 수가 표시됩니다.
@@ -111,7 +109,7 @@ Persona Editor는 [캐릭터 편집기](creating-and-editing-characters.md)와 �
 - 각 필드 아래의 **Add alternate field**(대체 필드 추가)로 선택한 채팅에 다른 버전을 줄 수 있습니다. **Active in** 목록에는 이 페르소나를 쓰는 채팅만 표시되며, 채팅에서 다른 페르소나를 선택하면 할당이 일시 중지됩니다. 각 대체 필드에 이름을 붙일 수 있고, **Chat settings → Card field alternates**(채팅 설정 → 카드 대체 필드)에서 서로 전환할 수 있습니다. [선택한 채팅에서 대체 필드 사용](creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats)을 참고하세요.
 - **Version history**(버전 히스토리)는 **Details** 아래에 있습니다. 처음 편집하기 전에는 `Previous persona states will appear here after the next edit.`이 표시됩니다. **Reset**(초기화)은 모든 스냅샷을 삭제하고 버전을 1.0으로 설정합니다. [버전 히스토리](creating-and-editing-characters.md#version-history)를 참고하세요.
 
-<a id="stats-tab"></a>
+<a id="roleplay-stats-and-game-mode"></a>
 
 ### Roleplay stats와 Game Mode
 
@@ -126,7 +124,7 @@ Persona Editor는 [캐릭터 편집기](creating-and-editing-characters.md)와 �
 
 가져오려면 **Personas** 페이지에서 **Import**를 클릭하세요. **Import persona** 창은 `.marinara` 파일과 `.json` 파일을 받으며, 여러 파일을 한꺼번에 가져올 수도 있습니다. Marinara 파일은 페르소나 정보 전체와 스프라이트, 갤러리 구성까지 복원합니다. 다른 도구에서 만든 일반 JSON 파일은 필드를 하나씩 대응시켜 새 페르소나로 만듭니다. 이름은 반드시 있어야 합니다. 파일마다 성공 또는 실패 표시가 나타납니다.
 
-내보내려면 편집기에서 **⋯**를 클릭한 다음 **Export Persona**를 클릭하거나, 선택 모드에서 **Export**(내보내기)를 사용하세요. **Export Persona** 창에서는 두 가지 형식을 고를 수 있습니다.
+내보내려면 편집기에서 **⋯** 를 클릭한 다음 **Export Persona**를 클릭하거나, 선택 모드에서 **Export**(내보내기)를 사용하세요. **Export Persona** 창에서는 두 가지 형식을 고를 수 있습니다.
 
 | 형식 | 결과 |
 | --- | --- |
@@ -141,17 +139,18 @@ Persona Editor는 [캐릭터 편집기](creating-and-editing-characters.md)와 �
 
 삭제하려면 행이나 편집기의 **⋯** 메뉴에서 **Delete**를 클릭한 다음 확인하세요. 페르소나가 **Recently deleted**로 이동하며, 확인 메시지에 **Undo**(되돌리기)가 있습니다. 30일 동안 [최근 삭제한 항목](../chats/managing-chats.md#recently-deleted)에서 복원할 수 있습니다. 열려면 Chats 목록 위쪽의 **Recently deleted**(복원 화살표가 있는 휴지통)를 클릭하거나 **Settings → Data → Recently deleted**(설정 → 데이터 → 최근 삭제 항목)로 이동한 다음, **Show**(표시) 메뉴에서 **Personas**를 고르세요. 여러 개를 삭제하려면 **Select**를 클릭하고 페르소나를 체크한 다음 선택 막대에서 **Delete**를 사용하세요. 삭제에 실패하면 해당 페르소나가 선택된 채로 남으므로 다시 시도할 수 있습니다.
 
+<a id="move-a-card-between-characters-and-personas"></a>
+
 ## Characters와 Personas 사이에서 카드 옮기기
 
-Persona Editor의 **…** 메뉴에 있는 **Move to Characters**와 Character Editor의 **Move to Personas**(페르소나로 이동)는 같은 카드를 다른 라이브러리로 옮깁니다. 복사되는 것은 없습니다. 카드의 채팅, 갤러리, 버전, 로어북, 음성이 유지되고 편집기도 그 카드를 연 상태로 남습니다.
+Persona Editor의 **…** 메뉴에 있는 **Move to Characters**와 Character Editor의 **Move to Personas**(페르소나로 이동)는 같은 카드를 다른 라이브러리로 옮깁니다. 복사하지 않습니다. 카드의 채팅, 갤러리, 버전, 로어북, 음성을 유지하며 편집기는 그 카드를 연 채로 남습니다.
 
 - 저장하지 않은 변경 사항부터 저장합니다. 저장에 실패하면 카드는 제자리에 남습니다.
-- 폴더는 하나의 라이브러리에 속하므로 카드는 기존 폴더에서 빠집니다.
-- 메시지에 **Undo**(되돌리기)가 몇 초간 표시됩니다. 누르면 카드를 원래 라이브러리와 폴더로 되돌립니다.
+- 각 라이브러리는 자체 폴더를 사용하므로 카드는 기존 폴더에서 빠집니다.
+- 메시지에 몇 초 동안 **Undo**(되돌리기)가 표시됩니다. 카드를 이전 라이브러리와 원래 있던 폴더로 되돌립니다.
 - Professor Mari는 캐릭터로 남습니다.
-- 그 카드로 플레이하던 채팅에서는 계속 같은 카드로 플레이하며, 카드가 속한 라이브러리만 바뀝니다. 해당 채팅의 로어북, 의상,
-  메시지 기록도 카드와 함께 유지됩니다.
-- Game은 카드를 옮겨도 플레이어를 유지합니다. 새 Game의 플레이어는 여전히 페르소나에서 골라야 합니다.
+- 채팅에서 그 카드로 플레이하고 있었다면 이동 후에도 계속 그 카드로 플레이합니다. 해당 채팅의 로어북, 의상, 메시지 기록은 유지됩니다.
+- 기존 게임은 카드를 이동한 뒤에도 플레이어를 유지합니다. 새 게임에서는 페르소나에서만 플레이어를 고를 수 있습니다.
 
 카드를 유지하면서 다른 라이브러리에 독립적인 사본을 만들려면 **Add persona as character**나 **Import character as persona**(캐릭터를 페르소나로 가져오기)를 쓰세요.
 

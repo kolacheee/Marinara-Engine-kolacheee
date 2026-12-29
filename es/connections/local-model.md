@@ -37,14 +37,14 @@ También puedes empezar desde la página Connections. En **En este dispositivo**
 La ventana ofrece dos presets (ajustes guardados) ya listos de Gemma 4 E2B, un modelo pequeño de Google. Las computadoras con Apple Silicon reciben versiones MLX en lugar de archivos GGUF. GGUF y MLX son dos formatos de archivo para modelos locales. Los tamaños de abajo son los que muestra la ventana (en GB, donde 1 GB son 1024 × 1024 × 1024 bytes).
 
 | Preset                   | Descarga | RAM en ejecución |
-| ------------------------ | -------- | ----------------- |
+| --- | --- | --- |
 | Q8 (Best Quality)        | 5,0 GB   | 5,4 GB            |
 | Q4_K_M (Smaller, Faster) | 3,0 GB   | 3,4 GB            |
 
 En su lugar, Apple Silicon muestra dos presets MLX:
 
 | Preset                      | Descarga | RAM en ejecución |
-| --------------------------- | -------- | ----------------- |
+| --- | --- | --- |
 | 8-bit MLX (Best Quality)    | 5,5 GB   | 7,0 GB            |
 | 4-bit MLX (Smaller, Faster) | 3,4 GB   | 4,5 GB            |
 
@@ -98,21 +98,21 @@ Para abrirlos, haz clic en **Runtime settings** (Ajustes del runtime) en la pág
 **Speed** (Velocidad)
 
 | Ajuste            | Predeterminado      | Qué hace                                                                                                          |
-| ------------------ | ------------ | --------------------------------------------------------------------------------------------------------------------- |
+| --- | --- | --- |
 | **Runtime target** | Auto detect  | Para qué familia de tarjetas gráficas instala Marinara.                                                                     |
 | **GPU offload**    | Auto offload | Cuánto trabajo va a la tarjeta gráfica. Elige **Auto offload**, **CPU only** o **Custom GPU layers** (de 1 a 1024). |
 
 **Memory** (Memoria)
 
 | Ajuste            | Predeterminado | Qué hace                                                                                                                     |
-| ------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- | --- |
 | **Context window** | 8192    | Cuánto texto lee el modelo a la vez, en tokens (fragmentos de texto). 512 o más.                                                                   |
 | **KV cache type**  | f16     | Cómo guarda el modelo lo que ha leído. Elige f16, q8_0 o q4_0. Los dos últimos usan menos memoria y necesitan compatibilidad con Flash Attention. |
 
 **Replies** (Respuestas)
 
 | Ajuste                 | Predeterminado | Qué hace                                       |
-| ----------------------- | ------- | -------------------------------------------------- |
+| --- | --- | --- |
 | **Max response tokens** | 4096    | La respuesta más larga que el modelo puede escribir. 64 o más. |
 | **Temperature**         | 0.3     | Qué tan aleatorias son las respuestas. De 0 a 2.                    |
 | **Top P**               | 0.95    | Un límite en la elección de palabras. Mayor que 0, hasta 1.          |
@@ -121,7 +121,7 @@ Para abrirlos, haz clic en **Runtime settings** (Ajustes del runtime) en la pág
 **Expert** (Experto)
 
 | Ajuste                     | Predeterminado | Qué hace                                                                                                   |
-| --------------------------- | ------- | -------------------------------------------------------------------------------------------------------------- |
+| --- | --- | --- |
 | **Native tool calls**       | Activado      | Permite que el modelo use herramientas. Professor Mari y los agentes personalizados lo necesitan activado.                                         |
 | **Max parallel agent jobs** | 2       | Cuántas tareas se ejecutan a la vez. De 1 a 16.                                                                            |
 | **Pooling type**            | None    | Cómo convierte el modelo el texto en números para la búsqueda en lorebooks. Elige **Mean** para los embeddings de lorebooks.            |
@@ -133,6 +133,8 @@ Algunos ajustes cambian según el sistema:
 - En Apple Silicon, MLX elige el acelerador por ti. **Runtime target**, **GPU offload**, **KV cache type**, **Native tool calls**, **Pooling type** y **Physical batch size** no aparecen.
 - **Max response tokens** no limita el análisis de escena del Game Mode, que tiene su propio tope.
 - **Diagnostics** (Diagnóstico), en **Expert**, muestra la compilación del runtime, la tarjeta gráfica detectada y el último comando de inicio.
+
+<a id="allow-runtime-installs"></a>
 
 ### Permitir la instalación del runtime
 
@@ -155,7 +157,7 @@ Antes de empezar: instala el paquete de agente **Calls** en **Biblioteca → Age
 4. Espera a que diga **Ready**. Reinicia Marinara por completo antes de usar Calls.
 
 | Modelo                       | Descarga     | RAM en ejecución |
-| --------------------------- | ------------ | ----------------- |
+| --- | --- | --- |
 | Whisper Tiny (Multilingual) | unos 180 MB | unos 350 MB      |
 | Whisper Base (Multilingual) | unos 320 MB | unos 650 MB      |
 
@@ -163,10 +165,12 @@ Tiny es la mejor primera opción para teléfonos y computadoras más antiguas. B
 
 Tu audio se queda en tu computadora. Solo el texto va a tu modelo de chat. Para usarlo en una llamada, ajusta la entrada de audio de la llamada a Local Whisper. Consulta [Llamadas de audio y video de Conversation](../conversation/calls.md). Si en su lugar activas el servidor **Speech to text**, las llamadas envían tu voz allí. Consulta [Usar tu propio servidor de voz a texto](../conversation/calls.md#use-your-own-speech-to-text-server).
 
+<a id="troubleshooting"></a>
+
 ## Solución de problemas
 
 | Síntoma                                                                                                                          | Solución                                                                                                                                                                                                                    |
-| -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | **Sidecar runtime install is disabled** (un mensaje de error).                                                                      | Consulta [Permitir la instalación del runtime](#allow-runtime-installs).                                                                                                                                                                 |
 | **Local runtime failed to start.** La ventana muestra el error y la ruta de un archivo de registro. La tarjeta muestra **Local runtime unavailable**. | Haz clic en **Retry startup** (Reintentar el inicio). Si eso falla, haz clic en **Reinstall runtime** (Reinstalar el runtime) o elige otro **Runtime target**. **Continue without local AI** (Continuar sin IA local) desactiva los interruptores de ayudante y mantiene Marinara funcionando sin el modelo. |
 | La descarga del runtime informa de una discrepancia de tamaño o de SHA-256.                                                                         | Marinara desechó el archivo. Actualiza Marinara e inténtalo de nuevo. Si sigue fallando, no abras el archivo tú mismo. Informa del runtime target y del error.                                                                 |

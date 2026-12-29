@@ -51,7 +51,7 @@ Ein mitgeliefertes Profil kannst du direkt bearbeiten, oder du nutzt **Clone** (
 2. Klick auf **Klonen**. Marinara erstellt eine nach dem Original benannte Kopie mit dem Zusatz „Custom“, wählt sie zum Bearbeiten aus. Dein Standardstil bleibt gleich.
 3. Ändere das Feld **Name** in etwas, das du wiedererkennst.
 4. Wähl eine **Prompt grammar** (Prompt-Grammatik, siehe nächster Abschnitt).
-5. Beschreibe unter **Style text** (Stiltext) den gewünschten Look in einfachen Worten. Schreibt eine KI den Bild-Prompt, wie beim Illustrator, bei Selfies und in Noodle, richtet sie sich nach deinem Stiltext, statt ihn zu kopieren. Andere Bilder, etwa Avatare, bekommen den Stiltext unter Umständen unverändert angehängt.
+5. Beschreibe unter **Stiltext** den gewünschten Look in einfachen Worten. Schreibt eine KI den Bild-Prompt, wie beim Illustrator, bei Selfies und in Noodle, richtet sie sich nach deinem Stiltext, statt ihn zu kopieren. Bei anderen Bildern, etwa Avataren, fügt Marinara deinen Stiltext unter Umständen genau so zum Prompt hinzu, wie du ihn geschrieben hast.
 6. Ergänze **Positive tags** (einzuschließende Wörter) und **Negative tags** (zu vermeidende Wörter).
 7. Öffne den Tab **Tags pro Bild**, um für jede Bildart zusätzliche Tags zu hinterlegen (Avatar, Porträt, Selfie, Hintergrund, Illustration, Sprite).
 8. Um deinen Klon zum app-weiten Standard zu machen, klick auf **Als Standard festlegen**. Ein Chat oder Bildmodell mit eigenem Stilprofil verwendet dieses weiter.
@@ -60,6 +60,8 @@ Zwei Schaltflächen helfen bei der Verwaltung:
 
 - **Reset** (Zurücksetzen) greift nur bei mitgelieferten Profilen und stellt deren ursprüngliche Werte wieder her.
 - **Delete** (Löschen) greift nur bei selbst erstellten Profilen – und nur, solange mehr als ein Profil vorhanden ist.
+
+<a id="prompt-grammar-modes"></a>
 
 ## Die Modi der Prompt-Grammatik
 
@@ -73,7 +75,7 @@ Zwei Schaltflächen helfen bei der Verwaltung:
 
 ### Prompt-Grammatik: Aus
 
-Wähle **Aus**, um die Grammatikverarbeitung und Prompt-Bereinigung für ein beliebiges Stilprofil abzuschalten. Marinara teilt den gelieferten Text nicht auf und schreibt ihn nicht um, entfernt keine Duplikate, gleicht keine Geschlechts-Tags ab und verschiebt Ausdrücke wie `no watermark` nicht in den negativen Prompt. Leerzeichen, Zeilenumbrüche und Satzzeichen innerhalb jeder Quelle bleiben wie angegeben.
+Wähle **Aus**, um die Grammatikverarbeitung und Prompt-Bereinigung für ein beliebiges Stilprofil abzuschalten. Marinara teilt den gelieferten Text nicht auf und schreibt ihn nicht um, entfernt keine Duplikate, gleicht keine Geschlechts-Tags ab und verschiebt Ausdrücke wie `no watermark` nicht in den negativen Prompt. Marinara verändert keine Leerzeichen, Zeilenumbrüche oder Satzzeichen innerhalb der einzelnen Ausgangstexte.
 
 In dieser Abfolge bleibt zum Beispiel jede Teilnehmermarkierung neben ihrer Beschreibung:
 
@@ -95,7 +97,7 @@ Die **Test bench** (Testlabor) im Editor für Style Profiles zeigt dir vorab gen
 2. Tipp einen groben Prompt in **Sample input** (Beispieleingabe).
 3. Lies die Felder **Final positive prompt** und **Final negative prompt**.
 
-Die Test bench zeigt außerdem einen kurzen Hinweis zur Bereinigung. Ändert sie nichts, steht dort „No cleanup needed for this sample.“ Bearbeitet sie deinen Prompt, nennt sie, wie viele doppelte oder falsch platzierte Fragmente sie bereinigt hat.
+Die Test bench zeigt außerdem einen kurzen Hinweis zur Bereinigung. Bleibt der Prompt unverändert, steht dort „Für dieses Beispiel ist keine Bereinigung nötig.“ Ändert Marinara deinen Prompt, siehst du, wie viele doppelte oder falsch platzierte Fragmente es bereinigt hat.
 
 ## Wie Marinara den Prompt bereinigt
 
@@ -138,6 +140,8 @@ Marinara kann das Stilprofil aus drei Quellen nehmen. Die spezifischste Wahl gew
 
 Der Abschnitt **Lokale Bild-Standardwerte** erscheint nur für die Dienste unter [Bildgenerierungsanbieter und Einrichtung](image-providers.md#local-image-defaults-per-connection): **SD Web UI (AUTOMATIC1111 / Forge)**, **ComfyUI**, **NovelAI**, **Draw Things**, **Arli AI**, **SwarmUI** und **RunPod Serverless (ComfyUI)**. Bei allen anderen Diensten greift der Standardstil. Für ein Profil pro Modell öffnest du das Bildmodell, klappst **Local image defaults** auf und wählst in der Liste der Stilprofile ein Profil. Bleibt die Liste auf **Use global default** (globalen Standard verwenden), gilt weiterhin die globale Wahl. Kann Marinara aus dem Namen des Modells ein passendes Profil erraten, zeigt es eine Schaltfläche „Use ...“, die es mit einem Klick übernimmt.
 
+<a id="style-for-one-picture"></a>
+
 ## Stil für ein einzelnes Bild
 
 Die Bildgeneratoren, die du selbst öffnest, zeigen unter dem Bildmodell die Zeile **Stil: <name> · Ändern**. Das sind der Avatar-Generator im Charakter- und Persona-Editor, **Mit KI erstellen** (Charakterbögen, Hintergründe, Sticker, Emoji und Lorebook-Cover) und der Sprite-Generator. Die Zeile zeigt zunächst den Stil des geöffneten Chats oder den Stil, den sein Chat-Setup oder seine Game-Einrichtung gewählt hat. Ist kein Chat geöffnet oder hat der Chat keinen Stil, zeigt sie in der oben genannten Reihenfolge den eigenen Stil des Bildmodells und danach den Standardstil.
@@ -146,11 +150,11 @@ Wähl **Ändern**, um ein anderes Profil aus derselben Liste wie beim **Bildstil
 
 ## Bilder, die Professor Mari erstellt
 
-Professor Mari schreibt ihre Bild-Prompts selbst. Ihr Befehl `mari images` schickt sie deshalb genau so an dein Bildmodell, wie sie sie geschrieben hat. Es werden weder ein Stilprofil noch Tags für einzelne Bilder oder ein Prompt-Präfix der Verbindung hinzugefügt. Bitte sie, deinen Stil zu verwenden, und sie ergänzt `--style`. Damit wird das oben gewählte Profil angewendet: zuerst das eigene Profil des Bildmodells, dann der globale **Standardstil**. Mit `--style <name>` wählt sie ein bestimmtes Profil. Sie kann deine Profile auflisten und eines vollständig lesen, bevor sie sich entscheidet.
+Professor Mari schreibt ihre Bild-Prompts selbst. Ihr Befehl `mari images` sendet sie genau so an dein Bildmodell, wie sie sie geschrieben hat. Dabei werden weder ein Stilprofil noch Tags pro Bildart oder ein Prompt-Präfix der Verbindung hinzugefügt. Bittest du sie, deinen Stil zu verwenden, ergänzt sie `--style`. Damit wird das eigene Profil des Bildmodells verwendet, oder der globale **Standardstil**, falls das Modell keines hat. Mit `--style <name>` wählt sie ein bestimmtes Profil. Sie kann deine Profile auflisten und ein Profil vollständig lesen, bevor sie sich entscheidet.
 
 Jedes Bild, das sie erstellt, hält ihren ursprünglichen Prompt, das gegebenenfalls verwendete Profil und den genau so gesendeten Prompt fest. So kann sie dir zeigen, was ein Stil geändert hat.
 
-Bei einem NovelAI-Modell ab V4 gibt sie jedem Charakter im Bild einen eigenen Prompt nach denselben Regeln wie Illustrator, damit sich ihr Aussehen nicht vermischt. Die von ihr angefragte Größe bleibt erhalten, auch wenn beim Modell **Auflösung nach Anzahl der Charaktere wählen** eingeschaltet ist. Diese Einstellung wählt nur dann eine Größe, wenn sie das dem Modell überlässt.
+Bei einem NovelAI-Modell ab V4 gibt sie jedem Charakter im Bild einen eigenen Prompt. Dabei folgt sie denselben Regeln wie der Illustrator, damit sich das Aussehen der Charaktere nicht vermischt. Die von ihr angeforderte Größe bleibt erhalten, auch wenn am Modell **Auflösung nach Anzahl der Charaktere wählen** eingeschaltet ist. Diese Einstellung bestimmt die Größe nur dann, wenn sie keine Größe anfordert.
 
 ## Verwandte Anleitungen
 

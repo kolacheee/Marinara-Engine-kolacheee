@@ -13,9 +13,9 @@ Enregistre un chat dans un fichier, partage-le sous forme d'histoire lisible, ou
 
 Les fichiers **Markdown** et **Story** laissent de côté les messages système et les messages qui te sont masqués. L'import de chat accepte uniquement les fichiers `.jsonl` : exporte donc en **JSONL** si tu veux importer le chat plus tard.
 
-Un fichier **JSONL** laisse de côté quelques adresses enregistrées avec le chat : le webhook du miroir Discord, l'adresse DeepLX, la clé DeepL et l'adresse Intiface. L'import ne les ramène jamais non plus. Saisis-les de nouveau dans **Réglages du chat** du chat importé si tu t'en sers.
+Un fichier **JSONL** laisse de côté quelques adresses enregistrées avec le chat : le webhook du miroir Discord, l'adresse DeepLX, la clé DeepL et l'adresse Intiface. L'import ignore également ces adresses. Saisis-les de nouveau dans **Réglages du chat** du chat importé si tu t'en sers.
 
-Un fichier **JSONL** du chat entier conserve aussi sa mémoire : les souvenirs de Memory Recall de tout chat et, dans un chat Roleplay, ses résumés de scènes, ses souvenirs personnels et ses réglages d'Advanced Memory. Un chat importé les conserve sur cette installation ou sur une autre. Ses personnages sont associés d'abord par identifiant, puis par nom. Le fichier ne contient aucun vecteur de recherche : ta source d'embeddings les reconstruit donc en arrière-plan après l'import. Advanced Memory rappelle ses scènes dès la première réponse, et les souvenirs de Memory Recall sont rappelés une fois leurs vecteurs construits. Un export d'une plage de messages laisse la mémoire de côté.
+Un fichier **JSONL** du chat entier garde aussi la mémoire du chat : les souvenirs Memory Recall de n'importe quel chat et, dans un chat Roleplay, les résumés de scènes, les souvenirs personnels et les réglages d'Advanced Memory. Le chat importé garde cette mémoire, que tu l'importes sur cette installation ou sur une autre. Ses personnages sont associés d'abord par identifiant, puis par nom. Le fichier ne contient pas de vecteurs de recherche : ta source d'embeddings les reconstruit donc en arrière-plan après l'import. Advanced Memory se souvient de ses scènes dès la première réponse, et les souvenirs Memory Recall sont rappelés dès que leurs vecteurs sont construits. Un export de plage laisse la mémoire de côté.
 
 ## Exporter un seul chat
 
@@ -25,7 +25,9 @@ Un fichier **JSONL** du chat entier conserve aussi sa mémoire : les souvenirs d
 
 Tu peux aussi ouvrir le menu **⋯** d'un chat dans la liste des chats et choisir **Exporter**, puis un format.
 
-Ton navigateur télécharge le fichier. Il contient la branche que tu consultes, avec ses messages.
+Ton navigateur télécharge le fichier. Le fichier contient la branche que tu consultes, avec ses messages.
+
+<a id="export-part-of-a-chat"></a>
 
 ## Exporter une partie d'un chat
 
@@ -46,6 +48,8 @@ Marinara exporte tous les messages, du premier au dernier que tu as choisis. Cli
 4. Clique sur **Export** (exporter) dans la barre.
 
 Ton navigateur télécharge un fichier `.zip` avec une transcription JSONL par chat. L'export groupé utilise toujours **JSONL**. Voir [Gérer ta liste de chats](managing-chats.md#selecting-multiple-chats).
+
+<a id="import-a-chat-as-a-new-chat"></a>
 
 ## Importer un chat comme nouveau chat
 

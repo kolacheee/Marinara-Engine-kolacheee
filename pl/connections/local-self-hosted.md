@@ -24,6 +24,8 @@ Jeśli to nie zadziałało:
 
 Jeśli uruchamiasz serwer mowy, taki jak Kokoro lub AllTalk, zobacz [Własny serwer mowy](../media/tts-setup.md#your-own-speech-server).
 
+<a id="use-whatever-model-the-server-has-loaded"></a>
+
 ## Używanie modelu aktualnie załadowanego na serwerze
 
 Serwer lokalny lub samodzielnie hostowany może odpowiadać modelem, który ma załadowany, więc jego połączenie może zawierać model **Domyślny**. W tabeli Połączenia ma opis "Model aktualnie załadowany na serwerze" i nie ma gwiazdki.
@@ -34,7 +36,9 @@ Serwer lokalny lub samodzielnie hostowany może odpowiadać modelem, który ma z
 - Używaj modelu **Domyślny** tak jak każdego innego: ustaw go jako **Main** w sekcji **Model Main** albo wybierz go w **Model dla tego czatu**.
 - Kliknij **Domyślny**, żeby nadać mu własne ustawienia, takie jak parametry i preset promptu, tak samo jak modelowi z nazwą.
 
-**Domyślny** pojawia się przy serwerze na twoim komputerze lub w twojej sieci, a także przy Grok CLI, które ma własny model domyślny (zobacz [Narzędzia CLI w ramach subskrypcji](subscription-clis.md)). Hostowana usługa API wymaga nazwy modelu.
+**Domyślny** jest dostępny dla serwera na twoim komputerze lub w twojej sieci, a także dla Grok CLI, które ma własny model domyślny (zobacz [Narzędzia CLI w ramach subskrypcji](subscription-clis.md)). Hostowana usługa API wymaga nazwy modelu.
+
+<a id="addresses-of-common-local-servers"></a>
 
 ## Adresy popularnych serwerów lokalnych
 
@@ -58,6 +62,8 @@ W oknie **Edit model** (edycja modelu) pole adresu ostrzega: "Only use URLs from
 
 W systemie Windows działający serwer nadal może być blokowany. Jeśli Marinara go nie wykrywa, może go blokować Zapora Windows Defender. Otwórz **Windows Security → Firewall & network protection → Allow an app through firewall** (Zabezpieczenia Windows, Zapora i ochrona sieci, Zezwalaj aplikacji na dostęp przez zaporę) i dodaj Node.js albo program swojego serwera.
 
+<a id="test-the-connection"></a>
+
 ## Testowanie połączenia
 
 Przycisk **Połącz** już sprawdził adres. Żeby sprawdzić, czy model odpowiada:
@@ -68,6 +74,8 @@ Przycisk **Połącz** już sprawdził adres. Żeby sprawdzić, czy model odpowia
 Gdy test się powiedzie, otwórz czat i wybierz model w oknie **Model dla tego czatu**. Zobacz [Wybór modelu dla jednego czatu](connecting-to-a-provider.md#choosing-a-model-for-one-chat).
 
 Jeśli test się nie powiedzie, sprawdź, czy serwer działa z wczytanym modelem i czy adres oraz port dokładnie się zgadzają. Przy serwerze na innym komputerze sprawdź kroki poniżej.
+
+<a id="reach-a-server-on-another-computer"></a>
 
 ## Dostęp do serwera na innym komputerze
 
@@ -89,15 +97,17 @@ W systemie Android to ustawienie jest domyślnie włączone, gdy go nie ustawisz
 
 Ten sam model może odpowiadać na pytania decyzyjne, na przykład sprawdzać aktywację agentów, bez ładowania drugiej kopii. Otwórz **Biblioteka → Połączenia**, kliknij **Nowe połączenie**, otwórz zakładkę **Decyzja**, wybierz **Własny serwer decyzyjny** i wpisz ten sam adres. (W klasycznym układzie menu **⋯** modelu ma skrót **Używaj tego modelu do decyzji**, który wypełnia adres za ciebie.) Zobacz [Modele decyzyjne](decision-models.md#on-a-server-you-already-run).
 
+<a id="requests-go-in-task-order"></a>
+
 ## Żądania według kolejności zadań
 
 Przy połączeniu zgodnym z OpenAI z serwerem na twoim komputerze lub w sieci domowej Marinara wysyła dwa żądania naraz, według kolejności zadań: najpierw agenci działający przed odpowiedzią, potem odpowiedź, następnie agenci działający równolegle z nią lub po niej, a na końcu wszystko inne. Jedno z dwóch miejsc pozostaje wolne na odpowiedź, więc tracker ani pomocnik pamięci nigdy nie opóźniają jej swoim żądaniem.
 
-Jeśli twój serwer obsługuje jednocześnie inną liczbę żądań (na przykład przez `OLLAMA_NUM_PARALLEL` w Ollama albo ustawienie równoległości w LM Studio lub KoboldCpp), kliknij **Klucz, adres, saldo** na karcie połączenia, żeby otworzyć **Edytuj połączenie**, otwórz **Więcej opcji** i ustaw **Równoległe żądania** na tę samą liczbę (puste pole pokazuje 2). Przy limicie co najmniej dwóch żądań trackery i zadania w tle zostawiają jedno wolne miejsce na odpowiedź. Przy limicie 1 wszystkie żądania są obsługiwane ściśle po kolei, więc odpowiedź może czekać na zakończenie pracy działającego trackera.
+Jeśli twój serwer obsługuje jednocześnie inną liczbę żądań (na przykład przez `OLLAMA_NUM_PARALLEL` w Ollama albo ustawienie równoległości w LM Studio lub KoboldCpp), kliknij **Klucz, adres, saldo** na karcie połączenia, żeby otworzyć **Edytuj połączenie**, otwórz **Więcej opcji** i ustaw **Równoległe żądania** na tę samą liczbę (puste pole pokazuje 2). Przy limicie co najmniej dwóch żądań trackery i zadania w tle zostawiają jedno wolne miejsce na odpowiedź. Przy limicie 1 Marinara wysyła jedno żądanie naraz, więc odpowiedź może czekać, aż działający tracker skończy pracę.
 
 ## Przełącznik Treat as local/custom endpoint
 
-W oknie **Edit model** przełącznik **Treat as local/custom endpoint** (traktuj jako endpoint lokalny lub własny) znajduje się w sekcji **Local / custom endpoint**. Domyślnie jest wyłączony. Pojawia się tylko przy starszych modelach, które nie są powiązane z połączeniem. Modele dodawane teraz nigdy go nie pokazują.
+W oknie **Edit model** przełącznik **Treat as local/custom endpoint** (traktuj jako endpoint lokalny lub własny) znajduje się w sekcji **Local / custom endpoint**. Domyślnie jest wyłączone. Przełącznik pojawia się tylko przy starszych modelach, które nie są powiązane z połączeniem. Modele dodawane teraz nigdy go nie pokazują.
 
 Włącz go dla serwera proxy albo serwera samodzielnie hostowanego, który nie jest znaną usługą. Sprawia, że Marinara zawsze próbuje wywołań narzędzi, i pozwala asystentce Professor Mari korzystać z zapasowej metody narzędziowej (protokołu narzędzi w formacie JSON) zamiast wyłącznie z natywnych wywołań narzędzi. Włącz go, jeśli Professor Mari zatrzymuje się po użyciu narzędzia albo jeśli twój serwer deklaruje zgodność z OpenAI, ale słabo obsługuje wywołania narzędzi. Jeśli model działa bez tego przełącznika, zostaw go wyłączony.
 
@@ -106,6 +116,8 @@ Włącz go dla serwera proxy albo serwera samodzielnie hostowanego, który nie j
 ### Tylko uzupełnianie czatu
 
 Marinara wysyła każde żądanie do endpointu uzupełniania czatu na serwerze (`/v1/chat/completions`) jako listę wiadomości. Nie ma trybu uzupełniania tekstu ani własnych szablonów instrukcji: serwer zamienia wiadomości na format promptu modelu za pomocą swojego szablonu czatu. Jeśli odpowiedzi mają zły format, popraw szablon na serwerze, na przykład przez `--jinja` lub `--chat-template <name>` w llama.cpp albo ustawienie szablonu czatu w LM Studio, KoboldCpp lub TabbyAPI.
+
+<a id="which-samplers-reach-which-server"></a>
 
 ### Które samplery trafiają do którego serwera
 
@@ -166,9 +178,13 @@ Gdy serwer nic nie zgłasza, dla modelu przyjmowane jest 32K (32 768 tokenów). 
 
 Professor Mari wysyła około 15 000 tokenów (swoje instrukcje i narzędzia) przed twoim pytaniem, więc potrzebuje modelu z kontekstem co najmniej 16K, a 32K zostawia miejsce na jej odpowiedzi.
 
+<a id="thinking-models"></a>
+
 ### Modele rozumujące
 
 Marinara ukrywa rozumowanie modelu pod **Zobacz myśli modelu**, gdy przychodzi ono jako `reasoning_content`, wewnątrz znaczników `<think>`, `<thinking>` lub `<thought>` albo znaczników kanałów Gemma. Inne znaczniki otaczające rozumowanie dodaj w **Tagi myślenia** w sekcji **Parametry zaawansowane**. **Wysiłek rozumowania: Wył.** wysyła `reasoning_effort: "none"` i `chat_template_kwargs: {"enable_thinking": false}`, co wyłącza myślenie w Qwen 3 i podobnych szablonach czatu. Inne poziomy nie są wysyłane do modelu na twoim serwerze, poza kilkoma rodzinami, które przyjmują je niezależnie od miejsca działania (takimi jak Kimi K3 i GPT-5 oraz nowsze modele OpenAI), więc sekcja **Parametry zaawansowane** pokazuje wysiłek rozumowania jako niewysyłany.
+
+<a id="marinara-in-docker"></a>
 
 ### Marinara w kontenerze Docker
 

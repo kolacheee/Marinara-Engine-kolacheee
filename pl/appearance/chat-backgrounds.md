@@ -38,6 +38,8 @@ Opcje **Filtruj według źródła**, czyli **Wszystkie źródła**, **Moje przes
 
 W selektorze czatu stuknięcie lub kliknięcie obrazu ustawia go dla tego czatu; nie ma do tego osobnego przycisku.
 
+<a id="import-a-background"></a>
+
 ### Import tła
 
 1. W oknie **Background Library** znajdź **Import Backgrounds** (import teł) obok pola wyszukiwania.
@@ -55,7 +57,11 @@ Każdy plik musi być w formacie JPG, PNG, GIF, WebP lub AVIF i mieć do 20 MB. 
 - Kafelki folderów **All folders** (wszystkie foldery), **Favorites** (ulubione) i **Unfiled** (poza folderami) oraz po jednym kafelku na każdy folder filtrują według folderów.
 - W tagach **All** czyści filtry tagów. Rozwiń **Tags** i wybierz jeden tag lub kilka. Obraz pasuje, jeśli ma dowolny z wybranych tagów.
 
+- **Wersje** (przycisk z warstwami) pojawia się, gdy w bibliotece są wersje obrazu dla pogody lub pory dnia. Gdy jest wyłączony, te wersje leżą pod swoim zwykłym obrazem. Gdy jest włączony, każda jest osobnym obrazem w siatce, z własnym menu **⋯**. Zobacz [Tła tworzone przez agenta Illustrator](../media/scene-backgrounds.md).
+
 Kliknij gwiazdkę na obrazie, żeby dodać go do ulubionych. Nie zmienia to tła domyślnego.
+
+<a id="find-pictures-by-what-they-show"></a>
 
 ### Wyszukiwanie obrazów według ich zawartości
 
@@ -92,6 +98,8 @@ Nazwę można zmienić tylko obrazom z etykietą **My upload**.
 1. Kliknij ołówek (**Rename background**, zmiana nazwy tła) na obrazie.
 2. Wpisz nową nazwę. Rozszerzenia pliku nie trzeba podawać.
 3. Kliknij **Save**.
+
+<a id="tag-a-background"></a>
 
 ### Tagowanie tła
 
@@ -142,7 +150,7 @@ Przy 0 wartość wyświetla się jako **Off**, a tła pozostają ostre. Domyśln
 
 | Ustawienie | Gdzie się zapisuje |
 | --- | --- |
-| Tło czatu | Razem z tym czatem na serwerze. Towarzyszy czatowi na każdym urządzeniu. |
+| Tło czatu | Razem z tym czatem na serwerze. Widzisz go na każdym urządzeniu, na którym otworzysz czat. |
 | Foldery i przypisania do nich | Na serwerze, razem z biblioteką. |
 | Domyślne tło trybu Roleplay i **Rozmycie tła** | Osobno na każdym urządzeniu. Nie synchronizują się między przeglądarkami ani urządzeniami. |
 

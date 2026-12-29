@@ -30,11 +30,15 @@ Zum Entfernen der Persona klick auf das X daneben oder wähle im Auswahlfenster 
 
 Wenn es nicht funktioniert hat: Du kannst nur Personas wählen, die du schon erstellt hast. Erstelle zuerst eine oder nutze im Auswahlfenster **Deine Persona erstellen**. Siehe [Spielervorbereitung](interactive-onboarding.md).
 
-Im Game Mode ist dieser Abschnitt als deine Ingame-Party formuliert, trägt aber weiterhin die Beschriftung **Persona**.
+Im Game Mode beschreibt dieser Abschnitt deine Gruppe im Spiel, trägt aber weiterhin die Beschriftung **Persona**.
+
+<a id="color-your-name-in-messages"></a>
 
 ### Deinen Namen in Nachrichten einfärben
 
-In einem Roleplay-Chat enthält der Abschnitt **Persona** die Option **Persona-Namen im Text einfärben**. Sie färbt den Namen deiner Persona, ihren Conversation-Anzeigenamen und die Einträge unter **Andere Namen** innerhalb von Nachrichten in der Namensfarbe der Persona ein. Bis du die Einstellung änderst, folgt sie **Charakternamen im Text einfärben** im Abschnitt **Charaktere**. Hat ein Charakter im Chat denselben Namen, behält er seine eigene Farbe. Damit die Farbe erscheint, braucht die Persona im Tab **Farben** eine Namensfarbe.
+In einem Roleplay-Chat enthält der Abschnitt **Persona** die Option **Persona-Namen im Text einfärben**. Sie färbt in Nachrichten den Namen deiner Persona, ihren Conversation-Anzeigenamen und ihre **Other names** (Weitere Namen) in der Namensfarbe der Persona ein. Bis du die Einstellung änderst, folgt sie **Charakternamen im Text einfärben** im Abschnitt **Charaktere**. Hat ein Charakter im Chat denselben Namen, behält er seine eigene Farbe. Damit die Farbe sichtbar wird, braucht die Persona eine Namensfarbe im Abschnitt **Farben** des Persona-Editors.
+
+<a id="send-only-your-public-summary"></a>
 
 ### Nur deine öffentliche Zusammenfassung senden
 

@@ -2,8 +2,6 @@
 
 Esta página explica como ler logs do servidor Marinara Engine e escrever linhas úteis. Complementa a [seção Logging do CONTRIBUTING.md](../../CONTRIBUTING.md#logging), sem substituí-la. Continuam valendo o logger Pino compartilhado, objeto de erro primeiro, especificadores de formato e tabela de quatro níveis.
 
-<a id="what-every-line-carries"></a>
-
 ## O que cada linha contém
 
 Todas as linhas do servidor vêm de uma instância Pino: `logger` em `packages/server/src/lib/logger.ts`. Fastify usa a mesma instância por `loggerInstance`, então `req.log`, `reply.log` e `app.log` são filhos dela. Compartilham serializadores e acompanham a recarga de `LOG_LEVEL` pelo observador de ambiente.
@@ -15,8 +13,6 @@ Todas as linhas do servidor vêm de uma instância Pino: `logger` em `packages/s
 | `bootId` | toda linha | 8 caracteres hexadecimais novos a cada início. Separam execuções no mesmo arquivo de log. |
 | `requestId` | toda linha causada por uma solicitação | Mesmo valor do cabeçalho de resposta `x-request-id`. Aparece nas linhas de `req.log` e do `logger` compartilhado nos serviços. |
 | `route` | linhas após analisar o corpo | Padrão de rota correspondente, como `/api/chats/:id`. Nunca guarda a URL bruta. |
-
-<a id="request-ids"></a>
 
 ### IDs de solicitação
 
@@ -30,8 +26,6 @@ O ID fica em um contexto `AsyncLocalStorage` (`lib/log-context.ts`). Um mixin Pi
 
 O contexto acompanha tudo iniciado na solicitação, incluindo temporizadores, listeners e processos filhos. Para trabalho que sobrevive à solicitação, envolva seu início em `runWithRootLogContext({}, fn)`, evitando que linhas futuras carreguem o ID original. O sidecar local faz isso com llama-server e MLX, e os sidecars Decision e Utility também iniciam assim, para um processo compartilhado por solicitações futuras não manter o primeiro ID. Outros trabalhos duradouros iniciados numa rota ainda carregam seu `requestId` até receberem o mesmo tratamento.
 
-<a id="request-lines"></a>
-
 ### Linhas de solicitação
 
 `RequestLogController` é o `LogController` padrão do Fastify com estas mudanças:
@@ -43,8 +37,6 @@ O contexto acompanha tudo iniciado na solicitação, incluindo temporizadores, l
 `LOG_DISABLE_REQUEST_LOGGING` funciona como antes e desliga também a linha de cancelamento.
 
 Um terminal recebe linhas do pino-pretty: `pnpm dev` e um servidor de produção cujo stdout é um terminal (os inicializadores). A saída de produção enviada para outro destino é JSON, um objeto por linha. `LOG_FORMAT=pretty|json` substitui essa escolha, e o inicializador do Termux define `pretty` porque a saída chega ao terminal por `tee`. pino-pretty oculta `hostname` (seu padrão) e `bootId`; a saída JSON mantém ambos.
-
-<a id="startup-timeline"></a>
 
 ## Linha do tempo de inicialização
 
@@ -71,8 +63,6 @@ O armazenamento nativo em arquivos escreve uma linha sempre que carrega os arqui
 
 Um usuário que relata lentidão em chats longos pode enviar as linhas warn de `storage.load` como estão. Para gravações, peça `LOG_LEVEL=info`.
 
-<a id="one-line-per-failure"></a>
-
 ## Uma linha por falha
 
 Uma falha deve produzir exatamente uma linha, escrita pelo código que decide o próximo passo.
@@ -91,8 +81,6 @@ Uma falha deve produzir exatamente uma linha, escrita pelo código que decide o 
 
 - **Preserve a causa.** Envolva com `new Error("Could not save chat", { cause: err })`. Serializadores `err` e `error` acrescentam mensagem e pilha da causa (`caused by: ...`). Um Error registrado como `{ error }` também é serializado e não aparece mais como `{}`.
 
-<a id="repeating-failures"></a>
-
 ## Falhas repetidas
 
 Consultas periódicas, verificações de saúde e hooks por turno podem falhar da mesma forma a cada poucos segundos. Use `logRateLimited` de `lib/log-rate-limit.ts`:
@@ -102,8 +90,6 @@ logRateLimited("warn", "autonomous-scheduler:poll", err, "[autonomous-scheduler]
 ```
 
 A primeira ocorrência da chave é escrita. As seguintes dentro da janela (60 s por padrão) são contadas, e a próxima linha contém `suppressedRepeats`. Inclua na chave o item que falha, como ID de pacote ou chat, para que um item problemático não esconda outro.
-
-<a id="prompt-and-model-text"></a>
 
 ## Texto de prompts e modelos
 
@@ -131,8 +117,6 @@ Settings → Advanced → **Open Console** (abrir console) mostra linhas recente
 - `logger.ts` copia cada linha serializada para ele por `hooks.streamWrite` do Pino, então o buffer contém o que o terminal ou arquivo de log recebeu, no mesmo `LOG_LEVEL`. Linhas que não passam pelo Pino, como a linha `injected env` do dotenv ou a saída bruta de um processo filho, não estão nele.
 - `GET /api/admin/logs?afterId=` retorna as linhas depois de `afterId`, mais `latestId`, `truncated` (linhas foram descartadas antes desta leitura) e o `logLevel` do servidor. Fica atrás de `requirePrivilegedAccess` e é `no-store`. Roda com `logLevel: "silent"` na rota, então as consultas periódicas do próprio console nunca aparecem nele.
 - As regras desta página também importam aqui: tudo que você registra em warn ou error é o que um administrador remoto lê no aplicativo, então mantenha prompts e corpos de provedor em debug.
-
-<a id="checks"></a>
 
 ## Verificações
 

@@ -43,7 +43,7 @@
 
 #### 两颗有名字的骰子
 
-求和检定可以掷两颗各有名字的骰子，由哪颗点数更高决定故事走向（Capability API 1.821）。社区规则集无需额外声明；打包的规则集需声明 1.821。
+求和检定可以掷两颗各有名字的骰子，哪颗骰子掷出的点数更高会决定剧情走向（Capability API 1.821）。社区规则集无须声明；打包规则集声明 1.821。
 
 ```json
 "dice": { "count": 2, "sides": 12 },
@@ -58,7 +58,7 @@
 - `tieIsCritical`：可选，未指定时为 `true`。此时点数相同就算大成功，不论总和多少。
 - `text`：可选。用一行文字告诉 Game Master 每颗骰子在游戏中意味着什么。
 
-总和仍然是两颗骰子加修正值，照常与难度比较。记录会写明哪颗点数更高，如 `duality="Hope"`，或写 `duality="tie"`；骰子卡也会显示，Game Master 会被告知按对应骰子来叙述检定。
+结果仍是两颗骰子的点数加上调整值，照常与难度比较。记录会注明哪颗骰子点数更高，如 `duality="Hope"`，或注明平局 `duality="tie"`。骰子卡也会显示这个结果，同时通知 Game Master 按对应骰子叙述检定。
 
 `duality` 要求 `dice.count` 为 2，使用普通骰面（没有 `faces`），没有 `openEnded`，且 `advantage` 为 false。两个 ID 必须不同，两个标签也必须不同，且都不能是 `tie`，因为记录通过标签指出领先的骰子。覆盖设置可以为某些检定设置或移除它。
 
@@ -82,7 +82,7 @@
 
 - `label`：骰子卡上及向 Game Master 展示的骰子名称。
 - `sides`：2 到 20。
-- `faces`：带有效果的骰面。每个都有一个 `symbol`，取 `"complication"`、`"opportunity"` 或 `null`，还可以有加到总和上的 `bonus`（-20 到 20）。未列出的骰面为空白。
+- `faces`：会产生效果的骰面。每个骰面有一个 `symbol`，取 `"complication"`、`"opportunity"` 或 `null`，以及一个可选的 `bonus`(-20 到 20)，加到总和上。未列出的骰面是空白面。
 - `text`：可选。用一行文字告诉 Game Master 这些符号在游戏中意味着什么。
 
 只有 Game Master 在检定中添加 `plot="true"` 时才会掷这颗骰子。它在检定自身的骰子之后掷出，不属于 `rolls`。记录写作 `plotFace="2" plotSymbol="complication" plotBonus="4" plotLabel="Plot die"`。加值计入 `modifier`，因此骰子和修正值相加仍等于总和。骰子卡会显示剧情骰的结果。
@@ -99,10 +99,10 @@
 "tierShift": { "max": 1, "text": "A double edge is +1, a double bane -1." }
 ```
 
-- `naturalTotal`：加上任何修正之前，骰子自身总和触发大成功或大失败的条件。`atLeast` 触发大成功，`atMost` 触发大失败，可以提供其中一个或两个。它适用于任意数量的骰子，而 `naturals` 要求单颗骰子。大成功或大失败会落入 `on` 对应该结果的档位，否则落入最好或最差档位。
+- `naturalTotal`：算作大成功或大失败的骰子自身总和（加上任何数值之前）。`atLeast` 是大成功，`atMost` 是大失败；可以只给一个，也可以两个都给。它适用于任意数量的骰子，而 `naturals` 需要单颗骰子。大成功或大失败落入以 `on` 指定给它的那一档，否则落入最好或最差的一档。
 - `tierShift`：允许 Game Master 用 `shift="+1"` 或 `shift="-1"` 移动一次检定的结果档，最多移动 `max` 档（1 到 3），且不能越过两端。它需要 `outcomes`。档位移动时，记录会写出 `shift="+1"`，骰子卡也会显示。`text` 是可选的一行说明，告诉 Game Master 何时使用。
 
-单个优势带来的 +2 之类固定加值是一个数字，由状态的修正值加上。`tierShift` 则用于移动整个档位的规则。
+像单个 edge 带来的 +2 这样的固定加值只是一个数字，由状态的调整值加上。`tierShift` 用于让结果整档移动的规则。
 
 `naturalTotal` 的每个界限都必须是骰子可能掷出的总和（2d10 为 2 到 20；规则集提供 `dice.faces` 时按它读取），且 `atMost` 必须低于 `atLeast`。
 
@@ -122,7 +122,7 @@
 
 ### `dice-pool`：掷骰并计数
 
-人物卡数字代表**骰池大小**，而不是额外加值。评级 3 加专业技能 2 就掷五颗骰子。原理仅此而已：无需新人物卡词汇或编辑器，评级代表一把骰子的系统同样使用 `abilities`、`skills` 和 `proficiencyTiers` 编写。
+人物卡数字代表**骰池大小**，而不是额外加值。评级 3 加专业技能 2 就掷五颗骰子。无需新增人物卡键或专用编辑器，评级代表一把骰子的系统同样使用 `abilities`、`skills` 和 `proficiencyTiers` 编写。
 
 ```json
 "resolution": {
@@ -155,14 +155,14 @@
 - `explode`：可选，达到或超过 `from` 时多掷一颗，新增骰也可继续爆骰。额外骰在原骰池之外最多 `pool.max` 颗，因此单次检定最多掷两倍 `pool.max`，较低的 `from` 也不会无限掷下去。
 - 两者都可以带 `min`：检定能把该规则下调到的最低点数，通过标签上的 `explode="N"` 或 `double="N"`，或角色使用的条目来调整。有 `min` 时可以省略 `from`，此时只有提出要求的检定才会触发该规则：只让某一项技能的十点再掷一次的专长写作 `"explode": { "min": 10 }`。`from` 不能低于 `min`。
 - `cancel`：可选，点数不高于 `upTo` 时减去一次成功，成功数不低于零。
-- `botch`：可选，**没有任何**骰子成功，且出现不高于 `upTo` 的点数时为大失败。唯一一次成功被抵消的骰池是普通失败，不是大失败。`"rule": "halfOrMore"` 换一种读法：首次掷出的骰子（不计爆骰）中至少一半点数不高于 `upTo` 时，若没有骰子成功就是大失败；否则结果照常成立，并标记 `complication="true"`，表示同时出了岔子。默认值是 `"noSuccesses"`。
+- `botch`:可选。可选，**没有任何**骰子成功，且出现不高于 `upTo` 的点数时为大失败。唯一一次成功被抵消的骰池是普通失败，不是大失败。`"rule": "halfOrMore"` 换一种读法：首次掷出的骰子（不计爆骰）中至少一半点数不高于 `upTo` 时，若没有骰子成功就是大失败；否则结果照常成立，并标记 `complication="true"`，表示同时出了岔子。默认值是 `"noSuccesses"`。
 - `exceptional`：可选，成功的检定净成功数达到此值或更多时为大成功。
 - `situationalDice`：可选，Game Master 为特技、伤势或昏暗照明等情境，用 `bonus=` 对单次检定增减骰子的范围。
-- `pairs`：可选（Capability API 1.824）。`{ "from": 10, "successes": 4 }` 让每对点数达到或超过 `from` 的骰子合计为 `successes` 次成功，原本这两颗各计一次；以这样一对骰子成功的检定算大成功。三个 10 是一对加一颗，共五次成功。`from` 必须不低于最高目标，`pairs` 不能与 `double` 或 `stances` 并用。
-- `hunger`：可选（Capability API 1.824）。`{ "label": "Hunger", "max": 5, "text": "..." }` 允许骰池中最多 `max` 颗为特殊骰子。Game Master 在检定中用 `hunger="N"` 请求它们，通常从人物卡的某条轨道读取数量。它们是 `rolls` 中最前面的骰子，属于骰池（绝不是额外骰子），任何重掷都不会动它们。大成功时，如果其中一颗处于大成功骰面（`pairs` 指定的骰面，或该骰子的最高点数），就标记 `messy="true"`；失败时，如果其中一颗为 1，就标记 `bestial="true"`。记录还会写出 `hunger="2" hungerLabel="Hunger"`，骰子卡显示全部信息。`max` 不能大于 `pool.max`。
-- `groups`：可选（Capability API 1.826）。最多三个分组，按来源区分骰池中的骰子：`{ "id": "base", "label": "Base", "from": "ability" }`、`{ "id": "skill", "label": "Skill", "from": "skill", "banes": false }` 和 `{ "id": "gear", "label": "Gear", "from": "gear" }`。骰子在 `rolls` 中按分组列出的顺序排列。`ability` 组包含能力自身的骰子，`gear` 组包含 Game Master 用 `gear="N"` 请求的骰子，其余归入 `skill` 组，因此减骰惩罚先从技能骰中扣除。除非 `banes` 为 false，否则分组会统计点数为 1 的骰子。记录写作 `groups="Base:2:1|Skill:2|Gear:1:0"`：先是各组骰子数量，再是在该组统计 1 时出现的 1 的数量，骰子卡也显示同样的信息。每种来源对应一个分组，必须有 `skill` 组，各组标签必须不同，`groups` 不能与 `explode` 并用。掷出 1 的代价由 Game Master 应用。
-- `push`：可选（Capability API 1.826）。`{ "text": "..." }` 允许对一次掷骰追加重掷一次。Game Master 再写一遍相同的检定，并加上 `push="true"`。Engine 从上一条回复的记录中获取该角色上一次进行这项检定的掷骰，绝不使用新标签上的数字，然后重掷所有既未成功、也不是计入统计的 1 的骰子（骰池没有分组时，所有 1 都不重掷）。此前的掷骰必须属于同一角色：没有写名字的记录属于玩家。追加重掷沿用之前掷骰的目标值，不消耗、不使用，也不额外添加任何东西。新记录用 `pushed="N"` 写明重掷了几颗骰子。已有 `pushed` 的记录不能再次追加重掷。如果找不到该角色此前可用的掷骰（例如第二次追加重掷、为整个队伍追加重掷、位于 `[branch:]` 块中，或此前的掷骰不可能由这项检定产生），就完全不掷骰：直接回写 `reason="not-pushable"`，到此结束。`push` 不能与 `stances`、`explode` 或 `hunger` 并用。
-- `reroll`：可选，系统免费给予的重掷，最多六项，每项有一个 `id`，Game Master 在检定中用 `reroll=` 点名。点数不高于 `upTo` 的骰子会再掷一次：`"once"` 表示新点数无论是多少都保留，`"until"` 则一直重掷到点数更高为止。`upTo` 取 1 到骰子面数减一，因为重掷所有点数永远不会停下；`until` 在单次检定重掷一百次后也会停止。检定不点名就不会重掷。一次检定只进行一次重掷：如果角色的消耗或使用的条目也买了一次，就采用覆盖点数更多的那一次，覆盖相同时 `until` 优先于 `once`。
+- `pairs`：可选（Capability API 1.824）。`{ "from": 10, "successes": 4 }` 让每一对点数达到或超过 `from` 的骰子合计算作 `successes` 次成功，而不是各算一次；检定成功且掷出一对时，就是大成功。三个 10 是一对再加一个：五次成功。`from` 必须达到或高于最高目标，且 `pairs` 不能与 `double` 或 `stances` 并用。
+- `hunger`：可选（Capability API 1.824）。`{ "label": "Hunger", "max": 5, "text": "..." }` 让骰池中最多 `max` 颗骰子成为特殊骰。Game Master 在检定中用 `hunger="N"` 要求使用它们，数量通常读自人物卡上的某条轨道。它们是 `rolls` 中最前面的几颗骰子，属于骰池本身（绝不是额外的骰子），它们永远不会被重掷。大成功时若其中一颗显示大成功面（`pairs` 的点数，或骰子的最高面），会标记 `messy="true"`；失败时若其中一颗显示 1，会标记 `bestial="true"`。记录还会写明 `hunger="2" hungerLabel="Hunger"`，骰子卡会显示所有这些内容。`max` 不能超过 `pool.max`。
+- `groups`：可选（Capability API 1.826）。最多可用三个组区分骰池中骰子的来源：`{ "id": "base", "label": "Base", "from": "ability" }`、`{ "id": "skill", "label": "Skill", "from": "skill", "banes": false }` 和 `{ "id": "gear", "label": "Gear", "from": "gear" }`。骰子在 `rolls` 中按各组的列出顺序排列。`ability` 组包含属性自身的骰子，`gear` 组包含 Game Master 用 `gear="N"` 要求的骰子，`skill` 组包含其余骰子。因此减值先扣技能骰。除非 `banes` 为假，否则各组会统计掷出的 1。记录中的 `groups="Base:2:1|Skill:2|Gear:1:0"` 会先列各组的骰子数量，再为统计 1 的组列出 1 的数量。骰子卡显示相同的信息。每种来源对应一个组，必须有 `skill` 组，各组标签不得相同，且 `groups` 不能与 `explode` 并用。掷出 1 的后果由 Game Master 执行。
+- `push`：可选（Capability API 1.826）。`{ "text": "..." }` 允许把一次投掷强推一次。Game Master 再写一遍相同的检定并加上 `push="true"`。Engine 从上条回复的记录中读取该角色这项检定的最后一次投掷，不读取新标签上的数字。所有既未成功、也未掷出计入统计的 1 的骰子都会重掷（骰池没有分组时，所有的 1 都保留）。前一次投掷必须属于同一角色；没有指名的记录属于玩家。强推沿用前一次投掷的目标值，不消耗、不使用也不添加任何东西。新记录用 `pushed="N"` 标明重掷了多少颗骰子。已经带有 `pushed` 的记录不能再次强推。如果找不到该角色符合条件的前一次投掷（第二次强推、为全队强推、在 `[branch:]` 块中强推，或前一次投掷不可能由这项检定产生），Engine 不会掷骰，直接写回 `reason="not-pushable"` 结束检定。`push` 不能与 `stances`、`explode` 或 `hunger` 并用。
+- `reroll`：可选，系统免费给予的重掷，最多六项，每项有一个 `id`，Game Master 在检定中用 `reroll=` 点名。点数不高于 `upTo` 的骰子会重掷。`"once"` 表示每颗再掷一次，新点数无论是多少都保留。`"until"` 则让每颗一直重掷到点数高于 `upTo` 为止。`upTo` 取 1 到骰子面数减一，因为重掷所有点数永远不会停下；`until` 在单次检定重掷一百次后也会停止。检定不点名就不会重掷。一次检定只进行一次重掷：如果角色的消耗或使用的条目也买了一次，就采用覆盖点数更多的那一次，覆盖相同时 `until` 优先于 `once`。
 - `difficultyLadder`：`successes` 是要求的成功次数。某一档也可指定 `target`，但仅当目标可调且在范围之内时有效。该档的检定就按这个目标计数：Game Master 用 `difficulty=` 点名该档时，或者写下恰好只有一档需要的 `dc=` 时。如果几档需要相同的成功次数，单靠 `dc=` 无法说明指的是哪一档，目标就保持默认；请点名该档。
 
 - `target.from`：可选。从每个角色的人物卡读取其目标，就像 Lasers & Feelings 中由角色一次性选定的 Number(任意值引用：属性、字段、派生值)。它被限制在 `min`..`max` 之内，`threshold=` 不会移动它，因为这个数字是角色自己的；但角色所用条目买来的阈值仍然有效。记录的 `threshold=` 会说明实际使用的值。
@@ -227,9 +227,11 @@ Blades in the Dark 和 Trophy Dark 掷一把 d6，只读取其中最高的一颗
 - `situationalDice`：可选，Game Master 可用 `bonus=` 增减的骰子（协助、硬撑）。
 - `spend` 只能购买骰子。
 - `difficultyLadder`：带 `dc` 的各档，即保留的骰子须达到的数字。检定上的 `dc=` 就是这个数字，范围为 1 到 `keep` 乘以骰子面数。
-- `outcomes` 以 `by: "total"` 从保留的骰子读取，`on: "critical-success"` 的结果档接住大成功。
+- `outcomes` 以 `by: "total"` 从保留的骰子读取，`on: "critical-success"` 的结果档适用于大成功。
 
 记录保留求和的形式（`resolution="sum"`、`modifier="0"`，保留的骰子作为总和），并加上 `highest="1"`，适用时还有 `zeroDice="true"` 和 `dark="N"`；暗骰是 `rolls` 中的最后几颗。只读明骰的结果还会记录 `darkOutcome="light"`，因此骰子卡只高亮保留的明骰，重新加载后也是如此。这类规则集没有自己的战斗，因此与它并列的 `combat` 会被拒绝。
+
+<a id="roll-against-roll-at-most-or-at-least-the-sheets-number"></a>
 
 ### `roll-against`：掷出不超过（或不低于）人物卡数值的结果
 
@@ -329,7 +331,7 @@ Genesys 先用一项特征值和一项技能等级组建骰池，再加入对立
 - **对抗骰池**同时结算两个角色，而一次检定只有一个掷骰者。
 - **带狂野骰的求和骰池**(如 OpenD6) 将骰子相加并特殊处理其中一颗。
 
-该类型过去遗漏的另外两项现在都已建模，下方“消费资源改变掷骰”说明其方式。系统自身的规则，如“花一点换一次成功”或“花一点把失败的骰子再掷一次”，是 `resolution.spend`。情境需要时系统免费给予的重掷，是上文的 `resolution.reroll`。属于角色实际选取内容的重掷，则是目录条目的 `mechanics.check`，用该条目自己的成本购买。
+也支持消费资源来改变掷骰：见[消费资源改变掷骰](#spending-to-change-a-roll)。系统自身的规则，如“花一点换一次成功”或“花一点把失败的骰子再掷一次”，是 `resolution.spend`。情境需要时系统免费给予的重掷，是上文的 `resolution.reroll`。属于角色实际选取内容的重掷，则是目录条目的 `mechanics.check`，用该条目自己的成本购买。
 
 ## 结果档：不只是成功或失败
 
@@ -348,7 +350,7 @@ Genesys 先用一项特征值和一项技能等级组建骰池，再加入对立
 }
 ```
 
-- `by`：结果档读取的依据。`"margin"`(默认) 是结果超出检定所需的量：求和总数减去难度，或骰池净成功数减去所需成功数。`"total"` 是结果本身：求和总数或净成功数，无论难度是多少。
+- `by`：结果档读取的依据。`"margin"`(默认) 是结果超出检定所需的量：求和总数减去难度，或骰池净成功数减去所需成功数。`"total"` 是结果本身：求和总数或净成功数，无论难度是多少。`"fraction"` 只适用于 `at-most` 的 `roll-against` 检定：每个档位的 `atLeast` 是目标值的一个比例（见 [roll-against](#roll-against-roll-at-most-or-at-least-the-sheets-number)）。
 - `tiers`：两到八个结果档，**最好的在前**。`atLeast` 是落入该档的最低数字；每档的值都低于前一档，最后一档没有这个值，因为它接住以下的一切。`success` 说明该档是否算成功，`critical` 将其标记为同类中的大成功或大失败（`success` 为真时是大成功，否则是大失败）。至少要有一档成功、一档失败。`text` 是可选的一行文字，最多 200 字符，告诉 Game Master 该档在牌桌上意味着什么（“You do it, but the Game Master adds a complication”）。
 - `on`：`"critical-success"` 或 `"critical-failure"` 让某一档成为大成功或大失败所落入的那一档，无论数字是多少，其他任何结果都不会落入这里。它没有 `atLeast`；大成功的档算成功，大失败的档不算；每种最多一档。Blades in the Dark 的“两个六”就是位于单个六那一档之上的大成功档；其余从数字读取的结果档，彼此之间遵循上面的规则。
 - `naturals: "shift"`：单颗骰子的最高面让结果提高一档，最低面让结果降低一档，但不会越过两端。它需要单颗骰子，并取代 `resolution.naturals`，因此请在它旁边把那两项都设为 `none`。
@@ -378,6 +380,8 @@ Genesys 先用一项特征值和一项技能等级组建骰池，再加入对立
 - `when`：可选。掷骰者人物卡上的一个值；只有它不为 0 时覆盖才适用，例如表示受青睐属性的 0 或 1 数字字段。没有它时，覆盖始终适用。
 - 第一个指定了该检定、且 `when` 成立的覆盖就是所用的覆盖。一项检定最多只能出现在一个不带 `when` 的覆盖中。
 
+<a id="spending-to-change-a-roll"></a>
+
 ## 消费资源改变掷骰
 
 有些系统允许玩家为即将进行的掷骰支付资源，例如一点意志换一次自动成功。`resolution.spend` 将其声明为系统常设规则，而非角色另行购得的特性：
@@ -387,13 +391,13 @@ Genesys 先用一项特征值和一项技能等级组建骰池，再加入对立
 ```
 
 - `pool` 是某个 `live.pools`。不能是初始为空的池，否则开始游玩时无资源可花。
-- `amount` 是一次购买的成本。购买所得为 `successes`、`dice` 和 `reroll`，至少要有其中一项。成功在骰子计数及抵消之后加入，因为它们并非掷出。骰子则在池自身范围内随骰池一起掷。`reroll` 写作 `{ "upTo": 6, "mode": "once" }`，读法与 `resolution.reroll` 相同；无论检定购买几次，它都只买一次：同一颗骰子重掷两遍，仍然只算一次重掷。
+- `amount` 是一次购买的成本。购买所得为 `successes`、`dice` 和 `reroll`，至少要有其中一项。成功在骰子计数及抵消之后加入，因为它们并非掷出。骰子则在池自身范围内随骰池一起掷。`reroll` 写作 `{ "upTo": 6, "mode": "once" }`，读法与 `resolution.reroll` 相同；无论检定购买几次，它都只买一次：即使购买两次，也不会让同一颗骰子重掷两次。
 - `perCheck` 是单次检定可购买的次数，因此最多购买 `amount * perCheck` 点的效果。这个上限防止满池买出绝不会失败的掷骰。它可以是 1 到 10 的数字；可以是人物卡上的值，写法与派生值读取的形式相同（`{ "abilityScore": "nerve" }`、`{ "derived": "focus" }`）；也可以是 `"pool"`，即检定有几颗骰子就能买几次，指的是计入伤势、奖励骰或调整值之前人物卡给出的数字。人物卡上的值按掷骰者读取，向下取整并限制在 0 到 100 之间；上限算出为 0 的角色什么也买不到，也不支付任何费用。
 - `dice-pool` 规则集可以购买成功、骰子或重掷。`dice-highest` 和 `symbol-pool` 只能购买骰子。其他类型不能声明 `spend`。
 - 最多四项，且两项不能指向同一资源池，否则检定无法说明指的是哪项。
 - 购买 `reroll` 的消耗、不是数字的 `perCheck`，以及超过两项，对打包规则集要求 Capability API 1.38。
 
-**它写在检定本身。** Game Master 写 `[skill_check: skill="Nerve" dc="2" spend="resolve:1"]`，而非独立 `[sheet:]` 命令，因为骰子在应用人物卡命令之前就已掷出，另写命令将无从改变。一次结算同时掷骰并支付改变骰子的费用。
+**消耗写在检定本身。** Game Master 写 `[skill_check: skill="Nerve" dc="2" spend="resolve:1"]`，而非独立 `[sheet:]` 命令，因为骰子在应用人物卡命令之前就已掷出，另写命令将无从改变。一次结算同时掷骰并支付改变骰子的费用。
 
 ## 改变掷骰的护符
 
@@ -418,4 +422,4 @@ Genesys 先用一项特征值和一项技能等级组建骰池，再加入对立
 
 **Game Master 在检定中点名：** `[skill_check: skill="Brawl" dc="3" use="Potence" spend="blood:3"]`。同样不能另写人物卡命令，因为骰子在任何记账处理之前就已掷出。
 
-**要么全部成功，要么完全不买。** 资源池不足时不购买也不扣除，仍进行原本的掷骰。不足以构成整数次购买的点数也买不到任何东西。请求超过 `perCheck` 时会限制到上限而非拒绝，且只支付上限对应金额。全部由 Engine 计算，Game Master 只写玩家声明要花的资源，不碰骰子。记录显示支付量、应用条目、未掷骰获得的成功数，以及重掷了多少骰子。角色未选取的护符，或 Engine 无法读取目录的护符，完全不生效，不会凭信任应用。
+**要么全部成功，要么完全不买。** 资源池不足时不购买也不扣除，仍进行原本的掷骰。不足以构成整数次购买的点数也买不到任何东西。请求超过 `perCheck` 时会限制到上限而非拒绝，且只支付上限对应金额。全部由 Engine 计算，Game Master 只写玩家声明要花的资源，不碰骰子。记录显示支付量、应用条目、未掷骰获得的成功数，以及重掷了多少骰子。角色未选取的护符，或 Engine 无法读取目录的护符，完全不生效，不会未经检查就应用。

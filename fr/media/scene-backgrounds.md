@@ -11,6 +11,8 @@ Pour les images que tu téléverses et choisis à la main, voir [Bibliothèque d
 
 Les arrière-plans peints fonctionnent dans les chats Roleplay et Game Mode, pas en mode Conversation. En mode Conversation, l'application indique "Scene background generation is available in Roleplay and Game modes."
 
+<a id="paint-a-background-now"></a>
+
 ## Peindre un arrière-plan maintenant
 
 1. Ouvre **Réglages du chat** avec le bouton à curseurs du chat, puis déplie **Galerie**.
@@ -34,6 +36,8 @@ Avec ce réglage activé, Illustrator peint un arrière-plan quand l'histoire ar
 
 Illustrator examine la scène selon son **Intervalle de génération d'images** (tous les 5 messages, sauf si tu le modifies). Pour qu'il vérifie chaque réponse, utilise les [vérifications par un modèle de décision](#check-every-reply-with-a-decision-model). En Game Mode, l'interrupteur **Illustrator de Game** couvre aussi les arrière-plans.
 
+<a id="reusing-pictures-you-already-have"></a>
+
 ### Réutiliser les images que tu as déjà
 
 Avant de peindre un nouveau lieu, Illustrator cherche une image que tu as déjà, dans cet ordre :
@@ -47,6 +51,8 @@ La casse, les accents et "'s" ne comptent pas, et le nom le plus précis l'empor
 Si aucun nom ne correspond et que tu as activé **Réutiliser un arrière-plan de la bibliothèque qui ressemble au lieu** sur la carte Illustrator, un [modèle de décision capable de lire les images](../connections/decision-models.md#features-that-look-at-pictures) examine jusqu'à 4 images de la bibliothèque qui partagent un mot avec le lieu et affiche celle qui correspond. Quand ton modèle **Embeddings** lit les images, comme le modèle intégré Nemotron-3.5-Embed-1B, les 2 images qui ressemblent le plus au lieu sont examinées en premier, même si elles ne partagent aucun mot avec lui (voir [Modèle d'embedding intégré](../connections/providers-reference.md#built-in-embedding-model)). Une nouvelle image n'est créée que si aucune ne convient. Ce réglage est désactivé par défaut et grisé sans un tel modèle.
 
 Pour qu'un lieu conserve son image, donne au fichier le nom du lieu (`kitchen.png` pour "Kitchen"), ou ajoute-lui un tag d'au moins deux mots, comme `smith house kitchen` (voir [Ajouter un tag à un arrière-plan](../appearance/chat-backgrounds.md#tag-a-background)). Les tags d'un seul mot comme `kitchen` ou `night` sont ignorés ici, car ils décrivent généralement l'apparence d'une image.
+
+<a id="weather-versions-of-backgrounds"></a>
 
 ## Versions météo des arrière-plans
 
@@ -105,6 +111,8 @@ Voici ce qui se passe :
 Lorsqu’une version horaire est affichée, la même ligne que pour les images météo apparaît, par exemple **Cette image par temps Nuit**, avec **Recréer l'image**.
 
 Dans la bibliothèque, les versions sont sous leur image simple : sa carte indique leur nombre et, à l’ouverture, les liste sous **Versions météo et horaires**.
+
+<a id="check-every-reply-with-a-decision-model"></a>
 
 ## Vérifier chaque réponse avec un modèle de décision
 

@@ -31,9 +31,9 @@
 
 其他开始游戏的方式：
 
-- 输入 `/games`，从已安装的游戏中选择。
+- 输入 `/games`（或 `/game` 或 `/play`），从已安装的游戏中选择。
 - 在普通消息中直接说出，例如 “let's play uno”、“start a game of chess” 或 “deal me into poker”。设置窗口会打开，你的消息仍会发送，因此角色可以回应你的邀请。只有当该游戏尚未在运行时，才会发生这种情况。
-- 角色可以自行提议或接受一局游戏。它的回复会立即以默认规则开始游戏，不会打开设置窗口。如果它正忙或拒绝，它会以角色的口吻说明。
+- 角色可以自行提议或接受一局游戏。角色的回复会立即以默认规则开始游戏，不会打开设置窗口。如果角色正忙或拒绝，会以角色的口吻说明。
 - 只有当该游戏的 **Commands** 开关开启时，角色才能这样做（参见[让角色自己发起游戏](#let-characters-start-games-on-their-own)）。
 
 ## UNO
@@ -96,6 +96,13 @@
 
 在 **Rock-Paper-Scissors** 中，选择对手，以及三局两胜、五局三胜或七局四胜。每一轮选择 **Rock**（石头）、**Paper**（布）或 **Scissors**（剪刀）。双方都选定之前，选择保持隐藏；然后结果和比分才会更新。
 
+## Blackjack、Wordle 和其他游戏包
+
+Blackjack 和 Wordle 也是 Conversation 模式的官方游戏包。安装方法相同。安装后，从 `/games` 启动；每个游戏也有自己的 **Commands** 开关（参见[让角色自己发起游戏](#let-characters-start-games-on-their-own)）。
+
+- **Blackjack**：和庄家玩二十一点。
+- **Wordle**：每天一个单词，和角色比赛猜词。
+
 ## 提前结束游戏
 
 每个棋盘都有一个 X 按钮。
@@ -107,6 +114,8 @@
 - **Tic-Tac-Toe** 和 **Rock-Paper-Scissors**：使用棋盘上的关闭或结束按钮来清除本局。
 
 提前结束游戏会删除其状态，并且不记录任何赢家。
+
+<a id="let-characters-start-games-on-their-own"></a>
 
 ## 让角色自己发起游戏
 

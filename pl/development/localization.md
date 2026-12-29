@@ -7,13 +7,9 @@ Marinara wysyła do AI), treści od użytkownika, wygenerowane wiadomości czatu
 Angielski jest podstawowym językiem katalogu i awaryjnym wyborem w czasie działania aplikacji. Kiedy brakuje
 tłumaczenia od społeczności, na ekranie pojawia się tekst angielski, a nie klucz tłumaczenia czy pusta kontrolka.
 
-Język interfejsu wybiera się w ustawieniach: **Settings > General > App Behavior > Language** (**Settings** to
-Ustawienia). Ten wybór zmienia kontrolki i teksty pomocy aplikacji Marinara Engine, a nie prompty modeli,
-przygotowane treści ani wiadomości czatu.
-
-Wybranie języka innego niż angielski pobiera jego pakiet, jeśli jest potrzebny. **Refresh language pack** (odśwież pakiet językowy) pobiera nowsze tłumaczenia. Pobrane pakiety są przechowywane w `DATA_DIR/ui-packs` i działają offline. Nieudane pobranie nie zmienia bieżącego języka ani zainstalowanego pakietu. Pakiety nigdy nie są pobierane automatycznie podczas uruchamiania ani aktualizacji.
-
-Przy pierwszej aktualizacji z wersji zawierającej tłumaczenia wcześniej wybrany język inny niż angielski wraca do angielskiego. Wybierz język ponownie, aby go pobrać. Treści użytkownika i pozostałe ustawienia nie zmieniają się.
+Język interfejsu wybiera się w ustawieniach: **Settings → General → App Behavior → Language** (**Settings** to
+Ustawienia). Nowa instalacja pyta o niego też raz, na osobnym ekranie przed oprowadzeniem. Ten wybór zmienia kontrolki i teksty pomocy aplikacji Marinara Engine, a nie prompty modeli,
+przygotowane treści ani wiadomości czatu. Wybranie języka innego niż angielski pobiera jego pakiet, jeśli jest potrzebny. **Refresh language pack** (odśwież pakiet językowy) pobiera nowsze tłumaczenia. Pobrane pakiety są przechowywane w `DATA_DIR/ui-packs` i działają offline. Nieudane pobranie nie zmienia bieżącego języka ani zainstalowanego pakietu. Pakiety nigdy nie są pobierane automatycznie podczas uruchamiania ani aktualizacji.
 
 ## Obsługiwane języki interfejsu
 
@@ -66,6 +62,7 @@ zwykła korekta tekstu unieważniłaby wtedy każde tłumaczenie.
 - Nazwy produktów, na przykład Marinara Engine, zostają bez zmian, dopóki projekt nie przyjmie oficjalnej wersji lokalnej.
 - Trzymaj się znaczenia i tonu pliku `en.json`; nie dodawaj zachowań ani obietnic, których nie ma w źródle angielskim.
 - Sprawdź, czy przetłumaczone etykiety mieszczą się na ekranie komputera i telefonu.
+- Klucze zaczynające się od `desktop.` to tekst menu w zasobniku, okien dialogowych i okien postępu aplikacji desktopowej. Gdy taki tekst wymienia przycisk albo pozycję menu, użyj słów, którymi je przetłumaczysz. Aplikacja pokazuje tekst angielski zamiast tłumaczenia, które zmienia `{{token}}`, zawiera `<` albo składa się tylko z „OK”, „Yes”, „No”, „Cancel”, „Retry” lub „Close”, choć tekst angielski jest inny.
 
 Pakiety społecznościowe mogą chwilowo pomijać klucze podczas przygotowywania tłumaczenia danego obszaru. Brakujące klucze korzystają z angielskiego. Walidator pakietów raportuje pokrycie i nieaktualne klucze, które silnik ignoruje. Puste tłumaczenia (poza istniejącymi, celowo pustymi przyrostkami), błędne metadane oraz zmienione znaczniki interpolacji lub tekstu sformatowanego nie przechodzą walidacji. Zmiany nazw i usunięcia kluczy trzeba odzwierciedlić w pakietach albo śledzić w zgłoszeniu `[ui-i18n]`.
 
@@ -85,12 +82,14 @@ Przy drobnej poprawce sformułowania wystarczy edytor internetowy serwisu GitHub
 3. Zmień tylko przetłumaczoną wartość. Zachowaj jej klucz, wrażliwe na interpunkcję znaczniki, takie jak `{{name}}`,
    oraz składnię JSON.
 4. Zapisz zmianę w osobnej, wąsko zakrojonej gałęzi w swoim forku.
-5. Odśwież manifest pakietów i sprawdź je poniższym poleceniem, a następnie otwórz pull request wobec gałęzi **`docs-i18n`**, nie `staging` ani `main`.
+5. Edytor internetowy nie pozwala uruchomić sprawdzania. Sklonuj swój fork, przełącz się na tę gałąź i zachowaj obok kopię repozytorium Engine z gałęzi `staging` jako źródło angielskie. Odśwież manifest pakietów i sprawdź je poleceniami z kroku 5 sekcji [Zgłoszenie nowego tłumaczenia](#submit-a-new-localization), wypchnij zmiany, a następnie otwórz pull request wobec gałęzi **`docs-i18n`**, nie `staging` ani `main`.
 6. W opisie PR podaj język, wyjaśnij poprawione znaczenie i napisz, czy tłumaczenie pochodzi od osoby biegle
    władającej tym językiem, czy powstało z pomocą maszyny.
 
 Nadaj tytuł w rodzaju `Improve French UI translation`. Kilka powiązanych poprawek do jednego języka może trafić do
 jednego PR. Niezwiązane zmiany w kodzie zostaw osobno.
+
+<a id="submit-a-new-localization"></a>
 
 ## Zgłoszenie nowego tłumaczenia
 
@@ -118,7 +117,7 @@ Następnie:
    node scripts/ui-i18n/validate-packs.mjs /path/to/Engine/packages/client/src/localization/locales/en.json
    ```
 
-6. Nowy język wymaga też małego PR do silnika, który dodaje jego kod do `UI_LANGUAGE_CODES` w `packages/shared/src/utils/ui-locales.ts`; aktualizacje istniejących pakietów nie wymagają zmian w silniku. Po publikacji wybierz język w **Settings > General** i obejrzyj go na komputerze oraz telefonie. Sprawdź długie etykiety, podpowiedzi, stany ładowania i błędów oraz kierunek pisma.
+6. Nowy język wymaga też małego PR do silnika, który dodaje jego kod do `UI_LANGUAGE_CODES` w `packages/shared/src/utils/ui-locales.ts`; aktualizacje istniejących pakietów nie wymagają zmian w silniku. Po publikacji wybierz język w **Settings → General** i obejrzyj go na komputerze oraz telefonie. Sprawdź długie etykiety, podpowiedzi, stany ładowania i błędów oraz kierunek pisma.
 7. Wypchnij gałąź do swojego forka i
    [otwórz pull request](https://github.com/Pasta-Devs/Marinara-Engine/compare), wybierając
    `Pasta-Devs/Marinara-Engine:docs-i18n` jako gałąź bazową.

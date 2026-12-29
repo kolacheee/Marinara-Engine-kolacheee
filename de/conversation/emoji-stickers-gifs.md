@@ -90,21 +90,25 @@ Jedes Bild in einer Charakter-Galerie oder Persona-Galerie kann ein eigenes Emoj
 
 Die Tag-Schaltfläche zeigt nun den Namen. Es gelten dieselben Größenlimits, und ein zu großes Bild zeigt einen roten Fehler. Um es später zu ändern, klicke erneut auf die Tag-Schaltfläche, für **Rename**, eine Umschaltoption wie **Switch to sticker** oder eine Entfernen-Option wie **Remove emoji**. Das Bild bleibt außerdem ein normales Galeriebild.
 
+Ein Galerie-Emoji oder -Sticker ist von den globalen Sammlungen im Nachrichteneditor getrennt. Hat es denselben Namen wie ein globales Bild, hat in diesem Chat die Galerieversion Vorrang. Namen werden nicht auf Eindeutigkeit geprüft. Wähle deshalb für jedes Bild einen eigenen Namen. Beim Wechsel von einem Sticker zu einem Emoji wird das Größenlimit für Emojis geprüft. Ein Sticker, der größer als 256 mal 256 Pixel ist, bleibt daher ein Sticker.
+
 ## Auswahl-Einstellungen
 
 Marinara teilt dem antwortenden Charakter mit, welche eigenen Emojis und Sticker er verwenden darf. Um zu ändern, wie es sie auswählt, klicke oben im Tab **Custom emojis** oder **Stickers** auf das Zahnrad **Selection preferences**. Beide öffnen dieselbe Einstellung, die pro Chat gespeichert wird.
 
-- **Semantic** (Standard): bietet die an, die am besten zum aktuellen Gespräch passen. Es nutzt ein kleines Modell auf deinem eigenen Rechner. Ist es nicht verfügbar, wählt es zufällig aus. Antwortet ein einzelner Charakter, werden seine eigenen Emojis und Sticker gemeinsam mit den geteilten bewertet; bei einem knappen Ergebnis haben seine eigenen Vorrang. Wenn dein Modell für **Embeddings** Bilder lesen kann, etwa das integrierte Nemotron-3.5-Embed-1B, betrachtet es auch jedes Bild zusammen mit seinem Namen und seiner Beschreibung. So wird ein Emoji namens `img_12` angeboten, wenn es das Gesprächsthema zeigt. Es liest jedes Bild einmal im Hintergrund, auf einem Prozessor in etwa 10 bis 15 Sekunden pro Bild. Bis ein Bild gelesen ist, wird es anhand seines Namens und seiner Beschreibung bewertet.
+- **Semantic** (Standard): bietet die an, die am besten zum aktuellen Gespräch passen. Es nutzt ein kleines Modell auf deinem eigenen Rechner. Ist es nicht verfügbar, wählt es zufällig aus. Wenn ein einzelner Charakter antwortet, werden seine eigenen Emojis und Sticker zusammen mit den gemeinsam verfügbaren bewertet. Bei annähernd gleicher Eignung haben seine eigenen Vorrang. Wenn dein Modell für **Embeddings** Bilder lesen kann, etwa das integrierte Nemotron-3.5-Embed-1B, betrachtet es auch jedes Bild zusammen mit seinem Namen und seiner Beschreibung. So wird ein Emoji namens `img_12` angeboten, wenn es das Gesprächsthema zeigt. Es liest jedes Bild einmal im Hintergrund, auf einem Prozessor in etwa 10 bis 15 Sekunden pro Bild. Bis ein Bild gelesen ist, wird es anhand seines Namens und seiner Beschreibung bewertet.
 - **Random**: bietet bei jeder Antwort eine zufällige Auswahl an.
-- **Tool-call**: Ein Modell wählt bei jeder Antwort die passenden aus. Wähle ein Modell unter **Select a model...**. Ist keines gesetzt oder schlägt es fehl, nutzt es Semantic. Es wird übersprungen, wenn in einem Gruppenzug mehrere Charaktere antworten.
+- **Tool-call**: Ein Modell wählt bei jeder Antwort die passenden aus. Wähle ein Modell unter **Select a model...**. Ist kein Modell festgelegt oder schlägt der Modellaufruf fehl, nutzt Marinara **Semantic**. **Tool-call** wird außerdem übersprungen, wenn in einem Gruppenzug mehrere Charaktere antworten.
 
 **Max offered (each)** legt fest, wie viele Emoji-Namen und wie viele Sticker-Namen pro Zug angeboten werden. Standard ist 20, von 1 bis 100.
 
 Schreibt ein Charakter den Namen eines Stickers wie ein Emoji, etwa `:hug:` statt `sticker:hug:`, zeigt die Antwort den Sticker. Das passiert nur, wenn kein eigenes Emoji diesen Namen hat.
 
+<a id="describe-emojis-and-stickers"></a>
+
 ### Emojis und Sticker beschreiben
 
-Eine Beschreibung sagt, was ein Emoji oder Sticker zeigt und welches Gefühl er vermittelt, etwa „Katze schaut über ein Kissen; schüchtern, verlegen“. Das hilft, wenn der Name nicht verrät, was das Bild bedeutet.
+Eine Beschreibung sagt, was ein Emoji oder Sticker zeigt und welches Gefühl es vermittelt, zum Beispiel „Katze schaut hinter einem Kissen hervor; schüchtern, verlegen“. Das hilft, wenn der Name nicht verrät, was das Bild bedeutet.
 
 - Um eine zu schreiben, klick im Tab **Eigene Emojis** oder **Sticker** auf **Bearbeiten** und dann auf die kleine Beschreibungsschaltfläche in der Ecke einer Kachel. Bei einem markierten Galeriebild klickst du auf seine Tag-Schaltfläche und wählst **Beschreibung hinzufügen**.
 - Soll die KI die Beschreibungen schreiben, klick auf **Bearbeiten** und dann auf **Mit KI beschreiben**. Das Modell für **Bilder lesen** betrachtet jedes Bild und schreibt eine kurze Beschreibung. Haben manche bereits eine, wähl **Nur die … ohne Beschreibung beschreiben** (nur die ohne Beschreibung) oder **Alle … erneut beschreiben**.
@@ -113,10 +117,10 @@ Bevor du anfängst: KI-Beschreibungen brauchen ein Modell, das Bilder lesen kann
 
 Zwei Einstellungen unter **Auswahleinstellungen** nutzen die Beschreibungen:
 
-- **Beschreibungen verwenden** (standardmäßig an): Berücksichtigt in **Semantisch** und **Tool-Aufruf** bei der Auswahl der angebotenen Bilder neben dem Namen auch die Beschreibung. Dem Prompt wird nichts hinzugefügt.
+- **Beschreibungen verwenden** (standardmäßig an): berücksichtigt bei **Semantic** und **Tool-call** neben dem Namen auch die Beschreibung, um auszuwählen, welche Emojis und Sticker angeboten werden. Dem Prompt wird nichts hinzugefügt.
 - **Beschreibungen dem Modell zeigen** (standardmäßig aus): Listet neben dem Namen jedes angebotenen Bilds auch dessen Beschreibung auf, damit das Modell seine Bedeutung kennt. Bei den standardmäßig 20 angebotenen Bildern kommen ungefähr 1.000 bis 1.800 Eingabe-Tokens pro Antwort hinzu.
 
-Beschreibungen, die nur zur Auswahl der angebotenen Bilder dienen, erklären dem Modell nicht, was ein Name bedeutet. Sagt ein Name das Gegenteil des vermittelten Gefühls, etwa ein sarkastisches `:fine:`, schalte **Beschreibungen dem Modell zeigen** oder **Dem Modell zeigen** ein.
+Wenn Beschreibungen nur zur Auswahl der angebotenen Emojis und Sticker dienen, erfährt das Modell dadurch nicht, was ein Name bedeutet. Wenn ein Name das Gegenteil des vermittelten Gefühls ausdrückt, etwa ein sarkastisches `:fine:`, schalte **Beschreibungen dem Modell zeigen** oder **Dem Modell zeigen** ein.
 
 ### Dem Modell zeigen
 
@@ -126,7 +130,7 @@ Normalerweise sieht das Modell nur die Namen deiner eigenen Emojis und Sticker. 
 - **Letzte Nachricht**: zeigt die eigenen Emojis und Sticker aus der neuesten Nachricht.
 - **Zuletzt**: zeigt die aus den letzten Nachrichten. **Zu prüfende Nachrichten** legt die Anzahl fest, von 2 bis 20. Standard ist 6.
 
-**Angebotene auf der Übersicht** fügt den Bildern diese Anzahl angebotener Emojis und diese Anzahl angebotener Sticker hinzu, von 0 bis 30. Standard ist 6. Eine Übersicht fasst bis zu 30 Emojis und 12 Sticker. Die aus dem Chat kommen zuerst, die angebotenen füllen den übrigen Platz.
+**Angebotene Emojis und Sticker auf der Übersicht** fügt den Bildern jeweils die eingestellte Anzahl angebotener Emojis und Sticker hinzu, von 0 bis 30. Standard ist 6. Ein Übersichtsbild fasst bis zu 30 Emojis und 12 Sticker. Zuerst werden die im Chat verwendeten hinzugefügt; die angebotenen füllen den verbleibenden Platz.
 
 Das Modell bekommt bei jeder Antwort ein Bild mit nummerierten Emojis und eines mit nummerierten Stickern sowie die genauen Namen als Text. Das kostet pro Antwort zusätzliche Eingabe-Tokens (Tokens sind die kleinen Text- und Bildstücke, die ein Dienst abrechnet), bei den Standardwerten ungefähr 1.000. Es hat keine Wirkung, wenn das Chat-Modell keine Bilder lesen kann oder **Bildbeschreibungen** eingeschaltet ist. Lehnt das Modell Bilder ab, sendet Marinara nur die Namen.
 

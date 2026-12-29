@@ -1,18 +1,24 @@
 # Руководство по установке на Android (Termux)
 
-Запустите Marinara Engine на телефоне или планшете с Android. Marinara работает внутри Termux. Termux – это бесплатное приложение, которое дает телефону небольшую систему Linux. Настроить все можно через приложение Marinara для Android (это проще всего) или вручную в Termux.
+> **Примечание:** для новой установки используйте [приложение для Android](android-app.md). Оно само запускает Marinara на телефоне, без Termux. Как перенести в него чаты и персонажей, описано в разделе [Перенос данных из Termux](android-app.md#move-your-data-over-from-termux). Один из следующих выпусков уберет этот способ; см. [Перенос существующей установки в приложение](../UPGRADING.md#move-an-existing-install-into-an-app).
+
+Запустите Marinara Engine на телефоне или планшете с Android внутри Termux. Termux – это бесплатное приложение, которое дает телефону небольшую систему Linux. Настроить все можно через APK для Termux – приложение, которое выполняет большинство шагов, – или вручную в Termux.
+
+Ниже "приложение" и "APK" означают APK для Termux, `marinara-engine-android.apk`. Приложение для Android – это другой файл, `marinara-engine-android-app.apk`.
 
 ## О Termux и F-Droid
 
-Marinara – это сервер Linux, а не обычное приложение для Android, поэтому для работы ей нужен Termux. F-Droid – это бесплатный магазин приложений с открытым исходным кодом. При настройке приложение для Android скачивает стабильную сборку Termux из F-Droid. У Termux есть и экспериментальная сборка в Google Play. Если она уже установлена, Marinara ее принимает, но это руководство рекомендует F-Droid.
+При такой установке Marinara – это сервер Linux, поэтому для работы ей нужен Termux. F-Droid – это бесплатный магазин приложений с открытым исходным кодом. APK для Termux скачивает стабильную сборку Termux из F-Droid. У Termux есть и экспериментальная сборка в Google Play. Если она уже установлена, Marinara ее принимает, но это руководство рекомендует F-Droid.
 
 Установите Termux со страницы [Termux в F-Droid](https://f-droid.org/en/packages/com.termux/). Не смешивайте Termux и его приложения-плагины из разных источников: их подписи должны совпадать. См. [официальные инструкции по установке Termux](https://github.com/termux/termux-app#installation).
 
-## Установка через приложение для Android
+<a id="install-with-the-android-app"></a>
 
-Приложение Marinara Engine для Android настраивает Termux, а затем открывает Marinara, когда локальный сервер запущен. По ходу дела Android попросит подтвердить несколько системных запросов.
+## Установка через APK для Termux
 
-1. Нажмите [Скачать последнюю версию APK для Android](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk). APK – это установочный файл приложения для Android.
+APK для Termux настраивает Termux, а затем открывает Marinara, когда локальный сервер запущен. По ходу дела Android попросит подтвердить несколько системных запросов.
+
+1. Нажмите [Скачать последнюю версию APK для Termux](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk). APK – это установочный файл приложения для Android.
 2. Установите APK и откройте приложение.
 3. Нажмите кнопку **Install / Start Marinara**.
 4. Если Termux не установлен, подтвердите запросы установки от Android, в том числе разрешите этому приложению устанавливать приложения. Так оно сможет установить Termux из F-Droid.
@@ -87,7 +93,7 @@ git checkout -B ui/kolacheee origin/ui/kolacheee
 
 ## Открытие Marinara с другого устройства
 
-Скрипт запуска позволяет другим устройствам в вашей сети Wi-Fi подключаться к Marinara, но блокирует их, пока вы не зададите вход. См. [Частые вопросы](../FAQ.md#how-do-i-access-marinara-engine-from-my-phone-or-another-device) и [Удаленный доступ](../REMOTE_ACCESS.md).
+Скрипт запуска позволяет другим устройствам в вашей сети Wi-Fi подключаться к Marinara, но блокирует их, пока вы не зададите вход. Адрес для других устройств он выводит после `LAN access:`. Инструкции приведены в разделе [Доступ с телефона или планшета](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet).
 
 Если другое устройство не может войти после обновления, см. [Нет доступа после обновления](../REMOTE_ACCESS.md#locked-out-after-updating). В Termux эта команда удаляет вход в приложение и завершает сеансы во всех браузерах:
 
@@ -98,6 +104,7 @@ cd "$HOME/Marinara-Engine" && node scripts/reset-login.mjs
 ## Смежные руководства
 
 - [Установка Marinara Engine](../INSTALLATION.md)
+- [Руководство по установке приложения для Android](android-app.md)
 - [Руководство по приложению PWA для iOS / iPadOS](ios-pwa.md)
 - [Обновление приложения Marinara Engine](../UPGRADING.md)
 - [Частые вопросы](../FAQ.md)

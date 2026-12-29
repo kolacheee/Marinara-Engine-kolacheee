@@ -12,9 +12,9 @@ Dans la disposition classique, l'accueil comporte aussi un marque-page **Achieve
 
 La fenêtre **Achievements** s'ouvre. En haut figure un résumé, par exemple **12 succès débloqués sur 52 dans ce profil.** Un profil, c'est l'ensemble de tes données Marinara enregistrées. En dessous s'affiche une grille de cartes.
 
-- Une carte verrouillée affiche **?????** et une icône de cadenas. Impossible de la lire avant de l'avoir débloquée.
+- Une carte verrouillée affiche **?????** et une icône de cadenas. Tu ne peux pas lire la carte avant d'avoir débloqué son succès.
 - Une carte débloquée porte l'étiquette **unlocked**.
-- Une carte avec un objectif affiche aussi une ligne **Progress** (progression) et une barre.
+- Une carte de succès avec un objectif chiffré affiche aussi une ligne **Progression** et une barre.
 
 Le widget **Achievements** affiche un compteur du type **12 débloqués sur 52**, ton succès **Last obtained** (dernier obtenu) et ton succès **Closest next** (prochain le plus proche). Pendant le chargement, il indique **Checking the collection...**. Clique dessus pour ouvrir la fenêtre. Voir [Les widgets de l'accueil](welcome.md#home-widgets).
 
@@ -28,7 +28,7 @@ Marinara compte 52 succès intégrés : 24 dans le tableau ci-dessous, répartis
 
 | Succès | Catégorie | Comment le débloquer |
 | --- | --- | --- |
-| **Élève studieux** | Étape importante | Terminer le tutoriel de première ouverture avec **Commencer** (ou le **X** de sa dernière carte, ou **Apprends-moi les bases de l'IA**). **Passer** ne compte pas. Voir [Le tutoriel de première ouverture](tutorial.md#skip-the-tutorial). |
+| **Élève studieux** | Étape importante | Termine le tutoriel de première ouverture avec **Commencer** (ou avec le **X**, **Apprends-moi les bases de l'IA** ou **Introduction au roleplay avec l'IA** de sa dernière carte). **Passer** ne compte pas. Voir [Le tutoriel de première ouverture](tutorial.md#skip-the-tutorial). |
 | **Hello World** | Milestone | Envoyer ton premier message à Professor Mari. |
 | **Please Handle With Care** | Milestone | Faire glisser l'image de Professor Mari sur l'écran. |
 | **One Of Us** | Community | Cliquer sur le marque-page **Discord**, ou sur le lien **Discord** du widget **Community** (communauté). |
@@ -45,6 +45,8 @@ Marinara compte 52 succès intégrés : 24 dans le tableau ci-dessous, répartis
 - **Collection** compte tout ce que ta bibliothèque contient de ce type, y compris les éléments importés et téléchargés. Pour **Hoarder**, le personnage Professor Mari intégré ne compte jamais.
 - Pour les succès de la communauté, il suffit d'ouvrir le lien. Tu n'as pas besoin de t'inscrire sur l'autre site.
 
+<a id="explorer-achievements"></a>
+
 ## Les succès Explorateur
 
 Terminer toutes les tâches d'un parcours **À essayer** débloque le succès de ce parcours, dans la catégorie **Explorateur**. Il y en a un par parcours : **Tout chaud sorti du four** pour Les bases, puis **Toute une troupe**, **L'œil du photographe**, **Toujours en ligne**, **L'envers du décor**, **Gardien des légendes**, **Le scénario me protège**, **À toi de jouer**, **À l'oreille des prompts**, **Architecte d'intérieur** et **La totale**. Dans la nouvelle disposition, il y a aussi **Collectionneur d'onglets** et **Sur son trente-et-un**. **Chaque chose à sa place** et **Chasseur d'orages** appartenaient à des parcours intégrés à Ton espace de travail et Thèmes : si tu les as obtenus, ils restent, mais on ne peut plus les obtenir. Les tâches passées ne comptent pas : coche plutôt une tâche si tu l'as faite. Voir [Premiers pas](welcome.md#things-to-try).
@@ -55,7 +57,9 @@ La visite **Les bases de l'IA** et chaque groupe de **Pour aller plus loin** ont
 
 Les agents installés peuvent ajouter leurs propres succès. Ils apparaissent dans la même fenêtre, après les succès intégrés, sous un titre tel que **From Noodle** (de Noodle). Ils suivent les mêmes règles, et un agent peut afficher ses propres illustrations de badges.
 
-Si tu supprimes un agent, sa section disparaît et tes déblocages sont conservés. Si tu le réinstalles, ils réapparaissent comme débloqués. Le compteur en haut inclut les agents que tu as installés.
+Si tu supprimes un agent, sa section disparaît et tes déblocages sont conservés. Si tu réinstalles l'agent, ses succès s'affichent de nouveau comme débloqués. Le compteur en haut inclut les agents que tu as installés.
+
+<a id="turn-achievements-on-or-off"></a>
 
 ## Activer ou désactiver les succès
 
@@ -70,9 +74,9 @@ Si tu supprimes un agent, sa section disparaît et tes déblocages sont conserv�
 Marinara vérifie tes compteurs quand une action suivie se produit, par exemple créer un chat ou cliquer sur un marque-page, et quand tu ouvres la fenêtre.
 
 - Quand une action débloque un badge et que le réglage est activé, une notification intitulée **Achievement unlocked** nomme le badge, par exemple **Hoarder II**.
-- Ouvrir la fenêtre peut débloquer des badges que tu avais déjà mérités autrement. Ces déblocages sont silencieux : la carte s'affiche comme débloquée, sans notification.
+- Ouvrir la fenêtre peut débloquer des badges que tu avais déjà mérités autrement. Aucune notification ne s'affiche pour ces badges ; la carte apparaît comme débloquée.
 - Un badge débloqué le reste, même si tu supprimes ensuite des chats, des personnages, des lorebooks ou des personas.
-- Sur une carte débloquée, la barre **Progress** affiche ton compteur actuel : une carte peut donc indiquer **2 / 5** alors que le badge est acquis. C'est normal.
+- Sur une carte débloquée, la barre **Progression** affiche ton compteur actuel : une carte peut donc indiquer **2 / 5** alors que le badge est acquis. C'est normal.
 
 Aucun bouton ne permet de réinitialiser les succès.
 

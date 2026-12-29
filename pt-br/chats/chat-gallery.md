@@ -20,6 +20,8 @@ No topo da seção, os botões de ação só aparecem quando o recurso correspon
 
 Abaixo dos botões fica a área **Enviar imagens**. Arraste imagens para ela para adicionar as suas próprias imagens à Galeria deste chat.
 
+<a id="per-image-actions"></a>
+
 ### Ações por imagem
 
 Passe o ponteiro sobre uma imagem na aba **Imagens**, ou toque nela no celular, para ver as ações disponíveis:
@@ -32,6 +34,8 @@ Passe o ponteiro sobre uma imagem na aba **Imagens**, ou toque nela no celular, 
 - O botão de etiqueta no canto superior esquerdo da imagem: **Use as background** (usar como plano de fundo) marca a imagem como plano de fundo e pergunta quais lugares ela mostra, como `John's bedroom`.
 - **Add to a character's or persona's gallery** (adicionar à galeria de um personagem ou de uma persona; o botão de pessoa): guarda a imagem na galeria do próprio personagem ou da própria persona, para que ela continue disponível mesmo depois deste chat. A marcação de plano de fundo e os lugares vão junto, e a imagem passa a acompanhar esse personagem em todos os chats. Veja [Planos de fundo que acompanham um personagem](../roleplay/backgrounds.md#backgrounds-that-follow-a-character).
 - **Excluir a imagem da galeria**: remove a imagem depois da sua confirmação.
+
+<a id="regenerating-an-image"></a>
 
 ### Regenerar uma imagem
 

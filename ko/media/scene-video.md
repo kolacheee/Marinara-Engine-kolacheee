@@ -6,7 +6,7 @@
 
 Game Mode와 **Animate illustration**(삽화 애니메이션 만들기)은 항상 그림에서 시작하므로 먼저 그림을 생성하거나 업로드하세요. Roleplay에서 `/video`와 Gallery의 **Video**(비디오) 버튼은 Illustrator의 **First frame**(첫 프레임) 설정을 따릅니다. First frame을 고르지 않으면 그림이 필요 없습니다.
 
-장면 동영상은 일반 이미지 생성이 아니라 **Video Generation**(동영상 생성)이라는 별도 종류의 연결을 씁니다. 완성된 클립은 채팅과 함께 저장되고 Gallery에 표시되며, 거기서 고정하거나 다운로드하거나 볼 수 있습니다.
+장면 동영상은 일반 이미지 생성이 아니라 **Video generation**(동영상 생성)이라는 별도 종류의 연결을 씁니다. 완성된 클립은 채팅과 함께 저장되고 Gallery에 표시되며, 거기서 고정하거나 다운로드하거나 볼 수 있습니다.
 
 ## 동영상 서비스 설정하기
 
@@ -31,13 +31,13 @@ Game Mode와 **Animate illustration**(삽화 애니메이션 만들기)은 항�
 
 **Google AI Studio**는 두 가지 계열을 다룹니다. **Gemini Omni**는 `gemini-omni-flash-preview`를 씁니다. **Google Veo**는 `veo-3.1-generate-preview`를 씁니다. 어느 쪽이 실행되는지는 고른 모델에 따라 정해집니다.
 
-**ComfyUI**는 `http://127.0.0.1:8188`을 쓰고, API 형식의 동영상 워크플로를 **ComfyUI workflow (required)**(ComfyUI 워크플로, 필수)에 붙여넣으세요. 워크플로는 필수입니다. 플레이스홀더와 출력 노드는 [ComfyUI 워크플로 설정](comfyui.md#comfyui-video-workflows)을 참고하세요.
+**ComfyUI**는 `http://127.0.0.1:8188`을 쓰고, API 형식의 동영상 워크플로를 **ComfyUI workflow (required)**(ComfyUI 워크플로, 필수)에 붙여넣으세요. 플레이스홀더와 출력 노드는 [ComfyUI 워크플로 설정](comfyui.md#comfyui-video-workflows)을 참고하세요.
 
-**SwarmUI**를 고르면 Marinara가 `http://127.0.0.1:7801`을 채웁니다. API 형식의 동영상 워크플로를 **ComfyUI workflow (required)**에 붙여넣으세요. 워크플로는 필수입니다. SwarmUI는 `%reference_image_name%` 플레이스홀더를 쓸 수 없으므로 `%reference_image%`를 쓰세요. 서버에 계정이 필요하다면 **API key**(API 키)에 Swarm Auth Token을 붙여넣으세요.
+**SwarmUI**를 고르면 Marinara가 `http://127.0.0.1:7801`을 채웁니다. API 형식의 동영상 워크플로를 **ComfyUI workflow (required)** 에 붙여넣으세요. SwarmUI는 `%reference_image_name%` 플레이스홀더를 쓸 수 없으므로 `%reference_image%`를 쓰세요. 서버에 계정이 필요하다면 **API key**(API 키)에 Swarm Auth Token을 붙여넣으세요.
 
 ### 기본 동영상 모델로 지정하기
 
-채팅에 자체 동영상 모델이 없을 때 쓸 모델을 지정하려면 **Jobs**(작업) 페이지(**Connections** 페이지의 **Main model**(메인 모델) 아래 **Jobs ›**(작업 ›))에서 **Video** 작업을 설정하세요. 채팅 설정에는 **Default video provider**(기본 동영상 연결)로 표시됩니다. 채팅 모델도 기본값도 없으면 동영상 작업 시 모델을 고르라는 경고가 나옵니다.
+채팅에 자체 동영상 모델이 없을 때 쓸 모델을 정하려면 **Jobs**(작업) 탭에서 **Video**(동영상) 작업을 지정하세요(**Connections**(연결) 페이지의 **Main model**(메인 모델) 아래에 있는 **Jobs ›**(작업 ›)). 채팅 설정에는 **Default video provider**(기본 동영상 연결)로 표시됩니다. 채팅 모델도 기본값도 없으면 동영상 작업 시 모델을 고르라는 경고가 나옵니다.
 
 ### 동영상 프롬프트 지시문
 
@@ -59,6 +59,8 @@ Game Mode와 **Animate illustration**(삽화 애니메이션 만들기)은 항�
 
 Gemini Omni에는 해상도 항목이 없고, 길이는 프롬프트 글에 들어갑니다. Google Veo는 참조 이미지를 움직이게 만들 때 항상 8초로 고정합니다. 첫 프레임과 마지막 프레임을 자연스럽게 잇는 데 8초가 필요하기 때문입니다.
 
+<a id="seedance-reference-frames"></a>
+
 ### Seedance 참조 프레임
 
 Seedance는 참조 이미지를 공개 웹 링크로 가져와야 합니다. 로컬 Marinara 서버에는 공개 링크가 없으므로, 순수 로컬 환경에서는 한 단계가 더 필요합니다.
@@ -71,7 +73,7 @@ Marinara 서버에 이미 공개 주소가 있다면 대신 환경 변수를 설
 
 ## Gallery에서 동영상 만들기
 
-Roleplay와 Game Mode 채팅은 Gallery에서 장면 동영상을 만들 수 있습니다. **Chat settings**를 열고 **Gallery**를 펼치세요. Gallery에는 **Images**(이미지) 탭과 **Videos**(동영상) 탭이 있고, 각각 개수가 표시됩니다.
+Roleplay와 Game Mode 채팅은 Gallery에서 장면 동영상을 만들 수 있습니다. **Chat settings**를 열고 **Gallery**를 펼치세요. Gallery에는 **Images**(이미지) 탭과 **Videos**(동영상) 탭이 있고, 각각 개수가 표시됩니다. 이는 채팅의 Gallery이며, 캐릭터 카드의 Gallery와는 다릅니다([캐릭터와 페르소나 갤러리](../characters/galleries.md) 참고).
 
 ### Roleplay에서
 
@@ -85,7 +87,7 @@ Gallery 위쪽 동작 줄의 **Video**는 `/video`와 마찬가지로 가장 최
 
 완성된 클립은 그림이 더 이전 답변에서 나왔더라도 가장 최근 답변 아래에서 바로 재생됩니다. 클립이 저절로 떠 있는 창으로 열리지는 않습니다. 떠 있는 창으로 띄우려면 **Videos**에서 **Pin video to chat**(비디오를 채팅에 고정)을 쓰세요. 메시지에서 클립을 없애려면 클립의 **X** 버튼을 누르세요. 클립은 Gallery에 남습니다.
 
-### Game Mode에서
+### Game Mode에서 사용하기
 
 1. **Images**에 그림이 하나 이상 있는지 확인하세요. **Illustrate**(이미지 생성)를 쓰거나 그림을 업로드하세요.
 2. Gallery 위쪽 동작 줄에서 **Video**를 클릭하세요.
@@ -101,7 +103,7 @@ Gallery 위쪽 동작 줄의 **Video**는 `/video`와 마찬가지로 가장 최
 2. 그림 위에 마우스를 올리세요.
 3. **Animate illustration** 버튼(필름 아이콘)을 클릭하세요.
 
-프롬프트 검토를 켜 두면 그 그림에 쓰일 완성된 프롬프트, 길이, 화면 비율, 해상도가 창에 그대로 표시됩니다. 여기서 수정한 내용은 그 클립에만 적용됩니다. Roleplay에서 동작을 계획하는 AI는 Illustrator와 같은 수의 최근 메시지를 읽되, 그 그림이 속한 답변까지만 읽습니다. 이 AI의 재사용 지시문은 **Settings → Media → Prompt overrides** 아래의 **Roleplay Gallery Animation Director**(롤플레이 갤러리 애니메이션 디렉터)입니다.
+프롬프트 검토를 켜 두면 그 그림에 쓰일 완성된 프롬프트, 길이, 화면 비율, 해상도가 창에 그대로 표시됩니다. 여기서 수정한 내용은 그 클립에만 적용됩니다. Roleplay에서 동작을 계획하는 AI는 Illustrator와 같은 수의 최근 메시지를 읽되, 그 그림이 속한 답변까지만 읽습니다. 이 AI의 재사용 지시문은 **Settings → Media → Prompt overrides** 아래의 **Roleplay gallery animation director**(롤플레이 갤러리 애니메이션 디렉터)입니다.
 
 **Videos**의 각 클립은 그 자리에서 재생되며 길이와 모델 이름이 함께 표시됩니다. **Pin video to chat**이나 **Download scene video**(장면 비디오 다운로드)를 쓰세요. 클립이 없으면 탭에 **No videos yet**(아직 비디오가 없습니다)이라고 표시됩니다.
 
@@ -161,7 +163,7 @@ Game Mode에는 장면 동영상을 만드는 곳이 하나 더 있습니다. �
 - **Roleplay**에는 **Scene videos** 카드("Generate manual MP4 scene videos from gallery images")가 표시됩니다. 컨트롤은 동영상 모델 목록 하나뿐입니다.
 - **Game Mode**에는 컨트롤이 더 많은 **Scene videos** 카드("Generate MP4 scene videos from game illustrations")가 표시됩니다. 동영상 모델 목록에서 모델을 고릅니다. **Game video prompt**(게임 동영상 프롬프트)는 그림을 어떻게 움직이게 만들지 정하는 틀입니다. 내장 기본값은 **Cinematic Scene Video**입니다. **Edit Video Prompt Presets**(동영상 프롬프트 프리셋 편집)로 이 채팅에서 쓸 내 사본을 추가하고 편집합니다.
 
-**Game video prompt**는 Game Mode에서 Gallery와 Game Assets의 수동 동영상을 정합니다. Roleplay Gallery 애니메이션은 대신 **Roleplay Gallery Animation Director**를 씁니다. Storyboard 에이전트에는 자체 기본값인 **Storyboard video prompt**(스토리보드 동영상 프롬프트)가 있습니다. 채팅마다 **Chat settings → Agents → Storyboards**(채팅 설정 → 에이전트 → 스토리보드)에서 이 값을 덮어쓸 수 있습니다. 초기화하면 Storyboard 에이전트의 기본값으로 돌아갑니다.
+**Game video prompt**는 Game Mode에서 Gallery와 Game Assets의 수동 동영상을 정합니다. Roleplay Gallery 애니메이션은 대신 **Roleplay gallery animation director**를 씁니다. Storyboard 에이전트에는 자체 기본값인 **Storyboard video prompt**(스토리보드 동영상 프롬프트)가 있습니다. 채팅마다 **Chat settings → Agents → Storyboards**(채팅 설정 → 에이전트 → 스토리보드)에서 이 값을 덮어쓸 수 있습니다. 초기화하면 Storyboard 에이전트의 기본값으로 돌아갑니다.
 
 Game Mode 채팅을 만들 때는 설정 마법사의 **Features** 단계에서 시각 생성을 켜면 동영상 모델 선택기가 나타납니다.
 
@@ -170,8 +172,8 @@ Game Mode 채팅을 만들 때는 설정 마법사의 **Features** 단계에서 
 일부 동영상 기본값은 앱 전체에 적용됩니다. **Settings → Media**(설정 → 미디어)를 열고 **Video generation** 항목("Set default clip lengths and edit reusable video prompts for Game, Gallery, and Calls")을 찾으세요.
 
 - **Scene video fallback length**(장면 동영상 폴백 길이): 선택한 동영상 모델에 자체 길이가 없을 때만 쓰입니다. 기본값은 10초입니다. 범위는 1에서 60입니다.
-- **Video generation prompt overrides**(동영상 생성 프롬프트 재정의): 재사용하는 동영상 프롬프트 틀을 편집합니다. **Roleplay Gallery Animation Director**는 Roleplay Gallery 클립을 만들기 전에 Prompt model로 보내는 지시문을 정합니다. 이 지시문의 `${durationSeconds}` 변수는 클립 길이로 바뀝니다.
-- **Videos per reply**(응답당 동영상 수): Conversation 캐릭터들이 답변 하나에서 보낼 수 있는 동영상 메시지 수이자, Illustrator가 Roleplay 답변 하나에 추가하는 클립 수입니다. 기본값은 3입니다. 범위는 1에서 10입니다. Conversation 캐릭터 하나는 최대 하나만 보냅니다. 이 설정은 그룹 채팅과 여러 동영상을 한 번에 요청할 때를 위한 것입니다. 더 많은 캐릭터가 클립을 보내게 하려면 값을 높이세요. 요청을 아끼려면 낮추세요. 한도를 넘는 클립은 건너뜁니다. `/video`와 Gallery의 **Video** 버튼은 이 한도에 포함되지 않습니다.
+- **Video generation prompt overrides**(동영상 생성 프롬프트 재정의): 재사용하는 동영상 프롬프트 틀을 편집합니다. **Roleplay gallery animation director**는 Roleplay Gallery 클립을 만들기 전에 Prompt model로 보내는 지시문을 정합니다. 이 지시문의 `${durationSeconds}` 변수는 클립 길이로 바뀝니다.
+- **Max videos per reply**(응답당 동영상 수): Conversation 캐릭터들이 답변 하나에서 보낼 수 있는 동영상 메시지 수이자, Illustrator가 Roleplay 답변 하나에 추가하는 클립 수입니다. 기본값은 3입니다. 범위는 1에서 10입니다. Conversation 캐릭터 하나는 최대 하나만 보냅니다. 이 한도는 그룹 채팅이나 여러 동영상을 한 번에 요청할 때 중요합니다. 더 많은 캐릭터가 클립을 보내게 하려면 값을 높이세요. 요청을 아끼려면 낮추세요. 한도를 넘는 클립은 건너뜁니다. `/video`와 Gallery의 **Video** 버튼은 이 한도에 포함되지 않습니다.
 - **Animated expression length**(애니메이션 표정 길이)는 움직이는 초상화 스프라이트에 속한 설정입니다. [애니메이션 표정](animated-expressions.md)을 참고하세요.
 
 ## 스토리보드
@@ -204,6 +206,6 @@ Seedance에는 그림에 접근할 공개 링크가 필요합니다. 로컬 서�
 
 - [애니메이션 표정](animated-expressions.md)
 - [스토리보드 에이전트 가이드](../game/storyboard.md)
-- [Game Mode의 LTX 2.3 스토리보드](../game/ltx-2-3-storyboards.md)
+- [Game Mode의 LTX 2.3 스토리보드](ltx-2-3-storyboards.md)
 - [지원하는 AI 제공자](../connections/providers-reference.md)
 - [서버 설정 참고 문서](../CONFIGURATION.md)

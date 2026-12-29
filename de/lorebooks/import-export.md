@@ -4,22 +4,27 @@ Importiere Lorebooks, um Fakten über deine Welt aus Dateien zu übernehmen, und
 
 ## Was sich importieren lässt
 
-Marinara erkennt den Dateityp selbst. Beide Arten sind `.json`-Dateien, und du brauchst weder ein Konto noch einen API-Key.
+Marinara erkennt den Dateityp selbst, und du brauchst weder ein Konto noch einen API-Key.
 
-- Ein Lorebook, das aus Marinara exportiert wurde. Hier bleiben alle Felder und alle Ordner erhalten.
-- Eine World-Info-Datei aus einem anderen Tool, etwa World Info aus SillyTavern oder das „character-book“-Format der V2-Charakterkarten. Marinara ordnet die Felder den eigenen zu.
+| Datei | Inhalt |
+| --- | --- |
+| `.json` | Ein aus Marinara exportiertes Lorebook, das alle Felder und Ordner bewahrt, oder eine World-Info-Datei aus einem anderen Tool, etwa World Info aus SillyTavern oder das „character-book“-Format der V2-Charakterkarten. Marinara ordnet die Felder den eigenen zu. |
+| `.md` oder `.csv` | Eine Markdown- oder CSV-Datei im Exportformat von Marinara. Jede Datei wird zu einem neuen Lorebook, das nach der Datei benannt ist. Zum Format siehe [Einträge aus Markdown oder CSV importieren](#import-entries-from-markdown-or-csv). |
+| `.zip` | Mehrere der oben genannten Dateien in einem ZIP, etwa aus einem Massenexport. Marinara entpackt es und importiert jede Datei. |
 
 ## Ein Lorebook importieren
 
 1. Öffne **Bibliothek → Lorebooks**.
 2. Klick oben auf **Importieren**, zwischen **Online suchen** und **Neues Lorebook**.
 3. Die Leiste **Lorebook importieren** oben auf der Seite zeigt die Importoptionen und Ergebnisse. Stell bei Bedarf die Optionen ein, klick dann auf **Durchsuchen…** und wähle deine `.json`-Dateien. Am Computer kannst du Dateien auch auf das Feld **Dateien hier ablegen** ziehen. (Im klassischen Layout steht dort **Lege eine oder mehrere Lorebook-Dateien hier ab oder klick zum Durchsuchen**.) Du kannst mehrere auf einmal wählen und dabei Marinara- und World-Info-Dateien mischen.
-4. Warte die Ergebnisse ab. Jede Datei bekommt ein grünes Häkchen mit **Imported lorebook** oder eine rote Markierung mit einem Fehler. Bei mehreren Dateien zeigt eine Zusammenfassung, wie viele Importe geklappt haben und wie viele fehlgeschlagen sind.
+4. Warte, bis sich das Fenster von selbst schließt. Eine Meldung nennt das Lorebook oder sagt, wie viele importiert wurden. Die neuen Lorebooks findest du im Panel **Lorebooks**.
 5. Klick auf **Schließen**. Die neuen Lorebooks stehen auf der Seite **Lorebooks**.
 
 Als Erstellungsdatum übernimmt Marinara das Datum aus der Datei.
 
 Wenn es nicht funktioniert hat: Lies den Fehler neben der Datei. Eine Datei, die kein Lorebook oder beschädigt ist, schlägt für sich allein fehl, während die anderen Dateien importiert werden.
+
+<a id="download-a-lorebook-from-chub"></a>
 
 ## Ein Lorebook von Chub herunterladen
 
@@ -53,15 +58,18 @@ Ein importiertes Lorebook funktioniert sofort mit Schlüsselwörtern. Nutzt du d
 
 1. Klick auf der Seite **Lorebooks** auf **Auswählen** (das Häkchen neben dem Titel). Im klassischen Panel **Lorebooks** klickst du auf das Häkchen-Symbol.
 2. Hak jedes Lorebook an, das du exportieren willst.
-3. Klick in der Leiste unten auf **Export** (Exportieren).
+3. Klick in der Leiste unten auf **Export** (Exportieren). Das Fenster **Lorebook exportieren** öffnet sich.
+4. Wähle ein Format. Dein Browser lädt ein ZIP mit einer Datei pro Lorebook in diesem Format herunter, etwa `marinara-lorebooks.zip`.
 
-Dein Browser lädt `marinara-lorebooks.zip` herunter. Der Massenexport nutzt immer **Marinara Native**, damit beim Import alles wieder zurückkommt.
+Ist nur ein Lorebook ausgewählt, erhältst du dessen Datei ohne ZIP. Um ein ZIP wieder einzulesen, importiere es im Fenster **Lorebook importieren**. Nimm **Marinara Native**, damit alle Felder und Ordner zurückkommen.
+
+<a id="import-entries-from-markdown-or-csv"></a>
 
 ## Einträge aus Markdown oder CSV importieren
 
 Du kannst einem Lorebook Einträge aus einer Markdown- oder CSV-Textdatei hinzufügen, etwa aus einer Datei, die du nach dem Export bearbeitet hast.
 
-1. Öffne das Lorebook und klick im Kopfbereich des Editors auf **Import entries from Markdown or CSV** (Einträge aus Markdown oder CSV importieren).
+1. Öffne das Lorebook, klick in der Kopfzeile des Editors auf **…** (**Weitere Aktionen**) und dann auf **Einträge aus Markdown oder CSV importieren**.
 2. Klick im Fenster **Import entries** (Einträge importieren) auf **Choose file** (Datei auswählen) oder füge Text in das Feld ein.
 3. Prüf **Format**. Marinara errät es aus dem Text.
 4. Lies die Vorschau. Für Markdown nimmst du pro Eintrag eine Überschrift `## Name`, optional eine Zeile `Keys: a, b` und dann den Text. Für CSV nimmst du eine Kopfzeile mit name, keys und content sowie optional den Spalten folder, enabled, constant und probability. Die Vorschau zeigt, wie viele Einträge bereit sind, und listet Fehler und Warnungen nach Zeile auf.

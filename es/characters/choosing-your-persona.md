@@ -30,11 +30,15 @@ Para quitar la persona, haz clic en la X que está a su lado, o elige **None** e
 
 Si no funcionó: solo puedes elegir personas que ya hayas creado. Crea una primero, o usa **Crear tu persona** desde el selector (consulta [Configuración del jugador](interactive-onboarding.md)).
 
-En Game Mode esta sección se presenta como tu grupo dentro del juego, pero aún usa la etiqueta **Persona**.
+En Game Mode esta sección describe tu grupo dentro del juego, pero aún usa la etiqueta **Persona**.
+
+<a id="color-your-name-in-messages"></a>
 
 ### Colorear tu nombre en los mensajes
 
-En un chat de Roleplay, la sección **Persona** tiene **Colorear el nombre de la persona en el texto**. Colorea el nombre de tu persona, su nombre visible de Conversation y sus **Otros nombres** con el color del nombre de la persona dentro de los mensajes. Hasta que lo cambies, sigue **Colorear los nombres de personajes en el texto** en la sección **Personajes**. Un personaje del chat con el mismo nombre conserva su propio color. La persona necesita un color de nombre (pestaña **Colores**) para que se muestre.
+En un chat de Roleplay, la sección **Persona** tiene **Colorear el nombre de la persona en el texto**. Aplica el color del nombre de tu persona a su nombre, su nombre visible en Conversation y sus **Other names** (Otros nombres) dentro de los mensajes. Hasta que lo cambies, sigue **Colorear los nombres de personajes en el texto** en la sección **Personajes**. Un personaje del chat con el mismo nombre conserva su propio color. Para que se vea, tu persona necesita un color de nombre en la sección **Colors** (Colores) del Persona Editor.
+
+<a id="send-only-your-public-summary"></a>
 
 ### Enviar solo tu resumen público
 

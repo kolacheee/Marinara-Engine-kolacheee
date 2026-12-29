@@ -84,8 +84,8 @@ We własnym profilu masz przycisk **Edit Profile** (edycja profilu). Zmień pola
 
 Podczas edycji profilu postaci pod polami pojawiają się jeszcze dwa ustawienia, które zapisują się od razu.
 
-- **Use this character's image instructions in Noodle images** (instrukcje obrazów postaci w obrazach Noodle): dodaje do obrazów tej postaci w Noodle jej **Instrukcje selfie** z zakładki **Obrazy** edytora postaci. **Edytuj instrukcje obrazów** otwiera to pole w edytorze postaci (Noodle 1.5.17 lub nowszy, w aplikacji Marinara Engine z Capability API 1.826 lub nowszym; starsze wersje Noodle otwierają zakładkę **Rozmowa**). Slurp używa tego samego wyboru, dopóki nie ustawisz go dla tej postaci w Slurp. Wymaga Noodle 1.5.4 lub nowszego.
-- **Image connection** (połączenie do generowania obrazów): wybiera model obrazów dla obrazów tej postaci w Noodle. **Use Noodle image connection** (połączenie obrazowe Noodle) zachowuje model z [ustawień Noodle](noodle-settings.md#image-generation). Wymaga Noodle 1.5.5 lub nowszego.
+- **Use this character's image instructions in Noodle images** (instrukcje obrazów postaci w obrazach Noodle): dodaje do obrazów tej postaci w Noodle jej **Selfie instructions** (instrukcje do selfie) z sekcji **Images** (obrazy) edytora postaci. **Edit image instructions** (edycja instrukcji obrazów) otwiera to pole w edytorze postaci. Slurp używa tego samego wyboru, dopóki nie ustawisz go dla tej postaci w Slurp.
+- **Image connection** (połączenie do generowania obrazów): wybiera model obrazów dla obrazów tej postaci w Noodle. **Use Noodle image connection** (połączenie obrazowe Noodle) zachowuje model z [ustawień Noodle](noodle-settings.md#image-generation).
 
 Profil pokazuje też liczniki **Following** i **Followers** oraz trzy zakładki: **Posts**, **Likes** i **Media** (posty z obrazem).
 
@@ -99,7 +99,7 @@ Persona może obserwować każdą zaproszoną postać, która ma profil w Noodle
 
 ### Przełączanie kont
 
-Każda persona ma własne konto w Noodle. Na dole lewego paska bocznego nazwa i awatar persony tworzą przycisk. Kliknij go, żeby otworzyć okno **Switch account** (przełączenie konta) i wybrać inną personę. Zmienia to personę, w imieniu której publikujesz posty, lubisz, odpowiadasz i obserwujesz w Noodle. Każdy czat zachowuje własną personę.
+Każda persona ma własne konto w Noodle. Na dole lewego paska bocznego nazwa i awatar persony tworzą przycisk. Kliknij go, żeby otworzyć okno **Przełącz konto** i wybrać inną personę. Zmienia to personę, w imieniu której publikujesz posty, oznaczasz je jako polubione, odpowiadasz i obserwujesz innych w Noodle. Każdy czat zachowuje własną personę.
 
 ## Odświeżanie osi czasu
 

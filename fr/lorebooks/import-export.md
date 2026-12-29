@@ -1,25 +1,30 @@
 # Importer et exporter des lorebooks
 
-Importe des lorebooks pour faire entrer des faits sur ton univers depuis des fichiers, et exporte-les pour les partager ou les sauvegarder. Ce guide couvre un fichier à la fois, plusieurs fichiers d'un coup et les quatre formats d'export. Un lorebook est un ensemble de notes déclenchées par des mots-clés, que Marinara ajoute au prompt (le texte que Marinara envoie à l'IA) quand un mot correspondant apparaît. D'autres outils appellent cette fonctionnalité World Info.
+Importe des lorebooks pour ajouter des faits sur ton univers depuis des fichiers, et exporte-les pour les partager ou les sauvegarder. Ce guide couvre un fichier à la fois, plusieurs fichiers d'un coup et les quatre formats d'export. Un lorebook est un ensemble de notes déclenchées par des mots-clés, que Marinara ajoute au prompt (le texte que Marinara envoie à l'IA) quand un mot correspondant apparaît. D'autres outils appellent cette fonctionnalité World Info.
 
 ## Ce que tu peux importer
 
-Marinara reconnaît le type de fichier tout seul. Les deux types sont des fichiers `.json`, et il ne te faut ni compte ni clé API (un code secret, un peu comme un mot de passe).
+Marinara détecte le type de fichier à ta place, et tu n'as besoin ni de compte ni de clé API.
 
-- Un lorebook exporté depuis Marinara. Tous les champs et tous les dossiers sont conservés.
-- Un fichier World Info venu d'un autre outil, comme les fichiers World Info de SillyTavern ou le format "character-book" des fiches de personnage V2. Marinara fait correspondre les champs aux siens.
+| Fichier | Description |
+| --- | --- |
+| `.json` | Un lorebook exporté depuis Marinara, qui conserve tous les champs et dossiers, ou un fichier World Info d'un autre outil, comme SillyTavern World Info ou le format "character-book" des fiches de personnage V2. Marinara fait correspondre les champs aux siens. |
+| `.md` ou `.csv` | Un fichier Markdown ou CSV au format exporté par Marinara. Chaque fichier devient un nouveau lorebook portant son nom. Voir [Importer des entrées depuis Markdown ou CSV](#import-entries-from-markdown-or-csv) pour le format. |
+| `.zip` | Plusieurs des fichiers ci-dessus dans un zip, par exemple un export groupé. Marinara le décompresse et importe chaque fichier. |
 
 ## Importer un lorebook
 
 1. Ouvre **Bibliothèque → Lorebooks**.
 2. Clique sur **Importer** en haut, entre **Parcourir en ligne** et **Nouveau lorebook**.
 3. Le bandeau **Importer le lorebook** en haut de la page affiche les options et les résultats de l'import. Règle les options si tu veux, puis clique sur **Parcourir…** et choisis tes fichiers `.json`. Sur ordinateur, tu peux aussi déposer des fichiers sur la zone qui indique **Dépose les fichiers ici**. (Dans la disposition classique, elle indique **Dépose un ou plusieurs fichiers de lorebook ici ou clique pour parcourir**.) Tu peux en choisir plusieurs d'un coup, et mélanger fichiers Marinara et fichiers World Info.
-4. Attends les résultats. Chaque fichier affiche soit une coche verte avec **Imported lorebook**, soit une marque rouge avec une erreur. Avec plusieurs fichiers, une ligne de synthèse indique le nombre de réussites et d'échecs.
+4. Attends que la fenêtre se ferme toute seule. Un message donne le nom du lorebook, ou le nombre de lorebooks importés. Les nouveaux lorebooks se trouvent dans le panneau **Lorebooks**.
 5. Clique sur **Fermer**. Les nouveaux lorebooks se trouvent sur la page **Lorebooks**.
 
 Marinara conserve la date propre au fichier comme date de création.
 
 Si ça n'a pas marché : lis l'erreur à côté du fichier. Un fichier qui n'est pas un lorebook, ou qui est endommagé, échoue seul, et les autres fichiers sont quand même importés.
+
+<a id="download-a-lorebook-from-chub"></a>
 
 ## Télécharger un lorebook depuis Chub
 
@@ -53,15 +58,18 @@ Un lorebook importé fonctionne tout de suite avec les mots-clés. Si tu utilise
 
 1. Sur la page **Lorebooks**, clique sur **Sélectionner** (l'icône de coche à côté du titre). Dans le panneau classique **Lorebooks**, clique sur l'icône de coche.
 2. Coche chaque lorebook voulu.
-3. Clique sur **Export** (exporter) dans la barre du bas.
+3. Clique sur **Export** (exporter) dans la barre du bas. La fenêtre **Exporter le lorebook** s'ouvre.
+4. Choisis un format. Ton navigateur télécharge un zip avec un fichier par lorebook dans ce format, par exemple `marinara-lorebooks.zip`.
 
-Ton navigateur télécharge `marinara-lorebooks.zip`. L'export groupé utilise toujours **Marinara Native** : tout revient quand tu l'importes.
+Avec un seul lorebook sélectionné, tu obtiens directement son fichier, sans zip. Pour reprendre un zip, importe-le dans la fenêtre **Importer un lorebook**. Utilise **Marinara Native** pour retrouver tous les champs et dossiers.
+
+<a id="import-entries-from-markdown-or-csv"></a>
 
 ## Importer des entrées depuis Markdown ou CSV
 
 Tu peux ajouter des entrées à un lorebook depuis un fichier texte Markdown ou CSV, par exemple un fichier que tu as modifié après l'export.
 
-1. Ouvre le lorebook et clique sur **Import entries from Markdown or CSV** (importer des entrées depuis Markdown ou CSV) dans l'en-tête de l'éditeur.
+1. Ouvre le lorebook, clique sur **…** (**Plus d'actions**) dans l'en-tête de l'éditeur, puis sur **Importer des entrées depuis Markdown ou CSV**.
 2. Dans la fenêtre **Import entries** (importer des entrées), clique sur **Choose file** (choisir un fichier), ou colle du texte dans la zone.
 3. Vérifie le champ **Format**. Marinara le devine d'après le texte.
 4. Lis l'aperçu. En Markdown, mets un titre `## Name` par entrée, une ligne `Keys: a, b` facultative, puis le texte. En CSV, mets une ligne d'en-tête avec name, keys et content, plus les colonnes facultatives folder, enabled, constant et probability. L'aperçu indique combien d'entrées sont prêtes et liste les erreurs et les avertissements par ligne.

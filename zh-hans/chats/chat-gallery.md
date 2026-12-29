@@ -20,6 +20,8 @@
 
 按钮下方是 **上传图像** 拖放区。把图片拖到这里，就能将自己的图片加入当前聊天的图库。
 
+<a id="per-image-actions"></a>
+
 ### 单张图片的操作
 
 把鼠标指针移到 **Images** 标签页里的图片上，或在移动端点按图片，就能看到对应的操作：
@@ -32,6 +34,8 @@
 - 图片左上角的标签按钮：**Use as background**(用作背景) 会把图片标记为背景，并询问图片里有哪些地点，例如 `John's bedroom`。
 - **Add to a character's or persona's gallery**(添加到角色或用户角色的图库)（人物图标按钮）：把图片存入该角色或用户角色自己的图库，这样即使聊天不再保留，图片也还在。图片的背景标签和地点会一并保留，之后会跟随该角色出现在每个聊天里。见[跟随角色的背景](../roleplay/backgrounds.md#backgrounds-that-follow-a-character)。
 - **Delete gallery image**(删除图库图像)：确认后移除图片。
+
+<a id="regenerating-an-image"></a>
 
 ### 重新生成图片
 

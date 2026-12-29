@@ -12,7 +12,7 @@ Każdy wygenerowany obraz zaczyna się od promptu tekstowego: awatary, portrety,
 
 Marinara ma 10 wbudowanych profili stylu. Domyślny jest profil **Auto**. Każdy z nich można edytować, a profil wbudowany da się w każdej chwili przywrócić do pierwotnych wartości.
 
-Pojęcia używane niżej:
+Pojęcia używane poniżej:
 
 - SDXL to Stable Diffusion XL, popularny otwarty model obrazów, który można uruchomić na własnym komputerze albo przez usługę w chmurze.
 - Checkpoint to jeden plik wytrenowanego modelu obrazów. Wymienione tu przykłady to Illustrious, Pony i NovelAI.
@@ -51,7 +51,7 @@ Profil wbudowany da się edytować na miejscu albo użyć przycisku **Clone**, �
 2. Kliknij **Sklonuj**. Marinara tworzy kopię z nazwą oryginału i dopiskiem "Własny", wybiera ją do edycji. Styl domyślny pozostaje bez zmian.
 3. W polu **Name** wpisz nazwę, którą łatwo rozpoznasz.
 4. Wybierz opcję w polu **Prompt grammar** (opisujemy je w następnej sekcji).
-5. Wypełnij pole **Style text** zwykłym opisem wyglądu, o który ci chodzi. Gdy AI pisze prompt obrazu, jak w przypadku agenta Illustrator, selfie i Noodle, kieruje się treścią pola Style text, zamiast ją kopiować. Do innych obrazów, na przykład awatarów, treść pola Style text może zostać dodana dosłownie.
+5. Wypełnij pole **Style text** zwykłym opisem wyglądu, o który ci chodzi. Gdy AI pisze prompt obrazu, jak w przypadku agenta Illustrator, selfie i Noodle, kieruje się treścią pola Style text, zamiast ją kopiować. W przypadku innych obrazów, na przykład awatarów, Marinara może dodać do promptu treść pola Style text dokładnie w podanej postaci.
 6. Dodaj **Positive tags** (tagi do uwzględnienia) i **Negative tags** (tagi do uniknięcia).
 7. Otwórz zakładkę **Tagi dla poszczególnych obrazów**, żeby dodać osobne tagi dla każdego rodzaju obrazu (awatar, portret, selfie, tło, ilustracja, sprite).
 8. Żeby ustawić kopię jako domyślny profil całej aplikacji, kliknij **Ustaw jako domyślny**. Czat lub model obrazów z własnym profilem stylu nadal używa swojego.
@@ -60,6 +60,8 @@ W zarządzaniu profilami pomagają dwa przyciski:
 
 - Przycisk **Reset** działa wyłącznie na profilach wbudowanych. Przywraca danemu profilowi wbudowanemu pierwotne wartości.
 - Przycisk **Delete** działa wyłącznie na profilach utworzonych przez ciebie i tylko wtedy, gdy istnieje więcej niż jeden profil.
+
+<a id="prompt-grammar-modes"></a>
 
 ## Tryby zapisu promptu
 
@@ -73,7 +75,7 @@ W zarządzaniu profilami pomagają dwa przyciski:
 
 ### Gramatyka promptu: Wyłączone
 
-Wybierz **Wyłączone**, żeby wyłączyć przetwarzanie gramatyki i czyszczenie promptu w dowolnym profilu stylu. Marinara nie dzieli ani nie przepisuje podanego tekstu, nie usuwa duplikatów, nie uzgadnia tagów płci ani nie przenosi zwrotów takich jak `no watermark` do promptu negatywnego. Spacje, podziały wierszy i interpunkcja wewnątrz każdego źródła pozostają bez zmian.
+Wybierz **Wyłączone**, żeby wyłączyć przetwarzanie gramatyki i czyszczenie promptu w dowolnym profilu stylu. Marinara nie dzieli ani nie przepisuje podanego tekstu, nie usuwa duplikatów, nie uzgadnia tagów płci ani nie przenosi zwrotów takich jak `no watermark` do promptu negatywnego. Spacje, podziały wierszy i interpunkcja wewnątrz każdego fragmentu tekstu źródłowego pozostają bez zmian.
 
 Na przykład ta sekwencja zachowuje każdy znacznik uczestnika obok jego opisu:
 
@@ -95,7 +97,7 @@ Sekcja **Test bench** (stół testowy) w edytorze Style Profiles pokazuje dokła
 2. Wpisz zgrubny prompt w polu **Sample input**.
 3. Przeczytaj zawartość pól **Final positive prompt** i **Final negative prompt**.
 
-Sekcja Test bench pokazuje też krótką notatkę o czyszczeniu. Kiedy nic się nie zmienia, wyświetla "No cleanup needed for this sample." Kiedy prompt zostaje poprawiony, podaje, ile powtórzonych albo źle umieszczonych fragmentów zostało uporządkowanych.
+Sekcja Test bench pokazuje też krótką notatkę o czyszczeniu. Jeśli nic się nie zmieniło, zobaczysz komunikat "No cleanup needed for this sample." Jeśli Marinara poprawiła prompt, poda liczbę powtórzonych lub źle umieszczonych fragmentów, które uporządkowała.
 
 ## Jak Marinara czyści prompt
 
@@ -138,6 +140,8 @@ Marinara może wziąć profil stylu z trzech miejsc. Wygrywa wybór najbardziej 
 
 Sekcja **Lokalne ustawienia domyślne obrazów** pojawia się wyłącznie przy usługach wymienionych w przewodniku [Dostawcy i konfiguracja generowania obrazów](image-providers.md#local-image-defaults-per-connection): **SD Web UI (AUTOMATIC1111 / Forge)**, **ComfyUI**, **NovelAI**, **Draw Things**, **Arli AI**, **SwarmUI** i **RunPod Serverless (ComfyUI)**. Przy każdej innej usłudze wybór przechodzi do stylu domyślnego. Żeby ustawić profil dla konkretnego modelu, otwórz model obrazów, rozwiń sekcję **Lokalne ustawienia domyślne obrazów** i wybierz profil na liście profili stylu. Zostaw na niej **Użyj globalnego ustawienia domyślnego**, żeby trzymać się wyboru globalnego. Kiedy Marinara potrafi zgadnąć dobry profil na podstawie nazwy modelu, pokazuje przycisk "Użyj ...", który stosuje go jednym kliknięciem.
 
+<a id="style-for-one-picture"></a>
+
 ## Styl jednego obrazka
 
 Generatory obrazów, które otwierasz samodzielnie, pokazują pod modelem obrazów wiersz **Styl: <name> · Zmień**. Są to generator awatara w edytorach postaci i persony, **Utwórz z AI** (arkusze postaci, tła, naklejki, emoji i okładki lorebooków) oraz generator sprite'ów. Wiersz początkowo pokazuje styl otwartego czatu albo styl wybrany przez jego konfigurację czatu lub gry. Gdy nie ma otwartego czatu albo czat nie ma stylu, pokazuje styl modelu obrazów, a następnie styl domyślny, w opisanej wyżej kolejności.
@@ -146,11 +150,11 @@ Wybierz **Zmień**, aby wybrać inny profil z tej samej listy co **Styl obrazów
 
 ## Obrazy tworzone przez Professor Mari
 
-Professor Mari sama pisze prompty obrazów, więc jej polecenie `mari images` wysyła je do twojego modelu obrazów dokładnie w napisanej przez nią postaci. Nie dodaje się profilu stylu, tagów dla pojedynczego obrazu ani prefiksu promptu z połączenia. Poproś ją o użycie twojego stylu, a doda `--style`, co stosuje profil wybrany powyżej (najpierw własny profil modelu obrazów, potem globalny **Default style**), albo `--style <name>` dla konkretnego profilu. Może wyświetlić listę twoich profili i przeczytać wybrany w całości, zanim podejmie decyzję.
+Professor Mari sama pisze prompty obrazów, więc jej polecenie `mari images` wysyła je do modelu obrazów dokładnie w tej postaci. Nie dodaje profilu stylu, tagów konkretnego obrazu ani prefiksu promptu połączenia. Jeśli poprosisz ją o użycie twojego stylu, doda `--style`, co stosuje własny profil modelu obrazów albo globalny **Default style**, jeśli model nie ma profilu. Może też użyć `--style <name>`, żeby zastosować konkretny profil. Może wyświetlić listę profili i przeczytać wybrany profil w całości przed podjęciem decyzji.
 
 Każdy obraz, który tworzy, zapisuje jej oryginalny prompt, użyty profil (jeśli był) i dokładny wysłany prompt, dzięki czemu może pokazać, co zmienił styl.
 
-W modelu NovelAI V4 lub nowszym daje każdej postaci na obrazie osobny prompt, według tych samych zasad co agent Illustrator, żeby ich wyglądy się nie mieszały. Żądany przez nią rozmiar zostaje zachowany nawet wtedy, gdy w modelu włączone jest ustawienie **Wybieraj rozdzielczość na podstawie liczby postaci**; to ustawienie wybiera rozmiar tylko wtedy, gdy asystentka zostawia ten wybór modelowi.
+Przy modelu NovelAI V4 lub nowszym nadaje każdej postaci na obrazie osobny prompt według tych samych zasad co agent Illustrator, żeby ich wygląd się nie mieszał. Rozmiar, o który prosi, jest zachowywany nawet wtedy, gdy w modelu włączono ustawienie **Wybieraj rozdzielczość na podstawie liczby postaci**; to ustawienie dobiera rozmiar tylko wtedy, gdy asystentka nie podaje rozmiaru.
 
 ## Powiązane przewodniki
 

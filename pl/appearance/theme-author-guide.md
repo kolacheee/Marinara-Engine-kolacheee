@@ -4,6 +4,8 @@ Ten poradnik jest dla osób, które tworzą lub udostępniają własne motywy. P
 
 **Wersja 1 kontraktu tokenów** (`--mari-tokens-version: 1` na `:root`). Nazwy z tego poradnika działają między wydaniami. Gdy któraś musi się zmienić, numer wersji rośnie, a zmiana trafia do sekcji [Zmiany](#changes) na końcu. Wszystko inne (pozostałe zmienne `--ov-*`, `--mari-*` i `--marinara-*`, klasy Tailwind, struktura elementów) to szczegóły wewnętrzne, które mogą się zmienić przy każdej aktualizacji.
 
+<a id="your-first-theme-step-by-step"></a>
+
 ## Pierwszy motyw krok po kroku
 
 Motyw to krótka lista ustawień zapisana w CSS, języku używanym przez strony internetowe do określania kolorów i czcionek. Na początek nie musisz znać CSS. Każdy wiersz wygląda tak: `--name: value;`: **token** (nazwane ustawienie zaczynające się od `--`), dwukropek, wartość i średnik.
@@ -53,6 +55,8 @@ Otwórz **Obrazy i dane udostępniania (autor, wersja, miniatura, czcionki)** po
 
 Obrazy i czcionki muszą znajdować się wewnątrz motywu. Motyw nie może wczytywać niczego z innej strony internetowej, więc link do obrazu lub czcionki Google Font w CSS nie zadziała.
 
+<a id="ask-professor-mari-to-make-the-art"></a>
+
 ### Poproś asystentkę Professor Mari o stworzenie grafiki
 
 Jeśli masz model obrazów skonfigurowany w sekcji **Połączenia** (Codex, NovelAI, ComfyUI, model obrazów OpenAI i tak dalej), Professor Mari może stworzyć obrazy do motywu i je w nim umieścić. Poproś ją zwykłymi słowami, na przykład "zrób tło nocnego nieba do mojego motywu Harbor" lub "dodaj mosiężną ramkę do kart na stronie głównej".
@@ -94,6 +98,8 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 - Przejście może czekać najwyżej sekundę przed rozpoczęciem (`transition-delay` lub druga wartość czasu w `transition`). Motyw, który dłużej opóźnia zmianę, jest odrzucany, aby nic nie pojawiło się długo po sprawdzeniu ekranu. Animacje mogą mieć dowolne opóźnienie.
 
 Droga powrotu zawsze działa: `?safe` w adresie URL, **Escape trzy razy** lub Ctrl+K → "Własny motyw" wyłącza motyw. Nowy motyw pyta "Zachować ten motyw?" i wraca do poprzedniego wyglądu po 30 sekundach.
+
+<a id="colour-tokens"></a>
 
 ## Tokeny kolorów
 
@@ -230,6 +236,8 @@ Do długich odpowiedzi i elementów, które wcześniej wymagały klas wewnętrzn
 
 Aplikacja udostępnia też `--mari-center-x` na `<html>`, gdy motyw ma nakładkę otoczenia: poziomy środek panelu czatu, dzięki któremu maska może zachować odsłoniętą kolumnę tekstu niezależnie od otwarcia pasków bocznych. Używa go `--mari-gutter-mask`.
 
+<a id="pictures"></a>
+
 ## Obrazy
 
 Motyw przechowuje obrazy w `images` w pliku motywu, a jego CSS odwołuje się do nich po nazwie:
@@ -249,6 +257,8 @@ Motyw przechowuje obrazy w `images` w pliku motywu, a jego CSS odwołuje się do
 - Nazwy `theme:` wyszukują też po nazwie elementy `backgrounds` motywu, więc grafiki dołączone do galerii teł czatu można wykorzystać także w CSS, niezależnie od tego, czy użytkownik doda je do galerii.
 - Po zastosowaniu motywu każdy obraz otrzymuje krótki adres URL `blob:` z tego samego źródła: nic nie jest pobierane, a obraz użyty w wielu miejscach jest dekodowany raz.
 - GIF, APNG, animowany WebP i SVG z `<animate>` są uznawane za ruchome obrazy. Podgląd importu o tym informuje, a po włączeniu opcji Ogranicz ruch pokazują pierwszą klatkę.
+
+<a id="backdrops"></a>
 
 ## Tła
 
@@ -304,6 +314,8 @@ img[data-mari-part="backdrop"][data-default-background] {
   opacity: 0 !important;
 }
 ```
+
+<a id="weather"></a>
 
 ## Pogoda
 
@@ -524,6 +536,8 @@ Ustawienie dowolnej zmiennej `--mari-chat-*` (na przykład `--mari-chat-bg`, `--
 
 Schemat jest ustalany na każdym urządzeniu według jego własnego zegara (nie jest synchronizowany), więc telefon i komputer w różnych miejscach pokazują odpowiednią część. Plik motywu może sam zasugerować przełączanie: `"settings": { "colorScheme": "time", "dayStart": "07:00", "nightStart": "19:00" }` (lub `"system"`). Podgląd importu proponuje je jak każde inne ustawienie.
 
+<a id="theme-files"></a>
+
 ## Pliki motywów
 
 Eksport zapisuje jeden motyw jako jeden plik JSON:
@@ -561,6 +575,8 @@ Informacje o autorach (v1.5) trafiają do tego samego pliku i pojawiają się na
 
 Wymagane są tylko `kind`, `name` i `css`. `templates` opisano w sekcji Szablon wiadomości. Klucze `settings`: `colorScheme` (`dark`, `light`, `time` lub `system`), `dayStart`, `nightStart`, `visualStyle`, `accent`, `accentLight`, `background`, `backgroundLight`, `fontFamily`, `accentPulse`, `fontSize` (Rozmiar wyświetlania w px: 12, 14, 16, 17, 19, 22, 26, 30 lub 34) i `reduceMotion` (true lub false). Import najpierw pokazuje podgląd z zaznaczonymi sugerowanymi ustawieniami, z wyjątkiem opcji Styl wizualny, Pulsowanie akcentu, Rozmiar wyświetlania i Ogranicz ruch, które użytkownik zaznacza według uznania. Użytkownik wybiera też, czy dodać tła do swojej galerii. Obrazy poniżej 4 KiB pozostają zapisane bezpośrednio w CSS i są pokazywane jako jedna plakietka "małe ikony". Czcionki wczytują się z motywem (jako reguły `@font-face`) i znikają wraz z nim. Import motywu o tej samej nazwie co zainstalowany proponuje aktualizację, a aktualizacja nie dodaje drugi raz tego samego tła do galerii. Limit CSS wynosi 256 KiB tekstu CSS; obrazy, miniatura, czcionki i tła mają razem 6 MiB. Obraz, który się nie mieści, jest pomijany osobno wraz z informacją o rozmiarze, a reszta motywu nadal się instaluje. Nadal można importować zwykłe pliki `.css`, `{ "name", "css" }` oraz starszy eksport `marinara.theme-folder`.
 
+<a id="keeping-a-theme-fast"></a>
+
 ## Jak zachować szybkość motywu
 
 Na telefonach i tabletach, zwłaszcza na iPadach w przeglądarce Safari, powolny CSS daje się odczuć przy każdym dotknięciu. Większość motywów działa dobrze; te wzorce spowalniały motywy podczas testów:
@@ -588,6 +604,8 @@ W przypadku grafiki trzy dodatkowe opcje mają pierwszeństwo przed motywem:
 
 Używaj powyższych tokenów stanów i wskaźników zamiast stałych zieleni i czerwieni, a przełącznik kolorów przyjaznych daltonistom obejmie też twój motyw. Linki przejścia do treści (`.mari-skip-link`) pozostają dostępne niezależnie od działań motywu. Podgląd importu informuje użytkownika, gdy motyw próbuje zmienić którykolwiek z tych elementów.
 
+<a id="safety"></a>
+
 ## Bezpieczeństwo
 
 - Można zmieniać styl górnego paska (także jego automatycznego ukrywania w trybie pełnoekranowym), paska bocznego czatów i jego wierszy, paska bocznego Biblioteki, Ctrl+K i pola wiadomości, ale nie można ich ukrywać, przesuwać, zasłaniać, wygaszać, usuwać filtrami ani uniemożliwiać ich klikania. Mechanizm ochrony mierzy je z motywem i bez niego po wczytaniu motywu, po 2,5 s i 10 s, przy otwieraniu czatu i panelu, zmianie schematu kolorów, zmianie rozmiaru oraz rozpoczęciu lub zakończeniu jednej z animacji motywu. Wyłącza motyw na tej karcie, gdy zakłóca on działanie któregoś z tych elementów.
@@ -603,6 +621,8 @@ Używaj powyższych tokenów stanów i wskaźników zamiast stałych zieleni i c
 - Tokeny pogody są odczytywane według listy dozwolonych wartości: znane nazwy tokenów, liczby ograniczone do swoich zakresów, słowa ze stałych list i zwykłe kolory (bez `url()`, gradientów i funkcji innych niż funkcje kolorów). Obrazy pogody muszą być własnymi obrazami motywu (adresy z tego samego źródła utworzone dla nich przez aplikację, po odbudowie SVG i ograniczeniu rozmiaru); każdy inny adres jest ignorowany. Nic, co zapisuje motyw, nie jest wykonywane, a błysk błyskawicy zachowuje siłę i czas aplikacji.
 - Szablony wiadomości nie mogą używać ról tworzących okno, menu lub ogłoszenie ani własnych atrybutów `data-` aplikacji lub nazw klas `mari-`/`ov-`.
 - Wypróbowywanie motywu ("Zachować ten motyw?") odbywa się tylko na tej karcie: inne urządzenia otrzymują go dopiero po zachowaniu. Brak odpowiedzi oznacza powrót; najechanie na pasek lub przeniesienie na niego fokusu zatrzymuje odliczanie. Trzykrotne naciśnięcie Escape wyłącza własne motywy na karcie; Escape zamykający Ctrl+K, menu lub okno aplikacji nie jest liczony.
+
+<a id="changes"></a>
 
 ## Zmiany
 

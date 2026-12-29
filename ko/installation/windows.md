@@ -1,6 +1,8 @@
 # Windows 설치 가이드
 
-이 가이드에서는 설치 프로그램(가장 단계가 적은 방법)이나 소스로 Windows PC에 Marinara Engine을 설치하는 방법을 설명합니다. 설치하고 나면 Marinara는 내 PC에서 실행됩니다.
+> **참고:** 새로 설치한다면 [데스크톱 앱](desktop-app.md)을 쓰세요. Node.js, Git, 브라우저가 필요 없고, 이미 쓰고 있는 설치에서 데이터를 복사할 수 있습니다. Windows 설치 프로그램과 `start.bat`은 이후 릴리스에서 제거됩니다. [기존 설치를 앱으로 옮기기](../UPGRADING.md#move-an-existing-install-into-an-app)를 참고하세요. 서버 등에서 Marinara를 창 없이(헤드리스) 실행하는 방식은 앞으로도 [Docker나 Podman](containers.md)으로 지원됩니다. [런처 없이 직접 설치하는 방법](#manual-setup-without-the-launcher)은 계속 쓸 수 있습니다.
+
+이 가이드에서는 Windows 설치 프로그램이나 소스로 Windows PC에 Marinara Engine을 설치하는 방법을 설명합니다. 설치하고 나면 Marinara는 내 PC에서 실행됩니다.
 
 ## 시작하기 전에
 
@@ -81,6 +83,8 @@ Marinara가 이미 실행 중이라면 바로 가기는 브라우저에서 Marin
 
 작동하지 않는 경우: `[ERROR] Node.js 24 LTS or newer is required`는 Node.js가 너무 오래되었다는 뜻입니다. [nodejs.org](https://nodejs.org)에서 Node.js 24 이상을 설치한 뒤 `start.bat`을 다시 실행하세요.
 
+<a id="manual-setup-without-the-launcher"></a>
+
 ### 런처 없이 직접 설치하기
 
 이 방법에는 `pnpm` 명령이 필요합니다. 다음 명령은 `Marinara-Engine` 폴더 안에서 실행하세요.
@@ -88,10 +92,10 @@ Marinara가 이미 실행 중이라면 바로 가기는 브라우저에서 Marin
 > [!TIP]
 > PowerShell에서는 `npm`과 `pnpm` 대신 `npm.cmd`와 `pnpm.cmd`를 입력하세요(예: `pnpm.cmd install --force`). 많은 PC에서 PowerShell은 "running scripts is disabled on this system"이라는 메시지와 함께 바로 가기 실행을 차단합니다. 명령 프롬프트는 영향을 받지 않습니다. 이 섹션을 건너뛰고 `.\start.bat`를 실행해도 됩니다. 필요한 항목을 모두 설치하고 빌드합니다.
 
-1. pnpm을 한 번 설치하세요.
+1. pnpm을 한 번 설치하세요. Marinara는 pnpm 12.15.0을 씁니다.
 
    ```bat
-   npm install -g pnpm
+   npm install -g pnpm@12.15.0
    ```
 
 2. 의존성(앱에 필요한 구성 요소)을 설치하고, 앱을 빌드한 뒤 서버를 시작하세요.
@@ -112,7 +116,7 @@ HOST=0.0.0.0
 
 ## 다른 기기에서 Marinara 열기
 
-설치 프로그램과 그 바로 가기, `start.bat`은 네트워크의 다른 기기가 Marinara에 접속할 수 있게 하지만, Marinara는 로그인을 설정하기 전까지 그 기기들을 막습니다. 설정 단계는 [원격 접근](../REMOTE_ACCESS.md)과 [자주 묻는 질문](../FAQ.md#how-do-i-access-marinara-engine-from-my-phone-or-another-device)을 참고하세요.
+설치 프로그램과 그 바로 가기, `start.bat`은 네트워크의 다른 기기가 Marinara에 접속할 수 있게 하지만, Marinara는 로그인을 설정하기 전까지 그 기기들을 막습니다. 설정 단계는 [휴대폰이나 태블릿에서 접근하기](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet)을 참고하세요.
 
 ## Marinara 업데이트하기
 
@@ -148,6 +152,7 @@ Node.js 버전이 24, 25, 26 중 하나인지, Git이 설치되어 있는지 확
 ## 관련 가이드
 
 - [Marinara Engine 설치](../INSTALLATION.md)
+- [데스크톱 앱 설치 가이드](desktop-app.md)
 - [Marinara Engine 업데이트](../UPGRADING.md)
 - [Marinara Engine 문제 해결](../TROUBLESHOOTING.md)
 - [자주 묻는 질문](../FAQ.md)

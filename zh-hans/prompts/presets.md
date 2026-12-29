@@ -6,7 +6,7 @@
 
 ## 把预设指派给聊天
 
-预设只有被聊天使用才会起作用。在 **Roleplay** 聊天里，下面两种做法都可以。要选用一个预设，就指派它。要自己做一个，见[新建预设](#create-a-preset)。
+预设只有被聊天使用才会起作用。在 **Roleplay** 聊天里，可以在下面两个位置之一指定预设。要自己做一个，见[新建预设](#create-a-preset)。
 
 从 **Presets**(预设) 面板：
 
@@ -21,6 +21,8 @@
 
 如果预设带变量，会弹出 **Configure preset variables**(配置预设变量) 窗口。见[预设变量](preset-variables.md)。换成另一个预设，之前的变量选择会被清空。
 
+<a id="create-a-preset"></a>
+
 ## 新建预设
 
 1. 打开 **Library → Presets**(资料库 → 预设)。资料库在右侧。
@@ -33,6 +35,8 @@
 编辑器不会自动保存。每次改动后都要点 **Save**。如果带着未保存的改动离开，会弹出一条警告，上面有 **Keep editing**(继续编辑)、**Discard**(放弃) 和 **Save & close**(保存并关闭)。
 
 要导出预设，打开顶部的 **⋯** 菜单，选择 **导出**。如果有未保存的改动，Marinara 会先让你保存。要生成 SillyTavern 能导入的文件，在同一菜单中选择 **导出为 SillyTavern 格式**。见[导出为 SillyTavern 格式](#export-for-sillytavern)。要删除预设，打开顶部的 **⋯** 菜单，选择 **删除预设**。经典布局中，导出是向上箭头图标（提示文字是 **导出预设**），删除是垃圾桶图标。
+
+<a id="export-for-sillytavern"></a>
 
 ### 导出为 SillyTavern 格式
 
@@ -54,7 +58,7 @@ SillyTavern 没有对应位置的标记会被省略，比如聊天摘要、记�
 整理预设的方法：
 
 - 每行末尾的 **⋯** 菜单（也可以右键点击该行）提供 **Duplicate**(创建副本)、**Move to folder**(移动到文件夹)、**Export**(导出)、**导出为 SillyTavern 格式**、**Select**(选择) 和 **Delete**(删除)。**Duplicate** 会创建一份可编辑的副本并打开它，自定义内置预设就用这个方法。默认预设不能删除。
-- 把一行拖到另一行上方或下方，就能自定顺序。排序菜单会切换为 **My order**。
+- 把一行拖到另一行上方或下方，可以设置自己的顺序。排序菜单会切换到 **My order**。
 - **New folder**(新建文件夹，标题旁的文件夹图标) 用来给预设分组。把预设拖到文件夹上，或用 **Move to folder**。
 - **删除** 会把你创建的预设移到 **Recently deleted**(最近删除)，确认提示中提供 **撤销**。可以在 30 天内到那里恢复。删除内置预设则会恢复其默认值。见[最近删除](../chats/managing-chats.md#recently-deleted)。
 - **Select**（标题旁的对勾图标）可以选择多个预设，再用底部操作栏里的 **Move to folder**、**Export**（导出为一个 `marinara-presets.zip`）或 **Delete** 批量处理。
@@ -66,8 +70,8 @@ SillyTavern 没有对应位置的标记会被省略，比如聊天摘要、记�
 面板有四个选项卡：**Prompts**(提示词)、**Regexes**(正则)、**Tools**(工具) 和 **聊天方案**。各选项卡顶部都有同样的一排按钮和搜索框。在 **Prompts** 选项卡中，用 **Create preset** 新建预设，用 **Import preset** 加载 `.json` 文件，或用 **Select presets** 一次导出或删除多个预设；**Select all presets**(选择全部预设) 会勾选搜索结果中的所有预设。**Regexes** 选项卡存放正则脚本，见[正则脚本](../extending/regex-scripts.md#manage-your-scripts)。**Tools** 选项卡存放自定义工具，见[自定义工具](../extending/custom-tools.md)。**聊天方案** 选项卡存放聊天方案，见[聊天方案](../chats/settings-profiles.md#the-chat-setups-tab)。
 
 - **Search presets**(搜索预设) 用来筛选列表。
-- 排序菜单的选项有 **Manual order**(手动排序)、**A-Z**、**Z-A**、**Newest**、**Oldest**、**Most tokens**(Token 最多) 和 **Fewest tokens**(Token 最少)。大小统计的是已启用小节自身的文本，也就是预设每次都会发送的指令。角色、世界书和聊天记录等标记小节按聊天填入，不计在内。每行都会显示估算值。选 **Manual order** 时，可以拖动一行，或者在获得焦点的行上按 <kbd>Alt</kbd>+<kbd>Up</kbd> 或 <kbd>Alt</kbd>+<kbd>Down</kbd>。在触屏上，长按一行就能把它拿起来。
-- **New Folder**(新建文件夹) 用来给预设分组。把预设拖到文件夹上就能移进去，双击文件夹或在触屏上连点两下可以给它改名。文件夹里还可以放文件夹：见[文件夹内的文件夹](../characters/library-organization.md#folders-inside-folders)。
+- 排序菜单的选项有 **Manual order**(手动排序)、**A-Z**、**Z-A**、**Newest** 和 **Oldest**、**Most tokens**(Token 数从多到少) 和 **Fewest tokens**(Token 数从少到多)。大小按启用的小节本身的文本估算，也就是预设每次都会发送的指令。角色、世界书、聊天历史等标记小节按聊天填充，因此不计入大小。每行都会显示估算值。选 **Manual order** 时，可以拖动一行，或者在获得焦点的行上按 <kbd>Alt</kbd>+<kbd>Up</kbd> 或 <kbd>Alt</kbd>+<kbd>Down</kbd>。在触屏上，长按一行就能把它拿起来。
+- **New folder**(新建文件夹) 用来给预设分组。把预设拖到文件夹上就能移进去，双击文件夹或在触屏上连点两下可以给它改名。文件夹也能包含文件夹：见[文件夹内的文件夹](../characters/library-organization.md#folders-inside-folders)。
 
 每一行显示名称、包装格式、小节数量和作者。默认预设会带一个 **DEFAULT** 标记。点击一行就能打开它。
 
@@ -80,7 +84,7 @@ SillyTavern 没有对应位置的标记会被省略，比如聊天摘要、记�
 | **Overview**(总览) | 名称、描述、包装格式和作者。 |
 | **模式提示词** | Conversation 和 Game 聊天用的模式提示词，以及 **游戏故事设置**。对应经典布局中的 **提示词** 选项卡。 |
 | **变量** | 预设的变量。见[预设变量](preset-variables.md)。 |
-| **Parameters**(参数) | 初始生成设置。见[生成参数](generation-parameters.md)。 |
+| **Prompts** | Conversation 和 Game 聊天用的模式提示词。 |
 | **Regex**(正则) | 关联到这个预设的正则脚本，以及 **Scoped regex default**(限定正则默认模式)。见[正则脚本](../extending/regex-scripts.md)。 |
 | **提示词顺序** | 提示词的结构，由块和标记搭成。见[小节与标记](#sections-and-markers)。 |
 
@@ -101,14 +105,16 @@ SillyTavern 没有对应位置的标记会被省略，比如聊天摘要、记�
 - **Game Mode**(游戏模式) 是一个文本框，用来写这个预设的 Game 提示词。留空就用内置提示词。
 - **Game story settings**(游戏故事设置) 为 Game Mode 带入故事风格、暴力程度和内容边界。见[游戏故事设置](#game-story-settings)。
 
+<a id="game-story-settings"></a>
+
 #### 游戏故事设置
 
-预设可以把故事风格、暴力程度和内容边界带入 Game Mode，不必每局游戏都重新设置。见[故事风格、暴力程度与内容边界](../game/getting-started.md#story-style-violence-and-content-boundaries)。
+预设可以把故事风格、暴力程度和内容边界带入 Game Mode，不必每局游戏都重新设置。见[故事风格、暴力程度和内容边界](../game/story-settings.md#story-style-violence-and-content-boundaries)。
 
 1. 在 **模式提示词** 的 **Game story settings** 下，开启 **Bring story settings to games that use this preset**(将故事设置带入使用此预设的游戏)。
 2. 选择 **Story style**(故事风格) 和 **Violence**(暴力程度)。**Follow rating**(遵循分级) 让每局游戏的暴力程度保持为其分级的默认值。
 3. 可选：填写 **Content boundaries**(内容边界)，每行一项。
-4. 点击 **Save**。
+4. 点击 **Save**(保存)。
 
 在设置向导或 **聊天设置 → 提示词预设** 里为游戏选择这个预设时，游戏会采用预设的故事风格和暴力程度。预设的边界会加入游戏已有的边界，所以游戏自身的边界不会被移除。之后编辑预设，不会改变已经选用它的游戏。复制、导出或导入预设时，这项设置都会保留。
 
@@ -123,18 +129,20 @@ SillyTavern 没有对应位置的标记会被省略，比如聊天摘要、记�
 
 在 **预设** 面板中删除这个预设，也会恢复其默认值，而不会将它移除，因此正在使用它的聊天仍会保留它。
 
-更新带来预设新版本时，只有未编辑过这个预设，Marinara 才会应用新版本。编辑过则保留你的修改，点击 **恢复默认设置** 才会载入新版本。
+如果某次更新带来了这个预设的新版本，只有在你没有编辑过这个预设时，Marinara 才会应用新版本。如果编辑过，你的改动会保留，用 **Restore defaults** 就能换上新版本。
 
 这个预设只提供提示词文字，不提供生成参数，因此 **参数** 页面没有设置。它旧版保存的采样、推理、格式和 Token 设置会被忽略，改用你的连接设置、聊天覆盖值和应用默认值。
+
+<a id="sections-and-markers"></a>
 
 ## 小节与标记
 
 **提示词顺序**就是搭建提示词的地方。小节自上而下依次拼接。
 
 1. 点击 **添加分区**。
-2. 选 **Prompt Block**(提示词块)、标记或智能体小节。列表按小节插入的内容分组，搜索框可以按名称或描述查找。**In preset**(预设中已有) 显示预设已有的内容。
+2. 选择 **提示词块**、标记或智能体区段。列表按区段插入的内容分组，搜索框可以按名称或说明查找。**已在预设中** 显示预设里已有的内容。
 
-**Prompt Block** 是你自己写的文字：系统指令、语气规则，或者任何希望每次提示词里都带上的内容。标记本身没有文字。Marinara 发送提示词时会用聊天里的实时内容把它填上。
+**Prompt block** 是你自己写的文字：系统指令、语气规则，或者任何希望每次提示词里都带上的内容。标记本身没有文字。Marinara 发送提示词时会用聊天里的实时内容把它填上。
 
 | 标记 | 插入的内容 |
 | --- | --- |
@@ -154,9 +162,9 @@ SillyTavern 没有对应位置的标记会被省略，比如聊天摘要、记�
 
 五个较少用到的标记：
 
-- **Current Scene Summary**(当前场景摘要) 和 **Recalled Scenes**(召回的场景) 用来放置 Advanced Memory Recall(高级记忆功能) 生成的摘要。没有 **Recalled Scenes** 标记时，它们会出现在聊天记录之前。见[记忆功能](../agents/memory.md)。
-- **其他角色的公开摘要** 用来放置其他角色的公开摘要，仅在 Individual 模式的 Roleplay 群聊开启 **其他角色的公开摘要** 时生效。放在 **角色信息** 或 **人设** 旁边，可以把出场角色的信息放在一起。没有此标记或标记被隐藏时，摘要会放在第一条系统消息之后。见[群聊](../chats/group-chats.md)。
-- **当前衣橱** 用来放置这个聊天中所有角色的穿着说明。没有此标记时，说明会放在聊天记录之后。隐藏标记则不发送说明。见[创建和编辑角色](../characters/creating-and-editing-characters.md)。
+- **Current scene summary**(当前场景摘要) 和 **Recalled scenes**(召回的场景) 用来放置 Advanced Memory Recall(高级记忆功能) 生成的摘要。没有 **Recalled scenes** 标记时，它们会出现在聊天记录之前。见[Advanced Memory Recall](../agents/advanced-memory.md#preset-placement)。
+- **其他角色的公开摘要** 用来放置其他角色的公开摘要，仅在 Individual 模式的 Roleplay 群聊开启 **其他角色的公开摘要** 时生效。把它放在 **Character Info** 或 **Persona** 旁边，可以让角色信息集中在一起。没有此标记或标记被隐藏时，摘要会放在第一条系统消息之后。见[群聊](../chats/group-chats.md)。
+- **Current Wardrobe**(当前衣橱) 用来放置说明此聊天中每个角色穿着什么的备注。没有这个标记时，它会紧跟在聊天历史之后。隐藏标记即可省略备注。见[创建和编辑角色](../characters/creating-and-editing-characters.md)。
 - **ID macro cards**(ID 宏卡片) 用来放置你在双大括号里写上角色卡 ID、引入提示词的那些角色卡。没有这个标记时，它们会放在默认位置。见[提示词宏](macros.md)。
 
 如果没有启用的 **Dialogue Examples** 标记，非空的对话示例会以预设的包装格式，接在 **Character Info** 里场景设定的后面。想自己决定放在哪里，就加上这个标记。Marinara 永远不会把它放两遍。
@@ -169,7 +177,7 @@ SillyTavern 没有对应位置的标记会被省略，比如聊天摘要、记�
 
 1. 点击小节的名字或箭头，展开它。
 2. 修改它的 **Name** 或角色（**System**、**User** 或 **Assistant**）。
-3. 如果是 **Prompt Block**，编辑 **Content**(内容)。它支持[宏](macros.md)。
+3. 如果是 **Prompt block**，编辑 **Content**(内容)。它支持[宏](macros.md)。
 4. 点击右上角的 **Save**。
 
 行上的控件：
@@ -187,7 +195,7 @@ SillyTavern 没有对应位置的标记会被省略，比如聊天摘要、记�
 2. 点击分组名字可以改名。
 3. 展开某个小节，在它的 **Group**(分组) 下拉菜单里选中这个分组。
 
-用 **XML** 时，一个分组会变成一层父标签。用 **Markdown** 时，它会变成一个标题。删除分组不会删除里面的小节，它们只是不再属于这个分组。 同组中不相邻的区段各自使用独立标签或标题。
+用 **XML** 时，一个分组会变成一层父标签。用 **Markdown** 时，它会变成一个标题。删除分组不会删除里面的小节，它们只是不再属于这个分组。删除分组不会删除其中的区段。区段会保留，但不再属于任何分组。
 
 ### 位置与深度
 
@@ -196,6 +204,8 @@ SillyTavern 没有对应位置的标记会被省略，比如聊天摘要、记�
 - **Ordered (in sequence)**(按顺序) 让小节待在列表里它所处的位置。一般都选这个。
 - **Depth (from end of chat)**(从聊天末尾算起的深度) 按 **Depth**(深度) 数值，把小节放在从聊天末尾往前数指定条消息的位置。深度为 0 表示放在最后一条消息之后。希望模型在最新消息附近看到的提醒，就用它。当 **后处理消息** 设为 **Merge same-role messages**(合并同角色消息)（默认值）时，以这种方式放置或放在 **聊天历史** 之后的 System 小节，会并入它前面的消息一起发送，无论那条消息来自你还是 AI。
 
+<a id="wrap-formats"></a>
+
 ## 包装格式
 
 **Overview** 页面上的 **Wrap format** 决定每个小节怎么包装。
@@ -203,12 +213,14 @@ SillyTavern 没有对应位置的标记会被省略，比如聊天摘要、记�
 | 格式 | 结果 |
 | --- | --- |
 | **XML** | 每个小节都用标签包住。分组会变成父标签。这是默认选项。 |
-| **MARKDOWN** | 每个小节加一个标题。分组会变成层级更高的标题。 |
+| **Markdown** | 每个小节加一个标题。分组会变成层级更高的标题。 |
 | **NONE** | 不加任何包装，内容按原样发出。 |
 
 XML 适合大多数模型。只有某个模型在没有标签时回答得更好，才去试另外两种。
 
-想让某个 **Prompt Block** 不带标签或标题发出，就展开它，开启 **Send without wrapper**(不加包装发送)。分组的标签仍可能包在它外面，所以想让它完全不带包装，就把它移出分组。标记始终保留自己的包装，格式为 **NONE** 时这个开关也会隐藏。
+想让某个 **Prompt block** 不带标签或标题发出，就展开它，开启 **Send without wrapper**(不加包装发送)。分组的标签仍可能包在它外面，所以想让它完全不带包装，就把它移出分组。标记始终保留自己的包装，格式为 **NONE** 时这个开关也会隐藏。
+
+<a id="conversation-and-game-chats"></a>
 
 ## Conversation 和 Game 聊天
 
@@ -216,7 +228,7 @@ XML 适合大多数模型。只有某个模型在没有标签时回答得更好�
 
 下拉菜单下方有一个标记，显示提示词来自哪里。
 
-| 标记 | 含义 |
+| 角标 | 含义 |
 | --- | --- |
 | **Default**(默认) | 内置提示词。 |
 | **Preset**(预设) | 所选预设的提示词。 |
@@ -225,43 +237,69 @@ XML 适合大多数模型。只有某个模型在没有标签时回答得更好�
 
 文本框里显示正在使用的提示词。编辑它，就会生成一份只属于这个聊天的副本。如果你写的内容和预设或默认值完全一样，Marinara 就当作没有自定义。存在自定义修改时，会出现一个重置图标（提示文字是 **Reset to default prompt**(重置为默认提示词)）。
 
-Game 聊天还有更多控件。**Story style**、**Violence**、**Content boundaries** 和 **Rating guidelines**(分级准则) 决定游戏故事可以包含什么。见[游戏中修改这些设置](../game/getting-started.md#change-them-during-a-game)。另外两项用于调整提示词。**GM prompt style**(GM 提示词风格) 只替换 Game 提示词，而聊天本地的修改仍然优先。**Extra instructions**(额外指令) 会把文字追加到 Game 提示词里，上限 2000 个字符，比如“Write in the style of Terry Pratchett.”
+Game 聊天还提供更多控件。**Story style**、**Violence**、**Content boundaries** 和 **Rating guidelines**(分级指南) 决定游戏故事可以包含什么内容。见[在游戏中修改这些设置](../game/story-settings.md#change-them-during-a-game)。另外两个控件用于调整提示词。**GM prompt style**(GM 提示词风格) 只替换 Game 提示词，而聊天本地的修改仍然优先。**Extra instructions**(额外指令) 会把文字追加到 Game 提示词里，上限 2000 个字符，比如“Write in the style of Terry Pratchett.”
+
+<a id="order-sections-for-prompt-caching"></a>
 
 ## 为提示词缓存安排小节顺序
 
-提示词缓存让服务商复用已经读过的提示词开头，从而降低长聊天的费用，加快回复速度。服务商只能复用到与上一条消息相比第一处变化之前的内容。召回的记忆几乎每条消息都会变化，所以放在聊天历史前面时，会让整段历史都无法使用缓存。
+提示词缓存让服务商复用已经读过的提示词开头，从而降低长聊天的费用并加快回复。服务商只能复用到相较于上一条消息首次出现变化的文字之前。因此，把不变的文字放在靠前的位置，经常变化的文字放在提示词靠后的位置。计费方式和最短缓存长度取决于服务商和模型。
 
-要自行安排位置，在预设里添加一个 **Memory Recall** 标记。把它拖到 **Chat History** 下方，或把它的 **Position** 设为 **Depth (from end of chat)**，放入聊天历史中。在故事之前读到记忆，回复会更贴合这些记忆，所以默认位置仍在历史之前。
+以下文字经常随消息变化：
 
-**语义检索** 召回的摘要也会同样变化。**Older Summaries** 标记可以把它们移到历史之后。见[用 Older Summaries 移动召回的摘要](#move-recalled-summaries-with-older-summaries)。
+- **召回的记忆。** 默认放在聊天历史之前，因此当记忆变化时，服务就无法复用缓存的历史。要自行安排记忆的位置，在预设中添加 **Memory Recall** 标记。把它拖到 **Chat History** 下方，或把 **Position** 设为 **Depth (from end of chat)**，将它放进历史中。模型先读记忆再读故事时，回复会更贴近记忆，这就是默认把记忆放在历史之前的原因。
+- **回忆出的摘要。** **Semantic retrieval** 回忆出的摘要也会这样变化。**Older Summaries** 标记可以把它们移到历史下方。见[用 Older Summaries 移动回忆出的摘要](#move-recalled-summaries-with-older-summaries)。
+- **故事过程中会变化的细节**，比如世界书条目或智能体小节。把它们放在 **Chat History** 和 **Recent History** 之间。见[用 Recent History 拆分历史](#split-the-history-with-recent-history)。
+- **判定块和预设变量。** 判定分支发生变化，或判定改变了变量值，都会让服务商无法复用从该位置开始的提示词。前面没有变化的部分仍然可以复用。见[判定块与提示词缓存](#decision-blocks-and-prompt-caching)。
+- **裁剪后的聊天历史。** 如果 **Limit context messages**(限制上下文消息数) 每轮都丢掉最早的一条消息，历史的开头就会每轮变化。见[分批丢弃旧消息](generation-parameters.md#drop-old-messages-in-steps)。
+
+直连 Anthropic 的账号开启 **启用提示词缓存**(启用提示词缓存) 时，Marinara 会标记系统提示词的末尾，以及从最新消息往前数第 **缓存深度**(缓存深度) 条的那条聊天消息（默认 5）。历史之前的改动可能让系统提示词缓存点和后面的历史失效。标记的历史边界之后的改动，可以保留已缓存的部分。聊天有摘要时，还会在 **Past Events** 前加上第三个标记：保存新摘要的那一回合会重新发送 Past Events 和历史，而前面的系统提示词仍从缓存读取。OpenRouter 的 Claude 模型也使用相同标记。见服务商最新的 [Anthropic 提示词缓存指南](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)或 [OpenAI 提示词缓存指南](https://developers.openai.com/api/docs/guides/prompt-caching)。
+
+<a id="decision-blocks-and-prompt-caching"></a>
+
+### 判定块与提示词缓存
+
+小节里可以放判定块 `{{#if decision:"..."}}`，这样那部分只在关于聊天的某条陈述为真时才发送。见[询问 Decision 模型](conditional-prompts.md#asking-the-decision-model)。
+
+经常变化的判定块要放在提示词靠后的位置，比如聊天记录之后的指令或深度较浅的作者注释里。只有答案很少变化时，才把判定放在靠前的位置。预设变量选项也是如此，因为它们的文字会出现在 `{{name}}` 所在的位置。Marinara 自己的答案缓存会在重新生成时复用判定答案，它与服务商的提示词缓存是两回事。见[复用答案](conditional-prompts.md#answer-reuse)。
+
+禁用的小节和分组里的陈述永远不会询问，也不计入 **Decision statements per turn**(每回合判定陈述数)。
+
+## 确认 AI 实际收到了什么
+
+**Peek prompt**(查看提示词) 会显示某条消息完整组装后的提示词。排查奇怪的回复时，这是最快的办法。见 [Peek Prompt：查看 AI 收到的内容](../chats/peek-prompt.md)。
+
+<a id="split-the-history-with-recent-history"></a>
 
 ## 用 Recent History 拆分历史
 
-**近期历史** 在自身位置发送最新消息，**聊天历史** 发送旧消息。两个标记之间的区段会放在新旧消息之间，适合地点或在场人物等变化信息。固定信息保留在 **聊天历史** 上方。
+**Recent History** 在列表中它所在的位置插入最新的聊天消息，**Chat History** 则插入较早的消息。放在两个标记之间的小节会出现在较早和较新的消息之间。故事过程中会变化的细节，比如场景发生在哪里、谁在场，都可以放在这里。始终不变的细节仍放在 **Chat History** 上方。
 
 1. 在 **提示词顺序** 下点击 **添加分区**，选择 **近期历史**，它会放在 **聊天历史** 后。
 2. 展开并设置 **近期消息**，默认 4。
 3. 把 **Lorebook Marker** 或智能体区段等变化内容拖到两者之间。
-4. 点击 **保存**。
+4. 点击 **Save**(保存)。
 
 变化信息靠近最新消息，模型更容易记住；旧消息保持不变，服务可复用提示词缓存。Claude 开启缓存时，历史缓存点位于旧消息末尾。
 
 - **聊天历史** 的 **最大消息数** 计算两部分总和，留空发送全部。
 - 消息少于 **近期消息** 时，全部放入 **近期历史**。
-- **深度（从聊天末尾起算）** 只数聊天消息。深度超过 **近期消息** 会落入旧消息，妨碍复用。
+- 设为 **Depth (from end of chat)** 的小节只按聊天消息计数。深度大于 **Recent messages** 时，小节会落在较早的消息之间，使缓存无法复用这些消息。
 - 没有 **聊天历史** 时发送全部历史。位于它上方或第二个 **近期历史** 不发送内容。每种情况都有行内警告。
 - **XML** 把旧消息放入 `<chat_history>`，新消息放入 `<recent_history>`，最新消息放入 `<last_message>`。
 - 旧版 Marinara 不认识 **近期历史**，导入时可能拒绝此类预设。
 
+<a id="move-recalled-summaries-with-older-summaries"></a>
+
 ## 用 Older Summaries 移动召回的摘要
 
-在开启 **语义检索** 的长篇 Roleplay 聊天中，每次回复会收到最新摘要，以及与当前情节匹配的旧摘要。没有这个标记时，**Chat Summary** 包含两者。有了它，**Chat Summary** 保留近期摘要，**Older Summaries** 在自身位置发送召回的摘要。见[语义检索](../agents/memory.md#semantic-retrieval)。
+在开启 **Semantic retrieval** 的长 Roleplay 聊天里，一条回复会拿到最新的摘要，加上与当前情况相符的较早摘要。没有这个标记时，**Chat Summary** 同时包含两者。有了它，**Chat Summary** 保留近期摘要，**Older Summaries** 则在它所在的位置插入回忆出的摘要。见 [Semantic retrieval](../agents/memory.md#semantic-retrieval)。
 
-按以下顺序，可以让每部分各就其位：
+可以采用下面的顺序：
 
-1. **Chat Summary**：近期摘要，紧挨着它们所衔接的消息之前。
+1. **Chat Summary**：近期摘要，放在这些摘要之后发生的消息前面。
 2. **Chat History**：较早的消息。
-3. **Older Summaries**：故事当前回顾的内容。
+3. **Older Summaries**：与当前情况相符的较早摘要。
 4. 世界书标记和其他会变化的小节。
 5. **Recent History**：最新消息。
 
@@ -274,20 +312,8 @@ Game 聊天还有更多控件。**Story style**、**Violence**、**Content bound
 - 隐藏这个标记后，召回的摘要会回到 **Chat Summary**。
 - 开启 Advanced Memory 时，这个标记不发送任何内容，因为 Advanced Memory 会自行放置摘要。
 - 一个预设中只有第一个 **Older Summaries** 生效。
-- **Peek Prompt** 在 **Exact Text Model Request**(实际文本模型请求) 标记下显示每条摘要的位置。它的 **Live Preview**(实时预览) 不召回摘要，因此其中所有摘要都在 **Chat Summary** 里。
+- **Peek prompt** 在 **Exact Text Model Request**(实际文本模型请求) 标记下显示每条摘要的位置。它的 **Live preview**(实时预览) 不召回摘要，因此其中所有摘要都在 **Chat Summary** 里。
 - 旧版 Marinara 不认识 **Older Summaries**，导入时可能拒绝包含它的预设。
-
-## 判定块与提示词缓存
-
-小节里可以放判定块 `{{#if decision:"..."}}`，这样那部分只在关于聊天的某条陈述为真时才发送。见[询问 Decision 模型](conditional-prompts.md#asking-the-decision-model)。
-
-经常变化的判定块要放在提示词靠后的位置，比如聊天记录之后的指令里。分支一旦变化，服务商可能就无法复用从这个位置开始的提示词，所以靠前的变化会损失大部分缓存节省。前面没有变化的部分仍然可以复用。只有答案很少变化时，才把判定放在靠前的位置。见[提示词缓存](conditional-prompts.md#prompt-caching)。
-
-禁用的小节和分组里的陈述永远不会询问，也不计入 **Decision statements per turn**(每回合判定陈述数)。
-
-## 确认 AI 实际收到了什么
-
-**Peek Prompt**(查看提示词) 会显示某条消息完整组装后的提示词。排查奇怪的回复时，这是最快的办法。见 [Peek Prompt：查看 AI 收到的内容](../chats/peek-prompt.md)。
 
 ## 相关指南
 

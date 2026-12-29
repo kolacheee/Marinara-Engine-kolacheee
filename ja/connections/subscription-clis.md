@@ -1,6 +1,6 @@
 # Claude、ChatGPT、Grokのサブスクリプション接続
 
-**Claude (Subscription)**、**OpenAI (ChatGPT)**、**Grok CLI (Subscription)**の3つのサービスでは、APIキーの代わりに、すでに料金を払っているプランを使ってチャットできます。小さなコマンドラインツール(CLI)をインストールし、一度サインインします。あとはMarinara Engineがそのサインインを再利用します。Marinaraには何も貼り付けません。
+**Claude (Subscription)**、**OpenAI (ChatGPT)**、**Grok CLI (Subscription)** の3つのサービスでは、APIキーの代わりに、すでに料金を払っているプランを使ってチャットできます。小さなコマンドラインツール(CLI)をインストールし、一度サインインします。あとはMarinara Engineがそのサインインを再利用します。Marinaraには何も貼り付けません。
 
 必要なプランは次のとおりです。
 
@@ -36,13 +36,28 @@ curl -fsSL https://x.ai/cli/install.sh | bash
 
 うまくいかなかった場合:
 
-- **Marinara could not use the login on this computer.**と表示された場合は、Marinaraのコンピューターで、CLIがインストールされていないか、サインインしていない状態です。そのコンピューターでサインインのコマンドを実行してから、**Try again**(もう一度試す)をクリックします。
+- **Marinara could not use the login on this computer.** と表示された場合は、Marinaraのコンピューターで、CLIがインストールされていないか、サインインしていない状態です。そのコンピューターでサインインのコマンドを実行してから、**Try again**(もう一度試す)をクリックします。
 
 ## Claude (Subscription)
 
-ここから先のセクションは任意の設定です。チャットするだけなら必要ありません。
+このサービスは、Claude Codeを通じてClaudeのプランを使います。`CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI`が`false`でなく、このコンピューターのClaude Codeが、Marinaraに必要なバージョンと同じかそれより新しければ、Marinaraはそちらを実行します。そうでなければ、Marinara自身のClaude Codeのコピーを実行します。
 
-このサービスは、Claude Codeを通じてClaudeのプランを使います。モデルエディターである**Edit model**(モデルの編集)には、プロンプトキャッシュ、**Fast mode**、**Diagnose model routing**(モデルのルーティングを診断)の3つの追加の操作があります。
+Marinaraは、Claude Codeの使用状況の統計、エラーレポート、更新の確認をオフにした状態でClaude Codeを起動します。もう一度オンにするには、Marinaraが動いているコンピューターの[`.env`ファイル](../CONFIGURATION.md#edit-the-env-file)に`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=`という行を追加します。`=`の後には何も書きません。
+
+モデルエディターである**Edit model**(モデルの編集)には、このサービス向けにプロンプトキャッシュ、**Fast mode**、**Diagnose model routing**(モデルのルーティングを診断)の3つの追加の操作があります。詳しくは下で説明します。チャットするだけなら必要ありません。
+
+<a id="when-marinara-downloads-claude-code"></a>
+
+### MarinaraによるClaude Codeのダウンロード
+
+コンピューターにソースからインストールしたMarinaraとDocker版には、Marinara自身のClaude Codeのコピーが含まれています。デスクトップアプリには含まれておらず、その分約400 MB小さくなっています。デスクトップアプリは、このコンピューターに十分新しいClaude Codeが見つからない場合、アカウントを初めてテストしたとき、またはそのアカウントで初めてメッセージを送ったときにコピーをダウンロードします。Androidにはダウンロードできるコピーがないため、MarinaraはTermuxにインストールしたClaude Codeを使います。
+
+- ダウンロードは約190 MBで、データフォルダーで約400 MBのディスク容量を使います。
+- ダウンロード元はnpmレジストリで、[外向きのプロキシ](../CONFIGURATION.md#outbound-http-proxy)を設定していればそれを経由します。Marinaraは使う前にファイルを検証します。
+- それまでは、アカウントを追加するウィンドウと、モデルエディターの**Provider tests**(接続テスト)に、MarinaraがClaude Codeをダウンロードすることとそのサイズが表示されます。ダウンロード中は進行状況が表示されます。送ったメッセージは、ダウンロードが終わるまで待機します。
+- それでも、`claude login`で一度サインインする必要があります。アカウント追加の手順2と同じです。
+
+ダウンロードに失敗すると、モデルエディターに原因が表示されます。**Try again**(再試行)をクリックするか、`npm i -g @anthropic-ai/claude-code`でClaude Codeを自分でインストールしてから、もう一度アカウントをテストしてください。`CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI`が`false`でなければ、Marinaraはそのインストールを使います。ダウンロードをオフにするには、`CLAUDE_SUBSCRIPTION_DOWNLOAD_CLI=false`を設定します([連携とその他](../CONFIGURATION.md#integrations-and-extras)を参照)。
 
 ### Extended token caching
 
@@ -79,13 +94,13 @@ Codexが答える前にどれだけ考えるかを設定するには、**Edit mo
 
 モデルエディターで**Use the Grok CLI default**(Grok CLIのデフォルトを使う)を選ぶと、モデルが空のままになり、CLIが自分でモデルを選びます。エディターでは、ロールプレイにはたいてい`grok-composer-2.5-fast`がいちばん無難なモデルだと案内しています。MarinaraはCLIをヘッドレスで実行し、Grok自身のツール、記憶、Web検索、プラン、サブエージェントをオフにしているためです。
 
-Marinaraは、CLIがコーディング作業のためにホームフォルダーから読み込む内容も除外します。Claude CodeやCursorのルール、`CLAUDE.md`ファイル、スキル、フック、MCPサーバーが対象です。xAIに送るチャットのリクエストにはこれらを含めないため、各リクエストが小さくなります。Grokの返信のトークン数はCLI自体から取得し、xAIがキャッシュから読み取ったトークンも含みます。
+Marinaraは、CLIがホームフォルダー内のコーディング用のファイルや設定を読み込むことも防ぎます。Claude CodeやCursorのルール、`CLAUDE.md`ファイル、スキル、フック、MCPサーバーが対象です。xAIに送るチャットのリクエストにはこれらを含めないため、各リクエストが小さくなります。Grokの返信のトークン数はCLI自体から取得し、xAIがキャッシュから読み取ったトークンも含みます。
 
 ## プランの使用量
 
 Claude (Subscription)とOpenAI (ChatGPT)の接続では、プランの上限をどれだけ使ったかを表示できます。
 
-1. 接続の行にある**⋯**をクリックし、**Edit connection**(接続の編集)を選んで、**Usage and balance**(使用量と残高)を開きます。
+1. 接続の行にある **⋯** をクリックし、**Edit connection**(アカウントを編集)を選んで、**Usage and balance**(使用量と残高)を開きます。
 2. 外部の情報の読み取りがオフになっている場合は、**Turn on**(オンにする)をクリックします。
 3. **Show the usage meter on the card**(カードに使用量メーターを表示)をオンにして、保存します。
 

@@ -2,6 +2,8 @@
 
 Rozszerzenia osobiste to kod domyślnie wyłączony i zatwierdzany skrótem treści, uruchamiany w dwóch odizolowanych środowiskach. Domyślnie dostępna jest tylko jedna klasa rozszerzeń: wersje robocze przygotowane przez Professor Mari. Każde inne źródło to rozszerzenie zewnętrzne, które wymaga otwarcia dwóch niezależnych bramek przez osobę obsługującą serwer.
 
+Ta strona zawiera niezmienniki, trasy i walidację dla opiekunów projektu. Obsługę od strony użytkownika opisują [Rozszerzenia osobiste](../extending/personal-extensions.md), a API dla autorów, manifest i limity – [Pisanie rozszerzeń osobistych](../extending/writing-personal-extensions.md).
+
 ## Niezmienniki bezpieczeństwa
 
 Te właściwości muszą pozostać prawdziwe:
@@ -27,7 +29,7 @@ Bramek pilnują trasy API i usługi środowiska uruchomieniowego. Ukrycie kontro
 
 ## Przechowywanie danych i polityka
 
-Tabela plikowa `installed_extensions` przechowuje metadane, kod wykonywalny, `contentHash`, `approvedHash`, źródło oraz do dziesięciu wcześniejszych wersji kodu. Prywatne ustawienia rozszerzenia korzystają z kluczy `app_settings` z przedrostkiem `extension-storage:`. Zgoda z sekcji **Danger Zone** zapisuje się pod kluczem `external-extensions-enabled`.
+Tabela plikowa `installed_extensions` przechowuje metadane, kod wykonywalny, `contentHash`, `approvedHash`, źródło oraz wcześniejsze wersje kodu do ustawionego limitu (0–10, domyślnie 10, `PERSONAL_EXTENSION_MAX_REVISIONS`). Prywatne ustawienia rozszerzenia korzystają z kluczy `app_settings` z przedrostkiem `extension-storage:`. Zgoda z sekcji **Danger Zone** zapisuje się pod kluczem `external-extensions-enabled`.
 
 Podczas startu uruchamia się `preparePersonalExtensionTrust`. Stary wiersz bez skrótu zostaje zachowany, ale wyłączony i niezatwierdzony. Wiersz, którego zapisany skrót nie zgadza się już z polami kodu wykonywalnego, również zostaje wyłączony i dostaje nowy odcisk treści.
 
@@ -39,11 +41,14 @@ Powierzchnia zarządzania znajduje się pod `/api/personal-extensions`:
 
 - `GET /policy` zwraca stan obu bramek oraz informację, czy piaskownica serwera jest dostępna.
 - `PATCH /policy/external` zmienia zgodę z sekcji **Danger Zone** i odrzuca wartość `true`, dopóki bramka w pliku `.env` jest zamknięta.
+- `GET /revision-history` i `PATCH /revision-history` odczytują i zmieniają limit rewizji. Jego obniżenie usuwa starsze rewizje i zwraca `409 confirmation_required`, dopóki żądanie nie potwierdzi usunięcia.
 - `GET /` wypisuje wersje robocze od Professor Mari, a wersje zewnętrzne dopiero wtedy, gdy obie bramki są otwarte.
 - `POST /` importuje rozszerzenie zewnętrzne i kończy się odmową, jeśli obie bramki nie są otwarte.
 - `PATCH /:id` edytuje albo wyłącza wersję roboczą.
 - `POST /:id/approve` zatwierdza dokładny aktualny skrót, stosuje bramkę zewnętrzną i odmawia zatwierdzenia rozszerzenia serwerowego bez obsługiwanej piaskownicy systemu operacyjnego.
 - `POST /:id/rollback` przywraca wcześniejszą, wyłączoną wersję.
+- `GET`, `PATCH` i `DELETE /:id/storage` pośredniczą w dostępie do prywatnego magazynu rozszerzenia.
+- `POST /:id/context` zwraca pola postaci i persony, ograniczone uprawnieniami, dla podanego aktywnego czatu.
 - `DELETE /:id` usuwa rozszerzenie razem z prywatnymi ustawieniami.
 
 Metadane zatwierdzonego środowiska uruchomieniowego przeglądarki odczytuje `GET /runtime/client`. Kod z piaskownicy wydaje `GET /:id/sandbox.html?hash=...`. Kod i style pełnej strony wydają `GET /:id/page-runtime.js?hash=...` oraz `GET /:id/page-style.css?hash=...`. Każdy z tych punktów końcowych wymaga, żeby dokładnie ten skrót pozostawał włączony, zatwierdzony i dopuszczony przez politykę; punkty końcowe strony wymagają dodatkowo źródła zewnętrznego i uprawnienia `full_page_access`.
@@ -82,7 +87,7 @@ Klient wyprowadza migawkę z `useChatStore` i wysyła ją, gdy zmienia się akty
 
 Pole `characterId` to ułatwienie dla czatów z jedną postacią i przy czatach grupowych pozostaje `null`; `characterIds` zawiera każdego aktywnego uczestnika. Pole `personaId` jest dostępne tylko z uprawnieniem `read_active_persona`. Bez aktywnego czatu `chatId`, `characterId`, `personaId` i `persona` mają wartość `null`, a `characterIds` oraz `characters` są puste. Rozszerzenia mogą bezpiecznie używać tych identyfikatorów jako kluczy we własnym prywatnym magazynie.
 
-Uprawnienie `read_active_characters` pozwala, żeby `characters` zawierało wyłącznie te pola aktywnych kart: `id`, `name`, `description`, `personality`, `scenario`, `firstMessage`, `exampleDialogue`, `creator`, `characterVersion`, `tags`, `backstory`, `appearance`, `aboutMe` i `conversationDisplayName`. Uprawnienie `read_active_persona` pozwala, żeby `persona` zawierała wyłącznie `id`, `name`, `description`, `personality`, `scenario`, `backstory`, `appearance`, `tags`, `aboutMe` i `conversationDisplayName`. Serwer wyprowadza oba zestawy z aktywnego czatu, stosuje limity dla pojedynczych pól i dla całości, a identyfikatora rekordu przysłanego przez klienta nigdy nie uznaje za dowód uprawnień.
+`read_active_characters` i `read_active_persona` dodają dozwolone pola wymienione w sekcji [Używanie kontekstu aktywnego czatu](../extending/writing-personal-extensions.md#use-active-chat-context) poradnika dla autorów; dbaj, by ta lista i lista dozwolonych pól w `personal-extension-context.ts` były zgodne. Serwer wyprowadza oba zestawy z aktywnego czatu, stosuje limity dla pojedynczych pól i dla całości, a identyfikatora rekordu przysłanego przez klienta nigdy nie uznaje za dowód uprawnień.
 
 Zdolności deklaruje się w danych rozszerzenia, zapisuje przy każdej wersji, pokazuje w sekcji **Settings** (Ustawienia) i w oknie zatwierdzania oraz wlicza do skrótu kodu wykonywalnego. Aplikacja wysyła najpierw migawkę z samymi identyfikatorami, a potem uzupełnia ją przez zatwierdzonego pośrednika danego rozszerzenia. Wątek Worker niezależnie odrzuca niezadeklarowane rekordy, odrzuca rekordy postaci o identyfikatorach spoza `characterIds`, ponownie stosuje limity i zamraża wynik.
 
@@ -95,16 +100,7 @@ Wywołanie `marinara.ui.showWindow({ title, elements, onEvent, onClose })` zwrac
 - `panel`: wpis, który otwiera zaufany panel boczny **Extensions** aplikacji Marinara Engine.
 - `command`: wpis w oknie Command Center, który uruchamia istniejący `button`, `menu-item` lub `panel` z tej samej wersji rozszerzenia.
 
-Polecenia zawierają `targetContributionId` i nie mają wywołań zwrotnych `onActivate` ani `onEvent`. Host rozwiązuje cel na podstawie identyfikatora rozszerzenia, skrótu treści i identyfikatora wkładu. Brakujący cel albo cel z innej wersji kończy się odmową. Na przykład:
-
-```js
-marinara.ui.registerContribution({
-  id: "open-weather",
-  kind: "command",
-  label: "Open weather controls",
-  targetContributionId: "weather-panel",
-});
-```
+Polecenia zawierają `targetContributionId` i nie mają wywołań zwrotnych `onActivate` ani `onEvent`. Host rozwiązuje cel na podstawie identyfikatora rozszerzenia, skrótu treści i identyfikatora wkładu. Brakujący cel albo cel z innej wersji kończy się odmową. Przykłady dla autorów są w [Pisaniu rozszerzeń osobistych](../extending/writing-personal-extensions.md#add-a-marinara-rendered-panel).
 
 Przyciski panelu bocznego przyjmują `position: "header"`, `"before-content"` lub `"after-content"`. Przyciski górnego paska pomijają `position`. Ikony to ograniczone długością nazwy kebab-case z katalogu Lucide aplikacji Marinara; nieobsługiwane nazwy wracają do ikony puzzla.
 

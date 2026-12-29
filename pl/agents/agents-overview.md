@@ -1,6 +1,6 @@
 # Agenci: pomocnicy AI w czatach
 
-Agenci to niewielcy pomocnicy AI, którzy działają wokół głównej odpowiedzi w czacie. Jeden śledzi godzinę i pogodę, inny dobiera wyraz twarzy postaci, a jeszcze inny rysuje obraz do ważnej chwili. Z tego przewodnika dowiesz się, jak instalować agentów, jak włączyć ich w czacie i jak sprawdzić, czy zadziałali.
+Agenci to niewielcy pomocnicy AI, którzy działają przed wygenerowaniem głównej odpowiedzi w czacie, w trakcie jej generowania lub po nim. Jeden śledzi godzinę i pogodę, inny dobiera wyraz twarzy postaci, a jeszcze inny rysuje obraz do ważnej chwili. Z tego przewodnika dowiesz się, jak instalować agentów, jak włączyć ich w czacie i jak sprawdzić, czy zadziałali.
 
 ## Czym są agenci
 
@@ -46,17 +46,21 @@ Opcje w karcie **Sterowanie trackerami**:
 
 Wybór dotyczy tego agenta w tym czacie. Pasujące wpisy podlegają zwykłym regułom wyzwalania lorebooków i trafiają do tego agenta, także przy ręcznych ponowieniach. To ustawienie nie dodaje książki do głównej odpowiedzi ani do niezwiązanych agentów, ale agenci uruchamiani razem mogą też widzieć te same wpisy. Usunięte lub niedostępne książki nie dostarczają niczego.
 
+<a id="when-agents-run"></a>
+
 ## Kiedy działają agenci
 
-Każdy agent działa w jednym punkcie wokół odpowiedzi, nazywanym jego **pipeline phase** (faza w potoku przetwarzania). Każdy wbudowany agent ma wartość domyślną. Można ją zmienić w edytorze agenta.
+Każdy agent działa w jednym punkcie wokół odpowiedzi, nazywanym jego **Pipeline Phase** (faza w potoku przetwarzania). Każdy wbudowany agent ma wartość domyślną. Można ją zmienić w edytorze agenta.
 
 | Faza | Kiedy działa | Przykłady |
 | --- | --- | --- |
-| **Pre-Generation** | Przed odpowiedzią. Może dodać kontekst do promptu. | Wyszukiwanie wiedzy |
+| **Pre-generation** | Przed odpowiedzią. Może dodać kontekst do promptu. | Wyszukiwanie wiedzy |
 | **Parallel** | Równocześnie z odpowiedzią. Nie może jej zmienić. | Reakcje publiczności na żywo |
 | **Post-Processing** | Po odpowiedzi. Może ją odczytać, a agenci przepisujący mogą ją zmienić. | Większość trackerów, czyszczenie tekstu, obrazy |
 
-Gdy ponawiasz uruchomienie agenta dla wcześniejszej odpowiedzi, silnik odtwarza wcześniejszy stan zapisanych [zmiennych czatu](../prompts/macros.md#chat-variables), korzystając ze zmian zapisanych przy każdej odpowiedzi. Ręczna zmiana w Ustawieniach czatu może nadal pojawić się przy ponowieniu, ponieważ nie ma historii odpowiedzi.
+Gdy ponawiasz uruchomienie agenta dla wcześniejszej odpowiedzi, silnik odtwarza wcześniejszy stan zapisanych [zmiennych czatu](../prompts/macros.md#chat-variables), korzystając ze zmian zapisanych przy każdej odpowiedzi. Ręczne zmiany w ustawieniach czatu nie są przypisane do żadnej odpowiedzi, więc agent może je nadal widzieć.
+
+<a id="tell-whether-an-agent-ran"></a>
 
 ## Jak sprawdzić, czy agent zadziałał
 
@@ -64,6 +68,19 @@ Gdy ponawiasz uruchomienie agenta dla wcześniejszej odpowiedzi, silnik odtwarza
 - Sekcja **Agent activity** (aktywność agentów) w **Ustawienia czatu** wymienia krótkie notatki od agentów. Jej ikona kręci się, gdy agenci pracują, a gdy któryś zawiedzie, pokazuje kropkę. Zobacz [Agent activity](../roleplay/getting-started.md#agent-activity).
 - Agenci **Prose Guardian** i **Continuity Checker** zmieniają tekst odpowiedzi. Oczyszczona albo poprawiona odpowiedź oznacza, że zadziałali.
 - Pełny ślad daje przełącznik **Debug mode** (tryb diagnostyczny) w **Ustawienia → Zaawansowane → Rozwiązywanie problemów**. Zapisuje on prompt i odpowiedź każdego agenta w konsoli serwera, a wpisy diagnostyczne agentów pojawiają się też w konsoli przeglądarki. Panel Cached prompt injections widać w zakładce **Injections** (wstawienia do promptu) w sekcji **Agent activity**.
+
+### Jak przeczytać, co myślał agent
+
+Niektóre modele myślą, zanim odpowiedzą. Ich myśli pokazują, dlaczego agent podjął taką decyzję. To pomaga, gdy dopracowujesz jego prompt albo wybierasz dla niego model.
+
+1. Włącz **Tryb debugowania** w **Ustawienia → Zaawansowane → Rozwiązywanie problemów**.
+2. Wyślij wiadomość albo uruchom agenta ponownie.
+3. Otwórz zakładkę **Injections** w sekcji **Agent activity**.
+4. W części **Agent thoughts** (myśli agentów) kliknij agenta. Jeśli wykonał kilka wywołań, każde ma własną etykietę.
+
+Jeśli na liście widać, że agent nie wysłał myśli, jego model nie myślał albo ich nie udostępnił. Większość agentów myśli tylko wtedy, gdy konto, z którego korzystają, ma ustawiony poziom **Reasoning Effort** (poziom rozumowania). Zobacz [Parametry agentów](../prompts/generation-parameters.md#parameters-for-agents).
+
+Marinara pokazuje ostatnie 20 000 znaków myśli z każdego wywołania i nie zapisuje ich razem z czatem. Znikają, gdy zaczyna się następna odpowiedź, gdy użyjesz **Clear all** (wyczyszczenie wszystkich), gdy otworzysz inny czat i gdy odświeżysz stronę. Widać je też w konsoli serwera.
 
 ## Sprawdzanie, którego modelu używa każdy agent
 
@@ -83,9 +100,11 @@ Gdy model agenta zawiedzie i zastąpi go model z ustawienia **Jeśli zawiedzie**
 
 Każdy agent dokłada własne instrukcje, a często też własne wywołanie modelu. Marinara łączy agentów korzystających z tego samego połączenia w jedno wywołanie, o ile to możliwe.
 
-Odczyt nad listą agentów szacuje dodatkowe tokeny i wywołania na turę. Stuknij ikonę pomocy obok niego, aby zobaczyć szczegóły. Gdy obciążenie jest duże, odczyt robi się bursztynowy i dostaje ikonę ostrzeżenia. Rzeczywisty koszt jest wyższy, bo z każdym wywołaniem idzie historia czatu i szczegóły postaci.
+Odczyt nad listą agentów szacuje dodatkowe tokeny i wywołania na turę. Stuknij ikonę pomocy obok niego, aby zobaczyć szczegóły. Gdy obciążenie jest duże, odczyt robi się bursztynowy i dostaje ikonę ostrzeżenia. Rzeczywisty koszt jest wyższy od szacowanego, bo każde wywołanie wysyła też historię czatu i szczegóły postaci.
 
-Jeśli widzisz ostrzeżenie, usuń niepotrzebnych agentów albo przenieś część na tańsze lub lokalne połączenie. Zapisane w połączeniu ustawienie **Reasoning Effort** (poziom rozumowania) dotyczy też korzystających z niego agentów. Zobacz [Parametry agentów](../prompts/generation-parameters.md#parameters-for-agents).
+Jeśli widzisz ostrzeżenie, usuń niepotrzebnych agentów albo przenieś część na tańsze lub lokalne połączenie. Zapisane w połączeniu ustawienie **Reasoning effort** (poziom rozumowania) dotyczy też korzystających z niego agentów. Zobacz [Parametry agentów](../prompts/generation-parameters.md#parameters-for-agents).
+
+<a id="install-and-update-agents"></a>
 
 ## Instalowanie i aktualizowanie agentów
 
@@ -96,7 +115,7 @@ Otwórz **Biblioteka → Agenci**. Działa na komputerze i na telefonie.
 - **Zestawy startowe** instaluje gotowy zestaw agentów naraz. **Nowy agent** rozpoczyna tworzenie [własnego agenta](custom-agents.md).
 - Wybierz agenta, żeby zobaczyć jego opis, rozmiar pliku do pobrania, uprawnienia, zgodność i **Version history** (historia wersji). Kliknij **Get**, aby go zainstalować. Menu **⋯** zawiera opcję **Uninstall** (odinstalowanie).
 - Agent przeznaczony dla nowszej wersji aplikacji Marinara pokazuje **Needs app update** (wymaga aktualizacji aplikacji) zamiast **Pobierz**. Zaktualizuj aplikację, a potem go pobierz. **Zainstaluj wszystkie** pomija takiego agenta.
-- Menu **⋯** obok tytułu zawiera opcje **Update all** (aktualizacja wszystkich), **Install all** (instalacja wszystkich), **Refresh catalog** (odświeżenie katalogu) i **Uninstall all** (odinstalowanie wszystkich).
+- Menu **⋯** obok tytułu zawiera opcje **Update all** (aktualizacja wszystkich, gdy są dostępne aktualizacje), **Install All** (instalacja wszystkich), **Własne źródła** (gdy serwer na nie pozwala, zobacz [Repozytoria agentów i rozszerzenia zewnętrzne](agent-repositories.md)), **Refresh catalog** (odświeżenie katalogu) i **Odinstaluj wszystkie**.
 
 Formularz nowego czatu i **Ustawienia czatu → Agenci** grupują zainstalowanych agentów w tych samych sekcjach, a dodatkowo w sekcji **Własni agenci** na agentów, których tworzysz. **Apps** to pakiety z własną zakładką Home, takie jak Noodle i Slurp. Używa się ich osobno, zamiast dodawać je do czatu.
 
@@ -132,5 +151,6 @@ Przy aktualizacji z wersji aplikacji Engine, która miała te funkcje wbudowane,
 - [Agenci do pobrania: przegląd pakietów](built-in-agents.md)
 - [Awatary 2D i 3D](avatars.md)
 - [Tworzenie własnych agentów](custom-agents.md)
+- [Repozytoria agentów i rozszerzenia zewnętrzne](agent-repositories.md)
 - [Zatwierdzanie zapisów agentów i Agent Suite](approvals-and-agent-suite.md)
 - [Pasek HUD i trackery w trybie Roleplay](../roleplay/hud-and-trackers.md)

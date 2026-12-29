@@ -46,7 +46,7 @@ Die Einstellungen haben zehn Tabs. Auf einem Tablet steht **Touch-Gesten** am En
 | **Conversation** | **Conversation-Layout**, **Zeitpläne & Zeitzone** (die Zeitzone, nach der sich die Zeitpläne aller Charaktere richten, sowie **Charakterzeitpläne**), **Conversation-Hintergrund**. Siehe [Zeitpläne](../conversation/schedules.md). |
 | **Roleplay** | **Tracker-Panel**, **Roleplay-Nachrichten**, **Avatars**, **Visual Novel** |
 | **Game** | **Game-Text**, **Game-Grafiken**, **Spielressourcen**. Siehe [Game Assets](../game/game-assets.md). |
-| **Media** | **Generierungsstandards**, **Bildgenerierung**, **Videogenerierung**, **Prompt-Überschreibungen**. Bildgrößen (Leinwände), Stile und Vorlagen für Bild-Prompts findest du unter **Bibliothek → Chat-Setups → Bildeinstellungen**; **Bildgenerierung** zeigt hier die aktuellen Einstellungen an und öffnet sie. Bis du den Agenten Illustrator installierst, zeigt dieser Tab nur **Illustrator-Agent herunterladen**: Seine weiteren Abschnitte (Generierungsstandards, Medienwarteschlange, Prompt-Überschreibungen) erscheinen, sobald der Agent installiert ist. Bilder aus einem Chat oder einer Galerie zu erstellen funktioniert auch ohne ihn. Siehe [Stilprofile](../media/style-profiles.md) und [Prompt Overrides](../prompts/prompt-overrides.md). |
+| **Media** | **Generierungsstandards**, **Bildgenerierung**, **Videogenerierung**, **Prompt-Überschreibungen**. Bildgrößen (Leinwände), Stile und Vorlagen für Bild-Prompts findest du unter **Bibliothek → Chat-Setups → Bildeinstellungen**; **Bildgenerierung** zeigt hier die aktuellen Einstellungen an und öffnet sie. Bis du den Agenten Illustrator installierst, zeigt dieser Tab nur **Illustrator-Agent herunterladen**: Seine weiteren Abschnitte (Generierungsstandards, Medienwarteschlange, Prompt-Überschreibungen) erscheinen, sobald der Agent installiert ist. Bilder aus einem Chat oder einer Galerie zu erstellen funktioniert auch ohne ihn. Siehe [Stilprofile](../media/style-profiles.md) und [Prompt Overrides](../media/prompt-overrides.md). |
 | **Data** | **SillyTavern-Import**, **Backup & Wiederherstellung**, **Kürzlich gelöscht**, **Chat-Exporte**, **Speicher bereinigen**, **Daten löschen**. Siehe [Marinara sichern und wiederherstellen](../data/backup-and-restore.md) und [Daten löschen oder zurücksetzen](../data/clearing-data.md). |
 | **Advanced** | **Updates**, **Server**, **Zeitlimits & Wiederholungen**, **Eigene Anfrageparameter**, **Lorebooks**, **Security**, **Access**, **Multiplayer**, **Troubleshooting**. Siehe [Der Tab Advanced](#the-advanced-tab). |
 
@@ -76,9 +76,11 @@ Wenn du **New layout** unter **Settings → Appearance → Theme** abgeschaltet 
 | **Professor Mari** | Suche, kurze Antworten, die Größe der Fenster für die Suche und Professor Mari, ihre Berechtigungen und ihr Aussehen. Siehe [Professor Mari](../home/professor-mari.md). |
 | **Benachrichtigungen** | Position von Hinweisen, Benachrichtigungstönen, Browser- und Android-Benachrichtigungen sowie Push über ntfy. Siehe [Benachrichtigungen](#notifications). |
 
+<a id="language"></a>
+
 ### Sprache
 
-| Einstellung | Was sie bewirkt |
+| Einstellung | Funktion |
 | --- | --- |
 | **Language** | Legt die Sprache der Oberfläche fest. Sie ändert keine Prompts ans Modell und keinen Chat-Inhalt. Noch nicht übersetzter Text erscheint auf Englisch. Arabisch nutzt ein Layout von rechts nach links. Standard: Englisch. |
 | **Dokumentationssprache** | Legt die Sprache der eingebauten Anleitungen fest. Siehe unten. Standard: Englisch. |
@@ -89,7 +91,7 @@ Bei **Dokumentationssprache** ist Englisch fest eingebaut. Wähle eine andere Sp
 
 ### Bestätigungen, Hilfe und Extras
 
-| Einstellung | Was sie bewirkt |
+| Einstellung | Funktion |
 | --- | --- |
 | **Vor dem Löschen bestätigen** | Fragt nach, bevor ein Chat, Charakter, eine Persona, ein Lorebook oder Preset nach Kürzlich gelöscht verschoben wird. Standard: aus, weil Rückgängig und Kürzlich gelöscht es zurückholen. Endgültiges Löschen fragt immer nach. |
 | **Hilfe-Schaltfläche in Chats anzeigen** | Zeigt **What's on this screen?** in den Chat-Einstellungen für Conversation-, Roleplay- und Game-Chats (die Schaltfläche **?** im klassischen Layout). Schalte die Option aus, um sie zu entfernen. Standard: an. |
@@ -100,7 +102,9 @@ Bei **Dokumentationssprache** ist Englisch fest eingebaut. Wähle eine andere Sp
 
 **Show Android status bar** und **Open Android launcher** befinden sich unter **Settings → Appearance → Layout** und sind nur in der Android-App verfügbar.
 
-### Notifications
+<a id="notifications"></a>
+
+### Benachrichtigungen
 
 Marinara spielt einen eingebauten Ton für Benachrichtigungen ab. So nutzt du deinen eigenen Ton:
 
@@ -112,6 +116,10 @@ Marinara spielt einen eingebauten Ton für Benachrichtigungen ab. So nutzt du de
 Der Ton spielt auf jedem Gerät, das mit diesem Server verbunden ist. Du kannst ihn anhören, ersetzen oder entfernen. Kann Marinara die Datei nicht lesen, spielt es den eingebauten Ton. Die Datei ist Teil von Backups und Profil-Exporten.
 
 **Hintergrundbenachrichtigungen** betreffen Conversation-Nachrichten, die Charaktere von sich aus senden. **Benachrichtigungen bei abgeschlossener Generierung** betreffen Antworten, die du selbst in Conversation, Roleplay und Game Mode startest. Beide funktionieren, während Marinara geöffnet, aber nicht im Vordergrund ist. Sie zeigen nie Nachrichteninhalte. **Position der Benachrichtigungen** legt fest, wo Fehlermeldungen und andere Hinweise erscheinen, auf Computern, Tablets und Handys gleichermaßen. **Unten** (Standard) zeigt sie am Computer oder auf einem quer gehaltenen Tablet unten rechts und auf einem Handy oder hochkant gehaltenen Tablet am unteren Rand, immer über dem Nachrichtenfeld und den Schaltflächen eines Dialogs. **Oben** zeigt sie oben mittig, direkt unter der oberen Leiste und darunterliegenden Seitenüberschriften, Werkzeugleisten oder Chat-Schaltflächen, damit sie diese Bedienelemente nicht verdecken. Wenn du auf eine andere Seite wechselst, verschwinden Hinweise zur vorherigen Seite.
+
+In der Marinara-Engine-App auf deinem Handy findest du beide Arten unter **This app** (Diese App). Die Benachrichtigungen erscheinen nur, während die App nicht auf dem Bildschirm ist. Schaltest du eine davon zum ersten Mal ein, fragt dein Handy, ob die App dir Benachrichtigungen senden darf.
+
+<a id="get-notifications-on-your-phone-while-marinara-is-closed"></a>
 
 #### Benachrichtigungen auf dem Handy bei geschlossenem Marinara
 
@@ -130,7 +138,7 @@ Zwei Schalter bestimmen die Auslöser:
 
 Die Nachricht nennt den Absender und „Open Marinara to read it.“. **Nachrichtenvorschau anzeigen** sendet stattdessen die ersten bis zu 200 Zeichen. Antippen öffnet den Chat unter **Zu öffnende Adresse**, anfangs der beim Aktivieren genutzten Adresse. Ändere sie, falls dein Handy eine andere braucht.
 
-> **Hinweis:** Bei `ntfy.sh` gehen Titel und Vorschau durch einen öffentlichen Server. Wer das Topic kennt, kann sie lesen. Bei Bekanntwerden klick auf **Neues Thema**. Für eigene Infrastruktur betreibe einen ntfy-Server und trage seine Adresse unter **ntfy-Server** ein. Ein LAN-Server funktioniert.
+> **Hinweis:** Mit `ntfy.sh` laufen Titel und Vorschauen der Benachrichtigungen über einen öffentlichen Server, und jeder, der das Topic kennt, kann sie lesen. Kennt inzwischen jemand anderes das Topic, klick auf **New topic** (Neues Thema). Damit alles auf deinen eigenen Rechnern bleibt, lass einen eigenen ntfy-Server laufen und trag seine Adresse unter **ntfy server** (ntfy-Server) ein. Dafür reicht auch ein Server in deinem lokalen Netzwerk.
 
 Bei fehlgeschlagenem Test erklärt Marinara den Grund. Meist ist **ntfy-Server** vom Marinara-Server nicht erreichbar.
 
@@ -171,7 +179,7 @@ Der Abschnitt **Responses** hat **Type out replies as they arrive (streaming)**,
 
 Diese Regeln ändern, wie Chat-Text unter **Einstellungen → Chatten → Textformatierung** behandelt wird. **Bold dialogue in quotes** und **Convert LaTeX symbols** ändern nur, wie Text aussieht, deine gespeicherten Nachrichten bleiben also gleich. **Quote style** schreibt die Anführungszeichen in dem Text um, den du tippst und speicherst.
 
-| Einstellung | Was sie bewirkt |
+| Einstellung | Funktion |
 | --- | --- |
 | **Bold dialogue in quotes** | Zeigt Text in Anführungszeichen fett. Standardmäßig an. |
 | **Convert LaTeX symbols** | Zeigt LaTeX-Mathebefehle als Symbole. Code bleibt unangetastet. Standardmäßig an. |
@@ -206,6 +214,8 @@ Diese Schalter findest du unter **Einstellungen → Chatten → Nachrichteninfos
 
 **Include reasoning in exports** und **Include private notes in exports** befinden sich unter **Einstellungen → Daten → Chat-Exporte**. Siehe [Chats exportieren und importieren](../chats/export-import.md).
 
+<a id="the-shortcuts-tab"></a>
+
 ## Der Tab „Kürzel“
 
 - **Tastenkürzel** listet alle Tasten auf, auf die Marinara reagiert, gruppiert nach ihrem Einsatzort, mit **Anleitung lesen**. Drück <kbd>?</kbd>, während du nicht tippst, um die Liste zu öffnen.
@@ -215,6 +225,8 @@ Auf einem Handy oder Tablet sind beide getrennt: **Touch-Gesten** ist auf einem 
 
 Siehe [Tastenkürzel und Touch-Gesten](../home/shortcuts-and-gestures.md) und [Touch-Gesten](../chats/messages.md#touch-gestures).
 
+<a id="the-advanced-tab"></a>
+
 ## Der Tab Advanced
 
 | Abschnitt | Was er enthält | Mehr dazu |
@@ -223,15 +235,15 @@ Siehe [Tastenkürzel und Touch-Gesten](../home/shortcuts-and-gestures.md) und [T
 | **Server** | **Server neu starten** | |
 | **Zeitlimits & Wiederholungen** | Wie lange auf langsame Backends gewartet wird, und **Retry failed provider calls** | [Server-Konfiguration – Referenz](../CONFIGURATION.md) |
 | **Eigene Anfrageparameter** | Wiederverwendbare Steuerelemente für anbieterspezifische Anfragefelder | [Generierungsparameter](../prompts/generation-parameters.md) |
-| **Lorebooks** | **Stable lorebook picks** und **Lorebook activation stats** | [Funktionsschalter](../configuration/features.md) |
+| **Lorebooks** | **Stable lorebook picks** und **Lorebook activation stats** | [Funktionsschalter](features.md) |
 | **Security** | Das Admin-Geheimnis, **Allow custom Agent imports**, **Allow third-party extension imports** und **Load images from other websites in messages** | [Fernzugriff](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions) |
-| **Access** | Die Anmeldung für den Fernzugriff, **Add a device** und was dieser Server hereinlässt | [Fernzugriff](../REMOTE_ACCESS.md) |
+| **Access** | Die Anmeldung aus der Ferne, **Auf Handy oder Tablet öffnen** (die Adresse und ein QR-Code), **Gerät hinzufügen** und was dieser Server hereinlässt | [Fernzugriff](../REMOTE_ACCESS.md) |
 | **Multiplayer** | Gemeinsam über mehrere Geräte in einem Chat spielen (in Arbeit) | [Server-Konfiguration – Referenz](../CONFIGURATION.md) |
 | **Troubleshooting** | **Support-Diagnose kopieren**, **Debug mode** (protokolliert Modell-Payloads in der Serverkonsole), **Konsole öffnen** und **Show tap timings** | [Fehlerbehebung](../TROUBLESHOOTING.md#the-app-feels-slow-on-a-phone-or-tablet) |
 
 ## Wie sich Einstellungen zwischen Geräten abgleichen
 
-Marinara speichert die meisten Einstellungen auf dem Server, damit sie dir zwischen Browsern und Geräten folgen.
+Marinara speichert die meisten Einstellungen auf dem Server, sodass dieselben Einstellungen in jedem Browser und auf jedem Gerät gelten, das du nutzt.
 
 1. Du änderst eine Einstellung unter **Settings**.
 2. Etwa eine Sekunde später speichert Marinara sie auf dem Server.
@@ -246,7 +258,7 @@ Neben den **Einstellungen** folgen dir auch diese Dinge: die Sortierung jeder Li
 Eine Einstellung mit dem Hinweis **Nur auf diesem Gerät** neben ihrem Namen wird nur in diesem Browser gespeichert. Stelle sie auf jedem Gerät erneut ein. Dazu gehören:
 
 | Einstellung | Wo |
-| ------------------------------------------------------------------- | --------------------------------------------- |
+| --- | --- |
 | **Anzeigegröße**, **Chat-Schriftgröße** | **Einstellungen → Erscheinungsbild → Schriftarten & Textgröße** |
 | **Breite der Desktop-Seitenleiste** (auch durch Ziehen am Rand der Seitenleiste einstellbar) | **Einstellungen → Erscheinungsbild → Layout** |
 | **Neues Layout**, **Akzentpuls**, **RGB-Modus** | **Einstellungen → Erscheinungsbild → Theme** |

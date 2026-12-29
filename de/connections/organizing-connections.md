@@ -62,6 +62,8 @@ Klick am Ende einer Modellzeile auf **⋯**, oder klick mit der rechten Maustast
 | **Export** | Speichert das Modell in einer Datei. |
 | **Remove** | Löscht das Modell nach einer Bestätigung. Die Bestätigung listet auf, was es nutzt. |
 
+<a id="folders"></a>
+
 ## Ordner
 
 Ordner gruppieren deine Modelle, zum Beispiel **RP** und **Work**. Ein Modell liegt jeweils in nur einem Ordner.
@@ -80,6 +82,8 @@ Mit Shuffle wählt ein Chat jedes Mal ein anderes Modell, wenn er eine Antwort s
 2. Öffne in einem Chat **Modell für diesen Chat** im Eingabebereich des Chats oder **Chat-Einstellungen → Verbindung → Modell** und wähl **Shuffle**.
 
 Jede Antwort greift dann auf ein zufälliges Modell aus deinem Shuffle-Pool zurück.
+
+<a id="pick-some-models-more-often"></a>
 
 ### Manche Modelle häufiger auswählen
 
@@ -105,6 +109,8 @@ Das klassische Connections-Panel hat einige zusätzliche Funktionen. Wechsle mit
 - **⋯** an einer Verbindung enthält außerdem **Test**, **Select models** (mehrere Modelle verschieben oder löschen), **Duplicate** sowie **Turn off** / **Turn on**.
 - **More actions** (Weitere Aktionen, drei Punkte) oben im Panel enthält **Alle Verbindungen einklappen**, **Alle Verbindungen ausklappen**, **Show only Off or Needs key** und **Show cost badges**.
 
+<a id="export-and-import"></a>
+
 ## Exportieren und importieren
 
 Verbindungen lassen sich in eine Datei exportieren – als Backup oder für den Umzug auf eine andere Installation. Später importierst du sie wieder.
@@ -115,7 +121,7 @@ Verbindungen lassen sich in eine Datei exportieren – als Backup oder für den 
 - **Alles exportieren:** Klick oben auf der Connections-Seite auf **Alle Verbindungen exportieren**, das Upload-Symbol neben **Import**. Marinara erinnert dich daran, dass die Datei keine Keys enthält. Klick auf **Export** (Exportieren).
 - **Importieren:** Klick oben auf der Connections-Seite auf **Import** (Importieren). Zieh eine oder mehrere Dateien (`.json`, `.jsonl` oder `.zip`) in das Fenster, oder klick, um sie auszuwählen. Das gilt auch für die exportierte `marinara-connections.zip`. Jede importierte Verbindung hat einen leeren Key, bis du ihn ausfüllst.
 
-Ein einzelnes Modell wird als `.connection.json`-Datei heruntergeladen. Mehrere kommen gemeinsam als `marinara-connections.zip`. Sterne sind enthalten. Der Modellkatalog des Dienstes ist es nicht; er wird neu geladen, wenn du die Modelle der Verbindung zum ersten Mal öffnest.
+Ein einzelnes Modell wird als `.connection.json`-Datei heruntergeladen. Mehrere kommen gemeinsam als `marinara-connections.zip`. Sterne sind enthalten. Der Modellkatalog des Dienstes ist nicht enthalten; er wird neu geladen, wenn du die Modelle der Verbindung zum ersten Mal öffnest.
 
 ## Verwandte Anleitungen
 

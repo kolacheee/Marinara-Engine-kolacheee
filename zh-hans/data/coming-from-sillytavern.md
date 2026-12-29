@@ -51,6 +51,8 @@
 - **搜索能找到所有内容。** **Ctrl+K** 可以查找聊天、角色、设置和指南，运行命令，还能借助 Professor Mari 回答问题。
 - **Professor Mari。** Marinara 的内置助手会回答应用相关问题，也能帮你制作角色、世界书和智能体。从主页打开她。
 
+<a id="not-available-or-different"></a>
+
 ## 尚不支持或有所不同的功能
 
 | SillyTavern 中的功能 | Marinara 中的情况 |

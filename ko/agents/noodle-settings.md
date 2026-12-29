@@ -32,13 +32,13 @@ Noodle 설정은 모두 전역 설정입니다. 모든 페르소나와 채팅에
 
 **Refreshes/day**가 0보다 크면 Marinara는 하루를 같은 크기의 구간으로 나누고 각 구간 안에서 무작위 시각을 하나씩 고릅니다. 예정된 시각은 시간대와 함께 **Automatic schedule** 아래에 표시됩니다. 앞으로 올 시각 옆의 연필을 클릭하면 다른 시간으로 옮길 수 있습니다. 이미 지난 시각, 완료된 시각, 중복되는 시각은 고를 수 없습니다.
 
-자동 새로고침은 서버 안에서 실행되므로 Noodle 페이지를 닫아 두어도 되지만, Marinara는 실행 중이어야 합니다. 새로고침이 실패하면 스케줄에 오류를 표시하고 나중에 다시 시도하며, 실패가 거듭되면 더 오래 기다립니다. 예정된 시각을 여러 번 놓쳤다면 성공한 만회 새로고침 한 번으로 대신합니다.
+자동 새로고침은 서버 안에서 실행되므로 Noodle 페이지를 닫아 두어도 되지만, Marinara는 실행 중이어야 합니다. 새로고침이 실패하면 스케줄에 오류를 표시하고 나중에 다시 시도하며, 실패가 거듭되면 더 오래 기다립니다. 예정된 시각을 여러 번 놓쳤다면 새로고침 한 번이 성공하면 놓친 새로고침을 모두 대신합니다.
 
 <a id="translation"></a>
 
 ## Translation(번역)
 
-**Translate posts automatically**(게시물 자동 번역)는 기본값이 **off**이고 Noodle 1.5.0 이상이 필요합니다. 켜면 내 페르소나가 쓰지 않은 모든 게시물과 댓글 아래에 번역을 표시하므로, 하나하나 **Translate**(번역)를 클릭할 필요가 없습니다. Noodle은 채팅의 **Translation** 설정에서 **Save translator defaults**(번역기 기본값 저장)로 저장한 번역기 기본값을 사용합니다. 저장된 기본값이 없으면 Google Translate를 사용해 영어로 번역합니다. [메시지 번역](../integrations/message-translation.md)을 참고하세요. 이미 대상 언어로 쓰인 글에는 번역을 따로 붙이지 않고, 직접 숨긴 번역은 계속 숨겨 두며, 스위치를 끄면 아직 대기 중인 번역을 중단합니다.
+**Translate posts automatically**(게시물 자동 번역)는 기본값이 **off**입니다. 켜면 내 페르소나가 쓰지 않은 모든 게시물과 댓글 아래에 번역을 표시하므로, 하나하나 **Translate**(번역)를 클릭할 필요가 없습니다. Noodle은 채팅의 **Translation** 설정에서 **Save translator defaults**(번역기 기본값 저장)로 저장한 번역기 기본값을 사용합니다. 저장된 기본값이 없으면 Google Translate를 사용해 영어로 번역합니다. [메시지 번역](../integrations/message-translation.md)을 참고하세요. 이미 대상 언어로 쓰인 글에는 번역을 따로 붙이지 않고, 직접 숨긴 번역은 계속 숨겨 두며, 스위치를 끄면 아직 대기 중인 번역을 중단합니다.
 
 번역은 자동으로 만든 것이든 **Translate**로 만든 것이든 이 브라우저에 저장됩니다. 타임라인을 새로 고치거나, Noodle에서 나갔다가 돌아오거나, 페이지를 다시 불러와도 저장된 번역이 다시 표시됩니다. 다른 기기나 데이터를 삭제한 브라우저에서는 다시 번역합니다. **Reset Noodle Timeline**(Noodle 타임라인 초기화)도 저장된 번역을 지웁니다.
 
@@ -110,7 +110,7 @@ Noodle은 첫 프로필을 준비하기 전에 활성 계정을 먼저 고릅니
 
 작동하지 않는 경우: 이미지 생성을 켰는데 쓸 수 있는 이미지 모델이 없으면 새로고침이 막히고 "Choose an image generation connection for Noodle first."가 표시됩니다. 이미지 생성에 실패하면 한 번 다시 시도합니다. 다시 실패하면 새로고침은 계속 진행되고 텍스트만 있는 깔끔한 게시물을 공개합니다.
 
-이 이미지 프롬프트에 쓰는 템플릿은 **Noodle Post Image**입니다. **Settings → Media → Prompt overrides**(설정 → 미디어 → 프롬프트 재정의)에서 편집하세요. 이미지 지침은 이 템플릿으로 들어가고, 그 결과는 스타일 프로필을 거칩니다. [이미지와 동영상을 위한 Prompt Overrides](../prompts/prompt-overrides.md)와 [이미지 스타일 프로필](../media/style-profiles.md)을 참고하세요. Professor Mari는 캐릭터 카드가 없어서 이미지 게시물에 내장 아바타와 참조 그림을 사용합니다.
+이 이미지 프롬프트에 쓰는 템플릿은 **Noodle Post Image**입니다. **Settings → Media → Prompt overrides**(설정 → 미디어 → 프롬프트 재정의)에서 편집하세요. 이미지 지침은 이 템플릿으로 들어가고, 그 결과는 스타일 프로필을 거칩니다. [이미지와 동영상을 위한 Prompt Overrides](../media/prompt-overrides.md)와 [이미지 스타일 프로필](../media/style-profiles.md)을 참고하세요. Professor Mari는 캐릭터 카드가 없어서 이미지 게시물에 내장 아바타와 참조 그림을 사용합니다.
 
 <a id="image-understanding"></a>
 
@@ -130,7 +130,7 @@ Noodle은 첫 프로필을 준비하기 전에 활성 계정을 먼저 고릅니
 
 이 섹션에서는 새로고침에서 글을 쓰는 모델의 어조와 기억을 조정합니다.
 
-- **Enhanced tone & continuity**(향상된 말투 및 연속성): 기본값은 **off**입니다. 켜면 각 계정의 말투가 기본값인 밝은 어조 대신 그 계정 자신의 Personality, Description, Backstory에 더 기댑니다. 같은 새로고침 안에서 계정끼리 서로의 게시물에 반응하거나 인용하거나 맞서도록 유도합니다. 오래된 게시물을 떠올리는 빈도가 높아지고, 활성 계정과 관련 있는 게시물을 우선합니다. 회상 지시도 과거 게시물 언급을 자제시키는 대신 허용합니다. 꺼 두면 Noodle 본래의 어조와 회상 방식이 그대로 유지됩니다.
+- **Enhanced tone & continuity**(향상된 말투 및 연속성): 기본값은 **off**입니다. 켜면 각 계정의 말투가 기본값인 밝은 어조 대신 그 계정 자신의 Personality, Description, Backstory에 더 많이 따릅니다. 같은 새로고침 안에서 계정끼리 서로의 게시물에 반응하거나 인용하거나 맞서도록 유도합니다. 오래된 게시물을 떠올리는 빈도가 높아지고, 활성 계정과 관련 있는 게시물을 우선합니다. 회상 지시도 과거 게시물 언급을 자제시키는 대신 허용합니다. 꺼 두면 Noodle 본래의 어조와 회상 방식이 그대로 유지됩니다.
 - **Use generated character schedules**(생성된 캐릭터 스케줄 사용): 기본값은 **off**입니다. 켜면 참여하는 캐릭터마다 오늘 자로 이미 생성된 Conversation 스케줄이 있을 때 Noodle이 함께 넣습니다. Noodle이 직접 스케줄을 만들거나 새로 고치지는 않습니다. 현재 지역 날짜와 시각은 이 설정과 관계없이 모든 새로고침에 들어갑니다.
 
 ### 작성 모델의 어조 바꾸기
@@ -200,10 +200,10 @@ Noodle과 채팅은 두 방향으로 컨텍스트를 주고받을 수 있습니�
 | **Min active** | 2 | 1에서 100(Random range일 때만) |
 | **Max active** | 5 | 1에서 100(Random range일 때만) |
 | **Active count** | Max active와 같음 | 1에서 100(Exact count일 때만) |
-| **Posts** | 8 | 0에서 100 |
-| **Replies** | 12 | 0에서 200 |
-| **Reposts** | 4 | 0에서 100 |
-| **Likes** | 18 | 0에서 500 |
+| **Posts**(게시물) | 8 | 0에서 100 |
+| **Replies**(답글) | 12 | 0에서 200 |
+| **Reposts**(리포스트) | 4 | 0에서 100 |
+| **Likes**(좋아요) | 18 | 0에서 500 |
 | **Image generation** | off | on 또는 off |
 | **Image width** | 1024 | 64에서 4096 |
 | **Image height** | 1536 | 64에서 4096 |

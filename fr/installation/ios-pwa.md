@@ -1,6 +1,6 @@
 # Guide PWA pour iOS / iPadOS
 
-Utilise Marinara Engine sur un iPhone ou un iPad. Apple ne permet pas au serveur Marinara de tourner sur ces appareils : tu ouvres donc dans Safari un serveur qui tourne sur un autre appareil. Tu peux ensuite l'enregistrer sur ton écran d'accueil sous forme de PWA. Une PWA (Progressive Web App) est un site web qui s'ouvre dans sa propre fenêtre, comme une application.
+Utilise Marinara Engine sur un iPhone ou un iPad. Marinara ne peut pas encore tourner sur ces appareils : tu ouvres donc dans Safari un Marinara qui tourne sur un autre appareil. Tu peux ensuite l'enregistrer sur ton écran d'accueil sous forme de PWA. Une PWA (Progressive Web App) est un site web qui s'ouvre dans sa propre fenêtre, comme une application.
 
 ## Quelqu'un t'a envoyé l'adresse
 
@@ -16,42 +16,36 @@ C'est tout. Le reste de ce guide sert à configurer toi-même le serveur. Voir a
 
 1. Installe et démarre Marinara sur un ordinateur, un serveur domestique ou un téléphone Android (voir la liste ci-dessous). Laisse-le tourner.
 2. Définis une connexion sur cet ordinateur. Voir [Accès à distance](../REMOTE_ACCESS.md#option-1-login-recommended).
-3. Trouve l'adresse IP de l'ordinateur (voir plus bas).
-4. Sur ton iPhone ou ton iPad, ouvre **Safari** et va sur `http://` suivi de cette adresse IP et de `:7860`.
+3. Dans Marinara, sur cet ordinateur, va dans **Paramètres → Avancé → Accès**. Sous **Ouvrir sur un téléphone ou une tablette**, tu vois l'adresse et son QR code. Si aucune adresse ne s'affiche, voir [Trouver l'adresse toi-même](#find-the-address-yourself) ci-dessous.
+4. Sur ton iPhone ou ton iPad, scanne le QR code avec l'appareil photo, ou ouvre **Safari** et va à l'adresse.
 
 N'utilise pas `127.0.0.1` sur ton iPhone ou ton iPad. Cette adresse désigne l'iPhone lui-même.
 
 ## Où tourne le serveur
 
-Le serveur peut tourner sur :
+Lance Marinara sur l'un de ces appareils et laisse-le tourner :
 
-- Un PC Windows : [Guide d'installation sous Windows](windows.md).
-- Un ordinateur Mac ou Linux : [Guide d'installation macOS / Linux](macos-linux.md).
-- Un téléphone Android avec Termux : [Guide d'installation Android (Termux)](android-termux.md).
-- Un conteneur Docker ou Podman : [Lancer via un conteneur](containers.md).
+- Un ordinateur Windows, macOS ou Linux avec l'[application de bureau](desktop-app.md). Suis ensuite [Laisser d'autres appareils se connecter](desktop-app.md#let-other-devices-connect).
+- Un serveur domestique ou un ordinateur avec [Docker ou Podman](containers.md).
+- Une ancienne installation : [Windows](windows.md), [macOS ou Linux](macos-linux.md) ou [Termux sur Android](android-termux.md).
 
-## Se connecter depuis Safari
+L'[application Android](android-app.md) ne peut pas servir d'autres appareils.
 
-Avant de commencer : le serveur doit tourner et laisser entrer ton appareil, en général avec une connexion. Voir [Accès à distance](../REMOTE_ACCESS.md).
+<a id="quick-path"></a>
+<a id="connect-from-safari"></a>
+<a id="find-the-address-yourself"></a>
 
-1. Mets l'appareil serveur et ton iPhone ou ton iPad sur le même réseau, par exemple le Wi-Fi de la maison. Pour te connecter depuis ailleurs, utilise Tailscale, un outil gratuit qui relie tes appareils dans un réseau privé, via internet.
-2. Trouve l'adresse IP de l'appareil serveur. Sur l'ordinateur serveur, lance une commande dans un terminal (une fenêtre dans laquelle tu tapes des commandes) et lis l'adresse, qui ressemble à `192.168.1.42`.
+## Ouvrir Marinara dans Safari
 
-   - Windows (invite de commandes) : `ipconfig`. Lis la valeur **IPv4 Address** (adresse IPv4).
-   - Linux : `hostname -I`.
-   - macOS : `ipconfig getifaddr en0`.
+1. Suis [Accès depuis un téléphone ou une tablette](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet) sur l'appareil serveur : définis une connexion et trouve l'adresse sous **Paramètres → Avancé → Accès**. Si aucune adresse ne s'affiche, voir [Trouver l'adresse toi-même](../REMOTE_ACCESS.md#find-the-address-yourself).
+2. Sur ton iPhone ou ton iPad, scanne le QR code avec l'appareil photo, ou ouvre **Safari** et va à l'adresse, par exemple `http://192.168.1.42:7860`.
+3. Connecte-toi avec le nom d'utilisateur et le mot de passe du serveur. Si tu vois plutôt une page de configuration, saisis le code de configuration à usage unique affiché dans le log du serveur (le journal du serveur) et choisis un nom d'utilisateur et un mot de passe.
 
-3. Ouvre **Safari** et va à cette adresse. Remplace `<host-ip>` par cette adresse IP. Le port par défaut est `7860`.
+L'écran d'accueil de Marinara se charge. N'utilise pas `127.0.0.1` sur ton iPhone ou ton iPad. Cette adresse désigne l'iPhone lui-même. Pour te connecter depuis un autre réseau, utilise [Tailscale](../REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale).
 
-```text
-http://<host-ip>:7860
-```
+Si ça n'a pas marché : vérifie que le serveur tourne toujours et que les deux appareils sont sur le même réseau ou sur Tailscale. Vérifie l'adresse IP et le port. Voir [Résoudre les problèmes de Marinara Engine](../TROUBLESHOOTING.md#app-not-loading-on-mobile--another-device).
 
-4. L'écran d'accueil de Marinara se charge.
-
-Si tu vois une page de connexion, connecte-toi avec le nom d'utilisateur et le mot de passe du serveur. Si tu vois une page de configuration, saisis le code de configuration à usage unique affiché dans le log du serveur (le journal du serveur) et choisis un nom d'utilisateur et un mot de passe. Voir [Accès à distance](../REMOTE_ACCESS.md).
-
-Si ça n'a pas marché : vérifie que le serveur tourne toujours et que les deux appareils sont sur le même réseau ou sur Tailscale. Vérifie l'adresse IP et le port. Voir [Résoudre les problèmes de Marinara Engine](../TROUBLESHOOTING.md).
+<a id="add-to-home-screen"></a>
 
 ## Ajouter à l'écran d'accueil
 
@@ -62,6 +56,8 @@ Si ça n'a pas marché : vérifie que le serveur tourne toujours et que les deux
 
 Une icône Marinara apparaît sur ton écran d'accueil. Touche-la pour ouvrir Marinara dans sa propre fenêtre, sans la barre d'adresse de Safari.
 
+<a id="what-the-home-screen-app-keeps"></a>
+
 ### Ce que conserve l'application de l'écran d'accueil
 
 L'application de l'écran d'accueil conserve son propre stockage de navigateur, séparé de Safari. Tes chats, personnages et la plupart de tes réglages sont sur le serveur, donc tu les retrouves tous. Ce que Marinara enregistre par navigateur repart de zéro dans l'application : la progression dans **À essayer**, la disposition des widgets de l'accueil et les conseils des modes de chat que tu as déjà vus.
@@ -71,6 +67,8 @@ L'application de l'écran d'accueil conserve son propre stockage de navigateur, 
 Une PWA fonctionne mieux en HTTPS, une connexion sécurisée dont l'adresse commence par `https://`. Une simple adresse `http://` fonctionne dans Safari. Certaines versions d'iOS et d'iPadOS limitent une application de l'écran d'accueil sur une simple adresse `http://`. Si cela arrive, sers Marinara en HTTPS, ou garde-le en signet Safari.
 
 Tailscale seul ne fait pas passer une adresse en HTTPS. Utilise une configuration Tailscale qui sert le HTTPS, ou demande au propriétaire du serveur de placer Marinara derrière du HTTPS. Voir [Accès à distance](../REMOTE_ACCESS.md#serving-over-https).
+
+<a id="clearing-and-reinstalling-the-pwa"></a>
 
 ## Effacer et réinstaller la PWA
 
@@ -95,7 +93,7 @@ Il arrive que Safari garde une ancienne version de l'application, ou que l'appli
 - Si aucune connexion n'existe, saisis sur la page de configuration le code de configuration à usage unique du log du serveur.
 - Si le serveur n'affiche aucun code, définis la connexion sur l'appareil serveur, sous **Settings → Advanced → Access** (Paramètres → Avancé → Accès).
 - Une erreur **403** peut signifier que ton iPhone n'est pas dans `IP_ALLOWLIST`. C'est le propriétaire du serveur qui modifie cette liste.
-- La PWA ne peut pas réinitialiser la connexion du serveur. Le propriétaire du serveur lance `node scripts/reset-login.mjs` dans le dossier Marinara du serveur (dans Docker : `docker exec <container> node scripts/reset-login.mjs`), ou modifie une connexion définie dans `.env`.
+- La PWA ne peut pas réinitialiser la connexion du serveur. Le propriétaire du serveur peut la réinitialiser : voir [Option 1 : connexion](../REMOTE_ACCESS.md#option-1-login-recommended).
 
 Voir [Verrouillé après une mise à jour](../REMOTE_ACCESS.md#locked-out-after-updating).
 

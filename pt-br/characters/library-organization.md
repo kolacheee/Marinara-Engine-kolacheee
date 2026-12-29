@@ -2,6 +2,8 @@
 
 A página **Personagens** da Biblioteca (à direita) lista todos os personagens que você criou ou importou. Use-a para buscar, ordenar, agrupar personagens em pastas, marcar favoritos, filtrar por tags e exportar ou excluir vários de uma vez.
 
+<a id="the-characters-page"></a>
+
 ## A página Personagens
 
 Abra **Biblioteca → Personagens**. A página mostra os personagens como cartões com retratos. No topo:
@@ -22,6 +24,8 @@ Em uma janela larga, a página Personagens, assim como a Tela inicial e as outra
 
 Clique em um cartão para abrir o personagem. O botão **Chat** dele inicia um chat com esse personagem. Com muitos personagens, clique em **Carregar mais** na parte de baixo. No teclado, as teclas de seta movem o foco entre os nomes dos cartões (<kbd>Home</kbd> e <kbd>End</kbd> vão para o primeiro e o último), e <kbd>Enter</kbd> abre o card.
 
+<a id="very-wide-windows-the-side-panel"></a>
+
 ### Janelas muito largas: o painel lateral
 
 Quando a própria página é muito larga (cerca de 2560 pixels ou mais com a barra lateral aberta, como em um monitor ultrawide), Personagens, Personas, Lorebooks e Presets mostram um **painel lateral** ao lado da lista. A lista mantém a largura habitual de cerca de 1300 pixels, o painel fica logo ao lado, e os dois ficam centralizados juntos na página. Documentação, Configurações, Início e um chat com janelas acopladas ao lado seguem a mesma regra. Janelas mais estreitas, incluindo as de 1920 e 1440 pixels, não mudam. As páginas sem painel lateral (os editores, Conexões, Configurações de chat, Scripts de regex e os chats de Conversation) ficam centralizadas nessa mesma largura, em vez de se estenderem pela tela. Na página da Professor Mari, as respostas dela e a caixa onde você escreve mantêm uma largura de leitura de cerca de 800 pixels, centralizada, em todas as telas.
@@ -31,6 +35,8 @@ Quando a própria página é muito larga (cerca de 2560 pixels ou mais com a bar
 - Para um lorebook, ele mostra as entradas em uma tabela (palavras-chave, tokens e quando cada uma é ativada); clique em uma entrada para lê-la. Para um preset, ele mostra os detalhes e os chats que o usam. Os dois têm **Abrir editor** e **Abrir ao lado**.
 - **Abrir ao lado** abre o item no segundo lado da visualização dividida, e a lista fica no primeiro. Na visualização dividida, cada lado é mais estreito, então o painel deixa de aparecer ali.
 - **Ocultar painel**, na linha do título do painel, o esconde nesse tipo de página (Personagens, Lorebooks…), em todos os dispositivos. **Mostrar painel**, ao lado do título da página, o traz de volta.
+
+<a id="a-cards-actions"></a>
 
 ### Ações de um cartão
 
@@ -55,6 +61,8 @@ Arraste um cartão e solte antes ou depois de outro cartão. O menu de ordenaç�
 3. Arraste um cartão para cima da pasta ou use **Mover para uma pasta** no menu do cartão.
 
 Uma pasta aberta sem nada dentro informa que está vazia e como preenchê-la. Clique no nome de uma pasta para recolhê-la ou expandi-la. O número ao lado do nome é a quantidade de personagens que ela contém. **Excluir pasta**, no menu **⋯** da pasta, remove apenas a pasta: os personagens dela voltam para a página.
+
+<a id="export-or-delete-many-characters"></a>
 
 ### Exportar ou excluir vários personagens
 
@@ -81,6 +89,8 @@ No topo do painel, você pode:
 A biblioteca completa preserva o card selecionado, a ordenação e a posição da rolagem quando você abre um personagem para editar e volta.
 
 Cada linha mostra o avatar, o nome, uma linha de título opcional, o criador e a versão, até 3 tags e uma estimativa aproximada de tokens. Um pequeno selo de estrela marca um favorito. Passe o mouse sobre uma linha para ver **Duplicate** (duplicar) e **Delete** (excluir). Se você tiver muitos personagens, clique em **Load more** (carregar mais), no rodapé, para carregar a próxima página.
+
+<a id="search"></a>
 
 ## Busca
 
@@ -111,7 +121,7 @@ O menu suspenso de ordenação do painel clássico tem:
 | **Most tokens** (mais tokens) | Cards maiores primeiro, pelo tamanho estimado mostrado em cada linha. As pastas são ordenadas pelo total dos cards delas. |
 | **Fewest tokens** (menos tokens) | Cards menores primeiro. |
 
-As ordenações por tamanho ajudam a encontrar cards para enxugar ou desenvolver. A contagem é uma estimativa do texto do próprio card, não uma contagem feita pelo tokenizador do seu modelo. Personas, lorebooks e presets de prompt oferecem as mesmas duas ordenações.
+A ordenação por tamanho ajuda a encontrar cartões para encurtar ou ampliar. A contagem estima o tamanho do texto do próprio cartão, sem usar o tokenizador do modelo. Personas, lorebooks e presets de prompt oferecem as mesmas duas opções.
 
 Para definir uma ordem manual, arraste uma linha para cima ou para baixo, ou pressione <kbd>Alt</kbd>+<kbd>Up</kbd> ou <kbd>Alt</kbd>+<kbd>Down</kbd> em uma linha com foco. Qualquer um dos dois muda a ordenação para **Manual order**.
 
@@ -127,13 +137,15 @@ Para tirar um personagem, passe o mouse sobre a linha dele dentro da pasta e cli
 
 Em uma tela sensível ao toque, mantenha uma linha pressionada para pegá-la e depois arraste. Um swipe normal continua rolando a lista.
 
-Para mover vários de uma vez, segure uma linha e toque em outras linhas com um segundo dedo para levá-las junto como uma pilha. Depois, solte a pilha sobre uma pasta.
+Para mover vários de uma vez, segure uma linha e toque em outras linhas com um segundo dedo para adicioná-las a uma pilha. Depois, arraste a pilha para uma pasta.
 
 Para excluir uma pasta, passe o mouse sobre ela e clique no botão de lixeira dela. Uma pasta com personagens pede confirmação: **Delete "name"? Its N characters will stay in the library and move out of the folder.** Uma pasta vazia é removida na hora. Excluir uma pasta nunca exclui os personagens que estão dentro dela.
 
+<a id="folders-inside-folders"></a>
+
 ## Pastas dentro de pastas
 
-Uma pasta pode conter outras pastas, até seis níveis de profundidade. Por exemplo, uma pasta **Fantasia** pode conter uma pasta para cada série. As pastas se aninham da mesma forma nas páginas Personagens, Personas, Lorebooks, Presets, Scripts de regex e Configurações de chat, em **Conexões**, na lista de chats e nos painéis clássicos.
+Uma pasta pode conter outras pastas, até seis níveis de profundidade. Por exemplo, uma pasta **Fantasia** pode ter uma pasta para cada série. As pastas se aninham da mesma forma nas páginas Personagens, Personas, Lorebooks, Presets, Scripts de regex e Configurações de chat, em **Conexões**, na lista de chats e nos painéis clássicos.
 
 - Para criar uma pasta dentro de outra, abra o menu **⋯** da pasta (ou clique nela com o botão direito) e escolha **Nova subpasta**, depois digite um nome. Nos painéis clássicos, passe o ponteiro sobre a pasta e clique em **Nova subpasta**.
 - Para colocar uma pasta dentro de outra, arraste-a para essa pasta (o nome dela, ou o centro da imagem nas páginas Personagens e Personas). Em uma tela sensível ao toque, mantenha a pasta pressionada primeiro. Ou escolha **Mover pasta** no menu **⋯** dela e escolha o destino. **Nível superior** a tira de todas as pastas.
@@ -141,7 +153,7 @@ Uma pasta pode conter outras pastas, até seis níveis de profundidade. Por exem
 
 Nas páginas Personagens e Personas, abrir uma pasta mostra as pastas dentro dela acima dos cards, e a linha de voltar sobe uma pasta por vez. Nas páginas de lista, uma pasta dentro de outra fica abaixo dela, com recuo, e fechar uma pasta oculta as pastas dentro dela. O número ao lado de uma pasta conta o que ela e suas subpastas contêm. Uma busca mostra cada pasta com uma correspondência, no nível dela. Os seletores, como os de presets e lorebooks em **Configurações do chat**, também mostram as subpastas abaixo da pasta que as contém.
 
-Excluir uma pasta que fica dentro de outra move o conteúdo dela, incluindo as subpastas, para a pasta acima. Excluir uma pasta do nível superior move suas subpastas para o nível superior.
+Excluir uma pasta que fica dentro de outra move o que ela continha, inclusive as subpastas, para essa outra pasta. Excluir uma pasta do nível superior move as subpastas dela para o nível superior.
 
 Uma pasta não pode ficar dentro de si mesma ou de uma de suas próprias subpastas, nem passar de seis níveis de profundidade. Marinara explica o motivo quando você tenta.
 

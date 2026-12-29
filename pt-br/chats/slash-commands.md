@@ -7,7 +7,7 @@ Um comando de barra é um atalho que você digita na caixa de mensagem, começan
 1. Digite o comando na caixa de mensagem, na parte de baixo do chat.
 2. Clique em **Send** (enviar) ou pressione <kbd>Enter</kbd> se **Send on Enter** (enviar com Enter) estiver ativado para o seu modo de chat. Veja [Enviar mensagens e streaming](sending-and-streaming.md#send-on-enter).
 
-Assim que você digita `/`, um menu com os comandos correspondentes aparece acima da caixa. Cada linha mostra o formato do comando e uma descrição curta. Clique em uma linha para preenchê-la na caixa, acrescente o texto extra e envie. A linha continua visível quando você digita o espaço depois do nome de um comando, para que ainda possa ler o formato. O primeiro <kbd>Enter</kbd> só fecha o menu. A dica da caixa também menciona os comandos: **Escreva a sua resposta, / para comandos** em Roleplay e "Message @Alice, / for commands" em Conversation. No celular, a caixa é estreita demais para isso, então a dica é só **Mensagem…** ou **Escreva…**; digitar `/` continua abrindo o menu. O menu de mais ao lado da caixa oferece os comandos mais usados em linhas, e a maioria abre um formulário que preenche o comando para você: veja [O menu de mais](sending-and-streaming.md#the-plus-menu). Isso inclui `/hide`, `/unhide`, `/goto`, `/scene` e `/prompt` nos dois modos e, em Roleplay, `/as`, `/dm`, `/html` e os comandos `/impersonate`.
+Assim que você digita `/`, um menu com os comandos correspondentes aparece acima da caixa. Cada linha mostra o formato do comando e uma descrição curta. Clique em uma linha para preenchê-la na caixa, acrescente o texto extra e envie. A linha continua visível quando você digita um espaço depois do nome do comando, para que ainda possa ler o formato. O primeiro <kbd>Enter</kbd> só fecha o menu. A dica da caixa também menciona os comandos: **Escreva a sua resposta, / para comandos** em Roleplay e "Message @Alice, / for commands" em Conversation. No celular, a caixa é estreita demais para isso, então a dica é só **Mensagem…** ou **Escreva…**; digitar `/` continua abrindo o menu. O menu de mais ao lado da caixa oferece os comandos mais usados em linhas, e a maioria abre um formulário que preenche o comando para você: veja [O menu de mais](sending-and-streaming.md#the-plus-menu). Isso inclui `/hide`, `/unhide`, `/goto`, `/scene` e `/prompt` nos dois modos e, em Roleplay, `/as`, `/dm`, `/html` e os comandos `/impersonate`.
 
 Nas tabelas, o formato de cada comando fica na linha dele. Substitua os rótulos entre colchetes, como `[name]` ou `[range]`, pelos seus próprios valores e não digite os colchetes. As entradas marcadas com `(optional)` podem ser omitidas. O `|` separa alternativas. Muitos comandos têm apelidos mais curtos, como `/cont` para `/continue`. Para ver todos os comandos no aplicativo, digite:
 
@@ -26,7 +26,7 @@ Vários comandos usam números de mensagem. Marinara conta a partir da primeira 
 Estes funcionam em Conversation e em Roleplay.
 
 | Comando | O que faz |
-|---|---|
+| --- | --- |
 | `/help` | Lista todos os comandos de barra. |
 | `/send` | Publica uma mensagem como a sua persona sem pedir uma resposta. As macros são preenchidas, como no **Send**. Formato: `/send [message]`. |
 | `/continue` | Acrescenta mais texto à última resposta da IA, sem uma mensagem nova. Também `/cont`. **Configurações → Conversando → Respostas → Adicionar uma nova linha antes do texto de Continuar escrevendo** define se o texto começa depois de uma linha em branco ou no ponto em que parou. |
@@ -38,7 +38,7 @@ Estes funcionam em Conversation e em Roleplay.
 | `/sys` | Acrescenta uma mensagem de sistema. Ela aparece no chat e orienta o modelo, mas nenhum personagem a diz. Também `/system`. Formato: `/sys [message]`. |
 | `/prompt` | Abre a prévia do prompt deste chat sem enviar uma mensagem. Digitar `{{prompt}}` faz o mesmo. Veja [Espiar o prompt](peek-prompt.md). |
 | `/macros` | Lista as macros de prompt, como `{{user}}` e `{{char}}`. Também `/macro`. |
-| `/photo` | Abre **Generate a picture** (gerar uma imagem) para criar uma imagem e anexá-la à próxima mensagem. O que você digita depois do comando vira a descrição dela. Precisa do agente Illustrator. Veja [Gerar uma imagem](sending-and-streaming.md#generate-a-picture). Formato: `/photo [what it shows (optional)]`. |
+| `/photo` | Abre **Generate a picture** (gerar imagem) para criar uma imagem e anexá-la à próxima mensagem. O que você digitar depois do comando vira a descrição da imagem. Precisa do agente Illustrator. Veja [Gere uma imagem](sending-and-streaming.md#generate-a-picture). Formato: `/photo [what it shows (optional)]`. |
 | `/remind` | Marca um tempo e depois publica um lembrete no chat. Também `/reminder`, `/timer`. Formato: `/remind [time] [message]`. |
 
 Exemplos:
@@ -51,7 +51,7 @@ Exemplos:
 
 `/hide` e `/unhide` aceitam um número, um intervalo ou uma mistura dos dois: `/hide 5`, `/hide 3-8`, `/hide 2-5,9,12`. As mensagens escondidas continuam no chat, mas o modelo não as lê.
 
-Em Roleplay, acrescente um nome de personagem depois do intervalo para esconder as mensagens só daquele personagem. Os outros personagens continuam com acesso.
+Em Roleplay, acrescente um nome de personagem depois do intervalo para esconder as mensagens só daquele personagem. Os outros personagens ainda podem ver as mensagens.
 
 ```text
 /hide 3-8 Maukie
@@ -60,19 +60,19 @@ Em Roleplay, acrescente um nome de personagem depois do intervalo para esconder 
 
 Coloque entre aspas os nomes que têm espaços. As formas antigas com o nome primeiro, como `/hide Maukie 3-8`, continuam funcionando. Se um nome corresponder a vários personagens, use o nome completo. Coloque nomes numéricos entre aspas para diferenciá-los dos números de mensagem, como em `/hide 1 "123"`. Para conferir ou desfazer a ocultação por personagem, use o seletor de avatares de **Hide from AI** (ocultar da IA) da mensagem em um chat de Roleplay em grupo, ou **Unhide from AI** (mostrar para a IA) em um chat com um só personagem. `/unhide` desfaz apenas a ocultação global.
 
-`/remind` recebe um tempo com `h` (horas), `m` (minutos) ou `s` (segundos) e depois uma mensagem. O lembrete vive na sessão do navegador, então deixe a aba aberta até ele disparar.
+`/remind` recebe um tempo com `h` (horas), `m` (minutos) ou `s` (segundos) e depois uma mensagem. O lembrete fica salvo apenas na sessão do navegador, então deixe a aba aberta até ele aparecer.
 
 ## Comandos de história e de roleplay
 
 | Comando | O que faz |
-|---|---|
+| --- | --- |
 | `/guided` | Conduz a próxima resposta. Também `/narrator`, `/narrate`, `/nar`. Formato: `/guided [direction]`. |
-| `/as` | Publica uma mensagem como um personagem, ou pede que esse personagem responda. Os arquivos anexados na caixa acompanham a mensagem do personagem. Também `/respond`. Formato: `/as [name] [message (optional)]`. |
-| `/dm` | Só no Roleplay. Envia uma mensagem a um personagem da história: no Conversation vinculado ou, com `private`, em um chat privado com ele. Com `group`, envia a todos no Conversation vinculado, sem escolher um personagem. O personagem responde lá; o Roleplay não responde. Também `/text`. Veja [Enviar uma mensagem a um personagem da história](connected-chats.md#text-a-character-from-the-story). Formatos: `/dm [name] [message]`, `/dm private [name] [message]`, `/dm group [message]` (sem nome). |
+| `/as` | Publica uma mensagem como um personagem, ou pede que esse personagem responda. Os arquivos anexados na caixa de mensagem vão com a mensagem do personagem. Também `/respond`. Formato: `/as [name] [message (optional)]`. |
+| `/dm` | Só em Roleplay. Envia uma mensagem a um personagem da história: na Conversation ligada ou, com `private`, em um chat privado com ele. Com `group`, a mensagem vai para todos na Conversation ligada, sem escolher um personagem. O personagem responde lá; o Roleplay não responde. Também `/text`. Veja [Enviar uma mensagem a um personagem pela história](connected-chats.md#text-a-character-from-the-story). Formatos: `/dm [name] [message]`, `/dm private [name] [message]`, `/dm group [message]` (sem nome). |
 | `/emote` | Lista ou troca uma expressão de sprite. Também `/emotion`, `/sprite`. Formato: `/emote [expression]`. |
 | `/roll` | Rola dados e publica o resultado. Também `/r`, `/dice`. Formato: `/roll [dice (optional)]`. |
 | `/random` | Pede que o modelo acrescente um evento surpresa. Também `/rand`, `/event`. |
-| `/scene` | Começa uma cena de Roleplay que se ramifica a partir da conversa. Também `/rp`. Formato: `/scene [description (optional)]`. |
+| `/scene` | Começa uma cena de Roleplay que se ramifica a partir do chat. Funciona em Conversation e Roleplay. Também `/rp`. Formato: `/scene [description (optional)]`. |
 | `/illustrate` | Só em Roleplay. Gera uma imagem de galeria. Precisa do agente Illustrator. Também `/ill`. Formato: `/illustrate [range=N-M] [characters="Name, Name"] [template=name] [prompt]`. |
 | `/html` | Só em Roleplay. Cria um artefato do mundo da história, como `a spellbook page`, no fim da resposta mais recente. Formato: `/html [what you want]`. |
 | `/video` | Só em Roleplay. Cria um clipe curto da resposta mais recente, ou da sua descrição, abaixo dessa resposta. Segue a configuração **First frame** (primeiro quadro) do Illustrator. Precisa do Illustrator. Formato: `/video [description]`. |
@@ -82,7 +82,7 @@ Coloque entre aspas os nomes que têm espaços. As formas antigas com o nome pri
 | `/impersonate_prompt` | Define a instrução que `/impersonate` usa neste chat. Também `/imp_prompt`. Formato: `/impersonate_prompt [prompt or reset]`. |
 | `/note` | Só em Roleplay. Define a nota do autor deste chat, como o `/note` do SillyTavern. Sem texto, mostra a nota. Também `/authors_note`. Formato: `/note [text (optional)]`. Veja [Notas do autor](../roleplay/getting-started.md#authors-notes). |
 
-A maioria funciona melhor em Roleplay. `/scene` é executado a partir de um chat de Conversation. `/impersonate` e `/impersonate_prompt` não estão disponíveis em Conversation.
+A maioria funciona melhor em Roleplay. `/impersonate` e `/impersonate_prompt` não estão disponíveis em Conversation.
 
 ### Conduza uma resposta
 
@@ -95,7 +95,7 @@ A maioria funciona melhor em Roleplay. `/scene` é executado a partir de um chat
 
 ### Publique como um personagem
 
-Omita a mensagem para o modelo escrever a próxima resposta daquele personagem. Os arquivos anexados na caixa são publicados com a mensagem do personagem, como se ele os tivesse enviado. Com arquivos e sem mensagem, apenas os arquivos são publicados. Se você escolheu uma mensagem para responder, a mensagem do personagem responde a ela.
+Omita a mensagem para o modelo escrever a próxima resposta daquele personagem. Os arquivos anexados na caixa de mensagem são publicados com a mensagem do personagem, como se esse personagem os tivesse enviado. Com arquivos e sem mensagem, os arquivos são publicados sozinhos. Se você escolheu uma mensagem para responder, a mensagem do personagem responde a ela.
 
 ```text
 /as Dottore "The experiment begins."
@@ -104,7 +104,7 @@ Omita a mensagem para o modelo escrever a próxima resposta daquele personagem. 
 
 ### Role dados
 
-`/roll 2d6` rola dois dados de seis lados. Acrescente um modificador, como em `/roll 1d20+5`. Sem nada depois, `/roll` rola `1d20`. Para manter só alguns dados, acrescente `kh` (manter os maiores) ou `kl` (manter os menores) e um número: `/roll 4d6kh3` soma os três maiores, e `/roll 2d20kl1` mantém o menor de dois. Já `dl` e `dh` descartam os menores ou os maiores, como em `/roll 4d6dl1`. Os dados que não contam continuam aparecendo, esmaecidos.
+`/roll 2d6` rola dois dados de seis lados. Acrescente um modificador, como em `/roll 1d20+5`. Sem nada depois, `/roll` rola `1d20`. Para manter só alguns dados, acrescente `kh` (manter os maiores) ou `kl` (manter os menores) e um número: `/roll 4d6kh3` soma os três maiores, e `/roll 2d20kl1` mantém o menor de dois. Já `dl` e `dh` descartam os menores ou os maiores, como em `/roll 4d6dl1`. Os dados que não contam para o total continuam aparecendo, esmaecidos.
 
 ### Troque um sprite
 
@@ -117,9 +117,11 @@ Um sprite é uma imagem do personagem que mostra uma expressão. Digite `/emote`
 
 Com um nome e sem expressão, ele lista as expressões daquele personagem. O comando precisa de um chat de Roleplay com sprites enviados. Veja [Sprites de personagem](../characters/sprites.md).
 
+<a id="illustrate-and-make-artifacts"></a>
+
 ### Ilustre e crie artefatos
 
-`/illustrate range=12` ilustra a mensagem 12. `/illustrate range=12-18` envia as mensagens de 12 a 18 ao Illustrator. Use os mesmos números de mensagem de `/goto`, em ordem crescente, com no máximo 200 mensagens. As mensagens escondidas ficam de fora. A imagem é anexada à última mensagem visível do intervalo. As mensagens anteriores continuam disponíveis com o Advanced Memory ativado. Sem `range=`, o comando age sobre a cena atual. Sem `template=`, um prompt que você digita é usado do jeito que foi escrito.
+`/illustrate range=12` ilustra a mensagem 12. `/illustrate range=12-18` envia as mensagens de 12 a 18 ao Illustrator. Use os mesmos números de mensagem de `/goto`, em ordem crescente, com no máximo 200 mensagens. As mensagens escondidas ficam de fora. A imagem é anexada à última mensagem visível do intervalo. As mensagens anteriores continuam disponíveis com o Advanced Memory ativado. Sem `range=`, o comando age sobre a cena atual. Sem `template=`, um prompt que você digita é usado como foi escrito.
 
 `template=` desenha uma imagem em outro estilo do seletor **Modo de prompt** do Illustrator. O chat mantém o próprio **Modo de prompt**. Digite o nome do estilo como aparece no seletor, sem se preocupar com maiúsculas ou minúsculas. Espaços, `-` e `_` contam como a mesma coisa, e um nome com espaços vai entre aspas. `template=default` é **Illustration** (ilustração).
 
@@ -130,25 +132,25 @@ Com um nome e sem expressão, ele lista as expressões daquele personagem. O com
 
 Com `template=`, o texto que você digita diz ao redator de prompts o que mostrar, com até 2.000 caracteres, e o estilo continua vindo do modo. **Anexar a aparência do card** e **Enviar referências de avatar** funcionam como no botão **Ilustrar** da Gallery. Coloque `range=` e `template=` antes do texto, em qualquer ordem. Um nome que não corresponde a nenhum estilo mostra a lista dos que você pode usar. Se dois estilos tiverem o mesmo nome, digite o ID que a mensagem mostra entre parênteses.
 
-`characters=` indica quem está na imagem, com nomes separados por vírgulas. Use o nome como o chat o conhece, ou apenas o primeiro nome, e `me` para a persona (se um personagem tiver o mesmo nome da persona, `me` é recusado: use o nome do personagem ou deixe de fora). O redator de prompts recebe então apenas a aparência, as imagens de referência e, com NovelAI, as descrições de personagem dessas pessoas. Sem `characters=`, a cena decide. Com texto e `characters=`, o texto vai para o redator de prompts como orientação, até 2.000 caracteres, em vez de ser usado como foi escrito. No máximo 12 nomes.
+Em `characters=`, indique quem aparece na imagem, separando os nomes por vírgulas. Use o nome de cada personagem como aparece no chat ou só o primeiro nome. Para a sua persona, use `me`. Se um personagem tiver o mesmo nome que ela, o comando recusa `me`. Digite o nome do personagem ou deixe essa entrada de fora. O modelo que escreve o prompt só recebe a aparência e as imagens de referência dessas pessoas e, com NovelAI, as descrições de cada personagem. Sem `characters=`, a cena decide quem aparece. Se você digitar texto com `characters=`, até 2.000 caracteres são enviados como orientação ao modelo que escreve o prompt, em vez de serem usados como foram escritos. Você pode indicar até 12 nomes.
 
 ```text
 /illustrate characters="Raven, Beast Boy"
 /illustrate range=12-18 characters="Raven, me" The two of them on the rooftop
 ```
 
-`/html a terminal readout` não precisa de agente e funciona com **HTML Artifacts** (artefatos HTML) ativado ou não. O narrador pode pedir o mesmo com `[html: prompt="..."]` quando **HTML Artifacts** está ativado em **Roleplay Commands** (comandos de Roleplay). Veja [Artefatos sob demanda](../roleplay/getting-started.md#artifacts-on-demand).
+`/html a terminal readout` não precisa de agente e funciona com **HTML Artifacts** (artefatos HTML) ativado ou não. O narrador pode pedir o mesmo com `[html: prompt="..."]` quando **HTML Artifacts** está ativado em **Roleplay Commands** (comandos de Roleplay). Veja [Artefatos sob demanda](../roleplay/commands.md#artifacts-on-demand).
 
 ### Escreva a sua resposta
 
-`/impersonate ask about the weather` escreve uma resposta com a voz da sua persona. A persona é o personagem que representa você, escrito `{{user}}` nos prompts. Estes dois comandos não estão disponíveis em Conversation.
+`/impersonate ask about the weather` escreve uma resposta com a voz da sua persona. Veja [Escrever a sua resposta com Impersonate](guided-and-impersonate.md#write-your-reply-with-impersonate).
 
 ## Comandos do modo Conversation
 
 Estes só funcionam em um chat de Conversation.
 
 | Comando | O que faz |
-|---|---|
+| --- | --- |
 | `/games` | Abre o seletor de jogos instalados. `/game` e `/play` fazem o mesmo. |
 | `/selfie` | Envia uma selfie com o agente Illustrator: de um personagem, ou sua com `me`, mais o que ela deve mostrar. Veja [Pedir uma selfie manualmente](../conversation/selfies.md#ask-for-a-selfie-by-hand). Acrescente `with="Name, Name"` para uma selfie em grupo. Formato: `/selfie [name or me] [with="Name, Name"] [what it should show]`. |
 | `/video` | Faz um personagem enviar uma mensagem de vídeo curta, usando as configurações de **Video messages** (mensagens de vídeo) do chat. Veja [Mensagens de vídeo](../conversation/selfies.md#video-messages). Formato: `/video [name (optional)]`. |
@@ -166,3 +168,10 @@ Os comandos de jogo abrem a tela de configuração daquele jogo, e cada um só a
 /status idle
 /status online Alice
 ```
+
+## Guias relacionados
+
+- [Geração guiada e Impersonate](guided-and-impersonate.md): `/guided`, `/impersonate` e respostas rápidas.
+- [Enviar mensagens e streaming](sending-and-streaming.md#the-plus-menu): o menu do botão de mais, que executa os comandos comuns para você.
+- [Ações de mensagem: editar, excluir, swipe e regenerar](messages.md): `/continue`, `/hide` e `/goto` em contexto.
+- [Macros de prompt](../prompts/macros.md): as macros com chaves duplas que você pode usar em mensagens.

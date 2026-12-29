@@ -2,6 +2,8 @@
 
 **Chat settings**(聊天设置) 是当前打开的聊天的选项面板：模型、角色、智能体、搜索、摘要、分支和图库都在这里。大多数设置只属于这个聊天。
 
+<a id="opening-chat-settings"></a>
+
 ## 打开 Chat settings
 
 打开一个聊天，点击右上角的 **聊天设置**。手机或竖屏平板上，点击右上角的滑块图标。各区域的打开方式取决于屏幕：
@@ -23,7 +25,7 @@
 - <kbd>Esc</kbd> 清空搜索，并恢复之前的区域列表位置。电脑上，当键盘焦点在聊天设置中时，按 <kbd>/</kbd> 会移到搜索框。
 - 搜索不会改变任何设置。
 
-聊天打开时，<kbd>Ctrl</kbd>+<kbd>K</kbd> 会在 **此聊天的设置** 下列出匹配项。选择一项即可打开聊天设置并定位到它。
+聊天打开时，[搜索](../home/search.md)（<kbd>Ctrl</kbd>+<kbd>K</kbd>）会在 **此聊天的设置** 下列出匹配的设置。选择一项即可打开聊天设置并定位到它。
 
 在手机或平板上，搜索框位于快捷页面和 **全部设置** 顶部。点击结果会打开对应区域的页面。
 
@@ -44,14 +46,16 @@
 
 - 聊天方案：套用或保存一组聊天设置。电脑上位于 **编辑** 下。见[聊天方案](settings-profiles.md)。（Conversation(对话模式) 和 Roleplay）
 - **Search messages**(搜索消息)：按文字查找消息，或用 `#` 加消息编号查找。它的 **Bookmarks**(书签) 和 **Trash**(回收站) 选项卡分别列出加了书签和已删除的消息。（Game(游戏模式) 中没有）
-- **Chat name**(聊天名称)：聊天列表里显示的名字。点击即可改名。它永远不会发给模型。
+- **Chat name**(聊天名称)：聊天列表里显示的名字。点击即可改名。这个名字永远不会发给模型。
 - **聊天分支**：切换、改名、导出和导入分支。见[聊天分支](branches.md)。
 - **Connection**(连接)：这个聊天由哪个模型回复。见下文。
-- **提示词预设**：这个聊天保存的提示词结构。在游戏中，这里还包含故事风格、暴力程度、内容边界和分级准则。见[游戏中修改这些设置](../game/getting-started.md#change-them-during-a-game)。
+- **Card Field Alternatives**(卡片字段替代版本)：为此聊天选择卡片字段的替代版本。见[在指定聊天中使用字段替代版本](../characters/creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats)。
+- **提示词预设**：这个聊天保存的提示词结构。在游戏中，这里还包含故事风格、暴力程度、内容边界和分级准则。见[在游戏中修改这些设置](../game/story-settings.md#change-them-during-a-game)。
+- **Preset variables**(预设变量)：此聊天中提示词预设变量的选项。见[预设变量](../prompts/preset-variables.md)。（Roleplay，预设包含变量时。）
 - **高级参数**：为这个聊天覆盖温度之类的生成设置。见[生成参数](../prompts/generation-parameters.md)。
 - **Persona**(用户角色)：你扮演谁。见[在聊天里选择用户角色](../characters/choosing-your-persona.md)。（Conversation 和 Roleplay）
 - **Characters**(角色)：聊天里的角色。（Conversation 和 Roleplay）
-- **衣橱**：这个聊天里每个角色和用户角色穿着的服装与形态。每个项目的菜单会显示它的描述。没有选择服装时，会穿上角色卡的默认服装，菜单显示 **默认（名称）**；**无** 则脱下服装。带有独立正文的形态也会移除默认服装。默认服装也会以名称列在菜单里：从那里选中后，它会作为完整服装叠加在任何形态上穿着，并在聊天记录之后附上提醒。穿着项目旁的展开按钮会显示完整内容，**在角色卡中编辑** 会打开角色卡并定位到该项目。见[用衣橱为角色换装](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe)。（只有聊天中的角色卡带有衣橱时才显示）
+- **Wardrobe**(衣橱)：每个角色和用户角色在此聊天中穿着的服装和 Form(形态)。每个项目的菜单会显示它的描述。没有选择服装时，角色会穿角色卡的默认服装，菜单显示 **Default (name)**(默认（名称）)。选择 **None**(无) 可以脱下它。有自己文字描述的 Form 也会脱下默认服装。默认服装还会按自己的名称列出。按名称选择它时，会把它作为完整服装应用在任何 Form 之上，并在聊天历史之后加入这套服装的提醒。穿着项目旁边的展开按钮会显示完整内容，**Edit in card**(在角色卡中编辑) 会打开角色卡里的该项目。见[衣橱：服装与变身](../characters/wardrobe.md#wear-an-item-in-a-chat)。（仅在聊天里的角色卡有衣橱时显示）
 - **Ruleset**(规则集)：按桌面规则集游玩聊天，带掷骰检定和人物卡。见[Roleplay：按规则集游玩](../roleplay/rulesets.md)。（Roleplay）
 - **Party**(队伍)：取代 **Persona** 和 **Characters**，把两者合并在一处。（Game）
 - **群聊**：群聊里谁来发言。见[群聊](group-chats.md)。（有多个角色的聊天）
@@ -64,16 +68,18 @@
 - **Agents**(智能体)：开启帮手。见[智能体：聊天里的 AI 帮手](../agents/agents-overview.md)。
 - **Agent activity**(智能体活动)：显示智能体做了什么。可以重新运行追踪器、重试或停止智能体，以及清空追踪器。见[智能体活动](../roleplay/getting-started.md#agent-activity)。（Roleplay，开启了智能体或 Advanced Memory 时）
 - **Author's Notes**(作者注释)：模型每轮都会读取的一段笔记。见 [Author's Notes](../roleplay/getting-started.md#authors-notes)。（Roleplay）
-- **Background**(背景)：聊天的背景图片。（Roleplay 和 Game）
+- **Background**(背景)：聊天的背景图片。在 Roleplay 里还有 **天气效果**，可以手动开启雨、雪等天气。（Roleplay 和 Game）
 - **Gallery**(图库)：聊天的图片和视频。见[聊天图库](chat-gallery.md)。
 - **Widgets**(小组件)：游戏中显示哪些 HUD 小组件。（Game）
+- **Combat style**(战斗风格) 和 **Icon packs**(图标包)：战斗的进行方式，以及本局游戏图标使用的图像。（Game）
+- **Scene instructions**(场景指令)：场景聊天的指令。见[场景：为 Roleplay 开分支](../roleplay/scenes.md)。（场景聊天。）
 - **Impersonate**：`/impersonate` 命令的设置。（Roleplay）
 - **Memory Recall**(记忆功能)：记住聊天中较早的内容。见[记忆功能与聊天摘要](../agents/memory.md)。（Lite 版没有）
 - **函数调用**：让模型在这个聊天里使用工具（函数）。
 - **Translation**(翻译)：消息自动翻译。见[消息翻译](../integrations/message-translation.md)。
 - **用量**：此聊天使用的 Token 数，以及服务返回的费用（若有）。见[查看聊天用量](#see-what-a-chat-used)。
 
-Conversation 聊天还有自主消息（角色会先给你发消息）、Commands(命令，角色自己采取的行动) 和笔记几个区域，见 [Conversation 模式：入门](../conversation/getting-started.md)。
+Conversation 聊天还有自主消息（角色主动给你发消息）、命令（角色自行采取的操作）、**自动摘要** 和注释分区。相关内容见 [Conversation 模式：入门](../conversation/getting-started.md)。
 
 ## 为聊天选择模型
 
@@ -85,6 +91,8 @@ Conversation 聊天还有自主消息（角色会先给你发消息）、Command
 4. 选择一个模型。这个选择器和聊天输入框里的模型按钮相同。当前模型固定在最上方，下面是最近用过和加了星标的模型，按连接分组。可以跨模型和连接搜索，也可以用 **Browse**(浏览) 打开某一个连接的模型目录。
 
 **与主模型相同** 会清除这个聊天自己的选择，这样你更换 Main 时，这个聊天也会跟着变。**Shuffle**(随机轮换) 每条回复都从你的池子里换一个模型，见 [Shuffle](../connections/organizing-connections.md#shuffle)。如果某个连接缺密钥或已关闭，点它的模型会引向修复操作。要添加连接，见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
+
+<a id="see-what-a-chat-used"></a>
 
 ## 查看聊天用量
 
@@ -111,54 +119,42 @@ Conversation 聊天还有自主消息（角色会先给你发消息）、Command
 2. 点击 **Add variable**(添加变量)，然后填写这一行的 **name**(名称) 和 **value**(值)。
 3. 按 <kbd>Enter</kbd> 或点击输入框外部即可保存。垃圾桶按钮会删除变量。
 
-名字只能包含字母、数字和下划线，必须以字母或下划线开头，最长 64 个字符。正好 21 个字符的名字保留给角色引用。`char`、`user` 这类内置宏的名字会被拒绝。
+消息里仍然显示输入的标签，只有模型看到的是值。命名规则及变量如何与 `{{setvar}}` 配合使用，见[聊天变量](../prompts/macros.md#chat-variables)。
 
-- 你的消息仍显示你输入的标签，只有模型会看到值。之后修改这个值，之前所有用过这个标签的回合也会随之改变。
-- 变量只属于这个聊天，重启后仍会保留。
-- 它和 `{{setvar}}` 使用同一份存储。提示词章节或世界书条目设置同名变量时，会覆盖你填的值。
-
-变量很多时，点击 **Search and edit all in the State Editor**(在 State Editor 中搜索并编辑全部)。它会列出所有变量，你可以搜索、编辑、以 JSON 一次粘贴许多变量，并在保存前查看改动。见 [State Editor](../roleplay/hud-and-trackers.md#the-state-editor)。其他双大括号宏见[提示词宏](../prompts/macros.md)。
+变量很多时，点击 **Search and edit all in the State Editor**(在 State Editor 中搜索并编辑全部)。它会列出所有变量，你可以搜索、编辑、以 JSON 一次粘贴许多变量，并在保存前查看改动。见 [State Editor](../roleplay/hud-and-trackers.md#the-state-editor)。
 
 ## 聊天方案
 
 聊天方案就是一组保存下来的聊天设置，可以套用到别的聊天上。电脑上，聊天方案栏位于面板顶部的 **编辑** 下。Game 中不显示。保存、套用、导入、导出和指定默认聊天方案，见[聊天方案](settings-profiles.md)。
 
-## 移动、固定和锁定窗口
-
-电脑上，聊天设置最初 **停靠** 在右侧。想让它变成浮在聊天上方的窗口，点击标题栏中的 **⋯**，再点击 **恢复为独立窗口**。同一菜单中的 **停靠在左侧** 或 **停靠在右侧** 可以让它重新停靠。分屏视图中这个菜单没有停靠选项，改为点击 **编辑**，选择 **悬浮** 或 **停靠**。和资料库一样，拖动停靠面板左边缘的拖柄可以调宽或调窄。它与资料库共用宽度。双击拖柄，或点击 **编辑** 下的 **默认宽度**，即可重置。悬浮窗口里的内容会随窗口大小重新排列，并在保存的位置打开。
-
-- 移动：拖动标题栏。也可以聚焦标题栏后按方向键，按住 <kbd>Shift</kbd> 可以加大步幅。
-- 调整大小：拖动边缘或角落。也可以聚焦右下角的手柄后按方向键。
-- 固定：点击标题栏里的 **⋯**，再点击 **固定窗口**。固定的窗口在点击别处或按 <kbd>Esc</kbd> 时保持打开，刷新页面后也会重新打开。未固定的窗口在点击外部或按 <kbd>Esc</kbd> 时会关闭，但正在输入或使用已打开的菜单时除外。
-- 锁定：点击 **⋯**，再点击 **锁定窗口**。窗口不能移动或调整大小，它的按钮也固定在原位。仍然可以打开它。
-- 关闭：点击 **X**。停靠时，在窗口内按 <kbd>Esc</kbd> 也会关闭它（正在字段里输入或使用已打开的菜单时除外）；点击别处则会保持打开。
-
-窗口标题栏只保留 **⋯** 和 **X**。其他按钮（例如 **重置视图**）都作为项目放在 **⋯** 菜单里，与停靠选项、**固定窗口** 和 **锁定窗口** 放在一起。
-
-窗口始终留在聊天区域内。窗口或按钮可以放在消息框旁边，但永远不会盖住它。手机上，Chat settings 以全宽面板打开，并调整到键盘上方。
-
-## 帮助、追踪器和 Reset view
+## 帮助、追踪器和 Reset View
 
 这些按钮在标题栏里。
 
 - **What's on this screen?**（在 **⋯** 菜单里；手机或平板上在 **全部设置** 的末尾）显示解释聊天控件的标签。手机或平板上会先关闭 Chat settings。要移除它，关闭 **Settings → General → Confirmations & help → Show chat help in Chat settings**(设置 → 常规 → 确认提示与帮助 → 在聊天设置中显示聊天帮助)。经典布局中，它是标题栏里的 **?** 按钮。
-- **Reset view**(重置视图，圆形箭头) 先要求确认，然后恢复这个聊天的初始布局：弹出的区域会放回去，窗口大小、位置、固定和锁定状态都会重置。
-- **Favorite layout**(收藏布局，图钉) 把这套排列保存给新聊天使用。见[为新聊天选择布局](#choosing-a-layout-for-new-chats)。
+- **Reset view**(重置视图)（环形箭头）会先让你确认，再恢复此聊天的初始布局。见[每个聊天保留自己的布局](windows-and-layouts.md#each-chat-keeps-its-own-layout)。
+- **Favorite layout**(收藏布局，图钉) 把这套排列保存给新聊天使用。见[为新聊天选择布局](windows-and-layouts.md#choose-a-layout-for-new-chats)。
 - **追踪器面板**（骰子）在使用智能体或高级记忆的 Roleplay 聊天中开关这个面板。无论聊天设置处于停靠还是悬浮状态，它都在标题栏里。**快捷** 视图里的 **追踪器面板** 开关（位于 **智能体** 和 **翻译** 旁）与 **智能体 → 追踪器控制** 中的 **追踪器面板** 是同一个开关；在 **查找设置** 或 **Ctrl+K** 中搜索“追踪器”也能找到。电脑上，面板显示在聊天旁边（横屏 iPad 上会覆盖聊天边缘）。手机或任意屏幕方向的平板上，通过顶栏下方的场景栏打开。它也会改变 **设置 → 角色扮演 → 追踪器面板** 里的追踪器面板偏好。
 
 追踪器面板 没有显示时，电脑上的追踪器改用 [Trackers 窗口](../roleplay/hud-and-trackers.md#the-trackers-window)。消息旁空间不足时，它最初会显示为一个小小的 **Trackers**(追踪器) 按钮。用骰子按钮可以重新显示 追踪器面板。
 
-## 把区域弹出为独立窗口
+## 窗口与布局
 
-把一个区域弹出，就能让它拥有自己的窗口。
+<a id="popping-a-section-out-into-its-own-window"></a>
+<a id="control-windows-and-their-buttons"></a>
+<a id="choosing-a-layout-for-new-chats"></a>
+<a id="moving-pinning-and-locking-the-window"></a>
+<a id="each-chat-keeps-its-own-window-layout"></a>
+<a id="the-phones-chat-tools-menu"></a>
+<a id="changing-how-chat-windows-look"></a>
 
-1. 点击区域上的 **Pop out**(弹出) 按钮（**?** 旁边带箭头的方框）。电脑上也可以把区域标题直接拖出 Chat settings。
-2. 新窗口可以像 Chat settings 一样移动、调整大小、固定或锁定。它默认不固定，所以点击别处会缩成按钮。
-3. 要放回去，点击 **Put back in Chat settings**(放回聊天设置，**X** 旁的弯箭头)，或者把窗口拖到 Chat settings 上。
+在电脑上，Chat Settings 是一个可以[移动、调整大小、固定和锁定](windows-and-layouts.md#move-pin-and-lock-a-chat-window)的窗口，也可以把[任意分区弹出](windows-and-layouts.md#pop-a-section-out-into-its-own-window)为独立窗口。[每个聊天会记住自己的布局](windows-and-layouts.md#each-chat-keeps-its-own-layout)，**Reset view** 旁的星标可以保存[收藏布局，供新聊天使用](windows-and-layouts.md#choose-a-layout-for-new-chats)。见[窗口、面板与布局](windows-and-layouts.md)，其中也介绍了[手机上的聊天工具菜单](windows-and-layouts.md#the-phones-chat-tools-menu)和[更改聊天窗口的外观](windows-and-layouts.md#change-how-chat-windows-look)。
 
-**X** 会把区域缩成带图标的小按钮。把按钮拖到想要的位置，点击它就能重新打开窗口。追踪器也能以同样方式从 Trackers 窗口弹出，它们的返回按钮是 **Put back in Trackers**(放回追踪器)。
+## 相关指南
 
 在手机的经典布局里，弹出区域会关闭 Chat settings，并把它加入三点 **Chat tools**(聊天工具) 菜单。先点击三点按钮，再点击该区域的圆形图标。点击 **Put back in Chat settings** 可以把它放回。
+
+<a id="docking-windows-beside-the-chat"></a>
 
 ## 将窗口停靠在聊天旁边
 
@@ -176,49 +172,7 @@ Conversation 聊天还有自主消息（角色会先给你发消息）、Command
 触屏上先按住标签页片刻再拖动，这样快速滑动仍然只滚动标签页。按住更久一点会打开菜单。很宽的屏幕上（按页面自身宽度计算，约 2560 像素及以上），聊天保持约 1300 像素的常规页面宽度，各列紧靠聊天，整体居中，例如 Trackers、消息和聊天设置并排显示。
 
 聊天旁空间足够时，停靠的聊天设置会在右侧、侧边栏旁单独占一列。如果这一列会让消息宽度不足 560 像素，聊天设置停靠期间侧边栏会暂时让开（见上文）。完全放不下一列时，聊天设置会改为占据右边缘侧边栏的位置。停靠布局保存在此设备上。停靠窗口保留聊天组件的样式，例如 Dottore 或 Professor Mari：标签页位于窗口自身的边框内，沿用它的颜色和字体。停靠窗口的按钮仍在标签行末尾的 **⋯** 菜单里。手机和竖屏平板不支持停靠，窗口会以全宽面板打开。
-
-## 手机上的 Chat tools 菜单
-
-这个菜单属于经典布局。可移动的三点按钮收纳着你从 Chat settings 移出的工具。点击它会展开一列圆形图标按钮，再点击某个工具即可打开。再次点击三点按钮就会收起。追踪器按钮、Game 的 Map(地图) 按钮和 Character Profiles(角色资料) 仍单独显示。
-
-拖动三点按钮可以移动整个菜单。打开菜单后，用顶部的锁可以把它固定在原位。未锁定时，上下拖动工具即可调整顺序，也可以让它获得焦点后按方向键。锁定后既不能移动，也不能调整顺序。菜单会沿用你的聊天组件样式。
-
-## 控制窗口及其按钮
-
-有些工具会打开自己的小窗口：**Connected chat**(所连聊天)，以及已安装资源包提供的控件。在 Game 中，新布局把工具放在聊天设置的 **Session**(会话)、**Volume**(音量) 和 **Game tools**(游戏工具) 区域里（见[游戏控制](../game/getting-started.md#the-games-controls)）。经典布局中的 **Game controls**(游戏控制)、**Session**、**Volume** 和 **Game Assets**(游戏素材) 也属于控制窗口。
-
-电脑上，这些按钮最初位于聊天右上角附近。点击按钮会打开它的窗口，关闭窗口后按钮会重新出现。在手机的经典布局里，它们在 **Chat tools** 菜单里，打开后是全宽面板。
-
-想把某个工具留在 Chat settings 里，打开它的窗口，选择 **Put back in Chat settings**。用区域的弹出按钮可以再次把它分离出来。**Reset view** 会恢复初始排列。
-
-拖动按钮可以移动它，拖动时附近的按钮会对齐。按住 <kbd>Alt</kbd> 可以自由放置，按钮获得焦点时也能用方向键移动。Conversation 的 **Calls**(通话) 仍是普通按钮。在 Game 中，**Character Profiles** 和手机上的 **Map** 按钮都可以移动，锁定后会为每个游戏保留它们的位置。
-
-## 每个聊天单独保存窗口布局
-
-每个聊天都会记住窗口大小和位置、固定与锁定状态、弹出的区域以及按钮位置。手机上的位置，以及 Chat tools 菜单的顺序和锁定状态，与电脑上的位置分开保存。[聊天方案](settings-profiles.md)可以保存布局，供其他聊天使用。
-
-## 为新聊天选择布局
-
-**Reset view** 旁的图钉会把当前排列设为同一模式新聊天的初始布局。Conversation、Roleplay 和 Game 各有自己的收藏布局。
-
-1. 按需要排列窗口和按钮，把工具放进 Chat settings 或弹出来。
-2. 如果希望新聊天也隐藏布局提示，先把提示隐藏。
-3. 点击图钉。当前布局、提示选择和 Scoped Regex Scripts 模式都与已保存的收藏一致时，图钉会填满。
-
-收藏会保存位置、大小、固定、锁定、弹出或收进设置的工具、布局提示的选择，以及这个聊天的 [Scoped Regex Scripts](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting) 模式。聊天选的是 **Use preset default**(使用预设默认值) 时不保存模式，新聊天会沿用各自的提示词预设。角色、模型、AI 设置和消息仍属于原聊天。
-
-要替换收藏，改变排列后再点一次图钉。要停用收藏，点击填满的图钉。这只影响之后新建的聊天。
-
-套用自带已保存布局的聊天方案时，聊天方案的布局优先于收藏。没有保存布局的聊天方案会保留收藏的排列。聊天方案仍会套用自己的布局提示设置和 Scoped Regex Scripts 模式。见[聊天方案](settings-profiles.md#favorite-window-layouts)。
-
-从旧版本升级后，你原来的工具按钮排列已经被三种模式收藏，直到你替换或清除它。全新安装则把工具放在 Chat settings 里，不设收藏。
-
-## 改变聊天窗口的外观
-
-打开 **Settings → Appearance → Chat Buttons & Windows**(设置 → 外观 → 聊天按钮与窗口)，找到 **Chat widget style**(聊天组件样式)。**Default**(默认) 保留 Marinara 原本的外观。**Dottore** 使用冰蓝色、浅金属色和切角。**Prof. Mari** 使用宝石蓝、暖金色和拱形边框。两者都会适应浅色和深色模式，并改变三种聊天模式中可移动按钮、窗口和区域的样式。
-
-- 预设下方的 **Font**(字体)、**Shape**(形状) 和三个颜色选择器可以自由搭配外观。安装到 Marinara 的字体会出现在字体列表中。重新选择预设会重置字体、形状和自定义颜色。
-- **Button size (px)**(按钮大小，px) 设置可移动聊天按钮的大小，范围是 32 到 96。留空则保留默认值。
-- **Use widget font in chat**(在聊天中使用组件字体)、**Use widget shape in chat**(在聊天中使用组件形状) 和 **Use widget colors in chat**(在聊天中使用组件颜色) 把这套样式扩展到消息、输入框和聊天控件。每个开关独立生效，初始都是关闭的。Conversation 消息会使用所选字体和颜色，但保留自己的形状。开启 **Use widget colors in chat** 时，引号内的对白仍保留每个角色或用户角色自己的 Dialogue Highlight Color。
-
-这些选择不会移动你的窗口。它们和应用偏好一起保存，并同步到连接同一服务器的浏览器。见[自定义 CSS 主题](../appearance/custom-css-themes.md#ready-made-chat-window-styles)。
+- [聊天方案](settings-profiles.md)：保存聊天设置并应用到其他聊天。
+- [聊天分支](branches.md)：**聊天分支** 分区。
+- [群聊与群组对话](group-chats.md)：**群聊** 分区。
+- [把 Conversation 关联到 Roleplay 或 Game](connected-chats.md)：**关联聊天** 分区。

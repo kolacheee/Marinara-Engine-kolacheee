@@ -1,24 +1,26 @@
 # Lorebooks mit Charakteren und Personas verknüpfen
 
-Verknüpfe ein Lorebook mit einem Charakter oder einer Persona, und es schaltet sich in den richtigen Chats von selbst ein. Du kannst ein Lorebook auch in eine Charakterkarte einbetten und Lorebooks für einen einzelnen Chat steuern. Neu bei Lorebooks? Fang mit [Lorebooks – Überblick](overview.md) an.
+Wenn du ein Lorebook mit einem Charakter oder einer Persona verknüpfst, schaltet es sich in Chats, die diesen Charakter oder diese Persona verwenden, automatisch ein. Du kannst ein Lorebook auch in eine Charakterkarte einbetten und Lorebooks für einen einzelnen Chat steuern. Neu bei Lorebooks? Fang mit [Lorebooks – Überblick](overview.md) an.
 
 ## Verknüpfen oder einbetten
 
 | Merkmal | Verknüpfen (zuweisen) | Einbetten |
 | --- | --- | --- |
 | Was passiert | Der Charakter oder die Persona verweist auf ein Lorebook in deiner Bibliothek. | Das Lorebook wird in die Charakterkarte geschrieben. |
-| Schaltet sich ein | In Chats mit diesem Charakter oder dieser Persona. | Ebenso, und es reist mit der Karte mit. |
+| Schaltet sich ein | In Chats mit diesem Charakter oder dieser Persona. | Ebenso, und es ist Teil der Karte. |
 | Wird mit der Karte exportiert | Nein | Ja |
 | Verfügbar für | Charaktere und Personas | Nur Charaktere |
 
 Meistens ist Verknüpfen die richtige Wahl. Bette nur ein, wenn du die Karte mitsamt Lorebook weitergeben willst.
 
-## Der Lorebook-Tab im Editor
+<a id="the-lorebook-tab-in-the-editor"></a>
 
-Sowohl der Charakter-Editor als auch der Persona-Editor haben einen Tab **Lorebook**.
+## Der Lorebook-Bereich im Editor
+
+Der Charakter-Editor und der Persona-Editor haben beide einen Abschnitt **Lorebook**.
 
 1. Öffne einen Charakter oder eine Persona zum Bearbeiten.
-2. Klick auf den Tab **Lorebook**. Der Bereich **Lorebooks** hat zwei Schaltflächen: **New** (Neu) und **Lorebook zuweisen**.
+2. Öffne den Bereich **Lorebook**. Der Bereich **Lorebooks** hat zwei Schaltflächen: **New** (Neu) und **Assign lorebook** (Lorebook zuweisen).
 
 **New** legt ein Lorebook an, das bereits mit diesem Charakter oder dieser Persona verknüpft ist und dessen Kategorie auf **Character** steht. **Lorebook zuweisen** verknüpft ein Lorebook, das du schon hast.
 
@@ -26,7 +28,7 @@ Sowohl der Charakter-Editor als auch der Persona-Editor haben einen Tab **Lorebo
 
 Bevor du anfängst: Die Auswahl zeigt nur Lorebooks, deren **Kategorie** **Charakter** ist, auch bei Personas. Fehlt ein Lorebook, öffne es, setz in den **Lorebook-Einstellungen** (im klassischen Layout im Tab **Übersicht**) die **Kategorie** auf **Charakter**, speichere und versuch es erneut.
 
-1. Klick im Tab **Lorebook** auf **Lorebook zuweisen**.
+1. Klick im Bereich **Lorebook** auf **Assign lorebook**.
 2. Tipp einen Teil des Namens ins Suchfeld.
 3. Klick auf das Lorebook. Ein Häkchen erscheint.
 4. Lass **Scope** (Geltungsbereich) auf **All chats with** mit dem Namen stehen oder ändere ihn (siehe unten).
@@ -38,7 +40,7 @@ Ein globales Lorebook kann nicht zusätzlich verknüpft werden. Siehe [Lorebooks
 
 ### Scope
 
-**Scope** legt fest, welche Chats das verknüpfte Lorebook nutzen dürfen. Infrage kommen immer nur Chats mit diesem Charakter oder mit dieser Persona.
+**Geltungsbereich** legt fest, welche Chats das verknüpfte Lorebook nutzen dürfen. Es kann sich nur in Chats einschalten, in denen dieser Charakter dabei ist oder diese Persona verwendet wird.
 
 | Scope | Ergebnis |
 | --- | --- |
@@ -52,12 +54,12 @@ Um den Geltungsbereich später zu ändern, klick in der Zeile auf **Scope**, pas
 
 Bevor du anfängst: Weise das Lorebook zuerst dem Charakter zu (siehe oben).
 
-1. Öffne den Charakter und klick auf den Tab **Lorebook**.
+1. Öffne den Charakter und seinen Bereich **Lorebook**.
 2. Klick in der Zeile des Lorebooks auf **Embed into card** (in Karte einbetten).
 
 In der Zeile erscheint ein **Embedded**-Badge, und die Einträge werden ab jetzt mit der Karte exportiert.
 
-Eine Karte fasst ein eingebettetes Lorebook. Hat sie schon eines, ist **Embed into card** deaktiviert, und der Tooltip weist darauf hin, zuerst das aktuelle eingebettete Lorebook zu entfernen.
+Eine Karte kann nur ein eingebettetes Lorebook enthalten. Hat sie schon eines, ist **In die Karte einbetten** deaktiviert, und der Tooltip weist darauf hin, zuerst das aktuelle eingebettete Lorebook zu entfernen.
 
 Änderungen, die du im verknüpften Lorebook speicherst, werden automatisch in die Kopie in der Karte übernommen. **Karte aus Bibliothek aktualisieren** in seiner Zeile kopiert die aktuellen Einträge erneut in die Karte, etwa nach einer Änderung außerhalb des Editors.
 
@@ -95,6 +97,8 @@ Was aktiv ist, kannst du nur für diesen Chat ändern.
 - Das Papierkorb-Symbol (**Remove from chat**, aus dem Chat entfernen) entfernt ein Lorebook, das du hinzugefügt hast.
 - Das durchgestrichene Auge (**Disable in this chat**, in diesem Chat deaktivieren) blendet ein automatisches Lorebook hier aus, ohne die Verknüpfung zu lösen. Es zeigt dann einen durchgestrichenen Namen und ein Badge **Disabled**.
 - Das Auge-Symbol (**Enable in this chat**, in diesem Chat aktivieren) schaltet es wieder ein.
+
+Um einzelne Einträge in einem Chat ein- oder auszuschalten, klick neben einem Lorebook auf das Stiftsymbol (**Lorebook-Einträge bearbeiten**). Der Schalter eines Eintrags wirkt dort nur in diesem Chat. Alle anderen Änderungen dort gelten für das Lorebook selbst.
 
 ### Lorebook-Token-Budget
 

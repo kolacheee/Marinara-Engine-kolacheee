@@ -19,15 +19,28 @@ Was du siehst: Der neue Chat öffnet sich, und du kannst deine erste Nachricht s
 
 Hast du noch keine Verbindung, öffnet Marinara zuerst das Fenster zum Hinzufügen einer Verbindung.
 
-Eine Online-KI bringt Marinara nicht mit. Die meisten verbinden sich mit einem Online-Dienst. Du kannst auch **Sidecar** herunterladen, das eingebaute Modell, das ohne API-Key auf dem Computer läuft, auf dem Marinara läuft. Es eignet sich für leichte Hilfsaufgaben wie Tracker, nicht für deine Chats. Siehe [Sidecar einrichten](../connections/local-model.md).
+Eine Online-KI bringt Marinara nicht mit. Die meisten verbinden sich mit einem Online-Dienst. Du kannst auch **Sidecar** herunterladen, das eingebaute Modell, das ohne API-Key auf dem Computer läuft, auf dem Marinara läuft. Es eignet sich für kleine Hilfsaufgaben wie Tracker, nicht für deine Chats. Siehe [Sidecar einrichten](../connections/local-model.md).
 
-Beim ersten Öffnen von Marinara startet eine kurze geführte Tour. Siehe [Das Tutorial beim ersten Start](tutorial.md). Hängst du bei einem Schritt fest? Frag Professor Mari, die eingebaute Assistentin: [Professor Mari, deine Assistentin in der App](professor-mari.md).
+Beim ersten Öffnen fragt Marinara nach deiner Sprache. Danach startet eine kurze geführte Tour. Siehe [Das Tutorial beim ersten Start](tutorial.md). Die letzte Karte bietet die [Einführung in KI-Rollenspiele](tutorial.md#play-the-introduction-to-ai-roleplay) an, die dir hilft, deinen ersten Charakter und Chat zu erstellen. Du kannst sie auch später über **Die Engine kennenlernen** auf der Startseite starten. Hängst du bei einem Schritt fest? Frag Professor Mari, die eingebaute Assistentin: [Professor Mari, deine Assistentin in der App](professor-mari.md).
+
+<a id="choose-your-language"></a>
+
+### Deine Sprache wählen
+
+Eine neue Installation zeigt vor allem anderen die Sprachen, jede mit ihrem eigenen Namen. Gibt es Marinara in der Sprache deines Geräts, ist sie schon ausgewählt.
+
+1. Wähl eine Sprache.
+2. Klick auf **Continue** (Weiter). Jede Sprache außer Englisch wird einmal heruntergeladen, dieser Schritt braucht also eine Internetverbindung.
+
+Schlägt der Download fehl, klick auf **Try again** (erneut versuchen) oder auf **Continue in English** (auf Englisch weitermachen). Du kannst die Sprache später unter **Einstellungen → Allgemein → Sprache** ändern.
+
+<a id="finding-your-way-around"></a>
 
 ## So findest du dich zurecht
 
 Marinara hat zwei feste Bereiche, die bei jedem Theme an ihrem Platz bleiben:
 
-- **Die obere Leiste.** Links stehen das Marinara-Logo, das dich zur Startseite bringt (es leuchtet auf, wenn du mit dem Mauszeiger darauf zeigst), und je ein Tab für jeden geöffneten Chat, Charakter und jede geöffnete Seite. Rechts findest oder öffnest du über die Schaltfläche **+** (Suche oder <kbd>Ctrl</kbd>+<kbd>K</kbd>, auf dem Mac <kbd>⌘</kbd>+<kbd>K</kbd>) alles: einen Chat, einen Charakter, ein Regex-Skript, einen Hintergrund, eine Einstellung, eine Anleitung oder eine Frage an Professor Mari. Danach zeigt die Pfannkuchen-Schaltfläche 🥞 (**AIO**, kurz für All-in-one) den Prompt, den ein Chat sendet (siehe [AIO](../prompts/prompt-viewer.md)). Anschließend stehen **Dokumentation** für diese Anleitungen, bei geöffnetem Chat die **Chat-Einstellungen** und **Bibliothek**, die die Bibliotheksansicht der Seitenleiste öffnet. Solange die Seitenleiste sichtbar ist, leuchtet die Schaltfläche (auch in der Chat-Ansicht); erneutes Drücken blendet sie aus. Um die Seitenleiste stattdessen links anzudocken, nutze **Seite der Bibliothek** unter [Darstellungseinstellungen](../appearance/appearance-settings.md); **Bibliothek** wandert dann nach links in der oberen Leiste, neben das Logo.
+- **Die obere Leiste.** Links stehen das Marinara-Logo, das dich zur Startseite bringt (es leuchtet auf, wenn du mit dem Mauszeiger darauf zeigst), und je ein Tab für jeden geöffneten Chat, Charakter und jede geöffnete Seite. Rechts findest oder öffnest du über die Schaltfläche **+** (Suche oder <kbd>Ctrl</kbd>+<kbd>K</kbd>, auf dem Mac <kbd>⌘</kbd>+<kbd>K</kbd>) alles: einen Chat, einen Charakter, ein Regex-Skript, einen Hintergrund, eine Einstellung, eine Anleitung oder eine Frage an Professor Mari (siehe [Suche](search.md)). Danach zeigt die Pfannkuchen-Schaltfläche 🥞 (**AIO**, kurz für All-in-one) den Prompt, den ein Chat sendet (siehe [AIO](../prompts/prompt-viewer.md)). Anschließend stehen **Dokumentation** für diese Anleitungen, bei geöffnetem Chat die **Chat-Einstellungen** und **Bibliothek**, die die Bibliotheksansicht der Seitenleiste öffnet. Solange die Seitenleiste sichtbar ist, leuchtet die Schaltfläche (auch in der Chat-Ansicht); erneutes Drücken blendet sie aus. Um die Seitenleiste stattdessen links anzudocken, nutze **Seite der Bibliothek** unter [Darstellungseinstellungen](../appearance/appearance-settings.md); **Bibliothek** wandert dann nach links in der oberen Leiste, neben das Logo.
 - **Die Seitenleiste** rechts hat oben einen Umschalter **Chats | Bibliothek**. **Chats** listet deine Chats unter den Tabs **Conversation**, **Roleplay** und **Game** auf (siehe [Deine Chat-Liste verwalten](../chats/managing-chats.md)). **Bibliothek** listet **Charaktere**, **Personas**, **Lorebooks**, **Voreinstellungen**, **Chat-Setups**, **Regex-Skripte**, **Verbindungen**, **Agenten**, **Eigene Tools** und **Assets**, danach **Einstellungen** und **Erweiterungen**. Wähl einen Eintrag, um seine Seite in der Mitte zu öffnen.
 
 Während die Engine an etwas arbeitet, das du gerade nicht ansiehst, erscheint links von **+** in der oberen Leiste die Anzeige **Working** (auf dem Handy eine runde Schaltfläche mit einer Zahl). Klick darauf, um zu sehen, was läuft und mit welchem Modell:
@@ -52,6 +65,8 @@ Home erscheint, solange kein Chat geöffnet ist. Oben siehst du eine Begrüßung
 **Panel zum Fortsetzen (sehr breite Bildschirme).** Ab etwa 2.560 Pixeln Breite (gemessen an der Seite selbst, sodass jede Seite einer geteilten Ansicht einzeln zählt) behalten die Widgets die übliche Breite von Home und sind jeweils so hoch wie ihr Inhalt. Direkt daneben steht ein Panel **Fortsetzen**; beide sind gemeinsam mittig auf der Seite ausgerichtet. Das Panel enthält die letzten Nachrichten deines zuletzt genutzten Conversation- oder Roleplay-Chats, ein Antwortfeld, das in diesen Chat sendet (klick auf **Senden** oder drück <kbd>Ctrl</kbd>+<kbd>Enter</kbd>), **Chat öffnen**, **Daneben öffnen** (öffnet den Chat auf der anderen Seite einer [geteilten Ansicht](tabs-and-drafts.md#split-view-two-pages-at-once)) und **Warten auch auf dich**, deine anderen kürzlich genutzten Chats. **Panel ausblenden** blendet es aus; **Panel anzeigen** neben **Widgets** holt es zurück. Unterhalb dieser Breite bleibt Home unverändert.
 
 Im klassischen Layout (unter **Settings → Appearance → Theme → New layout** schaltest du das neue Layout aus) sieht Home stattdessen wie ein Webbrowser aus: mit Tabs, einer Suchleiste und Lesezeichen für **Discord**, **Support**, **Credits**, **Documentation**, **Tutorial**, **FAQ**, **Achievements** und **Widgets**.
+
+<a id="choose-a-chat-mode"></a>
 
 ## Einen Chat-Modus wählen
 
@@ -89,6 +104,8 @@ Jedes Widget hat einen Namen: den Titel seiner Karte auf der Startseite, der auc
 | **Charakter des Tages** | Ein Charakter aus deiner Bibliothek, mit **Chat starten** und **Charakter ansehen**. | Nein |
 | **Gerade jetzt** | Das heutige Datum und die Uhrzeit. | Nein |
 | **Erfolge** | Deine neuesten und deine fast erreichten Errungenschaften. Die Einstellung für Erfolge muss eingeschaltet sein. | Nein |
+
+<a id="things-to-try"></a>
 
 ## Zum Ausprobieren
 

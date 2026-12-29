@@ -96,10 +96,12 @@ Chaque couleur a sa propre valeur pour les modes sombre et clair, et son nom se 
 - **Afficher le nombre de messages** affiche le nombre de messages de chaque chat à la fin de sa ligne dans la liste des chats. Cette option est activée par défaut.
 - **Show Android status bar** (afficher la barre d'état Android) affiche la barre d'état du téléphone dans l'application Android.
 
+<a id="effects"></a>
+
 ## Effets
 
-- **Dynamic weather effects (rain, snow, fog, etc.)** (effets météo dynamiques : pluie, neige, brouillard, etc.) est activé par défaut. Il affiche la météo selon celle de l'histoire et le moment de la journée, et nécessite que l'agent **World State** soit activé pour le chat. Voir [Agents : des aides IA pour tes chats](../agents/agents-overview.md).
-- **Réduire les effets d'ambiance** arrête les animations décoratives, les particules, les aperçus qui tournent et l'apparition progressive du texte.
+- **Dynamic weather effects (rain, snow, fog, etc.)** (effets météo dynamiques : Il affiche une météo d'après la météo et l'heure de l'histoire, que suit l'agent **World State**. Dans un chat Roleplay, tu peux aussi choisir toi-même la météo, sans aucun agent : voir [Régler la météo toi-même](../roleplay/backgrounds.md#set-the-weather-yourself).
+- **Réduire les effets d'ambiance** arrête les animations décoratives, les particules, les aperçus qui tournent et l'apparition progressive du texte. L'application de bureau l'active quand tu désactives **Accélération matérielle** dans [le menu de son icône de notification](../installation/desktop-app.md#use-the-tray-icon). Tu peux le désactiver à nouveau.
 - **Afficher les jets de dés en texte** (désactivé par défaut) affiche chaque jet sous forme de courte ligne avec les dés, leurs résultats et le total, au lieu de dés animés. Les jets ont toujours lieu et le modèle comme le jeu reçoivent leurs résultats. Cela vaut dans tous les modes de chat, y compris pour les dés des tests de compétence.
 - **Reduced paint effects** (effets de rendu réduits) aplatit les panneaux transparents et les ombres coûteux pour que les appareils plus lents restent fluides.
 
@@ -116,6 +118,8 @@ La section commence par le nom **Fond du chat ouvert** ; son sélecteur se trouv
 Le sélecteur à la fin de la section affiche l'arrière-plan du chat ouvert (ou **Fond par défaut**) et jusqu'à trois choix **Récents**. Clique sur une image pour l'utiliser dans ce chat, ou sur **Parcourir la bibliothèque** pour en choisir une autre. Dans un chat, **Réglages du chat → Arrière-plan** fait la même chose.
 
 Voir [Bibliothèque d'arrière-plans](chat-backgrounds.md).
+
+<a id="chat-buttons--windows"></a>
 
 ## Boutons et fenêtres du chat
 

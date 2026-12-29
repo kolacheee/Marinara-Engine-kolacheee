@@ -9,7 +9,7 @@ Una persona es la tarjeta de personaje que te representa en un chat: tu nombre, 
 3. Opcionalmente, haz clic en **Elegir avatar** para añadir una imagen, como al crear un personaje.
 4. Escribe un **Nombre**. Es el único campo obligatorio.
 5. Escribe tu **Descripción**: tu nombre, tu aspecto y cómo actúas.
-6. Haz clic en **Guardar** arriba. No se guarda nada antes de esto.
+6. Haz clic en **Guardar** en la parte superior. No se guarda nada antes de esto.
 
 La persona se guarda y se abre en el Persona Editor, donde puedes completar el resto. En la distribución clásica, **Nueva persona** abre la ventana **Crear persona**.
 
@@ -85,6 +85,8 @@ El editor de personas funciona como el [Character Editor](creating-and-editing-c
 - **Tags**.
 - **Notas del creador**, que nunca se envían a la IA.
 
+<a id="card"></a>
+
 ### Tarjeta
 
 **Tarjeta** contiene los campos que te describen ante la IA. **Descripción** siempre se muestra; los demás campos empiezan como botones **+** debajo. Cada campo muestra una estimación del recuento de tokens (fragmentos de texto).
@@ -108,6 +110,8 @@ Estas funciones son iguales que en los personajes, pero con la persona como suje
 - El **Vestuario**, en **Apariencia**, contiene atuendos y transformaciones que un chat puede elegir en **Ajustes del chat → Vestuario**. Consulta [Vestir a un personaje con el vestuario](creating-and-editing-characters.md#dress-a-character-with-the-wardrobe).
 - **Añadir campo alternativo**, debajo de cada campo, da a los chats seleccionados una versión distinta. La lista **Active in** (Activo en) solo muestra los chats que usan esta persona, y las asignaciones se pausan cuando un chat elige otra persona. Puedes poner nombre a cada alternativa y cambiar entre ellas desde **Ajustes del chat → Alternativas de campos de la tarjeta**. Consulta [Usar un campo alternativo en chats seleccionados](creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats).
 - **Historial de versiones** está en **Detalles**. Antes de tu primera edición dice `Previous persona states will appear here after the next edit.` **Reset** (Restablecer) elimina todas las instantáneas y establece la versión en 1.0. Consulta [Historial de versiones](creating-and-editing-characters.md#version-history).
+
+<a id="roleplay-stats-and-game-mode"></a>
 
 ### Estadísticas de Roleplay y Game Mode
 
@@ -137,17 +141,18 @@ Para duplicar, haz clic en **Duplicate** en una fila o en **Duplicate persona** 
 
 Para eliminar, haz clic en **Delete** en una fila o en el menú **⋯** del editor, y luego confirma. La persona se mueve a **Eliminados recientemente**, y el mensaje de confirmación tiene **Deshacer**. Puedes restaurarla desde [Eliminados recientemente](../chats/managing-chats.md#recently-deleted) durante 30 días. Para abrirlo, haz clic en **Eliminados recientemente** (la papelera con una flecha de restauración) en la parte superior de la lista de chats, o ve a **Configuración → Datos → Eliminados recientemente** y elige **Personas** en su menú **Mostrar**. Para eliminar muchas, haz clic en **Select**, marca las personas y usa **Delete** en la barra de selección. Si una eliminación falla, esas personas siguen seleccionadas para que puedas volver a intentarlo.
 
+<a id="move-a-card-between-characters-and-personas"></a>
+
 ## Mover una tarjeta entre Personajes y Personas
 
-**Mover a Personajes**, en el menú **…** del Persona Editor, y **Mover a Personas**, en el del Character Editor, colocan la misma tarjeta en la otra biblioteca. No se copia nada: la tarjeta conserva sus chats, su galería, sus versiones, sus lorebooks y su voz, y el editor sigue abierto en ella.
+**Move to Characters**, en el menú **…** del Persona Editor, y **Move to Personas** (Mover a Personas), en el del Character Editor, mueven la misma tarjeta en la otra biblioteca. No se copia nada. La tarjeta conserva sus chats, su galería, sus versiones, sus lorebooks y su voz, y el editor sigue abierto en ella.
 
 - Primero se guardan los cambios sin guardar. Si el guardado falla, la tarjeta se queda donde está.
-- Las carpetas pertenecen a una biblioteca, así que la tarjeta sale de sus carpetas.
-- Un mensaje ofrece **Deshacer** durante unos segundos. Devuelve la tarjeta a las carpetas de las que salió.
+- Cada biblioteca tiene sus propias carpetas, así que la tarjeta se quita de las carpetas en las que estaba.
+- Un mensaje ofrece **Undo** (Deshacer) durante unos segundos. Devuelve la tarjeta a las carpetas en las que estaba antes.
 - Professor Mari sigue siendo un personaje.
-- En un chat donde interpretas la tarjeta, sigues interpretándola, ahora como tarjeta de su nueva biblioteca. Sus lorebooks, su atuendo
-  y su historial de mensajes en ese chat se conservan.
-- Una partida de Game conserva a su jugador después del traslado. Un jugador nuevo de Game sigue teniendo que proceder de tus personas.
+- Si interpretas la tarjeta en un chat, la sigues interpretando después del traslado. Sus lorebooks, su atuendo y su historial de mensajes en ese chat se conservan.
+- Una partida existente conserva a su jugador después de un traslado. Para una partida nueva, solo puedes elegir un jugador de entre tus personas.
 
 Para conservar la tarjeta y crear una copia independiente en la otra biblioteca, usa **Añadir persona como personaje** o **Importar personaje como persona**.
 

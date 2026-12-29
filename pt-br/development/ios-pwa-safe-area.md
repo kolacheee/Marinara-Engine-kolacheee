@@ -38,24 +38,22 @@ Não acrescente `interactive-widget=resizes-content` à meta tag de viewport. Em
 
 Não é possível ter ao mesmo tempo uma barra de status translúcida e a base preenchida. No modo `black`, a barra de status é uma barra escura sólida. O `black-translucent` deixa o topo transparente, mais bonito, mas torna impossível remover a faixa de baixo. Essa é uma limitação rígida do iOS.
 
-<a id="landscape-the-cameras-side-insets"></a>
-
 ## Paisagem: margens laterais da câmera
 
 Quando um iPhone é virado de lado, sua câmera (o recorte ou Dynamic Island) fica na borda esquerda ou direita. Com `viewport-fit=cover`, a página se estende por baixo dela, e o iOS informa esse espaço como `env(safe-area-inset-left)` e `env(safe-area-inset-right)`. Nos modelos com Dynamic Island, são cerca de 59px de cada lado, independentemente do sentido da rotação. O aplicativo Android do Marinara (SDK de destino 34, sem layout de ponta a ponta) fica fora do recorte, portanto as duas margens são 0. Outros navegadores Android podem informar margens diferentes de zero, por exemplo em tela cheia ou de ponta a ponta, e as mesmas variáveis cobrem esses casos.
 
-O Marinara evita esse espaço da mesma forma que a faixa da barra de status em retrato:
+O Marinara mantém o aplicativo fora desse espaço, assim como a faixa da barra de status faz na orientação retrato:
 
-- `packages/client/src/styles/globals.css` lê as duas margens uma vez e as coloca em `--mari-safe-area-inset-left` e `--mari-safe-area-inset-right`, em `:root`. Todo o restante lê essas variáveis, nunca `env()` diretamente. `scripts/regressions/mobile-safe-area-inset.regression.ts` garante essa regra. As caixas de diálogo, a omnibar, os editores de tela cheia e os controles da TopBar mantêm essa proteção contra a câmera e os cantos arredondados.
+- `packages/client/src/styles/globals.css` lê as duas margens uma vez e as coloca em `--mari-safe-area-inset-left` e `--mari-safe-area-inset-right`, em `:root`. Todo o restante lê essas variáveis, nunca `env()` diretamente. `scripts/regressions/ui/mobile-safe-area-inset.regression.ts` garante essa regra. As caixas de diálogo, a omnibar, os editores de tela cheia e os controles da TopBar mantêm essa proteção contra a câmera e os cantos arredondados.
 - No iPhone, `AppShell.tsx` identifica o lado da câmera a partir de `window.orientation` (ou `screen.orientation.angle`, quando o primeiro não está disponível). A 90°, a câmera fica à esquerda; a −90°/270°, à direita. Um atributo `data-mari-camera-side` em `<html>` permite que o CSS zere apenas a margem do **contêiner** no lado oposto, `--mari-shell-inset-left` ou `--mari-shell-inset-right`. Rotações desconhecidas, iPad e Android mantêm as margens do sistema.
-- No contêiner do celular, `.mari-app` usa as variáveis do contêiner para definir `left` e `right`. O fundo da página do body aparece sobre a câmera, com a mesma cor da faixa da barra de status em retrato, sem uma margem espelhada na borda oposta.
-- Os elementos fixos dentro do contêiner são posicionados em relação à tela, não ao contêiner, e por isso evitam esse espaço por conta própria. Os painéis do celular e seus fundos em `AppShell.tsx` usam `MOBILE_SHELL_PANEL_X_CLASS` com as variáveis do contêiner. Decorações como as estrelas são `absolute`, então ficam dentro do contêiner.
+- No contêiner do celular, `.mari-app` usa as variáveis do contêiner para definir `left` e `right`. O fundo da página do body preenche a área da câmera, com a mesma cor da faixa da barra de status em retrato, sem uma margem espelhada na borda oposta.
+- Os elementos fixos dentro do contêiner são posicionados em relação à tela, não ao contêiner, e por isso cada um precisa evitar a área da câmera por conta própria. Os painéis do celular e seus fundos em `AppShell.tsx` usam `MOBILE_SHELL_PANEL_X_CLASS` com as variáveis do contêiner. Decorações como as estrelas são `absolute`, então ficam dentro do contêiner.
 
 Para verificar sem celular, abra uma área de visualização sensível ao toque de 874×402 e defina as duas variáveis como `59px` em uma regra `:root` da folha de estilos (estilos inline prevalecem sobre o seletor do lado da câmera). No Chromium, você também pode emular as margens reais com o comando do DevTools Protocol `Emulation.setSafeAreaInsetsOverride`. `e2e/phone-camera-side.e2e.ts` verifica os dois sentidos de rotação, as APIs de orientação antiga e nova, rotações desconhecidas e outros dispositivos. O teste e2e "a phone turned sideways keeps the app out from under its camera" verifica a alternativa que preserva as duas margens.
 
 ## Como o diagnóstico foi feito
 
-A faixa foi rastreada colorindo cada camada e reabrindo o aplicativo. Insira os estilos de diagnóstico no arquivo `packages/client/dist/index.html`, dentro do bloco `<style>` embutido. O service worker não guarda esse arquivo em cache, então ele sempre é servido novo. As mudanças aparecem na próxima abertura, sem precisar limpar o cache.
+A faixa foi rastreada colorindo cada camada e reabrindo o aplicativo. Insira os estilos de diagnóstico no arquivo `packages/client/dist/index.html`, dentro do bloco `<style>` embutido. O navegador pede esse arquivo ao servidor toda vez. As mudanças aparecem na próxima abertura, sem precisar limpar o cache.
 
 ```
 html, body { background-color: #ff0000 !important; }
@@ -77,7 +75,7 @@ Verificação 1. Confirme que `apple-mobile-web-app-status-bar-style` continua c
 
 Verificação 2. Confirme que o className do AppShell, no arquivo `packages/client/src/components/layout/AppShell.tsx`, continua sendo `mari-app mari-app-background-paint fixed inset-0 flex overflow-hidden`. Não combine `inset-0` com `h-screen`, `h-dvh` ou `max-h-screen`. Isso restringe demais o contêiner fixo e permite que o teclado do celular empurre a interface para todo lado.
 
-Verificação 3. Rode o diagnóstico de cores acima para ver qual camada pinta o chin. Force o fechamento do aplicativo e abra de novo. Não é preciso limpar o cache, porque o arquivo `dist/index.html` não entra no precache.
+Verificação 3. Rode o diagnóstico de cores acima para ver qual camada pinta o chin. Force o fechamento do aplicativo e abra de novo. Não é preciso limpar o cache, porque o navegador pede o arquivo `dist/index.html` toda vez.
 
 - Se o chin aparecer vermelho e o resto estiver azul, a caixa do app shell não chega até a base. Confirme se o estilo da barra de status é `black`.
 - Se o chin continuar vermelho com o app shell azul, o app shell não está cobrindo a área. Confirme se `fixed inset-0` está intacto.
@@ -99,9 +97,9 @@ O servidor entrega o cliente já compilado a partir de `packages/client/dist`, e
 pnpm build:client
 ```
 
-Depois, limpe os dados do site no dispositivo e abra o PWA de novo. No celular, abra **Settings** (Configurações), depois **Safari**, depois **Advanced** (avançado) e então **Website Data** (dados de sites). O service worker guarda em cache o JS e o CSS pelo hash do conteúdo, então um hash diferente só carrega os novos chunks depois que você limpa os dados do site.
+Depois, force o fechamento do PWA e abra de novo. O novo `index.html` aponta para os novos arquivos JS e CSS, então não é preciso limpar os dados do site.
 
-O service worker não guarda o arquivo `dist/index.html` em cache, então ele sempre é servido novo. Use esse arquivo para inserir estilos de diagnóstico rapidamente, sem uma recompilação completa.
+O navegador pede o arquivo `dist/index.html` toda vez. Use esse arquivo para inserir estilos de diagnóstico rapidamente, sem uma recompilação completa.
 
 ## Fatos importantes
 
@@ -113,5 +111,5 @@ O service worker não guarda o arquivo `dist/index.html` em cache, então ele se
 
 ## Guias relacionados
 
-- [Arquitetura do frontend (Desenvolvedores)](frontend.md)
+- [Arquitetura do frontend (desenvolvedores)](frontend.md)
 - [Guia do PWA para iOS / iPadOS](../installation/ios-pwa.md)

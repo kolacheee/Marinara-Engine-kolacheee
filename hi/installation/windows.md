@@ -1,6 +1,8 @@
 # Windows इंस्टॉलेशन गाइड
 
-Marinara Engine को Windows PC पर इंस्टॉलर से (सबसे कम स्टेप) या सोर्स से इंस्टॉल करें। इसके बाद Marinara आपके अपने PC पर चलता है।
+> **Note:** नया इंस्टॉल करना हो, तो [डेस्कटॉप ऐप](desktop-app.md) इस्तेमाल करें। उसे Node.js, Git या ब्राउज़र की ज़रूरत नहीं है, और वह आपके मौजूदा इंस्टॉल से डेटा कॉपी कर सकता है। आगे आने वाला कोई रिलीज़ Windows इंस्टॉलर और `start.bat` को हटा देगा; [मौजूदा इंस्टॉल को ऐप में ले जाना](../UPGRADING.md#move-an-existing-install-into-an-app) देखें। सर्वर जैसी जगहों पर Marinara को हेडलेस (बिना विंडो के) चलाने का सपोर्ट [Docker या Podman](containers.md) के साथ बना रहेगा। [मैन्युअल सेटअप](#manual-setup-without-the-launcher) बना रहेगा।
+
+Marinara Engine को Windows PC पर Windows इंस्टॉलर से या सोर्स से इंस्टॉल करें। इसके बाद Marinara आपके अपने PC पर चलता है।
 
 ## शुरू करने से पहले
 
@@ -81,6 +83,8 @@ Marinara पहले से चल रहा हो, तो शॉर्टक�
 
 अगर यह काम नहीं किया: `[ERROR] Node.js 24 LTS or newer is required` का मतलब है कि आपका Node.js बहुत पुराना है। [nodejs.org](https://nodejs.org) से Node.js 24 या उससे नया वर्ज़न इंस्टॉल करें, फिर `start.bat` दोबारा चलाएँ।
 
+<a id="manual-setup-without-the-launcher"></a>
+
 ### लॉन्चर के बिना मैन्युअल सेटअप
 
 इस रास्ते के लिए `pnpm` कमांड चाहिए। ये कमांड `Marinara-Engine` फ़ोल्डर के अंदर से चलाएँ।
@@ -88,10 +92,10 @@ Marinara पहले से चल रहा हो, तो शॉर्टक�
 > [!TIP]
 > PowerShell में `npm.cmd` और `pnpm.cmd`, `npm` और `pnpm` की जगह टाइप करें (जैसे `pnpm.cmd install --force`)। कई PC पर PowerShell उनके शॉर्टकट को "running scripts is disabled on this system" कहकर ब्लॉक कर देता है। Command Prompt पर इसका असर नहीं पड़ता। आप इस सेक्शन को छोड़कर `.\start.bat` भी चला सकते हैं, जो आपके लिए सब कुछ इंस्टॉल और बिल्ड कर देता है।
 
-1. pnpm एक बार इंस्टॉल करें।
+1. pnpm एक बार इंस्टॉल करें। Marinara pnpm 12.15.0 इस्तेमाल करता है।
 
    ```bat
-   npm install -g pnpm
+   npm install -g pnpm@12.15.0
    ```
 
 2. डिपेंडेंसी (ऐप को चाहिए होने वाले हिस्से) इंस्टॉल करें, ऐप बनाएँ और सर्वर शुरू करें।
@@ -112,7 +116,7 @@ HOST=0.0.0.0
 
 ## Marinara को दूसरे डिवाइस से खोलना
 
-इंस्टॉलर, उसका शॉर्टकट और `start.bat` आपके नेटवर्क के दूसरे डिवाइस को Marinara तक पहुँचने देते हैं, लेकिन जब तक आप लॉगिन सेट न करें, Marinara उन्हें रोके रखता है। स्टेप के लिए देखें [रिमोट एक्सेस](../REMOTE_ACCESS.md) और [FAQ](../FAQ.md#how-do-i-access-marinara-engine-from-my-phone-or-another-device)।
+इंस्टॉलर, उसका शॉर्टकट और `start.bat` आपके नेटवर्क के दूसरे डिवाइस को Marinara तक पहुँचने देते हैं, लेकिन जब तक आप लॉगिन सेट न करें, Marinara उन्हें रोके रखता है। स्टेप के लिए देखें [फ़ोन या टैबलेट से एक्सेस](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet)।
 
 ## Marinara अपडेट करना
 
@@ -148,6 +152,7 @@ BACKGROUNDREMOVER_AUTO_INSTALL=true
 ## मिलती-जुलती गाइड
 
 - [Marinara Engine इंस्टॉलेशन](../INSTALLATION.md)
+- [डेस्कटॉप ऐप इंस्टॉलेशन गाइड](desktop-app.md)
 - [Marinara Engine को अपडेट करना](../UPGRADING.md)
 - [Marinara Engine की समस्याएँ सुलझाना](../TROUBLESHOOTING.md)
 - [अक्सर पूछे जाने वाले सवाल](../FAQ.md)

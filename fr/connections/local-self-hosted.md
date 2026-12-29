@@ -24,6 +24,8 @@ Si ça n'a pas marché :
 
 Pour un serveur vocal que tu fais tourner, comme Kokoro ou AllTalk, voir [Ton propre serveur vocal](../media/tts-setup.md#your-own-speech-server).
 
+<a id="use-whatever-model-the-server-has-loaded"></a>
+
 ## Utiliser le modèle chargé sur le serveur
 
 Un serveur local ou auto-hébergé peut répondre avec le modèle qu'il a chargé ; sa connexion peut donc contenir un modèle **Par défaut**. Dans le tableau des connexions, il porte la mention "Le modèle chargé par le serveur" et n'a pas d'étoile.
@@ -34,14 +36,16 @@ Un serveur local ou auto-hébergé peut répondre avec le modèle qu'il a charg�
 - Utilise **Par défaut** comme n'importe quel autre modèle : définis-le comme **Principal** dans l'encadré **Modèle principal**, ou choisis-le dans **Modèle pour ce chat**.
 - Clique sur **Par défaut** pour lui attribuer ses propres réglages, comme ses paramètres et son preset de prompt, comme tu le ferais pour un modèle nommé.
 
-**Par défaut** apparaît pour un serveur sur ton ordinateur ou ton réseau, ainsi que pour la CLI Grok, qui a sa propre valeur par défaut (voir [CLI avec abonnement](subscription-clis.md)). Un service d'API hébergé a besoin d'un nom de modèle.
+**Par défaut** est disponible pour un serveur sur ton ordinateur ou ton réseau, ainsi que pour la CLI Grok, qui a sa propre valeur par défaut (voir [CLI avec abonnement](subscription-clis.md)). Un service d'API hébergé a besoin d'un nom de modèle.
+
+<a id="addresses-of-common-local-servers"></a>
 
 ## Adresses des serveurs locaux courants
 
 Un port est le canal numéroté qu'un serveur utilise sur ton ordinateur. `localhost` désigne ce même ordinateur : ces adresses fonctionnent donc telles quelles quand Marinara et le serveur tournent sur le même ordinateur (pas dans Docker, voir [Marinara dans Docker](#marinara-in-docker)).
 
 | Serveur                | Adresse                     | Notes                                                         |
-| --------------------- | --------------------------- | ------------------------------------------------------------- |
+| --- | --- | --- |
 | Ollama                | `http://localhost:11434/v1` |                                                               |
 | LM Studio             | `http://localhost:1234/v1`  |                                                               |
 | KoboldCpp             | `http://localhost:5001/v1`  |                                                               |
@@ -58,6 +62,8 @@ Dans **Edit model** (modifier le modèle), le champ d'adresse affiche cet averti
 
 Sous Windows, un serveur qui tourne peut quand même être bloqué. Si Marinara ne le détecte pas, le pare-feu Windows Defender le bloque peut-être. Ouvre **Windows Security → Firewall & network protection → Allow an app through firewall** (Sécurité Windows → Pare-feu et protection du réseau → Autoriser une application via le pare-feu), et ajoute Node.js ou le programme de ton serveur.
 
+<a id="test-the-connection"></a>
+
 ## Tester la connexion
 
 **Connecter** a déjà vérifié l'adresse. Pour vérifier que le modèle répond :
@@ -68,6 +74,8 @@ Sous Windows, un serveur qui tourne peut quand même être bloqué. Si Marinara 
 Si le test réussit, ouvre un chat et choisis le modèle dans **Modèle pour ce chat**. Voir [Choisir un modèle pour un seul chat](connecting-to-a-provider.md#choosing-a-model-for-one-chat).
 
 Si le test échoue, vérifie que le serveur tourne avec un modèle chargé, et que l'adresse et le port correspondent exactement. Pour un serveur sur un autre ordinateur, vérifie les étapes ci-dessous.
+
+<a id="reach-a-server-on-another-computer"></a>
 
 ## Joindre un serveur sur un autre ordinateur
 
@@ -89,15 +97,17 @@ Sur Android, ce réglage est activé par défaut tant que tu ne le définis pas.
 
 Le même modèle peut répondre aux questions de décision, comme les vérifications d'activation des agents, sans charger une seconde copie. Ouvre **Bibliothèque → Connexions**, clique sur **Nouvelle connexion**, ouvre l'onglet **Décision**, choisis **Serveur de décision personnel** et saisis la même adresse. (Dans la disposition classique, le menu **⋯** du modèle propose un raccourci **Utiliser ce modèle pour les décisions** qui remplit les champs à ta place.) Voir [Modèles de décision](decision-models.md#on-a-server-you-already-run).
 
+<a id="requests-go-in-task-order"></a>
+
 ## Les requêtes passent dans l'ordre des tâches
 
 Une connexion compatible OpenAI à un serveur sur ton propre ordinateur ou ton réseau domestique reçoit deux requêtes à la fois de Marinara, dans l'ordre des tâches : les agents qui s'exécutent avant la réponse, puis la réponse, puis les agents qui s'exécutent en parallèle ou après elle, puis tout le reste. Une des deux places reste libre pour la réponse : un tracker ou un assistant de mémoire ne fait donc jamais attendre la réponse derrière lui.
 
-Si ton serveur exécute un nombre différent de requêtes à la fois (par exemple avec `OLLAMA_NUM_PARALLEL` dans Ollama, ou le réglage de parallélisme dans LM Studio ou KoboldCpp), clique sur **Clé, adresse, solde** sur la carte de la connexion pour ouvrir **Modifier la connexion**, ouvre **Plus d'options** et règle **Requêtes parallèles** sur le même nombre (le champ affiche 2 quand il est vide). Avec deux requêtes simultanées ou plus, les trackers et les tâches en arrière-plan laissent une place libre pour la réponse. Avec 1, tout passe strictement une requête à la fois : une réponse peut donc attendre qu'un tracker en cours termine son travail.
+Si ton serveur exécute un nombre différent de requêtes à la fois (par exemple avec `OLLAMA_NUM_PARALLEL` dans Ollama, ou le réglage de parallélisme dans LM Studio ou KoboldCpp), clique sur **Clé, adresse, solde** sur la carte de la connexion pour ouvrir **Modifier la connexion**, ouvre **Plus d'options** et règle **Requêtes parallèles** sur le même nombre (le champ affiche 2 quand il est vide). Avec deux requêtes simultanées ou plus, les trackers et les tâches en arrière-plan laissent une place libre pour la réponse. Avec 1, Marinara envoie une requête à la fois : une réponse peut donc devoir attendre qu'un tracker en cours ait terminé.
 
 ## L'interrupteur Treat as local/custom endpoint
 
-Dans **Edit model**, un interrupteur nommé **Treat as local/custom endpoint** (traiter comme un point d'accès local ou personnalisé) se trouve sous **Local / custom endpoint** (point d'accès local ou personnalisé). Il est désactivé par défaut. Il ne s'affiche que pour les anciens modèles qui ne sont pas liés à une connexion. Les modèles que tu ajoutes aujourd'hui ne l'affichent jamais.
+Dans **Edit model**, un interrupteur nommé **Treat as local/custom endpoint** (traiter comme un point d'accès local ou personnalisé) se trouve sous **Local / custom endpoint** (point d'accès local ou personnalisé). Ce réglage est désactivé par défaut. L'interrupteur n'apparaît que pour les anciens modèles qui ne sont pas liés à une connexion. Les modèles que tu ajoutes aujourd'hui ne l'affichent jamais.
 
 Active-le pour un proxy ou un serveur auto-hébergé qui n'est pas un service connu. Il pousse Marinara à toujours tenter les appels d'outils, et il permet à Professor Mari d'utiliser une méthode d'outils de secours (un protocole d'outils en JSON) au lieu des seuls appels d'outils natifs. Active-le si Professor Mari s'arrête après avoir utilisé un outil, ou si ton serveur se dit compatible OpenAI mais gère mal les appels d'outils. Si ton modèle fonctionne sans, laisse-le désactivé.
 
@@ -106,6 +116,8 @@ Active-le pour un proxy ou un serveur auto-hébergé qui n'est pas un service co
 ### Complétion de chat uniquement
 
 Marinara envoie chaque requête au point d'accès de complétion de chat du serveur (`/v1/chat/completions`) sous forme de liste de messages. Il n'a ni mode de complétion de texte ni templates d'instructions propres : le serveur transforme les messages dans le format de prompt du modèle avec son template de chat. Si les réponses sortent dans le mauvais format, corrige le template sur le serveur, par exemple avec `--jinja` ou `--chat-template <name>` de llama.cpp, ou le réglage du template de chat dans LM Studio, KoboldCpp ou TabbyAPI.
+
+<a id="which-samplers-reach-which-server"></a>
 
 ### Quels échantillonneurs sont envoyés à quels serveurs
 
@@ -166,9 +178,13 @@ Quand le serveur n'indique rien, le modèle reçoit une valeur supposée de 32K 
 
 Professor Mari envoie environ 15 000 tokens (ses instructions et ses outils) avant ta question. Elle a donc besoin d'un modèle avec au moins 16K de contexte, et 32K laisse de la place pour ses réponses.
 
+<a id="thinking-models"></a>
+
 ### Modèles qui réfléchissent
 
 Marinara masque le raisonnement d'un modèle derrière **Voir les pensées du modèle** quand il arrive sous forme de `reasoning_content`, dans des balises `<think>`, `<thinking>` ou `<thought>`, ou avec les marqueurs de canal de Gemma. Ajoute d'autres encadrements sous **Balises de réflexion** dans **Paramètres avancés**. **Effort de raisonnement : Désactivé** envoie `reasoning_effort: "none"` et `chat_template_kwargs: {"enable_thinking": false}`, ce qui désactive la réflexion dans Qwen 3 et les templates de chat similaires. Les autres niveaux ne sont pas envoyés à un modèle sur ton propre serveur, sauf pour quelques familles qui les acceptent où qu'elles tournent (comme Kimi K3 et les modèles GPT-5 et ultérieurs d'OpenAI). **Paramètres avancés** indique donc que l'effort de raisonnement n'est pas envoyé.
+
+<a id="marinara-in-docker"></a>
 
 ### Marinara dans Docker
 

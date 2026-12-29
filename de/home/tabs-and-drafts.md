@@ -34,6 +34,8 @@ Klick am Computer mit der rechten Maustaste auf einen Tab oder halte ihn auf ein
 
 Auf dem Handy oder einem Tablet im Hochformat schließt du einen Tab über das **X** auf seiner Karte unter **Alle Tabs**. Für ein paar Sekunden erscheint die Meldung **Tab geschlossen** mit **Rückgängig**: Damit kommt der Tab an seinen bisherigen Platz zurück.
 
+<a id="split-view-two-pages-at-once"></a>
+
 ## Geteilte Ansicht: zwei Seiten gleichzeitig
 
 Am Computer kannst du zwei Seiten nebeneinander anzeigen, zum Beispiel einen Chat und den Charakter, den du gerade bearbeitest.

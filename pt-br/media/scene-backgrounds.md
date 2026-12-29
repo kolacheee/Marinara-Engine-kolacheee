@@ -11,6 +11,8 @@ Para as imagens que você envia e escolhe à mão, veja [Biblioteca de planos de
 
 Os planos de fundo pintados funcionam em chats de Roleplay e Game, mas não de Conversation. No Conversation, o aplicativo diz "Scene background generation is available in Roleplay and Game modes."
 
+<a id="paint-a-background-now"></a>
+
 ## Pintar um plano de fundo agora
 
 1. Abra **Configurações do chat** com o botão de controles deslizantes no chat e expanda **Galeria**.
@@ -34,6 +36,8 @@ Com essa opção ativada, o Illustrator pinta um plano de fundo quando a histór
 
 O Illustrator examina a cena no **Intervalo de execução de imagem** (a cada 5 mensagens, a menos que você mude esse valor). Para verificar a cada resposta, use as [verificações do modelo de decisão](#check-every-reply-with-a-decision-model). No Game Mode, o botão liga/desliga **Game Illustrator** também cobre os planos de fundo.
 
+<a id="reusing-pictures-you-already-have"></a>
+
 ### Reutilizar as imagens que você já tem
 
 Antes de pintar um novo lugar, o Illustrator procura uma imagem que você já tem, nesta ordem:
@@ -47,6 +51,8 @@ Maiúsculas, minúsculas, acentos e "'s" não fazem diferença, e o nome mais es
 Se nenhum nome corresponder e você tiver ativado **Reutilizar um plano de fundo da biblioteca parecido com o local** no cartão do Illustrator, um [modelo de decisão que lê imagens](../connections/decision-models.md#features-that-look-at-pictures) analisa até 4 imagens da biblioteca que compartilhem uma palavra com o lugar e mostra uma que corresponda. Quando o modelo de **Embeddings** lê imagens, como o Nemotron-3.5-Embed-1B embutido, as 2 imagens mais parecidas com o lugar vêm primeiro, mesmo que não compartilhem nenhuma palavra com ele (veja [Modelo de embeddings embutido](../connections/providers-reference.md#built-in-embedding-model)). Só quando nenhuma corresponde é que uma nova imagem é pintada. A opção vem desativada por padrão e fica em cinza sem um modelo desse tipo.
 
 Para garantir que um lugar mantenha a imagem, dê ao arquivo o nome do lugar (`kitchen.png` para "Kitchen") ou adicione uma tag de duas ou mais palavras, como `smith house kitchen` (veja [Adicionar tags a um plano de fundo](../appearance/chat-backgrounds.md#tag-a-background)). Tags de uma palavra só, como `kitchen` ou `night`, são ignoradas aqui, porque geralmente descrevem a aparência de uma imagem.
+
+<a id="weather-versions-of-backgrounds"></a>
 
 ## Versões dos planos de fundo para cada clima
 
@@ -105,6 +111,8 @@ O que acontece:
 Enquanto o chat mostra uma versão de horário, aparece a mesma linha das imagens de clima, como **Esta imagem de Noite**, com **Refazer imagem**.
 
 Na biblioteca de fundos, as versões ficam sob sua imagem simples: o cartão mostra a quantidade e, ao abrir, lista em **Versões de clima e horário**.
+
+<a id="check-every-reply-with-a-decision-model"></a>
 
 ## Verificar cada resposta com um modelo de decisão
 

@@ -2,6 +2,8 @@
 
 **Personal Extensions** (persönliche Erweiterungen) sind standardmäßig deaktiviert, per Hash freigegeben und laufen in zwei voneinander isolierten Laufzeitumgebungen. Standardmäßig steht nur eine Klasse zur Verfügung: Entwürfe von Professor Mari. Jede andere Herkunft gilt als **External Extension** (externe Erweiterung) und braucht zwei unabhängige Freigaben durch die betreibende Person.
 
+Diese Seite enthält die Invarianten, Routen und Prüfungen für Maintainer. Der Ablauf für Benutzer steht in [Persönliche Erweiterungen](../extending/personal-extensions.md), die API für Autoren, das Manifest und die Grenzen stehen in [Persönliche Erweiterungen schreiben](../extending/writing-personal-extensions.md).
+
 ## Sicherheitsgarantien
 
 Diese Eigenschaften müssen jederzeit gelten:
@@ -27,7 +29,7 @@ Durchgesetzt werden die beiden Freigaben in den Routen und in den Laufzeitdienst
 
 ## Speicherung und Richtlinie
 
-Die Dateitabelle `installed_extensions` speichert Metadaten, ausführbaren Code, `contentHash`, `approvedHash`, die Herkunft und bis zu zehn frühere Code-Revisionen. Private Einstellungen einer Erweiterung liegen in `app_settings` unter Schlüsseln mit dem Präfix `extension-storage:`. Die Zustimmung in der **Danger Zone** steckt in `external-extensions-enabled`.
+Die Dateitabelle `installed_extensions` speichert Metadaten, ausführbaren Code, `contentHash`, `approvedHash`, die Herkunft und frühere Code-Revisionen bis zum eingestellten Limit (0–10, Standard 10, `PERSONAL_EXTENSION_MAX_REVISIONS`). Private Einstellungen einer Erweiterung liegen in `app_settings` unter Schlüsseln mit dem Präfix `extension-storage:`. Die Zustimmung in der **Danger Zone** steckt in `external-extensions-enabled`.
 
 Beim Start läuft `preparePersonalExtensionTrust`. Eine alte Zeile ohne Hash bleibt erhalten, ist aber deaktiviert und nicht freigegeben. Eine Zeile, deren gespeicherter Hash nicht mehr zu ihren ausführbaren Feldern passt, wird ebenfalls deaktiviert und neu gehasht.
 
@@ -39,11 +41,14 @@ Die Verwaltung liegt unter `/api/personal-extensions`:
 
 - `GET /policy` liefert beide Freigabe-Zustände und die Verfügbarkeit der Server-Sandbox.
 - `PATCH /policy/external` ändert die Zustimmung in der **Danger Zone** und lehnt `true` ab, solange die `.env`-Freigabe geschlossen ist.
+- `GET /revision-history` und `PATCH /revision-history` lesen und ändern die Obergrenze für Revisionen. Wird sie gesenkt, werden ältere Revisionen entfernt, und es kommt `409 confirmation_required` zurück, bis die Anfrage das Entfernen bestätigt.
 - `GET /` listet die Entwürfe von Professor Mari – externe Entwürfe nur dann, wenn beide Freigaben offen sind.
 - `POST /` importiert eine **External Extension** und wird abgelehnt, solange nicht beide Freigaben offen sind.
 - `PATCH /:id` bearbeitet oder deaktiviert einen Entwurf.
 - `POST /:id/approve` gibt genau den aktuellen Hash frei, wendet die externe Freigabe an und verweigert die Freigabe von Server-Code ohne unterstützte Betriebssystem-Sandbox.
 - `POST /:id/rollback` stellt eine frühere, deaktivierte Revision wieder her.
+- `GET`, `PATCH` und `DELETE /:id/storage` vermitteln den Zugriff auf den privaten Speicher der Erweiterung.
+- `POST /:id/context` gibt die durch Berechtigungen begrenzten Charakter- und Persona-Felder für den angegebenen aktiven Chat zurück.
 - `DELETE /:id` löscht die Erweiterung samt privaten Einstellungen.
 
 Die Metadaten der freigegebenen Browser-Laufzeit kommen von `GET /runtime/client`. Code aus der Sandbox liefert `GET /:id/sandbox.html?hash=...`. Code und CSS für den Seiten-Vollzugriff liefern `GET /:id/page-runtime.js?hash=...` und `GET /:id/page-style.css?hash=...`. Bei jedem Endpunkt muss genau dieser Hash aktiviert, freigegeben und von der Richtlinie erlaubt sein; die Seiten-Endpunkte verlangen zusätzlich eine externe Herkunft und `full_page_access`.
@@ -82,7 +87,7 @@ Der Client leitet den Schnappschuss aus `useChatStore` ab und schickt ihn, sobal
 
 `characterId` ist eine Abkürzung für Einzelchats und bleibt in Gruppenchats `null`; `characterIds` enthält alle aktiven Teilnehmenden. `personaId` gibt es nur mit `read_active_persona`. Ohne aktiven Chat sind `chatId`, `characterId`, `personaId` und `persona` gleich `null`, während `characterIds` und `characters` leer bleiben. Die IDs lassen sich gefahrlos als Schlüssel im eigenen privaten Speicher der Erweiterung verwenden.
 
-`read_active_characters` erlaubt in `characters` ausschließlich `id`, `name`, `description`, `personality`, `scenario`, `firstMessage`, `exampleDialogue`, `creator`, `characterVersion`, `tags`, `backstory`, `appearance`, `aboutMe` und `conversationDisplayName` der aktiven Karten. `read_active_persona` erlaubt in `persona` ausschließlich `id`, `name`, `description`, `personality`, `scenario`, `backstory`, `appearance`, `tags`, `aboutMe` und `conversationDisplayName`. Der Server leitet beide Mengen aus dem aktiven Chat ab, wendet Grenzen pro Feld und für die Gesamtmenge an und akzeptiert nie eine vom Client gelieferte Datensatz-ID als Nachweis für den Geltungsbereich.
+`read_active_characters` und `read_active_persona` ergänzen die erlaubten Felder, die im Abschnitt [Aktiven Chat-Kontext verwenden](../extending/writing-personal-extensions.md#use-active-chat-context) der Anleitung für Autoren stehen; halte diese Liste und die Erlaubnisliste in `personal-extension-context.ts` auf demselben Stand. Der Server leitet beide Mengen aus dem aktiven Chat ab, wendet Grenzen pro Feld und für die Gesamtmenge an und akzeptiert nie eine vom Client gelieferte Datensatz-ID als Nachweis für den Geltungsbereich.
 
 Fähigkeiten stehen in den Nutzdaten der Erweiterung, werden mit jeder Revision gespeichert, in den **Settings** (Einstellungen) und im Freigabe-Dialog angezeigt und fließen in den Hash des ausführbaren Codes ein. Der Host schickt zuerst den Schnappschuss mit den reinen IDs und reichert ihn danach über den freigegebenen, erweiterungsspezifischen Vermittler an. Der Worker verwirft eigenständig nicht deklarierte Datensätze, weist Charakter-Datensätze mit IDs außerhalb von `characterIds` zurück, begrenzt die Nutzdaten erneut und friert das Ergebnis ein.
 
@@ -95,16 +100,7 @@ Fähigkeiten stehen in den Nutzdaten der Erweiterung, werden mit jeder Revision 
 - `panel`: ein Eintrag, der Marinaras vertrauenswürdiges **Extensions**-Panel öffnet.
 - `command`: ein Eintrag im Command Center, der einen vorhandenen `button`, `menu-item` oder `panel` aus derselben Revision der Erweiterung auslöst.
 
-Befehle enthalten `targetContributionId` und haben keinen `onActivate`- oder `onEvent`-Callback. Der Host löst das Ziel über Erweiterungs-ID, Inhalts-Hash und Beitrags-ID auf. Fehlt das Ziel oder stammt es aus einer anderen Revision, wird der Befehl abgelehnt. Zum Beispiel:
-
-```js
-marinara.ui.registerContribution({
-  id: "open-weather",
-  kind: "command",
-  label: "Open weather controls",
-  targetContributionId: "weather-panel",
-});
-```
+Befehle enthalten `targetContributionId` und haben keinen `onActivate`- oder `onEvent`-Callback. Der Host löst das Ziel über Erweiterungs-ID, Inhalts-Hash und Beitrags-ID auf. Fehlt das Ziel oder stammt es aus einer anderen Revision, wird der Befehl abgelehnt. Beispiele für Entwickler stehen in [Persönliche Erweiterungen schreiben](../extending/writing-personal-extensions.md#add-a-marinara-rendered-panel).
 
 Schaltflächen in Seitenpanels akzeptieren `position: "header"`, `"before-content"` oder `"after-content"`. Schaltflächen der oberen Leiste lassen `position` weg. Icons verwenden begrenzte Kebab-Case-Namen aus Marinaras Lucide-Katalog; nicht unterstützte Namen fallen auf das Puzzle-Symbol zurück.
 

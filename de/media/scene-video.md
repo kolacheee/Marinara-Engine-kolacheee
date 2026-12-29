@@ -6,7 +6,7 @@ Szenenvideos funktionieren in Roleplay- und Game-Chats. Conversation-Chats versc
 
 Game Mode und **Animate illustration** (Illustration animieren) beginnen immer mit einem Bild. Generiere oder lade also zuerst eines hoch. In Roleplay folgen `/video` und die Schaltfläche **Video** der Galerie Illustrators Einstellung **First frame** (Startbild). Ist kein Startbild gewählt, brauchen sie kein Bild.
 
-Szenenvideos laufen über eine eigene Verbindungsart, **Video Generation** (Videogenerierung), nicht über die normale Bildgenerierung. Fertige Clips werden mit dem Chat gespeichert und in der Galerie angezeigt. Dort kannst du sie anheften, herunterladen oder ansehen.
+Szenenvideos laufen über eine eigene Verbindungsart, **Video generation** (Videogenerierung), nicht über die normale Bildgenerierung. Fertige Clips werden mit dem Chat gespeichert und in der Galerie angezeigt. Dort kannst du sie anheften, herunterladen oder ansehen.
 
 ## Einen Videodienst einrichten
 
@@ -31,21 +31,21 @@ Jeder Dienst trägt eine Standardadresse und, wo sinnvoll, ein Standardmodell ei
 
 **Google AI Studio** deckt zwei Modellfamilien ab. **Gemini Omni** nutzt `gemini-omni-flash-preview`. **Google Veo** nutzt `veo-3.1-generate-preview`. Welche davon läuft, entscheidet das Modell, das du wählst.
 
-Für **ComfyUI** nimmst du `http://127.0.0.1:8188` und fügst einen Video-Workflow im API-Format in **ComfyUI workflow (required)** ein. Er ist Pflicht. Platzhalter und Ausgabe-Nodes stehen unter [ComfyUI-Workflow einrichten](comfyui.md#comfyui-video-workflows).
+Für **ComfyUI** nimmst du `http://127.0.0.1:8188` und fügst einen Video-Workflow im API-Format in **ComfyUI workflow (required)** ein. Platzhalter und Ausgabe-Nodes stehen unter [ComfyUI-Workflow einrichten](comfyui.md#comfyui-video-workflows).
 
-Für **SwarmUI** trägt Marinara `http://127.0.0.1:7801` ein. Füge einen Video-Workflow im API-Format in **ComfyUI workflow (required)** ein. Er ist Pflicht. SwarmUI kann die Platzhalter `%reference_image_name%` nicht verwenden, nimm also `%reference_image%`. Verlangt dein Server ein Konto, füge ein Swarm Auth Token in **API key** ein.
+Für **SwarmUI** trägt Marinara `http://127.0.0.1:7801` ein. Füge einen Video-Workflow im API-Format in **ComfyUI workflow (required)** ein. SwarmUI kann die Platzhalter `%reference_image_name%` nicht verwenden, nimm also `%reference_image%`. Verlangt dein Server ein Konto, füge ein Swarm Auth Token in **API key** ein.
 
 ### Als Standard-Videomodell festlegen
 
-Soll ein Videomodell gelten, wenn ein Chat kein eigenes hat, setze die Aufgabe **Video** auf der Seite **Aufgaben** (**Aufgaben ›** unter **Hauptmodell** auf der Seite **Verbindungen**). In den Chat-Einstellungen erscheint sie als **Standard-Videoanbieter**. Fehlen ein Chat-Modell und ein Standard, warnen die Video-Aktionen und bitten dich, eines zu wählen.
+Soll ein Videomodell gelten, wenn ein Chat kein eigenes hat, leg die Aufgabe **Video** im Tab **Aufgaben** fest (**Aufgaben ›** unter **Hauptmodell** auf der Seite **Verbindungen**). In den Chat-Einstellungen erscheint sie als **Standard-Videoanbieter**. Fehlen ein Chat-Modell und ein Standard, warnen die Video-Aktionen und bitten dich, eines zu wählen.
 
 ### Anweisungen für Video-Prompts
 
-Jedes Videomodell hat ein Feld **Video prompting instructions** (Anweisungen für Video-Prompts). Damit sagst du der KI, die deine Video-Prompts schreibt, was dein Videomodell erwartet, etwa Kamerabewegungen, Prompt-Länge oder Ton. Es lenkt Animationen aus der Roleplay-Galerie, Videonachrichten in Conversation und die **Image-aware shot planning** (bildgestützte Planung der Kameraeinstellungen) von Storyboard. Übernimmt die KI einen ganzen Satz daraus in den Prompt, entfernt Marinara diesen Satz. Szenenvideos im Game Mode, Clips für Anrufe und animierte Gesichtsausdrücke schreiben ihre Prompts getrennt und ignorieren das Feld.
+Jedes Videomodell hat ein Feld **Video prompting instructions** (Anweisungen für Video-Prompts). Damit sagst du der KI, die deine Video-Prompts schreibt, was dein Videomodell erwartet, etwa Kamerabewegungen, Prompt-Länge oder Ton. Diese Anweisungen steuern Animationen aus der Roleplay-Galerie, Videonachrichten in Conversation und die **Image-aware shot planning** (bildgestützte Planung der Kameraeinstellungen) von Storyboard. Übernimmt die KI einen ganzen Satz daraus in den Prompt, entfernt Marinara diesen Satz. Szenenvideos im Game Mode, Clips für Anrufe und animierte Gesichtsausdrücke schreiben ihre Prompts getrennt und ignorieren das Feld.
 
 ### Video-Standardwerte pro Modell
 
-Ein Videomodell hat ein Panel **Video defaults** (Video-Standardwerte) für Standard-Cliplänge, Seitenverhältnis und Auflösung. Diese Werte haben Vorrang vor der app-weiten Ausweichlänge.
+Ein Videomodell hat ein Panel **Video defaults** (Video-Standardwerte) für Standard-Cliplänge, Seitenverhältnis und Auflösung. Diese Standardwerte haben Vorrang vor der app-weit als Ersatz verwendeten Cliplänge.
 
 Standardlänge, Bereich, Seitenverhältnis und Auflösung je Dienst:
 
@@ -59,6 +59,8 @@ Standardlänge, Bereich, Seitenverhältnis und Auflösung je Dienst:
 
 Gemini Omni hat kein Auflösungsfeld, und seine Länge steht im Prompt-Text. Google Veo erzwingt 8 Sekunden, sobald es ein Referenzbild animiert, weil es 8 Sekunden braucht, um erstes und letztes Bild zu überblenden.
 
+<a id="seedance-reference-frames"></a>
+
 ### Referenzbilder bei Seedance
 
 Seedance muss dein Referenzbild über einen öffentlichen Weblink abrufen. Ein lokaler Marinara-Server hat keinen, deshalb brauchen rein lokale Setups einen zusätzlichen Schritt.
@@ -71,21 +73,21 @@ Hat dein Marinara-Server bereits eine öffentliche Adresse, kannst du stattdesse
 
 ## Ein Video aus der Galerie erstellen
 
-Roleplay- und Game-Chats können Szenenvideos aus der Galerie erstellen. Öffne **Chat-Einstellungen** und klapp **Galerie** auf. Die Galerie hat einen Tab **Bilder** und einen Tab **Videos**, jeweils mit Anzahl.
+Roleplay- und Game-Chats können Szenenvideos aus der Galerie erstellen. Öffne **Chat-Einstellungen** und klapp **Galerie** auf. Die Galerie hat einen Tab **Bilder** und einen Tab **Videos**, jeweils mit Anzahl. Gemeint ist die Galerie des Chats, nicht die Galerie auf einer Charakterkarte (siehe [Galerien für Charaktere und Personas](../characters/galleries.md)).
 
 ### In Roleplay
 
 **Video** in der Aktionsleiste oben in der Galerie erstellt einen Clip der neuesten Antwort, genau wie `/video`. Füge hinter `/video` eine Beschreibung hinzu, um festzulegen, was der Clip zeigen soll.
 
 - **First frame**: folgt Illustrators Einstellung **First frame**. Das ist ein neues Illustrator-Bild der neuesten Antwort (erst gezeichnet, dann animiert), der Avatar oder das Sprite des Charakters oder gar kein Bild. Ist keines gewählt, entsteht der Clip allein aus der Geschichte.
-- **Avatar**: Der Clip beginnt mit der Person, die deine Beschreibung zuerst nennt, einschließlich deiner Persona. Ein Namensteil, den niemand sonst teilt, genügt, wenn er großgeschrieben ist („Lena“ für „Dr. Lena Kowalski“). Ist niemand genannt, beginnt er mit dem Charakter des Chats.
+- **Avatar**: Der Clip beginnt mit der Person, die deine Beschreibung zuerst nennt, einschließlich deiner Persona. Ein Namensteil, den niemand sonst teilt, genügt, wenn er großgeschrieben ist („Lena“ für „Dr. Lena Kowalski“). Nennt deine Beschreibung niemanden, beginnt der Clip mit dem Charakter des Chats.
 - **Prüfen**: Ist **Prompts vor dem Senden prüfen** eingeschaltet, kannst du den Prompt des Clips vorher prüfen und bearbeiten.
 - **Kontext**: Die KI liest so viele aktuelle Nachrichten wie Illustrator für ein Bild (Illustrators **Chatverlauf** unter **Agent Budget** auf seinem Setup-Bildschirm).
 - **Ohne Bild**: Beginnt der Clip ohne Bild oder mit einem Avatar, beschreibt die KI die Szene selbst. Ihre Anweisungen stehen unter **Roleplay Clip Director** (Clip-Regie für Roleplay) in **Einstellungen → Medien → Prompt-Überschreibungen**.
 
 Der fertige Clip läuft direkt im Chat unter der neuesten Antwort, auch wenn das Bild aus einer früheren stammt. Clips öffnen sich nicht von selbst in einem schwebenden Fenster. Soll einer schweben, nutze **Pin video to chat** (Video an den Chat anheften) unter **Videos**. Über seine Schaltfläche **X** entfernst du einen Clip aus einer Nachricht. In der Galerie bleibt er erhalten.
 
-### Im Game Mode
+### In Game Mode
 
 1. Achte darauf, dass unter **Images** mindestens ein Bild liegt. Nutze **Illustrate** (Illustrieren) oder lade eines hoch.
 2. Klick auf **Video** in der Aktionsleiste oben in der Galerie.
@@ -101,11 +103,11 @@ Gibt es kein Bild, meldet Marinara „Add or generate a gallery image before gen
 2. Zeig mit der Maus auf das Bild.
 3. Klick auf **Animate illustration** (das Filmsymbol).
 
-Ist die Prompt-Prüfung eingeschaltet, zeigt ein Fenster genau den zusammengesetzten Prompt, dazu Dauer, Seitenverhältnis und Auflösung für dieses Bild. Deine Änderung gilt nur für diesen Clip. In Roleplay liest die KI, die die Bewegung plant, so viele aktuelle Nachrichten wie Illustrator, bis einschließlich der Antwort, zu der das Bild gehört. Ihre wiederverwendbaren Anweisungen stehen unter **Roleplay Gallery Animation Director** in **Einstellungen → Medien → Prompt-Überschreibungen**.
+Ist die Prompt-Prüfung eingeschaltet, zeigt ein Fenster genau den zusammengesetzten Prompt, dazu Dauer, Seitenverhältnis und Auflösung für dieses Bild. Deine Änderung gilt nur für diesen Clip. In Roleplay liest die KI, die die Bewegung plant, so viele aktuelle Nachrichten wie Illustrator, bis einschließlich der Antwort, zu der das Bild gehört. Ihre wiederverwendbaren Anweisungen stehen unter **Roleplay gallery animation director** in **Einstellungen → Medien → Prompt-Überschreibungen**.
 
 Jeder Clip unter **Videos** läuft eingebettet und zeigt Länge und Modellnamen. Nutze **Pin video to chat** oder **Download scene video** (Szenenvideo herunterladen). Gibt es keine Clips, zeigt der Tab **No videos yet**.
 
-## Einen Dienst wählen
+## Einen Dienst auswählen
 
 Alle acht Dienste erstellen kurze Clips aus deinem Bild.
 
@@ -159,7 +161,7 @@ Im Game Mode gibt es eine zweite Stelle für Szenenvideos: **Game Assets**. Klic
 Jeder Chat wählt sein eigenes Videomodell unter **Chat-Einstellungen → Agenten → Szenenvideos**.
 
 - **Roleplay** zeigt eine Karte **Szenenvideos** („Generate manual MP4 scene videos from gallery images“). Sie hat ein einziges Bedienelement, die Liste der Videomodelle.
-- **Game Mode** zeigt eine Karte **Szenenvideos** („Generate MP4 scene videos from game illustrations“) mit mehr Bedienelementen. Die Liste der Videomodelle wählt das Modell. **Game-Video-Prompt** ist die Vorlage, die bestimmt, wie sich das Bild bewegt. Der eingebaute Standard ist **Cinematic Scene Video**. **Edit Video Prompt Presets** (Video-Prompt-Presets bearbeiten) legt eigene Kopien für diesen Chat an und bearbeitet sie.
+- **Game Mode** zeigt eine Karte **Szenenvideos** („Generate MP4 scene videos from game illustrations“) mit mehr Bedienelementen. Die Liste der Videomodelle wählt das Modell. **Game-Video-Prompt** ist die Vorlage, die bestimmt, wie sich das Bild bewegt. Der eingebaute Standard ist **Cinematic Scene Video**. Mit **Prompt-Presets für Videos bearbeiten** kannst du eigene Kopien für diesen Chat hinzufügen und bearbeiten.
 
 **Game-Video-Prompt** steuert die manuellen Videos aus Galerie und Game Assets im Game Mode. Galerie-Animationen in Roleplay nutzen stattdessen **Regie für Roleplay-Galerieanimationen**. Der Storyboard-Agent hat einen eigenen Standard für den **Storyboard-Video-Prompt**. Jeder Chat kann ihn unter **Chat-Einstellungen → Agenten → Storyboards** überschreiben. Beim Zurücksetzen gilt wieder der Standard des Storyboard-Agenten.
 
@@ -170,8 +172,8 @@ Beim Anlegen eines Game-Chats bietet der Einrichtungsassistent im Schritt **Feat
 Einige Video-Standardwerte gelten app-weit. Öffne **Settings → Media** und such den Bereich **Videogenerierung** („Set default clip lengths and edit reusable video prompts for Game, Gallery, and Calls“).
 
 - **Scene video fallback length** (Ausweichlänge für Szenenvideos): greift nur, wenn das gewählte Videomodell keine eigene Länge hat. Standard sind 10 Sekunden. Möglich sind 1 bis 60.
-- **Überschreibungen für Videogenerierungs-Prompts**: Hier bearbeitest du die wiederverwendbaren Vorlagen für Video-Prompts. **Roleplay Gallery Animation Director** legt die Anweisungen fest, die vor einem Galerie-Clip in Roleplay an das Prompt-Modell gehen. Seine Variable `${durationSeconds}` wird zur Cliplänge.
-- **Videos per reply** (Videos pro Antwort): wie viele Videonachrichten Conversation-Charaktere in einer Antwort senden können und wie viele Clips Illustrator einer Roleplay-Antwort hinzufügt. Standard ist 3. Möglich sind 1 bis 10. Jeder Conversation-Charakter sendet höchstens eine. Die Einstellung ist für Gruppenchats gedacht und für Anfragen nach mehreren Videos auf einmal. Erhöhe den Wert, damit mehr Charaktere einen Clip senden können. Senke ihn, um Anfragen zu sparen. Clips über dem Limit werden übersprungen. `/video` und die Schaltfläche **Video** der Galerie zählen nicht dazu.
+- **Überschreibungen für Videogenerierungs-Prompts**: Hier bearbeitest du die wiederverwendbaren Vorlagen für Video-Prompts. **Roleplay gallery animation director** legt die Anweisungen fest, die vor einem Galerie-Clip in Roleplay an das Prompt-Modell gehen. Seine Variable `${durationSeconds}` wird zur Cliplänge.
+- **Videos pro Antwort**: wie viele Videonachrichten Conversation-Charaktere in einer Antwort senden können und wie viele Clips Illustrator einer Roleplay-Antwort hinzufügt. Standard ist 3. Möglich sind 1 bis 10. Jeder Conversation-Charakter sendet höchstens eine. Dieses Limit ist in Gruppenchats relevant und wenn du mehrere Videos auf einmal anforderst. Erhöhe den Wert, damit mehr Charaktere einen Clip senden können. Senke ihn, um Anfragen zu sparen. Clips über dem Limit werden übersprungen. `/video` und die Schaltfläche **Video** der Galerie zählen nicht dazu.
 - **Animated expression length** gehört zu den animierten Porträt-Sprites. Siehe [Animierte Gesichtsausdrücke](animated-expressions.md).
 
 ## Storyboards
@@ -204,6 +206,6 @@ Prüf, ob die Verbindung einen gültigen API-Key und Videozugriff hat. Öffne di
 
 - [Animierte Gesichtsausdrücke](animated-expressions.md)
 - [Anleitung zum Storyboard-Agenten](../game/storyboard.md)
-- [LTX-2.3-Storyboards im Game Mode](../game/ltx-2-3-storyboards.md)
+- [LTX-2.3-Storyboards im Game Mode](ltx-2-3-storyboards.md)
 - [Unterstützte KI-Anbieter](../connections/providers-reference.md)
 - [Referenz zur Server-Konfiguration](../CONFIGURATION.md)

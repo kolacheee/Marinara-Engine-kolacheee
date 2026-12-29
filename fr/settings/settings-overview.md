@@ -46,7 +46,7 @@ Réglages comporte dix onglets. Sur une tablette, **Gestes tactiles** se trouve 
 | **Conversation** | **Disposition Conversation**, **Emplois du temps et fuseau horaire** (le fuseau horaire suivi par l'emploi du temps de chaque personnage, et **Emplois du temps des personnages**), **Arrière-plan Conversation**. Voir [Emplois du temps](../conversation/schedules.md). |
 | **Roleplay** | **Panneau des trackers**, **Messages de roleplay**, **Avatars**, **Visual Novel** |
 | **Game** | **Texte du jeu**, **Illustrations du jeu**, **Ressources du jeu**. Voir [Ressources de jeu](../game/game-assets.md). |
-| **Media** | **Valeurs de génération par défaut**, **Génération d'images**, **Génération de vidéos**, **Remplacements de prompt**. Les tailles d'image (formats), les styles et les modèles de prompt d'image se trouvent dans **Bibliothèque → Configurations de chat → Réglages des images** ; **Génération d'images** affiche ici les réglages définis et permet de les ouvrir. Tant que tu n'as pas installé l'agent Illustrator, cet onglet affiche seulement **Télécharger l'agent Illustrator** : ses autres sections (valeurs de génération par défaut, file d'attente des médias, remplacements de prompt) apparaissent une fois l'agent installé. Créer des images depuis un chat ou une galerie fonctionne sans lui. Voir [Profils de style](../media/style-profiles.md) et [Remplacements de prompts](../prompts/prompt-overrides.md). |
+| **Media** | **Valeurs de génération par défaut**, **Génération d'images**, **Génération de vidéos**, **Remplacements de prompt**. Les tailles d'image (formats), les styles et les modèles de prompt d'image se trouvent dans **Bibliothèque → Configurations de chat → Réglages des images** ; **Génération d'images** affiche ici les réglages définis et permet de les ouvrir. Tant que tu n'as pas installé l'agent Illustrator, cet onglet affiche seulement **Télécharger l'agent Illustrator** : ses autres sections (valeurs de génération par défaut, file d'attente des médias, remplacements de prompt) apparaissent une fois l'agent installé. Créer des images depuis un chat ou une galerie fonctionne sans lui. Voir [Profils de style](../media/style-profiles.md) et [Remplacements de prompts](../media/prompt-overrides.md). |
 | **Data** | **Import SillyTavern**, **Sauvegarde et restauration**, **Suppressions récentes**, **Exportations de chats**, **Nettoyage du stockage**, **Supprimer les données**. Voir [Sauvegarder et restaurer Marinara](../data/backup-and-restore.md) et [Effacer ou réinitialiser tes données](../data/clearing-data.md). |
 | **Advanced** | **Updates**, **Server**, **Délais et nouvelles tentatives**, **Paramètres de requête personnalisés**, **Lorebooks**, **Security**, **Access**, **Multiplayer**, **Troubleshooting**. Voir [L'onglet Advanced](#the-advanced-tab). |
 
@@ -75,6 +75,8 @@ Si tu as désactivé **New layout** dans **Settings → Appearance → Theme**, 
 | **Extras** | **Achievements**, **Seasonal themes** et **Lecteur de musique**. |
 | **Professor Mari** | La recherche, les réponses rapides, la taille des fenêtres de Recherche et de Professor Mari, ses autorisations et son apparence. Voir [Professor Mari](../home/professor-mari.md). |
 | **Notifications** | Position des avis, sons, notifications navigateur et Android, et push via ntfy. Voir [Notifications](#notifications). |
+
+<a id="language"></a>
 
 ### Langue
 
@@ -113,6 +115,10 @@ Le son se joue sur chaque appareil connecté à ce serveur. Tu peux l'écouter, 
 
 **Notifications en arrière-plan** couvre les messages de Conversation que les personnages envoient d'eux-mêmes. **Notifications de fin de génération** couvre les réponses que tu lances toi-même en Conversation, en Roleplay et en Game Mode. Les deux fonctionnent quand Marinara est ouvert mais pas au premier plan. Elles n'affichent jamais le contenu des messages. **Position des notifications** choisit où les messages d'erreur et les autres avis apparaissent, sur ordinateur, tablette et téléphone. **Bas** (par défaut) les affiche dans le coin inférieur droit sur ordinateur ou tablette tenue à l'horizontale, et le long du bord inférieur sur téléphone ou tablette tenue à la verticale, toujours au-dessus de la zone de saisie et des boutons d'une boîte de dialogue. **Haut** les affiche en haut au centre, juste sous la barre supérieure et les éventuels en-tête de page, barre d'outils ou boutons de chat situés dessous, pour ne pas recouvrir ces contrôles. Quand tu passes à une autre page, les avis concernant la page que tu as quittée disparaissent.
 
+Dans l'application Marinara Engine de ton téléphone, les deux types se trouvent sous **This app** (cette application). Ils n'apparaissent que lorsque l'application n'est pas à l'écran. La première fois que tu en actives un, ton téléphone demande si l'application peut t'envoyer des notifications.
+
+<a id="get-notifications-on-your-phone-while-marinara-is-closed"></a>
+
 #### Recevoir des notifications quand Marinara est fermé
 
 **Notifications push (ntfy)** atteint le téléphone même avec tous les onglets et l’app Android fermés. Le serveur utilise ntfy, service gratuit avec app Android et iPhone.
@@ -130,7 +136,7 @@ Deux interrupteurs choisissent les événements :
 
 La notification donne l’auteur et « Open Marinara to read it. ». **Afficher un aperçu du message** envoie plutôt jusqu’aux 200 premiers caractères. Un appui ouvre le chat à **Adresse à ouvrir**, l’adresse utilisée à l’activation. Change-la si le téléphone utilise une autre adresse.
 
-> **Note :** Avec `ntfy.sh`, titres et aperçus passent par un serveur public ; connaître le sujet suffit pour les lire. Clique **Nouveau sujet** s’il a fuité. Pour tout garder chez toi, héberge ntfy et saisis son adresse dans **Serveur ntfy**. Un serveur local fonctionne.
+> **Remarque :** avec `ntfy.sh`, les titres et les aperçus des notifications passent par un serveur public, et toute personne qui connaît le sujet peut les lire. Si le sujet a fuité, clique sur **New topic** (nouveau sujet). Pour que tout reste sur tes propres machines, fais tourner ton propre serveur ntfy et saisis son adresse dans **ntfy server** (serveur ntfy). Un serveur sur ton réseau local convient.
 
 Si le test échoue, Marinara explique pourquoi. Le plus souvent, le serveur ne peut pas atteindre **Serveur ntfy**.
 
@@ -206,6 +212,8 @@ Ces interrupteurs sont dans **Réglages → En discussion → Informations des m
 
 **Include reasoning in exports** et **Include private notes in exports** sont dans **Réglages → Données → Exportations de chats**. Voir [Exporter et importer des chats](../chats/export-import.md).
 
+<a id="the-shortcuts-tab"></a>
+
 ## L'onglet Raccourcis
 
 - **Raccourcis clavier** liste toutes les touches auxquelles Marinara répond, regroupées selon l'endroit où elles fonctionnent, avec **Lire le guide**. Appuie sur <kbd>?</kbd> quand tu ne saisis pas de texte pour l'ouvrir.
@@ -215,6 +223,8 @@ Sur téléphone ou tablette, les deux sont séparés : **Gestes tactiles** a sa 
 
 Voir [Raccourcis clavier et gestes tactiles](../home/shortcuts-and-gestures.md) et [Gestes tactiles](../chats/messages.md#touch-gestures).
 
+<a id="the-advanced-tab"></a>
+
 ## L'onglet Advanced
 
 | Section | Ce qu'elle contient | Pour en savoir plus |
@@ -223,15 +233,15 @@ Voir [Raccourcis clavier et gestes tactiles](../home/shortcuts-and-gestures.md) 
 | **Server** | **Redémarrer le serveur** | |
 | **Délais et nouvelles tentatives** | Le délai d'attente pour les backends lents, et **Retry failed provider calls** | [Référence de configuration du serveur](../CONFIGURATION.md) |
 | **Paramètres de requête personnalisés** | Des contrôles réutilisables pour les champs de requête propres aux fournisseurs | [Paramètres de génération](../prompts/generation-parameters.md) |
-| **Lorebooks** | **Stable lorebook picks** et **Lorebook activation stats** | [Interrupteurs de fonctions](../configuration/features.md) |
+| **Lorebooks** | **Stable lorebook picks** et **Lorebook activation stats** | [Interrupteurs de fonctionnalités](features.md) |
 | **Security** | Le secret administrateur, **Allow custom Agent imports**, **Allow third-party extension imports** et **Load images from other websites in messages** | [Accès à distance](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions) |
-| **Access** | La connexion à distance, **Add a device** et ce que ce serveur laisse entrer | [Accès à distance](../REMOTE_ACCESS.md) |
+| **Access** | La connexion à distance, **Ouvrir sur un téléphone ou une tablette** (l'adresse et un QR code), **Ajouter un appareil** et ce que ce serveur laisse entrer | [Accès à distance : connexion et liste d'autorisation d'IP](../REMOTE_ACCESS.md) |
 | **Multiplayer** | Jouer ensemble dans un chat sur plusieurs appareils (en cours de développement) | [Référence de configuration du serveur](../CONFIGURATION.md) |
 | **Troubleshooting** | **Copier le diagnostic pour le support**, **Debug mode** (consigne les données échangées avec le modèle dans la console du serveur), **Ouvrir la console** et **Show tap timings** (afficher les temps de réponse aux appuis) | [Résoudre les problèmes de Marinara Engine](../TROUBLESHOOTING.md#the-app-feels-slow-on-a-phone-or-tablet) |
 
 ## Synchronisation des réglages entre appareils
 
-Marinara enregistre la plupart des réglages sur le serveur, donc ils te suivent d'un navigateur et d'un appareil à l'autre.
+Marinara enregistre la plupart des réglages sur le serveur, donc les mêmes réglages s'appliquent dans chaque navigateur et sur chaque appareil que tu utilises.
 
 1. Tu changes un réglage dans **Settings**.
 2. Environ une seconde plus tard, Marinara l'enregistre sur le serveur.
@@ -246,7 +256,7 @@ En plus des **Paramètres**, ces éléments te suivent aussi : le tri de chaque 
 Un réglage portant la mention **Sur cet appareil uniquement** à côté de son nom est enregistré uniquement dans ce navigateur. Définis-le à nouveau sur chaque appareil. Il s'agit des réglages suivants :
 
 | Réglage | Emplacement |
-| ------------------------------------------------------------------- | --------------------------------------------- |
+| --- | --- |
 | **Taille d'affichage**, **Taille de police du chat** | **Paramètres → Apparence → Polices et taille du texte** |
 | **Largeur de la barre latérale sur ordinateur** (aussi réglable en faisant glisser le bord de la barre latérale) | **Paramètres → Apparence → Disposition** |
 | **Nouvelle disposition**, **Pulsation de l'accent**, **Mode RGB** | **Paramètres → Apparence → Thème** |

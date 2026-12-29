@@ -60,7 +60,9 @@ Certaines fiches ne peuvent pas être téléchargées, par exemple quand le cré
 
 Saisis du texte dans le champ de recherche. Pas besoin d'appuyer sur <kbd>Enter</kbd>. Marinara lance la recherche un instant après que tu as arrêté de taper, puis de nouveau quand tu vides le champ ou modifies un filtre. Chaque source a son propre menu déroulant de tri. Clique sur le bouton **Actualiser**, la flèche circulaire, pour relancer la recherche.
 
-Sous les résultats se trouvent **Previous** et **Next**, avec une étiquette comme **Page 2**. Quand une source ne peut pas indiquer de total, seule la page en cours s'affiche. **PlotLight** n'indique jamais de total : l'en-tête affiche donc **Browsing PlotLight**. Une page PlotLight peut contenir peu de fiches, voire aucune, et être quand même suivie d'autres pages. **Next** reste actif, pour que tu puisses continuer.
+Sous les résultats se trouvent **Previous** et **Next**, avec une étiquette comme **Page 2**. Quand une source ne peut pas indiquer de total, seule la page en cours s'affiche. **PlotLight** n'indique jamais de total : l'en-tête affiche donc **Browsing PlotLight**. Une page PlotLight peut n'afficher que quelques fiches, voire aucune, et être quand même suivie d'autres pages. **Next** reste actif, pour que tu puisses continuer à parcourir.
+
+<a id="open-a-card-from-a-link"></a>
 
 ### Ouvrir une fiche depuis un lien
 
@@ -79,7 +81,7 @@ Sur la plupart des sources, la liste est construite à partir des personnages de
 
 La plupart des sources ajoutent un bouton **Filters** (filtres) avec un badge qui compte les filtres actifs. Il n'apparaît pas pour **DataCat** ni pour **PlotLight**. Le panneau peut contenir :
 
-- Des cases à cocher de contenu, comme **Lorebook** ou **Alt Greetings**, qui ne gardent que les personnages dotés de cette fonctionnalité. Un lorebook est un ensemble d'informations de fond qu'un personnage transporte avec lui.
+- Des cases à cocher de contenu, comme **Lorebook** ou **Alt Greetings**, qui ne gardent que les personnages dotés de cette fonctionnalité. Un lorebook est un ensemble d'informations de fond qui accompagne un personnage.
 - **Sort Direction** (sens du tri), **Descending** ou **Ascending**, sur **ChubAI** et **Pygmalion**.
 - Les champs **Min Tokens** et **Max Output Tokens**, qui limitent les résultats par taille. Laisse-les vides pour utiliser la valeur par défaut de la source.
 - Un interrupteur **Show Low Quality** sur **JannyAI**. Il est désactivé, ce qui masque les fiches que JannyAI a marquées comme de faible qualité.
@@ -101,7 +103,7 @@ Avant de commencer : pour discuter avec le personnage, il te faudra une connexio
 3. Clique sur **Import** (importer). Une fenêtre **Import Card** s'ouvre et demande **Where should this card live?**
 4. Si tu veux, coche **Split description into fields** (répartir la description en champs). Voir [Options d'import](import-export.md#import-options).
 5. Clique sur **Import as Character** (importer comme personnage) pour l'ajouter à **Characters**, ou sur **Import as Persona** (importer comme persona) pour l'ajouter à **Personas**.
-6. Si la fiche contient un lorebook intégré, un panneau **Embedded lorebook found** indique son nombre d'entrées. Clique sur **Importer le lorebook** pour créer aussi un lorebook indépendant, ou sur **No Import** (ne pas importer) pour le garder uniquement dans la fiche. **Back** (retour) ramène à l'étape 5.
+6. Si la fiche contient un lorebook intégré, un panneau **Embedded lorebook found** indique son nombre d'entrées. Clique sur **Importer le lorebook** pour créer aussi un lorebook indépendant, ou sur **Skip lorebook** (ignorer le lorebook) pour le garder uniquement dans la fiche. Voir [Fiches avec un lorebook intégré](import-export.md#cards-with-a-built-in-lorebook). **Back** (retour) ramène à l'étape 5.
 7. Patiente pendant que le bouton affiche **Importing...**. Un message indique `Imported "Name" successfully!`
 8. Ouvre **Characters** (ou **Personas**) pour le retrouver.
 
@@ -111,7 +113,7 @@ Si ça n'a pas marché : lis le message d'erreur dans la notification. Pour **Ja
 
 Si la fiche que tu importes est déjà dans ta bibliothèque (téléchargée auparavant depuis la même page, ou portant le même nom et le même créateur), l'import s'interrompt sur **Déjà dans ta bibliothèque**. Choisis **Mettre à jour "Nom"** pour mettre à jour ta copie sur place, **Ajouter comme nouveau personnage** pour garder les deux, ou **Passer cette fiche**. Pour lier la fiche à un personnage arrivé par un autre chemin, clique sur **Mettre à jour un personnage que tu as déjà…** dans la fenêtre **Importer la fiche** et choisis-le dans la liste. Voir [Mettre à jour un personnage que tu as déjà](import-export.md#update-a-character-you-already-have).
 
-Pour chercher une version plus récente d'une fiche téléchargée ici, ouvre le personnage, clique sur **⋯** à côté de **Enregistrer** et choisis **Rechercher une mise à jour**. Le Card Browser s'ouvre sur cette fiche.
+Pour chercher une version plus récente d'une fiche téléchargée ici, ouvre le personnage, clique sur **…** (**Plus d'actions**) à côté de **Enregistrer** et choisis **Rechercher une mise à jour**. Le Card Browser s'ouvre sur cette fiche.
 
 ### Download as PNG
 
@@ -127,6 +129,8 @@ Clique sur **Download as PNG** (télécharger en PNG) dans la vue détaillée po
 | **PlotLight is busy.** | Attends le nombre de secondes indiqué dans le message, puis réessaie. |
 | **PlotLight doesn't offer this for download.** | Il se peut que le créateur n'autorise pas les téléchargements, ou que la fiche ne soit plus publique. Utilise **View on PlotLight** pour vérifier. |
 | Une recherche échoue ou une source cesse de fonctionner. | Les sites publics peuvent changer ou bloquer l'accès à tout moment. Réessaie plus tard, ou télécharge la fiche depuis le site et utilise l'import habituel. Voir [Importer et exporter des fiches de personnage](import-export.md). |
+
+<a id="log-in-to-pygmalion"></a>
 
 ## Se connecter à Pygmalion
 
@@ -144,7 +148,7 @@ La fenêtre contient une section d'aide qui reprend ces étapes, et un lien **We
 
 Marinara vérifie d'abord le token auprès de Pygmalion. Si Pygmalion le refuse, rien n'est enregistré et un message en indique la raison. Si Pygmalion cesse de l'accepter plus tard, Marinara te déconnecte et te demande de te reconnecter.
 
-La connexion n'est gardée que dans la mémoire du serveur. Elle n'est jamais enregistrée dans un fichier : redémarrer le serveur Marinara te déconnecte donc. Pour te déconnecter toi-même, rouvre la fenêtre et clique sur **Log Out** (se déconnecter). Pour te déconnecter complètement, déconnecte-toi aussi sur pygmalion.chat.
+La connexion est gardée uniquement dans la mémoire du serveur. Elle n'est jamais enregistrée dans un fichier : redémarrer le serveur Marinara te déconnecte donc. Pour te déconnecter toi-même, rouvre la fenêtre et clique sur **Log Out** (se déconnecter). Pour te déconnecter complètement, déconnecte-toi aussi sur pygmalion.chat.
 
 ## Guides associés
 

@@ -1,39 +1,58 @@
 # Walka według zestawu zasad
 
-Ta strona pomoże ci zdecydować, jak twój zestaw zasad uczestniczy w walce: blok `battle` udostępnia arkusz postaci systemowi walki aplikacji Marinara Engine, a blok `combat` rozstrzyga całą walkę według własnych reguł zestawu zasad, z jego bestiariuszem, planszą, reakcjami i testami przeciwstawnymi. Jest przeznaczona dla osób piszących zestawy zasad. Zanim zaczniesz, przeczytaj przewodnik [Pisanie zestawów zasad Game Mode](writing-rulesets.md).
+Ta strona pomoże ci zdecydować, jak twój zestaw zasad uczestniczy w walce: blok `battle` pozwala systemowi walki aplikacji Marinara Engine korzystać z wartości z arkusza postaci, a blok `combat` rozstrzyga całą walkę według własnych reguł zestawu zasad, z jego bestiariuszem, planszą, reakcjami i testami przeciwstawnymi. Jest przeznaczona dla osób piszących zestawy zasad. Zanim zaczniesz, przeczytaj przewodnik [Pisanie zestawów zasad Game Mode](writing-rulesets.md).
+
+Jeśli twój zestaw zasad potrzebuje czegoś, czego Engine jeszcze nie potrafi, [otwórz zgłoszenie](https://github.com/Pasta-Devs/Marinara-Engine/issues/new/choose) w repozytorium Marinara Engine i opisz, czego potrzebują twoje zasady.
 
 Sekcje na tej stronie:
 
 - [Bitwy: udostępnienie karty systemowi walki Marinara](#battles-lending-the-sheet-to-marinaras-combat)
-  - [Co trafia do walki i co wraca na kartę](#what-is-carried-in-and-what-is-carried-out)
+  - [Co bitwa odczytuje z karty i zapisuje na niej](#what-a-battle-reads-from-the-sheet-and-writes-back)
   - [Jak wpis staje się umiejętnością](#how-an-entry-becomes-a-skill)
 - [Walka: starcie rozstrzygane przez twoje własne zasady](#combat-a-fight-your-own-rules-resolve)
-  - [Wszystkie klucze](#every-key)
-  - [Rzuty obronne przeciw stanom, obrażeniom lub magii](#saves-against-conditions-damage-or-magic)
-  - [Umieranie jako jeden licznik](#dying-as-one-counter)
-  - [Cztery stopnie powodzenia](#four-degrees-of-success)
-  - [Walka rzucana pulami: dice-pool](#a-fight-thrown-in-pools-dice-pool)
-  - [Walka rzucana kośćmi symbolicznymi: symbol-pool](#a-fight-thrown-in-symbol-dice-symbol-pool)
-  - [Minimalne kości obrażeń](#minimum-damage-dice)
-  - [Trafienie, które oszałamia](#a-hit-that-dazes)
-  - [Cel wybiera rodzaj rany](#the-target-chooses-the-wound-kind)
-  - [Inicjatywa przesuwana atakami](#initiative-that-attacks-move)
-  - [Co walka odczytuje z mechanics](#what-a-fight-reads-from-mechanics)
-  - [Stworzenia: bestiariusz odczytywany przez walkę](#creatures-a-bestiary-a-fight-reads)
-  - [Pozycje: walka na planszy](#positions-a-fight-on-a-board)
   - [Co walka robi z twoim blokiem na serwerze](#what-a-fight-does-with-your-block-on-the-server)
   - [Na ekranie](#on-screen)
-  - [Testy przeciwstawne: chwytanie, pchanie, uwalnianie się](#contests-grabbing-shoving-breaking-free)
-  - [Kolejne ataki i akcje o większym koszcie](#later-attacks-and-actions-that-cost-more)
+- [Wszystkie klucze](#every-key)
+  - [Akcje i stany](#actions-and-conditions)
+  - [Obrażenia i liczby zmieniane przez stan](#damage-and-numbers-a-condition-changes)
+  - [Poziomy liczone jako stany](#levels-that-count-as-conditions)
+  - [Testy przeciwstawne, umieranie, obrażenia i zagrożenie](#contests-dying-damage-and-threat)
+  - [Klucze opisane w innych sekcjach](#keys-explained-elsewhere)
+- [Ataki i obrażenia](#attacks-and-damage)
+  - [Co walka odczytuje z `mechanics`](#what-a-fight-reads-from-mechanics)
+- [Jak rozstrzygane są rzuty](#how-rolls-are-resolved)
+  - [Cztery stopnie powodzenia](#four-degrees-of-success)
+  - [Walka rzucana pulami: `dice-pool`](#a-fight-thrown-in-pools-dice-pool)
+  - [Walka rzucana kośćmi symbolicznymi: `symbol-pool`](#a-fight-thrown-in-symbol-dice-symbol-pool)
+- [Rzuty obronne, stany i umieranie](#saves-conditions-and-dying)
+  - [Rzuty obronne przeciw stanom, obrażeniom lub magii](#saves-against-conditions-damage-or-magic)
   - [Stany z wartością](#conditions-with-a-value)
-  - [Okna: wstrzymywanie walki](#windows-holding-the-fight-open)
-  - [Jeszcze niedostępne](#not-yet)
+  - [Umieranie jako jeden licznik](#dying-as-one-counter)
+- [Tury, akcje i testy przeciwstawne](#turns-actions-and-contests)
+  - [Kolejne ataki i akcje o większym koszcie](#later-attacks-and-actions-that-cost-more)
+  - [Testy przeciwstawne: chwytanie, pchanie, uwalnianie się](#contests-grabbing-shoving-breaking-free)
+- [Stworzenia i przeciwnicy](#creatures-and-opponents)
+  - [Stworzenia: bestiariusz odczytywany przez walkę](#creatures-a-bestiary-a-fight-reads)
+- [Pozycje: walka na planszy](#positions-a-fight-on-a-board)
+  - [Ruch i chodzenie kosztujące akcję](#movement-and-walking-that-costs-an-action)
+  - [Inne sposoby poruszania się i latanie](#other-ways-of-moving-and-flying)
+  - [Zasięg wręcz, zasięg dystansowy i obszary](#reach-range-and-areas)
+  - [Linia widzenia, osłona i wysokość](#line-of-sight-cover-and-height)
+  - [Uderzenia w odchodzącego](#strikes-at-somebody-walking-away)
+  - [Jak przeciwnik korzysta z planszy](#what-an-opponent-does-with-a-board)
+- [Okna: wstrzymywanie walki](#windows-holding-the-fight-open)
+  - [Określanie chwili, na którą czeka wpis](#saying-which-moment-an-entry-waits-for)
+  - [Odpowiedź na jedno zaklęcie lub tylko niektóre ciosy](#answering-one-spell-or-only-some-blows)
+  - [Upadki, sojusznicy, cele i początki tur](#falls-allies-targets-and-turn-starts)
+- [Jeszcze niedostępne](#not-yet)
+
+<a id="battles-lending-the-sheet-to-marinaras-combat"></a>
 
 ## Bitwy: udostępnienie karty systemowi walki Marinara
 
-Domyślnie bitwa nic nie wie o karcie. Tworzy walczących tak jak dotychczas, a postać może wyjść z walki z niezmienionymi punktami wytrzymałości na karcie.
+Domyślnie bitwa nie odczytuje karty postaci. Tworzy walczących tak jak dotychczas, a walka nie zmienia punktów wytrzymałości na karcie postaci.
 
-Opcjonalny blok `battle` zmienia to tylko w jednym kierunku: udostępnia walce liczby z karty i zapisuje jej wynik z powrotem. **Nie sprawia, że walka stosuje twoje zasady.** Matematyka kości nadal należy do aplikacji Marinara Engine, podobnie jak ustalanie, kto kogo trafia i za ile. Dlatego zdrowie jest przenoszone jako ułamek maksimum, a nie twoja własna liczba: postać z połową zdrowia na karcie zaczyna walkę z połową paska zdrowia utworzonego dla niej przez aplikację Marinara Engine. Twoja 9-punktowa pula zdrowia nigdy nie trafia bezpośrednio do walki, w której jeden cios zadaje 12.
+Opcjonalny blok `battle` zmienia to. Walka odczytuje liczby z karty i zapisuje wynik z powrotem na karcie. **Nie sprawia, że walka stosuje twoje zasady.** Marinara nadal wykonuje obliczenia rzutów kośćmi i ustala, kto kogo trafia i ile zadaje obrażeń. Dlatego zdrowie jest przenoszone jako ułamek maksimum, a nie twoja własna liczba: postać z połową zdrowia na karcie zaczyna walkę z połową paska zdrowia utworzonego dla niej przez aplikację Marinara Engine. Twoja 9-punktowa pula zdrowia nigdy nie trafia bezpośrednio do walki, w której jeden cios zadaje 12 obrażeń.
 
 ```json
 "battle": {
@@ -44,38 +63,44 @@ Opcjonalny blok `battle` zmienia to tylko w jednym kierunku: udostępnia walce l
 ```
 
 - `health`: wymagane. Bieżąca pula stanowiąca punkty wytrzymałości postaci w walce. Musi należeć do pul w `sheet.live.pools`, a nie być listą, której wiersze są pulami.
-- `energy`: opcjonalne. Bieżąca pula zużywana przez walkę, stająca się paskiem MP. Musi być inna niż `health`, ponieważ walka nie może zużywać punktów wytrzymałości jako paliwa.
+- `energy`: opcjonalne. Bieżąca pula zużywana przez walkę, stająca się paskiem MP. Musi być inna niż `health`, ponieważ walka nie może zużywać punktów wytrzymałości do opłacania umiejętności.
 - `slots`: opcjonalne. Bieżące pule zużywane przez walkę po jednym punkcie, każda z `level` od 1 do 9: `[{ "pool": "slots_1", "level": 1 }]`. Każdy poziom i każda pula mogą wystąpić tylko raz.
-- `skills`: opcjonalne, do ośmiu. Listy karty, których wiersze stają się umiejętnościami bojowymi postaci. Liczą się tylko wiersze z twoich katalogów i tylko wtedy, gdy ich wpis źródłowy ma blok `mechanics`: wiersz wpisany ręcznie nie opisuje działania liczbowego. `onlyWhen` wskazuje kolumnę logiczną, która musi być włączona w wierszu, np. przygotowane zaklęcie. `alwaysWhen` wskazuje kolumnę i wartość przepuszczającą wiersz mimo tego warunku, np. zaklęcia rzucane bez przygotowania. Jest wyjątkiem od `onlyWhen`, więc bez niego jest odrzucane.
+- `skills`: opcjonalne, do ośmiu. Listy karty, których wiersze stają się umiejętnościami bojowymi postaci. Liczą się tylko wiersze z twoich katalogów i tylko wtedy, gdy odpowiadający im wpis katalogu ma blok `mechanics`, ponieważ wiersz wpisany ręcznie nie ma liczb, których walka mogłaby użyć. `onlyWhen` wskazuje kolumnę logiczną, która musi być włączona w wierszu, np. przygotowane zaklęcie. `alwaysWhen` wskazuje kolumnę i wartość przepuszczającą wiersz mimo tego warunku, np. zaklęcia rzucane bez przygotowania. `alwaysWhen` jest wyjątkiem od `onlyWhen`, więc jest odrzucane, jeśli brakuje `onlyWhen`.
 
-### Co trafia do walki i co wraca na kartę
+<a id="what-a-battle-reads-from-the-sheet-and-writes-back"></a>
 
-**Do walki**, dla każdego członka drużyny, którego kartę ma gra: udział puli zdrowia w jej maksimum ustala początkowy stan własnego paska zdrowia Marinara, pula energii staje się MP, każda pula komórek staje się komórkami danego poziomu, a oznaczone wiersze stają się umiejętnościami. Maksymalne punkty wytrzymałości, atak, obrona, szybkość i poziom pozostają własnymi liczbami Marinara. Postać z zerem w puli zdrowia zaczyna walkę powalona, ponieważ tak mówi karta, a postać z wartością dodatnią nigdy nie zaczyna poniżej jednego punktu wytrzymałości, więc zaokrąglenie małego ułamka nie może nikogo znokautować.
+### Co bitwa odczytuje z karty i zapisuje na niej
 
-**Na kartę**, po zakończeniu walki: końcowy udział zdrowia walczącego jest przeliczany na skalę jego puli zdrowia, a różnica wobec początku walki jest stosowana jako obrażenia lub leczenie. Energia i komórki są licznikami, nie ułamkami, więc zapisuje się je bez przeliczania. Wszystko podlega tym samym zasadom co przyciski karty; zmiana odrzucona przez kartę jest pomijana i zgłaszana, zamiast wymuszana. Walka, która nie zmieniła punktów wytrzymałości walczącego, nie zapisuje żadnej zmiany zdrowia, więc same dwa przeliczenia nie mogą zmienić karty.
+**Do walki**, dla każdego członka drużyny, którego kartę ma gra: udział puli zdrowia w jej maksimum ustala, na ile wypełniony jest pasek zdrowia walczącego na początku walki, pula energii staje się MP, każda pula komórek staje się komórkami danego poziomu, a oznaczone wiersze stają się umiejętnościami. Maksymalne punkty wytrzymałości, atak, obrona, szybkość i poziom pozostają własnymi liczbami Marinara. Postać z 0 w puli zdrowia zaczyna walkę powalona, a postać z wartością powyżej 0 zawsze zaczyna z co najmniej 1 punktem wytrzymałości, więc zaokrąglenie małego ułamka nie może nikogo znokautować.
 
-**W żadną stronę**: rzuty ataku, rzuty obronne, koncentracja i dodatkowe efekty wyższego kosztu. Są w bloku `mechanics`, by kiedyś odczytał je właściwy system walki; ten pomost ich nie stosuje i zestaw zasad nie powinien twierdzić inaczej.
+**Na kartę**, po zakończeniu walki: Engine przelicza pozostałą część paska zdrowia walczącego na punkty jego puli zdrowia, a różnica wobec początku walki jest stosowana jako obrażenia lub leczenie. Energia i komórki są licznikami, nie ułamkami, więc zapisuje się je bez przeliczania. Wszystko podlega tym samym zasadom co przyciski karty; zmiana odrzucona przez kartę jest pomijana i zgłaszana, zamiast wymuszana. Walka, która nie zmieniła punktów wytrzymałości walczącego, nie zapisuje żadnej zmiany zdrowia, więc same dwa przeliczenia nie mogą zmienić karty.
 
-Porzucona bitwa niczego nie zapisuje. Jeżeli usuniesz wiadomość rozpoczynającą walkę lub walka nie dojdzie do końca, karta pozostaje dokładnie taka jak wcześniej: walka nie miała miejsca.
+**W żadną stronę**: rzuty ataku, rzuty obronne, koncentracja i dodatkowe efekty wyższego kosztu. Blok `mechanics` może je deklarować dla systemu walki, który je odczytuje. Blok `battle` ich nie stosuje i twój zestaw zasad nie powinien twierdzić inaczej.
+
+Porzucona bitwa niczego nie zapisuje. Jeżeli usuniesz wiadomość rozpoczynającą walkę lub walka nie dojdzie do końca, karta się nie zmienia.
+
+<a id="how-an-entry-becomes-a-skill"></a>
 
 ### Jak wpis staje się umiejętnością
 
 Blok `mechanics` wpisu katalogu jest odczytywany następująco:
 
-- `kind` staje się typem umiejętności. Wpisy `utility` i wszystko oznaczone jako `reaction` są pomijane, ponieważ system walki Marinara nie ma dla nich miejsca.
-- `amount` ustala siłę efektu jako mnożnik własnego ataku walczącego, a nie liczbę obrażeń. Większe kości nigdy nie dają słabszego efektu, a mnożnik pozostaje w zakresie już używanym przez generowane umiejętności.
+- `kind` staje się typem umiejętności. Wpisy `utility` i wszystko oznaczone jako `reaction` są pomijane, ponieważ system walki Marinara ich nie obsługuje.
+- `amount` ustala siłę umiejętności jako mnożnik własnego ataku walczącego, a nie liczbę obrażeń. Większe kości nigdy nie dają słabszej umiejętności, a mnożnik pozostaje w zakresie już używanym przez generowane umiejętności.
 - `range` i `area.size` są dzielone przez `units.distance.perCell` katalogu, by uzyskać pola siatki, i nigdy nie są zaokrąglane do zera. Wybuch staje się swoim promieniem, stożek połową tej wartości, a linia jednym polem. Wszystko z obszarem obejmuje każdego znajdującego się w nim wroga; `friendlyFire` jest respektowane.
 - `damageType` staje się żywiołem umiejętności. `targets` nie jest przenoszone: system walki Marinara ustala dozwolone cele leczenia, wzmocnienia lub ataku na podstawie typu umiejętności.
-- `cost` puli energii staje się kosztem MP, a kilka kosztów energii jest sumowanych. `cost` dokładnie jednej komórki zużywa jedną komórkę tego poziomu. System walki Marinara pobiera jedną ilość energii albo jedną komórkę, nigdy oba naraz, więc wpis kosztujący dwie komórki, komórki dwóch poziomów lub komórkę i energię nie trafia do walki. Tak samo koszt z dowolnej innej puli, np. punktów wytrzymałości lub zasobu klasowego, ponieważ inaczej Engine udostępniałby go za darmo.
-- `buff` lub `debuff` staje się własnym wzmocnieniem lub osłabieniem Marinara. Inne obietnice tekstu wpisu, np. usunięcie stanu z karty, nie są wykonywane w walce. Nie dodawaj `mechanics` do wpisu, którego efekt ma sens wyłącznie poza bitwą.
+- `cost` puli energii staje się kosztem MP, a kilka kosztów energii jest sumowanych. `cost` dokładnie jednej komórki zużywa jedną komórkę tego poziomu. System walki Marinara pobiera jedną ilość energii albo jedną komórkę, nigdy oba naraz, więc wpis kosztujący dwie komórki, komórki dwóch poziomów lub komórkę i energię nie trafia do walki. Pomijany jest też wpis z kosztem z dowolnej innej puli, np. punktów wytrzymałości lub zasobu klasowego, ponieważ inaczej Engine pozwalałby postaci używać go za darmo.
+- `buff` lub `debuff` staje się własnym wzmocnieniem lub osłabieniem Marinara. Walka nie stosuje innych efektów opisanych w tekście wpisu, np. usunięcia stanu z karty. Nie dodawaj `mechanics` do wpisu, którego efekt ma sens wyłącznie poza bitwą.
 
-`coverage.combat` jest osobne i nadal oznacza to samo: ustawiaj je tylko wtedy, gdy bitwy stosują zasady twojego systemu.
+`coverage.combat` to osobne ustawienie i nadal oznacza to samo: ustawiaj je tylko wtedy, gdy bitwy stosują zasady twojego systemu.
+
+<a id="combat-a-fight-your-own-rules-resolve"></a>
 
 ## Walka: starcie rozstrzygane przez twoje własne zasady
 
-Powyższy blok `battle` udostępnia walce liczby z karty, pozostawiając matematykę Marinara. Opcjonalny blok `combat` służy do czegoś innego: określa, jak twoje zasady ROZSTRZYGAJĄ walkę. Parametryzuje należący do Engine rodzaj walki, tak jak `resolution` parametryzuje rodzaj testu; wszystkie nazwy w nim należą do ciebie. Istnieją trzy rodzaje: `attack-vs-defense`, w którym kości są sumowane i porównywane z liczbą, `dice-pool`, w którym walka rzuca własnymi pulami twojego zestawu `dice-pool` i liczy sukcesy (zobacz niżej Walka rzucana pulami), oraz `symbol-pool`, w którym walka rzuca kośćmi narracyjnymi twojego zestawu `symbol-pool` i wydaje to, co pozostaje po anulowaniu symboli (zobacz niżej Walka rzucana kośćmi symbolicznymi).
+Przy powyższym bloku `battle` walka korzysta z liczb z karty, ale obliczenia nadal wykonuje Marinara. Opcjonalny blok `combat` służy do czegoś innego: określa, jak twoje zasady ROZSTRZYGAJĄ walkę. Ustawia parametry rodzaju walki udostępnianego przez Engine, tak jak `resolution` ustawia parametry rodzaju testu; wszystkie użyte w nim nazwy wybierasz samodzielnie. Istnieją trzy rodzaje: `attack-vs-defense`, w którym kości są sumowane i porównywane z liczbą, `dice-pool`, w którym walka rzuca własnymi pulami twojego zestawu `dice-pool` i liczy sukcesy (zobacz niżej Walka rzucana pulami), oraz `symbol-pool`, w którym walka rzuca kośćmi narracyjnymi twojego zestawu `symbol-pool` i wydaje to, co pozostaje po anulowaniu symboli (zobacz niżej Walka rzucana kośćmi symbolicznymi).
 
-**Gra, której zestaw zasad deklaruje `combat`, prowadzi walki według twojego bloku.** Liczby drużyny są odczytywane z jej własnych kart, przeciwnicy pochodzą z twojego bestiariusza lub skali zagrożenia, każdą turę rozstrzygają twoje kości, a wszystkie wydatki i straty postaci są natychmiast zapisywane na jej karcie, więc zamknięcie zakładki w trakcie walki niczego nie gubi. Ekran bitwy używa twoich słów: twoje ataki i zdolności w menu, twoje budżety, twoje stany i dziennik z rzeczywistymi obliczeniami. To, czego jeszcze nie robi, opisano w sekcji "Jeszcze niedostępne".
+**Gra, której zestaw zasad deklaruje `combat`, prowadzi walki według twojego bloku.** Liczby drużyny są odczytywane z jej własnych kart, przeciwnicy pochodzą z twojego bestiariusza lub skali zagrożenia, każdą turę rozstrzygają twoje kości, a wszystkie wydatki i straty postaci są natychmiast zapisywane na jej karcie, więc zamknięcie zakładki w trakcie walki niczego nie gubi. Ekran bitwy używa twoich nazw: menu zawiera twoje ataki i zdolności, a na ekranie widać twoje budżety, stany i dziennik z rzeczywistymi obliczeniami. Funkcje, które nie są jeszcze obsługiwane, opisano w sekcji "Jeszcze niedostępne".
 
 ```json
 "combat": {
@@ -103,7 +128,7 @@ Powyższy blok `battle` udostępnia walce liczby z karty, pozostawiając matemat
 }
 ```
 
-To cały blok Ember Roads, według którego walczy gra używająca Ember Roads. Szkic 5e używa tych samych kluczy dla systemu d20:
+To skrócona kopia bloku Ember Roads: pełna wersja w pliku [`ember-roads.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/ember-roads.json) zawiera też `distance`, ruch, zasięg, poziom `wounded`, testy, testy przeciwstawne i skalę zagrożenia. Testowa kopia 5e w aplikacji Engine używa tych samych kluczy dla systemu d20:
 
 ```json
 "combat": {
@@ -139,17 +164,39 @@ To cały blok Ember Roads, według którego walczy gra używająca Ember Roads. 
 }
 ```
 
-### Wszystkie klucze
+<a id="what-a-fight-does-with-your-block-on-the-server"></a>
+
+### Co walka robi z twoim blokiem na serwerze
+
+Gra, której zestaw zasad deklaruje `combat`, otrzymuje walkę rozstrzyganą przez ten blok, w tym samym zapisanym obiekcie bitwy, którego Engine używał dotychczas:
+
+- **Kto uczestniczy w walce.** Mistrz Gry wskazuje walczących; Engine odczytuje liczby każdego członka drużyny z jego własnej karty. Członek bez karty dla twojego zestawu zasad jest odrzucany imiennie, zamiast otrzymać liczby, których nie ma w twoim zestawie.
+- **Skąd pochodzą liczby przeciwnika**, w tej kolejności: stworzenie wskazane przez Mistrza Gry w bestiariuszu, następnie stworzenie o etykiecie pasującej do imienia przeciwnika, potem blok statystyk zaproponowany przez Mistrza Gry dla tej walki i ograniczony do skali zagrożenia, a na końcu zwykłe stworzenie zbudowane z liczb poziomu zagrożenia. Każdy wariant zastępczy i każde ograniczenie jest zapisywane zwykłymi słowami, by walka mogła wyjaśnić działanie. Zestaw zasad bez wpisu bestiariusza, propozycji i skali zagrożenia odrzuca walkę zamiast wymyślać przeciwnika.
+- **Karty są zapisem stanu.** Zdrowie, pule, stany, koncentracja i liczniki zasad umierania są zapisywane przez własne reguły karty po każdej zaakceptowanej akcji, więc ponowne wczytanie w trakcie walki pokazuje dokładnie jej ostatni stan; nie ma końcowego rozliczenia bitwy, które mogłoby się z nim nie zgadzać.
+- **Menu określa jedyne dozwolone działania.** Każdy uczestnik walki, gracz lub przeciwnik, wybiera identyfikator z tego samego menu generowanego przez blok. Przeciwnik prowadzony przez Engine wybiera z niego według własnej taktyki Engine, a gdy przeciwnika prowadzi Mistrz Gry, otrzymuje on twoje liczby i prośbę o wybór jednego identyfikatora z tego samego menu, bez ujawniania przyszłych wyników kości.
+- **Twoje kości.** Walka przechowuje własne ziarno losowe i pozycję w sekwencji rzutów, więc po odczycie z dysku kontynuuje z tymi samymi wynikami rzutów, które wypadłyby bez ponownego wczytania.
+
+<a id="on-screen"></a>
+
+### Na ekranie
+
+Walka jest pokazywana na ekranie bitwy z użyciem twoich nazw. Menu zawiera twoje ataki, zdolności, testy przeciwstawne i wymienione akcje standardowe; każda wskazuje koszt z twoich budżetów i pul. Widać kolejność tur, rundę, każdy nazwany stan z pozostałymi rundami, punkty tymczasowe, koncentrację i dwa liczniki zasad umierania. Reguła umierania z `kind: "value"` jest pokazana jako jeden licznik narysowany kropkami, ze zranieniem i zagładą obok, gdy są powyżej 0. Dziennik opisuje każdy test: "Mira's recovery check: 15 against 12, success. Dying 2 to 1." Podsumowanie walki dla Mistrza Gry podaje umieranie, zranienie i zagładę liczbami. Dziennik pokazuje rzeczywiste obliczenia w twoich pojęciach: "Juno attacks Rust jackal with Road axe: 8 (5 + 3) + 3 = 11 against Guard 6, a hit." Każda zaakceptowana akcja jest natychmiast zapisywana na karcie, więc ponowne wczytanie w trakcie walki pokazuje poprawne liczby. Po walce Mistrz Gry otrzymuje informację, by nie zmieniać tych liczb ponownie.
+
+Walka z pozycjami jest rysowana na planszy zamiast w widoku portretów; działania gracza opisuje sekcja Pozycje. Każda odległość na planszy, w menu i dzienniku jest podawana w TWOJEJ jednostce: "Juno moves to 4, 6 for 6 paces and has 2 paces left."
+
+<a id="every-key"></a>
+
+## Wszystkie klucze
+
+Oto wszystkie klucze bloku `combat`, wraz z przyjmowanymi wartościami i opisem działania.
 
 - `kind`: `"attack-vs-defense"` (jedna strona rzuca kośćmi przeciw obronie drugiej; trafienie zadaje obrażenia), `"dice-pool"` (zobacz Walka rzucana pulami) lub `"symbol-pool"` (zobacz Walka rzucana kośćmi symbolicznymi). Każdy z poniższych kluczy znaczy to samo we wszystkich rodzajach i jest odczytywany tak, jak dany rodzaj odczytuje liczby.
-- `health`: wymagane. To, co zabiera walka. Albo `{ "pool": "grit" }`, bieżąca pula pomniejszana liczbowo, której bufor tymczasowy, jeśli istnieje, pochłania obrażenia jako pierwszy; albo `{ "track": "harm" }`, tor ran, który jest ZAZNACZANY. Tor ran wymaga obok `damageKinds`. Można też podać `{ "track": "wounds" }`, wskazując zwykły tor (bez `levels` ani `boxes`), który WYPEŁNIA SIĘ od `min` do `max` (Capability API 1.383): obrażenia dodają punkty, leczenie je odejmuje, a tor przy `max` oznacza wyeliminowanie z walki, tak jak pula przy zerze. Tak działa Wounds z Genesys, z Wound Threshold jako `max`; system, w którym pada się dopiero PO przekroczeniu progu, ustawia `max` o jeden wyżej od niego. Zwykły tor zdrowia zaczyna od `default` (nie `startFrom`), nie może zaczynać przy `max` i nie przyjmuje `damageKinds`. `max` obliczane przez arkusz jest indywidualne dla każdej postaci, tak jak maksimum puli. Żaden tor nie przyznaje punktów tymczasowych.
+- `health`: wymagane. To, co pomniejszają obrażenia w walce. Albo `{ "pool": "grit" }`, bieżąca pula pomniejszana liczbowo, której bufor tymczasowy, jeśli istnieje, pochłania obrażenia jako pierwszy; albo `{ "track": "harm" }`, tor ran, który jest ZAZNACZANY. Tor ran wymaga obok `damageKinds`. Można też podać `{ "track": "wounds" }`, wskazując zwykły tor (bez `levels` ani `boxes`), który WYPEŁNIA SIĘ od `min` do `max` (Capability API 1.383): obrażenia dodają punkty, leczenie je odejmuje, a tor przy `max` oznacza wyeliminowanie z walki, tak jak pula przy zerze. Tak działa Wounds z Genesys, z Wound Threshold jako `max`; system, w którym pada się dopiero PO przekroczeniu progu, ustawia `max` o jeden wyżej od niego. Zwykły tor zdrowia zaczyna od `default` (nie `startFrom`), nie może zaczynać przy `max` i nie przyjmuje `damageKinds`. `max` obliczane przez arkusz jest indywidualne dla każdej postaci, tak jak maksimum puli. Żaden tor nie przyznaje punktów tymczasowych.
 - `defense`: wymagane, odwołanie do wartości. Pole wypełniane przez gracza albo obliczana przez ciebie wartość pochodna.
-- `initiative`: wymagane. Kości rzucane raz na początku i opcjonalne odwołanie do modyfikatora. Remis wygrywa wyższy modyfikator, następnie kolejność tworzenia uczestników walki. `"each": "round"` ponownie rzuca inicjatywą wszystkich na początku każdej nowej rundy, z modyfikatorem w jego ówczesnej wartości (więc modyfikator odczytujący tor ran spowalnia po zranieniu), a runda zaczyna się od tego, kto jest pierwszy w nowej kolejności. Capability API 1.47. Walka `dice-pool` może zamiast tego rzucać inicjatywą jako pulą: `pool` (odwołanie do wartości) to liczba kości, a ich sukcesy plus `plus` dają wartość, bez `dice` ani `modifier` obok. `resource`, które wymaga `pool`, zachowuje tę wartość i pozwala atakom ją przesuwać (zobacz niżej "Inicjatywa przesuwana atakami"). Capability API 1.48.
-- `attackRoll`: wymagane przy `attack-vs-defense` i odrzucane przy `dice-pool`, który rzuca własnymi pulami rozstrzygania. Kości, informacja, czy system rzuca dwa razy i zachowuje jeden wynik (`advantage`), działanie skrajnych ścian pojedynczej kości (`naturals.max`: `critical`, `hit` lub `none`; `naturals.min`: `miss` lub `none`) oraz wpływ trafienia krytycznego na obrażenia (`critical`: `double-dice` ponownie rzuca kośćmi obrażeń, `max-dice` dodaje raz ich najwyższe wyniki, `double-total` zadaje dwa razy tyle, ile wypadło dla ciosu, `none` oznacza zwykłe trafienie; zobacz [Cztery stopnie powodzenia](#four-degrees-of-success)). Szczególne wyniki naturalne wymagają jednej kości, dokładnie jak przy testach. Rzuty obronne w walce używają tych samych kości. `criticalFrom` poszerza zakres trafienia krytycznego: to wartość odczytywana z karty atakującego, będąca najniższym naturalnym wynikiem liczonym jako trafienie krytyczne, np. `{ "field": "critical_from" }` dla Championa z 5e, którego karta podaje 19. Jest ograniczana do najwyższej ścianki kości, wartość poniżej 2 oznacza brak zakresu (tylko najwyższa ścianka, jak u postaci, której pole pozostawiono na 0) i wymaga pojedynczej kości z `naturals.max` ustawionym na `critical`. Capability API 1.81. `outcomes: "resolution"` sprawia, że ataki i rzuty obronne odczytują twoje przedziały wyników (zobacz [Cztery stopnie powodzenia](#four-degrees-of-success)).
-  `multipleAttack` (Capability API 1.856) odejmuje karę od każdego ataku po pierwszym w turze: `steps` wymienia do sześciu kar od -100 do 0, a ostatnia się powtarza. `[-5, -10]` oznacza brak kary w pierwszym ataku, -5 w drugim i -10 w trzecim oraz każdym kolejnym. `lighter` zawiera stopnie dla ataków oznaczonych `lighter`, a jego opcjonalne `column` wskazuje kolumnę tak/nie oznaczającą wiersze list `attacks`. Walka z pulą kości lub symboli odrzuca ten klucz, bo dodaje on liczbę do sumowanego rzutu. Zobacz [Kolejne ataki i akcje o większym koszcie](#later-attacks-and-actions-that-cost-more).
-- `economy`: wymagane. `budgets` określa dostępne elementy tury: identyfikator, etykietę, `per` (`turn` uzupełnia na początku własnej tury posiadacza, `round` na początku nowej rundy) i `count`. PIERWSZY zadeklarowany budżet jest główny i zużywa go akcja standardowa. `movement` to opcjonalne odwołanie do wartości: odległość ruchu w jednej turze, we własnej jednostce odległości. Odczytuje ją walka na planszy (zob. Pozycje).
-  `movementCosts` (Capability API 1.864) sprawia, że chodzenie zużywa budżet; zobacz **Chodzenie za akcję** w sekcji [Pozycje](#positions-a-fight-on-a-board).
-- `attacks`: opcjonalne. Listy karty, których wiersze są bronią. `name` to kolumna tekstowa nadająca wierszowi nazwę, `damage.dice` to kolumna kości, a każde z `toHit.ability`, `toHit.proficiency`, `toHit.bonus`, `damage.ability`, `damage.bonus` i `damage.type` wskazuje kolumnę tej samej listy. Kolumna `ability` to `enum` zawierające identyfikator jednej z twoich cech; inna wartość niczego nie dodaje. Kolumna `proficiency` to `boolean`; gdy jest włączona, dodaje premię z biegłości. Wiersz bez czytelnych kości nie jest atakiem, więc lina na tej samej liście pozostaje liną. `toHit.skill` wskazuje kolumnę `enum` zawierającą identyfikator jednej z twoich umiejętności: wiersz dodaje to, co dodaje test tej umiejętności, z własnym `ability` wiersza zamiast atrybutu umiejętności, jeśli go wskazuje, dokładnie tak jak podmienia go `with=` testu (Capability API 1.47). `abilityChoices` przypisuje wartości z kolumny atrybutu wiersza dwa lub więcej identyfikatorów twoich atrybutów (Capability API 1.793): wiersz, który ją odczytuje, wykonuje atak z tym atrybutem, który dodaje najwięcej do trafienia, i zadaje obrażenia z tym samym atrybutem. Służy to właściwości Finesse z SRD 5.1, zapisanej jako `{ "finesse": ["str", "dex"] }`, z `finesse` wśród wartości kolumny. Wartość jest odrzucana, jeśli sama jest atrybutem, wskazuje atrybut, którego nie ma w twoim arkuszu postaci, albo nie jest dostępna w kolumnie atrybutu. `toHit.sheetBonus` (Capability API 1.800) dodaje do trafienia liczbę z arkusza postaci: `value` to dowolne odwołanie do wartości, a `when: { "column": ..., "equals": ... }` ogranicza tę premię do wierszy, których kolumna zawiera tę wartość. Styl walki Archery z SRD 5.1, "+2 premii do rzutów ataku wykonywanych bronią dystansową", odczytuje `listSum` kolumny zdolności w wierszach, których `reach` wynosi 0, więc rzucony sztylet nie otrzymuje tej premii. `strikes` to opcjonalne odwołanie do wartości określające, ile uderzeń kupuje JEDNO zużycie budżetu listy: wybranie wiersza bez uderzeń w zapasie zużywa budżet i daje pozostałe uderzenia, a dopóki zapas istnieje, każdy wiersz deklarujący `strikes` nie kosztuje budżetu. Dzięki temu menu samo pozwala zmienić broń, cel i przejść między nimi. `strikesCappedBy` wskazuje kolumnę logiczną ograniczającą JEJ WŁASNY wiersz do jednego uderzenia, niezależnie od liczby kupowanej przez listę, dla broni strzelającej raz na turę bez względu na liczbę ataków właściciela: powstała dla właściwości Loading z SRD 5.1. Na liście kupującej i tak jedno uderzenie jest bez znaczenia i jest odrzucana. Zapas uderzeń należy do WALCZĄCEGO, nie do jednej listy: postać z dwiema listami broni deklarującymi `strikes` korzysta z tego samego zapasu niezależnie od użytego wiersza. Jest on zerowany na końcu tury, w której go kupiono. Lista bez deklaracji kupuje jedno uderzenie za zużycie budżetu, jak każda walka przed wprowadzeniem tej funkcji.
+- `initiative`: wymagane. Kości rzucane raz na początku i opcjonalne odwołanie do modyfikatora. Remis wygrywa wyższy modyfikator, następnie kolejność tworzenia uczestników walki. `"each": "round"` ponownie rzuca inicjatywą wszystkich na początku każdej nowej rundy, z modyfikatorem w jego ówczesnej wartości (więc modyfikator odczytujący tor ran jest niższy po zranieniu postaci), a runda zaczyna się od tego, kto jest pierwszy w nowej kolejności. Capability API 1.47. Walka `dice-pool` może zamiast tego rzucać inicjatywą jako pulą: `pool` (odwołanie do wartości) to liczba kości, a ich sukcesy plus `plus` dają wartość, bez `dice` ani `modifier` obok. `resource`, które wymaga `pool`, zachowuje tę wartość i pozwala atakom ją przesuwać (zobacz niżej "Inicjatywa przesuwana atakami"). Capability API 1.48.
+- `attackRoll`: wymagane przy `attack-vs-defense` i odrzucane przy `dice-pool`, który rzuca pulami z twojego `resolution`. Kości, informacja, czy system rzuca dwa razy i zachowuje jeden wynik (`advantage`), działanie skrajnych ścian pojedynczej kości (`naturals.max`: `critical`, `hit` lub `none`; `naturals.min`: `miss` lub `none`) oraz wpływ trafienia krytycznego na obrażenia (`critical`: `double-dice` ponownie rzuca kośćmi obrażeń, `max-dice` dodaje raz ich najwyższe wyniki, `double-total` zadaje dwa razy tyle, co wypadło w rzucie ciosu, `none` oznacza zwykłe trafienie; zobacz [Cztery stopnie sukcesu](#four-degrees-of-success)). Szczególne wyniki naturalne wymagają jednej kości, dokładnie jak przy testach. Rzuty obronne w walce używają tych samych kości. `criticalFrom` poszerza zakres trafienia krytycznego: to wartość odczytywana z karty atakującego, będąca najniższym naturalnym wynikiem liczonym jako trafienie krytyczne, np. `{ "field": "critical_from" }` dla Championa z 5e, którego karta podaje 19. Jest ograniczana do najwyższej ścianki kości, wartość poniżej 2 oznacza brak zakresu (tylko najwyższa ścianka, jak u postaci, której pole pozostawiono na 0) i wymaga pojedynczej kości z `naturals.max` ustawionym na `critical`. Capability API 1.81. `outcomes: "resolution"` sprawia, że ataki i rzuty obronne czytają twoje przedziały wyników (zobacz [Cztery stopnie sukcesu](#four-degrees-of-success)). `multipleAttack` (Capability API 1.856) odejmuje karę od każdego ataku po pierwszym w turze: `steps` wymienia kary, od -100 do 0, najwyżej sześć, a ostatnia się powtarza. `[-5, -10]` oznacza brak kary przy pierwszym ataku, -5 przy drugim i -10 przy trzecim oraz każdym następnym. `lighter` ma kroki dla ataków oznaczonych `lighter`, a jego opcjonalna `column` nazywa kolumnę typu tak lub nie, która oznacza wiersze twoich list `attacks`. Walka dice-pool lub symbol-pool odrzuca `multipleAttack`, bo ta kara działa tylko przy sumowanym rzucie. Zobacz [Późniejsze ataki i akcje kosztujące więcej](#later-attacks-and-actions-that-cost-more).
+- `economy`: wymagane. `budgets` określa zasoby, które można wydać w turze. Każdy budżet ma identyfikator, etykietę, `per` (`turn` uzupełnia na początku własnej tury posiadacza, `round` na początku nowej rundy) i `count`. PIERWSZY zadeklarowany budżet jest główny i zużywa go akcja standardowa. `movement` to opcjonalne odwołanie do wartości: odległość ruchu w jednej turze, we własnej jednostce odległości. Odczytuje ją walka na planszy (zob. Pozycje). `movementCosts` (Capability API 1.864) sprawia, że chodzenie kosztuje budżet, zob. **Chodzenie, które kosztuje akcję** w części [Pozycje](#positions-a-fight-on-a-board).
+- `attacks`: opcjonalne. Listy karty, których wiersze są bronią. `name` to kolumna tekstowa nadająca wierszowi nazwę, `damage.dice` to kolumna kości, a każde z `toHit.ability`, `toHit.proficiency`, `toHit.bonus`, `damage.ability`, `damage.bonus` i `damage.type` wskazuje kolumnę tej samej listy. Kolumna `ability` to `enum` zawierające identyfikator jednej z twoich cech; inna wartość niczego nie dodaje. Kolumna `proficiency` to `boolean`; gdy jest włączona, dodaje premię z biegłości. Wiersz bez czytelnych kości nie jest atakiem, więc lina na tej samej liście pozostaje liną. `toHit.skill` wskazuje kolumnę `enum` zawierającą identyfikator jednej z twoich umiejętności: wiersz dodaje taką samą premię jak test tej umiejętności. Jeśli wiersz wskazuje własne `ability`, ten atrybut zastępuje atrybut umiejętności, tak jak `with=` przy teście (Capability API 1.47). `abilityChoices` przypisuje wartości z kolumny atrybutu wiersza dwa lub więcej identyfikatorów twoich atrybutów (Capability API 1.793): wiersz, który ją odczytuje, wykonuje atak z tym atrybutem, który dodaje najwięcej do trafienia, i zadaje obrażenia z tym samym atrybutem. Służy to właściwości Finesse z SRD 5.1, zapisanej jako `{ "finesse": ["str", "dex"] }`, z `finesse` wśród wartości kolumny. Wartość jest odrzucana, jeśli sama jest atrybutem, wskazuje atrybut, którego nie ma w twoim arkuszu postaci, albo nie jest dostępna w kolumnie atrybutu. `toHit.sheetBonus` (Capability API 1.800) dodaje do trafienia liczbę z arkusza postaci: `value` to dowolne odwołanie do wartości, a `when: { "column": ..., "equals": ... }` ogranicza tę premię do wierszy, których kolumna zawiera tę wartość. Styl walki Archery z SRD 5.1, "+2 premii do rzutów ataku wykonywanych bronią dystansową", odczytuje `listSum` kolumny zdolności w wierszach, których `reach` wynosi 0, więc rzucony sztylet nie otrzymuje tej premii. `strikes` to opcjonalne odwołanie do wartości określające liczbę uderzeń przy każdym zużyciu budżetu listy. Użycie wiersza, gdy nie masz uderzeń w zapasie, zużywa budżet i daje pozostałe uderzenia. Dopóki masz uderzenia w zapasie, każdy wiersz deklarujący `strikes` nie kosztuje budżetu, więc możesz zmienić broń lub cel i poruszać się między uderzeniami. `strikesCappedBy` wskazuje kolumnę logiczną ograniczającą JEJ WŁASNY wiersz do jednego uderzenia, niezależnie od liczby kupowanej przez listę, dla broni strzelającej raz na turę bez względu na liczbę ataków właściciela: powstała dla właściwości Loading z SRD 5.1. Na liście kupującej i tak jedno uderzenie jest bez znaczenia i jest odrzucana. Zapas uderzeń należy do WALCZĄCEGO, nie do jednej listy: postać z dwiema listami broni deklarującymi `strikes` korzysta z tego samego zapasu niezależnie od użytego wiersza. Jest on zerowany na końcu tury, w której go kupiono. Lista bez `strikes` daje jedno uderzenie za zużycie budżetu, jak każda walka przed wprowadzeniem tego klucza.
 
   ```json
   {
@@ -161,96 +208,102 @@ To cały blok Ember Roads, według którego walczy gra używająca Ember Roads. 
   }
   ```
 
-- `abilities`: opcjonalne. Listy karty, których wiersze oznaczone katalogiem są zdolnościami, filtrowane przez `onlyWhen` i `alwaysWhen` tak samo jak `battle.skills`. Działanie każdej określa `mechanics` jej wpisu; blok wskazuje domyślny `budget`, dodawane `toHit` dla wpisu z rzutem na trafienie oraz `saveDifficulty`, przeciwko któremu wykonuje się rzut obronny wpisu. Wpis wymagający rzutu obronnego, własnego lub kończącego nakładany stan, jest odrzucany, jeśli lista docelowa nie ma `saveDifficulty`: rzut przeciwko niczemu zawsze byłby udany. Z Capability API 1.108 `byColumn: { "column": "class", "values": { "cleric": { "toHit": { "derived": "spell_attack_cleric" }, "saveDifficulty": { "derived": "spell_dc_cleric" } }, "wizard": { "toHit": { "derived": "spell_attack_wizard" }, "saveDifficulty": { "derived": "spell_dc_wizard" } } }` wybiera odwołania według klasy wiersza. Kleryk 3 / czarodziej 2 może wywieść atak kleryka z biegłości plus Wisdom, a trudność z 8 plus tego ataku, a odpowiednie wartości czarodzieja z Intelligence. Kolumna musi istnieć na liście źródła, a `values` zawiera od 1 do 20 wpisów. Każdy wpis może zastąpić dowolne z odwołań; pominięte odwołanie, brak wartości kolumny lub wartość spoza listy zachowuje własne odwołanie źródła. Walka, podsumowanie wiersza na karcie i podsumowanie dla Mistrza Gry odczytują te same liczby dla każdego wiersza. Zarówno `stamp`, jak i `byColumn` wymagają schemaVersion 2 i capabilityApi 1.108 lub nowszego.
-  `actions` (Capability API 1.856) to `{ "column": "beats" }`: ilość budżetu zużywana przez jedno użycie wiersza, odczytana z kolumny liczbowej tej samej listy. Liczy się liczba całkowita od 1 do 10. Pusta wartość, 0 lub cokolwiek innego daje 1. Własne `mechanics.actions` wpisu ma pierwszeństwo. Zobacz [Kolejne ataki i akcje o większym koszcie](#later-attacks-and-actions-that-cost-more).
-  `invented: false` (Capability API 1.874): przeciwnik wymyślony przez mistrza gry nie otrzymuje nic z tej listy, niezależnie od tego, czy jest bossem, np. zaklęć pakietu 2e. Arkusz stworzenia z bestiariusza nadal ją otrzymuje, podobnie jak drużyna. Dozwolone jest tylko `false`; pomiń klucz, żeby wymyśleni przeciwnicy mogli mieć tę listę.
-- `standard`: opcjonalne, z zamkniętej listy `dash`, `disengage`, `dodge`, `help`, `hide`, `ready`. `dodge` (ataki przeciw unikającemu rzuca się dwa razy i zachowuje gorszy wynik) i `help` (następny atak wspieranego sojusznika rzuca się dwa razy i zachowuje lepszy wynik) są zawsze rozstrzygane. `dash` (ponowny przydział tego samego ruchu) i `disengage` (nikt nie uderza cię za odejście w tej turze) są rozstrzygane na planszy, a poza nią odnotowywane. `hide` tylko oznacza wykonawcę jako ukrytego, chyba że `combat.hiding` włącza rzeczywisty rzut (Capability API 1.287). `ready` tylko oznacza wykonawcę jako przygotowanego i niczego nie wstrzymuje, chyba że `combat.readying` włącza rzeczywiste przygotowanie (Capability API 1.288); [Ready](ruleset-mechanics.md) opisuje oba.
-- `standardCosts`: opcjonalne (Capability API 1.856). Ile pierwszego budżetu zużywa akcja standardowa, gdy kosztuje więcej niż jeden: `{ "ready": 2 }` nadaje Ready koszt dwa. Każdy koszt to liczba całkowita od 1 do 10, a każda wskazana akcja musi należeć do listy `standard`. Akcja standardowa przyznana przez wpis z innego budżetu nadal kosztuje jeden punkt tego budżetu.
-- `standardEffects`: opcjonalne, dla części akcji standardowej niewyrażonej jej flagą. Obecnie tylko `dodge` ma taki efekt: `{ "dodge": { "saves": ["dex_save"] } }` określa, które twoje rzuty obronne unikający wykonuje dwa razy z zachowaniem lepszego wyniku przez czas trwania uniku. Wskazuj tylko rzuty zadeklarowane na karcie i tylko gdy lista `standard` zawiera `dodge`. Pominięcie zachowuje dotychczasowe działanie uniku: trudniej trafić i nic więcej. `{ "help": { "beside": true } }` (Capability API 1.771) udostępnia akcję pomocy tylko obok przeciwnika, a pomoc działa tylko przeciwko przeciwnikowi, który znajdował się obok pomagającej postaci; wymaga `help` na twojej liście `standard`.
-- `conditions`: opcjonalne. Mapuje TWOJE identyfikatory stanów na ich działanie, dzięki czemu stany karty i walki są jednym zapisem, a zatruta postać pozostaje zatruta po walce. Efekty tworzą zamkniętą listę: `own-attacks-advantage`, `own-attacks-disadvantage`, `attacks-against-advantage`, `attacks-against-disadvantage`, `attacks-against-adjacent-advantage`, `attacks-against-far-disadvantage`, `attacks-from-adjacent-critical`, `cannot-act`, `cannot-react`, `speed-zero`, `half-move-to-stand`, `ends-on-damage`, `own-saves-advantage`, `own-saves-disadvantage`, `own-checks-advantage`, `own-checks-disadvantage`, `resist-all`, `cannot-target-source`, `cannot-target-source-side` (1.278) i `cannot-approach-source`. `failsSaves` wskazuje rzuty obronne automatycznie nieudane w tym stanie. Sześć efektów wymagających odległości lub ruchu (`attacks-against-adjacent-advantage`, `attacks-against-far-disadvantage`, `attacks-from-adjacent-critical`, `speed-zero`, `half-move-to-stand`, `cannot-approach-source`) odczytuje walka na planszy; poza nią nie działają (zob. Pozycje). `cannot-react` wyklucza posiadacza z okna otwieranego przez ruch, więc nie jest pytany. Obok efektów są cztery dodatkowe klucze:
+<a id="actions-and-conditions"></a>
+
+### Akcje i stany
+
+- `abilities`: opcjonalne. Listy karty, których wiersze oznaczone katalogiem są zdolnościami, filtrowane przez `onlyWhen` i `alwaysWhen` tak samo jak `battle.skills`. Działanie każdej określa `mechanics` jej wpisu; blok wskazuje domyślny `budget`, dodawane `toHit` dla wpisu z rzutem na trafienie oraz `saveDifficulty`, przeciwko któremu wykonuje się rzut obronny wpisu. Wpis wymagający rzutu obronnego, własnego lub kończącego nakładany stan, jest odrzucany, jeśli lista docelowa nie ma `saveDifficulty`: rzut przeciwko niczemu zawsze byłby udany. Z Capability API 1.108 `byColumn: { "column": "class", "values": { "cleric": { "toHit": { "derived": "spell_attack_cleric" }, "saveDifficulty": { "derived": "spell_dc_cleric" } }, "wizard": { "toHit": { "derived": "spell_attack_wizard" }, "saveDifficulty": { "derived": "spell_dc_wizard" } } }` wybiera odwołania według klasy wiersza. Kleryk 3 / czarodziej 2 może wywieść atak kleryka z biegłości plus Wisdom, a trudność z 8 plus tego ataku, a odpowiednie wartości czarodzieja z Intelligence. Kolumna musi istnieć na liście źródła, a `values` zawiera od 1 do 20 wpisów. Każdy wpis może zastąpić dowolne z odwołań; pominięte odwołanie, brak wartości kolumny lub wartość spoza listy zachowuje własne odwołanie źródła. Walka, podsumowanie wiersza na karcie i podsumowanie dla Mistrza Gry odczytują te same liczby dla każdego wiersza. Zarówno `stamp`, jak i `byColumn` wymagają schemaVersion 2 i capabilityApi 1.108 lub nowszego. `actions` (Capability API 1.856) to `{ "column": "beats" }`: ile ze swojego budżetu zużywa jedno użycie wiersza, odczytane z kolumny liczbowej tej samej listy. Liczy się liczba całkowita od 1 do 10. Puste pole, 0 lub cokolwiek innego odczytuje się jako 1. Własne `mechanics.actions` wpisu ma pierwszeństwo. Zobacz [Późniejsze ataki i akcje kosztujące więcej](#later-attacks-and-actions-that-cost-more). `invented: false` (Capability API 1.874): przeciwnik wymyślony przez Mistrza Gry nie dostaje nic z tej listy, bez względu na to, czy jest bossem, np. zaklęć pakietu 2e. Karta stworzenia z bestiariusza nadal ją dostaje, tak samo jak karta drużyny. Akceptowane jest tylko `false`; pomiń klucz, aby wymyśleni przeciwnicy mogli mieć tę listę.
+- `standard`: opcjonalne, z zamkniętej listy `dash`, `disengage`, `dodge`, `help`, `hide`, `ready`. `dodge` (ataki przeciw unikającemu rzuca się dwa razy i zachowuje gorszy wynik) i `help` (następny atak wspieranego sojusznika rzuca się dwa razy i zachowuje lepszy wynik) są zawsze rozstrzygane. `dash` (ponowny przydział tego samego ruchu) i `disengage` (nikt nie uderza cię za odejście w tej turze) są rozstrzygane na planszy, a poza nią odnotowywane. `hide` tylko oznacza swojego użytkownika jako ukrytego, chyba że `combat.hiding` dodaje rzut (Capability API 1.287). `ready` tylko oznacza swojego użytkownika jako przygotowanego i nie zachowuje akcji na później, chyba że ustawiono `combat.readying` (Capability API 1.288); [Ready](ruleset-mechanics.md) opisuje oba.
+- `standardCosts`: opcjonalne (Capability API 1.856). Ile ze swojego pierwszego budżetu zużywa akcja standardowa, gdy to więcej niż jeden: `{ "ready": 2 }` sprawia, że Ready kosztuje dwa. Każda cena to liczba całkowita od 1 do 10, a każda nazwana akcja musi być na twojej liście `standard`. Akcja standardowa, którą wpis przyznaje na innym budżecie, nadal kosztuje jeden z tego budżetu.
+- `standardEffects`: opcjonalne. Dodaje efekty do akcji standardowej. Obecnie obsługują je tylko `dodge` i `help`. `{ "dodge": { "saves": ["dex_save"] } }` określa, które twoje rzuty obronne unikający wykonuje dwa razy z zachowaniem lepszego wyniku przez czas trwania uniku. Wskazuj tylko rzuty zadeklarowane na karcie i tylko gdy lista `standard` zawiera `dodge`. Pominięcie zachowuje dotychczasowe działanie uniku: trudniej trafić i nic więcej. `{ "help": { "beside": true } }` (Capability API 1.771) udostępnia akcję pomocy tylko obok przeciwnika, a pomoc działa tylko przeciwko przeciwnikowi, który znajdował się obok pomagającej postaci; wymaga `help` na twojej liście `standard`.
+- `conditions`: opcjonalne. Określa, co każdy z TWOICH identyfikatorów stanów robi w walce. Walka korzysta ze stanów na karcie, więc zatruta postać pozostaje zatruta po walce. Efekty tworzą zamkniętą listę: `own-attacks-advantage`, `own-attacks-disadvantage`, `attacks-against-advantage`, `attacks-against-disadvantage`, `attacks-against-adjacent-advantage`, `attacks-against-far-disadvantage`, `attacks-from-adjacent-critical`, `cannot-act`, `cannot-react`, `speed-zero`, `half-move-to-stand`, `ends-on-damage`, `own-saves-advantage`, `own-saves-disadvantage`, `own-checks-advantage`, `own-checks-disadvantage`, `resist-all`, `cannot-target-source`, `cannot-target-source-side` (1.278) i `cannot-approach-source`. `failsSaves` wskazuje rzuty obronne automatycznie nieudane w tym stanie. Sześć efektów wymagających odległości lub ruchu (`attacks-against-adjacent-advantage`, `attacks-against-far-disadvantage`, `attacks-from-adjacent-critical`, `speed-zero`, `half-move-to-stand`, `cannot-approach-source`) odczytuje walka na planszy; poza nią nie działają (zob. Pozycje). Uczestnik walki z `cannot-react` nigdy nie jest pytany, czy chce uderzyć odchodzącego przeciwnika. Stan może też zawierać następujące klucze:
   - `modifiers`: liczby zmieniane przez stan, dopóki trwa. Zobacz niżej Liczby zmieniane przez stan.
-  - `saves`: których rzutów obronnych dotyczą dwa efekty rzutów obronnych i każdy modyfikator rzutów obronnych. Pominięcie oznacza wszystkie; podanie bez żadnego z nich jest odrzucane.
-  - `skills`: których umiejętności dotyczą dwa efekty testów i każdy modyfikator testów niewskazujący własnych umiejętności. Pominięcie oznacza wszystkie; podanie bez żadnego z nich jest odrzucane. Testy przeciwstawne w walce rzucają własne testy walki, a nie umiejętności, więc coś zawężonego do umiejętności nigdy do nich nie trafia; odczytuje to test jednej z tych umiejętności poza walką (zob. [Testy poza walką](ruleset-items.md#checks-outside-a-fight)). Capability API 1.53.
-  - `whileSourceInSight`: co działa tylko wtedy, gdy osoba nakładająca stan znajduje się w polu widzenia posiadacza. `true` uzależnia cały stan; lista jego własnych efektów uzależnia tylko je, pozostawiając resztę. Tego wymaga strach zabraniający zbliżenia niezależnie od widoczności źródła. Wskazanie efektu nieobecnego w stanie jest odrzucane. Bez planszy nie ma linii widzenia do przerwania, więc wszystko działa w obu przypadkach.
+  - `saves`: których rzutów obronnych dotyczą dwa efekty rzutów obronnych i modyfikatory rzutów obronnych. Pominięcie oznacza wszystkie rzuty obronne. `saves` jest odrzucane, jeśli stan nie ma ani efektu, ani modyfikatora rzutu obronnego.
+  - `skills`: których umiejętności dotyczą dwa efekty testów i modyfikatory testów bez własnego `skills`. Pominięcie oznacza wszystkie umiejętności. `skills` jest odrzucane, jeśli stan nie ma ani efektu, ani modyfikatora testu. Testy przeciwstawne w walce używają własnych testów walki, a nie umiejętności, więc efekt ograniczony do umiejętności nigdy nie stosuje się do testu przeciwstawnego. Korzysta z niego test jednej z tych umiejętności poza walką (zob. [Testy poza walką](ruleset-items.md#checks-outside-a-fight)). Capability API 1.53.
+  - `whileSourceInSight`: co działa tylko wtedy, gdy osoba nakładająca stan znajduje się w polu widzenia posiadacza. `true` uzależnia od widoczności cały stan. Lista własnych efektów stanu uzależnia od niej tylko te efekty; pozostałe działają zawsze. Użyj listy na przykład dla strachu, który zabrania zbliżenia niezależnie od tego, czy widać jego źródło. Wskazanie efektu nieobecnego w stanie jest odrzucane. Bez planszy nie ma linii widzenia, którą można zablokować, więc wszystko działa zawsze.
   - `endsWhenSourceDown`: stan znika natychmiast po powaleniu osoby, która go nałożyła.
   - Zmysły (Capability API 1.127): `lacks` stanu wskazuje zmysły, których posiadacz nie ma, a `mechanics.needs` wpisu katalogu lub `needs` akcji stworzenia wskazuje zmysły, które cel musi mieć, aby efekt na niego zadziałał. Dla Deafened z 5e zapisz `"lacks": ["hearing"]`; dla Command zapisz w jego mechanice `"needs": ["hearing"]`. Ogłuszony cel nie pojawia się w menu celów Command. Efekt obszarowy lub wielocelowy wymagający słuchu całkowicie pomija taki cel: bez rzutu obronnego, obrażeń i stanów. Gdy Deafened się skończy, cel znów jest dozwolony. Każda lista ma od jednego do czterech unikalnych identyfikatorów zmysłów, we własnych słowach zestawu; Engine nie zna żadnych nazw zmysłów.
-  - Użycie tylko wtedy, gdy pozwala na to karta (Capability API 1.166): `mechanics.usableWhen` wpisu katalogu to `{ "value": <value reference>, "atLeast": n, "atMost": n }` (jedna granica lub obie). W walce wpis jest oferowany, w turze posiadacza lub w oknie reakcji, tylko wtedy, gdy wartość odczytana z karty, stanu bieżącego i przedmiotów posiadacza mieści się w granicach; odczytuje się ją przy każdym rysowaniu menu. Protection z 5e wymaga tarczy w ręce: `"usableWhen": { "value": { "itemStat": { "from": "worn", "pick": "count", "category": "shield" } }, "atLeast": 1 }`. "Bez ciężkiego pancerza" z Rage to to samo z `"atMost": 0` dla liczby ciężkich pancerzy. Stworzenie zapisane jako blok statystyk nie ma karty, więc nic go nie ogranicza.
+  - Użycie tylko wtedy, gdy pozwala na to karta (Capability API 1.166): `mechanics.usableWhen` wpisu katalogu to `{ "value": <value reference>, "atLeast": n, "atMost": n }` (jedna granica lub obie). W walce wpis jest oferowany, w turze posiadacza lub w oknie reakcji, tylko wtedy, gdy wartość odczytana z karty, stanu bieżącego i przedmiotów posiadacza mieści się w granicach; odczytuje się ją przy każdym rysowaniu menu. Protection z 5e wymaga tarczy w ręce: `"usableWhen": { "value": { "itemStat": { "from": "worn", "pick": "count", "category": "shield" } }, "atLeast": 1 }`. "Bez ciężkiego pancerza" z Rage to to samo z `"atMost": 0` dla liczby ciężkich pancerzy. Stworzenie zapisane jako blok statystyk nie ma karty, więc to ograniczenie go nie dotyczy.
   - Stany nakładane tylko wtedy, gdy pozwala na to karta nakładającego (Capability API 1.167): wpis `applies` w mechanice wpisu katalogu lub w użyciu przedmiotu może zawierać `"when"` o tej samej postaci co `usableWhen`. Odczytuje się je z karty, stanu bieżącego i przedmiotów tego, kto nakłada stan, w chwili nakładania, a wpis poza granicami jest pomijany; pozostałe nadal działają. Rage z 5e nakłada `raging` i jeden z trzech stanów obrażeń w granicy czterech wpisów: `{ "condition": "raging_damage_2", "duration": { "rounds": 10 }, "when": { "value": { "derived": "barbarian_level" }, "atMost": 8 } }`, a potem `raging_damage_3` z `"atLeast": 9, "atMost": 15` i `raging_damage_4` z `"atLeast": 16`. Nakładający bez karty nakłada każdy wpis. Blok statystyk stworzenia i `onEnd` stanu nie mają karty nakładającego do odczytania, więc `when` jest tam odrzucane. Wymaga schemaVersion 2 i capabilityApi 1.167 lub nowszego.
-  - Typy stworzeń i testy celu (Capability API 1.168): `combat.creatureTypes` wymienia, czym może być uczestnik walki, `{ "types": [{ "id": "dragon", "label": "Dragon" }, ...], "tags": [{ "id":
-"devil", "label": "devil" }], "field": "race", "default": "humanoid" }`.
+  - Typy stworzeń i testy celu (Capability API 1.168): `combat.creatureTypes` wymienia, czym może być uczestnik walki, `{ "types": [{ "id": "dragon", "label": "Dragon" }, ...], "tags": [{ "id": "devil", "label": "devil" }], "field": "race", "default": "humanoid" }`.
     Stworzenie wskazuje własne `type` i `tags`; typ postaci to wartość pola tekstowego lub wyboru `field`, jeśli jest jednym z typów, a w przeciwnym razie `default` (postacie z 5e to humanoidy). Test celu to `{ "types": [...], "tags": [...] }` i jest spełniony przy dowolnym dopasowaniu; uczestnik walki bez typu i bez tagów nigdy nie pasuje. Umieszcza się go w trzech miejscach: `targetIs` klauzuli obrażeń zadaje tę klauzulę tylko pasującemu celowi (dragon slayer: `"plus": [{ "dice": "3d6", "type": "slashing", "targetIs": { "types": ["dragon"] } }]`, woda święcona: `{ "dice": "2d6", "type": "radiant", "targetIs": { "types": ["fiend", "undead"] } }`); `targetIs` wpisu `applies` nakłada ten stan tylko na pasujący cel; a `mechanics.targetTypes: { "is": test, "not": test }` określa, kogo w ogóle można wybrać lub objąć (Animal Friendship: `{ "is": { "types": ["beast"] } }`; Sleep: `{ "not": { "types": ["undead"] } }`). Obszar omija każdego, kogo wyklucza `targetTypes`. Prognoza liczy klauzulę `targetIs` tylko przeciw celowi, którego by dotyczyła; zwykła średnia na karcie ją pomija. Panel bitwy i Mistrz Gry widzą typ i tagi każdego uczestnika walki. Wymaga schemaVersion 2 i capabilityApi 1.168 lub nowszego.
   - Zakończenia stanów (Capability API 1.125): Charm Person używa `"endsWhen": ["harmed-by-source-side"]`. Obrażenia większe od zera od tego, kto nałożył stan, lub od kogokolwiek z jego strony albo wymierzenie przez nich w posiadacza ataku, rzutu obronnego lub szkodliwego stanu kończy stan po pełnym rozstrzygnięciu szkodliwej akcji, nawet jeśli atak chybi lub rzut obronny się powiedzie. `"saveWhenDamaged": true` powtarza rzut obronny z tury przy obrażeniach: każde obrażenia większe od zera powtarzają `saveEnds` nakładającej akcji z zapisaną trudnością; sukces kończy stan. Bez zapisanego rzutu obronnego lub trudności nic nie jest rzucane. Hypnotic Pattern używa `"endsWhen": ["damaged"]` i `"shakeOff": { "budget": "action" }`: dowolne obrażenia większe od zera natychmiast go kończą, a inny uczestnik walki po stronie posiadacza może w swojej turze wydać ten budżet, aby go zakończyć. `shakeOff.reach` jest w jednostce odległości zestawu i domyślnie wynosi jedno pole; bez planszy żadna odległość nie jest mierzona. Ekonomia musi deklarować ten budżet. `endsWhen` ma jeden lub dwa unikalne wpisy. Te klucze nie zmieniają zakończeń przy upadku źródła i przy końcu koncentracji. Dla rzutu obronnego wykonywanego tylko przy obrażeniach większych od zera, nigdy na początku ani na końcu tury, użyj `saveEnds.at: "damaged"` (Capability API 1.129): applies z Dominate Person to `{"condition":"dominated","duration":"until-save","saveEnds":{"save":"wis_save","at":"damaged"}}`, które rzuca raz na cios z zapisaną trudnością nakładającej akcji, bez potrzeby `saveWhenDamaged`.
-  - `value` (Capability API 1.860): liczba przechowywana przez stan, na przykład frightened 2. Ma postać
-    `{ "max": 4, "decreases": { "at": "turn-end", "by": 1 } }`, a `decreases` jest opcjonalne. Zobacz
-    [Stany z wartością](#conditions-with-a-value).
+  - `value` (Capability API 1.860): liczba, którą stan przechowuje, na przykład frightened 2. Ma postać `{ "max": 4, "decreases": { "at": "turn-end", "by": 1 } }`, a `decreases` jest opcjonalne. Zob. [Stany z wartością](#conditions-with-a-value).
   - Ekonomia akcji (Capability API 1.76), tak jak zmieniają ją Haste i Slow:
     - `budgets`: `[{ "budget": "haste", "flat": 1 }]` daje posiadaczowi w każdej turze o tyle więcej (lub mniej) jednostek budżetu tury, nigdy poniżej zera. Zmienić w ten sposób można tylko budżet uzupełniany `per` turę. Budżet można zadeklarować z `"count": 0` dla takiego, który uzupełnia tylko stan, a ekran pokazuje go tylko wtedy, gdy ktoś go ma. Wymyślony przeciwnik nigdy go nie wydaje.
-    - `grants`: `{ "budget": "haste", "standard": ["dash", "disengage", "hide"], "attacks": true,
-"items": true }`
-    określa, na co można wydać ten budżet: wskazane akcje standardowe (z własnej listy `standard` zestawu, nigdy na pierwszym budżecie, gdzie każda akcja standardowa już jest), jeden atak bronią z pojedynczym uderzeniem (niezależnie od tego, ile uderzeń dałaby akcja; dla stworzenia atak z jego bloku statystyk w jeden cel, nigdy wielokrotny atak) oraz użycie przedmiotu: `true` dla dowolnego przedmiotu albo `{ "tags": ["mundane"] }` tylko dla przedmiotu z jednym z tych tagów (Use an Object z 5e dotyczy przedmiotu zwykłego, nigdy aktywacji przedmiotu magicznego). Są oferowane, gdy budżet, który zwykle by zużywały, się wyczerpie, i tylko we własnej turze posiadacza: przyznanie nigdy nie płaci za reakcję.
+    - `grants`: `{ "budget": "haste", "standard": ["dash", "disengage", "hide"], "attacks": true, "items": true }`
+    określa, na co można wydać ten budżet: wskazane akcje standardowe (z własnej listy `standard` zestawu, nigdy na pierwszym budżecie, gdzie każda akcja standardowa już jest), jeden atak bronią z pojedynczym uderzeniem (niezależnie od tego, ile uderzeń dałaby akcja; dla stworzenia atak z jego bloku statystyk w jeden cel, nigdy wielokrotny atak) oraz użycie przedmiotu: `true` dla dowolnego przedmiotu albo `{ "tags": ["mundane"] }` tylko dla przedmiotu z jednym z tych tagów (Use an Object z 5e dotyczy przedmiotu zwykłego, nigdy aktywacji przedmiotu magicznego). Te opcje są oferowane, gdy budżet, który zwykle zużywają, się wyczerpie, i tylko we własnej turze posiadacza. Przyznany budżet nigdy nie opłaca reakcji.
     - `exclusive`: `["action", "bonus"]`, dwa budżety, z których tura zużywa tylko jeden: wydanie któregokolwiek opróżnia drugi.
     - `attacksPerTurn`: ile ataków (akcji z rzutem na trafienie, każdej atakującej części sekwencji i testu przeciwstawnego zastępującego uderzenie, np. pochwycenia) posiadacz wykonuje we własnej turze, niezależnie od tego, co dałaby akcja. Reakcja w turze kogoś innego nie jest ani ograniczana, ani liczona.
     - `onEnd`: `{ "applies": [{ "condition": "lethargic", "duration": { "rounds": 1 } }] }`, to, co stan zostawia po sobie, gdy kończy się na dobre (upływa jego czas, kończy go rzut obronny lub obrażenia, przerwana zostaje koncentracja), nigdy gdy zostaje nałożony ponownie. Trwa pewną liczbę `rounds` (nigdy `"until-save"` ani `"instant"`). Pozostawiony w środku tury posiadacza zaczyna odliczać rundy od następnej tury, więc jedna runda to cała następna tura.
-  - Gdy walka się kończy, niezależnie od tego jak, każdy stan, który nałożyła z czasem trwania, `endsAfter` lub koncentracją, znika z karty, niczego nie zostawiając, a koncentracja się kończy. Stan bez czasu trwania (powalenie po upadku) pozostaje.
+  - Gdy walka się kończy, niezależnie od tego jak, każdy stan nałożony przez walkę z czasem trwania w rundach, `endsAfter` lub koncentracją znika z karty bez uruchamiania `onEnd`, a koncentracja się kończy. Stan bez czasu trwania (powalenie po upadku) pozostaje.
 
-  `own-saves-advantage` i jego przeciwieństwo rzucają obronę dwa razy z zachowaniem jednego wyniku, dokładnie jak atak, i wzajemnie się znoszą. `own-checks-advantage` i jego przeciwieństwo robią to samo ze stroną posiadacza w teście przeciwstawnym, bo tam walka wykonuje testy atrybutów, oraz z jego testami poza walką. `resist-all` zmniejsza o połowę każdy rodzaj obrażeń, oprócz działania własnej ochrony celu, i tak samo znosi się z podatnością. `cannot-target-source` zabrania posiadaczowi kierowania czegokolwiek na osobę, która nałożyła stan (`cannot-target-source-side`, 1.278: ani na nikogo z jej strony, chyba że jest to strona posiadacza), a `cannot-approach-source` zabrania zbliżenia się do niej bardziej niż z obecnego pola, także na trasie: obejście do równie odległego pola jest nadal oferowane, ale trasa przechodząca bliżej i wychodząca po drugiej stronie już nie.
+<a id="damage-and-numbers-a-condition-changes"></a>
 
-  ```json
-  { "condition": "restrained", "effects": ["own-saves-disadvantage"], "saves": ["dex_save"] }
-  ```
+### Obrażenia i liczby zmieniane przez stan
 
-  **Obrażenia zmieniane przez stan (Capability API 1.133).** `damage` zmienia to, co zadaje posiadacz; `damage-taken` zmienia to, co otrzymuje. Oba przyjmują `flat`, `dice` (i `minus`) albo `times: 0.5 | 2`. Dodatki działają raz na trafienie atakiem, nawet gdy trafienie ma kilka klauzul obrażeń; trafienia krytyczne podwajają dodane kości tak, jak zestaw podwaja inne kości. Rzuty obronne i automatyczne trafienia ich nie dostają. `times` zmienia całe trafienie po dodatkach i przed odpornością, zaokrąglając sumę w dół raz dla wszystkich jego klauzul. Dodane wielkości są redukowane przez odporność według własnego `damageType`, a po jego pominięciu według typu trafienia. Dodatki tego samego typu łączą się z tą wielkością przed odpornością.
+`own-saves-advantage` i jego przeciwieństwo rzucają obronę dwa razy z zachowaniem jednego wyniku, dokładnie jak atak, i wzajemnie się znoszą. `own-checks-advantage` i jego przeciwieństwo robią to samo ze stroną posiadacza w teście przeciwstawnym, bo tam walka wykonuje testy atrybutów, oraz z jego testami poza walką. `resist-all` zmniejsza o połowę każdy rodzaj obrażeń, oprócz działania własnych odporności celu, i tak samo znosi się z podatnością. `cannot-target-source` zabrania posiadaczowi kierowania czegokolwiek na osobę, która nałożyła stan (`cannot-target-source-side`, 1.278: ani na nikogo z jej strony, chyba że jest to strona posiadacza), a `cannot-approach-source` zabrania zbliżenia się do niej bardziej niż z obecnego pola, także na trasie: obejście do równie odległego pola jest nadal oferowane, ale trasa przechodząca bliżej i wychodząca po drugiej stronie już nie.
 
-  `attacks` to `weapon`, `spell` lub `any` (domyślnie). Wiersze listy ataków i ataki założonych przedmiotów to broń, podobnie jak jednocelowe rzuty ataku z bloku statystyk; zdolności z katalogu (łącznie z rzucaniem zaklęć przez stworzenia) i użycia przedmiotów to ataki zaklęciami lub inne. `blow: "melee" | "ranged"` działa zgodnie z 1.118, więc broń do rzucania użyta w zasięgu wręcz to atak wręcz. `ability` wskazuje atrybut wybrany do rzutu ataku: atrybut wiersza albo pierwszy najlepszy atrybut oferowany przez przedmiot (łącznie z finezją). Zwykłe akcje z bloku statystyk go nie mają i nigdy nie pasują do ograniczenia atrybutu. Te klucze i `damageType` są odrzucane przy innych celach modyfikatorów. `fromSource: true` dotyczy tylko `damage-taken`: trafienie musi pochodzić od tego, kto nałożył śledzony stan. Nieśledzony stan, poziom lub przedmiot nie ma nakładającego źródła i nie może do niego pasować.
+```json
+{ "condition": "restrained", "effects": ["own-saves-disadvantage"], "saves": ["dex_save"] }
+```
 
-  W 5e zadeklaruj te identyfikatory stanów na karcie, a potem umieść te wpisy w `combat.conditions`:
+**Obrażenia zmieniane przez stan (Capability API 1.133).** `damage` zmienia to, co zadaje posiadacz; `damage-taken` zmienia to, co otrzymuje. Oba przyjmują `flat`, `dice` (i `minus`) albo `times: 0.5 | 2`. Dodatki działają raz na trafienie atakiem, nawet gdy trafienie ma kilka klauzul obrażeń; trafienia krytyczne podwajają dodane kości tak, jak zestaw podwaja inne kości. Rzuty obronne i automatyczne trafienia ich nie dostają, chyba że zmiana ustawia `alsoUnrolled` (Capability API 1.471 lub nowsze). `times` mnoży obrażenia całego trafienia po dodatkach i przed odpornością, zaokrąglając sumę w dół raz dla wszystkich jego klauzul. Dodane wielkości są redukowane przez odporność według własnego `damageType`, a po pominięciu `damageType` według typu trafienia. Dodatki tego samego typu łączą się z tą wielkością przed odpornością.
 
-  ```json
-  [
-    {
-      "condition": "divine_favor",
-      "modifiers": [{ "to": "damage", "attacks": "weapon", "dice": "1d4", "damageType": "radiant" }]
-    },
-    {
-      "condition": "rage",
-      "modifiers": [{ "to": "damage", "attacks": "weapon", "blow": "melee", "ability": "str", "flat": 2 }]
-    },
-    {
-      "condition": "enfeebled",
-      "modifiers": [{ "to": "damage", "attacks": "weapon", "ability": "str", "times": 0.5 }]
-    },
-    {
-      "condition": "hunters_mark",
-      "modifiers": [{ "to": "damage-taken", "attacks": "weapon", "fromSource": true, "dice": "1d6" }]
-    }
-  ]
-  ```
+`attacks` to `weapon`, `spell` lub `any` (domyślnie). Wiersze listy ataków i ataki założonych przedmiotów to broń, podobnie jak jednocelowe rzuty ataku z bloku statystyk; zdolności z katalogu (łącznie z rzucaniem zaklęć przez stworzenia) i użycia przedmiotów to ataki zaklęciami lub inne. `blow: "melee" | "ranged"` działa zgodnie z 1.118, więc broń do rzucania użyta w zasięgu wręcz to atak wręcz. `ability` wskazuje atrybut wybrany do rzutu ataku: atrybut wiersza albo pierwszy najlepszy atrybut oferowany przez przedmiot (łącznie z finezją). Akcja z bloku statystyk go nie ma, chyba że wskazuje własne `ability`, więc zwykła akcja nigdy nie pasuje do ograniczenia atrybutu. Te klucze i `damageType` są odrzucane przy innych celach modyfikatorów. `fromSource: true` dotyczy tylko `damage-taken`: trafienie musi pochodzić od tego, kto nałożył śledzony stan. Nieśledzony stan, poziom lub przedmiot nie ma nakładającego źródła i nie może do niego pasować.
 
-  Divine Favor i Rage nakłada się na rzucającego; Ray of Enfeeblement i Hunter's Mark na cel. Hex używa wpisu `damage-taken` znaku z `attacks: "any"` i `damageType: "necrotic"`. Poziomy oraz efekty przedmiotów `worn`, `carried` i `otherwise` wymagań korzystają z tych samych modyfikatorów. Menu ataku liczy tylko własne dodatki i mnożniki posiadacza; znak na celu nigdy nie jest tam obiecywany. Podsumowania karty i promptu opisują własne modyfikatory obrażeń posiadacza, a widok bitwy opisuje też przychodzące. Pakiety używające któregokolwiek z tych celów wymagają schemaVersion 2 i capabilityApi 1.133 lub nowszego, także wtedy, gdy przedmiot znajduje się w osobnym pliku katalogu.
+W 5e zadeklaruj te identyfikatory stanów na karcie, a potem umieść te wpisy w `combat.conditions`:
 
-  **Liczby zmieniane przez stan.** Każdy wpis w `modifiers` wskazuje, co zmienia (`to`) i o ile:
-  - `defense`: liczba, którą musi osiągnąć atak przeciw posiadaczowi. Tylko stała liczba.
-  - `attacks`, `saves`, `checks`: własne rzuty ataku, rzuty obronne i testy przeciwstawne posiadacza. Stała liczba albo `dice` rzucane przy każdym rzucie (`"1d4"`); `minus: true` odejmuje kości zamiast je dodawać.
-  - `speed`: zasięg ruchu posiadacza we własnej jednostce odległości (`flat`) albo `times` 0.5 lub 2 dla połowy lub podwojenia, stosowane po wszystkich zmianach stałych. Odczytywane tylko na planszy, tak jak `speed-zero`.
-  - `health-max`: samo `times` 0.5 zmniejsza o połowę maksimum zdrowia posiadacza, z zaokrągleniem w dół i nigdy poniżej 1 (Capability API 1.115). Tor zdrowia z polami nie ma maksimum, które można by zmniejszyć. Zdrowie powyżej zmniejszonego maksimum przepada na początku walki, a leczenie nigdy go nie przekracza.
+```json
+[
+  {
+    "condition": "divine_favor",
+    "modifiers": [{ "to": "damage", "attacks": "weapon", "dice": "1d4", "damageType": "radiant" }]
+  },
+  {
+    "condition": "rage",
+    "modifiers": [{ "to": "damage", "attacks": "weapon", "blow": "melee", "ability": "str", "flat": 2 }]
+  },
+  {
+    "condition": "enfeebled",
+    "modifiers": [{ "to": "damage", "attacks": "weapon", "ability": "str", "times": 0.5 }]
+  },
+  {
+    "condition": "hunters_mark",
+    "modifiers": [{ "to": "damage-taken", "attacks": "weapon", "fromSource": true, "dice": "1d6" }]
+  }
+]
+```
 
-  Stały modyfikator może też zawierać `kind`, a stan z `value` może zapisać `perValue` zamiast `flat` (także we wpisie `budgets`). Oba wymagają Capability API 1.860: zobacz [Stany z wartością](#conditions-with-a-value).
+Divine Favor i Rage nakłada się na rzucającego; Ray of Enfeeblement i Hunter's Mark na cel. Hex używa wpisu `damage-taken` znaku z `attacks: "any"` i `damageType: "necrotic"`. Poziomy oraz efekty przedmiotów `worn`, `carried` i `otherwise` wymagań korzystają z tych samych modyfikatorów. Menu ataku liczy tylko własne dodatki i mnożniki posiadacza. Nie uwzględnia obrażeń zależnych od znaku na celu. Podsumowania karty i promptu opisują własne modyfikatory obrażeń posiadacza, a widok bitwy opisuje też przychodzące. Pakiety używające któregokolwiek z tych celów wymagają schemaVersion 2 i capabilityApi 1.133 lub nowszego, także wtedy, gdy przedmiot znajduje się w osobnym pliku katalogu.
 
-  Modyfikator `checks` może wskazywać własne `skills`, a modyfikator `saves` własne `saves`, które zawężają go zamiast zawężenia stanu. Każdy może rzucać dwa razy przez `mode: "advantage"` lub `"disadvantage"`, liczone razem z efektami o tej samej nazwie i znoszące się tak jak one, z liczbą obok albo bez niej; jeden stan może więc jednocześnie utrudniać Sneak i ułatwiać Climb. Te trzy klucze wymagają Capability API 1.53.
+**Liczby zmieniane przez stan.** Każdy wpis w `modifiers` wskazuje, co zmienia (`to`) i o ile:
+- `defense`: liczba, którą musi osiągnąć atak przeciw posiadaczowi. Tylko stała liczba.
+- `attacks`, `saves`, `checks`: własne rzuty ataku, rzuty obronne i testy przeciwstawne posiadacza. Stała liczba albo `dice` rzucane przy każdym rzucie (`"1d4"`); `minus: true` odejmuje kości zamiast je dodawać.
+- `speed`: zasięg ruchu posiadacza we własnej jednostce odległości (`flat`) albo `times` 0.5 lub 2 dla połowy lub podwojenia, stosowane po wszystkich zmianach stałych. Odczytywane tylko na planszy, tak jak `speed-zero`.
+- `health-max`: samo `times` 0.5 zmniejsza o połowę maksimum zdrowia posiadacza, z zaokrągleniem w dół i nigdy poniżej 1 (Capability API 1.115). Tor zdrowia z polami nie ma maksimum, które można by zmniejszyć. Zdrowie powyżej zmniejszonego maksimum przepada na początku walki, a leczenie nigdy go nie przekracza.
 
-  ```json
-  { "condition": "muddy", "modifiers": [{ "to": "checks", "skills": ["sneak"], "mode": "disadvantage" }] }
-  ```
+Płaski modyfikator może też mieć `kind`, a stan z `value` może zapisać `perValue` zamiast `flat` (także we wpisie `budgets`). Oba klucze to Capability API 1.860: zob. [Stany z wartością](#conditions-with-a-value).
 
-  Stała liczba ma własny znak, a 0 jest odrzucane. Każdy modyfikator jest pokazywany w dzienniku obok zmienionego rzutu, z nazwą stanu ("12 + 5 + 3 (Blessed) = 20"), a szansa trafienia i szansa wygranej w menu go uwzględniają. Stany kumulują się ze sobą; ten sam stan nałożony dwa razy to nadal jeden stan.
+Modyfikator `checks` może wskazywać własne `skills`, a modyfikator `saves` własne `saves`, które zawężają go zamiast zawężenia stanu. Każdy może rzucać dwa razy przez `mode: "advantage"` lub `"disadvantage"`, liczone razem z efektami o tej samej nazwie i znoszące się tak jak one, z liczbą obok albo bez niej; jeden stan może więc jednocześnie utrudniać Sneak i ułatwiać Climb. Te trzy klucze wymagają Capability API 1.53.
 
-  ```json
-  "conditions": [
-    { "condition": "blessed", "modifiers": [{ "to": "attacks", "dice": "1d4" }, { "to": "saves", "dice": "1d4" }] },
-    { "condition": "shielded", "modifiers": [{ "to": "defense", "flat": 5 }] },
-    { "condition": "slowed", "modifiers": [{ "to": "speed", "times": 0.5 }, { "to": "defense", "flat": -2 }] }
-  ]
-  ```
+```json
+{ "condition": "muddy", "modifiers": [{ "to": "checks", "skills": ["sneak"], "mode": "disadvantage" }] }
+```
+
+Stała liczba zawiera swój znak (dodatni lub ujemny), a 0 jest odrzucane. Każdy modyfikator jest pokazywany w dzienniku obok zmienionego rzutu, z nazwą stanu ("12 + 5 + 3 (Blessed) = 20"), a szansa trafienia i szansa wygranej w menu go uwzględniają. Stany kumulują się ze sobą; ten sam stan nałożony dwa razy to nadal jeden stan.
+
+```json
+"conditions": [
+  { "condition": "blessed", "modifiers": [{ "to": "attacks", "dice": "1d4" }, { "to": "saves", "dice": "1d4" }] },
+  { "condition": "shielded", "modifiers": [{ "to": "defense", "flat": 5 }] },
+  { "condition": "slowed", "modifiers": [{ "to": "speed", "times": 0.5 }, { "to": "defense", "flat": -2 }] }
+]
+```
+
+<a id="levels-that-count-as-conditions"></a>
+
+### Poziomy liczone jako stany
 
 - `levels`: opcjonalne. Poziomy bieżącego toru liczone jako stany, gdy tor jest dostatecznie wysoko; tak wyraża się stan pogarszający się stopniowo, np. wyczerpanie. Każdy wpis wskazuje zwykły `track` (nie tor ran), poziom `at`, od którego działa, i jego działanie, z tymi samymi `effects`, `modifiers`, `failsSaves`, `saves` i `skills` co stan. Liczy się każdy osiągnięty przez tor poziom, więc sumują się w miarę wzrostu toru. Poziom nie ma źródła i kończy się tylko wtedy, gdy spada odczytywana przez niego wartość, więc `half-move-to-stand`, `ends-on-damage`, `cannot-target-source`, `cannot-target-source-side` i `cannot-approach-source` są w nim odrzucane. Tory ma tylko walczący z kartą. Dziennik nazywa poziom torem i numerem ("- 1 (Heat 3)").
 
@@ -280,18 +333,22 @@ To cały blok Ember Roads, według którego walczy gra używająca Ember Roads. 
   ]
   ```
 
-  `"defeats": true` od razu na początku walki, zanim ktokolwiek się ruszy, eliminuje posiadacza z walki na dobre (Capability API 1.115). To i utrata zdrowia przy zmniejszonym maksimum są rozstrzygane raz, na początku walki; każdy inny poziom jest odczytywany zawsze wtedy, gdy odczytywana jest zmieniana przez niego liczba.
+  `"defeats": true` od razu na początku walki, zanim ktokolwiek się ruszy, eliminuje posiadacza z walki na dobre (Capability API 1.115). Engine stosuje `defeats` i utratę zdrowia przy zmniejszeniu maksimum o połowę tylko raz, na początku walki; każdy inny poziom jest odczytywany zawsze wtedy, gdy odczytywana jest zmieniana przez niego liczba.
 
   Przeciwnicy także mają tory (Capability API 1.115). Przeciwnik bez karty zaczyna z przekazanymi mu `tracks`, według identyfikatorów twoich torów: stworzenie proponowane przez Mistrza Gry może je wskazywać (`"tracks": { "exhaustion": 2 }`), podobnie jak przeciwnik z bestiariusza wprowadzony do walki. `conditionImmunities` stworzenia może wskazywać tor odczytywany przez poziom, a wtedy żaden z poziomów tego toru go nie dotyczy, z kartą czy bez: nieumarli i konstrukty z 5e, niewrażliwi na wyczerpanie.
 
   Modyfikatory, poziomy i efekty testów wymagają Capability API 1.45.
 
+<a id="contests-dying-damage-and-threat"></a>
+
+### Testy przeciwstawne, umieranie, obrażenia i zagrożenie
+
 - `checks` i `contests`: opcjonalne. Co odczytuje test przeciwstawny i jakie testy przeciwstawne może rozpocząć każdy uczestnik walki: chwytanie, pchnięcie, uwolnienie się. Zobacz niżej Testy przeciwstawne. Capability API 1.43.
-- `concentration`: opcjonalne. Bieżące pole `text` zapisujące podtrzymywany efekt, `save` wymuszany obrażeniami, dolna granica trudności `floor` i `fromDamage`, czyli część otrzymanych obrażeń wyznaczająca trudność, gdy jest wyższa. Uruchomienie drugiej zdolności wymagającej koncentracji kończy pierwszą; nieudany rzut obronny kończy ją wraz z podtrzymywanymi stanami.
-- `dying`: opcjonalne, z `kind: "saves"` lub `kind: "value"`. Przy `"saves"` dwa tory liczące rzuty (wymaganą liczbę określa maksimum każdego toru), `dice`, `succeedAt`, działanie skrajnych wyników (`naturals.max`: `revive-1` lub `success`; `naturals.min`: `one-failure` lub `two-failures`), koszt obrażeń po powaleniu (`damageWhileDown`, `criticalWhileDown`) oraz `condition` powalonej postaci. Bez tego bloku postać z zerem jest powalona, a leczenie przywraca ją do walki.
-  Przy `kind: "value"` reguła używa jednego rosnącego i malejącego licznika; zobacz niżej Umieranie jako jeden licznik. Capability API 1.875.
+- `concentration`: opcjonalne. Bieżące pole `text` zapisujące podtrzymywany efekt, `save` wymuszany obrażeniami, minimalna trudność (`floor`) i `fromDamage`, czyli część otrzymanych obrażeń wyznaczająca trudność, gdy jest wyższa niż `floor`. Uruchomienie drugiej zdolności wymagającej koncentracji kończy pierwszą. Nieudany rzut obronny kończy koncentrację i usuwa podtrzymywane przez nią stany.
+- `dying`: opcjonalne, o `kind: "saves"` albo `kind: "value"`. Przy `"saves"` są to dwa tory liczące rzuty (wymaganą liczbę określa maksimum każdego toru), `dice`, `succeedAt`, działanie skrajnych wyników (`naturals.max`: `revive-1` lub `success`; `naturals.min`: `one-failure` lub `two-failures`), koszt obrażeń po powaleniu (`damageWhileDown`, `criticalWhileDown`) oraz `condition` powalonej postaci. Bez tego bloku postać z zerem jest powalona, a leczenie przywraca ją do walki.
+  Przy `kind: "value"` reguła jest zamiast tego jednym licznikiem, który rośnie i maleje; zobacz niżej Umieranie jako jeden licznik. Capability API 1.875.
 - `damageTypes`: opcjonalne. Typy twojego systemu, dopasowywane bez uwzględniania wielkości liter.
-- `damageKinds`: wymagane, gdy `health` wskazuje tor ran, a odrzucane, gdy wskazuje pulę, ponieważ tylko znacznik przechowuje rodzaj, a pula punktów nie ma na niego miejsca (zob. [Tory ran](ruleset-sheets.md#wound-tracks-health-that-is-a-track-not-a-number)). Określa, który z `kinds` toru zaznacza cios i ile pól wypełnia. `default` jest rodzajem dla wszystkiego bez mapowania, w tym ciosu bez typu, a `byType` mapuje twoje `damageTypes` na rodzaje; klucze, jak same typy, są dopasowywane bez wielkości liter, więc `"Fire"` i `"fire"` są jednym kluczem i podanie obu jest odrzucane. `marks` nie ma wartości domyślnej, ponieważ dwie odpowiedzi są przeciwne: `"per-point"`, gdy rzut obrażeń liczy poziomy zdrowia, więc cios za trzy zaznacza trzy pola i warto złagodzić go o jeden; oraz `"per-blow"`, gdy cios albo trafia, albo nie, więc zaznacza jedno pole niezależnie od siły. Cios z kilkoma składnikami obrażeń nadal zaznacza jedno pole, używając najcięższego rodzaju, który trafił. Wskaż, jak działa twój system. `{ "default": "bashing", "byType": { "fire": "aggravated" }, "marks": "per-point" }`.
+- `damageKinds`: wymagane, gdy `health` wskazuje tor ran, a odrzucane, gdy wskazuje pulę, ponieważ tylko znaczniki na torze ran zapisują rodzaj obrażeń, a pula punktów nie może tego robić (zob. [Tory ran](ruleset-sheets.md#wound-tracks-health-that-is-a-track-not-a-number)). Określa, który z `kinds` toru zaznacza cios i ile pól wypełnia. `default` jest rodzajem dla wszystkiego bez mapowania, w tym ciosu bez typu, a `byType` mapuje twoje `damageTypes` na rodzaje; klucze, jak same typy, są dopasowywane bez wielkości liter, więc `"Fire"` i `"fire"` są jednym kluczem i podanie obu jest odrzucane. `marks` nie ma wartości domyślnej, ponieważ obie opcje działają przeciwnie. Użyj `"per-point"`, jeśli rzut obrażeń liczy poziomy zdrowia: trafienie za 3 zaznacza trzy pola, więc warto zmniejszać obrażenia. Użyj `"per-blow"`, jeśli cios albo trafia, albo chybia: trafienie zaznacza jedno pole niezależnie od liczby obrażeń. W tym trybie cios z kilkoma składnikami obrażeń nadal zaznacza jedno pole, używając najcięższego rodzaju, który trafił. Zawsze zadeklaruj, której opcji używa twój system. `{ "default": "bashing", "byType": { "fire": "aggravated" }, "marks": "per-point" }`.
 - `pool`: wymagane przy `dice-pool`, odrzucane przy `attack-vs-defense`. Zobacz Walka rzucana pulami.
 - `spendLimits`: opcjonalne. Ile z bieżącej puli jeden walczący może wydać na `turn` lub na `round` w walce dowolnego rodzaju: `[{ "pool": "blood", "max": { "derived": "blood_per_turn" }, "per": "turn" }]`. `max` jest odczytywane raz, na początku walki. Koszt przekraczający pozostałą część limitu jest niemożliwy do opłacenia, więc znika z menu, niezależnie od zawartości puli. Limit na turę odnawia się na początku własnej tury posiadacza, a limit na rundę na początku rundy. Przeciwnik zapisany zwykłymi liczbami za nic nie płaci z karty, więc limit nigdy go nie wiąże; przeciwnik zapisany jako karta płaci z własnych pul i podlega limitowi jak każdy inny. Capability API 1.47.
 - `threat`: opcjonalne, wymagane przez bestiariusz. `tiers` to skala wyboru przeciwnika: identyfikator, etykieta, przedział `health`, `defense`, `toHit`, przedział `damagePerRound` i `saveDifficulty`. Każde dostarczane stworzenie wskazuje jeden z tych poziomów, a nienapisany wcześniej przeciwnik zostaje dopasowany do poziomu żądanego przez Mistrza Gry, więc nikt nie wypada poza skalę. Przedział `damagePerRound` oznacza działanie stworzenia na JEDEN cel w rundzie, łącznie z całą sekwencją. Poziom może zawierać `worth`, czyli wartość stworzenia tego poziomu w budżecie spotkania (punkty doświadczenia według stopnia wyzwania w 5e), a `threat` może zawierać `budget`, czyli dopuszczalną wartość walki dla drużyny, która do niej przystępuje (Capability API 1.803):
@@ -301,144 +358,108 @@ To cały blok Ember Roads, według którego walczy gra używająca Ember Roads. 
   - `crowd`: opcjonalne, `[{ "from": 2, "times": 1.5 }]`, mnożnik wartości przeciwników stosowany, gdy ich liczba osiągnie wskazaną wartość; `smallParty` i `largeParty` powodują odczyt wiersza wyżej dla drużyny mniejszej niż pierwszy próg i wiersza niżej dla drużyny większej niż drugi próg (mnożniki z 5e 2014). Pomiń dla budżetu z SRD 5.2, który sumuje wartości bez zmian.
   - `forGame`: opcjonalne, krok, na którym rozgrywana jest walka na każdym poziomie trudności gry (`casual`, `normal`, `hard`, `brutal`). Jeśli go nie podasz, poziomy trudności korzystają z kolejnych kroków, a każdy poziom wykraczający poza ostatni krok korzysta z ostatniego.
 
-  Mistrz gry otrzymuje wartość każdego poziomu i budżet drużyny przed napisaniem walki. Wymyślona przez niego walka o wyższej wartości zostaje osłabiona: wymyślony przeciwnik o największej wartości spada o poziom, i tak wielokrotnie, aż walka zmieści się w budżecie; walka z bossem może sięgać następnego kroku trudności. Stworzenie z bestiariusza i stworzenie powracające z wcześniejszej walki są liczone bez zmian, a walka w historii pozostaje w gestii jej autora. Informacja o tym, co osłabiono, pojawia się w korektach walki.
+  Mistrz gry otrzymuje wartość każdego poziomu i budżet drużyny przed napisaniem walki. Wymyślona przez niego walka o wyższej wartości zostaje osłabiona: wymyślony przeciwnik o największej wartości spada o poziom, i tak wielokrotnie, aż walka zmieści się w budżecie; walka z bossem może sięgać następnego kroku trudności. Stworzenie z bestiariusza i stworzenie powracające z wcześniejszej walki są liczone bez zmian, a Engine nie zmienia walki napisanej przez autora historii. Informacja o tym, co osłabiono, pojawia się w korektach walki.
 
-### Rzuty obronne przeciw stanom, obrażeniom lub magii
+<a id="keys-explained-elsewhere"></a>
 
-Modyfikator z `to: "saves"` może zawierać `against`. Wymaga co najmniej jednego z: `conditions` (identyfikatory stanów karty), `damage` (typy obrażeń) lub `magic: true`. Wystarczy jedno dopasowanie; `saves` nadal zawęża, który rzut obronny, jako warunek łączny. Aby zawęzić w ten sposób ułatwienie, użyj `mode: "advantage"` modyfikatora, a nie `effects`. Te modyfikatory działają w stanach, osiągniętych poziomach torów lub wartości pochodnych oraz w efektach przedmiotów. Dla cech rasy wywiedź wartość z wyboru rasy na karcie i dołącz modyfikator do poziomu osiąganego, gdy ta wartość wynosi 1. Przykładowe modyfikatory:
+### Klucze opisane w innych sekcjach
 
-```json
-[
-  {
-    "$comment": "Dwarven Resilience",
-    "to": "saves",
-    "mode": "advantage",
-    "against": { "conditions": ["poisoned"], "damage": ["poison"] }
-  },
-  { "$comment": "Fey Ancestry", "to": "saves", "mode": "advantage", "against": { "conditions": ["charmed"] } },
-  {
-    "$comment": "Gnome Cunning",
-    "to": "saves",
-    "saves": ["int_save", "wis_save", "cha_save"],
-    "mode": "advantage",
-    "against": { "magic": true }
-  }
-]
-```
+Klucze opisane dalej na tej stronie: `symbols` (Walka rzucana kośćmi symbolicznymi), `damage` (Minimalne kości obrażeń), `daze` (Trafienie, które oszałamia), `creatureTypes` i `sizes` (Stworzenia), `styles`, `distance`, `ranged`, `cover`, `elevation` i `opportunity` (Pozycje) oraz `signatureAtTurnStart` (Okna). `hiding` i `readying` opisano wyżej przy `standard`.
 
-Brave używa `conditions: ["frightened"]`. Magic Resistance używa `magic: true` bez `saves`, na poziomie wywiedzionym z karty stworzenia lub na poziomie toru. `applies` akcji liczy się, nawet jeśli rzut obronny zapobiega stanowi; jej obrażenia obejmują każdą klauzulę `plus`. Nazwy obrażeń są dopasowywane bez względu na wielkość liter. Magia oznacza cechę `"magical"` z 1.101: `mechanics.qualities` katalogu (nawet bez obrażeń), `damage.qualities` akcji stworzenia albo tagi przedmiotu będącego bronią. Zaklęcie musi mieć tę cechę; sama jego nazwa lub katalog nie czyni go magicznym. Rzut obronny kończący stan, łącznie z `saveWhenDamaged` i `saveEnds.at: "damaged"`, jest rzutem tylko przeciw temu stanowi. Rzuty obronne koncentracji i przeciw śmierci nie są przeciw niczemu. Poza walką żądania rzutów obronnych od Mistrza Gry nie zawierają uporządkowanego źródła ani stanu; `against` nigdy do nich nie pasuje. Karta, szczegóły przedmiotu, szczegóły bitwy i podsumowanie karty dla Mistrza Gry pokazują te ograniczenia. Wymaga schemaVersion 2 i capabilityApi 1.134 lub nowszego.
+Klucze opisane na innych stronach:
 
-### Umieranie jako jeden licznik
+- `roundSeconds`: ile sekund czasu gry trwa jedna runda, od 1 do 3 600 (5e: 6). Zobacz [Mechanika wpisów zestawu zasad](ruleset-mechanics.md).
+- `display`: jak ekran walki pokazuje twój system: krótka nazwa kolumny obrony, ukrywanie tej kolumny oraz pule karty pokazywane pod turą. Zobacz [Mechanika wpisów zestawu zasad](ruleset-mechanics.md).
+- `offHand`: budżet, z którego opłacany jest drugi atak bronią w drugiej ręce, oraz to, czy jego obrażenia zachowują dodatni modyfikator atrybutu. Bez tego nie ma ataków drugą ręką. Zobacz [Przedmioty zestawu zasad](ruleset-items.md).
+- `sheetHides`: kolumny list karty, których słowa dodają odporności, podatności, niewrażliwości lub niewrażliwości na stany. Zobacz [Przedmioty zestawu zasad](ruleset-items.md).
+- `poses`: które stany bieżące przedstawiają posiadacza podczas skradania się i które zdolności są rzucane przez modlitwę. Odczytywane tylko przez grafikę i oznaczenia walki. Zobacz [Mechanika wpisów zestawu zasad](ruleset-mechanics.md).
+- `mounts`: jazda na chętnym stworzeniu z tej samej strony. Zobacz [Mechanika wpisów zestawu zasad](ruleset-mechanics.md).
+- `underwater`: walka pod wodą i wstrzymywanie oddechu. Zobacz [Mechanika wpisów zestawu zasad](ruleset-mechanics.md).
+- `jumping`: skoki w dal i wzwyż. Zobacz [Mechanika wpisów zestawu zasad](ruleset-mechanics.md).
+- `languages`: które wiersze list karty wskazują języki postaci. Zobacz [Mechanika wpisów zestawu zasad](ruleset-mechanics.md).
+- `senses`: zmysły działające tam, gdzie oczy nie wystarczają, takie jak widzenie w ciemności, ślepowidzenie i prawdziwe widzenie, do 12. Zobacz [Mechanika wpisów zestawu zasad](ruleset-mechanics.md).
+- `sight`: jak bycie niewidzianym wpływa na ataki, który zmysł jest wzrokiem oraz jak ciemność i światło działają w walce. Zobacz [Mechanika wpisów zestawu zasad](ruleset-mechanics.md).
+- `components`: czego może wymagać użycie czegoś, na przykład komponentów werbalnych, somatycznych i materialnych w 5e, do 8. Zobacz [Mechanika wpisów zestawu zasad](ruleset-mechanics.md).
+- `casting`: ile zaklęć może pomieścić tura, na przykład reguła zaklęcia rzucanego akcją dodatkową w 5e. Zobacz [Mechanika wpisów zestawu zasad](ruleset-mechanics.md).
+- `behavior`: jak każdy walczący prowadzony przez Engine zachowuje się w walce (temperament, rola, cele i inne), chyba że jego typ stworzenia lub blok statystyk stanowi inaczej. Zobacz [Mechanika wpisów zestawu zasad](ruleset-mechanics.md).
+- `minds`: jak inteligentna jest taktyka Engine dla prowadzonego przez niego walczącego, odczytywane z wartości jednego z jego atrybutów w maksymalnie pięciu poziomach. Zobacz [Mechanika wpisów zestawu zasad](ruleset-mechanics.md).
+- `morale`: kiedy walczący prowadzony przez Engine traci ducha walki i czy ucieka, czy się poddaje. Zobacz [Mechanika wpisów zestawu zasad](ruleset-mechanics.md).
 
-Niektóre systemy opisują umieranie jedną rosnącą i malejącą liczbą, zamiast dwóch liczników rzutów. `combat.dying` z `kind: "value"` (Capability API 1.875) stosuje tę regułę w walce, a arkusz zachowuje jej skutki. Blok wskazuje trzy bieżące tory arkusza i liczby używane przez regułę:
+<a id="attacks-and-damage"></a>
 
-```json
-"dying": {
-  "kind": "value",
-  "track": "dying",
-  "wounded": "wounded",
-  "doomed": "doomed",
-  "diesAt": { "derived": "dies_at" },
-  "down": { "normal": 1, "critical": 2 },
-  "recovery": { "dice": { "count": 1, "sides": 20 }, "dc": 10 },
-  "damageWhileDown": { "normal": 1, "critical": 2 },
-  "condition": "unconscious",
-  "movesInitiative": true,
-  "rescue": { "pool": "hero_points" }
-}
-```
+## Ataki i obrażenia
 
-| Klucz | Działanie |
-| --- | --- |
-| `track` | Licznik powalonej postaci. Wymagany. |
-| `wounded` | Opcjonalne. Drugi licznik: rośnie o 1 za każdym razem, gdy umieranie się kończy, z wyjątkiem `rescue` lub leczenia z `sparesWounded`. Postać powalona ponownie zaczyna umieranie o tyle wyżej. |
-| `doomed` | Opcjonalne. Trzeci licznik, który obniża próg śmierci. Zeruje się po śmierci postaci. |
-| `diesAt` | Próg śmierci licznika: liczba całkowita od 1 do 20 albo wartość obliczana przez arkusz, dzięki czemu atut może ją podnieść. |
-| `down` | Wartość licznika po ciosie powalającym postać i po trafieniu krytycznym. Każda od 1 do 10. |
-| `recovery` | Test bez modyfikatorów na początku każdej tury postaci: jedna kość (`count` zawsze wynosi 1) z `sides` od 2 do 1000, przeciw `dc` plus aktualny licznik. `dc` to liczba całkowita od 1 do 100 lub, od Capability API 1.876, wartość obliczana przez arkusz, dzięki czemu atut może ją obniżyć. |
-| `damageWhileDown` | Wzrost licznika po ciosie w powaloną postać i po trafieniu krytycznym. |
-| `condition` | Opcjonalne. Stan powalonej postaci. |
-| `movesInitiative` | Opcjonalne, tylko `true`. Powalona postać ma turę tuż przed turą, w której padła. |
-| `rescue` | Opcjonalne (Capability API 1.876). `pool` wskazuje bieżącą pulę, np. punkty bohaterstwa, zużywaną w całości, żeby utrzymać postać przy życiu, gdy licznik miałby ją zabić. Nie może to być pula zdrowia. |
+Tak atak, zaklęcie lub użycie wybrane z menu staje się rzutem i wielkością efektu.
 
-`track`, `wounded` i `doomed` muszą być trzema różnymi zwykłymi bieżącymi torami. Tor ran jest odrzucany, podobnie jak tor, który można ukryć, lub tor zdrowia. Każdy liczy od 0, więc `min` lub `default` inne niż 0 są odrzucane, podobnie jak `startFrom`. Stałe `diesAt`, zapisane jako liczba lub `const`, musi być liczbą całkowitą od 1 do 20 i nie może przekraczać maksimum `track`. `diesAt` obliczane przez arkusz jest ograniczane do tego maksimum, więc nadaj torowi umierania maksimum co najmniej równe najwyższemu możliwemu limitowi `diesAt`. Inaczej licznik nie może pokazać limitu, a postać na granicy wyglądałaby tak samo jak postać tuż przed nią.
+<a id="what-a-fight-reads-from-mechanics"></a>
 
-`recovery.dc` obliczane przez arkusz jest odczytywane z arkusza umierającej postaci przy każdym teście. Część ułamkowa jest odcinana, a wynik ograniczany do zakresu 1-100. Jeśli arkusz nie daje żadnej liczby, `dc` wynosi 1.
+### Co walka odczytuje z `mechanics`
 
-Działanie w walce dla członka drużyny z arkuszem:
+`kind` określa, czy `amount` to obrażenia czy leczenie; wszystko oznaczone `reaction` jest pomijane w menu, podobnie jak wpis `utility`, chyba że zmienia możliwości samej tury (zob. niżej). `attackRoll` wymusza rzut przeciw obronie celu z `toHit` listy; `autoHit` całkowicie go pomija. `save` wykonuje własny rzut obronny celu przeciw `saveDifficulty` listy, a `onSuccess` określa, czy sukces pozostawia połowę, czy nic. `targetCount` określa dozwoloną liczbę celów. Zdolność bez rzutu ataku (obszar, przeciw któremu wszyscy się bronią, lub coś, co trafia automatycznie) rzuca kośćmi RAZ dla wszystkich, a zdolność rzucająca na trafienie każdego celu rzuca obrażenia ponownie przy każdym trafieniu. `applies` nakłada stany na objęte cele, każdy z `duration`: `instant` (bez własnego czasu trwania: pozostaje, dopóki coś go nie usunie), `until-save` (wymaga obok `saveEnds`) lub `{ "rounds": n }`, oraz opcjonalnym `saveEnds` wskazującym rzut obronny i powtarzanie przy `turn-end` lub `turn-start`. Rundy odliczają własne tury posiadacza w chwili zakończenia każdej z nich; `{ "rounds": 1, "at": "turn-start" }` odlicza je na początku każdej, co wyraża "do początku twojej następnej tury". `"of": "source"` (Capability API 1.119) odlicza zamiast tego tury tego, kto nałożył stan, zaczynając od jego następnej, co wyraża "do końca twojej następnej tury" w odniesieniu do kogoś innego. `{ "duration": { "rounds": 1, "of": "source" }, "endsAfter": "attacked" }` z Guiding Bolt daje ułatwienie następnemu rzutowi ataku przeciw celowi przed końcem następnej tury rzucającego. Jeśli źródło opuści walkę, rundy liczą się we własnych turach posiadacza. `delays` stanu bojowego (Capability API 1.120) może opóźniać akcje posiadacza. Gdy posiadacz używa akcji z jednego z jego `catalogs`, opłaconej jego `budget`, Engine rzuca kością o `chance.sides` ściankach. Wynik `chance.atLeast` lub wyższy opóźnia akcję. Na początku następnej tury posiadacza akcja zostaje dokończona przy użyciu budżetu tej tury i rozstrzygnięta normalnie, łącznie z reakcjami na nią. Jeśli posiadacz nie może działać lub nie ma nic z tego budżetu, akcja przepada. Pierwotny koszt w obu przypadkach pozostaje zużyty. Slow z 5e to `"delays": { "catalogs": ["spells"], "budget": "action", "chance": { "sides": 20, "atLeast": 11 } }`. `endsAfter` zdejmuje stan po pierwszym `own-attack` (następnym rzucie ataku posiadacza), `attacked` (następnym rzucie ataku wykonanym przeciw posiadaczowi) lub `own-save` (następnym rzucie obronnym posiadacza), nawet jeśli pozostały jeszcze rundy, więc `{ "duration": { "rounds": 1 }, "endsAfter": "own-attack" }` oznacza "przy jego następnym ataku przed końcem jego następnej tury". Stan trwający jeden atak trwa przez cały atak, łącznie z obrażeniami, a nowy stan nałożony przez ten sam cios zostaje. Oba wymagają Capability API 1.45. `temporary` przyznaje tymczasowe punkty puli zdrowia; nie kumulują się – pozostaje większy bufor. `scales` zwiększa wielkość o dodatkowe KOŚCI z tabeli dla odczytanej wartości. `cost` jest płacony przez własne polecenie `use` karty, a `budget` zmienia budżet zużywany przez wpis.
 
-| Moment | Wynik |
-| --- | --- |
-| Spadek do 0 | Licznik przyjmuje `down.normal` lub `down.critical` po trafieniu krytycznym albo własnej krytycznej porażce postaci w rzucie obronnym przeciw obrażeniom, które ją dosięgły, plus zranienie. Nakładany jest `condition`, chyba że powalenie zabija postać. |
-| Powalenie z `movesInitiative` | Tura przesuwa się tuż przed turę, w której postać padła, więc pierwszy test następuje po rundzie. Nikt nie traci ani nie powtarza tury. Gdy inicjatywa jest `resource` lub rzucana w `each` rundzie, następna runda podąża za tymi liczbami, więc test może nastąpić wcześniej. |
-| Początek tury postaci | Test odzyskania stabilności. Osiągnięcie trudności to sukces, a niższy wynik to porażka. Różnica co najmniej dziesięciu w dowolną stronę daje wynik krytyczny. Najwyższa ścianka kości poprawia wynik o stopień, a najniższa pogarsza go o stopień. Licznik zmienia się o -2, -1, +1 lub +2. |
-| Obrażenia po powaleniu | Licznik rośnie o `damageWhileDown.normal` lub `.critical` po trafieniu krytycznym albo takiej krytycznej porażce. Zranienie nie jest dodawane ponownie. |
-| Licznik osiąga 0 przez test lub ktoś stabilizuje postać | Zranienie rośnie o 1. Postać nadal ma 0 zdrowia i zachowuje `condition`, a kolejnych testów już nie wykonuje. |
-| Obrażenia po ustabilizowaniu przy 0 | Umieranie zaczyna się ponownie jak po powaleniu, ze zranieniem włącznie. |
-| Uleczenie powyżej 0 | `condition` znika, a postać działa w następnej turze. U nadal umierającej postaci licznik spada do 0, a zranienie rośnie o 1, chyba że leczenie podaje `sparesWounded`. Postać już ustabilizowana otrzymała zranienie przy spadku licznika do 0 i leczenie go nie zmienia. |
-| Licznik osiąga `diesAt` minus zguba | Postać nie żyje. Najpierw zeruje się zguba, a potem umieranie jest zapisywane jako `diesAt`, żeby arkusz nadal wskazywał śmierć. |
-| Licznik miałby osiągnąć ten limit, z `rescue` | Jeśli pula ma co najmniej 1, cała zostaje wydana, a postać żyje: licznik spada do 0, zranienie pozostaje bez zmian, a postać leży ustabilizowana z 0 zdrowia i `condition`. Przy pustej puli umiera. |
-| Zguba obniża limit do 0 | Natychmiastowa śmierć. |
-
-Kilka szczegółów:
-
-- **Stan pozostaje.** Gdy postać ma 0 według tej reguły, nic nie usuwa `condition`: ani obrażenia, ani upływ czasu, ani koniec walki. Znika po uleczeniu powyżej 0. Inny stan kończący się od obrażeń nadal się kończy.
-- **Umieranie zaczyna się pierwsze.** Wszystko wywołane potem przez powalenie liczy się jako obrażenia po powaleniu: upadek latającej postaci lub obrażenia od efektu powstrzymywanego przez jej koncentrację.
-- **Co obejmuje ratunek.** Odpowiada na każdy wzrost licznika do limitu: powalenie, cios po powaleniu, nieudany test odzyskania stabilności lub nieudaną pierwszą pomoc. Działa automatycznie, a dziennik podaje wydatek. Zguba obniżająca limit do aktualnego poziomu postaci niczego nie zużywa i zabija. Tak samo działa efekt zabijający natychmiast; nic nie jest też wydawane na cios, który i tak na pewno zabije. Po ratunku kolejny cios rozpoczyna umieranie ponownie, jak u każdej ustabilizowanej postaci.
-- **Test nie ma modyfikatorów.** Efekty zmieniające rzuty obronne na niego nie wpływają.
-- **Wejście do walki przy 0.** Postać zaczynająca walkę z 0 zdrowia jest odczytywana z arkusza: licznik umierania powyżej 0 zostaje, a 0 oznacza stabilność tylko wtedy, gdy arkusz ma znacznik stabilności. Inaczej postać zaczyna umierać od `down.normal` plus zranienie, jak po właśnie otrzymanym powaleniu. Licznik umierania pozostawiony u postaci ze zdrowiem powyżej 0 zeruje się na początku walki, bez dodawania zranienia. Członek drużyny będący stworzeniem z bestiariusza z arkuszem podlega tej samej regule.
-- **Przeciwnicy i sojusznicy bez arkusza.** Przeciwnik przy 0 odpada, jak w każdej walce, podobnie jak sojusznik walczący z bloku statystyk bez arkusza.
-- **Nikt nie stoi.** Walka jest przegrana, gdy nikt w drużynie nie stoi, nawet jeśli ktoś nadal umiera. Trwa dalej tylko wtedy, gdy umierający członek ma `regenerates` działające przy 0, które może postawić go na nogi na początku tury.
-- **Natychmiastowa śmierć.** Sama siła ciosu nigdy nie zabija według tej reguły. Cios zabija tylko przez doprowadzenie licznika do limitu. `instantDeath` należy do `kind: "saves"` i nie jest tu odczytywane.
-- **Held Ground.** Dopóki działa, powalone przez nie postacie leżą ustabilizowane. Gdy odpuszcza w walce i uwolnienie je powala, natychmiast zaczynają umierać, bez rzutu za należność (uwolnienie, które ich nie powala, zabija je). Poza walką dług wobec ziemi spłaca się rzutami obronnymi przeciw śmierci, których ta reguła nie wykonuje, więc mistrz gry otrzymuje informację i rozstrzyga to jak w zestawie zasad bez reguły umierania.
-
-Poza walką ta sama reguła działa dla komend arkusza mistrza gry, przycisku **Odpoczynek**, używanych przedmiotów i przedmiotów zadających obrażenia przy dotyku. Zranienie postaci przy 0 zwiększa umieranie, podobnie jak każde obrażenia zadawane przez stan z upływem dni: trzy dni z obrażeniami zwiększają je trzykrotnie, niezależnie od tego, czy mijają razem, czy osobno, a obrażenia sprowadzające zdrowie do 0 rozpoczynają umieranie. Leczenie kończy je i zwiększa zranienie, jeśli postać nadal umierała; zwykła komenda leczenia lub odpoczynku nie przywraca zmarłej postaci do życia. W jednej odpowiedzi mistrza gry powalenie liczy się raz, niezależnie od zapisu: umieranie rośnie o większą z liczby wpisanej ręcznie przez mistrza gry i liczby wynikającej z reguły, nigdy o ich sumę. Własne zmiany gracza w arkuszu nie uruchamiają reguły, choć arkusz na granicy nadal wskazuje śmierć. Zdrowie na torze zamiast w puli nie jest rozstrzygane poza walką, jak w wariancie rzutów obronnych.
-
-`rescue` i `sparesWounded` też tam działają. Obrażenia są rozstrzygane w kolejności zapisu, więc późniejsze zastają pustą pulę. Gdy postać umiera, podsumowanie arkusza dla mistrza gry podaje licznik z limitem i wymaganą wartość następnego testu odzyskania stabilności: "Umieranie 2 z 4 (DC odzyskania stabilności 12)". Postać, której nie można uratować z innego powodu, np. poziomu z `defeats`, nie otrzymuje takiej liczby.
-
-Co pozostaje mistrzowi gry:
-
-- Wydawanie puli, żeby zakończyć umieranie, zanim zabije. `rescue` działa tylko na granicy.
-- Natychmiastowa śmierć od jednego potężnego ciosu. Reguła nie odczytuje `instantDeath`.
-- Usuwanie zranienia po leczeniu lub odpoczynku. Dzieje się to poza walką.
-- Ataki nieśmiercionośne i regeneracja utrzymująca umieranie poniżej śmierci.
-- Testy odzyskania stabilności przeciwników.
-- Testy odzyskania stabilności w fabule, które mistrz gry może prowadzić przez ręczne zwiększanie lub zmniejszanie umierania.
-
-Zestaw zasad używający tego klucza deklaruje Capability API 1.875, a starsza aplikacja Engine go odrzuca. `recovery.dc` odczytywane z arkusza, `rescue`, `sparesWounded` oraz `recoveryDc` i `raisesDying` testu przeciwstawnego wymagają 1.876.
-
-#### Pierwsza pomoc i leczenie bez zwiększania zranienia
-
-Pierwsza pomoc to test przeciwstawny względem własnej wartości odzyskania stabilności umierającej postaci (Capability API 1.876). `recoveryDc` dodaje się do liczby, którą postać musiałaby teraz osiągnąć w teście odzyskania stabilności:
+`plus` dodaje do tego samego trafienia do trzech DODATKOWYCH wartości obrażeń, obok `amount`. Każda ma osobny rzut i własny typ obrażeń ("and 2d6 fire"). Składnik ma postać `{ "dice": "2d6", "flat": 1, "type": "fire" }` i może mieć własny `save`, `{ "save": "con_save", "difficulty": 13, "onSuccess": "none" | "half" }`, który CEL wykonuje, nawet jeśli akcja wymagała już innego rzutu obronnego. Przy sukcesie `none` usuwa wszystkie obrażenia tego składnika, a `half` zmniejsza je o połowę. Reszta ciosu pozostaje niezmieniona. Bez `difficulty` używa liczby własnego rzutu obronnego akcji, a następnie `saveDifficulty` listy. Trafienie krytyczne podwaja kości każdego składnika według tej samej zasady co pierwszą wielkość; składnik bez `type` zadaje ten sam rodzaj obrażeń co cios, a cały cios nadal oznacza JEDEN test koncentracji z sumą obrażeń i jeden test powalenia. Składnik wymaga `amount`, do którego można go dodać; `heal` nie może mieć takich składników.
 
 ```json
 {
-  "id": "first_aid",
-  "label": "Administer First Aid",
-  "budget": "actions",
-  "actions": 2,
-  "attacker": { "checks": ["medicine"] },
-  "targets": "ally",
-  "targetDying": true,
-  "recoveryDc": 5,
-  "onWin": { "stabilizes": true },
-  "onCriticalLoss": { "raisesDying": 1 }
+  "kind": "attack",
+  "attackRoll": true,
+  "amount": { "dice": "1d8" },
+  "damageType": "piercing",
+  "plus": [{ "dice": "2d6", "type": "fire" }]
 }
 ```
 
-Dla postaci z umieraniem 2 i `dc` równym 10 jest to test przeciw 17. Sukces stabilizuje ją, a zranienie jak zwykle rośnie o 1. Krytyczna porażka zwiększa umieranie o 1, co może zabić postać lub uruchomić `rescue`.
+Trzy klucze określają wpływ wpisu na ekonomię samej tury; wpis `utility` deklarujący którykolwiek z nich jest oferowany zamiast pomijany:
 
-- **`recoveryDc`** to liczba od 0 do 100. Wymaga `"targetDying": true` i reguły umierania z `kind: "value"`, a zastępuje `defender`, `difficulty` i `defenderDc`. Walka oferuje ten test tylko przeciw umierającej postaci, która jeszcze nie jest ustabilizowana.
-- **`onCriticalLoss.raisesDying`** to liczba całkowita od 1 do 10. Wymaga tych samych dwóch rzeczy i walki z czterema wynikami (`attackRoll.outcomes` ustawione na `"resolution"`), jak wszystko w `onCriticalLoss`. Może występować samodzielnie lub obok `appliesToActor`.
-- **Potrzebne narzędzie.** Noszony przedmiot może utrzymywać stan noszącej go postaci (`worn.keepsOn`), a `actorHolds` testu przeciwstawnego może wymagać tego stanu, więc pierwsza pomoc jest dostępna tylko dla kogoś z narzędziami pod ręką.
+- `free`: nie zużywa żadnego budżetu. Nadal płaci wskazany `cost` i nie może jednocześnie wskazywać `budget`.
+- `gives`: `[{ "budget": "action", "count": 1 }]`, do czterech. W chwili użycia zwiększa te budżety, ograniczając ich wynik do pojemności tury powiększonej o przyznany dodatek, więc niczego nie można zachować na późniejszą turę.
+- `standard`: `{ "actions": ["dash", "disengage", "hide"], "budget": "bonus" }`. Posiadacz może wykonywać te akcje standardowe za TEN budżet. Są oferowane obok zwykłych jako `standard:<id>@<budget>`, a sam wpis nie pojawia się w menu, gdy jest wyłącznie tym uprawnieniem, ponieważ uprawnienia się nie wykonuje.
 
-Leczenie kończące umieranie bez zwiększania zranienia podaje `"sparesWounded": true` we wpisie katalogu lub użyciu przedmiotu. Klucz jest odrzucany przy czymkolwiek innym niż `heal` oraz w zestawie zasad, którego reguła umierania nie ma `wounded`.
+Dwa kolejne klucze określają koszt ataku lub użycia (Capability API 1.856). Trafiają do każdego wpisu wybieranego z menu oraz do `use` przedmiotu:
+
+- `actions`: liczba całkowita od 1 do 10, ile ze swojego budżetu zużywa jedno użycie. Jeden, gdy ją pominiesz. Cała cena pochodzi z jednego budżetu: własnego wpisu (jego `budget` albo budżetu jego listy) lub jednego budżetu, który oferuje dla niego `grants` stanu. Dodatkowe akcje, które stan dodaje do własnego budżetu wpisu, liczą się do ceny. Przyznany budżet jest osobny i nigdy nie jest dodawany do własnego budżetu wpisu, więc dwa zostawione na jednym i jeden na drugim nie płacą za użycie kosztujące trzy. Użycie jest oferowane tylko wtedy, gdy jeden budżet mieści całą cenę. Nie można go zapisać obok `free`, przy wpisie, który tylko daje uprawnienie `standard` albo `hiding`, bo nikt go nie wykonuje, ani obok `rescue`, które nie nazywa `budget`, bo żaden budżet nie opłacałby tego użycia. Własna liczba wpisu ma pierwszeństwo przed kolumną `actions` listy.
+- `lighter: true`: atak wykonany tym wpisem przyjmuje stopnie `lighter` z `combat.attackRoll.multipleAttack` zamiast zwykłych. Jest odrzucany, jeśli tych stopni nie zapisano. `attack` przedmiotu przyjmuje ten sam klucz.
+
+Zobacz [Kolejne ataki i akcje o większym koszcie](#later-attacks-and-actions-that-cost-more).
+
+Wpis nowego rodzaju `kind: "rider"` jest PASYWNY: nikt go nie wykonuje, nigdy nie ma go w menu i automatycznie dodaje kolejny składnik obrażeń do pierwszego kwalifikującego się trafienia w danym okresie. Zawiera `rider` i nic innego, co można wykonywać:
+
+```json
+{
+  "kind": "rider",
+  "rider": {
+    "on": "hit",
+    "sources": ["attacks"],
+    "requires": { "column": "finesse" },
+    "when": ["advantage", "ally-adjacent-no-disadvantage"],
+    "oncePer": "turn",
+    "amount": { "dice": "1d6" }
+  },
+  "scales": {
+    "from": { "field": "level" },
+    "table": [
+      [1, 0],
+      [3, 1]
+    ]
+  }
+}
+```
+
+`sources` wskazuje listy ataków, do których stosuje się efekt dodatkowy, a `requires` wskazuje kolumnę ich wierszy, która musi mieć wartość prawdziwą. Pozwala to ograniczyć efekt do określonych broni bez rozpoznawania ich przez Engine. Jeśli pominiesz oba klucze, efekt stosuje się do każdego trafienia posiadacza. Broń trzymana z torby nie jest wierszem, więc `weapons` (Capability API 1.70) wskazuje także tagi przedmiotów, przy których efekt działa: `"weapons": { "tags": ["finesse", "ranged"] }` działa przy trafieniu trzymaną bronią z którymkolwiek z tych tagów, łącznie z uderzeniem drugą ręką. Wskazanie tylko `weapons` nie działa przy żadnym wierszu, a wskazanie tylko wierszy nie działa przy żadnej trzymanej broni. `when` oznacza DOWOLNY z warunków: `advantage` to ostateczna przewaga rzutu ataku, a `ally-adjacent` to stojący sojusznik atakującego zdolny do działania, oddalony od celu o najwyżej jedno pole na planszy lub znajdujący się gdziekolwiek bez planszy. `ally-adjacent-no-disadvantage` (Capability API 1.126) dodatkowo wymaga, aby ostateczny rzut nie był z utrudnieniem po wzajemnym zniesieniu ułatwienia i utrudnienia; przykład powyżej używa go dla Sneak Attack. `oncePer` to `turn` (odnawia się na początku każdej tury, więc uderzenie podczas cudzego działania również może go otrzymać) albo `round`. `amount` rośnie zgodnie z własnym `scales` wpisu, a `type` określa rodzaj obrażeń, domyślnie taki jak ciosu.
+
+<a id="how-rolls-are-resolved"></a>
+
+## Jak rozstrzygane są rzuty
+
+Te sekcje opisują odczytywanie rzutu według stopni sukcesu, liczby sukcesów lub symboli.
+
+<a id="four-degrees-of-success"></a>
 
 ### Cztery stopnie powodzenia
 
-Niektóre systemy odczytują atak lub rzut obronny jako jeden z czterech wyników: krytyczny sukces, sukces, porażkę lub krytyczną porażkę. Ustaw `attackRoll.outcomes` na `"resolution"`, a walka odczyta przedziały zadeklarowane w `resolution.outcomes` zamiast zwykłego trafienia lub pudła. Samo zadeklarowanie przedziałów nie wystarcza: bez tego przełącznika walka rzuca i porównuje jak wcześniej. Wymaga Capability API 1.855.
+Niektóre systemy odczytują atak albo rzut obronny jako jeden z czterech wyników: krytyczny sukces, sukces, porażkę albo krytyczną porażkę. Ustaw `attackRoll.outcomes` na `"resolution"`, a walka odczyta przedziały zadeklarowane w `resolution.outcomes` zamiast zwykłego trafienia lub chybienia. Samo zadeklarowanie przedziałów nie wystarczy: bez tego przełącznika walka rzuca i porównuje jak zawsze. Wymaga Capability API 1.855.
 
-Przełącznik ma pięć wymagań; zestaw zasad zostaje odrzucony, jeśli ich nie spełnia:
+Ustawienie ma pięć wymagań, a zestaw zasad jest bez nich odrzucany:
 
 - `resolution.kind` to `"dice-sum"`, bo tylko suma rzutu ma margines względem obrony lub trudności.
 - `resolution.outcomes` jest zadeklarowane i odczytywane przez `by: "margin"`, czyli o ile rzut przekracza obronę lub trudność.
@@ -455,15 +476,15 @@ Każdy przedział jest odczytywany według flag, a nie nazwy:
 | Porażka | pudło | całość |
 | Krytyczny i porażka | pudło | podwójne |
 
-Walka z rzutem obronnym używa tej samej kości co atak (`attackRoll.dice`), więc te same przedziały odczytują też rzuty obronne. Wynik rzutu obronnego wynika z jego przedziału, więc każda reguła sprawdzająca, czy rzut się powiódł, widzi odpowiedź przedziału. Legendary Resistance zamienia porażkę w zwykły sukces, więc podstawowy rzut obronny oznacza połowę obrażeń. Evasion oznacza brak obrażeń przy dowolnym sukcesie i połowę przy dowolnej porażce. `failedBy` rzutu obronnego nadal odczytuje liczbowy margines, a nie przedział, więc naturalne 20, które podnosi porażkę do przedziału sukcesu, nie zmienia tego, ile zabrakło w rzucie. Modyfikatory obrażeń wynikające ze stanów są stosowane po podstawowym podziale, tak jak po `half`.
+Walka z rzutem obronnym używa tej samej kości co atak (`attackRoll.dice`), więc te same przedziały odczytują także rzuty obronne. Wynik rzutu obronnego wynika z jego przedziału, więc każda reguła, która pyta, czy rzut obronny się udał, widzi odpowiedź przedziału. Legendary Resistance zamienia porażkę w zwykły sukces, więc podstawowy rzut obronny przyjmuje połowę. Evasion nie przyjmuje niczego przy żadnym sukcesie, a połowę przy każdej porażce. `failedBy` rzutu obronnego nadal odczytuje liczbowy margines, nie przedział, więc naturalna 20, która podnosi porażkę do przedziału sukcesu, nie zmienia tego, o ile rzutowi zabrakło. Modyfikatory obrażeń pochodzące od stanów działają po podstawowym udziale, tak jak działają po `half`.
 
 `onSuccess: "basic"` to nowa wartość rzutu obronnego. Występuje obok `none`, `half` i `negates` w `save` akcji lub wpisu oraz obok `none` i `half` we własnym rzucie obronnym klauzuli `plus`. Zostaje odrzucona, jeśli `attackRoll.outcomes` nie ma wartości `"resolution"`.
 
-`critical: "double-total"` zadaje dwa razy tyle, ile wypadło dla ciosu, łącznie z kośćmi i stałą częścią, dla pierwszej wartości i każdej klauzuli `plus`. Podwaja przeskalowaną sumę, podczas gdy `double-dice` rzuca ponownie tylko kośćmi i pozostawia stałą część bez zmian. Własne modyfikatory obrażeń atakującego też się podwajają, dodatnie i ujemne, ale redukcje obrażeń celu nie. Klauzula występująca tylko przy trafieniu krytycznym nie jest podwajana ponownie. Działa z przełącznikiem lub bez niego.
+`critical: "double-total"` zadaje dwa razy tyle, co wypadło w rzucie ciosu, kości i stały składnik razem, dla pierwszej wielkości i każdej klauzuli `plus`. Podwaja sumę po skalowaniu, podczas gdy `double-dice` rzuca ponownie tylko kośćmi i zostawia stały składnik bez zmian. Własne modyfikatory obrażeń atakującego podwajają się razem z nią, zarówno dodatnie, jak i ujemne, ale redukcje obrażeń celu już nie. Klauzula, która istnieje tylko przy trafieniu krytycznym, nie jest podwajana ponownie. Działa z ustawieniem `outcomes` i bez niego.
 
-Zdarzenie ataku wskazuje przedział ostatecznego wyniku, a dziennik walki wypisuje ten przedział zamiast "hit", "miss" lub "critical". Gdy efekt zmienia wynik po rzucie, na przykład Adamantine zamienia trafienie krytyczne w zwykłe, zdarzenie wskazuje przedział zestawu zasad dla nowego wyniku lub nie wskazuje żadnego, jeśli żaden nie pasuje. `outcome` zdarzenia nadal ma wartość `hit`, `miss` lub `critical`.
+Zdarzenie ataku nazywa przedział końcowego wyniku, a dziennik walki wypisuje ten przedział zamiast "hit", "miss" albo "critical". Gdy efekt zmienia wynik po rzucie, tak jak Adamantine zamieniający trafienie krytyczne w trafienie, zdarzenie nazywa przedział zestawu zasad dla nowego wyniku albo żaden przedział, jeśli żaden do niego nie pasuje. `outcome` zdarzenia nadal ma wartość `hit`, `miss` albo `critical`.
 
-Zdarzenie rzutu obronnego wskazuje przedział wyrzuconego wyniku. Gdy Legendary Resistance zamienia nieudany rzut obronny w sukces, zdarzenie zachowuje wyrzucony przedział, a w dzienniku pojawia się po nim wiersz Legendary Resistance.
+Zdarzenie rzutu obronnego nazywa przedział, w którym wylądował jego rzut. Gdy Legendary Resistance zamienia nieudany rzut obronny w sukces, zdarzenie rzutu obronnego zachowuje swój wylosowany przedział, a w dzienniku następuje po nim wiersz Legendary Resistance.
 
 Testy przeciwstawne odczytują te same przedziały. Test z `defenderDc`, `onCriticalWin` lub `onCriticalLoss` odczytuje różnicę względem tej liczby według tych przedziałów: krytyczny sukces może dać więcej niż sukces, a krytyczna porażka może nałożyć stan na wykonawcę. Zobacz [Rzut przeciw własnemu DC celu](#rolled-against-the-targets-own-dc).
 
@@ -497,19 +518,21 @@ Tak wyglądają stopnie powodzenia zasad 2e Remaster, gdzie naturalne 20 lub nat
 
 Rzut obronny zapisany jako `{ "save": "reflex", "difficulty": 20, "onSuccess": "basic" }` oznacza wtedy brak obrażeń przy krytycznym sukcesie, połowę przy sukcesie, całość przy porażce i podwójne obrażenia przy krytycznej porażce. Efekty nakładane na cel przez przedział, takie jak stan o jednej wartości przy porażce i wyższej przy krytycznej porażce, zapisuje się przez `on` (zobacz [Stany z wartością](#conditions-with-a-value)).
 
+<a id="a-fight-thrown-in-pools-dice-pool"></a>
+
 ### Walka rzucana pulami: `dice-pool`
 
-Zestaw `dice-pool` liczy sukcesy zamiast sumować kości, a jego walki też mogą tak działać. `"kind": "dice-pool"` wymaga, aby `resolution.kind` miało wartość `"dice-pool"`, i odczytuje kartę tak, jak już robią to twoje testy puli: **każda liczba dodawana przez rzut to liczba kości, a każda liczba, którą rzut musi osiągnąć, to liczba sukcesów.** Nic więc nie zmienia nazwy:
+Zestaw `dice-pool` liczy sukcesy zamiast sumować kości, a jego walki też mogą tak działać. `"kind": "dice-pool"` wymaga, aby `resolution.kind` miało wartość `"dice-pool"`, i odczytuje kartę tak, jak już robią to twoje testy puli: **każda liczba dodawana przez rzut to liczba kości, a każda liczba, którą rzut musi osiągnąć, to liczba sukcesów.** Używasz tych samych kluczy co w innych walkach:
 
 - Liczba trafienia (wiersza ataku, `toHit` listy zdolności, akcji stworzenia) to pula rzucana przez atak. Kość, próg, który musi osiągnąć kość, oraz wyniki, przy których kości liczą się podwójnie, eksplodują, anulują sukcesy i dają krytyczną porażkę, pochodzą z twojego `resolution`. Tor ran wskazany w `resolution.penaltyFrom` odejmuje swoją karę od puli, tak jak w teście.
 - `defense` to liczba sukcesów wymagana przez atak, nigdy mniejsza niż jeden. Dodaje się do niej modyfikator `defense` ze stanu oraz osłonę (`cover.bonus` lub `cover.threeQuarters`).
-- Każdy sukces ponad wymagane dodaje jedną kość obrażeń. Krytyczna porażka chybia, niezależnie od zliczonych sukcesów. Nie ma trafień krytycznych: mocne trafienie jest warte swoich dodatkowych kości.
+- Każdy sukces ponad wymagane dodaje jedną kość obrażeń. Krytyczna porażka zawsze chybia. Nie ma trafień krytycznych. Mocne trafienie otrzymuje zamiast tego dodatkowe kości obrażeń.
 - Liczba rzutu obronnego to jego pula, a trudność to wymagane sukcesy. Test przeciwstawny rzuca test każdej strony jako pulę i wygrywa strona z większą liczbą sukcesów.
 - Modyfikator ataków, rzutów obronnych lub testów ze stanu to dodawane lub odejmowane kości, więc jest liczbą `flat`: modyfikator rzucany (`dice`) jest odrzucany.
-- Obrażenia to kości twojego rodzaju: `dice` ilości (stworzenia, wpisu) określa, ile ich jest, i musi używać twojej kości, a część `flat` to automatyczne sukcesy, nigdy nierzucane. Z kolumny kości obrażeń wiersza ataku odczytuje się liczbę kości, `damage.ability` dodaje wartość tego atrybutu jako kości, a `damage.bonus` dodaje automatyczne sukcesy. `perCostStep` i `scales` dodają kości, jak zawsze. Leczenie i punkty tymczasowe to ilości sumowane jak wcześniej.
+- Obrażenia rzuca się kością twojego zestawu zasad. `dice` wielkości (stworzenia lub wpisu) określa liczbę kości i musi używać twojej kości, a część `flat` to automatyczne sukcesy, których się nie rzuca. Z kolumny kości obrażeń wiersza ataku odczytuje się liczbę kości, `damage.ability` dodaje wartość tego atrybutu jako kości, a `damage.bonus` dodaje automatyczne sukcesy. `perCostStep` i `scales` dodają kości, jak zawsze. Leczenie i punkty tymczasowe to ilości sumowane jak wcześniej.
 - Inicjatywa jest sumą (`initiative.dice` i `modifier`) albo pulą, jeśli o nią poprosisz (`initiative.pool`, niżej), a reguła umierania zachowuje własne kości.
 
-To, co walka pulami rzuca poza tym, określa jej blok `pool`:
+Blok `pool` określa pozostałe rzuty w walce pulami:
 
 ```json
 "pool": {
@@ -519,20 +542,95 @@ To, co walka pulami rzuca poza tym, określa jej blok `pool`:
 }
 ```
 
-- `advantage`: czy rzut przechylony przez ułatwienie lub utrudnienie jest wykonywany dwa razy z zachowaniem tego z większą liczbą sukcesów (krytyczna porażka liczy się jako mniej niż każdy rzut bez krytycznej porażki). Bez tego walka rzuca raz, niezależnie od stanu.
+- `advantage`: czy rzut z ułatwieniem lub utrudnieniem jest wykonywany dwa razy. Przy ułatwieniu zachowuje się wynik z większą liczbą sukcesów (krytyczna porażka liczy się jako mniej niż każdy rzut bez krytycznej porażki). Bez tego walka rzuca raz, niezależnie od stanu.
 - `damageTarget`: próg pojedynczej kości dla kości obrażeń i pochłaniania. Po pominięciu – domyślny próg twojego rozstrzygania. Te kości liczą raz każdy wynik równy progowi lub wyższy i nic poza tym: nic się na nich nie podwaja, nie eksploduje, nie anuluje ani nie daje krytycznej porażki.
-- `soak`: co cel odejmuje od obrażeń trafienia, według rodzaju obrażeń. `all` to odwołanie do wartości dla dowolnego rodzaju, a `byKind` – po jednym dla każdego rodzaju twojego toru zdrowia, z pierwszeństwem przed `all` dla swojego rodzaju; rodzaj niewskazany przez żadne z nich nie jest pochłaniany. Przy `"roll": true` cel rzuca tyloma kośćmi przeciw progowi obrażeń, a każdy sukces odejmuje jeden. Przy `"roll": false` liczba jest odejmowana od kości obrażeń przed rzutem, więc nigdy nie dotyka automatycznych sukcesów, które pochłanianie rzucane odejmuje jak wszystkie inne. Nic nie spada poniżej zera i nic nie jest rzucane, by pochłonąć cios, który nic nie zliczył. Stworzenie podaje własne liczby jako `soak: { "all": 1, "byKind": { "knock": 3 } }`, co wymaga `soak` w bloku, określającego sposób pochłaniania. Odporność, podatność, niewrażliwość i `resist-all` działają po pochłonięciu, na to, co zostało.
+- `soak`: co cel odejmuje od obrażeń trafienia, według rodzaju obrażeń. `all` to odwołanie do wartości dla dowolnego rodzaju, a `byKind` – po jednym dla każdego rodzaju twojego toru zdrowia, z pierwszeństwem przed `all` dla swojego rodzaju; rodzaj niewskazany przez żadne z nich nie jest pochłaniany. Przy `"roll": true` cel rzuca tyloma kośćmi przeciw progowi obrażeń, a każdy sukces odejmuje jeden punkt obrażeń. Przy `"roll": false` liczba jest odejmowana od kości obrażeń przed rzutem, więc nigdy nie dotyka automatycznych sukcesów, które pochłanianie rzucane odejmuje jak wszystkie inne. Obrażenia nigdy nie spadają poniżej 0, a cel nie wykonuje rzutu na pochłanianie ciosu, który nie zadał obrażeń. Stworzenie podaje własne liczby jako `soak: { "all": 1, "byKind": { "knock": 3 } }`, co wymaga `soak` w bloku, określającego sposób pochłaniania. Odporność, podatność, niewrażliwość i `resist-all` działają po pochłonięciu, na to, co zostało.
 - `hardness`: odwołanie do wartości twardości walczącego, gdy inicjatywa jest liczbą przesuwaną atakami. Zobacz [Pancerz i efekty założonych przedmiotów w walce](ruleset-items.md#armor-and-worn-effects-in-a-fight).
 
-Obrażenia każdego celu są rzucane osobno dla niego, bo to, co trafienie uzyskało ponad wymagane sukcesy, i to, co cel pochłania, należą do niego. Drugi składnik ciosu i efekt dodatkowy to osobne pule obrażeń własnego rodzaju, bez dodatkowych kości z trafienia. Menu prognozuje pulę dokładnie: szansę osiągnięcia wymaganych sukcesów i wartość kości obrażeń po tym, co pochłonie pierwszy cel.
+Engine rzuca obrażenia osobno dla każdego celu, ponieważ każdy cel ma własne dodatkowe sukcesy i własne pochłanianie. Drugi składnik ciosu i efekt dodatkowy to osobne pule obrażeń własnego rodzaju, bez dodatkowych kości z trafienia. Menu prognozuje pulę dokładnie: szansę osiągnięcia wymaganych sukcesów i oczekiwane obrażenia po pochłanianiu pierwszego celu.
 
 Tak zapisano Gravewatch: jego strażnicy rzucają cechą i umiejętnością zawodową, pochłaniają stłuczenia przez Sinew, a rozdarć wcale, mogą wydać jeden punkt Resolve na turę i rzucają inicjatywą ponownie w każdej rundzie.
 
-**Deklarowanie w odwrotnej kolejności nie jest zaimplementowane.** W niektórych systemach wszyscy deklarują akcje, zanim ktokolwiek zacznie działać, od najwolniejszego. W walce, w której każdy walczący wybiera jedną akcję, gdy nadchodzi jego tura, wcześniejsza deklaracja nie zmienia niczego, co odczytuje jakakolwiek reguła, więc klucz nie miałby czego określać.
+**Deklarowanie w odwrotnej kolejności nie jest zaimplementowane.** W niektórych systemach wszyscy deklarują akcje, zanim ktokolwiek zacznie działać, od najwolniejszego. W walce, w której każdy walczący wybiera jedną akcję, gdy nadchodzi jego tura, wcześniejsza deklaracja nie zmienia niczego, co odczytuje jakakolwiek reguła, więc nie ma do tego klucza.
+
+#### Minimalne kości obrażeń
+
+Walka pulami może zapewnić minimalną liczbę kości obrażeń nawet przeciw silnemu pochłanianiu, tak jak **Overwhelming** z Exalted:
+
+```json
+"damage": { "minimum": { "derived": "overwhelming" } }
+```
+
+To jest `combat.damage.minimum`, odwołanie do wartości odczytywane z bieżącej karty **atakującego**. Gdy statyczne pochłanianie odejmie kości od pierwszej puli obrażeń trafienia, pula jest podnoszona co najmniej do tej liczby. Minimum oznacza liczbę kości, a nie automatycznych sukcesów, więc każda z tych kości nadal może zawieść. Jest zaokrąglane w dół i ograniczone do zakresu od 0 do `resolution.pool.max`. Rzucane pochłanianie nadal odejmuje sukcesy po rzucie obrażeń; nie zmniejsza puli kości, więc minimum nie chroni przed nim sukcesów. Odporność i niewrażliwość nadal działają. Ciosy wydające inicjatywę ignorują minimum, tak jak ignorują obrażenia broni i pochłanianie; ciosy zabierające inicjatywę go używają.
+
+Broń może zastąpić wspólne minimum przez `item.attack.damage.minimum`. Przyjmuje te same odwołania do wartości na posiadaczu albo `{ "stat": "overwhelming" }` dla jednej z własnych liczbowych statystyk przedmiotu. Zadeklarowane zero także zastępuje wspólne minimum. Różni się to od istniejącego `floor` broni, który gwarantuje określone obrażenia po pochłonięciu. Dodatkowe klauzule obrażeń i efekty dodatkowe nie otrzymują kolejnego minimum. Zapis walki i dziennik pokazują rozstrzygnięte minimum obok kości. Zarówno klucz walki, jak i klucz broni wymagają w pakiecie **Capability API 1.146**, także dla broni w zewnętrznych plikach katalogów.
+
+#### Trafienie, które oszałamia
+
+```json
+"daze": {
+  "over": { "abilityScore": "stamina" },
+  "measure": "damage",
+  "condition": "dazed",
+  "text": "The blow leaves them reeling until their next turn passes."
+}
+```
+
+`combat.daze` jest przeznaczone dla walk pulami. Wartość `over` jest odczytywana z bieżącej karty **celu** bezpośrednio przed trafieniem. Jedno trafienie musi zadać **ściśle więcej** obrażeń niż ta liczba, po pochłanianiu, rzutach obronnych i odporności. Jego klauzule obrażeń liczą się razem; osobne trafienia nigdy nie sumują się na potrzeby oszołomienia. Na torze zaznaczanym za cios trafienie zadające obrażenia liczy się jako jeden poziom. Cios zabierający inicjatywę zamiast zdrowia nie może oszołomić. `measure` to obecnie tylko `"damage"`.
+
+Cel pomija dokładnie swoją następną turę. Kolejne oszałamiające trafienia przed tą turą nie dodają kolejnych pominięć. Pominięta tura nadal odlicza czas trwania stanów i wykonuje pozostałe aktualizacje na końcu tury, łącznie ze zmianami rund i ponownym rzutem inicjatywy. Zapisanie i ponowne wczytanie walki zachowuje oczekujące pominięcie. `condition`, jeśli występuje, wskazuje zadeklarowany stan karty. Walka oznacza nim cel, dopóki pominięta tura nie minie albo walka się nie skończy. Stan już obecny pozostaje na miejscu; niewrażliwość na stan zapobiega oznaczeniu, ale nie pominięciu. `text` to opcjonalna narracja, a nie kolejny efekt. Dziennik i kontekst walki dla Mistrza Gry zapisują trafienie i pominięcie. Klucz wymaga **Capability API 1.147**.
+
+#### Cel wybiera rodzaj rany
+
+Dodaj `remap` do istniejącego mapowania `combat.damageKinds`; zachowaj jego `default`, `byType` i `marks`:
+
+```json
+"damageKinds": {
+  "default": "bashing",
+  "byType": { "bullet": "lethal", "fire": "aggravated" },
+  "marks": "per-point",
+  "remap": [
+    { "when": { "field": "vampire" }, "from": "lethal", "to": "bashing", "tags": ["firearm"] }
+  ]
+}
+```
+
+Walka pulami najpierw wybiera rodzaj ataku według jego zwykłego mapowania, a potem odczytuje `when` każdego przemapowania na **celu**. Liczba różna od zera włącza regułę. `from` i `to` muszą być rodzajami na torze ran zdrowia. Wygrywa pierwsza pasująca reguła; przemapowania nie łączą się w łańcuchy. Można ich podać najwyżej 12. Z `tags` co najmniej jeden musi pasować do ataku: broń już ma `item.tags`, a mechanika katalogu i obrażenia stworzeń już mają `qualities`. Te nazwy pochodzą z `items.tags`. Bez `tags` może pasować każdy atak tego rodzaju. Nie potrzeba nowego pola tagów ataku.
+
+Wynikowy rodzaj decyduje zarówno o **pochłanianiu**, jak i o znacznikach ran. Śmiertelne trafienie z broni palnej może więc wobec wampira stać się obuchowym i używać pochłaniania obuchowego; ta sama broń palna wobec kogoś innego albo ostrze wobec tego wampira zachowuje swój zwykły rodzaj. Pierwotny _typ_ obrażeń ataku nie zmienia się na potrzeby odporności i niewrażliwości. Każda klauzula obrażeń używa własnego rodzaju i tagów ataku. Zapis walki i dziennik pokazują pierwotne i przemapowane rodzaje, a prognoza obrażeń odczytuje tę samą regułę. Stworzenie bez karty może spełnić warunek ze stałą wartością, ale nie ma wartości z karty, które te reguły mogłyby odczytać. Daj mu kartę stworzenia, jeśli przemapowanie potrzebuje wartości z karty. Tylko nowy klucz `remap` wymaga **Capability API 1.148**; starsze mapowania rodzajów obrażeń zachowują dotychczasową zgodność.
+
+#### Inicjatywa przesuwana atakami
+
+Niektóre systemy pul utrzymują inicjatywę jako liczbę przez całą walkę i pozwalają atakom ją przesuwać: jeden sposób ataku odbiera ją celowi, inny wydaje inicjatywę atakującego jako obrażenia, a kto spadnie do ustalonej granicy, ulega załamaniu. Walka `dice-pool` może to wyrazić (Capability API 1.48):
+
+```json
+"initiative": {
+  "pool": { "abilityMod": "nerve" },
+  "plus": 3,
+  "resource": {
+    "base": 3,
+    "styles": [
+      { "id": "press", "label": "Press", "takes": { "gain": 1 } },
+      { "id": "telling", "label": "Telling blow", "spends": { "onMiss": [[0, 1], [6, 2], [11, 3]] } }
+    ],
+    "crash": { "at": 0, "condition": "reeling", "bonus": 5, "recoverAfter": 3 }
+  }
+}
+```
+
+- **Otwarcie.** Na początku walki każdy rzuca `pool` kośćmi, a sukcesy plus `plus` dają jego wartość, więc `resource` wymaga `pool`: sumowany rzut inicjatywy wyznacza tylko kolejność tur. `initiativeModifier` stworzenia to jego pula, bo każda liczba dodawana w walce pulami to kości. Wartość jest zachowywana: nigdy nie rzuca się nią ponownie (`each` obok `resource` jest odrzucane), a na początku każdej rundy kolejność jest sortowana według bieżących wartości.
+- **Style.** Każdy atak (wiersz ataku, zdolność lub wpis katalogu z rzutem na trafienie zadający obrażenia, akcja stworzenia, która to robi, oraz akcja złożona z innych akcji) jest oferowany raz dla każdego stylu, a gracz wybiera styl przed celem. Możesz zadeklarować najwyżej cztery style. Każdy albo zabiera, albo wydaje inicjatywę i co najmniej jeden musi ją zabierać. Wybór niewskazujący stylu jest wykonywany w pierwszym; wybór stylu, w którym atak nie jest oferowany, jest odrzucany. Atak zachowuje styl, w którym go wykonano, do swojego końca, nawet gdy reakcja zmieni wartość inicjatywy atakującego, zanim cios dosięgnie celu.
+- **Styl zabierający.** Przy trafieniu obrażenia rzuca się jak zwykle (dodatkowe kości z trafienia, kości broni, pochłanianie według rodzaju, automatyczne sukcesy), a zliczony wynik jest odejmowany od wartości celu zamiast od jego zdrowia. Atakujący zyskuje całość plus `gain`.
+- **Styl wydający.** Oferowany tylko wtedy, gdy wartość atakującego jest powyżej granicy załamania (0, gdy nie podasz `crash`), i nigdy dla akcji złożonej z innych akcji, bo wartość wydaje się na jeden cios. Przy trafieniu obrażenia to wartość atakującego z chwili ataku, rzucana jako kości przeciw progowi obrażeń, i nic poza tym: bez kości broni, bez dodatkowych kości z trafienia, bez automatycznych sukcesów, bez pochłaniania. Zaznacza zdrowie własnym rodzajem obrażeń ataku. Po zakończeniu ataku inicjatywa atakującego wraca do `base`, jeśli trafił jakikolwiek cel. Jeśli chybił wszystkie cele, traci tyle, ile określa `onMiss` dla inicjatywy z chwili ataku. `onMiss` to tabela progów: pary `[at least, lose]` w kolejności rosnącej. Poniżej pierwszego progu nie traci nic.
+- **Załamanie.** Wartość, która spadnie do `crash.at` lub niżej, oznacza załamanie: na walczącego zostaje nałożony `condition` (jeden z twoich stanów, opcjonalny), a ten, kto go tam zepchnął, zyskuje `bonus`. Chybienie, które załamuje samego wykonawcę, nikomu nie daje premii. Załamany walczący nie może używać stylu wydającego. Załamanie ustępuje, razem ze stanem, gdy jego wartość znów wzrośnie powyżej `crash.at`, po `recoverAfter` jego własnych tur (jego wartość wraca do `base` na początku tej tury) oraz gdy walka się skończy, jakkolwiek się skończy. Ktoś, czyj rzut otwierający wynosi `crash.at` lub mniej, zaczyna walkę załamany. `base` musi być powyżej `crash.at`, inaczej powrót do `base` ponownie by go załamał.
+
+Menu pokazuje osobną prognozę każdego stylu: szansę trafienia oraz inicjatywę, którą zabrałby styl zabierający, lub obrażenia, które zadałby styl wydający. Panel statusu pokazuje wartości wszystkich, a dziennik podaje każdą zmianę i jej przyczynę: "Ada zyskuje 5 inicjatywy za doprowadzenie Rats do załamania; ma teraz 14." Przy wyborze Engine patrzy o jedną turę naprzód: porównuje zabranie inicjatywy teraz i wydanie jej później z wydaniem jej teraz, a potem ponownie od `base`.
+
+<a id="a-fight-thrown-in-symbol-dice-symbol-pool"></a>
 
 ### Walka rzucana kośćmi symbolicznymi: `symbol-pool`
 
-Zestaw `symbol-pool` odczytuje symbole zamiast liczb i tak samo mogą działać jego walki, więc Engine prowadzi całą walkę bez pytania Mistrza Gry, co kupił symbol przewagi. `"kind": "symbol-pool"` wymaga, aby `resolution.kind` miało wartość `"symbol-pool"`, i odczytuje arkusz tak, jak już robią to twoje testy symboliczne:
+Zestaw `symbol-pool` odczytuje symbole zamiast liczb i tak samo mogą działać jego walki, więc Engine prowadzi całą walkę bez pytania Mistrza Gry, jaki efekt dał symbol przewagi. `"kind": "symbol-pool"` wymaga, aby `resolution.kind` miało wartość `"symbol-pool"`, i odczytuje arkusz tak, jak już robią to twoje testy symboliczne:
 
 - Liczba trafienia to kości atakującego. W arkuszu liczba wiersza ataku to jego atrybut i rangi umiejętności razem: większa wartość określa, iloma kośćmi się rzuca, a mniejsza – ile z nich się ulepsza, tak jak `pool.build: "larger-upgraded"` buduje test. Akcja stworzenia podaje to przez `toHit` (swoje kości) i `upgrades` (ile z nich zostaje ulepszonych), co wymaga puli z kością `upgrade`, która nie jest budowana przez `sum`.
 - `defense` to liczba kości trudności rzucanych przeciw kościom atakującego. `defense` stworzenia to jego własna liczba tych kości. Osłona i modyfikator `defense` ze stanu dodają kości trudności.
@@ -566,135 +664,511 @@ Działanie symboli określa blok `symbols`:
 
 Engine kupuje dla każdej strony efekty warte najwięcej za posiadane przez nią symbole, zarówno dla graczy, jak i przeciwników, i wypisuje każdy w dzienniku. Gracz może zamiast tego wybierać samodzielnie: po zaznaczeniu na ekranie walki **Choose my own symbol spends** (samodzielny wybór wydawania symboli) rzut, który zostawia coś do kupienia granemu przez niego członkowi drużyny, czeka, aż gracz wybierze efekty po jednym, przyjmie wybór Engine dla reszty lub zrezygnuje z dalszego wydawania. Jego wybór podlega tym samym zasadom co wybór Engine (koszt, `max`, `when` i to, co mogłoby zadziałać), a Engine nadal wybiera za wszystkich pozostałych. Zestaw zasad nie potrzebuje do tego żadnych zmian. Niewydane przez nikogo symbole pozostają przy rzucie do opisania przez Mistrza Gry. Prognoza menu uwzględnia każdy możliwy wynik rzutu: szansę trafienia i obrażenia trafienia z jego sukcesami i kupionymi efektami, po pochłanianiu. AI ocenia według tego każdy atak, odejmując koszt efektów, które mogłaby kupić druga strona.
 
-**Co pozostaje Mistrzowi Gry.** Koszt efektu kupowanego za symbole należy do zestawu zasad, a nie do poszczególnej broni, więc broń z własnym progiem trafienia krytycznego zapisuje się jako efekt wspólny dla zestawu; rzut w tabeli trafień krytycznych wykonuje Mistrz Gry. Przewaga w rzucie obronnym, teście lub teście przeciwstawnym niczego nie kupuje: wydaje się tylko symbole z rzutu ataku. Ulepszanie kości trudności w walce nie jest zaimplementowane.
+**Co pozostaje Mistrzowi Gry.** Koszt efektu kupowanego za symbole należy do zestawu zasad, a nie do poszczególnej broni, więc broń nie może mieć własnego progu trafienia krytycznego: zapisujesz trafienie krytyczne jako kupowany efekt wspólny dla wszystkich broni. Rzut w tabeli trafień krytycznych wykonuje Mistrz Gry. Przewaga w rzucie obronnym, teście lub teście przeciwstawnym niczego nie kupuje: wydaje się tylko symbole z rzutu ataku. Ulepszanie kości trudności w walce nie jest zaimplementowane.
 
-### Minimalne kości obrażeń
+<a id="saves-conditions-and-dying"></a>
 
-Walka pulami może zachować kości nawet przeciw silnemu pochłanianiu, tak jak **Overwhelming** z Exalted:
+## Rzuty obronne, stany i umieranie
+
+Te sekcje opisują, przed czym chroni rzut obronny, stany przechowujące liczbę oraz umieranie.
+
+<a id="saves-against-conditions-damage-or-magic"></a>
+
+### Rzuty obronne przeciw stanom, obrażeniom lub magii
+
+Modyfikator z `to: "saves"` może zawierać `against`. Wymaga co najmniej jednego z: `conditions` (identyfikatory stanów karty), `damage` (typy obrażeń) lub `magic: true`. Wystarczy jedno dopasowanie. Jeśli ustawisz też `saves`, rzut obronny musi pasować również do `saves`. Aby zawęzić w ten sposób ułatwienie, użyj `mode: "advantage"` modyfikatora, a nie `effects`. Te modyfikatory działają w stanach, osiągniętych poziomach torów lub wartości pochodnych oraz w efektach przedmiotów. Dla cech rasy wywiedź wartość z wyboru rasy na karcie i dołącz modyfikator do poziomu osiąganego, gdy ta wartość wynosi 1. Przykładowe modyfikatory:
 
 ```json
-"damage": { "minimum": { "derived": "overwhelming" } }
+[
+  {
+    "$comment": "Dwarven Resilience",
+    "to": "saves",
+    "mode": "advantage",
+    "against": { "conditions": ["poisoned"], "damage": ["poison"] }
+  },
+  { "$comment": "Fey Ancestry", "to": "saves", "mode": "advantage", "against": { "conditions": ["charmed"] } },
+  {
+    "$comment": "Gnome Cunning",
+    "to": "saves",
+    "saves": ["int_save", "wis_save", "cha_save"],
+    "mode": "advantage",
+    "against": { "magic": true }
+  }
+]
 ```
 
-To jest `combat.damage.minimum`, odwołanie do wartości odczytywane z bieżącej karty **atakującego**. Gdy statyczne pochłanianie odejmie kości od pierwszej puli obrażeń trafienia, pula jest podnoszona co najmniej do tej liczby. To pełne kości, zaokrąglone w dół i ograniczone przez zero i `resolution.pool.max`, a nie automatyczne sukcesy: każda pozostała kość może zawieść. Rzucane pochłanianie nadal odejmuje sukcesy po rzucie obrażeń; nie zmniejsza puli kości, więc minimum nie chroni przed nim sukcesów. Odporność i niewrażliwość nadal działają. Ciosy wydające inicjatywę ignorują minimum, tak jak ignorują obrażenia broni i pochłanianie; ciosy zabierające inicjatywę go używają.
+Brave używa `conditions: ["frightened"]`. Magic Resistance używa `magic: true` bez `saves`, na poziomie wywiedzionym z karty stworzenia lub na poziomie toru. `applies` akcji liczy się, nawet jeśli rzut obronny zapobiega stanowi; jej obrażenia obejmują każdą klauzulę `plus`. Nazwy obrażeń są dopasowywane bez względu na wielkość liter. Magia oznacza cechę `"magical"` z 1.101: `mechanics.qualities` katalogu (nawet bez obrażeń), `damage.qualities` akcji stworzenia albo tagi przedmiotu będącego bronią. Zaklęcie musi mieć tę cechę; sama jego nazwa lub katalog nie czyni go magicznym. Rzut obronny kończący stan, łącznie z `saveWhenDamaged` i `saveEnds.at: "damaged"`, jest rzutem tylko przeciw temu stanowi. Rzuty obronne koncentracji i przeciw śmierci nie są przeciw niczemu. Poza walką żądania rzutów obronnych od Mistrza Gry nie zawierają uporządkowanego źródła ani stanu; `against` nigdy do nich nie pasuje. Karta, szczegóły przedmiotu, szczegóły bitwy i podsumowanie karty dla Mistrza Gry pokazują te ograniczenia. Wymaga schemaVersion 2 i capabilityApi 1.134 lub nowszego.
 
-Broń może zastąpić wspólne minimum przez `item.attack.damage.minimum`. Przyjmuje te same odwołania do wartości na posiadaczu albo `{ "stat": "overwhelming" }` dla jednej z własnych liczbowych statystyk przedmiotu. Zadeklarowane zero także zastępuje wspólne minimum. Różni się to od istniejącego `floor` broni, który gwarantuje określone obrażenia po pochłonięciu. Dodatkowe klauzule obrażeń i efekty dodatkowe nie otrzymują kolejnego minimum. Zapis walki i dziennik pokazują rozstrzygnięte minimum obok kości. Zarówno klucz walki, jak i klucz broni wymagają w pakiecie **Capability API 1.146**, także dla broni w zewnętrznych plikach katalogów.
+<a id="conditions-with-a-value"></a>
 
-### Trafienie, które oszałamia
+### Stany z wartością
 
-```json
-"daze": {
-  "over": { "abilityScore": "stamina" },
-  "measure": "damage",
-  "condition": "dazed",
-  "text": "The blow leaves them reeling until their next turn passes."
-}
-```
+Niektóre stany przechowują liczbę: frightened 2 daje -2 do rzutów, a slowed 1 zabiera turze jedną akcję. Nadaj stanowi `value`, a walka zachowa tę liczbę, będzie ją odliczać i pokazywać. Poniższe klucze są opcjonalne. Klucze wymagają Capability API 1.860, a pakiet, który dostarcza którykolwiek z nich, to deklaruje.
 
-`combat.daze` jest przeznaczone dla walk pulami. `over` odczytuje bieżącą kartę **celu** bezpośrednio przed trafieniem. Jedno trafienie musi zadać **ściśle więcej** obrażeń niż ta liczba, po pochłanianiu, rzutach obronnych i odporności. Jego klauzule obrażeń liczą się razem; osobne trafienia nigdy nie sumują się na potrzeby oszołomienia. Na torze zaznaczanym za cios trafienie zadające obrażenia liczy się jako jeden poziom. Cios zabierający inicjatywę zamiast zdrowia nie może oszołomić. `measure` to obecnie tylko `"damage"`.
-
-Cel pomija dokładnie swoją następną turę. Kolejne oszałamiające trafienia przed tą turą nie dodają kolejnych pominięć. Pominięta tura nadal przesuwa zegary stanów i inne rozliczenia tury, łącznie ze zmianami rund i ponownym rzutem inicjatywy. Zapisanie i ponowne wczytanie walki zachowuje oczekujące pominięcie. `condition`, jeśli występuje, wskazuje zadeklarowany stan karty. Walka oznacza nim cel, dopóki pominięta tura nie minie albo walka się nie skończy. Stan już obecny pozostaje na miejscu; niewrażliwość na stan zapobiega oznaczeniu, ale nie pominięciu. `text` to opcjonalna narracja, a nie kolejny efekt. Dziennik i kontekst walki dla Mistrza Gry zapisują trafienie i pominięcie. Klucz wymaga **Capability API 1.147**.
-
-### Cel wybiera rodzaj rany
-
-Dodaj `remap` do istniejącego mapowania `combat.damageKinds`; zachowaj jego `default`, `byType` i `marks`:
+Ten przykład dotyczy wymyślonego systemu. Dread przechowuje liczbę do 4 i spada o 1, gdy kończy się tura posiadacza. Mire zabiera po jednej akcji za każdy punkt. Oba są stanami wymienionymi na karcie, a `action` jest pierwszym budżetem w `combat.economy`.
 
 ```json
-"damageKinds": {
-  "default": "bashing",
-  "byType": { "bullet": "lethal", "fire": "aggravated" },
-  "marks": "per-point",
-  "remap": [
-    { "when": { "field": "vampire" }, "from": "lethal", "to": "bashing", "tags": ["firearm"] }
+{
+  "conditions": [
+    {
+      "condition": "dread",
+      "value": { "max": 4, "decreases": { "at": "turn-end", "by": 1 } },
+      "modifiers": [
+        { "to": "attacks", "perValue": -1, "kind": "status" },
+        { "to": "saves", "perValue": -1, "kind": "status" },
+        { "to": "checks", "perValue": -1, "kind": "status" },
+        { "to": "defense", "perValue": -1, "kind": "status" }
+      ]
+    },
+    {
+      "condition": "mire",
+      "value": { "max": 3 },
+      "budgets": [{ "budget": "action", "perValue": -1 }]
+    }
   ]
 }
 ```
 
-Walka pulami najpierw wybiera rodzaj ataku według jego zwykłego mapowania, a potem odczytuje `when` każdego przemapowania na **celu**. Liczba różna od zera włącza regułę. `from` i `to` muszą być rodzajami na torze ran zdrowia. Wygrywa pierwsza pasująca reguła; przemapowania nie łączą się w łańcuchy. Można ich podać najwyżej 12. Z `tags` co najmniej jeden musi pasować do ataku: broń już ma `item.tags`, a mechanika katalogu i obrażenia stworzeń już mają `qualities`. Te nazwy pochodzą z `items.tags`. Bez `tags` może pasować każdy atak tego rodzaju. Nie potrzeba nowego pola tagów ataku.
+#### Liczba
 
-Wynikowy rodzaj decyduje zarówno o **pochłanianiu**, jak i o znacznikach ran. Śmiertelne trafienie z broni palnej może więc wobec wampira stać się obuchowym i używać pochłaniania obuchowego; ta sama broń palna wobec kogoś innego albo ostrze wobec tego wampira zachowuje swój zwykły rodzaj. Pierwotny _typ_ obrażeń ataku nie zmienia się na potrzeby odporności i niewrażliwości. Każda klauzula obrażeń używa własnego rodzaju i tagów ataku. Zapis walki i dziennik pokazują pierwotne i przemapowane rodzaje, a prognoza obrażeń odczytuje tę samą regułę. Zwykłe stworzenie bez karty może spełnić stałe odwołanie, ale nie może dostarczyć wartości z karty dla tych reguł; daj mu w tym celu kartę stworzenia. Tylko nowy klucz `remap` wymaga **Capability API 1.148**; starsze mapowania rodzajów obrażeń zachowują dotychczasową zgodność.
+- **`value`** przechowuje liczbę całkowitą od 1 do `max`, a `max` wynosi od 1 do 100. `decreases` zmniejsza ją o `by` (od 1 do `max`), gdy tura posiadacza się zaczyna albo kończy, a przy 0 stan się kończy. Wszelkie `rounds` albo rzut obronny, z którymi stan został nałożony, działają jak zawsze. Stan z `value` nie przyjmuje `stacks` ani `oneAtATime`, bo sam jest już jedną liczbą.
+- **`perValue`** to stała zmiana mnożona przez liczbę, więc `-1` przy dread 2 daje -2. Zapisuje się ją w modyfikatorze zamiast `flat`, od -100 do 100, oraz we wpisie `budgets` zamiast `flat`, od -10 do 10. Jest odrzucana w modyfikatorze, który ma też `flat`, `dice`, `times`, `mode` albo `atLeast`, oraz w stanie bez `value`. Poziom albo przedmiot nie mają własnej liczby, więc zapisują `flat`.
+- **Budżet jest zmniejszany na początku tury.** Mire 1 zabiera swoją akcję, gdy zaczyna się następna tura posiadacza, nigdy w środku tury, więc akcja przekazana w jej trakcie przez stan albo sojusznika nie zostaje przez niego usunięta.
+- **Nakładanie.** `applies` przyjmuje `"value": 2`, zwykłą liczbę całkowitą od 1 do 100, nie większą niż `max` stanu. Ten sam klucz przyjmuje też liczbę odczytaną z karty rzucającego i działają obie postacie. Bez podanej liczby stan jest nakładany z wartością 1.
+- **Nakładanie ponownie.** Liczy się wyższa liczba, a liczby nigdy się nie sumują. Dread 1 nałożone na dread 3 zostawia dread 3. Przy tej samej liczbie zostaje ta, która trwa dłużej. Dwie równe liczby, które kończą się w różny sposób, na przykład jedna rzutem obronnym, a druga rundami, zostają obie, dopóki obie się nie skończą.
+- **Dwa czasy trwania.** Niższa liczba, która trwa dłużej, pozostaje w tle. Mire 2 na 1 rundę nad mire 1 na 6 rund to mire 2, a gdy ta 1 runda minie, jest to mire 1 przez pozostałe 5. Liczba w tle odlicza rundy i zmniejsza się równocześnie z wyższą liczbą, a zaczyna działać, gdy tylko wyższa się skończy.
+- **Co się kończy.** Gdy efekt kończy się sam (po upływie rund, udanym rzucie obronnym, powaleniu źródła lub zakończeniu koncentracji), usuwana jest tylko jego własna liczba, a liczba w tle zaczyna działać. Wyleczenie usuwa cały stan, łącznie z liczbami w tle.
 
-### Inicjatywa przesuwana atakami
+<a id="numbers-of-one-kind"></a>
 
-Niektóre systemy pul utrzymują inicjatywę jako liczbę przez całą walkę i pozwalają atakom ją przesuwać: jeden sposób ataku odbiera ją celowi, inny wydaje inicjatywę atakującego jako obrażenia, a kto spadnie do ustalonej granicy, ulega załamaniu. Walka `dice-pool` może to wyrazić (Capability API 1.48):
+#### Liczby jednego rodzaju
+
+W jednym rzucie dwie kary tego samego rodzaju się nie sumują. Nadaj każdemu modyfikatorowi `kind`, czyli nazwę, którą wybiera twój zestaw zasad, a każdy rodzaj liczy swoją najlepszą premię i najgorszą karę. Premia i kara tego samego rodzaju liczą się obie. Rodzaje rozróżnia się wyłącznie po nazwie, więc `"status"` i `"item"` się sumują, tak samo jak modyfikator bez `kind`.
 
 ```json
-"initiative": {
-  "pool": { "abilityMod": "nerve" },
-  "plus": 3,
-  "resource": {
-    "base": 3,
-    "styles": [
-      { "id": "press", "label": "Press", "takes": { "gain": 1 } },
-      { "id": "telling", "label": "Telling blow", "spends": { "onMiss": [[0, 1], [6, 2], [11, 3]] } }
-    ],
-    "crash": { "at": 0, "condition": "reeling", "bonus": 5, "recoverAfter": 3 }
+{
+  "conditions": [
+    { "condition": "cowed", "modifiers": [{ "to": "attacks", "flat": -2, "kind": "status" }] },
+    { "condition": "bolstered", "modifiers": [{ "to": "attacks", "flat": 1, "kind": "status" }] },
+    { "condition": "cursed", "modifiers": [{ "to": "attacks", "flat": -1 }] }
+  ]
+}
+```
+
+Wojownik ze stanami cowed, bolstered i cursed otrzymuje -2 i +1 za status, czyli -1, oraz -1 z klątwy bez rodzaju: łącznie -2. Cowed i dread razem stosują gorszy z dwóch efektów.
+
+- Najpierw następuje zawężenie. Kara, która dotyczy tylko ataków dystansowych, jest porównywana z innymi karami tylko przy ataku dystansowym.
+- Przy obrażeniach modyfikatory jednego rodzaju są porównywane w obrębie jednego typu obrażeń. Modyfikator, który nie wskazuje `damageType`, dodaje się do własnego typu ciosu, więc przy ciosie ogniem jest porównywany z modyfikatorem wskazującym ogień.
+- `kind` trafia do stałego modyfikatora lub `perValue` stanu, poziomu lub przedmiotu oraz do modyfikatorów własnego `contextual` wpisu. Jest odrzucane obok `dice`, `times`, `diceTimes`, `criticalDice`, `mode`, `add`, `atLeast` i `rescue` oraz wymaga `flat` lub `perValue`.
+- Kara `multipleAttack` nie ma rodzaju, więc zawsze się dodaje.
+- Rzut wymienia tylko tę karę, która się liczyła: "14 + 9 - 2 (Dread 2) = 21".
+
+#### Wyniki nakładające stan
+
+Wpis `applies` może mieć `on`, czyli identyfikatory przedziałów wyniku (`resolution.outcomes.tiers`) rzutu obronnego akcji, przy których jest nakładany, także przy udanym rzucie obronnym. Bez `on` wpis jest nakładany, gdy rzut obronny się nie udaje. Wymaga `attackRoll.outcomes` ustawionego na `"resolution"` (zob. [Cztery stopnie sukcesu](#four-degrees-of-success)) i jest nakładany tylko przez akcję, która rzuca rzut obronny.
+
+Wymyślona akcja stworzenia, Wail, która przy każdym wyniku nakłada inną liczbę dread. Krytyczna porażka dodatkowo wysyła cel w ucieczkę na rundę:
+
+```json
+{
+  "id": "wail",
+  "name": "Wail",
+  "budget": "action",
+  "save": { "save": "wis_save", "difficulty": 14, "onSuccess": "none" },
+  "applies": [
+    { "condition": "dread", "value": 1, "on": ["success"], "duration": "instant" },
+    { "condition": "dread", "value": 2, "on": ["failure"], "duration": "instant" },
+    { "condition": "dread", "value": 3, "on": ["critical_failure"], "duration": "instant" },
+    { "condition": "fleeing", "on": ["critical_failure"], "duration": { "rounds": 1 } }
+  ]
+}
+```
+
+Krytyczny sukces niczego nie nakłada. Ten sam stan może być wymieniony więcej niż raz, jeśli każdy wpis podaje swoje `on`, a dla tego samego stanu żaden przedział nie może wystąpić dwa razy.
+
+#### Poza walką
+
+- **Na karcie.** Liczba jest zapisywana razem ze stanem, a walka zaczyna się od liczby, którą trzyma karta. Stan, który odlicza się co turę, jak dread, kończy się wraz z walką, tak jak każdy stan z czasem trwania w rundach. Stan, który nie ma ani `decreases`, ani czasu trwania w rundach, zachowuje swoją liczbę po niej.
+- **Mistrz Gry** ustawia liczbę poleceniem `[sheet: who="Name" op="condition" condition="Dread" state="on" value="2"]`. W przeciwieństwie do zaklęcia ustawia liczbę dokładnie, więc może ją też obniżyć. Przy stanie bez `value` `value` polecenia jest ignorowane i polecenie działa jak dotąd.
+- **Ekran karty** pozwala zwiększać lub zmniejszać liczbę stanu z wartością.
+- **Testy poza walką** odczytują te same kary i tę samą regułę rodzajów.
+
+#### Ograniczenia
+
+- `kind` dotyczy tylko modyfikatorów. Premia już wliczona w liczbę samej karty, jak pancerz w obronie, nie ma rodzaju.
+- Gdy walka trwa, niższa liczba czekająca pod spodem nie wykonuje rzutów obronnych, dopóki nie przejmie stanu. Gdy walka się kończy, rzuty obronne, które liczą sukcesy lub porażki, są rzucane także dla czekających liczb.
+- Rozproszenie zdejmuje każdą liczbę, którą nałożyły jego zaklęcia, także czekającą, i zostawia liczby nałożone przez cokolwiek innego.
+- Poza walką karta zachowuje jedną liczbę i jeden czas trwania dla każdego stanu. Wyższa liczba nałożona na kilka dni zastępuje niższą, a stan kończy się, gdy te dni miną, nawet jeśli niższa nie miała czasu trwania. Z dwóch czasów trwania przy tej samej liczbie karta zachowuje ten, który trwa więcej pełnych dni, gdy każdy dzień spędza się na odpoczynku, a przy remisie ten, który trwa dłużej, gdy żaden dzień nie jest spędzany na odpoczynku.
+- Dwóch zaklęć jednego rzucającego na tym samym poziomie rozproszenie jednego z nich nie rozróżnia, więc obie liczby mogą zniknąć.
+- `raisesMax` jest odrzucane w stanie z wartością. Zwiększ maksimum zdrowia osobnym stanem.
+- Przy `appliesOneOf` jeden stan jest wymieniony raz, ze wszystkimi wynikami w `on`. Ten sam stan nie może wskazać jednego wyniku dwa razy, niezależnie od ich `paidSteps`. Przy `sustains` jeden stan nie może trwać inaczej przy różnych wynikach.
+- Polecenie Mistrza Gry w trakcie walki jest zastępowane przez własne wartości walki przy jej następnym kroku, jak każda wartość karty.
+
+<a id="dying-as-one-counter"></a>
+
+### Umieranie jako jeden licznik
+
+Niektóre systemy prowadzą umieranie jako jedną liczbę, która rośnie i maleje, a nie jako dwa liczniki rzutów. `combat.dying` z `kind: "value"` (Capability API 1.875) stosuje tę regułę w walce, a karta zachowuje wynik. Blok wskazuje trzy bieżące tory twojej karty i liczby, których używa reguła:
+
+```json
+"dying": {
+  "kind": "value",
+  "track": "dying",
+  "wounded": "wounded",
+  "doomed": "doomed",
+  "diesAt": { "derived": "dies_at" },
+  "down": { "normal": 1, "critical": 2 },
+  "recovery": { "dice": { "count": 1, "sides": 20 }, "dc": 10 },
+  "damageWhileDown": { "normal": 1, "critical": 2 },
+  "condition": "unconscious",
+  "movesInitiative": true,
+  "rescue": { "pool": "hero_points" }
+}
+```
+
+| Klucz | Działanie |
+| --- | --- |
+| `track` | Licznik powalonej postaci. Wymagany. |
+| `wounded` | Opcjonalne. Drugi licznik: rośnie o 1 za każdym razem, gdy umieranie się kończy, z wyjątkiem `rescue` lub leczenia z `sparesWounded`. Postać powalona ponownie zaczyna umieranie o tyle wyżej. |
+| `doomed` | Opcjonalne. Trzeci licznik, który obniża próg śmierci. Zeruje się po śmierci postaci. |
+| `diesAt` | Próg śmierci licznika: liczba całkowita od 1 do 20 albo wartość obliczana przez arkusz, dzięki czemu atut może ją podnieść. |
+| `down` | Wartość licznika po ciosie powalającym postać i wartość po trafieniu krytycznym. Każda od 1 do 10. |
+| `recovery` | Zwykły test wykonywany na początku każdej tury postaci: jedna kość (`count` zawsze 1) o `sides` od 2 do 1000, przeciw `dc` plus bieżący licznik. `dc` to liczba całkowita od 1 do 100 albo, od Capability API 1.876, wartość wyliczana przez twoją kartę, żeby atut mógł ją obniżyć. |
+| `damageWhileDown` | O ile cios podnosi licznik, gdy postać jest powalona, i o ile robi to trafienie krytyczne. |
+| `condition` | Opcjonalne. Stan powalonej postaci. |
+| `movesInitiative` | Opcjonalne, tylko `true`. Powalona postać ma turę tuż przed turą, w której padła. |
+| `rescue` | Opcjonalne (Capability API 1.876). `pool` wskazuje bieżącą pulę, np. punkty bohaterstwa, zużywaną w całości, żeby utrzymać postać przy życiu, gdy licznik miałby ją zabić. Nie może to być pula zdrowia. |
+
+`track`, `wounded` i `doomed` muszą być trzema różnymi zwykłymi torami bieżącymi. Tor ran jest odrzucany, tak samo tor, który może być ukryty, i tor, na którym trzymane jest zdrowie. Każdy liczy od 0, więc `min` lub `default` inne niż 0 jest odrzucane, tak samo jak `startFrom`. Stałe `diesAt`, zapisane jako liczba lub jako `const`, musi być liczbą całkowitą od 1 do 20 i nie może przekraczać maksimum `track`. `diesAt` wyliczane przez twoją kartę jest przycinane do tego maksimum, więc daj torowi umierania maksimum co najmniej tak wysokie jak najwyższy próg, jaki może dać `diesAt`. W przeciwnym razie licznik nie odczyta progu, a postać na progu wyglądałaby tak samo jak ta, której do niego brakuje jednego kroku.
+
+`recovery.dc` wyliczane przez twoją kartę jest odczytywane z karty umierającej postaci przy każdym teście. Ułamek jest zaokrąglany w dół do liczby całkowitej, a wynik jest trzymany między 1 a 100. Jeśli karta nie daje żadnej liczby, `dc` wynosi 1.
+
+#### Co dzieje się z umierającym
+
+Walka obsługuje umieranie członka drużyny z kartą w następujący sposób:
+
+| Moment | Wynik |
+| --- | --- |
+| Spadek do 0 | Licznik przyjmuje `down.normal` lub `down.critical` po trafieniu krytycznym albo własnej krytycznej porażce postaci w rzucie obronnym przeciw obrażeniom, które ją dosięgły, plus zranienie. Nakładany jest `condition`, chyba że powalenie zabija postać. |
+| Powalenie z `movesInitiative` | Tura przesuwa się tuż przed turę, w której postać padła, więc pierwszy test następuje po rundzie. Nikt nie traci ani nie powtarza tury. Gdy inicjatywa jest `resource` lub rzucana w `each` rundzie, następna runda podąża za tymi liczbami, więc test może nastąpić wcześniej. |
+| Początek jej tury | Postać wykonuje test odzyskiwania sił. Osiągnięcie trudności to sukces, a niedobór to porażka. Dziesięć lub więcej ponad nią albo pod nią to wynik krytyczny. Najwyższa ściana kości przesuwa wynik o stopień w górę, a najniższa o stopień w dół. Licznik zmienia się o -2, -1, +1 lub +2. |
+| Obrażenia po powaleniu | Licznik rośnie o `damageWhileDown.normal` lub `.critical` po trafieniu krytycznym albo takiej krytycznej porażce. Zranienie nie jest dodawane ponownie. |
+| Licznik osiąga 0 przez test lub ktoś stabilizuje postać | Zranienie rośnie o 1. Postać nadal ma 0 zdrowia i zachowuje `condition`, a kolejnych testów już nie wykonuje. |
+| Obrażenia po ustabilizowaniu przy 0 | Umieranie zaczyna się ponownie jak po powaleniu, ze zranieniem włącznie. |
+| Uleczenie powyżej 0 | `condition` schodzi, a postać działa w następnej turze. U postaci, która nadal umiera, licznik umierania jest ustawiany na 0, a zranienie rośnie o 1, chyba że leczenie ma `sparesWounded`. Ktoś, kto był już ustabilizowany, dostał zranienie, gdy licznik doszedł do 0, a leczenie zostawia je bez zmian. |
+| Licznik osiąga `diesAt` minus zguba | Postać nie żyje. Najpierw zeruje się zguba, a potem umieranie jest zapisywane jako `diesAt`, żeby arkusz nadal wskazywał śmierć. |
+| Licznik miałby osiągnąć ten limit, z `rescue` | Jeśli pula ma co najmniej 1, cała zostaje wydana, a postać żyje: licznik spada do 0, zranienie pozostaje bez zmian, a postać leży ustabilizowana z 0 zdrowia i `condition`. Przy pustej puli umiera. |
+| Zguba obniża limit do 0 | Natychmiastowa śmierć. |
+
+Kilka szczegółów:
+
+- **Stan pozostaje.** Gdy postać ma 0 według tej reguły, nic nie usuwa `condition`: ani obrażenia, ani upływ czasu, ani koniec walki. Znika po uleczeniu powyżej 0. Inny stan kończący się od obrażeń nadal się kończy.
+- **Umieranie zaczyna się pierwsze.** Wszelkie obrażenia spowodowane następnie przez powalenie liczą się jako obrażenia w czasie powalenia, na przykład obrażenia od upadku latającego albo od efektu, któremu zapobiegała jego koncentracja.
+- **Co obejmuje ratunek.** Ratunek uruchamia się zawsze, gdy licznik miałby osiągnąć próg: upadek, cios w czasie powalenia, nieudany test odzyskiwania sił albo krytyczną porażkę przy udzielaniu pierwszej pomocy. Działa samoczynnie, a dziennik mówi, co wydano. Gdy zagłada obniża próg do bieżącej wartości licznika postaci, nic się nie wydaje i postać ginie. Tak samo działa efekt zabijający od razu, a na cios, który i tak na pewno zabije, nic się nie wydaje. Po ratunku kolejny cios znów zaczyna umieranie, tak jak u każdego ustabilizowanego.
+- **Test jest zwykły.** Efekty zmieniające rzuty obronne go nie dotyczą.
+- **Rozpoczęcie walki z 0 zdrowia.** Dla postaci, która zaczyna walkę z 0 zdrowia, Engine odczytuje kartę: licznik umierania powyżej 0 jest zachowywany, a licznik 0 oznacza ustabilizowanie tylko tam, gdzie karta niesie znak stabilności. W przeciwnym razie postać zaczyna umierać od `down.normal` plus zranienie, jakby właśnie upadła. Licznik umierania pozostawiony postaci ze zdrowiem powyżej 0 jest czyszczony na początku walki, bez dodawania zranienia. Członek drużyny, który jest stworzeniem z bestiariusza z kartą, podlega tej samej regule.
+- **Przeciwnicy i sojusznicy bez arkusza.** Przeciwnik przy 0 odpada, jak w każdej walce, podobnie jak sojusznik walczący z bloku statystyk bez arkusza.
+- **Nikt nie stoi.** Walka jest przegrana, gdy nikt w drużynie nie stoi, nawet jeśli ktoś nadal umiera. Trwa dalej tylko wtedy, gdy umierający członek ma `regenerates` działające przy 0, które może postawić go na nogi na początku tury.
+- **Natychmiastowa śmierć.** Sama siła ciosu nigdy nie zabija według tej reguły. Cios zabija tylko przez doprowadzenie licznika do limitu. `instantDeath` należy do `kind: "saves"` i nie jest tu odczytywane.
+- **Held Ground.** Dopóki działa Held Ground, postacie powalone przez ten efekt pozostają ustabilizowane. Gdy efekt kończy się podczas walki i jego zakończenie je powali, zaczynają umierać od razu i nic się nie rzuca za to, co są winni (uwolnienie, które ich nie powala, zabija ich). Poza walką dług Held Ground spłaca się rzutami przeciw śmierci, których ta reguła nie rzuca, więc Mistrz Gry dostaje o tym informację i rozstrzyga go, jak dla zestawu zasad bez reguły umierania.
+
+Poza walką ta sama reguła działa dla poleceń karty od Mistrza Gry, przycisku **odpoczynku**, użytych przedmiotów i przedmiotów, które ranią przy dotyku. Zranienie kogoś na 0 podnosi umieranie, tak samo jak każda szkoda zadana przez stan w miarę upływu dni: trzy dni, z których każdy rani, podnoszą je trzy razy, czy mijają razem, czy pojedynczo, a szkoda, która sprowadza postać na 0, zaczyna umieranie. Uleczenie je kończy i podnosi zranienie, jeśli postać jeszcze umierała, a martwej postaci zwykłe polecenie nie leczy ani nie przywraca odpoczynkiem. W jednej odpowiedzi Mistrza Gry upadek liczy się raz, jakkolwiek jest zapisany: umieranie rośnie o większą z liczb, tej, którą Mistrz Gry wpisał ręcznie, i tej z reguły, nigdy o ich sumę. Własne zmiany gracza na karcie nie uruchamiają reguły, choć karta na progu nadal odczytuje się jako martwa. Zdrowie trzymane na torze, a nie w puli, nie jest rozstrzygane poza walką, tak jak przy rodzaju saves.
+
+`rescue` i `sparesWounded` działają tam także. Obrażenia stosuje się w kolejności zapisu, więc gdy ratunek zużyje pulę, kolejne obrażenia zastają ją pustą. Gdy postać umiera, podsumowanie karty dla Mistrza Gry podaje licznik wraz z progiem i liczbę, którą musi osiągnąć jej następny test odzyskiwania sił: "Dying 2 of 4 (recovery DC 12)". Postać, której z innego powodu nie da się już uratować, na przykład przez poziom z `defeats`, nie dostaje takiej liczby.
+
+Co pozostaje mistrzowi gry:
+
+- Wydawanie puli, żeby zakończyć umieranie, zanim zabije. `rescue` działa tylko na granicy.
+- Natychmiastowa śmierć od jednego potężnego ciosu. Reguła nie odczytuje `instantDeath`.
+- Usuwanie zranienia po leczeniu lub odpoczynku. Dzieje się to poza walką.
+- Ataki nieśmiercionośne i regeneracja utrzymująca umieranie poniżej śmierci.
+- Testy odzyskania stabilności przeciwników.
+- Testy odzyskania stabilności w fabule, które mistrz gry może prowadzić przez ręczne zwiększanie lub zmniejszanie umierania.
+
+Zestaw zasad używający tego klucza deklaruje Capability API 1.875, a starsza aplikacja Engine go odrzuca. `recovery.dc` odczytywane z arkusza, `rescue`, `sparesWounded` oraz `recoveryDc` i `raisesDying` testu przeciwstawnego wymagają 1.876.
+
+<a id="first-aid-and-healing-that-spares-wounded"></a>
+
+#### Pierwsza pomoc i leczenie bez zwiększania zranienia
+
+Pierwsza pomoc to test przeciwstawny względem własnej wartości odzyskania stabilności umierającej postaci (Capability API 1.876). `recoveryDc` dodaje się do liczby, którą postać musiałaby teraz osiągnąć w teście odzyskania stabilności:
+
+```json
+{
+  "id": "first_aid",
+  "label": "Administer First Aid",
+  "budget": "actions",
+  "actions": 2,
+  "attacker": { "checks": ["medicine"] },
+  "targets": "ally",
+  "targetDying": true,
+  "recoveryDc": 5,
+  "onWin": { "stabilizes": true },
+  "onCriticalLoss": { "raisesDying": 1 }
+}
+```
+
+Dla kogoś przy umieraniu 2 z `dc` równym 10 jest to test przeciw 17. Sukces zostawia postać ustabilizowaną, a zranienie rośnie o 1 jak zwykle. Krytyczna porażka podnosi jej umieranie o 1, co może ją zabić albo uruchomić `rescue`.
+
+- **`recoveryDc`** to liczba od 0 do 100. Wymaga `"targetDying": true` i reguły umierania z `kind: "value"`, a zastępuje `defender`, `difficulty` i `defenderDc`. Walka oferuje ten test tylko przeciw umierającej postaci, która jeszcze nie jest ustabilizowana.
+- **`onCriticalLoss.raisesDying`** to liczba całkowita od 1 do 10. Wymaga tych samych dwóch rzeczy i walki z czterema wynikami (`attackRoll.outcomes` ustawione na `"resolution"`), jak wszystko w `onCriticalLoss`. Może występować samodzielnie lub obok `appliesToActor`.
+- **Potrzebne narzędzie.** Noszony przedmiot może trzymać stan na tym, kto go nosi (`worn.keepsOn`), a `actorHolds` testu może tego stanu wymagać, więc pierwsza pomoc jest oferowana tylko komuś, kto ma narzędzia pod ręką.
+
+Leczenie kończące umieranie bez zwiększania zranienia podaje `"sparesWounded": true` we wpisie katalogu lub użyciu przedmiotu. Klucz jest odrzucany przy czymkolwiek innym niż `heal` oraz w zestawie zasad, którego reguła umierania nie ma `wounded`.
+
+<a id="turns-actions-and-contests"></a>
+
+## Tury, akcje i testy przeciwstawne
+
+Te sekcje opisują, co można wydać w turze, oraz ruchy będące testami przeciwstawnymi zamiast ataków.
+
+<a id="later-attacks-and-actions-that-cost-more"></a>
+
+### Kolejne ataki i akcje o większym koszcie
+
+Niektóre systemy dają turze trzy akcje, ustalają koszt niektórych akcji na dwie z nich i odejmują karę od każdego ataku po pierwszym. Te zasady ustawiają dwie grupy kluczy i obie wymagają Capability API 1.856. Te reguły kosztów dotyczą każdego zestawu zasad, niezależnie od tego, czy zapisuje którykolwiek z tych kluczy:
+
+- Teleportacja połączona z darmowym uderzeniem kosztuje tyle, ile kosztuje teleportacja, gdy uderzenie wykonuje się pierwsze.
+- Darmowe zaklęcie rzucone przez takie, które powiela inne, kosztuje tyle, ile kosztuje to drugie.
+- Wariant zaklęcia bez własnego wiersza na liście, rzucony przez stworzenie, dopuszczony przez stan albo przechowywany w przedmiocie lub stworzeniu, zużywa budżet listy swojego zaklęcia.
+- Oczekiwane obrażenia `sequence` pomijają dalszą akcję, której pierwszy atak nie sięga tego celu, oraz atak wykonywany tylko w powietrzu (`whileFlying`) przez stworzenie na ziemi. Tę liczbę odczytuje przeciwnik wybierający akcję.
+- Stworzeniu na ziemi nie jest oferowana `sequence` złożona wyłącznie z ataków `whileFlying`.
+
+#### Kara do kolejnych ataków
+
+Zapisz `multipleAttack` wewnątrz `attackRoll`. Pierwszy atak w turze nie ma kary, drugi przyjmuje pierwszy stopień, trzeci drugi, a ostatni stopień powtarza się przy każdym następnym ataku.
+
+```json
+"combat": {
+  "attackRoll": {
+    "dice": { "count": 1, "sides": 20 },
+    "multipleAttack": {
+      "steps": [-5, -10],
+      "lighter": { "column": "nimble", "steps": [-4, -8] }
+    }
   }
 }
 ```
 
-- **Otwarcie.** Na początku walki każdy rzuca `pool` kośćmi, a sukcesy plus `plus` dają jego wartość, więc `resource` wymaga `pool`: zsumowane kości wyznaczają kolejność, a nie liczbę kości. `initiativeModifier` stworzenia to jego pula, bo każda liczba dodawana w walce pulami to kości. Wartość jest zachowywana: nigdy nie rzuca się nią ponownie (`each` obok `resource` jest odrzucane), a na początku każdej rundy kolejność jest sortowana według bieżących wartości.
-- **Style.** Każdy atak (wiersz ataku, zdolność lub wpis katalogu z rzutem na trafienie zadający obrażenia, akcja stworzenia, która to robi, oraz akcja złożona z innych akcji) jest oferowany raz dla każdego stylu, a gracz wybiera styl przed celem. Najwyżej cztery, każdy albo zabiera, albo wydaje, i co najmniej jeden zabiera. Wybór niewskazujący stylu jest wykonywany w pierwszym; wybór stylu, w którym atak nie jest oferowany, jest odrzucany. Atak zachowuje styl, w którym go wykonano, do swojego końca, nawet gdy odpowiedź zmieni wartość wykonawcy, zanim cios dosięgnie celu.
-- **Styl zabierający.** Przy trafieniu obrażenia rzuca się jak zwykle (dodatkowe kości z trafienia, kości broni, pochłanianie według rodzaju, automatyczne sukcesy), a zliczony wynik jest odejmowany od wartości celu zamiast od jego zdrowia. Atakujący zyskuje całość plus `gain`.
-- **Styl wydający.** Oferowany tylko wtedy, gdy wartość atakującego jest powyżej granicy załamania (0, gdy nie podasz `crash`), i nigdy dla akcji złożonej z innych akcji, bo wartość wydaje się na jeden cios. Przy trafieniu obrażenia to wartość atakującego z chwili ataku, rzucana jako kości przeciw progowi obrażeń, i nic poza tym: bez kości broni, bez dodatkowych kości z trafienia, bez automatycznych sukcesów, bez pochłaniania. Zaznacza zdrowie własnym rodzajem obrażeń ataku. Po zakończeniu ataku wartość, która gdziekolwiek trafiła, wraca do `base`, a wartość, która nigdzie nie trafiła, traci tyle, ile określa `onMiss` dla wartości, z którą wykonano atak (tabela progów: pary `[at least, lose]`, rosnąco; poniżej pierwszego progu nic).
-- **Załamanie.** Wartość, która spadnie do `crash.at` lub niżej, oznacza załamanie: na walczącego zostaje nałożony `condition` (jeden z twoich stanów, opcjonalny), a ten, kto go tam zepchnął, zyskuje `bonus`. Chybienie, które załamuje samego wykonawcę, nikomu nie daje premii. Załamany walczący nie może wydawać. Załamanie ustępuje, razem ze stanem, gdy jego wartość znów wzrośnie powyżej granicy, po `recoverAfter` jego własnych tur (jego wartość wraca do `base` na początku tej tury) oraz gdy walka się skończy, jakkolwiek się skończy. Ktoś, czyj rzut otwierający jest na granicy lub poniżej, zaczyna walkę załamany. `base` musi być powyżej `crash.at`, inaczej powrót do tej wartości ponownie by go załamał.
+- **Co liczy się jako atak.** Wszystko z rzutem na trafienie: broń, atak zaklęciem, akcja stworzenia, każdy atak w `sequence` i test oznaczony `strike`. Kara testu dotyczy tylko rzutu atakującego, nigdy obrońcy.
+- **Jeden atak, niezależnie od liczby celów.** Jedno użycie wymierzone w kilka celów lub obszar to jeden atak. Każdy jego rzut ma tę samą karę.
+- **Tylko we własnej turze atakującego.** Atak wykonany jako reakcja we własnej turze liczy się jak każdy inny. Atak poza własną turą nie ma kary i nie jest liczony, chyba że został przygotowany (zobacz następny punkt). Akcje leża i legendarne też nie mają kary i nie są liczone.
+- **Przygotowany atak** zachowuje miejsce, które miał w chwili przygotowania, i karę tego miejsca, nawet gdy następuje w cudzej turze. Przygotowany po jednym ataku jest drugim atakiem. Atak wykonany po przygotowaniu tego nie zmienia.
+- **Atak przeniesiony na późniejszą turę** liczy się raz, gdy dosięga celu, a nie w turze rozpoczęcia.
+- **Lżejsze ataki.** Wykonywany atak decyduje, które stopnie stosuje. Oznacz broń kolumną tak/nie i wskaż ją w `lighter.column` albo zapisz `lighter: true` w `mechanics` wpisu katalogu, akcji stworzenia lub `attack` przedmiotu. Zapisanie `lighter` gdziekolwiek bez `lighter.steps` jest odrzucane.
+- **Tylko sumowane kości.** Walka `dice-pool` lub `symbol-pool` odrzuca `multipleAttack`.
+- **Co widzi gracz.** Szanse w menu, w oknie i oceniane przez przeciwnika uwzględniają karę. Dziennik nazywa ją według miejsca w turze: "12 + 9 - 5 (drugi atak) = 16", potem "trzeci atak", "atak 4" i tak dalej.
 
-Menu pokazuje osobną prognozę każdego stylu: szansę trafienia oraz to, co zabrałby styl zabierający, lub obrażenia, które zadałby styl wydający. Panel statusu pokazuje wartości wszystkich, a dziennik podaje każdą zmianę i jej przyczynę: "Ada gains 5 initiative for crashing Rats, and is on 14." Mechanizm wyboru Engine ocenia cios zabierający z wyprzedzeniem o jedną turę: zabranie, a potem wydanie, wobec wydania teraz i ponownie od wartości bazowej.
+#### Akcja kosztująca więcej niż jeden
 
-### Co walka odczytuje z `mechanics`
+Nadaj akcji koszt przez `actions`, liczbę całkowitą od 1 do 10. Źródło kosztu, według pierwszego dopasowania:
 
-`kind` określa, czy `amount` to obrażenia czy leczenie; wszystko oznaczone `reaction` jest pomijane w menu, podobnie jak wpis `utility`, chyba że zmienia możliwości samej tury (zob. niżej). `attackRoll` wymusza rzut przeciw obronie celu z `toHit` listy; `autoHit` całkowicie go pomija. `save` wykonuje własny rzut obronny celu przeciw `saveDifficulty` listy, a `onSuccess` określa, czy sukces pozostawia połowę, czy nic. `targetCount` określa dozwoloną liczbę celów. Zdolność bez rzutu ataku (obszar, przeciw któremu wszyscy się bronią, lub coś, co trafia) rzuca kośćmi RAZ dla wszystkich, a zdolność rzucająca na trafienie każdego celu rzuca obrażenia ponownie przy każdym trafieniu. `applies` nakłada stany na objęte cele, każdy z `duration`: `instant` (bez własnego zegara: trwa, dopóki coś go nie zdejmie), `until-save` (wymaga obok `saveEnds`) lub `{ "rounds": n }`, oraz opcjonalnym `saveEnds` wskazującym rzut obronny i powtarzanie przy `turn-end` lub `turn-start`. Rundy odliczają własne tury posiadacza w chwili zakończenia każdej z nich; `{ "rounds": 1, "at": "turn-start" }` odlicza je na początku każdej, co wyraża "do początku twojej następnej tury". `"of": "source"` (Capability API 1.119) odlicza zamiast tego tury tego, kto nałożył stan, zaczynając od jego następnej, co wyraża "do końca twojej następnej tury" w odniesieniu do kogoś innego. `{ "duration": { "rounds": 1, "of": "source" }, "endsAfter": "attacked" }` z Guiding Bolt daje ułatwienie następnemu rzutowi ataku przeciw celowi przed końcem następnej tury rzucającego. Jeśli źródło opuści walkę, rundy liczą się we własnych turach posiadacza. `delays` stanu bojowego (Capability API 1.120) wstrzymuje to, czego używa posiadacz: akcja z jednego z jego `catalogs`, opłacona jego `budget`, rzuca kością o `chance.sides` ściankach, a przy wyniku `chance.atLeast` lub wyższym jeszcze nie następuje. Na początku następnej tury posiadacza zostaje dokończona z tym samym budżetem i przebiega tak, jak by przebiegła, łącznie z odpowiedziami, a jeśli posiadacz nie może działać lub nie ma nic z tego budżetu, przepada. Koszt i tak pozostaje zużyty. Slow z 5e to `"delays": { "catalogs": ["spells"], "budget": "action", "chance": { "sides": 20, "atLeast": 11 } }`. `endsAfter` zdejmuje stan po pierwszym `own-attack` (następnym rzucie ataku posiadacza), `attacked` (następnym rzucie ataku wykonanym przeciw posiadaczowi) lub `own-save` (następnym rzucie obronnym posiadacza), niezależnie od jego zegara, więc `{ "duration": { "rounds": 1 }, "endsAfter": "own-attack" }` oznacza "przy jego następnym ataku przed końcem jego następnej tury". Stan trwający jeden atak trwa przez cały atak, łącznie z obrażeniami, a nowy stan nałożony przez ten sam cios zostaje. Oba wymagają Capability API 1.45. `temporary` przyznaje tymczasowe punkty puli zdrowia; nie kumulują się – pozostaje większy bufor. `scales` zwiększa wielkość o dodatkowe KOŚCI z tabeli dla odczytanej wartości. `cost` jest płacony przez własne polecenie `use` karty, a `budget` zastępuje domyślną część ekonomii akcji.
+1. Własne `actions` wpisu: `mechanics` wpisu katalogu, `use` przedmiotu, akcja stworzenia lub test przeciwstawny.
+2. Kolumna `actions` listy zdolności: `{ "list": "knacks", "budget": "beats", "actions": { "column": "beats" } }` w `combat.abilities` odczytuje koszt każdego wiersza z kolumny `beats`. Kolumna liczy się tylko jako liczba całkowita od 1 do 10. Pusta wartość, 0 lub cokolwiek innego daje 1.
+3. Jeden.
 
-`plus` to do trzech DODATKOWYCH wielkości tego samego ciosu, obok `amount`, każda z osobnym rzutem i typem ("and 2d6 fire"). Składnik ma postać `{ "dice": "2d6", "flat": 1, "type": "fire" }` i może mieć własny `save`, `{ "save": "con_save", "difficulty": 13, "onSuccess": "none" | "half" }`, który CEL wykonuje niezależnie od pozostałych wymagań akcji: `none` usuwa cały ten składnik przy sukcesie, `half` pozostawia połowę, a reszta ciosu pozostaje niezmieniona. Bez `difficulty` używa liczby własnego rzutu obronnego akcji, a następnie `saveDifficulty` listy. Trafienie krytyczne podwaja kości każdego składnika według tej samej zasady co pierwszą wielkość; składnik bez `type` ma własny rodzaj obrażeń ciosu, a cały cios nadal oznacza JEDEN test koncentracji z sumą obrażeń i jeden test powalenia. Składnik wymaga bazowego `amount`; `heal` nie może mieć takich składników.
+Jak opłacany jest koszt:
 
-```json
-{
-  "kind": "attack",
-  "attackRoll": true,
-  "amount": { "dice": "1d8" },
-  "damageType": "piercing",
-  "plus": [{ "dice": "2d6", "type": "fire" }]
-}
-```
+- **Całość z jednego budżetu.** Akcja jest oferowana tylko wtedy, gdy jeden budżet mieści cały koszt. Dodatkowe akcje, które stan dodaje do własnego budżetu akcji, liczą się, bo są w tym budżecie. Budżet przyznany przez stan jest osobny: nigdy nie dodaje się do własnego budżetu wykonawcy, więc opłaca akcję tylko wtedy, gdy sam mieści cały koszt.
+- **Kilka uderzeń za jeden wydatek.** Gdy lista ataków kupuje kilka uderzeń jednym wydatkiem (`strikes`), koszt dotyczy wydatku, a uderzenia w zapasie pozostają darmowe.
+- **Akcje standardowe.** `standardCosts` wycenia je po nazwie: `"standardCosts": { "ready": 2 }`. Akcja, którą wpis przyznaje na innym budżecie, nadal kosztuje jeden z tego budżetu, niezależnie od tego, co mówi kolumna `actions` wiersza tego wpisu.
+- **Ready.** Przygotować można tylko akcję o koszcie jeden, a przygotowanie kosztuje `standardCosts.ready`. Reakcja uruchamiająca przygotowaną akcję kosztuje jeden.
+- **Wstrzymane i długie rzucanie.** Rzucanie przeniesione na następną turę lub trwające kilka tur płaci własny koszt za każdym razem, gdy płaci.
+- **Akcje, które zawsze kosztują jeden.** Utrzymywanie (`sustains`), przesuwanie strefy, strząsanie czegoś i podnoszenie czegoś kosztują jeden.
+- **Co widzi gracz.** Opcja kosztująca więcej niż jeden mówi o tym, "Spends 2 × Beat", a jej znacznik budżetu pokazuje liczbę. Menu Mistrza Gry mówi to samo. Przeciwnik porównuje wartość opcji kosztującej dwie akcje na akcję, więc nie rezygnuje z dwóch dobrych ataków dla zaklęcia wartego tylko nieco więcej niż jeden atak. Odmowa informuje, że w budżecie nie wystarczyło zasobów na opłacenie kosztu, a nie tylko że był pusty.
 
-Trzy klucze określają wpływ wpisu na ekonomię samej tury; wpis `utility` deklarujący którykolwiek z nich jest oferowany zamiast pomijany:
+#### Tura z trzema akcjami
 
-- `free`: nie zużywa żadnego budżetu. Nadal płaci wskazany `cost` i nie może jednocześnie wskazywać `budget`.
-- `gives`: `[{ "budget": "action", "count": 1 }]`, do czterech. W chwili użycia zwiększa te budżety, ograniczając ich wynik do pojemności tury powiększonej o przyznany dodatek, więc niczego nie można zachować na późniejszą turę.
-- `standard`: `{ "actions": ["dash", "disengage", "hide"], "budget": "bonus" }`. Posiadacz może wykonywać te akcje standardowe za TEN budżet. Są oferowane obok zwykłych jako `standard:<id>@<budget>`, a sam wpis nie pojawia się w menu, gdy jest wyłącznie tym uprawnieniem, ponieważ uprawnienia się nie wykonuje.
-
-Dwa kolejne klucze określają koszt ataku lub użycia (Capability API 1.856). Trafiają do każdego wpisu wybieranego z menu oraz do `use` przedmiotu:
-
-- `actions`: liczba całkowita od 1 do 10 określająca, ile budżetu zużywa jedno użycie. Domyślnie jeden. Cały koszt pochodzi z jednego budżetu: własnego budżetu wpisu (jego `budget` lub budżetu listy) albo jednego budżetu oferowanego mu przez `grants` stanu. Dodatkowe akcje dodane przez stan do własnego budżetu wpisu liczą się do kosztu. Przyznany budżet jest osobny i nigdy nie dodaje się do własnego, więc dwa punkty w jednym i jeden w drugim nie opłacają użycia za trzy. Użycie jest oferowane tylko wtedy, gdy budżet mieści cały koszt. Nie można zapisać tego klucza obok `free`, we wpisie dającym tylko uprawnienie `standard` lub `hiding`, bo nikt go nie wykonuje, ani obok `rescue` bez `budget`, bo nic nie mogłoby go opłacić. Własna liczba wpisu ma pierwszeństwo przed kolumną `actions` listy.
-- `lighter: true`: atak wykonany tym wpisem przyjmuje stopnie `lighter` z `combat.attackRoll.multipleAttack` zamiast zwykłych. Jest odrzucany, jeśli tych stopni nie zapisano. `attack` przedmiotu przyjmuje ten sam klucz.
-
-Zobacz [Kolejne ataki i akcje o większym koszcie](#later-attacks-and-actions-that-cost-more).
-
-Wpis nowego rodzaju `kind: "rider"` jest PASYWNY: nikt go nie wykonuje, nigdy nie ma go w menu i automatycznie dodaje kolejny składnik obrażeń do pierwszego kwalifikującego się trafienia w danym okresie. Zawiera `rider` i nic innego, co można wykonywać:
+Ten przykład zmienia budżet `act` z Ember Roads w trzy punkty Beat na turę (identyfikator pozostaje `act`, bo testy i Second Breath zużywają i przyznają go pod tym identyfikatorem). Zawiera zaklęcie za dwa punkty, lekki nóż i Ready za dwa. Pokazuje tylko klucze zmieniane przez te dwie reguły; reszta bloku jest jak w przykładzie Ember Roads powyżej. Jest napisany dla karty, której lista `gear` ma kolumny wskazane w `attacks` i kolumnę tak/nie `nimble`, a lista `knacks` ma kolumnę liczbową `beats`.
 
 ```json
-{
-  "kind": "rider",
-  "rider": {
-    "on": "hit",
-    "sources": ["attacks"],
-    "requires": { "column": "finesse" },
-    "when": ["advantage", "ally-adjacent-no-disadvantage"],
-    "oncePer": "turn",
-    "amount": { "dice": "1d6" }
+"combat": {
+  "attackRoll": {
+    "dice": { "count": 1, "sides": 20 },
+    "multipleAttack": {
+      "steps": [-5, -10],
+      "lighter": { "column": "nimble", "steps": [-4, -8] }
+    }
   },
-  "scales": {
-    "from": { "field": "level" },
-    "table": [
-      [1, 0],
-      [3, 1]
+  "economy": {
+    "budgets": [
+      { "id": "act", "label": "Beat", "per": "turn", "count": 3 },
+      { "id": "answer", "label": "Answer", "per": "round", "count": 1 }
     ]
+  },
+  "standard": ["dodge", "ready"],
+  "standardCosts": { "ready": 2 },
+  "readying": { "budget": "answer" },
+  "attacks": [
+    {
+      "list": "gear",
+      "budget": "act",
+      "name": "name",
+      "toHit": { "ability": { "column": "swing" } },
+      "damage": { "dice": { "column": "damage" }, "ability": { "column": "swing" }, "type": { "column": "harm" } }
+    }
+  ],
+  "abilities": [{ "list": "knacks", "budget": "act", "actions": { "column": "beats" } }]
+}
+```
+
+Wpis na liście `knacks`, który rzuca na trafienie i zapisuje własny koszt, mający pierwszeństwo przed kolumną `beats`:
+
+```json
+{
+  "id": "ember-lance",
+  "label": "Ember Lance",
+  "rows": [{ "list": "knacks", "values": { "name": "Ember Lance" } }],
+  "mechanics": {
+    "kind": "attack",
+    "attackRoll": true,
+    "amount": { "dice": "3d6" },
+    "damageType": "fire",
+    "actions": 2
   }
 }
 ```
 
-`sources` wskazuje listy ataków, z których pochodzi, a `requires` jedną kolumnę ich wierszy o wartości prawdziwej, więc dodatkowy efekt działający tylko z niektórymi broniami określa je bez znajomości pojęcia broni przez Engine; pominięcie obu oznacza każde trafienie posiadacza. Broń trzymana z torby nie jest wierszem, więc `weapons` (Capability API 1.70) wskazuje także tagi przedmiotów, przy których efekt działa: `"weapons": { "tags": ["finesse",
-"ranged"] }` działa przy trafieniu trzymaną bronią z którymkolwiek z tych tagów, łącznie z uderzeniem drugą ręką. Wskazanie tylko `weapons` nie działa przy żadnym wierszu, a wskazanie tylko wierszy nie działa przy żadnej trzymanej broni. `when` oznacza DOWOLNY z warunków: `advantage` to ostateczna przewaga rzutu ataku, a `ally-adjacent` to stojący sojusznik atakującego zdolny do działania, oddalony od celu o najwyżej jedno pole na planszy lub znajdujący się gdziekolwiek bez planszy. `ally-adjacent-no-disadvantage` (Capability API 1.126) dodatkowo wymaga, aby ostateczny rzut nie był z utrudnieniem po wzajemnym zniesieniu ułatwienia i utrudnienia; przykład powyżej używa go dla Sneak Attack. `oncePer` to `turn` (odnawia się na początku każdej tury, więc uderzenie podczas cudzego działania również może go otrzymać) albo `round`. `amount` rośnie zgodnie z własnym `scales` wpisu, a `type` określa rodzaj obrażeń, domyślnie taki jak ciosu.
+Dwie tury według tych zasad:
+
+| Pozostałe punkty Beat | Atak | Kara do rzutu |
+| --- | --- | --- |
+| 3 | Ember Lance, 2 punkty, pierwszy atak | brak |
+| 1 | Uderzenie mieczem, drugi atak | -5 |
+
+| Pozostałe punkty Beat | Atak | Kara do rzutu |
+| --- | --- | --- |
+| 3 | Uderzenie nożem, pierwszy atak | brak |
+| 2 | Uderzenie nożem, drugi atak | -4 |
+| 1 | Uderzenie mieczem, trzeci atak | -10 |
+
+Miecz nie jest oznaczony `nimble`, więc przyjmuje zwykły stopień trzeciego ataku, niezależnie od wcześniejszych kar noża. Gdy stan odbierze jeden punkt, tura mieści dwa: Ember Lance nadal jest oferowane, ale po nim już nic. Ready kosztuje dwa punkty, więc jest oferowane przy dwóch lub trzech pozostałych i może zatrzymać atak za jeden punkt, ale nie Ember Lance. Uderzenie mieczem przygotowane po jednym ataku we własnej turze następuje z karą -5 w cudzej turze. Przygotowane jako pierwsze, z uderzeniem wykonanym później, następuje bez kary. Akcja leża lub legendarne rzucanie odbywa się w pożyczonej turze: otrzymuje dość punktów, by opłacić koszt, niezależnie od reszty własnej tury stworzenia, i nie ma kary, nawet po trzech własnych atakach.
+
+<a id="contests-grabbing-shoving-breaking-free"></a>
+
+### Testy przeciwstawne: chwytanie, pchanie, uwalnianie się
+
+Niektóre ruchy nie są atakiem przeciw obronie, lecz testem przeciwstawnym: obie strony rzucają i wygrywa wyższy wynik. Chwycenie kogoś, przewrócenie go lub odepchnięcie oraz uwolnienie się działają w ten sposób, więc zestaw zasad definiuje każde z nich jako dane:
+
+```json
+"checks": [
+  { "id": "brawn", "label": "Brawn", "value": { "abilityMod": "brawn" } },
+  { "id": "wits", "label": "Wits", "value": { "abilityMod": "wits" } }
+],
+"contests": [
+  {
+    "id": "grab",
+    "label": "Grab",
+    "budget": "act",
+    "attacker": { "checks": ["brawn"] },
+    "defender": { "checks": ["brawn", "wits"] },
+    "onWin": { "applies": [{ "condition": "held" }] }
+  },
+  {
+    "id": "break_free",
+    "label": "Break free",
+    "budget": "act",
+    "attacker": { "checks": ["brawn", "wits"] },
+    "defender": { "checks": ["brawn"] },
+    "from": { "holding": "held" },
+    "onWin": { "ends": [{ "condition": "held", "on": "actor" }] }
+  },
+  {
+    "id": "shove",
+    "label": "Shove back",
+    "budget": "act",
+    "attacker": { "checks": ["brawn"] },
+    "defender": { "checks": ["brawn"] },
+    "ties": "attacker",
+    "onWin": { "push": 4 }
+  }
+]
+```
+
+- **`checks`** to liczby odczytywane przez test przeciwstawny, każda będąca wartością z karty, odczytywaną raz na początku walki, tak jak obrona lub rzut obronny. Stworzenie zapisane zwykłymi liczbami podaje własne (`"checks": { "brawn": 2 }`); stworzenie z kartą odczytuje je z niej. Najwyżej dwanaście.
+- **Rzut.** Obie strony rzucają twoimi `attackRoll.dice` i dodają najlepszy z testów, których mogą tu użyć (`attacker.checks`, `defender.checks`). Wygrywa wyższa suma; remis wygrywa broniący się, chyba że `ties` ma wartość `"attacker"`. Dziennik podaje obie strony: "Juno tries Grab on Ash-hound: 12 (6 + 6) + 3 = 15 with Brawn against 2 (1 + 1) + 2 = 4 with Brawn, and wins."
+- **Wygrana** robi to, co określa `onWin`, co najmniej jedną rzecz:
+  - `applies` nakłada stany na przegranego, ze zwycięzcą jako ich źródłem, więc stan oznaczony `endsWhenSourceDown` kończy się, gdy trzymający padnie. `rounds` określa liczbę rund trwania stanu. Bez niego stan trwa, dopóki coś go nie zakończy.
+  - `ends` zdejmuje stany z wykonawcy lub celu.
+  - `push` przesuwa przegranego prosto od zwycięzcy, o tyle we własnej jednostce odległości, zatrzymując się przed czymkolwiek stałym, kimkolwiek stojącym, krawędzią planszy i narożnikiem zbyt ciasnym, by się przecisnąć. To ruch wymuszony: nie zużywa ruchu przegranego i nie prowokuje ataków. Walka bez planszy nikogo nie przesuwa. Przegrana nic nie robi; tak wygląda nieudany chwyt. W walce z czterema wynikami krytyczna porażka może coś zrobić: zob. Rzut przeciw własnej trudności celu, niżej.
+- **`from: { "holding": "held" }`** sprawia, że test przeciwstawny celuje tylko w tego, kto nałożył ten stan na wykonawcę, i pojawia się w menu tylko wtedy, gdy stan trwa: tak wyraża się uwolnienie.
+- **`reach`**, we własnej jednostce odległości, to zasięg; po pominięciu – sąsiednie pole. `reach` i `push` wymagają `combat.distance`.
+- **`strike: true`** pozwala testowi zastąpić jedno uderzenie, gdy akcja kupuje kilka, tak jak atak: wykonany jako pierwszy zużywa budżet i zostawia resztę uderzeń w zapasie; wykonany przy uderzeniach w zapasie kosztuje jedno z nich. Tak chwyta i pcha przykład referencyjny 5e. Test `strike` liczy się też jako atak dla `combat.attackRoll.multipleAttack`, a jego rzut atakującego przyjmuje karę. Rzut obrońcy nigdy jej nie przyjmuje.
+- **`actions`** (Capability API 1.856) określa, ile budżetu zużywa jedno użycie testu: liczba całkowita od 1 do 10, domyślnie jeden.
+- **W menu** test przeciwstawny ma własną grupę i podaje szansę wygranej. Przeciwnik prowadzony przez Engine rozważa testy tak jak inne opcje, ale przypisuje im niską wartość: chwyt lub pchnięcie przygotowują późniejsze akcje, a uwolnienie jest warte najwięcej, ale tylko wtedy, gdy przeciwnik jest trzymany. Mistrz Gry prowadzący przeciwnika wybiera z tego samego menu.
+- Testy przeciwnika wymyślonego przez Mistrza Gry są ograniczane do jego poziomu, tak jak jego szansa trafienia.
+
+Testy przeciwstawne wymagają Capability API 1.43 w zestawie dostarczanym jako pakiet.
+
+<a id="rolled-against-the-targets-own-dc"></a>
+
+#### Rzut przeciw własnemu DC celu
+
+W niektórych systemach cel podcięcia albo groźby niczego nie rzuca. Działający wykonuje test przeciw liczbie zbudowanej z rzutu obronnego lub testu samego celu, a test ma cztery możliwe wyniki. Zapisz `defenderDc` zamiast `defender` albo `difficulty`. W walce, która odczytuje cztery wyniki, określ, co robi krytyczny sukces, przez `onCriticalWin`, a co krytyczna porażka, przez `onCriticalLoss`. Każdy klucz w tej części wymaga Capability API 1.862, także `value` i `damage`.
+
+Ten przykład przedstawia podcięcie i groźbę w stylu 2e. Karta ma rzuty obronne `reflex` i `will`, `combat.checks` zawiera `athletics` i `intimidation`, `frightened` to stan z `value`, walka odczytuje cztery wyniki jak w sekcji [Cztery stopnie powodzenia](#four-degrees-of-success), a `combat.distance` jest ustawione, bo wymaga go `reach` akcji Demoralize:
+
+```json
+"contests": [
+  {
+    "id": "trip",
+    "label": "Trip",
+    "budget": "action",
+    "strike": true,
+    "attacker": { "checks": ["athletics"] },
+    "defenderDc": { "save": "reflex" },
+    "onWin": { "applies": [{ "condition": "prone" }] },
+    "onCriticalWin": {
+      "applies": [{ "condition": "prone" }],
+      "damage": { "dice": "1d6", "type": "bludgeoning" }
+    },
+    "onCriticalLoss": { "appliesToActor": [{ "condition": "prone" }] }
+  },
+  {
+    "id": "demoralize",
+    "label": "Demoralize",
+    "budget": "action",
+    "reach": 30,
+    "attacker": { "checks": ["intimidation"] },
+    "defenderDc": { "save": "will" },
+    "onWin": { "applies": [{ "condition": "frightened", "value": 1 }] },
+    "onCriticalWin": { "applies": [{ "condition": "frightened", "value": 2 }] }
+  }
+]
+```
+
+DC to 10 plus premia celu do tego rzutu obronnego. Wojownik z Athletics +7 podcina cel z Reflex +5, więc DC wynosi 15:
+
+| Kość | Suma | Wynik | Co się dzieje |
+| --- | --- | --- | --- |
+| 18 | 25 | Krytyczny sukces | Cel pada na ziemię i otrzymuje 1d6 obrażeń obuchowych |
+| 8 | 15 | Sukces | Cel pada na ziemię |
+| 7 | 14 | Porażka | Nic |
+| 1 | 8 | Krytyczna porażka | Wojownik pada na ziemię |
+
+Sumie 8 brakuje 7, co daje porażkę, a naturalne 1 obniża ją o jeden przedział. Trip to test `strike`, więc drugi atak w tej samej turze dostaje -5 z `multipleAttack`: 8 na kości w drugim ataku daje sumę 10, czyli porażkę. Dziennik wypisuje rzut i przedział: "Juno próbuje Trip na Ash-hound: 18 + 7 = 25 z Athletics przeciw Reflex DC 15, krytyczny sukces: udaje się."
+
+- **`defenderDc`** to `{ "save": <save id> }` albo `{ "check": <id in combat.checks> }`, z opcjonalnym `base` od 0 do 100 (10, gdy go pominięto). Trudność to `base` plus liczba celu dla tego rzutu obronnego lub testu w chwili testu przeciwstawnego. Jeśli cel nie ma liczby dla tego rzutu obronnego lub testu, przyjmuje się 0.
+- **Co uwzględnia DC.** Liczą się modyfikatory stanów celu do tego rzutu obronnego lub testu, stałe liczby i wartości odczytane z karty przez `add`, a modyfikatory jednego rodzaju liczą się jak w sekcji [Liczby jednego rodzaju](#numbers-of-one-kind). Nie liczy się nic, co należy do rzutu, bo cel nie rzuca: dodatkowe kości, przewaga lub utrudnienie, premia zachowana na po rzucie, osłona ani nieudany rzut obronny bez rzucania.
+- **Jedno z czterech.** Test wskazuje jedno z `defender`, `difficulty`, `defenderDc` i `recoveryDc` (zobacz [Pierwsza pomoc i leczenie bez zwiększania zranienia](#first-aid-and-healing-that-spares-wounded)). `defenderDc` i `recoveryDc` są odrzucane w walce `dice-pool` lub `symbol-pool`, która nie ma sumy do porównania, oraz w teście z `pulls` lub `from`, wykonywanym przeciw DC wyrwania się z chwytu.
+- **W walce z dwoma wynikami** wykonawca wygrywa, gdy suma osiąga DC, jak przy `difficulty`. `ties` nie ma zastosowania.
+- **W walce z czterema wynikami** (`attackRoll.outcomes` ustawione na `"resolution"`) test z `defenderDc`, `onCriticalWin` lub `onCriticalLoss` odczytuje przedziały `resolution.outcomes` według różnicy względem DC, uwzględniając naturalne 20 lub 1. Oba przedziały sukcesu wygrywają, oba przedziały porażki przegrywają. Test `difficulty` bez tych kluczy wygrywa lub przegrywa jak wcześniej, bez przedziału.
+- **`onCriticalWin`** przyjmuje te same klucze co `onWin` i wykonuje je zamiast `onWin` przy krytycznym sukcesie. Bez niego krytyczny sukces robi to, co określa `onWin`.
+- **`onCriticalLoss`** to `{ "appliesToActor": [...] }`: od jednego do ośmiu stanów, każdy `{ "condition", "rounds", "value" }`, z wymaganym tylko `condition`, nakładanych na wykonawcę przy krytycznej porażce, z nim jako źródłem. Zwykła porażka nic nie robi. Przeciw umierającej postaci może też podawać `raisesDying`.
+- **Gdzie działają klucze krytyczne.** `onCriticalWin` i `onCriticalLoss` wymagają walki z czterema wynikami i testu przeciw `defenderDc`, `difficulty` lub `recoveryDc`. Są odrzucane w walce z dwoma wynikami, w teście z `defender`, gdzie cel rzuca, oraz w teście z `pulls` lub `from`.
+- **Po rzucie.** Przedział jest odczytywany po wszystkich zmianach po rzucie, takich jak dodanie zachowanej premii lub odjęcie kości. Ratunek zamieniający porażkę w sukces daje zwykły sukces, nigdy krytyczny. Zachowana premia i kość liczona jako 20 zmieniają sumę jak każda inna zmiana, więc obie mogą doprowadzić do krytycznego sukcesu.
+- **`value`** we wpisie `applies` w `onWin`, `onCriticalWin` lub `appliesToActor` nakłada stan z tą wartością, jak `applies` akcji (zobacz [Stany z wartością](#conditions-with-a-value)). Stan musi deklarować `value`, a liczba nie może przekraczać jego `max`. Wpis `both.applies` też może mieć postać `{ "condition": "frightened", "value": 2 }`, bez `rounds`. Sam identyfikator nadal tam działa.
+- **`damage`** w `onWin` lub `onCriticalWin` to `{ "dice", "flat", "type" }`, z kośćmi, stałą ilością lub obiema. Gdy blok wymienia `combat.damageTypes`, `type` musi być jednym z nich. Cel otrzymuje jedną zwykłą ilość obrażeń, po stanach i odepchnięciu wyniku. Uwzględniane są odporności, podatności i niewrażliwości celu. To nie jest trafienie: nie otwiera momentu `hit`, nie uruchamia dodatkowego efektu i nigdy nie podwaja się przy wyniku krytycznym.
+- **W menu** test pokazuje jedną szansę wygranej: sukces i krytyczny sukces łącznie. Przeciwnik prowadzony przez aplikację ocenia wszystkie cztery wyniki: obrażenia, efekty obu sukcesów i to, co krytyczna porażka nałożyłaby na niego samego.
+- **Dziennik** podaje rzut obronny lub test, przeciw któremu rzucano, i jego DC. W walce z czterema wynikami podaje też przedział, z etykietą z twojego zestawu zasad.
+
+<a id="creatures-and-opponents"></a>
+
+## Stworzenia i przeciwnicy
+
+Te sekcje opisują przeciwników, z którymi toczy się walka, zarówno zapisanych, jak i wymyślonych.
+
+<a id="creatures-a-bestiary-a-fight-reads"></a>
 
 ### Stworzenia: bestiariusz odczytywany przez walkę
 
@@ -752,7 +1226,7 @@ Katalog deklarujący `"holds": "creatures"` zawiera przeciwników zamiast wiersz
 }
 ```
 
-Poniższe liczby to prosty sposób zapisania stworzenia. Stworzenie zapisane we własnych pojęciach zestawu zasad, jako `sheet`, pobiera zamiast tego `health`, `defense`, `initiativeModifier`, `speed`, `abilities`, `saves`, `checks`, `soak` i `hardness` z tej karty (zob. "Stworzenie zapisane we własnych pojęciach zestawu zasad" poniżej).
+Poniższe klucze służą do zapisania stworzenia jako zwykłych liczb. Stworzenie zapisane we własnych pojęciach zestawu zasad, jako `sheet`, pobiera zamiast tego `health`, `defense`, `initiativeModifier`, `speed`, `abilities`, `saves`, `checks`, `soak` i `hardness` z tej karty (zob. "Stworzenie zapisane we własnych pojęciach zestawu zasad" poniżej).
 
 - `health`: liczba lub `{ "dice": "3d6", "flat": 2 }` rzucane raz przy tworzeniu walki. Prognoza odczytuje średnią, więc menu nigdy nie obiecuje wyniku kości, której nikt nie rzucił.
 - `defense`, `initiativeModifier`, `speed`: wartość, przeciw której wykonuje się atak, dodatek do inicjatywy (albo, gdy inicjatywą rzuca się jako pulą, liczba rzucanych kości) i odległość ruchu w turze we własnej jednostce odległości.
@@ -771,11 +1245,11 @@ Poniższe liczby to prosty sposób zapisania stworzenia. Stworzenie zapisane we 
 - `traits`: krótkie pary nazwy i tekstu pokazywane Mistrzowi Gry. Nigdy nie są rozstrzygane, więc wszystko zawierające liczby należy do akcji.
 - `signaturePoints`: punkty zwracane na początku własnej tury, wydawane na akcje `signature`.
 - `riders`: do czterech, to samo co `rider` wpisu katalogu, zapisane w bloku. Każdy ma postać `{ "id": "pack", "name": "Pack", "on": "hit", "oncePer": "turn" | "round", "amount": { "dice": "1d6" } }`, z opcjonalnym `type` i opcjonalnym `actions` wskazującym własne akcje bloku, przy których działa. Dodatkowy efekt bloku nie odczytuje list karty, więc nie ma dwóch kluczy: `sources` i `requires`. Stworzenie zapisane jako karta otrzymuje efekty dodatkowe ze swoich list, dokładnie jak postać.
-- `actions`: do dwunastu, każda z własnym `id`. Akcja zawiera to, co ręcznie napisany blok statystyk (`toHit`, `autoHit`, `damage`, `save`, `applies`, `targetCount`, `reach`, `range`, `area`), oraz cztery rzeczy dostępne tylko stworzeniom. `reach` określa zasięg uderzenia, `range` zasięg rzutu lub strzału, a `area` kształt obszaru działania, wszystko we własnej jednostce odległości; `range` może być zwykłą liczbą albo `{ "normal": 30, "long": 120 }`, gdy dalszy zasięg wiąże się z karą, a `area` ma postać `{ "shape": "burst" | "cone" | "line", "size": n, "friendlyFire": false }` (zob. Pozycje):
+- `actions`: do szesnastu (do dwunastu przed Capability API 1.754), każda z własnym `id`. Akcja zawiera to, co ręcznie napisany blok statystyk (`toHit`, `autoHit`, `damage`, `save`, `applies`, `targetCount`, `reach`, `range`, `area`), oraz cztery rzeczy dostępne tylko stworzeniom. `reach` określa zasięg uderzenia, `range` zasięg rzutu lub strzału, a `area` kształt obszaru działania, wszystko we własnej jednostce odległości; `range` może być zwykłą liczbą albo `{ "normal": 30, "long": 120 }`, gdy dalszy zasięg wiąże się z karą, a `area` ma postać `{ "shape": "burst" | "cone" | "line", "size": n, "friendlyFire": false }` (zob. Pozycje):
   - `uses`: `{ "per": "encounter" | "day", "count": n }`. Po wyczerpaniu użyć akcja znika z menu.
   - `recharge`: `{ "dice": { "count": 1, "sides": 6 }, "from": 5 }`. Na początku walki jest dostępna, użycie ją zużywa, a na początku własnej tury stworzenia wykonuje rzut: `from` lub więcej przywraca ją. Dziennik zapisuje kości w obu przypadkach.
   - `damage.alternatives` (Capability API 1.102): do czterech wielkości zadawanych zamiast pierwszej, każda jako `{ "when": ..., "dice": "1d10", "flat": 3 }`; wygrywa pierwsza spełniona. Typ, klauzule i cechy pozostają własne akcji. `"when": "twoHanded"` obowiązuje, chyba że stworzenie ma `"shield": true`, co odpowiada "lub 8 (1d10 + 3) obrażeń ciętych przy użyciu oburącz" z 5e; `"when": { "selfHealthAtMost": 0.5 }` obowiązuje, dopóki jego zdrowie wynosi najwyżej taką część maksimum, co odpowiada "lub 5 (2d4) obrażeń kłutych, jeśli rój ma połowę punktów życia lub mniej". Prognoza w menu i sam cios odczytują to w bieżącym stanie.
-  - `sequence`: inne akcje tego samego bloku, po kolei, każda z własnym celem. **Tak zapisuje się stworzenie uderzające dwa razy w jednej akcji.** Jeden budżet opłaca całą sekwencję. Sekwencja nie ma własnego efektu i nigdy nie może wskazywać kolejnej sekwencji.
+  - `sequence`: inne akcje tego samego bloku, po kolei, każda z własnym celem. **Tak zapisuje się stworzenie uderzające dwa razy w jednej akcji.** Jeden budżet opłaca całą sekwencję. Sekwencja nie ma własnego ataku ani obrażeń i nie może wskazywać innej sekwencji.
   - `actions` i `lighter` (Capability API 1.856): `actions` określa ilość budżetu zużywaną przez jedno użycie, liczbę całkowitą od 1 do 10 (domyślnie jeden), a `lighter: true` sprawia, że ataki przyjmują stopnie `lighter` z `combat.attackRoll.multipleAttack`. Sekwencja jest opłacana raz, przez własne `actions`, a wskazane przez nią akcje nie są wyceniane ponownie. Akcja `free`, `signature` lub `lair` nie zużywa budżetu, więc nie przyjmuje `actions`. Zobacz [Kolejne ataki i akcje o większym koszcie](#later-attacks-and-actions-that-cost-more).
   - `signature`: `{ "cost": n }`, opłacane własnymi punktami stworzenia zamiast budżetu i dostępne tylko podczas działania kogoś innego: walka oferuje je w oknie między turami (zob. Okna).
   - `reaction`: ten sam obiekt co `mechanics.reaction` wpisu katalogu (zob. Okna): akcji nie ma w menu żadnej tury, a zamiast tego jest oferowana w chwili, którą wskazuje. Reakcja nie jest jednocześnie akcją specjalną i żadna sekwencja nie może jej zawierać.
@@ -794,7 +1268,7 @@ Poniższe liczby to prosty sposób zapisania stworzenia. Stworzenie zapisane we 
 - Rzut obronny wymaga trudności na samej akcji: `save.difficulty` dla rzutu wymuszanego przez akcję lub `saveDifficulty` dla stanu kończonego rzutem obronnym, gdy akcja nie ma własnego rzutu. Akcja bloku jest zapisywana zwykłymi liczbami nawet u stworzenia z kartą, więc liczba należy do akcji. Własny rzut obronny składnika może pominąć `difficulty` i skorzystać z tej samej liczby.
 - `damage.plus` to ta sama lista składników co `plus` wpisu katalogu, odczytywana identycznie: `"damage": { "dice": "1d6", "flat": 2, "type": "piercing", "plus": [{ "dice": "1d4", "type": "fire" }] }` to ugryzienie z osobną ilością obrażeń od żaru, osobno redukowaną przez odporność i osobno podwajaną.
 
-Akcja stworzenia może przywracać punkty życia przez `heal` (kości, stała wartość lub oba), najwyżej do maksimum celu. `targets: "ally"` sięga własnej strony, łącznie z samym stworzeniem; `targets: "any"` sięga obu stron. Bez `targets` sięga drugiej strony jak wcześniej. Te klucze wymagają Capability API 1.121. Leczenie nie zawiera `damage`, `toHit`, `save` ani `area`; `targets` nie przyjmuje `self` ani `sequence`, a sekwencja nie zawiera żadnego z tych kluczy. Healing Touch devy wygląda tak:
+Akcja stworzenia może przywracać punkty życia przez `heal` (kości, stała wartość lub oba), najwyżej do maksimum celu. `targets: "ally"` sięga własnej strony, łącznie z samym stworzeniem; `targets: "any"` sięga obu stron. Bez `targets` sięga drugiej strony. Te klucze wymagają Capability API 1.121. Leczenie nie zawiera `damage`, `toHit`, `save` ani `area`; akcja z `targets` nie może jednocześnie mieć `self` ani `sequence`, a sekwencja nie może mieć ani `heal`, ani `targets`. Healing Touch devy wygląda tak:
 
 ```json
 {
@@ -825,11 +1299,11 @@ Akcja stworzenia może przywracać punkty życia przez `heal` (kości, stała wa
 
 Dla sabatu wiedźm dodaj `"coven": { "id": "marsh_hags", "size": 3, "within": 30 }` obok `spells` oraz `"coven": true` przy każdym wspólnym zaklęciu. Te zaklęcia są oferowane tylko wtedy, gdy co najmniej trzech stojących uczestników walki po stronie rzucającego ma ten identyfikator sabatu, każdy w odległości 30 jednostek odległości zestawu od rzucającego, mierzonej zwykłą odległością pól. Bez planszy liczą się wszyscy stojący członkowie. Użycia każdego zaklęcia stanowią jedną pulę wspólną dla sabatu, kluczowaną identyfikatorem sabatu i wpisem. Blok sabatu wymaga zaklęcia sabatu, a zaklęcie sabatu wymaga bloku; zduplikowane wpisy są odrzucane. Stworzenie zaproponowane przez Mistrza Gry traci `spellcasting` przy przycinaniu, bo skala zagrożenia nie może ograniczyć listy zaklęć.
 
-Testowa kopia szkicu 5e w aplikacji Engine, `docs/development/ruleset-5e-2014.example.json`, zawiera bestiariusz pięciu ręcznie napisanych stworzeń, obejmujących sekwencję, odnowienie, rzut obronny ze stanem, odporności i niewrażliwości, ograniczone użycia, punkty akcji specjalnych i jedno stworzenie zapisane jako karta. Pełny bestiariusz SRD znajduje się w pliku `catalogs/creatures.json` oficjalnego [pakietu 5e (SRD 5.1)](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014).
+Testowa kopia 5e w aplikacji Engine, `docs/development/ruleset-5e-2014.example.json`, zawiera bestiariusz pięciu ręcznie napisanych stworzeń, obejmujących sekwencję, odnowienie, rzut obronny ze stanem, odporności i niewrażliwości, ograniczone użycia, punkty akcji specjalnych i jedno stworzenie zapisane jako karta. Pełny bestiariusz SRD znajduje się w pliku `catalogs/creatures.json` oficjalnego [pakietu 5e (SRD 5.1)](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014).
 
 #### Stworzenie zapisane we własnych pojęciach zestawu zasad
 
-Nie musisz zapisywać stworzenia zwykłymi liczbami. Nadaj mu zamiast tego `sheet` o dokładnie takim kształcie jak karta postaci, a walka zbuduje je jak członka drużyny: zdrowie, obrona, rzuty obronne, inicjatywa, szybkość oraz każdy atak i zdolność z list wynikają z twoich własnych formuł karty. Tak zestaw zasad określa, że przeciwnicy mają te same cechy, umiejętności i listy co postacie, niezależnie od tego, czym są. Toll Warden z Ember Roads:
+Nie musisz zapisywać stworzenia zwykłymi liczbami. Nadaj mu zamiast tego `sheet` o dokładnie takim kształcie jak karta postaci, a walka zbuduje je jak członka drużyny: zdrowie, obrona, rzuty obronne, inicjatywa, szybkość oraz każdy atak i zdolność z list wynikają z twoich własnych formuł karty. Użyj tego w zestawie zasad, w którym przeciwnicy mają te same cechy, umiejętności i listy co postacie. Toll Warden z Ember Roads:
 
 ```json
 {
@@ -859,37 +1333,44 @@ Nie musisz zapisywać stworzenia zwykłymi liczbami. Nadaj mu zamiast tego `shee
 - **Płaci z własnych pul.** Zaczynają pełne, wydaje je na działania z list i otrzymuje droższe warianty płacenia (zaklęcie z wyższej komórki) dokładnie jak członek drużyny, niezależnie od tego, czy decyduje Engine czy Mistrz Gry. Hold the Line strażnika kosztuje go Luck.
 - **Przy torze ran jego zdrowiem jest tor.** Cios zaznacza własny tor stworzenia według `damageKinds`, po uwzględnieniu jego `resist`, `vulnerable` i `immune`, więc stworzenie niewrażliwe na dany rodzaj obrażeń nie otrzymuje od niego znacznika.
 - **Nadal jest przeciwnikiem.** Przy zerze wypada z walki zamiast umierać, nigdy nie wykonuje rzutów przeciw śmierci, ekran pokazuje to samo co zawsze dla przeciwnika i nic z jego karty, a jego wydatki nie są nigdzie zapisywane z powrotem, nawet gdy postać ma to samo imię.
-- **Karta nie dająca żadnego zdrowia** jest pomijana w walce; dziennik początkowy podaje powód, zamiast wpuszczać kogoś, kogo nie można zranić.
+- **Karta nie dająca żadnego zdrowia** jest pomijana w walce; dziennik początkowy podaje powód. Nie dołącza do walki jako stworzenie, którego nikt nie może zranić.
 - Warstwa usuwająca wartość z jednego z pól wyliczeniowych nigdy nie odbiera stworzenia, które jej używa: gdy warstwa jest aktywna, pole przyjmuje dla stworzenia wartość domyślną, dokładnie jak u postaci, i stworzenie nie jest z tego powodu odrzucane.
-- Mistrz Gry też może takie wymyślić; zostaje ograniczone do swojego poziomu (zob. Przeciwnicy, których nikt nie napisał).
+- Mistrz Gry też może wymyślić stworzenie z kartą; jest ono ograniczane do swojego poziomu (zob. Przeciwnicy, których nikt nie napisał).
 - Pakiet dostarczający takie stworzenie deklaruje Capability API 1.34.
 
-Toll Sergeant ze szkicu 5e robi to samo na karcie d20: jego Klasa Pancerza, punkty wytrzymałości, rzuty obronne i dwa zamachy na akcję wynikają z własnych pól i listy ataków.
+Toll Sergeant z testowej kopii 5e robi to samo na karcie d20: jego Klasa Pancerza, punkty wytrzymałości, rzuty obronne i dwa zamachy na akcję wynikają z własnych pól i listy ataków.
 
 #### Przeciwnicy, których nikt nie napisał
 
-Gdy Mistrz Gry wymyśla przeciwnika, Engine dopasowuje propozycję do skali `threat` przed jakimkolwiek rzutem: zdrowie do przedziału poziomu, obronę, premię trafienia i trudności rzutów obronnych do najwyżej dwóch powyżej wartości poziomu, a obrażenia zmniejsza, aż najlepsza runda stworzenia (najsilniejsza sekwencja lub pojedyncza akcja, mierzona wobec jednego celu) mieści się w `damagePerRound` poziomu. Najpierw zmniejsza liczbę kości, potem stały składnik, następnie uderzenie z sekwencji, a dopiero potem rozmiar kości; nigdy nie zmniejsza niczego do zera. Nieistniejące w zestawie zasad nazwy są usuwane: nieznane typy obrażeń, stany i rzuty obronne oraz wszystko poza pierwszymi sześcioma akcjami. Niezadeklarowany poziom wraca do najniższego szczebla skali. Każda zmiana wraca jako zwykłe zdanie, by dziennik mógł opisać działanie.
+Gdy Mistrz Gry wymyśla przeciwnika, Engine dopasowuje propozycję do skali `threat` przed jakimkolwiek rzutem: zdrowie do przedziału poziomu, obronę, premię trafienia i trudności rzutów obronnych do najwyżej dwóch powyżej wartości poziomu, a obrażenia zmniejsza, aż najlepsza runda stworzenia (najsilniejsza sekwencja lub pojedyncza akcja, mierzona wobec jednego celu) mieści się w `damagePerRound` poziomu. Aby zmniejszyć obrażenia, Engine najpierw zmniejsza liczbę kości, potem stałą premię, następnie usuwa uderzenie z sekwencji, a dopiero potem zmniejsza rozmiar kości. Nigdy nie zmniejsza obrażeń do zera. Nieistniejące w zestawie zasad nazwy są usuwane: nieznane typy obrażeń, stany i rzuty obronne oraz wszystko poza pierwszymi sześcioma akcjami. Niezadeklarowany poziom wraca do najniższego szczebla skali. Każda zmiana wraca jako zwykłe zdanie, by dziennik mógł opisać działanie.
 
 Wymyślone stworzenie też można zapisać jako `sheet`, tak samo jak stworzenie bestiariusza; tak wymyślony mag otrzymuje komórki i zaklęcia. Mistrz Gry widzi identyfikatory karty i dozwoloną zawartość każdego, listy odczytywane przez walkę oraz nazwy oferowane dla nich przez katalogi, więc wskazuje zaklęcie nazwą zamiast opisem: wiersz wskazujący wpis katalogu, niezależnie od wielkości liter, staje się tym wpisem, a własne wartości Mistrza Gry (np. przygotowanie zaklęcia) są nakładane na wierzch. Kartę odczytuje się tolerancyjnie, ponieważ napisał ją model: nieznana nazwa jest usuwana, wartość dopasowywana do pola lub kolumny, a liczby zapisane obok karty nie są używane.
 
-Wymyślone stworzenie niebędące bossem jest ograniczone do tego, co otwiera przed nim zestaw zasad. Filtr katalogu z `startFrom` wskazuje pole karty porządkujące wpisy (lista zaklęć pakietu 5e według `class`), a stworzenie zachowuje tylko wpisy, których filtr pasuje do jego własnej wartości tego pola, według dopasowania otwierającego selektor. Czarownik nie ma więc całej listy zaklęć, a stworzenie bez klasy nie otrzymuje nic z katalogu uporządkowanego według klasy. Pozostawione wybory są następnie uzupełniane bez ponownego pytania Mistrza Gry: dla każdej listy, której wiersze liczą się dopiero po wybraniu (`onlyWhen` źródła zdolności bojowych), spośród dostępnych i możliwych do opłacenia z własnych pul wpisów uzupełnia się dla każdej puli niewielką liczbę wpisów (więcej dla bardziej kompetentnego stworzenia), podobnie jak działania dostępne dowolnie. Dobór zależy od temperamentu i kompetencji, tych samych co w walce: stworzenie opiekuńcze lub wspierające sięga po to, co wspomaga jego stronę, lekkomyślne po obrażenia, metodyczne lub cierpliwe po ograniczanie wroga; im większa kompetencja, tym większa szansa na reakcję, kontrę lub coś innego zmieniającego turę. Losowanie używa ziarna samej walki, więc ta sama walka zawsze uzupełnia tak samo. Wiersz wskazany przez Mistrza Gry z takiej listy liczy się jako wybrany.
+Wymyślone stworzenie niebędące bossem jest ograniczone do tego, co otwiera przed nim zestaw zasad. Filtr katalogu z `startFrom` wskazuje pole karty porządkujące wpisy (lista zaklęć pakietu 5e według `class`), a stworzenie zachowuje tylko wpisy, których filtr pasuje do jego własnej wartości tego pola, według tych samych reguł dopasowania, których używa selektor. Czarownik nie ma więc całej listy zaklęć, a stworzenie bez klasy nie otrzymuje nic z katalogu uporządkowanego według klasy. Pozostawione wybory są następnie uzupełniane bez ponownego pytania Mistrza Gry: dla każdej listy, której wiersze liczą się dopiero po wybraniu (`onlyWhen` źródła zdolności bojowych), spośród dostępnych i możliwych do opłacenia z własnych pul wpisów uzupełnia się dla każdej puli niewielką liczbę wpisów (więcej dla bardziej kompetentnego stworzenia), podobnie jak działania dostępne dowolnie. Dobór zależy od temperamentu i kompetencji, tych samych co w walce: stworzenie opiekuńcze lub wspierające sięga po to, co wspomaga jego stronę, lekkomyślne po obrażenia, metodyczne lub cierpliwe po ograniczanie wroga; im większa kompetencja, tym większa szansa na reakcję, kontrę lub coś innego zmieniającego turę. Losowanie używa ziarna samej walki, więc ta sama walka zawsze uzupełnia tak samo. Wiersz wskazany przez Mistrza Gry z takiej listy liczy się jako wybrany.
 
 Lista, której źródło zdolności bojowych podaje `invented: false`, nie jest pokazywana mistrzowi gry dla wymyślonego arkusza, a wszystkie wpisane do niej wiersze są usuwane, także u bossa, wraz ze zdaniem podającym ich nazwy.
 
-Bossa Mistrz Gry opisuje w całości, jako dopuszczalny wyjątek: poza zamkniętą listą nic nie jest odbierane ani uzupełniane.
+Mistrz Gry może opisać bossa w całości, łącznie z wyjątkami od twoich zasad. Na tym etapie Engine nie usuwa z bossa niczego poza listą z `invented: false` i niczego nie uzupełnia.
 
-Następnie oba warianty są ograniczane do swojego poziomu:
+Następnie oba rodzaje wymyślonych stworzeń są ograniczane do swojego poziomu:
 
-- Zdrowie trafia do przedziału poziomu przez jedyne pole, z którego jest odczytywane: maksimum puli jest tym polem albo `sum` zawierającym dokładnie jedno pole (maksimum punktów wytrzymałości w 5e, Toughness w Ember Roads). Formuła zdrowia bez takiego pojedynczego pola pozostaje zapisana bez zmian, a dziennik o tym informuje. Długość toru ran należy do ciebie i nigdy się nie zmienia.
-- Po utworzeniu stworzenia obrona, premia trafienia i trudności rzutów obronnych są ograniczane do wartości poziomu plus dwa, a obrażenia zmniejszane, aż najlepsza runda mieści się w `damagePerRound` poziomu, z uwzględnieniem największej możliwej do opłacenia ceny. Najpierw ustępuje to, co kupuje droższy wariant, potem kości, stały składnik, uderzenie i dopiero na końcu rozmiar kości.
+- Zdrowie trafia do przedziału poziomu przez jedyne pole, z którego jest odczytywane: maksimum puli jest tym polem albo `sum` zawierającym dokładnie jedno pole (maksimum punktów wytrzymałości w 5e, Toughness w Ember Roads). Formuła zdrowia bez takiego pojedynczego pola pozostaje zapisana bez zmian, a dziennik o tym informuje. Engine nigdy nie zmienia długości toru ran.
+- Po utworzeniu stworzenia obrona, premia trafienia i trudności rzutów obronnych są ograniczane do wartości poziomu plus dwa, a obrażenia zmniejszane, aż najlepsza runda mieści się w `damagePerRound` poziomu, z uwzględnieniem największej możliwej do opłacenia ceny. Engine najpierw zmniejsza dodatkowy efekt droższych wariantów, potem liczbę kości, stałą premię, liczbę uderzeń i dopiero na końcu rozmiar kości.
 
 Twój własny bestiariusz nigdy nie jest ograniczany. To napisane przez ciebie dane, więc Engine przyjmuje je w zapisanej postaci.
 
 #### Stworzenia spotykane w dziczy
 
-Capability API 1.863 dodaje trzy klucze losowych spotkań na mapie świata gry, gdzie drużyna napotyka stworzenia danego terenu na drogach i w dziczy. Aplikacja sprawdza te klucze podczas importu zestawu zasad. Losowe spotkania, które je odczytują, nie są jeszcze dostępne w tej wersji, więc na razie klucze tylko przygotowują bestiariusz. Zestaw używający któregokolwiek deklaruje 1.863.
+Capability API 1.863 dodaje trzy klucze dla losowych spotkań na mapie świata gry, podczas których drużyna
+napotyka stworzenia danej krainy na drogach i w dziczy. Engine sprawdza te klucze przy imporcie zestawu
+zasad. Losowych spotkań, które je odczytują, nie ma jeszcze w tej wersji, więc na razie klucze tylko
+przygotowują na nie twój bestiariusz. Zestaw zasad używający któregokolwiek z nich deklaruje 1.863.
 
-Mapa świata nadaje każdemu obszarowi poziom zagrożenia od 1 do 30: niski tam, gdzie zaczyna się gra, wyższy w odległych, surowych rejonach. `combat.threat.wildLevels` określa odpowiadający mu zakres poziomów drużyny jako `[lowest, highest]`. Zestaw 5e zapisałby `[1, 20]`. Bez tego aplikacja użyje najniższego i najwyższego `byLevel` budżetu starcia lub zakresu od 1 do 20, jeśli nie masz budżetu.
+Mapa świata nadaje każdemu obszarowi poziom niebezpieczeństwa od 1 do 30: niski tam, gdzie zaczyna się
+gra, wyższy w jej surowych, odległych zakątkach. `combat.threat.wildLevels` określa, którym poziomom
+twojej drużyny odpowiada ten zakres, jako `[lowest, highest]`. Zestaw zasad 5e zapisałby `[1, 20]`.
+Bez tego klucza Engine użyje najniższego i najwyższego `byLevel` z twojego budżetu spotkania albo
+zakresu od 1 do 20, jeśli nie masz budżetu.
 
 Każde stworzenie może określić, gdzie żyje:
 
@@ -897,13 +1378,20 @@ Każde stworzenie może określić, gdzie żyje:
 "creature": { "tier": "pack", "habitats": ["forest", "swamp"], "…": "…" }
 ```
 
-Tereny to `grassland`, `forest`, `desert`, `snow`, `swamp`, `mountain`, `coast`, `ruins`, `underground` i `urban`. Stworzenie z `habitats` będzie spotykane tylko na tym terenie. Stworzenie bez nich będzie spotykane tam, gdzie nie żyje nic wskazującego dany teren.
+Krainy to `grassland`, `forest`, `desert`, `snow`, `swamp`, `mountain`, `coast`, `ruins`,
+`underground` i `urban`. Stworzenie z `habitats` będzie spotykane tylko w podanych krainach. Stworzenie
+bez nich będzie spotykane wszędzie tam, gdzie nie żyje żadne stworzenie wskazujące daną krainę.
 
-Zapisz `"wild": false` przy stworzeniu, które nigdy nie powinno być spotykane losowo, na przykład zaplanowanym złoczyńcy lub postaci, w którą zmienia zaklęcie. Stworzenie z `legendaryResistance`, `lairInitiative` lub `signaturePoints` jest uznawane za bossa i też nigdy nie jest spotykane losowo.
+Zapisz `"wild": false` przy stworzeniu, które nigdy nie powinno być spotykane losowo, takim jak
+złoczyńca przygotowany na konkretną scenę lub postać, w którą zaklęcie kogoś przemienia. Stworzenie
+z `legendaryResistance`, `lairInitiative` lub `signaturePoints` liczy się jako boss i również nigdy
+nie jest spotykane losowo.
 
-### Pozycje: walka na planszy
+<a id="positions-a-fight-on-a-board"></a>
 
-Walka jest teatrem wyobraźni, dopóki blok nie określi wartości jednego pola planszy. Zadeklaruj `distance`, by można było walczyć na siatce; wtedy ruch, zasięg, obszary, linia widzenia, osłona i uderzenia w odchodzących nabierają znaczenia. Każda z tych wartości jest twoją liczbą; Engine dostarcza wyłącznie planszę.
+## Pozycje: walka na planszy
+
+Walka odbywa się bez planszy (w teatrze wyobraźni), dopóki blok nie określi rozmiaru jednego pola planszy. Zadeklaruj `distance`, by można było walczyć na siatce; wtedy ruch, zasięg, obszary, linia widzenia, osłona i uderzenia w odchodzących nabierają znaczenia. Każda z tych wartości jest twoją liczbą; Engine dostarcza wyłącznie planszę.
 
 ```json
 "distance": { "label": "ft", "perCell": 5 },
@@ -918,11 +1406,11 @@ Ember Roads deklaruje jedną linię i nic więcej – właśnie o to chodzi: res
 "distance": { "label": "paces", "perCell": 2 }
 ```
 
-**Pole.** `distance.perCell` określa, ile TWOICH jednostek odpowiada polu, a `label` jest nazwą jednostki. Używa jej każda odległość w świecie bloku: `economy.movement`, `speed` stworzenia, `reach` i `range` broni oraz `reach` i `range` akcji stworzenia. Katalog z własnym `units.distance` przelicza własne `mechanics.range` i `area.size` swoim `perCell`; katalog bez niego używa tej definicji. Dodatnia odległość jest zaokrąglana do najbliższego pola i nigdy do zera, więc wszystko z podaną liczbą sięga co najmniej jednego. Zero nie jest krótką odległością, lecz zachowuje własne znaczenie: `mechanics.range` równe 0 oznacza siebie lub dotyk (a dotyk innej osoby sięga sąsiedniego pola), zaś 0 w kolumnie `reach` lub `range` broni oznacza brak tego rodzaju zasięgu w wierszu.
+**Pole.** `distance.perCell` określa, ile TWOICH jednostek odpowiada polu, a `label` jest nazwą jednostki. Używa jej każda odległość w bloku `combat`: `economy.movement`, `speed` stworzenia, `reach` i `range` broni oraz `reach` i `range` akcji stworzenia. Katalog z własnym `units.distance` przelicza własne `mechanics.range` i `area.size` swoim `perCell`; katalog bez niego używa tej definicji. Dodatnia odległość jest zaokrąglana do najbliższego pola i nigdy do zera, więc każda ustawiona odległość to co najmniej jedno pole. Zero nie jest krótką odległością, lecz zachowuje własne znaczenie: `mechanics.range` równe 0 oznacza siebie lub dotyk (a dotyk innej osoby sięga sąsiedniego pola), zaś 0 w kolumnie `reach` lub `range` broni oznacza brak tego rodzaju zasięgu w wierszu.
 
-**Czy walka odbywa się na planszy.** Dwa warunki muszą być spełnione: blok deklaruje `distance`, a gra gracza używa stylu walki Tactical. W stylu Turn-Based lub zestawie zasad bez `distance` walka pozostaje teatrem wyobraźni jak dotychczas: każdy może celować w każdego i nic poniżej nie jest odczytywane.
+**Czy walka odbywa się na planszy.** Dwa warunki muszą być spełnione: blok deklaruje `distance`, a gra gracza używa stylu walki Tactical. W stylu Turn-Based lub zestawie zasad bez `distance` walka pozostaje teatrem wyobraźni: każdy może celować w każdego i Engine pomija reguły z tej sekcji. W stylu Narrated Engine nie rozpoczyna walki według zestawu zasad: mistrz gry opisuje walkę w fabule, a twój blok `combat` niczego nie rozstrzyga.
 
-**Które style może wykorzystywać gra.** `combat.styles` wskazuje identyfikatory stylów walki, które może wykorzystywać gra z twoim zestawem zasad: `classic`, `tactical` lub styl zarejestrowany przez klienta (do 8, każdy raz, w tym co najmniej jeden z `classic` i `tactical`). Po pominięciu wszystkie style są oferowane jak wcześniej. Zestaw zasad, którego reguły wymagają planszy (obszary, zasięg, osłona, flankowanie), podaje `"styles": ["tactical"]`: kreator **New Game** (nowa gra) i ustawienia gry oferują wtedy tylko Tactical, więc jej walki zawsze mają pozycje. Gra zapisana wcześniej ze stylem, którego nie wymieniasz, używa pierwszego wymienionego stylu, który klient potrafi narysować (pierwszego wymienionego stylu wbudowanego, jeśli klient nie ma wymienionego stylu rejestrowanego), a gry nie można utworzyć ani przełączyć w ustawieniach na pominięty styl. Trwająca już walka zachowuje styl, w którym się rozpoczęła. Lista obowiązuje niezależnie od tego, czy reżyser walki jest włączony, więc ogranicza także własne bitwy Turn-Based i Tactical aplikacji Marinara z twoim zestawem zasad. Zestaw używający `styles` wymaga Capability API 1.379.
+**Które style może wykorzystywać gra.** `combat.styles` wskazuje identyfikatory stylów walki, które może wykorzystywać gra z twoim zestawem zasad: `classic`, `tactical`, `narrated` lub styl zarejestrowany przez klienta (do 8, każdy raz, w tym co najmniej jeden z `classic`, `tactical` i `narrated`). Po pominięciu wszystkie style są oferowane. Styl `classic` to ten, który aplikacja nazywa **Turn-Based**. Zestaw zasad, którego reguły wymagają planszy (obszary, zasięg, osłona, flankowanie), podaje `"styles": ["tactical"]`: kreator **New Game** (nowa gra) i ustawienia gry oferują wtedy tylko Tactical, więc jej walki zawsze mają pozycje. Gra zapisana wcześniej ze stylem, którego nie wymieniasz, używa pierwszego wymienionego stylu, który klient potrafi narysować (pierwszego wymienionego stylu wbudowanego, jeśli klient nie ma wymienionego stylu rejestrowanego), a gry nie można utworzyć ani przełączyć w ustawieniach na pominięty styl. Trwająca już walka zachowuje styl, w którym się rozpoczęła. Lista obowiązuje niezależnie od tego, czy reżyser walki jest włączony, więc ogranicza także własne bitwy Turn-Based i Tactical aplikacji Marinara z twoim zestawem zasad. Zestaw używający `styles` wymaga Capability API 1.379 albo 1.878, gdy z tych trzech wymienia tylko `narrated`. Wymień `narrated`, jeśli twój zestaw ma zostawiać graczom ten wybór.
 
 ```json
 "combat": {
@@ -932,11 +1420,15 @@ Ember Roads deklaruje jedną linię i nic więcej – właśnie o to chodzi: res
 }
 ```
 
-**Co widzi gracz.** Plansza jest rysowana z terenem stylu taktycznego. Każde pole jest przyciskiem dostępnym wskaźnikiem lub strzałkami i opisuje, czym jest, kto na nim stoi oraz co oznacza dla niego częściowo dokonywany wybór. Ruch podświetla pola oferowane przez menu, każde z kosztem W TWOJEJ JEDNOSTCE, rysuje trasę i oznacza bursztynowo każde pole, którego trasa wywołałaby uderzenie, podając napastników pod planszą. Opcja wymagająca celu jednocześnie podświetla dozwolone osoby na planszy i liście. Opcja z `area` jest kierowana na pole, a pole pod wskaźnikiem wskazuje objęte osoby, w tym sojuszników. Pozostały ruch jest pokazywany obok budżetów, ponownie w twojej jednostce. Ekran niczego z tego nie mierzy: każde pole, koszt, trasa, cel i punkt celowania przychodzą z serwera.
+**Co widzi gracz.** Plansza jest rysowana z terenem stylu taktycznego. Każde pole jest przyciskiem dostępnym wskaźnikiem lub strzałkami i opisuje, czym jest, kto na nim stoi oraz jak wpłynąłby na nie twój bieżący wybór. Ruch podświetla pola oferowane przez menu, każde z kosztem W TWOJEJ JEDNOSTCE, rysuje trasę i oznacza bursztynowo każde pole, którego trasa wywołałaby uderzenie, podając napastników pod planszą. Opcja wymagająca celu jednocześnie podświetla dozwolone osoby na planszy i liście. Opcja z `area` jest kierowana na pole, a pole pod wskaźnikiem wskazuje objęte osoby, w tym sojuszników. Pozostały ruch jest pokazywany obok budżetów, ponownie w twojej jednostce. Ekran niczego z tego nie mierzy: każde pole, koszt, trasa, cel i punkt celowania przychodzą z serwera.
 
-**Ruch.** Przydział na turę to `economy.movement` członka drużyny albo własne `speed` stworzenia, podzielone przez `perCell` i zaokrąglone W DÓŁ, zawsze co najmniej jedno pole, jeśli ruch jest w ogóle możliwy. Odnawia się na początku własnej tury posiadacza i można go wydawać przed akcjami, między nimi i po nich: ruch, uderzenie, kolejny ruch. Przy `economy.movementCosts` tura zaczyna się bez ruchu, który trzeba kupić (zobacz niżej **Chodzenie za akcję**). Wejście na pole kosztuje jeden lub więcej na trudnym terenie. Osiem kierunków kosztuje tyle samo, ponieważ tak gra się na siatkach stołowych, dla których powstał ten system. Można przejść przez sojusznika, ale nie zatrzymać się na nikim; przeciwnik jest ścianą; nie można wejść w stałą przeszkodę ani ściąć narożnika między dwoma zablokowanymi polami.
+<a id="movement-and-walking-that-costs-an-action"></a>
 
-**Chodzenie za akcję** (Capability API 1.864). Domyślnie każda tura zaczyna się z pełnym ruchem, a `dash` dodaje drugi taki sam. System, w którym ruch zużywa jedną z akcji tury, zapisuje `movementCosts` w `combat.economy`:
+### Ruch i chodzenie kosztujące akcję
+
+**Ruch.** Przydział na turę to `economy.movement` członka drużyny albo własne `speed` stworzenia, podzielone przez `perCell` i zaokrąglone W DÓŁ, zawsze co najmniej jedno pole, jeśli ruch jest w ogóle możliwy. Odnawia się na początku własnej tury posiadacza i można go wydawać przed akcjami, między nimi i po nich: ruch, uderzenie, kolejny ruch. Przy `economy.movementCosts` tura zaczyna się bez przydziału ruchu, który trzeba kupić (zob. **Chodzenie, które kosztuje akcję** niżej). Wejście na pole kosztuje jeden lub więcej na trudnym terenie. Osiem kierunków kosztuje tyle samo, ponieważ tak gra się na siatkach stołowych, dla których powstał ten system. Można przejść przez sojusznika, ale nie można zatrzymać się na zajętym polu. Nie można przejść przez przeciwnika, wejść na zablokowane pole ani ściąć narożnika między dwoma zablokowanymi polami.
+
+**Chodzenie, które kosztuje akcję** (Capability API 1.864). Bez tego klucza każda tura zaczyna się z całym przydziałem chodzenia, a `dash` dodaje kolejny. System, w którym poruszanie się zużywa jedną z akcji tury, zapisuje `movementCosts` w `combat.economy`:
 
 ```json
 "economy": {
@@ -946,14 +1438,14 @@ Ember Roads deklaruje jedną linię i nic więcej – właśnie o to chodzi: res
 }
 ```
 
-`budget` to budżet opłacający chodzenie. Musi należeć do `budgets` i mieć `per: "turn"`, żeby kupiony ruch nie przechodził do następnej tury. Klucz wymaga też `economy.movement` i `combat.distance.perCell`, bo bez nich nie ma ani szybkości do kupienia, ani planszy.
+`budget` to budżet, z którego płaci się za chodzenie. Musi być jednym z `budgets` i mieć `per: "turn"`, żeby kupiony ruch nie przechodził na następną turę. Klucz wymaga też `economy.movement` i `combat.distance.perCell`, bo bez nich nie ma szybkości do kupienia ani planszy.
 
 - Tura i walka zaczynają się bez ruchu do wykorzystania.
 - Wybranie ruchu dalszego niż pozostały zapas kupuje pełną szybkość za 1 punkt tego budżetu, tyle razy, ile potrzeba, za jednym wyborem. Nie ma osobnego przycisku. Koszt jest pobierany na początku ruchu, a ruch przerwany reakcją nie kosztuje ponownie po wznowieniu.
 - Gdy posiadacz wybiera coś innego zużywającego ten budżet (uderzenie, zaklęcie, wstawanie), pozostały ruch przepada. Darmowe opcje, reakcje i wydatki z innego budżetu go nie kończą. Ruch przyznany przez samą opcję, np. `dash`, pozostaje.
 - Wstawanie, dosiadanie i zsiadanie kosztują 1 punkt tego budżetu i nie zużywają ruchu.
 - Skakanie, ostrożne chodzenie, wydostawanie się przez wspinaczkę oraz lot w górę lub w dół też są ruchami. Każdy jest dostępny, gdy pozostały zapas pokrywa koszt lub można kupić odpowiednią szybkość, i kupuje potrzebny ruch w ten sam sposób.
-- Kupiona szybkość dodaje naraz wszystkie sposoby poruszania się, także lot i pływanie. Ruch łączący je jest wyceniany według największej szybkości.
+- Kupienie szybkości dodaje ruch dla wszystkich sposobów poruszania się naraz, także latanie i pływanie. Chodzenie, które je łączy, jest wyceniane według najszybszej szybkości.
 
 Przyjmij szybkość 25 na siatce pięciostopowej, w turze z trzema akcjami na otwartym terenie:
 
@@ -967,9 +1459,13 @@ Przyjmij szybkość 25 na siatce pięciostopowej, w turze z trzema akcjami na ot
 | Trzy uderzenia | Ruch jest niedostępny |
 | Przejście 25 stóp, a potem opcja o koszcie 2 | 3 |
 
-`dash` działa jak wcześniej: daje pełną szybkość za swój koszt. Zestaw zasad z płatnym chodzeniem zwykle pomija `dash` w `standard`. Stan przyznający `dash` z własnego budżetu pozwala zapisać dodatkową akcję przeznaczoną wyłącznie na ruch.
+`dash` przyznaje pełną szybkość za swój koszt. Zestaw zasad z kosztami chodzenia zwykle pomija `dash` w `standard`. Stan, który przyznaje `dash` z własnego budżetu, to sposób zapisania dodatkowej akcji, którą można wydać tylko na ruch.
 
 Na planszy każde pole osiągalne za pozostały budżet jest podświetlone i pokazuje odległość. Pole wymagające akcji dodaje "1 akcja" lub "2 akcje" i ma przygaszony odcień. Dziennik walki dodaje "(zużywa 2 akcje)" do ruchu, który kupił odległość.
+
+<a id="other-ways-of-moving-and-flying"></a>
+
+### Inne sposoby poruszania się i latanie
 
 **Inne sposoby poruszania się** (Capability API 1.113). `speeds` stworzenia podaje, jak porusza się poza chodzeniem, `{ "fly": 60, "swim": 30, "climb": 30, "burrow": 20 }` w twojej jednostce, a `"hover": true` oznacza, że latający nie musi się ruszać, aby utrzymać się w powietrzu (wymaga szybkości `fly`). Wartości członka drużyny pochodzą z karty przez `economy.movementModes`, odwołania do wartości z takimi samymi kluczami, jak szybkość pływania z rasy albo szybkość lotu z zaklęcia; zero oznacza brak takiego sposobu poruszania się. `speed` i `economy.movement` pozostają chodzeniem. Na planszy:
 
@@ -979,7 +1475,7 @@ Na planszy każde pole osiągalne za pozostały budżet jest podświetlone i pok
 - wspinający się pokonuje stopień dowolnej wysokości za cenę podłoża, na które wchodzi;
 - szybkość kopania jest przekazywana Mistrzowi Gry, a na planszy działa jak chodzenie, bo plansza nie ma podłoża, w którym można drążyć tunele.
 
-Każdy krok jest wykonywany najtańszym sposobem, który ma jeszcze dość zapasu. Walka bez planszy nic z tego nie odczytuje, a ktoś, kto tylko chodzi, porusza się dokładnie jak wcześniej.
+Każdy krok jest wykonywany najtańszym sposobem, który ma jeszcze dość zapasu. Walka bez planszy pomija te szybkości, a na uczestników, którzy tylko chodzą, nie ma to wpływu.
 
 **Wysokość lotu** (Capability API 1.114). Na planszy, dla której zestaw podaje `combat.elevation.levelHeight` i `combat.distance.perCell`, latający otrzymuje opcje Fly up i Fly down w miejscu, w którym się znajduje, każdą kosztującą równowartość jednego poziomu lotu (poziom 5 stóp na polach 5-stopowych to jedno pole). Może wznieść się do 20 poziomów nad podłożem, nad którym się znajduje. Dopóki jest w powietrzu:
 
@@ -989,9 +1485,13 @@ Każdy krok jest wykonywany najtańszym sposobem, który ma jeszcze dość zapas
 - wyjście z zasięgu kogoś, dla kogo jest za wysoko, nie prowokuje uderzenia;
 - powalony, przewrócony lub unieruchomiony do szybkości zero spada na podłoże pod sobą zgodnie z `falling`, chyba że ma `hover`.
 
-Wlot na podłoże tak wysokie jak on lub wyższe oznacza lądowanie, tak jak latający na ziemi wlatuje na klif. Nie ma nowego klucza: Engine sprzed 1.114 trzyma latających na ziemi, więc pakiet polegający na wysokości deklaruje 1.114.
+Latający, który wlatuje na podłoże na swojej wysokości lub wyższe, ląduje tam, tak jak latający na ziemi może wlecieć na klif. Nie ma nowego klucza: Engine sprzed 1.114 trzyma latających na ziemi, więc pakiet polegający na wysokości deklaruje 1.114.
 
-**W powietrzu** (Capability API 1.354). Na każdej planszy to, czy latający jest w powietrzu, stanowi jego osobny stan: latający bez chodzenia lub z `hover` zaczyna w powietrzu; ten na ziemi startuje darmową opcją **Take off** (start), przez lot w górę lub krok możliwy tylko dzięki lotowi (nad wodą lub tam, gdzie lot jest tańszy niż chodzenie), a ląduje darmową opcją **Land** (lądowanie; tylko jeśli umie chodzić) lub gdy zostanie przewrócony, powalony lub unieruchomiony do szybkości zero, chyba że zawisa w powietrzu. Lot w dół do ziemi pozostawia go w powietrzu na wysokości podłoża, dopóki nie wyląduje. Gdy jest w powietrzu, używa swojej grafiki lotu. Żadna inna część zasad jeszcze nie odczytuje tego stanu.
+**W powietrzu** (Capability API 1.354). Na każdej planszy Engine śledzi, czy każdy latający jest w powietrzu: latający bez chodzenia lub z `hover` zaczyna w powietrzu; ten na ziemi startuje darmową opcją **Take off** (start), przez lot w górę lub krok możliwy tylko dzięki lotowi (nad wodą lub tam, gdzie lot jest tańszy niż chodzenie), a ląduje darmową opcją **Land** (lądowanie; tylko jeśli umie chodzić) lub gdy zostanie przewrócony, powalony lub unieruchomiony do szybkości zero, chyba że zawisa w powietrzu. Użycie opcji Fly down do dotarcia do ziemi pozostawia go w powietrzu na wysokości podłoża, dopóki nie wyląduje. Gdy jest w powietrzu, używa swojej grafiki lotu. Żadna inna część zasad jeszcze nie odczytuje tego stanu.
+
+<a id="reach-range-and-areas"></a>
+
+### Zasięg wręcz, zasięg dystansowy i obszary
 
 **Zasięg wręcz i dystansowy.** Wiersz broni pobiera je z `combat.attacks[].reach` i `.range`, każde z kolumny tej samej listy lub tej samej liczby dla wszystkich wierszy:
 
@@ -1011,19 +1511,18 @@ Wlot na podłoże tak wysokie jak on lub wyższe oznacza lądowanie, tak jak lat
 
 Kolumna o wartości 0 oznacza brak danego rodzaju zasięgu w wierszu, dzięki czemu zwykły miecz może być na jednej liście z toporem do rzucania. Wiersz zupełnie bez zasięgu wręcz sięga jednego pola. Akcja stworzenia używa własnego `reach` lub `range`, a zdolność katalogu – `mechanics.range` (0 oznacza siebie lub dotyk, czyli jedno pole przy wskazaniu innej osoby).
 
-Wiersz z OBU zasięgami jest bronią rzucaną: w zasięgu wręcz jest zamachem, dalej strzałem. Poniższe zasady strzału nie dotyczą więc broni trzymanej w dłoni, można też uderzyć nią przechodzącego przeciwnika, czego nie da się zrobić łukiem.
+Wiersz z OBU zasięgami jest bronią rzucaną: w zasięgu wręcz wykonuje atak wręcz, a dalej atak dystansowy. Poniższe zasady strzału nie dotyczą ataku wręcz. Bronią rzucaną można uderzyć przechodzącego przeciwnika, a łukiem nie.
 
-Akcja stworzenia może też zawierać swój `area`, we własnej jednostce: `{ "shape": "cone",
-"size": 15 }`, z `"friendlyFire": false` chroniącym własną stronę. Dzięki temu broń oddechowa jest rzeczywistym stożkiem na planszy, a nie liczbą celów. Sekwencja nie ma własnego kształtu; mają go wskazywane akcje. Walka bez planszy ignoruje kształt i używa `targetCount`, więc wpis stworzenia może podać oba i pozostać zgodny z prawdą w obu trybach.
+Akcja stworzenia może też zawierać swój `area`, we własnej jednostce: `{ "shape": "cone", "size": 15 }`, z `"friendlyFire": false` chroniącym własną stronę. Dzięki temu broń oddechowa jest rzeczywistym stożkiem na planszy, a nie liczbą celów. Sekwencja nie ma własnego kształtu; mają go wskazywane akcje. Walka bez planszy ignoruje kształt i używa `targetCount`, więc ustaw oba klucze w akcji stworzenia, żeby obsługiwała oba przypadki.
 
-**Jak daleko można posłać obszar.** Określa to `range`: kula rzucana na sto stóp ma tę wartość. Bez zasięgu wybuch następuje tam, gdzie go umieszczono, na własnym polu wykonawcy, a stożek lub linię można skierować na dowolne pole w obrębie rysowanej długości, ponieważ pole określa tu tylko kierunek. Dotyczy to zarówno `mechanics.area` wpisu katalogu, jak i stworzenia.
+**Jak daleko można posłać obszar.** Określa to `range`: kula rzucana na sto stóp ma zasięg 100 stóp. Bez zasięgu wybuch jest wyśrodkowany na własnym polu wykonawcy, a stożek lub linię można skierować na dowolne pole w obrębie rysowanej długości, ponieważ pole określa tu tylko kierunek. Dotyczy to zarówno `mechanics.area` wpisu katalogu, jak i stworzenia.
 
-`ranged` określa koszt strzału ponad zwykłą odległość `normal` lub przy przeciwniku na sąsiednim polu. Każdy wariant to `"disadvantage"` albo `"normal"`; pominięcie bloku usuwa oba koszty. Zamach nigdy nie jest strzałem, więc nie dotyczą go żadne z tych zasad, podobnie jak broni rzucanej użytej w zasięgu wręcz.
+`ranged` określa karę za strzał ponad zwykłą odległość `normal` lub przy przeciwniku na sąsiednim polu. Każdy wariant to `"disadvantage"` albo `"normal"`; pominięcie bloku usuwa obie kary. Zamach nigdy nie jest strzałem, więc nie dotyczą go żadne z tych zasad, podobnie jak broni rzucanej użytej w zasięgu wręcz.
 
 **Obszary.** `mechanics.area` wpisu staje się rzeczywistym kształtem na planszy, kierowanym na pole, a nie osobę; `targetCount` go nie dotyczy: to kształt określa liczbę objętych osób. Obejmuje wszystkich na polach, przyjaciół i wrogów, chyba że wpis podaje `"friendlyFire": false`.
 
 ```
-burst, size 2, aimed at X        cone, size 3, aimed right      line, size 3, aimed right
+burst, size 1, aimed at X        cone, size 3, aimed right      line, size 3, aimed right
 . . . . .                        . . . .                        . . . .
 . # # # .                        . . # .                        A # # #
 . # X # .                        A # # #                        . . . .
@@ -1035,17 +1534,21 @@ Wybuch obejmuje każde pole w odległości jego rozmiaru od wskazanego pola. Sto
 
 Linia w `mechanics.area` wpisu lub w `area` akcji stworzenia może zawierać `width` w tej samej jednostce co `size`, zaokrąglane do pól z minimum jednego pola (Capability API 1.128), np. `{ "shape": "line", "size": 60, "width": 10 }` dla linii o długości 60 stóp i szerokości 10 stóp; pomiń je dla szerokości jednego pola, a parzysta szerokość w polach umieszcza dodatkową kolumnę po lewej stronie rzucającego.
 
-**Linia widzenia i osłona.** Prosta linia pól między uczestnikami: ściana lub góra na niej blokuje strzał i rozchodzenie się obszaru za nią, a celu nie ma w menu. Przez wodę widać: strzał przelatuje nad rzeką, a obszar w kształcie linii biegnie nad nią dalej. Własne walki Engine używają tego samego testu widoczności.
+<a id="line-of-sight-cover-and-height"></a>
+
+### Linia widzenia, osłona i wysokość
+
+**Linia widzenia i osłona.** Engine sprawdza prostą linię pól między atakującym a celem. Ściana lub góra na tej linii blokuje strzał i rozchodzenie się obszaru za nią, a celu nie ma w menu. Woda nie blokuje widoczności: strzał przelatuje nad rzeką, a obszar w kształcie linii biegnie nad nią dalej. Własne walki Engine używają tego samego testu widoczności.
 
 Osłonę odczytuje się z miejsca atakującego, według linii narożnikowych z opcjonalnej reguły siatki z DMG: z najlepszego narożnika atakującego jedna linia do każdego narożnika pola celu. Trzy lub cztery linie przechodzące przez ścianę lub górę to osłona trzech czwartych; dowolna linia przechodząca przez nie albo przez teren stanowiący osłonę (las, ruiny) to połowiczna osłona; sam niski teren nigdy nie daje więcej niż połowę. Cel, którego atakujący w ogóle nie widzi, ma pełną osłonę i nie ma go w menu. Przeciw atakowi cel stojący na terenie stanowiącym osłonę ma co najmniej połowiczną osłonę, jak zawsze; rzutowi obronnemu pomaga tylko to, co leży między celem a efektem.
 
 - `cover.bonus` to wartość, jaką połowiczna osłona dodaje do obrony, przeciw której wykonuje się atak; dziennik to odnotowuje.
 - `cover.threeQuarters` (Capability API 1.74) to wartość dodawana przez osłonę trzech czwartych; bez niego `bonus` służy obu.
-- `cover.saves` (1.74) wskazuje rzuty obronne, którym także pomaga osłona, przeciw własnemu rzutowi obronnemu akcji (nigdy rzutowi kończącemu stan ani podtrzymującemu koncentrację): od miejsca, w którym ląduje wybuch, a od twórcy w przypadku wszystkiego innego. Dziennik także to odnotowuje.
+- `cover.saves` (1.74) wskazuje rzuty obronne, którym także pomaga osłona. Dotyczy własnego rzutu obronnego akcji, nigdy rzutu kończącego stan ani podtrzymującego koncentrację. Osłonę mierzy się od miejsca wybuchu, a w pozostałych przypadkach od stworzenia, które użyło akcji. Dziennik odnotowuje też tę premię.
 - `cover.creatures` (1.74) sprawia, że każdy stojący na drodze, przyjaciel czy wróg, daje połowiczną osłonę.
 - Rzut obronny, którego tekst mówi, że cel nic nie zyskuje z osłony (Sacred Flame z 5e), zawiera `"ignoresCover": true` (1.74), w `mechanics.save` wpisu, `save` akcji stworzenia lub `save` użycia przedmiotu.
 
-**Wysokość.** Plansza może mieć wysokość, do trzech poziomów, a każda walka z pozycjami chodzi i widzi według niej niezależnie od zestawu: wejście o poziom wyżej kosztuje jedno pole więcej, zejście nic nie kosztuje, stopień o dwa poziomy lub więcej to klif, po którym nikt nie chodzi (i na który nikt nie zostaje wepchnięty), a teren wyższy niż oba końce blokuje widoczność. Przy strzale w dół z wyższego terenu niska osłona pomiędzy niczego nie ukrywa. Zestaw określa, co dodaje jego system, przez `elevation` (Capability API 1.75; wymaga `distance`):
+**Wysokość.** Plansza może mieć wysokość, do trzech poziomów, a w każdej walce z pozycjami wysokość wpływa na ruch i widoczność, niezależnie od zestawu zasad: wejście o poziom wyżej kosztuje jedno pole więcej, zejście nic nie kosztuje, stopień o dwa poziomy lub więcej to klif, po którym nikt nie chodzi (i na który nikt nie zostaje wepchnięty), a teren wyższy niż atakujący i cel blokuje widoczność. Przy strzale w dół z wyższego terenu niska osłona pomiędzy niczego nie ukrywa. Zestaw określa, co dodaje jego system, przez `elevation` (Capability API 1.75; wymaga `distance`):
 
 ```json
 "elevation": {
@@ -1061,374 +1564,33 @@ Osłonę odczytuje się z miejsca atakującego, według linii narożnikowych z o
 - `rangeBonus` to liczba pól, o którą dalej sięga strzał z wyższego terenu.
 - `falling` to skutek upadku: ktoś zepchnięty ze stopnia o dwa poziomy lub więcej ląduje niżej i otrzymuje `dice` za każde `per` wysokości upadku (poziomy razy `levelHeight`), najwyżej `max` kości, typu `type`, a potem stan `prone`, jeśli taki istnieje. Kośćmi rzuca się tak, jak system rzuca obrażenia: sumuje się je albo przy `dice-pool` liczy jako sukcesy pomniejszone o pochłanianie. Upadek jest ciosem jak każdy inny, więc może kogoś powalić lub przerwać jego koncentrację. Dziennik podaje, z jakiej wysokości ktoś spadł. Bez `falling` upadek jest odnotowywany i nic nie robi.
 
-**Uderzenia w odchodzących.** Zadeklaruj `opportunity.budget`; gdy walczący wychodzi z zasięgu stojącego wroga, który może działać, ma ten budżet i coś do uderzenia wręcz, ruch ZATRZYMUJE SIĘ w bieżącym miejscu, a wróg otrzymuje pytanie o uderzenie. Przyjęcie zużywa budżet i rozstrzyga ten sam atak dokładnie jak we własnej turze; przepuszczenie nic nie kosztuje. Potem ruch wznawia się z miejsca zatrzymania, płacąc za każde przebyte pole, a uderzenie powalające poruszającego się kończy ruch tam, gdzie upadł. Każdy ma jedną okazję na cały ruch, niezależnie od liczby wyjść trasy z tego samego zasięgu. `disengage` zapobiega temu przez resztę tury; zestaw zasad bez `opportunity` nie ma żadnej z tych mechanik.
+<a id="strikes-at-somebody-walking-away"></a>
+
+### Uderzenia w odchodzącego
+
+**Uderzenia w odchodzących.** Zadeklaruj `opportunity.budget`; gdy walczący wychodzi z zasięgu stojącego wroga, który może działać, ma ten budżet i coś do uderzenia wręcz, ruch ZATRZYMUJE SIĘ w tym miejscu, a Engine pyta wroga, czy chce uderzyć. Uderzenie zużywa budżet i jest rozstrzygane tak samo jak ten atak we własnej turze wroga. Rezygnacja nic nie kosztuje. W obu przypadkach ruch wznawia się z miejsca zatrzymania, płacąc za każde przebyte pole, a uderzenie powalające poruszającego się kończy ruch tam, gdzie upadł. Każdy ma jedną okazję na cały ruch, niezależnie od liczby wyjść trasy z tego samego zasięgu. `disengage` zapobiega temu przez resztę tury; zestaw zasad bez `opportunity` nie ma żadnej z tych mechanik.
 
 Pytanie jest OKNEM i zatrzymuje całą walkę: nic nie rusza, dopóki wszyscy pytani nie odpowiedzą. Za członka drużyny odpowiada gracz, wybierając uderzenie lub sąsiednie Pass; za pozostałych odpowiada ich prowadzący, a za bossa Mistrza Gry – jego własna decyzja. Zob. Okna poniżej.
 
-**Co przeciwnik robi z planszą.** Przeciwnik nieprowadzony przez nikogo ocenia każde osiągalne pole względem każdej dostępnej z niego opcji, odejmuje wartość za każde uderzenie wywołane ruchem i woli pozostać w miejscu, jeśli już może wykonać najlepszą akcję. Gdy nic nie jest w zasięgu, skraca dystans; najpierw sprintem, jeśli lista `standard` zawiera `dash`. Przy `movementCosts` porównuje chodzenie za akcję z uderzeniem, zbliża się nawet bez początkowego ruchu, nie wydaje ostatniej akcji na Disengage, po którym nie może odejść, nie teleportuje się tam, gdzie wystarczyłby ruch, na który go stać, i nie wykonuje sprintu `dash` opłacanego z budżetu chodzenia.
+<a id="what-an-opponent-does-with-a-board"></a>
+
+### Jak przeciwnik korzysta z planszy
+
+**Co przeciwnik robi z planszą.** Przeciwnik prowadzony przez Engine ocenia każde osiągalne pole względem każdej dostępnej z niego opcji, odejmuje wartość za każde uderzenie wywołane ruchem i woli pozostać w miejscu, jeśli już może wykonać najlepszą akcję. Gdy nic nie jest w zasięgu, skraca dystans; najpierw sprintem, jeśli lista `standard` zawiera `dash`. Przy `movementCosts` waży chodzenie kosztujące akcję względem uderzenia, zbliża się, startując bez żadnego ruchu, nie wydaje ostatniej akcji na Disengage, jeśli nie mógłby potem odejść, nie teleportuje się tam, gdzie wystarczyłoby opłacalne chodzenie, i nie sprintuje przez `dash` opłacany z budżetu chodzenia.
 
 **Możliwe odmowy.** `out-of-reach` (poza zasięgiem), `no-line-of-sight` (stała przeszkoda na drodze), `unreachable` (pole, którego ruch nie może opłacić lub na którym nie może się zakończyć) i `bad-cell` (obszar skierowany w niedozwolone miejsce).
 
-### Co walka robi z twoim blokiem na serwerze
+<a id="windows-holding-the-fight-open"></a>
 
-Gra, której zestaw zasad deklaruje `combat`, otrzymuje walkę rozstrzyganą przez ten blok, w tym samym zapisanym obiekcie bitwy, którego Engine używał dotychczas:
+## Okna: wstrzymywanie walki
 
-- **Kto uczestniczy.** Mistrz Gry wskazuje walczących; Engine odczytuje liczby każdego członka drużyny z jego własnej karty. Członek bez karty dla twojego zestawu zasad jest odrzucany imiennie, zamiast otrzymać liczby, których nie ma w twoim zestawie.
-- **Skąd pochodzą liczby przeciwnika**, w tej kolejności: stworzenie wskazane przez Mistrza Gry w bestiariuszu, następnie stworzenie o etykiecie pasującej do imienia przeciwnika, potem blok statystyk zaproponowany przez Mistrza Gry dla tej walki i ograniczony do skali zagrożenia, a na końcu zwykłe stworzenie zbudowane z liczb poziomu. Każdy wariant zastępczy i każde ograniczenie jest zapisywane zwykłymi słowami, by walka mogła wyjaśnić działanie. Zestaw zasad bez wpisu bestiariusza, propozycji i skali zagrożenia odrzuca walkę zamiast ją wymyślać.
-- **Karty są zapisem stanu.** Zdrowie, pule, stany, koncentracja i liczniki zasad umierania są zapisywane przez własne reguły karty po każdej zaakceptowanej akcji, więc ponowne wczytanie w trakcie walki pokazuje dokładnie jej ostatni stan; nie ma końcowego rozliczenia bitwy, które mogłoby się z nim nie zgadzać.
-- **Menu określa jedyne dozwolone działania.** Każdy działający, gracz lub przeciwnik, wybiera identyfikator z tego samego menu generowanego przez blok. Przeciwnik prowadzony przez Engine wybiera z niego według własnej taktyki Engine, a przeciwnik prowadzony przez Mistrza Gry otrzymuje prośbę o wybór jednego identyfikatora z tego samego menu, z twoimi liczbami i bez ujawniania wyników kości.
-- **Twoje kości.** Walka przechowuje własne ziarno i kursor, więc po odczycie z dysku kontynuuje z kośćmi, którymi i tak by rzuciła.
+W niektórych chwilach odpowiedzieć może ktoś inny niż działający uczestnik walki. Engine wstrzymuje walkę i pyta tę osobę, zamiast decydować za nią. Taka przerwa nazywa się oknem.
 
-### Na ekranie
-
-Walka odbywa się na ekranie bitwy w twoich słowach. Menu zawiera twoje ataki, zdolności, testy przeciwstawne i wymienione akcje standardowe; każda wskazuje koszt z twoich budżetów i pul. Widać kolejność tur, rundę, każdy nazwany stan z pozostałymi rundami, punkty tymczasowe, koncentrację i dwa liczniki zasad umierania. Reguła umierania z `kind: "value"` pokazuje jeden licznik w postaci kropek, a obok zranienie i zgubę, gdy przekraczają 0. Dziennik podaje każdy test: "Test odzyskania stabilności Miry: 15 przeciw 12, sukces. Umieranie z 2 na 1." Podsumowanie walki dla mistrza gry podaje liczbowo umieranie, zranienie i zgubę. Dziennik pokazuje rzeczywiste obliczenia w twoich pojęciach: "Juno attacks Rust jackal with Road axe: 8 (5 + 3) + 3 = 11 against Guard 6, a hit." Każda zaakceptowana akcja jest natychmiast zapisywana na karcie, więc ponowne wczytanie w trakcie walki jest dokładne, a Mistrz Gry otrzymuje później informację, by nie zmieniać tych liczb ponownie.
-
-Walka z pozycjami jest rysowana na planszy zamiast na scenie z portretami; działania gracza opisuje sekcja Pozycje. Każda odległość na planszy, w menu i dzienniku jest podawana w TWOJEJ jednostce: "Juno moves to 4, 6 for 6 paces and has 2 paces left."
-
-### Testy przeciwstawne: chwytanie, pchanie, uwalnianie się
-
-Niektóre ruchy nie są atakiem przeciw obronie, lecz testem przeciwstawnym: obie strony rzucają, a ta, której pójdzie lepiej, dopina swego. Chwycenie kogoś, przewrócenie go lub odepchnięcie oraz uwolnienie się mają ten sam kształt, więc zestaw zasad zapisuje każde z nich jako dane:
-
-```json
-"checks": [
-  { "id": "brawn", "label": "Brawn", "value": { "abilityMod": "brawn" } },
-  { "id": "wits", "label": "Wits", "value": { "abilityMod": "wits" } }
-],
-"contests": [
-  {
-    "id": "grab",
-    "label": "Grab",
-    "budget": "act",
-    "attacker": { "checks": ["brawn"] },
-    "defender": { "checks": ["brawn", "wits"] },
-    "onWin": { "applies": [{ "condition": "held" }] }
-  },
-  {
-    "id": "break_free",
-    "label": "Break free",
-    "budget": "act",
-    "attacker": { "checks": ["brawn", "wits"] },
-    "defender": { "checks": ["brawn"] },
-    "from": { "holding": "held" },
-    "onWin": { "ends": [{ "condition": "held", "on": "actor" }] }
-  },
-  {
-    "id": "shove",
-    "label": "Shove back",
-    "budget": "act",
-    "attacker": { "checks": ["brawn"] },
-    "defender": { "checks": ["brawn"] },
-    "ties": "attacker",
-    "onWin": { "push": 4 }
-  }
-]
-```
-
-- **`checks`** to liczby odczytywane przez test przeciwstawny, każda będąca wartością z karty, odczytywaną raz na początku walki, tak jak obrona lub rzut obronny. Stworzenie zapisane zwykłymi liczbami podaje własne (`"checks": { "brawn": 2 }`); stworzenie z kartą odczytuje je z niej. Najwyżej dwanaście.
-- **Rzut.** Obie strony rzucają twoimi `attackRoll.dice` i dodają najlepszy z testów, których mogą tu użyć (`attacker.checks`, `defender.checks`). Wygrywa wyższa suma; remis wygrywa broniący się, chyba że `ties` ma wartość `"attacker"`. Dziennik podaje obie strony: "Juno tries Grab on Ash-hound: 12 (6 + 6) + 3 = 15 with Brawn against 2 (1 + 1) + 2 = 4 with Brawn, and wins."
-- **Wygrana** robi to, co określa `onWin`, co najmniej jedną rzecz:
-  - `applies` nakłada stany na przegranego, ze zwycięzcą jako ich źródłem, więc stan oznaczony `endsWhenSourceDown` kończy się, gdy trzymający padnie. `rounds` nadaje stanowi zegar; bez niego stan trwa, dopóki coś go nie zakończy.
-  - `ends` zdejmuje stany z wykonawcy lub celu.
-  - `push` przesuwa przegranego prosto od zwycięzcy, o tyle we własnej jednostce odległości, zatrzymując się przed czymkolwiek stałym, kimkolwiek stojącym, krawędzią planszy i narożnikiem zbyt ciasnym, by się przecisnąć. Jest wymuszony: nie zużywa ruchu przegranego i nikt w niego nie uderza. Walka bez planszy nikogo nie przesuwa. Przegrana nic nie robi; tak wygląda nieudany chwyt. Krytyczna porażka może coś zrobić w walce z czterema wynikami: zobacz poniżej Rzut przeciw własnemu DC celu.
-- **`from: { "holding": "held" }`** sprawia, że test przeciwstawny celuje tylko w tego, kto nałożył ten stan na wykonawcę, i pojawia się w menu tylko wtedy, gdy stan trwa: tak wyraża się uwolnienie.
-- **`reach`**, we własnej jednostce odległości, to zasięg; po pominięciu – sąsiednie pole. `reach` i `push` wymagają `combat.distance`.
-- **`strike: true`** pozwala testowi zastąpić jedno uderzenie, gdy akcja kupuje kilka, tak jak atak: wykonany jako pierwszy zużywa budżet i zostawia resztę uderzeń w zapasie; wykonany przy uderzeniach w zapasie kosztuje jedno z nich. Tak chwyta i pcha przykład referencyjny 5e. Test `strike` liczy się też jako atak dla `combat.attackRoll.multipleAttack`, a rzut atakującego otrzymuje karę. Rzut obrońcy nigdy jej nie otrzymuje.
-- **`actions`** (Capability API 1.856) określa, ile budżetu zużywa jedno użycie testu: liczba całkowita od 1 do 10, domyślnie jeden.
-- **W menu** test przeciwstawny ma własną grupę i podaje szansę wygranej. Przeciwnik prowadzony przez Engine rozważa go jak wszystko inne, ale umiarkowanie: chwyt lub pchnięcie coś przygotowują, a uwolnienie jest warte najwięcej, ale tylko w czasie trzymania. Mistrz Gry prowadzący przeciwnika wybiera z tego samego menu.
-- Testy przeciwnika wymyślonego przez Mistrza Gry są ograniczane do jego poziomu, tak jak jego szansa trafienia.
-
-Testy przeciwstawne wymagają Capability API 1.43 w zestawie dostarczanym jako pakiet.
-
-#### Rzut przeciw własnemu DC celu
-
-W niektórych systemach cel podcięcia lub groźby nie rzuca. Wykonawca robi test przeciw liczbie zbudowanej z rzutu obronnego lub testu celu, z czterema możliwymi wynikami. Zapisz `defenderDc` zamiast `defender` lub `difficulty`. W walce odczytującej cztery wyniki określ działanie krytycznego sukcesu przez `onCriticalWin`, a krytycznej porażki przez `onCriticalLoss`. Każdy klucz w tej części wymaga Capability API 1.862, także `value` i `damage`.
-
-Ten przykład przedstawia podcięcie i groźbę w stylu 2e. Karta ma rzuty obronne `reflex` i `will`, `combat.checks` zawiera `athletics` i `intimidation`, `frightened` to stan z `value`, walka odczytuje cztery wyniki jak w sekcji [Cztery stopnie powodzenia](#four-degrees-of-success), a `combat.distance` jest ustawione, bo wymaga go `reach` akcji Demoralize:
-
-```json
-"contests": [
-  {
-    "id": "trip",
-    "label": "Trip",
-    "budget": "action",
-    "strike": true,
-    "attacker": { "checks": ["athletics"] },
-    "defenderDc": { "save": "reflex" },
-    "onWin": { "applies": [{ "condition": "prone" }] },
-    "onCriticalWin": {
-      "applies": [{ "condition": "prone" }],
-      "damage": { "dice": "1d6", "type": "bludgeoning" }
-    },
-    "onCriticalLoss": { "appliesToActor": [{ "condition": "prone" }] }
-  },
-  {
-    "id": "demoralize",
-    "label": "Demoralize",
-    "budget": "action",
-    "reach": 30,
-    "attacker": { "checks": ["intimidation"] },
-    "defenderDc": { "save": "will" },
-    "onWin": { "applies": [{ "condition": "frightened", "value": 1 }] },
-    "onCriticalWin": { "applies": [{ "condition": "frightened", "value": 2 }] }
-  }
-]
-```
-
-DC to 10 plus premia celu do tego rzutu obronnego. Wojownik z Athletics +7 podcina cel z Reflex +5, więc DC wynosi 15:
-
-| Kość | Suma | Wynik | Co się dzieje |
-| --- | ----- | ---------------- | ------------------------------------------------ |
-| 18 | 25 | Krytyczny sukces | Cel pada na ziemię i otrzymuje 1d6 obrażeń obuchowych |
-| 8 | 15 | Sukces | Cel pada na ziemię |
-| 7 | 14 | Porażka | Nic |
-| 1 | 8 | Krytyczna porażka | Wojownik pada na ziemię |
-
-Sumie 8 brakuje 7, co daje porażkę, a naturalne 1 obniża ją o jeden przedział. Trip to test `strike`, więc drugi atak w tej samej turze dostaje -5 z `multipleAttack`: 8 na kości w drugim ataku daje sumę 10, czyli porażkę. Dziennik wypisuje rzut i przedział: "Juno próbuje Trip na Ash-hound: 18 + 7 = 25 z Athletics przeciw Reflex DC 15, krytyczny sukces: udaje się."
-
-- **`defenderDc`** to `{ "save": <save id> }` lub `{ "check": <id in combat.checks> }`, z opcjonalnym `base` od 0 do 100 (domyślnie 10). DC to `base` plus wartość tego rzutu obronnego lub testu celu w chwili testu przeciwstawnego. Brak wartości u celu liczy się jako 0.
-- **Co uwzględnia DC.** Liczą się modyfikatory stanów celu do tego rzutu obronnego lub testu, stałe liczby i wartości odczytane z karty przez `add`, a modyfikatory jednego rodzaju liczą się jak w sekcji [Liczby jednego rodzaju](#numbers-of-one-kind). Nie liczy się nic, co należy do rzutu, bo cel nie rzuca: dodatkowe kości, przewaga lub utrudnienie, premia zachowana na po rzucie, osłona ani nieudany rzut obronny bez rzucania.
-- **Jedno z czterech.** Test wskazuje jedno z `defender`, `difficulty`, `defenderDc` i `recoveryDc` (zobacz [Pierwsza pomoc i leczenie bez zwiększania zranienia](#first-aid-and-healing-that-spares-wounded)). `defenderDc` i `recoveryDc` są odrzucane w walce `dice-pool` lub `symbol-pool`, która nie ma sumy do porównania, oraz w teście z `pulls` lub `from`, wykonywanym przeciw DC wyrwania się z chwytu.
-- **W walce z dwoma wynikami** wykonawca wygrywa, gdy suma osiąga DC, jak przy `difficulty`. `ties` nie ma zastosowania.
-- **W walce z czterema wynikami** (`attackRoll.outcomes` ustawione na `"resolution"`) test z `defenderDc`, `onCriticalWin` lub `onCriticalLoss` odczytuje przedziały `resolution.outcomes` według różnicy względem DC, uwzględniając naturalne 20 lub 1. Oba przedziały sukcesu wygrywają, oba przedziały porażki przegrywają. Test `difficulty` bez tych kluczy wygrywa lub przegrywa jak wcześniej, bez przedziału.
-- **`onCriticalWin`** przyjmuje te same klucze co `onWin` i wykonuje je zamiast `onWin` przy krytycznym sukcesie. Bez niego krytyczny sukces robi to, co określa `onWin`.
-- **`onCriticalLoss`** to `{ "appliesToActor": [...] }`: od jednego do ośmiu stanów, każdy `{ "condition", "rounds", "value" }`, z wymaganym tylko `condition`, nakładanych na wykonawcę przy krytycznej porażce, z nim jako źródłem. Zwykła porażka nic nie robi. Przeciw umierającej postaci może też podawać `raisesDying`.
-- **Gdzie działają klucze krytyczne.** `onCriticalWin` i `onCriticalLoss` wymagają walki z czterema wynikami i testu przeciw `defenderDc`, `difficulty` lub `recoveryDc`. Są odrzucane w walce z dwoma wynikami, w teście z `defender`, gdzie cel rzuca, oraz w teście z `pulls` lub `from`.
-- **Po rzucie.** Przedział jest odczytywany po wszystkich zmianach po rzucie, takich jak dodanie zachowanej premii lub odjęcie kości. Ratunek zamieniający porażkę w sukces daje zwykły sukces, nigdy krytyczny. Zachowana premia i kość liczona jako 20 zmieniają sumę jak każda inna zmiana, więc obie mogą doprowadzić do krytycznego sukcesu.
-- **`value`** we wpisie `applies` w `onWin`, `onCriticalWin` lub `appliesToActor` nakłada stan z tą wartością, jak `applies` akcji (zobacz [Stany z wartością](#conditions-with-a-value)). Stan musi deklarować `value`, a liczba nie może przekraczać jego `max`. Wpis `both.applies` też może mieć postać `{ "condition": "frightened", "value": 2 }`, bez `rounds`. Sam identyfikator nadal tam działa.
-- **`damage`** w `onWin` lub `onCriticalWin` to `{ "dice", "flat", "type" }`, z kośćmi, stałą ilością lub obiema. Gdy blok wymienia `combat.damageTypes`, `type` musi być jednym z nich. Cel otrzymuje jedną zwykłą ilość obrażeń, po stanach i odepchnięciu wyniku. Uwzględniane są odporności, podatności i niewrażliwości celu. To nie jest trafienie: nie otwiera momentu `hit`, nie uruchamia dodatkowego efektu i nigdy nie podwaja się przy wyniku krytycznym.
-- **W menu** test pokazuje jedną szansę wygranej: sukces i krytyczny sukces łącznie. Przeciwnik prowadzony przez aplikację ocenia wszystkie cztery wyniki: obrażenia, efekty obu sukcesów i to, co krytyczna porażka nałożyłaby na niego samego.
-- **Dziennik** podaje rzut obronny lub test, przeciw któremu rzucano, i jego DC. W walce z czterema wynikami podaje też przedział, z etykietą z twojego zestawu zasad.
-
-### Kolejne ataki i akcje o większym koszcie
-
-Niektóre systemy dają trzy akcje na turę, każą płacić dwie za niektóre działania i odejmują karę od każdego ataku po pierwszym. Określają to dwie grupy kluczy; obie wymagają Capability API 1.856. Zestaw bez nich działa jak wcześniej, poza trzema kosztami, jedną prognozą i jedną pozycją menu, które wcześniej były błędne, a teraz są poprawne w każdym zestawie:
-
-- Teleport połączony z darmowym uderzeniem kosztuje tyle co teleport, gdy uderzenie następuje pierwsze. Wcześniej był darmowy.
-- Darmowe zaklęcie rzucone przez zaklęcie powielające inne kosztuje tyle co to drugie. Wcześniej było darmowe.
-- Wariant zaklęcia bez własnego wiersza listy, rzucany przez stworzenie, dozwolony przez stan albo przechowywany w przedmiocie lub stworzeniu, zużywa budżet listy swojego zaklęcia. Wcześniej zużywał pierwszy budżet zestawu.
-- Oczekiwane obrażenia `sequence` pomijają dalszą akcję, której pierwszy atak nie dosięga celu, oraz atak wykonywany tylko w powietrzu (`whileFlying`) przez stworzenie na ziemi. Wcześniej liczyły oba, a przeciwnik wybierający akcję odczytuje tę liczbę.
-- `sequence` złożona tylko z ataków `whileFlying` nie jest oferowana stworzeniu na ziemi. Wcześniej zużywała akcję i nic nie robiła.
-
-#### Kara do kolejnych ataków
-
-Zapisz `multipleAttack` wewnątrz `attackRoll`. Pierwszy atak w turze nie ma kary, drugi przyjmuje pierwszy stopień, trzeci drugi, a ostatni stopień powtarza się przy każdym następnym ataku.
-
-```json
-"combat": {
-  "attackRoll": {
-    "dice": { "count": 1, "sides": 20 },
-    "multipleAttack": {
-      "steps": [-5, -10],
-      "lighter": { "column": "nimble", "steps": [-4, -8] }
-    }
-  }
-}
-```
-
-- **Co liczy się jako atak.** Wszystko z rzutem na trafienie: broń, atak zaklęciem, akcja stworzenia, każdy atak w `sequence` i test oznaczony `strike`. Kara testu dotyczy tylko rzutu atakującego, nigdy obrońcy.
-- **Jeden atak, niezależnie od liczby celów.** Jedno użycie wymierzone w kilka celów lub obszar to jeden atak. Każdy jego rzut ma tę samą karę.
-- **Tylko we własnej turze atakującego.** Atak wykonany jako reakcja we własnej turze liczy się jak każdy inny. Atak poza własną turą nie ma kary i nie jest liczony, chyba że został przygotowany (zobacz następny punkt). Akcje leża i legendarne też nie mają kary i nie są liczone.
-- **Przygotowany atak** zachowuje miejsce, które miał w chwili przygotowania, i karę tego miejsca, nawet gdy następuje w cudzej turze. Przygotowany po jednym ataku jest drugim atakiem. Atak wykonany po przygotowaniu tego nie zmienia.
-- **Atak przeniesiony na późniejszą turę** liczy się raz, gdy dosięga celu, a nie w turze rozpoczęcia.
-- **Lżejsze ataki.** Wykonywany atak decyduje, które stopnie stosuje. Oznacz broń kolumną tak/nie i wskaż ją w `lighter.column` albo zapisz `lighter: true` w `mechanics` wpisu katalogu, akcji stworzenia lub `attack` przedmiotu. Zapisanie `lighter` gdziekolwiek bez `lighter.steps` jest odrzucane.
-- **Tylko sumowane kości.** Walka `dice-pool` lub `symbol-pool` odrzuca `multipleAttack`.
-- **Co widzi gracz.** Szanse w menu, w oknie i oceniane przez przeciwnika uwzględniają karę. Dziennik nazywa ją według miejsca w turze: "12 + 9 - 5 (drugi atak) = 16", potem "trzeci atak", "atak 4" i tak dalej.
-
-#### Akcja kosztująca więcej niż jeden
-
-Nadaj akcji koszt przez `actions`, liczbę całkowitą od 1 do 10. Źródło kosztu, według pierwszego dopasowania:
-
-1. Własne `actions` wpisu: `mechanics` wpisu katalogu, `use` przedmiotu, akcja stworzenia lub test przeciwstawny.
-2. Kolumna `actions` listy zdolności: `{ "list": "knacks", "budget": "beats", "actions": { "column": "beats" } }` w `combat.abilities` odczytuje koszt każdego wiersza z kolumny `beats`. Kolumna liczy się tylko jako liczba całkowita od 1 do 10. Pusta wartość, 0 lub cokolwiek innego daje 1.
-3. Jeden.
-
-Jak opłacany jest koszt:
-
-- **Całość z jednego budżetu.** Akcja jest oferowana tylko wtedy, gdy jeden budżet mieści cały koszt. Dodatkowe akcje, które stan dodaje do własnego budżetu akcji, liczą się, bo są w tym budżecie. Budżet przyznany przez stan jest osobny: nigdy nie dodaje się do własnego budżetu wykonawcy, więc opłaca akcję tylko wtedy, gdy sam mieści cały koszt.
-- **Kilka uderzeń za jeden wydatek.** Gdy lista ataków kupuje kilka uderzeń jednym wydatkiem (`strikes`), koszt dotyczy wydatku, a uderzenia w zapasie pozostają darmowe.
-- **Akcje standardowe.** `standardCosts` wycenia je po nazwie: `"standardCosts": { "ready": 2 }`. Akcja przyznana przez wpis z innego budżetu nadal kosztuje jeden punkt tego budżetu, niezależnie od kolumny `actions` wiersza wpisu.
-- **Ready.** Przygotować można tylko akcję o koszcie jeden, a przygotowanie kosztuje `standardCosts.ready`. Reakcja uruchamiająca przygotowaną akcję kosztuje jeden.
-- **Wstrzymane i długie rzucanie.** Rzucanie przeniesione na następną turę lub trwające kilka tur płaci własny koszt za każdym razem, gdy płaci.
-- **Nadal jeden.** Podtrzymywanie (`sustains`), przesuwanie strefy, otrząsanie się z efektu i podnoszenie czegoś kosztują jeden.
-- **Co widzi gracz.** Opcja kosztująca więcej niż jeden informuje o tym, "Zużywa 2 × Beat", a oznaczenie budżetu pokazuje liczbę. Menu mistrza gry mówi to samo. Przeciwnik porównuje wartość opcji za dwie akcje w przeliczeniu na akcję, więc nie rezygnuje z dwóch dobrych ataków dla zaklęcia wartego nieco więcej niż jeden. Odmowa mówi, że budżet nie wystarczał na koszt, a nie tylko że był pusty.
-
-#### Tura z trzema akcjami
-
-Ten przykład zmienia budżet `act` z Ember Roads w trzy punkty Beat na turę (identyfikator pozostaje `act`, bo testy i Second Breath zużywają i przyznają go pod tym identyfikatorem). Zawiera zaklęcie za dwa punkty, lekki nóż i Ready za dwa. Pokazuje tylko klucze zmieniane przez te dwie reguły; reszta bloku jest jak w przykładzie Ember Roads powyżej. Jest napisany dla karty, której lista `gear` ma kolumny wskazane w `attacks` i kolumnę tak/nie `nimble`, a lista `knacks` ma kolumnę liczbową `beats`.
-
-```json
-"combat": {
-  "attackRoll": {
-    "dice": { "count": 1, "sides": 20 },
-    "multipleAttack": {
-      "steps": [-5, -10],
-      "lighter": { "column": "nimble", "steps": [-4, -8] }
-    }
-  },
-  "economy": {
-    "budgets": [
-      { "id": "act", "label": "Beat", "per": "turn", "count": 3 },
-      { "id": "answer", "label": "Answer", "per": "round", "count": 1 }
-    ]
-  },
-  "standard": ["dodge", "ready"],
-  "standardCosts": { "ready": 2 },
-  "readying": { "budget": "answer" },
-  "attacks": [
-    {
-      "list": "gear",
-      "budget": "act",
-      "name": "name",
-      "toHit": { "ability": { "column": "swing" } },
-      "damage": { "dice": { "column": "damage" }, "ability": { "column": "swing" }, "type": { "column": "harm" } }
-    }
-  ],
-  "abilities": [{ "list": "knacks", "budget": "act", "actions": { "column": "beats" } }]
-}
-```
-
-Wpis na liście `knacks`, który rzuca na trafienie i zapisuje własny koszt, mający pierwszeństwo przed kolumną `beats`:
-
-```json
-{
-  "id": "ember-lance",
-  "label": "Ember Lance",
-  "rows": [{ "list": "knacks", "values": { "name": "Ember Lance" } }],
-  "mechanics": {
-    "kind": "attack",
-    "attackRoll": true,
-    "amount": { "dice": "3d6" },
-    "damageType": "fire",
-    "actions": 2
-  }
-}
-```
-
-Dwie tury według tych zasad:
-
-| Pozostałe punkty Beat | Atak | Kara do rzutu |
-| ---------- | -------------------------------------- | ------------------- |
-| 3 | Ember Lance, 2 punkty, pierwszy atak | brak |
-| 1 | Uderzenie mieczem, drugi atak | -5 |
-
-| Pozostałe punkty Beat | Atak | Kara do rzutu |
-| ---------- | --------------------------------- | ------------------- |
-| 3 | Uderzenie nożem, pierwszy atak | brak |
-| 2 | Uderzenie nożem, drugi atak | -4 |
-| 1 | Uderzenie mieczem, trzeci atak | -10 |
-
-Miecz nie jest oznaczony `nimble`, więc przyjmuje zwykły stopień trzeciego ataku, niezależnie od wcześniejszych kar noża. Gdy stan odbierze jeden punkt, tura mieści dwa: Ember Lance nadal jest oferowane, ale po nim już nic. Ready kosztuje dwa punkty, więc jest oferowane przy dwóch lub trzech pozostałych i może zatrzymać atak za jeden punkt, ale nie Ember Lance. Uderzenie mieczem przygotowane po jednym ataku we własnej turze następuje z karą -5 w cudzej turze. Przygotowane jako pierwsze, z uderzeniem wykonanym później, następuje bez kary. Akcja leża lub legendarne rzucanie odbywa się w pożyczonej turze: otrzymuje dość punktów, by opłacić koszt, niezależnie od reszty własnej tury stworzenia, i nie ma kary, nawet po trzech własnych atakach.
-
-### Stany z wartością
-
-Niektóre stany mają liczbę: frightened 2 daje -2 do rzutów, a slowed 1 odbiera jedną akcję z tury. Nadaj stanowi `value`, a walka zachowuje liczbę, odlicza ją i pokazuje. Zestaw bez poniższych kluczy działa jak wcześniej. Wymagają Capability API 1.860, a pakiet zawierający którykolwiek deklaruje tę wersję.
-
-Ten przykład dotyczy wymyślonego systemu. Dread ma liczbę do 4 i spada o 1 na końcu tury posiadacza. Mire odbiera akcję za każdy punkt. Oba są stanami wymienionymi na karcie, a `action` jest pierwszym budżetem w `combat.economy`.
-
-```json
-{
-  "conditions": [
-    {
-      "condition": "dread",
-      "value": { "max": 4, "decreases": { "at": "turn-end", "by": 1 } },
-      "modifiers": [
-        { "to": "attacks", "perValue": -1, "kind": "status" },
-        { "to": "saves", "perValue": -1, "kind": "status" },
-        { "to": "checks", "perValue": -1, "kind": "status" },
-        { "to": "defense", "perValue": -1, "kind": "status" }
-      ]
-    },
-    {
-      "condition": "mire",
-      "value": { "max": 3 },
-      "budgets": [{ "budget": "action", "perValue": -1 }]
-    }
-  ]
-}
-```
-
-#### Liczba
-
-- **`value`** przechowuje liczbę całkowitą od 1 do `max`, a `max` wynosi od 1 do 100. `decreases` obniża ją o `by` (od 1 do `max`) na początku lub końcu tury posiadacza, a przy 0 stan się kończy. Wszelkie `rounds` lub rzuty obronne, z którymi nałożono stan, działają jak wcześniej. Stan z `value` nie przyjmuje `stacks` ani `oneAtATime`, bo już jest jedną liczbą.
-- **`perValue`** to stała zmiana mnożona przez liczbę, więc `-1` przy dread 2 daje -2. W modyfikatorze zastępuje `flat`, w zakresie od -100 do 100, a we wpisie `budgets` zastępuje `flat`, od -10 do 10. Jest odrzucane w modyfikatorze mającym też `flat`, `dice`, `times`, `mode` lub `atLeast` oraz w stanie bez `value`. Poziom lub przedmiot nie ma własnej liczby, więc zapisuje `flat`.
-- **Budżet jest obcinany na początku tury.** Mire 1 odbiera akcję na początku następnej tury posiadacza, nigdy w środku tury, więc nie pochłania akcji przekazanej w trakcie tury przez stan lub sojusznika.
-- **Nakładanie.** `applies` przyjmuje `"value": 2`, zwykłą liczbę całkowitą od 1 do 100, nie większą niż `max` stanu. Ten sam klucz już przyjmował liczbę odczytaną z karty rzucającego; działają obie formy. Bez liczby stan nakłada się z wartością 1.
-- **Ponowne nakładanie.** Liczy się wyższa liczba, a liczby nigdy się nie dodają. Dread 1 na dread 3 pozostawia dread 3. Przy tej samej liczbie zostaje dłuższy efekt. Dwie równe liczby kończące się inaczej, na przykład przez rzut obronny i przez rundy, zostają, dopóki obie się nie skończą.
-- **Dwa czasy trwania.** Niższa liczba o dłuższym czasie czeka pod spodem. Mire 2 na 1 rundę nad mire 1 na 6 rund daje mire 2, a po tej rundzie mire 1 na pozostałe 5. Czekająca liczba zużywa rundy i odlicza tak jak ta nad nią; przejmuje działanie, gdy tamta się kończy.
-- **Co się kończy.** Własny koniec efektu, na przykład jego rundy, rzut obronny, upadek źródła lub podtrzymująca koncentracja, usuwa tylko jego liczbę, a czekająca przejmuje działanie. Wyleczenie usuwa wszystko, także to, co czeka.
-
-#### Liczby jednego rodzaju
-
-W jednym rzucie dwie kary jednego rodzaju nie sumują się. Nadaj każdemu modyfikatorowi `kind`, nazwę wybraną przez zestaw zasad, a każdy rodzaj uwzględnia najlepszą premię i najgorszą karę. Premia i kara tego samego rodzaju liczą się obie. Rodzaje rozróżnia tylko nazwa, więc `"status"` i `"item"` dodają się, podobnie jak modyfikator bez `kind`.
-
-```json
-{
-  "conditions": [
-    { "condition": "cowed", "modifiers": [{ "to": "attacks", "flat": -2, "kind": "status" }] },
-    { "condition": "bolstered", "modifiers": [{ "to": "attacks", "flat": 1, "kind": "status" }] },
-    { "condition": "cursed", "modifiers": [{ "to": "attacks", "flat": -1 }] }
-  ]
-}
-```
-
-Wojownik ze stanami cowed, bolstered i cursed otrzymuje -2 i +1 za status, czyli -1, oraz -1 z klątwy bez rodzaju: łącznie -2. Cowed i dread razem stosują gorszy z dwóch efektów.
-
-- Najpierw zawężenie. Kara dotycząca tylko ataków dystansowych konkuruje tylko przy ataku dystansowym.
-- Przy obrażeniach rodzaje konkurują w ramach jednego typu obrażeń. Modyfikator bez `damageType` dodaje się do własnego typu ciosu, więc przy ciosie ognistym konkuruje z modyfikatorem wskazującym ogień.
-- `kind` trafia do stałego modyfikatora lub `perValue` stanu, poziomu lub przedmiotu oraz do modyfikatorów własnego `contextual` wpisu. Jest odrzucane obok `dice`, `times`, `diceTimes`, `criticalDice`, `mode`, `add`, `atLeast` i `rescue` oraz wymaga `flat` lub `perValue`.
-- Kara `multipleAttack` nie ma rodzaju, więc zawsze się dodaje.
-- Rzut podaje tylko karę, która się liczyła: "14 + 9 - 2 (Dread 2) = 21".
-
-#### Wyniki nakładające stan
-
-Wpis `applies` może zawierać `on`, identyfikatory przedziałów wyników (`resolution.outcomes.tiers`) rzutu obronnego akcji, które go nakładają, także przy udanym rzucie. Bez `on` wpis nakłada się przy nieudanym rzucie, jak wcześniej. Wymaga `attackRoll.outcomes` ustawionego na `"resolution"` (zobacz [Cztery stopnie powodzenia](#four-degrees-of-success)) i trafia tylko do akcji wykonującej rzut obronny.
-
-Wymyślone zaklęcie Wail nakłada inną liczbę dread przy każdym wyniku. Krytyczna porażka dodatkowo zmusza cel do ucieczki przez rundę:
-
-```json
-{
-  "id": "wail",
-  "name": "Wail",
-  "budget": "action",
-  "save": { "save": "wis_save", "difficulty": 14, "onSuccess": "none" },
-  "applies": [
-    { "condition": "dread", "value": 1, "on": ["success"], "duration": "instant" },
-    { "condition": "dread", "value": 2, "on": ["failure"], "duration": "instant" },
-    { "condition": "dread", "value": 3, "on": ["critical_failure"], "duration": "instant" },
-    { "condition": "fleeing", "on": ["critical_failure"], "duration": { "rounds": 1 } }
-  ]
-}
-```
-
-Krytyczny sukces niczego nie nakłada. Ten sam stan może być wymieniony kilka razy, gdy każdy wpis podaje swoje `on`, a żaden przedział nie występuje dwa razy dla tego samego stanu.
-
-#### Poza walką
-
-- **Na karcie.** Liczba zapisuje się ze stanem, a walka zaczyna od liczby z karty. Stan odliczający co turę, jak dread, kończy się wraz z walką, jak wszystko z zegarem rund. Stan bez `decreases` ani zegara rund zachowuje potem swoją liczbę.
-- **Mistrz gry** ustawia liczbę przez `[sheet: who="Name" op="condition" condition="Dread" state="on" value="2"]`. W przeciwieństwie do zaklęcia ustawia ją dokładnie, więc może też obniżyć. Przy stanie bez `value` komenda ignoruje `value` i działa jak wcześniej.
-- **Ekran karty** pozwala zwiększać lub zmniejszać liczbę stanu z wartością.
-- **Testy poza walką** odczytują te same kary i tę samą regułę rodzajów.
-
-#### Ograniczenia
-
-- `kind` widzi tylko modyfikatory. Premia już uwzględniona we własnej liczbie karty, na przykład pancerz w obronie, nie ma rodzaju.
-- W trakcie walki niższa liczba czekająca pod spodem nie wykonuje rzutów obronnych, dopóki nie przejmie działania. Po walce rzuty obronne liczące sukcesy lub porażki wykonuje się także dla czekających liczb.
-- Rozproszenie usuwa każdą liczbę nałożoną przez swoje zaklęcia, także czekającą, i pozostawia liczby nałożone przez inne źródła.
-- Poza walką karta przechowuje jedną liczbę i jeden zegar dla każdego stanu. Wyższa liczba nałożona na kilka dni zastępuje niższą, a stan kończy się po tych dniach, nawet jeśli niższa nie miała zegara. Spośród dwóch zegarów jednej liczby karta zachowuje ten trwający więcej pełnych dni przy codziennym odpoczynku, a przy remisie ten trwający dłużej bez odpoczynku.
-- Dwa zaklęcia jednego rzucającego na jednym poziomie nie są rozróżniane przez rozproszenie jednego z nich, więc obie liczby mogą zniknąć.
-- `raisesMax` jest odrzucane w stanie z wartością. Zwiększ maksimum zdrowia osobnym stanem.
-- Przy `appliesOneOf` jeden stan jest wymieniony raz, ze wszystkimi wynikami w swoim `on`. Ten sam stan nie może wskazywać jednego wyniku dwa razy, niezależnie od `paidSteps`. Przy `sustains` jeden stan nie może mieć różnego czasu trwania dla różnych wyników.
-- Komenda mistrza gry w trakcie walki jest zastępowana własną kartą walki przy następnym kroku, jak każda wartość karty.
-
-### Okna: wstrzymywanie walki
-
-Niektóre chwile należą do kogoś innego niż bieżący wykonawca. Engine pozostawia dla niego walkę otwartą, zamiast decydować za niego; ta pauza jest oknem.
-
-Otwiera je siedem sytuacji, z których dwie wynikają z już zadeklarowanych danych:
+Okno otwiera siedem zdarzeń, z których pierwsze dwa wynikają z już zadeklarowanych danych:
 
 - **Ktoś odchodzi.** Ruch wychodzący z zasięgu wroga zdolnego do uderzenia zatrzymuje się na tym kroku i pyta wroga. Zob. Uderzenia w odchodzących powyżej.
 - **Między turami.** Po zakończeniu tury, zanim zacznie się następna, każdy przeciwnik z `signaturePoints`, którego stać na własną akcję `signature`, jest pytany o jej zakup. Można je kupować tylko wtedy, chyba że `combat.signatureAtTurnStart` stanowi inaczej: akcji specjalnej nie ma w menu niczyjej tury, także własnej.
-- **Zaczyna się tura wroga** (Capability API 1.805). Przy `"combat": {"signatureAtTurnStart": true}` każdy posiadacz `signaturePoints` jest też pytany na początku tury przeciwnika, gdy już nastąpi to, co wyzwala ten początek (stany, rzuty obronne, reakcje), a zanim przeciwnik podejmie działanie: boss odpowiada bohaterowi, który zaraz zacznie działać, tak jak przy przewidywaniu w zwykłej walce. Akcje leża mają własny licznik i nie są tu oferowane. Jeśli to ustawienie pominięto, akcje specjalne kupuje się tylko między turami, tak jak legendarne akcje w 5e. Zestaw zasad, który go używa, wymaga Capability API 1.805.
+- **Zaczyna się tura wroga** (Capability API 1.805). Przy `"combat": {"signatureAtTurnStart": true}` każdy posiadacz `signaturePoints` jest też pytany na początku tury przeciwnika, gdy już nastąpi to, co wyzwala ten początek (stany, rzuty obronne, reakcje), a zanim przeciwnik podejmie działanie: boss może dzięki temu działać przed turą bohatera, tak jak przy przewidywaniu w zwykłej walce. Akcje leża mają własny harmonogram i nie są tu oferowane. Jeśli to ustawienie pominięto, akcje specjalne kupuje się tylko między turami, tak jak legendarne akcje w 5e. Zestaw zasad, który go używa, wymaga Capability API 1.805.
 - **Ktoś czegoś używa.** Przed rozstrzygnięciem pytana jest każda osoba z DRUGIEJ strony mająca wpis oczekujący takiej chwili, niezależnie od tego, w kogo wycelowano, o ile ten wpis sięga używającego. Akcja standardowa i test przeciwstawny nie otwierają takiej chwili.
 - **Coś zostaje w kogoś wycelowane.** Przed rozstrzygnięciem pytana jest każda osoba z DRUGIEJ strony, w którą wycelowano i która ma wpis oczekujący takiej chwili. Leczący sojusznik nie stanowi zagrożenia wymagającego odpowiedzi, więc jego akcja nie otwiera okna.
 - **Rzut ataku kogoś trafia.** Przed obrażeniami pytany jest trafiony, jeśli ma wpis oczekujący takiej chwili. To, co wykona, liczy się dla tego ataku: zobacz niżej Chwila po trafieniu.
@@ -1437,17 +1599,21 @@ Otwiera je siedem sytuacji, z których dwie wynikają z już zadeklarowanych dan
 
 - **Ktoś zaczyna swoją turę.** Zanim zadziała, dla wpisu, który sięga go po stronie swoich celów (Capability API 1.131).
 
-Sześć ostatnich sytuacji wpis katalogu lub własna akcja stworzenia mogą zamówić, wskazując oczekiwaną chwilę. Gdy jedna akcja otwiera zarówno `used`, jak i `aimed`, najpierw pyta się o użycie; jeśli nikt go nie odwoła, następnie pyta się tych, w których wycelowano, a akcja rozstrzyga się po obu odpowiedziach. O trafienie pyta się przy każdym trafiającym rzucie, a o zranienie po zakończeniu całej akcji.
+Wpis katalogu lub własna akcja stworzenia może oczekiwać sześciu ostatnich sytuacji, wskazując odpowiednią chwilę. Gdy jedna akcja otwiera okna `used` i `aimed`, okno `used` otwiera się pierwsze. Jeśli nikt nie anuluje akcji, następnie pytane są cele, a akcja jest rozstrzygana po obu oknach. Okno `hit` otwiera się po każdym trafiającym rzucie, a okno `harmed` po zakończeniu całej akcji.
 
-Działanie okna, niezależnie od przyczyny otwarcia:
+Każde okno działa tak samo:
 
-- **Gdy jest otwarte, nic innego nie rusza.** Ani wykonawca bieżącej tury, ani jej zakończenie, ani inne okno. Walka czeka. Upadek wstrzymuje lądowanie, dopóki nie zakończy się krok akcji, który go spowodował; o kolejne upadki pyta się potem.
+- **Gdy jest otwarte, nic innego nie rusza.** Działający uczestnik czeka, tura się nie kończy i nie otwiera się inne okno. Upadek wstrzymuje lądowanie, dopóki nie zakończy się krok akcji, który go spowodował; o kolejne upadki pyta się potem.
 - **Pyta po jednej osobie**, w kolejności tur, każdą raz. Pasowanie zawsze jest odpowiedzią i nic nie kosztuje. Osoba bez dostępnego działania jest pomijana zamiast pytana.
-- **Wznawia dokładnie od miejsca zatrzymania.** Ruch kończy się na pozostałych polach, płacąc za każde przebyte.
+- **Wznawia dokładnie od miejsca zatrzymania.** Ruch jest kontynuowany przez pozostałe pola i zużywa przydział ruchu za każde przebyte pole.
 - **Odpowiada ten, kto prowadzi.** Okno własnego członka drużyny należy do ciebie, z opcją i sąsiednim Pass w menu; za przeciwnika odpowiada prowadzący, a o bossa Mistrza Gry pytany jest Mistrz Gry, z możliwością przepuszczenia chwili jako jedną z odpowiedzi.
 - **Jest zapisywane razem z walką.** Gra zamknięta w trakcie ruchu wraca z tymi samymi osobami do zapytania i polami do przejścia.
 
 Dla pierwszych dwóch niczego dodatkowo nie deklarujesz: zestaw zasad z `opportunity.budget` otrzymuje jedno, bestiariusz z `signaturePoints` drugie, a zestaw bez obu nigdy ich nie widzi.
+
+<a id="saying-which-moment-an-entry-waits-for"></a>
+
+### Określanie chwili, na którą czeka wpis
 
 **Wskazanie chwili oczekiwanej przez wpis.** Zapisz `mechanics.reaction` jako obiekt zamiast `true`:
 
@@ -1460,11 +1626,11 @@ Dla pierwszych dwóch niczego dodatkowo nie deklarujesz: zestaw zasad z `opportu
 - `cancels` całkowicie zatrzymuje wydarzenie wstrzymane przez okno. Może je podać tylko wpis `used` lub `aimed`: nie można odwołać tego, co już się wydarzyło, a trafienie zostało już rzucone.
 - `against` zawęża to, na co wpis odpowiada, do rzeczy użytych z określonych katalogów: `"against": { "catalogs": ["spells"] }` odpowiada na zaklęcie i na nic innego. Akcja bez wpisu za sobą (broń na liście, własna akcja stworzenia) nie pochodzi z żadnego katalogu, więc nigdy nie otwiera tej chwili dla wpisu wskazującego katalogi. Pomiń `against`, a wpis będzie odpowiadał na wszystko.
 
-Nadaj też `budget`, inaczej zostanie wydany domyślny budżet listy. Reakcja niemal zawsze zużywa własny budżet, który uniemożliwia kilka reakcji w jednej turze.
+Nadaj też `budget`, inaczej zostanie wydany domyślny budżet listy. Reakcja zwykle ma własny budżet, który uniemożliwia uczestnikowi walki użycie kilku reakcji w jednej turze.
 
-**Koszt jest wydawany, zanim ktokolwiek zostanie zapytany.** Anulowana akcja nie dochodzi do skutku, ale została już kupiona: budżet i pule są już zużyte. Jeśli twój system je zwraca, nie potrafi jeszcze tego zadeklarować.
+**Koszt akcji jest opłacany, zanim ktokolwiek zostanie zapytany.** Anulowanie powstrzymuje akcję, ale nie zwraca jej kosztu: budżet i punkty pul są już zużyte. Zestaw zasad nie może jeszcze zadeklarować zwrotu.
 
-Kontrę zapisuje się tak; na planszy odpowiada ona tylko komuś w obrębie własnego `range`:
+Zapisz kontrę w ten sposób. Na planszy działa tylko przeciw uczestnikowi walki w jej `range`:
 
 ```json
 "mechanics": {
@@ -1476,7 +1642,7 @@ Kontrę zapisuje się tak; na planszy odpowiada ona tylko komuś w obrębie wła
 }
 ```
 
-**Kontra sięgająca tylko do pewnego poziomu** (Capability API 1.116). `"upTo": "paid"` w reakcji `used` anulującej akcję zatrzymuje tylko to, co opłacono na poziomie nie wyższym niż sama odpowiedź, a `"above": { "check": <value>, "dc": 10 }` to test, który mimo to zatrzymuje coś wyższego, przeciw `dc` plus jego poziom. Counterspell z 5e, który zatrzymuje zaklęcie o poziomie swojej komórki lub niższym, a powyżej wymaga testu atrybutu rzucania zaklęć przeciw 10 + poziom zaklęcia, rzucany na wyższym poziomie jak każde zaklęcie:
+**Kontra sięgająca tylko do pewnego poziomu** (Capability API 1.116). `"upTo": "paid"` w reakcji `used` anulującej akcję zatrzymuje tylko akcje opłacone na poziomie reakcji lub niższym. `"above": { "check": <value>, "dc": 10 }` dodaje test, który może zatrzymać akcję wyższego poziomu, przeciw `dc` plus poziom tej akcji. Na przykład Counterspell z 5e zatrzymuje zaklęcie o poziomie swojej komórki lub niższym, a przy wyższym poziomie wymaga testu atrybutu rzucania zaklęć przeciw 10 + poziom zaklęcia. Można go rzucać na wyższym poziomie jak każde zaklęcie:
 
 ```json
 "reaction": {
@@ -1488,7 +1654,7 @@ Kontrę zapisuje się tak; na planszy odpowiada ona tylko komuś w obrębie wła
 }
 ```
 
-Poziom wszystkiego, co opłacono, to poziom puli, z której pochodzi: własny `level` puli, wartość odczytywana z karty posiadacza, jeśli go podaje (komórki paktu z 5e, rzucane na poziomie komórki czarnoksiężnika), a w przeciwnym razie jej miejsce w grupie, przy czym pierwsza pula ma poziom 1. Coś, co nic nie kosztowało albo pochodzi z puli spoza grupy, ma poziom 0, więc każda taka kontra to zatrzymuje. Test używa własnych kości walki ze stanami odpowiadającego dotyczącymi testów; walka `dice-pool` nie ma trudności do osiągnięcia i odrzuca `above`. Stworzenie bez karty zapisuje swój test jako `{ "const": n }`. Dziennik podaje poziom i rzut zawsze, gdy odpowiedź sięga ponad siebie, a gdy zatrzymuje akcję, następuje zwykły wiersz. Bez `above` coś wyższego nie zostaje zatrzymane, a koszt odpowiedzi i tak zostaje poniesiony.
+Poziom wszystkiego, co opłacono, to poziom puli, z której pochodzi: własny `level` puli, wartość odczytywana z karty posiadacza, jeśli go podaje (komórki paktu z 5e, rzucane na poziomie komórki czarnoksiężnika), a w przeciwnym razie jej miejsce w grupie, przy czym pierwsza pula ma poziom 1. Coś, co nic nie kosztowało albo pochodzi z puli spoza grupy, ma poziom 0, więc każda taka kontra to zatrzymuje. Test używa kości walki i modyfikatorów testów ze stanów reagującego uczestnika; walka `dice-pool` nie ma trudności do osiągnięcia i odrzuca `above`. Stworzenie bez karty zapisuje swój test jako `{ "const": n }`. Gdy reakcja próbuje zatrzymać akcję wyższego poziomu, dziennik pokazuje poziom i rzut, a po sukcesie także zwykły wiersz. Bez `above` akcja wyższego poziomu nie zostaje zatrzymana, a koszt reakcji i tak zostaje poniesiony.
 
 **Chwila po trafieniu.** Wpis z `hit` to sposób zapisania Shield, Parry i Uncanny Dodge. Atak zostaje wstrzymany po rzucie, a trafiony jest pytany, zanim zostaną zadane jakiekolwiek obrażenia. To, co wykona, liczy się dla tego ataku: jego rzut nie jest powtarzany, lecz ponownie sprawdzany względem obecnej obrony trafionego, więc stan dodający do obrony może zamienić trafienie w chybienie, a naturalny wynik, który zawsze trafia, nadal trafia. Stan trwający jeden atak (`endsAfter: "attacked"`) nałożony w odpowiedzi obejmuje ten atak, łącznie z obrażeniami, i zostaje przez niego zużyty; tak wyraża się "zmniejsz obrażenia tego ataku o połowę": `resist-all` na jeden atak.
 
@@ -1502,11 +1668,15 @@ Poziom wszystkiego, co opłacono, to poziom puli, z której pochodzi: własny `l
 }
 ```
 
-Atak wznawia się dokładnie tam, gdzie go wstrzymano: z pozostałymi celami, a w przypadku akcji stworzenia złożonej z innych akcji – z pozostałymi częściami. Każdy rzut trafiający kogoś, kto ma taką odpowiedź, zostaje po kolei wstrzymany, a walka zapisana przy otwartym oknie wraca w tym samym stanie. Atak wykonany wewnątrz okna (uderzenie w odchodzącego, akcja specjalna, odpowiedź) nigdy nie jest wstrzymywany, bo nic otwartego wewnątrz okna nie otwiera kolejnego. Gdy okno się otwiera, dziennik pokazuje rzut i to, przeciw czemu go wykonano, a gdy odpowiedź zmieniła obronę – czy atak teraz chybia. Przeciwnicy prowadzeni przez Engine bronią się tylko wtedy, gdy zamienia to trafienie w chybienie.
+Atak wznawia się dokładnie tam, gdzie go wstrzymano: z pozostałymi celami, a w przypadku akcji stworzenia złożonej z innych akcji – z pozostałymi częściami. Każdy rzut trafiający uczestnika walki z taką reakcją zostaje wstrzymany w ten sam sposób, a walka zapisana przy otwartym oknie wraca w tym samym stanie. Atak wykonany wewnątrz okna (uderzenie w odchodzącego, akcja specjalna lub reakcja) nigdy nie jest wstrzymywany, ponieważ okno nie może otworzyć kolejnego okna. Gdy okno się otwiera, dziennik pokazuje rzut i obronę, z którą go porównano. Jeśli reakcja zmieniła obronę, dziennik podaje też, czy atak teraz chybia. Przeciwnicy prowadzeni przez Engine używają reakcji obronnej tylko wtedy, gdy zamienia ona trafienie w chybienie.
 
 Pakiet wskazujący chwilę wymaga Capability API 1.33, a używający `used` lub `against` – 1.44. Pakiet czekający na `hit` wymaga 1.46.
 
-**Odpowiedź na jedno zaklęcie wskazane z nazwy** (Capability API 1.117). `against` może wskazywać `entries` w postaci `<catalog>/<entry>` obok `catalogs`, a dopasowanie któregokolwiek otwiera chwilę. `also` przyjmuje tę samą odpowiedź w maksymalnie trzech kolejnych chwilach, każdej z własnym `against`. `noDamageFrom` stanu całkowicie chroni posiadacza przed obrażeniami od tych wpisów, dopóki stan działa, niezależnie od rodzaju obrażeń. Shield z 5e wykonuje się, gdy atak trafia i gdy w rzucającego wycelowano Magic Missile, a pod jego działaniem Magic Missile nic nie robi:
+<a id="answering-one-spell-or-only-some-blows"></a>
+
+### Odpowiedź na jedno zaklęcie lub tylko niektóre ciosy
+
+**Odpowiedź na jedno zaklęcie wskazane z nazwy** (Capability API 1.117). `against` może wskazywać `entries` w postaci `<catalog>/<entry>` obok `catalogs`, a dopasowanie któregokolwiek uruchamia reakcję. `also` udostępnia tę samą reakcję w maksymalnie trzech dodatkowych chwilach, każdej z własnym `against`. `noDamageFrom` stanu całkowicie chroni posiadacza przed obrażeniami od tych wpisów, dopóki stan działa, niezależnie od rodzaju obrażeń. Shield z 5e wykonuje się, gdy atak trafia i gdy w rzucającego wycelowano Magic Missile, a pod jego działaniem Magic Missile nic nie robi:
 
 ```json
 "reaction": {
@@ -1523,9 +1693,9 @@ Pakiet wskazujący chwilę wymaga Capability API 1.33, a używający `used` lub 
 }
 ```
 
-Anulować może tylko pierwsza chwila, więc reakcja anulująca nie ma `also`. Katalog wskazany przez wpis musi istnieć w zestawie. Wpis, którego w nim nie ma, nigdy nie otwiera chwili. Cios zatrzymany w ten sposób jest pokazywany w dzienniku jako taki, na który cel jest niewrażliwy.
+Anulować może tylko pierwsza chwila, więc reakcja anulująca nie ma `also`. Katalog wskazany przez wpis musi istnieć w zestawie. Nazwa, której nie ma w tym katalogu, nigdy nie uruchamia reakcji. Dziennik pokazuje obrażenia, którym zapobiegnięto w ten sposób, jako niewrażliwość.
 
-**Odpowiedź tylko na niektóre ciosy** (Capability API 1.118). Chwila `hit` może zawierać `"blow": "melee"` lub `"blow": "ranged"`. Cios jest ciosem wręcz, dopóki cel stoi w zasięgu wręcz broni, więc sztylet rzucony z daleka to cios dystansowy, a ten sam sztylet użyty obok celu to cios wręcz. Broń z zasięgiem wręcz i bez zasięgu dystansowego jest zawsze bronią do walki wręcz, a broń z zasięgiem dystansowym i bez zasięgu wręcz zawsze dystansową. W walce bez planszy broń z zasięgiem wręcz traktuje się jak trzymaną w ręce. `"seesSource": true`, w dowolnej chwili poza `falls`, otwiera ją tylko wtedy, gdy posiadacz widzi sprawcę. Oznacza to linię wzroku między nimi na planszy (bez planszy wszyscy widzą wszystkich), a nigdy kogoś, kto wykonał akcję standardową Hide, dopóki jej działanie nie minie na początku jego następnej tury. Parry z 5e używa obu:
+**Odpowiedź tylko na niektóre ciosy** (Capability API 1.118). Chwila `hit` może zawierać `"blow": "melee"` lub `"blow": "ranged"`. Cios jest ciosem wręcz, dopóki cel stoi w zasięgu wręcz broni, więc sztylet rzucony z daleka to cios dystansowy, a ten sam sztylet użyty obok celu to cios wręcz. Broń z zasięgiem wręcz i bez zasięgu dystansowego jest zawsze bronią do walki wręcz, a broń z zasięgiem dystansowym i bez zasięgu wręcz zawsze dystansową. W walce bez planszy broń z zasięgiem wręcz liczy się jako broń do walki wręcz. `"seesSource": true`, w dowolnej chwili poza `falls`, udostępnia reakcję tylko wtedy, gdy posiadacz widzi sprawcę. Wymaga to linii widzenia między nimi na planszy (bez planszy wszyscy widzą wszystkich). Uczestnik walki, który wykonał akcję standardową Hide, jest niewidoczny do początku swojej następnej tury. Parry z 5e używa obu:
 
 ```json
 "reaction": { "on": "hit", "blow": "melee", "seesSource": true }
@@ -1533,7 +1703,11 @@ Anulować może tylko pierwsza chwila, więc reakcja anulująca nie ma `also`. K
 
 Oba klucze można też zapisać w chwili w `also`, a `blow` tylko w chwili `hit`.
 
-**Łapanie spadających** (Capability API 1.124). Reakcja na `falls`, także w `also`, odpowiada na stworzenie spadające z krawędzi lub latającego zmuszonego do zejścia na ziemię, zanim upadek zada obrażenia lub go przewróci. Jej zasięg i strona celu są sprawdzane względem spadającego, a odpowiedź trafia w to stworzenie. Dla Feather Fall nadaj wpisowi taką mechanikę i zadeklaruj `feather_falling` w stanach bieżących karty:
+<a id="falls-allies-targets-and-turn-starts"></a>
+
+### Upadki, sojusznicy, cele i początki tur
+
+**Łapanie spadających** (Capability API 1.124). Reakcja na `falls`, także w `also`, odpowiada na stworzenie spadające z krawędzi lub latającego zmuszonego do zejścia na ziemię, zanim upadek zada obrażenia lub go przewróci. Jej zasięg i strona celu są sprawdzane względem spadającego, a jej efekt działa na to stworzenie. Dla Feather Fall nadaj wpisowi taką mechanikę i zadeklaruj `feather_falling` w stanach bieżących karty:
 
 ```json
 {
@@ -1547,9 +1721,9 @@ Oba klucze można też zapisać w chwili w `also`, a `blow` tylko w chwili `hit`
 }
 ```
 
-Jego wpis `combat.conditions` to `{ "condition": "feather_falling", "fallsSafely": true }`. Dopóki ten stan trwa, zapobiega obrażeniom od upadku i stanowi prone, który nałożyłby upadek; nie usuwa stanu, który upadek spowodował. Użyj `targets: "self"` dla odpowiedzi tylko na upadek samego rzucającego. Upadek nie ma wpisu źródłowego, więc reakcja na niego nie może zawierać `cancels`, `blow`, `seesSource` ani `against`. Wpis jednocelowy pyta o każdy upadek osobno. To rozstrzyga lądowanie; nie śledzi spowolnionego opadania.
+Jego wpis `combat.conditions` to `{ "condition": "feather_falling", "fallsSafely": true }`. Dopóki ten stan trwa, zapobiega obrażeniom od upadku i stanowi prone, który nałożyłby upadek; nie usuwa stanu, który upadek spowodował. Użyj `targets: "self"` dla odpowiedzi tylko na upadek samego rzucającego. Upadek nie ma wpisu źródłowego, więc reakcja na niego nie może zawierać `cancels`, `blow`, `seesSource` ani `against`. Wpis jednocelowy pyta o każdy upadek osobno. Stan wpływa tylko na lądowanie. Engine nie śledzi spowolnionego opadania.
 
-**Odpowiedź za inne stworzenie** (Capability API 1.131). `for` ma domyślnie wartość `self`; `ally` wyklucza posiadacza, a `any` go obejmuje. Oba pytają posiadaczy po stronie celu w wymaganej odległości `within`, w jednostce odległości katalogu, i tylko przy `aimed` lub `hit`. Te klucze działają też w każdej chwili w `also`. `seesSource` nadal wymaga widzenia atakującego. Protection nakłada `own-attacks-disadvantage` na źródło przed rzutem kośćmi ataku. Jego czas trwania `this-action` kończy się, gdy akcja się rozstrzygnie lub zostanie anulowana. Bez jawnego zasięgu wobec źródła odpowiedź postronnego sięga tego źródła; `within` mierzy odległość do chronionego stworzenia. Zadeklaruj `protected_attack` na karcie i nadaj jego stanowi bojowemu ten efekt:
+**Odpowiedź za inne stworzenie** (Capability API 1.131). `for` ma domyślnie wartość `self`; `ally` wyklucza posiadacza, a `any` go obejmuje. Oba pytają posiadaczy po stronie celu w wymaganej odległości `within`, w jednostce odległości katalogu, i tylko przy `aimed` lub `hit`. Te klucze działają też w każdej chwili w `also`. `seesSource` nadal wymaga widzenia atakującego. Protection nakłada `own-attacks-disadvantage` na źródło przed rzutem kośćmi ataku. Jego czas trwania `this-action` kończy się, gdy akcja się rozstrzygnie lub zostanie anulowana. Bez wyraźnie określonego zasięgu wobec źródła reakcja postronnego uczestnika walki może dosięgnąć tego źródła; `within` mierzy odległość do chronionego stworzenia. Zadeklaruj `protected_attack` na karcie i nadaj jego stanowi bojowemu ten efekt:
 
 ```json
 {
@@ -1561,7 +1735,7 @@ Jego wpis `combat.conditions` to `{ "condition": "feather_falling", "fallsSafely
 }
 ```
 
-**Kierowanie odpowiedzi na cel.** `at: "target"` dotyczy atakowanego stworzenia, a `source` pozostaje atakującym. Shield Guardian modeluje noszącego amulet jako sojusznika w odległości 5; `parrying` daje `+2` do obrony. Wstrzymane trafienie po odpowiedzi ponownie sprawdza obronę tego sojusznika:
+**Kierowanie odpowiedzi na cel.** `at: "target"` kieruje reakcję na atakowane stworzenie, a `source` pozostaje atakującym. W tym przykładzie Shield Guardian osoba nosząca amulet jest sojusznikiem w odległości do 5; `parrying` daje `+2` do obrony. Po reakcji wstrzymane trafienie jest ponownie sprawdzane względem nowej obrony tego sojusznika:
 
 ```json
 {
@@ -1574,7 +1748,7 @@ Jego wpis `combat.conditions` to `{ "condition": "feather_falling", "fallsSafely
 }
 ```
 
-**Na początku tury.** `on: "turn-start"` pyta, gdy stworzenie po stronie celów wpisu zaczyna turę w jego zasięgu, zanim to stworzenie zadziała. To stworzenie jest `source`. Szkodliwy wpis odpowiada drugiej stronie, a pomocny własnej. Nie może zawierać `cancels`, `blow`, `against` ani `upTo`. Akcja stworzenia Unnerving Mask wymaga rzutu obronnego Wisdom; jedna runda na zegarze objętego stworzenia trwa przez tę turę i wygasa na jej końcu (pomiń `of: "source"`):
+**Na początku tury.** `on: "turn-start"` pyta, gdy stworzenie po stronie celów wpisu zaczyna turę w jego zasięgu, zanim to stworzenie zadziała. To stworzenie jest `source`. Szkodliwy wpis odpowiada drugiej stronie, a pomocny własnej. Nie może zawierać `cancels`, `blow`, `against` ani `upTo`. Akcja stworzenia Unnerving Mask wymaga rzutu obronnego Wisdom; czas trwania jednej rundy, liczony według tur objętego stworzenia, obejmuje tę turę i wygasa na jej końcu (pomiń `of: "source"`):
 
 ```json
 {
@@ -1599,7 +1773,7 @@ Jego wpis `combat.conditions` to `{ "condition": "feather_falling", "fallsSafely
 }
 ```
 
-**Łapanie kilku spadających.** Wpis `falls` z `targetCount` większym niż jeden oferuje kwalifikujące się stworzenia spadające wskutek jednego ciosu lub efektu, w zasięgu i po stronie jego celów. Menu i reżyser walki domyślnie wybierają wszystkie kwalifikujące się do tej liczby, zaczynając od najbliższych; gracz może zmienić wybór. Późniejszy upadek to osobne zdarzenie. Feather Fall używa tego samego stanu `fallsSafely` co wyżej:
+**Łapanie kilku spadających.** Wpis `falls` z `targetCount` większym niż jeden może objąć wszystkie kwalifikujące się stworzenia spadające wskutek jednego ciosu lub efektu, które są w zasięgu i po stronie jego celów. Menu i reżyser walki domyślnie wybierają wszystkie kwalifikujące się do tej liczby, zaczynając od najbliższych; gracz może zmienić wybór. Późniejszy upadek to osobne zdarzenie. Feather Fall używa tego samego stanu `fallsSafely` co wyżej:
 
 ```json
 {
@@ -1613,19 +1787,21 @@ Jego wpis `combat.conditions` to `{ "condition": "feather_falling", "fallsSafely
 }
 ```
 
-### Jeszcze niedostępne
+<a id="not-yet"></a>
 
-Wprost, ponieważ zestaw zasad nie powinien przypisywać Engine nieistniejących możliwości:
+## Jeszcze niedostępne
 
-- **Poza prostą planszą**: brak latania nad przeszkodami. Stworzenie przesuwa tylko jego własne chodzenie, chodzenie wierzchowca, teleportacja, to, co je pcha (test przeciwstawny, wpis, akcja stworzenia lub strefa), oraz ten, kto je ciągnie.
-- **Test przeciwstawny jest prosty.** Jego rzut nie otwiera okna, ale na spowodowany przez niego upadek można odpowiedzieć.
-- **Wpis może oczekiwać tylko sześciu chwil**, `used`, `aimed`, `hit`, `harmed`, `falls` i `turn-start` (zob. Okna powyżej). Te chwile Engine obserwuje w imieniu wpisu; dwa pozostałe okna, odejście i pauza między turami, otwiera sama walka, więc wpis nie może o nie prosić. Nie ma chwili rzutu obronnego ani śmierci.
-- **Bez łańcucha okien.** Walka przechowuje jedno okno zamiast stosu, więc nic wewnątrz okna nie otwiera kolejnego: kontry nie można skontrować, obrażenia reakcji nie otwierają następnej chwili, a atak wykonany wewnątrz okna nie jest wstrzymywany, gdy trafia. Upadek, na który można odpowiedzieć, spowodowany w trakcie okna jest wstrzymywany do jego zamknięcia, a potem pyta się o niego po kolei.
-- **Trafieniem jest tylko rzut ataku.** Coś, co trafia bez niego (pociski, które trafiają, obszar, przeciw któremu wszyscy wykonują rzut obronny), nie otwiera chwili `hit`.
-- **Modyfikatory obrażeń dotyczą trafień atakiem.** Odpowiedź może nałożyć modyfikator obrażeń na posiadacza albo zmniejszyć o połowę przychodzące obrażenia przez `resist-all`; modyfikatory obrażeń nigdy nie zmieniają efektu opartego wyłącznie na rzucie obronnym.
+Engine nie obsługuje poniższych funkcji, więc twój zestaw zasad nie powinien twierdzić inaczej. Jeśli twoje zasady potrzebują którejś z tych funkcji lub czegokolwiek innego, czego Engine jeszcze nie potrafi, [otwórz zgłoszenie](https://github.com/Pasta-Devs/Marinara-Engine/issues/new/choose) w repozytorium Marinara Engine i opisz, czego potrzebują twoje zasady.
+
+- **Plansza ma ograniczenia.** Latający nie może przejść przez lite pole, na żadnej wysokości. Stworzenie porusza się tylko przez własne chodzenie, chodzenie wierzchowca, teleportację, pchnięcie (przez test przeciwstawny, wpis, akcję stworzenia lub strefę) albo przeciągnięcie.
+- **Test przeciwstawny nie otwiera okna.** Nie można zareagować na jego rzut, ale na spowodowany przez niego upadek można odpowiedzieć.
+- **Wpis może oczekiwać tylko sześciu chwil**, `used`, `aimed`, `hit`, `harmed`, `falls` i `turn-start` (zob. Okna powyżej). Wpis może oczekiwać tylko tych chwil. Dwa pozostałe okna, odejście i przerwę między turami, otwiera sama walka. Nie ma chwili rzutu obronnego ani śmierci.
+- **Okna nie tworzą łańcucha.** Walka ma tylko jedno otwarte okno naraz, więc nic wewnątrz okna nie otwiera kolejnego: kontry nie można skontrować, obrażenia od reakcji nie otwierają kolejnego okna, a atak wykonany wewnątrz okna nie jest wstrzymywany, gdy trafia. Upadek spowodowany w trakcie okna, na który można zareagować, czeka do zamknięcia okna. Dopiero potem pojawia się pytanie o reakcję.
+- **Trafieniem jest tylko rzut ataku.** Coś, co zadaje obrażenia bez rzutu ataku (pociski trafiające automatycznie, obszar, przeciw któremu wszyscy wykonują rzut obronny), nie otwiera chwili `hit`.
+- **Modyfikatory obrażeń dotyczą tylko trafień atakiem.** Reakcja może nałożyć modyfikator obrażeń na posiadacza albo zmniejszyć o połowę przychodzące obrażenia przez `resist-all`; modyfikatory obrażeń nigdy nie zmieniają efektu opartego wyłącznie na rzucie obronnym, chyba że ustawiają `alsoUnrolled`.
 - **Nie ma zwrotów.** Koszt anulowanej akcji pozostaje wydany.
-- **To, co zmienia stan, jest zamkniętą listą.** Obrona, rzuty ataku, rzuty obronne, testy przeciwstawne, szybkość, maksimum zdrowia, zadawane obrażenia i otrzymywane obrażenia (także dla poziomów i efektów przedmiotów). Modyfikatory obrażeń zmieniają tylko trafienia atakiem; nigdy nie dodają się do obrażeń opartych na rzutach obronnych ani do automatycznych trafień.
+- **Stan może zmieniać tylko te wartości:** obronę, rzuty ataku, rzuty obronne, testy przeciwstawne, szybkość, maksimum zdrowia, zadawane obrażenia i otrzymywane obrażenia. Ta sama lista dotyczy poziomów i efektów przedmiotów. Modyfikatory obrażeń zmieniają tylko trafienia atakiem; dodają się do obrażeń opartych na rzutach obronnych lub do automatycznych trafień tylko wtedy, gdy ustawiają `alsoUnrolled`.
 - **Stworzenie zapisane zwykłymi liczbami nie ma toru ran.** W zestawie zasad ze zdrowiem jako torem takie stworzenie nadal traci punkty; nadaj mu `sheet`, by ciosy zaznaczały pola po wcześniejszym uwzględnieniu jego `resist`, `vulnerable` i `immune`.
-- **Efekt dodatkowy uruchamia się sam.** `on` ma jedną wartość, `hit`, więc otrzymuje go pierwsze kwalifikujące trafienie okresu; nie ma chwili, w której pojawia się pytanie, czy go zużyć.
-- **Wartość przesuwana atakami jest prosta.** Cios wydający rzuca tą wartością i niczym więcej, więc żadna broń jej nie zmienia, łącznie z jej `floor` (wytrzymały cel pochłania cios zabierający, a jego twardość zatrzymuje cios wydający, ale nic innego nie zmniejsza żadnego z nich); załamanie ustępuje po stałej liczbie tur, niezależnie od jego głębokości; a atak wykonany w oknie (uderzenie w odchodzącego, reakcja, akcja specjalna) jest wykonywany w pierwszym stylu.
+- **Efekt dodatkowy działa automatycznie.** `on` ma jedną wartość, `hit`, więc otrzymuje go pierwsze kwalifikujące się trafienie w danym okresie. Nie pojawia się pytanie, czy go użyć.
+- **Inicjatywa zmieniana atakami ma ograniczenia.** Cios wydający rzuca tylko liczbą inicjatywy, więc żadna broń jej nie zmienia, także przez swoje `floor`. Tylko pochłanianie celu zmniejsza cios zabierający i tylko jego twardość zatrzymuje cios wydający. Załamanie kończy się po stałej liczbie tur, niezależnie od tego, jak daleko poniżej progu spadła liczba. Atak wykonany w oknie (uderzenie w odchodzącego, reakcja lub akcja specjalna) używa pierwszego stylu.
 - **Wymyślony przeciwnik niczego nie pochłania i nie ma twardości.** Stworzenie wymyślone przez Mistrza Gry na jedną walkę jest dopasowywane do twojej skali zagrożenia, która nic nie mówi o pochłanianiu ani twardości, więc nie ma żadnego z nich.

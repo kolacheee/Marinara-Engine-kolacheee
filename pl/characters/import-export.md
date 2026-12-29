@@ -12,6 +12,8 @@ Zanim zaczniesz: przygotuj plik karty postaci na swoim urządzeniu. Jeśli wolis
 4. Poczekaj na listę wyników na pasku. Przy każdym pliku widać zielony znak zaznaczenia albo czerwony znak z błędem. Tekst brzmi `Imported "Name"`, `Imported "Name" with its embedded lorebook` albo `Imported "Name" without creating the embedded lorebook`.
 5. Pod wierszem każdej zaimportowanej postaci są przyciski **Otwórz** (edytor postaci) i **Rozpocznij czat**, a po zaimportowaniu jednej karty pojawia się też komunikat z przyciskiem **Otwórz**. Nową postać znajdziesz również w panelu **Postacie**. Kliknij **Zamknij** albo **×**, żeby schować pasek.
 
+Okno pozostaje otwarte z listą wyników, gdy coś wymaga uwagi: import pliku się nie udał (czerwony znak z błędem), karta została pominięta, nie udało się utworzyć wbudowanego lorebooka albo opcja **Split description into fields** przeniosła tekst.
+
 Marinara przyjmuje cztery typy plików:
 
 | Typ pliku | Co to jest |
@@ -24,6 +26,8 @@ Marinara przyjmuje cztery typy plików:
 Eksport z aplikacji Marinara Engine zachowuje najwięcej szczegółów. Pozostałe typy pochodzą z SillyTavern, Chub, Risu i podobnych narzędzi.
 
 Jeśli to nie zadziałało: przeczytaj czerwony komunikat obok pliku. Pozostałe pliki z partii i tak zostaną zaimportowane.
+
+<a id="import-options"></a>
 
 ### Opcje importu
 
@@ -50,6 +54,8 @@ Data **Utworzono** zaimportowanej postaci oznacza datę powstania karty: datę z
 
 Skrypty regex to małe reguły zamiany tekstu. Zostaw **Character only**, chyba że reguły mają działać wszędzie. Podział nie zmienia kart narratora, kart świata ani kart z wieloma postaciami.
 
+<a id="cards-with-a-built-in-lorebook"></a>
+
 ### Karty z wbudowanym lorebookiem
 
 Lorebook to zestaw faktów o tle historii, do których AI zagląda podczas czatu. Jeśli karta ma wbudowany lorebook, a opcja **Lorebooki** jest ustawiona na **Pytaj**, import zatrzymuje się i pokazuje **Znaleziono osadzony lorebook**. Lista wymienia każdy plik i liczbę jego wpisów. Wybierz jedną opcję dla całej partii:
@@ -64,9 +70,11 @@ Gdy import czeka tu na odpowiedź albo na ekranie **Już w twojej bibliotece**, 
 
 Aby przenieść całą instalację aplikacji SillyTavern, użyj importu zbiorczego w **Ustawienia** na zakładce **Importy**. Przenosi on jednocześnie postacie, czaty, presety i lorebooki. Zobacz [Importowanie z SillyTavern](../data/importing-from-sillytavern.md).
 
+<a id="update-a-character-you-already-have"></a>
+
 ## Aktualizowanie posiadanej postaci
 
-Gdy autor karty opublikuje nowszą wersję, możesz zaktualizować swoją kopię zamiast dodawać drugą. Postać zachowuje czaty, wspomnienia, galerię, sprite'y, folder, gwiazdkę ulubionych, kolory i twoje tagi. Jej obecna karta najpierw trafia do sekcji **Historia wersji** (nawet przy wyłączonym automatycznym wersjonowaniu), więc możesz do niej wrócić.
+Gdy autor karty opublikuje nowszą wersję, możesz zaktualizować swoją kopię zamiast dodawać drugą. Postać zachowuje pole **Title / comment** (tytuł / komentarz), czaty, wspomnienia, galerię, sprite'y, folder, gwiazdkę ulubionych, kolory i twoje tagi. Jej obecna karta najpierw trafia do sekcji **Historia wersji** (nawet przy wyłączonym automatycznym wersjonowaniu), więc możesz do niej wrócić.
 
 ### Z paska importu
 
@@ -79,7 +87,7 @@ Gdy autor karty opublikuje nowszą wersję, możesz zaktualizować swoją kopię
    - **Pomiń tę kartę**: pomiń ją.
 4. Wybierz, czy włączyć **Użyj obrazu z nowej karty**, i co zrobić z polem **Notatki twórcy** (zobacz niżej).
 5. Kliknij przycisk pod opcjami. Dla jednej karty mówi, co zrobi (**Zaktualizuj "Nazwa"**, **Dodaj jako nową postać** albo **Pomiń tę kartę**); dla kilku ma etykietę **Kontynuuj**. **Anuluj** pomija karty, a wynik pokazuje liczbę pominiętych. Jeśli karta ma wbudowany lorebook, następny krok pyta o niego jak zwykle. Powiązany lorebook aktualizowanej postaci otrzymuje nowe wpisy, zamiast tworzyć drugą kopię.
-6. Wynik brzmi `Updated "Name". Its old card is in Version history.`
+6. Okno się zamyka, a komunikat brzmi `Updated "Name". Its old card is in Version history.` Jeśli jakaś karta została pominięta, okno pozostaje otwarte i pokazuje wyniki.
 
 ### Z edytora postaci
 
@@ -131,6 +139,8 @@ Jeśli postać ma powiązany lorebook z sekcji **Lorebooki**, który nie jest os
 - Lorebook **świata** (albo dowolny lorebook, który nie jest lorebookiem postaci) jest zawsze tylko powiązany, nigdy osadzony, więc żaden format go nie przenosi. Okno oferuje przycisk **Eksportuj** dla każdego z nich, który pobiera go jako osobny plik Compatible JSON do wysłania razem z kartą.
 
 Oba formaty **Compatible** dopisują niepuste pola **Backstory** (historia postaci) i **Appearance** (wygląd) do standardowego pola **Description**, żeby inne aplikacje zachowały te informacje. Twoja zapisana karta pozostaje bez zmian.
+
+Wszystkie trzy formaty zachowują pole **Title / comment** postaci, czyli krótką notatkę pod jej nazwą. Gdy ty albo osoba, której udostępnisz kartę, zaimportuje plik do aplikacji Marinara Engine jako nową postać, ta postać będzie mieć tę samą notatkę. Inne aplikacje ją ignorują.
 
 [Konfiguracja gracza](interactive-onboarding.md) z karty zostaje zachowana w formatach **Marinara Native** i **Compatible PNG Card**, więc karta nadal zadaje pytania po zaimportowaniu do aplikacji Marinara Engine. Format **Compatible JSON** ją pomija.
 

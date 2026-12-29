@@ -22,11 +22,11 @@
 
 **Pipeline Phase**는 에이전트가 실행되는 시점을 정합니다.
 
-- **Pre-Generation**: 답변 전에 실행됩니다. 컨텍스트를 더하거나 프롬프트를 바꿀 수 있습니다.
+- **Pre-generation**: 답변 전에 실행됩니다. 컨텍스트를 더하거나 프롬프트를 바꿀 수 있습니다.
 - **Parallel**: 답변과 동시에 실행됩니다. 완성된 답변은 볼 수 없습니다.
 - **Post-Processing**: 답변 뒤에 실행됩니다. 답변을 읽을 수 있고, 일부 결과 유형에서는 답변을 고칠 수도 있습니다.
 
-일부 결과 유형은 단계를 강제로 정합니다. **Text Rewrite**는 단계를 **Post-Processing**으로 바꿉니다. **Prompt Patch**와 **Character Activity**는 **Pre-Generation**으로 바꿉니다.
+일부 결과 유형은 단계를 강제로 정합니다. **Text Rewrite**는 단계를 **Post-Processing**으로 바꿉니다. **Prompt Patch**와 **Character activity**는 **Pre-generation**으로 바꿉니다.
 
 Post-Processing 에이전트에는 **Turn Data Access**(턴 데이터 접근) 섹션도 생깁니다. 여기에는 **Pre-generation injections**(생성 전 주입)와 **Parallel agent results**(병렬 에이전트 결과) 토글 2개가 있습니다. 이 토글을 켜면 같은 턴에 다른 에이전트가 만든 결과를 에이전트가 읽을 수 있습니다.
 
@@ -63,28 +63,105 @@ Post-Processing 에이전트에는 **Turn Data Access**(턴 데이터 접근) �
 **Edit messages**가 필요한 유형은 다음과 같습니다.
 
 - **Text Rewrite**: 답변 뒤에 메시지 텍스트를 바꿉니다.
-- **Interactive Choices**: 메시지에 이어 갈 선택지를 붙입니다.
+- **Interactive choices**: 메시지에 이어 갈 선택지를 붙입니다.
 
-**Edit trackers**가 필요한 유형은 다음과 같습니다.
+**Edit trackers**가 필요한 유형은 다음과 같습니다(정확한 형식은 [트래커 에이전트가 반환할 수 있는 내용](#what-a-tracker-agent-may-return) 참고).
 
 - **Character Tracker**: 현재 등장한 캐릭터를 갱신합니다.
-- **Persona Stats**: 페르소나의 능력치, 상태, 인벤토리를 갱신합니다.
-- **Custom Tracker**: 사용자 지정 트래커 필드를 교체합니다.
+- **Persona Stats**: 페르소나의 상태 막대와 상태 문구를 갱신합니다.
+- **Custom Tracker**: 사용자 지정 트래커 필드를 변경된 부분만으로, 또는 새 목록 전체로 갱신합니다.
+- **Inventory Tracker**: 화폐, 착용 중인 장비, 지니고 다니는 물품을 갱신합니다.
 - **Game State**: 세계 상태 형태의 게임 데이터를 갱신합니다.
 
 그 밖의 유형에는 각각 필요한 능력이 따로 있습니다.
 
 - **Lorebook Update** (Edit lorebooks): 로어북 항목을 만들거나 갱신합니다.
-- **Image Prompt** (Image generation): 이미지 생성기에 장면을 그리도록 요청합니다.
+- **Image prompt** (Image generation): 이미지 생성기에 장면을 그리도록 요청합니다.
 - **Prompt Patch** (Main prompt edits): 프롬프트 섹션을 더하거나, 앞에 붙이거나, 교체합니다.
 - **Frontend Style** (Frontend styling): 일시적인 스타일 효과를 적용합니다.
-- **Background Change** (Change chat backgrounds): 사용할 수 있는 배경을 골라 저장합니다.
-- **Sprite Change** (Change character sprites): 채팅에 표시되는 표정을 바꿉니다.
-- **Spotify Control**, **YouTube Control**, **Local Music Control** (Control media playback): 재생을 제어합니다.
-- **Haptic Command** (Control haptic devices): 햅틱 기기에 정해진 범위 안의 명령을 보냅니다.
-- **About Me Update** (Edit About Me details): 채팅별 About Me 텍스트를 갱신하고 공개 수정안을 제안합니다.
-- **Character Card Creation** (Create character cards): 직접 승인할 수 있도록 편집 가능한 캐릭터 카드 하나를 제안합니다.
-- **Character Activity** (Choose active chat characters): 현재 답변에 쓸 캐릭터 카드를 고릅니다. 답변 전에 실행되며, 채팅에 추가된 캐릭터를 하나 이상 골라야 합니다.
+- **Background change** (Change chat backgrounds): 사용할 수 있는 배경을 골라 저장합니다.
+- **Sprite change** (Change character sprites): 채팅에 표시되는 표정을 바꿉니다.
+- **Spotify control**, **YouTube control**, **Local music control** (Control media playback): 재생을 제어합니다.
+- **Haptic command** (Control haptic devices): 햅틱 기기에 정해진 범위 안의 명령을 보냅니다.
+- **About me update** (Edit About Me details): 채팅별 About Me 텍스트를 갱신하고 공개 수정안을 제안합니다.
+- **Character card creation** (Create character cards): 직접 승인할 수 있도록 편집 가능한 캐릭터 카드 하나를 제안합니다.
+- **Character activity** (Choose active chat characters): 현재 답변에 쓸 캐릭터 카드를 고릅니다. 답변 전에 실행되며, 채팅에 추가된 캐릭터를 하나 이상 골라야 합니다.
+
+<a id="what-a-tracker-agent-may-return"></a>
+
+### 트래커 에이전트가 반환할 수 있는 내용
+
+트래커를 수정하는 에이전트는 바뀐 내용만 반환할 수도 있고, 새 목록 전체를 반환할 수도 있습니다. 바뀐 내용만 반환하면 더 짧고, 에이전트가 필드를 빠뜨려도 삭제되지 않습니다. 아래 예시는 **Custom Tracker**용입니다. 처음에는 필드가 3개 있습니다. `Coins`는 12, `Torches`는 3, `Reputation`은 중립입니다.
+
+바뀐 내용을 반환하려면 변경된 필드와 새 필드를 `updates`에, 삭제할 이름을 `removed`에 넣으세요. 둘 중 하나만 써도 됩니다. 이 답은 `Coins`를 바꾸고, `Rations`를 추가하고, `Torches`를 삭제하고, `Reputation`은 그대로 둡니다.
+
+```json
+{
+  "fields": {
+    "updates": [
+      { "name": "Coins", "value": "10" },
+      { "name": "Rations", "value": "4" }
+    ],
+    "removed": ["Torches"]
+  }
+}
+```
+
+짧은 형식은 `fields`를 생략하며 결과는 같습니다.
+
+```json
+{
+  "updates": [
+    { "name": "Coins", "value": "10" },
+    { "name": "Rations", "value": "4" }
+  ],
+  "removed": ["Torches"]
+}
+```
+
+모든 필드를 교체하려면 목록을 반환하세요. 이 답 뒤에는 `Coins`와 `Rations`만 남습니다. 빈 목록은 모든 필드를 삭제합니다.
+
+```json
+{
+  "fields": [
+    { "name": "Coins", "value": "10" },
+    { "name": "Rations", "value": "4" }
+  ]
+}
+```
+
+바뀐 것이 없으면 에이전트는 `{}`를 반환할 수 있습니다.
+
+- **이름**: Marinara는 필드를 이름으로 찾습니다. 대소문자와 불필요한 공백은 상관없습니다. 이름이 없는 필드는 무시됩니다. 목록 전체를 반환하면 잠금이 있는 필드를 빼고는 이름이 에이전트가 쓴 그대로 저장되므로, 정확한 이름을 쓰라고 지시하세요.
+- **값**: 텍스트는 큰따옴표로 감싸세요. 숫자는 따옴표가 있어도 되고 없어도 됩니다. Marinara는 `10`을 텍스트 `"10"`으로 저장합니다.
+- **잠금**: [잠긴](../roleplay/hud-and-trackers.md#lock-mode) 값은 그대로 유지됩니다. `removed`로도, 그 필드가 없는 목록으로도 삭제되지 않습니다. 이 점은 모든 트래커 결과 유형이 같습니다.
+- **단계**: **Parallel**이나 **Post-Processing**을 고르세요. **Pre-Generation** 에이전트의 트래커 결과는 저장되지 않으며, 둘을 함께 고르면 편집기에 안내 문구가 표시됩니다.
+- **표시되는 곳**: Roleplay에서는 에이전트가 저장한 내용이 [HUD](../roleplay/hud-and-trackers.md#the-hud-widgets)에 표시되고 메인 프롬프트에도 들어갑니다. 해당하는 다운로드 가능한 트래커는 필요 없습니다. HUD에서 값을 편집하고 잠글 수 있습니다. **Persona Stats**에서는 다운로드 가능한 **Persona Stats**가 꺼져 있는 동안 무엇을 표시할지 에이전트 자체의 **Persona fields** 토글이 정합니다.
+
+다른 유형도 같은 방식으로 동작하며, 다음과 같은 차이가 있습니다.
+
+- **Character Tracker**: 키는 `presentCharacters`입니다. Marinara는 캐릭터를 `characterId`로 찾고, 에이전트가 ID를 쓰지 않으면 `name`으로 찾습니다. `updates`에서 생략한 세부 정보는 유지됩니다. 목록 전체를 반환하면 목록에 없는 캐릭터가 제거됩니다. 나머지 캐릭터는 목록에 적힌 세부 정보와 사용자 지정 필드, 능력치만 유지됩니다. 빈 목록은 아무것도 바꾸지 않습니다.
+- **Persona Stats**: 키는 상태 막대용 `stats`와 상태 문구용 `status`입니다. 에이전트는 페르소나에 있는 막대의 값만 바꿀 수 있습니다. 목록은 `updates`처럼 동작하므로 생략한 막대는 유지됩니다. 새 막대와 `removed`는 무시됩니다. 막대의 최댓값을 넘는 값은 최댓값으로 내려갑니다. `pools`, `outfit`, `customFields`는 **Persona fields**에서 해당 토글이 켜져 있을 때 동작합니다.
+- **Inventory Tracker**: 키는 `currencies`, `equipped`, `inventory`입니다. 각 키에는 바뀐 내용이나 목록 전체를 넣을 수 있고, 생략한 키의 물품은 유지됩니다. `equipped`에 추가한 물품은 `inventory`에서 빠집니다. 짧은 형식은 이미 트래커에 있는 물품에만 동작합니다. 이름이 없거나 `qty`가 1보다 작은 물품이 하나라도 있으면 Marinara는 답 전체를 거부합니다.
+- **Game State**: 키는 `date`, `time`, `location`, `weather`, `temperature`, `worldCustomFields`입니다. 생략하거나 `null`로 둔 키는 그대로 유지됩니다. `worldCustomFields`에서는 목록에 없는 필드도 유지되므로, `removed`로만 필드를 삭제할 수 있습니다. 짧은 형식은 여기서 아무 효과가 없습니다.
+
+### 트래커 에이전트가 현재 값을 읽게 하기
+
+새 사용자 지정 에이전트에는 트래커가 보이지 않습니다. **Context Sources**(컨텍스트 소스)에서 **Tracker data**(트래커 데이터)를 **All**(전체)로 설정하거나, **Pick**(선택)으로 설정하고 **Custom fields**(사용자 정의 필드) 같은 섹션을 고르세요. 그러면 에이전트는 답변 전의 값을 `<current_game_state>` 안의 JSON으로 받습니다. **Custom fields**를 고르면 다음과 같습니다.
+
+```json
+{
+  "playerStats": {
+    "customTrackerFields": [
+      { "name": "Coins", "value": "12" },
+      { "name": "Torches", "value": "3" }
+    ]
+  },
+  "fieldLocks": { "player.custom.name:Torches.value": true }
+}
+```
+
+`fieldLocks`에는 잠긴 값이 나열됩니다. 이 이름들을 **Prompt Template**에서 쓸 수 있습니다. 예를 들면 "`customTrackerFields`에서 바뀐 필드를 갱신하세요. 정확한 이름을 쓰세요."입니다.
 
 ### 이미지 에이전트의 채팅별 제어
 
@@ -125,12 +202,15 @@ Post-Processing 에이전트에는 **Turn Data Access**(턴 데이터 접근) �
 
 누군가 이 에이전트를 채팅에 추가하면 **Prompt Mode**(프롬프트 모드) 드롭다운에 옵션이 나열됩니다. 옵션이 없으면 기본 프롬프트만 표시됩니다.
 
+<a id="other-settings"></a>
+
 ## 그 밖의 설정
 
 - **Model override**(연결 재정의): 이 에이전트에 다른 모델을 씁니다. 예를 들어 더 저렴한 모델을 쓸 수 있습니다. 비워 두면 채팅의 모델을 씁니다. 에이전트는 해당 연결에 저장된 생성 파라미터를 전송합니다. [에이전트용 파라미터](../prompts/generation-parameters.md#parameters-for-agents)를 참고하세요.
-- **Agent Budget**(에이전트 예산): **Chat history**(채팅 히스토리)는 에이전트가 읽는 최근 메시지 개수입니다(기본값 5). **Max Output Tokens**(최대 출력 토큰)는 출력에 확보하는 여유입니다(기본값 4096, 128에서 32768까지).
+- **Agent Budget**(에이전트 예산): **Chat history**(채팅 히스토리)는 에이전트가 읽는 최근 메시지 개수입니다(기본값 5). **Max Output Tokens**(최대 출력 토큰)는 에이전트의 답변용으로 확보하는 토큰 수입니다(기본값 4096, 128에서 32768까지).
 - **Add as Prompt Section**(프롬프트 섹션으로 추가): 에이전트의 최신 출력을 프롬프트 프리셋에 배치할 수 있는 섹션으로 제공합니다.
 - **Context Sources**(컨텍스트 소스): 에이전트가 지시사항 외에 읽는 내용입니다. **Characters**(캐릭터)와 **Persona**(페르소나)에는 각각 **Off**, **Full card**, **Public summary**(공개 요약)의 세 가지 선택지가 있습니다. **Public summary**는 이름과 카드의 **Public summary** 필드만 보냅니다. 필드가 비어 있으면 이름만 보냅니다. 작성 방법은 [Card 탭](../characters/creating-and-editing-characters.md#card)을 참고하세요. 여러 에이전트가 요청 하나를 공유하면 각 소스에는 그중 가장 넓은 범위의 선택이 적용됩니다. **Full card**, **Public summary**, **Off** 순입니다.
+- **Previous output**(이전 출력)(**Context Sources** 아래): 에이전트가 마지막으로 성공한 자신의 출력을 읽습니다. **JSON context output**(JSON 컨텍스트 출력)을 사용하면 `{"text":"main prompt content","agent-context":"private continuation context"}`를 반환하세요. `text`만 메인 프롬프트에 들어갑니다. **Hide output as spoilers**(출력을 스포일러로 숨기기)는 저장된 출력을 접어 둡니다. 재생성할 때는 교체되는 턴을 제외하며, 삭제된 메시지나 비활성 스와이프는 컨텍스트를 제공할 수 없습니다.
 
 `{{user}}`, `{{char}}` 같은 매크로는 **Prompt Template**에서 동작합니다. [매크로](../prompts/macros.md)를 참고하세요.
 
@@ -161,6 +241,8 @@ Post-Processing 에이전트에는 **Turn Data Access**(턴 데이터 접근) �
 
 Marinara는 `editedText`를 답변에 갈아 끼웁니다. `changes`에 담긴 메모는 짧은 요약으로 표시됩니다.
 
+<a id="import-and-export-agents"></a>
+
 ## 에이전트 가져오기와 내보내기
 
 에이전트 하나를 내보내려면 편집기 위쪽의 **⋯** 메뉴에서 **Export**(내보내기)를 고르거나, **Library → Agents**의 **Your agents** 아래에서 해당 에이전트의 **⋯** 메뉴에 있는 **Export**를 고르세요. 파일에는 에이전트의 프롬프트와 설정이 들어 있으며, 사용자 지정 도구 정의는 절대 들어가지 않습니다. 여러 에이전트를 한 번에 내보내려면 **Select**(선택) 버튼(**Agents** 제목 옆의 체크 아이콘)을 클릭하고, **Your agents** 아래에서 에이전트를 고른 다음, 아래쪽 막대에서 **Export**를 클릭하세요. 같은 **⋯** 메뉴에 **Duplicate**(복제)와 **Delete**(삭제)도 있습니다.
@@ -168,7 +250,7 @@ Marinara는 `editedText`를 답변에 갈아 끼웁니다. `changes`에 담긴 �
 외부 가져오기는 기본적으로 잠겨 있습니다.
 
 1. **Settings → Advanced → Security**(설정 → 고급 → 보안)를 열고 **Allow custom Agent imports**(사용자 지정 에이전트 가져오기 허용)를 켜세요. `.env` 수정은 필요 없습니다.
-2. **Library → Agents**를 열고 **Import agents**(에이전트 가져오기) 버튼(**Starter kits**(시작 키트) 옆의 다운로드 아이콘)을 클릭한 다음, **Choose Files**(파일 선택)나 **Choose folder**(폴더 선택)를 골라 에이전트 파일을 선택하세요.
+2. **Library → Agents**를 열고 **Import agents**(에이전트 가져오기) 버튼(**Starter kits**(시작 키트) 옆의 다운로드 아이콘)을 클릭한 다음, **Choose files**(파일 선택)나 **Choose folder**(폴더 선택)를 골라 에이전트 파일을 선택하세요.
 3. Marinara가 보여 주는 권한 목록을 검토하세요. 에이전트에 필요한 것만 승인하세요. 체크하지 않은 기능은 계속 차단됩니다.
 
 이 잠금은 파일, 폴더, 사용자 지정 저장소에서 들어온 에이전트에만 적용됩니다. 직접 만든 에이전트와 **Library → Agents**의 공식 에이전트는 평소대로 동작합니다. 가져온 파일마다 새로운 사용자 지정 식별자가 부여되므로 공식 에이전트를 대체할 수 없습니다.
@@ -203,7 +285,7 @@ Marinara는 `editedText`를 답변에 갈아 끼웁니다. `changes`에 담긴 �
 
 ## 에이전트 프롬프트의 판정문
 
-활성화 질문은 에이전트를 실행할지 결정합니다. **Prompt Template**의 판정문은 실행 중인 에이전트에 무엇을 전달할지 결정합니다. 구문은 [조건부 프롬프트](../prompts/conditional-prompts.md#asking-the-decision-model)에 있습니다.
+활성화 질문은 에이전트를 실행할지 결정합니다. **Prompt Template**의 판정문은 실행 중인 에이전트가 어떤 지시를 받을지 결정합니다. 구문은 [조건부 프롬프트](../prompts/conditional-prompts.md#asking-the-decision-model)에 있습니다.
 
 ```text
 {{#if decision:"In the latest message, the characters move to a different location"}}
@@ -217,7 +299,7 @@ Leave the location as it is.
 
 - 생성 전 에이전트와 병렬 에이전트는 답변 전의 채팅을 읽고 메인 프롬프트와 답을 공유합니다. 후처리 에이전트는 완성된 답변을 읽으며, 그 답변을 포함해 판정문을 다시 묻습니다.
 - 에이전트를 다시 실행하면 같은 턴, 모델, 판정문에 대해 캐시에 남아 있는 성공한 답을 재사용합니다. [답 재사용](../prompts/conditional-prompts.md#answer-reuse)을 참고하세요.
-- 에이전트 프롬프트의 `{{char}}` 매크로는 채팅의 모든 캐릭터를 가리킵니다. 따라서 그룹에서 `{{char}} is angry`는 "Kaelen, Alyssa is angry"가 됩니다. 캐릭터 이름을 쓰거나 "한 캐릭터"라고 쓰세요.
+- 에이전트 프롬프트의 `{{char}}` 매크로는 채팅의 모든 캐릭터 이름으로 바뀝니다. 따라서 그룹에서 `{{char}} is angry`는 "Kaelen, Alyssa is angry"가 됩니다. 캐릭터 이름을 쓰거나 "한 캐릭터"라고 쓰세요.
 - 답이 없으면 판정문은 아니요로 읽힙니다. Decision 모델이 없는 사용자가 많으므로 `{{else}}` 분기도 합리적으로 작성하세요.
 
 Marinara-Agents에서 설치한 에이전트도 같은 방식으로 프롬프트를 렌더링합니다.
@@ -225,6 +307,7 @@ Marinara-Agents에서 설치한 에이전트도 같은 방식으로 프롬프트
 ## 관련 가이드
 
 - [에이전트: 채팅을 도와주는 AI](agents-overview.md)
+- [에이전트 저장소와 외부 확장](agent-repositories.md)
 - [Decision 모델](../connections/decision-models.md)
 - [다운로드 가능한 에이전트 레퍼런스](built-in-agents.md)
 - [사용자 지정 도구](../extending/custom-tools.md)

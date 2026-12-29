@@ -6,11 +6,17 @@ Marinara Engineを新しいバージョンにアップデートする方法、�
 
 | インストールした方法 | アップデートの方法 |
 | --- | --- |
-| Windowsインストーラーまたは`start.bat` | Marinaraを終了して、もう一度開きます。[Windows](#windows)を参照してください。 |
-| macOSまたはLinux | `./start.sh`をもう一度実行します。[macOSとLinux](#macos-and-linux)を参照してください。 |
+| デスクトップアプリ | アプリに表示されたら、**Install and restart**(インストールして再起動)をクリックします。[デスクトップアプリ](#desktop-app)を参照してください。 |
+| Androidアプリ | 最新のAPKをダウンロードして開きます。[Androidアプリ](#android-app)を参照してください。 |
 | DockerまたはPodman | 新しいイメージを取得して再起動します。[DockerまたはPodman](#docker-or-podman)を参照してください。 |
-| Androidアプリ | APKをアップデートしてから、**Install / Start Marinara**(Marinaraのインストール/起動)をタップします。[Android (Termux)](#android-termux)を参照してください。 |
-| iPhoneまたはiPad | サーバーを動かしているデバイスをアップデートします。[iPhoneとiPad](#iphone-and-ipad)を参照してください。 |
+| Windowsインストーラーまたは`start.bat` | Marinaraを終了して、もう一度開きます。[Windows](#windows)を参照してください。 |
+| macOSまたはLinuxの`start.sh` | `./start.sh`をもう一度実行します。[macOSとLinux](#macos-and-linux)を参照してください。 |
+| AndroidのTermux | ランチャーを実行するか、Termux APKを使います。[Android (Termux)](#android-termux)を参照してください。 |
+| iPhoneやiPad | サーバーを動かしているデバイスをアップデートします。[iPhoneとiPad](#iphone-and-ipad)を参照してください。 |
+
+表のWindows、`start.sh`、Termuxの行は、Marinaraを動かす以前からの方法で、バージョン3.0が最後のバージョンです。アプリに切り替えるには、[既存のインストールからアプリに移行する](#move-an-existing-install-into-an-app)を参照してください。
+
+<a id="back-up-first"></a>
 
 ## 事前のバックアップ
 
@@ -24,26 +30,54 @@ Marinara Engineを新しいバージョンにアップデートする方法、�
 
 スマートフォンやタブレットでは、**ライブラリー → 設定 → データ → バックアップと復元**を開き、**バックアップをダウンロード**を選びます。
 
-処理中はボタンの表示が**Creating backup…**に変わります。完了すると、ブラウザーがデータの`.zip`を保存します。復元については[Marinaraのバックアップと復元](data/backup-and-restore.md)を参照してください。
+処理中はボタンの表示が**Creating backup…** に変わります。完了すると、ブラウザーがデータの`.zip`を保存します。復元については[Marinaraのバックアップと復元](data/backup-and-restore.md)を参照してください。
 
 ## プラットフォーム別のアップデート
 
 Marinaraをインストールした方法に合う節を選んでください。gitのコピーとは、Gitというツールでインストールしたコピーのことです。Windowsインストーラーでのインストールや、`git clone`で取得したものも含みます。
 
+<a id="desktop-app"></a>
+
+### デスクトップアプリ
+
+アプリは、起動時に新しいバージョンがあるかを確認します。
+
+1. 新しいバージョンがあるとアプリに表示されたら、**Install and restart**(インストールして再起動)をクリックします。
+2. アプリが新しいバージョンをダウンロードし、Marinaraを停止して再び起動するまで待ちます。
+
+Linuxで`.deb`からインストールしたアプリは、自分自身を置き換えられません。代わりに**Open the download page**(ダウンロードページを開く)が表示されます。この場合の手順、すぐに確認する方法、自動の確認をオフにする方法は、[アプリをアップデートする](installation/desktop-app.md#update-the-app)を参照してください。
+
+<a id="android-app"></a>
+
+### Androidアプリ
+
+アプリは、新しいバージョンがあるかを自分では確認しません。
+
+1. スマートフォンで[最新のAndroidアプリをダウンロード](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android-app.apk)します。
+2. ダウンロードしたファイルを開き、Androidに今のアプリへ上書きインストールさせます。
+
+> **Warning:** 先にアプリを削除しないでください。アプリを削除すると、Androidがチャットとキャラクターも一緒に削除します。
+
 ### Windows
 
 ランチャーは、起動したときにMarinaraをアップデートします。
 
+> **Note:** Windowsインストーラーと`start.bat`で使えるのは、バージョン3.0までです。それより後のバージョンを使うには、[既存のインストールからアプリに移行する](#move-an-existing-install-into-an-app)を参照してください。
+
 1. Marinara Engineを終了します。
 2. デスクトップかスタートメニューのショートカットから開き直すか、`start.bat`を実行します。
 
-ランチャーが最新のコードを取得し、変更された部分を再インストールし、ビルドし直して新しいバージョンを起動します。自分でコードを変更していた場合は、その変更をいったん退避し、アップデート後に元に戻します。退避できない場合は、今のバージョンのままにして、その旨を表示します。アップデートの前にはデータをコピーし、データより古いバージョンに移ることになるアップデートはスキップします([古いバージョンへダウングレードする](#downgrading-to-an-older-version)を参照)。 このコピーには自動バックアップ（データフォルダー内の`backups/`フォルダーにある`marinara-automatic-backup`のzipファイル）は含まれません。同じフォルダーのほかのバックアップはコピーされます。
+ランチャーが最新のコードを取得し、変更された部分を再インストールし、ビルドし直して新しいバージョンを起動します。自分でコードを変更していた場合は、その変更をいったん退避し、アップデート後に元に戻します。退避できない場合は、今のバージョンのままにして、その旨を表示します。アップデートの前にはデータをコピーし、データを読み取れないほど古いバージョンをインストールするアップデートはスキップします([古いバージョンへダウングレードする](#downgrading-to-an-older-version)を参照)。このコピーには、自動バックアップ(データフォルダー内の`backups/`フォルダーにある`marinara-automatic-backup`のZIPファイル)は含まれません。そのフォルダーにあるほかのバックアップは、通常どおりコピーされます。
 
 1回だけアップデートを飛ばすには、`start.bat --skip-update`を実行します。起動のたびにインストール済みのバージョンを保つには、プロジェクトの`.env`に`AUTO_UPDATE_ENABLED=false`を設定します。これでオフになるのは自動アップデートだけです。手動のコマンドと**Settings → Advanced → Updates → Check for updates**(設定 → 詳細設定 → アップデート → アップデートを確認)は引き続き使えます。
 
 Node.jsが古いとランチャーに表示された場合は、Node.js 24 LTS(Long Term Support。推奨される安定版)をインストールしてから、Marinaraを起動し直します。GitHubのReleasesページから最新のインストーラーをダウンロードして実行することもできます。
 
+<a id="macos-and-linux"></a>
+
 ### macOSとLinux
+
+> **Note:** `start.sh`で使えるのは、バージョン3.0までです。それより後のバージョンを使うには、[既存のインストールからアプリに移行する](#move-an-existing-install-into-an-app)を参照してください。
 
 1. Marinara Engineを終了します。
 2. Marinaraのフォルダーからランチャーを実行します。
@@ -53,6 +87,8 @@ Node.jsが古いとランチャーに表示された場合は、Node.js 24 LTS(L
 ```
 
 ランチャーが最新のコードを取得し、変更された依存パッケージを再インストールし、ビルドし直して新しいバージョンを起動します。1回だけ飛ばすには`./start.sh --skip-update`を使います。自動アップデートをオフにするには、`.env`に`AUTO_UPDATE_ENABLED=false`を設定します。Node.jsが古い場合は、Node.js 24 LTSをインストールしてからランチャーを実行し直します。
+
+<a id="docker-or-podman"></a>
 
 ### DockerまたはPodman
 
@@ -68,6 +104,8 @@ Podmanでは、代わりに`podman compose`を使います。リリースイメ�
 
 Termuxは、Marinaraのために小さなLinux環境を動かすAndroidアプリです。Termuxのランチャーは、実行するたびにMarinaraをアップデートします。
 
+> **Note:** TermuxとTermux APKで使えるのは、バージョン3.0までです。それより後のバージョンを使うには、[既存のインストールからアプリに移行する](#move-an-existing-install-into-an-app)を参照してください。
+
 1. Termuxを開きます。
 2. ランチャーを実行します。
 
@@ -78,7 +116,9 @@ cd Marinara-Engine
 
 ランチャーはコードをアップデートし、必要に応じてNode.jsをアップグレードし、ビルドし直してサーバーを起動します。アップデートで問題が起き、今のコピーのまま使いたいときは、`--skip-update`を付けます。自動アップデートをオフにするには、プロジェクトの`.env`に`AUTO_UPDATE_ENABLED=false`を設定します。
 
-Androidアプリ(APK)を使っている場合は、[最新のAPKをダウンロード](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk)して開き、Androidにアプリをアップデートさせます。その後Marinara Engineを開き、**Install / Start Marinara**(Marinaraのインストール/起動)をタップして、Termux側のコピーをアップデートして起動します。アップデートの際に、署名の認証情報やシークレットを求められることはありません。
+Termux APKを使っている場合は、[最新のTermux APK](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk)(`marinara-engine-android.apk`)をダウンロードして開き、Androidにアプリをアップデートさせます。その後Marinara Engineを開き、**Install / Start Marinara**(Marinaraのインストール/起動)をタップして、Termux側のコピーをアップデートして起動します。アップデートの際に、署名の認証情報やシークレットを求められることはありません。
+
+<a id="iphone-and-ipad"></a>
 
 ### iPhoneとiPad
 
@@ -88,6 +128,8 @@ Androidアプリ(APK)を使っている場合は、[最新のAPKをダウンロ�
 2. ホーム画面のアプリか、Safariのタブを再読み込みします。
 
 Safariが古いビルドを表示し続ける場合は、PWAをインストールし直します。[PWAの削除と再インストール](installation/ios-pwa.md#clearing-and-reinstalling-the-pwa)を参照してください。
+
+<a id="manual-update-git-copy-no-launcher"></a>
 
 ### 手動アップデート(gitのコピー、ランチャーなし)
 
@@ -122,9 +164,46 @@ git checkout -B staging origin/staging
 
 > **Warning:** stagingのビルドは、リリース前のテスター向けビルドです。使う前にデータをバックアップしてください。
 
+<a id="move-an-existing-install-into-an-app"></a>
+
+## 既存のインストールからアプリに移行する
+
+Windowsインストーラー、`start.bat`と`start.sh`のランチャー、Termuxで使えるのは、バージョン3.0までです。それより後のバージョンは、デスクトップアプリ、Androidアプリ、iPhoneアプリ、Dockerで提供されます。サーバーやNASなどでMarinaraをヘッドレス(ウィンドウなし)で動かす使い方は、今後もDockerまたはPodmanでサポートされます。[ソースコードからの手動セットアップ](installation/macos-linux.md#manual-setup-without-the-launcher)は引き続き使えます。
+
+どちらのアプリも、データをコピーします。既存のインストールはそのまま残るので、削除するまではいつでも戻れます。
+
+### バージョン3.0を使い続ける場合
+
+バージョン3.0のインストールはそのまま動きますが、それより後のバージョンは届きません。
+
+- ランチャーは、起動するたびにターミナルにお知らせを表示します。アプリの入手先と、このセクションへのリンクが書かれています。
+- Marinaraでは、サーバーの管理者に**Marinara Engine is an app now**(Marinara Engineはアプリになりました)というバナーが表示されます。**設定 → 詳細設定 → アップデート**には、アプリとこのセクションへのリンクが残ります。
+- 新しいバージョンに今使っているランチャーがなくなっている場合、ランチャーはアップデートしません。今あるバージョンを起動します。**アップデートを確認**では引き続き新しいバージョンが表示されますが、**アップデートを適用**の代わりに、このインストール方法ではこれ以上アップデートがないことが表示されます。
+
+### Windowsインストーラーまたはランチャーからデスクトップアプリへ
+
+1. Marinaraを終了します。
+2. デスクトップアプリをインストールします。[デスクトップアプリのインストールガイド](installation/desktop-app.md)を参照してください。
+3. アプリを起動します。**Do you already use Marinara Engine on this computer?**(このコンピューターですでにMarinara Engineを使っていますか?)と表示されたら、**Bring my data**(データを引き継ぐ)をクリックし、既存のインストールのフォルダーを選びます。
+
+アプリがコピーするものと確認することについては、[以前のインストールからデータを引き継ぐ](installation/desktop-app.md#bring-your-data-from-an-earlier-install)を参照してください。スマートフォンでこのコンピューターのMarinaraを開いている場合は、[ほかのデバイスから接続できるようにする](installation/desktop-app.md#let-other-devices-connect)の手順も行ってください。
+
+### ランチャーからDockerまたはPodmanへ
+
+サーバーなどでMarinaraをヘッドレスで動かしている場合の方法です。お使いのコンピューター向けのデスクトップアプリがない場合(ARMプロセッサーのLinuxなど)や、コンテナーを使いたい場合にも、この方法を使ってください。
+
+1. 既存のインストールでバックアップを作成します。[事前のバックアップ](#back-up-first)を参照してください。
+2. Marinaraを終了します。
+3. コンテナーをインストールします。[コンテナーでのインストール](installation/containers.md)を参照してください。
+4. 新しいMarinaraにバックアップをインポートします。[新しいコンピューターへの移行](data/backup-and-restore.md#move-to-a-new-computer)を参照してください。
+
+### TermuxからAndroidアプリへ
+
+Termuxでバックアップを作成し、Androidアプリでインポートします。[Termuxからデータを移す](installation/android-app.md#move-your-data-over-from-termux)を参照してください。
+
 ## アプリ内からのアップデート
 
-MarinaraはGitHubを確認して、新しいバージョンがあるかを調べられます。インストールによっては、ブラウザーからアップデートを適用することもできます。
+MarinaraはGitHubを確認して、新しいバージョンがあるかを調べられます。インストールによっては、ブラウザーからアップデートを適用することもできます。デスクトップアプリは自動でアップデートされ、Androidアプリにはアップデートの確認機能がないため、このセクションはどちらにも当てはまりません。
 
 1. **Settings**(設定)を開きます。
 2. **Data**(データ)タブを開きます。
@@ -134,15 +213,18 @@ MarinaraはGitHubを確認して、新しいバージョンがあるかを調べ
 
 **リリースチャンネル**で、どのビルドを追うかを決めます。
 
-- **Latest stable:** `vX.Y.Z`のタグが付いたリリースです。通常はこちらを選びます。
+- **Latest Stable:** `vX.Y.Z`のタグが付いたリリースです。通常はこちらを選びます。
 - **Staging/UAT:** リリース前のテスター向けビルドで、未完成の場合があります。選ぶと「Staging builds are pre-release tester builds. Back up your app data before applying them.」という警告が表示されます。
-- **ui/kolacheee:** UI刷新のプレイテストで、新しいレイアウトを試すプレイテスター向けの`ui/kolacheee`ブランチです。stagingに追従します。先にアプリのデータをバックアップしてください。データがアップグレードされると、次のリリースまで**Latest stable**で読み込めなくなることがあります。Gitでインストールした環境(Windows、macOS、Linux、Termux)では、ここで切り替えられます。Docker用のイメージはないため、コンテナーではこのチャンネルの案内だけが表示されます。
+- **ui/kolacheee:** kolacheeeによる別のUI/UXのブランチで、このガイドで説明しているレイアウトを備えています。stagingのアップデートを毎日受け取り、独自の違いが含まれる場合があります。先にアプリのデータをバックアップしてください。データがアップグレードされると、次のリリースまで**Latest Stable**で読み込めなくなることがあります。Gitでインストールした環境(Windows、macOS、Linux、Termux)では、ここで切り替えられます。
+- Marinaraチームが一覧に載せたほかのプレリリースブランチも、それぞれの警告とともにここに表示されます。一覧は、リポジトリーの`release-channels.json`です。コンテナーでのインストールには、Latest StableとStaging/UATだけが表示されます。イメージがあるのはこの2つだけだからです。
 
-サーバーを動かしているコンピューター上のブラウザーで別のチャンネルを選ぶと、アップデートのボタンが**Switch to**とチャンネル名の表示に変わります。このボタンは通常のアプリ内アップデートがオフでも動き、実行中は**Switching…**と表示されます。別のデバイスからは、後述の**アップデートを適用**の条件を満たさないかぎり、この操作はできません。
+デスクトップアプリには、専用の**リリースチャンネル**の選択欄があります。[プレリリースチャンネルに切り替える](installation/desktop-app.md#switch-to-a-pre-release-channel)を参照してください。
+
+サーバーを動かしているコンピューター上のブラウザーで別のチャンネルを選ぶと、アップデートのボタンが**Switch to**とチャンネル名の表示に変わります。このボタンは通常のアプリ内アップデートがオフでも動き、実行中は**Switching…** と表示されます。別のデバイスからは、後述の**アップデートを適用**の条件を満たさないかぎり、この操作はできません。
 
 ### Check for Updates
 
-**アップデートを確認**をクリックします。処理中はボタンに**Checking…**と表示されます。ボタンの下には、**Release**のバージョン、**Build**のコミットコード、わかる場合は**Branch**が表示されます。
+**アップデートを確認**をクリックします。処理中はボタンに**Checking…** と表示されます。ボタンの下には、**Release**のバージョン、**Build**のコミットコード、わかる場合は**Branch**が表示されます。
 
 - 最新の状態なら、緑の行に「You're on the latest」とバージョンが表示されます。
 - 新しいリリースがある場合は、「vX.Y.Z available」と表示されたカードに**Release notes**リンクが付きます。
@@ -157,7 +239,7 @@ MarinaraはGitHubを確認して、新しいバージョンがあるかを調べ
 **アップデートを適用**は、ブラウザーからgitのコピーをアップデートします。このボタンは、次の条件がすべて満たされている場合にだけ表示されます。
 
 - gitのコピーでインストールしていること。コンテナーやその他のインストールでは、この方法で適用できません。
-- ブランチが`main`、`master`、`staging`のいずれかか、detached状態のチェックアウトであること。それ以外のブランチにあるコピーは開発用のチェックアウトとみなされ、Marinaraは適用を拒否します。
+- ブランチは`main`、`master`、`staging`、一覧にあるリリースチャンネルのブランチのいずれか、またはデタッチされたチェックアウトです。それ以外のブランチにあるコピーは開発用のチェックアウトとみなされ、Marinaraは適用を拒否します。
 - サーバーの管理者が、サーバーの`.env`ファイルに`UPDATES_APPLY_ENABLED=true`を設定していること。
 - `UPDATES_APPLY_DISABLED`が設定されていないこと。これはチャンネルの切り替えも含めてすべての適用を止める設定で、開発者向けのランチャーが設定します。
 
@@ -174,19 +256,22 @@ MarinaraはGitHubを確認して、新しいバージョンがあるかを調べ
 - サーバーの`.env`に`ADMIN_SECRET`が設定されていること。これは、危険を伴う操作のための2つ目のパスワードです。
 - 同じシークレットが、手元のデバイスの**Settings → Advanced → Security**(設定 → 詳細設定 → セキュリティ)に保存されていること。
 
-**アップデートを適用**をクリックします。サーバーがコードを取得し、再インストールし、ビルドし直して停止するまでの間、ボタンには**Updating…**と表示されます。その後「Update applied successfully. Please relaunch the app to use the new version.」と表示されます。Marinaraを起動し直せば完了です。
+**アップデートを適用**をクリックします。サーバーがコードを取得し、再インストールし、ビルドし直して停止するまでの間、ボタンには**Updating…** と表示されます。その後「Update applied successfully. Please relaunch the app to use the new version.」と表示されます。Marinaraを起動し直せば完了です。
 
 うまくいかなかった場合: **アップデートを適用**が表示されないときは、その理由をMarinaraが表示します。
 
 - コンテナーでのインストールでは、イメージのタグと、ホストで実行する`docker compose pull && docker compose up -d`コマンドが表示されます。
 - 適用がオフになっているgitのコピーでは、コピーして使える手動のコマンドが表示されます。
+- 新しいバージョンにランチャーが含まれなくなったインストールでは、「No further updates for this way of installing」と表示されます。[既存のインストールからアプリに移行する](#move-an-existing-install-into-an-app)を参照してください。
 - それ以外のインストールでは、GitHubのリリースへの**Download**リンクが表示されます。
+
+<a id="refresh-the-app-in-your-browser"></a>
 
 ## ブラウザーでアプリを再読み込みする
 
-**アプリを更新**は、同じ**Updates**セクションにあります。これはサーバーをアップデートしません。サービスワーカー(アプリを速く読み込むためにブラウザーが使う小さなスクリプト)を削除し、ブラウザーのキャッシュを消去してから、ページを再読み込みします。チャットと設定はそのまま残ります。
+**アプリを更新**は、同じ**Updates**セクションにあります。これはサーバーをアップデートしません。サービスワーカー(通知を表示するためにブラウザーが使う小さなスクリプト)と、以前のバージョンのMarinaraがアプリ用に保存したデータを削除してから、現在のバージョンのページを読み込みます。チャットと設定はそのまま残ります。
 
-サーバーのアップデートは済んでいるのに、アプリの表示が古いままだったり真っ白になったりするときに使います。処理中はボタンに**Refreshing…**と表示されます。
+サーバーのアップデートは済んでいるのに、アプリの表示が古いままだったり真っ白になったりするときに使います。処理中はボタンに**Refreshing…** と表示されます。
 
 ## データと任意のダウンロード
 
@@ -194,28 +279,35 @@ MarinaraはGitHubを確認して、新しいバージョンがあるかを調べ
 
 - **任意のパッケージ。** 公式のエージェント、マップ、通話、Conversationのゲームを同梱していたバージョンからアップグレードすると、最初の起動時に、対応する任意のパッケージをダウンロードします。選択、設定、履歴はそのまま残ります。この最初の起動の間は、サーバーをオンラインのままにしてください。ダウンロード元に接続できない場合、Marinaraは何も削除せず、次回の起動時にもう一度試します。
 - **ガイドの言語。** ダウンロードしたドキュメント言語(**Settings → General → Language → Documentation language**(設定 → 一般 → 言語 → ドキュメントの言語))を使っている場合は、アップデート後の最初の起動時にその言語を最新の状態にします。ダウンロード元に接続できない場合は、インストール済みのパックをそのまま使い、パックにないガイドを英語で表示して、次回の起動時にもう一度試します。
+- **Music & Sound Effectsアカウント。** このアカウントの種類がなかったバージョンからアップグレードすると、生成がオンのAudioアカウントごとに、独立したMusic & Sound Effectsアカウントが追加されます。以前の独立したElevenLabsのGame設定からも作成されることがあるため、複数表示される場合があります。音声アカウントと声の割り当てはそのままで、保存されているGameのアカウントIDも変わりません。生成が動作するのは、移行された該当アカウントが利用でき、音楽または効果音のオプションがオンの場合だけです。そうでない場合は、別の適切なアカウントを選んでください。移行されたアカウントを削除しても、再起動時に作り直されることはありません。プロファイルから復元したエンドポイントは、ローカルで確認して保存するまで使えません。
+- **接続されたチャット。** **Out of character**(キャラクターの外での会話) / **Part of the story**(物語の一部)の選択肢が追加される前に作成したリンクも、引き続き機能します。**Time together**(一緒に過ごした時間)または**Allow character DMs**(キャラクターのDMを許可)がオンだった場合は物語の一部、そうでなければキャラクターの外での会話として扱われます。[接続されたチャット](chats/connected-chats.md)を参照してください。
 - **画面の言語。** UI言語パックは、別に手動でダウンロードします。翻訳を同梱していたバージョンから初めてアップグレードすると、画面は英語に戻ります。**Settings → General → Language**(設定 → 一般 → 言語)で言語を選び直してください。その後のアップデートでは、ダウンロード済みのパックは保持されます。新しい翻訳を入れるには**Refresh language pack**(言語パックを更新)を使います。翻訳がない部分は英語で表示されます。
 
-## 2.5.0からのアップデート
+<a id="updating-from-250"></a>
 
-上の手順はこれまでと同じです。ただし、ほかのデバイスやほかの人が使うサーバーには、いくつかの変更が影響します。該当する場合は、詳細を開いてください。
+## アップデート後の共有サーバー
 
-<details>
-<summary>共有サーバーに関する変更</summary>
+ほかのデバイスや人が使うサーバーでも、アップデートの手順は同じです。2.5.0以前からアップデートした後は、次の点を確認してください。
 
-- **同じコンピューター上のリバースプロキシやトンネル。** nginx、Caddy、Cloudflare Tunnel、Tailscale Serve、ngrokがMarinaraに中継した訪問者は、リモートとして扱われるようになりました。ログインがない場合、訪問者にはセットアップページが表示され、バックアップなどの保護された操作には管理者用シークレットが必要です。[同じコンピューター上のリバースプロキシとトンネル](REMOTE_ACCESS.md#reverse-proxies-and-tunnels-on-the-same-computer)を参照してください。
+- **同じコンピューター上のリバースプロキシやトンネル。** nginx、Caddy、Cloudflare Tunnel、Tailscale Serve、ngrokがMarinaraに中継した訪問者は、リモートとして扱われます。ログインがない場合、訪問者にはセットアップページが表示され、バックアップなどの保護された操作には管理者用シークレットが必要です。[同じコンピューター上のリバースプロキシとトンネル](REMOTE_ACCESS.md#reverse-proxies-and-tunnels-on-the-same-computer)を参照してください。
 - **Tailscaleのログインバイパス。** このコンピューターのTailscaleアドレスへの直接接続は、引き続きログインを省略します。`100.64.0.0/10`からのそれ以外の接続はログインを省略しなくなり、Tailscale ServeやFunnel経由の訪問者にはログインが必要です。[TailscaleとDockerのバイパス](REMOTE_ACCESS.md#tailscale-and-docker-bypass)を参照してください。
-- **パスワードや許可リストを設定したDocker。** ログイン(アプリのログインまたはBasic Auth)を設定している場合、ホストのコンピューター上のブラウザーでもログインを求められるようになりました。`TRUSTED_AUTH_PROXY`でも、接続してくるのがそのプロキシ自身でないかぎり、同じことが起こります。`IP_ALLOWLIST`だけを設定している場合は、コンテナーのゲートウェイをリストに加えないかぎりホストのブラウザーも拒否されるため、ログインを使ってください。[TailscaleとDockerのバイパス](REMOTE_ACCESS.md#tailscale-and-docker-bypass)を参照してください。
+- **パスワードや許可リストを設定したDocker。** ログイン(アプリのログインまたはBasic Auth)を設定している場合、ホストのコンピューター上のブラウザーでもログインを求められます。`TRUSTED_AUTH_PROXY`でも、接続してくるのがそのプロキシ自身でないかぎり、同じことが起こります。`IP_ALLOWLIST`だけを設定している場合は、コンテナーのゲートウェイをリストに加えないかぎりホストのブラウザーも拒否されるため、ログインを使ってください。[TailscaleとDockerのバイパス](REMOTE_ACCESS.md#tailscale-and-docker-bypass)を参照してください。
 - **別のインストールに移したチャットとプロファイル。** チャットのログ、チャットセットアップ、完全なプロファイルを別のインストールに移しても、**Discordミラー**、**DeepLX URL**、**DeepLのAPIキー**、**Intiface URL**は引き継がれなくなりました。移した先で入力し直してください。自分のチャットセットアップと、同じインストールに復元した完全なプロファイルでは、これらは保持されます。
 - **アップデート後にログインできなくなりましたか?** [アップデート後にログインできなくなった場合](REMOTE_ACCESS.md#locked-out-after-updating)を参照してください。
 
-</details>
+<a id="downgrading-to-an-older-version"></a>
 
 ## 古いバージョンへダウングレードする
 
-古いビルドでは、新しいストレージ形式で保存したデータを開けません。バージョン2.5.4はストレージ形式13を使います。形式8、9、10では、それぞれMMDアバター、接続とアカウントのリンク、GLB/FBXアバターが追加されました。形式11ではペルソナをキャラクターカードとして保存しました。形式12では、それらのカードをキャラクターテーブルに移しました。形式13では、Chat Summaryのエントリーをチャットのメタデータから移しました。2.5.3に戻すには、アップグレード前に作成した完全なバックアップを復元してください。
+古いビルドでは、新しいストレージ形式で保存されたデータを開けません。ストレージ形式は、Marinaraがディスク上にデータを配置する方式を表す番号です。バージョン番号とは別で、配置方式が変わるときだけ変わります。バージョン2.5.4はストレージ形式13を使い、2.5.3では開けません。
 
-ランチャーは互換性のないバージョンに移ることになる自動アップデートをスキップし、アプリ内のアップデーターもその適用を拒否します。古いビルドへ戻すには、Marinaraを停止し、アップグレードする前に作成した完全なバックアップを復元してください。下のチャットファイルの変換コマンドでは、MMDアバターの設定を変換できません。形式番号を手作業で変更しないでください。
+ランチャーは互換性のないバージョンをインストールする自動アップデートをスキップし、アプリ内のアップデーターもその適用を拒否します。古いビルドへ戻すには、次の手順に従ってください。
+
+1. Marinaraを停止します。
+2. アップグレードする前に作成した完全なバックアップを復元します。[Marinaraのバックアップと復元](data/backup-and-restore.md)を参照してください。
+3. 古いビルドを起動します。
+
+形式番号を手作業で変更しないでください。データが形式12に移ったとき、Marinaraは、以前の`.pre-v11`のコピーも含めて、古いペルソナのファイルを`storage/tables/personas.pre-v12/`に保持しています。
 
 データがストレージ形式8より古い場合は、1つのコマンドでチャットファイルを以前の配置に戻せます。[古いバージョンへ切り替えたらチャットのメッセージが表示されない](TROUBLESHOOTING.md#chats-show-no-messages-after-switching-to-an-older-version)を参照してください。
 
@@ -241,6 +333,8 @@ MarinaraはGitHubを確認して、新しいバージョンがあるかを調べ
 
 - [Marinaraのバックアップと復元](data/backup-and-restore.md)
 - [Marinara Engineのトラブルシューティング](TROUBLESHOOTING.md)
+- [デスクトップアプリのインストールガイド](installation/desktop-app.md)
+- [Androidアプリのインストールガイド](installation/android-app.md)
 - [Windowsインストールガイド](installation/windows.md)
 - [macOS / Linuxインストールガイド](installation/macos-linux.md)
 - [コンテナーでの実行(Docker / Podman)](installation/containers.md)

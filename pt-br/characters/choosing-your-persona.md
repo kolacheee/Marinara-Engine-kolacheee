@@ -30,11 +30,15 @@ Para remover a persona, clique no X ao lado dela ou escolha **None** no seletor.
 
 Se não funcionou: você só pode escolher personas que já criou. Crie uma primeiro ou use **Criar a sua persona** no seletor (veja [Configuração do jogador](interactive-onboarding.md)).
 
-No Game Mode, essa seção aparece como a sua equipe dentro do jogo, mas continua usando a etiqueta **Persona**.
+No Game Mode, essa seção descreve a sua equipe dentro do jogo, mas continua com o rótulo **Persona**.
+
+<a id="color-your-name-in-messages"></a>
 
 ### Dê cor ao nome nas mensagens
 
-Em um chat de Roleplay, a seção **Persona** tem a opção **Colorir nome da persona no texto**. Ela aplica a cor do nome da persona ao nome, ao nome de exibição em Conversation e aos **Outros nomes** nas mensagens. Até você mudar a opção, ela segue **Colorir os nomes dos personagens no texto** na seção **Personagens**. Um personagem com o mesmo nome mantém a própria cor. Para ver o efeito, defina a cor do nome da persona na aba **Cores**.
+Em um chat de Roleplay, a seção **Persona** tem a opção **Colorir nome da persona no texto**. Ela aplica a cor do nome da persona ao nome, ao nome de exibição em Conversation e aos **Other names** (outros nomes) nas mensagens. Até você mudar a opção, ela segue **Colorir os nomes dos personagens no texto** na seção **Personagens**. Um personagem com o mesmo nome mantém a própria cor. Para ver o efeito, defina a cor do nome da persona na seção **Colors** (cores) do Persona Editor.
+
+<a id="send-only-your-public-summary"></a>
 
 ### Enviar apenas seu Resumo público
 

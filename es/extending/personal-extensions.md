@@ -19,9 +19,9 @@ Antes de empezar, haz los dos pasos de [Permitir importaciones de terceros](#all
 1. Abre **Biblioteca → Extensiones**. Haz clic en **Importar** para un archivo `.zip`, `.json`, `.css` o `.js`, o en **Importar carpeta** para una carpeta. En la distribución clásica son **Importar archivo de extensión** e **Importar carpeta de extensión** en **Extensiones externas**.
 2. Abre el borrador nuevo. Está desactivado y muestra su código y un hash, una huella corta de ese código exacto (Marinara usa SHA-256).
 3. Lee el código y la lista **Requested access** (Acceso solicitado).
-4. Elige **Review and Run** (Revisar y ejecutar) solo si aceptas esa versión exacta. Entonces la extensión aparece como activada.
+4. Elige **Review and run** solo si aceptas esa versión exacta. Entonces la extensión aparece como activada.
 
-Si no funcionó: si **Importar** abre **Las importaciones de terceros están desactivadas** en lugar de un selector de archivos, falta uno de los dos pasos. Su botón **Abrir la configuración de Seguridad** te lleva al segundo paso. Después de cambiar `.env`, recarga la página. Consulta [Interruptores de funciones](../configuration/features.md#server-switches-in-env) para saber cuándo hace falta reiniciar.
+Si no funcionó: si **Importar** abre **Las importaciones de terceros están desactivadas** en lugar de un selector de archivos, falta uno de los dos pasos. Su botón **Abrir la configuración de Seguridad** te lleva al segundo paso. Después de cambiar `.env`, recarga la página. Consulta [Interruptores de funciones](../settings/features.md#server-switches-in-env) para saber cuándo hace falta reiniciar.
 
 ## Revisar una extensión de Professor Mari
 
@@ -33,7 +33,7 @@ Antes de empezar, pídele a [Professor Mari](../home/professor-mari.md) que cree
 
 Cada borrador empieza desactivado. Cualquier edición del código, cambio de permisos o revisión restaurada desactiva la extensión y necesita una nueva aprobación.
 
-> **Advertencia:** un sandbox limita lo que puede hacer el código, pero no hace que el código sea confiable. Una extensión dañina todavía puede malgastar tiempo de procesador hasta que un watchdog (un temporizador que detiene el código descontrolado) la detenga, llenar su propio almacenamiento hasta el límite o engañarte a través de los registros. Las extensiones de página completa renuncian al sandbox a propósito. Lee el código antes de activarlo e inspecciona cada línea del código de terceros.
+> **Advertencia:** un sandbox limita lo que puede hacer el código, pero no hace que el código sea confiable. Una extensión dañina todavía puede malgastar tiempo de procesador hasta que un watchdog (un temporizador que detiene el código descontrolado) la detenga, llenar su propio almacenamiento hasta el límite o engañarte a través de los registros. Las extensiones de página completa se ejecutan sin el sandbox de forma intencionada. Lee el código antes de activarlo e inspecciona cada línea del código de terceros.
 
 Si no funcionó: las ediciones de Professor Mari y cualquier revisión restaurada devuelven el borrador al estado desactivado. Revísalo de nuevo y comprueba que el hash del cuadro de diálogo es el que leíste.
 
@@ -75,10 +75,12 @@ En Windows y Android no hay un sandbox de procesos compatible, así que las Serv
 
 ## Permitir importaciones de terceros
 
-Las importaciones de terceros están bloqueadas y ocultas de forma predeterminada, porque ejecutan código escrito por otras personas. Dos pasos las desbloquean:
+Las importaciones de terceros están bloqueadas y ocultas de forma predeterminada, porque ejecutan código escrito por otras personas. Dos pasos las desbloquean. El primero es el permiso de quien opera el anfitrión, y el segundo es tu aceptación:
 
-1. En la computadora que ejecuta Marinara, establece `ENABLE_EXTERNAL_EXTENSIONS=true` en el archivo `.env`. Marinara detecta el cambio por sí solo; recarga la página. Consulta [Interruptores de funciones](../configuration/features.md#server-switches-in-env).
-2. Abre **Settings → Advanced → Security** (Configuración → Avanzado → Seguridad), lee la advertencia y activa **Allow third-party extension imports** (Permitir importaciones de extensiones de terceros).
+1. En la computadora que ejecuta Marinara, establece `ENABLE_EXTERNAL_EXTENSIONS=true` en el archivo `.env`. Marinara detecta el cambio por sí solo; recarga la página. Consulta [Interruptores de funciones](../settings/features.md#server-switches-in-env).
+2. Abre **Settings → Advanced → Security**, lee la advertencia y activa **Allow third-party extension imports** (Permitir importaciones de extensiones de terceros).
+
+> **Nota:** estos pasos no funcionan cuando Marinara se ejecuta en tu teléfono con la [app para Android](../installation/android-app.md). El interruptor no está ahí. Para usar extensiones de otras personas, conecta la app a un Marinara en una computadora: ve a **Settings → Advanced → Engine in this app** (Configuración → Avanzado → Engine en esta app) y toca **Connect to another device** (Conectar a otro dispositivo). Las Browser Extensions que Professor Mari escribe para ti en el teléfono sí se ejecutan.
 
 Entonces **Importar** e **Importar carpeta** en **Biblioteca → Extensiones** abren un selector de archivos o carpetas. Formatos compatibles:
 
@@ -88,12 +90,15 @@ Entonces **Importar** e **Importar carpeta** en **Biblioteca → Extensiones** a
 - `.js`, `.mjs` y `.cjs`
 - `.server.js`, `.server.mjs` y `.server.cjs`
 
-Las importaciones nunca traen aprobación y no pueden activarse por sí mismas. La mayoría de las Browser Extensions deberían quedarse en el sandbox seguro. Un paquete marcado con **Full page access** (Acceso completo a la página) es diferente:
+Una extensión importada nunca viene aprobada y no puede activarse por sí misma. La mayoría de las Browser Extensions deberían quedarse en el sandbox seguro. Un paquete marcado con **Full page access** (Acceso completo a la página) es diferente:
 
 - Su código se ejecuta en la página de Marinara, sin sandbox.
 - Puede leer chats y tarjetas, usar el almacenamiento del navegador, hacer peticiones de red y llamar a las propias APIs de Marinara.
+- Necesita que se hayan completado los dos pasos y que se acepte una advertencia aparte.
 - Actívalo solo después de haber inspeccionado esa versión exacta y de confiar en ella.
 - Los borradores de Professor Mari no pueden solicitarlo.
+
+Los detalles para quienes crean extensiones están en [Extensiones heredadas y de página completa](writing-personal-extensions.md#legacy-and-full-page-extensions).
 
 Los registros antiguos, importados de un perfil, almacenados manualmente y de origen desconocido también se tratan como externos. Permanecen ocultos, no se pueden aprobar y no se ejecutan hasta que los dos pasos estén hechos.
 
@@ -101,9 +106,11 @@ Si desactivas cualquiera de los dos pasos, se desactivan todas las extensiones i
 
 Si no funcionó: si **Importar** sigue abriendo **Las importaciones de terceros están desactivadas**, comprueba que los dos pasos estén hechos y que estés en la computadora del servidor o hayas guardado el secreto de administrador en **Configuración → Avanzado → Seguridad**.
 
+<a id="export-revisions-and-recovery"></a>
+
 ## Exportación, revisiones y recuperación
 
-Usa la acción de exportar de una extensión para descargar un paquete portátil. Los paquetes exportados y restaurados permanecen desactivados. Restaurar una revisión también la devuelve a un borrador desactivado.
+Elige **Export** (Exportar) en una extensión para descargar un paquete portátil. La aprobación nunca se exporta. Los paquetes exportados y restaurados permanecen desactivados. Restaurar una revisión, importar un perfil o restaurar una copia de seguridad también devuelve la extensión a un borrador desactivado hasta que la revises de nuevo.
 
 La página de cada extensión enumera sus versiones guardadas en **Revisiones**, cada una con **Restaurar**. En la distribución clásica, **Configuración → Complementos → Historial de revisiones de extensiones** establece cuántas versiones anteriores del código se conservan para todas las Personal Extensions y External Extensions; la nueva distribución no tiene un control para este límite, y sigue aplicándose el que se haya definido allí (10 de forma predeterminada). El valor predeterminado es **10**. Elige de **0** a **10**, donde **0** desactiva el historial. Al reducir el límite, se pide confirmación antes de eliminar permanentemente las revisiones antiguas. Se conservan el código actual, las aprobaciones, el estado de activación y los datos guardados de la extensión. Las ediciones hechas a través de Professor Mari siguen el mismo límite.
 
@@ -115,4 +122,4 @@ Si una extensión se comporta mal, desactiva su interruptor **Activado** (**Desa
 - [Professor Mari](../home/professor-mari.md)
 - [Configuración del servidor](../CONFIGURATION.md)
 - [Copia de seguridad y restauración](../data/backup-and-restore.md)
-- [Acceso remoto](../REMOTE_ACCESS.md)
+- [Remote Access](../REMOTE_ACCESS.md)

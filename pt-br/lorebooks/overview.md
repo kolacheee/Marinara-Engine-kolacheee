@@ -32,7 +32,7 @@ Se não funcionou: confira se o lorebook está ativo no chat (veja abaixo), se o
 
 ## Como deixar um lorebook ativo em um chat
 
-O lorebook só alimenta a IA quando está ativo no chat aberto. Há três formas.
+A IA recebe as entradas de um lorebook só quando o lorebook está ativo no chat aberto. Há três formas.
 
 | Forma | Onde definir | Ativo em |
 | --- | --- | --- |
@@ -41,6 +41,8 @@ O lorebook só alimenta a IA quando está ativo no chat aberto. Há três formas
 | Adicionado a um chat | **Configurações do chat → Lorebooks** | Só esse chat |
 
 Um lorebook não pode ser global e vinculado ao mesmo tempo. Com o botão liga/desliga desativado (**Desativado: só onde estiver vinculado abaixo**), o texto ao lado dele informa onde fica ativo, por exemplo, **Ainda não está ativo em nenhum lugar**. Ativá-lo remove os vínculos com personagens e personas quando você salva.
+
+Para dar a outro lorebook os mesmos vínculos, clique em **Copy links** (copiar vínculos) na aba **Overview**, abra o outro lorebook, clique em **Paste links** (colar vínculos) e salve. Colar acrescenta vínculos aos que o lorebook já tem.
 
 Um lorebook ativo ainda precisa do botão **Enabled** ligado. Para os vínculos, veja [Vincular lorebooks a personagens e personas](linking-to-characters.md).
 
@@ -62,7 +64,7 @@ Os tokens são pedacinhos de texto que os modelos contam; em inglês, cerca de t
 - **Ativado** (**As entradas podem ser ativadas**) liga ou desliga o lorebook inteiro. Vem ligado por padrão.
 - **Ativo em todos os chats (global)** deixa o lorebook ativo em todos os chats.
 - **Recursive** permite que o texto de uma entrada ativada acione outras entradas. Vem desligado por padrão.
-- **Vectors** permite que as entradas também correspondam pelo sentido. Vem desligado por padrão, e as palavras-chave funcionam de qualquer jeito.
+- **Vectors** permite que as entradas também correspondam por significado. Um lorebook novo começa com o valor de **Vectors on for new lorebooks** em **Settings → Advanced → Features** (desativado por padrão), ou com a escolha que você fez na janela **Create lorebook**. As palavras-chave continuam funcionando nos dois casos.
 
 O painel **Semantic search (embeddings)**, abaixo dos botões liga/desliga, é tratado em [Busca semântica para lorebooks](semantic-search.md).
 
@@ -75,7 +77,7 @@ A imagem aparece na página **Lorebooks** (na tabela e nos cartões da galeria) 
 3. Clique em **Adjust crop** (ajustar o recorte) ou na imagem pequena. Arraste o quadrado sobre a imagem para escolher a parte que aparece e arraste os cantos para mudar o tamanho dele.
 4. Clique em **Save** (salvar).
 
-Uma imagem nova começa sem recorte. Para tirar a imagem, abra **Adjust crop** e clique em **Remove** (remover).
+Uma imagem nova começa sem recorte. Para remover a imagem, abra **Ajustar recorte** e clique em **Remover**.
 
 No layout clássico, a imagem fica na seção **Image** (imagem) no topo da aba **Overview** do lorebook, com os mesmos botões.
 
@@ -107,14 +109,14 @@ Abaixo deles, três botões de ícone mostram o nome quando você passa o mouse 
 
 - **New** abre a janela **Criar lorebook**.
 - **Importar** abre a faixa **Importar lorebook** no topo da página, com as opções de importação e um botão **Procurar…**. Veja [Importar e exportar lorebooks](import-export.md).
-- **Select** (selecionar) liga a seleção múltipla, para você exportar ou excluir vários lorebooks de uma vez.
+- **Select** (selecionar) liga a seleção múltipla, para você ativar (**Enable**), desativar (**Disable**), exportar ou excluir vários lorebooks de uma vez.
 
 Abaixo dos botões:
 
 - **Search lorebooks** (buscar lorebooks) filtra por nome, descrição, nomes de personagem ou persona vinculados e tags. `tag:name` também funciona aqui.
 - **Tags**, ao lado da caixa de busca, mostra só os lorebooks com todas as tags que você escolher, ou **Untagged** (sem tags). Veja [Tags](../characters/library-organization.md#tags).
 - **Sort order** (ordem de exibição) oferece **Manual order**, **A-Z**, **Z-A**, **Newest**, **Oldest**, **Most tokens** (mais tokens) e **Fewest tokens** (menos tokens). As ordenações por tamanho usam o tamanho estimado de todas as entradas de um lorebook, inclusive as desativadas, que também aparece em cada linha. Com **Manual order** (ordem manual), arraste os lorebooks para o lugar, ou use <kbd>Alt</kbd>+<kbd>Up</kbd> e <kbd>Alt</kbd>+<kbd>Down</kbd>.
-- **New Folder** (nova pasta) cria uma pasta de biblioteca. Arraste um lorebook para cima dela. No celular, segure o lorebook e depois arraste. Essas pastas são diferentes das pastas de entradas dentro de um lorebook. As pastas podem conter outras pastas: veja [Pastas dentro de pastas](../characters/library-organization.md#folders-inside-folders).
+- **New folder** (nova pasta) cria uma pasta de biblioteca. Arraste um lorebook para cima dela. No celular, segure o lorebook e depois arraste. Essas pastas são diferentes das pastas de entradas dentro de um lorebook. Pastas podem conter outras pastas: veja [Pastas dentro de pastas](../characters/library-organization.md#folders-inside-folders).
 
 Cada linha tem os botões **Copy** (duplica o lorebook) e **Delete** (excluir). Eles aparecem quando você passa o mouse sobre a linha e ficam sempre visíveis no celular. Um lorebook desativado mostra o selo **OFF**. Clique na imagem para enviar uma ou substituí-la.
 
@@ -122,13 +124,13 @@ Cada linha tem os botões **Copy** (duplica o lorebook) e **Delete** (excluir). 
 
 Uma categoria é um rótulo para a biblioteca. Ela não muda quando o lorebook é ativado. As abas são **Todos**, **Ativo** (lorebooks relevantes para o chat aberto), **Mundo**, **Personagem**, **NPC**, **Grimório** e **Outros**. Você pode mudar a categoria de um lorebook em **Configurações do lorebook**, onde **Outros** se chama **Sem categoria**.
 
-### Salvar um conjunto de lorebooks
+## Salve um conjunto de lorebooks
 
-Um conjunto de lorebooks é um grupo com nome que você usa junto, como os de um cenário. Você escolhe o grupo todo em vez de cada lorebook. O conjunto aponta para eles sem copiá-los.
+Um conjunto de lorebooks é um grupo nomeado de lorebooks que você usa juntos, como os lorebooks de um cenário. Você escolhe o grupo inteiro de uma vez, em vez de cada lorebook. Um conjunto faz referência aos seus lorebooks e não os copia.
 
 1. Na página **Lorebooks**, clique em **Conjuntos** (ao lado de **Livros**) e depois em **Novo conjunto**. No painel **Lorebooks** clássico, clique em **Novo conjunto**; o novo conjunto abre em **Conjuntos de lorebooks**.
 2. Digite um nome em **Nome do conjunto**.
-3. Clique em **Escolher lorebooks** e marque os lorebooks. Cada mudança salva sozinha.
+3. Clique em **Choose lorebooks** (escolher lorebooks) e marque os lorebooks do conjunto. Cada mudança é salva automaticamente.
 
 Para editar depois, clique no conjunto em **Conjuntos de lorebooks**. **Excluir conjunto** remove o conjunto e mantém os lorebooks na biblioteca. Um lorebook excluído sai de todos os conjuntos.
 
@@ -138,8 +140,6 @@ Escolha em **Usar conjunto salvo**, acima de **Escolher lorebooks**. O campo apa
 - Os lorebooks de fontes fixas de um agente, como Knowledge Router. Veja [Fontes de conhecimento: agentes de recuperação e roteamento](../agents/knowledge-sources.md#choose-the-sources).
 
 Escolher substitui os lorebooks selecionados. Depois você pode adicionar ou remover lorebooks para o chat ou agente sem mudar o conjunto salvo.
-
-Para ativar ou desativar entradas só em um chat, abra **Configurações do chat → Lorebooks** e clique no lápis (**Editar entradas do lorebook**) ao lado do lorebook. Os interruptores das entradas afetam só aquele chat; outras edições mudam o lorebook em si.
 
 ## Guias relacionados
 

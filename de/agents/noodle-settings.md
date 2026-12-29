@@ -23,7 +23,7 @@ Alle Noodle-Einstellungen gelten global, also für jede Persona und jeden Chat. 
 
 Ein Refresh ist der Durchlauf, bei dem die KI für die eingeladenen Accounts einen Schwung Posts, Antworten, Reposts und Likes schreibt. Dieser Abschnitt legt fest, mit welchem Modell Noodle schreibt und wie oft Noodle von allein aktualisiert.
 
-- **Generation model**: das Modell, mit dem Noodle Posts, Antworten, Reposts, Likes und Profiltexte schreibt. Anfangs ist nichts gewählt, im Feld steht der Platzhalter **Choose connection**. Bevor ein Refresh läuft, musst du eines wählen. Ein Modell, das Bilder sehen kann, bekommt zusätzlich bis zu acht neuere, passende Bilder aus Posts und Kommentaren. Ein reines Textmodell, das sie ablehnt, wird ohne die Bilder erneut angefragt.
+- **Generation model**: das Modell, mit dem Noodle Posts, Antworten, Reposts, Likes und Profiltexte schreibt. Anfangs ist nichts gewählt, im Feld steht der Platzhalter **Choose connection**. Bevor ein Refresh läuft, musst du eines wählen. Ein Modell, das Bilder sehen kann, bekommt zusätzlich bis zu acht neuere, passende Bilder aus Posts und Kommentaren. Lehnt ein reines Textmodell die Bilder ab, versucht Noodle es erneut ohne sie.
 - **Refreshes/day**: 0 bis 24, Standard **2**. So viele automatische Refreshes laufen pro Tag. 0 schaltet sie aus. Manuelle Refreshes begrenzt der Wert nicht.
 
 ### Automatic schedule
@@ -34,7 +34,7 @@ Automatische Refreshes laufen im Server. Die Noodle-Seite darf also geschlossen 
 
 ## Translation
 
-**Translate posts automatically** (standardmäßig **off**, ab Noodle 1.5.0) zeigt unter jedem Post und jedem Kommentar, den keine deiner Personas geschrieben hat, eine Übersetzung an, ohne dass du bei jedem einzeln auf **Translate** (Übersetzen) klicken musst. Noodle nutzt die Übersetzungs-Standardwerte, die du in einem Chat unter **Translation** (Übersetzung) mit **Save translator defaults** (Übersetzungs-Standardwerte speichern) gespeichert hast. Ohne gespeicherte Standardwerte übersetzt Noodle mit Google Translate ins Englische. Siehe [Nachrichtenübersetzung](../integrations/message-translation.md). Steht ein Text schon in der Zielsprache, erscheint keine zusätzliche Kopie. Eine ausgeblendete Übersetzung bleibt ausgeblendet, und beim Ausschalten stoppt Noodle die noch ausstehenden Übersetzungen.
+**Translate posts automatically** (standardmäßig **off**) zeigt unter jedem Post und jedem Kommentar, den keine deiner Personas geschrieben hat, eine Übersetzung an, ohne dass du bei jedem einzeln auf **Translate** (Übersetzen) klicken musst. Noodle nutzt die Übersetzungs-Standardwerte, die du in einem Chat unter **Translation** (Übersetzung) mit **Save translator defaults** (Übersetzungs-Standardwerte speichern) gespeichert hast. Ohne gespeicherte Standardwerte übersetzt Noodle mit Google Translate ins Englische. Siehe [Nachrichtenübersetzung](../integrations/message-translation.md). Steht ein Text schon in der Zielsprache, erscheint keine zusätzliche Kopie. Eine ausgeblendete Übersetzung bleibt ausgeblendet, und beim Ausschalten stoppt Noodle die noch ausstehenden Übersetzungen.
 
 Übersetzungen bleiben in diesem Browser gespeichert, egal ob sie automatisch entstanden sind oder über **Translate**. Nach einem Refresh, nach dem Verlassen von Noodle oder nach dem Neuladen erscheinen sie wieder. Auf einem anderen Gerät oder in einem Browser mit gelöschten Daten wird neu übersetzt. Auch **Reset Noodle Timeline** (Noodle-Timeline zurücksetzen) verwirft sie.
 
@@ -96,13 +96,13 @@ In diesem Abschnitt erlaubst du Noodle, an manche Posts KI-generierte Bilder zu 
 
 Wenn es nicht funktioniert hat: Ist die Bildgenerierung an, aber kein brauchbares Bildmodell vorhanden, wird ein Refresh mit „Choose an image generation connection for Noodle first.“ blockiert. Ein fehlgeschlagenes Bild wird einmal wiederholt. Scheitert es erneut, läuft der Refresh weiter und veröffentlicht einen sauberen reinen Textpost.
 
-Die Vorlage für diese Bild-Prompts heißt **Noodle Post Image**. Bearbeiten kannst du sie unter **Settings → Media → Prompt-Überschreibungen**. Deine Bildanweisungen gehen in diese Vorlage ein, und das Ergebnis durchläuft dein Stilprofil. Siehe [Prompt Overrides für Bild und Video](../prompts/prompt-overrides.md) und [Bild-Stilprofile](../media/style-profiles.md). Professor Mari hat keine Charakterkarte, deshalb nutzen ihre Bildposts ihren eingebauten Avatar und ihre Referenzbilder.
+Die Vorlage für diese Bild-Prompts heißt **Noodle Post Image**. Bearbeiten kannst du sie unter **Settings → Media → Prompt-Überschreibungen**. Deine Bildanweisungen gehen in diese Vorlage ein, und das Ergebnis durchläuft dein Stilprofil. Siehe [Prompt Overrides für Bild und Video](../media/prompt-overrides.md) und [Bild-Stilprofile](../media/style-profiles.md). Professor Mari hat keine Charakterkarte, deshalb nutzen ihre Bildposts ihren eingebauten Avatar und ihre Referenzbilder.
 
 ## Image Understanding
 
 Dieser Abschnitt legt fest, wie der Timeline-Schreiber Bilder sieht, die schon auf der Timeline sind.
 
-- **Show images to the writer**: standardmäßig **on**. Der Schreiber bekommt bis zu acht neuere Timeline-Bilder, wenn sein Modell Bilder annimmt. Ist es aus, bekommt er keine.
+- **Show images to the writer**: standardmäßig **on**. Der Schreiber bekommt bis zu acht neuere Timeline-Bilder, wenn sein Modell Bilder annimmt. Ist die Option aus, bekommt der Schreiber keine Bilder.
 - **Image captioning**: Ein bildfähiges Modell beschreibt die Timeline-Bilder, sodass auch ein reiner Text-Schreiber ihnen folgen kann. Solange du es nicht änderst, folgt es der Einstellung zur Bildbeschreibung des **Generation model**. **Use connection default** kehrt dorthin zurück.
 - **Captioning model**: erscheint, wenn die Bildbeschreibung an ist. **Use Noodle generation connection** nutzt das **Generation model**. Wähl ein anderes, wenn dieses Modell keine Bilder sehen kann.
 
@@ -123,11 +123,11 @@ Dieses Override betrifft nur Stimme und Ton. Die Regeln, die einen Refresh gült
 
 ## World / Lore
 
-**Lorebook context** (standardmäßig **off**) erlaubt einem Refresh, Lorebook-Einträge zu nutzen. Ist es an, durchsucht jeder Refresh die jüngsten Noodle-Post- und -Antworttexte sowie die Profile der aktiven Charaktere nach Lorebook-Schlüsselwörtern. Passende Einträge gehen als Weltkontext an die Accounts in diesem Refresh. Auslösen können nur Lorebooks, die mit einem aktiven Charakter verknüpft oder als global markiert sind. Für ausgelöste Inhalte gilt pro Refresh ein hartes Budget von 8.192 Tokens.
+**Lorebook context** (standardmäßig **off**) erlaubt einem Refresh, Lorebook-Einträge zu nutzen. Ist es an, durchsucht jeder Refresh die jüngsten Noodle-Post- und -Antworttexte sowie die Profile der aktiven Charaktere nach Lorebook-Schlüsselwörtern. Passende Einträge werden den Accounts in diesem Refresh als Weltkontext hinzugefügt. Auslösen können nur Lorebooks, die mit einem aktiven Charakter verknüpft oder als global markiert sind. Für ausgelöste Inhalte gilt pro Refresh ein hartes Budget von 8.192 Tokens.
 
 ## Carryover
 
-**Carryover** (Übernahme) schiebt aktuelle Noodle-Aktivität in deine Chats. Ist es an, bekommt der Prompt eines Chats einen Block „Recent Social Media Activity“ darüber, was deine Charaktere auf Noodle getan haben.
+**Übernahme** fügt deinen Chats aktuelle Noodle-Aktivitäten hinzu. Ist es an, bekommt der Prompt eines Chats einen Block „Recent Social Media Activity“ darüber, was deine Charaktere auf Noodle getan haben.
 
 - **Carryover to chats**: drei Schalter, alle standardmäßig **off**: **Conversations**, **Roleplays** und **Games**. Schalte die Modi ein, die Noodle-Aktivität bekommen sollen.
 - **Carry hours**: 1 bis 720, Standard **48**. So viele Stunden schaut Noodle zurück.
@@ -161,6 +161,8 @@ Du kannst beides einzeln oder zusammen nutzen.
 - **Posts erwähnen einen aktuellen Chat nicht**: Schalte in diesem Chat **Allow Noodle references** ein und achte darauf, dass der Charakter eingeladen ist. Chat-Kontext ist für die KI eine Orientierung, keine Garantie.
 - **Noodle-Aktivität taucht in Chats nicht auf**: Schalte den passenden Modus unter **Carryover to chats** ein und erhöhe **Carry hours**, falls die Aktivität zu alt ist.
 - **Posts haben keine Bilder**: Schalte **Image generation** ein, wähl ein funktionierendes Bildmodell und prüf **Images/refresh**.
+
+<a id="settings-and-defaults"></a>
 
 ## Einstellungen und Standardwerte
 

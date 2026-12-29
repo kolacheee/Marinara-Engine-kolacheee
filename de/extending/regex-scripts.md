@@ -22,7 +22,7 @@ She smiles Hello there.
 
 Deine globalen Skripte liegen auf der Seite **Regex scripts** (Regex-Skripte): Öffne **Library → Regex scripts** (Bibliothek → Regex-Skripte). Die Seite listet deine Skripte links **in Ausführungsreihenfolge** auf und bearbeitet das ausgewählte rechts. (Im klassischen Layout liegen sie im Panel **Presets**, im Abschnitt **Regexes**.)
 
-### So legst du ein Regex-Skript an
+<a id="creating-a-regex-script"></a>
 
 1. Öffne **Library → Regex scripts**.
 2. Klick auf **New script** (neues Skript). Der Editor öffnet das neue Skript.
@@ -36,6 +36,8 @@ Deine globalen Skripte liegen auf der Seite **Regex scripts** (Regex-Skripte): �
 
 Wenn es nicht funktioniert hat: Ein roter Fehler unter **Find Pattern (Regex)** blockiert das Speichern. Das Muster ist ungültig oder unsicher; siehe [Sicherheit und Geschwindigkeit](#safety-and-performance).
 
+<a id="manage-your-scripts"></a>
+
 ### Deine Skripte verwalten
 
 Auf der Seite **Regex scripts** zeigt jedes Skript in der Liste seine Ausführungsnummer, seinen Namen, sein Muster und einen Ein-/Aus-Schalter. **Import** oben lädt Skripte aus einer Datei, und **Exportieren** im Menü **⋯** des Editors speichert das ausgewählte Skript.
@@ -46,7 +48,9 @@ Auf der Seite **Regex scripts** zeigt jedes Skript in der Liste seine Ausführun
 
 Im klassischen Layout zeigt jede Zeile der Liste **Regexes** den Namen des Skripts, ein Tag **AI** oder **User**, das Muster als `/pattern/flags`, einen Ein-/Aus-Schalter (wirkt sofort), **Edit regex** (Regex bearbeiten, Stift-Symbol) und **Delete regex** (Regex löschen, Papierkorb-Symbol). Gibt es noch keine Skripte, steht in der Liste „No regexes yet“. Zieh eine Zeile an ihrem Griff, um die Reihenfolge der Ausführung zu ändern.
 
-Um ein Skript zu finden, gib etwas in **Search regexes** ein. Die Suche erfasst Skriptnamen und Muster und öffnet jeden Ordner mit einem Treffer. Solange eine Suche aktiv ist, kannst du die Reihenfolge der Skripte nicht durch Ziehen ändern.
+Such im Feld **Search regexes** (Regex-Skripte suchen) nach Skriptnamen oder Mustern. Die Suche öffnet jeden Ordner mit einem Treffer. Während der Suche kannst du Skripte nicht verschieben.
+
+<a id="organize-scripts-in-folders"></a>
 
 ### Skripte in Ordnern organisieren
 
@@ -54,7 +58,7 @@ Um ein Skript zu finden, gib etwas in **Search regexes** ein. Die Suche erfasst 
 2. Klick auf das Ordnersymbol in einer Skriptzeile, um **In Ordner verschieben** zu öffnen.
 3. Wähle den Ordner. Um ein Skript herauszunehmen, wähle **Kein Ordner (oberste Ebene)**.
 
-Klick auf einen Ordnernamen, um ihn auf- oder zuzuklappen. Schalte den Ordnerschalter aus, um seine Skripte in allen Chats zu pausieren. Die Kopfzeile zeigt **Paused**. Jedes Skript behält seine gespeicherte Schalterstellung. Ein aktiviertes Skript in einem pausierten Ordner zeigt einen grauen Schalter und die Beschriftung **Paused by folder**. Ein Ordner innerhalb eines pausierten Ordners ist ebenfalls pausiert. Löschst du den Ordner, wandern seine Skripte in den übergeordneten Ordner oder auf die oberste Ebene und folgen wieder ihren eigenen Schaltern. Ordner können weitere Ordner enthalten: siehe [Ordner in Ordnern](../characters/library-organization.md#folders-inside-folders).
+Klick auf seinen Namen, um ihn auf- oder zuzuklappen. Schalte ihn aus, um seine Skripte in allen Chats zu pausieren. In der Kopfzeile steht **Pausiert**. Jedes Skript behält seine gespeicherte Schalterstellung. Ein eingeschaltetes Skript in einem pausierten Ordner zeigt einen grauen Schalter und **Durch Ordner pausiert**. Ein Ordner in einem pausierten Ordner ist ebenfalls pausiert. Löschst du den Ordner, wandern seine Skripte in den Ordner darüber oder auf die oberste Ebene und folgen ihren eigenen Schaltern. Ordner können weitere Ordner enthalten: Siehe [Ordner in Ordnern](../characters/library-organization.md#folders-inside-folders).
 
 Ordner gruppieren Skripte, ohne ihre Ausführungsreihenfolge zu ändern. Klick auf **Ausführungsreihenfolge**, um die vollständige Liste in dieser Reihenfolge zu sehen. Zieh ein Skript an seinem Griff, um die Reihenfolge zu ändern. Ohne Ordner zeigt die Liste bereits die Ausführungsreihenfolge.
 
@@ -65,6 +69,8 @@ Ordner gruppieren Skripte, ohne ihre Ausführungsreihenfolge zu ändern. Klick a
 3. Klick auf **Auswahl aktivieren**, **Auswahl deaktivieren** oder **In Ordner verschieben**. Du kannst die Auswahl auch exportieren oder löschen.
 
 **Auswahl aktivieren** ändert die einzelnen Schalter. Setze einen pausierten Ordner fort, damit seine aktivierten Skripte wieder laufen können.
+
+<a id="editor-fields"></a>
 
 ## Felder im Editor
 
@@ -106,17 +112,19 @@ Sobald ein Skript eine zu entfernende Zeichenfolge hat, legt **Entfernen aus** f
 - **Gesamtem Ergebnis**: aus der gesamten Nachricht nach der Ersetzung, auch dort, wo das Muster nicht passt. Neue Skripte beginnen mit dieser Einstellung.
 - **Gefundenem Text (wie in SillyTavern)**: nur aus dem gefundenen Text, den `$0`, `{{match}}` oder `$1` wieder einfügen. Text, den du unter **Ersetzen durch** eingegeben hast, und der Rest der Nachricht bleiben unverändert. Wo das Muster nicht passt, ändert sich nichts.
 
-Aus SillyTavern importierte Skripte verwenden **Gefundenem Text**. Skripte, die vor der Einführung dieser Option importiert wurden, verwendeten **Gesamtem Ergebnis**. Entfernt eines davon jetzt zu viel, importiere es erneut oder stell es auf **Gefundenem Text** um.
+Aus SillyTavern importierte Skripte verwenden **Gefundenem Text**. Entfernt ein älteres importiertes Skript zu viel, siehe [Ältere Skripte und Nachrichten](#older-scripts-and-messages).
 
 ### Live Test
 
 Füg Beispieltext ein, und das Ergebnis erscheint unter **Ergebnis:**. **Live-Test** prüft nur die Logik aus Suchen, Ersetzen und Entfernen. Um Platzierung, Ordnerpause, Skriptschalter, Charakterbindung oder Tiefe zu prüfen, probiere das Skript in einem Chat aus. Im Muster, in der Ersetzung und in den Trim Strings kannst du Makros wie `{{user}}` und `{{char}}` verwenden. Im **Live-Test** verwenden sie Beispielwerte. Siehe [Makros](../prompts/macros.md).
 
+<a id="choose-where-a-script-runs"></a>
+
 ## Festlegen, wo ein Skript läuft
 
 ### Apply To
 
-**Apply To** legt fest, welche Seite des Chats ein Skript beobachtet. Mindestens eine Option muss ausgewählt bleiben. Du kannst auch beide wählen.
+**Anwenden auf** legt fest, auf welcher Seite des Chats ein Skript ausgeführt wird. Mindestens eine Option muss ausgewählt bleiben. Du kannst auch beide wählen.
 
 - **AI Output**: läuft auf KI-Antworten.
 - **User Input** (Nutzereingabe): läuft auf deinen eigenen Nachrichten.
@@ -156,11 +164,13 @@ Das gilt für **Only Prompt** und **Both** in einem **Roleplay**-Chat mit dem Gr
 Ein Skript kann zu bestimmten Charakteren gehören, statt überall zu laufen. Dafür gibt es zwei Wege.
 
 - Im Editor: Schalte in der Karte **Apply To** den Schalter **Specific Characters** (bestimmte Charaktere) ein und wähl einen oder mehrere Charaktere aus. Ist der Schalter aus, gilt für das Skript „Applies to all characters“. Ist er an, wähl mindestens einen Charakter aus.
-- Am Charakter: Öffne den Charakter, wechsel zum Tab **Advanced** (Erweitert) und such die Karte **Regex Scripts** (Regex-Skripte). Sie listet nur die Skripte dieses Charakters und hat eigene Schaltflächen für **Create regex**, Import und Export. Speichere den Charakter zuerst, sonst meldet die Karte, dass sie noch keine Skripte hinzufügen kann.
+- Am Charakter: Öffne den Charakter, geh zum Abschnitt **Prompts & scripts** und such **Regex-Skripte**. Sie listet nur die Skripte dieses Charakters und hat eigene Schaltflächen für **Create regex**, Import und Export. Speichere zuerst den Charakter, sonst steht dort, dass noch keine Skripte hinzugefügt werden können.
 
 Öffnest du von dieser Karte aus den vollständigen Editor, verlässt du den Character Editor. Hat der Charakter ungespeicherte Änderungen, warnt dich die App vorher.
 
 Wenn du einen Charakter löschst, werden auch die Skripte gelöscht, die nur an ihn gebunden sind. Ein Skript, das mehreren Charakteren zugeordnet ist, bleibt an die übrigen gebunden.
+
+<a id="the-per-chat-scoped-regex-scripts-setting"></a>
 
 ### Die Chat-Einstellung Zugeordnete Regex-Skripte
 
@@ -176,9 +186,22 @@ Gebundene Skripte laufen nicht von selbst in jedem Chat. Eine Einstellung pro Ch
 
 - Leg ihn als Standard des Presets fest.
 - Speichere ihn in deinem [Standard-Chat-Setup](../chats/settings-profiles.md#choosing-the-default-chat-setup).
-- Wähl ihn und klick dann auf den Stern für die Lieblingsanordnung neben **Ansicht zurücksetzen**. Die Schritte stehen unter [Eine Anordnung für neue Chats wählen](../chats/chat-settings.md#choosing-a-layout-for-new-chats).
+- Wähl ihn und klick dann auf den Stern für die Lieblingsanordnung neben **Reset view** (Ansicht zurücksetzen). Die Schritte stehen unter [Eine Anordnung für neue Chats wählen](../chats/windows-and-layouts.md#choose-a-layout-for-new-chats).
 
 Unter den Modi listet das Panel die gebundenen Skripte jedes Charakters, jedes mit einem eigenen Schalter. Dieser Schalter gehört zum Skript selbst und ändert es deshalb in jedem Chat. Der Modus steuert die Skripte auf der Anzeigeseite. Prompt-Skripte richten sich immer nach dem Charakter, der die Antwort generiert.
+
+<a id="limit-a-script-to-prompt-presets"></a>
+
+## Ein Skript auf Prompt-Presets begrenzen
+
+Ein Skript kann auch nur dann laufen, wenn bestimmte Prompt-Presets verwendet werden. Dafür gibt es zwei Wege.
+
+- Im Editor: Schalte **Bestimmte Prompt-Presets** in der Karte **Anwenden auf** ein und wähle mit **Prompt-Preset hinzufügen…** ein oder mehrere Presets. Das Skript läuft dann nur, solange eines dieser Presets aktiv ist. Ist der Schalter aus, steht dort „Gilt für alle Prompt-Presets“. Wähle mindestens ein Preset, wenn er an ist.
+- Am Preset: Öffne das Preset und geh zu seinem Abschnitt **Regex**. Die Karte **Regex-Skripte** listet die mit diesem Preset verknüpften Skripte auf. Klick auf **Regex erstellen**, um ein Skript anzulegen, das von Anfang an mit diesem Preset verknüpft ist, oder verknüpfe mit **Vorhandenes Skript hinzufügen** eines, das du schon hast.
+
+Verknüpfst du ein globales Skript mit einem Preset, läuft es nicht mehr mit anderen Presets. Im selben Abschnitt steht der **Scoped regex default** des Presets; siehe [Presets](../prompts/presets.md).
+
+<a id="import-and-replace-scripts"></a>
 
 ## Skripte importieren und ersetzen
 
@@ -205,7 +228,9 @@ Jede Installation enthält außerdem ein globales Skript, **Clean HTML (Outgoing
 4. Importiere das aktualisierte Paket.
 5. Wenn du einen Ordner für das Paket nutzt, verschiebe die neuen Skripte dorthin.
 
-Fehlgeschlagene Löschungen bleiben ausgewählt, damit du es erneut versuchen kannst. Nicht ausgewählte Skripte bleiben, wo sie sind. Preset-Zuordnungen bleiben im Regex-Editor verfügbar.
+Fehlgeschlagene Löschungen bleiben ausgewählt, damit du es erneut versuchen kannst. Nicht ausgewählte Skripte bleiben, wo sie sind. Sollen die neuen Skripte nur mit bestimmten Prompt-Presets laufen, siehe [Ein Skript auf Prompt-Presets begrenzen](#limit-a-script-to-prompt-presets).
+
+<a id="safety-and-performance"></a>
 
 ## Sicherheit und Geschwindigkeit
 
@@ -225,6 +250,13 @@ Siehst du diese Meldung, mach das Muster kürzer und einfacher. Vermeide diese F
 Eine einzelne Wiederholung wie `a+` oder `(a+)` oder ein einzelner breiter Platzhalter, etwa ein alleinstehendes `.*`, ist unproblematisch.
 
 Selbst ein sicheres Muster hat auf einer langen Nachricht ein Zeitlimit pro Ersetzung. Braucht ein Skript bei einer Nachricht zu lange, überspringt die App das Skript nur für diese Nachricht. Das Skript bleibt eingeschaltet und versucht es bei der nächsten Nachricht erneut. Teste ein neues Muster zuerst im **Live Test** an kurzem Beispieltext.
+
+<a id="older-scripts-and-messages"></a>
+
+## Ältere Skripte und Nachrichten
+
+- **Entfernen aus** bei älteren Importen: Skripte, die vor Einführung von **Entfernen aus** importiert wurden, verwenden **Gesamtem Ergebnis**. Entfernt eines davon zu viel, importiere es erneut oder stell es auf **Gefundenem Text** um.
+- Ältere Nachrichten von dir: Bei manchen älteren Nachrichten sind die Änderungen durch Skripte mit **Nur Anzeige** und **Beides** bereits im gespeicherten Text enthalten. Diese Nachrichten werden so angezeigt, wie sie gespeichert wurden, damit ein Skript nicht zweimal angewendet wird.
 
 ## Verwandte Anleitungen
 

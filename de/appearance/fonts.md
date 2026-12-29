@@ -30,6 +30,8 @@ Jedes Gerät, das sich mit demselben Server verbindet, kann die Schriftarten in 
 
 Wenn es nicht funktioniert hat: Prüf den Dateityp und ob die Datei in `data/fonts/` auf dem Server liegt, nicht auf dem Gerät, von dem aus du Marinara ansiehst.
 
+<a id="downloading-from-google-fonts"></a>
+
 ## Von Google Fonts herunterladen
 
 Dafür braucht der Server Internetzugang.

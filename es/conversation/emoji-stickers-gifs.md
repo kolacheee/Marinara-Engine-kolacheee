@@ -90,21 +90,25 @@ Cualquier imagen de una Character Gallery o una Persona Gallery puede convertirs
 
 El botón de etiqueta ahora muestra el nombre. Se aplican las mismas reglas de tamaño, y una imagen demasiado grande muestra un borde rojo. Para cambiarlo más tarde, haz clic en el botón de etiqueta de nuevo para ver **Rename**, una opción de cambio como **Switch to sticker**, o una opción de quitar como **Remove emoji**. La imagen también sigue siendo una imagen normal de la galería.
 
+Un emoji o sticker de la galería es independiente de las colecciones globales del cuadro de mensaje. Si su nombre coincide con un nombre global, la versión de la galería tiene prioridad en ese chat. No se comprueba que los nombres sean únicos, así que elige un nombre distinto para cada imagen. Al cambiar un sticker a emoji, se comprueba el límite de tamaño de los emojis, por lo que un sticker de más de 256 por 256 sigue siendo un sticker.
+
 ## Preferencias de selección
 
 Marinara le dice al personaje que responde qué emojis y stickers personalizados puede usar. Para cambiar cómo los elige, haz clic en el engranaje **Selection preferences** en la parte superior de la pestaña **Custom emojis** o **Stickers**. Ambos abren el mismo ajuste, guardado por chat.
 
-- **Semantic** (predeterminada): ofrece los que mejor encajan con la conversación reciente. Usa un modelo pequeño en tu propia computadora. Si eso no está disponible, elige al azar. Cuando responde un personaje, sus propios emojis y stickers se ordenan junto con los compartidos, y los suyos tienen prioridad cuando las puntuaciones son parecidas. Cuando tu modelo de **Embeddings** lee imágenes, como el modelo integrado Nemotron-3.5-Embed-1B, también examina cada imagen junto con su nombre y descripción, de modo que un emoji llamado `img_12` se ofrece cuando muestra el tema de la conversación. Lee cada imagen una vez, en segundo plano, a unos 10 a 15 segundos por imagen con un procesador. Hasta que se lee una imagen, se ordena por su nombre y descripción.
+- **Semantic** (predeterminada): ofrece los que mejor encajan con la conversación reciente. Usa un modelo pequeño en tu propia computadora. Si eso no está disponible, elige al azar. Cuando responde un solo personaje, sus propios emojis y stickers se clasifican junto con los compartidos, y se prefieren los del personaje cuando las puntuaciones son parecidas. Cuando tu modelo de **Embeddings** lee imágenes, como el modelo integrado Nemotron-3.5-Embed-1B, también examina cada imagen junto con su nombre y descripción, de modo que un emoji llamado `img_12` se ofrece cuando muestra el tema de la conversación. Lee cada imagen una vez, en segundo plano, a unos 10 a 15 segundos por imagen con un procesador. Hasta que se lee una imagen, se ordena por su nombre y descripción.
 - **Random**: ofrece un conjunto aleatorio en cada respuesta.
-- **Tool-call**: un modelo elige los adecuados en cada respuesta. Elige un modelo en **Select a model...**. Si no hay ninguno definido o falla, usa el modo semántico. Se omite cuando varios personajes responden en un mismo turno grupal.
+- **Tool-call**: un modelo elige los adecuados en cada respuesta. Elige un modelo en **Select a model...**. Si no hay un modelo configurado o falla la llamada al modelo, Marinara usa **Semantic**. **Tool-call** también se omite cuando varios personajes responden en un mismo turno grupal.
 
 **Max offered (each)** es cuántos nombres de emoji y cuántos nombres de sticker se ofrecen por turno. El valor predeterminado es 20, de 1 a 100.
 
 Si un personaje escribe el nombre de un sticker como si fuera un emoji, por ejemplo `:hug:` en vez de `sticker:hug:`, la respuesta muestra el sticker. Esto ocurre solo cuando ningún emoji personalizado tiene ese nombre.
 
+<a id="describe-emojis-and-stickers"></a>
+
 ### Describir emojis y stickers
 
-Una descripción dice qué muestra un emoji o sticker y qué emoción transmite, por ejemplo "gato asomándose sobre una almohada; tímido, avergonzado". Ayuda cuando el nombre no indica qué significa la imagen.
+Una descripción dice qué muestra un emoji o sticker y qué sensación transmite, por ejemplo "gato que se asoma por encima de una almohada; tímido, avergonzado". Resulta útil cuando el nombre no explica qué significa la imagen.
 
 - Para escribir una, haz clic en **Edit** en la pestaña **Custom emojis** o **Stickers**, y luego en el pequeño botón de descripción en la esquina de una ficha. Para uno etiquetado en la galería, haz clic en su botón de etiqueta y elige **Add description** (Agregar descripción).
 - Para que la IA las escriba, haz clic en **Edit** y luego en **Describe with AI** (Describir con IA). El modelo de **Image reading** (Lectura de imágenes) mira cada imagen y escribe una descripción breve. Si algunas ya tienen una, elige **Describe only the … without** (Describir solo los … sin descripción), solo los que no tienen ninguna, o **Describe all … again** (Volver a describir todos los …).
@@ -113,10 +117,10 @@ Antes de empezar: las descripciones de IA necesitan un modelo que pueda leer im�
 
 Dos ajustes de **Selection preferences** las usan:
 
-- **Use descriptions** (Usar descripciones), activado de forma predeterminada: ordena por la descripción además del nombre al elegir cuáles ofrecer, en **Semantic** y **Tool-call**. No agrega nada al prompt.
+- **Use descriptions** (Usar descripciones, activado de forma predeterminada): usa la descripción además del nombre para elegir qué emojis y stickers ofrecer, en **Semantic** y **Tool-call**. No agrega nada al prompt.
 - **Show descriptions to the model** (Mostrar descripciones al modelo), desactivado de forma predeterminada: también enumera la descripción de cada elemento ofrecido junto a su nombre, para que el modelo sepa qué significa. Agrega aproximadamente de 1.000 a 1.800 tokens de entrada por respuesta con el valor predeterminado de 20 elementos ofrecidos.
 
-Las descripciones que solo eligen cuáles se ofrecen no enseñan al modelo qué significa un nombre. Si un nombre dice lo contrario de la emoción que transmite, como un `:fine:` sarcástico, activa **Show descriptions to the model** o **Show them to the model** (Mostrarlos al modelo).
+Si las descripciones solo se usan para elegir qué emojis y stickers ofrecer, el modelo no aprende qué significa un nombre. Si un nombre dice lo contrario de la sensación que transmite, como un `:fine:` sarcástico, activa **Show descriptions to the model** o **Show them to the model**.
 
 ### Mostrarlos al modelo
 
@@ -126,7 +130,7 @@ Normalmente el modelo solo ve los nombres de tus emojis y stickers personalizado
 - **Last message** (Último mensaje): muestra los emojis y stickers personalizados del mensaje más reciente.
 - **Recent** (Recientes): muestra los de los últimos mensajes. **Messages to look at** (Mensajes que revisar) establece cuántos, de 2 a 20. El valor predeterminado es 6.
 
-**Offered ones on the sheet** (Elementos ofrecidos en la hoja) agrega esa cantidad de emojis ofrecidos y esa cantidad de stickers ofrecidos a las imágenes, de 0 a 30. El valor predeterminado es 6. Una hoja contiene hasta 30 emojis y 12 stickers; los del chat van primero, así que los ofrecidos llenan el espacio que queda.
+**Offered ones on the sheet** (Ofrecidos en la hoja) agrega esa cantidad de los emojis ofrecidos y esa cantidad de los stickers ofrecidos a las imágenes, de 0 a 30. El valor predeterminado es 6. En una hoja caben hasta 30 emojis y 12 stickers. Primero se añaden los que se usan en el chat, y los ofrecidos llenan el espacio restante.
 
 El modelo recibe una imagen de emojis numerados y otra de stickers numerados en cada respuesta, con los nombres exactos en texto. Esto cuesta tokens de entrada adicionales por respuesta (los tokens son los fragmentos pequeños de texto e imágenes por los que cobra un servicio), aproximadamente 1.000 con los valores predeterminados. No hace nada cuando el modelo del chat no puede leer imágenes o **Image captioning** (Descripción de imágenes) está activado. Si el modelo rechaza las imágenes, Marinara envía solo los nombres.
 
@@ -138,4 +142,4 @@ Puedes reaccionar a un mensaje con un emoji personalizado, pero solo con los emo
 
 - [Conversation Mode: primeros pasos](getting-started.md)
 - [Galerías de personajes y personas](../characters/galleries.md)
-- [Referencia de configuración del servidor](../CONFIGURATION.md)
+- [Server Configuration Reference](../CONFIGURATION.md)

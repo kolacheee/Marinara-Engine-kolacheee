@@ -21,7 +21,7 @@
 
 ## 编写自我介绍
 
-**About Me**(自我介绍) 是一段简短的简介：一两句话、一个 emoji、一个笑话，或者留空都可以。Marinara 每一轮都会把在场每个角色和用户角色的 About Me 加入提示词，让模型知道每个人如何介绍自己。这部分无需你做任何操作。
+**About Me**(关于我) 是一段简短的简介：一两句话、一个 emoji、一个笑话，或者留空都可以。Marinara 每一轮都会把在场每个角色和用户角色的 **About Me** 加入提示词，让模型知道每个人如何介绍自己。这个过程会自动进行。
 
 要填写它，可以这样做：
 
@@ -29,7 +29,7 @@
 - 对已保存的角色，点击魔杖按钮（**Generate About Me from this card**(根据此卡生成自我介绍)）。
 - 在首页向 **Professor Mari** 提出请求，例如 `Write Luna's About Me as a cryptic one-line bio.`。她会读取已保存的资料，以该人物的口吻写出简介并保存。你可以按常规审核流程保留或恢复她的改动。
 
-对于带有[玩家设置](../characters/interactive-onboarding.md#character-questions)的卡片，**About Me** 和 **Convo Behavior** 可以使用角色问题的 `{{name}}`，这样每个聊天都会读取玩家自己的回答。
+带有 [Player Setup](../characters/interactive-onboarding.md#character-questions) 的角色卡，可以在 **About Me** 和 **Convo Behavior** 里使用角色问题的 `{{name}}`，这样每个聊天读到的都是玩家自己的回答。
 
 如果没有成功：还没保存的卡片上没有魔杖按钮。请先保存卡片。
 

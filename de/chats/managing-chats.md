@@ -45,7 +45,7 @@ Du kannst einen `.jsonl`-Chatverlauf aus SillyTavern oder Marinara importieren.
 
 1. Klick auf den Tab des Modus, in dem der Chat landen soll.
 2. Klick oben in der Liste auf die Schaltfläche **Import** (Importieren, der Download-Pfeil). Ihre Beschriftung lautet **Import SillyTavern or Marinara chat JSONL**.
-3. Wähl deine `.jsonl`-Datei.
+3. Wähl deine `.jsonl`-Datei aus.
 
 Marinara legt den Chat an, öffnet ihn und zeigt **Imported N messages**. Zu Exportformaten und zum Sammelexport siehe [Chats exportieren und importieren](export-import.md).
 
@@ -60,6 +60,8 @@ Den Chatnamen siehst nur du. Er wird nicht an das Modell gesendet.
 3. Tipp den neuen Namen ein und drück <kbd>Enter</kbd> oder klick auf das Häkchen.
 
 Wie du das Panel öffnest, steht in [Chat-Einstellungen](chat-settings.md).
+
+<a id="delete-a-chat"></a>
 
 ## Einen Chat löschen
 
@@ -76,6 +78,8 @@ Hat der Chat mehrere Verzweigungen, nennt ein Dialogfenster ihre Zahl und bietet
 Um Verzweigungen zu verwalten, ohne den Chat zu löschen, siehe [Chat-Verzweigungen](branches.md).
 
 Die appweite Einstellung **Confirm deletes you can undo** bestimmt, ob Marinara nachfragt, bevor ein Chat, Charakter, eine Persona, ein Lorebook oder Preset unter Kürzlich gelöscht landet. Sie ist standardmäßig aus, weil **Rückgängig** und **Kürzlich gelöscht** das Element zurückholen. Du findest sie unter **Einstellungen → Allgemein → Bestätigungen & Hilfe**. Endgültiges Löschen (**Jetzt löschen** oder **Papierkorb leeren** unter Kürzlich gelöscht) erfordert immer eine Bestätigung.
+
+<a id="recently-deleted"></a>
 
 ### Kürzlich gelöscht
 
@@ -138,6 +142,8 @@ Jede Zeile zeigt die Nachrichtenanzahl nach der Zeitangabe. Bei einem Chat mit V
 
 Die Liste zeigt zunächst 40 Chats und lädt die nächsten 40 nach, sobald du beim Scrollen fast am Ende bist.
 
+<a id="when-the-list-updates"></a>
+
 ## Wann die Liste aktualisiert wird
 
 Damit die App schnell bleibt, lädt sich die Chatliste nicht ständig neu:
@@ -148,6 +154,8 @@ Damit die App schnell bleibt, lädt sich die Chatliste nicht ständig neu:
 - Ein auf dem Bildschirm geöffneter Chat prüft alle 15 Sekunden und bei jeder Rückkehr, ob ein anderes Gerät einen Zug oder Swipe hinzugefügt oder seine neueste Nachricht bearbeitet hat. Falls ja, erscheinen die neuen Züge automatisch, und auch die Chatliste wird aktualisiert. Während dieses Gerät eine Antwort schreibt oder eine Änderung speichert, wartet die Prüfung.
 - Andere Änderungen kann der Server nicht an dein Gerät schicken. Sind zwei Geräte nebeneinander geöffnet, wechsle aus der App und wieder zurück, um die Änderungen des anderen an Einstellungen, älteren Nachrichten oder anderen Chats zu sehen.
 
+<a id="selecting-multiple-chats"></a>
+
 ## Mehrere Chats auswählen
 
 1. Klick oben in der Liste auf die Häkchen-Schaltfläche **Select chats** (Chats auswählen).
@@ -156,9 +164,11 @@ Damit die App schnell bleibt, lädt sich die Chatliste nicht ständig neu:
 
 **Exportieren** lädt die ausgewählten Chats als eine `.zip`-Datei mit `.jsonl`-Dateien herunter. **Löschen** entfernt sie (ist **Confirm deletes you can undo** eingeschaltet, fragt vorher ein Dialog **N Chats löschen?** nach). Für ein paar Sekunden erscheint die Meldung **N Chats nach „Kürzlich gelöscht“ verschoben** mit **Rückgängig**. **Rückgängig** stellt alle wieder her; danach kannst du sie innerhalb von 30 Tagen unter [Kürzlich gelöscht](#recently-deleted) wiederherstellen. Klick erneut auf die Häkchenschaltfläche, um den Auswahlmodus zu verlassen. Auch ein Tabwechsel hebt die Auswahl auf.
 
+<a id="applying-a-chat-setup-to-several-chats"></a>
+
 ### Ein Chat-Setup auf mehrere Chats anwenden
 
-Auf den Tabs Conversation und Roleplay wendet **Chat-Setup** ein [Chat-Setup](settings-profiles.md) auf jeden ausgewählten Chat an. Wähl **Standard**, um die Standardeinstellungen wiederherzustellen; dabei werden autonome Nachrichten ausgeschaltet. Chatübergreifendes Wissen ist standardmäßig an und bleibt daher bei Standard eingeschaltet. Um beides in vielen Chats zugleich auszuschalten, speichere ein Chat-Setup mit beiden Optionen aus und wende es an.
+Auf den Tabs Conversation und Roleplay wendet **Chat-Setup** ein [Chat-Setup](settings-profiles.md) auf jeden ausgewählten Chat an. Wähl **Standard**, um die Standardeinstellungen wiederherzustellen; dabei werden autonome Nachrichten ausgeschaltet. Das chatübergreifende Erinnern ist standardmäßig an, daher bleibt es beim Anwenden von **Standard** eingeschaltet. Um beides in vielen Chats zugleich auszuschalten, speichere ein Chat-Setup mit beiden Optionen aus und wende es an.
 
 1. Wähl die Chats aus und klick auf **Chat-Setup**.
 2. Wähl ein Chat-Setup aus der Liste.

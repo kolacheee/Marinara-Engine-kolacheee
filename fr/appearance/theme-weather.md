@@ -20,7 +20,7 @@ Voici une nuit pluvieuse sans thème : de fines traînées pâles sur un voile b
 
 ## Afficher la météo pendant que tu travailles
 
-Tu n'as pas besoin d'attendre qu'il pleuve dans l'histoire. Tu peux régler toi-même la météo.
+Tu n'as pas besoin d'attendre qu'il pleuve dans l'histoire. Tu peux régler toi-même la météo. Le moyen le plus rapide ne demande aucun agent : dans un chat Roleplay, ouvre **Réglages du chat → Arrière-plan** et choisis un **Effet météo**. Pour régler aussi l'heure et une météo inhabituelle, utilise le tracker **World State** :
 
 1. Ouvre **Library → Settings → Appearance** (Bibliothèque → Paramètres → Apparence), puis vérifie que **Dynamic weather effects** (effets météo dynamiques) est activé (sous **Effects** (effets)) et que **Reduce Ambient Animations & Effects** (réduire les animations et effets d'ambiance) est désactivé.
 2. Ouvre un chat Roleplay, puis **Réglages du chat → Agents** (Paramètres du chat → Agents) et active **World State**.
@@ -317,5 +317,5 @@ Chaque thème de départ de la galerie de thèmes met la météo en valeur. Tél
 
 - [Guide de création de thèmes](theme-author-guide.md)
 - [Thèmes CSS personnalisés](custom-css-themes.md)
-- [HUD et trackers de Roleplay](../roleplay/hud-and-trackers.md)
-- [Paramètres d'apparence](appearance-settings.md)
+- [HUD et trackers en Roleplay](../roleplay/hud-and-trackers.md)
+- [Réglages d'apparence](appearance-settings.md)

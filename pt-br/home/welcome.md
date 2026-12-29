@@ -19,15 +19,28 @@ O que você vê: o chat novo se abre, e você pode escrever a sua primeira mensa
 
 Se você ainda não tiver nenhuma conexão, Marinara abre primeiro a janela de adicionar conexão.
 
-Marinara não inclui uma IA on-line. A maioria das pessoas se conecta a um serviço on-line. Você também pode baixar o **Sidecar**, o modelo embutido que roda no computador em que Marinara está rodando, sem chave de API. Ele serve para tarefas auxiliares leves, como trackers, não para os seus chats. Veja [Configuração do Sidecar](../connections/local-model.md).
+Marinara não inclui uma IA on-line. A maioria das pessoas se conecta a um serviço on-line. Você também pode baixar o **Sidecar**, o modelo embutido que roda no computador em que Marinara está rodando, sem chave de API. Serve para pequenas tarefas auxiliares, como trackers, não para os seus chats. Veja [Como configurar o Sidecar](../connections/local-model.md).
 
-Na primeira vez que você abre Marinara, começa um tour guiado curto. Veja [O tutorial da primeira vez](tutorial.md). Travou em algum passo? Pergunte à Professor Mari, a assistente integrada: [Professor Mari, a assistente dentro do aplicativo](professor-mari.md).
+Na primeira vez que você abre Marinara, ele pergunta o seu idioma. Depois começa um tour guiado curto. Veja [O tutorial da primeira vez](tutorial.md). O último cartão oferece a [introdução ao roleplay com IA](tutorial.md#play-the-introduction-to-ai-roleplay), que ajuda você a criar o primeiro personagem e o primeiro chat. Você também pode começá-la depois em **Conhecer o Engine**, no início. Travou em algum passo? Pergunte à Professor Mari, a assistente integrada: [Professor Mari, a assistente dentro do aplicativo](professor-mari.md).
+
+<a id="choose-your-language"></a>
+
+### Escolha o seu idioma
+
+Uma instalação nova mostra os idiomas antes de tudo, cada um com o próprio nome. Se o idioma do seu dispositivo estiver na lista, ele já vem selecionado.
+
+1. Escolha um idioma.
+2. Clique em **Continue** (continuar). Todos os idiomas, menos o inglês, são baixados uma vez, então este passo precisa de conexão com a internet.
+
+Se o download falhar, clique em **Try again** (tentar de novo) ou em **Continue in English** (continuar em inglês). Você pode mudar o idioma depois em **Configurações → Geral → Idioma**.
+
+<a id="finding-your-way-around"></a>
 
 ## Como se orientar
 
 Marinara tem dois lugares fixos, que ficam na mesma posição seja qual for o tema que você use:
 
-- **A barra superior.** À esquerda, o logo do Marinara, que leva você ao Início (ele acende quando você aponta para ele), e uma aba para cada chat, personagem ou página que você abre. À direita, o botão **+** (Busca, ou <kbd>Ctrl</kbd>+<kbd>K</kbd>, <kbd>⌘</kbd>+<kbd>K</kbd> no Mac) encontra ou abre qualquer coisa: um chat, um personagem, um script regex, um plano de fundo, uma configuração, um guia ou uma pergunta para a Professor Mari. Depois dele, o botão de panqueca 🥞 (**AIO**, abreviação de All-in-one) mostra o prompt que um chat envia (veja [AIO](../prompts/prompt-viewer.md)). Em seguida ficam **Documentação** para estes guias, **Configurações do chat** enquanto um chat está aberto e **Biblioteca**, que abre a barra lateral na visualização Biblioteca. Enquanto a barra lateral está visível, o botão fica aceso (também em Chats) e a esconde quando você o pressiona de novo. Para encaixar a barra lateral à esquerda, veja **Lado da Biblioteca** em [Configurações de aparência](../appearance/appearance-settings.md); **Biblioteca** então passa para a esquerda da barra superior, ao lado do logo.
+- **A barra superior.** À esquerda, o logo do Marinara, que leva você ao Início (ele acende quando você aponta para ele), e uma aba para cada chat, personagem ou página que você abre. À direita, o botão **+** (Busca, ou <kbd>Ctrl</kbd>+<kbd>K</kbd>, <kbd>⌘</kbd>+<kbd>K</kbd> no Mac) encontra ou abre qualquer coisa: um chat, um personagem, um script de regex, um fundo, uma configuração, um guia ou uma pergunta para Professor Mari (veja [Busca](search.md)). Depois dele, o botão de panqueca 🥞 (**AIO**, abreviação de All-in-one) mostra o prompt que um chat envia (veja [AIO](../prompts/prompt-viewer.md)). Em seguida ficam **Documentação** para estes guias, **Configurações do chat** enquanto um chat está aberto e **Biblioteca**, que abre a barra lateral na visualização Biblioteca. Enquanto a barra lateral está visível, o botão fica aceso (também em Chats) e a esconde quando você o pressiona de novo. Para encaixar a barra lateral à esquerda, veja **Lado da Biblioteca** em [Configurações de aparência](../appearance/appearance-settings.md); **Biblioteca** então passa para a esquerda da barra superior, ao lado do logo.
 - **A barra lateral** à direita, com um seletor **Chats | Biblioteca** no topo. **Chats** lista seus chats nas abas **Conversation**, **Roleplay** e **Game** (veja [Como gerenciar a lista de chats](../chats/managing-chats.md)). **Biblioteca** lista **Personagens**, **Personas**, **Lorebooks**, **Presets**, **Configurações de chat**, **Scripts de regex**, **Conexões**, **Agentes**, **Ferramentas personalizadas** e **Recursos**, seguidos de **Configurações** e **Extensões**. Escolha um item para abrir a página no meio.
 
 Enquanto o Engine trabalha em algo que você não está vendo, um selo **Trabalhando** aparece na barra superior, à esquerda de **+** (no celular, um botão redondo com um número). Clique para ver o que está em execução e com qual modelo:
@@ -53,13 +66,17 @@ A tela inicial aparece quando nenhum chat está aberto. No topo ficam uma sauda�
 
 No layout clássico (com **Settings → Appearance → Theme → New layout** (Configurações → Aparência → Tema → Novo layout) desativado), a tela inicial lembra um navegador da web, com abas, uma barra de busca e favoritos para **Discord**, **Support**, **Credits**, **Documentation**, **Tutorial**, **FAQ**, **Achievements** e **Widgets**.
 
+<a id="choose-a-chat-mode"></a>
+
 ## Escolha um modo de chat
 
 Você escolhe um modo ao começar um chat.
 
 - **Conversation**: um chat simples com a IA, com visual de aplicativo de mensagens. Veja [Conversation Mode: primeiros passos](../conversation/getting-started.md).
 - **Roleplay**: uma história com um ou mais personagens. O aplicativo acompanha a cena, como o lugar e a hora. Veja [Roleplay Mode: primeiros passos](../roleplay/getting-started.md).
-- **Game**: um jogo para um jogador. A IA faz o papel do Game Master, que conta a história. Você tem um grupo de companheiros (a equipe), rolagens de dados, mapas e missões. Veja [Game Mode: primeiros passos](../game/getting-started.md).
+- **Game**: um jogo para um jogador. A IA faz o papel do Game Master, que narra a história. Você tem um grupo de companheiros (a equipe), rolagens de dados, mapas e missões. Veja [Game Mode: primeiros passos](../game/getting-started.md).
+
+<a id="home-widgets"></a>
 
 ## Widgets da tela inicial
 
@@ -89,6 +106,8 @@ Cada widget tem um nome: o título do cartão na tela inicial, que também é o 
 | **Personagem do dia** | Um personagem da biblioteca, com **Começar um chat** e **Ver o personagem**. | Não |
 | **Relógio e calendário** | A data e a hora de hoje. | Não |
 | **Conquistas** | Suas conquistas mais recentes e as mais próximas de completar. Precisa da configuração Conquistas ativada. | Não |
+
+<a id="things-to-try"></a>
 
 ## Coisas para experimentar
 

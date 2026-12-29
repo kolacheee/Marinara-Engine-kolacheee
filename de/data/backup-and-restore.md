@@ -13,6 +13,8 @@ Eine `.zip` ist eine Datei, die viele Dateien enthält. Beide Optionen und die W
 
 **Bevor du anfängst:** Auf dem Rechner, auf dem Marinara läuft, funktionieren diese Funktionen sofort. Von einem Handy, Tablet oder anderen Gerät aus musst du das Admin-Secret auf dem Server festlegen und denselben Wert unter **Settings → Advanced → Security** (Einstellungen → Erweitert → Sicherheit) eingeben. Das Admin-Secret ist ein Passwort in der `.env`-Datei des Servers, unter `ADMIN_SECRET`. Siehe den Abschnitt „Privileged APIs (ADMIN_SECRET)“ in der [Referenz zur Server-Konfiguration](../CONFIGURATION.md) und [Fernzugriff](../REMOTE_ACCESS.md).
 
+<a id="download-backup"></a>
+
 ## Backup herunterladen
 
 1. Öffne **Settings → Data**.
@@ -34,6 +36,8 @@ Unter Android kannst du den Datenordner der App nicht öffnen. Mit **Backup heru
 
 Wenn es nicht funktioniert: Erscheint „Backup preparation timed out after one hour.“, versuche es erneut. Kann ein anderes Gerät das Backup nicht herunterladen, prüf das Admin-Secret (siehe oben).
 
+<a id="automatic-backups"></a>
+
 ## Automatische Backups
 
 Marinara kann auf dem Rechner, auf dem es läuft, regelmäßig ein vollständiges Backup anlegen.
@@ -50,6 +54,8 @@ Automatische Backups liegen im Ordner `backups/` innerhalb des Datenordners. Das
 Für jeden Durchlauf muss Platz für ein weiteres vollständiges Archiv frei sein, da das alte bestehen bleibt, bis das neue fertig ist. Reicht der Platz nicht aus, überspringt Marinara den Durchlauf und zeigt den Grund neben der Einstellung an. Sobald wieder Platz frei ist, versucht Marinara es erneut.
 
 > **Tipp:** Bewahre eine zweite Kopie außerhalb des Datenordners auf. Bei einem Festplattenausfall oder wenn die App gelöscht wird, gehen auch die automatischen Backups verloren.
+
+<a id="export-a-profile"></a>
 
 ## Ein Profil exportieren
 
@@ -78,17 +84,20 @@ Ein natives Profil behält den Code von Personal Extensions, aber nicht den Akti
 5. Lies den Dialog **Profil importieren**. Er listet die gefundenen Daten auf. Bereits in Marinara vorhandene Elemente werden durch die Versionen aus der Datei ersetzt, sofern du nicht [nur Fehlendes hinzufügst](#only-add-whats-missing).
 6. Klick auf **Importieren** oder zum Abbrechen auf **Abbrechen**. Die Schaltfläche zeigt **Profil wird importiert…**. Marinara speichert zuerst eine Sicherheitskopie deiner Daten, danach folgt ein Fortschrittsbalken. Nach Abschluss bestätigt eine Meldung den Import.
 
-Wenn es nicht funktioniert:
+Wenn es nicht funktioniert hat:
 
 - Außer unter `localhost`, `127.0.0.1` oder `[::1]` ist für den Profilimport HTTPS erforderlich. Die Fehlermeldung lautet „Profile import requires HTTPS outside local development.“ Öffne Marinara über eine HTTPS-Adresse.
 - Fehlen Mediendateien in einer `.zip`, wird der Import trotzdem abgeschlossen. Eine Warnung listet die fehlenden Dateien auf; den Rest importiert Marinara.
 - Ist die Festplatte für die Sicherheitskopie zu voll, wird nichts importiert. Die Fehlermeldung beginnt mit „Nothing was imported, because a safety copy could not be saved first.“ Gib ungefähr so viel Platz frei, wie ein vollständiges Backup benötigt, und importiere erneut.
+- Konnte die Sicherheitskopie eine Datei nicht aufnehmen, die der Import ersetzen würde, wird nichts importiert. Die Fehlermeldung nennt die Datei. Schließ jede App, in der sie geöffnet ist, und importiere dann erneut.
 
 Importierst du dasselbe Profil zweimal, aktualisiert Marinara die vorhandenen Elemente, statt Kopien anzulegen. Profile aus sehr alten Versionen können Duplikate erzeugen.
 
+<a id="only-add-whats-missing"></a>
+
 ### Nur Fehlendes hinzufügen
 
-Um etwas Gelöschtes zurückzuholen, ohne seitdem vorgenommene Änderungen zu verlieren, schalte **Keep my current versions, only add what's missing** unter **Profil importieren (JSON/ZIP)** ein und importiere dann wie oben beschrieben. Alle bereits in Marinara vorhandenen Elemente und Dateien bleiben unverändert; nur Fehlendes wird hinzugefügt. Dazu gehört alles, was du seit dem Speichern der Datei gelöscht hast, etwa einzelne Nachrichten oder Lorebook-Einträge, nicht nur das Element, das du zurückhaben wolltest. Das Langzeitgedächtnis zählt als ein Element: Hat Marinara bereits Erinnerungen darin, werden die aus der Datei nicht hinzugefügt.
+Um etwas Gelöschtes zurückzuholen, ohne seitdem vorgenommene Änderungen zu verlieren, schalte **Keep my current versions, only add what's missing** unter **Profil importieren (JSON/ZIP)** ein und importiere dann wie oben beschrieben. Alle bereits in Marinara vorhandenen Elemente und Dateien bleiben unverändert; nur Fehlendes wird hinzugefügt. Dazu gehört alles, was du seit dem Speichern der Datei gelöscht hast, etwa einzelne Nachrichten oder Lorebook-Einträge, nicht nur das Element, das du zurückhaben wolltest. Das Langzeitgedächtnis zählt als ein Element: Hat Marinara schon Daten im Langzeitgedächtnis, wird das Langzeitgedächtnis aus der Datei nicht hinzugefügt.
 
 Da nichts ersetzt wird, speichert Marinara keine Sicherheitskopie, und **Letzten Import rückgängig machen** macht weiterhin den Import davor rückgängig.
 
@@ -104,7 +113,7 @@ Vor jedem Import, der Elemente ersetzt, speichert Marinara eine vollständige Ko
 
 Beim Rückgängigmachen werden deine Versionen der Elemente und Dateien wiederhergestellt, die der letzte Import ersetzt hat. Hast du eines dieser Elemente nach dem Import geändert, geht diese Änderung verloren. Alles andere bleibt unverändert, einschließlich der Elemente, die der Import hinzugefügt hat. Du kannst einen Import einmal rückgängig machen; danach wird die Sicherheitskopie gelöscht.
 
-Was der Import aus Sicherheitsgründen ausgeschaltet hat, wird beim Rückgängigmachen nicht wieder eingeschaltet. Schalte Folgendes von Hand wieder ein:
+Der Import schaltet einige Elemente zur Sicherheit aus. Beim Rückgängigmachen werden sie nicht wieder eingeschaltet. Schalte Folgendes von Hand wieder ein:
 
 - dein aktives Theme;
 - Personal Extensions (prüfe sie erneut unter **Bibliothek → Erweiterungen**);
@@ -117,7 +126,11 @@ Verzweigte Chats, die der Import ersetzt hat, bleiben vom ursprünglichen Chat g
 
 Profile aus sehr alten Versionen fügen nur Elemente hinzu. Deshalb speichert Marinara für sie keine Sicherheitskopie, und es gibt nichts rückgängig zu machen.
 
-Die Sicherheitskopie braucht so viel Platz wie ein vollständiges Backup. Um diesen Platz freizugeben, ohne den Import rückgängig zu machen, klick unter **Einstellungen → Daten → Backup & Wiederherstellung** auf **Sicherheitskopie löschen** und bestätige. Deine Daten bleiben unverändert, aber du kannst diesen Import dann nicht mehr rückgängig machen. Wurde ein Import unterbrochen, kann **Sicherheitskopie löschen** allein erscheinen. Die Kopie lässt sich dann nicht zum Rückgängigmachen nutzen, aber du kannst sie weiterhin löschen.
+Bricht Marinara mitten in einem Import oder beim Rückgängigmachen ab, zum Beispiel bei einem Stromausfall, sind manche deiner Elemente vielleicht ersetzt und andere nicht. Wenn du Marinara das nächste Mal öffnest, erscheint die Meldung „The last profile import or undo did not finish“. Klick darin auf **Open Backup & restore** (Backup & Wiederherstellung öffnen) und dann wie oben auf **Undo last import**, um deine Versionen wiederherzustellen.
+
+Die Sicherheitskopie belegt so viel Speicherplatz wie ein vollständiges Backup. Um diesen Platz freizugeben, ohne den Import rückgängig zu machen, klick unter **Einstellungen → Daten → Backup & Wiederherstellung** auf **Sicherheitskopie löschen** und bestätige. Deine Daten bleiben unverändert, aber du kannst diesen Import nicht mehr rückgängig machen. Ist eine ältere Version von Marinara mitten in einem Import abgebrochen, kann **Delete safety copy** auch allein erscheinen; die Kopie lässt sich dann nicht zum Rückgängigmachen verwenden, du kannst sie aber trotzdem löschen.
+
+<a id="enter-your-keys-again"></a>
 
 ## Keys erneut eingeben
 
@@ -138,6 +151,8 @@ Manche Einstellungen gehören zur Installation, in der du sie festgelegt hast. E
 
 Beim Import werden bereits gesetzte Keys derselben Installation nicht gelöscht.
 
+<a id="move-to-a-new-computer"></a>
+
 ## Auf einen neuen Rechner umziehen
 
 1. Installiere Marinara auf dem neuen Rechner und starte es. Siehe [Installation](../INSTALLATION.md).
@@ -146,6 +161,8 @@ Beim Import werden bereits gesetzte Keys derselben Installation nicht gelöscht.
 4. Gib deine API-Keys erneut ein, wie oben beschrieben.
 
 Die Schlüsseldatei im Backup hilft nur, wenn du den gesamten Datenordner von Hand kopierst, wie unten beschrieben.
+
+<a id="restore-by-hand"></a>
 
 ## Von Hand wiederherstellen
 

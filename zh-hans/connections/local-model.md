@@ -134,6 +134,8 @@ Marinara 在磁盘上同一时间只保留一个 Sidecar 模型。选另一个�
 - **Max response tokens** 不限制 Game Mode 的场景分析，后者有自己的上限。
 - **Expert** 里的 **Diagnostics**(诊断信息) 会显示运行时构建版本、检测到的显卡和上一次的启动命令。
 
+<a id="allow-runtime-installs"></a>
+
 ### 允许安装运行时
 
 安装或重装运行时属于受保护操作。Windows 一键安装版会自动为你放行。在 macOS、Linux 和 Docker 上，做下面其中一项，然后重试：
@@ -162,6 +164,8 @@ Marinara 只下载为你当前版本批准的 llama.cpp、MLX 和 uv 版本，�
 手机和老电脑优先选 Tiny。Base 对口齿不清的语音识别更准，但启动更慢。要删除已下载的模型，点击 **Delete Local Whisper**(删除 Local Whisper，垃圾桶按钮)。卸载 Calls 也会删掉它。
 
 你的音频不会离开你的电脑，只有文字会发给你的聊天模型。要在通话中使用它，把通话的音频输入设为 Local Whisper。见 [Conversation 音频和视频通话](../conversation/calls.md)。如果改为开启 **Speech to text** 服务器，通话就会把你的语音发到那里。见[使用你自己的语音识别服务器](../conversation/calls.md#use-your-own-speech-to-text-server)。
+
+<a id="troubleshooting"></a>
 
 ## 故障排查
 

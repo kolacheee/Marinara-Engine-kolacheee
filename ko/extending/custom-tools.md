@@ -12,7 +12,7 @@
 
 처음이라면 **Static Result**(고정 응답)를 고르세요. 다른 준비가 필요 없습니다.
 
-### 단계별로 도구 만들기
+<a id="creating-a-tool"></a>
 
 1. **Library → Custom tools**를 열고 **New tool**(새 도구)을 클릭하세요. 빈 도구 편집기가 열립니다.
 2. `check_weather`처럼 소문자 snake_case로 이름을 입력하세요. AI가 호출할 때 쓰는 이름과 정확히 같습니다. 이름은 소문자로 시작하고, 그다음부터는 소문자, 숫자, 밑줄을 사용합니다.
@@ -34,7 +34,7 @@
 
 - 목록 위의 **Import**(가져오기)는 `.zip`이나 `.json` 파일에서 도구를 불러옵니다. Webhook과 Script 도구는 꺼진 상태로 가져오므로 켜기 전에 확인할 수 있습니다.
 - **Export all**(모두 내보내기)은 모든 도구를 `marinara-functions.zip`으로 저장합니다. 웹훅 주소가 포함되어 있으면 주소에 키가 들어 있을 수 있으므로 Marinara가 먼저 경고합니다.
-- 도구의 **⋯**를 클릭하거나 도구를 오른쪽 클릭하면 **Export**(내보내기), **Select**(선택), **Delete**(삭제)가 나옵니다.
+- 도구의 **⋯** 를 클릭하거나 도구를 오른쪽 클릭하면 **Export**(내보내기), **Select**(선택), **Delete**(삭제)가 나옵니다.
 - 목록 위의 **Select**로 도구 여러 개를 고른 다음 목록 아래 바에서 **Export**나 **Delete**를 할 수 있습니다.
 
 클래식 레이아웃에서는 **Tools**(도구) 헤더에 **Create tool**(함수 만들기), **Import tools from ZIP or JSON**(ZIP 또는 JSON에서 기능 가져오기), **Export tools to ZIP**(기능을 ZIP으로 내보내기)이 있고, 각 행에는 **Edit tool**(함수 편집)과 **Delete tool**(도구 삭제)이 있습니다.
@@ -61,7 +61,7 @@
 
 ### Static Result
 
-**Static Result** 도구는 매번 같은 문구를 돌려줍니다. 바깥 서비스가 필요 없습니다. 설명에는 **Returns a fixed string when called.**라고 적혀 있습니다.
+**Static Result** 도구는 매번 같은 문구를 돌려줍니다. 바깥 서비스가 필요 없습니다. 설명에는 **Returns a fixed string when called.** 라고 적혀 있습니다.
 
 입력란은 여러 줄을 넣을 수 있는 상자인 **Static Result** 하나뿐입니다. 비워 두면 도구는 `OK`를 돌려줍니다.
 
@@ -75,7 +75,7 @@ AI가 `store_hours`를 호출하면 그 문구를 도구 이름 및 자신이 �
 
 ### Webhook
 
-**Webhook** 도구는 호출 내용을 웹 주소로 보내고 그 서비스의 답을 AI에게 돌려줍니다. 웹훅은 데이터를 받아서 데이터를 돌려주는 주소입니다. 설명에는 **Sends a POST request to an external URL.**이라고 적혀 있습니다.
+**Webhook** 도구는 호출 내용을 웹 주소로 보내고 그 서비스의 답을 AI에게 돌려줍니다. 웹훅은 데이터를 받아서 데이터를 돌려주는 주소입니다. 설명에는 **Sends a POST request to an external URL.** 이라고 적혀 있습니다.
 
 입력란은 **Webhook URL**(웹훅 URL) 하나뿐입니다. 앱은 POST 요청을 보냅니다. POST 요청은 웹 서비스에 데이터를 보내는 방식입니다. 본문은 구조화된 데이터를 담는 일반 텍스트 형식인 JSON이며, 모양은 다음과 같습니다.
 
@@ -85,7 +85,7 @@ AI가 `store_hours`를 호출하면 그 문구를 도구 이름 및 자신이 �
 
 **Include hidden chat context**(숨겨진 채팅 컨텍스트 포함)를 켜면 본문에 `context` 값도 들어갑니다. 서비스는 JSON이나 일반 텍스트로 답하고, 그 답이 AI에게 돌아갑니다.
 
-웹훅 주소에는 비밀 토큰이 들어 있는 경우가 많으므로, 저장한 뒤에는 **Webhook URL**에 주소 대신 점이 표시됩니다. 저장된 주소를 유지하려면 점을 그대로 두고, 바꾸려면 새 주소를 입력하세요.
+웹훅 주소에는 비밀 토큰이 들어 있는 경우가 많으므로, 저장한 뒤에는 **Webhook URL**에 주소 대신 점이 표시됩니다. 저장된 주소를 유지하려면 점을 그대로 두고, 바꾸려면 점을 지우고 새 주소를 입력하세요.
 
 예: 필수 string 파라미터 `city` 하나를 가진 `check_weather`라는 도구에 다음 **Webhook URL**을 넣습니다.
 
@@ -106,13 +106,15 @@ AI가 `city`를 Tokyo로 지정해 호출하면 서비스가 날씨를 찾아보
 
 ### Script
 
-**Script** 도구는 서버에서 짧은 JavaScript 코드를 실행하고 결과를 돌려줍니다. JavaScript는 널리 쓰이는 프로그래밍 언어입니다. 설명에는 **Runs a JavaScript expression server-side.**라고 적혀 있습니다.
+**Script** 도구는 서버에서 짧은 JavaScript 코드를 실행하고 결과를 돌려줍니다. JavaScript는 널리 쓰이는 프로그래밍 언어입니다. 설명에는 **Runs a JavaScript expression server-side.** 라고 적혀 있습니다.
 
-스크립트 도구는 기본적으로 꺼져 있습니다. 서버에서 켜지 않았다면 **Execution Type** 드롭다운의 **Script**가 회색으로 비활성화되고 주황색 배너에 **Script tools are disabled on this server.**(이 서버에서는 스크립트 도구가 비활성화되어 있습니다.)가 표시됩니다. 켜려면 서버 관리자가 서버의 `.env` 파일에 다음 줄을 넣어야 합니다. Marinara가 변경을 자동으로 인식하므로 재시작은 필요 없습니다([기능 스위치](../configuration/features.md#server-switches-in-env) 참고). 그다음 페이지를 새로 고치세요.
+스크립트 도구는 기본적으로 꺼져 있습니다. 서버에서 켜지 않았다면 **Execution Type** 드롭다운의 **Script**가 회색으로 비활성화되고 주황색 배너에 **Script tools are disabled on this server.**(이 서버에서는 스크립트 도구가 비활성화되어 있습니다.)가 표시됩니다. 켜려면 서버 관리자가 서버의 `.env` 파일에 다음 줄을 넣어야 합니다. Marinara가 변경을 자동으로 인식하므로 재시작은 필요 없습니다([기능 스위치](../settings/features.md#server-switches-in-env) 참고). 그다음 페이지를 새로 고치세요.
 
 ```text
 CUSTOM_TOOL_SCRIPT_ENABLED=true
 ```
+
+휴대폰 앱이 휴대폰 자체에서 Marinara를 실행할 때는 대신 **Settings → Advanced → Custom script tools**(설정 → 고급 → 사용자 지정 스크립트 도구)에서 **Run custom script tools**(사용자 지정 스크립트 도구 실행)을 켜세요. 변경 사항은 즉시 적용됩니다.
 
 입력란은 **Script Body**(스크립트 본문) 하나뿐입니다. 스크립트는 `args`(AI가 보낸 값)를 읽고, 결과를 반드시 `return`해야 합니다. `JSON`, `Math`, `Date`를 사용할 수 있습니다.
 
@@ -133,7 +135,7 @@ AI가 `x`를 2로, `y`를 3으로 지정해 호출하면 도구는 합계 5를 �
 
 샌드박스는 운영체제 수준의 완전한 격리가 아닙니다. 도구를 만들 수 있는 사람은 여전히 CPU나 메모리를 낭비하는 스크립트를 작성할 수 있습니다. 스크립트 도구는 믿을 수 있는 서버에서만 켜고, 다른 사람이 작성한 스크립트는 주의해서 다루세요.
 
-작동하지 않는 경우: **Script**가 회색으로 비활성화되어 있다면 관리자에게 `CUSTOM_TOOL_SCRIPT_ENABLED=true`를 설정해 달라고 요청한 다음 페이지를 새로 고치세요.
+작동하지 않는 경우: **Script**가 회색으로 비활성화되어 있다면 관리자에게 `CUSTOM_TOOL_SCRIPT_ENABLED=true`를 설정해 달라고 요청한 다음 페이지를 새로 고치세요. Marinara가 휴대폰에서 실행 중이면 대신 **Run custom script tools**를 켜세요.
 
 ### 숨겨진 채팅 컨텍스트 포함하기
 
@@ -152,7 +154,7 @@ AI가 `x`를 2로, `y`를 3으로 지정해 호출하면 도구는 합계 5를 �
 
 1. 채팅을 열고 **Chat settings**를 여세요.
 2. **Function calling**(기능 호출) 섹션(렌치 아이콘)을 여세요.
-3. **Let the model use tools**(모델의 도구 사용 허용)를 켜세요. 설명에는 **Allow AI to call functions (dice rolls, game state, etc.)**라고 적혀 있습니다. 새 채팅에서는 기본적으로 꺼져 있습니다.
+3. **Let the model use tools**(모델의 도구 사용 허용)를 켜세요. 설명에는 **Allow AI to call functions (dice rolls, game state, etc.)** 라고 적혀 있습니다. 새 채팅에서는 기본적으로 꺼져 있습니다.
 4. 작동하는지 확인하세요. `store_hours` 예제라면 "What are your store hours?"처럼 도구가 답할 수 있는 질문을 AI에게 하세요. 답변에 도구의 문구가 쓰여야 합니다.
 
 **Let the model use tools**를 켜고 그 아래에 아무것도 추가하지 않으면, 채팅은 지원하는 전역 활성화 도구를 모두 사용할 수 있습니다. 기본 제공 도구와, **Library → Custom tools**에서 스위치를 켠 모든 사용자 지정 도구입니다. Game 채팅에서 `search_lorebook`을 쓰려면 **Let the GM search lore**(게임 마스터의 로어 검색 허용)도 필요합니다.

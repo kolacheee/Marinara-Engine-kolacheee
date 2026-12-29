@@ -1,6 +1,6 @@
 # Appels audio et vidéo en Conversation
 
-Un appel est un écran en direct, comme une application de chat vocal, où tu parles à un ou plusieurs personnages au microphone ou en tapant. Il se place par-dessus le chat Conversation normal pendant qu'il fonctionne. Les appels existent seulement en mode Conversation.
+Un appel est un écran en direct, comme une application de chat vocal, où tu parles à un ou plusieurs personnages au microphone ou en tapant. L'écran d'appel s'affiche par-dessus le chat Conversation normal pendant que l'appel est actif. Les appels existent seulement en mode Conversation.
 
 Les appels sont un package facultatif. Installe **Calls** depuis **Library → Agents** (Bibliothèque → Agents). Si le catalogue te demande de redémarrer, arrête Marinara et démarre-le à nouveau comme tu le démarres d'habitude (voir [Installation](../INSTALLATION.md)).
 
@@ -8,7 +8,7 @@ Pendant un appel, les personnages qui ont un Text to Speech (TTS, synthèse voca
 
 Marinara enregistre ton microphone ou ta caméra dans ton navigateur. Selon le mode d'entrée (ci-dessous), ta voix est transformée en texte sur ton propre ordinateur ou envoyée au modèle que tu as choisi pour le chat. Les réponses sont dites par ton service TTS. À la fin de l'appel, un court résumé retourne dans la Conversation. La transcription complète reste dans un stockage d'appel séparé.
 
-## Ce dont tu as besoin
+## Ce qu'il te faut
 
 - **Calls** installé.
 - Un chat Conversation avec au moins un personnage, et une connexion pour le modèle qui écrit les réponses.
@@ -20,7 +20,9 @@ Marinara enregistre ton microphone ou ta caméra dans ton navigateur. Selon le m
 
 **Avant de commencer :** tu as besoin d'un chat Conversation avec au moins un personnage, et d'une connexion pour le modèle qui écrit les réponses (voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md)).
 
-1. Facultatif : configure Text to Speech (voir [Configurer Text to Speech](#set-up-text-to-speech)). Sans lui, chaque personnage rejoint en texte seulement.
+Avant de commencer : installe **Calls** et ouvre un chat Conversation avec au moins un personnage et un compte pour le modèle qui écrit les réponses (voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md)). Text to Speech est facultatif : sans lui, les personnages répondent par écrit. Le mode microphone par défaut demande un téléchargement unique de Local Whisper (voir [Télécharger Local Whisper](#download-local-whisper)), ou tu peux écrire dans le chat de l'appel.
+
+1. Facultatif : configure Text to Speech (voir [Configurer Text to Speech](#set-up-text-to-speech)).
 2. Ouvre le chat, puis ouvre **Réglages du chat → Agents → Calls**.
 3. Active **Audio/Video Calls**. Un bouton d'appel apparaît à côté du nom de la conversation.
 4. Active **Call Audio Pipeline**. Aucun appel ne peut démarrer sans lui, même si tu ne fais que parler ou écouter. Il active aussi le microphone.
@@ -38,23 +40,25 @@ Deux interrupteurs se ressemblent mais font des choses différentes :
 
 L'interrupteur principal **Commands** dans la même section doit être activé pour les commandes pendant l'appel. L'appel lui-même peut démarrer avec lui désactivé.
 
+<a id="set-up-text-to-speech"></a>
+
 ### Configurer Text to Speech
 
 Text to Speech décide quels personnages peuvent parler et avec quelle voix. Lis [Configuration de Text to Speech (TTS)](../media/tts-setup.md) pour le guide complet. En bref :
 
-1. Ouvre **Connexions** et clique sur la ligne **Voix** sur la page **Tâches**.
+1. Ouvre **Connexions** et clique sur la ligne **Voix (synthèse vocale)** de l'onglet **Tâches**.
 2. Choisis un modèle vocal ou un service vocal. Ce choix active la synthèse vocale. La connexion de ce modèle fournit la clé et l'adresse.
 3. Clique sur l'engrenage de la ligne **Voix** pour ouvrir **Réglages de Voix**.
 4. Dans **Qui parle**, choisis une **Voix partagée**, ou attribue aux personnages et aux personas leurs propres voix sous **Voix des personnages et des personas**. Des voix par personnage rendent les appels de groupe plus faciles à suivre.
 5. Clique sur **Écouter** pour confirmer que tu entends l'audio.
 
-Si un personnage n'a pas de voix que Marinara peut résoudre, ce personnage reste en texte seulement pour l'appel.
+Si Marinara ne trouve pas de voix pour un personnage, ce personnage répond uniquement par écrit pendant l'appel.
 
 ### Choisir un Audio input mode
 
 Quand **Call Audio Pipeline** est activé, la liste **Audio input mode** apparaît. Si tu hésites, garde la valeur par défaut.
 
-| Mode | Ce qu'il fait |
+| Mode | Effet |
 | --- | --- |
 | **Mic recording + Local Whisper** (par défaut) | Enregistre pendant que tu n'es pas en sourdine, ignore le silence et transforme ta voix en texte sur ton propre ordinateur. Idéal pour Firefox. |
 | **Browser speech recognition** | Utilise l'outil de reconnaissance vocale intégré à ton navigateur. La prise en charge varie. Marinara se rabat sur Local Whisper quand il manque. |
@@ -90,8 +94,6 @@ Si tu es resté silencieux un moment, tu vois "You are muted! Remember to unmute
 
 Si tu quittes la Conversation pendant un appel, il se réduit en une fenêtre flottante avec le nom du chat, le temps écoulé et **End call**. Clique sur la fenêtre pour revenir. L'appel continue pendant que tu navigues.
 
-La lecture en arrière-plan et les commandes du microphone ci-dessous nécessitent Calls 1.6.0 ou une version ultérieure.
-
 Marinara essaie de lire les réponses vocales pendant que tu es dans un autre onglet. Si ton navigateur suspend la lecture, reviens à l'onglet de l'appel et clique ou touche l'écran pour reprendre.
 
 ### Commandes du microphone
@@ -112,30 +114,32 @@ La soundboard a quatre sons intégrés que tu ne peux pas supprimer : **Soft Chi
 
 Cette partie est facultative et avancée. **Character video presence** remplace une tuile d'avatar fixe par un clip en boucle du personnage fait par IA. Elle est désactivée par défaut. L'interrupteur est dans **Réglages du chat → Agents → Calls**.
 
-**Avant de commencer :** ajoute une connexion Video Generation dans **Connections**, et marque-en une comme **Default for Videos** ou choisis-en une à chaque fois.
+Avant de commencer : ajoute une connexion de génération vidéo dans **Connexions** et attribue-la à la tâche **Vidéo** dans l'onglet **Tâches**, ou choisis-en une à chaque fois.
 
 1. Ouvre un éditeur de personnage ou de persona.
-2. Ouvre l'onglet **Sprites**, puis le sous-onglet **Clips**.
-3. Clique sur **Generate Clips**, ou sur **Upload extra** pour ajouter les tiens.
-4. Dans la fenêtre **Generate Call Clips**, choisis une **Video Generation Connection** et choisis **Use avatar as reference**.
+2. Ouvre la section **Images**, va dans **Sprites**, puis ouvre **Clips**. **Clips** n'apparaît que si Calls est installé.
+3. Clique sur **Generate clips**, ou sur **Upload extra** pour ajouter les tiens.
+4. Dans la fenêtre **Générer des clips d'appel**, choisis un **Modèle de génération vidéo** et sélectionne **Utiliser l'avatar comme référence**.
 5. Choisis les clips standard à créer : **Idle**, **Talking**, **Laughing**, **Angry**, **Crying**, **Sighing**. Tu peux aussi définir un clip personnalisé avec un **Clip name** et une description d'action.
 
-Pendant un tour parlé, Marinara lit les indices vocaux dans une ligne, comme `[sighs]`, choisit un clip de réaction correspondant, puis revient à Idle. Un clip manquant ne bloque jamais un appel : le personnage affiche un sprite fixe. Un clip rogné boucle dans sa plage de rognage. Voir [Sprites de personnages (expressions et en pied)](../characters/sprites.md).
+Pendant un tour parlé, Marinara lit les indices vocaux dans une ligne, comme `[sighs]`, choisit un clip de réaction correspondant, puis revient à Idle. Un clip manquant ne bloque jamais un appel : le personnage affiche un avatar fixe. Un clip rogné ne lit en boucle que la partie conservée. Voir [Sprites de personnages (expressions et en pied)](../characters/sprites.md).
 
 Deux interrupteurs de plus apparaissent sous **Character video presence** quand elle est activée :
 
 - **Automatic video clips generation** (désactivé par défaut) crée seulement **Idle** et **Talking** pour un participant qui en a besoin. Les clips de réaction et les clips personnalisés ne sont jamais faits automatiquement.
 - **Custom clips** (désactivé par défaut) laisse un personnage demander rarement un clip ponctuel en plein appel et rejouer un clip prêt. C'est pour les demandes spéciales, pas pour chaque tour.
 
-Désactiver **Character video presence** désactive aussi les deux autres. Les clips ici sont des boucles de présence réutilisables, pas les **Videos** de la Gallery, qui contiennent des vidéos de scène.
+Désactiver **Character video presence** désactive aussi les deux autres. Ces clips sont des vidéos réutilisables du personnage, lues en boucle. Ils sont distincts de la section **Vidéos** de la Gallery, qui contient des vidéos de scène.
 
 ## Configuration de la reconnaissance vocale (avancé)
 
 Nécessaire seulement pour le mode **Mic recording + Local Whisper**, ou si tu veux ton propre serveur de reconnaissance vocale.
 
+<a id="download-local-whisper"></a>
+
 ### Télécharger Local Whisper
 
-Local Whisper transforme ta voix en texte sur l'ordinateur qui exécute Marinara, donc l'audio de ton microphone ne le quitte pas pour la transcription. Le texte est quand même envoyé à ton modèle dans le cadre de l'appel. C'est le chemin de microphone le plus fiable pour les navigateurs à faible prise en charge de la voix, comme Firefox.
+Local Whisper transforme ta voix en texte sur l'ordinateur qui exécute Marinara, donc l'audio de ton microphone n'est envoyé nulle part pour la transcription. Le texte est quand même envoyé à ton modèle dans le cadre de l'appel. C'est le chemin de microphone le plus fiable pour les navigateurs à faible prise en charge de la voix, comme Firefox.
 
 **Avant de commencer :** installe Calls. La section est masquée sans lui.
 
@@ -149,13 +153,15 @@ Local Whisper transforme ta voix en texte sur l'ordinateur qui exécute Marinara
 
 Une icône de corbeille, **Delete Local Whisper**, supprime le modèle. Désinstaller Calls supprime aussi les modèles Whisper téléchargés. Le réinstaller ne télécharge pas à nouveau un modèle tant que tu ne le choisis pas.
 
-Si ça n'a pas marché : sur une build Lite de Marinara, tu vois "Local Whisper is disabled in Lite mode. Use a full Marinara install to download and run the local speech model." Si tu vois un message sur le "native ONNX runtime", le moteur vocal de ta plateforme manque. Réinstalle les dépendances avec la même version de Node que celle avec laquelle tu exécutes Marinara, puis redémarre.
+Si ça n'a pas marché : "This device can't run the local model for this." (Cet appareil ne peut pas faire tourner le modèle local pour ça.) veut dire qu'il n'existe pas de moteur vocal pour ton appareil, comme Android ou un Mac avec un processeur Intel. [Utilise ton propre serveur de reconnaissance vocale](#use-your-own-speech-to-text-server) à la place. Une build Lite ne contient pas le moteur vocal : son message dit donc qu'il te faut une installation complète. Si le message dit qu'il manque une partie à ton installation, réinstalle les dépendances avec la même build de Node que celle avec laquelle tu exécutes Marinara, puis redémarre.
+
+<a id="use-your-own-speech-to-text-server"></a>
 
 ### Utiliser ton propre serveur de reconnaissance vocale
 
 Si Local Whisper a du mal avec ta langue ou ton accent, envoie plutôt ta voix à un autre serveur de reconnaissance vocale. Tout serveur qui accepte le format de reconnaissance vocale d'OpenAI (l'adresse `/audio/transcriptions`) convient, que tu l'exécutes toi-même ou que tu utilises un service comme OpenAI ou Groq.
 
-1. Ouvre **Connexions** et clique sur l'engrenage de la ligne **Dictée** sur la page **Tâches**. Les réglages du serveur de **Reconnaissance vocale** s'y trouvent. Ils sont masqués tant que Calls n'est pas installé.
+1. Ouvre **Connexions** et clique sur l'engrenage de la ligne **Dictée (reconnaissance vocale)** de l'onglet **Tâches**. Les réglages du serveur de **Reconnaissance vocale** s'y trouvent. Ils sont masqués tant que Calls n'est pas installé.
 2. Saisis le champ **Server URL**, par exemple `http://localhost:8000/v1`.
 3. Saisis une **API key** si le serveur en a besoin. Elle est enregistrée chiffrée et affichée masquée.
 4. Saisis le **Model** que ton serveur utilise. Laisse vide pour envoyer `whisper-1`.
@@ -195,7 +201,7 @@ Deux commandes de plus fonctionnent pendant un appel : **Soundboard** (un person
 
 ## Le résumé de fin d'appel
 
-Quand un appel se termine, une fiche apparaît dans la Conversation. Son titre est **Call Started**, **Incoming Call**, **Call Ended** (avec la durée), **Call Declined** ou **Missed Call**. Après **Call Ended**, si quelque chose de significatif s'est passé, Marinara écrit un court résumé en arrière-plan et l'ajoute comme contexte masqué que le modèle peut lire. Cela garde le modèle au courant de l'appel sans le copier dans le chat visible.
+Quand un appel se termine, une fiche apparaît dans la Conversation. Le titre de cette fiche est **Call Started**, **Incoming Call**, **Call Ended** (avec la durée), **Call Declined** ou **Missed Call**. Après **Call Ended**, si quelque chose de significatif s'est passé, Marinara écrit un court résumé en arrière-plan et l'ajoute comme contexte masqué que le modèle peut lire. Cela garde le modèle au courant de l'appel sans le copier dans le chat visible.
 
 ## Dépannage
 
@@ -211,7 +217,7 @@ Quand un appel se termine, une fiche apparaît dans la Conversation. Son titre e
 
 ## Guides associés
 
-- [Configuration de Text to Speech (TTS)](../media/tts-setup.md)
-- [Configurer Sidecar](../connections/local-model.md)
+- [Configuration du Text to Speech (TTS)](../media/tts-setup.md)
+- [Configuration de Sidecar](../connections/local-model.md)
 - [Sprites de personnages (expressions et en pied)](../characters/sprites.md)
 - [Mode Conversation : premiers pas](getting-started.md)

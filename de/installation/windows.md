@@ -1,8 +1,10 @@
 # Installationsanleitung für Windows
 
-Installiere Marinara Engine auf einem Windows-PC, entweder mit dem Installer (die wenigsten Schritte) oder aus dem Quellcode. Marinara läuft danach auf deinem eigenen PC.
+> **Hinweis:** Nimm für eine neue Installation die [Desktop-App](desktop-app.md). Sie braucht weder Node.js noch Git oder einen Browser und kann deine Daten aus einer Installation kopieren, die du schon hast. Ein späteres Release entfernt den Windows-Installer und `start.bat`; siehe [Eine vorhandene Installation in eine App umziehen](../UPGRADING.md#move-an-existing-install-into-an-app). Der Headless-Betrieb von Marinara (ohne Fenster), zum Beispiel auf einem Server, wird mit [Docker oder Podman](containers.md) weiter unterstützt. Die [manuelle Einrichtung](#manual-setup-without-the-launcher) bleibt.
 
-## Bevor du anfängst
+Installiere Marinara Engine auf einem Windows-PC, entweder mit dem Windows-Installer oder aus dem Quellcode. Marinara läuft danach auf deinem eigenen PC.
+
+## Bevor du loslegst
 
 Du brauchst Windows 10 oder Windows 11 (64 Bit), ein paar Gigabyte freien Speicherplatz und für die Installation eine Internetverbindung. Der Installer empfiehlt rund 2,5 GB freien Platz.
 
@@ -81,6 +83,8 @@ Der erste Start dauert ein paar Minuten, weil dabei alles installiert und gebaut
 
 Wenn es nicht funktioniert hat: `[ERROR] Node.js 24 LTS or newer is required` bedeutet, dass dein Node.js zu alt ist. Installier Node.js 24 oder neuer von [nodejs.org](https://nodejs.org) und führ `start.bat` dann erneut aus.
 
+<a id="manual-setup-without-the-launcher"></a>
+
 ### Manuelle Einrichtung ohne Launcher
 
 Dieser Weg braucht den Befehl `pnpm`. Führ die Befehle im Ordner `Marinara-Engine` aus.
@@ -88,10 +92,10 @@ Dieser Weg braucht den Befehl `pnpm`. Führ die Befehle im Ordner `Marinara-Engi
 > [!TIP]
 > Gib in PowerShell `npm.cmd` und `pnpm.cmd` statt `npm` und `pnpm` ein (zum Beispiel `pnpm.cmd install --force`). Auf vielen PCs blockiert PowerShell deren Verknüpfungen mit der Meldung „running scripts is disabled on this system“. Die Eingabeaufforderung ist davon nicht betroffen. Du kannst diesen Abschnitt auch überspringen und `.\start.bat` ausführen; das installiert und baut alles für dich.
 
-1. Installier pnpm einmalig.
+1. Installier pnpm einmalig. Marinara nutzt pnpm 12.15.0.
 
    ```bat
-   npm install -g pnpm
+   npm install -g pnpm@12.15.0
    ```
 
 2. Installier die Abhängigkeiten (die Bestandteile, die die App braucht), bau die App und starte den Server.
@@ -112,7 +116,7 @@ HOST=0.0.0.0
 
 ## Marinara von einem anderen Gerät öffnen
 
-Der Installer, seine Verknüpfung und `start.bat` lassen andere Geräte in deinem Netzwerk an Marinara heran, doch Marinara blockiert sie, bis du eine Anmeldung einrichtest. Die Schritte stehen unter [Fernzugriff](../REMOTE_ACCESS.md) und in den [Häufigen Fragen](../FAQ.md#how-do-i-access-marinara-engine-from-my-phone-or-another-device).
+Der Installer, seine Verknüpfung und `start.bat` lassen andere Geräte in deinem Netzwerk an Marinara heran, doch Marinara blockiert sie, bis du eine Anmeldung einrichtest. Die Schritte stehen unter [Zugriff vom Handy oder Tablet](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet).
 
 ## Marinara aktualisieren
 
@@ -148,6 +152,7 @@ Prüf, ob Node.js in Version 24, 25 oder 26 vorliegt und ob Git installiert ist.
 ## Verwandte Anleitungen
 
 - [Marinara Engine installieren](../INSTALLATION.md)
+- [Installationsanleitung für die Desktop-App](desktop-app.md)
 - [Marinara Engine aktualisieren](../UPGRADING.md)
 - [Fehlerbehebung in Marinara Engine](../TROUBLESHOOTING.md)
 - [Häufige Fragen](../FAQ.md)

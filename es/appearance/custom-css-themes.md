@@ -93,6 +93,8 @@ Si ya tienes un tema con el mismo nombre, la vista previa ofrece actualizarlo o 
 
 No se puede instalar un tema si escribe texto que pide contraseñas o claves, o si se hace pasar por Marinara. Nunca escribas una clave o contraseña porque un tema la pida.
 
+<a id="themes-with-html"></a>
+
 ### Temas con HTML
 
 Algunos temas agregan un pequeño cuadro HTML a cada mensaje, llamado plantilla de mensajes. Marinara elimina scripts, enlaces, imágenes y formularios, pero el HTML de otra persona todavía podría engañarte. Estos temas solo se instalan mientras **Allow themes with HTML (I accept the risk)** está activado. Con el interruptor desactivado, un tema instalado se muestra sin su HTML.
@@ -137,6 +139,8 @@ Configuración y Biblioteca siempre usan el tema de la app.
 ## Quién puede cambiar los temas
 
 En la computadora que ejecuta Marinara no hace falta ningún secreto. Desde otro dispositivo, como un teléfono, para crear, importar, clonar, editar y quitar temas se necesita el secreto de administrador. Ingrésalo en **Settings → Advanced → Security** (Configuración → Avanzado → Seguridad). Para elegir un tema que alguien ya haya instalado no hace falta ningún secreto. Consulta [El secreto de administrador](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions).
+
+<a id="ready-made-chat-window-styles"></a>
 
 ## Estilos de ventanas de chat listos para usar
 
@@ -184,7 +188,7 @@ El resto de esta guía es material de referencia para quienes escriben el CSS de
 
 Marinara tiene dos formas de agregar CSS personalizado, y ambas pueden estar activas a la vez.
 
-- Un tema personalizado vuelve a pintar toda la app. Puede sobrescribir las variables base de Marinara, usar `!important` y usar `position: fixed`.
+- Un tema personalizado cambia el aspecto de toda la app. Puede sobrescribir las variables base de Marinara, usar `!important` y usar `position: fixed`.
 - Card CSS va incrustado en una tarjeta de personaje o de persona y se activa por chat. Se limpia de forma más estricta: no puede sobrescribir las variables base, se elimina `!important` y `position: fixed` se convierte en `position: absolute`. Da estilo a los mensajes del chat, no a toda la app. Consulta la [Card CSS Theming Guide](card-css-theming.md).
 
 ## Límites de tamaño y nombre
@@ -214,21 +218,21 @@ El editor de temas tiene una sección plegable **CSS Variable Reference**. Haz c
 
 Un tema puede definir cualquier variable de CSS que use Marinara, no solo estas. Algunos efectos tienen sus propias variables. Por ejemplo, `--marinara-theme-accent-pulse: enabled` solicita la animación de pulso del acento.
 
-## Qué variable colorea cada superficie
+## Qué variable da color a cada parte de la app
 
-Algunas variables colorean más superficies de lo que su nombre en la tabla sugiere, y Configuración sustituye dos de ellas por otra. Si un cambio parece no hacer nada, busca aquí la superficie.
+Algunas variables dan color a más partes de lo que sugiere su nombre en la tabla, y en Settings dos de ellas toman el valor de una tercera. Si un cambio parece no hacer nada, busca aquí la parte de la app.
 
-| Superficie | Variable que la colorea |
+| Parte de la app | Variable que le da color |
 | --- | --- |
 | La barra lateral y un panel abierto junto a ella o flotando en su propia ventana (Configuración, Chats, Personajes, Personas, Lorebooks, Presets, Conexiones, Agentes) | `--sidebar` |
 | Las páginas de los editores (de personajes, personas, presets, lorebooks, conexiones y agentes) | `--sidebar` en modo oscuro con el tema visual Default; en los demás casos, `--background` |
 | Las tarjetas, los cuadros dentro de los editores y los paneles y botones de los controles del chat | `--card` |
 | Menús: menús contextuales, listas y selectores, menús del cuadro de chat y de Professor Mari, ventanas emergentes, indicaciones y burbujas de ayuda | `--mari-menu-bg`. Sin configurar, usa `--mari-window-bg` y luego `--card` (consulta [Dar estilo a los menús](#styling-menus)) |
 | Los botones para responder una llamada entrante y algunos otros botones pequeños que se superponen a otro contenido | `--popover` |
-| Ajustes del chat y las demás ventanas del chat | `--mari-window-bg`. Sin configurar, usa el color propio del estilo del widget del chat (los estilos Mari y Dottore establecen uno) y luego `--card`. Con esos estilos, `--card` por sí solo no cambia el color de las ventanas; establece `--mari-window-bg` (consulta [Dar estilo a las ventanas y secciones del chat](#styling-chat-windows-and-drawers)) |
+| Ajustes del chat y las demás ventanas del chat | `--mari-window-bg`. Si no está definida, recurre al color propio del estilo de widgets del chat (los estilos Mari y Dottore definen uno) y después a `--card`. Con esos estilos, `--card` por sí sola no cambia el color de las ventanas; define `--mari-window-bg` (consulta [Dar estilo a ventanas y secciones del chat](#styling-chat-windows-and-drawers)) |
 | La página detrás de todo | `--background` |
 
-**Dentro de Configuración**, tanto `--background` como `--secondary` se establecen en `--sidebar`, así que cambiar `--background` no hace nada allí. Las tarjetas de sección de Configuración se dibujan al 55% de ese color, por lo que un `--sidebar` transparente deja ver el fondo dos veces: con una opacidad de 0,65, las tarjetas quedan en torno a 0,36.
+**En Settings**, `--background` y `--secondary` están definidas ambas como `--sidebar`, así que cambiar `--background` no hace nada allí. Las tarjetas de sección de Settings se dibujan al 55% de la opacidad de ese color, de modo que un `--sidebar` translúcido hace que las tarjetas sean aún más translúcidas: con una opacidad de 0,65, las tarjetas quedan en aproximadamente 0,36.
 
 **Para un tema transparente ("de cristal")**, mantén `--background` opaco y haz translúcidas las superficies que están encima. Un panel que flota sobre otro contenido necesita más opacidad para seguir siendo legible que uno situado a su lado. Si los paneles son difíciles de leer, aumenta primero la opacidad de `--sidebar`, luego la de `--card` y después la de los colores `--mari-window-*`:
 
@@ -239,6 +243,8 @@ Algunas variables colorean más superficies de lo que su nombre en la tabla sugi
   --card: rgb(24 40 64 / 0.8);
 }
 ```
+
+<a id="styling-chat-windows-and-drawers"></a>
 
 ## Dar estilo a ventanas y secciones del chat
 
@@ -335,6 +341,8 @@ Define una variable en `:root` para cambiar todas las ventanas, o en un selector
 }
 ```
 
+<a id="styling-menus"></a>
+
 ## Dar estilo a los menús
 
 Los menús contextuales, las listas y los selectores que se abren desde un campo, los menús del cuadro de chat y del de Professor Mari, las ventanas emergentes de emojis y de otros tipos, y las burbujas de ayuda tienen la clase `.mari-menu`. Su aspecto coincide con las ventanas del chat, así que un tema que establece las variables `--mari-window-*` obtiene menús a juego. Para dar a los menús su propio aspecto, establece estas variables:
@@ -357,18 +365,18 @@ Por ejemplo, esto hace que todos los menús sean más transparentes que las vent
 }
 ```
 
-Cuando **Tint menus with the accent color** (Teñir los menús con el color de acento) está activado en **Settings → Appearance** (Configuración → Apariencia), una capa de color de acento se superpone al fondo del menú. Para usar otro color, establece `--mari-menu-tint` en `:root`, por ejemplo `--mari-menu-tint: #7cc8ff;`. Acepta un color, no un degradado, y no hace nada mientras el interruptor está desactivado. Tu color se usa tal como lo escribiste, así que comprueba que el texto gris siga siendo legible.
+Cuando **Tint menus with the accent color** (teñir los menús con el color de acento) está activado en **Settings → Appearance**, una capa translúcida del color de acento cubre el fondo de tus menús. Para usar otro color, define `--mari-menu-tint` en `:root`, por ejemplo `--mari-menu-tint: #7cc8ff;`. Admite un solo color, no un degradado, y no hace nada mientras el interruptor esté desactivado. Tu color se usa tal como lo escribes, así que comprueba que el texto gris sobre él siga siendo legible.
 
 - **Model for this chat** (Modelo para este chat) permanece opaco, para que un fondo de chat recargado nunca se vea detrás de los nombres de los modelos. Con **Use widget colors in chat** activado, sigue `--mari-menu-bg` y `--mari-window-bg` como los demás menús.
-- Con **Use widget colors in chat** activado, los menús del chat toman los colores del estilo del widget del chat cuando el tema no establece ninguna de las dos variables. Las variables `--mari-chat-*` colorean los mensajes y los campos de entrada, no los menús.
-- Donde se reducen los efectos no hay desenfoque, así que un fondo de menú transparente queda sobre el color opaco de la página.
+- Con **Use widget colors in chat** activado, los menús del chat toman los colores del estilo de widgets del chat cuando el tema no define ninguna de las dos variables. Las variables `--mari-chat-*` dan color a mensajes y campos de entrada, no menús.
+- Donde los efectos están reducidos no hay desenfoque, así que un fondo de menú translúcido queda sobre el color opaco de la página.
 - La fila bajo el puntero recibe un tono tenue del color del texto del menú, para adaptarse a cualquier fondo de menú. `--accent` no lo cambia.
 - Un fondo establecido para **Menus and pop-ups** (Menús y ventanas emergentes) en el UI Editor reemplaza todo el fondo del menú, incluidos los fondos opacos anteriores y el tinte de acento. Un color transparente allí también hace transparente **Model for this chat**.
-- En un teléfono, muchos menús se abren como una sección desde la parte inferior de la pantalla. Usan las mismas variables, excepto que la sección tiene su propio redondeo superior. En iPhone y iPad, la mayoría de estas secciones no tienen desenfoque, así que un fondo de menú transparente también queda sobre el color opaco de la página.
+- En el teléfono, muchos menús se abren como un panel que sube desde la parte inferior de la pantalla. Usan las mismas variables, salvo que el panel tiene su propio redondeo arriba. En iPhone y iPad, la mayoría de estos paneles no tienen desenfoque, así que un fondo de menú translúcido queda también sobre el color opaco de la página.
 
 ## Dar estilo a los paneles flotantes
 
-En una computadora, Configuración, Chats, Personajes, Personas, Lorebooks, Presets, Conexiones y Agentes pueden flotar en su propia ventana (consulta [Hacer flotar un panel junto a tu trabajo](../settings/settings-overview.md#float-a-panel-beside-your-work-computer)). Estas ventanas no son ventanas del chat, así que las clases anteriores no se aplican a ellas. Un tema puede usar estas:
+En una computadora, Settings, Chats, Characters, Personas, Lorebooks, Presets, Connections y Agents pueden flotar en su propia ventana (consulta [Hacer flotar un panel junto a tu trabajo (computadora)](../chats/windows-and-layouts.md#float-a-panel-beside-your-work-computer)). Estas ventanas no son ventanas del chat, así que las clases anteriores no las alcanzan. Un tema puede usar estas:
 
 | Parte | Clase o atributo |
 | --- | --- |
@@ -377,7 +385,7 @@ En una computadora, Configuración, Chats, Personajes, Personas, Lorebooks, Pres
 | Su barra de título | `.mari-snap-float__header` |
 | La posición de la ventana | `data-snap-float` en `.mari-snap-float`: `"free"` cuando se coloca en cualquier lugar, `"left"` o `"right"` cuando se acopla a un borde de la pantalla, `"max"` cuando ocupa toda la pantalla |
 
-El fondo de la ventana es `--sidebar`, así que un tema que establezca `--sidebar` ya cambia su color. Usa las clases para los bordes, las esquinas redondeadas, las sombras o el desenfoque detrás de la ventana. Las reglas de tu tema anulan las predeterminadas sin `!important`:
+El fondo de la ventana es `--sidebar`, así que un tema que define `--sidebar` ya cambia su fondo. Usa las clases para bordes, redondeo, sombras o un desenfoque detrás de la ventana. Las reglas de tu tema sustituyen los valores predeterminados sin `!important`:
 
 ```css
 .mari-snap-float__panel {
@@ -476,7 +484,7 @@ Este ejemplo muestra el rango 2 de un conjunto como dos estrellas. Añade un par
 
 - [Guía para autores de temas](theme-author-guide.md)
 - [El clima en tu tema](theme-weather.md)
-- [Card CSS Theming Guide](card-css-theming.md)
-- [Appearance Settings](appearance-settings.md)
+- [Guía de temas con CSS de tarjeta](card-css-theming.md)
+- [Configuración de apariencia](appearance-settings.md)
 - [Server Configuration Reference](../CONFIGURATION.md)
 - [Remote Access](../REMOTE_ACCESS.md)

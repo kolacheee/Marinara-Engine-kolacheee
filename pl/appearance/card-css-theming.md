@@ -1,6 +1,6 @@
 # Przewodnik po stylowaniu kart w CSS
 
-CSS karty nadaje karcie postaci lub persony własny wygląd na czacie. Kod CSS wpisujesz w pole **Creator Notes** (notatki twórcy) na karcie, a Marinara stosuje go do wiadomości tej postaci. Może zmieniać wyłącznie wygląd czatu, nigdy reszty aplikacji. Ten przewodnik jest przeznaczony dla twórców kart.
+CSS karty nadaje karcie postaci lub persony własny wygląd na czacie. Kod CSS wpisujesz w pole **Creator notes** (notatki twórcy) na karcie, a Marinara stosuje go do wiadomości tej postaci. Może zmieniać wyłącznie wygląd czatu, nigdy reszty aplikacji. Ten przewodnik jest przeznaczony dla twórców kart.
 
 ## Zanim zaczniesz
 
@@ -37,15 +37,15 @@ Oto blok na początek, do wklejenia w kroku 2:
 
 Najpierw dodajesz CSS do karty, a potem włączasz go na czacie.
 
-1. Otwórz postać w edytorze postaci (Character Editor) i znajdź pole **Creator Notes**. Persony mają to samo pole w edytorze persony (Persona Editor).
-2. Wklej blok startowy w pole **Creator Notes** i zapisz kartę.
+1. Otwórz postać w edytorze postaci (Character Editor) i znajdź pole **Creator notes**. Persony mają to samo pole w edytorze persony (Persona Editor).
+2. Wklej blok startowy w pole **Creator notes** i zapisz kartę.
 3. Otwórz czat z tą postacią.
 4. Otwórz **Ustawienia czatu**, a potem **Characters** (w trybie Game **Party**).
 5. W sekcji **Motywy kart** wybierz **Exclusive** albo **Chat**. Na starcie ustawienie to **Disabled** (wyłączone).
 
 Wiadomości postaci od razu zmieniają wygląd.
 
-Jeśli to nie zadziałało: przyciski **Disabled**, **Exclusive** i **Chat** pojawiają się tylko wtedy, gdy aktywna postać w czacie ma kod CSS w polu **Creator Notes**. Sam CSS persony ich nie wywoła, więc motyw persony też wymaga w czacie jednej postaci z blokiem `<style>`. Sprawdź, czy twój blok `<style>` się zapisał. W czatach Roleplay przełącznik **Koloruj imiona postaci w tekście** znajduje się w **Characters**, pod **Dodaj postać**.
+Jeśli to nie zadziałało: przyciski **Disabled**, **Exclusive** i **Chat** pojawiają się tylko wtedy, gdy aktywna postać w czacie ma kod CSS w polu **Creator notes**. Sam CSS persony ich nie wywoła, więc motyw persony też wymaga w czacie jednej postaci z blokiem `<style>`. Sprawdź, czy twój blok `<style>` się zapisał. W czatach Roleplay przełącznik **Koloruj imiona postaci w tekście** znajduje się w **Characters**, pod **Dodaj postać**.
 
 Nazwa świeci na różowo, a tekst robi się delikatnie różowy w każdym układzie. Reguła dla dymka dodaje fioletowy gradient z różowym obramowaniem. `.mari-message-bubble` istnieje tylko w układzie **Bubbles** i w trybie Roleplay, więc w domyślnym układzie **Linear** trybu Conversation reguła dla dymka nic nie zmienia.
 
@@ -59,7 +59,7 @@ Do testu, którego nie da się przeoczyć, użyj tej reguły. Obejmuje tekst wia
 
 ## Jak działa ustawienie Motywy kart
 
-Gdy aktywna jest postać z kodem CSS w polu **Creator Notes**, Marinara odczytuje każdy blok `<style>`, usuwa wszystko, co niebezpieczne (zobacz [Czego nie da się ostylować](#what-you-cannot-style)), ogranicza zakres CSS tak, żeby sięgał tylko do czatu, i wstawia go tak, żeby jego selektory miały pierwszeństwo przed własnymi stylami wiadomości w aplikacji.
+Gdy aktywna jest postać z kodem CSS w polu **Creator notes**, Marinara odczytuje każdy blok `<style>`, usuwa wszystko, co niebezpieczne (zobacz [Czego nie da się ostylować](#what-you-cannot-style)), ogranicza zakres CSS tak, żeby sięgał tylko do czatu, i wstawia go tak, żeby jego selektory miały pierwszeństwo przed własnymi stylami wiadomości w aplikacji.
 
 Sposób zastosowania wybierasz osobno dla każdego czatu w **Ustawienia czatu → Characters** (w trybie Game **Party**).
 
@@ -120,11 +120,11 @@ Zamknij reguły w `@chat-mode roleplay`, `@chat-mode conversation` albo `@chat-m
 </style>
 ```
 
-Tryb Game Mode ma wsparcie podstawowe. W trybie **Chat** CSS karty sięga całej powierzchni gry, więc `[data-card-css]` nadaje styl obszarowi gry. Gra ma własny układ i nie ma dymków wiadomości, więc celuj szeroko, na przykład w tło obszaru. Stylowanie narracji w grze osobno dla każdej postaci (tryb **Exclusive**) nie jest jeszcze dostępne.
+Tryb Game Mode ma wsparcie podstawowe. W trybie **Chat** CSS karty sięga całej powierzchni gry, więc `[data-card-css]` nadaje styl obszarowi gry. Gra ma własny układ i nie ma dymków wiadomości, więc stylizuj duże obszary, na przykład tło gry. Stylowanie narracji w grze osobno dla każdej postaci (tryb **Exclusive**) nie jest jeszcze dostępne.
 
 ## Co da się ostylować
 
-Tryby Roleplay i Conversation mają ten sam szkielet. Trzymaj się klas `mari-*` i atrybutów `data-*` wymienionych niżej. Inne klasy zmieniają się między wersjami.
+Tryby Roleplay i Conversation mają tę samą strukturę. Trzymaj się klas `mari-*` i atrybutów `data-*` wymienionych niżej. Inne klasy zmieniają się między wersjami.
 
 | Selektor | Co obejmuje |
 | --- | --- |
@@ -168,7 +168,7 @@ W układzie **Linear** trybu Conversation wiersz "(name) is typing..." jest wido
 | --- | --- |
 | `[data-card-css] .mari-typing-text` | Napis. |
 | `[data-card-css] .mari-typing-dots span` | Animowane kropki. |
-| `[data-card-css] .mari-typing-indicator` | Wiersz. Niesie nazwę w atrybucie `data-typing-name`. |
+| `[data-card-css] .mari-typing-indicator` | Wiersz. Jego atrybut `data-typing-name` zawiera imię postaci. |
 
 ```css
 [data-card-css] .mari-typing-text {
@@ -232,6 +232,8 @@ Karta panelu jest elementem wyznaczającym zakres. Obejmij ją zapisem `[data-ca
 }
 ```
 
+<a id="what-you-cannot-style"></a>
+
 ## Czego nie da się ostylować
 
 Filtr oczyszczający usuwa te rzeczy ze względów bezpieczeństwa.
@@ -239,16 +241,17 @@ Filtr oczyszczający usuwa te rzeczy ze względów bezpieczeństwa.
 | Zablokowane | Dlaczego |
 | --- | --- |
 | `url(https://...)` | Żadnych zapytań sieciowych, żeby nie dało się śledzić użytkownika ani wyprowadzać danych. Dozwolone jest tylko `url(data:...)`, do obrazów i krojów pisma osadzonych w kodzie. |
-| `@font-face` z zewnętrznymi adresami URL | Zostają wyłącznie źródła krojów pisma w formie `data:`. Nazwa rodziny zostaje zmieniona, żeby nie mogła nadpisać krojów aplikacji. |
+| `@font-face` z zewnętrznymi adresami URL lub `local()` | Zostają wyłącznie źródła krojów pisma w formie `data:`, a reguła używająca `local()` jest odrzucana. Nazwa rodziny zostaje zmieniona, żeby nie mogła nadpisać krojów aplikacji. |
 | `@import` | Żadnego wczytywania zewnętrznych arkuszy stylów. |
-| selektory `:has()` | Nie mogą badać elementów spoza czatu. |
-| Zagnieżdżone reguły i selektory zaczynające się od `~` lub `+` | Usuwane, żeby CSS karty nie mógł sięgnąć poza swój zakres. Pisz zwykłe selektory. |
+| selektory `:has()` | Mogłyby sprawdzać elementy spoza czatu. |
+| Zagnieżdżone reguły, `@scope` wewnątrz reguły, deklaracje umieszczone bezpośrednio w `@scope` oraz selektory zaczynające się od `~` lub `+` | Usuwane, żeby CSS karty nie mógł sięgnąć poza swój zakres. Pisz zwykłe selektory. |
+| Nawiasy kwadratowe, nawiasy klamrowe lub średnik w warunku `@media`, `@supports` lub `@container`, poza cudzysłowem | Usuwany jest cały blok, na przykład przy `@supports selector([data-grouped])`. Nawiasy okrągłe są dozwolone. |
 | HTML w `content:` | Tekst ozdobny jest dozwolony, ale znaki `<` i `>` są usuwane, a długość tekstu ograniczona do 200 znaków. Zapisy `attr()` i `counter()` są dozwolone. |
-| `position: fixed` | Zamieniane na `position: absolute`, więc nie da się przykryć całego ekranu. |
+| `position: fixed` lub `position` z wartością, która nie jest podana wprost | Wartość `fixed` jest zamieniana na `absolute`, więc nie da się przykryć całego ekranu. Zmienne, funkcje i słowa kluczowe, takie jak `inherit`, są zamieniane na `static`. Wpisz `static`, `relative`, `absolute` lub `sticky`. |
 | `!important` | Usuwane, więc CSS karty nie może na siłę nadpisać stylów aplikacji. |
-| Tokeny motywu aplikacji | Tokeny takie jak `--primary` czy `--background` są usuwane, więc CSS karty nie przemaluje interfejsu aplikacji. |
+| Tokeny motywu aplikacji | Tokeny takie jak `--primary` czy `--background` są usuwane, więc CSS karty nie może zmienić kolorów interfejsu aplikacji. |
 
-CSS karty ma pierwszeństwo przed własnymi stylami wiadomości w aplikacji przy kolorach, tłach, obramowaniach i krojach pisma wewnątrz czatu. Nie przebije tego, co usuwa filtr oczyszczający, niczego poza czatem ani stylów, które aplikacja nakłada w linii albo z `!important`. Przykładem są globalny kolor i rozmiar czcionki czatu ustawione w **Settings**.
+CSS karty ma pierwszeństwo przed własnymi stylami wiadomości w aplikacji przy kolorach, tłach, obramowaniach i krojach pisma wewnątrz czatu. Nie może przywrócić niczego, co usuwa filtr oczyszczający, stylizować niczego poza czatem ani nadpisywać stylów, które aplikacja nakłada bezpośrednio na elementy albo z `!important`. Przykładem są globalny kolor i rozmiar czcionki czatu ustawione w **Settings**.
 
 Własny krój pisma osadź jako identyfikator `data:` w kodowaniu base64 albo użyj zestawu krojów systemowych.
 
@@ -269,7 +272,7 @@ Własny krój pisma osadź jako identyfikator `data:` w kodowaniu base64 albo u�
 
 ## Przykład popisowy: Eldritch Grimoire
 
-Ten przykład sięga po główne punkty zaczepienia w każdym trybie: świecące nazwy, klimatyczny tekst szeryfowy, awatar z obwódką, animowany dymek w trybie Roleplay z runą w rogu, dymek w trybie Conversation, niepokojący wskaźnik pisania i powierzchnię gry. Wklej go w pole **Creator Notes**, a potem wybierz tryb Motywy kart w **Ustawienia czatu → Characters** (w trybie Game **Party**). Dla powierzchni gry ustaw **Chat**. Podmień kolory, znak w `content` i kroje pisma, żeby karta stała się twoja.
+Ten przykład sięga po główne punkty zaczepienia w każdym trybie: świecące nazwy, klimatyczny tekst szeryfowy, awatar z obwódką, animowany dymek w trybie Roleplay z runą w rogu, dymek w trybie Conversation, niepokojący wskaźnik pisania i powierzchnię gry. Wklej go w pole **Creator notes**, a potem wybierz tryb Motywy kart w **Ustawienia czatu → Characters** (w trybie Game **Party**). Dla powierzchni gry ustaw **Chat**. Podmień kolory, znak w `content` i kroje pisma, żeby karta stała się twoja.
 
 ```html
 <style>
@@ -410,8 +413,9 @@ Technical constraints:
 - Wrap roleplay-only CSS in @chat-mode roleplay { ... }, conversation-only in
   @chat-mode conversation { ... }; CSS outside applies everywhere.
 - Blocked: url(https://...), @import, :has(), !important, app theme tokens
-  (--primary, etc.). position: fixed becomes absolute. Use url(data:...) and
-  rgba() colors.
+  (--primary, etc.). Write position as a plain value: static, relative, absolute
+  or sticky. fixed becomes absolute; a variable, a function or a keyword such as
+  inherit becomes static. Use url(data:...) and rgba() colors.
 - [data-grouped] marks continuation messages, in Conversation mode ONLY
   (roleplay rows never carry it); there, use
   [data-card-css]:not([data-grouped]) for first-in-group.

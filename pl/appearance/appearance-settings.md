@@ -96,10 +96,12 @@ Każdy kolor ma osobną wartość dla ciemnego i jasnego schematu, a jego nazwa 
 - **Pokazuj liczbę wiadomości** pokazuje liczbę wiadomości w każdym czacie na końcu jego wiersza na liście czatów. Ta opcja jest domyślnie włączona.
 - **Pokaż pasek stanu Androida** pokazuje pasek stanu telefonu w aplikacji na system Android.
 
+<a id="effects"></a>
+
 ## Efekty
 
-- **Dynamiczne efekty pogody (deszcz, śnieg, mgła itd.)** są domyślnie włączone. Pokazują pogodę zgodnie z pogodą i porą dnia w historii oraz wymagają włączonego agenta **World State** dla czatu. Zobacz [Agenci: pomocnicy AI w czatach](../agents/agents-overview.md).
-- **Ogranicz efekty otoczenia** zatrzymuje ozdobne animacje, cząsteczki, obracające się podglądy i stopniowe odsłanianie tekstu.
+- **Dynamiczne efekty pogody (deszcz, śnieg, mgła itd.)** są domyślnie włączone. Pokazuje pogodę zgodnie z pogodą i porą dnia w historii, które śledzi agent **World State**. W czacie Roleplay możesz też wybrać pogodę samodzielnie, bez żadnego agenta: zobacz [Samodzielne ustawianie pogody](../roleplay/backgrounds.md#set-the-weather-yourself).
+- **Ogranicz efekty otoczenia** zatrzymuje ozdobne animacje, cząsteczki, obracające się podglądy i stopniowe odsłanianie tekstu. Aplikacja na komputer włącza to ustawienie, gdy wyłączysz **Akceleracja sprzętowa** w [menu jej ikony w zasobniku](../installation/desktop-app.md#use-the-tray-icon). Możesz je z powrotem wyłączyć.
 - **Pokazuj rzuty kośćmi jako tekst** (domyślnie wyłączone) pokazuje każdy rzut jako krótki wiersz z kośćmi, wynikami i sumą zamiast animowanych kości. Rzuty nadal się odbywają, a model i gra otrzymują wyniki. Dotyczy to wszystkich trybów czatu, także kości w testach umiejętności.
 - **Ograniczone efekty renderowania** spłaszcza kosztowne półprzezroczyste panele i cienie, żeby słabsze urządzenia działały płynnie.
 
@@ -116,6 +118,8 @@ Sekcja zaczyna się nazwą **Tło otwartego czatu**, a jej selektor znajduje si�
 Selektor na końcu sekcji pokazuje tło otwartego czatu (albo **Domyślne tło**) i do trzech ostatnich wyborów w **Ostatnie**. Kliknij obraz, żeby użyć go w tym czacie, albo **Przeglądaj bibliotekę**, żeby wybrać inny. W czacie **Ustawienia czatu → Tło** działa tak samo.
 
 Zobacz [Biblioteka teł](chat-backgrounds.md).
+
+<a id="chat-buttons--windows"></a>
 
 ## Przyciski i okna czatu
 

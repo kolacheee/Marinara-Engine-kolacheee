@@ -11,6 +11,8 @@
 
 生成的背景适用于 Roleplay(角色扮演) 和 Game 聊天，不适用于 Conversation(对话模式)。在 Conversation 中，应用会提示“Scene background generation is available in Roleplay and Game modes.”
 
+<a id="paint-a-background-now"></a>
+
 ## 立即生成背景
 
 1. 点击聊天里的滑块按钮，打开 **聊天设置**，展开 **Gallery**(图库)。
@@ -34,6 +36,8 @@ Marinara 根据场景构建提示词：在游戏里，这包括题材、设定�
 
 Illustrator 按 **Image Run Interval**(图片运行间隔) 检查场景，默认每 5 条消息一次。想在每次回复后检查，使用 [Decision 模型检查](#check-every-reply-with-a-decision-model)。在 Game Mode(游戏模式) 中，**Game Illustrator**(游戏插画师) 开关也涵盖背景。
 
+<a id="reusing-pictures-you-already-have"></a>
+
 ### 复用已有图片
 
 为新地点绘图之前，Illustrator 按以下顺序查找已有图片：
@@ -47,6 +51,8 @@ Illustrator 按 **Image Run Interval**(图片运行间隔) 检查场景，默认
 如果按名称找不到匹配项，而你在 Illustrator 卡片上开启了 **Reuse a library background that looks like the place**(复用图库中看起来符合该地点的背景)，[能读取图片的判定模型](../connections/decision-models.md#features-that-look-at-pictures) 就会查看资料库里最多 4 张与地点名称含有相同单词的图片，并显示符合地点的一张。当 **嵌入** 模型能读取图片时，比如使用内置的 Nemotron-3.5-Embed-1B，会优先查看画面最符合该地点的 2 张图片，即使它们与地点名称没有相同单词（见[内置嵌入模型](../connections/providers-reference.md#built-in-embedding-model)）。只有全部不符合时才绘制新图。这项设置默认关闭，没有这样的模型时会变灰。
 
 要确保某个地点一直使用同一张图片，可以用地点名命名文件（如用 `kitchen.png` 对应“Kitchen”），或添加至少包含两个单词的标签，例如 `smith house kitchen`（见[为背景添加标签](../appearance/chat-backgrounds.md#tag-a-background)）。`kitchen` 或 `night` 这种只有一个单词的标签在这里会被忽略，因为它们通常描述的是图片的样子。
+
+<a id="weather-versions-of-backgrounds"></a>
 
 ## 背景的天气版本
 
@@ -105,6 +111,8 @@ Illustrator 按 **Image Run Interval**(图片运行间隔) 检查场景，默认
 聊天显示时段版本时，会出现与天气图片相同的操作行，例如 **这张夜晚图片**，并提供 **重新生成图片**。
 
 背景库中的版本归在普通原图下：卡片显示版本数量，打开后会列在 **天气和时段版本** 下。
+
+<a id="check-every-reply-with-a-decision-model"></a>
 
 ## 用 Decision 模型检查每次回复
 

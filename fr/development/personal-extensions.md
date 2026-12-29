@@ -2,6 +2,8 @@
 
 Les extensions personnelles sont du code désactivé par défaut, approuvé par empreinte, et exécuté dans deux environnements isolés. Seuls les brouillons de Professor Mari sont disponibles par défaut. Toute autre source constitue une extension externe et exige deux verrous indépendants, ouverts par l'opérateur.
 
+Cette page contient les invariants, les routes et la validation destinés aux mainteneurs. Le parcours utilisateur se trouve dans [Extensions personnelles](../extending/personal-extensions.md), et l'API pour les auteurs, le manifeste et les limites dans [Écrire des extensions personnelles](../extending/writing-personal-extensions.md).
+
 ## Invariants de sécurité
 
 Ces propriétés doivent rester vraies :
@@ -27,7 +29,7 @@ Les verrous sont appliqués dans les routes et dans les services d'exécution. M
 
 ## Stockage et politique
 
-La table de fichiers `installed_extensions` stocke les métadonnées, le code exécutable, `contentHash`, `approvedHash`, la source et jusqu'à dix révisions antérieures du code exécutable. Les réglages privés d'une extension sont stockés dans `app_settings`, sous des clés préfixées par `extension-storage:`. L'option **Danger Zone** utilise la clé `external-extensions-enabled`.
+La table de fichiers `installed_extensions` stocke les métadonnées, le code exécutable, `contentHash`, `approvedHash`, la source et les révisions antérieures du code exécutable jusqu'à la limite configurée (0–10, 10 par défaut, `PERSONAL_EXTENSION_MAX_REVISIONS`). Les réglages privés d'une extension sont stockés dans `app_settings`, sous des clés préfixées par `extension-storage:`. L'option **Danger Zone** utilise la clé `external-extensions-enabled`.
 
 Au démarrage, Marinara exécute `preparePersonalExtensionTrust`. Une ligne héritée d'une ancienne version, sans empreinte, est conservée, mais désactivée et non approuvée. Une ligne dont l'empreinte stockée ne correspond plus à ses champs exécutables est elle aussi désactivée, et son empreinte est recalculée.
 
@@ -39,11 +41,14 @@ La surface de gestion se trouve sous `/api/personal-extensions` :
 
 - `GET /policy` renvoie l'état des deux verrous et la disponibilité du bac à sable serveur.
 - `PATCH /policy/external` modifie l'option **Danger Zone** et refuse la valeur `true` tant que le verrou `.env` est fermé.
+- `GET /revision-history` et `PATCH /revision-history` lisent et modifient la limite de révisions. L'abaisser supprime les révisions les plus anciennes et renvoie `409 confirmation_required` tant que la requête ne confirme pas la suppression.
 - `GET /` liste les brouillons de Professor Mari, et les brouillons externes seulement lorsque les deux verrous sont ouverts.
 - `POST /` importe une extension externe ; la requête est rejetée si les deux verrous ne sont pas ouverts.
 - `PATCH /:id` modifie ou désactive un brouillon.
 - `POST /:id/approve` approuve l'empreinte exacte du moment, applique le verrou externe et refuse d'approuver une extension serveur en l'absence d'un bac à sable pris en charge par le système.
 - `POST /:id/rollback` restaure une révision antérieure désactivée.
+- `GET`, `PATCH` et `DELETE /:id/storage` servent d'intermédiaire pour le stockage privé de l'extension.
+- `POST /:id/context` renvoie les champs de personnage et de persona, limités par les autorisations, pour le chat actif indiqué.
 - `DELETE /:id` supprime l'extension et ses réglages privés.
 
 Les métadonnées d'exécution navigateur approuvées se lisent via `GET /runtime/client`. Le code en bac à sable est servi par `GET /:id/sandbox.html?hash=...`. Le code et le CSS de la page complète sont servis par `GET /:id/page-runtime.js?hash=...` et `GET /:id/page-style.css?hash=...`. Chaque point d'accès exige que l'empreinte exacte reste activée, approuvée et autorisée par la politique ; les points d'accès de page exigent en plus une source externe et la permission `full_page_access`.
@@ -82,7 +87,7 @@ Le client construit l'instantané à partir de `useChatStore` et l'envoie dès q
 
 Le champ `characterId` est un raccourci pour les chats à un seul personnage et reste à `null` dans les chats de groupe ; `characterIds` contient tous les participants actifs. Le champ `personaId` n'est disponible qu'avec `read_active_persona`. Sans chat actif, `chatId`, `characterId`, `personaId` et `persona` valent `null`, tandis que `characterIds` et `characters` restent vides. Une extension peut sans risque utiliser ces identifiants comme clés dans son propre stockage privé.
 
-La permission `read_active_characters` autorise `characters` à ne contenir que les champs suivants des fiches actives : `id`, `name`, `description`, `personality`, `scenario`, `firstMessage`, `exampleDialogue`, `creator`, `characterVersion`, `tags`, `backstory`, `appearance`, `aboutMe` et `conversationDisplayName`. La permission `read_active_persona` autorise `persona` à ne contenir que `id`, `name`, `description`, `personality`, `scenario`, `backstory`, `appearance`, `tags`, `aboutMe` et `conversationDisplayName`. Le serveur déduit les deux ensembles du chat actif, applique des bornes par champ et des bornes globales, et n'accepte jamais un identifiant d'enregistrement fourni par le client comme preuve de portée.
+`read_active_characters` et `read_active_persona` ajoutent les champs autorisés énumérés dans la section [Utiliser le contexte du chat actif](../extending/writing-personal-extensions.md#use-active-chat-context) du guide des auteurs ; garde cette liste et la liste d'autorisation de `personal-extension-context.ts` synchronisées. Le serveur déduit les deux ensembles du chat actif, applique des bornes par champ et des bornes globales, et n'accepte jamais un identifiant d'enregistrement fourni par le client comme preuve de portée.
 
 Les capacités sont déclarées dans la charge utile de l'extension, conservées à chaque révision, affichées dans le panneau **Settings** (Paramètres) et dans la boîte de dialogue d'approbation, puis incluses dans l'empreinte du code exécutable. L'hôte envoie d'abord l'instantané réduit aux identifiants, puis l'enrichit via l'intermédiaire approuvé, propre à l'extension. De son côté, le Worker écarte les enregistrements non déclarés, rejette les fiches de personnage dont l'identifiant n'apparaît pas dans `characterIds`, applique de nouveau les bornes et fige le résultat.
 
@@ -95,16 +100,7 @@ La fonction `marinara.ui.showWindow({ title, elements, onEvent, onClose })` renv
 - `panel` : une entrée qui ouvre le panneau latéral **Extensions** de confiance de Marinara.
 - `command` : une entrée du Command Center (centre de commandes) qui active un `button`, un `menu-item` ou un `panel` existant de la même révision de l'extension.
 
-Les commandes contiennent `targetContributionId` et n'ont pas de callback `onActivate` ni `onEvent`. L'hôte résout la cible par identifiant d'extension, empreinte de contenu et identifiant de contribution. Une cible absente ou issue d'une autre révision échoue par sécurité. Par exemple :
-
-```js
-marinara.ui.registerContribution({
-  id: "open-weather",
-  kind: "command",
-  label: "Open weather controls",
-  targetContributionId: "weather-panel",
-});
-```
+Les commandes contiennent `targetContributionId` et n'ont pas de callback `onActivate` ni `onEvent`. L'hôte résout la cible par identifiant d'extension, empreinte de contenu et identifiant de contribution. Une cible absente ou issue d'une autre révision échoue par sécurité. Les exemples destinés aux auteurs se trouvent dans [Écrire des extensions personnelles](../extending/writing-personal-extensions.md#add-a-marinara-rendered-panel).
 
 Les boutons de panneau latéral acceptent `position: "header"`, `"before-content"` ou `"after-content"`. Les boutons de la barre supérieure omettent `position`. Les icônes sont des noms kebab-case bornés du catalogue Lucide de Marinara ; les noms non reconnus utilisent l'icône de puzzle.
 

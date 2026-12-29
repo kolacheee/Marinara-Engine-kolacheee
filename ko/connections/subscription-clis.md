@@ -1,6 +1,6 @@
 # Claude, ChatGPT, Grok 구독 연결
 
-세 가지 서비스에서는 API 키 대신 이미 요금을 내고 있는 요금제로 채팅할 수 있습니다. **Claude (Subscription)**, **OpenAI (ChatGPT)**, **Grok CLI (Subscription)**입니다. 작은 명령줄 도구(CLI)를 설치하고 한 번 로그인하면 Marinara Engine이 그 로그인을 재사용합니다. Marinara에 붙여넣을 것은 아무것도 없습니다.
+세 가지 서비스에서는 API 키 대신 이미 요금을 내고 있는 요금제로 채팅할 수 있습니다. **Claude (Subscription)**, **OpenAI (ChatGPT)**, **Grok CLI (Subscription)** 입니다. 작은 명령줄 도구(CLI)를 설치하고 한 번 로그인하면 Marinara Engine이 그 로그인을 재사용합니다. Marinara에 붙여넣을 것은 아무것도 없습니다.
 
 필요한 요금제는 다음과 같습니다.
 
@@ -40,9 +40,24 @@ curl -fsSL https://x.ai/cli/install.sh | bash
 
 ## Claude (Subscription)
 
-여기부터 나오는 섹션은 선택 설정입니다. 채팅하는 데는 필요하지 않습니다.
+이 서비스는 Claude Code를 통해 내 Claude 요금제를 사용합니다. `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI`가 `false`가 아니고 이 컴퓨터의 Claude Code가 Marinara에 필요한 버전과 같거나 더 새로우면 Marinara는 그것을 실행합니다. 그렇지 않으면 Marinara 자체의 Claude Code 사본을 실행합니다.
 
-이 서비스는 Claude Code를 통해 내 Claude 요금제를 사용합니다. 모델 편집기(**Edit model**(모델 편집))에는 추가 컨트롤 세 가지가 있습니다. 프롬프트 캐싱, **Fast mode**(빠른 모드), **Diagnose model routing**(모델 라우팅 진단)입니다.
+Marinara는 Claude Code의 사용 통계, 오류 보고, 업데이트 확인을 끈 상태로 Claude Code를 실행합니다. 다시 켜려면 Marinara를 실행하는 컴퓨터의 [`.env` 파일](../CONFIGURATION.md#edit-the-env-file)에 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=` 줄을 추가하고 `=` 뒤에는 아무것도 쓰지 마세요.
+
+모델 편집기(**Edit model**(모델 편집))에는 이 서비스용 추가 컨트롤 세 가지가 있습니다. 프롬프트 캐싱, **Fast mode**(빠른 모드), **Diagnose model routing**(모델 라우팅 진단)입니다. 아래에서 설명합니다. 채팅하는 데는 필요하지 않습니다.
+
+<a id="when-marinara-downloads-claude-code"></a>
+
+### Marinara의 Claude Code 다운로드
+
+컴퓨터에 소스로 설치한 Marinara와 Docker 버전에는 Marinara 자체의 Claude Code 사본이 들어 있습니다. 데스크톱 앱에는 없으며, 그만큼 약 400 MB 더 작습니다. 데스크톱 앱은 이 컴퓨터에서 충분히 새로운 Claude Code를 찾지 못하면, 계정을 처음 테스트하거나 그 계정으로 처음 메시지를 보낼 때 사본을 다운로드합니다. Android에는 다운로드할 사본이 없으므로 Marinara는 Termux에 설치한 Claude Code를 씁니다.
+
+- 다운로드 크기는 약 190 MB이며, 데이터 폴더에서 약 400 MB의 디스크 공간을 씁니다.
+- npm 레지스트리에서 받으며, [아웃바운드 프록시](../CONFIGURATION.md#outbound-http-proxy)를 설정했다면 그 프록시를 거칩니다. Marinara는 파일을 사용하기 전에 검증합니다.
+- 그전까지는 계정을 추가하는 창과 모델 편집기의 **Provider tests**(연결 테스트)에 Marinara가 Claude Code를 다운로드한다는 안내와 크기가 표시됩니다. 다운로드 중에는 진행률이 표시됩니다. 보낸 메시지는 다운로드가 끝날 때까지 기다립니다.
+- 그래도 `claude login`으로 한 번은 로그인해야 합니다. 계정 추가의 2단계와 같습니다.
+
+다운로드에 실패하면 모델 편집기에 무엇이 잘못됐는지 표시됩니다. **Try again**(다시 시도)을 클릭하거나, `npm i -g @anthropic-ai/claude-code`로 Claude Code를 직접 설치한 다음 계정을 다시 테스트하세요. `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI`가 `false`가 아니면 Marinara는 그 설치본을 씁니다. 다운로드를 끄려면 `CLAUDE_SUBSCRIPTION_DOWNLOAD_CLI=false`로 설정하세요([연동과 기타](../CONFIGURATION.md#integrations-and-extras) 참고).
 
 ### 확장 토큰 캐싱
 
@@ -79,13 +94,13 @@ Codex가 답하기 전에 생각하는 정도를 정하려면 **Edit model**을 
 
 모델 편집기의 **Use the Grok CLI default**(Grok CLI 기본값 사용)는 모델을 비워 두어 CLI가 직접 고르게 합니다. 편집기는 `grok-composer-2.5-fast`를 롤플레이에 보통 가장 무난한 모델로 안내합니다. Marinara가 CLI를 헤드리스로 실행하면서 Grok 자체의 도구, 기억 기능, 웹 검색, 계획, 하위 에이전트를 꺼 두기 때문입니다.
 
-Marinara는 CLI가 코딩 작업을 위해 홈 폴더에서 불러올 내용도 제외합니다. Claude Code와 Cursor 규칙, `CLAUDE.md` 파일, 스킬, 훅과 MCP 서버가 해당됩니다. xAI에 보내는 채팅 요청에는 이 내용이 들어가지 않으며, 각 요청이 더 작아집니다. Grok 답변의 토큰 수는 CLI 자체에서 제공하며, xAI가 캐시에서 읽은 토큰도 포함합니다.
+Marinara는 CLI가 홈 폴더의 코딩용 파일과 설정을 불러오지 못하게 합니다. Claude Code와 Cursor 규칙, `CLAUDE.md` 파일, 스킬, 훅과 MCP 서버가 해당됩니다. xAI에 보내는 채팅 요청에는 이 내용이 들어가지 않으며, 각 요청이 더 작아집니다. Grok 답변의 토큰 수는 CLI 자체에서 제공하며, xAI가 캐시에서 읽은 토큰도 포함합니다.
 
 ## 요금제 사용량
 
 Claude (Subscription)과 OpenAI (ChatGPT) 연결은 요금제 한도를 얼마나 썼는지 보여 줄 수 있습니다.
 
-1. 연결 행의 **⋯**을 클릭하고 **Edit connection**(연결 편집)를 고른 다음 **Usage and balance**(사용량 및 잔액)를 여세요.
+1. 연결 행의 **⋯** 을 클릭하고 **Edit connection**(계정 편집)를 고른 다음 **Usage and balance**(사용량 및 잔액)를 여세요.
 2. 외부 조회가 꺼져 있으면 **Turn on**(켜기)을 클릭하세요.
 3. **Show the usage meter on the card**(카드에 사용량 미터 표시)를 켠 다음 저장하세요.
 

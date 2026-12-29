@@ -1,0 +1,135 @@
+# Komendy trybu Roleplay
+
+Komendy to działania, które postać może samodzielnie podjąć w czacie w trybie Roleplay. Postać zapisuje komendę w odpowiedzi jako krótki tekst w nawiasach kwadratowych, na przykład `[illustrate: ...]`. Marinara odczytuje zawartość nawiasów, wykonuje działanie i ukrywa komendę w wiadomości. Używaj ich, gdy chcesz, żeby postacie pokazywały obrazy, odtwarzały dźwięki, zachowywały sekrety lub rozpoczynały walkę bez twojej prośby. Wszystkie są opcjonalne i początkowo wyłączone.
+
+<a id="turn-on-a-command"></a>
+
+## Włączanie komendy
+
+1. Otwórz **Ustawienia czatu → Agents** i rozwiń **Commands** (komendy).
+2. Włącz przełącznik **Commands** na górze. Każda komenda w środku jest na początku wyłączona.
+3. Włącz wybrane komendy. Wyszarzona komenda pokazuje, czego jeszcze potrzebuje.
+
+- **Illustrations** (ilustracje), **Video clips** (klipy wideo): dodaj do tego czatu agenta Illustrator.
+- **Combat** (walka): dodaj do tego czatu agenta Combat.
+- **Soundtrack** (ścieżka dźwiękowa): dodaj agenta Music DJ i włącz agentów.
+- **Whisper** (szept): użyj czatu z jedną postacią albo czatu grupowego z generowaniem **Individual** (osobno).
+- **Sygnały dźwiękowe**: odtwarzanie dźwięków z Zasobów gry nie wymaga niczego więcej. Aby generować nowe dźwięki, wybierz połączenie muzyki i efektów dźwiękowych z włączonymi efektami dźwiękowymi.
+- **Gallery Pictures**: obrazy z opisem w galerii każdej postaci. Dostępnych jest do 20 najnowszych, z pominięciem emoji i naklejek. Zobacz [Opisywanie obrazów](../characters/galleries.md#describe-pictures).
+- **Documents** (dokumenty), **HTML Artifacts** (artefakty HTML), **Personal Notes** (osobiste notatki), **Reminders** (przypomnienia), **Rolls** (rzuty), **Direct Messages** (wiadomości prywatne), **Interruptions** (przerywanie): nic więcej.
+
+**Rzuty**, **Walka**, **Dokumenty** i **Szept** pozwalają też wybrać, kto może ich używać: **Wszystkie** postacie lub tylko **Narrator**. Narratorem jest postać wybrana w polu **Postać narratora**. Może używać komend przeznaczonych tylko dla narratora i czytać notatki, przypomnienia i szepty wszystkich.
+
+Jeśli to nie zadziałało: wyszarzonej komendzie brakuje agenta albo właściwego typu czatu. Przeczytaj wiersz pod jej przełącznikiem.
+
+<a id="illustrations"></a>
+
+## Ilustracje
+
+Zanim zaczniesz: dodaj do czatu agenta Illustrator i włącz **Illustrations**.
+
+Postać może poprosić o obraz komendą `[illustrate: subject="..." characters="..."]`. Obraz korzysta z ustawień agenta Illustrator w czacie i pojawia się pod wiadomością.
+
+Włącz **Render in-line** (wyświetlanie w treści), aby każdy obraz pojawiał się wewnątrz wiadomości, w miejscu, w którym postać napisała komendę. Zaznacz obraz, aby zobaczyć jego prompt, albo usuń go przyciskiem **X**. Ustawienie dotyczy tylko nowych obrazów. Obrazy, które agent Illustrator tworzy sam, oraz układ Visual Novel się nie zmieniają.
+
+Ilustrację możesz też utworzyć samodzielnie komendą `/illustrate`. W trybie Roleplay wymaga ona agenta Illustrator.
+
+<a id="sound-cues"></a>
+
+## Sygnały dźwiękowe
+
+Włącz **Sygnały dźwiękowe**, żeby postać mogła odtwarzać krótkie dźwięki przez `[sound: description="..."]`. Marinara najpierw szuka pasującego efektu dźwiękowego w [Zasobach gry](../game/game-assets.md): wśród dźwięków początkowych, przesłanych i wcześniej wygenerowanych. Wyszukuje je tak jak tryb Game Mode, według słów w nazwach folderów i plików, a także według znaczenia, gdy włączone jest [Dopasuj zasoby według znaczenia](../game/game-assets.md#match-assets-by-meaning).
+
+**Źródło dźwięku** określa, co się dzieje, gdy żaden dźwięk nie pasuje:
+
+| Opcja | Gdy żaden efekt dźwiękowy nie pasuje |
+| --- | --- |
+| **Biblioteka, potem generowanie** (domyślnie) | Marinara generuje nowy dźwięk przez **Połączenie efektów dźwiękowych** i zapisuje go w Zasobach gry, gdzie mogą go znaleźć kolejne sygnały. |
+| **Tylko biblioteka** | Nie odtwarza się żaden dźwięk. Marinara niczego nie generuje, więc nie potrzebujesz połączenia. |
+
+Jeśli to nie zadziałało: przy opcji **Tylko biblioteka** prześlij dźwięk z nazwą pliku, która go opisuje, albo włącz **Dopasuj zasoby według znaczenia**.
+
+<a id="artifacts-on-demand"></a>
+
+## Artefakty na żądanie
+
+Włącz **HTML Artifacts**, aby narrator mógł utworzyć jeden przedmiot ze świata opowieści, na przykład stronę księgi zaklęć, szyld, szkic na kartce listu albo odczyt z terminala. Komenda to `[html: prompt="..."]`. Nie wymaga agenta. O artefakt możesz też poprosić samodzielnie komendą `/html <what you want>`.
+
+Artefakt pojawia się w miejscu, w którym narrator umieścił komendę, gdy odpowiedź jest już ukończona. W układzie Visual Novel widać tylko znacznik. Jedna odpowiedź może utworzyć najwyżej 3 artefakty, a każdy z nich to osobne żądanie do modelu. Żądanie korzysta z połączenia agenta **Immersive HTML**, jeśli ten agent je ma, w przeciwnym razie z twojego domyślnego połączenia agentów, a w ostatniej kolejności z połączenia czatu. Ustawienie **Równoległe żądania** tego połączenia (w edytorze połączenia) określa, ile żądań działa naraz. Do zwykłej ostylowanej strony wystarczą wbudowane rodzaje **Documents**, które są darmowe i działają natychmiast.
+
+Narrator nie widzi kodu HTML artefaktu. W kolejnych turach widzi krótką wersję tekstową: czytelny tekst artefaktu i jeden wiersz opisujący jego wygląd. Otwórz znacznik "used html command" pod wiadomością, żeby przeczytać lub zmienić ten tekst albo usunąć artefakt, co usuwa go też z pamięci narratora. Jeśli utworzenie artefaktu się nie powiedzie, znacznik podaje przyczynę.
+
+<a id="let-characters-start-a-fight"></a>
+
+## Pozwól postaciom rozpoczynać walkę
+
+Zanim zaczniesz: zainstaluj **Combat** z **Biblioteka → Agenci**, dodaj agenta **Combat** do tego czatu i włącz polecenie **Walka**.
+
+Postać może wtedy rozpocząć walkę przez `[combat]`, gdy scena przerodzi się w starcie. Agent Combat zaczyna śledzić starcie na podstawie bieżącej sceny. Przy włączonej komendzie agent Combat nie uruchamia się po każdej odpowiedzi. Uruchamia się tylko po komendzie `[combat]` lub w trakcie trwającego już starcia.
+
+Wybierz **Kto może rozpocząć walkę**: **Wszystkie** postacie lub tylko **Narrator**. Nadal możesz samodzielnie rozpocząć walkę przez **Starcie**. Zobacz [Starcia bojowe (Roleplay)](combat-encounters.md).
+
+<a id="whispers-and-secrets"></a>
+
+## Szepty i sekrety
+
+Włącz **Szept**, żeby używać prywatnych wtrąceń, sekretów i wizji wewnątrz odpowiedzi. Służy do tego komenda `[whisper: character="name" text="the secret"]`. Wskaż dokładnie jedną postać z czatu lub swoją personę. Tylko ta postać, narrator i nadawca otrzymują tekst w swoich promptach. Nadawcą jest postać, która szepcze, lub twoja persona, gdy używasz funkcji Impersonate. Marinara ignoruje szept z nieznanym lub niejednoznacznym imieniem, żeby sekret nie wyciekł.
+
+- **Reveal a secret** (ujawnij sekret) pokazuje szept na twoim ekranie. Zmienia tylko to, co widzisz, a nie to, co wiedzą postacie. Szepty do twojej persony widać od razu.
+- **Edit whisper** (edytuj szept) pozwala zmienić tekst, a potem wybrać **Save** (zapisz). Aby usunąć szept, wyczyść jego tekst i wybierz **Save**. **Cancel** (anuluj) pozostawia go bez zmian.
+- Szept możesz wpisać we własnej wiadomości, aby wyszeptać coś jednej postaci. Taki sam zapis w nawiasach działa przy edycji wiadomości postaci lub narratora. Tekst może zajmować kilka wierszy, na przykład `text="I love you."`.
+- Wiadomość zawierająca tylko szept jest ukryta przed postaciami, które nie są jej odbiorcami.
+- Jeśli za pomocą **Hide from AI** (ukrycie przed AI) ukryjesz wiadomość przed niektórymi postaciami, odbiorca szeptu nadal dostaje szept, ale nic z reszty wiadomości.
+
+Szepty mogą czytać też agenci:
+
+- Czytają je Echo Chamber, trackery, Lorebook Keeper i Long-Term Memory. W czatach grupowych czyta je też kolejność odpowiedzi **Smart**, więc szept może sprawić, że ta postać odpowie jako następna.
+- Każdy szept jest oznaczony jako prywatny i wskazuje odbiorcę. Agent może wykorzystać szept w swoim tekście, na przykład we wpisie lorebooka lub notatce trackera, a inne postacie mogą potem zobaczyć ten tekst.
+- W hostowanym pokoju gry wieloosobowej agenci i kolejność odpowiedzi **Smart** nie dostają szeptów.
+- Relationship Tracker i Memory Nag samodzielnie czytają czat i nie widzą szeptów.
+
+## Notatki w grupie z generowaniem połączonym
+
+Przy generowaniu **Scalone (narrator)** jedna odpowiedź przemawia za wszystkie postacie, więc narrator przechowuje wszystkie notatki i przypomnienia:
+
+- Notatka bez wskazanej postaci należy do narratora i dotyczy wątków fabuły, które chce pamiętać. Jeśli wybierzesz **Postać narratora**, notatka należy do tej postaci.
+- Narrator może też przechowywać notatkę dla jednej postaci, na przykład jej sekrety lub plany. W prompcie notatka jest oznaczona jako znana tylko tej postaci.
+- Jeśli przełączysz grupę na generowanie **Indywidualnie**, każda notatka znów będzie należeć do swojego właściciela. Postać znów otrzymuje tylko własne notatki, a postać narratora nadal czyta wszystkie.
+
+<a id="your-private-notes"></a>
+
+## Twoje prywatne notatki
+
+Włącz **Personal Notes**, a potem wpisz `[notes: content="your private note"]` we własnej wiadomości. Te notatki dostaje tylko narrator, a nie inne postacie ani wspólni agenci. Notatkę edytujesz albo usuwasz w szczegółach komend wiadomości. Jeśli postać zostanie wyłączona albo usunięta z grupy, narrator przestaje dostawać jej notatki. Ponowne włączenie postaci je przywraca.
+
+Notatkę możesz też zapisać przy pojedynczej wiadomości:
+
+1. Kliknij **⋯** (**Więcej działań**) przy wiadomości i wybierz **Zakładka, przypięcie lub notatka**. Na telefonie lub tablecie zamiast tego przytrzymaj wiadomość.
+2. Napisz **Private note** (prywatna notatka). Domyślnie pozostaje prywatna i nie trafia do modelu.
+3. Aby udostępnić ją modelowi, włącz **Narrator widzi notatkę**. W grupie wybierz postać z listy poniżej. Notatkę dostaje tylko ta postać, obok tej wiadomości. Udostępnianie wymaga czatu z jedną postacią albo grupowego generowania **Individual**.
+
+**Remove note** (usuń notatkę) również kończy jej udostępnianie.
+
+<a id="video-clips"></a>
+
+## Klipy wideo
+
+Zanim zaczniesz: dodaj do czatu agenta Illustrator i wybierz połączenie wideo w jego sekcji **Wideo scen**.
+
+Włącz **Klipy wideo**, żeby postacie mogły prosić o krótki klip ważnej chwili przez `[video: subject="the moment" motion="what moves and how the camera moves" characters="names"]`. Model dostaje instrukcję, żeby preferować tę komendę zamiast `[illustrate]`, gdy w danej chwili ważny jest ruch. Klip zaczyna się od obrazu ustawionego w polu **Pierwsza klatka** agenta Illustrator (nowego obrazu agenta Illustrator, awatara lub sprite'a postaci albo bez obrazu). Gdy jest gotowy, odtwarza się w odpowiedzi. Postacie mogą prosić o klip tylko wtedy, gdy pozwala na to **Interwał generowania filmów**, a każdy klip wlicza się do limitu **Filmy na odpowiedź** (**Ustawienia → Multimedia → Generowanie wideo**).
+
+<a id="character-interruptions"></a>
+
+## Przerwania przez postacie
+
+Włącz **Przerwania**, żeby postać mogła przerwać najnowszą wiadomość, gdy pasuje to do sytuacji. Służy do tego komenda `[interrupt: part="a verbatim phrase of at least three words"]`. Marinara znajduje tę frazę w wiadomości bezpośrednio poprzedzającej odpowiedź, ucina wiadomość po tej frazie i dodaje myślnik. Przerwana wypowiedź dialogowa zachowuje zamykający cudzysłów. Jeśli frazy nie ma lub występuje dwa razy, wiadomość pozostaje bez zmian.
+
+Aby odzyskać oryginał, otwórz informacje o komendach odpowiedzi i wybierz **Restore original message** (przywróć oryginalną wiadomość). Ponowne generowanie najpierw przywraca pełny oryginał, więc nowa odpowiedź może zdecydować od nowa. Wybranie istniejącego swipe'a stosuje jego przerwanie, chyba że przywrócono oryginał. Twoje późniejsze ręczne zmiany są zachowywane.
+
+## Powiązane przewodniki
+
+- [Tryb Roleplay: pierwsze kroki](getting-started.md)
+- [Starcia bojowe (Roleplay)](combat-encounters.md)
+- [Agent Illustrator](../media/illustrator-agent.md)
+- [Lista komend slash](../chats/slash-commands.md)
+- [Wybór komend dostępnych dla postaci](../conversation/getting-started.md#choose-which-commands-a-character-can-use) (tryb Conversation Mode)

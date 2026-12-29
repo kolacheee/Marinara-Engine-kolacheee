@@ -85,6 +85,8 @@ Persona Editor 会在自己的标签页里打开为一个页面。顶部路径�
 - **Tags**。
 - **Creator notes**(创建者注释)，永远不会发给 AI。
 
+<a id="card"></a>
+
 ### 卡片
 
 **卡片** 放的是向 AI 描述你的那些字段。**描述** 始终显示；其他字段最初以它下方的 **+** 按钮显示。每个字段都会显示估算的 Token 数。
@@ -108,6 +110,8 @@ Persona Editor 会在自己的标签页里打开为一个页面。顶部路径�
 - **外观** 下的 **衣橱** 保存服装和变身形态，可以在聊天的 **聊天设置 → 衣橱** 里选择。见[用衣橱为角色换装](creating-and-editing-characters.md#dress-a-character-with-the-wardrobe)。
 - 每个字段下方的 **Add alternate field**(添加替代字段) 可以让选定的聊天使用另一个版本。**Active in**(在……中启用) 列表只显示使用这个用户角色的聊天；聊天改选其他用户角色后，分配会暂停。每个替代版本都可以命名，也可以在 **Chat settings → Card field alternates**(聊天设置 → 卡片字段替代版本) 里切换。见[在选定聊天中使用替代字段](creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats)。
 - **Version history**(版本历史) 在 **详情** 下。第一次编辑之前，它显示的是 `Previous persona states will appear here after the next edit.`。**Reset**(重置) 会删除所有快照，并把版本设为 1.0。见[版本历史](creating-and-editing-characters.md#version-history)。
+
+<a id="roleplay-stats-and-game-mode"></a>
 
 ### 角色扮演属性与 Game Mode
 
@@ -137,17 +141,18 @@ Persona Editor 会在自己的标签页里打开为一个页面。顶部路径�
 
 要删除，点击某一行上或编辑器 **⋯** 菜单里的 **删除**，然后确认。用户角色会移到 **Recently deleted**(最近删除)，确认提示中提供 **撤销**。可以在 30 天内从[最近删除](../chats/managing-chats.md#recently-deleted)恢复。要打开该页面，点击聊天列表顶部的 **Recently deleted**（带恢复箭头的垃圾桶图标），或进入 **设置 → 数据 → 最近删除**，再在 **显示** 菜单里选择 **用户角色**。要一次删除多个，点击 **Select**，勾选要删的用户角色，然后用选择栏里的 **Delete**。如果有删除失败的，这些用户角色会保持勾选，方便你重试。
 
+<a id="move-a-card-between-characters-and-personas"></a>
+
 ## 在角色和用户角色库之间移动卡片
 
-Persona Editor 的 **…** 菜单里的 **移至角色**，以及 Character Editor 的 **移至人设**，会把同一张卡片放进另一个库。不会创建副本：卡片会保留聊天、图库、版本、世界书和语音，编辑器也会继续打开这张卡片。
+Persona Editor 的 **…** 菜单里的 **Move to Characters**，以及 Character Editor 的菜单里的 **Move to Personas**(移至人设)，会把同一张卡移到另一个库。不复制任何内容：卡片保留聊天、图库、版本、世界书和声音，编辑器也会继续开着这张卡。
 
 - 会先保存未保存的改动。如果保存失败，卡片留在原处。
-- 文件夹只属于一个库，因此卡片会离开原来的文件夹。
-- 提示消息会短暂提供 **撤销**，可以把卡片移回原库和原来的文件夹。
+- 文件夹属于各自的库，所以卡片会离开原来的文件夹。
+- 提示消息会提供 **Undo**(撤销)，持续几秒。它会把卡片移回去，放回原来的文件夹。
 - Professor Mari 始终保留为角色。
-- 在你扮演这张卡片的聊天里，仍会继续扮演它，只是现在它来自新的库。它在该聊天里的世界书、服装
-  和消息历史都会保留。
-- 移动后，Game 仍会保留原来的玩家角色。新建 Game 时，玩家角色仍必须来自用户角色库。
+- 如果在某个聊天里扮演这张卡，移动后仍会继续扮演它。它在该聊天里的世界书、服装和消息历史都仍然保留。
+- 已有游戏在移动后保留原来的玩家。新游戏只能从用户角色库选择玩家。
 
 如果想保留原卡片，并在另一个库里创建独立的副本，则使用 **将人设添加为角色** 或 **将角色导入为人设**。
 

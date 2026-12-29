@@ -30,13 +30,15 @@
 
 작동하지 않는 경우: 이미 만든 페르소나만 고를 수 있습니다. 먼저 페르소나를 만들거나, 선택 창의 **Create your persona**(내 페르소나 만들기)를 사용하세요([플레이어 설정](interactive-onboarding.md) 참고).
 
-Game Mode에서는 이 섹션이 게임 속 파티로 표현되지만, 라벨은 그대로 **Persona**입니다.
+Game Mode에서는 이 섹션이 게임 속 파티를 설명하지만, 라벨은 그대로 **Persona**입니다.
 
 <a id="color-your-name-in-messages"></a>
 
 ### 메시지 속 페르소나 이름에 색상 적용
 
-Roleplay 채팅의 **Persona** 섹션에는 **Color persona name in text**(본문의 페르소나 이름에 색상 적용)가 있습니다. 메시지 속 페르소나 이름, Conversation 표시 이름, **Other names**(다른 이름)를 페르소나의 이름 색상으로 표시합니다. 이 설정을 바꾸기 전까지는 **Characters** 섹션의 **Color character names in text**(본문의 캐릭터 이름에 색상 적용) 설정을 따릅니다. 채팅에 이름이 같은 캐릭터가 있으면 그 캐릭터에는 자체 색상이 적용됩니다. 색상이 표시되려면 페르소나의 **Colors**(색상) 탭에서 이름 색상을 설정하세요.
+Roleplay 채팅의 **Persona** 섹션에는 **Color persona name in text**(본문의 페르소나 이름에 색상 적용)가 있습니다. 메시지 속 페르소나 이름, Conversation 표시 이름, **Other names**(다른 이름)를 페르소나의 이름 색상으로 표시합니다. 이 설정을 바꾸기 전까지는 **Characters** 섹션의 **Color character names in text**(본문의 캐릭터 이름에 색상 적용) 설정을 따릅니다. 채팅에 이름이 같은 캐릭터가 있으면 그 캐릭터에는 자체 색상이 적용됩니다. 색상이 표시되려면 Persona Editor의 **Colors**(색상) 섹션에서 페르소나의 이름 색상을 설정하세요.
+
+<a id="send-only-your-public-summary"></a>
 
 ### 공개 요약만 전송하기
 
@@ -51,7 +53,7 @@ Roleplay 채팅의 **Persona** 섹션에는 **Send Public summary**(공개 요�
 
 ## 채팅을 만들 때
 
-새 채팅의 설정 페이지에는 **Your persona**(내 페르소나) 입력란이 있습니다. 여기서도 같은 검색형 선택 창과 **None** 항목을 씁니다. **New Game**(새 게임) 페이지에서는 **Party**(파티) 아래에 있으며, 채팅은 그 선택을 유지합니다.
+새 채팅의 설정 페이지에는 **Your persona**(내 페르소나) 입력란이 있습니다. 여기서도 같은 검색형 선택 창과 **None** 항목을 씁니다. **New game**(새 게임) 페이지에서는 **Party**(파티) 아래에 있으며, 채팅은 그 선택을 유지합니다.
 
 Roleplay나 Conversation 채팅에서는 선택 창에 **Create your persona**도 나타날 수 있습니다. 이 항목은 캐릭터 카드의 질문을 묻고 페르소나를 만들어 줍니다. [플레이어 설정](interactive-onboarding.md)을 참고하세요.
 

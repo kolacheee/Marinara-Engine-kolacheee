@@ -90,21 +90,25 @@ N'importe quelle image d'une Character Gallery ou d'une Persona Gallery peut dev
 
 Le bouton de tag affiche maintenant le nom. Les mêmes limites de taille s'appliquent, et une image trop grande affiche une erreur rouge. Pour le changer plus tard, clique à nouveau sur le bouton de tag : tu y trouves une option **Rename**, une option de bascule comme **Switch to sticker**, ou une option de retrait comme **Remove emoji**. L'image reste aussi une image de galerie normale.
 
+Un emoji ou un sticker de galerie est distinct des collections globales du champ de saisie des messages. Si son nom est identique à un nom global, la version de la galerie prend le dessus dans ce chat. L'unicité des noms n'est pas vérifiée : choisis donc un nom distinct pour chaque image. Passer un sticker en emoji vérifie la limite de taille des emojis : un sticker de plus de 256 par 256 reste donc un sticker.
+
 ## Préférences de sélection
 
 Marinara dit au personnage qui répond quels emojis et stickers personnalisés il peut utiliser. Pour changer la façon dont il les choisit, clique sur l'engrenage **Selection preferences** en haut de l'onglet **Custom emojis** ou **Stickers**. Les deux ouvrent le même réglage, enregistré par chat.
 
-- **Semantic** (par défaut) : propose ceux qui correspondent le mieux à la conversation récente. Il utilise un petit modèle sur ton propre ordinateur. Si ce n'est pas disponible, il en choisit au hasard. Quand un seul personnage répond, ses propres emojis et stickers sont classés avec ceux qui sont partagés, et les siens l'emportent si les scores sont proches. Quand ton modèle **Embeddings** lit les images, comme le modèle intégré Nemotron-3.5-Embed-1B, il examine aussi chaque image avec son nom et sa description : un emoji appelé `img_12` est donc proposé quand il montre le sujet de la conversation. Il lit chaque image une fois, en arrière-plan, à raison d'environ 10 à 15 secondes par image sur un processeur. Tant qu'une image n'a pas été lue, elle est classée d'après son nom et sa description.
+- **Semantic** (par défaut) : propose ceux qui correspondent le mieux à la conversation récente. Il utilise un petit modèle sur ton propre ordinateur. Si ce n'est pas disponible, il en choisit au hasard. Quand un seul personnage répond, ses propres emojis et stickers sont classés avec ceux qui sont partagés, et les siens l'emportent si les résultats sont proches. Quand ton modèle **Embeddings** lit les images, comme le modèle intégré Nemotron-3.5-Embed-1B, il examine aussi chaque image avec son nom et sa description : un emoji appelé `img_12` est donc proposé quand il montre le sujet de la conversation. Il lit chaque image une fois, en arrière-plan, à raison d'environ 10 à 15 secondes par image sur un processeur. Tant qu'une image n'a pas été lue, elle est classée d'après son nom et sa description.
 - **Random** : propose un ensemble aléatoire à chaque réponse.
-- **Tool-call** : un modèle choisit ceux qui conviennent à chaque réponse. Choisis un modèle dans **Select a model...**. Si aucun n'est défini ou s'il échoue, il utilise Semantic. Il est ignoré quand plusieurs personnages répondent dans un même tour de groupe.
+- **Tool-call** : un modèle choisit ceux qui conviennent à chaque réponse. Choisis un modèle dans **Choisir une connexion…**. Si aucun modèle n'est défini ou si l'appel au modèle échoue, Marinara utilise **Semantic**. **Tool-call** est aussi ignoré quand plusieurs personnages répondent dans un même tour de groupe.
 
 **Max offered (each)** est le nombre de noms d'emojis et de noms de stickers proposés par tour. La valeur par défaut est 20, de 1 à 100.
 
 Si un personnage écrit le nom d'un sticker comme un emoji, par exemple `:hug:` au lieu de `sticker:hug:`, la réponse affiche le sticker. Cela n'arrive que si aucun emoji personnalisé ne porte ce nom.
 
+<a id="describe-emojis-and-stickers"></a>
+
 ### Décrire les emojis et les stickers
 
-Une description indique ce que montre un emoji ou un sticker et l'émotion qu'il exprime, par exemple "chat qui dépasse derrière un oreiller ; timide, gêné". Elle aide quand un nom ne dit pas ce que signifie l'image.
+Une description indique ce qu'un emoji ou un sticker montre et le sentiment qu'il exprime, par exemple "chat qui dépasse la tête au-dessus d'un oreiller ; timide, gêné". Elle est utile quand le nom ne dit pas ce que l'image signifie.
 
 - Pour en écrire une, clique sur **Modifier** dans l'onglet **Emojis personnalisés** ou **Stickers**, puis sur le petit bouton de description dans le coin d'une tuile. Pour une image taguée depuis une galerie, clique sur son bouton de tag et choisis **Ajouter une description**.
 - Pour les faire écrire par l'IA, clique sur **Modifier**, puis sur **Décrire avec l'IA**. Le modèle de **Lecture d'images** regarde chaque image et écrit une courte description. Si certaines en ont déjà une, choisis **Décrire seulement les … sans description** (uniquement celles qui n'en ont pas) ou **Décrire à nouveau les … images**.
@@ -113,10 +117,10 @@ Avant de commencer : les descriptions par IA nécessitent un modèle capable de 
 
 Deux réglages dans **Préférences de sélection** les utilisent :
 
-- **Utiliser les descriptions** (activé par défaut) : classe les éléments selon leur description et leur nom pour choisir lesquels proposer, en modes **Sémantique** et **Appel d'outil**. Cela n'ajoute rien au prompt.
+- **Utiliser les descriptions** (activé par défaut) : tient compte de la description en plus du nom pour choisir les emojis et stickers à proposer, en **Semantic** et en **Tool-call**. Cela n'ajoute rien au prompt.
 - **Montrer les descriptions au modèle** (désactivé par défaut) : liste aussi la description de chaque élément proposé à côté de son nom, pour que le modèle sache ce qu'il signifie. Cela ajoute environ 1 000 à 1 800 tokens d'entrée par réponse avec la valeur par défaut de 20 éléments proposés.
 
-Les descriptions qui servent seulement à choisir les éléments proposés n'apprennent pas au modèle ce que signifie un nom. Si un nom dit le contraire de l'émotion exprimée, par exemple un `:fine:` sarcastique, active **Montrer les descriptions au modèle** ou **Les montrer au modèle**.
+Les descriptions qui servent seulement à choisir les emojis et stickers proposés n'apprennent pas au modèle ce qu'un nom signifie. Si un nom dit le contraire du sentiment exprimé, comme un `:fine:` sarcastique, active **Montrer les descriptions au modèle** ou **Les montrer au modèle**.
 
 ### Les montrer au modèle
 
@@ -126,7 +130,7 @@ Normalement, le modèle ne voit que les noms de tes emojis et stickers personnal
 - **Dernier message** : montre les emojis et stickers personnalisés du message le plus récent.
 - **Récents** : montre ceux des derniers messages. **Messages à examiner** définit leur nombre, de 2 à 20. La valeur par défaut est 6.
 
-**Éléments proposés sur la planche** ajoute aux images ce nombre d'emojis proposés et ce nombre de stickers proposés, de 0 à 30. La valeur par défaut est 6. Une planche contient jusqu'à 30 emojis et 12 stickers ; ceux du chat passent en premier, puis les éléments proposés remplissent la place restante.
+**Éléments proposés sur la planche** ajoute aux images ce nombre d'emojis proposés et ce nombre de stickers proposés, de 0 à 30. La valeur par défaut est 6. Une planche peut contenir jusqu'à 30 emojis et 12 stickers. Ceux utilisés dans le chat sont ajoutés en premier, et les éléments proposés occupent la place restante.
 
 À chaque réponse, le modèle reçoit une image d'emojis numérotés et une de stickers numérotés, avec les noms exacts en texte. Cela coûte des tokens d'entrée supplémentaires à chaque réponse (les tokens sont les petits morceaux de texte et d'image facturés par un service), environ 1 000 avec les réglages par défaut. Cela ne fait rien si le modèle du chat ne lit pas les images ou si **Description des images** est activé. Si le modèle refuse les images, Marinara n'envoie que les noms.
 
@@ -137,5 +141,5 @@ Tu peux réagir à un message avec un emoji personnalisé, mais seulement parmi 
 ## Guides associés
 
 - [Mode Conversation : premiers pas](getting-started.md)
-- [Galeries de personnages et de personas](../characters/galleries.md)
+- [Galeries des personnages et des personas](../characters/galleries.md)
 - [Référence de configuration du serveur](../CONFIGURATION.md)

@@ -59,7 +59,7 @@ Si todo sale bien, la integración registra un webhook privado en Home Assistant
 
 Crear el agente no lo asocia a todos los chats. Añádelo a cada chat donde quieras control del hogar inteligente.
 
-1. Abre el chat y haz clic en **Chat settings** (Ajustes del chat).
+1. Abre el chat y haz clic en **Ajustes del chat**.
 2. Abre la sección **Agents**.
 3. Añade el agente **Home Assistant**.
 
@@ -146,11 +146,13 @@ Esto inicia una respuesta de IA sin un mensaje visible.
 - `chat_id`: qué chat. Si lo dejas en blanco, se usa el Primary Chat.
 - `user_message`: un mensaje opcional para incluir con el turno de respuesta.
 
+<a id="troubleshooting"></a>
+
 ## Solución de problemas
 
 ### El formulario de configuración dice que no se puede conectar
 
-Asegúrate de que Marinara esté en ejecución y de que el **Host** y el **Port** coincidan con donde escucha (de forma predeterminada, `localhost` y `7860`). Si Home Assistant está en un dispositivo diferente, Marinara lo bloquea a menos que el dispositivo esté en `IP_ALLOWLIST`. La integración no puede enviar una contraseña, así que un Marinara protegido con inicio de sesión también la rechaza. Consulta [Acceso remoto](../REMOTE_ACCESS.md). Estas reglas siguen aplicándose después de la configuración. Si Marinara más adelante bloquea el dispositivo, los sensores y la lista de chats dejan de actualizarse silenciosamente.
+Asegúrate de que Marinara esté en ejecución y de que el **Host** y el **Port** coincidan con donde escucha (de forma predeterminada, `localhost` y `7860`). Si Home Assistant está en un dispositivo diferente, Marinara lo bloquea a menos que el dispositivo esté en `IP_ALLOWLIST`. La integración no puede enviar una contraseña, así que un Marinara protegido con inicio de sesión también la rechaza. Consulta [Acceso remoto](../REMOTE_ACCESS.md). Estas reglas siguen aplicándose después de la configuración. Si Marinara más adelante bloquea el dispositivo, los sensores y la lista de chats dejan de actualizarse sin mostrar un error.
 
 ### La IA intenta usar una herramienta de dispositivo pero no pasa nada
 
@@ -166,7 +168,7 @@ Comprueba que el agente existe en Marinara, en Agents. Si no está, pulsa **Mari
 
 ### Encontrar la dirección del webhook a mano
 
-Rara vez la necesitas, ya que cada herramienta ya tiene la dirección. Abre **Settings → Devices & Services → Marinara Engine** en Home Assistant. El webhook usa este patrón, donde 8123 es el puerto predeterminado de Home Assistant:
+Rara vez necesitas la dirección, ya que cada herramienta ya la tiene. Abre **Settings → Devices & Services → Marinara Engine** en Home Assistant. El webhook usa este patrón, donde 8123 es el puerto predeterminado de Home Assistant:
 
 ```text
 http://<homeassistant-ip>:8123/api/webhook/<webhook-id>
@@ -181,4 +183,4 @@ Borra la integración en **Settings → Devices & Services → Marinara Engine**
 - [Herramientas personalizadas](../extending/custom-tools.md)
 - [Agentes: ayudantes de IA para tus chats](../agents/agents-overview.md)
 - [Configuración del servidor](../CONFIGURATION.md)
-- [Acceso remoto](../REMOTE_ACCESS.md)
+- [Remote Access](../REMOTE_ACCESS.md)

@@ -30,6 +30,8 @@ Cada dispositivo que se conecta al mismo servidor puede usar las fuentes de `dat
 
 Si no funcionó: revisa el tipo de archivo y que el archivo esté en `data/fonts/` en el servidor, no en el dispositivo desde el que estás viendo Marinara.
 
+<a id="downloading-from-google-fonts"></a>
+
 ## Descargar desde Google Fonts
 
 El servidor necesita acceso a internet para esto.
@@ -54,4 +56,4 @@ Mientras está seleccionada la fuente predeterminada, los campos de prompt del e
 
 ## Guías relacionadas
 
-- [Ajustes de apariencia](appearance-settings.md)
+- [Configuración de apariencia](appearance-settings.md)

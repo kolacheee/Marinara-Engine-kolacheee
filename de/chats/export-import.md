@@ -13,9 +13,9 @@ Speichere einen Chat als Datei, gib ihn als lesbare Geschichte weiter oder lade 
 
 **Markdown**- und **Story**-Dateien lassen Systemnachrichten und vor dir verborgene Nachrichten weg. Der Chat-Import akzeptiert nur `.jsonl`. Exportiere also als **JSONL**, wenn du den Chat später wieder importieren willst.
 
-Eine **JSONL**-Datei lässt ein paar Adressen weg, die mit dem Chat gespeichert sind: den Webhook des Discord-Mirrors, die DeepLX-Adresse, den DeepL-Key und die Intiface-Adresse. Auch ein Import bringt sie nie mit. Trag sie in den **Chat-Einstellungen** des importierten Chats neu ein, wenn du sie nutzt.
+Eine **JSONL**-Datei lässt ein paar Adressen weg, die mit dem Chat gespeichert sind: den Webhook des Discord-Mirrors, die DeepLX-Adresse, den DeepL-Key und die Intiface-Adresse. Beim Import werden diese Adressen ebenfalls ignoriert. Trag sie in den **Chat-Einstellungen** des importierten Chats neu ein, wenn du sie nutzt.
 
-Eine **JSONL**-Datei des gesamten Chats bewahrt auch dessen Gedächtnis: die Erinnerungen von Memory Recall in jedem Chat sowie in einem Roleplay-Chat die Szenenzusammenfassungen, Erinnerungen und Einstellungen von Advanced Memory. Ein importierter Chat behält sie in dieser oder einer anderen Installation. Seine Charaktere werden zuerst anhand der ID, dann anhand des Namens zugeordnet. Die Datei enthält keine Suchvektoren, deshalb baut deine Embedding-Quelle sie nach dem Import im Hintergrund neu auf. Advanced Memory ruft seine Szenen ab der ersten Antwort ab; Erinnerungen von Memory Recall werden abgerufen, sobald ihre Vektoren erstellt sind. Ein Bereichsexport lässt das Gedächtnis weg.
+Eine **JSONL**-Datei des ganzen Chats behält außerdem das Gedächtnis des Chats: die Erinnerungen von Memory Recall in jedem Chat und in einem Roleplay-Chat die Szenenzusammenfassungen, Charaktererinnerungen und Einstellungen von Advanced Memory. Der importierte Chat behält dieses Gedächtnis, egal ob du ihn in dieser oder einer anderen Installation importierst. Seine Charaktere werden zuerst über die ID zugeordnet, dann über den Namen. Die Datei enthält keine Suchvektoren, deshalb baut deine Embedding-Quelle sie nach dem Import im Hintergrund neu auf. Advanced Memory ruft seine Szenen ab der ersten Antwort ab, und Erinnerungen von Memory Recall werden abgerufen, sobald ihre Vektoren fertig sind. Ein Bereichsexport lässt das Gedächtnis weg.
 
 ## Einen einzelnen Chat exportieren
 
@@ -26,6 +26,8 @@ Eine **JSONL**-Datei des gesamten Chats bewahrt auch dessen Gedächtnis: die Eri
 Du kannst auch das **⋯**-Menü eines Chats in der Chatliste öffnen und **Exportieren** wählen, dann ein Format.
 
 Der Browser lädt die Datei herunter. Sie enthält die Verzweigung, die du gerade ansiehst, samt ihrer Nachrichten.
+
+<a id="export-part-of-a-chat"></a>
 
 ## Einen Teil eines Chats exportieren
 
@@ -47,6 +49,8 @@ Marinara exportiert alle Nachrichten von der ersten bis zur letzten, die du ausg
 
 Der Browser lädt eine `.zip`-Datei mit einem JSONL-Transkript pro Chat herunter. Der Sammelexport nutzt immer **JSONL**. Siehe [Die Chatliste verwalten](managing-chats.md#selecting-multiple-chats).
 
+<a id="import-a-chat-as-a-new-chat"></a>
+
 ## Einen Chat als neuen Chat importieren
 
 So entsteht ein neuer Chat aus einer `.jsonl`-Datei, die Marinara gespeichert oder SillyTavern exportiert hat.
@@ -64,7 +68,7 @@ Wenn es nicht funktioniert hat: Eine kleine Meldung am unteren Bildschirmrand la
 
 So lädst du eine `.jsonl`-Datei als neue Verzweigung in einen Chat, den du schon hast. Siehe [Chat-Verzweigungen](branches.md).
 
-1. Öffne den Chat, der die Verzweigung bekommen soll.
+1. Öffne den Chat, dem du die Verzweigung hinzufügen möchtest.
 2. Öffne **Chat-Einstellungen**, klapp **Chat-Verzweigungen** auf und klick auf **Import**.
 3. Wähl deine `.jsonl`-Datei aus.
 

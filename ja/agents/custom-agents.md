@@ -22,11 +22,11 @@
 
 **Pipeline Phase**は、エージェントが動くタイミングを決めます。
 
-- **Pre-Generation**: 返信の前に動きます。コンテキストを追加したり、プロンプトを変更したりできます。
+- **Pre-generation**:返信の前に動きます。コンテキストを追加したり、プロンプトを変更したりできます。
 - **Parallel**: 返信と同時に動きます。完成した返信は見えません。
 - **Post-Processing**: 返信のあとに動きます。返信を読めるほか、一部の結果の種類では返信を編集できます。
 
-結果の種類によっては、フェーズが固定されます。**Text Rewrite**を選ぶと、フェーズは**Post-Processing**に切り替わります。**Prompt Patch**と**Character Activity**を選ぶと、フェーズは**Pre-Generation**に切り替わります。
+結果の種類によっては、フェーズが決まっています。**Text Rewrite**は**後処理**に切り替わります。**Prompt Patch**と**キャラクターの稼働状況**は**生成前**に切り替わります。
 
 Post-Processingのエージェントには、**Turn Data Access**(ターンデータへのアクセス)セクションも表示されます。ここには**Pre-generation injections**と**Parallel agent results**という2つのトグルがあります。オンにすると、同じターンで他のエージェントが生成した内容をエージェントが読めるようになります。
 
@@ -63,28 +63,105 @@ Post-Processingのエージェントには、**Turn Data Access**(ターンデ�
 **Edit messages**が必要な種類:
 
 - **Text Rewrite**: 返信のあとに、メッセージのテキストを置き換えます。
-- **Interactive Choices**: メッセージに続きの選択肢を追加します。
+- **Interactive choices**:メッセージに続きの選択肢を追加します。
 
-**Edit trackers**が必要な種類:
+**Edit trackers**が必要な種類(正確な形式は[トラッカーエージェントが返せる内容](#what-a-tracker-agent-may-return)を参照):
 
 - **Character Tracker**: その場にいるキャラクターを更新します。
-- **Persona Stats**: ペルソナの能力値、状態、インベントリーを更新します。
-- **Custom Tracker**: 自作のカスタムトラッカーの項目を置き換えます。
+- **Persona Stats**: ペルソナのステータスバーと状態の行を更新します。
+- **Custom Tracker**: 自作のカスタムトラッカーの項目を、変更分だけ、または新しいリスト全体で更新します。
+- **Inventory Tracker**: 通貨、装備中の装具、持ち歩いている品物を更新します。
 - **Game State**: 世界の状態にあたるゲームデータを更新します。
 
 それぞれ専用の権限が必要なその他の種類:
 
 - **Lorebook Update**(Edit lorebooks): ロアブックのエントリーを作成または更新します。
-- **Image Prompt**(Image generation): 画像生成にシーンを描かせます。
+- **Image prompt**(Image generation):画像生成にシーンを描かせます。
 - **Prompt Patch**(Main prompt edits): プロンプトのセクションを追加、先頭に挿入、または置き換えます。
 - **Frontend Style**(Frontend styling): 一時的なスタイル効果を適用します。
-- **Background Change**(Change chat backgrounds): 使える背景を選んで保存します。
-- **Sprite Change**(Change character sprites): チャットに表示される表情を変更します。
-- **Spotify Control**、**YouTube Control**、**Local Music Control**(Control media playback): 再生を操作します。
-- **Haptic Command**(Control haptic devices): ハプティックデバイスに、範囲を限定したコマンドを送ります。
-- **About Me Update**(Edit About Me details): チャットごとのAbout Meのテキストを更新し、公開用の編集を提案します。
-- **Character Card Creation**(Create character cards): 編集できるキャラクターカードを1枚提案し、承認を求めます。
-- **Character Activity**(Choose active chat characters): 現在の返信で使うキャラクターカードを選びます。返信の前に動き、チャットに追加されたキャラクターを少なくとも1人選ぶ必要があります。
+- **Background change**(Change chat backgrounds):使える背景を選んで保存します。
+- **Sprite change**(Change character sprites):チャットに表示される表情を変更します。
+- **Spotify control**、**YouTube control**、**Local music control**(Control media playback):再生を操作します。
+- **Haptic command**(Control haptic devices):ハプティックデバイスに、範囲を限定したコマンドを送ります。
+- **About me update**(Edit About Me details):チャットごとのAbout Meのテキストを更新し、公開用の編集を提案します。
+- **Character card creation**(Create character cards):編集できるキャラクターカードを1枚提案し、承認を求めます。
+- **Character activity**(Choose active chat characters):現在の返信で使うキャラクターカードを選びます。返信の前に動き、チャットに追加されたキャラクターを少なくとも1人選ぶ必要があります。
+
+<a id="what-a-tracker-agent-may-return"></a>
+
+### トラッカーエージェントが返せる内容
+
+トラッカーを編集するエージェントは、変わった部分だけを返すことも、新しいリスト全体を返すこともできます。変更分だけのほうが短く、項目を書き忘れても削除されません。以下の例は**Custom Tracker**のものです。最初に3つの項目があり、`Coins`は12、`Torches`は3、`Reputation`は中立です。
+
+変更分を返すには、変更した項目と新しい項目を`updates`に、削除する名前を`removed`に入れます。どちらか一方だけでも使えます。次の回答は、`Coins`を変更し、`Rations`を追加し、`Torches`を削除し、`Reputation`はそのまま残します。
+
+```json
+{
+  "fields": {
+    "updates": [
+      { "name": "Coins", "value": "10" },
+      { "name": "Rations", "value": "4" }
+    ],
+    "removed": ["Torches"]
+  }
+}
+```
+
+短い形では`fields`を省きます。結果は同じです。
+
+```json
+{
+  "updates": [
+    { "name": "Coins", "value": "10" },
+    { "name": "Rations", "value": "4" }
+  ],
+  "removed": ["Torches"]
+}
+```
+
+すべての項目を置き換えるには、リストを返します。次の回答のあとに残るのは、`Coins`と`Rations`だけです。空のリストは、すべての項目を削除します。
+
+```json
+{
+  "fields": [
+    { "name": "Coins", "value": "10" },
+    { "name": "Rations", "value": "4" }
+  ]
+}
+```
+
+何も変わっていないときは、`{}`を返せます。
+
+- **名前**: Marinaraは項目を名前で探します。大文字・小文字の違いや余分な空白は影響しません。名前のない項目は無視されます。リスト全体を返すと、ロックのある項目を除き、名前はエージェントが書いたとおりに保存されます。そのため、正確な名前を使うよう指示してください。
+- **値**: テキストは引用符で囲みます。数値は引用符があってもなくてもかまいません。Marinaraは`10`をテキストの`"10"`として保存します。
+- **ロック**: [ロック](../roleplay/hud-and-trackers.md#lock-mode)した値はそのまま残ります。`removed`でも、その項目を含まないリストでも削除されません。これは、トラッカーの結果の種類すべてに共通です。
+- **フェーズ**: **Parallel**か**Post-Processing**を選びます。**Pre-Generation**のエージェントが返したトラッカーの結果は保存されません。この2つを組み合わせると、エディターに注意書きが表示されます。
+- **表示される場所**: Roleplayでは、エージェントが保存した内容が[HUD](../roleplay/hud-and-trackers.md#the-hud-widgets)に表示され、メインプロンプトにも入ります。対応するダウンロード型のトラッカーは必要ありません。値はHUDで編集もロックもできます。**Persona Stats**では、ダウンロード型の**Persona Stats**がオフの間、何を表示するかはエージェント自身の**Persona fields**のスイッチで決まります。
+
+ほかの種類も同じように動きますが、次の違いがあります。
+
+- **Character Tracker**: キーは`presentCharacters`です。Marinaraはキャラクターを`characterId`で探し、エージェントがIDを書いていない場合は`name`で探します。`updates`で省いた情報は残ります。リスト全体を返すと、リストにないキャラクターは外れます。リストにあるキャラクターについては、書かれた情報と、カスタムフィールドと能力値だけが残ります。空のリストでは何も変わりません。
+- **Persona Stats**:キーは、ステータスバー用の`stats`と、状態の行用の`status`です。エージェントが変えられるのは、ペルソナにあるバーの値だけです。リストは`updates`と同じ働きをするので、省いたバーは残ります。新しいバーと`removed`は無視されます。バーの最大値を超える値は、最大値まで下がります。`pools`、`outfit`、`customFields`は、**Persona fields**(ペルソナフィールド)でそれぞれのスイッチがオンのときに使えます。
+- **Inventory Tracker**: キーは`currencies`、`equipped`、`inventory`です。どれも変更分かリスト全体を受け取り、省いたキーの品物は残ります。`equipped`に加えた品物は、`inventory`から外れます。短い形が使えるのは、すでにトラッカーにある品物だけです。名前のない品物や`qty`が1未満の品物が1つでもあると、Marinaraは回答全体を受け付けません。
+- **Game State**: キーは`date`、`time`、`location`、`weather`、`temperature`、`worldCustomFields`です。省いたキーや`null`のキーは、そのまま残ります。`worldCustomFields`では、リストにない項目も残ります。項目を削除できるのは`removed`だけです。短い形は、ここでは何も起こしません。
+
+### トラッカーエージェントに現在の値を読ませる方法
+
+新しいカスタムエージェントには、トラッカーが見えません。**Context Sources**(コンテキストのソース)で、**Tracker data**(トラッカーのデータ)を**All**(すべて)にするか、**Pick**(選択)にして**Custom fields**(カスタムフィールド)などのセクションを選びます。するとエージェントは、返信前の値を`<current_game_state>`内のJSONとして受け取ります。**Custom fields**を選んだ場合は、次のようになります。
+
+```json
+{
+  "playerStats": {
+    "customTrackerFields": [
+      { "name": "Coins", "value": "12" },
+      { "name": "Torches", "value": "3" }
+    ]
+  },
+  "fieldLocks": { "player.custom.name:Torches.value": true }
+}
+```
+
+`fieldLocks`には、ロックした値が並びます。これらの名前は**Prompt Template**で使えます。たとえば「`customTrackerFields`のうち、変わった項目を更新してください。名前は正確に使ってください。」のように書きます。
 
 ### チャット内での画像エージェントのコントロール
 
@@ -125,12 +202,15 @@ Post-Processingのエージェントには、**Turn Data Access**(ターンデ�
 
 このエージェントをチャットに追加すると、**Prompt Mode**(プロンプトモード)ドロップダウンに候補が並びます。候補がなければ、デフォルトのプロンプトだけが表示されます。
 
+<a id="other-settings"></a>
+
 ## その他の設定
 
 - **Model override**(モデルの上書き): このエージェントだけ別のモデルを使います。たとえば、より安価なモデルです。空のままにすると、チャットのモデルを使います。エージェントは、その接続に保存された生成パラメーターを送信します。[エージェントのパラメーター](../prompts/generation-parameters.md#parameters-for-agents)を参照してください。
-- **Agent Budget**(エージェントの予算): **チャット履歴**は、エージェントが読む直近のメッセージ数です(デフォルトは5)。**Max Output Tokens**(最大出力トークン)は、出力用に確保する枠です(デフォルトは4096、範囲は128から32768まで)。
+- **エージェントの予算**:**チャット履歴**は、エージェントが読む最近のメッセージの数です(デフォルトは5)。**最大出力トークン**は、エージェントの回答用に確保するトークン数です(デフォルトは4096、128から32768まで)。
 - **Add as Prompt Section**(プロンプトセクションとして追加): エージェントの最新の出力を、プロンプトプリセットに配置できるセクションとして使えるようにします。
 - **Context Sources**(コンテキストのソース): 指示のほかにエージェントが読む内容です。**Characters**(キャラクター)と**Persona**(ペルソナ)には、それぞれ**Off**(オフ)、**Full card**(カード全体)、**公開用の要約**の3つの選択肢があります。**公開用の要約**では、名前とカードの**公開用の要約**欄だけを送ります。その欄が空なら、名前だけを送ります。記入方法は[Cardタブ](../characters/creating-and-editing-characters.md#card)を参照してください。複数のエージェントが1つのリクエストを共有する場合、各ソースには、その中で最も広い範囲の選択が使われます。範囲が広い順に**Full card**、**公開用の要約**、**Off**です。
+- **Previous output**(前回の出力)(**Context Sources**内): エージェントが自身の前回の成功した出力を読みます。**JSON context output**(JSONコンテキスト出力)では、`{"text":"main prompt content","agent-context":"private continuation context"}`を返してください。メインプロンプトには`text`だけが入ります。**Hide output as spoilers**(出力をネタバレとして隠す)をオンにすると、保存済みの出力は折りたたまれたままになります。再生成では置き換えるターンを除外し、削除されたメッセージや選択されていないスワイプはコンテキストに使えません。
 
 **Prompt Template**では、`{{user}}`や`{{char}}`などのマクロが使えます。[マクロ](../prompts/macros.md)を参照してください。
 
@@ -161,23 +241,27 @@ Post-Processingのエージェントには、**Turn Data Access**(ターンデ�
 
 Marinaraは`editedText`を返信と差し替えます。`changes`のメモは、短い要約として表示されます。
 
+<a id="import-and-export-agents"></a>
+
 ## エージェントのインポートとエクスポート
 
-1つのエージェントをエクスポートするには、エディター上部の**⋯**メニューで**エクスポート**を選ぶか、**Library → Agents**(ライブラリー → エージェント)の**Your agents**(自分のエージェント)で、そのエージェントの**⋯**メニューから**Export**(エクスポート)を選びます。ファイルにはエージェントのプロンプトと設定が入り、カスタムツールの定義は含まれません。複数をまとめてエクスポートするには、**Agents**タイトルの横にある**Select**(選択)(チェックアイコン)をクリックし、**Your agents**でエージェントを選び、下部のバーにある**Export**をクリックします。同じ**⋯**メニューには**Duplicate**(複製)と**Delete**(削除)もあります。
+1つのエージェントをエクスポートするには、エディター上部の **⋯** メニューで**エクスポート**を選ぶか、**Library → Agents**(ライブラリー → エージェント)の**Your agents**(自分のエージェント)で、そのエージェントの **⋯** メニューから**Export**(エクスポート)を選びます。ファイルにはエージェントのプロンプトと設定が入り、カスタムツールの定義は含まれません。複数をまとめてエクスポートするには、**Agents**タイトルの横にある**Select**(選択)(チェックアイコン)をクリックし、**Your agents**でエージェントを選び、下部のバーにある**Export**をクリックします。同じ **⋯** メニューには**Duplicate**(複製)と**Delete**(削除)もあります。
 
 外部からのインポートは、デフォルトでロックされています。
 
 1. **Settings → Advanced → Security**(設定 → 詳細設定 → セキュリティ)を開き、**Allow custom Agent imports**(カスタムエージェントのインポートを許可)をオンにします。`.env`の変更は必要ありません。
-2. **Library → Agents**(ライブラリー → エージェント)を開き、**Starter kits**(スターターキット)の横にある**Import agents**(エージェントのインポート)(ダウンロードアイコン)をクリックし、**Choose Files**(ファイルを選択)か**フォルダーを選択…**を選んで、エージェントのファイルを指定します。
+2. **Library → Agents**(ライブラリー → エージェント)を開き、**Starter kits**(スターターキット)の横にある**Import agents**(エージェントのインポート)(ダウンロードアイコン)をクリックし、**Choose files**(ファイルを選択)か**フォルダーを選択…** を選んで、エージェントのファイルを指定します。
 3. Marinaraが表示する権限の一覧を確認します。承認するのは、そのエージェントに必要なものだけにしてください。チェックしていない機能は、ブロックされたままです。
 
 このロックが影響するのは、ファイル、フォルダー、カスタムリポジトリーから取り込むエージェントだけです。自分で作ったエージェントと、**Library → Agents**の公式エージェントは通常どおり動きます。インポートしたファイルには毎回新しいカスタムの識別子が割り当てられるため、公式エージェントを置き換えることはできません。
 
 安全のため、Marinaraは同梱された関数を無視し、ツールの選択を消去し、一時的なCSSを無害化します。さらに、インポートしたエージェントがメッセージ、トラッカー、ロアブック、背景、スプライト、メディア、ハプティクス、About Meのデータ、プロンプト、画像を変更する前に、承認済みの機能かどうかを確認します。信頼できる関数は別途インポートして内容を確認し、自分でエージェントに紐付けてください。**Allow custom Agent imports**をオフにすると、インポートしたエージェントは動かなくなります。
 
+<a id="activation-questions"></a>
+
 ## 起動質問
 
-起動質問は、直近の場面でこのエージェントが必要かどうかを尋ねます。キーワードでは拾えない言い換えも捉えられます。起動質問には**Decision model**(判定モデル)が必要です。これは、はいかいいえで答える質問に回答する小型のモデルです。**接続**ページの**用途 ›**から**用途**ページを開き、**Decision**のタスク用に1つ選んでください。[Decisionモデル](../connections/decision-models.md)を参照してください。**Decision model**がデフォルトの**None**(なし)のままだと、質問の欄は無効のままで、質問があるエージェントも質問がない場合と同じように動きます。
+起動質問は、直近の場面でこのエージェントが必要かどうかを尋ねます。キーワードでは拾えない言い換えも捉えられます。起動質問には**Decision model**(判定モデル)が必要です。これは、はいかいいえで答える質問に回答する小型のモデルです。**接続**ページの**用途 ›** から**用途**ページを開き、**Decision**のタスク用に1つ選んでください。[Decisionモデル](../connections/decision-models.md)を参照してください。**Decision model**がデフォルトの**None**(なし)のままだと、質問の欄は無効のままで、質問があるエージェントも質問がない場合と同じように動きます。
 
 1. カスタムエージェントを開きます。
 2. 最大500文字の**Question**(質問)を入力します。マクロの`{{user}}`と`{{char}}`も使えます。
@@ -197,6 +281,8 @@ Marinaraは`editedText`を返信と差し替えます。`changes`のメモは、
 
 起動質問は、[Activation Keywordsと起動質問](built-in-agents.md#activation-keywords-and-questions)に挙げたものを除き、ダウンロードできるエージェントでも同じように動作します。内蔵のIllustratorにも、新しい場所と天候を確認する専用の固定チェックがあります。[Decisionモデルによる確認](../media/scene-backgrounds.md#check-every-reply-with-a-decision-model)を参照してください。
 
+<a id="decision-statements-in-the-agents-prompt"></a>
+
 ## エージェントのプロンプト内の判定文
 
 起動質問は、エージェントが動くかどうかを決めます。**Prompt Template**内の判定文は、動いているエージェントに何を伝えるかを決めます。構文は[条件付きプロンプト](../prompts/conditional-prompts.md#asking-the-decision-model)で説明しています。
@@ -213,7 +299,7 @@ Leave the location as it is.
 
 - 生成前と並行のエージェントは返信前のチャットを読み、回答をメインプロンプトと共有します。後処理のエージェントは完成した返信を読み、判定文はその返信を含めて改めて問い合わせられます。
 - エージェントを再実行すると、同じターン、モデル、判定文についてキャッシュに残っている正常な回答を再利用します。[回答の再利用](../prompts/conditional-prompts.md#answer-reuse)を参照してください。
-- エージェントのプロンプトでは、`{{char}}`はチャット内のすべてのキャラクターを表すため、グループでは`{{char}} is angry`が「Kaelen, Alyssa is angry」になります。キャラクターの名前を書くか、「a character」と書いてください。
+- エージェントのプロンプトでは、`{{char}}`はチャット内のすべてのキャラクターの名前に置き換えられるため、グループでは`{{char}} is angry`が「Kaelen, Alyssa is angry」になります。キャラクターの名前を書くか、「a character」と書いてください。
 - 回答がなければ、判定文は「いいえ」として扱われます。Decisionモデルを使っていない利用者も多いため、`{{else}}`分岐でも妥当な動作になるようにしてください。
 
 Marinara-Agentsからインストールしたエージェントも、同じ方法でプロンプトを処理します。
@@ -221,6 +307,7 @@ Marinara-Agentsからインストールしたエージェントも、同じ方�
 ## 関連ガイド
 
 - [エージェント: チャットを支えるAIヘルパー](agents-overview.md)
+- [エージェントリポジトリーと外部拡張機能](agent-repositories.md)
 - [Decisionモデル](../connections/decision-models.md)
 - [ダウンロードできるエージェント一覧](built-in-agents.md)
 - [カスタムツール](../extending/custom-tools.md)

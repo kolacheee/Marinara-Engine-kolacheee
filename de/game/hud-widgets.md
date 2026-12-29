@@ -21,7 +21,7 @@ Der GM wählt für jedes Widget, das er anlegt, einen Typ. Baust du Widgets von 
 
 ## Widgets vor dem Spielstart prüfen
 
-Gibt es eigene Widgets, sitzt auf dem Spielbildschirm unter **Start Game** (Spiel starten) eine Schaltfläche **Review Starting Widgets** (Start-Widgets prüfen). Ein Klick darauf öffnet vor dem Start das Fenster **Review Starting Widgets**. Es listet jedes Start-Widget auf, damit du die Widgets anpassen kannst, bevor das Spiel sie festschreibt.
+Gibt es eigene Widgets, sitzt auf dem Spielbildschirm unter **Spiel starten** eine Schaltfläche **Start-Widgets prüfen**. Ein Klick darauf öffnet vor dem Start das Fenster **Start-Widgets prüfen**. Es listet jedes Start-Widget auf, damit du die Widgets anpassen kannst, bevor das Spiel beginnt.
 
 1. Drück bei einem Widget auf **Edit** (bearbeiten), um seine Startwerte zu ändern oder **Stat Block**-Felder umzubenennen.
 2. Drück auf **Remove** (entfernen), um ein Widget zu verwerfen, das du nicht willst.
@@ -36,9 +36,11 @@ Der GM aktualisiert die Widget-Werte, während die Geschichte voranschreitet. Ve
 1. Such das Widget-Panel am linken oder rechten Bildschirmrand.
 2. Klick in der Kopfzeile des Widgets auf die Stift-Schaltfläche (**Edit**).
 3. Ändere die Werte im Editor-Fenster, etwa den **Maximum value** (Maximalwert) bei einem Balken.
-4. Klick auf **Save Changes** (Änderungen speichern).
+4. Klick auf **Widget aktualisieren**.
 
 Ein Klick auf die Kopfzeile des Widgets klappt seinen Inhalt zu oder auf.
+
+<a id="move-and-lock-panels"></a>
 
 ## Panels verschieben und fixieren
 

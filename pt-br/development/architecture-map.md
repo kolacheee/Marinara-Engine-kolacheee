@@ -27,7 +27,7 @@ Use estes códigos ao planejar movimentações de código, ao rotular issues ou 
 | `FEATURE-IMPORT` | Importadores de SillyTavern e do Marinara e auxiliares de migração | rotas e serviços de importação |
 | `TEST` | Cobertura de regressão versionada e testes de fumaça no navegador, mais testes temporários de prova quando necessário | `scripts/regressions`, `e2e` e arquivos temporários em `packages/server/src/**/__tests__/` removidos depois do uso |
 
-O ideal é que o próprio caminho do arquivo indique a seção. Um comentário como `// Section: MODE-GAME` só serve enquanto o arquivo ainda estiver em uma pasta mista.
+Prefira um caminho de arquivo que mostre a qual seção o código pertence. Um comentário como `// Section: MODE-GAME` só serve enquanto o arquivo ainda estiver em uma pasta mista.
 
 ## Limites entre pacotes
 
@@ -69,7 +69,7 @@ Estrutura atual no nível de topo:
 
 Cruzamentos importantes que existem hoje:
 
-- A pasta `components/game` importa `components/chat` para usar elementos visuais compartilhados, como efeitos de clima, a sobreposição de imagem fixada e as janelas de barra de ferramentas e de controles do chat. A galeria fica nas Configurações do chat (`features/chat-settings/ChatGalleryPanel.tsx`), e o Game Mode fornece dados a ela por meio de `hooks/use-chat-gallery-actions.ts`.
+- A pasta `components/game` importa `components/chat` para usar elementos visuais compartilhados, como efeitos de clima, a sobreposição de imagem fixada, a barra de ferramentas do chat e as janelas de controle. A galeria fica nas configurações do chat (`features/chat-settings/ChatGalleryPanel.tsx`). O Game Mode passa as imagens para ela por `hooks/use-chat-gallery-actions.ts`.
 - A pasta `components/chat` importa o estado do jogo e o estado de encontro para recursos de roleplay.
 - O arquivo `hooks/use-generate.ts` mexe no estado do chat, no estado dos agentes, no estado do jogo, no estado do Game Mode, no estado da tradução e nas configurações de interface.
 - Os auxiliares `lib/game-*` servem só ao Game Mode, mas ficam ao lado dos auxiliares globais.
@@ -81,7 +81,7 @@ API em Fastify, armazenamento nativo em arquivos e integrações com provedores.
 Estrutura atual no nível de topo:
 
 - `app.ts`, `index.ts`: fábrica do aplicativo, inicialização, entrega de arquivos estáticos, hidratação do armazenamento em arquivos e os seeders.
-- `routes`: muitos arquivos de rota. A maioria é uma API CRUD enxuta, mas `game.routes.ts` é um arquivo grande de orquestração. `generate.routes.ts` registra as rotas de geração, e `services/generation/run-generation.ts` executa cada geração. A pasta `routes/generate/` guarda as partes extraídas até agora do caminho de geração, incluindo a cadeia de saída de tokens (`generation-stream-output.ts`), as rodadas de chamadas de ferramenta (`tool-rounds.ts`), a interpretação dos comandos da resposta e a limpeza do texto, e o salvamento da resposta (`save-generated-reply.ts`).
+- `routes`: muitos arquivos de rota. A maioria é uma API CRUD enxuta. O `game.routes.ts` contém as rotas de orquestração do Game Mode, com assets, pacotes de tabuleiros, pacotes de criaturas, inventário, conjuntos de regras, pacotes de tiles e mundos separados em arquivos `game-*.routes.ts` na mesma pasta. O `generate.routes.ts` registra as rotas de geração, e o `services/generation/run-generation.ts` executa cada geração. A pasta `routes/generate/` guarda as partes extraídas até agora do caminho de geração, incluindo a cadeia de saída de tokens (`generation-stream-output.ts`), as rodadas de chamadas de ferramenta (`tool-rounds.ts`), a interpretação dos comandos da resposta e a limpeza do texto, e o salvamento da resposta (`save-generated-reply.ts`).
 - `services/storage`: a camada de fachada de armazenamento para chats, personagens, prompts, lorebooks, configurações, assets, temas e estado do jogo.
 - `services/llm`: registro de provedores, o contrato base de provedor, provedores compatíveis com OpenAI e a ponte para o sidecar local.
 - `services/prompt`: a montagem de prompt compartilhada pelas gerações fora do Game Mode.
@@ -90,7 +90,7 @@ Estrutura atual no nível de topo:
 - `services/sidecar`: gerenciamento de modelos, análise de cena e pós-processamento de cena.
 - `platform/local-models`: o runtime local, com downloads de modelos, instalações de runtime, processos de modelos e threads de trabalho.
 - `services/agents`: execução de agentes e roteamento de conhecimento.
-- Bases de recursos: `services/import`, `services/lorebook`, `services/image`, `services/haptic`, `services/tools`, `services/regex`, `services/professor-mari`, `services/mari-db`, `services/turn-games`, `services/spotify`, `services/video`, `services/generation`, `services/chat-summary`, `services/achievements`, `services/prompt-overrides`, `services/setup`, `services/noodle`, `services/memory-recall`, `services/avatars` (armazenamento e geração de modelos de avatar e o classificador de emoções dos agentes de avatar), `speech-to-text.service.ts` e `discord-webhook.ts`.
+- Bases de recursos: `services/import`, `services/lorebook`, `services/image`, `services/haptic`, `services/tools`, `services/regex`, `services/professor-mari`, `services/mari-db`, `services/turn-games`, `services/spotify`, `services/video`, `services/generation`, `services/chat-summary`, `services/achievements`, `services/prompt-overrides`, `services/setup`, `services/noodle`, `services/memory-recall.ts`, `services/capability-packages` (pacotes opcionais de agentes), `services/multiplayer`, `services/extensions` (Personal Extensions), `services/decision`, `services/spatial-context` (mapas hierárquicos), `services/knowledge`, `services/backup`, `services/updates`, `services/roleplay`, `services/features` (botões liga/desliga de recursos), `services/avatars` (armazenamento e geração de modelos de avatar e o classificador de emoções dos agentes de avatar), `speech-to-text.service.ts` e `discord-webhook.ts`.
 - `bin/mari.ts`: a ferramenta de linha de comando `mari` (a única entrada `bin` do pacote), que se comunica com um servidor local em execução.
 - `assets/`: dados incluídos no servidor, como planos de fundo padrão, recursos de jogo padrão, pacotes de tabuleiros, tiles do mapa do mundo, skills da Mari, o plugin do Claude Code, arquivos de trava dos requisitos de execução e o script executor de extensões pessoais.
 - `db/schema`: as definições das tabelas em arquivo para os dados guardados em `DATA_DIR/storage`.
@@ -112,12 +112,12 @@ Estas são as bases globais:
 
 - Persistência de chats e mensagens: `packages/server/src/routes/chats.routes.ts`, `packages/server/src/services/storage/chats.storage.ts` e os tipos e schemas de chat compartilhados.
 - Personagens e personas: as rotas de personagem, o armazenamento, os schemas e os hooks e editores de personagem no cliente.
-  - O jogador de um chat é o id de um card de qualquer uma das bibliotecas (#10015). Leia-o com `chatPlayerCardId(chat)`, nunca com apenas um
-    dos dois campos armazenados (`personaCharacterId` para um card jogado a partir de Personagens, `personaId` para uma persona):
-    um card movido para a outra biblioteca mantém o id no campo em que foi registrado, e seu `library` informa como
-    ele é lido. O servidor o resolve com `resolveChatUserIdentity`, os clientes o encontram nas listas de cards com
-    `findChatPlayerCard`, e os vínculos de lorebook são verificados com `lorebookLinkedToCards`. As escritas enviam `playerCardId`, que
-    o servidor registra conforme a biblioteca do card. Os pacotes leem `player` nos registros de chat (Capability API 1.844).
+  - O jogador de um chat é um id de card de qualquer uma das bibliotecas (#10015). Leia-o com `chatPlayerCardId(chat)`, nunca com
+    apenas um dos dois campos armazenados (`personaCharacterId` para um card interpretado de Characters, `personaId` para uma persona):
+    um card movido para a outra biblioteca mantém o id no campo em que estava, e a `library` dele indica se ele é tratado
+    como personagem ou persona. O servidor o resolve com `resolveChatUserIdentity`, os clientes o encontram nas listas de cards com
+    `findChatPlayerCard`, e os vínculos de lorebook correspondem com `lorebookLinkedToCards`. As gravações enviam `playerCardId`, que
+    o servidor armazena no campo correspondente à biblioteca do card. Os pacotes leem `player` nos registros de chat (Capability API 1.844).
 - Conexões e provedores: as rotas de conexão, o armazenamento, as constantes de provedor compartilhadas e a pasta `services/llm`.
 - Presets de prompt, lorebooks, regex e ferramentas personalizadas: as bases compartilhadas de criação e de inserção no prompt.
 - Transporte da geração: `packages/client/src/hooks/use-generate.ts`, `packages/server/src/routes/generate.routes.ts`, `packages/server/src/services/generation/run-generation.ts` e o registro de provedores.
@@ -169,13 +169,18 @@ Estes arquivos são os que mais tendem a atrasar o trabalho futuro, porque junta
 
 | Arquivo | Seção | Responsabilidade |
 | --- | --- | --- |
+| `packages/shared/src/schemas/ruleset.schema.ts` | conjuntos de regras | Um único arquivo de esquema contém todo o contrato dos conjuntos de regras. |
+| `packages/shared/src/features/ruleset-combat/resolve.ts` | combate dos conjuntos de regras | A resolução de combate de todos os recursos dos conjuntos de regras fica em um módulo. |
 | `packages/server/src/services/generation/run-generation.ts` | geração compartilhada e agentes | Streaming, prompt, agentes, armazenamento e efeitos colaterais ficam em uma função. |
-| `packages/server/src/routes/game.routes.ts` | `MODE-GAME` | Os handlers da API, o fluxo do GM, a análise de cena, os assets, o combate e a persistência estão acoplados. |
 | `packages/client/src/components/game/GameSurface.tsx` | `MODE-GAME` | Renderização, orquestração de estado, assets, logs, narração, combate e efeitos estão acoplados. |
-| `packages/client/src/features/chat-settings/ChatSettingsDrawer.tsx` | configurações de chat misturadas | A extração das seções já começou na pasta `features/chat-settings/sections`, mas o painel lateral continua grande. |
+| `packages/server/src/services/capability-packages/package-install-gate.ts` | pacotes opcionais de agentes | A validação de instalação de todo o contrato dos pacotes de recursos fica em um único ponto de controle. |
+| `packages/server/src/services/game/ruleset-combat-director.service.ts` | `MODE-GAME` | Lutas resolvidas pelos conjuntos de regras: o registro de etapas, os menus de ações e a gravação nas fichas. |
+| `packages/server/src/services/mari-db/mari-db.service.ts` | Professor Mari | Leituras e edições do banco de dados da Professor Mari em várias tabelas, com mascaramento de segredos. |
+| `packages/client/src/components/panels/SettingsPanel.tsx` | configurações | Muitas abas e controles de Settings compartilham um componente grande. |
+| `packages/server/src/services/advanced-memory.ts` | memória | Resumos de chats, configurações de memória e recuperação compartilham um serviço. |
 | `packages/client/src/components/game/GameNarration.tsx` | `MODE-GAME` | A renderização da exibição e a formatação dos comandos estão muito acopladas. |
 | `packages/client/src/components/game/GameCombatUI.tsx` | `MODE-GAME` | A exibição do combate, os controles e os logs podem virar painéis e hooks menores. |
-| `packages/client/src/components/chat/RoleplayHUD.tsx` | `MODE-ROLEPLAY` | A divisão já foi feita em parte com `RoleplayHUDActionsMenu.tsx` e `RoleplayHUDPanels.tsx`. |
+| `packages/client/src/features/chat-settings/ChatSettingsDrawer.tsx` | configurações de chat misturadas | A extração das seções já começou na pasta `features/chat-settings/sections`, mas o painel lateral continua grande. |
 
 ## Estrutura desejada
 
@@ -261,7 +266,7 @@ packages/shared/src/
   utils/
 ```
 
-O antigo layout plano com `types`, `schemas` e `constants` já não conta a história toda. A pasta `packages/shared/src/features/` hoje abriga agentes, chamadas de função, pacotes de pastas, jogos por turno, conjuntos de regras e combate, e o gerador de mundos. Mesmo assim, a primeira limpeza do pacote compartilhado deve ficar no nível de tipos e ser feita aos poucos, nunca como uma mudança em massa de arquivos.
+O pacote já não se limita às antigas pastas `types`, `schemas` e `constants` no mesmo nível. A pasta `packages/shared/src/features/` hoje abriga agentes, chamadas de função, pacotes de pastas, jogos por turno, conjuntos de regras e combate, e o gerador de mundos. Mesmo assim, a primeira limpeza do pacote compartilhado deve ficar no nível de tipos e ser feita aos poucos, nunca como uma mudança em massa de arquivos.
 
 ## Regras de migração
 

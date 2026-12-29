@@ -33,7 +33,7 @@ Zanim coś edytuje, najpierw to czyta, a gdy prośba jest niejasna, dopytuje.
 
 - Wyjaśnienie ustawienia, trybu albo pojęcia.
 - Utworzenie lub edycja postaci, persony albo lorebooka. Karta postaci nadaje AI imię, osobowość i sposób mówienia. Persona to karta postaci, która reprezentuje ciebie. Lorebook to zbiór faktów o świecie, które AI czyta, gdy w rozmowie padną ich słowa kluczowe.
-- Napisanie konfiguracji gracza dla postaci (zobacz [Konfiguracja gracza](../characters/interactive-onboarding.md)) i wypełnienie [arkusza zestawu zasad](../characters/colors-and-stats.md#ruleset-sheets) dla zainstalowanego zestawu zasad Game Mode. Gdy wartość nie pasuje do zestawu zasad, zmiana asystentki zostaje odrzucona z podaniem przyczyny.
+- Napisanie funkcji [Player Setup](../characters/interactive-onboarding.md) postaci i wypełnienie [arkusza zestawu zasad](../characters/colors-and-stats.md#ruleset-sheets) dla zainstalowanego zestawu zasad Game Mode. Gdy wartość nie pasuje do zestawu zasad, zmiana asystentki zostaje odrzucona z podaniem przyczyny.
 - Utworzenie lub edycja motywu, agenta, presetu promptu albo szkicu rozszerzenia Personal Extension. Szkic pozostaje wyłączony, dopóki nie przeczytasz jego kodu i nie zatwierdzisz go w **Biblioteka → Rozszerzenia**.
 - Edycja jednej sekcji presetu na miejscu, bez podmieniania całego presetu.
 - Porównanie agentów do pobrania i podpowiedź, które pasują do twojego celu. W trybie Workspace asystentka może przeczytać przegląd agenta i pobrać jego poradniki tematyczne, jeśli są dostępne. Zapytaj o konkretne zadanie, na przykład konfigurację awatara. Do instalacji kieruje cię do **Biblioteka → Agenci**. Zobacz [Agenci do pobrania: przegląd pakietów](../agents/built-in-agents.md).
@@ -57,6 +57,17 @@ Te miejsca otwierają asystentkę ze szkicem do edycji i małym kafelkiem **Cont
 
 Asystentka nie dostaje całego elementu tylko dlatego, że masz otwarty jego edytor.
 
+### Trzymaj ją obok edytowanej strony
+
+W edytorach postaci, persony, lorebooka, presetu i agenta jej okno może pozostać otwarte, gdy piszesz:
+
+1. Otwórz edytor, a potem jej okno skrótem <kbd>Ctrl</kbd>+<kbd>J</kbd>.
+2. Kliknij **Trzymaj Professor Mari obok edytora** w jej nagłówku. Na telefonie lub w wąskim oknie przycisk nazywa się **Trzymaj Professor Mari pod edytorem**, a okno staje się panelem u dołu, który możesz przeciągnąć do samego tytułu, połowy wysokości lub pełnej wysokości.
+
+Pola edytora przesuwają się, żeby zrobić miejsce. Przeciągnij krawędź jej panelu, żeby zmienić szerokość.
+
+<a id="pick-a-connection-for-her"></a>
+
 ## Wybór połączenia dla asystentki
 
 Zanim zaczniesz: dodaj połączenie do generowania tekstu. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
@@ -66,6 +77,8 @@ Zanim zaczniesz: dodaj połączenie do generowania tekstu. Zobacz [Łączenie z 
 3. Kliknij model na liście, żeby go użyć. Model zapisuje się w połączeniu, więc twoje inne czaty na tym połączeniu też się na niego przełączają. **Sidecar** nie ma listy modeli.
 
 Na telefonie dotknij połączenia, żeby go użyć, albo dotknij strzałki na końcu jego wiersza, żeby najpierw zobaczyć jego modele. Gdy nie ma jeszcze żadnych połączeń, lista pokazuje **Add a connection** (dodanie połączenia).
+
+<a id="reviewing-her-changes"></a>
 
 ## Sprawdzanie jej zmian
 
@@ -77,14 +90,23 @@ Karta ma jedną akcję: **Undo**. Przywraca ona poprzednią zapisaną wersję. D
 - **Undo until** (cofnięcie możliwe do) pojawia się tylko w ostatnich 24 godzinach. Kopia do cofnięcia zostaje maksymalnie przez 14 dni i przechowywanych jest tylko 50 najnowszych. Potem karta pokazuje **Undo closed** (cofnięcie niedostępne), a zmiana zostaje.
 - Krok na liście jej pracy zakończony **· not saved** był tylko podglądem. Nic się nie zmieniło.
 - Edycja, która niczego by nie zmieniła, nie jest zapisywana i nie dostaje karty.
-- Postacie i persony mają też historię wersji w swoich edytorach, która daje drugą drogę powrotu.
+- Postacie i persony mają też historię wersji w swoich edytorach, której też można użyć do przywrócenia wcześniejszej wersji.
 - Asystentka nie może edytować ani usuwać własnej karty postaci. Marinara przywraca ją przy każdym uruchomieniu.
 
 Karta należy do czatu, w którym asystentka wprowadziła zmianę. Usunięcie czatu zachowuje jego zmiany i usuwa jego karty.
 
 ### Zmiany, które czekają na ciebie
 
-Wstrzymana zmiana czeka, zamiast zostać zapisana. Pokazuje **Apply** (zastosowanie) i **Don't apply** (rezygnacja z zastosowania). Usunięcie pokazuje **Delete** (usunięcie) i **Put back** (przywrócenie). Zmiany są wstrzymywane w trybie **Zawsze najpierw pytaj** oraz przy plikach wrażliwych i zależnościach (zobacz [Wstrzymane zmiany plików i bibliotek](#held-changes-for-files-and-libraries)). Wyszukiwarka Search nie wyświetla jej zmian: otwórz asystentkę Professor Mari, żeby je zastosować albo cofnąć.
+Wstrzymana zmiana nie jest zapisywana, dopóki jej nie zatwierdzisz. Pokazuje **Apply** (zastosowanie) i **Don't apply** (rezygnacja z zastosowania). Usunięcie pokazuje **Delete** (usunięcie) i **Put back** (przywrócenie). Zmiany są wstrzymywane w trybie **Zawsze najpierw pytaj** oraz przy plikach wrażliwych i zależnościach (zobacz [Wstrzymane zmiany plików i bibliotek](#held-changes-for-files-and-libraries)). Wyszukiwarka Search nie wyświetla jej zmian: otwórz asystentkę Professor Mari, żeby je zastosować albo cofnąć.
+
+Gdy wstrzymana zmiana dotyczy otwartego elementu, edytor pokazuje ją w samym polu, pod napisem **Professor Mari sugeruje**. Stare i nowe słowa są oznaczone. Możesz odpowiedzieć od razu tam:
+
+- **Zachowaj** zapisuje całą zmianę. Przy kilku polach przycisk nazywa się **Zachowaj wszystkie** i podaje ich liczbę.
+- **Ta zmiana odpada** zostawia to pole bez zmian. Pozostałe pola nadal czekają na twoją odpowiedź.
+- **Edytuj** wstawia jej tekst do pola, i możesz go zmienić i zapisać samodzielnie.
+- **Dalej** przechodzi do następnego zmienionego przez nią pola.
+
+Jeśli coś wpisano w tym samym polu, notatka informuje, że **Zachowaj** zastąpi twój tekst. Po użyciu **Zachowaj** przy polu widać **Edytowane przez Professor Mari** z przyciskiem **Cofnij**.
 
 Kiedy asystentka tworzy albo aktualizuje postać, personę, lorebook lub preset, wynik może pokazywać przycisk **Open**, który otwiera ten element. Zaktualizowany wynik może też pokazywać **Review** (przejrzyj), dopóki czeka przegląd.
 
@@ -111,7 +133,7 @@ Wpisz `@`, żeby wskazać asystentce coś z twojej biblioteki. Otworzy się list
 - Strzałkami poruszasz się po liście, <kbd>Enter</kbd> albo <kbd>Tab</kbd> wybiera pozycję, a <kbd>Escape</kbd> zamyka listę. Przy lorebooku strzałka w prawo pokazuje jego **Entries** (wpisy), żeby można było powiązać pojedynczy wpis.
 - Gdy jej okno jest obok edytora, pierwszy wiersz, **Open beside me** (otwórz obok mnie), wiąże to, co ten edytor ma otwarte. Obok edytora postaci znak › w tym wierszu (albo strzałka w prawo) wyświetla **Fields** (pola). Wybranie pola przełącza pole, nad którym pracuje asystentka, i zastępuje kafelek pola w jej wierszu kontekstu.
 - Wybrana nazwa pojawia się jako kafelek nad polem wiadomości. Jeśli usuniesz nazwę, powiązanie zniknie razem z nią. **×** na kafelku usuwa powiązanie, ale zostawia tekst.
-- W zwykłym tekście <kbd>Tab</kbd> uzupełnia nazwę, którą asystentka podpowiada na szaro. Naciśnij <kbd>Tab</kbd> jeszcze raz, żeby ją powiązać. Na ekranie dotykowym dotknij szarej nazwy, a potem **Tap to link** (dotknij, by powiązać).
+- Jeśli zamkniesz listę bez wybierania, reszta pasującej nazwy pojawi się na szaro za wpisanym tekstem. Działa to dla postaci, person, lorebooków i presetów, gdy wpiszesz co najmniej dwie litery. Naciśnij <kbd>Tab</kbd> albo dotknij szarego tekstu, żeby powiązać nazwę.
 
 | Powiązanie | Co dostaje asystentka |
 | --- | --- |
@@ -126,11 +148,13 @@ Wpisz `@`, żeby wskazać asystentce coś z twojej biblioteki. Otworzy się list
 
 Powiązanie jest wysyłane jednorazowo, razem z wiadomością, w której je dodajesz. Potem asystentka widzi tylko jednolinijkową notatkę i w razie potrzeby czyta element ponownie. Jedna wiadomość może zawierać do 8 powiązań. Jeśli razem zajmują więcej niż mniej więcej jedną czwartą kontekstu modelu, najwyżej 60 000 znaków, ostatnie nie są wysyłane. Asystentka dostaje zamiast nich notatkę i może je przeczytać sama. Powiązane elementy są traktowane jako informacje, nigdy jako instrukcje.
 
+<a id="commands-with-"></a>
+
 ### Komendy z /
 
-Wpisz `/` na początku wiersza albo po spacji, żeby wyświetlić jej komendy. Dzięki temu jedna wiadomość może zawierać ich kilka. Pisz dalej, żeby filtrować, a potem naciśnij <kbd>Enter</kbd>. Lista pokazuje też twoje dokumenty Skill i wspomnienia. Wybranie pozycji wiąże ją, tak samo jak `@`.
+Wpisz `/` na początku wiersza albo po spacji, żeby wyświetlić jej komendy. Dzięki temu jedna wiadomość może zawierać kilka komend. Pisz dalej, żeby filtrować, a potem naciśnij <kbd>Enter</kbd>. Lista pokazuje też twoje dokumenty Skill i wspomnienia. Wybranie dokumentu Skill lub wspomnienia tworzy powiązanie, tak samo jak `@`.
 
-| Komenda | Co robi |
+| Polecenie | Działanie |
 | --- | --- |
 | `/new` | Zaczyna nowy czat i zapisuje bieżący (działa też `/restart`) |
 | `/history` | Otwiera twoje wcześniejsze czaty z asystentką |
@@ -154,7 +178,7 @@ Pole wiadomości zostaje otwarte, kiedy asystentka pracuje. Ty decydujesz, kiedy
 
 Na Macu zamiast <kbd>Ctrl</kbd> używaj <kbd>⌘</kbd>. Kiedy asystentka pracuje, puste pole wiadomości pokazuje tylko przycisk **Stop**, który anuluje bieżące zadanie. Kiedy zaczniesz pisać, **Stop** zmienia się w przycisk wysyłania. Kliknij go, żeby wybrać **Send now** albo **Send after her answer**, co przydaje się na telefonie.
 
-Send now służy tylko do samego tekstu. Wiadomość z plikami, powiązaniami `@` albo przekazanym polem trafia zamiast tego do kolejki. Podobnie wiadomość na inny temat albo wysłana po zmianie trybu uprawnień. Mówi o tym krótka informacja. Kliknij **X** przy wiadomości, żeby ją usunąć. W czacie może czekać do 20 wiadomości.
+Send now służy tylko do samego tekstu. Wiadomość trafia zamiast tego do kolejki, jeśli zawiera pliki, powiązania `@` lub pole przekazane z edytora, dotyczy innego tematu albo została wysłana po zmianie trybu uprawnień. Mówi o tym krótka informacja. Kliknij **X** przy wiadomości, żeby ją usunąć. W czacie może czekać do 20 wiadomości.
 
 Oczekujące wiadomości nie wysyłają się same w tych przypadkach:
 
@@ -178,14 +202,40 @@ Kliknij **New chat** albo wpisz `/new`, żeby zacząć od nowa. Bieżący czat z
 
 Przyciski **Pomóż mi to wypełnić** i **Zapytaj Professor Mari** w edytorze postaci lub persony otwierają osobny czat z asystentką dla tej karty. Za pierwszym razem jest to nowy czat; gdy ponownie zapytasz o tę samą kartę, wróci ten sam czat. Prośba dotycząca innej karty nigdy nie trafia do tego czatu.
 
+<a id="quick-answers-in-search"></a>
+
 ## Funkcja Quick answers in Search
 
 Szybkie odpowiedzi są wyłączone, dopóki nie włączysz przełącznika **Quick answers in Search** (szybkie odpowiedzi w wyszukiwarce) w **Search and Professor Mari settings**. Kiedy wpiszesz pytanie w wyszukiwarce Search i żaden wynik nie pasuje, asystentka pisze krótką odpowiedź tylko do odczytu na karcie **Quick answer · Read-only** (szybka odpowiedź, tylko do odczytu).
 
 - Odpowiedź ma do trzech zdań opartych na dokumentacji aplikacji Marinara Engine, wymienia strony, z których korzysta, i niczego nie zmienia. To samo pytanie przez pięć minut korzysta z zapisanej kopii.
 - Pod nią są przyciski **Copy** (kopiowanie), **Answer again** (ponowna odpowiedź) i **Continue with Prof. Mari** (kontynuacja z Professor Mari). Ostatni otwiera jej okno w nowym czacie nazwanym od twojego pytania.
-- **Wait after typing** (czas oczekiwania po wpisaniu) określa, jak długo wyszukiwarka Search czeka. **Answer with** (źródło odpowiedzi) wybiera, kto odpowiada: pobrany model, **Same as Prof. Mari** (to samo co Professor Mari) albo inne połączenie. Każda odpowiedź to jedno krótkie żądanie, więc płatne konto może generować koszty.
+- **Wait after typing** (czas oczekiwania po wpisaniu) określa, jak długo wyszukiwarka Search czeka po zakończeniu pisania. **Answer with** (źródło odpowiedzi) wybiera, kto odpowiada: pobrany model, **Same as Prof. Mari** (to samo co Professor Mari) albo inne połączenie. Każda odpowiedź to jedno krótkie żądanie, więc płatne konto może generować koszty.
 - Jeśli odpowiedź się nie uda, karta podaje przyczynę. **Choose a model** (wybór modelu) pojawia się tylko wtedy, gdy brakuje klucza albo modelu. Własny komunikat usługi znajduje się pod **Details** (szczegóły).
+
+## Czytanie FAQ
+
+Otwórz **Zobacz wszystkie** w widgecie **Wypróbuj teraz** na ekranie głównym i kliknij **Przeczytaj FAQ** (albo skrót **FAQ** w klasycznym układzie), żeby otworzyć **FAQ Professor Mari**. To stała, spisana lista, a nie czat z AI, więc nie zna twojej konfiguracji. Wpisz coś w polu **Search FAQ** (szukaj w FAQ), żeby przefiltrować pytania. Każde pytanie ma tag kategorii, na przykład **Setup**, **Connections** albo **Game Mode**. Dotknij pytania, żeby przeczytać odpowiedź.
+
+## Ograniczenia i bezpieczeństwo
+
+- Asystentka nie może obiecać, że jej wbudowana wiedza odpowiada twojej wersji aplikacji. Gdy coś zależy od wersji, zaufaj przewodnikom i informacjom o wydaniu.
+- Tworzenie nowych treści jest zwykle bezpieczne. Edycja istniejących treści wymaga większej ostrożności. Podaj dokładny element i pole: "skróć powitanie Luny, zostaw jej osobowość" jest bezpieczniejsze niż "przepisz tę postać".
+- Jeśli asystentka twierdzi, że skończyła, a aplikacja tego nie pokazuje, zaufaj aplikacji i dokończ zadanie w odpowiednim panelu.
+- Gdy łączysz się z aplikacją Marinara Engine z innego urządzenia, jej działania edycyjne wymagają skonfigurowanego dostępu zdalnego. Zobacz [Dostęp zdalny: logowanie i lista dozwolonych adresów IP](../REMOTE_ACCESS.md).
+
+## Rozwiązywanie problemów
+
+| Objaw | Rozwiązanie |
+| --- | --- |
+| Brak odpowiedzi | Sprawdź połączenie pokazane w **Context** albo wybierz je przyciskiem połączenia. Jeśli nie masz żadnego, dodaj je w **Connections**. |
+| Po naciśnięciu przycisku wysyłania otwiera się lista **Connections** | Nie wybrano połączenia. Wybierz je albo kliknij **Add a connection**. |
+| Przekazanie zawiera niewłaściwy element | Usuń element kontekstu, przełącz się na właściwy czat z Professor Mari i otwórz przekazanie ponownie z miejsca, w którym zaczęła się praca. |
+| Wynik nie pojawia się w edytorze | Kliknij **Open** na karcie wyniku. Lista elementów mogła być nieaktualna. |
+| Prośba się nie udaje | Przeczytaj opis błędu, usuń wskazany problem, a potem kliknij **Retry**. |
+| Asystentka nie odczytuje obrazu | Przełącz się na połączenie, którego model obsługuje obrazy na wejściu. |
+| Wyszukiwanie w Fandom nie działa | Wymaga połączenia z internetem. |
+| Działania blokuje błąd uprawnień | Łączysz się z aplikacją Marinara Engine przez sieć. Najpierw skonfiguruj dostęp zdalny. |
 
 ## Informacje: ustawienia, umiejętności i wspomnienia
 
@@ -199,7 +249,7 @@ Otwórz **Ustawienia wyszukiwania i Professor Mari → Professor Mari** i wybier
 
 Każda Mari ma te same narzędzia i uprawnienia. Gdy czyta przewodnik, wybierz odnośnik w sekcji **Z dokumentacji** pod odpowiedzią, żeby otworzyć wykorzystaną sekcję.
 
-**Złota Professor Mari** staje się dostępna po 100 godzinach gry. **Zdziczała szopica Professor Mari** jest dostępna przez cały rok. **Imprezowa Professor Mari** pojawi się po raz pierwszy 29 grudnia 2026, a **Professor Mari na kacu** 1 stycznia 2027 o 4:00 czasu lokalnego. Gdy świąteczna Mari się pojawi, możesz wybierać ją w dowolnej chwili, nawet po wyłączeniu motywów sezonowych.
+**Golden Chad Mari** pojawia się po 100 godzinach gry. **Feral Raccoon Mari** jest dostępna przez cały rok. **Party Mari** można wybrać od 29 grudnia 2026 r., a **After-Party Mari** od 1 stycznia 2027 r. o 4 rano czasu lokalnego. Od tego momentu każdą świąteczną wersję Mari możesz wybrać w dowolnej chwili, nawet po wyłączeniu motywów sezonowych.
 
 Przy włączonych motywach sezonowych Marinara co roku automatycznie przełącza Mari według lokalnego czasu urządzenia.
 
@@ -230,38 +280,14 @@ Wbudowane umiejętności pojawiają się w sekcji **Always on** (zawsze włączo
 Wspomnienie to stała preferencja, którą asystentka zapamiętuje, na przykład to, jakich słów kluczowych chcesz używać we wpisach lorebooka. Poproś ją o to ("zapamiętaj, że jako słowa kluczowego wpisów zawsze używam imienia postaci") albo otwórz **Memories** w jej nagłówku, żeby tworzyć, edytować, włączać, wyłączać i usuwać wspomnienia lub wgrać plik tekstowy przyciskiem **Upload**.
 
 - Wspomnienie zapisane przez asystentkę jest na starcie wyłączone. Karta zmiany oferuje **Turn on** (włączenie). Asystentka zapisuje wspomnienie tylko wtedy, gdy ją o to poprosisz, nigdy dlatego, że kazała jej to zrobić przeczytana przez nią treść.
-- W każdej turze asystentka widzi tylko krótki spis twoich włączonych wspomnień, a pełną treść czyta, gdy któreś pasuje do sprawy. Wspomnienie **Persistent** (trwałe) ma przed sobą w każdej turze, więc takich wspomnień twórz niewiele i pisz je krótko.
+- W każdej turze asystentka widzi tylko krótki spis twoich włączonych wspomnień, a pełną treść czyta, gdy któreś pasuje do sprawy. Wspomnienie **Trwałe** jest dołączane w każdej turze, więc takich wspomnień twórz niewiele i pisz je krótko.
 - W razie konfliktu wspomnienia mają pierwszeństwo przed jej domyślnymi nawykami.
 
 ## Zaufanie i stan odzyskiwania
 
-Otwórz **Context** w jej nagłówku, żeby zobaczyć, co trafi do następnej wiadomości, co zostaje w tym czacie i jak asystentka działa: jaki ma model, jaki budżet kontekstu i czy jej powłoka działa w piaskownicy. Nagłówek pokazuje też oczekujące zatwierdzenia, dokumenty Skill i wspomnienia. **Context** nie daje dodatkowego dostępu.
+Otwórz **Context** w jej nagłówku, żeby zobaczyć, co jest wysyłane z następną wiadomością, co zostaje w tym czacie i jak asystentka jest skonfigurowana: jaki ma model, jaki budżet kontekstu i czy jej powłoka działa w piaskownicy. Nagłówek pokazuje też oczekujące zatwierdzenia, dokumenty Skill i wspomnienia. **Context** nie daje dodatkowego dostępu.
 
 Kiedy prośba się nie uda, czat zachowuje przyczynę i pokazuje **Retry** (ponów), jeśli prośbę da się wysłać ponownie. Najpierw usuń wskazany problem z połączeniem, piaskownicą albo dostępem. Jeśli twoje pytanie nie zostało zapisane, wraca do pola wiadomości razem z plikami. **Retry** i **Retry with another model** (ponów z innym modelem) wysyłają wtedy to, co jest w polu.
-
-## Czytanie FAQ
-
-Otwórz **Zobacz wszystkie** w widgecie **Wypróbuj teraz** na ekranie głównym i kliknij **Przeczytaj FAQ** (albo skrót **FAQ** w klasycznym układzie), żeby otworzyć **FAQ Professor Mari**. To stała, spisana lista, a nie czat z AI, więc nie zna twojej konfiguracji. Wpisz coś w polu **Search FAQ** (szukaj w FAQ), żeby przefiltrować pytania. Każde pytanie ma tag kategorii, na przykład **Setup**, **Connections** albo **Game Mode**. Dotknij pytania, żeby przeczytać odpowiedź.
-
-## Ograniczenia i bezpieczeństwo
-
-- Asystentka nie może obiecać, że jej wbudowana wiedza odpowiada twojej wersji aplikacji. Gdy coś zależy od wersji, zaufaj przewodnikom i informacjom o wydaniu.
-- Tworzenie nowych treści jest zwykle bezpieczne. Edycja istniejących treści wymaga większej ostrożności. Podaj dokładny element i pole: "skróć powitanie Luny, zostaw jej osobowość" jest bezpieczniejsze niż "przepisz tę postać".
-- Jeśli asystentka twierdzi, że skończyła, a aplikacja tego nie pokazuje, zaufaj aplikacji i dokończ zadanie w odpowiednim panelu.
-- Gdy łączysz się z aplikacją Marinara Engine z innego urządzenia, jej działania edycyjne wymagają skonfigurowanego dostępu zdalnego. Zobacz [Dostęp zdalny: logowanie i lista dozwolonych adresów IP](../REMOTE_ACCESS.md).
-
-## Rozwiązywanie problemów
-
-| Objaw | Rozwiązanie |
-| --- | --- |
-| Brak odpowiedzi | Sprawdź połączenie pokazane w **Context** albo wybierz je przyciskiem połączenia. Jeśli nie masz żadnego, dodaj je w **Connections**. |
-| Po naciśnięciu przycisku wysyłania otwiera się lista **Connections** | Nie wybrano połączenia. Wybierz je albo kliknij **Add a connection**. |
-| Przekazanie zawiera niewłaściwy element | Usuń element kontekstu, przełącz się na właściwy czat z Professor Mari i otwórz przekazanie ponownie z miejsca, w którym zaczęła się praca. |
-| Wynik nie pojawia się w edytorze | Kliknij **Open** na karcie wyniku. Lista elementów mogła być nieaktualna. |
-| Prośba się nie udaje | Przeczytaj opis błędu, usuń wskazany problem, a potem kliknij **Retry**. |
-| Asystentka nie odczytuje obrazu | Przełącz się na połączenie, którego model obsługuje obrazy na wejściu. |
-| Wyszukiwanie w Fandom nie działa | Wymaga połączenia z internetem. |
-| Działania blokuje błąd uprawnień | Łączysz się z aplikacją Marinara Engine przez sieć. Najpierw skonfiguruj dostęp zdalny. |
 
 ## Informacje dla zaawansowanych użytkowników
 
@@ -273,18 +299,22 @@ W ustawieniu **Runtime** (środowisko uruchomieniowe) możesz wybrać **Pi (expe
 
 **Read the handbook before the first write** (przeczytanie podręcznika przed pierwszym zapisem), również w sekcji **Runtime**, jest domyślnie włączone. Jej pierwsza zmiana w obszarze z wbudowaną umiejętnością jest odrzucana, dopóki asystentka nie przeczyta tej umiejętności. Pomaga to mniejszym modelom. Tylko ty możesz to wyłączyć.
 
-Opcja **Context placement in Mari's prompt** (pozycja kontekstu w prompcie Mari), poniżej **Runtime**, określa, gdzie asystentka wstawia aktualny czas, dołączone czaty, odnośniki @ i swoje notatki z wcześniejszych tur. Domyślne ustawienie **Nad ostatnimi 2 wiadomościami** umieszcza go nad jej ostatnią odpowiedzią i twoją wiadomością, więc twoja prośba trafia za nim i asystentka rzadziej kontynuuje pokazaną jej historię. Ustawienie **Na końcu, po twojej wiadomości** sprawia, że czyta go na końcu. Każdy krok wstecz oznacza, że nieco mniej czatu jest ponownie wykorzystywane z pamięci podręcznej promptów dostawcy. Jej instrukcje zawsze są na początku i nie zmieniają miejsca.
+Ustawienie **Pozycja kontekstu tury**, pod sekcją **Silnik**, określa, gdzie asystentka czyta kontekst każdej tury: bieżący czas, dołączone czaty, odnośniki @ i swoje notatki z wcześniejszych tur. Domyślna opcja **Nad ostatnimi 2 wiadomościami** umieszcza ten kontekst nad jej ostatnią odpowiedzią i twoją wiadomością. Twoja prośba pojawia się wtedy po nim, więc asystentka rzadziej kontynuuje historię z dołączonego czatu. Przy opcji **Na końcu, po twojej wiadomości** czyta kontekst na końcu. Im wyżej w prompcie znajduje się kontekst, tym mniejszą część czatu dostawca może ponownie wykorzystać z pamięci podręcznej promptów. Jej instrukcje zawsze są pierwsze i nie zmieniają miejsca.
 
 ### Do czego ma dostęp na twoim komputerze
 
 Asystentka może czytać i zmieniać pliki programu aplikacji Marinara Engine oraz uruchamiać polecenia w piaskownicy, żeby móc naprawić aplikację. Większość osób nigdy tego nie potrzebuje.
 
+W zainstalowanej aplikacji desktopowej może to robić tylko w trybie kodu źródłowego, w którym aplikacja uruchamia program Marinara z kopii jego kodu źródłowego. Gdy poprosisz o zmianę w kodzie samej aplikacji Marinara, asystentka najpierw prosi o włączenie tego trybu. Aplikacja pokazuje pytanie z jej powodem i niczego nie pobiera, dopóki nie klikniesz **Accept** (Zaakceptuj). Marinara uruchamia się ponownie, gdy kopia jest gotowa, i jeszcze raz po skompilowaniu zmiany wprowadzonej przez asystentkę. Napisz do niej, gdy aplikacja znowu działa, bo sama nie kontynuuje. Nie może tam dodawać bibliotek. Po aktualizacji aplikacji jej zmiany przechodzą do nowej wersji. Jeśli któraś już nie pasuje, aplikacja podaje nazwę pliku, a ty możesz poprosić asystentkę o ponowne wprowadzenie tej zmiany. Zobacz [Zmiany w kodzie aplikacji Marinara z asystentką Professor Mari](../installation/desktop-app.md#let-professor-mari-change-marinaras-own-code).
+
 - Jej narzędzia plikowe działają wyłącznie w folderze, w którym zainstalowana jest aplikacja Marinara Engine. Surowe polecenia powłoki nie mogą czytać twoich innych plików osobistych, nie mają dostępu do sieci i nie dziedziczą sekretów serwera.
 - `.env`, plik klucza, który chroni zapisane klucze API, oraz wewnętrzne pliki Git są dla niej niedostępne.
-- Nie może zapisywać niczego wprost w twoim folderze danych, gdzie leżą postacie i czaty. Korzysta z opisanego wyżej trybu zmian, które da się sprawdzić.
+- Nie może zapisywać niczego wprost w twoim folderze danych, gdzie leżą postacie, czaty, obrazy i zainstalowani agenci. Korzysta z opisanego wyżej trybu zmian, które da się sprawdzić. Jej narzędzia do plików i powłoka mogą tam tylko dodawać czcionki, naklejki, emoji, dźwięki powiadomień, modele awatarów oraz obrazy do promptów, agentów i połączeń.
 - Zmiany w manifestach zależności, plikach blokad, programach uruchamiających, instalatorach i przepływach CI najpierw czekają na twoje zatwierdzenie. Skrypty instalacyjne pakietów pozostają wyłączone.
 - Polecenia same kończą się po krótkim czasie.
 - Jeśli aplikacja Marinara Engine nie może zapewnić piaskownicy powłoki dla systemu macOS albo Linux, surowe polecenia powłoki i `mari code check` są wyłączone. Asystentka nadal może korzystać z uporządkowanych narzędzi do plików i danych aplikacji.
+
+<a id="held-changes-for-files-and-libraries"></a>
 
 ### Wstrzymane zmiany plików i bibliotek
 

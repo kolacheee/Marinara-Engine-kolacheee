@@ -1,8 +1,10 @@
 # macOS / Linux 安装指南
 
+> **注意：** 全新安装时，请使用[桌面应用](desktop-app.md)。它不需要 Node.js、Git 或浏览器，还可以从你已有的安装复制数据。以后的某个版本会移除 `start.sh` 启动脚本；见[将现有安装迁移到应用](../UPGRADING.md#move-an-existing-install-into-an-app)。今后仍支持用 [Docker 或 Podman](containers.md) 以无头方式（没有窗口）运行 Marinara，例如在服务器上。[手动搭建](#manual-setup-without-the-launcher)的方式会保留。
+
 在 Mac 或 Linux 电脑上安装 Marinara Engine，并用 `start.sh` 启动脚本启动它。装好后，Marinara 就运行在你自己的电脑上。
 
-## 准备工作
+## 开始之前
 
 需要两个工具：
 
@@ -109,6 +111,8 @@ AUTO_OPEN_BROWSER=false
 
 运行 `./start.sh` 时会先更新 Marinara。聊天、角色和设置都会原样保留。如果你自己改过代码，启动脚本会把这些改动暂存起来，更新完再放回去。跳过更新、应用内的 **应用更新** 按钮和手动命令，见[升级 Marinara Engine](../UPGRADING.md#macos-and-linux)。
 
+<a id="manual-setup-without-the-launcher"></a>
+
 ## 不用启动脚本的手动搭建
 
 大多数人用启动脚本就够了。想每一步都自己来，就需要 pnpm。Node.js 24 自带 Corepack，一个用来启用 pnpm 的工具；Node.js 25 则没有。
@@ -181,11 +185,12 @@ rm -rf node_modules .pnpm .pnpm-store
 ./start.sh
 ```
 
-更多解决办法见 [Marinara Engine 故障排查](../TROUBLESHOOTING.md)。
+更多解决办法，见 [Marinara Engine 故障排查](../TROUBLESHOOTING.md)。
 
 ## 相关指南
 
 - [Marinara Engine 安装](../INSTALLATION.md)
+- [桌面应用安装指南](desktop-app.md)
 - [升级 Marinara Engine](../UPGRADING.md)
 - [远程访问：登录与 IP 允许列表](../REMOTE_ACCESS.md)
 - [Marinara Engine 故障排查](../TROUBLESHOOTING.md)

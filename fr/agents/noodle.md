@@ -84,8 +84,8 @@ Ton propre profil propose **Edit Profile** (modifier le profil). Modifie les cha
 
 Quand tu modifies le profil d'un personnage, deux réglages supplémentaires apparaissent sous les champs. Ils s'enregistrent aussitôt.
 
-- **Use this character's image instructions in Noodle images** (utiliser les instructions d'image de ce personnage dans les images Noodle) : ajoute aux images Noodle du personnage ses **Selfie instructions** (instructions pour les selfies), tirées de l'onglet **Images** de l'éditeur de personnage. **Edit image instructions** (modifier les instructions d'image) ouvre ce champ dans l'éditeur de personnage (Noodle 1.5.17 ou une version plus récente, dans Marinara Engine avec la Capability API 1.826 ou plus récente ; les anciennes versions de Noodle ouvrent l'onglet **Conversation**). Slurp utilise le même choix tant que tu n'en as pas défini un pour ce personnage dans Slurp. Il faut Noodle 1.5.4 ou une version plus récente.
-- **Image connection** (connexion d'image) : choisit le modèle d'image des images Noodle de ce personnage. **Use Noodle image connection** (utiliser la connexion d'image de Noodle) garde celui des [réglages de Noodle](noodle-settings.md#image-generation). Il faut Noodle 1.5.5 ou une version plus récente.
+- **Use this character's image instructions in Noodle images** (utiliser les instructions d'image de ce personnage dans les images Noodle) : ajoute aux images Noodle du personnage ses **Selfie instructions** (instructions pour les selfies), tirées de la section **Images** de l'éditeur de personnage. **Edit image instructions** (modifier les instructions d'image) ouvre ce champ dans l'éditeur de personnage. Slurp utilise le même choix tant que tu n'en as pas défini un pour ce personnage dans Slurp.
+- **Image connection** (connexion d'image) : choisit le modèle d'image des images Noodle de ce personnage. **Use Noodle image connection** (utiliser la connexion d'image de Noodle) garde celui des [réglages de Noodle](noodle-settings.md#image-generation).
 
 Un profil affiche aussi les compteurs **Following** et **Followers**, et trois onglets : **Posts**, **Likes** et **Media** (les publications qui contiennent une image).
 
@@ -99,7 +99,7 @@ Ton persona peut suivre n'importe quel personnage invité qui a un profil Noodle
 
 ### Changer de compte
 
-Chaque persona a son propre compte Noodle. En bas de la barre latérale de gauche, le nom et l'avatar de ton persona forment un bouton. Clique dessus pour ouvrir **Switch account** (changer de compte) et choisir un autre persona. Ce changement détermine sous quel persona tu publies, aimes, réponds et suis des comptes dans Noodle. Chaque chat garde son propre persona.
+Chaque persona a son propre compte Noodle. En bas de la barre latérale de gauche, le nom et l'avatar de ton persona forment un bouton. Clique dessus pour ouvrir **Changer de compte** et choisir un autre persona. Ce changement détermine sous quel persona tu publies, aimes, réponds et suis des comptes dans Noodle. Chaque chat garde son propre persona.
 
 ## Actualiser la timeline
 

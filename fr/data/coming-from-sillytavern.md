@@ -9,7 +9,7 @@ Pour transférer tes personnages, chats, presets et World Info, voir [Importer d
 ## La même fonction, sous son nom dans Marinara
 
 | Dans SillyTavern | Dans Marinara | Où | |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------- |
+| --- | --- | --- | --- |
 | Presets Chat Completion, AI Response Configuration (échantillonnage) | [Presets](../prompts/presets.md) | Bibliothèque → **Presets**. Température, Top P/K, Min P et les pénalités sont les **Paramètres** du preset | [Montre-moi](#show-presets) |
 | Prompt Manager | [Sections de preset](../prompts/presets.md) | Bibliothèque → **Presets**, ouvre un preset → **Ordre du prompt** | [Montre-moi](#show-presets) |
 | Configurations de chat enregistrées, valeurs par défaut des chats | [Configurations de chat](../chats/settings-profiles.md) | Bibliothèque → **Configurations de chat**, ou Nouveau Roleplay → **Utiliser une configuration de chat** | [Montre-moi](#show-settingsProfiles) |
@@ -51,10 +51,12 @@ Pour voir le prompt entier avant d'envoyer quoi que ce soit et modifier chaque p
 - **La recherche trouve tout.** **Ctrl+K** trouve les chats, personnages, réglages et guides, exécute des commandes et répond aux questions avec l'aide de Professor Mari.
 - **Professor Mari.** L'assistante intégrée de Marinara répond aux questions sur l'application et peut créer des personnages, lorebooks et agents pour toi. Ouvre son chat depuis l'accueil.
 
+<a id="not-available-or-different"></a>
+
 ## Fonctions absentes ou différentes
 
 | Dans SillyTavern | Dans Marinara |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | STscript (pipes, variables, fermetures, `/run`) | Un ensemble fixe de [commandes slash](../chats/slash-commands.md). Elles ne s'enchaînent pas et n'exécutent pas de scripts. Pour du texte répété, utilise une réponse rapide personnalisée ou une macro. |
 | Biais des logits | Non disponible. |
 | CFG (guidage sans classificateur) | Non disponible. |

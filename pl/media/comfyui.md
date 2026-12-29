@@ -2,7 +2,7 @@
 
 Marinara Engine wysyła żądania obrazów i wideo do lokalnego serwera ComfyUI, a żądania obrazów także do punktu końcowego RunPod Serverless, na którym działa ComfyUI. Lokalny model obrazów może korzystać z prostego workflow wbudowanego w aplikację Marinara Engine. Wideo i zaawansowana konfiguracja obrazów wymagają własnego workflow w formacie API, czyli workflow wyeksportowanego z ComfyUI jako plik JSON.
 
-Kod JSON wklejony do aplikacji Marinara Engine to migawka. Marinara nie śledzi na bieżąco workflow otwartego w ComfyUI. Po zmianie workflow w ComfyUI przetestuj go, wyeksportuj jeszcze raz i podmień kod JSON zapisany w aplikacji Marinara Engine.
+Kod JSON wklejony do aplikacji Marinara Engine to migawka. Zapisany kod JSON nie jest synchronizowany z workflow otwartym w ComfyUI. Po zmianie workflow w ComfyUI przetestuj go, wyeksportuj jeszcze raz i podmień kod JSON zapisany w aplikacji Marinara Engine.
 
 ## Zanim zaczniesz
 
@@ -20,7 +20,9 @@ Lokalny model językowy i model do obrazów mogą nie zmieścić się w pamięci
 4. Ustaw panel **Local image defaults** (domyślne ustawienia obrazów lokalnych) w modelu obrazów. Te wartości zastępują odpowiadające im symbole zastępcze w workflow.
 5. Wklej workflow, zapisz i kliknij **Test image** (test obrazu).
 
-Jeśli się nie udało, zobacz [Rozwiązywanie problemów](#troubleshooting).
+Jeśli test się nie uda, zobacz [Rozwiązywanie problemów](#troubleshooting).
+
+<a id="use-an-authenticated-proxy"></a>
 
 ## Korzystanie z proxy wymagającego uwierzytelniania
 
@@ -28,10 +30,10 @@ ComfyUI nie ma własnego logowania. Gdy proxy przed nim wymaga tokenu albo dodat
 
 1. Jeśli proxy sprawdza token, otwórz **Połączenia**, edytuj połączenie ComfyUI i wpisz token w polu **Klucz API**. Marinara wysyła go jako nagłówek `Authorization: Bearer`. Wartość, która zawiera już schemat uwierzytelniania, na przykład `Basic ...`, jest wysyłana bez zmian.
 2. Zapisz połączenie.
-3. Jeśli proxy potrzebuje dodatkowych nagłówków HTTP, które nie zawierają sekretów, otwórz model obrazów lub wideo i rozwiń panel **Local image defaults** albo **Video defaults** (domyślne ustawienia wideo). W polu **Custom Request Headers** (własne nagłówki żądań) wpisz obiekt JSON.
+3. Jeśli proxy potrzebuje dodatkowych nagłówków HTTP, które nie zawierają sekretów, otwórz model obrazów lub wideo i rozwiń panel **Local image defaults** albo **Video defaults** (domyślne ustawienia wideo). W polu **Custom request headers** (własne nagłówki żądań) wpisz obiekt JSON.
 4. Zapisz model i wybierz **Test image** albo **Test video** (test wideo). Błąd 401 lub 403 oznacza, że proxy odrzuciło dane uwierzytelniające.
 
-> **Ostrzeżenie:** Nigdy nie wklejaj sekretów w polu **Custom Request Headers**. Sekrety wpisuj w polu **Klucz API**. Eksport połączenia nie zawiera klucza API.
+> **Ostrzeżenie:** Nigdy nie wklejaj sekretów w polu **Custom request headers**. Sekrety wpisuj w polu **Klucz API**. Eksport połączenia nie zawiera klucza API.
 
 ## Tworzenie i eksport workflow
 
@@ -40,25 +42,32 @@ ComfyUI nie ma własnego logowania. Gdy proxy przed nim wymaga tokenu albo dodat
 3. Ustaw workflow w kolejce ComfyUI i sprawdź, czy powstaje oczekiwany obraz.
 4. Dodaj węzeł wyjściowy. Najbezpieczniejszy wybór to **SaveImage**, ponieważ Marinara odczytuje gotowe obrazy i animacje z historii workflow w ComfyUI.
 5. Zapisz edytowalny workflow pod rozpoznawalną nazwą, na przykład `Marinara_Workflow`.
-6. Wyeksportuj workflow w formacie API. Zależnie od wersji interfejsu ComfyUI ta opcja nazywa się **Save (API Format)**, **Export (API)** albo **Export to API**. Jeśli jest ukryta, włącz w ComfyUI opcje dla programistów (tryb dev).
+6. Wyeksportuj workflow w formacie API. Zależnie od wersji interfejsu ComfyUI ta opcja nazywa się **Save (API format)**, **Export (API)** albo **Export to API**. Jeśli jest ukryta, włącz w ComfyUI opcje dla programistów (tryb dev).
 7. Otwórz wyeksportowany plik `.json` w edytorze tekstu.
 
 Workflow w formacie API różni się od zwykłego workflow z edytora wizualnego. Klucze najwyższego poziomu to identyfikatory węzłów, a każdy węzeł zawiera zwykle `class_type` oraz `inputs`. Eksportuj wersję API; nie wklejaj zwykłego pliku workflow z układem graficznym edytora.
 
+<a id="comfyui-video-workflows"></a>
+
 ## Workflow wideo w ComfyUI
 
-Dodaj połączenie **ComfyUI** w sekcji **Images & video** i otwórz jego model wideo. Wklej workflow w formacie API do wymaganego pola **ComfyUI workflow (optional)**. WAN 2.2 i inne lokalne grafy wideo są obsługiwane, o ile ten sam workflow działa w ComfyUI i zapisuje plik MP4 przez wyjście takie jak podstawowy węzeł **SaveVideo**.
+Dodaj połączenie **ComfyUI** w sekcji **Images & video** i otwórz jego model wideo. Wklej workflow w formacie API do pola **ComfyUI workflow (required)** (workflow ComfyUI, wymagany). WAN 2.2 i inne lokalne grafy wideo są obsługiwane, o ile ten sam workflow działa w ComfyUI i zapisuje plik MP4 przez wyjście takie jak podstawowy węzeł **SaveVideo**.
 
 Workflow wideo może korzystać z tych symboli zastępczych, trzymanych wewnątrz cudzysłowów:
 
 | Symbol zastępczy         | Wartość podstawiana przez aplikację Marinara Engine                 |
-| ------------------------ | ------------------------------------------------------------------- |
+| --- | --- |
 | `%prompt%`               | Skompilowany prompt sceny lub animacji.                             |
 | `%width%`, `%height%`    | `832×480` dla 480p albo `1280×720` dla 720p, zamienione przy 9:16.  |
 | `%seed%`                 | Nowe losowe 32-bitowe ziarno.                                       |
-| `%length%`               | Długość klipu jako liczba klatek przy 16 fps.                       |
+| `%length%`               | Długość klipu jako liczba klatek przy wartości **Klatki na sekundę (FPS)** z połączenia (domyślnie 16).                       |
+| `%fps%` | Liczba klatek na sekundę z połączenia, od 1 do 120. |
+| `%length_s%`, `%duration_seconds%` | Długość klipu w sekundach. |
 | `%model%`                | Wartość Model zapisana w połączeniu, jeśli jest ustawiona.          |
 | `%reference_image_name%` | Nazwa wgranego pliku pierwszej klatki dla węzła **LoadImage**.      |
+| `%reference_image%` | Pierwsza klatka jako dane base64, dla workflow przyjmujących ją w ten sposób (SwarmUI wymaga tego symbolu). |
+
+Workflow storyboardów LTX 2.3 mogą też używać `%global_prompt%`, `%local_prompts%` i `%segment_lengths%`. Zobacz [Storyboardy LTX 2.3](ltx-2-3-storyboards.md#placeholders).
 
 Marinara ustawia workflow w kolejce przez `/prompt`, odpytuje `/history` i pobiera plik MP4 wskazany w wyjściu `gifs` lub `images`. Akcje typu obraz-na-wideo dostarczają `%reference_image_name%`, a testy połączenia z samym tekstem już nie – dlatego to wejście powinno być opcjonalne, gdy jeden workflow ma obsłużyć oba przypadki.
 
@@ -113,7 +122,7 @@ Istotne fragmenty prostego workflow API w wersji **lokalnej** mogą wyglądać t
 To tylko fragment: zachowaj powiązania między węzłami i pozostałe wejścia z wyeksportowanego workflow. Symbol zastępczy promptu można umieścić w dłuższym tekście, żeby dokleić stałe tagi z przodu lub z tyłu. Symbol liczbowy powinien zwykle stanowić całą wartość. W kopii workflow dla RunPod usuń cudzysłowy wokół tych tokenów liczbowych. Dowolne ustawienie da się też wpisać na sztywno, jeśli domyślne wartości z połączenia nie mają go ruszać.
 
 | Symbol zastępczy      | Wartość podstawiana przez aplikację Marinara Engine                                         |
-| --------------------- | ------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `%prompt%`            | Pozytywny prompt obrazu. Edytor połączeń ostrzega, gdy go brakuje.                          |
 | `%negative_prompt%`   | Negatywny prompt obrazu.                                                                    |
 | `%width%`, `%height%` | Żądane wymiary obrazu.                                                                      |
@@ -162,12 +171,14 @@ Workflow dla RunPod obsługują surowe symbole base64. Symbole z nazwą wgranego
 
 Dla każdej postaci, która potrzebuje konkretnego checkpointu, zestawu modeli LoRA, konfiguracji ControlNet albo własnego układu obrazów referencyjnych, da się przygotować osobny wyeksportowany workflow i osobne połączenie do generowania obrazów. Wybierz pasujący model obrazów wszędzie tam, gdzie dana postać lub funkcja obrazów pozwala je wskazać.
 
-Efekty bywają dzięki temu spójniejsze niż przy jednym uniwersalnym workflow, ale każdy model i tak przechowuje własną kopię kodu JSON. Po zmianie workflow danej postaci w ComfyUI powtórz dla tego połączenia kroki: eksport, edycję, skopiowanie i wklejenie.
+Efekty bywają dzięki temu spójniejsze niż przy jednym uniwersalnym workflow, ale każdy model obrazów przechowuje własną kopię kodu JSON. Po zmianie workflow danej postaci w ComfyUI powtórz dla tego połączenia kroki: eksport, edycję, skopiowanie i wklejenie.
+
+<a id="troubleshooting"></a>
 
 ## Rozwiązywanie problemów
 
 | Problem                                          | Co sprawdzić                                                                                                                                                                                                                  |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | Marinara zgłasza niepoprawny kod JSON workflow   | Przy lokalnym ComfyUI sprawdź cudzysłowy, przecinki i nawiasy po dodaniu symboli zastępczych. Przy RunPod bez cudzysłowów zostają wyłącznie symbole liczbowe; symbole tekstowe i reszta szablonu nadal wymagają poprawnej składni JSON. |
 | Do węzła trafia dosłowny prompt lub symbol zastępczy | Sprawdź, czy token jest zapisany dokładnie tak jak na liście i czy wklejony workflow to świeżo wyeksportowana wersja API.                                                                                                     |
 | Obraz ignoruje żądane wymiary                    | Wstaw `%width%` i `%height%` w węźle obrazu latentnego lub innym węźle rozmiaru, który faktycznie zasila sampler.                                                                                                             |
@@ -176,7 +187,7 @@ Efekty bywają dzięki temu spójniejsze niż przy jednym uniwersalnym workflow,
 | Zadanie kończy się, ale Marinara nie dostaje obrazu | Dodaj podłączone wyjście **SaveImage** i przetestuj workflow jeszcze raz bezpośrednio w ComfyUI.                                                                                                                            |
 | Węzeł obrazu referencyjnego zgłasza błąd         | Przy zwykłym lokalnym węźle **LoadImage** użyj symbolu `%reference_image_name...%`. Surowego base64 używaj tylko z węzłem stworzonym pod ten format i sprawdź, czy funkcja aplikacji Marinara Engine faktycznie przekazała obraz referencyjny. |
 | Zdalny adres ComfyUI w sieci lokalnej jest blokowany | Przy połączeniach do generowania obrazów włącz `IMAGE_LOCAL_URLS_ENABLED`. Ustaw nasłuchiwanie ComfyUI na interfejsie sieciowym i sprawdź zaporę na komputerze docelowym. Nie wystawiaj serwera ComfyUI bez uwierzytelniania do publicznego internetu. |
-| ComfyUI zwraca błąd 401 lub 403                  | Proxy przed ComfyUI odrzuciło żądanie. Wpisz dane uwierzytelniające tego proxy w polu **API key**, a ewentualne dodatkowe nagłówki HTTP w polu **Custom Request Headers**. Potem jeszcze raz uruchom **Test image**. Zobacz [Korzystanie z proxy wymagającego uwierzytelniania](#use-an-authenticated-proxy). |
+| ComfyUI zwraca błąd 401 lub 403 | Serwer proxy przed ComfyUI odrzucił żądanie. Wpisz jego dane logowania w polu **Klucz API**, a dodatkowe nagłówki w **Własne nagłówki żądań**, i ponownie uruchom **Testuj obraz**. Zobacz [Używanie proxy z uwierzytelnianiem](#use-an-authenticated-proxy). |
 | Błąd: `Outbound response exceeded N bytes`      | Odpowiedź przekroczyła limit danych w pamięci (domyślnie 30 MiB). Mogą to spowodować osadzone w metadanych workflow lub obrazy referencyjne. Wyłącz metadane w ComfyUI albo zwiększ `IMAGE_GEN_MAX_RESPONSE_BYTES` w pliku `.env` aplikacji Marinara Engine i uruchom ją ponownie. |
 | Długie generowanie obrazu przekracza limit czasu | Zwiększ `COMFYUI_GEN_TIMEOUT` w pliku `.env` aplikacji Marinara Engine. Wartość podaje się w sekundach, domyślnie `2400`.                                                                                                     |
 | Długie generowanie wideo przekracza limit czasu  | Zwiększ `VIDEO_GEN_TIMEOUT_MS` w pliku `.env` aplikacji Marinara Engine. Wartość podaje się w milisekundach, domyślnie `1800000` (30 minut).                                                                                  |
@@ -186,7 +197,7 @@ Efekty bywają dzięki temu spójniejsze niż przy jednym uniwersalnym workflow,
 
 - [Dostawcy generowania obrazów i konfiguracja](image-providers.md) opisuje wszystkie obsługiwane usługi obrazów oraz wspólne ustawienia obrazów.
 - [Generowanie wideo sceny](scene-video.md) opisuje połączenia wideo i wszystkie miejsca, w których pojawia się wideo scen.
-- [Storyboardy LTX 2.3 w Game Mode](../game/ltx-2-3-storyboards.md) opisuje workflow LTX Director API, symbole zastępcze i zalecane ustawienia trybu Game Mode.
+- [Storyboardy LTX 2.3 w Game Mode](ltx-2-3-storyboards.md) opisuje workflow LTX Director API, symbole zastępcze i zalecane ustawienia trybu Game Mode.
 - [Profile stylu obrazów](style-profiles.md) wyjaśniają, czym są wielokrotnego użytku style promptów w aplikacji Marinara Engine.
 - [Agent Illustrator](illustrator-agent.md) opisuje automatyczne ilustrowanie scen.
 - [Konfiguracja serwera](../CONFIGURATION.md) dokumentuje dostęp z sieci lokalnej oraz limity czasu dla ComfyUI.

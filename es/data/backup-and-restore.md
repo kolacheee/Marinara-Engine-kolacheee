@@ -11,7 +11,9 @@ Guarda una copia de los datos de tu Marinara Engine y vuelve a ponerla más tard
 
 Un `.zip` es un solo archivo que contiene muchos archivos. Las dos opciones y la restauración están en **Configuración → Datos → Copias de seguridad y restauración**.
 
-**Antes de empezar:** en la computadora que ejecuta Marinara, estas herramientas funcionan de inmediato. Desde un teléfono, una tableta o cualquier otro dispositivo, define el secreto de administrador en el servidor y escribe el mismo valor en **Settings → Advanced → Security** (Configuración → Avanzado → Seguridad). El secreto de administrador es una contraseña que va en el archivo `.env` del servidor, como el ajuste `ADMIN_SECRET`. Consulta la sección "Privileged APIs (ADMIN_SECRET)" de la [Referencia de configuración del servidor](../CONFIGURATION.md) y de [Acceso remoto](../REMOTE_ACCESS.md).
+**Antes de empezar:** en la computadora que ejecuta Marinara, estas herramientas funcionan sin configuración adicional. Desde un teléfono, una tableta o cualquier otro dispositivo, define el secreto de administrador en el servidor y escribe el mismo valor en **Settings → Advanced → Security** (Configuración → Avanzado → Seguridad). El secreto de administrador es una contraseña que va en el archivo `.env` del servidor, como el ajuste `ADMIN_SECRET`. Consulta la sección "Privileged APIs (ADMIN_SECRET)" de la [Referencia de configuración del servidor](../CONFIGURATION.md) y de [Acceso remoto](../REMOTE_ACCESS.md).
+
+<a id="download-backup"></a>
 
 ## Descargar copia de seguridad
 
@@ -34,6 +36,8 @@ En Android no puedes acceder a la carpeta de datos de la app, así que **Descarg
 
 Si no funcionó: si ves "Backup preparation timed out after one hour.", inténtalo de nuevo. Si otro dispositivo no puede descargar, revisa el secreto de administrador (consulta arriba).
 
+<a id="automatic-backups"></a>
+
 ## Copias de seguridad automáticas
 
 Marinara puede hacer una copia de seguridad completa según un calendario, en la computadora que la ejecuta.
@@ -50,6 +54,8 @@ Las copias de seguridad automáticas están en la carpeta `backups/` dentro de l
 Cada ejecución necesita espacio libre para una copia completa más, porque la copia anterior se conserva hasta que termina la nueva. Si no hay espacio suficiente, Marinara omite la ejecución y muestra el motivo junto al ajuste. Lo intenta de nuevo cuando haya espacio libre.
 
 > **Consejo:** guarda una segunda copia fuera de la carpeta de datos. Un disco perdido o una app borrada también eliminan las copias de seguridad automáticas.
+
+<a id="export-a-profile"></a>
 
 ## Exportar un perfil
 
@@ -83,12 +89,15 @@ Si no funcionó:
 - A menos que abras Marinara en `localhost`, `127.0.0.1` o `[::1]`, la importación de perfiles necesita HTTPS. El error es "Profile import requires HTTPS outside local development." Abre Marinara mediante una dirección HTTPS.
 - Si a un `.zip` le faltan algunos archivos de medios, la importación termina igualmente. Una advertencia enumera lo que falta y Marinara importa el resto.
 - Si el disco está demasiado lleno para la copia de seguridad, no se importa nada. El error empieza con "Nothing was imported, because a safety copy could not be saved first." Libera aproximadamente tanto espacio como ocupa una copia de seguridad completa y vuelve a importar.
+- Si la copia de protección no pudo incluir un archivo que la importación reemplazaría, no se importa nada. El error indica qué archivo es. Cierra cualquier aplicación que lo tenga abierto y vuelve a importar.
 
 Si importas el mismo perfil dos veces, Marinara actualiza tus elementos y no los copia. Los perfiles de versiones mucho más antiguas pueden crear duplicados.
 
+<a id="only-add-whats-missing"></a>
+
 ### Solo agregar lo que falta
 
-Para recuperar algo que borraste sin perder los cambios que hiciste desde entonces, activa **Keep my current versions, only add what's missing** (Conservar mis versiones actuales, solo agregar lo que falta) debajo de **Importar perfil (JSON/ZIP)** y luego importa como se indica arriba. Todos los elementos y archivos que ya están en Marinara se quedan como están, y solo se agrega lo que Marinara no tiene. Eso incluye todo lo que borraste desde que se guardó el archivo, como mensajes individuales o entradas de lorebook, no solo el elemento que querías recuperar. La memoria a largo plazo cuenta como un solo elemento: si Marinara ya tiene alguna, no se agrega la del archivo.
+Para recuperar algo que borraste sin perder los cambios que hiciste desde entonces, activa **Keep my current versions, only add what's missing** (Conservar mis versiones actuales, solo agregar lo que falta) debajo de **Importar perfil (JSON/ZIP)** y luego importa como se indica arriba. Todos los elementos y archivos que ya están en Marinara se quedan como están, y solo se agrega lo que Marinara no tiene. Eso incluye todo lo que borraste desde que se guardó el archivo, como mensajes individuales o entradas de lorebook, no solo el elemento que querías recuperar. La memoria a largo plazo cuenta como un solo elemento. Si Marinara ya tiene memoria a largo plazo, no se agrega la del archivo.
 
 No se reemplaza nada, así que Marinara no guarda ninguna copia de seguridad, y **Deshacer última importación** sigue deshaciendo la importación anterior a esta.
 
@@ -104,7 +113,7 @@ Antes de cada importación que reemplaza elementos, Marinara guarda una copia co
 
 Deshacer restaura tus versiones de los elementos y archivos que reemplazó la última importación. Si cambiaste uno de esos elementos después de importar, ese cambio se pierde. Todo lo demás se queda como está, incluidos los elementos que agregó la importación. Puedes deshacer una importación una vez, y luego se elimina la copia de seguridad.
 
-Deshacer no vuelve a activar lo que la importación desactivó por seguridad. Vuelve a activar estas cosas a mano:
+La importación desactiva algunos elementos por seguridad, y Deshacer no los vuelve a activar. Vuelve a activar esto a mano:
 
 - tu tema activo;
 - Personal Extensions (revísalas de nuevo en **Biblioteca → Extensiones**);
@@ -117,7 +126,11 @@ Los chats de rama que reemplazó la importación siguen desvinculados del chat d
 
 Los perfiles de versiones mucho más antiguas solo agregan elementos, así que Marinara no guarda una copia de seguridad para ellos y no hay nada que deshacer.
 
-La copia de seguridad ocupa tanto espacio como una copia de seguridad completa. Para liberar ese espacio sin deshacer la importación, haz clic en **Eliminar copia de seguridad** en **Configuración → Datos → Copias de seguridad y restauración** y luego confirma. Tus datos se quedan como están, pero ya no puedes deshacer esa importación. Si una importación se interrumpió, **Eliminar copia de seguridad** puede aparecer por sí solo; en ese caso, la copia no se puede usar para Deshacer, pero puedes eliminarla.
+Si Marinara se detiene en medio de una importación o al deshacerla, por ejemplo por un corte de luz, puede que algunos de tus elementos se hayan reemplazado y otros no. La próxima vez que abras Marinara, un mensaje dice "The last profile import or undo did not finish". Haz clic en **Open Backup & restore** (Abrir copia de seguridad y restauración) en ese mensaje y luego usa **Undo last import** como se explica arriba para recuperar tus versiones.
+
+La copia de seguridad ocupa tanto espacio como una copia de seguridad completa. Para liberar ese espacio sin deshacer la importación, haz clic en **Eliminar copia de seguridad** en **Configuración → Datos → Copias de seguridad y restauración** y luego confirma. Tus datos se quedan como están, pero ya no puedes deshacer esa importación. Si una versión anterior de Marinara se detuvo en medio de una importación, **Delete safety copy** puede aparecer por sí solo; en ese caso la copia no se puede usar para deshacer, pero aún puedes borrarla.
+
+<a id="enter-your-keys-again"></a>
 
 ## Vuelve a escribir tus claves
 
@@ -138,6 +151,8 @@ Algunos ajustes pertenecen a la instalación donde los configuraste. Un perfil l
 
 Importar nunca borra las claves que ya tienes en la misma instalación.
 
+<a id="move-to-a-new-computer"></a>
+
 ## Mudarte a una computadora nueva
 
 1. Instala Marinara en la computadora nueva y ábrela. Consulta [Instalación](../INSTALLATION.md).
@@ -146,6 +161,8 @@ Importar nunca borra las claves que ya tienes en la misma instalación.
 4. Vuelve a escribir tus API keys, como se describe arriba.
 
 El archivo de clave de una copia de seguridad solo te sirve si copias a mano toda la carpeta de datos, como se explica a continuación.
+
+<a id="restore-by-hand"></a>
 
 ## Restaurar a mano
 

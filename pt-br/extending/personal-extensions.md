@@ -19,9 +19,9 @@ Antes de começar, faça os dois passos de [Permitir importações de terceiros]
 1. Abra **Biblioteca → Extensões**. Clique em **Importar** para um arquivo `.zip`, `.json`, `.css` ou `.js`, ou em **Importar pasta** para uma pasta. No layout clássico, são **Importar arquivo de extensão** e **Importar pasta de extensão**, em **Extensões externas**.
 2. Abra o rascunho novo. Ele fica desativado e mostra o código e um hash, uma impressão digital curta daquele código exato (Marinara usa SHA-256).
 3. Leia o código e a lista **Requested access** (acesso solicitado).
-4. Escolha **Review and Run** (revisar e executar) só se você aceitar aquela versão exata. A extensão então aparece como ativada.
+4. Escolha **Review and run** só se você aceitar aquela versão exata. A extensão então aparece como ativada.
 
-Se não funcionou: se **Importar** abre **Importações de terceiros desativadas** em vez de um seletor de arquivos, um dos dois passos não foi feito. O botão **Abrir as configurações de Segurança** leva ao segundo passo. Depois de mudar o `.env`, recarregue a página. Veja [Chaves de recursos](../configuration/features.md#server-switches-in-env) para saber quando é preciso reiniciar.
+Se não funcionou: se **Importar** abre **Importações de terceiros desativadas** em vez de um seletor de arquivos, um dos dois passos não foi feito. O botão **Abrir as configurações de Segurança** leva ao segundo passo. Depois de mudar o `.env`, recarregue a página. Veja [Chaves de recursos](../settings/features.md#server-switches-in-env) para saber quando é preciso reiniciar.
 
 ## Revisar uma extensão da Professor Mari
 
@@ -33,7 +33,7 @@ Antes de começar, peça à [Professor Mari](../home/professor-mari.md) para cri
 
 Todo rascunho começa desativado. Qualquer edição no código, mudança de permissão ou revisão restaurada desativa a extensão e exige uma nova aprovação.
 
-> **Aviso:** um sandbox limita o que o código pode fazer, mas não torna o código confiável. Uma extensão nociva ainda pode desperdiçar tempo de processador até que um watchdog (um temporizador que interrompe código descontrolado) a encerre, encher o próprio armazenamento até o limite ou enganar você por meio dos logs. As extensões de página inteira abrem mão do sandbox de propósito. Leia o código antes de ativá-lo e examine cada linha de código de terceiros.
+> **Aviso:** um sandbox limita o que o código pode fazer, mas não torna o código confiável. Uma extensão nociva ainda pode desperdiçar tempo de processador até que um watchdog (um temporizador que interrompe código descontrolado) a encerre, encher o próprio armazenamento até o limite ou enganar você por meio dos logs. As extensões de página inteira são executadas sem o sandbox de propósito. Leia o código antes de ativá-lo e examine cada linha de código de terceiros.
 
 Se não funcionou: as edições da Professor Mari e qualquer revisão restaurada fazem o rascunho voltar a ficar desativado. Revise-o de novo e confira se o hash na janela é o mesmo que você leu.
 
@@ -75,10 +75,12 @@ No Windows e no Android não existe sandbox de processo compatível, então as S
 
 ## Permitir importações de terceiros
 
-As importações de terceiros ficam bloqueadas e ocultas por padrão, porque executam código escrito por outras pessoas. Dois passos as liberam:
+As importações de terceiros ficam bloqueadas e ocultas por padrão, porque executam código escrito por outras pessoas. Dois passos as liberam. O primeiro é a permissão do operador do servidor, o segundo é a sua aceitação:
 
-1. No computador que executa Marinara, defina `ENABLE_EXTERNAL_EXTENSIONS=true` no arquivo `.env`. Marinara detecta a mudança sozinho; recarregue a página. Veja [Chaves de recursos](../configuration/features.md#server-switches-in-env).
+1. No computador que executa Marinara, defina `ENABLE_EXTERNAL_EXTENSIONS=true` no arquivo `.env`. Marinara detecta a mudança sozinho; recarregue a página. Veja [Chaves de recursos](../settings/features.md#server-switches-in-env).
 2. Abra **Configurações → Avançado → Segurança**, leia o aviso e ative **Allow third-party extension imports** (permitir a importação de extensões de terceiros).
+
+> **Observação:** estes passos não funcionam quando Marinara roda no seu celular pelo [aplicativo Android](../installation/android-app.md). A chave não aparece lá. Para usar extensões de outras pessoas, conecte o aplicativo a um Marinara em um computador: vá em **Settings → Advanced → Engine in this app** (Configurações → Avançado → Engine neste aplicativo) e toque em **Connect to another device** (conectar a outro dispositivo). As Browser Extensions que a Professor Mari escreve para você no celular rodam.
 
 Então **Importar** e **Importar pasta** em **Biblioteca → Extensões** abrem um seletor de arquivos ou pastas. Formatos compatíveis:
 
@@ -88,12 +90,15 @@ Então **Importar** e **Importar pasta** em **Biblioteca → Extensões** abrem 
 - `.js`, `.mjs` e `.cjs`
 - `.server.js`, `.server.mjs` e `.server.cjs`
 
-Uma importação nunca traz aprovação junto e não consegue se ativar sozinha. A maioria das Browser Extensions deve continuar no sandbox seguro. Um pacote marcado com **Full page access** (acesso à página inteira) é diferente:
+Uma extensão importada nunca vem aprovada e não consegue se ativar sozinha. A maioria das Browser Extensions deve continuar no sandbox seguro. Um pacote marcado com **Full page access** (acesso à página inteira) é diferente:
 
 - O código dele roda na página do Marinara, sem sandbox.
 - Ele consegue ler chats e cards, usar o armazenamento do navegador, fazer requisições de rede e chamar as APIs do próprio Marinara.
+- Ele exige que os dois passos estejam feitos e uma confirmação separada do aviso.
 - Ative-o só depois de inspecionar aquela versão exata e confiar nela.
 - Os rascunhos da Professor Mari não podem pedir esse acesso.
+
+Os detalhes para autores estão em [Extensões antigas e de página inteira](writing-personal-extensions.md#legacy-and-full-page-extensions).
 
 Registros antigos, importados de um perfil, guardados manualmente ou de origem desconhecida também contam como externos. Eles ficam ocultos, não podem ser aprovados e não rodam até que os dois passos estejam feitos.
 
@@ -101,9 +106,11 @@ Desligar qualquer um dos passos desativa todas as extensões importadas. Ligá-l
 
 Se não funcionou: se **Importar** ainda abre **Importações de terceiros desativadas**, confira se os dois passos estão feitos e se você está no computador do servidor ou salvou o segredo de administrador em **Configurações → Avançado → Segurança**.
 
+<a id="export-revisions-and-recovery"></a>
+
 ## Exportação, revisões e recuperação
 
-Use a ação de exportação da extensão para baixar um pacote portátil. Pacotes exportados e restaurados continuam desativados. Restaurar uma revisão também devolve a extensão à condição de rascunho desativado.
+Escolha **Export** (exportar) em uma extensão para baixar um pacote portátil. A aprovação nunca é exportada. Pacotes exportados e restaurados continuam desativados. Restaurar uma revisão, importar um perfil ou restaurar um backup também devolve a extensão à condição de rascunho desativado até você revisá-la de novo.
 
 A página de cada extensão lista as versões salvas em **Revisões**, cada uma com **Restaurar**. No layout clássico, **Configurações → Complementos → Histórico de revisões de extensões** define quantas versões anteriores do código são mantidas para todas as extensões pessoais e externas; o novo layout não tem um controle para esse limite, e o valor definido ali (10 por padrão) continua valendo. O padrão é **10**. Escolha de **0** a **10**, em que **0** desativa o histórico. Reduzir o limite pede confirmação antes de remover permanentemente as revisões antigas. O código atual, as aprovações, o estado de ativação e os dados salvos da extensão são mantidos. As edições feitas pela Professor Mari seguem o mesmo limite.
 
@@ -115,4 +122,4 @@ Se uma extensão se comportar mal, desligue o botão **Ativado** (**Desativar** 
 - [Professor Mari](../home/professor-mari.md)
 - [Configuração do servidor](../CONFIGURATION.md)
 - [Fazer backup e restaurar o Marinara](../data/backup-and-restore.md)
-- [Acesso remoto](../REMOTE_ACCESS.md)
+- [Acesso remoto: login e lista de IPs permitidos](../REMOTE_ACCESS.md)

@@ -6,12 +6,12 @@ O Text to Speech (TTS), a conversão de texto em voz, lê em voz alta as mensage
 
 1. Abra **Biblioteca → Conexões** e clique em **Nova conexão**.
 2. Clique na aba **Voz**, escolha um serviço e cole a chave em **Chave de API**. Clique em **Conectar**.
-3. Em **Found in … — use it for:**, marque **Voz** e clique em **Concluído**. Escolher um modelo de voz ativa a conversão de texto em voz.
+3. Em **Found in … — use it for:**, marque **Voice** e clique em **Done**. Escolher um modelo para Voice ativa a conversão de texto em fala.
 4. Clique em **Tarefas ›** abaixo de **Modelo principal**. Clique no ícone de controles deslizantes no fim da linha **Voz** para abrir **Configurações de voz** e depois em **Ouvir** para ouvir uma amostra. Em um chat, clique em **Falar** abaixo de uma mensagem. No celular ou tablet, mantenha a mensagem pressionada e toque em **Falar**.
 
 ## Ative o Text to Speech
 
-Escolher um modelo para a tarefa **Voz** ativa a conversão de texto em voz. Isso não faz nada falar sozinho. O botão **Falar** aparece em cada mensagem, junto das opções de **Leitura automática**. Você continua escolhendo o que é lido e quando.
+Escolher um modelo para a tarefa **Voice** ativa a conversão de texto em fala. Ativar essa função não faz Marinara ler nada em voz alta por conta própria. Isso exibe o botão **Speak** em cada mensagem e as opções de **Auto-play** (reprodução automática). Você ainda escolhe o que é lido e quando.
 
 1. Abra **Biblioteca → Conexões** e clique em **Tarefas ›** abaixo de **Modelo principal**. Na página **Tarefas**, clique em **Voz**. A janela **Modelo para Voz** se abre.
 2. Escolha um modelo de voz de uma das suas conexões ou um mecanismo de voz neste dispositivo, como **PocketTTS local**. A tarefa **Voz** mostra a sua escolha.
@@ -31,11 +31,13 @@ Marinara guarda um perfil salvo separado para cada serviço de voz: a chave, o e
 
 As requisições passam pelo próprio servidor do Marinara. A sua chave de API é guardada criptografada no servidor. Depois que você a salva, o campo mostra pontinhos mascarados, e a chave real nunca volta para o seu navegador.
 
+<a id="use-a-voice-model-from-a-connection"></a>
+
 ### Usar um modelo de voz de uma conexão
 
 Se você já adicionou uma conexão **Audio** (veja [Provedores de IA compatíveis](../connections/providers-reference.md#audio)), não precisa digitar os dados dela de novo. Os modelos de voz dela aparecem no seletor **Voz**.
 
-1. Clique em **Voz** na página **Tarefas** e escolha o modelo.
+1. Clique em **Voice** na aba **Jobs** e escolha o modelo.
 2. Clique no ícone de controles deslizantes no fim da linha **Voz** para abrir **Configurações de voz**. Escolha as vozes e as outras configurações.
 
 Marinara passa a usar o endereço, a chave, o modelo e o **Request timeout (seconds)** (tempo limite da requisição, em segundos) dessa conexão, então as configurações de voz não mostram esses campos. A chave fica na conexão e nunca é copiada para as configurações de voz nem enviada ao seu navegador. As mudanças na conexão, como uma chave nova, valem na hora.
@@ -65,6 +67,8 @@ No **ElevenLabs**, a lista de modelos carrega os modelos de fala que a sua conta
 
 O PocketTTS não vem embutido no Marinara. Instale [o servidor oficial do PocketTTS](https://github.com/kyutai-labs/pocket-tts) separadamente e inicie-o com `uvx pocket-tts serve`. Marinara não baixa nem gerencia esse programa. O servidor oficial usa `http://localhost:8000`. Mantenha esse valor em **Endereço**, a menos que você tenha mudado o host ou a porta. Marinara detecta a API multipart oficial `/tts`. As URLs personalizadas do [adaptador PocketTTS compatível com a OpenAI](https://github.com/teddybear082/pocket-tts-openai_streaming_server) continuam funcionando.
 
+<a id="your-own-speech-server"></a>
+
 ### Seu próprio servidor de voz
 
 Use **Servidor de voz próprio** para um servidor de voz próprio que aceite o formato de fala da OpenAI, como Kokoro ou AllTalk. Marinara não o instala nem inicia.
@@ -79,6 +83,8 @@ Um endereço que termina em `/audio/speech` é usado para fala como você o digi
 
 Se não funcionar: um erro que diz "TTS provider unreachable" significa que Marinara não conseguiu acessar o servidor. Verifique se o servidor está rodando e se **Endereço do servidor** tem o host e a porta corretos.
 
+<a id="request-timeout"></a>
+
 ### Tempo limite da requisição
 
 Marinara espera até 60 segundos por cada fala. Um servidor de voz no seu computador, especialmente em um notebook, pode precisar de mais tempo para uma fala longa. Aumente **Tempo limite da requisição (segundos)** em **Mais**, dentro de **Configurações de voz** (na página **Tarefas**, clique no ícone de controles deslizantes no fim da linha **Voz**). O intervalo vai de 10 a 3.600 segundos.
@@ -91,7 +97,7 @@ Todos os falantes usam **Voz compartilhada** até que você dê a um personagem 
 
 ### Uma voz para todos
 
-Escolha a voz em **Shared voice** (voz compartilhada). Para carregar a lista real de vozes do seu serviço, clique em **Refresh voices from provider** (atualizar as vozes do provedor), o ícone de seta circular. Antes de você conectar, aparece uma lista curta embutida para o campo não ficar vazio. Se o serviço retornar um erro, o erro aparece, em vez de a lista de reserva ser apresentada como uma atualização bem-sucedida.
+Escolha a voz em **Shared voice** (voz compartilhada). Para carregar a lista de vozes do serviço, clique em **Refresh voices from provider** (atualizar as vozes do provedor), o ícone de seta circular. Antes de você conectar, aparece uma lista curta embutida para o campo não ficar vazio. Se o serviço retornar um erro, Marinara mostra o erro e não apresenta a lista embutida como uma atualização bem-sucedida.
 
 O servidor oficial do PocketTTS não tem um endpoint para listar vozes, então Marinara mostra as vozes embutidas dele e mantém um campo de texto ao lado da lista para outro nome embutido ou uma URL de voz compatível. Os servidores adaptadores compatíveis podem retornar a própria lista e aceitar IDs ou caminhos personalizados.
 
@@ -103,7 +109,7 @@ No **ElevenLabs**, você precisa escolher uma voz. Marinara carrega a biblioteca
 2. Escolha um personagem ou uma persona na lista da esquerda e uma voz na lista da direita.
 3. Repita para cada um.
 
-Você também pode definir a voz de um personagem na aba **Voice** do **Character Editor** (editor de personagem). Ela altera a mesma linha. Enquanto os personagens compartilham uma voz, a aba diz **Todos os personagens compartilham uma só voz no momento.** Clique em **Usar uma voz por personagem** para mudar e escolha uma voz. Clique em **Abrir as configurações de Conversão de texto em voz** para acessar as **Configurações de voz**. **Atualizar** em **Vozes de personagens e personas** recarrega a lista de vozes. Crie os seus personagens antes. Se você não tiver nenhum, o aplicativo avisa para adicionar um personagem ou uma persona antes de distribuir as vozes.
+Você também pode escolher a voz de um personagem na seção **Voice** do **Character Editor**. Essa configuração altera a mesma entrada que **Voice settings**. Enquanto os personagens compartilham uma voz, a seção mostra **All characters share one voice right now.** Clique em **Use a voice per character** e depois escolha a voz. **Open Text to Speech settings** abre **Voice settings**. **Refresh** em **Character and persona voices** recarrega a lista. Crie primeiro os seus personagens. Se não houver nenhum, o aplicativo pede que você adicione um personagem ou uma persona antes de atribuir vozes.
 
 Um personagem sem voz própria usa a voz de um card com nome correspondente, como o original de uma cópia AU. Caso contrário, ele usa a voz compartilhada. Veja [Criando e editando personagens](../characters/creating-and-editing-characters.md).
 
@@ -117,22 +123,24 @@ A narração é o texto que nenhum personagem em particular fala, como a descri�
 2. Deixe **Origem do narrador** em **Mesma das vozes dos personagens** ou escolha outro modelo de voz para a narração.
 3. Escolha uma voz.
 
-Ela é usada quando o falante de uma linha é Narrator, GM, Game Master ou System, em mensagens de Roleplay e Conversation, na narração que **Identificação de falantes em Roleplay** separa dos diálogos e na narração do Game Mode sem falante identificado. Com ElevenLabs, escolha uma voz de narrador aqui. Se deixar vazio, a narração só usa uma alternativa quando há uma voz global definida.
+Marinara usa a voz do narrador quando quem fala em uma linha é Narrator, GM, Game Master ou System, nas mensagens de Roleplay e de Conversation, na narração que o **Roleplay speaker extractor** (identificação de falantes em Roleplay) separa do diálogo, e na narração do Game Mode sem um falante com nome. No ElevenLabs, escolha aqui uma voz de narrador. Se você deixar o campo vazio, a narração só recorre a outra voz quando existe uma voz global definida.
 
 **Origem do narrador** lista os modelos de voz das suas conexões de Áudio e os serviços de voz que o seletor **Voz** marca como **Este dispositivo**, como **PocketTTS local** e, depois de baixar um modelo de voz embutido, **Voz (no dispositivo)**. A narração passa a usar essa origem e a voz escolhida abaixo dela, enquanto personagens e personas mantêm o modelo de voz principal. Por exemplo, o modelo embutido pode ler a narração de graça enquanto a ElevenLabs lê o diálogo. Se você deixar a voz vazia, a narração usa a voz padrão dessa origem. A ElevenLabs não tem uma própria, então, para ela, escolha uma voz aqui ou defina **Voz padrão** no modelo. Sem uma, a narração volta ao modelo das vozes dos personagens.
 
 Se essa conexão for excluída ou essa origem deixar de estar disponível, por exemplo após a remoção do modelo embutido, a narração volta ao modelo das vozes dos personagens e à voz de narrador. **Configurações de voz** mostra isso abaixo de **Origem do narrador** até você escolher outra origem.
 
+<a id="random-npc-voices-game-mode-only"></a>
+
 ### Vozes aleatórias para NPCs (só no Game Mode)
 
-Este recurso dá vozes livres aos personagens secundários do jogo que o Game Mode acompanha. Ele não tem efeito no Roleplay nem no Conversation.
+Essa configuração dá vozes de um conjunto compartilhado aos personagens secundários do jogo que o Game Mode acompanha. Ela não tem efeito no Roleplay nem no Conversation.
 
 1. Em **Random NPC voices** (vozes aleatórias para NPCs), ative **Use default voices for random NPCs** (usar vozes padrão para NPCs aleatórios).
 2. Marque vozes em **Male NPC defaults** e **Female NPC defaults**.
 
 Um NPC (personagem não jogável) acompanhado que não tenha voz própria recebe uma escolha estável do conjunto correspondente e fica com ela durante a sessão. Um NPC com voz atribuída fica com essa voz. Os NPCs de gênero indefinido escolhem dos dois conjuntos. Se o aplicativo não encontrar vozes marcadas como masculinas ou femininas, cada conjunto usa a lista completa.
 
-Para escolher a voz de um NPC por conta própria, use a linha dele no Diário de aventuras. Veja [Vozes de NPCs](../game/party-and-npcs.md#npc-voices).
+Para escolher por conta própria a voz de um NPC, use a linha dele no Adventure Journal. Veja [Vozes dos NPCs](../game/party-and-npcs.md#npc-voices).
 
 ## Formato do áudio e velocidade
 
@@ -144,7 +152,7 @@ A faixa do controle deslizante **Speed** (velocidade) depende do serviço de voz
 | --- | --- |
 | OpenAI-compatible | 0,25 a 4,0 vezes |
 | PocketTTS | 0,25 a 4,0 nos adaptadores compatíveis. O servidor oficial controla a velocidade por conta própria. |
-| ElevenLabs | 0,7 a 1,2 vezes |
+| ElevenLabs | 0,7 a 1,2 vezes. Os modelos Eleven v3 e v4 não têm velocidade, então o controle deslizante fica desativado. |
 | xAI Voice | 0,7 a 1,5 vezes |
 
 Uma velocidade salva fora da faixa é ajustada para o valor permitido mais próximo. No ElevenLabs há mais dois controles: **Language** (forçar um idioma ou deixar em **Auto detect**) e **Stability** (de mais expressiva a mais constante).
@@ -167,9 +175,9 @@ Em Roleplay, a preparação da voz começa assim que a resposta principal é sal
 
 Quando a reprodução automática ou **Falar** lê uma resposta de Roleplay, cada som de **Deixas sonoras** toca onde o personagem o escreveu, entre duas falas. Uma fala com um som no meio é lida em duas partes, com o som entre elas. A próxima fala não espera o som terminar.
 
-- Se um som ainda estiver sendo criado, a leitura espera por ele por até 20 segundos. Se falhar, a leitura continua sem ele.
+- Se um som ainda estiver sendo gerado, a leitura espera até 20 segundos por ele. Se a geração do som falhar, a leitura continua sem ele.
 - Com **Ler só os diálogos** ativado, um som em uma narração que não é lida toca antes da próxima fala.
-- As respostas antigas não salvaram a posição dos sons, então **Falar** as lê sem sons.
+- As respostas mais antigas não salvaram a posição dos sons, então o **Speak** as lê sem sons.
 
 Quando nada lê a resposta, cada som toca assim que fica pronto.
 
@@ -195,11 +203,11 @@ Com um modelo na tarefa **Voz**, um botão **Falar** (um ícone de alto-falante)
 
 Enquanto uma mensagem é falada, aparecem os botões **Pause speaking**, **Resume speaking** e **Restart speaking**. O botão com ícone de alto-falante abre o controle deslizante **Line volume** (volume da fala), de 0 a 100% (50 por padrão). Ele é separado do mixer do Game Mode e do volume da chamada no Conversation.
 
-Se não funcionou, veja [Solução de problemas](#troubleshooting).
+Se não funcionar, veja [Solução de problemas](#troubleshooting).
 
 ## Clipes em cache
 
-Marinara salva o áudio gerado no seu navegador para não gerar a mesma fala duas vezes. A seção **Clipes em cache** das **Configurações de voz** mostra a quantidade e o tamanho total em tempo real. Clique em **Export cached TTS clips** (exportar os clipes de TTS em cache), o ícone de download, para salvar cada clipe do cache como um arquivo de áudio separado. O cache descarta os clipes mais antigos por conta própria. Não existe um botão de limpeza no aplicativo. Limpe os dados do navegador para esvaziá-lo.
+Marinara salva o áudio gerado no seu navegador para não gerar a mesma fala duas vezes. A seção **Cached clips** (clipes em cache) na janela **Voice settings** mostra a quantidade e o tamanho total em tempo real. Clique em **Export cached TTS clips** (exportar os clipes de TTS em cache), o ícone de download, para salvar cada clipe do cache como um arquivo de áudio separado. O cache descarta os clipes mais antigos por conta própria. Não existe um botão no aplicativo que limpe o cache. Para esvaziá-lo, limpe os dados do navegador.
 
 ## O TTS em cada modo de chat
 
@@ -209,50 +217,35 @@ Marinara salva o áudio gerado no seu navegador para não gerar a mesma fala dua
 
 ### Nome fonético (pronúncia nas chamadas)
 
-Se a voz pronunciar errado o nome de um personagem ou de uma persona, adicione um **Phonetic name** (nome fonético) e digite como ele deve soar. No **Character Editor**, ele fica na aba **Voice**. No **Persona Editor** (editor de persona), ele fica junto dos campos de informação básica. Ele só é usado nas chamadas de áudio e vídeo do Conversation. O **Speak**, a leitura automática e a narração do Game Mode o ignoram.
+Se a voz pronunciar errado o nome de um personagem ou de uma persona, adicione um **Phonetic name** (nome fonético) e digite como ele deve soar. No **Character Editor**, ele fica na seção **Voice**. No **Persona Editor** (editor de persona), ele fica junto dos campos de informação básica. O nome fonético só é usado nas chamadas de áudio e vídeo do Conversation. O **Speak**, a leitura automática e a narração do Game Mode o ignoram.
+
+<a id="troubleshooting"></a>
 
 ## Solução de problemas
 
-- **Nada fala**: verifique se a tarefa **Voz** na página **Tarefas** não está em **Desativada**. Depois verifique o botão liga/desliga **Leitura automática** correspondente ou use **Falar** em uma mensagem.
+- **Nada fala**: confira se a tarefa **Voz (conversão de texto em voz)** na aba **Tarefas** não está em **Desativado**. Depois verifique o botão liga/desliga **Leitura automática** correspondente ou use **Falar** em uma mensagem.
 - **A linha Voz mostra A conta de voz está ausente**: a conexão do modelo de voz foi excluída ou não pode ser usada. Escolha outro modelo de voz. Veja [Usar um modelo de voz de uma conexão](#use-a-voice-model-from-a-connection).
 - **Nenhuma voz na lista**: confira se a linha **Voz** tem um modelo e uma chave válida e depois clique em **Refresh voices from provider**. O servidor oficial do PocketTTS usa a lista embutida do Marinara. Para um adaptador compatível do PocketTTS, verifique se `<Base URL>/v1/voices` responde.
 - **O ElevenLabs não fala**: escolha uma voz de verdade, e não o marcador "Select an ElevenLabs voice". Confira se o modelo de voz é um modelo de fala, e não um modelo de desenho de voz com `ttv` no ID.
-- **Uma fala para com "No audio after 60 s"**: o servidor de voz precisa de mais tempo. Aumente **Request timeout (seconds)** onde a mensagem indicar. Veja [Tempo limite da requisição](#request-timeout).
+- **Uma fala para com "No audio after 60 s"**: o servidor de voz precisa de mais tempo. Aumente **Request timeout (seconds)** no local indicado pela mensagem de erro. Veja [Tempo limite da requisição](#request-timeout).
 - **Um servidor próprio em um endereço local está bloqueado**: ative `TTS_LOCAL_URLS_ENABLED` no `.env`. Isso permite que Marinara acesse um endereço local ou privado de servidores no estilo ElevenLabs. PocketTTS e servidores compatíveis com OpenAI, como um **Servidor de voz próprio**, não precisam disso. Veja [Referência de configuração do servidor](../CONFIGURATION.md).
 - **Teste rápido**: clique em **Ouvir** nas **Configurações de voz** para ouvir uma amostra curta com as configurações atuais.
 
-## Referência: música, efeitos sonoros e Gacha Forge
+<a id="reference-music-sound-effects-and-gacha-forge"></a>
+<a id="game-music-and-sound-effects-on-a-compatible-audio-server"></a>
 
-Estas seções são para configurações avançadas.
+## Música e efeitos sonoros
 
-### Música e efeitos sonoros de Game em um servidor de áudio compatível
-
-1. Em **Biblioteca → Conexões → Nova conexão**, clique em **Música**, depois em **Servidor de música próprio**. Digite **Endereço do servidor** e a chave, depois clique em **Conectar**. O editor do modelo da conexão se abre. Para alterar uma conexão **Música e efeitos sonoros** existente, abra-a com **Editar modelo** e escolha **Servidor compatível personalizado**.
-2. Confira o endereço e a chave e digite o modelo do seu servidor de músicas ou efeitos sonoros.
-3. Defina **Generation API format** (formato da API de geração) e informe os caminhos dos endpoints que o seu servidor oferece. Um caminho vazio deixa essa função indisponível.
-4. Ative **Music generation** (geração de música), **Sound-effect generation** (geração de efeitos sonoros) ou as duas opções.
-5. Selecione essa conexão na configuração do Game ou nas configurações de áudio da partida. Mantenha a sua conexão de fala selecionada separadamente nas configurações de voz da tarefa **Voz**.
-
-Os caminhos dos endpoints são acrescentados à URL base da conexão. Para `http://localhost:8002/v1`, use `chat/completions` para acessar `/v1/chat/completions`. Endpoints HTTP locais precisam de `TTS_LOCAL_URLS_ENABLED=true` no `.env`.
-
-Há dois formatos de API com suporte:
-
-- **Prompt JSON → MP3 audio** envia `{ "model": "your-model", "prompt": "the requested sound", "duration": 5, "response_format": "mp3" }` e espera bytes MP3. A música de Game usa a duração da faixa de contexto (120 segundos por padrão). Os efeitos sonoros pedem 5 segundos.
-- **Chat Completions → inline audio (ACE-Step compatible)** envia `model`, uma entrada de usuário em `messages`, `stream: false` e `audio_config` com `duration`, `instrumental: true` e `format: "mp3"`. Ele aceita MP3 embutido em `choices[0].message.audio`: um array de URLs de áudio ACE-Step contendo uma URL de dados base64 ou um objeto com `data` em base64. Veja o [contrato de API compatível com ACE-Step](https://github.com/ace-step/ACE-Step-1.5/blob/main/docs/en/Openrouter_API_DOC.md). URLs remotas de resultado e APIs de tarefas assíncronas não têm suporte.
-
-Ative apenas o que o seu servidor implementa. Um endpoint de fala compatível com OpenAI, sozinho, não significa suporte a música ou a efeitos sonoros. Um serviço como o Infermatic precisa oferecer um desses formatos ou fornecer um adaptador. O endpoint de música real dele não foi verificado aqui. Para geração nativa com ElevenLabs ou SunoAPI, use a fonte correspondente em **Music & Sound Effects**. Veja [a referência de conexões](../connections/providers-reference.md#music--sound-effects).
-
-A música de contexto gerada é composta uma vez por área ou nível de encontro e reutilizada. Efeitos sonoros repetidos usam o cache de áudio. Um erro de geração mantém o cache disponível para uma nova tentativa.
+A geração de música e efeitos sonoros usa uma conta **Music & Sound Effects** separada, e não a tarefa **Voice**. Para configurar uma, inclusive seu próprio servidor de áudio compatível, veja [Gerar música e efeitos sonoros](music.md#generate-music-and-sound-effects).
 
 ### Diálogo e áudio do Gacha Forge
 
-O Gacha Forge 1.11.0 ou posterior usa a conexão selecionada na tarefa **Voz** e as vozes atribuídas a cada personagem nela. - Ative **Read character dialogue** (ler diálogos dos personagens) para ler os diálogos de personagens importados que tenham uma voz atribuída. Essa opção fica na etapa **Lore** (conhecimento do mundo) da configuração de um mundo novo, ou nas configurações de mundo do próprio Gacha Forge, para um mundo existente. Narração, pensamentos, unidades geradas sem um ID de personagem do Engine e personagens sem voz ficam em silêncio. Só o nome nunca faz um personagem usar a voz de outro.
+Gacha Forge usa a conexão selecionada na tarefa **Voz (conversão de texto em voz)** e as vozes atribuídas a cada personagem.
 
+- Ative **Read character dialogue** (ler diálogos dos personagens) para ler os diálogos de personagens importados que tenham uma voz atribuída. Essa opção fica na etapa **Lore** (conhecimento do mundo) da configuração de um mundo novo, ou nas configurações de mundo do próprio Gacha Forge, para um mundo existente. Narração, pensamentos, unidades geradas sem um ID de personagem do Engine e personagens sem voz ficam em silêncio. Gacha Forge nunca dá a uma unidade a voz de outro personagem só porque os nomes são iguais.
 - Uma conexão Audio selecionada pode ser usada quando a tarefa **Voz** não está **Desativado**.
-- A música e os efeitos sonoros incluídos de Game não precisam de uma conexão de geração. Para compor faixas novas, ative **Generate music and sound effects** (gerar música e efeitos sonoros) no Gacha Forge e escolha uma conexão Music & Sound Effects em **Audio connection** (conexão de áudio). Esse seletor aparece quando a geração está ativada. As faixas da tela inicial, de combate, de chefe, de cenas de história e de histórias de personagens são geradas no primeiro uso e depois reutilizadas. Essas requisições usam a sua conta no serviço.
+- A música e os efeitos sonoros incluídos de Game não precisam de uma conexão de geração. Para compor faixas novas, ative **Generate music and sound effects** (gerar música e efeitos sonoros) no Gacha Forge e escolha uma conexão Music & Sound Effects em **Audio connection** (conexão de áudio). Esse seletor aparece quando a geração está ativada. As faixas da tela inicial, de combate, de chefe, de cenas de história e de histórias de personagens são geradas no primeiro uso e depois reutilizadas. Essas requisições usam a sua conta no serviço. Veja [Gerar música e efeitos sonoros](music.md#generate-music-and-sound-effects).
 - O botão de silenciar no canto superior direito silencia música, diálogo e efeitos sonoros juntos. As configurações visuais do Gacha Forge têm controles de volume separados para os três, inclusive volume zero, além da pausa da reprodução automática (padrão de **3 segundos**, depois da revelação do texto e de qualquer diálogo falado). As escolhas continuam esperando pelo jogador. O diálogo falado é cancelado quando você sai de uma cena. Sair do mundo interrompe o áudio dele.
-
-Atualize o pacote instalado do Gacha Forge e também o Engine para ter esses controles.
 
 ## Guias relacionados
 

@@ -4,6 +4,8 @@ Niektóre zestawy zasad, na przykład 5e (SRD 5.1), rozstrzygają całą bitwę 
 
 Tych walk nie rozpoczynasz. Game Master (GM, mistrz gry) rozpoczyna walkę, gdy wymaga tego fabuła, jak w każdej grze. Marinara buduje ją na podstawie arkuszy postaci z drużyny i stworzeń z zestawu zasad albo z przeciwników, których GM opisuje w terminach zestawu zasad.
 
+> **Uwaga:** Gdy **Combat Preference** (preferowany rodzaj walki) to **Narrated** (walka opowiadana), walka według zestawu zasad się nie zaczyna. Mistrz gry opisuje wtedy przebieg walki w fabule. Zobacz [Walki Narrated](combat.md#narrated-battles).
+
 ## Ekran walki
 
 Ekran należy do zestawu zasad:
@@ -12,7 +14,7 @@ Ekran należy do zestawu zasad:
 - **Panel poniżej** pokazuje kolejność tur, rundę, stany wszystkich uczestników pod nazwami z zestawu i to, co zostało z każdego budżetu.
 - **Dziennik** wypisuje rzeczywiste obliczenia, na przykład "Juno attacks Rust jackal with Road axe: 8 (5 + 3) + 3 = 11 against Guard 6, a hit."
 
-Każde działanie zapisuje się w arkuszu postaci w chwili, gdy dochodzi do skutku. Zamknięcie karty przeglądarki w trakcie walki niczego nie gubi, a GM dostaje potem informację, że liczby są już rozstrzygnięte.
+Marinara zapisuje każde działanie w arkuszu postaci od razu, gdy zostanie wykonane. Niczego nie tracisz po zamknięciu karty przeglądarki w trakcie walki, a po walce GM otrzymuje informację, że wartości są ostateczne.
 
 Żeby sprawdzić akcję bez jej używania, najedź na nią kursorem lub naciśnij <kbd>Tab</kbd>, żeby ją zaznaczyć. Na telefonie stuknij obok niej **Inspect action**. Szczegóły pokazują opis i możliwe efekty podane przez zestaw zasad. Naciśnij <kbd>Esc</kbd> lub stuknij poza szczegółami, żeby je zamknąć.
 
@@ -46,46 +48,48 @@ Menu grupuje opcje pod takimi nagłówkami, jeśli zestaw zasad je ma:
 
 ## Co może obejmować tura
 
-O tym, co mieści się w jednej turze, decyduje zestaw zasad.
+Zestaw zasad określa, co możesz zrobić w jednej turze.
 
-- Cios może zadawać kilka rodzajów obrażeń. Każda część ma własny rzut, odporność i rzut obronny, ale całość nadal jest jednym ciosem.
-- Jeden wydatek akcji może dać kilka uderzeń. Dopóki zostają, menu oferuje je bez dodatkowego kosztu i pokazuje, ile ich masz w zapasie, więc możesz uderzyć ponownie, użyć czegoś innego albo przejść między uderzeniami.
+- Jeden atak może zadawać kilka rodzajów obrażeń. Dla każdego rodzaju osobno wykonuje się rzut na obrażenia, uwzględnia odporność i wykonuje rzut obronny, ale całość nadal liczy się jako jeden atak.
+- Wydanie jednej akcji może dać kilka uderzeń. Dopóki masz uderzenia do wykorzystania, menu oferuje je bez dodatkowego kosztu i pokazuje, ile zostało. Między uderzeniami możesz użyć czegoś innego albo się przemieścić.
 - Zdolność może nic nie kosztować, dać drugą akcję tylko na tę turę albo pozwolić na sprint, wycofanie się lub ukrycie mniejszą częścią tury.
 - Coś, co twoja postać robi zawsze, na przykład dodatkowe obrażenia przy pierwszym skutecznym ciosie w turze, dodaje się samo i odnotowuje to w dzienniku.
 
 ## Stany
 
-Stan to trwały efekt nałożony na uczestnika walki. Zależnie od zestawu zasad może utrudniać lub ułatwiać twoje rzuty obronne (rzuty na oparcie się efektowi), zmniejszać o połowę wszystkie rodzaje obrażeń, nie pozwalać ci atakować tego, kto go nałożył, ani się do niego zbliżać albo znikać, gdy tamten padnie. Może też zmieniać liczbę: dodawać do obrony, dodawać albo odejmować kości w atakach, rzutach obronnych i testach przeciwstawnych albo cię spowalniać. Dziennik pokazuje każdy taki stan obok rzutu, który zmienił, a szanse w menu go uwzględniają. Niektóre stany trwają do początku twojej następnej tury albo tylko do najbliższego ataku lub rzutu obronnego, którego dotyczą. Zestaw zasad może też liczyć coś takiego jak wyczerpanie na torze w twoim arkuszu, tak że każdy poziom nieco pogarsza sytuację, dopóki trwa.
+Stan to trwały efekt nałożony na uczestnika walki. Zależnie od zestawu zasad może utrudniać lub ułatwiać twoje rzuty obronne (rzuty na oparcie się efektowi), zmniejszać o połowę wszystkie rodzaje obrażeń, nie pozwalać ci atakować tego, kto go nałożył, ani się do niego zbliżać. Niektóre stany kończą się, gdy ten uczestnik walki zostanie powalony. Może też zmieniać liczbę: dodawać do obrony, dodawać albo odejmować kości w atakach, rzutach obronnych i testach przeciwstawnych albo cię spowalniać. Dziennik pokazuje każdy taki stan obok rzutu, który zmienił, a szanse w menu go uwzględniają. Niektóre stany trwają do początku twojej następnej tury albo tylko do najbliższego ataku lub rzutu obronnego, którego dotyczą. Zestaw zasad może też liczyć coś takiego jak wyczerpanie na torze w twoim arkuszu. Każdy poziom dodaje kolejną karę na czas swojego trwania.
 
 ## Gdy postać pada
 
-Niektóre zestawy zasad liczą umieranie jako jedną liczbę, która rośnie i maleje, zamiast zliczać udane i nieudane rzuty. Karta stanu pokazuje licznik jako etykietę i rząd kropek, po jednej na każdy krok do śmierci, wypełnionych do aktualnego poziomu postaci. Wiersz postaci w kolejności tur też to podaje, a kropki pojawiają się po jego otwarciu. Czytnik ekranu mówi "Umieranie 2 z 4", a dziennik używa tych samych słów. Nazwy pochodzą z zestawu zasad, tak samo jak etykiety postaci wcześniej zranionej (wounded) i obciążonej zgubą (doomed). Każda pojawia się tylko przy wartości powyżej 0.
+Niektóre zestawy zasad liczą umieranie jako jedną liczbę, która rośnie i maleje, zamiast liczyć osobno sukcesy i porażki. Karta stanu pokazuje etykietę licznika i rząd kropek, po jednej na każdy krok do śmierci, wypełnionych do bieżącej wartości postaci. W kolejności tur wiersz postaci też pokazuje tę wartość, a kropki pojawiają się po otwarciu wiersza. Czytnik ekranu mówi "Dying 2 of 4", a dziennik używa tego samego brzmienia. Nazwy należą do zestawu zasad, tak samo jak etykiety postaci, która została wcześniej zraniona (zranienie), i postaci, nad którą ciąży wyrok (zagłada). Każda z tych wartości wyświetla się tylko wtedy, gdy jest większa od 0.
 
-- **Powalenie.** Przy 0 punktów zdrowia postać zaczyna umierać od liczby ustalonej przez zestaw zasad, np. 1, albo wyższej, np. 2 po trafieniu krytycznym. Zranienie dodaje się do niej, więc postać, która już umierała, następnym razem zaczyna bliżej śmierci. Większość zestawów zasad pozbawia też postać przytomności i przesuwa jej turę tuż przed turę, w której padła. Sama siła ciosu nigdy nie zabija według tej reguły: postać umiera, gdy licznik osiąga limit.
-- **Test odzyskania stabilności.** Na początku tury umierającej postaci Marinara wykonuje test bez modyfikatorów przeciw liczbie rosnącej wraz z licznikiem. Nie rzucasz samodzielnie i nie możesz go pominąć. Sukces obniża licznik, a krytyczny sukces obniża go o 2. Porażka podnosi licznik, a krytyczna porażka podnosi go o 2. Wynik jest krytyczny, gdy różnica wynosi co najmniej 10 w dowolną stronę. Niezależnie od różnicy najwyższa ścianka kości poprawia potem wynik o jeden stopień, a najniższa pogarsza go o jeden. Dziennik podaje rzut, wymaganą liczbę i zmianę: "Test odzyskania stabilności Miry: 15 przeciw 12, sukces. Umieranie z 2 na 1."
-- **Obrażenia po powaleniu.** Każdy cios podnosi licznik o wartość ustaloną przez zestaw zasad, a trafienie krytyczne może podnieść go bardziej.
-- **Osiągnięcie 0.** Gdy licznik spadnie do 0, postać przestaje umierać, a zranienie rośnie o 1, ale postać pozostaje powalona z 0 punktów zdrowia i nie wykonuje kolejnych testów. Sojusznik nadal może ją uleczyć, a cios ponownie rozpoczyna umieranie.
-- **Leczenie.** Leczenie powyżej 0 punktów zdrowia budzi postać, która działa w następnej turze. Jeśli nadal umierała, umieranie się kończy, a zranienie rośnie o 1, chyba że według zestawu zasad ten rodzaj leczenia go nie zwiększa. Postać już ustabilizowana zachowuje zranienie otrzymane, gdy licznik osiągnął 0.
+- **Upadek.** Przy 0 punktów życia postać zaczyna umierać od liczby, którą ustala zestaw zasad, na przykład 1, albo od wyższej, na przykład 2 po trafieniu krytycznym. Do tej liczby dodaje się wartość zranienia, więc postać, która umierała już wcześniej, następnym razem zaczyna bliżej śmierci. Większość zestawów zasad sprawia też, że postać jest nieprzytomna, i przesuwa jej turę tuż przed turę, w której upadła. Przy tej regule sama siła ciosu nigdy nie zabija: postać umiera, gdy licznik osiągnie swój próg.
+- **Test odzyskiwania sił.** Na początku tury umierającej postaci Marinara rzuca zwykły test przeciw liczbie, która rośnie wraz z licznikiem. Nie rzucasz go ty i nie możesz go pominąć. Sukces obniża licznik, a krytyczny sukces obniża go o 2. Porażka go podnosi, a krytyczna porażka podnosi go o 2. Wynik jest krytyczny, gdy leży 10 lub więcej ponad tą liczbą albo pod nią. Ponadto wyrzucenie najwyższej wartości na kości poprawia wynik o jeden stopień, a najniższej pogarsza go o jeden stopień. Dziennik pokazuje rzut, liczbę, którą trzeba było osiągnąć, i zmianę: "Mira's recovery check: 15 against 12, success. Dying 2 to 1."
+- **Obrażenia w czasie powalenia.** Każdy cios podnosi licznik o tyle, ile mówi zestaw zasad, a trafienie krytyczne może podnieść go bardziej.
+- **Dojście do 0.** Jeśli licznik spadnie do 0, postać przestaje umierać, a zranienie rośnie o 1, ale postać zostaje powalona przy 0 punktach życia i nie wykonuje już testów. Sojusznik nadal może ją uleczyć, a kolejne trafienie sprawia, że znów zaczyna umierać.
+- **Leczenie.** Leczenie powyżej 0 punktów życia budzi postać, która działa w następnej turze. Jeśli jeszcze umierała, umieranie się kończy, a zranienie rośnie o 1, chyba że zestaw zasad mówi, że takie leczenie go nie podnosi. Postać, która była już ustabilizowana, zachowuje zranienie, które dostała, gdy licznik doszedł do 0.
 - **Śmierć.** Gdy licznik osiąga limit zestawu zasad, postać umiera. Zguba obniża ten limit.
-- **Uniknięcie śmierci.** Zestaw zasad może pozwalać na ratowanie postaci punktami, np. bohaterstwa. Marinara wydaje wtedy wszystkie automatycznie, gdy licznik miałby zabić postać, bez wcześniejszego pytania. Postać przestaje umierać i leży ustabilizowana z 0 punktów zdrowia, a zranienie nie rośnie. Dziennik podaje wydatek. Bez punktów postać umiera. Punkty nie pomagają, gdy zguba obniża limit do aktualnego poziomu postaci, ani przeciw efektowi zabijającemu natychmiast.
-- **Pierwsza pomoc.** Zestaw zasad może oferować akcję pierwszej pomocy komuś obok umierającej postaci. Wymagana liczba rośnie wraz z bliskością śmierci. Sukces stabilizuje postać, a krytyczna porażka może przybliżyć ją o krok do śmierci.
-- **Nikt nie stoi.** Walka jest przegrana, gdy nikt w drużynie nie stoi, nawet jeśli ktoś nadal umiera. Trwa dalej tylko wtedy, gdy umierająca postać regeneruje zdrowie i może dzięki temu wstać.
+- **Oszukanie śmierci.** Zestaw zasad może pozwolić, by postać uratowały punkty, na przykład punkty bohatera. Marinara automatycznie wydaje wtedy wszystkie punkty w chwili, gdy postać miałaby umrzeć, bez wcześniejszego pytania o zgodę. Postać przestaje umierać i leży ustabilizowana na 0 punktów życia, a zranienie nie rośnie. Dziennik mówi, co wydano. Gdy punktów nie ma, postać umiera. Punkty nie pomagają, gdy zagłada obniża próg do bieżącej wartości licznika postaci, ani przy efekcie zabijającym od razu.
+- **Pierwsza pomoc.** Zestaw zasad może oferować akcję pierwszej pomocy komuś, kto stoi przy umierającej postaci. Im bliżej śmierci jest ta postać, tym wyższą liczbę trzeba osiągnąć. Sukces stabilizuje umierającą postać, a krytyczna porażka może przybliżyć ją o krok do śmierci.
+- **Nikt nie stoi.** Walka jest przegrana, gdy nikt w twojej drużynie nie stoi, nawet jeśli ktoś nadal umiera. Trwa dalej tylko wtedy, gdy umierająca postać regeneruje zdrowie i może to ją postawić na nogi.
 
-Zdrowie, obrażenia i liczniki zapisują się w arkuszu przy każdej zmianie, jak podczas reszty walki. To, co zestaw zasad pozostawia mistrzowi gry, np. usunięcie zranienia leczeniem lub odpoczynkiem, nadal rozstrzyga mistrz gry.
+Zdrowie, obrażenia i liczniki są zapisywane w arkuszu w miarę zmian, tak jak przy reszcie walki. To, co twój zestaw zasad zostawia po stronie GM, na przykład kończenie zranienia leczeniem lub odpoczynkiem, nadal rozstrzyga GM.
 
 ## Zestawy z pulą kości
 
-Zestaw zasad, którego testy polegają na rzucie garścią kości i liczeniu tych, które osiągnęły próg, walczy w ten sam sposób.
+Niektóre zestawy zasad rozstrzygają testy przez rzut pulą kości i zliczenie tych, które osiągnęły wymagany wynik. W walkach używają pul kości w ten sam sposób.
 
-- **Ataki.** Atak rzuca twoją pulą i do trafienia potrzebuje określonej liczby sukcesów, nigdy mniej niż jednego. Każdy sukces ponad tę liczbę dodaje kość do obrażeń. Obrażenia też rzuca się kośćmi.
-- **Pochłanianie.** Cel może pochłonąć część obrażeń zależnie od ich rodzaju. Pochłanianie to obrona, która albo rzuca kośćmi, z których każda odejmuje jeden punkt, albo odejmuje kości przed rzutem na obrażenia. To, co zostanie, zaznacza rany celu.
+- **Ataki.** Atak rzuca twoją pulą i do trafienia potrzebuje określonej liczby sukcesów, co najmniej jednego. Każdy sukces ponad tę liczbę dodaje kość do obrażeń. Obrażenia też rzuca się kośćmi.
+- **Pochłanianie.** Cel może pochłonąć część obrażeń zależnie od ich rodzaju. Pochłanianie to obrona, która działa na jeden z dwóch sposobów: wykonuje rzut kośćmi, z których każda odejmuje jeden punkt obrażeń, albo usuwa kości obrażeń przed rzutem. Pozostałe obrażenia zapisuje się jako rany.
 - **Kary i stany.** Twoja kara za rany odejmuje kości z twoich pul tak samo jak z testów, a stan dodaje albo odejmuje kości. Rzuty obronne i testy przeciwstawne też są pulami.
-- **Dziennik** podaje, ile kości weszło do rzutu, jaki próg miały osiągnąć, ile sukcesów dały i ile odjęło pochłanianie.
+- **Dziennik** podaje, iloma kośćmi rzucono, jaki próg miały osiągnąć, ile sukcesów dały i ile odjęło pochłanianie.
 - **Inicjatywa i limity.** Taki zestaw może rzucać na inicjatywę od nowa w każdej rundzie i ograniczać, ile zasobu możesz wydać w jednej turze.
 
-Niektóre zestawy z pulą prowadzą inicjatywę jako jedną liczbę na całą walkę, którą przesuwają ataki. Przy każdym ataku wybierasz, jak go wykonać: zabrać dla siebie część liczby celu zamiast zadawać mu obrażenia albo wydać własną liczbę jako kości obrażeń. Atak z wydaniem, który trafi, resetuje twoją liczbę. Chybiony kosztuje cię tyle, ile określa zestaw. Kto spadnie do progu załamania zestawu (jego własnej dolnej granicy tej liczby), ulega załamaniu i nie może wydawać, dopóki nie dojdzie do siebie. Kolejność w każdej rundzie wynika z tych liczb, a liczba każdej postaci jest widoczna obok jej zdrowia.
+Niektóre zestawy zasad z pulą kości przechowują jedną wartość inicjatywy na całą walkę, a ataki ją zmieniają. Przy każdym ataku wybierasz, jak go wykonać: zabrać dla siebie część liczby celu zamiast zadawać mu obrażenia albo wydać własną liczbę jako kości obrażeń. Atak z wydaniem, który trafi, resetuje twoją liczbę. Chybiony kosztuje cię tyle, ile określa zestaw. Uczestnik walki, którego inicjatywa spadnie do progu załamania (dolnej granicy ustalonej przez zestaw zasad), ulega załamaniu i nie może wydawać inicjatywy, dopóki nie dojdzie do siebie. Kolejność w każdej rundzie wynika z tych liczb, a liczba każdej postaci jest widoczna obok jej zdrowia.
 
-Zestaw zasad, który rzuca kośćmi narracyjnymi z symbolami, na przykład system w stylu Genesys, używa ich także w walce. Przy ataku twoje kości rzuca się przeciw kościom trudności celu, symbole anulują się tak jak przy teście, a to, co pozostanie, decyduje o trafieniu. Zestaw zasad określa, co dają pozostałe symbole, więc nigdy nie pyta się o to GM.
+Zestaw zasad, który rzuca kośćmi narracyjnymi z symbolami, na przykład system w stylu Genesys, używa ich także w walce. Przy ataku twoje kości rzuca się przeciw kościom trudności celu, symbole anulują się tak jak przy teście, a pozostałe symbole decydują o trafieniu. Zestaw zasad określa, co dają pozostałe symbole, więc nigdy nie pyta się o to GM.
+
+<a id="contests"></a>
 
 ## Testy przeciwstawne
 
@@ -94,45 +98,47 @@ Zestaw zasad może pozwolić każdemu uczestnikowi walki rozpocząć test przeci
 - Wygrany chwyt unieruchamia przeciwnika, dopóki się nie wyrwie albo ty nie padniesz. Przegrany zwykle nic nie zmienia.
 - W zestawie zasad z krytycznymi sukcesami i porażkami test przeciwstawny może dać więcej przy krytycznym sukcesie. Krytyczna porażka może też zaszkodzić tobie, na przykład cię przewrócić.
 - Wyrwanie się jest w menu tylko wtedy, gdy coś cię trzyma, i tylko wobec tego, kto cię trzyma.
-- Odepchnięcie przesuwa kogoś tylko na polu bitwy i zatrzymuje się na ścianach oraz na każdym, kto stoi na drodze.
+- Odepchnięcie przesuwa cel tylko na polu bitwy. Cel zatrzymuje się na ścianach i na każdym, kto stoi na drodze.
 
 ## Odpowiadanie na cudzy ruch
 
-Niektóre zdolności są odpowiedzią na ruch innego uczestnika walki, zamiast być używane we własnej turze. Walka zatrzymuje się, a menu oferuje twoją odpowiedź obok **Pass**, gdy:
+Niektóre zdolności to reakcje: używasz ich w odpowiedzi na ruch innego uczestnika walki, zamiast we własnej turze. Walka zatrzymuje się, a menu oferuje twoją odpowiedź obok **Pass**, gdy:
 
 - przeciwnik zamierza czegoś użyć,
 - coś jest wymierzone w ciebie,
 - atak właśnie cię trafił albo
 - coś właśnie zadało ci obrażenia,
 
-a ty masz odpowiedź na ten moment. Po trafieniu dziennik podaje wynik rzutu ataku i wartość, przeciwko której go wykonano, więc widać, czy odpowiedź taka jak Shield zamieniłaby go w chybienie. Jeśli jej użyjesz, ten sam rzut jest sprawdzany ponownie, a dziennik podaje, czy nadal trafia.
+a ty masz odpowiedź na ten moment. Po trafieniu dziennik podaje wynik rzutu ataku i wartość, przeciwko której go wykonano, więc widać, czy odpowiedź taka jak Shield zamieniłaby go w chybienie. Jeśli jej użyjesz, Marinara sprawdza ten sam rzut ponownie, a dziennik podaje, czy atak nadal trafia.
 
-Przeciwnicy też mogą odpowiadać, na przykład własną paradą. Kontra może powstrzymać zdolność przeciwnika, zanim zadziała, niezależnie od tego, w kogo była wymierzona, o ile przeciwnik jest w zasięgu kontry. Zestaw zasad może określić, że kontra odpowiada tylko na niektóre rodzaje zdolności, na przykład zaklęcia. Koszt powstrzymanej zdolności i tak zostaje wydany, a na kontrę nic nie może odpowiedzieć.
+Przeciwnicy też mogą odpowiadać, na przykład własną paradą. Kontra może powstrzymać zdolność przeciwnika, zanim zadziała, niezależnie od tego, w kogo była wymierzona, o ile przeciwnik jest w zasięgu kontry. Zestaw zasad może określić, że kontra działa tylko przeciwko niektórym rodzajom zdolności, na przykład zaklęcia. Koszt powstrzymanej zdolności i tak zostaje wydany, a na kontrę nikt nie może zareagować.
+
+<a id="on-a-battlefield"></a>
 
 ## Na polu bitwy
 
-Zestaw zasad może określać, ile jedno pole planszy jest warte we własnej odległości: w stopach, krokach albo własnej jednostce. Jeżeli tak jest, a **Combat Preference** (preferowany rodzaj walki) twojej gry to **Tactical**, walka odbywa się na polu bitwy: z tymi samymi planszami (wygenerowanymi albo ręcznie wykonanymi dla danego miejsca), terenem i rozstawieniem co własna [walka taktyczna](combat.md#tactical-battles-and-terrain) aplikacji Marinara Engine. Zestaw zasad bez odległości albo gra ustawiona na **Turn-Based** prowadzi walkę bez pozycji, a każdy może wskazać jako cel każdego.
+Zestaw zasad może określać odległość odpowiadającą jednemu polu planszy, w stopach, krokach albo własnej jednostce. Jeżeli tak jest, a **Combat Preference** (preferowany rodzaj walki) twojej gry to **Tactical**, walka odbywa się na polu bitwy: z tymi samymi wygenerowanymi planszami, terenem i rozstawieniem co własna [walka taktyczna](combat.md#tactical-battles-and-terrain) aplikacji Marinara Engine. Zestaw zasad bez odległości albo gra ustawiona na **Turn-Based** prowadzi walkę bez pozycji, a każdy może wskazać jako cel każdego.
 
 Na polu bitwy o wszystkim decydują liczby zestawu zasad:
 
 - Zasięg ruchu w turze wynika z reguły ruchu zestawu albo z szybkości stworzenia.
-- To, jak daleko sięga albo niesie broń, wynika z jej własnych wpisów.
+- Zasięg broni w walce wręcz i na odległość wynika z jej własnych wierszy.
 - Obszar zdolności staje się rzeczywistą eksplozją, stożkiem albo linią, a ściana zatrzymuje strzał.
 - Stanie za czymś daje to, co według zestawu zasad daje osłona.
-- Wyjście z czyjegoś zasięgu pozwala mu uderzyć, gdy zestaw zasad przypisuje takiemu uderzeniu koszt.
+- Wyjście z czyjegoś zasięgu pozwala tej osobie cię zaatakować, jeśli zestaw zasad przypisuje takiemu uderzeniu koszt.
 - Ruch odbywa się w ośmiu kierunkach po jednym polu, tak jak na planszach stołowych. To nie jest model czterech kierunków z własnej walki taktycznej aplikacji Marinara Engine.
 
 Korzystanie z planszy:
 
 1. Każde pole to osobny przycisk. Używaj wskaźnika albo klawiszy strzałek. Każde pole opisuje teren, to, kto na nim stoi, i koszt dojścia.
-2. Wybierz **Move** (ruch). Pola, do których możesz dojść, podświetlają się z kosztem w jednostce zestawu. Droga pojawia się, gdy najedziesz na pole albo ustawisz na nim fokus. Kolor bursztynowy oznacza pole, na którego drodze ktoś by uderzył, a te osoby są wymienione pod planszą.
+2. Wybierz **Move** (ruch). Pola, do których możesz dojść, podświetlają się z kosztem w jednostce zestawu. Droga pojawia się, gdy najedziesz na pole albo ustawisz na nim fokus. Bursztynowe pole oznacza, że ktoś zaatakuje cię w drodze do niego. Imiona tych osób pojawiają się pod planszą.
 3. Wybierz coś, co wymaga celu. Dozwolone cele podświetlają się i możesz je kliknąć na planszy albo na liście.
-4. Zdolnością obszarową wyceluj w pole. Pola, w które możesz celować, są podświetlone, a pole pod wskaźnikiem pokazuje, kogo by objęło, łącznie z sojusznikami.
-5. Naciśnij <kbd>Esc</kbd>, żeby porzucić niedokończony wybór i przenieść obsługę klawiatury z powrotem do menu.
+4. Zdolnością obszarową wyceluj w pole. Pola, w które możesz celować, są podświetlone, a pole pod wskaźnikiem pokazuje, kogo trafiłaby ta zdolność, w tym sojuszników.
+5. Naciśnij <kbd>Esc</kbd>, żeby anulować niedokończony wybór i przywrócić fokus klawiatury do menu.
 
 Ruch możesz wydawać przed akcją i po niej. Menu wraca z tym, co zostało, a panel pokazuje resztę jako **Movement** w jednostce zestawu.
 
-Niektóre zestawy zasad pobierają akcję za chodzenie. Tura zaczyna się wtedy bez ruchu, a każde pole podaje koszt, np. "1 akcja". Jeden **Ruch** może kupić pełną szybkość kilka razy, a dziennik podaje liczbę zużytych akcji. Kupiona, niewykorzystana odległość przepada, gdy zrobisz coś innego, co kosztuje jedną z tych akcji, więc wykorzystaj ją przed uderzeniem albo rusz się na końcu.
+Niektóre zestawy zasad wymagają wydania akcji na ruch. Twoja tura zaczyna się wtedy bez ruchu, a każde pole podaje swój koszt, na przykład "1 action". Jedno **Move** może kupić całą twoją szybkość kilka razy, a dziennik mówi, ile akcji wydało. Kupiona i niewykorzystana odległość przepada, gdy zrobisz coś innego, co kosztuje jedną z tych akcji, więc wykorzystaj kupioną odległość przed uderzeniem albo idź na końcu.
 
 Zestaw zasad może korzystać z większej części pola bitwy: stopniowanej osłony aż do osłony w trzech czwartych, wyższego terenu, który zmienia ataki i upadki, stworzeń, które latają, pływają, wspinają się albo ryją w ziemi, akcji **Hide** (ukrycie) i **Search** (szukanie) w menu oraz pauzy, w której przeciwnik decyduje, czy uderzyć, gdy ktoś się od niego odrywa. To, z których z tych możliwości korzysta walka, zależy od zestawu. Zestaw zasad może też pozwalać stworzeniu przeciskać się przez mniejszą przestrzeń, dosiadać wierzchowca albo ciągnąć postać, którą trzyma. Przelatywanie nad przeszkodami nie jest jeszcze zaimplementowane: latające stworzenie porusza się jak każde inne.
 

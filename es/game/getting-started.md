@@ -6,6 +6,22 @@ Game Mode es uno de los tres modos de chat (Conversation, Roleplay y Game Mode).
 
 No tienes que usar todas las mecánicas. Puedes omitir el combate y los dados y jugar por la historia.
 
+## Dónde vive cada tema
+
+- [Game Mode: combate](combat.md): los encuentros, el menú de acciones, el cálculo de daño y los eventos de tiempo rápido.
+- [Game Mode: clases MRPG](mrpg-classes.md): elegir clases, las estadísticas, los niveles y ascensos, la ficha de clase, las partidas compartidas y cómo migrar una partida Legacy.
+- [Game Mode: ajustes de historia](story-settings.md): clasificación de contenido, estilo de historia, violencia y límites de contenido.
+- [Game Mode: grupo y NPC](party-and-npcs.md): Character Profiles, las hojas de personaje y el Adventure Journal.
+- [Game Mode: sesiones y partidas guardadas](sessions-and-saves.md): terminar y empezar sesiones, el historial y los puntos de control.
+- [Game Mode: mapa, tiempo y clima](map-time-weather.md): las vistas del mapa, el reloj, el clima y la moral.
+- [Game Mode: dados y pruebas de habilidad](dice-and-skill-checks.md): el menú de dados y las reglas de las pruebas de habilidad.
+- [Jugar con un conjunto de reglas](rulesets.md): obtener, elegir y crear un conjunto de reglas, sus pruebas y su ficha.
+- [Game Mode: combates con un conjunto de reglas](fighting-on-a-ruleset.md): batallas que un conjunto de reglas resuelve con sus propias reglas.
+- [Game Mode: widgets del HUD](hud-widgets.md): los widgets de estado en pantalla.
+- [Recursos del juego](game-assets.md): la biblioteca de música, sonido, sprites y fondos.
+- [Guía del agente Storyboard](storyboard.md): los Storyboards para Game Mode y Roleplay.
+- [Roleplay Mode: primeros pasos](../roleplay/getting-started.md): las Author's Notes funcionan aquí de la misma forma.
+
 ## Antes de empezar
 
 Necesitas una sola cosa: una conexión de IA para el Game Master. Consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md) si aún no has añadido ninguna.
@@ -18,7 +34,7 @@ Todo lo demás es opcional y está desactivado de forma predeterminada. Puedes a
 - **Video.** Una conexión de video solo hace falta para videos de escena o Storyboards animados.
 - **Música.** El agente **Music DJ** reproduce música de Spotify o de una carpeta de música local.
 
-## Empezar una partida
+## Empezar un juego
 
 1. Haz clic en **Game** en la pantalla de inicio. O abre tus chats (**Biblioteca** en la esquina superior derecha y luego **Chats** en la parte superior de la barra lateral), elige la pestaña **Game** y haz clic en **Nuevo**. La página **Nueva partida** se abre en su propia pestaña. Consulta [Administrar chats](../chats/managing-chats.md).
 2. En **Quién juega**, elige **Miembros del grupo**, revisa **Tu persona** (empieza con la última persona que usaste, como al crear un chat Conversation o Roleplay) y escribe **Tus objetivos**.
@@ -43,7 +59,7 @@ La página empieza con una sección breve, **Quién juega**. Todo lo demás est�
 | --- | --- |
 | **Quién juega** | **Miembros del grupo**, **Tu persona** (el personaje que interpretas), **Tus objetivos** para la aventura y el **Modelo** que dirige al Game Master. El árbol MRPG inicial de cada miembro procede de la sección **Game Mode** de su tarjeta (consulta [Elegir los árboles de un personaje](mrpg-classes.md#choose-a-characters-trees)). |
 | **Más opciones: Game** | Un **Modelo de efectos de escena** opcional, **Parámetros personalizados** y el **Game Mode** (por ahora, solo **Novela visual**, que se muestra como texto en lugar de una opción). **Experiencias** ejecuta la partida mediante una experiencia descargada. |
-| **Más opciones: Mundo** | **Género**, **Ambientación**, **Tono**, **Dificultad**, **Combate** (**Por turnos** o **Táctico**), las opciones de jefes y compañeros, **Clasificación de contenido**, **Estilo de la historia**, **Violencia**, **Límites de contenido** e **Idioma**. Todas las partidas nuevas usan clases **MRPG** (Marinara RPG). Consulta [Clases MRPG](mrpg-classes.md). Cuando hay un conjunto de reglas instalado, aparece una opción **Reglas**. Consulta [Elegir las reglas](#choose-rules). |
+| **Más opciones: Mundo** | **Género**, **Ambientación**, **Tono**, **Dificultad**, **Combate** (**Turn-Based**, **Táctico** o **Narrado**, consulta [Combate](combat.md)), las opciones de jefes y acompañantes, **Clasificación de contenido**, **Estilo de la historia**, **Violencia**, **Límites de contenido** y **Idioma**. Cada partida nueva usa clases **MRPG** (Marinara RPG) (consulta [Clases MRPG](mrpg-classes.md)). Cuando hay un conjunto de reglas instalado, aparece la opción **Reglas** (consulta [Elegir reglas](#choose-rules)). |
 | **Más opciones: Game Master** | **Game Master** (**GM independiente** o una tarjeta de personaje), **Mensaje de introducción del GM** (consulta [El mensaje de introducción del GM](#the-gm-intro-message)) y **Preferencias** opcionales. |
 | **Más opciones: el resto** | Los **Lorebooks** que el GM trata como canon (un lorebook es un conjunto de datos de trasfondo del mundo; consulta [Lorebooks](../lorebooks/overview.md)). **Funciones**: **Eventos de reacción rápida**, **Activar agentes** con una tarjeta por cada agente descargado (**Illustrator**, **Music DJ**, **Lorebook Keeper**), **Audio del juego**, **Widgets de HUD personalizados**, **Empezar en silencio** y **Ajustar los recursos del juego para esta partida**. **Instrucciones del GM**: **Presentación de Game** y el **Prompt del GM**. |
 
@@ -71,9 +87,9 @@ Con el agente **Hierarchical Maps** descargado (ahora llamado World Maps; consul
 | Genre | Fantasy | Se permiten varios, además de los tuyos propios. |
 | Tone | Heroic | Se permiten varios. |
 | Difficulty | Normal | **Casual**, **Normal**, **Hard** o **Brutal**. Los ajustes más altos hacen las peleas más difíciles: más enemigos y más fuertes en una partida MRPG (consulta [Batallas en una partida MRPG](combat.md#battles-in-an-mrpg-game)), y enemigos que golpean más fuerte en una partida Legacy (consulta [Escalado de dificultad](combat.md#difficulty-scaling)). |
-| Clasificación del contenido (solo contenido sexual) | SFW | **SFW** o **NSFW**. Solo abarca el contenido sexual. NSFW lo permite, no lo obliga. |
-| Estilo de la historia | Estándar | **Gentle** (Amable) es un GM con menos tensión. Consulta [Estilo de la historia, violencia y límites de contenido](#story-style-violence-and-content-boundaries). |
-| Violencia | Grave (SFW) o Gráfica (NSFW) | **Mild** (Leve), **Serious** (Grave) o **Graphic** (Gráfica). Por separado de la clasificación de contenido. |
+| Clasificación del contenido (solo contenido sexual) | SFW | **SFW** o **NSFW**. Solo abarca el contenido sexual. NSFW permite el contenido sexual, pero no lo impone. |
+| Story style (Estilo de historia) | Standard (Estándar) | **Gentle** (Suave) ofrece un GM que genera menos estrés. Consulta [Game Mode: ajustes de historia](story-settings.md). |
+| Violence (Violencia) | Serious (Seria; SFW) o Graphic (Gráfica; NSFW) | **Mild** (Leve), **Serious** o **Graphic**. Se configura aparte de la clasificación del contenido. |
 | Límites de contenido | Ninguno | Temas que el GM deja fuera de la historia. |
 | Language | English | Todo el texto dentro del juego se escribe en este idioma. |
 | Game Master | Standalone GM | **Character GM** usa una de tus tarjetas de personaje como GM. |
@@ -86,46 +102,21 @@ Con el agente **Hierarchical Maps** descargado (ahora llamado World Maps; consul
 | Start Muted | Off | Empieza la partida con todo el audio silenciado. |
 | Presentación de Game | Standard | Consulta más abajo. |
 
+<a id="the-gentle-story-style"></a><a id="change-them-during-a-game"></a>
+<a id="content-boundaries"></a>
+<a id="edit-the-rating-guidelines"></a>
+
 ### Estilo de la historia, violencia y límites de contenido
 
-La sección **Mundo** tiene cuatro ajustes que deciden qué puede contener la historia y la intensidad de sus consecuencias. Están juntos bajo **Clasificación de contenido**. Puedes cambiarlos todos excepto la clasificación de contenido después de empezar la partida. Consulta [Cambiarlos durante una partida](#change-them-during-a-game).
+El paso **World** tiene cuatro ajustes que deciden qué puede contener la historia y cuán dura resulta: **Content Rating (sexual content)**, **Story style** (**Standard** o **Gentle**, que genera menos estrés), **Violence** y **Content boundaries** (temas que el GM mantiene fuera de la historia). Puedes cambiarlos todos, salvo la clasificación de contenido, una vez iniciada la partida, en **Chat settings → Prompt preset** (Ajustes del chat → Preset de prompt). Consulta [Game Mode: ajustes de historia](story-settings.md), incluidas las secciones [Límites de contenido](story-settings.md#content-boundaries) y [Editar las directrices de clasificación](story-settings.md#edit-the-rating-guidelines).
 
-| Ajuste | Qué decide |
-| --- | --- |
-| **Clasificación de contenido** | **SFW**: una historia para un público general. El romance y el afecto se limitan a tomarse de la mano, abrazos y besos, y las escenas de sexo se funden a negro. **NSFW**: las escenas de sexo pueden escribirse de forma explícita. No decide nada más. |
-| **Story style** (Estilo de la historia) | **Standard** (Estándar): los errores y la mala suerte tienen consecuencias reales. **Gentle**: desafíos reales, pero los contratiempos no llegan a castigos ni traumas. |
-| **Violence** (Violencia) | **Mild**, **Serious** o **Graphic**: cómo se muestra la violencia. Empieza en **Serious** para SFW y en **Graphic** para NSFW, que es lo que siempre significó cada clasificación. |
-| **Content boundaries** (Límites de contenido) | Temas que nunca quieres en la historia, uno por línea, como `harm to animals`. |
-
-#### El estilo de historia Gentle
-
-Elige **Gentle** si quieres disfrutar de la historia y sus personajes sin que el GM castigue cada desliz. Con **Gentle**:
-
-- Los contratiempos cuestan tiempo, reputación, recursos o un desvío. El GM no responde con lesiones, humillación, la pérdida de alguien que te importa ni traumas hacia los que no hayas orientado la historia.
-- El GM solo pide una prueba de habilidad cuando importa la habilidad o la elección del propio personaje. Nunca tira contra algo que tu personaje no puede controlar, como una discapacidad, una condición, su cuerpo o su trasfondo. Consulta [Pruebas de habilidad en una partida Gentle](dice-and-skill-checks.md#skill-checks-in-a-gentle-game).
-- El mundo se planifica con calidez: los arcos nacen tanto de esperanzas y relaciones como de heridas, y los giros te sorprenden en vez de traicionarte.
-
-**Gentle** solo reemplaza las instrucciones integradas del GM. Si escribiste tu propio **GM Prompt**, el GM conserva tu texto. El combate, el daño y el ajuste de dificultad funcionan igual en ambos estilos.
-
-#### Límites de contenido
-
-Escribe un tema por línea, hasta 40 temas y 2.000 caracteres en total. Todo lo que supere cualquiera de los dos límites se omite. El GM trata cada tema como un límite estricto, por encima de la clasificación, el tono, la personalidad de cualquier personaje y la trama. No los menciona ni los usa como amenaza, giro o trasfondo, ni los insinúa. Si tú mencionas uno, el GM lo trata brevemente y pasa a otra cosa. Los límites funcionan en ambos estilos de historia y en ambas clasificaciones, y tus propias directrices de clasificación no pueden eliminarlos.
-
-> **Nota:** La historia la escribe un modelo de IA, así que Marinara no puede garantizar que un tema de la lista nunca aparezca. Si aparece alguno, usa un swipe o edita la respuesta.
-
-#### Editar las directrices de clasificación
-
-Debajo de los botones de clasificación, expande **Edit rating guidelines** (Editar directrices de clasificación) para ver el texto que recibe el GM para la clasificación, la violencia y el estilo de historia elegidos. Edítalo para fijar tus propias reglas de contenido para esta partida, o haz clic en **Reset to default** (Restablecer valores predeterminados) para volver al texto integrado. Mientras lo dejes sin cambios, sigue la clasificación, la violencia y el estilo que elijas.
-
-#### Cambiarlos durante una partida
-
-Abre **Ajustes del chat → Preset de prompt**. En una partida, esta sección también tiene **Story style**, **Violence**, **Content boundaries** y **Rating guidelines** (Directrices de clasificación). Los cambios se aplican desde el siguiente turno. La clasificación de contenido queda fija una vez creada la partida.
-
-Un preset de prompt también puede incluir un estilo de historia, un nivel de violencia y límites, para reutilizarlos en cada partida. Consulta [Ajustes de historia de Game](../prompts/presets.md#game-story-settings).
+<a id="choose-rules"></a>
 
 ### Elegir las reglas
 
 **Rules** (Reglas) solo aparece para una partida nueva y solo cuando hay al menos un conjunto de reglas instalado. **Marinara's own rules** (Las reglas propias de Marinara) es la opción predeterminada: las pruebas d20 integradas y la ficha de seis atributos. Un conjunto de reglas como **5e (SRD 5.1)** las sustituye por las pruebas y la ficha de personaje propias de un sistema de mesa, y también puede resolver las batallas con sus propias reglas. La página de configuración muestra qué abarca cada conjunto de reglas. La elección queda fija una vez creada la partida. Consulta [Jugar con un conjunto de reglas](rulesets.md).
+
+<a id="the-gm-intro-message"></a>
 
 ### El mensaje de introducción del GM
 
@@ -135,7 +126,7 @@ Un preset de prompt también puede incluir un estilo de historia, un nivel de vi
 - **Defined** (Definido): escribe el primer mensaje exactamente como debe leerse. La partida empieza con este texto, y regenerarlo da el mismo texto.
 - **Guided** (Guiado): describe cómo debe ir el inicio, por ejemplo dónde empieza y quién está allí. El GM escribe el inicio a partir de ello.
 
-El texto puede tener hasta 8.000 caracteres. No puede contener llaves dobles, y el texto **Guided** tampoco puede contener corchetes. El campo indica cuándo no se puede usar el texto. La historia de un mundo puede definir su propia introducción. Entonces el campo la muestra como bloqueada y no puedes cambiarla.
+El texto puede tener hasta 8.000 caracteres. No puede contener llaves dobles, y el texto **Guided** tampoco puede contener corchetes. El campo indica cuándo no se puede usar el texto. Algunas partidas vienen con una introducción definida por quien las creó. Entonces el campo la muestra como bloqueada y no puedes cambiarla.
 
 ### Storyboard Optimized
 
@@ -159,6 +150,21 @@ El botón de globo de diálogo junto al botón de adjuntar archivos (su tooltip 
 
 El modo activo muestra **On** en el menú. Haz clic otra vez en la misma entrada para desactivarlo.
 
+<a id="interrupt-the-gm"></a>
+
+### Interrumpir al GM
+
+Mientras el GM escribe, puedes intervenir con el botón **Interrupt** (Interrumpir). Nada de lo que escribas se envía hasta que lo envías.
+
+1. Haz clic en **Interrupt**. Se abre una ventana titulada **Attempt to Interrupt?** (¿Intentar interrumpir?).
+2. Elige una opción:
+   - **No** cancela y deja que el GM siga escribiendo.
+   - **Force interrupt** (Forzar interrupción) detiene la narración de inmediato. No se le dice al GM que lo interrumpiste. El cuadro de entrada adquiere un borde verde.
+   - **Yes** (Sí) intenta una interrupción dentro de la historia que el GM puede resistir. Tu campo de entrada se pone rojo y la app sugiere "using dice recommended" mientras el botón de dados palpita. Tirar los dados puede ayudar.
+3. Escribe tu mensaje y envíalo.
+
+Si cambias de opinión, pulsa **Resume** (Reanudar). Se descarta la interrupción pendiente y la narración continúa.
+
 ## Las herramientas debajo de la narración
 
 Debajo del cuadro de narración están **Registros** (todo lo que ha narrado el GM), **Inventario** (con la cantidad de objetos que llevas), **Combate** (inicia una pelea con quienes estén aquí) y un botón que contrae el cuadro de narración para que puedas ver la escena. En una computadora, o una tableta en horizontal, forman una fila de botones con etiquetas.
@@ -166,6 +172,8 @@ Debajo del cuadro de narración están **Registros** (todo lo que ha narrado el 
 En un teléfono, o una tableta en vertical, se agrupan en un solo botón **Acciones**. Abre un panel desde la parte inferior de la pantalla con **Registros**, **Inventario**, **Combate**, **Mapa**, **Grupo**, **Diario**, **Tirar dados** y **Contraer la narración**, cada uno con una línea que explica qué hace. **Mapa**, **Grupo** y **Diario** abren el panel del juego en esa pestaña, y **Tirar dados** abre el mismo selector de dados que el botón de dados del cuadro de mensaje (está disponible cuando te toca escribir). En una nota o un libro que te muestra el GM, no se ofrecen **Inventario** ni **Combate**. Toca fuera del panel, toca **Cerrar** o desliza para volver atrás y cerrarlo.
 
 Los botones para corregir una línea (**Editar**, **Copiar**, **Traducir** y **Ramificar antes de esta decisión**) están en la esquina del cuadro de narración en una computadora. En un teléfono, mantén pulsado el cuadro de narración: se abre un panel con **Editar**, **Copiar**, **Rama** y **Traducir**, como cuando mantienes pulsado un mensaje del chat.
+
+<a id="the-games-controls"></a>
 
 ## Los controles del juego
 
@@ -195,11 +203,13 @@ En una computadora, los controles se abren con botones cerca de la esquina super
 | **Game Assets** (la carpeta) | Los medios de la escena y el Asset Browser. Consulta [Recursos del juego](game-assets.md). |
 | **Connected chat** | Se muestra cuando la partida está enlazada a una Conversation. Consulta [Chats conectados](../chats/connected-chats.md#switching-between-connected-chats). |
 
-Elige una herramienta para abrirla en una ventana móvil en una computadora o en un panel de ancho completo en un teléfono. En una computadora, arrastra el botón de una herramienta para moverlo. En un teléfono, mueve el menú de tres puntos, o desbloquéalo para reordenar las herramientas que contiene. Consulta [Ventanas de controles y sus botones](../chats/chat-settings.md#control-windows-and-their-buttons).
+Elige una herramienta para abrirla en una ventana móvil en una computadora o en un panel de ancho completo en un teléfono. En una computadora, arrastra el botón de una herramienta para moverlo. En un teléfono, mueve el menú de tres puntos, o desbloquéalo para reordenar las herramientas que contiene. Consulta [Ventanas de controles y sus botones](../chats/windows-and-layouts.md#control-windows-and-their-buttons).
 
 También puedes guardar un control dentro de **Ajustes del chat**. Abre la ventana del control y elige **Devolver a Ajustes del chat**. Entonces aparece allí como una sección desplegable, y su botón para sacarla la vuelve a convertir en ventana. Cada partida guarda tu elección. **Restablecer vista** restaura la disposición inicial.
 
 **Character Profiles** (Perfiles de personajes) se queda fuera de Chat tools en computadoras y teléfonos. Arrastra su botón de retrato adonde quieras y luego ábrelo para elegir un miembro del grupo y ver o editar su hoja. En los teléfonos, **Map** (Mapa) también tiene su propio botón móvil. Ambos siguen el estilo de tus widgets de chat, guardan sus posiciones para esta partida y se pueden bloquear desde su ventana abierta.
+
+<a id="choosing-a-model"></a>
 
 ## Elegir un modelo
 
@@ -219,6 +229,8 @@ Game Mode hace tres tipos de solicitud de IA:
 1. **Generación del mundo.** Una vez, cuando haces clic en **Iniciar**. Una sola solicitud grande que devuelve la descripción general del mundo, el mapa inicial, los NPC, las hojas del grupo y los widgets.
 2. **Turnos de juego.** Cada mensaje construye un prompt nuevo con el estado actual. El GM narra y actualiza el mundo. El motor, no el modelo, calcula las cifras de las rondas de combate, para que los resultados sigan siendo justos.
 3. **Resúmenes de sesión.** Cuando terminas una sesión, el GM escribe un resumen y notas de continuidad. Cuando empiezas la siguiente, escribe un mensaje puente corto. Las sesiones antiguas se comprimen en resúmenes para que las campañas largas quepan en el modelo.
+
+<a id="optional-tool-planning-and-lore-searches"></a>
 
 ## Planificación opcional de herramientas y búsquedas de trasfondo
 
@@ -243,6 +255,8 @@ Los agentes son ayudantes de IA opcionales que se ejecutan junto al GM. Hacen so
 
 ## Solución de problemas
 
+<a id="world-generation-fails-with-a-json-or-422-error"></a>
+
 ### La generación del mundo falla con un error de JSON o 422
 
 Lo más probable es que el modelo no pudiera producir el JSON completo. Prueba esto en orden.
@@ -255,25 +269,14 @@ Si una llamada casi funcionó, Marinara ofrece una ventana **Repair JSON** (Repa
 
 ### El GM narra con alegría aunque hayas elegido un tono oscuro
 
-Comprueba que el **Story style** de la partida sea **Standard**: **Gentle** mantiene los contratiempos leves a propósito (consulta [El estilo de historia Gentle](#the-gentle-story-style)). Algunos modelos se mantienen animados. Añade una instrucción clara en el campo **Preferencias** de la configuración, como "mantén la narración sombría, no suavices los fracasos". O cambia a un modelo cuya voz predeterminada encaje con el tono.
+Comprueba que el **Story style** de la partida sea **Standard**: **Gentle** mantiene leves los contratiempos a propósito (consulta [El estilo de historia Gentle](story-settings.md#the-gentle-story-style)). Algunos modelos se mantienen animados. Añade una instrucción clara en el campo **Preferencias** de la configuración, como "mantén la narración sombría, no suavices los fracasos". O cambia a un modelo cuya voz predeterminada encaje con el tono.
+
+<a id="the-model-declines-a-turn"></a>
 
 ### El modelo rechaza un turno
 
-Un aviso emergente dice **The model declined this request** (El modelo rechazó esta solicitud) cuando el modelo se niega a escribir el turno. Algunos modelos rechazan ciertas expresiones de las directrices de clasificación de una partida, un preset o una tarjeta de personaje. Prueba lo siguiente, en orden:
+Un aviso dice **The model declined this request** (El modelo rechazó esta solicitud) cuando el modelo se niega a escribir el turno. Algunos modelos rechazan ciertas formulaciones en las directrices de clasificación de una partida, un preset o una tarjeta de personaje. Prueba lo siguiente en este orden:
 
 1. Reintenta el turno. Algunos rechazos ocurren una sola vez.
 2. Si editaste las directrices de clasificación, abre **Ajustes del chat → Preset de prompt** y restablece **Rating guidelines** al texto integrado.
 3. Prueba otro modelo para esta partida.
-
-## Dónde vive cada tema
-
-- [Game Mode: combate](combat.md): los encuentros, el menú de acciones, el cálculo de daño y los eventos de tiempo rápido.
-- [Game Mode: clases MRPG](mrpg-classes.md): elegir clases, las estadísticas, los niveles y ascensos, la ficha de clase, las partidas compartidas y cómo migrar una partida Legacy.
-- [Game Mode: grupo y NPC](party-and-npcs.md): Character Profiles, las hojas de personaje y el Adventure Journal.
-- [Game Mode: sesiones y partidas guardadas](sessions-and-saves.md): terminar y empezar sesiones, el historial y los puntos de control.
-- [Game Mode: mapa, tiempo y clima](map-time-weather.md): las vistas del mapa, el reloj, el clima y la moral.
-- [Game Mode: dados y pruebas de habilidad](dice-and-skill-checks.md): el menú de dados y las reglas de las pruebas de habilidad.
-- [Game Mode: widgets del HUD](hud-widgets.md): los widgets de estado en pantalla.
-- [Recursos del juego](game-assets.md): la biblioteca de música, sonido, sprites y fondos.
-- [Guía del agente Storyboard](storyboard.md): los Storyboards para Game Mode y Roleplay.
-- [Roleplay Mode: primeros pasos](../roleplay/getting-started.md): las Author's Notes funcionan aquí de la misma forma.

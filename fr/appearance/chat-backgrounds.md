@@ -38,6 +38,8 @@ Les choix de **Filtrer par source**, **Toutes les sources**, **Mes téléverseme
 
 Dans le sélecteur du chat, toucher une image ou cliquer dessus l'utilise dans ce chat ; il n'y a pas de bouton séparé pour cela.
 
+<a id="import-a-background"></a>
+
 ### Importer un arrière-plan
 
 1. Dans la fenêtre **Background Library**, repère **Import Backgrounds** (importer des arrière-plans) à côté du champ de recherche.
@@ -55,7 +57,11 @@ Chaque fichier doit être au format JPG, PNG, GIF, WebP ou AVIF et peser au plus
 - Les pastilles de dossier **All folders** (tous les dossiers), **Favorites** (favoris) et **Unfiled** (sans dossier), plus une pastille par dossier, filtrent par dossier.
 - Côté tags, **All** efface les filtres de tags. Déplie **Tags** et choisis un ou plusieurs tags. Une image correspond dès qu'elle porte l'un des tags choisis.
 
+- **Versions** (le bouton avec les calques) apparaît dès que la bibliothèque contient des versions d'une image selon la météo ou l'heure. Désactivé, ces versions restent sous leur image d'origine. Activé, chacune est une image à part entière dans la grille, avec son propre menu **⋯**. Voir [Arrière-plans créés par Illustrator](../media/scene-backgrounds.md).
+
 Clique sur l'étoile d'une image pour l'ajouter à tes favoris. Cela ne change pas l'arrière-plan par défaut.
+
+<a id="find-pictures-by-what-they-show"></a>
 
 ### Retrouver les images d'après ce qu'elles montrent
 
@@ -92,6 +98,8 @@ Seules les images **My upload** peuvent être renommées.
 1. Clique sur le crayon (**Rename background**, renommer l'arrière-plan) sur l'image.
 2. Saisis le nouveau nom. Inutile de taper l'extension du fichier.
 3. Clique sur **Save** (enregistrer).
+
+<a id="tag-a-background"></a>
 
 ### Taguer un arrière-plan
 
@@ -142,7 +150,7 @@ Le réglage **Flou de l'arrière-plan** adoucit l'arrière-plan derrière le cha
 
 | Réglage | Enregistrement |
 | --- | --- |
-| L'arrière-plan d'un chat | Avec ce chat, sur le serveur. Il suit le chat sur tous les appareils. |
+| L'arrière-plan d'un chat | Avec ce chat, sur le serveur. Tu la vois sur tous les appareils où tu ouvres le chat. |
 | Les dossiers et leurs affectations | Sur le serveur, avec la bibliothèque. |
 | L'arrière-plan Roleplay par défaut et **Flou de l'arrière-plan** | Par appareil. Ils ne se synchronisent pas entre navigateurs ni entre appareils. |
 

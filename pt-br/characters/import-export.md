@@ -1,6 +1,6 @@
 # Importar e exportar cards de personagem
 
-Um card de personagem é um arquivo que guarda um personagem: nome, descrição, personalidade, saudações iniciais e, muitas vezes, uma imagem de avatar. Importe cards para adicionar personagens de outros aplicativos e sites. Exporte os seus próprios personagens para fazer backup deles ou compartilhá-los.
+Um card de personagem é um arquivo que contém um personagem: nome, descrição, personalidade, saudações iniciais e, muitas vezes, uma imagem de avatar. Importe cards para adicionar personagens de outros aplicativos e sites. Exporte os seus próprios personagens para fazer backup deles ou compartilhá-los.
 
 ## Como importar um personagem
 
@@ -11,6 +11,8 @@ Antes de começar: tenha um arquivo de card de personagem no seu dispositivo. Se
 3. Se quiser, defina as opções de importação na faixa, depois clique em **Procurar…** e escolha os arquivos. Você pode escolher vários, inclusive de tipos diferentes. As opções valem para todos os arquivos deste lote. Você também pode soltar arquivos na faixa. Para importar de uma página do Chub ou JannyAI, cole o link em **Link** e clique em **Abrir**: o card abre em [Navegar on-line](bot-browser.md#open-a-card-from-a-link), onde **Importar** faz o download dele.
 4. Espere a lista de resultados na faixa. Cada arquivo aparece com um visto verde ou com uma marca vermelha e um erro. O texto é `Imported "Name"`, `Imported "Name" with its embedded lorebook` ou `Imported "Name" without creating the embedded lorebook`.
 5. Cada personagem importado tem **Abrir** (o editor dele) e **Iniciar um chat** abaixo da linha, e uma mensagem com **Abrir** também aparece quando um único card foi importado. Ou encontre o novo personagem em **Personagens**. Clique em **Fechar** ou **×** para fechar a faixa.
+
+A janela continua aberta com uma lista de resultados quando algo precisa da sua atenção: um arquivo falhou (uma marca vermelha com um erro), você pulou um card, não foi possível criar um lorebook embutido ou **Split description into fields** moveu texto.
 
 Marinara aceita quatro tipos de arquivo:
 
@@ -24,6 +26,8 @@ Marinara aceita quatro tipos de arquivo:
 Uma exportação do Marinara preserva o máximo de detalhes. Os outros tipos vêm de SillyTavern, Chub, Risu e ferramentas parecidas.
 
 Se não funcionou: leia a mensagem vermelha ao lado do arquivo. Os outros arquivos do lote são importados mesmo assim.
+
+<a id="import-options"></a>
 
 ### Opções de importação
 
@@ -50,6 +54,8 @@ A data **Created** (criação) de um personagem importado é a data em que o car
 
 Os scripts de regex são pequenas regras de substituição de texto. Mantenha **Character only**, a não ser que você queira as regras em todo lugar. A divisão deixa como estão os cards de narrador, de mundo e de vários personagens.
 
+<a id="cards-with-a-built-in-lorebook"></a>
+
 ### Cards com lorebook embutido
 
 Um lorebook é um conjunto de informações de contexto que a IA consulta durante um chat. Se um card tiver um lorebook embutido e **Lorebooks** estiver em **Perguntar**, a importação pausa e mostra **Lorebook embutido encontrado**. A janela lista cada arquivo e quantas entradas ele tem. Escolha uma opção para o lote inteiro:
@@ -64,9 +70,11 @@ Enquanto a importação espera uma resposta aqui ou em **Já está na biblioteca
 
 Para mover uma instalação inteira do SillyTavern, use o importador em lote em **Configurações**, na aba **Importações**. Ele traz personagens, chats, presets e lorebooks juntos. Veja [Importar do SillyTavern](../data/importing-from-sillytavern.md).
 
+<a id="update-a-character-you-already-have"></a>
+
 ## Atualizar um personagem que você já tem
 
-Quando o autor de um card lança uma versão mais nova, você pode atualizar a sua cópia no próprio lugar em vez de adicionar outra. O personagem mantém os chats, as memórias, a galeria, os sprites, a pasta, a estrela de favorito, as cores e as suas próprias tags. O card atual é salvo primeiro no **Histórico de versões** (mesmo com o versionamento automático desligado), para você poder voltar atrás.
+Quando o autor de um card lança uma versão mais nova, você pode atualizar a sua cópia no próprio lugar em vez de adicionar outra. O personagem mantém o **Title / comment** (título / comentário), os chats, as memórias, a galeria, os sprites, a pasta, a estrela de favorito, as cores e as suas próprias tags. O card atual é salvo primeiro no **Histórico de versões** (mesmo com o versionamento automático desligado), para você poder voltar atrás.
 
 ### Pela faixa de importação
 
@@ -79,7 +87,7 @@ Quando o autor de um card lança uma versão mais nova, você pode atualizar a s
    - **Pular este card**: deixa o card de fora.
 4. Escolha se quer **Usar a imagem do novo card** e o que acontece com as **Notas do criador** (veja abaixo).
 5. Clique no botão abaixo das escolhas. Para um card, ele diz o que vai fazer (**Atualizar "Nome"**, **Adicionar como novo personagem** ou **Pular este card**); para vários, diz **Continuar**. **Cancelar** deixa os cards de fora, e o resultado diz quantos foram pulados. Se o card tiver um lorebook embutido, a próxima etapa pergunta sobre ele como de costume. O lorebook vinculado a um personagem atualizado recebe as novas entradas, em vez de ser copiado de novo.
-6. O resultado diz `Updated "Name". Its old card is in Version history.`
+6. A janela fecha e uma mensagem diz `Updated "Name". Its old card is in Version history.` Se você pulou um card, a janela continua aberta e mostra os resultados.
 
 ### Pelo editor de personagem
 
@@ -131,6 +139,8 @@ Se o personagem tiver um lorebook vinculado de **Lorebooks** que não esteja emb
 - Um lorebook de **mundo** (ou qualquer lorebook que não seja de personagem) só é vinculado, nunca embutido, então nenhum formato o leva. A janela oferece um botão **Exportar** para cada um, que o baixa como um arquivo JSON compatível separado para enviar junto com o card.
 
 Os dois formatos **Compatible** acrescentam os campos **Backstory** (história do personagem) e **Appearance** (aparência) que não estejam vazios à **Description** padrão, para que outros aplicativos mantenham essas informações. O card salvo não muda.
+
+Os três formatos mantêm o **Title / comment** do personagem, a nota curta abaixo do nome dele. Quando você ou alguém com quem você compartilhar o card importa o arquivo no Marinara como um personagem novo, esse personagem fica com a mesma nota. Outros aplicativos a ignoram.
 
 A [Configuração do jogador](interactive-onboarding.md) de um card é preservada por **Marinara Native** e **Compatible PNG Card**, então o card continua fazendo suas perguntas quando alguém o importa no Marinara. **Compatible JSON** não a inclui.
 

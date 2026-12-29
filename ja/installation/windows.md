@@ -1,6 +1,8 @@
 # Windowsインストールガイド
 
-インストーラー(手順がもっとも少ない方法)またはソースから、WindowsのPCにMarinara Engineをインストールします。インストール後、Marinaraは自分のPCで動きます。
+> **Note:** 新しくインストールする場合は、[デスクトップアプリ](desktop-app.md)を使ってください。Node.js、Git、ブラウザーは不要で、すでにあるインストールからデータをコピーできます。Windowsインストーラーと`start.bat`は、今後のリリースで削除されます。[既存のインストールからアプリに移行する](../UPGRADING.md#move-an-existing-install-into-an-app)を参照してください。サーバーなどでMarinaraをヘッドレス(ウィンドウなし)で動かす使い方は、今後も[DockerまたはPodman](containers.md)でサポートされます。[手動セットアップ](#manual-setup-without-the-launcher)は、これからも使えます。
+
+Windowsインストーラーまたはソースから、WindowsのPCにMarinara Engineをインストールします。インストール後、Marinaraは自分のPCで動きます。
 
 ## 始める前に
 
@@ -81,6 +83,8 @@ Marinaraがすでに動いている場合、ショートカットはブラウザ
 
 うまくいかなかった場合: `[ERROR] Node.js 24 LTS or newer is required`は、Node.jsが古すぎることを意味します。[nodejs.org](https://nodejs.org)からNode.js 24以降をインストールしてから、もう一度`start.bat`を実行します。
 
+<a id="manual-setup-without-the-launcher"></a>
+
 ### ランチャーを使わない手動セットアップ
 
 この方法には`pnpm`コマンドが必要です。次のコマンドは`Marinara-Engine`フォルダーの中で実行します。
@@ -88,10 +92,10 @@ Marinaraがすでに動いている場合、ショートカットはブラウザ
 > [!TIP]
 > PowerShellでは、`npm.cmd`と`pnpm.cmd`を`npm`と`pnpm`の代わりに入力してください(例: `pnpm.cmd install --force`)。多くのPCでは、PowerShellがショートカットを「running scripts is disabled on this system」という理由でブロックします。コマンドプロンプトは影響を受けません。このセクションを飛ばして`.\start.bat`を実行することもできます。必要なものがすべてインストール、ビルドされます。
 
-1. pnpmを一度だけインストールします。
+1. pnpmを一度だけインストールします。Marinaraはpnpm 12.15.0を使います。
 
    ```bat
-   npm install -g pnpm
+   npm install -g pnpm@12.15.0
    ```
 
 2. 依存関係(アプリが必要とする部品)をインストールし、アプリをビルドして、サーバーを起動します。
@@ -112,9 +116,9 @@ HOST=0.0.0.0
 
 ## 別のデバイスからMarinaraを開く
 
-インストーラー、そのショートカット、`start.bat`では、ネットワーク上のほかのデバイスからMarinaraに届くようになります。ただし、ログインを設定するまで、Marinaraはそれらのデバイスからの接続をブロックします。手順は[リモートアクセス](../REMOTE_ACCESS.md)と[FAQ](../FAQ.md#how-do-i-access-marinara-engine-from-my-phone-or-another-device)を参照してください。
+インストーラー、そのショートカット、`start.bat`では、ネットワーク上のほかのデバイスからMarinaraに届くようになります。ただし、ログインを設定するまで、Marinaraはそれらのデバイスからの接続をブロックします。手順は[スマートフォンやタブレットからのアクセス](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet)を参照してください。
 
-## Marinaraをアップデートする
+## Marinaraのアップデート
 
 ショートカットか`start.bat`からMarinaraを起動するたびに、ランチャーはアップデートを確認してインストールし、ビルドし直してから起動します。チャット、キャラクター、設定はそのまま残ります。自分でコードを変更していた場合、ランチャーはその変更をいったん退避し、アップデート後に元に戻します。退避できない場合は、今のバージョンのままにして、その旨を表示します。アプリ内の**アップデートを適用**ボタン、アップデートを飛ばす方法、手動のコマンドについては、[Marinara Engineのアップデート](../UPGRADING.md#windows)を参照してください。
 
@@ -148,6 +152,7 @@ Node.jsがバージョン24、25、26のいずれかであることと、Gitが�
 ## 関連ガイド
 
 - [Marinara Engineのインストール](../INSTALLATION.md)
+- [デスクトップアプリのインストールガイド](desktop-app.md)
 - [Marinara Engineのアップデート](../UPGRADING.md)
 - [Marinara Engineのトラブルシューティング](../TROUBLESHOOTING.md)
 - [よくある質問](../FAQ.md)

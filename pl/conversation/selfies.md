@@ -37,7 +37,9 @@ Opcje **Resolution**: 512x512, 512x768, 768x768, 768x1024, 896x1152 i 1024x1024.
 
 Jeśli karta lub persona używa opcji **Tagi obrazów** (zakładka **Tagi obrazów** w sekcji **Wygląd** w edytorze, z zaznaczonym **Używaj do promptów obrazów**), Marinara wysyła je zamiast prozy z pola **Wygląd**. Wariant wyglądu aktywny w czacie używa własnych tagów lub prozy. Skorzystaj z tego, gdy pole **Wygląd** jest napisane na potrzeby fabuły, a nie obrazów. Gdy **Dołączaj wygląd z karty** jest włączone, a na selfie jest jedna postać lub persona, jej **Tagi negatywne** trafiają do promptu negatywnego. Selfie grupowe je pomija.
 
-Selfie wysłane przez postać w odpowiedzi zawiera też **Obrazy referencyjne** z wpisów lorebooka aktywnych dla tej odpowiedzi, jeśli usługa obrazów obsługuje takie obrazy. Nie trzeba włączać żadnej opcji. Stability AI, Arli AI, SD Web UI i Draw Things ich nie dostają, ponieważ zaczęłyby tworzyć selfie od obrazu wpisu. Selfie, o które prosisz ręcznie, ich nie wysyła.
+Przy selfie, które postać wysyła w odpowiedzi, wysyłane są też obrazy z pola **Reference images** (obrazy referencyjne) wpisów lorebooka aktywnych dla tej odpowiedzi, jeśli usługa obrazów przyjmuje obrazy referencyjne. Nie włącza ich żadne ustawienie. Usługi Stability AI, Arli AI, SD Web UI i Draw Things nie dostają żadnych, bo użyłyby obrazu z wpisu jako obrazu początkowego selfie. Selfie, o które prosisz ręcznie, nie wysyła żadnych.
+
+<a id="ask-for-a-selfie-by-hand"></a>
 
 ## Poproś o selfie ręcznie
 
@@ -47,17 +49,17 @@ Wpisz `/selfie` w polu wiadomości albo kliknij **Selfie** w sekcji **Galeria** 
    - `/selfie at the beach`: pierwsza postać w czacie, na plaży.
    - `/selfie Emma at the beach`: postać Emma. Samo imię działa, gdy ma je tylko jedna postać. W przeciwnym razie wpisz pełne imię i nazwisko.
    - `/selfie me in the rain`: twoja persona. Działają też `myself` i imię persony.
-   - `/selfie Emma with="James, me" at the beach`: grupowe selfie. Emma je robi, a James i ty jesteście na nim. `with=` występuje po imieniu i przyjmuje do 6 osób zapisanych tak jak imię: pełne imię i nazwisko, imię należące tylko do jednej postaci albo `me`.
+   - `/selfie Emma with="James, me" at the beach`: selfie grupowe. Emma robi zdjęcie, a James i ty się na nim pojawiacie. `with=` umieść po imieniu osoby robiącej zdjęcie. Możesz podać do 6 osób, używając pełnego imienia i nazwiska, imienia, które nosi tylko jedna postać lub `me`.
 2. Kliknij **Wyślij** albo naciśnij <kbd>Enter</kbd>, jeśli **Wysyłaj klawiszem Enter** jest włączone dla twojego trybu czatu.
-3. Jeśli **Przeglądaj prompty przed wysłaniem** jest włączone (**Ustawienia → Multimedia → Domyślne ustawienia generowania**), przejrzyj lub edytuj prompt i kliknij **Generuj**. Anulowanie nie wysyła żadnego żądania.
+3. Jeśli **Przeglądaj prompty przed wysłaniem** jest włączone (**Ustawienia → Multimedia → Domyślne ustawienia generowania**), przejrzyj lub edytuj prompt i kliknij **Generuj**. Jeśli anulujesz, żądanie wygenerowania obrazu nie zostanie wysłane.
 
-Selfie przychodzi jako nowa wiadomość od osoby, która na nim jest, i zostaje zapisane w galerii. Twoje własne selfie jest publikowane jako twoja wiadomość i nie wywołuje odpowiedzi. Wyślij wiadomość, gdy chcesz, żeby postacie odpowiedziały. Późniejsze odpowiedzi widzą krótką notatkę o tym, co przedstawia obraz, tak jak przy selfie wysłanym przez postać.
+Selfie pojawia się w nowej wiadomości osoby, która jest na zdjęciu, i zapisuje się w Gallery. Twoje selfie jest wysyłane jako twoja wiadomość i nie wywołuje odpowiedzi. Wyślij wiadomość, jeśli postacie mają odpowiedzieć. Późniejsze odpowiedzi dostają krótką notatkę o obrazie, tak samo jak przy selfie postaci.
 
 Model piszący prompt obrazu dodaje też jedno proste zdanie o tym, co obraz pokazuje. Kliknij obraz, żeby przeczytać je nad promptem. Późniejsze odpowiedzi czytają to zdanie zamiast promptu. Jeśli **Opisywanie obrazów** jest włączone, czytają zamiast niego opis z modelu opisującego obrazy. Gdy model pominie zdanie, obraz go nie ma, a późniejsze odpowiedzi czytają początek promptu.
 
-Model piszący opis obrazu czyta najnowsze wiadomości czatu, tyle samo co Illustrator przy tworzeniu obrazu (jego **Budżet agenta**). Tekst wpisany po imieniu trafia na koniec, więc kieruje obrazem. Poproś o grupowe selfie, na przykład `/selfie me group selfie with everyone`, żeby znalazły się na nim wszystkie postacie. Twoje selfie uwzględnia też ciebie.
+Model opisujący obraz czyta tyle ostatnich wiadomości, ile Illustrator czyta dla obrazu (**Agent Budget**). Tekst po imieniu trafia na koniec i określa zawartość obrazu. Aby uwzględnić wszystkie postacie, poproś o grupowe selfie, na przykład `/selfie me group selfie with everyone`. Na swoim selfie znajdziesz się także ty.
 
-Wiersz **Selfie** w menu plusa otwiera formularz do tego samego celu. W sekcji **Kto jest na zdjęciu** wybierz dowolną liczbę postaci i **Ja**. Pierwsza wybrana osoba wysyła selfie, a pozostałe są na nim. Formularz pokazuje uruchamiane polecenie jako `/selfie "Emma" with="James, me"`. Postać z przecinkiem lub cudzysłowem w imieniu może wysłać selfie, jeśli wybierzesz ją jako pierwszą, ale nie może być jedną z pozostałych osób, bo lista `with="..."` nie mogłaby jej zapisać; formularz o tym informuje. Ponowne podanie nadawcy w `with=` nikogo nie dodaje.
+Pozycja **Selfie** w menu plusa otwiera formularz dla tej samej komendy. W **Kto jest na zdjęciu** wybierz dowolną liczbę postaci i opcję **Ja**. Pierwsza wybrana osoba wysyła selfie, a pozostałe są na obrazie. Formularz pokazuje uruchamianą komendę jako `/selfie "Emma" with="James, me"`. Postać z przecinkiem lub cudzysłowem w imieniu może wysłać selfie, jeśli wybierzesz ją jako pierwszą, ale nie może być jedną z pozostałych osób, bo lista `with="..."` nie może zawierać takiego imienia. Formularz o tym informuje. Ponowne wpisanie nadawcy w `with=` nie ma żadnego skutku.
 
 Grupowe selfie publikuje osoba, która je zrobiła. Model piszący obraz dostaje informację o pozostałych osobach, a każda z nich jest rysowana na podstawie własnego wyglądu i obrazu referencyjnego, zgodnie z ustawieniami **Wysyłaj referencje awatarów** i **Dołączaj wygląd z karty**. Ich **Tagi negatywne** są pomijane. Późniejsze odpowiedzi widzą notatkę taką jak `[Emma sent a selfie with James and Fel: …]`.
 
@@ -77,9 +79,9 @@ Jeśli to nie zadziałało: gdy obraz powstanie, ale nie uda się go opublikowa�
 
 Postać sama decyduje, kiedy wysłać selfie. Nie musisz nic wpisywać. Aplikacja generuje obraz i publikuje go, a późniejsze odpowiedzi widzą krótką notatkę o tym, co przedstawiał.
 
-Jeśli czat ma [własnych agentów](../agents/custom-agents.md), którzy działają przed odpowiedzią i dodają do niej tekst (**Pre-Generation** z **Context Injection**), model piszący opis obrazu czyta to, co napisali dla tej odpowiedzi. Agent śledzący miejsce pobytu postaci, jej ubranie lub trzymane przedmioty wpływa więc także na obraz. Gdy opisy się różnią, pierwszeństwo ma opis samego selfie. Selfie zamówione ręcznie nie czyta tych notatek.
+Jeśli czat ma [własnych agentów](../agents/custom-agents.md), którzy działają przed odpowiedzią i dodają do niej tekst, model piszący opis obrazu czyta też to, co napisali na potrzeby tej odpowiedzi. Chodzi o agentów z ustawieniami **Pre-Generation** (przed generowaniem) i **Context Injection**. Agent, który śledzi, gdzie jest postać i co ma na sobie lub w ręku, wpływa więc także na obraz. W razie sprzeczności pierwszeństwo ma opis samego selfie. Selfie, o które prosisz ręcznie, nie korzysta z tych notatek.
 
-W czacie grupowym z włączonym **Wymiany między postaciami** (**Ustawienia czatu → Autonomiczne wiadomości**) postać może też zrobić selfie razem z innymi postaciami czatu. Są wymienione w znaczniku, a obraz pokazuje je wszystkie. Gdy **Wymiany między postaciami** jest wyłączone albo imię nie należy do żadnej postaci tego czatu, selfie pokazuje tylko postać, która je wysłała. Tak samo działa własna prośba postaci o "grupowe selfie ze wszystkimi"; gdy prosisz ręcznie, to sformułowanie nadal oznacza cały czat.
+W czacie grupowym z włączonym **Wymiany między postaciami** (**Ustawienia czatu → Autonomiczne wiadomości**) postać może też zrobić selfie razem z innymi postaciami czatu. Tag wymienia je z imienia i wszystkie są widoczne na obrazie. Jeśli **Character exchanges** jest wyłączone lub imię nie należy do żadnej postaci w czacie, efekt przedstawia tylko nadawcę. Przy wyłączonej opcji **Character Exchanges** dotyczy to także prośby postaci o "group selfie with everyone" w jej własnej odpowiedzi. Gdy prosisz o nie ręcznie, te słowa nadal obejmują cały czat.
 
 Jeśli to nie zadziałało: gdy w wiadomości widzisz dosłowny tekst `[selfie...]`, sprawdź, czy czat jest w trybie Conversation, czy **Komendy** i **Selfie** są włączone, a **Wygenerowane selfie** jest włączone i ustawiono **Połączenie selfie** albo domyślny model zadania Obrazy. Jeśli generowanie się zaczyna, ale kończy się błędem, przeczytaj błąd o połączeniu obrazów.
 
@@ -91,6 +93,8 @@ Jeśli to nie zadziałało: gdy w wiadomości widzisz dosłowny tekst `[selfie..
 4. Kliknij **Generate image**.
 
 Nowy obraz zastępuje stary w wiadomości. Stary zostaje w galerii. Jeśli nie zmienisz promptu, nowy obraz zachowuje zdanie o tym, co pokazuje. Po edycji promptu lub opcji **Prompty postaci** albo użyciu **Wykonaj inpainting obrazu** już go nie ma. Każda próba to jedno żądanie obrazu. Obrazy zrobione, zanim ta opcja istniała, używają połączenia selfie czatu, a ich prompty negatywne i prompty postaci nie były zapisywane.
+
+<a id="video-messages"></a>
 
 ## Wiadomości wideo
 
@@ -105,7 +109,7 @@ Jeśli nie da się dodać klipu do czatu, jest on nadal zapisany na karcie **Vid
 Otwórz **Ustawienia czatu → Agenci → Ustawienia agenta Illustrator**, **Wiadomości wideo**.
 
 - **Wygenerowane filmy**: pozwala postaciom wysyłać wiadomości wideo samodzielnie. W nowych czatach jest domyślnie wyłączone, bo każdy klip to żądanie wideo. Pojawia się też jako **Filmy** na liście **Komendy**.
-- **Interwał generowania filmów**: pokazuje się po włączeniu **Wygenerowane filmy**. Określa, ile wiadomości musi minąć między klipami. **0** je wyłącza.
+- **Interwał generowania filmów**: pokazuje się po włączeniu **Wygenerowane filmy**. Określa, ile wiadomości musi minąć między klipami. Ustaw **0**, żeby wyłączyć automatyczne klipy.
 - **Video model**: połączenie wideo. **Default video provider** używa twojego ustawienia domyślnego.
 - **First frame**: obraz, od którego zaczyna się klip (patrz niżej).
 

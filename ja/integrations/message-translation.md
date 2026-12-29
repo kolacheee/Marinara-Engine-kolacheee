@@ -48,7 +48,7 @@ xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx
 
 ### DeepLX
 
-DeepLXは、自分で動かす無料の翻訳サーバーです。**DeepLX (self-hosted)**を選び、**DeepLX URL**(DeepLXのURL)にサーバーのアドレスを入力します。たとえば`http://localhost:1188`です。
+DeepLXは、自分で動かす無料の翻訳サーバーです。**DeepLX (self-hosted)** を選び、**DeepLX URL**(DeepLXのURL)にサーバーのアドレスを入力します。たとえば`http://localhost:1188`です。
 
 自分のコンピューターやローカルネットワークにあるDeepLXサーバーのアドレスは、ローカルアドレスです。Marinaraは安全のため、デフォルトでローカルアドレスをブロックします。許可するには、`.env`ファイルに次の行を追加して保存します。再起動は不要です。ふつうは数秒以内、長くても約30秒で反映されます。ファイルの場所は[サーバー設定リファレンス](../CONFIGURATION.md)で説明しています。
 
@@ -60,15 +60,13 @@ DEEPLX_LOCAL_URLS_ENABLED=true
 
 ### AI (via connection)
 
-**AI (via connection)**を選ぶと、手持ちのAIモデルの1つに翻訳させます。3つの欄が表示されます。
+**AI (via connection)** を選ぶと、手持ちのAIモデルの1つに翻訳させます。3つの欄が表示されます。
 
 - **Connection**(接続): どのAI接続に翻訳させるかを選びます。必須です。未設定のままだと、翻訳は「Connection ID is required for AI translation」というメッセージで失敗します。[AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)を参照してください。
 - **送信するメッセージのプロンプト**と**受信した返信のプロンプト**: 自分のメッセージとAI自身の返信を翻訳するときに、AIが受け取る指示です。どちらにも組み込みのデフォルトが入っていて、このチャット用に書き換えられます。`{{targetLanguage}}`は、**モデルの言語**または**自分の言語**に置き換わります。プロンプトを変更したあとは、**Restore**(復元)で元に戻せます。デフォルトのプロンプトは次のとおりです。
 
 ```text
-You are a translator. Translate the given text accurately into {{targetLanguage}},
-preserving formatting, markdown, and any special characters like *asterisks* for actions.
-Output ONLY the translated text, nothing else -- no explanations, no extra commentary.
+You are a translator. Translate the given text accurately into {{targetLanguage}}, preserving formatting, markdown, and any special characters like *asterisks* for actions. Output ONLY the translated text, nothing else -- no explanations, no extra commentary.
 ```
 
 ## 自動翻訳をオンにする
@@ -80,7 +78,9 @@ Output ONLY the translated text, nothing else -- no explanations, no extra comme
 - **下書きの翻訳ボタンを表示**: **Send**の隣に**Translate draft**ボタンを追加します。送信する前に翻訳を確かめ、手直しできます。**自分のメッセージを翻訳**の手動版です。
 - **翻訳のみを表示**: 翻訳したメッセージで、原文と翻訳を並べる代わりに、原文の位置に翻訳を表示します。
 
-Conversationでは、パソコンでもモバイルでも、入力欄のスマイルボタンから**Tools → Translate draft**(ツール → 下書きを翻訳)を選んで、未送信の下書きをいつでも翻訳できます。どちらのトグルもオンにする必要はありません。このチャットの入力翻訳の設定を使い、確認できるよう下書きを置き換えます。何も送信しません。翻訳に失敗した場合、下書きは元のまま残ります。
+Conversationでは、パソコンでもモバイルでも、入力欄のスマイルボタンから**Tools → Translate draft**(ツール → 下書きを翻訳)を選んで、未送信の下書きをいつでも翻訳できます。どちらのトグルもオンにする必要はありません。このメニュー項目は、チャットの入力翻訳の設定を使い、内容を確認できるよう下書きを翻訳結果で置き換えます。何も送信しません。翻訳に失敗した場合、下書きは元のまま残ります。
+
+<a id="translator-defaults-for-new-chats"></a>
 
 ## 新しいチャット用の翻訳のデフォルト
 
@@ -102,14 +102,14 @@ DeepLのAPIキーとDeepLXのURLは、このMarinaraのインストールの中�
 ## サービスの制限
 
 - **Google Translate**は5000文字を超えるテキストを受け付けず、「Text too long for Google Translate (max 5000 characters). Use DeepL or AI provider for longer texts.」というエラーを表示します。
-- **DeepL API**、**DeepLX (self-hosted)**、**AI (via connection)**はもっと長いテキストを扱えます。上限はサーバー側の制限で、1回のリクエストにつき50000文字です。
-- **Google Translate**、**DeepL API**、**DeepLX (self-hosted)**は、15秒で処理を打ち切ってエラーを表示します。
-- **AI (via connection)**は、15秒の制限ではなく、AIモデル自体のタイムアウトに従います。
-- ローカルアドレスにある**DeepLX (self-hosted)**は、`DEEPLX_LOCAL_URLS_ENABLED=true`を設定しないかぎりブロックされます。
+- **DeepL API**、**DeepLX (self-hosted)**、**AI (via connection)** はもっと長いテキストを扱えます。上限はサーバー側の制限で、1回のリクエストにつき50000文字です。
+- **Google Translate**、**DeepL API**、**DeepLX (self-hosted)** は、15秒で処理を打ち切ってエラーを表示します。
+- **AI (via connection)** は、15秒の制限ではなく、AIモデル自体のタイムアウトに従います。
+- ローカルアドレスにある**DeepLX (self-hosted)** は、`DEEPLX_LOCAL_URLS_ENABLED=true`を設定しないかぎりブロックされます。
 
 ## 関連ガイド
 
 - [メッセージの操作: 編集、削除、スワイプ、再生成](../chats/messages.md)
-- [Chat Settingsの概要](../chats/chat-settings.md)
+- [Chat settingsの概要](../chats/chat-settings.md)
 - [AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)
 - [サーバー設定リファレンス](../CONFIGURATION.md)

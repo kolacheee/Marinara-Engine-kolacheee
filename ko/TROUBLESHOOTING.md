@@ -1,11 +1,15 @@
 # Marinara Engine 문제 해결
 
-증상을 찾은 다음 해결 방법을 따라 하세요. 대부분의 문제는 런처(`start.bat`, `start.sh` 또는 `start-termux.sh`)로 Marinara를 다시 시작하면 해결됩니다.
+증상을 찾은 다음 해결 방법을 따라 하세요. 대부분의 문제는 Marinara를 다시 시작하면 해결됩니다.
+
+- **데스크톱 앱:** 트레이 아이콘 메뉴에서 **Quit Marinara Engine**(Marinara Engine 종료)을 고른 다음 앱을 다시 시작하세요. 트레이 아이콘이 없는 Linux 데스크톱에서는 창에서 <kbd>Ctrl</kbd>+<kbd>Q</kbd>를 누르세요.
+- **Android 앱:** 최근 앱 목록에서 밀어서 닫은 다음 다시 여세요. 앱이 다른 기기에 연결되어 있다면 그 기기에서 Marinara를 다시 시작하세요.
+- **다른 설치 방식:** 런처(`start.bat`, `start.sh` 또는 `start-termux.sh`)로 다시 시작하세요.
 
 ## 가장 먼저 해 볼 것
 
 1. 페이지를 강제로 새로 고치세요. Windows나 Linux에서는 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>, Mac에서는 <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>을 누르세요.
-2. 서버 콘솔(Marinara를 실행하는 터미널 창)에 빨간색 오류 줄이 있는지 확인하세요. 대개 그 줄이 진짜 원인을 알려 줍니다. 서버가 다른 곳(NAS, VPS, Docker)에서 실행된다면 **Settings → Advanced → Troubleshooting → Open console**(설정 → 고급 → 문제 해결 → 콘솔 열기)을 열어 앱에서 같은 줄을 읽으세요.
+2. 서버 콘솔(Marinara를 실행하는 터미널 창)에 빨간색 오류 줄이 있는지 확인하세요. 대개 그 줄이 진짜 원인을 알려 줍니다. 서버가 다른 곳(NAS, VPS, Docker)에서 실행된다면 **Settings → Advanced → Troubleshooting → Open console**(설정 → 고급 → 문제 해결 → 콘솔 열기)을 열어 앱에서 같은 줄을 읽으세요. 데스크톱 앱에는 콘솔 창이 없습니다. 대신 [데이터 폴더](installation/desktop-app.md#find-your-data-and-settings)의 `logs/server.log`에 같은 줄을 기록합니다.
 3. 도움을 요청하려면 먼저 **Debug mode**(디버그 모드)를 켜세요. [도움 더 받기](#get-more-help)를 참고하세요.
 
 <a id="my-character-does-not-reply"></a>
@@ -22,20 +26,22 @@
 
 아무것도 도움이 되지 않으면 **Debug mode**를 켜고 서버 콘솔을 읽어 보세요. [도움 더 받기](#get-more-help)를 참고하세요.
 
+<a id="app-not-loading-on-mobile--another-device"></a>
+
 ## 휴대폰이나 다른 기기에서 앱이 열리지 않을 때
 
-휴대폰, 태블릿, 다른 컴퓨터에서 Marinara를 열 수 없나요?
+휴대폰, 태블릿, 다른 컴퓨터에서 Marinara를 열 수 없습니다. 설정 방법은 [휴대폰이나 태블릿에서 접근하기](REMOTE_ACCESS.md#access-from-a-phone-or-tablet)를 참고하세요.
 
 대개 다음 세 가지 중 하나가 원인입니다.
 
-- **주소.** 서버는 기본적으로 `127.0.0.1`(이 컴퓨터에서만 접근 가능)에서 요청을 기다립니다. 런처는 `HOST=0.0.0.0`을 설정합니다. `pnpm start`로 시작했다면 먼저 `.env`에 `HOST=0.0.0.0`을 설정하세요.
+- **주소.** 페이지가 시간 초과로 열리지 않습니다. 서버는 `HOST=0.0.0.0`을 설정하지 않으면 `127.0.0.1`(이 컴퓨터에서만 접근 가능)에서 요청을 기다립니다. 런처는 이 값을 설정합니다. `pnpm start`나 데스크톱 앱에서는 직접 설정하세요. 데스크톱 앱이라면 [다른 기기의 접속 허용하기](installation/desktop-app.md#let-other-devices-connect)를 참고하세요. Docker에서는 포트를 공개하세요. [다른 기기에서 Marinara 열기](installation/containers.md#open-marinara-from-another-device)를 참고하세요. Android 앱에서 실행되는 Marinara는 그 앱에만 응답합니다.
 - **네트워크.** 두 기기가 같은 Wi-Fi 네트워크에 있어야 하고, 방화벽이 포트를 막아서는 안 됩니다. 기본 포트는 `7860`이며, `PORT`를 지정했다면 그 값입니다.
-- **로그인.** 로그인을 설정하세요. 막힌 기기에서 서버 로그의 1회용 설정 코드와 새 사용자 이름, 비밀번호를 입력하세요. Docker에서는 `docker logs <container> 2>&1 | grep "setup code"`로 코드를 찾으세요. 또는 이미 로그인된 브라우저의 **Settings → Advanced → Access**(설정 → 고급 → 접근)에서 설정하세요. 헤드리스 서버에서는 `ssh -L 7860:127.0.0.1:7860 user@server`를 실행하고 `http://localhost:7860`을 연 다음 **Settings**를 쓰세요. [원격 접근](REMOTE_ACCESS.md#option-1-login-recommended)을 참고하세요.
+- **로그인.** 페이지에 **Access blocked**가 표시되거나 **403**이 반환됩니다. 서버 로그의 1회용 설정 코드나 **Settings → Advanced → Access**(설정 → 고급 → 접근)에서 로그인을 설정하세요. [방법 1: 로그인](REMOTE_ACCESS.md#option-1-login-recommended)을 참고하세요. `IP_ALLOWLIST`가 설정되어 있다면 기기의 주소를 목록에 추가하거나 목록 설정을 제거하세요. 목록에 없는 기기는 로그인해도 **403**이 반환됩니다.
 
 다른 원인은 다음과 같습니다.
 
-- **같은 컴퓨터의 프록시나 터널.** 같은 컴퓨터의 리버스 프록시나 터널을 거치면 로그인이 필요하며, `X-Forwarded-For` 같은 전달 헤더도 추가해야 합니다. nginx와 HAProxy는 기본적으로 이 헤더를 추가하지 않습니다. [전달 헤더 추가하기](REMOTE_ACCESS.md#add-a-forwarding-header)를 참고하세요. Tailscale을 통한 직접 통신은 기본적으로 신뢰합니다. Tailscale Serve나 Funnel은 중계된 통신으로 간주되어 로그인이 필요합니다. 같은 호스트의 Docker 브리지 트래픽은 로그인, `IP_ALLOWLIST`, `TRUSTED_AUTH_PROXY` 중 아무것도 설정하지 않은 동안에만 신뢰합니다.
-- **이 컴퓨터의 사용자 지정 이름.** `/etc/hosts`에서 `127.0.0.1`로 연결한 이름은 중계된 접속으로 간주됩니다. 대신 `localhost`, `127.0.0.1`, 컴퓨터의 호스트 이름 또는 `*.localhost` 이름을 사용하세요.
+- **같은 컴퓨터의 프록시나 터널.** 같은 컴퓨터의 리버스 프록시나 터널을 거치면 로그인이 필요하며, 프록시는 `X-Forwarded-For` 같은 전달 헤더를 추가해야 합니다. nginx와 HAProxy는 기본적으로 전달 헤더를 추가하지 않습니다. [전달 헤더 추가하기](REMOTE_ACCESS.md#add-a-forwarding-header)를 참고하세요. Tailscale을 통한 직접 통신은 기본적으로 신뢰합니다. Tailscale Serve나 Funnel을 통한 접속은 프록시가 전달한 접속으로 간주되어 로그인이 필요합니다. 같은 호스트의 Docker 브리지 트래픽은 로그인, `IP_ALLOWLIST`, `TRUSTED_AUTH_PROXY` 중 아무것도 설정하지 않은 동안에만 신뢰합니다.
+- **이 컴퓨터의 사용자 지정 이름.** `/etc/hosts`에서 `127.0.0.1`로 연결한 이름을 통한 접속은 프록시가 전달한 접속으로 간주됩니다. 대신 `localhost`, `127.0.0.1`, 컴퓨터의 호스트 이름 또는 `*.localhost` 이름을 사용하세요.
 - **Too many wrong passwords.** 15분 기다린 다음 로그인하세요. 비밀번호를 잊었나요? Marinara를 실행하는 컴퓨터의 Marinara 폴더에서 `node scripts/reset-login.mjs`를 실행하세요. Docker에서는 `docker exec <container> node scripts/reset-login.mjs`를 실행하세요. 서버를 다시 시작해도 다시 시도할 수 있습니다.
 - **Untrusted request host.** 공개 도메인이나 리버스 프록시 도메인이라면 `.env`의 `TRUSTED_HOSTS`에 정확한 호스트 이름을 추가하세요. 직접 IP 주소는 계속 허용됩니다.
 - **로컬 이름으로 접속할 때 로그인 요청.** `IP_ALLOWLIST`에 있거나 Tailscale을 사용하는 기기는 IP 주소, 이 컴퓨터 자체의 이름 또는 `TRUSTED_HOSTS`에 있는 이름으로 Marinara를 열 때만 비밀번호를 건너뜁니다. 그 밖의 `.local`, `.home.arpa`와 단일 레이블 이름은 로그인이 필요합니다. IP 주소로 Marinara를 열거나 `.env`의 `TRUSTED_HOSTS`에 이름을 추가하세요. Docker에서는 사용하는 LAN 이름을 추가하세요. 서버 로그에 기기와 이름이 표시됩니다.
@@ -43,6 +49,8 @@
 - **위험한 작업 차단.** 그 기기에서 백업, 데이터 삭제, 업데이트 같은 위험한 작업이 막힌다면 서버가 실행 중인 컴퓨터에서 **Settings → Advanced → Security**(설정 → 고급 → 보안)를 열고 **Make admin secret**(관리자 시크릿 만들기)을 클릭하거나, 서버 `.env`에 `ADMIN_SECRET`을 설정하세요. 다른 기기의 **Admin Access**에 시크릿을 입력하고 **Save**(저장)를 클릭하세요.
 
 [원격 접근](REMOTE_ACCESS.md)과 [자주 묻는 질문](FAQ.md)을 참고하세요. 업데이트 후 접속이 막혔다면 [업데이트 후 접속이 막혔을 때](REMOTE_ACCESS.md#locked-out-after-updating)를 참고하세요.
+
+<a id="the-app-feels-slow-on-a-phone-or-tablet"></a>
 
 ## 휴대폰이나 태블릿에서 앱이 느리게 느껴질 때
 
@@ -119,7 +127,7 @@ CSRF_TRUSTED_ORIGINS=http://203.0.113.10:7831,https://chat.example.com
 1. 강제로 새로 고치세요.
 2. 그래도 해결되지 않으면 **Settings → Advanced → Updates**(설정 → 고급 → 업데이트)를 열고 **Refresh app**(앱 새로고침)을 클릭하세요.
 
-**Refresh app**은 브라우저의 서비스 워커(앱을 캐시해 두는 백그라운드 스크립트)와 캐시를 지운 뒤 페이지를 다시 불러옵니다. 데이터를 바꾸거나 서버를 업데이트하지는 않습니다. 앱 자체를 업데이트하려면 [Marinara Engine 업데이트](UPGRADING.md)를 참고하세요.
+**Refresh app**은 현재 버전의 페이지를 다시 불러오며 데이터를 유지합니다. [브라우저에서 앱 새로 고치기](UPGRADING.md#refresh-the-app-in-your-browser)를 참고하세요.
 
 <a id="blank-page-or-javascript-served-as-html-after-an-update"></a>
 
@@ -137,7 +145,7 @@ CSRF_TRUSTED_ORIGINS=http://203.0.113.10:7831,https://chat.example.com
 
 ### 업데이트 후에 데이터가 사라진 것처럼 보일 때
 
-데이터 폴더를 지우지 마세요. Marinara는 실제로 쓰는 데이터를 데이터 폴더 안의 `storage` 폴더에 보관합니다. `packages/server/data/`와 `data/`에서 `storage`를 찾아보세요. 서버는 시작할 때 자신이 찾아낸 폴더 경로를 출력합니다.
+데이터 폴더를 지우지 마세요. Marinara는 실제로 쓰는 데이터를 데이터 폴더 안의 `storage` 폴더에 보관합니다. `packages/server/data/`와 `data/`에서 `storage`를 찾아보세요. 데스크톱 앱의 데이터 폴더는 [다른 위치](data/where-data-is-stored.md#find-the-data-folder)에 있습니다. 서버는 시작할 때 자신이 찾아낸 폴더 경로를 출력합니다.
 
 <a id="chats-show-no-messages-after-switching-to-an-older-version"></a>
 
@@ -145,13 +153,11 @@ CSRF_TRUSTED_ORIGINS=http://203.0.113.10:7831,https://chat.example.com
 
 새 Marinara 버전은 각 채팅의 레코드(메시지, 스와이프, 기억, 이미지)를 채팅별 파일에 저장하므로 긴 채팅을 더 빠르게 저장할 수 있습니다. 이전 버전은 이 구조를 읽지 못해 채팅이 빈 것처럼 보입니다. 데이터는 디스크에 그대로 있습니다.
 
-Marinara는 명백한 다운그레이드를 막습니다. 런처는 호환되지 않는 버전으로 가는 자동 업데이트를 건너뛰고, 앱 내 업데이터는 이 문서를 안내하는 오류를 표시합니다.
+Marinara는 명백한 다운그레이드를 막습니다. 런처는 호환되지 않는 버전을 설치하는 자동 업데이트를 건너뛰고, 앱 내 업데이터는 이 문서를 안내하는 오류를 표시합니다.
 
-업데이트한 뒤 이전 버전으로 돌아갔다면 업데이트 전에 만든 백업을 복원하세요. [이전 버전으로 다운그레이드하기](UPGRADING.md#downgrading-to-an-older-version)를 참고하세요. 기술적인 세부 사항은 아래와 같습니다.
+업데이트한 뒤 이전 버전으로 돌아갔다면 업데이트 전에 만든 백업을 복원하세요. [이전 버전으로 다운그레이드하기](UPGRADING.md#downgrading-to-an-older-version)를 참고하세요. 저장 형식도 함께 설명합니다.
 
-버전 2.5.4는 저장 형식 13을 사용합니다. 형식 8, 9, 10에서는 MMD 아바타, 연결 계정 링크, GLB/FBX 아바타를 추가했습니다. 형식 11에서는 페르소나를 캐릭터 카드로 저장했습니다. 형식 12에서는 그 카드를 캐릭터 테이블로 옮겼습니다. 형식 13에서는 Chat Summary 항목을 채팅 메타데이터 밖으로 옮겼습니다. 2.5.3으로 돌아가려면 업그레이드 전에 만든 전체 백업을 복원하세요. 형식 12는 이전 `.pre-v11` 사본을 포함한 기존 페르소나 파일을 `storage/tables/personas.pre-v12/`에 남깁니다. 데이터가 형식 8 이상에 도달했다면 그 형식보다 이전 빌드로 돌아가기 위해 해당 업그레이드 전의 백업을 복원하세요. 아래 명령은 이전 채팅 파일 구조만 변환합니다. 형식 번호를 직접 바꾸지 마세요. [이전 버전으로 다운그레이드하기](UPGRADING.md#downgrading-to-an-older-version)를 참고하세요.
-
-형식 8 미만의 데이터라면 채팅 파일 구조를 변환하세요.
+아래 명령은 저장 형식이 8 미만인 데이터에서만 작동합니다. 채팅 파일 구조를 변환합니다.
 
 1. Marinara 서버를 중지하세요.
 2. Marinara 폴더에서 다음을 실행하세요.
@@ -172,46 +178,15 @@ docker compose run --rm marinara node scripts/protect-launcher-data.mjs unshard
 
 ## 설치와 실행 문제
 
-### Termux: CANNOT LINK EXECUTABLE "node" 오류
-
-Termux가 `CANNOT LINK EXECUTABLE "node"`와 함께 `cannot locate symbol` 또는 `library ... not found`를 출력합니다. Termux의 나머지는 그대로 둔 채 Node.js만 업그레이드된 것입니다. 그러면 Android 앱이 **Could not verify that this Marinara Android build can safely read your stored data** 메시지를 표시하고 멈출 수 있습니다. 데이터가 원인이 아니며, APK를 다시 설치해도 해결되지 않습니다.
-
-1. Termux에서 다음을 실행하세요.
-
-   ```bash
-   pkg upgrade -y
-   ```
-
-2. Android 앱에서 **Install / Start Marinara**(Marinara 설치/시작)를 탭하세요. 직접 설치했다면 `cd "$HOME/Marinara-Engine" && ./start-termux.sh`를 실행하세요.
-
-업그레이드 중에 설정 파일을 유지할지 물으면 Enter를 눌러 현재 파일을 유지하세요. 현재 런처와 Android 앱은 이 업그레이드를 알아서 실행합니다.
-
-### Termux: 클라이언트 빌드 중 JavaScript 힙 메모리 부족
-
-Vite가 `Reached heap limit` 또는 `JavaScript heap out of memory`로 멈춥니다. 업데이트한 다음 `./start-termux.sh`를 다시 실행하세요. 클라이언트 빌드는 별도의 1536 MiB 힙을 쓰며, 기기 RAM의 절반을 넘지 않지만 1280 MiB 아래로는 내려가지 않습니다. 직접 설정한 `NODE_OPTIONS` 힙 제한이 우선하므로 예전 1024 MiB 설정은 지우세요. 다시 시도하기 전에 다른 앱을 닫으세요. RAM이 약 3 GB 미만인 휴대폰은 여전히 메모리가 부족할 수 있습니다. 빌드 실패를 고치려고 채팅이나 프로필을 삭제하지 마세요.
-
 ### 데스크톱: 클라이언트 타입 검사 중 JavaScript 힙 메모리 부족
 
 빌드가 멈추고 `The client type-check needs about 2.5 GiB of Node.js heap`이라고 표시합니다. `NODE_OPTIONS`의 제한이 너무 작은 것이며, 빌드는 직접 설정한 제한을 그대로 따릅니다. `--max-old-space-size`를 2560 이상으로 올리세요. `NODE_OPTIONS`에 `--max-old-space-size-percentage`가 있다면 대신 그 값을 올리세요. 이 옵션이 다른 옵션보다 우선하기 때문입니다. 또는 두 옵션을 모두 지우세요. 그런 다음 런처를 다시 실행하세요. 데이터는 건드리지 않습니다.
 
-### Termux: 멀티플레이어 게스트 파일 누락
+### Restart Server 후 서버가 돌아오지 않음
 
-시작할 때 `packages/client/dist/multiplayer/guest.js`가 없다고 나옵니다. Marinara를 업데이트하고 `./start-termux.sh`를 다시 실행하세요. 이 스크립트가 전체 클라이언트 빌드를 실행합니다. 멀티플레이어를 켤 필요는 없습니다.
+`start.bat`, `start-local.bat`, `start.sh`, `start-termux.sh` 또는 `pnpm start`로 Marinara를 시작하세요. 이 방식은 서버를 런처에 연결해 두고, 이전 프로세스가 끝나면 대체 프로세스를 시작합니다. 앱 내 재시작은 4초 후 남아 있는 연결을 닫고, 8초 후 강제로 종료합니다. 강제 종료는 대기 중인 쓰기 작업을 중단할 수 있습니다. 직접 `node`로 실행한 프로세스와 개발용 감시 프로세스는 교체되지 않으므로 직접 중지했다가 다시 시작하세요. Docker는 컨테이너 재시작 정책을 따릅니다. Windows에서는 런처 콘솔에서 <kbd>Ctrl</kbd>+<kbd>C</kbd>를 누르고 **Shutdown complete**가 표시될 때까지 기다린 다음 콘솔을 닫으세요.
 
-### Termux: Marinara를 열면 서버가 멈추거나 Sharp를 불러올 수 없음
-
-Sharp는 Marinara가 썸네일과 스프라이트에 쓰는 이미지 라이브러리입니다. Android에서는 WebAssembly 대체 구현으로 실행됩니다. Marinara를 업데이트하고 런처가 의존성을 다시 설치하게 하세요. 업데이트하기 전에 서버가 멈춘다면 Termux에서 직접 설치를 복구하세요.
-
-```bash
-cd ~/Marinara-Engine
-rm -f node_modules/.modules.yaml
-SHARP_IGNORE_GLOBAL_LIBVIPS=1 pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --frozen-lockfile --prefer-offline
-./start-termux.sh
-```
-
-채팅과 설정은 건드리지 않습니다. 그래도 Sharp를 불러올 수 없으면 Marinara는 이미지 처리를 끈 채 계속 실행됩니다. 기존 썸네일은 그대로 보이고, 새 썸네일은 원본 크기 이미지를 쓰며, 스프라이트 생성과 내장 배경 제거는 사용할 수 없습니다. Sharp를 다른 버전으로 바꾸지 마세요. 보고할 때 쓸 수 있도록 전체 오류 출력을 보관하세요.
-
-<a id="browser-opens-before-startup-finishes"></a>
+첫 번째 서버가 실행 중일 때 같은 데이터 폴더로 두 번째 서버를 시작하지 마세요. 남아 있는 프로세스를 먼저 중지하세요.
 
 ### 시작이 끝나기 전에 브라우저가 열리는 문제
 
@@ -272,11 +247,9 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 1. **Chat settings → Memory Recall**(채팅 설정 → 기억 회상)을 열고 **Memory**(기억)가 **Simple**(단순)로 설정되어 있는지 확인하세요.
 2. **Access memories for this chat**(이 채팅의 기억에 접근)을 여세요. **Memories for This Chat**(이 채팅의 기억)에서 각 조각의 상태를 확인하세요.
 3. **Waiting for vector**는 기억을 아직 처리하는 중이라는 뜻입니다. 기다렸다가 다시 채팅하세요.
-4. **Embedding unavailable**은 동작하는 임베딩 소스가 없다는 뜻입니다. 임베딩 연결을 설정하거나 내장 임베딩 모델이 로드되게 두세요. 모든 채팅에 소스 하나를 쓰려면 **Connections**의 **Jobs**(작업) 페이지에서 **Embeddings**(임베딩) 작업에 사용할 소스를 고르세요(**Main model**(메인 모델) 아래의 **Jobs ›**(작업 ›)).
+4. **Embedding unavailable**은 동작하는 임베딩 소스가 없다는 뜻입니다. 임베딩 연결을 설정하거나 내장 임베딩 모델이 로드되게 두세요. 모든 채팅에 한 가지 소스를 쓰려면 **Connections**(연결)의 **Jobs**(작업) 탭에서 **Embeddings**(임베딩) 작업에 지정하세요(**Main model**(메인 모델) 아래의 **Jobs ›**(작업 ›)).
 
 기억은 새 메시지가 5개 이상 쌓여야 만들어집니다. 회상은 새 메시지와 많이 비슷한 기억만 보여 주므로, 기억이 있어도 아무것도 나오지 않을 수 있습니다.
-
-<a id="advanced-memory-says-scenes-need-attention"></a>
 
 ### Advanced Memory가 장면을 확인해야 한다고 알릴 때
 
@@ -286,7 +259,7 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 2. **Fix**를 클릭하세요. Helper model(보조 모델)로 고칠 수 있는 장면을 모두 고치며, 직접 편집한 요약은 절대 바꾸지 않습니다.
 3. **need your review**(검토 필요) 아래의 각 장면 번호를 선택하고, **Access memories for this chat**에서 텍스트와 캐릭터를 확인한 다음 **Save correction**(수정사항 저장)을 클릭하세요.
 
-**Fix**가 오류로 멈추면 Helper model의 연결을 확인한 다음 **Resume processing**(처리 재개)이나 **Fix**를 다시 클릭하세요. [기억 문제 해결하기](agents/memory.md#fixing-memory-problems)를 참고하세요.
+**Fix**가 오류로 멈추면 Helper model의 연결을 확인한 다음 **Resume processing**(처리 재개)이나 **Fix**를 다시 클릭하세요. [기억 문제 해결하기](agents/advanced-memory.md#fixing-memory-problems)를 참고하세요.
 
 ### 요약이 생성되지 않을 때
 
@@ -308,7 +281,7 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 
 ## Card Browser 문제
 
-**Card Browser**(카드 브라우저)는 공개 캐릭터 사이트를 검색합니다. **Library → Characters**(라이브러리 → 캐릭터)나 **Library → Personas**(라이브러리 → 페르소나) 위쪽의 **Browse online**(온라인에서 찾아보기)으로 여세요. (클래식 레이아웃에서는 **Characters**(캐릭터)나 **Personas**(페르소나) 패널 위쪽의 **Download**(다운로드) 버튼입니다.)
+**Card browser**(카드 브라우저)는 공개 캐릭터 사이트를 검색합니다. **Library → Characters**(라이브러리 → 캐릭터)나 **Library → Personas**(라이브러리 → 페르소나) 위쪽의 **Browse online**(온라인에서 찾아보기)으로 여세요. (클래식 레이아웃에서는 **Characters**(캐릭터)나 **Personas**(페르소나) 패널 위쪽의 **Download**(다운로드) 버튼입니다.)
 
 - **JannyAI에 Cloudflare 차단이 표시됨.** 같은 브라우저에서 JannyAI 사이트를 한 번 방문해 확인 절차를 통과한 다음 다시 시도하세요.
 - **다시 시작한 뒤 Pygmalion 로그인이 풀림.** 정상입니다. 이 로그인은 서버 메모리에만 있습니다. 로그인 창을 열고 토큰을 다시 붙여넣으세요.
@@ -349,7 +322,7 @@ pnpm backgroundremover:install
 
 세계 설정이나 세션 종료 중에는 먼저 **Try again**(다시 시도)이 표시되며, 모델에 다시 요청합니다. 일부 모델은 게임 데이터 대신 일반 텍스트로 답합니다. 계속 발생하면 Game Master에 다른 모델을 고르세요. 직접 답변을 고치려면 **Fix the reply by hand**(응답 직접 수정)를 클릭하세요:
 
-1. 편집기에서 괄호, 쉼표, 필드를 고치세요. 텍스트가 제대로 해석되면 배너에 **JSON is valid.**라고 표시됩니다.
+1. 편집기에서 괄호, 쉼표, 필드를 고치세요. 텍스트가 제대로 해석되면 배너에 **JSON is valid.** 라고 표시됩니다.
 2. **Format**(형식 정리)을 클릭해 형태를 보기 좋게 정리하세요.
 3. **Apply Repaired JSON**(수정한 JSON 적용)을 클릭하면 응답을 다시 생성하지 않고 그대로 사용합니다.
 
@@ -358,7 +331,7 @@ pnpm backgroundremover:install
 - **통화 중에 캐릭터가 말하지 않음.** Text to Speech(음성 합성)가 설정되지 않은 것입니다. **Connections → Text to Speech**(연결 → TTS)를 열어 켜고, 소스를 고르고, 키를 입력하고, 음성을 고른 다음 저장하세요. 음성이 없는 캐릭터는 텍스트로만 표시됩니다.
 - **음성이 "No audio after N s"와 함께 멈춤.** 음성 서버가 Marinara가 기다리는 시간보다 느린 것입니다. 노트북에서 돌리는 로컬 서버라면 흔한 일입니다. `N`은 현재 타임아웃 값입니다. **Connections → Text to Speech**에서, 또는 메시지에 나온 오디오 연결에서 **Request timeout (seconds)**(요청 제한 시간, 초)를 늘리세요. [요청 타임아웃](media/tts-setup.md#request-timeout)을 참고하세요.
 - **마이크가 동작하지 않음.** **Library → Agents**에서 **Calls**를 설치하세요. 그런 다음 **Connections → Speech to text**(연결 → 음성 인식)를 열고 **On this device**(이 기기) 아래에서 **Local speech model**(로컬 음성 모델)을 찾아 Whisper 모델을 고른 다음 **Download Whisper**(Whisper 다운로드)를 클릭하세요. Firefox는 브라우저 음성 인식이 없어서 이 과정이 필요합니다. Calls를 제거하면 Whisper 모델도 삭제됩니다. 직접 운영하는 서버를 쓸 수도 있습니다. [직접 운영하는 음성 인식 서버 사용하기](conversation/calls.md#use-your-own-speech-to-text-server)를 참고하세요.
-- **Local Whisper is disabled in Lite mode.** lite 이미지로는 로컬 음성 모델을 실행할 수 없습니다. 일반 설치를 쓰세요.
+- **"This device can't run the local model for this."**(이 기기에서는 이 작업에 쓰는 로컬 모델을 실행할 수 없습니다.) Android와 Intel 프로세서를 쓰는 Mac에서는 Marinara의 작은 모델인 자체 검색, 내장 음성, 로컬 음성 모델, 아바타의 감정 판독기를 실행할 수 없습니다. [직접 운영하는 음성 인식 서버](conversation/calls.md#use-your-own-speech-to-text-server)처럼 대신 쓸 수 있는 것을 메시지에서 알려 줍니다. Lite 빌드에는 이 모델들이 들어 있지 않으므로 일반 설치가 필요하다는 메시지가 나옵니다.
 
 ### 원격이나 네트워크 설치 환경에서 Music DJ의 Spotify 로그인이 실패할 때
 
@@ -371,13 +344,15 @@ Music DJ 에이전트의 Spotify 모드는 OAuth를 씁니다. OAuth는 Spotify�
 
 가장 깔끔한 해결책은 Marinara를 HTTPS로 제공하는 것입니다.
 
+## 스케줄과 시간
+
+### Conversation 스케줄이나 Noodle의 시간대가 잘못되었거나 `Etc/Unknown`이 표시될 때
+
+Conversation 스케줄은 Conversation Chat settings나 캐릭터의 스케줄 편집기에서 **Schedule timezone**(스케줄 시간대)을 고르세요. **Use device timezone**(기기 시간대 사용)로 초기화할 수 있습니다.
+
+Noodle이나 다른 서버 작업은 `.env`에서 비어 있는 `TZ=` 줄을 지우고 Marinara를 다시 시작해 호스트의 시간대를 쓰게 하세요. 시간대를 직접 정하려면 `TZ=Europe/Warsaw` 같은 IANA 이름을 쓰세요.
+
 ## 저장소와 데이터
-
-### Restart Server 후 서버가 돌아오지 않음
-
-`start.bat`, `start-local.bat`, `start.sh`, `start-termux.sh` 또는 `pnpm start`로 Marinara를 시작하세요. 이 방식은 서버를 런처에 연결해 두고, 이전 프로세스가 끝나면 대체 프로세스를 시작합니다. 앱 내 재시작은 4초 후 남아 있는 연결을 닫고, 8초 후 강제로 종료합니다. 강제 종료는 대기 중인 쓰기 작업을 중단할 수 있습니다. 직접 `node`로 실행한 프로세스와 개발용 감시 프로세스는 교체되지 않으므로 직접 중지했다가 다시 시작하세요. Docker는 컨테이너 재시작 정책을 따릅니다. Windows에서는 런처 콘솔에서 <kbd>Ctrl</kbd>+<kbd>C</kbd>를 누르고 **Shutdown complete**가 표시될 때까지 기다린 다음 콘솔을 닫으세요.
-
-첫 번째 서버가 실행 중일 때 같은 데이터 폴더로 두 번째 서버를 시작하지 마세요. 남아 있는 프로세스를 먼저 중지하세요.
 
 ### 시작할 때 다른 프로세스가 데이터 디렉터리를 사용 중일 수 있다고 나올 때
 
@@ -392,11 +367,12 @@ Music DJ 에이전트의 Spotify 모드는 OAuth를 씁니다. OAuth는 Spotify�
 데이터 폴더가 로컬 드라이브에 있으면 Linux, Android, 컨테이너, Windows에서 크래시한 프로세스가 남긴 리스를 Marinara가 알아서 정리합니다. 수동 단계는 네트워크 저장소나 공유 저장소, 이동식 드라이브, (Windows에서) 크래시 후 이름을 바꾼 컴퓨터를 위한 대체 수단입니다.
 
 <a id="cannot-access-a-network-or-external-folder"></a>
+
 ### 네트워크 또는 외부 폴더에 접근할 수 없음
 
 Marinara는 데이터 폴더 안에만 데이터를 보관하며, SillyTavern 폴더 가져오기는 서버가 허용한 폴더만 읽습니다. 네트워크 공유나 다른 드라이브는 다음과 같이 사용하세요.
 
-- **데이터가 네트워크 공유에 있는 경우.** `.env`의 `DATA_DIR`을 공유 폴더로 설정하고 재시작하세요. [저장소](CONFIGURATION.md#storage)를 참고하세요. 데이터 폴더 전체를 옮겨야 합니다. `avatars`나 `backgrounds` 같은 내부 폴더만 다른 드라이브에 링크하면 이미지가 로드되지 않고 **찾을 수 없음**가 반환됩니다.
+- **데이터가 네트워크 공유 폴더에 있음.** `.env`의 `DATA_DIR`을 공유 폴더 안의 폴더로 지정한 다음 Marinara를 다시 시작하세요. [저장 위치](CONFIGURATION.md#storage)를 참고하세요. 데스크톱 앱은 `.env`의 `DATA_DIR`을 무시하며, [폴더를 옮기는 자체 방법](installation/desktop-app.md#move-the-data-folder)이 있습니다. 데이터 폴더는 통째로 옮기세요. 그 안의 폴더 하나(`avatars`나 `backgrounds` 등)만 다른 드라이브로 링크하면 그 폴더의 이미지를 불러오지 못하고, Marinara는 그 이미지에 **Not found**로 응답합니다.
 - **공유에서 SillyTavern 폴더를 가져오는 경우.** 입력 경로는 서버 실행 사용자의 홈 폴더 안이어야 하며, 아니면 **Marinara can only read folders inside your home folder**가 표시됩니다. 서버 컴퓨터에서는 **Browse**로 폴더를 선택하세요. 또는 `.env`의 `IMPORT_ALLOWED_ROOTS`에 쉼표로 구분해 추가하고 재시작하세요. 설정하면 선택기로 고른 폴더도 목록 안에 있어야 하므로 홈에서도 가져오려면 홈 폴더도 추가하세요.
 - **앱의 폴더 브라우저가 홈 폴더를 여는 경우.** `IMPORT_ALLOWED_ROOTS`와 무관하게 홈 안의 폴더만 표시합니다. 밖의 공유는 해당 폴더를 `IMPORT_ALLOWED_ROOTS`에 추가하고 재시작한 뒤 **SillyTavern 폴더 경로**에 경로를 입력하세요.
 - **공유가 연결 해제된 경우.** Marinara 시작 전에 다시 연결하고 재시도하세요.
@@ -411,17 +387,57 @@ Marinara는 `.charx` 카드, `.marinara` 패키지, 에이전트 패키지, 사�
 
 **Package contains too many files**는 에이전트 패키지나 저장소에 파일이 8,192개보다 많다는 뜻입니다. **.marinara package has too many entries**는 `.marinara` 패키지에 항목이 8개보다 많다는 뜻입니다. 남는 파일을 지우고 다시 시도하세요.
 
-### Conversation 스케줄이나 Noodle의 시간대가 잘못되었거나 `Etc/Unknown`이 표시될 때
+<a id="desktop-app-problems"></a>
 
-Conversation 스케줄은 Conversation Chat settings나 캐릭터의 스케줄 편집기에서 **Schedule timezone**(스케줄 시간대)을 고르세요. **Use device timezone**(기기 시간대 사용)로 초기화할 수 있습니다.
+## 데스크톱 앱 문제
 
-Noodle이나 다른 서버 작업은 `.env`에서 비어 있는 `TZ=` 줄을 지우고 Marinara를 다시 시작해 호스트의 시간대를 쓰게 하세요. 시간대를 직접 정하려면 `TZ=Europe/Warsaw` 같은 IANA 이름을 쓰세요.
+[데스크톱 앱](installation/desktop-app.md)에서 생기는 문제입니다. 앱의 오류 메시지에는 로그 파일의 위치가 나옵니다. 데이터 폴더의 `logs/server.log`입니다. 공유하기 전에 로그에서 개인적인 내용을 지우세요.
 
-## Android 문제
+| 메시지 또는 증상 | 해결 방법 |
+| --- | --- |
+| **Marinara Engine could not start**(Marinara Engine을 시작할 수 없습니다)가 표시되고, 포트가 이미 사용 중이라고 함 | 다른 Marinara가 실행 중입니다. 그 Marinara를 종료하세요. 또는 메시지에 나온 `.env` 파일에서 `PORT`를 다른 번호로 설정하세요. |
+| **Marinara Engine cannot copy this data**(Marinara Engine이 이 데이터를 복사할 수 없습니다) | 메시지에 이유가 나옵니다. 대개는 이전 Marinara가 아직 실행 중인 것입니다. 종료한 다음 다시 시도하세요. |
+| **Marinara Engine cannot find its data folder**(Marinara Engine이 데이터 폴더를 찾을 수 없습니다) | 폴더가 있는 드라이브를 연결한 다음 **Try again**을 클릭하세요. 폴더를 옮겼다면 **Choose its current location**(지금 위치 선택)을 클릭하세요. |
+| **Marinara Engine was not updated**(Marinara Engine을 업데이트하지 않았습니다) | 메시지에 이유가 나옵니다. 전에 쓰던 버전이 그대로 있으며, 바뀐 것은 없습니다. |
+| **The newest release has no update file for this app**(최신 릴리스에 이 앱용 업데이트 파일이 없습니다) | 릴리스에 내 시스템용 파일이 아직 없습니다. 나중에 다시 시도하세요. |
+| 휴대폰에서 Marinara를 열 수 없음 | 앱은 처음에는 자신이 실행 중인 컴퓨터에만 응답합니다. [다른 기기의 접속 허용하기](installation/desktop-app.md#let-other-devices-connect)를 참고하세요. |
+| 창을 닫았는데 트레이 아이콘이 없음 | 앱을 한 번 더 시작하세요. 창이 다시 나타납니다. |
+| 마이크 버튼을 쓰면 오류로 끝남 | 음성 입력은 앱 창에서 작동하지 않습니다. 트레이 아이콘 메뉴에서 **Open in browser**(브라우저에서 열기)를 고른 다음 브라우저에서 음성으로 입력하세요. |
 
-### Android 앱이 Connecting이나 Waiting for Server에서 멈출 때
+> **경고:** 데이터 폴더에 관한 메시지에서 **Use the default folder**(기본 폴더 사용)를 고르면 Marinara는 기본 폴더에 있는 데이터로 시작하며, 폴더가 비어 있을 수도 있습니다. 그러면 앱은 다른 폴더를 더 이상 사용하지 않습니다.
 
-Android 앱은 Termux를 감싼 작은 껍데기입니다. Termux는 실제 Marinara 서버를 실행하는 Android용 Linux 터미널 앱입니다.
+<a id="android-app-problems"></a>
+
+## Android 앱 문제
+
+[Android 앱](installation/android-app.md)(`marinara-engine-android-app.apk`)에서 생기는 문제입니다. Termux에서 실행하는 Marinara는 [Termux 문제](#termux-problems)를 참고하세요.
+
+| 메시지 또는 증상 | 해결 방법 |
+| --- | --- |
+| **Start Marinara Engine**(Marinara Engine 시작) 버튼이 없고, 화면에 Android System WebView나 Chrome을 업데이트하라고 나옴 | 화면에 나온 앱을 Google Play에서 업데이트한 다음 Marinara Engine을 다시 여세요. 그전까지는 다른 기기의 Marinara에 연결할 수 있습니다. |
+| **This phone's storage is full.** | 휴대폰의 저장 공간이 가득 찼습니다. 공간을 확보한 다음 **Try again**을 누르세요. |
+| **Marinara Engine stopped three times in a row** | Marinara Engine이 연달아 세 번 멈췄습니다. 휴대폰의 메모리가 부족한 것입니다. 다른 앱을 닫은 다음 **Try again**을 누르세요. |
+| **Nothing answered there.** | 입력한 주소에서 응답이 없습니다. 다른 기기에서 Marinara가 실행 중인지, 그 기기가 다른 기기의 접속을 허용하는지, 휴대폰이 같은 네트워크에 있는지 확인하세요. |
+| **Android keeps the app off your network.** | Android가 앱의 네트워크 접근을 막고 있습니다. **Open the app's settings**(앱 설정 열기)를 누르세요. 권한에서 **Nearby devices**(근처 기기)를 허용하세요. 그런 다음 **Try again**을 누르세요. |
+| **This phone does not trust the Engine's certificate.** | 휴대폰이 Engine의 인증서를 신뢰하지 않습니다. 신뢰할 수 있는 인증 기관의 인증서를 쓰거나, 집 네트워크에서는 `http://` 주소를 쓰세요. |
+| 앱에서 나가면 답변이 중간에 끊김 | [답변을 쓰는 동안 앱에서 나가기](installation/android-app.md#leave-the-app-during-a-reply)를 참고하세요. |
+| 로그인 프록시를 통해 로그인할 때 Google의 로그인 페이지가 열리지 않음 | Google은 그 페이지를 브라우저에서만 표시합니다. 다른 로그인 방법을 고르거나 Marinara 자체 로그인을 쓰세요. |
+| JSON 파일이 너무 커서 가져올 수 없음 | 그 파일을 만든 Marinara에서 **Download backup**(백업 다운로드)을 쓴 다음, 그 ZIP 파일을 가져오세요. |
+| `Import failed: ENOSPC: no space left on device` | 가져오려면 파일 크기의 약 두 배만큼 여유 공간이 필요합니다. 공간을 확보한 다음 다시 가져오세요. |
+
+<a id="android-problems"></a>
+
+<a id="termux-problems"></a>
+
+## Termux 문제
+
+Termux에서 실행하는 Marinara에서 생기는 문제입니다. Termux APK(`marinara-engine-android.apk`)를 쓰든 쓰지 않든 해당합니다. 여기에서 "앱"은 Termux APK를 뜻합니다. Termux가 필요 없는 Android 앱은 [Android 앱 문제](#android-app-problems)를 참고하세요.
+
+<a id="android-app-stuck-on-connecting-or-waiting-for-server"></a>
+
+### Termux APK가 Connecting이나 Waiting for Server에서 멈출 때
+
+Termux APK는 Termux를 감싼 작은 껍데기입니다. Termux는 실제 Marinara 서버를 실행하는 Android용 Linux 터미널 앱입니다.
 
 1. **Install / Start Marinara**를 탭하세요.
 2. Android가 Termux 설치를 물으면 안내를 승인하세요.
@@ -436,7 +452,7 @@ Android 앱은 Termux를 감싼 작은 껍데기입니다. Termux는 실제 Mari
 
 ### Android localhost에서 로그인 페이지가 열리거나 401/503이 반환될 때
 
-APK가 관리하는 Termux 설치는 설치마다 다른 비공개 비밀 값으로 localhost를 보호하며, 앱은 자동으로 로그인합니다. 앱 안에 로그인 페이지가 나타나면 [최신 APK](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk)를 설치하고 **Install / Start Marinara**를 다시 탭한 다음 Termux 작업이 끝나면 돌아오세요.
+APK가 관리하는 Termux 설치는 설치마다 다른 비공개 비밀 값으로 localhost를 보호하며, 앱은 자동으로 로그인합니다. 앱 안에 로그인 페이지가 나타나면 [최신 Termux APK](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk)를 설치하고 **Install / Start Marinara**를 다시 탭한 다음 Termux 작업이 끝나면 돌아오세요.
 
 출처 `null`을 언급하는 오류는 오래된 APK와 서버 조합이라는 뜻입니다. `.env`를 수정해도 해결되지 않습니다. APK와 Marinara를 업데이트하세요.
 
@@ -448,6 +464,41 @@ APK가 관리하는 Termux 설치는 설치마다 다른 비공개 비밀 값으
 - **503:** 서버가 잘못된 형식의 비밀 값을 받았습니다. `./start-termux.sh`로 다시 시작하세요. 런처가 비밀 파일이 잘못되었거나 비어 있다고 알리면 앱에서 **Install / Start Marinara**를 탭해 비밀 값을 다시 만들게 하세요.
 
 로컬 `mari` 명령도 같은 파일을 자동으로 읽습니다. 비밀 값을 스크린샷이나 이슈 보고에 넣지 마세요.
+
+### Termux: CANNOT LINK EXECUTABLE "node" 오류
+
+Termux가 `CANNOT LINK EXECUTABLE "node"`와 함께 `cannot locate symbol` 또는 `library ... not found`를 출력합니다. Termux의 나머지는 그대로 둔 채 Node.js만 업그레이드된 것입니다. 그러면 Termux APK(`marinara-engine-android.apk`)가 **Could not verify that this Marinara Android build can safely read your stored data** 메시지를 표시하고 멈출 수 있습니다. 데이터가 원인이 아니며, APK를 다시 설치해도 해결되지 않습니다.
+
+1. Termux에서 다음을 실행하세요.
+
+   ```bash
+   pkg upgrade -y
+   ```
+
+2. Termux APK에서 **Install / Start Marinara**(Marinara 설치/시작)를 탭하세요. 직접 설치했다면 `cd "$HOME/Marinara-Engine" && ./start-termux.sh`를 실행하세요.
+
+업그레이드 중에 설정 파일을 유지할지 물으면 Enter를 눌러 현재 파일을 유지하세요. 현재 런처와 Termux APK는 이 업그레이드를 알아서 실행합니다.
+
+### Termux: 클라이언트 빌드 중 JavaScript 힙 메모리 부족
+
+Vite가 `Reached heap limit` 또는 `JavaScript heap out of memory`로 멈춥니다. 업데이트한 다음 `./start-termux.sh`를 다시 실행하세요. 클라이언트 빌드는 별도의 1536 MiB 힙을 쓰며, 기기 RAM의 절반을 넘지 않지만 1280 MiB 아래로는 내려가지 않습니다. 직접 설정한 `NODE_OPTIONS` 힙 제한이 우선하므로 예전 1024 MiB 설정은 지우세요. 다시 시도하기 전에 다른 앱을 닫으세요. RAM이 약 3 GB 미만인 휴대폰은 여전히 메모리가 부족할 수 있습니다. 빌드 실패를 고치려고 채팅이나 프로필을 삭제하지 마세요.
+
+### Termux: 멀티플레이어 게스트 파일 누락
+
+시작할 때 `packages/client/dist/multiplayer/guest.js`가 없다고 나옵니다. Marinara를 업데이트하고 `./start-termux.sh`를 다시 실행하세요. 이 스크립트가 전체 클라이언트 빌드를 실행합니다. 멀티플레이어를 켤 필요는 없습니다.
+
+### Termux: Marinara를 열면 서버가 멈추거나 Sharp를 불러올 수 없음
+
+Sharp는 Marinara가 썸네일과 스프라이트에 쓰는 이미지 라이브러리입니다. Android에서는 WebAssembly 대체 구현으로 실행됩니다. Marinara를 업데이트하고 런처가 의존성을 다시 설치하게 하세요. 업데이트하기 전에 서버가 멈춘다면 Termux에서 직접 설치를 복구하세요.
+
+```bash
+cd ~/Marinara-Engine
+rm -f node_modules/.modules.yaml
+SHARP_IGNORE_GLOBAL_LIBVIPS=1 pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --frozen-lockfile --prefer-offline
+./start-termux.sh
+```
+
+채팅과 설정은 건드리지 않습니다. 그래도 Sharp를 불러올 수 없으면 Marinara는 이미지 처리를 끈 채 계속 실행됩니다. 기존 썸네일은 그대로 보이고, 새 썸네일은 원본 크기 이미지를 쓰며, 스프라이트 생성과 내장 배경 제거는 사용할 수 없습니다. Sharp를 다른 버전으로 바꾸지 마세요. 보고할 때 쓸 수 있도록 전체 오류 출력을 보관하세요.
 
 ### Android 업데이트가 종료 코드 134로 멈출 때
 
@@ -465,6 +516,8 @@ APK가 관리하는 Termux 설치는 설치마다 다른 비공개 비밀 값으
 
 Android 설정에서 Termux의 백그라운드 실행을 허용하고 배터리 최적화 대상에서 제외하세요. `termux-wake-lock`과 `termux-wake-unlock`은 표준 Termux에 들어 있습니다. 이 설정으로 모든 제조사별 프로세스 종료를 막을 수는 없습니다.
 
+<a id="marinara-stops-responding-until-termux-is-in-the-foreground"></a>
+
 ### Termux를 포그라운드로 불러올 때까지 Marinara가 응답하지 않을 때
 
 채팅이 "채팅 여는 중..."에서 멈추고, 앱이 **Server unreachable**(서버에 연결할 수 없음)을 표시하고, **Copy support diagnostics**(지원 진단 정보 복사) 보고서의 서버 항목이 **Unreachable (request timed out)**(연결할 수 없음, 요청 시간 초과)으로 나오며, Termux를 여는 순간 모든 것이 정상으로 돌아옵니다. Android의 캐시된 앱 동결 기능이 Termux 프로세스를 정지시킨 것입니다. 휴대폰은 연결을 받아들이지만 동결된 서버는 응답하지 않습니다. wake lock으로는 이를 막을 수 없습니다. 세션 로그에는 오류 대신 동결된 시간만큼 타임스탬프가 비어 있습니다.
@@ -473,7 +526,7 @@ Termux를 배터리 최적화 대상에서 제외하고, 백그라운드 활동�
 
 ### 의존성을 설치하다가 Android 저장 공간이 부족해질 때
 
-업데이트 중 임시로 용량을 많이 차지하는 원인은 대개 여러 릴리스를 거쳤거나 재설치가 중간에 끊긴 뒤의 pnpm 의존성 저장소입니다. 현재 런처는 오래된 패키지를 정리하고, 앱 내 업데이트는 Android용 패키지만 설치합니다. 예전 런처가 이미 기기를 가득 채웠다면 공간을 확보한 다음 다시 시도하세요.
+업데이트 중 임시로 용량을 많이 차지하는 원인은 대개 여러 릴리스를 거쳤거나 재설치가 중간에 끊긴 뒤의 pnpm 의존성 저장소입니다. 런처는 오래된 패키지를 정리하고, 앱 내 업데이트는 Android 패키지만 설치합니다. 기기의 저장 공간이 여전히 가득 찼다면 공간을 확보한 뒤 다시 시도하세요.
 
 ```bash
 cd Marinara-Engine
@@ -482,7 +535,7 @@ pnpm store prune
 ./start-termux.sh
 ```
 
-`data`, `storage`, `marinara-engine.db`에는 채팅과 설정이 들어 있을 수 있으므로 지우지 마세요. 그래도 멈춘다면 `Installing dependencies`부터 이어지는 줄을 모으고, 휴대폰의 남은 저장 공간과 메모리를 보고서에 함께 적으세요.
+`data`와 `storage` 폴더에는 채팅과 설정이 들어 있으므로 지우지 마세요. 그래도 멈춘다면 `Installing dependencies`부터 이어지는 줄을 모으고, 휴대폰의 남은 저장 공간과 메모리를 보고서에 함께 적으세요.
 
 ### Android에서 Stable과 Staging을 오갈 때 앱 내 업데이트가 실패할 때
 
@@ -496,6 +549,8 @@ pnpm store prune
 
 ## Docker 문제
 
+컨테이너에서 Server Extension이 지원되는 샌드박스가 없다고 하면 [Server Extension이 지원되는 샌드박스가 없다고 할 때](#a-server-extension-says-no-supported-sandbox-is-available)를 참고하세요.
+
 ### 볼륨 마운트에서 컨테이너 권한이 거부될 때
 
 - 업데이트 후 이름 있는 볼륨: `docker compose pull && docker compose up -d`를 실행하세요. 공식 이미지는 시작할 때 소유권을 바로잡습니다.
@@ -505,6 +560,29 @@ pnpm store prune
 ### Raspberry Pi 4에서 Lite 컨테이너가 크래시할 때
 
 Raspberry Pi 4나 비슷한 ARM 기기에서 AI 요청을 보낼 때마다 lite 이미지가 다시 시작된다면 종료 코드를 확인하세요. 종료 코드 132나 SIGILL(CPU가 실행할 수 없는 명령을 만났다는 뜻)은 일부 ARM 칩에서 lite 이미지의 Node 빌드에 생기는 알려진 업스트림 문제를 가리킵니다. 그 기기에서는 일반 이미지를 쓰세요.
+
+## 확장 기능 문제
+
+### Extensions에 External Extensions가 보이지 않을 때
+
+아래의 두 설정을 모두 켜기 전까지 이 섹션은 숨겨져 있습니다.
+
+1. 호스트의 `.env`에 `ENABLE_EXTERNAL_EXTENSIONS=true`를 설정하세요.
+2. 잠시 기다린 다음 **Settings → Advanced → Security**를 열고 **Allow third-party extension imports**(서드파티 확장 가져오기 허용)를 켜세요.
+
+스위치가 비활성화되어 있다면 호스트 플래그가 아직 false이거나 앱이 변경을 아직 감지하지 못한 것입니다. [서버 설정 참고 문서](CONFIGURATION.md)에서 설명하는, 실제로 사용 중인 `.env`를 편집했는지 확인하세요. Docker에서는 보통 `/app/data/.env`입니다.
+
+Marinara를 휴대폰의 [Android 앱](installation/android-app.md)에서 실행하면 그 스위치는 없습니다. 그 자리에 이유를 알려 주는 메시지가 표시됩니다. 다른 사람이 만든 확장을 쓰려면 **Settings → Advanced → Engine in this app**(설정 → 고급 → 이 앱의 Engine)을 열고 **Connect to another device**(다른 기기에 연결)를 누른 다음 컴퓨터의 Marinara에 연결하세요.
+
+어느 한 설정이라도 꺼져 있으면 외부 확장 기록은 표시되지도 실행되지도 않습니다. 설정을 다시 켜도 확장 기능이 다시 켜지지는 않습니다.
+
+### 가져온 브라우저 확장이 나타나지만 동작하지 않을 때
+
+**Library → Extensions → External Extensions**(라이브러리 → 확장 → 외부 확장)에서 확장을 열고 **Requested access**(요청된 접근 권한)를 확인하세요. 기능 선언이 없는 예전 `marinara.extension` v1 패키지는 **Full page access**(전체 페이지 접근)로 표시됩니다. 직접 확인하고 신뢰하는 정확한 해시만 승인하세요.
+
+기능 목록이 비어 있는 상태로 다시 내보낸 패키지는 안전한 샌드박스 확장으로 취급되며, 페이지의 DOM이 필요한 코드는 동작하지 않습니다. 그 코드가 페이지 전체, 브라우저 저장소, 네트워크 API, 세션에 접근하게 된다는 점을 받아들일 때만 매니페스트에 `full_page_access`를 추가하세요.
+
+전체 페이지 확장을 비활성화한 뒤 툴바 항목, 오버레이, 리스너가 남아 있다면 Marinara를 새로 고치세요. 페이지 코드는 Marinara가 추적하지 않는 부작용을 만들 수 있으므로 정리는 최선을 다하는 수준입니다.
 
 <a id="a-server-extension-says-no-supported-sandbox-is-available"></a>
 
@@ -531,27 +609,6 @@ Docker의 기본 seccomp 프로필은 추가한 기능에 맞춰 조정되므로
 
 Windows, Android를 비롯해 지원되지 않는 호스트에서는 Server Extension 실행을 거부합니다. Browser Extension은 그대로 샌드박스에서 실행됩니다.
 
-## 확장 기능 문제
-
-### Extensions에 External Extensions가 보이지 않을 때
-
-이 섹션은 두 관문이 모두 열릴 때까지 숨겨져 있습니다.
-
-1. 호스트의 `.env`에 `ENABLE_EXTERNAL_EXTENSIONS=true`를 설정하세요.
-2. 잠시 기다린 다음 **Settings → Advanced → Security**를 열고 **Allow third-party extension imports**(서드파티 확장 가져오기 허용)를 켜세요.
-
-스위치가 비활성화되어 있다면 호스트 플래그가 아직 false이거나 앱이 변경을 아직 감지하지 못한 것입니다. [서버 설정 참고 문서](CONFIGURATION.md)에서 설명하는, 실제로 사용 중인 `.env`를 편집했는지 확인하세요. Docker에서는 보통 `/app/data/.env`입니다.
-
-관문 중 하나라도 닫혀 있으면 외부 확장 기록은 표시되지도 실행되지도 않습니다. 관문을 다시 열어도 다시 켜지지는 않습니다.
-
-### 가져온 브라우저 확장이 나타나지만 동작하지 않을 때
-
-**Library → Extensions → External Extensions**(라이브러리 → 확장 → 외부 확장)에서 확장을 열고 **Requested access**(요청된 접근 권한)를 확인하세요. 기능 선언이 없는 예전 `marinara.extension` v1 패키지는 **Full page access**(전체 페이지 접근)로 표시됩니다. 직접 확인하고 신뢰하는 정확한 해시만 승인하세요.
-
-기능 목록이 비어 있는 상태로 다시 내보낸 패키지는 안전한 샌드박스 확장으로 취급되며, 페이지의 DOM이 필요한 코드는 동작하지 않습니다. 그 코드가 페이지 전체, 브라우저 저장소, 네트워크 API, 세션에 접근하게 된다는 점을 받아들일 때만 매니페스트에 `full_page_access`를 추가하세요.
-
-전체 페이지 확장을 비활성화한 뒤 툴바 항목, 오버레이, 리스너가 남아 있다면 Marinara를 새로 고치세요. 페이지 코드는 Marinara가 추적하지 않는 부작용을 만들 수 있으므로 정리는 최선을 다하는 수준입니다.
-
 <a id="multiplayer-connection-or-turn-problems"></a>
 
 ## 멀티플레이어 연결 또는 턴 문제
@@ -559,23 +616,19 @@ Windows, Android를 비롯해 지원되지 않는 호스트에서는 Server Exte
 | 증상 | 해결 방법 |
 | --- | --- |
 | 컨트롤 사용 불가 | 각 플레이어의 `.env`에 `MULTIPLAYER_ENABLED=true`를 설정하고 Marinara를 다시 시작한 다음 **Enable multiplayer**(멀티플레이어 켜기)를 선택하세요. Android 네이티브 앱은 게스트로 참여할 수 없습니다. |
-| 호스팅 시작 불가 | 호스트의 `.env`에서 인증서 경로 두 개를 확인하세요. `7861`처럼 사용하지 않는 방 포트를 쓰세요. [호스트의 HTTPS 주소 준비하기](CONFIGURATION.md#prepare-the-hosts-https-address)를 참고하세요. |
+| 호스팅을 시작할 수 없음 | 호스트의 `.env`에서 인증서와 개인 키 경로를 모두 확인하세요. `7861`처럼 비어 있는 포트를 방에 사용하세요. [호스트의 HTTPS 주소 준비](settings/multiplayer.md#prepare-the-hosts-https-address)를 참고하세요. |
 | 초대 실패 | 게스트의 Engine이 방 포트에 접근할 수 있고 정확히 그 호스트 이름의 인증서를 신뢰하는지 확인하세요. Tailscale에서는 두 Engine을 같은 네트워크에 연결하고 전체 `.ts.net` 이름을 쓰세요. 인증서 검사는 켜 두고 일반 Marinara 포트는 비공개로 유지하세요. |
 | 인증서 변경 | 새 코드를 요청하세요. 비밀번호를 입력하기 전에 **Host fingerprint**(호스트 지문)를 호스트와 비교하세요. |
 | 승인 대기 | 호스트에게 **Players**(플레이어)를 열고 **Approve**(승인)를 선택하도록 요청하세요. 승인 후에만 기록을 볼 수 있습니다. |
 | 연결 끊김 | 다시 연결되는 동안 내 Marinara를 계속 실행하세요. 다시 시작한 뒤에는 새로 참여하세요. 페르소나 이름을 다시 쓰려면 먼저 호스트에게 이전 자리를 제거해 달라고 요청하세요. |
 | 게임 대기 | **Players**를 확인하세요. 오프라인인 사람이 있으면 호스트는 **Record pass**(패스 기록), **Remove player**(플레이어 제거), **Pause session**(세션 일시 정지)을 고를 수 있습니다. |
 | 게임 마스터 사용 불가 | 호스트의 AI 연결과 생성 한도를 확인하세요. 설정에 실패했다면 **Start game**(게임 시작)을 다시 선택하세요. **Try the round again**(라운드 다시 시도)이 보이면 이를 사용해 모두의 행동을 유지하세요. |
-| 라운드 중단 | 저장된 서술과 게임 상태를 먼저 확인하세요. GM이 답했지만 캐릭터 변경 사항을 저장하지 못했다면 **Try the round again**이 저장을 마칩니다. **Resume session**(세션 재개)은 대기 중인 변경 사항을 저장하고 다음으로 진행합니다. |
-| 제한된 명령 또는 미디어 누락 | 호스트에게 게스트의 [장면 공유](CONFIGURATION.md#share-a-scene)를 허용해 달라고 요청하세요. 명령은 [멀티플레이어 호환성](development/multiplayer.md#command-and-feature-compatibility)을 확인하세요. 다른 참여자가 제공한 파일이나 확장 기능은 절대 설치하지 마세요. |
+| 라운드 중단 | 먼저 저장된 서술과 게임 상태를 확인하세요. GM이 답변했지만 캐릭터 변경 사항이 저장되지 않았다면 **Try the round again**으로 저장을 마칠 수 있습니다. **Resume session**(세션 재개)은 보류 중인 변경 사항을 저장하고 다음으로 넘어갑니다. |
+| 명령 제한 또는 미디어 누락 | 호스트에게 게스트의 [장면 공유](settings/multiplayer.md#share-a-scene)를 허용해 달라고 하세요. 명령은 [공유 방에서 사용할 수 있는 기능](settings/multiplayer.md#what-works-in-a-shared-room)에서 확인하세요. 다른 참가자가 보낸 파일이나 확장은 절대 설치하지 마세요. |
 
 편집하는 동안 시트가 바뀌었다면 유지할 변경 사항을 복사하세요. **Discard edits**를 골라 최신 시트를 불러온 다음 변경 사항을 다시 적용하세요. **Character**가 없다면 두 플레이어 모두 Marinara를 업데이트했고 호스트가 게임을 시작했는지 확인하세요.
 
 연결 오류를 보고할 때 모드, 플랫폼, 표시된 오류, 승인 성공 여부를 포함하세요. 초대, 방 비밀번호, 세션 토큰, 비공개 기록, API 키는 게시하지 마세요.
-
-## 로그인 뒤에서 Android Chrome의 PWA 설치가 실패할 때
-
-HTTPS 주소를 쓰고 로그인한 다음, Marinara를 업데이트한 뒤 페이지를 새로 고치세요. 앱은 인증 정보를 포함해 매니페스트를 요청하므로 로그인을 켜 둔 채로 쓸 수 있습니다. 그래도 설치할 수 없다면 프록시가 `/manifest.json`을 로그인 페이지나 오류가 아닌 JSON으로 제공하는지 확인하세요.
 
 <a id="get-more-help"></a>
 
@@ -601,9 +654,10 @@ HTTPS 주소를 쓰고 로그인한 다음, Marinara를 업데이트한 뒤 페�
 - [Sidecar 설정](connections/local-model.md)
 - [Game Mode: 시작하기](game/getting-started.md)
 - [설정 개요](settings/settings-overview.md)
+- [멀티플레이어](settings/multiplayer.md)
 
 <details>
-<summary>메인테이너용: 고정된 로컬 런타임 업데이트</summary>
+<summary>Maintainers: updating pinned local runtimes</summary>
 
 GitHub가 생성하는 소스 아카이브는 커밋 내용이 그대로여도 바이트 단위까지 똑같이 유지된다는 보장이 없습니다. 사용자 컴퓨터에서 나온 바이트를 그대로 받아들이거나 검증을 느슨하게 만들어 불일치를 "해결"하지 마세요. 런타임 입력을 다시 고정하는 작업은 검토를 거친 Engine 변경으로만 진행합니다.
 

@@ -12,7 +12,7 @@ Antes de começar: suas ferramentas ficam na página **Ferramentas personalizada
 
 Para uma primeira tentativa, escolha **Static Result** (resultado estático): ele não precisa de mais nada.
 
-### Como criar uma ferramenta
+<a id="creating-a-tool"></a>
 
 1. Abra **Biblioteca → Ferramentas personalizadas** e clique em **Nova ferramenta**. Um editor de ferramenta em branco se abre.
 2. Digite um nome em snake_case minúsculo, como `check_weather`. Esse é exatamente o nome que a IA chama. Ele começa com uma letra minúscula e depois usa letras minúsculas, números e sublinhados.
@@ -85,7 +85,7 @@ O único campo é **Webhook URL**. O aplicativo envia uma requisição POST, que
 
 Se você ativar **Include hidden chat context** (incluir o contexto oculto do chat), o corpo também traz um valor `context`. O serviço responde com JSON ou texto simples, e essa resposta volta para a IA.
 
-Um endereço de webhook costuma conter um token secreto, então, depois de salvar, **URL do webhook** mostra pontos no lugar do endereço. Deixe os pontos para manter o endereço salvo ou substitua-os por um novo.
+Um endereço de webhook costuma conter um token secreto, então, depois que você salva, **Webhook URL** mostra pontos no lugar do endereço. Deixe os pontos para manter o endereço salvo ou troque-os por um novo endereço.
 
 Exemplo: uma ferramenta chamada `check_weather` com um parâmetro obrigatório do tipo string, `city`, e este **Webhook URL**:
 
@@ -108,11 +108,13 @@ Se não funcionou: confira se o endereço começa com `https://` e se está aces
 
 Uma ferramenta **Script** roda um trecho curto de JavaScript no servidor e devolve o resultado. JavaScript é uma linguagem de programação comum. A descrição dela diz **Runs a JavaScript expression server-side.**
 
-As ferramentas de script vêm desativadas por padrão. Se o seu servidor não as ativou, **Script** fica esmaecido no menu suspenso **Tipo de execução**, e uma faixa âmbar diz **As ferramentas de script estão desativadas neste servidor.** Para ativá-las, o administrador do servidor adiciona esta linha ao arquivo `.env` do servidor. Marinara detecta a mudança por conta própria, então não é preciso reiniciar (veja [Chaves de recursos](../configuration/features.md#server-switches-in-env)); recarregue a página depois.
+As ferramentas de script vêm desativadas por padrão. Se o seu servidor não as ativou, **Script** fica esmaecido no menu suspenso **Tipo de execução**, e uma faixa âmbar diz **As ferramentas de script estão desativadas neste servidor.** Para ativá-las, o administrador do servidor adiciona esta linha ao arquivo `.env` do servidor. Marinara detecta a mudança por conta própria, então não é preciso reiniciar (veja [Chaves de recursos](../settings/features.md#server-switches-in-env)); recarregue a página depois.
 
 ```text
 CUSTOM_TOOL_SCRIPT_ENABLED=true
 ```
+
+Quando o aplicativo do celular roda Marinara no próprio celular, em vez disso ative **Run custom script tools** (executar ferramentas de script personalizadas) em **Settings → Advanced → Custom script tools** (Configurações → Avançado → Ferramentas de script personalizadas). A mudança vale na hora.
 
 O único campo é **Script Body** (corpo do script). O script lê `args` (os valores que a IA enviou) e precisa devolver um resultado com `return`. `JSON`, `Math` e `Date` estão disponíveis.
 
@@ -133,7 +135,7 @@ Um script roda código de verdade no seu servidor, dentro de uma sandbox (uma á
 
 A sandbox não é um isolamento completo do sistema operacional. Quem consegue criar ferramentas ainda pode escrever um script que desperdiça CPU ou memória. Ative as ferramentas de script apenas em servidores de confiança e tenha cuidado com scripts escritos por outras pessoas.
 
-Se não funcionou: quando **Script** estiver esmaecido, peça ao administrador para definir `CUSTOM_TOOL_SCRIPT_ENABLED=true` e depois recarregue a página.
+Se não funcionou: quando **Script** estiver esmaecido, peça ao administrador para definir `CUSTOM_TOOL_SCRIPT_ENABLED=true` e depois recarregue a página. Quando Marinara roda no celular, em vez disso ative **Run custom script tools**.
 
 ### Incluir o contexto oculto do chat
 

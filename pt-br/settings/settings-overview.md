@@ -46,7 +46,7 @@ Configurações tem dez abas. No tablet, **Gestos de toque** fica no fim de **Ge
 | **Conversation** | **Layout do Conversation**, **Agendas e fuso horário** (o fuso horário seguido pela agenda de todos os personagens e **Agendas dos personagens**), **Plano de fundo do Conversation**. Veja [Agendas](../conversation/schedules.md). |
 | **Roleplay** | **Painel de trackers**, **Mensagens de Roleplay**, **Avatares**, **Visual Novel** |
 | **Game** | **Texto do jogo**, **Arte do jogo**, **Recursos do jogo**. Veja [Recursos do jogo](../game/game-assets.md). |
-| **Mídia** | **Padrões de geração**, **Geração de imagens**, **Geração de vídeos**, **Substituições de prompt**. Os tamanhos de imagem (telas), estilos e modelos de prompt de imagem ficam em **Biblioteca → Configurações de chat → Configurações de imagem**; **Geração de imagens** aqui mostra o que está definido e abre essa página. Até você instalar o agente Illustrator, essa aba mostra apenas **Baixar o agente Illustrator**: as outras seções (padrões de geração, fila de mídia, substituições de prompt) aparecem depois da instalação do agente. Criar imagens a partir de um chat ou de uma galeria funciona sem ele. Veja [Perfis de estilo](../media/style-profiles.md) e [Substituições de prompt](../prompts/prompt-overrides.md). |
+| **Mídia** | **Padrões de geração**, **Geração de imagens**, **Geração de vídeos**, **Substituições de prompt**. Os tamanhos de imagem (telas), estilos e modelos de prompt de imagem ficam em **Biblioteca → Configurações de chat → Configurações de imagem**; **Geração de imagens** aqui mostra o que está definido e abre essa página. Até você instalar o agente Illustrator, essa aba mostra apenas **Baixar o agente Illustrator**: as outras seções (padrões de geração, fila de mídia, substituições de prompt) aparecem depois da instalação do agente. Criar imagens a partir de um chat ou de uma galeria funciona sem ele. Veja [Perfis de estilo](../media/style-profiles.md) e [Substituições de prompt](../media/prompt-overrides.md). |
 | **Dados** | **Importação do SillyTavern**, **Backup e restauração**, **Excluídos recentemente**, **Exportações de chats**, **Limpeza do armazenamento**, **Excluir dados**. Veja [Fazer backup e restaurar o Marinara](../data/backup-and-restore.md) e [Limpar ou redefinir os seus dados](../data/clearing-data.md). |
 | **Avançado** | **Atualizações**, **Servidor**, **Tempos limite e novas tentativas**, **Parâmetros de requisição personalizados**, **Lorebooks**, **Segurança**, **Acesso**, **Multijogador**, **Solução de problemas**. Veja [A aba Advanced](#the-advanced-tab). |
 
@@ -76,9 +76,11 @@ Se você desativou **Novo layout** em **Configurações → Aparência → Tema*
 | **Professor Mari** | Busca, respostas rápidas, o tamanho das janelas da Busca e da Professor Mari, as permissões e a aparência dela. Veja [Professor Mari](../home/professor-mari.md). |
 | **Notificações** | Posição de avisos, sons, notificações do navegador e Android e push por ntfy. Veja [Notificações](#notifications). |
 
+<a id="language"></a>
+
 ### Idioma
 
-| Configuração | O que ela faz |
+| Configuração | O que faz |
 | --- | --- |
 | **Language** | Define o idioma da interface. Ela não muda os prompts do modelo nem o conteúdo do chat. O texto ainda não traduzido aparece em inglês. O árabe usa um layout da direita para a esquerda. Padrão: inglês. |
 | **Idioma da documentação** | Define o idioma dos guias internos. Veja abaixo. Padrão: inglês. |
@@ -89,7 +91,7 @@ Em **Idioma da documentação**, o inglês já vem embutido. Escolha outro idiom
 
 ### Confirmações, ajuda e extras
 
-| Configuração | O que ela faz |
+| Configuração | O que faz |
 | --- | --- |
 | **Confirmar antes de excluir** | Pergunta antes de um chat, personagem, persona, lorebook ou preset ir para Excluídos recentemente. Padrão: desativado, porque Desfazer e Excluídos recentemente permitem recuperá-lo. A exclusão definitiva sempre pede confirmação. |
 | **Mostrar o botão Ajuda nos chats** | Mostra **What's on this screen?** nas Configurações do chat de Conversation, Roleplay e Game (o botão **?** no layout clássico). Desative para remover a opção. Padrão: ativado. |
@@ -100,7 +102,9 @@ Em **Idioma da documentação**, o inglês já vem embutido. Escolha outro idiom
 
 **Mostrar barra de status do Android** e **Abrir o inicializador do Android (aplicativo ou navegador)** ficam em **Configurações → Aparência → Layout**, e só no aplicativo Android.
 
-### Notifications
+<a id="notifications"></a>
+
+### Notificações
 
 O Marinara toca um som embutido nas notificações. Para usar o seu próprio som:
 
@@ -112,6 +116,10 @@ O Marinara toca um som embutido nas notificações. Para usar o seu próprio som
 O som toca em todos os dispositivos conectados a este servidor. Você pode ouvir, trocar ou remover o som. Se o arquivo não puder ser lido, o Marinara toca o som embutido. O arquivo faz parte dos backups e das exportações de perfil.
 
 **Notificações em segundo plano** cobrem as mensagens de Conversation que os personagens enviam por conta própria. **Notificações de geração concluída** cobrem as respostas que você mesmo inicia em Conversation, Roleplay e Game Mode. As duas funcionam enquanto o Marinara está aberto, mas sem o foco da tela. Elas nunca mostram o conteúdo das mensagens. **Posição das notificações** define onde as mensagens de erro e os outros avisos aparecem, tanto em computadores quanto em tablets e celulares. **Embaixo** (o padrão) os mostra no canto inferior direito no computador ou em um tablet na horizontal, e ao longo da borda inferior no celular ou em um tablet na vertical, sempre acima da caixa de mensagem e dos botões de uma caixa de diálogo. **Em cima** os mostra no centro da parte superior, logo abaixo da barra superior e de qualquer cabeçalho de página, barra de ferramentas ou botão de chat abaixo dela, para não cobrir esses controles. Quando você vai para outra página, os avisos sobre a página anterior desaparecem.
+
+No aplicativo Marinara Engine do seu celular, os dois tipos ficam em **This app** (este aplicativo). Eles só aparecem enquanto o aplicativo não está na tela. Na primeira vez que você ativa um deles, o celular pergunta se o aplicativo pode enviar notificações para você.
+
+<a id="get-notifications-on-your-phone-while-marinara-is-closed"></a>
 
 #### Receber notificações com Marinara fechado
 
@@ -130,7 +138,7 @@ Dois interruptores escolhem:
 
 O aviso traz autor e “Open Marinara to read it.”. **Mostrar prévia da mensagem** envia o começo, até 200 caracteres. Tocar abre em **Endereço a abrir**, inicialmente o endereço usado ao ativar. Mude se o celular usa outro.
 
-> **Nota:** Com `ntfy.sh`, títulos e prévias passam num servidor público e quem sabe o tópico pode ler. Use **Novo tópico** se vazar. Para manter em seus equipamentos, rode ntfy e ponha o endereço em **Servidor ntfy**. Servidor local funciona.
+> **Observação:** Com o `ntfy.sh`, os títulos e as prévias das notificações passam por um servidor público, e qualquer pessoa que conheça o tópico pode lê-los. Clique em **New topic** (novo tópico) se outra pessoa descobriu o tópico. Para manter tudo nas suas próprias máquinas, rode o seu próprio servidor ntfy e digite o endereço dele em **ntfy server** (servidor ntfy). Um servidor na sua rede local também funciona.
 
 Se o teste falhar, Marinara explica. O mais comum é o servidor não alcançar **Servidor ntfy**.
 
@@ -171,7 +179,7 @@ A seção **Responses** tem **Exibir as respostas aos poucos conforme chegam (st
 
 Essas regras mudam o tratamento do texto do chat em **Configurações → Conversando → Formatação de texto**. **Bold dialogue in quotes** e **Convert LaTeX symbols** mudam só a aparência do texto, então as suas mensagens salvas continuam iguais. **Quote style** reescreve as aspas no texto que você digita e salva.
 
-| Configuração | O que ela faz |
+| Configuração | O que faz |
 | --- | --- |
 | **Bold dialogue in quotes** | Mostra em negrito o texto entre aspas. Ativado por padrão. |
 | **Convert LaTeX symbols** | Mostra os comandos de matemática LaTeX como símbolos. O código fica intacto. Ativado por padrão. |
@@ -206,6 +214,8 @@ Estes botões ficam em **Configurações → Conversando → Informações da me
 
 **Incluir o raciocínio nas exportações** e **Incluir as notas privadas nas exportações** ficam em **Configurações → Dados → Exportações de chats**. Veja [Exportando e importando chats](../chats/export-import.md).
 
+<a id="the-shortcuts-tab"></a>
+
 ## A aba Atalhos
 
 - **Atalhos de teclado** lista todas as teclas às quais Marinara responde, agrupadas por onde funcionam, com **Ler o guia**. Pressione <kbd>?</kbd> enquanto não estiver digitando para abrir a lista.
@@ -215,6 +225,8 @@ No celular ou tablet, os dois ficam separados: **Gestos de toque** é uma linha 
 
 Veja [Atalhos de teclado e gestos de toque](../home/shortcuts-and-gestures.md) e [Gestos por toque](../chats/messages.md#touch-gestures).
 
+<a id="the-advanced-tab"></a>
+
 ## A aba Advanced
 
 | Seção | O que ela guarda | Leia mais |
@@ -223,15 +235,15 @@ Veja [Atalhos de teclado e gestos de toque](../home/shortcuts-and-gestures.md) e
 | **Servidor** | **Reiniciar o servidor** | |
 | **Tempos limite e novas tentativas** | Quanto tempo esperar por backends lentos e **Repetir chamadas de provedor que falharam** | [Referência de configuração do servidor](../CONFIGURATION.md) |
 | **Parâmetros de requisição personalizados** | Controles reutilizáveis para campos de requisição específicos de cada provedor | [Parâmetros de geração](../prompts/generation-parameters.md) |
-| **Lorebooks** | **Seleções estáveis de lorebook** e **Estatísticas de ativação de lorebook** | [Chaves de recursos](../configuration/features.md) |
+| **Lorebooks** | **Seleções estáveis de lorebook** e **Estatísticas de ativação de lorebook** | [Botões liga/desliga de recursos](features.md) |
 | **Segurança** | O segredo de administrador, **Permitir importações de agentes personalizados**, **Permitir a importação de extensões de terceiros** e **Carregar imagens de outros sites nas mensagens** | [Acesso remoto](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions) |
-| **Acesso** | O login remoto, **Adicionar um dispositivo** e o que este servidor permite acessar | [Acesso remoto](../REMOTE_ACCESS.md) |
+| **Acesso** | O login remoto, **Abrir em um telefone ou tablet** (o endereço e um código QR), **Adicionar um dispositivo** e o que este servidor deixa entrar | [Acesso remoto: login e lista de IPs permitidos](../REMOTE_ACCESS.md) |
 | **Multijogador** | Jogar o mesmo chat juntos em vários dispositivos (em desenvolvimento) | [Referência de configuração do servidor](../CONFIGURATION.md) |
 | **Solução de problemas** | **Copiar diagnóstico**, **Modo de depuração** (registra no console do servidor o que é enviado ao modelo), **Abrir o console** e **Mostrar tempos dos toques** | [Solução de problemas](../TROUBLESHOOTING.md#the-app-feels-slow-on-a-phone-or-tablet) |
 
 ## Como as configurações são sincronizadas entre dispositivos
 
-O Marinara guarda a maior parte das configurações no servidor, então elas acompanham você entre navegadores e dispositivos.
+O Marinara guarda a maior parte das configurações no servidor, então as mesmas configurações valem em todos os navegadores e dispositivos que você usa.
 
 1. Você muda uma configuração em **Settings**.
 2. Cerca de um segundo depois, o Marinara a salva no servidor.

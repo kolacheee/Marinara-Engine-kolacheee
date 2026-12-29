@@ -12,7 +12,9 @@ Obaj agenci są dostępni w **Biblioteka → Agenci**, na zakładce **Wszystkie*
 2. Skonfiguruj każdy awatar na stronie agenta (zobacz [Konfigurowanie awatara](#set-up-an-avatar)).
 3. W czacie w trybie Roleplay albo Game otwórz **Ustawienia czatu → Agenci → Postacie ożywają** i dodaj agenta.
 
-Awatar pojawia się w czacie w trybie Roleplay, Visual Novel albo Game, gdy agenci są włączeni, a odpowiedni agent jest dodany. Działa z agentem Expression Engine i bez niego. Awatar nie ukrywa sprite'a całej sylwetki, więc jeśli awatar ma go zastąpić, wyłącz ten sprite samodzielnie. Awatary stoją tam, gdzie stałby sprite całej sylwetki, i mają ten sam rozmiar.
+Awatar pojawia się w czacie w trybie Roleplay, Visual Novel albo Game, gdy agenci są włączeni, a odpowiedni agent jest dodany. Działa z agentem Expression Engine i bez niego. Awatar nie ukrywa sprite'a całej sylwetki, więc jeśli awatar ma go zastąpić, wyłącz ten sprite samodzielnie. Awatary pojawiają się tam, gdzie byłby sprite całej sylwetki, i mają ten sam rozmiar.
+
+<a id="set-up-an-avatar"></a>
 
 ## Konfigurowanie awatara
 
@@ -33,7 +35,7 @@ Otwórz panel **Agents**, otwórz **2D Avatars** albo **3D Avatars** i skorzysta
 1. Otwórz **Ustawienia czatu → Agents** (ustawienia czatu, agenci) i otwórz **Avatars**.
 2. Wybierz awatar z listy i użyj jego suwaka rozmiaru.
 3. Wybierz **Arrange** (rozmieszczanie), żeby przesuwać awatary. Przeciągaj je myszą albo palcem albo ustaw fokus na jednym z nich i użyj klawiszy strzałek (przytrzymaj <kbd>Shift</kbd>, żeby przesunąć dalej).
-4. Wybierz **Done** (gotowe). Awatary zostają w wybranych przez ciebie miejscach, a kliknięcia znów trafiają do czatu. **Reset** przywraca wszystkie awatary na miejsce.
+4. Wybierz **Done** (gotowe). Awatary zostają w wybranych przez ciebie miejscach, a kliknięcia znów docierają do czatu. **Reset** przywraca wszystkie awatary na miejsce.
 
 Awatar 3D ma też opcję **Framing** (kadrowanie): **Portrait** (portret) pokazuje głowę i ramiona (to ustawienie domyślne), **Half body** (pół sylwetki) pokazuje model do bioder, a **Full body** (cała sylwetka) pokazuje cały model. Awatar zachowuje swój rozmiar, a wyższy kadr pokazuje większą część modelu. Awatary 2D nie mają kadrowania.
 
@@ -51,6 +53,8 @@ Czaty grupowe pokazują każdego członka z zapisanym, włączonym awatarem, kt�
 
 **2D Avatars** pokazuje jeden z dwóch rodzajów awatara. **Sprite'y PNGTuber** to płaskie obrazki, które zmieniają minę, otwierają usta i mrugają. **Awatary mesh** to rysunki, które płynnie poruszają głową, oczami i ustami. Oba rodzaje konfiguruje się na stronie agenta po wybraniu postaci lub persony.
 
+<a id="pngtuber-sprites"></a>
+
 ### Sprite'y PNGTuber
 
 Postać lub persona ze sprite'ami wyrazów twarzy może użyć ich jako awatara PNGTuber, w którym sprite'y są minami. Jeśli są sprite'y portretowe, używane są one, a w przeciwnym razie sprite'y całej sylwetki, więc jeden awatar nigdy nie miesza obu rodzajów. Sprawdź podgląd, a potem włącz **Show this avatar in chats** albo zapisz je przyciskiem **Use my sprites** (użycie moich sprite'ów).
@@ -59,7 +63,7 @@ Postać lub persona ze sprite'ami wyrazów twarzy może użyć ich jako awatara 
 - **Face for each feeling** (mina dla każdej emocji). Wybierz, która mina pokazuje się dla emocji Neutral, Happy, Angry, Sad, Relaxed i Surprised (neutralność, radość, złość, smutek, odprężenie i zaskoczenie). **Resting face** (mina w spoczynku) używa miny Neutral. Do wyboru są wszystkie sprite'y, także te dodane później, maksymalnie 64 miny. Import PNGTuber Plus proponuje tylko własne miny. Gdy agent Expression Engine albo postać Game Master wybierze sprite, który masz, pokazuje się dokładnie ta mina.
 - **More feelings** (więcej emocji). W sekcji **Face for each feeling** rozwiń **More feelings**, aby wybrać minę dla 23 bardziej szczegółowych emocji, pogrupowanych pod sześcioma głównymi (tabela poniżej). Każda z nich używa miny swojej głównej emocji, dopóki nie wybierzesz innej. Sprite nazwany jak jedna z nich, na przykład `fear` albo `amusement`, albo słowem w rodzaju `scared` czy `laughing`, jest dla niej używany bez konfiguracji.
 - **Movement.** **Hop while talking** (podskakiwanie podczas mówienia) i **Hop height** (wysokość podskoku) ustawiają podskakiwanie. **Time between blinks** (czas między mrugnięciami) to wartość średnia. Każde mrugnięcie wypada trochę wcześniej albo później. Gdy na urządzeniu jest włączone ograniczenie ruchu, awatar nie podskakuje ani nie oddycha, ale jego mina i usta nadal się zmieniają.
-- **Sprite'y pokazują się bez zmian.** Sprite narysowany na tle pokazuje się razem z nim, a twoje pliki nigdy nie są zmieniane. Aby uzyskać miny bez tła, użyj sekcji [Miny z awatara](#faces-from-the-avatar).
+- **Sprite'y są wyświetlane w niezmienionej postaci.** Sprite narysowany na tle pokazuje się razem z nim, a twoje pliki nigdy nie są zmieniane. Aby uzyskać miny bez tła, użyj sekcji [Miny z awatara](#faces-from-the-avatar).
 - **Use my sprites** zapisuje sprite'y jako miny. Wybranie miny albo zmiana ruchu również zapisuje awatar. **Update from sprites** (aktualizacja ze sprite'ów) dołącza sprite'y dodane później i zachowuje wybrane przez ciebie miny. Po imporcie wybierz **Remove** (usunięcie), żeby wrócić do swoich sprite'ów.
 
 | Dodatkowe emocje w grupie | Emocje |
@@ -71,7 +75,7 @@ Postać lub persona ze sprite'ami wyrazów twarzy może użyć ich jako awatara 
 | Relaxed | Approval (aprobata), Caring (troska), Love (miłość), Relief (ulga) |
 | Surprised | Confusion (dezorientacja), Fear (strach), Realization (olśnienie) |
 
-**Import PNGTuber Plus save** (import zapisu PNGTuber Plus) wczytuje awatar zapisany w programie [PNGTuber Plus](https://github.com/kaiakairos/PNGTuber-Plus) (plik `.save`). Każdy kostium staje się jedną miną, a jego warstwy mówienia i mrugania stają się obrazkami mówienia i mrugania. Kostiumy są dopasowywane do emocji po nazwach obrazków, takich jak `angry eyes.png`. Dla emocji, których nazwy nie objęły, wybierz minę samodzielnie. Niektóre elementy nie są przenoszone:
+**Import PNGTuber Plus save** (import zapisu PNGTuber Plus) wczytuje awatar zapisany w programie [PNGTuber Plus](https://github.com/kaiakairos/PNGTuber-Plus) (plik `.save`). Każdy kostium staje się jedną miną, a jego warstwy mówienia i mrugania stają się obrazkami mówienia i mrugania. Kostiumy są dopasowywane do emocji po nazwach obrazków, takich jak `angry eyes.png`. Dla emocji, których nazwy nie objęły, wybierz minę samodzielnie. Niektóre funkcje nie są importowane:
 
 - Kołysanie (wobble), opóźnienie (drag), obrót i rozciąganie nie są importowane. Awatar pokazuje każdą warstwę w spoczynku.
 - Animowane warstwy pokazują tylko pierwszą klatkę.
@@ -97,8 +101,8 @@ Awatary mesh wymagają WebGL2, który mają aktualne przeglądarki. Bez niego, a
 1. Otwórz **3D Avatars** i wybierz postać lub personę.
 2. W sekcji **VRM model** wybierz **Import VRM** (import modelu VRM) i wskaż plik `.vrm`.
 3. Przeczytaj **The author's terms** (warunki autora). Pochodzą z pliku modelu i określają, kto może go używać jako awatara, czy dozwolone są użycie komercyjne, zmiany oraz treści seksualne lub bardzo brutalne, a w VRM 1.0 także to, czy trzeba podać autora i czy wolno udostępniać plik. Otwórz również każdy link do licencji zawarty w pliku. Marinara pokazuje warunki, ale ich nie egzekwuje, więc przestrzegaj ich samodzielnie.
-4. W sekcji **Faces and mouth shapes** (miny i kształty ust) sprawdź, która ekspresja modelu (expression w formacie VRM) pokazuje każdą minę (Neutral, Happy, Angry, Sad, Relaxed, Surprised), każdy kształt ust (A, I, U, E, O) i mruganie. **Set by the model** (ustawione przez model) oznacza, że model ma standardową ekspresję VRM. **Guessed from its name** (odgadnięte z nazwy) oznacza, że jedna z jego własnych ekspresji ma pasującą nazwę. Pusta ekspresja niczego nie zmienia, więc jest przypisywana tylko do miny Neutral. Jeśli dopasowanie wygląda na błędne, wybierz inną ekspresję albo **None** (brak).
-5. Opcjonalnie: w sekcji **Idle animation** (animacja spoczynkowa) dodaj plik `.vrma`, który model będzie odtwarzać podczas czekania. Bez niego model łagodnie oddycha i się kołysze.
+4. W sekcji **Faces and mouth shapes** (miny i kształty ust) sprawdź, która ekspresja modelu (expression w formacie VRM) pokazuje każdą minę (Neutral, Happy, Angry, Sad, Relaxed, Surprised), każdy kształt ust (A, I, U, E, O) i mruganie. **Set by the model** (ustawione przez model) oznacza, że model ma standardową ekspresję VRM. **Guessed from its name** (odgadnięte z nazwy) oznacza, że jedna z jego własnych ekspresji ma pasującą nazwę. Pusta ekspresja niczego nie zmienia, więc Marinara przypisuje ją tylko do miny Neutral. Jeśli dopasowanie wygląda na błędne, wybierz inną ekspresję albo **None** (brak).
+5. Opcjonalnie: w sekcji **Idle animation** (animacja spoczynkowa) dodaj plik `.vrma`, który model będzie odtwarzać podczas czekania. Bez takiego pliku model łagodnie oddycha i się kołysze.
 
 **Replace model** (zamiana modelu) zachowuje animację spoczynkową, bo animacje VRM pasują do każdego modelu VRM. **Remove model** (usunięcie modelu) usuwa jedno i drugie.
 
@@ -125,6 +129,8 @@ Obsługiwane: modele PMX 2.0 i zgodne modele PMX 2.1 z obrazkami PNG, JPEG, BMP 
 
 Awatary MMD wymagają WebGL2 i korzystają z tych samych ustawień pauzy, liczby klatek i kadru co pozostałe awatary. Modele wczytują się tylko z twojej aplikacji Marinara Engine. Przestrzegaj licencji i warunków autorów. Importowanie i odtwarzanie takiego awatara nie wysyła niczego do usługi AI.
 
+<a id="glb-and-fbx-avatars-rigged-models"></a>
+
 ## Awatary GLB i FBX: modele z układem kości
 
 1. Na stronie **3D Avatars** wybierz **GLB or FBX model** w polu **Avatar type**.
@@ -135,6 +141,8 @@ Zwykły model nie ma danych VRM, które nazywają jego kości, więc import dopa
 Miny pochodzą z blend shape'ów modelu (nazywanych też shape keys albo morph targets). W sekcji **Faces and mouth shapes** typowe nazwy są dopasowywane: kształty ust w konwencji VRoid, VRChat i Oculus (`aa`, `A`, `viseme_aa`, `Fcl_MTH_A`), otwarta szczęka (`mouthOpen`, `jawOpen`), emocje (`happy`, `Joy`, `mouthSmile`) i mruganie (`blink` albo para dla lewego i prawego oka, na przykład `eyeBlinkLeft` i `eyeBlinkRight` w konwencji ARKit). Sprawdź podgląd i popraw nietrafione dopasowania. Model bez blend shape'ów nadal porusza ciałem i kiwa głową, gdy mówi.
 
 Obsługiwane: binarny glTF (`.glb`) ze wszystkim osadzonym w pliku oraz FBX 2014 (7.4) lub nowszy, w wersji binarnej albo ASCII. Wyeksportuj pliki FBX z włączoną opcją **Embed Media** (albo **Embed Textures**), bo inaczej model pokaże się bez swoich obrazków. Modele z kompresją Draco, meshopt lub KTX2 się nie wczytują, a osobnego pliku `.gltf` z własnymi plikami nie da się użyć. Model VRM zapisany jako `.glb` importuje się w sekcji **VRM model**. Własne animacje modelu, fizyka i edycja pozy nie są obsługiwane. Przestrzegaj warunków autora. Importowanie i odtwarzanie takiego awatara nie wysyła niczego do usługi AI.
+
+<a id="get-a-3d-model"></a>
 
 ## Sekcja Get a 3D model
 
@@ -148,7 +156,7 @@ Na stronie **3D Avatars** wybierz postać lub personę. W sekcji **Get a 3D mode
 4. Wyeksportuj model jako VRM (1.0 albo 0.0). Gdy pojawi się prośba, uzupełnij dane modelu i warunki jego użycia.
 5. Otwórz **3D Avatars** w panelu **Agents**, wybierz postać lub personę i w sekcji **VRM model** wybierz **Import VRM**. Model z programu VRoid Studio ma już uzupełnione wszystkie miny, kształty ust i mrugnięcie.
 
-Prompt opisuje postać dla narzędzi, które tworzą obraz lub model 3D z tekstu: postać w stylu anime pokazaną w całej sylwetce, stojącą w pozie T (T-pose), widzianą z przodu na jednolitym tle. Wygląd pochodzi z pola **Appearance** (wygląd), z zakładki **Tagi obrazów** pola **Wygląd**, gdy zaznaczone jest pole **Używaj do promptów obrazów**, albo z opisu, gdy wyglądu nie ma. Prompt zawiera tylko imię i wygląd, nic więcej z karty i nic z twoich czatów. Jest po angielsku. Zmień go według uznania.
+Prompt opisuje postać dla narzędzi, które tworzą obraz lub model 3D z tekstu: postać w stylu anime pokazaną w całej sylwetce, stojącą w pozie T (T-pose), widzianą z przodu na jednolitym tle. Wygląd pochodzi z pola **Appearance** (wygląd), z zakładki **Tagi obrazów** pola **Wygląd**, gdy zaznaczone jest pole **Używaj do promptów obrazów**, albo z opisu, gdy wyglądu nie ma. Zawiera tylko imię i wygląd, nic więcej z karty i nic z twoich czatów. Jest po angielsku. Zmień go według uznania.
 
 Model VRM z innego narzędzia może mieć mniej ekspresji albo nie mieć żadnych. Sekcja **Faces and mouth shapes** pokazuje, które ma. Niektóre strony internetowe twierdzą, że tworzą model VRM z ekspresjami twarzy na podstawie obrazka, ale w październiku 2026 nie udało się tego potwierdzić dla żadnej z nich, więc ten przewodnik żadnej nie poleca. Model utworzony wcześniej za pomocą usuniętego generatora Tripo nadal się wczytuje i porusza ciałem, ale jego twarz się nie porusza.
 
@@ -171,15 +179,17 @@ Awatar PNGTuber z minami dla [dodatkowych emocji](#pngtuber-sprites) może pokaz
 - Wbudowana lista słów odpowiada od razu, wszędzie, i zna popularne słowa opisujące nastrój w kilku językach.
 - Na komputerach, które to udźwigną, zdania czyta zamiast tego mały model emocji, czyli czytnik nastroju. Rozumie on 36 języków. Pobiera się raz, około 300 MB, przy pierwszym otwarciu czatu w trybie Roleplay z włączonym agentem 2D Avatars lub 3D Avatars. Strona każdego agenta awatarów w panelu **Agents** pokazuje postęp. Nieudane pobieranie ponawia się po około 10 minutach. Dopóki czytnik nie jest gotowy, odpowiada lista słów, a po pobraniu czytnik działa bez połączenia z internetem. W trakcie pracy zajmuje około 1 GB pamięci i jest usuwany z pamięci po 10 minutach bezczynności. Instalacje Lite, system Android i komputery z mniej niż 3 GB pamięci zostają przy liście słów.
 
-**Miny w trybie Game Mode.** Każda kwestia pokazywana przez postać Game Master ma przypisany wyraz twarzy, który przejmuje awatar mówiącej postaci, nawet gdy kwestię czyta głos. Wewnętrzne myśli zmieniają minę, ale nie poruszają ustami.
+**Miny w trybie Game Mode.** Każda kwestia pokazywana przez postać Game Master ma przypisany wyraz twarzy, którego używa awatar mówiącej postaci, nawet gdy kwestię czyta głos. Wewnętrzne myśli zmieniają minę, ale nie poruszają ustami.
 
-**Agent Expression Engine.** Gdy jest włączony, jego wybór po odpowiedzi jest ostateczną miną dla tej odpowiedzi. Wybór, który nadejdzie już po wysłaniu przez ciebie kolejnej wiadomości, zostaje przy swojej odpowiedzi. Przy syntezie mowy wybrana mina pojawia się, kiedy głos skończy czytać.
+**Agent Expression Engine.** Gdy jest włączony, jego wybór po odpowiedzi jest ostateczną miną dla tej odpowiedzi. Jeśli wybór nadejdzie już po wysłaniu przez ciebie kolejnej wiadomości, dotyczy tylko tej odpowiedzi, dla której powstał. Przy syntezie mowy wybrana mina pojawia się, kiedy głos skończy czytać.
 
 **Usta.** Przy animacji z tekstu usta ruszają się tylko przy dialogach (słowach w cudzysłowie, wierszach `[Name]:` i znacznikach mówiącego), a nie przy narracji, mniej więcej w tempie mowy. Jeśli tekst pojawia się szybciej, niż ktokolwiek zdołałby go wypowiedzieć, usta przyspieszają, a potem przeskakują do przodu. Przy wyłączonym streamingu dialog z odpowiedzi jest wypowiadany w ciągu ośmiu sekund. Gdy synteza mowy odtwarza kwestię, usta porusza zamiast tego głos.
 
-**Ciało.** Awatar myśli od chwili wysłania wiadomości do swoich pierwszych słów, mówi, gdy poruszają się jego usta, słucha, gdy mówi ktoś inny albo gdy piszesz, a w pozostałych chwilach odpoczywa.
+**Ciało.** Od chwili wysłania wiadomości do pierwszych słów awatar wygląda, jakby myślał. Mówi, gdy poruszają się jego usta, słucha, gdy mówi ktoś inny albo gdy piszesz, a przez resztę czasu odpoczywa.
 
-**Czaty grupowe.** W grupie Individual mówi członek, który odpowiada, także przy swipe'ach wiadomości jednego z członków. W grupie Merged znacznik mówiącego kieruje dialogiem i miną tej postaci, nawet w akapicie, który wymienia kogoś innego. Dialog przypisany imieniem też podąża za swoim rozmówcą. Proza bez znaczników należy do pierwszej postaci, którą wymienia, albo do postaci z poprzedniego akapitu. Dopóki akapit, który nikogo nie wymienia, jeszcze się pojawia, jego dialog czeka, aż imię albo koniec akapitu pokaże, kto mówi. Przy wyłączonym streamingu w grupie Individual na razie tylko odpowiedź ostatniego członka porusza awatarem.
+**Czaty grupowe.** W grupie Individual mówi członek, który odpowiada, także przy swipe'ach wiadomości jednego z członków. W grupie Merged znacznik mówiącego kieruje dialogiem i miną tej postaci, nawet w akapicie, który wymienia kogoś innego. Dialog przypisany imieniem też podąża za swoim rozmówcą. Akapit bez znacznika mówiącego zostaje przypisany do pierwszej postaci, którą wymienia. Jeśli nie wymienia nikogo, zostaje przy postaci z poprzedniego akapitu. Dopóki akapit, który nikogo nie wymienia, jeszcze się pojawia, jego dialog czeka, aż imię albo koniec akapitu pokaże, kto mówi. Przy wyłączonym streamingu w grupie Individual na razie tylko odpowiedź ostatniego członka porusza awatarem.
+
+<a id="lip-sync-with-text-to-speech"></a>
 
 ## Synchronizacja ust z syntezą mowy
 
@@ -195,17 +205,21 @@ Gdy odpowiedź jest czytana na głos przy włączonym **Auto-play**, głos zwykl
 
 Szczegóły:
 
-- **Kto mówi.** Poruszają się usta postaci, której głos czyta kwestię, czyli tej, dla której **Voice option** (opcja głosu) wybiera głos. Usta każdej postaci poruszają się tylko podczas jej własnych kwestii. Kwestie czytane głosem narratora oraz mówiący, którzy nie są postaciami w czacie, nie poruszają żadnymi ustami. Przy wyłączonym **Only read dialogues** (czytanie tylko dialogów) własna narracja postaci jest czytana jej głosem i porusza jej ustami.
-- **Pauza, zatrzymanie i przełączanie czatów.** Wstrzymanie albo zatrzymanie głosu zatrzymuje usta. Jeśli przełączysz czat, gdy odpowiedź jest czytana, awatary w tamtym czacie pozostają nieruchome. Wróć, gdy głos jeszcze gra, a awatar znów go podejmie.
+- **Kto mówi.** Poruszają się usta postaci, której głos czyta kwestię, czyli tej, dla której **Voice option** (opcja głosu) wybiera głos. Usta każdej postaci poruszają się tylko podczas jej własnych kwestii. Kwestie czytane głosem narratora oraz mówiący, którzy nie są postaciami w czacie, nie poruszają niczyimi ustami. Przy wyłączonym **Only read dialogues** (czytanie tylko dialogów) własna narracja postaci jest czytana jej głosem i porusza jej ustami.
+- **Pauza, zatrzymanie i przełączanie czatów.** Wstrzymanie albo zatrzymanie głosu zatrzymuje usta. Jeśli przełączysz czat, gdy odpowiedź jest czytana, awatary w tamtym czacie pozostają nieruchome. Jeśli wrócisz, gdy głos jeszcze gra, awatar znów zacznie za nim podążać.
 - **Głośność.** **Line volume** (głośność kwestii) zmienia głośność, a nie to, jak szeroko otwierają się usta.
 - **Persony.** Usta persony nie poruszają się przy twoich własnych wiadomościach.
-- **Game Mode.** Przy włączonej syntezie mowy i **Auto-play** usta czekają na głos swojej postaci i podążają za nim. Kwestie bez głosu zachowują animację z tekstu. Głosy narratora i gracza nie poruszają ustami żadnej postaci. Wewnętrzne myśli pozostają niewypowiedziane.
+- **Game Mode.** Przy włączonej syntezie mowy i **Auto-play** usta czekają na głos swojej postaci i podążają za nim. Kwestie bez głosu zachowują animację z tekstu. Głosy narratora i gracza nie poruszają ustami żadnej postaci. Wewnętrzne myśli nie są czytane na głos.
 
 Synchronizacja ust nie zmienia sposobu odtwarzania głosu. Marinara odczytuje osobną kopię każdego klipu, żeby zgrać ruch ust w czasie, więc odtwarzanie działa tak jak wcześniej, także w przeglądarce Safari oraz na urządzeniach iPhone i iPad. Jeśli pierwszy klip zacznie się, zanim synchronizacja będzie gotowa, jego tekst porusza ustami, dopóki nie przejmie tego synchronizacja z głosem. Jeśli przeglądarka nie może odczytać klipu, głos nadal gra, a tylko usta przestają za nim podążać.
+
+<a id="making-an-avatar-from-a-sprite"></a>
 
 ## Tworzenie awatara ze sprite'a
 
 Na stronie **2D Avatars** wybierz postać lub personę, a potem użyj sekcji **Make an avatar from a sprite** (tworzenie awatara ze sprite'a). Korzysta ona ze sprite'ów, które postać lub persona już ma. Twój awatar pozostaje bez zmian, dopóki nie zapiszesz wyniku, więc możesz próbować dowolnie wiele razy.
+
+<a id="faces-from-the-avatar"></a>
 
 ### Miny z awatara
 
@@ -216,24 +230,28 @@ Na stronie **2D Avatars** wybierz postać lub personę, a potem użyj sekcji **M
 3. Przy włączonej opcji **Przeglądaj prompty przed wysłaniem** przeglądasz wszystkie prompty naraz, zanim zostanie wysłany pierwszy. Każda mina jest rysowana z otwartymi oczami i zamkniętymi ustami, żeby obrazki mrugania i mówienia miały co zamykać i otwierać.
 4. Marinara rysuje miny na jednolitym kolorze, usuwa go i zapisuje je jako sprite'y postaci lub persony. Nowy sprite zastępuje sprite o tej samej nazwie, więc jeśli chcesz zachować stary, zmień nazwę w ostatnim kroku.
 
-Pod **Utwórz miny z awatara** wiersz, np. `Faces saved: 24 of 29. Missing: Love, Relief, Confusion, Fear, Realization.`, liczy zapisane sprite’y, więc działa po powrocie. Liczy się nazwa twarzy w dowolnym folderze, np. `happy`, `Happy`, `happy_2`. Inna, np. `joy`, pozostawia happy jako brakującą. Po przerwaniu **Utwórz brakujące twarze** otwiera kreator z samymi brakującymi. **Brakujące twarze** nigdy nie wybiera zapisanych.
+Pod sekcją **Make faces from the avatar** wiersz taki jak `Faces saved: 24 of 29. Missing: Love, Relief, Confusion, Fear, Realization.` liczy miny na podstawie zapisanych sprite'ów, więc jest aktualny także wtedy, gdy wrócisz później. Mina się liczy, gdy jakiś sprite ma jej nazwę, w dowolnym folderze, na przykład `happy`, `Happy` albo `happy_2`. Mina pod inną nazwą się nie liczy. Na przykład gdy masz tylko `joy`, happy nadal brakuje. Jeśli tworzenie zatrzymało się wcześniej, wybierz **Make missing faces** (utworzenie brakujących min), żeby otworzyć tworzenie min z wybranymi tylko brakującymi minami. **Missing faces** nigdy nie wybiera już zapisanej miny.
 
 Gdy awatar jest już zapisany, każda nowa mina staje się miną emocji, dla której ją narysowano, nawet po zmianie nazwy. Pozostałe sprite'y zostają. Mina utworzona ponownie zaczyna bez obrazków mrugania i mówienia, bo stare by do niej nie pasowały. Nowe utworzysz w sekcji [Obrazki mrugania i mówienia](#blink-and-talk-pictures). Import PNGTuber Plus zachowuje własne miny.
+
+<a id="blink-and-talk-pictures"></a>
 
 ### Obrazki mrugania i mówienia
 
 Każda mina, którą awatar pokazuje dla jakiejś emocji, to jeden wiersz z jej obrazkami **Eyes closed** (zamknięte oczy) i **Mouth open** (otwarte usta) obok **Face** (mina). Są to obrazki zapisane wcześniej, dodane przez ciebie sprite'y `_blink` i `_talk` albo nowe obrazki. Przy sprite'ach portretowych używane są tylko one, bo awatar nigdy nie miesza min portretowych i min całej sylwetki. Mina, która nie jest jednym z twoich sprite'ów, na przykład pochodząca z importu PNGTuber Plus, pokazuje swoje obrazki, ale nie może dostać nowych.
 
-Wiersz pod tytułem liczy wszystkie obrazy, np. `Pictures saved: 40 of 58. Still to make: 8. Waiting for a missing face: 10.` Niezrobiona twarz nie ma wiersza, bo jej obrazy wymagają źródła. Usunięty sprite też pozostawia je w oczekiwaniu. Własna twarz pod inną nazwą, np. `scared` dla fear, używa swoich obrazów i nie czeka. Ostatnia karta wymienia twarze do stworzenia z **Utwórz brakujące twarze**. Zapis dodaje wiersze i zachowuje wcześniejsze obrazy.
+Wiersz pod tytułem liczy wszystkie obrazki, na przykład `Pictures saved: 40 of 58. Still to make: 8. Waiting for a missing face: 10.` Mina, która nie została jeszcze utworzona, nie ma wiersza, bo jej obrazki rysuje się na jej podstawie. Mina, której sprite usunięto, również nie może dostać obrazków, bo nie ma z czego ich narysować. Emocja pokazywana własną miną pod inną nazwą, na przykład `scared` dla fear, używa obrazków tej miny i nie jest liczona jako czekająca. Ostatnia karta wymienia miny do utworzenia i ma przycisk **Make missing faces**. Ich zapisanie dodaje ich wiersze i zachowuje już zapisane obrazki.
 
 1. Sprawdź **Image model** (model obrazów; twoje domyślne połączenie do generowania obrazów jest wybrane automatycznie).
 2. Kliknij **Make** (utworzenie) przy jednym brakującym obrazku albo przycisk **Make N pictures** (tworzenie N obrazków), żeby utworzyć wszystkie. Każdy obrazek to jedno zapytanie o obraz. Przy włączonej opcji **Przeglądaj prompty przed wysłaniem** (w ustawieniach) najpierw widzisz każdy prompt i możesz go edytować.
-3. Nowe obrazki pojawiają się po kolei. Przy udanych wybierz **Keep** (zachowanie), a przy pozostałych **Try again** (ponowna próba). **Try again** rysuje też od nowa obrazek, który już masz. Rysowany ponownie obrazek pozostaje przyciemniony, z kołowrotkiem. **Cancel** zatrzymuje rysowanie, także na serwerze. Jeśli **Try again** się nie uda, zostaje stary obrazek. Aby utworzyć zachowany obrazek od nowa, najpierw wybierz **Kept** (zachowany), żeby z niego zrezygnować.
+3. Nowe obrazki pojawiają się po kolei. Przy udanych wybierz **Keep** (zachowanie), a przy pozostałych **Try again** (ponowna próba). **Try again** rysuje też od nowa obrazek, który już masz. Rysowany ponownie obrazek pozostaje przyciemniony, z kołowrotkiem. **Cancel** zatrzymuje rysowanie, także na serwerze. Jeśli **Try again** się nie uda, zostaje stary obrazek. Aby utworzyć zachowany obrazek od nowa, najpierw wybierz **Kept** (zachowany), żeby przestać go zachowywać.
 4. Wybierz **Save kept pictures** (zapisanie zachowanych obrazków). Stają się one obrazkami mrugania i mówienia awatara i leżą obok kopii sprite'a, z którego powstały, więc zawsze się pokrywają. Jeśli przed zapisaniem podmienisz sprite, utwórz jego obrazki ponownie.
 
 Przy połączeniu do generowania obrazów, które przyjmuje obraz referencyjny, twój sprite jest jedynym obrazem referencyjnym, w rozmiarze i proporcjach akceptowanych przez model, z promptem, który prosi o zmianę tylko oczu albo ust. Modele przesuwają, skalują albo uzupełniają marginesami obrazek, który zwracają, więc najpierw jest on dopasowywany do twojego sprite'a. Wycinane są z niego tylko oczy (przy mrugnięciu) albo usta (przy mówieniu). Wszystko inne to niezmienione piksele twojego sprite'a, więc awatar nie przeskakuje. Jeśli oczy się nie zamknęły, usta się nie otworzyły albo obrazek był zbyt przesunięty, żeby dało się go dopasować, tworzenie obrazka kończy się błędem z komunikatem. Spróbuj ponownie.
 
 Niektóre połączenia nie potrafią edytować obrazów, na przykład Pollinations, Together AI, Horde, DALL-E albo workflow ComfyUI bez miejsca na obraz referencyjny. Przy takim połączeniu **Make** rysuje nową minę razem z jej obrazkami mrugania i mówienia na jednym obrazku, żeby wszystkie trzy do siebie pasowały, tak jak w sekcji [Miny z awatara](#faces-from-the-avatar). Wiersz pokazuje **New face** (nowa mina). **Keep** zachowuje minę razem z oboma obrazkami, a zapisanie sprawia, że nowa mina staje się miną tej emocji. Twój sprite się nie zmienia. Wymaga to wyglądu albo opisu postaci lub persony.
+
+<a id="mesh-avatar"></a>
 
 ### Awatar mesh
 
@@ -242,7 +260,7 @@ Niektóre połączenia nie potrafią edytować obrazów, na przykład Pollinatio
 3. Wybierz **Make mesh avatar** (utworzenie awatara mesh). Model czatu znajduje twarz, a Marinara buduje awatar z twojego sprite'a w niezmienionej postaci. **Cancel** przerywa tworzenie.
 4. Sprawdź podgląd: obrysy powinny leżeć na oczach, brwiach i ustach. Wybierz **Save as mesh avatar** (zapisanie jako awatar mesh) albo **Discard** (odrzucenie) i spróbuj innego sprite'a lub modelu.
 
-Wygenerowany awatar mesh porusza głową, oczami, brwiami i ustami, a mruga i mówi własnymi powiekami i ustami. Włosy poruszają się razem z głową. Dłonie, pojedyncze kosmyki i zwisające akcesoria nie poruszają się osobno. Małe sprite'y są budowane z większej kopii, żeby usta pasowały do twarzy. Gdy twarz wypełnia większość dużego sprite'a, używana jest mniejsza kopia, żeby tworzenie trwało krótko.
+Wygenerowany awatar mesh porusza głową, oczami, brwiami i ustami, a mruga i mówi własnymi powiekami i ustami. Włosy poruszają się razem z głową. Dłonie, pojedyncze kosmyki i zwisające akcesoria nie poruszają się osobno. Dla małego sprite'a Marinara buduje awatar z powiększonej kopii, żeby usta pasowały do twarzy. Gdy twarz wypełnia większość dużego sprite'a, używana jest mniejsza kopia, żeby tworzenie trwało krótko.
 
 Twój sprite trafia do połączenia do generowania obrazów przy obrazkach mrugania i mówienia (oraz do jego zapasowego połączenia do generowania obrazów, jeśli jest ustawione i przyjmuje obraz referencyjny), a do modelu czatu przy awatarze mesh. Połączenie, które nie potrafi edytować obrazów, dostaje tylko prompt, który zawiera wygląd. Prompty są częścią agenta 2D Avatars. Przy włączonej opcji **Przeglądaj prompty przed wysłaniem** możesz przeczytać i zmienić każdy prompt. Przy włączonym trybie diagnostycznym każdy prompt trafia do logu serwera.
 
@@ -284,6 +302,8 @@ Postać lub persona może bez rysowania używać swoich sprite'ów wyrazów twar
 2. Wyeksportuj ją jako VRM (1.0 albo 0.0). Gdy pojawi się prośba, uzupełnij dane modelu i warunki jego użycia.
 3. Otwórz **3D Avatars** w panelu **Agents**, wybierz postać lub personę i wybierz **Import VRM**.
 
+<a id="blender-with-the-vrm-add-on-for-blender"></a>
+
 ### Blender z rozszerzeniem VRM Add-on for Blender
 
 1. Zainstaluj rozszerzenie VRM Add-on for Blender z sekcji **Get Extensions** w **Preferences** programu Blender. W wersjach programu Blender starszych niż 4.2 plik ZIP rozszerzenia instaluje się zamiast tego w sekcji **Add-ons**.
@@ -313,9 +333,14 @@ Kod rysujący każdy typ awatara pobiera się dopiero wtedy, gdy po raz pierwszy
 | Klatki na sekundę w spoczynku | 20, a 15, gdy telefon jest obciążony | 30 |
 | Ostrość (współczynnik pikseli) | do 1,5× | do 2× |
 
+Gdy model na tym samym urządzeniu pisze odpowiedź, na przykład **Built-in model** (model wbudowany), awatary w spoczynku rysują się z jedną trzecią tej liczby klatek na sekundę. Dzięki temu modelowi zostaje więcej mocy karty graficznej.
+
 Czat pokazuje każdy skonfigurowany, włączony awatar w kolejności swoich postaci, a potem twoją personę. Dopasuj rozmiar i rozmieszczenie postaci do ekranu. Awatary przestają się rysować, gdy karta przeglądarki jest ukryta, okno jest w tle, otwarte są ustawienia Appearance (wygląd) albo czat jest poza ekranem lub zasłonięty panelem albo edytorem. Przy włączonym **Reduce Ambient Animations & Effects** (ograniczenie animacji i efektów otoczenia) albo ustawieniu ograniczenia ruchu na urządzeniu awatary nadal zmieniają miny i poruszają ustami, ale pomijają oddychanie, kołysanie i pozy oczekiwania.
 
 ## Powiązane przewodniki
 
 - [Agenci: pomocnicy AI w czatach](agents-overview.md)
 - [Agenci do pobrania: przegląd pakietów](built-in-agents.md)
+- [Sprite'y postaci](../characters/sprites.md)
+- [Animowane wyrazy twarzy](../media/animated-expressions.md)
+- [Konfiguracja syntezy mowy (TTS)](../media/tts-setup.md)

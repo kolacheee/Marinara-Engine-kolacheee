@@ -15,7 +15,7 @@ Pliki **Markdown** i **Story** pomijają wiadomości systemowe oraz wiadomości 
 
 Plik **JSONL** pomija kilka adresów zapisanych razem z czatem: webhook kopii czatu w serwisie Discord, adres DeepLX, klucz DeepL i adres Intiface. Import również nigdy ich nie przenosi. Jeśli z nich korzystasz, wpisz je ponownie w panelu **Ustawienia czatu** zaimportowanego czatu.
 
-Plik **JSONL** z całym czatem zachowuje też pamięć czatu: wspomnienia Memory Recall z dowolnego czatu, a w czacie Roleplay również podsumowania scen, wspomnienia i ustawienia Advanced Memory. Zaimportowany czat zachowuje je w tej lub innej instalacji. Postacie są dopasowywane najpierw po identyfikatorze, a potem po imieniu. Plik nie zawiera wektorów wyszukiwania, więc źródło embeddingów odbudowuje je w tle po imporcie. Advanced Memory przywołuje swoje sceny od pierwszej odpowiedzi, a wspomnienia Memory Recall są przywoływane po zbudowaniu ich wektorów. Eksport zakresu pomija pamięć.
+Plik **JSONL** całego czatu zachowuje też pamięć czatu: wspomnienia Memory Recall z każdego czatu, a w czacie Roleplay także podsumowania scen, osobiste wspomnienia postaci i ustawienia Advanced Memory. Zaimportowany czat zachowuje tę pamięć niezależnie od tego, czy importujesz go do tej samej, czy do innej instalacji. Jego postacie są dopasowywane najpierw po identyfikatorze, a potem po imieniu. Plik nie zawiera wektorów wyszukiwania, więc po imporcie źródło embeddingów odbudowuje je w tle. Advanced Memory przywołuje swoje sceny od pierwszej odpowiedzi, a wspomnienia Memory Recall są przywoływane, gdy tylko ich wektory będą gotowe. Eksport zakresu pomija pamięć.
 
 ## Eksport pojedynczego czatu
 
@@ -26,6 +26,8 @@ Plik **JSONL** z całym czatem zachowuje też pamięć czatu: wspomnienia Memory
 Możesz też otworzyć menu **⋯** czatu na liście czatów i wybrać **Eksportuj**, a potem format.
 
 Przeglądarka pobiera plik. Zawiera on gałąź, którą właśnie oglądasz, razem z jej wiadomościami.
+
+<a id="export-part-of-a-chat"></a>
 
 ## Eksport części czatu
 
@@ -46,6 +48,8 @@ Marinara eksportuje wszystkie wiadomości od pierwszej do ostatniej z wybranych.
 4. Kliknij **Export** (eksport) na tym pasku.
 
 Przeglądarka pobiera plik `.zip` z jednym zapisem JSONL na każdy czat. Eksport zbiorczy zawsze korzysta z formatu **JSONL**. Zobacz [Zarządzanie listą czatów](managing-chats.md#selecting-multiple-chats).
+
+<a id="import-a-chat-as-a-new-chat"></a>
 
 ## Import czatu jako nowego czatu
 

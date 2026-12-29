@@ -18,7 +18,7 @@ Diese Agenten nutzen retrieval-augmented generation (RAG): Marinara sucht die Ei
 | Ideal für | Kleinere Quellen oder eine aufgeräumte Zusammenfassung | Große Lorebooks mit guten Eintragsbeschreibungen |
 
 - **Knowledge Retrieval** liest jeden aktivierten Eintrag in deinen gewählten Lorebooks, dazu hochgeladene Dateien, und lässt die KI die Fakten zusammenfassen, die zu den letzten Nachrichten passen. Das kostet mehr, weil die KI den gesamten Quelltext liest.
-- **Knowledge Router** legt einen kleinen Katalog deiner Einträge an. Jede Zeile enthält eine ID, einen Namen, ein paar Schlüsselwörter und eine kurze Zusammenfassung. Die KI wählt Einträge aus dem Katalog, und Marinara fügt sie vollständig ein. Die KI liest nie jeden Eintrag, deshalb bleibt der Router auch bei einem großen Lorebook günstig.
+- **Knowledge Router** legt einen kleinen Katalog deiner Einträge an. Jede Zeile des Katalogs enthält eine ID, einen Namen, ein paar Schlüsselwörter und eine kurze Zusammenfassung. Die KI wählt Einträge aus dem Katalog, und Marinara fügt sie vollständig ein. Die KI liest nie jeden Eintrag, deshalb bleibt der Router auch bei einem großen Lorebook günstig.
 
 Du kannst beide einem Chat hinzufügen, aber sie überschneiden sich und treiben die Kosten hoch. Der Agent-Editor warnt dich, wenn beide eingerichtet sind. Nimm nur einen.
 
@@ -28,13 +28,15 @@ Bevor du anfängst: Installiere den Agenten unter **Library → Agents** (Biblio
 
 1. Öffne in einem Roleplay-Chat **Chat-Einstellungen**.
 2. Such den Bereich **Agents** und schalte **Agenten aktivieren** ein.
-3. Klick auf **Add Agent** (Agent hinzufügen).
+3. Klick auf **Agent hinzufügen**.
 4. Öffne die Gruppe **Erinnerungen & Weltwissen** und wähle **Knowledge Retrieval** oder **Knowledge Router**.
 5. Wähle im Einrichtungsfenster deine Quellen (siehe unten).
 
 Danach erscheint die Einstellungskarte des Agenten unter **Agents**, und er läuft bei jedem neuen Zug mit. Während Knowledge Retrieval arbeitet, kann die Fortschrittsanzeige **Retrieving knowledge...** zeigen.
 
 > **Hinweis:** Diese Agenten laufen nur bei neuen Zügen. Wenn du eine Antwort neu generierst, laufen sie nicht noch einmal.
+
+<a id="choose-the-sources"></a>
 
 ## Die Quellen wählen
 
@@ -53,6 +55,8 @@ Unterstützt werden `.txt`, `.md`, `.csv`, `.json`, `.xml`, `.html`, `.htm`, `.l
 
 - Außer PDFs wird jede Datei als reiner Text gelesen. Eine Datei, die kein Text ist, etwa ein in `.txt` umbenanntes Bild, lässt sich hochladen, liefert aber unlesbaren Inhalt.
 - Ein gescanntes PDF oder ein reines Bild-PDF hat keine Textebene. Der Agent setzt dann statt des Inhalts einen Platzhalter ein. Nimm ein PDF mit markierbarem Text oder schalte **Dateien seitenweise durchsuchen** mit einem Embedding-Modell ein, das Bilder lesen kann (siehe unten).
+
+<a id="search-files-by-page"></a>
 
 ## Dateien seitenweise durchsuchen
 
@@ -78,14 +82,14 @@ Das zählt vor allem für Knowledge Router, der Einträge anhand ihrer **Descrip
 
 Der Router nutzt die Beschreibung nur zur Auswahl. An die Haupt-KI geht sie nicht als Story-Inhalt. Fehlt die Beschreibung, greift der Router auf den Anfang des Eintragsinhalts zurück, und das trifft ungenauer.
 
-Wählst du Quell-Lorebooks für den Router, erscheint neben **Fixed source override** ein Abdeckungs-Badge, zum Beispiel **75% described (9/12)**. Der Punkt ist grün ab 75 %, gelb von 25 % bis 74 % und rot unter 25 %. Bei leeren Lorebooks steht dort **No entries yet**. Ziel ist Grün.
+Wählst du Quell-Lorebooks für den Router, erscheint neben **Fixed source override** ein Abdeckungs-Badge, zum Beispiel **75% described (9/12)**. Der Punkt ist grün ab 75 %, gelb von 25 % bis 74 % und rot unter 25 %. Bei leeren Lorebooks zeigt das Badge **Noch keine Einträge**. Ziel ist Grün.
 
 ## Optional: Vorauswahl nach Bedeutung
 
 Knowledge Router kann infrage kommende Einträge auch nach Bedeutung finden, nicht nur nach Schlüsselwort. Dafür nutzt er einen Embedder, ein kleines Modell, das Text in Zahlen umwandelt, damit Marinara Bedeutungen vergleichen kann. Der Router funktioniert auch ohne ihn.
 
 1. Öffne den Lorebook-Editor und such **Semantic search (embeddings)** (semantische Suche).
-2. Wähl eine Verbindung mit einem Embedding-Modell. Hast du auf der Seite **Aufgaben** unter **Verbindungen** die Aufgabe **Embeddings** festgelegt, ist diese Quelle bereits ausgewählt, sofern du nicht vorher eine andere gewählt hast.
+2. Wähl eine Verbindung mit einem Embedding-Modell. Hast du auf dem Tab **Jobs** (Aufgaben) von **Connections** (Verbindungen) die Aufgabe **Embeddings** festgelegt, ist sie bereits ausgewählt, sofern du nicht vorher eine andere Quelle gewählt hast.
 3. Nutze dieselbe Embedding-Quelle wie deine Chat-Verbindung. Vektoren mit einer anderen Größe werden übersprungen.
 4. Klick auf die Schaltfläche zum Vektorisieren. Sie zeigt, wie vielen Einträgen noch Vektoren fehlen. **Re-vectorize all** (alle neu vektorisieren) berechnet jeden Eintrag neu.
 

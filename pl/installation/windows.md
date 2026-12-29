@@ -1,6 +1,8 @@
 # Przewodnik instalacji w systemie Windows
 
-Zainstaluj aplikację Marinara Engine na komputerze z systemem Windows za pomocą instalatora (najmniej kroków) albo ze źródeł. Marinara działa potem na twoim własnym komputerze.
+> **Uwaga:** Przy nowej instalacji użyj [aplikacji desktopowej](desktop-app.md). Nie potrzebuje ona Node.js, Git ani przeglądarki i potrafi skopiować dane z instalacji, którą już masz. Późniejsze wydanie usunie instalator dla systemu Windows i `start.bat`; zobacz [Przeniesienie istniejącej instalacji do aplikacji](../UPGRADING.md#move-an-existing-install-into-an-app). Uruchamianie aplikacji Marinara bez okna (headless), na przykład na serwerze, jest nadal obsługiwane w [kontenerze Docker lub Podman](containers.md). [Konfiguracja ręczna](#manual-setup-without-the-launcher) zostaje.
+
+Zainstaluj aplikację Marinara Engine na komputerze z systemem Windows za pomocą instalatora dla systemu Windows albo ze źródeł. Marinara działa potem na twoim własnym komputerze.
 
 ## Zanim zaczniesz
 
@@ -29,7 +31,7 @@ Instalator tworzy kopię Git najnowszego stabilnego wydania, więc aplikacja Mar
 
 > **Wskazówka:** Niektóre programy antywirusowe oznaczają instalator jako podejrzany, bo pobiera on Node.js i Git. Uruchamiaj instalator tylko wtedy, gdy pochodzi z podanej wyżej strony z wydaniami.
 
-## Uruchamianie i zatrzymywanie aplikacji Marinara
+## Uruchamianie i zatrzymywanie aplikacji Marinara Engine
 
 - **Uruchamianie:** kliknij dwukrotnie skrót na pulpicie albo pozycję w menu Start. Przy instalacji ze źródeł uruchom `start.bat` w folderze aplikacji Marinara.
 - **Zatrzymywanie:** skrót otwiera okno konsoli. Naciśnij w nim <kbd>Ctrl</kbd>+<kbd>C</kbd>.
@@ -81,6 +83,8 @@ Pierwsze uruchomienie trwa kilka minut, bo wszystko musi się zainstalować i zb
 
 Jeśli to nie zadziałało: komunikat `[ERROR] Node.js 24 LTS or newer is required` oznacza, że twoja wersja Node.js jest za stara. Zainstaluj Node.js 24 lub nowszy ze strony [nodejs.org](https://nodejs.org), a potem ponownie uruchom `start.bat`.
 
+<a id="manual-setup-without-the-launcher"></a>
+
 ### Konfiguracja ręczna bez programu uruchamiającego
 
 Ta droga wymaga polecenia `pnpm`. Uruchamiaj te polecenia wewnątrz folderu `Marinara-Engine`.
@@ -88,10 +92,10 @@ Ta droga wymaga polecenia `pnpm`. Uruchamiaj te polecenia wewnątrz folderu `Mar
 > [!TIP]
 > W powłoce PowerShell wpisuj `npm.cmd` i `pnpm.cmd` zamiast `npm` i `pnpm` (na przykład `pnpm.cmd install --force`). Na wielu komputerach PowerShell blokuje ich skróty komunikatem "running scripts is disabled on this system". Nie dotyczy to wiersza polecenia. Możesz też pominąć tę sekcję i uruchomić `.\start.bat`, który instaluje i buduje wszystko za ciebie.
 
-1. Zainstaluj pnpm (wystarczy raz).
+1. Zainstaluj pnpm (wystarczy raz). Marinara używa pnpm 12.15.0.
 
    ```bat
-   npm install -g pnpm
+   npm install -g pnpm@12.15.0
    ```
 
 2. Zainstaluj zależności (części potrzebne aplikacji), zbuduj aplikację i uruchom serwer.
@@ -110,11 +114,11 @@ Przy `pnpm start` do aplikacji Marinara ma dostęp tylko ten komputer. Żeby poz
 HOST=0.0.0.0
 ```
 
-## Otwieranie aplikacji Marinara na innym urządzeniu
+## Otwieranie aplikacji Marinara Engine z innego urządzenia
 
-Instalator, jego skrót i `start.bat` pozwalają innym urządzeniom w twojej sieci dotrzeć do aplikacji Marinara, ale aplikacja blokuje je, dopóki nie ustawisz logowania. Kroki opisują przewodnik [Dostęp zdalny](../REMOTE_ACCESS.md) oraz [Najczęściej zadawane pytania](../FAQ.md#how-do-i-access-marinara-engine-from-my-phone-or-another-device).
+Instalator, jego skrót i `start.bat` pozwalają innym urządzeniom w twojej sieci dotrzeć do aplikacji Marinara, ale aplikacja blokuje je, dopóki nie ustawisz logowania. Kroki opisuje sekcja [Dostęp z telefonu lub tabletu](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet).
 
-## Aktualizacja aplikacji Marinara
+## Aktualizowanie aplikacji Marinara Engine
 
 Przy każdym uruchomieniu aplikacji Marinara ze skrótu albo przez `start.bat` program uruchamiający sprawdza dostępność aktualizacji, instaluje je, przebudowuje aplikację i ją uruchamia. Czaty, postacie i ustawienia zostają na miejscu. Jeśli w kodzie są twoje własne zmiany, program uruchamiający odkłada je na bok i po aktualizacji przywraca na miejsce. Jeśli to się nie uda, zostawia obecną wersję i wypisuje informację. Przycisk **Wgraj aktualizację** w aplikacji, pomijanie aktualizacji i polecenia ręczne opisuje przewodnik [Aktualizacja aplikacji Marinara Engine](../UPGRADING.md#windows).
 
@@ -148,6 +152,7 @@ Sprawdź, czy Node.js ma wersję 24, 25 lub 26 i czy Git jest zainstalowany. Wi�
 ## Powiązane przewodniki
 
 - [Instalacja aplikacji Marinara Engine](../INSTALLATION.md)
+- [Przewodnik instalacji aplikacji desktopowej](desktop-app.md)
 - [Aktualizacja aplikacji Marinara Engine](../UPGRADING.md)
 - [Rozwiązywanie problemów w aplikacji Marinara Engine](../TROUBLESHOOTING.md)
 - [Najczęściej zadawane pytania](../FAQ.md)

@@ -66,9 +66,7 @@ Wähl **AI (via connection)**, um eines deiner KI-Modelle zu nutzen. Dann ersche
 - **Prompt für ausgehende Nachrichten** und **Prompt für eingehende Antworten**: die Anweisungen, die die KI bekommt, wenn sie deine Nachrichten und ihre eigenen Antworten übersetzt. Beide beginnen mit einem eingebauten Standard, den du für diesen Chat bearbeiten kannst. `{{targetLanguage}}` wird zu **Sprache des Modells** oder **Meine Sprache**. Hast du einen Prompt geändert, setzt **Wiederherstellen** ihn zurück. Der Standard-Prompt lautet:
 
 ```text
-You are a translator. Translate the given text accurately into {{targetLanguage}},
-preserving formatting, markdown, and any special characters like *asterisks* for actions.
-Output ONLY the translated text, nothing else -- no explanations, no extra commentary.
+You are a translator. Translate the given text accurately into {{targetLanguage}}, preserving formatting, markdown, and any special characters like *asterisks* for actions. Output ONLY the translated text, nothing else -- no explanations, no extra commentary.
 ```
 
 ## Automatische Übersetzung einschalten
@@ -80,7 +78,9 @@ Unter den Dienst-Einstellungen sitzen vier Schalter. Alle sind anfangs aus.
 - **Schaltfläche zum Übersetzen des Entwurfs anzeigen**: setzt neben **Senden** eine Schaltfläche **Entwurf übersetzen**, damit du die Übersetzung vor dem Absenden prüfen und bearbeiten kannst. Das ist die manuelle Alternative zu **Meine Nachrichten übersetzen**.
 - **Nur Übersetzung anzeigen**: zeigt bei einer übersetzten Nachricht die Übersetzung anstelle des Originals statt beider zusammen.
 
-In Conversation kannst du einen noch nicht gesendeten Entwurf jederzeit übersetzen, über die Smiley-Schaltfläche im Eingabefeld und dann **Tools → Translate draft**, am Desktop wie auf dem Handy. Keiner der beiden Schalter muss dafür aktiv sein. Die Aktion nutzt die Eingabe-Übersetzungseinstellungen dieses Chats und ersetzt den Entwurf, damit du ihn prüfen kannst. Gesendet wird dabei nichts. Scheitert die Übersetzung, bleibt der Entwurf, wie er war.
+In Conversation kannst du einen noch nicht gesendeten Entwurf jederzeit übersetzen, über die Smiley-Schaltfläche im Eingabefeld und dann **Werkzeuge → Entwurf übersetzen**, am Desktop wie auf dem Handy. Keiner der beiden Schalter muss dafür aktiv sein. Dieser Menüpunkt nutzt die Eingabe-Übersetzungseinstellungen des Chats und ersetzt den Entwurf durch die Übersetzung, damit du sie prüfen kannst. Gesendet wird dabei nichts. Scheitert die Übersetzung, bleibt der Entwurf, wie er war.
+
+<a id="translator-defaults-for-new-chats"></a>
 
 ## Übersetzungs-Standardwerte für neue Chats
 

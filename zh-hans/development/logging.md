@@ -67,19 +67,19 @@ const db = await startup.phase("storage.open", () => getDB());
 
 一次失败应恰好产生一行，由决定接下来如何处理的代码记录。
 
-- **记录或重新抛出，二选一。**重新抛出时由调用方记录。额外细节放在 debug，例如 `[agent-tools] ... failed` 中的工具名。
+- **记录或重新抛出，二选一。** 重新抛出时由调用方记录。额外细节放在 debug，例如 `[agent-tools] ... failed` 中的工具名。
 - **记录位置：**
   - 未知 500：`middleware/error-handler.ts`
   - 智能体失败：`executeAgent`（非关键失败，用 warn）
   - 聊天生成失败：`services/generation/run-generation.ts` 的主 catch
   - 相应服务商代码只抛出，不记录。最多像 Grok CLI 和 Claude (Subscription) 一样，补一行包含模型名和原始错误的 debug。Claude (Subscription) 抛出的友好消息已经包含 SDK 错误文本，因此不会再把 SDK 错误附为 `cause`；聊天 SSE 错误和智能体错误文本会追加原因消息，否则用户会看到重复内容。
-- **取消用 info。**用户停止、关闭标签页或中止信号都是预期结果。使用 `lib/log-context.ts` 中的 `failureLevel(err)` 或 `failureLevel(err, "warn")`。`isCancellation(err)` 为真时返回 `"info"`。`TimeoutError` 是真实失败，不算取消。
+- **取消用 info。** 用户停止、关闭标签页或中止信号都是预期结果。使用 `lib/log-context.ts` 中的 `failureLevel(err)` 或 `failureLevel(err, "warn")`。`isCancellation(err)` 为真时返回 `"info"`。`TimeoutError` 是真实失败，不算取消。
 
   ```ts
   logger[failureLevel(err)](err, "[agent-batch] Batch call FAILED: %s", errMsg);
   ```
 
-- **保留原因。**使用 `new Error("Could not save chat", { cause: err })` 包装。`err` 和 `error` 序列化器会把原因消息与堆栈加入日志（`caused by: ...`）。以 `{ error }` 记录的 Error 也会序列化，不再显示为 `{}`。
+- **保留原因。** 使用 `new Error("Could not save chat", { cause: err })` 包装。`err` 和 `error` 序列化器会把原因消息与堆栈加入日志（`caused by: ...`）。以 `{ error }` 记录的 Error 也会序列化，不再显示为 `{}`。
 
 ## 重复失败
 

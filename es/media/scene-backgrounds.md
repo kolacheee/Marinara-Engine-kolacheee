@@ -11,6 +11,8 @@ Para las imágenes que subes y eliges a mano, consulta [Biblioteca de fondos](..
 
 Los fondos dibujados funcionan en los chats de Roleplay y Game, no en Conversation. En Conversation, la app dice "Scene background generation is available in Roleplay and Game modes."
 
+<a id="paint-a-background-now"></a>
+
 ## Dibujar un fondo ahora
 
 1. Abre **Ajustes del chat** con el botón de controles deslizantes del chat y despliega **Gallery** (Galería).
@@ -34,6 +36,8 @@ Con esta opción activada, Illustrator dibuja un fondo cuando la historia llega 
 
 Illustrator revisa la escena según su **Image Run Interval** (Intervalo de generación de imágenes), cada 5 mensajes salvo que lo cambies. Para que revise cada respuesta, usa las [comprobaciones con un modelo de decisión](#check-every-reply-with-a-decision-model). En Game Mode, el interruptor **Game Illustrator** también abarca los fondos.
 
+<a id="reusing-pictures-you-already-have"></a>
+
 ### Reutilizar las imágenes que ya tienes
 
 Antes de dibujar un lugar nuevo, Illustrator busca una imagen que ya tengas, en este orden:
@@ -47,6 +51,8 @@ No importan las mayúsculas, los acentos ni "'s", y el nombre más específico t
 Si nada coincide por nombre y activaste **Reuse a library background that looks like the place** (Reutilizar un fondo de la biblioteca que se parezca al lugar) en la tarjeta de Illustrator, un [modelo de decisión que lee imágenes](../connections/decision-models.md#features-that-look-at-pictures) examina hasta 4 imágenes de la biblioteca que compartan una palabra con el lugar y muestra una que coincida. Cuando tu modelo de **Embeddings** lee imágenes, como el modelo integrado Nemotron-3.5-Embed-1B, las 2 imágenes que más se parecen al lugar van primero, aunque no compartan ninguna palabra con él (consulta [Modelo de embeddings integrado](../connections/providers-reference.md#built-in-embedding-model)). Solo se dibuja una nueva cuando ninguna coincide. Está desactivado de forma predeterminada y aparece en gris sin un modelo así.
 
 Para asegurarte de que un lugar conserve su imagen, ponle al archivo el nombre del lugar (`kitchen.png` para "Kitchen") o asígnale una etiqueta de dos o más palabras, como `smith house kitchen` (consulta [Etiquetar un fondo](../appearance/chat-backgrounds.md#tag-a-background)). Las etiquetas de una sola palabra como `kitchen` o `night` se ignoran aquí, porque suelen describir el aspecto de una imagen.
+
+<a id="weather-versions-of-backgrounds"></a>
 
 ## Versiones de fondos según el clima
 
@@ -92,7 +98,7 @@ Con esta opción, el fondo sigue el reloj de la historia. Cuando cae la noche en
 
 Como las versiones de clima, necesita un modelo que pueda partir de una imagen.
 
-Qué sucede:
+Qué ocurre:
 
 - Hay cuatro horas: **Amanecer**, **De día**, **Atardecer** y **Noche**. La hora de World State decide: tiene prioridad un reloj (`7:40 PM`, `21:15`); si no, palabras como «anochecer», «medianoche» o «temprano por la mañana». Antes de las 5 y desde las 20 es noche; de 5 a 7, amanecer; de 7 a 17, día; y de 17 a 20, atardecer.
 - Se considera que la imagen muestra la hora a la que se pintó. Illustrator recuerda ese dato para sus imágenes. Para otras, cuenta una palabra de hora en el nombre o una etiqueta (`tavern-night.png`, `#sunset`); el resto se considera de día. Así, una imagen diurna recibe una versión nocturna y una pintada de noche recibe una diurna, nunca otra nocturna.
@@ -105,6 +111,8 @@ Qué sucede:
 Mientras se muestra una versión de hora del día, aparece la misma fila que para el clima, como **Esta imagen de Noche**, con **Volver a crear imagen**.
 
 En la biblioteca de fondos, las versiones están bajo su imagen simple: la tarjeta indica cuántas hay y, al abrirla, aparecen en **Versiones de clima y hora del día**.
+
+<a id="check-every-reply-with-a-decision-model"></a>
 
 ## Comprobar cada respuesta con un modelo de decisión
 

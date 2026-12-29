@@ -10,11 +10,11 @@
 
 클래식 레이아웃에서는 홈에 **Achievements** 북마크(트로피 아이콘)도 있습니다. 휴대폰에서는 먼저 탭 왼쪽의 북마크 버튼을 탭하세요.
 
-**Achievements** 창이 열립니다. 맨 위에는 **12 of 52 achievements unlocked in this profile.** 같은 요약이 있습니다. 프로필은 저장된 Marinara 데이터 한 묶음입니다. 그 아래에는 카드가 격자로 늘어섭니다.
+**Achievements** 창이 열립니다. 맨 위에는 **12 of 52 achievements unlocked in this profile.** 같은 요약이 있습니다. 프로필은 저장된 Marinara 데이터 한 묶음입니다. 요약 아래에는 카드가 격자로 늘어섭니다.
 
-- 잠긴 카드에는 **?????**와 자물쇠 아이콘이 표시됩니다. 열기 전까지는 내용을 읽을 수 없습니다.
+- 잠긴 카드에는 **?????** 와 자물쇠 아이콘이 표시됩니다. 해당 업적의 잠금을 해제하기 전까지는 카드 내용을 읽을 수 없습니다.
 - 열린 카드에는 **unlocked**(잠금 해제됨) 태그가 표시됩니다.
-- 목표치가 있는 카드에는 **Progress**(진행 상황) 줄과 막대도 표시됩니다.
+- 목표 수치가 있는 업적의 카드에는 **Progress**(진행 상황) 줄과 막대도 표시됩니다.
 
 **Achievements** 위젯에는 **12 of 52 unlocked** 같은 개수와 **Last obtained**(최근 획득) 업적, **Closest next**(다음 업적까지) 업적이 표시됩니다. 불러오는 동안에는 **Checking the collection...**(컬렉션 확인 중...)이 표시됩니다. 위젯을 클릭하면 창이 열립니다. [홈 위젯](welcome.md#home-widgets)을 참고하세요.
 
@@ -28,7 +28,7 @@ Marinara에는 기본 제공 업적이 52가지 있습니다. 아래 표의 네 
 
 | 업적 | 카테고리 | 여는 방법 |
 | --- | --- | --- |
-| **Diligent Student** | Milestone | **Get started**(시작하기)(또는 마지막 카드의 **X**, **Teach me the AI basics**(AI 기초 배우기))로 첫 실행 튜토리얼을 마치세요. **Skip**(건너뛰기)은 포함되지 않습니다. [첫 실행 튜토리얼](tutorial.md#skip-the-tutorial)을 참고하세요. |
+| **Diligent Student** | Milestone | **Get started**(시작하기)(또는 마지막 카드의 **X**, **Teach me the AI basics**(AI 기초 배우기), **Introduction to AI roleplay**(AI 롤플레이 입문))으로 첫 실행 튜토리얼을 마치세요. **Skip**(건너뛰기)은 포함되지 않습니다. [첫 실행 튜토리얼](tutorial.md#skip-the-tutorial)을 참고하세요. |
 | **Hello World** | Milestone | Professor Mari에게 첫 메시지를 보냅니다. |
 | **Please Handle With Care** | Milestone | Professor Mari의 그림을 화면 여기저기로 끌어 옮깁니다. |
 | **One Of Us** | Community | **Discord** 북마크나 **Community** 위젯의 **Discord** 링크를 클릭합니다. |
@@ -45,6 +45,8 @@ Marinara에는 기본 제공 업적이 52가지 있습니다. 아래 표의 네 
 - **Collection**은 가져오거나 다운로드한 항목을 포함해 라이브러리에 있는 해당 종류를 모두 셉니다. **Hoarder**에서는 기본 제공 캐릭터인 Professor Mari를 절대 세지 않습니다.
 - 커뮤니티 업적은 링크를 방문하기만 해도 충분합니다. 해당 사이트에 가입할 필요는 없습니다.
 
+<a id="explorer-achievements"></a>
+
 ## 탐험가 업적
 
 **Things to try**(시도해 볼 것) 코스의 모든 과제를 마치면 **Explorer**(탐험가) 카테고리에서 해당 코스의 업적이 열립니다. 코스마다 하나씩 있으며, Core는 **Fresh Out Of The Oven**(갓 구운 신입), 나머지는 **Cast Of Thousands**(인맥 부자), **Shutterbug**(찰칵 장인), **Chronically Online**(접속이 일상), **Set Dresser**(무대 뒤의 마법사), **Keeper Of Lore**(설정 수호자), **Plot Armor**(주인공 보정), **Roll For Initiative**(선공은 내 차지), **Prompt Whisperer**(프롬프트 조련사), **Interior Decorator**(방구석 인테리어 장인), **Bells And Whistles**(없는 게 없는 만물상)입니다. 새 레이아웃에는 **Tab Hoarder**(탭 수집광)와 **Dress To Impress**(오늘도 멋짐)도 있습니다. **Neat Freak**(정리의 달인)와 **Storm Chaser**(폭풍을 쫓는 자)의 코스는 Your workspace와 Themes로 통합되었습니다. 이미 획득했다면 유지되지만 더 이상 새로 획득할 수는 없습니다. 건너뛴 과제는 세지 않으므로, 이미 했다면 대신 체크하세요. [시작하기](welcome.md#things-to-try)를 참고하세요.
@@ -55,7 +57,7 @@ Marinara에는 기본 제공 업적이 52가지 있습니다. 아래 표의 네 
 
 설치한 에이전트는 자체 업적을 추가할 수 있습니다. 이 업적은 같은 창에서 기본 제공 업적 뒤에 **From Noodle**(Noodle에서 제공) 같은 제목 아래로 표시됩니다. 같은 규칙을 따르며, 에이전트는 자체 배지 그림을 보여 줄 수 있습니다.
 
-에이전트를 제거하면 해당 섹션이 사라지지만 열린 기록은 유지됩니다. 다시 설치하면 다시 열린 상태로 표시됩니다. 맨 위의 개수에는 설치한 에이전트의 업적도 포함됩니다.
+에이전트를 제거하면 해당 섹션이 사라지지만 열린 기록은 유지됩니다. 그 에이전트를 다시 설치하면 해당 업적이 다시 열린 상태로 표시됩니다. 맨 위의 개수에는 설치한 에이전트의 업적도 포함됩니다.
 
 <a id="turn-achievements-on-or-off"></a>
 
@@ -72,7 +74,7 @@ Marinara에는 기본 제공 업적이 52가지 있습니다. 아래 표의 네 
 Marinara는 채팅 만들기나 북마크 클릭처럼 기록 대상 동작이 일어날 때와 창을 열 때 개수를 확인합니다.
 
 - 어떤 동작으로 배지가 열리고 설정이 켜져 있으면, **Achievement unlocked**(업적 잠금 해제됨)라는 제목의 팝업에 **Hoarder II** 같은 배지 이름이 표시됩니다.
-- 창을 열면 이미 다른 방법으로 조건을 채운 배지가 열릴 수 있습니다. 이런 업적은 조용히 처리되어 팝업 없이 카드만 열린 상태로 표시됩니다.
+- 창을 열면 이미 다른 방법으로 조건을 채운 배지가 열릴 수 있습니다. 이런 배지에는 팝업이 나타나지 않고 카드만 열린 상태로 표시됩니다.
 - 한 번 열린 배지는 나중에 채팅, 캐릭터, 로어북, 페르소나를 지워도 열린 상태로 남습니다.
 - 열린 카드의 **Progress** 막대는 현재 개수를 보여 주므로, 배지를 얻었는데도 카드에 **2 / 5**처럼 표시될 수 있습니다. 정상입니다.
 

@@ -35,7 +35,7 @@ Os botões são ícones. Os nomes deles estão abaixo. Alguns só aparecem em ce
 | **Mark as new start** (marcar como novo início) | Só no Roleplay. Faz a memória do modelo sobre o chat começar nesta mensagem, quando o Advanced Memory (o recurso de memória de longo prazo do Marinara) está ativado. Veja [Advanced Memory](../agents/memory.md). |
 | **Pause speaking** / **Resume speaking** / **Restart speaking** (pausar / retomar / reiniciar a fala) | Controla o áudio falado quando o Text to Speech (uma voz lê as mensagens em voz alta) está ativado e falando. |
 
-Saiba mais: [Peek Prompt](peek-prompt.md), [Ramificações de chat](branches.md), [Cenas](../roleplay/scenes.md) (um chat de cena é um Roleplay curto ramificado a partir de um chat), [Tradução de mensagens](../integrations/message-translation.md), [Configuração de Text to Speech (TTS)](../media/tts-setup.md), [Geração guiada e Impersonate](guided-and-impersonate.md), [notas privadas](../roleplay/getting-started.md#your-private-notes).
+Saiba mais: [Peek Prompt](peek-prompt.md), [Ramificações de chat](branches.md), [Cenas](../roleplay/scenes.md) (um chat de cena é um Roleplay curto ramificado a partir de um chat), [Tradução de mensagens](../integrations/message-translation.md), [Configuração de Text to Speech (TTS)](../media/tts-setup.md), [Geração guiada e Impersonate](guided-and-impersonate.md), [notas privadas](../roleplay/commands.md#your-private-notes).
 
 ## Editar uma mensagem
 
@@ -50,11 +50,13 @@ Saiba mais: [Peek Prompt](peek-prompt.md), [Ramificações de chat](branches.md)
 Duas configurações em **Configurações → Conversando → Edição e swipes** abrem a edição mais rápido. As duas vêm ativadas por padrão.
 
 - **Seta para cima edita a última mensagem**: pressione <kbd>Up</kbd> com a caixa de entrada vazia para editar a mensagem mais recente, sua ou da IA. <kbd>Ctrl</kbd>+<kbd>Up</kbd> edita a sua própria mensagem mais recente. O cursor começa no fim do texto, e salvar ou cancelar devolve o foco à caixa de entrada.
-- **Double-click edits messages** (clique duplo edita as mensagens): dê um clique duplo ou um toque duplo em uma mensagem de Roleplay.
+- **Double-click edits messages in Roleplay** (clique duplo edita as mensagens): dê um clique duplo ou um toque duplo em uma mensagem de Roleplay.
+
+<a id="delete-a-message"></a>
 
 ## Excluir uma mensagem
 
-1. Clique em **Delete** na mensagem. A caixa de diálogo **Delete message** (excluir mensagem) abre.
+1. Clique em **Delete** na mensagem. A caixa de diálogo **Delete message?** (excluir mensagem) abre.
 2. Escolha uma opção.
 
 | Opção | O que faz |
@@ -79,7 +81,9 @@ Um swipe é uma versão de uma resposta da IA. Uma mensagem pode guardar vários
 - A caixa numérica vai direto até um swipe. Digite um número e pressione <kbd>Enter</kbd>. O rótulo dela é **Jump to swipe 1-N**.
 - No swipe mais novo, o botão de avançar vira **Generate next swipe** (gerar o próximo swipe) e cria um novo swipe.
 
-Não é possível excluir o último swipe. O aplicativo avisa "Cannot delete the last remaining swipe". Use **Delete this message** no lugar.
+Não é possível excluir o último swipe. O aplicativo avisa "Cannot delete the last remaining swipe". Use **Delete message** no lugar.
+
+<a id="touch-gestures"></a>
 
 ## Gestos de toque
 
@@ -95,13 +99,15 @@ Desative os swipes com **Gestos de swipe em telas sensíveis ao toque** em **Con
 
 Na primeira vez que Marinara abre em um celular, tablet ou computador, um breve tour mostra onde ficam as coisas naquele tipo de dispositivo, incluindo esses gestos em telas sensíveis ao toque. Depois da primeira resposta de um chat, uma pequena dica pode aparecer; cada chat mostra no máximo uma por visita. A ajuda de cada modo de chat abre por **What's on this screen?** nas Configurações do chat (veja [Ajuda para cada modo de chat](../home/tutorial.md#help-for-each-chat-mode)). Repita o tour ou redefina as dicas em **Configurações › Geral › Confirmações e ajuda › Tutoriais**.
 
+<a id="regenerate-continue-and-retry"></a>
+
 ## Regenerar, continuar e tentar de novo
 
 Estas três ações parecem iguais, mas fazem coisas diferentes.
 
 | Ação | Resultado |
 | --- | --- |
-| **Gerar novamente** | Um novo swipe. O original é mantido. Em uma tela sensível ao toque, o aplicativo pergunta "Gerar uma nova resposta?" apenas na primeira vez; no computador, nunca pergunta. Depois que você escolhe **Gerar**, ele não pergunta de novo (reative a pergunta com **Perguntar antes de Regenerar em telas sensíveis ao toque** em **Configurações › Conversando › Edição e swipes**). Com a orientação preparada, o botão mostra **Gerar novamente (guiado)**. |
+| **Regenerate** | Um novo swipe. O original é mantido. Em uma tela sensível ao toque, o aplicativo pergunta "Gerar uma nova resposta?" só na primeira vez, já que no computador ele nunca pergunta; depois que você escolhe **Gerar**, ele não pergunta de novo (reative a pergunta com **Perguntar antes de um swipe gerar uma nova resposta em telas sensíveis ao toque** em **Configurações › Conversando › Edição e swipes**). Quando **Use drafts to guide replies** (guiar swipes e novas gerações com a caixa de mensagem) está ativado e a caixa de mensagem contém texto, o botão passa a dizer **Regenerate (guided)**. |
 | **Continuar escrevendo** (ou `/continue`) | Mais texto na mesma mensagem, sem um novo swipe. |
 | **Send** (enviar) com a caixa vazia | Uma resposta nova. |
 
@@ -129,11 +135,11 @@ Clique em **Hide from AI** para deixar uma mensagem fora do prompt nos turnos se
 
 Em um chat em grupo de Roleplay, a opção se chama **Escolha de quem ocultar isto** (ou **Mudar de quem isto fica oculto**, quando já está oculta) e abre um seletor de avatares. Escolha o avatar do grupo para ocultar a mensagem de todo mundo, ou escolha um ou mais personagens para ocultá-la só deles. Um marcador de olho riscado na mensagem mostra quem não consegue vê-la. Em um chat com um só personagem, o botão oculta ou mostra a mensagem diretamente.
 
-Se você ocultar uma mensagem de um personagem, ele ainda recebe um sussurro que estiver nela, mas nada do restante. Ocultar de todo mundo também remove os sussurros. Veja [Sussurros e segredos](../roleplay/getting-started.md#whispers-and-secrets).
+Se você ocultar uma mensagem de um personagem e ela contiver um sussurro para ele, ele ainda recebe o sussurro, mas não o restante da mensagem. Ocultar de todo mundo também remove os sussurros. Veja [Sussurros e segredos](../roleplay/commands.md#whispers-and-secrets).
 
 Para ocultar um intervalo de mensagens, use `/hide` e `/unhide`. Veja [Referência de comandos de barra](slash-commands.md). A numeração das mensagens começa em 1, na primeira mensagem.
 
-Quando a opção **Decide who sees new messages** (decidir quem vê as novas mensagens) do Advanced Memory está ativada, as novas mensagens de um chat em grupo em que os personagens respondem um de cada vez ficam ocultas automaticamente dos personagens ausentes. A sua própria escolha sempre prevalece. Veja [Decidir quem vê as novas mensagens](../agents/memory.md#deciding-who-sees-new-messages).
+Quando a opção **Decide who sees new messages** (decidir quem vê as novas mensagens) do Advanced Memory está ativada, as novas mensagens de um chat em grupo em que os personagens respondem um de cada vez ficam ocultas automaticamente dos personagens ausentes. A sua própria escolha sempre prevalece. Veja [Decidir quem vê as novas mensagens](../agents/advanced-memory.md#deciding-who-sees-new-messages).
 
 ## Abra o card de um personagem a partir de uma mensagem
 
@@ -150,4 +156,11 @@ Eles ficam em **Configurações → Conversando → Informações da mensagem**.
 | **Show message numbers** | Desligado | Um número em cada mensagem, os mesmos números que `/goto`, `/hide` e `/unhide` usam. |
 | **Show token usage on messages** | Desligado | Os tokens do prompt e os da resposta, em cada resposta da IA (tokens são pedacinhos de texto que o modelo conta), além dos acertos de cache e do tempo da resposta quando disponíveis. |
 | **Show model name on messages** | Desligado | O modelo que escreveu cada resposta. |
-| **Show "older messages not sent" note** | Ligado | Um aviso abaixo da resposta, por exemplo "1109 older messages not sent", quando as mensagens mais antigas não couberam no prompt. Os avisos sobre uma resposta cortada ou vazia sempre aparecem. |
+| **Show when older messages were left out** | Ligado | Um aviso abaixo da resposta, por exemplo "1109 older messages not sent", quando as mensagens mais antigas não couberam no prompt. Os avisos sobre uma resposta cortada ou vazia sempre aparecem. |
+
+## Guias relacionados
+
+- [Enviar mensagens e streaming](sending-and-streaming.md): enviar, parar e tentar respostas de novo.
+- [Ramificações de chat](branches.md): **Branch from here** e a lista de ramificações.
+- [Geração guiada e Impersonate](guided-and-impersonate.md): regenerações guiadas e orientação salva.
+- [Referência de comandos de barra](slash-commands.md): `/continue`, `/hide`, `/unhide` e `/goto`.

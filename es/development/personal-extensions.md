@@ -2,6 +2,8 @@
 
 Las extensiones personales son código desactivado de forma predeterminada y aprobado por hash, con dos entornos de ejecución aislados. Los borradores de Professor Mari son la única clase de extensión disponible de forma predeterminada. Todas las demás fuentes son extensiones externas y requieren dos controles independientes del operador.
 
+Esta página contiene las invariantes, las rutas y la validación para quienes mantienen el proyecto. El flujo de usuario está en [Extensiones personales](../extending/personal-extensions.md), y la API para autores, el manifiesto y los límites están en [Escribir extensiones personales](../extending/writing-personal-extensions.md).
+
 ## Invariantes de seguridad
 
 Mantén ciertas estas propiedades:
@@ -27,7 +29,7 @@ Los controles se aplican en las rutas y en los servicios de tiempo de ejecución
 
 ## Almacenamiento y política
 
-La tabla de archivos `installed_extensions` guarda metadatos, código ejecutable, `contentHash`, `approvedHash`, la fuente y hasta diez revisiones ejecutables anteriores. Los ajustes privados de la extensión usan claves de `app_settings` con el prefijo `extension-storage:`. La aceptación de la Danger Zone usa `external-extensions-enabled`.
+La tabla de archivos `installed_extensions` guarda metadatos, código ejecutable, `contentHash`, `approvedHash`, la fuente y las revisiones ejecutables anteriores hasta el límite configurado (0–10, 10 de forma predeterminada, `PERSONAL_EXTENSION_MAX_REVISIONS`). Los ajustes privados de la extensión usan claves de `app_settings` con el prefijo `extension-storage:`. La aceptación de la Danger Zone usa `external-extensions-enabled`.
 
 El arranque ejecuta `preparePersonalExtensionTrust`. Una fila heredada sin hash se conserva, pero queda desactivada y sin aprobar. Una fila cuyo hash guardado ya no coincide con sus campos ejecutables también se desactiva y se vuelve a calcular su huella.
 
@@ -39,11 +41,14 @@ La superficie de gestión está bajo `/api/personal-extensions`:
 
 - `GET /policy` devuelve el estado de ambos controles y la disponibilidad del sandbox del servidor.
 - `PATCH /policy/external` cambia la aceptación de la Danger Zone y rechaza `true` a menos que el control de `.env` esté abierto.
+- `GET /revision-history` y `PATCH /revision-history` leen y cambian el límite de revisiones. Al bajarlo se eliminan las revisiones más antiguas, y devuelve `409 confirmation_required` hasta que la solicitud confirme la eliminación.
 - `GET /` lista los borradores de Professor más los borradores externos solo cuando ambos controles están abiertos.
 - `POST /` importa una extensión externa y se rechaza a menos que ambos controles estén abiertos.
 - `PATCH /:id` edita o desactiva un borrador.
 - `POST /:id/approve` aprueba el hash exacto y actual, aplica el control externo y rechaza la aprobación del servidor sin un sandbox de sistema operativo compatible.
 - `POST /:id/rollback` restaura una revisión anterior desactivada.
+- `GET`, `PATCH` y `DELETE /:id/storage` gestionan el almacenamiento privado de la extensión.
+- `POST /:id/context` devuelve los campos de personaje y de persona, limitados por los permisos, del chat activo indicado.
 - `DELETE /:id` elimina la extensión y los ajustes privados.
 
 Los metadatos aprobados del entorno de ejecución del navegador se leen desde `GET /runtime/client`. El código aislado lo sirve `GET /:id/sandbox.html?hash=...`. El código y el CSS de página completa los sirven `GET /:id/page-runtime.js?hash=...` y `GET /:id/page-style.css?hash=...`. Todas estas rutas exigen que el hash exacto siga activado, aprobado y permitido por la política; las rutas de página requieren además una fuente externa y `full_page_access`.
@@ -82,7 +87,7 @@ El cliente deriva la instantánea de `useChatStore` y la envía cuando cambia el
 
 `characterId` es una comodidad para los chats de un solo personaje y sigue siendo `null` en los chats grupales; `characterIds` contiene a todos los participantes activos. `personaId` solo está disponible con `read_active_persona`. Sin chat activo, `chatId`, `characterId`, `personaId` y `persona` son `null`, mientras que `characterIds` y `characters` están vacíos. Las extensiones pueden usar los identificadores de forma segura como claves en su propio almacenamiento privado.
 
-`read_active_characters` permite que `characters` contenga solo los campos `id`, `name`, `description`, `personality`, `scenario`, `firstMessage`, `exampleDialogue`, `creator`, `characterVersion`, `tags`, `backstory`, `appearance`, `aboutMe` y `conversationDisplayName` de las tarjetas activas. `read_active_persona` permite que `persona` contenga solo `id`, `name`, `description`, `personality`, `scenario`, `backstory`, `appearance`, `tags`, `aboutMe` y `conversationDisplayName`. El servidor deriva ambos conjuntos del chat activo, aplica límites por campo y límites agregados, y nunca acepta un ID de registro enviado por el cliente como prueba de alcance.
+`read_active_characters` y `read_active_persona` añaden los campos permitidos que figuran en la sección [Usar el contexto del chat activo](../extending/writing-personal-extensions.md#use-active-chat-context) de la guía para autores; mantén sincronizadas esa lista y la lista de permitidos de `personal-extension-context.ts`. El servidor deriva ambos conjuntos del chat activo, aplica límites por campo y límites agregados, y nunca acepta un ID de registro enviado por el cliente como prueba de alcance.
 
 Las capacidades se declaran en la carga de la extensión, se guardan con cada revisión, se muestran en Settings (Configuración) y en el cuadro de diálogo de aprobación, y se incluyen en el hash ejecutable. El host envía primero la instantánea con solo IDs y luego la enriquece a través del intermediario aprobado y específico de esa extensión. El Worker descarta de forma independiente los registros no declarados, rechaza los registros de personaje cuyos IDs no estén en `characterIds`, vuelve a acotar la carga y congela el resultado.
 
@@ -95,16 +100,7 @@ Las capacidades se declaran en la carga de la extensión, se guardan con cada re
 - `panel`: una entrada que abre el panel lateral de confianza Extensions de Marinara.
 - `command`: una entrada del Command Center que activa un `button`, `menu-item` o `panel` existente de la misma revisión de la extensión.
 
-Los comandos contienen `targetContributionId` y no tienen callback `onActivate` ni `onEvent`. El host resuelve el destino por ID de extensión, hash de contenido e ID de contribución. Un destino que falta o un destino de otra revisión falla de forma cerrada. Por ejemplo:
-
-```js
-marinara.ui.registerContribution({
-  id: "open-weather",
-  kind: "command",
-  label: "Open weather controls",
-  targetContributionId: "weather-panel",
-});
-```
+Los comandos contienen `targetContributionId` y no tienen callback `onActivate` ni `onEvent`. El host resuelve el destino por ID de extensión, hash de contenido e ID de contribución. Un destino que falta o un destino de otra revisión falla de forma cerrada. Los ejemplos para autores están en [Escribir extensiones personales](../extending/writing-personal-extensions.md#add-a-marinara-rendered-panel).
 
 Los botones de panel lateral admiten `position: "header"`, `"before-content"` o `"after-content"`. Los de la barra superior omiten `position`. Los iconos son nombres kebab-case con límites del catálogo de iconos Lucide de Marinara; los nombres no admitidos usan el icono de rompecabezas.
 

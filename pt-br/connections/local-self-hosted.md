@@ -24,6 +24,8 @@ Se não funcionou:
 
 Para um servidor de fala que você roda, como Kokoro ou AllTalk, veja [Seu próprio servidor de fala](../media/tts-setup.md#your-own-speech-server).
 
+<a id="use-whatever-model-the-server-has-loaded"></a>
+
 ## Usar o modelo que estiver carregado no servidor
 
 Um servidor local ou auto-hospedado pode responder com o modelo que está carregado nele, então a conexão dele pode ter um modelo **Padrão**. Na tabela Conexões, ele mostra "O modelo que estiver carregado no servidor" e não tem estrela.
@@ -34,7 +36,9 @@ Um servidor local ou auto-hospedado pode responder com o modelo que está carreg
 - Use **Padrão** como qualquer outro modelo: torne-o **Principal** na caixa **Modelo principal**, ou escolha-o em **Modelo deste chat**.
 - Clique em **Padrão** para definir configurações próprias para ele, como os parâmetros e o preset de prompt, do mesmo modo que faria com um modelo com nome.
 
-**Padrão** aparece para um servidor no seu computador ou na sua rede e para o Grok CLI, que tem um padrão próprio (veja [CLIs de assinatura](subscription-clis.md)). Um serviço de API hospedado precisa de um nome de modelo.
+**Padrão** está disponível para um servidor no seu computador ou na sua rede e para o Grok CLI, que tem um padrão próprio (veja [CLIs de assinatura](subscription-clis.md)). Um serviço de API hospedado precisa de um nome de modelo.
+
+<a id="addresses-of-common-local-servers"></a>
 
 ## Endereços dos servidores locais mais comuns
 
@@ -93,15 +97,17 @@ No Android, essa configuração já vem ativada quando você não a define.
 
 O mesmo modelo pode responder às perguntas de decisão, como as verificações de ativação de agentes, sem carregar uma segunda cópia. Abra **Biblioteca → Conexões**, clique em **Nova conexão**, abra a aba **Decisão**, escolha **Servidor de decisão próprio** e digite o mesmo endereço. (No layout clássico, **⋯** no modelo tem um atalho **Usar este modelo para decisões** que preenche esse campo por você.) Veja [Modelos de decisão](decision-models.md#on-a-server-you-already-run).
 
+<a id="requests-go-in-task-order"></a>
+
 ## As requisições seguem a ordem das tarefas
 
 Uma conexão compatível com OpenAI com um servidor no seu próprio computador ou na sua rede doméstica recebe duas requisições por vez do Marinara, na ordem das tarefas: primeiro os agentes que rodam antes da resposta, depois a resposta, depois os agentes que rodam junto com ela ou depois dela e, por fim, todo o resto. Uma das duas vagas fica reservada para a resposta, para que um tracker ou um auxiliar de memória nunca faça a resposta esperar atrás dele.
 
-Se o seu servidor executa um número diferente de requisições ao mesmo tempo (por exemplo, `OLLAMA_NUM_PARALLEL` no Ollama ou a configuração de paralelismo no LM Studio ou no KoboldCpp), clique em **Chave, endereço, saldo** no card da conexão para abrir **Editar conexão**, abra **Mais opções** e defina **Requisições paralelas** com o mesmo número (o campo mostra 2 quando está vazio). Com duas ou mais, os trackers e as tarefas em segundo plano deixam uma vaga livre para a resposta. Com 1, tudo acontece estritamente uma requisição por vez, então uma resposta pode esperar até que um tracker em execução termine.
+Se o seu servidor executa um número diferente de requisições ao mesmo tempo (por exemplo, `OLLAMA_NUM_PARALLEL` no Ollama ou a configuração de paralelismo no LM Studio ou no KoboldCpp), clique em **Chave, endereço, saldo** no card da conexão para abrir **Editar conexão**, abra **Mais opções** e defina **Requisições paralelas** com o mesmo número (o campo mostra 2 quando está vazio). Com duas ou mais, os trackers e as tarefas em segundo plano deixam uma vaga livre para a resposta. Com 1, Marinara envia uma requisição por vez, então uma resposta pode esperar até que um tracker em execução termine.
 
 ## O botão Treat as local/custom endpoint
 
-Em **Edit model**, um botão liga/desliga chamado **Treat as local/custom endpoint** (tratar como endpoint local ou personalizado) fica em **Local / custom endpoint**. Ele vem desativado por padrão. Ele só aparece em modelos antigos que não estão ligados a uma conexão. Os modelos que você adiciona agora nunca o mostram.
+Em **Edit model**, um botão liga/desliga chamado **Treat as local/custom endpoint** (tratar como endpoint local ou personalizado) fica em **Local / custom endpoint**. Vem desativado por padrão. A chave só aparece para modelos antigos que não estão vinculados a uma conexão. Os modelos que você adiciona agora nunca o mostram.
 
 Ative para um proxy ou um servidor auto-hospedado que não é um serviço conhecido. Ele faz Marinara sempre tentar as chamadas de ferramenta e permite que a Professor Mari use um método de ferramenta reserva (um protocolo de ferramentas em JSON) em vez de depender só das chamadas de ferramenta nativas. Ative se a Professor Mari parar depois de usar uma ferramenta, ou se o seu servidor diz ser compatível com a OpenAI mas não lida bem com chamadas de ferramenta. Se o seu modelo funciona sem ele, deixe desativado.
 
@@ -110,6 +116,8 @@ Ative para um proxy ou um servidor auto-hospedado que não é um serviço conhec
 ### Apenas chat completion
 
 Marinara envia todas as requisições ao endpoint de chat completions do servidor (`/v1/chat/completions`) como uma lista de mensagens. Ele não tem um modo de text completion nem templates de instrução próprios: o servidor transforma as mensagens no formato de prompt do modelo com o template de chat dele. Se as respostas saírem no formato errado, corrija o template no servidor, por exemplo com `--jinja` ou `--chat-template <name>` do llama.cpp, ou com a configuração de template de chat do LM Studio, KoboldCpp ou TabbyAPI.
+
+<a id="which-samplers-reach-which-server"></a>
 
 ### Quais samplers chegam a cada servidor
 
@@ -170,9 +178,13 @@ Quando o servidor não informa nada, o modelo recebe um valor presumido de 32K (
 
 A Professor Mari envia cerca de 15.000 tokens (as instruções e ferramentas dela) antes da sua pergunta, então ela precisa de um modelo com pelo menos 16K de contexto, e 32K deixa espaço para as respostas dela.
 
+<a id="thinking-models"></a>
+
 ### Modelos com raciocínio
 
 Marinara esconde o raciocínio do modelo em **Ver o raciocínio do modelo** quando ele vem como `reasoning_content`, dentro de tags `<think>`, `<thinking>` ou `<thought>`, ou nos marcadores de canal do Gemma. Adicione outros envelopamentos em **Tags de raciocínio**, em **Parâmetros avançados**. **Esforço de raciocínio: Desativado** envia `reasoning_effort: "none"` e `chat_template_kwargs: {"enable_thinking": false}`, o que desativa o raciocínio no Qwen 3 e em templates de chat semelhantes. Os outros níveis não são enviados a um modelo no seu próprio servidor, exceto em algumas famílias que aceitam um nível onde quer que rodem (como Kimi K3 e GPT-5 e posteriores da OpenAI), então **Parâmetros avançados** mostra Esforço de raciocínio como não enviado.
+
+<a id="marinara-in-docker"></a>
 
 ### Marinara no Docker
 

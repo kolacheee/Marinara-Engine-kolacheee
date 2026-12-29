@@ -2,9 +2,25 @@
 
 Game Mode transforme Marinara Engine en jeu de rôle solo, mené par un Game Master piloté par l'IA. Ce guide t'aide à lancer une partie, à jouer le premier tour et à trouver les contrôles.
 
-Game Mode est l'un des trois modes de chat (Conversation, Roleplay et Game Mode). Le Game Master (GM), ou maître du jeu, est l'IA qui narre le monde, joue tous les personnages que tu croises et décide de la suite, comme le Dungeon Master d'un jeu de rôle sur table. Marinara suit la carte, ton équipe, les personnages non-joueurs (PNJ), les objets, les quêtes, l'heure dans le monde et la météo. Tu peux découper une longue partie en plusieurs **sessions**, comme les soirées de jeu d'une même campagne.
+Game Mode est l'un des trois modes de chat (Conversation, Roleplay et Game Mode). Le Game Master (GM), ou maître du jeu, est l'IA qui narre le monde, joue tous les personnages que tu croises et décide de la suite, comme le Dungeon Master d'un jeu de rôle sur table. Marinara suit la carte, ton équipe, les personnages non-joueurs (PNJ), les objets, les quêtes, l'heure dans le monde et la météo. Tu peux découper une longue partie en plusieurs **Sessions**, comme les soirées de jeu d'une même campagne.
 
 Rien ne t'oblige à utiliser toutes les mécaniques. Tu peux laisser de côté le combat et les dés, et jouer pour l'histoire.
+
+## Où trouver chaque sujet
+
+- [Game Mode : le combat](combat.md) : les rencontres, le menu d'action, le calcul des dégâts et les quick-time events.
+- [Game Mode : classes MRPG](mrpg-classes.md) : le choix des classes, les caractéristiques, les niveaux et les promotions, la fiche de classe, les parties partagées et le passage d'une partie Legacy à MRPG.
+- [Game Mode : réglages de l'histoire](story-settings.md) : classification du contenu, style de l'histoire, violence et limites de contenu.
+- [Game Mode : l'équipe et les PNJ](party-and-npcs.md) : Character Profiles, les feuilles de personnage et l'Adventure Journal.
+- [Game Mode : sessions et sauvegardes](sessions-and-saves.md) : la fin et le début des sessions, l'historique et les points de contrôle.
+- [Game Mode : carte, heure et météo](map-time-weather.md) : les vues de la carte, l'horloge, la météo et le moral.
+- [Game Mode : jets de dés et jets de compétence](dice-and-skill-checks.md) : le menu des dés et les règles des jets de compétence.
+- [Jouer avec un ensemble de règles](rulesets.md) : obtenir, choisir et créer un ensemble de règles, ses tests et sa fiche.
+- [Game Mode : combats avec un ensemble de règles](fighting-on-a-ruleset.md) : batailles résolues selon les règles de l'ensemble choisi.
+- [Game Mode : les widgets HUD](hud-widgets.md) : les widgets d'état affichés à l'écran.
+- [Ressources de jeu](game-assets.md) : la bibliothèque de musiques, de sons, de sprites et d'arrière-plans.
+- [Guide de l'agent Storyboard](storyboard.md) : les storyboards pour Game Mode et Roleplay.
+- [Mode Roleplay : premiers pas](../roleplay/getting-started.md) : les Author's Notes (notes de l'auteur) fonctionnent ici de la même façon.
 
 ## Avant de commencer
 
@@ -18,7 +34,7 @@ Tout le reste est optionnel et désactivé par défaut. Tu peux l'ajouter plus t
 - **La vidéo.** Une connexion de génération de vidéos n'est nécessaire que pour les vidéos de scène ou les storyboards animés.
 - **La musique.** L'agent **Music DJ** joue de la musique depuis Spotify ou un dossier de musique local.
 
-## Lancer une partie
+## Démarrer une partie
 
 1. Clique sur **Game** dans l'écran d'accueil. Ou ouvre tes chats (**Bibliothèque** en haut à droite, puis **Chats** en haut de la barre latérale), choisis l'onglet **Game** et clique sur **Nouveau**. La page **Nouvelle partie** s'ouvre dans son propre onglet. Voir [Gérer la liste des chats](../chats/managing-chats.md).
 2. Sous **Qui joue**, choisis les **Membres de l'équipe**, vérifie **Ton persona** (le dernier persona utilisé est sélectionné au départ, comme dans un nouveau chat Conversation ou Roleplay) et saisis **Tes objectifs**.
@@ -43,7 +59,7 @@ La page commence par une courte section, **Qui joue**. Tout le reste est replié
 | --- | --- |
 | **Qui joue** | Les **Membres de l'équipe**, **Ton persona** (le personnage que tu incarnes), **Tes objectifs** pour l'aventure et le **Modèle** qui fait tourner le Game Master. L'arbre MRPG de départ de chaque membre vient de la section **Game Mode** de sa fiche (voir [Choisir les arbres d'un personnage](mrpg-classes.md#choose-a-characters-trees)). |
 | **Plus d'options : Jeu** | Une **Connexion des effets de scène** facultative, les **Paramètres personnalisés** et le **Game Mode** (**Roman visuel** uniquement pour l'instant, affiché comme un simple texte plutôt qu'un choix). **Expériences** permet de jouer avec une expérience téléchargée. |
-| **Plus d'options : Monde** | **Genre**, **Cadre**, **Ton**, **Difficulté**, **Combat** (**Turn-Based** ou **Tactique**), les options des boss et des compagnons, **Classification du contenu**, **Style de l'histoire**, **Violence**, **Limites de contenu** et **Langue**. Chaque nouvelle partie utilise les classes **MRPG** (Marinara RPG) (voir [Classes MRPG](mrpg-classes.md)). Quand un ensemble de règles est installé, un choix **Règles** apparaît (voir [Choisir les règles](#choose-rules)). |
+| **Plus d'options : Monde** | **Genre**, **Cadre**, **Ton**, **Difficulté**, **Combat** (**Turn-Based**, **Tactique** ou **Raconté**, voir [Combat](combat.md)), les options de boss et de compagnons, **Classification du contenu**, **Style de l'histoire**, **Violence**, **Limites de contenu** et **Langue**. Chaque nouvelle partie utilise les classes **MRPG** (Marinara RPG) (voir [Classes MRPG](mrpg-classes.md)). Quand un ensemble de règles est installé, un choix **Règles** apparaît (voir [Choisir les règles](#choose-rules)). |
 | **Plus d'options : GM** | **GM** (**GM autonome** ou une fiche de personnage), **Message d'introduction du GM** (voir [Le message d'introduction du GM](#the-gm-intro-message)) et **Préférences** facultatives. |
 | **Plus d'options : le reste** | Les **Lorebooks** qui font foi pour le GM (un lorebook est un recueil de faits sur ton univers, voir [Lorebooks](../lorebooks/overview.md)). **Fonctionnalités** : **Événements de réflexes**, **Activer les agents** avec un encart pour chaque agent téléchargé (**Illustrator**, **Music DJ**, **Lorebook Keeper**), **Audio du jeu**, **Widgets HUD personnalisés**, **Commencer en sourdine** et **Ajuster les Game Assets pour ce jeu**. **Instructions du GM** : **Présentation de Game** et **Prompt du GM**. |
 
@@ -71,9 +87,9 @@ Avec l'agent **Hierarchical Maps** téléchargé (désormais appelé World Maps,
 | Genre | Fantasy | Choix multiple, avec tes propres entrées. |
 | Tone | Heroic | Choix multiple. |
 | Difficulty | Normal | **Casual**, **Normal**, **Hard** ou **Brutal**. Plus le niveau est élevé, plus les combats sont difficiles : des ennemis plus nombreux et plus puissants dans une partie MRPG (voir [Batailles dans une partie MRPG](combat.md#battles-in-an-mrpg-game)), et des ennemis qui frappent plus fort dans une partie Legacy (voir [L'ajustement selon la difficulté](combat.md#difficulty-scaling)). |
-| Classification du contenu (contenu sexuel uniquement) | SFW | **SFW** ou **NSFW**. Cela détermine uniquement le contenu sexuel. NSFW autorise les scènes explicites, il ne les impose pas. |
-| Style de l'histoire | Standard | **Doux** propose un GM moins stressant. Voir [Style de l'histoire, violence et limites de contenu](#story-style-violence-and-content-boundaries). |
-| Violence | Grave (SFW) ou Explicite (NSFW) | **Légère**, **Grave** ou **Explicite**. Réglée indépendamment de la classification du contenu. |
+| Classification du contenu (contenu sexuel uniquement) | SFW | **SFW** ou **NSFW**. Concerne uniquement le contenu sexuel. NSFW autorise le contenu sexuel, sans l'imposer. |
+| Story style (style de l'histoire) | Standard | **Gentle** : un GM plus doux et moins stressant. Voir [Game Mode : réglages de l'histoire](story-settings.md). |
+| Violence | Grave (SFW) ou Explicite (NSFW) | **Légère**, **Grave** ou **Explicite**. Réglage distinct de la classification du contenu. |
 | Limites de contenu | Aucune | Les sujets que le GM exclut de l'histoire. |
 | Language | English | Tout le texte en jeu est écrit dans cette langue. |
 | GM | Standalone GM | **Character GM** prend une de tes fiches de personnage comme GM. |
@@ -86,46 +102,21 @@ Avec l'agent **Hierarchical Maps** téléchargé (désormais appelé World Maps,
 | Start Muted | Off | Démarre la partie avec tout le son coupé. |
 | Présentation de Game | Standard | Voir plus bas. |
 
+<a id="the-gentle-story-style"></a><a id="change-them-during-a-game"></a>
+<a id="content-boundaries"></a>
+<a id="edit-the-rating-guidelines"></a>
+
 ### Style de l'histoire, violence et limites de contenu
 
-La section **Monde** propose quatre réglages qui décident de ce que l'histoire peut contenir et de son intensité. Ils sont regroupés sous **Classification du contenu**. Tu peux tous les modifier après le début de la partie, sauf la classification du contenu. Voir [Les modifier en cours de partie](#change-them-during-a-game).
+L'étape **Monde** propose quatre réglages qui déterminent ce que l'histoire peut contenir et à quel point elle peut être éprouvante : **Classification du contenu (contenu sexuel)**, **Style de l'histoire** (**Standard** ou **Doux**, moins stressant), **Violence** et **Limites de contenu** (les sujets que le GM exclut de l'histoire). Tu peux tous les modifier sauf la classification du contenu après le début de la partie, dans **Réglages du chat → Preset de prompt**. Voir [Game Mode : réglages de l'histoire](story-settings.md), notamment [Limites de contenu](story-settings.md#content-boundaries) et [Modifier les directives de classification](story-settings.md#edit-the-rating-guidelines).
 
-| Réglage | Ce qu'il détermine |
-| --- | --- |
-| **Classification du contenu** | **SFW** : une histoire pour tous les publics. La romance et l'affection se limitent à se tenir la main, aux câlins et aux baisers, et les scènes de sexe sont éludées. **NSFW** : les scènes de sexe peuvent être décrites explicitement. Cela ne détermine rien d'autre. |
-| **Style de l'histoire** | **Standard** : les erreurs et la malchance ont de vraies conséquences. **Doux** : de vrais défis, mais les revers ne dégénèrent pas en punition ou en traumatisme. |
-| **Violence** | **Légère**, **Grave** ou **Explicite** : la façon dont la violence est montrée. Elle commence à **Grave** pour SFW et **Explicite** pour NSFW, ce que chaque classification a toujours signifié. |
-| **Limites de contenu** | Les sujets que tu ne veux jamais dans l'histoire, un par ligne, comme `harm to animals`. |
-
-#### Le style d'histoire Doux
-
-Choisis **Doux** si tu veux profiter de l'histoire et de ses personnages sans que le GM punisse chaque faux pas. Avec **Doux** :
-
-- Les revers coûtent du temps, de la face, des ressources ou un détour. Le GM n'y répond pas par une blessure, une humiliation, la perte d'un être cher ou un traumatisme vers lequel tu n'as pas orienté l'histoire.
-- Le GM ne demande un test de compétence que si la compétence ou le choix de ton personnage compte. Il ne lance jamais de dés contre ce que ton personnage ne contrôle pas, comme un handicap, un trouble, son corps ou ses origines. Voir [Tests de compétence dans une partie Doux](dice-and-skill-checks.md#skill-checks-in-a-gentle-game).
-- Le monde est conçu avec chaleur : les arcs naissent autant des espoirs et des relations que des blessures, et les rebondissements te surprennent au lieu de te trahir.
-
-**Doux** remplace seulement les instructions intégrées du GM. Si tu as écrit ton propre **Prompt du GM**, le GM garde ton texte. Le combat, les dégâts et le réglage de difficulté fonctionnent de la même façon dans les deux styles.
-
-#### Limites de contenu
-
-Écris un sujet par ligne, jusqu'à 40 sujets et 2 000 caractères au total. Tout ce qui dépasse l'une ou l'autre limite est ignoré. Le GM traite chaque sujet comme une limite absolue, au-dessus de la classification, du ton, de la personnalité des personnages et de l'intrigue. Il ne les évoque pas, ne les utilise pas comme menace, rebondissement ou passé, et n'y fait pas allusion. Si tu en évoques un toi-même, le GM reste bref et passe à autre chose. Les limites fonctionnent dans les deux styles d'histoire et les deux classifications, et tes propres consignes de classification ne peuvent pas les supprimer.
-
-> **Note :** L'histoire est écrite par un modèle d'IA : Marinara ne peut donc pas garantir qu'un sujet indiqué n'apparaîtra jamais. Si l'un d'eux se glisse dans la réponse, génère un swipe ou modifie-la.
-
-#### Modifier les consignes de classification
-
-Sous les boutons de classification, déplie **Modifier les consignes de classification** pour voir le texte que reçoit le GM pour la classification, la violence et le style d'histoire choisis. Modifie-le pour définir tes propres règles de contenu pour cette partie, ou clique sur **Rétablir les valeurs par défaut** pour revenir au texte intégré. Tant que tu le laisses inchangé, il suit la classification, la violence et le style que tu choisis.
-
-#### Les modifier en cours de partie
-
-Ouvre **Réglages du chat → Preset de prompt**. Pour une partie, cette section contient aussi **Style de l'histoire**, **Violence**, **Limites de contenu** et **Consignes de classification**. Les changements s'appliquent dès le prochain tour. La classification du contenu elle-même est fixée à la création de la partie.
-
-Un preset de prompt peut aussi contenir un style d'histoire, un niveau de violence et des limites, pour les réutiliser dans chaque partie. Voir [Réglages de l'histoire du jeu](../prompts/presets.md#game-story-settings).
+<a id="choose-rules"></a>
 
 ### Choisir les règles
 
 **Rules** n'apparaît que pour une nouvelle partie, et seulement si au moins un ensemble de règles est installé. **Marinara's own rules** (règles propres à Marinara) est le choix par défaut : les tests intégrés au d20 et la fiche à six attributs. Un ensemble de règles comme **5e (SRD 5.1)** les remplace par les tests et la fiche de personnage propres à un système de jeu de rôle sur table, et peut aussi résoudre les combats selon ses propres règles. La page de configuration montre ce que couvre chaque ensemble de règles. Le choix est fixé une fois la partie créée. Voir [Jouer avec un ensemble de règles](rulesets.md).
+
+<a id="the-gm-intro-message"></a>
 
 ### Le message d'introduction du GM
 
@@ -135,7 +126,7 @@ Un preset de prompt peut aussi contenir un style d'histoire, un niveau de violen
 - **Defined** (défini) : saisis le premier message exactement tel qu'il doit se lire. La partie s'ouvre avec ce texte, et le régénérer donne le même texte.
 - **Guided** (guidé) : décris comment l'ouverture doit se passer, par exemple où elle commence et qui est là. Le GM écrit l'ouverture à partir de là.
 
-Le texte peut compter jusqu'à 8 000 caractères. Il ne peut pas contenir de doubles accolades, et le texte **Guided** ne peut pas non plus contenir de crochets. Le champ t'indique quand le texte ne peut pas être utilisé. L'histoire d'un monde peut définir sa propre introduction. Le champ l'affiche alors comme verrouillée, et tu ne peux pas la changer.
+Le texte peut compter jusqu'à 8 000 caractères. Il ne peut pas contenir de doubles accolades, et le texte **Guided** ne peut pas non plus contenir de crochets. Le champ t'indique quand le texte ne peut pas être utilisé. Certaines parties ont une introduction définie par leur créateur. Le champ l'affiche alors comme verrouillée, et tu ne peux pas la changer.
 
 ### Storyboard Optimized
 
@@ -151,13 +142,28 @@ Tape ce que ton personnage fait ou dit, puis envoie-le. Le GM répond, met à jo
 
 Le bouton en forme de bulle, à côté du bouton de pièces jointes (infobulle **Choose who to address**, choisir à qui s'adresser), définit qui reçoit ton message :
 
-| Mode | Ce qu'il fait |
+| Mode | Effet |
 | --- | --- |
 | Par défaut | Ton message part dans la scène, comme une action ou une réplique. Le GM et ton équipe répondent dans l'histoire. |
 | **Talk to Party** (parler à l'équipe) | Ajoute un marqueur `[To the party]` et s'adresse à tes compagnons. N'apparaît que si ton équipe n'est pas vide. |
 | **Talk to GM** (parler au GM) | Ajoute un marqueur `[To the GM]` et interroge le GM hors personnage, par exemple "Est-ce que mon personnage connaît le temple ?". |
 
 Le mode actif affiche **On** dans le menu. Clique de nouveau sur la même entrée pour le désactiver.
+
+<a id="interrupt-the-gm"></a>
+
+### Interrompre le GM
+
+Pendant que le GM écrit, tu peux intervenir avec le bouton **Interrompre**. Rien de ce que tu saisis n'est envoyé avant que tu l'envoies.
+
+1. Clique sur **Interrupt**. Une fenêtre intitulée **Attempt to Interrupt?** s'ouvre.
+2. Choisis une option :
+   - **No** (non) annule et laisse le GM continuer à écrire.
+   - **Forcer l'interruption** arrête immédiatement la narration. Le GM n'est pas informé de ton interruption. Ta zone de saisie prend un contour vert.
+   - **Yes** (oui) tente une interruption dans l'histoire, à laquelle le GM peut résister. Ton champ de saisie devient rouge et l'application suggère "using dice recommended" pendant que le bouton de dés clignote. Lancer les dés peut aider.
+3. Écris ton message et envoie-le.
+
+Pour changer d'avis, appuie sur **Reprendre**. Cela abandonne l'interruption en attente et la narration continue.
 
 ## Les outils sous la narration
 
@@ -166,6 +172,8 @@ Sous la boîte de narration se trouvent **Journaux** (tout ce que le GM a racont
 Sur téléphone, ou sur une tablette tenue à la verticale, ils sont regroupés dans un bouton **Actions**. Il ouvre un panneau depuis le bas de l'écran qui liste **Journaux**, **Inventaire**, **Combat**, **Carte**, **Équipe**, **Journal**, **Lancer les dés** et **Replier la narration**, chacun avec une ligne d'explication. **Carte**, **Équipe** et **Journal** ouvrent le panneau de jeu sur l'onglet correspondant, et **Lancer les dés** ouvre le même sélecteur de dés que le bouton de dés de la zone de message (il est disponible quand c'est à toi d'écrire). Sur une note ou un livre que le GM te montre, **Inventaire** et **Combat** ne sont pas proposés. Touche l'extérieur du panneau, touche **Fermer** ou fais le geste de retour pour le fermer.
 
 Les boutons qui corrigent une ligne (**Modifier**, **Copier**, **Traduire** et **Créer une branche avant cette décision**) se trouvent dans le coin de la boîte de narration sur ordinateur. Sur téléphone, appuie plutôt longuement sur la boîte de narration : un panneau s'ouvre avec **Modifier**, **Copier**, **Branche** et **Traduire**, comme quand tu appuies longuement sur un message de chat.
+
+<a id="the-games-controls"></a>
 
 ## Les contrôles du jeu
 
@@ -195,11 +203,13 @@ Sur ordinateur, les contrôles s'ouvrent avec les boutons près du coin supérie
 | **Game Assets** (ressources de jeu, icône de dossier) | Les médias de scène et l'Asset Browser. Voir [Ressources de jeu](game-assets.md). |
 | **Connected chat** (chat connecté) | Affiché quand la partie est liée à un chat Conversation. Voir [Chats connectés](../chats/connected-chats.md#switching-between-connected-chats). |
 
-Choisis un outil pour l'ouvrir dans une fenêtre déplaçable sur ordinateur, ou dans un panneau sur toute la largeur sur téléphone. Sur ordinateur, fais glisser le bouton d'un outil pour le déplacer. Sur téléphone, déplace le menu à trois points, ou déverrouille-le pour réordonner les outils qu'il contient. Voir [Fenêtres de contrôles et leurs boutons](../chats/chat-settings.md#control-windows-and-their-buttons).
+Choisis un outil pour l'ouvrir dans une fenêtre déplaçable sur ordinateur, ou dans un panneau sur toute la largeur sur téléphone. Sur ordinateur, fais glisser le bouton d'un outil pour le déplacer. Sur téléphone, déplace le menu à trois points, ou déverrouille-le pour réordonner les outils qu'il contient. Voir [Fenêtres de contrôles et leurs boutons](../chats/windows-and-layouts.md#control-windows-and-their-buttons).
 
 Tu peux aussi garder un contrôle dans **Réglages du chat**. Ouvre la fenêtre du contrôle et choisis **Remettre dans les réglages du chat** (remettre dans Réglages du chat). Il y apparaît alors comme une section repliable, et son bouton de détachement en refait une fenêtre. Chaque partie enregistre ton choix. **Réinitialiser la vue** rétablit la disposition de départ.
 
 **Character Profiles** (profils des personnages) reste en dehors de Chat tools, sur ordinateur comme sur téléphone. Fais glisser son bouton en forme de portrait où tu veux, puis ouvre-le pour choisir un membre de l'équipe et consulter ou modifier sa feuille de personnage. Sur téléphone, **Map** (carte) a aussi son propre bouton déplaçable. Les deux suivent le style de widget de ton chat, enregistrent leur position pour cette partie et peuvent être verrouillés depuis leur fenêtre ouverte.
+
+<a id="choosing-a-model"></a>
 
 ## Choisir un modèle
 
@@ -219,6 +229,8 @@ Game Mode fait trois types de requêtes à l'IA :
 1. **La génération du monde.** Une seule fois, quand tu cliques sur **Démarrer**. Une grosse requête qui renvoie la présentation du monde, la carte de départ, les PNJ, les feuilles de l'équipe et les widgets.
 2. **Les tours de jeu.** Chaque message construit un nouveau prompt avec l'état courant. Le GM narre et met à jour le monde. C'est le moteur, et non le modèle, qui fait les calculs des rounds de combat : les résultats restent justes.
 3. **Les résumés de session.** Quand tu termines une session, le GM écrit un récapitulatif et des notes de continuité. Quand tu démarres la suivante, il écrit un court message de transition. Les sessions plus anciennes sont compressées en résumés, pour que les longues campagnes tiennent dans le modèle.
+
+<a id="optional-tool-planning-and-lore-searches"></a>
 
 ## Planification facultative des outils et recherches dans le lore
 
@@ -243,6 +255,8 @@ Les agents sont des aides IA facultatives qui tournent aux côtés du GM. Ils fo
 
 ## Dépannage
 
+<a id="world-generation-fails-with-a-json-or-422-error"></a>
+
 ### La génération du monde échoue avec une erreur JSON ou 422
 
 Le modèle n'a probablement pas réussi à produire l'intégralité du JSON. Essaie ceci, dans l'ordre.
@@ -255,25 +269,14 @@ Si un appel a presque abouti, Marinara propose une fenêtre **Réparer le JSON**
 
 ### Le GM narre gaiement alors que tu as choisi un ton sombre
 
-Vérifie que le **Style de l'histoire** de la partie est **Standard** : **Doux** garde volontairement des revers légers (voir [Le style d'histoire Doux](#the-gentle-story-style)). Certains modèles restent enjoués. Ajoute une consigne claire dans le champ **Préférences** de la configuration, par exemple "garde une narration sombre, n'adoucis pas les échecs". Ou passe à un modèle dont la voix par défaut colle au ton.
+Vérifie que le **Style de l'histoire** de la partie est **Standard** : **Gentle** atténue volontairement les revers (voir [Le style d'histoire Gentle](story-settings.md#the-gentle-story-style)). Certains modèles restent enjoués. Ajoute une consigne claire dans le champ **Préférences** de la configuration, par exemple "garde une narration sombre, n'adoucis pas les échecs". Ou passe à un modèle dont la voix par défaut colle au ton.
+
+<a id="the-model-declines-a-turn"></a>
 
 ### Le modèle refuse un tour
 
-Une notification indique **Le modèle a refusé cette demande** quand le modèle refuse d'écrire le tour. Certains modèles refusent à cause de certaines formulations dans les consignes de classification d'une partie, un preset ou une fiche de personnage. Essaie dans cet ordre :
+Une notification affiche **The model declined this request** lorsque le modèle a refusé d'écrire le tour. Certains modèles refusent à cause de formulations dans les règles de classification d'une partie, un preset ou une fiche de personnage. Essaie ceci dans l'ordre :
 
 1. Relance le tour. Certains refus sont ponctuels.
 2. Si tu as modifié les consignes de classification, ouvre **Réglages du chat → Preset de prompt** et rétablis le texte intégré de **Consignes de classification**.
 3. Essaie un autre modèle pour cette partie.
-
-## Où trouver chaque sujet
-
-- [Game Mode : le combat](combat.md) : les rencontres, le menu d'action, le calcul des dégâts et les quick-time events.
-- [Game Mode : classes MRPG](mrpg-classes.md) : le choix des classes, les caractéristiques, les niveaux et les promotions, la fiche de classe, les parties partagées et le passage d'une partie Legacy à MRPG.
-- [Game Mode : l'équipe et les PNJ](party-and-npcs.md) : Character Profiles, les feuilles de personnage et l'Adventure Journal.
-- [Game Mode : sessions et sauvegardes](sessions-and-saves.md) : la fin et le début des sessions, l'historique et les points de contrôle.
-- [Game Mode : carte, heure et météo](map-time-weather.md) : les vues de la carte, l'horloge, la météo et le moral.
-- [Game Mode : jets de dés et jets de compétence](dice-and-skill-checks.md) : le menu des dés et les règles des jets de compétence.
-- [Game Mode : les widgets HUD](hud-widgets.md) : les widgets d'état affichés à l'écran.
-- [Ressources de jeu](game-assets.md) : la bibliothèque de musiques, de sons, de sprites et d'arrière-plans.
-- [Guide de l'agent Storyboard](storyboard.md) : les storyboards pour Game Mode et Roleplay.
-- [Mode Roleplay : premiers pas](../roleplay/getting-started.md) : les Author's Notes (notes de l'auteur) fonctionnent ici de la même façon.

@@ -20,7 +20,7 @@ Pour revenir à un moment antérieur, voir [Comment ta partie s'enregistre](#how
 
 L'onglet **Sessions** du volet de jeu te permet de terminer des sessions, d'en démarrer de nouvelles et de consulter ton historique.
 
-1. Ouvre un chat Game Mode.
+1. Ouvre un chat en Game Mode.
 2. Si le volet de jeu est masqué, clique ou appuie sur le bouton de manette dans la barre du haut (**Afficher le volet de jeu**).
 3. Ouvre l'onglet **Sessions**. La session en cours se trouve en haut, avec la mention **Session N (en cours)** et ses boutons. Les sessions conclues suivent.
 
@@ -36,11 +36,11 @@ Termine une session quand tu veux clore un chapitre et laisser le GM le résumer
 
 1. Ouvre l'onglet **Sessions** du volet de jeu (dans la disposition classique, **Historique des sessions**).
 2. Trouve en haut la session en cours, avec la mention **Session N (Current)**.
-3. Sur cette ligne, clique sur le bouton **Terminer la session** (la petite icône carrée). La ligne compte plusieurs petits boutons à icône : passe le pointeur dessus pour lire leurs infobulles. **Terminer la session** dans la section **Session** de **Réglages du chat** fait la même chose. Une boîte de dialogue intitulée **Terminer la session** te demande de confirmer.
-4. Facultatif : écris une note dans le champ **What do you want to happen in the next session (optional)?** (jusqu'à 5 000 caractères). Laisse-le vide pour laisser le GM mener l'histoire.
-5. Clique sur **End Session** dans la boîte de dialogue. Clique sur **Cancel** (annuler) pour renoncer.
+3. Sur cette ligne, clique sur le bouton **Terminer la session**, la petite icône carrée. La ligne compte plusieurs petits boutons à icône : passe le pointeur dessus pour lire leurs infobulles. **Terminer la session** dans la section **Session** de **Réglages du chat** fait la même chose. Une boîte de dialogue intitulée **Terminer la session** te demande de confirmer.
+4. Facultatif : écris une note dans le champ **Que veux-tu qu'il se passe lors de la prochaine session (facultatif) ?** (jusqu'à 5 000 caractères). Laisse-le vide pour laisser le GM décider.
+5. Clique sur **Terminer la session** dans la boîte de dialogue. Clique sur **Cancel** (annuler) pour renoncer.
 
-Le titre de la boîte de dialogue devient **Ending Session** pendant que le GM rédige le résumé. Reste sur cet écran jusqu'à la fin. La session est alors marquée comme conclue et apparaît dans ton historique.
+Le titre de la boîte de dialogue devient **Fin de la session** pendant que le GM rédige le résumé. Reste sur cet écran jusqu'à la fin. La session est alors marquée comme conclue et apparaît dans ton historique.
 
 Si ça n'a pas marché, vérifie que ton modèle de GM est joignable. Le résumé est une requête au modèle et peut échouer comme n'importe quelle autre. Réessaie, et consulte [Résoudre les problèmes de Marinara Engine](../TROUBLESHOOTING.md).
 
@@ -105,7 +105,7 @@ Game Mode conserve un instantané de la configuration utilisée pour créer chaq
 3. Passe en revue les réglages enregistrés : aventure, distribution des personnages, modèle, prompt (le texte que Marinara envoie à l'IA), paramètres de génération, visuel, storyboard et outils de monde.
 4. Clique sur **Copy setup** (copier la configuration) pour copier le texte, ou sur **Download setup** (télécharger la configuration) pour enregistrer un fichier texte.
 
-> **Avertissement :** le texte reprend tes longues préférences de joueur et tes instructions personnalisées pour le GM. Un fichier téléchargé contient aussi les consignes de classification et les limites de contenu de la partie. Relis-le avant de le publier. Les identifiants de connexion, les URL de serveur, les clés API et les identifiants de base de données locale n'y figurent jamais.
+> **Avertissement :** le texte reprend tes longues préférences de joueur et tes instructions personnalisées pour le GM. Un fichier téléchargé contient aussi les règles de classification et les limites de contenu de la partie. Relis-le avant de le publier. Les identifiants de connexion, les URL de serveur, les clés API et les identifiants de base de données locale n'y figurent jamais.
 
 Les fiches de personnage, les personas, les lorebooks, les modèles et les connexions sont nommés, mais pas inclus : un autre joueur a donc besoin de ses propres équivalents. Les campagnes créées avant l'arrivée des instantanés ne peuvent pas récupérer des réglages qui n'ont jamais été enregistrés : **Initial Game Setup** n'apparaît donc que lorsqu'un instantané fiable existe.
 
@@ -132,19 +132,18 @@ Quand le GM se trompe, par exemple sur la réputation d'un PNJ ou sur une quête
 4. Modifie les valeurs dans **Fields** (champs), ou passe en **JSON** pour les données brutes.
 5. Clique sur **Review changes** (relire les changements) pour voir exactement ce qui change, puis sur **Save changes** (enregistrer les changements).
 
-> **Avertissement :** les modifications à la main peuvent corrompre une partie. Avant chaque enregistrement, Marinara essaie de prendre un point de contrôle marqué **Before a State Editor save** (voir [Comment ta partie s'enregistre](#how-your-game-saves)). Charge-le pour annuler une mauvaise modification. Une partie trop récente pour avoir un premier tour enregistré n'a encore rien à mettre en point de contrôle.
+> **Avertissement :** les modifications à la main peuvent corrompre une partie. Avant chaque enregistrement, Marinara essaie de prendre un point de contrôle marqué **Avant un enregistrement de l'éditeur d'état** (voir [Comment ta partie s'enregistre](#how-your-game-saves)). Charge-le pour annuler une mauvaise modification. Une nouvelle partie sans premier tour enregistré ne peut pas encore avoir de point de contrôle.
 
 Si ça n'a pas marché, l'éditeur explique pourquoi et garde ton brouillon pour que tu puisses le corriger. Si la partie a modifié les mêmes données pendant que tu les modifiais, l'enregistrement est refusé pour ne pas annuler le changement de la partie. **Reload** (recharger) affiche la version de la partie et abandonne tes brouillons.
 
-Tu peux modifier ces sections : **Party Cards**, **Party Sheet**, **NPCs**, **Journal**, **Player Notes**, **Inventory**, **Story**, **Session Summaries**, **World Edits**, **Story Script** et **HUD Widgets**. Une section n'apparaît que si la partie contient ces données : une partie sans monde n'a donc pas de **World Edits**. Des sections comme **World**, **Maps & Position**, **Time, Weather & Morale**, **Combat** et **Settings** portent la mention **Read-only** : tu peux les lire et y faire des recherches, mais c'est le jeu qui les gère. Les préférences de prompt, d'image, de musique et de dés se changent dans **Réglages du chat**.
+Tu peux modifier ces sections : **Fiches de l'équipe**, **Fiche d'équipe**, **PNJ**, **Journal**, **Notes du joueur**, **Inventaire**, **Histoire**, **Résumés des sessions** et **Widgets HUD**. Une section n'apparaît que si la partie contient ces données : une partie sans feuille d'équipe n'a donc pas de **Fiche d'équipe**. Des sections comme **Cartes et position**, **Temps, météo et moral**, **Combat** et **Paramètres** portent la mention **Lecture seule**. Tu peux les lire et y faire des recherches, mais seul le jeu peut les modifier. Les préférences de prompt, d'image, de musique et de dés se changent dans **Réglages du chat**.
 
 Règles appliquées par les vérifications :
 
 - Les noms ne peuvent pas changer, car les fiches, les PNJ, l'équipe et les sacs se retrouvent les uns les autres par leur nom. Il est impossible d'ajouter ou de retirer des membres de l'équipe ici.
 - La réputation d'un PNJ va de -100 à 100.
-- Dans **Inventory**, tu peux changer la quantité d'un objet, son surnom, la personne qui le transporte, et indiquer s'il est équipé, harmonisé ou allumé. Omets une pile pour la supprimer, ou ajoutes-en une sans identifiant pour ajouter un objet.
+- Dans **Inventaire**, tu peux changer la quantité d'un objet, son surnom, la personne qui le transporte, et indiquer s'il est équipé, harmonisé ou allumé. Supprime une pile des données pour la retirer, ou ajoute une pile sans identifiant pour ajouter un objet.
 - Dans **Session Summaries**, seul le texte d'une session peut changer.
-- **World Edits** contient tes modifications à la main par-dessus le monde, comme des lieux renommés ou des personnes ajoutées. Le monde lui-même ne change jamais.
 
 La fenêtre fonctionne comme le State Editor de Roleplay. Voir [Le State Editor](../roleplay/hud-and-trackers.md#the-state-editor).
 
@@ -161,7 +160,7 @@ Pour revenir en arrière :
 1. Ouvre **Réglages du chat → Session** et clique sur **Points de contrôle** (dans la disposition classique, **Contrôles du jeu → Points de contrôle**). Ils sont classés du plus récent au plus ancien.
 2. Clique sur **Load** (charger) sur le moment voulu.
 
-**Load** ramène la partie à ce moment-là. Le tracker, la carte, les **World Edits**, l'histoire, les fiches et les feuilles de l'équipe, les PNJ, le journal, tes notes, l'inventaire, les résumés de session, les plans du GM pour l'histoire, les widgets du HUD, le temps, la météo et le moral reviennent tous en arrière. Un message système indique où la partie a été ramenée en arrière. Tes réglages restent tels quels. **Delete** (supprimer) supprime définitivement un point de contrôle.
+**Load** ramène la partie à ce moment-là. Le tracker, la carte, l'histoire, les fiches et les feuilles de l'équipe, les PNJ, le journal, tes notes, l'inventaire, les résumés de session, les plans du GM pour l'histoire, les widgets du HUD, le temps, la météo et le moral reviennent tous en arrière. Un message système indique où la partie a été ramenée en arrière. Tes réglages restent tels quels. **Delete** (supprimer) supprime définitivement un point de contrôle.
 
 Pour annuler un seul mauvais tour, utilise **Relancer le tour** dans **Réglages du chat → Outils de jeu** (**Contrôles du jeu** dans la disposition classique), ou passe à une autre version de la réponse par un swipe.
 

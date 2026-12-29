@@ -2,19 +2,21 @@
 
 用 Docker 或 Podman 在容器里运行 Marinara Engine。容器是一个装好了应用本身和它所需一切的软件包，所以不用安装 Node.js。想用最少的设置把 Marinara 跑起来，就从这里开始。
 
-## 准备工作
+## 开始之前
 
 在准备运行 Marinara 的电脑上装好下面其中一个：
 
 - Docker Desktop(Windows 或 macOS) 或 Docker Engine(Linux)。
 - Podman，一个可以替代 Docker 的工具，不需要后台服务，也不需要 root 权限就能用。
 
-下面会用到几个词：
+下面会用到几个术语：
 
 - **镜像：** 一份可下载的只读 Marinara 副本。运行镜像就会创建出一个容器。
 - **卷：** 由容器工具管理的存储。删掉容器再重建时，数据仍保留在卷里。
 
 Marinara 的官方镜像在 `ghcr.io/pasta-devs/marinara-engine`。
+
+<a id="start-marinara"></a>
 
 ## 启动 Marinara
 
@@ -66,11 +68,13 @@ docker volume inspect PROJECT_marinara-data
 
 把 `PROJECT_marinara-data` 换成第一条命令打印出来的名字。
 
-首次启动时，Marinara 还会在卷里的 `/app/data/.env` 创建一个空的设置文件。服务器设置就加在这里，重启容器和更新镜像都不会丢。见[服务器配置参考](../CONFIGURATION.md)。
+首次启动时，Marinara 还会在卷里的 `/app/data/.env` 创建一个空的设置文件。服务器设置就加在这里，重启容器和更新镜像都不会丢。这不是 `docker-compose.yml` 旁边的 `.env`：Compose 读取那个文件只是为了填入 `docker-compose.yml` 中的 `${...}` 值，例如 `PORT` 和 `TRUSTED_HOSTS`。其中的其他行不会传给 Marinara。见[服务器配置参考](../CONFIGURATION.md)。
 
 容器每次启动都会修正数据文件夹的属主，让应用可以写入。它先以 root 身份启动，修正属主，再切换成非 root 用户。卷和你从电脑上挂载进来的文件夹都适用。
 
-## 从另一台设备打开 Marinara
+<a id="open-marinara-from-another-device"></a>
+
+## 从其他设备打开 Marinara
 
 默认情况下，Compose 只允许这台电脑访问 Marinara。想在手机或另一台电脑上打开它，要把端口发布到所有接口上，并且先设置登录。绝对不要在没有登录的情况下把 Marinara 暴露到网络上。
 
@@ -104,7 +108,7 @@ Docker Desktop、OrbStack 和 rootless Docker(不用 root 运行的 Docker) 会�
    docker compose up -d
    ```
 
-6. 在另一台设备上打开 `http://YOUR_COMPUTER_IP:7860`。如果设置了 `PORT`，就换成那个端口。页面会要求你登录。
+6. 在另一台设备上打开 `http://YOUR_COMPUTER_IP:7860`。如果设置了 `PORT`，就换成那个端口。页面会要求你登录。要查找电脑的 IP 地址，见[自行查找地址](../REMOTE_ACCESS.md#find-the-address-yourself)。
 
 如果没有设置 `BASIC_AUTH_USER` 和 `BASIC_AUTH_PASS`，页面会改为要求输入一次性设置码。从日志里找到它，然后在页面上输入，再填一个新的用户名和密码。
 
@@ -212,6 +216,8 @@ docker run -d -p 127.0.0.1:7860:7860 -v marinara-data:/app/data marinara-engine
 docker build -f Dockerfile.lite -t marinara-engine:lite .
 ```
 
+<a id="troubleshooting"></a>
+
 ## 故障排查
 
 **页面打不开，或者提示端口已被占用。** 见[启动 Marinara](#start-marinara) 下面的端口解决办法。
@@ -220,7 +226,7 @@ docker build -f Dockerfile.lite -t marinara-engine:lite .
 
 **lite 镜像在 Raspberry Pi 4 上崩溃。** 改用常规的 `latest` 镜像。
 
-需要更多帮助，读 [Marinara Engine 故障排查](../TROUBLESHOOTING.md)。
+需要更多帮助，见 [Marinara Engine 故障排查](../TROUBLESHOOTING.md)。
 
 ## 相关指南
 

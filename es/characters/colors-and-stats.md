@@ -14,6 +14,8 @@ La pestaña **Colors** define tres colores: el color del nombre, el color del di
 
 **Extract Colors from Avatar** (Extraer colores del avatar) elige los tres colores a partir de la imagen del avatar. Antes de que exista un avatar, el botón está desactivado y dice **Upload an avatar first** (Sube primero un avatar). Después puedes seguir cambiando cualquier color a mano.
 
+<a id="the-three-colors"></a>
+
 ### Los tres colores
 
 Define cada uno con el campo de color, o escribe un valor:
@@ -24,7 +26,7 @@ Define cada uno con el campo de color, o escribe un valor:
 | **Color de resalte del diálogo** | El texto dentro de las comillas de diálogo. | `#ffd700` |
 | **Color del cuadro del mensaje** | El fondo de la burbuja de mensaje de Roleplay. | `#123456` |
 
-**Color del nombre** también admite un gradiente CSS, una mezcla suave entre colores:
+**Name display color** también admite un gradiente CSS, una mezcla suave entre colores:
 
 ```text
 linear-gradient(90deg, #f59e0b, #ef4444)
@@ -34,11 +36,13 @@ Los **Otros nombres**, apodos, nombres completos o títulos, como `Clark Kent, K
 
 Para cambiar la transparencia, usa **Configuración → Roleplay → Mensajes de Roleplay → Opacidad del fondo de los mensajes de Roleplay**.
 
-El control deslizante escala la transparencia guardada en el color del cuadro del mensaje de tu personaje y de tu persona: un color con su propio alfa, como `rgba(255, 255, 255, 0.25)` o `#FFFFFF40`, se muestra con ese alfa multiplicado por el valor del control deslizante. Tus valores de color guardados se mantienen tal como están. Los colores del nombre y del diálogo no se ven afectados.
+El control deslizante escala la transparencia guardada en el color del cuadro del mensaje de tu personaje y de tu persona: si un color tiene su propio valor alfa (transparencia), como `rgba(255, 255, 255, 0.25)` o `#FFFFFF40`, la burbuja usa ese valor multiplicado por el del control deslizante. Tus valores de color guardados se mantienen tal como están. Los colores del nombre y del diálogo no se ven afectados.
 
-Con **Use widget colors in chat** (Aplicar colores del preset) activado, el color de fondo que elijas para el widget del chat define el relleno de la burbuja, y el control deslizante establece directamente la transparencia de ese relleno.
+Con **Use widget colors in chat** (Usar los colores del widget en el chat) activado, el color de fondo que elijas para el widget del chat se usa como color de la burbuja, y solo el control deslizante define su transparencia.
 
-Los puntos de personalización del fondo de los temas personalizados y el CSS de la tarjeta pueden seguir anulando el estilo de las burbujas de la app.
+Los ajustes de fondo de los temas personalizados y el CSS de la tarjeta pueden seguir anulando el estilo de las burbujas de la app.
+
+<a id="where-your-colors-show"></a>
 
 ### Dónde se muestran tus colores
 
@@ -84,24 +88,28 @@ JSON es un formato de texto sin formato para datos. Te permite copiar un conjunt
 
 Si el texto no es JSON válido, o a una barra le falta uno de esos valores o tiene un `max` menor que 1, aparece un error encima del cuadro y las barras se mantienen como estaban hasta que lo corrijas. Para volver a ver las barras como filas, haz clic en **Campos**.
 
+<a id="mrpg-picks-on-a-card"></a>
+
 ### Elecciones MRPG en una tarjeta
 
-Ambas pestañas **Stats** tienen una sección **Game Mode** con un bloque **MRPG**, para partidas con clases MRPG (todas las partidas nuevas). Cada partida genera de nuevo las estadísticas MRPG de cada personaje, por lo que la tarjeta no contiene números, solo tres elecciones. Un asistente guiado las pide paso a paso:
+Ambas pestañas **Estadísticas** tienen una sección **Modo de juego** con un bloque **MRPG**, para partidas con clases MRPG (todas las partidas nuevas). Cada partida genera de nuevo las estadísticas MRPG de cada personaje, por lo que la tarjeta no contiene números, solo tres elecciones. Un asistente guiado las pide paso a paso:
 
 1. **Tree** (Árbol): el árbol en el que empieza el personaje. **Auto** lo deduce de la descripción y la personalidad de la tarjeta, y muestra qué árbol da como resultado.
-2. **Strong in** (Fuerte en): hasta dos estadísticas en las que el personaje progresa bien. Cada estadística indica qué hace.
-3. **Weak in** (Débil en): una estadística en la que progresa poco, o ninguna.
-4. **Review** (Revisar): la clase con la que empieza en una partida nueva, en el nivel 1, junto con su fila, todas las estadísticas, el MP y la Stamina.
+2. **Strong in** (Fuerte en): hasta dos estadísticas que crecen más rápido para este personaje. El asistente muestra qué hace cada estadística.
+3. **Weak in** (Débil en): una estadística que crece más despacio, o ninguna.
+4. **Review** (Revisar): la clase con la que empieza en una partida nueva, en el nivel 1, junto con su fila de combate, todas las estadísticas, el MP y la Stamina.
 
-Cada elección se conserva a medida que la haces, y **Back** (Atrás), **Next** (Siguiente) y los nombres de los pasos permiten desplazarse entre ellos. Haz clic en **Finish** (Finalizar) en el último paso. Después, el bloque muestra la revisión: la clase inicial y sus estadísticas, con las fuertes y débiles marcadas. Haz clic en **Edit** (Editar) para volver a usar el asistente. Guarda la tarjeta como de costumbre para conservar los cambios.
+Cada elección se conserva en cuanto la haces. Usa **Back** (Atrás), **Next** (Siguiente) y los nombres de los pasos para moverte entre ellos. Haz clic en **Finish** (Finalizar) en el último paso. Después, el bloque muestra la revisión: la clase inicial y sus estadísticas, con las fuertes y débiles marcadas. Haz clic en **Edit** (Editar) para volver a usar el asistente. Guarda la tarjeta como de costumbre para conservar los cambios.
 
-Las elecciones fuertes y débiles inclinan el crecimiento oculto del personaje en cada partida. Su árbol hermano procede de su temperamento en la partida, no de la tarjeta. Consulta [Game Mode: clases MRPG](../game/mrpg-classes.md#choose-a-characters-trees).
+Las opciones **Fuerte en** y **Débil en** hacen que algunas estadísticas tengan más o menos probabilidades de crecer en cada partida. El árbol hermano del personaje depende de su temperamento en la partida, no de la tarjeta. Consulta [Game Mode: clases MRPG](../game/mrpg-classes.md#choose-a-characters-trees).
 
 Las **Roleplay Stats** (Estadísticas de Roleplay) debajo del bloque son las reservas y los atributos descritos arriba. Los chats de Roleplay y las partidas Legacy los usan. Una partida MRPG usa el bloque MRPG en su lugar y nunca crea una ficha a partir de ellos.
 
+<a id="game-mode-icon"></a>
+
 ### Icono de Game Mode
 
-Ambas pestañas **Stats** tienen un bloque **Icono de Game Mode**. Define la imagen de la ficha redonda de este personaje o persona en el tablero durante un combate de Game Mode. Una ficha pequeña junto a las opciones muestra lo que dibujará el tablero.
+Ambas pestañas **Stats** tienen un bloque **Icono de Game Mode**. Define la imagen de la ficha redonda de este personaje o persona en el tablero durante un combate de Game Mode. Una ficha pequeña junto a las opciones muestra cómo se verá en el tablero.
 
 - **Avatar** es la opción predeterminada. Usa el avatar, o las iniciales cuando no hay avatar.
 - **Custom image** (Imagen personalizada) usa una imagen de la galería de la propia tarjeta. Elige una de las que se muestran ahí, o sube una nueva, que se añade a la galería. Guarda la tarjeta una vez antes de usar esta opción.
@@ -109,13 +117,15 @@ Ambas pestañas **Stats** tienen un bloque **Icono de Game Mode**. Define la ima
 
 La misma imagen se muestra para este personaje en los demás estilos de combate. Si borras la imagen elegida de la galería, el bloque lo indica. Elige otra o vuelve a **Avatar**.
 
+<a id="ruleset-sheets"></a>
+
 ### Fichas de conjuntos de reglas
 
 Cuando hay instalado un conjunto de reglas de Game Mode, como 5e (SRD 5.1), ambas pestañas **Stats** incluyen un bloque **Ruleset sheets** (Fichas de conjuntos de reglas) debajo de las secciones anteriores. Tiene una entrada desplegable por cada conjunto de reglas instalado. También aparece cuando una tarjeta todavía conserva una ficha de un conjunto de reglas que ya no tienes.
 
 Una ficha es la configuración inicial de ese personaje para ese conjunto de reglas. Una partida nueva con ese conjunto de reglas toma una copia. Los cambios hechos dentro de una partida se quedan en esa partida y nunca vuelven a la tarjeta.
 
-1. Abre la entrada y haz clic en **Add a sheet** (Añadir una ficha). Obtienes una ficha en blanco con cada valor en el predeterminado del conjunto de reglas.
+1. Abre la entrada y haz clic en **Add a sheet** (Añadir una ficha). Obtienes una ficha en blanco con todos los valores establecidos en los predeterminados del conjunto de reglas.
 2. Rellénala. El diseño lo define el conjunto de reglas: puntuaciones de características con sus modificadores, campos agrupados por sección, listas como ataques y conjuros, y habilidades y salvaciones con un nivel de entrenamiento y una bonificación adicional. Los valores calculados, como una bonificación por competencia o la Percepción pasiva, se actualizan mientras escribes y no se pueden editar.
 3. Guarda el personaje o la persona como de costumbre.
 
@@ -123,12 +133,14 @@ También puedes pedirle a Professor Mari que rellene o cambie una ficha, por eje
 
 Algunos conjuntos de reglas incluyen conjuros, ataques y rasgos ya preparados. Las listas que rellenan tienen un botón **Add from catalog** (Añadir desde el catálogo) que abre un selector con búsqueda. Las filas que añade son copias que puedes editar como cualquier otra.
 
-- Una celda que el conjunto de reglas mantiene por ti, como los usos que dependen de una puntuación de característica o un recurso de clase que crece con el nivel, se muestra en su sitio pero no se puede escribir en ella. Lleva la nota "Set by the ruleset" y se vuelve a calcular cada vez que editas la ficha.
-- Cuando el texto propio del conjunto de reglas para una de esas filas ha cambiado desde que la elegiste, una línea debajo de la lista indica cuántas filas tienen texto más reciente, con un botón **Review** (Revisar). La revisión muestra cada fila con tu texto junto al del conjunto de reglas, y una casilla por fila. **Update selected** (Actualizar seleccionadas) escribe solo las filas marcadas. Solo se compara el texto. Los números, los interruptores y todo lo que escribiste en otra columna no se tocan.
+- El conjunto de reglas rellena algunas celdas, como una cantidad de usos basada en una puntuación de característica o un recurso de clase que crece con el nivel. Puedes ver estas celdas, pero no escribir en ellas. Muestran la nota "Set by the ruleset" y se vuelven a calcular cada vez que editas la ficha.
+- Cuando el conjunto de reglas cambia el texto de una fila después de que la añadiste, una línea debajo de la lista indica cuántas filas tienen texto más reciente, con un botón **Review** (Revisar). La revisión muestra cada fila con tu texto junto al del conjunto de reglas, y una casilla por fila. **Update selected** (Actualizar seleccionadas) escribe solo las filas marcadas. Solo se compara el texto. Los números, los interruptores y todo lo que escribiste en otra columna no se tocan.
 
-Una ficha de un conjunto de reglas que no tienes instalado se conserva. Se muestra como una sola línea con un botón **Remove** (Quitar), nunca se envía a la IA, vuelve a ser editable cuando instalas ese conjunto de reglas y viaja con la tarjeta cuando la exportas. Una ficha de un conjunto de reglas instalado que esta versión no puede leer, como una guardada por una versión más reciente, también se conserva tal cual. Su entrada solo ofrece **Remove this sheet** (Quitar esta ficha), así que una ficha nueva nunca puede sobrescribirla por accidente. Cada ficha tiene un límite de 64 KB.
+Una ficha de un conjunto de reglas que no tienes instalado se conserva. Se muestra como una sola línea con un botón **Remove** (Quitar) y nunca se envía a la IA. Puedes volver a editarla después de instalar ese conjunto de reglas. Se incluye cuando exportas la tarjeta. Una ficha de un conjunto de reglas instalado que esta versión no puede leer, como una guardada por una versión más reciente, también se conserva tal cual. Su entrada solo ofrece **Remove this sheet** (Quitar esta ficha), así que una ficha nueva nunca puede sobrescribirla por accidente. Cada ficha tiene un límite de 64 KB.
 
 Las fichas de conjuntos de reglas son independientes de **Activar estadísticas de Roleplay**. Una partida con las reglas propias de Marinara las ignora. Una partida con un conjunto de reglas usa la ficha en lugar de los Attributes de arriba para sus pruebas.
+
+<a id="how-agents-update-your-stats"></a>
 
 ## Cómo los agentes actualizan tus estadísticas
 

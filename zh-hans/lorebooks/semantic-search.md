@@ -4,7 +4,7 @@
 
 它靠的是嵌入：一串用来表示一段文本含义的数字。Marinara 为每个条目保存一个嵌入，它也叫向量，生成向量的这一步叫向量化。聊天时，Marinara 把你最近的消息转成嵌入，再找出含义最接近的条目。
 
-语义搜索只是额外增加匹配，关键词照常工作。在预算限制下，关键词匹配和语义匹配的优先级相同，所以装不下全部条目时，由条目的 **Order**(顺序) 决定。
+语义搜索只是额外增加匹配，关键词照常工作。在预算限制下，关键词匹配和语义匹配的优先级相同，所以装不下全部条目时，由条目的 **Order**(顺序) 决定添加哪些条目。
 
 ## 设置语义搜索
 
@@ -16,8 +16,8 @@
 
 方案一：使用带嵌入模型的连接。
 
-1. 打开 **Connections**(连接)，点击模型，打开 **Edit model**(编辑模型)。
-2. 打开 **More**(更多)，找到 **Semantic search (embeddings)**(语义搜索与嵌入)。
+1. 打开 **连接**，点击模型，打开 **编辑模型**。
+2. 点击 **更多**，找到 **Semantic search (embeddings)**(语义搜索与嵌入)。
 3. 填入嵌入模型的名称，比如 `text-embedding-3-small`。如果不确定名称，查一下服务的文档，或者改用内置模型。
 4. 保存这个模型。
 5. 点击 **Test embedding**(测试嵌入) 检查。Marinara 会先保存，再把一小段示例文本转成嵌入，然后显示向量维度，比如“1536 dimensions”，或者显示服务返回的错误。
@@ -30,7 +30,7 @@
 
 ### 第 2 步：打开 Vectors
 
-新建的世界书默认关闭语义搜索。
+新世界书的 **Vectors** 默认关闭，除非在 **Create lorebook**(创建世界书) 窗口中开启了 **Vectors**，或在 **Settings → Advanced → Features**(设置 → 高级 → 功能) 中开启了 **Vectors on for new lorebooks**(新世界书默认启用向量)。
 
 1. 打开世界书，点击**世界书设置**（经典布局中的 **Overview**(总览) 选项卡）。
 2. 打开 **Vectors**。开启时，条目也能按含义被找到。关闭时，关键词照常工作，这本世界书也不会被向量化。
@@ -39,7 +39,7 @@
 
 ### 第 3 步：给条目做向量化
 
-1. 在 **Semantic search (embeddings)** 面板的下拉菜单里选一个来源。第一个选项是 **No semantic search**(不使用语义搜索)。可用时，接下来是 **Built-in model**，然后是你符合条件的连接。
+1. 在 **Semantic search (embeddings)** 面板的下拉菜单里选一个来源。第一个选项是 **No semantic search**(不使用语义搜索)。接下来是已下载的内置模型（先是 **内置模型（嵌入）**，再是 **内置模型**），然后是符合条件的连接。
 2. 点击 **Vectorize N missing**(向量化缺失的 N 个条目)，比如“Vectorize 5 missing”。
 3. 等待完成。一个小标签会显示进度，比如“8/12 entries vectorized”，全部完成后它会变绿。
 
@@ -72,7 +72,7 @@
 
 已存的向量属于生成它们的那个模型。换模型之后，用 **Re-vectorize N entries** 或 **Re-vectorize all**，让每个条目都用同一个模型。如果“只补缺失”的那一轮算出的向量维度不同，就会被拒绝，并提示“Embedding dimensions changed. Use Re-vectorize all entries instead of only missing entries before switching embedding models.”
 
-有一种失败不会报错。聊天时，Marinara 用当前连接的嵌入模型，或者它的 **Embedding provider** 那边的模型，把你的消息转成嵌入。如果连接两者都没设，就用 **Embeddings** 这项工作的来源，或者内置模型。如果这个模型的向量维度和条目的向量不同，Marinara 会在语义匹配中跳过这些条目，而且不显示任何错误。向量化时就用聊天时实际使用的那个来源，换过模型之后也要重新向量化。
+聊天时，Marinara 用当前连接的嵌入模型，或者它的 **Embedding provider** 那边的模型，把你的消息转成嵌入。如果连接两者都没设，就用 **Embeddings** 这项工作的来源，或者内置模型。用其他模型向量化的条目会在语义匹配时被跳过。条目使用的模型与 **Embeddings** 默认模型不同时，面板会显示数量并发出提醒，还会提供 **Re-vectorize with**(用指定模型重新向量化)，让你用默认模型重新向量化。向量化时就用聊天时实际使用的那个来源，换过模型之后也要重新向量化。
 
 ## 语义搜索与 Knowledge Router
 

@@ -23,18 +23,20 @@ Jeśli to nie zadziałało: gdy wartości czatu nie odpowiadają żadnej zapisan
 
 1. Obok listy rozwijanej dotknij **Nowy** z podpowiedzią "Nowa konfiguracja czatu z ustawień tego czatu". Otworzy się kreator konfiguracji czatu z ustawieniami tego czatu w polach. Aby zmienić zapisaną konfigurację czatu, wybierz ją i kliknij **Edytuj**. Domyślnej konfiguracji czatu nie można edytować.
 2. Wpisz nazwę w polu **Nazwa konfiguracji czatu**.
-3. Wypełnij pola (zobacz listę niżej).
+3. Wypełnij pola (zobacz tabelę niżej).
 4. Dotknij **Save and choose chats…** (zapisanie i wybór czatów).
 5. Aby używać konfiguracji czatu w nowych czatach, zaznacz **Ustaw jako domyślny**. Lista zaczyna się od pozycji **Nowe czaty Conversation** albo **Nowe czaty Roleplay**.
 6. Zaznacz istniejące czaty, które mają dostać konfigurację czatu teraz.
 7. Dotknij **Apply to N chats** (zastosowanie do N czatów) albo **Save** (zapis), jeśli nic nie zaznaczono.
 
-Kreator grupuje pola w sekcjach **Chat** (czat), **Story** (fabuła), **Pictures** (obrazy) i **Behind the scenes** (za kulisami). Pola to:
+Kreator grupuje pola tak:
 
-- **Connection** (połączenie), **Prompt preset** (preset promptu) i **Parameters** (parametry)
-- **Agents** (agenci), **Tools** (narzędzia) i **Memory & summary** (pamięć i podsumowanie)
-- **Persona**, **Lorebooks** (lorebooki) i **Background** (tło)
-- **Image style** (styl obrazów) i **Translation** (tłumaczenie)
+| Grupa | Pola |
+| --- | --- |
+| **Czat** | **Połączenie**, **Preset promptu**, **Agenci**, **Narzędzia** |
+| **Fabuła** | **Persona**, **Tło**, **Księgi wiedzy** |
+| **Obrazy** | **Styl obrazów** |
+| **Za kulisami** | **Parametry**, **Memory & summary** (pamięć i podsumowanie), **Tłumaczenie** |
 
 Jak wypełniać pola:
 
@@ -44,6 +46,8 @@ Jak wypełniać pola:
 - Pola **Parametry**, **Pamięć i podsumowanie** i **Tłumaczenie** pokazują tylko, czy konfiguracja czatu je zawiera. Zmień je w ustawieniach czatu, a potem zapisz w konfiguracji czatu.
 
 Na stronie konfiguracji **Nowe odgrywanie roli** przycisk **Użyj konfiguracji czatu** na dole otwiera stronę wyboru konfiguracji czatu z przyciskiem **Nowy** obok pola konfiguracji czatu i **Edytuj** obok zapisanej konfiguracji czatu. Po zapisaniu zostaje wybrana ta konfiguracja czatu. **Zastosuj i rozpocznij** stosuje ją i rozpoczyna roleplay, a **Wstecz** wraca do strony konfiguracji.
+
+<a id="the-chat-setups-tab"></a>
 
 ## Zakładka Konfiguracje czatu
 
@@ -78,6 +82,8 @@ Każdy czat ma własną kopię ustawień konfiguracji czatu, więc samo zapisani
 
 Gdy z konfiguracji czatu nie korzysta żaden inny czat, **Zapisz** działa bez pytania. Pokoje gry wieloosobowej nigdy nie są aktualizowane w ten sposób.
 
+<a id="choosing-the-default-chat-setup"></a>
+
 ## Wybór domyślnej konfiguracji czatu
 
 Pinezka obok listy rozwijanej oznacza konfigurację czatu używaną automatycznie w nowych czatach w danym trybie. Domyślna może być tylko jedna konfiguracja czatu na tryb. Jej etykiety to **Ustaw tę konfigurację czatu jako domyślną dla nowych czatów w tym trybie**, **Ta konfiguracja czatu jest domyślna dla nowych czatów w tym trybie** i **Wybierz konfigurację czatu, aby ustawić ją jako domyślną**. W kreatorze możesz też zaznaczyć **Ustaw jako domyślny**.
@@ -86,7 +92,7 @@ Pinezka obok listy rozwijanej oznacza konfigurację czatu używaną automatyczni
 
 **Eksportuj konfigurację czatu (.json)** pobiera plik `.marinara-settings-profile.json`, który można zachować jako kopię zapasową albo udostępnić. **Importuj konfigurację czatu (.json)** tworzy nową konfigurację czatu ze zgodnego pliku i nigdy nie nadpisuje istniejącej. Starsze eksporty nadal da się importować. Nieudany import pokazuje komunikat **Import nie powiódł się**.
 
-Konfiguracje czatu przechowują ustawienia, a nie tajne dane dostawców. Wyeksportowana albo zaimportowana konfiguracja czatu pomija też webhook kopii czatu w serwisie Discord, adres DeepLX, klucz DeepL i adres Intiface. Konfiguracje czatu zapisane w tej instalacji je zachowują. Wyeksportowane pliki nie zawierają persony, lorebooków ani wyborów zmiennych presetu, ponieważ istnieją one tylko w tej instalacji.
+Konfiguracje czatu przechowują ustawienia, a nie tajne dane dostawców. Wyeksportowana albo zaimportowana konfiguracja czatu pomija też webhook kopii czatu na Discordzie, adres DeepLX, klucz DeepL, adres Intiface i folder agenta Music DJ. Konfiguracje czatu zapisane w tej instalacji je zachowują. Wyeksportowane pliki nie zawierają persony, lorebooków ani wyborów zmiennych presetu, ponieważ istnieją one tylko w tej instalacji.
 
 ## Domyślna konfiguracja czatu
 
@@ -103,7 +109,7 @@ Gdy nowy czat korzysta z domyślnej konfiguracji czatu z zapisanym układem, ten
 Konfiguracja czatu zapisuje sposób, w jaki czat rozmawia z modelem:
 
 - Połączenie.
-- Preset promptu (w trybie Conversation nazywany źródłem promptu), wraz z wybranymi wartościami jego [zmiennych presetu](../prompts/preset-variables.md). Zastosowanie konfiguracji czatu przekazuje te wybory do czatu. Konfiguracja czatu zapisana, zanim przechowywała te wartości, zachowuje własne wybory czatu.
+- Preset promptu (w trybie Conversation nazywany źródłem promptu), wraz z wybranymi wartościami jego [zmiennych presetu](../prompts/preset-variables.md). Zastosowanie konfiguracji czatu przekazuje te wybory do czatu. Jeśli konfigurację czatu zapisano, zanim profile przechowywały te wybory, czat zachowuje swoje bieżące.
 - Agenci i narzędzia.
 - Tłumaczenie, Memory Recall i Parametry zaawansowane.
 - Układ okien i przycisków: położenia, rozmiary, przypięcia, blokady, to, które narzędzia są wewnątrz ustawień czatu, a które wydzielone, otwarte okna narzędzi oraz położenia przycisków na komputerach i telefonach. Konfiguracje czatu bez zapisanego układu, takie jak **Domyślna konfiguracja czatu**, zostawiają układ czatu bez zmian.
@@ -112,13 +118,13 @@ Konfiguracja czatu zapisuje sposób, w jaki czat rozmawia z modelem:
 
 Konfiguracja czatu może też przechowywać **wybory początkowe**: personę, lorebooki do włączenia i tło.
 
-- Zastosowanie konfiguracji czatu kopiuje te wybory do czatu. Jeśli któryś z nich jest w konfiguracji czatu pusty, czat zachowuje własny.
+- Zastosowanie konfiguracji czatu kopiuje te wybory do czatu. Jeśli któregoś z nich nie zapisano w konfiguracji czatu, czat zachowuje to, co już ma.
 - Pozostałe ustawienia konfiguracji czatu nadal zastępują ustawienia czatu.
-- Wybory nie pozostają powiązane. Późniejsza zmiana w czacie zostaje tylko w tym czacie.
+- Wybory nie są powiązane z profilem. Późniejsze zmiany w czacie nie zmieniają profilu.
 - **Zapisz bieżące ustawienia czatu w tej konfiguracji czatu** zastępuje lorebooki konfiguracji czatu tymi dodanymi do czatu przyciskiem **Dodaj lorebook** lub przez zastosowanie konfiguracji czatu. Lorebook utworzony dla czatu przez agenta Lorebook Keeper nie jest zapisywany. Jeśli nie dodano żadnych lorebooków, konfiguracja czatu nie ma ich po zapisie. Konfiguracja czatu zachowuje własną personę i tło. Konfiguracja czatu bez tła przejmuje tło czatu, gdy zapisujesz do niej ustawienia.
 - Aktualizacja innych czatów nigdy nie zmienia ich persony, lorebooków ani tła.
 
-Konfiguracja czatu nie zastępuje treści należących do czatu: postaci, sprite'ów, podsumowania, tagów, promptu sceny ani **Notatek autora**. Nie zawiera też historii rozmowy ani bieżącego stanu, takiego jak zmienne makr, postacie wyłączone przez ciebie czy pokój gry wieloosobowej. Konfiguracja czatu zapisana we wcześniejszej wersji może nadal zawierać **Notatki autora**, ale zastosowanie jej zachowuje własne notatki czatu.
+Konfiguracja czatu nie zastępuje treści, które należą do czatu: postaci, sprite'ów, podsumowania, tagów, promptu sceny ani **Notatek autora**. Nie zawiera też historii rozmowy ani bieżącego stanu, takiego jak zmienne makr, postacie wyłączone przez ciebie czy pokój gry wieloosobowej. Konfiguracja czatu zapisana we wcześniejszej wersji może nadal zawierać **Notatki autora**, ale jej zastosowanie zachowuje własne notatki czatu.
 
 ### Co kopiuje Save and update
 
@@ -133,13 +139,20 @@ Konfiguracja czatu nie zastępuje treści należących do czatu: postaci, sprite
 - Układ okien.
 - Wybrane wartości zmiennych presetu, tylko w czatach używających tego samego presetu promptu co konfiguracja czatu.
 
-Wszystko inne zostaje tak, jak jest w danym czacie:
+Każdy czat zachowuje własne:
 
-- Połączenie, preset promptu i własny prompt czatu.
-- Fabuła i postacie czatu.
-- Lorebooki i tło czatu.
-- **Notatki autora** i postęp czatu.
-- To, których komend Roleplay może używać tylko narrator czatu.
-- To, czy Noodle może korzystać z wiadomości czatu.
+- Połączenie, preset promptu i własny prompt.
+- Fabułę i postacie.
+- Lorebooki i tło.
+- **Notatki autora** i postęp.
+- Ustawienie określające, których komend Roleplay może używać tylko jego narrator.
+- Ustawienie określające, czy Noodle może korzystać z jego wiadomości.
 
-Parametry zaawansowane i opisywanie obrazów (włączenie lub wyłączenie oraz wybór połączenia, które opisuje obrazy) zmieniają się tylko w czatach korzystających z połączenia konfiguracji czatu, bo ustawia się je dla tego połączenia. Harmonogramy postaci zmieniają się tylko wtedy, gdy w czacie, z którego zapisujesz, zostały włączone lub wyłączone. Agenci Knowledge Retrieval, Knowledge Router, Lorebook Keeper i Expression Engine pozostają włączeni lub wyłączeni, razem ze swoimi szablonami promptu, tak jak w danym czacie. Każdy czat sam wybiera dla nich źródła, lorebook czy sprite'y.
+Parametry zaawansowane i opisywanie obrazów (włączenie lub wyłączenie oraz wybór połączenia, które opisuje obrazy) zmieniają się tylko w czatach korzystających z połączenia konfiguracji czatu, bo ustawia się je dla tego połączenia. Harmonogramy postaci zmieniają się tylko wtedy, gdy w czacie, z którego zapisujesz, zostały włączone lub wyłączone. Agenci Knowledge Retrieval, Knowledge Router, Lorebook Keeper i Expression Engine pozostają w każdym czacie włączeni lub wyłączeni tak jak wcześniej, z tymi samymi szablonami promptu. Każdy czat zachowuje własny wybór źródeł, lorebooka lub sprite'ów dla tych agentów.
+
+## Powiązane przewodniki
+
+- [Ustawienia czatu](chat-settings.md): ustawienia zapisywane przez profil.
+- [Edytor presetów i menedżer promptów](../prompts/presets.md): presety promptów, które można dołączyć do profilu.
+- [Okna, panele i układy](windows-and-layouts.md): układ okien, który profil może zapisać.
+- [Zarządzanie listą czatów](managing-chats.md#applying-a-chat-setup-to-several-chats): stosowanie profilu do wielu czatów.

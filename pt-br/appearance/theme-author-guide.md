@@ -4,6 +4,8 @@ Este guia é para quem cria ou compartilha os próprios temas. A primeira parte 
 
 **Versão 1 do contrato de tokens** (`--mari-tokens-version: 1` em `:root`). Os nomes deste guia continuam funcionando entre versões. Quando um deles precisa mudar, a versão aumenta e a mudança aparece em [Alterações](#changes), no final. Todo o resto (outras variáveis `--ov-*`, `--mari-*` e `--marinara-*`, classes do Tailwind, estrutura dos elementos) é interno e pode mudar em qualquer atualização.
 
+<a id="your-first-theme-step-by-step"></a>
+
 ## Seu primeiro tema, passo a passo
 
 Um tema é uma lista curta de configurações escritas em CSS, a linguagem que as páginas da web usam para cores e fontes. Você não precisa saber CSS para começar. Cada linha tem o formato `--name: value;`: um **token** (uma configuração com nome que começa com `--`), dois-pontos, o valor e um ponto e vírgula.
@@ -53,6 +55,8 @@ Abra **Imagens e detalhes de compartilhamento (autor, versão, miniatura, fontes
 
 As imagens e fontes precisam estar dentro do tema. Um tema não pode carregar nada de outro site, então um link para uma imagem ou uma fonte do Google no CSS não funciona.
 
+<a id="ask-professor-mari-to-make-the-art"></a>
+
 ### Peça à Professor Mari para criar a arte
 
 Se você tem um modelo de imagem configurado em **Conexões** (Codex, NovelAI, ComfyUI, um modelo de imagem da OpenAI e assim por diante), a Professor Mari pode criar as imagens de um tema e colocá-las nele. Peça com palavras simples, por exemplo "crie um plano de fundo de céu noturno para o meu tema Harbor" ou "coloque uma moldura de latão nos cartões do Início".
@@ -94,6 +98,8 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 - Uma transição pode esperar no máximo um segundo antes de começar (`transition-delay`, ou o segundo tempo em `transition`). Um tema que adia uma mudança por mais tempo é recusado, para que nada apareça muito depois da verificação da tela. As animações podem usar qualquer atraso.
 
 O caminho de volta sempre funciona: `?safe` na URL, **Escape três vezes**, ou Ctrl+K > "Tema personalizado" desativa o tema. Um tema novo pergunta "Manter este tema?" e volta atrás depois de 30 segundos.
+
+<a id="colour-tokens"></a>
 
 ## Tokens de cor
 
@@ -230,6 +236,8 @@ Para respostas longas e partes que antes exigiam classes internas. Cada um não 
 
 O aplicativo também publica `--mari-center-x` em `<html>` enquanto um tema tem uma sobreposição ambiente: o centro horizontal do painel de chat, para que uma máscara mantenha a coluna de leitura livre, com as barras laterais abertas ou fechadas. `--mari-gutter-mask` usa esse valor.
 
+<a id="pictures"></a>
+
 ## Imagens
 
 Um tema leva suas imagens em `images` no arquivo de tema, e o CSS as usa pelo nome:
@@ -249,6 +257,8 @@ Um tema leva suas imagens em `images` no arquivo de tema, e o CSS as usa pelo no
 - Nomes `theme:` também encontram os `backgrounds` do tema pelo nome, então a arte incluída para a galeria de planos de fundo do chat também pode ser usada no CSS, quer o usuário a adicione à galeria ou não.
 - Quando o tema é aplicado, cada imagem vira uma URL `blob:` curta da mesma origem: nada é baixado, e uma imagem usada em vários lugares é decodificada uma vez.
 - GIF, APNG, WebP animado e SVG com `<animate>` contam como imagens em movimento. A prévia de importação informa isso, e com Reduzir movimento ativado elas aparecem como o primeiro quadro.
+
+<a id="backdrops"></a>
 
 ## Planos de fundo
 
@@ -304,6 +314,8 @@ img[data-mari-part="backdrop"][data-default-background] {
   opacity: 0 !important;
 }
 ```
+
+<a id="weather"></a>
 
 ## Clima
 
@@ -527,6 +539,8 @@ Definir qualquer variável `--mari-chat-*` (por exemplo `--mari-chat-bg`, `--mar
 
 O esquema é calculado em cada dispositivo pelo próprio relógio (não é sincronizado), então um celular e um PC em lugares diferentes mostram, cada um, a metade certa. Um arquivo de tema pode sugerir a própria alternância: `"settings": { "colorScheme": "time", "dayStart": "07:00", "nightStart": "19:00" }` (ou `"system"`). A prévia de importação a oferece como qualquer outra configuração.
 
+<a id="theme-files"></a>
+
 ## Arquivos de tema
 
 Exportar grava um tema como um arquivo JSON:
@@ -564,6 +578,8 @@ Os créditos (v1.5) ficam no mesmo arquivo e aparecem na lista de temas (o botã
 
 Só `kind`, `name` e `css` são obrigatórios. `templates` está descrito em Modelo de mensagem. Chaves de `settings`: `colorScheme` (`dark`, `light`, `time` ou `system`), `dayStart`, `nightStart`, `visualStyle`, `accent`, `accentLight`, `background`, `backgroundLight`, `fontFamily`, `accentPulse`, `fontSize` (Tamanho de exibição em px: 12, 14, 16, 17, 19, 22, 26, 30 ou 34) e `reduceMotion` (true ou false). A importação mostra primeiro uma prévia com as configurações sugeridas marcadas, exceto Estilo visual, Pulsação do destaque, Tamanho de exibição e Reduzir movimento, que o usuário marca se quiser, e o usuário escolhe se adiciona os planos de fundo à galeria. Imagens menores que 4 KiB continuam em linha e aparecem como uma etiqueta "ícones pequenos". As fontes carregam com o tema (como regras `@font-face`) e saem junto com ele. Importar um tema com o mesmo nome de um já instalado oferece a opção de atualizá-lo, e uma atualização não adiciona o mesmo plano de fundo à galeria duas vezes. O limite de CSS é de 256 KiB de texto CSS; imagens, miniatura, fontes e planos de fundo, juntos, têm 6 MiB. Uma imagem que não cabe é deixada de fora individualmente, com o tamanho informado, e o restante do tema ainda é instalado. Arquivos `.css` simples, `{ "name", "css" }` e a exportação antiga `marinara.theme-folder` continuam sendo importados.
 
+<a id="keeping-a-theme-fast"></a>
+
 ## Como manter um tema rápido
 
 Celulares e tablets, principalmente iPads no Safari, sentem o CSS lento a cada toque. A maioria dos temas funciona bem; estes são os padrões que deixaram temas lentos nos testes:
@@ -591,6 +607,8 @@ Com arte, mais três escolhas têm prioridade sobre um tema:
 
 Use os tokens de status e medidores acima no lugar de verdes e vermelhos fixos, e o botão de cores acessíveis para daltonismo também passa a afetar seu tema. Links para pular conteúdo (`.mari-skip-link`) continuam acessíveis, independentemente do que um tema faça. A prévia de importação avisa o usuário quando um tema tenta alterar qualquer um deles.
 
+<a id="safety"></a>
+
 ## Segurança
 
 - A barra superior (incluindo o estado de ocultação automática em tela cheia), a barra lateral de chats e suas linhas de chat, a barra lateral da Biblioteca, Ctrl+K e a caixa de mensagem podem ser reestilizados, mas não ocultados, movidos, cobertos, esmaecidos, removidos por filtros ou impedidos de receber cliques. A proteção os mede com e sem o tema depois que ele carrega, aos 2,5 s e 10 s, quando um chat abre, quando um painel abre, quando o esquema de cores muda, ao redimensionar e quando uma animação do próprio tema começa ou termina, e desativa o tema naquela aba quando ele interfere em um deles.
@@ -606,6 +624,8 @@ Use os tokens de status e medidores acima no lugar de verdes e vermelhos fixos, 
 - Os tokens de clima são lidos por uma lista de permissão: nomes de tokens conhecidos, números limitados aos respectivos intervalos, palavras de listas fixas e cores simples (sem `url()`, gradientes ou funções além das de cor). As imagens de clima precisam ser do próprio tema (os endereços de mesma origem que o aplicativo criou para elas, após a reconstrução do SVG e o limite de tamanho); qualquer outro endereço é ignorado. Nada do que um tema escreve é executado, e o clarão dos relâmpagos mantém a intensidade e o ritmo do aplicativo.
 - Modelos de mensagem não podem usar papéis que criem uma janela de diálogo, menu ou anúncio, nem os atributos `data-` ou nomes de classe `mari-`/`ov-` do aplicativo.
 - Experimentar um tema ("Manter este tema?") acontece apenas naquela aba: outros dispositivos só o recebem depois de Manter. Não responder significa voltar atrás; passar o mouse ou colocar o foco na barra pausa a contagem regressiva. Escape três vezes desativa os temas personalizados na aba; um Escape que fecha Ctrl+K, um menu ou uma janela de diálogo do aplicativo não conta.
+
+<a id="changes"></a>
 
 ## Alterações
 

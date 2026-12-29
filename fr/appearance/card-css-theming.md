@@ -1,6 +1,6 @@
 # Guide du thème CSS de fiche
 
-Le CSS de fiche donne à une fiche de personnage ou de persona son propre style dans le chat. Tu intègres du CSS dans le champ **Creator Notes** (notes du créateur) de la fiche, et Marinara l'applique aux messages de ce personnage. Il ne peut styliser que le chat, jamais le reste de l'application. Ce guide s'adresse aux créateurs de fiches.
+Le CSS de fiche donne à une fiche de personnage ou de persona son propre style dans le chat. Tu intègres du CSS dans le champ **Creator notes** (notes du créateur) de la fiche, et Marinara l'applique aux messages de ce personnage. Il ne peut styliser que le chat, jamais le reste de l'application. Ce guide s'adresse aux créateurs de fiches.
 
 ## Avant de commencer
 
@@ -37,19 +37,19 @@ Voici un bloc de départ à coller à l'étape 2 :
 
 Tu ajoutes le CSS à la fiche, puis tu l'actives dans le chat.
 
-1. Ouvre le personnage dans le Character Editor (éditeur de personnage) et repère **Creator Notes**. Les personas ont le même champ dans le Persona Editor (éditeur de persona).
-2. Colle le bloc de départ dans **Creator Notes**, puis enregistre la fiche.
+1. Ouvre le personnage dans le Character Editor (éditeur de personnage) et repère **Creator notes**. Les personas ont le même champ dans le Persona Editor (éditeur de persona).
+2. Colle le bloc de départ dans **Creator notes**, puis enregistre la fiche.
 3. Ouvre un chat avec ce personnage.
 4. Ouvre **Réglages du chat**, puis **Characters** (ou **Party** en Game Mode).
 5. Choisis **Exclusive** ou **Chat** sous **Thème de fiche**. Le réglage démarre sur **Disabled**.
 
 Les messages du personnage changent aussitôt.
 
-Si ça n'a pas marché : les boutons **Disabled**, **Exclusive** et **Chat** n'apparaissent que si un personnage actif du chat a du CSS dans son champ **Creator Notes**. Le CSS d'un persona seul ne les fait pas apparaître : le thème d'un persona a donc besoin, lui aussi, d'un personnage du chat avec un bloc `<style>`. Vérifie que ton bloc `<style>` a bien été enregistré. Dans les chats Roleplay, **Colorer les noms des personnages dans le texte** se trouve dans **Characters**, sous **Ajouter un personnage**.
+Si ça n'a pas marché : les boutons **Disabled**, **Exclusive** et **Chat** n'apparaissent que si un personnage actif du chat a du CSS dans son champ **Creator notes**. Le CSS d'un persona seul ne les fait pas apparaître : le thème d'un persona a donc besoin, lui aussi, d'un personnage du chat avec un bloc `<style>`. Vérifie que ton bloc `<style>` a bien été enregistré. Dans les chats Roleplay, **Colorer les noms des personnages dans le texte** se trouve dans **Characters**, sous **Ajouter un personnage**.
 
 Le nom brille en rose et le texte passe au rose pâle, dans toutes les mises en page. La règle de bulle ajoute un dégradé violet et une bordure rose. `.mari-message-bubble` n'existe que dans la mise en page **Bubbles** et en roleplay : dans **Linear**, la mise en page Conversation par défaut, la règle de bulle ne produit donc rien.
 
-Pour un test impossible à manquer, utilise cette règle. Elle vise le texte du message, présent dans tous les modes et toutes les mises en page, et fait virer son arrière-plan au rose vif.
+Pour un test très visible, utilise cette règle. Elle vise le texte du message, présent dans tous les modes et toutes les mises en page, et fait virer son arrière-plan au rose vif.
 
 ```css
 [data-card-css] .mari-message-content {
@@ -59,7 +59,7 @@ Pour un test impossible à manquer, utilise cette règle. Elle vise le texte du 
 
 ## Fonctionnement du thème de fiche
 
-Quand un personnage avec du CSS dans **Creator Notes** est actif, Marinara lit chaque bloc `<style>`, retire tout ce qui est dangereux (voir [Ce que tu ne peux pas styliser](#what-you-cannot-style)), limite la portée du CSS pour qu'il n'atteigne que le chat, puis l'insère pour que ses sélecteurs l'emportent sur le style de message de l'application.
+Quand un personnage avec du CSS dans **Creator notes** est actif, Marinara lit chaque bloc `<style>`, retire tout ce qui est dangereux (voir [Ce que tu ne peux pas styliser](#what-you-cannot-style)), limite la portée du CSS pour qu'il n'atteigne que le chat, puis l'insère pour que ses sélecteurs l'emportent sur le style de message de l'application.
 
 Le mode d'application se choisit chat par chat, dans **Réglages du chat → Characters** (ou **Party** en Game Mode).
 
@@ -120,11 +120,11 @@ Place tes règles dans `@chat-mode roleplay`, `@chat-mode conversation` ou `@cha
 </style>
 ```
 
-Game Mode bénéficie d'une prise en charge de base. En mode **Chat**, le CSS de fiche atteint toute la surface de jeu : `[data-card-css]` habille donc la zone de jeu. Game Mode a sa propre mise en page, sans bulles de message : vise large, par exemple l'arrière-plan de la zone. Le style par personnage (**Exclusive**) de la narration de jeu n'est pas encore disponible.
+Game Mode bénéficie d'une prise en charge de base. En mode **Chat**, le CSS de fiche atteint toute la surface de jeu : `[data-card-css]` habille donc la zone de jeu. Game Mode a sa propre mise en page, sans bulles de message : applique tes styles à des zones entières, comme l'arrière-plan de la zone de jeu. Le style par personnage (**Exclusive**) de la narration de jeu n'est pas encore disponible.
 
 ## Ce que tu peux styliser
 
-Roleplay et Conversation reposent sur le même squelette. Tiens-t'en aux classes `mari-*` et aux attributs `data-*` ci-dessous. Les autres classes changent d'une version à l'autre.
+Roleplay et Conversation reposent sur la même structure. Tiens-t'en aux classes `mari-*` et aux attributs `data-*` ci-dessous. Les autres classes changent d'une version à l'autre.
 
 | Sélecteur | Ce qu'il vise |
 | --- | --- |
@@ -168,7 +168,7 @@ Dans la mise en page **Linear** de Conversation, une ligne "(name) is typing..."
 | --- | --- |
 | `[data-card-css] .mari-typing-text` | L'étiquette. |
 | `[data-card-css] .mari-typing-dots span` | Les points animés. |
-| `[data-card-css] .mari-typing-indicator` | La ligne. Elle porte le nom dans `data-typing-name`. |
+| `[data-card-css] .mari-typing-indicator` | La ligne. Son attribut `data-typing-name` contient le nom du personnage. |
 
 ```css
 [data-card-css] .mari-typing-text {
@@ -232,6 +232,8 @@ La carte du panneau contextuel est l'élément de portée. Vise-la avec `[data-c
 }
 ```
 
+<a id="what-you-cannot-style"></a>
+
 ## Ce que tu ne peux pas styliser
 
 Le nettoyage retire ces éléments pour des raisons de sécurité.
@@ -239,16 +241,17 @@ Le nettoyage retire ces éléments pour des raisons de sécurité.
 | Bloqué | Pourquoi |
 | --- | --- |
 | `url(https://...)` | Aucune requête réseau, pour éviter le pistage et les fuites de données. Seul `url(data:...)` est autorisé, pour les images et les polices intégrées. |
-| `@font-face` avec des URL externes | Seules les sources de police en `data:` sont conservées. Le nom de la famille est renommé, pour qu'il ne puisse pas remplacer les polices de l'application. |
+| `@font-face` avec des URL externes ou `local()` | Seules les sources de police en `data:` sont conservées, et une règle qui utilise `local()` est supprimée. Le nom de la famille est renommé, pour qu'il ne puisse pas remplacer les polices de l'application. |
 | `@import` | Aucun chargement de feuille de style externe. |
-| Sélecteurs `:has()` | Ils ne peuvent pas sonder des éléments hors du chat. |
-| Règles imbriquées et sélecteurs qui commencent par `~` ou `+` | Supprimés, pour que le CSS de fiche ne puisse pas sortir de sa portée. Écris des sélecteurs ordinaires. |
+| Sélecteurs `:has()` | Ils pourraient examiner des éléments hors du chat. |
+| Règles imbriquées, `@scope` à l'intérieur d'une règle, déclarations placées directement dans `@scope` et sélecteurs qui commencent par `~` ou `+` | Supprimés, pour que le CSS de fiche ne puisse pas sortir de sa portée. Écris des sélecteurs ordinaires. |
+| Crochets, accolades ou point-virgule dans la condition de `@media`, `@supports` ou `@container`, hors guillemets | Le bloc entier est supprimé, comme avec `@supports selector([data-grouped])`. Les parenthèses sont autorisées. |
 | HTML dans `content:` | Le texte décoratif est autorisé, mais `<` et `>` sont retirés et le texte est limité à 200 caractères. `attr()` et `counter()` sont autorisés. |
-| `position: fixed` | Réécrit en `position: absolute`, donc pas de surcouche plein écran. |
+| `position: fixed`, ou une `position` qui n'est pas une valeur simple | `fixed` devient `absolute`, donc pas de surcouche plein écran. Une variable, une fonction ou un mot-clé comme `inherit` devient `static`. Écris `static`, `relative`, `absolute` ou `sticky`. |
 | `!important` | Retiré, pour que le CSS de fiche ne puisse pas forcer le remplacement des styles de l'application. |
-| Jetons du thème de l'application | Les jetons comme `--primary` et `--background` sont retirés, pour que le CSS de fiche ne puisse pas repeindre l'interface de l'application. |
+| Jetons du thème de l'application | Les jetons comme `--primary` et `--background` sont retirés, pour que le CSS de fiche ne puisse pas changer les couleurs de l'interface de l'application. |
 
-Le CSS de fiche l'emporte sur les styles de message de l'application pour les couleurs, les arrière-plans, les bordures et les polices à l'intérieur du chat. Il ne peut rien contre ce que le nettoyage retire, contre tout ce qui se trouve hors du chat, ni contre les styles que l'application applique en ligne ou avec `!important`. La couleur et la taille de police globales du chat, définies dans **Settings**, en sont un exemple.
+Le CSS de fiche l'emporte sur les styles de message de l'application pour les couleurs, les arrière-plans, les bordures et les polices à l'intérieur du chat. Il ne peut pas rétablir ce que le nettoyage retire, modifier le style d'éléments hors du chat, ni remplacer les styles que l'application applique en ligne ou avec `!important`. La couleur et la taille de police globales du chat, définies dans **Settings**, en sont un exemple.
 
 Pour une police personnalisée, intègre-la avec un URI `data:` en base64, ou utilise une pile de polices système.
 
@@ -269,7 +272,7 @@ Pour une police personnalisée, intègre-la avec un URI `data:` en base64, ou ut
 
 ## Vitrine : Eldritch Grimoire
 
-Cet exemple touche les principales accroches, dans chaque mode : des noms lumineux, un texte serif assorti, un avatar cerclé, une bulle de roleplay animée avec une rune dans le coin, une bulle de Conversation, un indicateur de saisie inquiétant et la surface de jeu. Colle-le dans **Creator Notes**, puis choisis un mode de thème de fiche dans **Réglages du chat → Characters** (ou **Party** en Game Mode). Choisis **Chat** pour la surface de jeu. Change les couleurs, le glyphe `content` et les polices pour en faire ta création.
+Cet exemple touche les principales accroches, dans chaque mode : des noms lumineux, un texte serif assorti, un avatar cerclé, une bulle de roleplay animée avec une rune dans le coin, une bulle de Conversation, un indicateur de saisie inquiétant et la surface de jeu. Colle-le dans **Creator notes**, puis choisis un mode de thème de fiche dans **Réglages du chat → Characters** (ou **Party** en Game Mode). Choisis **Chat** pour la surface de jeu. Change les couleurs, le glyphe `content` et les polices pour en faire ta création.
 
 ```html
 <style>
@@ -410,8 +413,9 @@ Technical constraints:
 - Wrap roleplay-only CSS in @chat-mode roleplay { ... }, conversation-only in
   @chat-mode conversation { ... }; CSS outside applies everywhere.
 - Blocked: url(https://...), @import, :has(), !important, app theme tokens
-  (--primary, etc.). position: fixed becomes absolute. Use url(data:...) and
-  rgba() colors.
+  (--primary, etc.). Write position as a plain value: static, relative, absolute
+  or sticky. fixed becomes absolute; a variable, a function or a keyword such as
+  inherit becomes static. Use url(data:...) and rgba() colors.
 - [data-grouped] marks continuation messages, in Conversation mode ONLY
   (roleplay rows never carry it); there, use
   [data-card-css]:not([data-grouped]) for first-in-group.

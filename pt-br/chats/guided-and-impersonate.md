@@ -1,6 +1,6 @@
 # Geração guiada e Impersonate
 
-Duas formas de conduzir um chat. A geração guiada aponta a próxima resposta em uma direção sem publicar uma mensagem visível. O Impersonate faz o modelo escrever a sua própria resposta. O menu Quick replies (respostas rápidas) coloca os dois ao lado de **Send** (enviar).
+Você pode conduzir um chat de duas formas. Com a geração guiada, você dá uma direção à próxima resposta sem publicar uma mensagem visível. O Impersonate faz o modelo escrever a sua própria resposta. O menu Quick replies (respostas rápidas) coloca os dois ao lado de **Send** (enviar).
 
 ## Conduzir uma resposta com /guided
 
@@ -23,7 +23,7 @@ Você pode digitar `/narrator`, `/narrate` ou `/nar` no lugar de `/guided`. Em u
 
 ## Guiar uma regeneração
 
-Isto reaproveita o texto da sua caixa de mensagem como uma direção de uso único para uma regeneração.
+Quando você regenera, Marinara pode usar o texto da sua caixa de mensagem como direção para a nova resposta.
 
 1. Abra **Configurações → Conversando → Edição e swipes** e ative **Guiar swipes e novas gerações com a caixa de mensagem**. A opção vem desativada por padrão.
 2. Em um chat, digite uma direção na caixa de mensagem, mas não envie.
@@ -46,12 +46,16 @@ Marinara salva a direção que moldou uma resposta.
 
 A janela indica de onde a direção veio: **/guided**, **Guided regenerate** (nova geração guiada) ou **Game start** (início do jogo: a configuração do Game Mode). Para direções de `/guided` e de regeneração guiada, **Copy /guided** (copiar /guided) copia um comando `/guided` pronto para usar, que você pode colar em outro chat.
 
+<a id="remove-stored-guidance"></a>
+
 ## Remover a orientação salva
 
-1. Clique no ícone **Orientação salva** (um pergaminho) na mensagem da IA.
+1. Clique no ícone **Stored guidance** (orientação salva), um pergaminho, na mensagem da IA.
 2. Clique em **Remover orientação**.
 
 A janela fecha. Em uma regeneração guiada ou resposta de `/guided`, o ícone de pergaminho também desaparece. A resposta que você está vendo mantém o texto. O próximo **Regenerar** escreve um novo swipe sem a direção. Os outros swipes da mensagem mantêm suas próprias orientações. Uma direção de **Início do jogo** não pode ser removida, porque vem da configuração do Game Mode.
+
+<a id="write-your-reply-with-impersonate"></a>
 
 ## Escrever a sua resposta com o Impersonate
 
@@ -72,6 +76,8 @@ O apelido curto é `/imp`. **Regenerate** funciona em uma mensagem que o Imperso
 
 Uma mensagem publicada conta como seu turno, então agentes e trackers são executados como em uma mensagem que você digita, a menos que **Pular os agentes nesta resposta** esteja ativado. Escolher uma opção CYOA com **Usar as escolhas da história como direção** ativado também pede a resposta do personagem logo depois. Para ler e editar a mensagem antes disso, peça ao Impersonate para escrever um rascunho.
 
+<a id="write-a-draft-first"></a>
+
 ### Escrever um rascunho primeiro
 
 O rascunho vai para a caixa de mensagem em vez do chat. Não é salvo e nada é executado até você enviar: nem resposta do personagem, nem agentes, nem trackers, nem mudanças no estado do mundo.
@@ -87,7 +93,7 @@ O rascunho aparece aos poucos na caixa de mensagem. Uma linha acima mostra **Esc
 | **Refazer** | Escreve o rascunho de novo com a mesma orientação e substitui o da caixa. |
 | **Desfazer** | Descarta o rascunho e restaura o conteúdo anterior da caixa. |
 
-A escrita continua se você mudar de chat ou aba. Ao voltar, o rascunho estará na caixa daquele chat. Cada chat tem seu próprio rascunho.
+Marinara continua escrevendo o rascunho se você mudar de chat ou aba. Ao voltar, o rascunho estará na caixa de mensagem daquele chat. Cada chat tem seu próprio rascunho.
 
 Para escolher uma vez sem mudar a configuração:
 
@@ -100,6 +106,8 @@ O menu **Respostas rápidas** ao lado de **Enviar** também oferece os dois: **P
 
 Com **Usar as escolhas da história como direção** ativado e **Destino do resultado** definido como **Rascunho de mensagem**, clicar em uma opção CYOA escreve um rascunho que usa a opção como direção. As opções ficam na tela até você enviar.
 
+<a id="the-impersonate-settings"></a>
+
 ### As configurações do Impersonate
 
 Estas configurações se aplicam a todo `/impersonate` em todos os seus chats, janelas e dispositivos. Abra **Configurações do chat** em um chat de Roleplay e encontre **Personificar**. Veja [Configurações do chat](chat-settings.md) para abrir o painel.
@@ -107,10 +115,10 @@ Estas configurações se aplicam a todo `/impersonate` em todos os seus chats, j
 | Controle | O que faz |
 | --- | --- |
 | **Destino do resultado** | **Publicar** adiciona a mensagem imediatamente ao chat. **Rascunho de mensagem** a escreve na caixa para você editar e enviar. Veja [Escrever um rascunho primeiro](#write-a-draft-first). Padrão: **Publicar**. |
-| **Modelo de prompt** | Uma instrução opcional enviada toda vez que você usa o Impersonate. Se ficar vazio, usa o prompt do próprio chat ou o padrão embutido. Ele aceita `{{user}}`, `{{persona_description}}` e `{{impersonate_direction}}`, marcadores que Marinara substitui por texto real. Escolha **Padrão embutido** (padrão embutido) para ler o padrão. **Copiar o padrão para editar** começa uma cópia. **Salvar como** (salvar como) salva um modelo com nome, e **Excluir o modelo** remove um. |
+| **Modelo de prompt** | Uma instrução opcional enviada sempre que você usa Impersonate. Se ficar vazia, é usado o prompt do próprio chat ou o padrão embutido. Ela aceita `{{user}}`, `{{persona_description}}` e `{{impersonate_direction}}`, marcadores que Marinara substitui pelo texto real. Escolha **Padrão embutido** para ler o padrão, **Copiar o padrão para editar** para começar uma cópia, **Salvar como** para guardar um modelo com nome e **Excluir o modelo** para remover um. |
 | **Preset** | Um preset de prompt só para as respostas do Impersonate. Padrão: **Use chat default** (usar o padrão do chat). Veja [Presets](../prompts/presets.md). |
 | **Connection** (conexão) | O modelo das respostas do Impersonate, por exemplo um mais barato ou mais rápido. Padrão: **Use chat default**. Você também pode escolher **Random** (aleatório). Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md). |
-| **Pular os agentes nesta resposta** | Pula os agentes (trackers, roteadores de lorebook e ajudantes semelhantes) durante impersonate. Isso mantém a rapidez e evita mudar o estado do mundo. Desativado por padrão. Um rascunho sempre os pula. Veja [Agentes](../agents/agents-overview.md). |
+| **Pular os agentes nesta resposta** | Pula os agentes (trackers, roteadores de lorebook e ajudantes semelhantes) durante impersonate. Isso torna o Impersonate mais rápido e impede que ele mude o estado do mundo. Desativado por padrão. Um rascunho sempre os pula. Veja [Agentes](../agents/agents-overview.md). |
 | **Enviar Resumos públicos** | Nos chats de Roleplay, um personagem com **Resumo público** aparece no prompt do Impersonate só com o nome e o Resumo público, para que a sua resposta saiba apenas o que você poderia saber. Isso substitui tudo o mais que o card envia: Descrição, Personalidade, História do personagem, Aparência, Cenário, Prompt de sistema, diálogo de exemplo, atributos de RPG, Instruções pós-histórico e Prompt de profundidade. Um personagem com Resumo público vazio mantém o card completo. As macros que você coloca em um preset ou modelo de prompt do Impersonate, como `{{description}}`, continuam enviando os campos que nomeiam. **Regenerar** mantém a configuração usada para escrever a mensagem. Desativado por padrão. Veja [A aba Card](../characters/creating-and-editing-characters.md#card). |
 | **Usar as escolhas da história como direção** | Clicar em uma opção CYOA (escolha sua própria aventura) a usa como direção para o Impersonate em vez de publicá-la. Desativado por padrão. Se **Adicionar as escolhas CYOA à caixa de mensagem em vez de enviá-las** estiver ativado em **Configurações → Conversando → Caixa de mensagem**, um clique só adiciona o texto à caixa de mensagem e esta configuração não tem efeito. |
 
@@ -141,3 +149,22 @@ As respostas rápidas vêm ativadas por padrão, com as três ações que você 
 | **Personificar** | Gera uma resposta da sua persona usando o texto digitado como orientação. Segue **Destino do resultado** e, em Roleplay, uma segunda ação ao lado faz o contrário (**Personificar como rascunho** ou **Personificar e publicar**). Fica oculto nos chats de Conversation. |
 
 Com uma ação ativada, o botão dela fica ao lado de **Send**. Com mais de uma, elas se agrupam em um botão de três pontos (**Quick replies**) que abre um menu.
+
+### Respostas rápidas personalizadas
+
+Uma resposta rápida personalizada é um botão seu que envia um texto fixo: uma mensagem, uma macro como `{{random}}` ou um comando de barra como `/continue`.
+
+1. Abra **Settings → General → Input & editing** e ative **Quick replies** (respostas rápidas).
+2. Em **Custom quick replies** (respostas rápidas personalizadas), clique em **Add** (adicionar).
+3. Digite o nome do botão em **Button label** (rótulo do botão).
+4. Digite o que ele envia na caixa abaixo (**Message, macro, or /slash command to send**, mensagem, macro ou comando de barra a enviar).
+5. Opcional: clique no botão de ícone (**Choose quick reply icon**, escolher o ícone da resposta rápida) e escolha um emoji.
+
+O botão aparece no menu de respostas rápidas ao lado de **Send** em chats de Conversation e Roleplay. Clicar nele coloca seu texto na caixa de mensagem e o envia, no lugar de qualquer texto que você tenha digitado. Uma entrada com a caixa de texto vazia não aparece no menu. Sem um rótulo, o botão usa o começo do texto. Para remover uma entrada, clique em **Remove quick reply** (remover resposta rápida, o botão de lixeira).
+
+## Guias relacionados
+
+- [Comandos de barra](slash-commands.md): todos os comandos, incluindo `/guided`, `/impersonate` e `/send`.
+- [Enviar mensagens e streaming](sending-and-streaming.md): a caixa de mensagem, o menu de mais e como as respostas chegam.
+- [Ações de mensagem](messages.md): regenerar, swipes e continuar.
+- [Personas do usuário](../characters/personas.md): a persona que o Impersonate usa para escrever.

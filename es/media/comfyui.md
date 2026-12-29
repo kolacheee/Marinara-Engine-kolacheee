@@ -2,7 +2,7 @@
 
 Marinara Engine puede enviar solicitudes de imágenes y de video a un servidor local de ComfyUI, y solicitudes de imágenes a un endpoint de RunPod Serverless que ejecuta ComfyUI. Un modelo de imagen local puede usar el flujo de trabajo básico integrado de Marinara. El video y las configuraciones avanzadas de imágenes usan tu propio flujo de trabajo en formato API, que es un flujo de trabajo exportado desde ComfyUI como JSON.
 
-El JSON que pegas en Marinara es una instantánea. Marinara no mantiene ningún enlace en vivo con el flujo de trabajo abierto en ComfyUI. Cuando cambies el flujo de trabajo en ComfyUI, pruébalo, expórtalo de nuevo y reemplaza el JSON guardado en Marinara.
+El JSON que pegas en Marinara es una instantánea. El JSON guardado no se mantiene sincronizado con el flujo de trabajo abierto en ComfyUI. Cuando cambies el flujo de trabajo en ComfyUI, pruébalo, expórtalo de nuevo y reemplaza el JSON guardado en Marinara.
 
 ## Antes de empezar
 
@@ -22,16 +22,18 @@ Puede que un modelo de lenguaje local y un modelo de imagen no quepan al mismo t
 
 Si no funcionó, consulta [Solución de problemas](#troubleshooting).
 
+<a id="use-an-authenticated-proxy"></a>
+
 ## Usar un proxy con autenticación
 
 ComfyUI en sí no tiene inicio de sesión. Cuando un proxy delante de ComfyUI pide un token o encabezados adicionales, Marinara los envía con cada solicitud a ComfyUI: cola, historial, descarga de imágenes, subida de referencias y lista de modelos. El token se guarda en la conexión, y los encabezados, en el modelo de imagen o de video.
 
 1. Si el proxy comprueba un token, abre **Connections**, edita la conexión de ComfyUI e ingresa el token en **API key** (clave de API). Marinara lo envía como un encabezado `Authorization: Bearer`. Un valor que ya incluye un esquema, como `Basic ...`, se envía tal cual.
 2. Guarda la conexión.
-3. Si el proxy necesita encabezados adicionales que no sean secretos, abre el modelo de imagen o de video y despliega **Local image defaults** o **Video defaults** (Valores predeterminados de video). Ingresa un objeto JSON en **Custom Request Headers** (Encabezados de solicitud personalizados).
+3. Si el proxy necesita encabezados adicionales que no sean secretos, abre el modelo de imagen o de video y despliega **Local image defaults** o **Video defaults** (Valores predeterminados de video). Ingresa un objeto JSON en **Custom request headers** (Encabezados de solicitud personalizados).
 4. Guarda el modelo y elige **Test image** o **Test video** (Probar video). Un 401 o un 403 significa que el proxy rechazó las credenciales.
 
-> **Advertencia:** Nunca pegues secretos en **Custom Request Headers**. Usa **API key** para los secretos. Las exportaciones de conexiones no incluyen la clave.
+> **Advertencia:** Nunca pegues secretos en **Custom request headers**. Usa **API key** para los secretos. Las exportaciones de conexiones no incluyen la clave.
 
 ## Construir y exportar un flujo de trabajo
 
@@ -40,25 +42,32 @@ ComfyUI en sí no tiene inicio de sesión. Cuando un proxy delante de ComfyUI pi
 3. Encola el flujo de trabajo en ComfyUI y confirma que produce la imagen esperada.
 4. Incluye un nodo de salida. **SaveImage** es la opción más segura porque Marinara lee las imágenes o animaciones terminadas desde el historial del flujo de trabajo de ComfyUI.
 5. Guarda el flujo de trabajo editable con un nombre reconocible, como `Marinara_Workflow`.
-6. Exporta el flujo de trabajo en formato API. Según la versión del frontend de ComfyUI, esta acción puede llamarse **Save (API Format)**, **Export (API)** o **Export to API**. Si está oculta, activa las opciones de desarrollador o de modo dev de ComfyUI.
+6. Exporta el flujo de trabajo en formato API. Según la versión del frontend de ComfyUI, esta acción puede llamarse **Save (API format)**, **Export (API)** o **Export to API**. Si está oculta, activa las opciones de desarrollador o de modo dev de ComfyUI.
 7. Abre el archivo `.json` exportado en un editor de texto.
 
 Un flujo de trabajo en formato API es diferente del flujo de trabajo normal del editor visual. Sus claves de nivel superior son IDs de nodo, y cada nodo normalmente contiene `class_type` e `inputs`. Exporta la versión API; no pegues el archivo del flujo de trabajo normal que contiene el diseño visual del editor.
 
+<a id="comfyui-video-workflows"></a>
+
 ## Flujos de trabajo de video de ComfyUI
 
-Añade una conexión de **ComfyUI** en **Images & video** y abre su modelo de video. Pega un flujo de trabajo en formato API en el campo obligatorio **ComfyUI workflow (optional)**. WAN 2.2 y otros grafos de video locales son compatibles siempre que el mismo flujo de trabajo se ejecute en ComfyUI y guarde un MP4 mediante una salida como el nodo central **SaveVideo**.
+Añade una conexión de **ComfyUI** en **Images & video** y abre su modelo de video. Pega un flujo de trabajo en formato API en el campo **Flujo de trabajo de ComfyUI (obligatorio)**. WAN 2.2 y otros grafos de video locales son compatibles siempre que el mismo flujo de trabajo se ejecute en ComfyUI y guarde un MP4 mediante una salida como el nodo central **SaveVideo**.
 
 Los flujos de trabajo de video pueden usar estos marcadores de posición, que se mantienen entre comillas:
 
 | Marcador de posición     | Valor proporcionado por Marinara                                    |
-| ------------------------ | ------------------------------------------------------------------- |
+| --- | --- |
 | `%prompt%`               | El prompt compilado de la escena o de la animación.                 |
 | `%width%`, `%height%`    | `832×480` para 480p o `1280×720` para 720p, invertidos para 9:16.   |
 | `%seed%`                 | Una nueva semilla aleatoria de 32 bits.                             |
-| `%length%`               | Duración del clip como número de fotogramas a 16 fps.               |
+| `%length%`               | Duración del clip como número de fotogramas según **Frames per second (FPS)** (Fotogramas por segundo: FPS) de la conexión (16 de forma predeterminada). |
+| `%fps%`                  | Los fotogramas por segundo de la conexión, de 1 a 120.               |
+| `%length_s%`, `%duration_seconds%` | Duración del clip en segundos.                             |
 | `%model%`                | El valor Model de la conexión, cuando hay uno definido.             |
 | `%reference_image_name%` | El nombre de archivo del primer fotograma subido para un nodo **LoadImage** de ComfyUI. |
+| `%reference_image%`      | El primer fotograma como datos en base64, para los flujos de trabajo que lo reciben así (SwarmUI necesita este). |
+
+Los flujos de trabajo de storyboards de LTX 2.3 también pueden usar `%global_prompt%`, `%local_prompts%` y `%segment_lengths%`. Consulta [Storyboards de LTX 2.3](ltx-2-3-storyboards.md#placeholders).
 
 Marinara encola el flujo de trabajo mediante `/prompt`, consulta `/history` y descarga el MP4 nombrado en una salida `gifs` o `images`. Las acciones de imagen a video proporcionan `%reference_image_name%`; las pruebas de conexión solo de texto no lo hacen, así que mantén esa entrada opcional cuando el mismo flujo de trabajo deba admitir ambas.
 
@@ -72,7 +81,7 @@ Para una conexión de **ComfyUI local**, mantén cada marcador de posición dent
 
 Para una conexión de **RunPod Serverless (ComfyUI)**, mantén entre comillas los marcadores de posición de texto como `"%prompt%"`, `"%model%"` y `"%sampler%"`, pero deja sin comillas los marcadores de posición numéricos como `%width%`, `%height%`, `%seed%`, `%steps%`, `%cfg%`, `%denoise%` y `%clip_skip%`. La sustitución de RunPod ocurre antes de que Marinara analice el flujo de trabajo, así que el número insertado hace que el JSON enviado sea válido. El editor de conexiones puede marcar temporalmente esta plantilla como JSON no válido porque el token sin comillas no se reemplaza hasta el momento de la generación; esta advertencia no impide que se guarde.
 
-Las partes relevantes de un flujo de trabajo API **local** básico pueden verse así:
+Las partes relevantes de un flujo de trabajo API **Local** básico pueden verse así:
 
 ```json
 {
@@ -113,7 +122,7 @@ Las partes relevantes de un flujo de trabajo API **local** básico pueden verse 
 Esto es solo un fragmento: conserva los enlaces de nodo y las demás entradas de tu flujo de trabajo exportado. Puedes incrustar marcadores de posición de prompt dentro de una cadena más larga para anteponer o añadir etiquetas fijas. Un marcador de posición numérico normalmente debería ser el valor completo. En una copia RunPod del flujo de trabajo, quita las comillas alrededor de esos tokens numéricos. También puedes dejar cualquier ajuste fijo en el código cuando no quieras que los valores predeterminados de la conexión de Marinara lo cambien.
 
 | Marcador de posición  | Valor proporcionado por Marinara                                                            |
-| --------------------- | ------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `%prompt%`            | Prompt positivo de imagen. El editor de conexiones advierte si falta.                       |
 | `%negative_prompt%`   | Prompt negativo de imagen.                                                                  |
 | `%width%`, `%height%` | Dimensiones de imagen solicitadas.                                                          |
@@ -162,12 +171,14 @@ Los flujos de trabajo de RunPod admiten los marcadores de posición de base64 si
 
 Puedes crear un flujo de trabajo exportado aparte y una conexión de imagen de Marinara para cada personaje que necesite un checkpoint concreto, una pila de LoRA, una configuración de ControlNet o un diseño de imagen de referencia particular. Selecciona el modelo de imagen correspondiente donde ese personaje o función de imagen te permita elegir uno.
 
-Esto puede dar resultados más consistentes que un solo flujo de trabajo genérico, pero cada modelo sigue teniendo su propia copia del JSON. Después de cambiar el flujo de trabajo de un personaje en ComfyUI, repite los pasos de exportar, editar, copiar y pegar para esa conexión.
+Esto puede dar resultados más consistentes que un solo flujo de trabajo genérico, pero cada modelo de imagen guarda su propia copia del JSON. Después de cambiar el flujo de trabajo de un personaje en ComfyUI, repite los pasos de exportar, editar, copiar y pegar para esa conexión.
+
+<a id="troubleshooting"></a>
 
 ## Solución de problemas
 
 | Problema                                          | Qué revisar                                                                                                                                                                                                                 |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | Marinara reporta un JSON de flujo de trabajo no válido | Para ComfyUI local, revisa las comillas, las comas y los corchetes después de agregar los marcadores de posición. Para RunPod, solo los marcadores de posición numéricos deben ir sin comillas; todos los marcadores de posición de texto y el resto de la plantilla aún necesitan una sintaxis JSON correcta. |
 | El prompt o el marcador de posición literal llega a un nodo | Confirma que el token esté escrito exactamente como se indica y que el flujo de trabajo pegado sea la versión API recién exportada.                                                                                          |
 | La imagen ignora las dimensiones solicitadas       | Pon `%width%` y `%height%` en el nodo de imagen latente o el nodo de tamaño equivalente que realmente alimenta el sampler.                                                                                                    |
@@ -176,7 +187,7 @@ Esto puede dar resultados más consistentes que un solo flujo de trabajo genéri
 | El trabajo se completa pero Marinara no recibe ninguna imagen | Agrega una salida **SaveImage** conectada y prueba de nuevo el flujo de trabajo directamente en ComfyUI.                                                                                                                     |
 | Un nodo de imagen de referencia falla             | Para un nodo **LoadImage** local normal, usa un marcador de posición `%reference_image_name...%`. Usa base64 sin procesar solo con un nodo diseñado para ello, y confirma que la función de Marinara realmente proporcionó una referencia. |
 | Una URL de ComfyUI remota o de LAN está bloqueada | Para las conexiones de imagen, activa `IMAGE_LOCAL_URLS_ENABLED`. Haz que ComfyUI escuche en la interfaz de red y revisa el firewall del host. No expongas un servidor de ComfyUI sin autenticación a la internet pública.    |
-| ComfyUI responde con 401 o 403                    | El proxy delante de ComfyUI rechazó la solicitud. Ingresa su credencial en **API key** y los encabezados adicionales en **Custom Request Headers**, y luego vuelve a ejecutar **Test image**. Consulta [Usar un proxy con autenticación](#use-an-authenticated-proxy). |
+| ComfyUI responde con 401 o 403 | El proxy delante de ComfyUI rechazó la solicitud. Ingresa su credencial en **API key** y los encabezados adicionales en **Custom request headers**, y luego vuelve a ejecutar **Test image**. Consulta [Usar un proxy con autenticación](#use-an-authenticated-proxy). |
 | Error: `Outbound response exceeded N bytes`      | La respuesta superó el límite en memoria (30 MiB de forma predeterminada). Los metadatos incrustados del flujo de trabajo o de las imágenes de referencia pueden causarlo. Desactiva los metadatos en ComfyUI, o sube `IMAGE_GEN_MAX_RESPONSE_BYTES` en el `.env` de Marinara y reinicia Marinara. |
 | Una generación de imagen larga agota el tiempo de espera | Aumenta `COMFYUI_GEN_TIMEOUT` en el `.env` de Marinara. El valor se mide en segundos y es `2400` de forma predeterminada.                                                                                                     |
 | Una generación de video larga agota el tiempo de espera | Aumenta `VIDEO_GEN_TIMEOUT_MS` en el `.env` de Marinara. El valor se mide en milisegundos y es `1800000` (30 minutos) de forma predeterminada.                                                                                |
@@ -186,7 +197,7 @@ Esto puede dar resultados más consistentes que un solo flujo de trabajo genéri
 
 - [Proveedores y configuración de generación de imágenes](image-providers.md) cubre todos los servicios de imagen compatibles y los ajustes de imagen compartidos.
 - [Generación de video de escena](scene-video.md) cubre las conexiones de video y todas las superficies de video de escena.
-- [Storyboards de LTX 2.3 en Game Mode](../game/ltx-2-3-storyboards.md) cubre un flujo de trabajo de la API de LTX Director, los marcadores de posición y los ajustes de Game recomendados.
+- [Storyboards de LTX 2.3 en Game Mode](ltx-2-3-storyboards.md) cubre un flujo de trabajo de la API de LTX Director, los marcadores de posición y los ajustes de Game recomendados.
 - [Perfiles de estilo de imagen](style-profiles.md) explica los estilos de prompt reutilizables de Marinara.
 - [Agente Illustrator](illustrator-agent.md) cubre la ilustración automática de escenas.
 - [Referencia de configuración del servidor](../CONFIGURATION.md) documenta el acceso a la red local y los tiempos de espera de ComfyUI.

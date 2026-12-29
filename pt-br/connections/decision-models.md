@@ -2,9 +2,11 @@
 
 Um modelo de decisão é um modelo pequeno que responde a perguntas curtas sobre o seu chat para Marinara, como "Does the latest message move the scene to a new place?" ou "What is Kaelen's mood: angry, sad or calm?". Alguns também podem analisar as imagens e os clipes do chat. Lorebooks, agentes personalizados, prompts, chats em grupo e o Illustrator o usam. Ele é opcional. Sem um, os chats continuam funcionando e cada recurso usa o comportamento alternativo descrito em [Onde Marinara o usa](#where-marinara-uses-it).
 
-As respostas dele controlam o que Marinara faz e nunca são publicadas no chat. Veja os tipos de pergunta e exemplos em [O que um modelo de decisão pode responder](#what-a-decision-model-can-answer).
+Marinara usa as respostas do modelo de decisão para decidir o que fazer e nunca as publica no chat. Veja [O que um modelo de decisão pode responder](#what-a-decision-model-can-answer) para conhecer os tipos de pergunta e exemplos.
 
 Nosso conselho: deixe em **Nenhum** se estiver em dúvida. Se quiser decisões, use o Sidecar (o modelo embutido), se já o baixou, ou um modelo de chat em um servidor que você já roda. Nenhum dos dois custa nada a mais.
+
+<a id="what-a-decision-model-can-answer"></a>
 
 ## O que um modelo de decisão pode responder
 
@@ -41,6 +43,8 @@ Outras listas que funcionam bem: o tipo de cena (`combat`, `dialogue`, `explorat
 
 Alguns recursos usam o próprio número em vez de sim ou não. A [ordem de resposta Smart](../chats/group-chats.md#response-order-individual-only) pontua a probabilidade de cada personagem falar em seguida e escolhe a maior. O [Advanced Memory](../agents/memory.md#optional-decision-model) pontua a relevância de cada cena passada. **Testar decisões**, no Peek Prompt, mostra a pontuação de cada declaração, o que ajuda você a escolher um limiar. Veja [Como testar declarações de decisão](../chats/peek-prompt.md#testing-decision-statements).
 
+<a id="pictures-and-clips"></a>
+
 ### Imagens e clipes
 
 Um modelo de decisão embutido que lê imagens pode responder aos mesmos tipos de pergunta sobre as imagens do chat, como `The picture shows the character at the beach`. Liquid d1, Valen e Winnow leem imagens, e a versão completa do Valen também lê clipes curtos. Os outros modelos e todas as conexões hospedadas ou de servidor só leem texto e nunca recebem imagens.
@@ -51,6 +55,8 @@ As imagens nunca são enviadas a menos que você peça, porque cada uma torna a 
 - Em uma entrada de lorebook, configure **Mostrar ao modelo de decisão** abaixo do campo **Decisão**. Veja [Ativação por decisão](../lorebooks/entries.md#decision-activation).
 - Na pergunta de ativação de um agente personalizado, configure **Mostrar ao modelo de decisão**. Veja [Perguntas de ativação](../agents/custom-agents.md#activation-questions).
 - Para os recursos de imagem do próprio Marinara, veja [Recursos que analisam imagens](#features-that-look-at-pictures).
+
+<a id="what-a-model-page-lists"></a>
 
 ### O que a página de um modelo lista
 
@@ -78,6 +84,8 @@ Um teste bem-sucedido mostra a probabilidade de sim e quanto tempo a resposta le
 Se não funcionar, a mensagem diz por quê. Causas comuns: a chave foi recusada, o serviço está limitando as solicitações, o modelo embutido não está rodando ou a resposta passou do tempo limite. Veja [Solução de problemas](#troubleshooting).
 
 As opções que não podem responder agora continuam na lista, em cinza, com o motivo. Escolher **None** desativa as decisões sem excluir nenhuma pergunta de ativação nem declaração de decisão.
+
+<a id="which-one-to-pick"></a>
 
 ### Qual escolher
 
@@ -112,9 +120,11 @@ A configuração **Thinking** (raciocínio) controla o que acontece quando um mo
 | **Off (always answer in one word)** (desativado: sempre responder em uma palavra) | Um modelo que não consegue responder em uma palavra não fornece resposta. |
 | **Allowed (let the model think first)** (permitido: deixar o modelo raciocinar antes) | Nunca pede ao modelo para pular o raciocínio. |
 
-Um modelo que raciocina antes leva segundos; por isso, por padrão, ele só responde nas verificações que rodam depois que a resposta aparece na tela, como as de agentes de pós-processamento. Para que ele também avalie os agentes que rodam antes da resposta, ative **Also gate agents that run before the reply** (avaliar também os agentes que rodam antes da resposta). Assim, cada resposta passa a esperar por ele.
+Um modelo que raciocina antes leva segundos; por isso, por padrão, ele só responde nas verificações que rodam depois que a resposta aparece na tela, como as de agentes de pós-processamento. Para que o modelo também decida se os agentes que rodam antes da resposta devem rodar, ative **Also gate agents that run before the reply** (avaliar também os agentes que rodam antes da resposta). Assim, cada resposta passa a esperar pela resposta do modelo.
 
-As probabilidades de sim ou não de um modelo de chat geral funcionam com um limiar, mas não foram treinadas para ser calibradas como as de um modelo criado para decisões. Um ambiente de execução que não retorna log-probabilidades responde com 1 ou 0 fixos. Ajuste os limiares com os seus próprios chats.
+Você pode usar um limiar com as probabilidades de sim ou não de um modelo de chat geral, mas o modelo não foi treinado para torná-las tão precisas quanto as de um modelo criado para decisões. Se o ambiente de execução não retornar log-probabilidades, cada resposta será exatamente 1 ou 0. Ajuste os limiares com os seus próprios chats.
+
+<a id="on-a-server-you-already-run"></a>
 
 ### Em um servidor que você já executa
 
@@ -127,6 +137,8 @@ Se o seu modelo de chat roda no Ollama, LM Studio, llama.cpp ou outro servidor c
 Você também pode criá-lo por conta própria. Use uma conexão Decision com a fonte **OpenAI-compatible chat model (Ollama, LM Studio, llama.cpp)** (modelo de chat compatível com OpenAI), o mesmo endereço da sua conexão de chat (por exemplo, `http://localhost:11434/v1` para Ollama) e o nome do modelo que o servidor usa.
 
 Ele é consultado como o Sidecar: uma palavra de sim ou não por declaração. As declarações vão uma por vez, porque Marinara não tem como saber quantas requisições o seu servidor processa ao mesmo tempo. **Raciocínio** é sempre **Automático** para uma conta. Um servidor em outro computador precisa de `PROVIDER_LOCAL_URLS_ENABLED`. Veja [Conectar um modelo local ou auto-hospedado](local-self-hosted.md).
+
+<a id="set-up-a-decision-connection"></a>
 
 ## Configurar uma conexão Decision
 
@@ -154,9 +166,11 @@ Um modelo de decisão tem estes campos. Clique no modelo no painel para abrir **
 
 TypeSafe envia para `https://api.typesafe.ai`. Você pode trocar a **Base URL** (URL base) dela pelo endereço de outro servidor que execute a API da TypeSafe, sem `/v1/systemone`. A chave da TypeSafe continua necessária e é enviada a esse servidor. **Custom System One endpoint** aceita um servidor System One que você executa, como Open-Jev ou [Strands decider](#run-strands-decider-yourself). Informe o endereço dele sem `/v1/systemone`. Um servidor de modelos de chat como o Ollama não fala System One. Para ele, use **OpenAI-compatible chat model**.
 
+<a id="through-nanogpt"></a>
+
 ### Pelo NanoGPT
 
-NanoGPT lista os próprios modelos de decisão, como Jev Latest, e responde por sua Decisions API com a sua chave do NanoGPT. Alguns estão incluídos em uma assinatura do NanoGPT; os demais são cobrados do seu saldo.
+O NanoGPT lista seus próprios modelos de decisão, como Jev Latest, e responde pela API Decisions usando sua chave do NanoGPT. Alguns modelos estão incluídos na assinatura, e os demais são cobrados do seu saldo.
 
 1. Conecte o NanoGPT como de costume. Em **Nova conexão**, a aba **Decisão** também o lista.
 2. Em **Encontrado em NanoGPT – usar para:**, marque **Decisão**. Marinara escolhe um modelo de decisão incluído no seu plano, dando prioridade ao Jev Latest.
@@ -165,6 +179,8 @@ NanoGPT lista os próprios modelos de decisão, como Jev Latest, e responde por 
 Os modelos de decisão ficam fora de todas as listas de modelos de chat, porque não podem conversar.
 
 Por padrão, o NanoGPT decide se uma solicitação usa a assinatura ou o saldo. Para usar sempre o saldo, abra **Editar modelo** no modelo de decisão e digite `{"x-billing-mode": "paygo"}` em **Cabeçalhos de requisição personalizados**.
+
+<a id="through-openrouter-or-google-gemini"></a>
 
 ### Pelo OpenRouter ou Google Gemini
 
@@ -184,19 +200,23 @@ Alguns serviços hospedados às vezes levam mais de 1,5 segundo para responder, 
 
 Excluir uma conexão cuja chave é usada para decisões mostra um aviso. A conexão Decision passa a precisar de um novo vínculo e, até lá, as decisões não fornecem resposta. Arquivos de conexão importados nunca contêm chaves de API nem vínculos com conexões emprestadas, então restaure-os manualmente.
 
+<a id="where-marinara-uses-it"></a>
+
 ## Onde Marinara o usa
 
-- As [perguntas de ativação](../agents/custom-agents.md#activation-questions) decidem se um agente personalizado roda. Sem resposta: a pergunta não o impede. As palavras-chave e a **Trigger Cadence** (cadência de ativação) continuam valendo.
+- As [perguntas de ativação](../agents/custom-agents.md#activation-questions) decidem se um agente personalizado roda. Sem resposta: a pergunta não impede o agente de rodar. As palavras-chave e a **Trigger Cadence** (cadência de ativação) continuam valendo.
 - As [declarações em prompts](../prompts/conditional-prompts.md#asking-the-decision-model) escolhem texto quando o prompt de um chat ou agente é montado. Sem resposta: a decisão vale não; assim, um bloco de decisão usa o seu ramo `{{else}}`, se houver.
-- Os [campos Decision de lorebooks](../lorebooks/entries.md#decision-activation) verificam Require ou Trigger durante a análise dos lorebooks. Sem resposta: Require não pode admitir uma nova entrada e Trigger não acrescenta nenhuma via. As retenções Sticky e as vias normais de Trigger continuam valendo.
+- Os [campos Decision de lorebooks](../lorebooks/entries.md#decision-activation) verificam Require ou Trigger durante a análise dos lorebooks. Sem resposta: uma entrada Require não pode ser ativada, e a declaração Trigger não ativa uma entrada. Uma entrada que **Fixa** já mantém ativa continua ativa, e uma entrada Trigger ainda pode ser ativada pelas suas chaves.
 - A [ordem de resposta Smart](../chats/group-chats.md#response-order-individual-only) pontua quem fala em seguida em um chat em grupo, se estiver ativada. Sem resposta: a ordem Smart faz a chamada normal à IA.
-- [Automate active characters](../chats/group-chats.md#automate-active-characters-merged-only) pergunta quem está na cena antes de cada resposta em um grupo de Roleplay no modo Merged, se estiver definido como **Decision model** (modelo de decisão). Sem resposta: se nenhum personagem receber resposta, usa a última cena do Character Tracker ou mantém a lista.
+- [Automate active characters](../chats/group-chats.md#automate-active-characters-merged-only) pergunta quem está na cena antes de cada resposta em um grupo de Roleplay no modo Merged, se estiver definido como **Decision model** (modelo de decisão). Sem resposta: se nenhum personagem receber resposta, Marinara usa a última cena do Character Tracker ou mantém a lista atual.
 - As [verificações do modelo de decisão do Illustrator](../media/scene-backgrounds.md#check-every-reply-with-a-decision-model) verificam cada resposta de Roleplay em busca de um novo lugar ou de uma mudança de clima, se estiverem ativadas nas configurações do Illustrator do chat. Sem resposta: os planos de fundo só mudam quando o Illustrator ou o World State pede, como antes.
 - O [Advanced Memory Recall](../agents/memory.md#optional-decision-model) pode usar um modelo de decisão próprio para os limites de cena e a seleção de memórias em Roleplay. Ative **Use Decision model** (usar modelo de decisão) nas configurações de Advanced Memory desse chat. Sem resposta: as decisões que falham recorrem à recuperação normal ou às verificações de cena normais. Os resumos continuam usando o modelo auxiliar.
 
 - Os [recursos que analisam imagens](#features-that-look-at-pictures) verificam imagens novas, pulam repetições, reutilizam planos de fundo e sinalizam rostos de sprites, se estiverem ativados. Eles precisam de um modelo de decisão que leia imagens.
 
 Uma pergunta de ativação decide se um agente roda. Uma declaração de decisão dentro do prompt dele decide o que esse agente recebe ao rodar. Use `{{#if decision:"..."}}` para condições de sim ou não e `{{#if decision_choice:"..." == "..."}}` para uma escolha entre respostas.
+
+<a id="features-that-look-at-pictures"></a>
 
 ### Recursos que analisam imagens
 
@@ -211,6 +231,8 @@ Eles precisam de um modelo de decisão embutido que leia imagens (Liquid d1, Val
 | **Sinalizar rostos que não correspondem à expressão** | Janela **Gerar sprites**, só para expressões | Analisa cada rosto depois de desenhado e marca os que talvez não mostrem a expressão, para que você possa desmarcá-los ou desenhá-los de novo. Veja [Gerar sprites com IA](../characters/sprites.md#generate-sprites-with-ai). |
 
 Uma verificação que não consegue rodar porque o modelo está desligado, lento ou falha conta como aprovada: a imagem é mantida como foi criada.
+
+<a id="what-the-model-sees"></a>
 
 ## O que o modelo vê
 
@@ -231,6 +253,8 @@ Um serviço de decisão hospedado recebe essas listas junto com as mensagens.
 
 **Advanced Memory** usa um modelo de decisão próprio por chat, e não a regra das últimas 5 mensagens. As verificações de cena leem a janela relevante do histórico. A recuperação envia o texto da conversa recente e até 24 resumos arquivados pré-selecionados, ou mais, se **Maximum recalled scenes** (máximo de cenas recuperadas) for maior, e depois as mensagens originais das cenas que o modelo escolheu, após as verificações de acesso dos personagens. Os serviços hospedados recebem esses textos, às vezes em vários lotes. Cada etapa da recuperação normalmente recebe de 10 a 25 segundos, de acordo com a velocidade do modelo. As duas etapas dividem 40 segundos por resposta, então uma etapa pode receber menos de 10 segundos. As memórias sem resposta a tempo recorrem à recuperação normal. Veja [Modelo de decisão opcional](../agents/memory.md#optional-decision-model).
 
+<a id="thresholds"></a>
+
 ## Limiares
 
 As probabilidades não são comparáveis entre modelos. O mesmo exemplo pode pontuar 0,99 em um e 0,2 em outro. O limiar padrão de sim ou não depende do modelo:
@@ -242,6 +266,8 @@ As probabilidades não são comparáveis entre modelos. O mesmo exemplo pode pon
 O ajuste **Run when probability is at least** (rodar quando a probabilidade for pelo menos) de um agente substitui esse padrão. O editor oferece restaurar a recomendação do modelo quando o valor salvo é diferente. Confira esse ajuste sempre que trocar de modelo. As declarações em prompts e os campos Decision de lorebooks usam o padrão do modelo, e o limiar de um agente não muda o deles.
 
 Um Open-Jev hospedado por você em uma conexão Custom System One continua usando 0,5, porque Marinara não consegue calibrar endpoints personalizados arbitrários. Os resultados dele podem diferir dos do Open-Jev embutido, inclusive tratando como não um resultado positivo abaixo de 0,5.
+
+<a id="time-limits"></a>
 
 ## Tempos limite
 
@@ -263,13 +289,17 @@ Estas ficam na engrenagem **Decision settings**:
 - **Decision statements per turn** (declarações de decisão por turno) limita o planejamento das declarações de prompts e lorebooks. Padrão de 32, até 255. Essa cota se aplica em várias etapas e não é um limite único para todas as solicitações ou gastos de um turno. As perguntas de ativação de agentes e a ordem de resposta Smart são separadas. Veja [Limites e custo](../prompts/conditional-prompts.md#limits-and-cost).
 - **Also gate agents that run before the reply** e **Thinking** aparecem nas opções do modelo embutido que podem raciocinar. O **Built-in decision model** nunca raciocina, então não tem nenhuma das duas.
 
+<a id="plan-for-wrong-answers"></a>
+
 ## Prepare-se para respostas erradas
 
 Qualquer modelo pode responder errado, e respostas sim corretas podem ficar perto do limiar.
 
-- Use uma decisão para refinar uma resposta, nunca para algo indispensável ao chat. Uma decisão perdida deve deixar a resposta menos adaptada, não quebrá-la.
+- Use uma decisão para refinar uma resposta, nunca para algo indispensável ao chat. Se uma decisão estiver errada ou faltar, a resposta deve ficar menos adaptada, sem deixar de funcionar.
 - Não condicione consentimento, avisos de conteúdo ou instruções de segurança a uma decisão.
-- Para um agente que só roda por pergunta de ativação, configure **Bypass the question after this many messages** (ignorar a pergunta após este número de mensagens), para impedir que um modelo que sempre responde não o silencie para sempre.
+- Para um agente que só roda por pergunta de ativação, configure **Bypass the question after this many messages** (ignorar a pergunta após este número de mensagens), para que o agente possa rodar mesmo se o modelo sempre responder não.
+
+<a id="troubleshooting"></a>
 
 ## Solução de problemas
 
@@ -287,9 +317,13 @@ Qualquer modelo pode responder errado, e respostas sim corretas podem ficar pert
 
 Para ver as pontuações e as saídas das decisões durante a geração, ative o Debug Mode ou defina o nível de log como debug. Veja [Níveis de log](../CONFIGURATION.md#logging-levels). Para testar as suas próprias declarações sem gerar uma resposta, abra **Peek Prompt → Decision diagnostics → Test decisions** (Peek Prompt → diagnóstico de decisões → testar decisões). Os testes explícitos chamam o modelo selecionado e podem gerar cobranças em um serviço hospedado. Veja [Como testar declarações de decisão](../chats/peek-prompt.md#testing-decision-statements).
 
+<a id="let-marinara-install-a-decision-model"></a>
+
 ## Deixar Marinara instalar um modelo de decisão
 
 O **Modelo de decisão embutido** é um modelo criado para decisões que Marinara baixa e roda no seu computador, ao lado do seu modelo de chat. Nada sai do seu computador. O uso de memória dele se soma ao do seu modelo de chat. Se você já roda um modelo local, experimente as decisões dele primeiro.
+
+<a id="which-built-in-decision-model"></a>
 
 ### Qual modelo de decisão embutido escolher
 
@@ -330,6 +364,8 @@ Outros controles da página:
 - **Reinstalar** aparece quando o modelo instalado não consegue iniciar porque os arquivos ou o ambiente de execução dele estão ausentes ou desatualizados, geralmente depois de uma atualização. O modelo fica marcado como **Precisa reinstalar**. Reinstalar mantém os arquivos que já foram baixados e estão íntegros, então geralmente só o ambiente de execução é baixado de novo.
 
 A primeira resposta de um modelo depois que ele inicia é mais lenta; por isso, Marinara faz uma pergunta de aquecimento enquanto ele carrega. Se ela falhar, o modelo inicia mesmo assim e a primeira pergunta real absorve o atraso. Se o modelo parar logo depois de iniciar, a página informa o motivo, por exemplo, que o processador não tem um recurso de que ele precisa.
+
+<a id="run-strands-decider-yourself"></a>
 
 ### Como executar Strands decider por conta própria
 

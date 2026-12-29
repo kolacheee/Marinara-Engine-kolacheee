@@ -61,6 +61,8 @@ O nome do chat é só para você. Ele não é enviado ao modelo.
 
 Veja [Configurações do chat](chat-settings.md) para saber como abrir o painel.
 
+<a id="delete-a-chat"></a>
+
 ## Excluir um chat
 
 1. Clique no ⋯ da linha do chat, ou clique com o botão direito na linha, e escolha **Excluir**. Em uma tela sensível ao toque, você também pode deslizar a linha para a esquerda, ou mantê-la pressionada, e tocar em **Excluir**.
@@ -76,6 +78,8 @@ Se o chat tiver várias ramificações, uma caixa de diálogo diz quantas são e
 Para gerenciar as ramificações sem excluir o chat, veja [Ramificações de chat](branches.md).
 
 A configuração geral do aplicativo **Confirmar antes de excluir** decide se Marinara pergunta antes de um chat, personagem, persona, lorebook ou preset ir para Excluídos recentemente. Ela vem desativada por padrão, porque **Desfazer** e **Excluídos recentemente** trazem o item de volta. Encontre-a em **Configurações → Geral → Confirmações e ajuda**. A exclusão definitiva (**Excluir agora** ou **Esvaziar lixeira** em Excluídos recentemente) sempre pede confirmação.
+
+<a id="recently-deleted"></a>
 
 ### Excluídos recentemente
 
@@ -138,6 +142,8 @@ Cada linha mostra a quantidade de mensagens depois do tempo desde o último uso.
 
 A lista mostra 40 chats no início e acrescenta os próximos 40 conforme você rola para perto do fim.
 
+<a id="when-the-list-updates"></a>
+
 ## Quando a lista é atualizada
 
 Para manter o aplicativo rápido, a lista de chats não recarrega o tempo todo:
@@ -148,6 +154,8 @@ Para manter o aplicativo rápido, a lista de chats não recarrega o tempo todo:
 - Um chat aberto na tela verifica a cada 15 segundos, e sempre que você volta a ele, se outro dispositivo adicionou um turno, um swipe ou uma edição à mensagem mais recente. Se isso aconteceu, os novos turnos aparecem sozinhos, e a lista de Chats também atualiza. A verificação espera enquanto este dispositivo escreve uma resposta ou salva uma mudança.
 - O servidor não consegue enviar outras mudanças ao seu dispositivo por iniciativa própria. Se dois dispositivos estão abertos lado a lado, saia do aplicativo e volte para ver as mudanças do outro nas configurações, nas mensagens antigas ou em outros chats.
 
+<a id="selecting-multiple-chats"></a>
+
 ## Como selecionar vários chats
 
 1. Clique no botão de marca de seleção, **Select chats** (selecionar chats), no topo da lista.
@@ -156,9 +164,11 @@ Para manter o aplicativo rápido, a lista de chats não recarrega o tempo todo:
 
 **Exportar** baixa os chats selecionados como um arquivo `.zip` de arquivos `.jsonl`. **Excluir** remove os chats (se **Confirmar antes de excluir** estiver ativado, uma caixa de diálogo **Excluir N chats?** pede confirmação antes), e uma mensagem **N chats movidos para Excluídos recentemente** com **Desfazer** aparece por alguns segundos. **Desfazer** restaura todos eles; depois disso, restaure-os em [Excluídos recentemente](#recently-deleted) em até 30 dias. Clique de novo no botão de marca de seleção para sair do modo de seleção. Trocar de aba também limpa a seleção.
 
+<a id="applying-a-chat-setup-to-several-chats"></a>
+
 ### Aplicar uma configuração de chat a vários chats
 
-Nas abas Conversation e Roleplay, **Configuração de chat** aplica uma [configuração de chat](settings-profiles.md) a todos os chats selecionados. Escolha **Padrão** para restaurar as configurações padrão, o que desativa as mensagens autônomas. A consciência entre chats vem ativada por padrão, então Padrão a mantém ativada. Para desativar as duas opções em vários chats de uma vez, salve uma configuração de chat com ambas desativadas e aplique-a.
+Nas abas Conversation e Roleplay, **Configuração de chat** aplica uma [configuração de chat](settings-profiles.md) a todos os chats selecionados. Escolha **Padrão** para restaurar as configurações padrão, o que desativa as mensagens autônomas. A consciência entre chats vem ativada por padrão, então aplicar **Default** a mantém ativada. Para desativar as duas opções em vários chats de uma vez, salve uma configuração de chat com ambas desativadas e aplique-a.
 
 1. Selecione os chats e clique em **Configuração de chat**.
 2. Escolha uma configuração de chat na lista.

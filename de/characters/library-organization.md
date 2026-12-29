@@ -2,6 +2,8 @@
 
 Die Seite **Characters** (Charaktere) in der Bibliothek rechts listet jeden Charakter auf, den du erstellt oder importiert hast. Darin suchst und sortierst du, gruppierst Charaktere in Ordner, markierst Favoriten, filterst nach Tags und exportierst oder löschst mehrere Charaktere auf einmal.
 
+<a id="the-characters-page"></a>
+
 ## Die Seite „Characters“
 
 Öffne **Library → Characters** (Bibliothek → Charaktere). Die Seite zeigt deine Charaktere als Porträtkarten. Oben findest du:
@@ -22,6 +24,8 @@ In einem breiten Fenster liegt die Characters-Seite wie die Startseite und die a
 
 Klick auf eine Karte, um den Charakter zu öffnen. Mit ihrer Schaltfläche **Chat** (Chatten) startest du einen Chat mit diesem Charakter. Hast du viele Charaktere, klick unten auf **Load more** (Mehr laden). Mit der Tastatur wechselst du über die Pfeiltasten zwischen den Kartennamen (<kbd>Home</kbd> und <kbd>End</kbd> führen zum ersten und letzten), und <kbd>Enter</kbd> öffnet die Karte.
 
+<a id="very-wide-windows-the-side-panel"></a>
+
 ### Sehr breite Fenster: das Seitenpanel
 
 Wenn die Seite selbst sehr breit ist (ab etwa 2.560 Pixeln bei geöffneter Seitenleiste, etwa auf einem Ultrawide-Monitor), zeigen Characters, Personas, Lorebooks und Presets ein **Seitenpanel** neben der Liste. Die Liste behält ihre übliche Breite von etwa 1.300 Pixeln, das Panel steht direkt daneben, und beide sind gemeinsam auf der Seite zentriert. Dasselbe gilt für die Dokumentation, die Einstellungen, die Startseite und einen Chat mit daneben angedockten Fenstern. Schmalere Fenster, auch solche mit 1.920 oder 1.440 Pixeln, ändern sich nicht. Seiten ohne Seitenpanel (die Editoren, Verbindungen, Chat-Setups, Regex-Skripte und Conversation-Chats) stehen stattdessen zentriert mit dieser einen Breite, statt sich über den Bildschirm zu erstrecken. Auf Professor Maris Seite bleiben ihre Antworten und dein Eingabefeld auf jedem Bildschirm bei einer zentrierten Lesebreite von etwa 800 Pixeln.
@@ -31,6 +35,8 @@ Wenn die Seite selbst sehr breit ist (ab etwa 2.560 Pixeln bei geöffneter Seite
 - Bei einem Lorebook zeigt es die Einträge als Tabelle (Schlüsselwörter, Tokens, Auslösebedingungen); klick auf einen Eintrag, um ihn zu lesen. Bei einem Preset zeigt es dessen Details und die Chats, die es verwenden. Beide bieten **Editor öffnen** und **Daneben öffnen**.
 - **Daneben öffnen** öffnet den Eintrag auf der zweiten Seite der geteilten Ansicht, während die Liste auf der ersten bleibt. In der geteilten Ansicht ist jede Seite schmaler, deshalb wird das Panel dort ausgeblendet.
 - **Panel ausblenden** in der Titelzeile des Panels blendet es auf Seiten dieser Art (Characters, Lorebooks …) auf allen Geräten aus. **Panel anzeigen** neben dem Seitentitel holt es zurück.
+
+<a id="a-cards-actions"></a>
 
 ### Aktionen einer Karte
 
@@ -55,6 +61,8 @@ Zieh eine Karte vor oder hinter eine andere. Das Sortiermenü wechselt zu **My o
 3. Zieh eine Karte auf den Ordner oder nutze **Move to folder** im Menü der Karte.
 
 Ein geöffneter Ordner ohne Inhalt zeigt an, dass er leer ist und wie du ihn füllst. Klick auf den Namen eines Ordners, um ihn ein- oder auszuklappen. Die Zahl neben dem Namen gibt an, wie viele Charaktere darin liegen. **Delete folder** (Ordner löschen) im **⋯**-Menü des Ordners entfernt nur den Ordner: Seine Charaktere wandern zurück auf die Seite.
+
+<a id="export-or-delete-many-characters"></a>
 
 ### Mehrere Charaktere exportieren oder löschen
 
@@ -81,6 +89,8 @@ Oben im Panel hast du diese Möglichkeiten:
 Öffnest du einen Charakter zum Bearbeiten und kehrst zurück, behält die vollständige Bibliothek die ausgewählte Karte, die Sortierreihenfolge und die Scroll-Position.
 
 Jede Zeile zeigt den Avatar, den Namen, optional eine Titelzeile, Ersteller und Version, bis zu 3 Tags und eine grobe Token-Schätzung. Ein kleines Stern-Abzeichen kennzeichnet einen Favoriten. Zeigst du auf eine Zeile, erscheinen **Duplicate** und **Delete**. Hast du viele Charaktere, klick unten auf **Load more**, um die nächste Seite zu laden.
+
+<a id="search"></a>
 
 ## Suche
 
@@ -111,7 +121,7 @@ Das Sortier-Dropdown des klassischen Panels bietet:
 | **Meiste Tokens** | Die größten Karten zuerst, nach der geschätzten Größe, die in jeder Zeile steht. Ordner werden nach der Summe ihrer Karten sortiert. |
 | **Wenigste Tokens** | Die kleinsten Karten zuerst. |
 
-Die Größensortierungen helfen dir, Karten zu finden, die du kürzen oder ausbauen möchtest. Die Zahl ist eine Schätzung des karteneigenen Texts, keine Zählung mit dem Tokenizer deines Modells. Personas, Lorebooks und Prompt-Presets bieten dieselben beiden Sortierungen.
+Die Sortierung nach Größe hilft dir, Karten zu finden, die du kürzen oder ausbauen möchtest. Die Zahl schätzt den Umfang des Kartentexts selbst und stammt nicht vom Tokenizer deines Modells. Personas, Lorebooks und Prompt-Presets bieten dieselben beiden Sortierungen.
 
 Für eine manuelle Reihenfolge ziehst du eine Zeile nach oben oder unten oder drückst auf einer fokussierten Zeile <kbd>Alt</kbd>+<kbd>Up</kbd> oder <kbd>Alt</kbd>+<kbd>Down</kbd>. Beides stellt die Sortierung auf **Manual order** um.
 
@@ -127,13 +137,15 @@ Um einen Charakter wieder herauszunehmen, zeig im Ordner auf seine Zeile und kli
 
 Auf einem Touchscreen hältst du eine Zeile gedrückt, um sie aufzunehmen, und ziehst sie dann. Eine normale Wischbewegung scrollt weiterhin.
 
-Um mehrere auf einmal zu verschieben, hältst du eine Zeile und tippst mit einem zweiten Finger auf weitere Zeilen, um sie als Stapel mitzunehmen. Lass den Stapel dann auf einem Ordner los.
+Um mehrere auf einmal zu verschieben, hältst du eine Zeile und tippst mit einem zweiten Finger auf weitere Zeilen, um sie zu einem Stapel hinzuzufügen. Zieh den Stapel dann auf einen Ordner.
 
 Um einen Ordner zu löschen, zeig auf ihn und klick auf seine Papierkorb-Schaltfläche. Bei einem Ordner mit Charakteren kommt eine Rückfrage: **Delete "name"? Its N characters will stay in the library and move out of the folder.** Ein leerer Ordner verschwindet sofort. Das Löschen eines Ordners löscht nie die Charaktere darin.
 
+<a id="folders-inside-folders"></a>
+
 ## Ordner in Ordnern
 
-Ein Ordner kann andere Ordner enthalten, bis zu sechs Ebenen tief. Ein Ordner **Fantasy** kann zum Beispiel für jede Serie einen eigenen Ordner enthalten. Ordner lassen sich auf den Seiten für Charaktere, Personas, Lorebooks, Presets, Regex-Skripte und Chat-Setups genauso verschachteln wie unter **Verbindungen**, in der Chatliste und in den klassischen Panels.
+Ein Ordner kann weitere Ordner enthalten, bis zu sechs Ebenen tief. Ein Ordner **Fantasy** kann zum Beispiel für jede Serie einen eigenen Ordner enthalten. Ordner lassen sich auf den Seiten für Charaktere, Personas, Lorebooks, Presets, Regex-Skripte und Chat-Setups genauso verschachteln wie unter **Verbindungen**, in der Chatliste und in den klassischen Panels.
 
 - Um einen Ordner in einem anderen anzulegen, öffne dessen **⋯**-Menü (oder klick mit der rechten Maustaste auf den Ordner), wähle **Neuer Unterordner** und gib einen Namen ein. In den klassischen Panels zeigst du auf den Ordner und klickst auf **Neuer Unterordner**.
 - Um einen Ordner in einen anderen zu legen, zieh ihn auf diesen Ordner (auf seinen Namen oder auf den Seiten für Charaktere und Personas auf die Mitte seines Bildes). Auf einem Touchscreen hältst du den Ordner zuerst gedrückt. Oder wähle in seinem **⋯**-Menü **Ordner verschieben** und dann das Ziel. **Oberste Ebene** holt ihn aus allen Ordnern heraus.
@@ -141,7 +153,7 @@ Ein Ordner kann andere Ordner enthalten, bis zu sechs Ebenen tief. Ein Ordner **
 
 Auf den Seiten für Charaktere und Personas zeigt ein geöffneter Ordner seine Unterordner oberhalb der Karten. Die Zurück-Zeile führt jeweils einen Ordner nach oben. Auf Listenseiten stehen Unterordner eingerückt unter ihrem übergeordneten Ordner; klappst du ihn zu, werden auch seine Unterordner ausgeblendet. Die Zahl neben einem Ordner zählt seinen Inhalt samt Unterordnern. Eine Suche zeigt jeden Ordner mit einem Treffer auf seiner jeweiligen Ebene. Auch Auswahlfenster, etwa für Presets und Lorebooks in den **Chat-Einstellungen**, zeigen Unterordner unter ihrem übergeordneten Ordner.
 
-Löschst du einen Ordner innerhalb eines anderen, wandert sein Inhalt samt Unterordnern in den übergeordneten Ordner. Löschst du einen Ordner auf der obersten Ebene, wandern seine Unterordner auf die oberste Ebene.
+Löschst du einen Ordner, der in einem anderen liegt, wandert sein Inhalt samt Unterordnern in den Ordner darüber. Löschst du einen Ordner auf der obersten Ebene, wandern seine Unterordner auf die oberste Ebene.
 
 Ein Ordner kann nicht in sich selbst oder in einem seiner eigenen Unterordner liegen, und die Verschachtelung darf nicht tiefer als sechs Ebenen sein. Versuchst du es trotzdem, erklärt Marinara den Grund.
 

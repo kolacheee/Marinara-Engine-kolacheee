@@ -1,8 +1,8 @@
 # Card Browser: buscar e importar personajes
 
-El **Card Browser** (Explorador de tarjetas), la página **Explorar en línea** de tu Biblioteca, busca tarjetas de personaje en sitios públicos y las importa a tu biblioteca desde dentro de Marinara, así que no tienes que descargar y subir archivos a mano. Las versiones anteriores lo llamaban **Bot Browser** o **Browser**.
+El **Card browser** (Explorador de tarjetas), la página **Explorar en línea** de tu Biblioteca, busca tarjetas de personaje en sitios públicos y las importa a tu biblioteca desde dentro de Marinara, así que no tienes que descargar y subir archivos a mano. Las versiones anteriores lo llamaban **Bot Browser** o **Browser**.
 
-Una tarjeta de personaje es un archivo que guarda el nombre, la personalidad, el saludo inicial y otros detalles de un personaje. No necesitas una cuenta ni una API key (clave de API) para explorar e importar con la configuración predeterminada.
+Una tarjeta de personaje es un archivo que contiene el nombre, la personalidad, el saludo inicial y otros detalles de un personaje. No necesitas una cuenta ni una API key (clave de API) para explorar e importar con la configuración predeterminada.
 
 ## Abrir el Card Browser
 
@@ -60,7 +60,9 @@ Algunas tarjetas no se pueden descargar, por ejemplo cuando su creador no lo per
 
 Escribe en el cuadro de búsqueda. No necesitas pulsar <kbd>Enter</kbd>. Marinara busca un momento después de que dejas de escribir, y de nuevo cuando vacías el cuadro o cambias un filtro. Cada fuente tiene su propio menú desplegable de orden. Haz clic en el botón **Actualizar** (la flecha circular) para ejecutar de nuevo la búsqueda.
 
-Debajo de los resultados están **Previous** (Anterior) y **Next** (Siguiente) con una etiqueta como **Page 2**. Cuando una fuente no puede informar un total, solo se muestra la página actual. **PlotLight** nunca informa un total, así que el encabezado dice **Browsing PlotLight** (Explorando PlotLight). Una página de PlotLight puede tener pocas tarjetas, o ninguna, y aun así tener más páginas. **Next** sigue activado, para que puedas continuar.
+Debajo de los resultados están **Previous** (Anterior) y **Next** (Siguiente) con una etiqueta como **Page 2**. Cuando una fuente no puede informar un total, solo se muestra la página actual. **PlotLight** nunca informa un total, así que el encabezado dice **Browsing PlotLight** (Explorando PlotLight). Una página de PlotLight puede mostrar solo unas pocas tarjetas, o ninguna, y aun así tener más páginas después. **Next** sigue activado, para que puedas seguir explorando.
+
+<a id="open-a-card-from-a-link"></a>
 
 ### Abrir una tarjeta desde un enlace
 
@@ -77,9 +79,9 @@ En la mayoría de las fuentes, la lista se arma a partir de los personajes de tu
 
 ## Más filtros
 
-La mayoría de las fuentes añaden un botón **Filters** (Filtros) con una insignia que cuenta los filtros activos. No aparece para **DataCat** ni **PlotLight**. El panel puede incluir:
+La mayoría de las fuentes añaden un botón **Filters** (Filtros) con una insignia que cuenta los filtros activos. No aparece para **DataCat** ni **PlotLight**. El panel puede contener:
 
-- Casillas de contenido, como **Lorebook** o **Alt Greetings**, que conservan solo los personajes que tienen esa característica. Un lorebook es información de fondo adicional que lleva un personaje.
+- Casillas de contenido, como **Lorebook** o **Alt Greetings**, que conservan solo los personajes que tienen esa característica. Un lorebook es información de fondo adicional que viene con un personaje.
 - **Sort Direction** (Dirección del orden), **Descending** o **Ascending**, en **ChubAI** y **Pygmalion**.
 - Cuadros **Min Tokens** y **Max Output Tokens**, que limitan los resultados por tamaño. Déjalos en blanco para usar el valor predeterminado de la fuente.
 - Un interruptor **Show Low Quality** (Mostrar baja calidad) en **JannyAI**. Está desactivado, lo que oculta las tarjetas que JannyAI marcó como de baja calidad.
@@ -101,7 +103,7 @@ Antes de empezar: para chatear con el personaje necesitarás una conexión de te
 3. Haz clic en **Import** (Importar). Se abre una ventana **Import Card** (Importar tarjeta) que pregunta **Where should this card live?** (¿Dónde debe guardarse esta tarjeta?).
 4. Opcionalmente, marca **Split description into fields** (Dividir la descripción en campos). Consulta [Opciones de importación](import-export.md#import-options).
 5. Haz clic en **Import as Character** (Importar como personaje) para añadirla a **Characters**, o en **Import as Persona** (Importar como persona) para añadirla a **Personas**.
-6. Si la tarjeta tiene un lorebook incrustado, un panel **Embedded lorebook found** (Lorebook incrustado encontrado) muestra cuántas entradas tiene. Haz clic en **Importar lorebook** para crear además un lorebook independiente, o en **No Import** (No importar) para mantenerlo solo dentro de la tarjeta. **Back** (Atrás) vuelve al paso 5.
+6. Si la tarjeta tiene un lorebook incrustado, un panel **Embedded lorebook found** (Lorebook incrustado encontrado) muestra cuántas entradas tiene. Haz clic en **Import lorebook** (Importar lorebook) para crear además un lorebook independiente, o en **Skip lorebook** (Omitir lorebook) para mantenerlo solo dentro de la tarjeta. Consulta [Tarjetas con un lorebook integrado](import-export.md#cards-with-a-built-in-lorebook). **Back** (Atrás) vuelve al paso 5.
 7. Espera mientras el botón muestra **Importing...** (Importando...). Un mensaje dice `Imported "Name" successfully!`
 8. Abre **Characters** (o **Personas**) para encontrarlo.
 
@@ -111,7 +113,7 @@ Si no funcionó: lee el mensaje de error del aviso emergente. En **JannyAI**, un
 
 Si la tarjeta que importas ya está en tu biblioteca (descargada antes de la misma página, o con el mismo nombre y creador), la importación se detiene en **Already in your library** (Ya está en tu biblioteca). Elige **Update "Name"** (Actualizar "Nombre") para actualizar tu copia en su lugar, **Add as a new character** (Agregar como personaje nuevo) para conservar ambas, o **Skip this card** (Omitir esta tarjeta). Para vincular la tarjeta a un personaje que llegó por otra vía, haz clic en **Update a character you already have…** (Actualizar un personaje que ya tienes…) en la ventana **Import Card** y elígelo de la lista. Consulta [Actualizar un personaje que ya tienes](import-export.md#update-a-character-you-already-have).
 
-Para buscar una versión más reciente de una tarjeta que descargaste aquí, abre el personaje, haz clic en **⋯** junto a **Save** (Guardar) y elige **Check for update** (Buscar actualización). El Card Browser se abre en esa tarjeta.
+Para buscar una versión más reciente de una tarjeta que descargaste aquí, abre el personaje, haz clic en **…** (**More actions**, Más acciones) junto a **Guardar** y elige **Buscar actualización**. El Card Browser se abre en esa tarjeta.
 
 ### Download as PNG
 
@@ -127,6 +129,8 @@ Haz clic en **Download as PNG** (Descargar como PNG) en la vista de detalle para
 | **PlotLight is busy.** | Espera los segundos que indica el mensaje y luego inténtalo de nuevo. |
 | **PlotLight doesn't offer this for download.** | Puede que el creador no permita las descargas, o que la tarjeta ya no sea pública. Usa **View on PlotLight** para comprobarlo. |
 | Una búsqueda falla o una fuente deja de funcionar. | Los sitios públicos cambian o bloquean el acceso en cualquier momento. Inténtalo más tarde, o descarga la tarjeta desde el sitio y usa la importación normal. Consulta [Importar y exportar tarjetas de personaje](import-export.md). |
+
+<a id="log-in-to-pygmalion"></a>
 
 ## Iniciar sesión en Pygmalion
 
@@ -144,10 +148,10 @@ La ventana tiene una sección de ayuda que repite estos pasos y un enlace **Webs
 
 Marinara comprueba primero el token con Pygmalion. Si Pygmalion lo rechaza, no se guarda nada y un mensaje explica por qué. Si Pygmalion deja de aceptarlo más adelante, Marinara cierra tu sesión y te pide que inicies sesión otra vez.
 
-El inicio de sesión se mantiene solo en la memoria del servidor. Nunca se guarda en un archivo, así que reiniciar el servidor de Marinara cierra tu sesión. Para cerrar la sesión por tu cuenta, abre de nuevo la ventana y haz clic en **Log Out** (Cerrar sesión). Para cerrar sesión por completo, cierra sesión también en pygmalion.chat.
+El inicio de sesión se conserva solo en la memoria del servidor. Nunca se guarda en un archivo, así que reiniciar el servidor de Marinara cierra tu sesión. Para cerrar la sesión por tu cuenta, abre de nuevo la ventana y haz clic en **Log Out** (Cerrar sesión). Para cerrar sesión por completo, cierra sesión también en pygmalion.chat.
 
 ## Guías relacionadas
 
 - [Importar y exportar tarjetas de personaje](import-export.md)
-- [Conectar con un proveedor de IA](../connections/connecting-to-a-provider.md)
+- [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md)
 - [Solución de problemas](../TROUBLESHOOTING.md)

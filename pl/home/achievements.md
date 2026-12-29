@@ -10,7 +10,7 @@ Osiągnięcia to ozdobne odznaki, które odblokowują się w trakcie korzystania
 
 W klasycznym układzie ekran główny ma też skrót **Osiągnięcia** (ikona pucharu). Na telefonie najpierw dotknij przycisku skrótów po lewej stronie zakładek.
 
-Otworzy się okno **Achievements**. Na górze jest podsumowanie, na przykład **W tym profilu odblokowano 12 z 52 osiągnięć.** Profil to twój zapisany zestaw danych aplikacji Marinara. Pod nim jest siatka kart.
+Otworzy się okno **Achievements**. Na górze jest podsumowanie, na przykład **W tym profilu odblokowano 12 z 52 osiągnięć.** Profil to twój zapisany zestaw danych aplikacji Marinara. Pod podsumowaniem jest siatka kart.
 
 - Zablokowana karta pokazuje **?????** i ikonę kłódki. Jej treści nie da się odczytać przed odblokowaniem.
 - Odblokowana karta pokazuje znacznik **unlocked** (odblokowane).
@@ -28,7 +28,7 @@ Marinara ma 52 wbudowane osiągnięcia: 24 w tabeli poniżej, w czterech kategor
 
 | Osiągnięcie | Kategoria | Jak je odblokować |
 | --- | --- | --- |
-| **Pilna nauka** | Kamień milowy | Ukończ samouczek pierwszego uruchomienia przyciskiem **Zaczynamy** (albo **X** na ostatniej karcie lub **Naucz mnie podstaw AI**). **Pomiń** się nie liczy. Zobacz [Samouczek pierwszego uruchomienia](tutorial.md#skip-the-tutorial). |
+| **Pilna nauka** | Kamień milowy | Ukończ samouczek pierwszego uruchomienia przyciskiem **Zaczynamy** (albo **X**, **Naucz mnie podstaw AI** lub **Wprowadzenie do roleplayu z AI** na ostatniej karcie). **Pomiń** się nie liczy. Zobacz [Samouczek pierwszego uruchomienia](tutorial.md#skip-the-tutorial). |
 | **Hello World** | Milestone | Wyślij pierwszą wiadomość do asystentki Professor Mari. |
 | **Please Handle With Care** | Milestone | Przeciągnij obrazek asystentki Professor Mari po ekranie. |
 | **One Of Us** | Community | Kliknij skrót **Discord** albo link **Discord** w widgecie **Community** (społeczność). |
@@ -45,6 +45,8 @@ Marinara ma 52 wbudowane osiągnięcia: 24 w tabeli poniżej, w czterech kategor
 - Kategoria **Collection** liczy wszystkie elementy danego typu w twojej bibliotece, także zaimportowane i pobrane. Przy odznace **Hoarder** wbudowana postać Professor Mari nigdy się nie liczy.
 - W przypadku osiągnięć społecznościowych wystarczy odwiedzić link. Nie trzeba się rejestrować w drugim serwisie.
 
+<a id="explorer-achievements"></a>
+
 ## Osiągnięcia Odkrywcy
 
 Ukończenie każdego zadania na ścieżce **Do wypróbowania** odblokowuje osiągnięcie tej ścieżki w kategorii **Odkrywca**. Każda ścieżka ma jedno: **Prosto z pieca** za Podstawy, a dalej **Obsada jak stąd do Hollywood**, **Fotograficzny bakcyl**, **Wiecznie online**, **Mistrz scenografii**, **Strażnik opowieści**, **Pancerz fabularny**, **Rzuć na inicjatywę**, **Zaklinanie promptów**, **Czas na przemeblowanie** i **Na pełnych bajerach**. W nowym układzie dochodzą **Jeszcze jedna zakładka** i **Jak cię widzą, tak cię piszą**. **Porządek musi być** i **W pogoni za burzą** należały do ścieżek włączonych do ścieżek Twoja przestrzeń robocza i Motywy: jeśli już je masz, zostają, ale nie da się ich już zdobyć. Pominięte zadania się nie liczą, więc jeśli zadanie jest wykonane, zaznacz je zamiast pomijać. Zobacz [Pierwsze kroki](welcome.md#things-to-try).
@@ -56,6 +58,8 @@ Oprowadzenie **Podstawy AI** i każda grupa z sekcji **Zajrzyj głębiej** równ
 Zainstalowani agenci mogą dodawać własne osiągnięcia. Pojawiają się one w tym samym oknie, za wbudowanymi, pod nagłówkiem takim jak **From Noodle** (od agenta Noodle). Działają według tych samych zasad, a agent może pokazywać własną grafikę odznaki.
 
 Jeśli usuniesz agenta, jego sekcja zniknie, a twoje odblokowania zostaną zachowane. Jeśli zainstalujesz go ponownie, znów będą widoczne jako odblokowane. Licznik na górze uwzględnia zainstalowanych agentów.
+
+<a id="turn-achievements-on-or-off"></a>
 
 ## Włączanie i wyłączanie osiągnięć
 
@@ -70,7 +74,7 @@ Jeśli usuniesz agenta, jego sekcja zniknie, a twoje odblokowania zostaną zacho
 Marinara sprawdza twoje liczniki przy każdej śledzonej czynności, na przykład po utworzeniu czatu albo kliknięciu skrótu, a także przy otwarciu okna.
 
 - Gdy czynność odblokowuje odznakę, a ustawienie jest włączone, podręczne powiadomienie z tytułem **Achievement unlocked** (odblokowano osiągnięcie) podaje nazwę odznaki, na przykład **Hoarder II**.
-- Otwarcie okna może odblokować odznaki zdobyte wcześniej w inny sposób. Takie odblokowania przebiegają po cichu: karta pokazuje się jako odblokowana, bez powiadomienia.
+- Otwarcie okna może odblokować odznaki zdobyte wcześniej w inny sposób. Nie pojawia się wtedy wyskakujące powiadomienie; karta pokazuje się jako odblokowana.
 - Odblokowana odznaka pozostaje odblokowana, nawet jeśli później usuniesz czaty, postacie, lorebooki albo persony.
 - Pasek **Progress** na odblokowanej karcie pokazuje bieżący licznik, więc karta może wyświetlać **2 / 5**, choć odznaka jest już zdobyta. Tak ma być.
 

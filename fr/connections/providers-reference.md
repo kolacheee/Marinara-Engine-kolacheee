@@ -52,7 +52,7 @@ Toutes les pages de clés commencent par `https://`.
 
 Les trois services par abonnement masquent le champ **API key** (clé API) et le champ d'adresse. Ils ne proposent pas d'embeddings. Les étapes d'installation et d'identification se trouvent dans [Connexions par abonnement Claude, ChatGPT et Grok](subscription-clis.md), qui traite aussi de la consommation du forfait.
 
-Un agrégateur est un service où une seule clé donne accès aux modèles de nombreuses entreprises. OpenRouter et NanoGPT sont des agrégateurs. Une passerelle repose sur la même idée, pour un proxy que tu fais tourner ou que tu loues.
+Un agrégateur est un service où une seule clé donne accès aux modèles de nombreuses entreprises. OpenRouter et NanoGPT sont des agrégateurs. Une passerelle est un proxy que tu fais tourner ou que tu loues et qui fonctionne de la même façon.
 
 ## Notes par service
 
@@ -97,7 +97,7 @@ Un agrégateur est un service où une seule clé donne accès aux modèles de no
 
 Marinara demande aussi à OpenRouter de garder chaque chat sur le même backend, pour que le cache de ton dernier message soit toujours là. Cela fonctionne aussi quand l'interrupteur est désactivé. **Fournisseur préféré** fixe plutôt le backend à utiliser.
 
-Quand OpenAI lui-même fait fonctionner GPT-5.6 ou une version ultérieure, l'historique du chat reste en cache. Quand Google Vertex le fait fonctionner, un nouveau message ne lit que le prompt système depuis le cache, et seul un prompt inchangé envoyé à nouveau est lu en entier depuis le cache. Les autres services auxquels OpenRouter envoie GPT, comme Azure et Amazon Bedrock, n'ont pas été testés. Pour qu'OpenRouter essaie OpenAI en premier, définis le **Fournisseur préféré** du modèle sur `openai`. Quand OpenAI ne peut pas accepter une requête, OpenRouter peut quand même l'envoyer à un autre service, et ce message relit l'historique du chat sans le cache.
+Quand OpenAI exécute lui-même GPT-5.6 ou une version ultérieure, l'historique du chat reste en cache. Quand c'est Google Vertex qui l'exécute, un nouveau message ne lit que le prompt système dans le cache. Le prompt entier n'est lu dans le cache que si tu le renvoies à l'identique. Les autres services vers lesquels OpenRouter envoie GPT, comme Azure et Amazon Bedrock, n'ont pas été testés. Pour qu'OpenRouter essaie d'abord OpenAI, définis le **Fournisseur préféré** du modèle sur `openai`. Quand OpenAI ne peut pas prendre une requête, OpenRouter peut quand même l'envoyer à un autre service, et ce message relit l'historique du chat sans le cache.
 
 La mise en cache économise le plus quand le début du prompt reste identique entre les messages. Voir [Mise en cache du prompt](../prompts/conditional-prompts.md#prompt-caching).
 
@@ -147,9 +147,9 @@ GLM 5.4 est réservé au GLM Coding Plan. Mets **Adresse** à `https://api.z.ai/
 
 ### DeepSeek
 
-**DeepSeek** sert `deepseek-flash` et `deepseek-v4-pro`. DeepSeek réfléchit par défaut. Son réglage **Reasoning Effort** (effort de raisonnement) utilise les niveaux propres à DeepSeek, et **Off** (désactivé) coupe la réflexion pour cette requête. DeepSeek traite une requête de niveau moyen comme High. La réflexion apparaît dans la réponse, avec l'affichage habituel des pensées.
+**DeepSeek** sert `deepseek-flash` et `deepseek-v4-pro`. DeepSeek réfléchit par défaut. Son réglage **Effort de raisonnement** utilise les niveaux propres à DeepSeek, et **Désactivé** coupe la réflexion pour cette requête. DeepSeek traite une requête au niveau **Moyen** comme une requête au niveau **Élevé**. La réflexion apparaît dans la réponse, avec l'affichage habituel des pensées.
 
-Certains paramètres ne s'appliquent pas : le panneau les omet donc. **Verbosity** (verbosité), **Top K** et les pénalités sont abandonnés et ignorés. **Temperature** (température) et **Top P** forment une paire, car DeepSeek n'en utilise qu'un à la fois. Tu vois **Temperature** quand la réflexion est désactivée et **Top P** quand elle est active.
+Certains paramètres ne s'appliquent pas : le panneau les omet donc. **Verbosité**, **Top K** et les pénalités sont abandonnés et ignorés. DeepSeek n'utilise qu'un seul des paramètres **Température** et **Top P** à la fois. Tu vois **Température** quand la réflexion est désactivée et **Top P** quand elle est active.
 
 Connecte DeepSeek avec sa propre tuile, plutôt que de diriger **OpenAI** vers l'adresse de DeepSeek. Le service OpenAI attend les modèles d'OpenAI : avec un modèle DeepSeek, il masque donc les commandes de génération et n'envoie presque aucun de tes réglages.
 
@@ -200,6 +200,8 @@ Chaque source remplit une adresse et un modèle par défaut. Le réglage **Defau
 
 Pour choisir la connexion vocale que Marinara utilise par défaut, clique sur **Tâches ›** sous le modèle principal sur la page Connexions, puis sur **Voix (synthèse vocale)**. Pour lire les messages à voix haute avec une connexion, choisis-la comme **Source** dans la carte **Synthèse vocale**. Voir [Configurer la synthèse vocale (TTS)](../media/tts-setup.md) et [Utiliser une connexion audio](../media/tts-setup.md#use-a-voice-model-from-a-connection).
 
+<a id="music--sound-effects"></a>
+
 ## Musique et effets sonores
 
 Ce type de connexion produit de la musique instrumentale et des effets sonores, séparément de la voix. Pour en ajouter une, clique sur **Musique** dans **Bibliothèque → Connexions → Nouvelle connexion**, puis sur **ElevenLabs**, **SunoAPI** ou **Serveur de musique personnel**. Voir [Ajouter une connexion de musique et d'effets sonores](connecting-to-a-provider.md#adding-a-music--sound-effects-connection). Une mise à jour (voir ci-dessous) ou une importation peut aussi en créer une. Tu la modifies avec **Modifier le modèle**, où tu choisis son service et actives **Génération de musique**, **Génération d'effets sonores**, ou les deux. La configuration de partie en demande une dans **Connexion Musique et effets sonores**, avec le choix par défaut **Utiliser la connexion Musique et effets sonores par défaut**.
@@ -228,6 +230,8 @@ Les embeddings transforment le texte en listes de nombres pour que Marinara puis
 
 Pour utiliser une seule source d'embeddings pour toutes les connexions sans réglages d'embeddings propres, clique sur **Tâches ›** sous le modèle principal sur la page Connexions, puis sur **Embeddings**. **Aucun (modèle local intégré)** garde le modèle d'embeddings intégré. Le modèle d'embeddings propre à un compte ou son **Connexion d'embedding** reste prioritaire. Vectorise à nouveau tes lorebooks et tes souvenirs après ce changement. Voir [Recherche sémantique pour les lorebooks](../lorebooks/semantic-search.md).
 
+<a id="built-in-embedding-model"></a>
+
 ### Modèle d'embedding intégré
 
 Marinara peut exécuter un modèle d'embedding sur ton ordinateur, sans compte. Ouvre **Bibliothèque → Connexions**, puis **Sur cet appareil → Embeddings**, choisis un modèle dans **Modèle** et télécharge-le. **Utiliser pour les embeddings** l'affecte à la tâche **Embeddings**.
@@ -255,6 +259,8 @@ Marinara peut exécuter un modèle d'embedding sur ton ordinateur, sans compte. 
 Nemotron-3.5-Embed-1B lit aussi les images. Avec ce modèle pour **Embeddings**, [Knowledge Retrieval](../agents/knowledge-sources.md#search-files-by-page) retrouve les pages de PDF d'après ce qu'elles montrent, [Rechercher les ressources par le sens](../game/game-assets.md#match-assets-by-meaning) examine les images des arrière-plans, la [réutilisation des arrière-plans](../media/illustrator-agent.md#check-pictures-with-a-decision-model) examine les images de ta bibliothèque, l'[agent Background](../roleplay/backgrounds.md) peut choisir des images de bibliothèque aux noms illisibles, la [page Arrière-plans](../appearance/chat-backgrounds.md#find-pictures-by-what-they-show) de la bibliothèque retrouve les images d'après ce qu'elles montrent, et les [emojis et stickers](../conversation/emoji-stickers-gifs.md) sont proposés d'après leur image. Il a besoin de plus de mémoire (environ 3,6 Go pendant son fonctionnement) et lit une image en environ 10 à 15 secondes sur un processeur, plus vite sur une carte graphique. Son téléchargement inclut aussi la version plus récente du programme llama.cpp utilisée par les modèles de décision, si ton ordinateur ne l'a pas encore. Il ne prend pas en charge le polonais.
 
 Tu peux changer de modèle sans risque : Marinara ne mélange jamais les vecteurs de deux modèles. Vectorise à nouveau tes lorebooks et tes souvenirs après le changement. Les pages de fichiers, la recherche de ressources et les images d'arrière-plan sont préparées à nouveau automatiquement.
+
+<a id="timeouts"></a>
 
 ## Délais d'expiration
 

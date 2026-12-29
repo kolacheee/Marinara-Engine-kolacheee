@@ -27,7 +27,7 @@
 | `FEATURE-IMPORT` | SillyTavernとMarinaraのインポーター、および移行用ヘルパー | インポートのルートとサービス |
 | `TEST` | 管理下の回帰テストとブラウザーのスモークテスト、必要に応じた一時的な検証テスト | `scripts/regressions`、`e2e`、および使用後に削除する一時的な`packages/server/src/**/__tests__/`のファイル |
 
-セクションはパスそのもので伝わる形が理想です。`// Section: MODE-GAME`のようなコメントが役に立つのは、そのファイルがまだ混在したディレクトリーに置かれている間だけです。
+コードがどのセクションに属するか分かるファイルパスを使ってください。`// Section: MODE-GAME`のようなコメントが役に立つのは、そのファイルがまだ混在したディレクトリーに置かれている間だけです。
 
 ## パッケージの境界
 
@@ -43,7 +43,7 @@
 - `utils`: マクロ展開、XMLラップ、音楽のスコアリングなどの純粋なヘルパー。
 - `features`: エージェントのマニフェストとレジストリー、function callの定義、フォルダーパッケージ、ターン制ゲームエンジンの契約とレジストリー(ゲーム自体はオプションパッケージが提供)、Game Modeのルールセットとその戦闘(`rulesets`、`ruleset-combat`、`tactical-combat`と`combat-*`のファイル群)、共有ファイル(舞台設定キット、世界、タイル・盤面・クリーチャーのパック)を含む`world`の世界ジェネレーター。`marinara-*.ts`ファイル(`ai`、`bestiary`、`bestiary-threat`、`classes`、`combat`、`items`、`loot`、`party`)は、Engine独自のルールセットであるClassic Marinaraの純粋なデータと計算を収めています。
 
-ルール:
+ルールは次のとおりです。
 
 - React、DOM、Fastify、サーバーのストレージ、ファイルシステム、ネットワーク、プロバイダーのSDKに関わるコードは置きません。
 - ここへコードを移すのは、クライアントとサーバーの両方が同じ契約か同じ純粋なアルゴリズムを必要とする場合だけです。
@@ -69,7 +69,7 @@ React 19とVite PWAです。現時点でソースファイルは数百ありま�
 
 現時点で注意したい依存の交差:
 
-- `components/game`は、天候エフェクト、固定画像のオーバーレイ、チャットのツールバーや操作ウィンドウなどの共通の表示要素を使うために、`components/chat`をインポートします。ギャラリーはChat Settings内(`features/chat-settings/ChatGalleryPanel.tsx`)にあり、Game Modeは`hooks/use-chat-gallery-actions.ts`を通じてデータを渡します。
+- `components/game`は、天候エフェクト、ピン留め画像のオーバーレイ、チャットツールバー、操作ウィンドウなどの共通の表示部品を`components/chat`から読み込みます。ギャラリーはChat Settings(`features/chat-settings/ChatGalleryPanel.tsx`)にあり、Game Modeからは`hooks/use-chat-gallery-actions.ts`を介して画像を渡します。
 - `components/chat`は、Roleplayの機能のためにゲームの状態とエンカウントの状態を読み込んでいます。
 - `hooks/use-generate.ts`は、チャットの状態、エージェントの状態、ゲームの状態、Game Modeの状態、翻訳の状態、UIの設定に触れています。
 - `lib/game-*`のヘルパーはGame Mode専用ですが、グローバルなヘルパーと同じ場所に置かれています。
@@ -81,7 +81,7 @@ Fastify製のAPI、ファイルネイティブのストレージ、プロバイ�
 現在のトップレベルの構成:
 
 - `app.ts`、`index.ts`: アプリのファクトリー、ブートストラップ、静的配信、ファイルストレージのハイドレーション、シーダー。
-- `routes`: 多数のルートファイル。大半は薄いCRUD APIですが、`game.routes.ts`は大きなオーケストレーションのファイルです。`generate.routes.ts`は生成ルートを登録し、`services/generation/run-generation.ts`が各生成を実行します。`routes/generate/`フォルダーには、これまでに生成パスから切り出した部品が入っています。トークン出力のチェーン(`generation-stream-output.ts`)、ツール呼び出しのラウンド(`tool-rounds.ts`)、返信のコマンド解析とテキストの整理、返信の保存(`save-generated-reply.ts`)などです。
+- `routes`: 多数のルートファイル。大半は薄いCRUD APIです。`game.routes.ts`にはGame Modeのオーケストレーションのルートがあり、アセット、盤面パック、クリーチャーパック、インベントリー、ルールセット、タイルパック、世界は、同じ階層の`game-*.routes.ts`ファイルに分かれています。`generate.routes.ts`は生成のルートを登録し、`services/generation/run-generation.ts`が各生成を実行します。`routes/generate/`フォルダーには、これまでに生成パスから切り出した部品が入っています。トークン出力のチェーン(`generation-stream-output.ts`)、ツール呼び出しのラウンド(`tool-rounds.ts`)、返信のコマンド解析とテキストの整理、返信の保存(`save-generated-reply.ts`)などです。
 - `services/storage`: チャット、キャラクター、プロンプト、ロアブック、設定、アセット、テーマ、ゲームの状態に対するストレージのファサード層。
 - `services/llm`: プロバイダーのレジストリー、プロバイダーの基底契約、OpenAI互換プロバイダー、ローカルのsidecarブリッジ。
 - `services/prompt`: Game Mode以外の生成で共通に使うプロンプト組み立て。
@@ -90,7 +90,7 @@ Fastify製のAPI、ファイルネイティブのストレージ、プロバイ�
 - `services/sidecar`: モデル管理、シーン解析、シーンの後処理。
 - `platform/local-models`: モデルのダウンロード、ランタイムのインストール、モデルのプロセス、ワーカースレッドを含むローカルランタイム。
 - `services/agents`: エージェントの実行と知識のルーティング。
-- 機能の土台: `services/import`、`services/lorebook`、`services/image`、`services/haptic`、`services/tools`、`services/regex`、`services/professor-mari`、`services/mari-db`、`services/turn-games`、`services/spotify`、`services/video`、`services/generation`、`services/chat-summary`、`services/achievements`、`services/prompt-overrides`、`services/setup`、`services/noodle`、`services/memory-recall`、`services/avatars`(アバターエージェント向けのアバターモデルの保存、生成、感情分類)、`speech-to-text.service.ts`、`discord-webhook.ts`。
+- 機能の土台: `services/import`、`services/lorebook`、`services/image`、`services/haptic`、`services/tools`、`services/regex`、`services/professor-mari`、`services/mari-db`、`services/turn-games`、`services/spotify`、`services/video`、`services/generation`、`services/chat-summary`、`services/achievements`、`services/prompt-overrides`、`services/setup`、`services/noodle`、`services/memory-recall.ts`、`services/capability-packages`(任意のエージェントパッケージ)、`services/multiplayer`、`services/extensions`(個人用拡張機能)、`services/decision`、`services/spatial-context`(階層マップ)、`services/knowledge`、`services/backup`、`services/updates`、`services/roleplay`、`services/features`(機能スイッチ)、`services/avatars`(アバターエージェント向けのアバターモデルの保存、生成、感情分類)、`speech-to-text.service.ts`、`discord-webhook.ts`。
 - `bin/mari.ts`: 実行中のローカルサーバーと通信する`mari`コマンドラインツールです(このパッケージで唯一の`bin`エントリー)。
 - `assets/`: デフォルトの背景、デフォルトのゲームアセット、ボードパック、オーバーワールドのタイル、Mariのスキル、Claude Codeプラグイン、ランタイム要件のロックファイル、個人用拡張機能の実行スクリプトなど、サーバーに同梱するデータです。
 - `db/schema`: `DATA_DIR/storage`の下に保存するデータのファイルテーブル定義。
@@ -112,12 +112,7 @@ Fastify製のAPI、ファイルネイティブのストレージ、プロバイ�
 
 - チャットとメッセージの永続化: `packages/server/src/routes/chats.routes.ts`、`packages/server/src/services/storage/chats.storage.ts`、共有のチャット型とスキーマ。
 - キャラクターとペルソナ: キャラクターのルート、ストレージ、スキーマ、クライアント側のキャラクター用フックとエディター。
-  - チャットのプレイヤーは、どちらかのライブラリーにある1枚のカードのidです(#10015)。読み取りには`chatPlayerCardId(chat)`を使い、
-    保存されている2つのフィールド(Charactersから使うカードの`personaCharacterId`とペルソナの`personaId`)の片方だけを使わないでください。
-    カードをもう一方のライブラリーへ移しても、idは元のフィールドに残り、現在の扱いは`library`が示します。
-    サーバーは`resolveChatUserIdentity`で解決し、クライアントは`findChatPlayerCard`でカード一覧から探し、
-    ロアブックのリンクは`lorebookLinkedToCards`で照合します。書き込みでは`playerCardId`を送り、
-    サーバーがカードのライブラリーに応じたフィールドに保存します。パッケージはチャットレコードの`player`を読み取ります(Capability API 1.844)。
+  - チャットのプレイヤーは、どちらかのライブラリーの1つのカードIDです(#10015)。読み取りには`chatPlayerCardId(chat)`を使い、保存された2つのフィールドの片方だけを読まないでください(Charactersから演じるカードは`personaCharacterId`、ペルソナは`personaId`)。もう一方のライブラリーへ移動したカードは、元の所属先のフィールドにIDを保ち、`library`でキャラクターとペルソナのどちらとして扱うかを示すためです。サーバーは`resolveChatUserIdentity`で解決し、クライアントは`findChatPlayerCard`でカード一覧から探し、ロアブックのリンクは`lorebookLinkedToCards`で照合します。書き込みでは`playerCardId`を送り、サーバーがカードのライブラリーに対応するフィールドへ保存します。パッケージはチャットのレコードの`player`を読みます(Capability API 1.844)。
 - 接続とプロバイダー: 接続のルート、ストレージ、共有のプロバイダー定数、`services/llm`。
 - プロンプトプリセット、ロアブック、正規表現、カスタムツール: 共通の作成基盤とプロンプト挿入の土台。
 - 生成のトランスポート: `packages/client/src/hooks/use-generate.ts`、`packages/server/src/routes/generate.routes.ts`、`packages/server/src/services/generation/run-generation.ts`、プロバイダーのレジストリー。
@@ -169,13 +164,18 @@ Fastify製のAPI、ファイルネイティブのストレージ、プロバイ�
 
 | ファイル | セクション | 抱えている関心事 |
 | --- | --- | --- |
+| `packages/shared/src/schemas/ruleset.schema.ts` | ルールセット | ルールセットの契約全体が1つのスキーマファイルに入っています。 |
+| `packages/shared/src/features/ruleset-combat/resolve.ts` | ルールセットの戦闘 | ルールセットの全機能の戦闘処理が1つのモジュールに入っています。 |
 | `packages/server/src/services/generation/run-generation.ts` | 生成とエージェントの共通部分 | ストリーミング、プロンプト、エージェント、ストレージ、副作用が1つの関数に同居しています。 |
-| `packages/server/src/routes/game.routes.ts` | `MODE-GAME` | APIのハンドラー、GMのフロー、シーン解析、アセット、戦闘、永続化が密結合しています。 |
 | `packages/client/src/components/game/GameSurface.tsx` | `MODE-GAME` | 描画、状態のオーケストレーション、アセット、ログ、ナレーション、戦闘、演出が密結合しています。 |
-| `packages/client/src/features/chat-settings/ChatSettingsDrawer.tsx` | チャット設定の混在 | セクションの切り出しを`features/chat-settings/sections`で進めていますが、パネル本体はまだ大きいままです。 |
+| `packages/server/src/services/capability-packages/package-install-gate.ts` | 任意のエージェントパッケージ | 機能パッケージの契約全体に対するインストール時の検証が1つのゲートに集まっています。 |
+| `packages/server/src/services/game/ruleset-combat-director.service.ts` | `MODE-GAME` | ルールセットで処理する戦闘: ステップの記録、アクションメニュー、シートへの書き戻し。 |
+| `packages/server/src/services/mari-db/mari-db.service.ts` | Professor Mari | Professor Mariによる多数のテーブルにわたるデータベースの読み取りと編集、シークレットのマスキング。 |
+| `packages/client/src/components/panels/SettingsPanel.tsx` | 設定 | 多数のSettingsタブと操作部品が1つの大きなコンポーネントを共有しています。 |
+| `packages/server/src/services/advanced-memory.ts` | 記憶 | チャットの要約、記憶の設定、記憶の呼び出しが1つのサービスを共有しています。 |
 | `packages/client/src/components/game/GameNarration.tsx` | `MODE-GAME` | 表示の描画とコマンドの整形が密結合しています。 |
 | `packages/client/src/components/game/GameCombatUI.tsx` | `MODE-GAME` | 戦闘の表示、操作、ログは、より小さなパネルとフックに分けられます。 |
-| `packages/client/src/components/chat/RoleplayHUD.tsx` | `MODE-ROLEPLAY` | `RoleplayHUDActionsMenu.tsx`と`RoleplayHUDPanels.tsx`への分割が途中まで進んでいます。 |
+| `packages/client/src/features/chat-settings/ChatSettingsDrawer.tsx` | チャット設定の混在 | セクションの切り出しを`features/chat-settings/sections`で進めていますが、パネル本体はまだ大きいままです。 |
 
 ## 目指す構造
 
@@ -261,7 +261,7 @@ packages/shared/src/
   utils/
 ```
 
-かつての平坦な`types`、`schemas`、`constants`の構成だけでは、もう全体を説明できません。現在は`packages/shared/src/features/`がエージェント、function call、フォルダーパッケージ、ターン制ゲーム、ルールセットと戦闘、世界ジェネレーターを抱えています。sharedの最初の整理は、あくまで型のレベルで少しずつ進めるべきで、ファイルの一括移動にはしません。
+パッケージは、かつての平坦な`types`、`schemas`、`constants`フォルダーだけの構成ではなくなっています。現在は`packages/shared/src/features/`がエージェント、function call、フォルダーパッケージ、ターン制ゲーム、ルールセットと戦闘、世界ジェネレーターを抱えています。sharedの最初の整理は、あくまで型のレベルで少しずつ進めるべきで、ファイルの一括移動にはしません。
 
 ## 移行のルール
 

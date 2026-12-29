@@ -1,6 +1,6 @@
 # Galerie postaci i person
 
-**Galeria**, część zakładki **Obrazy** w edytorach postaci i person, przechowuje obrazy i filmy powiązane z postacią lub personą, więc zostają nawet po usunięciu czatów. Używaj jej do arkuszy referencyjnych, wariantów strojów i zaimportowanych paczek obrazów. Możesz też tworzyć nowe obrazy przy użyciu AI i oznaczyć obraz z galerii jako własne emoji, naklejkę albo tło, które towarzyszy postaci w każdym czacie.
+**Galeria**, część zakładki **Obrazy** w edytorach postaci i persony, przechowuje obrazy i wideo razem z postacią albo personą, więc zostają one nawet po usunięciu czatów. Używaj jej do arkuszy referencyjnych, wariantów strojów i zaimportowanych paczek obrazów. Możesz też tworzyć nowe obrazy przy użyciu AI i oznaczyć obraz z galerii jako własne emoji, naklejkę albo tło, które towarzyszy postaci w każdym czacie.
 
 ## Gdzie znaleźć galerię
 
@@ -11,7 +11,7 @@ Galeria ma dwie podzakładki:
 - **Images** (obrazy) zawiera wgrane obrazy.
 - **Videos** (wideo) zawiera wgrane pliki wideo, a także wideo ze scen i nagrania z rozmów wideo powiązane z tą postacią.
 
-Galeria samego czatu działa inaczej. Trzyma ilustracje scen i wygenerowane załączniki z tego jednego czatu. Krótko żyjące grafiki scen trzymaj tam, a trwałe grafiki – tutaj.
+Galeria samego czatu działa inaczej. Zawiera ilustracje scen i wygenerowane załączniki z tego jednego czatu. Tymczasowe grafiki scen trzymaj tam, a te, które chcesz zachować na dłużej – tutaj.
 
 ### Dodawanie obrazów
 
@@ -43,11 +43,22 @@ Przycisk **Generuj z AI** w galerii tworzy nowe obrazy dla tej postaci lub perso
 Zanim zaczniesz: dodaj połączenie do generowania obrazów.
 
 1. Otwórz **Obrazy → Galeria** i kliknij **Generuj z AI**.
-2. Wybierz **Typ** i edytuj prompt, jeśli chcesz innego wyglądu lub miejsca.
-   Wiersz **Styl tego obrazu** pod modelem obrazów pokazuje styl graficzny, jaki otrzyma obraz. Wybierz **Zmień**, żeby użyć innego stylu tylko dla tego obrazu. Zobacz [Styl jednego obrazu](../media/style-profiles.md#style-for-one-picture).
+2. Wybierz **Typ** i edytuj prompt, jeśli chcesz innego wyglądu lub miejsca. Wiersz **Styl tego obrazu** pod modelem obrazów pokazuje styl graficzny, jaki otrzyma obraz. Wybierz **Zmień**, żeby użyć innego stylu tylko dla tego obrazu. Zobacz [Styl jednego obrazu](../media/style-profiles.md#style-for-one-picture). Gdy model potrafi pracować na podstawie obrazów, w **Referencje** są obrazy, które dostaje. Zobacz [Wybieranie obrazów referencyjnych](#choose-reference-pictures).
 3. Dla arkusza naklejek lub emoji podaj nazwy w polu **Naklejki do narysowania** albo **Emoji do narysowania**, rozdzielając je przecinkami. Na jednym arkuszu mieści się do 16 elementów.
 4. Kliknij **Generuj**.
 5. Kliknij **Zapisz jako tło**, **Zapisz naklejki**, **Zapisz emoji** albo **Zapisz jako arkusz postaci**.
+
+<a id="choose-reference-pictures"></a>
+
+### Wybieranie obrazów referencyjnych
+
+Wiersz **Referencje** jest w tym oknie i w generatorze sprite'ów. Zaczyna się od awatara lub arkusza postaci, jeśli dany rodzaj obrazu ich używa.
+
+1. Kliknij przycisk **Add** (dodaj). Wybierz obrazy w **Galeria** albo pliki w **Urządzenie**. Możesz też upuścić obrazy w dowolnym miejscu okna.
+2. Określ, do czego służy każdy obraz: **Podobieństwo**, **Strój**, **Poza**, **Miejsce**, **Styl** lub **Inne**. Marinara dodaje to do promptu, na przykład „Picture 2: outfit to wear”.
+3. Przeciągnij obrazy, żeby zmienić ich kolejność.
+
+Model przyjmuje tylko określoną liczbę obrazów. Te ponad limit są oznaczone jako **Nie wysłano**. Przeciągnij obraz na początek, żeby go wysłać, albo kliknij **Usuń nadmiarowe**. Model, który rysuje tylko na podstawie promptu, informuje o tym i zachowuje twój wybór na wypadek zmiany modelu.
 
 ### Poprawianie podziału arkusza
 
@@ -100,9 +111,11 @@ Obrazy wygenerowane na czacie możesz przenieść tutaj z galerii czatu przycisk
 
 Eksport w formacie **Marinara Native** zachowuje wszystkie oznaczenia (emoji, naklejki i tła) wraz z galerią.
 
+<a id="describe-pictures"></a>
+
 ## Opisywanie obrazów
 
-Każdy obraz w galerii może mieć krótki opis tego, co przedstawia. Czaty w trybie Conversation używają opisów oznaczonych emoji i naklejek, żeby wybrać, które zaproponować (zobacz [Opisywanie emoji i naklejek](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers)). Opis jest zapisywany wraz z obrazem i trafia do eksportu **Marinara Native**.
+Każdy obraz w galerii może mieć krótki opis tego, co przedstawia. Czaty w trybie Conversation używają opisów oznaczonych emoji i naklejek, aby wybrać, które z nich oferować (zobacz [Opisz emoji i naklejki](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers)). Opis zapisuje się razem z obrazem i jest dołączany do eksportu **Marinara Native**.
 
 - Żeby go napisać, kliknij przycisk tagu w lewym górnym rogu obrazu i wybierz **Dodaj opis** albo **Edytuj opis**, żeby go zmienić.
 - Żeby zlecić pisanie AI, kliknij **Zaznacz obrazy**, wybierz obrazy, a potem kliknij **Opisz z AI**. Model **Odczytywanie obrazów** ogląda każdy z nich i pisze krótki opis. Jeśli część ma już opis, wybierz opisanie tylko tych bez opisu albo wszystkich ponownie.
@@ -110,6 +123,8 @@ Każdy obraz w galerii może mieć krótki opis tego, co przedstawia. Czaty w tr
 Zanim zaczniesz: opisy AI wymagają modelu, który potrafi odczytywać obrazy. Marinara używa modelu **Odczytywanie obrazów**, jeśli ustawisz go w sekcji **Za kulisami** w ustawieniach połączenia, a w przeciwnym razie modelu agentów. Jednocześnie wysyłanych jest do 8 obrazów, więc duży wybór zajmuje chwilę.
 
 Galeria samego czatu ma tę samą opcję **Opisz z AI** w trybie zaznaczania.
+
+<a id="reuse-a-gallery-image-in-messages-and-greetings"></a>
 
 ## Ponowne używanie obrazu z galerii w wiadomościach i powitaniach
 
@@ -135,6 +150,8 @@ Gdzie to nie działa:
 
 Pełne łącze zawiera wewnętrzny identyfikator postaci, a identyfikatory powstają od nowa przy imporcie postaci, więc pełne łącza psują się u każdego, komu udostępnisz postać. Format `self` nie zawiera identyfikatora. Przetrwa eksport i import w formacie **Marinara Native**, bo obrazy galerii podróżują w eksporcie razem z nazwami plików. Eksporty **Compatible PNG Card** i **Compatible JSON** nie zawierają galerii, więc po takim udostępnieniu żadne odwołanie do galerii nie zadziała. Gdy postać używa obrazów z galerii, użyj formatu **Marinara Native**.
 
+<a id="save-web-images-from-greetings"></a>
+
 ### Zapisywanie obrazów z sieci w powitaniach
 
 Wiele kart pokazuje w powitaniach obrazy z innych stron internetowych, a takie łącza mogą przestać działać. Gdy pola **Pierwsza wiadomość** lub **Alternatywne powitania** pokazują obrazy z sieci, sekcja **Dialogi i powitania** ma przycisk **Zapisz obrazy lokalnie**.
@@ -147,11 +164,13 @@ Nic nie jest pobierane, dopóki nie klikniesz przycisku. Zapisywane są tylko ob
 
 **Restore web links** (przywrócenie łączy internetowych) wstawia z powrotem do powitań oryginalne łącza. Zapisane kopie zostają w galerii, dopóki ich nie usuniesz. Obrazy z lorebooków nie są objęte tą funkcją.
 
+<a id="which-videos-are-listed"></a>
+
 ## Które wideo są wymieniane
 
-Podzakładka **Videos** wymienia wideo ze scen wygenerowane w czatach z tą postacią oraz nagrania z rozmów wideo. To, u której postaci pojawia się dane wideo, zależy od jego pochodzenia:
+Podzakładka **Videos** wymienia wideo ze scen wygenerowane w czatach z tą postacią oraz nagrania z rozmów wideo. To, w których galeriach pojawia się dane wideo, zależy od jego pochodzenia:
 
-- Wiadomość wideo z trybu Conversation jest wymieniana u postaci, które pokazuje: u tej, która ją wysłała, i u każdego, kogo wymienia z imienia. Wystarczy samo imię, jeśli nikt inny na czacie go nie nosi, o ile zapisano je wielką literą. Gdy tekst prosi o zdjęcie grupowe albo grupowe selfie, uwzględniany jest każdy uczestnik czatu. Imiona w cudzysłowie się nie liczą.
+- Wiadomość wideo z trybu Conversation jest wymieniana u postaci, które pokazuje: u postaci, która ją wysłała, i u każdego, kogo wymienia z imienia. Wystarczy samo imię, jeśli zapisano je wielką literą i nikt inny na czacie nie ma takiego samego imienia. Gdy tekst prosi o zdjęcie grupowe albo grupowe selfie, uwzględniany jest każdy uczestnik czatu. Imiona w cudzysłowie się nie liczą.
 - Galeria twojej persony wymienia klip tylko wtedy, gdy wymienia on twoją personę.
 - Starsze wideo oraz wideo z czatów w trybach Roleplay i Game Mode są wymieniane u każdej postaci i u persony z ich czatu.
 

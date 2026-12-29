@@ -97,7 +97,7 @@
 
 Marinara 还会要求 OpenRouter 让每个聊天始终使用同一个后端，这样上一条消息的缓存仍然可用。即使关闭开关，这也会生效。如果设置了 **Preferred provider**，则会固定到指定后端。
 
-由 OpenAI 自己运行 GPT-5.6 或更新版本时，聊天记录会保持缓存。由 Google Vertex 运行时，新消息只会从缓存中读取系统提示词，只有再次发送完全相同的提示词时才会完整读取缓存。OpenRouter 用来运行 GPT 的其他服务（如 Azure 和 Amazon Bedrock）尚未测试。要让 OpenRouter 优先尝试 OpenAI，把模型的 **首选服务商** 设为 `openai`。OpenAI 无法接收请求时，OpenRouter 仍可能把请求发给其他服务，这条消息就会重新读取聊天记录，不使用缓存。
+OpenAI 自己运行 GPT-5.6 及更新版本时，聊天历史会一直留在缓存中。由 Google Vertex 运行时，新消息只从缓存读取系统提示词，只有原样重发的提示词才会从缓存完整读取。OpenRouter 把 GPT 转给的其他服务商（例如 Azure 和 Amazon Bedrock）尚未测试。要让 OpenRouter 先尝试 OpenAI，请把模型的 **Preferred provider** 设为 `openai`。OpenAI 无法接收请求时，OpenRouter 仍可能把它转给其他服务商，这条消息就会不经缓存重新读取聊天历史。
 
 消息之间提示词的开头保持不变时，缓存最省钱。见[提示词缓存](../prompts/conditional-prompts.md#prompt-caching)。
 
@@ -147,9 +147,9 @@ GLM 5.4 仅在 GLM Coding Plan 提供。将 **地址** 设为 `https://api.z.ai/
 
 ### DeepSeek
 
-**DeepSeek** 提供 `deepseek-flash` 和 `deepseek-v4-pro`。DeepSeek 默认会思考。它的 **Reasoning Effort**(推理强度) 使用 DeepSeek 自己的级别，**Off**(关闭) 会为该次请求关闭思考。DeepSeek 会把中等强度的请求按 High 处理。思考内容会以平常的思考显示方式出现在回复里。
+**DeepSeek** 提供 `deepseek-flash` 和 `deepseek-v4-pro`。DeepSeek 默认会思考。它的 **Reasoning Effort** 使用 DeepSeek 自己的级别，**Off** 会为该次请求关闭思考。DeepSeek 会把 **Medium**(中) 请求按 **High** 处理。思考内容会以平常的思考显示方式出现在回复里。
 
-有些参数不适用，所以面板不显示它们：**Verbosity**(详细度)、**Top K** 和各项惩罚都已弃用，发送了也会被忽略。**Temperature**(温度) 和 **Top P** 是一对，因为 DeepSeek 一次只用其中一个。关闭思考时看到的是 **Temperature**，开启思考时看到的是 **Top P**。
+有些参数不适用，所以面板不显示它们：**Verbosity**(详细度)、**Top K** 和各项惩罚都已弃用，发送了也会被忽略。DeepSeek 一次只使用 **Temperature**(温度) 和 **Top P** 中的一个。关闭思考时看到的是 **Temperature**，开启思考时看到的是 **Top P**。
 
 请用 DeepSeek 自己的按钮连接 DeepSeek，不要把 **OpenAI** 指向 DeepSeek 的地址。OpenAI 服务只认 OpenAI 自家的模型，所以配上 DeepSeek 模型时会隐藏生成参数控件，你的设置也几乎都不会发送出去。
 
@@ -183,6 +183,8 @@ OpenAI、OpenRouter、xAI、NanoGPT、Arli AI、Z.AI 和 Google 的图像和视�
 
 **Decision** 选项卡上的按钮有 **TypeSafe**(默认地址 `https://api.typesafe.ai`)、**Own decision server**(自有判定服务器) 和 **Built-in model (decisions)**(内置模型，判定)。这个选项卡还列出了 **NanoGPT**、**OpenRouter** 和 **Google Gemini**，它们也有各自的判定模型（见[通过 NanoGPT](decision-models.md#through-nanogpt)和[通过 OpenRouter 或 Google Gemini](decision-models.md#through-openrouter-or-google-gemini)）。其他使用 OpenAI 聊天格式的聊天服务也能做判定，但只限返回对数概率（每个可能答案的分数）的模型。Decision 模型回答关于你聊天的是或否问题。见 [Decision 模型](decision-models.md)。
 
+<a id="audio"></a>
+
 ## 音频
 
 **Voice** 下的音频服务负责说出角色的声音和旁白。选择一个 **Audio source**(音频来源)：
@@ -199,6 +201,8 @@ OpenAI、OpenRouter、xAI、NanoGPT、Arli AI、Z.AI 和 Google 的图像和视�
 每个来源都会填好默认的地址和模型。**Default voice**(默认声音) 是在没有设置更具体的声音（比如单个角色的声音）时使用的声音。**Request timeout (seconds)**(请求超时，单位为秒) 是 Marinara 等待一句语音的时长。语音服务器较慢时调高它。
 
 要选择 Marinara 默认使用的语音连接，点击 Connections 页面主模型下方的 **Jobs ›**(任务 ›)，再点击 **Voice (Text to Speech)**(语音（文本转语音）)。要用它朗读消息，在 **Text to Speech**(文本转语音) 卡片里把它选为 **Source**(来源)。见 [Text to Speech (TTS) 设置](../media/tts-setup.md)和[使用音频连接](../media/tts-setup.md#use-a-voice-model-from-a-connection)。
+
+<a id="music--sound-effects"></a>
 
 ## 音乐与音效
 
@@ -220,6 +224,8 @@ OpenAI、OpenRouter、xAI、NanoGPT、Arli AI、Z.AI 和 Google 的图像和视�
 
 按游戏单独开启生成音频，或者在 Roleplay 的命令设置里开启 **Sound effects**(音效)，就能使用 `[sound: description]`。Gacha Forge 有自己的生成音频设置。关闭生成时，Game 自带的音频仍然可用。
 
+<a id="embeddings"></a>
+
 ## 嵌入
 
 嵌入把文本转成一串串数字，让 Marinara 能找出相关的文本。世界书的语义搜索和 Memory Recall(记忆功能) 都靠它驱动。大多数聊天服务都允许你在模型的 **Edit model** 窗口中，通过 **More**(更多) → **Semantic search (embeddings)**(语义搜索与嵌入) 设置嵌入模型，以及可选的 **Embedding endpoint URL**(嵌入端点 URL)。
@@ -227,6 +233,8 @@ OpenAI、OpenRouter、xAI、NanoGPT、Arli AI、Z.AI 和 Google 的图像和视�
 **Anthropic**、**Claude (Subscription)**、**OpenAI (ChatGPT)** 和 **Grok CLI (Subscription)** 无法生成嵌入。遇到这几家，就用 **Embedding provider**(嵌入服务商) 下拉菜单借用另一个连接，比如某个 OpenAI 兼容连接、**Google Gemini** 或 **Built-in model**(内置模型)。
 
 想让所有没有自己嵌入设置的连接都使用同一个嵌入来源，点击 Connections 页面主模型下方的 **Jobs ›**，再点击 **Embeddings**(嵌入)。**Marinara's own search**(Marinara 自带的搜索) 会保留内置的嵌入模型。账号自己的嵌入模型或 **Embedding provider** 仍然优先。更改之后，请重新向量化你的世界书和记忆。见[世界书的语义搜索](../lorebooks/semantic-search.md)。
+
+<a id="built-in-embedding-model"></a>
 
 ### 内置嵌入模型
 
@@ -255,6 +263,8 @@ Marinara 可以在你的电脑上运行嵌入模型，无需账号。打开 **�
 Nemotron-3.5-Embed-1B 也能读取图片。将它设为 **嵌入** 模型后，[知识检索](../agents/knowledge-sources.md#search-files-by-page) 会根据画面内容查找 PDF 页面，[按含义匹配资源](../game/game-assets.md#match-assets-by-meaning) 会查看背景图片，[背景复用](../media/illustrator-agent.md#check-pictures-with-a-decision-model) 会查看资料库里的图片，[背景智能体](../roleplay/backgrounds.md) 能选择名称难以辨认的资料库图片，资料库的[背景页面](../appearance/chat-backgrounds.md#find-pictures-by-what-they-show) 能按画面内容查找图片，[表情和贴纸](../conversation/emoji-stickers-gifs.md) 也能按图片内容提供候选项。它需要更多内存（运行时约 3.6 GB），使用处理器读取一张图片约需 10 到 15 秒，使用显卡则更快。如果电脑上还没有决策模型使用的新版 llama.cpp 程序，下载时也会一并下载。它不支持波兰语。
 
 可以安全切换模型：Marinara 不会混用两个模型的向量。切换后要重新向量化世界书和记忆。文件页面、资源匹配和背景图片会自动重新处理。
+
+<a id="timeouts"></a>
 
 ## 超时
 

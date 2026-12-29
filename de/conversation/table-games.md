@@ -31,9 +31,9 @@ Wenn es nicht funktioniert hat: Der Befehl fehlt oder tut nichts, wenn das Spiel
 
 Andere Wege, ein Spiel zu starten:
 
-- Tippe `/games`, um aus den installierten Spielen zu wählen.
+- Tippe `/games` (oder `/game` oder `/play`), um aus den installierten Spielen zu wählen.
 - Sage es in einer normalen Nachricht, etwa „let's play uno“, „start a game of chess“ oder „deal me into poker“. Das Einrichtungsfenster öffnet sich, und deine Nachricht wird trotzdem gesendet, sodass ein Charakter auf deine Einladung reagieren kann. Das geschieht nur, wenn dieses Spiel noch nicht läuft.
-- Ein Charakter kann von sich aus ein Spiel anbieten oder annehmen. Seine Antwort startet das Spiel dann sofort mit den Standardregeln und ohne Einrichtungsfenster. Ist er beschäftigt oder lehnt ab, sagt er das im Rollenspiel-Ton.
+- Ein Charakter kann von sich aus ein Spiel anbieten oder annehmen. Seine Antwort startet das Spiel dann sofort mit den Standardregeln und ohne Einrichtungsfenster. Ist er beschäftigt oder lehnt ab, sagt er das in seiner Rolle.
 - Ein Charakter kann das nur tun, wenn der Schalter **Commands** des Spiels an ist (siehe [Charaktere selbst Spiele starten lassen](#let-characters-start-games-on-their-own)).
 
 ## UNO
@@ -54,7 +54,7 @@ Das Einrichtungsfenster heißt **Start UNO**.
 
 Auf dem Spielfeld:
 
-- Spielbare Karten heben sich ab, der Rest wird blass. Klicke auf eine Karte, um sie zu spielen.
+- Spielbare Karten sind angehoben, die anderen Karten sind abgedunkelt. Klick auf eine Karte, um sie zu spielen.
 - Eine Wildcard öffnet „Pick a color:“. Mit **7-0 rule** an öffnet eine 7 „Swap hands with:“.
 - Schaltflächen erscheinen nach Bedarf: **Draw**, **Pass**, **Call UNO!** und **Catch!**.
 - Spielst du deine vorletzte Karte, sagt Marinara UNO für dich an.
@@ -96,6 +96,13 @@ Wähle bei **Tic-Tac-Toe** den Gegner und ob du **X**, **O** oder ein zufällige
 
 Wähle bei **Rock-Paper-Scissors** den Gegner und ein Match über drei, fünf oder sieben Runden. Wähle **Rock**, **Paper** oder **Scissors**. Die Wahl bleibt verborgen, bis beide gewählt haben, dann werden das Ergebnis und der Spielstand aktualisiert.
 
+## Blackjack, Wordle und andere Spielpakete
+
+Blackjack und Wordle sind ebenfalls offizielle Spielpakete für den Conversation-Modus. Installiere sie auf dieselbe Weise. Nach der Installation startest du sie über `/games`, und jedes hat einen eigenen Schalter **Befehle** (siehe [Charaktere Spiele starten lassen](#let-characters-start-games-on-their-own)).
+
+- **Blackjack**: Spiele Blackjack gegen die Bank.
+- **Wordle**: Ein Wort pro Tag, das du mit deinen Charakteren um die Wette errätst.
+
 ## Ein Spiel vorzeitig beenden
 
 Jedes Spielfeld hat eine X-Schaltfläche.
@@ -108,9 +115,11 @@ Jedes Spielfeld hat eine X-Schaltfläche.
 
 Ein Spiel vorzeitig zu beenden löscht seinen Stand und vermerkt keinen Sieger.
 
+<a id="let-characters-start-games-on-their-own"></a>
+
 ## Charaktere selbst Spiele starten lassen
 
-Öffne **Chat-Einstellungen → Agenten → Befehle** oder nutze bei der Chat-Erstellung den Schritt **Automatisierung**. Der Hauptschalter **Befehle** steuert alle Aktionen, die Charaktere selbst ausführen, einschließlich Tischspielen, Selfies und Anrufen. Ist er aus, starten Charaktere nichts von sich aus.
+Öffne **Chat-Einstellungen → Agenten → Befehle** oder nutze bei der Chat-Erstellung den Schritt **Automatisierung**. Der Hauptschalter **Commands** steuert alle Aktionen, die Charaktere selbst auslösen, auch Tischspiele, Selfies und Anrufe. Ist er aus, starten Charaktere nichts von sich aus.
 
 Jedes installierte Spiel hat einen eigenen Schalter, der an ist, solange du ihn nicht ausschaltest: **UNO**, **Chess**, **Poker**, **8-Ball Pool**, **Tic-Tac-Toe** und **Rock-Paper-Scissors**. Andere Spielpakete wie Blackjack oder Wordle bekommen einen Schalter mit dem Namen des Spiels. Siehe [Wählen, welche Commands ein Charakter nutzen darf](getting-started.md#choose-which-commands-a-character-can-use).
 

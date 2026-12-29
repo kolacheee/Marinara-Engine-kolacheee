@@ -19,15 +19,28 @@ Lo que ves: se abre el chat nuevo y puedes escribir tu primer mensaje.
 
 Si todavía no tienes ninguna conexión, Marinara abre primero la ventana para agregar una conexión.
 
-Marinara no incluye una IA en línea. La mayoría de la gente se conecta a un servicio en línea. También puedes descargar **Sidecar**, el modelo integrado que se ejecuta en la computadora donde se ejecuta Marinara, sin API key. Sirve para tareas ligeras de ayuda, como los trackers, no para tus chats. Consulta [Configuración de Sidecar](../connections/local-model.md).
+Marinara no incluye una IA en línea. La mayoría de la gente se conecta a un servicio en línea. También puedes descargar **Sidecar**, el modelo integrado que se ejecuta en la computadora donde se ejecuta Marinara, sin API key. Sirve para tareas auxiliares pequeñas, como los trackers, no para tus chats. Consulta [Configuración de Sidecar](../connections/local-model.md).
 
-La primera vez que abres Marinara, empieza un breve recorrido guiado. Consulta [El tutorial de primera vez](tutorial.md). ¿Te atascaste en un paso? Pregúntale a Professor Mari, el asistente integrado: [Professor Mari, tu asistente dentro de la app](professor-mari.md).
+La primera vez que abres Marinara, te pregunta tu idioma. Después empieza un breve recorrido guiado. Consulta [El tutorial de primera vez](tutorial.md). Su última tarjeta ofrece la [introducción al roleplay con IA](tutorial.md#play-the-introduction-to-ai-roleplay), que te ayuda a crear tu primer personaje y tu primer chat. También puedes empezarla más tarde desde **Aprende a usar el motor** en el inicio. ¿Te atascaste en un paso? Pregúntale a Professor Mari, el asistente integrado: [Professor Mari, tu asistente dentro de la app](professor-mari.md).
+
+<a id="choose-your-language"></a>
+
+### Elegir tu idioma
+
+Una instalación nueva muestra los idiomas antes que nada, cada uno con su propio nombre. Si Marinara tiene el idioma de tu dispositivo, ya aparece seleccionado.
+
+1. Elige un idioma.
+2. Haz clic en **Continue** (Continuar). Todos los idiomas menos el inglés se descargan una vez, así que este paso necesita conexión a internet.
+
+Si falla la descarga, haz clic en **Try again** (Intentar de nuevo) o en **Continue in English** (Continuar en inglés). Puedes cambiar el idioma más tarde en **Configuración → General → Idioma**.
+
+<a id="finding-your-way-around"></a>
 
 ## Orientarte por la app
 
 Marinara tiene dos lugares fijos, que permanecen en su sitio sea cual sea el tema que uses:
 
-- **La barra superior.** A la izquierda, el logo de Marinara, que te lleva a Inicio (se ilumina cuando pones el puntero encima), y una pestaña por cada chat, personaje o página que abras. A la derecha, el botón **+** (Search, o <kbd>Ctrl</kbd>+<kbd>K</kbd>, <kbd>⌘</kbd>+<kbd>K</kbd> en un Mac) encuentra o abre cualquier cosa: un chat, un personaje, un script regex, un fondo, un ajuste, una guía o una pregunta para Professor Mari. Después, el botón de panqueques 🥞 (**AIO**, abreviatura de All-in-one) muestra el prompt que envía un chat (consulta [AIO](../prompts/prompt-viewer.md)). A continuación están **Docs** (Documentación) para estas guías, **Chat settings** (Ajustes del chat) mientras hay un chat abierto y **Library** (Biblioteca), que abre la barra lateral en su vista Biblioteca. Mientras la barra lateral está visible, el botón se ilumina (también en Chats) y la oculta cuando vuelves a pulsarlo. Para acoplar la barra lateral a la izquierda, consulta **Lado de la Biblioteca** en [Configuración de apariencia](../appearance/appearance-settings.md); el botón **Biblioteca** se mueve entonces a la izquierda de la barra superior, junto al logo.
+- **La barra superior.** A la izquierda, el logo de Marinara, que te lleva a Inicio (se ilumina cuando pones el puntero encima), y una pestaña por cada chat, personaje o página que abras. A la derecha, el botón **+** (Search, o <kbd>Ctrl</kbd>+<kbd>K</kbd>, <kbd>⌘</kbd>+<kbd>K</kbd> en un Mac) encuentra o abre cualquier cosa: un chat, un personaje, un script de regex, un fondo, un ajuste, una guía o una pregunta para Professor Mari (consulta [Búsqueda](search.md)). Después, el botón de panqueques 🥞 (**AIO**, abreviatura de All-in-one) muestra el prompt que envía un chat (consulta [AIO](../prompts/prompt-viewer.md)). A continuación están **Docs** (Documentación) para estas guías, **Chat settings** (Ajustes del chat) mientras hay un chat abierto y **Library** (Biblioteca), que abre la barra lateral en su vista Biblioteca. Mientras la barra lateral está visible, el botón se ilumina (también en Chats) y la oculta cuando vuelves a pulsarlo. Para acoplar la barra lateral a la izquierda, consulta **Lado de la Biblioteca** en [Configuración de apariencia](../appearance/appearance-settings.md); el botón **Biblioteca** se mueve entonces a la izquierda de la barra superior, junto al logo.
 - **La barra lateral** a la derecha, con un selector **Chats | Library** (Chats | Biblioteca) en la parte superior. **Chats** muestra tus chats en las pestañas **Conversation**, **Roleplay** y **Game** (consulta [Administrar tu lista de chats](../chats/managing-chats.md)). **Library** muestra **Characters** (Personajes), **Personas**, **Lorebooks**, **Presets**, **Configuraciones de chat**, **Regex scripts** (Scripts regex), **Connections** (Conexiones), **Agents** (Agentes), **Custom tools** (Herramientas personalizadas) y **Recursos**, y después **Settings** (Configuración) y **Extensions** (Extensiones). Elige una opción para abrir su página en el centro.
 
 Mientras el Engine trabaja en algo que no estás viendo, aparece una ficha **Working** (Trabajando) en la barra superior, a la izquierda de **+** (en un teléfono, un botón redondo con un número). Haz clic para ver qué se ejecuta y con qué modelo:
@@ -53,6 +66,8 @@ La pantalla de inicio aparece cuando no hay ningún chat abierto. En la parte su
 
 En el diseño clásico, que se desactiva en **Settings → Appearance → Theme → New layout** (Configuración → Apariencia → Tema → Nuevo diseño), la pantalla de inicio se parece a un navegador web, con pestañas, una barra de búsqueda y marcadores para **Discord**, **Support** (Apoyo), **Credits** (Créditos), **Documentation** (Documentación), **Tutorial**, **FAQ**, **Achievements** (Logros) y **Widgets**.
 
+<a id="choose-a-chat-mode"></a>
+
 ## Elegir un modo de chat
 
 Eliges un modo cuando empiezas un chat.
@@ -60,6 +75,8 @@ Eliges un modo cuando empiezas un chat.
 - **Conversation** (Conversación): un chat de IA sencillo, con el estilo de una app de mensajería. Consulta [Conversation Mode: primeros pasos](../conversation/getting-started.md).
 - **Roleplay**: una historia con uno o más personajes. La app lleva el seguimiento de la escena, como el lugar y la hora. Consulta [Modo Roleplay: primeros pasos](../roleplay/getting-started.md).
 - **Game** (Partida): un juego para un jugador. La IA hace de Game Master (director del juego), que narra la historia. Tienes un grupo de compañeros (un grupo de aventura), tiradas de dados, mapas y misiones. Consulta [Game Mode: primeros pasos](../game/getting-started.md).
+
+<a id="home-widgets"></a>
 
 ## Widgets de inicio
 
@@ -89,6 +106,8 @@ Cada widget tiene un nombre: el título de su tarjeta en Inicio, que también es
 | **Personaje del día** | Un personaje de tu biblioteca, con **Start a chat** (Empezar un chat) y **View character** (Ver personaje). | No |
 | **Reloj y calendario** | La fecha y la hora de hoy. | No |
 | **Logros** | Tus logros más recientes y los más cercanos. Necesita el ajuste de logros activado. | No |
+
+<a id="things-to-try"></a>
 
 ## Cosas para probar
 
@@ -127,6 +146,6 @@ Si algo está roto, consulta [Solución de problemas de Marinara Engine](../TROU
 - [Instalación de Marinara Engine](../INSTALLATION.md)
 - [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md)
 - [Crear y editar personajes](../characters/creating-and-editing-characters.md)
-- [El tutorial de primera vez](tutorial.md)
+- [El tutorial inicial](tutorial.md)
 - [Pestañas, vista dividida y cambios sin guardar](tabs-and-drafts.md)
-- [Professor Mari, tu asistente dentro de la app](professor-mari.md)
+- [Professor Mari, tu asistente en la app](professor-mari.md)

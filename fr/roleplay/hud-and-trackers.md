@@ -2,7 +2,7 @@
 
 Le HUD (heads-up display, affichage tête haute) montre en direct les détails de l'histoire dans un chat Roleplay : l'heure, la météo, qui est présent, tes caractéristiques, tes objets et tes quêtes. Tu peux corriger n'importe quelle valeur à la main, verrouiller une valeur pour que l'IA arrête de la changer, et relancer un tracker à la demande.
 
-Les valeurs viennent des agents trackers. Un agent est une aide qui tourne en parallèle des réponses. Un agent tracker observe l'histoire et met à jour une partie du HUD après chaque message. Un widget n'apparaît que si son agent est activé pour le chat.
+Les valeurs viennent des agents trackers. Un agent est une aide qui tourne en parallèle des réponses. Un agent tracker observe l'histoire et met à jour une partie du HUD après chaque message. Un widget n'apparaît que si son agent est activé pour le chat, ou un [agent personnalisé](../agents/custom-agents.md) qui met à jour le même tracker.
 
 ## Activer le HUD
 
@@ -43,6 +43,8 @@ Dans la disposition classique sur téléphone, les trackers sont plutôt les bou
 
 Une valeur qu'aucun tracker n'a encore renseignée affiche **Pas encore défini**. Clique dessus pour en saisir une toi-même.
 
+<a id="the-hud-widgets"></a>
+
 ## Les widgets du HUD
 
 | Widget | Agent requis | Contenu affiché |
@@ -58,6 +60,8 @@ Une valeur qu'aucun tracker n'a encore renseignée affiche **Pas encore défini*
 Le widget **Inventory** vient de l'agent **Persona Stats** : active cet agent pour obtenir les deux. **Inventory Tracker**, lui, est séparé. Il range les entrées en trois groupes, **Currencies** (monnaies), **Equipped** (équipé) et **Inventory** (inventaire), et ne liste jamais deux fois l'équipement porté.
 
 Chaque entrée est une petite pastille. Une quantité ne s'affiche sous la forme `×4` que si elle dépasse un. Pour changer une quantité qui vaut un, active le mode ajout ou le mode verrouillage : les deux font apparaître le contrôle de quantité sur chaque entrée. Le mode ajout correspond à **Ajouter** sous **Modifier les trackers** dans l'en-tête du panneau des trackers, ou à **Modifier les trackers** (le crayon) sur l'inventaire dans la fenêtre Trackers. Le [mode verrouillage](#lock-mode) est expliqué plus bas.
+
+Un [agent personnalisé](../agents/custom-agents.md#what-a-tracker-agent-may-return) peut afficher un widget sans l'agent du tableau. Son **Result Type** (type de résultat) décide duquel. **Game State** affiche **World State**. **Persona Stats**, **Character Tracker**, **Inventory Tracker** et **Custom Tracker** affichent le widget de l'agent du même nom.
 
 **Present Characters** affiche jusqu'à trois emoji de personnage, plus un compteur "+N". **Inventory** et **Custom Tracker** affichent leurs entrées une par une.
 
@@ -78,9 +82,11 @@ Tous les champs sont modifiables : tu peux donc corriger une valeur sur laquelle
 
 Pour corriger beaucoup de valeurs d'un coup, utilise le [State Editor](#the-state-editor).
 
+<a id="lock-mode"></a>
+
 ## Le mode verrouillage
 
-Les agents trackers écrasent les valeurs du HUD après chaque tour. Le mode verrouillage te permet de figer une valeur. Quand un champ est verrouillé, l'exécution automatique suivante n'y touche pas. Utilise-le quand une valeur dérive sans cesse.
+Les agents trackers écrasent les valeurs du HUD après chaque tour. Le mode verrouillage te permet de protéger une valeur. Quand un champ est verrouillé, l'exécution automatique suivante n'y touche pas. Utilise-le quand l'IA remplace sans cesse une valeur par une valeur fausse.
 
 1. Ouvre le tracker.
 2. Clique sur l'interrupteur de verrouillage près du haut du tracker (infobulle **Enter lock mode**). Un petit bouton de verrouillage apparaît à côté de chaque valeur modifiable.
@@ -90,19 +96,23 @@ Pour déverrouiller, clique de nouveau sur le même bouton (**Unlock field**). P
 
 Sur téléphone ou tablette à la verticale, le tracker n'a pas d'interrupteur de verrouillage. Touche le bandeau de scène pour ouvrir le volet des trackers, touche **Modifier les trackers** (le crayon), puis **Verrouiller** dans la barre d'outils (**Masquer**, **Verrouiller**, **Ajouter**, **Supprimer**). Touche le cadenas d'une valeur pour la verrouiller, puis **Terminé** quand tu as fini. Le panneau des trackers sur ordinateur propose le même parcours **Modifier les trackers** → **Verrouiller**.
 
-Quand une personne que le tracker gardait comme personnage secondaire reçoit sa propre fiche de personnage dans le chat, l'exécution suivante du tracker transfère son entrée vers la fiche, avec ses verrouillages et ses champs masqués. La fiche garde son propre portrait. Un nom plus court est relié à la fiche si elle le liste sous **Autres noms**, et le tracker continue d'afficher le nom utilisé dans l'histoire.
+Les verrous valent aussi pour les [agents personnalisés](../agents/custom-agents.md#what-a-tracker-agent-may-return) qui modifient des trackers.
+
+Le tracker liste peut-être déjà quelqu'un comme personnage secondaire. Si tu ajoutes ensuite au chat une fiche de personnage pour lui, la prochaine exécution du tracker relie son entrée à cette fiche et conserve les verrouillages et les champs masqués de l'entrée. La fiche garde son propre portrait. Un nom plus court est relié à la fiche quand elle l'indique dans **Other names** (autres noms), et le tracker continue d'afficher le nom utilisé dans le récit.
 
 ## Relancer un tracker
 
-Pour mettre à jour un tracker tout de suite au lieu d'attendre le message suivant, clique sur le bouton en forme de flèche circulaire à l'intérieur. Il relance seulement ce tracker sur le dernier tour. L'infobulle nomme le tracker, par exemple **Re-run world state tracker only**.
+Pour mettre à jour un tracker tout de suite au lieu d'attendre le message suivant, clique sur le bouton en forme de flèche circulaire à l'intérieur. Il relance seulement ce tracker sur le dernier tour. L'infobulle nomme le tracker, par exemple **Re-run world state tracker only**. Un tracker que seul un agent personnalisé met à jour n'a pas ce bouton.
 
-Pour qu'un tracker ne s'exécute que quand tu le demandes, ouvre **Réglages du chat → Agents → Contrôle des trackers** et active le tracker sous **Planification individuelle des trackers**. Un tracker manuel ne s'exécute pas après chaque réponse. Un chat où l'ancien interrupteur **Manual Trackers** (trackers manuels) était activé affiche à cet endroit tous les trackers activés.
+Pour qu'un tracker ne s'exécute que quand tu le demandes, ouvre **Réglages du chat → Agents → Contrôle des trackers** et active le tracker sous **Planification individuelle des trackers**. Un tracker manuel ne s'exécute pas après chaque réponse.
 
 Tant qu'au moins un tracker est manuel, un bouton d'actualisation apparaît : dans la rangée du HUD sur téléphone, et à côté du titre de la fenêtre Trackers sur ordinateur. Clique dessus pour lancer les trackers manuels sur le tour actuel.
 
 **Agent activity** est l'endroit où relancer tous les trackers, réessayer les agents en échec et utiliser **Clear Trackers** (effacer les trackers). Voir [Agent activity](getting-started.md#agent-activity).
 
 > **Avertissement :** **Clear Trackers** efface tout l'état du monde suivi pour le chat, et c'est irréversible.
+
+<a id="the-trackers-window"></a>
 
 ## La fenêtre Trackers
 
@@ -116,11 +126,13 @@ Déplace la fenêtre par sa barre de titre et redimensionne-la par ses bords. Sa
 
 **Fermer** la réduit au bouton déplaçable **Trackers**.
 
-**Réinitialiser la vue** dans Réglages du chat efface l'agencement enregistré et choisit la fenêtre ou le bouton de départ selon la place disponible.
+**Reset view** (réinitialiser la vue) dans Chat Settings efface l'agencement enregistré. Marinara affiche ensuite la fenêtre ou le bouton, selon la place disponible.
 
 Chaque tracker a une section repliable. Clique sur son en-tête pour la réduire à un petit aperçu, puis à nouveau pour l'ouvrir. Marinara mémorise celles que tu as repliées. L'en-tête de la section contient le nom du tracker et ses propres boutons : relancer, verrouiller et, pour **Personnages présents** et **Inventory Tracker**, **Modifier les trackers** (le crayon). Dans la fenêtre propre à un tracker sur ordinateur ou sur un iPad tenu à l'horizontale, ce sont des lignes de son menu **⋯**, chacune avec son nom. **Modifier les trackers** affiche les boutons d'ajout et de suppression, ainsi que les champs **Description** et **Emplacement** de chaque entrée de l'inventaire ; clique sur **Terminé** pour les masquer à nouveau.
 
 Pour donner à un tracker sa propre fenêtre, clique sur le bouton de détachement à côté de sa flèche, ou fais glisser son titre hors de la fenêtre Trackers. La nouvelle fenêtre n'est pas épinglée au départ. Épingle-la pour la garder ouverte. Son menu **⋯** contient les boutons du tracker (y compris le [mode verrouillage](#lock-mode)), **Ouvrir dans l'éditeur d'état**, **Remettre dans Trackers**, les choix d'ancrage, **Épingler la fenêtre** et **Verrouiller la fenêtre**. **X** la réduit à un petit bouton portant l'icône du tracker. **World State**, lui, se réduit plutôt en bannière, avec le même lieu, la même date, la même heure, la même météo et la même température que sur téléphone : tu peux donc la faire glisser où tu veux, par exemple en haut au centre du chat. Survole une icône de la bannière pour voir sa valeur. Pour la ranger, clique sur **⋯**, puis sur **Remettre dans Trackers**, ou fais-la glisser sur la fenêtre Trackers. La fenêtre propre à un tracker a la même hauteur que lui et grandit ou rétrécit avec lui, jusqu'à ce que tu redimensionnes toi-même la fenêtre. Plus la fenêtre ou la colonne ancrée d'un tracker est large, plus son texte et ses icônes sont grands. Chaque chat mémorise quels trackers sont détachés et où. Quand tous les trackers sont détachés, la fenêtre Trackers l'indique.
+
+<a id="the-tracker-panel"></a>
 
 ## Le panneau des trackers
 
@@ -153,13 +165,15 @@ Clique sur **Modifier les trackers** (le crayon) dans l'en-tête du panneau. L'e
 - **Verrouiller** : les champs personnalisés se verrouillent de la même façon que les champs intégrés.
 - **Masquer** : choisis **Mood**, **Look**, **Outfit** ou **Thoughts** (pensées) sur la carte d'un personnage. Un champ masqué disparaît du panneau des trackers et du HUD, est vidé et reste verrouillé, pour que les agents ne le remplissent pas de nouveau. Choisis de nouveau **Masquer** pour l'afficher de nouveau, sous forme de champ vide. Pour empêcher le tracker de renseigner un champ pour tous les personnages dans tous les chats, désactive-le sous **Champs des personnages** dans les réglages de [Character Tracker](../agents/built-in-agents.md#character-tracker).
 
-Les agents mettent à jour les valeurs de tes champs personnalisés. Ils ne suppriment jamais un champ que tu as créé.
+Les agents mettent à jour les valeurs de tes champs personnalisés. Un agent peut aussi supprimer un champ de monde ou un champ **Custom Tracker** en le nommant sous `removed` dans sa réponse. Pour garder un champ, [verrouille-le](#lock-mode).
 
 ### Créer un nouveau portrait
 
-La grande fiche d'un personnage peut créer un portrait une fois Character Tracker relié à une connexion d'images. Sur une fiche compacte, clique sur **Mettre en avant la fiche du personnage** pour ouvrir la grande. La fenêtre Trackers montre toujours les grandes fiches. Tous les boutons d'image se trouvent dans le menu **⋯** en haut à droite du portrait (survole le portrait pour le voir ; sur écran tactile, il reste visible). Choisis **Créer un nouveau portrait à partir de l'apparence**, ou **Créer un nouveau portrait à partir de l'apparence et de la tenue** pour utiliser **Apparence** et **Tenue** ; cette option ne s'affiche que si le personnage a une tenue. **Changer l'illustration du tracker** permet plutôt de choisir une image (voir [Choisir toi-même une image](#choose-a-picture-yourself)). Pour les fiches de personnage, cela enregistre un portrait par scène sans remplacer l'avatar de la fiche, et **Rétablir le portrait de la carte** dans le même menu revient au portrait de la fiche. Le même menu permet de zoomer, dézoomer et réinitialiser la vue du portrait ; fais glisser l'image elle-même pour déplacer son cadrage. L'ancien portrait reste jusqu'à ce que le nouveau soit prêt (le ⋯ tourne pendant ce temps) ; en cas d'échec, tu gardes l'ancien. Les personnages affichés avec un sprite d'expression masquent ces options jusqu'à désactivation de **Utiliser les sprites d'expression pour les portraits des trackers** ou absence de sprite correspondant.
+La grande fiche d'un personnage peut créer un portrait une fois Character Tracker relié à une connexion d'images. Sur une fiche compacte, clique sur **Mettre en avant la fiche du personnage** pour ouvrir la grande. La fenêtre Trackers montre toujours les grandes fiches. Tous les boutons d'image se trouvent dans le menu **⋯** en haut à droite du portrait (survole le portrait pour le voir ; sur écran tactile, il reste visible). Choisis **Créer un nouveau portrait à partir de l'apparence**, ou **Créer un nouveau portrait à partir de l'apparence et de la tenue** pour utiliser **Apparence** et **Tenue** ; cette option ne s'affiche que si le personnage a une tenue. **Changer l'illustration du tracker** permet plutôt de choisir une image (voir [Choisir toi-même une image](#choose-a-picture-yourself)). Pour les fiches de personnage, cela enregistre un portrait pour la scène actuelle seulement, sans remplacer l'avatar de la fiche, et **Rétablir le portrait de la carte** dans le même menu revient au portrait de la fiche. Le même menu permet de zoomer, dézoomer et réinitialiser la vue du portrait ; fais glisser l'image elle-même pour déplacer son cadrage. L'ancien portrait reste jusqu'à ce que le nouveau soit prêt (le ⋯ tourne pendant ce temps) ; en cas d'échec, tu gardes l'ancien. Les personnages affichés avec un sprite d'expression masquent ces options jusqu'à désactivation de **Utiliser les sprites d'expression pour les portraits des trackers** ou absence de sprite correspondant.
 
 Active **Réécrire les prompts de portraits avec l'IA** dans Character Tracker pour que le modèle d’Illustrator combine **Apparence**, **Humeur** et le haut de **Tenue** en un prompt de portrait, avec un champ modifiable pour ajuster les instructions.
+
+<a id="choose-a-picture-yourself"></a>
 
 ### Choisir toi-même une image
 
@@ -172,7 +186,7 @@ Utilise cette option si tu as déjà une image du personnage, par exemple dans s
    - **Upload from this device** ouvre tes fichiers.
 3. Clique sur une image. Elle remplace celle du personnage dans le tracker.
 
-Marinara enregistre une copie : tu peux donc supprimer l'original plus tard. Pour les fiches de personnage, l'image est aussi un portrait par scène, et **Rétablir le portrait de la carte** rétablit celui de la fiche.
+Marinara enregistre une copie, tu peux donc supprimer l'original plus tard. Pour les fiches de personnage, l'image ne s'applique qu'à la scène actuelle, et **Revert to card portrait** ramène celui de la fiche.
 
 Quand un personnage est affiché avec un sprite d'expression, la grande fiche ne propose pas **Changer l'illustration du tracker** et ne montre pas l'image choisie. Désactive **Utiliser les sprites d'expression pour les portraits des trackers** pour l'y voir.
 
@@ -182,7 +196,7 @@ Ouvre **Paramètres → Roleplay** et trouve la section **Panneau des trackers**
 
 | Réglage | Ce qu'il fait |
 | --- | --- |
-| **Panneau des trackers** | L'interrupteur, le même que celui que le dé actionne. Activé par défaut. Quand il est activé, l'étiquette indique "Shown in the Roleplay HUD". |
+| **Panneau des trackers** | Active ou désactive le panneau, comme le bouton en forme de dé. Activé par défaut. Quand il est activé, l'étiquette indique "Shown in the Roleplay HUD". |
 | **Ancrer le panneau des trackers au bord** | Place le panneau contre le bord de l'écran et empêche les contrôles du chat voisins de le chevaucher. |
 | **Use expression sprites for tracker portraits** (utiliser les sprites d'expression pour les portraits des trackers) | Utilise le sprite d'expression actuel d'un personnage au lieu du simple avatar, quand il en existe un. Voir [Sprites de personnage](../characters/sprites.md). |
 | **Panel background** (arrière-plan du panneau) | Une couleur ou un dégradé pour le panneau. |
@@ -192,9 +206,11 @@ Ouvre **Paramètres → Roleplay** et trouve la section **Panneau des trackers**
 | **Stat display mode** (mode d'affichage des caractéristiques) | Affiche les caractéristiques sous forme de barres ou de jauges circulaires. |
 | **Temperature unit** (unité de température) | **°C** (par défaut) ou **°F**. Cela ne change que l'affichage, pas la valeur enregistrée. |
 
+<a id="the-state-editor"></a>
+
 ## Le State Editor
 
-Le **State Editor** affiche tous les trackers du tour en cours dans une seule fenêtre, pour que tu puisses retrouver une valeur et la corriger sans ouvrir chaque tracker. Il fonctionne aussi sur téléphone.
+Le **State Editor** affiche toutes les valeurs des trackers du tour en cours dans une seule fenêtre, pour que tu puisses retrouver une valeur et la corriger sans ouvrir chaque tracker. Il fonctionne aussi sur téléphone.
 
 Ouvre-le depuis l'un de ces endroits :
 
@@ -216,16 +232,16 @@ Il s'ouvre sur la section du tracker d'où tu viens. World State s'ouvre sur **S
 - **JSON** : modifie les données brutes. **Format** (mettre en forme) les remet en ordre. Une section au JSON invalide ne peut pas être enregistrée tant que tu ne l'as pas corrigée.
 - **Revert** (annuler) : défait tes changements dans une section.
 
-Les personnages et les quêtes appartiennent à l'histoire : tu ne peux donc pas ajouter leurs cartes ici. Tu peux modifier les listes qu'elles contiennent, comme les caractéristiques d'un personnage.
+Tu ne peux pas ajouter ici de nouvelles cartes de personnage ou de quête, car c'est l'histoire qui les crée. Tu peux modifier les listes qu'elles contiennent, comme les caractéristiques d'un personnage.
 
 Pour enregistrer :
 
 1. Clique sur **Review changes** (relire les changements) pour voir chaque changement, ligne par ligne.
 2. Clique sur **Save changes** (enregistrer les changements). Cela écrit toutes les sections d'un coup dans le tour que tu modifiais.
 
-D'ici là, tes brouillons restent dans la fenêtre, et la fermer demande confirmation avant de les jeter.
+Tant que tu n'as pas enregistré, tes modifications restent dans la fenêtre. Si tu fermes la fenêtre, Marinara demande confirmation avant de les jeter.
 
-Si ça n'a pas marché : si l'histoire a avancé pendant que tu modifiais, l'éditeur ne l'écrase pas. Une nouvelle réponse ou un nouveau swipe, ou une mise à jour d'un tracker sur une section que tu as changée, fait refuser l'enregistrement avec un bouton **Reload** (recharger). **Reload** affiche l'état le plus récent et abandonne tes brouillons.
+Si ça n'a pas marché : si l'histoire a avancé pendant que tu modifiais, l'éditeur n'écrase pas les nouvelles valeurs. Une nouvelle réponse ou un nouveau swipe, ou une mise à jour d'un tracker sur une section que tu as changée, fait refuser l'enregistrement avec un bouton **Reload** (recharger). **Reload** affiche l'état le plus récent et abandonne tes brouillons.
 
 ## Guides associés
 

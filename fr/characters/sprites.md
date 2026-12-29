@@ -9,7 +9,7 @@ Il existe deux types de sprite :
 - **Facial Expressions** (expressions du visage) : des portraits pour des humeurs comme joyeux, triste ou en colère.
 - **Full-body** (corps entier) : des images en pied pour des poses comme au repos, en marche ou en position de combat.
 
-Les sprites s'affichent à l'écran en mode Roleplay et en Game Mode, pas dans les chats Conversation. Tu peux les téléverser depuis n'importe quel mode, car un personnage garde ses sprites dans chaque chat. Un persona possède la même section **Sprites**.
+Les sprites s'affichent à l'écran en mode Roleplay et en Game Mode, pas dans les chats Conversation. Tu peux les téléverser depuis n'importe quel mode, car les sprites d'un personnage sont disponibles dans tous les chats. Un persona possède la même section **Sprites**.
 
 ## Trouver les sprites
 
@@ -18,6 +18,8 @@ Les sprites s'affichent à l'écran en mode Roleplay et en Game Mode, pas dans l
 3. En haut, choisis une catégorie : **Facial Expressions**, **Full-body** ou **Clips**.
 
 Les sections ci-dessous traitent de **Facial Expressions** et de **Full-body**. **Clips** relève de la fonctionnalité d'appel. Voir [Appels audio et vidéo en Conversation](../conversation/calls.md).
+
+<a id="upload-your-own-sprites"></a>
 
 ## Téléverser tes propres sprites
 
@@ -46,6 +48,8 @@ Chaque nom de fichier, sans son extension ni le nom du persona placé au début,
 
 Si ça n'a pas marché : un import échoué ou partiel signale l'échec au lieu d'annoncer une réussite avec zéro image. Vérifie les types de fichier ci-dessus.
 
+<a id="name-variants"></a>
+
 ### Variantes de nom
 
 | Nom de fichier | Ce qu'il signifie |
@@ -55,6 +59,8 @@ Si ça n'a pas marché : un import échoué ou partiel signale l'échec au lieu 
 | `angry_formalwear_soaked_01.png` | En colère, en tenue habillée, trempé. Un nombre final indique seulement une autre version de la même image. |
 
 L'agent Expression Engine voit à la fois l'expression (`happy`) et le nom complet (`happy_pajamas`). Si aucun sprite ne porte tous les mots, c'est le dernier mot qui est retiré en premier : en l'absence de `happy_pajamas_wounded`, Marinara se rabat sur `happy_pajamas`, puis sur n'importe quel sprite happy.
+
+<a id="how-sprites-show-up-in-your-chat"></a>
 
 ## Comment les sprites s'affichent dans le chat
 
@@ -69,6 +75,8 @@ Pour que les sprites apparaissent, toutes ces conditions doivent être réunies 
 - L'agent Expression Engine est activé pour le chat.
 - Au moins un personnage, ou le persona, est désigné comme porteur de sprites.
 - Au moins une source de sprites est activée.
+
+La première fois que tu ajoutes Expression Engine à un chat au style d'affichage Classic, la carte demande **Afficher les sprites sur une scène ?** Clique sur **Utiliser la scène** pour passer le chat en Visual Novel, où les sprites se tiennent au-dessus d'une zone de texte qui montre la réponse paragraphe par paragraphe. **Les garder derrière** ne change rien. Tu peux changer plus tard avec le style d'affichage sur la même carte.
 
 Chercher un réglage de sprites, comme Avatars d'expression, dans Réglages du chat d'un chat sans Expression Engine le signale et propose **Ajouter Expression Engine** (ou **Obtenir Expression Engine** s'il n'est pas installé).
 
@@ -98,6 +106,8 @@ Dès qu'un porteur de sprites est activé, la carte **Expression Engine** affich
 
 Quatre curseurs règlent la taille et la transparence. **Taille des expressions** et **Taille en pied** vont de 5 % à 200 %. **Opacité des expressions** et **Opacité en pied** vont de 0 % à 100 %. Les tailles et les opacités démarrent à 100 %.
 
+<a id="generate-sprites-with-ai"></a>
+
 ## Générer des sprites avec l'IA
 
 Avant de commencer : ajoute une connexion de génération d'images. Pour les sprites animés, il te faut aussi une connexion vidéo. Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
@@ -109,10 +119,10 @@ Avant de commencer : ajoute une connexion de génération d'images. Pour les spr
 5. Vérifie la **Description de l'apparence**. Elle reprend au départ la même apparence que le générateur d'avatar : l'apparence pour les images si elle est activée, sinon l'apparence ou la description de la fiche. Ce champ est obligatoire.
 6. Si tu le souhaites, active **Transparent sprite background** (fond de sprite transparent). Marinara rend l'arrière-plan transparent. Un modèle qui dessine des images transparentes reçoit cette demande, et ses contours sont conservés exactement tels qu'ils ont été dessinés. Tout autre modèle dessine un fond uni vert, magenta ou cyan, différent des couleurs du champ **Description de l'apparence**, et Marinara le retire. La ligne sous la case indique quel comportement s'applique. Les modèles qui dessinent des images transparentes sont définis sur la connexion : voir [Arrière-plans transparents](../media/image-providers.md#transparent-backgrounds).
 7. Règle **Nombre d'expressions**, ou **Nombre de poses** pour le corps entier, et choisis les expressions ou les poses à créer.
-8. Facultatif, pour les expressions : coche **Signaler les visages qui ne correspondent pas à leur expression**. Un [modèle de décision capable de lire les images](../connections/decision-models.md#features-that-look-at-pictures) examine chaque visage après sa création et marque ceux qui pourraient ne pas montrer l'expression attendue avec **À vérifier**, pour que tu puisses les décocher ou les refaire. Chaque visage prend un moment. Sans un tel modèle, la case est grisée.
+8. Facultatif, pour les expressions : coche **Signaler les visages qui ne correspondent pas à leur expression**. Un [modèle de décision qui lit les images](../connections/decision-models.md#features-that-look-at-pictures) examine chaque visage après sa création et marque ceux qui pourraient ne pas correspondre à leur expression avec **À vérifier**, pour que tu puisses les décocher ou les redessiner. Chaque visage prend un peu de temps. Sans un tel modèle, la case est grisée.
 9. Clique sur **Generate** (générer).
 
-À l'arrivée des images, active ou désactive chacune d'elles, renomme-la et recadre-la. Enregistre ensuite les images sélectionnées dans les sprites du personnage. Si exactement un sprite enregistré de cette catégorie porte le libellé généré, l'enregistrement remplace son image et conserve son dossier et son identifiant. Un sprite que tu as renommé pour ne plus porter ce libellé est conservé. Si le même libellé figure dans plusieurs dossiers, remplace à la main le sprite que tu vises.
+À l'arrivée des images, active ou désactive chacune d'elles, renomme-la et recadre-la. Enregistre ensuite les images sélectionnées dans les sprites du personnage. Si exactement un sprite enregistré de cette catégorie porte le libellé généré, l'enregistrement remplace son image et conserve son dossier et son identifiant. Un sprite que tu as renommé pour lui donner un autre libellé n'est pas remplacé. Si le même libellé figure dans plusieurs dossiers, remplace à la main le sprite que tu vises.
 
 Dans la source **Full-body**, si le personnage a déjà des expressions en portrait, coche **Match existing expression sprites** (accorder aux sprites d'expression existants) pour créer des poses en pied qui correspondent à chaque nom d'expression.
 
@@ -126,7 +136,7 @@ Dans la source **Expressions (Portrait)**, **Generate animated portraits** (gén
 
 Un sprite rend mieux quand seul le personnage apparaît. Les sprites générés utilisent la transparence native quand le modèle la prend en charge. Sinon, Marinara retire une couleur de fond unie et adaptative avec un bord adouci, et efface cette couleur des cheveux, des tissus et des autres pixels partiellement transparents. Les anciens sprites sur fond blanc fonctionnent toujours.
 
-Une image qui a déjà un arrière-plan transparent n'est jamais nettoyée à nouveau : la suppression de l'arrière-plan ne ferait qu'adoucir des contours déjà nets. Quand un modèle qui dessine des images transparentes renvoie tout de même une image sur fond uni, Marinara la laisse telle quelle et le signale à l'étape de vérification. Clique sur **Appliquer le nettoyage** pour supprimer ce fond, ou garde les images telles quelles.
+Une image qui a déjà un arrière-plan transparent n'est jamais nettoyée à nouveau : supprimer à nouveau l'arrière-plan ne ferait que rendre flous des contours déjà nets. Quand un modèle qui dessine des images transparentes renvoie tout de même une image sur fond uni, Marinara la laisse telle quelle et le signale à l'étape de vérification. Clique sur **Appliquer le nettoyage** pour supprimer ce fond, ou garde les images telles quelles.
 
 ### Nettoyer un sprite à la main
 
@@ -156,11 +166,13 @@ Ouvre un sprite de personnage pour l'afficher en aperçu et voir ses actions. Le
 - **Folder** (dossier ; aperçu du personnage) ou **Move sprite** (déplacer le sprite ; vignette de persona) choisit un dossier, ou **No folder** (aucun dossier), sans glisser.
 - **Delete** (supprimer) supprime ce sprite après confirmation. Dans l'éditeur de persona, **Tout supprimer** suivi du nom de la catégorie supprime toute la catégorie, même quand une recherche est active.
 
+<a id="folders-and-selection"></a>
+
 ### Dossiers et sélection
 
 Clique sur **New folder** pour créer un dossier replié nommé **unnamed**. Double-clique ou touche deux fois son nom pour le renommer, et utilise le chevron pour le déplier. Les expressions et les sprites en pied ont des dossiers séparés. Les dossiers apparaissent au-dessus des sprites hors dossier et se réordonnent par glisser-déposer.
 
-Glisse des sprites dans un dossier, ou glisse un sprite rangé vers la zone hors dossier pour le retirer de son dossier. Sur téléphone, maintiens le doigt sur une vignette pour commencer à la glisser. Un balayage normal fait toujours défiler la page. Les dossiers servent seulement à ranger : ils ne choisissent jamais un ensemble actif et ne cachent aucune image aux chats ni aux agents. Supprimer un dossier laisse ses sprites hors dossier.
+Glisse des sprites dans un dossier, ou glisse un sprite rangé vers la zone hors dossier pour le retirer de son dossier. Sur téléphone, maintiens le doigt sur une vignette pour commencer à la glisser. Un balayage normal fait toujours défiler la page. Les dossiers servent seulement à ranger : ils ne déterminent pas quels sprites sont actifs et ne cachent aucune image aux chats ni aux agents. Supprimer un dossier laisse ses sprites hors dossier.
 
 Clique sur **Select** pour afficher les cases à cocher et **Select all sprites** (sélectionner tous les sprites), puis glisse ensemble les sprites sélectionnés ou utilise le nettoyage et la suppression. **Cancel** quitte le mode sélection. La recherche filtre les sprites visibles. Une recherche sans résultat ne signifie pas que la bibliothèque est vide.
 

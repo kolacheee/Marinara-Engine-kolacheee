@@ -10,11 +10,11 @@ Los logros (achievements) son insignias cosméticas que se desbloquean a medida 
 
 En el diseño clásico, Inicio también tiene un marcador **Achievements** (icono de trofeo). En un teléfono, toca primero el botón de marcadores a la izquierda de las pestañas.
 
-Se abre la ventana **Achievements**. En la parte superior hay un resumen, como **12 of 52 achievements unlocked in this profile.** (12 de 52 logros desbloqueados en este perfil). Un perfil es tu conjunto guardado de datos de Marinara. Debajo hay una cuadrícula de tarjetas.
+Se abre la ventana **Achievements**. Arriba hay un resumen, como **12 de 52 logros desbloqueados en este perfil.** Un perfil es tu conjunto guardado de datos de Marinara. Debajo hay una cuadrícula de tarjetas.
 
-- Una tarjeta bloqueada muestra **?????** y un icono de candado. No puedes leerla hasta que la desbloqueas.
+- Una tarjeta bloqueada muestra **?????** y un icono de candado. No puedes leer la tarjeta hasta que desbloqueas su logro.
 - Una tarjeta desbloqueada muestra una etiqueta **unlocked** (desbloqueado).
-- Una tarjeta con una meta también muestra una fila **Progress** (Progreso) y una barra.
+- La tarjeta de un logro con una cantidad objetivo también muestra una fila **Progress** (Progreso) y una barra.
 
 El widget **Achievements** muestra un contador como **12 of 52 unlocked** (12 de 52 desbloqueados), tu logro **Last obtained** (Último obtenido) y el **Closest next** (Siguiente más cercano). Mientras carga, muestra **Checking the collection...** (Revisando la colección...). Haz clic en él para abrir la ventana. Consulta [Widgets de inicio](welcome.md#home-widgets).
 
@@ -28,7 +28,7 @@ Marinara tiene 52 logros integrados: 24 en la tabla de abajo, en cuatro categor�
 
 | Logro | Categoría | Cómo se desbloquea |
 | --- | --- | --- |
-| **Diligent Student** | Milestone | Termina el tutorial inicial con **Empezar** (o la **X** de su última tarjeta, o **Enséñame lo básico de la IA**). **Omitir** no cuenta. Consulta [El tutorial inicial](tutorial.md#skip-the-tutorial). |
+| **Diligent Student** | Milestone | Termina el tutorial inicial con **Empezar** (o con la **X**, **Enséñame lo básico de la IA** o **Introducción al roleplay con IA** de su última tarjeta). **Omitir** no cuenta. Consulta [El tutorial inicial](tutorial.md#skip-the-tutorial). |
 | **Hello World** | Milestone | Envía tu primer mensaje a Professor Mari. |
 | **Please Handle With Care** | Milestone | Arrastra la imagen de Professor Mari por la pantalla. |
 | **One Of Us** | Community | Haz clic en el marcador **Discord**, o en el enlace **Discord** del widget **Community**. |
@@ -45,6 +45,8 @@ Marinara tiene 52 logros integrados: 24 en la tabla de abajo, en cuatro categor�
 - **Collection** cuenta todo lo de ese tipo en tu biblioteca, incluidos los elementos importados y descargados. Para **Hoarder**, el personaje integrado Professor Mari nunca cuenta.
 - Para los logros de comunidad, basta con visitar el enlace. No necesitas registrarte en el otro sitio.
 
+<a id="explorer-achievements"></a>
+
 ## Logros de Explorador
 
 Completar todas las tareas de un recorrido de **Cosas para probar** desbloquea el logro de ese recorrido, en la categoría **Explorador**. Hay uno por recorrido: **Recién salido del horno** para Esenciales, y luego **Reparto de lujo**, **Sonríe para la foto**, **Siempre en línea**, **Entre bambalinas**, **Guardián del trasfondo**, **Con el guion de mi lado**, **¡Tira iniciativa!**, **Susurrador de prompts**, **Decoración de interiores** y **Con todos los adornos**. En el nuevo diseño, también **Una pestaña más** y **De punta en blanco**. **Cada cosa en su lugar** y **A la caza de tormentas** pertenecían a recorridos que se integraron en Tu espacio de trabajo y Temas: si los obtuviste, se conservan, pero ya no se pueden obtener. Las tareas omitidas no cuentan, así que marca una tarea como hecha si la completaste. Consulta [Primeros pasos](welcome.md#things-to-try).
@@ -55,7 +57,9 @@ El recorrido **Conceptos básicos de IA** y cada grupo de **A fondo** también t
 
 Los agentes instalados pueden añadir sus propios logros. Aparecen en la misma ventana, después de los integrados, bajo un encabezado como **From Noodle** (De Noodle). Siguen las mismas reglas, y un agente puede mostrar sus propias imágenes de insignias.
 
-Si eliminas un agente, su sección desaparece y tus desbloqueos se conservan. Si vuelves a instalarlo, vuelven a aparecer como desbloqueados. El contador de la parte superior incluye los agentes que tienes instalados.
+Si eliminas un agente, su sección desaparece y tus desbloqueos se conservan. Si vuelves a instalar el agente, sus logros vuelven a aparecer como desbloqueados. El contador de la parte superior incluye los agentes que tienes instalados.
+
+<a id="turn-achievements-on-or-off"></a>
 
 ## Activar o desactivar los logros
 
@@ -70,7 +74,7 @@ Si eliminas un agente, su sección desaparece y tus desbloqueos se conservan. Si
 Marinara comprueba tus contadores cuando ocurre una acción con seguimiento, como crear un chat o hacer clic en un marcador, y cuando abres la ventana.
 
 - Cuando una acción desbloquea una insignia y el ajuste está activado, un aviso emergente titulado **Achievement unlocked** (Logro desbloqueado) nombra la insignia, por ejemplo **Hoarder II**.
-- Abrir la ventana puede desbloquear insignias que ya ganaste de otra forma. Estos desbloqueos son silenciosos: la tarjeta se muestra como desbloqueada sin ningún aviso emergente.
+- Abrir la ventana puede desbloquear insignias que ya ganaste de otra forma. No aparece ningún aviso emergente para estas insignias; la tarjeta se muestra como desbloqueada.
 - Una insignia desbloqueada sigue desbloqueada, aunque más tarde elimines chats, personajes, lorebooks o personas.
 - La barra **Progress** de una tarjeta desbloqueada muestra tu contador actual, así que una tarjeta puede mostrar **2 / 5** aunque la insignia ya esté ganada. Eso es normal.
 

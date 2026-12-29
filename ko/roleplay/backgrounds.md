@@ -17,6 +17,8 @@ Roleplay(롤플레이) 채팅은 메시지 뒤에 장면 전체를 채우는 그
 
 이야기가 어떤 장소에 도착하면 Marinara는 이 채팅에서 그 장소에 고정한 배경, 그 장소가 지정된 갤러리 배경, Background 에이전트의 선택 순으로 결정합니다. 고정 장소와 갤러리 장소가 자동으로 그림을 바꾸려면 **World State**의 위치나 **World Maps**를 통해 이야기의 현재 장소를 알아야 합니다. 둘 다 없어도 Background 에이전트는 장소 정보로 갤러리 배경을 볼 수 있습니다. 어느 것도 맞지 않을 때만 Illustrator가 새 그림을 그립니다. 어떤 그림이 선택되든 라이브러리에 이야기의 날씨와 시간에 맞는 버전이 있으면 그 버전을 보여 줍니다.
 
+<a id="set-a-background-for-one-chat"></a>
+
 ## 채팅 하나에만 배경 지정하기
 
 1. 채팅을 여세요. 그다음 **Chat settings → Background**를 여세요.
@@ -24,11 +26,37 @@ Roleplay(롤플레이) 채팅은 메시지 뒤에 장면 전체를 채우는 그
 
 그 채팅만 바뀝니다. 기본값으로 되돌리려면 미리보기의 X(**Clear selection**(선택 해제))를 클릭하세요. **Settings → Appearance → Backgrounds**(설정 → 모양 → 배경) 끝의 선택기도 열린 채팅에 같은 기능을 합니다. 아직 그림이 없다면 [배경 가져오기](../appearance/chat-backgrounds.md#import-a-background)를 참고하세요.
 
+## 날씨와 시간이 그림을 바꾸는 방식
+
+이야기 속 날씨와 시간대는 세 가지 방식으로 장면을 바꿀 수 있습니다. 함께 작동하며, 그중 하나만 따로 쓸 수도 있습니다.
+
+| 바뀌는 것 | 보이는 모습 | 켜기 |
+| --- | --- | --- |
+| 움직이는 날씨 | 배경 위에 그려지는 비, 눈, 안개, 꽃잎, 별 또는 달 | **Settings → Appearance → Effects**(설정 → 모양 → 효과)의 **Dynamic weather effects**(동적 날씨 효과)(기본으로 켜짐) |
+| 그림 자체 | 비 오는 날, 눈 오는 날, 새벽 또는 밤으로 다시 그린 같은 장소 | Illustrator 카드의 **Weather versions of backgrounds**(배경의 날씨별 버전)과 **Time of day versions of backgrounds**(배경 시간대 버전), 또는 [직접 만들기](#make-a-weather-or-time-of-day-version-yourself) |
+| 테마 | 배경 장식과 날씨에 쓰이는 테마 고유의 색 | 날씨를 꾸미는 테마. [테마 속 날씨](../appearance/theme-weather.md)를 참고하세요 |
+
+날씨와 시간은 **World State** 에이전트에서 오거나, 장소에 **World Maps**를 쓰는 채팅에서는 World Maps에서 옵니다. 이미 라이브러리에 있는 버전은 비용 없이 표시됩니다. 별도의 에이전트 실행이나 새 그림이 필요 없습니다.
+
+<a id="set-the-weather-yourself"></a>
+
+### 날씨 직접 정하기
+
+비를 내리게 하는 데 에이전트는 필요 없습니다.
+
+1. Roleplay 채팅에서 **Chat settings → Background**(채팅 설정 → 배경)을 여세요.
+2. **Weather effect**(날씨 효과) 아래에서 **Rain**(비), **Thunderstorm**(뇌우), **Snow**(눈), **Fog**(안개), **Falling blossoms**(흩날리는 꽃잎), **Aurora**(오로라) 같은 종류를 고르세요. 날씨가 즉시 표시됩니다.
+3. 멈추려면 **None**(없음)을 고르세요.
+
+**World State** 에이전트가 켜져 있으면 이야기 속 날씨가 바뀔 때 직접 고른 날씨가 대체됩니다. 직접 고른 날씨를 유지하려면 **Weather**(날씨) 값을 잠그세요. [잠금 모드](hud-and-trackers.md#lock-mode)를 참고하세요.
+
+<a id="make-a-weather-or-time-of-day-version-yourself"></a>
+
 ## 날씨나 시간대 버전을 직접 만들기
 
 그림은 낮의 침실인데 이야기는 비 오는 밤 그곳에서 시작할 수 있습니다. Illustrator를 기다릴 필요는 없습니다.
 
-1. 채팅을 연 다음 **채팅 설정 → 배경**를 여세요.
+1. 채팅을 여세요. 그다음 **Chat settings → Background**를 여세요.
 2. **이 배경의 다른 버전 만들기**에서 **날씨**와 **Time of day**를 고르세요. **원본 그대로**는 해당 요소를 원본 그림 그대로 유지합니다.
 3. **버전 만들기**을 누르세요.
 
@@ -39,6 +67,8 @@ Illustrator의 이미지 연결이 원본을 바탕으로 다시 그리며, 갤�
 이미지 연결이 없거나 이미 밤 풍경 그림이 있나요? 위에서처럼 **Weather**(날씨)와 **Time of day**를 고른 다음 **Upload a version**(버전 업로드)을 클릭하고 파일을 선택하세요. Marinara는 원본 옆에 해당 버전의 이름으로 저장하고 화면에 표시합니다. 다시 그린 버전과 똑같이, 이야기에서 그 날씨나 시간대가 되면 해당 그림으로 바뀝니다. 같은 날씨와 시간대에 다시 업로드하면 기존 버전을 교체합니다.
 
 그림을 다시 그릴 수 있는 이미지 연결이 없으면 **Make version**(버전 만들기)은 흐리게 표시됩니다. **Upload a version**은 날씨나 시간대를 고를 때까지 흐리게 표시됩니다.
+
+<a id="let-the-background-agent-pick"></a>
 
 ## Background 에이전트에게 배경 맡기기
 
@@ -60,6 +90,8 @@ Illustrator의 이미지 연결이 원본을 바탕으로 다시 그리며, 갤�
 
 잘되지 않으면: 배경이 한두 개뿐이면 계속 그 그림만 고릅니다. 라이브러리에 더 추가하세요. 느리다면 연결을 확인하세요. 연결이 한 번에 요청 하나만 처리하면 Lorebook Keeper 같은 다른 에이전트를 기다립니다.
 
+<a id="pin-a-background-to-a-place"></a>
+
 ## 장소에 배경 고정하기
 
 한 장소가 항상 같은 모습이어야 할 때 사용하세요. John의 침실에는 항상 `john-bedroom`이, 내 침실에는 항상 `my-bedroom`이 표시되게 할 수 있습니다. 이야기가 고정한 장소에 도착하면 Background 에이전트가 무엇을 골랐든 그 장소의 그림이 표시됩니다.
@@ -69,7 +101,7 @@ Illustrator의 이미지 연결이 원본을 바탕으로 다시 그리며, 갤�
 3. 빈 그림을 클릭하고 배경을 고르세요. `John's bedroom`처럼 이야기에서 쓰는 그대로 장소를 입력하세요.
 4. 선택 사항: 그 아래에 `John's room, the master bedroom`처럼 이야기에서 쓸 수 있는 다른 이름을 쉼표로 구분해 추가하세요.
 
-더 빠른 방법: 이야기가 해당 장소에 있고 알맞은 그림이 표시되어 있을 때 **Pin this picture to "John's bedroom"**을 클릭하세요.
+더 빠른 방법: 이야기가 해당 장소에 있고 알맞은 그림이 표시되어 있을 때 **Pin this picture to "John's bedroom"**(이 사진을 "John's bedroom"에 고정)을 클릭하세요.
 
 고정한 배경을 표시하려면 이야기의 현재 장소를 알아야 하므로, **World State**(세계 상태) 에이전트의 위치(또는 World Maps)를 사용합니다. 목록 아래쪽에는 **Story is at**과 장소가 표시되고, **Here**는 현재 적용 중인 고정 항목을 표시합니다.
 
@@ -89,6 +121,8 @@ Illustrator의 이미지 연결이 원본을 바탕으로 다시 그리며, 갤�
 
 작동하지 않는 경우: 목록 아래의 **Story is at**에 장소가 표시되는지, 고정 항목의 이름 중 하나가 그 안에 단어 그대로 들어 있는지 확인하세요.
 
+<a id="backgrounds-that-follow-a-character"></a>
+
 ## 캐릭터를 따라가는 배경
 
 캐릭터나 페르소나의 **Gallery**(갤러리)에 있는 그림을 배경으로 지정할 수 있습니다. 그러면 채팅마다 따로 고정하지 않아도 그 캐릭터가 있는 모든 채팅에 나타납니다.
@@ -96,7 +130,7 @@ Illustrator의 이미지 연결이 원본을 바탕으로 다시 그리며, 갤�
 1. 캐릭터의 **Images → Gallery**(이미지 → 갤러리)를 여세요. 그림의 태그 버튼을 클릭하고 **Use as background**를 고르세요.
 2. `{{char}}'s bedroom, {{char}}'s room`처럼 그림에 나온 장소를 쉼표로 구분해 입력하세요. 캐릭터 갤러리에서 `{{char}}`는 그 캐릭터이고, 페르소나 갤러리에서 `{{user}}`는 그 페르소나입니다. 그림이 특정 장소를 나타내지 않으면 비워 두세요.
 
-그러면 그림의 태그 버튼에 **Background:**와 장소가 표시됩니다. 클릭하면 **Edit places**로 장소를 수정하거나 **Remove background tag**로 배경 태그를 제거할 수 있습니다.
+그러면 그림의 태그 버튼에 **Background:** 와 장소가 표시됩니다. 클릭하면 **Edit places**로 장소를 수정하거나 **Remove background tag**로 배경 태그를 제거할 수 있습니다.
 
 그 캐릭터가 있는 채팅에서는 **Chat settings → Background**의 **From character and persona galleries** 아래에 이 그림들이 나열됩니다. 하나를 클릭하면 사용할 수 있습니다. 장소 이름을 지정한 그림은 고정한 장소처럼 작동하며, **Pinned places** 아래에 "In John's gallery, follows them into every chat"이라는 문구와 함께 나열됩니다. 채팅 자체에서 고정한 배경은 같은 장소의 갤러리 그림보다 우선합니다.
 

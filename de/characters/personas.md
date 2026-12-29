@@ -85,6 +85,8 @@ Der Persona-Editor funktioniert wie der [Charakter-Editor](creating-and-editing-
 - **Tags**.
 - **Notizen des Erstellers**, die nie an die KI gehen.
 
+<a id="card"></a>
+
 ### Karte
 
 **Karte** enthält die Felder, die dich der KI beschreiben. **Beschreibung** wird immer angezeigt; die anderen Felder erscheinen zunächst als **+**-Schaltflächen darunter. Jedes Feld zeigt eine geschätzte Token-Anzahl.
@@ -108,6 +110,8 @@ Diese Funktionen arbeiten wie bei Charakteren, nur mit der Persona als Gegenstan
 - Die **Garderobe** unter **Aussehen** enthält Outfits und Verwandlungen, die ein Chat unter **Chat-Einstellungen → Garderobe** auswählen kann. Siehe [Einen Charakter mit der Garderobe einkleiden](creating-and-editing-characters.md#dress-a-character-with-the-wardrobe).
 - **Alternatives Feld hinzufügen** unter jedem Feld gibt ausgewählten Chats eine andere Fassung. Die Liste **Active in** zeigt nur Chats, die diese Persona verwenden, und Zuordnungen pausieren, wenn ein Chat eine andere Persona wählt. Du kannst jede Alternative benennen und unter **Chat-Einstellungen → Alternativen für Kartenfelder** zwischen ihnen wechseln. Siehe [Ein alternatives Feld in ausgewählten Chats verwenden](creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats).
 - **Versionsverlauf** liegt unter **Details**. Vor deiner ersten Bearbeitung steht dort `Previous persona states will appear here after the next edit.` **Reset** (Zurücksetzen) löscht jede Momentaufnahme und setzt die Version auf 1.0. Siehe [Versionsverlauf](creating-and-editing-characters.md#version-history).
+
+<a id="roleplay-stats-and-game-mode"></a>
 
 ### Roleplay-Werte und Game Mode
 
@@ -137,17 +141,18 @@ Zum Duplizieren klick in einer Zeile auf **Duplizieren** oder im Menü **⋯** d
 
 Zum Löschen klick in einer Zeile oder im **⋯**-Menü des Editors auf **Löschen** und bestätige. Die Persona wandert nach **Recently deleted**, und die Bestätigungsmeldung bietet **Rückgängig** an. Du kannst sie 30 Tage lang unter [Kürzlich gelöscht](../chats/managing-chats.md#recently-deleted) wiederherstellen. Zum Öffnen klick oben in der Chatliste auf **Kürzlich gelöscht** (den Papierkorb mit Wiederherstellungspfeil) oder geh zu **Einstellungen → Daten → Kürzlich gelöscht** und wähl im Menü **Anzeigen** den Eintrag **Personas**. Um mehrere zu löschen, klick auf **Auswählen**, hak die Personas ab und nutze **Löschen** in der Auswahlleiste. Schlägt eine Löschung fehl, bleiben diese Personas ausgewählt, damit du es erneut versuchen kannst.
 
+<a id="move-a-card-between-characters-and-personas"></a>
+
 ## Eine Karte zwischen Characters und Personas verschieben
 
-**Zu Charakteren verschieben** im Menü **…** des Persona-Editors und **Zu Personas verschieben** im Menü des Charakter-Editors legen dieselbe Karte in der anderen Bibliothek ab. Nichts wird kopiert: Die Karte behält ihre Chats, Galerie, Versionen, Lorebooks und Stimme, und der Editor bleibt mit ihr geöffnet.
+**Zu Charakteren verschieben** im Menü **…** des Persona-Editors und **Zu Personas verschieben** im Character Editor verschieben dieselbe Karte in die andere Bibliothek. Nichts wird kopiert. Die Karte behält ihre Chats, Galerie, Versionen, Lorebooks und Stimme, und der Editor bleibt mit ihr geöffnet.
 
 - Ungespeicherte Änderungen werden zuerst gespeichert. Schlägt das Speichern fehl, bleibt die Karte, wo sie ist.
-- Ordner gehören zu einer Bibliothek, deshalb verlässt die Karte ihre Ordner.
-- Eine Meldung bietet für ein paar Sekunden **Rückgängig** an. Damit wandert die Karte zurück in die Ordner, die sie verlassen hat.
+- Jede Bibliothek hat eigene Ordner, deshalb wird die Karte aus ihren bisherigen Ordnern entfernt.
+- Eine Meldung bietet für ein paar Sekunden **Rückgängig** an. Damit verschiebst du die Karte zurück in die Ordner, in denen sie vorher war.
 - Professor Mari bleibt ein Charakter.
-- In einem Chat, in dem du die Karte spielst, spielst du sie weiter, jetzt als Karte aus ihrer neuen Bibliothek. Ihre Lorebooks, ihr Outfit
-  und ihr Nachrichtenverlauf in diesem Chat bleiben bei ihr.
-- Ein Game behält nach dem Verschieben seinen Spieler. Ein neuer Game-Spieler muss weiterhin aus deinen Personas kommen.
+- Wenn du in einem Chat die Karte spielst, spielst du sie auch nach dem Verschieben weiter. Ihre Lorebooks, ihr Outfit und der Nachrichtenverlauf in diesem Chat bleiben erhalten.
+- Ein bestehendes Spiel behält nach dem Verschieben seinen Spieler. Für ein neues Spiel kannst du nur einen Spieler aus deinen Personas wählen.
 
 Um die Karte zu behalten und stattdessen eine unabhängige Kopie in der anderen Bibliothek anzulegen, nutze **Persona als Charakter hinzufügen** oder **Charakter als Persona importieren**.
 

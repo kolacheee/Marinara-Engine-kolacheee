@@ -15,7 +15,7 @@ Il s'ouvre dans son propre onglet. Si un chat est ouvert, il part de ce chat : s
 ## Les trois colonnes
 
 | Colonne | Utilité |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | **Sources** | Choisis le chat à suivre, puis un preset, un ou plusieurs lorebooks, un personnage (plusieurs pour un groupe) et un persona. Coche les entrées ou dossiers à inclure dans le prompt. **+** crée un élément ; le crayon ouvre ses réglages. |
 | **Prompt** | Ta sélection dans l’ordre d’assemblage : sections du preset, entrées à leurs positions et profondeurs, personnage et persona dans leurs marqueurs. **Validate** cherche les balises XML non fermées et les `{{macros}}` cassées. Glisse les sections pour réordonner le preset. |
 | **Editor** | Les champs de la partie sélectionnée. **Enregistrer** enregistre ; **Annuler** abandonne la modification. |

@@ -51,6 +51,8 @@ Para ver o prompt inteiro antes de enviar qualquer coisa e editar qualquer parte
 - **A busca encontra tudo.** **Ctrl+K** encontra chats, personagens, configurações e guias, executa comandos e responde a perguntas com a ajuda da Professor Mari.
 - **Professor Mari.** A assistente integrada do Marinara responde a perguntas sobre o aplicativo e pode criar personagens, lorebooks e agentes para você. Abra-a pela tela inicial.
 
+<a id="not-available-or-different"></a>
+
 ## O que não está disponível ou funciona de outro jeito
 
 | No SillyTavern | No Marinara |

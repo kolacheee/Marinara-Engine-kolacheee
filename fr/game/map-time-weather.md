@@ -64,7 +64,7 @@ L'horloge de jeu repose sur des calculs fixes, pas sur l'IA. Chaque nouvelle par
 
 Quand l'horloge dépasse minuit, le numéro du jour augmente de un.
 
-## La météo
+## Météo
 
 Le jeu suit la météo avec des calculs fixes, pas avec l'IA. On trouve par exemple le ciel dégagé, les nuages, la pluie, l'orage, la neige, le blizzard, le brouillard, la canicule et la tempête de sable. La météo influence la façon dont le GM décrit chaque scène.
 
@@ -82,13 +82,13 @@ Une malédiction, un dieu ou une autre grande puissance peut figer l'environneme
 
 Un verrouillage couvre le lieu et tout ce qu'il contient : verrouiller une région verrouille donc aussi ses villes. Quand plusieurs verrouillages se chevauchent, le lieu le plus proche l'emporte : une ville dans une région maudite peut ainsi garder sa propre météo. Un verrouillage peut aussi couvrir le monde entier. La scène ne peut pas lever un verrouillage en demandant une autre météo ; seul le GM le peut.
 
-Pour voir la météo à l'écran, active le réglage **Dynamic weather effects (rain, snow, fog, etc.)** dans les réglages d'apparence. Il est actif par défaut. Des particules de pluie, de neige et de brouillard apparaissent alors par-dessus le jeu et suivent la météo et le moment de la journée. Voir [Réglages d'apparence](../appearance/appearance-settings.md).
+Pour voir la météo à l'écran, active **Paramètres → Apparence → Effets météo dynamiques (pluie, neige, brouillard, etc.)**. Il est actif par défaut. Des particules de pluie, de neige et de brouillard apparaissent alors par-dessus le jeu et suivent la météo et le moment de la journée. Voir [Réglages d'apparence](../appearance/appearance-settings.md).
 
 ## Le moral de l'équipe
 
 Le jeu tient un score de moral d'équipe caché, de 0 à 100. Il comporte cinq niveaux, du plus bas au plus haut : Broken, Low, Steady, High et Inspired.
 
-Le moral monte quand tu gagnes un combat, termines une quête ou trouves un trésor. Il baisse quand tu perds un combat, rates une quête ou perds un allié. Avec le temps, il revient peu à peu vers le milieu. Il n'apparaît pas sous forme de nombre. Il teinte la façon dont le GM décrit l'humeur de ton équipe. Il ne modifie pas tes jets de dés.
+Le moral monte quand tu gagnes un combat, termines une quête ou trouves un trésor. Il baisse quand tu perds un combat, rates une quête ou perds un allié. Avec le temps, il revient peu à peu vers le milieu. Il n'apparaît pas sous forme de nombre. Le moral influence la façon dont le GM décrit l'humeur de ton équipe. Il ne modifie pas tes jets de dés.
 
 ## Guides associés
 

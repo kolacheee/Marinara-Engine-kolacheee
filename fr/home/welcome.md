@@ -19,15 +19,28 @@ Ce que tu vois : le nouveau chat s'ouvre, et tu peux écrire ton premier message
 
 Si tu n'as encore aucune connexion, Marinara ouvre d'abord la fenêtre d'ajout de connexion.
 
-Marinara n'inclut pas d'IA en ligne. La plupart des gens se connectent à un service en ligne. Tu peux aussi télécharger **Sidecar**, le modèle intégré qui tourne sur l'ordinateur où Marinara s'exécute, sans clé API. Il convient aux petites tâches d'assistance comme les trackers, pas à tes chats. Voir [Configuration de Sidecar](../connections/local-model.md).
+Marinara n'inclut pas d'IA en ligne. La plupart des gens se connectent à un service en ligne. Tu peux aussi télécharger **Sidecar**, le modèle intégré qui tourne sur l'ordinateur où Marinara s'exécute, sans clé API. Il convient aux petites tâches d'appoint comme les trackers, pas à tes chats. Voir [Configuration de Sidecar](../connections/local-model.md).
 
-À la première ouverture de Marinara, une courte visite guidée démarre. Voir [Le tutoriel de première ouverture](tutorial.md). Tu bloques sur une étape ? Demande à Professor Mari, l'assistante intégrée : [Professor Mari, ton assistante intégrée](professor-mari.md).
+La première fois que tu ouvres Marinara, il te demande ta langue. Une courte visite guidée démarre ensuite. Voir [Le tutoriel de première ouverture](tutorial.md). Sa dernière carte propose l'[introduction au roleplay avec l'IA](tutorial.md#play-the-introduction-to-ai-roleplay), qui t'aide à créer ton premier personnage et ton premier chat. Tu peux aussi la commencer plus tard depuis **Découvrir l'application** sur l'accueil. Tu bloques sur une étape ? Demande à Professor Mari, l'assistante intégrée : [Professor Mari, ton assistante intégrée](professor-mari.md).
+
+<a id="choose-your-language"></a>
+
+### Choisir ta langue
+
+Une nouvelle installation affiche les langues avant toute autre chose, chacune sous son propre nom. Si Marinara existe dans la langue de ton appareil, elle est déjà sélectionnée.
+
+1. Choisis une langue.
+2. Clique sur **Continue** (continuer). Toutes les langues sauf l'anglais se téléchargent une fois : cette étape demande donc une connexion Internet.
+
+Si le téléchargement échoue, clique sur **Try again** (réessayer) ou sur **Continue in English** (continuer en anglais). Tu peux changer la langue plus tard dans **Paramètres → Général → Langue**.
+
+<a id="finding-your-way-around"></a>
 
 ## Trouver ton chemin
 
 Marinara a deux emplacements fixes, qui restent à leur place quel que soit le thème utilisé :
 
-- **La barre supérieure.** À gauche, le logo de Marinara, qui te ramène à l'Accueil (il s'illumine quand tu le survoles), et un onglet pour chaque chat, personnage ou page que tu ouvres. À droite, le bouton **+** (Rechercher, ou <kbd>Ctrl</kbd>+<kbd>K</kbd>, <kbd>⌘</kbd>+<kbd>K</kbd> sur un Mac) trouve ou ouvre n'importe quoi : un chat, un personnage, un script regex, un arrière-plan, un réglage, un guide ou une question pour Professor Mari. Ensuite, le bouton pancake 🥞 (**AIO**, abréviation de All-in-one) montre le prompt qu'un chat envoie (voir [AIO](../prompts/prompt-viewer.md)). Viennent ensuite **Documentation** pour ces guides, **Réglages du chat** quand un chat est ouvert, et **Bibliothèque**, qui ouvre la barre latérale sur sa vue Bibliothèque. Tant que la barre latérale est affichée, le bouton est allumé (y compris sur Chats) et la masque quand tu appuies de nouveau dessus. Pour ancrer la barre latérale à gauche, consulte **Côté de la bibliothèque** dans [Réglages d'apparence](../appearance/appearance-settings.md) ; **Bibliothèque** se déplace alors à gauche de la barre supérieure, à côté du logo.
+- **La barre supérieure.** À gauche, le logo de Marinara, qui te ramène à l'Accueil (il s'illumine quand tu le survoles), et un onglet pour chaque chat, personnage ou page que tu ouvres. À droite, le bouton **+** (Rechercher, ou <kbd>Ctrl</kbd>+<kbd>K</kbd>, <kbd>⌘</kbd>+<kbd>K</kbd> sur un Mac) trouve ou ouvre n'importe quoi : un chat, un personnage, un script regex, un arrière-plan, un réglage, un guide ou une question pour Professor Mari (voir [Recherche](search.md)). Ensuite, le bouton pancake 🥞 (**AIO**, abréviation de All-in-one) montre le prompt qu'un chat envoie (voir [AIO](../prompts/prompt-viewer.md)). Viennent ensuite **Documentation** pour ces guides, **Réglages du chat** quand un chat est ouvert, et **Bibliothèque**, qui ouvre la barre latérale sur sa vue Bibliothèque. Tant que la barre latérale est affichée, le bouton est allumé (y compris sur Chats) et la masque quand tu appuies de nouveau dessus. Pour ancrer la barre latérale à gauche, consulte **Côté de la bibliothèque** dans [Réglages d'apparence](../appearance/appearance-settings.md) ; **Bibliothèque** se déplace alors à gauche de la barre supérieure, à côté du logo.
 - **La barre latérale** à droite, avec un sélecteur **Chats | Bibliothèque** en haut. **Chats** liste tes chats sous les onglets **Conversation**, **Roleplay** et **Game Mode** (voir [Gérer ta liste de chats](../chats/managing-chats.md)). **Bibliothèque** liste **Personnages**, **Personas**, **Lorebooks**, **Presets**, **Configurations de chat**, **Scripts regex**, **Connexions**, **Agents**, **Outils personnalisés** et **Ressources**, puis **Paramètres** et **Extensions**. Choisis-en un pour ouvrir sa page au milieu.
 
 Pendant qu'Engine travaille sur quelque chose que tu ne regardes pas, une pastille **Au travail** apparaît dans la barre supérieure, à gauche de **+** (sur téléphone, un bouton rond avec un nombre). Clique dessus pour voir ce qui s'exécute et avec quel modèle :
@@ -53,6 +66,8 @@ L'accueil s'affiche quand aucun chat n'est ouvert. En haut se trouvent un messag
 
 Dans la disposition classique (désactivée sous **Settings → Appearance → Theme → New layout** (Paramètres → Apparence → Thème → Nouvelle disposition)), l'accueil ressemble plutôt à un navigateur web, avec des onglets, une barre de recherche et des marque-pages pour **Discord**, **Support**, **Credits**, **Documentation**, **Tutorial**, **FAQ**, **Achievements** et **Widgets**.
 
+<a id="choose-a-chat-mode"></a>
+
 ## Choisir un mode de chat
 
 Tu choisis un mode quand tu lances un chat.
@@ -60,6 +75,8 @@ Tu choisis un mode quand tu lances un chat.
 - **Conversation** : un simple chat avec l'IA, présenté comme une messagerie. Voir [Mode Conversation : premiers pas](../conversation/getting-started.md).
 - **Roleplay** : une histoire avec un ou plusieurs personnages. L'application suit la scène, comme le lieu et l'heure. Voir [Mode Roleplay : premiers pas](../roleplay/getting-started.md).
 - **Game** : un jeu solo. L'IA joue le Game Master (le maître du jeu), qui raconte l'histoire. Tu as des compagnons de route (ton équipe), des jets de dés, des cartes et des quêtes. Voir [Game Mode : premiers pas](../game/getting-started.md).
+
+<a id="home-widgets"></a>
 
 ## Les widgets de l'accueil
 
@@ -89,6 +106,8 @@ Chaque widget a un seul nom : le titre de sa carte sur l'accueil, qui est aussi 
 | **Personnage du jour** | Un personnage de ta bibliothèque, avec **Lancer un chat** et **Voir le personnage**. | Non |
 | **En ce moment** | La date et l'heure du jour. | Non |
 | **Succès** | Tes derniers succès et ceux qui sont les plus proches. Le réglage Succès doit être activé. | Non |
+
+<a id="things-to-try"></a>
 
 ## À essayer
 

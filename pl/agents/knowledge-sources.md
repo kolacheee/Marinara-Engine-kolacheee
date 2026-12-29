@@ -18,7 +18,7 @@ Ci agenci korzystają z metody RAG (retrieval-augmented generation, czyli genero
 | Najlepszy do | Mniejszych źródeł albo zwięzłego streszczenia | Dużych lorebooków z dobrymi opisami wpisów |
 
 - **Knowledge Retrieval** czyta każdy włączony wpis z wybranych lorebooków oraz wgrane pliki i prosi AI o streszczenie faktów pasujących do ostatnich wiadomości. Kosztuje to więcej, bo AI czyta cały tekst źródłowy.
-- **Knowledge Router** buduje mały katalog wpisów. Każda linia zawiera identyfikator, nazwę, kilka słów kluczowych i krótkie streszczenie. AI wybiera wpisy z katalogu, a Marinara dokłada je w całości. AI nigdy nie czyta wszystkich wpisów, więc router pozostaje tani nawet przy dużym lorebooku.
+- **Knowledge Router** buduje mały katalog wpisów. Każdy wiersz katalogu zawiera identyfikator, nazwę, kilka słów kluczowych i krótkie streszczenie. AI wybiera wpisy z katalogu, a Marinara dokłada je w całości. AI nigdy nie czyta wszystkich wpisów, więc router pozostaje tani nawet przy dużym lorebooku.
 
 Do jednego czatu można dodać obu agentów, ale ich działanie się pokrywa i podnosi koszt. Edytor agentów ostrzega, kiedy oba są skonfigurowane. Wybierz jednego.
 
@@ -28,13 +28,15 @@ Zanim zaczniesz: zainstaluj agenta z sekcji **Biblioteka → Agenci**. Zobacz [A
 
 1. W czacie Roleplay otwórz **Ustawienia czatu**.
 2. Znajdź sekcję **Agents** i włącz **Włącz agentów**.
-3. Kliknij **Add Agent**.
+3. Kliknij **Dodaj agenta**.
 4. Rozwiń grupę **Pamięć i wiedza o świecie** i wybierz **Knowledge Retrieval** albo **Knowledge Router**.
 5. W oknie konfiguracji wybierz źródła (opis niżej).
 
 Karta ustawień agenta pojawia się wtedy w sekcji **Agents**, a agent uruchamia się w każdej nowej turze. Kiedy pracuje Knowledge Retrieval, wskaźnik postępu może pokazywać **Retrieving knowledge...**.
 
 > **Uwaga:** Ci agenci działają tylko w nowych turach. Nie uruchamiają się ponownie, gdy generujesz odpowiedź jeszcze raz.
+
+<a id="choose-the-sources"></a>
 
 ## Wybór źródeł
 
@@ -53,6 +55,8 @@ Obsługiwane typy to `.txt`, `.md`, `.csv`, `.json`, `.xml`, `.html`, `.htm`, `.
 
 - Każdy plik poza PDF jest czytany jako zwykły tekst. Plik, który nie jest tekstem, na przykład obrazek z rozszerzeniem zmienionym na `.txt`, wgra się, ale doda nieczytelną treść.
 - Zeskanowany PDF albo PDF złożony z samych obrazów nie ma warstwy tekstowej. Agent wstawia wtedy tekst zastępczy zamiast treści. Używaj plików PDF z zaznaczalnym tekstem albo włącz **Przeszukuj pliki po stronach** z modelem embeddingów, który odczytuje obrazy (opis niżej).
+
+<a id="search-files-by-page"></a>
 
 ## Przeszukuj pliki po stronach
 
@@ -78,14 +82,14 @@ Ma to największe znaczenie dla agenta Knowledge Router, który wybiera wpisy na
 
 Router używa opisu wyłącznie do wyboru wpisów. Opis nie trafia do głównego modelu AI jako treść opowieści. Jeśli wpis nie ma opisu, router posiłkuje się początkiem treści wpisu, co jest mniej precyzyjne.
 
-Kiedy wybierasz źródłowe lorebooki dla routera, obok opcji **Fixed source override** pojawia się plakietka pokrycia, na przykład **75% described (9/12)**. Kropka jest zielona od 75% w górę, bursztynowa od 25% do 74% i czerwona poniżej 25%. Przy pustych lorebookach plakietka pokazuje **No entries yet**. Celuj w zielony.
+Kiedy wybierasz źródłowe lorebooki dla routera, obok opcji **Fixed source override** pojawia się plakietka pokrycia, na przykład **75% described (9/12)**. Kropka jest zielona od 75% w górę, bursztynowa od 25% do 74% i czerwona poniżej 25%. Przy pustych lorebookach plakietka pokazuje **No entries yet**. Postaraj się uzyskać zieloną kropkę.
 
 ## Opcjonalnie: wstępny wybór po znaczeniu
 
 Knowledge Router potrafi też znajdować kandydatów na wpisy po znaczeniu, a nie tylko po słowach kluczowych. Służy do tego model embeddingów, czyli mały model, który zamienia tekst na liczby, żeby Marinara mogła porównywać znaczenie. Router działa także bez niego.
 
 1. Otwórz edytor lorebooka i znajdź **Semantic search (embeddings)**.
-2. Wybierz połączenie, które ma model embeddingów. Jeśli ustawisz zadanie **Embeddingi** na stronie **Zadania** w **Połączenia**, zostanie ono wybrane automatycznie, chyba że wcześniej wybrano inne źródło.
+2. Wybierz połączenie, które ma model embeddingów. Jeśli na zakładce **Jobs** (zadania) panelu **Connections** (Połączenia) ustawisz zadanie **Embeddings** (embeddingi), konto modelu wybranego dla tego zadania zostanie tu użyte automatycznie, chyba że wcześniej wybierzesz inne źródło.
 3. Używaj tego samego źródła embeddingów co połączenie czatu. Wektory o innym rozmiarze są pomijane.
 4. Kliknij przycisk wektoryzacji. Pokazuje on, ile wpisów nadal potrzebuje wektorów. **Re-vectorize all** przelicza od nowa każdy wpis.
 

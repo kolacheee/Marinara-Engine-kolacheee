@@ -4,6 +4,8 @@ Ce guide s'adresse aux personnes qui créent ou partagent leurs propres thèmes.
 
 **Version 1 du contrat des jetons** (`--mari-tokens-version: 1` sur `:root`). Les noms de ce guide continuent de fonctionner d'une version à l'autre. Quand l'un d'eux doit changer, le numéro de version augmente et le changement figure dans les [Modifications](#changes) à la fin. Tout le reste (les autres variables `--ov-*`, `--mari-*` et `--marinara-*`, les classes Tailwind, la structure des éléments) est interne et peut changer à chaque mise à jour.
 
+<a id="your-first-theme-step-by-step"></a>
+
 ## Ton premier thème, pas à pas
 
 Un thème est une courte liste de réglages écrits en CSS, le langage des pages web pour les couleurs et les polices. Tu n'as pas besoin de connaître le CSS pour commencer. Chaque ligne ressemble à `--name: value;` : un **jeton** (un réglage nommé qui commence par `--`), un deux-points, la valeur et un point-virgule.
@@ -19,7 +21,7 @@ Un thème est une courte liste de réglages écrits en CSS, le langage des pages
 Les jetons que l'on modifie le plus souvent en premier :
 
 | Jeton | Ce qu'il colore |
-| ---------------- | -------------------------------------------- |
+| --- | --- |
 | `--background`   | La page derrière tout le reste |
 | `--foreground`   | Le texte principal |
 | `--primary`      | Les boutons, les liens et les surbrillances |
@@ -52,6 +54,8 @@ Un petit thème :
 Ouvre **Images et détails de partage (auteur, version, miniature, polices)** sous l'éditeur et clique sur **Ajouter des images**. Clique sur le nom d'une image pour l'insérer dans ton CSS à l'emplacement du curseur. Consulte [Images](#pictures) et [Images de fond](#backdrops) pour savoir où placer les images.
 
 Les images et les polices doivent être intégrées au thème. Un thème ne peut rien charger depuis un autre site web : un lien vers une image ou une police Google Font dans ton CSS ne fonctionnera donc pas.
+
+<a id="ask-professor-mari-to-make-the-art"></a>
 
 ### Demander à Professor Mari de créer les illustrations
 
@@ -104,6 +108,8 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 Le retour en arrière fonctionne toujours : `?safe` dans l'URL, **Échap trois fois**, ou Ctrl+K > "Thème personnalisé"
 désactive le thème. Un nouveau thème demande "Garder ce thème ?" et rétablit l'apparence précédente après 30 secondes.
 
+<a id="colour-tokens"></a>
+
 ## Jetons de couleur
 
 ### Base (chaque style visuel les définit)
@@ -122,7 +128,7 @@ Définis les modes clair et sombre séparément avec `[data-theme="light"]` et `
 ### Nouvelle disposition
 
 | Jeton | Utilisation |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `--ov-line`                                                      | Les lignes fines et les bordures des panneaux |
 | `--ov-text`, `--ov-muted`, `--ov-dim`                            | Le texte, le texte secondaire, le texte estompé |
 | `--ov-accent`                                                    | Les touches d'accent (`--primary` par défaut) |
@@ -137,7 +143,7 @@ Définis les modes clair et sombre séparément avec `[data-theme="light"]` et `
 Chacun utilise par défaut l'apparence de l'application. Le mode clair a ses propres valeurs lisibles. Les styles visuels SillyTavern et Stage utilisent des couleurs de modes de chat et d'accueil plus douces (les mêmes teintes, avec environ moitié moins de couleur) pour s'accorder à ces styles ; les valeurs propres à un thème gardent la priorité.
 
 | Jeton | Utilisation |
-| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `--mari-font-ui`                                                                                         | La police de toute l'application |
 | `--mari-font-heading`                                                                                    | Les titres des pages et des sections |
 | `--mari-font-chat`                                                                                       | Le texte des messages dans les chats Roleplay et Conversation |
@@ -161,7 +167,7 @@ Chacun utilise par défaut l'apparence de l'application. Le mode clair a ses pro
 Ils n'ont aucune valeur tant qu'un thème n'en définit pas : le réglage de l'utilisateur s'applique donc jusque-là.
 
 | Jeton | Utilisation |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `--mari-text-outline`                                                                                                                                                                                                        | Le contour du texte des messages, par exemple `0` pour le désactiver ou `1px #3b2a1a`. Sinon, c'est le réglage Contour du texte de l'utilisateur |
 | `--mari-dialogue-color`                                                                                                                                                                                                      | La couleur des dialogues quand le personnage ou le persona n'en a pas (leur propre couleur reste prioritaire) |
 | `--mari-chat-font-size`                                                                                                                                                                                                      | La taille du texte des messages. Le minimum d'Accessibilité s'applique toujours |
@@ -186,7 +192,7 @@ Ils n'ont aucune valeur tant qu'un thème n'en définit pas : le réglage de l'u
 Comme les jetons de la v1.1, ceux du premier groupe n'ont aucun effet tant qu'un thème ne les définit pas.
 
 | Jeton | Utilisation |
-| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `--mari-message-time`                                                                          | La couleur des heures des messages (`[data-mari-part="time"]`) dans tous les modes de chat |
 | `--mari-chat-wash`                                                                             | La teinte sur le fond d'un chat Roleplay, sous forme de valeur `background` complète. Celle d'origine est sombre, blanc lavande en mode Clair. `none` la retire |
 | `--mari-lore-constant`, `--mari-lore-selective`, `--mari-lore-normal`                          | Les points d'état des entrées de lorebook |
@@ -199,7 +205,7 @@ Comme les jetons de la v1.1, ceux du premier groupe n'ont aucun effet tant qu'un
 Ceux-ci remplacent des valeurs auparavant fixes dans l'application et utilisent l'apparence d'origine par défaut :
 
 | Jeton | Utilisation |
-| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `--mari-chrome-accent`                                                              | Le soulignement de l'onglet actif, les cadres des éditeurs, les menus de sélection et les écrans de connexion |
 | `--mari-chrome-muted`                                                               | Le texte secondaire gris dans les panneaux, les barres latérales et l'accueil (par défaut : 58% du texte de l'interface) |
 | `--mari-resource-accent`, `--mari-resource-<type>`                                  | Les couleurs de la Bibliothèque par type : `characters`, `personas`, `lorebooks`, `presets`, `connections`, `agents`, `settings`, `backgrounds`, `browser` |
@@ -219,7 +225,7 @@ Pour les longues réponses et les éléments qui nécessitaient auparavant des c
 ne le définit pas, sauf lorsqu'une valeur d'origine est indiquée.
 
 | Jeton | Utilisation |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `--mari-chat-column`                                       | La colonne Roleplay partagée par les messages et la zone de message (58rem par défaut). Le réglage Réglages du chat → Largeur de la zone de chat du lecteur reste prioritaire |
 | `--mari-message-measure`                                   | La longueur maximale d'une ligne de message, par exemple `68ch` (Roleplay et Conversation) |
 | `--mari-chat-line-height`                                  | L'interligne du texte des messages dans tous les modes de chat (1,5 par défaut). Accessibilité → Interligne reste prioritaire |
@@ -243,6 +249,8 @@ ne le définit pas, sauf lorsqu'une valeur d'origine est indiquée.
 L'application publie aussi `--mari-center-x` sur `<html>` quand un thème a une superposition ambiante : le
 centre horizontal du panneau de chat, pour qu'un masque puisse dégager la colonne de lecture, que les barres latérales
 soient ouvertes ou non. `--mari-gutter-mask` l'utilise.
+
+<a id="pictures"></a>
 
 ## Images
 
@@ -271,6 +279,8 @@ Un thème contient ses images dans `images` dans le fichier de thème, et son CS
 - Les GIF, APNG, WebP animés et SVG avec `<animate>` comptent comme des images animées. L'aperçu d'import
   le signale et, avec Réduire les animations activé, ils s'affichent sous forme de leur première image.
 
+<a id="backdrops"></a>
+
 ## Images de fond
 
 Définis `--mari-app-backdrop` sur `:root` pour afficher une illustration derrière l'application :
@@ -296,7 +306,7 @@ les éditeurs, les Réglages et la Documentation, donc Lorebooks reçoit le mêm
 ce point d'ancrage avec `!important` remplace cette feuille par son propre panneau.
 
 | Jeton | Valeur par défaut |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `--mari-app-backdrop`            | Une image ou un dégradé |
 | `--mari-app-backdrop-size`       | `cover` (essaie `auto` ou `64px` pour des motifs répétés) |
 | `--mari-app-backdrop-position`   | `center` |
@@ -349,6 +359,8 @@ img[data-mari-part="backdrop"][data-default-background] {
 }
 ```
 
+<a id="weather"></a>
+
 ## Météo
 
 Quand l'histoire a une météo (Réglages > Apparence > Effets > Effets météo dynamiques, avec l'agent World State
@@ -376,7 +388,7 @@ de couleurs et quand tu modifies le thème, vérifie chaque valeur et ignore tou
 comprend pas. La météo de jour et de nuit (ou propre à un chat) fonctionne donc comme tout autre jeton.
 
 | Jeton | Valeurs |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `--mari-weather-style`           | `smooth` (par défaut) ou `pixel` : la couche est dessinée en basse résolution puis agrandie sans flou, et les particules deviennent des cellules carrées |
 | `--mari-weather-pixel-size`      | 2 à 6 (px par cellule), 3 par défaut |
 | `--mari-weather-<kind>-color`    | Une couleur simple (`#hex`, un nom de couleur, `rgb()`, `hsl()`), sans dégradé ni image |
@@ -400,7 +412,7 @@ Types : `rain`, `snow`, `hail`, `fog`, `dust`, `leaf` (temps venteux), `petal` (
 Pendant l'affichage de la météo d'un chat, `<html>` porte deux mots issus de listes fixes (jamais le texte de l'histoire) :
 
 | Attribut           | Valeurs                                                                                                          |
-| ------------------- | --------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `data-mari-weather` | `clear`, `cloudy`, `rain`, `storm`, `snow`, `hail`, `fog`, `sand`, `ash`, `embers`, `wind`, `blossom`, `aurora` |
 | `data-mari-sky`     | `dawn`, `day`, `dusk`, `night`                                                                                  |
 | `data-mari-shelter` | `indoors` ou `outdoors` (absent quand l'application ne peut pas le déterminer)                                                       |
@@ -446,7 +458,7 @@ Les deux s'arrêtent avec `prefers-reduced-motion` et le réglage "Réduire les 
 ### Sur `<html>`
 
 | Attribut | Valeurs |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `data-theme`                    | `dark`, `light` |
 | `data-visual-theme`             | `default` (Marinara), `sillytavern` (Dottore), `stage` |
 | `data-overhaul`                 | `on` (nouvelle disposition, ordinateur), `mobile` (nouvelle disposition, téléphone et tablette) ; absent dans l'ancienne disposition |
@@ -477,7 +489,7 @@ Les deux s'arrêtent avec `prefers-reduced-motion` et le réglage "Réduire les 
 ### Parties
 
 | Sélecteur | Description |
-| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `[data-mari-part="message"]`                                                           | Une ligne de message dans tous les modes de chat : toute la largeur du chat, contenant l'avatar, la ligne du nom et la bulle. Colore la bulle (`bubble` ci-dessous), pas cette ligne, sinon chaque bulle se retrouve dans un second encadré. Porte aussi `data-message-id` et `data-message-role` (`user`, `assistant`, `system`, …), ainsi que les données du message ci-dessous |
 | `[data-mari-part="bubble"]`                                                            | La bulle du message elle-même, en Roleplay et en mode Conversation (`.mari-rp-bubble` / `.texting-bubble`). Le fond, la bordure, le rayon et l'ombre se définissent ici |
 | `[data-mari-part="message"][data-latest]`                                              | La dernière réponse du personnage |
@@ -551,7 +563,7 @@ Chaque message indique son auteur, son numéro et le temps qu'il a pris, sous fo
 et `attr()`, et de variables CSS pour `content:` et `counter()` :
 
 | Attribut | Variable | Valeur |
-| --------------------- | ------------------ | ------------------------------------------------------------------------------------------ |
+| --- | --- | --- |
 | `data-character-id`   |                    | L'identifiant du personnage (absent sur tes propres messages) |
 | `data-character-name` | `--mari-msg-char`  | Le nom affiché (`--mari-msg-char` est une chaîne entre guillemets) |
 | `data-character`      |                    | Le nom en minuscules, avec les espaces remplacées par `-`, pour les sélecteurs : `[data-character="captain-faye"]` |
@@ -628,6 +640,8 @@ situés à des endroits différents affichent chacun la bonne apparence. Un fich
 `"settings": { "colorScheme": "time", "dayStart": "07:00", "nightStart": "19:00" }` (ou
 `"system"`). L'aperçu d'import le propose comme tout autre réglage.
 
+<a id="theme-files"></a>
+
 ## Fichiers de thème
 
 L'export enregistre un thème dans un seul fichier JSON :
@@ -679,6 +693,8 @@ disposent ensemble de 6 Mio. Une image qui dépasse la limite est écartée indi
 du thème s'installe quand même. Les fichiers `.css` simples, `{ "name", "css" }` et l'ancien
 export `marinara.theme-folder` s'importent toujours.
 
+<a id="keeping-a-theme-fast"></a>
+
 ## Garder un thème rapide
 
 Sur les téléphones et les tablettes, surtout les iPad avec Safari, un CSS lent se ressent à chaque appui. La plupart des thèmes fonctionnent bien ;
@@ -704,7 +720,7 @@ le contraste élevé, les couleurs adaptées au daltonisme et un minimum de 12 p
 un thème ne peut pas les annuler, même en redéfinissant des variables. Tant qu'une option est désactivée, un thème peut définir :
 
 | Jeton | Utilisation |
-| ------------------------------------------------------ | ---------------------------------------------------------------- |
+| --- | --- |
 | `--mari-focus-ring-color`                              | Le contour de focus normal de l'application (`--primary` par défaut) |
 | `--mari-cvd-good`, `--mari-cvd-warn`, `--mari-cvd-bad` | Les couleurs d'état et de jauge quand tu veux ta propre paire bleu/orange |
 
@@ -722,6 +738,8 @@ Avec des illustrations, trois autres choix priment sur un thème :
 Utilise les jetons d'état et de jauge ci-dessus plutôt que des verts et rouges fixes, et l'interrupteur de couleurs adaptées au daltonisme
 s'appliquera aussi à ton thème. Les liens d'accès rapide (`.mari-skip-link`) restent accessibles quoi que fasse un thème.
 L'aperçu d'import indique à l'utilisateur quand un thème tente de modifier l'un de ces éléments.
+
+<a id="safety"></a>
 
 ## Sécurité
 
@@ -787,6 +805,8 @@ L'aperçu d'import indique à l'utilisateur quand un thème tente de modifier l'
   Garder le thème. Sans réponse, l'ancienne apparence est rétablie ; survoler la barre ou lui donner le focus suspend le compte à rebours. Appuyer trois fois sur Échap
   désactive les thèmes personnalisés dans l'onglet ; un appui sur Échap qui ferme Ctrl+K, un menu ou une boîte de dialogue de
   l'application ne compte pas.
+
+<a id="changes"></a>
 
 ## Modifications
 

@@ -1,6 +1,6 @@
 # Galeries de personnages et de personas
 
-La **Galerie**, dans l'onglet **Images** des éditeurs de personnage et de persona, conserve des images et des vidéos rattachées à un personnage ou à un persona : elles restent même si tu supprimes des chats. Sers-t'en pour les planches de référence, les variantes de tenue et les packs d'images importés. Tu peux aussi créer de nouvelles images avec l'IA, et marquer une image de la galerie comme emoji personnalisé, sticker ou arrière-plan qui suit le personnage dans chaque chat.
+La **Galerie**, dans l'onglet **Images** des éditeurs de personnage et de persona, conserve des images et des vidéos avec un personnage ou un persona : elles ne sont pas supprimées quand tu supprimes des chats. Sers-t'en pour les planches de référence, les variantes de tenue et les packs d'images importés. Tu peux aussi créer de nouvelles images avec l'IA, et marquer une image de la galerie comme emoji personnalisé, sticker ou arrière-plan qui suit le personnage dans chaque chat.
 
 ## Trouver la galerie
 
@@ -9,9 +9,9 @@ Chaque personnage et chaque persona possède sa propre galerie. Ouvre le personn
 La galerie compte deux sous-onglets :
 
 - **Images** contient les images que tu téléverses.
-- **Videos** contient les vidéos que tu téléverses, ainsi que les vidéos de scène et les extraits d'appel vidéo liés à ce personnage.
+- **Vidéos** contient les vidéos que tu téléverses, ainsi que les vidéos de scène et les extraits d'appel vidéo liés à ce personnage.
 
-La galerie propre à un chat est différente. Elle contient les illustrations de scène et les pièces jointes générées pour ce seul chat. Garde-y les images de scène éphémères, et garde ici les images durables.
+La galerie propre à un chat est différente. Elle contient les illustrations de scène et les pièces jointes générées pour ce seul chat. Garde-y les images de scène temporaires, et garde ici celles que tu veux conserver à long terme.
 
 ### Ajouter des images
 
@@ -34,7 +34,7 @@ Les formats pris en charge sont MP4, WebM et MOV. Les vidéos les plus récentes
 **Générer avec l'IA**, dans la galerie, produit de nouvelles images pour ce personnage ou ce persona avec ta connexion de génération d'images. Choisis ce que tu veux créer dans **Type** :
 
 | Type                | Ce que tu obtiens |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | **Fiche de personnage** | Une planche de référence, enregistrée de la même façon que depuis la section **Fiche de personnage**. |
 | **Arrière-plan**      | Une image large d'un lieu, créée à partir du scénario de la fiche. Elle est enregistrée dans la galerie et marquée comme arrière-plan de chat. |
 | **Planche de stickers**   | Une image contenant plusieurs stickers, découpée en une image par sticker. |
@@ -43,11 +43,22 @@ Les formats pris en charge sont MP4, WebM et MOV. Les vidéos les plus récentes
 Avant de commencer : ajoute une connexion de génération d'images.
 
 1. Ouvre **Images → Galerie** et clique sur **Générer avec l'IA**.
-2. Choisis un **Type**, et modifie le prompt si tu veux une autre apparence ou un autre lieu.
-   La ligne **Style** sous le modèle d'image indique le style artistique de l'image. Sélectionne **Changer** pour utiliser un autre style uniquement pour cette image. Voir [Style pour une seule image](../media/style-profiles.md#style-for-one-picture).
+2. Choisis un **Type**, et modifie le prompt si tu veux une autre apparence ou un autre lieu. La ligne **Style** sous le modèle d'image indique le style artistique de l'image. Sélectionne **Changer** pour utiliser un autre style uniquement pour cette image. Voir [Style pour une seule image](../media/style-profiles.md#style-for-one-picture). Quand le modèle peut travailler à partir d'images, **Références** contient les images qui lui sont envoyées. Voir [Choisir des images de référence](#choose-reference-pictures).
 3. Pour une planche de stickers ou d'emojis, liste les noms dans **Stickers à dessiner** ou **Emojis à dessiner**, séparés par des virgules. Une planche peut en contenir jusqu'à 16.
 4. Clique sur **Générer**.
 5. Clique sur **Enregistrer comme arrière-plan**, **Enregistrer les stickers** ou **Enregistrer les emojis**, ou sur **Enregistrer comme fiche de personnage**.
+
+<a id="choose-reference-pictures"></a>
+
+### Choisir des images de référence
+
+La ligne **Références** se trouve dans cette fenêtre et dans le générateur de sprites. Elle commence par l'avatar ou la fiche visuelle du personnage quand le type d'image s'en sert.
+
+1. Clique sur **Add** (ajouter). Choisis des images sous **Galerie**, ou des fichiers sous **Appareil**. Tu peux aussi déposer des images n'importe où sur la fenêtre.
+2. Indique à quoi sert chaque image : **Ressemblance**, **Tenue**, **Pose**, **Lieu**, **Style** ou **Autre**. Marinara l'ajoute au prompt, par exemple « Picture 2: outfit to wear ».
+3. Fais glisser les images pour changer leur ordre.
+
+Un modèle n'accepte qu'un certain nombre d'images. Celles qui dépassent sa limite portent la mention **Non envoyée**. Fais-en glisser une au début pour l'envoyer, ou clique sur **Retirer les images en trop**. Un modèle qui ne dessine qu'à partir du prompt l'indique, et garde tes choix au cas où tu changerais de modèle.
 
 ### Corriger le découpage d'une planche
 
@@ -100,9 +111,11 @@ Les images peintes dans un chat peuvent être déplacées ici depuis la galerie 
 
 L'export au format **Marinara Native** conserve chaque étiquette (emoji, sticker et arrière-plan) avec la galerie.
 
+<a id="describe-pictures"></a>
+
 ## Décrire les images
 
-Toute image de galerie peut avoir une courte description de ce qu'elle représente. Les chats Conversation utilisent les descriptions des emojis et stickers marqués pour choisir lesquels proposer (voir [Décrire les emojis et les stickers](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers)). Une description est enregistrée avec l'image et l'accompagne dans un export **Marinara Native**.
+Toute image de galerie peut avoir une courte description de ce qu'elle montre. Les chats Conversation utilisent les descriptions des emojis et stickers marqués pour choisir lesquels proposer (voir [Décrire les emojis et les stickers](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers)). Une description est enregistrée avec l'image et est incluse dans un export **Marinara Native**.
 
 - Pour en écrire une, clique sur le bouton de tag dans le coin supérieur gauche de l'image et choisis **Ajouter une description**, ou **Modifier la description** pour la changer.
 - Pour les faire écrire par l'IA, clique sur **Sélectionner des images**, choisis les images, puis clique sur **Décrire avec l'IA**. Le modèle **Lecture d'images** regarde chacune d'elles et rédige une courte description. Si certaines en ont déjà une, choisis de décrire seulement celles qui n'en ont pas, ou de toutes les décrire à nouveau.
@@ -155,9 +168,9 @@ Rien n'est téléchargé tant que tu ne cliques pas sur le bouton. Seules les im
 
 ## Quelles vidéos sont listées
 
-Le sous-onglet **Videos** liste les vidéos de scène générées dans les chats avec ce personnage, ainsi que les extraits d'appel vidéo. Le personnage qui liste une vidéo dépend de sa provenance :
+Le sous-onglet **Vidéos** liste les vidéos de scène générées dans les chats avec ce personnage, ainsi que les extraits d'appel vidéo. Les galeries qui listent une vidéo dépendent de sa provenance :
 
-- Un message vidéo de Conversation est listé pour les personnages qu'il montre : celui qui l'a envoyé et toute personne qu'il nomme. Un prénom suffit quand personne d'autre dans le chat ne le porte, à condition qu'il soit écrit avec une majuscule. Tout le monde dans le chat est inclus quand le texte demande une photo ou un selfie de groupe. Les noms entre guillemets ne comptent pas.
+- Un message vidéo de Conversation est listé pour les personnages qu'il montre : le personnage qui l'a envoyé et toute personne qu'il nomme. Un prénom suffit s'il commence par une majuscule et si personne d'autre dans le chat ne porte le même prénom. Tout le monde dans le chat est inclus quand le texte demande une photo ou un selfie de groupe. Les noms entre guillemets ne comptent pas.
 - La galerie de ton persona ne liste un extrait que s'il nomme ton persona.
 - Les vidéos plus anciennes, et celles des chats Roleplay et Game Mode, sont listées pour chaque personnage et pour le persona de leur chat.
 

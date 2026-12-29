@@ -35,7 +35,7 @@ Les boutons sont des icônes. Leurs libellés sont listés ci-dessous. Certains 
 | **Mark as new start** (marquer comme nouveau début) | Roleplay uniquement. Fait partir de ce message la mémoire que le modèle garde du chat, quand Advanced Memory (la fonctionnalité de mémoire à long terme de Marinara) est activé. Voir [Advanced Memory](../agents/memory.md). |
 | **Pause speaking** / **Resume speaking** / **Restart speaking** (mettre en pause / reprendre / relancer la lecture) | Pilote l'audio parlé quand Text to Speech (une voix lit les messages à haute voix) est activé et en train de parler. |
 
-Pour aller plus loin : [Peek Prompt](peek-prompt.md), [Branches de chat](branches.md), [Les scènes](../roleplay/scenes.md) (un chat de scène est un court Roleplay créé en branche à partir d'un chat), [Traduction des messages](../integrations/message-translation.md), [Configuration du Text to Speech (TTS)](../media/tts-setup.md), [Génération guidée et Impersonate](guided-and-impersonate.md), [notes privées](../roleplay/getting-started.md#your-private-notes).
+Pour aller plus loin : [Peek Prompt](peek-prompt.md), [Branches de chat](branches.md), [Les scènes](../roleplay/scenes.md) (un chat de scène est un court Roleplay créé en branche à partir d'un chat), [Traduction des messages](../integrations/message-translation.md), [Configuration du Text to Speech (TTS)](../media/tts-setup.md), [Génération guidée et Impersonate](guided-and-impersonate.md), [notes privées](../roleplay/commands.md#your-private-notes).
 
 ## Modifier un message
 
@@ -50,11 +50,13 @@ Pour aller plus loin : [Peek Prompt](peek-prompt.md), [Branches de chat](branche
 Deux réglages de **Paramètres → En discussion → Modification et swipes** permettent de lancer une modification plus vite. Les deux sont activés par défaut.
 
 - **La flèche haut modifie le dernier message** : appuie sur <kbd>Up</kbd> quand la zone de saisie est vide pour modifier le dernier message, le tien ou celui de l'IA. <kbd>Ctrl</kbd>+<kbd>Up</kbd> modifie plutôt ton propre dernier message. Le curseur se place à la fin du texte, et enregistrer ou annuler te ramène dans la zone de saisie.
-- **Double-click edits messages** (le double-clic modifie les messages) : double-clique sur un message Roleplay, ou touche-le deux fois.
+- **Double-clic pour modifier les messages** : double-clique sur un message Roleplay, ou touche-le deux fois.
+
+<a id="delete-a-message"></a>
 
 ## Supprimer un message
 
-1. Clique sur **Delete** sur le message. La boîte de dialogue **Delete message** s'ouvre.
+1. Clique sur **Delete** sur le message. La boîte de dialogue **Supprimer le message** s'ouvre.
 2. Choisis une option.
 
 | Option | Ce qu'elle fait |
@@ -79,7 +81,9 @@ Un swipe est une version d'une réponse de l'IA. Un même message peut en conten
 - La zone numérique permet de sauter à un swipe. Saisis un numéro et appuie sur <kbd>Enter</kbd>. Son libellé est **Jump to swipe 1-N**.
 - Sur le swipe le plus récent, le bouton pour avancer devient **Generate next swipe** (générer le swipe suivant) et crée un nouveau swipe.
 
-Tu ne peux pas supprimer le dernier swipe. L'application affiche "Cannot delete the last remaining swipe". Utilise plutôt **Delete this message**.
+Tu ne peux pas supprimer le dernier swipe. L'application affiche "Cannot delete the last remaining swipe". Utilise plutôt **Supprimer ce message**.
+
+<a id="touch-gestures"></a>
 
 ## Gestes tactiles
 
@@ -95,13 +99,15 @@ Désactive les swipes avec **Gestes de balayage sur écran tactile** dans **Para
 
 La première fois que Marinara s'ouvre sur un téléphone, une tablette ou un ordinateur, une courte visite montre où se trouvent les éléments sur ce type d'appareil, y compris ces gestes sur écran tactile. Après la première réponse d'un chat, un petit conseil peut apparaître ; un chat en affiche au plus un par visite. L'aide de chaque mode s'ouvre depuis **Qu'y a-t-il sur cet écran ?** dans les réglages du chat (voir [Aide pour chaque mode de chat](../home/tutorial.md#help-for-each-chat-mode)). Relance la visite, ou réinitialise les conseils, depuis **Paramètres › Général › Confirmations et aide › Visites guidées**.
 
+<a id="regenerate-continue-and-retry"></a>
+
 ## Régénérer, continuer et relancer
 
 Ces trois actions se ressemblent, mais font des choses différentes.
 
 | Action | Résultat |
 | --- | --- |
-| **Régénérer** | Un nouveau swipe. L'original est conservé. Sur écran tactile, l'application demande "Générer une nouvelle réponse ?" uniquement la première fois, alors qu'elle ne le demande jamais sur ordinateur ; après avoir choisi **Générer**, elle ne le demande plus (réactive la question avec **Demander avant de régénérer sur écran tactile** dans **Paramètres › En discussion › Modification et swipes**). Si une direction est armée, le bouton affiche **Régénérer (guidé)**. |
+| **Regenerate** | Un nouveau swipe. L'original est conservé. Sur écran tactile, l'application demande "Générer une nouvelle réponse ?" uniquement la première fois, alors qu'elle ne le demande jamais sur ordinateur ; après avoir choisi **Générer**, elle ne le demande plus (réactive la question avec **Demander avant de régénérer sur écran tactile** dans **Paramètres › En discussion › Modification et swipes**). Quand **Guider les swipes et régénérations avec la zone de saisie** est activé et que la zone de message contient du texte, le bouton affiche **Régénérer (guidé)**. |
 | **Continuer à écrire** (ou `/continue`) | Plus de texte dans le même message, sans nouveau swipe. |
 | **Send** (envoyer) à vide | Une réponse toute neuve. |
 
@@ -129,15 +135,17 @@ Clique sur **Hide from AI** pour garder un message hors du prompt lors des tours
 
 Dans un chat de groupe Roleplay, la commande s'appelle **Choisis à qui masquer ceci** (ou **Changer à qui ceci est masqué** une fois le message masqué) et ouvre un sélecteur d'avatars. Choisis l'avatar du groupe pour masquer le message à tout le monde, ou choisis un ou plusieurs personnages pour ne le masquer qu'à eux. Un marqueur en forme d'œil barré sur le message montre qui ne peut pas le voir. Dans un chat à un seul personnage, le bouton masque ou réaffiche directement.
 
-Si tu masques un message à un seul personnage, ce personnage reçoit quand même le murmure qui s'y trouve, mais rien du reste. Masquer le message à tout le monde retire aussi les murmures. Voir [Murmures et secrets](../roleplay/getting-started.md#whispers-and-secrets).
+Si tu masques un message à un personnage et que ce message contient un murmure qui lui est destiné, il reçoit quand même ce murmure, mais rien du reste. Masquer le message à tout le monde retire aussi les murmures. Voir [Murmures et secrets](../roleplay/commands.md#whispers-and-secrets).
 
 Pour masquer une plage de messages, utilise `/hide` et `/unhide`. Voir [Commandes slash](slash-commands.md). La numérotation des messages commence à 1 au premier message.
 
-Quand l'option **Decide who sees new messages** (décider qui voit les nouveaux messages) d'Advanced Memory est activée, les nouveaux messages d'un chat de groupe où les personnages répondent un par un sont automatiquement masqués aux personnages absents. Ton propre choix l'emporte toujours. Voir [Décider qui voit les nouveaux messages](../agents/memory.md#deciding-who-sees-new-messages).
+Quand l'option **Decide who sees new messages** (décider qui voit les nouveaux messages) d'Advanced Memory est activée, les nouveaux messages d'un chat de groupe où les personnages répondent un par un sont automatiquement masqués aux personnages absents. Ton propre choix l'emporte toujours. Voir [Décider qui voit les nouveaux messages](../agents/advanced-memory.md#deciding-who-sees-new-messages).
 
 ## Ouvrir la fiche d'un personnage depuis un message
 
 Clique ou touche l'image d'un personnage à côté de son message pour la voir en grand. Le bouton **Ouvrir la fiche de personnage de {name}** (l'icône de personne) de la visionneuse la ferme et ouvre la fiche de ce personnage, pour le modifier sans passer par les réglages du chat. Dans une réponse de groupe dont les images alternent, il ouvre le personnage affiché au moment où tu as touché l'image.
+
+<a id="message-display-toggles"></a>
 
 ## Interrupteurs d'affichage des messages
 
@@ -148,4 +156,11 @@ Ils se trouvent dans **Paramètres → En discussion → Informations des messag
 | **Show message numbers** (afficher les numéros de message) | Désactivé | Un numéro sur chaque message, les mêmes numéros que ceux qu'utilisent `/goto`, `/hide` et `/unhide`. |
 | **Show token usage on messages** (afficher l'usage des tokens sur les messages) | Désactivé | Les tokens du prompt et de la réponse pour chaque réponse de l'IA (les tokens sont de petits morceaux de texte que le modèle compte), plus les accès au cache et le temps de réponse quand ils sont disponibles. |
 | **Show model name on messages** (afficher le nom du modèle sur les messages) | Désactivé | Le modèle qui a écrit chaque réponse. |
-| **Show "older messages not sent" note** (afficher la note "anciens messages non envoyés") | Activé | Une note sous une réponse, comme "1109 older messages not sent", quand des messages plus anciens ne tenaient pas dans le prompt. Les notes sur une réponse coupée ou vide s'affichent toujours. |
+| **Afficher la note "anciens messages non envoyés"** | Activé | Une note sous une réponse, comme "1109 older messages not sent", quand des messages plus anciens ne tenaient pas dans le prompt. Les notes sur une réponse coupée ou vide s'affichent toujours. |
+
+## Guides associés
+
+- [Envoi et streaming des messages](sending-and-streaming.md) : envoyer, arrêter et relancer les réponses.
+- [Branches de chat](branches.md) : **Créer une branche ici** et la liste des branches.
+- [Génération guidée et Impersonate](guided-and-impersonate.md) : régénérations guidées et consigne enregistrée.
+- [Référence des commandes slash](slash-commands.md) : `/continue`, `/hide`, `/unhide` et `/goto`.

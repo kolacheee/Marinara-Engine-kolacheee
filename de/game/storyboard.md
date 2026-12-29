@@ -5,7 +5,7 @@ Der herunterladbare Agent **Storyboard** macht aus fertigem Erzähltext geordnet
 Das Storyboard-Paket liefert die Planungs-Prompts, die Standardwerte und die Bedienelemente pro Chat. Marinara erzeugt die Medien, legt die Ergebnisse in der Gallery (Galerie) ab und zeigt sie im Chat oder im Game-Viewer an. Diese Anleitung behandelt zuerst den Game Mode. Der Ablauf für Roleplay folgt unter [Roleplay-Storyboards](#roleplay-storyboards). Alles Weitere zu Roleplay steht unter [Roleplay Mode: Erste Schritte](../roleplay/getting-started.md).
 
 - **Game Mode** nutzt einen abgeschlossenen Erzählzug des Game Masters (GM). Er hat getrennte Schalter **Automatische Storyboard-Illustrationen** und **Automatische Storyboard-Animationen** sowie **Gallery → Create storyboard** (Galerie → Storyboard erstellen) für den letzten GM-Zug. Das Storyboard erscheint in einem schwebenden Viewer oder als Game-Hintergrund, synchron zur Erzählung, und für Standbilder und Animationen gibt es getrennte Planner.
-- **Roleplay** nutzt die abgeschlossenen Nachrichten seit der letzten erfolgreichen Episode. Die Automatik-Optionen sind **Manual only**, **Still images** oder **Animations**, und **Gallery → Create storyboard** arbeitet mit der zuletzt abgeschlossenen KI-Antwort. Das Storyboard erscheint direkt im Chat unter der Antwort, die die Episode abschließt, und nutzt einen Episode contract, einen Visual style, ein optionales Animation addon und einen Output contract.
+- **Roleplay** nutzt die abgeschlossenen Nachrichten seit der letzten erfolgreichen Episode. Die Automatik-Optionen sind **Nur manuell**, **Standbilder** oder **Animationen**, und **Galerie → Storyboard erstellen** arbeitet mit der zuletzt abgeschlossenen KI-Antwort. Das Storyboard erscheint direkt im Chat unter der Antwort, die die Episode abschließt, und nutzt einen Episode contract, einen Visual style, ein optionales Animation addon und einen Output contract.
 
 Beide Modi legen die Keyframe-Bilder im Tab **Images** der Gallery ab und die Clips im Tab **Videos**.
 
@@ -22,7 +22,7 @@ Wenn es nicht funktioniert hat und Storyboard in den Chat-Einstellungen fehlt, p
 
 ## Game-Mode-Storyboards
 
-Ein Storyboard im Game Mode nutzt genau einen abgeschlossenen GM-Erzählzug als Quelle der Geschichte. Es entfernt die versteckten GM-Befehls-Tags, plant geordnete Bilder und hängt jedes Bild an einen Bereich lesbarer Abschnitte des Zuges. Der Viewer wechselt das Bild, während du beim Lesen durch diese Abschnitte gehst.
+Ein Storyboard im Game Mode nutzt genau einen abgeschlossenen GM-Erzählzug als Quelle der Geschichte. Es entfernt die versteckten GM-Befehls-Tags, plant die Bilder in ihrer Reihenfolge und verknüpft jedes Bild mit einem Bereich von Abschnitten des Zuges. Der Viewer wechselt das Bild, während du beim Lesen durch diese Abschnitte gehst.
 
 ### Ein Game-Storyboard erstellen
 
@@ -35,7 +35,7 @@ Ein Storyboard im Game Mode nutzt genau einen abgeschlossenen GM-Erzählzug als 
 
 Hast du den Viewer geschlossen, holst du ihn über **View storyboard** (Storyboard ansehen) in der Gallery zurück. Die manuelle Generierung richtet sich nach der aktuellen Animationseinstellung: Ist **Automatische Storyboard-Animationen** an, fordert auch ein manuelles Storyboard Clips an.
 
-Wenn es nicht funktioniert hat, sieh unter [Fehlerbehebung](#troubleshooting) nach.
+Hat es nicht funktioniert, sieh unter [Fehlerbehebung](#troubleshooting) nach.
 
 ### Automatische Storyboards im Game Mode
 
@@ -59,7 +59,7 @@ Ist **Prompts vor dem Senden prüfen** unter **Einstellungen → Medien → Gene
 | **Automatische Storyboard-Animationen** | Ergibt sich aus Automatic generation | MP4-Clips zu jedem Keyframe. |
 | **Keyframes pro Zug** | 3 (1 bis 200) | Zielzahl der Bilder. Kurze Züge ergeben womöglich weniger. |
 | **Länge der Animationsclips** | 5 Sekunden (1 bis 15) | Gewünschte Länge jedes Clips. Ein Dienst kann sie kappen. |
-| **Viewer-Anzeige** | Floating | Verschiebbarer Viewer oder vollflächiger Game-Hintergrund. |
+| **Viewer-Anzeige** | **Schwebender Viewer** | **Schwebender Viewer** (verschiebbar) oder **Game-Hintergrund**. |
 | **Illustration Planner** | Still Keyframes | Plant fertige Standbild-Illustrationen. |
 | **Animation Planner** | Comic Page Animation | Plant animationsfertige Ausgangsbilder und Bewegungsanweisungen. |
 | **Storyboard-Vorlage verwenden** | On | Wendet den gewählten finalen Illustrations-Formatierer an. |
@@ -130,7 +130,7 @@ Checkliste fürs Spiel:
 - **Aussehen aus der Karte anhängen**: Off
 - **Avatar-Referenzen senden**: Off
 - **NovelAI-Charakter-Prompts verwenden**: Off
-- **Queue media generation requests**: On
+- **Mediengenerierungsanfragen in Warteschlange einreihen**: An
 - Pass die positiven und negativen Tags sowie die Illustrations-Tags nach Bedarf an
 
 Die Durchreich-Vorlage schickt die kompakten NovelAI-Tags des Planners los, ohne sie in den üblichen Fließtext-Formatierer zu verpacken.
@@ -139,7 +139,7 @@ Die Durchreich-Vorlage schickt die kompakten NovelAI-Tags des Planners los, ohne
 
 Kette: **Illustration Planner** Still Keyframes als Rückfalloption für reine Standbilder, **Animation Planner** LTX Simple Image-to-Video, **Storyboard-Illustrations-Prompt** Storyboard First Frame, **Storyboard-Video-Prompt** Narration Passthrough, **Storyboard-Vorlage verwenden** On.
 
-Bei einer GPU mit 8 GB VRAM startest du mit einem einzigen Keyframe in 480p. Läuft das, gehst du in Richtung drei Keyframes und größerer Auflösungen. Die ComfyUI-Verbindung, die Platzhalter und den vollständigen Test findest du unter [LTX-2.3-Storyboards im Game Mode](ltx-2-3-storyboards.md).
+Bei einer GPU mit 8 GB VRAM startest du mit einem einzigen Keyframe in 480p. Läuft das, gehst du in Richtung drei Keyframes und größerer Auflösungen. Die ComfyUI-Verbindung, die Platzhalter und den vollständigen Test findest du unter [LTX-2.3-Storyboards im Game Mode](../media/ltx-2-3-storyboards.md).
 
 ## Roleplay-Storyboards
 
@@ -160,9 +160,9 @@ Umfasst ein Storyboard mehrere Keyframes, wechselst du mit den Pfeilen zwischen 
 
 ### So funktioniert das Episodenintervall
 
-Das Intervall gibt an, wie viele neue Nachrichten von dir und von der KI sich zwischen zwei erfolgreichen automatischen Storyboards ansammeln müssen. Beide Seiten zählen mit, und die Episode nimmt die neuen Nachrichten in ihrer Reihenfolge auf. Der Standard ist 1, also kann schon die nächste abgeschlossene KI-Antwort sofort eine Episode erzeugen. Ein höherer Wert lässt mehr Dialog und Handlung zusammenkommen. Die Quelle ist auf die letzten 20 Nachrichten und 12.000 Zeichen begrenzt, damit ein langer Chat keine unbegrenzte Planungsanfrage auslöst.
+Das Intervall gibt an, wie viele neue Nachrichten von dir und von der KI sich zwischen zwei erfolgreichen automatischen Storyboards ansammeln müssen. Beide Seiten zählen mit, und die Episode nimmt die neuen Nachrichten in ihrer Reihenfolge auf. Der Standard ist 1, also kann schon die nächste abgeschlossene KI-Antwort sofort eine Episode erzeugen. Ein höherer Wert lässt mehr Dialog und Handlung zusammenkommen. Die Quelle ist auf die letzten 20 Nachrichten und 12.000 Zeichen begrenzt, damit ein langer Chat keine sehr große Planungsanfrage auslöst.
 
-Der Zähler rückt erst weiter, wenn ein vollständiges oder teilweises Storyboard gespeichert ist; eine fehlgeschlagene Episode verbraucht die Quelle also nicht. Beim Öffnen eines bestehenden Chats holt Marinara alte Antworten nicht nach. Die Automatik wartet auf eine neu abgeschlossene KI-Antwort.
+Der Zähler rückt erst weiter, wenn ein vollständiges oder teilweises Storyboard gespeichert ist; nach einer fehlgeschlagenen Episode werden dieselben Nachrichten beim nächsten Mal also erneut verwendet. Beim Öffnen eines bestehenden Chats erstellt Marinara keine Storyboards für alte Antworten. Die Automatik wartet auf eine neu abgeschlossene KI-Antwort.
 
 ### Prompt-Bibliothek für Roleplay
 
@@ -179,7 +179,7 @@ Anschließend formatiert der **Storyboard-Illustrations-Prompt** jedes Ausgangsb
 
 ### Storyboard und Illustrator zusammen
 
-Storyboard ist vom Illustrator getrennt, und die manuellen Aktionen des Illustrators bleiben verfügbar. Steht das Roleplay-Storyboard auf **Still images** oder **Animations**, lässt Marinara für diese Antwort das übliche automatische Illustrator-Bild aus, damit die beiden keine konkurrierenden Medien erzeugen. Bei **Manual only** bleibt der Illustrator-Ablauf unverändert.
+Storyboard ist vom Illustrator getrennt, und die manuellen Aktionen des Illustrators bleiben verfügbar. Steht das Roleplay-Storyboard auf **Standbilder** oder **Animationen**, lässt Marinara für diese Antwort das übliche automatische Illustrator-Bild aus, damit du nicht zwei Bildserien für dieselbe Antwort erhältst. Bei **Nur manuell** bleibt der Illustrator-Ablauf unverändert.
 
 ## Einstellungen des Storyboard-Agenten
 
@@ -200,7 +200,7 @@ Storyboard ist vom Illustrator getrennt, und die manuellen Aktionen des Illustra
 | **Use the final image template** | On | Formatiert ein geplantes Bild, bevor es an den Bilddienst geht. In einem Game-Chat heißt die Einstellung **Storyboard-Vorlage verwenden**. |
 | **Use NovelAI character prompts** | On | Native Prompts pro Charakter, nur bei unterstützten offiziellen NovelAI-Verbindungen mit V4 und V4.5. Andere Dienste nutzen den gemeinsamen Prompt-Pfad. |
 
-Für den Game Mode hat die Bibliothek zwei Planungswege. Welcher greift, hängt davon ab, ob das Spiel Standbilder oder Clips erzeugt: **Still planner** (Standard: Still Keyframes) und **Animation planner** (Standard: Comic Page Animation). Den Planner-Text bearbeitest du in der globalen Agent-Einrichtung, und jeder Game-Chat wählt in seinen eigenen Einstellungen unter den Optionen aus.
+Für den Game Mode hat die Bibliothek zwei Planner-Einstellungen. Welcher greift, hängt davon ab, ob das Spiel Standbilder oder Clips erzeugt: **Standbildplaner** (Standard: Still Keyframes) und **Animationsplaner** (Standard: Comic Page Animation). Den Planner-Text bearbeitest du in der globalen Agent-Einrichtung, und jeder Game-Chat wählt in seinen eigenen Einstellungen unter den Optionen aus.
 
 Nach der Planung bauen gemeinsame Formatierer die fertigen Anfragen: **Default image prompt** (Game Scene Illustration) und **Default video prompt** (Cinematic Scene Video). Jede nummerierte Stufe hat ihre eigene eingeklappte **Prompt library**: Stage 2 für Bildformatierer, Stage 3 für bildgestützte Bewegungsplaner und Stage 4 für Videoformatierer zur direkten Weitergabe. Bei den Bildern stehen außerdem **Storyboard Illustration** und **Storyboard First Frame** zur Wahl. Bei den Videos gibt es **Anime Game Video**, **Comic Page Video** und **Narration Passthrough**. Game- und Roleplay-Chats können unterschiedliche Formatierer wählen.
 
@@ -212,9 +212,9 @@ Verbindungen werden je nach Modus etwas anders gewählt. Roleplay hat pro Chat e
 
 Der Planner entscheidet, welche Momente zu sehen sind, und schreibt den Bildinhalt jedes Keyframes. Die finale Bildvorlage ergänzt die Struktur für den Dienst, das Aussehen der erkannten Charaktere, den Umgang mit Referenzen, den Kontext des Orts, die Kunstrichtung der Kampagne und die Bildanweisungen.
 
-Liefert ein Planner bereits genau die Syntax, die der Bilddienst bekommen soll, nimm eine Durchreich-Vorlage wie `${scenePrompt}`. **Use the final image template** schaltest du nur ab, wenn du den Formatierer bewusst umgehen willst. Die zwingenden Bildanweisungen gelten weiterhin.
+Liefert ein Planner bereits genau die Syntax, die der Bilddienst bekommen soll, nimm eine Durchreich-Vorlage wie `${scenePrompt}`. **Endgültige Bildvorlage verwenden** schaltest du nur ab, wenn du den Formatierer bewusst umgehen willst. Die zwingenden Bildanweisungen gelten weiterhin.
 
-Für gleichbleibende Charaktere:
+Damit Charaktere immer gleich aussehen:
 
 - Halte die Appearance-Felder der Charakterkarten konkret und aktuell.
 - Lass **Aussehen aus der Karte anhängen** an, außer der Planner wiederholt die nötigen Angaben ohnehin.
@@ -225,9 +225,7 @@ Für gleichbleibende Charaktere:
 
 Jedes Keyframe ist ein eigener Bildauftrag. Animierte Storyboards fügen pro erfolgreichem Keyframe einen Videoauftrag hinzu, ein animiertes Storyboard mit drei Bildern kann also drei Bild- und drei Videoanfragen auslösen. Testest du einen neuen Dienst oder ein lokales Setup, fang mit Standbildern und einem einzigen Keyframe an. Bildzahl, Cliplänge und Automatik-Intervall erhöhst du erst, wenn der Grundablauf funktioniert.
 
-## Spiele aus dem älteren Storyboard-System
-
-Bestehende Game-Chats können noch Einstellungen aus der älteren, eingebauten Storyboard-Oberfläche enthalten. Marinara behält sie bei der Installation des Pakets als Überschreibungen pro Chat, deshalb kann sich ein älteres Spiel anders verhalten, als es die aktuellen Standardwerte des Agenten vorgeben. Öffne **Chat-Einstellungen → Agenten → Storyboards** und nutze bei jedem Feld die Schaltfläche zum Zurücksetzen, damit es wieder dem Standard des Agenten folgt. Diese Einstellungen sind reine Migrationsdaten. Für die Generierung muss das Paket weiterhin installiert und für das Spiel eingeschaltet sein.
+<a id="troubleshooting"></a>
 
 ## Fehlerbehebung
 
@@ -240,7 +238,7 @@ Bestehende Game-Chats können noch Einstellungen aus der älteren, eingebauten S
 ### Roleplay hat keine automatische Episode erzeugt
 
 - Wähle **Still images** oder **Animations**, nicht **Manual only**.
-- Warte auf eine neu abgeschlossene KI-Antwort. Beim Öffnen eines Chats holt Marinara alte Nachrichten nicht nach.
+- Warte auf eine neu abgeschlossene KI-Antwort. Beim Öffnen eines Chats erstellt Marinara keine Storyboards für alte Nachrichten.
 - Prüf **Messages per episode**. Es müssen sich genug neue Nachrichten von dir und von der KI ansammeln.
 - Ein fehlgeschlagener Durchlauf rückt den Zähler nicht weiter; schau also im Server-Log nach dem ursprünglichen Dienst- oder Parsing-Fehler.
 
@@ -257,6 +255,12 @@ Ein Auftrag beim Dienst ist vielleicht fehlgeschlagen, ins Zeitlimit gelaufen od
 
 Schalte den Debug-Modus ein und such im Server-Log nach `storyboard`, um Planner, kompilierten Bild-Prompt, Auswahl der Referenzen und Video-Prompt zu sehen. Debug-Logs können private Chat-Texte enthalten, also bereinige sie, bevor du sie weitergibst.
 
+<a id="games-from-the-older-storyboard-system"></a>
+
+### Ein älteres Spiel ignoriert die Agenten-Standardwerte
+
+Bestehende Game-Chats können noch Einstellungen aus der älteren, eingebauten Storyboard-Oberfläche enthalten. Marinara behält sie bei der Installation des Pakets als Überschreibungen pro Chat, deshalb kann sich ein älteres Spiel anders verhalten, als es die aktuellen Standardwerte des Agenten vorgeben. Öffne **Chat-Einstellungen → Agenten → Storyboards** und nutze bei jedem Feld die Schaltfläche zum Zurücksetzen, damit es wieder dem Standard des Agenten folgt. Diese Einstellungen übernehmen lediglich deine bisherigen Auswahlen. Für die Generierung muss das Paket weiterhin installiert und für das Spiel eingeschaltet sein.
+
 ## Verwandte Anleitungen
 
 - [Agenten: KI-Helfer für deine Chats](../agents/agents-overview.md)
@@ -265,4 +269,4 @@ Schalte den Debug-Modus ein und such im Server-Log nach `storyboard`, um Planner
 - [Roleplay Mode: Erste Schritte](../roleplay/getting-started.md)
 - [Anbieter für Bildgenerierung und Einrichtung](../media/image-providers.md)
 - [Szenenvideos generieren](../media/scene-video.md)
-- [LTX-2.3-Storyboards im Game Mode](ltx-2-3-storyboards.md)
+- [LTX-2.3-Storyboards im Game Mode](../media/ltx-2-3-storyboards.md)

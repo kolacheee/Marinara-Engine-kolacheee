@@ -19,9 +19,9 @@ Zanim zaczniesz: wykonaj dwa kroki z sekcji [Zezwolenie na import rozszerzeń od
 1. Otwórz **Biblioteka → Rozszerzenia**. Kliknij **Importuj** dla pliku `.zip`, `.json`, `.css` lub `.js` albo **Importuj folder** dla folderu. W klasycznym układzie są to **Importuj plik rozszerzenia** i **Importuj folder rozszerzenia** w sekcji **Rozszerzenia zewnętrzne**.
 2. Otwórz nowy szkic. Jest wyłączony i pokazuje swój kod oraz skrót (hash), czyli krótki odcisk dokładnie tego kodu (Marinara używa algorytmu SHA-256).
 3. Przeczytaj kod i listę **Requested access** (żądany zakres dostępu).
-4. Wybierz **Review and Run** (przegląd i uruchomienie) tylko wtedy, gdy akceptujesz dokładnie tę wersję. Rozszerzenie jest wtedy widoczne jako włączone.
+4. Wybierz **Review and run** tylko wtedy, gdy akceptujesz dokładnie tę wersję. Rozszerzenie jest wtedy widoczne jako włączone.
 
-Jeśli to nie zadziałało: gdy **Importuj** otwiera **Import rozszerzeń innych firm jest wyłączony** zamiast okna wyboru pliku, jeden z dwóch kroków nie został wykonany. Przycisk **Otwórz ustawienia w sekcji Bezpieczeństwo** prowadzi do drugiego kroku. Po zmianie `.env` odśwież stronę. O tym, kiedy potrzebny jest restart, przeczytasz w przewodniku [Przełączniki funkcji](../configuration/features.md#server-switches-in-env).
+Jeśli to nie zadziałało: gdy **Importuj** otwiera **Import rozszerzeń innych firm jest wyłączony** zamiast okna wyboru pliku, jeden z dwóch kroków nie został wykonany. Przycisk **Otwórz ustawienia w sekcji Bezpieczeństwo** prowadzi do drugiego kroku. Po zmianie `.env` odśwież stronę. O tym, kiedy potrzebny jest restart, przeczytasz w przewodniku [Przełączniki funkcji](../settings/features.md#server-switches-in-env).
 
 ## Przegląd rozszerzenia od Professor Mari
 
@@ -33,7 +33,7 @@ Zanim zaczniesz: poproś [Professor Mari](../home/professor-mari.md) o utworzeni
 
 Każdy szkic jest na początku wyłączony. Każda zmiana kodu, zmiana uprawnień albo przywrócona wersja wyłącza rozszerzenie i wymaga ponownego zatwierdzenia.
 
-> **Ostrzeżenie:** Piaskownica ogranicza to, co kod może zrobić, ale nie sprawia, że kod staje się godny zaufania. Szkodliwe rozszerzenie wciąż może marnować czas procesora, dopóki nie zatrzyma go strażnik (licznik czasu, który przerywa kod działający bez końca), zapełnić własną przestrzeń danych aż do limitu albo wprowadzać cię w błąd przez logi. Rozszerzenia z pełnym dostępem do strony celowo rezygnują z piaskownicy. Przeczytaj kod, zanim włączysz rozszerzenie, i przejrzyj każdą linijkę cudzego kodu.
+> **Ostrzeżenie:** Piaskownica ogranicza to, co kod może zrobić, ale nie sprawia, że kod staje się godny zaufania. Szkodliwe rozszerzenie wciąż może marnować czas procesora, dopóki nie zatrzyma go strażnik (licznik czasu, który przerywa kod działający bez końca), zapełnić własną przestrzeń danych aż do limitu albo wprowadzać cię w błąd przez logi. Rozszerzenia z pełnym dostępem do strony celowo działają bez piaskownicy. Przeczytaj kod, zanim włączysz rozszerzenie, i przejrzyj każdą linijkę cudzego kodu.
 
 Jeśli to nie zadziałało: zmiany wprowadzone przez Professor Mari i każda przywrócona wersja z powrotem wyłączają szkic. Przejrzyj go ponownie i sprawdź, czy skrót w oknie to ten sam, który odczytano wcześniej.
 
@@ -49,6 +49,8 @@ Rozszerzenie przeglądarkowe działa w piaskownicy (odgrodzonym obszarze) wewną
 Pełna lista jest w przewodniku [Pisanie własnych rozszerzeń](writing-personal-extensions.md#what-a-browser-extension-can-do).
 
 Rozszerzenie serwerowe działa w osobnym procesie Node (programie na komputerze z serwerem) wewnątrz piaskownicy systemu operacyjnego. Nie ma dostępu do plików aplikacji Marinara Engine, twoich plików, sekretów serwera, sieci, procesów potomnych, wątków roboczych ani modułów natywnych.
+
+<a id="platform-support"></a>
 
 ### Obsługiwane platformy
 
@@ -69,12 +71,16 @@ Oficjalny obraz Docker zawiera Bubblewrap, ale jego domyślny kontener nie może
 
 W systemach Windows i Android nie ma obsługiwanej piaskownicy procesów, więc rozszerzenia serwerowe są niedostępne. Użyj rozszerzenia przeglądarkowego albo uruchom serwer Marinara Engine w systemie macOS lub Linux z `bwrap`.
 
+<a id="allow-third-party-imports"></a>
+
 ## Zezwolenie na import rozszerzeń od osób trzecich
 
-Import rozszerzeń od osób trzecich jest domyślnie zablokowany i ukryty, ponieważ uruchamia kod napisany przez inne osoby. Odblokowują go dwa kroki:
+Import rozszerzeń od osób trzecich jest domyślnie zablokowany i ukryty, ponieważ uruchamia kod napisany przez inne osoby. Odblokowują go dwa kroki. Pierwszy to zgoda operatora hosta, a drugi to twoja akceptacja:
 
-1. Na komputerze, na którym działa aplikacja Marinara Engine, ustaw `ENABLE_EXTERNAL_EXTENSIONS=true` w pliku `.env`. Marinara sama odczyta zmianę; odśwież stronę. Zobacz [Przełączniki funkcji](../configuration/features.md#server-switches-in-env).
+1. Na komputerze, na którym działa aplikacja Marinara Engine, ustaw `ENABLE_EXTERNAL_EXTENSIONS=true` w pliku `.env`. Marinara sama odczyta zmianę; odśwież stronę. Zobacz [Przełączniki funkcji](../settings/features.md#server-switches-in-env).
 2. Otwórz **Ustawienia → Zaawansowane → Bezpieczeństwo**, przeczytaj ostrzeżenie i włącz **Allow third-party extension imports** (zezwolenie na import rozszerzeń od osób trzecich).
+
+> **Uwaga:** te kroki nie działają, gdy Marinara działa na telefonie w [aplikacji na Androida](../installation/android-app.md). Tego przełącznika tam nie ma. Żeby używać rozszerzeń od innych osób, połącz aplikację z aplikacją Marinara na komputerze: przejdź do **Settings → Advanced → Engine in this app** (ustawienia, zaawansowane, Marinara Engine w tej aplikacji) i dotknij **Connect to another device** (połączenie z innym urządzeniem). Rozszerzenia typu Browser Extension, które Professor Mari pisze dla ciebie na telefonie, działają.
 
 Wtedy **Importuj** i **Importuj folder** na stronie **Biblioteka → Rozszerzenia** otwierają okno wyboru pliku lub folderu. Obsługiwane formaty:
 
@@ -84,12 +90,15 @@ Wtedy **Importuj** i **Importuj folder** na stronie **Biblioteka → Rozszerzeni
 - `.js`, `.mjs` i `.cjs`
 - `.server.js`, `.server.mjs` i `.server.cjs`
 
-Importy nigdy nie przenoszą zatwierdzenia i nie mogą same się włączyć. Większość rozszerzeń przeglądarkowych powinna pozostać w bezpiecznej piaskownicy. Paczka oznaczona jako **Full page access** to co innego:
+Zaimportowane rozszerzenie nigdy nie jest już zatwierdzone i nie może się samo włączyć. Większość rozszerzeń przeglądarkowych powinna pozostać w bezpiecznej piaskownicy. Paczka oznaczona jako **Full page access** to co innego:
 
 - Jej kod działa na stronie aplikacji Marinara Engine, bez piaskownicy.
 - Może odczytywać czaty i karty, korzystać z pamięci przeglądarki, wysyłać żądania sieciowe i wywoływać własne interfejsy API aplikacji Marinara Engine.
+- Wymaga wykonania obu kroków i osobnego potwierdzenia ostrzeżenia.
 - Włącz ją dopiero po sprawdzeniu dokładnie tej wersji i tylko wtedy, gdy jej ufasz.
 - Szkice od Professor Mari nie mogą prosić o taki dostęp.
+
+Szczegóły dla autorów opisuje sekcja [Starsze rozszerzenia i rozszerzenia z pełnym dostępem do strony](writing-personal-extensions.md#legacy-and-full-page-extensions).
 
 Wpisy starsze, zaimportowane z profilu, zapisane ręcznie oraz te o nieznanym pochodzeniu również są traktowane jako zewnętrzne. Pozostają ukryte, nie da się ich zatwierdzić i nie działają, dopóki oba kroki nie zostaną wykonane.
 
@@ -97,9 +106,11 @@ Cofnięcie któregokolwiek z tych kroków wyłącza wszystkie zaimportowane rozs
 
 Jeśli to nie zadziałało: gdy **Importuj** nadal otwiera **Import rozszerzeń innych firm jest wyłączony**, sprawdź, czy oba kroki są wykonane i czy korzystasz z komputera z serwerem albo masz zapisany sekret administratora w **Ustawienia → Zaawansowane → Bezpieczeństwo**.
 
+<a id="export-revisions-and-recovery"></a>
+
 ## Eksport, wersje i odzyskiwanie
 
-Użyj akcji eksportu rozszerzenia, aby pobrać przenośną paczkę. Paczki wyeksportowane i przywrócone pozostają wyłączone. Przywrócenie wcześniejszej wersji też zamienia rozszerzenie z powrotem w wyłączony szkic.
+Wybierz **Eksportuj** przy rozszerzeniu, aby pobrać przenośną paczkę. Zatwierdzenie nigdy nie jest eksportowane. Paczki wyeksportowane i przywrócone pozostają wyłączone. Przywrócenie wcześniejszej wersji, import profilu lub przywrócenie kopii zapasowej także zamienia rozszerzenie z powrotem w wyłączony szkic, dopóki ponownie go nie przejrzysz.
 
 Strona każdego rozszerzenia pokazuje zapisane wersje w sekcji **Wersje**, każdą z przyciskiem **Przywróć**. W klasycznym układzie **Ustawienia → Dodatki → Historia wersji rozszerzeń** określa, ile poprzednich wersji kodu jest przechowywanych dla każdego rozszerzenia osobistego i zewnętrznego; w nowym układzie nie ma kontrolki tego limitu i nadal obowiązuje ustawiona tam wartość (domyślnie 10). Domyślna wartość to **10**. Wybierz od **0** do **10**, przy czym **0** wyłącza historię. Przy zmniejszeniu limitu aplikacja prosi o potwierdzenie, zanim trwale usunie starsze wersje. Bieżący kod, zatwierdzenia, stan włączenia i zapisane dane rozszerzeń zostają zachowane. Zmiany wprowadzane przez Professor Mari podlegają temu samemu limitowi.
 

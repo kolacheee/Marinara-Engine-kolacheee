@@ -16,7 +16,7 @@ Agent Illustrator pisze prompt, ale obraz rysuje osobny model obrazów. Potrzebu
 
 Model obrazów możesz mu udostępnić na jeden z dwóch sposobów.
 
-1. Ustaw zadanie **Obrazy** na stronie **Zadania** (**Biblioteka → Połączenia**, a potem **Zadania ›** pod **Model Main**).
+1. Ustaw zadanie **Obrazy** w zakładce **Zadania** (**Biblioteka → Połączenia**, potem **Zadania ›** pod **Model Main**).
 2. Albo przypisz agentowi Illustrator własny model obrazów na jego ekranie **Otwórz konfigurację**.
 
 Jeśli nie da się znaleźć żadnego modelu obrazów, obraz nie powstaje, a aplikacja prosi o wybranie modelu.
@@ -32,11 +32,24 @@ Zanim zaczniesz: zainstaluj agenta **Illustrator** z **Biblioteka → Agenci**. 
 
 Pojawia się karta **Illustrator** z własnymi opcjami. Agenci zużywają dodatkowe tokeny i mogą dodawać wywołania modelu w każdej turze. Szacunkowe liczby tokenów obejmują tylko instrukcje agentów.
 
+<a id="game-mode-the-game-illustrator-toggle"></a>
+
 ### Game Mode: przełącznik Game Illustrator
 
 Tryb Game Mode nie ma opcji **Prompt Mode** (tryb promptu) ani **Model promptów**. Otwórz **Ustawienia czatu** gry, otwórz **Agenci** i na karcie **Illustrator** włącz **Game Illustrator** ("Auto-generate scene illustrations, NPC portraits, and location backgrounds during gameplay").
 
 Przełącznik jest widoczny nawet wtedy, gdy nie masz jeszcze pobranych agentów. Następnie wybierz **Połączenie obrazów** na tej samej karcie. Dopóki oba ustawienia nie są gotowe, przycisk **Wygeneruj tło** w oknie **Zasoby gry** pozostaje wyszarzony i wskazuje, czego brakuje; odnośnik **Otwórz ustawienia agenta Illustrator** prowadzi do tej karty.
+
+## Sprawdzanie, czego użyje następny obraz
+
+Na górze karty **Illustrator** w czacie Roleplay jest podsumowanie **Następny obraz w tym czacie**. Odpowiada na pytanie „który model to narysuje?”, zanim cokolwiek wydasz:
+
+- **Model obrazów** rysuje obraz. **Jeśli zawiedzie** to model, który go zastępuje.
+- **Autor promptu** to model, który pisze prompt.
+- **Styl** to profil stylu.
+- **Referencje** mówi, czy obrazy postaci trafiają do modelu obrazów, do autora promptu, do obu czy do żadnego. Dla workflow ComfyUI pokazuje też, ile miejsc na obrazy ma ten workflow.
+
+Obok każdej wartości jest jej źródło, na przykład **Ten czat**, **Konfiguracja agenta Illustrator** lub **Domyślny model zadania Obrazy**. Kliknij je, żeby otworzyć to ustawienie. Czaty Conversation z włączonymi selfie pokazują to samo podsumowanie jako **Następne selfie w tym czacie**.
 
 ## Wybór stylu graficznego
 
@@ -78,16 +91,18 @@ Gdy to ustawienie jest włączone, karta lub persona korzystająca z zakładki *
 
 **Wysyłaj referencje awatarów** (wysyłanie awatarów jako referencji) wysyła do usługi obrazów awatary postaci i persony albo ich sprite'y jako obrazy referencyjne, żeby model mógł odwzorować twarz lub strój. Nie każda usługa je przyjmuje. W czacie Roleplay jest to lista, tak jak **Dołączaj wygląd z karty**. Gdy uwzględnisz filmy, klip, którego **First frame** (pierwsza klatka) ma wartość **Prompt only**, zaczyna się od awatara lub sprite'a postaci, a ta opcja ma wtedy nazwę **Tylko prompt (awatar z opcji Wysyłaj referencje awatarów)**.
 
-Gdy opcja **Wysyłaj referencje awatarów** jest włączona dla obrazów, ustawienie **Reference pictures go to** (odbiorcy obrazów referencyjnych) określa, kto je otrzyma:
+Gdy **Wysyłaj referencje awatarów** jest włączone dla obrazów, **Obrazy referencyjne trafiają do** określa, kto dostaje obrazy referencyjne:
 
 - **Automatic** (automatycznie, domyślnie): model obrazów, gdy jego połączenie przyjmuje obrazy referencyjne, a w przeciwnym razie model piszący prompt.
-- **Image model** (model obrazów): tylko model obrazów. Połączenie, które ich nie przyjmuje, nie dostaje żadnych.
+- **Image model** (model obrazów): tylko model obrazów. Jeśli połączenie nie przyjmuje obrazów referencyjnych, żadne nie są wysyłane.
 - **Prompt writer** (model piszący prompt): tylko model piszący prompt agenta Illustrator, który ogląda je i opisuje w prompcie obrazu to, co widzi.
 - **Both** (oba): model obrazów i model piszący prompt.
 
-Model piszący prompt pozwala obejść ograniczenia modeli obrazów, które pomijają obrazy referencyjne, takich jak NovelAI V5. Musi to być model odczytujący obrazy. Jeśli odmówi ich przyjęcia, jego żądanie jest wysyłane ponownie bez obrazów i do restartu serwera ten model nie dostaje żadnych. Model piszący prompt, którego połączenie jest oznaczone jako nieodczytujące obrazów, nie dostaje żadnych. Wysyłanie mu obrazów kosztuje tokeny przy każdym uruchomieniu. Wysyłane są najwyżej cztery obrazy: z kart wskazanych w `[illustrate: characters="…"]` albo, jeśli ich nie wskazano, z aktywnych postaci i persony czatu, potem obrazy noszonych przez nie elementów [garderoby](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe), a następnie obrazy aktywnych wpisów lorebooków. **What to carry over from the pictures** (co przenosić z obrazów) określa, co model piszący prompt ma kopiować, na przykład tylko wygląd, bez stylu graficznego. Czat Roleplay może ustawić własną wartość **Reference pictures go to** pod opcją **Wysyłaj referencje awatarów**.
+Użyj opcji z autorem promptu dla modeli obrazów, które ignorują obrazy referencyjne, takich jak NovelAI V5. Wymaga ona modelu piszącego, który potrafi czytać obrazy. Jeśli odmówi ich przyjęcia, jego żądanie jest wysyłane ponownie bez obrazów i do restartu serwera ten model nie dostaje żadnych. Model piszący prompt, którego połączenie jest oznaczone jako nieodczytujące obrazów, nie dostaje żadnych. Wysyłanie mu obrazów kosztuje tokeny przy każdym uruchomieniu. Wysyłane są najwyżej cztery obrazy: z kart wskazanych w `[illustrate: characters="…"]`, a w przeciwnym razie z aktywnych postaci i persony czatu, potem obrazy ich używanych elementów [garderoby](../characters/wardrobe.md#reference-pictures), a na końcu obrazy aktywnych wpisów lorebooków. W polu **What to carry over from the pictures** (co przenieść z obrazów) określasz, co model piszący prompty ma kopiować, na przykład sam wygląd postaci, bez stylu graficznego. Czat Roleplay może ustawić własną wartość **Reference pictures go to** pod opcją **Wysyłaj referencje awatarów**.
 
 W czacie Roleplay obrazy z **Obrazy referencyjne** wpisu lorebooka też trafiają do modelu obrazów, gdy wpis jest aktywny dla odpowiedzi. Użyj ich do stroju, rekwizytu lub pokoju, do którego obraz ma pasować. Nie wymagają włączenia żadnego ustawienia. Dostają je tylko usługi przyjmujące obrazy referencyjne. Stability AI, Arli AI, SD Web UI i Draw Things ich nie dostają, bo zaczynałyby obraz od grafiki wpisu. Przy włączonym **Wysyłaj referencje awatarów** obrazy podlegają ustawieniu **Obrazy referencyjne trafiają do**, tak jak awatary: **Model promptów** wysyła je zamiast tego do modelu piszącego prompt, po obrazach obsady. Są dodawane po **Obraz referencyjny miejsca** z [World Maps](../agents/hierarchical-maps.md) i awatarach, maksymalnie sześć obrazów łącznie. Wpis z **Pozycja** ustawionym na **Wyjście** wysyła obrazy tylko przy użyciu swojego Outlet, nigdy z przycisku **Ilustruj** w galerii.
+
+<a id="control-how-often-it-draws"></a>
 
 ## Częstotliwość rysowania
 
@@ -104,7 +119,7 @@ Ustaw **Image Run Interval** na **0**, żeby przejść w tryb wyłącznie ręczn
 W czacie Roleplay w **Ustawienia czatu → Agents → Illustrator** jest ustawienie **Illustrator makes** (co tworzy agent Illustrator).
 
 - **Pictures** (domyślne): tylko obrazy.
-- **Pictures and clips** (obrazy i klipy): agent Illustrator może też zamienić nowy obraz w krótki klip, gdy liczy się ruch, na przykład w scenie akcji, pościgu albo gdy coś się rozbija. Dotyczy to także obrazów, o które narrator prosi za pomocą `[illustrate]`. Ruch opisuje sam, zgodnie z **Video prompting instructions** (instrukcje do promptów wideo) modelu wideo. Obraz pojawia się najpierw, a klip dołącza do tej samej wiadomości, gdy jest gotowy.
+- **Pictures and clips** (obrazy i klipy): agent Illustrator może też zamienić nowy obraz w krótki klip, gdy liczy się ruch, na przykład w scenie akcji, pościgu albo gdy coś się rozbija. Dotyczy to także obrazów, o które narrator prosi za pomocą `[illustrate]`. Illustrator pisze opis ruchu, zgodnie z **Video prompting instructions** (instrukcje do promptów wideo) modelu wideo. Obraz pojawia się najpierw, a gdy klip jest gotowy, Marinara dodaje go do tej samej wiadomości.
 - **Clips only** (tylko klipy): wszędzie tam, gdzie agent Illustrator pokazałby obraz, pokazuje krótki klip. Narysowany obraz staje się pierwszą klatką klipu i trafia do galerii, a nie do odpowiedzi. Jeśli klip się nie uda, pokazywany jest obraz.
 
 Klipy korzystają z modelu wideo ustawionego w **Wideo scen** (wideo sceny), a każdy klip to osobne żądanie wideo. Bez działającego modelu wideo agent Illustrator tworzy obrazy nawet przy **Clips only**. Własni agenci tworzący obrazy stosują to samo ustawienie. Zobacz [Generowanie wideo sceny](scene-video.md).
@@ -113,7 +128,7 @@ Klipy korzystają z modelu wideo ustawionego w **Wideo scen** (wideo sceny), a k
 
 - Przy **Clips only** każde uruchomienie to klip, **Video Run Interval** ustala, jak często działa agent Illustrator, a **Image Run Interval** jest ukryte.
 - Czat bez własnej wartości korzysta z **Video Run Interval** z ekranu **Otwórz konfigurację** albo z wartości 5.
-- **0**: agent nie tworzy klipów samodzielnie, także dla obrazów z `[illustrate]`, które dostają wtedy swój obraz.
+- **0**: Illustrator nie tworzy klipów automatycznie. Dotyczy to także próśb `[illustrate]`, które dostają wtedy obraz.
 - Jedna odpowiedź dostaje najwyżej tyle klipów, ile wskazuje **Videos per reply** (filmy na odpowiedź) w **Ustawienia → Media → Generowanie wideo**.
 - Nadal możesz animować obraz z galerii. Przy **Clips only** przycisk **Illustrate** przy wiadomości tworzy klip.
 - Swipe odpowiedzi, która dostała klip, liczy się jako nowa odpowiedź i może dostać własny klip. Wcześniejszy swipe zachowuje swój klip.
@@ -121,7 +136,7 @@ Klipy korzystają z modelu wideo ustawionego w **Wideo scen** (wideo sceny), a k
 **First frame**, w tej samej sekcji, ustala, od czego zaczyna się każdy klip w trybie Roleplay: klipy agenta Illustrator, komenda `/video` i przycisk **Wideo** w galerii. Do wyboru jest nowy obraz agenta Illustrator, awatar lub sprite wymienionej postaci, obraz z awatarem jako zastępstwem albo brak obrazu. Wiadomości wideo w trybie Conversation korzystają z tego samego ustawienia.
 
 - **Clips only** z awatarem lub bez obrazu: żaden obraz nie jest rysowany. Klip powstaje ze sceny i ruchu opisanych przez agenta Illustrator.
-- **Pictures and clips**: obraz nadal się pokazuje, a tylko klip zaczyna się od awatara lub od niczego.
+- **Pictures and clips**: obraz nadal się pokazuje. Tylko klip zaczyna się od awatara albo bez obrazu.
 - Bez wybranej pierwszej klatki klip nigdy nie rysuje obrazu tylko dla siebie. **Pictures and clips** animuje obraz, który agent Illustrator właśnie utworzył. **Clips only**, `/video` i **Video** tworzą klip wyłącznie na podstawie sceny.
 
 Klip bez własnego obrazu opisuje wszystkich, których wymienia, łącznie z twoją personą. Pierwsza klatka z awatarem zaczyna się od osoby wymienionej jako pierwsza.
@@ -139,13 +154,15 @@ Illustrator maluje też tła. Na karcie agenta Illustrator w **Ustawienia czatu 
 
 Wszystkie trzy opcje są domyślnie wyłączone. Zobacz [Tła tworzone przez agenta Illustrator](scene-backgrounds.md).
 
+<a id="check-pictures-with-a-decision-model"></a>
+
 ## Sprawdzanie obrazów modelem decyzyjnym
 
 Przy wbudowanym [modelu decyzyjnym odczytującym obrazy](../connections/decision-models.md#features-that-look-at-pictures) (Liquid d1, Valen lub Winnow) karta Illustrator oferuje jeszcze trzy ustawienia. Wszystkie są domyślnie wyłączone, a bez takiego modelu – wyszarzone z ikoną ⓘ.
 
-- **Sprawdzanie obrazów** ogląda każdy nowy obraz, wersję pogodową i selfie oraz sprawdza, czy przedstawia to, o co proszono. Selfie jest też porównywane z awatarem postaci. **Utwórz kolejny, jeśli nie pasuje** rysuje jeszcze raz po nietrafionym wyniku. **Zawsze twórz dwa i zachowuj lepszy** rysuje dwa obrazy i zachowuje lepszy. Każdy dodatkowy obraz to kolejne generowanie obrazu.
+- **Sprawdzanie obrazów** ogląda każdy nowy obraz, wersję pogodową i selfie oraz sprawdza, czy przedstawia to, o co proszono. Selfie jest też porównywane z awatarem postaci. **Utwórz kolejny, jeśli nie pasuje** rysuje obraz jeszcze raz, jeśli nie przejdzie on sprawdzenia. **Zawsze twórz dwa i zachowuj lepszy** rysuje dwa obrazy i zachowuje lepszy. Każdy dodatkowy obraz to kolejne generowanie obrazu.
 - **Sprawdź też** (pod **Sprawdzanie obrazów**) dodaje twoje własne sprawdzenia, po jednym w wierszu, najwyżej 6, na przykład `Kaelen has short red hair`. Zacznij wiersz od `not:`, jeśli obraz nie może czegoś przedstawiać, na przykład `not: The picture has writing or a watermark`.
-- **Pomiń obraz, jeśli najnowszy już to przedstawia** porównuje najnowszy obraz z czatu z tym, co ma zostać narysowane, i pomija powtórkę. Obrazy, o które prosisz, powstają zawsze.
+- **Pomiń obraz, jeśli najnowszy już to przedstawia** porównuje najnowszy obraz z czatu z tym, co ma zostać narysowane, i nie rysuje nowego, jeśli powtarzałby najnowszy. Obrazy, o które prosisz, są tworzone zawsze.
 - **Użyj ponownie tła z biblioteki, które wygląda jak to miejsce** pokazuje tło z biblioteki pasujące do nowego miejsca, zamiast je malować. Gdy model **Embeddingi** odczytuje obrazy, jak wbudowany Nemotron-3.5-Embed-1B, pierwszeństwo mają 2 tła najbardziej przypominające to miejsce, nawet jeśli nie łączy ich z nim żadne słowo. Zobacz [Ponowne używanie posiadanych obrazów](scene-backgrounds.md#reusing-pictures-you-already-have).
 
 W czacie w trybie Conversation opcja **Sprawdzanie obrazów** znajduje się na karcie Illustrator i dotyczy selfie.
@@ -160,13 +177,13 @@ V5 przyjmuje do 22 postaci. V4 i V4.5 przyjmują do 6. Gdy widocznych postaci je
 
 Stałe cechy pochodzą z pola **Appearance**. Jeśli zawiera ono już tagi Danbooru, są kopiowane bez zmian. Jeśli zawiera zwykły tekst, model piszący prompt zamienia go na tagi. Ubranie pochodzi z bieżącego stroju zapisanego w trackerze postaci, gdy tracker działa, i również jest zamieniane na tagi.
 
-Po włączeniu **Dołączaj wygląd z karty** model piszący prompt dostaje też pełną treść pola Appearance każdej karty i persony w czacie, więc długie karty i karty zbiorowe nie są ucinane. Karty zbiorowe opisujące kilka postaci w formacie `[NAME] tags | [NAME] tags` są rozpisywane osobno dla każdej postaci. Model kopiuje stałe cechy do pasującego opisu, traktuje tagi ubrań z karty jako ustawienie domyślne, które tracker lub scena zastępuje, i pomija postacie nieobecne w scenie. Gdy opisy wrócą, Marinara dopisuje wiersz z wyglądem do głównego promptu tylko dla widocznej postaci, którą model piszący prompt pozostawił bez opisu. Gdy model całkowicie pomija opisy, Marinara dopisuje ten wiersz tylko dla postaci wskazanych przez niego jako widoczne i pomija postać, której tagi są już w głównym prompcie.
+Po włączeniu **Attach card appearance** model piszący prompt dostaje też pełną treść pola Appearance każdej karty i persony w czacie, więc treść długich kart i kart zbiorowych (opisujących kilka postaci) nie jest ucinana. Karty zbiorowe opisujące kilka postaci w formacie `[NAME] tags | [NAME] tags` są rozpisywane osobno dla każdej postaci. Model kopiuje stałe cechy do pasującego opisu, traktuje tagi ubrań z karty jako ustawienie domyślne, które tracker lub scena zastępuje, i pomija postacie nieobecne w scenie. Gdy opisy wrócą, Marinara dopisuje wiersz z wyglądem do głównego promptu tylko dla widocznej postaci, którą model piszący prompt pozostawił bez opisu. Gdy model całkowicie pomija opisy, Marinara dopisuje ten wiersz tylko dla postaci wskazanych przez niego jako widoczne i pomija postać, której tagi są już w głównym prompcie.
 
 Nie trzeba niczego ustawiać. Opisy pojawiają się tylko dla usługi NovelAI na jej własnym serwerze, więc proxy ani inna usługa nie są tym objęte. Po włączeniu **Przeglądaj prompty przed wysłaniem** okno podglądu pokazuje opisy pod głównym promptem, tylko do odczytu. Główny prompt edytuje się jak zwykle.
 
 ## Zapisywanie w galeriach i podgląd promptu
 
-W **Biblioteka → Konfiguracje czatu → Ustawienia obrazów → Domyślne** opcja **Automatically save generated images to character galleries** (automatyczne zapisywanie wygenerowanych obrazów w galeriach postaci) jest domyślnie włączona. Wyłącz ją, żeby ilustracje i selfie z czatu nie trafiały do galerii przedstawionych postaci i person. Obrazy nadal pojawiają się w rozmowie i w galerii czatu, a ręczne zapisywanie w galerii nadal działa. Istniejące wpisy pozostają bez zmian. Galerie współdzielą pliki obrazów, więc ta opcja decyduje o przynależności do galerii, a nie o usuwaniu.
+W **Biblioteka → Konfiguracje czatu → Ustawienia obrazów → Domyślne** opcja **Automatically save generated images to character galleries** (automatyczne zapisywanie wygenerowanych obrazów w galeriach postaci) jest domyślnie włączona. Wyłącz ją, żeby ilustracje i selfie z czatu nie trafiały do galerii przedstawionych postaci i person. Obrazy nadal pojawiają się w rozmowie i w galerii czatu, a ręczne zapisywanie w galerii nadal działa. Istniejące wpisy pozostają bez zmian. Galerie współdzielą pliki obrazów, więc ta opcja decyduje o tym, w których galeriach widnieje obraz. Nie usuwa żadnych plików.
 
 Przy nowych ilustracjach z usługi NovelAI inspektor obrazu pokazuje prompt sceny i stylu, a po nim pozytywne opisy postaci, oddzielone przez ` | `. Prompt zapisany w galerii jest taki sam.
 

@@ -40,9 +40,24 @@ Jeśli to nie zadziałało:
 
 ## Claude (Subscription)
 
-Sekcje od tego miejsca opisują opcjonalne ustawienia. Do czatowania nie są potrzebne.
+Ta usługa korzysta z twojego planu Claude przez Claude Code. Marinara uruchamia narzędzie Claude Code z twojego komputera, gdy jest ono co najmniej tak nowe jak wersja, której potrzebuje, chyba że `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI` ma wartość `false`. W przeciwnym razie uruchamia własną kopię narzędzia Claude Code.
 
-Ta usługa korzysta z twojego planu Claude przez Claude Code. W edytorze modelu (**Edit model**) ma trzy dodatkowe kontrolki: zapisywanie promptów w pamięci podręcznej, **Fast mode** (tryb szybki) i **Diagnose model routing** (diagnoza kierowania do modelu).
+Marinara uruchamia narzędzie Claude Code z wyłączonymi statystykami użycia, raportami o błędach i sprawdzaniem aktualizacji. Aby je z powrotem włączyć, dodaj wiersz `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=`, bez niczego po znaku `=`, do [pliku `.env`](../CONFIGURATION.md#edit-the-env-file) na komputerze, na którym działa Marinara.
+
+W edytorze modelu (**Edit model**) ta usługa ma trzy dodatkowe kontrolki: zapisywanie promptów w pamięci podręcznej, **Fast mode** (tryb szybki) i **Diagnose model routing** (diagnoza kierowania do modelu). Są opisane niżej. Do czatowania nie są potrzebne.
+
+<a id="when-marinara-downloads-claude-code"></a>
+
+### Kiedy Marinara pobiera Claude Code
+
+Instalacja ze źródeł na komputerze albo w Dockerze zawiera własną kopię narzędzia Claude Code. Aplikacja desktopowa jej nie zawiera, dzięki czemu jest mniejsza o około 400 MB. Jeśli aplikacja desktopowa nie znajdzie na twoim komputerze wystarczająco nowego narzędzia Claude Code, pobierze swoją kopię, gdy pierwszy raz przetestujesz konto albo wyślesz przez nie wiadomość. Na Androidzie nie ma kopii do pobrania, więc Marinara używa narzędzia Claude Code zainstalowanego w aplikacji Termux.
+
+- Pobierany plik ma około 190 MB i zajmuje około 400 MB miejsca na dysku w folderze danych.
+- Pochodzi z rejestru npm i przechodzi przez twoje [wychodzące proxy](../CONFIGURATION.md#outbound-http-proxy), jeśli jest ustawione. Marinara sprawdza plik, zanim go użyje.
+- Do tego czasu okno dodawania konta i **Provider tests** (testy połączenia) w edytorze modelu informują, że Marinara pobierze Claude Code, i podają rozmiar. W trakcie pobierania pokazują postęp. Wysłana wiadomość czeka, aż pobieranie się skończy.
+- Nadal musisz raz zalogować się przez `claude login`, jak w kroku 2 dodawania konta.
+
+Jeśli pobieranie się nie uda, edytor modelu pokaże, co poszło nie tak. Kliknij **Try again** (spróbuj ponownie) albo zainstaluj Claude Code samodzielnie poleceniem `npm i -g @anthropic-ai/claude-code` i przetestuj konto jeszcze raz. Marinara używa tej instalacji, chyba że `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI` ma wartość `false`. Aby wyłączyć pobieranie, ustaw `CLAUDE_SUBSCRIPTION_DOWNLOAD_CLI=false` (zobacz [Integracje i pozostałe ustawienia](../CONFIGURATION.md#integrations-and-extras)).
 
 ### Wydłużona pamięć podręczna tokenów
 
@@ -79,7 +94,7 @@ Ta usługa uruchamia Grok CLI na komputerze z aplikacją Marinara Engine. Od inn
 
 W edytorze modelu **Use the Grok CLI default** (użyj ustawienia domyślnego Grok CLI) zostawia model pusty, żeby narzędzie CLI samo wybrało model. Edytor wskazuje `grok-composer-2.5-fast` jako zwykle najbezpieczniejszy model do roleplayu, bo Marinara uruchamia narzędzie CLI bez interfejsu (headless), z wyłączonymi własnymi narzędziami, pamięcią, wyszukiwaniem w sieci, planami i podagentami Grok.
 
-Marinara pomija też to, co CLI wczytałoby z twojego folderu domowego na potrzeby programowania: reguły Claude Code i Cursor, pliki `CLAUDE.md`, umiejętności, hooki i serwery MCP. Żądania czatu do xAI nie zawierają tych elementów, więc każde żądanie jest mniejsze. Liczby tokenów odpowiedzi Grok pochodzą bezpośrednio z CLI, w tym liczba tokenów odczytanych przez xAI z pamięci podręcznej.
+Marinara blokuje też wczytywanie przez CLI plików i ustawień do programowania z twojego folderu domowego: reguły Claude Code i Cursor, pliki `CLAUDE.md`, umiejętności, hooki i serwery MCP. Żądania czatu do xAI nie zawierają tych elementów, więc każde żądanie jest mniejsze. Liczby tokenów odpowiedzi Grok pochodzą bezpośrednio z CLI, w tym liczba tokenów odczytanych przez xAI z pamięci podręcznej.
 
 ## Zużycie planu
 

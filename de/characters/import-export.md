@@ -12,6 +12,8 @@ Bevor du anfängst: Du brauchst eine Charakterkarten-Datei auf deinem Gerät. Wi
 4. Warte die Ergebnisliste in der Leiste ab. Jede Datei zeigt einen grünen Haken oder eine rote Markierung mit einer Fehlermeldung. Der Text lautet `Imported "Name"`, `Imported "Name" with its embedded lorebook` oder `Imported "Name" without creating the embedded lorebook`.
 5. Unter der Zeile jedes importierten Charakters stehen **Öffnen** (sein Editor) und **Chat starten**. Wurde eine einzelne Karte importiert, erscheint außerdem eine Meldung mit **Öffnen**. Oder such den neuen Charakter unter **Charaktere**. Klick auf **Schließen** oder **×**, um die Leiste auszublenden.
 
+Das Fenster bleibt mit einer Ergebnisliste offen, wenn etwas deine Aufmerksamkeit braucht: Eine Datei ist fehlgeschlagen (eine rote Markierung mit einer Fehlermeldung), du hast eine Karte übersprungen, ein eingebautes Lorebook konnte nicht angelegt werden oder **Split description into fields** hat Text verschoben.
+
 Marinara nimmt vier Dateitypen an:
 
 | Dateityp | Was es ist |
@@ -24,6 +26,8 @@ Marinara nimmt vier Dateitypen an:
 Ein Marinara-Export behält die meisten Details. Die anderen Typen stammen aus SillyTavern, Chub, Risu und ähnlichen Werkzeugen.
 
 Wenn es nicht funktioniert hat: Lies die rote Meldung neben der Datei. Die übrigen Dateien des Durchgangs werden trotzdem importiert.
+
+<a id="import-options"></a>
 
 ### Importoptionen
 
@@ -50,6 +54,8 @@ Das Datum **Erstellt** eines importierten Charakters gibt an, wann die Karte ers
 
 Regex-Skripte sind kleine Regeln, die Text ersetzen. Bleib bei **Character only**, solange du die Regeln nicht überall haben willst. Karten für Erzähler, Welten oder mehrere Charaktere bleiben beim Aufteilen unverändert.
 
+<a id="cards-with-a-built-in-lorebook"></a>
+
 ### Karten mit eingebautem Lorebook
 
 Ein Lorebook ist eine Sammlung von Hintergrundwissen, das die KI während eines Chats nachschlägt. Hat eine Karte ein eingebautes Lorebook und steht **Lorebooks** auf **Nachfragen**, hält der Import an und zeigt **Eingebettetes Lorebook gefunden**. Dort steht jede Datei mit der Anzahl ihrer Einträge. Wähle eine Option für den gesamten Durchgang:
@@ -64,9 +70,11 @@ Solange der Import hier oder bei **Bereits in deiner Bibliothek** auf eine Antwo
 
 Um eine komplette SillyTavern-Installation zu übernehmen, nimm den Massenimport in **Einstellungen** im Tab **Importe**. Er bringt Charaktere, Chats, Presets und Lorebooks gemeinsam mit. Siehe [Aus SillyTavern importieren](../data/importing-from-sillytavern.md).
 
+<a id="update-a-character-you-already-have"></a>
+
 ## Einen vorhandenen Charakter aktualisieren
 
-Wenn der Autor einer Karte eine neuere Version veröffentlicht, kannst du deine Kopie aktualisieren, statt eine zweite hinzuzufügen. Der Charakter behält seine Chats, Erinnerungen, Galerie, Sprites, seinen Ordner, Favoritenstern, seine Farben und deine eigenen Tags. Seine aktuelle Karte wird zuerst im **Versionsverlauf** gespeichert (auch bei ausgeschalteter automatischer Versionierung), damit du zurückwechseln kannst.
+Wenn der Autor einer Karte eine neuere Version veröffentlicht, kannst du deine Kopie aktualisieren, statt eine zweite hinzuzufügen. Der Charakter behält sein Feld **Title / comment** (Titel / Kommentar), seine Chats, Erinnerungen, Galerie, Sprites, seinen Ordner, Favoritenstern, seine Farben und deine eigenen Tags. Seine aktuelle Karte wird zuerst im **Versionsverlauf** gespeichert (auch bei ausgeschalteter automatischer Versionierung), damit du zurückwechseln kannst.
 
 ### Über die Importleiste
 
@@ -79,7 +87,7 @@ Wenn der Autor einer Karte eine neuere Version veröffentlicht, kannst du deine 
    - **Diese Karte überspringen**: die Karte auslassen.
 4. Wähle, ob du **Bild der neuen Karte verwenden** möchtest und was mit den **Notizen des Erstellers** geschieht (siehe unten).
 5. Klick auf die Schaltfläche unter den Auswahlmöglichkeiten. Bei einer Karte benennt sie die Aktion (**„Name“ aktualisieren**, **Als neuen Charakter hinzufügen** oder **Diese Karte überspringen**); bei mehreren heißt sie **Weiter**. **Abbrechen** lässt die Karten aus, und das Ergebnis zeigt, wie viele übersprungen wurden. Hat die Karte ein eingebautes Lorebook, fragt der nächste Schritt wie gewohnt danach. Das verknüpfte Lorebook eines aktualisierten Charakters bekommt die neuen Einträge, statt ein zweites Mal kopiert zu werden.
-6. Das Ergebnis lautet `Updated "Name". Its old card is in Version history.`
+6. Das Fenster schließt sich, und eine Meldung sagt `Updated "Name". Its old card is in Version history.` Hast du eine Karte übersprungen, bleibt das Fenster offen und zeigt die Ergebnisse.
 
 ### Über den Charakter-Editor
 
@@ -131,6 +139,8 @@ Hat der Charakter ein verknüpftes Lorebook aus **Lorebooks**, das nicht in die 
 - Ein **Welt**-Lorebook (oder jedes andere Lorebook, das kein Charakter-Lorebook ist) wird immer nur verknüpft, nie eingebettet. Daher enthält es keines der Formate. Das Fenster bietet für jedes eine Schaltfläche **Exportieren**, die es als eigene Datei im Format Compatible JSON herunterlädt, damit du es zusammen mit der Karte verschicken kannst.
 
 Beide **Compatible**-Formate hängen nicht leere Felder **Backstory** (Vorgeschichte) und **Appearance** (Aussehen) an die normale **Description** an, damit andere Apps diese Angaben behalten. Deine gespeicherte Karte ändert sich nicht.
+
+Alle drei Formate behalten das Feld **Title / comment** des Charakters, die kurze Notiz unter seinem Namen. Wenn du oder jemand, mit dem du die Karte teilst, die Datei als neuen Charakter in Marinara importiert, hat der neue Charakter dieselbe Notiz. Andere Apps ignorieren sie.
 
 Die [Spielervorbereitung](interactive-onboarding.md) einer Karte bleibt bei **Marinara Native** und **Compatible PNG Card** erhalten. So stellt die Karte ihre Fragen weiterhin, wenn jemand sie in Marinara importiert. **Compatible JSON** lässt sie weg.
 

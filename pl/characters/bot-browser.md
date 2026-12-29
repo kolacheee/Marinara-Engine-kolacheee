@@ -1,6 +1,6 @@
 # Card Browser: wyszukiwanie i importowanie postaci
 
-Panel **Card Browser**, czyli strona **Przeglądaj online** w bibliotece, wyszukuje karty postaci na publicznych stronach i importuje je do biblioteki bez wychodzenia z aplikacji Marinara Engine, więc nie trzeba ręcznie pobierać i wgrywać plików. W starszych wersjach nosił nazwę **Bot Browser** lub **Browser**.
+Panel **Card browser**, czyli strona **Przeglądaj online** w bibliotece, wyszukuje karty postaci na publicznych stronach i importuje je do biblioteki bez wychodzenia z aplikacji Marinara Engine, więc nie trzeba ręcznie pobierać i wgrywać plików. W starszych wersjach nosił nazwę **Bot Browser** lub **Browser**.
 
 Karta postaci to plik z imieniem jednej postaci, jej osobowością, powitaniem i innymi szczegółami. Przy ustawieniach domyślnych przeglądanie i importowanie nie wymaga konta ani klucza API.
 
@@ -60,7 +60,9 @@ Niektórych kart nie da się pobrać, na przykład wtedy, gdy autor na to nie po
 
 Wpisz tekst w polu wyszukiwania. Nie trzeba naciskać <kbd>Enter</kbd>. Marinara wyszukuje chwilę po tym, jak przestaniesz pisać, i ponownie, gdy wyczyścisz pole albo zmienisz filtr. Każde źródło ma własną listę rozwijaną sortowania. Kliknij przycisk **Odśwież** (okrągła strzałka), żeby uruchomić wyszukiwanie ponownie.
 
-Pod wynikami są przyciski **Previous** (poprzednia) i **Next** (następna) z etykietą w rodzaju **Page 2**. Kiedy źródło nie potrafi podać sumy, widać tylko bieżącą stronę. Źródło **PlotLight** nigdy nie podaje sumy, więc nagłówek pokazuje napis **Browsing PlotLight** (przeglądanie serwisu PlotLight). Strona z serwisu PlotLight może zawierać niewiele kart albo żadnej, a mimo to mieć po sobie kolejne strony. Przycisk **Next** pozostaje włączony, więc da się przeglądać dalej.
+Pod wynikami są przyciski **Previous** (poprzednia) i **Next** (następna) z etykietą w rodzaju **Page 2**. Kiedy źródło nie potrafi podać sumy, widać tylko bieżącą stronę. Źródło **PlotLight** nigdy nie podaje sumy, więc nagłówek pokazuje napis **Browsing PlotLight** (przeglądanie serwisu PlotLight). Strona z serwisu PlotLight może pokazywać tylko kilka kart albo żadnej, a mimo to mieć po sobie kolejne strony. Przycisk **Next** pozostaje włączony, więc możesz przeglądać dalej.
+
+<a id="open-a-card-from-a-link"></a>
 
 ### Otwieranie karty z linku
 
@@ -79,7 +81,7 @@ W większości źródeł lista powstaje na podstawie postaci z ostatnich wyszuki
 
 Większość źródeł dokłada przycisk **Filters** (filtry) z plakietką, która liczy aktywne filtry. Nie pojawia się dla źródeł **DataCat** ani **PlotLight**. Panel może zawierać:
 
-- Pola wyboru treści, na przykład **Lorebook** lub **Alt Greetings**, które zostawiają tylko postacie z daną cechą. Lorebook to dodatkowe informacje tła, które postać nosi ze sobą.
+- Pola wyboru treści, na przykład **Lorebook** lub **Alt Greetings**, które zostawiają tylko postacie z daną cechą. Lorebook to dodatkowe informacje tła, które są dołączone do postaci.
 - **Sort Direction** (kierunek sortowania) z wartościami **Descending** albo **Ascending**, w źródłach **ChubAI** i **Pygmalion**.
 - Pola **Min Tokens** i **Max Output Tokens**, które ograniczają wyniki według rozmiaru. Zostaw je puste, żeby użyć wartości domyślnej źródła.
 - Przełącznik **Show Low Quality** (pokazywanie niskiej jakości) w źródle **JannyAI**. Jest wyłączony, co ukrywa karty oznaczone przez JannyAI jako niskiej jakości.
@@ -101,7 +103,7 @@ Zanim zaczniesz: do czatu z postacią potrzebne będzie działające połączeni
 3. Kliknij **Import**. Otwiera się okno **Import Card** (import karty) z pytaniem **Where should this card live?** (gdzie ma się znaleźć ta karta).
 4. Opcjonalnie zaznacz **Split description into fields** (podział opisu na pola). Zobacz [Opcje importu](import-export.md#import-options).
 5. Kliknij **Import as Character** (import jako postać), żeby dodać ją do panelu **Characters**, albo **Import as Persona** (import jako persona), żeby dodać ją do panelu **Personas**.
-6. Jeśli karta ma wbudowany lorebook, panel **Embedded lorebook found** (znaleziono wbudowany lorebook) pokazuje, ile ma wpisów. Kliknij **Importuj lorebook** (import lorebooka), żeby utworzyć też osobny lorebook, albo **No Import** (bez importu), żeby zostawić go tylko w karcie. **Back** (wstecz) wraca do kroku 5.
+6. Jeśli karta ma wbudowany lorebook, panel **Embedded lorebook found** (znaleziono wbudowany lorebook) pokazuje, ile ma wpisów. Kliknij **Importuj lorebook**, żeby utworzyć też osobny lorebook, albo **Skip lorebook** (pomiń lorebook), żeby zostawić go tylko w karcie. Zobacz [Karty z wbudowanym lorebookiem](import-export.md#cards-with-a-built-in-lorebook). **Back** (wstecz) wraca do kroku 5.
 7. Czekaj, dopóki przycisk pokazuje napis **Importing...**. Pojawia się komunikat `Imported "Name" successfully!`
 8. Otwórz **Characters** (albo **Personas**), żeby ją znaleźć.
 
@@ -111,7 +113,7 @@ Jeśli to nie zadziałało: przeczytaj komunikat o błędzie w powiadomieniu. W 
 
 Jeśli importowana karta jest już w twojej bibliotece (została wcześniej pobrana z tej samej strony albo ma to samo imię i twórcę), import zatrzymuje się na ekranie **Już w twojej bibliotece**. Wybierz **Zaktualizuj "Name"**, żeby zaktualizować swoją kopię na miejscu, **Dodaj jako nową postać**, żeby zachować obie, albo **Pomiń tę kartę**. Żeby powiązać kartę z postacią pozyskaną inną drogą, kliknij **Zaktualizuj posiadaną postać...** w oknie **Importuj kartę** i wybierz ją z listy. Zobacz [Aktualizowanie posiadanej postaci](import-export.md#update-a-character-you-already-have).
 
-Żeby poszukać nowszej wersji pobranej tu karty, otwórz postać, kliknij **⋯** obok **Zapisz** i wybierz **Sprawdź aktualizację**. Przeglądarka kart otworzy się na tej karcie.
+Żeby poszukać nowszej wersji pobranej tu karty, otwórz postać, kliknij **…** (**Więcej działań**) obok **Zapisz** i wybierz **Sprawdź aktualizację**. Przeglądarka kart otworzy się na tej karcie.
 
 ### Pobieranie jako PNG
 
@@ -127,6 +129,8 @@ Kliknij **Download as PNG** (pobranie jako PNG) w widoku szczegółów, żeby za
 | **PlotLight is busy.** | Odczekaj liczbę sekund podaną w komunikacie, a potem spróbuj ponownie. |
 | **PlotLight doesn't offer this for download.** | Autor może nie zezwalać na pobieranie albo karta nie jest już publiczna. Sprawdź to przez link **View on PlotLight**. |
 | Wyszukiwanie się nie udaje albo źródło przestaje działać. | Publiczne strony mogą w każdej chwili się zmienić albo zablokować dostęp. Spróbuj później albo pobierz kartę ze strony i użyj zwykłego importu. Zobacz [Importowanie i eksportowanie kart postaci](import-export.md). |
+
+<a id="log-in-to-pygmalion"></a>
 
 ## Logowanie do serwisu Pygmalion
 

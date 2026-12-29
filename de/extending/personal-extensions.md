@@ -19,9 +19,9 @@ Bevor du anfängst: Erledige die beiden Schritte unter [Importe von Fremdanbiete
 1. Öffne **Bibliothek → Erweiterungen**. Klick für eine `.zip`-, `.json`-, `.css`- oder `.js`-Datei auf **Importieren**, für einen Ordner auf **Ordner importieren**. Im klassischen Layout heißen diese Schaltflächen **Erweiterungsdatei importieren** und **Erweiterungsordner importieren** unter **External Extensions**.
 2. Öffne den neuen Entwurf. Er ist deaktiviert und zeigt seinen Code und einen Hash, einen kurzen Fingerabdruck genau dieses Codes (Marinara verwendet SHA-256).
 3. Lies den Code und die Liste **Requested access** (angeforderter Zugriff).
-4. Wähle **Review and Run** (prüfen und ausführen) nur, wenn du genau diese Version akzeptierst. Danach wird die Erweiterung als aktiviert angezeigt.
+4. Wähle **Review and run** nur, wenn du genau diese Version akzeptierst. Danach wird die Erweiterung als aktiviert angezeigt.
 
-Wenn es nicht funktioniert hat: Öffnet **Importieren** statt einer Dateiauswahl **Importe von Dritten sind deaktiviert**, ist einer der beiden Schritte noch nicht erledigt. Die Schaltfläche **Einstellungen für Sicherheit öffnen** führt dich zum zweiten Schritt. Lade nach einer Änderung an `.env` die Seite neu. Unter [Funktionsschalter](../configuration/features.md#server-switches-in-env) steht, wann ein Neustart nötig ist.
+Wenn es nicht funktioniert hat: Öffnet **Importieren** statt einer Dateiauswahl **Importe von Dritten sind deaktiviert**, ist einer der beiden Schritte noch nicht erledigt. Die Schaltfläche **Einstellungen für Sicherheit öffnen** führt dich zum zweiten Schritt. Lade nach einer Änderung an `.env` die Seite neu. Unter [Funktionsschalter](../settings/features.md#server-switches-in-env) steht, wann ein Neustart nötig ist.
 
 ## Eine Erweiterung von Professor Mari prüfen
 
@@ -33,7 +33,7 @@ Bevor du anfängst: Bitte [Professor Mari](../home/professor-mari.md), eine Erwe
 
 Jeder Entwurf ist zunächst deaktiviert. Jede Änderung am Code, jede geänderte Berechtigung und jede wiederhergestellte Fassung deaktiviert die Erweiterung und verlangt eine neue Freigabe.
 
-> **Warnung:** Eine Sandbox schränkt ein, was Code tun kann, macht ihn aber nicht vertrauenswürdig. Eine schädliche Erweiterung kann trotzdem Prozessorzeit verschwenden, bis ein Watchdog (ein Timer, der außer Kontrolle geratenen Code stoppt) sie beendet, ihren eigenen Speicher bis zum Limit füllen oder dich über Logs in die Irre führen. Erweiterungen mit Vollzugriff auf die Seite geben die Sandbox bewusst auf. Lies den Code, bevor du ihn aktivierst, und prüf bei Code von Fremdanbietern jede einzelne Zeile.
+> **Warnung:** Eine Sandbox schränkt ein, was Code tun kann, macht ihn aber nicht vertrauenswürdig. Eine schädliche Erweiterung kann trotzdem Prozessorzeit verschwenden, bis ein Watchdog (ein Timer, der außer Kontrolle geratenen Code stoppt) sie beendet, ihren eigenen Speicher bis zum Limit füllen oder dich über Logs in die Irre führen. Erweiterungen mit Vollzugriff auf die Seite laufen bewusst ohne Sandbox. Lies den Code, bevor du ihn aktivierst, und prüf bei Code von Fremdanbietern jede einzelne Zeile.
 
 Wenn es nicht funktioniert hat: Änderungen von Professor Mari und jede wiederhergestellte Fassung setzen den Entwurf wieder auf deaktiviert. Prüf ihn erneut und achte darauf, dass der Hash im Dialog derjenige ist, den du gelesen hast.
 
@@ -75,10 +75,12 @@ Unter Windows und Android gibt es keine unterstützte Prozess-Sandbox, deshalb s
 
 ## Importe von Fremdanbietern erlauben
 
-Importe von Fremdanbietern sind standardmäßig gesperrt und ausgeblendet, weil sie Code ausführen, den andere geschrieben haben. Zwei Schritte geben sie frei:
+Importe von Fremdanbietern sind standardmäßig gesperrt und ausgeblendet, weil sie Code ausführen, den andere geschrieben haben. Zwei Schritte geben sie frei. Der erste ist die Erlaubnis des Host-Betreibers, der zweite deine Zustimmung:
 
-1. Setze auf dem Rechner, auf dem Marinara läuft, `ENABLE_EXTERNAL_EXTENSIONS=true` in der Datei `.env`. Marinara übernimmt die Änderung selbst; lade die Seite neu. Siehe [Funktionsschalter](../configuration/features.md#server-switches-in-env).
-2. Öffne **Settings → Advanced → Security** (Einstellungen → Erweitert → Sicherheit), lies die Warnung und schalte **Allow third-party extension imports** (Importe von Fremdanbietern erlauben) ein.
+1. Setze auf dem Rechner, auf dem Marinara läuft, `ENABLE_EXTERNAL_EXTENSIONS=true` in der Datei `.env`. Marinara übernimmt die Änderung selbst; lade die Seite neu. Siehe [Funktionsschalter](../settings/features.md#server-switches-in-env).
+2. Öffne **Settings → Advanced → Security**, lies die Warnung und schalte **Allow third-party extension imports** (Importe von Fremdanbietern erlauben) ein.
+
+> **Hinweis:** Diese Schritte funktionieren nicht, wenn Marinara in der [Android-App](../installation/android-app.md) auf deinem Handy läuft. Den Schalter gibt es dort nicht. Um Erweiterungen von anderen Leuten zu nutzen, verbinde die App mit einem Marinara auf einem Computer: Geh zu **Settings → Advanced → Engine in this app** (Einstellungen → Erweitert → Engine in dieser App) und tipp auf **Connect to another device** (mit einem anderen Gerät verbinden). Browser Extensions, die Professor Mari auf dem Handy für dich schreibt, laufen dort.
 
 **Importieren** und **Ordner importieren** unter **Bibliothek → Erweiterungen** öffnen dann eine Datei- oder Ordnerauswahl. Unterstützte Formate:
 
@@ -88,12 +90,15 @@ Importe von Fremdanbietern sind standardmäßig gesperrt und ausgeblendet, weil 
 - `.js`, `.mjs` und `.cjs`
 - `.server.js`, `.server.mjs` und `.server.cjs`
 
-Ein Import bringt nie eine Freigabe mit und kann sich nicht selbst aktivieren. Die meisten Browser-Erweiterungen sollten in der sicheren Sandbox bleiben. Ein Paket mit der Kennzeichnung **Full page access** ist anders:
+Eine importierte Erweiterung ist nie schon freigegeben und kann sich nicht selbst aktivieren. Die meisten Browser-Erweiterungen sollten in der sicheren Sandbox bleiben. Ein Paket mit der Kennzeichnung **Full page access** ist anders:
 
 - Sein Code läuft in Marinaras Seite, ohne Sandbox.
 - Es kann Chats und Karten lesen, den Browser-Speicher nutzen, Netzwerkanfragen stellen und Marinaras eigene APIs aufrufen.
+- Beide Schritte müssen abgeschlossen sein, und du musst eine separate Warnung bestätigen.
 - Aktiviere es erst, wenn du genau diese Version geprüft hast und ihr vertraust.
 - Entwürfe von Professor Mari können diese Berechtigung nicht anfordern.
+
+Details für Autoren findest du unter [Legacy-Erweiterungen und Erweiterungen mit vollem Seitenzugriff](writing-personal-extensions.md#legacy-and-full-page-extensions).
 
 Als extern gelten außerdem alte Einträge, aus einem Profil importierte, von Hand abgelegte und solche unbekannter Herkunft. Sie bleiben ausgeblendet, lassen sich nicht freigeben und laufen nicht, bis beide Schritte erledigt sind.
 
@@ -101,9 +106,11 @@ Schaltest du einen der beiden Schritte wieder aus, werden alle importierten Erwe
 
 Wenn es nicht funktioniert hat: Öffnet **Importieren** weiterhin **Importe von Dritten sind deaktiviert**, prüf, ob beide Schritte erledigt sind und ob du am Server-Rechner arbeitest oder das Admin-Secret unter **Settings → Advanced → Security** gespeichert hast.
 
+<a id="export-revisions-and-recovery"></a>
+
 ## Export, Fassungen und Notfallhilfe
 
-Über die Export-Aktion einer Erweiterung lädst du ein portables Paket herunter. Exportierte und wiederhergestellte Pakete bleiben deaktiviert. Stellst du eine frühere Fassung wieder her, wird daraus ebenfalls wieder ein deaktivierter Entwurf.
+Wähle bei einer Erweiterung **Exportieren**, um ein portables Paket herunterzuladen. Die Freigabe wird nie exportiert. Exportierte und wiederhergestellte Pakete bleiben deaktiviert. Auch nach dem Wiederherstellen einer Fassung, dem Importieren eines Profils oder dem Wiederherstellen eines Backups ist die Erweiterung wieder ein deaktivierter Entwurf, bis du sie erneut prüfst.
 
 Auf der Seite jeder Erweiterung stehen die gespeicherten Versionen unter **Revisionen**, jeweils mit **Wiederherstellen**. Im klassischen Layout legt **Einstellungen → Add-ons → Versionsverlauf für Erweiterungen** für jede Personal Extension und jede externe Erweiterung fest, wie viele frühere Code-Fassungen erhalten bleiben; im neuen Layout gibt es kein Bedienelement für dieses Limit. Der dort eingestellte Wert (standardmäßig 10) gilt weiterhin. Der Standard ist **10**. Wähle **0** bis **10**; **0** schaltet den Verlauf ab. Senkst du das Limit, wirst du um Bestätigung gebeten, bevor ältere Fassungen endgültig gelöscht werden. Aktueller Code, Freigaben, der Aktivierungszustand und gespeicherte Erweiterungsdaten bleiben erhalten. Änderungen über Professor Mari halten sich an dasselbe Limit.
 

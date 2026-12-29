@@ -1,6 +1,6 @@
 # Agents : des aides IA pour tes chats
 
-Les agents sont de petites aides IA qui s'exécutent autour de la réponse principale de ton chat. L'un suit l'heure et la météo, un autre choisit l'expression d'un personnage, un autre encore dessine une image pour un moment important. Ce guide explique comment installer des agents, les activer dans un chat et vérifier qu'ils se sont exécutés.
+Les agents sont de petites aides IA qui s'exécutent avant, pendant ou après la réponse principale de ton chat. L'un suit l'heure et la météo, un autre choisit l'expression d'un personnage, un autre encore dessine une image pour un moment important. Ce guide explique comment installer des agents, les activer dans un chat et vérifier qu'ils se sont exécutés.
 
 ## Ce que sont les agents
 
@@ -46,24 +46,41 @@ Options de **Contrôle des trackers** :
 
 Le choix appartient à cet agent dans ce chat. Les entrées correspondantes suivent les règles habituelles de déclenchement des lorebooks et vont à cet agent, y compris lors des relances manuelles. Ce réglage n'ajoute pas le livre à la réponse principale ni aux autres agents, mais les agents qui s'exécutent ensemble peuvent aussi voir les mêmes entrées. Un livre supprimé ou indisponible ne fournit rien.
 
+<a id="when-agents-run"></a>
+
 ## Quand les agents s'exécutent
 
 Chaque agent s'exécute à un moment précis autour de la réponse, appelé sa **phase du pipeline**. Chaque agent intégré a une valeur par défaut. Tu peux la changer dans l'éditeur d'agent.
 
 | Phase | Quand elle a lieu | Exemples |
 | --- | --- | --- |
-| **Pre-Generation** | Avant la réponse. L'agent peut ajouter du contexte au prompt. | Recherche de connaissances |
+| **Pre-generation** | Avant la réponse. L'agent peut ajouter du contexte au prompt. | Recherche de connaissances |
 | **Parallel** | En même temps que la réponse. L'agent ne peut pas modifier la réponse. | Réactions du public en direct |
 | **Post-Processing** | Après la réponse. L'agent peut lire la réponse, et les agents de réécriture peuvent la modifier. | La plupart des trackers, nettoyage du style, images |
 
-Quand tu relances un agent sur une réponse antérieure, le moteur remonte depuis les [variables du chat](../prompts/macros.md#chat-variables) enregistrées, en utilisant les changements consignés avec chaque réponse. Une modification manuelle dans Réglages du chat peut encore apparaître dans cette relance, car elle n'a pas d'historique de réponse.
+Quand tu relances un agent sur une réponse antérieure, le moteur remonte depuis les [variables du chat](../prompts/macros.md#chat-variables) enregistrées, en utilisant les changements consignés avec chaque réponse. Une modification manuelle dans les paramètres du chat ne correspond à aucune réponse et peut donc rester visible lors du nouvel essai.
+
+<a id="tell-whether-an-agent-ran"></a>
 
 ## Savoir si un agent s'est exécuté
 
 - Les trackers écrivent dans le HUD et dans les panneaux de tracker. Si l'heure, le lieu, l'humeur ou les caractéristiques ont changé, un tracker s'est exécuté.
-- **Agent activity** (activité des agents), dans **Réglages du chat**, liste de courtes notes des agents. Son icône tourne pendant qu'ils travaillent et affiche un point quand l'un d'eux échoue. Voir [Agent activity](../roleplay/getting-started.md#agent-activity).
+- **Agent activity** (activité des agents), dans **Réglages du chat**, liste de courtes notes des agents. L'icône **Activité des agents** tourne pendant que les agents travaillent et affiche un point quand un agent échoue. Voir [Agent activity](../roleplay/getting-started.md#agent-activity).
 - **Prose Guardian** et **Continuity Checker** modifient le texte de la réponse. Une réponse nettoyée ou corrigée montre qu'ils se sont exécutés.
 - Pour une trace complète, active **Debug mode** (mode débogage) dans **Settings → Advanced → Troubleshooting** (Paramètres → Avancé → Résolution des problèmes). Le prompt et la réponse de chaque agent sont alors écrits dans la console du serveur, et les entrées de débogage des agents apparaissent aussi dans la console du navigateur. Les injections de prompt mises en cache s'affichent dans l'onglet **Injections** de la section **Agent activity**.
+
+### Lire ce qu'un agent a pensé
+
+Certains modèles réfléchissent avant de répondre. Leurs pensées montrent pourquoi un agent a pris sa décision, ce qui aide quand tu ajustes son prompt ou que tu lui choisis un modèle.
+
+1. Active **Mode débogage** dans **Paramètres → Avancé → Résolution des problèmes**.
+2. Envoie un message ou relance l'agent.
+3. Ouvre l'onglet **Injections** de la section **Agent activity**.
+4. Sous **Agent thoughts** (pensées des agents), clique sur un agent. S'il a fait plusieurs appels, chaque appel a son propre libellé.
+
+Si la liste indique qu'un agent n'a pas envoyé de pensées, son modèle n'a pas réfléchi ou n'a pas transmis ses pensées. La plupart des agents ne réfléchissent que si le compte qu'ils utilisent a un niveau de **Reasoning Effort** (effort de raisonnement). Voir [Paramètres des agents](../prompts/generation-parameters.md#parameters-for-agents).
+
+Marinara affiche les 20 000 derniers caractères des pensées de chaque appel et ne les enregistre pas avec le chat. Elles disparaissent quand la réponse suivante commence, quand tu utilises **Clear all** (tout effacer), quand tu ouvres un autre chat et quand tu recharges la page. La console du serveur les affiche aussi.
 
 ## Voir quel modèle chaque agent utilise
 
@@ -83,9 +100,11 @@ Quand le modèle d'un agent échoue et que son modèle **En cas d'échec** prend
 
 Chaque agent ajoute ses propres instructions, et souvent son propre appel au modèle. Quand c'est possible, Marinara regroupe en un seul appel les agents qui partagent une connexion.
 
-Au-dessus de la liste des agents, un indicateur estime les tokens (de petits morceaux de texte) et les appels supplémentaires par tour. Touche l'icône d'aide à côté pour plus de détails. Il passe à l'orange, avec une icône d'avertissement, quand la charge est lourde. Le coût réel est plus élevé, car l'historique du chat et les détails des personnages partent avec chaque appel.
+Au-dessus de la liste des agents, un indicateur estime les tokens (de petits morceaux de texte) et les appels supplémentaires par tour. Touche l'icône d'aide à côté pour plus de détails. Il passe à l'orange, avec une icône d'avertissement, quand la charge est lourde. Le coût réel est plus élevé que l'estimation, car chaque appel envoie aussi l'historique du chat et les détails des personnages.
 
-Si l'avertissement s'affiche, retire les agents dont tu n'as pas besoin ou bascule certains d'entre eux sur une connexion moins chère ou locale. Un **Reasoning Effort** (effort de raisonnement) enregistré sur une connexion s'applique aussi aux agents qui l'utilisent. Voir [Paramètres des agents](../prompts/generation-parameters.md#parameters-for-agents).
+Si l'avertissement s'affiche, retire les agents dont tu n'as pas besoin ou bascule certains d'entre eux sur une connexion moins chère ou locale. Un **Reasoning effort** (effort de raisonnement) enregistré sur une connexion s'applique aussi aux agents qui l'utilisent. Voir [Paramètres des agents](../prompts/generation-parameters.md#parameters-for-agents).
+
+<a id="install-and-update-agents"></a>
 
 ## Installer et mettre à jour des agents
 
@@ -96,7 +115,7 @@ Ouvre **Library → Agents**. Cette page fonctionne sur ordinateur comme sur mob
 - **Starter kits** (kits de démarrage) installe un ensemble prêt à l'emploi d'agents en une fois. **New agent** (nouvel agent) démarre un [agent personnalisé](custom-agents.md).
 - Sélectionne un agent pour voir sa description, la taille du téléchargement, ses permissions, sa compatibilité et **Version history** (historique des versions). Clique sur **Get** pour l'installer. Le menu **⋯** propose **Uninstall** (désinstaller).
 - Un agent conçu pour une version plus récente de Marinara affiche **Mise à jour de l'application nécessaire** au lieu de **Obtenir**. Mets l'application à jour, puis récupère-le. **Tout installer** l'ignore.
-- Le menu **⋯** à côté du titre propose **Update all** (tout mettre à jour), **Install all** (tout installer), **Refresh catalog** (actualiser le catalogue) et **Uninstall all** (tout désinstaller).
+- Le menu **⋯** à côté du titre propose **Tout mettre à jour** (quand des mises à jour sont disponibles), **Tout installer**, **Sources personnalisées** (quand ton serveur les autorise, voir [Dépôts d'agents et extensions externes](agent-repositories.md)), **Actualiser le catalogue** et **Tout désinstaller**.
 
 Le formulaire de nouveau chat et **Réglages du chat → Agents** regroupent les agents installés dans ces mêmes sections, avec en plus **Agents personnalisés** pour ceux que tu crées. Les **Applications** sont des packages avec leur propre onglet d'accueil, comme Noodle et Slurp. Tu les utilises seuls plutôt que de les ajouter à un chat.
 
@@ -132,5 +151,6 @@ Quand tu passes à une nouvelle version depuis une version d'Engine qui intégra
 - [Référence des agents téléchargeables](built-in-agents.md)
 - [Avatars 2D et 3D](avatars.md)
 - [Créer des agents personnalisés](custom-agents.md)
+- [Dépôts d'agents et extensions externes](agent-repositories.md)
 - [Approbations d'agents et Agent Suite](approvals-and-agent-suite.md)
 - [HUD et trackers en Roleplay](../roleplay/hud-and-trackers.md)

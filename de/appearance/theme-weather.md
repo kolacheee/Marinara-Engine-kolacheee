@@ -20,7 +20,7 @@ So sieht eine regnerische Nacht ohne Theme aus: dünne, blasse Streifen über ei
 
 ## Das Wetter während der Arbeit ansehen
 
-Du musst nicht warten, bis es in der Geschichte regnet. Du kannst das Wetter selbst festlegen.
+Du musst nicht warten, bis es in der Geschichte regnet. Du kannst das Wetter selbst festlegen. Der schnellste Weg braucht keinen Agenten: Öffne in einem Roleplay-Chat **Chat-Einstellungen → Hintergrund** und wähl einen **Wettereffekt**. Um auch die Tageszeit und ungewöhnliches Wetter festzulegen, nutz den Tracker **World State**:
 
 1. Öffne **Library → Settings → Appearance** (Bibliothek → Einstellungen → Erscheinungsbild) und prüfe, ob **Dynamic weather effects** (dynamische Wettereffekte) eingeschaltet ist (unter **Effects** (Effekte)) und **Reduce Ambient Animations & Effects** (Umgebungsanimationen & -effekte reduzieren) ausgeschaltet ist.
 2. Öffne einen Roleplay-Chat, dann **Chat-Einstellungen → Agents** (Chat-Einstellungen → Agenten) und schalte **World State** ein.
@@ -318,4 +318,4 @@ Jedes Starter-Theme in der Theme-Galerie zeigt Wettereffekte. Lade eines herunte
 - [Anleitung für Theme-Autoren](theme-author-guide.md)
 - [Eigene CSS-Themes](custom-css-themes.md)
 - [Roleplay-HUD und Tracker](../roleplay/hud-and-trackers.md)
-- [Einstellungen für das Erscheinungsbild](appearance-settings.md)
+- [Darstellungseinstellungen](appearance-settings.md)

@@ -2,9 +2,9 @@
 
 La búsqueda semántica permite que una entrada de un lorebook (libro de trasfondo) se active por su significado, no solo por palabras clave exactas. Así, una entrada asociada a "sword" (espada) puede coincidir con un mensaje que diga "blade" (hoja). Úsala cuando tu escritura use muchas palabras distintas para la misma idea.
 
-Funciona con embeddings, listas de números que capturan el significado de un texto. Marinara guarda un embedding, también llamado vector, para cada entrada. Construirlos se llama vectorizar. Al momento del chat, Marinara genera el embedding de tus mensajes recientes y encuentra las entradas más cercanas.
+Funciona con embeddings, listas de números que representan el significado de un texto. Marinara guarda un embedding, también llamado vector, para cada entrada. Construirlos se llama vectorizar. Al momento del chat, Marinara genera el embedding de tus mensajes recientes y encuentra las entradas más cercanas.
 
-La búsqueda semántica añade coincidencias. Tus palabras clave siguen funcionando. Las coincidencias por palabra clave y las semánticas tienen la misma prioridad dentro de los presupuestos, así que, cuando no cabe todo, decide el **Order** (Orden) de las entradas.
+La búsqueda semántica añade coincidencias. Tus palabras clave siguen funcionando. Las coincidencias por palabra clave y las semánticas tienen la misma prioridad dentro de los presupuestos. Cuando no caben todas las coincidencias, el **Order** (Orden) de las entradas decide cuáles se añaden.
 
 ## Configurar la búsqueda semántica
 
@@ -16,8 +16,8 @@ Antes de empezar: necesitas una conexión cuyo servicio ofrezca embeddings, o el
 
 Opción 1: una conexión con un modelo de embeddings.
 
-1. Abre **Connections** (Conexiones) y haz clic en el modelo para abrir **Edit model** (Editar modelo).
-2. Haz clic en **More** (Más) y busca **Semantic search (embeddings)** (Búsqueda semántica: embeddings).
+1. Abre **Connections** (Conexiones) y edita la cuenta.
+2. Busca la sección **Semantic search (embeddings)** (Búsqueda semántica: embeddings).
 3. Escribe el nombre de un modelo de embeddings, como `text-embedding-3-small`. Si no sabes bien el nombre, búscalo en la documentación de tu servicio, o usa en su lugar el modelo integrado.
 4. Guarda el modelo.
 5. Haz clic en **Test embedding** (Probar embedding) para comprobarlo. Marinara guarda primero, genera el embedding de una breve muestra y muestra el tamaño del vector, como "1536 dimensions" (1536 dimensiones), o el error que devolvió el servicio.
@@ -30,7 +30,7 @@ Para que una fuente sea la predeterminada de todas las conexiones que no definen
 
 ### Paso 2: activa Vectors
 
-La búsqueda semántica está desactivada en los lorebooks nuevos.
+Un lorebook nuevo empieza con **Vectors** (Vectores) desactivado, a menos que hayas activado **Vectors** en la ventana **Create lorebook** (Crear lorebook) o **Vectors on for new lorebooks** (Vectores activado para los lorebooks nuevos) en **Settings → Advanced → Features** (Configuración → Avanzado → Funciones).
 
 1. Abre el lorebook y haz clic en **Ajustes del libro** (la pestaña **Overview** en el diseño clásico).
 2. Activa **Vectors**. Con él activado, las entradas también se pueden encontrar por significado. Con él desactivado, las palabras clave siguen funcionando y el lorebook no se vectoriza.
@@ -39,7 +39,7 @@ Mientras **Vectors** está desactivado, el panel dice "Semantic search is disabl
 
 ### Paso 3: vectoriza las entradas
 
-1. En el panel **Semantic search (embeddings)**, elige una fuente en el menú desplegable. La primera opción es **No semantic search** (Sin búsqueda semántica). Después viene **Built-in model**, cuando está disponible, y luego tus conexiones elegibles.
+1. En el panel **Semantic search (embeddings)**, elige una fuente en el menú desplegable. La primera opción es **No semantic search** (Sin búsqueda semántica). Después vienen los modelos integrados, cuando están descargados (**Modelo integrado (embeddings)** y luego **Modelo integrado**), y luego tus conexiones elegibles.
 2. Haz clic en **Vectorize N missing** (Vectorizar N que faltan), por ejemplo "Vectorize 5 missing".
 3. Espera. Una ficha muestra el progreso, como "8/12 entries vectorized" (8/12 entradas vectorizadas), y se pone verde cuando todas están listas.
 
@@ -57,7 +57,7 @@ Después de activar **Vectors**, el panel aparece en **Ajustes del libro** (la p
 
 **Include character context** (Incluir el contexto de los personajes) también busca en las respuestas recientes de los personajes, por separado de tus mensajes, y conserva la coincidencia más fuerte. Genera embeddings de texto adicional y está desactivado de forma predeterminada. En ese caso, **Mensajes de consulta** también se aplica a las respuestas de los personajes.
 
-Un **Umbral de puntuación** bajo, como 0,2, deja entrar más entradas, pero arriesga coincidencias fuera de tema. Uno alto, como 0,5, solo coincide con significados cercanos. Empieza con el valor predeterminado.
+Un **Score threshold** bajo, como 0,2, encuentra más entradas, pero puede incluir coincidencias ajenas al tema. Uno alto, como 0,5, solo coincide con significados cercanos. Empieza con el valor predeterminado.
 
 **Límite de vectores** solo cuenta las coincidencias por significado. Tus presupuestos de tokens (fragmentos de texto) normales siguen aplicándose.
 
@@ -72,7 +72,7 @@ Un **Umbral de puntuación** bajo, como 0,2, deja entrar más entradas, pero arr
 
 Los vectores guardados pertenecen al modelo que los creó. Después de cambiar de modelo, usa **Re-vectorize N entries** o **Re-vectorize all** para que todas las entradas usen el mismo modelo. Una ejecución de "solo los que faltan" que devuelve un tamaño de vector diferente se rechaza con "Embedding dimensions changed. Use Re-vectorize all entries instead of only missing entries before switching embedding models." (Las dimensiones del embedding cambiaron. Usa Re-vectorize all entries en lugar de solo las entradas que faltan antes de cambiar de modelo de embeddings.)
 
-Un fallo es silencioso. Al momento del chat, Marinara genera el embedding de tus mensajes con el modelo de embeddings de la conexión activa, o con el modelo de su **Embedding provider**. Si la conexión no define ninguno de los dos, usa la fuente de la tarea **Embeddings**, o el modelo integrado. Si el tamaño de vector de ese modelo difiere del de los vectores de tus entradas, Marinara omite esas entradas en la coincidencia semántica y no muestra ningún error. Vectoriza con la misma fuente que usas en el chat, y revectoriza después de cualquier cambio de modelo.
+Al momento del chat, Marinara genera el embedding de tus mensajes con el modelo de embeddings de la conexión activa, o con el modelo de su **Embedding provider**. Si la conexión no define ninguno de los dos, usa la fuente de la tarea **Embeddings**, o el modelo integrado. Las entradas vectorizadas con un modelo distinto se omiten en la coincidencia semántica. Cuando las entradas se vectorizaron con un modelo distinto del predeterminado de **Embeddings**, el panel te avisa con un recuento y ofrece **Re-vectorize with** (Revectorizar con) ese modelo. Vectoriza con la misma fuente que usas en el chat, y revectoriza después de cualquier cambio de modelo.
 
 ## La búsqueda semántica y el Knowledge Router
 
@@ -80,7 +80,7 @@ Cuando un lorebook está vectorizado, el agente **Knowledge Router** (Enrutador 
 
 ## Guías relacionadas
 
-- [Resumen de lorebooks](overview.md)
-- [Conectar con un proveedor de IA](../connections/connecting-to-a-provider.md)
+- [Visión general de los lorebooks](overview.md)
+- [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md)
 - [Configuración de Sidecar](../connections/local-model.md)
-- [Fuentes de conocimiento: agentes de recuperación y enrutamiento](../agents/knowledge-sources.md)
+- [Fuentes de conocimiento: agentes de recuperación y de enrutamiento](../agents/knowledge-sources.md)

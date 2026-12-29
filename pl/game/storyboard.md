@@ -22,7 +22,7 @@ Jeśli to nie zadziałało i agenta Storyboard nie ma w panelu Ustawienia czatu,
 
 ## Storyboardy w trybie Game Mode
 
-Storyboard w trybie Game Mode bierze za źródło fabuły dokładnie jedną zakończoną turę narracji GM. Usuwa ukryte znaczniki poleceń GM, planuje uporządkowane klatki i przypina każdą z nich do zakresu czytelnych fragmentów tury. Podgląd zmienia klatki w miarę przesuwania się czytelnika przez te fragmenty.
+Storyboard w trybie Game Mode bierze za źródło fabuły dokładnie jedną zakończoną turę narracji GM. Usuwa ukryte znaczniki poleceń GM, planuje klatki po kolei i przypisuje każdą z nich do zakresu sekcji tury. Podgląd zmienia klatki w miarę przesuwania się czytelnika przez te fragmenty.
 
 ### Tworzenie storyboardu w grze
 
@@ -35,7 +35,7 @@ Storyboard w trybie Game Mode bierze za źródło fabuły dokładnie jedną zako
 
 Zamknięty podgląd otworzysz ponownie przyciskiem **View storyboard** (wyświetlenie storyboardu) w panelu Gallery. Generowanie ręczne korzysta z bieżącego ustawienia animacji: przy włączonej opcji **Automatyczne animacje scenorysu** ręczny storyboard prosi też o klipy.
 
-Jeśli to nie zadziałało, zobacz [Rozwiązywanie problemów](#troubleshooting).
+Jeśli test się nie uda, zobacz [Rozwiązywanie problemów](#troubleshooting).
 
 ### Automatyczne storyboardy w grze
 
@@ -59,7 +59,7 @@ Otwórz **Ustawienia czatu → Agenci → Scenorysy**.
 | **Automatyczne animacje scenorysu** | Wynika z ustawienia Automatic generation | Klipy MP4 do każdej klatki kluczowej. |
 | **Klatki kluczowe na turę** | 3, zakres 1-200 | Docelowa liczba klatek. Krótkie tury mogą dać ich mniej. |
 | **Długość klipu animacji** | 5 sekund, zakres 1-15 | Żądana długość każdego klipu. Usługa może ją przyciąć. |
-| **Wyświetlanie podglądu** | Floating | Przeciągany podgląd albo pełne tło gry. |
+| **Wyświetlanie podglądu** | **Pływający podgląd** | **Pływający podgląd** (można przeciągać) albo **Tło gry**. |
 | **Illustration Planner** | Still Keyframes | Planuje gotowe ilustracje nieruchome. |
 | **Animation Planner** | Comic Page Animation | Planuje pierwsze klatki gotowe do animacji oraz wskazówki ruchu. |
 | **Użyj szablonu scenorysu** | On | Stosuje wybrany końcowy formater ilustracji. |
@@ -130,7 +130,7 @@ Lista kontrolna gry:
 - **Dołączaj wygląd z karty**: Off
 - **Wysyłaj referencje awatarów**: Off
 - **Używaj promptów postaci NovelAI**: Off
-- **Queue media generation requests**: On
+- **Kolejkuj żądania generowania mediów**: włączone
 - Dostrój tagi pozytywne, negatywne i ilustracyjne według potrzeb
 
 Szablon przepuszczający wysyła zwięzłe tagi NovelAI z planera i nie opakowuje ich w zwykły opisowy formater.
@@ -139,7 +139,9 @@ Szablon przepuszczający wysyła zwięzłe tagi NovelAI z planera i nie opakowuj
 
 Łańcuch: **Illustration Planner** Still Keyframes jako rozwiązanie zapasowe dla samych obrazów nieruchomych, **Animation Planner** LTX Simple Image-to-Video, **Prompt ilustracji Storyboard** Storyboard First Frame, **Prompt filmu Storyboard** Narration Passthrough, **Użyj szablonu scenorysu** On.
 
-Na karcie GPU z 8 GB pamięci VRAM zacznij od jednej klatki kluczowej w 480p. Gdy to zadziała, przechodź stopniowo do trzech klatek kluczowych i większych rozmiarów. Połączenie ComfyUI, symbole zastępcze i pełny test opisuje przewodnik [Storyboardy LTX 2.3 w Game Mode](ltx-2-3-storyboards.md).
+Na karcie GPU z 8 GB pamięci VRAM zacznij od jednej klatki kluczowej w 480p. Gdy to zadziała, przechodź stopniowo do trzech klatek kluczowych i większych rozmiarów. Połączenie ComfyUI, symbole zastępcze i pełny test opisuje przewodnik [Storyboardy LTX 2.3 w Game Mode](../media/ltx-2-3-storyboards.md).
+
+<a id="roleplay-storyboards"></a>
 
 ## Storyboardy w trybie Roleplay
 
@@ -160,9 +162,9 @@ W storyboardzie z kilkoma klatkami kluczowymi przechodź między klatkami strza�
 
 ### Jak działa odstęp między odcinkami
 
-Odstęp to liczba nowych wiadomości użytkownika i AI, które muszą się zebrać między udanymi storyboardami automatycznymi. Liczą się obie role, a odcinek obejmuje nowe wiadomości w kolejności. Domyślna wartość to 1, więc kolejna zakończona odpowiedź AI może od razu dać odcinek. Większa wartość pozwala zebrać więcej dialogu i akcji. Materiał źródłowy ogranicza się do 20 ostatnich wiadomości i 12 000 znaków, więc długi czat nie stworzy żądania planowania bez granic.
+Odstęp to liczba nowych wiadomości użytkownika i AI, które muszą się zebrać między udanymi storyboardami automatycznymi. Liczą się obie role, a odcinek obejmuje nowe wiadomości w kolejności. Domyślna wartość to 1, więc kolejna zakończona odpowiedź AI może od razu dać odcinek. Większa wartość pozwala zebrać więcej dialogu i akcji. Materiał źródłowy ogranicza się do 20 ostatnich wiadomości i 12 000 znaków, więc długi czat nie spowoduje utworzenia bardzo dużego żądania planowania.
 
-Licznik przesuwa się dopiero po zapisaniu pełnego albo częściowego storyboardu, więc nieudany odcinek nie zużywa materiału źródłowego. Otwarcie istniejącego czatu nie uzupełnia wstecz starych odpowiedzi. Generowanie automatyczne czeka na nowo zakończoną odpowiedź AI.
+Licznik przesuwa się dopiero po zapisaniu pełnego albo częściowego storyboardu, więc po nieudanym odcinku te same wiadomości zostaną użyte ponownie przy następnej próbie. Otwarcie istniejącego czatu nie tworzy storyboardów dla starych odpowiedzi. Generowanie automatyczne czeka na nowo zakończoną odpowiedź AI.
 
 ### Biblioteka promptów w trybie Roleplay
 
@@ -179,7 +181,7 @@ Potem **Prompt ilustracji Storyboard** formatuje każdą pierwszą klatkę pod u
 
 ### Storyboard i Illustrator razem
 
-Storyboard to agent osobny od agenta Illustrator, a ręczne działania agenta Illustrator pozostają dostępne. Gdy storyboard w trybie Roleplay ma ustawione **Still images** albo **Animations**, Marinara pomija dla tej odpowiedzi zwykły automatyczny obraz agenta Illustrator, żeby obaj agenci nie tworzyli konkurencyjnych materiałów. **Manual only** zostawia ścieżkę agenta Illustrator bez zmian.
+Storyboard to agent osobny od agenta Illustrator, a ręczne działania agenta Illustrator pozostają dostępne. Gdy storyboard w trybie Roleplay ma ustawione **Still images** albo **Animations**, Marinara pomija dla tej odpowiedzi zwykły automatyczny obraz agenta Illustrator, żeby ta sama odpowiedź nie otrzymała dwóch zestawów obrazów. **Manual only** zostawia ścieżkę agenta Illustrator bez zmian.
 
 ## Ustawienia agenta Storyboard
 
@@ -200,7 +202,7 @@ Otwórz **Biblioteka → Agenci**, kliknij **Storyboard** i otwórz jego konfigu
 | **Use the final image template** | On | Formatuje zaplanowaną klatkę, zanim trafi do usługi obrazów. W czacie gry to opcja **Użyj szablonu scenorysu**. |
 | **Use NovelAI character prompts** | On | Natywne prompty dla poszczególnych postaci, tylko na obsługiwanych oficjalnych połączeniach NovelAI V4 i V4.5. Inne usługi korzystają ze wspólnej ścieżki promptu. |
 
-W trybie Game Mode biblioteka ma dwie ścieżki planowania, wybierane zależnie od tego, czy gra tworzy obrazy nieruchome, czy klipy: **Still planner** (planer obrazów nieruchomych, domyślnie Still Keyframes) i **Animation planner** (planer animacji, domyślnie Comic Page Animation). Treść planerów da się edytować w globalnej konfiguracji agenta, a każdy czat gry wybiera spośród opcji we własnych ustawieniach.
+W trybie Game Mode biblioteka ma dwa ustawienia planerów, a Marinara wybiera jedno zależnie od tego, czy gra tworzy obrazy nieruchome, czy klipy: **Still planner** (planer obrazów nieruchomych, domyślnie Still Keyframes) i **Animation planner** (planer animacji, domyślnie Comic Page Animation). Treść planerów da się edytować w globalnej konfiguracji agenta, a każdy czat gry wybiera spośród opcji we własnych ustawieniach.
 
 Po planowaniu wspólne formatery tworzą końcowe żądania: **Default image prompt** (domyślnie Game Scene Illustration) i **Default video prompt** (domyślnie Cinematic Scene Video). Każdy numerowany etap ma własną zwiniętą **Prompt library**: Stage 2 zawiera formatery obrazu, Stage 3 planery ruchu uwzględniające obraz, a Stage 4 formatery przekazujące prompt wideo. Wśród opcji obrazu są też **Storyboard Illustration** i **Storyboard First Frame**. Wśród opcji wideo są **Anime Game Video**, **Comic Page Video** i **Narration Passthrough**. Czaty gry i czaty Roleplay mogą wybrać różne formatery.
 
@@ -214,7 +216,7 @@ Planer decyduje, które momenty pokazać, i opisuje zawartość wizualną każde
 
 Jeśli planer zwraca już dokładnie taką składnię, jaką ma otrzymać usługa obrazów, użyj szablonu przepuszczającego, na przykład `${scenePrompt}`. Opcję **Use the final image template** wyłącz tylko wtedy, gdy celowo chcesz pominąć formater. Wymagane instrukcje dotyczące obrazu nadal obowiązują.
 
-Dla bardziej spójnych postaci:
+Żeby zachować spójny wygląd postaci:
 
 - Dbaj o to, żeby pola Appearance na kartach postaci były konkretne i aktualne.
 - Zostaw **Dołączaj wygląd z karty** włączone, chyba że planer sam powtarza potrzebne szczegóły.
@@ -225,9 +227,7 @@ Dla bardziej spójnych postaci:
 
 Każda klatka kluczowa to osobne zadanie generowania obrazu. Storyboardy animowane dokładają jedno zadanie wideo do każdej udanej klatki kluczowej, więc animowany storyboard z trzema klatkami może wysłać trzy żądania obrazów i trzy żądania wideo. Przy testowaniu nowej usługi albo lokalnej konfiguracji zacznij od obrazów nieruchomych i jednej klatki kluczowej. Liczbę klatek, długość klipu i odstęp generowania automatycznego zwiększaj dopiero wtedy, gdy podstawowa ścieżka działa.
 
-## Gry ze starszego systemu storyboardów
-
-Istniejące czaty gry mogą mieć ustawienia zapisane przez starszy, wbudowany interfejs storyboardów. Po instalacji pakietu Marinara zachowuje je jako własne ustawienia czatu, więc starsza gra może działać inaczej, niż wynika z bieżących wartości domyślnych agenta. Otwórz **Ustawienia czatu → Agenci → Scenorysy** i użyj przycisku przywracania przy każdym polu, które ma znowu dziedziczyć wartość domyślną agenta. Te ustawienia to wyłącznie dane z migracji. Generowanie nadal wymaga, żeby pakiet był zainstalowany i włączony w danej grze.
+<a id="troubleshooting"></a>
 
 ## Rozwiązywanie problemów
 
@@ -240,7 +240,7 @@ Istniejące czaty gry mogą mieć ustawienia zapisane przez starszy, wbudowany i
 ### Tryb Roleplay nie utworzył odcinka automatycznego
 
 - Wybierz **Still images** albo **Animations**, a nie **Manual only**.
-- Poczekaj na nowo zakończoną odpowiedź AI. Otwarcie czatu nie uzupełnia wstecz starych wiadomości.
+- Poczekaj na nowo zakończoną odpowiedź AI. Otwarcie czatu nie tworzy storyboardów dla starych wiadomości.
 - Sprawdź **Messages per episode**. Musi się zebrać dość nowych wiadomości użytkownika i AI.
 - Nieudane uruchomienie nie przesuwa licznika, więc poszukaj w logu serwera pierwotnego błędu usługi albo błędu parsowania.
 
@@ -257,6 +257,12 @@ Zadanie w usłudze mogło się nie powieść, przekroczyć limit czasu albo traf
 
 Włącz tryb Debug i poszukaj w logu serwera hasła `storyboard`, żeby zobaczyć planer, gotowy prompt obrazu, wybór referencji i prompt wideo. Logi w trybie Debug mogą zawierać prywatny tekst czatu, więc wyczyść je przed udostępnieniem.
 
+<a id="games-from-the-older-storyboard-system"></a>
+
+### Starsza gra ignoruje domyślne ustawienia agenta
+
+Istniejące czaty gry mogą mieć ustawienia zapisane przez starszy, wbudowany interfejs storyboardów. Po instalacji pakietu Marinara zachowuje je jako własne ustawienia czatu, więc starsza gra może działać inaczej, niż wynika z bieżących wartości domyślnych agenta. Otwórz **Ustawienia czatu → Agenci → Scenorysy** i użyj przycisku przywracania przy każdym polu, które ma znowu dziedziczyć wartość domyślną agenta. Te ustawienia zachowują jedynie twoje wcześniejsze wybory. Generowanie nadal wymaga, żeby pakiet był zainstalowany i włączony w danej grze.
+
 ## Powiązane przewodniki
 
 - [Agenci: pomocnicy AI w czatach](../agents/agents-overview.md)
@@ -265,4 +271,4 @@ Włącz tryb Debug i poszukaj w logu serwera hasła `storyboard`, żeby zobaczy�
 - [Tryb Roleplay: pierwsze kroki](../roleplay/getting-started.md)
 - [Dostawcy generowania obrazów i konfiguracja](../media/image-providers.md)
 - [Generowanie wideo sceny](../media/scene-video.md)
-- [Storyboardy LTX 2.3 w Game Mode](ltx-2-3-storyboards.md)
+- [Storyboardy LTX 2.3 w Game Mode](../media/ltx-2-3-storyboards.md)

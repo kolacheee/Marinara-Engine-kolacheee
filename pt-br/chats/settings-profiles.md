@@ -23,18 +23,20 @@ Se não funcionou: quando os valores do chat não correspondem a nenhuma configu
 
 1. Ao lado do menu suspenso, toque em **Novo** ("Nova configuração de chat a partir das configurações deste chat"). O criador de configurações de chat abre com as configurações deste chat nos espaços. Para alterar uma configuração de chat salva, selecione-a e clique em **Editar**. A configuração de chat Padrão não pode ser editada.
 2. Digite um **Nome da configuração de chat**.
-3. Preencha os espaços (veja a lista abaixo).
+3. Preencha os espaços (veja a tabela abaixo).
 4. Toque em **Save and choose chats…** (salvar e escolher os chats).
 5. Para usar a configuração de chat nos chats novos, marque **Tornar este o padrão**. A lista começa com **Novos chats de Conversation** ou **Novos chats de Roleplay**.
 6. Marque os chats existentes que devem receber a configuração de chat agora.
 7. Toque em **Apply to N chats** (aplicar a N chats) ou em **Save** (salvar) se nenhum estiver marcado.
 
-O criador agrupa os espaços em **Chat**, **Story**, **Pictures** e **Behind the scenes** (chat, história, imagens e nos bastidores). Os espaços são:
+O assistente agrupa os campos assim:
 
-- **Connection**, **Prompt preset** e **Parameters** (conexão, preset de prompt e parâmetros)
-- **Agents**, **Tools** e **Memory & summary** (agentes, ferramentas e memória e resumo)
-- **Persona**, **Lorebooks** e **Background** (plano de fundo)
-- **Image style** e **Translation** (estilo de imagem e tradução)
+| Grupo | Campos |
+| --- | --- |
+| **Chat** | **Connection**, **Prompt preset**, **Agents**, **Tools** |
+| **Story** (história) | **Persona**, **Background**, **Lorebooks** |
+| **Pictures** (imagens) | **Image style** |
+| **Behind the scenes** (nos bastidores) | **Parameters**, **Memory & summary**, **Translation** |
 
 Como preencher os espaços:
 
@@ -44,6 +46,8 @@ Como preencher os espaços:
 - **Parâmetros**, **Memória e resumo** e **Tradução** só mostram se a configuração de chat inclui essas configurações. Altere-as em Configurações do chat e depois salve na configuração de chat.
 
 Na página de configuração de **Novo roleplay**, **Usar uma configuração de chat** na parte inferior abre uma página para escolher uma configuração de chat, com **Novo** ao lado do campo de configuração de chat e **Editar** ao lado de uma configuração de chat salva. Depois que você salva, a página seleciona essa configuração de chat. **Aplicar e iniciar** a aplica e inicia o roleplay, e **Voltar** retorna à página de configuração.
+
+<a id="the-chat-setups-tab"></a>
 
 ## A aba Configurações de chat
 
@@ -62,7 +66,7 @@ Para gerenciar configurações de chat fora de um chat, abra o painel **Presets*
 Para atualizar uma configuração de chat a partir de um chat, aplique-a, mude o chat e depois use a linha de ícones abaixo do menu suspenso.
 
 | Botão | Rótulo | Resultado |
-|---|---|---|
+| --- | --- | --- |
 | Salvar | **Salvar as configurações atuais do chat nesta configuração de chat** | Substitui os valores salvos na configuração de chat. |
 | Renomear | **Renomear configuração de chat** | Muda o nome. |
 | Importar | **Importar configuração de chat (.json)** | Carrega um arquivo de configuração de chat. |
@@ -78,6 +82,8 @@ Cada chat guarda a própria cópia das configurações de uma configuração de 
 
 Quando nenhum outro chat usa a configuração de chat, **Salvar** funciona sem perguntar. As salas multijogador nunca são atualizadas dessa forma.
 
+<a id="choosing-the-default-chat-setup"></a>
+
 ## Como escolher a configuração de chat padrão
 
 O alfinete ao lado do menu suspenso marca a configuração de chat usada automaticamente nos chats novos daquele modo. Só uma configuração de chat por modo pode ser o padrão. Os rótulos são **Marcar esta configuração de chat como padrão para novos chats neste modo**, **Esta configuração de chat é o padrão para novos chats neste modo** e **Selecione uma configuração de chat para marcá-la como padrão**. Você também pode marcar **Tornar este o padrão** no criador.
@@ -86,7 +92,7 @@ O alfinete ao lado do menu suspenso marca a configuração de chat usada automat
 
 **Exportar configuração de chat (.json)** baixa um arquivo `.marinara-settings-profile.json` que você pode guardar como backup ou compartilhar. **Importar configuração de chat (.json)** cria uma configuração de chat nova a partir de um arquivo compatível e nunca sobrescreve uma configuração de chat existente. As exportações antigas ainda podem ser importadas. Uma importação que falha mostra **A importação falhou**.
 
-As configurações de chat guardam configurações, não os segredos do provedor. Uma configuração de chat exportada ou importada também deixa de fora o webhook do espelhamento no Discord, o endereço do DeepLX, a chave do DeepL e o endereço do Intiface. As configurações de chat que você salva nesta instalação mantêm esses dados. Os arquivos exportados deixam de fora a persona, os lorebooks e as escolhas de variáveis do preset, porque pertencem a esta instalação.
+As configurações de chat guardam configurações, não os segredos do provedor. Uma configuração de chat exportada ou importada também deixa de fora o webhook do espelhamento no Discord, o endereço do DeepLX, a chave do DeepL, o endereço do Intiface e a pasta do Music DJ. As configurações de chat que você salva nesta instalação mantêm esses dados. Os arquivos exportados deixam de fora a persona, os lorebooks e as escolhas de variáveis do preset, porque pertencem a esta instalação.
 
 ## A configuração de chat Padrão
 
@@ -103,7 +109,7 @@ Quando um novo chat usa uma configuração de chat padrão que tem um layout sal
 A configuração de chat salva a forma como o chat conversa com o modelo:
 
 - A conexão.
-- O preset de prompt (chamado de fonte do prompt em Conversation), com as escolhas que você fez para as [variáveis do preset](../prompts/preset-variables.md). Aplicar a configuração de chat dá essas escolhas ao chat. Uma configuração de chat salva antes de incluí-las mantém as escolhas do próprio chat.
+- O preset de prompt (chamado de fonte do prompt em Conversation), com as escolhas que você fez para as [variáveis do preset](../prompts/preset-variables.md). Aplicar a configuração de chat dá essas escolhas ao chat. Se uma configuração de chat foi salva antes de os perfis guardarem essas escolhas, o chat mantém as escolhas atuais.
 - Os agentes e as ferramentas.
 - A tradução, a Memory Recall e os Parâmetros avançados.
 - O layout de janelas e botões: posições, tamanhos, fixações, travas, quais ferramentas estão dentro de Configurações do chat ou destacadas, janelas de controles abertas e posições dos botões no computador e no celular. Configurações de chat sem layout salvo, como **Padrão**, deixam o layout do chat como está.
@@ -112,13 +118,13 @@ A configuração de chat salva a forma como o chat conversa com o modelo:
 
 Uma configuração de chat também pode guardar **escolhas iniciais**: uma persona, lorebooks para ativar e um plano de fundo.
 
-- Aplicar a configuração de chat copia as escolhas para o chat. Se a configuração de chat deixar uma delas vazia, o chat mantém a sua.
+- Aplicar a configuração de chat copia as escolhas para o chat. Se a configuração de chat não tiver uma escolha para uma delas, o chat mantém o que já tem.
 - As outras configurações da configuração de chat ainda substituem as do chat.
-- As escolhas não ficam vinculadas. Uma mudança posterior no chat fica naquele chat.
+- As escolhas não ficam vinculadas ao perfil. Mudanças posteriores no chat não alteram o perfil.
 - **Salvar as configurações atuais do chat nesta configuração de chat** substitui os lorebooks da configuração de chat pelos adicionados ao chat com **Adicionar um lorebook** ou ao aplicar uma configuração de chat. Um lorebook que o Lorebook Keeper criou para o chat não é salvo. Se nenhum lorebook foi adicionado, a configuração de chat fica sem lorebooks depois de salvar. A configuração de chat mantém a própria persona e o plano de fundo. Uma configuração de chat sem plano de fundo recebe o plano de fundo do chat quando você salva nela.
 - Atualizar outros chats nunca muda a persona, os lorebooks nem o plano de fundo deles.
 
-A configuração de chat não substitui o conteúdo que pertence ao chat: personagens, sprites, resumo, tags, prompt da cena e **Author's Notes**. Ela também não guarda o histórico da conversa nem estado em andamento, como as variáveis de macro, os personagens que você desativou ou uma sala multijogador. Uma configuração de chat salva em uma versão anterior ainda pode incluir **Author's Notes**, mas aplicá-la mantém as notas do próprio chat.
+Uma configuração de chat não substitui o conteúdo que pertence ao chat: personagens, sprites, resumo, tags, prompt da cena e **Author's Notes**. Ele também não guarda o histórico da conversa nem estado de execução, como as variáveis de macro, os personagens que você desativou ou uma sala multijogador. Uma configuração de chat salva em uma versão anterior ainda pode conter **Notas do autor**, mas aplicá-la mantém as notas do próprio chat.
 
 ### O que Save and update copia
 
@@ -133,13 +139,20 @@ A configuração de chat não substitui o conteúdo que pertence ao chat: person
 - O layout das janelas.
 - As escolhas de variáveis do preset, só nos chats que usam o mesmo preset de prompt da configuração de chat.
 
-Todo o resto continua como cada chat tem:
+Cada chat mantém:
 
 - A conexão, o preset de prompt e o prompt personalizado.
 - A história e os personagens.
 - Os lorebooks e o plano de fundo.
 - As **Author's Notes** e o progresso.
-- Quais comandos de Roleplay só o narrador do chat pode usar.
-- Se o Noodle pode usar as mensagens do chat.
+- A escolha de quais comandos de Roleplay só o narrador do chat pode usar.
+- A escolha de permitir ou não que o Noodle use as mensagens do chat.
 
-Parâmetros avançados e a descrição de imagens (ligada ou desligada, e qual conexão descreve as imagens) só mudam nos chats que usam a conexão da configuração de chat, porque são definidos para essa conexão. As agendas de personagem só mudam se foram ligadas ou desligadas no chat de onde você salva. Knowledge Retrieval, Knowledge Router, Lorebook Keeper e Expression Engine continuam ligados ou desligados, com os seus modelos de prompt, como cada chat os tem. Cada chat escolhe por conta própria as fontes, o lorebook ou os sprites deles.
+Parâmetros avançados e a descrição de imagens (ligada ou desligada, e qual conexão descreve as imagens) só mudam nos chats que usam a conexão da configuração de chat, porque são definidos para essa conexão. As agendas de personagem só mudam se foram ligadas ou desligadas no chat de onde você salva. Knowledge Retrieval, Knowledge Router, Lorebook Keeper e Expression Engine continuam ligados ou desligados em cada chat como antes, com os mesmos modelos de prompt. Cada chat mantém a própria escolha de fontes, lorebook ou sprites para eles.
+
+## Guias relacionados
+
+- [Visão geral das configurações do chat](chat-settings.md): as configurações que um perfil salva.
+- [Editor de presets e gerenciador de prompts](../prompts/presets.md): presets de prompt, que um perfil pode incluir.
+- [Janelas, painéis e layouts](windows-and-layouts.md): o layout de janelas que um perfil pode salvar.
+- [Gerenciar sua lista de chats](managing-chats.md#applying-a-chat-setup-to-several-chats): aplicar um perfil a vários chats.

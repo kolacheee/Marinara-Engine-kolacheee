@@ -2,6 +2,8 @@
 
 Strona **Postacie** w bibliotece (po prawej) zawiera wszystkie utworzone lub zaimportowane postacie. Służy do wyszukiwania, sortowania, grupowania postaci w foldery, oznaczania ulubionych, filtrowania po tagach oraz eksportowania i usuwania wielu postaci naraz.
 
+<a id="the-characters-page"></a>
+
 ## Strona Postacie
 
 Otwórz **Biblioteka → Postacie**. Strona pokazuje postacie jako karty z portretami. U góry znajdziesz:
@@ -22,6 +24,8 @@ W szerokim oknie strona Postacie, podobnie jak Strona główna i pozostałe list
 
 Kliknij kartę, żeby otworzyć postać. Jej przycisk **Czat** rozpoczyna czat z tą postacią. Jeśli masz wiele postaci, kliknij **Wczytaj więcej** u dołu. Na klawiaturze strzałki przenoszą fokus między nazwami kart (<kbd>Home</kbd> i <kbd>End</kbd> przechodzą do pierwszej i ostatniej), a <kbd>Enter</kbd> otwiera kartę.
 
+<a id="very-wide-windows-the-side-panel"></a>
+
 ### Bardzo szerokie okna: panel boczny
 
 Gdy sama strona jest bardzo szeroka (około 2560 pikseli i więcej przy otwartym pasku bocznym, na przykład na monitorze ultraszerokim), strony Postacie, Persony, Lorebooki i Presety pokazują **panel boczny** obok listy. Lista zachowuje zwykłą szerokość około 1300 pikseli, panel znajduje się tuż obok, a oba elementy są wspólnie wyśrodkowane na stronie. Dokumentacja, Ustawienia, Strona główna i czat z zadokowanymi obok oknami działają tak samo. Węższe okna, w tym o szerokości 1920 i 1440 pikseli, pozostają bez zmian. Strony bez panelu bocznego (edytory, Połączenia, Konfiguracje czatu, Skrypty regex, czaty Conversation) są wyśrodkowane i mają tę samą szerokość, zamiast rozciągać się na cały ekran. Na stronie asystentki Professor Mari jej odpowiedzi i pole do pisania zachowują na każdym ekranie wyśrodkowaną szerokość około 800 pikseli, wygodną do czytania.
@@ -31,6 +35,8 @@ Gdy sama strona jest bardzo szeroka (około 2560 pikseli i więcej przy otwartym
 - Dla lorebooka panel pokazuje wpisy w tabeli (słowa kluczowe, tokeny, warunki aktywacji); kliknij wpis, żeby go przeczytać. Dla presetu pokazuje jego szczegóły i czaty, które go używają. Oba mają przyciski **Otwórz edytor** i **Otwórz obok**.
 - **Otwórz obok** otwiera element po drugiej stronie podzielonego widoku, a lista zostaje po pierwszej. W podzielonym widoku każda strona jest węższa, więc panel się tam chowa.
 - **Ukryj panel** w wierszu tytułu panelu ukrywa go na stronach tego typu (Postacie, Lorebooki itd.), na każdym urządzeniu. **Pokaż panel** obok tytułu strony go przywraca.
+
+<a id="a-cards-actions"></a>
 
 ### Działania na karcie
 
@@ -55,6 +61,8 @@ Przeciągnij kartę i upuść ją przed inną kartą albo za nią. Menu sortowan
 3. Przeciągnij kartę na folder albo użyj **Przenieś do folderu** w menu karty.
 
 Otwarty pusty folder informuje, że jest pusty i jak go wypełnić. Kliknij nazwę folderu, żeby go zwinąć lub rozwinąć. Liczba obok nazwy to liczba postaci w środku. **Usuń folder** w menu **⋯** folderu usuwa tylko folder: jego postacie wracają na stronę poza folderem.
+
+<a id="export-or-delete-many-characters"></a>
 
 ### Eksportowanie lub usuwanie wielu postaci
 
@@ -81,6 +89,8 @@ Z górnej części panelu możesz:
 Pełna biblioteka zapamiętuje zaznaczoną kartę, kolejność sortowania i pozycję przewijania, gdy otwierasz postać do edycji i wracasz.
 
 Każdy wiersz pokazuje awatar, nazwę, opcjonalną linię z tytułem, autora i wersję, do 3 tagów oraz przybliżoną liczbę tokenów. Mała plakietka z gwiazdką oznacza ulubioną postać. Po najechaniu na wiersz pojawiają się **Duplicate** (duplikowanie) i **Delete** (usuwanie). Przy dużej liczbie postaci kliknij **Load more** (wczytanie kolejnych) na dole, żeby wczytać następną stronę.
+
+<a id="search"></a>
 
 ## Wyszukiwanie
 
@@ -111,7 +121,7 @@ Lista rozwijana sortowania w klasycznym panelu zawiera:
 | **Najwięcej tokenów** | Najpierw największe karty, według szacowanego rozmiaru widocznego w każdym wierszu. Foldery są sortowane według sumy rozmiarów swoich kart. |
 | **Najmniej tokenów** | Najpierw najmniejsze karty. |
 
-Sortowanie według rozmiaru pomaga znaleźć karty do skrócenia lub rozbudowania. Licznik szacuje rozmiar tekstu samej karty; nie jest to liczba tokenów obliczona przez tokenizer twojego modelu. Persony, lorebooki i presety promptów oferują te same dwa sposoby sortowania.
+Sortowanie według rozmiaru pomaga znaleźć karty do skrócenia lub rozbudowania. Licznik szacuje rozmiar tekstu samej karty. Nie korzysta z tokenizatora twojego modelu. Persony, lorebooki i presety promptów mają te same dwie opcje sortowania.
 
 Żeby ustawić własną kolejność, przeciągnij wiersz w górę lub w dół albo naciśnij <kbd>Alt</kbd>+<kbd>Up</kbd> lub <kbd>Alt</kbd>+<kbd>Down</kbd> na wierszu, który ma fokus. Każdy z tych sposobów przełącza sortowanie na **Manual order** (kolejność ręczna).
 
@@ -127,13 +137,15 @@ Foldery grupują pokrewne postacie, na przykład według historii albo serii, dz
 
 Na ekranie dotykowym naciśnij i przytrzymaj wiersz, żeby go podnieść, a potem przeciągnij. Zwykłe przesunięcie palcem nadal przewija listę.
 
-Żeby przenieść kilka postaci naraz, przytrzymaj jeden wiersz i stuknij drugim palcem inne wiersze, żeby zabrać je razem jako stos. Potem upuść stos na folder.
+Żeby przenieść kilka postaci naraz, przytrzymaj jeden wiersz i stuknij drugim palcem inne wiersze, żeby dodać je do stosu. Potem przeciągnij stos na folder.
 
 Żeby usunąć folder, najedź na niego i kliknij jego przycisk kosza. Folder z postaciami prosi o potwierdzenie: **Delete "name"? Its N characters will stay in the library and move out of the folder.** Pusty folder znika od razu. Usunięcie folderu nigdy nie usuwa postaci, które są w środku.
 
+<a id="folders-inside-folders"></a>
+
 ## Foldery wewnątrz folderów
 
-Folder może zawierać inne foldery, do sześciu poziomów zagnieżdżenia. Na przykład folder **Fantasy** może zawierać po jednym folderze dla każdej serii. Foldery zagnieżdża się tak samo na stronach Postacie, Persony, Lorebooki, Presety, Skrypty regex i Konfiguracje czatu, w sekcji **Połączenia**, na liście czatów i w klasycznych panelach.
+Folder może zawierać inne foldery, do sześciu poziomów zagnieżdżenia. Na przykład folder **Fantasy** może zawierać osobny folder dla każdej serii. Foldery zagnieżdża się tak samo na stronach Postacie, Persony, Lorebooki, Presety, Skrypty regex i Konfiguracje czatu, w sekcji **Połączenia**, na liście czatów i w klasycznych panelach.
 
 - Aby utworzyć folder wewnątrz innego, otwórz menu **⋯** folderu (lub kliknij folder prawym przyciskiem myszy), wybierz **Nowy podfolder** i wpisz nazwę. W klasycznych panelach najedź na folder i kliknij **Nowy podfolder**.
 - Aby umieścić folder wewnątrz innego, przeciągnij go na ten folder (na jego nazwę lub środek obrazka na stronach Postacie i Persony). Na ekranie dotykowym najpierw naciśnij i przytrzymaj folder. Możesz też wybrać **Przenieś folder** w jego menu **⋯** i wskazać miejsce docelowe. **Najwyższy poziom** przenosi go poza wszystkie foldery.
@@ -141,7 +153,7 @@ Folder może zawierać inne foldery, do sześciu poziomów zagnieżdżenia. Na p
 
 Na stronach Postacie i Persony otwarcie folderu pokazuje zawarte w nim foldery nad kartami, a wiersz powrotu przenosi o jeden folder wyżej. Na stronach z listą folder wewnątrz innego znajduje się pod nim, z wcięciem, a zamknięcie folderu ukrywa jego podfoldery. Liczba obok folderu uwzględnia zawartość jego i jego podfolderów. Wyszukiwanie pokazuje każdy folder z pasującym elementem na jego poziomie. Selektory, takie jak selektory presetów i lorebooków w panelu **Ustawienia czatu**, również pokazują podfoldery pod ich folderem nadrzędnym.
 
-Usunięcie folderu znajdującego się wewnątrz innego przenosi jego zawartość, w tym podfoldery, do folderu nadrzędnego. Usunięcie folderu z najwyższego poziomu przenosi jego podfoldery na najwyższy poziom.
+Usunięcie folderu, który leży w innym folderze, przenosi jego zawartość, razem z podfolderami, do folderu nadrzędnego. Usunięcie folderu z poziomu głównego przenosi jego podfoldery na poziom główny.
 
 Folder nie może znaleźć się wewnątrz siebie ani jednego ze swoich podfolderów, ani głębiej niż na szóstym poziomie. Przy takiej próbie Marinara wyjaśnia przyczynę.
 
@@ -160,6 +172,8 @@ Otwórz postać i kliknij jej gwiazdkę **Ulubione** (albo **⋯ › Dodaj do ul
 - **Non-favs** pokazuje tylko postacie, które nie są ulubione.
 
 Możesz też wybrać **Favorites** na liście rozwijanej sortowania, żeby przenieść ulubione na górę.
+
+<a id="tags"></a>
 
 ### Tagi
 

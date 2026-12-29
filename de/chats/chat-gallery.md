@@ -20,6 +20,8 @@ Oben im Abschnitt erscheinen Aktionsschaltflächen nur dann, wenn die jeweilige 
 
 Unter den Schaltflächen liegt die Ablagefläche **Bilder hochladen**. Zieh Bilder darauf, um eigene Bilder zur Galerie dieses Chats hinzuzufügen.
 
+<a id="per-image-actions"></a>
+
 ### Aktionen für einzelne Bilder
 
 Bewege den Mauszeiger im Tab **Bilder** über ein Bild oder tippe auf dem Mobilgerät darauf, um seine Aktionen anzuzeigen:
@@ -32,6 +34,8 @@ Bewege den Mauszeiger im Tab **Bilder** über ein Bild oder tippe auf dem Mobilg
 - Die Schaltfläche mit dem Etikett oben links im Bild: **Use as background** (als Hintergrund verwenden) kennzeichnet es als Hintergrund und fragt, welche Orte es zeigt, etwa `John's bedroom`.
 - **Add to a character's or persona's gallery** (zur Galerie eines Charakters oder einer Persona hinzufügen; die Schaltfläche mit dem Personensymbol): bewahrt das Bild in der eigenen Galerie dieses Charakters oder dieser Persona auf, sodass es auch nach dem Löschen dieses Chats erhalten bleibt. Seine Kennzeichnung als Hintergrund und die Orte werden mit übernommen, und es begleitet den Charakter dann in jeden Chat. Siehe [Hintergründe, die einen Charakter begleiten](../roleplay/backgrounds.md#backgrounds-that-follow-a-character).
 - **Galeriebild löschen**: entfernt das Bild nach deiner Bestätigung.
+
+<a id="regenerating-an-image"></a>
 
 ### Ein Bild neu generieren
 
@@ -62,7 +66,7 @@ Wähle in der Chat-Gallery **Galeriebild löschen** auf der Kachel oder den Lös
 
 Das löscht gespeicherte Versionen endgültig. **Abbrechen** behält alle.
 
-## Weiterführende Anleitungen
+## Verwandte Anleitungen
 
 - [Illustrator-Agent](../media/illustrator-agent.md): Szenenillustrationen und Clips.
 - [Von Illustrator erstellte Hintergründe](../media/scene-backgrounds.md): die Schaltfläche **Hintergrund**, Wettervarianten und Fensterschablonen.

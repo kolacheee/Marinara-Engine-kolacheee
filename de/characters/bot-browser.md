@@ -1,6 +1,6 @@
 # Card Browser: Charaktere finden und importieren
 
-Der **Card Browser**, die Seite **Online suchen** in deiner Bibliothek, findet Charakterkarten auf öffentlichen Seiten und importiert sie direkt aus Marinara in deine Bibliothek. Du musst Dateien also nicht von Hand herunterladen und hochladen. In älteren Versionen hieß er **Bot Browser** oder **Browser**.
+Der **Card browser**, die Seite **Online suchen** in deiner Bibliothek, findet Charakterkarten auf öffentlichen Seiten und importiert sie direkt aus Marinara in deine Bibliothek. Du musst Dateien also nicht von Hand herunterladen und hochladen. In älteren Versionen hieß er **Bot Browser** oder **Browser**.
 
 Eine Charakterkarte ist eine Datei mit Name, Persönlichkeit, Begrüßung und weiteren Angaben zu einem Charakter. Zum Stöbern und Importieren brauchst du mit den Standardeinstellungen weder ein Konto noch einen API-Key.
 
@@ -60,7 +60,9 @@ Manche Karten lassen sich nicht herunterladen, etwa wenn der Ersteller es nicht 
 
 Gib Text in das Suchfeld ein. Du musst nicht <kbd>Enter</kbd> drücken. Marinara sucht kurz nachdem du aufhörst zu tippen, und erneut, wenn du das Feld leerst oder einen Filter änderst. Jede Quelle hat ihr eigenes Sortiermenü. Klick auf **Aktualisieren** (den kreisförmigen Pfeil), um erneut zu suchen.
 
-Unter den Ergebnissen stehen **Previous** (Zurück) und **Next** (Weiter) mit einer Angabe wie **Page 2**. Kann eine Quelle keine Gesamtzahl liefern, erscheint nur die aktuelle Seite. **PlotLight** liefert nie eine Gesamtzahl, deshalb steht im Kopfbereich **Browsing PlotLight**. Eine PlotLight-Seite kann wenige Karten oder gar keine enthalten und trotzdem weitere Seiten haben. **Next** bleibt aktiv, sodass du weiterblättern kannst.
+Unter den Ergebnissen stehen **Previous** (Zurück) und **Next** (Weiter) mit einer Angabe wie **Page 2**. Kann eine Quelle keine Gesamtzahl liefern, erscheint nur die aktuelle Seite. **PlotLight** liefert nie eine Gesamtzahl, deshalb steht im Kopfbereich **Browsing PlotLight**. Eine PlotLight-Seite kann nur wenige Karten oder gar keine anzeigen und trotzdem noch weitere Seiten danach haben. **Next** bleibt aktiv, sodass du weiterblättern kannst.
+
+<a id="open-a-card-from-a-link"></a>
 
 ### Eine Karte über einen Link öffnen
 
@@ -101,7 +103,7 @@ Bevor du anfängst: Zum Chatten mit dem Charakter brauchst du eine funktionieren
 3. Klick auf **Import** (Importieren). Das Fenster **Import Card** öffnet sich und fragt **Where should this card live?**
 4. Kreuz optional **Split description into fields** (Beschreibung in Felder aufteilen) an. Siehe [Importoptionen](import-export.md#import-options).
 5. Klick auf **Import as Character**, um die Karte zu **Characters** hinzuzufügen, oder auf **Import as Persona**, um sie zu **Personas** hinzuzufügen.
-6. Hat die Karte ein eingebettetes Lorebook, zeigt ein Panel **Embedded lorebook found**, wie viele Einträge es hat. Klick auf **Lorebook importieren**, um zusätzlich ein eigenständiges Lorebook anzulegen, oder auf **No Import**, um es nur in der Karte zu behalten. **Back** führt zurück zu Schritt 5.
+6. Hat die Karte ein eingebettetes Lorebook, zeigt ein Panel **Embedded lorebook found**, wie viele Einträge es hat. Klick auf **Lorebook importieren**, um zusätzlich ein eigenständiges Lorebook anzulegen, oder auf **Skip lorebook**, um es nur in der Karte zu behalten. Siehe [Karten mit eingebautem Lorebook](import-export.md#cards-with-a-built-in-lorebook). **Back** führt zurück zu Schritt 5.
 7. Warte, solange die Schaltfläche **Importing...** zeigt. Eine Meldung lautet `Imported "Name" successfully!`
 8. Öffne **Characters** (oder **Personas**), um die importierte Karte zu finden.
 
@@ -111,7 +113,7 @@ Wenn es nicht funktioniert hat: Lies die Fehlermeldung in der Toast-Meldung. Bei
 
 Ist die importierte Karte schon in deiner Bibliothek (früher von derselben Seite heruntergeladen oder mit demselben Namen und Ersteller), hält der Import bei **Bereits in deiner Bibliothek** an. Wähle **„Name“ aktualisieren**, um deine Kopie direkt zu aktualisieren, **Als neuen Charakter hinzufügen**, um beide zu behalten, oder **Diese Karte überspringen**. Um die Karte mit einem Charakter zu verknüpfen, der auf einem anderen Weg kam, klick im Fenster **Karte importieren** auf **Einen vorhandenen Charakter aktualisieren…** und wähle ihn aus der Liste. Siehe [Einen vorhandenen Charakter aktualisieren](import-export.md#update-a-character-you-already-have).
 
-Um nach einer neueren Version einer hier heruntergeladenen Karte zu suchen, öffne den Charakter, klick neben **Speichern** auf **⋯** und wähle **Nach Update suchen**. Der Card Browser öffnet sich bei dieser Karte.
+Um nach einer neueren Version einer hier heruntergeladenen Karte zu suchen, öffne den Charakter, klick neben **Speichern** auf **…** (**Weitere Aktionen**) und wähle **Nach Update suchen**. Der Card Browser öffnet sich bei dieser Karte.
 
 ### Download as PNG
 
@@ -127,6 +129,8 @@ Klick in der Detailansicht auf **Download as PNG** (Als PNG herunterladen), um d
 | **PlotLight is busy.** | Warte die in der Meldung genannten Sekunden ab und versuch es dann erneut. |
 | **PlotLight doesn't offer this for download.** | Möglicherweise erlaubt der Ersteller keine Downloads, oder die Karte ist nicht mehr öffentlich. Prüf das über **View on PlotLight**. |
 | Eine Suche schlägt fehl oder eine Quelle funktioniert nicht mehr. | Öffentliche Seiten ändern sich oder sperren den Zugriff jederzeit. Versuch es später, oder lade die Karte von der Seite herunter und nutz den normalen Import. Siehe [Charakterkarten importieren und exportieren](import-export.md). |
+
+<a id="log-in-to-pygmalion"></a>
 
 ## Bei Pygmalion anmelden
 

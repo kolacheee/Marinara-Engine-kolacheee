@@ -9,12 +9,14 @@ Zainstaluj jedno z tych narzędzi na komputerze, na którym ma działać aplikac
 - Docker Desktop (Windows lub macOS) albo Docker Engine (Linux).
 - Podman, zamiennik narzędzia Docker, który nie potrzebuje usługi w tle i działa bez uprawnień roota.
 
-Pojęcia używane dalej:
+Pojęcia używane poniżej:
 
 - **Image** (obraz): gotowa do pobrania kopia aplikacji Marinara, tylko do odczytu. Uruchomienie obrazu tworzy kontener.
 - **Volume** (wolumin): miejsce na dane, którym zarządza narzędzie do kontenerów. Zachowuje dane, gdy usuniesz kontener i utworzysz go od nowa.
 
 Oficjalne obrazy są dostępne pod adresem `ghcr.io/pasta-devs/marinara-engine`.
+
+<a id="start-marinara"></a>
 
 ## Uruchamianie aplikacji Marinara
 
@@ -66,11 +68,13 @@ docker volume inspect PROJECT_marinara-data
 
 W miejsce `PROJECT_marinara-data` wstaw nazwę, którą wypisało pierwsze polecenie.
 
-Przy pierwszym starcie Marinara tworzy też wewnątrz woluminu pusty plik ustawień `/app/data/.env`. Tam dopisuje się ustawienia serwera. Przetrwają restarty i aktualizacje obrazu. Zobacz [Konfiguracja serwera](../CONFIGURATION.md).
+Przy pierwszym starcie Marinara tworzy też wewnątrz woluminu pusty plik ustawień `/app/data/.env`. Tam dopisuje się ustawienia serwera. Przetrwają restarty i aktualizacje obrazu. To nie jest plik `.env` obok `docker-compose.yml`: Compose czyta tamten plik tylko po to, żeby uzupełnić wartości `${...}` w `docker-compose.yml`, takie jak `PORT` i `TRUSTED_HOSTS`. Żaden inny wiersz z tego pliku nie trafia do aplikacji Marinara Engine. Zobacz [Konfiguracja serwera](../CONFIGURATION.md).
 
 Przy każdym starcie kontener poprawia właściciela folderu z danymi, żeby aplikacja mogła w nim zapisywać. Startuje jako root, poprawia właściciela, a potem przełącza się na użytkownika innego niż root. Działa to zarówno dla woluminu, jak i dla folderu podmontowanego z komputera.
 
-## Otwieranie aplikacji Marinara na innym urządzeniu
+<a id="open-marinara-from-another-device"></a>
+
+## Otwieranie aplikacji Marinara Engine z innego urządzenia
 
 Domyślnie Compose pozwala dotrzeć do aplikacji Marinara tylko z tego komputera. Aby otworzyć ją na telefonie albo innym komputerze, opublikuj port na wszystkich interfejsach, a wcześniej ustaw logowanie. Nigdy nie udostępniaj aplikacji Marinara w sieci bez logowania.
 
@@ -104,7 +108,7 @@ W środowiskach Docker Desktop, OrbStack i rootless Docker (Docker bez uprawnie�
    docker compose up -d
    ```
 
-6. Na drugim urządzeniu otwórz `http://YOUR_COMPUTER_IP:7860`. Jeśli ustawiono `PORT`, użyj tego portu. Strona poprosi o dane logowania.
+6. Na drugim urządzeniu otwórz `http://YOUR_COMPUTER_IP:7860`. Jeśli ustawiono `PORT`, użyj tego portu. Strona poprosi o dane logowania. Jak znaleźć adres IP komputera, opisuje sekcja [Samodzielne znajdowanie adresu](../REMOTE_ACCESS.md#find-the-address-yourself).
 
 Jeśli pominiesz `BASIC_AUTH_USER` i `BASIC_AUTH_PASS`, strona poprosi zamiast tego o jednorazowy kod konfiguracji. Znajdź go w logach, a potem wpisz na stronie razem z nową nazwą użytkownika i hasłem.
 
@@ -116,7 +120,7 @@ Logowanie w aplikacji możesz później zmienić w **Settings → Advanced → A
 
 W środowiskach Docker Desktop, OrbStack i rootless Docker otwórz aplikację Marinara na tym komputerze pod adresem `http://localhost:7860`, żeby ustawić logowanie w **Settings**. Lista dozwolonych adresów IP nie potrafi tam odróżnić urządzeń, więc użyj logowania. Inne sposoby ograniczania dostępu i to, co robi sekret administratora, opisuje przewodnik [Dostęp zdalny: logowanie i lista dozwolonych adresów IP](../REMOTE_ACCESS.md).
 
-## Aktualizacja aplikacji Marinara
+## Aktualizowanie aplikacji Marinara Engine
 
 Kontenery nie aktualizują się same. Najpierw zrób kopię zapasową (zobacz [Kopia zapasowa i przywracanie danych aplikacji Marinara](../data/backup-and-restore.md)), a potem pobierz nowy obraz i uruchom kontener ponownie. Uruchom to polecenie w folderze, w którym leży plik `docker-compose.yml`:
 
@@ -211,6 +215,8 @@ docker run -d -p 127.0.0.1:7860:7860 -v marinara-data:/app/data marinara-engine
 ```bash
 docker build -f Dockerfile.lite -t marinara-engine:lite .
 ```
+
+<a id="troubleshooting"></a>
 
 ## Rozwiązywanie problemów
 

@@ -17,6 +17,8 @@ Czat w trybie Roleplay pokazuje za wiadomościami obraz na całą scenę. Może 
 
 Gdy opowieść dociera do miejsca, Marinara wybiera w tej kolejności: tło przypięte do tego miejsca w czacie, tło z galerii z nazwą miejsca, a potem wybór agenta Background. Przypięte miejsca i miejsca z galerii same zmieniają obraz tylko wtedy, gdy Marinara zna położenie opowieści z **World State** lub **World Maps**. Bez obu tych źródeł agent Background nadal widzi tła galerii według ich miejsc. Illustrator maluje nowy obraz tylko wtedy, gdy żaden nie pasuje. Dla wybranego obrazu pokazuje wersję pogody lub pory dnia, jeśli biblioteka ma odpowiednią dla pogody i czasu opowieści.
 
+<a id="set-a-background-for-one-chat"></a>
+
 ## Ustaw tło dla jednego czatu
 
 1. Otwórz czat. Potem otwórz **Ustawienia czatu → Tło**.
@@ -24,11 +26,37 @@ Gdy opowieść dociera do miejsca, Marinara wybiera w tej kolejności: tło przy
 
 Zmienia to tylko ten czat. Aby wrócić do domyślnego tła, kliknij X (**Wyczyść zaznaczenie**) na podglądzie. Selektor na końcu **Ustawienia → Wygląd → Tła** robi to samo dla otwartego czatu. Nie masz jeszcze żadnych obrazów? Zobacz [Import tła](../appearance/chat-backgrounds.md#import-a-background).
 
+## Jak pogoda i pora dnia zmieniają obraz
+
+Pogoda i pora dnia w historii mogą zmieniać scenę na trzy sposoby. Działają razem, ale każdego z nich możesz używać osobno.
+
+| Co się zmienia | Co widzisz | Włączanie |
+| --- | --- | --- |
+| Ruchoma pogoda | Deszcz, śnieg, mgła, płatki, gwiazdy lub księżyc rysowane na tle | **Dynamiczne efekty pogody** w **Ustawienia → Wygląd → Efekty** (domyślnie włączone) |
+| Sam obraz | To samo miejsce namalowane na nowo w deszczu, w śniegu, o świcie lub w nocy | **Warianty pogodowe teł** i **Wersje tła według pory dnia** na karcie agenta Illustrator albo [zrób własną wersję](#make-a-weather-or-time-of-day-version-yourself) |
+| Motyw | Własne kolory motywu dla tła i pogody | Motyw, który określa wygląd pogody. Zobacz [Pogoda w twoim motywie](../appearance/theme-weather.md) |
+
+Pogoda i pora dnia pochodzą od agenta **World State** albo z **World Maps** w czacie, który używa tego pakietu do określania miejsca. Wersja, która jest już w twojej bibliotece, pokazuje się bez kosztów. Nie wymaga osobnego uruchomienia agenta ani nowego obrazu.
+
+<a id="set-the-weather-yourself"></a>
+
+### Samodzielne ustawianie pogody
+
+Nie potrzebujesz agenta, żeby zaczęło padać:
+
+1. Otwórz **Ustawienia czatu → Tło** w czacie Roleplay.
+2. Wybierz rodzaj w **Efekt pogody**, na przykład **Deszcz**, **Burza z piorunami**, **Śnieg**, **Mgła**, **Opadające kwiaty** lub **Zorza polarna**. Pogoda pojawi się od razu.
+3. Żeby to zatrzymać, wybierz **Brak**.
+
+Jeśli agent **World State** jest włączony, zastępuje twój wybór, gdy zmieni się pogoda w historii. Żeby zachować swój wybór, zablokuj wartość **Pogoda**: zobacz [Tryb blokady](hud-and-trackers.md#lock-mode).
+
+<a id="make-a-weather-or-time-of-day-version-yourself"></a>
+
 ## Samodzielne tworzenie wersji pogody lub pory dnia
 
 Obraz pokazuje sypialnię za dnia, ale opowieść zaczyna się tam nocą w deszczu. Nie musisz czekać na Illustrator:
 
-1. Otwórz czat, a następnie **Ustawienia czatu → Tło**.
+1. Otwórz czat. Potem otwórz **Ustawienia czatu → Tło**.
 2. W **Utwórz wersję tego tła** wybierz **Pogoda** i **Pora dnia**. **Jak namalowano** zachowuje dany element taki jak na obrazie.
 3. Kliknij **Utwórz wersję**.
 
@@ -39,6 +67,8 @@ Połączenie obrazów agenta Illustrator przemalowuje obraz z oryginału, także
 Nie masz połączenia do generowania obrazów albo masz już nocne ujęcie? Wybierz **Pogoda** i **Pora dnia** jak wyżej, a potem kliknij **Prześlij wersję** i wybierz plik. Marinara zapisuje go pod nazwą wersji obok oryginału, wyświetla go, a historia przełącza się na niego za każdym razem, gdy pojawi się ta pogoda lub pora dnia, dokładnie tak jak w przypadku namalowanej wersji. Ponowne przesłanie dla tej samej pogody i pory zastępuje poprzednią wersję.
 
 **Utwórz wersję** pozostaje wyszarzone, gdy żadne połączenie do generowania obrazów nie potrafi przemalowywać obrazów; **Prześlij wersję** pozostaje wyszarzone, dopóki nie wybierzesz pogody lub pory dnia.
+
+<a id="let-the-background-agent-pick"></a>
 
 ## Pozwól agentowi Background wybierać tło
 
@@ -60,16 +90,18 @@ Obraz biblioteki z nazwą złożoną tylko z losowych liter i cyfr (np. `70c60b3
 
 Jeśli nie działa: przy jednym lub dwóch tłach agent ciągle wybiera te same. Dodaj więcej do biblioteki. Jeśli działa wolno, sprawdź jego połączenie: gdy obsługuje jedno żądanie naraz, czeka na innych agentów, np. Lorebook Keeper.
 
+<a id="pin-a-background-to-a-place"></a>
+
 ## Przypnij tło do miejsca
 
-Użyj tej opcji, gdy miejsce powinno zawsze wyglądać tak samo: sypialnia Johna zawsze pokazuje `john-bedroom`, a twoja sypialnia zawsze pokazuje `my-bedroom`. Gdy opowieść przenosi się do przypiętego miejsca, pojawia się jego obraz, niezależnie od tego, co wybrałby agent Background.
+Użyj tej opcji, gdy miejsce powinno zawsze wyglądać tak samo: sypialnia Johna zawsze pokazuje `john-bedroom`, a twoja sypialnia zawsze pokazuje `my-bedroom`. Gdy historia dociera do przypiętego miejsca, pojawia się jego obraz, niezależnie od tego, co wybrałby agent Background.
 
 1. Otwórz **Ustawienia czatu** (w prawym górnym rogu) i otwórz sekcję **Tło**.
 2. W sekcji **Pinned places** (przypięte miejsca) kliknij **Add place** (dodanie miejsca).
 3. Kliknij puste pole obrazu i wybierz tło. Wpisz miejsce tak, jak jest zapisywane w opowieści, na przykład `John's bedroom`.
 4. Opcjonalnie: poniżej dodaj inne nazwy, których może używać opowieść, oddzielając je przecinkami, na przykład `John's room, the master bedroom`.
 
-Szybszy sposób: gdy opowieść jest w danym miejscu i wyświetla się właściwy obraz, kliknij **Pin this picture to "John's bedroom"** (przypięcie tego obrazu do sypialni Johna).
+Szybszy sposób: gdy opowieść jest w danym miejscu i wyświetla się właściwy obraz, kliknij **Przypnij ten obraz do miejsca "John's bedroom"**.
 
 Przypięcia muszą wiedzieć, gdzie toczy się opowieść, więc korzystają z lokalizacji podanej przez agenta **World State** (albo World Maps). U dołu listy widać **Story is at** (miejsce opowieści) i nazwę miejsca, a **Here** (tutaj) oznacza używane przypięcie.
 
@@ -88,6 +120,8 @@ Przypięcia muszą wiedzieć, gdzie toczy się opowieść, więc korzystają z l
 - W przypiętym miejscu agent Background nie może zmienić obrazu, a Illustrator nie maluje nowego tła. Gdy **Warianty pogodowe teł** lub **Wersje tła według pory dnia** jest włączone, przypięty obraz nadal otrzymuje wersję deszczu, śniegu, mgły lub nocy.
 
 Jeśli to nie zadziałało: sprawdź, czy **Story is at** pod listą pokazuje miejsce i czy jedna z nazw przypięcia występuje w nim słowo w słowo.
+
+<a id="backgrounds-that-follow-a-character"></a>
 
 ## Tła podążające za postacią
 

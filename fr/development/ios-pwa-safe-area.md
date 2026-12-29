@@ -38,24 +38,22 @@ N'ajoute pas `interactive-widget=resizes-content` à la balise viewport. Sur les
 
 Impossible d'avoir à la fois une barre d'état translucide et un bas d'écran rempli. En mode `black`, la barre d'état est une bande sombre opaque. `black-translucent` offre un haut d'écran transparent plus élégant, mais rend la bande du bas impossible à supprimer. C'est une limitation stricte d'iOS.
 
-<a id="landscape-the-cameras-side-insets"></a>
-
 ## Paysage : les marges latérales de la caméra
 
 Quand un iPhone est tourné à l'horizontale, sa caméra (l'encoche ou Dynamic Island) se trouve sur le bord gauche ou droit. Avec `viewport-fit=cover`, la page passe dessous, et iOS indique cet espace par `env(safe-area-inset-left)` et `env(safe-area-inset-right)`. Sur les modèles Dynamic Island, il mesure environ 59px de chaque côté, quel que soit le sens de rotation. L'application Android de Marinara (SDK cible 34, sans affichage bord à bord) est disposée à l'écart de la découpe : les deux marges y valent donc 0. D'autres navigateurs Android peuvent signaler des marges non nulles, par exemple en plein écran ou bord à bord ; les mêmes variables les prennent en compte.
 
-Marinara évite cet espace comme la bande de la barre d'état en portrait :
+Marinara maintient l'application hors de cet espace, comme le fait la bande de la barre d'état en portrait :
 
-- `packages/client/src/styles/globals.css` lit une seule fois les deux marges dans `--mari-safe-area-inset-left` et `--mari-safe-area-inset-right`, sur `:root`. Tout le reste lit ces variables, jamais directement `env()`. `scripts/regressions/mobile-safe-area-inset.regression.ts` l'impose. Les boîtes de dialogue, l'omnibar, les éditeurs plein écran et les commandes TopBar conservent cette protection contre la caméra et les coins arrondis.
+- `packages/client/src/styles/globals.css` lit une seule fois les deux marges dans `--mari-safe-area-inset-left` et `--mari-safe-area-inset-right`, sur `:root`. Tout le reste lit ces variables, jamais directement `env()`. `scripts/regressions/ui/mobile-safe-area-inset.regression.ts` l'impose. Les boîtes de dialogue, l'omnibar, les éditeurs plein écran et les commandes TopBar conservent cette protection contre la caméra et les coins arrondis.
 - Sur iPhone, `AppShell.tsx` identifie le côté de la caméra à partir de `window.orientation` (ou de `screen.orientation.angle` si la première API est indisponible). À 90°, la caméra est à gauche ; à −90°/270°, elle est à droite. Un attribut `data-mari-camera-side` sur `<html>` permet au CSS de mettre à zéro uniquement la marge du **conteneur** opposée, `--mari-shell-inset-left` ou `--mari-shell-inset-right`. Les rotations inconnues, iPad et Android gardent les marges du système.
-- Dans le conteneur du téléphone, `.mari-app` prend ses valeurs `left` et `right` dans les variables du conteneur. Le fond de page du corps apparaît sur la caméra, de la même couleur que la bande de la barre d'état en portrait, sans marge symétrique sur l'autre bord.
-- Les éléments fixes du conteneur se positionnent par rapport à l'écran, pas au conteneur : ils évitent donc cet espace eux-mêmes. Les panneaux du téléphone et leurs fonds dans `AppShell.tsx` utilisent `MOBILE_SHELL_PANEL_X_CLASS` avec les variables du conteneur. Les décorations, comme ses étoiles, sont `absolute` et restent ainsi à l'intérieur.
+- Dans le conteneur du téléphone, `.mari-app` prend ses valeurs `left` et `right` dans les variables du conteneur. Le fond de page du corps remplit la zone de la caméra, de la même couleur que la bande de la barre d'état en portrait, sans marge symétrique sur l'autre bord.
+- Les éléments fixes du conteneur se positionnent par rapport à l'écran, pas au conteneur : chacun doit donc éviter lui-même la zone de la caméra. Les panneaux du téléphone et leurs fonds dans `AppShell.tsx` utilisent `MOBILE_SHELL_PANEL_X_CLASS` avec les variables du conteneur. Les décorations, comme ses étoiles, sont `absolute` et restent ainsi à l'intérieur.
 
 Pour vérifier sans téléphone, ouvre une zone d'affichage tactile de 874×402 et règle les deux variables sur `59px` dans une règle `:root` de la feuille de style (les styles en ligne prennent le dessus sur le sélecteur du côté de la caméra). Dans Chromium, tu peux aussi émuler les vraies marges avec la commande du protocole DevTools `Emulation.setSafeAreaInsetsOverride`. `e2e/phone-camera-side.e2e.ts` vérifie les deux sens de rotation, les anciennes et nouvelles API d'orientation, les rotations inconnues et les autres appareils. Le test e2e "a phone turned sideways keeps the app out from under its camera" vérifie le repli qui conserve les deux marges.
 
 ## Comment le diagnostic a été mené
 
-La bande a été identifiée en colorant chaque couche puis en rouvrant l'application. Insère les styles de diagnostic dans `packages/client/dist/index.html`, à l'intérieur de son bloc `<style>` en ligne. Ce fichier n'est pas mis en cache par le service worker et il est toujours servi à jour. Les modifications apparaissent à la réouverture suivante, sans vider le cache.
+La bande a été identifiée en colorant chaque couche puis en rouvrant l'application. Insère les styles de diagnostic dans `packages/client/dist/index.html`, à l'intérieur de son bloc `<style>` en ligne. Le navigateur demande ce fichier au serveur à chaque fois. Les modifications apparaissent à la réouverture suivante, sans vider le cache.
 
 ```
 html, body { background-color: #ff0000 !important; }
@@ -77,7 +75,7 @@ Vérification 1. Confirme que `apple-mobile-web-app-status-bar-style` vaut toujo
 
 Vérification 2. Confirme que le className d'AppShell, dans `packages/client/src/components/layout/AppShell.tsx`, contient toujours `mari-app mari-app-background-paint fixed inset-0 flex overflow-hidden`. Ne combine jamais `inset-0` avec `h-screen`, `h-dvh` ou `max-h-screen`. Cela contraint trop la coque fixed et laisse le clavier mobile déplacer l'interface.
 
-Vérification 3. Lance le diagnostic par couleurs décrit plus haut pour voir quelle couche peint la bande. Force la fermeture de l'application, puis rouvre-la. Inutile de vider le cache, puisque `dist/index.html` n'est pas préchargé en cache.
+Vérification 3. Lance le diagnostic par couleurs décrit plus haut pour voir quelle couche peint la bande. Force la fermeture de l'application, puis rouvre-la. Inutile de vider le cache, puisque le navigateur demande `dist/index.html` à chaque fois.
 
 - Bande rouge alors que le reste est bleu : la boîte de la coque n'atteint pas le bas. Vérifie que le style de la barre d'état est bien `black`.
 - Bande toujours rouge avec une coque bleue : la coque ne recouvre pas. Vérifie que `fixed inset-0` est intact.
@@ -99,9 +97,9 @@ Le serveur sert le client compilé depuis `packages/client/dist` : toute modific
 pnpm build:client
 ```
 
-Efface ensuite les données du site sur l'appareil, puis rouvre la PWA. Sur le téléphone, ouvre **Settings** (Réglages), puis **Safari**, puis **Advanced** (Avancé), puis **Website Data** (données de sites web). Le service worker met en cache le JS et le CSS par hachage de contenu : un hachage modifié impose donc d'effacer les données du site pour charger les nouveaux chunks.
+Force ensuite la fermeture de la PWA, puis rouvre-la. Le nouveau `index.html` nomme les nouveaux fichiers JS et CSS : inutile d'effacer les données du site.
 
-`dist/index.html` n'est pas mis en cache par le service worker et il est toujours servi à jour. Sers-t'en pour injecter rapidement des styles de diagnostic sans reconstruction complète.
+Le navigateur demande `dist/index.html` à chaque fois. Sers-t'en pour injecter rapidement des styles de diagnostic sans reconstruction complète.
 
 ## À retenir
 

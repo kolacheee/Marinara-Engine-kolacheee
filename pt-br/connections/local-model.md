@@ -71,7 +71,7 @@ Depois do download, clique em **Sidecar** em **Neste dispositivo**. A página de
 | **Use for game scene analysis** | Mantém o modelo rodando para os efeitos de cena do Game Mode, como planos de fundo, música e clima. Vem ativado por padrão. |
 | **Use the built-in model for all tracker agents** | Aponta todos os agentes tracker nativos para este modelo. Não ativa os agentes. |
 
-Se os dois botões liga/desliga estiverem desativados, o modelo não inicia sozinho. Ele inicia quando você ativa um deles, ou quando um chat ou uma tarefa o usa. Para dar outras tarefas a ele, abra **Tarefas ›** na página Conexões (veja [Como escolher o modelo de cada tarefa](connecting-to-a-provider.md#choosing-the-model-for-each-job)). Veja [Memory Recall e resumos do chat](../agents/memory.md) para saber como ativar os agentes.
+Se os dois botões liga/desliga estiverem desativados, o modelo não inicia sozinho. O modelo inicia quando você ativa qualquer um dos botões, ou quando um chat ou uma tarefa o usa. Para dar outras tarefas a ele, abra **Tarefas ›** na página Conexões (veja [Como escolher o modelo de cada tarefa](connecting-to-a-provider.md#choosing-the-model-for-each-job)). Veja [Memory Recall e resumos do chat](../agents/memory.md) para saber como ativar os agentes.
 
 Na configuração do Game Mode, o **Conexão dos efeitos de cena** pode usar o Sidecar. Veja [Game Mode: primeiros passos](../game/getting-started.md).
 
@@ -134,6 +134,8 @@ Algumas configurações mudam conforme o sistema:
 - **Max response tokens** não limita a análise de cena do Game Mode, que tem o próprio limite.
 - **Diagnostics** (diagnóstico), em **Expert**, mostra a build do runtime, a placa de vídeo detectada e o último comando de inicialização.
 
+<a id="allow-runtime-installs"></a>
+
 ### Como liberar a instalação do runtime
 
 Instalar ou reinstalar o runtime é uma ação protegida. As instalações de um clique do Windows já liberam isso para você. No macOS, no Linux e no Docker, faça uma destas coisas e tente de novo:
@@ -162,6 +164,8 @@ Antes de começar: instale o pacote de agente **Calls** em **Biblioteca → Agen
 O Tiny é a melhor primeira escolha para celulares e computadores mais antigos. O Base é mais preciso com fala confusa, mas demora mais para iniciar. Clique em **Delete Local Whisper** (o botão de lixeira) para remover o modelo baixado. Desinstalar o Calls também o remove.
 
 O seu áudio fica no seu computador. Só o texto vai para o seu modelo de chat. Para usar isso em uma chamada, defina a entrada de áudio da chamada como Local Whisper. Veja [Chamadas de áudio e vídeo no Conversation](../conversation/calls.md). Se, em vez disso, você ativar o servidor **Speech to text**, as chamadas enviam a sua fala para ele. Veja [Use o seu próprio servidor de speech-to-text](../conversation/calls.md#use-your-own-speech-to-text-server).
+
+<a id="troubleshooting"></a>
 
 ## Solução de problemas
 

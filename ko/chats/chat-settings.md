@@ -2,6 +2,8 @@
 
 **Chat settings**(채팅 설정)는 지금 열려 있는 채팅의 옵션을 모은 패널입니다. 모델, 캐릭터, 에이전트, 검색, 요약, 분기, 갤러리가 여기에 있습니다. 대부분의 설정은 그 채팅에만 적용됩니다.
 
+<a id="opening-chat-settings"></a>
+
 ## Chat settings 열기
 
 채팅을 연 다음 오른쪽 위의 **Chat settings**를 클릭하세요. 휴대폰이나 세로로 든 태블릿에서는 오른쪽 위의 슬라이더 아이콘을 탭하세요. 화면에 따라 섹션이 열리는 방식이 다릅니다.
@@ -9,7 +11,7 @@
 - **컴퓨터나 가로로 든 태블릿**: Chat settings가 사이드바 옆, 채팅 오른쪽에 패널로 열립니다. 창이 작아 메시지 너비가 560픽셀 미만으로 줄어드는 경우(사이드바가 보통 너비인 1280픽셀 창 등)에는 Chat settings가 열려 있는 동안 사이드바가 잠시 숨겨집니다. Chat settings를 닫거나 별도 창으로 바꾸거나 창 너비를 넓히면 다시 나타납니다. 더 일찍 다시 표시하려면 **Library**(라이브러리)를 누르세요. 섹션 제목을 클릭하면 열리고, 다시 클릭하면 접힙니다. 위쪽의 **Edit**(편집)에서 섹션 순서를 바꾸거나, 숨기거나, 별도 창으로 꺼내고, 채팅 구성을 고를 수 있습니다. 마치면 **Done**(완료)을 클릭하세요. **X**는 패널을 닫습니다.
 - **휴대폰이나 세로로 든 태블릿**: 시트가 열립니다. 휴대폰에서는 아래에서 올라오고, 태블릿에서는 페이지를 옮겨도 크기가 유지되는 전체 높이의 시트가 오른쪽에 열립니다. 자주 쓰는 행(**Connection**(연결), **Prompt preset**(프롬프트 프리셋), **Persona**(페르소나), **Lorebooks**(로어북)), **Agents**(에이전트), **Tracker panel**, **Translate**(번역) 스위치와 **All settings**(모든 설정)가 있습니다. **All settings**에는 모든 섹션이 **Model**(모델), **People**(참여자), **Memory**(기억), **Agents and tools**(에이전트 및 도구), **Appearance**(모양), **Writing**(글쓰기), **This chat**(이 채팅)으로 묶여 나열됩니다. 행을 탭하면 해당 섹션이 자체 페이지로 열리고, 뒤로 화살표를 탭하면 돌아옵니다.
 
-채팅을 만들어도 Chat settings가 자동으로 열리지는 않습니다. 첫 채팅에서 첫 답변을 받은 뒤 몇 초간 입력이나 탭을 멈추면 작은 팁이 **Chat settings**를 가리킵니다. **Got it**(확인)을 클릭하세요. 먼저 Chat settings를 열면 이 팁은 표시되지 않습니다. 각 채팅 모드에는 채팅의 각 부분에 번호를 붙이고 메시지 아래 아이콘을 설명하는 도움말 오버레이가 있습니다. Chat settings에서 여세요. 컴퓨터에서는 **⋯**를 클릭한 다음 **What's on this screen?**을 클릭하세요. 휴대폰이나 태블릿에서는 **All settings**를 탭한 다음 목록 끝의 **What's on this screen?**을 탭하세요. 아무 곳이나 클릭하거나 탭하면 닫힙니다. 오버레이 아래의 **Remove from Chat settings**는 Chat settings에서 **What's on this screen?**을 제거합니다. [채팅 모드별 도움말](../home/tutorial.md#help-for-each-chat-mode)을 참고하세요.
+채팅을 만들어도 Chat settings가 자동으로 열리지는 않습니다. 첫 채팅에서 첫 답변을 받은 뒤 몇 초간 입력이나 탭을 멈추면 작은 팁이 **Chat settings**를 가리킵니다. **Got it**(확인)을 클릭하세요. 먼저 Chat settings를 열면 이 팁은 표시되지 않습니다. 각 채팅 모드에는 채팅의 각 부분에 번호를 붙이고 메시지 아래 아이콘을 설명하는 도움말 오버레이가 있습니다. Chat settings에서 여세요. 컴퓨터에서는 **⋯** 를 클릭한 다음 **What's on this screen?** 을 클릭하세요. 휴대폰이나 태블릿에서는 **All settings**를 탭한 다음 목록 끝의 **What's on this screen?** 을 탭하세요. 아무 곳이나 클릭하거나 탭하면 닫힙니다. 오버레이 아래의 **Remove from Chat settings**는 Chat settings에서 **What's on this screen?** 을 제거합니다. [채팅 모드별 도움말](../home/tutorial.md#help-for-each-chat-mode)을 참고하세요.
 
 클래식 레이아웃에서는 채팅 안의 슬라이더 버튼으로 Chat settings를 엽니다. 버튼을 편한 곳으로 끌어 옮길 수 있으며, 채팅마다 위치를 기억합니다. 버튼의 작은 점은 에이전트가 작업 중이라는 뜻입니다. Advanced Memory Recall을 쓰는 Roleplay 채팅에서 반대쪽 모서리에 깜박이지 않는 점이 있으면 일부 장면 기억을 확인해야 한다는 뜻입니다. [기억 문제 해결하기](../agents/memory.md#fixing-memory-problems)를 참고하세요.
 
@@ -23,7 +25,7 @@ Chat settings 위쪽의 **Find a setting**(설정 찾기)에 입력하세요. �
 - <kbd>Esc</kbd>를 누르면 검색이 지워지고 섹션이 이전 위치로 돌아옵니다. 컴퓨터에서는 키보드 포커스가 Chat settings에 있을 때 <kbd>/</kbd>를 누르면 검색란으로 이동합니다.
 - 검색은 설정을 바꾸지 않습니다.
 
-채팅이 열린 상태에서 <kbd>Ctrl</kbd>+<kbd>K</kbd>를 누르면 **This chat's settings**(이 채팅의 설정) 아래에 일치하는 결과가 표시됩니다. 하나를 고르면 Chat settings가 해당 설정을 엽니다.
+채팅이 열려 있으면 [검색](../home/search.md)(<kbd>Ctrl</kbd>+<kbd>K</kbd>)에서 일치하는 설정을 **This chat's settings**(이 채팅의 설정) 아래에 보여 줍니다. 하나를 고르면 Chat settings가 해당 설정을 엽니다.
 
 휴대폰이나 태블릿에서는 Quick 페이지와 **All settings** 위쪽에 검색란이 있습니다. 결과를 고르면 해당 섹션의 페이지가 열립니다.
 
@@ -47,11 +49,13 @@ Chat settings 위쪽의 **Find a setting**(설정 찾기)에 입력하세요. �
 - **Chat name**(채팅 제목): 채팅 목록에 표시되는 이름입니다. 클릭하면 이름을 바꿀 수 있습니다. 모델에는 절대 전송되지 않습니다.
 - **Chat branches**(채팅 분기): 분기를 전환하고, 이름을 바꾸고, 내보내고, 가져옵니다. [채팅 분기](branches.md)를 참고하세요.
 - **Connection**(연결): 이 채팅에서 어떤 모델이 답할지 정합니다. 아래를 참고하세요.
-- **Prompt preset**(프롬프트 프리셋): 이 채팅에 쓰는 저장된 프롬프트 구조입니다. 게임에서는 이야기 스타일, 폭력 수준, 콘텐츠 경계와 등급 지침도 담습니다. [게임 중에 바꾸기](../game/getting-started.md#change-them-during-a-game)를 참고하세요.
+- **Card Field Alternatives**(카드 대체 필드): 이 채팅에서 사용할 카드 필드의 대체 버전을 고릅니다. [선택한 채팅에서 대체 필드 사용하기](../characters/creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats)를 참고하세요.
+- **Prompt preset**(프롬프트 프리셋): 이 채팅에 쓰는 저장된 프롬프트 구조입니다. 게임에서는 이야기 스타일, 폭력 수준, 콘텐츠 경계와 등급 지침도 담습니다. [게임 도중 변경하기](../game/story-settings.md#change-them-during-a-game)를 참고하세요.
+- **Preset variables**(프리셋 변수): 이 채팅에서 사용할 프롬프트 프리셋 변수의 선택 항목입니다. [프리셋 변수](../prompts/preset-variables.md)를 참고하세요. (프리셋에 변수가 있는 Roleplay.)
 - **Advanced parameters**(고급 매개변수): temperature 같은 생성 설정을 이 채팅에서만 다르게 지정합니다. [생성 파라미터](../prompts/generation-parameters.md)를 참고하세요.
 - **Persona**(페르소나): 내가 연기할 인물입니다. [채팅에서 페르소나 선택하기](../characters/choosing-your-persona.md)를 참고하세요. Conversation과 Roleplay에 있습니다.
 - **Characters**(캐릭터): 채팅에 있는 캐릭터입니다. Conversation과 Roleplay에 있습니다.
-- **Wardrobe**(옷장): 이 채팅에서 각 캐릭터와 페르소나가 착용하는 의상과 Form입니다. 각 항목의 메뉴에서 설명을 볼 수 있습니다. 의상을 고르지 않으면 카드의 기본 의상을 입고 메뉴에는 **Default (name)**(기본값(name))이 표시됩니다. **None**(없음)은 의상을 벗깁니다. 자체 텍스트가 있는 Form도 기본 의상을 벗깁니다. 기본 의상도 이름으로 목록에 표시됩니다. 여기서 선택하면 어떤 Form 위에든 완전한 의상으로 입히고 채팅 기록 뒤에 의상 리마인더를 넣습니다. 착용한 항목 옆의 펼치기 버튼으로 전체 내용을 볼 수 있고, **Edit in card**(카드에서 편집)는 카드의 해당 항목을 엽니다. [옷장으로 캐릭터 꾸미기](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe)를 참고하세요. (채팅에 있는 카드에 옷장이 있을 때만 표시됩니다.)
+- **Wardrobe**(옷장): 이 채팅에서 각 캐릭터와 페르소나가 착용하는 의상과 모습입니다. 각 항목의 메뉴에는 설명이 표시됩니다. 의상을 고르지 않으면 카드의 기본 의상을 입으며 메뉴에 **Default (name)**(기본값, name)이 표시됩니다. **None**(없음)은 의상을 벗깁니다. 자체 텍스트가 있는 모습도 기본 의상을 벗깁니다. 기본 의상은 자체 이름으로도 나옵니다. 이름으로 고르면 어떤 모습 위에서도 완전한 의상으로 적용되며, 채팅 기록 뒤에 상기 문구가 붙습니다. 착용한 항목 옆의 펼치기 버튼은 항목 전체를 보여 주며, **Edit in card**(카드에서 편집)는 카드의 해당 항목을 엽니다. [옷장: 의상과 변신](../characters/wardrobe.md#wear-an-item-in-a-chat)를 참고하세요. (채팅의 카드에 옷장이 있을 때만 표시됩니다.)
 - **Ruleset**(규칙 집합): 탁상용 규칙 집합으로 채팅을 플레이하며, 주사위 판정과 캐릭터 시트를 씁니다. [Roleplay: 규칙 집합으로 플레이하기](../roleplay/rulesets.md)를 참고하세요. (Roleplay)
 - **Party**(파티): **Persona**와 **Characters**를 한곳에 모아 대신합니다. Game에 있습니다.
 - **Group chat**(그룹 채팅): 그룹에서 누가 말할지 정합니다. [그룹 채팅과 여럿이 나누는 대화](group-chats.md)를 참고하세요. 캐릭터가 둘 이상인 채팅에 있습니다.
@@ -64,16 +68,18 @@ Chat settings 위쪽의 **Find a setting**(설정 찾기)에 입력하세요. �
 - **Agents**(에이전트): 도우미를 켭니다. [에이전트: 채팅을 도와주는 AI](../agents/agents-overview.md)를 참고하세요.
 - **Agent activity**(에이전트 활동): 에이전트가 한 일을 보여 줍니다. 트래커를 다시 실행하고, 에이전트를 재시도하거나 중지하고, 트래커를 비울 수 있습니다. [에이전트 활동](../roleplay/getting-started.md#agent-activity)을 참고하세요. 에이전트나 Advanced Memory를 켠 Roleplay 채팅에 있습니다.
 - **Author's Notes**(작가노트): 모델이 매 턴 읽는 노트입니다. [Author's Notes](../roleplay/getting-started.md#authors-notes)를 참고하세요. Roleplay에 있습니다.
-- **Background**(배경): 채팅의 배경 그림입니다. Roleplay와 Game에 있습니다.
+- **Background**(배경): 채팅의 배경 그림입니다. Roleplay에는 비, 눈, 그 밖의 날씨를 직접 시작하는 **Weather effect**(날씨 효과)도 있습니다. Roleplay와 Game에 있습니다.
 - **Gallery**(갤러리): 채팅의 이미지와 동영상입니다. [채팅 갤러리](chat-gallery.md)를 참고하세요.
 - **Widgets**(위젯): 게임에 표시할 HUD 위젯을 정합니다. Game에 있습니다.
+- **Combat style**(전투 스타일)과 **Icon packs**: 전투 진행 방식과 이 게임의 아이콘에 쓰는 그림입니다. Game에 있습니다.
+- **Scene instructions**(장면 지침): 장면 채팅의 지시입니다. [장면: Roleplay 분기하기](../roleplay/scenes.md)를 참고하세요. (장면 채팅.)
 - **Impersonate**: `/impersonate` 명령어의 설정입니다. Roleplay에 있습니다.
 - **Memory Recall**(기억 회상): 채팅의 앞부분을 기억합니다. [Memory Recall과 채팅 요약](../agents/memory.md)을 참고하세요. Lite 버전에는 없습니다.
 - **Function calling**(기능 호출): 이 채팅에서 모델이 도구(함수)를 쓸 수 있게 합니다.
 - **Translation**(번역): 메시지를 자동으로 번역합니다. [메시지 번역](../integrations/message-translation.md)을 참고하세요.
 - **Usage**(사용량): 이 채팅이 사용한 토큰과 서비스에서 보고한 비용입니다. [채팅 사용량 확인하기](#see-what-a-chat-used)를 참고하세요.
 
-Conversation 채팅에는 캐릭터가 먼저 메시지를 보내는 Autonomous messaging, 캐릭터가 스스로 하는 행동인 Commands, 노트 섹션도 있습니다. 이 섹션들은 [Conversation Mode: 시작하기](../conversation/getting-started.md)에서 설명합니다.
+Conversation 채팅에는 캐릭터가 먼저 메시지를 보내는 Autonomous Messaging, 캐릭터가 스스로 하는 행동인 Commands, **Automatic Summarization**(자동 요약), 노트 섹션도 있습니다. 이 섹션들은 [Conversation Mode: 시작하기](../conversation/getting-started.md)를 참고하세요.
 
 ## 채팅의 모델 고르기
 
@@ -85,6 +91,8 @@ Conversation 채팅에는 캐릭터가 먼저 메시지를 보내는 Autonomous 
 4. 모델을 고르세요. 선택 창은 채팅 입력란의 모델 버튼과 같습니다. 현재 모델이 맨 위에 있고, 그 아래에 최근 모델과 별표한 모델이 연결별로 묶여 있습니다. 모델과 연결을 한꺼번에 검색하거나, **Browse**(찾아보기)로 한 연결의 카탈로그를 여세요.
 
 **Same as Main**(Main과 동일)은 채팅에 따로 고른 모델을 지우므로, Main을 바꾸면 이 채팅도 함께 바뀝니다. **Shuffle**(셔플)은 풀에서 답변마다 다른 모델을 고릅니다. [Shuffle](../connections/organizing-connections.md#shuffle)을 참고하세요. 연결에 키가 필요하거나 연결이 꺼져 있으면, 그 연결의 모델을 고를 때 복구 작업으로 이어집니다. 연결을 추가하려면 [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
+
+<a id="see-what-a-chat-used"></a>
 
 ## 채팅 사용량 확인하기
 
@@ -111,64 +119,48 @@ Chat settings 맨 끝의 **Usage** 섹션은 이 채팅에서 사용한 토큰�
 2. **Add variable**(변수 추가)을 탭한 다음 행의 **name**(이름)과 **value**(값)를 채우세요.
 3. <kbd>Enter</kbd>를 누르거나 필드 밖을 클릭하면 저장됩니다. 휴지통 버튼은 변수를 삭제합니다.
 
-이름에는 영문자, 숫자, 밑줄을 쓸 수 있고, 영문자나 밑줄로 시작해야 하며, 최대 64자입니다. 정확히 21자인 이름은 캐릭터 참조용으로 예약되어 있습니다. `char`나 `user`처럼 기본 제공 매크로에 속한 이름은 거부됩니다.
+내 메시지에는 입력한 태그가 그대로 표시되며, 모델만 값을 봅니다. 이름 규칙과 변수가 `{{setvar}}`와 함께 작동하는 방식은 [채팅 변수](../prompts/macros.md#chat-variables)를 참고하세요.
 
-- 메시지에는 입력한 태그가 그대로 표시됩니다. 값은 모델만 봅니다. 나중에 값을 바꾸면 그 태그를 쓴 이전 턴도 모두 바뀝니다.
-- 변수는 이 채팅에만 속하며, 앱을 다시 시작해도 유지됩니다.
-- `{{setvar}}`가 쓰는 저장소와 같습니다. 같은 이름을 설정하는 프롬프트 섹션이나 로어북 항목은 직접 입력한 값을 덮어씁니다.
-
-변수가 많으면 **Search and edit all in the State Editor**(상태 편집기에서 모두 검색하고 편집)를 클릭하세요. 모든 변수가 목록으로 열리며, 검색하고, 편집하고, 여러 개를 JSON으로 붙여 넣고, 저장하기 전에 변경 사항을 검토할 수 있습니다. [State Editor](../roleplay/hud-and-trackers.md#the-state-editor)를 참고하세요. 중괄호 두 개로 쓰는 다른 매크로는 [프롬프트 매크로](../prompts/macros.md)를 참고하세요.
-
-<a id="settings-profiles"></a>
+변수가 많으면 **Search and edit all in the State Editor**(상태 편집기에서 모두 검색하고 편집)를 클릭하세요. 모든 변수가 목록으로 열리며, 검색하고, 편집하고, 여러 개를 JSON으로 붙여 넣고, 저장하기 전에 변경 사항을 검토할 수 있습니다. [State Editor](../roleplay/hud-and-trackers.md#the-state-editor)를 참고하세요.
 
 ## 채팅 구성
 
 채팅 구성은 다른 채팅에 적용할 수 있도록 채팅 설정을 묶어 저장한 것입니다. 컴퓨터에서는 채팅 구성 막대가 패널 위쪽의 **Edit** 아래에 있습니다. Game에는 표시되지 않습니다. 저장, 적용, 가져오기, 내보내기, 기본값 지정은 [채팅 구성](settings-profiles.md)에서 설명합니다.
 
-## 창 이동, 고정, 잠금
-
-컴퓨터에서 Chat settings는 처음에 오른쪽에 **Docked**(고정) 상태로 표시됩니다. 채팅 위에 뜨는 창으로 바꾸려면 제목 표시줄의 **⋯**를 클릭한 다음 **Make it a window again**을 클릭하세요. 같은 메뉴의 **Dock on the left**나 **Dock on the right**를 누르면 다시 고정됩니다. 분할 보기에서는 이 메뉴에 고정 항목이 없으므로 **Edit**를 클릭한 다음 **Floating**(이동 가능)이나 **Docked**를 고르세요. 고정된 패널은 Library처럼 왼쪽 가장자리의 손잡이를 끌어 너비를 바꿀 수 있습니다. 너비는 Library와 공유합니다. 초기화하려면 손잡이를 더블 클릭하거나 **Edit** 아래의 **Default width**(기본 너비)를 클릭하세요. 떠 있는 창의 내용은 크기에 맞춰 다시 배치되며, 창은 저장된 위치에서 열립니다.
-
-- 이동: 제목 표시줄을 끌어 옮기세요. 제목 표시줄에 포커스를 맞추고 방향키를 써도 됩니다. <kbd>Shift</kbd>를 함께 누르면 더 크게 움직입니다.
-- 크기 변경: 가장자리나 모서리를 끌어당기세요. 오른쪽 아래 손잡이에 포커스를 맞추고 방향키를 써도 됩니다.
-- 고정: 제목 표시줄의 **⋯**를 클릭한 다음 **Pin window**(창 고정)를 클릭하세요. 고정한 창은 다른 곳을 클릭하거나 <kbd>Esc</kbd>를 눌러도 열려 있고, 새로고침한 뒤에도 다시 열립니다. 고정하지 않은 창은 창 밖을 클릭하거나 <kbd>Esc</kbd>를 누르면 닫힙니다. 단, 입력 중이거나 열린 메뉴를 쓰는 중에는 닫히지 않습니다.
-- 잠금: **⋯**를 클릭한 다음 **Lock window**(창 잠그기)를 클릭하세요. 창을 옮기거나 크기를 바꿀 수 없고, 버튼도 제자리에 머뭅니다. 창을 여는 것은 여전히 가능합니다.
-- 닫기: **X**를 클릭하세요. 고정된 패널은 그 안에서 <kbd>Esc</kbd>를 눌러도 닫힙니다(입력란에 입력하거나 열린 메뉴를 쓰는 중에는 닫히지 않습니다). 다른 곳을 클릭하면 열린 채로 유지됩니다.
-
-창의 제목 표시줄에는 **⋯**와 **X**만 있습니다. **Reset view** 같은 다른 버튼은 **⋯** 메뉴에서 고정 위치 선택지, **Pin window**, **Lock window** 옆의 행으로 표시됩니다.
-
-창은 채팅 영역 안에 머뭅니다. 창이나 버튼을 메시지 입력란 옆에 둘 수는 있지만 입력란을 가리지는 않습니다. 휴대폰에서 Chat settings는 화면 너비의 패널로 열리며 키보드 위 공간에 맞춰집니다.
-
-## 도움말, 트래커, Reset view
+## 도움말, 트래커, Reset View
 
 제목 표시줄에는 다음 버튼이 있습니다.
 
 - **What's on this screen?**(**⋯** 메뉴 안에 있으며, 휴대폰이나 태블릿에서는 **All settings** 끝에 있습니다)은 채팅의 컨트롤을 설명하는 라벨을 보여 줍니다. 휴대폰이나 태블릿에서는 먼저 Chat settings를 닫습니다. 제거하려면 **Settings → General → Confirmations & help → Show chat help in Chat settings**를 끄세요. 클래식 레이아웃에서는 제목 표시줄의 **?** 버튼입니다.
-- **Reset view**(보기 초기화, 원형 화살표)는 확인을 받은 뒤 이 채팅의 처음 배치를 복원합니다. 꺼낸 섹션은 제자리로 돌아가고, 창 크기와 위치, 고정, 잠금이 초기화됩니다.
-- **Favorite layout**(즐겨찾는 레이아웃, 핀)은 이 배치를 새 채팅용으로 저장합니다. [새 채팅의 배치 고르기](#choosing-a-layout-for-new-chats)를 참고하세요.
+- **Reset view**(보기 초기화, 원형 화살표)는 확인을 요청한 다음 이 채팅의 처음 레이아웃을 복원합니다. [채팅별 레이아웃 저장](windows-and-layouts.md#each-chat-keeps-its-own-layout)을 참고하세요.
+- **Favorite layout**(즐겨찾는 레이아웃, 핀)은 이 배치를 새 채팅용으로 저장합니다. [새 채팅의 배치 고르기](windows-and-layouts.md#choose-a-layout-for-new-chats)를 참고하세요.
 - **Tracker panel**(주사위 아이콘)은 에이전트나 Advanced Memory를 쓰는 Roleplay 채팅에서 패널을 켜고 끕니다. Chat settings가 고정되어 있거나 떠 있는 창이거나 모두 제목 표시줄에 있습니다. **Quick** 보기의 **Tracker panel** 스위치(**Agents**, **Translate** 옆)와 **Agents → Trackers control**(에이전트 → 트래커 제어)의 **Tracker panel** 행도 같은 스위치이며, **Find a setting**이나 **Ctrl+K**에서 "트래커"를 검색하면 찾을 수 있습니다. 컴퓨터에서는 채팅 옆에 패널이 열립니다(가로로 든 iPad에서는 채팅 가장자리 위에 열립니다). 휴대폰이나 가로 또는 세로로 든 태블릿에서는 상단 바 아래의 장면 표시줄로 엽니다. **Settings → Roleplay → Tracker panel**(설정 → 롤플레이 → 트래커 패널)의 Tracker panel 환경설정도 함께 바뀝니다.
 
 Tracker panel이 표시되지 않으면 컴퓨터의 트래커는 [Trackers 창](../roleplay/hud-and-trackers.md#the-trackers-window)을 씁니다. 메시지 옆 공간이 좁으면 처음에는 작은 **Trackers**(트래커) 버튼으로 시작합니다. Tracker panel을 다시 표시하려면 주사위를 누르세요.
 
+## 창과 레이아웃
+
 <a id="popping-a-section-out-into-its-own-window"></a>
+<a id="control-windows-and-their-buttons"></a>
+<a id="choosing-a-layout-for-new-chats"></a>
+<a id="moving-pinning-and-locking-the-window"></a>
+<a id="each-chat-keeps-its-own-window-layout"></a>
+<a id="the-phones-chat-tools-menu"></a>
+<a id="changing-how-chat-windows-look"></a>
 
-## 섹션을 별도 창으로 꺼내기
+컴퓨터에서 Chat Settings는 [이동, 크기 조절, 고정, 잠금](windows-and-layouts.md#move-pin-and-lock-a-chat-window)이 가능한 창이며, [어느 섹션이든 별도 창으로 분리](windows-and-layouts.md#pop-a-section-out-into-its-own-window)할 수 있습니다. [각 채팅은 레이아웃을 기억](windows-and-layouts.md#each-chat-keeps-its-own-layout)하며, **Reset view** 옆의 별은 [새 채팅에 쓸 즐겨찾기 레이아웃](windows-and-layouts.md#choose-a-layout-for-new-chats)을 저장합니다. [창, 패널, 레이아웃](windows-and-layouts.md)을 참고하세요. [휴대폰의 채팅 도구 메뉴](windows-and-layouts.md#the-phones-chat-tools-menu)와 [채팅 창 모양 바꾸기](windows-and-layouts.md#change-how-chat-windows-look)도 다룹니다.
 
-섹션을 꺼내면 그 섹션만의 창이 생깁니다.
-
-1. 섹션의 **Pop out**(꺼내기) 버튼(**?** 옆의 화살표가 있는 사각형)을 클릭하세요. 컴퓨터에서는 섹션 제목을 Chat settings 밖으로 끌어내도 됩니다.
-2. 새 창은 Chat settings처럼 옮기고, 크기를 바꾸고, 고정하거나 잠글 수 있습니다. 처음에는 고정되지 않은 상태이므로 다른 곳을 클릭하면 버튼으로 줄어듭니다.
-3. 되돌리려면 **Put back in Chat settings**(채팅 설정에 되돌려 놓기, **X** 옆의 굽은 화살표)를 클릭하거나, 창을 Chat settings 위로 끌어다 놓으세요.
-
-**X**는 섹션을 아이콘이 있는 작은 버튼으로 줄입니다. 버튼을 원하는 곳으로 끌어 놓고 클릭하면 창이 다시 열립니다. 트래커도 같은 방식으로 Trackers 창에서 꺼낼 수 있으며, 되돌리는 버튼은 **Put back in Trackers**(트래커에 되돌려 놓기)입니다.
+## 관련 가이드
 
 휴대폰의 클래식 레이아웃에서 섹션을 꺼내면 Chat settings가 닫히고, 그 섹션이 점 세 개짜리 **Chat tools**(채팅 도구) 메뉴에 추가됩니다. 점 세 개를 탭한 다음 섹션의 둥근 아이콘을 탭하세요. 되돌리려면 **Put back in Chat settings**를 탭하세요.
+
+<a id="docking-windows-beside-the-chat"></a>
 
 ## 채팅 옆에 창 고정하기
 
 컴퓨터나 가로로 든 iPad에서는 창을 채팅 위에 띄우는 대신 채팅 옆 열에 고정할 수 있습니다. 공간을 확보하려고 채팅 너비가 줄어들며, Chats | Library 사이드바는 제자리에 유지됩니다. 꺼낸 섹션, Trackers 창과 개별 트래커, 컨트롤 창을 고정할 수 있습니다.
 
-- 창 고정하기: 제목 표시줄의 **⋯**를 클릭한 다음 **Dock on the left**(왼쪽에 고정)나 **Dock on the right**(오른쪽에 고정)를 클릭하세요. 또는 제목 표시줄을 잡고 채팅의 왼쪽이나 오른쪽 가장자리, 또는 사이드바 위로 끌어다 놓으세요. 놓일 위치가 강조 표시됩니다.
+- 창 고정하기: 제목 표시줄의 **⋯** 를 클릭한 다음 **Dock on the left**(왼쪽에 고정)나 **Dock on the right**(오른쪽에 고정)를 클릭하세요. 또는 제목 표시줄을 잡고 채팅의 왼쪽이나 오른쪽 가장자리, 또는 사이드바 위로 끌어다 놓으세요. 놓일 위치가 강조 표시됩니다.
 - 창 쌓기와 묶기: 창을 고정된 창 위로 끌어다 놓으세요. 고정된 창의 위쪽이나 아래쪽에 놓으면 그 위나 아래에 쌓이고, 가운데에 놓으면 탭으로 추가됩니다. **⋯** 메뉴에도 고정된 창마다 **Stack below**(아래에 배치)와 **Add as a tab beside**(옆에 탭으로 추가)가 표시됩니다.
 - 탭 전환하기: 탭을 클릭하세요. 각 탭에는 해당 창의 아이콘과 이름이 있습니다. 한 줄에 공간이 부족하면 열린 탭 뒤의 탭은 아이콘만 표시됩니다(마우스를 올리면 이름이 보입니다). 아이콘도 다 들어가지 않으면 열린 탭과 숫자 버튼만 남습니다. 숫자 버튼을 클릭하면 그 창의 모든 탭 목록이 표시됩니다.
 - 크기 바꾸기: 열에서 채팅 쪽의 가장자리를 끌어 너비를 늘리거나, 쌓인 두 창 사이의 선을 끌어 높이를 나누세요. 가장자리에 포커스를 맞추고 방향키를 써도 됩니다.
@@ -180,55 +172,7 @@ Tracker panel이 표시되지 않으면 컴퓨터의 트래커는 [Trackers 창]
 터치스크린에서는 탭을 잠깐 누른 다음 끄세요. 그러면 짧은 스와이프로는 여전히 탭을 스크롤할 수 있습니다. 조금 더 길게 누르면 메뉴가 열립니다. 매우 넓은 화면(페이지 자체에서 측정한 너비가 약 2560픽셀 이상)에서는 채팅이 보통의 페이지 너비인 약 1300픽셀을 유지하고 열은 바로 옆에 놓이며, 전체가 가운데 정렬됩니다. 예를 들어 Trackers, 메시지, Chat settings가 나란히 배치됩니다.
 
 채팅 옆에 공간이 있으면 고정된 Chat settings는 오른쪽 사이드바 옆에 자체 열을 차지합니다. 그 열 때문에 메시지 너비가 560픽셀 미만으로 줄어들면 Chat settings가 고정된 동안 사이드바가 잠시 숨겨집니다(위 설명 참고). 열을 놓을 공간이 전혀 없으면 Chat settings가 오른쪽 가장자리에서 사이드바 자리를 대신합니다. 고정 배치는 이 기기에 저장됩니다. 고정된 창은 Dottore나 Professor Mari 같은 채팅 위젯 스타일을 유지합니다. 탭은 창 자체의 테두리 안에 놓이며, 창의 색상과 글꼴을 사용합니다. 고정된 창의 버튼은 탭 행 끝의 **⋯** 안에 있습니다. 휴대폰과 세로로 든 태블릿에서는 창을 고정하지 않고 전체 너비 패널로 엽니다.
-
-<a id="the-phones-chat-tools-menu"></a>
-
-## 휴대폰의 Chat tools 메뉴
-
-이 메뉴는 클래식 레이아웃의 일부입니다. 이동 가능한 점 세 개 버튼에는 Chat settings에서 꺼낸 도구가 모입니다. 탭하면 둥근 아이콘 버튼이 펼쳐지고, 도구를 탭하면 열립니다. 점 세 개를 다시 탭하면 접힙니다. 트래커 버튼, Game의 Map 버튼, Character Profiles는 별도로 유지됩니다.
-
-점 세 개 버튼을 끌면 메뉴를 옮길 수 있습니다. 메뉴를 열고 맨 위의 잠금 버튼으로 위치를 고정하세요. 잠금이 풀려 있으면 도구를 위아래로 끌어 순서를 바꾸거나, 도구에 포커스를 맞추고 방향키를 쓰세요. 잠그면 이동과 순서 변경이 모두 막힙니다. 메뉴는 채팅 위젯 스타일을 따릅니다.
-
-<a id="control-windows-and-their-buttons"></a>
-
-## 컨트롤 창과 버튼
-
-일부 도구는 작은 전용 창을 엽니다. **Connected chat**(연결된 채팅)과 설치한 패키지의 컨트롤이 그렇습니다. Game의 새 레이아웃에서는 도구가 Chat settings의 **Session**(세션), **Volume**(음량), **Game tools**(게임 도구) 섹션에 있습니다([Game의 컨트롤](../game/getting-started.md#the-games-controls) 참고). 클래식 레이아웃에서는 Game의 **Game controls**(게임 컨트롤), **Session**, **Volume**, **Game Assets**(게임 에셋)도 컨트롤 창입니다.
-
-컴퓨터에서 이 버튼들은 처음에 채팅 오른쪽 위 근처에 있습니다. 버튼을 클릭하면 창이 열리고, 창을 닫으면 버튼이 돌아옵니다. 휴대폰의 클래식 레이아웃에서는 **Chat tools** 메뉴에 있으며 화면 너비의 패널로 열립니다.
-
-도구를 Chat settings 안에 두려면 창을 열고 **Put back in Chat settings**를 선택하세요. 다시 떼어 내려면 섹션의 꺼내기 버튼을 쓰세요. **Reset view**는 처음 배치를 복원합니다.
-
-버튼을 끌면 옮길 수 있습니다. 끄는 동안 가까운 버튼과 나란히 맞춰집니다. <kbd>Alt</kbd>를 누른 채 자유롭게 배치하거나, 버튼에 포커스를 맞춘 상태에서 방향키를 쓰세요. Conversation의 **Calls**는 일반 버튼으로 남습니다. Game에서는 **Character Profiles**(캐릭터 프로필)와 휴대폰의 **Map**(지도) 버튼을 옮길 수 있으며, 잠그면 게임마다 그 위치가 유지됩니다.
-
-## 채팅마다 저장되는 창 배치
-
-각 채팅은 창 크기와 위치, 고정과 잠금, 꺼낸 섹션, 버튼 위치를 기억합니다. 휴대폰의 위치와 Chat tools의 순서 및 잠금은 컴퓨터의 위치와 따로 저장됩니다. [채팅 구성](settings-profiles.md)로 배치를 저장해 다른 채팅에서 쓸 수 있습니다.
-
-<a id="choosing-a-layout-for-new-chats"></a>
-
-## 새 채팅의 배치 고르기
-
-**Reset view** 옆의 핀을 누르면 현재 배치가 같은 모드의 새 채팅에서 처음 배치가 됩니다. Conversation, Roleplay, Game은 각각 즐겨찾는 배치를 따로 가집니다.
-
-1. 창과 버튼을 배치하세요. 도구를 Chat settings 안에 두거나 밖으로 꺼내세요.
-2. 새 채팅에서도 배치 안내를 숨기려면 안내를 숨기세요.
-3. 핀을 클릭하세요. 현재 배치, 안내, Scoped Regex Scripts 방식이 저장한 즐겨찾는 배치와 같으면 핀이 채워집니다.
-
-즐겨찾는 배치에는 위치, 크기, 고정, 잠금, 꺼내거나 안에 넣은 도구, 배치 안내 선택, 채팅의 [Scoped Regex Scripts](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting) 방식이 저장됩니다. **Use preset default**(프리셋 기본값 사용)로 둔 채팅은 방식을 저장하지 않으므로, 새 채팅은 각자의 프롬프트 프리셋을 따릅니다. 캐릭터, 모델, AI 설정, 메시지는 해당 채팅에 남습니다.
-
-즐겨찾는 배치를 바꾸려면 배치를 수정하고 핀을 다시 클릭하세요. 사용을 중단하려면 채워진 핀을 클릭하세요. 이 변경은 그 뒤에 만드는 채팅에만 영향을 줍니다.
-
-자체 배치가 저장된 채팅 구성을 적용하면 그 배치가 즐겨찾는 배치보다 우선합니다. 저장된 배치가 없는 채팅 구성은 즐겨찾는 배치를 그대로 둡니다. 그래도 채팅 구성은 자체 배치 안내 설정과 Scoped Regex Scripts 방식을 적용합니다. [채팅 구성](settings-profiles.md#favorite-window-layouts)을 참고하세요.
-
-이전 버전에서 업그레이드하면 예전 도구 버튼 배치가 세 모드 모두 이미 즐겨찾는 배치로 지정되어 있으며, 바꾸거나 지울 때까지 유지됩니다. 새로 설치하면 도구는 Chat settings 안에 있고 즐겨찾는 배치는 없습니다.
-
-## 채팅 창의 모양 바꾸기
-
-**Settings → Appearance → Chat buttons & windows**(설정 → 모양 → 채팅 버튼 및 창)를 열고 **Chat widget style**(채팅 위젯 스타일)을 찾으세요. **Default**(기본값)는 Marinara의 모양을 유지합니다. **Dottore**는 얼음빛 파란색, 옅은 금속색, 잘린 모서리를 씁니다. **Prof. Mari**는 보석 같은 파란색, 따뜻한 금색, 아치형 프레임을 씁니다. 두 스타일 모두 라이트 모드와 다크 모드를 따르며, 세 채팅 모드의 이동 가능한 버튼, 창, 섹션에 스타일을 입힙니다.
-
-- 프리셋 아래의 **Font**(폰트), **Shape**(모양)와 세 가지 색상 선택기로 모양을 조합합니다. Marinara에 설치한 폰트도 폰트 목록에 나타납니다. 프리셋을 다시 고르면 폰트, 모양, 사용자 지정 색상이 초기화됩니다.
-- **Button size (px)**(버튼 크기, px)는 이동 가능한 채팅 버튼의 크기를 32부터 96까지 정합니다. 필드를 비우면 기본값을 유지합니다.
-- **Use widget font in chat**(프리셋 폰트 적용), **Use widget shape in chat**(프리셋 모양 적용), **Use widget colors in chat**(프리셋 색상 적용)는 이 스타일을 메시지, 입력란, 채팅 컨트롤까지 넓힙니다. 각 스위치는 따로 동작하며 모두 꺼진 상태로 시작합니다. Conversation 메시지는 폰트와 색상을 쓰지만 원래 모양은 유지합니다. **Use widget colors in chat**를 켜도 따옴표 안의 대사는 각 캐릭터나 페르소나의 Dialogue Highlight Color를 그대로 유지합니다.
-
-이 선택은 창을 옮기지 않습니다. 앱 환경설정과 함께 저장되며 같은 서버에 연결된 브라우저와 동기화됩니다. [사용자 지정 CSS 테마](../appearance/custom-css-themes.md#ready-made-chat-window-styles)를 참고하세요.
+- [채팅 구성](settings-profiles.md): 채팅 설정을 저장하고 다른 채팅에 적용하기.
+- [채팅 분기](branches.md): **Chat branches** 섹션.
+- [그룹 채팅과 그룹 Conversation](group-chats.md): **Group chat** 섹션.
+- [Conversation을 Roleplay 또는 Game에 연결하기](connected-chats.md): **Connected chats** 섹션.

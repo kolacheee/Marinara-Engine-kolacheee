@@ -20,6 +20,8 @@ Na górze sekcji przyciski działań pojawiają się tylko wtedy, gdy dana funkc
 
 Pod przyciskami znajduje się obszar **Prześlij obrazy**. Przeciągnij na niego obrazy, aby dodać własne do galerii tego czatu.
 
+<a id="per-image-actions"></a>
+
 ### Działania na pojedynczym obrazie
 
 Najedź wskaźnikiem na obraz w zakładce **Obrazy** lub dotknij go na urządzeniu mobilnym, aby zobaczyć dostępne działania:
@@ -32,6 +34,8 @@ Najedź wskaźnikiem na obraz w zakładce **Obrazy** lub dotknij go na urządzen
 - Przycisk oznaczania w lewym górnym rogu obrazu: **Użyj jako tła** oznacza go jako tło i pyta, jakie miejsca przedstawia, na przykład `John's bedroom`.
 - **Dodaj do galerii postaci lub persony** (przycisk z sylwetką osoby): zachowuje obraz we własnej galerii tej postaci lub persony, dzięki czemu pozostaje on dostępny także po usunięciu tego czatu. Oznaczenie tła i miejsca są przenoszone razem z nim, a obraz towarzyszy potem tej postaci w każdym czacie. Zobacz [Tła towarzyszące postaci](../roleplay/backgrounds.md#backgrounds-that-follow-a-character).
 - **Usuń obraz z galerii**: usuwa obraz po potwierdzeniu.
+
+<a id="regenerating-an-image"></a>
 
 ### Ponowne generowanie obrazu
 
@@ -62,7 +66,7 @@ W Gallery czatu użyj **Usuń obraz z galerii** na kafelku lub usuwania w przegl
 
 To trwałe usunięcie. **Anuluj** zachowuje wszystko.
 
-## Powiązane poradniki
+## Powiązane przewodniki
 
 - [Agent Illustrator](../media/illustrator-agent.md): ilustracje scen i klipy.
 - [Tła tworzone przez agenta Illustrator](../media/scene-backgrounds.md): przycisk **Tło**, warianty pogodowe i szablony okien.

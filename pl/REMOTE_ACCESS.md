@@ -1,24 +1,52 @@
 # Dostęp zdalny: logowanie i lista dozwolonych adresów IP
 
-Z tego przewodnika dowiesz się, jak połączyć się z aplikacją Marinara Engine z innego urządzenia: telefonu, laptopa albo kontenera Docker. Żeby otworzyć ją na telefonie w domowej sieci Wi-Fi, wystarczy pięć kroków poniżej. Reszta opisuje główną opcję, czyli logowanie, a potem listę dozwolonych adresów IP, HTTPS i sekret administratora. Odwrotne proxy, proxy logowania i komunikat CSRF o zablokowanym zapisie znajdziesz w [Informacjach szczegółowych](#reference) na końcu.
+Z tego przewodnika dowiesz się, jak połączyć się z aplikacją Marinara Engine z innego urządzenia: telefonu, laptopa albo kontenera Docker. Żeby otworzyć ją na telefonie w domowej sieci Wi-Fi, wystarczą kroki tuż poniżej. Reszta opisuje główną opcję, czyli logowanie, a potem listę dozwolonych adresów IP, HTTPS i sekret administratora. Odwrotne proxy, proxy logowania i komunikat CSRF o zablokowanym zapisie znajdziesz w [Informacjach szczegółowych](#reference) na końcu.
 
 Kilka pojęć, które wracają w całym przewodniku:
 
-- plik `.env`: zwykły tekstowy plik ustawień w folderze aplikacji Marinara Engine, obok `package.json`.
+- Plik `.env`: zwykły plik tekstowy z ustawieniami odczytywanymi przez serwer. Jego lokalizacja zależy od sposobu instalacji aplikacji Marinara Engine; zobacz [Gdzie znajduje się plik .env](#where-the-env-file-lives).
 - Loopback: komputer, na którym rzeczywiście działa serwer. Jego adres to `127.0.0.1` albo `localhost`.
 - Dostęp zdalny: otwarcie aplikacji Marinara na dowolnym urządzeniu, które NIE jest komputerem z serwerem.
 
-## Otwieranie aplikacji Marinara na telefonie (ta sama sieć Wi-Fi)
+<a id="open-marinara-on-your-phone-same-wi-fi"></a>
 
-To częsty przypadek: Marinara działa na komputerze w domu, a chcesz korzystać z niej na telefonie lub tablecie w tej samej sieci Wi-Fi.
+<a id="access-from-a-phone-or-tablet"></a>
 
-1. Uruchom aplikację Marinara na komputerze za pomocą programu uruchamiającego: `start.bat`, `start.sh`, `start-termux.sh` albo instalatora Windows. Programy uruchamiające pozwalają innym urządzeniom się połączyć. Jeśli zamiast tego uruchamiasz `pnpm start`, najpierw dodaj `HOST=0.0.0.0` do pliku `.env`. Dla Docker lub Podman najpierw wykonaj kroki z sekcji [Otwieranie aplikacji Marinara z innego urządzenia](installation/containers.md#open-marinara-from-another-device).
-2. Ustaw logowanie. Na komputerze otwórz `http://localhost:7860`, przejdź do **Ustawienia → Zaawansowane → Dostęp** i ustaw nazwę użytkownika oraz hasło w **Logowanie zdalne**. (Możesz też otworzyć aplikację Marinara na telefonie: strona blokady przyjmuje jednorazowy kod konfiguracji z logu serwera.)
-3. Ustal lokalny adres IP komputera. W systemie Windows uruchom `ipconfig` i odczytaj **IPv4 Address**. W systemie macOS lub Linux uruchom `hostname -I`. Adres wygląda tak: `192.168.1.50`.
-4. Na telefonie połączonym z tą samą siecią Wi-Fi otwórz `http://192.168.1.50:7860` w przeglądarce. Użyj własnego adresu i własnej wartości `PORT`, jeśli ją zmieniono.
-5. Zaloguj się swoją nazwą użytkownika i hasłem. Przeglądarka pozostaje zalogowana.
+## Dostęp z telefonu lub tabletu
 
-Poza domem albo w innej sieci? Użyj Tailscale: zobacz [Łączenie z dowolnego miejsca przez sieć Tailscale](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale). Dla urządzeń iPhone zobacz [iOS i iPadOS](installation/ios-pwa.md). Jeśli strona się nie wczytuje, zobacz [Rozwiązywanie problemów](TROUBLESHOOTING.md).
+Wykonaj te kroki, żeby otworzyć aplikację Marinara Engine z telefonu, tabletu lub innego komputera w tej samej sieci. Dla urządzenia w innej sieci użyj zamiast tego [Tailscale](#connect-from-anywhere-with-tailscale).
+
+Zanim zaczniesz, umożliw innym urządzeniom dostęp do serwera:
+
+- **Programy uruchamiające** (`start.bat`, `start.sh`, `start-termux.sh`, instalator dla systemu Windows): nie trzeba nic robić. Nasłuchują na każdym interfejsie sieciowym.
+- **Aplikacja desktopowa:** wykonaj instrukcje z sekcji [Zezwalanie na połączenia z innych urządzeń](installation/desktop-app.md#let-other-devices-connect).
+- **Docker lub Podman:** wykonaj instrukcje z sekcji [Otwieranie aplikacji Marinara Engine z innego urządzenia](installation/containers.md#open-marinara-from-another-device).
+- **`pnpm start`:** ustaw `HOST=0.0.0.0` w `.env` i uruchom ponownie.
+- **Aplikacja na Androida:** Marinara działająca w aplikacji odpowiada tylko tej aplikacji, więc inne urządzenia nie mogą jej otworzyć.
+
+1. Skonfiguruj logowanie (zobacz [Opcja 1](#option-1-login-recommended)). Z innego urządzenia możesz to zrobić na stronie blokującej dostęp, używając jednorazowego kodu konfiguracji z logu serwera.
+2. Na komputerze, na którym działa Marinara, przejdź do **Settings → Advanced → Access** (ustawienia, zaawansowane, dostęp). Pod **Open on a phone or tablet** (otwarcie na telefonie lub tablecie) zobaczysz adres i jego kod QR, na przykład `http://192.168.1.50:7860`. Jeśli adresów jest kilka, wybierz ten dla sieci, z której korzysta drugie urządzenie.
+3. Na drugim urządzeniu zeskanuj kod QR aparatem lub otwórz adres w przeglądarce. W aplikacji na Androida [połącz się z nią](installation/android-app.md#connect-to-marinara-on-another-device).
+4. Zaloguj się nazwą użytkownika i hasłem. Aby dodać kolejne urządzenia bez wpisywania hasła, użyj **Add a device** (Dodaj urządzenie) w **Settings → Advanced → Access**.
+
+Na drugim urządzeniu nie używaj `127.0.0.1` ani `localhost`. Taki adres oznacza samo to urządzenie. Na iPhonie lub iPadzie możesz potem zapisać aplikację Marinara na ekranie początkowym: zobacz [Dodawanie do ekranu początkowego](installation/ios-pwa.md#add-to-home-screen).
+
+<a id="find-the-address-yourself"></a>
+
+### Samodzielne znalezienie adresu
+
+Sekcja **Access** nie pokazuje adresu w kontenerze Docker, bo Marinara nie widzi tam adresu samego komputera. Jeśli wyświetla **Marinara answers only this computer** (Marinara odpowiada tylko temu komputerowi), najpierw ustaw `HOST` zgodnie z opisem powyżej. Aby znaleźć adres:
+
+- Windows (wiersz polecenia): uruchom `ipconfig` i odczytaj **IPv4 Address** (Adres IPv4).
+- Linux: uruchom `hostname -I`.
+- macOS: uruchom `ipconfig getifaddr en0`.
+- Termux: program uruchamiający wypisuje cały adres po `LAN access:`.
+
+Na drugim urządzeniu otwórz `http://<address>:7860`, używając własnej wartości `PORT`, jeśli jest zmieniona. W kontenerze Docker użyj opublikowanego portu.
+
+Jeśli strona w ogóle się nie ładuje, serwer może być nieosiągalny. Sprawdź ustawienie `HOST`, wartość `PORT` i zaporę sieciową. Jeśli zamiast tego pojawia się błąd 403, urządzenie może połączyć się z serwerem, ale nie ma jeszcze pozwolenia na dostęp. Sprawdź ponownie logowanie lub listę dozwolonych adresów. Więcej przyczyn opisuje sekcja [Aplikacja nie ładuje się na telefonie lub innym urządzeniu](TROUBLESHOOTING.md#app-not-loading-on-mobile--another-device).
+
+<a id="connect-from-anywhere-with-tailscale"></a>
 
 ## Łączenie z dowolnego miejsca przez sieć Tailscale
 
@@ -26,7 +54,7 @@ Poza domem albo w innej sieci? Użyj Tailscale: zobacz [Łączenie z dowolnego m
 
 1. Zainstaluj aplikację Tailscale na komputerze, na którym działa aplikacja Marinara, oraz na drugim urządzeniu. Pobierzesz ją ze strony [tailscale.com/download](https://tailscale.com/download).
 2. Na obu urządzeniach zaloguj się w usłudze Tailscale tym samym kontem.
-3. Uruchom aplikację Marinara za pomocą `start.sh`, `start.bat`, `start-termux.sh` albo instalatora Windows. Te sposoby uruchomienia pozwalają innym urządzeniom się połączyć. Jeśli zamiast tego uruchamiasz `pnpm start`, najpierw dodaj `HOST=0.0.0.0` do pliku `.env` (zobacz [Gdzie znajduje się plik .env](#where-the-env-file-lives)).
+3. Uruchom aplikację Marinara za pomocą `start.sh`, `start.bat`, `start-termux.sh` albo instalatora Windows. Te sposoby uruchomienia pozwalają innym urządzeniom się połączyć. Jeśli zamiast tego uruchamiasz `pnpm start`, najpierw dodaj `HOST=0.0.0.0` do pliku `.env` (zobacz [Gdzie znajduje się plik .env](#where-the-env-file-lives)). W przypadku aplikacji desktopowej wykonaj instrukcje z sekcji [Zezwalanie na połączenia z innych urządzeń](installation/desktop-app.md#let-other-devices-connect).
 4. Ustal adres Tailscale komputera, na którym działa aplikacja Marinara. Otwórz na nim aplikację Tailscale albo uruchom polecenie `tailscale ip -4`. Adres zaczyna się od `100.`, na przykład `100.101.102.103`.
 5. Na drugim urządzeniu włącz Tailscale i otwórz w przeglądarce adres `http://100.101.102.103:7860`. Użyj własnego adresu, a także własnej wartości `PORT`, jeśli ją zmieniono. Marinara otworzy się bez strony logowania.
 
@@ -42,19 +70,17 @@ Ze zdalnego urządzenia kopie zapasowe, importy, aktualizacje i inne ryzykowne d
 
 1. Loopback (`127.0.0.1` lub `::1`), czyli sam komputer z serwerem. Nie liczą się do niego goście przekazywani przez odwrotne proxy albo tunel na tym samym komputerze; zobacz [Odwrotne proxy i tunele na tym samym komputerze](#reverse-proxies-and-tunnels-on-the-same-computer).
 2. Urządzenia w sieci Tailscale. Tailscale to narzędzie do prywatnych sieci, a jego adresy mieszczą się w zakresie `100.64.0.0/10`.
-3. Klienty Docker na tym samym komputerze. Marinara rozpoznaje typowy zakres mostka `172.16.0.0/12` oraz dokładną bramę domyślną kontenera, co obejmuje też Docker Desktop i własne pule adresów.
+3. Klienci Docker na tym samym hoście. Marinara rozpoznaje własne sieci kontenera i jego dokładną bramę domyślną, co obejmuje też Docker Desktop i niestandardowe pule adresów, ale tylko gdy nie ustawiono logowania, `IP_ALLOWLIST` ani `TRUSTED_AUTH_PROXY`. Przy `BYPASS_AUTH_DOCKER=true` ufa też całemu zakresowi sieci mostkowej `172.16.0.0/12`, nawet po ustawieniu logowania; zobacz [Kontrola dostępu](CONFIGURATION.md#access-control).
 
 Wszystko inne, na przykład telefon w tej samej sieci Wi-Fi albo klient z publicznego internetu, jest zablokowane do czasu ustawienia logowania. Zablokowane urządzenie, które otworzy aplikację Marinara w przeglądarce, widzi ciemną stronę konfiguracyjną. Jej tytuł brzmi **This Marinara Engine install needs a login before remote devices can connect.** Strona ma formularz na jednorazowy kod konfiguracji z logu serwera, więc możesz ustawić logowanie z tego urządzenia.
 
 Bez żadnej zmiany i bez ustawienia hasła Marinara nadal wpuszcza tylko te trzy zaufane źródła. To bezpieczne ustawienie domyślne.
 
+<a id="where-the-env-file-lives"></a>
+
 ## Gdzie znajduje się plik .env
 
-Wszystkie ustawienia dostępu znajdują się w pliku `.env` w głównym folderze projektu, obok `package.json`. Jeśli tego pliku jeszcze nie ma, skopiuj przykładowy:
-
-```bash
-cp .env.example .env
-```
+Lokalizacja `.env` zależy od sposobu instalacji aplikacji Marinara Engine: aplikacja desktopowa przechowuje go w swoim folderze danych, Docker w `/app/data/.env`, a pozostałe instalacje w folderze projektu. Marinara tworzy pusty plik przy pierwszym uruchomieniu. Tabelę i instrukcje dodawania wiersza znajdziesz w sekcji [Edycja pliku .env](CONFIGURATION.md#edit-the-env-file).
 
 Otwórz plik `.env` w dowolnym edytorze tekstu. Większość ustawień dostępu działa w ciągu kilku sekund, bez restartu: dotyczy to Basic Auth, listy dozwolonych adresów IP, sekretu administratora i źródeł CSRF. Kilka ustawień niskiego poziomu nadal wymaga restartu, w tym `PORT`, `HOST` oraz ścieżki do certyfikatu HTTPS.
 
@@ -64,13 +90,14 @@ Czasem inne urządzenia w ogóle nie docierają do serwera i zamiast błędu 403
 HOST=0.0.0.0
 ```
 
-Programy uruchamiające (`start.bat`, `start.sh`) ustawiają `HOST=0.0.0.0` za ciebie. Bezpośrednie uruchomienie `pnpm start` tego nie robi.
+Programy uruchamiające (`start.bat`, `start.sh`, `start-termux.sh`) ustawiają `HOST=0.0.0.0` za ciebie. Bezpośrednie uruchomienie `pnpm start` ani aplikacja desktopowa tego nie robią.
 
 Domyślny adres wiązania zależy od sposobu uruchomienia aplikacji Marinara Engine:
 
 | Sposób uruchomienia | Domyślna wartość `HOST` |
 | --- | --- |
 | `pnpm start`, `start-local.bat` | `127.0.0.1` |
+| Aplikacja desktopowa | `127.0.0.1`, chyba że jej plik `.env` ustawia `HOST` |
 | `start.sh`, `start.bat`, instalator Windows, `start-termux.sh` | `0.0.0.0` |
 | Obraz Docker | `0.0.0.0` wewnątrz kontenera |
 | `docker-compose.yml` | Publikuje port tylko na `127.0.0.1` |
@@ -85,6 +112,8 @@ Czytaj po kolei i zatrzymaj się przy pierwszym pasującym punkcie.
 4. Proxy logowania w twojej sieci, na przykład tinyauth, Authelia albo Authentik, już pyta każdego gościa o logowanie. Przeczytaj [Proxy logowania (forward auth)](#login-proxies-forward-auth).
 
 Logowanie to najbardziej elastyczny wybór. Działa z każdego adresu IP, nie wymaga konfiguracji na każdym urządzeniu, a każda przeglądarka pozostaje zalogowana.
+
+<a id="option-1-login-recommended"></a>
 
 ## Opcja 1: Logowanie (zalecana)
 
@@ -113,9 +142,9 @@ Potem wykonaj te kroki na zdalnym urządzeniu.
 2. Zaloguj się na stronie logowania swoją nazwą użytkownika i hasłem.
 3. Aplikacja powinna się załadować. Przeglądarka pozostaje zalogowana do roku, dopóki jej nie wylogujesz. Skrypty i klienci API wysyłają nazwę użytkownika i hasło z każdym żądaniem (Basic Auth).
 
-Aby zalogować inne urządzenie bez wpisywania hasła, użyj kodu parowania. Na zalogowanym urządzeniu otwórz **Settings → Advanced → Access** i wybierz **Add a device**. Potem wpisz kod na stronie logowania nowego urządzenia. Kod działa raz, przez kilka minut. Wygasły kod dostaje własny komunikat; utwórz nowy. W sekcji **Signed-in devices** widzisz każde urządzenie z jego sposobem logowania i datą pierwszego logowania. Możesz wylogować każde urządzenie, także to, z którego korzystasz. Możesz też zmienić albo usunąć hasło. Do tego Marinara prosi o obecne hasło, chyba że pracujesz na komputerze, na którym działa aplikacja Marinara, albo ustawiono `ADMIN_SECRET`.
+Aby zalogować inne urządzenie bez wpisywania hasła, użyj kodu parowania. Na zalogowanym urządzeniu otwórz **Settings → Advanced → Access** i wybierz **Add a device**. Potem wpisz kod na stronie logowania nowego urządzenia. Kod działa raz, przez kilka minut. Jeśli kod wygasł, pojawi się informujący o tym komunikat. Utwórz nowy kod. W sekcji **Signed-in devices** widzisz każde urządzenie z jego sposobem logowania i datą pierwszego logowania. Możesz wylogować każde urządzenie, także to, z którego korzystasz. Możesz też zmienić albo usunąć hasło. Do tego Marinara prosi o obecne hasło, chyba że pracujesz na komputerze, na którym działa aplikacja Marinara, albo ustawiono `ADMIN_SECRET`.
 
-Jeśli zapomnisz hasła, uruchom `node scripts/reset-login.mjs` w folderze aplikacji Marinara na komputerze, na którym ona działa. W kontenerze Docker uruchom `docker exec <container> node scripts/reset-login.mjs`. To usuwa logowanie ustawione w aplikacji i wylogowuje każdą przeglądarkę. Jeśli serwer nasłuchuje poza loopbackiem, wypisuje wtedy nowy kod konfiguracji. Tylko jeśli to polecenie nie zadziała, usuń zamiast tego `.remote-login.json` i `.remote-sessions.json` z folderu danych. Przy domyślnym `/app/data` uruchom `docker exec <container> rm -f /app/data/.remote-login.json /app/data/.remote-sessions.json`; jeśli zmieniono `DATA_DIR`, użyj tego folderu. Logowania w `.env`, które zmieniasz w `.env`, to nie dotyczy.
+Jeśli zapomnisz hasła, uruchom `node scripts/reset-login.mjs` w folderze aplikacji Marinara na komputerze, na którym ona działa. W kontenerze Docker uruchom `docker exec <container> node scripts/reset-login.mjs`. To usuwa logowanie ustawione w aplikacji i wylogowuje każdą przeglądarkę. Jeśli serwer nasłuchuje poza loopbackiem, wypisuje wtedy nowy kod konfiguracji. Tylko jeśli to polecenie nie zadziała, usuń zamiast tego `.remote-login.json` i `.remote-sessions.json` z folderu danych. Przy domyślnym `/app/data` uruchom `docker exec <container> rm -f /app/data/.remote-login.json /app/data/.remote-sessions.json`; jeśli zmieniono `DATA_DIR`, użyj tego folderu. Aby zmienić dane logowania ustawione w `.env`, edytuj `.env`.
 
 **Serwer bez interfejsu graficznego i przeglądarki?** To zależy od sposobu uruchomienia aplikacji Marinara (zobacz wyżej **Domyślny adres nasłuchiwania zależnie od sposobu uruchomienia aplikacji Marinara**). Uruchomiona przez `start.sh` (lub inny program uruchamiający, który ustawia `HOST=0.0.0.0`) nasłuchuje na wszystkich interfejsach i wypisuje kod konfiguracji w logu: otwórz `http://<server-address>:7860` na innym urządzeniu i wpisz ten kod. Uruchomiona przez `pnpm start` nasłuchuje tylko na pętli zwrotnej i nie wypisuje kodu konfiguracji. Wtedy na swoim komputerze uruchom `ssh -L 7860:127.0.0.1:7860 user@server`, otwórz tam `http://localhost:7860` i użyj **Ustawienia**.
 
@@ -132,6 +161,8 @@ Część klientów pomija hasło nawet przy włączonym Basic Auth:
 - Adres `/api/health`, dzięki czemu monitory dostępności dalej działają. Odwiedzający, który nie może otworzyć aplikacji, dostaje tylko `{"status": "ok"}`; informacje o wersji, systemie i modelach zostają na tym komputerze, w zaufanych sieciach i w zalogowanych przeglądarkach.
 
 Ważne: Basic Auth tylko koduje hasło, ale go nie szyfruje. Ktoś, kto podsłuchuje niezaszyfrowane połączenie, odczyta je bez trudu. Przy udostępnianiu aplikacji Marinara w publicznym internecie połącz Basic Auth z HTTPS (zobacz niżej).
+
+<a id="option-2-ip-allowlist"></a>
 
 ## Opcja 2: lista dozwolonych adresów IP
 
@@ -163,6 +194,8 @@ Egzekwowanie listy da się wyłączyć na chwilę, bez kasowania jej zawartości
 IP_ALLOWLIST_ENABLED=false
 ```
 
+<a id="serving-over-https"></a>
+
 ## Udostępnianie przez HTTPS
 
 HTTPS szyfruje połączenie za pomocą TLS. TLS to szyfrowanie, które zamienia zwykły adres `http` w bezpieczny adres `https`. Zawsze używaj HTTPS przy instalacji dostępnej spoza w pełni zaufanej sieci prywatnej, zwłaszcza razem z Basic Auth.
@@ -179,6 +212,8 @@ SSL_KEY=/path/to/key.pem
 2. Odwrotne proxy. Postaw aplikację Marinara za nginx, Caddy, Traefik albo Cloudflare Tunnel. Proxy obsługuje część HTTPS i przekazuje ruch do aplikacji Marinara zwykłym HTTP na tym samym komputerze. Najpierw przeczytaj sekcję [Odwrotne proxy i tunele na tym samym komputerze](#reverse-proxies-and-tunnels-on-the-same-computer).
 
 Zanim ustawisz `SSL_CERT` i `SSL_KEY`, potrzebujesz certyfikatu i klucza. Do użytku lokalnego wygenerujesz je narzędziem `mkcert`, a dla publicznej domeny narzędziem `certbot`. Jeśli plików brakuje albo nie da się ich odczytać, serwer zatrzymuje się przy starcie i podaje dokładne ścieżki, których szukał.
+
+<a id="the-admin-secret-and-privileged-actions"></a>
 
 ## Sekret administratora i działania uprzywilejowane
 
@@ -199,6 +234,8 @@ Sekret może utworzyć także urządzenie, które już go ma. Urządzenie zalogo
 Przy instalacji w kontenerze Docker przeglądarka łączy się z aplikacją Marinara przez sieć Docker, więc Marinara nie traktuje jej jako tego samego komputera. Pierwszy sekret ustaw zamiast tego w pliku `.env` (zobacz niżej).
 
 Aby zmienić sekret, kliknij **Replace admin secret** (zastąpienie sekretu administratora). Stary sekret przestaje działać na każdym urządzeniu. Aby go wyłączyć, kliknij **Remove admin secret** (usunięcie sekretu administratora). Marinara przechowuje tylko odcisk sekretu, w pliku `.admin-secret.json` w folderze danych. Usunięcie tego pliku również usuwa sekret.
+
+<a id="set-the-admin-secret-in-env"></a>
 
 ### Ustawianie sekretu administratora w pliku .env
 
@@ -228,6 +265,8 @@ Kiedy działanie uprzywilejowane nie uda się na zdalnym urządzeniu, Marinara p
 
 Załóżmy, że łączysz aplikację Marinara z lokalnym dostawcą AI, na przykład takim, który działa na tym samym komputerze. Żądanie może zostać odrzucone z komunikatem o "private, loopback, metadata, or reserved IP range". To inne zabezpieczenie, nazywane ochroną SSRF. SSRF to skrót od server-side request forgery, czyli fałszowania żądań po stronie serwera. Blokuje ono wywołania serwera pod adresy prywatne, dopóki nie zostaną dopuszczone. Adresy komputera, na którym działa aplikacja Marinara (`localhost`, `127.0.0.1`), i nazwy `.local` są zawsze dozwolone; inne adresy w sieci lokalnej są odrzucane, dopóki nie ustawisz `PROVIDER_LOCAL_URLS_ENABLED=true` (usługi obrazów: `IMAGE_LOCAL_URLS_ENABLED`). Komunikat błędu i sprawdzanie adresu w edytorze połączenia podają nazwę zmiennej. Zobacz [Łączenie z modelem lokalnym lub na własnym serwerze](connections/local-self-hosted.md#reach-a-server-on-another-computer) i [Konfiguracja serwera](CONFIGURATION.md), gdzie jest pełna lista.
 
+<a id="locked-out-after-updating"></a>
+
 ## Zablokowany dostęp po aktualizacji
 
 Nowsze wersje wymagają logowania, gdy wizyta przychodzi przez odwrotne proxy, tunel, Tailscale Serve lub Tailscale Funnel. Starsze wersje wpuszczały takie wizyty bez hasła. Jeśli teraz widzisz stronę logowania, stronę konfiguracji albo **403**, to jest powód.
@@ -244,13 +283,19 @@ Aby wrócić:
 
 Marinara prosi wyszukiwarki, aby nie indeksowały jego stron (`X-Robots-Tag: noindex, nofollow`). Nie chroni to twojej instalacji i nie usuwa stron, które są już zindeksowane. Aby zachować prywatność instalacji, użyj opisanych wyżej kontroli dostępu.
 
+<a id="reference"></a>
+
 ## Informacje szczegółowe
 
 Poniższe szczegóły dotyczą konfiguracji wykraczających poza sieć domową: zaufanych sieci, odwrotnego proxy albo tunelu, proxy logowania i komunikatu o zablokowanym zapisie (CSRF).
 
+<a id="private-network-bypass-reference"></a>
+
 ### Pominięcie ochrony w sieci prywatnej (opis)
 
-Kilka flag znosi blokadę dla zaufanej sieci prywatnej. Służą do specjalnych konfiguracji. Lepszym wyborem jest logowanie. Tak jak lista dozwolonych adresów IP, wymagają adresu IP, `localhost`, własnej nazwy tego komputera albo nazwy z `TRUSTED_HOSTS` na pasku adresu (zobacz [Opcja 2](#option-2-ip-allowlist)). Flagi i ich ryzyko opisuje [Kontrola dostępu](CONFIGURATION.md#access-control).
+Kilka flag znosi te ograniczenia dostępu dla zaufanej sieci prywatnej. Służą do specjalnych konfiguracji. Lepszym wyborem jest logowanie. Podobnie jak lista dozwolonych adresów IP działają tylko wtedy, gdy w pasku adresu jest adres IP, `localhost`, własna nazwa tego komputera albo nazwa z `TRUSTED_HOSTS` (zobacz [Opcja 2](#option-2-ip-allowlist)). Flagi i ich ryzyko opisuje [Kontrola dostępu](CONFIGURATION.md#access-control).
+
+<a id="tailscale-and-docker-bypass"></a>
 
 ### Pominięcie dla sieci Tailscale i kontenerów Docker
 
@@ -258,15 +303,19 @@ Domyślnie Marinara ufa urządzeniu, które łączy się bezpośrednio przez two
 
 W środowiskach Docker Desktop, OrbStack i rootless Docker każde urządzenie korzystające z opublikowanego portu widać pod adresem bramy Docker. Jeśli opublikujesz port na wszystkich interfejsach (`-p 7860:7860`) i nie ustawisz logowania, wejdzie każdy w twojej sieci. Zostaw port na `127.0.0.1` albo najpierw ustaw logowanie. Dziennik serwera ostrzega o tym przy starcie.
 
+<a id="reverse-proxies-and-tunnels-on-the-same-computer"></a>
+
 ### Odwrotne proxy i tunele na tym samym komputerze
 
-Odwrotne proxy albo tunel na komputerze, na którym działa Marinara, na przykład nginx, Caddy, Traefik, HAProxy, Cloudflare Tunnel, Tailscale Serve lub Funnel albo ngrok, łączy się z aplikacją Marinara Engine przez loopback. Marinara odróżnia jego gości od ciebie po nagłówku przekazywania, który dodaje proxy: `Forwarded`, `X-Forwarded-For`, `X-Real-IP`, `X-Forwarded-Host`, `X-Forwarded-Proto`, `CF-Connecting-IP`, `True-Client-IP`, nagłówkach tożsamości Tailscale albo `Via`. Każde takie żądanie traktuje wtedy tak, jak należy, czyli jako żądanie zdalnego gościa:
+Odwrotne proxy albo tunel na komputerze, na którym działa Marinara, na przykład nginx, Caddy, Traefik, HAProxy, Cloudflare Tunnel, Tailscale Serve lub Funnel albo ngrok, łączy się z aplikacją Marinara Engine przez loopback. Marinara odróżnia gości proxy od ciebie po nagłówku przekazywania, który dodaje proxy. Może to być `Forwarded`, `X-Forwarded-For`, `X-Real-IP`, `X-Forwarded-Host`, `X-Forwarded-Proto`, `CF-Connecting-IP`, `True-Client-IP`, jeden z nagłówków tożsamości Tailscale albo `Via`. Każde takie żądanie traktuje wtedy tak, jak należy, czyli jako żądanie zdalnego gościa:
 
 - Obowiązuje logowanie (zobacz [Opcja 1](#option-1-login-recommended)). Bez niego goście widzą stronę konfiguracyjną. Ustaw logowanie w **Settings** na tym komputerze albo w `.env`.
 - `IP_ALLOWLIST` blokuje przekazywanych gości, bo proxy ukrywa ich prawdziwe adresy.
 - Działania uprzywilejowane wymagają sekretu administratora, a funkcje dostępne tylko przez loopback pozostają niedostępne.
 
 Twoja własna przeglądarka na tym komputerze, otwarta pod adresem `http://127.0.0.1:7860` albo `http://localhost:7860`, nadal działa bez hasła.
+
+<a id="add-a-forwarding-header"></a>
 
 #### Dodawanie nagłówka przekazującego
 
@@ -284,7 +333,7 @@ Dla HAProxy dodaj tę linię do sekcji `defaults` albo `backend`:
 option forwardfor
 ```
 
-Bez nagłówka przekazującego Marinara może odróżnić gościa od ciebie tylko po nagłówku Host wskazującym inny komputer (domenę lub adres w sieci LAN), po stronie przeglądarki pod innym adresem albo po HTTP/1.0, którego nginx przed wersją 1.29.7 używa domyślnie. Wszystko inne liczy się jako ten komputer i pomija logowanie. nginx od wersji 1.29.7 używa HTTP/1.1 i wysyła `Host: 127.0.0.1:7860`, więc skrypt wywołujący proxy wygląda jak twoja własna przeglądarka. Proxy przekazujące nagłówek Host gościa pozwala mu wysłać `Host: localhost`. Gdy Marinara wykryje gościa przekazanego przez proxy bez nagłówka przekazującego, log serwera o tym ostrzega, a **Ustawienia → Zaawansowane → Dostęp** wymienia gości proxy pod **Mogą otworzyć aplikację Marinara bez hasła:**.
+Bez nagłówka przekazywania Marinara odróżni gościa od ciebie tylko po nagłówku Host, który wskazuje inny komputer (domenę albo adres w sieci LAN), po stronie w przeglądarce otwartej pod innym adresem albo po HTTP/1.0, którego nginx w wersjach starszych niż 1.29.7 używa domyślnie. Wszystko inne liczy się jako ten komputer i pomija logowanie. nginx 1.29.7 i nowsze wersje używają HTTP/1.1 i wysyłają `Host: 127.0.0.1:7860`, więc skrypt, który wywołuje proxy, wygląda jak twoja własna przeglądarka. Proxy, które przekazuje dalej nagłówek Host gościa, pozwala gościowi wysłać `Host: localhost`. Gdy Marinara zauważy gościa przekazanego przez proxy bez nagłówka przekazywania, dziennik serwera ostrzega o tym, a **Settings → Advanced → Access** pokazuje gości proxy pod nagłówkiem **These can open Marinara without a password:** (lista urządzeń wpuszczanych bez hasła).
 
 Narzędzia przekazujące surowe połączenia, takie jak `socat` albo `ssh -R`, nie mogą dodawać nagłówków, więc ich ruch wygląda na lokalny. Nie publikuj nimi aplikacji Marinara Engine.
 
@@ -298,6 +347,8 @@ MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true
 `REQUIRE_AUTH_FOR_LOOPBACK_PROXY=true` to wartość domyślna: goście proxy muszą się zalogować. `MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true` sprawia, że ryzykowne działania wymagają sekretu administratora także na tym komputerze, więc żądanie, które przejdzie bez nagłówka, nadal nie może z nich korzystać. Najpierw ustaw sekret administratora w pliku `.env` (zobacz [Ustawianie sekretu administratora w pliku .env](#set-the-admin-secret-in-env)).
 
 Jeśli twoje proxy już wymusza logowanie każdego gościa, zanim cokolwiek przekaże, zobacz [Proxy logowania (forward auth)](#login-proxies-forward-auth).
+
+<a id="login-proxies-forward-auth"></a>
 
 ### Proxy logowania (forward auth)
 
@@ -349,6 +400,8 @@ marinara.example.com {
 
 Dla Traefika i nginx postępuj według przewodnika forward-auth swojego proxy. Marinara nie potrzebuje niczego więcej poza adresem proxy.
 
+<a id="why-is-my-save-blocked-csrf"></a>
+
 ### Dlaczego zapis jest blokowany (CSRF)
 
 CSRF to skrót od cross-site request forgery, czyli fałszowania żądań między witrynami. To zabezpieczenie nie pozwala innej otwartej stronie po cichu zmieniać czegokolwiek w aplikacji Marinara bez twojej zgody. Działa automatycznie i nie ma ustawienia, które trzeba włączyć.
@@ -378,4 +431,4 @@ Loopback, zwykłe adresy w sieci LAN, Tailscale (`100.64.0.0/10`) i mostek Docke
 
 - [Konfiguracja serwera](CONFIGURATION.md) – pełna lista ustawień z pliku `.env` i przypadki brzegowe.
 - [Rozwiązywanie problemów w aplikacji Marinara Engine](TROUBLESHOOTING.md) – błędy połączeń, dostęp z urządzeń mobilnych i więcej.
-- [Najczęściej zadawane pytania](FAQ.md) – szybkie omówienie dostępu do aplikacji Marinara z innego urządzenia.
+- [Najczęściej zadawane pytania](FAQ.md) – krótkie odpowiedzi na częste pytania.

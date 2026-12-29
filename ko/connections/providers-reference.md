@@ -52,7 +52,7 @@
 
 구독형 서비스 3곳에서는 **API key**(API 키)와 주소 입력란이 표시되지 않습니다. 임베딩도 제공하지 않습니다. 설치와 로그인 절차는 [Claude, ChatGPT, Grok 구독 연결](subscription-clis.md)에서 설명하며, 이 가이드는 플랜 사용량도 다룹니다.
 
-중계 서비스는 키 하나로 여러 회사의 모델을 쓸 수 있는 서비스입니다. OpenRouter와 NanoGPT가 중계 서비스입니다. 게이트웨이는 직접 실행하거나 빌려 쓰는 프록시에 같은 개념을 적용한 것입니다.
+중계 서비스는 키 하나로 여러 회사의 모델을 쓸 수 있는 서비스입니다. OpenRouter와 NanoGPT가 중계 서비스입니다. 게이트웨이는 같은 방식으로 작동하며 직접 실행하거나 빌려 쓰는 프록시입니다.
 
 ## 서비스별 참고 사항
 
@@ -97,7 +97,7 @@ Google 문서를 따른 Marinara 코드의 주석에 따르면, **Gemini 4 Argon
 
 Marinara는 이전 메시지의 캐시가 남아 있도록 OpenRouter에 각 채팅을 같은 백엔드에 유지해 달라고 요청합니다. 스위치가 꺼져 있어도 작동합니다. **Preferred provider**를 설정하면 그 백엔드로 고정됩니다.
 
-OpenAI가 직접 GPT-5.6 이상을 실행하면 채팅 기록이 캐시된 상태로 유지됩니다. Google Vertex가 실행하면 새 메시지는 캐시에서 시스템 프롬프트만 읽으며, 변경하지 않은 프롬프트를 다시 보낼 때만 전체를 캐시에서 읽습니다. Azure, Amazon Bedrock 등 OpenRouter가 GPT 요청을 보내는 다른 서비스는 테스트하지 않았습니다. OpenRouter가 OpenAI를 먼저 시도하게 하려면 모델의 **Preferred provider**를 `openai`로 설정하세요. OpenAI가 요청을 받을 수 없으면 OpenRouter가 다른 서비스로 보낼 수 있으며, 그 메시지는 캐시 없이 채팅 기록을 다시 읽습니다.
+OpenAI가 직접 GPT-5.6 이상을 실행하면 채팅 기록이 캐시에 유지됩니다. Google Vertex가 실행하면 새 메시지는 캐시에서 시스템 프롬프트만 읽습니다. 같은 프롬프트를 변경 없이 다시 보낼 때만 전체 프롬프트를 캐시에서 읽습니다. Azure와 Amazon Bedrock처럼 OpenRouter가 GPT를 보내는 다른 서비스는 테스트되지 않았습니다. OpenRouter가 OpenAI를 먼저 시도하게 하려면 모델의 **Preferred provider**를 `openai`로 설정하세요. OpenAI가 요청을 받을 수 없으면 OpenRouter가 다른 서비스로 보낼 수 있으며, 그 메시지는 캐시 없이 채팅 기록을 다시 읽습니다.
 
 메시지 사이에 프롬프트 앞부분이 그대로 유지될 때 캐싱으로 가장 많이 절약할 수 있습니다. [프롬프트 캐싱](../prompts/conditional-prompts.md#prompt-caching)을 참고하세요.
 
@@ -118,7 +118,7 @@ OpenAI가 직접 GPT-5.6 이상을 실행하면 채팅 기록이 캐시된 상�
 
 NanoGPT 구독이 있다면 연결에서 현재 할당량을 확인할 수 있습니다.
 
-1. 연결 행의 **⋯**을 클릭하고 **Edit connection**(계정 편집)를 고른 다음 **Usage and balance**(사용량 및 잔액)를 여세요.
+1. 연결 행의 **⋯** 을 클릭하고 **Edit connection**(계정 편집)를 고른 다음 **Usage and balance**(사용량 및 잔액)를 여세요.
 2. 외부 조회가 꺼져 있으면 **Turn on**(켜기)을 클릭하세요. 관리 키를 추가하려면 **Add a usage-only key**(사용량 전용 키 추가)를 클릭하고 키를 붙여넣은 다음 **Show usage**(사용량 표시)를 클릭하세요.
 3. **Show the usage meter on the card**(카드에 사용량 미터 표시)를 켜고 저장하세요.
 
@@ -147,9 +147,9 @@ GLM 5.4는 GLM Coding Plan 전용입니다. 연결의 **Address**를 `https://ap
 
 ### DeepSeek
 
-**DeepSeek**는 `deepseek-flash`와 `deepseek-v4-pro`를 제공합니다. DeepSeek는 기본적으로 사고 기능을 사용합니다. **Reasoning Effort**(추론 강도)는 DeepSeek 자체 단계를 사용하며, **Off**(꺼짐)를 고르면 해당 요청에서 사고 기능을 끕니다. DeepSeek는 중간 단계 요청을 High로 처리합니다. 사고 내용은 평소와 같은 생각 과정 표시로 답변에 나타납니다.
+**DeepSeek**는 `deepseek-flash`와 `deepseek-v4-pro`를 제공합니다. DeepSeek는 기본적으로 사고 기능을 사용합니다. **Reasoning Effort**는 DeepSeek 자체 단계를 사용하며, **Off**를 고르면 해당 요청에서 사고 기능을 끕니다. DeepSeek는 **Medium**(중간) 요청을 **High**(높음)로 처리합니다. 사고 내용은 평소와 같은 생각 과정 표시로 답변에 나타납니다.
 
-일부 파라미터는 적용되지 않으므로 패널에 표시되지 않습니다. **Verbosity**(상세도), **Top K**, 페널티 설정은 지원이 종료되어 무시됩니다. **Temperature**(온도)와 **Top P**는 한 쌍입니다. DeepSeek는 한 번에 둘 중 하나만 사용하기 때문입니다. 사고 기능이 꺼져 있으면 **Temperature**가, 켜져 있으면 **Top P**가 표시됩니다.
+일부 파라미터는 적용되지 않으므로 패널에 표시되지 않습니다. **Verbosity**(상세도), **Top K**, 페널티 설정은 지원이 종료되어 무시됩니다. DeepSeek는 한 번에 **Temperature**(온도)와 **Top P** 중 하나만 사용합니다. 사고 기능이 꺼져 있으면 **Temperature**가, 켜져 있으면 **Top P**가 표시됩니다.
 
 DeepSeek에 연결할 때는 **OpenAI**에 DeepSeek의 주소를 지정하지 말고 전용 타일을 사용하세요. OpenAI 서비스는 OpenAI 모델을 전제로 하므로, DeepSeek 모델에서는 생성 설정 항목을 숨기고 지정한 설정을 거의 보내지 않습니다.
 
@@ -220,13 +220,17 @@ Marinara가 기본으로 쓸 음성 연결을 고르려면 Connections 페이지
 
 Game마다 오디오 생성을 켜거나, Roleplay의 명령 설정에서 **Sound effects**(효과음)를 켜서 `[sound: description]`을 사용하세요. Gacha Forge에는 별도의 오디오 생성 설정이 있습니다. 생성을 꺼도 기본 제공 Game 오디오는 계속 사용할 수 있습니다.
 
+<a id="embeddings"></a>
+
 ## 임베딩
 
 임베딩은 텍스트를 숫자 목록으로 바꿔 Marinara가 관련 텍스트를 찾을 수 있게 합니다. 로어북 시맨틱 검색과 Memory Recall(기억 회상)이 임베딩을 사용합니다. 채팅 서비스는 대부분 모델의 **Edit model** 창에서 **More**(더보기) → **Semantic search (embeddings)**(시맨틱 검색) 아래에서 임베딩 모델과 선택 사항인 **Embedding endpoint URL**(임베딩 엔드포인트 URL)을 설정할 수 있습니다.
 
-**Anthropic**, **Claude (Subscription)**, **OpenAI (ChatGPT)**, **Grok CLI (Subscription)**은 임베딩을 만들 수 없습니다. 이런 서비스에서는 **Embedding provider**(임베딩 연결) 드롭다운으로 다른 연결을 빌려 쓰세요. OpenAI 호환 연결, **Google Gemini**, **Built-in model**(내장 모델) 등을 쓸 수 있습니다.
+**Anthropic**, **Claude (Subscription)**, **OpenAI (ChatGPT)**, **Grok CLI (Subscription)** 은 임베딩을 만들 수 없습니다. 이런 서비스에서는 **Embedding provider**(임베딩 연결) 드롭다운으로 다른 연결을 빌려 쓰세요. OpenAI 호환 연결, **Google Gemini**, **Built-in model**(내장 모델) 등을 쓸 수 있습니다.
 
-자체 임베딩 설정이 없는 모든 연결에 임베딩 소스 하나를 쓰려면 Connections 페이지의 Main model 아래에서 **Jobs ›**를 클릭한 다음 **Embeddings**(임베딩)를 클릭하세요. **Marinara's own search**(없음, 내장 로컬 모델)는 내장 임베딩 모델을 계속 사용합니다. 계정에 직접 설정한 임베딩 모델이나 **Embedding provider**가 여전히 우선합니다. 이 값을 바꾼 뒤에는 로어북과 기억을 다시 벡터화하세요. [로어북 시맨틱 검색](../lorebooks/semantic-search.md)을 참고하세요.
+자체 임베딩 설정이 없는 모든 연결에 임베딩 소스 하나를 쓰려면 Connections 페이지의 Main model 아래에서 **Jobs ›** 를 클릭한 다음 **Embeddings**(임베딩)를 클릭하세요. **Marinara's own search**(없음, 내장 로컬 모델)는 내장 임베딩 모델을 계속 사용합니다. 계정에 직접 설정한 임베딩 모델이나 **Embedding provider**가 여전히 우선합니다. 이 값을 바꾼 뒤에는 로어북과 기억을 다시 벡터화하세요. [로어북 시맨틱 검색](../lorebooks/semantic-search.md)을 참고하세요.
+
+<a id="built-in-embedding-model"></a>
 
 ### 내장 임베딩 모델
 
@@ -244,7 +248,7 @@ Nemotron-3.5-Embed-1B는 이미지도 읽습니다. 이 모델을 **Embeddings**
 
 ### 내장 임베딩 모델
 
-Marinara는 계정 없이 내 컴퓨터에서 임베딩 모델을 실행할 수 있습니다. **Connections**를 열고 **Built-in**(내장) 탭의 **Built-in model**을 여세요. **Built-in model (embeddings)**까지 내려가 **Model**에서 모델을 골라 다운로드하세요. **Use for Embeddings**를 누르면 **Embeddings** 작업에 그 모델을 사용합니다.
+Marinara는 계정 없이 내 컴퓨터에서 임베딩 모델을 실행할 수 있습니다. **Connections**를 열고 **Built-in**(내장) 탭의 **Built-in model**을 여세요. **Built-in model (embeddings)** 까지 내려가 **Model**에서 모델을 골라 다운로드하세요. **Use for Embeddings**를 누르면 **Embeddings** 작업에 그 모델을 사용합니다.
 
 | 모델 | 다운로드 | 적합한 용도 |
 | --- | --- | --- |
@@ -256,7 +260,9 @@ Nemotron-3.5-Embed-1B는 이미지도 읽습니다. 이 모델을 **Embeddings**
 
 모델을 안전하게 전환할 수 있습니다. Marinara는 두 모델의 벡터를 섞지 않습니다. 전환한 뒤에는 로어북과 기억을 다시 벡터화하세요. 파일 페이지, 에셋 매칭과 배경 이미지는 자동으로 다시 준비됩니다.
 
-## 타임아웃
+<a id="timeouts"></a>
+
+## 타임아웃 설정
 
 느린 모델은 채팅 답변과 에이전트 호출에 대한 서버의 타임아웃에 걸릴 수 있습니다. 관련 서버 설정은 [서버 설정 참고 문서](../CONFIGURATION.md)에 있습니다.
 

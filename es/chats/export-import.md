@@ -2,8 +2,6 @@
 
 Guarda un chat en un archivo, compártelo como una historia legible o vuelve a cargar un archivo de chat de Marinara o de SillyTavern (otra app de chat de roleplay). Puedes exportar un chat, una parte de un chat o muchos chats a la vez.
 
-<a id="file-formats-you-will-see"></a>
-
 ## Formatos de archivo que verás
 
 | Formato | Qué es | ¿Se puede volver a importar? |
@@ -15,9 +13,9 @@ Guarda un chat en un archivo, compártelo como una historia legible o vuelve a c
 
 Los archivos **Markdown** y **Story** omiten los mensajes del sistema y los mensajes que están ocultos para ti. La importación de chats acepta únicamente archivos `.jsonl`, así que exporta como **JSONL** si quieres importar el chat más tarde.
 
-Un archivo **JSONL** deja fuera algunas direcciones guardadas con el chat: el webhook de Discord Mirror, la dirección de DeepLX, la clave de DeepL y la dirección de Intiface. Importar tampoco las trae nunca. Si las usas, vuelve a introducirlas en **Ajustes del chat** del chat importado.
+Un archivo **JSONL** deja fuera algunas direcciones guardadas con el chat: el webhook de Discord Mirror, la dirección de DeepLX, la clave de DeepL y la dirección de Intiface. La importación también ignora estas direcciones. Si las usas, vuelve a introducirlas en **Ajustes del chat** del chat importado.
 
-Un archivo **JSONL** del chat completo también conserva la memoria del chat: los recuerdos de Memory Recall de cualquier chat y, en un chat de Roleplay, sus resúmenes de escenas, recuerdos y ajustes de Advanced Memory. Un chat importado los conserva en esta instalación o en otra. Sus personajes se asocian primero por id y luego por nombre. El archivo no contiene vectores de búsqueda, así que tu fuente de embeddings los reconstruye en segundo plano después de la importación. Advanced Memory recuerda sus escenas desde la primera respuesta, y los recuerdos de Memory Recall se recuperan una vez que se crean sus vectores. Una exportación de un rango omite la memoria.
+Un archivo **JSONL** del chat completo también conserva la memoria del chat: las memorias de Memory Recall de cualquier chat y, en un chat de Roleplay, los resúmenes de escena, los recuerdos personales y los ajustes de Advanced Memory. El chat importado conserva esta memoria, tanto si lo importas en esta instalación como en otra. Sus personajes se emparejan primero por id y luego por nombre. El archivo no incluye vectores de búsqueda, así que tu fuente de embeddings los reconstruye en segundo plano después de la importación. Advanced Memory recuerda sus escenas desde la primera respuesta, y las memorias de Memory Recall se recuperan en cuanto se construyen sus vectores. Una exportación de un intervalo deja la memoria fuera.
 
 ## Exportar un solo chat
 
@@ -51,6 +49,8 @@ Marinara exporta todos los mensajes desde el primero hasta el último que elegis
 
 Tu navegador descarga un archivo `.zip` con una transcripción JSONL por chat. La exportación en lote siempre usa **JSONL**. Consulta [Gestionar tu lista de chats](managing-chats.md#selecting-multiple-chats).
 
+<a id="import-a-chat-as-a-new-chat"></a>
+
 ## Importar un chat como un chat nuevo
 
 Esto crea un chat nuevo a partir de un archivo `.jsonl` guardado por Marinara o exportado desde SillyTavern.
@@ -68,7 +68,7 @@ Si no funcionó: un pequeño mensaje en la parte inferior de la pantalla dice **
 
 Esto carga un archivo `.jsonl` en un chat que ya tienes, como una rama nueva. Consulta [Ramas de chat](branches.md).
 
-1. Abre el chat que debe recibir la rama.
+1. Abre el chat al que quieres añadir la rama.
 2. Abre **Ajustes del chat**, despliega **Ramas de chat** y haz clic en **Import**.
 3. Elige tu archivo `.jsonl`.
 
@@ -83,4 +83,4 @@ Dos ajustes deciden si el texto oculto entra en los archivos de exportación. Am
 | **Include reasoning in exports** (Incluir el razonamiento en las exportaciones) | Añade el pensamiento guardado del modelo a todos los formatos. En los archivos **Markdown** y **Story**, aparece en una sección plegable **Thinking** (Pensamiento) debajo del mensaje. |
 | **Include private notes in exports** (Incluir las notas privadas en las exportaciones) | Añade tus notas privadas de los mensajes a las exportaciones **JSONL** y **Text**. |
 
-> **Advertencia:** mantén ambos desactivados antes de compartir una transcripción. El razonamiento oculto y las notas privadas pueden contener cosas que no querías enviar.
+> **Advertencia:** mantén ambos desactivados antes de compartir una transcripción. El razonamiento oculto y las notas privadas pueden contener cosas que no querías compartir.

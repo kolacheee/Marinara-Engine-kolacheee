@@ -13,11 +13,12 @@ Roleplay(角色扮演) 是用来讲故事的聊天模式。它会在消息背后
 3. 在**登场角色**下选择**角色**和**你的人设**。**添加随机角色**会从尚未加入的角色中，随机掷骰选出一个加入。角色是可选的：不选角色时，页面会显示 `No characters: the AI narrates.`，仍然可以开始。
 4. 在**叙事方式**下检查**模型**和**预设**。默认预设适合大多数聊天。
 5. 回答**预设**下方的故事选择。第一次使用时，**内容尺度**没有默认值，必须先选 **NSFW** 或 **SFW** 才能开始。之后在这台设备上用同一预设新建角色扮演时，会沿用上次的尺度，仍然可以修改。
-6. 点击底部的**开始**。
+6. 点击底部的 **开始**。
 
 底栏会提示还缺什么：**选择模型即可开始**，或**还需做出 1 项故事选择**（点击可跳到对应选项）。页面上的所有内容之后都能在 **Chat settings**(聊天设置) 里修改。
 
 ### 故事选择
+   全新安装不附带智能体。先从 **资料库 → 智能体** 安装你想用的智能体，例如 **Background**、**Expression Engine**、**World State** 或 **Combat**。见[智能体：聊天里的 AI 帮手](../agents/agents-overview.md)。
 
 这些选项来自预设。默认预设 **Marinara's Universal Preset** 中的选项如下：
 
@@ -48,7 +49,7 @@ Roleplay(角色扮演) 是用来讲故事的聊天模式。它会在消息背后
 ## 舞台：背景、立绘和 HUD
 
 - **Background**(背景)：铺在消息后面的整屏图像，切换时会淡入淡出。**Background** 智能体可以每回合挑一张，你也可以给每个聊天固定一张。见 [随故事变化的背景](backgrounds.md)。
-- **Sprites**(立绘)：舞台上的角色图片。每个开启了立绘的角色都可以出现。角色卡上需要有立绘库，否则这个角色的立绘位就是空的。见[角色立绘](../characters/sprites.md)。
+- **Sprites**(立绘)：舞台上的角色图片。每个开启了立绘的角色都可以出现。需要把立绘上传到角色卡上。没有立绘时，这个角色的立绘位就是空的。见[角色立绘](../characters/sprites.md)。
 - **HUD**：你的追踪器（日期、时间、天气、位置、在场角色、物品、任务、属性）。在 **Chat settings → Agents** 里开启。见 [Roleplay 的 HUD 与追踪器](hud-and-trackers.md)。
 
 ### 立绘显示控制
@@ -77,7 +78,7 @@ Roleplay(角色扮演) 是用来讲故事的聊天模式。它会在消息背后
 
 ## 聊天工具
 
-聊天工具是 **Chat settings** 里的各个区域：搜索、分支、摘要、活动上下文、Agent activity、Author's Notes 和 Gallery(图库)。用右上角的 **Chat settings** 按钮打开它（手机上是滑块图标）。每个区域的作用见[聊天设置](../chats/chat-settings.md)，弹出方法见[把区域弹出为独立窗口](../chats/chat-settings.md#popping-a-section-out-into-its-own-window)。
+聊天的工具（搜索、分支、摘要、当前上下文、智能体活动、作者注释、图库）是 **聊天设置** 的分区。用右上角的 **Chat settings** 按钮打开它（手机上是滑块图标）。每个区域的作用见[聊天设置](../chats/chat-settings.md)，弹出方法见[把区域弹出为独立窗口](../chats/windows-and-layouts.md#pop-a-section-out-into-its-own-window)。
 
 ### Author's Notes
 
@@ -100,6 +101,8 @@ Roleplay(角色扮演) 是用来讲故事的聊天模式。它会在消息背后
 
 笔记较长时，在电脑上拖动输入框的底角把它拉大。Author's Notes 在 Game Mode 和 Conversation 模式里的用法完全一样。
 
+<a id="agent-activity"></a>
+
 ## 智能体活动
 
 **Agent activity**(智能体活动) 显示聊天里的智能体做了什么。聊天用上智能体或 Advanced Memory 后，它就会出现。它在 **Chat settings** 里是紧挨着 **Agents** 下方的独立区域，也出现在 Tracker Panel 底部，以及电脑上的 Trackers 窗口底部。
@@ -113,7 +116,7 @@ Roleplay(角色扮演) 是用来讲故事的聊天模式。它会在消息背后
 
 ## 战斗与场景
 
-- Roleplay 带一层轻量的战斗。添加 Combat 智能体，然后点输入框上方的 **Encounter**(遭遇战)。见[战斗遭遇战（Roleplay）](combat-encounters.md)。
+- Roleplay 带一层轻量的战斗。安装并添加 Combat 智能体，然后点输入框上方的 **Encounter**(遭遇战)。见[战斗遭遇战（Roleplay）](combat-encounters.md)。
 - 场景是一条侧分支，用来插一段闪回或去一个支线地点。见[场景：分支出一段角色扮演](scenes.md)。
 - 想引导剧情，见 [Narrative Director 与 Secret Plot](narrative-director.md)。
 - 想按桌面规则游玩、带掷骰检定和人物卡，见[Roleplay：按规则集游玩](rulesets.md)。
@@ -124,112 +127,24 @@ Roleplay(角色扮演) 是用来讲故事的聊天模式。它会在消息背后
 
 ## 命令
 
-这些都是可选功能。命令是角色可以自己执行的动作，以简短的方括号文字写在回复里，比如 `[illustrate: ...]`。Marinara 读到方括号后会执行动作，并把方括号从消息里隐藏掉。
+<a id="turn-on-a-command"></a>
+<a id="illustrations"></a>
+<a id="sound-cues"></a>
+<a id="artifacts-on-demand"></a>
+<a id="whispers-and-secrets"></a>
+<a id="notes-in-a-merged-group"></a>
+<a id="your-private-notes"></a>
+<a id="video-clips"></a>
+<a id="character-interruptions"></a>
 
-### 开启命令
-
-1. 打开 **Chat settings → Agents**，展开 **Commands**(命令)。
-2. 打开顶部的 **Commands** 开关。里面的每个命令一开始都是关闭的。
-3. 开启你想要的命令。灰掉的命令会显示它还缺什么。
-
-- **Illustrations**(插图)、**Video clips**(视频短片)：在这个聊天里添加 Illustrator 智能体。
-- **Combat**(战斗)：在这个聊天里添加 Combat 智能体。
-- **Soundtrack**(配乐)：添加 Music DJ 智能体，并开启智能体。
-- **Whisper**(耳语)：使用单人聊天，或使用 **Individual**(各自独立) 生成的群聊。
-- **音效提示**：播放游戏资源中的音效无需额外设置。要生成新音效，选择一个开启了音效的 Music & Sound Effects 连接。
-- **图库图片**：每个角色图库中带有描述的图片。最多提供最新的 20 张，不包括表情和贴纸。见[描述图片](../characters/galleries.md#describe-pictures)。
-- **Documents**(文档)、**HTML Artifacts**(HTML 物件)、**Personal Notes**(个人笔记)、**Reminders**(提醒)、**Rolls**(掷骰)、**Direct Messages**(私信)、**Interruptions**(打断)：无需额外设置。
-
-**Rolls**、**Combat**、**Documents** 和 **Whisper** 还会询问谁可以使用：**All**(所有) 角色，或者只有 **Narrator**(旁白)。旁白就是你在 **Narrator character**(旁白角色) 下选的那个角色。它可以使用仅限旁白的命令，并能读到所有人的笔记、提醒和耳语。
-
-如果没有成功：灰掉的命令缺少所需的智能体或聊天类型。看看它开关下面的那行说明。
-
-### 插图
-
-开始之前：在聊天里添加 Illustrator 智能体，并开启 **Illustrations**。
-
-这样角色就可以用 `[illustrate: subject="..." characters="..."]` 请求一张图片。图片使用这个聊天的 Illustrator 设置，显示在消息下方。
-
-开启 **Render in-line**(内嵌显示)，每张图片就会显示在消息内部，也就是角色写下这条命令的位置。选中图片可以查看它的提示词，点 **X** 可以移除它。这项设置只对新图片生效。Illustrator 智能体自己生成的图片，以及 Visual Novel(视觉小说) 布局，都不受影响。
-
-你也可以用 `/illustrate` 自己生成一张插图。在 Roleplay 里，这需要 Illustrator 智能体。
-
-### 音效提示
-
-开启**音效提示**，角色就能用 `[sound: description="..."]` 播放短音效。Marinara 会先在[游戏资源](../game/game-assets.md)中查找匹配的音效，包括初始音效、上传的音效和之前生成的音效。查找方式与 Game Mode 相同：根据文件夹名和文件名中的词匹配；开启[按含义匹配资源](../game/game-assets.md#match-assets-by-meaning)后，也会按含义匹配。
-
-**音效来源**决定没有匹配项时怎么处理：
-
-| 选项 | 没有匹配音效时 |
-| --- | --- |
-| **先查资源库，再生成**（默认） | Marinara 用**音效连接**生成新音效，并保存到游戏资源中，供以后的音效提示查找。 |
-| **仅使用资源库** | 不播放音效。Marinara 不会生成任何音效，所以不需要连接。 |
-
-如果没有成功：使用**仅使用资源库**时，上传一个文件名能说明内容的音效，或者开启**按含义匹配资源**。
-
-### 按需生成物件
-
-开启 **HTML Artifacts**，旁白就可以制作一件世界观内的物件，比如一页魔法书、一块招牌、信纸上的一幅草图或一段终端输出。命令是 `[html: prompt="..."]`，不需要智能体。你也可以用 `/html <what you want>` 自己要一件。
-
-回复写完之后，物件会出现在旁白放置命令的位置。在 Visual Novel 布局里只能看到一个标记。一条回复最多生成 3 件物件，每件都是一次单独的模型请求。如果 **Immersive HTML** 智能体设置了连接，请求就用它的连接；否则用默认的智能体连接；再否则用这个聊天的连接。该连接的 **Parallel requests**(并行请求数) 设置（在连接编辑器里）决定同时运行几个。如果只要一张普通的带样式页面，内置的 **Documents** 类型免费，而且立即可用。
-
-旁白看不到物件的 HTML。在之后的回合里，它看到的是一个简短的纯文本版本：物件里可读的文字，外加一行描述它的样子。打开消息下方的“used html command”标记，可以阅读或编辑这段文字，也可以删除物件，删除后旁白的记忆里也不会再有它。如果某次运行失败，标记会说明原因。
-
-### 耳语与秘密
-
-开启 **Whisper**，就能在回复里加入私下的话、秘密和幻象。命令是 `[whisper: character="name" text="the secret"]`。只能指定聊天里的一个角色，或者你的用户角色。只有这个角色、旁白和发送者会在提示词里收到这段文字。发送者是说出耳语的角色；使用 Impersonate 时，发送者就是你的用户角色。未知或有歧义的名字会被忽略，所以秘密不会泄露。
-
-- **Reveal a secret**(揭示秘密) 会在你的屏幕上显示一条耳语。它只改变你看到的内容，不改变角色知道的信息。发给你的用户角色的耳语会立即可见。
-- 用 **Edit whisper**(编辑耳语) 修改文字，然后点 **Save**(保存)。要移除一条耳语，清空它的文字再点 **Save**。**Cancel**(取消) 会保持原样。
-- 你可以在自己的消息里写一条耳语，悄悄说给一个角色听。编辑角色或旁白的消息时，同样的方括号也有效。文字可以跨行，例如 `text="I love you."`。
-- 只包含耳语的消息，对耳语没有送达的角色是隐藏的。
-- 如果你对一条消息使用 **Hide from AI**(对 AI 隐藏)，只对部分角色隐藏，耳语的收件人仍会收到耳语，但收不到消息的其余部分。
-
-智能体也能读取耳语：
-
-- 会读取耳语的智能体有：Echo Chamber、追踪器、Lorebook Keeper 和 Long-Term Memory。在群聊里，**Smart**(智能挑选) 回复顺序也会读取耳语，所以一条耳语可能让那个角色接着回复。
-- 每条耳语都标记为私密，并注明收件人。智能体根据它写出的内容，例如世界书条目或追踪器笔记，仍可能传到其他角色那里。
-- 在房主主持的多人模式房间里，智能体和 **Smart** 回复顺序都收不到耳语。
-- Relationship Tracker 和 Memory Nag 会自行读取聊天，目前还看不到耳语。
-
-### Merged 群聊中的笔记
-
-使用 **Merged (Narrator)**(合并（旁白）) 生成时，一条回复为所有角色发声，所以旁白保管所有笔记和提醒：
-
-- 没有指定角色的笔记属于旁白自己，用来记住故事线索。如果选了 **Narrator character**，笔记就属于那个角色。
-- 旁白也可以为某个角色保留笔记，例如秘密或计划。模型看到的笔记会标明只有该角色知道。
-- 将群聊切换为 **Individual** 生成后，每条笔记仍属于原来的角色。角色重新只能收到自己的笔记，旁白角色仍能读取全部笔记。
-
-### 你的私人笔记
-
-开启 **Personal Notes**，然后在自己的消息里写入 `[notes: content="your private note"]`。只有旁白会收到这些笔记，其他角色和共享智能体都收不到。通过消息的命令详情可以编辑或删除笔记。如果某个角色被禁用或移出群组，旁白就不再收到这个角色的笔记。重新启用这个角色后，笔记会恢复。
-
-你也可以给单条消息记一条笔记：
-
-1. 点击消息上的 **⋯**（**更多操作**），选择 **Bookmark, pin or note**(添加书签、固定或记笔记)。在手机或平板上，改为长按消息。
-2. 填写 **Private note**(私人笔记)。默认情况下它保持私密，不会发送给模型。
-3. 想分享给模型，就开启 **Narrator sees the note**(旁白可见备注)。群聊中，在下方列表里选择角色。只有这个角色会收到这条笔记，附在那条消息旁边。分享需要单人聊天，或使用 **Individual** 生成的群聊。
-
-**Remove note**(删除笔记) 也会停止分享。
-
-### 视频短片
-
-开始之前：在聊天里添加 Illustrator 智能体，并在 Illustrator 的 **Scene videos**(场景视频) 下选择一个视频连接。
-
-开启 **Video clips**，角色就可以用 `[video: subject="the moment" motion="what moves and how the camera moves" characters="names"]` 为关键时刻请求一段短片。模型会收到指令：当这一刻重在动作时，优先用它，而不是 `[illustrate]`。短片从 Illustrator 的 **First frame**(首帧) 设定的图片开始（一张新的 Illustrator 图片、角色的头像或立绘，或者不用图片）。短片准备好后会在回复里播放。只有 **Video Run Interval**(视频运行间隔) 允许时才会提供短片，而且它计入 **Videos per reply**(每条回复的视频数)。
-
-### 角色打断
-
-开启 **Interruptions**，角色就可以在适合打断的时候截断最新一条消息。命令是 `[interrupt: part="a verbatim phrase of at least three words"]`。Marinara 会在回复紧前面的那条消息里找到这个片段，保留到片段为止的文字，并以破折号结尾。对白会保留右引号。如果找不到这个片段，或者匹配到两处，消息保持不变。
-
-想找回原文，打开回复的命令信息，选择 **Restore original message**(恢复原始消息)。重新生成时会先恢复完整的原文，让新回复重新选择。选择已有的备选回复时，会应用那条备选回复的打断，除非你已经恢复过原文。你之后的手动编辑会保留。
+命令是角色可以自行执行的可选操作，写在回复中的简短方括号文本里，例如 `[illustrate: ...]`。角色可以展示[插图](commands.md#illustrations)和[视频片段](commands.md#video-clips)、播放[音效](commands.md#sound-cues)、制作[故事内的物件](commands.md#artifacts-on-demand)、[悄悄透露秘密](commands.md#whispers-and-secrets)、保存[私人笔记](commands.md#your-private-notes)、掷骰、发起战斗和[打断你](commands.md#character-interruptions)。在 **Chat settings → Agents → Commands**(聊天设置 → 智能体 → 命令) 中[开启](commands.md#turn-on-a-command)。各个命令及其要求见 [Roleplay 命令](commands.md)。
 
 ## Echo Chamber
 
-**Echo Chamber** 是一个可选智能体，会给你的场景加上一批实时观众来做出反应，效果像直播弹幕，按定时器不断刷出新反应。在 **Chat settings → Agents** 的 **Echo Chamber** 卡片上开启它。
+**Echo Chamber** 是一个可选智能体，会模拟一批实时观众，对你的场景做出反应。它像直播弹幕一样，定时发布新反应。在 **Chat settings → Agents** 的 **Echo Chamber** 卡片上开启它。
 
 - 电脑上，拖动标题栏可以移动它，拖动边缘可以调整大小。固定后它会保持打开。**X** 会把它收起为可以移动的按钮。
-- 手机上，它最初以小窗口显示在消息上方。拖动标题栏可以移动它，拖动边缘或角落可以调整大小。固定后，点击别处它也会保持打开；锁定可以避免误移动。
+- 手机上，它最初以小窗口显示在消息上方。拖动标题栏可以移动它，拖动边缘或角落可以调整大小。**Pin**(固定) 让窗口在点击别处时也保持打开；**Lock**(锁定) 可以避免误移动。
 - 它会使用 **Settings → Appearance → Chat buttons & windows**(设置 → 外观 → 聊天按钮与窗口) 中的 **Chat widget style**(聊天组件样式)。每个聊天都会记住自己的布局。
 
 ## CYOA 选项
@@ -238,14 +153,14 @@ CYOA 是 Choose Your Own Adventure(自选冒险) 的缩写。CYOA Choices 智能
 
 ## 故障排查
 
-| 症状 | 解决办法 |
+| 症状 | 解决方法 |
 | --- | --- |
 | HUD 里的某个值不对。 | 手动改掉它，再锁定，下一次运行就不会动它。见 [Roleplay 的 HUD 与追踪器](hud-and-trackers.md)。如果数值总是跑偏，换一个更强的智能体模型。 |
 | 立绘不变。 | 检查这个角色有没有立绘库。也可以用 `/emote`。 |
 | 背景一直不换。 | **Background** 智能体是从你的背景库里挑的，所以多加几张背景。见 [随故事变化的背景](backgrounds.md)。 |
 | 重新生成的回复还是走错方向。 | 开启 **Debug mode**，打开 **Agent activity → Injections**，在重新生成之前编辑或重跑保存下来的片段。 |
 
-更多帮助见 [Marinara Engine 故障排查](../TROUBLESHOOTING.md)。
+需要更多帮助，见 [Marinara Engine 故障排查](../TROUBLESHOOTING.md)。
 
 ## 相关指南
 

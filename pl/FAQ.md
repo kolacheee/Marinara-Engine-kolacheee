@@ -4,27 +4,36 @@ Krótkie odpowiedzi na częste pytania o aplikację Marinara Engine. Każda z ni
 
 ## Jak otworzyć aplikację Marinara Engine na telefonie lub innym urządzeniu?
 
-Marinara działa jako serwer na jednym komputerze, a otwiera się ją w przeglądarce. Skrypty startowe pozwalają innym urządzeniom dotrzeć do serwera, ale kontrola dostępu blokuje je, dopóki nie ustawisz logowania (nazwy użytkownika i hasła) na komputerze-hoście. Do tego czasu zdalne urządzenie widzi tylko stronę **Access blocked** (dostęp zablokowany).
+Marinara działa jako serwer na jednym komputerze, a otwiera się ją w przeglądarce na drugim urządzeniu. Inne urządzenia pozostają zablokowane, dopóki serwer nie będzie osiągalny i nie zostanie ustawione logowanie (nazwa użytkownika i hasło). Do tego czasu zdalne urządzenie widzi stronę **Access blocked** (dostęp zablokowany) z formularzem na jednorazowy kod konfiguracji z logu serwera. Urządzenie łączące się bezpośrednio przez sieć Tailscale przy użyciu jej adresu IP nie potrzebuje logowania: zobacz [Łączenie z dowolnego miejsca przez sieć Tailscale](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale).
 
-1. Zostaw aplikację Marinara Engine uruchomioną na komputerze-hoście.
-2. Sprawdź lokalny adres IP hosta. W systemie Windows uruchom `ipconfig` i odczytaj wartość **IPv4 Address**. W systemie macOS lub Linux uruchom `hostname -I`.
-3. Na drugim urządzeniu otwórz w przeglądarce adres `http://<host IP>:7860`, na przykład `http://192.168.1.42:7860`. `7860` to domyślny port.
-4. Ustaw logowanie. Otwórz aplikację Marinara Engine na drugim urządzeniu: strona blokady ma formularz **Setup code** (kod konfiguracji). Znajdź jednorazowy kod w logu serwera na komputerze-hoście (w kontenerze Docker uruchom `docker logs <container> 2>&1 | grep "setup code"`), a potem wpisz go razem z nową nazwą użytkownika i hasłem. Możesz też otworzyć **Settings → Advanced → Access** (ustawienia, zaawansowane, dostęp) w przeglądarce, która jest już zalogowana na hoście.
-5. Zaloguj się. Aby dodać kolejne urządzenia bez wpisywania hasła, użyj **Add a device** (dodanie urządzenia) w **Settings → Advanced → Access**.
-
-W zwykłych instalacjach komputerowych ten sam komputer (`127.0.0.1`) nie potrzebuje hasła. Odwrotne proxy na tym samym komputerze liczy się jako zdalny gość i wymaga logowania. Wszystkie opcje, kody konfiguracji i kontenery Docker opisuje przewodnik [Dostęp zdalny](REMOTE_ACCESS.md#option-1-login-recommended). Dla urządzeń w różnych sieciach użyj sieci Tailscale: zobacz [Łączenie z dowolnego miejsca przez sieć Tailscale](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale). Jeśli nie możesz się połączyć, zajrzyj do przewodnika [Rozwiązywanie problemów](TROUBLESHOOTING.md).
+Gdy to zrobisz, otwórz **Settings → Advanced → Access** (ustawienia, zaawansowane, dostęp) na komputerze serwera. W sekcji **Open on a phone or tablet** (otwórz na telefonie lub tablecie) zeskanuj kod QR drugim urządzeniem albo wpisz wyświetlony adres. Aplikacja desktopowa i kontener Docker wymagają wcześniej jednego dodatkowego kroku. Wszystkie kroki opisuje sekcja [Dostęp z telefonu lub tabletu](REMOTE_ACCESS.md#access-from-a-phone-or-tablet). Dla urządzeń w różnych sieciach użyj [sieci Tailscale](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale). Jeśli nie możesz się połączyć, zobacz [Aplikacja nie ładuje się na telefonie lub innym urządzeniu](TROUBLESHOOTING.md#app-not-loading-on-mobile--another-device).
 
 ## Czy jest aplikacja mobilna Marinara?
 
-Osobnej, natywnej aplikacji nie ma. Na telefonie lub tablecie korzystaj z aplikacji internetowej w przeglądarce. Większość przeglądarek oferuje opcję **Add to Home Screen** (dodanie do ekranu głównego) albo **Install App** (instalacja aplikacji), która zapisuje ją jako PWA (stronę internetową, która otwiera się jak aplikacja, bez paska przeglądarki).
+Tak, na Androida. [Aplikacja na Androida](installation/android-app.md) uruchamia aplikację Marinara na samym telefonie, a może też otworzyć aplikację Marinara na innym urządzeniu.
 
-W systemie Android możesz też [pobrać najnowszy plik APK](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk). Uruchamia on aplikację Marinara Engine na telefonie przez środowisko Termux. Zobacz [Przewodnik instalacji na Android (Termux)](installation/android-termux.md). Na urządzeniach iPhone i iPad zobacz [Przewodnik po PWA na iOS / iPadOS](installation/ios-pwa.md).
+Na każdym telefonie lub tablecie możesz też otworzyć aplikację Marinara Engine z innego urządzenia w przeglądarce. Większość przeglądarek oferuje opcję **Add to Home Screen** (dodanie do ekranu głównego) albo **Install App** (instalacja aplikacji), która zapisuje ją jako PWA (stronę internetową, która otwiera się jak aplikacja, bez paska przeglądarki). Na urządzeniach iPhone i iPad zobacz [Przewodnik po PWA na iOS / iPadOS](installation/ios-pwa.md).
 
-W aplikacji na system Android ekran uruchamiania oferuje opcje **Open in browser** (otwórz w przeglądarce), **Retry connection** (ponów połączenie) i **Install / Start Marinara**. Aby później zmienić wybór, użyj **Ustawienia → Wygląd → Układ → Otwórz program uruchamiający dla Androida (aplikacja lub przeglądarka)**. Starsze pliki APK logują się ręcznie pod adresem `/android-login`.
+## Czy jest aplikacja desktopowa Marinara?
+
+Tak, dla systemów Windows, macOS i Linux. Działa we własnym oknie i nie potrzebuje przeglądarki, Node.js ani Git. Zobacz [Przewodnik instalacji aplikacji desktopowej](installation/desktop-app.md).
+
+## Który plik na system Android jest mi potrzebny?
+
+Wydanie może mieć dwa pliki na system Android. To osobne aplikacje.
+
+- `marinara-engine-android-app.apk` to aplikacja na system Android. Działa na telefonie samodzielnie. Użyj tego pliku.
+- `marinara-engine-android.apk` to plik APK dla środowiska Termux, czyli wcześniejszy sposób. Otwiera aplikację Marinara Engine, która działa w środowisku Termux, i potrafi za ciebie skonfigurować Termux. Zobacz [Przewodnik instalacji na Android (Termux)](installation/android-termux.md).
+
+W aplikacji z pliku APK dla środowiska Termux ekran uruchamiania oferuje opcje **Open in browser** (otwórz w przeglądarce), **Retry connection** (ponów połączenie) i **Install / Start Marinara**. Aby później zmienić wybór, użyj **Ustawienia → Wygląd → Układ → Otwórz program uruchamiający dla Androida (aplikacja lub przeglądarka)**. Starsze pliki APK logują się ręcznie pod adresem `/android-login`.
+
+## Czy mogę dalej używać instalatora dla systemu Windows, skryptów startowych albo środowiska Termux?
+
+Tak, na razie. Późniejsze wydanie je usunie. Instalator dla systemu Windows i skrypty startowe zastępuje aplikacja desktopowa, a środowisko Termux – aplikacja na system Android. Jak zabrać ze sobą czaty i postacie, opisuje sekcja [Przeniesienie istniejącej instalacji do aplikacji](UPGRADING.md#move-an-existing-install-into-an-app). Docker, Podman i uruchamianie ze źródeł przez `pnpm start` zostają.
 
 ## Czy mogę grać z innymi osobami?
 
-Tak. Opcjonalna gra wieloosobowa pozwala kilku osobom dzielić jedną sesję Conversation, Roleplay lub Game. Każdy uczestnik włącza ustawienie, a potem hostuje albo dołącza. Goście nie potrzebują klucza AI. Hasło nie czyni nieznanego gospodarza bezpiecznym. Przed włączeniem przeczytaj [konfigurację, ostrzeżenia i ograniczenia gry wieloosobowej](CONFIGURATION.md#optional-multiplayer).
+Tak. Opcjonalna gra wieloosobowa pozwala kilku osobom dzielić jedną sesję Conversation, Roleplay lub Game. Każdy uczestnik włącza ustawienie, a potem hostuje albo dołącza. Goście nie potrzebują klucza AI. Hasło nie czyni nieznanego gospodarza bezpiecznym. Przed włączeniem przeczytaj przewodnik [Gra wieloosobowa](settings/multiplayer.md), który opisuje konfigurację, ostrzeżenia i ograniczenia.
 
 ## Jakie są trzy tryby czatu?
 
@@ -104,11 +113,11 @@ Otwórz **Ustawienia → Dane → Kopie zapasowe i przywracanie** i kliknij **Po
 
 ## Jak działają rozszerzenia i czy da się importować kod z zewnątrz?
 
-Domyślnie szkice rozszerzeń Personal Extension tworzy tylko Professor Mari. Szkic na starcie jest wyłączony, a przed jego uruchomieniem zatwierdzasz dokładny kod. Import z zewnątrz jest ukryty, dopóki host nie ustawi `ENABLE_EXTERNAL_EXTENSIONS=true` w pliku `.env`, a ty nie zaakceptujesz ostrzeżenia w **Ustawienia → Zaawansowane → Bezpieczeństwo**. Zobacz [Rozszerzenia osobiste](extending/personal-extensions.md).
+Domyślnie szkice rozszerzeń Personal Extension tworzy tylko Professor Mari. Szkic na starcie jest wyłączony, a przed jego uruchomieniem zatwierdzasz dokładny kod. Import z zewnątrz jest ukryty, dopóki host nie ustawi `ENABLE_EXTERNAL_EXTENSIONS=true` w pliku `.env`, a ty nie zaakceptujesz ostrzeżenia w **Ustawienia → Zaawansowane → Bezpieczeństwo**. Gdy Marinara działa na telefonie w aplikacji na Androida, rozszerzenia od innych osób się nie uruchamiają. Żeby ich używać, połącz aplikację z aplikacją Marinara na komputerze. Zobacz [Rozszerzenia osobiste](extending/personal-extensions.md).
 
 ## Gdzie przechowywane są moje dane?
 
-Na komputerze, na którym działa Marinara, w folderze `data` twojej instalacji. Nic nie jest przechowywane w chmurze. Zobacz [Gdzie Marinara przechowuje dane](data/where-data-is-stored.md).
+Na urządzeniu, na którym działa Marinara. Aplikacja na komputer i aplikacja na Androida mają własne foldery danych. Pozostałe instalacje używają folderu `data` w folderze instalacji. Nic nie jest przechowywane w chmurze. Zobacz [Gdzie Marinara przechowuje dane](data/where-data-is-stored.md).
 
 ## Czy aktualizacja skasuje moje dane?
 

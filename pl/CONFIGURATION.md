@@ -4,16 +4,20 @@ Ten przewodnik wymienia ustawienia serwera, które można zmienić za pomocą zm
 
 Połączenia AI, postacie i opcje czatu ustawia się w aplikacji. Jak dodać połączenie AI, opisuje przewodnik [Łączenie z dostawcą AI](connections/connecting-to-a-provider.md).
 
+<a id="edit-the-env-file"></a>
+
 ## Edycja pliku .env
 
 Marinara tworzy pusty plik `.env` przy pierwszym uruchomieniu. Każda linia ma postać `KEY=value`. Linie zaczynające się od `#` to komentarze.
 
 | Instalacja | Gdzie leży `.env` |
 | --- | --- |
-| Zwykła instalacja | Główny folder projektu |
+| Aplikacja desktopowa | [Folder danych](installation/desktop-app.md#find-your-data-and-settings) aplikacji |
+| Instalacja ze źródeł, z instalatora dla systemu Windows albo w środowisku Termux | Główny folder projektu |
 | Oficjalny obraz Docker lub Podman | `/app/data/.env`, w tym samym wolumenie co dane |
+| Aplikacja na system Android | Brak. Na telefonie nie ma takiego pliku do edycji. |
 
-1. Otwórz plik `.env.example` w tym samym folderze. Wymienia on wszystkie ustawienia razem z wartościami domyślnymi.
+1. Otwórz plik `.env.example` w głównym folderze projektu. Wymienia on wszystkie ustawienia razem z wartościami domyślnymi. Jeśli korzystasz z aplikacji desktopowej albo kontenera, przeczytaj [`.env.example` w serwisie GitHub](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/.env.example).
 2. Skopiuj potrzebną linię do `.env`.
 3. Zmień wartość po znaku `=` i zapisz plik.
 
@@ -23,9 +27,13 @@ BASIC_AUTH_USER=alice
 BASIC_AUTH_PASS=correct-horse-battery-staple
 ```
 
-Plik `.env` to dane, a nie skrypt powłoki. Marinara nie wykonuje `$`, `$(...)` ani innej składni powłoki w wartości. Wartość ustawiona już w środowisku programu uruchamiającego ma pierwszeństwo przed tym samym wpisem w `.env`.
+Plik `.env` to dane, a nie skrypt powłoki. Marinara nie wykonuje `$`, `$(...)` ani innej składni powłoki w wartości. Przy starcie serwera wartość ustawiona już w środowisku programu uruchamiającego lub aplikacji desktopowej ma pierwszeństwo przed tym samym wpisem w `.env`. Gdy zapisujesz `.env` w trakcie pracy serwera, obowiązuje każdy wpis z pliku, nawet jeśli w środowisku jest taka wartość. Ustawienia [odczytywane tylko przy starcie](#restart-or-hot-reload) zachowują wartość ze środowiska.
 
-Serwer odczytuje `.env` niezależnie od sposobu uruchomienia. Programy uruchamiające (`start.bat`, `start.sh`, `start-termux.sh`) dodatkowo ustawiają `HOST=0.0.0.0`, żeby inne urządzenia mogły się połączyć, i otwierają przeglądarkę, gdy serwer jest gotowy. `AUTO_OPEN_BROWSER=false` to wyłącza. Przy samym `pnpm start` serwer nasłuchuje tylko na tym komputerze, chyba że ustawisz `HOST`.
+Serwer odczytuje `.env` niezależnie od sposobu uruchomienia. Programy uruchamiające (`start.bat`, `start.sh`, `start-termux.sh`) dodatkowo ustawiają `HOST=0.0.0.0`, żeby inne urządzenia mogły się połączyć, i otwierają przeglądarkę, gdy serwer jest gotowy. `AUTO_OPEN_BROWSER=false` to wyłącza. Przy samym `pnpm start` i w aplikacji desktopowej serwer nasłuchuje tylko na tym komputerze, chyba że ustawisz `HOST`.
+
+Aplikacja desktopowa sama ustala swój folder danych i swój plik `.env`. Wpisy `DATA_DIR` i `MARINARA_ENV_FILE` w tym pliku `.env` ignoruje. Jak przenieść dane, opisuje sekcja [Przenoszenie folderu danych](installation/desktop-app.md#move-the-data-folder). Ścieżka względna w pliku `.env` aplikacji zaczyna się od folderu, w którym leży ten plik.
+
+<a id="restart-or-hot-reload"></a>
 
 ## Ponowne uruchomienie albo przeładowanie w locie
 
@@ -46,6 +54,8 @@ Te ustawienia są odczytywane tylko przy starcie. Zmiana któregokolwiek z nich 
 Programy uruchamiające odczytują `AUTO_UPDATE_ENABLED` przed startem serwera, więc zmiana działa od następnego uruchomienia, a log o niej nie ostrzega.
 
 Ustawienia kontroli dostępu i sekrety (`BASIC_AUTH_USER`, `BASIC_AUTH_PASS`, `IP_ALLOWLIST`, `ADMIN_SECRET`, `CSRF_TRUSTED_ORIGINS`) nie wymagają restartu.
+
+<a id="access-control"></a>
 
 ## Kontrola dostępu
 
@@ -83,16 +93,18 @@ Gdy logowanie nie jest ustawione, serwer przyjmuje połączenia tylko ze źróde
 
 > **Ostrzeżenie:** Szeroki publiczny zakres w `IP_ALLOWLIST`, na przykład `0.0.0.0/0`, może wpuścić klientów z internetu bez logowania. Wpisuj tylko adresy, którym ufasz.
 
+<a id="storage"></a>
+
 ## Przechowywanie danych
 
 | Zmienna | Domyślnie | Do czego służy |
 | --- | --- | --- |
-| `DATA_DIR` | `packages/server/data` | Główny folder wszystkich danych użytkownika. Obrazy Docker ustawiają `/app/data`. |
+| `DATA_DIR` | `packages/server/data` | Główny folder wszystkich danych użytkownika. Obrazy Docker ustawiają `/app/data`. Aplikacja desktopowa ma [własny folder](data/where-data-is-stored.md#find-the-data-folder) i ignoruje tę linię w swoim pliku `.env`. |
 | `FILE_STORAGE_DIR` | folder `storage` wewnątrz `DATA_DIR` | Zmienia folder przechowywania plików. |
 | `ENCRYPTION_KEY` | pusta | Klucz, który szyfruje zapisane klucze API. |
-| `MARINARA_MAX_RESIDENT_CHATS` | `32`; `8` w systemie SteamOS i w środowisku Termux | Największa liczba czatów trzymanych naraz w pamięci. Po przekroczeniu limitu najdawniej używany czat bez niezapisanych zmian jest po chwili usuwany z pamięci (nigdy z dysku). Tworzenie kopii zapasowej lub przeszukiwanie wszystkich czatów zwalnia pamięć zajmowaną przez całą bibliotekę po pięciu minutach bezczynności. Nieprawidłowy tekst powoduje powrót do wartości domyślnej platformy. Wartości dodatnie poniżej `2` są podnoszone do `2`. `0` wyłącza usuwanie z pamięci i utrzymuje wszystko wczytane aż do restartu. |
-| `MARINARA_NODE_HEAP_MB` | połowa pamięci, najwyżej `4096`, tylko gdy domyślny limit środowiska Node jest niższy od tej wartości | Limit pamięci serwera w MiB, odczytywany przez programy uruchamiające ze środowiska lub pliku `.env`. Jawnie podana opcja `--max-old-space-size` w `NODE_OPTIONS` ma pierwszeństwo. Jeśli serwerowi nadal zabraknie pamięci, program uruchamiający informuje o tym prostymi słowami i uruchamia go ponownie, chyba że pamięci zabrakło w ciągu minuty od uruchomienia lub serwer był już uruchamiany ponownie trzy razy w tej godzinie; wtedy uruchom go ponownie samodzielnie. |
-| `MARINARA_EAGER_STORAGE` | wyłączone | `1` wczytuje przy starcie wszystkie czaty, jak przed wersją 2.4.5. Przy dużych profilach zużywa znacznie więcej pamięci. Wymaga restartu. |
+| `MARINARA_MAX_RESIDENT_CHATS` | `32`; `8` w systemie SteamOS i w środowisku Termux | Największa liczba czatów trzymanych naraz w pamięci. Po przekroczeniu limitu najdawniej używany czat bez niezapisanych zmian jest po chwili usuwany z pamięci (nigdy z dysku). Tworzenie kopii zapasowej lub przeszukiwanie wszystkich czatów wczytuje całą bibliotekę do pamięci, skąd jest ona ponownie usuwana po pięciu minutach bezczynności. Nieprawidłowy tekst powoduje powrót do wartości domyślnej platformy. Wartości dodatnie poniżej `2` są podnoszone do `2`. `0` wyłącza usuwanie z pamięci i utrzymuje wszystko wczytane aż do restartu. |
+| `MARINARA_NODE_HEAP_MB` | połowa pamięci, najwyżej `4096`, tylko gdy domyślny limit środowiska Node jest niższy od tej wartości | Limit pamięci serwera w MiB, odczytywany przez programy uruchamiające ze środowiska lub pliku `.env`. Jawnie podana opcja `--max-old-space-size` w `NODE_OPTIONS` ma pierwszeństwo. Jeśli serwerowi nadal zabraknie pamięci, program uruchamiający wyświetla jasny komunikat i uruchamia go ponownie, chyba że pamięci zabrakło w ciągu minuty od uruchomienia lub serwer był już uruchamiany ponownie trzy razy w tej godzinie; wtedy uruchom go ponownie samodzielnie. |
+| `MARINARA_EAGER_STORAGE` | wyłączone | `1` wczytuje przy starcie wszystkie czaty. Przy dużych profilach zużywa znacznie więcej pamięci. Wymaga restartu. |
 
 Wygeneruj klucz szyfrujący i wklej go do `ENCRYPTION_KEY`:
 
@@ -103,6 +115,8 @@ openssl rand -hex 32
 Marinara trzyma dane w zwykłych plikach JSON, więc kopie zapasowe można kopiować i czytać. Co zawiera każdy folder, wyjaśnia przewodnik [Gdzie Marinara przechowuje dane](data/where-data-is-stored.md).
 
 Aby przechowywać dane w udziale sieciowym, ustaw `DATA_DIR` na jego folder i połącz udział przed uruchomieniem Marinara. Zobacz [Brak dostępu do folderu sieciowego lub zewnętrznego](TROUBLESHOOTING.md#cannot-access-a-network-or-external-folder).
+
+<a id="logging-levels"></a>
 
 ## Poziomy logowania
 
@@ -125,6 +139,8 @@ Aby przechowywać dane w udziale sieciowym, ustaw `DATA_DIR` na jego folder i po
 
 W terminalu serwer wypisuje czytelne linie. W innych miejscach, na przykład w logach kontenera Docker, serwer produkcyjny wypisuje linie JSON. Program uruchamiający dla środowiska Termux żąda czytelnych linii. Logowanie po stronie przeglądarki jest osobne i `LOG_LEVEL` nim nie steruje.
 
+<a id="timeouts"></a>
+
 ## Limity czasu
 
 Limit czasu to najdłuższy czas, przez jaki serwer czeka na powolne zadanie. Otwórz **Ustawienia → Zaawansowane → Limity czasu i ponawianie**, żeby zmienić w sekundach limity dla tekstu, agentów, promptów obrazów w trybie Game, obrazów, wideo, ComfyUI i embeddingów. Wyższe limity pomagają wolnym lokalnym backendom. Nie mogą obejść limitu ustawionego przez usługę. Zapis wymaga uprawnień administratora serwera.
@@ -136,8 +152,8 @@ Wartości podaje się w milisekundach, chyba że nazwa mówi inaczej. Wartości 
 | Zmienna | Domyślnie | Do czego służy |
 | --- | --- | --- |
 | `CHAT_GENERATION_TIMEOUT_MS` | `300000` (5 min) | Limit czasu do pierwszego tokenu i przerwy między fragmentami dla odpowiedzi w trybach Conversation, Roleplay i Game. Także budżet czasu dla zadań w tle bez własnego limitu (Professor Mari, odświeżanie zakładki Noodle, odpowiedzi w zakładce Slurp). Zakres `10000`-`3600000`. Nie zmienia limitów dla agentów, multimediów, embeddingów ani narzędzi. |
-| `FALLBACK_FIRST_OUTPUT_TIMEOUT_MS` | `90000` (90 s) | Tylko dla modelu z ustawionym modelem **Jeśli zawiedzie**: jak długo może milczeć przed pierwszymi słowami. Po tym czasie odpowiada zamiast niego model **Jeśli zawiedzie**. Rozumowanie przesyłane strumieniowo przez model liczy się jako słowa. Ten limit dotyczy tylko odpowiedzi strumieniowych; odpowiedź niestrumieniowa zachowuje zwykłe limity czasu. Zakres `10000`-`3600000`. Modele bez modelu **Jeśli zawiedzie** zachowują `CHAT_GENERATION_TIMEOUT_MS`. |
-| `AGENT_CALL_TIMEOUT_MS` | `300000` (5 min) | Najdłuższa cisza przed jednym wywołaniem modelu przez agenta lub w jego trakcie, również dla agentów do pobrania. Napływające dane odnawiają ten limit. Zakres `10000`-`3600000`. Agent Illustrator zachowuje co najmniej swój wbudowany 30-minutowy limit bezczynności. |
+| `FALLBACK_FIRST_OUTPUT_TIMEOUT_MS` | `90000` (90 s) | Tylko dla modelu, który ma model **If it fails** (jeśli zawiedzie): jak długo może milczeć przed pierwszymi słowami. Potem zamiast niego odpowiada model **If it fails**. Rozumowanie, które model wysyła w streamingu, liczy się jako słowa. Ten limit dotyczy tylko odpowiedzi w streamingu; odpowiedź bez streamingu zachowuje zwykłe limity czasu. Zakres `10000`-`3600000`. Modele bez modelu **If it fails** zachowują `CHAT_GENERATION_TIMEOUT_MS`. |
+| `AGENT_CALL_TIMEOUT_MS` | `300000` (5 min) | Najdłuższa cisza przed jednym wywołaniem modelu przez agenta lub w jego trakcie, również dla agentów do pobrania. Napływające dane rozpoczynają odliczanie od nowa. Zakres `10000`-`3600000`. Agent Illustrator zachowuje co najmniej swój wbudowany 30-minutowy limit bezczynności. |
 | `GAME_DYNAMIC_IMAGE_PROMPT_TIMEOUT_MS` | `45000` (45 s) | Górna granica łącznego czasu wywołania modelu, które zamienia scenę w trybie Game na prompt obrazu. Zakres `10000`-`3600000`. |
 | `EMBEDDING_TIMEOUT_MS` | `300000` (5 min) | Czas na jedno żądanie embeddingu. |
 | `IMAGE_GEN_TIMEOUT_MS` | `1800000` (30 min) | Czas na jedno żądanie generowania obrazu. |
@@ -150,6 +166,8 @@ Wartości podaje się w milisekundach, chyba że nazwa mówi inaczej. Wartości 
 | `MAX_TOOL_ROUNDS` | `100` | Największa liczba rund wywołań narzędzi, po której model musi odpowiedzieć. Tura w trybie Game dostaje najwyżej 4, agent 16, a uzupełnianie lorebooka 64, albo tę wartość, jeśli jest niższa. |
 
 Gdy zapisujesz w galerii obraz 4K z natywnego API Gemini, Marinara zapisuje obraz na dysku w miarę jego odbierania. Obowiązują stałe limity: 128 MiB na odpowiedź, 80 MiB na plik obrazu i 20 megapikseli na obraz.
+
+<a id="privileged-apis-admin_secret"></a>
 
 ## Uprzywilejowane API (ADMIN_SECRET)
 
@@ -169,10 +187,10 @@ Na komputerze, na którym działa serwer, te działania zwykle udają się bez s
 | `UPDATES_APPLY_DISABLED` | nieustawiona | Odmawia każdego wgrania aktualizacji po stronie serwera, łącznie ze zmianą kanału. Ma pierwszeństwo przed `UPDATES_APPLY_ENABLED`. Ustawiają ją programy uruchamiające dla trybu deweloperskiego i testów e2e. |
 | `UPDATES_ALLOW_REMOTE_APPLY` | `false` | Pozwala zdalnemu urządzeniu wgrywać aktualizacje, gdy poda prawidłowy sekret. |
 | `HAPTICS_ALLOW_REMOTE` | `false` | Pozwala zdalnemu urządzeniu uruchamiać działania haptyczne, gdy poda prawidłowy sekret. |
-| `CUSTOM_TOOL_SCRIPT_ENABLED` | `false` | Włącza własne narzędzia skryptowe. Przy narzędziach niesprawdzonych lub zaimportowanych zostaw wyłączone. |
+| `CUSTOM_TOOL_SCRIPT_ENABLED` | `false` | Włącza własne narzędzia skryptowe. Przy narzędziach niesprawdzonych lub zaimportowanych zostaw wyłączone. Gdy Marinara działa w aplikacji mobilnej na samym telefonie, użyj zamiast tego **Run custom script tools** (uruchamianie własnych narzędzi skryptowych) w **Settings → Advanced → Custom script tools** (ustawienia, zaawansowane, własne narzędzia skryptowe). |
 | `MARI_DB_ALLOW_UNSAFE_TRANSFORMS` | `false` | Pozwala uruchamiać skrypty przekształcające bazę danych asystentki Professor Mari na komputerach bez piaskownicy systemu operacyjnego (macOS Seatbelt lub Linux Bubblewrap, używanych, gdy są dostępne). Zostaw wyłączone, chyba że skrypt został przez ciebie przejrzany. |
-| `ENABLE_CUSTOM_AGENT_REPOS` | `false` | Włącza ręczny podgląd i synchronizację repozytoriów agentów z serwisu GitHub na stronie Agenci. Zobacz [Własne repozytoria agentów](#custom-agent-repositories). |
-| `ENABLE_EXTERNAL_EXTENSIONS` | `false` | Pierwsza z dwóch bram dla importu rozszerzeń od osób trzecich. Zobacz [Rozszerzenia zewnętrzne](#external-extensions). |
+| `ENABLE_CUSTOM_AGENT_REPOS` | `false` | Włącza ręczny podgląd i synchronizację repozytoriów agentów z serwisu GitHub na stronie Agenci. Zobacz [Dodawanie własnego repozytorium agentów](agents/agent-repositories.md#add-a-custom-agent-repository). |
+| `ENABLE_EXTERNAL_EXTENSIONS` | `false` | Pierwsze z dwóch ustawień potrzebnych do importu rozszerzeń od osób trzecich. Zobacz [Zezwalanie na import od osób trzecich](extending/personal-extensions.md#allow-third-party-imports). |
 | `IMPORT_ALLOWED_ROOTS` | pusta | Foldery, które import zbiorczy może czytać bez tokena z okna wyboru plików. |
 | `PROFILE_EXPORT_JSON_LIMIT_BYTES` | `268435456` (256 MiB) | Największy pojedynczy eksport profilu w formacie JSON, jaki zbuduje serwer. |
 
@@ -191,9 +209,13 @@ Domyślnie żądania wychodzące do usług AI, usług obrazów i webhooków odrz
 
 Jak podłączyć model lokalny albo samodzielnie hostowany, opisuje przewodnik [Podłączanie modelu lokalnego lub samodzielnie hostowanego](connections/local-self-hosted.md).
 
+<a id="feature-switches"></a>
+
 ## Przełączniki funkcji
 
-Opcjonalne zachowania serwera, na przykład ponawianie nieudanych wywołań dostawcy (**Ustawienia → Zaawansowane → Limity czasu i ponawianie**) albo utrzymywanie stałych wyborów grup lorebooka (**Ustawienia → Zaawansowane → Księgi wiedzy**), mają przełączniki w ustawieniach. Wszystkie są początkowo wyłączone poza opcją **Odzyskuj usunięte wiadomości czatu**, która jest włączona. Kilka z nich ma zmienną, która po ustawieniu wygrywa z przełącznikiem. [Przełączniki funkcji](configuration/features.md#overview) zawierają jedną tabelę wszystkich przełączników: ich wartości domyślne, położenie w ustawieniach, zmienne i informacje o tym, czy zmiana wymaga restartu. Wymieniają też przełączniki dostępne tylko w pliku `.env` dla skryptów, rozszerzeń innych twórców, repozytoriów agentów i gry wieloosobowej.
+Opcjonalne zachowania serwera, na przykład ponawianie nieudanych wywołań dostawcy (**Ustawienia → Zaawansowane → Limity czasu i ponawianie**) albo utrzymywanie stałych wyborów grup lorebooka (**Ustawienia → Zaawansowane → Księgi wiedzy**), mają przełączniki w ustawieniach. Wszystkie są początkowo wyłączone poza opcją **Odzyskuj usunięte wiadomości czatu**, która jest włączona. Kilka z nich ma zmienną, która po ustawieniu wygrywa z przełącznikiem. [Przełączniki funkcji](settings/features.md#switches-at-a-glance) zawiera jedną tabelę ze wszystkimi przełącznikami: ich wartości domyślne, położenie w ustawieniach, zmienne i informacje o tym, czy zmiana wymaga restartu. Wymieniają też przełączniki dostępne tylko w pliku `.env` dla skryptów, rozszerzeń innych twórców, repozytoriów agentów i gry wieloosobowej.
+
+<a id="marinara-notices"></a>
 
 ## Powiadomienia Marinara
 
@@ -205,7 +227,7 @@ Powiadomienia to krótkie ostrzeżenia od opiekunów projektu, na przykład o pr
 - Powiadomienie to zwykły tekst z limitem rozmiaru. Linki zostają tylko wtedy, gdy prowadzą do `https://github.com/Pasta-Devs/`. Powiadomienie nie może niczego zainstalować, uruchomić ani zmienić.
 - Powiadomienia widzisz tylko ty: na komputerze z serwerem, z adresu z `IP_ALLOWLIST` albo po zalogowaniu się. Inni odwiedzający dostają pustą listę.
 
-Żeby wyłączyć powiadomienia, ustaw `MARINARA_NOTICES_ENABLED=false`.
+Żeby wyłączyć powiadomienia, ustaw `MARINARA_NOTICES_ENABLED=false`. Gdy Marinara działa w aplikacji mobilnej na samym telefonie, wyłącz zamiast tego **Marinara notices** (powiadomienia Marinara) w **Settings → Advanced → Background requests** (ustawienia, zaawansowane, żądania w tle).
 
 > **Ostrzeżenie:** Przy wyłączonych powiadomieniach Marinara nie może poinformować cię o poprawkach bezpieczeństwa ani o wymaganych krokach. Samodzielnie śledź [wydania w serwisie GitHub](https://github.com/Pasta-Devs/Marinara-Engine/releases).
 
@@ -213,160 +235,47 @@ Forki mogą skierować `MARINARA_NOTICES_URL` na własny plik.
 
 Żeby znaleźć serwer powiadomień, a przy włączonym [wychodzącym proxy](#outbound-http-proxy) także to proxy, Marinara czyta plik hosts i wysyła zapytania bezpośrednio do serwerów DNS. Nazwy znane tylko twojej sieci lokalnej, takie jak nazwy `.local` albo krótkie nazwy bez domeny inne niż `localhost`, nie działają. W środowisku Termux serwery DNS to te zapisane w pliku `$PREFIX/etc/resolv.conf`: serwery Google `8.8.8.8` i `8.8.4.4`, chyba że zmienisz ten plik.
 
+<a id="background-model-list-refresh"></a>
+
+## Odświeżanie list modeli w tle
+
+Mniej więcej minutę po uruchomieniu serwer odświeża listy modeli zapisane dla usług online. Później robi to raz dziennie. Pomija połączenia oczekujące na sprawdzenie i te przypisane do wyłączonych kont. Pomija też serwery oznaczone jako lokalne lub rozpoznane jako lokalne po adresie, takim jak `localhost` czy prywatny adres IP.
+
+Serwer pomija listy pobrane w ciągu ostatnich 12 godzin. Jeśli kilka modeli korzysta z tej samej listy, odświeża ją tylko raz. Jeśli odświeżenie listy się nie uda, serwer ponawia próbę po dobie. Po każdym kolejnym niepowodzeniu czeka dwa razy dłużej, najwyżej tydzień.
+
+Aby wyłączyć odświeżanie w tle, ustaw `MODEL_CATALOG_REFRESH=false` i uruchom serwer ponownie. Wpisz dokładnie `false`, małymi literami. Gdy Marinara działa w aplikacji mobilnej na samym telefonie, wyłącz zamiast tego **Background model list refresh** (odświeżanie list modeli w tle) w **Settings → Advanced → Background requests**, a potem zamknij aplikację i otwórz ją ponownie. W panelu **Connections** (Połączenia) nadal możesz ręcznie odświeżyć listę przyciskiem **Refresh model list** (odświeżenie listy modeli).
+
+<a id="optional-multiplayer"></a>
+
 ## Opcjonalna gra wieloosobowa
 
-Udostępnij znajomym nową sesję Conversation, Roleplay lub Game Mode. Każdy uruchamia własną aplikację Marinara. Tylko host potrzebuje połączenia AI do odpowiedzi. Istniejący czat może dostarczyć konfigurację, ale jego wiadomości, notatki i wspomnienia pozostają prywatne.
+<a id="turn-on-multiplayer"></a>
+<a id="host-a-room"></a>
+<a id="join-a-room"></a>
+<a id="play-game-mode-as-a-party"></a>
+<a id="manage-your-character"></a>
+<a id="move-and-fight-together"></a>
+<a id="share-a-scene"></a>
 
-> **Ostrzeżenie:** Graj tylko z osobami, którym ufasz. Host widzi twój adres sieciowy, może zachować udostępniane treści i wysłać je do swoich usług AI. Nigdy nie udostępniaj danych logowania, kluczy API ani danych osobowych i nie instaluj pliku, rozszerzenia ani klienta od hosta.
+Tryb wieloosobowy pozwala znajomym dzielić sesję w trybie Conversation, Roleplay lub Game Mode, każdemu we własnej aplikacji Marinara. Jest domyślnie wyłączony. Instrukcje, ostrzeżenia i ograniczenia znajdziesz w przewodniku [Gra wieloosobowa](settings/multiplayer.md).
 
-### Włączanie trybu wieloosobowego
+<a id="prepare-the-hosts-https-address"></a>
 
-1. Ustaw `MULTIPLAYER_ENABLED=true` w pliku `.env` aplikacji Marinara każdego gracza. Działa tylko dokładna wartość `true`.
-2. Uruchom ponownie każdą aplikację Marinara.
-3. Otwórz **Ustawienia → Zaawansowane → Tryb wieloosobowy**. Przeczytaj ostrzeżenie i wybierz **Włącz tryb wieloosobowy**.
+Te zmienne włączają tryb wieloosobowy i ustawiają certyfikat pokoju:
 
-Tryb wieloosobowy jest domyślnie wyłączony. Te kroki udostępniają kontrolki. Nikt się nie łączy, dopóki nie rozpoczniesz hostowania lub nie dołączysz.
-
-### Przygotowanie adresu HTTPS hosta
-
-Wybierz nazwę dostępną dla aplikacji gości i osobny port pokoju, na przykład `7861`. Zezwól graczom na dostęp do tego portu przez zaporę. Zwykły port aplikacji Marinara zachowaj jako prywatny. Marinara nie przekierowuje portów za ciebie.
-
-Host potrzebuje certyfikatu dla tej nazwy od urzędu, któremu ufają aplikacje gości. Jeśli istniejące `SSL_CERT` i `SSL_KEY` spełniają już oba wymagania, przejdź do [Hostowania pokoju](#host-a-room).
-
-Na przykład przy korzystaniu z Tailscale połącz wszystkie komputery z aplikacją Marinara z tą samą prywatną siecią Tailscale. Włącz MagicDNS i HTTPS w [ustawieniach DNS Tailscale](https://tailscale.com/docs/how-to/set-up-https-certificates). Wydanie certyfikatu umieszcza pełną nazwę urządzenia hosta w publicznym rejestrze.
-
-1. Otwórz terminal w prywatnym folderze na hoście. Zastąp `host.example.ts.net` pełną nazwą hosta w Tailscale i uruchom [polecenie certyfikatu](https://tailscale.com/docs/reference/tailscale-cli#cert).
-
-   ```bash
-   tailscale cert --cert-file=room.crt --key-file=room.key host.example.ts.net
-   ```
-
-2. Ustaw obie ścieżki w pliku `.env` hosta. Zastąp przykłady pełnymi ścieżkami do swoich plików. Zachowaj klucz prywatny na hoście.
-
-   ```text
-   MULTIPLAYER_SSL_CERT=/path/to/room.crt
-   MULTIPLAYER_SSL_KEY=/path/to/room.key
-   ```
-
-3. Uruchom ponownie aplikację Marinara hosta. W adresie pokoju użyj tej samej pełnej nazwy, na przykład `https://host.example.ts.net:7861`.
-
-Te dwa ustawienia dotyczą tylko pokoju. Odnów certyfikat przed jego wygaśnięciem. Po zmianie certyfikatu uruchom ponownie aplikację Marinara i wyślij nowe zaproszenie.
-
-### Hostowanie pokoju
-
-1. Wybierz **Utwórz wspólną sesję** lub **Grajcie razem**. Sprawdź konfigurację, swoją wyświetlaną nazwę i udostępniany tekst persony.
-2. Wpisz **Twój adres HTTPS trybu wieloosobowego** i osobne hasło pokoju. Użyj co najmniej 12 znaków. Spacje na początku i końcu się nie liczą.
-3. Wybierz **Rozpocznij hostowanie**. Otwiera to port pokoju.
-4. Otwórz **Gracze** i wybierz **Kopiuj kod zaproszenia**. Wyślij kod gościom. Hasło wyślij osobno.
-5. Sprawdź każdą prośbę w sekcji **Gracze**. Przejrzyj postać gracza i wybierz **Zatwierdź**, żeby udostępnić historię pokoju.
-
-Zaproszenia wygasają po 30 minutach. **Zastąp zaproszenie** i **Odwołaj zaproszenie** uniemożliwiają nowym gościom użycie starego kodu. Żeby rozłączyć przyjętego gościa, wybierz **Usuń gracza**. Sesja gościa trwa do 12 godzin.
-
-### Dołączanie do pokoju
-
-1. Otwórz **Dołącz do sesji** we własnej aplikacji Marinara. Wklej kod w pole **Kod zaproszenia** i wybierz **Przejrzyj zaproszenie**.
-2. Sprawdź nazwę pokoju. Porównaj **Odcisk hosta** z hostem przez zaufany kanał. Marinara sprawdza łańcuch certyfikatu, nazwę hosta i odcisk przed wysłaniem hasła.
-3. Wpisz hasło pokoju i sprawdź udostępnianą wyświetlaną nazwę oraz tekst persony.
-4. Wybierz **Poproś o dołączenie**. Pokój otworzy się, gdy host cię zatwierdzi.
-
-Jeśli zaproszenie nie działa, sprawdź [adres pokoju i certyfikat](TROUBLESHOOTING.md#multiplayer-connection-or-turn-problems). Natywna aplikacja na Androida nie może dołączyć jako gość.
-
-### Gra drużynowa w trybie Game Mode
-
-1. Jako host sprawdź drużynę w sekcji **Gracze** i wybierz **Rozpocznij grę**. Towarzysze AI są opcjonalni.
-2. Jako gość otwórz **Stan gry**, żeby sprawdzić swoją postać, torbę, zadania drużyny i odkryte miejsca. Wybierz przedmiot, zdolność, cel podróży lub sugerowaną akcję, żeby dodać je do szkicu. **Rzuć kośćmi** rozpoczyna edytowalny rzut w pustym szkicu.
-3. Przed wysłaniem otwórz **Postać**, żeby edytować **Arkusz postaci** lub zarządzać sekcją **Twoja torba**. Zobacz [Zarządzanie postacią](#manage-your-character).
-4. Wybierz **Wyślij akcję** lub **Pas**. Host może też grać z widoku **Ekran Game**. Użyj **Edytuj akcję**, żeby zmienić ruch, gdy drużyna jeszcze podejmuje decyzję.
-
-Mistrz gry rozstrzyga rundę, gdy wszyscy są gotowi. Nowi gracze i zmiany person obowiązują od następnej rundy. Jeśli ktoś się rozłączy, host może poczekać, wybrać **Odnotuj pas** dla tego gracza lub **Usuń gracza**.
-
-Host steruje automatycznymi odpowiedziami oraz opcjami **Wstrzymaj sesję** i **Wznów sesję**. Domyślny limit to 100 tur generowania na sesję hostowania. Tura grupowa lub konfiguracja gry może wywołać model kilka razy.
-
-Wybierz **Wyjdź**, żeby rozłączyć się jako gość, lub **Zakończ hostowanie**, żeby zakończyć pokój dla wszystkich. Wyłączenie trybu wieloosobowego lub restart aplikacji kończy jej aktywne połączenie. Marinara nigdy nie łączy się ponownie automatycznie po restarcie.
-
-Host uruchamia harmonogramy Conversation. Niektóre polecenia i narzędzia pozostają lokalne. Pełną listę znajdziesz w [zgodności trybu wieloosobowego](development/multiplayer.md#command-and-feature-compatibility).
-
-#### Zarządzanie postacią
-
-Jako gość możesz wprowadzać zmiany między turami, gdy drużyna decyduje, co robić. Po wysłaniu akcji lub spasowaniu poczekaj na następną rundę. Podczas walki używaj kontrolek walki.
-
-- W sekcji **Arkusz postaci** zmień opis, klasę, zdolności, mocne lub słabe strony. Wybierz **Zapisz kartę**. Zmienia to postać w tej grze.
-- W sekcji **Rozwój postaci** wybierz pole i wartość, a potem **Zastosuj zmianę**. Dostępne opcje zależą od zestawu zasad i poziomu postaci.
-- W sekcji **Twoja torba** wybierz przedmiot. Możesz zmienić jego nazwę lub podzielić stos. Żeby przekazać zwykły przedmiot, ustaw **Ilość**, wybierz gracza i **Daj**. Żeby przekazać wyposażenie, najpierw je zdejmij i odwiąż. Wybierz gracza i **Zaoferuj**.
-- Gdy ktoś oferuje ci wyposażenie, wybierz **Przyjmij wyposażenie** lub **Odrzuć**. Przedmiot może wyglądać niewinnie, a mimo to zadawać obrażenia po przyjęciu. Oferta wygasa, gdy któreś z was wyśle akcję lub spasuje.
-- Zasady gry określają, które przedmioty możesz założyć, związać lub włączyć. Te zmiany nie kończą twojej tury.
-- **Użyj i wyślij turę** natychmiast zużywa przedmiot lub ładunek i informuje mistrza gry, co się stało. Tego ruchu nie można potem edytować. Żeby najpierw opisać ruch, wybierz przedmiot w sekcji **Stan gry**.
-
-#### Wspólne przemieszczanie się i walka
-
-- W sekcji **Stan gry** otwórz **Mapa drużyny** i wybierz odkryte miejsce. Dodaje to propozycję podróży do szkicu. Mistrz gry decyduje, dokąd drużyna pójdzie po zakończeniu rundy.
-- Podczas walki poczekaj na turę swojej postaci. Wybierz akcję i zgodnie ze wskazówkami wybierz cel lub pole. Jeśli stracisz połączenie, host może przejąć sterowanie. Po powrocie sprawdź, czyja jest tura, zanim wykonasz akcję.
-- Otwórz **Minigry drużyny**, żeby zagrać w **Dopasuj runy** lub **Otwórz zamek**. Wszyscy otrzymują to samo wyzwanie na daną rundę. W przypadku **Quick-time event** uruchom zegar, gdy zechcesz zacząć. Wybierz **Wyślij wynik jako moją akcję**, żeby przesłać wynik mistrzowi gry. Zużywa to twoją turę.
-
-### Udostępnianie sceny
-
-1. Otwórz **Wspólna scena** w pokoju. Żeby pozwolić graczom udostępniać podglądy, host wybiera **Zezwalaj gościom zastępować wspólną scenę**.
-2. Wybierz obraz lub plik audio do 24 MB. Host może też wybrać film. Sprawdź podgląd przed udostępnieniem. Audio trwa do 5 sekund, a niema pętla filmu obejmuje pierwsze 3 sekundy.
-3. Wybierz **Udostępnij wszystkim**. Każdy w pokoju, także gracze dołączający później, może otworzyć podgląd. Wybierz **Odtwórz**, żeby usłyszeć audio lub rozpocząć pętlę.
-4. Żeby usunąć podgląd, nadawca lub host wybiera **Wyczyść dla wszystkich**.
-
-Oryginalny plik pozostaje na twoim urządzeniu. Aplikacja hosta przechowuje jeden podgląd, dopóki ktoś go nie zastąpi, nie wyczyści lub nie zakończy hostowania. Marinara pomija podglądy w historii czatu i żądaniach AI.
+| Zmienna | Domyślnie | Do czego służy |
+| --- | --- | --- |
+| `MULTIPLAYER_ENABLED` | `false` | Tylko dokładna wartość `true` udostępnia kontrolki w **Settings → Advanced → Multiplayer** (Ustawienia → Zaawansowane → Tryb wieloosobowy). Wymaga restartu. |
+| `MULTIPLAYER_SSL_CERT` | pusta | Certyfikat dla serwera nasłuchującego połączeń z pokojem. Ustaw razem z `MULTIPLAYER_SSL_KEY`. Gdy obie wartości są puste, pokój używa `SSL_CERT` i `SSL_KEY`. Zobacz [Przygotuj adres HTTPS gospodarza](settings/multiplayer.md#prepare-the-hosts-https-address). |
+| `MULTIPLAYER_SSL_KEY` | pusta | Klucz prywatny dla serwera nasłuchującego połączeń z pokojem. Ustawienie tylko jednej z tych dwóch zmiennych blokuje tworzenie pokoju. |
 
 ## Agenci i rozszerzenia
 
-Opcjonalnych agentów od twórców aplikacji instaluje się w aplikacji, w sekcji **Biblioteka → Agenci**. Marinara wybiera katalog [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents) zgodny ze swoją główną wersją.
+<a id="custom-agent-imports"></a>
+<a id="custom-agent-repositories"></a>
+<a id="external-extensions"></a>
 
-- **Aktualizacje:** Marinara pyta o zgodę, zanim pobierze nową wersję zainstalowanego pakietu. **Not now** (nie teraz) zostawia bieżącą wersję, a działanie **Update** (aktualizacja) pozostaje dostępne na stronie Agenci. Świeża instalacja nie ma żadnych pakietów.
-- **Gdzie leżą pakiety:** `DATA_DIR/capability-packages`. Wolumeny Docker, własne foldery danych, kopie zapasowe i zwykłe aktualizacje je zachowują. Dotyczy to komputera, kontenera Docker i środowiska Termux. Urządzenia iOS i inne przeglądarki korzystają z pakietów na swoim serwerze.
-- **Miejsce na dysku:** Marinara trzyma bieżącą i poprzednią wersję każdego pakietu, a starsze wersje i tymczasowe kopie w `DATA_DIR/capability-runtime-snapshots` usuwa. Dane pakietów nigdy nie są usuwane.
-- **Bez sieci:** Zainstalowane pakiety działają dalej w swojej wersji, gdy serwis GitHub jest nieosiągalny, gdy aktualizacja zostanie odrzucona albo gdy weryfikacja się nie powiedzie.
-
-### Import własnych agentów
-
-Zewnętrzne pliki agentów, foldery i repozytoria są zablokowane. Żeby je dopuścić, włącz przełącznik **Allow custom Agent imports** (zezwolenie na import własnych agentów) w **Ustawienia → Zaawansowane → Bezpieczeństwo**. Nie wymaga to zmiennej środowiskowej. Dopóki tego nie zrobisz, kontrolki importu pozostają wyszarzone.
-
-Każdy import najpierw pokazuje, o jakie uprawnienia prosi agent. Uprawnienia trzeba zatwierdzić wprost. Dołączone funkcje i wybory narzędzi nie są importowane, wygenerowany kod CSS jest oczyszczany, a działania wynikowe są sprawdzane względem zatwierdzonych uprawnień. Wyłączenie tej blokady zatrzymuje zaimportowanych agentów. Nie dotyczy to agentów utworzonych w aplikacji Marinara Engine ani pakietów oficjalnych.
-
-### Własne repozytoria agentów
-
-Repozytoria są domyślnie wyłączone, bo ich prompty i narzędzia są niesprawdzone. Ustaw `ENABLE_CUSTOM_AGENT_REPOS=true`, włącz **Allow custom Agent imports**, a potem otwórz **Biblioteka → Agenci → Własne źródła**, żeby podejrzeć publiczne repozytorium w serwisie GitHub. Dodanie źródła i zastosowanie późniejszych zmian wymagają potwierdzenia. Synchronizacja jest ręczna, a Marinara nigdy nie klonuje repozytoriów ani nie odpytuje ich w tle. Przyjmowane są tylko adresy URL głównego katalogu repozytorium w serwisie GitHub.
-
-Repozytorium publikuje agentów, zestawy zasad dla trybu Game Mode albo jedno i drugie. W głównym katalogu:
-
-- `agents.json` to tablica w formacie agentów do pobrania:
-
-  ```json
-  [
-    {
-      "id": "continuity-helper",
-      "name": "Continuity Helper",
-      "description": "Checks recent turns for contradictions.",
-      "phase": "post_processing",
-      "enabledByDefault": false,
-      "category": "writer",
-      "defaultPromptTemplate": "Check {{messages}} for continuity errors."
-    }
-  ]
-  ```
-
-- Folder `rulesets` zawiera po jednym zestawie zasad w każdym pliku `.json`, do 32 plików po 512 KB. Odczytywane są tylko pliki leżące bezpośrednio w tym folderze. Podgląd pokazuje nazwę, wersję i zakres każdego zestawu. Tekst mistrza gry z zestawu zasad trafia do modelu w każdej grze, która go używa, więc instaluj zestawy tylko od osób, którym ufasz.
-
-Nazwy importowanych zestawów zasad zawierają nazwę właściciela repozytorium, na przykład `alice/my-5e`, więc nigdy nie zajmują nazwy oficjalnej. Każda wersja zostaje zachowana, a gra toczy się dokładnie na tej wersji, od której się zaczęła. Jeśli ta sama wersja przyjdzie z inną zawartością, Marinara zachowuje zainstalowaną i radzi poprosić autora o podniesienie numeru wersji. Plik, którego Marinara nie umie odczytać, jest wymieniany z podaniem powodu i pomijany.
-
-Przy synchronizacji zdalne wartości promptów, ustawień i narzędzi zastępują pokazane w podglądzie wartości zarządzane z repozytorium. Twoje wybory kont i grafik pozostają lokalne. Jeśli agent zniknie u źródła, zostaje zwykłym agentem lokalnym i traci tylko powiązanie z repozytorium. Usunięcie źródła działa tak samo, a jego zestawy zasad pozostają zainstalowane.
-
-Własni agenci mogą też włączyć **Previous output** (poprzedni wynik) w sekcji Context Sources, żeby odczytać swój ostatni pomyślny wynik. Przy włączonym **JSON context output** (wynik kontekstu w JSON) zwracaj `{"text":"main prompt content","agent-context":"private continuation context"}`. Do głównego promptu trafia tylko `text`. **Hide output as spoilers** (ukryj wynik jako spoiler) zostawia zapisane wyniki zwinięte. Regeneracja pomija zastępowaną turę, a usunięte wiadomości i nieaktywne swipe'y nie mogą dostarczać kontekstu.
-
-### Rozszerzenia zewnętrzne
-
-Import rozszerzeń od osób trzecich wymaga dwóch zgód. Zmienna środowiskowa to zgoda osoby prowadzącej serwer. Przełącznik **Zezwalaj na import rozszerzeń innych firm** w **Ustawienia → Zaawansowane → Bezpieczeństwo** to akceptacja użytkownika.
-
-1. Ustaw `ENABLE_EXTERNAL_EXTENSIONS=true` w pliku `.env`.
-2. Otwórz **Ustawienia → Zaawansowane → Bezpieczeństwo**, przeczytaj ostrzeżenie i włącz **Allow third-party extension imports** (zezwolenie na import rozszerzeń od osób trzecich).
-
-Wtedy w **Biblioteka → Rozszerzenia** pojawia się sekcja **External Extensions** (rozszerzenia zewnętrzne). Zamknięcie którejkolwiek z bram wyłącza wpisy zewnętrzne i zatrzymuje ich kod. Wpisy zapisane ręcznie, odziedziczone po starszych wersjach, zaimportowane z profilu i te o nieznanym pochodzeniu liczą się jako zewnętrzne, więc wrzucenie plików do folderu nie omija bram. Szkice od asystentki Professor Mari nie wymagają żadnej z bram. Powstają wyłączone i wymagają zatwierdzenia dokładnego skrótu ich kodu.
-
-Domyślnym trybem jest Sandboxed Browser Extensions. Część starszych pakietów ma oznaczenie **Full page access** (pełny dostęp do strony), bo potrzebuje strony aplikacji Marinara Engine. Ten tryb uruchamia zatwierdzony kod na stronie aplikacji Marinara Engine, z dostępem do treści strony, pamięci przeglądarki, interfejsów sieciowych i twojej sesji. Jest dostępny tylko dla wpisów External Extensions przy obu otwartych bramach i wymaga osobnego potwierdzenia ostrzeżenia. Po jego wyłączeniu odśwież stronę.
+Oficjalni agenci instalują się z **Biblioteka → Agenci** do folderu `DATA_DIR/capability-packages`. [Pliki agentów](agents/agent-repositories.md#allow-custom-agent-imports), [repozytoria agentów w serwisie GitHub](agents/agent-repositories.md#add-a-custom-agent-repository) i [rozszerzenia](agents/agent-repositories.md#allow-external-extensions) od innych osób są domyślnie zablokowane. Zmienne `ENABLE_CUSTOM_AGENT_REPOS` i `ENABLE_EXTERNAL_EXTENSIONS` z sekcji [Uprzywilejowane API](#privileged-apis-admin_secret) odpowiadają za ich odblokowanie po stronie serwera. Instrukcje i możliwości każdego źródła opisuje przewodnik [Repozytoria agentów i rozszerzenia zewnętrzne](agents/agent-repositories.md).
 
 ## Pełna lista zmiennych środowiskowych
 
@@ -378,12 +287,13 @@ Tabele powyżej obejmują kontrolę dostępu, przechowywanie danych, logowanie, 
 | --- | --- | --- |
 | `PORT` | `7860` | Port, na którym nasłuchuje serwer. W systemie Android, w kontenerze Docker i w środowisku Termux trzymaj tę samą wartość. |
 | `HOST` | `127.0.0.1` (`0.0.0.0` w programach uruchamiających i obrazach Docker) | Interfejs sieciowy do nasłuchu. Do dostępu z sieci lokalnej użyj `0.0.0.0`. Domyślny plik Compose publikuje port Docker tylko na `127.0.0.1`. |
-| `MARINARA_ANDROID_SECRET` | pusta | Wewnętrzny sekret dla instalacji w środowisku Termux zarządzanych przez plik APK. Tworzy go aplikacja na system Android, a program uruchamiający w środowisku Termux go eksportuje. Nigdy nie proś użytkowników o jego ustawienie. Musi mieć dokładnie 64 znaki szesnastkowe. Nieprawidłowa, niepusta wartość sprawia, że lokalne żądania urządzenia kończą się błędem HTTP 503. |
+| `MARINARA_ANDROID_SECRET` | pusta | Wewnętrzny sekret dla instalacji w środowisku Termux zarządzanych przez plik APK. Tworzy go aplikacja z pliku APK dla środowiska Termux, a program uruchamiający w środowisku Termux go eksportuje. Nigdy nie proś użytkowników o jego ustawienie. Musi mieć dokładnie 64 znaki szesnastkowe. Nieprawidłowa, niepusta wartość sprawia, że lokalne żądania urządzenia kończą się błędem HTTP 503. |
 | `MARINARA_ANDROID_SECRET_FILE` | `~/.marinara-engine/android-secret` | Plik sekretu używany przez program uruchamiający w środowisku Termux i lokalne polecenie `mari`. Zarządzają nim APK i program uruchamiający. |
 | `AUTO_OPEN_BROWSER` | `true` | Czy programy uruchamiające otwierają adres aplikacji. `false` to wyłącza. Konfiguracja zarządzana przez APK wyłącza tę opcję. |
 | `AUTO_UPDATE_ENABLED` | `true` | Czy programy uruchamiające oparte na Git pobierają i wgrywają aktualizacje przed startem. `false` wyłącza to od następnego uruchomienia. Program uruchamiający nadal sprawdza w trybie tylko do odczytu, czy są nowsze wydania, i wypisuje przypomnienie. `--skip-update` pomija oba sprawdzenia przy jednym starcie. |
 | `MARINARA_NOTICES_ENABLED` | `true` | Czy serwer pobiera powiadomienia od opiekunów. Zobacz [Powiadomienia Marinara](#marinara-notices). |
 | `MARINARA_NOTICES_URL` | `notices.json` w gałęzi `notices` | Zastępczy plik powiadomień dla forków i mirrorów. Jest sprawdzany tak samo, a linki spoza `https://github.com/Pasta-Devs/` są usuwane. Host tego adresu musi być w pliku hosts albo w DNS. Zobacz [Powiadomienia Marinara](#marinara-notices). |
+| `MODEL_CATALOG_REFRESH` | `true` | Określa, czy serwer odświeża zapisane listy modeli w tle. Zobacz [Odświeżanie list modeli w tle](#background-model-list-refresh). |
 | `MARINARA_ENV_FILE` | plik `.env` w głównym folderze projektu | Zmiana ścieżki do pliku `.env`. Ustaw ją przed startem. |
 | `MARINARA_MEDIA_GENERATION_CONCURRENCY` | `4` | Największa liczba równoczesnych żądań obrazów lub wideo w całym serwerze. Zmniejsz do 1-2, jeśli lokalnemu ComfyUI lub SwarmUI brakuje pamięci VRAM. `0` usuwa limit. Nieprawidłowe wartości są pomijane z ostrzeżeniem. Praca wsadowa nigdy nie zajmuje ostatniego miejsca. Działa dodatkowo obok opcji **Kolejkuj żądania generowania mediów** w **Ustawienia → Multimedia → Domyślne ustawienia generowania**, domyślnie włączonej, która kolejkuje zadania obrazów i wideo osobno dla każdego połączenia. |
 | `MARINARA_MEDIA_GENERATION_WAIT_TIMEOUT_MS` | `600000` (10 min) | Jak długo żądanie czeka na wolne miejsce, zanim zakończy się błędem. `0` oznacza czekanie bez końca. |
@@ -421,7 +331,7 @@ Połączenia wideo konfiguruje się w aplikacji. Te ustawienia tylko dostrajają
 
 ### Lorebooki
 
-Wszystkie ustawienia są domyślnie wyłączone. `LOREBOOK_STABLE_GROUP_WINNERS` i `LOREBOOK_COMPACT_STORED_SCANS` działają od następnego generowania po zmianie `.env`, a `LOREBOOK_NEW_BOOK_VECTORS` od następnego utworzonego lorebooka. Gdy zmienna `LOREBOOK_STABLE_GROUP_WINNERS` lub `LOREBOOK_NEW_BOOK_VECTORS` jest ustawiona, wygrywa ze swoim przełącznikiem (**Stabilne wybory lorebooka** lub **Wektory włączone dla nowych lorebooków**) w **Ustawienia → Zaawansowane → Księgi wiedzy**. W przeciwnym razie decyduje przełącznik. Zobacz [Przełączniki funkcji](configuration/features.md).
+Wszystkie ustawienia są domyślnie wyłączone. `LOREBOOK_STABLE_GROUP_WINNERS` i `LOREBOOK_COMPACT_STORED_SCANS` działają od następnego generowania po zmianie `.env`, a `LOREBOOK_NEW_BOOK_VECTORS` od następnego utworzonego lorebooka. Gdy `LOREBOOK_STABLE_GROUP_WINNERS` i `LOREBOOK_NEW_BOOK_VECTORS` są ustawione, mają pierwszeństwo przed swoimi przełącznikami w **Ustawienia → Zaawansowane → Lorebooki**. Zobacz [Przełączniki funkcji](settings/features.md).
 
 | Zmienna | Domyślnie | Do czego służy |
 | --- | --- | --- |
@@ -433,26 +343,29 @@ Skrypt `scripts/compact-lorebook-scans.mjs` stosuje tę samą regułę do starsz
 
 ### Odporność
 
-Wszystkie ustawienia są domyślnie wyłączone, co zachowuje dotychczasowe działanie, z wyjątkiem `STORAGE_YIELDING_SERIALIZE`, które jest włączone. `STORAGE_CACHE_WINDOWS_BOOT_ID`, `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` i `SHUTDOWN_FORCE_EXIT_ON_REPEAT` wymagają restartu. Pozostałe działają po zmianie `.env`. Gdy zmienna `PROVIDER_RETRY_TRANSIENT_ERRORS` jest ustawiona, wygrywa z przełącznikiem **Ponawiaj nieudane wywołania dostawcy** w **Ustawienia → Zaawansowane → Limity czasu i ponawianie**. W przeciwnym razie decyduje przełącznik.
+Ustawienia są domyślnie wyłączone. Wyjątkiem jest `STORAGE_YIELDING_SERIALIZE`, które jest domyślnie włączone. `STORAGE_CACHE_WINDOWS_BOOT_ID`, `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` i `SHUTDOWN_FORCE_EXIT_ON_REPEAT` wymagają restartu. Pozostałe działają po zmianie `.env`. Gdy zmienna `PROVIDER_RETRY_TRANSIENT_ERRORS` jest ustawiona, ma pierwszeństwo przed swoim przełącznikiem w **Ustawienia → Zaawansowane → Limity czasu i ponawianie**. Zobacz [Przełączniki funkcji](settings/features.md).
 
 | Zmienna | Domyślnie | Do czego służy |
 | --- | --- | --- |
 | `PROVIDER_RETRY_TRANSIENT_ERRORS` | `false` | Ponawia odrzucone lub nieosiągalne połączenie albo błąd 502 lub 503 najwyżej dwa razy, z przerwą nie dłuższą niż 5 s, i tylko zanim dotrze do ciebie jakikolwiek tekst. Błąd 504 i zerwane połączenie nigdy nie są ponawiane. Nie działa, gdy połączenie ma fallback, który jest wtedy próbowany od razu. Wolno zawodzący host może opóźnić błąd o około 20 s. |
 | `STORAGE_SKIP_UNCHANGED_WRITES` | `false` | Zapis pomija ponowne zapisanie pliku czatu lub `manifest.json`, gdy jego zawartość zgadza się z tym, co ten serwer zapisał ostatnio, a plik na dysku się nie zmienił. Plik właśnie przywrócony z `.bak` jest zawsze zapisywany ponownie. |
-| `STORAGE_YIELDING_SERIALIZE` | `true` | Przygotowuje i zapisuje duże pliki czatów w krótkich porcjach, żeby zapis bardzo długiego czatu nie wstrzymywał innych żądań. Zapisane bajty są takie same. `false` zapisuje każdy plik w jednym kroku, tak jak przed 2026-12. |
+| `STORAGE_YIELDING_SERIALIZE` | `true` | Przygotowuje i zapisuje duże pliki czatów w krótkich porcjach, żeby zapis bardzo długiego czatu nie wstrzymywał innych żądań. Zapisane bajty są takie same. `false` zapisuje każdy plik w jednym kroku. |
 | `STORAGE_CACHE_WINDOWS_BOOT_ID` | `false` | Tylko w systemie Windows. Zapamiętuje w `.writer-boot-id.json` wewnątrz `DATA_DIR`, do następnego uruchomienia systemu, kontrolę czasu rozruchu, którą blokada magazynu danych wykonuje przy każdym starcie (około 1,5 do 2 s pracy PowerShell). |
 | `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` | `false` | Tylko w systemie Windows. <kbd>Ctrl</kbd>+<kbd>Break</kbd> i zamknięcie konsoli również łagodnie zatrzymują serwer i zapisują oczekujące zmiany. Zamknięcie konsoli dostaje krótsze terminy, żeby zmieścić się w około 5 s, na które pozwala system Windows. |
 | `SHUTDOWN_FORCE_EXIT_ON_REPEAT` | `false` | Ponowne naciśnięcie <kbd>Ctrl</kbd>+<kbd>C</kbd> lub <kbd>Ctrl</kbd>+<kbd>Break</kbd> ponad 1,5 s po pierwszym natychmiast kończy serwer. Niezapisane zmiany mogą przepaść. Bez tej opcji powtórzenia są ignorowane i obowiązuje limit zamykania 8 s. |
 | `SHUTDOWN_EARLY_FLUSH` | `false` | Zaczyna zapisywać oczekujące zmiany, gdy nadejdzie sygnał zatrzymania, jeszcze w trakcie zamykania połączeń. Restart w Advanced Settings z tego nie korzysta. |
 | `SHUTDOWN_RUNTIME_STOP_BUDGET_MS` | `0` | Jak długo sygnał zatrzymania czeka na środowiska w tle (pakiety, rozszerzenia, Sidecar), zanim zamknie magazyn danych. `0` czeka na wszystkie. Najwyżej `2500`, żeby magazyn danych zamknął się w limicie 8 s. Restart w Advanced Settings nadal czeka na wszystkie. |
 
+<a id="integrations-and-extras"></a>
+
 ### Integracje i pozostałe ustawienia
 
 | Zmienna | Domyślnie | Do czego służy |
 | --- | --- | --- |
+| `CLAUDE_SUBSCRIPTION_DOWNLOAD_CLI` | `true` | Czy Marinara może pobrać własną kopię narzędzia Claude Code dla połączeń **Claude (Subscription)**. Robi to tylko tam, gdzie nie ma dołączonej kopii, na przykład w aplikacji desktopowej, a na komputerze nie ma wystarczająco nowego narzędzia Claude Code. Pobieranie zaczyna się, gdy pierwszy raz testujesz konto albo wysyłasz przez nie wiadomość. `false` nigdy nie pobiera; wtedy zainstaluj Claude Code samodzielnie. |
 | `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI` | `true` | Czy połączenia **Claude (Subscription)** korzystają z narzędzia Claude Code zainstalowanego na tym komputerze, gdy jest ono co najmniej tak nowe jak kopia dołączona do aplikacji. W systemie Android nie ma dołączonej kopii, więc to ustawienie musi być włączone. `false` zawsze używa dołączonej kopii. Zmiana działa w ciągu pięciu minut. |
 | `DOCS_I18N_BASE_URL` | oficjalna gałąź `docs-i18n` | Skąd pobierane są pakiety językowe dokumentacji i interfejsu. Pakiety interfejsu korzystają z jej poddrzewa `ui/`. Musi to być publiczny host `https://`. |
-| `GIPHY_API_KEY` | pusta | Klucz Giphy do wyszukiwania plików GIF w trybie Conversation. Wyszukiwanie pozostaje wyłączone, dopóki go nie ustawisz i nie zrestartujesz serwera. |
+| `GIPHY_API_KEY` | pusta | Klucz Giphy do wyszukiwania plików GIF w trybie Conversation. Wyszukiwanie pozostaje wyłączone, dopóki go nie ustawisz. Restart nie jest potrzebny. |
 | `INTIFACE_URL` | `ws://127.0.0.1:12345` | Domyślny adres aplikacji haptycznej Intiface. |
 | `SPOTIFY_REDIRECT_URI` | wyliczany z żądania | Zmiana adresu zwrotnego logowania Spotify. Ustaw go, gdy TLS kończy się na warstwie przed serwerem. |
 | `MARI_WIKI_CONTENT_MAX_BYTES` | `50000` | Największa treść strony wiki, jaką asystentka Professor Mari czyta przed skróceniem. |
@@ -461,6 +374,8 @@ Wszystkie ustawienia są domyślnie wyłączone, co zachowuje dotychczasowe dzia
 | `SIDECAR_RUNTIME_INSTALL_ENABLED` | `false` (program uruchamiający dla systemu Windows ustawia `true`) | Pozwala instalować środowisko uruchomieniowe **Sidecar** (modelu wbudowanego) bez nagłówka administratora w pętli zwrotnej. |
 
 Informacje o **Sidecar**, modelu wbudowanym, znajdziesz w sekcji [Konfiguracja Sidecar](connections/local-model.md).
+
+<a id="outbound-http-proxy"></a>
 
 ### Wychodzące proxy HTTP
 
@@ -475,8 +390,10 @@ Niektóre sieci łączą się z internetem wyłącznie przez proxy HTTP, na przy
 
 ## Powiązane przewodniki
 
-- [Przełączniki funkcji](configuration/features.md)
+- [Przełączniki funkcji](settings/features.md)
 - [Dostęp zdalny: logowanie i lista dozwolonych adresów IP](REMOTE_ACCESS.md)
+- [Gra wieloosobowa](settings/multiplayer.md)
+- [Repozytoria agentów i rozszerzenia zewnętrzne](agents/agent-repositories.md)
 - [Gdzie Marinara przechowuje dane](data/where-data-is-stored.md)
 - [Łączenie z dostawcą AI](connections/connecting-to-a-provider.md)
 - [Generowanie wideo sceny](media/scene-video.md)

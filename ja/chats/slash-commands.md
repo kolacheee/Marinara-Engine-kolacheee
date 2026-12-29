@@ -7,7 +7,7 @@
 1. チャット下部のメッセージ入力欄にコマンドを入力します。
 2. **Send**(送信)をクリックします。そのチャットモードで**Send on Enter**(Enterで送信)がオンなら、<kbd>Enter</kbd>を押しても送信できます。[メッセージの送信とストリーミング](sending-and-streaming.md#send-on-enter)を参照してください。
 
-`/`を入力するとすぐに、一致するコマンドのメニューが入力欄の上に表示されます。各行には、コマンドの書式と短い説明が並びます。行をクリックすると入力欄にコマンドが入るので、必要な文字列を書き足して送信します。コマンド名の後にスペースを入力している間も行は残るため、書式を確認できます。その状態で最初に<kbd>Enter</kbd>を押すと、メニューを閉じるだけです。入力欄のヒントにもコマンドの案内があります。Roleplayでは**Write your response, / for commands**、Conversationでは「Message @Alice, / for commands」と表示されます。スマートフォンでは欄が狭いため、ヒントは**メッセージ…**または**書く…**だけになりますが、`/`を入力すれば同じようにメニューが開きます。入力欄の隣のプラスメニューには、よく使うコマンドが行として並び、多くはフォームを開いてコマンドを入力してくれます。[プラスメニュー](sending-and-streaming.md#the-plus-menu)を参照してください。両方のモードの`/hide`、`/unhide`、`/goto`、`/scene`、`/prompt`と、Roleplayの`/as`、`/dm`、`/html`、`/impersonate`系のコマンドが含まれます。
+`/`を入力するとすぐに、一致するコマンドのメニューが入力欄の上に表示されます。各行には、コマンドの書式と短い説明が並びます。行をクリックすると入力欄にコマンドが入るので、必要な文字列を書き足して送信します。必要な文字を足して送信します。コマンド名の後にスペースを入れても行が表示されるので、書式を確認できます。その状態で最初に<kbd>Enter</kbd>を押すと、メニューを閉じるだけです。入力欄のヒントにもコマンドの案内があります。Roleplayでは**Write your response, / for commands**、Conversationでは「Message @Alice, / for commands」と表示されます。スマートフォンでは欄が狭いため、ヒントは**メッセージ…** または**書く…** だけになりますが、`/`を入力すれば同じようにメニューが開きます。入力欄の隣のプラスメニューには、よく使うコマンドが行として並び、多くはフォームを開いてコマンドを入力してくれます。[プラスメニュー](sending-and-streaming.md#the-plus-menu)を参照してください。両方のモードの`/hide`、`/unhide`、`/goto`、`/scene`、`/prompt`と、Roleplayの`/as`、`/dm`、`/html`、`/impersonate`系のコマンドが含まれます。
 
 表では、各コマンドの書式をその行に記載しています。`[name]`や`[range]`など、角括弧で囲まれたラベルは実際の値に置き換えてください。角括弧自体は入力しません。`(optional)`と記された入力は省略できます。`|`は選択肢の区切りです。多くのコマンドには、`/continue`に対する`/cont`のような短い別名があります。アプリ内のすべてのコマンドを見るには、次のように入力します。
 
@@ -38,7 +38,7 @@
 | `/sys` | システムメッセージを追加します。チャットに表示されてモデルの動きを誘導しますが、どのキャラクターの発言にもなりません。別名は`/system`です。書式は`/sys [message]`です。 |
 | `/prompt` | メッセージを送信せずに、このチャットのプロンプトのプレビューを開きます。`{{prompt}}`を入力しても同じです。[プロンプトを確認](peek-prompt.md)を参照してください。 |
 | `/macros` | `{{user}}`や`{{char}}`などのプロンプトマクロを一覧表示します。別名は`/macro`です。 |
-| `/photo` | **画像を生成**を開き、画像を作って次のメッセージに添付します。コマンドの後に入力した文章が画像の説明になります。Illustratorエージェントが必要です。[画像を生成](sending-and-streaming.md#generate-a-picture)を参照してください。書式: `/photo [what it shows (optional)]`。 |
+| `/photo` | **Generate a picture**を開き、画像を作って次のメッセージに添付します。コマンドの後に入力した文章が画像の説明になります。Illustratorエージェントが必要です。[画像の生成](sending-and-streaming.md#generate-a-picture)を参照してください。書式: `/photo [what it shows (optional)]`。 |
 | `/remind` | タイマーを設定し、時間になったらチャットにリマインダーを投稿します。別名は`/reminder`、`/timer`です。書式は`/remind [time] [message]`です。 |
 
 例:
@@ -51,7 +51,7 @@
 
 `/hide`と`/unhide`には、番号1つ、範囲、またはその組み合わせを指定できます。たとえば`/hide 5`、`/hide 3-8`、`/hide 2-5,9,12`です。隠したメッセージはチャットに残りますが、モデルは読みません。
 
-Roleplayでは、範囲のあとにキャラクター名を付けると、そのキャラクターに対してだけメッセージを隠せます。ほかのキャラクターは引き続き読めます。
+Roleplayでは、範囲のあとにキャラクター名を付けると、そのキャラクターに対してだけメッセージを隠せます。ほかのキャラクターには、引き続きメッセージが見えます。
 
 ```text
 /hide 3-8 Maukie
@@ -67,12 +67,12 @@ Roleplayでは、範囲のあとにキャラクター名を付けると、その
 | コマンド | 動作 |
 | --- | --- |
 | `/guided` | 次の返信を誘導します。別名は`/narrator`、`/narrate`、`/nar`です。書式は`/guided [direction]`です。 |
-| `/as` | キャラクターとしてメッセージを投稿するか、そのキャラクターに返信させます。入力欄に添付したファイルは、キャラクターのメッセージと一緒に送られます。別名は`/respond`です。書式は`/as [name] [message (optional)]`です。 |
-| `/dm` | Roleplay専用です。物語のキャラクターに、つないだConversationでメッセージを送ります。`private`を付けると、その相手とのプライベートチャットに送ります。`group`ではキャラクターを選ばず、つないだConversationの全員に送ります。キャラクターはそこで返信し、Roleplayは返信しません。`/text`も使えます。[物語のキャラクターにメッセージを送る](connected-chats.md#text-a-character-from-the-story)を参照してください。形式: `/dm [name] [message]`、`/dm private [name] [message]`、`/dm group [message]`(名前なし)。 |
+| `/as` | キャラクターとしてメッセージを投稿するか、そのキャラクターに返信させます。入力欄に添付したファイルは、キャラクターのメッセージと一緒に投稿されます。別名は`/respond`です。書式は`/as [name] [message (optional)]`です。 |
+| `/dm` | Roleplay専用です。物語のキャラクターにテキストメッセージを送ります。送り先は、リンクしたConversation、または`private`を付けたときはそのキャラクターとのプライベートチャットです。`group`を付けると、キャラクターを選ばずにリンクしたConversationの全員に送られます。キャラクターはそこで返信し、Roleplayは返信しません。別名は`/text`です。[物語からキャラクターにテキストメッセージを送る](connected-chats.md#text-a-character-from-the-story)を参照してください。書式は`/dm [name] [message]`、`/dm private [name] [message]`、`/dm group [message]`(名前なし)です。 |
 | `/emote` | スプライトの表情を一覧表示するか、切り替えます。別名は`/emotion`、`/sprite`です。書式は`/emote [expression]`です。 |
 | `/roll` | ダイスを振って結果を投稿します。別名は`/r`、`/dice`です。書式は`/roll [dice (optional)]`です。 |
 | `/random` | 予想外の出来事を加えるよう、モデルに頼みます。別名は`/rand`、`/event`です。 |
-| `/scene` | Conversationから分岐するRoleplayのシーンを始めます。別名は`/rp`です。書式は`/scene [description (optional)]`です。 |
+| `/scene` | チャットから分岐するRoleplayのシーンを始めます。ConversationとRoleplayで使えます。別名は`/rp`です。書式は`/scene [description (optional)]`です。 |
 | `/illustrate` | Roleplay専用です。ギャラリーの画像を生成します。Illustratorエージェントが必要です。別名は`/ill`です。書式は`/illustrate [range=N-M] [characters="Name, Name"] [template=name] [prompt]`です。 |
 | `/html` | Roleplay専用です。最新の返信の末尾に、`a spellbook page`のような作中世界のアーティファクトを1つ作ります。書式は`/html [what you want]`です。 |
 | `/video` | Roleplay専用です。最新の返信、または指定した内容の短いクリップを、その返信の下に作ります。Illustratorの**First frame**(開始フレーム)設定に従います。Illustratorが必要です。書式は`/video [description]`です。 |
@@ -82,7 +82,7 @@ Roleplayでは、範囲のあとにキャラクター名を付けると、その
 | `/impersonate_prompt` | このチャットで`/impersonate`が使う指示を設定します。別名は`/imp_prompt`です。書式は`/impersonate_prompt [prompt or reset]`です。 |
 | `/note` | Roleplay専用です。SillyTavernの`/note`と同じように、このチャットの作者ノートを設定します。文章を付けない場合は、メモを表示します。別名は`/authors_note`です。書式は`/note [text (optional)]`です。[作者ノート](../roleplay/getting-started.md#authors-notes)を参照してください。 |
 
-ほとんどのコマンドは、Roleplayで使うのに向いています。`/scene`はConversationから実行します。`/impersonate`と`/impersonate_prompt`は、Conversationでは使えません。
+ほとんどのコマンドは、Roleplayで使うのに向いています。`/impersonate`と`/impersonate_prompt`は、Conversationでは使えません。
 
 ### 返信を誘導する
 
@@ -95,7 +95,7 @@ Roleplayでは、範囲のあとにキャラクター名を付けると、その
 
 ### キャラクターとして投稿する
 
-メッセージを省略すると、そのキャラクターの次の返信をモデルが書きます。入力欄に添付したファイルは、そのキャラクターが送ったかのように、キャラクターのメッセージと一緒に投稿されます。ファイルだけで本文がない場合は、ファイルだけが投稿されます。返信先のメッセージを選んでいる場合は、キャラクターのメッセージがそのメッセージへの返信になります。
+メッセージを省略すると、そのキャラクターの次の返信をモデルが書きます。入力欄に添付したファイルは、そのキャラクターが送ったかのように、キャラクターのメッセージと一緒に投稿されます。ファイルだけでメッセージがない場合は、ファイルが単独で投稿されます。返信先のメッセージを選んでいた場合は、キャラクターのメッセージはそのメッセージへの返信になります。
 
 ```text
 /as Dottore "The experiment begins."
@@ -104,7 +104,7 @@ Roleplayでは、範囲のあとにキャラクター名を付けると、その
 
 ### ダイスを振る
 
-`/roll 2d6`は、6面ダイスを2個振ります。`/roll 1d20+5`のように補正値を足せます。何も付けずに`/roll`だけを入力すると、`1d20`を振ります。一部のダイスだけを採用するには、`kh`(高い出目を採用)または`kl`(低い出目を採用)と個数を付けます。`/roll 4d6kh3`は高い3個を合計し、`/roll 2d20kl1`は2個のうち低いほうを採用します。`dl`と`dh`は、代わりに低い出目または高い出目を除外します。たとえば`/roll 4d6dl1`です。計算に含まれないダイスも、薄く表示されます。
+`/roll 2d6`は、6面ダイスを2個振ります。`/roll 1d20+5`のように補正値を足せます。何も付けずに`/roll`だけを入力すると、`1d20`を振ります。一部のダイスだけを採用するには、`kh`(高い出目を採用)または`kl`(低い出目を採用)と個数を付けます。`/roll 4d6kh3`は高い3個を合計し、`/roll 2d20kl1`は2個のうち低いほうを採用します。`dl`と`dh`は、代わりに低い出目または高い出目を除外します。たとえば`/roll 4d6dl1`です。合計に含まれないダイスも、薄く表示されます。
 
 ### スプライトを切り替える
 
@@ -117,9 +117,11 @@ Roleplayでは、範囲のあとにキャラクター名を付けると、その
 
 名前を指定して表情を省略すると、そのキャラクターの表情を一覧表示します。スプライトをアップロード済みのRoleplayチャットが必要です。[キャラクターのスプライト](../characters/sprites.md)を参照してください。
 
+<a id="illustrate-and-make-artifacts"></a>
+
 ### イラストとアーティファクトを作る
 
-`/illustrate range=12`は、メッセージ12を描きます。`/illustrate range=12-18`は、メッセージ12から18をIllustratorに送ります。`/goto`と同じメッセージ番号を昇順で使い、最大200件まで指定できます。隠したメッセージは除外されます。画像は、範囲内で最後に表示されているメッセージに添付されます。Advanced Memoryがオンでも、以前のメッセージを引き続き使えます。`range=`を付けない場合、コマンドは現在のシーンを対象にします。`template=`を付けない場合、入力したプロンプトは、書いたとおりに使われます。
+`/illustrate range=12`は、メッセージ12を描きます。`/illustrate range=12-18`は、メッセージ12から18をIllustratorに送ります。`/goto`と同じメッセージ番号を昇順で使い、最大200件まで指定できます。隠したメッセージは除外されます。画像は、範囲内で最後に表示されているメッセージに添付されます。Advanced Memoryがオンでも、以前のメッセージを引き続き使えます。`range=`を付けない場合、コマンドは現在のシーンを対象にします。`template=`を付けない場合、入力したプロンプトは書いたとおりに使われます。
 
 `template=`を使うと、Illustratorの**Prompt Mode**(プロンプトモード)の選択メニューにある別のスタイルで、画像を1枚描きます。チャット自身の**Prompt Mode**はそのままです。選択メニューに表示されているスタイル名を入力してください。大文字と小文字は区別されません。スペース、`-`、`_`は同じものとして扱われ、スペースを含む名前は引用符で囲みます。`template=default`は**Illustration**(イラスト)です。
 
@@ -130,18 +132,18 @@ Roleplayでは、範囲のあとにキャラクター名を付けると、その
 
 `template=`を付けると、入力したテキストは、何を描くかをプロンプト作成機能に伝える指示になります。最大2,000文字まで指定でき、スタイルは引き続きモードで決まります。**カードの外見を添付**と**アバターの参照を送信**は、Galleryの**Illustrate**(イラストを描く)ボタンと同じように動作します。`range=`と`template=`はテキストの前に置いてください。この2つの順番はどちらでも構いません。どのスタイルにも一致しない名前を指定すると、使えるスタイルが一覧表示されます。2つのスタイルが同じ名前の場合は、メッセージの括弧内に表示されたIDを入力してください。
 
-`characters=`には、画像に登場する人物の名前をカンマで区切って指定します。チャットが認識している名前か下の名前だけを使い、ペルソナには`me`を使います(キャラクターがペルソナと同名の場合、`me`は拒否されます。キャラクターの名前を指定するか、省略してください)。プロンプトを書くモデルには、その人物たちの外見、参照画像、NovelAIの場合はキャラクターの記述だけが渡されます。`characters=`がなければ、シーンから決まります。文章と`characters=`を併用すると、その文章はそのまま使われず、最大2,000文字の指示としてプロンプトを書くモデルに渡されます。名前は最大12人分です。
+`characters=`には、画像に写る人物の名前をカンマで区切って指定します。チャットで使われる名前か、名だけを書きます。自分のペルソナには`me`を使います。同名のキャラクターがいると`me`は受け付けられません。そのキャラクターを指定するか、指定から外してください。プロンプトを書くモデルに渡るのは、その人物たちの外見、参照画像、NovelAIの場合はキャラクターの記述だけです。`characters=`を省くと、誰を描くかは場面に応じて決まります。`characters=`と一緒にテキストを指定すると、そのまま使われる代わりに、2,000文字までがプロンプトを書くモデルへの指示として渡ります。名前は12人分まで指定できます。
 
 ```text
 /illustrate characters="Raven, Beast Boy"
 /illustrate range=12-18 characters="Raven, me" The two of them on the rooftop
 ```
 
-`/html a terminal readout`はエージェントが不要で、**HTML Artifacts**(HTMLアーティファクト)がオンでもオフでも動作します。**Roleplay Commands**(Roleplayコマンド)で**HTML Artifacts**がオンの場合は、ナレーターも`[html: prompt="..."]`で同じものを依頼できます。[オンデマンドのアーティファクト](../roleplay/getting-started.md#artifacts-on-demand)を参照してください。
+`/html a terminal readout`はエージェントが不要で、**HTML Artifacts**(HTMLアーティファクト)がオンでもオフでも動作します。**Roleplay Commands**(Roleplayコマンド)で**HTML Artifacts**がオンの場合は、ナレーターも`[html: prompt="..."]`で同じものを依頼できます。[オンデマンドのアーティファクト](../roleplay/commands.md#artifacts-on-demand)を参照してください。
 
 ### 自分の返信を書く
 
-`/impersonate ask about the weather`は、自分のペルソナの口調で返信を書きます。ペルソナとは、自分自身を表すキャラクターで、プロンプトでは`{{user}}`と書きます。この2つのコマンドは、Conversationでは使えません。
+`/impersonate ask about the weather`は、自分のペルソナの口調で返信を書きます。[Impersonateで自分の返信を書く](guided-and-impersonate.md#write-your-reply-with-impersonate)を参照してください。
 
 ## Conversationモードのコマンド
 
@@ -166,3 +168,10 @@ Roleplayでは、範囲のあとにキャラクター名を付けると、その
 /status idle
 /status online Alice
 ```
+
+## 関連ガイド
+
+- [ガイド付き生成とImpersonate](guided-and-impersonate.md): `/guided`、`/impersonate`、クイック返信。
+- [メッセージの送信とストリーミング](sending-and-streaming.md#the-plus-menu): よく使うコマンドを実行できるプラスメニュー。
+- [メッセージの操作: 編集、削除、スワイプ、再生成](messages.md): `/continue`、`/hide`、`/goto`の使いどころ。
+- [プロンプトマクロ](../prompts/macros.md): メッセージで使える二重波括弧のマクロ。

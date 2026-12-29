@@ -6,7 +6,7 @@
 
 Game Mode 和 **Animate illustration**(让插图动起来) 始终从图片开始，所以要先生成或上传一张。在 Roleplay 中，`/video` 和 Gallery 的 **Video**(视频) 按钮遵循 Illustrator 的 **First frame**(首帧) 设置。未选择 First frame 时，它们不需要图片。
 
-场景视频使用一类单独的连接：**Video Generation**(视频生成)，而不是普通的图像生成。生成好的短片会随聊天一起保存，并显示在 Gallery 里，可以在那里固定、下载或观看。
+场景视频使用一类单独的连接：**Video generation**(视频生成)，而不是普通的图像生成。生成好的短片会随聊天一起保存，并显示在 Gallery 里，可以在那里固定、下载或观看。
 
 ## 设置视频服务
 
@@ -31,17 +31,17 @@ Game Mode 和 **Animate illustration**(让插图动起来) 始终从图片开始
 
 **Google AI Studio** 覆盖两个模型系列。**Gemini Omni** 使用 `gemini-omni-flash-preview`，**Google Veo** 使用 `veo-3.1-generate-preview`。运行哪一个，取决于你选的模型。
 
-使用 **ComfyUI** 时，填 `http://127.0.0.1:8188`，并把 API 格式的视频工作流粘贴到 **ComfyUI workflow (required)**(ComfyUI 工作流，必填) 里。工作流是必填的。占位符和输出节点见 [ComfyUI 工作流设置](comfyui.md#comfyui-video-workflows)。
+使用 **ComfyUI** 时，填 `http://127.0.0.1:8188`，并把 API 格式的视频工作流粘贴到 **ComfyUI workflow (required)**(ComfyUI 工作流，必填) 里。占位符和输出节点见 [ComfyUI 工作流设置](comfyui.md#comfyui-video-workflows)。
 
-使用 **SwarmUI** 时，Marinara 会填入 `http://127.0.0.1:7801`。把 API 格式的视频工作流粘贴到 **ComfyUI workflow (required)** 里。工作流是必填的。SwarmUI 用不了 `%reference_image_name%` 占位符，所以要改用 `%reference_image%`。如果你的服务器要求账号，就把 Swarm Auth Token 粘贴到 **API key**(API 密钥)。
+使用 **SwarmUI** 时，Marinara 会填入 `http://127.0.0.1:7801`。把 API 格式的视频工作流粘贴到 **ComfyUI workflow (required)** 里。SwarmUI 用不了 `%reference_image_name%` 占位符，所以要改用 `%reference_image%`。如果你的服务器要求账号，就把 Swarm Auth Token 粘贴到 **API key**(API 密钥)。
 
 ### 设为默认视频模型
 
-想让没有自己视频模型的聊天也能用某个视频模型，就在 **任务** 页面设置 **视频** 任务（**连接** 页面 **主模型** 下的 **任务 ›**）。聊天设置里显示为 **默认视频连接**。既没有聊天模型也没有默认模型时，视频操作会提示你先选一个。
+要指定聊天没有自己的视频模型时所用的模型，请在 **任务** 选项卡里设置 **视频** 任务（**连接** 页面上 **主模型** 下方的 **任务 ›**）。聊天设置里显示为 **默认视频连接**。既没有聊天模型也没有默认模型时，视频操作会提示你先选一个。
 
 ### 视频提示词指令
 
-每个视频模型都有一个 **Video prompting instructions**(视频提示词指令) 输入框。用它告诉撰写视频提示词的 AI，你的视频模型需要什么，比如运镜、提示词长度或声音。它会指导 Roleplay 的 Gallery 动画、Conversation 的视频消息，以及 Storyboard 的 **Image-aware shot planning**(图像感知镜头规划)。如果 AI 把其中完整的一句话照抄进提示词，Marinara 会删掉那句话。Game Mode 的场景视频、通话片段和动态表情会另行撰写提示词，不受它影响。
+每个视频模型都有一个 **Video prompting instructions**(视频提示词指令) 输入框。用它告诉撰写视频提示词的 AI，你的视频模型需要什么，比如运镜、提示词长度或声音。这些指令会指导 Roleplay 的 Gallery 动画、Conversation 的视频消息，以及 Storyboard 的 **Image-aware shot planning**(图像感知镜头规划)。如果 AI 把其中完整的一句话照抄进提示词，Marinara 会删掉那句话。Game Mode 的场景视频、通话片段和动态表情会另行撰写提示词，不受它影响。
 
 ### 每个模型的视频默认值
 
@@ -59,6 +59,8 @@ Game Mode 和 **Animate illustration**(让插图动起来) 始终从图片开始
 
 Gemini Omni 没有分辨率字段，时长写进提示词文本里。Google Veo 只要给参考图做动画，就一律使用 8 秒，因为它需要 8 秒来衔接首帧和尾帧。
 
+<a id="seedance-reference-frames"></a>
+
 ### Seedance 参考帧
 
 Seedance 必须通过公网链接获取你的参考图。本地的 Marinara 服务器没有公网链接，所以纯本地环境要多做一步。
@@ -71,7 +73,7 @@ Seedance 必须通过公网链接获取你的参考图。本地的 Marinara 服�
 
 ## 从 Gallery 生成视频
 
-Roleplay 和 Game Mode 聊天都能从 Gallery 生成场景视频。打开 **聊天设置**，展开 **Gallery**。Gallery 有 **Images**(图片) 和 **Videos**(视频) 两个选项卡，各自带数量。
+Roleplay 和 Game Mode 聊天都能从 Gallery 生成场景视频。打开 **聊天设置**，展开 **Gallery**。Gallery 有 **Images**(图片) 和 **Videos**(视频) 两个选项卡，各自带数量。这是聊天的 Gallery，不是角色卡上的 Gallery（见[角色与用户角色图库](../characters/galleries.md)）。
 
 ### 在 Roleplay 中
 
@@ -101,7 +103,7 @@ Gallery 顶部操作行里的 **Video** 会为最新回复生成一段短片，�
 2. 把鼠标移到图片上。
 3. 点击 **Animate illustration** 按钮，也就是胶片图标。
 
-开启提示词检查后，会弹出一个窗口，显示为这张图片编译出的确切提示词、时长、宽高比和分辨率。你的修改只对这一段短片生效。在 Roleplay 中，规划动作的 AI 读取的近期消息数量与 Illustrator 相同，截止到图片所属的那条回复。它的可复用指令是 **设置 → 媒体 → 提示词覆盖** 下的 **Roleplay Gallery Animation Director**(Roleplay 图库动画导演)。
+开启提示词检查后，会弹出一个窗口，显示为这张图片编译出的确切提示词、时长、宽高比和分辨率。你的修改只对这一段短片生效。在 Roleplay 中，规划动作的 AI 读取的近期消息数量与 Illustrator 相同，截止到图片所属的那条回复。它的可复用指令是 **设置 → 媒体 → 提示词覆盖** 下的 **Roleplay gallery animation director**(Roleplay 图库动画导演)。
 
 **Videos** 下的每段短片都能就地播放，并显示时长和模型名。可以使用 **Pin video to chat** 或 **Download scene video**(下载场景视频)。还没有短片时，选项卡显示 **No videos yet**。
 
@@ -125,10 +127,10 @@ Gallery 顶部操作行里的 **Video** 会为最新回复生成一段短片，�
 
 Atlas Cloud 的模型接受的设置并不完全相同。每次请求前，Marinara 都会从 `static.atlascloud.ai` 读取该模型公布的输入结构，并据此调整你的默认设置。
 
-- 原图会放进该模型使用的图像字段。
-- 短片时长会调整为模型提供的最接近值。只支持 5 秒或 10 秒的模型会把默认的 8 秒变成 10 秒。
-- 分辨率会调整为模型提供的最接近档位。接受像素尺寸的模型，会根据你的宽高比和分辨率得到最接近的 `width*height`。
-- 模型没有的设置会被省略，由模型的默认值生效。
+- Marinara 会把原图放进该模型使用的图像字段。
+- Marinara 会把短片时长调整为模型提供的最接近值。只支持 5 秒或 10 秒的模型会把默认的 8 秒变成 10 秒。
+- Marinara 会把分辨率调整为模型提供的最接近档位。接受像素尺寸的模型，会根据你的宽高比和分辨率得到最接近的 `width*height`。
+- Marinara 会省略模型不支持的设置，让模型的默认值生效。
 
 服务器日志会在以 `[video-gen/atlas-cloud] fitted request` 开头的一行里列出每个改动过的值。如果读不到输入结构，Marinara 会发送与以前相同的通用请求。
 
@@ -159,9 +161,9 @@ Game Mode 还有第二个生成场景视频的地方：**Game Assets**(游戏素
 每个聊天在 **聊天设置 → 智能体 → 场景视频** 下选择自己的视频模型。
 
 - **Roleplay** 显示一张 **场景视频** 卡片（“Generate manual MP4 scene videos from gallery images”）。它只有一个控件，即视频模型列表。
-- **Game Mode** 显示一张 **场景视频** 卡片（“Generate MP4 scene videos from game illustrations”），控件更多。视频模型列表用来选模型。**游戏视频提示词** 是决定图片如何动起来的模板。内置默认值是 **Cinematic Scene Video**。**Edit Video Prompt Presets**(编辑视频提示词预设) 用来为这个聊天添加和编辑你自己的副本。
+- **游戏模式** 会显示 **场景视频** 卡片（“根据游戏插图生成 MP4 场景视频”），里面有更多控件。视频模型列表用来选择模型。视频模型列表用来选模型。**游戏视频提示词** 是决定图片如何动起来的模板。内置默认值是 **Cinematic Scene Video**。用 **编辑视频提示词预设** 为此聊天添加和编辑你自己的副本。
 
-在 Game Mode 中，**游戏视频提示词** 控制 Gallery 和 Game Assets 里手动生成的视频。Roleplay 的 Gallery 动画则改用 **Roleplay Gallery Animation Director**。Storyboard 智能体有自己的默认 **分镜视频提示词**。每个聊天都可以在 **聊天设置 → 智能体 → 分镜** 下覆盖它。重置后会回到 Storyboard 智能体的默认值。
+在 Game Mode 中，**游戏视频提示词** 控制 Gallery 和 Game Assets 里手动生成的视频。Roleplay 的 Gallery 动画则改用 **Roleplay gallery animation director**。Storyboard 智能体有自己的默认 **分镜视频提示词**。每个聊天都可以在 **聊天设置 → 智能体 → 分镜** 下覆盖它。重置后会回到 Storyboard 智能体的默认值。
 
 新建 Game Mode 聊天时，设置向导的 **Features**(功能) 步骤里有视频模型选择器，开启视觉生成之后才会出现。
 
@@ -170,8 +172,8 @@ Game Mode 还有第二个生成场景视频的地方：**Game Assets**(游戏素
 有些视频默认值是应用全局的。打开 **Settings → Media**(设置 → 媒体)，找到 **视频生成** 一节，它的说明是“Set default clip lengths and edit reusable video prompts for Game, Gallery, and Calls”。
 
 - **Scene video fallback length**(场景视频备用时长)：只在所选视频模型没有自己的时长时使用。默认 10 秒，范围是 1 到 60。
-- **视频生成提示词覆盖**：编辑可复用的视频提示词模板。**Roleplay Gallery Animation Director** 设置在生成 Roleplay Gallery 短片之前发给提示词模型的指令。其中的 `${durationSeconds}` 变量会变成短片时长。
-- **Videos per reply**(每条回复的视频数)：Conversation 角色在一条回复中能发送多少条视频消息，以及 Illustrator 为一条 Roleplay 回复添加多少段短片。默认 3，范围是 1 到 10。每个 Conversation 角色最多发送一段。这项设置是为群聊和一次请求多个视频的情况准备的。调高它可以让更多角色发送短片。调低它可以节省请求。超出上限的短片会被跳过。`/video` 和 Gallery 的 **Video** 按钮不计入。
+- **视频生成提示词覆盖**：编辑可重复使用的视频提示词模板。**Roleplay 图库动画导演** 决定在制作 Roleplay 图库短片之前发送给提示词模型的指令。其中的 `${durationSeconds}` 变量会变成短片时长。
+- **Max videos per reply**(每条回复的最大视频数)：Conversation 角色在一条回复中能发送多少条视频消息，以及 Illustrator 为一条 Roleplay 回复添加多少段短片。默认 3，范围是 1 到 10。每个 Conversation 角色最多发送一段。这项限制会影响群聊和一次请求多个视频的情况。调高它可以让更多角色发送短片。调低它可以节省请求。超出上限的短片会被跳过。`/video` 和 Gallery 的 **Video** 按钮不计入。
 - **Animated expression length**(动态表情时长) 属于会动的角色立绘。见[动态表情](animated-expressions.md)。
 
 ## 分镜
@@ -204,6 +206,6 @@ Seedance 需要你的图片的公网链接。在本地服务器上，打开 Seed
 
 - [动态表情](animated-expressions.md)
 - [Storyboard 智能体指南](../game/storyboard.md)
-- [Game Mode 中的 LTX 2.3 分镜](../game/ltx-2-3-storyboards.md)
+- [Game Mode 中的 LTX 2.3 分镜](ltx-2-3-storyboards.md)
 - [支持的 AI 服务商](../connections/providers-reference.md)
 - [服务器配置参考](../CONFIGURATION.md)

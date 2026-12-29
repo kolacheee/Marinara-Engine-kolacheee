@@ -1,6 +1,6 @@
 # Charakter-Sprites (Gesichtsausdrücke und Ganzkörper)
 
-Ein Sprite ist ein Bild deines Charakters für eine Stimmung, etwa fröhlich oder traurig. Marinara lässt es über der Chat-Szene schweben. Du kannst eigene Sprites hochladen, sie per KI generieren, ihre Hintergründe bereinigen und steuern, wie sie erscheinen.
+Ein Sprite ist ein Bild deines Charakters für eine Stimmung, etwa fröhlich oder traurig. Marinara zeigt es über der Chat-Szene an. Du kannst eigene Sprites hochladen, sie per KI generieren, ihre Hintergründe bereinigen und steuern, wie sie erscheinen.
 
 Bevor du anfängst: Benenne jede Datei nach der Stimmung, etwa `happy.png`, damit Marinara sie auswählen kann. In einem Roleplay-Chat brauchen Sprites außerdem den eingeschalteten Agenten **Expression Engine** (ein Helfer, der das Sprite auswählt). Siehe [Wie Sprites im Chat erscheinen](#how-sprites-show-up-in-your-chat).
 
@@ -9,7 +9,7 @@ Es gibt zwei Arten von Sprites:
 - **Facial Expressions** (Gesichtsausdrücke) sind Porträtbilder für Stimmungen wie fröhlich, traurig oder wütend.
 - **Full-body** (Ganzkörper) sind Ganzkörperbilder für Posen wie Ruhehaltung, Gehen oder Kampfstellung.
 
-Auf dem Bildschirm erscheinen Sprites im Roleplay Mode und im Game Mode, nicht in Conversation-Chats. Hochladen kannst du sie in jedem Modus, denn ein Charakter behält seine Sprites in jedem Chat. Eine Persona hat denselben Bereich **Sprites**.
+Auf dem Bildschirm erscheinen Sprites im Roleplay Mode und im Game Mode, nicht in Conversation-Chats. Hochladen kannst du sie in jedem Modus, denn die Sprites eines Charakters sind in jedem Chat verfügbar. Eine Persona hat denselben Bereich **Sprites**.
 
 ## Die Sprites finden
 
@@ -18,6 +18,8 @@ Auf dem Bildschirm erscheinen Sprites im Roleplay Mode und im Game Mode, nicht i
 3. Wähl oben eine Kategorie: **Facial Expressions**, **Full-body** oder **Clips** (Videoclips).
 
 Die Abschnitte unten behandeln **Facial Expressions** und **Full-body**. **Clips** gehört zur Anruffunktion. Siehe [Audio- und Videoanrufe in Conversation](../conversation/calls.md).
+
+<a id="upload-your-own-sprites"></a>
 
 ## Eigene Sprites hochladen
 
@@ -46,6 +48,8 @@ Jeder Dateiname wird ohne Endung und ohne den vorangestellten Namen der Persona 
 
 Wenn es nicht funktioniert hat: Ein fehlgeschlagener oder unvollständiger Import meldet den Fehler, statt einen Erfolg mit null Bildern anzuzeigen. Prüf die Dateitypen oben.
 
+<a id="name-variants"></a>
+
 ### Namensvarianten
 
 | Dateiname | Bedeutung |
@@ -55,6 +59,8 @@ Wenn es nicht funktioniert hat: Ein fehlgeschlagener oder unvollständiger Impor
 | `angry_formalwear_soaked_01.png` | Angry, in formeller Kleidung, durchnässt. Eine Zahl am Ende markiert nur eine weitere Version desselben Bildes. |
 
 Die Expression Engine sieht sowohl den Gesichtsausdruck (`happy`) als auch den vollständigen Namen (`happy_pajamas`). Passt kein Sprite zu allen Wörtern, fällt zuerst das letzte Wort weg. Fehlt also ein Sprite `happy_pajamas_wounded`, wird `happy_pajamas` verwendet und danach irgendein Sprite für happy.
+
+<a id="how-sprites-show-up-in-your-chat"></a>
 
 ## Wie Sprites im Chat erscheinen
 
@@ -69,6 +75,8 @@ Damit Sprites erscheinen, muss alles Folgende zutreffen:
 - Der Agent Expression Engine ist für den Chat eingeschaltet.
 - Mindestens ein Charakter oder die Persona ist als Sprite-Besitzer ausgewählt.
 - Mindestens eine Sprite-Quelle ist eingeschaltet.
+
+Wenn du die Expression Engine zum ersten Mal zu einem Chat im Anzeigestil Classic hinzufügst, fragt die Karte: **Sprites auf einer Bühne anzeigen?** Mit **Bühne verwenden** wechselt der Chat zu Visual Novel, wo die Sprites über einem Textfeld stehen, das die Antwort Absatz für Absatz zeigt. **Im Hintergrund lassen** ändert nichts. Du kannst später mit dem Anzeigestil auf derselben Karte wechseln.
 
 Suchst du in den Chat-Einstellungen nach einer Sprite-Einstellung wie Ausdrucks-Avatare und fehlt dem Chat die Engine, wird das angezeigt und **Expression Engine hinzufügen** angeboten (oder **Expression Engine herunterladen**, wenn sie nicht installiert ist).
 
@@ -98,6 +106,8 @@ Sobald ein Sprite-Besitzer eingeschaltet ist, zeigt die Karte **Expression Engin
 
 Vier Regler bestimmen Größe und Durchsichtigkeit. **Größe der Ausdrücke** und **Größe Ganzkörper** reichen von 5 % bis 200 %. **Deckkraft der Ausdrücke** und **Deckkraft Ganzkörper** reichen von 0 % bis 100 %. Größe und Deckkraft stehen anfangs auf 100 %.
 
+<a id="generate-sprites-with-ai"></a>
+
 ## Sprites per KI generieren
 
 Bevor du anfängst: Füg eine Verbindung zur Bildgenerierung hinzu. Für animierte Sprites brauchst du außerdem eine Videoverbindung. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
@@ -109,10 +119,10 @@ Bevor du anfängst: Füg eine Verbindung zur Bildgenerierung hinzu. Für animier
 5. Prüfe die **Aussehensbeschreibung**. Sie beginnt mit demselben Aussehen, das der Avatar-Generator verwendet: dem Aussehen für Bilder, wenn es eingeschaltet ist, sonst dem Aussehen oder der Beschreibung der Karte. Sie ist Pflicht.
 6. Schalte optional **Transparent sprite background** (Transparenter Sprite-Hintergrund) ein. Marinara macht den Hintergrund durchsichtig. Ein Modell, das transparente Bilder erzeugt, wird um eines gebeten; seine Kanten bleiben genau wie gezeichnet erhalten. Jedes andere Modell zeichnet einen einfarbigen grünen, magentafarbenen oder cyanfarbenen Hintergrund, der sich von den Farben deiner **Aussehensbeschreibung** abhebt, und Marinara entfernt ihn. Die Zeile unter dem Kästchen zeigt, welcher Fall zutrifft. Welche Modelle transparente Bilder erzeugen, legst du an der Verbindung fest: siehe [Transparente Hintergründe](../media/image-providers.md#transparent-backgrounds).
 7. Leg **Anzahl der Ausdrücke** (bei Ganzkörperbildern **Anzahl der Posen**) fest und wähl aus, welche Gesichtsausdrücke oder Posen entstehen sollen.
-8. Optional für Gesichtsausdrücke: Hake **Flag faces that don't match their expression** an. Ein [Decision-Modell, das Bilder lesen kann](../connections/decision-models.md#features-that-look-at-pictures), sieht sich jedes Gesicht nach dem Zeichnen an und markiert solche, die ihren Gesichtsausdruck möglicherweise nicht zeigen, mit **Check**. Du kannst sie dann abwählen oder neu zeichnen lassen. Jedes Gesicht braucht einen Moment. Ohne ein solches Modell ist das Kästchen ausgegraut.
+8. Optional für Gesichtsausdrücke: Hak **Gesichter markieren, die nicht zum Ausdruck passen** an. Ein [Decision-Modell, das Bilder liest](../connections/decision-models.md#features-that-look-at-pictures), sieht sich jedes gezeichnete Gesicht an und markiert diejenigen, die ihren Ausdruck möglicherweise nicht zeigen, mit **Prüfen**. So kannst du sie abwählen oder neu zeichnen lassen. Jedes Gesicht braucht einen Moment. Ohne ein solches Modell ist das Kästchen ausgegraut.
 9. Klick auf **Generate** (Generieren).
 
-Sind die Bilder da, schaltest du jedes ein oder aus, benennst es um und schneidest es zu. Danach speicherst du die ausgewählten Bilder in die Sprites des Charakters. Hat genau ein gespeichertes Sprite dieser Kategorie den generierten Namen, ersetzt das Speichern sein Bild und behält seinen Ordner und sein Handle. Ein Sprite, das du von diesem Namen weg umbenannt hast, bleibt erhalten. Kommt derselbe Name in verschiedenen Ordnern mehrfach vor, ersetz das gemeinte Sprite von Hand.
+Sind die Bilder da, schaltest du jedes ein oder aus, benennst es um und schneidest es zu. Danach speicherst du die ausgewählten Bilder in die Sprites des Charakters. Hat genau ein gespeichertes Sprite dieser Kategorie den generierten Namen, ersetzt das Speichern sein Bild und behält seinen Ordner und sein Handle. Ein Sprite, dem du einen anderen Namen gegeben hast, wird nicht ersetzt. Kommt derselbe Name in verschiedenen Ordnern mehrfach vor, ersetz das gemeinte Sprite von Hand.
 
 Hat der Charakter bereits Porträt-Gesichtsausdrücke, kreuz bei der Quelle **Full-body** das Kästchen **Match existing expression sprites** an, um Ganzkörperposen passend zu jedem Namen eines Gesichtsausdrucks zu erstellen.
 
@@ -156,11 +166,13 @@ Die automatische Bereinigung analysiert zuerst das Bild. Die schnelle eingebaute
 - **Folder** (Ordner; in der Charakter-Vorschau) oder **Move sprite** (Sprite verschieben; auf der Persona-Kachel) wählt einen Ordner oder **No folder** (kein Ordner), ohne zu ziehen.
 - **Delete** (Löschen) entfernt dieses Sprite nach einer Rückfrage. Im Persona-Editor entfernt **Alle löschen** mit dem Kategorienamen die ganze Kategorie, auch während eine Suche aktiv ist.
 
+<a id="folders-and-selection"></a>
+
 ### Ordner und Auswahl
 
 Klick auf **New folder**, um einen eingeklappten Ordner namens **unnamed** anzulegen. Mit Doppelklick oder Doppeltippen auf den Namen benennst du ihn um, über den Pfeil klappst du ihn auf. Gesichtsausdrücke und Ganzkörper-Sprites haben getrennte Ordner. Ordner stehen über den Sprites ohne Ordner und lassen sich durch Ziehen umsortieren.
 
-Zieh Sprites in einen Ordner, oder zieh ein einsortiertes Sprite in den Bereich ohne Ordner, um es aus seinem Ordner zu nehmen. Auf dem Smartphone hältst du eine Kachel gedrückt, um das Ziehen zu beginnen. Normales Wischen scrollt weiterhin. Ordner dienen nur der Ordnung: Sie legen nie einen aktiven Satz fest und verbergen keine Bilder vor Chats oder Agenten. Wird ein Ordner gelöscht, bleiben seine Sprites ohne Ordner erhalten.
+Zieh Sprites in einen Ordner, oder zieh ein einsortiertes Sprite in den Bereich ohne Ordner, um es aus seinem Ordner zu nehmen. Auf dem Smartphone hältst du eine Kachel gedrückt, um das Ziehen zu beginnen. Normales Wischen scrollt weiterhin. Ordner dienen nur der Ordnung: Sie bestimmen nicht, welche Sprites aktiv sind, und verbergen keine Bilder vor Chats oder Agenten. Wird ein Ordner gelöscht, bleiben seine Sprites ohne Ordner erhalten.
 
 Klick auf **Select**, um Kontrollkästchen und **Select all sprites** (alle Sprites auswählen) einzublenden. Danach ziehst du die ausgewählten Sprites gemeinsam oder nutzt Bereinigen und Löschen. **Cancel** beendet den Auswahlmodus. Die Suche filtert die sichtbaren Sprites. Eine Suche ohne Treffer bedeutet nicht, dass die Sammlung leer ist.
 

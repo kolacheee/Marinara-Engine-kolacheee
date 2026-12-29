@@ -22,11 +22,11 @@ Agent pojawia się teraz w sekcji **Twoi agenci** na stronie **Agenci**. Żeby g
 
 **Pipeline Phase** ustala, kiedy agent się uruchamia.
 
-- **Pre-Generation**: przed odpowiedzią. Może dodać kontekst albo zmienić prompt.
+- **Pre-generation**: przed odpowiedzią. Może dodać kontekst albo zmienić prompt.
 - **Parallel**: równocześnie z odpowiedzią. Nie widzi gotowej odpowiedzi.
 - **Post-Processing**: po odpowiedzi. Może przeczytać odpowiedź, a przy części typów wyniku także ją edytować.
 
-Niektóre typy wyniku wymuszają fazę. **Text Rewrite** przełącza ją na **Post-Processing**. **Prompt Patch** i **Character Activity** przełączają ją na **Pre-Generation**.
+Niektóre typy wyniku wymuszają fazę. **Text Rewrite** przełącza ją na **Post-Processing**. **Prompt Patch** i **Character activity** przełączają ją na **Pre-generation**.
 
 Agenci w fazie Post-Processing dostają też sekcję **Turn Data Access** (dostęp do danych tury) z dwoma przełącznikami: **Pre-generation injections** i **Parallel agent results**. Włącz je, żeby agent mógł czytać to, co inni agenci wytworzyli w tej samej turze.
 
@@ -63,28 +63,105 @@ Typy, które nie wymagają żadnego uprawnienia:
 Typy wymagające uprawnienia **Edit messages**:
 
 - **Text Rewrite**: zastępuje tekst wiadomości po odpowiedzi.
-- **Interactive Choices**: dopisuje do wiadomości propozycje dalszego ciągu.
+- **Interactive choices**: dopisuje do wiadomości propozycje dalszego ciągu.
 
-Typy wymagające uprawnienia **Edit trackers**:
+Typy wymagające uprawnienia **Edit trackers** (dokładny format opisuje sekcja [Co może zwrócić agent śledzący](#what-a-tracker-agent-may-return)):
 
 - **Character Tracker**: aktualizuje postacie obecne w scenie.
-- **Persona Stats**: aktualizuje statystyki, status i ekwipunek persony.
-- **Custom Tracker**: zastępuje pola twojego własnego trackera.
+- **Persona Stats**: aktualizuje paski stanu i wiersz stanu twojej persony.
+- **Custom Tracker**: aktualizuje pola twojego własnego trackera, przez same zmiany albo jako całą nową listę.
+- **Inventory Tracker**: aktualizuje waluty, założone wyposażenie i noszone przedmioty.
 - **Game State**: aktualizuje dane gry w rodzaju stanu świata.
 
 Pozostałe typy, każdy z własnym uprawnieniem:
 
 - **Lorebook Update** (Edit lorebooks): tworzy lub aktualizuje wpisy w lorebooku.
-- **Image Prompt** (Image generation): prosi generator obrazów o narysowanie sceny.
+- **Image prompt** (Image generation): prosi generator obrazów o narysowanie sceny.
 - **Prompt Patch** (Main prompt edits): dodaje sekcje promptu, wstawia je na początku albo je zastępuje.
 - **Frontend Style** (Frontend styling): nakłada tymczasowy efekt stylu.
-- **Background Change** (Change chat backgrounds): wybiera i zapisuje jedno z dostępnych teł.
-- **Sprite Change** (Change character sprites): zmienia wyrazy twarzy pokazywane na czacie.
-- **Spotify Control**, **YouTube Control**, **Local Music Control** (Control media playback): sterują odtwarzaniem.
-- **Haptic Command** (Control haptic devices): wysyła ograniczoną komendę do urządzenia haptycznego.
-- **About Me Update** (Edit About Me details): aktualizuje tekst About Me przypisany do czatu i proponuje zmiany publiczne.
-- **Character Card Creation** (Create character cards): proponuje jedną edytowalną kartę postaci do twojego zatwierdzenia.
-- **Character Activity** (Choose active chat characters): wybiera karty postaci używane w bieżącej odpowiedzi. Działa przed odpowiedzią i musi wybrać co najmniej jedną dołączoną postać.
+- **Background change** (Change chat backgrounds): wybiera i zapisuje jedno z dostępnych teł.
+- **Sprite change** (Change character sprites): zmienia wyrazy twarzy pokazywane na czacie.
+- **Spotify control**, **YouTube control**, **Local music control** (Control media playback): sterują odtwarzaniem.
+- **Haptic command** (Control haptic devices): wysyła ograniczoną komendę do urządzenia haptycznego.
+- **About me update** (Edit About Me details): aktualizuje tekst About Me przypisany do czatu i proponuje zmiany publiczne.
+- **Character card creation** (Create character cards): proponuje jedną edytowalną kartę postaci do twojego zatwierdzenia.
+- **Character activity** (Choose active chat characters): wybiera karty postaci używane w bieżącej odpowiedzi. Działa przed odpowiedzią i musi wybrać co najmniej jedną dołączoną postać.
+
+<a id="what-a-tracker-agent-may-return"></a>
+
+### Co może zwrócić agent śledzący
+
+Agent, który edytuje tracker, może zwrócić tylko to, co się zmieniło, albo całą nową listę. Same zmiany są krótsze, a agent nie usunie pola przez jego pominięcie. Przykłady dotyczą typu **Custom Tracker**. Punktem wyjścia są trzy pola: `Coins` ma wartość 12, `Torches` ma wartość 3, a `Reputation` jest neutralna.
+
+Aby zwrócić zmiany, umieść zmienione i nowe pola w `updates`, a nazwy pól do usunięcia w `removed`. Można użyć jednego bez drugiego. Ta odpowiedź zmienia `Coins`, dodaje `Rations`, usuwa `Torches` i zostawia `Reputation` bez zmian:
+
+```json
+{
+  "fields": {
+    "updates": [
+      { "name": "Coins", "value": "10" },
+      { "name": "Rations", "value": "4" }
+    ],
+    "removed": ["Torches"]
+  }
+}
+```
+
+Krótka forma pomija `fields` i działa tak samo:
+
+```json
+{
+  "updates": [
+    { "name": "Coins", "value": "10" },
+    { "name": "Rations", "value": "4" }
+  ],
+  "removed": ["Torches"]
+}
+```
+
+Aby zastąpić wszystkie pola, zwróć listę. Po tej odpowiedzi zostają tylko `Coins` i `Rations`. Pusta lista usuwa wszystkie pola:
+
+```json
+{
+  "fields": [
+    { "name": "Coins", "value": "10" },
+    { "name": "Rations", "value": "4" }
+  ]
+}
+```
+
+Gdy nic się nie zmieniło, agent może zwrócić `{}`.
+
+- **Nazwy**: Marinara znajduje pole po nazwie. Wielkość liter i dodatkowe spacje nie mają znaczenia. Pole bez nazwy jest ignorowane. Cała lista zapisuje każdą nazwę tak, jak podaje ją agent, z wyjątkiem pola z blokadą, więc wymagaj dokładnych nazw.
+- **Wartości**: zapisuj tekst w cudzysłowie. Liczba działa z cudzysłowem albo bez: Marinara zapisuje `10` jako tekst `"10"`.
+- **Blokady**: [zablokowana](../roleplay/hud-and-trackers.md#lock-mode) wartość zostaje bez zmian. Nie usuwa jej ani `removed`, ani lista bez tego pola. Dotyczy to wszystkich typów wyniku dla trackerów.
+- **Faza**: wybierz **Parallel** albo **Post-Processing**. Marinara nie zapisuje wyniku dla trackera od agenta w fazie **Pre-Generation**, a edytor pokazuje uwagę, gdy połączysz jedno z drugim.
+- **Gdzie to widać**: w trybie Roleplay to, co zapisuje agent, pojawia się na [pasku HUD](../roleplay/hud-and-trackers.md#the-hud-widgets) i trafia do głównego promptu. Odpowiedni tracker do pobrania nie jest do tego potrzebny. Wartości możesz tam edytować i blokować. W przypadku **Persona Stats** o tym, co widać, decydują przełączniki **Persona fields** samego agenta, dopóki agent do pobrania **Persona Stats** jest wyłączony.
+
+Pozostałe typy działają tak samo, z tymi różnicami:
+
+- **Character Tracker**: klucz to `presentCharacters`. Marinara znajduje postać po `characterId`, a gdy agent nie poda ID, po `name`. Szczegóły pominięte w `updates` zostają. Cała lista usuwa postacie, które pomija. Przy pozostałych zachowuje tylko podane szczegóły oraz własne pola i statystyki. Pusta lista niczego nie zmienia.
+- **Persona Stats**: klucze to `stats` dla pasków stanu i `status` dla wiersza stanu. Agent może zmienić tylko wartość pasków, które ma twoja persona. Lista działa jak `updates`, więc pominięte paski zostają. Nowe paski i `removed` są ignorowane. Wartość powyżej maksimum paska zostaje do niego obniżona. Klucze `pools`, `outfit` i `customFields` działają, gdy ich przełączniki w sekcji **Persona fields** (pola persony) są włączone.
+- **Inventory Tracker**: klucze to `currencies`, `equipped` i `inventory`. Każdy przyjmuje zmiany albo całą listę, a pominięty klucz zachowuje swoje przedmioty. Przedmiot dodany do `equipped` znika z `inventory`. Krótka forma działa tylko dla przedmiotów, które już są w trackerze. Wystarczy jeden przedmiot bez nazwy albo z `qty` poniżej 1, żeby Marinara odrzuciła całą odpowiedź.
+- **Game State**: klucze to `date`, `time`, `location`, `weather`, `temperature` i `worldCustomFields`. Klucz pominięty albo z wartością `null` zostaje bez zmian. W `worldCustomFields` lista zachowuje pola, które pomija, więc pole usuwa tylko `removed`. Krótka forma nic tu nie robi.
+
+### Odczyt bieżących wartości przez agenta śledzącego
+
+Nowy własny agent nie widzi trackerów. W sekcji **Context Sources** (źródła kontekstu) ustaw **Tracker data** (dane trackerów) na **All** (wszystkie) albo na **Pick** (wybierz) i zaznacz sekcje, na przykład **Custom fields** (własne pola). Agent dostaje wtedy wartości sprzed odpowiedzi jako JSON w `<current_game_state>`. Przy zaznaczonej sekcji **Custom fields** wygląda to tak:
+
+```json
+{
+  "playerStats": {
+    "customTrackerFields": [
+      { "name": "Coins", "value": "12" },
+      { "name": "Torches", "value": "3" }
+    ]
+  },
+  "fieldLocks": { "player.custom.name:Torches.value": true }
+}
+```
+
+`fieldLocks` wymienia zablokowane wartości. Tych nazw można użyć w **Prompt Template**, na przykład: "Zaktualizuj pola w `customTrackerFields`, które się zmieniły. Użyj ich dokładnych nazw."
 
 ### Ustawienia agentów obrazowych w czacie
 
@@ -117,20 +194,23 @@ Agent dostaje najwyżej 16 rund wywołań narzędzi w jednym przebiegu (mniej, j
 
 ## Nazwane warianty promptu
 
-Agent może przechowywać kilka wariantów promptu, dzięki czemu każdy czat może wybrać jeden z nich bez edytowania agenta.
+Agent może mieć kilka wariantów promptu, dzięki czemu każdy czat może wybrać jeden z nich bez edytowania agenta.
 
 1. W sekcji **Prompt Template** znajdź **Named prompt options** (nazwane warianty promptu).
 2. Kliknij **Add option** (dodanie opcji).
 3. Nadaj wariantowi nazwę i krótki opis, a potem napisz jego pełny prompt.
 
-Gdy ktoś doda agenta do czatu, lista rozwijana **Prompt Mode** (tryb promptu) pokazuje twoje warianty. Bez nich widać tylko prompt domyślny.
+Gdy ktoś doda agenta do czatu, lista rozwijana **Prompt Mode** (tryb promptu) pokazuje twoje warianty. Jeśli nie dodasz żadnych wariantów, dostępny jest tylko prompt domyślny.
+
+<a id="other-settings"></a>
 
 ## Inne ustawienia
 
 - **Model override** (zastąpienie modelu): używa dla tego agenta innego modelu, na przykład tańszego. Zostaw puste, żeby agent korzystał z modelu czatu. Agent wysyła parametry generowania zapisane w tym połączeniu. Zobacz [Parametry agentów](../prompts/generation-parameters.md#parameters-for-agents).
-- **Agent Budget** (budżet agenta): **Historia czatu** to liczba ostatnich wiadomości, które agent czyta (domyślnie 5). **Max Output Tokens** (maksymalna liczba tokenów wyniku) to miejsce zarezerwowane na wynik (domyślnie 4096, od 128 do 32768).
+- **Agent Budget** (budżet agenta): **Historia czatu** to liczba ostatnich wiadomości, które agent czyta (domyślnie 5). **Max Output Tokens** (maksymalna liczba tokenów wyniku) to liczba tokenów zarezerwowanych na odpowiedź agenta (domyślnie 4096, od 128 do 32768).
 - **Add as Prompt Section** (dodanie jako sekcji promptu): udostępnia najnowszy wynik agenta jako sekcję, którą da się umieścić w presecie promptu.
 - **Źródła kontekstu**: to, co agent czyta poza swoimi instrukcjami. **Postacie** i **Persona** mają po trzy opcje: **Wyłączone**, **Full card** (pełna karta) lub **Publiczne podsumowanie**. **Publiczne podsumowanie** wysyła tylko imię i pole **Publiczne podsumowanie** z karty. Jeśli pole jest puste, wysyłane jest tylko imię. Jak je napisać, opisuje [Zakładka Card](../characters/creating-and-editing-characters.md#card). Gdy kilku agentów współdzieli jedno żądanie, każde źródło używa najszerszego wybranego przez nich zakresu: najpierw **Full card**, potem **Publiczne podsumowanie**, a na końcu **Wyłączone**.
+- **Poprzedni wynik** (w sekcji **Źródła kontekstu**): agent czyta swój ostatni pomyślnie wygenerowany wynik. Przy włączonej opcji **Wynik z kontekstem JSON** zwróć `{"text":"main prompt content","agent-context":"private continuation context"}`. Do głównego promptu trafia tylko `text`. **Hide output as spoilers** (ukrywanie wyników jako spoilerów) pozostawia zapisane wyniki zwinięte. Przy regenerowaniu pomijana jest zastępowana tura, a usunięte wiadomości i nieaktywne swipe'y nie mogą dostarczać kontekstu.
 
 W **Prompt Template** działają makra, takie jak `{{user}}` i `{{char}}`. Zobacz [Makra](../prompts/macros.md).
 
@@ -159,7 +239,9 @@ Po każdej odpowiedzi agent zwraca JSON w takiej postaci:
 {"editedText":"The colour of the harbour caught her eye.","changes":[{"description":"color to colour, harbor to harbour"}]}
 ```
 
-Marinara podstawia `editedText` w odpowiedzi. Notatki z `changes` są widoczne jako krótkie podsumowanie.
+Marinara zastępuje odpowiedź tekstem z `editedText`. Notatki z `changes` są widoczne jako krótkie podsumowanie.
+
+<a id="import-and-export-agents"></a>
 
 ## Import i eksport agentów
 
@@ -175,6 +257,8 @@ Ta blokada dotyczy tylko agentów z plików, folderów lub własnych repozytori�
 
 Dla bezpieczeństwa Marinara pomija dołączone funkcje, czyści wybór narzędzi, oczyszcza tymczasowy kod CSS i sprawdza zatwierdzone uprawnienia, zanim zaimportowany agent będzie mógł zmienić wiadomości, trackery, lorebooki, tła, sprite'y, multimedia, urządzenia haptyczne, dane About Me, prompty lub obrazy. Zaufane funkcje importuj osobno, przejrzyj je i samodzielnie podłącz do agenta. Wyłączenie przełącznika **Zezwalaj na import własnych agentów** powstrzymuje zaimportowanych agentów przed uruchamianiem.
 
+<a id="activation-questions"></a>
+
 ## Pytania aktywacyjne
 
 Pytanie aktywacyjne sprawdza, czy ostatnia scena potrzebuje twojego agenta. Wychwytuje parafrazy, które umykają słowom kluczowym. Wymaga ustawienia **Decision model** (model decyzyjny), czyli małego modelu, który odpowiada na pytania typu tak lub nie. Wybierz go dla zadania **Decyzja** na stronie **Zadania** (**Zadania ›** na stronie Połączenia). Zobacz [Modele decyzyjne](../connections/decision-models.md). Gdy **Decision model** ma domyślną wartość **None** (brak), pola pytania pozostają wyłączone, a agent z pytaniem działa tak, jakby go nie miał.
@@ -183,7 +267,7 @@ Pytanie aktywacyjne sprawdza, czy ostatnia scena potrzebuje twojego agenta. Wych
 2. Wpisz **Question** (pytanie) o długości do 500 znaków. Działają w nim makra `{{user}}` i `{{char}}`.
 3. Ustaw **Run when probability is at least** (uruchom przy prawdopodobieństwie co najmniej) na próg dla tego agenta. Agent uruchamia się, gdy prawdopodobieństwo odpowiedzi "tak" osiąga ten próg, więc wyższe wartości pomijają więcej uruchomień. Edytor pokazuje wartość zalecaną dla twojego modelu: 0,5 dla lokalnych modeli czatu i połączeń Decision, 0,3 lub 0,5 dla większości wbudowanych modeli decyzyjnych albo 0,1 dla wbudowanych modeli Open-Jev. Sprawdź ją na własnych czatach po zmianie modelu. Zobacz [Progi](../connections/decision-models.md#thresholds).
 4. Opcjonalnie: w sekcji **Pokaż modelowi decyzyjnemu** wybierz **Obrazy** (od 1 do 3 najnowszych) albo **Klipy**, które pytanie ma uwzględniać, oraz **Pytaj tylko wtedy, gdy obraz lub klip jest w** kilku najnowszych wiadomościach. Wymaga to wbudowanego modelu decyzyjnego, który je odczytuje (Liquid d1, Valen lub Winnow, a dla klipów pełnego wydania Valen); w przeciwnym razie opcja jest wyszarzona. Przy ustawionym oknie wiadomości agent jest pomijany w turach bez obrazu lub klipu w tym oknie. Każdy obraz lub klip wydłuża odpowiedź na pytanie. Zobacz [Obrazy i klipy](../connections/decision-models.md#pictures-and-clips).
-5. Opcjonalnie: ustaw **Bypass the question after this many messages without a successful run** (pomiń pytanie po tylu wiadomościach bez udanego uruchomienia). Po tylu wiadomościach pytanie jest pomijane, więc model, który ciągle odpowiada "nie", nie wyciszy agenta na dobre. Słowa kluczowe i częstotliwość nadal obowiązują.
+5. Opcjonalnie: ustaw **Bypass the question after this many messages without a successful run** (pomiń pytanie po tylu wiadomościach bez udanego uruchomienia). Po tylu wiadomościach pytanie jest pomijane, więc model, który ciągle odpowiada "nie", nie zablokuje na dobre uruchamiania agenta. Słowa kluczowe i częstotliwość nadal obowiązują.
 
 Napisz pytanie jako stwierdzenie o ostatniej wiadomości, na przykład `The latest message moves the scene to a new place.` Mały model oceniał je trafniej niż `Did the scene change?` Zobacz [Pisanie stwierdzeń](../prompts/conditional-prompts.md#writing-statements).
 
@@ -193,13 +277,15 @@ Jak to działa:
 - **Scan Depth** ustala wiadomości używane zarówno przez słowa kluczowe, jak i przez pytanie.
 - Agenci w fazie Pre-Generation i Parallel korzystają z czatu sprzed odpowiedzi. Agenci w fazie Post-Processing widzą też gotową odpowiedź.
 - Przekroczenie czasu, niedostępny model lub nieprawidłowa odpowiedź pozwalają agentowi działać normalnie. Limit czasu zależy od rodzaju modelu i od tego, czy model musi najpierw rozumować. Zobacz [Limity czasu](../connections/decision-models.md#time-limits).
-- Zaimportowani agenci z pytaniem aktywacyjnym lub stwierdzeniami decyzyjnymi pokazują informację z linkiem do przewodnika o modelach decyzyjnych. Bez modelu decyzyjnego agent uruchamia się zawsze, gdy pozwalają na to słowa kluczowe i **Trigger Cadence** (częstotliwość uruchamiania), a stwierdzenia w prompcie są odczytywane jako nie.
+- Zaimportowani agenci z pytaniem aktywacyjnym lub stwierdzeniami decyzyjnymi pokazują informację z linkiem do przewodnika o modelach decyzyjnych. Bez modelu decyzyjnego agent uruchamia się zawsze, gdy pozwalają na to słowa kluczowe i **Trigger Cadence** (częstotliwość uruchamiania), a stwierdzenia decyzyjne w promptach są traktowane jako "nie".
 
 Pytania aktywacyjne działają tak samo dla agentów do pobrania, z wyjątkiem wymienionych w sekcji [Słowa kluczowe aktywacji i pytania](built-in-agents.md#activation-keywords-and-questions). Wbudowany agent Illustrator ma też własne, stałe sprawdzenia nowych miejsc i pogody. Zobacz [Sprawdzanie modelem decyzyjnym](../media/scene-backgrounds.md#check-every-reply-with-a-decision-model).
 
+<a id="decision-statements-in-the-agents-prompt"></a>
+
 ## Stwierdzenia decyzyjne w prompcie agenta
 
-Pytanie aktywacyjne decyduje, czy agent się uruchomi. Stwierdzenie decyzyjne w **Prompt Template** decyduje, jakie instrukcje dostanie uruchomiony agent. Składnię opisuje przewodnik [Prompty warunkowe](../prompts/conditional-prompts.md#asking-the-decision-model):
+Pytanie aktywacyjne decyduje, czy agent się uruchomi. Stwierdzenie decyzyjne w **Prompt Template** steruje tym, jakie instrukcje dostaje uruchomiony agent. Składnię opisuje przewodnik [Prompty warunkowe](../prompts/conditional-prompts.md#asking-the-decision-model):
 
 ```text
 {{#if decision:"In the latest message, the characters move to a different location"}}
@@ -213,14 +299,15 @@ Dzięki nim w spokojnych turach wysyłasz mniejszy prompt. Tracker może aktuali
 
 - Agenci w fazie Pre-Generation i Parallel czytają czat sprzed odpowiedzi i współdzielą odpowiedzi z głównym promptem. Agenci w fazie Post-Processing czytają gotową odpowiedź, a ich stwierdzenia są zadawane ponownie z jej udziałem.
 - Ponowne uruchomienie agenta wykorzystuje udane odpowiedzi, które nadal są w pamięci podręcznej dla tej samej tury, modelu i stwierdzeń. Zobacz [Ponowne używanie odpowiedzi](../prompts/conditional-prompts.md#answer-reuse).
-- W prompcie agenta `{{char}}` oznacza wszystkie postacie w czacie, więc w grupie `{{char}} is angry` staje się "Kaelen, Alyssa is angry". Podaj imię postaci albo napisz "a character".
-- Bez odpowiedzi stwierdzenie oznacza nie. Zadbaj, żeby gałąź `{{else}}` miała sens, bo wielu użytkowników nie ma modelu decyzyjnego.
+- W prompcie agenta `{{char}}` jest zastępowane imionami wszystkich postaci w czacie, więc w grupie `{{char}} is angry` staje się "Kaelen, Alyssa is angry". Podaj imię postaci albo napisz "a character".
+- Bez odpowiedzi stwierdzenie jest traktowane jako "nie". Zadbaj, żeby gałąź `{{else}}` miała sens, bo wielu użytkowników nie ma modelu decyzyjnego.
 
 Agenci zainstalowani z repozytorium Marinara-Agents renderują prompty tak samo.
 
 ## Powiązane przewodniki
 
 - [Agenci: pomocnicy AI w czatach](agents-overview.md)
+- [Repozytoria agentów i rozszerzenia zewnętrzne](agent-repositories.md)
 - [Modele decyzyjne](../connections/decision-models.md)
 - [Agenci do pobrania: przegląd pakietów](built-in-agents.md)
 - [Własne narzędzia](../extending/custom-tools.md)

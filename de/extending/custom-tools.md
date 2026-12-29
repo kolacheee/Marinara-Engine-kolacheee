@@ -12,7 +12,7 @@ Bevor du anfängst: Deine Tools liegen auf der Seite **Custom tools** (eigene To
 
 Für einen ersten Versuch wähle **Static Result**: Dieser Typ braucht sonst nichts.
 
-### So legst du ein Tool an
+<a id="creating-a-tool"></a>
 
 1. Öffne **Library → Custom tools** und klick auf **New tool** (neues Tool). Ein leerer Tool-Editor öffnet sich.
 2. Gib einen Namen in Kleinbuchstaben und snake_case ein, etwa `check_weather`. Genau unter diesem Namen ruft die KI das Tool auf. Er beginnt mit einem Kleinbuchstaben und besteht danach aus Kleinbuchstaben, Ziffern und Unterstrichen.
@@ -39,6 +39,8 @@ Auf der Seite **Custom tools** zeigt jedes Tool in der Liste seinen Namen, seine
 
 Im klassischen Layout hat die Überschrift des Bereichs **Funktionen** die Schaltflächen **Funktion erstellen**, **Funktionen aus ZIP oder JSON importieren** und **Funktionen als ZIP exportieren**, und jede Zeile enthält **Funktion bearbeiten** und **Funktion löschen**.
 
+<a id="add-parameters"></a>
+
 ## Parameter hinzufügen
 
 Parameter sind die Eingaben, die die KI beim Aufruf an dein Tool schickt. Jeder Parameter hat einen Namen, einen Typ, eine Pflicht-Markierung und eine Beschreibung.
@@ -52,6 +54,8 @@ Parameter sind die Eingaben, die die KI beim Aufruf an dein Tool schickt. Jeder 
 Mit **Add Parameter** fügst du weitere Zeilen hinzu, mit der Minus-Schaltfläche einer Zeile entfernst du sie. Eine Zeile ohne Namen fällt beim Speichern weg.
 
 Scheint die KI ein importiertes Tool nie aufzurufen, sind seine Parameter womöglich ungültig. Die App überspringt das Tool dann, ohne dir Bescheid zu geben. Lösche die Parameter und leg sie von Hand neu an.
+
+<a id="choose-an-execution-type"></a>
 
 ## Einen Ausführungstyp wählen
 
@@ -81,7 +85,7 @@ Das einzige Feld ist **Webhook URL**. Die App schickt eine POST-Anfrage, eine Ar
 
 Schaltest du **Include hidden chat context** (verborgenen Chat-Kontext mitgeben) ein, enthält der Rumpf zusätzlich einen Wert `context`. Der Dienst antwortet mit JSON oder reinem Text, und diese Antwort geht an die KI zurück.
 
-Eine Webhook-Adresse enthält oft ein geheimes Token. Deshalb zeigt **Webhook-URL** nach dem Speichern Punkte statt der Adresse. Lass die Punkte stehen, um die gespeicherte Adresse zu behalten, oder ersetze sie durch eine neue.
+Eine Webhook-Adresse enthält oft ein geheimes Token, deshalb zeigt **Webhook-URL** nach dem Speichern Punkte statt der Adresse. Lass die Punkte stehen, um die gespeicherte Adresse zu behalten, oder ersetze sie durch eine neue.
 
 Beispiel: ein Tool namens `check_weather` mit einem erforderlichen String-Parameter `city` und dieser **Webhook URL**:
 
@@ -104,11 +108,13 @@ Wenn es nicht funktioniert hat: Prüfe, ob die Adresse mit `https://` beginnt un
 
 Ein **Script**-Tool führt ein kurzes Stück JavaScript auf dem Server aus und gibt das Ergebnis zurück. JavaScript ist eine weit verbreitete Programmiersprache. Seine Beschreibung lautet **Runs a JavaScript expression server-side.**
 
-Script-Tools sind standardmäßig aus. Hat dein Server sie nicht eingeschaltet, ist **Skript** im Dropdown-Menü **Ausführungsart** ausgegraut, und ein bernsteinfarbenes Banner zeigt **Script-Tools sind auf diesem Server deaktiviert.** Zum Einschalten trägt der Admin des Servers diese Zeile in die `.env`-Datei des Servers ein. Marinara übernimmt die Änderung von selbst, ein Neustart ist also nicht nötig (siehe [Funktionsschalter](../configuration/features.md#server-switches-in-env)). Lade danach die Seite neu.
+Script-Tools sind standardmäßig aus. Hat dein Server sie nicht eingeschaltet, ist **Skript** im Dropdown-Menü **Ausführungsart** ausgegraut, und ein bernsteinfarbenes Banner zeigt **Script-Tools sind auf diesem Server deaktiviert.** Zum Einschalten trägt der Admin des Servers diese Zeile in die `.env`-Datei des Servers ein. Marinara übernimmt die Änderung von selbst, ein Neustart ist also nicht nötig (siehe [Funktionsschalter](../settings/features.md#server-switches-in-env)). Lade danach die Seite neu.
 
 ```text
 CUSTOM_TOOL_SCRIPT_ENABLED=true
 ```
+
+Wenn die Handy-App Marinara auf dem Handy selbst ausführt, schalte stattdessen **Run custom script tools** (eigene Skript-Tools ausführen) unter **Settings → Advanced → Custom script tools** (Einstellungen → Erweitert → Eigene Skript-Tools) ein. Die Änderung gilt sofort.
 
 Das einzige Feld ist **Script Body**. Das Skript liest `args` (die Werte, die die KI gesendet hat) und muss mit `return` ein Ergebnis zurückgeben. `JSON`, `Math` und `Date` stehen zur Verfügung.
 
@@ -129,7 +135,7 @@ Ein Skript führt echten Code auf deinem Server aus, und zwar in einer Sandbox (
 
 Die Sandbox ist keine vollständige Abschottung auf Betriebssystemebene. Wer Tools anlegen darf, kann trotzdem ein Skript schreiben, das CPU oder Arbeitsspeicher verschwendet. Schalte Script-Tools nur auf Servern ein, denen du vertraust, und sei vorsichtig mit Skripten, die andere geschrieben haben.
 
-Wenn es nicht funktioniert hat: Ist **Skript** ausgegraut, bitte den Admin, `CUSTOM_TOOL_SCRIPT_ENABLED=true` zu setzen, und lade dann die Seite neu.
+Wenn es nicht funktioniert hat: Ist **Skript** ausgegraut, bitte den Admin, `CUSTOM_TOOL_SCRIPT_ENABLED=true` zu setzen, und lade dann die Seite neu. Wenn Marinara auf deinem Handy läuft, schalte stattdessen **Run custom script tools** ein.
 
 ### Verborgenen Chat-Kontext mitgeben
 

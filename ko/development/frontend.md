@@ -44,7 +44,7 @@ Marinara Engine은 Conversation(대화), Roleplay(롤플레이), Game(게임) �
 화면 이동은 상태로 결정하며 URL 라우터가 없습니다. `stores/ui.store.ts` Zustand 스토어가 무엇을 렌더링할지 정합니다.
 
 | 이동 대상 | 스토어 필드 | 호출 함수 |
-| ---------------------- | -------------------- | ------------------------------------------------- |
+| --- | --- | --- |
 | 캐릭터 편집기 열기 | `characterDetailId` | `openCharacterDetail(id)` |
 | 로어북 편집기 열기 | `lorebookDetailId` | `openLorebookDetail(id)` |
 | 프리셋 편집기 열기 | `presetDetailId` | `openPresetDetail(id)` |
@@ -67,7 +67,7 @@ Chats와 패널은 사이드바를 공유하므로 모든 화면 크기에서 �
 
 클라이언트는 UI 상태와 런타임 상태를 `packages/client/src/stores/`의 Zustand 스토어 묶음으로 관리합니다. `ui.store.ts`는 저장되는 스토어입니다. `modal-sizes.store.ts`는 크기 조절이 가능한 대화 상자의 크기만 별도 저장 키에 보관하므로, 크기를 바꿔도 UI 스냅샷을 다시 쓰지 않습니다. 나머지는 채팅, 에이전트, 게임, 로컬 모델 런타임, 번역, 대화 상자, 백필의 런타임 상태를 담습니다.
 
-현재 스토어 파일은 `agent.store.ts`, `backfill.store.ts`, `chat-tools-menu.store.ts`, `chat.store.ts`, `combat-screen.store.ts`, `conversation-games.store.ts`, `dialog.store.ts`, `encounter.store.ts`, `floating-window.store.ts`, `gallery.store.ts`, `game-asset.store.ts`, `game-mode.store.ts`, `game-state.store.ts`, `modal-sizes.store.ts`, `roleplay-sheet.store.ts`, `sidecar.store.ts`, `translation.store.ts`, `ui.store.ts`입니다. 테이블 게임 스토어는 다운로드 가능한 각 패키지로 옮겨졌으며, `conversation-games.store.ts`는 Conversation 게임 선택기와 설정만 추적합니다. `combat-screen.store.ts`는 표시 중인 전투 화면과 그 라운드를 추적하므로, 상단 바에는 그때만 전투 컨트롤이 표시됩니다. `roleplay-sheet.store.ts`는 Roleplay 채팅에서 어떤 멤버의 규칙 집합 시트를 열었는지 추적합니다.
+현재 스토어 파일은 `agent.store.ts`, `backfill.store.ts`, `chat-tools-menu.store.ts`, `chat.store.ts`, `combat-screen.store.ts`, `conversation-games.store.ts`, `dialog.store.ts`, `encounter.store.ts`, `floating-window.store.ts`, `gallery.store.ts`, `game-asset.store.ts`, `game-mode.store.ts`, `game-state.store.ts`, `impersonate-draft.store.ts`, `modal-sizes.store.ts`, `roleplay-sheet.store.ts`, `sidecar.store.ts`, `translation.store.ts`, `ui.store.ts`입니다. 테이블 게임 스토어는 다운로드 가능한 각 패키지로 옮겨졌으며, `conversation-games.store.ts`는 Conversation 게임 선택기와 설정만 추적합니다. `combat-screen.store.ts`는 표시 중인 전투 화면과 라운드를 추적하므로, 그때만 상단 바에 전투 조작 버튼이 뜹니다. `roleplay-sheet.store.ts`는 Roleplay 채팅에서 어떤 멤버의 규칙 집합 시트를 열었는지 추적합니다. `impersonate-draft.store.ts`는 사용자가 보내기 전에 Impersonate가 메시지 입력란에 작성하는 채팅별 초안을 담습니다.
 
 #### `ui.store.ts`: 설정과 UI 외형
 
@@ -91,13 +91,13 @@ Chats와 패널은 사이드바를 공유하므로 모든 화면 크기에서 �
 저장하지 않습니다. 현재 채팅 세션을 추적합니다.
 
 - `activeChatId`: 화면에 표시 중인 채팅.
-- `messages`: 현재 메시지 배열.
-- `isStreaming`, `streamBuffer`: 진행 중인 생성.
+- `isStreaming`, `streamingChatId`, `streamBuffer` / `streamBuffers`: 진행 중인 생성.
 - `inputDrafts`: 채팅별 임시 메시지.
-- `currentInput`: 채팅 입력란의 현재 값.
 - `perChatTyping`: 입력 중 표시 상태.
 - `unreadCounts`, `chatNotifications`: 알림 배지.
 - `abortControllers`: 진행 중인 생성 취소.
+
+메시지는 이 스토어가 아니라 React Query 캐시(`useChatMessages`)에 있습니다. 현재 입력값은 스토어 필드가 아니라 `chat.store.ts`의 모듈 수준 스냅샷이며 자체 접근 함수를 갖습니다. 따라서 입력할 때 스토어 구독자가 다시 렌더링되지 않습니다.
 
 #### `agent.store.ts`: 에이전트 실행
 
@@ -107,8 +107,8 @@ Chats와 패널은 사이드바를 공유하므로 모든 화면 크기에서 �
 - `thoughtBubbles`: 실시간으로 보여 주는 에이전트의 사고 과정.
 - `echoMessages`: echo chamber(가상 시청자 채팅).
 - `cyoaChoices`: 분기 선택지 UI.
-- `debugLog`: 성능 지표와 토큰 사용량.
-- `failedAgentTypes`: 오류가 난 에이전트(재시도 UI용).
+- `lastResults`, `taskProgress`: 에이전트별 최신 결과와 실시간 진행 상황 항목.
+- `failedAgentTypes`, `failedAgentFailures`: 오류가 난 에이전트(재시도 UI용).
 
 #### `game-state.store.ts`: RPG 보조 정보
 
@@ -149,7 +149,7 @@ Roleplay 모드의 장면과 세계 컨텍스트를 담습니다.
 ### 채팅 훅(`use-chats.ts`)
 
 | 훅 | 종류 | 설명 |
-| ---------------------------------- | -------------- | -------------------------------------------- |
+| --- | --- | --- |
 | `useChats()` | Query | 전체 채팅 |
 | `useChat(id)` | Query | ID로 채팅 하나 조회 |
 | `useChatMessages(chatId, perPage)` | Infinite Query | 채팅의 페이지 단위 메시지 |
@@ -168,7 +168,7 @@ Roleplay 모드의 장면과 세계 컨텍스트를 담습니다.
 ### 캐릭터 훅(`use-characters.ts`)
 
 | 훅 | 종류 | 설명 |
-| ---------------------- | -------- | -------------------------------------- |
+| --- | --- | --- |
 | `useCharacters()` | Query | 전체 캐릭터 |
 | `useCharacter(id)` | Query | 파싱된 카드 데이터를 포함한 캐릭터 하나 |
 | `useCreateCharacter()` | Mutation | 캐릭터 만들기 |
@@ -186,7 +186,7 @@ Roleplay 모드의 장면과 세계 컨텍스트를 담습니다.
 ### 프리셋 훅(`use-presets.ts`)
 
 | 훅 | 종류 | 설명 |
-| ------------------------------ | -------- | ---------------------------------------------------------- |
+| --- | --- | --- |
 | `usePresets()` | Query | 전체 프리셋 |
 | `usePresetFull(id)` | Query | 섹션, 그룹, 변수를 포함한 프리셋 하나 |
 | `useDefaultPreset()` | Query | 기본 프리셋 |
@@ -201,7 +201,7 @@ Roleplay 모드의 장면과 세계 컨텍스트를 담습니다.
 ### 에이전트 훅(`use-agents.ts`)
 
 | 훅 | 종류 | 설명 |
-| -------------------- | -------- | ------------------------------- |
+| --- | --- | --- |
 | `useAgentConfigs()` | Query | 전체 에이전트 설정 |
 | `useCreateAgent()` | Mutation | 사용자 지정 에이전트 만들기 |
 | `useUpdateAgent()` | Mutation | 에이전트 설정 수정 |
@@ -225,7 +225,7 @@ Roleplay 모드의 장면과 세계 컨텍스트를 담습니다.
 `src/hooks/` 폴더에는 기능별 훅도 많이 들어 있습니다. 대표적인 예는 다음과 같습니다.
 
 | 파일 | 용도 |
-| ------------------------------ | ----------------------------------------- |
+| --- | --- |
 | `use-connections.ts` | API 연결 CRUD와 테스트 |
 | `use-lorebooks.ts` | 로어북과 항목 CRUD |
 | `use-scene.ts` | 장면 기획, 생성, 마무리 |
@@ -288,7 +288,7 @@ AI 게임 마스터(GM) 화면입니다. chat 폴더가 아니라 `components/ga
 리소스 종류마다 채팅 영역을 대신하는 전체 화면 편집기가 있습니다.
 
 | 편집기 | 파일 | 담당 범위 |
-| ----------------- | --------------------------------------------- | ------------------------------------------------------------------------------- |
+| --- | --- | --- |
 | 카드 편집기 | `components/cards/CardEditorScreen.tsx` | 캐릭터와 페르소나 카드: 필드, 아바타, 이미지, 스탯, 버전, 메타데이터 |
 | 로어북 편집기 | `components/lorebooks/LorebookEditor.tsx` | 로어북 메타데이터, 키워드와 활성화 규칙과 주입 설정을 갖춘 로어북 항목 |
 | 프리셋 편집기 | `components/presets/PresetEditor.tsx` | 프롬프트 섹션, 그룹, 마커, 생성 파라미터, 선택 블록 |
@@ -304,7 +304,7 @@ AI 게임 마스터(GM) 화면입니다. chat 폴더가 아니라 `components/ga
 현재 창 종류는 다음과 같습니다(전부는 아니고 대표적인 예입니다).
 
 | 종류 | 컴포넌트 | 용도 |
-| -------------------------- | ----------------------------- | ------------------------------------------ |
+| --- | --- | --- |
 | `create-character` | `CreateCharacterModal` | 캐릭터 간단 생성(이름과 아바타) |
 | `create-connection` | `CreateConnectionModal` | 연결 간단 생성 |
 | `create-persona` | `CreatePersonaModal` | 페르소나 간단 생성 |
@@ -326,6 +326,8 @@ AI 게임 마스터(GM) 화면입니다. chat 폴더가 아니라 `components/ga
 
 창의 공통 규칙은 이렇습니다. 모든 창은 `{ open, onClose }`를 받고, 내용을 `Modal` 기본 컴포넌트로 감싸고, API 호출에는 뮤테이션을 쓰고, `mutation.isPending`으로 로딩 상태를 표시합니다.
 
+<a id="panel-system-componentspanels"></a>
+
 ### 패널 시스템(`components/panels/`)
 
 패널은 사이드바에서 Chats를 대신해 열리며 검색, 정렬, 필터를 갖춘 리소스 목록을 보여 줍니다. 리소스를 클릭하면 가운데 영역에 해당 편집기가 열립니다.
@@ -340,7 +342,7 @@ AI 게임 마스터(GM) 화면입니다. chat 폴더가 아니라 `components/ga
 ### UI 기본 요소(`components/ui/`)
 
 | 컴포넌트 | 설명 |
-| ------------------ | --------------------------------------------------------------------- |
+| --- | --- |
 | `Modal` | 배경 클릭, Esc 키, 열림과 닫힘 애니메이션을 갖춘 기본 창. `resizeKey`를 지정하면 컴퓨터에서 가장자리와 모서리로 크기를 조절할 수 있고 중앙을 유지하며, 자체 스토어인 `modal-sizes.store.ts`에 키별 크기를 기억합니다. |
 | `ColorPicker` | 프리셋 견본을 갖춘 단색 또는 그라데이션 색상 선택기 |
 | `ExpandedTextarea` | 긴 텍스트를 편집하는 전체 화면 포털 오버레이 |
@@ -383,7 +385,7 @@ AI 게임 마스터(GM) 화면입니다. chat 폴더가 아니라 `components/ga
 | 컴포넌트의 미디어 쿼리 | `useMatchMedia`, `PHONE_LAYOUT_QUERY` 같은 이름 있는 쿼리 사용 | `hooks/use-match-media.ts` |
 | 선택하거나 끌어다 놓은 파일 읽기 | `readBlobAsDataUrl` | `lib/read-file.ts` |
 
-삭제는 먼저 `showConfirmDialog({ ..., tone: "destructive" })`로 확인하며, 브라우저의 `confirm()`은 사용하지 않습니다.
+삭제는 `showConfirmDialog({ ..., tone: "destructive" })`로 먼저 확인하며, 브라우저의 `confirm()`은 쓰지 않습니다.
 
 ## API 클라이언트(`lib/api-client.ts`)
 
@@ -394,7 +396,7 @@ import { api, ApiError } from "@/lib/api-client";
 ```
 
 | 메서드 | 시그니처 | 설명 |
-| ------------------------------ | ------------------- | ------------------------------------- |
+| --- | --- | --- |
 | `api.get<T>(path)` | `GET /api{path}` | JSON 가져오기 |
 | `api.post<T>(path, body)` | `POST /api{path}` | JSON 보내고 JSON 받기 |
 | `api.put<T>(path, body)` | `PUT /api{path}` | 전체 수정 |
@@ -405,6 +407,8 @@ import { api, ApiError } from "@/lib/api-client";
 | `api.streamEvents(path, body)` | `POST /api{path}` | SSE 비동기 제너레이터(모든 이벤트 종류) |
 
 오류는 `ApiError`로 던지며, 여기에는 `status`와 `message` 속성이 담깁니다.
+
+<a id="pickers-and-dropdowns"></a>
 
 ## 선택기와 드롭다운
 
@@ -459,7 +463,7 @@ import { api, ApiError } from "@/lib/api-client";
 
 Personal Extensions는 서버에 저장하고 정확한 해시로 승인하는 샌드박스 코드입니다. Addons UI는 `use-personal-extensions.ts`를 씁니다. `PersonalExtensionInjector.tsx`는 승인된 Browser 코드를 불투명 출처의 샌드박스 iframe 안 전용 Worker에서 실행하고, 변경할 수 없는 현재 채팅 컨텍스트 스냅샷을 중계합니다. 컨텍스트 필드는 항상 존재합니다. 활성 채팅 밖에서는 `chatId`와 `characterId`가 `null`이고 `characterIds`는 비어 있습니다. 현재 캐릭터 카드와 선택된 페르소나의 제한된 필드를 쓰려면 해시에 묶인 권한을 따로 선언해야 합니다. 서버 확장은 별도의 Node 프로세스에서 macOS Seatbelt나 Linux Bubblewrap 안에서 실행되며, 둘 다 없으면 실행을 거부합니다. 외부 소스는 목록 표시, 승인, 실행의 각 경계마다 `.env` 게이트와 Danger Zone 옵트인이 모두 필요합니다.
 
-이 기능을 고치기 전에 [Personal Extension 아키텍처](personal-extensions.md)를 읽어 보세요.
+이 기능을 고치기 전에 [Personal Extension 아키텍처](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/docs/development/personal-extensions.md)를 읽어 보세요.
 
 ## 공유 패키지(`packages/shared`)
 
@@ -479,7 +483,7 @@ Personal Extensions는 서버에 저장하고 정확한 해시로 승인하는 �
 입력 검증은 모두 `packages/shared/src/schemas/`의 Zod 스키마로 합니다. 대표적인 파일은 다음과 같습니다.
 
 | 스키마 파일 | 대상 |
-| ----------------------- | ------------------------------------------------------------------ |
+| --- | --- |
 | `agent.schema.ts` | AgentConfig 생성과 수정, 에이전트 단계, 결과 종류 |
 | `character.schema.ts` | 캐릭터 카드, 호환성 메타데이터, 캐릭터 북, 그룹 |
 | `chat.schema.ts` | 채팅 생성, 메시지 생성, 생성 요청 |
@@ -497,7 +501,7 @@ Personal Extensions는 서버에 저장하고 정확한 해시로 승인하는 �
 엔티티 타입 정의는 `packages/shared/src/types/`에 있습니다. 주요 파일 몇 가지를 소개합니다.
 
 | 타입 파일 | 주요 인터페이스 |
-| --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `agent.ts` | `AgentConfig`, `AgentResult`, `AgentContext`, `ToolDefinition`, `ToolCall`, `ToolResult`, `BUILT_IN_AGENTS` |
 | `character.ts` | `Character`, `CharacterCardV2`, `CharacterData`, `RPGStatsConfig` |
 | `chat.ts` | `Chat`, `ChatMetadata`, `Message`, `MessageExtra`, `GenerationInfo`, `StreamEvent` |
@@ -514,18 +518,18 @@ Personal Extensions는 서버에 저장하고 정확한 해시로 승인하는 �
 ### 유틸리티
 
 | 파일 | 용도 |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| --- | --- |
 | `macro-engine.ts` | `resolveMacros(template, context)`: `{{date}}`, `{{char}}`, `{{random}}`, `{{roll:2d6}}`, `{{getvar::name}}` 같은 매크로를 치환합니다 |
 | `xml-wrapper.ts` | `nameToXmlTag()`: 표시 이름을 XML 태그 슬러그로 바꿉니다("World Info (Before)"는 "world_info_before"가 됩니다) |
 
 ## API 엔드포인트
 
-서버(`packages/server`)는 `/api` 아래에 REST API를 제공합니다. 아래는 전체 목록이 아니라 큰 그림입니다. 정확한 기준은 `packages/server/src/routes/index.ts` 파일과 개별 라우트 파일입니다.
+서버(`packages/server`)는 `/api` 아래에 REST API를 제공합니다. 아래는 전체 목록이 아니라 큰 그림입니다. 정확한 기준은 `packages/server/src/routes/index.ts` 파일과 개별 라우트 파일입니다. 여기에 등록되어 있지만 아래에서 설명하지 않는 접두사는 `/api/access`, `/api/admin`, `/api/android-auth`, `/api/audio`, `/api/chat-insights`, `/api/connection-accounts`, `/api/csrf`, `/api/custom-agent-repositories`, `/api/decision`, `/api/docs`, `/api/library-folders`, `/api/local-models`, `/api/multiplayer`, `/api/notices`, `/api/source-mode`, `/api/ui-languages` 및 `/api/utility-sidecar`입니다.
 
 ### 핵심 리소스
 
 | 접두사 | 메서드 | 설명 |
-| -------------------- | ------------------------ | ----------------------------------------------------------------------------------------- |
+| --- | --- | --- |
 | `/api/characters` | GET, POST, PATCH, DELETE | 캐릭터 CRUD, 그룹, 내보내기(JSON 또는 PNG) |
 | `/api/chats` | GET, POST, PATCH, DELETE | 채팅 CRUD, 메시지, 메타데이터, 연결과 연결 해제 |
 | `/api/prompts` | GET, POST, PATCH, DELETE | 프리셋 CRUD, 섹션, 그룹, 선택 블록, 내보내기 |
@@ -544,14 +548,14 @@ Personal Extensions는 서버에 저장하고 정확한 해시로 승인하는 �
 ### 생성
 
 | 엔드포인트 | 메서드 | 설명 |
-| ---------------------------- | ------ | ---------------------------------------------------- |
+| --- | --- | --- |
 | `/api/generate` | POST | 에이전트 파이프라인을 포함한 기본 SSE 생성 |
 | `/api/generate/retry-agents` | POST | 호출 쪽이 지정한 에이전트 종류만 다시 실행하는 SSE |
 
 ### 채팅 기능
 
 | 접두사 | 엔드포인트 | 설명 |
-| ------------------------- | -------------------------------- | ---------------------------- |
+| --- | --- | --- |
 | `/api/chat-folders` | CRUD와 순서 변경 | 채팅 폴더 관리 |
 | `/api/conversation` | schedule, status, activity, autonomous | 자율 메시지 시스템 |
 | `/api/scene` | create, plan, conclude | 장면 분기 |
@@ -568,7 +572,7 @@ Personal Extensions는 서버에 저장하고 정확한 해시로 승인하는 �
 ### 미디어와 에셋
 
 | 접두사 | 설명 |
-| ----------------------------- | ---------------------------- |
+| --- | --- |
 | `/api/avatars/file/:filename` | 아바타 이미지 제공 |
 | `/api/backgrounds` | 배경 CRUD와 업로드 |
 | `/api/sprites/:characterId` | 스프라이트 표정 관리 |
@@ -588,7 +592,7 @@ Personal Extensions는 서버에 저장하고 정확한 해시로 승인하는 �
 ### 외부 연동
 
 | 접두사 | 설명 |
-| ------------------------------- | ---------------------------- |
+| --- | --- |
 | `/api/bot-browser/chub/*` | Chub 캐릭터 검색 |
 | `/api/bot-browser/janny/*` | JannyAI 검색 |
 | `/api/bot-browser/pygmalion/*` | Pygmalion 검색 |
@@ -601,7 +605,7 @@ Personal Extensions는 서버에 저장하고 정확한 해시로 승인하는 �
 ### 시스템
 
 | 엔드포인트 | 설명 |
-| ------------------------------- | --------------------------------------- |
+| --- | --- |
 | `/api/updates/check` | GitHub 릴리스와 버전 비교. Git 설치본은 체크아웃이 업데이트 채널보다 얼마나 뒤처져 있는지도 확인 |
 | `/api/updates/channel` | 업데이트 채널, 현재 브랜치, 채널 목록 |
 | `/api/updates/apply` | 업데이트 적용 |
@@ -623,17 +627,23 @@ Personal Extensions는 서버에 저장하고 정확한 해시로 승인하는 �
 
 ## PWA 지원
 
-이 앱은 VitePWA로 구성한 PWA(Progressive Web App)입니다.
+이 앱은 PWA(Progressive Web App)입니다.
 
 - 매니페스트: `public/manifest.json`. 앱 이름은 "Marinara Engine", 표시 모드는 standalone, 테마는 다크입니다.
 - 아이콘: 64px 파비콘, 192px과 512px maskable 아이콘, 스플래시 로고.
-- 서비스 워커: `registerType: "prompt"`를 사용하는 Workbox입니다. 새 버전은 사용자가 수락할 때까지 기다립니다.
-- 캐싱: 정적 에셋은 캐시하고 `/api/*` 라우트는 NetworkOnly를 씁니다.
+- 서비스 워커: 직접 작성한 `public/sw.js`이며 `main.tsx`에서 등록합니다. 페이지가 알림을 띄울 수 없는 곳(Android용 Chrome, iPhone에 설치한 앱)에서 메시지 알림을 표시하고, 알림을 클릭하면 앱을 엽니다. 파일을 캐시하지 않으며 `fetch` 핸들러도 없습니다. 서비스 워커의 새 버전은 확인을 요청하지 않고 기존 버전을 대체하며, 2.5.4까지의 버전이 같은 주소에 두었던 Workbox 워커의 캐시를 지웁니다.
+- 캐싱: 브라우저 자체 캐시를 쓰며, 서버의 `platform/client-static-config.ts`에 있는 헤더를 따릅니다. `assets/` 아래 파일은 이름에 지문이, Professor Mari의 스프라이트 팩은 주소에 버전이 들어 있어 둘 다 1년 동안 남습니다. 다른 이미지는 하루 동안 남습니다. 교체한 이미지는 업데이트 후 하루 안에 표시됩니다. `index.html`은 브라우저가 매번 요청합니다.
+- 워커가 없는 곳: 휴대폰 앱에는 이 파일이 들어 있지 않고, Vite 개발 서버에서는 클라이언트가 등록하지 않으며, 데스크톱 앱의 창에는 서비스 워커가 없습니다(`desktop/preload.cjs`).
 - 연결 유지: `lib/keep-alive.ts`가 Web Locks API와 BroadcastChannel 핑으로 탭이 잠들지 않게 합니다.
 
 ### 버전 불일치 감지
 
 `App.tsx`는 5분마다 `/api/health`를 폴링합니다. 서버 버전이 클라이언트에 캐시된 버전과 다르면 클라이언트는 `lib/browser-runtime.ts`의 `forceRefreshSpa`로 자신을 새로 고칩니다. 이 함수는 서비스 워커 등록을 해제하고 캐시를 비웁니다.
+
+업데이트 전부터 열려 있던 탭은 새 빌드에 없는 스크립트가 필요할 수 있고, 서버에 접속할 수 없는 동안에는 어떤 스크립트도 불러오지 못합니다. Vite는 두 경우를 모두 `vite:preloadError`로 알립니다. 그러면 같은 파일의 `registerPreloadErrorRecovery`가 `/api/health`에 요청을 보냅니다.
+
+- 오류를 포함해 어떤 응답이든 오면 스크립트가 더 이상 없다는 뜻입니다. 페이지를 한 번 다시 불러와 새 빌드로 바꿉니다.
+- 요청이 실패하거나 5초 안에 응답이 없으면 서버에 접속할 수 없다는 뜻입니다. 이때는 페이지를 다시 불러오지 않습니다. 다시 불러오면 Marinara 대신 브라우저의 오류 페이지가 나타나기 때문입니다. `App.tsx`의 `AppRecoveryBoundary`가 서버에 접속할 수 없다고 알려 줍니다. 페이지는 몇 초마다 다시 요청을 보내고, 서버가 응답하면 다시 불러옵니다.
 
 ## 에이전트 시스템
 
@@ -652,7 +662,7 @@ Narrative Director의 Secret Plot 패널처럼 에이전트의 기억을 다루�
 가벼운 Engine은 런타임 에이전트 목록이 빈 상태로 출고됩니다. 공개 [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents) 카탈로그에서 설치한 패키지가 검증된 에이전트 매니페스트, 클라이언트와 서버의 기능 진입점, UI 슬롯을 런타임에 추가합니다. 호환을 위해 활성 정의를 `BUILT_IN_AGENTS`로 노출하지만, 실제 내용은 번들에 포함된 구현이 아니라 설치된 패키지에서 옵니다. 공식 카탈로그에는 다음 패키지가 들어 있습니다.
 
 | 에이전트 | 단계 | 하는 일 |
-| ------------------------ | --------------- | ----------------------------------------------------------------- |
+| --- | --- | --- |
 | `prose-guardian` | post_processing | 글의 품질을 관리합니다(반복 억제, 설명 대신 묘사) |
 | `continuity` | post_processing | 앞뒤가 맞지 않는 부분을 찾아내고 고쳐 쓸 방향을 제시합니다 |
 | `director` | pre_generation | 이야기 방향과 선택적인 Secret Plot 상태를 주입합니다 |

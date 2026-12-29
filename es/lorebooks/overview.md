@@ -32,7 +32,7 @@ Si no funcionó: comprueba que el lorebook esté activo en el chat (consulta aba
 
 ## Activar un lorebook en un chat
 
-Un lorebook solo alimenta a la IA cuando está activo en el chat abierto. Hay tres maneras.
+La IA recibe las entradas de un lorebook solo cuando el lorebook está activo en el chat abierto. Hay tres maneras.
 
 | Manera | Dónde se configura | Activo en |
 | --- | --- | --- |
@@ -41,6 +41,8 @@ Un lorebook solo alimenta a la IA cuando está activo en el chat abierto. Hay tr
 | Agregado a un chat | **Chat settings → Lorebooks** (Ajustes del chat → Lorebooks) | Solo ese chat |
 
 Un lorebook no puede ser global y estar vinculado a la vez. Con el interruptor desactivado (**Desactivado: solo donde esté vinculado abajo**), el texto junto al interruptor indica dónde está activo, por ejemplo, **Not active anywhere yet** (Todavía no está activo en ningún lugar). Al activarlo, se borran sus vínculos con personajes y personas cuando guardas.
+
+Para dar los mismos vínculos a otro lorebook, haz clic en **Copy links** (Copiar vínculos) en la pestaña **Overview** (Descripción general), abre el otro lorebook, haz clic en **Paste links** (Pegar vínculos) y guarda. Al pegar, se añaden a los vínculos que ya tiene ese lorebook.
 
 Un lorebook activo también necesita tener activado su interruptor **Enabled**. Para los vínculos, consulta [Vincular lorebooks a personajes y personas](linking-to-characters.md).
 
@@ -62,7 +64,7 @@ Los tokens son pequeños fragmentos de texto que cuentan los modelos; en inglés
 - **Activado** (**Entries can activate** (Las entradas pueden activarse)) activa o desactiva el lorebook completo. Está activado de forma predeterminada.
 - **Activo en todos los chats (global)** activa el lorebook en todos los chats.
 - **Recursive** permite que el texto de una entrada activada dispare más entradas. Está desactivado de forma predeterminada.
-- **Vectors** (Vectores) permite que las entradas también coincidan por significado. Está desactivado de forma predeterminada, y las palabras clave funcionan de todos modos.
+- **Vectors** permite que las entradas también coincidan por significado. Un lorebook nuevo empieza con el valor de **Vectors on for new lorebooks** (Vectores activado para los lorebooks nuevos) en **Settings → Advanced → Features** (Configuración → Avanzado → Funciones), desactivado de forma predeterminada, o con la opción que elegiste en la ventana **Create lorebook**. Las palabras clave funcionan de todos modos.
 
 El panel **Semantic search (embeddings)** (Búsqueda semántica: embeddings), debajo de los interruptores, se explica en [Búsqueda semántica para lorebooks](semantic-search.md).
 
@@ -75,7 +77,7 @@ La imagen aparece en la página **Lorebooks** (en la tabla y en las fichas de la
 3. Haz clic en **Adjust crop** (Ajustar recorte) o en la imagen pequeña. Arrastra el cuadrado sobre la imagen para elegir la parte que se muestra y arrastra sus esquinas para cambiar su tamaño.
 4. Haz clic en **Save** (Guardar).
 
-Una imagen nueva empieza sin recortar. Para quitarla, abre **Adjust crop** y haz clic en **Remove** (Quitar).
+Una imagen nueva empieza sin recortar. Para quitar la imagen, abre **Ajustar recorte** y haz clic en **Eliminar**.
 
 En el diseño clásico, la imagen está en la sección **Image** (Imagen), en la parte superior de la pestaña **Overview** del lorebook, con los mismos botones.
 
@@ -107,14 +109,14 @@ Debajo, tres botones de icono muestran su nombre cuando pasas el cursor sobre el
 
 - **New** abre la ventana **Crear lorebook**.
 - **Importar** abre la franja **Importar lorebook** en la parte superior de la página, con las opciones de importación y un botón **Examinar…**. Consulta [Importar y exportar lorebooks](import-export.md).
-- **Select** (Seleccionar) activa la selección múltiple, para que puedas exportar o eliminar varios lorebooks a la vez.
+- **Select** (Seleccionar) activa la selección múltiple, para que puedas usar **Enable** (Activar), **Disable** (Desactivar), exportar o eliminar varios lorebooks a la vez.
 
 Debajo de los botones:
 
 - **Search lorebooks** (Buscar lorebooks) filtra por nombre, descripción, nombres de personajes o personas vinculados y etiquetas. `tag:name` también funciona aquí.
 - **Tags** (Etiquetas), junto al cuadro de búsqueda, muestra solo los lorebooks con todas las etiquetas que elijas, o **Untagged** (Sin etiquetas). Consulta [Etiquetas](../characters/library-organization.md#tags).
 - **Sort order** (Orden) ofrece **Manual order** (Orden manual), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Most tokens** (Más tokens) y **Fewest tokens** (Menos tokens). Los órdenes por tamaño usan el tamaño estimado de todas las entradas de un lorebook, incluidas las desactivadas, que también se muestra en cada fila. Con **Manual order**, arrastra los lorebooks a su lugar, o usa <kbd>Alt</kbd>+<kbd>Up</kbd> y <kbd>Alt</kbd>+<kbd>Down</kbd>.
-- **New Folder** (Nueva carpeta) crea una carpeta de biblioteca. Arrastra un lorebook sobre ella. En un teléfono, mantén pulsado el lorebook y luego arrástralo. Estas carpetas son distintas de las carpetas de entradas que hay dentro de un lorebook. Las carpetas pueden contener otras carpetas: consulta [Carpetas dentro de carpetas](../characters/library-organization.md#folders-inside-folders).
+- **New folder** (Nueva carpeta) crea una carpeta de biblioteca. Arrastra un lorebook sobre ella. En un teléfono, mantén pulsado el lorebook y luego arrástralo. Estas carpetas son distintas de las carpetas de entradas que hay dentro de un lorebook. Las carpetas pueden contener otras carpetas: consulta [Carpetas dentro de carpetas](../characters/library-organization.md#folders-inside-folders).
 
 Cada fila tiene los botones **Copy** (Copiar: duplica el lorebook) y **Delete** (Eliminar). Aparecen cuando pasas el cursor sobre la fila y en los teléfonos siempre están visibles. Un lorebook desactivado muestra una insignia **OFF**. Haz clic en la imagen para subirla o reemplazarla.
 
@@ -122,13 +124,13 @@ Cada fila tiene los botones **Copy** (Copiar: duplica el lorebook) y **Delete** 
 
 Una categoría es una etiqueta para tu biblioteca. No cambia cuándo se activa el lorebook. Las pestañas son **All** (Todos), **Active** (Activos: los lorebooks relevantes para el chat abierto), **World**, **Character**, **NPC**, **Spellbook** y **Other**. Puedes cambiar la categoría de un lorebook en **Ajustes del libro**, donde **Other** se llama **Uncategorized**.
 
-### Guardar un conjunto de lorebooks
+## Guardar un conjunto de lorebooks
 
-Un conjunto de lorebooks es un grupo con nombre que usas junto, por ejemplo para un mismo mundo. Eliges todo el grupo en lugar de cada lorebook. El conjunto apunta a tus lorebooks sin copiarlos.
+Un conjunto de lorebooks es un grupo de lorebooks con nombre que usas juntos, como los lorebooks de una ambientación. Eliges todo el grupo a la vez en lugar de cada lorebook. Un conjunto hace referencia a tus lorebooks y no los copia.
 
 1. En la página **Lorebooks**, haz clic en **Conjuntos** (junto a **Libros**) y luego en **Nuevo conjunto**. En el panel clásico **Lorebooks**, haz clic en **Nuevo conjunto**; el conjunto nuevo se abre bajo **Conjuntos de lorebooks**.
 2. Escribe un nombre en **Nombre del conjunto**.
-3. Haz clic en **Elegir lorebooks** y marca los lorebooks del conjunto. Cada cambio se guarda solo.
+3. Haz clic en **Choose lorebooks** (Elegir lorebooks) y marca los lorebooks del conjunto. Cada cambio se guarda automáticamente.
 
 Para editarlo, haz clic en él en **Conjuntos de lorebooks**. **Eliminar conjunto** borra el conjunto y deja sus lorebooks en tu biblioteca. Al borrar un lorebook, sale de todos los conjuntos.
 
@@ -139,12 +141,10 @@ Elige un conjunto en **Usar un conjunto guardado**, encima de **Elegir lorebooks
 
 Elegir un conjunto sustituye los lorebooks seleccionados. Después puedes añadir o quitar lorebooks para ese chat o agente sin cambiar el conjunto guardado.
 
-Para activar o desactivar entradas solo en un chat, abre **Ajustes del chat → Lorebooks** y haz clic en el lápiz (**Editar las entradas del lorebook**) junto al lorebook. Los interruptores de entradas solo afectan a ese chat; otras ediciones cambian el lorebook mismo.
-
 ## Guías relacionadas
 
 - [Entradas de lorebook: claves, posición y momento de activación](entries.md)
-- [Presupuestos de tokens y recursión en lorebooks](token-budgets.md)
+- [Presupuestos de tokens y recursión de los lorebooks](token-budgets.md)
 - [Búsqueda semántica para lorebooks](semantic-search.md)
 - [Vincular lorebooks a personajes y personas](linking-to-characters.md)
 - [Importar y exportar lorebooks](import-export.md)

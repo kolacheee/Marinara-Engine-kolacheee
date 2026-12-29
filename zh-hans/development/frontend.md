@@ -44,7 +44,7 @@ Marinara Engine 是一个 AI 聊天应用，提供 Conversation(对话模式)、
 导航由状态驱动，没有 URL 路由。渲染什么由 `stores/ui.store.ts` 这个 Zustand store 决定：
 
 | 导航目标 | Store 字段 | 触发函数 |
-| ---------------------- | -------------------- | ------------------------------------------------- |
+| --- | --- | --- |
 | 打开角色编辑器 | `characterDetailId` | `openCharacterDetail(id)` |
 | 打开世界书编辑器 | `lorebookDetailId` | `openLorebookDetail(id)` |
 | 打开预设编辑器 | `presetDetailId` | `openPresetDetail(id)` |
@@ -67,7 +67,7 @@ Marinara Engine 是一个 AI 聊天应用，提供 Conversation(对话模式)、
 
 客户端在 `packages/client/src/stores/` 下放了一组 Zustand store，用来管理界面和运行时状态。`ui.store.ts` 会持久化；`modal-sizes.store.ts` 只保存可调整大小的窗口尺寸，使用独立的存储键，调整大小不会重写界面快照。其余保存的是聊天、智能体、游戏、本地模型运行时、翻译、窗口和回填的运行时状态。
 
-现有的 store 文件有：`agent.store.ts`、`backfill.store.ts`、`chat-tools-menu.store.ts`、`chat.store.ts`、`combat-screen.store.ts`、`conversation-games.store.ts`、`dialog.store.ts`、`encounter.store.ts`、`floating-window.store.ts`、`gallery.store.ts`、`game-asset.store.ts`、`game-mode.store.ts`、`game-state.store.ts`、`modal-sizes.store.ts`、`roleplay-sheet.store.ts`、`sidecar.store.ts`、`translation.store.ts` 和 `ui.store.ts`。桌面游戏的 store 已经移进各自的可下载包里；`conversation-games.store.ts` 只记录 Conversation 游戏选择器和设置。`combat-screen.store.ts` 记录正在显示哪个战斗界面及其回合，让顶栏只在这时显示战斗控件。`roleplay-sheet.store.ts` 记录 Roleplay 聊天当前打开了哪位成员的规则集人物卡。
+现有的 store 文件有：`agent.store.ts`、`backfill.store.ts`、`chat-tools-menu.store.ts`、`chat.store.ts`、`combat-screen.store.ts`、`conversation-games.store.ts`、`dialog.store.ts`、`encounter.store.ts`、`floating-window.store.ts`、`gallery.store.ts`、`game-asset.store.ts`、`game-mode.store.ts`、`game-state.store.ts`、`impersonate-draft.store.ts`、`modal-sizes.store.ts`、`roleplay-sheet.store.ts`、`sidecar.store.ts`、`translation.store.ts` 和 `ui.store.ts`。桌面游戏的 store 已经移进各自的可下载包里；`conversation-games.store.ts` 只记录 Conversation 游戏选择器和设置。`combat-screen.store.ts` 追踪当前显示的战斗界面和回合，顶栏只在战斗界面显示时提供战斗控件。`roleplay-sheet.store.ts` 追踪 Roleplay 聊天当前打开的是哪位成员的规则集人物卡。`impersonate-draft.store.ts` 保存每个聊天中 Impersonate 在用户发送前写入消息框的草稿。
 
 #### `ui.store.ts`：设置与界面外壳
 
@@ -91,13 +91,13 @@ Marinara Engine 是一个 AI 聊天应用，提供 Conversation(对话模式)、
 不持久化，跟踪当前聊天会话：
 
 - `activeChatId`：当前显示的是哪个聊天。
-- `messages`：当前的消息数组。
-- `isStreaming`、`streamBuffer`：正在进行的生成。
+- `isStreaming`、`streamingChatId`、`streamBuffer` / `streamBuffers`：正在进行的生成。
 - `inputDrafts`：每个聊天各自的草稿消息。
-- `currentInput`：聊天输入框的当前内容。
 - `perChatTyping`：正在输入指示器的状态。
 - `unreadCounts`、`chatNotifications`：通知角标。
 - `abortControllers`：取消进行中的生成。
+
+消息不在这个 store 里，而是保存在 React Query 缓存（`useChatMessages`）中。当前输入值是 `chat.store.ts` 中的模块级快照，有自己的访问函数，不是 store 字段，所以输入时不会让订阅 store 的组件重新渲染。
 
 #### `agent.store.ts`：智能体执行
 
@@ -107,8 +107,8 @@ Marinara Engine 是一个 AI 聊天应用，提供 Conversation(对话模式)、
 - `thoughtBubbles`：实时显示的智能体思考过程。
 - `echoMessages`：echo chamber(模拟观众聊天)。
 - `cyoaChoices`：分支选项界面。
-- `debugLog`：性能指标和 Token 用量。
-- `failedAgentTypes`：出错的智能体（用于重试界面）。
+- `lastResults`、`taskProgress`：每个智能体的最新结果和实时进度条目。
+- `failedAgentTypes`、`failedAgentFailures`：出错的智能体（用于重试界面）。
 
 #### `game-state.store.ts`：RPG 伴生数据
 
@@ -149,7 +149,7 @@ Marinara Engine 是一个 AI 聊天应用，提供 Conversation(对话模式)、
 ### 聊天 hook(`use-chats.ts`)
 
 | Hook | 类型 | 说明 |
-| ---------------------------------- | -------------- | -------------------------------------------- |
+| --- | --- | --- |
 | `useChats()` | Query | 全部聊天 |
 | `useChat(id)` | Query | 按 ID 取单个聊天 |
 | `useChatMessages(chatId, perPage)` | Infinite Query | 某个聊天的分页消息 |
@@ -168,7 +168,7 @@ Marinara Engine 是一个 AI 聊天应用，提供 Conversation(对话模式)、
 ### 角色 hook(`use-characters.ts`)
 
 | Hook | 类型 | 说明 |
-| ---------------------- | -------- | -------------------------------------- |
+| --- | --- | --- |
 | `useCharacters()` | Query | 全部角色 |
 | `useCharacter(id)` | Query | 单个角色，附解析后的角色卡数据 |
 | `useCreateCharacter()` | Mutation | 创建角色 |
@@ -186,7 +186,7 @@ Marinara Engine 是一个 AI 聊天应用，提供 Conversation(对话模式)、
 ### 预设 hook(`use-presets.ts`)
 
 | Hook | 类型 | 说明 |
-| ------------------------------ | -------- | ---------------------------------------------------------- |
+| --- | --- | --- |
 | `usePresets()` | Query | 全部预设 |
 | `usePresetFull(id)` | Query | 一个预设及其段落、分组和变量 |
 | `useDefaultPreset()` | Query | 默认预设 |
@@ -201,7 +201,7 @@ Marinara Engine 是一个 AI 聊天应用，提供 Conversation(对话模式)、
 ### 智能体 hook(`use-agents.ts`)
 
 | Hook | 类型 | 说明 |
-| -------------------- | -------- | ------------------------------- |
+| --- | --- | --- |
 | `useAgentConfigs()` | Query | 全部智能体配置 |
 | `useCreateAgent()` | Mutation | 创建自定义智能体 |
 | `useUpdateAgent()` | Mutation | 更新智能体配置 |
@@ -225,7 +225,7 @@ Marinara Engine 是一个 AI 聊天应用，提供 Conversation(对话模式)、
 `src/hooks/` 文件夹里还有很多针对具体功能的 hook。举一些有代表性的：
 
 | 文件 | 用途 |
-| ------------------------------ | ----------------------------------------- |
+| --- | --- |
 | `use-connections.ts` | API 连接的增删改查和测试 |
 | `use-lorebooks.ts` | 世界书和条目的增删改查 |
 | `use-scene.ts` | 场景的规划、创建和收尾 |
@@ -288,7 +288,7 @@ AI 游戏主持人（GM）界面。它不在 chat 文件夹里，而是位于 `c
 每类资源都有一个整页编辑器，会顶掉聊天区域：
 
 | 编辑器 | 文件 | 管理内容 |
-| ----------------- | --------------------------------------------- | ------------------------------------------------------------------------------- |
+| --- | --- | --- |
 | 卡片编辑器 | `components/cards/CardEditorScreen.tsx` | 角色卡和用户角色卡：字段、头像、图片、属性、版本、元数据 |
 | 世界书编辑器 | `components/lorebooks/LorebookEditor.tsx` | 世界书元数据，以及带关键词、激活规则和注入设置的条目 |
 | 预设编辑器 | `components/presets/PresetEditor.tsx` | 提示词段落、分组、标记、生成参数、choice block |
@@ -304,7 +304,7 @@ AI 游戏主持人（GM）界面。它不在 chat 文件夹里，而是位于 `c
 现有的窗口类型包括（下表只是举例，并非全部）：
 
 | 类型 | 组件 | 用途 |
-| -------------------------- | ----------------------------- | ------------------------------------------ |
+| --- | --- | --- |
 | `create-character` | `CreateCharacterModal` | 快速创建角色（名称和头像） |
 | `create-connection` | `CreateConnectionModal` | 快速创建连接 |
 | `create-persona` | `CreatePersonaModal` | 快速创建用户角色 |
@@ -326,6 +326,8 @@ AI 游戏主持人（GM）界面。它不在 chat 文件夹里，而是位于 `c
 
 窗口的通用写法：所有窗口都接收 `{ open, onClose }`，把内容包在 `Modal` 基础组件里，用 mutation 调 API，并根据 `mutation.isPending` 显示加载状态。
 
+<a id="panel-system-componentspanels"></a>
+
 ### 面板系统（`components/panels/`）
 
 面板在侧边栏中取代聊天列表，展示资源列表，支持搜索、排序和筛选。点击某个资源，会在中间区域打开它的完整编辑器。
@@ -340,7 +342,7 @@ AI 游戏主持人（GM）界面。它不在 chat 文件夹里，而是位于 `c
 ### UI 基础组件（`components/ui/`）
 
 | 组件 | 说明 |
-| ------------------ | --------------------------------------------------------------------- |
+| --- | --- |
 | `Modal` | 基础窗口，支持点击遮罩关闭、Esc 关闭、进出场动画。`resizeKey` 让它在电脑上可调整大小（边缘和角落，保持居中），并在独立的 `modal-sizes.store.ts` 中按键记住尺寸 |
 | `ColorPicker` | 纯色或渐变选择器，带预设色板 |
 | `ExpandedTextarea` | 全屏 portal 浮层，用于编辑大段文本 |
@@ -383,7 +385,7 @@ AI 游戏主持人（GM）界面。它不在 chat 文件夹里，而是位于 `c
 | 组件中的媒体查询 | `useMatchMedia`, 配合命名查询，例如 `PHONE_LAYOUT_QUERY` | `hooks/use-match-media.ts` |
 | 读取选中或拖入的文件 | `readBlobAsDataUrl` | `lib/read-file.ts` |
 
-删除前先用 `showConfirmDialog({ ..., tone: "destructive" })` 询问，不使用浏览器的 `confirm()`。
+删除之前，用 `showConfirmDialog({ ..., tone: "destructive" })` 请求确认，绝不使用浏览器的 `confirm()`。
 
 ## API 客户端（`lib/api-client.ts`）
 
@@ -394,7 +396,7 @@ import { api, ApiError } from "@/lib/api-client";
 ```
 
 | 方法 | 签名 | 说明 |
-| ------------------------------ | ------------------- | ------------------------------------- |
+| --- | --- | --- |
 | `api.get<T>(path)` | `GET /api{path}` | 获取 JSON |
 | `api.post<T>(path, body)` | `POST /api{path}` | 发送 JSON，接收 JSON |
 | `api.put<T>(path, body)` | `PUT /api{path}` | 全量更新 |
@@ -405,6 +407,8 @@ import { api, ApiError } from "@/lib/api-client";
 | `api.streamEvents(path, body)` | `POST /api{path}` | SSE 异步生成器（全部事件类型） |
 
 出错时抛出 `ApiError`，它带有 `status` 和 `message` 属性。
+
+<a id="pickers-and-dropdowns"></a>
 
 ## 选择器和下拉框
 
@@ -421,9 +425,9 @@ import { api, ApiError } from "@/lib/api-client";
 
 如何添加选择器：
 
-- **从列表中选择一个值：**使用 `Select`。为它提供 `label`，作为字段名称和窗口标题。
+- **从列表中选择一个值：** 使用 `Select`。为它提供 `label`，作为字段名称和窗口标题。
 - **选择一个资料库条目**（带文件夹、图片和“无”选项行）：使用 `PickerField`，或 `LibraryPickers.tsx` 中对应的字段。
-- **选择多项：**使用 `PickerListField`。按 Escape 和点击外部会关闭窗口，选择条目不会。
+- **选择多项：** 使用 `PickerListField`。按 Escape 和点击外部会关闭窗口，选择条目不会。
 - **不是字段的控件**（打开简短选项列表的按钮，例如“关联到对话”）：用 `useFieldWindow` 管理打开状态和焦点，将 `PickerWindow` 锚定到按钮，在里面放 `PickerFolderList` 或若干 `PickRow`。
 
 尚未使用共用选择器的有：连接和模型选择器（`ConnectionSelect` / `ModelPicker`，使用自己的窗口）和世界书条目的状态菜单（`LorebookEntryRow.tsx`，自行定位的菜单）。其他拥有独立界面的控件不属于选择器：图标库（`StatIconPicker`）、标签自动补全、上下文菜单和操作菜单。
@@ -459,7 +463,7 @@ import { api, ApiError } from "@/lib/api-client";
 
 Personal Extensions(个人扩展) 是存在服务器上、按精确哈希审批的沙箱代码。Addons 界面使用 `use-personal-extensions.ts`；`PersonalExtensionInjector.tsx` 把已审批的 Browser 代码托管在一个专用 Worker 中，该 Worker 位于不透明来源的沙箱 iframe 内，并由它中转不可变的当前聊天上下文快照。上下文字段始终存在；不在活动聊天中时，`chatId` 和 `characterId` 为 `null`，`characterIds` 为空。要访问当前角色卡和所选用户角色的受限字段，需要单独声明、且与哈希绑定的权限。服务器端扩展在独立的 Node 进程里运行，外面套 macOS Seatbelt 或 Linux Bubblewrap；两种后端都不可用时直接拒绝运行。使用外部来源需要开启 `.env` 门禁，并在列出、审批和运行三个边界上都完成 Danger Zone 的确认。
 
-改动这个功能之前请先看[个人扩展架构](personal-extensions.md)。
+改动这个功能之前请先看[个人扩展架构](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/docs/development/personal-extensions.md)。
 
 ## 共享包（`packages/shared`）
 
@@ -479,7 +483,7 @@ Personal Extensions(个人扩展) 是存在服务器上、按精确哈希审批�
 所有输入校验都使用 `packages/shared/src/schemas/` 下的 Zod schema。代表性文件：
 
 | Schema 文件 | 涵盖实体 |
-| ----------------------- | ------------------------------------------------------------------ |
+| --- | --- |
 | `agent.schema.ts` | AgentConfig 的创建与更新、智能体阶段、结果类型 |
 | `character.schema.ts` | 角色卡、兼容性元数据、character book、分组 |
 | `chat.schema.ts` | 聊天创建、消息创建、生成请求 |
@@ -497,7 +501,7 @@ Personal Extensions(个人扩展) 是存在服务器上、按精确哈希审批�
 实体类型定义放在 `packages/shared/src/types/`。挑几个关键文件：
 
 | 类型文件 | 主要接口 |
-| --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | `agent.ts` | `AgentConfig`、`AgentResult`、`AgentContext`、`ToolDefinition`、`ToolCall`、`ToolResult`、`BUILT_IN_AGENTS` |
 | `character.ts` | `Character`、`CharacterCardV2`、`CharacterData`、`RPGStatsConfig` |
 | `chat.ts` | `Chat`、`ChatMetadata`、`Message`、`MessageExtra`、`GenerationInfo`、`StreamEvent` |
@@ -514,18 +518,18 @@ Personal Extensions(个人扩展) 是存在服务器上、按精确哈希审批�
 ### 工具函数
 
 | 文件 | 用途 |
-| ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| --- | --- |
 | `macro-engine.ts` | `resolveMacros(template, context)`：替换 `{{date}}`、`{{char}}`、`{{random}}`、`{{roll:2d6}}`、`{{getvar::name}}` 等宏 |
 | `xml-wrapper.ts` | `nameToXmlTag()`：把显示名转成 XML 标签 slug(“World Info (Before)”变成“world_info_before”) |
 
 ## API 端点
 
-服务器（`packages/server`）在 `/api` 下暴露 REST API。下面是高层次的全景图，不是完整清单。以 `packages/server/src/routes/index.ts` 和各个路由文件为准。
+服务器（`packages/server`）在 `/api` 下暴露 REST API。下面是高层次的全景图，不是完整清单。以 `packages/server/src/routes/index.ts` 和各个路由文件为准。那里还注册了以下前缀，但下文没有介绍：`/api/access`、`/api/admin`、`/api/android-auth`、`/api/audio`、`/api/chat-insights`、`/api/connection-accounts`、`/api/csrf`、`/api/custom-agent-repositories`、`/api/decision`、`/api/docs`、`/api/library-folders`、`/api/local-models`、`/api/multiplayer`、`/api/notices`、`/api/source-mode`、`/api/ui-languages` 和 `/api/utility-sidecar`。
 
 ### 核心资源
 
 | 前缀 | 方法 | 说明 |
-| -------------------- | ------------------------ | ----------------------------------------------------------------------------------------- |
+| --- | --- | --- |
 | `/api/characters` | GET, POST, PATCH, DELETE | 角色的增删改查、分组、导出（JSON 或 PNG） |
 | `/api/chats` | GET, POST, PATCH, DELETE | 聊天的增删改查、消息、元数据、连接与断开 |
 | `/api/prompts` | GET, POST, PATCH, DELETE | 预设的增删改查、段落、分组、choice block、导出 |
@@ -537,7 +541,6 @@ Personal Extensions(个人扩展) 是存在服务器上、按精确哈希审批�
 | `/api/library-folders/regex` | GET, POST, PATCH, DELETE | 正则脚本文件夹的增删改查、暂停状态和 `POST /move` |
 | `/api/library-folders/functions` | GET, POST, PATCH, DELETE | 自定义工具文件夹的增删改查、暂停状态和 `POST /move` |
 
-
 `PUT /api/regex-scripts/enabled` 接收 `scriptIds` 和 `enabled`。如果任一 ID 不存在，它会返回 404，且不会更新任何脚本。正则脚本列表除了保存的 `enabled` 状态，还包含 `pausedByFolder`。`PUT /api/custom-tools/enabled` 的用法相同，但使用 `toolIds`，自定义工具列表也带有 `pausedByFolder`。暂停文件夹中的工具绝不会提供给模型。
 
 智能体的记忆工具走 `/api/agents/memory/:agentType/:chatId`，其中 `agentType` 是智能体类型字符串，`chatId` 是目标聊天的 id。
@@ -545,14 +548,14 @@ Personal Extensions(个人扩展) 是存在服务器上、按精确哈希审批�
 ### 生成
 
 | 端点 | 方法 | 说明 |
-| ---------------------------- | ------ | ---------------------------------------------------- |
+| --- | --- | --- |
 | `/api/generate` | POST | 主生成入口，SSE，带智能体流水线 |
 | `/api/generate/retry-agents` | POST | 按调用方传入的智能体类型重试，SSE |
 
 ### 聊天功能
 
 | 前缀 | 端点 | 说明 |
-| ------------------------- | -------------------------------- | ---------------------------- |
+| --- | --- | --- |
 | `/api/chat-folders` | 增删改查加重新排序 | 聊天文件夹管理 |
 | `/api/conversation` | schedule, status, activity, autonomous | 自主消息系统 |
 | `/api/scene` | create, plan, conclude | 场景分支 |
@@ -569,7 +572,7 @@ Personal Extensions(个人扩展) 是存在服务器上、按精确哈希审批�
 ### 媒体与素材
 
 | 前缀 | 说明 |
-| ----------------------------- | ---------------------------- |
+| --- | --- |
 | `/api/avatars/file/:filename` | 头像图片服务 |
 | `/api/backgrounds` | 背景的增删改查和上传 |
 | `/api/sprites/:characterId` | 立绘表情管理 |
@@ -589,7 +592,7 @@ Personal Extensions(个人扩展) 是存在服务器上、按精确哈希审批�
 ### 外部集成
 
 | 前缀 | 说明 |
-| ------------------------------- | ---------------------------- |
+| --- | --- |
 | `/api/bot-browser/chub/*` | Chub 角色搜索 |
 | `/api/bot-browser/janny/*` | JannyAI 搜索 |
 | `/api/bot-browser/pygmalion/*` | Pygmalion 搜索 |
@@ -602,7 +605,7 @@ Personal Extensions(个人扩展) 是存在服务器上、按精确哈希审批�
 ### 系统
 
 | 端点 | 说明 |
-| ------------------------------- | --------------------------------------- |
+| --- | --- |
 | `/api/updates/check` | 对照 GitHub 发布版本检查；对于 git 安装，还会检查当前检出版本落后于其更新通道多少 |
 | `/api/updates/channel` | 更新通道、当前分支和通道列表 |
 | `/api/updates/apply` | 应用更新 |
@@ -624,17 +627,23 @@ Personal Extensions(个人扩展) 是存在服务器上、按精确哈希审批�
 
 ## PWA 支持
 
-这个应用是用 VitePWA 配置的渐进式 Web 应用：
+这个应用是渐进式 Web 应用：
 
 - Manifest：`public/manifest.json`，应用名为“Marinara Engine”，显示模式为 standalone，暗色主题。
 - 图标：64px 的 favicon、192px 和 512px 的 maskable 图标，以及一张启动画面 logo。
-- Service worker：Workbox 使用 `registerType: "prompt"`，因此新版本会等待用户接受后再启用。
-- 缓存：静态资源会缓存；`/api/*` 路由使用 NetworkOnly。
+- Service worker：手写的 `public/sw.js`，在 `main.tsx` 中注册。在页面不能自己弹出通知的地方（Android 版 Chrome、iPhone 上已安装的应用），由它显示消息通知，并在点击通知时打开应用。它不缓存任何文件，也没有 `fetch` 处理函数。新版本不经询问直接接管，并删除 2.5.4 及更早版本在同一地址上的 Workbox worker 留下的缓存。
+- 缓存：使用浏览器自己的缓存，遵循服务器 `platform/client-static-config.ts` 设置的响应头。`assets/` 下的文件名带有指纹，Professor Mari 的立绘包地址带有版本号，因此两者都保留一年。其他图片保留一天：替换后的图片会在更新后一天内显示。`index.html` 每次都会向服务器请求。
+- 没有 worker 的地方：手机应用不包含这个文件，客户端在 Vite 开发服务器上不注册它，桌面应用的窗口没有 service worker(`desktop/preload.cjs`)。
 - 保活：`lib/keep-alive.ts` 用 Web Locks API 加 BroadcastChannel 心跳，防止选项卡休眠。
 
 ### 版本错位检测
 
 `App.tsx` 每 5 分钟轮询一次 `/api/health`。如果服务器版本与客户端缓存的版本不同，客户端会用 `lib/browser-runtime.ts` 中的 `forceRefreshSpa` 自行刷新，它会注销 service worker 并清空缓存。
+
+更新期间一直开着的选项卡，可能会用到新构建里已经没有的脚本；连不上服务器时，任何脚本都无法加载。这两种情况下，Vite 都会触发 `vite:preloadError`。同一文件中的 `registerPreloadErrorRecovery` 随后会请求 `/api/health`：
+
+- 只要有响应，哪怕是错误，就说明脚本已经不存在。页面会重新加载一次，切换到新构建。
+- 请求失败，或 5 秒内没有响应，就说明连不上服务器。这时页面不会重新加载，否则浏览器自己的错误页面会取代 Marinara。`App.tsx` 中的 `AppRecoveryBoundary` 会提示连不上服务器。页面每隔几秒再请求一次，服务器一有响应就重新加载。
 
 ## 智能体系统
 
@@ -653,7 +662,7 @@ Personal Extensions(个人扩展) 是存在服务器上、按精确哈希审批�
 轻量版 Engine 出厂时运行时智能体注册表是空的。从公开的 [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents) 目录安装的包，会在运行时提供经过校验的智能体清单、客户端/服务器功能入口和界面插槽。为了兼容，可用的定义依然通过 `BUILT_IN_AGENTS` 暴露，但它们来自安装的包，而不是内置实现。官方目录包含这些包：
 
 | 智能体 | 阶段 | 作用 |
-| ------------------------ | --------------- | ----------------------------------------------------------------- |
+| --- | --- | --- |
 | `prose-guardian` | post_processing | 把关文字质量（防重复、少说多演） |
 | `continuity` | post_processing | 发现前后矛盾，并可给出改写指引 |
 | `director` | pre_generation | 注入叙事方向和可选的 Secret Plot 状态 |

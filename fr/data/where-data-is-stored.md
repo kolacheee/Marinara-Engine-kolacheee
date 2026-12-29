@@ -4,15 +4,21 @@ Trouve le dossier où Marinara Engine garde tes données, et sache quelles parti
 
 Marinara s'exécute sur ton propre ordinateur et y enregistre tes personnages, tes chats et tes réglages. Quand tu génères une réponse, Marinara envoie quand même le contenu de ton chat au service d'IA que tu as connecté.
 
+<a id="find-the-data-folder"></a>
+
 ## Trouve le dossier de données
 
 Tout ce que tu crées vit dans un seul dossier sur l'ordinateur qui exécute le serveur. C'est le dossier de données. Son réglage est `DATA_DIR`, une valeur que tu donnes au serveur avant son démarrage (une variable d'environnement). Tu ne peux pas le modifier dans **Paramètres**, mais tu peux l'y consulter.
 
-- Par défaut, c'est un dossier nommé `data` à côté des fichiers du serveur.
+- Dans l'application de bureau, c'est `%APPDATA%\Marinara Engine\data` sous Windows, `~/Library/Application Support/Marinara Engine/data` sous macOS et `~/.config/Marinara Engine/data` sous Linux, sauf si tu l'as déplacé.
+- Dans l'application Android, il est dans le stockage privé de l'application, que tu ne peux pas ouvrir. Voir [Copier tes données depuis Android](#copy-your-data-from-android).
+- Dans les autres installations, c'est par défaut un dossier nommé `data` à côté des fichiers du serveur. Si `DATA_DIR` est défini, c'est le dossier que `DATA_DIR` indique.
 - Dans le conteneur Docker officiel, c'est `/app/data`.
 - Pour voir le chemin exact, ouvre **Paramètres → Données → Sauvegarde et restauration** : la ligne **Dossier de données :** sous les réglages de sauvegarde automatique l'affiche. Tu peux aussi rechercher `data folder` dans les réglages. Ou regarde la fenêtre où tu as démarré Marinara (le terminal ou la console). Au démarrage, elle affiche une ligne qui commence par `[storage] DATA_DIR=` suivie du chemin. Si tu ne trouves pas cette fenêtre, cherche un dossier nommé `data` dans le dossier Marinara.
 
-Pour déplacer le dossier, définis `DATA_DIR` et redémarre Marinara. Voir la [référence de configuration du serveur](../CONFIGURATION.md).
+Pour déplacer le dossier dans l'application de bureau, voir [Déplacer le dossier de données](../installation/desktop-app.md#move-the-data-folder). Dans les autres installations, définis `DATA_DIR` et redémarre Marinara. Voir la [référence de configuration du serveur](../CONFIGURATION.md).
+
+L'application de bureau garde aussi dans son dossier de données deux choses que les autres installations rangent ailleurs : le fichier `.env` des réglages du serveur, et le log dans le dossier `logs`.
 
 ## Ce que contient le dossier
 
@@ -38,7 +44,7 @@ Tes images, ton audio et tes autres fichiers sont dans leurs propres dossiers, �
 | `long-term-memory` | Données de l'agent de mémoire à long terme |
 | `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | Images attachées aux lorebooks, presets, agents et connexions |
 
-Le dossier de données contient aussi `backups/` (tes [sauvegardes automatiques](backup-and-restore.md#automatic-backups)) et le fichier de clé de chiffrement. **Télécharger la sauvegarde** inclut chaque dossier du tableau, `storage` et le fichier de clé.
+Le dossier de données contient aussi `backups/` (tes [sauvegardes automatiques](backup-and-restore.md#automatic-backups)), le fichier de clé de chiffrement et `capability-packages/`, avec les agents que tu as installés depuis **Bibliothèque → Agents** (voir [Dépôts d'agents et extensions externes](../agents/agent-repositories.md#how-installed-agent-packages-are-kept)). L'identification et les navigateurs connectés se trouvent dans `.remote-login.json` et `.remote-sessions.json`, et l'empreinte du secret d'administration dans `.admin-secret.json`. **Télécharger la sauvegarde** inclut chaque dossier du tableau, le dossier `storage` et le fichier de clé.
 
 ### Modèles téléchargés
 
@@ -59,11 +65,15 @@ Si tu copies tes données vers un nouvel ordinateur sans ce fichier, Marinara ne
 
 Certaines installations donnent la clé par la variable d'environnement `ENCRYPTION_KEY`. Dans ce cas, il n'y a pas de fichier à copier. Garde cette valeur en lieu sûr, à part. Voir la [référence de configuration du serveur](../CONFIGURATION.md).
 
+<a id="copy-your-data-from-android"></a>
+
 ## Copier tes données depuis Android
 
-Sur Android, le dossier de données est dans le stockage de l'application, auquel tu ne peux pas accéder sans accès root. Tu ne peux donc pas le copier. Utilise **Paramètres → Données → Sauvegarde et restauration → Télécharger la sauvegarde**. Le `.zip` inclut le fichier `.encryption-key` quand il existe. Voir [Sauvegarder et restaurer Marinara](backup-and-restore.md).
+Sur Android, le dossier de données est dans le stockage de l'application, auquel tu ne peux pas accéder sans accès root. Tu ne peux donc pas le copier. C'est vrai pour l'application Android comme pour Termux. Utilise **Paramètres → Données → Sauvegarde et restauration → Télécharger la sauvegarde**. Le `.zip` inclut le fichier `.encryption-key` quand il existe. Voir [Sauvegarder et restaurer Marinara](backup-and-restore.md).
 
 Les sauvegardes automatiques sont enregistrées dans le même stockage de l'application. Si tu désinstalles ou réinitialises l'application, tu peux les perdre avec les données actives. Garde donc une copie ailleurs.
+
+Pour faire passer tes données de Termux dans l'application Android, voir [Reprendre tes données depuis Termux](../installation/android-app.md#move-your-data-over-from-termux).
 
 ## Guides associés
 

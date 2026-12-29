@@ -30,6 +30,8 @@ Z czcionek w folderze `data/fonts/` może korzystać każde urządzenie połącz
 
 Jeśli to nie zadziałało: sprawdź typ pliku i to, czy plik leży w folderze `data/fonts/` na serwerze, a nie na urządzeniu, z którego przeglądasz aplikację.
 
+<a id="downloading-from-google-fonts"></a>
+
 ## Pobieranie z Google Fonts
 
 Serwer potrzebuje do tego dostępu do internetu.

@@ -1,45 +1,45 @@
 # Cenas: criando uma ramificação do roleplay
 
-Uma cena é um roleplay curto que nasce como ramificação de um chat de Conversation. Use uma para um flashback, um encontro romântico ou uma briga, sem perder a linha principal.
+Uma cena é um Roleplay curto que se ramifica de outro chat, geralmente um chat de Conversation. Use uma para um flashback, um encontro ou uma luta, sem perder o fio principal.
 
 Cada cena é um chat de Roleplay próprio, com plano de fundo, personagens e mensagem de abertura próprios. Enquanto ela está aberta, o chat de Conversation original mostra um cartão com o texto **A scene is in progress** e um botão **Go to Scene** (ir para a cena).
 
-Enquanto a cena roda, os personagens dela não respondem no chat de Conversation, e um aviso diz que eles estão em uma cena ativa. Para deixar que eles respondam ali mesmo assim, ative **Allow replies here** (permitir respostas aqui) no cartão. A opção começa desativada. Com ela ativada, os personagens da cena respondem quando você manda mensagem para eles, mas continuam sem enviar mensagens por conta própria.
+Enquanto a cena roda, os personagens dela não respondem no chat de Conversation, e um aviso diz que eles estão em uma cena ativa. Para deixar que eles respondam ali mesmo assim, ative **Allow replies here** (permitir respostas aqui) no cartão. A opção fica desativada por padrão. Com ela ativada, os personagens da cena respondem quando você manda mensagem para eles, mas continuam sem enviar mensagens por conta própria.
 
 ## Começar uma cena
 
 Antes de começar: abra um chat de Conversation que já tenha algumas mensagens. Veja [Conversation Mode: primeiros passos](../conversation/getting-started.md).
 
 1. Na caixa de mensagem, digite `/scene` e uma descrição curta. `/rp` faz a mesma coisa. Por exemplo: `/scene we sneak into the old library at midnight`
-2. Pressione <kbd>Enter</kbd>. A janela **Scene Prompt Setup** (preparação do prompt da cena) abre.
+2. Pressione <kbd>Enter</kbd>. A janela **Scene prompt setup** (preparação do prompt da cena) abre.
 3. Se você vir **Scene persona** (persona da cena), escolha quem interpreta você. **Use the Conversation persona** (usar a persona da Conversation) mantém a persona da Conversation.
 4. Se você vir **Scene characters** (personagens da cena), deixe **Let the scene planner choose characters** (deixar o planejador da cena escolher os personagens) ativado para que Marinara escolha. Ou desative a opção e escolha pelo menos um personagem.
 5. Escolha um **Prompt preset** (preset de prompt). Deixe em **None** (nenhum) para usar o preset da sua [configuração de chat](../chats/settings-profiles.md#choosing-the-default-chat-setup) padrão de Roleplay. Marinara lembra a sua escolha para a próxima cena.
 6. Em **POV**, escolha **First Person**, **Second Person** ou **Third Person**.
 7. Em **Tense** (tempo verbal), escolha **Past**, **Present** ou **Future**.
 8. Opcional: escreva observações em **Extra instructions** (instruções extras) para direcionar a cena.
-9. Clique em **Plan Scene** (planejar a cena).
+9. Clique em **Plan scene** (planejar a cena).
 
 A cena abre como um novo chat de Roleplay na sua lista de chats, com uma mensagem de abertura que apresenta a situação. Clique em **Cancel** (cancelar) na janela de preparação para parar sem criar uma cena.
 
 `/scene` sozinho também funciona quando a conversa tem histórico suficiente. Se a conversa ainda não tiver mensagens, Marinara pede que você acrescente uma descrição ou converse um pouco antes.
 
-Um personagem também pode pedir para começar uma cena. Um convite **Set up scene** (configurar cena) aparece ao lado da resposta dele. Clique nele para abrir **Scene Prompt Setup** e continue a partir da etapa 3. **Cancel** fecha a preparação, e o convite continua disponível, mesmo depois de recarregar.
+Um personagem também pode pedir para começar uma cena. Um convite **Set up scene** (configurar cena) aparece ao lado da resposta dele. Clique nele para abrir **Scene prompt setup** e continue a partir da etapa 3. **Cancel** fecha a preparação, e o convite continua disponível, mesmo depois de recarregar.
 
 Como a cena abre:
 
 - Ela parte da sua configuração de chat padrão de Roleplay, como qualquer novo chat de Roleplay. Uma [configuração de chat](../chats/settings-profiles.md) é um conjunto salvo de configurações do chat.
-- Quando o plano da cena traz esses textos, uma nota curta sobre como jogar a cena é publicada primeiro, como mensagem do narrador, e depois a descrição da cena, como uma segunda mensagem do narrador. Um plano sem a nota a pula.
+- Marinara publica primeiro até duas mensagens do narrador: uma nota curta sobre como jogar a cena e, depois, a descrição da cena. Se o plano da cena não tiver nota ou descrição, a mensagem correspondente é omitida.
 - Com um personagem, a abertura é escrita na voz dele, com as falas entre aspas duplas, a menos que as suas instruções de escrita definam outro estilo.
 - Em uma cena em grupo, a abertura segue o modo de grupo da configuração de chat. **Merged (Narrator)** é o padrão: uma única resposta dá voz a todos os personagens. No modo **Individual**, o personagem que abre a cena a escreve. Veja [Chats em grupo](../chats/group-chats.md#choose-who-speaks).
 
 ## Usar a barra da cena
 
-Dentro de uma cena, uma barra acima da caixa de mensagem decide o que acontece com ela. Os botões exibidos dependem de a cena ter ou não uma conversa de origem.
+Dentro de uma cena, os botões de uma barra acima da caixa de mensagem controlam o que acontece com a cena. Os botões exibidos dependem de a cena ter começado em um chat de Conversation.
 
 | Botão | O que faz |
 | --- | --- |
-| **Back to conversation** (voltar para a conversa) | Volta ao chat de Conversation que começou a cena. A cena continua aberta. Só aparece quando existe uma conversa de origem. |
+| **Back to conversation** (voltar para a conversa) | Volta ao chat de Conversation que começou a cena. A cena continua aberta. Só aparece quando a cena começou em um chat de Conversation. |
 | **End Scene** (encerrar a cena) | Salva um resumo e encerra a cena. Clique em **Yes** (sim) em **End and save summary?**. |
 | **Discard** (descartar) | Exclui a cena e não salva nada. Clique em **Yes** em **Discard scene?**. |
 | **Convert** (converter) | Transforma a cena em um Roleplay independente. Veja abaixo. |
@@ -48,7 +48,7 @@ Para encerrar a cena, clique em **Encerrar a cena** e depois em **Sim** em **Enc
 
 ## Mudar como o resumo da cena é escrito
 
-O resumo segue o **Prompt de resumo da cena**: as instruções enviadas ao modelo depois das mensagens da cena. Por padrão, pede um resumo vívido, mas conciso, de no máximo 200 palavras. Estas configurações valem para todas as cenas e são separadas dos prompts de **Resumo do chat** do Roleplay. Veja [Memória](../agents/memory.md#chat-summary-roleplay).
+O resumo segue o **Prompt de resumo da cena**: as instruções enviadas ao modelo depois das mensagens da cena. Por padrão, pede um resumo vívido, mas conciso, de no máximo 200 palavras. Estas configurações valem para todas as cenas e são separadas dos prompts de **Resumo do chat** do Roleplay. Veja [Memória](../agents/memory.md#summaries-in-roleplay).
 
 1. Abra **Configurações do chat** na cena e vá até **Prompt de resumo da cena**. A engrenagem ao lado de **Sim** e **Não** em **Encerrar e salvar o resumo?** também abre essa seção.
 2. Clique em **Salvar como modelo**, digite um nome e clique em **Salvar como modelo** na caixa que abre. O padrão integrado não pode ser alterado, então você edita a própria cópia.
@@ -78,7 +78,7 @@ Clonar mantém a cena original aberta. Converter, não.
 
 ## A classificação de conteúdo de uma cena
 
-Quando Marinara planeja uma cena, ele a classifica como **SFW** ou **NSFW** conforme o assunto dela, e as regras de conteúdo da cena seguem essa classificação. Uma cena iniciada a partir de um chat de Game Mode segue o jogo: a classificação de conteúdo, as diretrizes de classificação, o nível de violência, o estilo da história e os limites de conteúdo dele. Veja [Estilo da história, violência e limites de conteúdo](../game/getting-started.md#story-style-violence-and-content-boundaries).
+Quando Marinara planeja uma cena, ele a classifica como **SFW** ou **NSFW** de acordo com o assunto dela, e as regras de conteúdo da cena seguem essa classificação. Uma cena iniciada a partir de um chat de Game Mode segue o jogo: a classificação de conteúdo, as diretrizes da classificação, o nível de violência, o estilo da história e os limites de conteúdo dele. Veja [Estilo da história, violência e limites de conteúdo](../game/story-settings.md#story-style-violence-and-content-boundaries).
 
 ## Cenas e chats conectados
 

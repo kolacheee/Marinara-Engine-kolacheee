@@ -1,6 +1,6 @@
 # Limity tokenów i rekurencja w lorebookach
 
-Limity ograniczają, ile tekstu z lorebooków trafia do AI, żeby lorebooki nie wypierały samego czatu. Ten przewodnik omawia pola **Token Budget** (limit tokenów) i **Limit wpisów** każdego lorebooka, pole **Budżet tokenów lorebooków** czatu, sposób, w jaki Marinara przycina wpisy, oraz skanowanie **Recursive** (rekurencyjne).
+Limity ograniczają, ile tekstu z lorebooków trafia do AI, żeby lorebooki nie zajmowały miejsca potrzebnego na czat. Ten przewodnik omawia pola **Token Budget** (limit tokenów) i **Limit wpisów** każdego lorebooka, pole **Budżet tokenów lorebooków** czatu, sposób, w jaki Marinara przycina wpisy, oraz skanowanie **Recursive** (rekurencyjne).
 
 Tokeny to małe kawałki tekstu, które liczą modele. Okno kontekstu modelu to ilość tekstu, jaką model potrafi przeczytać naraz, liczona w tokenach. Tekst z lorebooków dzieli to okno z resztą promptu (tekstu, który Marinara wysyła do AI).
 
@@ -17,7 +17,7 @@ Marinara stosuje dwa limity przy każdym budowaniu promptu. Wpis zostaje pomini�
 2. Kliknij **Ustawienia lorebooka** (zakładka **Przegląd** w klasycznym układzie).
 3. W sekcji **Skanowanie** ustaw pola **Budżet tokenów** i **Limit wpisów**, a potem kliknij **Zapisz**.
 
-| Ustawienie | Domyślnie | Działanie |
+| Ustawienie | Domyślnie | Co robi |
 | --- | --- | --- |
 | **Token Budget** | 2048 | Największa liczba tokenów, jaką ten lorebook dodaje w jednej odpowiedzi. 0 oznacza brak limitu. |
 | **Limit wpisów** | 100 | Największa liczba wpisów, jaką ten lorebook dodaje w jednej odpowiedzi. Zakres od 1 do 1000. |
@@ -44,6 +44,8 @@ Kiedy pasujących wpisów jest więcej, niż mieści limit, Marinara dodaje wpis
 
 Marinara dodaje każdy wpis, który jeszcze się mieści. Gdy któryś się nie mieści, Marinara go pomija i dalej sprawdza pozostałe, więc mniejszy wpis nadal może się zmieścić po pominięciu większego.
 
+<a id="seeing-skipped-entries-in-active-context"></a>
+
 ## Podgląd pominiętych wpisów w sekcji Aktywny kontekst
 
 1. Otwórz **Ustawienia czatu**.
@@ -62,6 +64,8 @@ Wpis z pustą treścią albo z treścią, którą makra zamieniają w nic, nie t
 
 Jeśli duże lorebooki stale są pomijane, **Aktywny kontekst** proponuje agentów **Knowledge Retrieval** lub **Knowledge Router**. Zobacz [Źródła wiedzy](../agents/knowledge-sources.md). Często radzą sobie z dużymi lorebookami lepiej niż wyższy limit.
 
+<a id="recursive-scanning"></a>
+
 ## Skanowanie rekurencyjne
 
 Normalnie Marinara szuka słów kluczowych tylko w twoich ostatnich wiadomościach. Przy włączonej opcji **Recursive** przegląda też treść wpisów, które właśnie się aktywowały, więc jeden wpis może wciągnąć powiązane wpisy.
@@ -71,7 +75,7 @@ Normalnie Marinara szuka słów kluczowych tylko w twoich ostatnich wiadomościa
 3. Ustaw pole **Maksymalna głębokość**, jeśli chcesz zmienić zasięg łańcucha. Pojawia się po włączeniu opcji **Rekurencyjny**.
 4. Kliknij **Zapisz**.
 
-Pole **Maksymalna głębokość** to liczba dodatkowych przebiegów skanowania. Domyślnie wynosi 3, a zakres to od 1 do 10. Wyższe wartości wyłapują więcej powiązanej wiedzy i wymagają więcej przetwarzania.
+Pole **Maksymalna głębokość** to liczba dodatkowych przebiegów skanowania. Domyślnie wynosi 3, a zakres to od 1 do 10. Wyższe wartości znajdują więcej powiązanych wpisów i wymagają więcej czasu przetwarzania.
 
 Każdy wpis ma też w swoim panelu trzy przełączniki w sekcji **Zachowanie**, które decydują o jego udziale:
 

@@ -21,7 +21,7 @@ Le GM choisit un type pour chaque widget qu'il crée. Tu peux choisir les types 
 
 ## Vérifier les widgets avant le début de la partie
 
-Quand des widgets personnalisés existent, un bouton **Review Starting Widgets** (vérifier les widgets de départ) se trouve sous **Start Game** (démarrer la partie) sur l'écran de jeu. Un clic dessus ouvre la fenêtre **Review Starting Widgets** avant que tu commences. Elle liste chaque widget de départ pour que tu puisses les ajuster avant que la partie ne les fige.
+Quand des widgets personnalisés existent, un bouton **Vérifier les widgets de départ** se trouve sous **Lancer le jeu** sur l'écran de jeu. Un clic dessus ouvre la fenêtre **Vérifier les widgets de départ** avant que tu commences. Elle liste chaque widget de départ pour que tu puisses les ajuster avant le début de la partie.
 
 1. Appuie sur **Edit** (modifier) sur un widget pour changer ses valeurs de départ ou renommer les champs d'un **Stat Block**.
 2. Appuie sur **Remove** (supprimer) pour retirer un widget dont tu ne veux pas.
@@ -36,9 +36,11 @@ Le GM met à jour les valeurs des widgets à mesure que l'histoire avance. S'il 
 1. Repère le panneau du widget sur le bord gauche ou droit de l'écran.
 2. Clique sur le bouton crayon (**Edit**) dans l'en-tête du widget.
 3. Change les valeurs dans la fenêtre d'édition, par exemple **Maximum value** (valeur maximale) sur une barre.
-4. Clique sur **Save Changes** (enregistrer les modifications).
+4. Clique sur **Update Widget** (mettre à jour le widget).
 
 Clique sur l'en-tête du widget pour replier ou déplier son contenu.
+
+<a id="move-and-lock-panels"></a>
 
 ## Déplacer et verrouiller les panneaux
 
@@ -77,4 +79,4 @@ Tu peux enregistrer une disposition de widgets dans un fichier et la charger dan
 ## Guides associés
 
 - [Game Mode : premiers pas](getting-started.md)
-- [Le HUD et les trackers en Roleplay](../roleplay/hud-and-trackers.md)
+- [HUD et trackers en Roleplay](../roleplay/hud-and-trackers.md)

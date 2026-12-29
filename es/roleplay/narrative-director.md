@@ -4,6 +4,8 @@ El Narrative Director es un agente (un ayudante que se ejecuta junto a las respu
 
 ## Añadir el Narrative Director a un chat
 
+Antes de empezar: instala **Narrative Director** desde **Biblioteca → Agentes**.
+
 1. Abre **Ajustes del chat** (arriba a la derecha) y ve a **Agentes**.
 2. Activa **Activar agentes** y luego añade el agente **Narrative Director**.
 
@@ -22,13 +24,13 @@ Ahora aparece un botón **Push Story** encima de tu cuadro de mensaje, y una tar
 
 Eliges el modo en este menú cada vez. No hay modo predeterminado ni ajuste de modo en **Ajustes del chat**.
 
-Para cancelar antes de enviar, haz clic otra vez en el botón armado. Ves "Push Story disarmed."
+Para cancelar antes de enviar, haz clic otra vez en el botón **Push Story**. Ves "Push Story disarmed."
 
 Si no funcionó: **Push Story** no responde mientras se genera una respuesta. Espera a que termine la respuesta y luego haz clic en él.
 
 ## Activar Secret Plot
 
-**Secret Plot** es un arco oculto a largo plazo. La IA mantiene un plan secreto de hacia dónde va la historia. El plan se agrega al prompt (las instrucciones enviadas a la IA), pero permanece oculto para ti a menos que lo reveles. Está desactivado de forma predeterminada. A diferencia de **Push Story**, actúa a lo largo de muchas respuestas y actualiza su plan según un horario.
+**Secret Plot** es un arco oculto a largo plazo. La IA mantiene un plan secreto de hacia dónde va la historia. Marinara agrega el plan al prompt (las instrucciones enviadas a la IA), pero te lo oculta a menos que lo reveles. **Trama secreta** está desactivada de forma predeterminada. A diferencia de **Push Story**, actúa a lo largo de muchas respuestas y actualiza su plan según un horario.
 
 1. Abre **Ajustes del chat → Agentes** y busca la tarjeta **Narrative Director**.
 2. Activa el interruptor **Secret Plot**. Su etiqueta dice "Maintain a hidden long-term arc for this roleplay."
@@ -52,7 +54,7 @@ El arco se almacena con el agente **Narrative Director**. Borrar los resultados 
 
 ## Cambiar el prompt de Secret Plot
 
-El **Secret Plot Prompt** (Prompt de Secret Plot) contiene las instrucciones que sigue el Narrative Director cuando escribe y actualiza el arco. El prompt integrado plantea cada arco como un misterio por descubrir. Eso encaja con la aventura y la intriga, pero puede no encajar con una historia impulsada por sus personajes.
+El **Secret Plot Prompt** (Prompt de Secret Plot) contiene las instrucciones que sigue el Narrative Director cuando escribe y actualiza el arco. El prompt integrado plantea cada arco como un misterio por descubrir. Eso encaja con las historias de aventura e intriga, pero puede no ser adecuado para una historia centrada en sus personajes.
 
 1. Abre **Agents** y edita el **Narrative Director**.
 2. En la sección **Secret Plot**, haz clic en **Copy default to edit** (Copiar el predeterminado para editarlo).
@@ -67,5 +69,5 @@ El prompt se guarda en el agente, así que se aplica a todos los chats que usan 
 ## Guías relacionadas
 
 - [Referencia de agentes descargables](../agents/built-in-agents.md)
-- [Modo Roleplay: primeros pasos](getting-started.md)
+- [Roleplay Mode: primeros pasos](getting-started.md)
 - [Generación guiada e Impersonate](../chats/guided-and-impersonate.md)

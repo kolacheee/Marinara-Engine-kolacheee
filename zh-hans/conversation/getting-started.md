@@ -33,6 +33,8 @@ Conversation 聊天不会以角色的开场白（**First message**(首条消息)
 
 之后可以在 **Chat settings → Autonomous messaging**(自主消息设置) 中修改这些选项。如果角色发消息太频繁，请在那里关闭 **Autonomous messages**，或把你的在线状态设为 **Do Not Disturb**(勿扰)。
 
+<a id="choose-which-commands-a-character-can-use"></a>
+
 ## 选择角色可以使用的命令
 
 命令是角色自己决定执行的动作。你不需要输入它们。设置完成后，打开 **Chat settings → Agents → Commands**。总开关 **Commands** 管控所有命令组：它关闭时，任何命令组都不会生效。
@@ -66,6 +68,8 @@ Conversation 聊天不会以角色的开场白（**First message**(首条消息)
 
 **Gallery Pictures** 会通过图片描述向每个角色展示其 Gallery 中最新的最多 20 张图片，角色会在合适时挑选一张。没有描述的图片，以及标记为 emoji 或贴纸的图片，不会提供给角色。添加描述的方法见[描述图片](../characters/galleries.md#describe-pictures)。
 
+<a id="your-presence-status"></a>
+
 ## 你的在线状态
 
 你的在线状态是聊天列表底部的一枚彩色胶囊标记。它在所有聊天中都相同。点击它即可选择：
@@ -81,6 +85,8 @@ Conversation 聊天不会以角色的开场白（**First message**(首条消息)
 
 胶囊标记旁边是状态框。框为空时显示“Your status”。在那里输入你当前在做什么（最多 120 个字符），角色就能知道。最近的内容会显示在 **Recent status**(最近状态) 下，方便你重复使用。点击某条近期内容旁的 **×** 会将它从列表中移除；当前状态不变。
 
+<a id="react-and-get-notified"></a>
+
 ## 回应与通知
 
 在消息上使用 **Add reaction**(添加回应)，即可用 emoji 回应。之后的回复能看到你的回应。开启 **Reactions** 命令后，角色也能回应你的消息以及彼此的消息。
@@ -89,17 +95,7 @@ Conversation 聊天不会以角色的开场白（**First message**(首条消息)
 
 ## 需要知道的事
 
-Conversation 聊天不使用角色卡的 **First Message**(开场白)，也不使用 **Dialogue Highlight Color**(对白高亮颜色) 和 **Message Box Color**(消息框颜色)。**Name Display Color**(名字显示颜色) 仍会为每条消息上方的名字上色。参见[这些颜色分别用在哪里](../characters/colors-and-stats.md#where-your-colors-show)。
-
-## 相关功能
-
-- [自拍](selfies.md)：角色发送它们自己的生成照片。
-- [Conversation 音频和视频通话](calls.md)
-- [Conversation 桌游](table-games.md)：用 `/uno`、`/chess`、`/poker`、`/8ball`、`/tictactoe` 或 `/rps` 开始一局游戏。
-- [角色日程与自主消息](schedules.md)
-- [Conversation 模式个人资料](profiles.md)
-- [自定义表情、贴纸和 GIF](emoji-stickers-gifs.md)
-- [把 Conversation 聊天连接到 Roleplay 或 Game](../chats/connected-chats.md)
+Conversation 聊天不使用角色卡的 **开场白**，也不使用 **对白高亮颜色** 和 **消息框颜色**。**名字显示颜色** 仍会为每条消息上方的名字着色。见[颜色显示在哪里](../characters/colors-and-stats.md#where-your-colors-show)。
 
 ## 故障排查
 
@@ -111,3 +107,16 @@ Conversation 聊天不使用角色卡的 **First Message**(开场白)，也不�
 | 自拍不像那个角色 | 参见[自拍](selfies.md)。 |
 
 更多帮助：[Marinara Engine 故障排查](../TROUBLESHOOTING.md)。
+
+<a id="related-features"></a>
+
+## 相关指南
+
+- [自拍](selfies.md)：角色发送它们自己的生成照片。
+- [Conversation 音频和视频通话](calls.md)
+- [Conversation 桌游](table-games.md)：用 `/uno`、`/chess`、`/poker`、`/8ball`、`/tictactoe` 或 `/rps` 开始一局游戏。
+- [角色日程与自主消息](schedules.md)
+- [Conversation 模式个人资料](profiles.md)
+- [自定义表情、贴纸和 GIF](emoji-stickers-gifs.md)
+- [场景：分支出一段角色扮演](../roleplay/scenes.md)：从聊天开启一段短篇 Roleplay 场景。
+- [把 Conversation 聊天连接到 Roleplay 或 Game](../chats/connected-chats.md)

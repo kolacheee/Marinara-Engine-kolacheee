@@ -1,6 +1,6 @@
 # Card Browser: 캐릭터 찾아서 가져오기
 
-**Card Browser**(카드 브라우저)는 라이브러리의 **Browse online**(온라인에서 찾아보기) 페이지로, 공개 사이트에서 캐릭터 카드를 찾아 Marinara 안에서 바로 라이브러리로 가져옵니다. 그래서 파일을 직접 다운로드하고 업로드할 필요가 없습니다. 예전 버전에서는 **Bot Browser** 또는 **Browser**라고 불렀습니다.
+**Card browser**(카드 브라우저)는 라이브러리의 **Browse online**(온라인에서 찾아보기) 페이지로, 공개 사이트에서 캐릭터 카드를 찾아 Marinara 안에서 바로 라이브러리로 가져옵니다. 그래서 파일을 직접 다운로드하고 업로드할 필요가 없습니다. 예전 버전에서는 **Bot Browser** 또는 **Browser**라고 불렀습니다.
 
 캐릭터 카드는 캐릭터 한 명의 이름, 성격, 인사말을 비롯한 정보를 담은 파일입니다. 기본 설정에서는 둘러보고 가져오는 데 계정도 API 키도 필요하지 않습니다.
 
@@ -54,13 +54,15 @@ Marinara는 PlotLight가 제공하는 파일을 다운로드합니다. 캐릭터
 
 PlotLight는 앱이 요청을 보낼 수 있는 빈도를 제한합니다. 너무 빠르게 요청하면 Marinara가 기다려야 할 초와 함께 **PlotLight is busy**라고 알려 주고, 그만큼 기다립니다. 검색과 가져오기에는 제한이 따로 적용됩니다.
 
-제작자가 허용하지 않은 경우처럼 다운로드할 수 없는 카드도 있습니다. 그러면 Marinara가 **PlotLight doesn't offer this for download.**라고 표시합니다. 그 카드는 가져오거나 상세 정보를 볼 수 없지만, 그림, 제작자, **View on PlotLight** 링크는 남습니다.
+제작자가 허용하지 않은 경우처럼 다운로드할 수 없는 카드도 있습니다. 그러면 Marinara가 **PlotLight doesn't offer this for download.** 라고 표시합니다. 그 카드는 가져오거나 상세 정보를 볼 수 없지만, 그림, 제작자, **View on PlotLight** 링크는 남습니다.
 
 ## 검색, 정렬, 페이지
 
 검색란에 입력하세요. <kbd>Enter</kbd>를 누를 필요는 없습니다. 입력을 멈추고 잠깐 지나면 Marinara가 검색하고, 입력란을 비우거나 필터를 바꿔도 다시 검색합니다. 소스마다 정렬 드롭다운이 따로 있습니다. 검색을 다시 실행하려면 **Refresh**(새로고침) 버튼(원형 화살표)을 클릭하세요.
 
 결과 아래에는 **Previous**(이전)와 **Next**(다음)가 있고, **Page 2** 같은 페이지 표시가 함께 나옵니다. 소스가 전체 개수를 알려 주지 못하면 현재 페이지만 표시됩니다. **PlotLight**는 전체 개수를 알려 주지 않으므로 헤더에 **Browsing PlotLight**가 표시됩니다. PlotLight 페이지에는 카드가 적거나 하나도 없어도 뒤에 페이지가 더 있을 수 있습니다. **Next**가 켜진 채로 남으므로 계속 넘겨 볼 수 있습니다.
+
+<a id="open-a-card-from-a-link"></a>
 
 ### 링크로 카드 열기
 
@@ -101,7 +103,7 @@ PlotLight는 앱이 요청을 보낼 수 있는 빈도를 제한합니다. 너�
 3. **Import**(가져오기)를 클릭하세요. **Import Card**(카드 가져오기) 창이 열리고 **Where should this card live?**(이 카드를 어디에 저장할까요?)라고 묻습니다.
 4. 필요하면 **Split description into fields**(설명을 필드별로 분할)를 체크하세요. [가져오기 옵션](import-export.md#import-options)을 참고하세요.
 5. **Characters**에 추가하려면 **Import as Character**(캐릭터로 가져오기)를, **Personas**에 추가하려면 **Import as Persona**(페르소나로 가져오기)를 클릭하세요.
-6. 카드에 내장 로어북이 있으면 **Embedded lorebook found**(내장 로어북을 찾음) 패널에 항목 수가 표시됩니다. 독립 로어북도 만들려면 **Import lorebook**(로어북 가져오기)을, 카드 안에만 두려면 **No Import**(가져오지 않음)를 클릭하세요. **Back**(뒤로)을 누르면 5단계로 돌아갑니다.
+6. 카드에 내장 로어북이 있으면 **Embedded lorebook found**(내장 로어북을 찾음) 패널에 항목 수가 표시됩니다. 독립 로어북도 만들려면 **Import lorebook**(로어북 가져오기)을, 카드 안에만 두려면 **Skip lorebook**(가져오지 않음)을 클릭하세요. [로어북이 내장된 카드](import-export.md#cards-with-a-built-in-lorebook)를 참고하세요. **Back**(뒤로)을 누르면 5단계로 돌아갑니다.
 7. 버튼에 **Importing...**(가져오는 중...)이 표시되는 동안 기다리세요. `Imported "Name" successfully!`라는 메시지가 표시됩니다.
 8. **Characters**(또는 **Personas**)를 열어 가져온 캐릭터를 찾으세요.
 
@@ -111,7 +113,7 @@ PlotLight는 앱이 요청을 보낼 수 있는 빈도를 제한합니다. 너�
 
 가져오는 카드가 이미 라이브러리에 있으면(같은 페이지에서 전에 다운로드했거나 이름과 제작자가 같으면) 가져오기가 **Already in your library**(이미 라이브러리에 있음)에서 멈춥니다. 기존 사본을 업데이트하려면 **Update "Name"**("Name" 업데이트), 둘 다 유지하려면 **Add as a new character**(새 캐릭터로 추가), 제외하려면 **Skip this card**(이 카드 건너뛰기)를 고르세요. 다른 경로로 온 캐릭터에 카드를 연결하려면 **Import Card** 창에서 **Update a character you already have…**(이미 보유한 캐릭터 업데이트…)를 클릭하고 목록에서 고르세요. [이미 보유한 캐릭터 업데이트하기](import-export.md#update-a-character-you-already-have)를 참고하세요.
 
-여기서 다운로드한 카드의 새 버전을 찾으려면 캐릭터를 열고 **Save**(저장) 옆의 **⋯**를 클릭한 다음 **Check for update**(업데이트 확인)를 고르세요. 해당 카드로 Card Browser가 열립니다.
+여기서 다운로드한 카드의 새 버전을 찾으려면 캐릭터를 열고 **Save**(저장) 옆의 **…**(**More actions**(추가 작업))를 클릭한 다음 **Check for update**(업데이트 확인)를 고르세요. 해당 카드로 Card Browser가 열립니다.
 
 ### PNG로 다운로드하기
 

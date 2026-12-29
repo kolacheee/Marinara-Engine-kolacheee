@@ -61,6 +61,8 @@ El nombre del chat es solo para ti. No se envía al modelo.
 
 Consulta [Descripción general de Ajustes del chat](chat-settings.md) para saber cómo abrir el panel.
 
+<a id="delete-a-chat"></a>
+
 ## Cómo eliminar un chat
 
 1. Haz clic en el ⋯ de la fila del chat, o haz clic derecho en la fila, y elige **Eliminar**. En una pantalla táctil, también puedes deslizar la fila hacia la izquierda o mantenerla pulsada y tocar **Eliminar**.
@@ -76,6 +78,8 @@ Si el chat tiene varias ramas, un cuadro de diálogo dice cuántas y ofrece dos 
 Para gestionar las ramas sin eliminar el chat, consulta [Ramas de chat](branches.md).
 
 El ajuste de toda la app **Confirmar eliminaciones que se pueden deshacer** decide si Marinara pregunta antes de enviar un chat, personaje, persona, lorebook o preset a Eliminados recientemente. Está desactivado de forma predeterminada, porque **Deshacer** y **Eliminados recientemente** permiten recuperar el elemento. Lo encontrarás en **Configuración → General → Confirmaciones y ayuda**. La eliminación definitiva (**Eliminar ahora** o **Vaciar la papelera** en Eliminados recientemente) siempre pide confirmación.
+
+<a id="recently-deleted"></a>
 
 ### Eliminados recientemente
 
@@ -138,6 +142,8 @@ Cada fila muestra su cantidad de mensajes después del tiempo transcurrido. Un c
 
 La lista muestra 40 chats al principio y añade los siguientes 40 cuando te desplazas cerca del final.
 
+<a id="when-the-list-updates"></a>
+
 ## Cuándo se actualiza la lista
 
 Para mantener la app rápida, la lista de Chats no se recarga constantemente:
@@ -148,6 +154,8 @@ Para mantener la app rápida, la lista de Chats no se recarga constantemente:
 - Un chat abierto en pantalla comprueba cada 15 segundos, y cada vez que vuelves a él, si otro dispositivo agregó un turno, un swipe o una edición de su mensaje más reciente. Si es así, los turnos nuevos aparecen por sí solos y la lista de Chats también se actualiza. Espera mientras este dispositivo escribe una respuesta o guarda un cambio.
 - El servidor no puede enviar otros cambios a tu dispositivo por iniciativa propia. Si tienes dos dispositivos abiertos uno al lado del otro, sal de la app y vuelve a entrar para ver los cambios del otro en los ajustes, los mensajes anteriores u otros chats.
 
+<a id="selecting-multiple-chats"></a>
+
 ## Cómo seleccionar varios chats
 
 1. Haz clic en el botón de la marca de verificación (**Select chats**, Seleccionar chats) de la parte superior de la lista.
@@ -156,9 +164,11 @@ Para mantener la app rápida, la lista de Chats no se recarga constantemente:
 
 **Exportar** descarga los chats seleccionados como un archivo `.zip` de archivos `.jsonl`. **Eliminar** los elimina (si **Confirmar eliminaciones que se pueden deshacer** está activado, un cuadro de diálogo **¿Eliminar N chats?** pregunta primero) y muestra durante unos segundos un mensaje **Se movieron N chats a Eliminados recientemente** con **Deshacer**. **Deshacer** los restaura todos; después, restáuralos desde [Eliminados recientemente](#recently-deleted) en un plazo de 30 días. Haz clic de nuevo en el botón de marca de verificación para salir del modo de selección. Cambiar de pestaña también borra la selección.
 
+<a id="applying-a-chat-setup-to-several-chats"></a>
+
 ### Aplicar una configuración de chat a varios chats
 
-En las pestañas Conversation y Roleplay, **Configuración de chat** aplica una [configuración de chat](settings-profiles.md) a todos los chats seleccionados. Elige **Predeterminado** para devolverlos a los ajustes predeterminados, lo que desactiva los mensajes autónomos. La conciencia entre chats está activada de forma predeterminada, así que Predeterminado la deja activada. Para desactivar ambas opciones en muchos chats a la vez, guarda una configuración de chat con ambas desactivadas y aplícala.
+En las pestañas Conversation y Roleplay, **Configuración de chat** aplica una [configuración de chat](settings-profiles.md) a todos los chats seleccionados. Elige **Predeterminado** para devolverlos a los ajustes predeterminados, lo que desactiva los mensajes autónomos. La conciencia entre chats está activada de forma predeterminada, así que aplicar **Predeterminado** la deja activada. Para desactivar ambas opciones en muchos chats a la vez, guarda una configuración de chat con ambas desactivadas y aplícala.
 
 1. Selecciona los chats y haz clic en **Configuración de chat**.
 2. Elige una configuración de chat de la lista.

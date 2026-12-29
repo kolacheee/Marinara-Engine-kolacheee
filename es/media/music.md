@@ -18,13 +18,13 @@ Reproduce desde tres fuentes.
 | **YouTube** | Una API key (clave de API) gratuita de Google | Gratis | Reproducción sin inicio de sesión y sin Premium |
 | **Custom** (Personalizada) | Ninguna | Gratis | Tus propios archivos de audio |
 
-La fuente activa aparece como un pequeño **Music Player** (Reproductor de música) fijado en la barra superior. En teléfonos y ventanas estrechas se convierte en un pequeño widget redondo flotante que puedes arrastrar.
+La fuente activa aparece como un pequeño **Music player** (Reproductor de música) fijado en la barra superior. En teléfonos y ventanas estrechas se convierte en un pequeño widget redondo flotante que puedes arrastrar.
 
 Music DJ se configura en un único lugar compartido. Abre **Library → Agents** y luego **Music DJ**. También puedes hacer clic en el icono de engranaje del minirreproductor, cuyo tooltip (texto de ayuda) dice **Music DJ setup**.
 
 ### Elegir una fuente de música
 
-En el editor de **Music DJ**, el campo **Music Player** tiene tres botones: **Spotify**, **YouTube** y **Custom**. Una línea debajo muestra qué está activo, por ejemplo "Visible player: Spotify. Saved provider: Spotify." Esta elección se comparte en toda la app; no se guarda por chat. La carpeta desde la que reproduce **Custom** puede ser distinta para cada chat o personaje: consulta [Usar una carpeta distinta para un chat o personaje](#use-a-different-folder-for-a-chat-or-character).
+En el editor de **Music DJ**, el campo **Music player** tiene tres botones: **Spotify**, **YouTube** y **Custom**. Una línea debajo muestra qué reproductor está activo, por ejemplo "Visible player: Spotify. Saved provider: Spotify." Esta elección se comparte en toda la app; no se guarda por chat. La carpeta desde la que reproduce **Custom** puede ser distinta para cada chat o personaje: consulta [Usar una carpeta distinta para un chat o personaje](#use-a-different-folder-for-a-chat-or-character).
 
 ## Configurar Spotify
 
@@ -48,7 +48,7 @@ Si no funcionó: en otra máquina la ventana de inicio de sesión puede fallar (
 Spotify reproduce a través de un dispositivo, como tu teléfono, la app de escritorio de Spotify o un reproductor dentro de la app.
 
 - En escritorio, haz clic en el icono de laptop del minirreproductor (**Enable Marinara player** o **Use Marinara player**) para convertir la pestaña del navegador en un dispositivo de Spotify llamado "Marinara Engine". El streaming en la pestaña necesita Premium.
-- En móvil, el reproductor prefiere el propio dispositivo de Spotify de tu teléfono, así que la reproducción suena en el teléfono y no en una pestaña en segundo plano.
+- En móvil, el reproductor prefiere el propio dispositivo de Spotify de tu teléfono, así que la música suena en el teléfono y no en una pestaña en segundo plano.
 - Si un dispositivo no permite el volumen remoto, el control deslizante se reemplaza por **Use device volume** (Usar el volumen del dispositivo). Usa los propios botones de volumen del dispositivo.
 
 ### Spotify en otra máquina
@@ -71,7 +71,7 @@ Cuando Music DJ se ejecuta en un chat de Roleplay, su tarjeta tiene una lista **
 - **Liked Songs**: elige primero entre tus pistas guardadas.
 - **Playlist**: mantente dentro de una sola lista de reproducción, elegida en la lista **Playlist**.
 - **Artist**: busca en torno a un artista, escrito en el campo **Artist**.
-- **Any Spotify**: deja que el DJ use la búsqueda de Spotify cuando encaje.
+- **Any Spotify**: deja que el DJ use la búsqueda de Spotify cuando una búsqueda encaje con la escena.
 
 ## Configurar YouTube
 
@@ -93,9 +93,11 @@ El modo Custom reproduce archivos de audio desde la máquina que ejecuta Marinar
 En el editor de **Music DJ**, busca **Custom Music Library** (Biblioteca de música personalizada). Tiene un interruptor, **Use Game Assets music folder**.
 
 - **Activado**: el modo Custom lee el audio que subiste a Game Assets, la biblioteca de recursos de Marinara para Game Mode. Usa **Game Assets music folder** para elegir una carpeta. Escribe `music` para toda la biblioteca o una subcarpeta como `music/combat`. **Open Folder** (Abrir carpeta) la abre en la máquina del servidor.
-- **Desactivado**: el modo Custom lee una carpeta en el dispositivo del servidor. Usa **Select Folder** (Seleccionar carpeta) para abrir un selector en la máquina del servidor, o pega la ruta en **Default music folder on this device** (Carpeta de música predeterminada en este dispositivo). Todos los chats sin carpeta propia usan esta carpeta.
+- **Desactivado**: el modo Custom lee una carpeta en el dispositivo del servidor. Usa **Select Folder** (Seleccionar carpeta) para abrir un selector en la máquina del servidor, o pega la ruta en **Default music folder on this device** (Carpeta de música predeterminada en este dispositivo). Todos los chats sin carpeta propia usan esta carpeta predeterminada.
 
 Reproducir desde una carpeta fuera de Game Assets requiere acceso local en el servidor. Guardar una ruta de carpeta escrita a mano requiere el mismo acceso que el selector de carpetas. Desde otro dispositivo sin inicio de sesión ni secreto de administrador, ambas cosas pueden quedar bloqueadas. Consulta [Acceso remoto: inicio de sesión y lista de IP permitidas](../REMOTE_ACCESS.md).
+
+<a id="use-a-different-folder-for-a-chat-or-character"></a>
 
 ### Usar una carpeta distinta para un chat o personaje
 
@@ -111,45 +113,49 @@ Un chat o un personaje puede tener su propia carpeta de música, para que cada h
 | El nombre del personaje | Todos los chats donde ese personaje es el único personaje. Solo aparece en un chat con un único personaje. |
 | **All chats (default)** (Todos los chats: predeterminado) | Todos los chats sin carpeta propia. Es la carpeta predeterminada del editor de **Music DJ**. |
 
-Music DJ usa la primera carpeta que encuentra: la de este chat, luego la del personaje y luego la predeterminada. Un chat grupal nunca usa la carpeta de un personaje. La carpeta de un chat o de un personaje se usa incluso cuando la fuente predeterminada es Game Assets.
+Music DJ usa la primera carpeta que encuentra: la de este chat, luego la del personaje y luego la predeterminada. Un chat grupal nunca usa la carpeta de un personaje. Music DJ reproduce desde la carpeta de un chat o de un personaje incluso cuando la fuente predeterminada es Game Assets.
 
-Mientras un chat reproduce música de Game Assets (no tiene una carpeta propia en este dispositivo), **This chat** también muestra el campo **Carpeta de música de Recursos del juego**. Escribe una subcarpeta de Game Assets, como `music/combat`, para reproducirla solo en este chat. Deja el campo vacío para usar la predeterminada.
+Mientras un chat reproduce música de Game Assets (no tiene una carpeta propia en este dispositivo), **This chat** también muestra el campo **Carpeta de música de Recursos del juego**. Escribe una subcarpeta de Game Assets, como `music/combat`, para reproducir esa subcarpeta solo en este chat. Deja el campo vacío para usar la predeterminada.
 
 **In use:** muestra la carpeta de la que este chat reproduce música y de dónde viene: **This chat**, **From** y el nombre del personaje, o **Default**.
 
 - **Use default** (Usar la predeterminada) quita la carpeta de este chat. El chat pasa entonces a usar la carpeta del personaje o la predeterminada.
 - **Unlink from** (Desvincular de) seguido del nombre del personaje quita la carpeta del personaje de todos los chats.
 
-La misma opción **Apply to** aparece cuando agregas Music DJ a un chat. La carpeta propia de un chat queda fuera de las exportaciones de chats, las configuraciones de chat y los archivos de **Exportar perfil**. Las exportaciones de agentes dejan fuera la carpeta predeterminada y las de los personajes. Cada ruta apunta a archivos de este servidor, así que no significa nada en otro.
+La misma opción **Apply to** aparece cuando agregas Music DJ a un chat. La carpeta propia de un chat queda fuera de las exportaciones de chats, las configuraciones de chat y los archivos de **Exportar perfil**. Las exportaciones de agentes dejan fuera la carpeta predeterminada y las de los personajes. Cada ruta apunta a archivos de este servidor, así que la ruta no funcionaría en otro servidor.
 
 ## Usar el reproductor de música
 
-El **Music Player** es una etiqueta en la barra superior en escritorio y un widget arrastrable en móvil. Para mostrarlo u ocultarlo, abre **Settings → General → Extras** (Configuración → General → Extras) y activa o desactiva **Music Player**. Está activado de forma predeterminada. Si está activado y Music DJ no está instalado, el reproductor dice **Download Music DJ Agent to configure** y ofrece un botón **Explorar agentes**.
+El **Music player** es una etiqueta en la barra superior en escritorio y un widget arrastrable en móvil. Para mostrarlo u ocultarlo, abre **Settings → General → Extras** (Configuración → General → Extras) y activa o desactiva **Music player**. Está activado de forma predeterminada. Si está activado y Music DJ no está instalado, el reproductor dice **Download Music DJ Agent to configure** y ofrece un botón **Explorar agentes**.
 
-En un perfil nuevo, la fuente empieza como **YouTube**. Cámbiala con el interruptor de fuente redondo del reproductor (tooltip "Switch to ... player"), los botones **Music Player** del editor o los ajustes de **Music DJ** de un chat.
+En un perfil nuevo, la fuente empieza como **YouTube**. Cámbiala con el interruptor de fuente redondo del reproductor (tooltip "Switch to ... player"), los botones **Music player** del editor o los ajustes de **Music DJ** de un chat.
 
 El reproductor muestra la carátula o miniatura de la pista, el título y el artista o canal. Los controles dependen de la fuente.
 
-- **Spotify**: aleatorio, **Previous**, reproducir o pausar, **Next**, repetir, volumen con silencio, **DJ**, el botón de laptop **Marinara player** y el engranaje **Music DJ setup**. Cuando Spotify no está conectado, el reproductor dice "Spotify not connected" y al tocarlo se abre **Music DJ setup**.
+- **Spotify**: aleatorio, **Previous**, reproducir o pausar, **Next**, repetir, volumen con silencio, **DJ**, el botón de laptop **Marinara player** y el engranaje **Music DJ setup**. Cuando Spotify no está conectado, el reproductor dice "Spotify not connected" y al tocar el reproductor se abre **Music DJ setup**.
 - **YouTube**: reproducir o pausar, una flecha que abre un pequeño panel de video 16:9, **Stop** y volumen con silencio.
 - **Custom**: reproducir o pausar y volumen.
 
 ## DJ Mari: creador de listas de reproducción con IA
 
-El botón **DJ** del minirreproductor de Spotify ("DJ Mari composes a playlist for you!") crea una lista de reproducción temática. DJ Mari pide a tu modelo de IA conectado que la cree a partir de tu persona, tu personaje más usado y los chats recientes de todas las conversaciones. Agrega las canciones coincidentes a una nueva lista de reproducción de Spotify llamada "DJ Mari" más la fecha de hoy, y empieza a reproducirla.
+El botón **DJ** del minirreproductor de Spotify ("DJ Mari composes a playlist for you!") crea una lista de reproducción temática. DJ Mari pide a tu modelo de IA conectado que la cree a partir de tu persona, tu personaje más usado y los chats recientes de todas las conversaciones. Agrega las canciones coincidentes a una nueva lista de reproducción de Spotify llamada "DJ Mari" más la fecha de hoy, y empieza a reproducir la lista.
 
-Necesita dos cosas.
+DJ Mari necesita dos cosas.
 
 - Un modelo asignado al agente **Music DJ**. Sin él verás "Configure a model connection on the Music DJ agent before using DJ Mari." Consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md).
-- Al menos 25 canciones coincidentes de Spotify. Elige hasta 50. Si hay menos de 25, te pide que agregues más Liked Songs y lo intentes de nuevo.
+- Al menos 25 canciones coincidentes de Spotify. DJ Mari elige hasta 50 canciones. Si hay menos de 25 coincidencias, DJ Mari te pide que agregues más Liked Songs y lo intentes de nuevo.
 
 Si tiene éxito, verás "DJ Mari playlist is ready" con un botón **Open playlist** (Abrir la lista de reproducción).
+
+<a id="music-dj-in-game-mode"></a>
 
 ## Music DJ en Game Mode
 
 Game Mode tiene su propia música de fondo desde Game Assets. Para usar Music DJ en su lugar, activa el interruptor **Music DJ** en la configuración de Game ("Use the Music DJ for this game instead of local music assets"). Está desactivado de forma predeterminada. Entonces obtienes las mismas opciones **Spotify**, **YouTube** y **Custom** y los mismos campos que en Roleplay.
 
-Con Spotify, después de cada escena el servidor crea una lista corta de canciones candidatas reales de tu fuente elegida, y la IA elige una. Esto evita que invente una canción. Game Mode reproduce una canción en bucle a la vez. Para obtener una selección nueva para la escena actual, abre **Game controls** (Controles del juego) y elige **Retry Music DJ** (Reintentar Music DJ). Consulta [Los controles del juego](../game/getting-started.md#the-games-controls).
+Con Spotify, después de cada escena el servidor crea una lista corta de canciones candidatas reales de tu fuente elegida, y la IA elige una canción de esa lista. Esto evita que la IA invente una canción. Game Mode reproduce una canción en bucle a la vez. Para obtener una selección nueva para la escena actual, abre **Game controls** (Controles del juego) y elige **Retry Music DJ** (Reintentar Music DJ). Consulta [Los controles del juego](../game/getting-started.md#the-games-controls).
+
+<a id="the-conversation-music-command"></a>
 
 ## El comando Music de Conversation
 
@@ -158,20 +164,41 @@ En Conversation no puedes agregar Music DJ como agente. En su lugar, los persona
 1. Abre la sección **Commands** (Comandos) del chat y activa el interruptor maestro **Commands**.
 2. Activa **Music** ("Let characters play songs through the active Music Player").
 
-Entonces un personaje puede nombrar una canción para Spotify, o describir una pista para YouTube, y Marinara la reproduce a través de la fuente activa. Esto funciona incluso cuando Music DJ no está activado en ningún lado. Solo necesita Spotify conectado o una clave de YouTube guardada. Si Spotify no está conectado o no tiene permiso de reproducción, un comando de canción de Spotify no hace nada y no muestra ningún error.
+Entonces un personaje puede nombrar una canción para Spotify, o describir una pista para YouTube, y Marinara la reproduce a través de la fuente activa. Esto funciona incluso cuando Music DJ no está activado en ningún lado. El comando solo necesita Spotify conectado o una clave de YouTube guardada. Si Spotify no está conectado o no tiene permiso de reproducción, un comando de canción de Spotify no hace nada y no muestra ningún error.
+
+<a id="generate-music-and-sound-effects"></a>
 
 ## Generar música y efectos de sonido
 
 Marinara también puede componer música instrumental y efectos de sonido nuevos, sin Music DJ. Game Mode y Gacha Forge crean ambos, y **Señales de sonido** de Roleplay crea efectos de sonido. Necesita una conexión de **Música y efectos de sonido** de ElevenLabs, SunoAPI o tu propio servidor compatible. Para agregar una, abre **Biblioteca → Conexiones → Nueva conexión** y haz clic en **Música**. Consulta [Agregar una conexión de música y efectos de sonido](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-connection) y [Efectos de sonido y música generados](../game/game-assets.md#generated-sound-effects-and-music).
 
+### Música y efectos de sonido de Game con un servidor de audio compatible
+
+1. En **Biblioteca → Conexiones → Nueva conexión**, haz clic en **Música** y luego en **Servidor de música propio**. Escribe la **Dirección del servidor** y la clave, y haz clic en **Conectar**. Se abre el editor del modelo de la conexión. Para cambiar una conexión de **Música y efectos de sonido** existente, ábrela con **Editar modelo** y elige **Servidor compatible personalizado**.
+2. Revisa la dirección y la clave, e introduce el modelo de tu servidor de música o de efectos de sonido.
+3. Configura **Generation API format** (Formato de la API de generación) e introduce las rutas de los endpoints que ofrece tu servidor. Una ruta vacía deja esa función sin disponibilidad.
+4. Activa **Music generation** (Generación de música), **Sound-effect generation** (Generación de efectos de sonido) o ambas.
+5. Selecciona esta conexión en la configuración de Game o en los ajustes de audio del juego. Mantén tu conexión de voz elegida por separado en los ajustes de voz de la tarea **Voz (texto a voz)** (consulta [Configurar Text to Speech (TTS)](tts-setup.md)).
+
+Las rutas de los endpoints se añaden a la Base URL de la conexión. Para `http://localhost:8002/v1`, usa `chat/completions` para llegar a `/v1/chat/completions`. Los endpoints HTTP locales requieren `TTS_LOCAL_URLS_ENABLED=true` en `.env`.
+
+Se admiten dos formatos de API:
+
+- **Prompt JSON → MP3 audio** envía `{ "model": "your-model", "prompt": "the requested sound", "duration": 5, "response_format": "mp3" }` y espera bytes MP3. La música de Game usa la duración de la pista de contexto (120 segundos de forma predeterminada). Los efectos de sonido piden 5 segundos.
+- **Chat Completions → inline audio (ACE-Step compatible)** envía `model`, una entrada de usuario en `messages`, `stream: false` y `audio_config` con `duration`, `instrumental: true` y `format: "mp3"`. Acepta MP3 integrado de `choices[0].message.audio`, ya sea un arreglo de URL de audio de ACE-Step que contiene una URL de datos base64 o un objeto con `data` en base64. Consulta el [contrato de API compatible con ACE-Step](https://github.com/ace-step/ACE-Step-1.5/blob/main/docs/en/Openrouter_API_DOC.md). No se admiten URL remotas de resultados ni API de tareas asíncronas.
+
+Activa solo lo que implemente tu servidor. Un endpoint de voz compatible con OpenAI no significa por sí solo que admita música o efectos de sonido. Un servicio como Infermatic debe ofrecer uno de estos formatos o proporcionar un adaptador. Para la generación nativa de ElevenLabs o SunoAPI, usa esa fuente en **Music & Sound Effects**. Consulta [la referencia de conexiones](../connections/providers-reference.md#music--sound-effects).
+
+La música de contexto generada se compone una vez por área o nivel de encuentro y se reutiliza. Los efectos de sonido repetidos usan la caché de audio. Después de un error de generación, el audio en caché sigue disponible y puedes reintentar.
+
 ## Solución de problemas
 
-- **El minirreproductor no aparece**: activa **Music Player** en **Settings → General → Extras**.
+- **El minirreproductor no aparece**: activa **Music player** en **Settings → General → Extras**.
 - **Spotify no reproduce nada**: la reproducción necesita Spotify Premium y un dispositivo de Spotify activo. Abre la app de escritorio en un dispositivo, o haz clic en **Enable Marinara player** en escritorio.
 - **La ventana de inicio de sesión de Spotify falla en otra máquina**: usa el cuadro para pegar "Browser couldn't reach the callback?", o define `SPOTIFY_REDIRECT_URI` en el servidor.
 - **La búsqueda de YouTube falla**: confirma que **YouTube Data API v3** está activada para tu proyecto y que la clave no está restringida por HTTP referrer. Si alcanzas la cuota diaria, inténtalo al día siguiente o usa otra clave.
 - **La música Custom no se reproduce desde una carpeta de un dispositivo, o una ruta de carpeta escrita a mano no se guarda, por acceso remoto**: ambas cosas necesitan acceso local en el servidor. Consulta [Acceso remoto: inicio de sesión y lista de IP permitidas](../REMOTE_ACCESS.md).
-- **Un chat reproduce música de la carpeta equivocada**: revisa **In use:** en los ajustes de **Music DJ** del chat. **This chat** tiene prioridad sobre la carpeta del personaje, así que haz clic en **Use default** para volver a seguir al personaje.
+- **Un chat reproduce música de la carpeta equivocada**: revisa **In use:** en los ajustes de **Music DJ** del chat. La carpeta de **This chat** tiene prioridad sobre la carpeta del personaje, así que haz clic en **Use default** para volver a usar la carpeta del personaje.
 - **El comando de canción de un personaje no hace nada en Conversation**: conecta Spotify o guarda una clave de YouTube, y comprueba que los interruptores **Commands** y **Music** estén activados.
 
 ## Guías relacionadas
@@ -180,4 +207,4 @@ Marinara también puede componer música instrumental y efectos de sonido nuevos
 - [Agentes: ayudantes de IA para tus chats](../agents/agents-overview.md)
 - [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md)
 - [Game Assets](../game/game-assets.md)
-- [Modo Conversation: primeros pasos](../conversation/getting-started.md)
+- [Conversation Mode: primeros pasos](../conversation/getting-started.md)

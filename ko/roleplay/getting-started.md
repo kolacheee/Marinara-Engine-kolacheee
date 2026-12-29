@@ -13,11 +13,12 @@ Roleplay(롤플레이)는 이야기를 위한 채팅 모드입니다. 메시지 
 3. **Who**(등장인물) 아래에서 **Characters**(캐릭터)와 **Your persona**(내 페르소나)를 고르세요. **Add a random character**(무작위 캐릭터 추가)는 아직 롤플레이에 없는 캐릭터 중 주사위로 한 명을 골라 추가합니다. 캐릭터는 선택 사항입니다. 아무도 고르지 않으면 페이지에 `No characters: the AI narrates.`가 표시되며, 그래도 시작할 수 있습니다.
 4. **How it's told**(이야기 서술 방식) 아래에서 **Model**(모델)과 **Preset**(프리셋)을 확인하세요. 대부분의 채팅에는 기본 프리셋으로 충분합니다.
 5. **Preset** 아래에서 프리셋의 이야기 선택지에 답하세요. 처음에는 **Content rating**(콘텐츠 등급)에 기본값이 없으므로 시작하기 전에 **NSFW** 또는 **SFW**를 골라야 합니다. 이후 이 기기에서 새 롤플레이를 시작하면 그 프리셋에서 마지막으로 고른 등급이 적용됩니다. 다른 등급으로 바꿀 수도 있습니다.
-6. 아래쪽의 **Start**(시작)를 클릭하세요.
+6. 아래쪽의 **Start**를 클릭하세요.
 
 아래쪽 바에는 아직 필요한 것이 표시됩니다. **Pick a model to start**(모델을 선택하면 시작할 수 있습니다) 또는 **1 story choice to make**(이야기 선택 1개 남음)를 클릭하면 해당 선택지로 이동합니다. 이 페이지의 모든 항목은 나중에도 **Chat settings**(채팅 설정)에서 편집할 수 있습니다.
 
 ### 이야기 선택지
+   새로 설치한 앱에는 에이전트가 포함되어 있지 않습니다. 먼저 **Library → Agents**(라이브러리 → 에이전트)에서 **Background**, **Expression Engine**, **World State**, **Combat** 등 원하는 에이전트를 설치하세요. [에이전트: 채팅을 도와주는 AI](../agents/agents-overview.md)를 참고하세요.
 
 이 선택지는 프리셋에서 정합니다. 기본 프리셋인 **Marinara's Universal Preset**에서는 다음과 같습니다.
 
@@ -43,19 +44,19 @@ Roleplay(롤플레이)는 이야기를 위한 채팅 모드입니다. 메시지 
 
 **Background**(배경)는 채팅의 배경 그림을 정합니다. 나머지 항목은 **More options**(옵션 더 보기)를 클릭하세요. **Lorebooks**(로어북)는 키워드가 나올 때 AI가 읽는 세계 설정 묶음이며, **Agents**(에이전트), **Parameters**(매개변수), **Display style**(표시 스타일)도 있습니다. 표시 스타일은 **Classic** 또는 **Visual Novel**입니다. 에이전트는 **Library → Agents**(라이브러리 → 에이전트)에서 다운로드한 뒤에만 여기에 나타납니다.
 
-롤플레이가 시작되면 **Chat settings → ⋯ → What's on this screen?**에서 채팅의 각 부분에 번호를 붙인 짧은 도움말 화면을 열 수 있습니다(휴대폰이나 태블릿에서는 **Chat settings → All settings**(채팅 설정 → 모든 설정) 맨 아래에 있습니다). 아무 곳이나 클릭하면 닫힙니다. 메시지 입력란에 첫 메시지를 입력하고 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>(Mac에서는 <kbd>Cmd</kbd>+<kbd>Enter</kbd>) 또는 전송 버튼을 누르세요. Roleplay에서 <kbd>Enter</kbd>는 줄을 바꿉니다.
+롤플레이가 시작되면 **Chat settings → ⋯ → What's on this screen?** 에서 채팅의 각 부분에 번호를 붙인 짧은 도움말 화면을 열 수 있습니다(휴대폰이나 태블릿에서는 **Chat settings → All settings**(채팅 설정 → 모든 설정) 맨 아래에 있습니다). 아무 곳이나 클릭하면 닫힙니다. 메시지 입력란에 첫 메시지를 입력하고 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>(Mac에서는 <kbd>Cmd</kbd>+<kbd>Enter</kbd>) 또는 전송 버튼을 누르세요. Roleplay에서 <kbd>Enter</kbd>는 줄을 바꿉니다.
 
 ## 무대: 배경, 스프라이트, HUD
 
 - **Background**(배경): 메시지 뒤에 깔리는 장면 전체 이미지로, 바뀔 때 부드럽게 전환됩니다. **Background** 에이전트가 매 턴 하나를 고르게 하거나, 채팅마다 하나로 고정할 수 있습니다. [이야기를 따라 바뀌는 배경](backgrounds.md)을 참고하세요.
-- **Sprites**(스프라이트): 무대에 표시되는 캐릭터 그림입니다. 스프라이트가 켜진 캐릭터는 모두 나타날 수 있습니다. 캐릭터 카드에 스프라이트 라이브러리가 있어야 하며, 없으면 그 자리는 비어 있습니다. [캐릭터 스프라이트](../characters/sprites.md)를 참고하세요.
+- **Sprites**(스프라이트): 무대에 표시되는 캐릭터 그림입니다. 스프라이트가 켜진 캐릭터는 모두 나타날 수 있습니다. 캐릭터 카드에 스프라이트를 업로드해야 합니다. 없으면 그 자리는 비어 있습니다. [캐릭터 스프라이트](../characters/sprites.md)를 참고하세요.
 - **HUD**: 트래커(날짜, 시간, 날씨, 위치, 등장 캐릭터, 인벤토리, 퀘스트, 능력치)입니다. **Chat settings → Agents**에서 켜세요. [Roleplay HUD와 트래커](hud-and-trackers.md)를 참고하세요.
 
 ### 스프라이트 표시 설정
 
 오른쪽 위의 **Chat settings**를 열고 **Agents**로 이동한 다음 **Expression Engine** 카드를 찾으세요. 스프라이트 표정을 고르는 에이전트입니다. 이 설정은 스프라이트가 켜진 캐릭터가 하나 이상 있을 때 나타납니다.
 
-| 설정 | 하는 일 |
+| 컨트롤 | 하는 일 |
 | --- | --- |
 | **Sprite source**(스프라이트 소스) | **Expressions**, **Full-body** 또는 둘 다 고르세요. 하나는 켜 두어야 합니다. |
 | **Expression size**(표정 크기), **Full-body size**(전신 크기) | 각 종류의 스프라이트 크기를 정합니다. |
@@ -77,9 +78,7 @@ Roleplay(롤플레이)는 이야기를 위한 채팅 모드입니다. 메시지 
 
 ## 채팅 도구
 
-채팅 도구(검색, 분기, 요약, 활성 컨텍스트, Agent activity, Author's Notes, 갤러리)는 **Chat settings**의 섹션입니다. 오른쪽 위의 **Chat settings** 버튼(휴대폰에서는 슬라이더 아이콘)으로 여세요. 각 도구가 하는 일은 [채팅 설정](../chats/chat-settings.md)을, 섹션을 별도 창으로 꺼내는 방법은 [섹션을 별도 창으로 꺼내기](../chats/chat-settings.md#popping-a-section-out-into-its-own-window)를 참고하세요.
-
-<a id="authors-notes"></a>
+채팅 도구(검색, 분기, 요약, 활성 컨텍스트, Agent activity, Author's Notes, 갤러리)는 **Chat settings**의 섹션입니다. 오른쪽 위의 **Chat settings** 버튼(휴대폰에서는 슬라이더 아이콘)으로 여세요. 각 도구가 하는 일은 [채팅 설정](../chats/chat-settings.md)을, 섹션을 별도 창으로 꺼내는 방법은 [섹션을 별도 창으로 꺼내기](../chats/windows-and-layouts.md#pop-a-section-out-into-its-own-window)를 참고하세요.
 
 ### Author's Notes
 
@@ -117,131 +116,35 @@ Roleplay(롤플레이)는 이야기를 위한 채팅 모드입니다. 메시지 
 
 ## 전투와 장면
 
-- Roleplay에는 가벼운 전투 계층이 있습니다. Combat 에이전트를 추가한 다음 채팅 입력란 위의 **Encounter**(전투)를 클릭하세요. [전투 인카운터(Roleplay)](combat-encounters.md)를 참고하세요.
+- Roleplay에는 가벼운 전투 계층이 있습니다. Combat 에이전트를 설치하고 추가한 다음 채팅 입력란 위의 **Encounter**(전투)를 클릭하세요. [전투 인카운터(Roleplay)](combat-encounters.md)를 참고하세요.
 - 장면은 회상이나 다른 장소를 다루는 곁가지입니다. [장면: Roleplay 분기하기](scenes.md)를 참고하세요.
 - 이야기 흐름을 이끌려면 [Narrative Director와 Secret Plot](narrative-director.md)을 참고하세요.
 - 주사위 판정과 캐릭터 시트가 있는 탁상용 규칙으로 플레이하려면 [Roleplay: 규칙 집합으로 플레이하기](rulesets.md)를 참고하세요.
 
 ## 모델 고르기
 
-캐릭터의 문장은 채팅 연결이 씁니다. 더 강력한 모델을 쓰면 긴 장면에서도 캐릭터의 말투가 흔들리지 않습니다. 에이전트 연결은 상태를 읽거나 표정을 고르는 것 같은 작고 정형화된 작업을 처리하는데, 작은 모델은 이런 작업을 틀릴 수 있습니다. 채팅은 강력한 모델로, 에이전트는 빠르고 저렴한 모델로 돌리는 경우가 많습니다. HUD 값이나 스프라이트가 계속 어긋난다면 에이전트를 더 강력한 모델로 옮기세요. 샘플러 설정은 [생성 파라미터](../prompts/generation-parameters.md)를 참고하세요.
+캐릭터의 문장은 채팅 연결이 씁니다. 더 강력한 모델을 쓰면 긴 장면에서도 캐릭터의 말투가 더 일관되게 유지됩니다. 에이전트 연결은 상태를 읽거나 표정을 고르는 것 같은 작고 정형화된 작업을 처리하는데, 작은 모델은 이런 작업을 틀릴 수 있습니다. 채팅은 강력한 모델로, 에이전트는 빠르고 저렴한 모델로 돌리는 경우가 많습니다. HUD 값이나 스프라이트가 자주 틀린다면 에이전트를 더 강력한 모델로 옮기세요. 샘플러 설정은 [생성 파라미터](../prompts/generation-parameters.md)를 참고하세요.
 
 ## 명령
 
-선택 기능입니다. 명령은 캐릭터가 스스로 할 수 있는 동작으로, 답변 안에 `[illustrate: ...]`처럼 대괄호로 감싼 짧은 텍스트로 적습니다. Marinara는 대괄호를 읽어 동작을 실행하고, 메시지에서 대괄호를 숨깁니다.
-
-### 명령 켜기
-
-1. **Chat settings → Agents**를 열고 **Commands**(명령어)를 펼치세요.
-2. 맨 위의 **Commands** 스위치를 켜세요. 안에 있는 명령은 모두 꺼진 상태로 시작합니다.
-3. 원하는 명령을 켜세요. 회색으로 표시된 명령에는 아직 필요한 것이 표시됩니다.
-
-- **Illustrations**(일러스트), **Video clips**(동영상 클립): 이 채팅에 Illustrator 에이전트를 추가하세요.
-- **Combat**(전투): 이 채팅에 Combat 에이전트를 추가하세요.
-- **Soundtrack**(사운드트랙): Music DJ 에이전트를 추가하고 에이전트를 켜세요.
-- **Whisper**(귓속말): 일대일 채팅이나 **Individual**(개별) 생성을 쓰는 그룹 채팅을 사용하세요.
-- **Sound Cues**(사운드 큐): Game Assets의 소리를 재생할 때는 따로 필요한 것이 없습니다. 새 소리를 생성하려면 효과음이 켜진 Music & Sound Effects(음악 및 효과음) 연결을 고르세요.
-- **Gallery Pictures**(갤러리 사진): 각 캐릭터의 Gallery에서 설명을 붙인 사진입니다. 이모지와 스티커를 제외하고 최신 사진을 최대 20개 제공합니다. [사진 설명하기](../characters/galleries.md#describe-pictures)를 참고하세요.
-- **Documents**(문서), **HTML Artifacts**(HTML 아티팩트), **Personal Notes**(개인 메모), **Reminders**(미리 알림), **Rolls**(주사위 굴리기), **Direct Messages**(DM), **Interruptions**(끼어들기): 따로 필요한 것이 없습니다.
-
-**Rolls**, **Combat**, **Documents**, **Whisper**는 누가 쓸 수 있는지도 묻습니다. **All**(모두) 캐릭터 또는 **Narrator**(내레이터)만 고를 수 있습니다. 내레이터는 **Narrator character**(내레이터 캐릭터)에서 고른 캐릭터입니다. 내레이터는 내레이터 전용 명령을 쓸 수 있고, 모두의 메모와 미리 알림, 귓속말을 읽을 수 있습니다.
-
-작동하지 않는 경우: 회색으로 표시된 명령은 필요한 에이전트나 채팅 유형이 빠져 있는 것입니다. 스위치 아래의 문구를 읽어 보세요.
-
-### 일러스트
-
-시작하기 전에: 채팅에 Illustrator 에이전트를 추가하고 **Illustrations**를 켜세요.
-
-이제 캐릭터가 `[illustrate: subject="..." characters="..."]`로 이미지를 요청할 수 있습니다. 이미지는 채팅의 Illustrator 설정을 사용하며 메시지 아래에 나타납니다.
-
-**Render in-line**(본문 안에 표시)을 켜면 각 이미지가 메시지 안, 캐릭터가 명령을 적은 위치에 표시됩니다. 이미지를 선택하면 프롬프트를 볼 수 있고, **X**로 제거할 수 있습니다. 이 설정은 새 이미지에만 적용됩니다. Illustrator 에이전트가 스스로 만드는 이미지와 비주얼 노벨 레이아웃은 바뀌지 않습니다.
-
-`/illustrate`로 직접 일러스트를 만들 수도 있습니다. Roleplay에서는 Illustrator 에이전트가 필요합니다.
-
-### 사운드 큐
-
-**Sound Cues**를 켜면 캐릭터가 `[sound: description="..."]`로 짧은 소리를 재생할 수 있습니다. Marinara는 먼저 [Game Assets](../game/game-assets.md)에서 일치하는 효과음을 찾습니다. 기본 제공 소리, 업로드한 소리, 이전에 생성한 소리가 대상입니다. Game Mode처럼 폴더와 파일 이름의 단어로 찾으며, [의미로 에셋 찾기](../game/game-assets.md#match-assets-by-meaning)가 켜져 있으면 의미로도 찾습니다.
-
-**Sound source**(사운드 소스)는 일치하는 소리가 없을 때 어떻게 할지 정합니다.
-
-| 옵션 | 일치하는 효과음이 없을 때 |
-| --- | --- |
-| **Library, then generate**(라이브러리에 없으면 생성)(기본값) | Marinara가 **Sound effects connection**(효과음 연결)으로 새 소리를 생성하고 Game Assets에 저장해 나중의 사운드 큐에서도 찾을 수 있게 합니다. |
-| **Library only**(라이브러리만) | 소리를 재생하지 않습니다. Marinara가 아무것도 생성하지 않으므로 연결이 필요하지 않습니다. |
-
-작동하지 않는 경우: **Library only**에서는 어떤 소리인지 파일 이름에 적힌 소리를 업로드하거나 **Match assets by meaning**(의미로 에셋 찾기)을 켜세요.
-
+<a id="turn-on-a-command"></a>
+<a id="illustrations"></a>
+<a id="sound-cues"></a>
 <a id="artifacts-on-demand"></a>
-
-### 요청형 아티팩트
-
-**HTML Artifacts**를 켜면 내레이터가 이야기 속 물건 하나를 만들 수 있습니다. 마법서 한 페이지, 표지판, 편지에 그린 스케치, 터미널 출력 화면 같은 것입니다. 명령은 `[html: prompt="..."]`입니다. 에이전트가 필요하지 않습니다. `/html <what you want>`로 직접 요청할 수도 있습니다.
-
-아티팩트는 답변이 끝난 뒤 내레이터가 명령을 넣은 위치에 나타납니다. 비주얼 노벨 레이아웃에서는 표시만 보입니다. 답변 하나에 아티팩트를 최대 3개까지 만들 수 있으며, 하나하나가 별도의 모델 요청입니다. 요청은 **Immersive HTML** 에이전트에 연결이 있으면 그 연결을, 없으면 기본 에이전트 연결을, 그것도 없으면 채팅의 연결을 씁니다. 동시에 몇 개를 실행할지는 그 연결의 **Parallel requests** 설정(연결 편집기에 있음)이 정합니다. 단순히 꾸민 페이지라면 기본 제공 **Documents** 종류가 무료이고 바로 나옵니다.
-
-내레이터는 아티팩트의 HTML을 보지 않습니다. 이후 턴에서는 짧은 일반 텍스트 버전을 봅니다. 아티팩트에서 읽을 수 있는 텍스트와 생김새를 설명하는 한 줄입니다. 메시지 아래의 "used html command" 표시를 열면 그 텍스트를 읽거나 고칠 수 있고, 아티팩트를 삭제할 수도 있습니다. 삭제하면 내레이터의 기억에서도 사라집니다. 실행이 실패하면 표시에 그 이유가 나옵니다.
-
 <a id="whispers-and-secrets"></a>
-
-### 귓속말과 비밀
-
-**Whisper**를 켜면 답변 안에 사적인 말, 비밀, 환영을 넣을 수 있습니다. 명령은 `[whisper: character="name" text="the secret"]`입니다. 채팅의 캐릭터나 내 페르소나 중 정확히 한 명을 지정하세요. 그 캐릭터, 내레이터, 보낸 사람만 프롬프트로 텍스트를 받습니다. 보낸 사람은 귓속말을 한 캐릭터이며, Impersonate를 썼다면 내 페르소나입니다. 알 수 없거나 모호한 이름은 무시되므로 비밀이 새지 않습니다.
-
-- **Reveal a secret**(비밀 드러내기)은 귓속말을 화면에 보여 줍니다. 내가 보는 화면만 바뀌고 캐릭터가 아는 내용은 바뀌지 않습니다. 내 페르소나에게 보낸 귓속말은 바로 보입니다.
-- **Edit whisper**(귓속말 편집)로 텍스트를 고친 다음 **Save**(저장)를 누르세요. 귓속말을 삭제하려면 텍스트를 지우고 **Save**를 누르세요. **Cancel**(취소)을 누르면 그대로 남습니다.
-- 내 메시지에 귓속말을 적어 캐릭터 한 명에게 귓속말을 보낼 수 있습니다. 캐릭터나 내레이터의 메시지를 편집할 때도 같은 대괄호 명령을 쓸 수 있습니다. 텍스트는 `text="I love you."`처럼 쓸 수 있으며 여러 줄에 걸쳐 작성해도 됩니다.
-- 귓속말만 담긴 메시지는 귓속말을 받지 않는 캐릭터에게 숨겨집니다.
-- **Hide from AI**(AI에게서 숨기기)로 메시지를 일부 캐릭터에게 숨기면, 귓속말 수신자는 귓속말은 그대로 받지만 메시지의 나머지 부분은 받지 않습니다.
-
-에이전트도 귓속말을 읽을 수 있습니다.
-
-- 귓속말을 읽는 에이전트는 Echo Chamber, 트래커, Lorebook Keeper, Long-Term Memory입니다. 그룹 채팅에서는 **Smart**(스마트) 응답 순서도 귓속말을 읽으므로, 귓속말 때문에 그 캐릭터가 다음에 답하게 될 수 있습니다.
-- 각 귓속말에는 비공개 표시가 붙고 수신자 이름이 적힙니다. 그래도 로어북 항목이나 트래커 메모처럼 에이전트가 귓속말을 바탕으로 쓴 내용은 다른 캐릭터에게 전달될 수 있습니다.
-- 호스팅한 멀티플레이어 방에서는 에이전트와 **Smart** 응답 순서가 귓속말을 받지 않습니다.
-- Relationship Tracker와 Memory Nag는 채팅을 직접 읽으며 아직 귓속말을 보지 못합니다.
-
+<a id="notes-in-a-merged-group"></a>
 <a id="your-private-notes"></a>
-
-### Merged 그룹의 메모
-
-**Merged (Narrator)** 생성에서는 하나의 답변이 모든 캐릭터의 말을 전하므로 내레이터가 메모와 미리 알림을 모두 관리합니다.
-
-- 캐릭터를 지정하지 않은 메모는 기억해 둘 이야기 흐름을 위한 내레이터 자신의 메모입니다. **Narrator character**를 골랐다면 그 캐릭터의 메모가 됩니다.
-- 내레이터는 특정 캐릭터의 비밀이나 계획처럼 그 캐릭터를 위한 메모도 남길 수 있습니다. 모델에는 해당 캐릭터만 아는 것으로 표시됩니다.
-- 그룹을 **Individual** 생성으로 바꿔도 각 메모의 소유자는 유지됩니다. 캐릭터는 다시 자신의 메모만 받으며, 내레이터 캐릭터는 여전히 모든 메모를 읽습니다.
-
-### 나의 비공개 메모
-
-**Personal Notes**를 켠 다음 내 메시지에 `[notes: content="your private note"]`를 적으세요. 이 메모는 내레이터만 받으며, 다른 캐릭터나 공용 에이전트에게는 전달되지 않습니다. 메시지의 명령 세부 정보에서 편집하거나 삭제하세요. 캐릭터가 비활성화되거나 그룹에서 제거되면 내레이터는 그 캐릭터의 메모를 더 이상 받지 않습니다. 캐릭터를 다시 켜면 메모가 돌아옵니다.
-
-메시지 하나에 메모를 남길 수도 있습니다.
-
-1. 메시지의 **⋯**(**More actions**(추가 작업))을 클릭하고 **Bookmark, pin or note**(북마크, 핀 또는 메모)를 선택하세요. 휴대폰이나 태블릿에서는 대신 메시지를 길게 누르세요.
-2. **Private note**(비공개 메모)를 작성하세요. 기본적으로 메모는 비공개로 유지되며 모델에 전송되지 않습니다.
-3. 모델과 공유하려면 **Narrator sees the note**(서술자에게 메모 표시)를 켜세요. 그룹에서는 그 아래 목록에서 캐릭터를 고르세요. 그 캐릭터만 해당 메시지 옆에 붙은 메모를 받습니다. 공유하려면 일대일 채팅이나 **Individual** 그룹 생성이 필요합니다.
-
-**Remove note**(메모 삭제)는 공유도 중단합니다.
-
 <a id="video-clips"></a>
+<a id="character-interruptions"></a>
 
-### 동영상 클립
-
-시작하기 전에: 채팅에 Illustrator 에이전트를 추가하고 Illustrator의 **Scene videos**(장면 비디오)에서 동영상 연결을 고르세요.
-
-**Video clips**를 켜면 캐릭터가 `[video: subject="the moment" motion="what moves and how the camera moves" characters="names"]`로 중요한 순간의 짧은 클립을 요청할 수 있습니다. 모델은 동작이 중요한 순간에는 `[illustrate]`보다 이 명령을 우선하도록 지시받습니다. 클립은 Illustrator의 **First frame**(첫 프레임)이 정한 그림(새 Illustrator 그림, 캐릭터의 아바타나 스프라이트, 또는 없음)에서 시작합니다. 클립은 준비되면 답변 안에서 재생됩니다. 클립은 **Video Run Interval**(동영상 실행 간격)이 허용할 때만 제공되며, **Videos per reply**(응답당 동영상 수)에 포함됩니다.
-
-### 캐릭터 끼어들기
-
-**Interruptions**를 켜면 끼어들기가 어울리는 상황에서 캐릭터가 최신 메시지를 중간에 끊을 수 있습니다. 명령은 `[interrupt: part="a verbatim phrase of at least three words"]`입니다. Marinara는 답변 바로 앞 메시지에서 그 구절을 찾아 구절까지의 텍스트를 남기고, 끝을 대시로 마무리합니다. 대사는 닫는 따옴표를 유지합니다. 구절이 없거나 두 곳과 일치하면 메시지는 그대로 남습니다.
-
-원본을 되돌리려면 답변의 명령 정보를 열고 **Restore original message**(원본 메시지 복원)를 선택하세요. 재생성하면 먼저 원본 전체를 복원하므로 새 답변이 다시 선택할 수 있습니다. 기존 스와이프를 고르면, 복원하지 않은 한 그 스와이프의 끼어들기가 적용됩니다. 나중에 직접 편집한 내용은 유지됩니다.
+명령어는 캐릭터가 스스로 실행할 수 있는 선택 사항 동작으로, 답변 안에 `[illustrate: ...]`처럼 대괄호로 감싼 짧은 텍스트로 적습니다. 캐릭터는 [일러스트](commands.md#illustrations)와 [동영상 클립](commands.md#video-clips)을 보여 주고, [효과음](commands.md#sound-cues)을 재생하고, [세계 속 아티팩트](commands.md#artifacts-on-demand)를 만들고, [비밀을 속삭이고](commands.md#whispers-and-secrets), [비공개 메모](commands.md#your-private-notes)를 남기고, 주사위를 굴리고, 전투를 시작하고, [말을 끊을](commands.md#character-interruptions) 수 있습니다. **Chat settings → Agents → Commands**(채팅 설정 → 에이전트 → 명령어)에서 [켜세요](commands.md#turn-on-a-command). 각 명령어와 필요한 조건은 [Roleplay 명령어](commands.md)를 참고하세요.
 
 ## Echo Chamber
 
-**Echo Chamber**는 장면에 반응하는 실시간 관객을 더하는 선택형 에이전트입니다. 일정 시간마다 새 반응을 올리는 스트리밍 채팅과 비슷합니다. **Chat settings → Agents**의 **Echo Chamber** 카드에서 켜세요.
+**Echo Chamber**는 장면에 반응하는 가상의 실시간 관객을 더하는 선택형 에이전트입니다. 일정 시간마다 새 반응을 올리는 스트리밍 채팅과 비슷합니다. **Chat settings → Agents**의 **Echo Chamber** 카드에서 켜세요.
 
-- 컴퓨터에서는 제목 표시줄을 끌어 옮기고 가장자리를 끌어 크기를 바꾸세요. 계속 열어 두려면 고정하세요. **X**를 누르면 이동 가능한 버튼으로 닫힙니다.
-- 휴대폰에서는 메시지 위의 작은 창으로 시작합니다. 제목 표시줄을 끌어 옮기거나, 가장자리나 모서리를 끌어 크기를 바꾸세요. 고정하면 다른 곳을 탭해도 열려 있고, 잠그면 실수로 움직이지 않습니다.
+- 컴퓨터에서는 제목 표시줄을 끌어 옮기고 가장자리를 끌어 크기를 바꾸세요. 계속 열어 두려면 고정하세요. **X**를 누르면 창이 닫히고 이동 가능한 버튼으로 바뀝니다.
+- 휴대폰에서는 메시지 위의 작은 창으로 시작합니다. 제목 표시줄을 끌어 옮기거나, 가장자리나 모서리를 끌어 크기를 바꾸세요. **Pin**(창 고정)은 다른 곳을 탭해도 창을 열어 두며, **Lock**(창 잠그기)은 실수로 창을 움직이지 못하게 합니다.
 - **Settings → Appearance → Chat buttons & windows**(설정 → 모양 → 채팅 버튼 및 창)의 **Chat widget style**(채팅 위젯 스타일)을 따릅니다. 채팅마다 배치를 기억합니다.
 
 ## CYOA 선택지
@@ -252,7 +155,7 @@ CYOA는 Choose Your Own Adventure의 약자입니다. CYOA Choices 에이전트�
 
 | 증상 | 해결 방법 |
 | --- | --- |
-| HUD 값이 틀립니다. | 직접 고친 다음 잠가서 다음 실행이 건드리지 않게 하세요. [Roleplay HUD와 트래커](hud-and-trackers.md)를 참고하세요. 값이 계속 어긋나면 더 강력한 에이전트 모델을 쓰세요. |
+| HUD 값이 틀립니다. | 직접 고친 다음 잠가서 다음 실행에서 바뀌지 않게 하세요. [Roleplay HUD와 트래커](hud-and-trackers.md)를 참고하세요. 값이 자주 틀리면 더 강력한 에이전트 모델을 쓰세요. |
 | 스프라이트가 바뀌지 않습니다. | 캐릭터에 스프라이트 라이브러리가 있는지 확인하세요. `/emote`를 쓸 수도 있습니다. |
 | 배경이 전혀 바뀌지 않습니다. | **Background** 에이전트는 내 라이브러리에서 고르므로 배경을 더 추가하세요. [이야기를 따라 바뀌는 배경](backgrounds.md)을 참고하세요. |
 | 재생성한 답변이 계속 엉뚱한 방향으로 갑니다. | **Debug mode**를 켜고 **Agent activity → Injections**를 연 다음, 재생성하기 전에 저장된 조각을 고치거나 다시 실행하세요. |

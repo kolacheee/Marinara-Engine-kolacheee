@@ -12,7 +12,7 @@ Zanim zaczniesz: twoje narzędzia znajdują się na stronie **Własne narzędzia
 
 Na pierwszą próbę wybierz **Static Result** (stały wynik): nie potrzebuje niczego więcej.
 
-### Jak utworzyć narzędzie
+<a id="creating-a-tool"></a>
 
 1. Otwórz **Biblioteka → Własne narzędzia** i kliknij **Nowe narzędzie**. Otwiera się pusty edytor narzędzia.
 2. Wpisz nazwę małymi literami w formacie snake_case, np. `check_weather`. Dokładnie tej nazwy AI używa do wywołania narzędzia. Nazwa zaczyna się od małej litery, a dalej zawiera małe litery, cyfry i podkreślenia.
@@ -39,6 +39,8 @@ Na stronie **Własne narzędzia** każde narzędzie na liście pokazuje nazwę, 
 
 W klasycznym układzie nagłówek **Narzędzia** zawiera **Create tool** (utwórz narzędzie), **Import tools from ZIP or JSON** i **Export tools to ZIP**, a każdy wiersz ma **Edit tool** (edytuj narzędzie) i **Usuń narzędzie**.
 
+<a id="add-parameters"></a>
+
 ## Dodawanie parametrów
 
 Parametry to dane wejściowe, które AI przesyła przy wywołaniu narzędzia. Każdy ma nazwę, typ, znacznik wymagalności i opis.
@@ -52,6 +54,8 @@ Parametry to dane wejściowe, które AI przesyła przy wywołaniu narzędzia. Ka
 Kolejne wiersze dodaje przycisk **Add Parameter**, a wiersz usuwa jego przycisk z minusem. Wiersz z pustą nazwą znika przy zapisie.
 
 Jeśli AI nigdy nie wywołuje zaimportowanego narzędzia, jego parametry mogą być niepoprawne, a wtedy aplikacja pomija narzędzie bez informowania cię o tym. Usuń parametry i dodaj je ponownie ręcznie.
+
+<a id="choose-an-execution-type"></a>
 
 ## Wybór typu wykonania
 
@@ -104,11 +108,13 @@ Jeśli to nie zadziałało: sprawdź, czy adres zaczyna się od `https://` i czy
 
 Narzędzie typu **Script** uruchamia krótki fragment kodu JavaScript na serwerze i zwraca wynik. JavaScript to popularny język programowania. Jego opis brzmi **Runs a JavaScript expression server-side.**
 
-Narzędzia skryptowe są domyślnie wyłączone. Jeśli serwer ich nie włączył, **Skrypt** jest wyszarzony na liście rozwijanej **Typ wykonania**, a bursztynowy baner informuje: **Narzędzia typu Script są wyłączone na tym serwerze.** Żeby je włączyć, administrator serwera dopisuje tę linię do pliku `.env` serwera. Marinara sama wykrywa zmianę, więc restart nie jest potrzebny (zobacz [Przełączniki funkcji](../configuration/features.md#server-switches-in-env)); potem odśwież stronę.
+Narzędzia skryptowe są domyślnie wyłączone. Jeśli serwer ich nie włączył, **Skrypt** jest wyszarzony na liście rozwijanej **Typ wykonania**, a bursztynowy baner informuje: **Narzędzia typu Script są wyłączone na tym serwerze.** Żeby je włączyć, administrator serwera dopisuje tę linię do pliku `.env` serwera. Marinara sama wykrywa zmianę, więc restart nie jest potrzebny (zobacz [Przełączniki funkcji](../settings/features.md#server-switches-in-env)); potem odśwież stronę.
 
 ```text
 CUSTOM_TOOL_SCRIPT_ENABLED=true
 ```
+
+Gdy Marinara działa w aplikacji mobilnej na samym telefonie, włącz zamiast tego **Run custom script tools** (uruchamianie własnych narzędzi skryptowych) w **Settings → Advanced → Custom script tools** (ustawienia, zaawansowane, własne narzędzia skryptowe). Zmiana działa od razu.
 
 Jedyne pole to **Script Body** (treść skryptu). Skrypt czyta `args` (wartości przesłane przez AI) i musi zwrócić wynik instrukcją `return`. Dostępne są `JSON`, `Math` i `Date`.
 
@@ -129,7 +135,7 @@ Skrypt uruchamia prawdziwy kod na twoim serwerze, wewnątrz piaskownicy (odgrodz
 
 Piaskownica nie jest pełną izolacją na poziomie systemu operacyjnego. Ktoś, kto może tworzyć narzędzia, nadal może napisać skrypt marnujący procesor albo pamięć. Włączaj narzędzia skryptowe tylko na serwerach, którym ufasz, i zachowaj ostrożność przy skryptach napisanych przez inne osoby.
 
-Jeśli to nie zadziałało: gdy **Skrypt** jest wyszarzony, poproś administratora o ustawienie `CUSTOM_TOOL_SCRIPT_ENABLED=true`, a potem odśwież stronę.
+Jeśli to nie zadziałało: gdy **Skrypt** jest wyszarzony, poproś administratora o ustawienie `CUSTOM_TOOL_SCRIPT_ENABLED=true`, a potem odśwież stronę. Gdy Marinara działa na telefonie, włącz zamiast tego **Run custom script tools**.
 
 ### Dołączanie ukrytego kontekstu czatu
 

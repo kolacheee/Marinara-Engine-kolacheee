@@ -1,45 +1,45 @@
 # Scènes : créer une branche d'un roleplay
 
-Une scène est un roleplay court qui part d'un chat Conversation. Utilise-en une pour un flash-back, un rendez-vous ou un combat, sans perdre le fil principal.
+Une scène est un roleplay court qui part d'un autre chat, généralement un chat Conversation. Utilise-en une pour un flash-back, un rendez-vous ou un combat, sans perdre le fil principal.
 
 Chaque scène est un chat Roleplay à part entière, avec son propre arrière-plan, ses propres personnages et son propre message d'accueil. Tant qu'elle est ouverte, le chat Conversation d'origine affiche une carte qui indique **A scene is in progress**, avec un bouton **Go to Scene** (aller à la scène).
 
-Pendant qu'une scène se déroule, ses personnages ne répondent pas dans le chat Conversation, et un avis indique qu'ils sont dans une scène active. Pour qu'ils te répondent quand même à cet endroit, active **Allow replies here** (autoriser les réponses ici) sur la carte. Ce réglage est désactivé au départ. Une fois activé, les personnages de la scène répondent quand tu leur écris, mais n'envoient toujours pas de messages d'eux-mêmes.
+Pendant qu'une scène se déroule, ses personnages ne répondent pas dans le chat Conversation, et un avis indique qu'ils sont dans une scène active. Pour qu'ils te répondent quand même à cet endroit, active **Autoriser les réponses ici** sur la carte. Ce réglage est désactivé par défaut. Une fois activé, les personnages de la scène répondent quand tu leur écris, mais n'envoient toujours pas de messages d'eux-mêmes.
 
 ## Lancer une scène
 
 Avant de commencer : ouvre un chat Conversation qui contient déjà quelques messages. Voir [Mode Conversation : premiers pas](../conversation/getting-started.md).
 
 1. Dans la zone de saisie, tape `/scene` et une courte description. `/rp` fait la même chose. Par exemple : `/scene we sneak into the old library at midnight`
-2. Appuie sur <kbd>Enter</kbd>. La fenêtre **Scene Prompt Setup** (configuration du prompt de scène) s'ouvre.
+2. Appuie sur <kbd>Enter</kbd>. **Configuration du prompt de scène** s'ouvre.
 3. Si tu vois **Scene persona** (persona de la scène), choisis le persona qui te représente. **Use the Conversation persona** (utiliser le persona de la Conversation) garde le persona de la Conversation.
 4. Si tu vois **Scene characters** (personnages de la scène), laisse **Let the scene planner choose characters** (laisser le planificateur de scène choisir les personnages) activé pour que Marinara choisisse. Ou désactive-le et choisis au moins un personnage.
 5. Choisis un **Preset de prompt**. Laisse-le sur **Aucun** pour utiliser le preset de ta [configuration de chat](../chats/settings-profiles.md#choosing-the-default-chat-setup) Roleplay par défaut. Marinara mémorise ton choix pour la scène suivante.
 6. Sous **POV** (point de vue), choisis **First Person**, **Second Person** ou **Third Person**.
 7. Sous **Tense** (temps), choisis **Past**, **Present** ou **Future**.
 8. Facultatif : tape des notes dans **Extra instructions** (instructions supplémentaires) pour orienter la scène.
-9. Clique sur **Plan Scene** (planifier la scène).
+9. Clique sur **Planifier la scène**.
 
 La scène s'ouvre comme un nouveau chat Roleplay dans ta liste de chats, avec un message d'accueil qui plante la situation. Clique sur **Cancel** (annuler) dans la fenêtre de configuration pour arrêter sans créer de scène.
 
 `/scene` seul fonctionne aussi quand la conversation a assez d'historique. Si la conversation n'a encore aucun message, Marinara te demande d'abord d'ajouter une description ou de discuter un peu.
 
-Un personnage peut aussi demander à lancer une scène. Une invitation **Set up scene** (configurer la scène) apparaît à côté de sa réponse. Clique dessus pour ouvrir **Scene Prompt Setup**, puis continue à partir de l'étape 3. **Cancel** ferme la configuration, et l'invitation reste disponible, même après un rechargement.
+Un personnage peut aussi demander à lancer une scène. Une invitation **Set up scene** (configurer la scène) apparaît à côté de sa réponse. Clique dessus pour ouvrir **Configuration du prompt de scène**, puis continue à partir de l'étape 3. **Cancel** ferme la configuration, et l'invitation reste disponible, même après un rechargement.
 
 Comment la scène s'ouvre :
 
 - Elle part de ta configuration de chat Roleplay par défaut, comme tout nouveau chat Roleplay. Une [configuration de chat](../chats/settings-profiles.md) est un ensemble enregistré de réglages de chat.
-- Quand le plan de la scène en prévoit une, une courte note sur la façon de jouer la scène est d'abord publiée comme message du narrateur, puis la description de la scène comme second message du narrateur. Un plan sans note saute cette étape.
+- Marinara publie d'abord jusqu'à deux messages du narrateur : une courte note sur la façon de jouer la scène, puis la description de la scène. Si le plan de la scène n'a pas de note ou pas de description, le message correspondant est omis.
 - Avec un seul personnage, l'ouverture est écrite dans la voix de ce personnage, avec les paroles entre guillemets doubles, sauf si tes instructions d'écriture demandent un autre style.
 - Dans une scène de groupe, l'ouverture suit le mode de groupe de la configuration de chat. **Fusionné (narrateur)** est le mode par défaut : une seule réponse fait parler tous les personnages. En mode **Individuel**, le personnage qui ouvre la scène l'écrit. Voir [Chats de groupe](../chats/group-chats.md#choose-who-speaks).
 
 ## Utiliser la barre de scène
 
-Dans une scène, une barre au-dessus de la zone de saisie décide de ce qu'il advient de la scène. Les boutons affichés dépendent de la présence ou non d'une conversation d'origine.
+Dans une scène, les boutons d'une barre au-dessus de la zone de saisie permettent de choisir ce qu'il advient de la scène. Les boutons affichés dépendent du fait que la scène a été lancée depuis un chat Conversation ou non.
 
 | Bouton | Ce qu'il fait |
 | --- | --- |
-| **Back to conversation** (retour à la conversation) | Revient au chat Conversation qui a lancé la scène. La scène reste ouverte. Affiché seulement quand il y a une conversation d'origine. |
+| **Retour à la conversation** | Revient au chat Conversation qui a lancé la scène. La scène reste ouverte. Affiché uniquement si la scène a été lancée depuis un chat Conversation. |
 | **End Scene** (terminer la scène) | Enregistre un résumé et termine la scène. Clique sur **Yes** (oui) quand **Terminer et enregistrer le résumé ?** s'affiche. |
 | **Discard** (abandonner) | Supprime la scène sans rien enregistrer. Clique sur **Yes** quand **Discard scene?** s'affiche. |
 | **Convert** (convertir) | Transforme la scène en Roleplay indépendant. Voir plus bas. |
@@ -48,7 +48,7 @@ Pour terminer la scène, clique sur **Terminer la scène**, puis sur **Oui** à 
 
 ## Modifier la rédaction du résumé de scène
 
-Le résumé suit le **Scene Summary Prompt** : les instructions envoyées au modèle après les messages de la scène. Par défaut, il demande un résumé vivant mais concis de 200 mots au maximum. Ces réglages s'appliquent à toutes les scènes et sont distincts des prompts **Chat Summary** de Roleplay. Voir [Mémoire](../agents/memory.md#chat-summary-roleplay).
+Le résumé suit le **Scene Summary Prompt** : les instructions envoyées au modèle après les messages de la scène. Par défaut, il demande un résumé vivant mais concis de 200 mots au maximum. Ces réglages s'appliquent à toutes les scènes et sont distincts des prompts **Chat Summary** de Roleplay. Voir [Mémoire](../agents/memory.md#summaries-in-roleplay).
 
 1. Ouvre **Réglages du chat** dans la scène et va à la section **Scene Summary Prompt**. L'engrenage à côté de **Oui** et **Non** dans **Terminer et enregistrer le résumé ?** l'ouvre aussi.
 2. Clique sur **Enregistrer comme modèle**, saisis un nom, puis clique sur **Enregistrer comme modèle** dans la fenêtre qui s'ouvre. La valeur intégrée par défaut ne peut pas être modifiée ; tu modifies donc ta propre copie.
@@ -78,7 +78,7 @@ Le clonage garde la scène d'origine ouverte. La conversion, non.
 
 ## La classification du contenu d'une scène
 
-Quand Marinara planifie une scène, il la classe **SFW** ou **NSFW** selon son sujet, et les règles de contenu de la scène suivent cette classification. Une scène lancée depuis un chat Game Mode suit plutôt cette partie : sa classification du contenu, ses consignes de classification, son niveau de violence, son style d'histoire et ses limites de contenu. Voir [Style de l'histoire, violence et limites de contenu](../game/getting-started.md#story-style-violence-and-content-boundaries).
+Quand Marinara prépare une scène, il lui attribue la classification **SFW** ou **NSFW** selon son sujet, et les règles de contenu de la scène suivent cette classification. Une scène lancée depuis un chat Game Mode suit plutôt les réglages de cette partie : sa classification du contenu, ses règles de classification, son niveau de violence, son style d'histoire et ses limites de contenu. Voir [Style de l'histoire, violence et limites de contenu](../game/story-settings.md#story-style-violence-and-content-boundaries).
 
 ## Scènes et chats connectés
 
@@ -88,4 +88,4 @@ Une scène est autonome. Elle ne reprend pas le contexte d'une Conversation conn
 
 - [Mode Roleplay : premiers pas](getting-started.md)
 - [Branches de chat](../chats/branches.md)
-- [Connecter une Conversation à un Roleplay ou à une partie](../chats/connected-chats.md)
+- [Connecter un chat Conversation à un chat Roleplay ou Game](../chats/connected-chats.md)

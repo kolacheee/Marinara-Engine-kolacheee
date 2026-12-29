@@ -1,18 +1,24 @@
 # Android(Termux)インストールガイド
 
-AndroidのスマートフォンやタブレットでMarinara Engineを動かすためのガイドです。MarinaraはTermuxの中で動きます。Termuxは、スマートフォンに小さなLinuxシステムを用意する無料のアプリです。セットアップには、MarinaraのAndroidアプリを使う方法(いちばん簡単です)と、Termuxで手作業で進める方法があります。
+> **Note:** 新しくインストールする場合は、[Androidアプリ](android-app.md)を使ってください。Termuxなしで、スマートフォンだけでMarinaraを動かせます。チャットとキャラクターをアプリに移すには、[Termuxからデータを移す](android-app.md#move-your-data-over-from-termux)を参照してください。この方法は今後のリリースで削除されます。[既存のインストールをアプリに移行する](../UPGRADING.md#move-an-existing-install-into-an-app)を参照してください。
+
+AndroidのスマートフォンやタブレットのTermuxの中で、Marinara Engineを動かすためのガイドです。Termuxは、スマートフォンに小さなLinuxシステムを用意する無料のアプリです。セットアップには、ほとんどの手順を代わりに行うアプリであるTermux APKを使う方法と、Termuxで手作業で進める方法があります。
+
+このガイドの「アプリ」と「APK」は、Termux APK(`marinara-engine-android.apk`)を指します。Androidアプリは別のファイル(`marinara-engine-android-app.apk`)です。
 
 ## TermuxとF-Droidについて
 
-MarinaraはネイティブのAndroidアプリではなくLinuxのサーバーなので、動かすにはTermuxが必要です。F-Droidは、無料でオープンソースのアプリストアです。Androidアプリのセットアップでは、Termuxの安定版F-Droidビルドをダウンロードします。Termuxには試験的なGoogle Playビルドもあります。すでにインストール済みならMarinaraはそれも受け付けますが、このガイドではF-Droidを推奨します。
+この方法でインストールしたMarinaraはLinuxのサーバーなので、動かすにはTermuxが必要です。F-Droidは、無料でオープンソースのアプリストアです。Termux APKは、Termuxの安定版F-Droidビルドをダウンロードします。Termuxには試験的なGoogle Playビルドもあります。すでにインストール済みならMarinaraはそれも受け付けますが、このガイドではF-Droidを推奨します。
 
 Termuxは[Termux on F-Droid](https://f-droid.org/en/packages/com.termux/)からインストールします。署名が一致する必要があるため、Termuxやそのプラグインアプリを異なる配布元から混在させないでください。[Termuxの公式インストールノート](https://github.com/termux/termux-app#installation)を参照してください。
 
-## Androidアプリでインストールする
+<a id="install-with-the-android-app"></a>
 
-Marinara EngineのAndroidアプリはTermuxを準備し、ローカルサーバーが動き出したらMarinaraを開きます。途中で、Androidからいくつかのシステム確認画面の承認を求められます。
+## Termux APKでインストールする
 
-1. [最新のAndroid APKをダウンロード](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk)をタップします。APKとは、Androidアプリのインストール用ファイルです。
+Termux APKはTermuxを準備し、ローカルサーバーが動き出したらMarinaraを開きます。途中で、Androidからいくつかのシステム確認画面の承認を求められます。
+
+1. [最新のTermux APKをダウンロード](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk)をタップします。APKとは、Androidアプリのインストール用ファイルです。
 2. APKをインストールし、アプリを開きます。
 3. **Install / Start Marinara**(Marinaraのインストール/起動)をタップします。
 4. Termuxが入っていない場合は、アプリがF-DroidからTermuxをインストールできるように、Androidのインストール確認を承認します。このアプリにアプリのインストールを許可する確認も含まれます。
@@ -87,7 +93,7 @@ Androidアプリ(APK)は常にリリース版に戻るため、プレイテス�
 
 ## 別のデバイスからMarinaraを開く
 
-起動スクリプトは、同じWi-Fi上のほかのデバイスからもMarinaraに届くようにしますが、ログインを設定するまでそれらのデバイスをブロックします。[よくある質問](../FAQ.md#how-do-i-access-marinara-engine-from-my-phone-or-another-device)と[リモートアクセス](../REMOTE_ACCESS.md)を参照してください。
+起動スクリプトは、同じWi-Fi上のほかのデバイスからもMarinaraに届くようにしますが、ログインを設定するまでそれらのデバイスをブロックします。ほかのデバイス向けのアドレスは、`LAN access:`の後に表示されます。手順は、[スマートフォンやタブレットからアクセスする](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet)を参照してください。
 
 アップデート後に別のデバイスからサインインできない場合は、[アップデート後にログインできなくなった場合](../REMOTE_ACCESS.md#locked-out-after-updating)を参照してください。Termuxで次のコマンドを実行すると、アプリのログインが削除され、すべてのブラウザーがサインアウトされます。
 
@@ -98,6 +104,7 @@ cd "$HOME/Marinara-Engine" && node scripts/reset-login.mjs
 ## 関連ガイド
 
 - [Marinara Engineのインストール](../INSTALLATION.md)
+- [Androidアプリのインストールガイド](android-app.md)
 - [iOS / iPadOS PWAガイド](ios-pwa.md)
 - [Marinara Engineのアップデート](../UPGRADING.md)
 - [よくある質問](../FAQ.md)

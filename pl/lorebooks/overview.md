@@ -32,7 +32,7 @@ Jeśli to nie zadziałało: sprawdź, czy lorebook jest aktywny w czacie (zobacz
 
 ## Włączanie lorebooka w czacie
 
-Lorebook zasila AI tylko wtedy, gdy jest aktywny w otwartym czacie. Są trzy sposoby.
+AI dostaje wpisy lorebooka tylko wtedy, gdy lorebook jest aktywny w otwartym czacie. Są trzy sposoby.
 
 | Sposób | Gdzie go ustawić | Aktywny w |
 | --- | --- | --- |
@@ -41,6 +41,8 @@ Lorebook zasila AI tylko wtedy, gdy jest aktywny w otwartym czacie. Są trzy spo
 | Dodany do jednego czatu | **Ustawienia czatu → Księgi wiedzy** | Tylko tym czacie |
 
 Lorebook nie może być jednocześnie globalny i powiązany. Przy wyłączonym przełączniku (**Wyłączone: tylko tam, gdzie jest powiązany poniżej**) tekst obok przełącznika mówi, gdzie lorebook jest aktywny, na przykład **Jeszcze nigdzie nieaktywny**. Włączenie przełącznika kasuje przy zapisie powiązania z postaciami i personami.
+
+Żeby nadać innemu lorebookowi te same powiązania, kliknij **Kopiuj powiązania** w zakładce **Przegląd**, otwórz drugi lorebook, kliknij **Wklej powiązania** i zapisz. Wklejanie dodaje powiązania do tych, które lorebook już ma.
 
 Aktywny lorebook nadal musi mieć włączony przełącznik **Enabled**. Powiązania opisuje przewodnik [Podpinanie lorebooków do postaci i person](linking-to-characters.md).
 
@@ -62,20 +64,20 @@ Sekcja **Ustawienia lorebooka** ma też takie przełączniki. **Włączone** i *
 - **Włączone** (**Wpisy mogą się aktywować**) włącza i wyłącza cały lorebook. Domyślnie jest włączony.
 - **Aktywny w każdym czacie (globalny)** sprawia, że lorebook jest aktywny w każdym czacie.
 - **Recursive** pozwala, żeby tekst aktywowanego wpisu wyzwalał kolejne wpisy. Domyślnie jest wyłączony.
-- **Vectors** pozwala dopasowywać wpisy także po znaczeniu. Domyślnie jest wyłączony, a słowa kluczowe działają w obu przypadkach.
+- **Vectors** pozwala dopasowywać wpisy także po znaczeniu. Nowy lorebook zaczyna od wartości opcji **Wektory włączone dla nowych lorebooków** w **Ustawienia → Zaawansowane → Funkcje** (domyślnie wyłączonej) albo od wyboru dokonanego w oknie **Utwórz lorebook**. Słowa kluczowe działają w obu przypadkach.
 
 Panel **Semantic search (embeddings)** pod przełącznikami opisuje przewodnik [Wyszukiwanie semantyczne w lorebookach](semantic-search.md).
 
 ## Dodawanie obrazu do lorebooka
 
-Obraz jest widoczny na stronie **Księgi wiedzy** (w tabeli i na kafelkach galerii) oraz na listach wyboru lorebooków.
+Obraz jest widoczny na stronie **Lorebooki** (w tabeli i na kafelkach galerii) oraz na listach wyboru lorebooków.
 
 1. Otwórz lorebook i kliknij **Ustawienia lorebooka**. Pole **Obraz** znajduje się obok **Nazwa** i **Kategoria** (w wąskim oknie pod nimi).
 2. Kliknij **Prześlij** (lub **Zastąp**) i wybierz plik albo kliknij **Wygeneruj z AI**, żeby utworzyć okładkę przy użyciu połączenia do generowania obrazów. Przycisk **Wygeneruj z AI** pojawia się po skonfigurowaniu takiego połączenia.
 3. Kliknij **Dostosuj kadrowanie** (albo mały obraz). Przeciągnij kwadrat na obrazie, żeby wybrać widoczną część, i przeciągnij jego rogi, żeby zmienić rozmiar.
 4. Kliknij **Zapisz**.
 
-Nowy obraz początkowo nie jest przycięty. Żeby go usunąć, otwórz **Dostosuj kadrowanie** i kliknij **Usuń**.
+Nowy obraz początkowo nie jest przycięty. Żeby usunąć obraz, otwórz **Dostosuj kadr** i kliknij **Usuń**.
 
 W klasycznym układzie obraz znajduje się w sekcji **Obraz** u góry zakładki **Przegląd** lorebooka, z tymi samymi przyciskami.
 
@@ -107,14 +109,14 @@ Poniżej są trzy przyciski z ikonami. Ich nazwy widać po najechaniu na nie kur
 
 - **New** otwiera okno **Utwórz lorebook**.
 - **Importuj** otwiera pasek **Importuj lorebook** u góry strony, z opcjami importu i przyciskiem **Przeglądaj…**. Zobacz [Importowanie i eksportowanie lorebooków](import-export.md).
-- **Select** (wybór) włącza tryb wielokrotnego wyboru, dzięki czemu da się naraz wyeksportować lub usunąć kilka lorebooków.
+- **Select** (wybór) włącza tryb wielokrotnego wyboru, dzięki czemu da się naraz włączyć (**Włącz**), wyłączyć (**Wyłącz**), wyeksportować lub usunąć kilka lorebooków.
 
 Pod przyciskami:
 
 - Pole **Search lorebooks** filtruje po nazwie, opisie, nazwach powiązanych postaci i person oraz po tagach. Działa tu też `tag:name`.
 - **Tagi** obok pola wyszukiwania pokazują tylko lorebooki ze wszystkimi wybranymi tagami albo **Bez tagów**. Zobacz [Tagi](../characters/library-organization.md#tags).
 - Lista **Sort order** oferuje **Manual order** (kolejność ręczna), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Najwięcej tokenów** i **Najmniej tokenów**. Sortowanie według rozmiaru korzysta z szacowanej wielkości wszystkich wpisów lorebooka, także wyłączonych, którą widać też w każdym wierszu. Przy opcji **Manual order** przeciągnij lorebooki na miejsce albo użyj <kbd>Alt</kbd>+<kbd>Up</kbd> i <kbd>Alt</kbd>+<kbd>Down</kbd>.
-- **Nowy folder** tworzy folder biblioteki. Przeciągnij na niego lorebook. Na telefonie przytrzymaj lorebook, a potem go przeciągnij. Te foldery to co innego niż foldery wpisów wewnątrz lorebooka. Foldery mogą zawierać foldery: zobacz [Foldery wewnątrz folderów](../characters/library-organization.md#folders-inside-folders).
+- **Nowy folder** tworzy folder biblioteki. Przeciągnij na niego lorebook. Na telefonie przytrzymaj lorebook, a potem go przeciągnij. Te foldery są niezależne od folderów wpisów wewnątrz lorebooka. Foldery mogą zawierać foldery: zobacz [Foldery wewnątrz folderów](../characters/library-organization.md#folders-inside-folders).
 
 Każdy wiersz ma przyciski **Copy** (kopiowanie, tworzy kopię lorebooka) i **Delete** (usunięcie). Pojawiają się po najechaniu kursorem na wiersz, a na urządzeniach mobilnych widać je zawsze. Wyłączony lorebook ma plakietkę **OFF**. Kliknij obrazek, żeby go wgrać albo podmienić.
 
@@ -122,13 +124,13 @@ Każdy wiersz ma przyciski **Copy** (kopiowanie, tworzy kopię lorebooka) i **De
 
 Kategoria to etykieta porządkująca bibliotekę. Nie zmienia tego, kiedy lorebook się aktywuje. Zakładki to **Wszystkie**, **Aktywny** (lorebooki związane z otwartym czatem), **Świat**, **Postać**, **NPC**, **Księga zaklęć** i **Inne**. Kategorię lorebooka zmienisz w **Ustawienia lorebooka**, gdzie **Inne** nazywa się **Bez kategorii**.
 
-### Zapisywanie zestawu lorebooków
+## Zapisywanie zestawu lorebooków
 
-Zestaw lorebooków to nazwana grupa używana razem, np. dla jednego świata. Wybierasz całą grupę zamiast pojedynczych lorebooków. Zestaw wskazuje je, nie kopiuje.
+Zestaw lorebooków to nazwana grupa lorebooków, których używasz razem, na przykład lorebooków jednego świata. Wybierasz od razu całą grupę zamiast każdego lorebooka osobno. Zestaw wskazuje twoje lorebooki i ich nie kopiuje.
 
 1. Na stronie **Księgi wiedzy** kliknij **Zestawy** (obok **Książki**), a potem **Nowy zestaw**. W klasycznym panelu **Księgi wiedzy** kliknij **Nowy zestaw**; nowy zestaw otworzy się pod **Zestawy lorebooków**.
 2. Wpisz nazwę w **Nazwa zestawu**.
-3. Kliknij **Wybierz lorebooki** i zaznacz lorebooki. Każda zmiana zapisuje się sama.
+3. Kliknij **Choose lorebooks** (wybór lorebooków) i zaznacz lorebooki należące do zestawu. Każda zmiana zapisuje się automatycznie.
 
 Aby edytować zestaw, kliknij go pod **Zestawy lorebooków**. **Usuń zestaw** usuwa zestaw, pozostawiając lorebooki w bibliotece. Usunięty lorebook znika ze wszystkich zestawów.
 
@@ -138,8 +140,6 @@ Wybierz zestaw w **Użyj zapisanego zestawu** nad **Wybierz lorebooki**. Po utwo
 - Stałe lorebooki źródłowe agenta, np. Knowledge Router. Zobacz [Źródła wiedzy: agenci wyszukiwania i routingu](../agents/knowledge-sources.md#choose-the-sources).
 
 Zestaw zastępuje wybrane lorebooki. Potem możesz je dodawać i usuwać dla czatu lub agenta bez zmiany zapisanego zestawu.
-
-Aby włączać lub wyłączać wpisy tylko w jednym czacie, otwórz **Ustawienia czatu → Księgi wiedzy** i kliknij ołówek (**Edytuj wpisy lorebooka**) przy lorebooku. Przełączniki wpisów zmieniają tylko ten czat; inne zmiany modyfikują sam lorebook.
 
 ## Powiązane przewodniki
 

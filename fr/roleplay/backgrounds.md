@@ -17,6 +17,8 @@ La génération d'images n'est nécessaire pour aucune de ces fonctions. Sans mo
 
 Quand l’histoire arrive quelque part, Marinara choisit dans cet ordre : un arrière-plan épinglé à ce lieu dans ce chat, puis une image de galerie qui nomme le lieu, puis le choix de l’agent Background. Les lieux épinglés et de galerie ne changent l’image seuls que si Marinara connaît le lieu de l’histoire, grâce à **World State** ou à **World Maps**. Sans l’un ni l’autre, l’agent Background voit quand même les arrière-plans de galerie par leurs lieux. Illustrator ne peint une nouvelle image que si rien ne convient. L’image choisie apparaît dans sa version météo ou horaire si la bibliothèque en possède une pour la météo et l’heure de l’histoire.
 
+<a id="set-a-background-for-one-chat"></a>
+
 ## Fixer un arrière-plan pour un seul chat
 
 1. Ouvre le chat. Ouvre ensuite **Réglages du chat → Arrière-plan**.
@@ -24,11 +26,37 @@ Quand l’histoire arrive quelque part, Marinara choisit dans cet ordre : un arr
 
 Cela ne modifie que ce chat. Pour revenir à l'arrière-plan par défaut, clique sur le X (**Effacer la sélection**) de l'aperçu. Le sélecteur à la fin de **Paramètres → Apparence → Arrière-plans** fait la même chose pour le chat ouvert. Pas encore d'image ? Voir [Importer un arrière-plan](../appearance/chat-backgrounds.md#import-a-background).
 
+## Comment la météo et l'heure changent l'image
+
+La météo et l'heure de l'histoire peuvent changer la scène de trois façons. Elles fonctionnent ensemble, et tu peux utiliser chacune d'elles seule.
+
+| Ce qui change | Ce que tu vois | L'activer |
+| --- | --- | --- |
+| Météo animée | Pluie, neige, brouillard, pétales, étoiles ou lune dessinés par-dessus l'arrière-plan | **Effets météo dynamiques** dans **Paramètres → Apparence → Effets** (activé par défaut) |
+| L'image elle-même | Le même lieu repeint sous la pluie, sous la neige, à l'aube ou de nuit | **Variantes météo des arrière-plans** et **Versions des arrière-plans selon l'heure de la journée** sur la carte Illustrator, ou [crées-en une toi-même](#make-a-weather-or-time-of-day-version-yourself) |
+| Le thème | Les couleurs propres au thème pour le décor et la météo | Un thème qui met en forme la météo. Voir [La météo dans ton thème](../appearance/theme-weather.md) |
+
+La météo et l'heure viennent de l'agent **World State**, ou de **World Maps** dans un chat qui l'utilise pour le lieu. Une version déjà présente dans ta bibliothèque s'affiche gratuitement. Elle ne demande ni exécution d'agent supplémentaire ni nouvelle image.
+
+<a id="set-the-weather-yourself"></a>
+
+### Régler la météo toi-même
+
+Tu n'as pas besoin d'un agent pour faire tomber la pluie :
+
+1. Ouvre **Réglages du chat → Arrière-plan** dans un chat Roleplay.
+2. Choisis un type sous **Effet météo**, comme **Pluie**, **Orage**, **Neige**, **Brouillard**, **Chute de fleurs** ou **Aurore polaire**. La météo démarre aussitôt.
+3. Pour l'arrêter, choisis **Aucun**.
+
+Si l'agent **World State** est activé, il remplace ton choix quand la météo de l'histoire change. Pour garder le tien, verrouille la valeur **Météo** : voir [Mode verrouillage](hud-and-trackers.md#lock-mode).
+
+<a id="make-a-weather-or-time-of-day-version-yourself"></a>
+
 ## Créer soi-même une version météo ou horaire
 
 Ton image montre la chambre de jour, mais l’histoire y commence la nuit sous la pluie. Inutile d’attendre Illustrator :
 
-1. Ouvre le chat, puis **Réglages du chat → Arrière-plan**.
+1. Ouvre le chat. Ouvre ensuite **Réglages du chat → Arrière-plan**.
 2. Sous **Créer une version de ce fond**, choisis **Météo** et **Moment de la journée**. **Tel que peint** conserve cet aspect tel qu’il apparaît sur l’image.
 3. Clique sur **Créer une version**.
 
@@ -39,6 +67,8 @@ La connexion d’images d’Illustrator repeint l’image à partir de l’origi
 Pas de connexion d'images, ou tu as déjà l'image de nuit ? Choisis la **Météo** et le **Moment de la journée** comme ci-dessus, puis clique sur **Téléverser une version** et choisis le fichier. Marinara l'enregistre sous le nom de la version à côté de l'original, l'affiche, et l'histoire passe à cette image chaque fois que ce temps ou ce moment de la journée revient, exactement comme pour une version peinte. Un nouveau téléversement pour le même temps et le même moment remplace la version précédente.
 
 **Créer une version** reste grisé quand aucune connexion d'images ne peut repeindre les images ; **Téléverser une version** reste grisé tant que tu n'as pas choisi de météo ou de moment de la journée.
+
+<a id="let-the-background-agent-pick"></a>
 
 ## Laisser l'agent Background choisir
 
@@ -60,23 +90,25 @@ Une image de bibliothèque dont le nom n’est qu’une suite aléatoire de lett
 
 Si cela ne fonctionne pas : avec seulement un ou deux arrière-plans, l’agent choisit toujours ceux-là. Ajoutes-en à ta bibliothèque. S’il est lent, vérifie sa connexion : lorsqu’elle ne traite qu’une requête à la fois, il attend les autres agents, comme Lorebook Keeper.
 
+<a id="pin-a-background-to-a-place"></a>
+
 ## Épingler un arrière-plan à un lieu
 
-Utilise cette fonction quand un lieu doit toujours avoir la même apparence : la chambre de John affiche toujours `john-bedroom`, et ta propre chambre affiche toujours `my-bedroom`. Quand l'histoire arrive dans un lieu épinglé, son image s'affiche, quel que soit le choix qu'aurait fait l'agent Background.
+Utilise cette fonction quand un lieu doit toujours avoir la même apparence : la chambre de John affiche toujours `john-bedroom`, et ta propre chambre affiche toujours `my-bedroom`. Quand l'histoire arrive dans un lieu épinglé, Marinara affiche l'image de ce lieu, même si l'agent Background aurait choisi une autre image.
 
 1. Ouvre **Réglages du chat** (en haut à droite), puis ouvre **Arrière-plan**.
 2. Sous **Pinned places** (lieux épinglés), clique sur **Add place** (ajouter un lieu).
 3. Clique sur l'image vide et choisis l'arrière-plan. Saisis le lieu tel que l'histoire l'écrit, par exemple `John's bedroom`.
 4. Facultatif : en dessous, ajoute d'autres noms que l'histoire pourrait utiliser, séparés par des virgules, par exemple `John's room, the master bedroom`.
 
-Plus rapide : quand l'histoire se déroule dans un lieu et que la bonne image est affichée, clique sur **Pin this picture to "John's bedroom"** (épingler cette image à la chambre de John).
+Plus rapide : quand l'histoire se déroule dans un lieu et que la bonne image est affichée, clique sur **Épingler cette image à "John's bedroom"**.
 
 Les images épinglées ont besoin de savoir où se déroule l'histoire : elles utilisent donc le lieu indiqué par l'agent **World State** (état du monde), ou par World Maps. Le bas de la liste affiche **Story is at** et le lieu, et **Here** marque l'image épinglée utilisée.
 
 ### Comment les lieux sont reconnus
 
 - Le nom le plus précis l'emporte. `John's bedroom` et `{{user}}'s bedroom` ne se mélangent jamais, et une image simplement épinglée à `bedroom` ne sert que pour les chambres auxquelles personne n'a épinglé d'image.
-- Un ou deux mots intercalés ne gênent pas la reconnaissance : "John's guest bedroom" correspond à `John's bedroom`, sauf si une autre image épinglée nomme exactement ce lieu. La correspondance ne franchit jamais une virgule ni le nom d'un autre propriétaire : "John's house, Mara's bedroom" n'est donc pas la chambre de John.
+- Un nom correspond toujours même si un ou deux mots sont intercalés : "John's guest bedroom" correspond à `John's bedroom`, sauf si une autre épingle nomme exactement ce lieu. La correspondance ne franchit jamais une virgule ni le nom d'un autre propriétaire : "John's house, Mara's bedroom" n'est donc pas la chambre de John.
 - `{{user}}` est le nom de ton persona et `{{char}}` celui de n'importe quel personnage du chat : `{{user}}'s bedroom` correspond donc à "Alyssa's bedroom".
 - "My" et "our" renvoient à la personne qui a écrit le message. Quand la réponse de John situe l'histoire dans "my bedroom", il s'agit de sa chambre ; "your bedroom" dans sa réponse désigne la tienne. Dans ton propre message, "your bedroom" désigne celle du personnage quand le chat n'en compte qu'un.
 - Les majuscules, les accents et les apostrophes ne comptent pas. Les noms correspondent à des mots entiers : `John` ne correspond jamais à "Johnson".
@@ -88,6 +120,8 @@ Les images épinglées ont besoin de savoir où se déroule l'histoire : elles u
 - Dans un lieu épinglé, l'agent Background ne peut pas changer l'image et Illustrator n'en peint pas de nouvelle. Avec **Variantes météo des arrière-plans** ou **Versions des arrière-plans selon l'heure de la journée** activé, l'image épinglée reçoit quand même sa version pluie, neige, brouillard ou nuit.
 
 Si ça n'a pas marché : vérifie que **Story is at**, sous la liste, affiche le lieu et que l'un des noms associés à l'image épinglée y figure mot pour mot.
+
+<a id="backgrounds-that-follow-a-character"></a>
 
 ## Des arrière-plans qui suivent un personnage
 

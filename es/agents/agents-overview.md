@@ -1,6 +1,6 @@
 # Agentes: ayudantes de IA para tus chats
 
-Los agentes son pequeños ayudantes de IA que se ejecutan alrededor de la respuesta principal de tu chat. Uno lleva el control de la hora y el clima, otro elige una expresión del personaje y otro dibuja una imagen para un momento importante. Esta guía muestra cómo instalar agentes, activarlos para un chat y comprobar que se ejecutaron.
+Los agentes son pequeños ayudantes de IA que se ejecutan antes, durante o después de la respuesta principal de tu chat. Uno lleva el control de la hora y el clima, otro elige una expresión del personaje y otro dibuja una imagen para un momento importante. Esta guía muestra cómo instalar agentes, activarlos para un chat y comprobar que se ejecutaron.
 
 ## Qué son los agentes
 
@@ -15,7 +15,7 @@ Antes de empezar: instala primero el agente. Abre **Library → Agents**, busca 
 1. Abre el chat.
 2. Abre **Ajustes del chat** y busca la sección **Agents** (Agentes).
 3. Activa **Activar agentes**. Este es el interruptor maestro: cuando está desactivado, no se ejecuta ningún agente en este chat.
-4. Haz clic en **Add Agent** (Añadir agente), abre el grupo al que pertenece el agente (como **Ayuda para escribir** o **Imágenes y sonido**, las mismas secciones que en la página Agentes) y elígelo.
+4. Haz clic en **Add agent** (Añadir agente), abre el grupo al que pertenece el agente (como **Ayuda para escribir** o **Imágenes y sonido**, las mismas secciones que en la página Agentes) y elígelo.
 
 Los agentes que añadiste aparecen como activos, cada uno con un pequeño botón para quitarlo. Puedes añadir o quitar agentes en cualquier momento.
 
@@ -35,7 +35,7 @@ Estos controles están en la misma sección **Agents**. La tarjeta de ajustes de
 Opciones dentro de **Control de trackers**:
 
 - **Attach chat summaries** (Adjuntar resúmenes del chat): desactivado de forma predeterminada. Añade los resúmenes guardados del chat a las solicitudes de los agentes, incluidos los reintentos. No elimina los resúmenes de la respuesta principal ni detiene la generación de resúmenes. Los agentes con acceso completo al prompt principal (las instrucciones enviadas a la IA) pueden seguir leyendo los resúmenes ahí.
-- **Adjuntar lorebooks a los trackers**: los trackers también reciben las entradas de lorebook usadas para la respuesta principal. Aparece en cuanto el chat tiene un tracker.
+- **Adjuntar lorebooks a los trackers**: los trackers también reciben las entradas de lorebook usadas para la respuesta principal. Esta opción aparece en cuanto el chat tiene un agente tracker.
 - **Individual tracker schedule** (Programación individual de trackers): impide que un tracker se ejecute después de cada respuesta. Lo ejecutas a mano desde el HUD (la superposición de estado en pantalla en Roleplay).
 
 ### Dar a un agente un lorebook de referencia
@@ -46,24 +46,41 @@ Opciones dentro de **Control de trackers**:
 
 La elección pertenece a este agente en este chat. Las entradas coincidentes siguen las reglas de activación habituales de los lorebooks y van a este agente, también en los reintentos manuales. Este ajuste no añade el libro a la respuesta principal ni a agentes no relacionados, pero los agentes que se ejecutan juntos también pueden ver las mismas entradas. Los libros eliminados o no disponibles no aportan nada.
 
+<a id="when-agents-run"></a>
+
 ## Cuándo se ejecutan los agentes
 
-Cada agente se ejecuta en un punto alrededor de tu respuesta, llamado su **pipeline phase** (fase de la tubería). Cada agente integrado tiene un valor predeterminado. Puedes cambiarlo en el editor del agente.
+Cada agente se ejecuta en un punto alrededor de tu respuesta, llamado su **Pipeline Phase** (fase de la tubería). Cada agente integrado tiene un valor predeterminado. Puedes cambiarlo en el editor del agente.
 
 | Fase | Cuándo se ejecuta | Ejemplos |
 | --- | --- | --- |
-| **Pre-Generation** | Antes de la respuesta. Puede añadir contexto al prompt. | Búsqueda de conocimiento |
+| **Pre-generation** | Antes de la respuesta. Puede añadir contexto al prompt. | Búsqueda de conocimiento |
 | **Parallel** | Al mismo tiempo que la respuesta. No puede cambiar la respuesta. | Reacciones del público en vivo |
 | **Post-Processing** | Después de la respuesta. Puede leer la respuesta, y los agentes de reescritura pueden editarla. | La mayoría de los trackers, limpieza de prosa, imágenes |
 
-Cuando reintentas un agente en una respuesta anterior, el motor retrocede desde las [variables del chat](../prompts/macros.md#chat-variables) guardadas usando los cambios registrados con cada respuesta. Una edición manual en Chat Settings puede seguir apareciendo en el reintento porque no tiene historial de respuestas.
+Cuando reintentas un agente en una respuesta anterior, el motor retrocede desde las [variables del chat](../prompts/macros.md#chat-variables) guardadas usando los cambios registrados con cada respuesta. Los cambios manuales en los ajustes del chat no se vinculan a ninguna respuesta y pueden seguir apareciendo al reintentar.
+
+<a id="tell-whether-an-agent-ran"></a>
 
 ## Saber si un agente se ejecutó
 
 - Los trackers escriben en el HUD y en los paneles de tracker. Si la hora, la ubicación, el estado de ánimo o las estadísticas cambiaron, un tracker se ejecutó.
-- **Agent activity** (Actividad de los agentes) en **Ajustes del chat** enumera notas breves de los agentes. Su icono gira mientras trabajan y muestra un punto cuando uno falla. Consulta [Agent activity](../roleplay/getting-started.md#agent-activity).
-- **Prose Guardian** y **Continuity Checker** cambian el texto de la respuesta. Una respuesta limpiada o corregida significa que se ejecutaron.
+- **Agent activity** (Actividad de los agentes) en **Ajustes del chat** enumera notas breves de los agentes. El icono de **Actividad de los agentes** gira mientras los agentes trabajan y muestra un punto cuando un agente falla. Consulta [Agent activity](../roleplay/getting-started.md#agent-activity).
+- **Prose Guardian** y **Continuity Checker** cambian el texto de la respuesta. Si la respuesta se limpió o corrigió, se ejecutaron.
 - Para un rastro completo, activa **Debug mode** (Modo de depuración) en **Settings → Advanced → Troubleshooting** (Configuración → Avanzado → Solución de problemas). Registra el prompt y la respuesta de cada agente en la consola del servidor, y las entradas de depuración de los agentes también aparecen en la consola del navegador. Las inyecciones de prompt guardadas en caché se muestran en la pestaña **Injections** (Inyecciones) de **Agent activity**.
+
+### Leer lo que pensó un agente
+
+Algunos modelos piensan antes de responder. Sus pensamientos muestran por qué un agente decidió lo que hizo, y eso ayuda cuando ajustas su prompt o eliges un modelo para él.
+
+1. Activa **Modo de depuración** en **Configuración → Avanzado → Solución de problemas**.
+2. Envía un mensaje o vuelve a ejecutar el agente.
+3. Abre la pestaña **Injections** de **Agent activity**.
+4. En **Agent thoughts** (Pensamientos de los agentes), haz clic en un agente. Si hizo varias llamadas, cada una tiene su propia etiqueta.
+
+Si la lista dice que un agente no envió pensamientos, su modelo no pensó o no compartió lo que pensó. La mayoría de los agentes solo piensan cuando la cuenta que usan tiene un nivel de **Reasoning Effort** (Esfuerzo de razonamiento). Consulta [Parámetros para agentes](../prompts/generation-parameters.md#parameters-for-agents).
+
+Marinara muestra los últimos 20.000 caracteres de los pensamientos de cada llamada y no los guarda con el chat. Los pensamientos se borran cuando empieza la siguiente respuesta, cuando usas **Clear all** (Borrar todo), cuando abres otro chat y cuando recargas la página. La consola del servidor también los muestra.
 
 ## Ver qué modelo usa cada agente
 
@@ -83,9 +100,11 @@ Cuando falla el modelo de un agente y el modelo de **Si falla** toma el relevo, 
 
 Cada agente añade sus propias instrucciones y a menudo su propia llamada al modelo. Marinara agrupa en una sola llamada los agentes que comparten una conexión cuando puede.
 
-Un indicador encima de la lista de agentes estima los tokens (fragmentos de texto) y las llamadas adicionales por turno. Toca el icono de ayuda junto a él para ver los detalles. Se pone ámbar con un icono de advertencia cuando la carga es pesada. El costo real es más alto, porque el historial del chat y los detalles del personaje van con cada llamada.
+Un indicador encima de la lista de agentes estima los tokens (fragmentos de texto) y las llamadas adicionales por turno. Toca el icono de ayuda junto a él para ver los detalles. Se pone ámbar con un icono de advertencia cuando la carga es pesada. El costo real es más alto que la estimación, porque cada llamada también envía el historial del chat y los detalles de los personajes.
 
-Si ves la advertencia, quita los agentes que no necesites o mueve algunos a una conexión más barata o local. Un **Reasoning Effort** (Esfuerzo de razonamiento) guardado en una conexión también se aplica a los agentes que la usan. Consulta [Parámetros para agentes](../prompts/generation-parameters.md#parameters-for-agents).
+Si ves la advertencia, quita los agentes que no necesites o mueve algunos a una conexión más barata o local. Un **Reasoning effort** (Esfuerzo de razonamiento) guardado en una conexión también se aplica a los agentes que la usan. Consulta [Parámetros para agentes](../prompts/generation-parameters.md#parameters-for-agents).
+
+<a id="install-and-update-agents"></a>
 
 ## Instalar y actualizar agentes
 
@@ -96,7 +115,7 @@ Abre **Library → Agents**. Funciona en computadora y en el teléfono.
 - **Starter kits** (Kits de inicio) instala de una vez un conjunto de agentes listo para usar. **New agent** (Nuevo agente) inicia un [agente personalizado](custom-agents.md).
 - Selecciona un agente para ver su descripción, tamaño de descarga, permisos, compatibilidad y **Version history** (Historial de versiones). Haz clic en **Get** para instalarlo. El menú **⋯** ofrece **Uninstall** (Desinstalar).
 - Un agente creado para una versión más reciente de Marinara muestra **Needs app update** (Necesita una actualización de la app) en lugar de **Obtener**. Actualiza la app y luego obtén el agente. **Instalar todo** lo omite.
-- El menú **⋯** junto al título tiene **Update all** (Actualizar todo), **Install all** (Instalar todo), **Refresh catalog** (Refrescar catálogo) y **Uninstall all** (Desinstalar todo).
+- El menú **⋯** junto al título tiene **Update all** (Actualizar todo) (cuando hay actualizaciones), **Install All** (Instalar todo), **Custom Sources** (Fuentes personalizadas) (cuando tu servidor las permite, consulta [Repositorios de agentes y extensiones externas](agent-repositories.md)), **Refresh catalog** (Refrescar catálogo) y **Uninstall all** (Desinstalar todos).
 
 El formulario de chat nuevo y **Ajustes del chat → Agentes** agrupan los agentes instalados en estas mismas secciones, además de **Agentes personalizados** para los que tú crees. Las **Apps** son paquetes con su propia pestaña Home, como Noodle y Slurp. Las usas de forma independiente en lugar de añadirlas a un chat.
 
@@ -132,5 +151,6 @@ Cuando actualizas desde una versión del Engine que incluía estas funciones, Ma
 - [Referencia de agentes descargables](built-in-agents.md)
 - [Avatares 2D y 3D](avatars.md)
 - [Crear agentes personalizados](custom-agents.md)
+- [Repositorios de agentes y extensiones externas](agent-repositories.md)
 - [Aprobaciones de agentes y el Agent Suite](approvals-and-agent-suite.md)
 - [HUD y trackers de Roleplay](../roleplay/hud-and-trackers.md)

@@ -14,6 +14,8 @@ Nie ma przycisku zapisu. Gra zapisuje się sama w trakcie rozgrywki.
 
 Powrót do wcześniejszego momentu opisuje sekcja [Jak gra zapisuje postępy](#how-your-game-saves).
 
+<a id="opening-session"></a>
+
 ## Otwieranie Session
 
 W zakładce **Sesje** panelu gry kończy się sesje, zaczyna nowe i czyta historię.
@@ -26,6 +28,8 @@ Sekcja **Sesja** w **Ustawienia czatu** pokazuje numer i status sesji oraz przyc
 
 W klasycznym układzie kliknij lub dotknij przycisk **Sesja** (ikona pióra) blisko prawego górnego rogu czatu; na telefonie jest w menu **Narzędzia czatu**. Otwiera okno z dwiema zakładkami, **Historia sesji** i **Dziennik**. W poniższych krokach zostań w zakładce **Historia sesji**.
 
+<a id="end-a-session"></a>
+
 ## Kończenie sesji
 
 Zakończ sesję, kiedy chcesz zamknąć rozdział i pozwolić GM go podsumować.
@@ -33,10 +37,10 @@ Zakończ sesję, kiedy chcesz zamknąć rozdział i pozwolić GM go podsumować.
 1. Otwórz zakładkę **Sesje** panelu gry (w klasycznym układzie **Historia sesji**).
 2. Znajdź na górze bieżącą sesję, opisaną jako **Session N (Current)**.
 3. W tym wierszu kliknij przycisk **Zakończ sesję** – małą kwadratową ikonę. Wiersz ma kilka małych przycisków z ikonami, więc najedź na nie kursorem, żeby przeczytać ich podpowiedzi. **Zakończ sesję** w sekcji **Sesja** w **Ustawienia czatu** robi to samo. Okno o tytule **Zakończ sesję** prosi o potwierdzenie.
-4. Opcjonalnie wpisz notatkę w polu **What do you want to happen in the next session (optional)?** (do 5000 znaków). Zostaw je puste, żeby GM poprowadził historię po swojemu.
-5. Kliknij **End Session** w oknie. Kliknij **Cancel**, żeby się wycofać.
+4. Opcjonalnie wpisz notatkę w polu **What do you want to happen in the next session (optional)?** (do 5000 znaków). Zostaw je puste, żeby GM zdecydował.
+5. Kliknij **Zakończ sesję** w oknie. Kliknij **Cancel**, żeby się wycofać.
 
-Gdy GM pisze podsumowanie, tytuł okna zmienia się na **Ending Session**. Zaczekaj na tym ekranie, aż praca się skończy. Sesja zostaje wtedy oznaczona jako zamknięta i pojawia się w historii.
+Gdy GM pisze podsumowanie, tytuł okna zmienia się na **Kończenie sesji**. Zaczekaj na tym ekranie, aż praca się skończy. Sesja zostaje wtedy oznaczona jako zamknięta i pojawia się w historii.
 
 Jeśli to nie zadziałało, sprawdź, czy model GM jest osiągalny. Podsumowanie to zapytanie do modelu i może się nie udać jak każde inne. Spróbuj ponownie i zobacz [Rozwiązywanie problemów w aplikacji Marinara Engine](../TROUBLESHOOTING.md).
 
@@ -101,7 +105,7 @@ Game Mode przechowuje migawkę konfiguracji użytej przy tworzeniu każdej nowej
 3. Przejrzyj zapisaną przygodę, obsadę, model, prompt (tekst, który Marinara wysyła do AI), parametry generowania oraz ustawienia wizualne, storyboardu i narzędzi świata.
 4. Kliknij **Copy setup** (kopiowanie konfiguracji), żeby skopiować tekst, albo **Download setup** (pobranie konfiguracji), żeby zapisać plik tekstowy.
 
-> **Ostrzeżenie:** Tekst zawiera twoje długie preferencje gracza i własne instrukcje dla GM. Pobrany plik zawiera też wytyczne dotyczące kategorii wiekowej gry i granice treści. Przeczytaj go przed publikacją. Dane logowania, adresy serwerów, klucze API i lokalne identyfikatory bazy danych nigdy się w nim nie znajdują.
+> **Ostrzeżenie:** Tekst zawiera twoje długie preferencje gracza i własne instrukcje dla GM. Pobrany plik zawiera też wytyczne kategorii treści i granice treści gry. Przeczytaj go przed publikacją. Dane logowania, adresy serwerów, klucze API i lokalne identyfikatory bazy danych nigdy się w nim nie znajdują.
 
 Karty postaci, persony, lorebooki, modele i połączenia są wymienione z nazwy, ale nie są dołączane, więc druga osoba potrzebuje własnych odpowiedników. Kampanie utworzone przed wprowadzeniem migawek nie odzyskają ustawień, których nigdy nie zapisano, dlatego sekcja **Initial Game Setup** pojawia się tylko wtedy, gdy istnieje wiarygodna migawka.
 
@@ -116,6 +120,8 @@ Widok może pokazywać **World Overview**, **Story Arc**, **Plot Twists**, **Par
 
 Żeby zmienić te notatki, kliknij **Edit Spoilers**, zmień tekst i kliknij **Save Spoilers**. Część pól ma postać JSON, czyli ustrukturyzowanego formatu tekstowego. Edytuj je tylko wtedy, gdy znasz ten format, bo błędny JSON się nie zapisze.
 
+<a id="editing-game-data-by-hand"></a>
+
 ## Ręczna edycja danych gry
 
 Gdy GM coś pomyli, na przykład reputację postaci NPC albo zadanie, które wciąż pozostaje otwarte, możesz samodzielnie poprawić zapisane dane.
@@ -126,21 +132,22 @@ Gdy GM coś pomyli, na przykład reputację postaci NPC albo zadanie, które wci
 4. Zmień wartości w widoku **Fields** (pola) albo przełącz się na **JSON**, żeby zobaczyć surowe dane.
 5. Kliknij **Review changes** (przegląd zmian), żeby zobaczyć, co dokładnie się zmieni, a potem kliknij **Save changes** (zapisanie zmian).
 
-> **Ostrzeżenie:** Ręczne zmiany mogą uszkodzić grę. Przed każdym zapisem Marinara próbuje utworzyć punkt kontrolny oznaczony jako **Before a State Editor save** (przed zapisem w State Editor; zobacz [Jak gra zapisuje postępy](#how-your-game-saves)). Wczytaj go, żeby cofnąć nieudaną zmianę. Gra tak nowa, że nie ma jeszcze zapisanej pierwszej tury, nie ma jeszcze czego zachować w punkcie kontrolnym.
+> **Ostrzeżenie:** Ręczne zmiany mogą uszkodzić grę. Przed każdym zapisem Marinara próbuje utworzyć punkt kontrolny oznaczony jako **Before a State Editor save** (przed zapisem w State Editor; zobacz [Jak gra zapisuje postępy](#how-your-game-saves)). Wczytaj go, żeby cofnąć nieudaną zmianę. Nowa gra bez zapisanej pierwszej tury nie może jeszcze mieć punktu kontrolnego.
 
 Jeśli to nie zadziałało, edytor podaje powód i zachowuje twoją kopię roboczą, żeby można było ją poprawić. Jeśli gra zmieniła te same dane w trakcie twojej edycji, zapis zostaje odrzucony, żeby nie cofnąć zmiany wprowadzonej przez grę. **Reload** (ponowne wczytanie) pokazuje wersję gry i odrzuca twoje kopie robocze.
 
-Zmienić możesz takie sekcje: **Party Cards** (karty drużyny), **Party Sheet** (arkusz drużyny), **NPCs** (postacie NPC), **Journal**, **Player Notes** (notatki gracza), **Inventory** (ekwipunek), **Story** (opowieść), **Session Summaries** (podsumowania sesji), **World Edits** (ręczne zmiany świata), **Story Script** (skrypt fabuły) i **HUD Widgets** (widgety paska HUD). Sekcja pojawia się tylko wtedy, gdy gra ma takie dane, więc w grze bez świata nie ma sekcji **World Edits**. Sekcje takie jak **World** (świat), **Maps & Position** (mapy i pozycja), **Time, Weather & Morale** (czas, pogoda i morale), **Combat** (walka) i **Settings** (ustawienia) mają oznaczenie **Read-only** (tylko do odczytu): możesz je czytać i przeszukiwać, ale gra prowadzi je sama. Preferencje promptów, obrazów, muzyki i kości zmienia się w panelu **Ustawienia czatu**.
+Zmienić możesz takie sekcje: **Party Cards** (karty drużyny), **Party Sheet** (arkusz drużyny), **NPCs** (postacie NPC), **Journal**, **Player Notes** (notatki gracza), **Inventory** (ekwipunek), **Story** (opowieść), **Session Summaries** (podsumowania sesji) i **HUD Widgets** (widgety paska HUD). Sekcja pojawia się tylko wtedy, gdy gra ma takie dane, więc w grze bez arkusza drużyny nie ma sekcji **Party Sheet**. Sekcje takie jak **Maps & Position** (mapy i pozycja), **Time, Weather & Morale** (czas, pogoda i morale), **Combat** (walka) i **Settings** (ustawienia) mają oznaczenie **Read-only** (tylko do odczytu). Możesz je czytać i przeszukiwać, ale zmieniać je może tylko gra. Preferencje promptów, obrazów, muzyki i kości zmienia się w panelu **Ustawienia czatu**.
 
 Zasady, których pilnuje sprawdzanie:
 
 - Nazw nie da się zmienić, bo karty, postacie NPC, drużyna i torby odnajdują się nawzajem po nazwie. Nie można tu też dodawać ani usuwać członków drużyny.
 - Reputacja postaci NPC mieści się w zakresie od -100 do 100.
-- W sekcji **Inventory** możesz zmienić liczbę sztuk przedmiotu, jego przydomek i to, kto go niesie, a także to, czy jest noszony, zestrojony albo włączony. Pomiń stos, żeby go usunąć, albo dodaj stos bez id, żeby dodać przedmiot.
+- W sekcji **Inventory** możesz zmienić liczbę sztuk przedmiotu, jego przydomek i to, kto go niesie, a także to, czy jest noszony, zestrojony albo włączony. Usuń stos z danych, żeby usunąć go z ekwipunku, albo dodaj stos bez id, żeby dodać przedmiot.
 - W sekcji **Session Summaries** zmienić można tylko tekst sesji.
-- **World Edits** przechowuje twoje ręczne zmiany nałożone na świat, na przykład nowe nazwy miejsc albo dodane osoby. Sam świat nigdy się nie zmienia.
 
 Okno działa jak State Editor w trybie Roleplay. Zobacz [State Editor](../roleplay/hud-and-trackers.md#the-state-editor).
+
+<a id="how-your-game-saves"></a>
 
 ## Jak gra zapisuje postępy
 
@@ -153,7 +160,7 @@ Aby wrócić:
 1. Otwórz **Ustawienia czatu → Sesja** i kliknij **Punkty kontrolne** (w klasycznym układzie **Kontrolki gry → Punkty kontrolne**). Są wymienione od najnowszego.
 2. Kliknij **Load** (wczytanie) przy wybranym momencie.
 
-**Load** cofa grę do tamtej chwili. Tracker, mapa, **World Edits**, opowieść, karty i arkusze drużyny, postacie NPC, dziennik, twoje notatki, ekwipunek, podsumowania sesji, plany fabularne GM, widgety paska HUD, czas, pogoda i morale – wszystko to wraca do ówczesnego stanu. Komunikat systemowy oznacza miejsce, w którym grę cofnięto. Twoje ustawienia zostają bez zmian. **Delete** (usunięcie) usuwa punkt kontrolny na dobre.
+**Load** cofa grę do tamtej chwili. Tracker, mapa, opowieść, karty i arkusze drużyny, postacie NPC, dziennik, twoje notatki, ekwipunek, podsumowania sesji, plany fabularne GM, widgety paska HUD, czas, pogoda i morale – wszystko to wraca do ówczesnego stanu. Komunikat systemowy oznacza miejsce, w którym grę cofnięto. Twoje ustawienia zostają bez zmian. **Delete** (usunięcie) usuwa punkt kontrolny na dobre.
 
 Aby cofnąć tylko jedną nieudaną turę, użyj **Ponów turę** w **Ustawienia czatu → Narzędzia gry** (**Kontrolki gry** w klasycznym układzie) albo swipe'em przejdź do innego wariantu odpowiedzi.
 
@@ -162,4 +169,4 @@ Aby mieć własną kopię danych, zobacz [Kopia zapasowa i przywracanie danych a
 ## Powiązane przewodniki
 
 - [Game Mode: pierwsze kroki](getting-started.md)
-- [Kopia zapasowa i przywracanie danych aplikacji Marinara](../data/backup-and-restore.md)
+- [Kopia zapasowa i przywracanie](../data/backup-and-restore.md)

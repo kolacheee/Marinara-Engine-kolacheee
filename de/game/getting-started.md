@@ -6,7 +6,23 @@ Game Mode ist einer der drei Chat-Modi (Conversation, Roleplay und Game Mode). D
 
 Du musst nicht jede Mechanik nutzen. Du kannst Kampf und Würfel weglassen und für die Geschichte spielen.
 
-## Bevor du startest
+## Wo welches Thema steht
+
+- [Game Mode: Kampf](combat.md): Begegnungen, das Aktionsmenü, die Schadensberechnung und Quick-Time-Events.
+- [Game Mode: MRPG-Klassen](mrpg-classes.md): Klassenwahl, Werte, Stufen und Beförderungen, den Klassenbogen, geteilte Spiele und die Umstellung eines Legacy-Spiels.
+- [Game Mode: Erzähleinstellungen](story-settings.md): Altersfreigabe, Erzählstil, Gewalt und inhaltliche Grenzen.
+- [Game Mode: Party und NPCs](party-and-npcs.md): Character Profiles, Charakterbögen und das Adventure Journal.
+- [Game Mode: Sitzungen und Spielstände](sessions-and-saves.md): Sitzungen beenden und starten, Verlauf und Checkpoints.
+- [Game Mode: Karte, Zeit und Wetter](map-time-weather.md): Kartenansichten, die Uhr, Wetter und Moral.
+- [Game Mode: Würfel und Fertigkeitsproben](dice-and-skill-checks.md): das Würfelmenü und die Regeln für Fertigkeitsproben.
+- [Mit einem Regelsatz spielen](rulesets.md): einen Regelsatz besorgen, auswählen und erstellen, seine Proben und seinen Bogen nutzen.
+- [Game Mode: Kämpfe mit einem Regelsatz](fighting-on-a-ruleset.md): Kämpfe, die ein Regelsatz nach seinen eigenen Regeln auflöst.
+- [Game Mode: HUD-Widgets](hud-widgets.md): die Status-Widgets auf dem Bildschirm.
+- [Game-Assets](game-assets.md): die Bibliothek für Musik, Sound, Sprites und Hintergründe.
+- [Anleitung zum Storyboard-Agenten](storyboard.md): Storyboards für Game Mode und Roleplay.
+- [Roleplay Mode: Erste Schritte](../roleplay/getting-started.md): Author's Notes funktionieren hier genauso.
+
+## Bevor du loslegst
 
 Du brauchst genau eine Sache: eine KI-Verbindung für den Game Master. Falls du noch keine hinzugefügt hast, siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
@@ -43,7 +59,7 @@ Die Seite beginnt mit einem kurzen Abschnitt: **Wer spielt mit**. Alles Weitere 
 | --- | --- |
 | **Wer spielt mit** | **Gruppenmitglieder**, **Deine Persona** (der Charakter, den du spielst), **Deine Ziele** für das Abenteuer und das **Modell**, auf dem der Game Master läuft. Der MRPG-Startbaum jedes Mitglieds stammt aus dem Abschnitt **Game Mode** seiner Karte (siehe [Die Bäume eines Charakters wählen](mrpg-classes.md#choose-a-characters-trees)). |
 | **Weitere Optionen: Game** | Optional eine **Verbindung für Szeneneffekte**, **Eigene Parameter** und der **Game Mode** (vorerst nur **Visual Novel**, als einfacher Text statt als Auswahl). Mit **Experiences** spielst du über eine heruntergeladene Experience. |
-| **Weitere Optionen: Welt** | **Genre**, **Schauplatz**, **Tonfall**, **Schwierigkeit**, **Kampf** (**Rundenbasiert** oder **Taktisch**), Optionen für Bosse und Begleiter, **Altersfreigabe**, **Erzählstil**, **Gewalt**, **Inhaltliche Grenzen** und **Sprache**. Jedes neue Spiel nutzt **MRPG**-Klassen (Marinara RPG; siehe [MRPG-Klassen](mrpg-classes.md)). Ist ein Regelsatz installiert, erscheint eine Auswahl **Regeln** (siehe [Regeln auswählen](#choose-rules)). |
+| **Weitere Optionen: Welt** | **Genre**, **Schauplatz**, **Tonfall**, **Schwierigkeit**, **Kampf** (**Rundenbasiert**, **Taktisch** oder **Erzählt**, siehe [Kampf](combat.md)), die Optionen für Bosse und Begleiter, **Altersfreigabe**, **Erzählstil**, **Gewalt**, **Inhaltliche Grenzen** und **Sprache**. Jedes neue Spiel nutzt **MRPG**-Klassen (Marinara RPG; siehe [MRPG-Klassen](mrpg-classes.md)). Ist ein Regelsatz installiert, erscheint eine Auswahl **Regeln** (siehe [Regeln auswählen](#choose-rules)). |
 | **Weitere Optionen: Game Master** | **Game Master** (**Eigenständiger GM** oder eine Charakterkarte), **GM-Intro-Nachricht** (siehe [Die Intro-Nachricht des GM](#the-gm-intro-message)) und optional **Vorlieben**. |
 | **Weitere Optionen: der Rest** | **Lorebooks**, die der GM als verbindlich behandelt (ein Lorebook ist eine Sammlung von Hintergrundfakten zur Welt, siehe [Lorebooks](../lorebooks/overview.md)). **Funktionen**: **Quick-Time-Events**, **Agenten aktivieren** mit einer Karte für jeden heruntergeladenen Agenten (**Illustrator**, **Music DJ**, **Lorebook Keeper**), **Spiel-Audio**, **Eigene HUD-Widgets**, **Stumm starten** und **Spielressourcen für dieses Spiel anpassen**. **GM-Anweisungen**: **Game-Darstellung** und der **GM-Prompt**. |
 
@@ -51,7 +67,7 @@ Sind keine Agenten heruntergeladen, zeigt **Funktionen** statt **Agenten aktivie
 
 Die Leiste unten funktioniert wie auf den Einrichtungsseiten für Conversation und Roleplay:
 
-| Schaltfläche | Was sie tut |
+| Schaltfläche | Funktion |
 | --- | --- |
 | **Einrichtung importieren** | Lädt eine gespeicherte Einrichtungsdatei. Auf schmalen Bildschirmen zeigt sie nur ihr Symbol. |
 | **Einrichtung herunterladen** | Speichert diese Einrichtung als Datei. Auf schmalen Bildschirmen zeigt sie nur ihr Symbol. |
@@ -71,9 +87,9 @@ Ist der Agent **Hierarchical Maps** heruntergeladen (er heißt jetzt World Maps,
 | Genre | Fantasy | Mehrfachauswahl, eigene Einträge möglich. |
 | Tone | Heroic | Mehrfachauswahl. |
 | Difficulty | Normal | **Casual**, **Normal**, **Hard** oder **Brutal**. Höhere Stufen machen Kämpfe schwieriger: In einem MRPG-Spiel gibt es mehr und stärkere Gegner (siehe [Kämpfe in einem MRPG-Spiel](combat.md#battles-in-an-mrpg-game)), in einem Legacy-Spiel treffen Gegner härter (siehe [Skalierung nach Schwierigkeit](combat.md#difficulty-scaling)). |
-| Altersfreigabe (nur sexuelle Inhalte) | SFW | **SFW** oder **NSFW**. Sie entscheidet nur über sexuelle Inhalte. NSFW erlaubt explizite Szenen, erzwingt sie aber nicht. |
-| Erzählstil | Standard | **Sanft** macht den GM weniger belastend. Siehe [Erzählstil, Gewalt und inhaltliche Grenzen](#story-style-violence-and-content-boundaries). |
-| Gewalt | Ernst (SFW) oder Explizit (NSFW) | **Mild**, **Ernst** oder **Explizit**. Unabhängig von der Altersfreigabe. |
+| Altersfreigabe (nur sexuelle Inhalte) | SFW | **Jugendfrei** oder **Nicht jugendfrei**. Gilt nur für sexuelle Inhalte. Die Freigabe „Nicht jugendfrei“ erlaubt sexuelle Inhalte, erzwingt sie aber nicht. |
+| Story style (Erzählstil) | Standard | **Gentle** (Behutsam) lässt den GM weniger belastend erzählen. Siehe [Game Mode: Erzähleinstellungen](story-settings.md). |
+| Gewalt | Ernst (Jugendfrei) oder Drastisch (Nicht jugendfrei) | **Mild**, **Ernst** oder **Drastisch**. Wird unabhängig von der Altersfreigabe eingestellt. |
 | Inhaltliche Grenzen | Keine | Themen, die der GM aus der Geschichte heraushält. |
 | Language | English | Der gesamte Text im Spiel wird in dieser Sprache geschrieben. |
 | Game Master | Standalone GM | **Character GM** nutzt eine deiner Charakterkarten als GM. |
@@ -86,46 +102,21 @@ Ist der Agent **Hierarchical Maps** heruntergeladen (er heißt jetzt World Maps,
 | Start Muted | Off | Startet das Spiel mit stummgeschaltetem Audio. |
 | Game-Darstellung | Standard | Siehe unten. |
 
+<a id="the-gentle-story-style"></a><a id="change-them-during-a-game"></a>
+<a id="content-boundaries"></a>
+<a id="edit-the-rating-guidelines"></a>
+
 ### Erzählstil, Gewalt und inhaltliche Grenzen
 
-Der Abschnitt **Welt** hat vier Einstellungen, die bestimmen, was die Geschichte enthalten darf und wie hart sie dich trifft. Sie stehen gemeinsam unter **Altersfreigabe**. Bis auf die Altersfreigabe kannst du alle auch nach Spielbeginn ändern. Siehe [Während eines Spiels ändern](#change-them-during-a-game).
+Im Schritt **Welt** gibt es vier Einstellungen, die festlegen, was in der Geschichte vorkommen darf und wie belastend es wird: **Altersfreigabe (sexuelle Inhalte)**, **Erzählstil** (**Standard** oder das weniger belastende **Behutsam**), **Gewalt** und **Inhaltliche Grenzen** (Themen, die der GM aus der Geschichte heraushält). Nach dem Spielstart kannst du alle außer der Altersfreigabe unter **Chat-Einstellungen → Prompt-Preset** ändern. Siehe [Game Mode: Erzähleinstellungen](story-settings.md), darunter [Inhaltliche Grenzen](story-settings.md#content-boundaries) und [Die Richtlinien für die Altersfreigabe bearbeiten](story-settings.md#edit-the-rating-guidelines).
 
-| Einstellung | Was sie bestimmt |
-| --- | --- |
-| **Altersfreigabe** | **SFW**: eine Geschichte für ein allgemeines Publikum. Romantik und Zuneigung bleiben bei Händchenhalten, Umarmungen und Küssen; Sexszenen werden ausgeblendet. **NSFW**: Sexszenen dürfen explizit beschrieben werden. Über nichts anderes entscheidet diese Einstellung. |
-| **Erzählstil** | **Standard**: Fehler und Pech haben spürbare Folgen. **Sanft**: echte Herausforderungen, aber Rückschläge arten nicht in Bestrafung oder Trauma aus. |
-| **Gewalt** | **Mild**, **Ernst** oder **Explizit**: wie Gewalt dargestellt wird. Anfangs gilt **Ernst** bei SFW und **Explizit** bei NSFW, wie es die jeweilige Freigabe schon immer vorgesehen hat. |
-| **Inhaltliche Grenzen** | Themen, die du nie in der Geschichte haben möchtest, eines pro Zeile, etwa `harm to animals`. |
-
-#### Der Erzählstil Sanft
-
-Wähl **Sanft**, wenn du die Geschichte und ihre Charaktere genießen möchtest, ohne dass der GM jeden Fehltritt bestraft. Mit **Sanft** gilt:
-
-- Rückschläge kosten Zeit, Ansehen, Ressourcen oder einen Umweg. Der GM reagiert darauf nicht mit Verletzungen, Demütigung, dem Verlust einer dir nahestehenden Person oder einem Trauma, auf das du nicht hingesteuert hast.
-- Der GM fordert nur dann eine Fertigkeitsprobe, wenn das eigene Können oder die Entscheidung deines Charakters zählt. Er würfelt nie gegen etwas, das dein Charakter nicht kontrollieren kann, etwa eine Behinderung, eine Erkrankung, seinen Körper oder seine Herkunft. Siehe [Fertigkeitsproben in einem sanften Spiel](dice-and-skill-checks.md#skill-checks-in-a-gentle-game).
-- Die Welt wird mit Wärme geplant: Handlungsbögen wachsen ebenso aus Hoffnungen und Beziehungen wie aus Verletzungen, und Wendungen überraschen dich, statt dich zu hintergehen.
-
-**Sanft** ersetzt nur die eingebauten GM-Anweisungen. Hast du einen eigenen **GM Prompt** geschrieben, behält der GM deinen Text. Kampf, Schaden und die Schwierigkeitseinstellung funktionieren in beiden Stilen gleich.
-
-#### Inhaltliche Grenzen
-
-Schreib ein Thema pro Zeile, höchstens 40 Themen und insgesamt 2.000 Zeichen. Alles jenseits einer dieser Grenzen wird weggelassen. Der GM behandelt jedes Thema als feste Grenze, die über Freigabe, Ton, der Persönlichkeit jedes Charakters und der Handlung steht. Er spricht diese Themen nicht an, nutzt sie nicht als Drohung, Wendung oder Hintergrundgeschichte und deutet sie auch nicht an. Bringst du selbst eines zur Sprache, hält der GM es kurz und geht weiter. Die Grenzen gelten in beiden Erzählstilen und bei beiden Freigaben, und deine eigenen Altersfreigabe-Richtlinien können sie nicht aufheben.
-
-> **Hinweis:** Die Geschichte wird von einem KI-Modell geschrieben. Marinara kann daher nicht garantieren, dass ein aufgeführtes Thema niemals vorkommt. Falls doch eines auftaucht, wähle per Swipe eine andere Antwort oder bearbeite sie.
-
-#### Die Altersfreigabe-Richtlinien bearbeiten
-
-Klapp unter den Freigabeschaltflächen **Altersfreigabe-Richtlinien bearbeiten** auf, um den Text zu sehen, den der GM für die gewählte Freigabe, Gewalt und den Erzählstil erhält. Bearbeite ihn, um eigene Inhaltsregeln für dieses Spiel festzulegen, oder klick auf **Auf Standard zurücksetzen**, um zum eingebauten Text zurückzukehren. Solange du ihn unverändert lässt, folgt er deiner Auswahl für Freigabe, Gewalt und Stil.
-
-#### Während eines Spiels ändern
-
-Öffne **Chat-Einstellungen → Prompt-Preset**. In einem Spiel enthält dieser Abschnitt auch **Erzählstil**, **Gewalt**, **Inhaltliche Grenzen** und **Altersfreigabe-Richtlinien**. Änderungen gelten ab dem nächsten Zug. Die Altersfreigabe selbst steht nach dem Erstellen des Spiels fest.
-
-Ein Prompt-Preset kann ebenfalls Erzählstil, Gewaltstufe und Grenzen enthalten, damit du sie in jedem Spiel wiederverwenden kannst. Siehe [Game-Story-Einstellungen](../prompts/presets.md#game-story-settings).
+<a id="choose-rules"></a>
 
 ### Regeln auswählen
 
 **Rules** erscheint nur bei einem neuen Spiel und nur, wenn mindestens ein Regelsatz installiert ist. **Marinara's own rules** ist der Standard: die eingebauten d20-Proben und der Bogen mit sechs Attributen. Ein Regelsatz wie **5e (SRD 5.1)** ersetzt sie durch die eigenen Proben und den eigenen Charakterbogen eines Tischrollenspielsystems und kann auch Kämpfe nach seinen eigenen Regeln austragen. Die Einrichtungsseite zeigt, was jeder Regelsatz abdeckt. Sobald das Spiel erstellt ist, steht die Wahl fest. Siehe [Mit einem Regelsatz spielen](rulesets.md).
+
+<a id="the-gm-intro-message"></a>
 
 ### Die Intro-Nachricht des GM
 
@@ -135,7 +126,7 @@ Ein Prompt-Preset kann ebenfalls Erzählstil, Gewaltstufe und Grenzen enthalten,
 - **Defined** (festgelegt): Tipp die erste Nachricht genau so ein, wie sie lauten soll. Das Spiel beginnt mit diesem Text, und eine Neugenerierung liefert denselben Text.
 - **Guided** (geführt): Beschreib, wie der Anfang verlaufen soll, etwa wo er beginnt und wer da ist. Der GM schreibt die Eröffnung danach.
 
-Der Text darf bis zu 8.000 Zeichen lang sein. Er darf keine doppelten geschweiften Klammern enthalten, ein **Guided**-Text auch keine eckigen Klammern. Das Feld sagt dir, wenn sich der Text nicht verwenden lässt. Die Story einer Welt kann ihr eigenes Intro festlegen. Das Feld zeigt es dann als gesperrt an, und du kannst es nicht ändern.
+Der Text darf bis zu 8.000 Zeichen lang sein. Er darf keine doppelten geschweiften Klammern enthalten, ein **Guided**-Text auch keine eckigen Klammern. Das Feld sagt dir, wenn sich der Text nicht verwenden lässt. Manche Spiele bringen ein vom Ersteller festgelegtes Intro mit. Das Feld zeigt es dann als gesperrt an, und du kannst es nicht ändern.
 
 ### Storyboard Optimized
 
@@ -151,13 +142,28 @@ Tipp ein, was dein Charakter tut oder sagt, und schick es ab. Der GM antwortet, 
 
 Die Sprechblasen-Schaltfläche neben der Schaltfläche für Dateianhänge legt fest, an wen deine Nachricht geht. Ihr Tooltip lautet **Choose who to address** (wähle, wen du ansprichst).
 
-| Modus | Was er macht |
+| Modus | Wirkung |
 | --- | --- |
 | Standard | Deine Nachricht geht als Handlung oder Dialogzeile in die Szene. Der GM und deine Party reagieren innerhalb der Geschichte. |
 | **Talk to Party** (mit der Party sprechen) | Ergänzt die Markierung `[To the party]` und spricht deine Begleiter an. Erscheint nur, wenn deine Party nicht leer ist. |
 | **Talk to GM** (mit dem GM sprechen) | Ergänzt die Markierung `[To the GM]` und fragt den GM außerhalb der Rolle, etwa „Weiß mein Charakter etwas über den Tempel?“ |
 
 Der aktive Modus trägt im Menü die Markierung **On**. Klick denselben Eintrag noch einmal an, um ihn auszuschalten.
+
+<a id="interrupt-the-gm"></a>
+
+### Den GM unterbrechen
+
+Während der GM schreibt, kannst du ihm mit der Schaltfläche **Unterbrechen** ins Wort fallen. Was du eingibst, wird erst gesendet, wenn du es abschickst.
+
+1. Klick auf **Interrupt**. Ein Fenster mit dem Titel **Attempt to Interrupt?** öffnet sich.
+2. Wähle eine Möglichkeit:
+   - **No** (Nein) bricht ab und lässt den GM weiterschreiben.
+   - **Unterbrechung erzwingen** stoppt die Erzählung sofort. Der GM erfährt nicht, dass du ihn unterbrochen hast. Dein Eingabefeld bekommt einen grünen Rahmen.
+   - **Yes** (Ja) versucht eine Unterbrechung innerhalb der Geschichte, gegen die sich der GM wehren kann. Dein Eingabefeld färbt sich rot, die App weist mit „using dice recommended“ auf Würfel hin, und die Würfel-Schaltfläche pulsiert. Ein Würfelwurf kann helfen.
+3. Tipp deine Nachricht ein und schick sie ab.
+
+Wenn du es dir anders überlegst, drück **Fortsetzen**. Damit verwirfst du die vorgemerkte Unterbrechung, und die Erzählung geht weiter.
 
 ## Die Tools unter der Erzählung
 
@@ -166,6 +172,8 @@ Unter der Erzählbox findest du **Protokolle** (alles, was der GM erzählt hat),
 Auf einem Handy oder einem Tablet im Hochformat gibt es dafür eine einzige Schaltfläche **Aktionen**. Sie öffnet unten ein Panel mit **Protokolle**, **Inventar**, **Kampf**, **Karte**, **Gruppe**, **Journal**, **Würfeln** und **Erzählung einklappen**, jeweils mit einer kurzen Erklärung. **Karte**, **Gruppe** und **Journal** öffnen den jeweiligen Tab im Spiel-Panel. **Würfeln** öffnet dieselbe Würfelauswahl wie die Würfelschaltfläche im Nachrichtenfeld (sie ist bereit, wenn du mit dem Schreiben an der Reihe bist). Zeigt dir der GM eine Notiz oder ein Buch, werden **Inventar** und **Kampf** nicht angeboten. Tipp außerhalb des Panels, auf **Schließen** oder wische zurück, um es zu schließen.
 
 Die Schaltflächen zum Ändern einer Zeile (**Bearbeiten**, **Kopieren**, **Übersetzen** und **Vor dieser Entscheidung verzweigen**) stehen am Computer in der Ecke der Erzählbox. Halte auf einem Handy stattdessen die Erzählbox gedrückt: Es öffnet sich ein Panel mit **Bearbeiten**, **Kopieren**, **Verzweigung** und **Übersetzen**, wie beim Gedrückthalten einer Chat-Nachricht.
+
+<a id="the-games-controls"></a>
 
 ## Die Bedienelemente des Spiels
 
@@ -195,11 +203,13 @@ Am Computer öffnen sich die Bedienelemente über Schaltflächen nahe der oberen
 | **Game Assets** (Spielressourcen, der Ordner) | Szenenmedien und der Asset Browser. Siehe [Game-Assets](game-assets.md). |
 | **Connected chat** (verknüpfter Chat) | Erscheint, wenn das Spiel mit einer Conversation verknüpft ist. Siehe [Verknüpfte Chats](../chats/connected-chats.md#switching-between-connected-chats). |
 
-Wähl ein Tool, um es am Computer in einem verschiebbaren Fenster oder am Handy in einem Panel über die ganze Breite zu öffnen. Am Computer ziehst du die Schaltfläche eines Tools, um sie zu verschieben. Am Handy verschiebst du das Drei-Punkte-Menü oder entsperrst es, um die Tools darin neu anzuordnen. Siehe [Steuerungsfenster und ihre Schaltflächen](../chats/chat-settings.md#control-windows-and-their-buttons).
+Wähl ein Tool, um es am Computer in einem verschiebbaren Fenster oder am Handy in einem Panel über die ganze Breite zu öffnen. Am Computer ziehst du die Schaltfläche eines Tools, um sie zu verschieben. Am Handy verschiebst du das Drei-Punkte-Menü oder entsperrst es, um die Tools darin neu anzuordnen. Siehe [Steuerungsfenster und ihre Schaltflächen](../chats/windows-and-layouts.md#control-windows-and-their-buttons).
 
 Du kannst ein Bedienelement auch in **Chat-Einstellungen** behalten. Öffne sein Fenster und wähle **Zurück in die Chat-Einstellungen verschieben**. Es erscheint dann dort als aufklappbarer Abschnitt, und über seine Schaltfläche zum Herauslösen wird es wieder ein Fenster. Jedes Spiel speichert deine Auswahl. **Ansicht zurücksetzen** stellt die ursprüngliche Anordnung wieder her.
 
 **Character Profiles** (Charakterprofile) bleibt am Computer wie am Handy außerhalb von Chat tools. Zieh seine Porträt-Schaltfläche, wohin du willst, und öffne es dann, um ein Partymitglied zu wählen und seinen Charakterbogen anzusehen oder zu bearbeiten. Am Handy hat auch **Map** (Karte) eine eigene verschiebbare Schaltfläche. Beide folgen deinem Chat-Widget-Stil, speichern ihre Position für dieses Spiel und lassen sich aus ihrem geöffneten Fenster heraus sperren.
+
+<a id="choosing-a-model"></a>
 
 ## Ein Modell auswählen
 
@@ -219,6 +229,8 @@ Game Mode stellt drei Arten von KI-Anfragen:
 1. **Weltgenerierung.** Einmal, wenn du auf **Start** klickst. Eine große Anfrage, die den Weltüberblick, die Startkarte, NPCs, die Bögen der Party und die Widgets zurückliefert.
 2. **Spielzüge.** Jede Nachricht baut einen frischen Prompt mit dem aktuellen Zustand. Der GM erzählt und aktualisiert die Welt. Die Berechnungen der Kampfrunden übernimmt die Engine, nicht das Modell, so bleiben die Ergebnisse fair.
 3. **Sitzungszusammenfassungen.** Beendest du eine Sitzung, schreibt der GM eine Rückschau und Notizen zur Kontinuität. Startest du die nächste, schreibt er eine kurze Überleitung. Ältere Sitzungen werden zu Zusammenfassungen verdichtet, damit lange Kampagnen ins Modell passen.
+
+<a id="optional-tool-planning-and-lore-searches"></a>
 
 ## Optionale Tool-Planung und Lorebook-Suche
 
@@ -243,6 +255,8 @@ Mit **Agentenausgaben prüfen** kannst du prüfen, was ein Agent produziert hat.
 
 ## Fehlerbehebung
 
+<a id="world-generation-fails-with-a-json-or-422-error"></a>
+
 ### Die Weltgenerierung scheitert mit einem JSON- oder 422-Fehler
 
 Meistens konnte das Modell das vollständige JSON nicht liefern. Probier der Reihe nach Folgendes.
@@ -255,25 +269,14 @@ Hat ein Aufruf fast geklappt, bietet Marinara das Fenster **Repair JSON** an. Be
 
 ### Der GM erzählt fröhlich, obwohl du einen düsteren Ton gewählt hast
 
-Prüf, ob der **Erzählstil** des Spiels auf **Standard** steht: **Sanft** hält Rückschläge absichtlich leicht (siehe [Der Erzählstil Sanft](#the-gentle-story-style)). Manche Modelle bleiben gut gelaunt. Trag bei der Einrichtung im Feld **Vorlieben** eine klare Anweisung ein, etwa „keep narration grim, do not soften failures“. Oder wechsle auf ein Modell, dessen Grundton zum Ton passt.
+Prüf, ob der **Erzählstil** des Spiels auf **Standard** steht: **Gentle** hält Rückschläge absichtlich leicht (siehe [Der Erzählstil Gentle](story-settings.md#the-gentle-story-style)). Manche Modelle bleiben gut gelaunt. Trag bei der Einrichtung im Feld **Vorlieben** eine klare Anweisung ein, etwa „keep narration grim, do not soften failures“. Oder wechsle auf ein Modell, dessen Grundton zum Ton passt.
+
+<a id="the-model-declines-a-turn"></a>
 
 ### Das Modell lehnt einen Zug ab
 
-Eine Benachrichtigung meldet **Das Modell hat diese Anfrage abgelehnt**, wenn das Modell den Zug nicht schreiben wollte. Manche Modelle lehnen bestimmte Formulierungen in den Altersfreigabe-Richtlinien eines Spiels, einem Preset oder einer Charakterkarte ab. Versuch der Reihe nach:
+Die Toast-Meldung **The model declined this request** erscheint, wenn das Modell den Zug nicht schreiben wollte. Manche Modelle lehnen bestimmte Formulierungen in den Richtlinien zur Altersfreigabe eines Spiels, einem Preset oder einer Charakterkarte ab. Versuch der Reihe nach Folgendes:
 
 1. Versuch den Zug erneut. Manche Ablehnungen treten nur einmal auf.
 2. Falls du die Altersfreigabe-Richtlinien bearbeitet hast, öffne **Chat-Einstellungen → Prompt-Preset** und setze **Altersfreigabe-Richtlinien** auf den eingebauten Text zurück.
 3. Probier ein anderes Modell für dieses Spiel.
-
-## Wo welches Thema steht
-
-- [Game Mode: Kampf](combat.md): Begegnungen, das Aktionsmenü, die Schadensberechnung und Quick-Time-Events.
-- [Game Mode: MRPG-Klassen](mrpg-classes.md): Klassenwahl, Werte, Stufen und Beförderungen, den Klassenbogen, geteilte Spiele und die Umstellung eines Legacy-Spiels.
-- [Game Mode: Party und NPCs](party-and-npcs.md): Character Profiles, Charakterbögen und das Adventure Journal.
-- [Game Mode: Sitzungen und Spielstände](sessions-and-saves.md): Sitzungen beenden und starten, Verlauf und Checkpoints.
-- [Game Mode: Karte, Zeit und Wetter](map-time-weather.md): Kartenansichten, die Uhr, Wetter und Moral.
-- [Game Mode: Würfel und Fertigkeitsproben](dice-and-skill-checks.md): das Würfelmenü und die Regeln für Fertigkeitsproben.
-- [Game Mode: HUD-Widgets](hud-widgets.md): die Status-Widgets auf dem Bildschirm.
-- [Game-Assets](game-assets.md): die Bibliothek für Musik, Sound, Sprites und Hintergründe.
-- [Anleitung zum Storyboard-Agenten](storyboard.md): Storyboards für Game Mode und Roleplay.
-- [Roleplay Mode: Erste Schritte](../roleplay/getting-started.md): Author's Notes funktionieren hier genauso.

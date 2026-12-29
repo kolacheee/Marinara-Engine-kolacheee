@@ -40,9 +40,24 @@ Si no funcionó:
 
 ## Claude (Subscription)
 
-Las secciones a partir de aquí son ajustes opcionales. No los necesitas para chatear.
+Este servicio usa tu plan de Claude a través de Claude Code. Marinara usa el Claude Code de tu computadora cuando es al menos tan reciente como la versión que Marinara necesita, salvo que `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI` sea `false`. Si no, usa su propia copia de Claude Code.
 
-Este servicio usa tu plan de Claude a través de Claude Code. Tiene tres controles adicionales en el editor del modelo (**Edit model**, Editar modelo): la caché de prompts, **Fast mode** (Modo rápido) y **Diagnose model routing** (Diagnosticar el enrutamiento del modelo).
+Marinara inicia Claude Code con sus estadísticas de uso, sus informes de errores y su búsqueda de actualizaciones desactivados. Para volver a activarlos, añade la línea `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=`, sin nada después del `=`, al [archivo `.env`](../CONFIGURATION.md#edit-the-env-file) de la computadora que ejecuta Marinara.
+
+El editor del modelo (**Edit model**, Editar modelo) tiene tres controles adicionales para este servicio: la caché de prompts, **Fast mode** (Modo rápido) y **Diagnose model routing** (Diagnosticar el enrutamiento del modelo). Se describen más abajo. No los necesitas para chatear.
+
+<a id="when-marinara-downloads-claude-code"></a>
+
+### Cuándo Marinara descarga Claude Code
+
+Marinara instalado desde el código fuente en una computadora, o en Docker, incluye su propia copia de Claude Code. La app de escritorio no la incluye, y por eso ocupa unos 400 MB menos. Si la app de escritorio no encuentra en tu computadora un Claude Code lo bastante reciente, descarga su copia la primera vez que pruebas la cuenta o envías un mensaje con ella. En Android no hay copia que descargar, así que Marinara usa el Claude Code instalado en Termux.
+
+- La descarga pesa unos 190 MB y ocupa unos 400 MB de disco en la carpeta de datos.
+- Viene del registro de npm, a través de tu [proxy saliente](../CONFIGURATION.md#outbound-http-proxy) si configuraste uno. Marinara comprueba el archivo antes de usarlo.
+- Hasta entonces, la ventana donde añades la cuenta y **Provider tests** (Pruebas de conexión) en el editor del modelo indican que Marinara descargará Claude Code y cuánto ocupa. Durante la descarga muestran su progreso. Un mensaje que envíes espera hasta que termine la descarga.
+- Aun así, tienes que iniciar sesión una vez con `claude login`, como en el paso 2 al añadir la cuenta.
+
+Si la descarga falla, el editor del modelo muestra qué salió mal. Haz clic en **Try again** (Intentar de nuevo), o instala Claude Code por tu cuenta con `npm i -g @anthropic-ai/claude-code` y vuelve a probar la cuenta. Marinara usa esa instalación salvo que `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI` sea `false`. Para desactivar la descarga, define `CLAUDE_SUBSCRIPTION_DOWNLOAD_CLI=false` (consulta [Integraciones y extras](../CONFIGURATION.md#integrations-and-extras)).
 
 ### Caché de tokens extendida
 
@@ -79,13 +94,13 @@ Este servicio ejecuta la Grok CLI en la computadora de Marinara. Dos cosas son d
 
 En el editor del modelo, **Use the Grok CLI default** (Usar el predeterminado de la Grok CLI) deja el modelo vacío para que la CLI elija el suyo. El editor señala `grok-composer-2.5-fast` como el modelo que suele ser más seguro para roleplay, porque Marinara ejecuta la CLI sin interfaz (headless), con las herramientas, la memoria, la búsqueda web, los planes y los subagentes propios de Grok desactivados.
 
-Marinara también excluye lo que la CLI cargaría de tu carpeta de inicio para tareas de programación: reglas de Claude Code y Cursor, archivos `CLAUDE.md`, skills, hooks y servidores MCP. Tus solicitudes de chat a xAI no los incluyen y cada solicitud es más pequeña. Los recuentos de tokens de las respuestas de Grok vienen de la propia CLI, incluidos los tokens que xAI leyó de su caché.
+Marinara también impide que la CLI cargue los archivos y ajustes de programación de tu carpeta de inicio: reglas de Claude Code y Cursor, archivos `CLAUDE.md`, skills, hooks y servidores MCP. Tus solicitudes de chat a xAI no los incluyen y cada solicitud es más pequeña. Los recuentos de tokens de las respuestas de Grok vienen de la propia CLI, incluidos los tokens que xAI leyó de su caché.
 
 ## Uso del plan
 
 Las conexiones Claude (Subscription) y OpenAI (ChatGPT) pueden mostrar cuánto has usado de los límites de tu plan.
 
-1. Haz clic en **⋯** en la fila de la conexión, elige **Editar conexión** y abre **Usage and balance** (Uso y saldo).
+1. Haz clic en **⋯** en la fila de la conexión, elige **Edit connection** (editar cuenta) y abre **Usage and balance** (uso y saldo).
 2. Si las lecturas externas están desactivadas, haz clic en **Turn on** (Activar).
 3. Activa **Show the usage meter on the card** (Mostrar el medidor de uso en la tarjeta) y luego guarda.
 

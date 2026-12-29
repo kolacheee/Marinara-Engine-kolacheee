@@ -82,13 +82,13 @@ Uma maldição, um deus ou outro grande poder pode prender um lugar a uma condi�
 
 Uma condição fixa cobre o lugar e tudo dentro dele, então fixar uma região também fixa suas cidades. Quando as condições se sobrepõem, o lugar mais próximo prevalece, então uma cidade dentro de uma região amaldiçoada pode manter seu próprio clima. Uma condição fixa também pode cobrir o mundo inteiro. A cena não pode removê-la pedindo outro clima; só o GM pode fazer isso.
 
-Para ver o clima na tela, ative **Dynamic weather effects (rain, snow, fog, etc.)** nas configurações de aparência. Ela vem ativada por padrão. Partículas de chuva, neve e neblina aparecem então sobre o jogo e combinam com o clima e a hora do dia. Veja [Configurações de aparência](../appearance/appearance-settings.md).
+Para ver o clima na tela, ative **Settings → Appearance → Weather effects** (Configurações → Aparência → Efeitos de clima dinâmicos: chuva, neve, neblina etc.). Ela vem ativada por padrão. Partículas de chuva, neve e neblina aparecem então sobre o jogo e combinam com o clima e a hora do dia. Veja [Configurações de aparência](../appearance/appearance-settings.md).
 
 ## Moral da equipe
 
 O jogo mantém uma pontuação oculta de moral da equipe, de 0 a 100. Ela tem cinco níveis, do mais baixo ao mais alto: Broken, Low, Steady, High e Inspired.
 
-O moral sobe quando você vence uma luta, conclui uma missão ou encontra um tesouro. Ele cai quando você perde uma luta, falha em uma missão ou perde um aliado. Com o tempo, ele volta aos poucos para o meio. O moral não aparece como número. Ele dá cor à maneira como o GM descreve o humor da equipe. Ele não muda as suas rolagens de dados.
+O moral sobe quando você vence uma luta, conclui uma missão ou encontra um tesouro. Ele cai quando você perde uma luta, falha em uma missão ou perde um aliado. Com o tempo, ele volta aos poucos para o meio. O moral não aparece como número. O moral afeta a maneira como o GM descreve o humor da equipe. Ele não muda as suas rolagens de dados.
 
 ## Guias relacionados
 

@@ -11,7 +11,9 @@ Zapisz kopię danych aplikacji Marinara Engine, aby móc je później przywróci
 
 Plik `.zip` mieści wiele plików. Obie opcje i przywracanie danych są w sekcji **Ustawienia → Dane → Kopie zapasowe i przywracanie**.
 
-**Zanim zaczniesz:** na komputerze, na którym działa aplikacja Marinara Engine, te narzędzia działają od razu. Aby użyć ich z telefonu, tabletu lub innego urządzenia, ustaw sekret administratora na serwerze i wpisz tę samą wartość w **Ustawienia → Zaawansowane → Bezpieczeństwo**. Sekret administratora to hasło w pliku `.env` serwera, zapisane jako `ADMIN_SECRET`. Zobacz sekcję "Privileged APIs (ADMIN_SECRET)" w dokumencie [Konfiguracja serwera](../CONFIGURATION.md) oraz przewodnik [Dostęp zdalny](../REMOTE_ACCESS.md).
+**Zanim zaczniesz:** na komputerze, na którym działa aplikacja Marinara Engine, te narzędzia działają bez dodatkowej konfiguracji. Aby użyć ich z telefonu, tabletu lub innego urządzenia, ustaw sekret administratora na serwerze i wpisz tę samą wartość w **Ustawienia → Zaawansowane → Bezpieczeństwo**. Sekret administratora to hasło w pliku `.env` serwera, zapisane jako `ADMIN_SECRET`. Zobacz sekcję "Privileged APIs (ADMIN_SECRET)" w dokumencie [Konfiguracja serwera](../CONFIGURATION.md) oraz przewodnik [Dostęp zdalny](../REMOTE_ACCESS.md).
+
+<a id="download-backup"></a>
 
 ## Pobierz kopię zapasową
 
@@ -34,6 +36,8 @@ W systemie Android nie masz dostępu do folderu danych aplikacji. Użyj **Pobier
 
 Jeśli operacja się nie powiedzie: po komunikacie "Backup preparation timed out after one hour." spróbuj ponownie. Jeśli nie da się pobrać kopii z innego urządzenia, sprawdź sekret administratora (opis wyżej).
 
+<a id="automatic-backups"></a>
+
 ## Automatyczne kopie zapasowe
 
 Marinara może regularnie tworzyć pełną kopię zapasową na komputerze, na którym działa.
@@ -50,6 +54,8 @@ Automatyczne kopie leżą w folderze `backups/` wewnątrz folderu danych. Najnow
 Każde wykonanie wymaga wolnego miejsca na jeszcze jedno pełne archiwum, ponieważ poprzednia kopia pozostaje na dysku aż do zakończenia nowej. Jeśli miejsca nie wystarcza, Marinara pomija wykonanie i wyświetla przyczynę obok ustawienia. Ponawia próbę po zwolnieniu miejsca.
 
 > **Wskazówka:** Przechowuj drugą kopię poza folderem danych. Awaria dysku lub usunięcie danych aplikacji usuwa też automatyczne kopie zapasowe.
+
+<a id="export-a-profile"></a>
 
 ## Eksport profilu
 
@@ -78,17 +84,20 @@ Profil natywny zachowuje kod Personal Extension, lecz nie zachowuje informacji o
 5. Przeczytaj treść okna **Importuj profil**. Pokazuje dane znalezione przez aplikację Marinara. Elementy już obecne w aplikacji Marinara są zastępowane wersjami z pliku, chyba że wybierzesz [dodawanie tylko brakujących elementów](#only-add-whats-missing).
 6. Kliknij **Importuj**, albo **Anuluj**, aby przerwać. Przycisk wyświetli **Importowanie profilu...**. Marinara najpierw zapisuje kopię zabezpieczającą twoich danych, a potem pojawia się pasek postępu. Po zakończeniu zobaczysz potwierdzenie importu.
 
-Jeśli operacja się nie powiedzie:
+Jeśli to nie zadziałało:
 
 - Poza adresami `localhost`, `127.0.0.1` i `[::1]` import profilu wymaga HTTPS. Komunikat błędu brzmi "Profile import requires HTTPS outside local development." Otwórz aplikację Marinara Engine przez adres HTTPS.
 - Jeśli w pliku `.zip` brakuje części multimediów, import i tak się kończy. Ostrzeżenie zawiera listę brakujących plików, a Marinara importuje pozostałe dane.
 - Jeśli na dysku brakuje miejsca na kopię zabezpieczającą, nic nie jest importowane. Komunikat błędu zaczyna się od "Nothing was imported, because a safety copy could not be saved first." Zwolnij mniej więcej tyle miejsca, ile zajmuje pełna kopia zapasowa, i ponów import.
+- Jeśli kopia bezpieczeństwa nie mogła objąć pliku, który import miałby zastąpić, nic nie zostanie zaimportowane. Komunikat błędu podaje nazwę pliku. Zamknij każdą aplikację, w której jest otwarty, a potem zaimportuj profil ponownie.
 
 Jeśli zaimportujesz ten sam profil dwukrotnie, Marinara zaktualizuje istniejące elementy zamiast je powielać. Profile z dużo starszych wersji mogą jednak utworzyć duplikaty.
 
+<a id="only-add-whats-missing"></a>
+
 ### Dodawanie tylko brakujących elementów
 
-Żeby odzyskać coś usuniętego bez utraty późniejszych zmian, włącz **Keep my current versions, only add what's missing** (zachowaj moje bieżące wersje, dodaj tylko brakujące elementy) pod przyciskiem **Importuj profil (JSON/ZIP)**, a potem wykonaj import jak powyżej. Każdy element i plik już obecny w aplikacji Marinara pozostaje bez zmian, a dodawane jest tylko to, czego w niej brakuje. Obejmuje to wszystko, co usunięto od zapisania pliku, na przykład pojedyncze wiadomości lub wpisy lorebooków, a nie tylko element, który chcesz odzyskać. Pamięć długoterminowa liczy się jako jeden element: jeśli Marinara już jakąś ma, pamięć z pliku nie jest dodawana.
+Żeby odzyskać coś usuniętego bez utraty późniejszych zmian, włącz **Keep my current versions, only add what's missing** (zachowaj moje bieżące wersje, dodaj tylko brakujące elementy) pod przyciskiem **Importuj profil (JSON/ZIP)**, a potem wykonaj import jak powyżej. Każdy element i plik już obecny w aplikacji Marinara pozostaje bez zmian, a dodawane jest tylko to, czego w niej brakuje. Obejmuje to wszystko, co usunięto od zapisania pliku, na przykład pojedyncze wiadomości lub wpisy lorebooków, a nie tylko element, który chcesz odzyskać. Pamięć długoterminowa liczy się jako jeden element. Jeśli w aplikacji Marinara Engine jest już pamięć długoterminowa, pamięć z pliku nie zostanie dodana.
 
 Nic nie jest zastępowane, więc Marinara nie zapisuje kopii zabezpieczającej, a **Cofnij ostatni import** nadal cofa import poprzedzający ten.
 
@@ -104,7 +113,7 @@ Przed każdym importem zastępującym elementy Marinara zapisuje pełną kopię 
 
 Cofnięcie przywraca twoje wersje elementów i plików zastąpionych przez ostatni import. Jeśli po imporcie zmienisz któryś z tych elementów, ta zmiana zostanie utracona. Wszystko inne pozostaje bez zmian, w tym elementy dodane przez import. Import można cofnąć raz, po czym kopia zabezpieczająca jest usuwana.
 
-Cofnięcie nie włącza ponownie tego, co import wyłączył ze względów bezpieczeństwa. Włącz ręcznie ponownie:
+Import wyłącza niektóre elementy ze względów bezpieczeństwa, a cofnięcie importu nie włącza ich ponownie. Te elementy włącz ponownie ręcznie:
 
 - swój aktywny motyw;
 - rozszerzenia osobiste (przejrzyj je ponownie w **Biblioteka → Rozszerzenia**);
@@ -117,7 +126,11 @@ Gałęzie czatów zastąpione przez import pozostają odłączone od czatu, z kt
 
 Profile z dużo starszych wersji tylko dodają elementy, więc Marinara nie zapisuje dla nich kopii zabezpieczającej i nie ma czego cofnąć.
 
-Kopia zabezpieczająca zajmuje tyle samo miejsca co pełna kopia zapasowa. Żeby zwolnić to miejsce bez cofania importu, kliknij **Usuń kopię bezpieczeństwa** w **Ustawienia → Dane → Kopie zapasowe i przywracanie**, a potem potwierdź. Twoje dane pozostaną bez zmian, ale nie będzie już można cofnąć tego importu. Jeśli import został przerwany, przycisk **Usuń kopię bezpieczeństwa** może pojawić się sam; takiej kopii nie można użyć do cofnięcia importu, ale nadal można ją usunąć.
+Jeśli Marinara zatrzyma się w trakcie importu albo jego cofania, na przykład z powodu przerwy w dostawie prądu, część twoich elementów może być już zastąpiona, a część nie. Przy następnym otwarciu aplikacji pojawi się komunikat "The last profile import or undo did not finish". Kliknij w nim **Open Backup & restore** (otwarcie sekcji kopii zapasowej i przywracania), a potem użyj **Undo last import** tak jak powyżej, aby przywrócić swoje wersje.
+
+Kopia zabezpieczająca zajmuje tyle samo miejsca co pełna kopia zapasowa. Żeby zwolnić to miejsce bez cofania importu, kliknij **Usuń kopię bezpieczeństwa** w **Ustawienia → Dane → Kopie zapasowe i przywracanie**, a potem potwierdź. Twoje dane pozostaną bez zmian, ale nie będzie już można cofnąć tego importu. Jeśli starsza wersja aplikacji Marinara Engine zatrzymała się w trakcie importu, przycisk **Delete safety copy** może pojawić się sam; wtedy kopii nie da się użyć do cofnięcia, ale nadal można ją usunąć.
+
+<a id="enter-your-keys-again"></a>
 
 ## Ponowne wpisanie kluczy
 
@@ -138,6 +151,8 @@ Niektóre ustawienia należą do instalacji, w której je ustawisz. Profil je po
 
 Import nigdy nie usuwa kluczy już zapisanych w tej samej instalacji.
 
+<a id="move-to-a-new-computer"></a>
+
 ## Przeniesienie danych na nowy komputer
 
 1. Zainstaluj aplikację Marinara Engine na nowym komputerze i uruchom ją. Zobacz [Instalacja](../INSTALLATION.md).
@@ -146,6 +161,8 @@ Import nigdy nie usuwa kluczy już zapisanych w tej samej instalacji.
 4. Wpisz ponownie klucze API zgodnie z opisem wyżej.
 
 Plik klucza z kopii zapasowej pomaga tylko wtedy, gdy ręcznie kopiujesz cały folder danych, jak opisano niżej.
+
+<a id="restore-by-hand"></a>
 
 ## Ręczne przywracanie
 

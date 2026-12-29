@@ -1,24 +1,52 @@
 # リモートアクセス: ログインとIP許可リスト
 
-このガイドでは、スマートフォン、ラップトップ、Dockerコンテナーなど、別のデバイスからMarinara Engineに接続する方法を説明します。自宅のWi-Fiにつないだスマートフォンで開くには、すぐ下の5つの手順だけで十分です。その後は、主な選択肢であるログイン、IP許可リスト、HTTPS、管理者用シークレットを説明します。リバースプロキシ、ログイン用プロキシ、「save blocked」というCSRFのメッセージについては、末尾の[参考](#reference)を参照してください。
+このガイドでは、スマートフォン、ラップトップ、Dockerコンテナーなど、別のデバイスからMarinara Engineに接続する方法を説明します。自宅のWi-Fiにつないだスマートフォンで開くには、すぐ下の手順だけで十分です。その後は、主な選択肢であるログイン、IP許可リスト、HTTPS、管理者用シークレットを説明します。リバースプロキシ、ログイン用プロキシ、「save blocked」というCSRFのメッセージについては、末尾の[参考](#reference)を参照してください。
 
 このガイド全体で使う言葉を先に整理します。
 
-- `.env`ファイル: Marinara Engineのフォルダー内、`package.json`と同じ場所にあるテキスト形式の設定ファイルです。
+- `.env`ファイル: サーバーが読み込むテキスト形式の設定ファイルです。場所はMarinaraのインストール方法によって異なります。[.envファイルの場所](#where-the-env-file-lives)を参照してください。
 - ループバック: サーバーを実際に動かしているコンピューター自身です。アドレスは`127.0.0.1`または`localhost`です。
 - リモートアクセス: サーバーを動かしているコンピューター以外のデバイスからMarinaraを開くことです。
 
-## 同じWi-FiのスマートフォンでMarinaraを開く
+<a id="open-marinara-on-your-phone-same-wi-fi"></a>
 
-自宅のコンピューターで動かしているMarinaraを、同じWi-Fiのスマートフォンやタブレットで開く、よくある使い方です。
+<a id="access-from-a-phone-or-tablet"></a>
 
-1. コンピューターで`start.bat`、`start.sh`、`start-termux.sh`、またはWindowsインストーラーのランチャーからMarinaraを起動します。ランチャーは、ほかのデバイスからの接続を許可します。代わりに`pnpm start`を実行する場合は、先に`.env`ファイルへ`HOST=0.0.0.0`を追加してください。DockerやPodmanでは、先に[別のデバイスからMarinaraを開く](installation/containers.md#open-marinara-from-another-device)の手順を行ってください。
-2. ログインを設定します。コンピューターで`http://localhost:7860`を開き、**設定 → 詳細設定 → アクセス**の**リモートログイン**でユーザー名とパスワードを設定します。(スマートフォンでMarinaraを開く方法もあります。アクセスを遮断するページで、サーバーログの1回限りのセットアップコードを入力できます。)
-3. コンピューターのローカルIPアドレスを調べます。Windowsでは`ipconfig`を実行し、**IPv4 Address**を確認します。macOSやLinuxでは`hostname -I`を実行します。`192.168.1.50`のような形式です。
-4. 同じWi-Fiにつないだスマートフォンのブラウザーで`http://192.168.1.50:7860`を開きます。アドレスは自分のものを使い、`PORT`を変更している場合はその番号を使ってください。
-5. ユーザー名とパスワードでサインインします。ブラウザーはサインインしたままになります。
+## スマートフォンやタブレットからのアクセス
 
-外出先や別のネットワークから接続しますか? Tailscaleを使ってください。[Tailscaleでどこからでも接続する](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale)を参照してください。iPhoneでは[iOSとiPadOS](installation/ios-pwa.md)を参照してください。ページが開かない場合は[トラブルシューティング](TROUBLESHOOTING.md)を参照してください。
+同じネットワークにあるスマートフォン、タブレット、別のコンピューターからMarinaraを開くには、次の手順を使います。別のネットワークにあるデバイスでは、代わりに[Tailscale](#connect-from-anywhere-with-tailscale)を使ってください。
+
+始める前に、ほかのデバイスからサーバーに接続できるようにします。
+
+- **ランチャー**(`start.bat`、`start.sh`、`start-termux.sh`、Windowsインストーラー): 何もする必要はありません。すべてのネットワークインターフェイスで待ち受けます。
+- **デスクトップアプリ:** [ほかのデバイスから接続できるようにする](installation/desktop-app.md#let-other-devices-connect)の手順に従ってください。
+- **DockerまたはPodman:** [別のデバイスからMarinaraを開く](installation/containers.md#open-marinara-from-another-device)の手順に従ってください。
+- **`pnpm start`:** `.env`に`HOST=0.0.0.0`を設定し、再起動してください。
+- **Androidアプリ:** アプリ内で動くMarinaraはそのアプリにしか応答しないため、ほかのデバイスからは開けません。
+
+1. ログインを設定します([方法1](#option-1-login-recommended)を参照)。ほかのデバイスからは、遮断されているページで、サーバーのログにある1回限りのセットアップコードを使って設定できます。
+2. Marinaraを動かしているコンピューターで**Settings → Advanced → Access**(設定 → 詳細設定 → アクセス)を開きます。**Open on a phone or tablet**(スマートフォンやタブレットで開く)に、アドレス(たとえば`http://192.168.1.50:7860`)とそのQRコードが表示されます。アドレスが複数ある場合は、もう一方のデバイスが使っているネットワークのものを選びます。
+3. もう一方のデバイスのカメラでQRコードを読み取るか、ブラウザーでそのアドレスを開きます。代わりに、Androidアプリで[そのMarinaraに接続](installation/android-app.md#connect-to-marinara-on-another-device)してください。
+4. ユーザー名とパスワードでサインインします。パスワードを入力せずにさらにデバイスを追加するには、**Settings → Advanced → Access**の**Add a device**(端末を追加)を使ってください。
+
+もう一方のデバイスでは、`127.0.0.1`や`localhost`を使わないでください。このアドレスは、そのデバイス自身を指します。iPhoneやiPadでは、その後Marinaraをホーム画面に追加できます。[ホーム画面に追加](installation/ios-pwa.md#add-to-home-screen)を参照してください。
+
+<a id="find-the-address-yourself"></a>
+
+### 自分でアドレスを調べる
+
+Dockerでは、Marinaraからコンピューター自身のアドレスが見えないため、**Access**(アクセス)にアドレスは表示されません。**Marinara answers only this computer**と表示される場合は、先に上記のとおり`HOST`を設定してください。アドレスを調べるには、次の方法を使います。
+
+- Windows(コマンドプロンプト): `ipconfig`を実行し、**IPv4 Address**(IPv4アドレス)を確認します。
+- Linux: `hostname -I`を実行します。
+- macOS: `ipconfig getifaddr en0`を実行します。
+- Termux: ランチャーが`LAN access:`のあとにアドレス全体を表示します。
+
+もう一方のデバイスで`http://<address>:7860`を開きます。`PORT`を変更している場合は、その番号を使ってください。Dockerでは、公開したポートを使います。
+
+ページがまったく開かない場合は、サーバーに届いていない可能性があります。`HOST`の設定、`PORT`の値、ファイアウォールを確認してください。403が返る場合は、サーバーには届いているものの、まだ許可されていない状態です。ログインや許可リストをもう一度確認してください。ほかの原因については、[モバイルや別のデバイスでアプリが読み込まれない](TROUBLESHOOTING.md#app-not-loading-on-mobile--another-device)を参照してください。
+
+<a id="connect-from-anywhere-with-tailscale"></a>
 
 ## Tailscaleでどこからでも接続する
 
@@ -26,7 +54,7 @@
 
 1. Marinaraを動かしているコンピューターと、もう一方のデバイスの両方にTailscaleをインストールします。[tailscale.com/download](https://tailscale.com/download)から入手できます。
 2. 両方のデバイスで、同じアカウントを使ってTailscaleにサインインします。
-3. `start.sh`、`start.bat`、`start-termux.sh`、またはWindowsインストーラーでMarinaraを起動します。これらの起動方法なら、ほかのデバイスから接続できます。代わりに`pnpm start`を実行する場合は、先に`.env`ファイルへ`HOST=0.0.0.0`を追加してください([.envファイルの場所](#where-the-env-file-lives)を参照)。
+3. `start.sh`、`start.bat`、`start-termux.sh`、またはWindowsインストーラーでMarinaraを起動します。これらの起動方法なら、ほかのデバイスから接続できます。代わりに`pnpm start`を実行する場合は、先に`.env`ファイルへ`HOST=0.0.0.0`を追加してください([.envファイルの場所](#where-the-env-file-lives)を参照)。デスクトップアプリでは、[ほかのデバイスから接続できるようにする](installation/desktop-app.md#let-other-devices-connect)の手順に従ってください。
 4. Marinaraを動かしているコンピューターのTailscaleのアドレスを調べます。そのコンピューターでTailscaleアプリを開くか、`tailscale ip -4`を実行します。アドレスは`100.`で始まります。たとえば`100.101.102.103`のような形式です。
 5. もう一方のデバイスでTailscaleをオンにし、ブラウザーで`http://100.101.102.103:7860`を開きます。アドレスは自分のものを使い、`PORT`を変更している場合はその番号を使ってください。サインインページは表示されず、そのままMarinaraが開きます。
 
@@ -42,19 +70,17 @@
 
 1. ループバック(`127.0.0.1`または`::1`)、つまりサーバーを動かしているコンピューター自身。同じコンピューター上のリバースプロキシやトンネルが中継した訪問者は含まれません。[同じコンピューター上のリバースプロキシとトンネル](#reverse-proxies-and-tunnels-on-the-same-computer)を参照してください。
 2. tailnet内のTailscaleデバイス。Tailscaleはプライベートネットワークを作るツールで、アドレスは`100.64.0.0/10`の範囲を使います。
-3. 同じホスト上のDockerクライアント。Marinaraは一般的な`172.16.0.0/12`のブリッジ範囲と、コンテナーの正確なデフォルトゲートウェイを認識します。これによりDocker Desktopや独自のアドレスプールにも対応します。
+3. 同じホスト上のDockerクライアント。Marinaraはコンテナー自身のネットワークと、その正確なデフォルトゲートウェイを認識します。これによりDocker Desktopや独自のアドレスプールにも対応します。ただし、ログイン、`IP_ALLOWLIST`、`TRUSTED_AUTH_PROXY`のいずれも設定されていない場合に限ります。`BYPASS_AUTH_DOCKER=true`を設定すると、ログインを設定した後も、`172.16.0.0/12`のブリッジ範囲全体を信頼します。[アクセス制御](CONFIGURATION.md#access-control)を参照してください。
 
-それ以外は、同じWi-Fiにつないだスマートフォンでもインターネット上のクライアントでも、ログインを設定するまで遮断されます。遮断されたデバイスでブラウザーからMarinaraを開くと、暗い色のセットアップページが表示されます。タイトルは**This Marinara Engine install needs a login before remote devices can connect.**です。このページには、サーバーのログに出る1回限りのセットアップコードを入力するフォームがあり、そのデバイスからログインを設定できます。
+それ以外は、同じWi-Fiにつないだスマートフォンでもインターネット上のクライアントでも、ログインを設定するまで遮断されます。遮断されたデバイスでブラウザーからMarinaraを開くと、暗い色のセットアップページが表示されます。タイトルは**This Marinara Engine install needs a login before remote devices can connect.** です。このページには、サーバーのログに出る1回限りのセットアップコードを入力するフォームがあり、そのデバイスからログインを設定できます。
 
-何もせず、パスワードも設定しなければ、Marinaraはこの3つの信頼済みの経路だけに限定されたままです。これが安全なデフォルトです。
+何もせず、パスワードも設定しなければ、Marinaraはこの3つの信頼済みの経路からだけ接続を受け付けます。これが安全なデフォルトです。
+
+<a id="where-the-env-file-lives"></a>
 
 ## .envファイルの場所
 
-アクセスに関わる設定はすべて、プロジェクトのルートにある`.env`ファイル、つまり`package.json`と同じ場所に置きます。まだ用意していない場合は、サンプルをコピーします。
-
-```bash
-cp .env.example .env
-```
+`.env`の場所はMarinaraのインストール方法によって異なります。デスクトップアプリではデータフォルダー、Dockerでは`/app/data/.env`、その他ではプロジェクトフォルダーにあります。Marinaraは初回起動時に空のファイルを作成します。場所の一覧と行の追加方法は、[.envファイルの編集](CONFIGURATION.md#edit-the-env-file)を参照してください。
 
 `.env`は好きなテキストエディターで開けます。Basic Auth、IP許可リスト、管理者用シークレット、CSRFのオリジンなど、アクセスに関わる設定はほとんどが数秒で反映され、再起動は要りません。ただし`PORT`、`HOST`、HTTPS証明書のパスなど、一部の低レベルな設定は再起動が必要です。
 
@@ -64,13 +90,14 @@ cp .env.example .env
 HOST=0.0.0.0
 ```
 
-シェル用の起動スクリプト(`start.bat`、`start.sh`)は`HOST=0.0.0.0`を自動で設定します。`pnpm start`を直接実行した場合は設定されません。
+ランチャー(`start.bat`、`start.sh`、`start-termux.sh`)は`HOST=0.0.0.0`を自動で設定します。`pnpm start`を直接実行した場合やデスクトップアプリでは設定されません。
 
 起動方法ごとのデフォルトのバインドアドレスは次のとおりです。
 
 | 起動方法 | `HOST`のデフォルト |
 | --- | --- |
 | `pnpm start`、`start-local.bat` | `127.0.0.1` |
+| デスクトップアプリ | `.env`で`HOST`を設定しない限り`127.0.0.1` |
 | `start.sh`、`start.bat`、Windowsインストーラー、`start-termux.sh` | `0.0.0.0` |
 | Dockerイメージ | コンテナー内で`0.0.0.0` |
 | `docker-compose.yml` | ポートを`127.0.0.1`だけに公開します |
@@ -85,6 +112,8 @@ HOST=0.0.0.0
 4. ネットワーク上のログイン用プロキシ(tinyauth、Authelia、Authentikなど)が、すでにすべての訪問者にログインを求めている場合。[ログイン用プロキシ(forward auth)](#login-proxies-forward-auth)を読んでください。
 
 いちばん融通が利くのはログインです。どのIPアドレスからでも使え、デバイスごとの設定も要らず、ブラウザーはサインインしたままになります。
+
+<a id="option-1-login-recommended"></a>
 
 ## 方法1: ログイン(推奨)
 
@@ -113,13 +142,13 @@ openssl rand -base64 24
 2. サインインページで、ユーザー名とパスワードを入力してサインインします。
 3. アプリが読み込まれるはずです。ブラウザーは、サインアウトするまで最長1年間サインインしたままになります。スクリプトやAPIクライアントは、リクエストのたびにユーザー名とパスワードを送ります(Basic Auth)。
 
-パスワードを入力せずに別のデバイスでサインインするには、ペアリングコードを使います。サインイン済みのデバイスで**Settings → Advanced → Access**を開き、**Add a device**を選びます。続いて、新しいデバイスのサインインページでそのコードを入力します。コードは数分間、1回だけ使えます。期限切れのコードには専用のメッセージが表示されるので、新しく作ってください。**Signed-in devices**には、各デバイスがサインイン方法と初めてサインインした日付とともに表示されます。使用中のデバイスを含め、どのデバイスもサインアウトできます。パスワードの変更や削除もできます。その際、Marinaraを動かしているコンピューターで操作している場合か`ADMIN_SECRET`を設定している場合を除き、現在のパスワードを求められます。
+パスワードを入力せずに別のデバイスでサインインするには、ペアリングコードを使います。サインイン済みのデバイスで**Settings → Advanced → Access**を開き、**Add a device**を選びます。続いて、新しいデバイスのサインインページでそのコードを入力します。コードは数分間、1回だけ使えます。コードの期限が切れている場合は、その旨のメッセージが表示されます。新しいコードを作ってください。**Signed-in devices**には、各デバイスがサインイン方法と初めてサインインした日付とともに表示されます。使用中のデバイスを含め、どのデバイスもサインアウトできます。パスワードの変更や削除もできます。その際、Marinaraを動かしているコンピューターで操作している場合か`ADMIN_SECRET`を設定している場合を除き、現在のパスワードを求められます。
 
-パスワードを忘れた場合は、Marinaraを動かしているコンピューターのMarinaraフォルダーで`node scripts/reset-login.mjs`を実行します。Dockerでは`docker exec <container> node scripts/reset-login.mjs`を実行します。これでアプリで設定したログインが削除され、すべてのブラウザーがサインアウトされます。サーバーがループバックの外でも待ち受けている場合は、続いて新しいセットアップコードを出力します。このコマンドが動かない場合にかぎり、代わりにデータフォルダーから`.remote-login.json`と`.remote-sessions.json`を削除してください。デフォルトの`/app/data`なら`docker exec <container> rm -f /app/data/.remote-login.json /app/data/.remote-sessions.json`を実行します。`DATA_DIR`を変更している場合は、そのフォルダーを使ってください。`.env`のログインは、`.env`で変更します。
+パスワードを忘れた場合は、Marinaraを動かしているコンピューターのMarinaraフォルダーで`node scripts/reset-login.mjs`を実行します。Dockerでは`docker exec <container> node scripts/reset-login.mjs`を実行します。これでアプリで設定したログインが削除され、すべてのブラウザーがサインアウトされます。サーバーがループバックの外でも待ち受けている場合は、続いて新しいセットアップコードを出力します。このコマンドが動かない場合にかぎり、代わりにデータフォルダーから`.remote-login.json`と`.remote-sessions.json`を削除してください。デフォルトの`/app/data`なら`docker exec <container> rm -f /app/data/.remote-login.json /app/data/.remote-sessions.json`を実行します。`DATA_DIR`を変更している場合は、そのフォルダーを使ってください。`.env`で設定したログインを変更するには、`.env`を編集します。
 
 **ブラウザーのないヘッドレスサーバーの場合は?** Marinaraの起動方法によって異なります(上の**起動方法別のデフォルトのバインドアドレス**を参照してください)。`start.sh`(または`HOST=0.0.0.0`を設定する別のランチャー)で起動した場合は、すべてのインターフェースで待ち受け、ログにセットアップコードを出力します。別のデバイスから`http://<server-address>:7860`を開き、そのコードを入力してください。`pnpm start`で起動した場合は、ループバックだけで待ち受け、セットアップコードを出力しません。その場合は、自分のコンピューターで`ssh -L 7860:127.0.0.1:7860 user@server`を実行し、そこで`http://localhost:7860`を開いて**設定**を使います。
 
-15分以内に10回、異なる間違ったパスワードやコードが入力されると、Marinaraはそのアドレスからのサインインを、15分が過ぎるまで**429 Too Many Requests**で拒否します。それまでに正しいパスワードが入力されれば、回数はリセットされます。ホスト上のリバースプロキシやトンネルが中継した訪問者は1つの回数を共有し、そのうちの誰かがサインインしても回数はリセットされません。サーバーを再起動しても回数はリセットされます。以前にサインインしたことのあるブラウザーは、正しいパスワードを入力すれば引き続き入れるため、ほかの人が入力した間違ったパスワードのせいで、すでに使っているデバイスから締め出されることはありません。サインインページには、あと何分待てばよいかが表示されます。パスワードを忘れた場合、サインインページには**Forgot the password?**というヒントが表示されます。
+15分以内に10回、異なる間違ったパスワードやコードが入力されると、Marinaraはそのアドレスからのサインインを、15分が過ぎるまで**429 Too Many Requests**で拒否します。それまでに正しいパスワードが入力されれば、回数はリセットされます。ホスト上のリバースプロキシやトンネルが中継した訪問者は1つの回数を共有し、そのうちの誰かがサインインしても回数はリセットされません。サーバーを再起動しても回数はリセットされます。以前にサインインしたことのあるブラウザーは、正しいパスワードを入力すれば引き続き入れるため、ほかの人が入力した間違ったパスワードのせいで、すでに使っているデバイスから締め出されることはありません。サインインページには、あと何分待てばよいかが表示されます。パスワードを忘れた場合、サインインページには**Forgot the password?** というヒントが表示されます。
 
 ブラウザーでは`/login`ページからサインインします。`BASIC_AUTH_REALM`で変更できるのは、スクリプトやAPIクライアント向けのBasic Auth認証要求に含まれるレルムで、サインインページは変わりません。
 
@@ -132,6 +161,8 @@ Basic Authを有効にしても、パスワードを求められないクライ�
 - `/api/health`のアドレス。稼働監視ツールが動き続けられるようにするためです。アプリを開けない訪問者には`{"status": "ok"}`だけを返し、バージョン、システム、モデルの詳細は、このコンピューター、信頼できるネットワーク、サインイン済みのブラウザーだけに公開します。
 
 重要: Basic Authはパスワードをエンコードするだけで、暗号化はしません。暗号化されていない接続を覗いている相手には読み取れます。Marinaraをインターネットに公開する場合は、Basic AuthとHTTPSを組み合わせてください(後述)。
+
+<a id="option-2-ip-allowlist"></a>
 
 ## 方法2: IP許可リスト
 
@@ -163,6 +194,8 @@ IP許可リストの動作は次のとおりです。
 IP_ALLOWLIST_ENABLED=false
 ```
 
+<a id="serving-over-https"></a>
+
 ## HTTPSでの公開
 
 HTTPSはTLSを使って通信を暗号化します。TLSは、ふつうの`http`のアドレスを安全な`https`に変える暗号化の仕組みです。完全に信頼できるプライベートネットワークの外から接続できるインストールでは、特にBasic Authを使う場合、必ずHTTPSを使ってください。
@@ -179,6 +212,8 @@ SSL_KEY=/path/to/key.pem
 2. リバースプロキシを使います。Marinaraをnginx、Caddy、Traefik、Cloudflare Tunnelの背後に置きます。HTTPSの処理はプロキシが受け持ち、同じコンピューター上のMarinaraへはふつうのHTTPで転送します。先に[同じコンピューター上のリバースプロキシとトンネル](#reverse-proxies-and-tunnels-on-the-same-computer)を読んでください。
 
 `SSL_CERT`と`SSL_KEY`を設定する前に、証明書と鍵を用意しておく必要があります。ローカルで使うなら`mkcert`、公開ドメインなら`certbot`のようなツールで作成できます。ファイルが見つからない、または読み取れない場合、サーバーは起動時に停止し、探したパスをそのまま表示します。
+
+<a id="the-admin-secret-and-privileged-actions"></a>
 
 ## 管理者用シークレットと特権が必要な操作
 
@@ -199,6 +234,8 @@ SSL_KEY=/path/to/key.pem
 Dockerでは、ブラウザーはDockerのネットワークを通してMarinaraにアクセスするため、Marinaraはそれを同じコンピューターとして扱いません。最初のシークレットは、代わりに`.env`で設定してください(後述)。
 
 シークレットを変更するには、**Replace admin secret**(管理者用シークレットを置き換え)をクリックします。古いシークレットは、すべてのデバイスで使えなくなります。オフにするには、**Remove admin secret**(管理者用シークレットを削除)をクリックします。Marinaraが保持するのはシークレットのフィンガープリントだけで、データフォルダー内の`.admin-secret.json`に保存されます。このファイルを削除することでも、シークレットを削除できます。
+
+<a id="set-the-admin-secret-in-env"></a>
 
 ### .envで管理者用シークレットを設定する
 
@@ -228,6 +265,8 @@ ADMIN_SECRET=some-long-random-string
 
 Marinaraを、たとえば自分のコンピューターで動かしているローカルのAIプロバイダーに接続したとします。このとき「private, loopback, metadata, or reserved IP range」というメッセージとともにリクエストが拒否されることがあります。これはSSRF保護と呼ばれる別の安全機能です。SSRFはserver-side request forgery(サーバーサイドリクエストフォージェリ)の略で、許可しない限りサーバーがプライベートなアドレスを呼び出さないようにします。Marinaraを実行しているコンピューターのアドレス(`localhost`、`127.0.0.1`)と`.local`の名前は常に許可されます。ローカルネットワーク上のほかのアドレスは、`PROVIDER_LOCAL_URLS_ENABLED=true`(画像サービスでは`IMAGE_LOCAL_URLS_ENABLED`)を設定するまで拒否されます。エラーと接続エディターのアドレス確認に、その変数名が表示されます。全一覧は[ローカルまたはセルフホストのモデルへの接続](connections/local-self-hosted.md#reach-a-server-on-another-computer)と[サーバー設定リファレンス](CONFIGURATION.md)を参照してください。
 
+<a id="locked-out-after-updating"></a>
+
 ## アップデート後にログインできなくなった場合
 
 新しいバージョンでは、リバースプロキシ、トンネル、Tailscale Serve、Tailscale Funnel経由のアクセスにログインを求めます。古いバージョンでは、こうしたアクセスをパスワードなしで通していました。ログインページ、セットアップページ、または**403**が表示される場合は、これが理由です。
@@ -244,13 +283,19 @@ Marinaraを、たとえば自分のコンピューターで動かしているロ
 
 Marinaraは、検索エンジンにページのインデックス登録をしないよう求めます(`X-Robots-Tag: noindex, nofollow`)。これはお使いのインストールを保護するものではなく、すでにインデックス登録されたページを削除するものでもありません。インストールを非公開に保つには、上記のアクセス制御を使用してください。
 
+<a id="reference"></a>
+
 ## 参考
 
 以下は、信頼されたネットワーク、リバースプロキシやトンネル、ログイン用プロキシ、保存が遮断されるメッセージ(CSRF)など、自宅のネットワークを超えた構成についての詳しい説明です。
 
+<a id="private-network-bypass-reference"></a>
+
 ### プライベートネットワークのバイパス(参考)
 
-いくつかのフラグを使うと、信頼できるプライベートネットワークに対する遮断を解除できます。これは特殊な構成向けです。ログインを使うほうが適切です。IP許可リストと同様に、アドレスバーにはIPアドレス、`localhost`、このコンピューター自身の名前、または`TRUSTED_HOSTS`に載った名前が必要です([方法2](#option-2-ip-allowlist)を参照)。フラグとそのリスクについては、[アクセス制御](CONFIGURATION.md#access-control)を参照してください。
+いくつかのフラグを使うと、信頼できるプライベートネットワークに対するこれらのアクセス制限を解除できます。これは特殊な構成向けです。ログインを使うほうが適切です。IP許可リストと同じく、アドレスバーにはIPアドレス、`localhost`、このコンピューター自身の名前、または`TRUSTED_HOSTS`にある名前が必要です([方法2](#option-2-ip-allowlist)を参照)。フラグとそのリスクについては、[アクセス制御](CONFIGURATION.md#access-control)を参照してください。
+
+<a id="tailscale-and-docker-bypass"></a>
 
 ### TailscaleとDockerのバイパス
 
@@ -258,15 +303,19 @@ Marinaraは、検索エンジンにページのインデックス登録をしな
 
 Docker Desktop、OrbStack、rootless Dockerでは、公開したポートを使うすべてのデバイスが、Dockerゲートウェイのアドレスから接続したように見えます。ポートをすべてのインターフェースで公開し(`-p 7860:7860`)、ログインを設定していない場合、ネットワーク上の誰でも入れます。ポートは`127.0.0.1`にとどめるか、先にログインを設定してください。サーバーログは起動時にこの点を警告します。
 
+<a id="reverse-proxies-and-tunnels-on-the-same-computer"></a>
+
 ### 同じコンピューター上のリバースプロキシとトンネル
 
-nginx、Caddy、Traefik、HAProxy、Cloudflare Tunnel、Tailscale ServeやFunnel、ngrokなど、Marinaraを動かしているコンピューター上のリバースプロキシやトンネルは、ループバックからMarinaraに接続します。Marinaraは、プロキシが付け加える転送用のヘッダーから、その訪問者とローカルの利用者を見分けます。対象は`Forwarded`、`X-Forwarded-For`、`X-Real-IP`、`X-Forwarded-Host`、`X-Forwarded-Proto`、`CF-Connecting-IP`、`True-Client-IP`、Tailscaleの身元を示すヘッダー、`Via`です。見分けたリクエストは、実際のとおりリモートからの訪問者として扱います。
+nginx、Caddy、Traefik、HAProxy、Cloudflare Tunnel、Tailscale ServeやFunnel、ngrokなど、Marinaraを動かしているコンピューター上のリバースプロキシやトンネルは、ループバックからMarinaraに接続します。Marinaraは、プロキシが付け加える転送用のヘッダーを見て、プロキシ経由の訪問者をこのコンピューター上の利用と区別します。対象は`Forwarded`、`X-Forwarded-For`、`X-Real-IP`、`X-Forwarded-Host`、`X-Forwarded-Proto`、`CF-Connecting-IP`、`True-Client-IP`、Tailscaleの身元を示すヘッダー、`Via`です。見分けたリクエストは、実際のとおりリモートからの訪問者として扱います。
 
 - ログインが適用されます([方法1](#option-1-login-recommended)を参照)。ログインがない場合、訪問者にはセットアップページが表示されます。このコンピューターの**Settings**か`.env`でログインを設定してください。
 - プロキシが訪問者の本当のアドレスを隠すため、転送されてきた訪問者は`IP_ALLOWLIST`によって遮断されます。
 - 特権が必要な操作には管理者用シークレットが必要になり、ループバック専用の機能は使えないままです。
 
 そのコンピューター上で自分のブラウザーから`http://127.0.0.1:7860`または`http://localhost:7860`を開いた場合は、引き続きパスワードは不要です。
+
+<a id="add-a-forwarding-header"></a>
 
 #### 転送用のヘッダーを追加する
 
@@ -284,7 +333,7 @@ HAProxyでは、`defaults`または`backend`セクションに次の行を追加
 option forwardfor
 ```
 
-転送用のヘッダーがない場合、Marinaraが訪問者とローカルの利用者を見分けられるのは、Hostが別のコンピューター(ドメインやLANアドレス)を示す場合、ブラウザーのページが別のアドレスにある場合、またはnginx 1.29.7より前がデフォルトで使うHTTP/1.0の場合だけです。それ以外はこのコンピューターからのアクセスとみなし、ログインを省略します。nginx 1.29.7以降はHTTP/1.1を使い、`Host: 127.0.0.1:7860`を送るため、プロキシを呼び出すスクリプトがローカルのブラウザーのように見えます。訪問者のHostをそのまま転送するプロキシでは、訪問者が`Host: localhost`を送れます。プロキシが転送用のヘッダーを付けずに中継した訪問者をMarinaraが検出すると、サーバーログに警告を出し、**設定 → 詳細設定 → アクセス**の**次の相手はパスワードなしでMarinaraを開けます:**にプロキシの訪問者を表示します。
+転送用のヘッダーがない場合、Marinaraが訪問者をこのコンピューター上の利用と区別できる手がかりは、別のコンピューターを指すHost(ドメインやLANアドレス)、別のアドレスにあるブラウザーのページ、HTTP/1.0の3つだけです。HTTP/1.0は、1.29.7より前のnginxがデフォルトで使います。それ以外はすべてこのコンピューターからの接続と見なされ、ログインが不要になります。nginx 1.29.7以降はHTTP/1.1を使い、`Host: 127.0.0.1:7860`を送るため、プロキシを呼び出すスクリプトは自分のブラウザーと同じに見えます。訪問者のHostをそのまま渡すプロキシでは、訪問者が`Host: localhost`を送れてしまいます。転送用のヘッダーなしでプロキシが中継した訪問者を検出すると、サーバーログが警告し、**Settings → Advanced → Access**の**These can open Marinara without a password:** の下に、そのプロキシの訪問者が表示されます。
 
 `socat`や`ssh -R`のように接続をそのまま転送するツールはヘッダーを付け加えないため、その通信はローカルからのものに見えます。Marinaraの公開にはこうしたツールを使わないでください。
 
@@ -298,6 +347,8 @@ MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true
 `REQUIRE_AUTH_FOR_LOOPBACK_PROXY=true`がデフォルトで、プロキシの訪問者にもログインを求めます。`MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true`は、このコンピューターでも危険を伴う操作に管理者用シークレットを求めるため、ヘッダーなしで通過したリクエストでもそうした操作はできません。先に`.env`で管理者用シークレットを設定してください([.envで管理者用シークレットを設定する](#set-the-admin-secret-in-env)を参照)。
 
 プロキシ自体が、転送する前にすべての訪問者にログインを求めている場合は、[ログイン用プロキシ(forward auth)](#login-proxies-forward-auth)を参照してください。
+
+<a id="login-proxies-forward-auth"></a>
 
 ### ログイン用プロキシ(forward auth)
 
@@ -349,6 +400,8 @@ marinara.example.com {
 
 Traefikやnginxの場合は、お使いのプロキシのforward authのガイドに従ってください。Marinaraに必要なのは、プロキシのアドレスだけです。
 
+<a id="why-is-my-save-blocked-csrf"></a>
+
 ### 保存が遮断されるのはなぜですか(CSRF)
 
 CSRFはcross-site request forgery(クロスサイトリクエストフォージェリ)の略です。同時に開いている別のWebサイトが、許可なく勝手にMarinaraの内容を書き換えるのを防ぐ仕組みです。自動で働くため、オンにするための設定はありません。
@@ -378,4 +431,4 @@ LAN、Tailscale、IPv4、IPv6のアドレスに直接つなぐ場合、`TRUSTED_
 
 - `.env`の設定の全一覧と例外的なケースについては[サーバー設定リファレンス](CONFIGURATION.md)を参照してください。
 - 接続エラーやモバイルからのアクセスなどについては[Marinara Engineのトラブルシューティング](TROUBLESHOOTING.md)を参照してください。
-- 別のデバイスからMarinaraに接続する手順を手早く知りたいときは[よくある質問](FAQ.md)を参照してください。
+- よくある疑問への短い回答は[よくある質問](FAQ.md)を参照してください。

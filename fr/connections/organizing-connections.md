@@ -62,6 +62,8 @@ Clique sur **⋯** à la fin de la ligne d'un modèle, ou fais un clic droit sur
 | **Export** (exporter) | Enregistre le modèle dans un fichier. |
 | **Remove** (retirer) | Supprime le modèle après confirmation. La confirmation liste ce qui l'utilise. |
 
+<a id="folders"></a>
+
 ## Dossiers
 
 Les dossiers regroupent tes modèles, par exemple **RP** et **Work**. Un modèle se trouve dans un seul dossier.
@@ -80,6 +82,8 @@ Shuffle permet à un chat de choisir un modèle différent chaque fois qu'il éc
 2. Dans un chat, ouvre **Modèle pour ce chat** depuis la zone de saisie du chat, ou **Réglages du chat → Connexion → Modèle**, et choisis **Shuffle**.
 
 Chaque réponse pioche alors un modèle au hasard parmi ceux que tu as ajoutés à Shuffle.
+
+<a id="pick-some-models-more-often"></a>
 
 ### Choisir certains modèles plus souvent
 
@@ -105,6 +109,8 @@ Le panneau Connections classique propose quelques outils supplémentaires. Passe
 - Le menu **⋯** d'une connexion propose aussi **Test** (tester), **Select models** (sélectionner des modèles, pour en déplacer ou supprimer plusieurs à la fois), **Duplicate** (dupliquer) et **Turn off** (désactiver) / **Turn on** (activer).
 - **More actions** (plus d'actions, trois points), en haut du panneau, propose **Replier toutes les connexions**, **Ouvrir toutes les connexions**, **Show only Off or Needs key** (afficher seulement les connexions Off ou Needs key) et **Show cost badges** (afficher les badges de coût).
 
+<a id="export-and-import"></a>
+
 ## Exporter et importer
 
 Tu peux exporter des connexions dans un fichier pour les sauvegarder ou les transférer vers une autre installation, puis les importer plus tard.
@@ -115,9 +121,9 @@ Tu peux exporter des connexions dans un fichier pour les sauvegarder ou les tran
 - **Tout exporter :** clique sur **Exporter toutes les connexions** (l'icône de téléversement à côté de **Import**) en haut de la page Connections. Marinara te rappelle que le fichier ne contient aucune clé. Clique sur **Export** (exporter).
 - **Importer :** clique sur **Import** (importer) en haut de la page Connections. Dépose un ou plusieurs fichiers (`.json`, `.jsonl` ou `.zip`) sur la fenêtre, ou clique pour aller les chercher. Cela inclut le fichier `marinara-connections.zip` que tu as exporté. Chaque connexion importée a une clé vide tant que tu ne l'as pas renseignée.
 
-Un modèle seul est téléchargé sous la forme d'un fichier `.connection.json`. Plusieurs sont téléchargés ensemble dans `marinara-connections.zip`. Les étoiles sont incluses. Le catalogue de modèles du service ne l'est pas : il se recharge donc la première fois que tu ouvres les modèles de la connexion.
+Un modèle seul est téléchargé sous la forme d'un fichier `.connection.json`. Plusieurs sont téléchargés ensemble dans `marinara-connections.zip`. Les étoiles sont incluses. Le catalogue de modèles du service n'est pas inclus : il se recharge donc la première fois que tu ouvres les modèles de la connexion.
 
 ## Guides associés
 
 - [Se connecter à un fournisseur d'IA](connecting-to-a-provider.md)
-- [Vue d'ensemble des réglages du chat](../chats/chat-settings.md)
+- [Vue d'ensemble des Chat Settings](../chats/chat-settings.md)

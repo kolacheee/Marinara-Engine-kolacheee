@@ -66,9 +66,7 @@ Choisis **AI (via connection)** pour utiliser un de tes modèles d'IA. Trois cha
 - **Prompt des messages envoyés** et **Prompt des réponses reçues** : les instructions que l'IA reçoit quand elle traduit tes messages et ses propres réponses. Les deux partent d'une valeur par défaut intégrée que tu peux modifier pour ce chat. `{{targetLanguage}}` devient **Langue du modèle** ou **Ma langue**. Après la modification d'un prompt, **Restaurer** le remet à sa valeur par défaut. Le prompt par défaut est :
 
 ```text
-You are a translator. Translate the given text accurately into {{targetLanguage}},
-preserving formatting, markdown, and any special characters like *asterisks* for actions.
-Output ONLY the translated text, nothing else -- no explanations, no extra commentary.
+You are a translator. Translate the given text accurately into {{targetLanguage}}, preserving formatting, markdown, and any special characters like *asterisks* for actions. Output ONLY the translated text, nothing else -- no explanations, no extra commentary.
 ```
 
 ## Activer la traduction automatique
@@ -80,7 +78,9 @@ Quatre interrupteurs se trouvent sous les réglages du service. Tous sont désac
 - **Afficher le bouton de traduction du brouillon** : ajoute un bouton **Traduire le brouillon** à côté de **Envoyer**, pour que tu puisses relire et corriger la traduction avant l'envoi. C'est l'équivalent manuel de **Traduire mes messages**.
 - **Afficher seulement la traduction** : affiche la traduction d'un message traduit à la place de l'original, au lieu des deux ensemble.
 
-En mode Conversation, tu peux toujours traduire un brouillon non envoyé depuis le bouton souriant du champ de message, puis **Tools → Translate draft** (outils → traduire le brouillon), sur ordinateur ou mobile. Tu n'as besoin d'aucun de ces deux interrupteurs. L'action utilise les réglages de traduction des messages sortants de ce chat et remplace le brouillon pour que tu le relises. Elle n'envoie rien. Un échec de traduction laisse le brouillon tel quel.
+En mode Conversation, tu peux toujours traduire un brouillon non envoyé depuis le bouton souriant du champ de message, puis **Tools → Translate draft** (outils → traduire le brouillon), sur ordinateur ou mobile. Tu n'as besoin d'aucun de ces deux interrupteurs. Cette option du menu utilise les réglages de traduction des messages sortants du chat et remplace le brouillon par sa traduction pour que tu puisses la relire. Elle n'envoie rien. Un échec de traduction laisse le brouillon tel quel.
+
+<a id="translator-defaults-for-new-chats"></a>
 
 ## Réglages de traduction par défaut pour les nouveaux chats
 

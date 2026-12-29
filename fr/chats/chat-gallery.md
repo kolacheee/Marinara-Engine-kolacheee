@@ -20,6 +20,8 @@ En haut de la section, les boutons d'action n'apparaissent que si la fonctionnal
 
 Sous les boutons se trouve la zone de dépôt **Téléverser des images**. Fais-y glisser des images pour ajouter tes propres images à la galerie de ce chat.
 
+<a id="per-image-actions"></a>
+
 ### Actions sur chaque image
 
 Passe le pointeur sur une image dans l'onglet **Images**, ou touche-la sur mobile, pour voir ses actions :
@@ -32,6 +34,8 @@ Passe le pointeur sur une image dans l'onglet **Images**, ou touche-la sur mobil
 - Le bouton de tag dans le coin supérieur gauche de l'image : **Use as background** (utiliser comme arrière-plan) lui attribue une étiquette d'arrière-plan et te demande quels lieux elle représente, par exemple `John's bedroom`.
 - **Add to a character's or persona's gallery** (ajouter à la galerie d'un personnage ou d'un persona), le bouton en forme de personne : conserve l'image dans la galerie du personnage ou du persona, pour qu'elle reste disponible au-delà de ce chat. Son étiquette d'arrière-plan et ses lieux sont conservés, et elle suit ensuite ce personnage dans chaque chat. Voir [Arrière-plans qui suivent un personnage](../roleplay/backgrounds.md#backgrounds-that-follow-a-character).
 - **Supprimer l'image de la galerie** : supprime l'image après ta confirmation.
+
+<a id="regenerating-an-image"></a>
 
 ### Régénérer une image
 

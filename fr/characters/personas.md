@@ -9,7 +9,7 @@ Un persona est la fiche de personnage qui te représente dans un chat : ton nom,
 3. Si tu le souhaites, clique sur **Choisir un avatar** pour ajouter une image, comme lorsque tu crées un personnage.
 4. Saisis un **Nom**. C'est le seul champ obligatoire.
 5. Écris ta **Description** : ton nom, ton apparence et ta façon d'agir.
-6. Clique sur **Enregistrer** en haut. Rien n'est enregistré avant cette étape.
+6. Clique sur **Enregistrer** en haut. Rien n'est enregistré avant cela.
 
 Le persona est enregistré et s'ouvre dans le Persona Editor (éditeur de persona), où tu peux remplir le reste. Dans la disposition classique, **Nouveau persona** ouvre plutôt la fenêtre **Créer un persona**.
 
@@ -32,7 +32,7 @@ Les mêmes outils que sur la page Characters fonctionnent ici : **⋯** sur une 
 Le panneau classique **Personas** affiche les mêmes dossiers et le même ordre sous forme de liste. Clique sur une ligne pour ouvrir ce persona dans le Persona Editor.
 
 | Contrôle | Ce qu'il fait |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | **Download** (télécharger) | Ouvre le [Card Browser](bot-browser.md), où tu trouves aussi des personas sur PlotLight. |
 | **Open Library** (ouvrir la bibliothèque) | Ouvre la Persona Library en pleine page, avec la même grille et le même aperçu que la Character Library. |
 | **New** | Crée un persona. |
@@ -64,7 +64,7 @@ Dans une fenêtre très large, l'éditeur de persona affiche le même **Inspecte
 L'éditeur de persona fonctionne comme le [Character Editor](creating-and-editing-characters.md). Les notes ci-dessous couvrent ce qui diffère.
 
 | Partie | Notes propres aux personas |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | **Détails** | Les informations d'identité et de bibliothèque. Voir la liste sous ce tableau. |
 | **Fiche** | Voir [Fiche](#card) plus bas. |
 | **Profil Conversation** | Des champs utilisés uniquement en mode Conversation. Voir [Profils du mode Conversation](../conversation/profiles.md). |
@@ -85,12 +85,14 @@ L'éditeur de persona fonctionne comme le [Character Editor](creating-and-editin
 - **Tags**.
 - **Notes du créateur**, jamais envoyées à l'IA.
 
+<a id="card"></a>
+
 ### Fiche
 
 **Fiche** contient les champs qui te décrivent à l'IA. **Description** est toujours affiché ; les autres champs apparaissent d'abord comme des boutons **+** en dessous. Chacun affiche une estimation du nombre de tokens.
 
 | Champ | Quoi écrire | Envoyé à l'IA |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| --- | --- | --- |
 | **Summary** (résumé) | Une présentation pour la bibliothèque et les aperçus. | Non |
 | **Description** | Ton identité générale et ton rôle. | Dans chaque prompt |
 | **Personality** (personnalité) | Tempérament, comportement, façons de parler. | Oui |
@@ -109,6 +111,8 @@ Ces fonctions marchent comme sur les personnages, avec le persona pour sujet :
 - **Ajouter un champ alternatif**, sous chaque champ, donne une autre version du champ à certains chats. La liste **Actif dans** ne montre que les chats qui utilisent ce persona, et les affectations sont suspendues quand un chat choisit un autre persona. Tu peux nommer chaque alternative et passer de l'une à l'autre depuis **Réglages du chat → Alternatives des champs de la fiche**. Voir [Utiliser un champ alternatif dans certains chats](creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats).
 - **Historique des versions** se trouve sous **Détails**. Avant ta première modification, il affiche `Previous persona states will appear here after the next edit.` **Réinitialiser** supprime tous les instantanés et remet la version à 1.0. Voir [Historique des versions](creating-and-editing-characters.md#version-history).
 
+<a id="roleplay-stats-and-game-mode"></a>
+
 ### Caractéristiques de Roleplay et Game Mode
 
 **Caractéristiques de Roleplay** comporte deux blocs distincts. Tous deux alimentent le HUD, le panneau de caractéristiques affiché à l'écran pendant un chat.
@@ -125,7 +129,7 @@ Pour importer, clique sur **Importer** sur la page **Personas**. La fenêtre **I
 Pour exporter, clique sur **⋯**, puis sur **Exporter le persona** dans l'éditeur, ou utilise **Exporter** en mode sélection. La fenêtre **Exporter le persona** propose deux formats :
 
 | Format | Ce que tu obtiens |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | **Marinara Native** | Tous les détails du persona propres à Marinara, les sprites et les lorebooks attachés. Sers-t'en pour déplacer un persona d'une installation de Marinara à une autre. |
 | **Compatible JSON** | Uniquement les champs de persona simples, pour les autres outils. |
 
@@ -137,17 +141,18 @@ Pour dupliquer, clique sur **Dupliquer** dans une ligne ou sur **Dupliquer le pe
 
 Pour supprimer, clique sur **Supprimer** dans une ligne ou dans le menu **⋯** de l'éditeur, puis confirme. Le persona passe dans **Recently deleted** (éléments récemment supprimés), et le message de confirmation propose **Annuler**. Tu peux le restaurer depuis [Recently deleted](../chats/managing-chats.md#recently-deleted) pendant 30 jours. Pour l'ouvrir, clique sur **Suppressions récentes** (la corbeille avec une flèche de restauration) en haut de la liste des chats, ou va dans **Paramètres → Données → Suppressions récentes**, puis choisis **Personas** dans son menu **Afficher**. Pour en supprimer plusieurs, clique sur **Sélectionner**, coche les personas et utilise **Supprimer** dans la barre de sélection. Si une suppression échoue, ces personas restent sélectionnés pour que tu puisses réessayer.
 
+<a id="move-a-card-between-characters-and-personas"></a>
+
 ## Déplacer une fiche entre Personnages et Personas
 
-**Déplacer vers Personnages**, dans le menu **…** du Persona Editor, et **Déplacer vers Personas**, dans celui du Character Editor, rangent la même fiche dans l'autre bibliothèque. Rien n'est copié : la fiche conserve ses chats, sa galerie, ses versions, ses lorebooks et sa voix, et l'éditeur reste ouvert sur elle.
+**Déplacer vers Personnages**, dans le menu **…** du Persona Editor, et **Déplacer vers Personas**, dans celui du Character Editor, déplacent la même fiche vers l'autre bibliothèque. Rien n'est copié. La fiche garde ses chats, sa galerie, ses versions, ses lorebooks et sa voix, et l'éditeur reste ouvert sur elle.
 
 - Les modifications non enregistrées sont d'abord enregistrées. Si l'enregistrement échoue, la fiche reste à sa place.
-- Les dossiers appartiennent à une seule bibliothèque : la fiche quitte donc ses dossiers.
-- Un message propose **Annuler** pendant quelques secondes. Il remet la fiche dans sa bibliothèque et ses dossiers d'origine.
+- Chaque bibliothèque a ses propres dossiers : la fiche est donc retirée de ses dossiers.
+- Un message propose **Annuler** pendant quelques secondes. Il remet la fiche dans sa bibliothèque et dans les dossiers qu'elle a quittés.
 - Professor Mari reste un personnage.
-- Dans un chat où tu incarnes la fiche, tu continues à l'incarner, désormais depuis sa nouvelle bibliothèque. Ses lorebooks, sa tenue
-  et son historique de messages dans ce chat restent associés à la fiche.
-- Un Game conserve son joueur après un déplacement. Le joueur d'un nouveau Game doit toujours provenir de tes personas.
+- Si tu incarnes la fiche dans un chat, tu continues à l'incarner après le déplacement. Ses lorebooks, sa tenue et l'historique de ses messages dans ce chat sont conservés.
+- Une partie existante garde son joueur après un déplacement. Pour une nouvelle partie, tu peux seulement choisir un joueur parmi tes personas.
 
 Pour garder la fiche et créer plutôt une copie indépendante dans l'autre bibliothèque, utilise **Ajouter le persona comme personnage** ou **Importer le personnage comme persona**.
 

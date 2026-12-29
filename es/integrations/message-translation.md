@@ -66,9 +66,7 @@ Elige **AI (via connection)** para usar uno de tus modelos de IA. Aparecen tres 
 - **Outgoing message prompt** (Prompt para mensajes salientes) e **Incoming response prompt** (Prompt para respuestas entrantes): las instrucciones que recibe la IA cuando traduce tus mensajes y sus propias respuestas. Ambos empiezan con un valor predeterminado integrado que puedes editar para este chat. `{{targetLanguage}}` se convierte en **Model language** o **My language**. Después de cambiar un prompt (las instrucciones enviadas a la IA), **Restore** (Restaurar) lo restablece. El prompt predeterminado es:
 
 ```text
-You are a translator. Translate the given text accurately into {{targetLanguage}},
-preserving formatting, markdown, and any special characters like *asterisks* for actions.
-Output ONLY the translated text, nothing else -- no explanations, no extra commentary.
+You are a translator. Translate the given text accurately into {{targetLanguage}}, preserving formatting, markdown, and any special characters like *asterisks* for actions. Output ONLY the translated text, nothing else -- no explanations, no extra commentary.
 ```
 
 ## Activar la traducción automática
@@ -80,7 +78,9 @@ Debajo de los ajustes del servicio hay cuatro interruptores. Todos empiezan desa
 - **Show draft translate button** (Mostrar el botón de traducir borrador): añade un botón **Translate draft** junto a **Send** (Enviar), para que puedas revisar y editar la traducción antes de enviar. Es la alternativa manual a **Translate my messages**.
 - **Show only translation** (Mostrar solo la traducción): muestra la traducción de un mensaje traducido en lugar del original, en vez de ambos juntos.
 
-En Conversation siempre puedes traducir un borrador sin enviar desde el botón de la cara sonriente del cuadro de mensaje y luego **Tools → Translate draft** (Herramientas → Traducir borrador), en computadora o en el teléfono. No necesitas ninguno de los dos interruptores. Usa los ajustes de traducción de entrada de este chat y reemplaza el borrador para que lo revises. No envía nada. Si la traducción falla, el borrador queda como estaba.
+En Conversation siempre puedes traducir un borrador sin enviar desde el botón de la cara sonriente del cuadro de mensaje y luego **Tools → Translate draft** (Herramientas → Traducir borrador), en computadora o en el teléfono. No necesitas ninguno de los dos interruptores. Esta opción del menú usa los ajustes de traducción de entrada del chat y reemplaza el borrador con la traducción para que puedas revisarla. No envía nada. Si la traducción falla, el borrador queda como estaba.
+
+<a id="translator-defaults-for-new-chats"></a>
 
 ## Valores predeterminados del traductor para chats nuevos
 
@@ -110,6 +110,6 @@ La traducción se guarda con el mensaje y sobrevive a un refresco de página y a
 ## Guías relacionadas
 
 - [Acciones de mensaje: editar, eliminar, swipe, regenerar](../chats/messages.md)
-- [Resumen de Chat Settings](../chats/chat-settings.md)
+- [Descripción general de Chat Settings](../chats/chat-settings.md)
 - [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md)
-- [Referencia de configuración del servidor](../CONFIGURATION.md)
+- [Server Configuration Reference](../CONFIGURATION.md)

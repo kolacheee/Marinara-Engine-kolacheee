@@ -11,10 +11,12 @@
 
 생성한 배경은 Roleplay(롤플레이)와 Game Mode(게임 모드) 채팅에서 쓸 수 있으며 Conversation(대화)에서는 쓸 수 없습니다. Conversation에서는 "Scene background generation is available in Roleplay and Game modes."라는 메시지가 표시됩니다.
 
+<a id="paint-a-background-now"></a>
+
 ## 지금 배경 그리기
 
 1. 채팅의 슬라이더 버튼으로 **Chat settings**(채팅 설정)를 열고 **Gallery**(갤러리)를 펼치세요.
-2. **Background**(배경)를 클릭하세요. 작업 중에는 **Generating...**이 표시됩니다.
+2. **Background**(배경)를 클릭하세요. 작업 중에는 **Generating...** 이 표시됩니다.
 3. 작업이 끝나면 새 그림이 배경 라이브러리에 추가되고 채팅 뒤에 표시됩니다. "Background generated." 메시지로 완료를 알려 줍니다.
 
 같은 장소를 다시 그리면 그림이 한 장 더 추가됩니다. 이전 그림과 그 그림의 날씨별 및 시간대별 버전은 라이브러리에 남으므로, 해당 그림을 표시하는 채팅도 계속 정상적으로 작동합니다.
@@ -34,6 +36,8 @@ Marinara는 장면을 바탕으로 프롬프트를 만듭니다. 게임에서는
 
 Illustrator는 **Image Run Interval**(이미지 실행 간격)에 따라 장면을 확인합니다(바꾸지 않으면 메시지 5개마다). 답변마다 확인하게 하려면 [Decision 모델 확인](#check-every-reply-with-a-decision-model)을 쓰세요. Game Mode에서는 **Game Illustrator** 스위치가 배경에도 적용됩니다.
 
+<a id="reusing-pictures-you-already-have"></a>
+
 ### 이미 가진 그림 재사용하기
 
 Illustrator는 새 장소를 그리기 전에 이미 가진 그림을 다음 순서로 찾습니다.
@@ -47,6 +51,8 @@ Illustrator는 새 장소를 그리기 전에 이미 가진 그림을 다음 순
 이름이 맞는 그림이 없고 Illustrator 카드에서 **Reuse a library background that looks like the place**(장소와 비슷한 라이브러리 배경 재사용)를 켰다면, [그림을 읽는 Decision 모델](../connections/decision-models.md#features-that-look-at-pictures)이 장소와 같은 단어가 들어간 라이브러리 그림을 최대 4장까지 살펴보고 맞는 그림을 보여 줍니다. 내장 Nemotron-3.5-Embed-1B처럼 **Embeddings**(임베딩) 모델이 이미지를 읽으면, 장소와 같은 단어가 없어도 그 장소와 가장 비슷하게 보이는 그림 2장을 먼저 살펴봅니다([내장 임베딩 모델](../connections/providers-reference.md#built-in-embedding-model) 참고). 맞는 그림이 하나도 없을 때만 새로 그립니다. 기본적으로 꺼져 있으며, 이런 모델이 없으면 회색으로 비활성화됩니다.
 
 한 장소에 같은 그림이 계속 쓰이게 하려면 장소를 따라 파일 이름을 짓거나("Kitchen"이라면 `kitchen.png`), `smith house kitchen`처럼 두 단어 이상으로 된 태그를 붙이세요([배경에 태그 달기](../appearance/chat-backgrounds.md#tag-a-background) 참고). `kitchen`이나 `night`처럼 한 단어로 된 태그는 보통 그림의 모습을 설명하므로 여기서는 무시됩니다.
+
+<a id="weather-versions-of-backgrounds"></a>
 
 ## 날씨별 배경
 
@@ -92,7 +98,7 @@ Illustrator는 새 장소를 그리기 전에 이미 가진 그림을 다음 순
 
 날씨 버전처럼 기존 그림에서 시작할 수 있는 이미지 모델이 필요합니다.
 
-작동 방식:
+동작 방식은 다음과 같습니다.
 
 - 시간대는 **새벽**, **낮**, **일몰**, **밤**의 네 가지입니다. World State의 시간이 결정합니다. 시각(`7:40 PM`, `21:15`)이 우선이며, 없으면 "해 질 무렵", "자정", "이른 아침" 같은 표현을 사용합니다. 오전 5시 전과 오후 8시부터는 밤, 오전 5~7시는 새벽, 오전 7시~오후 5시는 낮, 오후 5~8시는 일몰입니다.
 - 그림은 그릴 당시의 시간대를 보여 주는 것으로 간주합니다. Illustrator는 직접 그린 그림의 시간대를 기억합니다. 다른 그림은 파일 이름이나 태그의 시간 단어(`tavern-night.png`, `#sunset`)를 사용하고, 나머지는 낮으로 간주합니다. 따라서 낮 그림에는 밤 버전을, 밤 그림에는 낮 버전을 만들며 밤 버전을 또 만들지는 않습니다.
@@ -105,6 +111,8 @@ Illustrator는 새 장소를 그리기 전에 이미 가진 그림을 다음 순
 시간대 버전이 표시되는 동안 날씨 그림과 같은 줄이 나타납니다. 예를 들어 **이 밤 사진**와 **사진 다시 만들기**가 표시됩니다.
 
 배경 라이브러리에서는 기본 그림 아래에 버전이 모입니다. 카드에는 개수가 표시되며 열면 **날씨 및 시간대별 버전**에 목록이 나옵니다.
+
+<a id="check-every-reply-with-a-decision-model"></a>
 
 ## Decision 모델로 답변마다 확인하기
 

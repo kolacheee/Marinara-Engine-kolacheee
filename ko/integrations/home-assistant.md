@@ -80,7 +80,7 @@ Roleplay(롤플레이), Conversation(대화), Game Mode(게임 모드) 채팅에
 - **Exposed Tool Categories**: Marinara가 쓸 수 있는 카테고리입니다.
 
 | 카테고리 | 기본값 | 도구 |
-|---|---|---|
+| --- | --- | --- |
 | Lights & Switches | 켜짐 | ha_turn_on, ha_turn_off, ha_toggle, ha_set_brightness, ha_set_color, ha_set_color_temp |
 | Climate | 켜짐 | ha_set_temperature, ha_set_hvac_mode |
 | Covers (Blinds & Garage) | 켜짐 | ha_open_cover, ha_close_cover, ha_set_cover_position |
@@ -90,7 +90,7 @@ Roleplay(롤플레이), Conversation(대화), Game Mode(게임 모드) 채팅에
 | Query | 켜짐 | ha_get_state, ha_list_areas, ha_list_entities, ha_notify |
 | Generic Service Calls (Advanced) | 꺼짐 | ha_call_service |
 
-> **경고:** **Generic Service Calls (Advanced)**는 AI가 Home Assistant의 어떤 서비스든 호출할 수 있게 합니다. **Locks**는 AI가 문을 잠그고 열 수 있게 합니다. 둘 다 기본적으로 꺼져 있습니다. 원할 때만 켜세요.
+> **경고:** **Generic Service Calls (Advanced)** 는 AI가 Home Assistant의 어떤 서비스든 호출할 수 있게 합니다. **Locks**는 AI가 문을 잠그고 열 수 있게 합니다. 둘 다 기본적으로 꺼져 있습니다. 원할 때만 켜세요.
 
 대부분의 도구는 기기 하나나 방 이름을 받습니다. 방 이름을 주면 그 방에서 일치하는 모든 기기에 동작합니다. 카테고리 변경은 **Marinara Sync HA Tools**를 누르거나 Home Assistant를 다시 시작하면 적용됩니다.
 
@@ -99,7 +99,7 @@ Roleplay(롤플레이), Conversation(대화), Game Mode(게임 모드) 채팅에
 연동 기능은 **Marinara Engine**이라는 이름의 기기 아래에 다음 엔티티를 만듭니다.
 
 | 엔티티 | 종류 | 하는 일 |
-|---|---|---|
+| --- | --- | --- |
 | Marinara Chat Count | Sensor | Marinara 채팅의 총 개수 |
 | Marinara Active Agent Count | Sensor | 활성화된 Marinara 에이전트 수 |
 | Marinara Active Chat | Select | 서비스가 대상으로 삼을 채팅을 고릅니다 |
@@ -146,11 +146,13 @@ automation:
 - `chat_id`: 대상 채팅입니다. 비워 두면 Primary Chat을 씁니다.
 - `user_message`: 답변 차례에 함께 넣을 메시지입니다. 선택 사항입니다.
 
+<a id="troubleshooting"></a>
+
 ## 문제 해결
 
 ### 설정 양식에서 연결할 수 없다고 나옵니다
 
-Marinara가 실행 중인지, **Host**와 **Port**가 Marinara가 수신 중인 주소와 일치하는지 확인하세요(기본값 `localhost`와 `7860`). Home Assistant가 다른 기기에 있으면 그 기기가 `IP_ALLOWLIST`에 없는 한 Marinara가 차단합니다. 연동 기능은 비밀번호를 보낼 수 없으므로 로그인으로 보호된 Marinara도 연동 기능을 거부합니다. [원격 접근](../REMOTE_ACCESS.md)을 참고하세요. 이 규칙은 설정을 마친 뒤에도 적용됩니다. 나중에 Marinara가 그 기기를 차단하면 센서와 채팅 목록이 조용히 갱신을 멈춥니다.
+Marinara가 실행 중인지, **Host**와 **Port**가 Marinara가 수신 중인 주소와 일치하는지 확인하세요(기본값 `localhost`와 `7860`). Home Assistant가 다른 기기에 있으면 그 기기가 `IP_ALLOWLIST`에 없는 한 Marinara가 차단합니다. 연동 기능은 비밀번호를 보낼 수 없으므로 로그인으로 보호된 Marinara도 연동 기능을 거부합니다. [원격 접근](../REMOTE_ACCESS.md)을 참고하세요. 이 규칙은 설정을 마친 뒤에도 적용됩니다. 나중에 Marinara가 그 기기를 차단하면 오류 표시 없이 센서와 채팅 목록의 갱신이 멈춥니다.
 
 ### AI가 기기 도구를 쓰려고 하는데 아무 일도 일어나지 않습니다
 

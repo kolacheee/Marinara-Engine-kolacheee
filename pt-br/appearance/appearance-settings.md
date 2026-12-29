@@ -96,10 +96,12 @@ Cada cor tem um valor próprio para Escuro e Claro, e seu nome termina em **(Esc
 - **Mostrar contagem de mensagens** mostra quantas mensagens cada chat tem no fim da linha dele na lista de chats. Vem ativado por padrão.
 - **Mostrar barra de status do Android** mostra a barra de status do celular no aplicativo para Android.
 
+<a id="effects"></a>
+
 ## Efeitos
 
-- **Efeitos de clima dinâmicos (chuva, neve, neblina etc.)** vem ativado por padrão. Mostra o clima de acordo com o clima e a hora do dia na história, e precisa do agente **World State** ativado no chat. Veja [Agentes: ajudantes de IA para os seus chats](../agents/agents-overview.md).
-- **Reduzir efeitos de ambiente** interrompe animações decorativas, partículas, prévias giratórias e a revelação gradual do texto.
+- **Efeitos de clima dinâmicos (chuva, neve, neblina etc.)** vem ativado por padrão. Mostra o clima com base no clima e na hora do dia da história, que o agente **World State** acompanha. Em um chat de Roleplay, você também pode escolher o clima por conta própria, sem nenhum agente: veja [Definir o clima por conta própria](../roleplay/backgrounds.md#set-the-weather-yourself).
+- **Reduzir efeitos de ambiente** interrompe animações decorativas, partículas, prévias giratórias e a revelação gradual do texto. O aplicativo para computador a ativa quando você desativa **Aceleração de hardware** no [menu do ícone da bandeja](../installation/desktop-app.md#use-the-tray-icon). Você pode desativá-la de novo.
 - **Mostrar rolagens como texto** (desativado por padrão) mostra cada rolagem como uma linha curta com os dados, os resultados e o total, em vez de dados animados. As rolagens continuam acontecendo, e o modelo e o jogo recebem os resultados. Vale em todos os modos de chat, inclusive nos dados de testes de perícia.
 - **Efeitos de pintura reduzidos** simplifica painéis transparentes e sombras pesados para manter a fluidez em dispositivos mais lentos.
 
@@ -116,6 +118,8 @@ A seção começa com o nome **Plano de fundo do chat aberto**; o seletor fica n
 O seletor no fim da seção mostra o plano de fundo do chat aberto (ou **Plano de fundo padrão**) e até três escolhas **Recentes**. Clique em uma imagem para usá-la neste chat ou clique em **Navegar pela biblioteca** para escolher outra. Em um chat, **Configurações do chat → Plano de fundo** faz o mesmo.
 
 Veja [Biblioteca de planos de fundo](chat-backgrounds.md).
+
+<a id="chat-buttons--windows"></a>
 
 ## Botões e janelas do chat
 

@@ -1,6 +1,6 @@
 # iOS / iPadOS PWA 指南
 
-在 iPhone 或 iPad 上使用 Marinara Engine。Apple 不允许 Marinara 服务器在这些设备上运行，所以要在 Safari 里打开运行在另一台设备上的服务器。然后可以把它作为 PWA 保存到主屏幕。PWA(Progressive Web App，渐进式网页应用) 是在自己的窗口里打开、用起来像应用的网站。
+在 iPhone 或 iPad 上使用 Marinara Engine。Marinara 目前还不能在这些设备上运行，所以要用 Safari 打开在另一台设备上运行的 Marinara。然后可以把它作为 PWA 保存到主屏幕。PWA(Progressive Web App，渐进式网页应用) 是在自己的窗口里打开、用起来像应用的网站。
 
 ## 有人发来了地址
 
@@ -16,42 +16,36 @@
 
 1. 在电脑、家庭服务器或 Android 手机上安装并启动 Marinara(见下面的列表)，让它保持运行。
 2. 在那台电脑上设置登录。见[远程访问](../REMOTE_ACCESS.md#option-1-login-recommended)。
-3. 找到那台电脑的 IP 地址（见下文）。
-4. 在 iPhone 或 iPad 上打开 **Safari**，访问 `http://` 加上那个 IP 地址再加 `:7860`。
+3. 在那台电脑的 Marinara 里，前往 **设置 → 高级 → 访问**。在 **在手机或平板上打开** 下，可以看到地址和它的二维码。如果没有显示地址，见下文的[自己查找地址](#find-the-address-yourself)。
+4. 在 iPhone 或 iPad 上，用相机扫描二维码，或打开 **Safari** 并前往该地址。
 
 不要在 iPhone 或 iPad 上用 `127.0.0.1`。这个地址指的是 iPhone 本身。
 
 ## 服务器运行在哪里
 
-服务器可以运行在：
+在以下设备之一上运行 Marinara，并让它保持运行：
 
-- Windows 电脑：[Windows 安装指南](windows.md)。
-- Mac 或 Linux 电脑：[macOS / Linux 安装指南](macos-linux.md)。
-- 装了 Termux 的 Android 手机：[Android (Termux) 安装指南](android-termux.md)。
-- Docker 或 Podman 容器：[通过容器运行](containers.md)。
+- 装有[桌面应用](desktop-app.md)的 Windows、macOS 或 Linux 电脑。然后按照[让其他设备连接](desktop-app.md#let-other-devices-connect)操作。
+- 使用 [Docker 或 Podman](containers.md) 的家庭服务器或电脑。
+- 旧的安装：[Windows](windows.md)、[macOS 或 Linux](macos-linux.md) 或 [Android 上的 Termux](android-termux.md)。
 
-## 从 Safari 连接
+[Android 应用](android-app.md)不能为其他设备提供服务。
 
-开始之前：服务器必须正在运行，并且允许你的设备进入，通常要设置登录。见[远程访问](../REMOTE_ACCESS.md)。
+<a id="quick-path"></a>
+<a id="connect-from-safari"></a>
+<a id="find-the-address-yourself"></a>
 
-1. 让服务器设备和 iPhone 或 iPad 连在同一个网络里，比如家里的 Wi-Fi。想从别处连接，就用 Tailscale，一个能通过互联网把设备连成私有网络的免费工具。
-2. 找到服务器设备的 IP 地址。在服务器电脑的终端（输入命令的窗口）里运行一条命令，读出地址，它看起来像 `192.168.1.42`。
+## 在 Safari 里打开 Marinara
 
-   - Windows(命令提示符)：`ipconfig`。读 **IPv4 Address**(IPv4 地址)。
-   - Linux：`hostname -I`。
-   - macOS：`ipconfig getifaddr en0`。
+1. 在服务器设备上按照[从手机或平板访问](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet)操作：设置登录，然后在 **Settings → Advanced → Access**(设置 → 高级 → 访问) 里找到地址。如果没有显示地址，见[自行查找地址](../REMOTE_ACCESS.md#find-the-address-yourself)。
+2. 在 iPhone 或 iPad 上用相机扫描二维码，或者打开 **Safari**，访问这个地址，例如 `http://192.168.1.42:7860`。
+3. 用服务器的用户名和密码登录。如果看到的是设置页，就输入服务器日志里的一次性设置码，并设定用户名和密码。
 
-3. 打开 **Safari**，访问这个地址。把 `<host-ip>` 换成那个 IP 地址。默认端口是 `7860`。
+Marinara 的主页会加载出来。不要在 iPhone 或 iPad 上用 `127.0.0.1`。这个地址指的是 iPhone 本身。想从其他网络连接，就用 [Tailscale](../REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale)。
 
-```text
-http://<host-ip>:7860
-```
+如果没有成功：检查服务器是否还在运行，两台设备是否在同一个网络或同一个 Tailscale 网络里。检查 IP 地址和端口。见 [Marinara Engine 故障排查](../TROUBLESHOOTING.md#app-not-loading-on-mobile--another-device)。
 
-4. Marinara 的主页会加载出来。
-
-如果看到登录页，就用服务器的用户名和密码登录。如果看到设置页，就输入服务器日志里的一次性设置码，并设定用户名和密码。见[远程访问](../REMOTE_ACCESS.md)。
-
-如果没有成功：检查服务器是否还在运行，两台设备是否在同一个网络或同一个 Tailscale 网络里。检查 IP 地址和端口。见 [Marinara Engine 故障排查](../TROUBLESHOOTING.md)。
+<a id="add-to-home-screen"></a>
 
 ## 添加到主屏幕
 
@@ -62,6 +56,8 @@ http://<host-ip>:7860
 
 主屏幕上会出现 Marinara 图标。点按它，Marinara 就会在独立窗口里打开，没有 Safari 的地址栏。
 
+<a id="what-the-home-screen-app-keeps"></a>
+
 ### 主屏幕应用会保留什么
 
 主屏幕应用有自己的浏览器存储，与 Safari 分开。聊天、角色和大多数设置都在服务器上，所以仍然保留。Marinara 按浏览器保存的内容会在主屏幕应用中从头开始：**试试这些**的进度、主页小组件布局，以及已经看过的聊天模式提示。
@@ -71,6 +67,8 @@ http://<host-ip>:7860
 PWA 在 HTTPS 下运行最好。HTTPS 是一种安全连接，地址以 `https://` 开头。普通的 `http://` 地址在 Safari 里可以用，但某些 iOS 和 iPadOS 版本会限制普通 `http://` 地址下的主屏幕应用。遇到这种情况，就让 Marinara 通过 HTTPS 提供服务，或者把它留作 Safari 书签。
 
 光靠 Tailscale 并不能让地址变成 HTTPS。要用能提供 HTTPS 的 Tailscale 设置，或者请服务器所有者把 Marinara 放到 HTTPS 后面。见[远程访问](../REMOTE_ACCESS.md#serving-over-https)。
+
+<a id="clearing-and-reinstalling-the-pwa"></a>
 
 ## 清除并重装 PWA
 
@@ -95,7 +93,7 @@ Safari 有时会一直保留旧版本的应用，或者保存下来的应用卡�
 - 如果还没有登录，就在设置页输入服务器日志里的一次性设置码。
 - 如果服务器没有打印设置码，就在服务器设备上到 **Settings → Advanced → Access**(设置 → 高级 → 访问) 设置登录。
 - 出现 **403** 可能是因为 iPhone 不在 `IP_ALLOWLIST` 里。这个列表由服务器所有者修改。
-- PWA 无法重置服务器登录。服务器所有者需要在服务器上的 Marinara 文件夹里运行 `node scripts/reset-login.mjs`(在 Docker 里：`docker exec <container> node scripts/reset-login.mjs`)，或者修改 `.env` 里设置的登录。
+- PWA 无法重置服务器登录。服务器所有者可以重置它：见[方式 1：登录](../REMOTE_ACCESS.md#option-1-login-recommended)。
 
 见[更新后被锁在外面](../REMOTE_ACCESS.md#locked-out-after-updating)。
 

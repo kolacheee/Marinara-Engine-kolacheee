@@ -1,6 +1,6 @@
 # Budgets de tokens et récursivité des lorebooks
 
-Les budgets limitent la quantité de texte de lorebook qui parvient à l'IA, pour que les lorebooks n'étouffent pas le chat. Ce guide couvre le **Token Budget** (budget de tokens) et le champ **Limite d'entrées** de chaque lorebook, le **Budget de tokens du lorebook** du chat, la façon dont Marinara élague les entrées, et l'analyse **Recursive** (récursive).
+Les budgets limitent la quantité de texte de lorebook qui parvient à l'IA, pour que les lorebooks ne prennent pas la place dont le chat a besoin. Ce guide couvre le **Token Budget** (budget de tokens) et le champ **Limite d'entrées** de chaque lorebook, le **Budget de tokens du lorebook** du chat, la façon dont Marinara élague les entrées, et l'analyse **Recursive** (récursive).
 
 Les tokens sont de petits morceaux de texte que les modèles comptent. La fenêtre de contexte d'un modèle, c'est la quantité de texte qu'il peut lire d'un coup, comptée en tokens. Le texte des lorebooks partage cette fenêtre avec le reste du prompt, c'est-à-dire le texte que Marinara envoie à l'IA.
 
@@ -44,6 +44,8 @@ Quand plus d'entrées correspondent qu'un budget ne l'autorise, Marinara ajoute 
 
 Marinara ajoute chaque entrée qui tient encore. Quand une entrée ne tient pas, il l'écarte et continue d'examiner les suivantes. Une entrée plus petite peut donc encore passer après qu'une plus grosse a été écartée.
 
+<a id="seeing-skipped-entries-in-active-context"></a>
+
 ## Voir les entrées écartées dans Contexte actif
 
 1. Ouvre **Réglages du chat**.
@@ -60,7 +62,9 @@ Si des entrées correspondantes ont été écartées, un avertissement en haut i
 
 Une entrée dont le texte est vide, ou réduit à rien par les macros, n'est pas listée. Ses macros s'exécutent quand même : un `{{setvar}}` qu'elle contient définit toujours la variable. Avec les deux budgets à 0, seul le plafond du lieu peut faire apparaître des entrées écartées.
 
-Si de gros lorebooks sont sans cesse écartés, **Contexte actif** suggère les agents **Knowledge Retrieval** ou **Knowledge Router**. Voir [Sources de connaissances](../agents/knowledge-sources.md). Ces agents conviennent souvent mieux aux gros lorebooks qu'un plafond plus élevé.
+Si de gros lorebooks sont sans cesse écartés, **Contexte actif** suggère les agents **Knowledge Retrieval** ou **Knowledge Router**. Voir [Sources de connaissances](../agents/knowledge-sources.md). Pour les gros lorebooks, ces agents fonctionnent souvent mieux qu'un budget plus élevé.
+
+<a id="recursive-scanning"></a>
 
 ## Analyse récursive
 
@@ -71,7 +75,7 @@ En temps normal, Marinara ne cherche les mots-clés que dans tes messages récen
 3. Règle **Profondeur max.** si tu veux changer la longueur de l'enchaînement. Le champ apparaît une fois **Récursif** activé.
 4. Clique sur **Enregistrer**.
 
-**Profondeur max.** est le nombre de passes d'analyse supplémentaires. La valeur par défaut est 3 et la plage va de 1 à 10. Plus la valeur est élevée, plus tu trouves de lore relié, et plus le traitement est lourd.
+**Profondeur max.** est le nombre de passes d'analyse supplémentaires. La valeur par défaut est 3 et la plage va de 1 à 10. Plus la valeur est élevée, plus tu trouves d'entrées liées, et plus le traitement prend du temps.
 
 Chaque entrée a aussi trois interrupteurs sous **Comportement** dans son panneau, qui déterminent sa participation :
 

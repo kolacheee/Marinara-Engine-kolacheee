@@ -11,6 +11,8 @@ Obrazy, które wgrywasz i wybierasz ręcznie, opisuje przewodnik [Biblioteka te�
 
 Malowane tła działają w czatach w trybie Roleplay i Game Mode, ale nie w trybie Conversation. W trybie Conversation aplikacja pokazuje komunikat "Scene background generation is available in Roleplay and Game modes."
 
+<a id="paint-a-background-now"></a>
+
 ## Namalowanie tła od razu
 
 1. Otwórz **Ustawienia czatu** przyciskiem z suwakami w czacie i rozwiń sekcję **Galeria**.
@@ -34,6 +36,8 @@ Po włączeniu tej opcji Illustrator maluje tło, gdy historia dociera do miejsc
 
 Illustrator sprawdza scenę zgodnie z ustawieniem **Interwał generowania obrazów** (co 5 wiadomości, chyba że je zmienisz). Żeby sprawdzał każdą odpowiedź, użyj [sprawdzania przez model decyzyjny](#check-every-reply-with-a-decision-model). W trybie Game Mode przełącznik **Ilustrator gry** obejmuje także tła.
 
+<a id="reusing-pictures-you-already-have"></a>
+
 ### Ponowne używanie posiadanych obrazów
 
 Zanim Illustrator namaluje nowe miejsce, szuka obrazu, który już masz, w tej kolejności:
@@ -47,6 +51,8 @@ Wielkość liter, akcenty i "'s" nie mają znaczenia, a najbardziej szczegółow
 Jeśli żadna nazwa nie pasuje i włączysz **Użyj ponownie tła z biblioteki, które wygląda jak to miejsce** na karcie Illustrator, [model decyzyjny odczytujący obrazy](../connections/decision-models.md#features-that-look-at-pictures) ogląda najwyżej 4 obrazy z biblioteki, które mają wspólne słowo z nazwą miejsca, i pokazuje pasujący obraz. Gdy model dla zadania **Embeddingi** odczytuje obrazy, tak jak wbudowany Nemotron-3.5-Embed-1B, najpierw sprawdzane są 2 obrazy najbardziej przypominające to miejsce, nawet jeśli nie mają z nim żadnego wspólnego słowa (zobacz [Wbudowany model embeddingów](../connections/providers-reference.md#built-in-embedding-model)). Dopiero gdy żaden nie pasuje, powstaje nowy. Opcja jest domyślnie wyłączona i wyszarzona bez takiego modelu.
 
 Żeby miejsce zachowało swój obraz, nadaj plikowi nazwę tego miejsca (`kitchen.png` dla "Kitchen") albo dodaj tag z co najmniej dwóch słów, taki jak `smith house kitchen` (zobacz [Tagowanie tła](../appearance/chat-backgrounds.md#tag-a-background)). Tagi jednowyrazowe, takie jak `kitchen` lub `night`, są tutaj pomijane, bo zwykle opisują wygląd obrazu.
+
+<a id="weather-versions-of-backgrounds"></a>
 
 ## Wersje teł dopasowane do pogody
 
@@ -92,7 +98,7 @@ Po włączeniu tło podąża za zegarem opowieści. Gdy w gospodzie zapada noc, 
 
 Podobnie jak wersje pogody wymaga to modelu obrazów, który może zacząć od obrazu.
 
-Jak to działa:
+Co się dzieje:
 
 - Są cztery pory: **Świt**, **Dzień**, **Zachód słońca** i **Noc**. Decyduje czas World State: godzina (`7:40 PM`, `21:15`) ma pierwszeństwo, a w jej braku słowa takie jak "zmierzch", "północ" czy "wczesny ranek". Przed 5:00 i od 20:00 jest noc, od 5:00 do 7:00 świt, od 7:00 do 17:00 dzień, a od 17:00 do 20:00 zachód słońca.
 - Przyjmuje się, że obraz pokazuje porę, w której go namalowano. Illustrator zapamiętuje ją dla swoich obrazów. Dla pozostałych liczy się słowo w nazwie pliku lub tagu (`tavern-night.png`, `#sunset`); reszta jest uznawana za dzień. Obraz dzienny dostaje więc wersję nocną, a nocny dzienną, nigdy drugą nocną.
@@ -105,6 +111,8 @@ Jak to działa:
 Gdy czat pokazuje wersję pory dnia, pojawia się ten sam wiersz co przy obrazach pogody, np. **Ten obraz: Noc**, z **Odtwórz obraz**.
 
 W bibliotece wersje znajdują się pod podstawowym obrazem: karta pokazuje ich liczbę, a po otwarciu wymienia je w **Wersje pogody i pory dnia**.
+
+<a id="check-every-reply-with-a-decision-model"></a>
 
 ## Sprawdzanie każdej odpowiedzi przez model decyzyjny
 
@@ -132,7 +140,7 @@ Jeśli się nie udało: bez wybranego modelu decyzyjnego lista jest wyszarzona i
 
 Przed każdym żądaniem obrazu, także malowanego tła, otwiera się wtedy okno **Review Image Prompt** (przegląd promptu obrazu). Popraw prompt i prompt negatywny, a potem kliknij **Generuj**, żeby wysłać, albo **Anuluj**, żeby przerwać. Wpisany tekst jest wysyłany dokładnie w takiej postaci.
 
-## Pokrewne przewodniki
+## Powiązane przewodniki
 
 - [Tła podążające za historią](../roleplay/backgrounds.md): obraz wyświetlany w czacie, przypięte miejsca i tła z galerii.
 - [Biblioteka teł](../appearance/chat-backgrounds.md): wgrywanie, tagowanie i porządkowanie obrazów oraz rozmycie.

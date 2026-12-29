@@ -13,7 +13,7 @@
 1. **Library → Connections**(라이브러리 → 연결)를 여세요.
 2. **New connection**(새 연결)을 클릭한 다음 **Sidecar**(**On this device** 태그)를 클릭하세요. **Sidecar**라는 제목의 창이 열립니다.
 3. 잘 모르겠다면 **What can it do?**(무엇을 할 수 있나요?)를 읽으세요. Sidecar는 백그라운드 작업에 알맞으며, 롤플레이나 Professor Mari에 쓰기에는 너무 작습니다.
-4. **Which model?**(어떤 모델을 쓸까요?) 아래에서 모델을 고르세요. **Gemma 4 E2B — Q8 (Best Quality)**에는 **Recommended**(권장) 표시가 붙어 있습니다. 컴퓨터의 메모리가 적다면 **Q4_K_M**을 고르세요. 이 모델은 RAM이 5.4 GB 대신 약 3.4 GB만 필요합니다.
+4. **Which model?**(어떤 모델을 쓸까요?) 아래에서 모델을 고르세요. **Gemma 4 E2B — Q8 (Best Quality)** 에는 **Recommended**(권장) 표시가 붙어 있습니다. 컴퓨터의 메모리가 적다면 **Q4_K_M**을 고르세요. 이 모델은 RAM이 5.4 GB 대신 약 3.4 GB만 필요합니다.
 5. 아래쪽의 **Download** 버튼을 클릭하세요. 버튼에는 **Download 5.0 GB**(5.0 GB 다운로드)처럼 모델 크기가 표시됩니다.
 6. 기다리세요. 창에는 **Install runtime**(런타임 설치), **Download model**(모델 다운로드), **Start and test**(시작 및 테스트)의 세 단계가 표시됩니다. 런타임은 모델을 실행하는 프로그램입니다. 런타임이 없으면 Marinara가 먼저 설치합니다.
 7. 창에 초록색 점과 함께 모델 이름이 표시되면 **Test**(테스트)를 클릭하세요. **Local test message**(로컬 테스트 메시지)라는 제목의 상자에 **Succeeded**(성공)가 표시되고, 답변에 걸린 시간도 함께 나옵니다.
@@ -65,7 +65,7 @@ Apple Silicon에서는 **Find files**가 **Validate repo**(레포 확인)로 표
 
 다운로드가 끝나면 **On this device** 아래의 **Sidecar**를 클릭하세요. 페이지에는 상태, 메모리 사용량, **Used by**가 표시되며, 다음 컨트롤이 있습니다.
 
-| 컨트롤 | 역할 |
+| 컨트롤 | 하는 일 |
 | --- | --- |
 | **Use for tracker agents (roleplay)**(트래커 에이전트에 사용, 롤플레이) | 트래커 에이전트를 위해 모델을 계속 실행해 둡니다. 기본값은 꺼짐입니다. |
 | **Use for game scene analysis**(게임 장면 분석에 사용) | 배경, 음악, 날씨 같은 Game Mode 장면 효과를 위해 모델을 계속 실행해 둡니다. 기본값은 켜짐입니다. |
@@ -77,7 +77,7 @@ Game Mode 설정에서는 **Scene effects model**(장면 효과 연결)로 Sidec
 
 ### 로어북 임베딩
 
-임베딩은 로어북이 의미로 검색할 수 있게 해 주는 숫자입니다. 임베딩에 Sidecar를 쓰려면 로어북의 벡터화 모델로 고르세요. 먼저 **Use for tracker agents (roleplay)**나 **Use for game scene analysis**를 켜 두세요. 그렇지 않으면 요청이 실패합니다. 이 경로에는 GGUF 런타임이 필요하므로 Apple Silicon의 MLX에서는 작동하지 않습니다. [로어북 시맨틱 검색](../lorebooks/semantic-search.md)을 참고하세요.
+임베딩은 로어북이 의미로 검색할 수 있게 해 주는 숫자입니다. 임베딩에 Sidecar를 쓰려면 로어북의 벡터화 모델로 고르세요. 먼저 **Use for tracker agents (roleplay)** 나 **Use for game scene analysis**를 켜 두세요. 그렇지 않으면 요청이 실패합니다. 이 경로에는 GGUF 런타임이 필요하므로 Apple Silicon의 MLX에서는 작동하지 않습니다. [로어북 시맨틱 검색](../lorebooks/semantic-search.md)을 참고하세요.
 
 ### Decision 모델
 
@@ -134,6 +134,8 @@ Sidecar와 채팅하려면 다음과 같이 하세요.
 - **Max response tokens**는 Game Mode의 장면 분석을 제한하지 않습니다. 장면 분석에는 별도의 상한이 있습니다.
 - **Expert**의 **Diagnostics**(진단)에는 런타임 빌드, 감지된 그래픽 카드, 마지막 실행 명령이 표시됩니다.
 
+<a id="allow-runtime-installs"></a>
+
 ### 런타임 설치 허용하기
 
 런타임 설치와 재설치는 보호된 작업입니다. Windows 원클릭 설치본에서는 자동으로 허용됩니다. macOS, Linux, Docker에서는 다음 중 하나를 한 다음 다시 시도하세요.
@@ -163,6 +165,8 @@ Marinara는 현재 릴리스에 승인된 llama.cpp, MLX, uv 버전만 다운로
 
 오디오는 내 컴퓨터를 떠나지 않습니다. 채팅 모델로 가는 것은 텍스트뿐입니다. 통화에서 쓰려면 통화의 오디오 입력을 Local Whisper로 설정하세요. [Conversation 음성 통화와 영상 통화](../conversation/calls.md)를 참고하세요. 대신 **Speech to text** 서버를 켜면 통화가 음성을 그 서버로 보냅니다. [직접 운영하는 음성 인식 서버 사용하기](../conversation/calls.md#use-your-own-speech-to-text-server)를 참고하세요.
 
+<a id="troubleshooting"></a>
+
 ## 문제 해결
 
 | 증상 | 해결 방법 |
@@ -170,7 +174,7 @@ Marinara는 현재 릴리스에 승인된 llama.cpp, MLX, uv 버전만 다운로
 | **Sidecar runtime install is disabled**라는 오류 메시지가 나옵니다. | [런타임 설치 허용하기](#allow-runtime-installs)를 참고하세요. |
 | **Local runtime failed to start.** 창에 오류와 로그 파일 경로가 표시됩니다. 카드에는 **Local runtime unavailable**(로컬 런타임을 사용할 수 없음)이 표시됩니다. | **Retry startup**(시작 재시도)을 클릭하세요. 그래도 안 되면 **Reinstall runtime**(런타임 다시 설치)을 클릭하거나 다른 **Runtime target**을 고르세요. **Continue without local AI**(로컬 AI 없이 계속)는 보조 스위치를 끄고, 모델 없이도 Marinara를 계속 쓸 수 있게 합니다. |
 | 런타임 다운로드에서 크기나 SHA-256이 맞지 않는다고 나옵니다. | Marinara가 파일을 폐기했습니다. Marinara를 업데이트한 다음 다시 시도하세요. 그래도 실패하면 파일을 직접 열지 마세요. 런타임 대상과 오류 내용을 알려 주세요. |
-| 로어북 검색에서 로컬 모델이 활성화되지 않았다고 나옵니다. | **Use for tracker agents (roleplay)**나 **Use for game scene analysis**를 켠 다음 다시 벡터화하세요. |
+| 로어북 검색에서 로컬 모델이 활성화되지 않았다고 나옵니다. | **Use for tracker agents (roleplay)** 나 **Use for game scene analysis**를 켠 다음 다시 벡터화하세요. |
 | Game Mode 배너에 **Local scene helper failed to start**(로컬 장면 도우미를 시작하지 못했습니다)라고 나옵니다. | 배너의 **Open Local AI Model**(로컬 AI 모델 열기)을 클릭해 다시 시도하거나, 모델을 바꾸거나, 로컬 장면 분석을 끄세요. |
 
 더 자세한 도움말은 [Marinara Engine 문제 해결](../TROUBLESHOOTING.md)을 참고하세요.

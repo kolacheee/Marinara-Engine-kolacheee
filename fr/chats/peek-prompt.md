@@ -27,7 +27,7 @@ Marinara vide la zone et ouvre la fenêtre au lieu d'envoyer un message. `{{prom
 
 La ligne sous le titre indique quelle version du prompt tu lis, puis le modèle et le nombre de tokens.
 
-| Libellé | Signification |
+| Étiquette | Signification |
 | --- | --- |
 | **Requête exacte** | La requête littérale envoyée au modèle. |
 | **Aperçu en direct** | Un aperçu construit à l'instant. |
@@ -41,13 +41,13 @@ En dessous, un panneau d'informations peut afficher la connexion et le modèle (
 
 Dans l'en-tête, **tokens sent (provider count)** (tokens envoyés, décompte du fournisseur) indique le nombre communiqué par le fournisseur pour la requête. Avant une réponse, ou pour un aperçu, c'est plutôt **~tokens (estimate)** (estimation des tokens). La ligne sous le plan, **Estimate: System · Replies · You** (estimation : système · réponses · toi), additionne les estimations des sections elles-mêmes. Quand le fournisseur compte davantage de tokens, **Other** (autres) correspond au reste : mise en forme des messages, outils, images et méthode de comptage propre au fournisseur.
 
-Le reste, c'est le prompt découpé en sections repliables, chacune avec sa propre estimation approximative de tokens. Les messages du chat sont regroupés sous **Chat History** (historique du chat). Pour une requête exacte enregistrée, le service a pu fusionner plusieurs tours du chat en un seul bloc : déplie chaque bloc pour voir tout le texte. Clique sur l'en-tête d'une section pour l'ouvrir ou la fermer.
+Le reste, c'est le prompt découpé en sections repliables, chacune avec sa propre estimation approximative de tokens. Les messages du chat sont regroupés sous **Historique du chat**. Dans une requête exacte enregistrée, le service a pu fusionner plusieurs tours du chat en un seul bloc : déplie chaque bloc pour voir tout le texte. Clique sur l'en-tête d'une section pour l'ouvrir ou la fermer.
 
 Certains textes sont ajoutés à une profondeur donnée dans le chat : la **Note de l'auteur**, les entrées World Info réglées sur **@Profondeur** et le **Prompt en profondeur** d'un personnage. Quand **Post-traitement des messages** est réglé sur **Merge same-role messages** (fusionner les messages de même rôle) (par défaut), le modèle reçoit ce texte dans le message après lequel il est placé, le tien ou celui de l'IA : il apparaît donc dans ce message **Toi** ou de l'IA. Peek le signale à cet endroit avec son propre titre, comme **Note de l'auteur · envoyée dans ce message**, **World Info @depth 4 · envoyé dans ce message** ou **Prompt en profondeur du personnage @depth 4 · envoyé dans ce message**. Les **Consignes après l'historique** rejoignent le dernier message de la même façon. Si aucun message ne peut les accueillir (après un appel d'outil, ou juste après la partie ancienne d'un historique scindé, qui doit rester identique pour la mise en cache), le texte est envoyé dans son propre message venant de toi. Avec **Ne pas appliquer**, il est envoyé dans son propre message **Système**. Une note de l'auteur dont le **Rôle** est réglé sur **Utilisateur** ou **Assistant** est toujours envoyée dans un message de ce rôle, et Peek la signale au même endroit de la même façon.
 
-Avec **Requête exacte**, tu lis la requête telle qu'elle a été envoyée pour cette réponse. Elle a été enregistrée avant tout ce qui s'est exécuté après la réponse, comme un résumé automatique ou le masquage de messages : elle peut donc contenir des messages que la prochaine réponse ne recevra pas. Clique sur **Show current context** (afficher le contexte actuel) pour construire le prompt à partir du chat tel qu'il est maintenant, sans l'envoyer. Clique sur **Show sent request** (afficher la requête envoyée) pour revenir en arrière.
+Avec **Requête exacte**, tu lis la requête telle qu'elle a été envoyée pour cette réponse. Elle a été enregistrée avant tout ce qui s'est exécuté après la réponse, comme un résumé automatique ou le masquage de messages : elle peut donc contenir des messages que la prochaine réponse ne recevra pas. Clique sur **Show current context** (afficher le contexte actuel) pour construire le prompt à partir du chat tel qu'il est maintenant, sans l'envoyer. Clique sur **Afficher la requête envoyée** pour revenir en arrière.
 
-Dans un chat de groupe Roleplay en mode Individuel avec **Résumés publics des autres** activé et plusieurs personnages actifs, un aperçu en direct montre le résumé public de chaque personnage actif à l'endroit où la prochaine réponse les reçoit, et une note le précise. Le tour de chaque personnage exclut son propre résumé public : ouvre donc Voir le prompt sur la réponse la plus récente pour voir exactement ce que ce personnage a reçu. Avec Advanced Memory activé, l'aperçu montre plutôt le tour du premier personnage actif, sans son propre résumé public. Voir [Chats de groupe](group-chats.md).
+Dans un chat de groupe Roleplay en mode Individuel avec **Résumés publics des autres** activé et plusieurs personnages actifs, un aperçu en direct montre le résumé public de chaque personnage actif à l'endroit où la prochaine réponse les reçoit, et une note le précise. Le tour d'un personnage omet son propre résumé public : ouvre donc Peek Prompt sur la réponse la plus récente pour voir exactement ce que ce personnage a reçu. Avec Advanced Memory activé, l'aperçu montre plutôt le tour du premier personnage actif, sans son propre résumé public. Voir [Chats de groupe](group-chats.md).
 
 ### Copier le prompt
 
@@ -61,7 +61,7 @@ Les boutons en haut à droite, avant le bouton de fermeture, sont :
 
 ### Rechercher du texte dans le prompt
 
-Utilise le champ **Find** (rechercher) en haut, ou appuie sur <kbd>Ctrl</kbd>+<kbd>F</kbd> (<kbd>Cmd</kbd>+<kbd>F</kbd> sur un Mac) dans la fenêtre. La recherche ne distingue pas les majuscules des minuscules et parcourt tout le prompt, y compris les sections fermées et l'historique du chat. Le compteur affiche l'occurrence actuelle, par exemple "2 of 5". Utilise les boutons haut et bas, ou <kbd>Enter</kbd> et <kbd>Shift</kbd>+<kbd>Enter</kbd>, pour passer d'une occurrence à l'autre. La navigation boucle aux deux extrémités. Tant que **Find** contient du texte, la fenêtre affiche le texte complet des messages. Vide le champ pour revenir aux sections.
+Utilise le champ **Rechercher** en haut, ou appuie sur <kbd>Ctrl</kbd>+<kbd>F</kbd> (<kbd>Cmd</kbd>+<kbd>F</kbd> sur un Mac) dans la fenêtre. La recherche ne distingue pas les majuscules des minuscules et parcourt tout le prompt, y compris les sections fermées et l'historique du chat. Le compteur affiche l'occurrence actuelle, par exemple "2 of 5". Utilise les boutons haut et bas, ou <kbd>Enter</kbd> et <kbd>Shift</kbd>+<kbd>Enter</kbd>, pour passer d'une occurrence à l'autre. Après la dernière occurrence, la navigation revient à la première ; avant la première, elle revient à la dernière. Tant que **Rechercher** contient du texte, la fenêtre affiche le texte complet des messages. Vide le champ pour revenir aux sections.
 
 ## Vérifier une réponse avec Reply checkup
 
@@ -90,6 +90,8 @@ Corrige ensuite la cause : modifie une fiche de personnage, ajuste une entrée d
 
 Pour lire la direction qui a orienté une réponse, utilise **Stored guidance** (consigne enregistrée) sur le message. Voir [Génération guidée et Impersonate](guided-and-impersonate.md#read-stored-guidance).
 
+<a id="testing-decision-statements"></a>
+
 ## Tester les énoncés de décision
 
 Un [modèle de décision](../connections/decision-models.md) répond à des questions oui/non pour des fonctionnalités comme les lorebooks. **Decision diagnostics** (diagnostic des décisions), dans Peek Prompt, te permet d'examiner et de tester ces questions pour le chat actuel.
@@ -108,4 +110,11 @@ Si ça n'a pas marché : **Could not prepare the decision test. Check the chat c
 
 Les tests utilisent le chat et les réglages actuels, même si tu as ouvert Peek Prompt depuis une ancienne réponse. Ils ne reconstituent pas les requêtes de décision d'origine. Ils couvrent les énoncés du prompt et les décisions des lorebooks, pas l'activation des agents ni les décisions après la réponse.
 
-Quand **Use Decision model** (utiliser le modèle de décision) est activé pour Advanced Memory (la fonctionnalité de mémoire à long terme de Marinara, voir [Mémoire et résumés de chat](../agents/memory.md)), le panneau affiche aussi **Advanced Memory activity** (activité d'Advanced Memory). Ces rapports enregistrés montrent le dernier rappel et la dernière vérification de fin de scène, avec leur modèle, leur durée, leurs scores, leurs sélections et l'état du repli. Ils décrivent des appels passés, pas l'aperçu actuel, et peuvent apparaître même quand le prompt ne contient aucun énoncé de décision. Les swipes compatibles peuvent réutiliser un rapport de rappel précédent. Chaque rapport conserve jusqu'à 128 résultats, les sélectionnés en premier, et compte les autres. Les nouveaux rapports apparaissent après le prochain appel admissible au modèle de décision. Les consulter n'envoie aucune requête au modèle.
+Quand **Use Decision model** (utiliser le modèle de décision) est activé pour Advanced Memory (la fonctionnalité de mémoire à long terme de Marinara, voir [Rappel de mémoire avancé](../agents/advanced-memory.md)), le panneau affiche aussi **Advanced Memory activity** (activité d'Advanced Memory). Ces rapports enregistrés montrent le dernier rappel et la dernière vérification de fin de scène, avec leur modèle, leur durée, leurs scores, leurs sélections et l'état du repli. Ils décrivent des appels passés, pas l'aperçu actuel, et peuvent apparaître même quand le prompt ne contient aucun énoncé de décision. Les swipes compatibles peuvent réutiliser un rapport de rappel précédent. Chaque rapport conserve jusqu'à 128 résultats, les sélectionnés en premier, et compte les autres. Les nouveaux rapports apparaissent après le prochain appel admissible au modèle de décision. Les consulter n'envoie aucune requête au modèle.
+
+## Guides associés
+
+- [Paramètres de génération](../prompts/generation-parameters.md) : les valeurs envoyées avec le prompt.
+- [Budgets de tokens et récursion des lorebooks](../lorebooks/token-budgets.md) : pourquoi une entrée a été laissée de côté.
+- [Mémoire et résumés de chat](../agents/memory.md) : les souvenirs qu'un prompt peut contenir.
+- [Résoudre les problèmes de Marinara Engine](../TROUBLESHOOTING.md) : des solutions aux problèmes courants.

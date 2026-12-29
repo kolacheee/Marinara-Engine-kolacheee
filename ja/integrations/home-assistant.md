@@ -59,7 +59,7 @@ WEBHOOK_LOCAL_URLS_ENABLED=true
 
 エージェントを作っても、すべてのチャットに付くわけではありません。スマートホームを操作したいチャットごとに追加してください。
 
-1. チャットを開き、**チャット設定**をクリックします。
+1. チャットを開き、**Chat settings**(チャット設定)をクリックします。
 2. **Agents**セクションを開きます。
 3. **Home Assistant**エージェントを追加します。
 
@@ -90,7 +90,7 @@ Roleplay、Conversation、Gameのどのチャットでも動きます。追加�
 | Query | On | ha_get_state, ha_list_areas, ha_list_entities, ha_notify |
 | Generic Service Calls (Advanced) | Off | ha_call_service |
 
-> **Warning:** **Generic Service Calls (Advanced)**を使うと、AIはHome Assistantの任意のサービスを呼び出せます。**Locks**を使うと、ドアの施錠と解錠ができます。どちらもデフォルトでオフです。必要な場合だけオンにしてください。
+> **Warning:** **Generic Service Calls (Advanced)** を使うと、AIはHome Assistantの任意のサービスを呼び出せます。**Locks**を使うと、ドアの施錠と解錠ができます。どちらもデフォルトでオフです。必要な場合だけオンにしてください。
 
 ほとんどのツールは、デバイス1つか部屋の名前を受け付けます。部屋の名前を指定すると、その部屋にある該当デバイスすべてに作用します。カテゴリーの変更は、**Marinara Sync HA Tools**を押すか、Home Assistantを再起動すると反映されます。
 
@@ -146,11 +146,13 @@ automation:
 - `chat_id`: 対象のチャットです。空欄にすると、Primary Chatを使います。
 - `user_message`: 返信のターンに含める任意のメッセージです。
 
+<a id="troubleshooting"></a>
+
 ## トラブルシューティング
 
 ### セットアップ画面に接続できないと表示される
 
-Marinaraが動いていること、**Host**と**Port**が待ち受けているアドレス(デフォルトは`localhost`と`7860`)と一致していることを確かめてください。Home Assistantが別のデバイスにある場合、そのデバイスが`IP_ALLOWLIST`に載っていないかぎり、Marinaraはブロックします。連携はパスワードを送れないので、ログインで保護されたMarinaraも連携を拒否します。[リモートアクセス](../REMOTE_ACCESS.md)を参照してください。これらの条件はセットアップ後も変わりません。あとからMarinaraがそのデバイスをブロックすると、センサーとチャットの一覧は何も表示しないまま更新されなくなります。
+Marinaraが動いていること、**Host**と**Port**が待ち受けているアドレス(デフォルトは`localhost`と`7860`)と一致していることを確かめてください。Home Assistantが別のデバイスにある場合、そのデバイスが`IP_ALLOWLIST`に載っていないかぎり、Marinaraはブロックします。連携はパスワードを送れないので、ログインで保護されたMarinaraも連携を拒否します。[リモートアクセス](../REMOTE_ACCESS.md)を参照してください。これらの条件はセットアップ後も変わりません。あとからMarinaraがそのデバイスをブロックすると、センサーとチャットの一覧はエラーを表示せずに更新されなくなります。
 
 ### AIがデバイスのツールを使おうとするが何も起きない
 
@@ -166,7 +168,7 @@ MarinaraのAgentsにエージェントがあるか確認します。ない場合
 
 ### Webhookのアドレスを手動で調べる
 
-各ツールにはアドレスが設定済みなので、これが必要になることはほとんどありません。Home Assistantで**Settings → Devices & Services → Marinara Engine**(設定 → デバイスとサービス → Marinara Engine)を開きます。Webhookは次の形式です(8123はHome Assistantのデフォルトのポート番号です)。
+各ツールにはアドレスが設定済みなので、アドレスを調べる必要はほとんどありません。Home Assistantで**Settings → Devices & Services → Marinara Engine**(設定 → デバイスとサービス → Marinara Engine)を開きます。Webhookは次の形式です(8123はHome Assistantのデフォルトのポート番号です)。
 
 ```text
 http://<homeassistant-ip>:8123/api/webhook/<webhook-id>
@@ -178,7 +180,7 @@ Home Assistantの**Settings → Devices & Services → Marinara Engine**(設定 
 
 ## 関連ガイド
 
-- [カスタムツールと関数呼び出し](../extending/custom-tools.md)
+- [カスタムツール](../extending/custom-tools.md)
 - [エージェント: チャットを支えるAIヘルパー](../agents/agents-overview.md)
 - [サーバー設定リファレンス](../CONFIGURATION.md)
 - [リモートアクセス](../REMOTE_ACCESS.md)

@@ -2,8 +2,6 @@
 
 이 페이지는 Marinara Engine 서버 로그를 읽고 유용한 줄을 작성하는 방법을 설명합니다. [CONTRIBUTING.md의 Logging 절](../../CONTRIBUTING.md#logging)을 보완하며 대체하지 않습니다. 공유 Pino 로거, 오류 객체 우선 호출, 형식 지정자, 네 단계 수준 표는 계속 적용됩니다.
 
-<a id="what-every-line-carries"></a>
-
 ## 각 줄의 정보
 
 모든 서버 줄은 `packages/server/src/lib/logger.ts`의 `logger`라는 Pino 인스턴스 하나에서 나옵니다. Fastify도 `loggerInstance`로 이를 사용하므로 `req.log`, `reply.log`, `app.log`는 그 자식입니다. 같은 직렬화기를 사용하며 환경 감시기의 `LOG_LEVEL` 즉시 갱신을 따릅니다.
@@ -15,8 +13,6 @@
 | `bootId` | 모든 줄 | 프로세스 시작마다 새로 만드는 16진수 8자. 한 로그 파일을 공유하는 실행을 구분합니다. |
 | `requestId` | 요청이 일으킨 모든 줄 | 응답 헤더 `x-request-id`와 같은 값. `req.log`뿐 아니라 서비스 안의 공유 `logger`에도 붙습니다. |
 | `route` | 본문 파싱 이후 줄 | 일치한 경로 패턴(예: `/api/chats/:id`). 원시 URL은 담지 않습니다. |
-
-<a id="request-ids"></a>
 
 ### 요청 ID
 
@@ -30,8 +26,6 @@ ID는 `AsyncLocalStorage` 컨텍스트(`lib/log-context.ts`)에 저장합니다.
 
 컨텍스트는 요청 안에서 시작된 타이머, 리스너, 자식 프로세스 등을 모두 따라갑니다. 요청보다 오래 사는 작업의 시작은 `runWithRootLogContext({}, fn)`으로 감싸 이후 줄에 최초 요청 ID가 남지 않게 합니다. 로컬 사이드카는 llama-server와 MLX에 적용하며 Decision 및 Utility 사이드카도 같은 방식으로 프로세스를 시작합니다. 이후 요청이 공유하는 프로세스에 첫 요청자의 ID가 남지 않습니다. 경로 핸들러에서 시작한 다른 장기 타이머나 폴러는 같은 방식으로 감싸기 전까지 해당 `requestId`를 유지합니다.
 
-<a id="request-lines"></a>
-
 ### 요청 로그 줄
 
 `RequestLogController`는 Fastify 기본 `LogController`에서 다음을 바꿉니다.
@@ -43,8 +37,6 @@ ID는 `AsyncLocalStorage` 컨텍스트(`lib/log-context.ts`)에 저장합니다.
 `LOG_DISABLE_REQUEST_LOGGING`는 이전처럼 동작하며 중단 줄도 끕니다.
 
 터미널에는 pino-pretty 형식의 줄이 출력됩니다. `pnpm dev`와 표준 출력이 터미널인 운영 서버(런처)가 이에 해당합니다. 다른 곳으로 보내는 운영 출력은 줄마다 객체 하나가 담긴 JSON입니다. `LOG_FORMAT=pretty|json`으로 이 선택을 덮어쓸 수 있으며, Termux 런처는 출력이 `tee`를 거쳐 터미널에 도달하므로 `pretty`를 설정합니다. pino-pretty는 `hostname`(기본 동작)과 `bootId`를 숨기며, JSON 출력에는 둘 다 남습니다.
-
-<a id="startup-timeline"></a>
 
 ## 시작 타임라인
 
@@ -60,8 +52,6 @@ const db = await startup.phase("storage.open", () => getDB());
 - 서버가 수신을 시작하면 `index.ts`가 `[startup] Ready in N ms`를 info로 한 줄 기록하며 `event: "startup.ready"`, 단계 수, 가장 큰 `selfMs` 다섯 단계를 담습니다.
 
 단계는 로그 컨텍스트에 `stage`를 넣지 않습니다. 단계 중 시작한 서비스는 타이머를 유지하므로, 넣으면 프로세스 수명 내내 단계명이 남기 때문입니다.
-
-<a id="one-line-per-failure"></a>
 
 ## 저장소 처리 시간
 
@@ -91,8 +81,6 @@ const db = await startup.phase("storage.open", () => getDB());
 
 - **원인을 보존하세요.** `new Error("Could not save chat", { cause: err })`로 감쌉니다. `err`와 `error` 직렬화기가 원인 메시지와 스택을 더합니다(`caused by: ...`). `{ error }`로 기록한 Error도 직렬화되어 더는 `{}`로 나오지 않습니다.
 
-<a id="repeating-failures"></a>
-
 ## 반복되는 실패
 
 폴러, 상태 확인, 턴별 훅은 몇 초마다 같은 실패를 낼 수 있습니다. `lib/log-rate-limit.ts`의 `logRateLimited`를 사용하세요.
@@ -102,8 +90,6 @@ logRateLimited("warn", "autonomous-scheduler:poll", err, "[autonomous-scheduler]
 ```
 
 키의 첫 발생을 기록합니다. 시간 창(기본 60초) 안의 후속 발생은 세고 다음 줄에 `suppressedRepeats`를 넣습니다. 패키지 ID나 채팅 ID처럼 실패 대상을 키에 담아 한 문제 항목이 다른 문제를 숨기지 않게 하세요.
-
-<a id="prompt-and-model-text"></a>
 
 ## 프롬프트와 모델 텍스트
 
@@ -131,8 +117,6 @@ Settings(설정) → Advanced(고급) → **Open Console**(콘솔 열기)은 터
 - `logger.ts`는 Pino의 `hooks.streamWrite`를 통해 직렬화된 모든 줄을 복사하므로, 버퍼에는 같은 `LOG_LEVEL`에서 터미널이나 로그 파일에 전달된 내용이 담깁니다. dotenv의 `injected env` 줄이나 자식 프로세스의 원시 출력처럼 Pino를 거치지 않는 줄은 담기지 않습니다.
 - `GET /api/admin/logs?afterId=`는 `afterId` 이후의 줄과 함께 `latestId`, `truncated`(이번 읽기 전에 줄이 삭제되었는지), 서버의 `logLevel`을 반환합니다. `requirePrivilegedAccess`로 보호되며 `no-store`입니다. 라우트의 `logLevel: "silent"`로 실행되므로 콘솔 자체의 폴링은 절대 표시되지 않습니다.
 - 이 페이지의 규칙은 여기에도 적용됩니다. warn이나 error로 기록한 내용은 원격 관리자가 앱에서 읽게 되므로, 프롬프트와 제공자 본문은 debug로 유지하세요.
-
-<a id="checks"></a>
 
 ## 검사
 

@@ -1,6 +1,6 @@
 # Enviar mensagens e streaming
 
-Digite uma mensagem, envie e veja a resposta aparecer. Este guia trata do envio, dos anexos, do streaming e de como parar uma resposta, tentar de novo e ler um erro.
+Digite uma mensagem, envie e veja a resposta aparecer. Anexe arquivos, pare uma resposta, tente de novo ou leia um erro quando aparecer.
 
 ## Enviar uma mensagem
 
@@ -33,35 +33,39 @@ No Roleplay, ele vem desligado por padrão porque as mensagens de roleplay costu
 
 Você também pode colar uma imagem ou um arquivo na caixa de mensagem, ou soltar um sobre ela, sem abrir o menu.
 
-Marinara aceita imagens, arquivos PDF e arquivos de texto simples (`.txt`, `.md`, `.markdown`, `.json`, `.jsonl`, `.csv`, `.log`, `.xml`, `.yaml`, `.yml`). Cada arquivo precisa ter no máximo 20 MB. Marinara recusa um arquivo maior ou de um tipo sem suporte, com um aviso.
+Marinara aceita imagens, arquivos PDF e arquivos de texto simples (`.txt`, `.md`, `.markdown`, `.json`, `.jsonl`, `.csv`, `.log`, `.xml`, `.yaml`, `.yml`). Cada arquivo precisa ter no máximo 20 MB. Marinara recusa um arquivo maior ou de um tipo sem suporte e mostra uma mensagem.
 
-Para criar uma imagem para enviar, veja [Gerar uma imagem](#generate-a-picture).
+Para gerar uma imagem e enviar, veja [Gere uma imagem](#generate-a-picture).
 
 Um modelo só consegue ver uma imagem se tiver suporte a visão. Para um modelo só de texto, ative **Descrição automática de imagens** em **Configurações do chat → Parâmetros avançados**. A opção vem desativada por padrão. Marinara então descreve cada imagem em texto, com um modelo que você escolhe, e envia essa descrição no lugar da imagem.
 
+<a id="generate-a-picture"></a>
+
 ## Gerar uma imagem
 
-**Gerar imagem**, na seção **Anexar** do menu do botão de mais, cria uma imagem com a conexão de imagem e a anexa à próxima mensagem. Digitar `/photo` também abre essa opção, usando tudo o que vem depois do comando como descrição.
+**Generate a picture** (gerar imagem), na seção **Attach** (anexar) do menu do botão de mais, gera uma imagem com sua conexão de imagem e a anexa à próxima mensagem. Digitar `/photo` também abre essa opção, com o texto depois do comando como descrição.
 
-1. Em **O que mostra**, descreva a imagem. O texto vai para o modelo de imagem como foi escrito, com o perfil de estilo e o estilo de arte do chat.
-2. Opcional: em **Quem aparece**, marque os personagens da imagem e **Eu** para a sua persona. A aparência deles é adicionada à descrição.
-3. Opcional: ative **Escrever o prompt para mim**. O Modelo de prompt do chat transforma a descrição e a aparência das pessoas escolhidas no prompt da imagem, em vez de enviar suas palavras como foram escritas. Ele lê apenas esses dados, não o chat. A opção é lembrada para todos os chats. Se o chat não tiver um Modelo de prompt, ou o modelo falhar, o formulário mostra o motivo e nada é desenhado.
-4. Escolha um **Formato**: **Quadrado**, **Largo** ou **Alto**. Eles usam os tamanhos de **Retratos**, **Planos de fundo** e **Ilustrações** em **Biblioteca → Configurações de chat → Configurações de imagem → Telas**, mantendo esse formato.
+1. Em **What it shows** (o que a imagem mostra), descreva a imagem. Marinara envia a descrição para o modelo de imagem do jeito que você escreveu, junto com o perfil de estilo e o estilo artístico do chat.
+2. Opcional: em **Quem aparece na imagem**, marque os personagens que devem aparecer e **Me** (eu) para incluir a persona. A aparência de cada um é acrescentada à descrição.
+3. Opcional: ative **Write the prompt for me** (escrever o prompt para mim). O Prompt Model do chat transforma a descrição e a aparência das pessoas escolhidas no prompt de imagem, no lugar de enviar o texto como foi escrito. Ele só lê esses dados, sem acesso ao chat. Marinara lembra essa opção em todos os chats. Se o chat não tiver Prompt Model ou o modelo falhar, o formulário mostra o motivo e não gera imagem.
+4. Escolha um **Formato**: **Quadrado**, **Largo** ou **Alto**. Os três formatos usam os tamanhos de **Retratos**, **Planos de fundo** e **Ilustrações** em **Biblioteca → Configurações de chat → Configurações de imagem → Telas**, ajustados para manter o formato.
 5. Escolha **Gerar**. Uma imagem pode levar um minuto. Com **Revisar prompts antes de enviar** ativado em Configurações, você primeiro vê o prompt e pode editá-lo.
-6. Em **Como é enviada**, escolha como o modelo lê a imagem: **Enviada no chat** (o modelo lê que você a enviou) ou **Referência para o narrador** (o modelo a lê como uma imagem de referência sua, fora da história). Sempre que o formulário abre, Conversation começa em **Enviada no chat** e Roleplay em **Referência para o narrador**. A descrição é o que o modelo lê sobre a imagem.
-7. Escolha **Anexar**. A imagem aparece como uma etiqueta acima da caixa de entrada, como um arquivo anexado, e vai com a próxima mensagem.
+6. Em **How it's sent** (como a imagem é enviada), escolha como o modelo vai interpretar a imagem. Em **Sent in the chat** (enviada no chat), o modelo lê que você a enviou. Em **Reference for the narrator** (referência para o narrador), ele lê que é uma referência sua, fora da história. Sempre que o formulário abre, Conversation começa em **Sent in the chat** e Roleplay em **Reference for the narrator**. O modelo usa o seu texto para saber o que a imagem mostra.
+7. Escolha **Attach**. A imagem aparece como um marcador acima da caixa de entrada, como um arquivo anexado, e é enviada junto com a próxima mensagem.
 
-Antes de anexar, **Editar** abre a imagem no visualizador completo, onde você pode regenerá-la com um prompt alterado ou, se a conexão permitir, editá-la pintando sobre uma área. A imagem em que o visualizador terminar é a que **Anexar** usa. **Alterar descrição** volta ao primeiro passo.
+Antes de anexar, **Edit** abre a imagem no visualizador completo. Você pode regenerá-la com outro prompt ou, se a conexão oferecer suporte, editá-la pintando sobre uma área. **Attach** usa a imagem exibida quando você fecha o visualizador. **Change description** (mudar descrição) volta à primeira etapa.
 
-Toda imagem que você não anexar é excluída quando o formulário fecha, inclusive ao trocar de chat ou recarregar a página, para que as tentativas não encham a galeria do chat. A imagem anexada fica na galeria.
+Toda imagem que você não anexar é excluída ao fechar o formulário, inclusive ao trocar de chat ou recarregar a página. Assim, as tentativas descartadas não enchem a galeria do chat. A imagem anexada fica na galeria.
 
-Com um modelo de imagem NovelAI, cada pessoa escolhida que tem tags de imagem recebe uma legenda própria na imagem. Com **Escrever o prompt para mim** ativado, o Modelo de prompt também escreve essas legendas. A revisão as mostra, e elas são enviadas junto com o prompt que você confirma.
+Com um modelo de imagem da NovelAI, o prompt inclui uma descrição separada para cada pessoa escolhida que tiver tags de imagem. Com **Write the prompt for me** ativado, o Prompt Model escreve essas descrições também. A revisão do prompt mostra essas descrições, e Marinara as envia junto com o prompt que você confirmar.
 
-O envio dos avatares das pessoas ao modelo de imagem como referências segue a configuração do próprio chat: a de selfies no Conversation, a do Illustrator no Roleplay e a do próprio Game no Game. Quando os avatares foram enviados, uma linha abaixo da imagem informa isso.
+O envio dos avatares das pessoas ao modelo de imagem como referências segue a configuração do próprio chat: a de selfies no Conversation, a do Illustrator no Roleplay e a do próprio Game nesse modo. Quando avatares foram enviados como referências, uma linha abaixo da imagem informa isso.
 
 Uma imagem anexada mantém o vínculo com a galeria. Clique nela na mensagem enviada para abri-la no visualizador de imagens, que oferece **Regenerar** e mostra o prompt. Uma nova versão substitui a imagem na mensagem, e excluí-la da galeria também a remove da mensagem.
 
 Conversation usa a conexão de imagem do chat, como nas selfies. Roleplay usa a conexão de imagem do agente Illustrator. Sem uma, Marinara usa a conexão de imagem padrão.
+
+<a id="the-plus-menu"></a>
 
 ## O menu do botão de mais
 
@@ -74,31 +78,33 @@ Além de **Anexar arquivos ou fotos** e **Gerar imagem**, o menu do botão de ma
 | **Referência** | **Vincular com @** | nenhum |
 | **Chat** | **Status**, **Lembrar-me**, **Nova cena**, **Mensagens**, **Ver prompt**, **Ajuda** | **Orientar a resposta**, **Personificar**, **Falar como**, **Text a character**, **Nova cena**, **Mensagens**, **Ver prompt**, **Ajuda** |
 
-- **Jogos**, **Evento aleatório**, **Ver prompt** e **Ajuda** são executados imediatamente, como se você tivesse digitado `/games`, `/random`, `/prompt` ou `/help`. O texto digitado continua na caixa. **Ver prompt** abre a [prévia do prompt](peek-prompt.md).
-- As outras linhas de comandos abrem um formulário: uma janela no computador, um painel que sobe da parte de baixo da tela no celular. O formulário pede os detalhes e mostra, em **Igual a digitar**, o comando que vai executar. O botão principal executa esse comando como se você o tivesse digitado, e o texto digitado continua na caixa.
-  - **Mensagem de vídeo** pergunta quem. **Selfie** pergunta quem aparece: escolha qualquer quantidade de personagens do chat e **Eu**, sua persona. O primeiro escolhido envia a selfie, e os demais aparecem nela. Também pergunta o que a imagem deve mostrar.
-  - **Orientar a resposta** pergunta quem responde, ou **Qualquer um**, e que rumo a história deve tomar.
+- **Games**, **Random event**, **Peek prompt** e **Help** rodam na hora, como se você tivesse digitado `/games`, `/random`, `/prompt` ou `/help`. O que você já digitou continua na caixa. **Peek prompt** abre a [prévia do prompt](peek-prompt.md).
+- As outras opções com comandos abrem um formulário em uma janela no computador ou em um painel que sobe da parte de baixo da tela no celular. O formulário pede os detalhes e mostra, em **Same as typing** (equivale a digitar), o comando que vai rodar. O botão principal roda o comando como se você o tivesse digitado. O que você já digitou continua na caixa.
+  - **Video message** (mensagem em vídeo) pergunta quem aparece. Em **Selfie**, escolha quantos personagens do chat quiser e **Me** para a sua persona. A primeira pessoa escolhida envia a selfie, e as outras aparecem nela. O formulário também pergunta o que a imagem deve mostrar.
+  - **Guide the reply** (guiar a resposta) pergunta quem deve responder ou oferece **Anyone** (qualquer um). Também pergunta que rumo a história deve tomar.
   - **Status** pede o status e o personagem quando o chat tem mais de um.
   - **Rolar dados** começa em `1d20`, com botões de d4 a d100. Você pode digitar quaisquer dados, como `2d6+3`.
   - **Lembrar-me** pergunta quanto tempo esperar, em horas e minutos ou com um botão como **15 min**, e o que lembrar.
-  - **Personificar** (Roleplay) é um submenu; veja [Submenus](#submenus-and-more). **Escrever como rascunho** coloca a resposta na caixa de mensagem para você editar antes. **Publicar** escreve e envia imediatamente. Ambos aceitam uma orientação opcional. **Prompt do Impersonate** mostra a instrução usada para interpretar você neste chat, para alterá-la ou restaurá-la com **Redefinir para o padrão**. Veja [Geração guiada e Impersonate](guided-and-impersonate.md).
-  - **Falar como** (Roleplay) pede quem fala e uma mensagem. Os arquivos anexados na caixa vão com a mensagem desse personagem, como em `/as`. Deixe a mensagem vazia, sem anexos, para o personagem escrever a própria resposta.
-  - **Text a character** (Roleplay) pede para quem você envia, o texto e, com uma Conversation ligada, se ele vai para o chat ligado ou um chat privado. Veja [Enviar uma mensagem a um personagem de dentro da história](connected-chats.md#text-a-character-from-the-story).
-  - **Nova cena** pergunta o que acontece, ou aceita o campo vazio para continuar a conversa até aqui. Ela ramifica uma cena de Roleplay a partir do chat, como `/scene`.
-  - **Painel HTML** (Roleplay) pergunta o que o painel deve mostrar, com quatro pontos de partida: **Mapa**, **Carta**, **Quadro de avisos** e **Ficha de personagem**. O painel é desenhado sem scripts, então é uma imagem, não um tabuleiro em que você move peças.
-  - **Mensagens** é um submenu com **Ocultar mensagens**, **Mostrar mensagens ocultas** e **Ir para mensagem**. As duas primeiras opções pedem uma mensagem ou a primeira e a última, contadas a partir da primeira mensagem do chat. No Roleplay, **Ocultar mensagens** pode ocultá-las de apenas um personagem. **Ir para mensagem** pede um número e rola até ele.
-  - **Ilustrar** aceita um intervalo de mensagens para usar no desenho, como de 4 a 9, quem aparece (qualquer quantidade de personagens do chat e **Eu**, ou ninguém para deixar a cena decidir) e o que mostrar. Deixe o intervalo vazio para usar as mensagens mais recentes.
-  - O formulário informa junto ao campo o que falta, como um lembrete sem mensagem, antes de executar qualquer coisa.
-  - Fechar um formulário mantém o que você preencheu nele para aquele chat, até executá-lo.
-  - Enquanto uma resposta ainda chega, o botão do formulário espera até ela terminar.
-  - Não é possível escolher dois personagens com o mesmo nome, porque o comando não consegue diferenciá-los. O mesmo vale para um personagem cujo nome o comando leria como outra pessoa, como alguém chamado Me em **Selfie**. **Ilustrar** escreve as pessoas como uma lista, então isso também vale para nomes com vírgula ou aspas e para **Eu** quando um personagem tem o nome da sua persona. **Selfie** pode enviar uma selfie como um personagem cujo nome tem vírgula ou aspas, mas não consegue adicioná-lo à lista dos demais: o formulário informa isso e pede que você o escolha primeiro. **Ilustrar** também recusa nomes com mais de 100 caracteres.
+  - **Impersonate** em Roleplay abre um submenu. Veja [Submenus](#submenus-and-more). **Write it as a draft** (escrever como rascunho) coloca a resposta na caixa de mensagem para você editá-la primeiro. **Publicar** escreve e envia a resposta na hora. Você pode dar uma orientação nas duas opções. **Impersonate prompt** (prompt de Impersonate) mostra a instrução usada por Impersonate neste chat. Você pode editá-la ou restaurá-la com **Reset to default** (restaurar padrão). Veja [Geração guiada e Impersonate](guided-and-impersonate.md).
+  - **Speak as** (falar como) em Roleplay pede quem fala e o texto da mensagem. Os arquivos anexados na caixa de mensagem vão com a mensagem desse personagem, como com `/as`. Deixe a mensagem em branco e sem nada anexado para o personagem escrever a própria resposta.
+  - **Text a character** (enviar mensagem a um personagem) em Roleplay pede para quem você envia, o texto e, com uma Conversation ligada, se ele vai para o chat ligado ou para um chat privado. Veja [Enviar uma mensagem a um personagem pela história](connected-chats.md#text-a-character-from-the-story).
+  - **New scene** (nova cena) pergunta o que acontece. Se você deixar em branco, a cena continua a conversa até aqui. A opção cria uma cena de Roleplay como ramificação do chat, assim como `/scene`.
+  - **HTML panel** (painel HTML) em Roleplay pergunta o que o painel deve mostrar, com quatro pontos de partida: **Map** (mapa), **Letter** (carta), **Notice board** (quadro de avisos) e **Character sheet** (ficha de personagem). O painel é renderizado como uma imagem estática, sem scripts, então não é interativo.
+  - **Mensagens** é um submenu com **Ocultar mensagens**, **Mostrar mensagens ocultas** e **Ir para mensagem**. As duas primeiras opções pedem o número de uma mensagem ou o primeiro e o último número de um intervalo. A contagem começa na primeira mensagem do chat. No Roleplay, **Ocultar mensagens** pode ocultá-las de apenas um personagem. **Ir para mensagem** pede um número e rola até ele.
+  - Em **Illustrate** (ilustrar), indique o que a imagem deve mostrar. Você também pode informar um intervalo de mensagens, como de 4 a 9, e selecionar quantas pessoas quiser entre os personagens do chat e **Me**. Para a cena decidir quem aparece, deixe a seleção vazia. Deixe o intervalo vazio para usar as mensagens mais recentes.
+  - Se algo estiver faltando, como o texto de um lembrete, o formulário avisa ao lado do campo e não executa o comando.
+  - Fechar um formulário guarda o que você preencheu para aquele chat, até rodar o comando.
+  - Enquanto uma resposta está sendo gerada, você não pode usar o botão do formulário até ela terminar.
+  - Se dois personagens têm o mesmo nome, nenhum deles pode ser escolhido porque o comando não consegue distingui-los. O mesmo vale para um nome que o comando interpreta como outra pessoa, como Me em **Selfie**. Como **Illustrate** escreve os participantes em uma lista, ele também recusa nomes com vírgula ou aspas e a opção **Me** quando um personagem tem o nome da sua persona. Em **Selfie**, um personagem com vírgula ou aspas no nome pode enviar a selfie, mas não pode entrar na lista das outras pessoas. O formulário avisa e pede para selecionar esse personagem primeiro. **Illustrate** também recusa nomes com mais de 100 caracteres.
 - **Vincular com @** digita `@` e abre a lista de personagens do chat, como ao digitar `@`.
+
+<a id="submenus-and-more"></a>
 
 ### Submenus e Mais
 
-Uma linha com uma seta, como **Personificar** ou **Mensagens**, abre suas opções no mesmo lugar. O menu continua aberto, com uma linha para voltar no topo que indica onde você está. Pressione <kbd>Seta para a direita</kbd> para abrir um submenu e <kbd>Seta para a esquerda</kbd> ou <kbd>Escape</kbd> para voltar. No nível principal, <kbd>Escape</kbd> fecha o menu.
+Uma opção com seta, como **Impersonate** ou **Messages**, abre as escolhas no mesmo menu. O menu fica aberto, com uma opção de voltar no topo que indica o submenu atual. Pressione <kbd>Right arrow</kbd> para abrir um submenu e <kbd>Left arrow</kbd> ou <kbd>Escape</kbd> para voltar. No nível principal, <kbd>Escape</kbd> fecha o menu.
 
-A última linha, **Mais**, abre uma lista de todas as linhas de comandos, cada uma com um alfinete. Todas começam fixadas, o que significa que ficam no nível principal. Pressione o alfinete de uma linha (**Mover … para Mais**) para retirá-la do nível principal. Ela continua em **Mais**, e **Manter … no menu** a fixa de novo. Para ordenar as linhas fixadas, arraste uma linha pela alça ou dê foco à alça e pressione <kbd>Alt</kbd> + <kbd>Para cima</kbd> ou <kbd>Para baixo</kbd>.
+A última opção, **More** (mais), abre a lista de todos os comandos do menu. Cada linha tem um alfinete. Inicialmente todas estão fixadas no nível principal. Pressione o alfinete de uma linha (**Move … to More**) para retirá-la desse nível. Ela continua em **More** e **Keep … in the menu** a fixa de novo. Para reorganizar as linhas fixadas, arraste uma linha pela alça ou coloque o foco na alça e pressione <kbd>Alt</kbd> + <kbd>Up</kbd> ou <kbd>Down</kbd>.
 
 Roleplay e Conversation mantêm suas próprias fixações. Elas são salvas com as configurações, então todos os dispositivos que você usa mostram o mesmo menu.
 
@@ -150,7 +156,7 @@ Para isso funcionar, o modelo precisa devolver o raciocínio. Alguns modelos o e
 
 ## Parar uma resposta
 
-Clique no botão de parar, que é o botão **Send** enquanto uma resposta está em streaming. O texto que já chegou costuma ser mantido. Parar de propósito nunca mostra um erro.
+Clique no botão de parar, que é o botão **Send** enquanto uma resposta está em streaming. O texto que já apareceu costuma ser mantido. Parar de propósito nunca mostra um erro.
 
 <a id="retry-without-retyping"></a>
 
@@ -181,3 +187,10 @@ Se um erro continuar acontecendo, veja [Solução de problemas](../TROUBLESHOOTI
 ## Conexões lentas e abas no celular
 
 Uma resposta longa pode demorar. Você pode pará-la a qualquer momento. No celular, o navegador pode pausar a aba de um chat quando você sai dela. Se uma resposta estava em streaming, Marinara mostra **Finishing in background...** e depois verifica se a resposta terminou no servidor. Se ela não tiver aparecido, atualize o chat daqui a pouco.
+
+## Guias relacionados
+
+- [Ações de mensagem: editar, excluir, swipe e regenerar](messages.md): o que você pode fazer com uma mensagem depois de enviá-la.
+- [Referência de comandos de barra](slash-commands.md): todos os comandos que o menu do botão de mais executa, e outros.
+- [Galerias de personagens e personas](../characters/galleries.md): imagens que você pode mostrar dentro das mensagens.
+- [Solução de problemas do Marinara Engine](../TROUBLESHOOTING.md): soluções para erros que continuam aparecendo.

@@ -1,6 +1,6 @@
 # Agentes: ajudantes de IA para os seus chats
 
-Os agentes são pequenos ajudantes de IA que rodam em volta da resposta principal do chat. Um acompanha a hora e o clima, outro escolhe a expressão do personagem, outro desenha uma imagem para um momento importante. Este guia mostra como instalar agentes, ativá-los em um chat e conferir se eles rodaram.
+Os agentes são pequenos ajudantes de IA que rodam antes, durante ou depois da resposta principal do chat. Um acompanha a hora e o clima, outro escolhe a expressão do personagem, outro desenha uma imagem para um momento importante. Este guia mostra como instalar agentes, ativá-los em um chat e conferir se eles rodaram.
 
 ## O que são os agentes
 
@@ -35,7 +35,7 @@ Estes controles ficam na mesma seção **Agents**. O cartão de configurações 
 Opções dentro de **Controle dos trackers**:
 
 - **Attach chat summaries** (anexar resumos do chat): desativado por padrão. Acrescenta os resumos salvos do chat às solicitações dos agentes, inclusive nas novas tentativas. Não remove os resumos da resposta principal nem interrompe a geração de resumos. Agentes com acesso completo ao prompt principal ainda podem ler os resumos ali.
-- **Anexar lorebooks aos trackers**: os agentes de tracker também recebem as entradas de lorebook usadas na resposta principal. Aparece quando o chat tem um agente de tracker.
+- **Anexar lorebooks aos trackers**: os agentes de tracker também recebem as entradas de lorebook usadas na resposta principal. Essa opção aparece quando o chat tem um agente de tracker.
 - **Individual tracker schedule** (programação individual dos trackers): impede que um tracker rode depois de cada resposta. Você o aciona na mão pelo HUD (a sobreposição de status que aparece na tela no Roleplay).
 
 ### Dar a um agente um lorebook de referência
@@ -46,24 +46,41 @@ Opções dentro de **Controle dos trackers**:
 
 A escolha pertence a este agente neste chat. As entradas correspondentes seguem as regras normais de ativação de lorebooks e vão para este agente, inclusive nas novas tentativas manuais. Esta configuração não acrescenta o livro à resposta principal nem a agentes não relacionados, mas agentes que rodam juntos também podem ver as mesmas entradas. Livros excluídos ou indisponíveis não fornecem nada.
 
+<a id="when-agents-run"></a>
+
 ## Quando os agentes rodam
 
-Cada agente roda em um ponto em volta da sua resposta, chamado de **pipeline phase** (fase da pipeline). Todo agente embutido tem um valor padrão. Você pode mudá-lo no editor do agente.
+Cada agente roda em um ponto em volta da sua resposta, chamado de **Pipeline Phase** (fase da pipeline). Todo agente embutido tem um valor padrão. Você pode mudá-lo no editor do agente.
 
 | Fase | Quando roda | Exemplos |
 | --- | --- | --- |
-| **Pre-Generation** | Antes da resposta. Pode acrescentar contexto ao prompt. | Consulta de conhecimento |
+| **Pre-generation** | Antes da resposta. Pode acrescentar contexto ao prompt. | Consulta de conhecimento |
 | **Parallel** | Ao mesmo tempo que a resposta. Não pode alterar a resposta. | Reações da plateia ao vivo |
 | **Post-Processing** | Depois da resposta. Pode ler a resposta, e os agentes de reescrita podem editá-la. | A maioria dos trackers, limpeza da prosa, imagens |
 
-Quando você tenta executar um agente de novo em uma resposta anterior, o Engine retrocede a partir das [variáveis do chat](../prompts/macros.md#chat-variables) salvas, usando as mudanças registradas com cada resposta. Uma edição manual em Configurações do chat ainda pode aparecer na nova tentativa porque não tem histórico de respostas.
+Quando você tenta executar um agente de novo em uma resposta anterior, o Engine retrocede a partir das [variáveis do chat](../prompts/macros.md#chat-variables) salvas, usando as mudanças registradas com cada resposta. As edições manuais nas configurações do chat não ficam vinculadas a uma resposta e podem continuar visíveis na nova tentativa.
+
+<a id="tell-whether-an-agent-ran"></a>
 
 ## Como saber se um agente rodou
 
 - Os agentes de tracker escrevem no HUD e nos painéis de tracker. Se a hora, o local, o humor ou os status mudaram, um tracker rodou.
-- **Agent activity** (atividade dos agentes), em **Configurações do chat**, lista notas curtas dos agentes. O ícone dele gira enquanto eles trabalham e mostra um ponto quando um deles falha. Veja [Agent activity](../roleplay/getting-started.md#agent-activity).
-- **Prose Guardian** e **Continuity Checker** mudam o texto da resposta. Uma resposta mais limpa ou corrigida significa que eles rodaram.
+- **Agent activity** (atividade dos agentes), em **Configurações do chat**, lista notas curtas dos agentes. O ícone de **Agent activity** gira enquanto os agentes trabalham e mostra um ponto quando um agente falha. Veja [Agent activity](../roleplay/getting-started.md#agent-activity).
+- **Prose Guardian** e **Continuity Checker** mudam o texto da resposta. Se o texto da resposta foi limpo ou corrigido, eles rodaram.
 - Para ver o rastro completo, ative o **Debug mode** (modo de depuração) em **Configurações → Avançado → Solução de problemas**. Ele registra o prompt e a resposta de cada agente no console do servidor, e as entradas de depuração dos agentes também aparecem no console do navegador. As injeções de prompt guardadas em cache aparecem na aba **Injections** (injeções) de **Agent activity**.
+
+### Ler o que um agente pensou
+
+Alguns modelos pensam antes de responder. Os pensamentos mostram por que um agente tomou aquela decisão, o que ajuda quando você ajusta o prompt dele ou escolhe um modelo para ele.
+
+1. Ative **Modo de depuração** em **Configurações → Avançado → Solução de problemas**.
+2. Envie uma mensagem ou execute o agente de novo.
+3. Abra a aba **Injections** de **Agent activity**.
+4. Em **Agent thoughts** (pensamentos dos agentes), clique em um agente. Quando ele fez várias chamadas, cada uma tem seu próprio rótulo.
+
+Se a lista disser que um agente não enviou pensamentos, o modelo dele não pensou ou não compartilhou o que pensou. A maioria dos agentes só pensa quando a conta que eles usam tem um nível de **Reasoning Effort** (esforço de raciocínio). Veja [Parâmetros para agentes](../prompts/generation-parameters.md#parameters-for-agents).
+
+O Marinara mostra os últimos 20.000 caracteres dos pensamentos de cada chamada e não os salva com o chat. Os pensamentos são limpos quando a próxima resposta começa, quando você usa **Clear all** (limpar tudo), quando abre outro chat e quando recarrega a página. O console do servidor também mostra os pensamentos.
 
 ## Veja qual modelo cada agente usa
 
@@ -83,9 +100,11 @@ Quando o modelo de um agente falha e o modelo de **Se falhar** assume, um aviso 
 
 Cada agente acrescenta as próprias instruções e, muitas vezes, a própria chamada ao modelo. Marinara junta em uma única chamada os agentes que usam a mesma conexão, quando consegue.
 
-Um indicador acima da lista de agentes estima os tokens e as chamadas extras por turno. Toque no ícone de ajuda ao lado dele para ver os detalhes. O indicador fica âmbar, com um ícone de aviso, quando a carga é pesada. O custo real é maior, porque o histórico do chat e os detalhes do personagem vão junto em cada chamada.
+Um indicador acima da lista de agentes estima os tokens e as chamadas extras por turno. Toque no ícone de ajuda ao lado dele para ver os detalhes. O indicador fica âmbar, com um ícone de aviso, quando a carga é pesada. O custo real é maior que a estimativa, porque cada chamada também envia o histórico do chat e os detalhes dos personagens.
 
-Se você vir o aviso, remova os agentes de que não precisa ou mova alguns para uma conexão mais barata ou local. Um **Reasoning Effort** (esforço de raciocínio) salvo em uma conexão também se aplica aos agentes que a usam. Veja [Parâmetros para agentes](../prompts/generation-parameters.md#parameters-for-agents).
+Se você vir o aviso, remova os agentes de que não precisa ou mova alguns para uma conexão mais barata ou local. Um **Reasoning effort** (esforço de raciocínio) salvo em uma conexão também se aplica aos agentes que a usam. Veja [Parâmetros para agentes](../prompts/generation-parameters.md#parameters-for-agents).
+
+<a id="install-and-update-agents"></a>
 
 ## Instalar e atualizar agentes
 
@@ -96,7 +115,7 @@ Abra **Biblioteca → Agentes**. A página funciona no computador e no celular.
 - **Kits iniciais** instala um conjunto pronto de agentes de uma só vez. **Novo agente** inicia um [agente personalizado](custom-agents.md).
 - Selecione um agente para ver a descrição, o tamanho do download, as permissões, a compatibilidade e o **Version history** (histórico de versões). Clique em **Get** para instalá-lo. O menu **⋯** traz **Uninstall**.
 - Um agente feito para uma versão mais recente do Marinara mostra **Needs app update** (precisa atualizar o aplicativo) em vez de **Obter**. Atualize o aplicativo e depois obtenha o agente. **Instalar todos** pula esse agente.
-- O menu **⋯** ao lado do título traz **Update all** (atualizar tudo), **Install all**, **Refresh catalog** e **Uninstall all**.
+- O menu **⋯** ao lado do título traz **Update all** (atualizar tudo, quando há atualizações), **Install All**, **Custom Sources** (fontes personalizadas, quando o servidor permite; veja [Repositórios de agentes e extensões externas](agent-repositories.md)), **Refresh catalog** e **Uninstall all**.
 
 O formulário de novo chat e **Configurações do chat → Agentes** agrupam os agentes instalados nessas mesmas seções, mais **Agentes personalizados** para os que você cria. Os **Apps** são pacotes com uma aba própria da Home, como Noodle e Slurp. Você os usa de forma independente, em vez de adicioná-los a um chat.
 
@@ -132,5 +151,6 @@ Ao atualizar de uma versão do Engine que trazia esses recursos embutidos, Marin
 - [Referência dos agentes para download](built-in-agents.md)
 - [Avatares 2D e 3D](avatars.md)
 - [Como criar agentes personalizados](custom-agents.md)
+- [Repositórios de agentes e extensões externas](agent-repositories.md)
 - [Aprovações de agentes e o Agent Suite](approvals-and-agent-suite.md)
 - [HUD e trackers do Roleplay](../roleplay/hud-and-trackers.md)

@@ -65,7 +65,7 @@ Na Apple Silicon przycisk **Find files** nosi nazwę **Validate repo** (sprawdź
 
 Po pobraniu modelu kliknij **Sidecar** w sekcji **Na tym urządzeniu**. Jego strona pokazuje stan modelu, zużycie pamięci i pole **Używany przez** oraz ma te kontrolki:
 
-| Kontrolka | Co robi |
+| Kontrolka | Do czego służy |
 | --- | --- |
 | **Use for tracker agents (roleplay)** | Utrzymuje model uruchomiony dla agentów typu tracker. Domyślnie wyłączony. |
 | **Use for game scene analysis** | Utrzymuje model uruchomiony dla efektów scen w trybie Game Mode, takich jak tła, muzyka i pogoda. Domyślnie włączony. |
@@ -134,6 +134,8 @@ Niektóre ustawienia zależą od systemu:
 - **Max response tokens** nie ogranicza analizy scen w trybie Game Mode, która ma własny limit.
 - **Diagnostics** (diagnostyka) w grupie **Expert** pokazuje kompilację środowiska uruchomieniowego, wykrytą kartę graficzną i ostatnie polecenie uruchomienia.
 
+<a id="allow-runtime-installs"></a>
+
 ### Zezwolenie na instalację środowiska uruchomieniowego
 
 Instalacja i ponowna instalacja środowiska uruchomieniowego to działanie chronione. Instalacje jednym kliknięciem w systemie Windows zezwalają na nie za ciebie. W systemach macOS i Linux oraz w kontenerze Docker zrób jedną z tych rzeczy, a potem spróbuj ponownie:
@@ -162,6 +164,8 @@ Zanim zaczniesz: zainstaluj pakiet agenta **Calls** w **Biblioteka → Agenci**.
 Tiny to najlepszy pierwszy wybór dla telefonów i starszych komputerów. Base dokładniej rozpoznaje niewyraźną mowę, ale wolniej startuje. Kliknij **Delete Local Whisper** (usunięcie modelu Local Whisper, przycisk kosza), żeby usunąć pobrany model. Odinstalowanie Calls też go usuwa.
 
 Twój dźwięk zostaje na twoim komputerze. Do modelu czatu trafia tylko tekst. Żeby użyć tego modelu w rozmowie, ustaw wejście audio rozmowy na Local Whisper. Zobacz [Rozmowy audio i wideo w trybie Conversation](../conversation/calls.md). Jeśli zamiast tego włączysz serwer **Speech to text**, rozmowy wysyłają twoją mowę na ten serwer. Zobacz [Użyj własnego serwera zamiany mowy na tekst](../conversation/calls.md#use-your-own-speech-to-text-server).
+
+<a id="troubleshooting"></a>
 
 ## Rozwiązywanie problemów
 

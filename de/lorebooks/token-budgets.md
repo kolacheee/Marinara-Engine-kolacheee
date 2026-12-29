@@ -1,6 +1,6 @@
 # Token-Budgets und Rekursion bei Lorebooks
 
-Budgets begrenzen, wie viel Lorebook-Text bei der KI ankommt, damit Lorebooks den Chat nicht verdrängen. In dieser Anleitung geht es um das **Token-Budget** und das **Eintragslimit** jedes Lorebooks, um das **Lorebook-Token-Budget** des Chats, darum, wie Marinara Einträge aussortiert, und um das rekursive Durchsuchen mit **Rekursiv**.
+Budgets begrenzen, wie viel Lorebook-Text bei der KI ankommt, damit Lorebooks nicht den Platz belegen, den der Chat braucht. In dieser Anleitung geht es um das **Token-Budget** und das **Eintragslimit** jedes Lorebooks, um das **Lorebook-Token-Budget** des Chats, darum, wie Marinara Einträge aussortiert, und um das rekursive Durchsuchen mit **Rekursiv**.
 
 Tokens sind kleine Textstücke, die Modelle zählen. Das Kontextfenster eines Modells gibt an, wie viel Text es auf einmal lesen kann, gemessen in Tokens. Lorebook-Text teilt sich dieses Fenster mit dem restlichen Prompt.
 
@@ -17,7 +17,7 @@ Marinara wendet jedes Mal, wenn es einen Prompt baut, zwei Budgets an. Würde ei
 2. Klick auf **Lorebook-Einstellungen** (im klassischen Layout der Tab **Übersicht**).
 3. Leg unter **Durchsuchen** **Token-Budget** und **Eintragslimit** fest und klick dann auf **Speichern**.
 
-| Einstellung | Standard | Wirkung |
+| Einstellung | Standard | Was sie tut |
 | --- | --- | --- |
 | **Token Budget** | 2048 | Die Höchstzahl an Tokens, die dieses Lorebook zu einer Antwort beisteuert. 0 bedeutet unbegrenzt. |
 | **Eintragslimit** | 100 | Die Höchstzahl an Einträgen, die dieses Lorebook zu einer Antwort beisteuert. Möglich sind Werte von 1 bis 1000. |
@@ -44,6 +44,8 @@ Passen mehr Einträge, als ein Budget zulässt, fügt Marinara die Einträge in 
 
 Marinara nimmt jeden Eintrag mit, der noch hineinpasst. Passt einer nicht, überspringt Marinara ihn und prüft die übrigen weiter. So kann ein kleinerer Eintrag noch hineinkommen, nachdem ein größerer übersprungen wurde.
 
+<a id="seeing-skipped-entries-in-active-context"></a>
+
 ## Übersprungene Einträge im aktiven Kontext sehen
 
 1. Öffne **Chat-Einstellungen**.
@@ -62,6 +64,8 @@ Ein Eintrag mit leerem Text oder mit Text, den Makros zu nichts machen, steht ni
 
 Werden große Lorebooks immer wieder übersprungen, empfiehlt **Aktiver Kontext** die Agenten **Knowledge Retrieval** oder **Knowledge Router**. Siehe [Wissensquellen](../agents/knowledge-sources.md). Für große Lorebooks eignen sie sich oft besser als eine höhere Grenze.
 
+<a id="recursive-scanning"></a>
+
 ## Rekursives Durchsuchen
 
 Normalerweise durchsucht Marinara nur deine letzten Nachrichten nach Schlüsselwörtern. Ist **Recursive** an, durchsucht es auch den Text neu aktivierter Einträge. So kann ein Eintrag verwandte Einträge nachziehen.
@@ -71,7 +75,7 @@ Normalerweise durchsucht Marinara nur deine letzten Nachrichten nach Schlüsselw
 3. Passe **Maximale Tiefe** an, wenn du ändern willst, wie weit die Verkettung reicht. Die Einstellung erscheint, sobald **Rekursiv** an ist.
 4. Klick auf **Speichern**.
 
-**Maximale Tiefe** ist die Anzahl zusätzlicher Suchdurchläufe. Der Standard ist 3, möglich sind Werte von 1 bis 10. Höhere Werte finden mehr zusammenhängendes Wissen und brauchen mehr Rechenzeit.
+**Maximale Tiefe** ist die Anzahl zusätzlicher Suchdurchläufe. Der Standard ist 3, möglich sind Werte von 1 bis 10. Höhere Werte finden mehr verwandte Einträge und brauchen mehr Rechenzeit.
 
 Jeder Eintrag hat außerdem in seinem Panel unter **Verhalten** drei Schalter, die bestimmen, wie er daran teilnimmt:
 

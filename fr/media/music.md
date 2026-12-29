@@ -18,13 +18,13 @@ Il puise sa musique à trois sources.
 | **YouTube** | Une clé API Google gratuite | Gratuit | Écouter sans se connecter et sans Premium |
 | **Custom** | Aucun | Gratuit | Tes propres fichiers audio |
 
-La source active apparaît sous la forme d'un petit **Music Player** (lecteur de musique) épinglé dans la barre supérieure. Sur téléphone et dans les fenêtres étroites, il devient un petit widget rond flottant que tu peux déplacer.
+La source active apparaît sous la forme d'un petit **Music player** (lecteur de musique) épinglé dans la barre supérieure. Sur téléphone et dans les fenêtres étroites, il devient un petit widget rond flottant que tu peux déplacer.
 
 La configuration de Music DJ se fait à un seul endroit, partagé par toute l'application. Ouvre **Library → Agents**, puis **Music DJ**. Tu peux aussi cliquer sur l'icône d'engrenage du mini-lecteur (infobulle **Music DJ setup**).
 
 ### Choisir une source de musique
 
-Dans l'éditeur de **Music DJ**, le champ **Music Player** propose trois boutons : **Spotify**, **YouTube** et **Custom**. Une ligne en dessous indique ce qui est actif, par exemple "Visible player: Spotify. Saved provider: Spotify." Ce choix vaut pour toute l'application ; il n'est pas enregistré chat par chat. Le dossier depuis lequel **Custom** joue peut être différent pour chaque chat ou personnage : voir [Utiliser un autre dossier pour un chat ou un personnage](#use-a-different-folder-for-a-chat-or-character).
+Dans l'éditeur de **Music DJ**, le champ **Music player** propose trois boutons : **Spotify**, **YouTube** et **Custom**. Une ligne en dessous indique quel lecteur est actif, par exemple "Visible player: Spotify. Saved provider: Spotify." Ce choix vaut pour toute l'application ; il n'est pas enregistré chat par chat. Le dossier depuis lequel **Custom** joue peut être différent pour chaque chat ou personnage : voir [Utiliser un autre dossier pour un chat ou un personnage](#use-a-different-folder-for-a-chat-or-character).
 
 ## Configurer Spotify
 
@@ -71,7 +71,7 @@ Quand Music DJ tourne dans un chat Roleplay, sa carte propose une liste **Spotif
 - **Liked Songs** : puiser d'abord dans tes titres enregistrés.
 - **Playlist** : rester dans une seule playlist, choisie dans la liste **Playlist**.
 - **Artist** : chercher autour d'un artiste, saisi dans le champ **Artist**.
-- **Any Spotify** : laisser le DJ utiliser la recherche Spotify quand cela s'y prête.
+- **Any Spotify** : laisser le DJ utiliser la recherche Spotify quand une recherche convient à la scène.
 
 ## Configurer YouTube
 
@@ -97,6 +97,8 @@ Dans l'éditeur de **Music DJ**, repère **Custom Music Library** (bibliothèque
 
 La lecture depuis un dossier hors de Game Assets demande un accès local au serveur. L'enregistrement d'un chemin de dossier saisi à la main demande le même accès que le sélecteur de dossier. Depuis un autre appareil, sans identifiants de connexion ni secret d'administration, les deux peuvent être bloqués. Voir [Accès à distance : connexion et liste d'autorisation d'IP](../REMOTE_ACCESS.md).
 
+<a id="use-a-different-folder-for-a-chat-or-character"></a>
+
 ### Utiliser un autre dossier pour un chat ou un personnage
 
 Un chat ou un personnage peut avoir son propre dossier de musique, pour que chaque histoire ait sa propre bande-son. Le dossier d'un personnage est lu dans tous les chats où ce personnage est le seul personnage.
@@ -120,13 +122,13 @@ Quand un chat lit la musique de Game Assets (il n'a pas son propre dossier sur c
 - **Use default** (utiliser le dossier par défaut) retire le dossier propre à ce chat. Le chat lit alors le dossier du personnage, ou le dossier par défaut.
 - **Unlink from** (dissocier de) suivi du nom du personnage retire le dossier du personnage de tous les chats.
 
-Le même choix **Appliquer à** apparaît quand tu ajoutes Music DJ à un chat. Les exports de chat, les configurations de chat et les fichiers **Exporter le profil** laissent de côté le dossier propre à un chat. Les exports d'agent laissent de côté le dossier par défaut et les dossiers de personnage. Chaque chemin pointe vers des fichiers de ce serveur : il n'a donc aucun sens sur un autre.
+Le même choix **Appliquer à** apparaît quand tu ajoutes Music DJ à un chat. Les exports de chat, les configurations de chat et les fichiers **Exporter le profil** laissent de côté le dossier propre à un chat. Les exports d'agent laissent de côté le dossier par défaut et les dossiers de personnage. Chaque chemin pointe vers des fichiers de ce serveur : le chemin ne fonctionnerait donc pas sur un autre serveur.
 
 ## Utiliser le lecteur de musique
 
-Le **Music Player** est une pastille dans la barre supérieure sur ordinateur et un widget déplaçable sur mobile. Pour l'afficher ou le masquer, ouvre **Settings → General → Extras** (Paramètres → Général → Extras) et active ou désactive **Music Player**. Il est activé par défaut. S'il est activé alors que Music DJ n'est pas installé, le lecteur affiche **Download Music DJ Agent to configure** et propose un bouton **Parcourir les agents**.
+Le **Music player** est une pastille dans la barre supérieure sur ordinateur et un widget déplaçable sur mobile. Pour l'afficher ou le masquer, ouvre **Settings → General → Extras** (Paramètres → Général → Extras) et active ou désactive **Music player**. Cette option est activée par défaut. S'il est activé alors que Music DJ n'est pas installé, le lecteur affiche **Download Music DJ Agent to configure** et propose un bouton **Parcourir les agents**.
 
-Sur un profil neuf, la source de départ est **YouTube**. Change-la avec le bouton rond de changement de source sur le lecteur (infobulle "Switch to ... player"), avec les boutons **Music Player** de l'éditeur, ou dans les réglages **Music DJ** d'un chat.
+Sur un profil neuf, la source de départ est **YouTube**. Change-la avec le bouton rond de changement de source sur le lecteur (infobulle "Switch to ... player"), avec les boutons **Music player** de l'éditeur, ou dans les réglages **Music DJ** d'un chat.
 
 Le lecteur affiche la pochette ou la miniature du morceau, son titre et l'artiste ou la chaîne. Les commandes dépendent de la source.
 
@@ -145,11 +147,15 @@ DJ Mari a besoin de deux choses.
 
 En cas de réussite, tu vois "DJ Mari playlist is ready" avec un bouton **Open playlist** (ouvrir la playlist).
 
+<a id="music-dj-in-game-mode"></a>
+
 ## Music DJ en Game Mode
 
 Game Mode a sa propre musique d'arrière-plan, issue de Game Assets. Pour utiliser Music DJ à la place, active l'interrupteur **Music DJ** dans la configuration de la partie ("Use the Music DJ for this game instead of local music assets"). Il est désactivé par défaut. Tu retrouves alors les mêmes choix **Spotify**, **YouTube** et **Custom**, et les mêmes champs, qu'en Roleplay.
 
 Avec Spotify, après chaque scène, le serveur dresse une courte liste de vrais morceaux candidats tirés de la source choisie, et l'IA en choisit un. Cela l'empêche d'inventer un morceau. Game Mode joue un seul morceau en boucle à la fois. Pour obtenir une nouvelle sélection pour la scène actuelle, ouvre **Game controls** (contrôles du jeu) et choisis **Retry Music DJ** (relancer Music DJ). Voir [Les contrôles du jeu](../game/getting-started.md#the-games-controls).
+
+<a id="the-conversation-music-command"></a>
 
 ## La commande Music en Conversation
 
@@ -160,18 +166,39 @@ En Conversation, tu ne peux pas ajouter Music DJ comme agent. Les personnages la
 
 Un personnage peut alors nommer un morceau pour Spotify, ou décrire un titre pour YouTube, et Marinara le lance sur la source active. Cela fonctionne même si Music DJ n'est activé nulle part. Il suffit que Spotify soit connecté ou qu'une clé YouTube soit enregistrée. Si Spotify n'est pas connecté ou n'a pas l'autorisation de lecture, une commande de morceau Spotify ne fait rien et n'affiche aucune erreur.
 
+<a id="generate-music-and-sound-effects"></a>
+
 ## Générer de la musique et des effets sonores
 
 Marinara peut aussi composer de la musique instrumentale et des effets sonores, sans Music DJ. Game Mode et Gacha Forge créent les deux, et les **Indices sonores** de Roleplay créent des effets sonores. Il faut une connexion **Musique et effets sonores** chez ElevenLabs, SunoAPI ou sur ton propre serveur compatible. Pour en ajouter une, ouvre **Bibliothèque → Connexions → Nouvelle connexion** et clique sur **Musique**. Voir [Ajouter une connexion Musique et effets sonores](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-connection) et [Effets sonores et musique générés](../game/game-assets.md#generated-sound-effects-and-music).
 
+### Musique et effets sonores de Game avec un serveur audio compatible
+
+1. Dans **Bibliothèque → Connexions → Nouvelle connexion**, clique sur **Musique**, puis sur **Serveur de musique personnel**. Saisis **Adresse du serveur** et la clé, puis clique sur **Connecter**. L'éditeur de modèle de la connexion s'ouvre. Pour modifier plutôt une connexion **Musique et effets sonores** existante, ouvre-la avec **Modifier le modèle** et choisis **Serveur compatible personnalisé**.
+2. Vérifie l'adresse et la clé, puis saisis le modèle de ton serveur de musique ou d'effets sonores.
+3. Définis **Generation API format** (format d'API de génération) et saisis les chemins des points d'accès que ton serveur propose. Un chemin vide rend la fonction correspondante indisponible.
+4. Active **Music generation** (génération de musique), **Sound-effect generation** (génération d'effets sonores) ou les deux.
+5. Sélectionne cette connexion dans la configuration de Game ou dans les réglages audio du jeu. Garde ta connexion vocale sélectionnée à part dans les réglages de voix de la tâche **Voix (synthèse vocale)** (voir [Configurer Text to Speech (TTS)](tts-setup.md)).
+
+Les chemins des points d'accès sont ajoutés à l'URL de base de la connexion. Pour `http://localhost:8002/v1`, utilise `chat/completions` pour atteindre `/v1/chat/completions`. Les points d'accès HTTP locaux ont besoin de `TTS_LOCAL_URLS_ENABLED=true` dans `.env`.
+
+Deux formats d'API sont pris en charge :
+
+- **Prompt JSON → MP3 audio** envoie `{ "model": "your-model", "prompt": "the requested sound", "duration": 5, "response_format": "mp3" }` et attend des octets MP3. La musique de Game utilise la durée de la piste de contexte (120 secondes par défaut). Les effets sonores demandent 5 secondes.
+- **Chat Completions → inline audio (ACE-Step compatible)** envoie `model`, une entrée utilisateur dans `messages`, `stream: false`, et `audio_config` avec `duration`, `instrumental: true` et `format: "mp3"`. Il accepte du MP3 intégré provenant de `choices[0].message.audio` : soit un tableau d'URL audio ACE-Step contenant une URL de données base64, soit un objet avec `data` en base64. Voir le [contrat d'API compatible ACE-Step](https://github.com/ace-step/ACE-Step-1.5/blob/main/docs/en/Openrouter_API_DOC.md). Les URL de résultats distants et les API de tâches asynchrones ne sont pas prises en charge.
+
+N'active que ce que ton serveur implémente. Un point d'accès de parole compatible OpenAI ne signifie pas à lui seul que le serveur prend en charge la musique ou les effets sonores. Un service comme Infermatic doit proposer l'un de ces formats ou fournir un adaptateur. Pour la génération native avec ElevenLabs ou SunoAPI, utilise cette source sous **Music & Sound Effects**. Voir [la référence des connexions](../connections/providers-reference.md#music--sound-effects).
+
+La musique contextuelle générée est composée une seule fois par zone ou niveau de rencontre, puis réutilisée. Les effets sonores répétés utilisent le cache audio. Après une erreur de génération, l'audio en cache reste disponible et tu peux réessayer.
+
 ## Dépannage
 
-- **Le mini-lecteur a disparu** : active **Music Player** dans **Settings → General → Extras**.
+- **Le mini-lecteur a disparu** : active **Music player** dans **Settings → General → Extras**.
 - **Spotify ne joue rien** : la lecture exige Spotify Premium et un appareil Spotify actif. Ouvre l'application de bureau sur un appareil, ou clique sur **Enable Marinara player** sur ordinateur.
 - **La fenêtre de connexion Spotify échoue sur une autre machine** : utilise le champ de collage "Browser couldn't reach the callback?", ou définis `SPOTIFY_REDIRECT_URI` sur le serveur.
 - **La recherche YouTube échoue** : vérifie que **YouTube Data API v3** est activé pour ton projet et que la clé n'est pas restreinte par référent HTTP. Si tu atteins le quota quotidien, réessaie le lendemain ou utilise une autre clé.
 - **La musique Custom ne se lance pas depuis un dossier de l'appareil, ou un chemin de dossier saisi ne s'enregistre pas, en accès à distance** : les deux demandent un accès local au serveur. Voir [Accès à distance : connexion et liste d'autorisation d'IP](../REMOTE_ACCESS.md).
-- **Un chat lit le mauvais dossier** : vérifie **In use:** dans les réglages **Music DJ** du chat. **This chat** l'emporte sur le dossier du personnage : clique donc sur **Use default** pour revenir au dossier du personnage.
+- **Un chat lit le mauvais dossier** : vérifie **In use:** dans les réglages **Music DJ** du chat. Le dossier **This chat** l'emporte sur celui du personnage : clique donc sur **Use default** pour revenir au dossier du personnage.
 - **La commande de morceau d'un personnage ne fait rien en Conversation** : connecte Spotify ou enregistre une clé YouTube, et vérifie que les interrupteurs **Commands** et **Music** sont activés.
 
 ## Guides associés

@@ -51,6 +51,8 @@ Um den gesamten Prompt vor dem Senden zu sehen und jeden Teil direkt zu bearbeit
 - **Die Suche findet alles.** **Ctrl+K** findet Chats, Charaktere, Einstellungen und Anleitungen, führt Befehle aus und beantwortet Fragen mit Professor Maris Hilfe.
 - **Professor Mari.** Marinaras eingebaute Assistentin beantwortet Fragen zur App und kann Charaktere, Lorebooks und Agenten für dich erstellen. Öffne sie auf der Startseite.
 
+<a id="not-available-or-different"></a>
+
 ## Nicht verfügbar oder anders umgesetzt
 
 | In SillyTavern | In Marinara |

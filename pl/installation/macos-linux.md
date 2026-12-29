@@ -1,5 +1,7 @@
 # Przewodnik instalacji na macOS i Linux
 
+> **Uwaga:** Przy nowej instalacji użyj [aplikacji desktopowej](desktop-app.md). Nie potrzebuje ona Node.js, Git ani przeglądarki i potrafi skopiować dane z instalacji, którą już masz. Późniejsze wydanie usunie program uruchamiający `start.sh`; zobacz [Przenoszenie istniejącej instalacji do aplikacji](../UPGRADING.md#move-an-existing-install-into-an-app). Uruchamianie aplikacji Marinara bez okna (headless), na przykład na serwerze, jest nadal obsługiwane w [kontenerze Docker lub Podman](containers.md). [Konfiguracja ręczna](#manual-setup-without-the-launcher) zostaje.
+
 Zainstaluj aplikację Marinara Engine na komputerze Mac lub z systemem Linux i uruchom ją programem uruchamiającym `start.sh`. Marinara działa potem na twoim własnym komputerze.
 
 ## Zanim zaczniesz
@@ -83,7 +85,7 @@ Jeśli to nie zadziałało:
 - `permission denied`: uruchom `chmod +x start.sh`, a potem jeszcze raz `./start.sh`.
 - `[ERROR] Node.js 24 LTS or newer is required`: twoja wersja Node.js jest za stara. Zainstaluj nowszą wersję, a potem jeszcze raz uruchom `./start.sh`.
 
-## Uruchamianie i zatrzymywanie aplikacji Marinara
+## Uruchamianie i zatrzymywanie aplikacji Marinara Engine
 
 - **Ponowne uruchomienie:** uruchom `./start.sh` z folderu aplikacji Marinara. Jeśli aplikacja Marinara już działa, program uruchamiający ponownie otwiera ją w przeglądarce.
 - **Zatrzymanie:** naciśnij <kbd>Ctrl</kbd>+<kbd>C</kbd> w terminalu.
@@ -105,9 +107,11 @@ AUTO_OPEN_BROWSER=false
 
 `PORT` ustawia port, czyli liczbę po dwukropku w adresie (domyślnie 7860). Program uruchamiający pozwala innym urządzeniom w sieci lokalnej dotrzeć do aplikacji Marinara, ale blokuje je, dopóki nie ustawisz logowania. Zobacz [Dostęp zdalny](../REMOTE_ACCESS.md).
 
-## Aktualizacja aplikacji Marinara
+## Aktualizowanie aplikacji Marinara Engine
 
 Uruchomienie `./start.sh` najpierw aktualizuje aplikację Marinara. Czaty, postacie i ustawienia zostają na miejscu. Jeśli w kodzie są twoje własne zmiany, program uruchamiający odkłada je na bok i po aktualizacji przywraca na miejsce. Pomijanie aktualizacji, przycisk **Wgraj aktualizację** w aplikacji i polecenia ręczne opisuje przewodnik [Aktualizacja aplikacji Marinara Engine](../UPGRADING.md#macos-and-linux).
+
+<a id="manual-setup-without-the-launcher"></a>
 
 ## Konfiguracja ręczna bez programu uruchamiającego
 
@@ -181,11 +185,12 @@ rm -rf node_modules .pnpm .pnpm-store
 ./start.sh
 ```
 
-Więcej rozwiązań znajdziesz w przewodniku [Rozwiązywanie problemów w aplikacji Marinara Engine](../TROUBLESHOOTING.md).
+Więcej sposobów naprawy znajdziesz w przewodniku [Rozwiązywanie problemów w aplikacji Marinara Engine](../TROUBLESHOOTING.md).
 
 ## Powiązane przewodniki
 
 - [Instalacja aplikacji Marinara Engine](../INSTALLATION.md)
+- [Przewodnik instalacji aplikacji desktopowej](desktop-app.md)
 - [Aktualizacja aplikacji Marinara Engine](../UPGRADING.md)
 - [Dostęp zdalny: logowanie i lista dozwolonych adresów IP](../REMOTE_ACCESS.md)
 - [Rozwiązywanie problemów w aplikacji Marinara Engine](../TROUBLESHOOTING.md)

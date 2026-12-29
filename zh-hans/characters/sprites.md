@@ -9,7 +9,7 @@
 - **Facial Expressions**(面部表情) 是对应不同心情的半身像，比如开心、难过或生气。
 - **Full-body**(全身) 是对应不同姿势的全身图，比如待机、行走或战斗姿态。
 
-立绘只在 Roleplay Mode 和 Game Mode(游戏模式) 里显示在屏幕上，Conversation(对话模式) 聊天里不显示。不过在任何模式下都可以上传立绘，因为角色的立绘在每个聊天里都跟着它。用户角色也有同样的 **Sprites**(立绘) 区域。
+立绘只在 Roleplay Mode 和 Game Mode(游戏模式) 里显示在屏幕上，Conversation(对话模式) 聊天里不显示。不过在任何模式下都可以上传立绘，因为角色的立绘在每个聊天里都可用。用户角色也有同样的 **Sprites**(立绘) 区域。
 
 ## 找到立绘
 
@@ -18,6 +18,8 @@
 3. 在顶部选一个分类：**Facial Expressions**、**Full-body** 或 **Clips**(片段)。
 
 下面几节讲 **Facial Expressions** 和 **Full-body**。**Clips** 属于通话功能，参见 [Conversation 音频和视频通话](../conversation/calls.md)。
+
+<a id="upload-your-own-sprites"></a>
 
 ## 上传自己的立绘
 
@@ -46,6 +48,8 @@
 
 如果没有成功：导入失败或只成功一部分时，会报告失败，而不是显示成功导入了 0 张图片。检查一下上面列出的文件类型。
 
+<a id="name-variants"></a>
+
 ### 名称变体
 
 | 文件名 | 含义 |
@@ -55,6 +59,8 @@
 | `angry_formalwear_soaked_01.png` | 生气，穿正装，浑身湿透。末尾的数字只表示同一张图的另一个版本。 |
 
 Expression Engine 既能看到表情（`happy`），也能看到完整名称（`happy_pajamas`）。没有哪张立绘匹配全部词语时，先去掉最后一个词，所以缺少 `happy_pajamas_wounded` 时会退回到 `happy_pajamas`，再退回到任意一张 happy 立绘。
+
+<a id="how-sprites-show-up-in-your-chat"></a>
 
 ## 立绘在聊天里怎么出现
 
@@ -69,6 +75,8 @@ Expression Engine 既能看到表情（`happy`），也能看到完整名称（`
 - 这个聊天开启了 Expression Engine 智能体。
 - 至少选定了一个角色或用户角色作为立绘的归属对象。
 - 至少开启了一个立绘来源。
+
+第一次把 Expression Engine 添加到使用 Classic 显示样式的聊天时，卡片会问 **在舞台上显示立绘？** 点击 **使用舞台** 会把聊天切换到 Visual Novel：立绘站在文本框上方，文本框每次显示回复的一段。**继续放在后方** 则什么都不改变。之后可以用同一张卡片上的显示样式来切换。
 
 在没有添加 Expression Engine 的聊天里，如果在聊天设置中搜索立绘设置（例如表情头像），会提示尚未添加，并提供 **添加表情引擎**（尚未安装时则提供 **获取表情引擎**）。
 
@@ -98,6 +106,8 @@ Expression Engine 既能看到表情（`happy`），也能看到完整名称（`
 
 四个滑块控制大小和透明程度。**表情立绘大小** 和 **全身立绘大小** 的范围是 5% 到 200%。**表情立绘不透明度** 和 **全身立绘不透明度** 的范围是 0% 到 100%。大小和不透明度都从 100% 起步。
 
+<a id="generate-sprites-with-ai"></a>
+
 ## 用 AI 生成立绘
 
 开始之前：添加一个图像生成连接。要生成动态立绘，还需要一个视频连接。参见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
@@ -109,7 +119,7 @@ Expression Engine 既能看到表情（`happy`），也能看到完整名称（`
 5. 检查 **外貌描述**。初始内容与头像生成器使用的外观相同：开启图片外观覆盖时使用图片外观，否则使用卡片的外观或描述。这一项必填。
 6. 可以开启 **Transparent sprite background**(透明立绘背景)。Marinara 会让背景透明。能生成透明背景图片的模型会收到相应要求，生成图片的边缘会原样保留。其他模型会画一层和 **外貌描述** 里的颜色都不同的纯绿色、洋红或青色背景，再由 Marinara 去掉。复选框下方的文字会说明采用哪种方式。哪些模型能生成透明背景图片，在连接中设置：见[透明背景](../media/image-providers.md#transparent-backgrounds)。
 7. 设置 **表情数量**（全身图则是 **姿势数量**），并挑选要生成哪些表情或姿势。
-8. 可选，仅适用于表情：勾选 **Flag faces that don't match their expression**(标记不符合指定表情的面部图片)。[能读取图片的判定模型](../connections/decision-models.md#features-that-look-at-pictures) 会在每张脸画好后检查它，用 **Check**(检查) 标记可能不符合指定表情的图片，方便取消勾选或重画。每张脸都需要一点时间。没有这样的模型时，复选框会变灰。
+8. 可选，仅限表情：勾选 **Flag faces that don't match their expression**(标记不符合指定表情的面部图片)。[能读取图片的判定模型](../connections/decision-models.md#features-that-look-at-pictures)会在每张脸画好后查看它，用 **Check**(检查) 标记可能没有体现指定表情的图片，方便取消勾选或重新绘制。每张脸需要一点时间。没有这类模型时，复选框会显示为灰色。
 9. 点击 **Generate**(生成)。
 
 图片返回后，可以逐张开启或关闭、改名和裁剪。然后把选中的图片存进这个角色的立绘。如果这个分类里恰好只有一张已保存的立绘使用生成出来的标签，保存时会替换它的图片，并保留它的文件夹和句柄。已经改名、不再用这个标签的立绘会被保留。不同文件夹里有重复标签时，要手动替换你想替换的那张立绘。
@@ -155,6 +165,8 @@ Marinara 会保留一份安全副本。界面上会出现一行“Last cleanup h
 - **Rename**(重命名，在角色预览中) 修改标签，最多 160 个字符，文件句柄和 URL 保持不变，所以已有的图片引用照常可用。
 - **Folder**(文件夹，在角色预览中) 或 **Move sprite**(移动立绘，在用户角色缩略图上) 不用拖动就能选一个文件夹，或选 **No folder**(不放入文件夹)。
 - **Delete**(删除) 在你确认后删掉这张立绘。在用户角色编辑器里，带分类名的 **Delete all**(全部删除) 会删掉整个分类，即使当前正在搜索也一样。
+
+<a id="folders-and-selection"></a>
 
 ### 文件夹与多选
 

@@ -21,7 +21,7 @@ El GM elige un tipo para cada widget que crea. Tú puedes elegir los tipos cuand
 
 ## Revisar los widgets antes de que empiece la partida
 
-Cuando existen widgets personalizados, hay un botón **Review Starting Widgets** (Revisar widgets iniciales) debajo de **Start Game** (Iniciar partida) en la pantalla del juego. Al hacer clic en él se abre la ventana **Review Starting Widgets** antes de empezar. Enumera cada widget inicial para que puedas ajustarlos antes de que la partida los fije.
+Cuando existen widgets personalizados, hay un botón **Review Starting Widgets** (Revisar los widgets iniciales) debajo de **Start Game** (Iniciar juego) en la pantalla del juego. Al hacer clic en él se abre la ventana **Review Starting Widgets** antes de empezar. Enumera cada widget inicial para que puedas ajustarlos antes de que empiece la partida.
 
 1. Pulsa **Edit** (Editar) en un widget para cambiar sus valores iniciales o renombrar los campos de **Stat Block**.
 2. Pulsa **Remove** (Quitar) para descartar un widget que no quieres.
@@ -36,9 +36,11 @@ El GM actualiza los valores de los widgets a medida que avanza la historia. Si o
 1. Encuentra el panel del widget en el borde izquierdo o derecho de la pantalla.
 2. Haz clic en el botón del lápiz (**Edit**) en el encabezado del widget.
 3. Cambia los valores en la ventana del editor, por ejemplo el **Maximum value** (Valor máximo) de una barra.
-4. Haz clic en **Save Changes** (Guardar cambios).
+4. Haz clic en **Update Widget** (Actualizar widget).
 
 Haz clic en el encabezado del widget para plegar o desplegar su cuerpo.
+
+<a id="move-and-lock-panels"></a>
 
 ## Mover y bloquear paneles
 

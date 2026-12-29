@@ -38,6 +38,8 @@ As opções de **Filtrar por origem**, **Todas as origens**, **Meus envios**, **
 
 No seletor do chat, tocar ou clicar em uma imagem a usa neste chat; não há um botão separado para isso.
 
+<a id="import-a-background"></a>
+
 ### Importar um plano de fundo
 
 1. Na janela **Background Library**, localize **Import Backgrounds** (importar planos de fundo) ao lado da caixa de busca.
@@ -55,7 +57,11 @@ Cada arquivo precisa ser JPG, PNG, GIF, WebP ou AVIF, com até 20 MB. Marinara v
 - Os chips de pasta **All folders**, **Favorites** e **Unfiled** (sem pasta), mais um chip para cada pasta, filtram por pasta.
 - Em tags, **All** limpa os filtros de tag. Abra **Tags** e escolha uma ou mais tags. Uma imagem corresponde se tiver qualquer uma das tags escolhidas.
 
+- **Versões** (o botão de camadas) aparece quando a biblioteca tem versões de uma imagem por clima ou hora do dia. Desativado, essas versões ficam sob a imagem original. Ativado, cada uma é uma imagem própria na grade, com o próprio menu **⋯**. Veja [Planos de fundo criados pelo Illustrator](../media/scene-backgrounds.md).
+
 Clique na estrela de uma imagem para adicioná-la aos favoritos. Isso não muda o plano de fundo padrão.
+
+<a id="find-pictures-by-what-they-show"></a>
 
 ### Encontre imagens pelo que mostram
 
@@ -92,6 +98,8 @@ Só as imagens **My upload** podem ser renomeadas.
 1. Clique no lápis (**Rename background**) da imagem.
 2. Digite o nome novo. Não precisa da extensão do arquivo.
 3. Clique em **Save** (salvar).
+
+<a id="tag-a-background"></a>
 
 ### Marcar um plano de fundo com tags
 
@@ -142,7 +150,7 @@ Em 0, o valor aparece como **Off**, e os planos de fundo ficam nítidos. O padr�
 
 | Configuração | Onde fica salva |
 | --- | --- |
-| O plano de fundo de um chat | Com aquele chat, no servidor. Ele acompanha o chat em qualquer dispositivo. |
+| O plano de fundo de um chat | Com aquele chat, no servidor. Você a vê em qualquer dispositivo em que abrir o chat. |
 | As pastas e as atribuições delas | No servidor, junto com a biblioteca. |
 | O plano de fundo padrão do Roleplay e o **Desfoque do plano de fundo** | Por dispositivo. Eles não sincronizam entre navegadores nem entre dispositivos. |
 

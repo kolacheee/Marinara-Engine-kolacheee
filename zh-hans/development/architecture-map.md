@@ -27,7 +27,7 @@
 | `FEATURE-IMPORT` | SillyTavern 和 Marinara 的导入器与迁移辅助逻辑 | 导入路由与服务 |
 | `TEST` | 纳入版本管理的回归与浏览器冒烟覆盖，必要时再加临时验证测试 | `scripts/regressions`、`e2e`，以及用完即删的临时 `packages/server/src/**/__tests__/` 文件 |
 
-尽量让路径本身说明它属于哪个分区。`// Section: MODE-GAME` 这样的注释只在文件还待在混杂目录里时才有意义。
+尽量用文件路径表明代码属于哪个分区。`// Section: MODE-GAME` 这样的注释只在文件还待在混杂目录里时才有意义。
 
 ## 包边界
 
@@ -69,7 +69,7 @@ React 19 加 Vite PWA，目前有好几百个源文件。
 
 当前需要注意的交叉依赖：
 
-- `components/game` 会从 `components/chat` 导入天气特效、固定图片浮层、聊天工具栏和控制窗口等共享界面组件。图库位于 Chat Settings 中（`features/chat-settings/ChatGalleryPanel.tsx`），Game Mode 通过 `hooks/use-chat-gallery-actions.ts` 为它提供数据和操作。
+- `components/game` 会从 `components/chat` 导入天气效果、固定图片浮层、聊天工具栏和控制窗口等共享界面组件。图库位于 Chat Settings（`features/chat-settings/ChatGalleryPanel.tsx`）中，Game Mode 通过 `hooks/use-chat-gallery-actions.ts` 向图库传递图片。
 - `components/chat` 为了 roleplay 功能引入了 game state 和遭遇战状态。
 - `hooks/use-generate.ts` 同时碰了聊天状态、智能体状态、game state、game mode 状态、翻译状态和 UI 设置。
 - `lib/game-*` 系列辅助函数只服务于 Game Mode，却和全局辅助函数放在一起。
@@ -81,7 +81,7 @@ Fastify API、文件原生存储和服务商集成，目前有好几百个源文
 当前顶层结构：
 
 - `app.ts`、`index.ts`：应用工厂、启动流程、静态资源服务、文件存储水合、种子数据。
-- `routes`：路由文件很多。大部分是薄薄一层 CRUD API，但 `game.routes.ts` 是体量很大的编排文件。`generate.routes.ts` 注册生成路由，`services/generation/run-generation.ts` 执行每次生成。`routes/generate/` 文件夹里放的是目前为止从生成路径中抽出来的部分，包括 Token 输出链（`generation-stream-output.ts`）、工具调用轮次（`tool-rounds.ts`）、回复命令解析和文本清理，以及回复保存（`save-generated-reply.ts`）。
+- `routes`：路由文件很多。大部分是薄薄一层 CRUD API。`game.routes.ts` 放的是 Game Mode 的编排路由，素材、棋盘包、生物包、物品栏、规则集、地块包和世界已拆到同级的 `game-*.routes.ts` 文件里。`generate.routes.ts` 注册生成路由，`services/generation/run-generation.ts` 负责执行每一次生成。`routes/generate/` 文件夹里放的是目前为止从生成路径中抽出来的部分，包括 Token 输出链（`generation-stream-output.ts`）、工具调用轮次（`tool-rounds.ts`）、回复命令解析和文本清理，以及回复保存（`save-generated-reply.ts`）。
 - `services/storage`：聊天、角色、提示词、世界书、设置、素材、主题、game state 的存储门面层。
 - `services/llm`：服务商注册表、基础服务商契约、OpenAI 兼容服务商、本地 sidecar 桥接。
 - `services/prompt`：非 Game Mode 生成路径共用的提示词组装逻辑。
@@ -90,7 +90,7 @@ Fastify API、文件原生存储和服务商集成，目前有好几百个源文
 - `services/sidecar`：模型管理、场景分析、场景后处理。
 - `platform/local-models`：本地运行时，包括模型下载、运行时安装、模型进程和工作线程。
 - `services/agents`：智能体执行与知识路由。
-- 功能基础层：`services/import`、`services/lorebook`、`services/image`、`services/haptic`、`services/tools`、`services/regex`、`services/professor-mari`、`services/mari-db`、`services/turn-games`、`services/spotify`、`services/video`、`services/generation`、`services/chat-summary`、`services/achievements`、`services/prompt-overrides`、`services/setup`、`services/noodle`、`services/memory-recall`、`services/avatars`(虚拟形象智能体的虚拟形象模型存储、生成和情绪分类器)、`speech-to-text.service.ts`，以及 `discord-webhook.ts`。
+- 功能基础层：`services/import`、`services/lorebook`、`services/image`、`services/haptic`、`services/tools`、`services/regex`、`services/professor-mari`、`services/mari-db`、`services/turn-games`、`services/spotify`、`services/video`、`services/generation`、`services/chat-summary`、`services/achievements`、`services/prompt-overrides`、`services/setup`、`services/noodle`、`services/memory-recall.ts`、`services/capability-packages`(可选智能体包)、`services/multiplayer`、`services/extensions`(Personal Extensions)、`services/decision`、`services/spatial-context`(分层地图)、`services/knowledge`、`services/backup`、`services/updates`、`services/roleplay`、`services/features`(功能开关)、`services/avatars`(虚拟形象智能体的虚拟形象模型存储、生成和情绪分类器)、`speech-to-text.service.ts`，以及 `discord-webhook.ts`。
 - `bin/mari.ts`：`mari` 命令行工具（这个包唯一的 `bin` 入口），用于和正在运行的本地服务器通信。
 - `assets/`：服务器随附的数据，例如默认背景、默认游戏素材、棋盘包、大地图地块、Mari 技能、Claude Code 插件、运行时依赖锁定文件，以及个人扩展运行器脚本。
 - `db/schema`：存放在 `DATA_DIR/storage` 下的数据所对应的文件表定义。
@@ -112,12 +112,12 @@ Fastify API、文件原生存储和服务商集成，目前有好几百个源文
 
 - 聊天与消息持久化：`packages/server/src/routes/chats.routes.ts`、`packages/server/src/services/storage/chats.storage.ts`，以及共享的聊天类型和 schema。
 - 角色与用户角色：角色路由、存储、schema，以及客户端的角色 hook 和编辑器。
-  - 聊天的玩家由任一资料库中的一个卡片 ID 表示（#10015）。用 `chatPlayerCardId(chat)` 读取，不要只读取
-    两个存储字段中的一个（从角色库扮演的卡片用 `personaCharacterId`，用户角色用 `personaId`）：
-    卡片移到另一个资料库后，ID 仍留在原先归档时使用的字段中，实际归属由 `library` 表示。
-    服务器用 `resolveChatUserIdentity` 解析它，客户端用 `findChatPlayerCard` 在卡片列表中查找它，
-    世界书关联则用 `lorebookLinkedToCards` 匹配。写入时发送 `playerCardId`，服务器按卡片所在资料库归档。
-    包读取聊天记录中的 `player`(Capability API 1.844)。
+  - 聊天的玩家是任一库中的一张卡片 id(#10015)。用 `chatPlayerCardId(chat)` 读取，绝不要单独读取
+    两个存储字段中的一个（从 Characters 里扮演的卡片用 `personaCharacterId`，用户角色用 `personaId`）：
+    卡片移到另一个库后，id 仍留在原本存储它的字段里，由 `library` 表明它当前被视为
+    角色还是用户角色。服务器用 `resolveChatUserIdentity` 解析它，客户端用
+    `findChatPlayerCard` 在卡片列表中查找它，世界书关联用 `lorebookLinkedToCards` 匹配。写入发送 `playerCardId`，
+    服务器会将它存入与卡片所属库对应的字段。包读取聊天记录上的 `player`（Capability API 1.844）。
 - 连接与服务商：连接路由、存储、共享的服务商常量，以及 `services/llm`。
 - 提示词预设、世界书、正则脚本、自定义工具：共用的创作和提示词注入基础层。
 - 生成传输：`packages/client/src/hooks/use-generate.ts`、`packages/server/src/routes/generate.routes.ts`、`packages/server/src/services/generation/run-generation.ts` 和服务商注册表。
@@ -169,13 +169,18 @@ Fastify API、文件原生存储和服务商集成，目前有好几百个源文
 
 | 文件 | 分区 | 关注点 |
 | --- | --- | --- |
+| `packages/shared/src/schemas/ruleset.schema.ts` | 规则集 | 整个规则集契约都放在一个 schema 文件里。 |
+| `packages/shared/src/features/ruleset-combat/resolve.ts` | 规则集战斗 | 所有规则集功能的战斗结算都放在一个模块里。 |
 | `packages/server/src/services/generation/run-generation.ts` | 共享生成与智能体 | 流式输出、提示词、智能体、存储和副作用全在一个函数里。 |
-| `packages/server/src/routes/game.routes.ts` | `MODE-GAME` | API 处理器、GM 流程、场景分析、素材、战斗和持久化耦合在一起。 |
 | `packages/client/src/components/game/GameSurface.tsx` | `MODE-GAME` | 渲染、状态编排、素材、日志、旁白、战斗和特效耦合在一起。 |
-| `packages/client/src/features/chat-settings/ChatSettingsDrawer.tsx` | 混杂的聊天设置 | 分区抽取正在 `features/chat-settings/sections` 里推进，但这个抽屉依然很大。 |
+| `packages/server/src/services/capability-packages/package-install-gate.ts` | 可选智能体包 | 整个能力包契约的安装校验都集中在一个关卡里。 |
+| `packages/server/src/services/game/ruleset-combat-director.service.ts` | `MODE-GAME` | 按规则集结算的战斗：步骤记录、行动菜单和人物卡回写。 |
+| `packages/server/src/services/mari-db/mari-db.service.ts` | Professor Mari | Professor Mari 跨多张表读写数据库，并遮蔽密钥。 |
+| `packages/client/src/components/panels/SettingsPanel.tsx` | 设置 | 很多 Settings 选项卡和控件共用一个大型组件。 |
+| `packages/server/src/services/advanced-memory.ts` | 记忆 | 聊天摘要、记忆设置和记忆功能共用一个服务。 |
 | `packages/client/src/components/game/GameNarration.tsx` | `MODE-GAME` | 展示渲染和命令格式化紧紧耦合在一起。 |
 | `packages/client/src/components/game/GameCombatUI.tsx` | `MODE-GAME` | 战斗展示、控件和日志可以拆成更小的面板和 hook。 |
-| `packages/client/src/components/chat/RoleplayHUD.tsx` | `MODE-ROLEPLAY` | 已经通过 `RoleplayHUDActionsMenu.tsx` 和 `RoleplayHUDPanels.tsx` 拆掉了一部分。 |
+| `packages/client/src/features/chat-settings/ChatSettingsDrawer.tsx` | 混杂的聊天设置 | 分区抽取正在 `features/chat-settings/sections` 里推进，但这个抽屉依然很大。 |
 
 ## 目标结构
 
@@ -261,7 +266,7 @@ packages/shared/src/
   utils/
 ```
 
-过去那套扁平的 `types`、`schemas`、`constants` 布局已经不能概括全部了。`packages/shared/src/features/` 现在还装着智能体、函数调用、文件夹包、回合制游戏、规则集和战斗，以及世界生成器。共享包的第一轮清理仍然应该停留在类型层面、小步推进，不要搞大规模文件搬迁。
+这个包已经不再只有过去那几个扁平的 `types`、`schemas`、`constants` 文件夹。`packages/shared/src/features/` 现在还装着智能体、函数调用、文件夹包、回合制游戏、规则集和战斗，以及世界生成器。共享包的第一轮清理仍然应该停留在类型层面、小步推进，不要搞大规模文件搬迁。
 
 ## 迁移规则
 

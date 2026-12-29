@@ -29,7 +29,7 @@ Funcionam no computador e no tablet com teclado conectado, tanto na horizontal q
 Quando um chat ou a Professor Mari abre pelo teclado (busca, teclas de abas, voltar), a caixa de mensagem fica pronta para digitar. Qualquer outra página que abre coloca o foco do teclado no título, para que <kbd>Tab</kbd> siga a partir do alto dessa página.
 
 | Atalho | O que faz |
-| ----------------------------------------------------------------------------------- | ------------------------------------- |
+| --- | --- |
 | <kbd>Alt</kbd>+<kbd>←</kbd>, ou botão Voltar do mouse                             | Voltar à página anterior |
 | <kbd>Alt</kbd>+<kbd>→</kbd>, ou botão Avançar do mouse                          | Avançar depois de voltar |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd> ou <kbd>Alt</kbd>+<kbd>Page Up</kbd>   | Aba anterior |
@@ -46,7 +46,7 @@ Abas usam <kbd>Alt</kbd>+<kbd>Shift</kbd>, pois navegadores reservam <kbd>Ctrl</
 ### Em qualquer lugar
 
 | Atalho | O que faz |
-| ------------------------------------------ | ------------------------------------------------------------------------------ |
+| --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd>               | Abrir/fechar Search |
 | <kbd>Ctrl</kbd>+<kbd>J</kbd>               | Abrir Professor Mari (Windows/Linux, fora de digitação) |
 | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> | Percorrer e abrir resultados da busca (nenhum botão liga/desliga é selecionado automaticamente) |
@@ -59,7 +59,7 @@ Abas usam <kbd>Alt</kbd>+<kbd>Shift</kbd>, pois navegadores reservam <kbd>Ctrl</
 ### Caixa de mensagem
 
 | Atalho | O que faz |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| --- | --- |
 | <kbd>Enter</kbd>                                                   | Enviar (Send on Enter ativo no modo) |
 | <kbd>Shift</kbd>+<kbd>Enter</kbd>                                  | Nova linha se Enter envia |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd>                                   | Enviar se Send on Enter desligado |
@@ -71,7 +71,7 @@ Abas usam <kbd>Alt</kbd>+<kbd>Shift</kbd>, pois navegadores reservam <kbd>Ctrl</
 ### Mensagens
 
 | Atalho | O que faz |
-| -------------------------------- | --------------------------------------------------------------------------------------------- |
+| --- | --- |
 | <kbd>↑</kbd> <kbd>↓</kbd> | Ir para a mensagem anterior ou seguinte, enquanto uma mensagem ou um de seus botões está em foco |
 | <kbd>Home</kbd> <kbd>End</kbd> | Ir para a primeira mensagem (pressione <kbd>Home</kbd> de novo para carregar as anteriores) ou a mais recente, enquanto uma mensagem está em foco |
 | <kbd>Alt</kbd>+<kbd>R</kbd> | Regenerar a última resposta (fora do Game Mode; no Mac, não enquanto você digita em um campo) |
@@ -83,7 +83,7 @@ Abas usam <kbd>Alt</kbd>+<kbd>Shift</kbd>, pois navegadores reservam <kbd>Ctrl</
 ### Editores
 
 | Atalho | O que faz |
-| -------------------------------------------------------- | ---------------------------------------------------------------------- |
+| --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>S</kbd>                             | Salvar editor aberto |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | Salvar versão: salvar o personagem ou a persona e aumentar sua versão |
 | <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd>         | Aumentar/reduzir recuo em prompts e arquivos |
@@ -94,14 +94,14 @@ Abas usam <kbd>Alt</kbd>+<kbd>Shift</kbd>, pois navegadores reservam <kbd>Ctrl</
 ### Game Mode
 
 | Atalho | O que faz |
-| ------------------------------------------------------ | ------------------------------------ |
+| --- | --- |
 | <kbd>↑</kbd> <kbd>↓</kbd> ou <kbd>W</kbd> <kbd>S</kbd> | Percorrer ações de combate |
 | <kbd>Enter</kbd> ou <kbd>Space</kbd>                   | Escolher ação destacada |
 
 ## Gestos de toque
 
 | Gesto | O que faz |
-| ----------------------------------------- | --------------------------------------------------------------- |
+| --- | --- |
 | Deslizar da borda esquerda | Fechar o que estiver por cima e depois voltar para Início |
 | Deslizar título superior de lado | Aba seguinte/anterior |
 | Puxar barra superior para baixo | Abrir Search ou Professor Mari puxando na direção dela |
@@ -120,10 +120,12 @@ Mantenha uma mensagem pressionada para abrir suas ações. Cada gesto de swipe e
 
 - **Voltar:** **‹** no topo da página ou **Início**.
 - **Trocar abas:** botão superior direito mostra **Todas as abas**.
-- **Busca:** toque no título da barra superior no celular ou em um tablet na vertical, ou no botão **+** no computador ou em um tablet na horizontal.
+- **[Busca](search.md):** toque no título da barra superior no celular ou em um tablet na vertical, ou no botão **+** no computador ou em um tablet na horizontal.
 - **Atualizar chats:** **Atualizar a lista** em **⋯** da lista (computador: seta circular superior).
 - **Respostas:** no celular, **‹ 2 / 3 ›** abaixo da resposta mais recente mostra qual versão está na tela. Toque ali ou mantenha a mensagem pressionada para abrir as ações, que listam as outras versões. No computador, as setas **‹ 2 / 3 ›** abaixo da resposta trocam de versão, e clicar na contagem mostra todas.
 - **Ações do chat:** pressione e segure a linha.
+
+<a id="turning-swipes-off"></a>
 
 ### Desativar deslizes
 

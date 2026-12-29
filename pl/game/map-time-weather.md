@@ -82,13 +82,13 @@ Klątwa, bóg lub inna wielka moc może narzucić miejscu jeden stały stan: mia
 
 Blokada obejmuje miejsce i wszystko w jego obrębie, więc blokada regionu obejmuje też jego miasta. Gdy blokady się nakładają, wygrywa najbliższe miejsce, więc miasto w przeklętym regionie może mieć własną narzuconą pogodę. Blokada może też obejmować cały świat. Scena nie może jej znieść, żądając innej pogody; może to zrobić tylko GM.
 
-Żeby zobaczyć pogodę na ekranie, włącz w ustawieniach wyglądu przełącznik **Dynamic weather effects (rain, snow, fog, etc.)**. Domyślnie jest włączony. Nad grą pojawiają się wtedy cząsteczki deszczu, śniegu i mgły, dopasowane do pogody i pory dnia. Zobacz [Ustawienia wyglądu](../appearance/appearance-settings.md).
+Żeby zobaczyć pogodę na ekranie, włącz **Settings → Appearance → Weather effects** (Ustawienia → Wygląd → Dynamiczne efekty pogody (deszcz, śnieg, mgła itd.)). Domyślnie jest włączony. Nad grą pojawiają się wtedy cząsteczki deszczu, śniegu i mgły, dopasowane do pogody i pory dnia. Zobacz [Ustawienia wyglądu](../appearance/appearance-settings.md).
 
 ## Morale drużyny
 
 Gra prowadzi ukryty wskaźnik morale drużyny w skali od 0 do 100. Ma on pięć poziomów, od najniższego do najwyższego: Broken, Low, Steady, High i Inspired.
 
-Morale rośnie, gdy drużyna wygrywa walkę, kończy zadanie albo znajduje skarb. Spada, gdy drużyna przegrywa walkę, nie wykonuje zadania albo traci sojusznika. Z czasem morale wraca w okolice środka skali. Gra nie pokazuje go jako liczby. Morale zabarwia opisy nastroju drużyny tworzone przez GM. Nie zmienia twoich rzutów kośćmi.
+Morale rośnie, gdy drużyna wygrywa walkę, kończy zadanie albo znajduje skarb. Spada, gdy drużyna przegrywa walkę, nie wykonuje zadania albo traci sojusznika. Z czasem morale wraca w okolice środka skali. Gra nie pokazuje go jako liczby. Morale wpływa na to, jak GM opisuje nastrój drużyny. Nie zmienia twoich rzutów kośćmi.
 
 ## Powiązane przewodniki
 

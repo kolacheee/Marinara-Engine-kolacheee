@@ -4,22 +4,27 @@ Importuj lorebooki, żeby wczytać fakty o świecie z plików, i eksportuj je, �
 
 ## Co można zaimportować
 
-Marinara sama rozpoznaje rodzaj pliku. Oba rodzaje to pliki `.json` i nie potrzebujesz do nich konta ani klucza API.
+Marinara sama rozpoznaje rodzaj pliku i nie potrzebujesz konta ani klucza API.
 
-- Lorebook wyeksportowany z aplikacji Marinara Engine. Zachowuje każde pole i każdy folder.
-- Plik World Info z innego narzędzia, na przykład plik World Info z aplikacji SillyTavern albo format "character-book" z kart postaci V2. Marinara przekłada jego pola na własne.
+| Plik | Co to jest |
+| --- | --- |
+| `.json` | Lorebook wyeksportowany z aplikacji Marinara, który zachowuje każde pole i każdy folder, albo plik World Info z innego narzędzia, na przykład SillyTavern World Info lub format "character-book" z kart postaci V2. Marinara przekłada jego pola na własne. |
+| `.md` lub `.csv` | Plik Markdown lub CSV w formacie eksportowanym przez aplikację Marinara. Każdy plik staje się nowym lorebookiem nazwanym tak jak plik. Format opisuje sekcja [Importowanie wpisów z plików Markdown lub CSV](#import-entries-from-markdown-or-csv). |
+| `.zip` | Kilka powyższych plików w jednym archiwum zip, na przykład z eksportu zbiorczego. Marinara rozpakowuje je i importuje każdy plik. |
 
 ## Importowanie lorebooka
 
 1. Otwórz **Biblioteka → Księgi wiedzy**.
 2. Kliknij **Importuj** u góry, między **Przeglądaj online** a **Nowy lorebook**.
 3. Pasek **Importuj lorebook** na górze strony pokazuje opcje i wyniki importu. Jeśli chcesz, ustaw opcje, a potem kliknij **Przeglądaj…** i wybierz pliki `.json`. Na komputerze możesz też upuścić pliki na pole z napisem **Upuść pliki tutaj**. (W klasycznym układzie pole ma napis **Upuść tutaj jeden lub więcej plików lorebooków albo kliknij, aby przeglądać**.) Możesz wybrać kilka naraz i wymieszać pliki z aplikacji Marinara Engine z plikami World Info.
-4. Poczekaj na wyniki. Przy każdym pliku pojawia się zielony znacznik z napisem **Imported lorebook** albo czerwony znak z błędem. Przy kilku plikach linia podsumowania pokazuje, ile się udało, a ile nie.
+4. Poczekaj, aż okno samo się zamknie. Komunikat podaje nazwę lorebooka albo liczbę zaimportowanych. Nowe lorebooki są w panelu **Lorebooks**.
 5. Kliknij **Zamknij**. Nowe lorebooki są na stronie **Księgi wiedzy**.
 
 Marinara zachowuje datę zapisaną w pliku jako datę utworzenia.
 
 Jeśli to nie zadziałało: przeczytaj błąd przy pliku. Plik, który nie jest lorebookiem albo jest uszkodzony, zawodzi sam, a pozostałe pliki się importują.
+
+<a id="download-a-lorebook-from-chub"></a>
 
 ## Pobieranie lorebooka z Chub
 
@@ -53,15 +58,18 @@ Zaimportowany lorebook od razu działa ze słowami kluczowymi. Jeśli korzystasz
 
 1. Na stronie **Księgi wiedzy** kliknij **Zaznacz** (ikona zaznaczenia obok tytułu). W klasycznym panelu **Księgi wiedzy** kliknij ikonę zaznaczenia.
 2. Zaznacz każdy lorebook, który chcesz wyeksportować.
-3. Kliknij **Export** na pasku na dole.
+3. Kliknij **Export** (eksport) na pasku na dole. Otwiera się okno **Eksportuj lorebook**.
+4. Wybierz format. Przeglądarka pobiera jedno archiwum zip z jednym plikiem na lorebook w tym formacie, na przykład `marinara-lorebooks.zip`.
 
-Przeglądarka pobiera plik `marinara-lorebooks.zip`. Eksport zbiorczy zawsze używa formatu **Marinara Native**, więc po imporcie wraca wszystko.
+Gdy zaznaczysz jeden lorebook, otrzymasz jego plik bez archiwum zip. Żeby ponownie wczytać archiwum zip, zaimportuj je w oknie **Importuj lorebook**. Użyj formatu **Marinara Native**, żeby przywrócić każde pole i każdy folder.
+
+<a id="import-entries-from-markdown-or-csv"></a>
 
 ## Importowanie wpisów z plików Markdown lub CSV
 
 Wpisy można dodać do lorebooka z pliku tekstowego Markdown lub CSV, na przykład takiego, który zmieniono po eksporcie.
 
-1. Otwórz lorebook i kliknij **Import entries from Markdown or CSV** (import wpisów z plików Markdown lub CSV) w nagłówku edytora.
+1. Otwórz lorebook, kliknij **…** (**Więcej działań**) w nagłówku edytora, a potem **Import entries from Markdown or CSV** (import wpisów z plików Markdown lub CSV).
 2. W oknie **Import entries** (import wpisów) kliknij **Choose file** (wybór pliku) albo wklej tekst do pola.
 3. Sprawdź pole **Format**. Marinara odgaduje format na podstawie tekstu.
 4. Przeczytaj podgląd. W Markdown użyj jednego nagłówka `## Name` na każdy wpis, opcjonalnej linii `Keys: a, b`, a potem tekstu. W CSV użyj wiersza nagłówka z kolumnami name, keys i content oraz opcjonalnymi kolumnami folder, enabled, constant i probability. Podgląd pokazuje, ile wpisów jest gotowych, i wypisuje błędy oraz ostrzeżenia z numerami linii.

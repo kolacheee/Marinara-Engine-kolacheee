@@ -20,7 +20,7 @@ Tak wygląda deszczowa noc bez motywu: cienkie, jasne smugi na ciemnoniebieskiej
 
 ## Podgląd pogody podczas pracy
 
-Nie musisz czekać, aż w historii zacznie padać. Możesz samodzielnie ustawić pogodę.
+Nie musisz czekać, aż w historii zacznie padać. Możesz samodzielnie ustawić pogodę. Najszybszy sposób nie wymaga agenta: w czacie Roleplay otwórz **Ustawienia czatu → Tło** i wybierz **Efekt pogody**. Żeby ustawić też porę dnia i nietypową pogodę, użyj trackera **World State**:
 
 1. Otwórz **Biblioteka → Ustawienia → Wygląd** i sprawdź, czy opcja **Dynamiczne efekty pogody (deszcz, śnieg, mgła itd.)** jest włączona (w sekcji **Efekty**), a **Ogranicz animacje i efekty otoczenia** – wyłączona.
 2. Otwórz czat w trybie Roleplay, następnie **Ustawienia czatu → Agenci** i włącz agenta **Stan świata**.
@@ -79,7 +79,7 @@ Kolory, które wyglądają dobrze na ciemnym tle, mogą znikać na jasnym. Umie�
 Każdy rodzaj pogody ma krótką nazwę. Używasz jej w tokenie, na przykład `snow` w `--mari-weather-snow-color`.
 
 | Gdy w historii pojawia się | Aplikacja rysuje | Nazwa w tokenach |
-| ----------------------------------- | ------------------------------------------------- | ---------------------------------------------------------- |
+| --- | --- | --- |
 | rain, downpour | Smugi deszczu | `rain` |
 | storm, thunder, lightning | Ulewę z błyskami piorunów | `rain` (błysk: `lightning-color`, pioruny: `lightning-bolt`) |
 | snow, sleet, blizzard, frost, cold | Płatki śniegu | `snow` |
@@ -104,7 +104,7 @@ Gwiazdy nie pojawiają się w mgliste i śnieżne noce, a świetliki unikają de
 Każdy rodzaj z tabeli obsługuje te same trzy ustawienia. Umieść nazwę rodzaju w środku tokenu.
 
 | Token | Co robi | Wartości |
-| --------------------------- | ---------------------------- | ---------------------------------------------------------- |
+| --- | --- | --- |
 | `--mari-weather-snow-color` | Kolor | Zwykły kolor: `#fff0f7`, `white`, `rgb(...)`, `hsl(...)` |
 | `--mari-weather-snow-size` | Rozmiar każdej cząsteczki | Od `0.5` (połowa) do `3` (trzykrotność) |
 | `--mari-weather-snow-shape` | Okrągłe kropki lub małe kwadraty | `round` lub `square` |
@@ -200,7 +200,7 @@ Jeśli na twoim tle jest już namalowany księżyc, wyłącz księżyc aplikacji
 Te ustawienia zmieniają całą warstwę pogody naraz:
 
 | Token | Co robi | Wartości |
-| -------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| --- | --- | --- |
 | `--mari-weather-amount` | Liczba opadających cząsteczek | Od `0.25` (ćwierć) do `1` (normalna liczba). Motyw może zmniejszać liczbę cząsteczek pogody, ale nigdy jej zwiększać. |
 | `--mari-weather-speed` | Szybkość opadania | Od `0.5` (połowa prędkości) do `1.5` |
 | `--mari-weather-strength` | Widoczność cząsteczek | Od `0.5` (blade) do `1.5` (wyraziste) |
@@ -313,9 +313,9 @@ Każdy motyw startowy w galerii motywów prezentuje efekty pogody. Pobierz jeden
 - **Sanguine Keep**: pogoda widziana przez okna zamku. Szablon dla każdego tła trzyma deszcz, śnieg, płatki, liście i pioruny w szybach okien wielkiej sali (lub wieży schodowej na telefonie), nigdy nad kamieniem.
 - **Crepuscular**: to samo morze czytane przez almanach. Śnieg to cukier puder, kurz to okruchy, świetliki to czujne oczy, wiatr niesie skrawki papieru, pioruny to cienkie rytowane gałązki, a czuwanie trwa dalej pod parasolami. We wnętrzach morze widać przez witrażowe okno w ołowianych ramkach.
 
-## Powiązane poradniki
+## Powiązane przewodniki
 
-- [Poradnik autora motywów](theme-author-guide.md)
+- [Przewodnik autora motywów](theme-author-guide.md)
 - [Własne motywy CSS](custom-css-themes.md)
 - [Pasek HUD i trackery w trybie Roleplay](../roleplay/hud-and-trackers.md)
 - [Ustawienia wyglądu](appearance-settings.md)

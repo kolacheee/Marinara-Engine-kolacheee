@@ -4,27 +4,36 @@ Marinara Engineについてのよくある質問に、短く答えます。各�
 
 ## スマートフォンやほかのデバイスからMarinara Engineを使うには?
 
-Marinaraは1台のコンピューターでサーバーとして動き、ブラウザーで開いて使います。起動スクリプトはほかのデバイスからもサーバーに届くようにしますが、ホストのコンピューターでログイン(ユーザー名とパスワード)を設定するまでは、アクセス制御がブロックします。それまでは、離れたデバイスには**Access blocked**ページだけが表示されます。
+Marinaraは1台のコンピューターでサーバーとして動き、ほかのデバイスのブラウザーで開いて使います。サーバーに接続できるようにし、ログイン(ユーザー名とパスワード)を設定するまでは、ほかのデバイスからのアクセスはブロックされます。それまでは、離れたデバイスに**Access blocked**ページが表示され、サーバーログにある1回限りのセットアップコードを入力するフォームが表示されます。Tailscale経由でIPアドレスを使って直接接続するデバイスには、ログインは不要です。[Tailscaleでどこからでも接続する](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale)を参照してください。
 
-1. ホストのコンピューターでMarinaraを起動したままにします。
-2. ホストのローカルIPアドレスを調べます。Windowsでは`ipconfig`を実行し、**IPv4 Address**の値を読み取ります。macOSやLinuxでは`hostname -I`を実行します。
-3. ほかのデバイスのブラウザーで`http://<host IP>:7860`を開きます。たとえば`http://192.168.1.42:7860`です。`7860`はデフォルトのポートです。
-4. ログインを設定します。ほかのデバイスからMarinaraを開くと、ブロックのページに**Setup code**(セットアップコード)のフォームがあります。ホストのコンピューターのサーバーログで1回限りのコードを探し(Dockerでは`docker logs <container> 2>&1 | grep "setup code"`を実行します)、新しいユーザー名とパスワードと一緒に入力します。または、ホストですでにサインインしているブラウザーで、**Settings → Advanced → Access**(設定 → 詳細設定 → アクセス)を開きます。
-5. サインインします。パスワードを入力せずにデバイスを追加するには、**Settings → Advanced → Access**の**Add a device**(デバイスを追加)を使います。
-
-通常のデスクトップインストールでは、同じコンピューター(`127.0.0.1`)からのアクセスにパスワードは要りません。同じコンピューター上のリバースプロキシはリモートの訪問者として扱われ、ログインが必要です。すべての方法、セットアップコード、Dockerについては[リモートアクセス](REMOTE_ACCESS.md#option-1-login-recommended)を参照してください。別々のネットワークにあるデバイスには、Tailscaleを使います。[Tailscaleでどこからでも接続する](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale)を参照してください。接続できないときは[トラブルシューティング](TROUBLESHOOTING.md)を参照してください。
+準備ができたら、サーバーのコンピューターで**Settings → Advanced → Access**(設定 → 詳細設定 → アクセス)を開きます。**Open on a phone or tablet**(スマートフォンやタブレットで開く)のQRコードをほかのデバイスで読み取るか、表示されたアドレスを入力します。デスクトップアプリとDockerでは、先にもう1つ手順が必要です。すべての手順は[スマートフォンやタブレットからのアクセス](REMOTE_ACCESS.md#access-from-a-phone-or-tablet)を参照してください。別々のネットワークにあるデバイスには、[Tailscale](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale)を使います。接続できないときは[モバイルや別のデバイスでアプリが読み込まれない](TROUBLESHOOTING.md#app-not-loading-on-mobile--another-device)を参照してください。
 
 ## Marinaraのモバイルアプリはありますか?
 
-専用のネイティブアプリはありません。スマートフォンやタブレットでは、ブラウザーでWebアプリを使います。多くのブラウザーには**Add to Home Screen**(ホーム画面に追加)や**Install App**(アプリをインストール)があり、これでPWA(ブラウザーのバーがなく、アプリのように開くWebサイト)として保存できます。
+はい、Androidでは使えます。[Androidアプリ](installation/android-app.md)は、スマートフォン上でMarinaraを単独で動かします。別のデバイスのMarinaraを開くこともできます。
 
-Androidでは、[最新のAPKをダウンロード](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk)することもできます。Termuxを通じて、スマートフォン上でMarinaraを動かします。[Androidのインストール](installation/android-termux.md)を参照してください。iPhoneとiPadについては、[iOS PWAガイド](installation/ios-pwa.md)を参照してください。
+どのスマートフォンやタブレットでも、別のデバイスのMarinaraをブラウザーで開けます。多くのブラウザーには**Add to Home Screen**(ホーム画面に追加)や**Install App**(アプリをインストール)があり、これでPWA(ブラウザーのバーがなく、アプリのように開くWebサイト)として保存できます。iPhoneとiPadについては、[iOS PWAガイド](installation/ios-pwa.md)を参照してください。
 
-Androidアプリでは、ランチャーに**Open in browser**(ブラウザーで開く)、**Retry connection**(接続を再試行)、**Install / Start Marinara**(Marinaraのインストール/起動)が表示されます。あとで選択を変えるには、**Settings → Appearance → Layout → Open Android launcher (app or browser)**(設定 → 外観 → レイアウト → Androidランチャーを開く(アプリまたはブラウザー))を使います。古いAPKでは、`/android-login`で手動でサインインします。
+## Marinaraのデスクトップアプリはありますか?
+
+はい、Windows、macOS、Linux用があります。Marinaraを専用のウィンドウで動かし、ブラウザー、Node.js、Gitは必要ありません。[デスクトップアプリのインストールガイド](installation/desktop-app.md)を参照してください。
+
+## Androidではどのファイルを使えばよいですか?
+
+1つのリリースにAndroid用のファイルが2つあることがあり、それぞれ別のアプリです。
+
+- `marinara-engine-android-app.apk`はAndroidアプリです。スマートフォンだけでMarinaraを動かします。こちらを使ってください。
+- `marinara-engine-android.apk`はTermux APKで、以前からの方法です。Termuxで動くMarinaraを開くもので、Termuxのセットアップも代わりに行えます。[Android(Termux)インストールガイド](installation/android-termux.md)を参照してください。
+
+Termux APKでは、ランチャーに**Open in browser**(ブラウザーで開く)、**Retry connection**(接続を再試行)、**Install / Start Marinara**(Marinaraのインストール/起動)が表示されます。あとで選択を変えるには、**Settings → Appearance → Layout → Open Android launcher (app or browser)**(設定 → 外観 → レイアウト → Androidランチャーを開く(アプリまたはブラウザー))を使います。古いAPKでは、`/android-login`で手動でサインインします。
+
+## Windowsインストーラー、起動スクリプト、Termuxは使い続けられますか?
+
+はい、今のところは使えます。今後のリリースで削除されます。Windowsインストーラーと起動スクリプトにはデスクトップアプリが、TermuxにはAndroidアプリが取って代わります。チャットとキャラクターを引き継ぐには、[既存のインストールからアプリに移行する](UPGRADING.md#move-an-existing-install-into-an-app)を参照してください。Docker、Podman、`pnpm start`を使ったソースからの実行は、これからも使えます。
 
 ## ほかの人と一緒にプレイできますか?
 
-はい。オプションのマルチプレイヤーでは、複数の人で1つのConversation、Roleplay、Gameを共有できます。全員が設定をオンにしてから、ホストするか参加します。ゲストにAIキーは不要です。パスワードがあっても、知らないホストが安全になるわけではありません。オンにする前に[マルチプレイヤーの設定、警告、制限](CONFIGURATION.md#optional-multiplayer)を読んでください。
+はい。オプションのマルチプレイヤーでは、複数の人で1つのConversation、Roleplay、Gameを共有できます。全員が設定をオンにしてから、ホストするか参加します。ゲストにAIキーは不要です。パスワードがあっても、知らないホストが安全になるわけではありません。オンにする前に[マルチプレイヤー](settings/multiplayer.md)で設定、警告、制限を読んでください。
 
 ## 3つのチャットモードとは?
 
@@ -96,19 +105,19 @@ Noodleは、キャラクターのための、ローカルで動く架空のソ�
 
 ## キャラクターが前のメッセージを覚えていないのはなぜ?
 
-モデルが一度に読める文章の量には限りがあるので、長いチャットでは古いメッセージが外れていきます。これを補う道具が2つあります。**Memory Recall**(記憶の呼び出し)は関連する古いメッセージを呼び戻し、要約は古いメッセージを短いあらすじにまとめます。どちらも**Chat settings**(チャット設定)にあります。長いRoleplayのチャットでは、**Chat settings → Memory Recall**(チャット設定 → 記憶の呼び出し)の**記憶**を**高度**に設定してください。[記憶と要約](agents/memory.md)を参照してください。
+モデルが一度に読める文章の量には限りがあるので、長いチャットでは古いメッセージが外れていきます。役立つ機能が2つあります。**Memory Recall**は関連する古いメッセージを呼び戻し、要約は古いメッセージをあらすじに圧縮します。どちらも**チャット設定**にあります。長いRoleplayチャットでは、**チャット設定 → Memory Recall**で**記憶**を**高度**に設定します。[記憶と要約](agents/memory.md)を参照してください。
 
 ## データをバックアップするには?
 
-**設定 → データ → バックアップと復元**を開き、**バックアップをダウンロード**をクリックします。データとアップロードしたファイルをまとめた`.zip`が保存されます。復元するには、同じセクションの**プロファイルをインポート(JSON/ZIP)**を使います。同じセクションでは、日次、週次、月次のバックアップを実行することもできます。[バックアップと復元](data/backup-and-restore.md)を参照してください。
+**設定 → データ → バックアップと復元**を開き、**バックアップをダウンロード**をクリックします。データとアップロードしたファイルをまとめた`.zip`が保存されます。復元するには、同じセクションの**プロファイルをインポート(JSON/ZIP)** を使います。同じセクションでは、日次、週次、月次のバックアップを実行することもできます。[バックアップと復元](data/backup-and-restore.md)を参照してください。
 
 ## 拡張機能はどのような仕組みですか? 第三者のコードをインポートできますか?
 
-デフォルトでは、Personal Extensionの下書きを作れるのはProfessor Mariだけです。下書きは最初はオフで、実行する前に、そのコードそのものを自分で承認します。第三者のインポートは、ホストが`.env`で`ENABLE_EXTERNAL_EXTENSIONS=true`を設定し、**Settings → Advanced → Security**(設定 → 詳細設定 → セキュリティ)の警告に同意するまで表示されません。[個人用拡張機能](extending/personal-extensions.md)を参照してください。
+デフォルトでは、Personal Extensionの下書きを作れるのはProfessor Mariだけです。下書きは最初はオフで、実行する前に、そのコードそのものを自分で承認します。第三者のインポートは、ホストが`.env`で`ENABLE_EXTERNAL_EXTENSIONS=true`を設定し、**Settings → Advanced → Security**(設定 → 詳細設定 → セキュリティ)の警告に同意するまで表示されません。スマートフォンのAndroidアプリでMarinaraを動かしている場合、ほかの人が作った拡張機能は動きません。使うには、アプリをコンピューターのMarinaraに接続します。[個人用拡張機能](extending/personal-extensions.md)を参照してください。
 
 ## データはどこに保存されますか?
 
-Marinaraを動かしているコンピューターの、インストール先の`data`フォルダーに保存されます。クラウドには何も保存されません。[データの保存場所](data/where-data-is-stored.md)を参照してください。
+Marinaraを動かしているデバイスに保存されます。デスクトップアプリとAndroidアプリには、それぞれ専用のデータフォルダーがあります。そのほかのインストールでは、インストール先の`data`フォルダーを使います。クラウドには何も保存されません。[データの保存場所](data/where-data-is-stored.md)を参照してください。
 
 ## アップデートするとデータは消えますか?
 

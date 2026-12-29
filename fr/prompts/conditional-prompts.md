@@ -18,7 +18,7 @@ Write a reply of normal length.
 {{/if}}
 ```
 
-Un bloc peut tenir sur une seule ligne ou sur plusieurs, et tu peux imbriquer des blocs.
+Tu peux écrire un bloc sur une seule ligne ou sur plusieurs, et tu peux imbriquer des blocs.
 
 ## Opérateurs
 
@@ -70,7 +70,7 @@ No specific scene is set.
 
 Chaque côté d'une condition peut être :
 
-1. Un mot-clé de champ ou d'identité, comme `char`, `user`, `group`, `persona`, `description`, `personality`, `scenario`, `input`, `model` ou `reasoning`. Ces mots-clés lisent les mêmes valeurs que les macros correspondantes. `group` liste les autres personnages actifs, sans celui qui répond.
+1. Un mot-clé de champ ou d'identité, comme `char` (aussi `character` ou `speaker`), `user`, `group`, `persona`, `description`, `personality`, `scenario`, `outfit`, `personaOutfit`, `input`, `model` ou `reasoning`. Ces mots-clés lisent les mêmes valeurs que les macros correspondantes. `group` liste les autres personnages actifs, sans celui qui répond.
 2. Une valeur littérale entre guillemets, comme `"Alice"`.
 3. Un nom de variable de preset, comme `length`. Voir [Variables de preset](preset-variables.md).
 4. Une recherche de variable explicite, écrite `var:name` ou `var.name`.
@@ -81,7 +81,7 @@ Un mot isolé qui n'est pas un mot-clé est lu comme un nom de variable. Si aucu
 
 ### Mise entre guillemets
 
-Mets le texte fixe entre guillemets droits, doubles ou simples. À l'intérieur d'une valeur entre guillemets, échappe un guillemet avec une barre oblique inverse, et écris `\n` pour un retour à la ligne. Mets toujours entre guillemets une valeur littérale qui contient une espace, comme `"Dr Smith"`. Sans guillemets, une valeur de plusieurs mots est lue comme un seul nom de variable.
+Mets le texte fixe entre guillemets doubles ou simples, droits ou courbes. À l'intérieur d'une valeur entre guillemets, échappe un guillemet avec une barre oblique inverse, et écris `\n` pour un retour à la ligne. Mets toujours entre guillemets une valeur littérale qui contient une espace, comme `"Dr Smith"`. Sans guillemets, une valeur de plusieurs mots est lue comme un seul nom de variable.
 
 ## Blocs de groupe pour plusieurs personnages
 
@@ -144,7 +144,7 @@ Avant de commencer : choisis un modèle de décision sous **Decision model** (mo
 
 Il peut répondre par oui ou non (`decision:`) ou choisir une réponse parmi plusieurs (`decision_choice:`), et un modèle intégré capable de lire les images peut aussi examiner les images et les clips du chat. Pour les types de réponses et d'autres exemples, voir [Ce à quoi un modèle de décision peut répondre](../connections/decision-models.md#what-a-decision-model-can-answer).
 
-Quelques idées : décrire un nouveau lieu seulement si la scène a changé d'endroit, charger les règles de rythme du combat uniquement pendant un combat, retenir l'intensification dans un preset à progression lente, ou, dans un bloc de groupe, faire répondre directement le seul personnage interpellé.
+Quelques idées : décrire un nouveau lieu seulement si la scène a changé d'endroit, charger les règles de rythme du combat uniquement pendant un combat, empêcher un preset à progression lente de faire monter l'intensité trop vite, ou, dans un bloc de groupe, faire répondre directement le seul personnage interpellé.
 
 ### Oui ou non : `decision:`
 
@@ -174,8 +174,6 @@ Le modèle choisit entre "angry", "sad" et "none of these". Écris l'énoncé co
 
 Pour dire ce qu'une option signifie dans ton histoire, ajoute des critères après elle, séparés par deux-points, avec le même type de guillemets sur les deux parties : `== "angry":"Kaelen raises his voice, makes threats or breaks something"`. Le modèle répond toujours "angry". Si une option reçoit des critères différents à plusieurs endroits, ce sont les premiers qui sont utilisés.
 
-<a id="sticky-and-cooldown"></a>
-
 ### Sticky et cooldown
 
 Ajoute `sticky:` et `cooldown:` après un énoncé pour garder sa réponse pendant quelques tours au lieu de l'évaluer à chaque tour.
@@ -189,14 +187,12 @@ Keep combat pacing rules in effect.
 - `sticky:N` : après un oui, l'énoncé reste oui pendant N tours sans être évalué.
 - `cooldown:N` : commence à la fin de sticky, ou juste après le oui. Pendant N tours, l'énoncé vaut non et n'est pas évalué.
 - Un tour correspond à chaque nouveau message que lit le modèle de décision. Une régénération ou un swipe du même message reste le même tour : relancer une réponse ne réduit donc jamais un minuteur.
-- Un énoncé maintenu n'est pas évalué et ne compte pas dans **Decision statements per turn** (énoncés de décision par tour).
-- Pour `decision_choice:`, sticky conserve l'option choisie, et cooldown fait valoir non à chaque comparaison.
+- Tant que sticky ou cooldown s'applique, l'énoncé n'est pas évalué et ne compte pas dans **Decision statements per turn** (énoncés de décision par tour).
+- Pour `decision_choice:`, sticky conserve l'option choisie, et pendant cooldown, chaque comparaison est fausse.
 - Un énoncé écrit à plusieurs endroits utilise les sticky et cooldown les plus longs.
-- Peek Prompt montre la réponse maintenue et ne fait jamais avancer un minuteur.
+- Peek Prompt montre la réponse enregistrée et ne fait jamais avancer un minuteur.
 
 Pour une entrée de lorebook activée par son champ **Decision**, utilise plutôt les réglages **Sticky** et **Cooldown** propres à l'entrée.
-
-<a id="until-and-while"></a>
 
 ### Until et while
 
@@ -224,8 +220,6 @@ Avec **sticky**, ajoute `:and` (aussi écrit `:restrict`) ou `:or` (aussi écrit
 | `while:"..." sticky:5` ou `while:"...":or sticky:5` | Pendant au moins 5 tours supplémentaires, puis tant que l'énoncé while est vrai. |
 | `while:"...":and sticky:5` | Pendant 5 tours supplémentaires au maximum, et se désactive plus tôt si l'énoncé while est faux. |
 
-<a id="checking-every-few-turns"></a>
-
 ### Vérifier tous les quelques tours
 
 Ajoute `every:N` pour n'évaluer un énoncé que tous les N tours.
@@ -238,10 +232,8 @@ Describe the new weather in a sentence.
 
 - Il est évalué au premier tour où il est atteint, puis 3 tours plus tard, et ainsi de suite. Entre deux vérifications, il vaut non, n'est pas évalué et ne compte pas dans **Decision statements per turn**.
 - Une régénération ou un swipe ne fait pas avancer le calendrier.
-- Sticky et cooldown maintiennent toujours une réponse. `every:` décide seulement quand évaluer un énoncé qui n'est pas maintenu.
+- Sticky et cooldown s'appliquent toujours. `every:` décide seulement quand évaluer un énoncé auquel sticky ou cooldown ne fournit pas déjà de réponse.
 - Un énoncé écrit à plusieurs endroits utilise le plus petit `every:`.
-
-<a id="priority"></a>
 
 ### Priorité
 
@@ -257,9 +249,11 @@ Quand un plan de prompt contient plus d'énoncés que le budget **Decision state
 - Un énoncé écrit à plusieurs endroits utilise la priorité la plus haute.
 - Les énoncés propres au prompt (preset, fiches, persona, notes d'auteur) sont planifiés en premier. Les énoncés de lorebook utilisent les places restantes, quelle que soit leur priorité.
 
+<a id="pictures-and-clips"></a>
+
 ### Images et clips
 
-Un modèle de décision intégré capable de lire les images (Liquid d1, Valen, Winnow) peut aussi examiner les images et les clips du chat. Il le fait uniquement si l'énoncé le demande : `pictures:N` envoie les N images les plus récentes (jusqu'à 3), et `clips:1` envoie le clip le plus récent (version complète de Valen uniquement). Sans ces modificateurs, seul le texte est envoyé.
+Un modèle de décision intégré qui lit les images (Liquid d1, Valen, Winnow) peut aussi examiner les images et les clips du chat. Il ne le fait que si l'énoncé le demande : `pictures:N` envoie les N dernières images (au plus 3), et `clips:1` envoie le dernier clip (version complète de Valen uniquement). Sans ces modificateurs, seul le texte est envoyé.
 
 ```text
 {{#if decision:"The picture shows the character at the beach" pictures:1}}...{{/if}}
@@ -267,22 +261,20 @@ Un modèle de décision intégré capable de lire les images (Liquid d1, Valen, 
 ```
 
 - Les images sont les fichiers téléversés, les selfies de la galerie et les illustrations ; les clips sont les vidéos de scène générées. Leur taille est d'abord réduite.
-- Chaque image ou clip ralentit l'énoncé. Les détails du modèle indiquent le temps nécessaire sur ton ordinateur une fois qu'il y a fonctionné.
-- `media_within:N` ne pose l'énoncé que si l'un des N derniers messages contient une image (ou un clip, avec `clips:`). Aux autres tours, il vaut non et n'est pas posé.
+- Chaque image ou clip ralentit le traitement de l'énoncé. Après l'exécution du modèle sur ton ordinateur, ses détails indiquent le temps nécessaire pour y traiter une image ou un clip.
+- `media_within:N` ne soumet l'énoncé que si l'un des N derniers messages contient une image (ou un clip, avec `clips:`). Aux autres tours, il vaut non et le modèle n'est pas interrogé.
 - Les énoncés qui demandent les mêmes images partagent une seule requête. Un modèle qui ne lit que le texte, ou une connexion Decision hébergéee, n'en reçoit jamais.
 
 Tu peux combiner tous les modificateurs dans n'importe quel ordre : `decision:"..." priority:high sticky:3 cooldown:5 every:2`.
 
 ### Aucune réponse signifie non
 
-Une condition de décision est fausse dès qu'il n'y a pas de réponse : aucun modèle de décision n'est défini, il n'a pas répondu à temps, ou il a échoué. Pour `decision_choice:`, toutes les comparaisons sont fausses. Conçois ton contenu en conséquence.
+Une condition de décision est fausse dès qu'il n'y a pas de réponse : aucun modèle de décision n'est défini, il n'a pas répondu à temps, ou il a échoué. Pour `decision_choice:`, toutes les comparaisons sont fausses.
 
-- Utilise une décision pour ajouter ou réduire des consignes, jamais pour porter un contenu dont l'histoire dépend.
 - Donne à chaque bloc de décision un comportement par défaut : rien, ou un `{{else}}` qui convient à n'importe quel tour.
 - N'enchaîne pas les décisions de façon qu'une seule mauvaise réponse en change plusieurs autres.
-- Ne fais pas dépendre d'une décision le consentement, les avertissements de contenu ou les instructions de sécurité.
 
-Tout modèle peut se tromper. Écris pour "un modèle de décision", pas pour un produit précis.
+N'importe quel modèle peut se tromper. Pour la suite de ces conseils, voir [Prévoir les mauvaises réponses](../connections/decision-models.md#plan-for-wrong-answers).
 
 <a id="writing-statements"></a>
 
@@ -298,14 +290,12 @@ Pour tester ta formulation :
 
 1. Sélectionne un modèle sous **Decision model**, puis clique sur **Test** (tester). Cela vérifie la connexion avec un exemple fixe. Cela ne teste pas ton énoncé.
 2. Ajoute l'énoncé à ton prompt, puis envoie des messages où il devrait être vrai et d'autres où il devrait être faux.
-3. Utilise **Peek Prompt** pour voir quelle branche a été envoyée. Ouvre **Decision diagnostics** (diagnostic des décisions), puis choisis **Test decisions** (tester les décisions) pour obtenir de nouvelles réponses sans lancer de génération. Les tests hébergés peuvent être payants. Voir [Tester les énoncés de décision](../chats/peek-prompt.md#testing-decision-statements).
+3. Utilise **Peek prompt** pour voir quelle branche a été envoyée. Ouvre **Decision diagnostics** (diagnostic des décisions), puis choisis **Test decisions** (tester les décisions) pour obtenir de nouvelles réponses sans lancer de génération. Les tests hébergés peuvent être payants. Voir [Tester les énoncés de décision](../chats/peek-prompt.md#testing-decision-statements).
 4. Ajuste la formulation et teste de nouveau. Pour voir les réponses des générations réelles, active Debug Mode ou les [logs de débogage](../CONFIGURATION.md#logging-levels) du serveur.
 
 <a id="limits-and-cost"></a>
 
 ### Limites et coût
-
-<a id="statement-allowance"></a>
 
 #### Budget d'énoncés
 
@@ -317,7 +307,7 @@ Pour tester ta formulation :
 
 Les questions d'activation des agents et l'ordre de réponse Smart sont indépendants de ce réglage.
 
-Seuls les énoncés qu'une étape peut utiliser entrent dans son plan : sections et groupes de preset activés, options de variables sélectionnées et contenu des entrées de lorebook activées. Une condition fixe peut exclure un énoncé, comme `{{#if char == "Dottore" && decision:"..."}}` quand le personnage est Mira. Une condition de variable ne le peut pas, car les variables peuvent changer pendant la construction du prompt. Les énoncés maintenus par sticky, cooldown ou `every:` ne prennent aucune place. Les énoncés écartés valent non.
+Seuls les énoncés qu'une étape peut utiliser entrent dans son plan : sections et groupes de preset activés, options de variables sélectionnées et contenu des entrées de lorebook activées. Une condition fixe peut exclure un énoncé, comme `{{#if char == "Dottore" && decision:"..."}}` quand le personnage est Mira. Une condition de variable ne le peut pas, car les variables peuvent changer pendant la construction du prompt. Les énoncés que sticky, cooldown ou `every:` empêche d'évaluer n'utilisent aucune place. Les énoncés écartés valent non.
 
 #### Requêtes et durée
 
@@ -337,11 +327,7 @@ Les réponses absentes ou en échec ne sont pas mises en cache : un nouvel essai
 
 #### Cache de prompts
 
-Le cache de prompts du fournisseur est distinct du cache de réponses de Marinara. Il peut réutiliser un début inchangé du prompt envoyé à ton modèle de chat. Changer une branche de décision peut empêcher la réutilisation à partir de ce point, même si une partie antérieure inchangée peut rester admissible. La facturation dépend du fournisseur.
-
-Place les blocs de décision qui changent souvent vers la fin du prompt, par exemple dans les instructions après l'historique ou une note d'auteur peu profonde. Garde une décision près du début uniquement si sa réponse change rarement. Les options de variables de preset fonctionnent de la même façon, car leur texte arrive à l'endroit où apparaît `{{name}}`.
-
-Sur un compte Anthropic direct avec **Activer la mise en cache du prompt** (activer le cache de prompts) actif, Marinara marque la fin du prompt système et un message du chat situé **Profondeur du cache** (profondeur du cache) messages avant le plus récent (5 par défaut). Un changement avant l'historique peut invalider la frontière système et l'historique qui suit. Un changement après la frontière marquée de l'historique peut préserver la partie en cache. Quand le chat contient un résumé, une troisième marque se place juste avant **Past Events** : le tour qui enregistre un nouveau résumé renvoie Past Events et l’historique, tandis que le prompt système qui précède reste lu depuis le cache. Les modèles Claude d’OpenRouter reçoivent la même marque. La longueur minimale du cache varie selon le modèle. Consulte le guide actuel du fournisseur : le [guide du cache de prompts d'Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) ou le [guide du cache de prompts d'OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching).
+Le cache de prompt du fournisseur, qui réutilise un début de prompt inchangé, est distinct de ce cache de réponses. Une branche de décision modifiée peut arrêter cette réutilisation à partir de sa position : place donc les blocs de décision qui changent souvent vers la fin du prompt. Voir [Ordonner les sections pour la mise en cache du prompt](presets.md#order-sections-for-prompt-caching).
 
 <a id="when-a-decision-branch-never-appears"></a>
 
@@ -350,12 +336,12 @@ Sur un compte Anthropic direct avec **Activer la mise en cache du prompt** (acti
 Causes probables, dans l'ordre :
 
 1. Aucun modèle de décision n'est défini. Toutes les conditions de décision sont fausses. L'éditeur affiche un avertissement sous chaque champ qui en utilise une.
-2. Le modèle de décision ne répond pas : clé incorrecte, plus de crédits ou limite de requêtes sur une connexion hébergée, modèle local arrêté ou trop lent, ou modèle de décision installé qui n'a pas démarré.
-3. C'est un modèle de raisonnement qui s'abstient avant la réponse.
+2. Le modèle de décision ne répond pas : clé incorrecte, plus de crédits ou limite de requêtes sur une connexion hébergée, modèle local arrêté ou trop lent, ou modèle de décision installé qui n'a pas démarré. Voir le [dépannage des modèles de décision](../connections/decision-models.md#troubleshooting).
+3. C'est un modèle de raisonnement qui, par défaut, ne répond pas aux vérifications effectuées avant la réponse.
 4. Trop d'énoncés à l'étape de planification, au-delà du budget.
 5. Il répond, mais sous son seuil. C'est généralement une question de formulation.
 
-Regarde ce qu'indique **Test**, et utilise **Peek Prompt** pour voir les branches envoyées. Il liste les énoncés encore sans réponse, qui valent non. Avec le niveau de log sur debug, chaque énoncé, sa réponse et le fait qu'il se lise ou non comme un oui sont enregistrés dans le log. Voir [Niveaux de log](../CONFIGURATION.md#logging-levels). La correction se trouve rarement dans le preset. Il s'agit généralement de la formulation, ou d'une branche qui porte quelque chose dont le prompt ne peut pas se passer.
+Regarde ce qu'indique **Test**, et utilise **Peek prompt** pour voir les branches envoyées. Il liste les énoncés encore sans réponse, qui valent non. Avec le niveau de log sur debug, chaque énoncé, sa réponse et le fait qu'il soit compté ou non comme un oui sont enregistrés dans le log. Consulte [Niveaux de log](../CONFIGURATION.md#logging-levels). La structure du preset est rarement en cause. Le problème vient généralement de la formulation de l'énoncé, ou d'une branche qui contient du texte dont le prompt a besoin à chaque fois.
 
 ## Guides associés
 

@@ -1,8 +1,10 @@
 # Expressions animées
 
-Les expressions animées sont de courtes animations en boucle qui servent de sprites de portrait à un personnage. Le sprite, c'est l'image du personnage que Marinara affiche pendant un chat. Un sprite d'expression classique est une image fixe, comme un visage joyeux. Une expression animée se joue à sa place et est enregistrée en GIF, un fichier image qui joue une courte animation en boucle, tout seul.
+Les expressions animées sont de courtes animations en boucle que tu peux utiliser comme sprites de portrait d'un personnage. Le sprite, c'est l'image du personnage que Marinara affiche pendant un chat. Un sprite d'expression classique est une image fixe, comme un visage joyeux. Une expression animée se joue à sa place et est enregistrée en GIF, un fichier image qui joue une courte animation en boucle, tout seul.
 
-La création se fait en deux temps. Marinara demande à une connexion **Video Generation** (génération de vidéos) un court clip de l'expression, puis convertit ce clip en GIF en boucle sur ton ordinateur. Une fois enregistrée, l'expression animée fonctionne comme n'importe quel autre sprite. L'agent téléchargeable **Expression Engine** l'affiche quand la scène appelle cette émotion. Voir [Sprites de personnage](../characters/sprites.md) et [Référence des agents téléchargeables](../agents/built-in-agents.md).
+Marinara crée une expression animée en deux temps. Marinara demande à une connexion **Video generation** (génération de vidéos) un court clip de l'expression, puis convertit ce clip en GIF en boucle sur ton ordinateur. Une fois enregistrée, l'expression animée fonctionne comme n'importe quel autre sprite. L'agent téléchargeable **Expression Engine** l'affiche quand la scène appelle cette émotion. Voir [Sprites de personnage](../characters/sprites.md) et [Référence des agents téléchargeables](../agents/built-in-agents.md).
+
+<a id="before-you-start"></a>
 
 ## Avant de commencer
 
@@ -32,15 +34,17 @@ Tu utilises le même générateur de sprites que pour les sprites fixes.
 7. Choisis les expressions à générer.
 8. Clique sur **Generate Animated Portrait** pour une seule expression, ou sur **Generate Animated Portraits** pour plusieurs.
 
-Pendant le traitement, tu vois "Generating animated portrait GIFs...". Une fois la génération terminée, examine les résultats et clique sur le bouton d'enregistrement pour les ajouter au personnage ou au persona. Si une expression échoue, Marinara conserve celles qui ont abouti et liste les noms en échec pour que tu puisses réessayer.
+Pendant la génération, tu vois "Generating animated portrait GIFs...". Une fois la génération terminée, examine les résultats et clique sur le bouton d'enregistrement pour les ajouter au personnage ou au persona. Si une expression échoue, Marinara conserve celles qui ont abouti et liste les noms en échec pour que tu puisses réessayer.
 
-Les expressions animées prennent plus de temps que les sprites fixes, car elles sont créées une par une. Commence par quelques-unes.
+Les expressions animées prennent plus de temps que les sprites fixes, car Marinara les génère une par une. Commence par quelques-unes.
 
 Quand le réglage **Vérifier les prompts avant l'envoi** est activé dans **Paramètres → Médias → Valeurs de génération par défaut**, Marinara marque une pause pour que tu puisses lire et modifier chaque prompt – le texte que Marinara envoie à l'IA – avant qu'il parte vers le service.
 
 ## Durée et format
 
 Chaque expression animée est un clip de portrait vertical au format 9:16, que tu ne peux pas modifier. Pour changer la durée de chaque clip, ouvre **Settings → Media** (Paramètres → Médias), repère **Génération de vidéos** et règle **Animated expression length** (durée des expressions animées). La valeur par défaut est de 3 secondes. La plage va de 1 à 8 secondes. Marinara enregistre un petit GIF en boucle, large de 512 pixels. Un clip plus court donne un fichier plus léger et une boucle plus serrée.
+
+<a id="backgrounds-are-not-removed"></a>
 
 ## L'arrière-plan n'est pas retiré
 
@@ -58,3 +62,4 @@ Les sprites fixes peuvent être détourés de leur arrière-plan, pour que le pe
 - [Sprites de personnage](../characters/sprites.md)
 - [Génération de vidéos de scène](scene-video.md)
 - [Référence des agents téléchargeables](../agents/built-in-agents.md)
+- [Avatars 2D et 3D](../agents/avatars.md)

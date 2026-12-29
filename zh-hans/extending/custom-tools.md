@@ -12,7 +12,7 @@
 
 第一次尝试时，选 **Static Result**(静态结果)：它不需要任何其他东西。
 
-### 创建工具的步骤
+<a id="creating-a-tool"></a>
 
 1. 打开 **Library → Custom tools**，点击 **New tool**(新建工具)。一个空白的工具编辑器会打开。
 2. 用小写 snake_case 填一个名称，例如 `check_weather`。AI 调用时用的就是这个确切的名称。名称以小写字母开头，之后使用小写字母、数字和下划线。
@@ -39,6 +39,8 @@
 
 在经典布局中，**Tools**(工具) 标题栏有 **Create tool**(创建工具)、**Import tools from ZIP or JSON**(从 ZIP 或 JSON 导入工具) 和 **Export tools to ZIP**(导出工具为 ZIP)，每行有 **Edit tool**(编辑工具) 和 **Delete tool**(删除工具)。
 
+<a id="add-parameters"></a>
+
 ## 添加参数
 
 参数是 AI 调用你的工具时传入的输入。每个参数都有名称、类型、必填标记和说明。
@@ -52,6 +54,8 @@
 用 **Add Parameter** 再加几行，或者用某行的减号按钮删掉这一行。名称为空的行会在保存时被丢弃。
 
 如果 AI 似乎从不调用某个导入的工具，可能是它的参数不合法，这时应用会跳过该工具，而且不会告诉你。删掉这些参数，再手动重新添加。
+
+<a id="choose-an-execution-type"></a>
 
 ## 选择执行类型
 
@@ -81,7 +85,7 @@ AI 调用 `store_hours` 时，会收到这段文字，连同工具名和它传�
 
 如果你开启了 **Include hidden chat context**(附带隐藏的聊天上下文)，请求体中还会有一个 `context` 值。服务以 JSON 或纯文本回复，这份回复会交回给 AI。
 
-Webhook 地址里常常带有机密 Token，所以保存后，**Webhook URL** 会显示圆点，不再显示地址。保留圆点就会保留已保存的地址，也可以输入新地址来替换它。
+Webhook 地址里常常带有秘密 Token，所以保存之后，**Webhook URL** 显示的是圆点，而不是地址。保留圆点就会沿用已保存的地址，也可以把圆点换成新地址。
 
 示例：一个名为 `check_weather` 的工具，带一个必填的字符串参数 `city`，**Webhook URL** 填写如下：
 
@@ -104,11 +108,13 @@ AI 以 `city` 为 Tokyo 调用它时，你的服务会查好天气并回复，AI
 
 **Script** 工具会在服务器上运行一小段 JavaScript 并返回结果。JavaScript 是一种常见的编程语言。它的说明写着 **Runs a JavaScript expression server-side.**
 
-脚本工具默认关闭。如果服务器没有开启它们，**Execution Type** 下拉菜单中的 **Script** 会变灰，并显示琥珀色横幅 **Script tools are disabled on this server.** 要开启脚本工具，服务器管理员需要在服务器的 `.env` 文件中加入这一行。Marinara 会自动读取更改，不用重启（见[功能开关](../configuration/features.md#server-switches-in-env)）；之后重新载入页面。
+脚本工具默认关闭。如果服务器没有开启它们，**Execution Type** 下拉菜单中的 **Script** 会变灰，并显示琥珀色横幅 **Script tools are disabled on this server.** 要开启脚本工具，服务器管理员需要在服务器的 `.env` 文件中加入这一行。Marinara 会自动读取更改，不用重启（见[功能开关](../settings/features.md#server-switches-in-env)）；之后重新载入页面。
 
 ```text
 CUSTOM_TOOL_SCRIPT_ENABLED=true
 ```
+
+如果手机应用直接在手机上运行 Marinara，请改为在 **Settings → Advanced → Custom script tools**(设置 → 高级 → 自定义脚本工具) 中开启 **Run custom script tools**(运行自定义脚本工具)。设置立即生效。
 
 唯一的字段是 **Script Body**(脚本正文)。脚本读取 `args`(AI 传来的值)，并且必须 `return` 一个结果。可以使用 `JSON`、`Math` 和 `Date`。
 
@@ -129,7 +135,7 @@ AI 以 `x` 为 2、`y` 为 3 调用它时，工具返回的和为 5。如果脚�
 
 沙箱并不是完整的操作系统级隔离。能创建工具的人仍然可以写出浪费 CPU 或内存的脚本。只在你信任的服务器上开启脚本工具，对别人写的脚本也要多加小心。
 
-如果没有成功：**Script** 显示为灰色时，让管理员设置 `CUSTOM_TOOL_SCRIPT_ENABLED=true`，然后重新载入页面。
+如果没有成功：如果 **脚本** 是灰色的，请管理员设置 `CUSTOM_TOOL_SCRIPT_ENABLED=true`，然后重新加载页面。当 Marinara 在手机上运行时，请改为开启 **运行自定义脚本工具**。
 
 ### 附带隐藏的聊天上下文
 

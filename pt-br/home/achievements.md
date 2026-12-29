@@ -10,11 +10,11 @@ As conquistas são medalhas decorativas que você desbloqueia conforme usa Marin
 
 No layout clássico, a tela inicial também tem um favorito **Achievements** (ícone de troféu). No celular, toque antes no botão de favoritos à esquerda das abas.
 
-A janela **Achievements** se abre. No topo fica um resumo, como **12 de 52 conquistas desbloqueadas neste perfil.** O perfil é o seu conjunto salvo de dados do Marinara. Abaixo dele fica uma grade de cartões.
+A janela **Achievements** se abre. No topo fica um resumo, como **12 de 52 conquistas desbloqueadas neste perfil.** O perfil é o seu conjunto salvo de dados do Marinara. Abaixo do resumo fica uma grade de cartões.
 
-- Um cartão bloqueado mostra **?????** e um ícone de cadeado. Você não consegue lê-lo antes de desbloqueá-lo.
+- Um cartão bloqueado mostra **?????** e um ícone de cadeado. Você não consegue ler o cartão antes de desbloquear a conquista dele.
 - Um cartão desbloqueado mostra a marca **unlocked** (desbloqueado).
-- Um cartão com meta também mostra uma linha **Progress** (progresso) e uma barra.
+- Um cartão de uma conquista com uma meta numérica também mostra uma linha **Progress** (progresso) e uma barra.
 
 O widget **Achievements** mostra uma contagem como **12 de 52 desbloqueadas**, a sua conquista **Last obtained** (última obtida) e a **Closest next** (próxima mais perto). Enquanto carrega, ele mostra **Checking the collection...**. Clique nele para abrir a janela. Veja [Widgets da tela inicial](welcome.md#home-widgets).
 
@@ -28,7 +28,7 @@ Marinara tem 52 conquistas incluídas: 24 na tabela abaixo, em quatro categorias
 
 | Conquista | Categoria | Como desbloquear |
 | --- | --- | --- |
-| **Aluno dedicado** | Marco | Conclua o tutorial da primeira vez com **Começar** (ou o **X** do último cartão, ou **Ensine o básico sobre IA**). **Pular** não conta. Veja [O tutorial da primeira vez](tutorial.md#skip-the-tutorial). |
+| **Aluno dedicado** | Marco | Conclua o tutorial da primeira vez com **Começar** (ou com o **X**, **Ensine o básico sobre IA** ou **Introdução ao roleplay com IA** do último cartão). **Pular** não conta. Veja [O tutorial da primeira vez](tutorial.md#skip-the-tutorial). |
 | **Hello World** | Milestone | Envie a primeira mensagem para a Professor Mari. |
 | **Please Handle With Care** | Milestone | Arraste a imagem da Professor Mari pela tela. |
 | **One Of Us** | Community | Clique no favorito **Discord** ou no link **Discord** do widget **Community** (comunidade). |
@@ -45,6 +45,8 @@ Marinara tem 52 conquistas incluídas: 24 na tabela abaixo, em quatro categorias
 - **Collection** conta tudo daquele tipo na sua biblioteca, inclusive itens importados e baixados. Em **Hoarder**, a personagem Professor Mari, que já vem no aplicativo, nunca conta.
 - Nas conquistas de comunidade, basta visitar o link. Não é preciso se cadastrar no outro site.
 
+<a id="explorer-achievements"></a>
+
 ## Conquistas de Explorador
 
 Concluir todas as tarefas de uma trilha de **Coisas para experimentar** desbloqueia a conquista daquela trilha, na categoria **Explorador**. Há uma por trilha: **Saindo do forno** para Essencial, depois **Elenco de peso**, **De olho no clique**, **Sempre online**, **Mestre dos cenários**, **Guardião das histórias**, **Protegido pelo roteiro**, **Role a iniciativa**, **Encantador de prompts**, **Decorador de interiores** e **Com tudo a que tem direito**. No novo layout, também **Colecionador de abas** e **Na estica**. **Cada coisa em seu lugar** e **Caçador de tempestades** pertenciam a trilhas incorporadas a Seu espaço de trabalho e Temas: se você as conquistou, elas continuam, mas não podem mais ser conquistadas. Tarefas puladas não contam, então marque uma tarefa como concluída se já a fez. Veja [Primeiros passos](welcome.md#things-to-try).
@@ -55,7 +57,7 @@ O tour **Noções básicas de IA** e cada grupo de **Aprofundamentos** também t
 
 Os agentes instalados podem adicionar conquistas próprias. Elas aparecem na mesma janela, depois das integradas, sob um título como **From Noodle** (do Noodle). Elas seguem as mesmas regras, e um agente pode mostrar a própria arte de medalha.
 
-Se você remover um agente, a seção dele desaparece e os seus desbloqueios são mantidos. Se você instalar o agente de novo, eles voltam a aparecer como desbloqueados. A contagem no topo inclui os agentes que você tem instalados.
+Se você remover um agente, a seção dele desaparece e os seus desbloqueios são mantidos. Se você instalar o agente de novo, as conquistas dele voltam a aparecer como desbloqueadas. A contagem no topo inclui os agentes que você tem instalados.
 
 <a id="turn-achievements-on-or-off"></a>
 

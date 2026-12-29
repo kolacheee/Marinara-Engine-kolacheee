@@ -134,6 +134,8 @@ Manche Einstellungen unterscheiden sich je nach System:
 - **Max response tokens** begrenzt die Szenenanalyse im Game Mode nicht; sie hat eine eigene Obergrenze.
 - **Diagnostics** (Diagnose) in **Expert** zeigt den Runtime-Build, die erkannte Grafikkarte und den letzten Startbefehl.
 
+<a id="allow-runtime-installs"></a>
+
 ### Runtime-Installationen erlauben
 
 Das Installieren oder Neuinstallieren der Runtime ist eine geschützte Aktion. Bei Ein-Klick-Installationen unter Windows ist sie bereits erlaubt. Unter macOS, Linux und Docker erledigst du einen dieser Schritte und versuchst es dann erneut:
@@ -162,6 +164,8 @@ Bevor du anfängst: Installiere das Agentenpaket **Calls** unter **Bibliothek �
 Tiny ist die beste erste Wahl für Handys und ältere Rechner. Base ist bei undeutlicher Sprache genauer, startet aber langsamer. Um das heruntergeladene Modell zu entfernen, klick auf **Delete Local Whisper** (die Papierkorb-Schaltfläche). Deinstallierst du Calls, wird es ebenfalls entfernt.
 
 Dein Audio bleibt auf deinem Rechner. Nur der Text geht an dein Chat-Modell. Um es in einem Anruf zu nutzen, stell die Audioeingabe des Anrufs auf Local Whisper. Siehe [Audio- und Videoanrufe in Conversation](../conversation/calls.md). Schaltest du stattdessen den Server unter **Speech to text** ein, schicken Anrufe deine Sprache dorthin. Siehe [Einen eigenen Speech-to-Text-Server nutzen](../conversation/calls.md#use-your-own-speech-to-text-server).
+
+<a id="troubleshooting"></a>
 
 ## Fehlerbehebung
 

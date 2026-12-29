@@ -1,6 +1,6 @@
 # Anleitung zum Card-CSS-Theming
 
-Card CSS gibt einer Charakter- oder Persona-Karte im Chat ein eigenes Aussehen. Du bettest CSS in die **Creator Notes** (Notizen der Erstellerin) der Karte ein, und Marinara wendet es auf die Nachrichten dieses Charakters an. Es kann nur den Chat gestalten, nie den Rest der App. Diese Anleitung richtet sich an alle, die Karten erstellen.
+Card CSS gibt einer Charakter- oder Persona-Karte im Chat ein eigenes Aussehen. Du bettest CSS in die **Creator notes** (Notizen der Erstellerin) der Karte ein, und Marinara wendet es auf die Nachrichten dieses Charakters an. Es kann nur den Chat gestalten, nie den Rest der App. Diese Anleitung richtet sich an alle, die Karten erstellen.
 
 ## Bevor du loslegst
 
@@ -37,15 +37,15 @@ Hier ist ein Startblock, den du in Schritt 2 einfügst:
 
 Du fügst das CSS in die Karte ein und schaltest es dann im Chat ein.
 
-1. Öffne den Charakter im Charakter-Editor und such das Feld **Creator Notes**. Personas haben dasselbe Feld im Persona-Editor.
-2. Füge den Startblock in die **Creator Notes** ein und speichere die Karte.
+1. Öffne den Charakter im Charakter-Editor und such das Feld **Creator notes**. Personas haben dasselbe Feld im Persona-Editor.
+2. Füge den Startblock in die **Creator notes** ein und speichere die Karte.
 3. Öffne einen Chat mit diesem Charakter.
 4. Öffne die **Chat-Einstellungen** und dort **Characters** (in Game **Party**).
 5. Wähle unter **Karten-Theming** **Exclusive** oder **Chat**. Anfangs steht es auf **Disabled**.
 
 Die Nachrichten des Charakters ändern sich sofort.
 
-Wenn es nicht funktioniert hat: Die Schaltflächen **Disabled**, **Exclusive** und **Chat** erscheinen nur, wenn ein aktiver Charakter im Chat CSS in seinen **Creator Notes** hat. Persona-CSS allein bringt sie nicht zum Vorschein. Für das Theme einer Persona braucht also auch ein Charakter im Chat einen `<style>`-Block. Prüfe, ob dein `<style>`-Block gespeichert wurde. In Roleplay-Chats liegt **Charakternamen im Text einfärben** unter **Characters**, unterhalb von **Charakter hinzufügen**.
+Wenn es nicht funktioniert hat: Die Schaltflächen **Disabled**, **Exclusive** und **Chat** erscheinen nur, wenn ein aktiver Charakter im Chat CSS in seinen **Creator notes** hat. Persona-CSS allein bringt sie nicht zum Vorschein. Für das Theme einer Persona braucht also auch ein Charakter im Chat einen `<style>`-Block. Prüfe, ob dein `<style>`-Block gespeichert wurde. In Roleplay-Chats liegt **Charakternamen im Text einfärben** unter **Characters**, unterhalb von **Charakter hinzufügen**.
 
 Der Name leuchtet pink, und der Text wird in jedem Layout zart rosa. Die Bubble-Regel ergänzt einen lila Verlauf mit pinkem Rahmen. `.mari-message-bubble` gibt es nur im Layout **Bubbles** und im Roleplay. Im Standard-Layout **Linear** von Conversation bewirkt die Bubble-Regel deshalb nichts.
 
@@ -59,7 +59,7 @@ Für einen Test, den du nicht übersehen kannst, nimm diese Regel. Sie trifft de
 
 ## So funktioniert Karten-Theming
 
-Ist ein Charakter mit CSS in den **Creator Notes** aktiv, liest Marinara jeden `<style>`-Block, entfernt alles Gefährliche (siehe [Was du nicht gestalten kannst](#what-you-cannot-style)), grenzt das CSS so ein, dass es nur den Chat erreicht, und fügt es so ein, dass seine Selektoren die eigene Nachrichtengestaltung der App überstimmen.
+Ist ein Charakter mit CSS in den **Creator notes** aktiv, liest Marinara jeden `<style>`-Block, entfernt alles Gefährliche (siehe [Was du nicht gestalten kannst](#what-you-cannot-style)), grenzt das CSS so ein, dass es nur den Chat erreicht, und fügt es so ein, dass seine Selektoren die eigene Nachrichtengestaltung der App überstimmen.
 
 Wie es angewendet wird, legst du pro Chat unter **Chat-Einstellungen → Characters** (in Game **Party**) fest.
 
@@ -120,7 +120,7 @@ Pack Regeln in `@chat-mode roleplay`, `@chat-mode conversation` oder `@chat-mode
 </style>
 ```
 
-Game Mode wird in Grundzügen unterstützt. Im Modus **Chat** erreicht Card CSS die gesamte Spielfläche; `[data-card-css]` gestaltet also den Spielbereich. Game hat ein eigenes Layout ohne Nachrichten-Bubbles. Arbeite deshalb großflächig, etwa über den Hintergrund des Bereichs. Eine Gestaltung der Spielerzählung pro Charakter (**Exclusive**) gibt es noch nicht.
+Game Mode wird in Grundzügen unterstützt. Im Modus **Chat** erreicht Card CSS die gesamte Spielfläche; `[data-card-css]` gestaltet also den Spielbereich. Game hat ein eigenes Layout ohne Nachrichten-Bubbles. Gestalte deshalb größere Bereiche, etwa den Hintergrund des Spielbereichs. Eine Gestaltung der Spielerzählung pro Charakter (**Exclusive**) gibt es noch nicht.
 
 ## Was du gestalten kannst
 
@@ -168,7 +168,7 @@ Im Conversation-Layout **Linear** erscheint eine Zeile „(name) is typing...“
 | --- | --- |
 | `[data-card-css] .mari-typing-text` | Die Beschriftung. |
 | `[data-card-css] .mari-typing-dots span` | Die animierten Punkte. |
-| `[data-card-css] .mari-typing-indicator` | Die Zeile. Sie trägt den Namen als `data-typing-name`. |
+| `[data-card-css] .mari-typing-indicator` | Die Zeile. Ihr Attribut `data-typing-name` enthält den Namen des Charakters. |
 
 ```css
 [data-card-css] .mari-typing-text {
@@ -232,6 +232,8 @@ Die Popout-Karte ist das Scope-Element. Sprich sie mit `[data-card-css].mari-abo
 }
 ```
 
+<a id="what-you-cannot-style"></a>
+
 ## Was du nicht gestalten kannst
 
 Der Sanitizer, der Card CSS bereinigt, entfernt aus Sicherheitsgründen Folgendes.
@@ -239,16 +241,17 @@ Der Sanitizer, der Card CSS bereinigt, entfernt aus Sicherheitsgründen Folgende
 | Blockiert | Warum |
 | --- | --- |
 | `url(https://...)` | Keine Netzwerkanfragen, damit weder Tracking noch Datenabfluss möglich sind. Erlaubt ist nur `url(data:...)` für eingebettete Bilder und Schriften. |
-| `@font-face` mit externen URLs | Erhalten bleiben nur Schriftquellen mit `data:`. Der Familienname wird umbenannt und kann so die App-Schriften nicht überschreiben. |
+| `@font-face` mit externen URLs oder `local()` | Erhalten bleiben nur Schriftquellen mit `data:`, und Regeln mit `local()` werden verworfen. Der Familienname wird umbenannt und kann so die App-Schriften nicht überschreiben. |
 | `@import` | Externe Stylesheets werden nicht geladen. |
-| `:has()`-Selektoren | So können sie keine Elemente außerhalb des Chats ausspähen. |
-| Verschachtelte Regeln und Selektoren, die mit `~` oder `+` beginnen | Werden verworfen, damit Card CSS nicht über seinen Geltungsbereich hinausgreift. Schreib gewöhnliche Selektoren. |
+| `:has()`-Selektoren | Sie könnten Elemente außerhalb des Chats prüfen. |
+| Verschachtelte Regeln, `@scope` innerhalb einer Regel, Deklarationen direkt in `@scope` und Selektoren, die mit `~` oder `+` beginnen | Werden verworfen, damit Card CSS nicht über seinen Geltungsbereich hinausgreift. Schreib gewöhnliche Selektoren. |
+| Eckige oder geschweifte Klammern oder ein Semikolon in der Bedingung von `@media`, `@supports` oder `@container`, außerhalb von Anführungszeichen | Der ganze Block wird verworfen, zum Beispiel bei `@supports selector([data-grouped])`. Runde Klammern sind erlaubt. |
 | HTML in `content:` | Dekorativer Text ist erlaubt, aber `<` und `>` werden entfernt, und der Text ist auf 200 Zeichen begrenzt. `attr()` und `counter()` sind erlaubt. |
-| `position: fixed` | Wird zu `position: absolute` umgeschrieben, damit keine bildschirmfüllenden Overlays entstehen. |
+| `position: fixed` oder eine `position`, die kein einfacher Wert ist | `fixed` wird zu `absolute`, damit keine bildschirmfüllenden Overlays entstehen. Eine Variable, eine Funktion oder ein Schlüsselwort wie `inherit` wird zu `static`. Schreib `static`, `relative`, `absolute` oder `sticky`. |
 | `!important` | Wird entfernt, damit Card CSS die App-Stile nicht erzwungen überschreibt. |
 | Theme-Tokens der App | Tokens wie `--primary` und `--background` werden entfernt, damit Card CSS die Oberfläche der App nicht umfärbt. |
 
-Card CSS überstimmt bei Farben, Hintergründen, Rahmen und Schriften innerhalb des Chats die eigenen Nachrichtenstile der App. Nicht durchsetzen kann es sich gegen das, was der Sanitizer entfernt, gegen alles außerhalb des Chats sowie gegen Stile, die die App inline oder mit `!important` setzt. Deine globale Chat-Schriftfarbe und -größe unter **Settings** sind ein Beispiel dafür.
+Card CSS überstimmt bei Farben, Hintergründen, Rahmen und Schriften innerhalb des Chats die eigenen Nachrichtenstile der App. Es kann nichts wiederherstellen, was der Sanitizer entfernt, nichts außerhalb des Chats gestalten und keine Stile überschreiben, die die App inline oder mit `!important` setzt. Deine globale Chat-Schriftfarbe und -größe unter **Settings** sind ein Beispiel dafür.
 
 Für eine eigene Schrift bettest du sie über eine base64-`data:`-URI ein, oder du greifst auf eine Reihe von Systemschriften zurück.
 
@@ -269,7 +272,7 @@ Für eine eigene Schrift bettest du sie über eine base64-`data:`-URI ein, oder 
 
 ## Schaustück: Eldritch Grimoire
 
-Dieses Beispiel nutzt die wichtigsten Anker in jedem Modus: leuchtende Namen, thematisch passenden Serifentext, einen Avatar mit Ring, eine animierte Roleplay-Bubble mit Rune in der Ecke, eine Conversation-Bubble, eine unheimliche Tipp-Anzeige und die Spielfläche. Füge es in die **Creator Notes** ein und wähle dann einen Modus für Karten-Theming unter **Chat-Einstellungen → Characters** (in Game **Party**). Für die Spielfläche stellst du **Chat** ein. Tausch die Farben, das `content`-Zeichen und die Schriften aus, dann wird es dein eigenes.
+Dieses Beispiel nutzt die wichtigsten Anker in jedem Modus: leuchtende Namen, thematisch passenden Serifentext, einen Avatar mit Ring, eine animierte Roleplay-Bubble mit Rune in der Ecke, eine Conversation-Bubble, eine unheimliche Tipp-Anzeige und die Spielfläche. Füge es in die **Creator notes** ein und wähle dann einen Modus für Karten-Theming unter **Chat-Einstellungen → Characters** (in Game **Party**). Für die Spielfläche stellst du **Chat** ein. Tausch die Farben, das `content`-Zeichen und die Schriften aus, dann wird es dein eigenes.
 
 ```html
 <style>
@@ -410,8 +413,9 @@ Technical constraints:
 - Wrap roleplay-only CSS in @chat-mode roleplay { ... }, conversation-only in
   @chat-mode conversation { ... }; CSS outside applies everywhere.
 - Blocked: url(https://...), @import, :has(), !important, app theme tokens
-  (--primary, etc.). position: fixed becomes absolute. Use url(data:...) and
-  rgba() colors.
+  (--primary, etc.). Write position as a plain value: static, relative, absolute
+  or sticky. fixed becomes absolute; a variable, a function or a keyword such as
+  inherit becomes static. Use url(data:...) and rgba() colors.
 - [data-grouped] marks continuation messages, in Conversation mode ONLY
   (roleplay rows never carry it); there, use
   [data-card-css]:not([data-grouped]) for first-in-group.

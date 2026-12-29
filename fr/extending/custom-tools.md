@@ -12,7 +12,7 @@ Avant de commencer : tes outils se trouvent sur la page **Outils personnalisés*
 
 Pour un premier essai, choisis **Static Result** (résultat fixe) : il n'a besoin de rien d'autre.
 
-### Création d'un outil
+<a id="creating-a-tool"></a>
 
 1. Ouvre **Library → Custom tools** et clique sur **New tool** (nouvel outil). Un éditeur d'outil vierge s'ouvre.
 2. Saisis un nom en minuscules et en snake_case, comme `check_weather`. C'est exactement ce nom que l'IA appelle. Il commence par une lettre minuscule, puis n'emploie que des lettres minuscules, des chiffres et des tirets bas.
@@ -39,6 +39,8 @@ Sur la page **Custom tools**, chaque outil de la liste affiche son nom, son type
 
 Dans la disposition classique, l'en-tête **Outils** comporte **Créer une fonction**, **Importer des fonctions depuis un ZIP ou un JSON** et **Exporter les fonctions en ZIP**, et chaque ligne propose **Modifier la fonction** et **Supprimer l'outil**.
 
+<a id="add-parameters"></a>
+
 ## Ajouter des paramètres
 
 Les paramètres sont les valeurs d'entrée que l'IA envoie quand elle appelle ton outil. Chacun a un nom, un type, un indicateur d'obligation et une description.
@@ -52,6 +54,8 @@ Les paramètres sont les valeurs d'entrée que l'IA envoie quand elle appelle to
 Ajoute d'autres lignes avec **Add Parameter**, ou supprime une ligne avec son bouton moins. Une ligne dont le nom est vide est écartée à l'enregistrement.
 
 Si l'IA ne semble jamais appeler un outil importé, ses paramètres sont peut-être invalides : l'application ignore alors l'outil sans te prévenir. Supprime les paramètres et ajoute-les de nouveau à la main.
+
+<a id="choose-an-execution-type"></a>
 
 ## Choisir un type d'exécution
 
@@ -81,7 +85,7 @@ Le seul champ est **Webhook URL** (URL du webhook). L'application envoie une req
 
 Si tu actives **Include hidden chat context** (inclure le contexte caché du chat), le corps contient aussi une valeur `context`. Le service répond en JSON ou en texte brut, et cette réponse est transmise à l'IA.
 
-Une adresse de webhook contient souvent un jeton secret : après l'enregistrement, **URL du webhook** affiche donc des points à la place de l'adresse. Laisse les points pour conserver l'adresse enregistrée, ou remplace-les par une nouvelle adresse.
+Une adresse de webhook contient souvent un jeton secret : après l'enregistrement, **URL du webhook** affiche donc des points à la place de l'adresse. Laisse les points pour garder l'adresse enregistrée, ou remplace-les par une nouvelle.
 
 Exemple : un outil nommé `check_weather` avec un paramètre obligatoire de type chaîne, `city`, et cette **Webhook URL** :
 
@@ -104,11 +108,13 @@ Si ça n'a pas marché : vérifie que l'adresse commence par `https://` et qu'el
 
 Un outil **Script** exécute un court morceau de JavaScript sur le serveur et en renvoie le résultat. JavaScript est un langage de programmation courant. Sa description indique **Runs a JavaScript expression server-side.**
 
-Les outils de type Script sont désactivés par défaut. Si ton serveur ne les a pas activés, **Script** est grisé dans le menu déroulant **Type d'exécution**, et un bandeau ambré indique **Les outils Script sont désactivés sur ce serveur.** Pour les activer, l'administrateur du serveur ajoute cette ligne au fichier `.env` du serveur. Marinara prend le changement en compte tout seul : aucun redémarrage n'est nécessaire (voir [Interrupteurs de fonctionnalités](../configuration/features.md#server-switches-in-env)) ; recharge ensuite la page.
+Les outils de type script sont désactivés par défaut. Si ton serveur ne les a pas activés, **Script** est grisé dans le menu déroulant **Type d'exécution**, et un bandeau ambré indique **Les outils Script sont désactivés sur ce serveur.** Pour les activer, l'administrateur du serveur ajoute cette ligne au fichier `.env` du serveur. Marinara prend le changement en compte tout seul : aucun redémarrage n'est nécessaire (voir [Interrupteurs de fonctionnalités](../settings/features.md#server-switches-in-env)) ; recharge ensuite la page.
 
 ```text
 CUSTOM_TOOL_SCRIPT_ENABLED=true
 ```
+
+Quand l'application mobile fait tourner Marinara sur le téléphone lui-même, active plutôt **Run custom script tools** (exécuter les outils de script personnalisés) dans **Settings → Advanced → Custom script tools** (Paramètres → Avancé → Outils de script personnalisés). Le changement s'applique aussitôt.
 
 Le seul champ est **Script Body** (corps du script). Le script lit `args` (les valeurs envoyées par l'IA) et doit faire un `return` d'un résultat. `JSON`, `Math` et `Date` sont disponibles.
 
@@ -129,7 +135,7 @@ Un script exécute du vrai code sur ton serveur, dans un bac à sable (un espace
 
 Le bac à sable n'est pas une isolation complète au niveau du système d'exploitation. Quelqu'un qui peut créer des outils reste capable d'écrire un script qui gaspille le processeur ou la mémoire. N'active les outils de type script que sur des serveurs de confiance, et sois prudent avec les scripts écrits par d'autres personnes.
 
-Si ça n'a pas marché : quand **Script** est grisé, demande à l'administrateur de définir `CUSTOM_TOOL_SCRIPT_ENABLED=true`, puis recharge la page.
+Si ça n'a pas marché : quand **Script** est grisé, demande à l'administrateur de définir `CUSTOM_TOOL_SCRIPT_ENABLED=true`, puis recharge la page. Quand Marinara tourne sur ton téléphone, active plutôt **Run custom script tools**.
 
 ### Inclure le contexte caché du chat
 

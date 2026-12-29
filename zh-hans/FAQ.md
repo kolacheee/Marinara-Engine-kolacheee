@@ -4,27 +4,36 @@
 
 ## 手机或者别的设备怎么访问 Marinara Engine？
 
-Marinara 以服务器的形式跑在一台电脑上，用浏览器打开使用。启动脚本让其他设备能连到服务器，但在主机电脑上设置登录（一个用户名和密码）之前，访问控制会把它们挡在外面。在那之前，远程设备只会看到一个 **Access blocked** 页面。
+Marinara 以服务器的形式跑在一台电脑上，在另一台设备上用浏览器打开。只有服务器能被访问，并且设置了登录（一个用户名和密码）后，其他设备才能进入。在那之前，远程设备会看到一个 **Access blocked** 页面，里面有表单，用来输入服务器日志中的一次性设置码。通过 Tailscale 直接用 IP 地址连接的设备不需要登录：见[用 Tailscale 从任何地方连接](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale)。
 
-1. 让 Marinara 在主机电脑上保持运行。
-2. 查出主机的局域网 IP 地址。Windows 上运行 `ipconfig`，看 **IPv4 Address**(IPv4 地址)。macOS 或 Linux 上运行 `hostname -I`。
-3. 在另一台设备上，用浏览器打开 `http://<host IP>:7860`，例如 `http://192.168.1.42:7860`。`7860` 是默认端口。
-4. 设置登录。在另一台设备上打开 Marinara：被拦截的页面上有一个 **Setup code**(设置码) 表单。在主机电脑的服务器日志里找到一次性设置码（Docker 里运行 `docker logs <container> 2>&1 | grep "setup code"`），然后连同新的用户名和密码一起输入。或者，在主机上已经登录的浏览器里打开 **Settings → Advanced → Access**(设置 → 高级 → 访问)。
-5. 登录。想添加更多设备又不想输入密码，就用 **Settings → Advanced → Access** 里的 **Add a device**(添加设备)。
-
-普通桌面安装在同一台电脑上（`127.0.0.1`）不需要密码。同一台电脑上的反向代理算作远程访客，需要登录。所有方式、设置码和 Docker 的说明见[远程访问](REMOTE_ACCESS.md#option-1-login-recommended)。设备不在同一网络时，用 Tailscale：见[用 Tailscale 从任何地方连接](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale)。连不上的话，见[故障排查](TROUBLESHOOTING.md)。
+完成后，在服务器电脑上打开 **Settings → Advanced → Access**(设置 → 高级 → 访问)。在 **Open on a phone or tablet**(在手机或平板上打开) 下面，用另一台设备扫描二维码，或者输入显示的地址。桌面应用和 Docker 需要先多做一步。完整步骤见[从手机或平板访问](REMOTE_ACCESS.md#access-from-a-phone-or-tablet)。设备不在同一网络时，用 [Tailscale](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale)。连不上的话，见[应用在手机或其他设备上无法加载](TROUBLESHOOTING.md#app-not-loading-on-mobile--another-device)。
 
 ## Marinara 有手机应用吗？
 
-没有单独的原生应用。在手机或平板上，用浏览器打开网页版。大多数浏览器都有 **Add to Home Screen**(添加到主屏幕) 或 **Install App**(安装应用)，可以把它保存为 PWA(像应用一样打开、没有浏览器地址栏的网站)。
+可以，有 Android 版。[Android 应用](installation/android-app.md)可以直接在手机上运行 Marinara，也可以打开另一台设备上的 Marinara。
 
-Android 上还可以[下载最新 APK](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk)。它通过 Termux 在手机上运行 Marinara。见 [Android 安装](installation/android-termux.md)。iPhone 和 iPad 见 [iOS PWA 指南](installation/ios-pwa.md)。
+在任何手机或平板上，你也可以用浏览器打开另一台设备上的 Marinara。大多数浏览器都有 **Add to Home Screen**(添加到主屏幕) 或 **Install App**(安装应用)，可以把它保存为 PWA(像应用一样打开、没有浏览器地址栏的网站)。iPhone 和 iPad 见 [iOS PWA 指南](installation/ios-pwa.md)。
 
-在 Android 应用里，启动界面提供 **Open in browser**(在浏览器中打开)、**Retry connection**(重试连接) 和 **Install / Start Marinara**。以后想改选择，用 **Settings → Appearance → Layout → Open Android launcher (app or browser)**(设置 → 外观 → 布局 → 打开 Android 启动界面（应用或浏览器）)。旧版 APK 在 `/android-login` 手动登录。
+## Marinara 有桌面应用吗？
+
+有，适用于 Windows、macOS 和 Linux。它在自己的窗口里运行 Marinara，不需要浏览器、Node.js 或 Git。见[桌面应用安装指南](installation/desktop-app.md)。
+
+## 我需要哪个 Android 文件？
+
+一个版本里可能有两个 Android 文件，它们是两个独立的应用。
+
+- `marinara-engine-android-app.apk` 是 Android 应用。它可以独立在手机上运行 Marinara。请用这个。
+- `marinara-engine-android.apk` 是 Termux APK，也就是以前的方式。它打开在 Termux 里运行的 Marinara，也可以帮你配置 Termux。见[用 Termux 在 Android 上安装](installation/android-termux.md)。
+
+在 Termux APK 里，启动界面提供 **Open in browser**(在浏览器中打开)、**Retry connection**(重试连接) 和 **Install / Start Marinara**。以后想改选择，用 **Settings → Appearance → Layout → Open Android launcher (app or browser)**(设置 → 外观 → 布局 → 打开 Android 启动界面（应用或浏览器）)。旧版 APK 在 `/android-login` 手动登录。
+
+## Windows 安装程序、启动脚本和 Termux 还能继续用吗？
+
+能，目前还可以。以后的某个版本会移除它们。桌面应用取代 Windows 安装程序和启动脚本，Android 应用取代 Termux。要把聊天和角色一起带走，见[把现有安装迁移到应用](UPGRADING.md#move-an-existing-install-into-an-app)。Docker、Podman 和用 `pnpm start` 从源码运行的方式会保留。
 
 ## 可以和别人一起玩吗？
 
-可以。可选的多人模式让几个人共享一个 Conversation、Roleplay 或 Game。每个人都先打开这项设置，然后主持或加入。访客不需要 AI 密钥。有密码不代表陌生房主就安全。开启之前，请阅读[多人模式的设置、警告和限制](CONFIGURATION.md#optional-multiplayer)。
+可以。可选的多人模式让几个人共享一个 Conversation、Roleplay 或 Game。每个人都先打开这项设置，然后主持或加入。访客不需要 AI 密钥。有密码不代表陌生房主就安全。开启之前，阅读[多人模式](settings/multiplayer.md)，了解设置方法、警告和限制。
 
 ## 三种聊天模式分别是什么？
 
@@ -96,7 +105,7 @@ Noodle 是专给你的角色用的本地虚构社交网络。从 **Library → A
 
 ## 角色为什么不记得前面说过的话？
 
-模型一次只能读这么多文字，所以聊得久了，早先的消息就会掉出去。有两个工具可以帮忙。**Memory Recall**(记忆功能) 会把相关的早先消息找回来，摘要则把旧消息压缩成简短的回顾。两者都在 **Chat Settings** 里。较长的 Roleplay 聊天，在 **Chat Settings → Memory Recall**(聊天设置 → 记忆功能) 里把 **记忆** 设为 **高级**。见[记忆功能与聊天摘要](agents/memory.md)。
+模型一次能读取的文字有限，所以聊天较长时，早先的消息就会超出模型能读取的范围。有两个工具能帮上忙。**记忆召回** 会找回相关的旧消息，摘要则把旧消息压缩成梗概。两者都在 **聊天设置** 里。对于较长的 Roleplay 聊天，请在 **聊天设置 → 记忆召回** 里把 **记忆** 设为 **高级**。见[记忆功能与聊天摘要](agents/memory.md)。
 
 ## 数据怎么备份？
 
@@ -104,11 +113,11 @@ Noodle 是专给你的角色用的本地虚构社交网络。从 **Library → A
 
 ## 扩展是怎么运作的？能导入第三方代码吗？
 
-默认情况下，只有 Professor Mari 能创建 Personal Extension(个人扩展) 草稿。草稿一开始是关闭的，你要先批准它的确切代码，它才会运行。第三方导入默认隐藏，直到主机管理者在 `.env` 里设置 `ENABLE_EXTERNAL_EXTENSIONS=true`，并且你在 **Settings → Advanced → Security**(设置 → 高级 → 安全) 下接受警告。见[个人扩展](extending/personal-extensions.md)。
+默认情况下，只有 Professor Mari 能创建 Personal Extension(个人扩展) 草稿。草稿一开始是关闭的，你要先批准它的确切代码，它才会运行。第三方导入默认隐藏，直到主机管理者在 `.env` 里设置 `ENABLE_EXTERNAL_EXTENSIONS=true`，并且你在 **Settings → Advanced → Security**(设置 → 高级 → 安全) 下接受警告。在手机上用 Android 应用运行 Marinara 时，别人制作的扩展不会运行。要使用它们，请把应用连接到电脑上的 Marinara。见[个人扩展](extending/personal-extensions.md)。
 
 ## 数据存在哪里？
 
-存在运行 Marinara 的那台电脑上，位于安装目录的 `data` 文件夹里。云端不存任何东西。见[你的数据保存在哪里](data/where-data-is-stored.md)。
+存在运行 Marinara 的那台设备上。桌面应用和 Android 应用各有自己的数据文件夹。其他安装方式使用安装目录里的 `data` 文件夹。云端不存任何东西。见[你的数据保存在哪里](data/where-data-is-stored.md)。
 
 ## 更新会不会把数据弄丢？
 

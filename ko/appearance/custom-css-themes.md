@@ -61,8 +61,6 @@
 
 앱 없이도 테마 파일을 받을 수 있습니다. GitHub 테마 갤러리의 `themes` 폴더([kolacheee-themes 브랜치](https://github.com/kolacheee/Marinara-Engine-kolacheee/tree/kolacheee-themes/themes))에 있습니다. 그곳에서 `.json` 파일을 다운로드한 뒤 **Import file**을 사용하세요.
 
-<a id="activating-a-theme"></a>
-
 ## 테마 활성화하기
 
 1. **Installed themes**나 **Starter themes**에서 테마 이름을 클릭하세요. 현재 브라우저 탭에서 테마가 켜집니다.
@@ -95,13 +93,15 @@ Marinara는 상단 바, 사이드바, <kbd>Ctrl</kbd>+<kbd>K</kbd>, 메시지 �
 
 비밀번호나 키를 요구하거나 Marinara인 척하는 텍스트를 표시하는 테마는 설치할 수 없습니다. 테마가 요구한다는 이유로 키나 비밀번호를 입력하지 마세요.
 
+<a id="themes-with-html"></a>
+
 ### HTML이 포함된 테마
 
-일부 테마는 모든 메시지에 메시지 템플릿이라는 작은 HTML 상자를 추가합니다. Marinara는 여기서 스크립트, 링크, 이미지, 폼을 제거하지만, 다른 사람이 만든 HTML은 여전히 오해를 유도할 수 있습니다. 이런 테마는 **Allow themes with HTML (I accept the risk)**이 켜져 있을 때만 설치할 수 있습니다. 스위치가 꺼져 있으면 설치된 테마도 HTML 없이 표시됩니다.
+일부 테마는 모든 메시지에 메시지 템플릿이라는 작은 HTML 상자를 추가합니다. Marinara는 여기서 스크립트, 링크, 이미지, 폼을 제거하지만, 다른 사람이 만든 HTML은 여전히 오해를 유도할 수 있습니다. 이런 테마는 **Allow themes with HTML (I accept the risk)** 이 켜져 있을 때만 설치할 수 있습니다. 스위치가 꺼져 있으면 설치된 테마도 HTML 없이 표시됩니다.
 
 ## 테마 만들기
 
-**New theme**를 클릭하거나, 이미 잘 꾸며진 시작용 테마에서 출발하려면 **Clone + edit**을 클릭하세요. 편집기에는 이름 입력란, 큰 CSS 입력란, **Preview**(미리보기), **Save**(저장)가 있습니다. 새 테마는 저장하면 켜지고 **Keep this theme?**가 표시됩니다.
+**New theme**를 클릭하거나, 이미 잘 꾸며진 시작용 테마에서 출발하려면 **Clone + edit**을 클릭하세요. 편집기에는 이름 입력란, 큰 CSS 입력란, **Preview**(미리보기), **Save**(저장)가 있습니다. 새 테마는 저장하면 켜지고 **Keep this theme?** 가 표시됩니다.
 
 [테마 제작 가이드](theme-author-guide.md#your-first-theme-step-by-step)에서 첫 테마를 만드는 단계별 안내를 확인할 수 있습니다.
 
@@ -110,7 +110,7 @@ Marinara는 상단 바, 사이드바, <kbd>Ctrl</kbd>+<kbd>K</kbd>, 메시지 �
 직접 CSS를 작성할 필요는 없습니다. Professor Mari에게 "휴대폰에서도 잘 보이는 아늑한 가을 테마를 만들어 줘"나 "내 Harbor 테마에 무슨 문제가 있어?"처럼 평소 말하듯 요청하세요. Professor Mari는 테마 디자인과 검토 지침서를 따라 다음과 같이 작업합니다.
 
 1. **먼저 아이디어를 함께 정합니다.** 원하는 분위기, 라이트나 다크 모드(또는 둘 다), 사용하는 기기, 그림과 날씨를 넣을지 묻고, "바다 배경 위의 반투명 유리 캡슐"처럼 디자인을 한 문장으로 정리합니다.
-2. **테마를 꺼진 상태로 만듭니다.** 시험할 위치를 알려 줍니다. **CSS themes**에서 테마를 고르고 30초 안에 **Keep theme**을 누르세요. 직접 켜 달라고 요청해도 탭에 똑같이 **Keep this theme?**가 표시되며, 응답이 없으면 이전 모습으로 돌아갑니다.
+2. **테마를 꺼진 상태로 만듭니다.** 시험할 위치를 알려 줍니다. **CSS themes**에서 테마를 고르고 30초 안에 **Keep theme**을 누르세요. 직접 켜 달라고 요청해도 탭에 똑같이 **Keep this theme?** 가 표시되며, 응답이 없으면 이전 모습으로 돌아갑니다.
 3. **직접 확인하도록 요청합니다.** Mari는 화면을 볼 수 없으므로 라이트 모드와 다크 모드에서 확인할 위치를 구체적으로 짚고, 이상한 부분이 있으면 스크린샷을 요청합니다. Marinara가 테마를 껐다면 표시된 메시지를 전달하세요. 메시지에 이유가 나와 있으므로 Mari가 해당 문제를 고칩니다.
 4. **테마에 쓸 그림도 만들 수 있습니다.** Connections(연결)에 이미지 모델을 설정해 두면 배경, 프레임, 아이콘을 만들고, 하나씩 먼저 보여 준 뒤 동의하면 테마에 저장합니다. 테마의 그림 장식(SVG 그림)의 색을 바꿀 수도 있습니다. [Professor Mari에게 그림 제작 요청하기](theme-author-guide.md#ask-professor-mari-to-make-the-art)를 참고하세요.
 
@@ -184,13 +184,11 @@ Marinara를 실행하는 컴퓨터에서는 시크릿이 필요 없습니다. �
 
 이 가이드의 나머지 부분은 테마 CSS를 직접 작성하는 사람을 위한 참고 자료입니다. 안정적으로 유지되는 모든 토큰, 요소별 훅, 안전 규칙을 정리한 [테마 제작 가이드](theme-author-guide.md)부터 읽으세요.
 
-<a id="themes-and-card-css"></a>
-
 ## 테마와 Card CSS
 
 Marinara에는 사용자 지정 CSS를 넣는 방법이 두 가지 있으며, 둘 다 동시에 켜 둘 수 있습니다.
 
-- 사용자 지정 테마는 앱 전체를 다시 칠합니다. Marinara의 핵심 변수를 덮어쓸 수 있고, `!important`와 `position: fixed`도 쓸 수 있습니다.
+- 사용자 지정 테마는 앱 전체의 모양을 바꿉니다. Marinara의 핵심 변수를 덮어쓸 수 있고, `!important`와 `position: fixed`도 쓸 수 있습니다.
 - Card CSS는 캐릭터나 페르소나 카드에 들어 있으며 채팅별로 켭니다. 더 엄격하게 걸러지므로 핵심 변수를 덮어쓸 수 없고, `!important`는 제거되며, `position: fixed`는 `position: absolute`로 바뀝니다. 앱 전체가 아니라 채팅 메시지의 모양을 바꿉니다. [카드 CSS 테마 가이드](card-css-theming.md)를 참고하세요.
 
 ## 크기와 이름 제한
@@ -220,21 +218,21 @@ Marinara에는 사용자 지정 CSS를 넣는 방법이 두 가지 있으며, �
 
 테마는 이 목록뿐 아니라 Marinara가 쓰는 CSS 변수라면 무엇이든 정할 수 있습니다. 일부 효과에는 전용 변수가 있습니다. 예를 들어 `--marinara-theme-accent-pulse: enabled`는 강조색이 맥동하는 애니메이션을 요청합니다.
 
-## 변수별로 색상을 적용하는 영역
+## 앱의 부분별 색상을 정하는 변수
 
-일부 변수는 표의 이름이 가리키는 것보다 더 많은 영역에 색상을 적용하며, Settings는 두 변수의 값을 다른 변수로 바꿉니다. 변경해도 아무 효과가 없는 것 같다면 여기서 해당 영역을 확인하세요.
+일부 변수는 표의 이름이 가리키는 부분 외에도 색상을 적용하며, Settings에서는 변수 두 개에 다른 변수 하나의 값을 적용합니다. 바꿨는데 아무 변화가 없다면 여기서 해당 부분을 찾아보세요.
 
-| 영역 | 색상을 적용하는 변수 |
+| 앱의 부분 | 색상을 정하는 변수 |
 | --- | --- |
 | 사이드바와 그 옆에 열리거나 별도 창으로 떠 있는 패널(Settings, Chats, Characters, Personas, Lorebooks, Presets, Connections, Agents) | `--sidebar` |
 | 편집기 페이지(캐릭터, 페르소나, 프리셋, 로어북, 연결, 에이전트 편집기) | Default 비주얼 테마의 다크 모드에서는 `--sidebar`, 그 외에는 `--background` |
 | 카드, 편집기 안의 상자, 채팅 컨트롤의 패널과 버튼 | `--card` |
 | 메뉴: 오른쪽 클릭 메뉴, 목록과 선택기, 채팅 입력창과 Professor Mari의 메뉴, 팝업, 힌트와 도움말 말풍선 | `--mari-menu-bg`. 설정하지 않으면 `--mari-window-bg`, 그다음 `--card`를 씁니다([메뉴 꾸미기](#styling-menus) 참고) |
 | 걸려 온 통화의 응답 버튼과 다른 요소 위에 놓이는 일부 작은 버튼 | `--popover` |
-| Chat Settings와 다른 채팅 창 | `--mari-window-bg`. 설정하지 않으면 채팅 위젯 스타일 자체의 색상(Mari와 Dottore 스타일에 설정되어 있습니다)을 쓰고, 그것도 없으면 `--card`를 씁니다. 이 스타일에서는 `--card`만으로 창의 색상이 바뀌지 않습니다. `--mari-window-bg`를 설정하세요([채팅 창과 드로어 꾸미기](#styling-chat-windows-and-drawers) 참고) |
+| Chat Settings와 다른 채팅 창 | `--mari-window-bg`. 지정하지 않으면 채팅 위젯 스타일 자체의 색(Mari 스타일과 Dottore 스타일은 색이 있습니다), 그다음 `--card` 순으로 적용됩니다. 이 스타일에서는 `--card`만으로는 창 색이 바뀌지 않으므로 `--mari-window-bg`를 지정하세요([채팅 창과 드로어 꾸미기](#styling-chat-windows-and-drawers) 참고) |
 | 모든 요소 뒤의 페이지 | `--background` |
 
-**Settings 안에서는** `--background`와 `--secondary`가 모두 `--sidebar`로 설정되므로 `--background`를 바꿔도 효과가 없습니다. Settings의 섹션 카드는 그 색상의 55% 불투명도로 그려지므로 반투명한 `--sidebar`가 두 번 적용됩니다. 불투명도가 0.65라면 카드의 최종 불투명도는 약 0.36입니다.
+**Settings 안에서는** `--background`와 `--secondary`가 모두 `--sidebar`로 설정되므로 `--background`를 바꿔도 아무 변화가 없습니다. Settings의 섹션 카드는 그 색상 불투명도의 55%로 그려지므로, 반투명한 `--sidebar`를 쓰면 카드는 더 투명해집니다. 불투명도가 0.65이면 카드의 불투명도는 약 0.36이 됩니다.
 
 **반투명한("유리") 테마에서는** `--background`를 불투명하게 유지하고 그 위의 영역을 반투명하게 만드세요. 다른 콘텐츠 위에 뜨는 패널은 옆에 놓인 패널보다 불투명도가 높아야 읽기 쉽습니다. 패널을 읽기 어려우면 먼저 `--sidebar`, 다음으로 `--card`, 그다음 `--mari-window-*` 색상의 불투명도를 높이세요.
 
@@ -245,6 +243,8 @@ Marinara에는 사용자 지정 CSS를 넣는 방법이 두 가지 있으며, �
   --card: rgb(24 40 64 / 0.8);
 }
 ```
+
+<a id="styling-chat-windows-and-drawers"></a>
 
 ## 채팅 창과 드로어 꾸미기
 
@@ -341,6 +341,8 @@ Game controls, Session, Volume, Game Assets, 연결된 채팅과 패키지 컨�
 }
 ```
 
+<a id="styling-menus"></a>
+
 ## 메뉴 꾸미기
 
 오른쪽 클릭 메뉴, 필드에서 열리는 목록과 선택기, 채팅 입력창과 Professor Mari의 메뉴, 이모지와 기타 팝업, 도움말 말풍선에는 모두 `.mari-menu` 클래스가 있습니다. 채팅 창과 같은 모습을 사용하므로 `--mari-window-*` 변수를 설정하는 테마는 메뉴도 같은 모습으로 만듭니다. 메뉴만의 모습을 지정하려면 다음 변수를 설정하세요.
@@ -363,18 +365,18 @@ Game controls, Session, Volume, Game Assets, 연결된 채팅과 패키지 컨�
 }
 ```
 
-**Settings → Appearance**에서 **Tint menus with the accent color**(메뉴에 강조 색상 입히기)가 켜져 있으면 메뉴 배경 위에 강조색이 옅게 덮입니다. 다른 색을 쓰려면 `:root`에 `--mari-menu-tint`를 설정하세요. 예를 들면 `--mari-menu-tint: #7cc8ff;`입니다. 그라데이션이 아닌 색상 하나를 받으며, 스위치가 꺼져 있으면 아무 효과가 없습니다. 지정한 색을 그대로 쓰므로 그 위의 회색 글자도 읽기 쉬운지 확인하세요.
+**Settings → Appearance**의 **Tint menus with the accent color**(강조 색상으로 메뉴 색 입히기)를 켜면 메뉴 배경 위에 강조 색상의 얇고 반투명한 막이 깔립니다. 다른 색을 쓰려면 `:root`에 `--mari-menu-tint`를 정하세요. 예: `--mari-menu-tint: #7cc8ff;`. 그라데이션이 아닌 색 하나만 받으며, 스위치가 꺼져 있으면 아무 효과가 없습니다. 지정한 색이 그대로 쓰이므로 그 위의 회색 글자가 여전히 읽히는지 확인하세요.
 
 - **Model for this chat**(이 채팅의 모델)은 불투명하게 유지되므로 복잡한 채팅 배경이 모델 이름 뒤로 비치지 않습니다. **Use widget colors in chat**이 켜져 있으면 다른 메뉴처럼 `--mari-menu-bg`와 `--mari-window-bg`를 따릅니다.
-- **Use widget colors in chat**이 켜져 있고 테마가 두 변수 모두 설정하지 않으면 채팅 메뉴는 채팅 위젯 스타일의 색상을 씁니다. `--mari-chat-*` 변수는 메뉴가 아닌 메시지와 입력란에 색상을 적용합니다.
-- 효과가 줄어드는 곳에는 흐림 효과가 없으므로 반투명 메뉴 배경이 단색 페이지 위에 놓입니다.
+- **Use widget colors in chat**이 켜져 있고 테마가 두 변수 중 어느 것도 정하지 않으면, 채팅의 메뉴는 채팅 위젯 스타일의 색상을 씁니다. `--mari-chat-*` 변수는 메시지와 입력란을 칠하며 메뉴는 칠하지 않습니다.
+- 효과를 줄인 환경에서는 흐림 효과가 없으므로, 투명한 메뉴 배경이 불투명한 페이지 색상 위에 놓입니다.
 - 포인터 아래의 행에는 메뉴 글자 색상이 옅게 적용되어 어떤 메뉴 배경에도 어울립니다. `--accent`는 이를 바꾸지 않습니다.
 - UI Editor에서 **Menus and pop-ups**(메뉴 및 팝업)의 배경을 설정하면 위의 불투명 배경과 강조색을 포함한 전체 메뉴 배경을 대체합니다. 여기서 반투명 색상을 쓰면 **Model for this chat**도 반투명해집니다.
-- 휴대폰에서는 많은 메뉴가 화면 아래에서 올라오는 시트로 열립니다. 같은 변수를 쓰지만 시트 위쪽에는 자체 모서리 둥글기가 적용됩니다. iPhone과 iPad에서는 대부분의 시트에 흐림 효과가 없으므로 반투명 메뉴 배경이 이곳에서도 단색 페이지 위에 놓입니다.
+- 휴대폰에서는 많은 메뉴가 화면 아래에서 올라오는 시트로 열립니다. 같은 변수를 쓰지만 시트는 위쪽 모서리의 둥글기가 따로 있습니다. iPhone과 iPad에서는 대부분의 시트에 흐림 효과가 없으므로, 거기서도 투명한 메뉴 배경이 불투명한 페이지 색상 위에 놓입니다.
 
 ## 떠 있는 패널 꾸미기
 
-컴퓨터에서는 Settings, Chats, Characters, Personas, Lorebooks, Presets, Connections, Agents를 별도 창으로 띄울 수 있습니다([작업 옆에 패널 띄우기](../settings/settings-overview.md#float-a-panel-beside-your-work-computer) 참고). 이 창들은 채팅 창이 아니므로 위의 클래스가 적용되지 않습니다. 테마에서 다음을 사용할 수 있습니다.
+컴퓨터에서는 Settings, Chats, Characters, Personas, Lorebooks, Presets, Connections, Agents를 별도 창으로 띄울 수 있습니다([작업 옆에 패널 띄워 두기](../chats/windows-and-layouts.md#float-a-panel-beside-your-work-computer) 참고). 이 창들은 채팅 창이 아니므로 위의 클래스가 적용되지 않습니다. 테마에서는 다음을 사용할 수 있습니다.
 
 | 부분 | 클래스 또는 속성 |
 | --- | --- |
@@ -383,7 +385,7 @@ Game controls, Session, Volume, Game Assets, 연결된 채팅과 패키지 컨�
 | 제목 표시줄 | `.mari-snap-float__header` |
 | 창이 놓인 위치 | `.mari-snap-float`의 `data-snap-float`: 자유롭게 배치하면 `"free"`, 화면 가장자리에 고정하면 `"left"` 또는 `"right"`, 화면을 채우면 `"max"` |
 
-창의 배경은 `--sidebar`이므로 테마에서 `--sidebar`를 설정하면 창에도 색상이 적용됩니다. 클래스는 테두리, 모서리 둥글기, 그림자, 창 뒤의 흐림 효과에 사용하세요. 테마 규칙은 `!important` 없이 기본값을 덮어씁니다.
+창의 배경은 `--sidebar`이므로 `--sidebar`를 정하는 테마는 이 창의 배경도 바꿉니다. 테두리, 둥근 모서리, 그림자, 창 뒤의 흐림 효과에는 클래스를 사용하세요. 테마의 규칙은 `!important` 없이 기본값을 덮어씁니다.
 
 ```css
 .mari-snap-float__panel {
@@ -398,8 +400,6 @@ Game controls, Session, Volume, Game Assets, 연결된 채팅과 패키지 컨�
 ```
 
 이 창의 스타일만 바꾸세요. 컨트롤을 숨기거나, 가리거나, 옮기는 데 사용하지 마세요.
-
-<a id="styling-messages-input-boxes-and-chat-controls"></a>
 
 ## 메시지, 입력란과 채팅 컨트롤 꾸미기
 
@@ -445,7 +445,6 @@ Conversation 말풍선의 기본 최대 너비는 `32rem`입니다. `--mari-conv
 
 휴대폰에서 점 세 개 메뉴를 열면 둥근 버튼들이 펼쳐집니다. 여닫는 버튼은 `[data-chat-tools-menu-button]`, 펼쳐진 버튼 열은 `[data-chat-tools-menu]`이며, 각 목록 항목의 `data-chat-tools-menu-item`에는 해당 창 ID가 설정됩니다. 도구 버튼은 `.mari-window-bubble.mari-chat-tools-button`을 사용하며 `data-chat-tools-menu-tool`에도 같은 ID가 설정됩니다. 버튼 열에는 창 프레임이 없습니다. 버튼은 둥근 모양을 유지하면서 위젯 색상과 버튼 크기를 따르며, 채팅의 나머지 영역에 적용하는 세 스위치와는 독립적으로 동작합니다.
 
-<a id="styling-character-sheets"></a>
 ## 캐릭터 시트 꾸미기
 
 규칙 세트의 캐릭터 시트는 Roleplay와 Game에서 같습니다. 다음 클래스와 데이터 속성으로 테마를 적용합니다.

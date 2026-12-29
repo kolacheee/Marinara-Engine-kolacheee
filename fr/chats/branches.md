@@ -1,8 +1,8 @@
 # Branches de chat
 
-Une branche est une copie d'un chat jusqu'à un message donné. Sers-t'en pour essayer un autre chemin pendant que l'original reste intact. Ce guide explique comment créer des branches, passer de l'une à l'autre, les afficher, les renommer, les supprimer, les exporter et les importer.
+Une branche est une copie d'un chat jusqu'à un message donné. Sers-t'en pour essayer un autre chemin pendant que l'original reste intact.
 
-Toutes les branches d'un même chat sont regroupées. Dans la liste des chats, le chat garde une seule ligne et affiche un compteur de branches. Quand au moins une branche du groupe enregistre le chat dont elle provient, clique sur le compteur pour ouvrir l'arbre ; une branche sans cette information se place directement sous le chat. Si aucune branche du groupe n'a cette information (branches anciennes ou importées), le groupe reste sur une seule ligne ; ouvre alors ses branches depuis **Branches du chat**. Une branche créée à partir d'une branche s'imbrique sous elle : tu vois donc un arbre. Chaque branche a un nom d'affichage et une date de dernière activité : tu peux ainsi les étiqueter "fin amicale" et "fin sombre". Le nom d'affichage est indépendant du nom du chat. Un groupe Game garde une seule ligne, car les sessions Game sont des sessions numérotées, pas des branches.
+Toutes les branches d'un même chat sont regroupées. Dans la liste des chats, le chat garde une seule ligne et affiche un compteur de branches. Quand au moins une branche du groupe enregistre le chat dont elle provient, clique sur le compteur pour ouvrir l'arbre ; une branche sans cette information se place directement sous le chat. Si aucune branche du groupe n'a cette information (branches anciennes ou importées), le groupe reste sur une seule ligne ; ouvre alors ses branches depuis **Chat branches** (branches du chat). Une branche créée à partir d'une branche s'imbrique sous elle : tu vois donc un arbre. Chaque branche a un nom d'affichage et une date de dernière activité : tu peux ainsi les étiqueter "fin amicale" et "fin sombre". Le nom d'affichage est indépendant du nom du chat. Un groupe Game garde une seule ligne, car les sessions Game sont des sessions numérotées, pas des branches.
 
 ## Créer une branche avec Branch from here
 
@@ -18,10 +18,10 @@ La branche :
 - Utilise les mêmes **Alternatives des champs de la fiche** que le chat d'origine. En modifier une dans la branche laisse le chat d'origine tel quel. Voir [Utiliser une alternative de champ dans certains chats](../characters/creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats).
 - Copie chaque message avec tous ses swipes, et retient quel swipe était actif. Voir [Actions sur un message](messages.md).
 - Copie l'état des trackers et du jeu lié aux messages copiés.
-- Conserve le travail d'Advanced Memory dans un chat Roleplay. Les souvenirs des scènes antérieures, déjà terminées, restent prêts à être rappelés. La scène à partir de laquelle tu crées la branche redevient la scène en cours, et ses anciens souvenirs sont supprimés. Voir [Mémoire et résumés de chat](../agents/memory.md).
+- Conserve les données d'Advanced Memory dans un chat Roleplay. Les souvenirs des scènes antérieures, déjà terminées, peuvent toujours être rappelés. La scène à partir de laquelle tu crées la branche redevient la scène en cours, et ses anciens souvenirs sont supprimés. Voir [Advanced Memory Recall](../agents/advanced-memory.md#prepare-existing-history).
 - Reste dans le même dossier de chats que la source.
 
-Les résumés du jour et de la semaine ne sont pas repris. Les résumés glissants entièrement compris dans les messages copiés sont repris. Les résumés qui traversent le point de branchement, ainsi que les anciens résumés sans données de messages, sont laissés de côté, et la branche recommence ces résumés à zéro.
+Les résumés du jour et de la semaine ne sont pas repris. Les résumés glissants entièrement compris dans les messages copiés sont repris. Les résumés qui dépassent le point de branchement, ainsi que les anciens résumés sans données de messages, sont laissés de côté, et la branche en crée de nouveaux.
 
 Si ça n'a pas marché : **Branch from here** n'apparaît pas dans un chat de scène. Les chats de scène ont **Clone from here** (cloner à partir d'ici) à la place. Voir [Scènes : créer une branche d'un roleplay](../roleplay/scenes.md).
 
@@ -49,7 +49,7 @@ Le graphe montre où chaque branche s'est séparée, ce que la liste ne peut pas
 Le graphe s'ouvre dans sa propre fenêtre, que tu peux déplacer et redimensionner. Sur un téléphone, il s'ouvre dans un panneau. Chaque chat du groupe a une ligne, dans le même ordre que la liste des chats. Les messages vont de gauche à droite, un point par message.
 
 - Les points gris sont tes messages, les points de la couleur d'accent sont les réponses des personnages, et les cercles vides sont les messages du narrateur ou du système.
-- Une branche n'affiche que ses propres messages. Une ligne la relie au message dont elle est issue.
+- La ligne d'une branche n'affiche que ses propres messages. Une ligne la relie au message dont elle est issue.
 - Une branche sans point de séparation enregistré est reliée au chat du haut par une ligne en pointillés, et la légende affiche **Fork not recorded**. C'est le cas des anciennes branches et des branches dont le chat source a été supprimé.
 - Les longues portions sans séparation se replient en un marqueur **··· N ···**, où N est le nombre de messages masqués. Clique dessus pour les afficher. **Expand all** (tout déplier) déplie toutes les portions et **Collapse long runs** (replier les longues portions) les replie de nouveau.
 - Les points de séparation et le dernier message de chaque branche portent un anneau. Touche-le, passe le pointeur dessus ou sélectionne-le au clavier pour voir le numéro du message, son auteur et le début de son texte.
@@ -89,3 +89,10 @@ Cette section s'adresse aux personnes qui développent à partir des données de
 - Créer une branche d'une branche enregistre cette dernière comme parent, et non la racine d'origine.
 - Dès qu'au moins une branche d'un groupe enregistre sa source, cliquer sur le compteur dans la liste des chats ouvre l'arbre. Une branche dont la source est inconnue se place directement sous le chat. Un groupe sans source connue garde une seule ligne, et ses branches s'ouvrent depuis **Branches du chat**.
 - Supprimer un chat parent ne change pas la source enregistrée de ses enfants. Supprimer tout le groupe supprime tous les chats qu'il contient.
+
+## Guides associés
+
+- [Exporter et importer des chats](export-import.md) : exporter une branche ou en importer une depuis un fichier.
+- [Gérer ta liste de chats](managing-chats.md) : les groupes de branches dans la liste des chats.
+- [Scènes : créer une branche Roleplay](../roleplay/scenes.md) : **Cloner à partir d'ici** dans les chats de scène.
+- [Actions sur les messages](messages.md) : les swipes, copiés avec la branche.

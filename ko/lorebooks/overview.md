@@ -32,7 +32,7 @@ Eldoria is a rainy port city ruled by a council of nine merchants.
 
 ## 채팅에서 로어북 활성화하기
 
-로어북은 열려 있는 채팅에서 활성 상태일 때만 AI에 내용을 전달합니다. 활성화하는 방법은 세 가지입니다.
+AI는 열려 있는 채팅에서 로어북이 활성 상태일 때만 그 항목을 받습니다. 활성화하는 방법은 세 가지입니다.
 
 | 방법 | 설정하는 곳 | 활성화되는 곳 |
 | --- | --- | --- |
@@ -41,6 +41,8 @@ Eldoria is a rainy port city ruled by a council of nine merchants.
 | 채팅 하나에 추가 | **Chat settings → Lorebooks**(채팅 설정 → 로어북) | 그 채팅만 |
 
 로어북은 전역이면서 동시에 연결될 수 없습니다. 스위치가 꺼져 있으면(**Off: only where it is linked below**) 옆의 텍스트에 활성화되는 곳이 표시됩니다. 예를 들면 **Not active anywhere yet**입니다. 스위치를 켜고 저장하면 캐릭터와 페르소나 연결이 지워집니다.
+
+다른 로어북에 같은 연결을 적용하려면 **Overview** 탭에서 **Copy links**(연결 복사)를 클릭한 다음 다른 로어북을 열고 **Paste links**(연결 붙여넣기)를 클릭한 뒤 저장하세요. 붙여넣기는 그 로어북의 기존 연결에 새 연결을 추가합니다.
 
 활성 상태인 로어북도 **Enabled** 스위치가 켜져 있어야 합니다. 연결 방법은 [로어북을 캐릭터와 페르소나에 연결하기](linking-to-characters.md)를 참고하세요.
 
@@ -57,25 +59,25 @@ Eldoria is a rainy port city ruled by a council of nine merchants.
 
 토큰은 모델이 세는 작은 텍스트 조각입니다. 영어에서는 대략 단어 하나의 4분의 3 정도입니다. 각 제한이 하는 일과 재귀의 의미는 [로어북 토큰 예산과 재귀 스캔](token-budgets.md)을 참고하세요.
 
-**Book settings**에는 다음 스위치도 있습니다. **Enabled**와 **Active in every chat (global)**은 **Tags** 아래에서 전체 너비의 행으로 표시되며, Settings처럼 오른쪽에 스위치가 있습니다.
+**Book settings**에는 다음 스위치도 있습니다. **Enabled**와 **Active in every chat (global)** 은 **Tags** 아래에서 전체 너비의 행으로 표시되며, Settings처럼 오른쪽에 스위치가 있습니다.
 
 - **Enabled**(**Entries can activate**)는 로어북 전체를 켜고 끕니다. 기본값은 켜짐입니다.
-- **Active in every chat (global)**은 로어북을 모든 채팅에서 활성 상태로 만듭니다.
+- **Active in every chat (global)** 은 로어북을 모든 채팅에서 활성 상태로 만듭니다.
 - **Recursive**는 활성화된 항목의 텍스트가 다른 항목을 더 작동시키게 합니다. 기본값은 꺼짐입니다.
-- **Vectors**(벡터)는 항목이 의미로도 일치하게 합니다. 기본값은 꺼짐이며, 어느 쪽이든 키워드는 그대로 동작합니다.
+- **Vectors**는 항목을 의미로도 찾을 수 있게 합니다. 새 로어북의 초기값은 **Settings → Advanced → Features**(설정 → 고급 → 기능)의 **Vectors on for new lorebooks**(새 로어북의 벡터 활성화, 기본값 꺼짐) 설정이나 **Create lorebook** 창에서 고른 값을 따릅니다. 어느 쪽이든 키워드는 계속 작동합니다.
 
 스위치 아래의 **Semantic search (embeddings)**(시맨틱 검색) 패널은 [로어북 시맨틱 검색](semantic-search.md)에서 다룹니다.
 
 ## 로어북에 그림 넣기
 
-그림은 **Lorebooks** 페이지의 표와 갤러리 타일, 로어북 선택 창에 표시됩니다.
+그림은 **Lorebooks**(로어북) 페이지의 표와 갤러리 타일, 로어북 선택 창에 표시됩니다.
 
 1. 로어북을 열고 **Book settings**를 클릭하세요. **Picture**(사진)는 **Name**과 **Category** 옆에 있습니다(창이 좁으면 그 아래에 있습니다).
 2. **Upload**(업로드)(또는 **Replace**(교체))를 클릭해 파일을 고르거나, **Generate with AI**를 클릭해 이미지 생성 연결로 표지를 만드세요. **Generate with AI**는 이미지 생성 연결을 설정하면 나타납니다.
 3. **Adjust crop**(자르기 조정)(또는 작은 그림)을 클릭하세요. 그림 위의 정사각형을 끌어 표시할 부분을 고르고, 모서리를 끌어 크기를 조절하세요.
 4. **Save**(저장)를 클릭하세요.
 
-새 그림은 자르지 않은 상태로 시작합니다. 그림을 없애려면 **Adjust crop**을 열고 **Remove**(제거)를 클릭하세요.
+새 그림은 자르지 않은 상태로 시작합니다. 그림을 제거하려면 **Adjust crop**(자르기 조정)을 열고 **Remove**(제거)를 클릭하세요.
 
 클래식 레이아웃에서는 로어북의 **Overview** 탭 맨 위에 있는 **Image**(이미지) 섹션이 그림에 해당하며, 버튼은 같습니다.
 
@@ -93,10 +95,10 @@ Eldoria is a rainy port city ruled by a council of nine merchants.
 
 ### 로어북 정리하기
 
-- 행 끝의 **⋯**을 누르거나 행을 오른쪽 클릭하면 **Tags**, **Duplicate**(복제), **Move to folder**(폴더로 이동), **Export**(내보내기), **Select**, **Delete**가 나옵니다. 터치 화면에서는 행을 길게 누르세요. **Duplicate**는 모든 항목을 포함해 로어북을 복제하고 사본을 엽니다. **Tags**는 페이지의 태그 중 하나를 로어북에 붙이거나 제거하며, **New tag…**(새 태그…)로 새 태그를 만듭니다.
+- 행 끝의 **⋯** 을 누르거나 행을 오른쪽 클릭하면 **Tags**, **Duplicate**(복제), **Move to folder**(폴더로 이동), **Export**(내보내기), **Select**, **Delete**가 나옵니다. 터치 화면에서는 행을 길게 누르세요. **Duplicate**는 모든 항목을 포함해 로어북을 복제하고 사본을 엽니다. **Tags**는 페이지의 태그 중 하나를 로어북에 붙이거나 제거하며, **New tag…**(새 태그…)로 새 태그를 만듭니다.
 - **Delete**(삭제)는 로어북을 **Recently deleted**(최근 삭제 항목)로 옮기며, 확인 메시지에 **Undo**(되돌리기)가 표시됩니다. 30일 안에 그곳에서 복원하면 항목과 캐릭터 및 채팅 연결도 함께 돌아옵니다. [최근 삭제 항목](../chats/managing-chats.md#recently-deleted)을 참고하세요.
 - 행을 다른 행 위나 아래로 끌어 원하는 순서로 배치하세요. 정렬 메뉴가 **My order**로 바뀝니다.
-- **New folder**(새 폴더)(제목 옆의 폴더 아이콘)는 라이브러리 폴더를 추가합니다. 로어북을 폴더 위로 끌어다 놓거나 **Move to folder**를 사용하세요. 이 폴더는 로어북 안의 항목 폴더와는 별개입니다. 폴더를 클릭하면 접히며, 폴더의 **⋯**으로 이름을 바꾸거나 삭제할 수 있습니다. 폴더를 삭제해도 로어북은 유지됩니다.
+- **New folder**(새 폴더)(제목 옆의 폴더 아이콘)는 라이브러리 폴더를 추가합니다. 로어북을 폴더 위로 끌어다 놓거나 **Move to folder**를 사용하세요. 이 폴더는 로어북 안의 항목 폴더와는 별개입니다. 폴더를 클릭하면 접히며, 폴더의 **⋯** 으로 이름을 바꾸거나 삭제할 수 있습니다. 폴더를 삭제해도 로어북은 유지됩니다.
 - **Select**(제목 옆의 체크 아이콘)를 누르면 행마다 체크 상자가 나타납니다. 로어북을 고른 다음 아래쪽 바에서 **Move to folder**, **On or off**(켜기 또는 끄기), **Export**(`marinara-lorebooks.zip` 파일 하나로 내보내기), **Delete**를 사용하세요.
 
 ## 클래식 레이아웃의 Lorebooks 패널
@@ -107,14 +109,14 @@ Eldoria is a rainy port city ruled by a council of nine merchants.
 
 - **New**는 **Create lorebook** 창을 엽니다.
 - **Import**(가져오기)는 가져오기 옵션과 **Browse…**(찾아보기…) 버튼이 있는 페이지 위쪽의 **Import lorebook**(로어북 가져오기) 막대를 엽니다. [로어북 가져오기와 내보내기](import-export.md)를 참고하세요.
-- **Select**(선택)는 다중 선택을 켜서 여러 로어북을 한 번에 내보내거나 삭제할 수 있게 합니다.
+- **Select**(선택)는 다중 선택을 켜서 여러 로어북을 한 번에 **Enable**(활성화), **Disable**(비활성화), 내보내기 또는 삭제를 할 수 있게 합니다.
 
 버튼 아래에는 다음이 있습니다.
 
 - **Search lorebooks**(로어북 검색)는 이름, 설명, 연결된 캐릭터나 페르소나 이름, 태그로 걸러 냅니다. 여기서도 `tag:name`을 사용할 수 있습니다.
 - 검색 상자 옆의 **Tags**(태그)는 고른 태그가 모두 있는 로어북만 보여 주거나, **Untagged**(태그 없음)인 로어북만 보여 줍니다. [태그](../characters/library-organization.md#tags)를 참고하세요.
 - **Sort order**(정렬 순서)에는 **Manual order**(수동 정렬), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Most tokens**(토큰 많은 순), **Fewest tokens**(토큰 적은 순)가 있습니다. 크기 정렬은 비활성 항목을 포함한 로어북의 모든 항목의 추정 크기를 사용하며, 이 크기는 각 행에도 표시됩니다. **Manual order**에서는 로어북을 원하는 자리로 끌어다 놓거나 <kbd>Alt</kbd>+<kbd>Up</kbd>과 <kbd>Alt</kbd>+<kbd>Down</kbd>을 사용하세요.
-- **New Folder**(새 폴더)는 라이브러리 폴더를 만듭니다. 로어북을 폴더 위로 끌어다 놓으세요. 휴대폰에서는 로어북을 길게 누른 다음 끌어다 놓으세요. 이 폴더는 로어북 안의 항목 폴더와는 별개입니다. 폴더 안에 폴더를 넣을 수 있습니다. [폴더 안의 폴더](../characters/library-organization.md#folders-inside-folders)를 참고하세요.
+- **New folder**(새 폴더)는 라이브러리 폴더를 만듭니다. 로어북을 폴더 위로 끌어다 놓으세요. 휴대폰에서는 로어북을 길게 누른 다음 끌어다 놓으세요. 이 폴더는 로어북 안의 항목 폴더와는 별개입니다. 폴더 안에 폴더를 넣을 수 있습니다. [폴더 안의 폴더](../characters/library-organization.md#folders-inside-folders)를 참고하세요.
 
 행마다 **Copy**(복사) 버튼과 **Delete**(삭제) 버튼이 있습니다. **Copy**는 로어북을 복제합니다. 두 버튼은 행 위에 마우스를 올리면 나타나고, 모바일에서는 항상 보입니다. 꺼 둔 로어북에는 **OFF**(꺼짐) 배지가 붙습니다. 그림을 클릭하면 그림을 올리거나 바꿀 수 있습니다.
 
@@ -122,13 +124,13 @@ Eldoria is a rainy port city ruled by a council of nine merchants.
 
 카테고리는 라이브러리를 정리하기 위한 라벨입니다. 로어북이 언제 활성화되는지는 카테고리로 달라지지 않습니다. 탭은 **All**, **Active**, **World**, **Character**, **NPC**, **Spellbook**, **Other**이며, **Active**에는 열려 있는 채팅과 관련된 로어북이 표시됩니다. 로어북의 카테고리는 **Book settings**에서 바꿀 수 있으며, 그곳에서는 **Other**가 **Uncategorized**로 표시됩니다.
 
-### 로어북 세트 저장하기
+## 로어북 세트 저장하기
 
-로어북 세트는 한 세계관처럼 함께 쓰는 로어북을 이름 있는 그룹으로 묶은 것입니다. 개별 로어북 대신 그룹 전체를 선택합니다. 세트는 원본을 참조하며 복사하지 않습니다.
+로어북 세트는 한 배경 세계에 쓰는 로어북들처럼 함께 쓰는 로어북을 이름을 붙여 묶어 둔 것입니다. 로어북을 하나씩 고르는 대신 묶음 전체를 한 번에 고릅니다. 세트는 내 로어북을 가리킬 뿐 복사하지 않습니다.
 
 1. **Lorebooks** 페이지에서 **Books**(책) 옆의 **Sets**(세트)를 클릭한 다음 **New set**(새 세트)을 클릭하세요. 클래식 **Lorebooks** 패널에서는 **New set**을 클릭하면 **Lorebook Sets**(로어북 세트) 아래에 새 세트가 열립니다.
 2. **세트 이름**에 이름을 입력하세요.
-3. **로어북 선택**에서 로어북을 체크하세요. 변경은 자동 저장됩니다.
+3. **Choose lorebooks**(로어북 선택)를 클릭하고 세트에 넣을 로어북을 체크하세요. 바꾼 내용은 하나하나 자동으로 저장됩니다.
 
 나중에 편집하려면 **로어북 세트**에서 클릭하세요. **세트 삭제**은 세트만 지우고 로어북은 라이브러리에 남깁니다. 로어북을 삭제하면 모든 세트에서 빠집니다.
 
@@ -139,12 +141,10 @@ Eldoria is a rainy port city ruled by a council of nine merchants.
 
 세트를 고르면 현재 선택한 로어북을 대체합니다. 이후 채팅이나 에이전트용으로 추가하거나 빼도 저장된 세트는 바뀌지 않습니다.
 
-한 채팅에서만 항목을 켜거나 끄려면 **채팅 설정 → 로어북**에서 로어북 옆 연필(**로어북 항목 편집**)을 클릭하세요. 항목 스위치는 해당 채팅만 바꾸며 다른 편집은 로어북 자체를 바꿉니다.
-
 ## 관련 가이드
 
 - [로어북 항목: 키, 위치, 타이밍](entries.md)
-- [로어북 토큰 예산과 재귀 스캔](token-budgets.md)
+- [로어북 토큰 예산과 재귀](token-budgets.md)
 - [로어북 시맨틱 검색](semantic-search.md)
 - [로어북을 캐릭터와 페르소나에 연결하기](linking-to-characters.md)
 - [로어북 가져오기와 내보내기](import-export.md)

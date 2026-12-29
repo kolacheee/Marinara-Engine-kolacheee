@@ -4,6 +4,8 @@ Der Narrative Director ist ein Agent (ein Helfer, der neben den Antworten mitlä
 
 ## Den Narrative Director zu einem Chat hinzufügen
 
+Bevor du loslegst: Installier **Narrative Director** über **Bibliothek → Agenten**.
+
 1. Öffne **Chat-Einstellungen** (oben rechts) und geh zu **Agenten**.
 2. Schalte **Agenten aktivieren** ein und füg dann den Agenten **Narrative Director** hinzu.
 
@@ -22,13 +24,13 @@ Der Narrative Director ist ein Agent (ein Helfer, der neben den Antworten mitlä
 
 Den Modus wählst du jedes Mal in diesem Menü. Es gibt keinen Standardmodus und keine Einstellung für den Modus in **Chat-Einstellungen**.
 
-Um vor dem Absenden abzubrechen, klick erneut auf die scharf geschaltete Schaltfläche. Du siehst „Push Story disarmed.“
+Um vor dem Absenden abzubrechen, klick erneut auf die Schaltfläche **Geschichte voranbringen**. Du siehst „Push Story disarmed.“
 
 Wenn es nicht funktioniert hat: Während eine Antwort generiert wird, reagiert **Push Story** nicht. Warte, bis die Antwort fertig ist, und klick dann darauf.
 
 ## Secret Plot einschalten
 
-**Secret Plot** ist ein verborgener Handlungsbogen über lange Strecken. Die KI führt insgeheim einen Plan, wohin die Geschichte läuft. Der Plan wandert in den Prompt, bleibt für dich aber verborgen, solange du ihn nicht aufdeckst. Standardmäßig ist die Funktion aus. Anders als **Push Story** wirkt sie über viele Antworten hinweg und aktualisiert ihren Plan nach einem Zeitplan.
+**Geheime Handlung** ist ein verborgener Handlungsbogen über lange Strecken. Die KI führt insgeheim einen Plan, wohin die Geschichte läuft. Marinara fügt den Plan zum Prompt hinzu, hält ihn aber vor dir verborgen, solange du ihn nicht aufdeckst. **Geheime Handlung** ist standardmäßig aus. Anders als **Geschichte voranbringen** wirkt sie über viele Antworten hinweg und aktualisiert ihren Plan nach einem Zeitplan.
 
 1. Öffne **Chat-Einstellungen → Agenten** und such die Karte **Narrative Director**.
 2. Schalte den Schalter **Secret Plot** ein. Seine Beschriftung lautet „Maintain a hidden long-term arc for this roleplay.“
@@ -52,7 +54,7 @@ Der Handlungsbogen wird beim Agenten **Narrative Director** gespeichert. Löschs
 
 ## Den Secret-Plot-Prompt ändern
 
-Der **Secret Plot Prompt** (Prompt für den Secret Plot) enthält die Anweisungen, denen der Narrative Director folgt, wenn er den Handlungsbogen schreibt und aktualisiert. Der eingebaute Prompt legt jeden Bogen als Rätsel an, das es aufzudecken gilt. Das passt zu Abenteuer und Intrige, aber womöglich nicht zu einer Geschichte, die von ihren Charakteren getragen wird.
+Der **Prompt für die geheime Handlung** enthält die Anweisungen, denen der Narrative Director folgt, wenn er den Handlungsbogen schreibt und aktualisiert. Der eingebaute Prompt legt jeden Bogen als Rätsel an, das es aufzudecken gilt. Das passt zu Abenteuer- und Intrigengeschichten, aber womöglich nicht zu einer Geschichte, die von ihren Charakteren getragen wird.
 
 1. Öffne **Agents** und bearbeite den **Narrative Director**.
 2. Klick im Abschnitt **Secret Plot** auf **Copy default to edit** (Standard zum Bearbeiten kopieren).

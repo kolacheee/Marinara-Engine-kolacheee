@@ -52,7 +52,7 @@ Wszystkie strony z kluczami zaczynają się od `https://`.
 
 Trzy usługi subskrypcyjne ukrywają pola **API key** (klucz API) i adresu. Nie oferują embeddingów. Kroki instalacji i logowania opisuje przewodnik [Połączenia abonamentowe z Claude, ChatGPT i Grok](subscription-clis.md), który omawia też zużycie planu.
 
-Agregator to usługa, w której jeden klucz daje dostęp do modeli wielu firm. Agregatorami są OpenRouter i NanoGPT. Bramka to ten sam pomysł w wersji serwera proxy, który uruchamiasz samodzielnie albo wynajmujesz.
+Agregator to usługa, w której jeden klucz daje dostęp do modeli wielu firm. Agregatorami są OpenRouter i NanoGPT. Bramka to serwer proxy, który uruchamiasz samodzielnie albo wynajmujesz i który działa w ten sam sposób.
 
 ## Uwagi o usługach
 
@@ -97,7 +97,7 @@ Agregator to usługa, w której jeden klucz daje dostęp do modeli wielu firm. A
 
 Marinara prosi też usługę OpenRouter o kierowanie każdego czatu do tego samego backendu, żeby pamięć podręczna z ostatniej wiadomości nadal była dostępna. Działa to także przy wyłączonym przełączniku. Opcja **Preferowany dostawca** przypina backend zamiast tego mechanizmu.
 
-Gdy model GPT-5.6 lub nowszy działa bezpośrednio w usłudze OpenAI, historia czatu pozostaje w pamięci podręcznej. Gdy uruchamia go Google Vertex, nowa wiadomość odczytuje z pamięci podręcznej tylko prompt systemowy, a cały prompt jest odczytywany z niej tylko wtedy, gdy zostaje wysłany ponownie bez zmian. Inne usługi, do których OpenRouter kieruje żądania do GPT, takie jak Azure i Amazon Bedrock, nie zostały przetestowane. Żeby OpenRouter próbował najpierw użyć usługi OpenAI, ustaw opcję **Preferowany dostawca** modelu na `openai`. Jeśli OpenAI nie może przyjąć żądania, OpenRouter może mimo to skierować je do innej usługi, a ta wiadomość ponownie odczyta historię czatu bez pamięci podręcznej.
+Gdy GPT-5.6 lub nowszy uruchamia sama firma OpenAI, historia czatu pozostaje w pamięci podręcznej. Gdy model uruchamia usługa Google Vertex, nowa wiadomość odczytuje z pamięci podręcznej tylko prompt systemowy. Cały prompt jest odczytywany z pamięci podręcznej tylko wtedy, gdy wyślesz go ponownie bez zmian. Inne usługi, do których OpenRouter kieruje GPT, takie jak Azure i Amazon Bedrock, nie zostały przetestowane. Żeby OpenRouter najpierw próbował usługi OpenAI, ustaw opcję **Preferowany dostawca** modelu na `openai`. Gdy OpenAI nie może przyjąć żądania, OpenRouter może mimo to wysłać je do innej usługi, a ta wiadomość ponownie odczyta historię czatu bez pamięci podręcznej.
 
 Pamięć podręczna daje największe oszczędności, gdy początek promptu pozostaje taki sam między wiadomościami. Zobacz [Pamięć podręczna promptów](../prompts/conditional-prompts.md#prompt-caching).
 
@@ -147,9 +147,9 @@ GLM 5.4 jest tylko w GLM Coding Plan. Ustaw **Adres** na `https://api.z.ai/api/c
 
 ### DeepSeek
 
-**DeepSeek** udostępnia modele `deepseek-flash` i `deepseek-v4-pro`. Usługa DeepSeek domyślnie korzysta z myślenia. Jej ustawienie **Reasoning Effort** (poziom rozumowania) używa własnych poziomów usługi DeepSeek, a **Off** (wyłączone) wyłącza myślenie w danym żądaniu. Żądanie o średni poziom usługa DeepSeek obsługuje jak High. Myślenie widać w odpowiedzi, w zwykłym podglądzie myśli.
+**DeepSeek** udostępnia modele `deepseek-flash` i `deepseek-v4-pro`. Usługa DeepSeek domyślnie korzysta z myślenia. Jej ustawienie **Reasoning Effort** używa własnych poziomów usługi DeepSeek, a **Off** wyłącza myślenie w danym żądaniu. Usługa DeepSeek traktuje żądanie z poziomem **Średni** jak żądanie z poziomem **Wysoki**. Myślenie widać w odpowiedzi, w zwykłym podglądzie myśli.
 
-Część parametrów nie ma zastosowania, więc panel je pomija: ustawienia **Verbosity**, **Top K** i kary za powtórzenia zostały wycofane i są ignorowane. Parametry **Temperature** (losowość) i **Top P** tworzą parę, bo usługa DeepSeek używa naraz tylko jednego z nich. **Temperature** widzisz przy wyłączonym myśleniu, a **Top P** przy włączonym.
+Część parametrów nie ma zastosowania, więc panel je pomija: ustawienia **Verbosity**, **Top K** i kary za powtórzenia zostały wycofane i są ignorowane. Usługa DeepSeek używa naraz tylko jednego z parametrów **Temperature** (losowość) i **Top P**. **Temperature** widzisz przy wyłączonym myśleniu, a **Top P** przy włączonym.
 
 Połącz się z usługą DeepSeek przez jej własny kafelek, a nie przez skierowanie **OpenAI** na adres usługi DeepSeek. Usługa OpenAI oczekuje modeli OpenAI, więc przy modelu DeepSeek ukrywa opcje generowania i nie wysyła prawie żadnego z twoich ustawień.
 
@@ -200,6 +200,8 @@ Każde źródło wpisuje domyślny adres i model. **Default voice** (domyślny g
 
 Żeby wybrać połączenie mowy, którego Marinara używa domyślnie, kliknij **Zadania ›** pod modelem Main na stronie Połączenia, a potem **Głos (synteza mowy)**. Żeby czytać nim wiadomości na głos, wybierz je jako **Source** (źródło) w sekcji **Zamiana tekstu na mowę**. Zobacz [Konfiguracja syntezy mowy (TTS)](../media/tts-setup.md) i [Korzystanie z połączenia Audio](../media/tts-setup.md#use-a-voice-model-from-a-connection).
 
+<a id="music--sound-effects"></a>
+
 ## Muzyka i efekty dźwiękowe
 
 Ten typ połączenia generuje instrumentalną muzykę i efekty dźwiękowe, niezależnie od mowy. Aby dodać takie połączenie, kliknij **Muzyka** w **Biblioteka → Połączenia → Nowe połączenie**, a potem **ElevenLabs**, **SunoAPI** albo **Własny serwer muzyki**. Zobacz [Dodawanie połączenia muzyki i efektów dźwiękowych](connecting-to-a-provider.md#adding-a-music--sound-effects-connection). Takie połączenie może też powstać przy aktualizacji (zobacz niżej) albo przez import. Edytujesz je przez **Edytuj model**, gdzie wybierasz usługę i włączasz **Music generation** (generowanie muzyki), **Sound-effect generation** (generowanie efektów dźwiękowych) albo oba przełączniki. Konfiguracja gry w trybie Game Mode prosi o takie połączenie w polu **Połączenie muzyki i efektów dźwiękowych**, a jego domyślny wybór to **Użyj domyślnego połączenia muzyki i efektów dźwiękowych**.
@@ -220,6 +222,8 @@ Podczas aktualizacji każde połączenie Audio z włączonym generowaniem zyskuj
 
 Włącz generowany dźwięk osobno dla każdej gry albo włącz **Sound effects** (efekty dźwiękowe) w ustawieniach komend trybu Roleplay, żeby używać `[sound: description]`. Gacha Forge ma własne ustawienie generowania dźwięku. Wbudowane dźwięki Game pozostają dostępne przy wyłączonym generowaniu.
 
+<a id="embeddings"></a>
+
 ## Embeddingi
 
 Embeddingi zamieniają tekst na listy liczb, dzięki czemu Marinara może znajdować powiązany tekst. Napędzają wyszukiwanie semantyczne w lorebookach i funkcję Memory Recall. Większość usług czatu pozwala ustawić model embeddingów i opcjonalne pole **Embedding endpoint URL** (adres URL endpointu embeddingów) w sekcji **Więcej** → **Wyszukiwanie semantyczne (embeddingi)** w oknie **Edytuj model**.
@@ -227,6 +231,8 @@ Embeddingi zamieniają tekst na listy liczb, dzięki czemu Marinara może znajdo
 **Anthropic**, **Claude (Subscription)**, **OpenAI (ChatGPT)** i **Grok CLI (Subscription)** nie potrafią tworzyć embeddingów. W ich przypadku użyj listy rozwijanej **Embedding provider** (dostawca embeddingów), żeby pożyczyć inne połączenie, na przykład zgodne z OpenAI, **Google Gemini** albo **Built-in model** (model wbudowany).
 
 Żeby używać jednego źródła embeddingów dla każdego połączenia bez własnych ustawień embeddingów, kliknij **Zadania ›** pod modelem Main na stronie Połączenia, a potem **Embeddingi**. **Marinara's own search** (własne wyszukiwanie aplikacji Marinara) zachowuje wbudowany model embeddingów. Własny model embeddingów konta albo jego **Embedding provider** nadal ma pierwszeństwo. Po zmianie ponownie zwektoryzuj lorebooki i wspomnienia. Zobacz [Wyszukiwanie semantyczne w lorebookach](../lorebooks/semantic-search.md).
+
+<a id="built-in-embedding-model"></a>
 
 ### Wbudowany model embeddingów
 
@@ -255,6 +261,8 @@ Marinara może uruchomić model embeddingów na twoim komputerze, bez konta. Otw
 Nemotron-3.5-Embed-1B odczytuje też obrazy. Gdy wybierzesz go jako model dla zadania **Embeddingi**, agent [Knowledge Retrieval](../agents/knowledge-sources.md#search-files-by-page) znajduje strony PDF na podstawie tego, co przedstawiają, funkcja [Dopasuj zasoby według znaczenia](../game/game-assets.md#match-assets-by-meaning) analizuje obrazy teł, funkcja [ponownego używania teł](../media/illustrator-agent.md#check-pictures-with-a-decision-model) analizuje obrazy z twojej biblioteki, [agent Background](../roleplay/backgrounds.md) może wybierać obrazy biblioteki z nieczytelnymi nazwami, strona [Tła](../appearance/chat-backgrounds.md#find-pictures-by-what-they-show) w bibliotece wyszukuje obrazy według ich zawartości, a [emoji i naklejki](../conversation/emoji-stickers-gifs.md) są proponowane na podstawie ich obrazów. Potrzebuje więcej pamięci (około 3,6 GB podczas pracy) i odczytuje obraz w około 10 do 15 sekund przy pracy na procesorze, a szybciej na karcie graficznej. Wraz z modelem pobierany jest też nowszy program llama.cpp używany przez modele decyzyjne, jeśli nie ma go jeszcze na twoim komputerze. Model nie obsługuje języka polskiego.
 
 Zmiana modeli jest bezpieczna: Marinara nigdy nie miesza wektorów z dwóch modeli. Po zmianie ponownie zwektoryzuj lorebooki i wspomnienia. Strony plików, dopasowanie zasobów i obrazy teł są przetwarzane ponownie samoczynnie.
+
+<a id="timeouts"></a>
 
 ## Limity czasu
 

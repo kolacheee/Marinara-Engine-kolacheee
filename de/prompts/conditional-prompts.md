@@ -70,7 +70,7 @@ No specific scene is set.
 
 Auf jeder Seite einer Bedingung kann Folgendes stehen:
 
-1. Ein Feld- oder Identitäts-Schlüsselwort wie `char`, `user`, `group`, `persona`, `description`, `personality`, `scenario`, `input`, `model` oder `reasoning`. Diese lesen dieselben Werte wie die passenden Makros. `group` listet die übrigen aktiven Charaktere auf, ohne den gerade antwortenden Charakter.
+1. Ein Feld- oder Identitäts-Schlüsselwort wie `char` (auch `character` oder `speaker`), `user`, `group`, `persona`, `description`, `personality`, `scenario`, `outfit`, `personaOutfit`, `input`, `model` oder `reasoning`. Diese lesen dieselben Werte wie die passenden Makros. `group` listet die übrigen aktiven Charaktere auf, ohne den gerade antwortenden Charakter.
 2. Ein Literal in Anführungszeichen, etwa `"Alice"`.
 3. Der Name einer Preset-Variablen, etwa `length`. Siehe [Preset-Variablen](preset-variables.md).
 4. Ein ausdrücklicher Variablenzugriff in der Form `var:name` oder `var.name`.
@@ -81,7 +81,7 @@ Ein bloßes Wort, das kein Schlüsselwort ist, behandelt Marinara als Variablenn
 
 ### Anführungszeichen
 
-Setz festen Text in gerade doppelte oder gerade einfache Anführungszeichen. Innerhalb eines Werts in Anführungszeichen maskierst du ein Anführungszeichen mit einem Backslash, und `\n` steht für einen Zeilenumbruch. Ein Literal mit Leerzeichen gehört immer in Anführungszeichen, etwa `"Dr Smith"`. Ein mehrteiliger Wert ohne Anführungszeichen gilt als ein einziger Variablenname.
+Setz festen Text in doppelte oder einfache Anführungszeichen, gerade oder typografische. Innerhalb eines Werts in Anführungszeichen maskierst du ein Anführungszeichen mit einem Backslash, und `\n` steht für einen Zeilenumbruch. Ein Literal mit Leerzeichen gehört immer in Anführungszeichen, etwa `"Dr Smith"`. Ein mehrteiliger Wert ohne Anführungszeichen gilt als ein einziger Variablenname.
 
 ## Gruppenblöcke für mehrere Charaktere
 
@@ -144,7 +144,7 @@ Bevor du anfängst: Wähle unter **Decision model** (Entscheidungsmodell) im Pan
 
 Es kann mit ja oder nein antworten (`decision:`) oder eine von mehreren Antworten wählen (`decision_choice:`). Ein eingebautes Modell, das Bilder lesen kann, kann auch die Bilder und Clips im Chat ansehen. Die Antwortarten mit weiteren Beispielen findest du unter [Was ein Decision-Modell beantworten kann](../connections/decision-models.md#what-a-decision-model-can-answer).
 
-Ideen: einen neuen Ort nur beschreiben, wenn die Szene gewechselt hat; Regeln für das Kampftempo nur während eines Kampfes laden; in einem Slow-Burn-Preset die Eskalation zurückhalten; oder in einem Gruppenblock nur den angesprochenen Charakter direkt antworten lassen.
+Ideen: einen neuen Ort nur beschreiben, wenn die Szene gewechselt hat; Regeln für das Kampftempo nur während eines Kampfes laden; verhindern, dass ein Slow-Burn-Preset zu schnell eskaliert; oder in einem Gruppenblock nur den angesprochenen Charakter direkt antworten lassen.
 
 ### Ja oder nein: `decision:`
 
@@ -174,8 +174,6 @@ Das Modell wählt zwischen „angry“, „sad“ und „keine davon“. Formuli
 
 Um festzulegen, was eine Option in deiner Geschichte bedeutet, hängst du nach ihr Kriterien an, getrennt durch einen Doppelpunkt und mit derselben Art von Anführungszeichen um beide Teile: `== "angry":"Kaelen raises his voice, makes threats or breaks something"`. Das Modell antwortet trotzdem mit „angry“. Hat eine Option an mehreren Stellen unterschiedliche Kriterien, gelten die ersten.
 
-<a id="sticky-and-cooldown"></a>
-
 ### Sticky und Cooldown
 
 Schreib `sticky:` und `cooldown:` hinter eine Aussage, damit ihre Antwort einige Züge lang erhalten bleibt, statt jeden Zug neu gefragt zu werden.
@@ -188,15 +186,13 @@ Keep combat pacing rules in effect.
 
 - `sticky:N`: Nach einem Ja bleibt die Aussage N Züge lang wahr, ohne gefragt zu werden.
 - `cooldown:N`: Beginnt, wenn Sticky endet, oder direkt nach dem Ja. N Züge lang gilt die Aussage als nein und wird nicht gefragt.
-- Als Zug zählt jede neue Nachricht, die das Decision-Modell liest. Eine Neugenerierung oder ein Swipe derselben Nachricht ist derselbe Zug; erneutes Würfeln lässt also nie einen Timer ablaufen.
-- Eine gehaltene Aussage wird nicht gefragt und zählt nicht zu **Decision statements per turn** (Decision-Aussagen pro Zug).
-- Bei `decision_choice:` hält Sticky die ausgewählte Option, und während Cooldown gilt jeder Vergleich als nein.
+- Als Zug zählt jede neue Nachricht, die das Decision-Modell liest. Eine Neugenerierung oder ein Swipe derselben Nachricht ist derselbe Zug; erneutes Würfeln zählt also keinen Timer herunter.
+- Solange Sticky oder Cooldown gilt, wird die Aussage nicht abgefragt und zählt nicht zu **Entscheidungsaussagen pro Zug**.
+- Bei `decision_choice:` hält Sticky die ausgewählte Option, und während Cooldown ist jeder Vergleich falsch.
 - Steht eine Aussage an mehreren Stellen, gelten die längsten Sticky- und Cooldown-Zeiten.
-- Peek Prompt zeigt die gehaltene Antwort und bewegt nie einen Timer weiter.
+- Prompt ansehen zeigt die gespeicherte Antwort und lässt keinen Timer weiterlaufen.
 
 Bei einem Lorebook-Eintrag, der über sein Feld **Decision** aktiviert wird, nutzt du stattdessen die eigenen Einstellungen **Sticky** und **Cooldown** des Eintrags.
-
-<a id="until-and-while"></a>
 
 ### Until und While
 
@@ -224,8 +220,6 @@ Mit **sticky** setzt du `:and` (auch `:restrict`) oder `:or` (auch `:extend`) hi
 | `while:"..." sticky:5` oder `while:"...":or sticky:5` | Für mindestens 5 weitere Züge, danach so lange, wie die While-Aussage wahr ist. |
 | `while:"...":and sticky:5` | Für bis zu 5 weitere Züge; er schaltet sich früher ab, wenn die While-Aussage falsch ist. |
 
-<a id="checking-every-few-turns"></a>
-
 ### Alle paar Züge prüfen
 
 Schreib `every:N` hinter eine Aussage, um sie nur alle N Züge zu fragen.
@@ -236,12 +230,10 @@ Describe the new weather in a sentence.
 {{/if}}
 ```
 
-- Sie wird im ersten Zug gefragt, in dem sie erreicht wird, dann wieder 3 Züge später und so weiter. Zwischen den Prüfungen gilt sie als nein, wird nicht gefragt und zählt nicht zu **Decision statements per turn**.
+- Sie wird im ersten Zug gefragt, in dem sie erreicht wird, dann wieder 3 Züge später und so weiter. Zwischen den Prüfungen gilt sie als nein, wird nicht gefragt und zählt nicht zu **Entscheidungsaussagen pro Zug**.
 - Eine Neugenerierung oder ein Swipe verschiebt den Zeitplan nicht.
-- Sticky und Cooldown halten eine Antwort weiterhin. `every:` entscheidet nur, wann eine nicht gehaltene Aussage gefragt wird.
+- Sticky und Cooldown gelten weiterhin. `every:` entscheidet nur, wann eine Aussage abgefragt wird, die nicht bereits durch Sticky oder Cooldown beantwortet wird.
 - Steht eine Aussage an mehreren Stellen, gilt das kleinste `every:`.
-
-<a id="priority"></a>
 
 ### Priorität
 
@@ -257,9 +249,11 @@ Enthält ein Prompt-Plan mehr Aussagen, als das Kontingent **Decision statements
 - Steht eine Aussage an mehreren Stellen, gilt die höchste Priorität.
 - Die eigenen Aussagen des Prompts (Preset, Karten, Persona, Autorennotizen) werden zuerst geplant. Lorebook-Aussagen nutzen die verbleibenden Plätze, unabhängig von ihrer Priorität.
 
+<a id="pictures-and-clips"></a>
+
 ### Bilder und Clips
 
-Ein eingebautes Decision-Modell, das Bilder lesen kann (Liquid d1, Valen, Winnow), kann auch die Bilder und Clips im Chat ansehen. Das tut es nur, wenn die Aussage es verlangt: `pictures:N` sendet die neuesten N Bilder (höchstens 3), `clips:1` sendet den neuesten Clip (nur mit der Vollversion von Valen). Ohne diese Zusätze wird nur der Text gesendet.
+Ein eingebautes Decision-Modell, das Bilder liest (Liquid d1, Valen, Winnow), kann auch Bilder und Clips im Chat ansehen. Das tut es nur, wenn die Aussage es verlangt: `pictures:N` sendet die neuesten N Bilder (höchstens 3), und `clips:1` sendet den neuesten Clip (nur mit der vollständigen Version von Valen). Ohne diese Zusätze wird nur der Text gesendet.
 
 ```text
 {{#if decision:"The picture shows the character at the beach" pictures:1}}...{{/if}}
@@ -267,22 +261,20 @@ Ein eingebautes Decision-Modell, das Bilder lesen kann (Liquid d1, Valen, Winnow
 ```
 
 - Bilder sind Uploads, Galerie-Selfies und Illustrationen; Clips sind generierte Szenenvideos. Alle werden vorab verkleinert.
-- Jedes Bild und jeder Clip verlangsamt die Aussage. In den Modelldetails steht, wie lange eines auf deinem Rechner braucht, sobald das Modell dort einmal gelaufen ist.
-- `media_within:N` stellt die Aussage nur, wenn eine der neuesten N Nachrichten ein Bild enthält (oder mit `clips:` einen Clip). In anderen Zügen gilt sie als nein und wird nicht gestellt.
+- Jedes Bild und jeder Clip verlangsamt die Abfrage der Aussage. Sobald das Modell auf deinem Rechner gelaufen ist, zeigen seine Details, wie lange es dort für ein Bild oder einen Clip braucht.
+- `media_within:N` fragt die Aussage nur ab, wenn eine der neuesten N Nachrichten ein Bild enthält (oder mit `clips:` einen Clip). In anderen Zügen gilt sie als nein und wird nicht abgefragt.
 - Aussagen, die dieselben Bilder anfordern, teilen sich eine Anfrage. Ein Modell, das nur Text liest, oder eine gehostete Decision-Verbindung bekommt nie Bilder oder Clips.
 
 Alle Zusätze lassen sich in beliebiger Reihenfolge kombinieren: `decision:"..." priority:high sticky:3 cooldown:5 every:2`.
 
 ### Keine Antwort bedeutet nein
 
-Eine Decision-Bedingung ist falsch, sobald keine Antwort vorliegt: Es ist kein Decision-Modell ausgewählt, es hat nicht rechtzeitig geantwortet, oder es ist fehlgeschlagen. Bei `decision_choice:` ist dann jeder Vergleich falsch. Plane dafür.
+Eine Decision-Bedingung ist falsch, sobald keine Antwort vorliegt: Es ist kein Decision-Modell ausgewählt, es hat nicht rechtzeitig geantwortet, oder es ist fehlgeschlagen. Bei `decision_choice:` ist dann jeder Vergleich falsch.
 
-- Nutze eine Decision, um Anweisungen zu ergänzen oder zu kürzen, nie für Inhalte, auf die die Geschichte angewiesen ist.
 - Gib jedem Decision-Block einen Standard: nichts oder ein `{{else}}`, das in jedem Zug passt.
 - Verkette Decisions nicht so, dass eine falsche Antwort mehrere weitere verändert.
-- Mach Einverständnis, Inhaltshinweise oder Sicherheitsanweisungen nicht von einer Decision abhängig.
 
-Jedes Modell kann falsch antworten. Schreib für „ein Decision-Modell“, nicht für ein bestimmtes Produkt.
+Jedes Modell kann falsch antworten. Weitere Hinweise findest du unter [Falsche Antworten einplanen](../connections/decision-models.md#plan-for-wrong-answers).
 
 <a id="writing-statements"></a>
 
@@ -298,14 +290,12 @@ So testest du deine Formulierung:
 
 1. Wähle unter **Decision model** ein Modell aus und klick auf **Test**. Das prüft die Verbindung mit einem festen Beispiel. Deine Aussage wird dabei nicht getestet.
 2. Ergänze die Aussage in deinem Prompt und sende Nachrichten, bei denen sie wahr sein soll, und Nachrichten, bei denen sie falsch sein soll.
-3. Nutze **Peek Prompt**, um zu sehen, welcher Zweig gesendet wurde. Öffne **Decision diagnostics** (Entscheidungsdiagnose) und wähle dann **Test decisions** (Entscheidungen testen), um neue Decision-Antworten zu bekommen, ohne eine Chat-Antwort zu generieren. Gehostete Tests können Geld kosten. Siehe [Entscheidungsaussagen testen](../chats/peek-prompt.md#testing-decision-statements).
+3. Nutze **Peek prompt**, um zu sehen, welcher Zweig gesendet wurde. Öffne **Decision diagnostics** (Entscheidungsdiagnose) und wähle dann **Test decisions** (Entscheidungen testen), um neue Decision-Antworten zu bekommen, ohne eine Chat-Antwort zu generieren. Gehostete Tests können Geld kosten. Siehe [Entscheidungsaussagen testen](../chats/peek-prompt.md#testing-decision-statements).
 4. Passe die Formulierung an und teste erneut. Um die Antworten laufender Generierungen zu sehen, schalte Debug Mode oder das [Debug-Logging](../CONFIGURATION.md#logging-levels) ein.
 
 <a id="limits-and-cost"></a>
 
 ### Grenzen und Kosten
-
-<a id="statement-allowance"></a>
 
 #### Aussagenkontingent
 
@@ -317,7 +307,7 @@ So testest du deine Formulierung:
 
 Aktivierungsfragen von Agenten und die Smart-Antwortreihenfolge sind von dieser Einstellung unabhängig.
 
-In den Plan einer Phase kommen nur Aussagen, die sie nutzen kann: aktivierte Preset-Abschnitte und -Gruppen, ausgewählte Variablenoptionen und Inhalte aktivierter Lorebook-Einträge. Eine feste Bedingung kann eine Aussage ausschließen, etwa `{{#if char == "Dottore" && decision:"..."}}`, solange der Charakter Mira ist. Eine Variablenbedingung tut das nicht, weil sich Variablen beim Prompt-Aufbau ändern können. Aussagen, die von Sticky, Cooldown oder `every:` gehalten werden, belegen keinen Platz. Ausgelassene Aussagen gelten als nein.
+In den Plan einer Phase kommen nur Aussagen, die sie nutzen kann: aktivierte Preset-Abschnitte und -Gruppen, ausgewählte Variablenoptionen und Inhalte aktivierter Lorebook-Einträge. Eine feste Bedingung kann eine Aussage ausschließen, etwa `{{#if char == "Dottore" && decision:"..."}}`, solange der Charakter Mira ist. Eine Variablenbedingung tut das nicht, weil sich Variablen beim Prompt-Aufbau ändern können. Aussagen, die wegen Sticky, Cooldown oder `every:` nicht abgefragt werden, belegen keinen Platz. Ausgelassene Aussagen gelten als nein.
 
 #### Anfragen und Zeit
 
@@ -333,15 +323,9 @@ Marinara verwendet erfolgreiche Antworten normalerweise für denselben Zug und d
 
 Fehlende oder fehlgeschlagene Antworten werden nicht zwischengespeichert. Eine Wiederholung kann deshalb erneut fragen und einen anderen Zweig nehmen. Für Aussagen in Agenten-Prompts gelten dieselben Regeln. Ein manuell wiederholter Agentenlauf verwendet Antworten wieder, die zu seinen Eingaben noch im Cache liegen. Siehe [Decision-Bedingungen im Agenten-Prompt](../agents/custom-agents.md#decision-statements-in-the-agents-prompt).
 
-<a id="prompt-caching"></a>
-
 #### Prompt-Caching
 
-Der Prompt-Cache des Anbieters ist unabhängig von Marinaras Antwort-Cache. Er kann einen unveränderten Anfang des Prompts wiederverwenden, der an dein Chat-Modell geht. Ein wechselnder Decision-Zweig kann die Wiederverwendung ab dieser Stelle verhindern, auch wenn ein früherer unveränderter Teil weiterhin infrage kommen kann. Die Abrechnung hängt vom Anbieter ab.
-
-Setze Decision-Blöcke, die oft wechseln, spät in den Prompt, etwa in Post-History-Anweisungen oder eine Autorennotiz mit geringer Tiefe. Lass eine Decision nur dann weit oben, wenn ihre Antwort selten wechselt. Für Variablenoptionen eines Presets gilt dasselbe, weil ihr Text dort landet, wo `{{name}}` steht.
-
-Bei einem direkten Anthropic-Konto mit eingeschaltetem **Prompt-Caching aktivieren** (Prompt-Caching aktivieren) markiert Marinara das Ende des System-Prompts und eine Chat-Nachricht, die **Cache-Tiefe** (Cache-Tiefe) Nachrichten vor der neuesten liegt (standardmäßig 5). Eine Änderung vor dem Verlauf kann die System-Grenze und den späteren Verlauf ungültig machen. Eine Änderung nach der markierten Verlaufsgrenze kann den zwischengespeicherten Teil erhalten. Hat der Chat eine Zusammenfassung, kommt eine dritte Markierung direkt vor **Past Events** hinzu: Beim Speichern einer neuen Zusammenfassung werden Past Events und der Verlauf erneut gesendet, während der davorliegende System-Prompt weiter aus dem Cache gelesen wird. Claude-Modelle auf OpenRouter erhalten dieselbe Markierung. Die Mindestlänge für den Cache hängt vom Modell ab. Siehe die aktuelle Anleitung des Anbieters zum [Anthropic-Prompt-Caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) oder zum [OpenAI-Prompt-Caching](https://developers.openai.com/api/docs/guides/prompt-caching).
+Der Prompt-Cache des Anbieters, der einen unveränderten Prompt-Anfang wiederverwendet, ist von diesem Antwort-Cache getrennt. Ein geänderter Decision-Zweig kann die Wiederverwendung ab seiner Position verhindern. Setze häufig wechselnde Decision-Blöcke deshalb spät im Prompt ein. Siehe [Abschnitte für Prompt-Caching anordnen](presets.md#order-sections-for-prompt-caching).
 
 <a id="when-a-decision-branch-never-appears"></a>
 
@@ -350,12 +334,12 @@ Bei einem direkten Anthropic-Konto mit eingeschaltetem **Prompt-Caching aktivier
 Die wahrscheinlichsten Ursachen, in dieser Reihenfolge:
 
 1. Es ist kein Decision-Modell ausgewählt. Jede Decision-Bedingung ist falsch. Der Editor zeigt unter jedem Feld, das eine verwendet, eine Warnung.
-2. Das Decision-Modell antwortet nicht: ein falscher Key, kein Guthaben oder ein Anfragelimit bei einer gehosteten Verbindung, ein gestopptes oder zu langsames lokales Modell oder ein installiertes Entscheidungsmodell, das nicht gestartet ist.
-3. Es ist ein Modell, das zuerst nachdenkt und sich vor der Antwort zurückhält.
+2. Das Decision-Modell antwortet nicht: ein falscher Key, kein Guthaben oder ein Anfragelimit bei einer gehosteten Verbindung, ein gestopptes oder zu langsames lokales Modell oder ein installiertes Entscheidungsmodell, das nicht gestartet ist. Siehe die [Fehlerbehebung für Decision-Modelle](../connections/decision-models.md#troubleshooting).
+3. Es ist ein Reasoning-Modell, das standardmäßig keine Prüfungen beantwortet, die vor der Antwort ausgeführt werden.
 4. Zu viele Aussagen in der Planungsphase, mehr als das Kontingent erlaubt.
 5. Es antwortet, aber unterhalb seiner Schwelle. Meist liegt das an der Formulierung.
 
-Prüfe, was **Test** meldet, und sieh mit **Peek Prompt** nach, welche Zweige gesendet wurden. Peek Prompt listet Aussagen auf, die noch keine Antwort haben; sie gelten als nein. Mit Log-Level debug werden jede Aussage, ihre Antwort und ob sie als ja galt protokolliert. Siehe [Log-Stufen](../CONFIGURATION.md#logging-levels). Selten liegt die Lösung im Preset. Meist geht es um die Formulierung oder um einen Zweig mit Inhalt, auf den der Prompt nicht verzichten kann.
+Prüfe, was **Test** meldet, und sieh mit **Peek prompt** nach, welche Zweige gesendet wurden. Peek Prompt listet Aussagen auf, die noch keine Antwort haben; sie gelten als nein. Mit Log-Level debug werden jede Aussage, ihre Antwort und ob sie als ja galt protokolliert. Siehe [Log-Stufen](../CONFIGURATION.md#logging-levels). Die Struktur des Presets ist selten das Problem. Meist liegt es an der Formulierung der Aussage oder an einem Zweig, der Text enthält, den der Prompt jedes Mal braucht.
 
 ## Verwandte Anleitungen
 

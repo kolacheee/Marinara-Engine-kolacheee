@@ -22,7 +22,7 @@ She smiles Hello there.
 
 全局脚本位于 **Regex scripts**(正则脚本) 页面：打开 **Library → Regex scripts**(资料库 → 正则脚本)。页面左侧**按运行顺序**列出脚本，右侧编辑选中的脚本。（在经典布局中，它们位于 **Presets**(预设) 面板的 **Regexes**(正则) 区块。）
 
-### 新建正则脚本的步骤
+<a id="creating-a-regex-script"></a>
 
 1. 打开 **Library → Regex scripts**。
 2. 点击 **New script**(新建脚本)。编辑器会打开新脚本。
@@ -36,6 +36,8 @@ She smiles Hello there.
 
 如果没有成功：**Find Pattern (Regex)** 下方的红色报错会阻止保存。说明模式无效或不安全；见[安全与性能](#safety-and-performance)。
 
+<a id="manage-your-scripts"></a>
+
 ### 管理你的脚本
 
 在 **Regex scripts** 页面上，列表中的每个脚本显示运行序号、名称、模式和一个开关。顶部的 **Import**(导入) 从文件载入脚本，编辑器 **⋯** 菜单中的 **Export**(导出) 保存选中的脚本。
@@ -46,15 +48,17 @@ She smiles Hello there.
 
 在经典布局中，**Regexes** 列表中的每一行显示脚本名称、一个 **AI** 或 **User** 标签、写成 `/pattern/flags` 形式的模式、一个启停开关（即时生效）、**Edit regex**(编辑正则)（铅笔图标）和 **Delete regex**(删除正则)（垃圾桶图标）。没有脚本时，列表显示“No regexes yet”。拖动行的把手可以调整运行顺序。
 
-要查找脚本，在 **Search regexes**(搜索正则) 中输入文字。它会匹配脚本名称和模式，并展开包含匹配项的文件夹。搜索期间不能拖动脚本调整顺序。
+使用 **Search regexes**(搜索正则) 按脚本名称和模式搜索。包含匹配脚本的文件夹会自动打开。搜索时无法拖动脚本调整顺序。
+
+<a id="organize-scripts-in-folders"></a>
 
 ### 用文件夹整理脚本
 
-1. 用 **New Folder**(新建文件夹) 创建文件夹并命名。
+1. 用 **New folder**(新建文件夹) 创建文件夹并命名。
 2. 点击脚本所在行的文件夹图标，打开 **Move to folder**(移到文件夹)。
 3. 选择文件夹。要移回顶层，选择 **No folder (top level)**(无文件夹，顶层)。
 
-点击文件夹名称可以展开或折叠。关闭文件夹的开关后，里面的脚本会在所有聊天中暂停，文件夹标题会显示 **Paused**(已暂停)。各脚本保留自己的开关设置。已启用但位于暂停文件夹中的脚本，会显示灰色开关和 **Paused by folder**(因文件夹暂停) 标签。已暂停文件夹中的子文件夹也会暂停。删除文件夹会将脚本移到上一级文件夹或顶层，脚本继续按各自的开关设置运行。文件夹内可以包含文件夹：见[嵌套文件夹](../characters/library-organization.md#folders-inside-folders)。
+点击文件夹名称可以展开或折叠。关闭文件夹的开关后，里面的脚本会在所有聊天中暂停，文件夹标题会显示 **Paused**(已暂停)。各脚本保留自己的开关设置。已启用的脚本如果位于暂停的文件夹中，开关会变灰，并显示 **Paused by folder**(因文件夹暂停)。暂停的文件夹中的子文件夹也会暂停。删除文件夹会将脚本移到上一级文件夹或顶层，脚本继续按各自的开关设置运行。文件夹里还可以再放文件夹，见[嵌套文件夹](../characters/library-organization.md#folders-inside-folders)。
 
 文件夹不会改变脚本执行顺序。点击 **Execution order**(执行顺序) 按实际执行顺序查看整个列表。拖动脚本的把手可以改变顺序。没有文件夹时，列表已经按执行顺序排列。
 
@@ -65,6 +69,8 @@ She smiles Hello there.
 3. 点击 **Enable selected**(启用所选)、**Disable selected**(禁用所选) 或 **Move to folder**。也可以导出或删除所选脚本。
 
 **Enable selected** 更改的是各脚本的开关。要让已暂停文件夹中启用的脚本再次运行，先恢复该文件夹。
+
+<a id="editor-fields"></a>
 
 ## 编辑器字段
 
@@ -106,17 +112,19 @@ She smiles Hello there.
 - **Whole result**(整个结果)：替换后从整条消息中删掉，包括模式没有匹配到的部分。新脚本默认使用这一项。
 - **Matched text (like SillyTavern)**(匹配的文本（与 SillyTavern 相同）)：只从 `$0`、`{{match}}` 或 `$1` 放回的匹配文本中删掉。你在 **Replace With** 里输入的文字和消息的其余部分保持原样，模式没有匹配到的地方也不会改变。
 
-从 SillyTavern 导入的脚本使用 **Matched text**(匹配的文本)。这个选项出现之前导入的脚本使用 **Whole result**；如果某个脚本现在删掉的内容太多，重新导入它，或改成 **Matched text**。
+从 SillyTavern 导入的脚本使用 **Matched text**(匹配的文本)。如果较早导入的脚本删掉的内容太多，见[旧脚本和旧消息](#older-scripts-and-messages)。
 
 ### Live Test
 
 粘贴示例文本，结果会显示在 **Result:** 下方。Live Test 只检查查找、替换和裁剪的逻辑。生效环节、启停状态、角色范围和深度要在真实聊天中才会评估。模式、替换内容和裁剪字符串里都可以使用 `{{user}}` 和 `{{char}}` 这类宏。在 Live Test 中它们使用示例值。见[宏](../prompts/macros.md)。
 
+<a id="choose-where-a-script-runs"></a>
+
 ## 选择脚本在哪里生效
 
 ### Apply To
 
-**Apply To** 决定脚本盯着聊天的哪一侧。至少要保留一个选项。两个都可以选。
+**Apply To** 决定脚本在聊天的哪一侧运行。至少要保留一个选项。两个都可以选。
 
 - **AI Output**：对 AI 回复生效。
 - **User Input**(用户输入)：对你自己的消息生效。
@@ -156,11 +164,13 @@ She smiles Hello there.
 脚本可以属于特定角色，而不是到处都运行。有两种做法。
 
 - 在编辑器中，开启 **Apply To** 卡片里的 **Specific Characters**(指定角色)，并选择一个或多个角色。开关关闭时，脚本显示“Applies to all characters”。开关开启时，至少要选一个角色。
-- 在角色上：打开角色，切到 **Advanced**(高级) 选项卡，找到 **Regex Scripts**(正则脚本) 卡片。它只列出该角色的脚本，并有自己的 **Create regex**、导入和导出按钮。先保存角色，否则卡片会提示暂时无法添加脚本。
+- 在角色上：打开角色，进入 **Prompts & scripts**(提示词与脚本) 区域，找到 **Regex scripts**(正则脚本)。它只列出该角色的脚本，并有自己的 **Create regex**、导入和导出按钮。先保存角色，否则这里会提示还不能添加脚本。
 
 从这张卡片打开完整编辑器会离开 Character Editor(角色编辑器)。如果角色有未保存的改动，应用会先提醒你。
 
 删除角色时，只限定给该角色的脚本也会删除。限定给多个角色的脚本会保留，并继续限定给其他角色。
+
+<a id="the-per-chat-scoped-regex-scripts-setting"></a>
 
 ### 按聊天生效的限定范围的正则脚本设置
 
@@ -176,9 +186,22 @@ She smiles Hello there.
 
 - 把它设为预设的默认值。
 - 把它保存进你的[默认聊天方案](../chats/settings-profiles.md#choosing-the-default-chat-setup)。
-- 选好它，然后点击 **重置视图** 旁边的收藏布局星标（见[为新聊天选择布局](../chats/chat-settings.md#choosing-a-layout-for-new-chats)）。
+- 选好它，然后点击 **Reset view**(重置视图) 旁边的收藏布局星标（见[为新聊天选择布局](../chats/windows-and-layouts.md#choose-a-layout-for-new-chats)）。
 
 模式下方，面板会列出每个角色的限定脚本，每条都有一个开关。这个开关属于脚本本身，所以会在所有聊天里改变这条脚本。模式控制的是显示侧的脚本。提示词脚本始终跟随正在生成回复的那个角色。
+
+<a id="limit-a-script-to-prompt-presets"></a>
+
+## 把脚本限定给提示词预设
+
+脚本也可以只在使用某些提示词预设时运行。有两种做法。
+
+- 在编辑器中，开启 **Apply To** 卡片里的 **Specific Prompt Presets**(指定提示词预设)，再用 **Add prompt preset…**(添加提示词预设…) 选择一个或多个预设。之后，只有其中一个预设启用时，脚本才会运行。关闭开关时，脚本会显示“应用于所有提示词预设”。开启时，至少要选择一个预设。
+- 在预设上：打开预设，进入 **Regex**(正则) 区域。其中的 **Regex scripts** 卡片列出关联到该预设的脚本。点击 **Create regex** 可创建一条从一开始就关联到该预设的脚本，也可以用 **Add existing script**(添加现有脚本) 关联已有脚本。
+
+把全局脚本关联到某个预设后，它就不会再随其他预设运行。同一区域还有该预设的 **Scoped regex default**，见[预设](../prompts/presets.md)。
+
+<a id="import-and-replace-scripts"></a>
 
 ## 导入和替换脚本
 
@@ -205,7 +228,9 @@ Marinara 能读取打包在 SillyTavern 角色卡里的正则脚本。导入角�
 4. 导入更新后的脚本包。
 5. 如果用文件夹存放这个脚本包，把新脚本移进去。
 
-删除失败的脚本会保持选中，方便重试。未选中的脚本保留不动。预设关联仍可在正则编辑器中使用。
+删除失败的脚本会保持选中，方便重试。未选中的脚本保留不动。要让新脚本只随某些提示词预设运行，见[把脚本限定给提示词预设](#limit-a-script-to-prompt-presets)。
+
+<a id="safety-and-performance"></a>
 
 ## 安全与性能
 
@@ -225,6 +250,13 @@ Regex pattern is unsafe: avoid nested quantifiers, ambiguous quantified alternat
 单个重复，比如 `a+` 或 `(a+)`，或者一个宽泛通配写法，比如单独一个 `.*`，都没有问题。
 
 即使是安全的模式，在长消息上每次替换也有时间上限。如果某条脚本在一条消息上耗时太久，应用只会在这条消息上跳过该脚本。脚本保持开启，下一条消息还会再试。新模式先在 **Live Test** 中用简短的示例文本测试一遍。
+
+<a id="older-scripts-and-messages"></a>
+
+## 旧脚本和旧消息
+
+- 较早导入的脚本中的 **Trim from**：在 **Trim from** 出现之前导入的脚本使用 **Whole result**。如果其中某条脚本删掉的内容太多，重新导入它，或切换为 **Matched text**。
+- 以前发送的消息：部分旧消息保存的文本里已经写入了 **Only Display** 和 **Both** 脚本的处理结果。这些消息按保存时的样子显示，不会重复应用脚本。
 
 ## 相关指南
 

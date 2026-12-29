@@ -96,10 +96,12 @@
 - **显示消息数量** 在聊天列表每行末尾显示该聊天的消息数量。默认开启。
 - **Show Android status bar**(显示 Android 状态栏) 在 Android 应用里显示手机状态栏。
 
+<a id="effects"></a>
+
 ## 效果
 
-- **Dynamic weather effects (rain, snow, fog, etc.)**(动态天气效果（雨、雪、雾等）) 默认开启。它会根据故事里的天气和时段显示天气效果，需要为这个聊天开启 **World State**(世界状态) 智能体。见[智能体：聊天里的 AI 帮手](../agents/agents-overview.md)。
-- **Reduce ambient effects**(减少环境特效) 会停止装饰性动画、粒子、轮换预览和文字逐渐显现的效果。
+- **Dynamic weather effects (rain, snow, fog, etc.)**(动态天气效果（雨、雪、雾等）) 默认开启。它根据故事里的天气和时段显示天气，这些信息由 **World State** 智能体维护。在 Roleplay 聊天里，也可以不用智能体，自己选择天气：见[自己设置天气](../roleplay/backgrounds.md#set-the-weather-yourself)。
+- **Reduce ambient effects**(减少环境特效) 会停止装饰性动画、粒子、轮换预览和文字逐渐显现的效果。在桌面应用的[托盘图标菜单](../installation/desktop-app.md#use-the-tray-icon)里关闭 **硬件加速** 时，应用会开启这项设置。你可以再把它关掉。
 - **以文本显示掷骰**（默认关闭）把每次掷骰显示为一行简短文字，包含骰子、各次结果和总数，替代骰子动画。掷骰仍会进行，模型和游戏也照常收到结果。适用于所有聊天模式，包括技能检定中的骰子。
 - **Reduced paint effects**(降低绘制特效) 会简化开销大的半透明面板和阴影，让性能较弱的设备也能保持流畅。
 
@@ -116,6 +118,8 @@
 板块末尾的选择器显示当前打开聊天的背景（或 **Default background**(默认背景)），以及最多三张 **Recent**(最近使用) 的背景。点击图片即可在当前聊天中使用，或点击 **Browse library**(浏览背景库) 另选一张。在聊天中，**Chat settings → Background**(聊天设置 → 背景) 的作用相同。
 
 见[背景库](chat-backgrounds.md)。
+
+<a id="chat-buttons--windows"></a>
 
 ## 聊天按钮与窗口
 

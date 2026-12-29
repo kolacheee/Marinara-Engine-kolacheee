@@ -18,7 +18,7 @@ Ces agents utilisent le RAG (retrieval-augmented generation, génération augmen
 | Idéal pour | Les sources modestes, ou un résumé bien net | Les gros lorebooks dont les entrées sont bien décrites |
 
 - **Knowledge Retrieval** lit chaque entrée activée des lorebooks que tu as choisis, plus les fichiers téléversés, et demande à l'IA de résumer les faits qui collent aux messages récents. Il coûte plus cher, car l'IA lit tout le texte source.
-- **Knowledge Router** construit un petit catalogue de tes entrées. Chaque ligne contient un identifiant, un nom, quelques mots-clés et un court résumé. L'IA choisit des entrées dans le catalogue, et Marinara les ajoute en entier. L'IA ne lit jamais toutes les entrées : l'agent Router reste donc économique avec un gros lorebook.
+- **Knowledge Router** construit un petit catalogue de tes entrées. Chaque ligne du catalogue contient un identifiant, un nom, quelques mots-clés et un court résumé. L'IA choisit des entrées dans le catalogue, et Marinara les ajoute en entier. L'IA ne lit jamais toutes les entrées : l'agent Router reste donc économique avec un gros lorebook.
 
 Tu peux ajouter les deux à un même chat, mais ils se recoupent et font grimper le coût. L'éditeur d'agents t'avertit quand les deux sont configurés. Choisis-en un.
 
@@ -28,13 +28,15 @@ Avant de commencer : installe l'agent depuis **Library → Agents** (Bibliothèq
 
 1. Dans un chat Roleplay, ouvre **Réglages du chat**.
 2. Repère la section **Agents** et active **Activer les agents**.
-3. Clique sur **Add Agent** (ajouter un agent).
+3. Clique sur **Ajouter un agent**.
 4. Ouvre le groupe **Mémoire et univers** et choisis **Knowledge Retrieval** ou **Knowledge Router**.
 5. Dans la fenêtre de configuration, choisis tes sources (voir plus bas).
 
 La carte de réglages de l'agent apparaît alors dans **Agents**, et l'agent tourne à chaque nouveau tour. Pendant que Knowledge Retrieval travaille, l'indicateur de progression peut afficher **Retrieving knowledge...**.
 
 > **Remarque :** ces agents ne tournent que sur les nouveaux tours. Ils ne se relancent pas quand tu régénères une réponse.
+
+<a id="choose-the-sources"></a>
 
 ## Choisir les sources
 
@@ -53,6 +55,8 @@ Les types pris en charge sont `.txt`, `.md`, `.csv`, `.json`, `.xml`, `.html`, `
 
 - Tout fichier autre qu'un PDF est lu comme du texte brut. Un fichier qui n'est pas du texte, par exemple une image renommée en `.txt`, se téléverse mais n'apporte qu'un contenu illisible.
 - Un PDF scanné ou composé uniquement d'images n'a pas de couche de texte. L'agent insère alors un texte de remplacement au lieu du contenu. Utilise un PDF dont le texte est sélectionnable, ou active **Rechercher dans les fichiers par page** avec un modèle d'embedding capable de lire les images (voir ci-dessous).
+
+<a id="search-files-by-page"></a>
 
 ## Rechercher dans les fichiers par page
 
@@ -78,14 +82,14 @@ C'est surtout important pour Knowledge Router, qui choisit les entrées d'après
 
 L'agent Router se sert de la description uniquement pour choisir les entrées. Elle n'est pas envoyée à l'IA principale comme contenu narratif. Sans description, l'agent Router se rabat sur le début du contenu de l'entrée, ce qui est moins précis.
 
-Quand tu choisis des lorebooks source pour l'agent Router, une étiquette de couverture apparaît à côté de **Fixed source override**, par exemple **75% described (9/12)**. Le point est vert à partir de 75 %, orange de 25 % à 74 %, et rouge en dessous de 25 %. Elle affiche **No entries yet** pour des lorebooks vides. Vise le vert.
+Quand tu choisis des lorebooks source pour l'agent Router, une étiquette de couverture apparaît à côté de **Fixed source override**, par exemple **75% described (9/12)**. Le point est vert à partir de 75 %, orange de 25 % à 74 %, et rouge en dessous de 25 %. L'étiquette affiche **Pas encore d'entrées** pour des lorebooks vides. Vise le vert.
 
 ## Facultatif : présélectionner par le sens
 
 Knowledge Router peut aussi repérer des entrées candidates par le sens, et pas seulement par mot-clé. Il s'appuie pour cela sur un embedder, un petit modèle qui transforme le texte en nombres pour que Marinara puisse comparer le sens. L'agent Router fonctionne sans lui.
 
 1. Ouvre l'éditeur de lorebook et repère **Semantic search (embeddings)** (recherche sémantique).
-2. Choisis une connexion qui dispose d'un modèle d'embedding. Si tu as défini une tâche **Embeddings** sur la page **Tâches** de **Connexions**, elle est sélectionnée pour toi, sauf si tu as déjà choisi une autre source.
+2. Choisis une connexion qui dispose d'un modèle d'embedding. Si tu as défini la tâche **Embeddings** dans l'onglet **Jobs** (tâches) de **Connections** (Connexions), elle est sélectionnée pour toi, sauf si tu as déjà choisi une autre source.
 3. Utilise la même source d'embeddings que ta connexion de chat. Les vecteurs d'une taille différente sont ignorés.
 4. Clique sur le bouton de vectorisation. Il indique combien d'entrées n'ont pas encore de vecteurs. **Re-vectorize all** (tout revectoriser) refait toutes les entrées.
 

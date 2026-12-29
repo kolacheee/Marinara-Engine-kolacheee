@@ -48,6 +48,8 @@ Wenn es nicht funktioniert hat:
 - **The service is busy, or your credit is used up.** Lade auf der Website des Dienstes Guthaben auf, oder warte und versuch es erneut.
 - **Marinara could not reach** den Dienst. Prüf deine Internetverbindung und klick dann auf **Try again**.
 
+<a id="adding-a-proxy"></a>
+
 ### Einen Proxy hinzufügen
 
 Ein Proxy ist ein Server, der deine Anfragen an ein Modell weiterleitet, etwa ein Reverse-Proxy einer Community. Die meisten Proxys akzeptieren das Anfrageformat von OpenAI. Nutze den Tab **Proxy** auch für jede andere OpenAI-kompatible Adresse: ein Gateway, einen gehosteten Dienst, der nicht in der Liste steht, oder eine eigene URL, die dir jemand gegeben hat.
@@ -61,6 +63,8 @@ Einen Proxy, der nur das Format von Claude oder Gemini versteht, richtest du unt
 
 **Verbindung bearbeiten** nennt vor dem Dienstnamen, wo das Modell der Verbindung läuft (**Onlinedienst**, **Proxy** oder **Auf diesem Rechner**). Das richtet sich nach der Adresse, nicht nach dem Tab, den du verwendet hast: Eine Adresse auf diesem Rechner wie `http://127.0.0.1:5001/v1` zeigt **Auf diesem Rechner**, auch wenn du sie unter **Proxy** hinzugefügt hast.
 
+<a id="optional-connection-fields"></a>
+
 ### Optionale Verbindungsfelder
 
 Lass diese Felder leer, solange du sie nicht brauchst. Beim Schritt für den Key ist der Name der Fenstertitel: Klick darauf, um ihn zu ändern. Die übrigen Felder findest du in diesem Schritt unter **Weitere Optionen**.
@@ -71,6 +75,8 @@ Lass diese Felder leer, solange du sie nicht brauchst. Beim Schritt für den Key
 - **Parallele Anfragen**: wie viele Anfragen gleichzeitig laufen. Leer bedeutet kein Limit – außer bei einer OpenAI-kompatiblen Verbindung auf deinem eigenen Rechner oder in deinem Heimnetzwerk (oder einer als selbst gehostet markierten Verbindung). Dort bedeutet leer: zwei Anfragen gleichzeitig. Erlaubt sind Werte von 1 bis 16. Warten Anfragen auf einen freien Platz, kommen sie in dieser Aufgabenreihenfolge dran: zuerst Agenten, die vor der Antwort laufen, dann die Antwort, dann Agenten, die parallel dazu oder danach laufen, und schließlich alles andere. Bei zwei oder mehr parallelen Anfragen bleibt immer ein Platz für die Antwort frei.
 
 Manche Dienste nutzen statt eines Keys eine Anmeldung auf deinem Rechner. Sie tragen die Markierung **Sign in** und haben kein Key-Feld. Siehe [Abo-Verbindungen für Claude, ChatGPT und Grok](subscription-clis.md). Für einen Server auf deinem eigenen Rechner siehe [Ein lokales oder selbst gehostetes Modell verbinden](local-self-hosted.md). Nach einem fehlgeschlagenen Test erscheint **Continue anyway** (trotzdem fortfahren). Damit speicherst du die Verbindung ohne bestandenen Test.
+
+<a id="adding-a-music--sound-effects-connection"></a>
 
 ### Eine Verbindung für Musik & Soundeffekte hinzufügen
 
@@ -103,6 +109,8 @@ Jede Verbindung hat eine Schaltfläche **⋯** mit **Verbindung bearbeiten**, **
 
 Eine **Verbindung** ist ein gespeicherter Key, eine gespeicherte Anmeldung oder eine gespeicherte Adresse für einen Dienst. Nutzt du zwei Keys für denselben Dienst, hast du zwei Verbindungen. Ein **Modell** ist ein einzelnes KI-Modell, das du aus einer Verbindung gespeichert hast. Jedes gespeicherte Modell behält seine eigenen Einstellungen.
 
+<a id="choosing-the-model-for-each-job"></a>
+
 ## Das Modell für jede Aufgabe wählen
 
 Eine Aufgabe ist etwas, das ein Modell für dich erledigt. Um alle zu sehen, klick auf der Verbindungsseite unter **Hauptmodell** auf **Aufgaben ›**. Die Seite **Aufgaben** listet jede Aufgabe mit ihrer Funktion auf:
@@ -120,10 +128,11 @@ Eine Aufgabe ist etwas, das ein Modell für dich erledigt. Um alle zu sehen, kli
 | **Embeddings** | Findet alte Nachrichten und Lore nach Bedeutung |
 | **Bilder lesen** | Beschreibt Bilder, die du sendest |
 
-Die Seite ordnet sie unter **Hauptmodell**, **Eigenes Modell** (Aufgaben mit eigenem Modell), **Folgt einer anderen Aufgabe** (die meisten Aufgaben nutzen Main) und **Aus oder nicht eingerichtet** ein. Eine Aufgabe braucht nur dann ein eigenes Modell, wenn sie etwas anderes als Main nutzen soll.
+Die Seite sortiert sie in **Hauptmodell**, **Eigenes Modell** (Aufgaben mit eigenem Modell), **Folgt einer anderen Aufgabe** (die meisten Aufgaben nutzen das Hauptmodell) und **Aus oder nicht eingerichtet**. Eine Aufgabe braucht nur dann ein eigenes Modell, wenn sie etwas anderes als das Hauptmodell nutzen soll.
 
-Neben Main, Agenten und den Medienaufgaben gibt es auf der Seite **Bilder lesen** und **Zeitplan**. **Zeitplan** ist das Modell, das Zeitpläne für Charaktere schreibt (siehe [Zeitpläne](../conversation/schedules.md)); solange kein Modell gewählt ist, nutzt es das Chat-Modell, danach Main.
-Um das Modell für eine Aufgabe zu ändern, klick auf der Seite **Aufgaben** auf sie. **Modell für** diese Aufgabe öffnet sich. Zu **Entscheidung** und **Embeddings** siehe auch [Decision-Modelle](decision-models.md) und [Unterstützte KI-Anbieter](providers-reference.md#embeddings). **Diktat** öffnet die Spracheinrichtung.
+Neben Main, Agents und den Medienaufgaben enthält die Seite **Bilder lesen** und **Zeitpläne**. **Zeitpläne** ist das Modell, das Charakterzeitpläne schreibt (siehe [Zeitpläne](../conversation/schedules.md)); solange es kein Modell hat, folgt es dem Chat-Modell und dann Main.
+
+Um das Modell für eine Aufgabe zu ändern, klick sie auf der Seite **Aufgaben** an. Dann öffnet sich **Modell für** diese Aufgabe. Zu **Decision** und **Embeddings** siehe auch [Entscheidungsmodelle](decision-models.md) und [Unterstützte KI-Anbieter](providers-reference.md#embeddings). **Diktat (Speech to Text)** öffnet die Spracheinrichtung.
 
 In **Model for**:
 
@@ -139,6 +148,8 @@ Eine Funktion, die ohne eine bestimmte Art von Modell nicht arbeiten kann, zeigt
 ## Eine Verbindung testen
 
 **Connect** testet den Key bereits. Um später erneut zu testen, klick an der Verbindung auf **⋯** und wähl **Verbindung bearbeiten**. Key und Adresse werden beim Tippen erneut geprüft, noch vor dem Speichern. Verbindungen, die sich so nicht prüfen lassen, etwa Anmelde- und Mediendienste, haben dort stattdessen eine Schaltfläche **Verbindung testen**.
+
+<a id="choosing-a-model-for-one-chat"></a>
 
 ## Ein Modell für einen einzelnen Chat wählen
 
@@ -158,7 +169,7 @@ Schlägt ein Test oder eine Nachricht fehl, prüf zuerst diese Punkte:
 - Ein falscher oder abgelaufener Key. Klick an der Verbindung auf **⋯**, wähl **Schlüssel ersetzen** und füge den Key erneut ein. Eine Verbindung ohne Key zeigt **Schlüssel erforderlich**.
 - Eine ausgeschaltete Verbindung. Sie zeigt **Off**. Klick auf **⋯**, wähl **Verbindung bearbeiten** und schalte **Diese Verbindung verwenden** ein.
 - Ein Key von einem anderen Dienst. Jeder Dienst braucht seinen eigenen Key.
-- Eine blockierte **Address**. Bleibt das Feld leer, gilt die eigene Adresse des Dienstes.
+- Eine blockierte **Adresse**. Lass das Feld leer, um die eigene Adresse des Dienstes zu verwenden.
 
 Weitere Lösungen stehen unter [Fehlerbehebung in Marinara Engine](../TROUBLESHOOTING.md).
 

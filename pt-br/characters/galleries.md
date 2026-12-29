@@ -1,6 +1,6 @@
 # Galerias de personagem e de persona
 
-A **Galeria**, parte da aba **Imagens** dos editores de personagem e de persona, guarda imagens e vídeos vinculados a um personagem ou a uma persona, e eles continuam lá mesmo se você excluir chats. Use a aba para fichas de referência, variações de roupa e pacotes de imagens importados. Você também pode criar novas imagens com IA e marcar uma imagem da galeria como emoji personalizado, sticker (figurinha) ou plano de fundo que acompanha o personagem em todos os chats.
+A **Galeria**, parte da aba **Imagens** dos editores de personagem e de persona, armazena imagens e vídeos junto de um personagem ou de uma persona, para que não sejam excluídos quando você excluir chats. Use a aba para fichas de referência, variações de roupa e pacotes de imagens importados. Você também pode criar novas imagens com IA e marcar uma imagem da galeria como emoji personalizado, sticker (figurinha) ou plano de fundo que acompanha o personagem em todos os chats.
 
 ## Encontre a Galeria
 
@@ -11,7 +11,7 @@ A galeria tem duas sub-abas:
 - **Images** guarda as imagens que você envia.
 - **Videos** guarda os vídeos que você envia, mais os vídeos de cena e os trechos de chamada de vídeo ligados a este personagem.
 
-A galeria do próprio chat é outra coisa. Ela guarda as ilustrações de cena e os anexos gerados daquele chat. Deixe lá a arte passageira de cena e aqui a arte definitiva.
+A galeria do próprio chat é outra coisa. Ela guarda as ilustrações de cena e os anexos gerados daquele chat. Deixe lá a arte temporária de cena e aqui a arte que você quer manter por mais tempo.
 
 ### Adicionar imagens
 
@@ -43,11 +43,22 @@ Os tipos compatíveis são MP4, WebM e MOV. Os vídeos mais recentes aparecem pr
 Antes de começar: adicione uma conexão de geração de imagens.
 
 1. Abra **Imagens → Galeria** e clique em **Gerar com IA**.
-2. Escolha um **Tipo** e edite o prompt se quiser outro visual ou lugar.
-   A linha **Estilo** abaixo do modelo de imagem mostra o estilo de arte que a imagem terá. Selecione **Alterar** para usar outro estilo só nesta imagem. Veja [Estilo para uma imagem](../media/style-profiles.md#style-for-one-picture).
+2. Escolha um **Tipo** e edite o prompt se quiser outro visual ou lugar. A linha **Estilo** abaixo do modelo de imagem mostra o estilo de arte que a imagem terá. Selecione **Alterar** para usar outro estilo só nesta imagem. Veja [Estilo para uma imagem](../media/style-profiles.md#style-for-one-picture). Quando o modelo consegue trabalhar a partir de imagens, **Referências** guarda as imagens enviadas a ele. Veja [Escolher imagens de referência](#choose-reference-pictures).
 3. Para uma folha de stickers ou emojis, liste os nomes em **Figurinhas a desenhar** ou **Emojis a desenhar**, separados por vírgulas. Cabem até 16 em uma folha.
 4. Clique em **Gerar**.
 5. Clique em **Salvar como plano de fundo**, **Salvar figurinhas** ou **Salvar emojis**, ou em **Salvar como ficha de personagem**.
+
+<a id="choose-reference-pictures"></a>
+
+### Escolher imagens de referência
+
+A linha **Referências** fica nesta janela e no gerador de sprites. Ela começa com o avatar ou a ficha visual do personagem quando o tipo de imagem os usa.
+
+1. Clique em **Add** (adicionar). Escolha imagens em **Galeria** ou arquivos em **Dispositivo**. Você também pode soltar imagens em qualquer lugar da janela.
+2. Diga para que serve cada imagem: **Semelhança**, **Roupa**, **Pose**, **Local**, **Estilo** ou **Outro**. Marinara acrescenta isso ao prompt, como em "Picture 2: outfit to wear".
+3. Arraste as imagens para mudar a ordem.
+
+Um modelo só aceita uma certa quantidade de imagens. As que passam do limite ficam marcadas com **Não enviada**. Arraste uma para o começo para enviá-la, ou clique em **Remover excedentes**. Um modelo que desenha só a partir do prompt avisa isso e mantém as suas escolhas, caso você troque de modelo.
 
 ### Corrigir o recorte de uma folha
 
@@ -100,9 +111,11 @@ As imagens criadas em um chat podem ser movidas para cá a partir da Galeria do 
 
 Exportar como **Marinara Native** mantém todas as marcações (emoji, sticker e plano de fundo) junto com a galeria.
 
+<a id="describe-pictures"></a>
+
 ## Descrever imagens
 
-Qualquer imagem da galeria pode ter uma descrição curta do que mostra. Os chats de Conversation usam as descrições dos emojis e stickers marcados para escolher quais oferecer (veja [Descrever emojis e stickers](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers)). A descrição fica salva com a imagem e acompanha uma exportação **Marinara Native**.
+Qualquer imagem da galeria pode ter uma descrição curta do que mostra. Os chats de Conversation usam as descrições dos emojis e stickers marcados para escolher quais oferecer (veja [Descreva emojis e stickers](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers)). A descrição é salva com a imagem e incluída em uma exportação **Marinara Native**.
 
 - Para escrever uma, clique no botão de tag no canto superior esquerdo da imagem e escolha **Adicionar descrição**, ou **Editar descrição** para alterá-la.
 - Para a IA escrever as descrições, clique em **Selecionar imagens**, escolha as imagens e clique em **Descrever com IA**. O modelo de **Leitura de imagens** examina cada uma e escreve uma descrição curta. Se algumas já tiverem descrição, escolha descrever só as que estão sem descrição ou todas de novo.
@@ -155,7 +168,7 @@ Nada é baixado até você clicar no botão. Só são salvas imagens PNG, JPEG, 
 
 ## Quais vídeos aparecem na lista
 
-A sub-aba **Videos** lista os vídeos de cena gerados em chats com este personagem e os trechos de chamada de vídeo. O personagem que lista um vídeo depende da origem dele:
+A sub-aba **Videos** lista os vídeos de cena gerados em chats com este personagem e os trechos de chamada de vídeo. As galerias que listam um vídeo dependem da origem do vídeo:
 
 - Uma mensagem de vídeo do Conversation aparece na lista dos personagens que ela mostra: o que a enviou e qualquer um que ela cite pelo nome. Basta o primeiro nome quando ninguém mais no chat tem o mesmo, desde que ele esteja escrito com letra maiúscula. Todos do chat entram quando o texto pede uma foto ou selfie em grupo. Nomes entre aspas não contam.
 - A galeria da sua persona só lista um trecho quando ele cita a sua persona.

@@ -19,15 +19,28 @@ Co zobaczysz: otworzy się nowy czat i możesz napisać pierwszą wiadomość.
 
 Jeśli nie masz jeszcze połączenia, Marinara najpierw otwiera okno dodawania połączenia.
 
-Marinara nie zawiera AI online. Większość osób łączy się z usługą online. Możesz też pobrać **Sidecar**, wbudowany model, który działa bez klucza API na komputerze z uruchomioną aplikacją Marinara. Nadaje się do lekkich zadań pomocniczych, takich jak trackery, a nie do prowadzenia czatów. Zobacz [Konfiguracja Sidecar](../connections/local-model.md).
+Marinara nie zawiera AI online. Większość osób łączy się z usługą online. Możesz też pobrać **Sidecar**, wbudowany model, który działa bez klucza API na komputerze z uruchomioną aplikacją Marinara. Nadaje się do drobnych zadań pomocniczych, takich jak trackery, a nie do czatów. Zobacz [Konfiguracja Sidecar](../connections/local-model.md).
 
-Przy pierwszym otwarciu aplikacji Marinara Engine uruchamia się krótkie oprowadzenie z przewodnikiem. Zobacz [Samouczek przy pierwszym uruchomieniu](tutorial.md). Któryś krok sprawia kłopot? Zapytaj Professor Mari, wbudowaną asystentkę: [Professor Mari, twoja asystentka w aplikacji](professor-mari.md).
+Przy pierwszym otwarciu Marinara pyta o twój język. Potem uruchamia się krótkie oprowadzenie z przewodnikiem. Zobacz [Samouczek przy pierwszym uruchomieniu](tutorial.md). Jego ostatnia karta proponuje [wprowadzenie do roleplayu z AI](tutorial.md#play-the-introduction-to-ai-roleplay), które pomaga stworzyć pierwszą postać i pierwszy czat. Możesz je też zacząć później z **Poznaj silnik** na stronie głównej. Któryś krok sprawia kłopot? Zapytaj Professor Mari, wbudowaną asystentkę: [Professor Mari, twoja asystentka w aplikacji](professor-mari.md).
+
+<a id="choose-your-language"></a>
+
+### Wybór języka
+
+Nowa instalacja przede wszystkim pokazuje języki, każdy pod jego własną nazwą. Jeśli język twojego urządzenia jest na liście, jest już zaznaczony.
+
+1. Wybierz język.
+2. Kliknij **Continue** (kontynuuj). Każdy język poza angielskim pobiera się raz, więc ten krok wymaga połączenia z internetem.
+
+Jeśli pobieranie się nie uda, kliknij **Try again** (spróbuj ponownie) albo **Continue in English** (kontynuuj po angielsku). Język możesz później zmienić w **Ustawienia → Ogólne → Język**.
+
+<a id="finding-your-way-around"></a>
 
 ## Poruszanie się po aplikacji
 
 Marinara ma dwa stałe miejsca, które pozostają na swoich pozycjach niezależnie od motywu:
 
-- **Górny pasek.** Po lewej są logo Marinara, które przenosi na Stronę główną (podświetla się po najechaniu wskaźnikiem), i zakładka dla każdego otwartego czatu, postaci lub strony. Po prawej przycisk **+** (wyszukiwanie albo <kbd>Ctrl</kbd>+<kbd>K</kbd>, <kbd>⌘</kbd>+<kbd>K</kbd> na Macu) pozwala znaleźć lub otworzyć wszystko: czat, postać, skrypt regex, tło, ustawienie, przewodnik albo pytanie do Professor Mari. Dalej przycisk z naleśnikami 🥞 (**AIO**, skrót od All-in-one) pokazuje prompt wysyłany przez czat (zobacz [AIO](../prompts/prompt-viewer.md)). Następne są **Dokumentacja** z tymi przewodnikami, **Ustawienia czatu**, gdy czat jest otwarty, oraz **Biblioteka**, która otwiera pasek boczny w widoku Biblioteki. Gdy pasek boczny jest widoczny, przycisk jest podświetlony (także w widoku Czaty) i ukrywa go po ponownym naciśnięciu. Żeby umieścić pasek boczny po lewej stronie, zobacz ustawienie **Strona biblioteki** w przewodniku [Ustawienia wyglądu](../appearance/appearance-settings.md); przycisk **Biblioteka** przenosi się wtedy na lewą stronę górnego paska, obok logo.
+- **Górny pasek.** Po lewej są logo Marinara, które przenosi na Stronę główną (podświetla się po najechaniu wskaźnikiem), i zakładka dla każdego otwartego czatu, postaci lub strony. Po prawej przycisk **+** (wyszukiwanie albo <kbd>Ctrl</kbd>+<kbd>K</kbd>, <kbd>⌘</kbd>+<kbd>K</kbd> na Macu) pozwala znaleźć lub otworzyć wszystko: czat, postać, skrypt regex, tło, ustawienie, poradnik albo pytanie do Professor Mari (zobacz [Wyszukiwanie](search.md)). Dalej przycisk z naleśnikami 🥞 (**AIO**, skrót od All-in-one) pokazuje prompt wysyłany przez czat (zobacz [AIO](../prompts/prompt-viewer.md)). Następne są **Dokumentacja** z tymi przewodnikami, **Ustawienia czatu**, gdy czat jest otwarty, oraz **Biblioteka**, która otwiera pasek boczny w widoku Biblioteki. Gdy pasek boczny jest widoczny, przycisk jest podświetlony (także w widoku Czaty) i ukrywa go po ponownym naciśnięciu. Żeby umieścić pasek boczny po lewej stronie, zobacz ustawienie **Strona biblioteki** w przewodniku [Ustawienia wyglądu](../appearance/appearance-settings.md); przycisk **Biblioteka** przenosi się wtedy na lewą stronę górnego paska, obok logo.
 - **Pasek boczny** po prawej ma u góry przełącznik **Czaty | Biblioteka**. **Czaty** pokazują twoje czaty na zakładkach **Conversation**, **Roleplay** i **Game** (zobacz [Zarządzanie listą czatów](../chats/managing-chats.md)). **Biblioteka** zawiera **Postacie**, **Persony**, **Księgi wiedzy**, **Presety**, **Konfiguracje czatu**, **Skrypty regex**, **Połączenia**, **Agenci**, **Własne narzędzia** i **Zasoby**, a dalej **Ustawienia** i **Rozszerzenia**. Wybierz pozycję, żeby otworzyć jej stronę pośrodku.
 
 Gdy aplikacja Engine pracuje nad czymś, czego akurat nie oglądasz, na górnym pasku po lewej od **+** pojawia się oznaczenie **Working** (praca w toku) (na telefonie okrągły przycisk z liczbą). Kliknij je, żeby zobaczyć, co działa i z jakim modelem:
@@ -53,13 +66,17 @@ Ekran główny widać wtedy, gdy nie jest otwarty żaden czat. U góry są powit
 
 W klasycznym układzie (po wyłączeniu opcji **Ustawienia → Wygląd → Motyw → Nowy układ (podgląd przebudowy interfejsu)**) ekran główny wygląda jak przeglądarka internetowa: ma zakładki, pasek wyszukiwania i skróty do **Discord**, **Wesprzyj**, **Twórcy**, **Dokumentacja**, **Samouczek**, **FAQ**, **Osiągnięcia** i **Widgety**.
 
+<a id="choose-a-chat-mode"></a>
+
 ## Wybór trybu czatu
 
 Tryb wybierasz przy rozpoczynaniu czatu.
 
 - **Conversation**: zwykły czat z AI w stylu komunikatora. Zobacz [Tryb Conversation: pierwsze kroki](../conversation/getting-started.md).
 - **Roleplay**: opowieść z jedną lub kilkoma postaciami. Aplikacja śledzi scenę, na przykład miejsce i czas. Zobacz [Tryb Roleplay: pierwsze kroki](../roleplay/getting-started.md).
-- **Game**: gra jednoosobowa. AI występuje jako Game Master (mistrz gry), który opowiada historię. Dostajesz grupę towarzyszy (drużynę), rzuty kośćmi, mapy i zadania. Zobacz [Game Mode: pierwsze kroki](../game/getting-started.md).
+- **Game**: gra jednoosobowa. AI występuje jako Game Master (mistrz gry), który prowadzi narrację. Dostajesz grupę towarzyszy (drużynę), rzuty kośćmi, mapy i zadania. Zobacz [Game Mode: pierwsze kroki](../game/getting-started.md).
+
+<a id="home-widgets"></a>
 
 ## Widgety ekranu głównego
 
@@ -89,6 +106,8 @@ Każdy widget ma jedną nazwę: tytuł karty na ekranie głównym, który jest t
 | **Postać dnia** | Jedna postać z twojej biblioteki, z przyciskami **Rozpocznij czat** i **Zobacz postać**. | Nie |
 | **W tej chwili** | Dzisiejsza data i godzina. | Nie |
 | **Osiągnięcia** | Twoje ostatnie i najbliższe osiągnięcia. Wymaga włączonego ustawienia Osiągnięcia. | Nie |
+
+<a id="things-to-try"></a>
 
 ## Do wypróbowania
 

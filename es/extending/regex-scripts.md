@@ -10,7 +10,7 @@ Ejemplo: algunos modelos envuelven las acciones entre asteriscos.
 *She smiles* Hello there.
 ```
 
-Copia este patrón tal cual: `\*([^*]+)\*`. Reemplázalo por `$1`, y los asteriscos desaparecen mientras el texto de dentro se conserva:
+Copia este patrón tal cual: `\*([^*]+)\*`. Reemplázalo por `$1` para quitar los asteriscos y conservar el texto de dentro:
 
 ```text
 She smiles Hello there.
@@ -22,7 +22,7 @@ She smiles Hello there.
 
 Tus scripts globales están en la página **Regex scripts** (Scripts regex): abre **Library → Regex scripts** (Biblioteca → Scripts regex). La página enumera tus scripts a la izquierda, **en orden de ejecución**, y permite editar el seleccionado a la derecha. (En el diseño clásico, están en la sección **Regexes** del panel **Presets**.)
 
-### Cómo crear un script de regex
+<a id="creating-a-regex-script"></a>
 
 1. Abre **Library → Regex scripts**.
 2. Haz clic en **New script** (Nuevo script). El editor se abre en el script nuevo.
@@ -36,6 +36,8 @@ Tus scripts globales están en la página **Regex scripts** (Scripts regex): abr
 
 Si no funcionó: un error rojo bajo **Find Pattern (Regex)** bloquea el guardado. El patrón no es válido o no es seguro; consulta [Seguridad y rendimiento](#safety-and-performance).
 
+<a id="manage-your-scripts"></a>
+
 ### Gestionar tus scripts
 
 En la página **Regex scripts**, cada script de la lista muestra su número de ejecución, su nombre, su patrón y un interruptor de activar/desactivar. **Import** (Importar), en la parte superior, carga scripts desde un archivo, y **Exportar**, en el menú **⋯** del editor, guarda el script seleccionado.
@@ -46,15 +48,17 @@ En la página **Regex scripts**, cada script de la lista muestra su número de e
 
 En el diseño clásico, cada fila de la lista **Regexes** muestra el nombre del script, una etiqueta **AI** o **User**, el patrón como `/pattern/flags`, un interruptor de activar/desactivar (tiene efecto de inmediato), **Edit regex** (Editar regex, lápiz) y **Delete regex** (Eliminar regex, papelera). Sin scripts, la lista dice "No regexes yet" (aún no hay regexes). Arrastra una fila por su asa para cambiar el orden de ejecución.
 
-Para encontrar un script, escribe en **Search regexes** (Buscar regex). Busca coincidencias en los nombres y patrones de los scripts y abre cualquier carpeta que contenga una coincidencia. No puedes arrastrar scripts para reordenarlos mientras hay una búsqueda activa.
+Para encontrar un script, escribe en **Search regexes** (Buscar regexes). Busca por nombre y patrón y abre las carpetas con coincidencias. Mientras buscas, no puedes reordenar los scripts arrastrándolos.
+
+<a id="organize-scripts-in-folders"></a>
 
 ### Organizar scripts en carpetas
 
-1. Haz clic en **New Folder** (Nueva carpeta) y ponle nombre a la carpeta.
+1. Haz clic en **New folder** (Nueva carpeta) y ponle nombre a la carpeta.
 2. Haz clic en el icono de carpeta de la fila de un script para abrir **Move to folder** (Mover a una carpeta).
 3. Elige la carpeta. Para sacar un script, elige **No folder (top level)** (Sin carpeta: nivel superior).
 
-Haz clic en el nombre de una carpeta para expandirla o contraerla. Desactiva el interruptor de la carpeta para pausar sus scripts en todos los chats. El encabezado muestra **Paused** (En pausa). Cada script conserva la posición guardada de su interruptor. Un script activado que está en una carpeta en pausa muestra un interruptor gris y una etiqueta **Paused by folder** (Pausado por la carpeta). Una carpeta dentro de una carpeta en pausa también queda en pausa. Al eliminar la carpeta, sus scripts pasan a la carpeta superior, o al nivel superior, donde siguen sus propios interruptores. Las carpetas pueden contener otras carpetas: consulta [Carpetas dentro de carpetas](../characters/library-organization.md#folders-inside-folders).
+Haz clic en su nombre para desplegarla o contraerla. Desactiva su interruptor para pausar sus scripts en todos los chats. El encabezado dice **Paused** (En pausa). Cada script conserva el estado guardado de su interruptor. Un script activado en una carpeta en pausa muestra un interruptor gris y la etiqueta **Paused by folder** (En pausa por la carpeta). Una carpeta dentro de una carpeta en pausa también queda en pausa. Al borrar la carpeta, sus scripts pasan a la carpeta que la contenía, o al nivel superior, y siguen el estado de sus propios interruptores. Puedes poner carpetas dentro de otras carpetas: consulta [Carpetas dentro de carpetas](../characters/library-organization.md#folders-inside-folders).
 
 Las carpetas agrupan scripts sin cambiar cuándo se ejecutan. Haz clic en **Execution order** (Orden de ejecución) para ver la lista completa en el orden en que se ejecuta. Arrastra un script por su asa para cambiar ese orden. Cuando no tienes carpetas, la lista ya está en orden de ejecución.
 
@@ -108,7 +112,7 @@ Cuando un script tiene una cadena a recortar, **Trim from** (Recortar de) decide
 - **Whole result** (Resultado completo): de todo el mensaje después del reemplazo, incluso donde el patrón no coincide. Los scripts nuevos empiezan aquí.
 - **Matched text (like SillyTavern)** (Texto coincidente (como en SillyTavern)): solo del texto coincidente que `$0`, `{{match}}` o `$1` vuelven a insertar. El texto que escribiste en **Replace With** y el resto del mensaje se conservan tal como están, y nada cambia donde el patrón no coincide.
 
-Los scripts importados desde SillyTavern usan **Matched text** (Texto coincidente). Los scripts importados antes de que existiera esta opción usaban **Whole result**; si alguno ahora elimina demasiado, impórtalo de nuevo o cámbialo a **Matched text**.
+Los scripts importados de SillyTavern usan **Matched text**. Si un script importado antiguo elimina demasiado, consulta [Scripts y mensajes antiguos](#older-scripts-and-messages).
 
 ### Live Test
 
@@ -120,7 +124,7 @@ Pega un texto de ejemplo, y el resultado aparece bajo **Result:**. **Live Test**
 
 ### Apply To
 
-**Apply To** decide qué lado del chat vigila un script. Mantén al menos una opción seleccionada. Puedes elegir ambas.
+**Apply To** decide en qué lado del chat se ejecuta un script. Mantén al menos una opción seleccionada. Puedes elegir ambas.
 
 - **AI Output**: se ejecuta en las respuestas de la IA.
 - **User Input** (Entrada del usuario): se ejecuta en tus propios mensajes.
@@ -155,14 +159,12 @@ Esto se aplica a **Only Prompt** y **Both** en un chat de **Roleplay** con el mo
 - Las respuestas propias del personaje que responde cuentan como **AI Output**, incluidas las respuestas anteriores del mismo turno del grupo.
 - Los límites por personaje siguen decidiendo quién recibe el prompt reescrito. Un narrador excluido de un script que oculta pensamientos conserva los pensamientos originales.
 
-<a id="limit-a-script-to-one-character"></a>
-
 ## Limitar un script a un personaje
 
 Un script puede pertenecer a personajes concretos en lugar de ejecutarse en todas partes. Hay dos maneras.
 
 - En el editor, activa **Specific Characters** (Personajes específicos) en la tarjeta **Apply To** y elige uno o más personajes. Con el interruptor desactivado, el script "Applies to all characters" (se aplica a todos los personajes). Elige al menos un personaje cuando esté activado.
-- En el personaje: abre el personaje, ve a la pestaña **Advanced** (Avanzado) y busca la tarjeta **Regex Scripts**. Lista solo los scripts de ese personaje y tiene sus propios botones **Create regex**, importar y exportar. Guarda primero el personaje, o la tarjeta dice que todavía no puede añadir scripts.
+- En el personaje: abre el personaje, ve a la sección **Prompts & scripts** (Prompts y scripts) y busca **Regex scripts**. Lista solo los scripts de ese personaje y tiene sus propios botones **Create regex**, importar y exportar. Guarda primero el personaje, o dice que todavía no puede añadir scripts.
 
 Abrir el editor completo desde esta tarjeta te saca del Character Editor (Editor de personajes). Si el personaje tiene cambios sin guardar, la app te avisa primero.
 
@@ -184,9 +186,22 @@ Los scripts limitados a un personaje no se ejecutan por sí solos en todos los c
 
 - Establécelo como valor predeterminado del preset.
 - Guárdalo en tu [configuración de chat predeterminada](../chats/settings-profiles.md#choosing-the-default-chat-setup).
-- Elígelo y luego haz clic en la estrella del diseño favorito junto a **Restablecer vista**. Consulta [Elegir un diseño para chats nuevos](../chats/chat-settings.md#choosing-a-layout-for-new-chats).
+- Elígelo y luego haz clic en la estrella del diseño favorito junto a **Reset view** (Restablecer vista). Consulta [Elegir un diseño para chats nuevos](../chats/windows-and-layouts.md#choose-a-layout-for-new-chats).
 
 Debajo de los modos, el panel lista los scripts limitados de cada personaje con un interruptor para cada uno. Ese interruptor es propio del script, así que cambia el script en todos los chats. El modo controla los scripts del lado de la pantalla. Los scripts de prompt siempre siguen al personaje que está generando la respuesta.
+
+<a id="limit-a-script-to-prompt-presets"></a>
+
+## Limitar un script a presets de prompt
+
+Un script también puede ejecutarse solo mientras se usan determinados presets de prompt. Hay dos maneras.
+
+- En el editor, activa **Specific Prompt Presets** (Presets de prompt específicos) en la tarjeta **Apply To** y elige uno o más presets con **Add prompt preset…** (Añadir preset de prompt…). El script se ejecuta entonces solo mientras uno de esos presets esté activo. Con el interruptor desactivado, el script "Applies to all prompt presets" (Se aplica a todos los presets de prompt). Elige al menos un preset cuando esté activado.
+- En el preset: abre el preset y ve a su sección **Regex**. Su tarjeta **Regex scripts** lista los scripts vinculados a ese preset. Haz clic en **Create regex** para crear un script que empiece vinculado a ese preset, o usa **Add existing script** (Añadir un script existente) para vincular uno que ya tengas.
+
+Vincular un script global a un preset hace que deje de ejecutarse con otros presets. La misma sección contiene el **Scoped regex default** del preset; consulta [Presets](../prompts/presets.md).
+
+<a id="import-and-replace-scripts"></a>
 
 ## Importar y reemplazar scripts
 
@@ -213,7 +228,7 @@ Todas las instalaciones también tienen un script global, **Clean HTML (Outgoing
 4. Importa el paquete actualizado.
 5. Si usas una carpeta para el paquete, mueve los scripts nuevos a ella.
 
-Las eliminaciones que fallen siguen seleccionadas para que puedas reintentarlas. Los scripts no seleccionados se quedan donde están. Las asignaciones a presets siguen disponibles en el editor de regex.
+Los scripts que no se pudieron eliminar siguen seleccionados para que puedas reintentarlo. Los scripts no seleccionados permanecen en su sitio. Para ejecutar los scripts nuevos solo con determinados presets de prompt, consulta [Limitar un script a presets de prompt](#limit-a-script-to-prompt-presets).
 
 <a id="safety-and-performance"></a>
 
@@ -235,6 +250,13 @@ Si ves este mensaje, haz el patrón más corto y más simple. Evita estas formas
 Una sola repetición como `a+` o `(a+)`, o un solo comodín amplio como un único `.*`, está bien.
 
 Incluso un patrón seguro tiene un tiempo límite por reemplazo en un mensaje largo. Si un script tarda demasiado en un mensaje, la app omite ese script solo para ese mensaje. El script sigue activado y lo intenta de nuevo en el siguiente mensaje. Prueba primero un patrón nuevo en **Live Test** con un texto de ejemplo corto.
+
+<a id="older-scripts-and-messages"></a>
+
+## Scripts y mensajes antiguos
+
+- **Trim from** en importaciones antiguas: los scripts importados antes de que existiera **Trim from** usan **Whole result**. Si alguno elimina demasiado, impórtalo de nuevo o cámbialo a **Matched text**.
+- Mensajes antiguos que enviaste: algunos de tus mensajes antiguos ya tienen sus scripts de **Only Display** y **Both** aplicados al texto guardado. Esos mensajes se muestran tal como se guardaron, para que un script no se aplique dos veces.
 
 ## Guías relacionadas
 

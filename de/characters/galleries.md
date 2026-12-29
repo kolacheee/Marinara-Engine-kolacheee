@@ -1,6 +1,6 @@
 # Galerien für Charaktere und Personas
 
-Die **Galerie** im Tab **Bilder** in den Editoren für Charaktere und Personas bewahrt Bilder und Videos auf, die an einem Charakter oder einer Persona hängen. So bleiben sie erhalten, auch wenn du Chats löschst. Nutze sie für Referenzbögen, Outfit-Varianten und importierte Bildpakete. Außerdem kannst du neue Bilder mit KI erstellen und ein Galerie-Bild als eigenes Emoji, als Sticker oder als Hintergrund markieren, der den Charakter in jeden Chat begleitet.
+Die **Galerie** im Tab **Bilder** der Editoren für Charaktere und Personas bewahrt Bilder und Videos bei einem Charakter oder einer Persona auf. So bleiben sie erhalten, auch wenn du Chats löschst. Nutze sie für Referenzbögen, Outfit-Varianten und importierte Bildpakete. Außerdem kannst du neue Bilder mit KI erstellen und ein Galerie-Bild als eigenes Emoji, als Sticker oder als Hintergrund markieren, der den Charakter in jeden Chat begleitet.
 
 ## Die Galerie finden
 
@@ -8,7 +8,7 @@ Jeder Charakter und jede Persona hat eine eigene Galerie. Öffne den Charakter i
 
 Die Galerie hat zwei Unter-Tabs:
 
-- **Images** (Bilder) enthält Bilder, die du hochlädst.
+- **Bilder** enthält Bilder, die du hochlädst.
 - **Videos** enthält Videos, die du hochlädst, dazu Szenenvideos und Clips von Videoanrufen, die zu diesem Charakter gehören.
 
 Die Galerie eines Chats ist etwas anderes. Sie enthält Szenenillustrationen und generierte Anhänge für genau diesen einen Chat. Kurzlebige Szenenbilder gehören dorthin, dauerhafte Bilder hierher.
@@ -34,7 +34,7 @@ Unterstützt werden MP4, WebM und MOV. Die neuesten Videos stehen oben. Welche S
 **Mit KI generieren** in der Galerie erzeugt über deine Verbindung zur Bildgenerierung neue Bilder für diesen Charakter oder diese Persona. Wähle unter **Typ**, was entstehen soll:
 
 | Typ | Was du bekommst |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | **Charakterbogen** | Ein Referenzbogen, der genauso gespeichert wird wie über den Abschnitt **Charakterbogen**. |
 | **Hintergrund** | Ein breites Bild eines Ortes, ausgehend vom Szenario der Karte. Es wird in der Galerie gespeichert und als Chat-Hintergrund markiert. |
 | **Sticker-Bogen** | Ein Bild mit mehreren Stickern, das in einzelne Sticker-Bilder zerlegt wird. |
@@ -43,11 +43,22 @@ Unterstützt werden MP4, WebM und MOV. Die neuesten Videos stehen oben. Welche S
 Bevor du anfängst: Füge eine Verbindung zur Bildgenerierung hinzu.
 
 1. Öffne **Bilder → Galerie** und klick auf **Mit KI generieren**.
-2. Wähle einen **Typ** und bearbeite den Prompt, wenn du ein anderes Aussehen oder einen anderen Ort möchtest.
-   Die Zeile **Stil** unter dem Bildmodell zeigt den Zeichenstil, den das Bild bekommt. Wähle **Ändern**, um nur für dieses Bild einen anderen Stil zu verwenden. Siehe [Stil für ein einzelnes Bild](../media/style-profiles.md#style-for-one-picture).
+2. Wähle einen **Typ** und bearbeite den Prompt, wenn du ein anderes Aussehen oder einen anderen Ort möchtest. Die Zeile **Stil** unter dem Bildmodell zeigt den Zeichenstil, den das Bild bekommt. Wähle **Ändern**, um nur für dieses Bild einen anderen Stil zu verwenden. Siehe [Stil für ein einzelnes Bild](../media/style-profiles.md#style-for-one-picture). Wenn das Modell mit Bildern arbeiten kann, enthält **Referenzbilder** die Bilder, die es bekommt. Siehe [Referenzbilder auswählen](#choose-reference-pictures).
 3. Liste bei einem Sticker- oder Emoji-Bogen die Namen unter **Zu zeichnende Sticker** oder **Zu zeichnende Emojis** auf, durch Kommas getrennt. Auf einen Bogen passen bis zu 16.
 4. Klick auf **Generieren**.
 5. Klick auf **Als Hintergrund speichern**, **Sticker speichern** oder **Emojis speichern** oder auf **Als Charakterbogen speichern**.
+
+<a id="choose-reference-pictures"></a>
+
+### Referenzbilder auswählen
+
+Die Zeile **Referenzbilder** gibt es in diesem Fenster und im Sprite-Generator. Sie beginnt mit dem Avatar oder dem Charakterbogen des Charakters, wenn die Bildart sie verwendet.
+
+1. Klick auf **Add** (Hinzufügen). Wähl Bilder unter **Galerie** oder Dateien unter **Gerät**. Du kannst Bilder auch irgendwo auf dem Fenster ablegen.
+2. Gib an, wofür jedes Bild da ist: **Ähnlichkeit**, **Outfit**, **Pose**, **Ort**, **Stil** oder **Andere**. Marinara ergänzt das im Prompt, zum Beispiel „Picture 2: outfit to wear“.
+3. Zieh die Bilder, um ihre Reihenfolge zu ändern.
+
+Ein Modell nimmt nur eine bestimmte Anzahl von Bildern an. Die Bilder über seiner Grenze sind mit **Nicht gesendet** markiert. Zieh eines nach vorn, um es zu senden, oder klick auf **Überzählige entfernen**. Ein Modell, das nur nach dem Prompt zeichnet, weist darauf hin und behält deine Auswahl, falls du das Modell wechselst.
 
 ### Den Zuschnitt eines Bogens korrigieren
 
@@ -100,9 +111,11 @@ Bilder, die in einem Chat gemalt wurden, kannst du über die Schaltfläche mit d
 
 Beim Export als **Marinara Native** bleiben alle Markierungen (Emoji, Sticker und Hintergrund) in der Galerie erhalten.
 
+<a id="describe-pictures"></a>
+
 ## Bilder beschreiben
 
-Jedes Galeriebild kann eine kurze Beschreibung seines Inhalts haben. Conversation-Chats nutzen die Beschreibungen markierter Emojis und Sticker, um auszuwählen, welche sie anbieten (siehe [Emojis und Sticker beschreiben](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers)). Die Beschreibung wird mit dem Bild gespeichert und bei einem Export als **Marinara Native** mitgenommen.
+Jedes Galerie-Bild kann eine kurze Beschreibung dessen haben, was es zeigt. Conversation-Chats nutzen die Beschreibungen markierter Emojis und Sticker, um auszuwählen, welche angeboten werden (siehe [Emojis und Sticker beschreiben](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers)). Eine Beschreibung wird mit dem Bild gespeichert und in einen Export als **Marinara Native** aufgenommen.
 
 - Um selbst eine zu schreiben, klick auf die Tag-Schaltfläche oben links im Bild und wähle **Beschreibung hinzufügen** oder zum Ändern **Beschreibung bearbeiten**.
 - Soll die KI sie schreiben, klick auf **Bilder auswählen**, wähle die Bilder aus und klick dann auf **Mit KI beschreiben**. Das Modell für **Bilder lesen** sieht sich jedes Bild an und schreibt eine kurze Beschreibung. Haben einige schon eine, kannst du nur die Bilder ohne Beschreibung oder alle erneut beschreiben lassen.
@@ -110,6 +123,8 @@ Jedes Galeriebild kann eine kurze Beschreibung seines Inhalts haben. Conversatio
 Bevor du anfängst: KI-Beschreibungen brauchen ein Modell, das Bilder lesen kann. Marinara nutzt das Modell für **Bilder lesen**, wenn du unter **Hinter den Kulissen** in deinen Verbindungseinstellungen eines festgelegt hast, sonst das Modell deiner Agenten. Es werden bis zu 8 Bilder auf einmal gesendet, deshalb dauert eine große Auswahl einen Moment.
 
 Auch die Galerie eines Chats hat im Auswahlmodus **Mit KI beschreiben**.
+
+<a id="reuse-a-gallery-image-in-messages-and-greetings"></a>
 
 ## Ein Galerie-Bild in Nachrichten und Begrüßungen wiederverwenden
 
@@ -135,6 +150,8 @@ Es funktioniert nicht:
 
 Ein vollständiger Link enthält die interne ID des Charakters, und IDs werden beim Import eines Charakters neu erzeugt. Vollständige Links brechen deshalb bei allen, mit denen du den Charakter teilst. Die Form mit `self` enthält keine ID. Sie überlebt einen Export und Import als **Marinara Native**, weil die Galerie-Bilder mit ihren Dateinamen im Export mitreisen. Exporte als **Compatible PNG Card** und **Compatible JSON** enthalten die Galerie nicht, sodass nach dem Teilen auf diesem Weg kein Galerie-Verweis funktionieren kann. Nimm **Marinara Native**, wenn ein Charakter Galerie-Bilder verwendet.
 
+<a id="save-web-images-from-greetings"></a>
+
 ### Webbilder aus Begrüßungen speichern
 
 Viele Karten zeigen in ihren Begrüßungen Bilder von anderen Websites, und solche Links können ins Leere laufen. Zeigen **First Message** oder **Alternative Begrüßungen** Webbilder, hat **Dialog & Begrüßungen** die Schaltfläche **Save images locally** (Bilder lokal speichern).
@@ -147,9 +164,11 @@ Heruntergeladen wird erst, wenn du auf die Schaltfläche klickst. Gespeichert we
 
 **Restore web links** (Weblinks wiederherstellen) setzt die ursprünglichen Links wieder in die Begrüßungen ein. Die gespeicherten Kopien bleiben in der Galerie, bis du sie löschst. Bilder aus Lorebooks sind davon nicht erfasst.
 
+<a id="which-videos-are-listed"></a>
+
 ## Welche Videos aufgelistet werden
 
-Der Unter-Tab **Videos** listet Szenenvideos auf, die in Chats mit diesem Charakter erzeugt wurden, sowie Clips von Videoanrufen. Bei welchem Charakter ein Video erscheint, hängt davon ab, woher es stammt:
+Der Unter-Tab **Videos** listet Szenenvideos auf, die in Chats mit diesem Charakter erzeugt wurden, sowie Clips von Videoanrufen. In welchen Galerien ein Video erscheint, hängt davon ab, woher es stammt:
 
 - Eine Videonachricht in einem Conversation-Chat erscheint bei den Charakteren, die sie zeigt: beim Charakter, der sie geschickt hat, und bei allen, die sie namentlich nennt. Ein Vorname genügt, wenn ihn niemand sonst im Chat trägt und er großgeschrieben ist. Bittet der Text um ein Gruppenfoto oder Gruppen-Selfie, gehören alle im Chat dazu. Namen in Anführungszeichen zählen nicht.
 - Die Galerie deiner Persona listet einen Clip nur, wenn er deine Persona nennt.

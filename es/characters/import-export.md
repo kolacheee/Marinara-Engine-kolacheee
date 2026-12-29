@@ -12,6 +12,8 @@ Antes de empezar: ten un archivo de tarjeta de personaje en tu dispositivo. Si p
 4. Espera la lista de resultados en la franja. Cada archivo muestra una marca verde, o una marca roja con un error. El texto es `Imported "Name"`, `Imported "Name" with its embedded lorebook` o `Imported "Name" without creating the embedded lorebook`.
 5. Cada personaje importado tiene **Abrir** (su editor) e **Iniciar un chat** debajo de su línea, y también aparece un mensaje con **Abrir** cuando se importa una sola tarjeta. O busca el nuevo personaje en **Personajes**. Haz clic en **Cerrar** o en **×** para ocultar la franja.
 
+La ventana sigue abierta con una lista de resultados cuando algo necesita tu atención: un archivo falló (una marca roja con un error), omitiste una tarjeta, no se pudo crear un lorebook integrado o **Split description into fields** movió texto.
+
 Marinara acepta cuatro tipos de archivo:
 
 | Tipo de archivo | Qué es |
@@ -24,6 +26,8 @@ Marinara acepta cuatro tipos de archivo:
 Una exportación de Marinara conserva el mayor detalle. Los otros tipos vienen de SillyTavern, Chub, Risu y herramientas similares.
 
 Si no funcionó: lee el mensaje rojo junto al archivo. Los demás archivos del lote se importan igualmente.
+
+<a id="import-options"></a>
 
 ### Opciones de importación
 
@@ -50,6 +54,8 @@ La fecha **Created** (Creado) de un personaje importado indica cuándo se creó 
 
 Los scripts de regex son pequeñas reglas de reemplazo de texto. Mantén **Character only** a menos que quieras las reglas en todas partes. La división deja tal cual las tarjetas de narrador, de mundo y de varios personajes.
 
+<a id="cards-with-a-built-in-lorebook"></a>
+
 ### Tarjetas con un lorebook integrado
 
 Un lorebook es un conjunto de datos de trasfondo que la IA consulta durante un chat. Si una tarjeta tiene uno integrado y **Lorebooks** está en **Preguntar**, la importación se pausa y muestra **Lorebook integrado encontrado**. Enumera cada archivo y cuántas entradas tiene. Elige una opción para todo el lote:
@@ -64,9 +70,11 @@ Mientras la importación espera una respuesta aquí o en **Ya está en tu biblio
 
 Para mover una instalación entera de SillyTavern, usa el importador masivo de **Settings** (Configuración), en la pestaña **Imports** (Importaciones). Trae juntos los personajes, chats, presets y lorebooks. Consulta [Importar desde SillyTavern](../data/importing-from-sillytavern.md).
 
+<a id="update-a-character-you-already-have"></a>
+
 ## Actualizar un personaje que ya tienes
 
-Cuando quien creó una tarjeta publica una versión más reciente, puedes actualizar tu copia en lugar de agregar una segunda. El personaje conserva sus chats, memorias, galería, sprites, carpeta, estrella de favorito, colores y tus propias etiquetas. Primero se guarda su tarjeta actual en **Version history** (Historial de versiones), incluso con el control de versiones automático desactivado, para que puedas volver atrás.
+Cuando quien creó una tarjeta publica una versión más reciente, puedes actualizar tu copia en lugar de agregar una segunda. El personaje conserva su **Title / comment** (Título / comentario), sus chats, memorias, galería, sprites, carpeta, estrella de favorito, colores y tus propias etiquetas. Primero se guarda su tarjeta actual en **Historial de versiones**, incluso con el control de versiones automático desactivado, para que puedas volver atrás.
 
 ### Desde la franja de importación
 
@@ -79,7 +87,7 @@ Cuando quien creó una tarjeta publica una versión más reciente, puedes actual
    - **Skip this card** (Omitir esta tarjeta): la deja fuera.
 4. Elige si quieres **Use the new card's picture** (Usar la imagen de la nueva tarjeta) y qué ocurre con **Notas del creador** (consulta abajo).
 5. Haz clic en el botón debajo de las opciones. Para una tarjeta indica lo que hará (**Update "Name"**, **Add as a new character** o **Skip this card**); para varias dice **Continuar**. **Cancelar** deja fuera las tarjetas, y el resultado indica cuántas se omitieron. Si la tarjeta tiene un lorebook integrado, el siguiente paso pregunta por él como siempre. El lorebook vinculado de un personaje actualizado se renueva con las entradas nuevas, en lugar de copiarse por segunda vez.
-6. El resultado dice `Updated "Name". Its old card is in Version history.`
+6. La ventana se cierra y un mensaje dice `Updated "Name". Its old card is in Version history.` Si omitiste una tarjeta, la ventana sigue abierta y muestra los resultados.
 
 ### Desde el editor de personajes
 
@@ -131,6 +139,8 @@ Si el personaje tiene un lorebook vinculado desde **Lorebooks** que no está inc
 - Un lorebook de **mundo** (o cualquier lorebook que no sea de personaje) solo se vincula, nunca se incrusta, así que ningún formato lo incluye. La ventana ofrece un botón **Exportar** para cada uno, que lo descarga como un archivo JSON compatible independiente para enviarlo junto con la tarjeta.
 
 Los dos formatos **Compatible** añaden los campos **Backstory** (Trasfondo) y **Appearance** (Apariencia) que no estén vacíos a la **Description** estándar, para que otras apps conserven esa información. Tu tarjeta guardada no cambia.
+
+Los tres formatos conservan el **Title / comment** del personaje, la nota breve bajo su nombre. Cuando tú o alguien con quien compartas la tarjeta importa el archivo en Marinara como personaje nuevo, ese personaje tiene la misma nota. Las demás apps la ignoran.
 
 La [Configuración del jugador](interactive-onboarding.md) de una tarjeta se conserva en **Marinara Native** y **Compatible PNG Card**, así que la tarjeta sigue haciendo sus preguntas cuando alguien la importa a Marinara. **Compatible JSON** la omite.
 

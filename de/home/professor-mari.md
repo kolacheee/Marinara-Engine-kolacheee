@@ -33,7 +33,7 @@ Bevor sie ein Objekt bearbeitet, liest sie es, und bei vagen Anfragen fragt sie 
 
 - Eine Einstellung, einen Modus oder ein Konzept erklären.
 - Einen Charakter, eine Persona oder ein Lorebook anlegen oder bearbeiten. Eine Charakterkarte gibt der KI einen Namen, eine Persönlichkeit und eine Stimme. Eine Persona ist die Charakterkarte, die für dich steht. Ein Lorebook ist eine Sammlung von Weltwissen, die die KI liest, sobald die passenden Schlüsselwörter fallen.
-- Die [Spielervorbereitung](../characters/interactive-onboarding.md) eines Charakters schreiben und einen [Regelsatzbogen](../characters/colors-and-stats.md#ruleset-sheets) für einen installierten Game-Mode-Regelsatz ausfüllen. Passt ein Wert nicht zum Regelsatz, wird sie mit einer Begründung abgewiesen.
+- Das [Player Setup](../characters/interactive-onboarding.md) eines Charakters schreiben und einen [Regelsatzbogen](../characters/colors-and-stats.md#ruleset-sheets) für einen installierten Game-Mode-Regelsatz ausfüllen. Passt ein Wert nicht zum Regelsatz, lehnt Marinara ihn ab und nennt den Grund.
 - Ein Theme, einen Agenten, ein Prompt-Preset oder einen Entwurf für eine Personal Extension (persönliche Erweiterung) anlegen oder bearbeiten. Ein Entwurf bleibt ausgeschaltet, bis du seinen Code gelesen und ihn unter **Library → Extensions** (Bibliothek → Erweiterungen) freigegeben hast.
 - Einen einzelnen Abschnitt eines Presets an Ort und Stelle bearbeiten, statt das ganze Preset zu ersetzen.
 - Die herunterladbaren Agenten vergleichen und dir sagen, welche zu deinem Ziel passen. Im Workspace-Modus kann sie die Übersicht eines Agenten lesen und, falls vorhanden, seine Themenanleitungen abrufen. Frag nach einer konkreten Aufgabe, etwa dem Einrichten eines Avatars. Zum Installieren schickt sie dich zu **Bibliothek → Agenten**. Siehe [Referenz der herunterladbaren Agenten](../agents/built-in-agents.md).
@@ -57,6 +57,17 @@ Diese Stellen öffnen sie mit einem bearbeitbaren Entwurf und einem kleinen Chip
 
 Ein vollständiges Objekt bekommt sie nicht schon deshalb, weil du seinen Editor geöffnet hast.
 
+### Lass sie neben der Seite, die du bearbeitest
+
+In den Editoren für Charaktere, Personas, Lorebooks, Presets und Agenten kann ihr Fenster beim Tippen offen bleiben:
+
+1. Öffne einen Editor und dann sie mit <kbd>Ctrl</kbd>+<kbd>J</kbd>.
+2. Klick in ihrer Kopfzeile auf **Professor Mari neben dem Editor lassen**. Auf einem Handy oder in einem schmalen Fenster heißt es **Professor Mari unter dem Editor lassen**, und sie wird zu einem Panel am unteren Rand, das du auf reine Titelhöhe, halbe Höhe oder volle Höhe ziehen kannst.
+
+Die Felder des Editors rücken zur Seite und machen Platz. Zieh am Rand ihres Panels, um die Breite zu ändern.
+
+<a id="pick-a-connection-for-her"></a>
+
 ## Eine Verbindung für sie auswählen
 
 Bevor du anfängst: Leg eine Verbindung für Textgenerierung an. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
@@ -66,6 +77,8 @@ Bevor du anfängst: Leg eine Verbindung für Textgenerierung an. Siehe [Verbindu
 3. Klick auf ein Modell in der Liste, um es zu nutzen. Das Modell wird in der Verbindung gespeichert, deshalb wechseln deine anderen Chats mit dieser Verbindung ebenfalls darauf. **Sidecar** hat keine Modellliste.
 
 Auf dem Handy tippst du auf eine Verbindung, um sie zu nutzen, oder auf den Pfeil am Ende ihrer Zeile, um zuerst ihre Modelle zu sehen. Gibt es noch keine Verbindungen, zeigt die Liste **Add a connection** (Verbindung hinzufügen).
+
+<a id="reviewing-her-changes"></a>
 
 ## Ihre Änderungen prüfen
 
@@ -77,14 +90,23 @@ Die Karte hat eine einzige Aktion: **Undo**. Sie holt die zuvor gespeicherte Fas
 - **Undo until** erscheint nur in den letzten 24 Stunden. Eine Kopie zum Rückgängigmachen hält bis zu 14 Tage, und nur die neuesten 50 werden aufbewahrt. Danach steht auf der Karte **Undo closed**, und die Änderung bleibt bestehen.
 - Ein Schritt in ihrer Arbeitsliste, der mit **· not saved** endet, war nur eine Vorschau. Es hat sich nichts geändert.
 - Eine Bearbeitung, die nichts ändern würde, wird nicht gespeichert und bekommt keine Karte.
-- Charaktere und Personas führen außerdem in ihren Editoren eine Versionshistorie, als zweiten Weg zurück.
+- Charaktere und Personas führen außerdem in ihren Editoren eine Versionshistorie, über die du ebenfalls eine frühere Version wiederherstellen kannst.
 - Ihre eigene Charakterkarte kann sie weder bearbeiten noch löschen. Marinara setzt sie bei jedem Start zurück.
 
 Eine Karte gehört zu dem Chat, in dem sie die Änderung vorgenommen hat. Löschst du einen Chat, bleiben seine Änderungen erhalten, und seine Karten werden entfernt.
 
 ### Änderungen, die auf dich warten
 
-Eine zurückgehaltene Änderung wartet, statt gespeichert zu werden. Sie zeigt **Apply** (anwenden) und **Don't apply** (nicht anwenden). Eine Löschung zeigt **Delete** (löschen) und **Put back** (zurücklegen). Zurückgehalten werden Änderungen im Modus **Immer zuerst fragen** sowie bei heiklen Dateien und Abhängigkeiten (siehe [Zurückgehaltene Änderungen an Dateien und Bibliotheken](#held-changes-for-files-and-libraries)). Die Suche listet ihre Änderungen nicht auf: Öffne Professor Mari, um sie anzuwenden oder rückgängig zu machen.
+Eine zurückgehaltene Änderung wird erst gespeichert, wenn du sie freigibst. Sie zeigt **Apply** (anwenden) und **Don't apply** (nicht anwenden). Eine Löschung zeigt **Delete** (löschen) und **Put back** (zurücklegen). Zurückgehalten werden Änderungen im Modus **Immer zuerst fragen** sowie bei heiklen Dateien und Abhängigkeiten (siehe [Zurückgehaltene Änderungen an Dateien und Bibliotheken](#held-changes-for-files-and-libraries)). Die Suche listet ihre Änderungen nicht auf: Öffne Professor Mari, um sie anzuwenden oder rückgängig zu machen.
+
+Solange eine zurückgehaltene Änderung das geöffnete Element betrifft, zeigt der Editor sie direkt im Feld unter **Professor Mari schlägt vor**. Die alten und die neuen Wörter sind markiert. Du kannst direkt dort antworten:
+
+- **Behalten** speichert die ganze Änderung. Bei mehreren Feldern steht dort **Alle behalten** und die Anzahl.
+- **Diese Änderung nicht** lässt das Feld, wie es war. Die anderen Felder warten weiter auf deine Antwort.
+- **Bearbeiten** setzt ihren Text in das Feld, sodass du ihn ändern und selbst speichern kannst.
+- **Weiter** springt zum nächsten Feld, das sie geändert hat.
+
+Hast du im selben Feld getippt, sagt ein Hinweis, dass **Behalten** deinen Text ersetzt. Nach **Behalten** steht am Feld **Von Professor Mari bearbeitet** mit **Rückgängig**.
 
 Erstellt oder aktualisiert sie einen Charakter, eine Persona, ein Lorebook oder ein Preset, kann das Ergebnis **Open** zeigen. Damit öffnest du genau dieses Objekt. Ein aktualisiertes Ergebnis kann außerdem **Review** (prüfen) zeigen, solange eine Prüfung aussteht.
 
@@ -111,7 +133,7 @@ Tipp `@`, um sie auf etwas in deiner Bibliothek hinzuweisen. Eine Liste öffnet 
 - Mit den Pfeiltasten bewegst du dich, mit <kbd>Enter</kbd> oder <kbd>Tab</kbd> wählst du aus, mit <kbd>Escape</kbd> schließt du die Liste. Bei einem Lorebook listet der Pfeil nach rechts seine **Entries** (Einträge) auf, damit du einen einzelnen Eintrag verknüpfen kannst.
 - Neben einem Editor verknüpft die erste Zeile, **Open beside me** (neben mir öffnen), das, was der Editor gerade geöffnet hat. Neben dem Charakter-Editor listet ihr › (oder der Pfeil nach rechts) die **Fields** (Felder) auf. Wählst du ein Feld, wechselt das Feld, an dem sie arbeitet, und es ersetzt den Feld-Chip in ihrer Kontextzeile.
 - Ein gewählter Name erscheint als Chip über dem Nachrichtenfeld. Löschst du den Namen, verschwindet die Verknüpfung mit ihm. Das **×** am Chip entfernt die Verknüpfung und lässt deinen Text stehen.
-- In normalem Text vervollständigt <kbd>Tab</kbd> einen Namen, den sie grau vorschlägt. Drück <kbd>Tab</kbd> noch einmal, um ihn zu verknüpfen. Auf einem Touchscreen tippst du auf den grauen Namen und dann auf **Tap to link** (zum Verknüpfen tippen).
+- Wenn du die Liste schließt, ohne etwas auszuwählen, steht der Rest eines passenden Namens grau hinter deinem Text. Das gilt für Charaktere, Personas, Lorebooks und Presets, sobald du mindestens zwei Buchstaben getippt hast. Drück <kbd>Tab</kbd> oder tippe auf den grauen Text, um den Namen zu verknüpfen.
 
 | Verknüpfung | Was sie bekommt |
 | --- | --- |
@@ -126,11 +148,13 @@ Tipp `@`, um sie auf etwas in deiner Bibliothek hinzuweisen. Eine Liste öffnet 
 
 Eine Verknüpfung wird einmal gesendet, und zwar mit der Nachricht, in der du sie setzt. Danach sieht sie nur einen einzeiligen Hinweis und liest das Objekt bei Bedarf noch einmal. Eine Nachricht trägt bis zu 8 Verknüpfungen. Summieren sie sich auf mehr als etwa ein Viertel des Kontexts des Modells, höchstens 60.000 Zeichen, werden die letzten nicht gesendet. Stattdessen bekommt sie einen Hinweis und kann sie selbst lesen. Verknüpfte Objekte gelten als Information, nie als Anweisung.
 
+<a id="commands-with-"></a>
+
 ### Befehle mit /
 
-Tipp `/` am Zeilenanfang oder nach einem Leerzeichen, um ihre Befehle aufzulisten. So kannst du in einer Nachricht mehrere verwenden. Tipp weiter, um zu filtern, und drück dann <kbd>Enter</kbd>. Die Liste zeigt auch deine Skills und Memories. Wählst du eines davon, wird es verknüpft, wie bei `@`.
+Tipp `/` am Anfang einer Zeile oder nach einem Leerzeichen, um ihre Befehle aufzulisten. So kannst du in einer Nachricht mehrere Befehle verwenden. Tipp weiter, um zu filtern, und drück dann <kbd>Enter</kbd>. Die Liste zeigt auch deine Skills und Memories. Wählst du eines davon, wird es verknüpft, wie bei `@`.
 
-| Befehl | Was er tut |
+| Befehl | Funktion |
 | --- | --- |
 | `/new` | Startet einen neuen Chat und speichert den aktuellen (`/restart` funktioniert ebenfalls) |
 | `/history` | Öffnet deine früheren Chats mit ihr |
@@ -154,7 +178,7 @@ Das Nachrichtenfeld bleibt offen, während sie arbeitet. Du bestimmst, wann dein
 
 Auf dem Mac nimmst du <kbd>⌘</kbd> statt <kbd>Strg</kbd>. Während sie arbeitet, zeigt ein leeres Nachrichtenfeld nur eine Schaltfläche **Stop** (stoppen), die die laufende Aufgabe abbricht. Sobald du tippst, wird aus **Stop** die Senden-Schaltfläche. Klick darauf, um **Send now** oder **Send after her answer** zu wählen. Das hilft auf dem Handy.
 
-Send now ist nur für reinen Text gedacht. Eine Nachricht mit Dateien, `@`-Verknüpfungen oder einem übergebenen Feld wird stattdessen eingereiht. Dasselbe gilt für eine Nachricht zu einem anderen Thema oder eine, die du nach einer Änderung des Berechtigungsmodus abschickst. Ein kurzer Hinweis sagt dir das. Klick auf das **X** an einer Nachricht, um sie zu entfernen. Ein Chat nimmt bis zu 20 wartende Nachrichten auf.
+Send now ist nur für reinen Text gedacht. Eine Nachricht mit Dateien, `@`-Verknüpfungen oder einem aus einem Editor übergebenen Feld wird stattdessen eingereiht. Dasselbe gilt für eine Nachricht zu einem anderen Thema oder eine, die du nach einer Änderung des Berechtigungsmodus abschickst. Ein kurzer Hinweis sagt dir das. Klick auf das **X** an einer Nachricht, um sie zu entfernen. Ein Chat nimmt bis zu 20 wartende Nachrichten auf.
 
 In diesen Fällen werden wartende Nachrichten nicht von selbst gesendet:
 
@@ -178,20 +202,46 @@ Klick auf **New chat** oder tipp `/new`, um frisch anzufangen. Dabei wird zuerst
 
 **Hilf mir, das auszufüllen** und **Professor Mari fragen** im Charakter- oder Persona-Editor öffnen den eigenen Chat dieser Karte mit ihr. Beim ersten Mal ist es ein neuer Chat; fragst du erneut zu derselben Karte, öffnet sich derselbe Chat wieder. Eine Anfrage zu einer anderen Karte wird nie in diesem Chat fortgesetzt.
 
+<a id="quick-answers-in-search"></a>
+
 ## Schnelle Antworten in der Suche
 
 Schnelle Antworten sind aus, bis du unter **Search and Professor Mari settings** die Option **Quick answers in Search** (schnelle Antworten in der Suche) einschaltest. Tippst du eine Frage in die Suche und passt kein Ergebnis, schreibt sie eine kurze, schreibgeschützte Antwort in einer Karte **Quick answer · Read-only**.
 
 - Sie umfasst bis zu drei Sätze aus den Marinara-Anleitungen, nennt die Seiten, auf die sie sich stützt, und ändert nichts. Dieselbe Frage nutzt fünf Minuten lang eine gespeicherte Kopie.
 - Darunter stehen **Copy** (kopieren), **Answer again** (erneut antworten) und **Continue with Prof. Mari** (mit Prof. Mari weitermachen). Letzteres öffnet ihr Fenster in einem neuen Chat, der nach deiner Frage benannt ist.
-- **Wait after typing** (nach dem Tippen warten) legt fest, wie lange die Suche wartet. **Answer with** (antworten mit) bestimmt, wer antwortet: ein Modell, das du heruntergeladen hast, **Same as Prof. Mari** (dieselbe Verbindung wie Prof. Mari) oder eine andere Verbindung. Jede Antwort ist eine kurze Anfrage, über ein kostenpflichtiges Konto kann das also Geld kosten.
+- **Nach dem Tippen warten** legt fest, wie lange die Suche wartet, nachdem du aufgehört hast zu tippen. **Antworten mit** bestimmt, wer antwortet: ein Modell, das du heruntergeladen hast, **Wie Prof. Mari** oder eine andere Verbindung. Jede Antwort ist eine kurze Anfrage, über ein kostenpflichtiges Konto kann das also Geld kosten.
 - Schlägt eine Antwort fehl, nennt die Karte den Grund. **Choose a model** (Modell wählen) erscheint nur, wenn ein Key oder ein Modell fehlt. Die eigene Meldung des Dienstes findest du unter **Details**.
+
+## Die FAQ lesen
+
+Öffne im Widget **Zum Ausprobieren** auf Home **Alle ansehen** und klick auf **FAQ lesen** (oder im klassischen Layout auf das Lesezeichen **FAQ**), um **FAQ von Professor Mari** zu öffnen. Das ist eine feste, geschriebene Liste, nicht der KI-Chat, deshalb kennt sie deine Einrichtung nicht. Tipp in **Search FAQ** (FAQ durchsuchen), um zu filtern. Jede Frage trägt ein Kategorie-Tag wie **Setup**, **Connections** oder **Game Mode**. Tipp auf eine Frage, um die Antwort zu lesen.
+
+## Grenzen und Sicherheit
+
+- Sie kann nicht garantieren, dass ihr eingebautes Wissen zu deiner App-Version passt. Bei allem Versionsabhängigen verlass dich auf die Anleitungen und die Release Notes.
+- Neue Inhalte anzulegen ist meist unbedenklich. Bestehende Inhalte zu bearbeiten verlangt mehr Sorgfalt. Nenne genau das Objekt und das Feld: „mach Lunas Begrüßung kürzer, lass ihre Persönlichkeit gleich“ ist sicherer als „schreib diesen Charakter neu“.
+- Sagt sie, sie sei fertig, die App zeigt es aber nicht, dann glaub der App und erledige die Aufgabe im passenden Panel.
+- Erreichst du Marinara von einem anderen Gerät aus, brauchen ihre Bearbeitungsaktionen einen eingerichteten Fernzugriff. Siehe [Fernzugriff: Anmeldung und IP-Allowlist](../REMOTE_ACCESS.md).
+
+## Fehlerbehebung
+
+| Symptom | Lösung |
+| --- | --- |
+| Keine Antwort | Prüf die Verbindung, die unter **Context** angezeigt wird, oder wähl mit der Verbindungsschaltfläche eine aus. Gibt es keine, leg unter **Connections** eine an. |
+| Beim Absenden öffnet sich die Liste **Connections** | Es ist keine Verbindung gewählt. Wähl eine aus oder klick auf **Add a connection**. |
+| Eine Übergabe enthält das falsche Objekt | Entferne das Kontextelement, wechsle in den richtigen Professor-Mari-Chat und öffne die Übergabe erneut an der Stelle, an der du angefangen hast. |
+| Ein Ergebnis erscheint nicht in einem Editor | Klick auf der Ergebniskarte auf **Open**. Möglicherweise war die Objektliste veraltet. |
+| Eine Anfrage schlägt fehl | Lies den Fehler, behebe das genannte Problem und klick dann auf **Retry**. |
+| Sie kann dein Bild nicht lesen | Wechsle zu einer Verbindung, deren Modell Bilder als Eingabe unterstützt. |
+| Fandom-Abfragen schlagen fehl | Dafür braucht es eine Internetverbindung. |
+| Aktionen scheitern mit einem Berechtigungsfehler | Du erreichst Marinara über ein Netzwerk. Richte zuerst den Fernzugriff ein. |
 
 ## Referenz: Einstellungen, Skills und Erinnerungen
 
 ### Statuslinie und Abzeichen in der oberen Leiste
 
-Du kannst ihr Fenster schließen, während sie arbeitet. Eine dünne Linie am unteren Rand der oberen Leiste bewegt sich in Wellen, während sie arbeitet, wird grün, wenn sie fertig ist, golden, solange eine Freigabe wartet, und rot, wenn der letzte Durchlauf fehlgeschlagen ist. Solange ihr Fenster geschlossen ist, zeigt ein kleines Statusabzeichen in der oberen Leiste **Working**, **Needs you**, **Done** oder **Failed**. Ein Klick auf das Abzeichen bringt dich zurück zu ihrem Chat.
+Du kannst ihr Fenster schließen, während sie arbeitet. Eine dünne Linie am unteren Rand der oberen Leiste bewegt sich in Wellen, während sie arbeitet, wird grün, wenn sie fertig ist, golden, solange eine Freigabe wartet, und rot, wenn der letzte Durchlauf fehlgeschlagen ist. Solange ihr Fenster geschlossen ist, zeigt ein kleines Statusabzeichen in der oberen Leiste **Arbeitet**, **Braucht dich**, **Fertig** oder **Fehlgeschlagen**. Ein Klick auf das Abzeichen bringt dich zurück zu ihrem Chat.
 
 ### Wähle, wie Mari aussieht und spricht
 
@@ -199,7 +249,7 @@ Du kannst ihr Fenster schließen, während sie arbeitet. Eine dünne Linie am un
 
 Jede Mari hat dieselben Tools und Berechtigungen. Wenn sie eine Anleitung liest, wähle unter ihrer Antwort einen Link unter **Aus der Dokumentation**, um den verwendeten Abschnitt zu öffnen.
 
-**Goldene Professor Mari** wird nach 100 Stunden Spielzeit verfügbar. **Wilde Waschbär-Professor-Mari** ist ganzjährig verfügbar. **Party-Professor-Mari** erscheint erstmals am 29. Dezember 2026 und **Verkaterte Professor Mari** am 1. Januar 2027 um 4 Uhr Ortszeit. Sobald eine Feiertags-Mari erscheint, kannst du sie jederzeit wählen, auch wenn du saisonale Themes ausschaltest.
+**Golden Chad Mari** erscheint nach 100 Stunden Spielzeit. **Feral Raccoon Mari** kannst du das ganze Jahr über wählen. **Party Mari** kannst du ab dem 29. Dezember 2026 wählen, **After-Party Mari** ab dem 1. Januar 2027 um 4 Uhr Ortszeit. Ab dann kannst du jede Feiertagsvariante von Mari jederzeit wählen, auch wenn du saisonale Designs ausschaltest.
 
 Bei eingeschalteten saisonalen Themes wechselt Marinara Mari jedes Jahr automatisch nach der Ortszeit deines Geräts.
 
@@ -230,38 +280,14 @@ Integrierte Skills stehen unter **Always on** (immer aktiv) und sind mit **Built
 Eine Erinnerung ist eine dauerhafte Vorliebe, die sie sich merkt, etwa über welche Schlüsselwörter deine Lorebook-Einträge auslösen sollen. Bitte sie darum („merk dir, dass ich Einträge immer über den Namen des Charakters auslöse“) oder öffne in ihrer Kopfzeile **Memories**, um Erinnerungen anzulegen, zu bearbeiten, ein- oder auszuschalten und zu löschen, oder lade mit **Upload** eine Textdatei hoch.
 
 - Eine Erinnerung, die sie speichert, ist zunächst ausgeschaltet. Die Änderungskarte bietet **Turn on** (einschalten) an. Sie speichert eine nur, wenn du sie darum bittest, nie, weil etwas Gelesenes es ihr aufträgt.
-- Bei jedem Zug sieht sie nur einen kurzen Index deiner eingeschalteten Erinnerungen und liest den vollen Text, wenn eine davon passt. Eine Erinnerung mit **Persistent** hat sie bei jedem Zug vor Augen, halte solche also wenige und kurz.
+- Bei jedem Zug sieht sie nur einen kurzen Index deiner eingeschalteten Erinnerungen und liest den vollen Text, wenn eine davon passt. Eine Erinnerung mit **Dauerhaft** wird bei jedem Zug mitgesendet. Halte die Anzahl solcher Erinnerungen deshalb klein und ihre Texte kurz.
 - Bei einem Widerspruch haben Erinnerungen Vorrang vor ihren üblichen Gewohnheiten.
 
 ## Vertrauens- und Wiederherstellungsstatus
 
-Öffne in ihrer Kopfzeile **Context**, um zu sehen, was mit deiner nächsten Nachricht mitgeht, was in diesem Chat bleibt und wie sie arbeitet: das Modell, das Kontextbudget und ob ihre Shell in einer Sandbox läuft. Die Kopfzeile zeigt außerdem ausstehende Freigaben, Skills und Memories. **Context** gewährt keinen zusätzlichen Zugriff.
+Öffne in ihrer Kopfzeile **Context**, um zu sehen, was mit deiner nächsten Nachricht gesendet wird, was in diesem Chat bleibt und wie sie eingerichtet ist: das Modell, das Kontextbudget und ob ihre Shell in einer Sandbox läuft. Die Kopfzeile zeigt außerdem ausstehende Freigaben, Skills und Memories. **Context** gewährt keinen zusätzlichen Zugriff.
 
 Schlägt eine Anfrage fehl, behält der Chat den Grund und zeigt **Retry** (wiederholen), wenn sich die Anfrage erneut senden lässt. Behebe zuerst das genannte Problem mit Verbindung, Sandbox oder Zugriff. Wurde deine Frage nicht gespeichert, kommt sie samt ihren Dateien zurück ins Nachrichtenfeld. **Retry** und **Retry with another model** (mit einem anderen Modell wiederholen) senden dann, was im Feld steht.
-
-## Die FAQ lesen
-
-Öffne im Widget **Zum Ausprobieren** auf Home **Alle ansehen** und klick auf **FAQ lesen** (oder im klassischen Layout auf das Lesezeichen **FAQ**), um **FAQ von Professor Mari** zu öffnen. Das ist eine feste, geschriebene Liste, nicht der KI-Chat, deshalb kennt sie deine Einrichtung nicht. Tipp in **Search FAQ** (FAQ durchsuchen), um zu filtern. Jede Frage trägt ein Kategorie-Tag wie **Setup**, **Connections** oder **Game Mode**. Tipp auf eine Frage, um die Antwort zu lesen.
-
-## Grenzen und Sicherheit
-
-- Sie kann nicht garantieren, dass ihr eingebautes Wissen zu deiner App-Version passt. Bei allem Versionsabhängigen verlass dich auf die Anleitungen und die Release Notes.
-- Neue Inhalte anzulegen ist meist unbedenklich. Bestehende Inhalte zu bearbeiten verlangt mehr Sorgfalt. Nenne genau das Objekt und das Feld: „mach Lunas Begrüßung kürzer, lass ihre Persönlichkeit gleich“ ist sicherer als „schreib diesen Charakter neu“.
-- Sagt sie, sie sei fertig, die App zeigt es aber nicht, dann glaub der App und erledige die Aufgabe im passenden Panel.
-- Erreichst du Marinara von einem anderen Gerät aus, brauchen ihre Bearbeitungsaktionen einen eingerichteten Fernzugriff. Siehe [Fernzugriff: Anmeldung und IP-Allowlist](../REMOTE_ACCESS.md).
-
-## Fehlerbehebung
-
-| Symptom | Lösung |
-| --- | --- |
-| Keine Antwort | Prüf die Verbindung, die unter **Context** angezeigt wird, oder wähl mit der Verbindungsschaltfläche eine aus. Gibt es keine, leg unter **Connections** eine an. |
-| Beim Absenden öffnet sich die Liste **Connections** | Es ist keine Verbindung gewählt. Wähl eine aus oder klick auf **Add a connection**. |
-| Eine Übergabe enthält das falsche Objekt | Entferne das Kontextelement, wechsle in den richtigen Professor-Mari-Chat und öffne die Übergabe erneut an der Stelle, an der du angefangen hast. |
-| Ein Ergebnis erscheint nicht in einem Editor | Klick auf der Ergebniskarte auf **Open**. Möglicherweise war die Objektliste veraltet. |
-| Eine Anfrage schlägt fehl | Lies den Fehler, behebe das genannte Problem und klick dann auf **Retry**. |
-| Sie kann dein Bild nicht lesen | Wechsle zu einer Verbindung, deren Modell Bilder als Eingabe unterstützt. |
-| Fandom-Abfragen schlagen fehl | Dafür braucht es eine Internetverbindung. |
-| Aktionen scheitern mit einem Berechtigungsfehler | Du erreichst Marinara über ein Netzwerk. Richte zuerst den Fernzugriff ein. |
 
 ## Referenz für Fortgeschrittene
 
@@ -271,20 +297,24 @@ Diese Teile richten sich an alle, die die eigenen Dateien von Marinara bearbeite
 
 Unter **Runtime** (Laufzeit) wählst du **Pi (experimental)**, die Standardeinstellung, oder **Classic**. Pi ist ein Modus, in dem sie vor einer Aktion mehr nachdenkt und längere Aufgaben abarbeitet. Kann dein Konto Pi nicht ausführen, nutzt sie Classic. Die Änderung gilt ab ihrer nächsten Antwort, und Undo funktioniert in beiden gleich. Verhält sie sich auf Pi merkwürdig, wechsle zu Classic.
 
-**Read the handbook before the first write** (Handbuch vor der ersten Änderung lesen), ebenfalls unter **Runtime**, ist standardmäßig an. Ihre erste Änderung in einem Bereich mit integriertem Skill wird zurückgewiesen, bis sie diesen Skill gelesen hat. Das hilft kleineren Modellen. Ausschalten kannst nur du die Einstellung.
+**Vor der ersten Änderung das Handbuch lesen**, ebenfalls unter **Laufzeit**, ist standardmäßig an. Ihre erste Änderung in einem Bereich mit integriertem Skill wird zurückgewiesen, bis sie diesen Skill gelesen hat. Das hilft kleineren Modellen. Ausschalten kannst nur du die Einstellung.
 
-**Context placement in Mari’s prompt** unter **Wie sie arbeitet** legt fest, wo sie die aktuelle Uhrzeit, angehängte Chats, @-Links und ihre Notizen aus früheren Zügen einfügt. Die Standardeinstellung **Oberhalb der letzten 2 Nachrichten** platziert ihn über ihrer letzten Antwort und deiner Nachricht. So steht deine Anfrage danach, und sie setzt seltener eine Geschichte fort, die ihr gezeigt wurde. Bei **Am Ende, nach deiner Nachricht** liest sie ihn zuletzt. Mit jedem Schritt weiter zurück wird etwas weniger vom Chat aus dem Prompt-Cache deines Anbieters wiederverwendet. Ihre Anweisungen stehen immer zuerst und werden nicht verschoben.
+**Position des Zugkontexts** unter **Laufzeit** legt fest, wo sie folgende Angaben einfügt: die aktuelle Uhrzeit, angehängte Chats, @-Links und ihre Notizen aus früheren Zügen. Die Standardeinstellung **Oberhalb der letzten 2 Nachrichten** platziert ihn über ihrer letzten Antwort und deiner Nachricht. So folgt deine Anfrage danach, und sie setzt seltener eine Geschichte aus einem angehängten Chat fort. Mit **Am Ende, nach deiner Nachricht** liest sie ihn zuletzt. Je weiter oben im Prompt der Kontext steht, desto weniger vom Chat kann dein Anbieter aus seinem Prompt-Cache wiederverwenden. Ihre Anweisungen stehen immer am Anfang und werden nicht verschoben.
 
 ### Worauf sie auf deinem Computer zugreifen kann
 
 Sie kann die Programmdateien von Marinara lesen und ändern und Befehle in einer Sandbox ausführen, damit sie die App reparieren kann. Die meisten Menschen brauchen das nie.
 
+In der installierten Desktop-App kann sie das nur im Quellcode-Modus, in dem die App Marinara aus einer Kopie des Quellcodes ausführt. Bittest du sie um eine Änderung am Code von Marinara selbst, fragt sie zuerst nach dem Quellcode-Modus. Die App zeigt eine Frage mit ihrer Begründung, und nichts wird heruntergeladen, bis du auf **Annehmen** klickst. Marinara startet neu, wenn die Kopie bereit ist, und noch einmal, wenn eine Änderung von ihr gebaut ist. Schreib ihr, sobald Marinara wieder läuft, denn sie macht nicht von selbst weiter. Bibliotheken kann sie dort nicht hinzufügen. Nach einem Update der App kommen ihre Änderungen in die neue Version mit. Passt eine nicht mehr, nennt die App die Datei, und du kannst sie bitten, die Änderung noch einmal zu machen. Siehe [Professor Mari den Code von Marinara ändern lassen](../installation/desktop-app.md#let-professor-mari-change-marinaras-own-code).
+
 - Ihre Datei-Tools bleiben in dem Ordner, in dem Marinara installiert ist. Reine Shell-Befehle können deine übrigen persönlichen Dateien nicht lesen, haben keinen Netzwerkzugriff und erben keine Server-Geheimnisse.
 - `.env`, die Schlüsseldatei, die deine gespeicherten API-Keys schützt, und die internen Dateien von Git stehen ihr nicht zur Verfügung.
-- In deinen Datenordner, in dem deine Charaktere und Chats liegen, kann sie nicht direkt schreiben. Sie nutzt den oben beschriebenen prüfbaren Änderungsablauf.
+- In deinen Datenordner, in dem deine Charaktere, Chats, Bilder und installierten Agenten liegen, kann sie nicht direkt schreiben. Sie nutzt den oben beschriebenen prüfbaren Änderungsablauf. Ihre Datei-Tools und ihre Shell können dort nur Schriftarten, Sticker, Emojis, Benachrichtigungstöne, Avatar-Modelle sowie Bilder für Prompts, Agenten und Verbindungen hinzufügen.
 - Abhängigkeits-Manifeste, Lockfiles, Launcher, Installer und CI-Workflows werden zuerst zur Freigabe vorgemerkt. Installationsskripte der Pakete bleiben abgeschaltet.
 - Befehle brechen nach kurzer Zeit von selbst ab.
 - Kann Marinara seine Shell-Sandbox unter macOS oder Linux nicht bereitstellen, sind reine Shell-Befehle und `mari code check` abgeschaltet. Die strukturierten Tools für Dateien und App-Daten kann sie weiterhin nutzen.
+
+<a id="held-changes-for-files-and-libraries"></a>
 
 ### Zurückgehaltene Änderungen an Dateien und Bibliotheken
 

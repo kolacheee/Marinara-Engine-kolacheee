@@ -18,7 +18,7 @@ Write a reply of normal length.
 {{/if}}
 ```
 
-Un bloque puede ir en una sola línea o en varias, y puedes anidar bloques.
+Puedes escribir un bloque en una sola línea o en varias, y puedes anidar bloques.
 
 ## Operadores
 
@@ -70,7 +70,7 @@ No specific scene is set.
 
 Cualquiera de los dos lados de una condición puede ser:
 
-1. Una palabra clave de campo o identidad, como `char`, `user`, `group`, `persona`, `description`, `personality`, `scenario`, `input`, `model` o `reasoning`. Estas leen los mismos valores que las macros correspondientes. `group` lista los demás personajes activos, sin el que responde en ese momento.
+1. Una palabra clave de campo o identidad, como `char` (también `character` o `speaker`), `user`, `group`, `persona`, `description`, `personality`, `scenario`, `outfit`, `personaOutfit`, `input`, `model` o `reasoning`. Estas leen los mismos valores que las macros correspondientes. `group` lista los demás personajes activos, sin el que responde en ese momento.
 2. Un literal entre comillas, como `"Alice"`.
 3. El nombre de una variable de preset, como `length`. Consulta [Variables de preset](preset-variables.md).
 4. Una búsqueda explícita de variable, escrita como `var:name` o `var.name`.
@@ -81,7 +81,7 @@ Una palabra suelta que no es una palabra clave se trata como el nombre de una va
 
 ### Comillas
 
-Pon el texto fijo entre comillas dobles rectas o comillas simples rectas. Dentro de un valor entre comillas, escapa una comilla con una barra invertida y escribe `\n` para un salto de línea. Pon siempre entre comillas un literal que tenga un espacio, como `"Dr Smith"`. Un valor de varias palabras sin comillas se lee como el nombre de una sola variable.
+Pon el texto fijo entre comillas dobles o simples, rectas o curvas. Dentro de un valor entre comillas, escapa una comilla con una barra invertida y escribe `\n` para un salto de línea. Pon siempre entre comillas un literal que tenga un espacio, como `"Dr Smith"`. Un valor de varias palabras sin comillas se lee como el nombre de una sola variable.
 
 ## Bloques de grupo para varios personajes
 
@@ -144,7 +144,7 @@ Antes de empezar: elige un Decision model en **Decision model** (modelo de decis
 
 Puede responder sí o no (`decision:`) o elegir una de varias respuestas (`decision_choice:`), y un modelo integrado que lea imágenes también puede examinar las imágenes y los clips del chat. Para conocer los tipos de respuestas con más ejemplos, consulta [Qué puede responder un modelo de decisión](../connections/decision-models.md#what-a-decision-model-can-answer).
 
-Algunas ideas: describir un lugar nuevo solo cuando la escena cambió de sitio, cargar reglas de ritmo de combate solo durante una pelea, retener la intensificación en un preset de desarrollo lento o hacer que, en un bloque de grupo, solo el personaje al que se habla responda directamente.
+Algunas ideas: describir un lugar nuevo solo cuando la escena cambió de sitio, cargar reglas de ritmo de combate solo durante una pelea, evitar que un preset de desarrollo lento se intensifique demasiado rápido o hacer que, en un bloque de grupo, solo el personaje al que se habla responda directamente.
 
 ### Sí o no: `decision:`
 
@@ -174,8 +174,6 @@ El modelo elige entre "angry", "sad" y "none of these". Escribe la declaración 
 
 Para decir qué significa una opción en tu historia, añade criterios después de ella, separados por dos puntos, con el mismo tipo de comillas en las dos partes: `== "angry":"Kaelen raises his voice, makes threats or breaks something"`. El modelo sigue respondiendo "angry". Si una opción tiene criterios distintos en varios lugares, se usan los primeros.
 
-<a id="sticky-and-cooldown"></a>
-
 ### Sticky y cooldown
 
 Añade `sticky:` y `cooldown:` después de una declaración para conservar su respuesta unos turnos en vez de preguntarla cada turno.
@@ -187,16 +185,14 @@ Keep combat pacing rules in effect.
 ```
 
 - `sticky:N`: tras un sí, la declaración sigue siendo sí durante N turnos sin preguntarse.
-- `cooldown:N`: comienza al terminar sticky, o justo después del sí. Durante N turnos la declaración se interpreta como no y no se pregunta.
-- Un turno es cada mensaje nuevo que lee el Decision model. Una regeneración o un swipe (respuesta alternativa) del mismo mensaje es el mismo turno, así que regenerar nunca agota un temporizador.
-- Una declaración retenida no se pregunta ni cuenta para **Decision statements per turn** (declaraciones de decisión por turno).
-- Para `decision_choice:`, sticky conserva la opción elegida y cooldown hace que toda comparación se interprete como no.
+- `cooldown:N`: comienza al terminar sticky, o justo después del sí. Durante N turnos la declaración cuenta como no y no se pregunta.
+- Un turno es cada mensaje nuevo que lee el Decision model. Una regeneración o un swipe (respuesta alternativa) del mismo mensaje es el mismo turno, así que regenerar no hace avanzar la cuenta regresiva de un temporizador.
+- Mientras se aplica sticky o cooldown, la declaración no se pregunta ni cuenta para **Decision statements per turn** (declaraciones de decisión por turno).
+- Para `decision_choice:`, sticky conserva la opción elegida y durante cooldown toda comparación es falsa.
 - Una declaración escrita en varios lugares usa los valores de sticky y cooldown más largos.
-- Peek Prompt muestra la respuesta retenida y nunca avanza un temporizador.
+- Peek Prompt muestra la respuesta guardada y no hace avanzar ningún temporizador.
 
 Para una entrada de lorebook activada por su campo **Decision**, usa en su lugar los propios **Sticky** y **Cooldown** de la entrada.
-
-<a id="until-and-while"></a>
 
 ### Until y while
 
@@ -224,8 +220,6 @@ Con **sticky**, añade `:and` (también `:restrict`) o `:or` (también `:extend`
 | `while:"..." sticky:5` o `while:"...":or sticky:5` | Al menos 5 turnos más, y después mientras la declaración while sea verdadera. |
 | `while:"...":and sticky:5` | Hasta 5 turnos más, y se desactiva antes si la declaración while es falsa. |
 
-<a id="checking-every-few-turns"></a>
-
 ### Comprobar cada varios turnos
 
 Añade `every:N` para preguntar una declaración solo cada N turnos.
@@ -236,12 +230,10 @@ Describe the new weather in a sentence.
 {{/if}}
 ```
 
-- Se pregunta el primer turno en que se alcanza, luego otra vez 3 turnos después, y así sucesivamente. Entre comprobaciones se interpreta como no, no se pregunta y no cuenta para **Decision statements per turn**.
+- Se pregunta el primer turno en que se alcanza, luego otra vez 3 turnos después, y así sucesivamente. Entre comprobaciones cuenta como no, no se pregunta y no cuenta para **Decision statements per turn**.
 - Una regeneración o un swipe no avanza la programación.
-- Sticky y cooldown siguen reteniendo una respuesta. `every:` solo decide cuándo se pregunta una declaración que no está retenida.
+- Sticky y cooldown siguen aplicándose. `every:` solo decide cuándo preguntar una declaración que sticky o cooldown no estén respondiendo ya.
 - Una declaración escrita en varios lugares usa el `every:` más pequeño.
-
-<a id="priority"></a>
 
 ### Prioridad
 
@@ -253,13 +245,15 @@ Cuando un plan de prompt tiene más declaraciones que el presupuesto de **Decisi
 ```
 
 - Las declaraciones de prioridad alta se preguntan primero y las de prioridad baja al final. Dentro de una misma prioridad, decide el orden en el prompt.
-- Las declaraciones que superan el límite se interpretan como no, empezando por las de menor prioridad, y Peek Prompt las enumera.
+- Las declaraciones que superan el límite cuentan como no, empezando por las de menor prioridad, y Peek Prompt las enumera.
 - Una declaración escrita en varios lugares usa la prioridad más alta.
 - Las declaraciones del propio prompt (preset, tarjetas, persona, notas de autor) se planifican primero. Las declaraciones de lorebook usan los lugares que quedan, sea cual sea su prioridad.
 
+<a id="pictures-and-clips"></a>
+
 ### Imágenes y clips
 
-Un modelo de decisión integrado que lee imágenes (Liquid d1, Valen, Winnow) también puede examinar las imágenes y los clips del chat. Solo lo hace cuando la declaración lo pide: `pictures:N` envía las N imágenes más recientes (hasta 3), y `clips:1` envía el clip más reciente (solo la versión completa de Valen). Sin ellos, solo se envía el texto.
+Un modelo de decisión integrado que lee imágenes (Liquid d1, Valen, Winnow) también puede examinar las imágenes y los clips del chat. Solo lo hace cuando la declaración lo pide: `pictures:N` envía las últimas N imágenes (hasta 3), y `clips:1` envía el último clip (solo la versión completa de Valen). Sin ellos, solo se envía el texto.
 
 ```text
 {{#if decision:"The picture shows the character at the beach" pictures:1}}...{{/if}}
@@ -267,22 +261,20 @@ Un modelo de decisión integrado que lee imágenes (Liquid d1, Valen, Winnow) ta
 ```
 
 - Las imágenes son archivos subidos, selfies de la galería e ilustraciones; los clips son videos de escena generados. Primero se reduce el tamaño de cada uno.
-- Cada imagen o clip hace que la declaración tarde más. Los detalles del modelo muestran cuánto tarda uno en tu computadora una vez que se ha ejecutado ahí.
-- `media_within:N` pregunta la declaración solo cuando uno de los N mensajes más recientes tiene una imagen (o un clip, con `clips:`). En otros turnos se interpreta como no y no se pregunta.
+- Cada imagen o clip hace que la declaración tarde más. Después de que el modelo se haya ejecutado en tu computadora, sus detalles muestran cuánto tarda una imagen o un clip en ella.
+- `media_within:N` consulta la declaración solo cuando uno de los últimos N mensajes tiene una imagen (o un clip, con `clips:`). En los demás turnos cuenta como no y no se consulta.
 - Las declaraciones que piden las mismas imágenes comparten una solicitud. Nunca se envían imágenes a un modelo que solo lee texto ni a una conexión Decision alojada.
 
 Puedes combinar todos los modificadores en cualquier orden: `decision:"..." priority:high sticky:3 cooldown:5 every:2`.
 
 ### Sin respuesta significa no
 
-Una condición de decisión es falsa siempre que no hay respuesta: no hay Decision model configurado, no respondió a tiempo o falló. Para `decision_choice:`, todas las comparaciones son falsas. Diseña teniendo esto en cuenta.
+Una condición de decisión es falsa siempre que no hay respuesta: no hay Decision model configurado, no respondió a tiempo o falló. Para `decision_choice:`, todas las comparaciones son falsas.
 
-- Usa una decisión para añadir o recortar orientación, nunca para llevar contenido del que dependa la historia.
 - Da a cada bloque de decisión una opción predeterminada: nada o un `{{else}}` que sirva en cualquier turno.
 - No encadenes decisiones de forma que una respuesta equivocada cambie varias otras.
-- No supedites el consentimiento, las advertencias de contenido ni las instrucciones de seguridad a una decisión.
 
-Cualquier modelo puede equivocarse. Escribe para "un modelo de decisión", no para un producto concreto.
+Cualquier modelo puede equivocarse. Para el resto de estos consejos, consulta [Prever respuestas incorrectas](../connections/decision-models.md#plan-for-wrong-answers).
 
 <a id="writing-statements"></a>
 
@@ -298,14 +290,12 @@ Para probar la redacción:
 
 1. Selecciona un modelo en **Decision model** y haz clic en **Test** (probar). Esto comprueba la conexión con una muestra fija. No prueba tu declaración.
 2. Añade la declaración al prompt y envía mensajes en los que deba ser verdadera y mensajes en los que deba ser falsa.
-3. Usa **Peek Prompt** para ver qué rama se envió. Abre **Decision diagnostics** (diagnóstico de decisiones) y luego elige **Test decisions** (probar decisiones) para obtener respuestas nuevas sin generar una respuesta de chat. Las pruebas alojadas pueden costar dinero. Consulta [Probar declaraciones de decisión](../chats/peek-prompt.md#testing-decision-statements).
+3. Usa **Peek prompt** para ver qué rama se envió. Abre **Decision diagnostics** (diagnóstico de decisiones) y luego elige **Test decisions** (probar decisiones) para obtener respuestas nuevas sin generar una respuesta de chat. Las pruebas alojadas pueden costar dinero. Consulta [Probar declaraciones de decisión](../chats/peek-prompt.md#testing-decision-statements).
 4. Ajusta la redacción y vuelve a probar. Para ver las respuestas de las generaciones en curso, activa Debug Mode o el [registro de depuración](../CONFIGURATION.md#logging-levels).
 
 <a id="limits-and-cost"></a>
 
 ### Límites y costo
-
-<a id="statement-allowance"></a>
 
 #### Presupuesto de declaraciones
 
@@ -317,7 +307,7 @@ Para probar la redacción:
 
 Las preguntas de activación de agentes y Smart response order (orden de respuesta Smart) son independientes de este ajuste.
 
-Solo entran en el plan de una etapa las declaraciones que esa etapa puede usar: secciones y grupos de preset activados, opciones de variables seleccionadas y contenido de entradas de lorebook activadas. Una condición fija puede descartar una declaración, como `{{#if char == "Dottore" && decision:"..."}}` mientras el personaje es Mira. Una condición de variable no la descarta, porque las variables pueden cambiar mientras se construye el prompt. Las declaraciones retenidas por sticky, cooldown o `every:` no ocupan ningún lugar. Las declaraciones que quedan fuera se interpretan como no.
+Solo entran en el plan de una etapa las declaraciones que esa etapa puede usar: secciones y grupos de preset activados, opciones de variables seleccionadas y contenido de entradas de lorebook activadas. Una condición fija puede descartar una declaración, como `{{#if char == "Dottore" && decision:"..."}}` mientras el personaje es Mira. Una condición de variable no la descarta, porque las variables pueden cambiar mientras se construye el prompt. Las declaraciones que sticky, cooldown o `every:` impiden consultar no ocupan ningún lugar. Las declaraciones que quedan fuera cuentan como no.
 
 #### Solicitudes y tiempo
 
@@ -337,11 +327,7 @@ Las respuestas ausentes o fallidas no se guardan en caché, así que un reintent
 
 #### Caché de prompts
 
-La caché de prompts del proveedor es independiente de la caché de respuestas de Marinara. Puede reutilizar un inicio sin cambios del prompt enviado a tu modelo de chat. Cambiar una rama de decisión puede impedir la reutilización desde ese punto, aunque una parte anterior sin cambios aún puede ser válida. La facturación depende del proveedor.
-
-Coloca al final del prompt los bloques de decisión que cambian a menudo, como en instrucciones posteriores al historial o una nota de autor poco profunda. Mantén una decisión cerca del inicio solo cuando su respuesta cambie poco. Las opciones de variables de preset funcionan igual, porque su texto va dondequiera que aparezca `{{name}}`.
-
-En una cuenta directa de Anthropic con **Activar caché de prompts** (activar caché de prompts) activado, Marinara marca el final del prompt de sistema y un mensaje del chat situado **Profundidad de caché** (profundidad de caché) mensajes antes del más reciente (5 de forma predeterminada). Un cambio antes del historial puede invalidar el límite del sistema y el historial posterior. Un cambio después del límite marcado del historial puede conservar la parte en caché. Cuando el chat tiene un resumen, se añade una tercera marca justo antes de **Past Events**: el turno que guarda un nuevo resumen reenvía Past Events y el historial, mientras que el prompt de sistema anterior se sigue leyendo de la caché. Los modelos Claude de OpenRouter reciben la misma marca. Las longitudes mínimas de caché varían según el modelo. Consulta la [guía de caché de prompts de Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) o la [guía de caché de prompts de OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching) vigentes del proveedor.
+La caché de prompts del proveedor, que reutiliza un inicio sin cambios del prompt, es independiente de esta caché de respuestas. Un cambio en una rama de decisión puede impedir esa reutilización desde ese punto, así que coloca al final del prompt los bloques de decisión que cambian a menudo. Consulta [Ordenar las secciones para la caché de prompts](presets.md#order-sections-for-prompt-caching).
 
 <a id="when-a-decision-branch-never-appears"></a>
 
@@ -350,12 +336,12 @@ En una cuenta directa de Anthropic con **Activar caché de prompts** (activar ca
 Causas probables, en orden:
 
 1. No hay Decision model configurado. Toda condición de decisión es falsa. El editor muestra una advertencia debajo de cualquier campo que use una.
-2. El Decision model no responde: una clave incorrecta, sin créditos o un límite de solicitudes en una conexión alojada, un modelo local detenido o demasiado lento, o un modelo de decisión instalado que no arrancó.
-3. Es un modelo de razonamiento que se abstiene antes de la respuesta.
+2. El Decision model no responde: una clave incorrecta, sin créditos o un límite de solicitudes en una conexión alojada, un modelo local detenido o demasiado lento, o un modelo de decisión instalado que no arrancó. Consulta la [solución de problemas de los modelos de decisión](../connections/decision-models.md#troubleshooting).
+3. Es un modelo de razonamiento que, de forma predeterminada, no responde a las comprobaciones que se ejecutan antes de la respuesta.
 4. Hay demasiadas declaraciones en la etapa de planificación, por encima del presupuesto.
 5. Responde, pero por debajo de su umbral. Suele deberse a la redacción.
 
-Comprueba qué informa **Test** y usa **Peek Prompt** para ver las ramas que se enviaron. Enumera las declaraciones que aún no tienen respuesta, que se interpretan como no. Con el nivel de registro en debug, se registran cada declaración, su respuesta y si se interpretó como sí. Consulta [Niveles de registro](../CONFIGURATION.md#logging-levels). La solución rara vez está en el preset. Suele ser la redacción, o una rama que contiene algo indispensable para el prompt.
+Comprueba qué informa **Test** y usa **Peek prompt** para ver las ramas que se enviaron. Enumera las declaraciones que aún no tienen respuesta, que cuentan como no. Con el nivel de registro en debug, se registran cada declaración, su respuesta y si contó como sí. Consulta [Niveles de registro](../CONFIGURATION.md#logging-levels). La estructura del preset rara vez es el problema. La causa habitual es la redacción de la declaración o una rama que contiene texto que el prompt necesita siempre.
 
 ## Guías relacionadas
 

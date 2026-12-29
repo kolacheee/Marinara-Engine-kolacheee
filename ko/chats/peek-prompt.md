@@ -35,11 +35,11 @@ Marinara는 메시지를 보내는 대신 입력란을 비우고 창을 엽니�
 | **Prompt preview** | 일반적인 미리보기입니다. |
 | **Decision test preview**(결정 테스트 미리보기) | Decision 테스트의 답으로 만든 프롬프트입니다. 채팅 모델에는 보내지 않았습니다. |
 
-클래식 레이아웃에서는 같은 라벨이 제목 옆의 배지로 표시됩니다. **Exact Text Model Request**, **Live Preview**, **Raw Messages**, **Prompt Preview**가 있습니다.
+클래식 레이아웃에서는 같은 라벨이 제목 옆의 배지로 표시됩니다. **Exact Text Model Request**, **Live preview**, **Raw Messages**, **Prompt preview**가 있습니다.
 
-그 아래 정보 패널에는 연결과 모델(직접 운영하는 서버는 KoboldCpp처럼 **Connections**(연결) 페이지의 이름으로 표시됩니다), 예상 토큰 수, 답변이 끝난 뒤의 실제 프롬프트 토큰 수가 표시될 수 있습니다. 답변의 경우 사용한 토큰 수와 종료 이유도 표시됩니다. 예를 들어 **Cut off at the output limit (Max output tokens)**(출력 한도에서 잘림, 최대 출력 토큰), **Finished: end of reply or a stop string**(완료: 답변 끝 또는 중지 문자열), **Stopped at a stop string**(중지 문자열에서 중지됨) 등이 있습니다. 대부분의 로컬 서버는 중지 문자열을 정상 종료로 보고합니다. 토큰은 모델이 단어 대신 세는 작은 텍스트 조각입니다. 패널에는 **Temperature**(온도), **Max Output Tokens**(최대 출력 토큰), **Thinking**, **Reasoning**(추론), **Verbosity**(상세도), **Service tier**(서비스 티어), **Assistant Prefill**(어시스턴트 프리필)처럼 이번에 쓰인 값의 태그와, **Top P**, **Top K**, **Min P** 같은 샘플링 값도 표시됩니다. **Service tier**와 **Assistant Prefill** 같은 태그와 샘플링 값은 고급 모델 설정입니다. 처음에는 신경 쓰지 않아도 됩니다. 첫 번째 모델이 실패해 대체 모델이 답변을 썼다면, 패널에 실패한 모델과 "key rejected"나 "rate limited" 같은 짧은 이유가 표시됩니다.
+그 아래 정보 패널에는 연결과 모델(직접 운영하는 서버는 KoboldCpp처럼 **Connections**(연결) 페이지에 있는 이름으로 표시), 예상 토큰 수, 그리고 답변이 끝난 뒤 실제 프롬프트 토큰 수가 표시될 수 있습니다. 답변의 경우 답변에 쓰인 토큰 수와 끝난 이유도 표시됩니다. **Cut off at the output limit (Max output tokens)**(출력 한도에서 잘림(최대 출력 토큰)), **Finished: end of reply or a stop string**(완료: 답변 끝 또는 중지 문자열), **Stopped at a stop string**(중지 문자열에서 중지됨) 등이 있습니다. 대부분의 로컬 서버는 중지 문자열을 정상 종료로 보고합니다. 토큰은 모델이 단어 대신 세는 작은 텍스트 조각입니다. 패널에는 **Temperature**(온도), **Max Output Tokens**(최대 출력 토큰), **Thinking**, **Reasoning**(추론), **Verbosity**(상세도), **Service tier**(서비스 티어), **Assistant prefill**(어시스턴트 프리필)처럼 이번에 쓰인 값의 태그와, **Top P**, **Top K**, **Min P** 같은 샘플링 값도 표시됩니다. **Service tier**와 **Assistant prefill** 같은 태그와 샘플링 값은 고급 모델 설정입니다. 처음에는 신경 쓰지 않아도 됩니다. 첫 번째 모델이 실패해 대체 모델이 답변을 썼다면, 패널에 실패한 모델과 "key rejected"나 "rate limited" 같은 짧은 이유가 표시됩니다.
 
-헤더의 **tokens sent (provider count)**는 제공자가 해당 요청에 대해 보고한 토큰 수입니다. 답변 전이나 미리보기에서는 대신 **~tokens (estimate)**로 표시됩니다. 개요 아래의 **Estimate: System · Replies · You** 줄은 각 섹션의 추정치를 합산합니다. 제공자가 집계한 수가 더 많으면 **Other**에 나머지가 표시됩니다. 메시지 서식, 도구, 이미지, 제공자 자체의 토큰 집계 방식에 따른 차이입니다.
+헤더의 **tokens sent (provider count)** 는 제공자가 해당 요청에 대해 보고한 토큰 수입니다. 답변 전이나 미리보기에서는 대신 **~tokens (estimate)** 로 표시됩니다. 개요 아래의 **Estimate: System · Replies · You** 줄은 각 섹션의 추정치를 합산합니다. 제공자가 집계한 수가 더 많으면 **Other**에 나머지가 표시됩니다. 메시지 서식, 도구, 이미지, 제공자 자체의 토큰 집계 방식에 따른 차이입니다.
 
 나머지 부분은 접었다 펼 수 있는 섹션으로 나뉜 프롬프트이며, 섹션마다 대략적인 토큰 추정치가 따로 붙습니다. 채팅 메시지는 **Chat History**(채팅 히스토리) 아래에 모여 있습니다. 저장된 요청을 그대로 보는 경우 서비스가 여러 채팅 턴을 블록 하나로 합쳤을 수 있으므로, 각 블록을 펼쳐 텍스트를 모두 확인하세요. 섹션 헤더를 클릭하면 열리고 닫힙니다.
 
@@ -47,7 +47,7 @@ Marinara는 메시지를 보내는 대신 입력란을 비우고 창을 엽니�
 
 **Exact request**는 그 답변을 위해 보낸 요청 그대로입니다. 자동 요약이나 메시지 숨기기처럼 답변 뒤에 실행된 작업보다 먼저 저장되었으므로, 다음 답변에는 들어가지 않을 메시지가 포함되어 있을 수 있습니다. 지금 상태의 채팅으로 프롬프트를 보내지 않고 만들려면 **Show current context**(현재 컨텍스트 표시)를 클릭하세요. 돌아가려면 **Show sent request**(전송된 요청 표시)를 클릭하세요.
 
-Individual 모드의 그룹 Roleplay 채팅에서 **Others' Public summaries**(다른 캐릭터의 공개 요약)가 켜져 있고 활성 캐릭터가 둘 이상이면, 실시간 미리보기는 모든 활성 캐릭터의 Public summary를 다음 답변에 들어갈 위치에 표시하고 이를 알리는 안내도 보여 줍니다. 각 캐릭터의 실제 턴에서는 자신의 Public summary가 제외되므로, 해당 캐릭터가 정확히 무엇을 받았는지 보려면 최신 답변에서 Peek Prompt를 여세요. Advanced Memory가 켜져 있으면 미리보기는 대신 첫 활성 캐릭터의 턴을 표시하며, 그 캐릭터 자신의 Public summary는 제외합니다. [그룹 채팅](group-chats.md)을 참고하세요.
+Individual 모드의 그룹 Roleplay 채팅에서 **Others' Public summaries**(다른 캐릭터의 공개 요약)가 켜져 있고 활성 캐릭터가 둘 이상이면, 실시간 미리보기는 모든 활성 캐릭터의 Public summary를 다음 답변에 들어갈 위치에 표시하고 이를 알리는 안내도 보여 줍니다. 캐릭터 자신의 턴에서는 그 캐릭터의 공개 요약이 빠지므로, 그 캐릭터가 실제로 받은 내용을 정확히 보려면 가장 최근 답변에서 Peek Prompt를 여세요. Advanced Memory가 켜져 있으면 미리보기는 대신 첫 활성 캐릭터의 턴을 표시하며, 그 캐릭터 자신의 Public summary는 제외합니다. [그룹 채팅과 여럿이 나누는 대화](group-chats.md)를 참고하세요.
 
 ### 프롬프트 복사하기
 
@@ -61,7 +61,7 @@ Individual 모드의 그룹 Roleplay 채팅에서 **Others' Public summaries**(�
 
 ### 프롬프트 안의 텍스트 찾기
 
-위쪽의 **Find**(찾기) 필드를 쓰거나, 창 안에서 <kbd>Ctrl</kbd>+<kbd>F</kbd>를 누르세요(Mac에서는 <kbd>Cmd</kbd>+<kbd>F</kbd>). 찾기는 대소문자를 구분하지 않고, 닫힌 섹션과 채팅 기록을 포함한 프롬프트 전체를 검색합니다. 카운터에는 "2 of 5"처럼 현재 일치 항목이 표시됩니다. 위아래 버튼이나 <kbd>Enter</kbd>와 <kbd>Shift</kbd>+<kbd>Enter</kbd>로 일치 항목 사이를 이동하세요. 양쪽 끝에 도달하면 반대쪽 끝으로 이어집니다. **Find**에 텍스트가 있는 동안에는 창에 메시지 전체 텍스트가 표시됩니다. 필드를 비우면 섹션 보기로 돌아갑니다.
+위쪽의 **Find**(찾기) 필드를 쓰거나, 창 안에서 <kbd>Ctrl</kbd>+<kbd>F</kbd>를 누르세요(Mac에서는 <kbd>Cmd</kbd>+<kbd>F</kbd>). 찾기는 대소문자를 구분하지 않고, 닫힌 섹션과 채팅 기록을 포함한 프롬프트 전체를 검색합니다. 카운터에는 "2 of 5"처럼 현재 일치 항목이 표시됩니다. 위아래 버튼이나 <kbd>Enter</kbd>와 <kbd>Shift</kbd>+<kbd>Enter</kbd>로 일치 항목 사이를 이동하세요. 마지막 일치 항목에서는 첫 번째로, 첫 번째에서는 마지막으로 이동합니다. **Find**에 텍스트가 있는 동안에는 창에 메시지 전체 텍스트가 표시됩니다. 필드를 비우면 섹션 보기로 돌아갑니다.
 
 ## Reply checkup으로 답변 점검하기
 
@@ -90,6 +90,8 @@ Marinara가 답변이 좋지 않은 원인으로 보이는 것을 찾으면, 창
 
 방향을 잡아 준 답변의 지침을 보려면 메시지의 **Stored guidance**(저장된 지침)를 쓰세요. [지침 기반 생성과 Impersonate](guided-and-impersonate.md#read-stored-guidance)를 참고하세요.
 
+<a id="testing-decision-statements"></a>
+
 ## Decision 문 테스트
 
 [Decision 모델](../connections/decision-models.md)은 로어북 같은 기능을 위해 예/아니요 질문에 답합니다. Peek Prompt 안의 **Decision diagnostics**(결정 진단)에서는 현재 채팅의 그런 질문을 살펴보고 테스트할 수 있습니다.
@@ -108,4 +110,11 @@ Marinara가 답변이 좋지 않은 원인으로 보이는 것을 찾으면, 창
 
 이전 답변에서 Peek Prompt를 열었더라도 테스트는 현재 채팅과 설정을 사용합니다. 원래 결정 요청을 다시 만들지 않습니다. 테스트 대상은 프롬프트 문과 로어북 결정이며, 에이전트 활성화나 답변 후 결정은 포함하지 않습니다.
 
-Advanced Memory(Marinara의 장기 기억 기능, [Memory Recall과 채팅 요약](../agents/memory.md) 참고)에서 **Use Decision model**(판단 모델 사용)이 켜져 있으면 패널에 **Advanced Memory activity**(고급 기억 활동)도 표시됩니다. 이 저장된 보고서는 최근 회상과 장면 종료 확인을 모델, 시간, 점수, 선택 결과, 대체 처리 상태와 함께 보여 줍니다. 현재 미리보기가 아니라 과거 호출을 설명하며, 프롬프트에 Decision 문이 없어도 나타날 수 있습니다. 호환되는 스와이프는 이전 회상 보고서를 다시 사용할 수 있습니다. 보고서마다 선택된 결과를 먼저 두어 최대 128개 결과를 보관하고, 나머지는 개수만 셉니다. 새 보고서는 다음 적격 Decision 모델 호출 뒤에 나타납니다. 보고서를 보는 것만으로는 모델 요청을 보내지 않습니다.
+Advanced Memory(Marinara의 장기 기억 기능, [Advanced Memory Recall](../agents/advanced-memory.md) 참고)에서 **Use Decision model**(판단 모델 사용)이 켜져 있으면 패널에 **Advanced Memory activity**(고급 기억 활동)도 표시됩니다. 이 저장된 보고서는 최근 회상과 장면 종료 확인을 모델, 시간, 점수, 선택 결과, 대체 처리 상태와 함께 보여 줍니다. 현재 미리보기가 아니라 과거 호출을 설명하며, 프롬프트에 Decision 문이 없어도 나타날 수 있습니다. 호환되는 스와이프는 이전 회상 보고서를 다시 사용할 수 있습니다. 보고서마다 선택된 결과를 먼저 두어 최대 128개 결과를 보관하고, 나머지는 개수만 셉니다. 새 보고서는 다음 적격 Decision 모델 호출 뒤에 나타납니다. 보고서를 보는 것만으로는 모델 요청을 보내지 않습니다.
+
+## 관련 가이드
+
+- [생성 매개변수](../prompts/generation-parameters.md): 프롬프트와 함께 보내는 값.
+- [로어북 토큰 예산과 재귀](../lorebooks/token-budgets.md): 항목이 제외된 이유.
+- [Memory Recall과 채팅 요약](../agents/memory.md): 프롬프트에 담을 수 있는 기억.
+- [Marinara Engine 문제 해결](../TROUBLESHOOTING.md): 자주 발생하는 문제의 해결 방법.

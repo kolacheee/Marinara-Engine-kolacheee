@@ -25,7 +25,7 @@ Se não funcionou: os personagens ficam em silêncio enquanto a sua presença é
 
 Em **Configurações do chat → Mensagens autônomas**, **Limite de contatos do chat** limita quantos check-ins os personagens podem enviar por dia neste chat.
 
-- **Default chat ceiling (talkativeness-based)** tira o limite da loquacidade de cada personagem (tabela abaixo).
+- **Default chat ceiling (talkativeness-based)** define o limite a partir da loquacidade de cada personagem (tabela abaixo).
 - **Numeric value** mostra um campo numérico. Digite qualquer número inteiro igual ou maior que 1. Números altos podem significar muitas requisições ao modelo e muitas notificações.
 
 Um personagem também pode ter o seu próprio **Daily safety limit** (definido na agenda dele). O limite de um personagem funciona assim:
@@ -41,6 +41,8 @@ Um personagem também pode ter o seu próprio **Daily safety limit** (definido n
 | 40 a 59 | 5 |
 | 20 a 39 | 3 |
 | abaixo de 20 | 2 |
+
+<a id="turn-on-schedules"></a>
 
 ## Ative as agendas
 
@@ -86,11 +88,11 @@ Abra **Advanced timing** dentro de **Tuning** para mais três controles.
 - **Delay while you're away**: minutos extras antes de o personagem responder enquanto o status dele é **Away**. Deixe em branco para um tempo aleatório de 1 a 3 minutos. Você pode usar de 0 a 120.
 - **Delay while you're busy**: o mesmo enquanto o status dele é **Busy**. Deixe em branco para um tempo aleatório de 2 a 5 minutos. Você pode usar de 0 a 120.
 
-Uma resposta a uma `@mention` também espera esses atrasos, então 0 faz o personagem responder na hora. Com um campo vazio, uma resposta a uma `@mention` chega antes: de 5 a 15 segundos em **Ausente**, de 30 a 90 segundos em **Ocupado**.
+Uma resposta a `@mention` também respeita esses atrasos, então com 0 o personagem responde na hora. Com o campo em branco, uma resposta a `@mention` chega mais cedo: de 5 a 15 segundos enquanto o status é **Away**, e de 30 a 90 segundos enquanto é **Busy**.
 
 ### Tempo compartilhado: vincule as agendas dos personagens
 
-Vincule personagens que compartilham o dia a dia, como colegas de quarto, um esquadrão ou um casal. **Schedule AI** passa a planejar a semana deste personagem em torno das agendas deles. Um vínculo nunca muda a agenda do outro personagem.
+Vincule personagens que passam parte do dia juntos, como colegas de casa, membros de uma equipe ou um casal. Assim, **Schedule AI** planeja a semana deste personagem em torno da agenda dos outros. Um vínculo não altera a agenda do outro personagem.
 
 1. Abra **Shared time** (tempo compartilhado) no editor de agendas.
 2. Clique em **Link characters** (vincular personagens) e escolha um ou mais personagens. Cada um recebe uma linha. Os personagens do chat aberto aparecem primeiro, em **Neste chat**.
@@ -101,17 +103,17 @@ Vincule personagens que compartilham o dia a dia, como colegas de quarto, um esq
 | Tipo de vínculo | Resultado |
 | --- | --- |
 | **Together** (juntos) | Os dois personagens planejam em função um do outro. |
-| **Follows** (segue) | Este personagem se ajusta à agenda do outro. |
-| **Leads** (lidera) | O outro personagem se ajusta à agenda deste. |
+| **Follows** (segue) | Este personagem adapta a própria agenda à do outro. |
+| **Leads** (lidera) | O outro personagem adapta a agenda à deste. |
 
-Cada par de personagens tem um vínculo. Os editores dos dois personagens o mostram, cada um do seu lado (**Follows** de um lado é **Leads** do outro), e você pode mudá-lo ou removê-lo de qualquer um dos lados. Se os vínculos **Follows** formarem um círculo com três ou mais personagens (A segue B, B segue C e C segue A), cada par diretamente vinculado planeja em função um do outro, como em **Together**.
+Cada par de personagens tem um vínculo. O editor de cada personagem mostra o vínculo do próprio ponto de vista (**Follows** de um lado é **Leads** do outro). Você pode alterá-lo ou removê-lo de qualquer lado. Se vínculos **Follows** formarem um ciclo com três ou mais personagens (A segue B, B segue C e C segue A), cada par ligado diretamente se leva em conta ao planejar, como em **Together**.
 
 Quando você gera agendas para vários personagens de uma vez, com **Gerar** em **Configurações do chat** ou no **Gerenciador de agendas**, os personagens vinculados são planejados em grupo:
 
-1. **Schedule AI** primeiro define o que cada grupo vinculado faz junto, como treino em equipe ou jantar, com um horário único para todos. Enquanto isso, o **Gerenciador de agendas** mostra **Planning shared time** (planejando tempo compartilhado) nas linhas.
-2. A semana de cada personagem é então elaborada em torno desses planos. Os personagens que os outros seguem vêm primeiro, e os seguidores planejam em função das novas agendas.
+1. **Schedule AI** primeiro decide o que cada grupo vinculado faz junto, como o treino da equipe ou um jantar, em um mesmo horário para todos. Nesse meio-tempo, o **Character Schedule Manager** mostra **Planning shared time** (planejando o tempo em comum) nas linhas.
+2. Em seguida, a semana de cada personagem é montada em torno desses planos. Os personagens que os outros seguem vão primeiro. Quem os segue planeja a semana em torno das novas agendas.
 
-Os planos dos quais uma agenda participa aparecem no editor dela em **Shared time**, depois de **Planned with the group** (planejado com o grupo). Eles são somente leitura; gere o grupo novamente para mudá-los.
+Os planos de que uma agenda participa aparecem no editor, em **Shared time**, depois de **Planned with the group** (planejado com o grupo). São somente leitura. Gere as agendas do grupo novamente para mudá-los.
 
 O cartão **Agenda semanal** no **Character Editor** (seção **Conversation**) mostra os personagens vinculados abaixo do resumo, depois de **Shared time with** (tempo compartilhado com). As linhas em **Editar as agendas** nas **Configurações do chat** e no **Gerenciador de agendas** também os mostram.
 
@@ -123,13 +125,13 @@ Uma agenda lembra as agendas vinculadas usadas no planejamento. Quando uma delas
 - uma linha na entrada desse personagem em **Shared time** no editor,
 - uma linha no cartão **Agenda semanal** no **Character Editor**.
 
-Um vínculo adicionado depois da elaboração da agenda, ou um personagem vinculado sem agenda, não marca nada como desatualizado.
+Um vínculo criado após a elaboração da agenda, ou um personagem vinculado que ainda não tem agenda, não deixa nenhuma agenda desatualizada.
 
 #### Refaça agendas vinculadas
 
 Quando você salva uma agenda alterada que outros personagens usam para planejar, o editor oferece **Redraft N linked schedules** (refazer N agendas vinculadas) antes de fechar. Ele refaz as semanas desses personagens em torno da agenda salva e as salva diretamente, como **Gerar**, mostrando o progresso de cada personagem. Clique em **Concluir** para pular. Um personagem vinculado cuja agenda ficou desatualizada por causa desta também pode ter a agenda refeita sozinho, com **Redraft** (refazer) na linha dele em **Shared time**.
 
-> **Observação:** cada vínculo **Together** ou **Follows** adiciona a agenda do outro personagem à requisição do Schedule AI, então mais vínculos usam mais tokens. Um vínculo **Leads** não adiciona nada à requisição deste personagem, a menos que os vínculos formem um círculo: um círculo conta como **Together**. Um personagem vinculado que ainda não tem agenda é descrito por **What they share** e pelo resumo do card dele (ou pelo começo da descrição). Gerar vários personagens vinculados de uma vez acrescenta uma requisição do Schedule AI por grupo, para os planos compartilhados.
+> **Observação:** Cada vínculo **Together** ou **Follows** adiciona a agenda do outro personagem à requisição de Schedule AI, então mais vínculos usam mais tokens. Um vínculo **Leads** não adiciona nada à requisição deste personagem, exceto quando os vínculos formam um ciclo. Nesse caso, o ciclo vale como **Together**. Quando um personagem vinculado ainda não tem agenda, Schedule AI usa **What they share** e o resumo do card dele ou o início da descrição. Gerar de uma vez as agendas de vários personagens vinculados acrescenta uma requisição de Schedule AI por grupo, para os planos em comum.
 
 ### Schedule AI: refaça a semana
 
@@ -148,7 +150,7 @@ Abra **Schedule AI** para fazer o modelo reescrever a agenda. Escolha uma **Week
 4. Clique no botão que tem o nome da sua ação, como **Rewrite week**.
 5. Clique em **Save schedule** para manter o resultado. Até lá, ele é só um rascunho (**Unsaved draft**).
 
-Se não funcionou: o seu rascunho é mantido. Quando a chamada ainda falha depois do modelo **Se falhar**, clique no botão de novo. Uma resposta que o modelo escreveu no formato errado não é enviada ao modelo **Se falhar**. Clique em **Stop** ou feche o editor para cancelar uma requisição em andamento. Se o editor mostrar **Edit generated schedule JSON**, o modelo devolveu um texto que não pôde ser lido. Corrija o texto ali e clique em **Apply to draft**.
+Se não funcionou: o seu rascunho é mantido. Se a chamada continuar falhando depois do modelo **If it fails**, clique no botão de novo. Uma resposta que o modelo escreveu no formato errado não é enviada ao modelo **If it fails**. Clique em **Stop** ou feche o editor para cancelar uma requisição em andamento. Se o editor mostrar **Edit generated schedule JSON**, o modelo devolveu um texto que não pôde ser lido. Corrija o texto ali e clique em **Apply to draft**.
 
 ### Atividades diárias
 
@@ -171,11 +173,11 @@ Clique em **Export schedule** para baixar o rascunho como um arquivo JSON (ativi
 
 ## Receber uma resposta quando um personagem está offline
 
-Quando um personagem está **Offline**, sua mensagem fica sem resposta. Um cartão abaixo dela informa quem está offline, o que está fazendo e quando a agenda prevê a volta, por exemplo "Mira está offline" com "dormindo · volta por volta das 7:00" abaixo. Ele fica até chegar uma resposta, mesmo depois de recarregar o chat.
+Quando um personagem está **Offline**, a sua mensagem fica sem resposta. Um card embaixo diz quem está offline, o que está fazendo e quando a agenda o traz de volta, por exemplo "Mira is offline" e, logo abaixo, "sleeping · back around 7:00 AM". O card fica até chegar uma resposta, também depois de recarregar o chat.
 
 Clique em **Obter resposta agora** para que o personagem responda mesmo assim. Ele responde como se tivesse conferido o celular.
 
-Com as mensagens autônomas ativadas, o cartão acrescenta "vai responder quando voltar": o personagem responde sozinho quando a agenda prevê a volta. Com as mensagens autônomas desativadas, ninguém responde até você clicar em **Obter resposta agora** ou enviar outra mensagem depois da volta.
+Com as mensagens autônomas ativadas, o card acrescenta "they'll reply when they're back": o personagem então responde por conta própria assim que a agenda o traz de volta. Com as mensagens autônomas desativadas, ninguém responde até você clicar em **Get reply now** ou enviar outra mensagem quando o personagem já tiver voltado.
 
 Quando um personagem está **Busy** ou **Away**, o mesmo cartão diz que ele vai responder quando voltar, e **Obter resposta agora** encerra a espera. Escolher um personagem no seletor **Trigger Response** funciona da mesma forma: ele responde na hora, mesmo **Offline**.
 
@@ -215,7 +217,7 @@ Com **Schedule Updates** ativado em **Configurações do chat → Agentes → Co
 | Regra | Detalhe |
 | --- | --- |
 | Primeiro check-in | O personagem espera até você ficar em silêncio pelo tempo de **Wait before checking in** dele (120 minutos por padrão). |
-| Reação | Uma reação sua, sem mensagem nova, abre uma espera mais curta. |
+| Reação | Se você reagir sem enviar uma nova mensagem, a espera antes de um check-in é mais curta. |
 | Status **Offline** | Nenhum check-in. |
 | Status **Busy** | A espera é três vezes mais longa. |
 | Acompanhamentos | Até dois a mais enquanto você fica em silêncio, três no total. O primeiro acompanhamento vem depois de duas vezes a espera, o segundo depois de quatro vezes a espera. |
@@ -224,8 +226,23 @@ Com **Schedule Updates** ativado em **Configurações do chat → Agentes → Co
 
 Em um chat em grupo em que cada personagem responde na própria resposta (veja [Chats em grupo](../chats/group-chats.md)), os personagens compartilham um limite diário e um ritmo. Depois que qualquer personagem faz um check-in, o próximo check-in de qualquer um espera como um acompanhamento. Qualquer personagem cuja própria espera já passou pode enviá-lo, e vai primeiro o que tem menos check-ins no dia. Depois de uma longa ausência, só um personagem faz check-in.
 
+<a id="let-group-characters-talk-to-each-other"></a>
+
+## Deixar os personagens do grupo conversarem entre si
+
+Ative **Trocas entre personagens** em **Configurações do chat → Mensagens autônomas** para os personagens conversarem entre si, não só com você. Ela vem desativada por padrão e só aparece em um chat em grupo. Funciona com ou sem as agendas de personagem.
+
+- **Depois da sua mensagem.** Em um chat **Individual**, depois que os personagens respondem a você, outro personagem responde ao último após uma breve pausa. Quanto maior a loquacidade de um personagem, maior a chance de ele responder. Até mais duas respostas podem vir em seguida, cada uma dependendo de quanto o personagem que responde é falante. Enviar uma nova mensagem ou pressionar **Parar** encerra a troca. Isso funciona com **Mensagens autônomas** ativado ou desativado, roda só no chat que está aberto e não conta para o limite diário de mensagens. Em um chat **Agrupado**, os personagens já conversam entre si dentro da mesma resposta.
+- **Por conta própria.** Só enquanto **Mensagens autônomas** também estiver ativado. Depois que o chat fica quieto pelo tempo de espera de contato de um personagem, ele pode começar uma conversa com os outros. Personagens mais falantes começam com mais frequência. Um personagem offline, ocupado, pausado no grupo ou em uma cena não participa. Os personagens só começam depois que você escreve no chat pelo menos uma vez.
+- **Como é a conversa.** Em um chat **Grouped**, o personagem que começa e os outros conversam em uma única resposta. Em um chat **Individual**, os outros respondem um de cada vez, até três respostas por troca. Depois de um check-in, os outros ainda podem responder a ele da mesma forma.
+- **Quando pausa.** Depois de duas trocas que você não viu, os personagens esperam até você abrir o chat. Depois de seis trocas desde a sua última mensagem, eles esperam até você escrever algo, quer você as tenha lido, quer não. Cada troca sem resposta sua também aumenta um pouco a espera pela próxima.
+- **Limites.** As trocas que começam por conta própria e as respostas a um contato compartilham o limite diário de mensagens das mensagens autônomas. Em um grupo **Individual**, as trocas e as respostas a `@mention` nunca gastam o último contato do dia do grupo.
+- **Onde roda.** As trocas que começam por conta própria rodam enquanto Marinara está aberto, neste chat ou em segundo plano, e no servidor enquanto nenhum navegador está com Marinara aberto.
+- **Com um Roleplay vinculado.** Quando o chat segue o horário do Roleplay dele, os personagens não começam uma troca enquanto você está jogando esse Roleplay.
+
 ## Guias relacionados
 
 - [Conversation Mode: primeiros passos](getting-started.md)
 - [Perfis do Conversation Mode](profiles.md)
-- [Visão geral das configurações do chat](../chats/chat-settings.md)
+- [Visão geral do painel Chat Settings](../chats/chat-settings.md)
+- [Chats em grupo e conversas em grupo](../chats/group-chats.md)

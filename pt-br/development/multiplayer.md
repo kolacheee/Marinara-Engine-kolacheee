@@ -2,19 +2,15 @@
 
 Acompanhe o trabalho original das salas em [#6790](https://github.com/Pasta-Devs/Marinara-Engine/issues/6790) e o jogo em grupo em [#10984](https://github.com/Pasta-Devs/Marinara-Engine/issues/10984). Este documento registra os limites da implementação e as provas exigidas. Não afirma que o multijogador esteja disponível nem que uma plataforma tenha passado nos testes.
 
-<a id="smallest-architecture"></a>
-
 ## Arquitetura mínima
 
 Um anfitrião é dono de um novo chat compartilhado, do estado salvo do jogo e das conexões de IA. Ele escolhe humanos e personagens de IA sem limite fixo de participantes ou cards. Conversation, Roleplay e Game preservam seus modos. Um convite nunca compartilha um histórico privado antigo.
 
-O transporte escolhido é um servidor HTTPS dedicado, com pequenas ações JSON e consultas longas limitadas. Fastify, Node HTTPS e Zod já estão instalados. WebRTC acrescentaria sinalização, configuração ICE/TURN e problemas de duração da aba anfitriã móvel; WebSocket exigiria outra dependência de servidor e um parser de streaming. Chats privados compartilhados reutilizam HTTPS sem esses acréscimos. Esse é o único transporte da sala. O servidor registra apenas operações de sala, nunca a API normal do Engine. A conexão convidado-anfitrião é direta, sem retransmissor central. Um convite não dá acesso a arquivos, bibliotecas, configurações, credenciais ou outros chats do outro participante. Mantenha privada a porta administrativa do Engine; apenas a porta separada da sala pertence ao convite.
+O transporte escolhido é um servidor HTTPS dedicado, com pequenas ações JSON e consultas longas limitadas. Fastify, Node HTTPS e Zod já estão instalados. WebRTC acrescentaria sinalização, configuração ICE/TURN e problemas de duração da aba anfitriã móvel; WebSocket exigiria outra dependência de servidor e um parser de streaming. Chats privados compartilhados usam HTTPS, então nenhum desses acréscimos é necessário. Esse é o único transporte da sala. O servidor registra apenas operações de sala, nunca a API normal do Engine. A conexão convidado-anfitrião é direta, sem retransmissor central. Um convite não dá acesso a arquivos, bibliotecas, configurações, credenciais ou outros chats do outro participante. Mantenha privada a porta administrativa do Engine; apenas a porta separada da sala pertence ao convite.
 
-O Engine confiável do convidado conecta-se ao anfitrião. TLS deve validar cadeia do certificado e hostname; o convite também fixa a impressão digital do certificado do anfitrião. Verifique esse vínculo antes de enviar senha ou persona. Não siga redirecionamentos, recue para HTTP, desative a validação de certificados nem configure automaticamente encaminhamento no roteador. O anfitrião pode definir `MULTIPLAYER_SSL_CERT` e `MULTIPLAYER_SSL_KEY` para a sala. Quando ambos estão vazios, o servidor usa o par existente `SSL_CERT` e `SSL_KEY`. Uma substituição parcial bloqueia a hospedagem. Veja [Configuração de HTTPS](../CONFIGURATION.md#prepare-the-hosts-https-address).
+O Engine de confiança do convidado se conecta ao anfitrião. O TLS deve validar a cadeia de certificados e o nome de host. O convite também fixa a impressão digital do certificado do anfitrião. Confira esse vínculo antes de enviar a senha ou a persona. Não siga redirecionamentos nem volte para HTTP. Mantenha a validação de certificados ativa e não configure o encaminhamento de portas no roteador automaticamente. O anfitrião pode definir `MULTIPLAYER_SSL_CERT` e `MULTIPLAYER_SSL_KEY` para a sala. Quando ambos estão vazios, o serviço de escuta usa o par existente `SSL_CERT` e `SSL_KEY`. Se apenas um deles estiver definido, a hospedagem fica bloqueada. Veja a [configuração de HTTPS](../settings/multiplayer.md#prepare-the-hosts-https-address).
 
 A visualização do convidado é código confiável incluído no aplicativo, em um ambiente isolado de origem opaca, sem rede, downloads, navegação, armazenamento, ponte nativa ou acesso administrativo. Um MessageChannel autenticado transmite apenas projeções validadas da sala e um pequeno conjunto explícito de ações. O contêiner fornece preferências locais de apresentação; participantes não podem fornecer estilos, código, URLs a buscar ou chamadas arbitrárias de API. Uma cena compartilhada contém uma quantidade fixa de amostras de cor ou áudio. O receptor desenha pixels em um canvas ou reproduz amostras pelo Web Audio quando solicitado. Texto recebido é renderizado como texto. Os renderizadores ricos de chat ficam fora desse limite. O wrapper Android injeta uma ponte nativa em cada frame e deve continuar indisponível a convidados até implementar um contexto sem ponte e verificá-lo em aparelho físico.
-
-<a id="trust-boundaries"></a>
 
 ## Limites de confiança
 
@@ -29,15 +25,11 @@ A visualização do convidado é código confiável incluído no aplicativo, em 
 
 Um participante autenticado continua não confiável. O texto do prompt é preservado literalmente; autorização é aplicada no código, não escapando prompts nem pedindo segurança ao modelo. O anfitrião e seus provedores de IA podem ler o conteúdo compartilhado. Como qualquer conexão direta, o projeto também revela ao anfitrião o IP do Engine conectado. Nenhum outro dado de biblioteca ou aparelho do convidado integra o protocolo. Não há promessa de proteção contra toda falha de navegador ou sistema operacional.
 
-<a id="activation-and-lifetime"></a>
-
 ## Ativação e duração
 
 `MULTIPLAYER_ENABLED=true` é um pré-requisito aplicado somente ao reiniciar. Valores ausentes, falsos ou inválidos desativam o multijogador. É necessária uma ativação separada em Settings; nenhum dos ajustes inicia a rede. Hospedar e entrar exigem ações explícitas. Reiniciar nunca restaura uma sala ativa. Stop, Kick e Leave revogam as credenciais correspondentes e impedem ações posteriores ou entregas atrasadas.
 
 Enquanto qualquer autorização estiver desligada, não há buscas de sessões, verificações de disponibilidade de certificados, consultas de anfitrião/convidado ou tarefas autônomas de sala. O servidor lê os indicadores e o cliente guarda uma leitura de disponibilidade; ações explícitas de Settings podem atualizá-la. Solicitações diretas à API desativada continuam sendo recusadas com segurança. A limpeza de sessões salvas espera a ativação, sem retomar a rede.
-
-<a id="proof-before-enabling-the-feature"></a>
 
 ## Provas antes de ativar
 
@@ -48,8 +40,6 @@ Enquanto qualquer autorização estiver desligada, não há buscas de sessões, 
 - Testar configuração, gaveta, barra lateral e campo de mensagem existentes em desktop e celular, com Leave/Stop e recuperação claros. Registrar lacunas em aparelhos físicos.
 
 Etapas incompletas permanecem desativadas. Os três modos e seus limites de segurança são necessários antes de considerar #6790 concluída.
-
-<a id="command-and-feature-compatibility"></a>
 
 ## Compatibilidade de comandos e recursos
 
@@ -82,13 +72,11 @@ Os nomes dos jogadores acompanham suas mensagens no histórico do modelo. O anfi
 
 Convidados da versão 1 que aceitam a visualização estendida enviam `X-Marinara-Adventure: 1`. O anfitrião omite a aventura estendida, sugestões, cena, ofertas de equipamento, controles da bolsa e novos campos de luta para convidados sem esse cabeçalho. Convidados antigos rejeitam campos desconhecidos. O cabeçalho só seleciona o formato da resposta. As mesmas verificações de visibilidade e propriedade valem para ambos.
 
-<a id="recovery-and-limits"></a>
-
 ## Recuperação e limites
 
 Cada participante autenticado tem uma sequência monotônica persistida de ações e recibos limitados de operações. Uma tentativa repetida retorna o resultado anterior; uma repetição continua obsoleta mesmo após seu recibo sair do cache de 128 entradas. Snapshots de persona nas mensagens nunca mudam quando o jogador troca de persona. Nomes de personas humanas e de IA devem ser inequívocos para sussurros/testes direcionados.
 
-Os nomes de exibição e de persona são públicos, então nunca provam quem é dono de um lugar. Um jogador que sai ou fica em silêncio só recebe o lugar antigo de volta quando o Engine dele apresenta a chave privada de reentrada desse lugar: o token de sessão da admissão que o colocou ali pela primeira vez, enviado de novo como portador da nova solicitação de entrada. Sem ela, uma solicitação com os mesmos nomes recebe um conflito de nome, e as sessões desse lugar não são tocadas. Os dois Engines guardam a chave só na memória. Depois de reiniciar um Engine convidado, o anfitrião remove o lugar antigo antes que esse jogador possa usar a mesma persona de novo.
+Os nomes de exibição e de persona são públicos, então nunca provam quem é dono de um lugar. Um jogador que sai ou fica inativo só recebe o lugar antigo de volta quando o Engine dele apresenta a chave privada de reentrada desse lugar: o token de sessão da admissão que o colocou ali pela primeira vez, enviado de novo como portador da nova solicitação de entrada. Sem ela, uma solicitação com os mesmos nomes recebe um conflito de nome, e as sessões desse lugar não são tocadas. Os dois Engines guardam a chave só na memória. Depois de reiniciar um Engine convidado, o anfitrião remove o lugar antigo antes que esse jogador possa usar a mesma persona de novo.
 
 Mudanças de persona em Game valem no próximo limite de rodada. Fichas existentes, estatísticas atuais, propriedade do inventário e chaves de privacidade dos rastreadores seguem a identidade estável do participante; mensagens históricas mantêm a atribuição original. Se um NPC ocupar o nome solicitado antes desse limite, a persona antiga permanece e o jogador vê um conflito de nome. Passes, remoções, pausas e retomadas do anfitrião deixam eventos localizados no mesmo histórico.
 
@@ -97,8 +85,6 @@ Game salva participantes necessários, cada revisão de submissão e uma reserva
 Não há limite fixo de humanos ou personagens de IA. O protocolo versão 1 limita cada ação a 16 KiB, exceto uma solicitação de prévia de cena, que pode usar até 112 KiB. Snapshots podem carregar até 256 KiB e 100 mensagens recentes. Cada mensagem de texto pode conter até 8.000 caracteres. Filas de aprovação, sockets, solicitações, consultas longas, sessões, derivações de senha e geração são limitados. Há uma consulta de participante ativa por sessão e uma consulta de conector por Engine convidado. Compressão e redirecionamentos não são aceitos. Senhas/tokens nunca aparecem em URLs ou snapshots compartilhados.
 
 Salas maiores dependem de recursos do anfitrião, capacidade da conexão e contexto do modelo. Participantes nunca são removidos silenciosamente para caber numa atualização. Se ela exceder o limite de transporte, o convidado mantém o último estado válido e pode sair; o anfitrião continua administrando e pode reduzir os dados para recuperar as consultas.
-
-<a id="verification-record"></a>
 
 ## Registro de verificação
 

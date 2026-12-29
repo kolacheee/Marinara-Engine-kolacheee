@@ -82,13 +82,13 @@ Ein Fluch, ein Gott oder eine andere große Macht kann die Umwelt eines Ortes fe
 
 Eine Bindung gilt für den Ort und alles darin. Wird eine Region gebunden, gilt das auch für ihre Städte. Überschneiden sich Bindungen, hat der nächstgelegene Ort Vorrang. So kann eine Stadt in einer verfluchten Region ihr eigenes festgelegtes Wetter haben. Eine Bindung kann auch die ganze Welt umfassen. Die Szene kann sie nicht durch eine Bitte um anderes Wetter aufheben; das kann nur der GM.
 
-Damit du das Wetter auf dem Bildschirm siehst, schalte in den Darstellungseinstellungen **Dynamic weather effects (rain, snow, fog, etc.)** ein. Die Option ist standardmäßig an. Dann legen sich Regen-, Schnee- und Nebelpartikel über das Spiel, passend zu Wetter und Tageszeit. Siehe [Darstellungseinstellungen](../appearance/appearance-settings.md).
+Damit du das Wetter auf dem Bildschirm siehst, schalte **Einstellungen → Erscheinungsbild → Dynamische Wetter-Effekte (Regen, Schnee, Nebel, etc.)** ein. Die Option ist standardmäßig an. Dann legen sich Regen-, Schnee- und Nebelpartikel über das Spiel, passend zu Wetter und Tageszeit. Siehe [Darstellungseinstellungen](../appearance/appearance-settings.md).
 
 ## Moral der Party
 
 Das Spiel führt im Verborgenen einen Moralwert der Party von 0 bis 100. Er hat fünf Stufen, von der niedrigsten zur höchsten: Broken, Low, Steady, High und Inspired.
 
-Die Moral steigt, wenn du einen Kampf gewinnst, eine Quest abschließt oder einen Schatz findest. Sie sinkt, wenn du einen Kampf verlierst, bei einer Quest scheiterst oder einen Verbündeten verlierst. Mit der Zeit driftet sie wieder zur Mitte zurück. Als Zahl wird sie nicht angezeigt. Sie färbt darauf ab, wie der GM die Stimmung deiner Party beschreibt. Auf deine Würfelwürfe wirkt sie sich nicht aus.
+Die Moral steigt, wenn du einen Kampf gewinnst, eine Quest abschließt oder einen Schatz findest. Sie sinkt, wenn du einen Kampf verlierst, bei einer Quest scheiterst oder einen Verbündeten verlierst. Mit der Zeit driftet sie wieder zur Mitte zurück. Als Zahl wird sie nicht angezeigt. Die Moral beeinflusst, wie der GM die Stimmung deiner Party beschreibt. Auf deine Würfelwürfe wirkt sie sich nicht aus.
 
 ## Verwandte Anleitungen
 

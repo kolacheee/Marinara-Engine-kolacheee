@@ -30,11 +30,15 @@
 
 如果没有成功：只能选已经创建好的用户角色。先创建一个，或者使用选择器里的 **Create your persona**(创建你的用户角色)（见[玩家设置](interactive-onboarding.md)）。
 
-在 Game Mode 里，这一区域会用游戏里队伍的说法来表述，但标签仍然是 **Persona**。
+在 Game Mode 里，这一区域描述游戏中的队伍，但标签仍然是 **Persona**。
+
+<a id="color-your-name-in-messages"></a>
 
 ### 为消息中的用户角色名字着色
 
-在 Roleplay 聊天中，**Persona** 区域有 **Color Persona Name in Text**(为正文中的用户角色名称着色) 开关。它会用用户角色的名字颜色显示消息中的用户角色名字、Conversation 显示名称和 **Other names**(其他名字)。在你改动这项设置前，它会跟随 **Characters** 区域的 **Color Character Names in Text**(为正文中的角色名称着色) 设置。聊天中如果有同名角色，该角色仍用自己的颜色。要显示颜色，先在用户角色的 **Colors**(颜色) 选项卡中设置名字颜色。
+在 Roleplay 聊天中，**Persona** 区域有 **Color Persona Name in Text**(为正文中的用户角色名称着色) 开关。它会用用户角色的名字颜色显示消息中的用户角色名字、Conversation 显示名称和 **Other names**(其他名字)。在你改动这项设置前，它会跟随 **Characters** 区域的 **Color Character Names in Text**(为正文中的角色名称着色) 设置。聊天中如果有同名角色，该角色仍用自己的颜色。要显示颜色，先在 Persona Editor(用户角色编辑器) 的 **Colors**(颜色) 区域中设置用户角色的名字颜色。
+
+<a id="send-only-your-public-summary"></a>
 
 ### 只发送公开摘要
 
@@ -49,7 +53,7 @@
 
 ## 新建聊天时
 
-新聊天的设置页面有一个 **你的人设** 字段，用的是同一个可搜索的选择器，也带 **无** 选项。在 **新游戏** 页面里，它位于 **队伍** 下，聊天会保留这个选择。
+新聊天的设置页有 **你的人设** 字段。它使用同样的可搜索选择器，并有 **无** 选项。在 **新游戏** 页面里，它位于 **队伍** 下，聊天会保留这个选择。
 
 在 Roleplay 或 Conversation 聊天里，选择器还可能提供 **创建你的人设**，它会提出角色卡的问题，并据此建立一个用户角色。见[玩家设置](interactive-onboarding.md)。
 

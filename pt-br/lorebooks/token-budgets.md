@@ -1,6 +1,6 @@
 # Orçamento de tokens e recursão em lorebooks
 
-Os orçamentos limitam quanto texto de lorebook chega à IA, para que os lorebooks não espremam o chat. Este guia cobre o **Token Budget** (orçamento de tokens) e o **Limite de entradas** de cada lorebook e o **Orçamento de tokens do lorebook** do chat. Também mostra como Marinara corta as entradas e como funciona a varredura **Recursive** (recursiva).
+Os orçamentos limitam quanto texto de lorebook é enviado à IA, para que os lorebooks não ocupem o espaço de que o chat precisa. Este guia cobre o **Token Budget** (orçamento de tokens) e o **Limite de entradas** de cada lorebook e o **Orçamento de tokens do lorebook** do chat. Também mostra como Marinara corta as entradas e como funciona a varredura **Recursive** (recursiva).
 
 Tokens são pedacinhos de texto que os modelos contam. A janela de contexto de um modelo é quanto texto ele consegue ler de uma vez, contado em tokens. O texto dos lorebooks divide essa janela com o resto do prompt.
 
@@ -17,7 +17,7 @@ Marinara aplica dois orçamentos sempre que monta um prompt. Uma entrada é pula
 2. Clique em **Configurações do lorebook** (a aba **Visão geral** no layout clássico).
 3. Em **Varredura**, defina **Orçamento de tokens** e **Limite de entradas** e clique em **Salvar**.
 
-| Configuração | Padrão | O que faz |
+| Configuração | Padrão | O que ela faz |
 | --- | --- | --- |
 | **Token Budget** | 2048 | O máximo de tokens que este lorebook acrescenta em uma resposta. 0 significa sem limite. |
 | **Limite de entradas** | 100 | O máximo de entradas que este lorebook acrescenta em uma resposta. Vai de 1 a 1000. |
@@ -44,6 +44,8 @@ Quando há mais entradas correspondentes do que um orçamento permite, Marinara 
 
 Marinara acrescenta cada entrada que ainda couber. Quando uma não cabe, Marinara pula essa entrada e continua verificando as demais. Assim, uma entrada menor ainda pode entrar depois que uma maior foi pulada.
 
+<a id="seeing-skipped-entries-in-active-context"></a>
+
 ## Ver as entradas puladas no Contexto ativo
 
 1. Abra **Configurações do chat**.
@@ -60,7 +62,9 @@ Se entradas correspondentes foram puladas, um aviso no topo diz "N matching lore
 
 Uma entrada com texto vazio, ou com um texto que as macros transformam em nada, não aparece na lista. As macros dela continuam rodando; assim, um `{{setvar}}` nela ainda define a variável. Com os dois orçamentos em 0, só o limite do local pode listar entradas puladas.
 
-Se lorebooks grandes continuarem sendo pulados, **Contexto ativo** sugere os agentes **Knowledge Retrieval** ou **Knowledge Router**. Veja [Fontes de conhecimento](../agents/knowledge-sources.md). Esses agentes costumam servir melhor para lorebooks grandes do que um limite maior.
+Se lorebooks grandes continuarem sendo pulados, **Contexto ativo** sugere os agentes **Knowledge Retrieval** ou **Knowledge Router**. Veja [Fontes de conhecimento](../agents/knowledge-sources.md). Para lorebooks grandes, esses agentes costumam funcionar melhor do que um orçamento maior.
+
+<a id="recursive-scanning"></a>
 
 ## Varredura recursiva
 
@@ -69,9 +73,9 @@ Normalmente Marinara procura as chaves só nas suas mensagens recentes. Com **Re
 1. Abra o lorebook e clique em **Configurações do lorebook** (no celular, o botão de controles deslizantes no topo). No layout clássico, abra a aba **Visão geral**.
 2. Em **Varredura**, ative **Varredura recursiva**. Ela vem desativada por padrão.
 3. Defina **Profundidade máxima** se quiser mudar até onde vai o encadeamento. Ela aparece quando **Varredura recursiva** está ativada.
-4. Clique em **Salvar**.
+4. Clique em **Save** (salvar).
 
-**Profundidade máxima** é o número de passagens extras de varredura. O padrão é 3, e o valor vai de 1 a 10. Valores maiores encontram mais lore conectada e usam mais processamento.
+**Profundidade máxima** é o número de passagens extras de varredura. O padrão é 3, e o valor vai de 1 a 10. Valores maiores encontram mais entradas relacionadas e usam mais tempo de processamento.
 
 Cada entrada também tem três botões liga/desliga em **Comportamento** no painel dela que definem como ela participa:
 

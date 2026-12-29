@@ -32,7 +32,7 @@ Si ça n'a pas marché : vérifie que le lorebook est actif dans le chat (voir p
 
 ## Rendre un lorebook actif dans un chat
 
-Un lorebook n'alimente l'IA que s'il est actif dans le chat ouvert. Il y a trois façons de l'activer.
+L'IA ne reçoit les entrées d'un lorebook que si celui-ci est actif dans le chat ouvert. Il y a trois façons de l'activer.
 
 | Façon | Où la régler | Actif dans |
 | --- | --- | --- |
@@ -41,6 +41,8 @@ Un lorebook n'alimente l'IA que s'il est actif dans le chat ouvert. Il y a trois
 | Ajouté à un seul chat | **Réglages du chat → Lorebooks** | Ce chat uniquement |
 
 Un lorebook ne peut pas être à la fois global et lié. Quand l'interrupteur est désactivé (**Désactivé : uniquement là où il est lié ci-dessous**), le texte à côté indique où il est actif, par exemple **Pas encore actif dans un chat**. L'activer efface ses liens vers des personnages et des personas au moment de l'enregistrement.
+
+Pour donner les mêmes liens à un autre lorebook, clique sur **Copier les liens** dans l'onglet **Vue d'ensemble**, ouvre l'autre lorebook, clique sur **Coller les liens** et enregistre. Le collage ajoute les liens à ceux que ce lorebook a déjà.
 
 Un lorebook actif a quand même besoin que son interrupteur **Enabled** soit allumé. Pour les liens, voir [Lier des lorebooks à des personnages et à des personas](linking-to-characters.md).
 
@@ -62,7 +64,7 @@ Les tokens sont de petits morceaux de texte que les modèles comptent ; en angla
 - **Activé** (**Les entrées peuvent s'activer**) active ou désactive le lorebook entier. Il est activé par défaut.
 - **Actif dans tous les chats (global)** rend le lorebook actif dans tous les chats.
 - **Recursive** autorise le texte d'une entrée activée à déclencher d'autres entrées. Il est désactivé par défaut.
-- **Vectors** (vecteurs) permet aux entrées de correspondre aussi par le sens. Il est désactivé par défaut, et les mots-clés fonctionnent dans les deux cas.
+- **Vecteurs** permet aux entrées de correspondre aussi par le sens. Un nouveau lorebook reprend la valeur de **Vecteurs activés pour les nouveaux lorebooks** dans **Paramètres → Avancé → Fonctionnalités** (désactivé par défaut), ou le choix fait dans la fenêtre **Créer un lorebook**. Les mots-clés fonctionnent dans les deux cas.
 
 Le panneau **Semantic search (embeddings)** (recherche sémantique), sous les interrupteurs, est traité dans [Recherche sémantique pour les lorebooks](semantic-search.md).
 
@@ -107,14 +109,14 @@ En dessous, trois boutons-icônes affichent leur nom quand tu passes le pointeur
 
 - **New** ouvre la fenêtre **Créer un lorebook**.
 - **Importer** ouvre le bandeau **Importer le lorebook** en haut de la page, avec les options d'import et un bouton **Parcourir…**. Voir [Importer et exporter des lorebooks](import-export.md).
-- **Select** (sélectionner) active la sélection multiple, pour exporter ou supprimer plusieurs lorebooks d'un coup.
+- **Select** active la sélection multiple pour **Activer**, **Désactiver**, exporter ou supprimer plusieurs lorebooks à la fois.
 
 Sous les boutons :
 
 - **Rechercher des lorebooks** filtre par nom, description, nom du personnage ou du persona lié, et tags. `tag:name` fonctionne ici aussi.
 - **Tags**, à côté du champ de recherche, affiche uniquement les lorebooks avec tous les tags que tu choisis, ou **Sans tag**. Voir [Tags](../characters/library-organization.md#tags).
 - **Sort order** (ordre de tri) propose **Manual order** (ordre manuel), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Le plus de tokens** et **Le moins de tokens**. Les tris par taille utilisent la taille estimée de toutes les entrées d'un lorebook, y compris celles désactivées, qui s'affiche aussi sur chaque ligne. Avec **Manual order**, fais glisser les lorebooks à leur place, ou utilise <kbd>Alt</kbd>+<kbd>Up</kbd> et <kbd>Alt</kbd>+<kbd>Down</kbd>.
-- **New Folder** (nouveau dossier) crée un dossier de bibliothèque. Fais glisser un lorebook dessus. Sur téléphone, maintiens le lorebook appuyé, puis fais-le glisser. Ces dossiers n'ont rien à voir avec les dossiers d'entrées à l'intérieur d'un lorebook. Les dossiers peuvent contenir des dossiers : voir [Des dossiers dans des dossiers](../characters/library-organization.md#folders-inside-folders).
+- **New folder** (nouveau dossier) crée un dossier de bibliothèque. Fais glisser un lorebook dessus. Sur téléphone, maintiens le lorebook appuyé, puis fais-le glisser. Ces dossiers sont distincts des dossiers d'entrées à l'intérieur d'un lorebook. Les dossiers peuvent contenir des dossiers : voir [Dossiers dans des dossiers](../characters/library-organization.md#folders-inside-folders).
 
 Chaque ligne comporte les boutons **Copy** (copier, duplique le lorebook) et **Delete** (supprimer). Ils apparaissent quand tu passes le pointeur sur la ligne, et restent toujours visibles sur mobile. Un lorebook désactivé affiche un badge **OFF**. Clique sur l'image pour la téléverser ou la remplacer.
 
@@ -122,13 +124,13 @@ Chaque ligne comporte les boutons **Copy** (copier, duplique le lorebook) et **D
 
 Une catégorie est une étiquette pour ta bibliothèque. Elle ne change pas le moment où le lorebook s'active. Les onglets sont **Tous**, **Actif** (les lorebooks pertinents pour le chat ouvert), **Monde**, **Personnage**, **PNJ**, **Grimoire** et **Autre**. Tu peux changer la catégorie d'un lorebook dans **Réglages du lorebook**, où **Autre** s'appelle **Sans catégorie**.
 
-### Enregistrer un ensemble de lorebooks
+## Enregistrer un ensemble de lorebooks
 
-Un ensemble de lorebooks est un groupe nommé utilisé en commun, par exemple pour un univers. Tu choisis tout le groupe plutôt que chaque lorebook. L’ensemble pointe vers tes lorebooks sans les copier.
+Un ensemble de lorebooks est un groupe nommé de lorebooks que tu utilises en même temps, par exemple les lorebooks d'un même univers. Tu choisis tout le groupe d'un coup au lieu de choisir chaque lorebook. Un ensemble pointe vers tes lorebooks et ne les copie pas.
 
 1. Sur la page **Lorebooks**, clique sur **Ensembles** (à côté de **Livres**), puis sur **Nouvel ensemble**. Dans le panneau classique **Lorebooks**, clique sur **Nouvel ensemble** ; le nouvel ensemble s'ouvre sous **Ensembles de lorebooks**.
 2. Saisis un nom dans **Nom de l'ensemble**.
-3. Clique sur **Choisir des lorebooks** et coche les lorebooks. Chaque changement s’enregistre seul.
+3. Clique sur **Choose lorebooks** (choisir des lorebooks) et coche les lorebooks de l'ensemble. Chaque modification s'enregistre toute seule.
 
 Pour le modifier, clique dessus sous **Ensembles de lorebooks**. **Supprimer l'ensemble** supprime l’ensemble, mais garde ses lorebooks dans la bibliothèque. Un lorebook supprimé quitte tous les ensembles.
 
@@ -138,8 +140,6 @@ Choisis un ensemble dans **Utiliser un ensemble enregistré**, au-dessus de **Ch
 - Dans les lorebooks sources fixes d’un agent, comme Knowledge Router. Voir [Sources de connaissances : agents de récupération et de routage](../agents/knowledge-sources.md#choose-the-sources).
 
 Choisir un ensemble remplace les lorebooks sélectionnés. Tu peux ensuite en ajouter ou en retirer pour ce chat ou cet agent sans modifier l’ensemble enregistré.
-
-Pour activer ou désactiver des entrées dans un seul chat, ouvre **Réglages du chat → Lorebooks** et clique sur le crayon (**Modifier les entrées du lorebook**) près du lorebook. Les interrupteurs ne changent que ce chat ; les autres modifications changent le lorebook lui-même.
 
 ## Guides associés
 

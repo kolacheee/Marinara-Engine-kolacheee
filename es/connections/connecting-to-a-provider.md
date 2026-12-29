@@ -48,6 +48,8 @@ Si no funcionó:
 - **The service is busy, or your credit is used up.** (El servicio está ocupado o se acabó tu crédito.) Añade crédito en el sitio web del servicio, o espera e inténtalo de nuevo.
 - **Marinara could not reach** el servicio (Marinara no pudo llegar al servicio). Comprueba tu conexión a internet y luego haz clic en **Try again**.
 
+<a id="adding-a-proxy"></a>
+
 ### Añadir un proxy
 
 Un proxy es un servidor que reenvía tus solicitudes a un modelo, como un proxy inverso que administra una comunidad. La mayoría de los proxies aceptan el formato de solicitud de OpenAI. Usa también la pestaña **Proxy** para cualquier dirección compatible con OpenAI: una pasarela, un servicio alojado que no está en la lista o una URL personalizada que alguien te dio.
@@ -61,6 +63,8 @@ Un proxy que solo use el formato de Claude o Gemini se configura en **Servicio e
 
 **Editar conexión** indica dónde se ejecuta el modelo de la conexión (**Servicio en línea**, **Proxy** o **En esta computadora**) antes del nombre del servicio. Esto depende de la dirección, no de la pestaña que usaste: una dirección de esta computadora, como `http://127.0.0.1:5001/v1`, muestra **En esta computadora** aunque la hayas agregado en **Proxy**.
 
+<a id="optional-connection-fields"></a>
+
 ### Campos opcionales de la conexión
 
 Déjalos vacíos a menos que los necesites. El nombre es el título de la ventana en el paso de la clave: haz clic en él para cambiarlo. El resto está en **Más opciones** en el paso de la clave.
@@ -71,6 +75,8 @@ Déjalos vacíos a menos que los necesites. El nombre es el título de la ventan
 - **Solicitudes en paralelo**: cuántas solicitudes se ejecutan a la vez. Vacío significa sin límite, excepto para una conexión compatible con OpenAI en tu propia computadora o red doméstica (o una marcada como autoalojada), donde vacío significa dos a la vez. Los valores permitidos van de 1 a 16. Cuando las solicitudes esperan un espacio libre, se procesan por orden de tarea: primero los agentes que se ejecutan antes de la respuesta, luego la respuesta, después los agentes que se ejecutan junto a ella o después de ella y, por último, todo lo demás. Con dos o más, la respuesta siempre encuentra un espacio libre.
 
 Algunos servicios usan un inicio de sesión en tu computadora en lugar de una clave. Muestran una etiqueta **Sign in** (Iniciar sesión) y no tienen campo de clave. Consulta [Conexiones de suscripción de Claude, ChatGPT y Grok](subscription-clis.md). Para un servidor en tu propia computadora, consulta [Conectar un modelo local o autoalojado](local-self-hosted.md). Después de una prueba fallida aparece **Continue anyway** (Continuar de todos modos). Guarda la conexión sin que la prueba haya pasado.
+
+<a id="adding-a-music--sound-effects-connection"></a>
 
 ### Añadir una conexión de Música y efectos de sonido
 
@@ -102,6 +108,8 @@ Aparecen más herramientas a medida que crece tu lista. **Buscar modelos y conex
 Cada conexión tiene un botón **⋯** con **Editar conexión**, **Replace key** (Reemplazar clave) y **Add model**. **Editar conexión** también contiene **Usar esta conexión** (desactívala sin borrarla), los [campos opcionales](#optional-connection-fields) y, en su menú **⋯**, **Borrar conexión**. Para agrupar modelos en carpetas, consulta [Organizar las conexiones](organizing-connections.md).
 
 Una **conexión** es una clave, un inicio de sesión o una dirección guardados para un servicio. Si usas dos claves para el mismo servicio, tienes dos conexiones. Un **modelo** es un modelo de IA que guardaste desde una conexión. Cada modelo guardado conserva sus propios ajustes.
+
+<a id="choosing-the-model-for-each-job"></a>
 
 ## Elegir el modelo para cada tarea
 
@@ -141,6 +149,8 @@ Una función que no puede funcionar sin cierto tipo de modelo muestra una etique
 
 **Connect** ya prueba la clave. Para volver a probarla más tarde, haz clic en **⋯** en la conexión y elige **Editar conexión**. La clave y la dirección se vuelven a comprobar mientras escribes, antes de guardar. Las conexiones que no pueden comprobarse así, como los servicios con inicio de sesión y los de medios, tienen allí un botón **Probar conexión**.
 
+<a id="choosing-a-model-for-one-chat"></a>
+
 ## Elegir un modelo para un chat
 
 Un chat nuevo usa tu modelo **Main**. Para darle a un chat un modelo distinto, haz clic en el botón de modelo de la entrada del chat (el icono de chip; apunta a él para ver el modelo actual), o usa el campo **Model** (Modelo) en **Chat settings → Connection** (Ajustes del chat → Conexión). Ambos abren **Model for this chat** (Modelo para este chat):
@@ -159,7 +169,7 @@ Si una prueba o un mensaje falla, comprueba esto primero:
 - Una clave incorrecta o vencida. Haz clic en **⋯** en la conexión, elige **Replace key** (Reemplazar clave) y vuelve a pegar la clave. Una conexión sin clave muestra **Necesita clave**.
 - Una conexión desactivada. Muestra **Off**. Haz clic en **⋯**, elige **Editar conexión** y activa **Usar esta conexión**.
 - Una clave de otro servicio. Cada servicio necesita su propia clave.
-- Una dirección bloqueada en **Address**. Si el campo está vacío, se usa la dirección propia del servicio.
+- Una dirección bloqueada en **Address**. Deja el campo vacío para usar la dirección propia del servicio.
 
 Para más soluciones, consulta [Solución de problemas de Marinara Engine](../TROUBLESHOOTING.md).
 

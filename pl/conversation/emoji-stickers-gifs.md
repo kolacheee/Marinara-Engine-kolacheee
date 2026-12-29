@@ -23,7 +23,7 @@ Własne emoji to mały obraz, który wgrywasz raz i używasz w każdym czacie Co
 
 Emoji pojawia się w siatce **Custom emojis**.
 
-Reguły:
+Zasady:
 
 - Nazwa ma od 1 do 32 znaków: małe litery, cyfry i podkreślenia. Aplikacja zmienia inne znaki za ciebie.
 - Obraz może mieć najwyżej 256 na 256 pikseli. Animowane pliki GIF działają i odtwarzają się w czacie.
@@ -90,21 +90,25 @@ Każdy obraz w galerii postaci lub galerii persony może stać się emoji albo n
 
 Przycisk tagu pokazuje teraz tę nazwę. Obowiązują te same limity rozmiaru, a obraz, który jest zbyt duży, pokazuje czerwony błąd. Aby zmienić to później, kliknij przycisk tagu ponownie, aby zobaczyć **Rename**, opcję przełączenia, taką jak **Switch to sticker**, albo opcję usunięcia, taką jak **Remove emoji**. Obraz nadal pozostaje zwykłym obrazem w galerii.
 
+Emoji lub naklejka z galerii są niezależne od globalnych pul w polu wiadomości. Jeśli ich nazwa pokrywa się z nazwą globalną, w tym czacie pierwszeństwo ma wersja z galerii. Nazwy nie są sprawdzane pod kątem unikalności, więc nadaj każdemu obrazowi inną nazwę. Przy zmianie naklejki w emoji sprawdzany jest limit rozmiaru emoji, dlatego naklejka większa niż 256 na 256 pozostaje naklejką.
+
 ## Preferencje wyboru
 
 Aplikacja informuje odpowiadającą postać, których własnych emoji i naklejek może używać. Aby zmienić sposób ich wyboru, kliknij ikonę koła zębatego **Selection preferences** na górze zakładki **Custom emojis** lub **Stickers**. Obie otwierają to samo ustawienie, zapisywane dla każdego czatu osobno.
 
-- **Semantic** (domyślnie): oferuje te, które najlepiej pasują do ostatniej rozmowy. Używa małego modelu na twoim komputerze. Jeśli nie jest dostępny, wybiera losowo. Gdy odpowiada jedna postać, jej własne emoji i naklejki są oceniane razem ze wspólnymi, a przy zbliżonych wynikach wygrywają jej własne. Gdy model dla zadania **Embeddingi** odczytuje obrazy, tak jak wbudowany Nemotron-3.5-Embed-1B, analizuje też każdy obraz wraz z jego nazwą i opisem, więc emoji nazwane `img_12` jest proponowane, gdy przedstawia temat rozmowy. Każdy obraz odczytuje raz, w tle, co na procesorze zajmuje około 10-15 sekund na obraz. Do czasu odczytania obraz jest oceniany według nazwy i opisu.
+- **Semantic** (domyślnie): oferuje te, które najlepiej pasują do ostatniej rozmowy. Używa małego modelu na twoim komputerze. Jeśli nie jest dostępny, wybiera losowo. Gdy odpowiada jedna postać, jej własne emoji i naklejki są oceniane razem ze wspólnymi, a przy zbliżonej ocenie pierwszeństwo mają jej własne. Gdy model dla zadania **Embeddingi** odczytuje obrazy, tak jak wbudowany Nemotron-3.5-Embed-1B, analizuje też każdy obraz wraz z jego nazwą i opisem, więc emoji nazwane `img_12` jest proponowane, gdy przedstawia temat rozmowy. Każdy obraz odczytuje raz, w tle, co na procesorze zajmuje około 10-15 sekund na obraz. Do czasu odczytania obraz jest oceniany według nazwy i opisu.
 - **Random**: oferuje losowy zestaw przy każdej odpowiedzi.
-- **Tool-call**: model wybiera pasujące przy każdej odpowiedzi. Wybierz model w polu **Select a model...**. Jeśli żaden nie jest ustawiony albo wybór się nie uda, używa trybu Semantic. Jest pomijany, gdy w jednej grupowej turze odpowiada kilka postaci.
+- **Tool-call**: model wybiera pasujące przy każdej odpowiedzi. Wybierz model w polu **Wybierz połączenie…**. Jeśli nie ustawiono modelu albo jego wywołanie się nie uda, Marinara używa trybu **Semantic**. Tryb **Tool-call** jest też pomijany, gdy w jednej grupowej turze odpowiada kilka postaci.
 
 **Max offered (each)** to liczba nazw emoji i nazw naklejek oferowanych na turę. Domyślnie jest to 20, w zakresie od 1 do 100.
 
 Jeśli postać zapisze nazwę naklejki jak emoji, np. `:hug:` zamiast `sticker:hug:`, odpowiedź pokaże naklejkę. Dzieje się tak tylko wtedy, gdy żadne własne emoji nie ma tej nazwy.
 
+<a id="describe-emojis-and-stickers"></a>
+
 ### Opisywanie emoji i naklejek
 
-Opis mówi, co przedstawia emoji lub naklejka i jakie wyraża emocje, np. "kot wyglądający zza poduszki; nieśmiały, zawstydzony". Pomaga, gdy nazwa nie wyjaśnia znaczenia obrazka.
+Opis mówi, co przedstawia emoji lub naklejka i jakie emocje wyraża, na przykład "kot wyglądający zza poduszki; nieśmiałość, zakłopotanie". Pomaga, gdy nazwa nie wyjaśnia znaczenia obrazka.
 
 - Żeby go napisać, kliknij **Edytuj** na zakładce **Własne emoji** lub **Naklejki**, a potem mały przycisk opisu w rogu kafelka. Dla elementu oznaczonego w galerii kliknij jego przycisk tagu i wybierz **Dodaj opis**.
 - Żeby opisy napisało AI, kliknij **Edytuj**, a potem **Opisz z AI**. Model **Odczytywanie obrazów** ogląda każdy obrazek i pisze krótki opis. Jeśli część już ma opis, wybierz **Opisz tylko te bez opisu** (tylko te bez opisu) albo **Opisz wszystkie ponownie**.
@@ -113,10 +117,10 @@ Zanim zaczniesz: opisy AI wymagają modelu odczytującego obrazy. Marinara używ
 
 Korzystają z nich dwa ustawienia w **Preferencje wyboru**:
 
-- **Używaj opisów** (domyślnie włączone): w trybach **Semantyczny** i **Wywołanie narzędzia** wybiera oferowane elementy na podstawie opisu i nazwy. Nic nie dodaje do promptu.
+- **Używaj opisów** (domyślnie włączone): w trybach **Semantic** i **Tool-call** używa zarówno opisu, jak i nazwy, żeby wybrać oferowane emoji i naklejki. Nie dodaje nic do promptu.
 - **Pokazuj opisy modelowi** (domyślnie wyłączone): dodatkowo podaje opis każdego oferowanego elementu obok jego nazwy, żeby model znał jego znaczenie. Przy domyślnych 20 oferowanych elementach dodaje około 1 000 do 1 800 tokenów wejściowych na odpowiedź.
 
-Opisy używane tylko do wybierania oferowanych elementów nie uczą modelu znaczenia nazwy. Jeśli nazwa oznacza przeciwieństwo wyrażanych emocji, jak sarkastyczne `:fine:`, włącz **Pokazuj opisy modelowi** albo **Pokazuj je modelowi**.
+Jeśli opisy służą tylko do wyboru oferowanych emoji i naklejek, model nie poznaje znaczenia nazw. Jeśli nazwa mówi coś przeciwnego do wyrażanej emocji, jak sarkastyczne `:fine:`, włącz **Pokaż opisy modelowi** lub **Pokaż je modelowi**.
 
 ### Pokazywanie modelowi
 
@@ -126,7 +130,7 @@ Zwykle model widzi tylko nazwy twoich własnych emoji i naklejek. Jeśli model c
 - **Ostatnia wiadomość**: pokazuje własne emoji i naklejki z najnowszej wiadomości.
 - **Ostatnie**: pokazuje elementy z kilku ostatnich wiadomości. **Wiadomości do sprawdzenia** określa ich liczbę, od 2 do 20. Domyślnie 6.
 
-**Udostępnione elementy na arkuszu** dodaje do obrazków tyle oferowanych emoji i tyle oferowanych naklejek, od 0 do 30. Domyślnie 6. Arkusz mieści do 30 emoji i 12 naklejek; pierwszeństwo mają te z czatu, więc oferowane elementy wypełniają pozostałe miejsce.
+**Oferowane na arkuszu** dodaje do obrazków wybraną liczbę oferowanych emoji i taką samą liczbę oferowanych naklejek, od 0 do 30. Domyślnie jest to 6. Arkusz mieści do 30 emoji i 12 naklejek. Najpierw dodawane są te użyte w czacie, a oferowane wypełniają pozostałe miejsce.
 
 Model otrzymuje przy każdej odpowiedzi jeden obraz z ponumerowanymi emoji i jeden z ponumerowanymi naklejkami, z dokładnymi nazwami w tekście. Kosztuje to dodatkowe tokeny wejściowe przy każdej odpowiedzi (tokeny to małe fragmenty tekstu i obrazów, za które usługa nalicza opłaty), około 1 000 przy ustawieniach domyślnych. Nie działa, gdy model czatu nie odczytuje obrazów albo włączone jest **Opisywanie obrazów**. Jeśli model odrzuca obrazy, Marinara wysyła tylko nazwy.
 

@@ -2,9 +2,11 @@
 
 Model decyzyjny to mały model, który odpowiada aplikacji Marinara na krótkie pytania o twój czat, na przykład "Czy ostatnia wiadomość przenosi scenę w nowe miejsce?" albo "Jaki nastrój ma Kaelen: zły, smutny czy spokojny?". Niektóre potrafią też oglądać obrazy i klipy z czatu. Korzystają z niego lorebooki, niestandardowi agenci, prompty, czaty grupowe i Illustrator. Jest opcjonalny. Bez niego czaty nadal działają, a każda funkcja korzysta z zachowania zastępczego opisanego w sekcji [Gdzie Marinara go używa](#where-marinara-uses-it).
 
-Jego odpowiedzi sterują działaniem aplikacji Marinara i nigdy nie trafiają na czat. Rodzaje pytań i przykłady znajdziesz w sekcji [Na co może odpowiedzieć model decyzyjny](#what-a-decision-model-can-answer).
+Marinara korzysta z odpowiedzi modelu decyzyjnego, żeby ustalić, co zrobić, i nigdy nie publikuje ich na czacie. Rodzaje pytań i przykłady znajdziesz w sekcji [Na co może odpowiedzieć model decyzyjny](#what-a-decision-model-can-answer).
 
 Nasza rada: jeśli nie masz pewności, zostaw ustawienie **None** (brak). Jeśli chcesz korzystać z decyzji, użyj Sidecar (modelu wbudowanego), jeśli jest już pobrany, albo modelu czatu na serwerze, który już uruchamiasz. Żadna z tych opcji nie kosztuje nic dodatkowo.
+
+<a id="what-a-decision-model-can-answer"></a>
 
 ## Na co może odpowiedzieć model decyzyjny
 
@@ -41,6 +43,8 @@ Inne listy, które dobrze się sprawdzają: rodzaj sceny (`combat`, `dialogue`, 
 
 Niektóre funkcje używają samej liczby zamiast tak lub nie. [Smart response order](../chats/group-chats.md#response-order-individual-only) ocenia prawdopodobieństwo, że każda postać odezwie się jako następna, i wybiera najwyższy wynik. [Advanced Memory](../agents/memory.md#optional-decision-model) ocenia, jak istotna jest każda dawna scena. Opcja **Testuj decyzje** w Peek Prompt pokazuje wynik każdego stwierdzenia, co pomaga wybrać próg. Zobacz [Testowanie stwierdzeń decyzyjnych](../chats/peek-prompt.md#testing-decision-statements).
 
+<a id="pictures-and-clips"></a>
+
 ### Obrazy i klipy
 
 Wbudowany model decyzyjny odczytujący obrazy może odpowiadać na te same rodzaje pytań o obrazy z czatu, na przykład `The picture shows the character at the beach`. Liquid d1, Valen i Winnow odczytują obrazy, a pełne wydanie Valen odczytuje też krótkie klipy. Pozostałe modele oraz wszystkie połączenia hostowane lub serwerowe odczytują tylko tekst i nigdy nie otrzymują obrazów.
@@ -51,6 +55,8 @@ Obrazy nigdy nie są wysyłane bez twojego żądania, ponieważ każdy z nich wy
 - We wpisie lorebooka ustaw **Pokaż modelowi decyzyjnemu** pod polem **Decyzja**. Zobacz [Aktywacja przez decyzję](../lorebooks/entries.md#decision-activation).
 - Przy pytaniu aktywacyjnym własnego agenta ustaw **Pokaż modelowi decyzyjnemu**. Zobacz [Pytania aktywacyjne](../agents/custom-agents.md#activation-questions).
 - Wbudowane funkcje obrazów w aplikacji Marinara: zobacz [Funkcje oglądające obrazy](#features-that-look-at-pictures).
+
+<a id="what-a-model-page-lists"></a>
 
 ### Co podaje strona modelu
 
@@ -78,6 +84,8 @@ Udany test pokazuje prawdopodobieństwo odpowiedzi tak i czas odpowiedzi. Przy m
 Jeśli test się nie uda, komunikat podaje przyczynę. Częste przyczyny: odrzucony klucz, ograniczanie liczby żądań przez usługę, nieuruchomiony model wbudowany albo odpowiedź po przekroczeniu limitu czasu. Zobacz [Rozwiązywanie problemów](#troubleshooting).
 
 Pozycje, które nie mogą teraz odpowiadać, pozostają na liście, wyszarzone, wraz z przyczyną. Wybór **None** wyłącza decyzje bez usuwania pytań aktywacyjnych ani stwierdzeń decyzyjnych.
+
+<a id="which-one-to-pick"></a>
 
 ### Co wybrać
 
@@ -112,9 +120,11 @@ Ustawienie **Thinking** (rozumowanie) określa, co się dzieje, gdy model nie po
 | **Off (always answer in one word)** (wyłączone: zawsze odpowiedź jednym słowem) | Model, który nie potrafi odpowiedzieć jednym słowem, nie daje odpowiedzi. |
 | **Allowed (let the model think first)** (dozwolone: model może najpierw rozumować) | Nigdy nie prosi modelu o pominięcie rozumowania. |
 
-Model, który najpierw rozumuje, potrzebuje kilku sekund, więc domyślnie odpowiada tylko na potrzeby sprawdzeń wykonywanych po wyświetleniu odpowiedzi, na przykład agentów przetwarzania końcowego. Żeby decydował też o agentach działających przed odpowiedzią, włącz **Also gate agents that run before the reply** (sprawdzaj także agentów działających przed odpowiedzią). Każda odpowiedź czeka wtedy na niego.
+Model, który najpierw rozumuje, potrzebuje kilku sekund, więc domyślnie odpowiada tylko na potrzeby sprawdzeń wykonywanych po wyświetleniu odpowiedzi, na przykład agentów przetwarzania końcowego. Żeby model decydował też, czy uruchomić agentów działających przed odpowiedzią, włącz **Also gate agents that run before the reply** (sprawdzaj także agentów działających przed odpowiedzią). Każda odpowiedź czeka wtedy na wynik modelu.
 
-Prawdopodobieństwa tak/nie ogólnego modelu czatu nadają się do porównania z progiem, ale model nie był uczony ich kalibracji tak jak wyspecjalizowany model decyzyjny. Środowisko, które nie zwraca logarytmów prawdopodobieństw, odpowiada po prostu 1 albo 0. Dostosuj progi na podstawie własnych czatów.
+Możesz porównywać prawdopodobieństwa tak/nie ogólnego modelu czatu z progiem, ale model nie był uczony wyznaczania ich tak dokładnie jak wyspecjalizowany model decyzyjny. Jeśli środowisko wykonawcze nie zwraca logarytmów prawdopodobieństw, każda odpowiedź wynosi dokładnie 1 albo 0. Dostosuj progi na podstawie własnych czatów.
+
+<a id="on-a-server-you-already-run"></a>
 
 ### Na już działającym serwerze
 
@@ -127,6 +137,8 @@ Jeśli twój model czatu działa na serwerze Ollama, LM Studio, llama.cpp albo i
 Możesz też utworzyć je samodzielnie. Użyj połączenia Decision ze źródłem **OpenAI-compatible chat model (Ollama, LM Studio, llama.cpp)** (model czatu zgodny z OpenAI), tym samym adresem co połączenie czatu (na przykład `http://localhost:11434/v1` dla serwera Ollama) i nazwą modelu, której używa serwer.
 
 Odpytywanie wygląda tak samo jak przy Sidecar: jedno słowo tak/nie na stwierdzenie. Stwierdzenia są wysyłane pojedynczo, bo Marinara nie może wiedzieć, ile żądań naraz obsługuje twój serwer. **Thinking** dla konta to zawsze **Auto** (automatycznie). Serwer na innym komputerze wymaga `PROVIDER_LOCAL_URLS_ENABLED`. Zobacz [Podłączanie modelu lokalnego lub samodzielnie hostowanego](local-self-hosted.md).
+
+<a id="set-up-a-decision-connection"></a>
 
 ## Konfiguracja połączenia Decision
 
@@ -144,7 +156,7 @@ Jeśli test się nie uda, zobacz [Rozwiązywanie problemów](#troubleshooting).
 
 Model decyzyjny ma te pola. Kliknij model w panelu, żeby otworzyć **Edytuj model**, albo kliknij zębatkę **Ustawienia decyzji** bieżącego modelu decyzyjnego:
 
-| Pole | Działanie |
+| Pole | Do czego służy |
 | --- | --- |
 | **Decision source** (źródło decyzji) | **TypeSafe**, **OpenRouter**, **NanoGPT**, **Google Gemini**, **Custom System One endpoint** (własny punkt końcowy System One) albo **OpenAI-compatible chat model (Ollama, LM Studio, llama.cpp)**. Zostaje na stałe ustalone przy tworzeniu modelu. |
 | **API key source** (źródło klucza API) | **Enter a separate key (optional for local servers)** (wpisanie osobnego klucza, opcjonalne dla serwerów lokalnych) albo **Use key from …** (użycie klucza z innego połączenia). Powiązane klucze uwzględniają późniejsze zmiany klucza. Własny model System One lub zgodny z OpenAI może pożyczyć klucz własnego połączenia czatu tylko wtedy, gdy oba adresy mają ten sam schemat, host i port. |
@@ -154,9 +166,11 @@ Model decyzyjny ma te pola. Kliknij model w panelu, żeby otworzyć **Edytuj mod
 
 TypeSafe wysyła żądania do `https://api.typesafe.ai`. Jego pole **Base URL** (adres bazowy) możesz zastąpić adresem innego serwera, który udostępnia API firmy TypeSafe, bez `/v1/systemone`. Nadal potrzebny jest twój klucz TypeSafe, który trafia do tego serwera. **Custom System One endpoint** przyjmuje uruchomiony przez ciebie serwer System One, na przykład Open-Jev albo [Strands decider](#run-strands-decider-yourself). Wpisz jego adres bez `/v1/systemone`. Serwer modeli czatu, taki jak Ollama, nie obsługuje System One. Użyj dla niego **OpenAI-compatible chat model**.
 
+<a id="through-nanogpt"></a>
+
 ### Przez NanoGPT
 
-NanoGPT udostępnia własne modele decyzyjne, takie jak Jev Latest, i odpowiada przez swoje Decisions API z użyciem twojego klucza NanoGPT. Część obejmuje subskrypcja NanoGPT; pozostałe obciążają saldo.
+NanoGPT udostępnia własne modele decyzyjne, takie jak Jev Latest, i odpowiada na pytania przez własne API Decisions z użyciem twojego klucza NanoGPT. Część modeli obejmuje subskrypcja NanoGPT. Opłaty za pozostałe są pobierane z twojego salda.
 
 1. Połącz NanoGPT jak zwykle. W oknie **Nowe połączenie** jest też na liście w zakładce **Decyzje**.
 2. Pod **Znaleziono u dostawcy NanoGPT – użyj do:** zaznacz **Decyzje**. Marinara wybiera model decyzyjny objęty twoim planem, w pierwszej kolejności Jev Latest.
@@ -165,6 +179,8 @@ NanoGPT udostępnia własne modele decyzyjne, takie jak Jev Latest, i odpowiada 
 Modele decyzyjne są pomijane na każdej liście modeli czatu, bo nie potrafią prowadzić czatu.
 
 Domyślnie NanoGPT decyduje, czy żądanie korzysta z subskrypcji, czy z salda. Żeby zawsze korzystać z salda, otwórz **Edytuj model** przy modelu decyzyjnym i wpisz `{"x-billing-mode": "paygo"}` w **Własne nagłówki żądań**.
+
+<a id="through-openrouter-or-google-gemini"></a>
 
 ### Przez OpenRouter lub Google Gemini
 
@@ -184,19 +200,23 @@ Niektóre usługi hostowane czasem odpowiadają wolniej niż w 1,5 sekundy, prze
 
 Usunięcie połączenia, którego klucz służy do decyzji, pokazuje ostrzeżenie. Połączenie Decision trzeba wtedy ponownie powiązać, a do tego czasu decyzje nie dają odpowiedzi. Importowane pliki połączeń nigdy nie zawierają kluczy API ani powiązań z połączeniami, od których pożyczono klucz, więc odtwórz je ręcznie.
 
+<a id="where-marinara-uses-it"></a>
+
 ## Gdzie Marinara go używa
 
-- [Pytania aktywacyjne](../agents/custom-agents.md#activation-questions) decydują, czy niestandardowy agent się uruchomi. Bez odpowiedzi: pytanie go nie zatrzymuje. Nadal obowiązują słowa kluczowe i **Trigger Cadence** (częstotliwość uruchamiania).
+- [Pytania aktywacyjne](../agents/custom-agents.md#activation-questions) decydują, czy niestandardowy agent się uruchomi. Bez odpowiedzi: pytanie nie blokuje uruchomienia agenta. Nadal obowiązują słowa kluczowe i **Trigger Cadence** (częstotliwość uruchamiania).
 - [Stwierdzenia w promptach](../prompts/conditional-prompts.md#asking-the-decision-model) wybierają tekst podczas budowania promptu czatu lub agenta. Bez odpowiedzi: decyzja oznacza nie, więc blok decyzyjny używa swojej gałęzi `{{else}}`, jeśli ją ma.
-- [Pola Decision w lorebooku](../lorebooks/entries.md#decision-activation) sprawdzają Require lub Trigger podczas skanowania lorebooka. Bez odpowiedzi: Require nie może dopuścić nowego wpisu, a Trigger nie dodaje drogi aktywacji. Nadal obowiązują okresy Sticky i zwykłe drogi aktywacji Trigger.
+- [Pola Decision w lorebooku](../lorebooks/entries.md#decision-activation) sprawdzają Require lub Trigger podczas skanowania lorebooka. Bez odpowiedzi: wpis Require nie może się na nowo aktywować, a stwierdzenie Trigger nie aktywuje wpisu. Wpis utrzymywany już przez **Przyklejony** pozostaje aktywny, a wpis Trigger nadal może się aktywować dzięki słowom kluczowym.
 - [Smart response order](../chats/group-chats.md#response-order-individual-only) ocenia, kto mówi następny w czacie grupowym, jeśli ta opcja jest włączona. Bez odpowiedzi: kolejność Smart wykonuje zwykłe wywołanie AI.
-- [Automate active characters](../chats/group-chats.md#automate-active-characters-merged-only) przed każdą odpowiedzią w grupie Merged w trybie Roleplay pyta, kto jest w scenie, jeśli ustawiono **Decision model** (model decyzyjny). Bez odpowiedzi: jeśli żadna postać nie dostanie odpowiedzi, funkcja używa ostatniej sceny agenta Character Tracker albo zostawia listę bez zmian.
+- [Automate active characters](../chats/group-chats.md#automate-active-characters-merged-only) przed każdą odpowiedzią w grupie Merged w trybie Roleplay pyta, kto jest w scenie, jeśli ustawiono **Decision model** (model decyzyjny). Bez odpowiedzi: jeśli żadna postać nie dostanie odpowiedzi, Marinara używa ostatniej sceny agenta Character Tracker albo zachowuje bieżącą listę.
 - [Sprawdzanie modelem decyzyjnym w Illustrator](../media/scene-backgrounds.md#check-every-reply-with-a-decision-model) sprawdza każdą odpowiedź w trybie Roleplay pod kątem nowego miejsca lub pogody, jeśli włączysz je w ustawieniach Illustrator danego czatu. Bez odpowiedzi: tła zmieniają się tylko wtedy, gdy zażąda tego Illustrator albo World State, tak jak wcześniej.
 - [Advanced Memory Recall](../agents/memory.md#optional-decision-model) może używać własnego modelu decyzyjnego do wykrywania granic scen i wybierania wspomnień w trybie Roleplay. Włącz **Use Decision model** (używaj modelu decyzyjnego) w ustawieniach Advanced Memory tego czatu. Bez odpowiedzi: nieudane decyzje przechodzą na zwykłe przywoływanie lub sprawdzenia scen. Podsumowania nadal pisze model pomocniczy.
 
 - [Funkcje oglądające obrazy](#features-that-look-at-pictures) sprawdzają nowe obrazy, pomijają powtórki, używają ponownie teł i oznaczają twarze sprite'ów, jeśli je włączysz. Wymagają modelu decyzyjnego odczytującego obrazy.
 
 Pytanie aktywacyjne decyduje, czy agent się uruchomi. Stwierdzenie decyzyjne w jego prompcie decyduje, jakie instrukcje dostanie uruchomiony agent. Używaj `{{#if decision:"..."}}` do warunków tak/nie i `{{#if decision_choice:"..." == "..."}}` do wyboru spośród odpowiedzi.
+
+<a id="features-that-look-at-pictures"></a>
 
 ### Funkcje oglądające obrazy
 
@@ -211,6 +231,8 @@ Wymagają wbudowanego modelu decyzyjnego odczytującego obrazy (Liquid d1, Valen
 | **Oznacz twarze, które nie pasują do przypisanej miny** | Okno **Generuj sprite'y**, tylko wyrazy twarzy | Ogląda każdą twarz po narysowaniu i oznacza te, które mogą nie oddawać swojego wyrazu, żeby można było odznaczyć je albo narysować ponownie. Zobacz [Generowanie sprite'ów przez AI](../characters/sprites.md#generate-sprites-with-ai). |
 
 Sprawdzenie, którego nie da się wykonać, bo model jest wyłączony, wolny albo zawodzi, liczy się jako zaliczone: obraz zostaje zachowany w wygenerowanej postaci.
+
+<a id="what-the-model-sees"></a>
 
 ## Co widzi model
 
@@ -231,6 +253,8 @@ Hostowana usługa decyzyjna otrzymuje te listy postaci razem z wiadomościami.
 
 **Advanced Memory** używa własnego modelu decyzyjnego ustawianego dla każdego czatu i nie stosuje reguły ostatnich 5 wiadomości. Sprawdzenia scen czytają odpowiednie okno transkryptu. Przywoływanie wysyła tekst niedawnej rozmowy i do 24 wstępnie wybranych archiwalnych podsumowań – więcej, jeśli **Maximum recalled scenes** (maksymalna liczba przywołanych scen) ma wyższą wartość – a potem oryginalne wiadomości ze scen wybranych przez model, po sprawdzeniu dostępu postaci. Usługi hostowane otrzymują te teksty, czasem w kilku partiach. Każdy przebieg przywoływania dostaje zwykle od 10 do 25 sekund, zależnie od szybkości modelu. Oba przebiegi dzielą 40 sekund na odpowiedź, więc przebieg może dostać mniej niż 10 sekund. Wspomnienia bez odpowiedzi na czas przechodzą na zwykłe przywoływanie. Zobacz [Opcjonalny model decyzyjny](../agents/memory.md#optional-decision-model).
 
+<a id="thresholds"></a>
+
 ## Progi
 
 Prawdopodobieństwa nie są porównywalne między modelami. Ten sam przykład może uzyskać 0,99 w jednym modelu i 0,2 w innym. Domyślny próg tak/nie zależy od modelu:
@@ -242,6 +266,8 @@ Prawdopodobieństwa nie są porównywalne między modelami. Ten sam przykład mo
 Ustawienie agenta **Run when probability is at least** (uruchom, gdy prawdopodobieństwo wynosi co najmniej) nadpisuje tę wartość. Gdy zapisana wartość jest inna, edytor proponuje przywrócenie zalecenia modelu. Sprawdzaj je po każdej zmianie modelu. Stwierdzenia w promptach i pola Decision w lorebookach używają domyślnego progu modelu, a próg agenta go nie zmienia.
 
 Samodzielnie hostowany Open-Jev za połączeniem Custom System One nadal używa progu 0,5, bo Marinara nie potrafi skalibrować dowolnych własnych punktów końcowych. Jego wyniki mogą różnić się od wbudowanego Open-Jev, w tym przez odczytanie pozytywnego wyniku poniżej 0,5 jako nie.
+
+<a id="time-limits"></a>
 
 ## Limity czasu
 
@@ -263,13 +289,17 @@ Te ustawienia znajdują się pod zębatką **Decision settings**:
 - **Decision statements per turn** (stwierdzenia decyzyjne na turę) ogranicza planowanie stwierdzeń w promptach i lorebookach. Domyślnie 32, maksymalnie 255. Limit działa na kilku etapach i nie jest jednym limitem wszystkich żądań ani wydatków w turze. Pytania aktywacyjne agentów i Smart response order są liczone osobno. Zobacz [Limity i koszty](../prompts/conditional-prompts.md#limits-and-cost).
 - **Also gate agents that run before the reply** i **Thinking** pojawiają się przy pozycjach modelu wbudowanego, które potrafią rozumować. **Built-in decision model** nigdy nie rozumuje, więc nie ma żadnej z tych opcji.
 
+<a id="plan-for-wrong-answers"></a>
+
 ## Uwzględnij błędne odpowiedzi
 
 Każdy model może odpowiedzieć błędnie, a poprawne odpowiedzi tak mogą wypadać blisko progu.
 
-- Używaj decyzji do dopracowania odpowiedzi, nigdy do czegoś niezbędnego dla czatu. Pominięta decyzja powinna uczynić odpowiedź mniej dopasowaną, a nie ją zepsuć.
+- Używaj decyzji do dopracowania odpowiedzi, nigdy do czegoś niezbędnego dla czatu. Jeśli decyzja jest błędna lub jej brakuje, odpowiedź powinna być mniej dopasowana, a nie zepsuta.
 - Nie uzależniaj zgody, ostrzeżeń o treści ani instrukcji bezpieczeństwa od decyzji.
-- Dla agenta działającego tylko na podstawie pytania aktywacyjnego ustaw **Bypass the question after this many messages** (pomiń pytanie po tylu wiadomościach), żeby model, który ciągle odpowiada przecząco, nie mógł go wyciszyć na zawsze.
+- Dla agenta działającego tylko na podstawie pytania aktywacyjnego ustaw **Bypass the question after this many messages** (pomiń pytanie po tylu wiadomościach), żeby model, który ciągle odpowiada przecząco, nie mógł na zawsze zablokować uruchamiania agenta.
+
+<a id="troubleshooting"></a>
 
 ## Rozwiązywanie problemów
 
@@ -287,9 +317,13 @@ Każdy model może odpowiedzieć błędnie, a poprawne odpowiedzi tak mogą wypa
 
 Żeby zobaczyć wyniki i dane wyjściowe decyzji podczas generowania, włącz Debug Mode albo ustaw poziom logowania na debug. Zobacz [Poziomy logowania](../CONFIGURATION.md#logging-levels). Żeby przetestować własne stwierdzenia bez generowania odpowiedzi, otwórz **Peek Prompt → Decision diagnostics → Test decisions** (Peek Prompt, diagnostyka decyzji, testowanie decyzji). Jawne testy wywołują wybrany model i w usłudze hostowanej mogą kosztować. Zobacz [Testowanie stwierdzeń decyzyjnych](../chats/peek-prompt.md#testing-decision-statements).
 
+<a id="let-marinara-install-a-decision-model"></a>
+
 ## Instalacja modelu decyzyjnego przez aplikację Marinara
 
 **Built-in decision model** to wyspecjalizowany model decyzyjny, który Marinara pobiera i uruchamia na twoim komputerze obok twojego modelu czatu. Nic nie opuszcza twojego komputera. Jego zużycie pamięci dodaje się do zużycia modelu czatu. Jeśli masz już uruchomiony model lokalny, najpierw wypróbuj jego decyzje.
+
+<a id="which-built-in-decision-model"></a>
 
 ### Który wbudowany model decyzyjny wybrać
 
@@ -330,6 +364,8 @@ Inne kontrolki na tej stronie:
 - **Zainstaluj ponownie** pojawia się, gdy zainstalowany model nie może się uruchomić, bo brakuje jego plików lub środowiska uruchomieniowego albo są one nieaktualne, zwykle po aktualizacji. Model ma oznaczenie **Wymaga ponownej instalacji**. Ponowna instalacja zachowuje pliki, które są już pobrane i kompletne, więc zwykle pobiera się ponownie tylko środowisko uruchomieniowe.
 
 Pierwsza odpowiedź modelu po uruchomieniu jest wolniejsza, więc podczas ładowania Marinara zadaje jedno pytanie rozgrzewające. Jeśli się nie uda, model i tak się uruchamia, a opóźnienie spada na pierwsze prawdziwe pytanie. Jeśli model zatrzyma się zaraz po uruchomieniu, strona podaje przyczynę, na przykład brak potrzebnej funkcji procesora.
+
+<a id="run-strands-decider-yourself"></a>
 
 ### Samodzielne uruchamianie Strands decider
 

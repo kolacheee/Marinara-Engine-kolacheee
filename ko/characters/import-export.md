@@ -10,7 +10,9 @@
 2. 위쪽의 **Import**를 클릭하세요. 페이지 위쪽의 카드 목록 위에 가져오기 옵션이 있는 **Import character**(캐릭터 가져오기) 막대가 열립니다.
 3. 필요하면 막대에서 가져오기 옵션을 설정한 뒤 **Browse…**(찾아보기…)를 클릭하고 파일을 고르세요. 파일을 여러 개 고를 수 있고, 형식이 서로 달라도 됩니다. 이 옵션은 이번에 가져오는 파일 전체에 적용됩니다. 막대 위에 파일을 놓아도 됩니다. 대신 Chub나 JannyAI 페이지에서 가져오려면 **Link**(링크)에 링크를 붙여 넣고 **Open**(열기)을 클릭하세요. [온라인에서 찾아보기](bot-browser.md#open-a-card-from-a-link)에서 카드가 열리며, **Import**로 다운로드할 수 있습니다.
 4. 막대에 결과 목록이 나올 때까지 기다리세요. 파일마다 초록색 체크 표시가 나타나거나, 빨간색 표시와 함께 오류가 나타납니다. 표시되는 문구는 `Imported "Name"`, `Imported "Name" with its embedded lorebook`, `Imported "Name" without creating the embedded lorebook` 중 하나입니다.
-5. 가져온 캐릭터마다 해당 줄 아래에 편집기를 여는 **Open**과 **Start a chat**(채팅 시작)이 있습니다. 카드 하나를 가져오면 **Open**이 있는 메시지도 나타납니다. **Characters**에서 새 캐릭터를 찾아도 됩니다. **Close**(닫기)나 **×**를 클릭하면 막대가 닫힙니다.
+5. 가져온 캐릭터마다 해당 줄 아래에 편집기를 여는 **Open**과 **Start a chat**(채팅 시작)이 있습니다. 카드 하나를 가져오면 **Open**이 있는 메시지도 나타납니다. **Characters**에서 새 캐릭터를 찾아도 됩니다. **Close**(닫기)나 **×** 를 클릭하면 막대가 닫힙니다.
+
+확인이 필요하면 창이 결과 목록과 함께 계속 열려 있습니다. 파일을 가져오지 못한 경우(빨간색 표시와 오류), 카드를 건너뛴 경우, 내장된 로어북을 만들지 못한 경우, **Split description into fields** 옵션이 텍스트를 옮긴 경우입니다.
 
 Marinara는 파일 형식 4가지를 받습니다.
 
@@ -52,6 +54,8 @@ Marinara 자체에서 내보낸 카드(**Compatible** 또는 **Marinara Native**
 
 정규식 스크립트는 텍스트를 찾아 바꾸는 작은 규칙입니다. 규칙을 모든 곳에 적용하려는 것이 아니라면 **Character only**를 그대로 두세요. 분할은 내레이터 카드, 세계관 카드, 캐릭터 여러 명이 담긴 카드를 바꾸지 않고 그대로 둡니다.
 
+<a id="cards-with-a-built-in-lorebook"></a>
+
 ### 로어북이 들어 있는 카드
 
 로어북은 AI가 채팅 도중 찾아보는 배경 정보 모음입니다. 카드에 로어북이 내장되어 있고 **Lorebooks**가 **Ask**로 설정되어 있으면 가져오기가 잠시 멈추고 **Embedded lorebook found**(내장 로어북을 찾음)가 표시됩니다. 파일 목록과 함께 항목이 몇 개인지 보여 줍니다. 이번에 가져오는 파일 전체에 적용할 선택지 하나를 고르세요.
@@ -66,9 +70,11 @@ Marinara 자체에서 내보낸 카드(**Compatible** 또는 **Marinara Native**
 
 SillyTavern 설치본 전체를 옮기려면 **Settings**(설정)의 **Imports**(가져오기) 탭에 있는 일괄 가져오기 기능을 쓰세요. 캐릭터, 채팅, 프리셋, 로어북을 한꺼번에 가져옵니다. [SillyTavern에서 가져오기](../data/importing-from-sillytavern.md)를 참고하세요.
 
+<a id="update-a-character-you-already-have"></a>
+
 ## 이미 보유한 캐릭터 업데이트하기
 
-카드 제작자가 새 버전을 내놓으면 두 번째 캐릭터를 추가하는 대신 기존 사본을 업데이트할 수 있습니다. 캐릭터의 채팅, 기억, 갤러리, 스프라이트, 폴더, 즐겨찾기 별, 색상, 직접 지정한 태그는 유지됩니다. 자동 버전 관리가 꺼져 있어도 현재 카드를 먼저 **Version history**(버전 기록)에 저장하므로 되돌릴 수 있습니다.
+카드 제작자가 새 버전을 내놓으면 두 번째 캐릭터를 추가하는 대신 기존 사본을 업데이트할 수 있습니다. 캐릭터의 **Title / comment**(제목 / 설명), 채팅, 기억, 갤러리, 스프라이트, 폴더, 즐겨찾기 별, 색상, 직접 지정한 태그는 유지됩니다. 자동 버전 관리가 꺼져 있어도 현재 카드를 먼저 **Version history**(버전 히스토리)에 저장하므로 되돌릴 수 있습니다.
 
 ### Import 막대에서 업데이트하기
 
@@ -81,12 +87,12 @@ SillyTavern 설치본 전체를 옮기려면 **Settings**(설정)의 **Imports**
    - **Skip this card**(이 카드 건너뛰기): 이 카드는 제외합니다.
 4. **Use the new card's picture**(새 카드의 사진 사용) 여부와 **Creator notes**(제작자 노트)의 처리 방법을 고르세요(아래 참고).
 5. 선택지 아래의 버튼을 클릭하세요. 카드가 하나이면 수행할 작업(**Update "Name"**, **Add as a new character**, **Skip this card**)이 표시되고, 여러 개이면 **Continue**(계속)가 표시됩니다. **Cancel**(취소)을 클릭하면 카드를 가져오지 않으며 결과에 건너뛴 개수가 표시됩니다. 카드에 로어북이 내장되어 있으면 평소처럼 다음 단계에서 처리 방법을 묻습니다. 업데이트한 캐릭터의 연결된 로어북은 두 번째 사본을 만드는 대신 새 항목으로 갱신됩니다.
-6. 결과에는 `Updated "Name". Its old card is in Version history.`라고 표시됩니다.
+6. 창이 닫히고 `Updated "Name". Its old card is in Version history.`라는 메시지가 표시됩니다. 카드를 건너뛰었다면 창이 계속 열려 있고 결과가 표시됩니다.
 
 ### 캐릭터 편집기에서 업데이트하기
 
 1. 캐릭터를 열고 변경 사항이 있다면 먼저 저장하세요.
-2. 위쪽의 **⋯**를 클릭하고 **Update from card file…**(카드 파일로 업데이트…)를 고르세요.
+2. 위쪽의 **⋯** 를 클릭하고 **Update from card file…**(카드 파일로 업데이트…)를 고르세요.
 3. 새 카드(.png, .json, .charx)를 고르고 선택 사항을 확인한 뒤 **Update**(업데이트)를 클릭하세요.
 
 [Card Browser](bot-browser.md)에서 다운로드한 캐릭터라면 같은 메뉴에 **Check for update**(업데이트 확인)가 있습니다. Card Browser에서 해당 카드 페이지가 열리므로 새 버전을 비교하고 가져올 수 있습니다.
@@ -110,7 +116,7 @@ SillyTavern 설치본 전체를 옮기려면 **Settings**(설정)의 **Imports**
 ## 캐릭터 내보내기
 
 1. 편집기에서 캐릭터를 여세요.
-2. 위쪽의 **⋯**를 클릭한 다음 **Export character**(캐릭터 내보내기)를 클릭하세요. **Export character** 창이 열립니다.
+2. 위쪽의 **⋯** 를 클릭한 다음 **Export character**(캐릭터 내보내기)를 클릭하세요. **Export character** 창이 열립니다.
 3. 형식을 고르세요. Marinara가 파일을 다운로드합니다.
 
 | 형식 | 저장되는 내용 | 적합한 상황 |
@@ -133,6 +139,8 @@ SillyTavern 설치본 전체를 옮기려면 **Settings**(설정)의 **Imports**
 - **월드** 로어북(또는 캐릭터 로어북이 아닌 모든 로어북)은 연결만 되고 내장되지 않으므로 어떤 형식에도 담기지 않습니다. 창에는 로어북마다 **Export**(내보내기) 버튼이 표시됩니다. 이 버튼은 카드와 함께 보낼 수 있도록 로어북을 별도의 Compatible JSON 파일로 다운로드합니다.
 
 두 **Compatible** 형식은 비어 있지 않은 **Backstory**(배경 이야기)와 **Appearance**(외모) 필드를 표준 **Description** 뒤에 덧붙이므로, 다른 앱에서도 그 정보가 유지됩니다. 저장된 카드는 바뀌지 않습니다.
+
+세 형식 모두 캐릭터 이름 아래에 표시되는 짧은 메모인 **Title / comment**를 유지합니다. 직접 또는 카드를 공유받은 사람이 파일을 Marinara에 새 캐릭터로 가져오면 새 캐릭터에도 같은 메모가 들어갑니다. 다른 앱은 이 메모를 무시합니다.
 
 **Marinara Native**와 **Compatible PNG Card**는 카드의 [플레이어 설정](interactive-onboarding.md)을 유지하므로, 누군가 그 카드를 Marinara로 가져와도 카드가 여전히 질문을 합니다. **Compatible JSON**은 온보딩을 빼고 내보냅니다.
 

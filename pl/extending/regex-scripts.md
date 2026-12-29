@@ -10,7 +10,7 @@ Przykład: niektóre modele otaczają opisy czynności gwiazdkami.
 *She smiles* Hello there.
 ```
 
-Skopiuj dokładnie ten wzorzec: `\*([^*]+)\*`. Zamień go na `$1`, a gwiazdki znikną, a tekst z ich wnętrza zostanie:
+Skopiuj dokładnie ten wzorzec: `\*([^*]+)\*`. Zamień go na `$1`, żeby usunąć gwiazdki i zachować tekst z ich wnętrza:
 
 ```text
 She smiles Hello there.
@@ -22,7 +22,7 @@ She smiles Hello there.
 
 Twoje globalne skrypty znajdują się na stronie **Skrypty regex**: otwórz **Biblioteka → Skrypty regex**. Lista skryptów jest po lewej, **w kolejności wykonywania**, a edytor wybranego skryptu po prawej. (W klasycznym układzie są w sekcji **Regexy** panelu **Presety**.)
 
-### Jak utworzyć skrypt regex
+<a id="creating-a-regex-script"></a>
 
 1. Otwórz **Biblioteka → Skrypty regex**.
 2. Kliknij **Nowy skrypt**. Edytor otwiera nowy skrypt.
@@ -36,6 +36,8 @@ Twoje globalne skrypty znajdują się na stronie **Skrypty regex**: otwórz **Bi
 
 Jeśli to nie zadziałało: czerwony komunikat pod polem **Find Pattern (Regex)** blokuje zapis. Wzorzec jest błędny albo niebezpieczny; zobacz [Bezpieczeństwo i wydajność](#safety-and-performance).
 
+<a id="manage-your-scripts"></a>
+
 ### Zarządzanie skryptami
 
 Na stronie **Skrypty regex** każdy skrypt na liście pokazuje numer w kolejności wykonywania, nazwę, wzorzec i przełącznik włącz/wyłącz. **Importuj** u góry wczytuje skrypty z pliku, a **Eksportuj** w menu **⋯** edytora zapisuje wybrany skrypt.
@@ -46,15 +48,17 @@ Na stronie **Skrypty regex** każdy skrypt na liście pokazuje numer w kolejnoś
 
 W klasycznym układzie każdy wiersz listy **Regexy** pokazuje nazwę skryptu, tag **AI** albo **Użytkownik**, wzorzec w postaci `/pattern/flags`, przełącznik włącz/wyłącz (zmiana działa od razu), **Edytuj regex** (ołówek) i **Usuń regex** (kosz). Gdy nie ma skryptów, lista pokazuje "Nie ma jeszcze regexów". Przeciągnij wiersz za uchwyt, żeby zmienić kolejność wykonywania.
 
-Żeby znaleźć skrypt, wpisz tekst w polu **Szukaj regexów**. Wyszukiwanie dopasowuje nazwy skryptów i wzorce oraz otwiera każdy folder zawierający dopasowanie. Przy aktywnym wyszukiwaniu nie można zmieniać kolejności skryptów przez przeciąganie.
+Aby znaleźć skrypt, wpisz tekst w polu **Search regexes** (szukaj skryptów regex). Wyszukiwanie obejmuje nazwy i wzorce skryptów oraz otwiera foldery z pasującymi skryptami. Podczas wyszukiwania nie da się przeciągać skryptów, aby zmienić ich kolejność.
+
+<a id="organize-scripts-in-folders"></a>
 
 ### Porządkowanie skryptów w folderach
 
-1. Kliknij **New Folder** (nowy folder) i nazwij folder.
+1. Kliknij **New folder** (nowy folder) i nazwij folder.
 2. Kliknij ikonę folderu w wierszu skryptu, żeby otworzyć **Move to folder** (przeniesienie do folderu).
 3. Wybierz folder. Żeby przenieść skrypt poza folder, wybierz **No folder (top level)** (bez folderu, poziom główny).
 
-Kliknij nazwę folderu, żeby go rozwinąć lub zwinąć. Wyłącz przełącznik folderu, żeby wstrzymać jego skrypty we wszystkich czatach. Nagłówek pokazuje **Paused** (wstrzymane). Każdy skrypt zachowuje zapisane ustawienie przełącznika. Skrypt, który jest włączony, ale znajduje się we wstrzymanym folderze, ma szary przełącznik i etykietę **Wstrzymany przez folder**. Folder wewnątrz wstrzymanego folderu też jest wstrzymany. Usunięcie folderu przenosi skrypty do folderu nadrzędnego albo na poziom główny, gdzie działają zgodnie z własnymi przełącznikami. Foldery mogą zawierać foldery: zobacz [Foldery wewnątrz folderów](../characters/library-organization.md#folders-inside-folders).
+Kliknij nazwę folderu, żeby go rozwinąć lub zwinąć. Wyłącz przełącznik folderu, żeby wstrzymać jego skrypty we wszystkich czatach. Nagłówek pokazuje **Paused** (wstrzymane). Każdy skrypt zachowuje zapisane ustawienie przełącznika. Włączony skrypt we wstrzymanym folderze ma szary przełącznik i etykietę **Paused by folder** (wstrzymane przez folder). Folder wewnątrz wstrzymanego folderu też jest wstrzymany. Usunięcie folderu przenosi skrypty do folderu nadrzędnego albo na poziom główny, gdzie działają zgodnie z własnymi przełącznikami. Foldery mogą zawierać inne foldery: zobacz [Foldery w folderach](../characters/library-organization.md#folders-inside-folders).
 
 Foldery grupują skrypty bez zmiany kolejności ich uruchamiania. Kliknij **Execution order** (kolejność wykonania), żeby zobaczyć pełną listę w kolejności uruchamiania. Przeciągnij skrypt za uchwyt, żeby zmienić kolejność. Jeśli nie ma folderów, lista jest już w tej kolejności.
 
@@ -65,6 +69,8 @@ Foldery grupują skrypty bez zmiany kolejności ich uruchamiania. Kliknij **Exec
 3. Kliknij **Włącz zaznaczone**, **Wyłącz zaznaczone** albo **Przenieś do folderu**. Zaznaczone skrypty możesz też wyeksportować lub usunąć.
 
 **Włącz zaznaczone** zmienia ustawienia poszczególnych przełączników. Wznów wstrzymany folder, aby jego skrypty znów działały.
+
+<a id="editor-fields"></a>
 
 ## Pola edytora
 
@@ -106,17 +112,19 @@ Gdy skrypt ma choć jeden przycinany ciąg, opcja **Usuwaj z** określa, skąd s
 - **Całego wyniku**: z całej wiadomości po zamianie, nawet tam, gdzie wzorzec nie pasuje. Nowe skrypty zaczynają z tym ustawieniem.
 - **Dopasowanego tekstu (jak w aplikacji SillyTavern)**: tylko z dopasowanego tekstu, który `$0`, `{{match}}` lub `$1` wstawiają z powrotem. Tekst wpisany w **Zastąp przez** i reszta wiadomości pozostają bez zmian, a tam, gdzie wzorzec nie pasuje, nic się nie zmienia.
 
-Skrypty importowane z aplikacji SillyTavern używają opcji **Dopasowanego tekstu**. Skrypty zaimportowane przed dodaniem tej opcji używały ustawienia **Całego wyniku**; jeśli któryś usuwa teraz zbyt wiele, zaimportuj go ponownie albo przełącz na **Dopasowanego tekstu**.
+Skrypty importowane z aplikacji SillyTavern używają opcji **Dopasowanego tekstu**. Jeśli starszy zaimportowany skrypt usuwa zbyt dużo, zobacz [Starsze skrypty i wiadomości](#older-scripts-and-messages).
 
 ### Sekcja **Live Test**
 
 Wklej przykładowy tekst, a wynik pojawi się pod **Result:**. Live Test sprawdza tylko logikę wyszukiwania, zamiany i przycinania. Miejsce działania, stan włączenia, zasięg postaci i głębokość są oceniane w prawdziwym czacie. We wzorcu, w tekście zamiany i w przycinanych ciągach możesz używać makr takich jak `{{user}}` i `{{char}}`. W Live Test przyjmują wartości przykładowe. Zobacz [Makra](../prompts/macros.md).
 
+<a id="choose-where-a-script-runs"></a>
+
 ## Wybór miejsca działania skryptu
 
 ### Pole **Apply To**
 
-**Apply To** decyduje, którą stronę czatu obserwuje skrypt. Zostaw zaznaczoną co najmniej jedną opcję. Możesz wybrać obie.
+**Apply To** decyduje, po której stronie czatu działa skrypt. Zostaw zaznaczoną co najmniej jedną opcję. Możesz wybrać obie.
 
 - **Odpowiedź AI**: działa na odpowiedziach AI.
 - **Wiadomość użytkownika**: działa na twoich własnych wiadomościach.
@@ -156,11 +164,13 @@ Dotyczy to trybów **Only Prompt** i **Both** w czacie **Roleplay** z grupowym t
 Skrypt może należeć do wybranych postaci, zamiast działać wszędzie. Są dwa sposoby.
 
 - W edytorze: włącz **Specific Characters** (wybrane postacie) w sekcji **Apply To** i wybierz jedną lub kilka postaci. Przy wyłączonym przełączniku skrypt "Applies to all characters". Gdy jest włączony, wybierz co najmniej jedną postać.
-- Przy postaci: otwórz postać, przejdź do zakładki **Advanced** (zaawansowane) i znajdź sekcję **Regex Scripts** (skrypty regex). Wymienia ona tylko skrypty tej postaci i ma własne przyciski **Create regex**, importu i eksportu. Najpierw zapisz postać, bo inaczej sekcja informuje, że nie można jeszcze dodać skryptów.
+- Przy postaci: otwórz postać, przejdź do sekcji **Prompts & scripts** (prompty i skrypty) i znajdź **Regex scripts** (skrypty regex). Wymienia ona tylko skrypty tej postaci i ma własne przyciski **Create regex**, importu i eksportu. Najpierw zapisz postać, inaczej pojawi się informacja, że nie można jeszcze dodawać skryptów.
 
 Otwarcie pełnego edytora z tej sekcji opuszcza edytor postaci (Character Editor). Jeśli postać ma niezapisane zmiany, aplikacja najpierw cię ostrzega.
 
 Usunięcie postaci usuwa też skrypty przypisane tylko do niej. Skrypt przypisany do kilku postaci pozostaje, przypisany do pozostałych.
+
+<a id="the-per-chat-scoped-regex-scripts-setting"></a>
 
 ### Ustawienie **Skrypty regex z zakresem** dla pojedynczego czatu
 
@@ -176,9 +186,22 @@ Skrypty przypisane do postaci nie działają same z siebie w każdym czacie. Ste
 
 - Ustaw go jako ustawienie domyślne presetu.
 - Zapisz go w swojej [domyślnej konfiguracji czatu](../chats/settings-profiles.md#choosing-the-default-chat-setup).
-- Wybierz go, a potem kliknij gwiazdkę ulubionego układu obok **Resetuj widok** (zobacz [Wybieranie układu dla nowych czatów](../chats/chat-settings.md#choosing-a-layout-for-new-chats)).
+- Wybierz go, a potem kliknij gwiazdkę ulubionego układu obok **Reset view** (zobacz [Wybór układu dla nowych czatów](../chats/windows-and-layouts.md#choose-a-layout-for-new-chats)).
 
 Pod trybami panel wypisuje przypisane skrypty każdej postaci, każdy z własnym przełącznikiem. To przełącznik samego skryptu, więc zmienia skrypt we wszystkich czatach. Tryb steruje skryptami działającymi po stronie widoku. Skrypty promptu zawsze idą za postacią, która generuje odpowiedź.
+
+<a id="limit-a-script-to-prompt-presets"></a>
+
+## Ograniczenie skryptu do presetów promptów
+
+Skrypt może też działać tylko wtedy, gdy używane są określone presety promptów. Są na to dwa sposoby.
+
+- W edytorze włącz **Specific Prompt Presets** (Wybrane presety promptów) w sekcji **Apply To** i wybierz co najmniej jeden preset za pomocą **Add prompt preset…** (Dodaj preset promptu…). Skrypt działa wtedy tylko wtedy, gdy jeden z tych presetów jest aktywny. Przy wyłączonym przełączniku skrypt ma opis "Applies to all prompt presets". Przy włączonym wybierz co najmniej jeden preset.
+- W presecie: otwórz preset i przejdź do sekcji **Regex**. Karta **Regex scripts** zawiera skrypty powiązane z tym presetem. Kliknij **Create regex**, żeby utworzyć skrypt od razu powiązany z tym presetem, albo użyj **Add existing script** (Dodaj istniejący skrypt), żeby powiązać istniejący skrypt.
+
+Powiązanie globalnego skryptu z presetem sprawia, że przestaje on działać z innymi presetami. Ta sama sekcja zawiera ustawienie **Scoped regex default** presetu; zobacz [Presety](../prompts/presets.md).
+
+<a id="import-and-replace-scripts"></a>
 
 ## Import i zastępowanie skryptów
 
@@ -205,7 +228,9 @@ Każda instalacja ma też globalny skrypt **Clean HTML (Outgoing Prompt)**. Usuw
 4. Zaimportuj zaktualizowany pakiet.
 5. Jeśli używasz folderu dla pakietu, przenieś do niego nowe skrypty.
 
-Wpisy, których nie udało się usunąć, pozostają zaznaczone, żeby można było ponowić próbę. Niezaznaczone skrypty pozostają na miejscu. Przypisania do presetów nadal są dostępne w edytorze regexów.
+Wpisy, których nie udało się usunąć, pozostają zaznaczone, żeby dało się spróbować ponownie. Niezaznaczone skrypty pozostają na miejscu. Żeby nowe skrypty działały tylko z określonymi presetami promptów, zobacz [Ograniczenie skryptu do presetów promptów](#limit-a-script-to-prompt-presets).
+
+<a id="safety-and-performance"></a>
 
 ## Bezpieczeństwo i wydajność
 
@@ -225,6 +250,13 @@ Jeśli widzisz ten komunikat, skróć i uprość wzorzec. Unikaj takich konstruk
 Pojedyncze powtórzenie w rodzaju `a+` albo `(a+)` lub jeden szeroki symbol wieloznaczny, np. pojedyncze `.*`, są w porządku.
 
 Nawet bezpieczny wzorzec ma limit czasu na jedną zamianę w długiej wiadomości. Jeśli skrypt trwa zbyt długo przy jednej wiadomości, aplikacja pomija ten skrypt tylko dla tej wiadomości. Skrypt pozostaje włączony i próbuje ponownie przy następnej wiadomości. Najpierw przetestuj nowy wzorzec w sekcji **Live Test** na krótkim przykładowym tekście.
+
+<a id="older-scripts-and-messages"></a>
+
+## Starsze skrypty i wiadomości
+
+- **Usuwaj z** w starszych importach: skrypty zaimportowane przed wprowadzeniem opcji **Usuwaj z** używają ustawienia **Całego wyniku**. Jeśli któryś usuwa zbyt dużo, zaimportuj go ponownie albo przełącz na **Dopasowanego tekstu**.
+- Twoje starsze wiadomości: niektóre mają już wyniki działania skryptów **Only Display** i **Both** w zapisanym tekście. Są wyświetlane w zapisanej postaci, żeby skrypt nie działał dwa razy.
 
 ## Powiązane przewodniki
 

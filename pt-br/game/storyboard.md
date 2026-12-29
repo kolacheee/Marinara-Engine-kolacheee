@@ -2,10 +2,10 @@
 
 O agente **Storyboard**, disponível para download, transforma o texto já concluído da história em imagens de quadros-chave em ordem e, se você quiser, em clipes curtos de imagem para vídeo. Ele funciona no Game Mode e no Roleplay. Os chats de Conversation não o usam.
 
-O pacote do Storyboard traz os prompts de planejamento, os valores padrão e os controles de cada chat. Marinara cuida da geração das mídias, salva os resultados na Gallery (a galeria) e os mostra no chat ou no visualizador do Game. Este guia trata primeiro do Game Mode. O fluxo de trabalho do Roleplay vem depois, em [Storyboards no Roleplay](#roleplay-storyboards). Para o restante do Roleplay, veja [Roleplay Mode: primeiros passos](../roleplay/getting-started.md).
+O pacote do Storyboard traz os prompts de planejamento, os valores padrão e os controles de cada chat. Marinara gera as mídias, salva os resultados na Gallery (a galeria) e os mostra no chat ou no visualizador do Game. Este guia trata primeiro do Game Mode. O fluxo de trabalho do Roleplay vem depois, em [Storyboards no Roleplay](#roleplay-storyboards). Para o restante do Roleplay, veja [Roleplay Mode: primeiros passos](../roleplay/getting-started.md).
 
 - **Game Mode** usa um turno concluído de narração do GM, o mestre do jogo. Ele tem os botões liga/desliga separados **Ilustrações automáticas do storyboard** e **Animações automáticas do storyboard**, além de **Gallery → Create storyboard** (galeria → criar storyboard) para o último turno do GM. O storyboard aparece em um visualizador flutuante ou como plano de fundo do Game, em sincronia com a narração, e usa planejadores separados para imagens estáticas e para animações.
-- **Roleplay** usa as mensagens concluídas desde o último episódio bem-sucedido. As opções automáticas dele são **Manual only**, **Still images** ou **Animations**, e **Gallery → Create storyboard** funciona com a última resposta concluída do assistente. O storyboard aparece dentro do chat, abaixo da resposta que encerra o episódio, e usa um episode contract, um visual style, um animation addon opcional e um output contract.
+- **Roleplay** usa as mensagens concluídas desde o último episódio bem-sucedido. As opções automáticas dele são **Manual only**, **Still images** ou **Animations**, e **Gallery → Create storyboard** funciona com a última resposta concluída do assistente. O storyboard aparece dentro do chat, abaixo da resposta que encerra o episódio. O Roleplay usa um episode contract, um visual style, um animation addon opcional e um output contract.
 
 Nos dois modos, as imagens dos quadros-chave são salvas na aba **Images** da Gallery, e os clipes na aba **Videos**.
 
@@ -35,7 +35,7 @@ No Game Mode, o Storyboard usa exatamente um turno concluído de narração do G
 
 Selecione **View storyboard** (ver storyboard) na Gallery para reabrir um visualizador que você fechou. A geração manual segue a configuração de animação do momento: com **Animações automáticas do storyboard** ativado, um storyboard manual também pede os clipes.
 
-Se não funcionou, veja [Solução de problemas](#troubleshooting).
+Se não funcionar, veja [Solução de problemas](#troubleshooting).
 
 ### Storyboards automáticos no Game
 
@@ -59,7 +59,7 @@ Abra **Configurações do chat → Agentes → Storyboards**.
 | **Animações automáticas do storyboard** | Vem de Automatic generation | Clipes MP4 para cada quadro-chave. |
 | **Quadros-chave por turno** | 3 (de 1 a 200) | Número desejado de quadros. Turnos curtos podem render menos. |
 | **Duração do clipe de animação** | 5 segundos (de 1 a 15) | Duração pedida para cada clipe. O serviço pode limitá-la. |
-| **Exibição do visualizador** | Floating | Visualizador arrastável ou o plano de fundo inteiro do Game. |
+| **Exibição do visualizador** | **Floating viewer** (visualizador flutuante) | **Floating viewer** (arrastável) ou **Game background** (plano de fundo do Game). |
 | **Illustration Planner** | Still Keyframes | Planeja ilustrações estáticas finalizadas. |
 | **Animation Planner** | Comic Page Animation | Planeja primeiros quadros prontos para animar e as direções de movimento. |
 | **Usar o modelo do storyboard** | On | Aplica o formatador final de ilustração selecionado. |
@@ -130,7 +130,7 @@ Lista de conferência do Game:
 - **Anexar a aparência do card**: Off
 - **Enviar referências de avatar**: Off
 - **Usar prompts de personagem do NovelAI**: Off
-- **Queue media generation requests**: On
+- **Queue image and video requests** (enfileirar requisições de geração de mídia): ativado
 - Ajuste as tags positivas, as negativas e as de ilustração conforme a necessidade
 
 O template de repasse direto envia as tags enxutas do NovelAI vindas do planejador, sem envolvê-las no formatador normal em prosa.
@@ -139,7 +139,9 @@ O template de repasse direto envia as tags enxutas do NovelAI vindas do planejad
 
 Cadeia: **Illustration Planner** Still Keyframes como alternativa só para imagens estáticas, **Animation Planner** LTX Simple Image-to-Video, **Prompt de ilustração do storyboard** Storyboard First Frame, **Prompt de vídeo do storyboard** Narration Passthrough, **Usar o modelo do storyboard** On.
 
-Em uma GPU com 8 GB de VRAM, comece com um quadro-chave em 480p. Depois que funcionar, avance para três quadros-chave e tamanhos maiores. Para a conexão do ComfyUI, os marcadores e o teste completo, veja [Storyboards com LTX 2.3 no Game Mode](ltx-2-3-storyboards.md).
+Em uma GPU com 8 GB de VRAM, comece com um quadro-chave em 480p. Depois que funcionar, avance para três quadros-chave e tamanhos maiores. Para a conexão do ComfyUI, os marcadores e o teste completo, veja [Storyboards com LTX 2.3 no Game Mode](../media/ltx-2-3-storyboards.md).
+
+<a id="roleplay-storyboards"></a>
 
 ## Storyboards no Roleplay
 
@@ -160,9 +162,9 @@ Use as setas de um storyboard com vários quadros-chave para passar de um quadro
 
 ### Como funciona o intervalo entre episódios
 
-O intervalo é quantas mensagens novas do usuário e do assistente precisam se acumular entre dois storyboards automáticos bem-sucedidos. Os dois papéis contam, e o episódio inclui as mensagens novas em ordem. O padrão é 1, então a próxima resposta concluída do assistente já pode gerar um episódio. Um valor maior deixa mais diálogo e ação se acumularem. O texto de origem fica limitado às 20 mensagens mais recentes e a 12.000 caracteres, para que um chat longo não gere um pedido de planejamento sem limite.
+O intervalo é quantas mensagens novas do usuário e do assistente precisam se acumular entre dois storyboards automáticos bem-sucedidos. Os dois papéis contam, e o episódio inclui as mensagens novas em ordem. O padrão é 1, então a próxima resposta concluída do assistente já pode gerar um episódio. Um valor maior deixa mais diálogo e ação se acumularem. O texto de origem fica limitado às 20 mensagens mais recentes e a 12.000 caracteres, para que um chat longo não gere um pedido de planejamento muito grande.
 
-O contador só avança depois que um storyboard completo ou parcial é salvo, então um episódio que falha não consome o texto de origem. Abrir um chat existente não recupera as respostas antigas. A geração automática espera uma nova resposta concluída do assistente.
+O contador só avança depois que um storyboard completo ou parcial é salvo, então, se um episódio falhar, as mesmas mensagens serão usadas de novo na próxima tentativa. Abrir um chat existente não cria Storyboards para as respostas antigas. A geração automática espera uma nova resposta concluída do assistente.
 
 ### Biblioteca de prompts do Roleplay
 
@@ -179,7 +181,7 @@ Depois, o **Prompt de ilustração do storyboard** formata cada primeiro quadro 
 
 ### Storyboard e Illustrator juntos
 
-O Storyboard é separado do Illustrator, e as ações manuais do Illustrator continuam disponíveis. Com o Storyboard do Roleplay em **Still images** ou **Animations**, Marinara pula a imagem automática comum do Illustrator naquela resposta, para que os dois não criem mídias concorrentes. **Manual only** mantém o caminho do Illustrator como está.
+O Storyboard é separado do Illustrator, e as ações manuais do Illustrator continuam disponíveis. Com o Storyboard do Roleplay em **Still images** ou **Animations**, Marinara pula a imagem automática comum do Illustrator naquela resposta, para que você não receba dois conjuntos de imagens para a mesma resposta. **Manual only** mantém o caminho do Illustrator como está.
 
 ## Configurações do agente Storyboard
 
@@ -200,7 +202,7 @@ Abra **Biblioteca → Agentes**, clique em **Storyboard** e abra a configuraçã
 | **Use the final image template** | On | Formata o quadro planejado antes de enviá-lo ao serviço de imagem. Em um chat de Game, é a opção **Usar o modelo do storyboard**. |
 | **Use NovelAI character prompts** | On | Prompt nativo por personagem, só nas conexões oficiais compatíveis do NovelAI V4 e V4.5. Os outros serviços usam o caminho de prompt compartilhado. |
 
-No Game Mode, a biblioteca tem duas trilhas de planejamento, escolhidas conforme o jogo cria imagens estáticas ou clipes: **Still planner** (padrão Still Keyframes) e **Animation planner** (padrão Comic Page Animation). O texto dos planejadores pode ser editado na configuração global do agente, e cada chat de Game escolhe entre as opções nas próprias configurações.
+No Game Mode, a biblioteca tem duas configurações de planejador, e Marinara escolhe uma conforme o jogo cria imagens estáticas ou clipes: **Still planner** (padrão Still Keyframes) e **Animation planner** (padrão Comic Page Animation). O texto dos planejadores pode ser editado na configuração global do agente, e cada chat de Game escolhe entre as opções nas próprias configurações.
 
 Depois do planejamento, os formatadores compartilhados criam os pedidos finais: **Default image prompt** (Game Scene Illustration) e **Default video prompt** (Cinematic Scene Video). Cada etapa numerada tem a própria **Prompt library** recolhida: Stage 2 para os formatadores de imagem, Stage 3 para os planejadores de movimento que consideram a imagem e Stage 4 para os formatadores que repassam o prompt de vídeo. As opções de imagem incluem também **Storyboard Illustration** e **Storyboard First Frame**. As de vídeo incluem **Anime Game Video**, **Comic Page Video** e **Narration Passthrough**. Os chats de Game e de Roleplay podem escolher formatadores diferentes.
 
@@ -212,9 +214,9 @@ As conexões são escolhidas de um jeito um pouco diferente em cada modo. O Role
 
 O planejador decide quais momentos mostrar e escreve o conteúdo visual de cada quadro. O template final de imagem acrescenta a estrutura voltada ao serviço, a aparência dos personagens identificados, o tratamento das referências, o contexto do lugar, a direção de arte da campanha e as instruções de imagem.
 
-Quando o planejador já devolve exatamente a sintaxe que o serviço de imagem deve receber, use um template de repasse direto, como `${scenePrompt}`. Desative **Use the final image template** só quando quiser pular o formatador de propósito. As instruções de imagem obrigatórias continuam valendo.
+Quando o planejador já devolve exatamente a sintaxe que o serviço de imagem deve receber, use um template de repasse direto, como `${scenePrompt}`. Desative **Use the final image template** se quiser pular o formatador. As instruções de imagem obrigatórias continuam valendo.
 
-Para personagens mais estáveis:
+Para manter a aparência dos personagens consistente:
 
 - Mantenha os campos Appearance dos cards de personagem específicos e atualizados.
 - Deixe **Anexar a aparência do card** ativado, a não ser que o planejador já repita os detalhes necessários.
@@ -225,9 +227,7 @@ Para personagens mais estáveis:
 
 Cada quadro-chave é uma tarefa de imagem separada. Os storyboards animados acrescentam uma tarefa de vídeo por quadro-chave bem-sucedido, então um storyboard animado de três quadros pode fazer três pedidos de imagem e três pedidos de vídeo. Ao testar um serviço novo ou uma configuração local, comece com imagens estáticas e um quadro-chave. Aumente o número de quadros, a duração dos clipes e o intervalo automático só depois que o caminho básico funcionar.
 
-## Jogos do sistema antigo de storyboard
-
-Chats de Game existentes podem conter configurações da antiga interface de storyboard nativa. Quando o pacote está instalado, Marinara mantém esses valores como ajustes próprios do chat, então um jogo antigo pode se comportar de um jeito diferente dos padrões atuais do agente. Abra **Configurações do chat → Agentes → Storyboards** e use o controle de redefinição de cada campo para que ele volte a seguir o padrão do agente. Essas configurações são apenas dados de migração. A geração continua exigindo o pacote instalado e ativo no jogo.
+<a id="troubleshooting"></a>
 
 ## Solução de problemas
 
@@ -240,7 +240,7 @@ Chats de Game existentes podem conter configurações da antiga interface de sto
 ### O Roleplay não criou um episódio automático
 
 - Escolha **Still images** ou **Animations**, e não **Manual only**.
-- Espere uma nova resposta do assistente terminar. Abrir um chat não recupera as mensagens antigas.
+- Espere uma nova resposta do assistente terminar. Abrir um chat não cria Storyboards para as mensagens antigas.
 - Confira **Messages per episode**. É preciso acumular mensagens novas do usuário e do assistente em quantidade suficiente.
 - Uma execução que falha não avança o contador, então procure no log do servidor o erro original do serviço ou de leitura da resposta.
 
@@ -257,6 +257,12 @@ Uma tarefa do serviço pode ter falhado, estourado o tempo limite ou esbarrado e
 
 Ative o modo Debug e procure por `storyboard` no log do servidor para ver o planejador, o prompt de imagem compilado, a escolha das referências e o prompt de vídeo. Os logs de debug podem conter texto privado dos chats, então limpe essas informações antes de compartilhar.
 
+<a id="games-from-the-older-storyboard-system"></a>
+
+### Um jogo antigo ignora os padrões do agente
+
+Chats de Game existentes podem conter configurações da antiga interface de storyboard nativa. Quando o pacote está instalado, Marinara mantém esses valores como ajustes próprios do chat, então um jogo antigo pode se comportar de um jeito diferente dos padrões atuais do agente. Abra **Configurações do chat → Agentes → Storyboards** e use o controle de redefinição de cada campo para que ele volte a seguir o padrão do agente. Essas configurações apenas mantêm as suas escolhas antigas. A geração continua exigindo o pacote instalado e ativo no jogo.
+
 ## Guias relacionados
 
 - [Agentes: ajudantes de IA para os seus chats](../agents/agents-overview.md)
@@ -265,4 +271,4 @@ Ative o modo Debug e procure por `storyboard` no log do servidor para ver o plan
 - [Roleplay Mode: primeiros passos](../roleplay/getting-started.md)
 - [Provedores de geração de imagens e configuração](../media/image-providers.md)
 - [Geração de vídeo de cena](../media/scene-video.md)
-- [Storyboards com LTX 2.3 no Game Mode](ltx-2-3-storyboards.md)
+- [Storyboards com LTX 2.3 no Game Mode](../media/ltx-2-3-storyboards.md)

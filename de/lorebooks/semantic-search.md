@@ -4,7 +4,7 @@ Mit der semantischen Suche wird ein Lorebook-Eintrag über seine Bedeutung aktiv
 
 Sie arbeitet mit Embeddings, also Zahlenreihen, die die Bedeutung eines Texts erfassen. Marinara speichert für jeden Eintrag ein Embedding, auch Vektor genannt. Das Erzeugen dieser Embeddings heißt Vektorisieren. Im Chat berechnet Marinara ein Embedding für deine letzten Nachrichten und sucht die Einträge, die ihnen am nächsten kommen.
 
-Die semantische Suche liefert zusätzliche Treffer. Deine Schlüsselwörter funktionieren weiter. Unter den Budgets haben Schlüsselwort- und semantische Treffer den gleichen Rang. Passt nicht alles hinein, entscheidet der Wert **Order** (Reihenfolge) der Einträge.
+Die semantische Suche liefert zusätzliche Treffer. Deine Schlüsselwörter funktionieren weiter. Unter den Budgets haben Schlüsselwort- und semantische Treffer den gleichen Rang. Passen nicht alle Treffer hinein, entscheidet der Wert **Reihenfolge** der Einträge, welche hinzugefügt werden.
 
 ## Die semantische Suche einrichten
 
@@ -17,7 +17,7 @@ Bevor du anfängst: Du brauchst entweder eine Verbindung, deren Dienst Embedding
 Weg 1: eine Verbindung mit Embedding-Modell.
 
 1. Öffne **Verbindungen** und klick auf das Modell, um **Modell bearbeiten** zu öffnen.
-2. Klick auf **Mehr** und suche **Semantische Suche (Embeddings)**.
+2. Klick auf **Mehr** und such **Semantische Suche (Embeddings)**.
 3. Gib den Namen eines Embedding-Modells ein, etwa `text-embedding-3-small`. Bist du dir beim Namen unsicher, schau in der Dokumentation deines Dienstes nach oder nimm stattdessen das eingebaute Modell.
 4. Speichere das Modell.
 5. Klick zur Prüfung auf **Test embedding** (Embedding testen). Marinara speichert zuerst, bettet einen kurzen Beispieltext ein und zeigt die Vektorgröße an, etwa „1536 dimensions“, oder den Fehler, den der Dienst zurückgegeben hat.
@@ -30,7 +30,7 @@ Um eine Quelle zum Standard für jede Verbindung zu machen, die keine eigene fes
 
 ### Schritt 2: Vectors einschalten
 
-Bei neuen Lorebooks ist die semantische Suche aus.
+Ein neues Lorebook beginnt mit ausgeschalteten **Vektoren**, außer du hast **Vektoren** im Fenster **Lorebook erstellen** oder **Vectors on for new lorebooks** unter **Einstellungen → Erweitert → Funktionen** eingeschaltet.
 
 1. Öffne das Lorebook und klick auf **Lorebook-Einstellungen** (im klassischen Layout der Tab **Übersicht**).
 2. Schalte **Vectors** ein. Ist der Schalter an, lassen sich Einträge auch über ihre Bedeutung finden. Ist er aus, funktionieren Schlüsselwörter weiter, und das Lorebook wird nicht vektorisiert.
@@ -39,7 +39,7 @@ Solange **Vectors** aus ist, zeigt das Panel „Semantic search is disabled by t
 
 ### Schritt 3: Die Einträge vektorisieren
 
-1. Wähle im Panel **Semantic search (embeddings)** im Dropdown-Menü eine Quelle. Die erste Option ist **No semantic search** (keine semantische Suche). Danach folgt **Built-in model**, sofern verfügbar, und dann deine geeigneten Verbindungen.
+1. Wähle im Panel **Semantic search (embeddings)** im Dropdown-Menü eine Quelle. Die erste Option ist **No semantic search** (keine semantische Suche). Danach kommen die eingebauten Modelle, wenn sie heruntergeladen sind (**Integriertes Modell (Embeddings)**, dann **Integriertes Modell**), und schließlich deine geeigneten Verbindungen.
 2. Klick auf **Vectorize N missing**, zum Beispiel „Vectorize 5 missing“.
 3. Warte. Ein Chip zeigt den Fortschritt, etwa „8/12 entries vectorized“, und wird grün, sobald alle fertig sind.
 
@@ -57,7 +57,7 @@ Nachdem du **Vektoren** eingeschaltet hast, erscheint das Panel in den **Loreboo
 
 **Include character context** (Charakterkontext einbeziehen) durchsucht zusätzlich die letzten Antworten der Charaktere, getrennt von deinen Nachrichten, und behält den stärkeren Treffer. Die Option bettet zusätzlichen Text ein und ist standardmäßig aus. **Abfragenachrichten** gilt dann auch für die Antworten der Charaktere.
 
-Ein niedriger **Schwellenwert** wie 0.2 lässt mehr Einträge durch, riskiert aber themenfremde Treffer. Ein hoher wie 0.5 trifft nur eng verwandte Bedeutungen. Beginne mit dem Standard.
+Ein niedriger **Schwellenwert** wie 0,2 liefert mehr Treffer, darunter aber möglicherweise auch themenfremde Einträge. Ein hoher wie 0.5 trifft nur eng verwandte Bedeutungen. Beginne mit dem Standard.
 
 **Vektorlimit** zählt nur Treffer über die Bedeutung. Deine normalen Token-Budgets gelten weiterhin.
 
@@ -72,7 +72,7 @@ Ein niedriger **Schwellenwert** wie 0.2 lässt mehr Einträge durch, riskiert ab
 
 Gespeicherte Vektoren gehören zu dem Modell, das sie erzeugt hat. Nutze nach einem Modellwechsel **Re-vectorize N entries** oder **Re-vectorize all**, damit alle Einträge dasselbe Modell verwenden. Ein Durchlauf nur für fehlende Einträge, der eine andere Vektorgröße liefert, wird mit dieser Meldung abgelehnt: „Embedding dimensions changed. Use Re-vectorize all entries instead of only missing entries before switching embedding models.“
 
-Ein Fehlerfall tritt ohne Meldung auf. Im Chat bettet Marinara deine Nachrichten mit dem Embedding-Modell der aktiven Verbindung ein oder mit dem Modell aus ihrem **Embedding provider**. Legt die Verbindung keins von beiden fest, nutzt Marinara die Quelle der Aufgabe **Embeddings** oder das eingebaute Modell. Weicht die Vektorgröße dieses Modells von den Vektoren deiner Einträge ab, überspringt Marinara diese Einträge bei der semantischen Suche und zeigt keinen Fehler. Vektorisiere mit derselben Quelle, die du im Chat nutzt, und vektorisiere nach jedem Modellwechsel neu.
+Im Chat bettet Marinara deine Nachrichten mit dem Embedding-Modell der aktiven Verbindung ein oder mit dem Modell aus ihrem **Embedding provider**. Legt die Verbindung keins von beiden fest, nutzt Marinara die Quelle der Aufgabe **Embeddings** oder das eingebaute Modell. Einträge, die mit einem anderen Modell vektorisiert wurden, werden beim semantischen Abgleich übersprungen. Wurden Einträge mit einem anderen Modell als deinem **Embeddings**-Standard vektorisiert, warnt das Panel mit einer Anzahl und bietet **Re-vectorize with** diesem Modell an. Vektorisiere mit derselben Quelle, die du im Chat nutzt, und vektorisiere nach jedem Modellwechsel neu.
 
 ## Semantische Suche und der Knowledge Router
 

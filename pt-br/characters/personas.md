@@ -109,6 +109,8 @@ Estes recursos funcionam como nos personagens, com a persona como assunto:
 - **Adicionar campo alternativo**, abaixo de cada campo, dá uma versão diferente a chats selecionados. A lista **Ativo em** mostra apenas chats que usam esta persona, e as atribuições pausam quando um chat seleciona outra persona. Você pode dar um nome a cada alternativa e trocar entre elas em **Configurações do chat → Alternativas dos campos do card**. Veja [Usar um campo alternativo em chats selecionados](creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats).
 - **Histórico de versões** fica em **Detalhes**. Antes da primeira edição, mostra `Previous persona states will appear here after the next edit.` **Redefinir** exclui todos os snapshots e define a versão como 1.0. Veja [Histórico de versões](creating-and-editing-characters.md#version-history).
 
+<a id="roleplay-stats-and-game-mode"></a>
+
 ### Status de Roleplay e Game Mode
 
 **Status de Roleplay** tem dois blocos separados. Os dois alimentam o HUD, o painel de estatísticas mostrado na tela durante um chat.
@@ -137,17 +139,18 @@ Para duplicar, clique em **Duplicar** em uma linha ou em **Duplicar a persona** 
 
 Para excluir, clique em **Excluir** em uma linha ou no menu **⋯** do editor e confirme. A persona vai para **Recently deleted**, e a mensagem de confirmação tem **Desfazer**. Você pode restaurá-la em [Excluídos recentemente](../chats/managing-chats.md#recently-deleted) por 30 dias. Para abrir essa área, clique em **Excluídos recentemente** (a lixeira com uma seta de restauração) no topo da lista de Chats, ou vá em **Configurações → Dados → Excluídos recentemente** e escolha **Personas** no menu **Mostrar**. Para excluir várias, clique em **Selecionar**, marque as personas e use **Excluir** na barra de seleção. Se uma exclusão falhar, essas personas continuam selecionadas para você tentar de novo.
 
+<a id="move-a-card-between-characters-and-personas"></a>
+
 ## Mover um card entre Personagens e Personas
 
-**Mover para Personagens**, no menu **…** do Persona Editor, e **Mover para Personas**, no do Character Editor, colocam o mesmo card na outra biblioteca. Nada é copiado: o card mantém seus chats, galeria, versões, lorebooks e voz, e continua aberto no editor.
+**Move to Characters** no menu **…** do Persona Editor, e **Move to Personas** (mover para Personas) no do Character Editor, movem o mesmo card para a outra biblioteca. Nada é copiado. O card mantém os chats, a galeria, as versões, os lorebooks e a voz, e o editor continua aberto nele.
 
 - As alterações não salvas são salvas primeiro. Se o salvamento falhar, o card fica onde está.
-- As pastas pertencem a uma biblioteca, então o card sai das pastas em que estava.
-- Uma mensagem oferece **Desfazer** por alguns segundos. Ela move o card de volta para as pastas de onde saiu.
+- Cada biblioteca tem as próprias pastas, então o card é removido das pastas dele.
+- Uma mensagem oferece **Undo** (desfazer) por alguns segundos. Ele move o card de volta para as pastas de onde saiu.
 - A Professor Mari continua como personagem.
-- Em um chat em que você interpreta o card, continua interpretando-o, agora como um card da nova biblioteca. Os lorebooks, a roupa
-  e o histórico de mensagens dele nesse chat continuam com ele.
-- Um Game mantém seu jogador depois da mudança. Um novo jogador de Game ainda precisa vir das suas personas.
+- Se você interpreta o card em um chat, continua interpretando-o depois da movimentação. Os lorebooks, a roupa e o histórico de mensagens dele nesse chat são mantidos.
+- Uma partida existente mantém o jogador depois de uma movimentação. Para uma nova partida, você só pode escolher um jogador entre as suas personas.
 
 Para manter o card e criar uma cópia independente na outra biblioteca, use **Adicionar a persona como personagem** ou **Importar o personagem como persona**.
 

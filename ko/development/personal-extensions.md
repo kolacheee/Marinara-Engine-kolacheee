@@ -2,6 +2,8 @@
 
 Personal Extension(개인 확장 기능)은 기본적으로 비활성화된 상태이며, 해시로 승인된 코드를 서로 격리된 두 가지 런타임에서 실행합니다. 기본 상태에서 쓸 수 있는 확장 종류는 Professor Mari가 만든 초안뿐입니다. 그 밖의 출처는 모두 External Extension(외부 확장 기능)이며, 서로 독립적인 관문 두 개를 열어야 동작합니다.
 
+이 페이지에는 관리자를 위한 불변 조건, 라우트, 검증이 정리되어 있습니다. 사용자 흐름은 [개인 확장](../extending/personal-extensions.md)에, 작성자용 API와 매니페스트, 제한은 [개인 확장 작성하기](../extending/writing-personal-extensions.md)에 있습니다.
+
 ## 보안 불변 조건
 
 다음 성질은 항상 유지되어야 합니다:
@@ -27,7 +29,7 @@ Personal Extension(개인 확장 기능)은 기본적으로 비활성화된 상�
 
 ## 저장 방식과 정책
 
-`installed_extensions` 파일 테이블에는 메타데이터, 실행 코드, `contentHash`, `approvedHash`, 출처, 그리고 이전 실행 코드 리비전이 최대 10개까지 저장됩니다. 확장 전용 비공개 설정은 `extension-storage:` 접두사가 붙은 `app_settings` 키를 씁니다. **Danger Zone** 동의 값은 `external-extensions-enabled`에 저장합니다.
+`installed_extensions` 파일 테이블에는 메타데이터, 실행 코드, `contentHash`, `approvedHash`, 출처, 그리고 설정한 한도(0~10, 기본값 10, `PERSONAL_EXTENSION_MAX_REVISIONS`)까지의 이전 실행 코드 리비전이 저장됩니다. 확장 전용 비공개 설정은 `extension-storage:` 접두사가 붙은 `app_settings` 키를 씁니다. **Danger Zone** 동의 값은 `external-extensions-enabled`에 저장합니다.
 
 앱을 시작하면 `preparePersonalExtensionTrust`가 실행됩니다. 해시가 없는 예전 행은 지우지 않고 남기되 비활성 및 미승인 상태로 만듭니다. 저장된 해시가 실행 코드 필드와 더 이상 맞지 않는 행도 비활성화하고 해시를 다시 계산합니다.
 
@@ -39,11 +41,14 @@ Personal Extension(개인 확장 기능)은 기본적으로 비활성화된 상�
 
 - `GET /policy`는 두 관문의 상태와 서버 샌드박스 사용 가능 여부를 반환합니다.
 - `PATCH /policy/external`은 **Danger Zone** 동의 값을 바꾸며, `.env` 관문이 열려 있지 않으면 `true`로 바꾸는 요청을 거부합니다.
+- `GET /revision-history`와 `PATCH /revision-history`는 리비전 한도를 읽고 변경합니다. 한도를 낮추면 오래된 리비전이 정리되며, 요청에서 제거를 확인할 때까지 `409 confirmation_required`를 반환합니다.
 - `GET /`은 Professor Mari 초안을 나열하고, 두 관문이 모두 열려 있을 때만 외부 초안도 함께 나열합니다.
 - `POST /`는 External Extension을 가져오며, 두 관문이 모두 열려 있지 않으면 거부됩니다.
 - `PATCH /:id`는 초안을 수정하거나 비활성화합니다.
 - `POST /:id/approve`는 현재 해시를 그대로 승인하고 외부 관문 정책을 적용하며, 지원되는 OS 샌드박스가 없으면 Server 확장 승인을 거부합니다.
 - `POST /:id/rollback`은 이전 리비전을 비활성 상태로 복원합니다.
+- `GET`, `PATCH`, `DELETE /:id/storage`는 확장의 비공개 저장소 접근을 중개합니다.
+- `POST /:id/context`는 지정한 활성 채팅에서 권한이 허용하는 캐릭터 및 페르소나 필드를 반환합니다.
 - `DELETE /:id`는 확장과 비공개 설정을 함께 삭제합니다.
 
 승인된 Browser 런타임 메타데이터는 `GET /runtime/client`에서 읽습니다. 샌드박스 코드는 `GET /:id/sandbox.html?hash=...`이 제공합니다. 전체 페이지 코드와 CSS는 `GET /:id/page-runtime.js?hash=...`과 `GET /:id/page-style.css?hash=...`이 제공합니다. 모든 엔드포인트는 해당 해시가 여전히 활성 상태이고 승인되어 있으며 정책상 허용되는지 정확히 확인합니다. 페이지 엔드포인트는 여기에 더해 출처가 외부여야 하고 `full_page_access` 권한도 있어야 합니다.
@@ -82,7 +87,7 @@ Browser Extension API 버전 5에는 `marinara.context.get()`과 `marinara.conte
 
 `characterId`는 1대1 채팅에서 쓰기 편하도록 둔 값이라 그룹 채팅에서는 `null`입니다. 참여 중인 캐릭터 전체는 `characterIds`에 들어 있습니다. `personaId`는 `read_active_persona` 권한이 있을 때만 제공합니다. 활성 채팅이 없으면 `chatId`, `characterId`, `personaId`, `persona`가 `null`이고, `characterIds`와 `characters`는 비어 있습니다. 확장은 이 식별자들을 자기 비공개 저장소의 키로 안전하게 쓸 수 있습니다.
 
-`read_active_characters`를 승인하면 `characters`에는 활성 캐릭터 카드의 `id`, `name`, `description`, `personality`, `scenario`, `firstMessage`, `exampleDialogue`, `creator`, `characterVersion`, `tags`, `backstory`, `appearance`, `aboutMe`, `conversationDisplayName`만 담깁니다. `read_active_persona`를 승인하면 `persona`에는 `id`, `name`, `description`, `personality`, `scenario`, `backstory`, `appearance`, `tags`, `aboutMe`, `conversationDisplayName`만 담깁니다. 서버는 두 묶음을 모두 활성 채팅에서 직접 만들고, 필드별 한도와 전체 한도를 적용하며, 클라이언트가 보낸 레코드 ID를 범위의 근거로 삼지 않습니다.
+`read_active_characters`와 `read_active_persona`는 작성자 가이드의 [활성 채팅 컨텍스트 사용하기](../extending/writing-personal-extensions.md#use-active-chat-context) 섹션에 나열된 허용 필드를 추가합니다. 그 목록과 `personal-extension-context.ts`의 허용 목록을 항상 일치시키세요. 서버는 두 묶음을 모두 활성 채팅에서 직접 만들고, 필드별 한도와 전체 한도를 적용하며, 클라이언트가 보낸 레코드 ID를 범위의 근거로 삼지 않습니다.
 
 기능 권한은 확장 페이로드에 선언하고, 리비전마다 함께 저장하며, **Settings**(설정)와 승인 창에 표시하고, 실행 코드 해시에도 포함합니다. 호스트는 먼저 ID만 담긴 스냅샷을 보내고, 승인된 확장별 브로커를 통해 내용을 채웁니다. Worker는 여기에 더해 스스로 한 번 더, 선언하지 않은 레코드를 버리고, `characterIds`에 없는 ID의 캐릭터 레코드를 거부하고, 페이로드 크기를 다시 제한한 뒤 결과를 동결합니다.
 
@@ -95,16 +100,7 @@ Browser Extension API 버전 5에는 `marinara.context.get()`과 `marinara.conte
 - `panel`: Marinara의 신뢰된 **Extensions** 사이드 패널을 여는 항목.
 - `command`: 같은 확장 리비전에 있는 기존 `button`, `menu-item`, `panel`을 실행하는 Command Center 항목.
 
-명령에는 `targetContributionId`가 들어 있고 `onActivate`나 `onEvent` 콜백은 없습니다. 호스트는 확장 ID, 콘텐츠 해시, 기여물 ID로 대상을 찾습니다. 대상이 없거나 다른 리비전의 대상이면 안전하게 실패합니다. 예를 들면 다음과 같습니다.
-
-```js
-marinara.ui.registerContribution({
-  id: "open-weather",
-  kind: "command",
-  label: "Open weather controls",
-  targetContributionId: "weather-panel",
-});
-```
+명령에는 `targetContributionId`가 들어 있고 `onActivate`나 `onEvent` 콜백은 없습니다. 호스트는 확장 ID, 콘텐츠 해시, 기여물 ID로 대상을 찾습니다. 대상이 없거나 다른 리비전의 대상이면 안전하게 실패합니다. 작성자용 예시는 [개인 확장 작성하기](../extending/writing-personal-extensions.md#add-a-marinara-rendered-panel)에 있습니다.
 
 사이드 패널 버튼은 `position: "header"`, `"before-content"`, `"after-content"`를 받습니다. 상단 막대 버튼은 `position`을 생략합니다. 아이콘은 Marinara의 Lucide 아이콘 카탈로그에 있는 제한된 kebab-case 이름을 사용하며, 지원하지 않는 이름은 퍼즐 아이콘으로 대체됩니다.
 

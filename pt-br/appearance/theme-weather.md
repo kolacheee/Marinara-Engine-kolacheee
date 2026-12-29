@@ -20,7 +20,7 @@ Esta é uma noite chuvosa sem tema: traços finos e claros sobre uma camada azul
 
 ## Veja o clima enquanto trabalha
 
-Você não precisa esperar chover na história. Pode definir o clima por conta própria.
+Você não precisa esperar chover na história. Pode definir o clima por conta própria. O jeito mais rápido não precisa de agente: em um chat de Roleplay, abra **Configurações do chat → Plano de fundo** e escolha um **Efeito de clima**. Para definir também a hora do dia e climas incomuns, use o tracker **World State**:
 
 1. Abra **Biblioteca → Configurações → Aparência** e confira se **Efeitos de clima dinâmicos** está ativado (em **Efeitos**) e **Reduzir animações e efeitos de ambiente** está desativado.
 2. Abra um chat de Roleplay, depois abra **Configurações do chat → Agentes** e ative **World State**.
@@ -315,7 +315,7 @@ Todos os temas iniciais da galeria de temas mostram efeitos de clima. Baixe um, 
 
 ## Guias relacionados
 
-- [Guia de criação de temas](theme-author-guide.md)
-- [Temas CSS personalizados](custom-css-themes.md)
+- [Guia para autores de temas](theme-author-guide.md)
+- [Temas de CSS personalizados](custom-css-themes.md)
 - [HUD e trackers do Roleplay](../roleplay/hud-and-trackers.md)
 - [Configurações de aparência](appearance-settings.md)

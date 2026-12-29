@@ -62,6 +62,8 @@ PlotLight 会限制应用向它发请求的速度。太快的话，Marinara 会�
 
 结果下方是 **Previous**(上一页) 和 **Next**(下一页)，以及形如 **Page 2** 的页码。来源报不出总数时，只显示当前页。**PlotLight** 从不报告总数，所以标题栏显示 **Browsing PlotLight**。PlotLight 的某一页可能只有几张卡，甚至一张都没有，但后面仍可能还有更多页。**Next** 会保持可用，可以继续往下翻。
 
+<a id="open-a-card-from-a-link"></a>
+
 ### 通过链接打开角色卡
 
 在 **ChubAI** 或 **JannyAI** 来源下，把角色页面链接粘贴到搜索框（**搜索，或粘贴 Chub 或 JannyAI 链接**），例如 `chub.ai/characters/…` 或 `jannyai.com/characters/…`。角色卡会在详情页打开，点击 **导入** 即可添加。**导入角色** 窗口里的 **链接** 字段也能这样用。链接不是角色页面时，会出现相应提示。
@@ -79,7 +81,7 @@ PlotLight 会限制应用向它发请求的速度。太快的话，Marinara 会�
 
 大多数来源多一个 **Filters**(筛选) 按钮，上面的角标显示生效的筛选项数量。**DataCat** 和 **PlotLight** 上没有这个按钮。面板里可能有：
 
-- 内容复选框，例如 **Lorebook** 或 **Alt Greetings**，只保留带这项内容的角色。世界书是角色随身携带的一组额外背景信息。
+- 内容复选框，例如 **Lorebook** 或 **Alt Greetings**，只保留带这项内容的角色。世界书是角色附带的一组额外背景信息。
 - **Sort Direction**(排序方向)，可选 **Descending**(降序) 或 **Ascending**(升序)，只在 **ChubAI** 和 **Pygmalion** 上提供。
 - **Min Tokens** 和 **Max Output Tokens** 输入框，按体量限制结果。留空则使用来源的默认值。
 - **JannyAI** 上的 **Show Low Quality** 开关。它默认关闭，会隐藏 JannyAI 标记为低质量的角色卡。
@@ -101,7 +103,7 @@ PlotLight 会限制应用向它发请求的速度。太快的话，Marinara 会�
 3. 点击 **Import**(导入)。**Import Card**(导入角色卡) 窗口会打开，并询问 **Where should this card live?**
 4. 可以勾选 **Split description into fields**(把描述拆分到各字段)。参见[导入选项](import-export.md#import-options)。
 5. 点击 **Import as Character**(导入为角色) 把它加入 **Characters**，或者点击 **Import as Persona**(导入为用户角色) 把它加入 **Personas**。
-6. 如果角色卡内嵌了世界书，**Embedded lorebook found**(发现内嵌世界书) 面板会显示它有多少条目。点击 **Import lorebook**(导入世界书) 另外创建一本独立的世界书，或者点击 **No Import**(不导入) 只把它留在角色卡里。**Back**(返回) 回到第 5 步。
+6. 如果角色卡内嵌了世界书，**Embedded lorebook found**(发现内嵌世界书) 面板会显示它有多少条目。点击 **Import lorebook**(导入世界书) 另外创建一本独立的世界书，或者点击 **Skip lorebook**(跳过世界书) 只把它留在角色卡里。见[自带世界书的角色卡](import-export.md#cards-with-a-built-in-lorebook)。**Back**(返回) 回到第 5 步。
 7. 按钮显示 **Importing...** 时稍等。随后会出现一条消息：`Imported "Name" successfully!`
 8. 打开 **Characters** 或 **Personas** 找到它。
 
@@ -111,7 +113,7 @@ PlotLight 会限制应用向它发请求的速度。太快的话，Marinara 会�
 
 如果导入的角色卡已经在角色库里（之前从同一页面下载过，或名称和创作者相同），导入会停在 **Already in your library**(库中已存在)。选择 **Update "Name"**(更新“Name”) 就地更新现有角色，**Add as a new character**(添加为新角色) 保留两份，或 **Skip this card**(跳过此角色卡)。要把角色卡关联到通过其他途径获取的角色，点击 **Import Card** 窗口里的 **Update a character you already have…**(更新已有角色…)，再从列表里选择。见[更新已有角色](import-export.md#update-a-character-you-already-have)。
 
-要检查从这里下载的角色卡有没有新版，打开角色，点击 **Save**(保存) 旁边的 **⋯**，选择 **Check for update**(检查更新)。Card Browser 会打开这张角色卡。
+要检查从这里下载的角色卡有没有新版，打开角色，点击 **Save**(保存) 旁边的 **…**（**More actions**(更多操作)），选择 **Check for update**(检查更新)。Card Browser 会打开这张角色卡。
 
 ### Download as PNG
 
@@ -127,6 +129,8 @@ PlotLight 会限制应用向它发请求的速度。太快的话，Marinara 会�
 | **PlotLight is busy.** | 等消息里写的秒数过去，再重试。 |
 | **PlotLight doesn't offer this for download.** | 可能是作者不允许下载，也可能这张卡已经不再公开。用 **View on PlotLight** 查看一下。 |
 | 搜索失败，或者某个来源用不了了。 | 公开网站随时可能改版或封锁访问。过一阵再试，或者从网站上下载角色卡，走常规的导入流程。参见[导入和导出角色卡](import-export.md)。 |
+
+<a id="log-in-to-pygmalion"></a>
 
 ## 登录 Pygmalion
 

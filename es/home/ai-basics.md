@@ -35,7 +35,7 @@ En un chat largo, los mensajes más antiguos dejan de caber, así que el modelo 
 Marinara puede usar más de un tipo de modelo:
 
 | Tipo                       | Qué hace                                                                                                               | ¿Es necesario?                            |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| --- | --- | --- |
 | **Modelo de chat**             | Escribe las respuestas.                                                                                                        | Sí, uno basta para empezar.       |
 | **Modelo de decisión**         | Responde preguntas sencillas sobre el chat: sí o no, cuál de varias opciones o cuánto. Algunos también pueden mirar imágenes.                                           | Opcional.                          |
 | **Modelo de embeddings**        | Convierte el texto en números que representan su significado para que Marinara pueda buscar trasfondo y recuerdos por significado. Nunca escribe texto. | Opcional. Sin uno, **La búsqueda propia de Marinara** descarga uno pequeño la primera vez que se necesita (excepto en las versiones Lite o en Android). Hay uno mejor como descarga aparte en **Biblioteca → Conexiones → En este dispositivo → Embeddings**; se ejecuta en el programa que instala la descarga de Sidecar. |

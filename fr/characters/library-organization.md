@@ -2,6 +2,8 @@
 
 La page **Characters** (personnages) de la Library, à droite, liste tous les personnages que tu as créés ou importés. Sers-t'en pour rechercher, trier, regrouper des personnages dans des dossiers, marquer des favoris, filtrer par tags, et exporter ou supprimer plusieurs personnages d'un coup.
 
+<a id="the-characters-page"></a>
+
 ## La page Characters
 
 Ouvre **Library → Characters** (Bibliothèque → Personnages). La page affiche tes personnages sous forme de fiches avec portrait. En haut :
@@ -22,6 +24,8 @@ Dans une fenêtre large, la page Personnages, comme l'Accueil et les autres list
 
 Clique sur une fiche pour ouvrir le personnage. Son bouton **Chat** lance un chat avec ce personnage. Si tu as beaucoup de personnages, clique sur **Charger plus** en bas. Au clavier, les flèches permettent de passer d'un nom de fiche à l'autre (<kbd>Home</kbd> et <kbd>End</kbd> vont au premier et au dernier), et <kbd>Enter</kbd> ouvre la fiche.
 
+<a id="very-wide-windows-the-side-panel"></a>
+
 ### Fenêtres très larges : le panneau latéral
 
 Quand la page elle-même est très large (environ 2 560 pixels et plus avec la barre latérale ouverte, par exemple sur un écran ultralarge), Personnages, Personas, Lorebooks et Presets affichent un **panneau latéral** à côté de la liste. La liste garde sa largeur habituelle d'environ 1 300 pixels, le panneau se place juste à côté et les deux sont centrés ensemble sur la page. La documentation, les paramètres, l'accueil et les chats avec des fenêtres ancrées à côté suivent la même règle. Les fenêtres plus étroites, notamment celles de 1 920 et 1 440 pixels, ne changent pas. Les pages sans panneau latéral (les éditeurs, Connexions, Configurations de chat, Scripts regex, les chats Conversation) sont centrées sur cette même largeur au lieu de s'étirer sur l'écran. Sur la page de Professor Mari, ses réponses et le champ où tu écris gardent une largeur de lecture d'environ 800 pixels, centrée, sur tous les écrans.
@@ -31,6 +35,8 @@ Quand la page elle-même est très large (environ 2 560 pixels et plus avec la b
 - Pour un lorebook, il affiche les entrées dans un tableau (mots-clés, tokens, conditions d'activation) ; clique sur une entrée pour la lire. Pour un preset, il affiche ses détails et les chats qui l'utilisent. Tous deux proposent **Ouvrir l'éditeur** et **Ouvrir à côté**.
 - **Ouvrir à côté** ouvre l'élément dans la seconde moitié de la vue scindée, et la liste reste dans la première. Chaque moitié étant plus étroite, le panneau s'efface dans cette vue.
 - **Masquer le panneau**, dans la ligne de titre du panneau, le masque pour ce type de page (Personnages, Lorebooks…), sur tous les appareils. **Afficher le panneau**, à côté du titre de la page, le rétablit.
+
+<a id="a-cards-actions"></a>
 
 ### Actions d'une fiche
 
@@ -55,6 +61,8 @@ Fais glisser une fiche et dépose-la avant ou après une autre. Le menu de tri p
 3. Fais glisser une fiche sur le dossier, ou utilise **Move to folder** dans le menu de la fiche.
 
 Un dossier ouvert sans contenu indique qu'il est vide et comment le remplir. Clique sur le nom d'un dossier pour le replier ou le déplier. Le nombre à côté du nom indique combien de personnages il contient. Dans le menu **⋯** du dossier, **Supprimer le dossier** retire uniquement le dossier : ses personnages reviennent sur la page.
+
+<a id="export-or-delete-many-characters"></a>
 
 ### Exporter ou supprimer plusieurs personnages
 
@@ -81,6 +89,8 @@ Depuis le haut du panneau, tu peux :
 La bibliothèque complète conserve la fiche sélectionnée, l'ordre de tri et la position de défilement quand tu ouvres un personnage pour le modifier, puis que tu reviens.
 
 Chaque ligne affiche l'avatar, le nom, une ligne de titre facultative, le créateur et la version, jusqu'à 3 tags et une estimation approximative du nombre de tokens (un token est un petit morceau de texte). Une petite étoile signale un favori. Passe le pointeur sur une ligne pour voir **Duplicate** (dupliquer) et **Delete** (supprimer). Si tu as beaucoup de personnages, clique sur **Load more** (charger plus) en bas pour charger la page suivante.
+
+<a id="search"></a>
 
 ## Recherche
 
@@ -111,7 +121,7 @@ Le menu déroulant de tri du panneau classique propose :
 | **Le plus de tokens** | Les fiches les plus volumineuses d'abord, selon la taille estimée affichée sur chaque ligne. Les dossiers sont triés selon le total de leurs fiches. |
 | **Le moins de tokens** | Les fiches les moins volumineuses d'abord. |
 
-Les tris par taille t'aident à trouver les fiches à alléger ou à étoffer. Le nombre est une estimation du texte propre à la fiche, pas un décompte par le tokenizer de ton modèle. Les personas, les lorebooks et les presets de prompt proposent les deux mêmes tris.
+Le tri par taille t'aide à repérer les fiches à raccourcir ou à développer. Le nombre estime la taille du texte propre à la fiche sans passer par le tokenizer de ton modèle. Les personas, les lorebooks et les presets de prompt proposent les deux mêmes tris.
 
 Pour définir un ordre manuel, fais glisser une ligne vers le haut ou vers le bas, ou appuie sur <kbd>Alt</kbd>+<kbd>Up</kbd> ou <kbd>Alt</kbd>+<kbd>Down</kbd> sur une ligne qui a le focus. Dans les deux cas, le tri passe sur **Manual order**.
 
@@ -127,13 +137,15 @@ Pour ressortir un personnage, passe le pointeur sur sa ligne dans le dossier et 
 
 Sur écran tactile, appuie longuement sur une ligne pour la saisir, puis fais-la glisser. Un balayage normal fait toujours défiler la liste.
 
-Pour en déplacer plusieurs à la fois, maintiens une ligne et touche d'autres lignes avec un deuxième doigt pour les emporter en pile. Dépose ensuite la pile sur un dossier.
+Pour en déplacer plusieurs à la fois, maintiens une ligne et touche d'autres lignes avec un deuxième doigt pour les ajouter à une pile. Fais ensuite glisser la pile sur un dossier.
 
 Pour supprimer un dossier, passe le pointeur dessus et clique sur son bouton corbeille. Un dossier qui contient des personnages te demande de confirmer : **Delete "name"? Its N characters will stay in the library and move out of the folder.** Un dossier vide est supprimé immédiatement. Supprimer un dossier ne supprime jamais les personnages qu'il contient.
 
+<a id="folders-inside-folders"></a>
+
 ## Des dossiers dans les dossiers
 
-Un dossier peut contenir d'autres dossiers, jusqu'à six niveaux de profondeur. Par exemple, un dossier **Fantasy** peut contenir un dossier par série. Les dossiers s'imbriquent de la même façon sur les pages Personnages, Personas, Lorebooks, Presets, Scripts regex et Configurations de chat, dans **Connexions**, dans la liste des chats et dans les panneaux classiques.
+Un dossier peut contenir d'autres dossiers, sur six niveaux au maximum. Par exemple, un dossier **Fantasy** peut contenir un dossier par série. Les dossiers s'imbriquent de la même façon sur les pages Personnages, Personas, Lorebooks, Presets, Scripts regex et Configurations de chat, dans **Connexions**, dans la liste des chats et dans les panneaux classiques.
 
 - Pour créer un dossier dans un autre, ouvre le menu **⋯** du dossier (ou fais un clic droit sur le dossier) et choisis **Nouveau sous-dossier**, puis saisis un nom. Dans les panneaux classiques, survole le dossier et clique sur **Nouveau sous-dossier**.
 - Pour mettre un dossier dans un autre, fais-le glisser sur ce dossier (sur son nom, ou au centre de son image sur les pages Personnages et Personas). Sur écran tactile, fais d'abord un appui long sur le dossier. Tu peux aussi choisir **Déplacer le dossier** dans son menu **⋯** et choisir sa destination. **Premier niveau** le sort de tous les dossiers.
@@ -141,7 +153,7 @@ Un dossier peut contenir d'autres dossiers, jusqu'à six niveaux de profondeur. 
 
 Sur les pages Personnages et Personas, ouvrir un dossier affiche ses sous-dossiers au-dessus de ses fiches, et la ligne de retour remonte d'un dossier à la fois. Sur les pages en liste, un sous-dossier apparaît sous son dossier parent, en retrait, et fermer un dossier masque ses sous-dossiers. Le nombre à côté d'un dossier compte son contenu et celui de ses sous-dossiers. Une recherche affiche chaque dossier contenant un résultat, à son niveau. Les sélecteurs, comme ceux des presets et des lorebooks dans **Réglages du chat**, affichent eux aussi les sous-dossiers sous leur dossier parent.
 
-Supprimer un dossier contenu dans un autre déplace son contenu, sous-dossiers compris, dans le dossier du niveau supérieur. Supprimer un dossier de premier niveau déplace ses sous-dossiers au premier niveau.
+Supprimer un dossier rangé dans un autre fait passer son contenu, sous-dossiers compris, dans son dossier parent. Supprimer un dossier de premier niveau fait remonter ses sous-dossiers au premier niveau.
 
 Un dossier ne peut pas être placé dans lui-même, dans l'un de ses propres sous-dossiers ou au-delà de six niveaux de profondeur. Marinara t'explique pourquoi lorsque tu essaies.
 

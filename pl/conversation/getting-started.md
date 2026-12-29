@@ -24,7 +24,7 @@ Czat Conversation nie zaczyna się od powitania postaci (jej pola **Pierwsza wia
 Znajdziesz je w **Więcej opcji → Wiadomości i komendy**.
 
 | Opcja | Domyślnie | Co robi |
-| ----------------------- | ------- | --------------------------------------------------------------------------------- |
+| --- | --- | --- |
 | **Autonomiczne wiadomości** | Włączona | Postacie piszą do ciebie pierwsze, gdy przez jakiś czas milczysz. |
 | **Harmonogramy** | Wyłączona | Tworzy tygodniowy plan dnia dla każdej postaci, określający dostępność i opóźnienia odpowiedzi. |
 | **Commands** (komendy) | Wyłączona | Główny przełącznik działań, które postać podejmuje sama. |
@@ -33,14 +33,16 @@ Włącz **Harmonogramy**, a potem wybierz swoją strefę czasową w polu, które
 
 Zmienisz je później w **Ustawienia czatu → Autonomiczne wiadomości**. Jeśli postacie piszą zbyt często, wyłącz tam **Autonomiczne wiadomości** albo ustaw swoją obecność na **Do Not Disturb**.
 
+<a id="choose-which-commands-a-character-can-use"></a>
+
 ## Wybierz, których komend może używać postać
 
-Komendy to działania, które postać podejmuje sama. Nie wpisujesz ich. Po konfiguracji otwórz **Ustawienia czatu → Agents → Commands**. Główny przełącznik **Commands** steruje wszystkimi rodzinami: gdy jest wyłączony, żadna rodzina nie działa.
+Komendy to działania, które postać podejmuje sama. Nie wpisujesz ich. Po konfiguracji otwórz **Ustawienia czatu → Agents → Commands**. Główny przełącznik **Commands** steruje wszystkimi rodzinami komend: gdy jest wyłączony, żadna z nich nie działa.
 
 Każda rodzina ma własny przełącznik. Wszystkie są na początku włączone z wyjątkiem **Videos** i **Gallery Pictures**, które musisz włączyć samodzielnie. Rodziny należące do opcjonalnego agenta pokazują się dopiero po zainstalowaniu tego agenta w **Biblioteka → Agenci**.
 
 | Rodzina | Co może zrobić postać | Wymaga agenta |
-| --------------------------------- | ------------------------------------------- | -------------------------------------- |
+| --- | --- | --- |
 | **Schedule Updates** | Zmienić swój aktualny status. | Nie |
 | **Cross-Post** | Wysłać wiadomość do innego czatu. | Nie |
 | **Memories** | Tworzyć wspomnienia dla innych postaci. | Nie |
@@ -66,12 +68,14 @@ Informacje o **Influence** i **Notes** znajdziesz w [Łączenie czatu Conversati
 
 **Gallery Pictures** pokazuje każdej postaci opisy najwyżej 20 najnowszych obrazów z jej własnej galerii, a postać wybiera pasujący obraz. Obrazy bez opisu oraz oznaczone jako emoji lub naklejki nie są proponowane. Dodawanie opisów opisuje sekcja [Opisywanie obrazów](../characters/galleries.md#describe-pictures).
 
+<a id="your-presence-status"></a>
+
 ## Twój status obecności
 
 Twoja obecność to kolorowa plakietka na dole listy czatów. Jest taka sama w każdym czacie. Kliknij ją, aby wybrać status:
 
 | Status | Znaczenie |
-| ------------------ | ---------------------------------- |
+| --- | --- |
 | **Active** (aktywny) | Jesteś online. |
 | **Idle** (bezczynny) | Jesteś nieobecny. |
 | **Do Not Disturb** (nie przeszkadzać) | Zatrzymuje wiadomości autonomiczne. |
@@ -81,6 +85,8 @@ Jeśli pozostajesz **Active** i przez 10 minut nic nie robisz, aplikacja ustawia
 
 Obok plakietki jest pole statusu, które gdy jest puste, pokazuje "Twój status". Wpisz tam swoją bieżącą aktywność (do 120 znaków), aby postacie o niej wiedziały. Ostatnie wpisy pojawiają się w sekcji **Recent status** (ostatni status), więc możesz użyć ich ponownie. **×** obok ostatniego wpisu usuwa go z listy; bieżący status zostaje.
 
+<a id="react-and-get-notified"></a>
+
 ## Reaguj i otrzymuj powiadomienia
 
 Użyj przycisku **Add reaction** (dodaj reakcję) przy wiadomości, aby zareagować emoji. Późniejsze odpowiedzi widzą twoją reakcję. Gdy komenda **Reactions** jest włączona, postacie mogą reagować na twoje wiadomości i na swoje nawzajem.
@@ -89,9 +95,22 @@ Gdy postać pisze w czacie, którego nie oglądasz, na krawędzi ekranu pojawia 
 
 ## Warto wiedzieć
 
-Czat w trybie Conversation nie używa pola **First Message** karty postaci ani jej kolorów **Dialogue Highlight Color** i **Message Box Color**. Kolor **Name Display Color** nadal koloruje imię nad każdą wiadomością. Zobacz [Gdzie widać ustawione kolory](../characters/colors-and-stats.md#where-your-colors-show).
+Czat w trybie Conversation nie używa pola **First Message** karty postaci ani jej kolorów **Dialogue highlight color** i **Message box color**. Kolor **Name display color** nadal koloruje imię nad każdą wiadomością. Zobacz [Gdzie widać ustawione kolory](../characters/colors-and-stats.md#where-your-colors-show).
 
-## Powiązane funkcje
+## Rozwiązywanie problemów
+
+| Objaw | Rozwiązanie |
+| --- | --- |
+| Postacie piszą zbyt często | Wyłącz **Autonomiczne wiadomości**, ustaw **Do Not Disturb** albo oznacz więcej godzin jako nieobecność w [harmonogramach](schedules.md). |
+| Jedna postać odpowiada na wszystko w grupie | Ustaw, kto się odzywa, w [czatach grupowych](../chats/group-chats.md). |
+| Postać zapomina wcześniejszy czat | Użyj modelu z większym oknem kontekstu (ile tekstu model czyta naraz) albo dodaj kluczowe fakty do wpisu lorebooka. |
+| Selfie nie przypomina postaci | Zobacz [Selfie](selfies.md). |
+
+Więcej pomocy: [Rozwiązywanie problemów w aplikacji Marinara Engine](../TROUBLESHOOTING.md).
+
+<a id="related-features"></a>
+
+## Powiązane przewodniki
 
 - [Selfie](selfies.md): postacie wysyłają wygenerowane zdjęcia samych siebie.
 - [Rozmowy audio i wideo w trybie Conversation](calls.md)
@@ -99,15 +118,5 @@ Czat w trybie Conversation nie używa pola **First Message** karty postaci ani j
 - [Harmonogramy postaci i wiadomości autonomiczne](schedules.md)
 - [Profile w trybie Conversation Mode (nazwa wyświetlana, About Me, zachowanie)](profiles.md)
 - [Własne emoji, naklejki i GIF-y](emoji-stickers-gifs.md)
+- [Sceny: odgałęzienie Roleplay](../roleplay/scenes.md): rozpocznij krótką scenę Roleplay z czatu.
 - [Łączenie czatu Conversation z czatem Roleplay lub Game](../chats/connected-chats.md)
-
-## Rozwiązywanie problemów
-
-| Objaw | Rozwiązanie |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Postacie piszą zbyt często | Wyłącz **Autonomiczne wiadomości**, ustaw **Do Not Disturb** albo oznacz więcej godzin jako nieobecność w [harmonogramach](schedules.md). |
-| Jedna postać odpowiada na wszystko w grupie | Ustaw, kto się odzywa, w [czatach grupowych](../chats/group-chats.md). |
-| Postać zapomina wcześniejszy czat | Użyj modelu z większym oknem kontekstu (ile tekstu model czyta naraz) albo dodaj kluczowe fakty do wpisu lorebooka. |
-| Selfie nie przypomina postaci | Zobacz [Selfie](selfies.md). |
-
-Więcej pomocy: [Rozwiązywanie problemów w aplikacji Marinara Engine](../TROUBLESHOOTING.md).

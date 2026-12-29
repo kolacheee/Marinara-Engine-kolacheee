@@ -2,9 +2,11 @@
 
 Decision 模型是一种小模型，替 Marinara 回答关于聊天的简短问题，例如“最新消息是否让场景转移到了新地点？”或“Kaelen 现在是什么心情：生气、难过还是平静？”。有些模型还可以查看聊天里的图片和视频片段。世界书、自定义智能体、提示词、群聊和 Illustrator 都会用到它。它是可选的。没有它，聊天照常进行，各功能会采用 [Marinara 在哪里使用它](#where-marinara-uses-it)中说明的备用行为。
 
-它的答案控制 Marinara 的行为，从不会发到聊天里。问题类型和示例，见[判定模型能回答什么](#what-a-decision-model-can-answer)。
+Marinara 根据判定模型的答案决定要做什么，从不会把这些答案发到聊天里。问题类型和示例见[判定模型能回答什么](#what-a-decision-model-can-answer)。
 
 我们的建议：拿不准就保持 **None**。想用判定的话，可以用已经下载的 Sidecar（内置模型），或自己已在运行的服务器上的聊天模型。两者都没有额外费用。
+
+<a id="what-a-decision-model-can-answer"></a>
 
 ## 判定模型能回答什么
 
@@ -41,6 +43,8 @@ Kaelen speaks normally.
 
 有些功能直接使用这个数字，而不将它转换为是或否。[Smart 回复顺序](../chats/group-chats.md#response-order-individual-only)会为每个角色接下来发言的可能性打分，选择最高的一位。[Advanced Memory](../agents/memory.md#optional-decision-model) 为过去各个场景的相关程度打分。Peek Prompt 的 **Test decisions**(测试判定) 会显示每条陈述的分数，帮助选择阈值。见[测试判定陈述](../chats/peek-prompt.md#testing-decision-statements)。
 
+<a id="pictures-and-clips"></a>
+
 ### 图片和视频片段
 
 能读取图片的内置判定模型可以针对聊天里的图片回答同类问题，例如 `The picture shows the character at the beach`。Liquid d1、Valen 和 Winnow 能读取图片，Valen 完整版还能读取短视频片段。其他模型，以及所有托管或服务器连接，都只读取文本，从不会收到图片。
@@ -51,6 +55,8 @@ Kaelen speaks normally.
 - 在世界书条目的 **Decision** 字段下设置 **Show the decision model**(向决策模型展示)。见 [Decision 激活](../lorebooks/entries.md#decision-activation)。
 - 在自定义智能体的激活问题里设置 **Show the decision model**。见[激活问题](../agents/custom-agents.md#activation-questions)。
 - Marinara 自带的图片功能：见[需要读图的功能](#features-that-look-at-pictures)。
+
+<a id="what-a-model-page-lists"></a>
 
 ### 模型页面列出哪些信息
 
@@ -78,6 +84,8 @@ Kaelen speaks normally.
 没有成功时，消息会说明原因。常见原因有：密钥被拒绝、服务正在限制请求、内置模型没有运行，或者回答超过了时限。见[故障排查](#troubleshooting)。
 
 当前无法回答的条目仍留在列表里，显示为灰色，并注明原因。选择 **None** 会关闭判定，但不会删除任何激活问题或判定陈述。
+
+<a id="which-one-to-pick"></a>
 
 ### 如何选择
 
@@ -112,9 +120,11 @@ Marinara 向模型提一个是或否的问题，让它只写一个 Token，再�
 | **Off (always answer in one word)**(关闭：始终用一个词作答) | 无法用一个词作答的模型不会给出答案。 |
 | **Allowed (let the model think first)**(允许：让模型先推理) | 从不要求模型跳过推理。 |
 
-先推理的模型需要好几秒，所以默认只回答回复显示之后才运行的检查，例如后处理智能体。要让它也判定回复之前运行的智能体，开启 **Also gate agents that run before the reply**(也判定回复前运行的智能体)。这样每条回复都会等它。
+先推理的模型需要好几秒，所以默认只回答回复显示之后才运行的检查，例如后处理智能体。要让模型也决定回复前的智能体是否运行，开启 **Also gate agents that run before the reply**(也判定回复前运行的智能体)。这样每条回复都会等待模型的答案。
 
-通用聊天模型给出的是或否概率可以拿来和阈值比较，但它们不像专用判定模型那样经过校准训练。不返回对数概率的运行时只会给出固定的 1 或 0。请用自己的聊天来调整阈值。
+通用聊天模型给出的是或否概率可以拿来和阈值比较，但模型没有经过让这些概率像专用判定模型那样准确的训练。不返回对数概率的运行时只会给出固定的 1 或 0。请用自己的聊天来调整阈值。
+
+<a id="on-a-server-you-already-run"></a>
 
 ### 使用已运行的服务器
 
@@ -127,6 +137,8 @@ Marinara 向模型提一个是或否的问题，让它只写一个 Token，再�
 也可以自己创建一个。使用来源为 **OpenAI-compatible chat model (Ollama, LM Studio, llama.cpp)**(OpenAI 兼容聊天模型) 的 Decision 连接，填写与聊天连接相同的地址（例如 Ollama 的 `http://localhost:11434/v1`），以及服务器使用的模型名称。
 
 询问方式与 Sidecar 相同：每条陈述要一个表示是或否的词。陈述逐条发送，因为 Marinara 无法知道你的服务器一次能处理多少请求。对账号来说，**Thinking** 始终是 **Auto**(自动)。另一台电脑上的服务器需要 `PROVIDER_LOCAL_URLS_ENABLED`。见[连接本地或自托管模型](local-self-hosted.md)。
+
+<a id="set-up-a-decision-connection"></a>
 
 ## 设置 Decision 连接
 
@@ -154,9 +166,11 @@ Decision 模型有这些字段。在面板里点击模型打开 **Edit model**�
 
 TypeSafe 发送到 `https://api.typesafe.ai`。可以把它的 **Base URL**(基础 URL) 换成另一台运行 TypeSafe API 的服务器，不带 `/v1/systemone`。这样仍然需要你的 TypeSafe 密钥，而密钥会发到那台服务器。**Custom System One endpoint** 接受你自己运行的 System One 服务器，例如 Open-Jev 或 [Strands decider](#run-strands-decider-yourself)。填写它的地址时不带 `/v1/systemone`。Ollama 这类聊天模型服务器不使用 System One。它要用 **OpenAI-compatible chat model**。
 
+<a id="through-nanogpt"></a>
+
 ### 通过 NanoGPT
 
-NanoGPT 列出自己的判定模型，例如 Jev Latest，并通过它的 Decisions API 使用你的 NanoGPT 密钥回答。部分模型包含在 NanoGPT 订阅里，其余从余额扣费。
+NanoGPT 提供 Jev Latest 等自己的判定模型。Marinara 会用你的 NanoGPT 密钥通过 Decisions API 请求判定。部分模型包含在 NanoGPT 订阅中，其余模型会从余额扣费。
 
 1. 照常连接 NanoGPT。**新建连接** 里的 **决策** 选项卡也列出了它。
 2. 在 **Found in NanoGPT — use it for:**(在 NanoGPT 中发现，可用于：) 下勾选 **Decision**。Marinara 会选择套餐包含的判定模型，优先选 Jev Latest。
@@ -165,6 +179,8 @@ NanoGPT 列出自己的判定模型，例如 Jev Latest，并通过它的 Decisi
 判定模型无法聊天，所以不会出现在任何聊天模型列表里。
 
 默认由 NanoGPT 决定请求使用订阅还是余额。要始终使用余额，在判定模型上打开 **Edit model**，在 **Custom request headers** 里填入 `{"x-billing-mode": "paygo"}`。
+
+<a id="through-openrouter-or-google-gemini"></a>
 
 ### 通过 OpenRouter 或 Google Gemini
 
@@ -184,11 +200,13 @@ OpenRouter 和 Google Gemini 连接也会列出自己的判定模型，Marinara 
 
 删除一个密钥被用于判定的连接时，会显示警告。之后需要重新关联 Decision 连接，在此之前判定不会给出答案。导入的连接文件从不包含 API 密钥或借用连接的关联，所以要手动恢复它们。
 
+<a id="where-marinara-uses-it"></a>
+
 ## Marinara 在哪里使用它
 
 - [激活问题](../agents/custom-agents.md#activation-questions)决定自定义智能体是否运行。没有答案时：问题不会阻止它运行。关键词和 **Trigger Cadence**(触发频率) 仍然适用。
 - [提示词陈述](../prompts/conditional-prompts.md#asking-the-decision-model)在组装聊天或智能体提示词时选择文本。没有答案时：判定按否处理，因此判定块会使用它的 `{{else}}` 分支（如果有）。
-- [世界书 Decision 字段](../lorebooks/entries.md#decision-activation)在世界书扫描期间检查 Require 或 Trigger。没有答案时：Require 无法放行新条目，Trigger 也不会增加激活路径。Sticky 保持和普通的 Trigger 激活路径仍然适用。
+- [世界书 Decision 字段](../lorebooks/entries.md#decision-activation)在世界书扫描期间检查 Require 或 Trigger。没有答案时：Require 条目无法新激活，Trigger 陈述也不会激活条目。已经由 **Sticky**(粘性) 保持激活的条目会继续生效，Trigger 条目仍可通过关键词激活。
 - [Smart 回复顺序](../chats/group-chats.md#response-order-individual-only)开启后，会为群聊里的下一位发言者打分。没有答案时：Smart 顺序照常执行它原有的 AI 调用。
 - [自动管理活跃角色](../chats/group-chats.md#automate-active-characters-merged-only)设为 **Decision model**(判定模型) 时，会在 Merged 模式的 Roleplay 群聊里每次回复前询问谁在场景中。没有答案时：如果没有一个角色得到答案，它会使用 Character Tracker 记录的最近一个场景，或保留原有列表。
 - [Illustrator 决策模型检查](../media/scene-backgrounds.md#check-every-reply-with-a-decision-model)在聊天的 Illustrator 设置里开启后，会检查每条 Roleplay 回复是否出现新地点或新天气。没有答案时：背景仍和以前一样，只在 Illustrator 或 World State 要求时才更换。
@@ -197,6 +215,8 @@ OpenRouter 和 Google Gemini 连接也会列出自己的判定模型，Marinara 
 - [需要读图的功能](#features-that-look-at-pictures)开启后，会检查新图片、跳过重复内容、复用背景，以及标记立绘的脸部。这些功能需要能读取图片的判定模型。
 
 激活问题决定智能体是否运行。智能体提示词里的判定陈述，决定告诉这个运行中的智能体什么内容。是或否的条件用 `{{#if decision:"..."}}`，在多个答案中选择用 `{{#if decision_choice:"..." == "..."}}`。
+
+<a id="features-that-look-at-pictures"></a>
 
 ### 需要读图的功能
 
@@ -211,6 +231,8 @@ OpenRouter 和 Google Gemini 连接也会列出自己的判定模型，Marinara 
 | **Flag faces that don't match their expression**(标记不符合指定表情的面部图片) | **Generate Sprites**(生成立绘) 窗口，仅限表情 | 每张脸画好后检查它，标记可能不符合指定表情的图片，方便取消勾选或重画。见[用 AI 生成立绘](../characters/sprites.md#generate-sprites-with-ai)。 |
 
 因模型关闭、太慢或出错而无法执行的检查，算作通过：生成的图片会原样保留。
+
+<a id="what-the-model-sees"></a>
 
 ## 模型能看到什么
 
@@ -231,6 +253,8 @@ OpenRouter 和 Google Gemini 连接也会列出自己的判定模型，Marinara 
 
 **Advanced Memory** 按聊天使用它自己的 Decision 模型，不适用最近 5 条的规则。场景检查读取相关的对话记录窗口。回忆会先发送最近的对话文本和候选名单里最多 24 个已归档的回顾（如果 **Maximum recalled scenes**(最多召回场景数) 设得更高，则会更多），再在检查角色访问权限后，发送模型所选场景里的原始消息。托管服务会收到这些文本，有时分成几批。每一轮回忆通常有 10 到 25 秒，按模型的速度确定。两轮共用每条回复 40 秒，所以一轮可能不到 10 秒。没有及时得到答案的记忆会回退到普通回忆。见[可选的 Decision 模型](../agents/memory.md#optional-decision-model)。
 
+<a id="thresholds"></a>
+
 ## 阈值
 
 不同模型的概率没法直接比较。同一个例子在一个模型上可能得 0.99，在另一个模型上只有 0.2。默认的是或否阈值取决于模型：
@@ -242,6 +266,8 @@ OpenRouter 和 Google Gemini 连接也会列出自己的判定模型，Marinara 
 智能体的 **Run when probability is at least**(运行所需的最低概率) 会覆盖这个值。保存的值与模型建议值不同时，编辑器会提供恢复建议值的选项。每次换模型都要检查它。提示词陈述和世界书 Decision 字段使用模型的默认值，智能体的阈值不会改变它们的阈值。
 
 通过 Custom System One 连接接入的自托管 Open-Jev 仍然使用 0.5，因为 Marinara 无法校准任意的自定义端点。它的结果可能与内置的 Open-Jev 不同，包括把低于 0.5 的肯定结果读作否。
+
+<a id="time-limits"></a>
 
 ## 时限
 
@@ -263,13 +289,17 @@ OpenRouter 和 Google Gemini 连接也会列出自己的判定模型，Marinara 
 - **Decision statements per turn**(每回合判定陈述数) 限制提示词和世界书陈述的规划。默认 32，最多 255。这个额度在多个阶段分别生效，不是一个回合内所有请求或花费的统一上限。智能体激活问题和 Smart 回复顺序另行计算。见[限制与成本](../prompts/conditional-prompts.md#limits-and-cost)。
 - **Also gate agents that run before the reply** 和 **Thinking** 显示在能推理的内置模型条目上。**Built-in decision model** 从不推理，所以这两项都没有。
 
+<a id="plan-for-wrong-answers"></a>
+
 ## 为错误答案做好准备
 
 任何模型都可能答错，而且正确的“是”答案也可能离阈值很近。
 
-- 用判定来微调回复，不要用它控制聊天离不开的东西。漏掉一次判定应当只让回复少些针对性，而不是破坏回复。
+- 用判定来微调回复，不要用它控制聊天离不开的东西。判定错误或没有结果时，应当只让回复少些针对性，而不是导致回复出错。
 - 不要让同意、内容警告或安全指示取决于判定。
-- 对只靠激活问题运行的智能体，设置 **Bypass the question after this many messages**(经过指定消息数后跳过问题)，这样一直回答否的模型也没法让它永远沉默。
+- 对只靠激活问题运行的智能体，设置 **Bypass the question after this many messages**(经过指定消息数后跳过问题)，这样即使模型一直回答否，也不会让智能体永远无法运行。
+
+<a id="troubleshooting"></a>
 
 ## 故障排查
 
@@ -287,9 +317,13 @@ OpenRouter 和 Google Gemini 连接也会列出自己的判定模型，Marinara 
 
 要在生成时查看判定的评分和输出，开启 Debug Mode，或者把日志级别设为 debug。见[日志级别](../CONFIGURATION.md#logging-levels)。要在不生成回复的情况下测试自己的陈述，打开 **Peek Prompt → Decision diagnostics → Test decisions**(Peek Prompt → 判定诊断 → 测试判定)。显式测试会调用选定的模型，在托管服务上可能产生费用。见[测试判定陈述](../chats/peek-prompt.md#testing-decision-statements)。
 
+<a id="let-marinara-install-a-decision-model"></a>
+
 ## 让 Marinara 安装判定模型
 
 **Built-in decision model** 是专用判定模型，由 Marinara 下载，在你的电脑上与聊天模型一起运行。所有内容都不会离开你的电脑。它占用的内存会叠加在聊天模型之上。如果已经在运行本地模型，先试试它的判定能力。
+
+<a id="which-built-in-decision-model"></a>
 
 ### 选择哪个内置判定模型
 
@@ -330,6 +364,8 @@ OpenRouter 和 Google Gemini 连接也会列出自己的判定模型，Marinara 
 - 已安装的模型因为文件或运行时缺失、过期而无法启动时（通常发生在更新之后），会出现 **Reinstall**(重新安装)。这时模型会标记为 **Needs reinstall**(需要重新安装)。重新安装会保留已经完整下载的文件，所以通常只需重新下载运行时。
 
 模型启动后的第一次回答较慢，所以 Marinara 会在加载时问一个预热问题。预热失败时，模型照样启动，只是延迟落到第一个真正的问题上。如果模型刚启动就停止，页面会说明原因，例如处理器缺少所需特性。
+
+<a id="run-strands-decider-yourself"></a>
 
 ### 自行运行 Strands decider
 

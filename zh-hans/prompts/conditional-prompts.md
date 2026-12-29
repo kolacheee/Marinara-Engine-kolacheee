@@ -70,7 +70,7 @@ No specific scene is set.
 
 条件的左边或右边可以是：
 
-1. 字段或身份关键词，例如 `char`、`user`、`group`、`persona`、`description`、`personality`、`scenario`、`input`、`model` 或 `reasoning`。它们读取的值和同名的宏一致。`group` 列出其他在场角色，不含本次回复者。
+1. 字段或身份关键词，例如 `char`（也可用 `character` 或 `speaker`）、`user`、`group`、`persona`、`description`、`personality`、`scenario`、`outfit`、`personaOutfit`、`input`、`model` 或 `reasoning`。它们读取的值和同名的宏一致。`group` 列出其他在场角色，不含本次回复者。
 2. 带引号的字面值，例如 `"Alice"`。
 3. 预设变量名，例如 `length`。见[预设变量](preset-variables.md)。
 4. 显式变量查找，写作 `var:name` 或 `var.name`。
@@ -81,7 +81,7 @@ No specific scene is set.
 
 ### 引号规则
 
-固定文字用直双引号或直单引号括起来。引号内部用反斜杠转义引号，用 `\n` 表示换行。带空格的字面值一定要加引号，例如 `"Dr Smith"`。不加引号的多词值会被当成一个变量名。
+固定文字用双引号或单引号括起来，直引号和弯引号都可以。引号内部用反斜杠转义引号，用 `\n` 表示换行。带空格的字面值一定要加引号，例如 `"Dr Smith"`。不加引号的多词值会被当成一个变量名。
 
 ## 面向多角色的分组块
 
@@ -144,7 +144,7 @@ Before replying, write your plan inside <plan></plan> tags.
 
 它可以回答是或否（`decision:`），也可以从多个答案里选一个（`decision_choice:`）；能读取图片的内置模型还可以查看聊天里的图片和视频片段。各种答案形式和更多示例，见[判定模型能回答什么](../connections/decision-models.md#what-a-decision-model-can-answer)。
 
-可以这样用：只在场景转移时才描述新地点，只在战斗期间载入战斗节奏规则，在慢热预设里暂缓升级，或者在分组块里只让被搭话的角色直接回答。
+可以这样用：只在场景转移时才描述新地点，只在战斗期间载入战斗节奏规则，防止慢热预设中的剧情发展过快，或者在分组块里只让被搭话的角色直接回答。
 
 ### 是或否：`decision:`
 
@@ -174,8 +174,6 @@ Kaelen is his usual self.
 
 想说明某个选项在你的故事里是什么意思，就在它后面加上判断标准，用冒号隔开，两部分要用同一种引号：`== "angry":"Kaelen raises his voice, makes threats or breaks something"`。模型仍然回答“angry”。如果同一个选项在几处给了不同的判断标准，以最先出现的那组为准。
 
-<a id="sticky-and-cooldown"></a>
-
 ### Sticky 与 Cooldown
 
 在陈述后面加上 `sticky:` 和 `cooldown:`，就能把答案保留几回合，不必每回合都询问。
@@ -188,15 +186,13 @@ Keep combat pacing rules in effect.
 
 - `sticky:N`：得到是以后，接下来 N 个回合陈述保持为是，不再询问。
 - `cooldown:N`：在 sticky 结束时开始，或者在得到是之后立即开始。接下来 N 个回合，陈述按否处理，也不询问。
-- 一个回合是 Decision 模型读取的一条新消息。同一条消息的重新生成或备选回复属于同一回合，所以重抽回复不会消耗计时。
-- 被保持的陈述不询问，也不计入 **Decision statements per turn**(每回合判定陈述数)。
-- 对 `decision_choice:`，sticky 保留所选的选项，cooldown 让每个比较都按否处理。
+- 一个回合是 Decision 模型读取的一条新消息。同一条消息的重新生成或备选回复属于同一回合，所以重抽回复不会减少计时器的剩余回合数。
+- sticky 或 cooldown 生效期间，不会询问陈述，也不计入 **Decision statements per turn**(每回合判定陈述数)。
+- 对 `decision_choice:`，sticky 保留所选的选项，cooldown 期间的每个比较都为假。
 - 同一陈述写在多处时，使用最长的 sticky 和 cooldown。
-- Peek Prompt 显示被保持的答案，绝不会推进计时。
+- Peek Prompt 显示已保存的答案，不会推进任何计时器。
 
 通过 **Decision** 字段激活的世界书条目，改用条目自己的 **Sticky** 和 **Cooldown**。
-
-<a id="until-and-while"></a>
 
 ### Until 与 While
 
@@ -224,8 +220,6 @@ Keep combat pacing rules in effect.
 | `while:"..." sticky:5` 或 `while:"...":or sticky:5` | 至少再 5 个回合，之后只要 while 陈述为真就继续生效。 |
 | `while:"...":and sticky:5` | 最多再 5 个回合；while 陈述为假时提前停止生效。 |
 
-<a id="checking-every-few-turns"></a>
-
 ### 每隔几回合检查
 
 加上 `every:N`，陈述就只每 N 个回合询问一次。
@@ -238,10 +232,8 @@ Describe the new weather in a sentence.
 
 - 首次遇到该陈述的回合询问，再过 3 个回合再次询问，以此类推。两次检查之间按否处理，不询问，也不计入 **Decision statements per turn**。
 - 重新生成或备选回复不会推进计划。
-- sticky 和 cooldown 仍然会保持答案。`every:` 只决定何时询问未被保持的陈述。
+- sticky 和 cooldown 仍然生效。`every:` 只决定何时询问未由 sticky 或 cooldown 提供答案的陈述。
 - 同一陈述写在多处时，使用最小的 `every:`。
-
-<a id="priority"></a>
 
 ### 优先级
 
@@ -257,9 +249,11 @@ Describe the new weather in a sentence.
 - 同一陈述写在多处时，使用最高的优先级。
 - 先规划提示词自身的陈述（预设、角色卡、用户角色、作者注）。世界书陈述无论优先级如何，都只能用剩下的名额。
 
+<a id="pictures-and-clips"></a>
+
 ### 图片和视频片段
 
-能读取图片的内置判定模型（Liquid d1、Valen、Winnow）也可以查看聊天里的图片和视频片段。只有陈述提出要求时才会查看：`pictures:N` 发送最新的 N 张图片（最多 3 张），`clips:1` 发送最新的视频片段（仅限 Valen 完整版）。没有这些修饰符时，只发送文本。
+能读取图片的内置判定模型（Liquid d1、Valen、Winnow）也可以查看聊天里的图片和视频片段。只有陈述明确要求时才会发送：`pictures:N` 发送最新的 N 张图片（最多 3 张），`clips:1` 发送最新的视频片段（仅限 Valen 完整版）。不写这些修饰符时，只发送文本。
 
 ```text
 {{#if decision:"The picture shows the character at the beach" pictures:1}}...{{/if}}
@@ -267,22 +261,20 @@ Describe the new weather in a sentence.
 ```
 
 - 图片包括上传的图片、图库自拍和插图；视频片段指生成的场景视频。发送前都会缩小。
-- 每张图片或每段视频都会让陈述的回答更慢。模型在你的电脑上运行过后，详情里会显示处理一张图片或一段视频需要多久。
-- `media_within:N` 让陈述只在最新 N 条消息之一有图片（使用 `clips:` 时则是视频片段）时询问。其他回合按否处理，不会询问。
+- 每张图片或每个视频片段都会让陈述的判定变慢。模型在你的电脑上运行过后，详情里会显示处理一张图片或一个视频片段需要多久。
+- `media_within:N` 只在最新的 N 条消息中有图片（或使用 `clips:` 时有视频片段）时询问陈述。其他回合按否处理，不会询问模型。
 - 请求查看相同图片的陈述会共用一次请求。只读文本的模型和托管的 Decision 连接从不会收到图片或视频片段。
 
 所有修饰符都可以按任意顺序组合：`decision:"..." priority:high sticky:3 cooldown:5 every:2`。
 
 ### 没有答案就是否
 
-只要没有答案，判定条件就是假：没有设置 Decision 模型、模型没有及时回答，或者调用失败。对 `decision_choice:`，每个比较都是假。设计时要考虑这一点。
+只要没有答案，判定条件就是假：没有设置 Decision 模型、模型没有及时回答，或者调用失败。对 `decision_choice:`，每个比较都是假。
 
-- 用判定来增减指导内容，绝不要用它承载故事必不可少的内容。
 - 给每个判定块一个默认值：什么都不输出，或者一个在任何回合都合适的 `{{else}}`。
 - 不要串联判定，免得一个错误答案改变其他好几个判定。
-- 不要用判定控制同意、内容警告或安全指令。
 
-任何模型都可能答错。按“一个 Decision 模型”来写，不要针对某一款产品。
+任何模型都可能答错。其余建议见[为错误答案做好准备](../connections/decision-models.md#plan-for-wrong-answers)。
 
 <a id="writing-statements"></a>
 
@@ -298,14 +290,12 @@ Describe the new weather in a sentence.
 
 1. 在 **Decision model** 下选择一个模型，点击 **Test**(测试)。这会用固定样本检查连接，不会测试你的陈述。
 2. 把陈述加进提示词，分别发送它应为真和应为假的消息。
-3. 用 **Peek Prompt** 查看发送的是哪个分支。打开 **Decision diagnostics**(决策诊断)，再选择 **Test decisions**(测试决策)，无需生成回复就能拿到新的答案。托管测试可能收费。见[测试 Decision 语句](../chats/peek-prompt.md#testing-decision-statements)。
+3. 用 **Peek prompt** 查看发送的是哪个分支。打开 **Decision diagnostics**(决策诊断)，再选择 **Test decisions**(测试决策)，无需生成回复就能拿到新的答案。托管测试可能收费。见[测试判定陈述](../chats/peek-prompt.md#testing-decision-statements)。
 4. 调整措辞后再测一次。要查看实际生成时的答案，开启 Debug Mode 或[调试日志](../CONFIGURATION.md#logging-levels)。
 
 <a id="limits-and-cost"></a>
 
 ### 限制与成本
-
-<a id="statement-allowance"></a>
 
 #### 陈述额度
 
@@ -317,7 +307,7 @@ Describe the new weather in a sentence.
 
 智能体激活问题和 Smart 回复顺序独立于这项设置。
 
-只有某个阶段用得上的陈述才会进入它的计划：已启用的预设小节和分组、选中的变量选项，以及已激活世界书条目的内容。固定条件可以排除陈述，例如角色是 Mira 时的 `{{#if char == "Dottore" && decision:"..."}}`。变量条件不会，因为变量可能在组装提示词时变化。被 sticky、cooldown 或 `every:` 保持的陈述不占名额。被排除的陈述按否处理。
+只有某个阶段用得上的陈述才会进入它的计划：已启用的预设小节和分组、选中的变量选项，以及已激活世界书条目的内容。固定条件可以排除陈述，例如角色是 Mira 时的 `{{#if char == "Dottore" && decision:"..."}}`。变量条件不会，因为变量可能在组装提示词时变化。因 sticky、cooldown 或 `every:` 而不被询问的陈述不占名额。被排除的陈述按否处理。
 
 #### 请求与耗时
 
@@ -337,11 +327,7 @@ Marinara 通常会在同一回合、同一 Decision 模型下复用成功的答�
 
 #### 提示词缓存
 
-服务商的提示词缓存与 Marinara 的答案缓存是两回事。它可以复用发给聊天模型的提示词中没有变化的开头部分。改变一个判定分支，可能让从那里开始的部分无法复用，不过更早且没有变化的部分仍可能符合条件。计费方式取决于服务商。
-
-经常变化的判定块放在提示词靠后的位置，例如历史之后的指令或较浅深度的作者注。只有答案很少变化时，才把判定留在靠前的位置。预设变量选项也一样，因为它们的文字会出现在 `{{name}}` 所在的位置。
-
-直连 Anthropic 的账号开启 **启用提示词缓存**(启用提示词缓存) 时，Marinara 会标记系统提示词的末尾，以及从最新消息往前数第 **缓存深度**(缓存深度) 条的那条聊天消息（默认 5）。历史之前的改动可能让系统边界和之后的历史失效。标记的历史边界之后的改动，可以保留已缓存的部分。聊天有摘要时，还会在 **Past Events** 前加上第三个标记：保存新摘要的那一回合会重新发送 Past Events 和历史，而前面的系统提示词仍从缓存读取。OpenRouter 的 Claude 模型也使用相同标记。最小缓存长度因模型而异。见服务商最新的 [Anthropic 提示词缓存指南](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)或 [OpenAI 提示词缓存指南](https://developers.openai.com/api/docs/guides/prompt-caching)。
+服务商的提示词缓存会复用提示词开头未变动的部分，与这里的答案缓存是两回事。判定分支变化后，从该位置往后的内容可能无法复用，所以把经常变化的判定块放在提示词靠后的位置。见[为提示词缓存安排分区顺序](presets.md#order-sections-for-prompt-caching)。
 
 <a id="when-a-decision-branch-never-appears"></a>
 
@@ -350,12 +336,12 @@ Marinara 通常会在同一回合、同一 Decision 模型下复用成功的答�
 可能的原因，按可能性排序：
 
 1. 没有设置 Decision 模型。所有判定条件都是假。编辑器会在使用判定的字段下面显示警告。
-2. Decision 模型没有回答：托管连接的密钥错误、没有额度或被限流，本地模型已停止或太慢，或者已安装的判定模型没有启动。
-3. 它是推理模型，在回复之前不作判定。
+2. Decision 模型没有回答：托管连接的密钥错误、没有额度或被限流，本地模型已停止或太慢，或者已安装的判定模型没有启动。见 [Decision 模型故障排查](../connections/decision-models.md#troubleshooting)。
+3. 它是推理模型，默认不回答在回复之前运行的判定。
 4. 规划阶段的陈述太多，超过了额度。
 5. 它回答了，但低于阈值。这通常是措辞的问题。
 
-看看 **Test** 报告了什么，再用 **Peek Prompt** 查看实际发送的分支。它会列出还没有答案的陈述，这些陈述按否处理。日志级别设为 debug 时，会记录每条陈述、它的答案以及是否读作是。见[日志级别](../CONFIGURATION.md#logging-levels)。要改的地方很少在预设里，通常是措辞，或者某个分支承载了提示词不可缺少的内容。
+看看 **Test** 报告了什么，再用 **Peek prompt** 查看实际发送的分支。它会列出还没有答案的陈述，这些陈述按否处理。日志级别设为 debug 时，会记录每条陈述、它的答案以及是否按是处理。见[日志级别](../CONFIGURATION.md#logging-levels)。预设结构通常不是问题所在。常见原因是陈述的措辞，或者某个分支包含了提示词每次都需要的文字。
 
 ## 相关指南
 

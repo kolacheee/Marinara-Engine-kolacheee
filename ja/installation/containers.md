@@ -9,12 +9,14 @@ Marinaraを動かすコンピューターに、次のどちらかをインスト
 - Docker Desktop(WindowsまたはmacOS)、またはDocker Engine(Linux)。
 - Podman。Dockerの代わりに使えるツールで、常駐サービスが不要で、root権限なしで動作します。
 
-以下で使う用語は次のとおりです。
+この後で使う用語は次のとおりです。
 
 - **イメージ:** ダウンロードできる、読み取り専用のMarinaraのコピーです。イメージを実行すると、コンテナーが作られます。
 - **ボリューム:** コンテナーツールが管理する保存領域です。コンテナーを削除して作り直しても、データが残ります。
 
 公式のイメージは`ghcr.io/pasta-devs/marinara-engine`にあります。
+
+<a id="start-marinara"></a>
 
 ## Marinaraを起動する
 
@@ -66,9 +68,11 @@ docker volume inspect PROJECT_marinara-data
 
 `PROJECT_marinara-data`は、1つ目のコマンドが表示した名前に置き換えてください。
 
-Marinaraは初回起動時に、ボリューム内の`/app/data/.env`に空の設定ファイルも作成します。サーバーの設定はここに追加してください。再起動やイメージのアップデートのあとも残ります。[サーバー設定リファレンス](../CONFIGURATION.md)を参照してください。
+Marinaraは初回起動時に、ボリューム内の`/app/data/.env`に空の設定ファイルも作成します。サーバーの設定はここに追加してください。再起動やイメージのアップデートのあとも残ります。これは`docker-compose.yml`の隣にある`.env`とは別です。Composeがそちらを読むのは、`docker-compose.yml`の`${...}`の値(`PORT`や`TRUSTED_HOSTS`など)を埋めるためだけです。それ以外の行はMarinaraには渡されません。[サーバー設定リファレンス](../CONFIGURATION.md)を参照してください。
 
 コンテナーは起動のたびに、アプリが書き込めるようにデータフォルダーの所有権を直します。rootとして起動して所有権を直し、そのあとroot以外のユーザーに切り替えます。これはボリュームでも、自分のコンピューターからマウントしたフォルダーでも動作します。
+
+<a id="open-marinara-from-another-device"></a>
 
 ## 別のデバイスからMarinaraを開く
 
@@ -104,7 +108,7 @@ Docker Desktop、OrbStack、rootless Docker(rootなしで動かすDocker)では�
    docker compose up -d
    ```
 
-6. 別のデバイスで`http://YOUR_COMPUTER_IP:7860`を開きます。`PORT`を設定した場合は、そのポートを使います。ページでログインを求められます。
+6. 別のデバイスで`http://YOUR_COMPUTER_IP:7860`を開きます。`PORT`を設定した場合は、そのポートを使います。ページでログインを求められます。コンピューターのIPアドレスを調べるには、[自分でアドレスを調べる](../REMOTE_ACCESS.md#find-the-address-yourself)を参照してください。
 
 `BASIC_AUTH_USER`と`BASIC_AUTH_PASS`を省いた場合は、代わりに1回限りのセットアップコードを求められます。ログからコードを探し、新しいユーザー名とパスワードと一緒にページで入力してください。
 
@@ -116,7 +120,7 @@ docker logs <container> 2>&1 | grep "setup code"
 
 Docker Desktop、OrbStack、rootless Dockerでは、このコンピューターで`http://localhost:7860`からMarinaraを開き、**Settings**(設定)でログインを設定します。これらの環境ではIP許可リストでデバイスを区別できないため、ログインを使ってください。アクセスを制限するほかの方法と、管理者用シークレットの役割については、[リモートアクセス: ログインとIP許可リスト](../REMOTE_ACCESS.md)を参照してください。
 
-## Marinaraをアップデートする
+## Marinaraのアップデート
 
 コンテナーは自動ではアップデートされません。先にバックアップを作成し([Marinaraのバックアップと復元](../data/backup-and-restore.md)を参照)、新しいイメージを取得して再起動します。`docker-compose.yml`のあるフォルダーで次のコマンドを実行します。
 
@@ -212,6 +216,8 @@ liteイメージをビルドするには、lite用のビルドファイルを使
 docker build -f Dockerfile.lite -t marinara-engine:lite .
 ```
 
+<a id="troubleshooting"></a>
+
 ## トラブルシューティング
 
 **ページが表示されない、またはポートがすでに使われている。** [Marinaraを起動する](#start-marinara)にあるポートの対処法を参照してください。
@@ -220,7 +226,7 @@ docker build -f Dockerfile.lite -t marinara-engine:lite .
 
 **liteイメージがRaspberry Pi 4で異常終了する。** 通常の`latest`イメージを使ってください。
 
-さらに詳しくは[Marinara Engineのトラブルシューティング](../TROUBLESHOOTING.md)を参照してください。
+さらに詳しい情報は、[Marinara Engineのトラブルシューティング](../TROUBLESHOOTING.md)を参照してください。
 
 ## 関連ガイド
 

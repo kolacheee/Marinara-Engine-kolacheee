@@ -9,7 +9,7 @@ Persona to karta postaci, która reprezentuje cię w czacie: twoje imię, twój 
 3. Opcjonalnie kliknij **Wybierz awatar**, żeby dodać obraz, tak jak przy tworzeniu postaci.
 4. Wpisz nazwę w polu **Nazwa**. To jedyne wymagane pole.
 5. Napisz **Opis**: swoje imię, wygląd i sposób zachowania.
-6. Kliknij **Zapisz** u góry. Wcześniej nic nie jest zapisywane.
+6. Kliknij **Zapisz** u góry. Wcześniej nic się nie zapisuje.
 
 Persona zostaje zapisana i otwiera się w edytorze persony, gdzie możesz uzupełnić resztę. W klasycznym układzie **Nowa persona** otwiera zamiast tego okno **Utwórz personę**.
 
@@ -85,6 +85,8 @@ Edytor persony działa jak edytor postaci opisany w przewodniku [Tworzenie i edy
 - **Tags**.
 - **Notatki twórcy**, nigdy niewysyłane do AI.
 
+<a id="card"></a>
+
 ### Karta
 
 **Karta** zawiera pola, które opisują cię dla AI. **Opis** jest zawsze widoczny; pozostałe pola zaczynają jako przyciski **+** pod nim. Każde pole pokazuje szacowaną liczbę tokenów.
@@ -108,6 +110,8 @@ Te funkcje działają tak samo jak u postaci, tylko ich przedmiotem jest persona
 - **Garderoba** w sekcji **Wygląd** zawiera stroje i przemiany, które można wybrać w czacie w **Ustawienia czatu → Garderoba**. Zobacz [Ubieranie postaci za pomocą garderoby](creating-and-editing-characters.md#dress-a-character-with-the-wardrobe).
 - **Dodaj alternatywne pole** pod każdym polem daje wybranym czatom inną wersję tego pola. Lista **Active in** (aktywne w) pokazuje tylko czaty, które używają tej persony, a przypisania są wstrzymywane, gdy czat wybierze inną personę. Każdy wariant można nazwać, a między wariantami przełączać się w **Ustawienia czatu → Warianty pól karty**. Zobacz [Alternatywne pola w wybranych czatach](creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats).
 - **Historia wersji** jest w sekcji **Szczegóły**. Przed pierwszą edycją wyświetla `Previous persona states will appear here after the next edit.` **Reset** usuwa wszystkie migawki i ustawia wersję na 1.0. Zobacz [Historia wersji](creating-and-editing-characters.md#version-history).
+
+<a id="roleplay-stats-and-game-mode"></a>
 
 ### Statystyki Roleplay i Game Mode
 
@@ -137,17 +141,18 @@ Aby utworzyć kopię, kliknij **Duplikuj** w wierszu albo **Duplikuj personę** 
 
 Aby usunąć personę, kliknij **Usuń** w wierszu albo w menu **⋯** edytora, a potem potwierdź. Persona trafia do **Ostatnio usunięte**, a komunikat potwierdzenia ma przycisk **Cofnij**. Przez 30 dni możesz przywrócić ją z sekcji [Ostatnio usunięte](../chats/managing-chats.md#recently-deleted). Aby ją otworzyć, kliknij **Ostatnio usunięte** (kosz ze strzałką przywracania) u góry listy czatów albo przejdź do **Ustawienia → Dane → Ostatnio usunięte**, a potem wybierz **Persony** w menu **Pokaż**. Aby usunąć wiele person, kliknij **Zaznacz**, zaznacz persony i użyj **Usuń** na pasku zaznaczenia. Jeśli usunięcie się nie powiedzie, te persony pozostają zaznaczone, więc da się spróbować ponownie.
 
+<a id="move-a-card-between-characters-and-personas"></a>
+
 ## Przenoszenie karty między Postaciami a Personami
 
-**Przenieś do postaci** w menu **…** edytora persony i **Przenieś do person** w menu edytora postaci umieszcza tę samą kartę w drugiej bibliotece. Nic nie jest kopiowane: karta zachowuje czaty, galerię, wersje, lorebooki i głos, a edytor pozostaje na niej otwarty.
+**Move to Characters** w menu **…** edytora Persona Editor i **Move to Personas** (przeniesienie do person) w menu edytora Character Editor przenoszą tę samą kartę do drugiej biblioteki. Nic nie jest kopiowane. Karta zachowuje czaty, galerię, wersje, lorebooki i głos, a edytor pozostaje na niej otwarty.
 
 - Niezapisane zmiany są najpierw zapisywane. Jeśli zapis się nie powiedzie, karta zostaje na swoim miejscu.
-- Foldery należą do jednej biblioteki, więc karta opuszcza swoje foldery.
-- Komunikat przez kilka sekund oferuje **Cofnij**. Przenosi kartę z powrotem do folderów, które opuściła.
+- Każda biblioteka ma własne foldery, więc karta jest usuwana ze swoich folderów.
+- Komunikat przez kilka sekund oferuje **Cofnij**. Przenosi kartę z powrotem do folderów, w których była wcześniej.
 - Professor Mari pozostaje postacią.
-- W czacie, w którym wcielasz się w tę kartę, nadal się w nią wcielasz, teraz jako kartę z nowej biblioteki. Jej lorebooki, strój
-  i historia wiadomości w tym czacie zostają z nią.
-- Gra zachowuje gracza po przeniesieniu. Nowy gracz w trybie Game nadal musi pochodzić z twoich person.
+- Jeśli grasz tą kartą w czacie, po przeniesieniu nadal nią grasz. Jej lorebooki, strój i historia wiadomości w tym czacie zostają zachowane.
+- Istniejąca gra zachowuje gracza po przeniesieniu. W nowej grze możesz wybrać gracza tylko spośród swoich person.
 
 Aby zachować kartę i zamiast tego utworzyć niezależną kopię w drugiej bibliotece, użyj **Dodaj personę jako postać** albo **Importuj postać jako personę**.
 
@@ -161,4 +166,4 @@ Aby zachować kartę i zamiast tego utworzyć niezależną kopię w drugiej bibl
 - [Kolory postaci i Statystyki Roleplay](colors-and-stats.md)
 - [Tworzenie i edycja postaci](creating-and-editing-characters.md)
 - [Profile w trybie Conversation Mode](../conversation/profiles.md)
-- [Makra promptów](../prompts/macros.md)
+- [Makra](../prompts/macros.md)

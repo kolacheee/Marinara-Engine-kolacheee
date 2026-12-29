@@ -6,7 +6,7 @@
 
 Game Modeと**Animate illustration**は必ず画像から始まるため、先に画像を生成するかアップロードしてください。Roleplayの`/video`とGalleryの**Video**ボタンは、Illustratorの**First frame**(開始フレーム)設定に従います。First frameを選んでいなければ、画像は必要ありません。
 
-シーン動画は、通常の画像生成ではなく、**Video Generation**(動画生成)という別の種類の接続を使います。完成したクリップはチャットとともに保存され、Galleryに表示されます。Galleryでは、ピン留め、ダウンロード、再生ができます。
+シーン動画は、通常の画像生成ではなく、**Video generation**(動画生成)という別の種類の接続を使います。完成したクリップはチャットとともに保存され、Galleryに表示されます。Galleryでは、ピン留め、ダウンロード、再生ができます。
 
 ## 動画サービスを設定する
 
@@ -31,13 +31,13 @@ Game Modeと**Animate illustration**は必ず画像から始まるため、先�
 
 **Google AI Studio**は2つのファミリーを扱います。**Gemini Omni**は`gemini-omni-flash-preview`を、**Google Veo**は`veo-3.1-generate-preview`を使います。どちらが動くかは、選んだモデルで決まります。
 
-**ComfyUI**では`http://127.0.0.1:8188`を使い、API形式の動画ワークフローを**ComfyUI workflow (required)**(ComfyUIワークフロー、必須)に貼り付けます。これは必須です。プレースホルダーと出力ノードについては、[ComfyUIワークフローの設定](comfyui.md#comfyui-video-workflows)を参照してください。
+**ComfyUI**では`http://127.0.0.1:8188`を使い、API形式の動画ワークフローを**ComfyUI workflow (required)**(ComfyUIワークフロー、必須)に貼り付けます。プレースホルダーと出力ノードについては、[ComfyUIワークフローの設定](comfyui.md#comfyui-video-workflows)を参照してください。
 
-**SwarmUI**では、Marinaraが`http://127.0.0.1:7801`を入力します。API形式の動画ワークフローを**ComfyUI workflow (required)**に貼り付けます。これは必須です。SwarmUIでは`%reference_image_name%`のプレースホルダーを使えないため、`%reference_image%`を使ってください。サーバーでアカウントが必要な場合は、**API key**(APIキー)にSwarm Auth Tokenを貼り付けます。
+**SwarmUI**では、Marinaraが`http://127.0.0.1:7801`を入力します。API形式の動画ワークフローを**ComfyUI workflow (required)** に貼り付けます。SwarmUIでは`%reference_image_name%`のプレースホルダーを使えないため、`%reference_image%`を使ってください。サーバーでアカウントが必要な場合は、**API key**(APIキー)にSwarm Auth Tokenを貼り付けます。
 
 ### デフォルトの動画モデルにする
 
-チャットに専用の動画モデルがない場合に使うモデルは、**用途**ページ(**接続**ページの**メインモデル**の下にある**用途 ›**)の**動画**の役割に設定します。チャット設定では**デフォルトの動画プロバイダー**として表示されます。チャット専用のモデルもデフォルトもなければ、動画の操作時にモデルを選ぶよう警告されます。
+チャットに専用の動画モデルがないときに使うモデルを決めるには、**用途**タブで**動画**の用途を設定します(**接続**ページの**メインモデル**の下の**用途 ›**)。チャット設定では**デフォルトの動画プロバイダー**として表示されます。チャット専用のモデルもデフォルトもなければ、動画の操作時にモデルを選ぶよう警告されます。
 
 ### Video prompting instructions
 
@@ -59,6 +59,8 @@ Game Modeと**Animate illustration**は必ず画像から始まるため、先�
 
 Gemini Omniには解像度の欄がなく、長さはプロンプトの文章に書き込まれます。Google Veoは、参照画像を動かすときに必ず8秒になります。最初と最後のフレームをつなぐのに8秒必要だからです。
 
+<a id="seedance-reference-frames"></a>
+
 ### Seedanceの参照フレーム
 
 Seedanceは、公開Webリンク経由で参照画像を取得する必要があります。ローカルのMarinaraサーバーには公開リンクがないため、そのままのローカル環境ではもう1手順必要です。
@@ -71,7 +73,7 @@ Marinaraサーバーにすでに公開アドレスがある場合は、代わり
 
 ## Galleryから動画を作る
 
-RoleplayとGame Modeのチャットでは、Galleryからシーン動画を作れます。**チャット設定**を開き、**Gallery**(ギャラリー)を展開してください。Galleryには**Images**タブと**Videos**タブがあり、それぞれ件数が表示されます。
+RoleplayとGame Modeのチャットでは、ギャラリーからシーンの動画を作れます。**チャット設定**を開き、**ギャラリー**を展開します。Galleryには**Images**タブと**Videos**タブがあり、それぞれ件数が表示されます。これはチャットのGalleryで、キャラクターカードのGalleryとは別のものです([キャラクターとペルソナのギャラリー](../characters/galleries.md)を参照)。
 
 ### Roleplayの場合
 
@@ -85,12 +87,12 @@ Gallery上部の操作列にある**Video**は、`/video`と同じく、最新�
 
 完成したクリップは、画像がそれより前の返信のものでも、最新の返信の下でその場で再生されます。クリップが自動でフローティングウィンドウに開くことはありません。フローティング表示にするには、**Videos**の**Pin video to chat**(動画をチャットにピン留め)を使います。メッセージからクリップを外すには、その**X**ボタンを使います。外したクリップはGalleryに残ります。
 
-### Game Modeの場合
+### Game Modeでの動作
 
 1. **Images**に画像が1枚以上あることを確かめます。**Illustrate**を使うか、画像をアップロードします。
 2. Gallery上部の操作列で**Video**をクリックします。
 3. **設定 → メディア → 生成のデフォルト設定**で**送信前にプロンプトを確認**がオンになっている場合は、プロンプトを確認または編集し、**Generate**をクリックします。キャンセルした場合、リクエストは送られません。
-4. ボタンが**Generating...**になり、動画生成が進行中であることを知らせるバナーが出ます。
+4. ボタンが**Generating...** になり、動画生成が進行中であることを知らせるバナーが出ます。
 5. 完成すると、クリップが**Videos**に表示されます。
 
 画像がない場合、Marinaraは「Add or generate a gallery image before generating a scene video.」と表示します。画像を作るかアップロードしてから、もう一度試してください。
@@ -101,7 +103,7 @@ Gallery上部の操作列にある**Video**は、`/video`と同じく、最新�
 2. 画像にカーソルを合わせます。
 3. **Animate illustration**ボタン(フィルムのアイコン)をクリックします。
 
-プロンプトの確認がオンの場合、その画像に使われる、組み立て済みのプロンプト、長さ、アスペクト比、解像度が、そのままウィンドウに表示されます。ここでの編集は、そのクリップにだけ適用されます。Roleplayでは、動きを計画するAIが、Illustratorと同じ件数の最近のメッセージを読みます。読み取る範囲は、その画像が属する返信で終わります。繰り返し使うその指示は、**設定 → メディア → プロンプトの上書き**の**Roleplay Gallery Animation Director**です。
+プロンプトの確認がオンの場合、その画像に使われる、組み立て済みのプロンプト、長さ、アスペクト比、解像度が、そのままウィンドウに表示されます。ここでの編集は、そのクリップにだけ適用されます。Roleplayでは、動きを計画するAIが、Illustratorと同じ件数の最近のメッセージを読みます。読み取る範囲は、その画像が属する返信で終わります。繰り返し使うその指示は、**設定 → メディア → プロンプトの上書き**の**Roleplay gallery animation director**です。
 
 **Videos**の各クリップはその場で再生され、長さとモデル名が表示されます。**Pin video to chat**(動画をチャットにピン留め)か**Download scene video**(シーン動画をダウンロード)を使えます。クリップがない場合、タブには**No videos yet**と表示されます。
 
@@ -125,10 +127,10 @@ Gallery上部の操作列にある**Video**は、`/video`と同じく、最新�
 
 Atlas Cloudのモデルが受け付ける設定は一律ではありません。Marinaraはリクエストごとに、`static.atlascloud.ai`で公開されているモデルの入力スキーマを読み込み、デフォルト設定をそれに合わせます。
 
-- 元の画像は、そのモデルが使う画像フィールドに送られます。
-- クリップの長さは、モデルが対応する長さのうち最も近い値に変わります。5秒または10秒だけに対応するモデルでは、デフォルトの8秒は10秒になります。
-- 解像度は、モデルが対応する段階のうち最も近いものに変わります。ピクセル単位のサイズを受け付けるモデルには、アスペクト比と解像度に最も近い`width*height`が送られます。
-- モデルにない設定は省かれ、モデルのデフォルトが使われます。
+- Marinaraは、元の画像をそのモデルが使う画像フィールドに入れます。
+- Marinaraは、クリップの長さをモデルが対応する長さのうち最も近い値に変更します。5秒または10秒だけに対応するモデルでは、デフォルトの8秒は10秒になります。
+- Marinaraは、解像度をモデルが対応する段階のうち最も近いものに変更します。ピクセル単位のサイズを受け付けるモデルには、アスペクト比と解像度に最も近い`width*height`が送られます。
+- Marinaraは、モデルが対応していない設定を省くため、モデルのデフォルトが使われます。
 
 変更された値はすべて、サーバーログの`[video-gen/atlas-cloud] fitted request`で始まる行に記録されます。スキーマを読み取れない場合、Marinaraは従来と同じ汎用リクエストを送ります。
 
@@ -159,9 +161,9 @@ Game Modeには、シーン動画を作る2つ目の場所として**Game Assets
 動画モデルは、チャットごとに**チャット設定 → エージェント → シーン動画**で選びます。
 
 - **Roleplay**では、**シーン動画**カード(「Generate manual MP4 scene videos from gallery images」)が表示されます。操作は、動画モデルの一覧の1つだけです。
-- **Game Mode**では、操作の多い**シーン動画**カード(「Generate MP4 scene videos from game illustrations」)が表示されます。動画モデルの一覧でモデルを選びます。**Gameの動画プロンプト**は、画像をどう動かすかを決めるテンプレートです。組み込みのデフォルトは**Cinematic Scene Video**です。**Edit Video Prompt Presets**では、このチャット用に自分のコピーを追加したり編集したりします。
+- **Game Mode**では、操作の多い**シーン動画**カード(「Generate MP4 scene videos from game illustrations」)が表示されます。動画モデルのリストでモデルを選びます。**Gameの動画プロンプト**は、画像の動き方を決めるテンプレートです。内蔵のデフォルトは**Cinematic Scene Video**です。**動画プロンプトプリセットを編集**を使うと、このチャット用に自分のコピーを追加、編集できます。
 
-**Gameの動画プロンプト**は、Game ModeでGalleryとGame Assetsから手動で作る動画に適用されます。RoleplayのGalleryのアニメーションでは、代わりに**Roleplay Gallery Animation Director**を使います。Storyboardエージェントは、独自のデフォルトの**ストーリーボードの動画プロンプト**を持ちます。チャットごとに、**チャット設定 → エージェント → ストーリーボード**で上書きできます。リセットすると、Storyboardエージェントのデフォルトに戻ります。
+**Gameの動画プロンプト**は、Game ModeでGalleryとGame Assetsから手動で作る動画に適用されます。RoleplayのGalleryのアニメーションでは、代わりに**Roleplay gallery animation director**を使います。Storyboardエージェントは、独自のデフォルトの**ストーリーボードの動画プロンプト**を持ちます。チャットごとに、**チャット設定 → エージェント → ストーリーボード**で上書きできます。リセットすると、Storyboardエージェントのデフォルトに戻ります。
 
 Game Modeのチャットを作成するとき、ビジュアル生成をオンにすると、設定ウィザードの**Features**ステップに動画モデルの選択欄が表示されます。
 
@@ -170,8 +172,8 @@ Game Modeのチャットを作成するとき、ビジュアル生成をオン�
 動画のデフォルトの一部は、アプリ全体の設定です。**Settings → Media**(設定 → メディア)を開き、**動画生成**(「Set default clip lengths and edit reusable video prompts for Game, Gallery, and Calls」)を探します。
 
 - **Scene video fallback length**: 選んだ動画モデルに独自の長さがない場合にだけ使われます。デフォルトは10秒です。範囲は1から60です。
-- **動画生成のプロンプトの上書き**: 繰り返し使う動画プロンプトのテンプレートを編集します。**Roleplay Gallery Animation Director**は、RoleplayのGalleryのクリップを作る前にプロンプトモデルへ送る指示を決めます。その`${durationSeconds}`変数は、クリップの長さに置き換わります。
-- **Videos per reply**(返信ごとの動画数): Conversationのキャラクターが1返信で送れる動画メッセージの数と、IllustratorがRoleplayの1返信に追加するクリップの数です。デフォルトは3です。範囲は1から10です。Conversationの各キャラクターが送るのは最大1本です。グループチャットや、複数の動画をまとめて頼むときのための設定です。値を増やすと、より多くのキャラクターがクリップを送れます。値を下げると、リクエストを節約できます。上限を超えるクリップはスキップされます。`/video`とGalleryの**Video**ボタンは、数に含まれません。
+- **動画生成のプロンプトの上書き**:再利用できる動画プロンプトのテンプレートを編集します。**Roleplayギャラリーのアニメーション監督**では、Roleplayギャラリーのクリップの前にプロンプトモデルへ送る指示を設定します。その`${durationSeconds}`変数は、クリップの長さに置き換わります。
+- **Max videos per reply**(返信ごとの動画数): Conversationのキャラクターが1返信で送れる動画メッセージの数と、IllustratorがRoleplayの1返信に追加するクリップの数です。デフォルトは3です。範囲は1から10です。Conversationの各キャラクターが送るのは最大1本です。この上限は、グループチャットや複数の動画をまとめて頼むときに関係します。値を増やすと、より多くのキャラクターがクリップを送れます。値を下げると、リクエストを節約できます。上限を超えるクリップはスキップされます。`/video`とGalleryの**Video**ボタンは、数に含まれません。
 - **Animated expression length**は、アニメーションする立ち絵スプライトの設定です。[アニメーション表情](animated-expressions.md)を参照してください。
 
 ## 絵コンテ
@@ -204,6 +206,6 @@ Seedanceには、画像への公開リンクが必要です。ローカルサー
 
 - [アニメーション表情](animated-expressions.md)
 - [Storyboardエージェントガイド](../game/storyboard.md)
-- [Game ModeのLTX 2.3絵コンテ](../game/ltx-2-3-storyboards.md)
+- [Game ModeのLTX 2.3絵コンテ](ltx-2-3-storyboards.md)
 - [対応しているAIプロバイダー](../connections/providers-reference.md)
 - [サーバー設定リファレンス](../CONFIGURATION.md)

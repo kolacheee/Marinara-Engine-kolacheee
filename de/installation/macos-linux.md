@@ -1,8 +1,10 @@
 # Installationsanleitung für macOS und Linux
 
+> **Hinweis:** Nimm für eine neue Installation die [Desktop-App](desktop-app.md). Sie braucht weder Node.js noch Git oder einen Browser und kann deine Daten aus einer Installation kopieren, die du schon hast. Ein späteres Release entfernt den Launcher `start.sh`; siehe [Eine bestehende Installation in eine App umziehen](../UPGRADING.md#move-an-existing-install-into-an-app). Der Headless-Betrieb von Marinara (ohne Fenster), zum Beispiel auf einem Server, wird mit [Docker oder Podman](containers.md) weiter unterstützt. Die [manuelle Einrichtung](#manual-setup-without-the-launcher) bleibt.
+
 Installiere Marinara Engine auf einem Mac oder einem Linux-Rechner und starte es mit dem Launcher `start.sh`. Marinara läuft danach auf deinem eigenen Rechner.
 
-## Bevor du anfängst
+## Bevor du loslegst
 
 Du brauchst zwei Werkzeuge:
 
@@ -109,6 +111,8 @@ AUTO_OPEN_BROWSER=false
 
 `./start.sh` aktualisiert Marinara zuerst. Deine Chats, Charaktere und Einstellungen bleiben, wo sie sind. Hast du den Code selbst geändert, legt der Launcher deine Änderungen beiseite und holt sie nach dem Update zurück. Zum Überspringen eines Updates, zur Schaltfläche **Update einspielen** in der App und zu manuellen Befehlen siehe [Marinara Engine aktualisieren](../UPGRADING.md#macos-and-linux).
 
+<a id="manual-setup-without-the-launcher"></a>
+
 ## Manuelle Einrichtung ohne Launcher
 
 Für die meisten ist der Launcher die richtige Wahl. Willst du jeden Schritt selbst ausführen, brauchst du pnpm. Node.js 24 bringt Corepack mit, ein Werkzeug, das pnpm aktiviert. Node.js 25 bringt es nicht mit.
@@ -181,11 +185,12 @@ rm -rf node_modules .pnpm .pnpm-store
 ./start.sh
 ```
 
-Weitere Lösungen findest du unter [Fehlerbehebung in Marinara Engine](../TROUBLESHOOTING.md).
+Weitere Lösungen stehen unter [Fehlerbehebung in Marinara Engine](../TROUBLESHOOTING.md).
 
 ## Verwandte Anleitungen
 
 - [Marinara Engine installieren](../INSTALLATION.md)
+- [Installationsanleitung für die Desktop-App](desktop-app.md)
 - [Marinara Engine aktualisieren](../UPGRADING.md)
 - [Fernzugriff: Anmeldung und IP-Allowlist](../REMOTE_ACCESS.md)
 - [Fehlerbehebung in Marinara Engine](../TROUBLESHOOTING.md)

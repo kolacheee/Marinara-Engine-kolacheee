@@ -11,7 +11,7 @@ Se você ainda não conhece o Noodle, leia antes [Noodle: a linha do tempo socia
 3. Escolha uma página com os botões abaixo do cabeçalho.
 
 | Página | Seções |
-|---|---|
+| --- | --- |
 | **General** (geral) | [Refresh](#refresh), [Translation](#translation) |
 | **Timeline** (linha do tempo) | [Activity](#activity), [Image Generation](#image-generation) |
 | **Participants** (participantes) | [Invites](#invites), [Usuários aleatórios](#random-users) (**Ambient Profiles**), [Active Accounts](#active-accounts) |
@@ -21,9 +21,9 @@ Todas as configurações do Noodle são globais. Elas valem para todas as person
 
 ## Refresh
 
-A atualização é o momento em que a IA escreve um lote de posts, respostas, reposts e curtidas para as contas convidadas. Esta seção define o modelo com que Noodle escreve e a frequência com que ele se atualiza sozinho.
+A atualização é o momento em que a IA escreve um lote de posts, respostas, reposts e curtidas para as contas convidadas. Esta seção define o modelo com que Noodle escreve e a frequência com que Noodle se atualiza sozinho.
 
-- **Generation model** (modelo de geração): o modelo que Noodle usa para escrever posts, respostas, reposts, curtidas e o texto dos perfis. Ele começa não definido, com o texto de exemplo **Choose connection**. Você precisa escolher um antes de qualquer atualização rodar. Um modelo capaz de ver imagens também recebe até oito imagens recentes e relevantes de posts e comentários. Um modelo só de texto que recuse essas imagens é chamado de novo sem elas.
+- **Generation model** (modelo de geração): o modelo que Noodle usa para escrever posts, respostas, reposts, curtidas e o texto dos perfis. Ele começa não definido, com o texto de exemplo **Choose connection**. Você precisa escolher um antes de qualquer atualização rodar. Um modelo capaz de ver imagens também recebe até oito imagens recentes e relevantes de posts e comentários. Se um modelo só de texto recusar as imagens, Noodle tenta de novo sem elas.
 - **Refreshes/day** (atualizações por dia): de 0 a 24, padrão **2**. Quantas atualizações automáticas rodam por dia. 0 as desliga. Isso não limita as atualizações manuais.
 
 ### Programação automática
@@ -34,7 +34,7 @@ As atualizações automáticas rodam dentro do servidor, então a página do Noo
 
 ## Translation
 
-**Translate posts automatically** (traduzir posts automaticamente) vem **off** por padrão e exige o Noodle 1.5.0 ou mais recente. Ele mostra uma tradução abaixo de cada post e comentário que não foi escrito pelas suas personas, sem precisar clicar em **Translate** (traduzir) em cada um. Noodle usa os padrões do tradutor salvos nas configurações de **Translation** de um chat, com **Save translator defaults** (salvar padrões do tradutor). Sem padrões salvos, ele traduz para o inglês com o Google Translate. Veja [Tradução de mensagens](../integrations/message-translation.md). Um texto que já está no idioma de destino não ganha uma cópia extra, uma tradução que você oculta continua oculta, e desativar o botão interrompe as traduções que ainda estão na fila.
+**Translate posts automatically** (traduzir posts automaticamente) vem **off** por padrão. Ele mostra uma tradução abaixo de cada post e comentário que não foi escrito pelas suas personas, sem precisar clicar em **Translate** (traduzir) em cada um. Noodle usa os padrões do tradutor salvos nas configurações de **Translation** de um chat, com **Save translator defaults** (salvar padrões do tradutor). Sem padrões salvos, ele traduz para o inglês com o Google Translate. Veja [Tradução de mensagens](../integrations/message-translation.md). Um texto que já está no idioma de destino não ganha uma cópia extra, uma tradução que você oculta continua oculta, e desativar o botão interrompe as traduções que ainda estão na fila.
 
 As traduções ficam guardadas neste navegador, tanto as automáticas quanto as feitas com **Translate**. Elas voltam depois de uma atualização, de sair do Noodle ou de recarregar a página. Outro dispositivo, ou um navegador cujos dados foram limpos, traduz tudo de novo. O botão **Reset Noodle Timeline** também esquece essas traduções.
 
@@ -75,7 +75,7 @@ Noodle escolhe as contas ativas antes de preparar os perfis de estreia. Só os p
 Cada campo limita o que uma única atualização pode criar. Use 0 em um campo para impedir aquele tipo de atividade.
 
 | Campo | Padrão | Faixa |
-|---|---|---|
+| --- | --- | --- |
 | **Posts** | 8 | 0 a 100 |
 | **Replies** | 12 | 0 a 200 |
 | **Reposts** | 4 | 0 a 100 |
@@ -98,13 +98,13 @@ Esta seção deixa o Noodle anexar imagens feitas por IA a alguns posts. Ela exi
 
 Se não funcionou: com a geração de imagens ativada, mas sem um modelo de imagem utilizável, a atualização é bloqueada com "Choose an image generation connection for Noodle first." Uma imagem que falha é tentada mais uma vez. Se falhar de novo, a atualização segue e publica um post limpo, só com texto.
 
-O modelo desses prompts de imagem se chama **Noodle Post Image**. Edite-o em **Configurações → Mídia → Substituições de prompt**. As suas instruções de imagem entram nesse modelo, e o resultado passa pelo seu perfil de estilo. Veja [Prompt Overrides para imagem e vídeo](../prompts/prompt-overrides.md) e [Perfis de estilo de imagem](../media/style-profiles.md). A Professor Mari não tem card de personagem, então as imagens dos posts dela usam o avatar e a arte de referência embutidos.
+O modelo desses prompts de imagem se chama **Noodle Post Image**. Edite-o em **Configurações → Mídia → Substituições de prompt**. As suas instruções de imagem entram nesse modelo, e o resultado passa pelo seu perfil de estilo. Veja [Prompt Overrides para imagem e vídeo](../media/prompt-overrides.md) e [Perfis de estilo de imagem](../media/style-profiles.md). A Professor Mari não tem card de personagem, então as imagens dos posts dela usam o avatar e a arte de referência embutidos.
 
 ## Image Understanding
 
 Esta seção decide como quem escreve a linha do tempo vê as imagens que já estão nela.
 
-- **Show images to the writer** (mostrar as imagens a quem escreve): padrão **on**. Quem escreve recebe até oito imagens recentes da linha do tempo, quando o modelo dele aceita imagens. Desligado, não recebe nenhuma.
+- **Show images to the writer** (mostrar as imagens a quem escreve): padrão **on**. Quem escreve recebe até oito imagens recentes da linha do tempo, quando o modelo dele aceita imagens. Com a opção desativada, quem escreve não recebe imagens.
 - **Image captioning** (descrição automática de imagens): um modelo com visão descreve as imagens da linha do tempo, para que um modelo de escrita só de texto também consiga acompanhá-las. Até você mudar essa opção, ela segue a configuração de descrição automática do **Generation model**. **Use connection default** (usar o padrão da conexão) volta para ela.
 - **Captioning model** (modelo de descrição): aparece quando a descrição automática está ligada. **Use Noodle generation connection** (usar a conexão de geração do Noodle) usa o **Generation model**. Escolha outro quando esse modelo não conseguir ver imagens.
 
@@ -129,7 +129,7 @@ Essa substituição cobre apenas a voz e o tom. As regras que mantêm uma atuali
 
 ## Carryover
 
-A seção **Carryover** (transferência) empurra a atividade recente do Noodle para os seus chats. Com ela ativada, o prompt do chat ganha um bloco "Recent Social Media Activity" sobre o que os seus personagens fizeram no Noodle.
+A seção **Carryover** (transferência) acrescenta a atividade recente do Noodle para os seus chats. Com ela ativada, o prompt do chat ganha um bloco "Recent Social Media Activity" sobre o que os seus personagens fizeram no Noodle.
 
 - **Carryover to chats**: três botões liga/desliga, todos **off** por padrão: **Conversations**, **Roleplays** e **Games**. Ative os modos que devem receber a atividade do Noodle.
 - **Carry hours** (horas transferidas): de 1 a 720, padrão **48**. Até quantas horas atrás Noodle procura atividade.
@@ -156,7 +156,7 @@ O Noodle e os chats podem compartilhar contexto em duas direções. Ativar um do
 
 Use um dos dois sozinho ou os dois juntos.
 
-## Resolução de problemas
+## Solução de problemas
 
 - **Uma atualização não gera nada**: escolha um **Generation model**, convide pelo menos um personagem (ou ative os usuários aleatórios) e leia o erro na seção **Refresh**.
 - **As atualizações automáticas não acontecem**: coloque **Refreshes/day** acima de 0, mantenha Marinara em execução e confira os horários previstos e o fuso horário em **Automatic schedule**. Se aparecer um erro, resolva o problema da conta ou do limite de requisições e deixe a nova tentativa rodar.
@@ -169,7 +169,7 @@ Use um dos dois sozinho ou os dois juntos.
 ## Configurações e valores padrão
 
 | Configuração | Padrão | Faixa ou opções |
-|---|---|---|
+| --- | --- | --- |
 | **Generation model** | nenhum | qualquer modelo de texto (obrigatório para a atualização) |
 | **Professor Mari participates** | on | on ou off |
 | **Refreshes/day** | 2 | 0 a 24 (0 desliga as atualizações automáticas) |

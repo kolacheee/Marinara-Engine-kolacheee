@@ -12,6 +12,8 @@ Avant de commencer : il te faut un fichier de fiche de personnage sur ton appare
 4. Attends la liste des résultats dans le bandeau. Chaque fichier affiche une coche verte, ou une marque rouge avec une erreur. Le texte est `Imported "Name"`, `Imported "Name" with its embedded lorebook` ou `Imported "Name" without creating the embedded lorebook`.
 5. Chaque personnage importé propose **Ouvrir** (son éditeur) et **Start a chat** (démarrer un chat) sous sa ligne, et un message avec **Ouvrir** apparaît aussi quand une seule fiche a été importée. Tu peux aussi retrouver le nouveau personnage dans **Personnages**. Clique sur **Fermer** ou **×** pour masquer le bandeau.
 
+La fenêtre reste ouverte avec une liste de résultats quand quelque chose demande ton attention : un fichier a échoué (une marque rouge avec une erreur), tu as ignoré une fiche, un lorebook intégré n'a pas pu être créé, ou **Split description into fields** a déplacé du texte.
+
 Marinara accepte quatre types de fichiers :
 
 | Type de fichier | De quoi il s'agit |
@@ -24,6 +26,8 @@ Marinara accepte quatre types de fichiers :
 Un export Marinara conserve le plus de détails. Les autres types viennent de SillyTavern, Chub, Risu et d'outils similaires.
 
 Si ça n'a pas marché : lis le message rouge à côté du fichier. Les autres fichiers du lot sont tout de même importés.
+
+<a id="import-options"></a>
 
 ### Options d'import
 
@@ -50,6 +54,8 @@ La date **Créé** d'un personnage importé correspond à la création de sa fic
 
 Les scripts regex sont de petites règles de remplacement de texte. Garde **Character only**, sauf si tu veux ces règles partout. La répartition ne touche pas aux fiches de narrateur, d'univers ou à plusieurs personnages.
 
+<a id="cards-with-a-built-in-lorebook"></a>
+
 ### Fiches avec un lorebook intégré
 
 Un lorebook est un ensemble de faits de contexte que l'IA consulte pendant un chat. Si une fiche en contient un et que **Lorebooks** est réglé sur **Demander**, l'import s'interrompt et affiche **Lorebook intégré trouvé**. Chaque fichier est listé avec son nombre d'entrées. Choisis une option pour tout le lot :
@@ -64,9 +70,11 @@ Pendant que l'import attend une réponse ici ou dans **Déjà dans ta bibliothè
 
 Pour déplacer une installation SillyTavern entière, utilise l'importateur par lot dans **Paramètres**, sur l'onglet **Imports**. Il récupère ensemble les personnages, les chats, les presets et les lorebooks. Voir [Importer depuis SillyTavern](../data/importing-from-sillytavern.md).
 
+<a id="update-a-character-you-already-have"></a>
+
 ## Mettre à jour un personnage que tu as déjà
 
-Quand l'auteur d'une fiche publie une nouvelle version, tu peux mettre à jour ta copie sur place au lieu d'en ajouter une deuxième. Le personnage conserve ses chats, ses souvenirs, sa galerie, ses sprites, son dossier, son étoile de favori, ses couleurs et tes propres tags. Sa fiche actuelle est d'abord enregistrée dans **Historique des versions** (même si l'enregistrement automatique des versions est désactivé), pour que tu puisses revenir en arrière.
+Quand l'auteur d'une fiche publie une nouvelle version, tu peux mettre à jour ta copie sur place au lieu d'en ajouter une deuxième. Le personnage conserve son **Title / comment** (titre / commentaire), ses chats, ses souvenirs, sa galerie, ses sprites, son dossier, son étoile de favori, ses couleurs et tes propres tags. Sa fiche actuelle est d'abord enregistrée dans **Historique des versions** (même si l'enregistrement automatique des versions est désactivé), pour que tu puisses revenir en arrière.
 
 ### Depuis le bandeau d'import
 
@@ -79,7 +87,7 @@ Quand l'auteur d'une fiche publie une nouvelle version, tu peux mettre à jour t
    - **Passer cette fiche** : l'ignorer.
 4. Choisis si tu veux **Utiliser l'image de la nouvelle fiche**, et ce qu'il faut faire des **Notes du créateur** (voir ci-dessous).
 5. Clique sur le bouton sous les choix. Pour une seule fiche, il indique ce qu'il fera (**Mettre à jour "Name"**, **Ajouter comme nouveau personnage** ou **Passer cette fiche**) ; pour plusieurs, il indique **Continuer**. **Annuler** ignore les fiches, et le résultat indique combien ont été ignorées. Si la fiche contient un lorebook intégré, l'étape suivante te demande quoi en faire comme d'habitude. Le lorebook lié au personnage mis à jour reçoit les nouvelles entrées, sans être copié une deuxième fois.
-6. Le résultat indique `Updated "Name". Its old card is in Version history.`
+6. La fenêtre se ferme et un message indique `Updated "Name". Its old card is in Version history.` Si tu as ignoré une fiche, la fenêtre reste ouverte et affiche les résultats.
 
 ### Depuis l'éditeur de personnage
 
@@ -131,6 +139,8 @@ Si le personnage a un lorebook lié depuis **Lorebooks** qui n'est pas intégré
 - Un lorebook de **monde** (ou tout lorebook qui n'est pas un lorebook de personnage) est toujours lié, jamais intégré : aucun format ne le contient donc. La fenêtre propose pour chacun un bouton **Exporter**, qui le télécharge dans son propre fichier Compatible JSON à envoyer avec la fiche.
 
 Les deux formats **Compatible** ajoutent les champs **Backstory** (histoire du personnage) et **Appearance** (apparence) non vides à la **Description** standard, pour que les autres applications conservent ces informations. Ta fiche enregistrée ne change pas.
+
+Les trois formats conservent le **Title / comment** du personnage, la courte note sous son nom. Si tu importes le fichier dans Marinara comme nouveau personnage, ou si quelqu'un avec qui tu partages la fiche le fait, ce personnage a la même note. Les autres applications l'ignorent.
 
 La [Préparation du joueur](interactive-onboarding.md) d'une fiche est conservée par **Marinara Native** et **Compatible PNG Card** : la fiche pose donc toujours ses questions quand quelqu'un l'importe dans Marinara. **Compatible JSON** l'omet.
 

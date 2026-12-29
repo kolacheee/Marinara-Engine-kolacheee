@@ -14,7 +14,7 @@ Das Fenster **Achievements** öffnet sich. Ganz oben steht eine Übersicht wie *
 
 - Eine gesperrte Karte zeigt **?????** und ein Schloss-Symbol. Was sie enthält, kannst du erst nach dem Freischalten lesen.
 - Eine freigeschaltete Karte trägt die Markierung **unlocked**.
-- Eine Karte mit Zielwert zeigt außerdem eine Zeile **Progress** (Fortschritt) und einen Balken.
+- Eine Karte mit Zielwert zeigt außerdem eine Zeile **Fortschritt** und einen Balken.
 
 Das Widget **Achievements** zeigt einen Zähler wie **12 von 52 entsperrt**, deine Errungenschaft unter **Last obtained** (zuletzt erhalten) und die unter **Closest next** (als Nächstes in Reichweite). Solange es lädt, steht dort **Checking the collection...**. Ein Klick darauf öffnet das Fenster. Siehe [Home-Widgets](welcome.md#home-widgets).
 
@@ -28,7 +28,7 @@ Marinara hat 52 integrierte Errungenschaften: 24 in der Tabelle unten, in vier K
 
 | Errungenschaft | Kategorie | So schaltest du sie frei |
 | --- | --- | --- |
-| **Fleißiger Schüler** | Meilenstein | Schließ das Tutorial beim ersten Start mit **Erste Schritte** ab (oder mit dem **X** auf seiner letzten Karte oder **Erklär mir die KI-Grundlagen**). **Überspringen** zählt nicht. Siehe [Das Tutorial für den ersten Start](tutorial.md#skip-the-tutorial). |
+| **Fleißiger Schüler** | Meilenstein | Schließ das Tutorial für den Einstieg mit **Erste Schritte** ab (oder mit dem **X**, **Erklär mir die KI-Grundlagen** oder **Einführung ins KI-Roleplay** auf der letzten Karte). **Überspringen** zählt nicht. Siehe [Das Tutorial für den ersten Start](tutorial.md#skip-the-tutorial). |
 | **Hello World** | Milestone | Schick deine erste Nachricht an Professor Mari. |
 | **Please Handle With Care** | Milestone | Zieh das Bild von Professor Mari über den Bildschirm. |
 | **One Of Us** | Community | Klick auf das Lesezeichen **Discord** oder auf den Link **Discord** im Widget **Community**. |
@@ -45,6 +45,8 @@ Marinara hat 52 integrierte Errungenschaften: 24 in der Tabelle unten, in vier K
 - **Collection** zählt alles dieser Art in deiner Bibliothek, auch Importiertes und Heruntergeladenes. Bei **Hoarder** zählt der mitgelieferte Charakter Professor Mari nie mit.
 - Bei den Community-Errungenschaften reicht der Besuch des Links. Auf der anderen Seite musst du dich nicht anmelden.
 
+<a id="explorer-achievements"></a>
+
 ## Entdecker-Errungenschaften
 
 Wenn du alle Aufgaben einer Tour unter **Zum Ausprobieren** erledigst, schaltest du die Errungenschaft dieser Tour in der Kategorie **Entdecker** frei. Jede Tour hat eine: **Frisch aus dem Ofen** für Grundlagen, danach **Ein ganzes Ensemble**, **Immer schön lächeln**, **Daueronline**, **Bühne frei!**, **Hüter des Wissens**, **Vom Plot beschützt**, **Auf die Würfel, fertig, los!**, **Prompt-Flüsterer**, **Schöner wohnen** und **Mit Pauken und Trompeten**. Im neuen Layout kommen **Tab-Sammler** und **Gut angezogen** dazu. **Ordnung muss sein** und **Dem Sturm auf der Spur** gehörten zu Touren, die in Dein Arbeitsbereich und Themes aufgegangen sind: Wenn du sie verdient hast, bleiben sie erhalten, aber du kannst sie nicht mehr neu verdienen. Übersprungene Aufgaben zählen nicht; hake eine Aufgabe also ab, wenn du sie erledigt hast. Siehe [Erste Schritte](welcome.md#things-to-try).
@@ -56,6 +58,8 @@ Auch die Tour **KI-Grundlagen** und jede Gruppe unter **Vertiefungen** haben ein
 Installierte Agenten können eigene Errungenschaften hinzufügen. Sie erscheinen im selben Fenster nach den mitgelieferten, unter einer Überschrift wie **From Noodle** (von Noodle). Für sie gelten dieselben Regeln, und ein Agent kann eigene Abzeichenbilder zeigen.
 
 Entfernst du einen Agenten, verschwindet sein Abschnitt, und deine Freischaltungen bleiben erhalten. Installierst du ihn erneut, erscheinen sie wieder als freigeschaltet. Der Zähler oben schließt die Agenten ein, die du installiert hast.
+
+<a id="turn-achievements-on-or-off"></a>
 
 ## Errungenschaften ein- oder ausschalten
 
@@ -72,7 +76,7 @@ Marinara prüft deine Zählerstände, sobald eine erfasste Aktion passiert, etwa
 - Schaltet eine Aktion ein Abzeichen frei und ist die Einstellung eingeschaltet, nennt eine Einblendung mit dem Titel **Achievement unlocked** das Abzeichen, zum Beispiel **Hoarder II**.
 - Das Öffnen des Fensters kann Abzeichen freischalten, die du schon auf anderem Weg verdient hast. Das geschieht still: Die Karte erscheint als freigeschaltet, ohne Einblendung.
 - Ein freigeschaltetes Abzeichen bleibt freigeschaltet, auch wenn du später Chats, Charaktere, Lorebooks oder Personas löschst.
-- Der Balken **Progress** auf einer freigeschalteten Karte zeigt deinen aktuellen Zählerstand. Eine Karte kann also **2 / 5** zeigen, obwohl das Abzeichen verdient ist. Das ist normal.
+- Der Balken **Fortschritt** auf einer freigeschalteten Karte zeigt deinen aktuellen Zählerstand. Eine Karte kann also **2 / 5** zeigen, obwohl das Abzeichen verdient ist. Das ist normal.
 
 Eine Schaltfläche zum Zurücksetzen der Errungenschaften gibt es nicht.
 

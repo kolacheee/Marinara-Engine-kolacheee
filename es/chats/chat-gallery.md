@@ -20,6 +20,8 @@ En la parte superior de la sección, los botones de acción aparecen solo cuando
 
 Debajo de los botones está la zona **Subir imágenes**. Arrastra imágenes a esa zona para agregar tus propias imágenes a la Gallery de este chat.
 
+<a id="per-image-actions"></a>
+
 ### Acciones por imagen
 
 Pasa el puntero sobre una imagen en la pestaña **Images**, o tócala en un teléfono, para ver sus acciones:
@@ -32,6 +34,8 @@ Pasa el puntero sobre una imagen en la pestaña **Images**, o tócala en un tel�
 - El botón de etiqueta en la esquina superior izquierda de la imagen: **Use as background** (Usar como fondo) la etiqueta como fondo y pregunta qué lugares muestra, como `John's bedroom`.
 - **Add to a character's or persona's gallery** (Agregar a la galería de un personaje o una persona), el botón con una silueta: conserva la imagen en la galería del propio personaje o de la persona (el perfil que te representa), para que se conserve más allá de este chat. Su etiqueta de fondo y sus lugares también se conservan, y la imagen acompaña a ese personaje en todos los chats. Consulta [Fondos que acompañan a un personaje](../roleplay/backgrounds.md#backgrounds-that-follow-a-character).
 - **Delete gallery image** (Eliminar imagen de la galería): elimina la imagen después de que lo confirmes.
+
+<a id="regenerating-an-image"></a>
 
 ### Regenerar una imagen
 
