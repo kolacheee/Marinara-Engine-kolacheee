@@ -5769,7 +5769,8 @@ export interface RulesetHolderEnding {
   attacks?: true;
   casts?: string[];
   castsAtFoes?: true;
-  moves?: true;
+  moves?: true | { over: number };
+  defends?: true;
   acts?: true;
   uses?: string[];
   downed?: true;
@@ -5789,8 +5790,11 @@ const holderEndingSchema: z.ZodType<RulesetHolderEnding, unknown> = z
      *  aimed at a foe, or an area or a harm that catches one. 5e's Sanctuary ends on a spell that
      *  affects an enemy, not on Cure Wounds cast on a friend. */
     castsAtFoes: z.literal(true).optional(),
-    /** Its holder moving (Capability API 1.303): 5e's One with Shadows. */
-    moves: z.literal(true).optional(),
+    /** Its holder moving (Capability API 1.303): 5e's One with Shadows. `{ "over": 1 }` (Capability API 1.919): only
+     *  walking farther than that in one turn, in the ruleset's distance. */
+    moves: z.union([z.literal(true), z.object({ over: z.number().finite().gt(0).max(10000) }).strict()]).optional(),
+    /** Its holder rolling to defend themselves (Capability API 1.919), with `combat.attackRoll.defend`. */
+    defends: z.literal(true).optional(),
     /** Its holder taking any action or reaction after the one that put it on (Capability API 1.303). */
     acts: z.literal(true).optional(),
     /** Its holder using one of these (Capability API 1.307): a creature's own actions by id, or catalog
@@ -9665,6 +9669,8 @@ const creatureActionFullSchema = z
      *  this attack, in place of the spend's own cost, and how much soak it goes through. */
     criticalCost: z.number().int().min(1).max(10).optional(),
     pierce: z.number().int().min(1).max(100).optional(),
+    /** The target's armor is divided by this before it takes anything off (Capability API 1.919). */
+    armorDivisor: z.number().min(0.1).max(100).optional(),
     /** The amount simply lands: no roll to make. */
     autoHit: z.boolean().optional(),
     damage: creatureDamageSchema.optional(),
@@ -10941,7 +10947,14 @@ const creatureFields = {
   hardness: z.number().int().min(0).max(100).optional(),
   /** The dice it throws to defend itself (Capability API 1.885), where `combat.pool.defend` has rolls; or
    *  the number it rolls at or under to turn a hit aside, where `combat.attackRoll.defend` is (1.893). */
-  defend: z.number().int().min(0).max(100).optional(),
+  defend: z
+    .union([
+      z.number().int().min(0).max(100),
+      /** One number for each of the rolls of `combat.attackRoll.defend` it has, by id (Capability API 1.919). Each answers
+       *  the attacks its roll answers, and wears down as a character's does. */
+      z.record(z.string(), z.number().int().min(0).max(100)),
+    ])
+    .optional(),
   /** Its hands are not free: an action's `twoHanded` alternative does not hold (Capability API 1.102),
    *  as a 5e hobgoblin with a shield swings its longsword one-handed. */
   shield: z.literal(true).optional(),
@@ -12074,6 +12087,7 @@ export interface RulesetItemAttackMode {
   toHit?: number;
   target?: number;
   targets?: number;
+  moreHits?: { per: number; most: number };
   range?: { normal: number; long?: number };
   plus?: RulesetItemPlusClause[];
   line?: {
@@ -12101,6 +12115,13 @@ const itemAttackModeSchema: z.ZodType<RulesetItemAttackMode, unknown> = z
     toHit: z.number().int().min(-20).max(20).optional(),
     target: z.number().int().min(-10).max(10).optional(),
     targets: z.number().int().min(1).max(20).optional(),
+    /** One roll for several shots at one target (Capability API 1.919), with `combat.attackRoll.under`: one more of them
+     *  hits for every `per` points the roll is under the skill, `most` in all. A successful defense takes away one hit
+     *  and one more for each point it is made by. Automatic fire and the weapon's recoil. */
+    moreHits: z
+      .object({ per: z.number().int().min(1).max(20), most: z.number().int().min(2).max(100) })
+      .strict()
+      .optional(),
     /** How far it reaches in this mode, in the ruleset's own distance (Capability API 1.190):
      *  a javelin of lightning hurled as a bolt to 120 feet. */
     range: z
@@ -12396,6 +12417,9 @@ export const rulesetItemAttackSchema = z
      *  this weapon, in place of the spend's own cost, and how much soak it goes through. */
     criticalCost: orItemStat(z.number().int().min(1).max(10)).optional(),
     pierce: orItemStat(z.number().int().min(1).max(100)).optional(),
+    /** The target's armor is divided by this before it takes anything off (Capability API 1.919), with
+     *  `combat.attackRoll.armor`: a laser's 2. */
+    armorDivisor: z.number().min(0.1).max(100).optional(),
     /** A condition the target takes when the harm the blow dealt reaches `atLeast`, for `rounds` of
      *  their own turns or until something takes it off. `atLeast: 0` (Capability API 1.511) is any
      *  hit, harm or not: a net's restraint. */
@@ -14180,6 +14204,11 @@ const combatModifierBaseSchema = z
     /** A hit by the holder's attack is a critical hit (Capability API 1.544), where the change
      *  reaches: Assassinate's "any hit you score against a creature that is surprised". */
     critical: z.literal(true).optional(),
+    /** The highest skill an attack is rolled at while this holds (Capability API 1.919), with `attackRoll.under`: 9 for a
+     *  blow struck on the run. The holder's own attacks only. */
+    skillMost: z.number().int().min(1).max(1000).optional(),
+    /** Half or double speed rounds up (Capability API 1.919). */
+    round: z.literal("up").optional(),
     /** What a card says it does, in place of the phrase the Engine composes from the rest (Capability
      *  API 1.378): 5e's Fey Ancestry, "advantage on saves against being charmed". */
     label: promptSafeText(120).optional(),
@@ -14408,6 +14437,7 @@ function modifiersTakeNoPerValue(
 export interface RulesetConditionValue {
   max: number;
   decreases?: { at: "turn-start" | "turn-end"; by: number };
+  adds?: true;
 }
 const conditionValueSchema: z.ZodType<RulesetConditionValue, unknown> = z
   .object({
@@ -14416,6 +14446,9 @@ const conditionValueSchema: z.ZodType<RulesetConditionValue, unknown> = z
       .object({ at: z.enum(["turn-start", "turn-end"]), by: z.number().int().min(1).max(100) })
       .strict()
       .optional(),
+    /** Put on again, the numbers add up, to `max` at most (Capability API 1.919): an attacker who studies the same
+     *  opponent turn after turn. */
+    adds: z.literal(true).optional(),
   })
   .strict()
   .superRefine((value, ctx) => {
@@ -16048,6 +16081,20 @@ const combatConditionSchema = z
     /** A bare roll of the attack dice at the end or start of each of its holder's turns, with nothing added, ends it at
      *  `difficulty` or more (Capability API 1.913), whoever put it on: a flat check of 15 against persistent damage.
      *  It is rolled after what the condition harms with, and the end of the fight ends it too. */
+    /** A roll of the attack dice at or under this number at the end or start of each of its holder's turns ends it
+     *  (Capability API 1.919), with `attackRoll.under`: stunning shaken off with Health. A creature reads an ability of
+     *  its own. */
+    recovers: z
+      .object({
+        check: rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>,
+        at: z.enum(["turn-end", "turn-start"]),
+        bonus: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+      })
+      .strict()
+      .optional(),
+    /** Under `combat.economy.step`, the share of its holder's full movement that goes with an action in place of the step
+     *  (Capability API 1.919): 0.5 for an all-out attack. */
+    stepShare: z.number().gt(0).max(1).optional(),
     flatEnds: z
       .object({ difficulty: z.number().int().min(1).max(1000), at: z.enum(["turn-end", "turn-start"]) })
       .strict()
@@ -17647,6 +17694,113 @@ const combatInjuriesSchema = z
   })
   .strict();
 
+/** A table thrown on after a critical hit or a critical miss (Capability API 1.919): the first result whose `upTo`
+ *  holds the total is what happens; the last has none and takes everything above. */
+const combatCriticalResult = {
+  upTo: z.number().int().min(-1000).max(1000).optional(),
+  label,
+  text: promptSafeText(300).optional(),
+  condition: sheetId.optional(),
+  /** How many of its holder's turns the condition stays; without it, until something takes it off. */
+  rounds: z.number().int().min(1).max(10).optional(),
+  /** What they hold in these slots, or with these tags, falls to the ground. */
+  drops: z
+    .object({ slots: z.array(sheetId).min(1).max(8).optional(), tags: z.array(sheetId).min(1).max(8).optional() })
+    .strict()
+    .optional(),
+};
+const combatCriticalHitsSchema = z
+  .object({
+    label,
+    dice: catalogDice,
+    results: z
+      .array(
+        z
+          .object({
+            ...combatCriticalResult,
+            /** The harm that many times over. */
+            times: z.number().int().min(2).max(5).optional(),
+            /** Every die of the harm at its highest face. */
+            greatest: z.literal(true).optional(),
+            /** The target's armor counts for this share of itself. */
+            armorTimes: z.number().min(0).max(1).optional(),
+            /** Whatever gets past the armor counts as a major wound. */
+            major: z.literal(true).optional(),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(20),
+  })
+  .strict();
+const combatCriticalMissesSchema = z
+  .object({
+    label,
+    from: z.number().int().min(1).max(1000),
+    below: z
+      .object({ skill: z.number().int().min(1).max(1000), from: z.number().int().min(1).max(1000) })
+      .strict()
+      .optional(),
+    by: z.number().int().min(1).max(100).optional(),
+    dice: catalogDice,
+    results: z.array(z.object(combatCriticalResult).strict()).min(1).max(20),
+  })
+  .strict();
+/** One way to make a weapon attack (Capability API 1.919): what it adds to the attack roll (`toHit`) and to the
+ *  target's defense roll (`defense`), what the armor there takes off beside the target's own (`armor`), and what
+ *  harm that gets past it is multiplied by there (`wounds`, by kind, and `all` for the kinds it does not name).
+ *  `kinds` offers it only to weapons with that kind of harm. `limb` is a part that can only lose `over` of the
+ *  maximum: what goes past that is lost, and the condition is put on. `major` moves the roll against a major wound. */
+const combatAimSchema = z
+  .object({
+    id: sheetId,
+    label: promptSafeText(40),
+    toHit: z.number().int().min(-20).max(20).default(0),
+    defense: z.number().int().min(-20).max(20).optional(),
+    armor: z.number().int().min(0).max(100).optional(),
+    wounds: z.record(z.string(), z.number().min(0.25).max(10)).optional(),
+    kinds: z.array(z.string().trim().min(1).max(80)).min(1).max(12).optional(),
+    limb: z
+      .object({ over: z.number().gt(0).max(1), condition: sheetId })
+      .strict()
+      .optional(),
+    major: z.number().int().min(-20).max(20).optional(),
+  })
+  .strict();
+const combatWoundedSchema = z
+  .object({
+    shock: z
+      .object({
+        condition: sheetId,
+        per: z.number().int().min(1).max(100).optional(),
+        /** Nobody whose sheet reads above 0 here feels it. */
+        unless: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+      })
+      .strict()
+      .optional(),
+    major: z
+      .object({
+        over: z.number().gt(0).max(1),
+        check: rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>,
+        /** Added to the number to roll, read off the sheet. */
+        bonus: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+        failed: z.array(sheetId).min(1).max(4),
+        badly: z
+          .object({ by: z.number().int().min(1).max(100), condition: sheetId })
+          .strict()
+          .optional(),
+      })
+      .strict()
+      .optional(),
+    /** Below this share of its health a creature without a sheet has half its movement and half of the defense rolls
+     *  named here, rounded up. */
+    slowed: z
+      .object({ below: z.number().gt(0).max(1), rolls: z.array(sheetId).max(4).default([]) })
+      .strict()
+      .optional(),
+  })
+  .strict();
+
 /** Optional, and absent rather than empty, for the same reason as `catalogs`: a ruleset that says
  *  nothing about combat is read exactly as it was before this block existed. A ruleset may carry
  *  both `combat` and `battle`; the bridge simply never runs for one whose fights follow its own
@@ -17757,9 +17911,28 @@ const combatObjectSchema = z
           .object({
             critical: z.number().int().min(0).max(100).default(4),
             fumble: z.number().int().min(1).max(1000).default(17),
+            /** A higher total that is still a critical hit for a skill of at least `skill` (Capability API 1.919):
+             *  `[{ "skill": 15, "upTo": 5 }, { "skill": 16, "upTo": 6 }]`. */
+            criticalBy: z
+              .array(
+                z
+                  .object({ skill: z.number().int().min(1).max(1000), upTo: z.number().int().min(0).max(1000) })
+                  .strict(),
+              )
+              .min(1)
+              .max(8)
+              .optional(),
           })
           .strict()
           .optional(),
+        /** What else a critical hit does, thrown on a table (Capability API 1.919), with `under`. */
+        criticalHits: combatCriticalHitsSchema.optional(),
+        /** What a critical miss does to whoever made it, thrown on a table (Capability API 1.919), with `under`: a total of
+         *  `from` or more, one of `below.from` or more for a skill under `below.skill`, or `by` more than the skill. */
+        criticalMisses: combatCriticalMissesSchema.optional(),
+        /** Ways a character may make any weapon attack (Capability API 1.919), with `under`, each picked as the attack is
+         *  chosen: a blow at one part of the body, or one that is harder to defend against. */
+        aims: z.array(combatAimSchema).min(1).max(12).optional(),
         /** What a target rolls, at or under, to turn aside an attack that hit (Capability API 1.893), with
          *  `under`: the best of these numbers that may answer the blow, read off the sheet as the fight
          *  begins, plus what adds to its defense. `blows` keeps one to close or to ranged attacks, and
@@ -17776,6 +17949,9 @@ const combatObjectSchema = z
                     value: rulesetValueRefSchema,
                     blows: z.enum(["melee", "ranged"]).optional(),
                     armed: z.literal(true).optional(),
+                    /** Not against an attack with one of these qualities (Capability API 1.919), such as a tag of the
+                     *  weapon item: nobody blocks a bullet. */
+                    notAgainst: z.array(sheetId).min(1).max(8).optional(),
                     /** What using it wears it down until the defender's next turn (Capability API 1.909): `less` off
                      *  it for each time it was used, and no more than `uses` times. GURPS's parry and block. */
                     again: z
@@ -17792,6 +17968,13 @@ const combatObjectSchema = z
               .max(4),
             /** What a creature's own `defend` is called. */
             label: promptSafeText(40).default("Defense"),
+            /** The numbers are read off the sheet again as it changes in the fight, not once as it begins (Capability API
+             *  1.919): a dodge halved by wounds. */
+            live: z.literal(true).optional(),
+            /** Stepping back from a melee attack (Capability API 1.919): what it adds to each of the rolls. Once between
+             *  two turns, only where a free cell farther from the attacker is beside the defender and they can walk, and
+             *  only when it turns the attack aside. The defender ends up in that cell. */
+            retreat: z.record(z.string(), z.number().int().min(1).max(20)).optional(),
           })
           .strict()
           .optional(),
@@ -17977,8 +18160,24 @@ const combatObjectSchema = z
         /** Walking comes before the action (Capability API 1.918): on one's own turn, spending the first budget ends what
          *  is left of the walk. Old-School Essentials' movement, then missiles, spells and melee. */
         movementFirst: z.literal(true).optional(),
+        /** An action goes with a step of `distance`, before it, after it or both, and no more (Capability API 1.919).
+         *  Somebody who has walked farther this turn may still attack, but holds `attacking` for it; every other
+         *  action that costs the first budget has to wait. A condition's `stepShare` allows part of the full movement
+         *  instead. */
+        step: z
+          .object({ distance: z.number().finite().gt(0).max(10000), attacking: sheetId })
+          .strict()
+          .optional(),
+        /** Getting up from the ground costs one of the first budget instead of half the movement (Capability API 1.919). */
+        standing: z.literal("action").optional(),
       })
       .strict(),
+    /** What a wound does beside the health it takes (Capability API 1.919), with `attackRoll.under`. `shock` puts on a
+     *  condition with a value, one for each point lost, until the end of the wounded one's next turn; with `per`, one for
+     *  each whole tenth (or other share) of a large health. `major` asks for a roll at or under `check` when one hit takes
+     *  more than `over` of the maximum: a failure puts on `failed`, and one by `badly.by` or more `badly.condition`.
+     *  `slowed` halves what a creature without a sheet has below that share of its health. */
+    wounded: combatWoundedSchema.optional(),
     /** How the fight screen shows this system (Capability API 1.375). `defense.short` heads its
      *  column ("AC"), and `defense.hide` drops the column where the number says nothing (a dice pool's
      *  one success needed). `pools` names the sheet pools shown under a turn, in order; without it the
@@ -18056,6 +18255,17 @@ const combatObjectSchema = z
         /** What each whole step of a weapon's normal range past the first takes off a shot, up to its long
          *  range (Capability API 1.885): 2e's range increments, -2 each. */
         step: z.number().int().min(-20).max(-1).optional(),
+        /** What the distance takes off an attack from afar (Capability API 1.919), in place of `step`: the first entry whose
+         *  `upTo`, in the ruleset's distance, reaches the target. Past the last one its `value` holds. */
+        byDistance: z
+          .array(
+            z
+              .object({ upTo: z.number().finite().gt(0).max(100000), value: z.number().int().min(-100).max(100) })
+              .strict(),
+          )
+          .min(1)
+          .max(40)
+          .optional(),
         /** The most steps past the first that count (Capability API 1.918), however far it carries: with 2, a sling's
          *  long range is one band, not two. */
         stepsMost: z.number().int().min(1).max(20).optional(),
@@ -22198,6 +22408,38 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     }
     if (!under && (combat.attackRoll?.defend || combat.attackRoll?.armor || combat.attackRoll?.wounds))
       issue(at("attackRoll"), 'A defense roll, armor and wounds go with attacks rolled at or under skill ("under")');
+    const rolled = combat.attackRoll;
+    if (
+      !under &&
+      (rolled?.criticalHits || rolled?.criticalMisses || rolled?.aims || combat.wounded || combat.economy.step)
+    )
+      issue(
+        at("attackRoll"),
+        '"criticalHits", "criticalMisses", "aims", "wounded" and "economy.step" go with attacks rolled at or under skill ("under")',
+      );
+    const known = (condition: string | undefined, where: (string | number)[]) => {
+      if (condition !== undefined && !combat.conditions?.some((one) => one.condition === condition))
+        issue(where, `"${condition}" is not a condition of this fight`);
+    };
+    for (const table of ["criticalHits", "criticalMisses"] as const)
+      rolled?.[table]?.results.forEach((result, index, all) => {
+        known(result.condition, at("attackRoll", table, "results", index, "condition"));
+        if ((result.upTo === undefined) !== (index === all.length - 1))
+          issue(at("attackRoll", table, "results", index, "upTo"), 'Every result but the last says its "upTo"');
+      });
+    rolled?.aims?.forEach((aim, index) => known(aim.limb?.condition, at("attackRoll", "aims", index, "limb")));
+    known(combat.economy.step?.attacking, at("economy", "step", "attacking"));
+    known(combat.wounded?.shock?.condition, at("wounded", "shock", "condition"));
+    combat.wounded?.major?.failed.forEach((one, index) => known(one, at("wounded", "major", "failed", index)));
+    known(combat.wounded?.major?.badly?.condition, at("wounded", "major", "badly", "condition"));
+    const shock = combat.conditions?.find((one) => one.condition === combat.wounded?.shock?.condition);
+    if (shock && !shock.value) issue(at("wounded", "shock"), "The condition shock puts on holds a value");
+    if (combat.wounded?.major) checkRef(combat.wounded.major.check, at("wounded", "major", "check"), derivedIds);
+    if (combat.wounded?.major?.bonus) checkRef(combat.wounded.major.bonus, at("wounded", "major", "bonus"), derivedIds);
+    if (combat.wounded?.shock?.unless) checkRef(combat.wounded.shock.unless, at("wounded", "shock", "unless"), derivedIds);
+    for (const id of [...Object.keys(rolled?.defend?.retreat ?? {}), ...(combat.wounded?.slowed?.rolls ?? [])])
+      if (!rolled?.defend?.rolls.some((roll) => roll.id === id))
+        issue(at("attackRoll", "defend"), `"${id}" is none of the defense rolls`);
     for (const roll of combat.attackRoll?.defend?.rolls ?? [])
       checkRef(roll.value, at("attackRoll", "defend", "rolls"), derivedIds);
     if (combat.attackRoll?.armor) checkRef(combat.attackRoll.armor, at("attackRoll", "armor"), derivedIds);
@@ -25278,6 +25520,10 @@ function creatureIssues(
   // Soak is a pool fight's, by the health track's own kinds.
   if (creature.defend !== undefined && !combat.pool?.defend?.rolls && !combat.attackRoll?.defend)
     add([...at, "defend"], 'This fight\'s "pool" has no "defend" with rolls, so there is nothing to throw');
+  if (typeof creature.defend === "object")
+    for (const id of Object.keys(creature.defend))
+      if (!combat.attackRoll?.defend?.rolls.some((roll) => roll.id === id))
+        add([...at, "defend", id], `"${id}" is none of the rolls of "combat.attackRoll.defend"`);
   if (creature.guard && !combat.symbols?.guard)
     add([...at, "guard"], 'This fight\'s "symbols" has no "guard", so there is nothing to throw');
   if (creature.soak) {

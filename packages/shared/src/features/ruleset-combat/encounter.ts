@@ -1016,6 +1016,42 @@ export function rulesetActiveConditions(
   ]);
 }
 
+/** The ruleset's own ways to make a weapon attack (1.919), as modes of a weapon that does harm of this kind. */
+export function rulesetAimModes(combat: RulesetCombat, type: string | undefined): RulesetCombatMode[] {
+  return (combat.attackRoll?.aims ?? []).flatMap((aim) =>
+    aim.kinds && !(type && aim.kinds.includes(type))
+      ? []
+      : [{ id: `aim-${aim.id}`, label: aim.label, toHit: aim.toHit, aim }],
+  );
+}
+
+/** How far somebody may walk in a turn and still act (1.919), in cells: the ruleset's step, or the part of their full
+ *  movement a condition gives. Undefined where walking and acting have nothing to do with each other. */
+export function rulesetStepWithAction(
+  combat: RulesetCombat,
+  combatant: RulesetCombatant,
+  held: ReadonlySet<string>,
+): number | undefined {
+  const step = combat.economy.step;
+  const perCell = combat.distance?.perCell;
+  if (!step || !perCell || combatant.movement === undefined) return undefined;
+  const share = Math.max(
+    0,
+    ...(combat.conditions ?? []).map((rule) => (held.has(rule.condition) ? (rule.stepShare ?? 0) : 0)),
+  );
+  return Math.max(1, Math.floor(step.distance / perCell), Math.ceil(combatant.movement * share));
+}
+
+/** Whether they have walked farther this turn than goes with an action (1.919). */
+export function rulesetPastStep(
+  combat: RulesetCombat,
+  combatant: RulesetCombatant,
+  held: ReadonlySet<string>,
+): boolean {
+  const step = combatant.flags.walkedCells ? rulesetStepWithAction(combat, combatant, held) : undefined;
+  return step !== undefined && combatant.flags.walkedCells! > step;
+}
+
 function activeConditions(
   definition: RulesetDefinition,
   combat: RulesetCombat,
@@ -1041,6 +1077,8 @@ function activeConditions(
     if (!insideWorksOn(definition, combatant, zone, rule)) continue;
     for (const condition of rule.inside?.conditions ?? []) active.add(condition);
   }
+  // Walked farther than goes with an action (1.919): what an attack after that is made with.
+  if (combat.economy.step && rulesetPastStep(combat, combatant, active)) active.add(combat.economy.step.attacking);
   const zoned = inside.flatMap(({ label, rule, zone }): RulesetActiveCondition[] => {
     const works = insideWorksOn(definition, combatant, zone, rule);
     return (works && rule.inside?.immune) || rule.forbids?.components || rule.forbids?.casts
@@ -4095,6 +4133,7 @@ function itemAttackActions(
       return [moded];
     };
     const offHand = attack.offHand && combat.offHand ? combat.offHand : undefined;
+    const aimModes = rulesetAimModes(combat, type);
     const weapon: RulesetCombatAction = {
       id: `item:${index}`,
       kind: "attack",
@@ -4120,10 +4159,11 @@ function itemAttackActions(
         : {}),
       ...(criticalCost ? { criticalCost } : {}),
       ...(pierce ? { pierce } : {}),
+      ...(attack.armorDivisor ? { armorDivisor: attack.armorDivisor } : {}),
       ...(ammo ? { ammo: riders ? { ...ammo, riders } : ammo } : {}),
       ...(clip ? { clip } : {}),
-      ...(attack.modes?.length || shotModes.length
-        ? { modes: [...(attack.modes ?? []).flatMap((mode) => modeOf(mode)), ...shotModes] }
+      ...(attack.modes?.length || shotModes.length || aimModes.length
+        ? { modes: [...(attack.modes ?? []).flatMap((mode) => modeOf(mode)), ...shotModes, ...aimModes] }
         : {}),
       ...(attack.onHit?.length
         ? {
@@ -5864,6 +5904,7 @@ function blockActions(
     ...(action.upgrades ? { upgrades: action.upgrades } : {}),
     ...(action.criticalCost ? { criticalCost: action.criticalCost } : {}),
     ...(action.pierce ? { pierce: action.pierce } : {}),
+    ...(action.armorDivisor ? { armorDivisor: action.armorDivisor } : {}),
     ...(action.autoHit ? { autoHit: true } : {}),
     ...(action.needs ? { needs: [...action.needs] } : {}),
     ...(action.needs && action.needsAny ? { needsAny: true as const } : {}),
@@ -6770,10 +6811,12 @@ function sheetCombatant(
       ...(armed ? { armed } : {}),
     })) ??
     // A defense rolled at or under (1.893): its number, kept where `dice` is.
-    combat.attackRoll?.defend?.rolls.map(({ label, value, blows, armed, again }) => ({
+    combat.attackRoll?.defend?.rolls.map(({ id, label, value, blows, armed, again, notAgainst }) => ({
+      id,
       label,
       dice: read(value),
       ...(again ? { again } : {}),
+      ...(notAgainst ? { notAgainst } : {}),
       ...(blows ? { blows } : {}),
       ...(armed ? { armed } : {}),
     }));
@@ -7181,8 +7224,14 @@ export function rulesetMovementAllowance(
   if (carries && state && rulesetMountLoad(definition, combat, state, combatant) > carries.weight) {
     speed = carries.slowedSpeed !== undefined ? Math.min(speed, carries.slowedSpeed) : speed / 2;
   }
+  // A creature too badly hurt to go at its full pace (1.919).
+  const slowed = combat.wounded?.slowed;
+  const limps =
+    !!slowed && !combatant.sheet && !!combatant.health && combatant.health.value < combatant.health.max * slowed.below;
+  if (limps) speed /= 2;
   if (!Number.isFinite(speed) || speed <= 0) return 0;
-  return Math.max(1, Math.floor(speed / perCell));
+  const up = limps || changes.some(({ modifier }) => modifier.times !== undefined && modifier.round === "up");
+  return Math.max(1, up ? Math.ceil(speed / perCell) : Math.floor(speed / perCell));
 }
 
 /**
@@ -7305,7 +7354,10 @@ export function grantRulesetMovement(
 
 /** Cells moved, or spent standing up: off the allowance, and off every way of moving alike (1.113). */
 export function spendRulesetMovement(combatant: RulesetCombatant, cells: number): void {
-  if (cells > 0) combatant.flags.walked = true;
+  if (cells > 0) {
+    combatant.flags.walked = true;
+    combatant.flags.walkedCells = (combatant.flags.walkedCells ?? 0) + cells;
+  }
   combatant.movementLeft = Math.max(0, (combatant.movementLeft ?? 0) - cells);
   if (!combatant.modeLeft) return;
   for (const mode of Object.keys(combatant.modeLeft) as RulesetMoveMode[]) {
@@ -8264,11 +8316,19 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
           : {}),
         ...(block.guard && combat.symbols?.guard ? { guard: { ...block.guard } } : {}),
         ...(block.hardness && rulesetCombatIsPool(combat) ? { hardness: block.hardness } : {}),
-        ...(block.defend !== undefined && combat.pool?.defend?.rolls
+        ...(typeof block.defend === "number" && combat.pool?.defend?.rolls
           ? { defends: [{ label: combat.pool.defend.label, dice: block.defend }] }
-          : block.defend !== undefined && combat.attackRoll?.defend
+          : typeof block.defend === "number" && combat.attackRoll?.defend
             ? { defends: [{ label: combat.attackRoll.defend.label, dice: block.defend }] }
-            : {}),
+            : typeof block.defend === "object" && combat.attackRoll?.defend
+              ? {
+                  // Its own number for each of the ruleset's rolls (1.919), answering what they answer.
+                  defends: combat.attackRoll.defend.rolls.flatMap(({ value: _, id, ...roll }) => {
+                    const dice = typeof block.defend === "object" ? block.defend[id] : undefined;
+                    return dice === undefined ? [] : [{ id, ...roll, dice }];
+                  }),
+                }
+              : {}),
         ...(() => {
           const size = combat.sizes ? (block.size ?? combat.sizes.default) : undefined;
           return size !== undefined ? { size } : {};

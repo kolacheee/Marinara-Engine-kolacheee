@@ -1240,7 +1240,7 @@ export function rulesetCombatEventLine(
     case "letFall":
       return key("letFall", {
         actor: names.combatant(event.actorId),
-        condition: names.condition(event.condition),
+        condition: event.label ?? names.condition(event.condition),
         items: event.labels.join(", "),
       });
     case "lent":

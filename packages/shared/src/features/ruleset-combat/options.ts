@@ -150,6 +150,7 @@ import {
   rulesetIgnoredByCreature,
   rulesetMovesOnly,
   rulesetMovementAllowance,
+  rulesetPastStep,
   rulesetSlipCost,
   rulesetSpeedZero,
   rulesetLightMatches,
@@ -163,6 +164,7 @@ import {
   rulesetCombatHealth,
 } from "./encounter.js";
 import { rulesetRecoveryDc } from "./dying-value.js";
+import { rulesetDefendsNow, rulesetPastArmor, rulesetUnderCritical } from "./under.js";
 import {
   rulesetAirborne,
   rulesetBlowKind,
@@ -1868,6 +1870,17 @@ export function rulesetRangeStep(
   action: RulesetCombatAction,
 ): { value: number; step: number } | null {
   const each = combat.ranged?.step;
+  const table = combat.ranged?.byDistance;
+  if (table) {
+    // Off the ruleset's own table (1.919), whatever the weapon.
+    if (!positioned(state) || !rulesetPositionOf(actor) || !rulesetPositionOf(target)) return null;
+    if (rulesetBlowKind(state, actor, target, action) !== "ranged") return null;
+    const far = rulesetCombatantDistance(state, actor, target) * (combat.distance?.perCell ?? 1);
+    const at = table.findIndex((one) => far <= one.upTo);
+    const step = at < 0 ? table.length : at + 1;
+    const value = table[step - 1]!.value;
+    return value === 0 ? null : { value, step };
+  }
   if (each === undefined || !positioned(state) || !rulesetPositionOf(actor) || !rulesetPositionOf(target)) return null;
   const reach = rulesetOptionReach(state, actor.id, action.id, action.range);
   const away = rulesetCombatantDistance(state, actor, target);
@@ -4216,7 +4229,8 @@ function forecastFor(
         { ...action, toHit: action.toHit },
         target,
       );
-      if (bonus.dice.length === 0) forecast.rollUnder = toHit + bonus.flat;
+      if (bonus.dice.length === 0)
+        forecast.rollUnder = Math.min(toHit + bonus.flat, rulesetSkillMost(definition, state, actor, target, action));
     }
   }
   // The whole blow, clauses and all. A clause with a save of its own is counted in full: a forecast
@@ -4224,7 +4238,7 @@ function forecastFor(
   // harm is what its dice are worth after what the first target soaks; healing is an amount.
   if (action.damage) {
     const damage = rulesetDamageInEffect(definition, combat, actor, action.damage);
-    const average = rulesetAverageHarm(
+    let average = rulesetAverageHarm(
       definition,
       combat,
       damage,
@@ -4232,6 +4246,9 @@ function forecastFor(
       actor,
       rulesetDamageMinimum(definition, actor, damage),
     );
+    // Rolled at or under skill (1.919): what gets past this target's armor there, and every shot expected to hit.
+    if (target && combat.attackRoll?.armor && !rulesetCombatIsPool(combat) && damage.type)
+      average = averagePastArmor(combat, target, action, damage, average) * expectedHits(combat, action, forecast);
     forecast.averageDamage = Math.round(average * 100) / 100;
     if (symbolDice && symbolTarget) {
       // Over every way the throw may come out (1.382): what its successes add, what each side's
@@ -4745,9 +4762,14 @@ export function rulesetUnderDefense(
   target: RulesetCombatant,
   attacker: RulesetCombatant,
   action: RulesetCombatAction,
-): { label: string; value: number } | null {
+): { label: string; value: number; retreat?: number } | null {
   const combat = definition.combat;
   if (!combat?.attackRoll?.under || !combat.attackRoll.defend || !target.defends?.length) return null;
+  const qualities = action.damage?.qualities ?? [];
+  // Stepping back as they do (1.919), once between two turns.
+  const retreat = rulesetMayStepBack(definition, state, target, attacker, action)
+    ? combat.attackRoll.defend.retreat
+    : undefined;
   if (target.down || target.defeated || !rulesetCombatStanding(target)) return null;
   if (rulesetCombatEffects(definition, combat, target, state).has("cannot-act")) return null;
   const blow = rulesetBlowKind(state, attacker, target, action);
@@ -4759,16 +4781,62 @@ export function rulesetUnderDefense(
         (!own.range || own.reach !== undefined) &&
         !rulesetActionDropped(target, own),
     );
-  let best: { label: string; value: number } | null = null;
-  for (const one of target.defends) {
+  let best: { label: string; value: number; retreat?: number } | null = null;
+  for (const one of rulesetDefendsNow(definition, target)) {
+    if (one.notAgainst?.some((quality) => qualities.includes(quality))) continue;
     if ((one.blows && one.blows !== blow) || (one.armed && !armed())) continue;
     // A parry made again before their next turn is a worse one, and a block is made once (1.909).
     const used = one.again ? (target.flags.defended?.[one.label] ?? 0) : 0;
     if (one.again?.uses !== undefined && used >= one.again.uses) continue;
     const value = one.dice - used * (one.again?.less ?? 0);
-    if (!best || value > best.value) best = { label: one.label, value };
+    const more = (one.id !== undefined && retreat?.[one.id]) || 0;
+    if (!best || value + more > best.value + (best.retreat ?? 0))
+      best = { label: one.label, value, ...(more ? { retreat: more } : {}) };
   }
   return best;
+}
+
+/** Whether this target may step back from this blow (1.919): a melee attack, a target on their feet who can walk and
+ *  has not stepped back since their last turn. Whether there is a free cell to step to is asked when it is rolled. */
+export function rulesetMayStepBack(
+  definition: RulesetDefinition,
+  state: RulesetEncounterState,
+  target: RulesetCombatant,
+  attacker: RulesetCombatant,
+  action: RulesetCombatAction,
+): boolean {
+  const combat = definition.combat!;
+  return (
+    !!combat.attackRoll?.defend?.retreat &&
+    !target.flags.retreated &&
+    positioned(state) &&
+    !!rulesetPositionOf(target) &&
+    rulesetBlowKind(state, attacker, target, action) === "melee" &&
+    !target.insideOf &&
+    !target.mountedOn &&
+    rulesetProneCondition(definition, combat, target) === null &&
+    !rulesetSpeedZero(definition, combat, target, state)
+  );
+}
+
+/** The highest skill this attack may be rolled at (1.919), where something on its maker caps it. */
+export function rulesetSkillMost(
+  definition: RulesetDefinition,
+  state: RulesetEncounterState,
+  actor: RulesetCombatant,
+  target: RulesetCombatant,
+  action: RulesetCombatAction,
+): number {
+  let most = Infinity;
+  for (const entry of rulesetActiveConditions(definition, definition.combat!, actor, state))
+    for (const modifier of entry.modifiers ?? [])
+      if (
+        modifier.skillMost !== undefined &&
+        modifier.to === "attacks" &&
+        rulesetAttackModifierReaches(modifier, state, actor, target, action, definition)
+      )
+        most = Math.min(most, modifier.skillMost);
+  return most;
 }
 
 /** The share of totals of these dice at or under a number (1.893). */
@@ -4932,6 +5000,58 @@ export function rulesetAverageHarm(
     one(damage, damage.type, minimum) +
     (damage.plus ?? []).filter(reaches).reduce((sum, clause) => sum + one(clause, clause.type ?? damage.type), 0)
   );
+}
+
+/** A blow's average harm once the target's armor is taken off each way its dice may fall (1.919). */
+function averagePastArmor(
+  combat: RulesetCombat,
+  target: RulesetCombatant,
+  action: RulesetCombatAction,
+  damage: NonNullable<RulesetCombatAction["damage"]>,
+  average: number,
+): number {
+  const type = damage.type!.trim().toLowerCase();
+  const how = {
+    ...(action.aim ? { aim: action.aim } : {}),
+    ...(action.armorDivisor ? { armorDivisor: action.armorDivisor } : {}),
+  };
+  const spread = damage.count > 0 ? diceDistribution(damage.count, damage.sides) : null;
+  const most = action.aim?.limb ? limbMost(action.aim.limb.over, target.health?.max) : Infinity;
+  const own = damage.count > 0 ? (damage.count * (damage.sides + 1)) / 2 + damage.flat : damage.flat;
+  // Whatever else is in the blow comes on top of its own dice.
+  const past = (harm: number) => Math.min(most, rulesetPastArmor(combat, target, type, Math.max(0, harm), how).dealt);
+  if (!spread) return past(average);
+  const more = Math.round(average - Math.max(0, own));
+  return spread.reduce(
+    (sum, share, total) => (share > 0 ? sum + share * past(total + damage.flat + more) : sum),
+    0,
+  );
+}
+
+/** The most a limb can lose (1.919): just past the share that cripples it. */
+export function limbMost(over: number, max: number | undefined): number {
+  return max === undefined ? Infinity : Math.floor(max * over) + 1;
+}
+
+/** How many of its shots an attack that hits is expected to land (1.919). */
+function expectedHits(
+  combat: RulesetCombat,
+  action: RulesetCombatAction,
+  forecast: NonNullable<RulesetCombatOption["forecast"]>,
+): number {
+  const more = action.moreHits;
+  const dice = combat.attackRoll?.dice;
+  if (!more || !dice || forecast.rollUnder === undefined) return 1;
+  const spread = diceDistribution(dice.count, dice.sides);
+  if (!spread) return 1;
+  let hits = 0;
+  let share = 0;
+  spread.forEach((chance, total) => {
+    if (chance <= 0 || total > forecast.rollUnder!) return;
+    share += chance;
+    hits += chance * Math.min(more.most, 1 + Math.floor((forecast.rollUnder! - total) / more.per));
+  });
+  return share > 0 ? hits / share : 1;
 }
 
 /** As many targets as a sequence's strikes now take (1.550), its heads counted as they stand. */
@@ -5838,14 +5958,21 @@ function landChanceAgainst(
   if (under) {
     const { count, sides } = combat.attackRoll!.dice;
     const answer = rulesetUnderDefense(definition, state, target, actor, action);
-    const blocks = answer ? (rulesetChanceAtMost(count, sides, answer.value + defense) ?? 0) : 0;
+    const blocks = answer
+      ? (rulesetChanceAtMost(
+          count,
+          sides,
+          answer.value + (answer.retreat ?? 0) + defense + (action.aim?.defense ?? 0),
+        ) ?? 0)
+      : 0;
     const distribution = diceDistribution(count, sides);
     if (!distribution || bonus.dice.length > 0) return null;
-    const skill = toHit + bonus.flat;
+    const skill = Math.min(toHit + bonus.flat, rulesetSkillMost(definition, state, actor, target, action));
+    const critical = rulesetUnderCritical(combat, skill);
     let chance = 0;
     distribution.forEach((share, total) => {
       if (share === 0 || total >= under.fumble) return;
-      if (total <= under.critical) chance += share;
+      if (total <= critical) chance += share;
       else if (total <= skill) chance += share * (1 - blocks);
     });
     return chance;
@@ -6583,7 +6710,9 @@ function movementOptions(
       targets: { side: "self", count: 0 },
       ...(provokes.length ? { provokes } : {}),
     };
-    if (budget) return rulesetCanPay(actor, budget) ? [{ ...stand, budget }] : [];
+    // Getting up is what the turn is spent on (1.919).
+    const paid = budget ?? (combat.economy.standing === "action" ? combat.economy.budgets[0]!.id : undefined);
+    if (paid) return rulesetCanPay(actor, paid) ? [{ ...stand, budget: paid }] : [];
     const cost = rulesetStandCost(actor);
     if (left < cost) return [];
     return [{ ...stand, movementCost: cost }];
@@ -7508,6 +7637,17 @@ export function rulesetUncompelledOptions(
       const id = option.ready?.optionId ?? option.id;
       if (actor.actions.some((one) => one.stationary && one.id === id)) option.futile = option.afterWalk = true;
     }
+  // Walked farther than a step (1.919): only an attack still goes with it.
+  if (combat.economy.step && rulesetPastStep(combat, actor, new Set(rulesetCombatConditions(definition, actor)))) {
+    const main = combat.economy.budgets[0]!.id;
+    for (const option of options) {
+      const id = option.ready?.optionId ?? option.id;
+      if (option.budget !== main || option.kind === "move") continue;
+      const action = actor.actions.find((one) => one.id === id);
+      if (action && (action.toHit !== undefined || action.contest?.strike || action.sequence)) continue;
+      option.futile = option.afterStep = true;
+    }
+  }
   // No hand free for it (1.918): shown, so the player sees what to put away.
   for (const option of options) {
     const needs = actor.actions.find((one) => one.id === (option.ready?.optionId ?? option.id))?.contest?.freeSlot;
