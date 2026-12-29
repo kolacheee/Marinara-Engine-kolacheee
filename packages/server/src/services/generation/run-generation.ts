@@ -3748,6 +3748,8 @@ export function createGenerationRunner(
       let toldFoeDefense: number | undefined;
       // The dying saves the Engine threw for a told fight, which go on the sheets with the reply.
       let narratedSaves: NarratedSave[] = [];
+      /** Whether the story was already in a fight it tells itself when this turn began. */
+      let toldFight = false;
       const withFoeDefense = async (load: Promise<SkillCheckModifierContext>) => {
         const context = await load;
         if (context.ruleset && toldFoeDefense !== undefined) context.ruleset.foeDefense = toldFoeDefense;
@@ -6861,6 +6863,7 @@ export function createGenerationRunner(
             );
             gmCtx.foesLikely = told.text;
             narratedSaves = told.saves ?? [];
+            toldFight = !!told.saves;
           }
           toldFoeDefense = narratedFoeDefense(gmCtx.foesLikely);
           gmCtx.calendar = await gameCalendarNotes(db, input.chatId, chatMeta);
@@ -11424,7 +11427,11 @@ export function createGenerationRunner(
               fullResponse = writtenPlan.content;
               contentReplaced = true;
             }
-            brokenTurn = gameBrokenTurn(fullResponse, { thinkingLifted: !!writtenPlan.planning, finishReason });
+            brokenTurn = gameBrokenTurn(fullResponse, {
+              thinkingLifted: !!writtenPlan.planning,
+              finishReason,
+              toldFight,
+            });
             // An authored introduction is given whole, and says nothing of why it stopped.
             if (brokenTurn === "cut" && definedIntro?.mode === "defined") brokenTurn = null;
             // The tag it stopped inside names nobody and does nothing, and hides the line it opens.

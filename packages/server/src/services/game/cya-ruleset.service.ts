@@ -23,7 +23,7 @@ import { resolveVisibleGameStateAnchor } from "../../routes/generate/generate-ro
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { createGameStateStorage, parseStoredRulesetLive } from "../storage/game-state.storage.js";
 import { cyaCastPrompt, cyaLandOpenings, readCyaCast, type CyaCast } from "./cya-cast.service.js";
-import { cyaCastKept, CyaRefused, cyaStoryBefore, type CyaGame, type CyaRules } from "./cya-rules.js";
+import { cyaCastKept, CyaRefused, cyaStoryBefore, type CyaGame, type CyaRules, type CyaTable } from "./cya-rules.js";
 import {
   dungeonFightAsTold,
   dungeonHeldHere,
@@ -159,7 +159,9 @@ export const cyaRulesetRules: CyaRules = {
         told && (told.length || settled) ? [toldFightPromptText(told), place].filter(Boolean).join("\n") : place,
         given?.length ? undefined : await evenNumbers(definition!, members),
       );
-      for (let times = 0; times < 2 && !cast; times++) {
+      // Asked again at once only where the first answer came soon: the player has a button to try it again.
+      const began = Date.now();
+      for (let times = 0; times < 2 && !cast && (!times || Date.now() - began < 60_000); times++) {
         const asked = await game.ask(db, chatId, prompt);
         if (asked.ok)
           cast = readCyaCast(
@@ -243,8 +245,9 @@ export const cyaRulesetRules: CyaRules = {
     const provider = cyaRulesetProvider(definition!, sheets);
     if (!provider) return null;
     const { lives } = await livesOf(db, chatId);
-    return {
+    const table: CyaTable = {
       provider,
+      lives,
       // The sheet is the truth: what was changed on it since the last step counts in this one.
       refresh(now: CyaState) {
         for (const unit of now.units) {
@@ -274,7 +277,11 @@ export const cyaRulesetRules: CyaRules = {
         }
         if (JSON.stringify(next) !== JSON.stringify(stored))
           await writeGameRulesetLive(tx, chatId, visibleAnchor, next);
+        table.lives = next;
       },
+      // Nothing on the sheet counts what is loaded: the story hears it, and takes it off what is carried.
+      finish: async (_tx: DB, now: CyaState) => provider.rounds(now),
     };
+    return table;
   },
 };

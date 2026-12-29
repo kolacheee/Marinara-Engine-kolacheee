@@ -96,6 +96,7 @@ export function createCyaSessions(db: DB, options: { ask?: CyaGame["ask"] } = {}
   const shown = (table: CyaTable, state: CyaState, anchor: string): CyaSessionView => ({
     ...cyaView(table.provider, state),
     anchor,
+    ...(table.lives ? { lives: table.lives } : {}),
     ...(state.data?.look ? { look: state.data.look as string } : {}),
     ...(state.outcome ? { summary: cyaSummary(state, recapOf(state)) } : {}),
   });

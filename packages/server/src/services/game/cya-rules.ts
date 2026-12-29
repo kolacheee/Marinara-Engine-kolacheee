@@ -1,6 +1,6 @@
 // The rules a Choose Your Action fight may be played by, each as the session needs them: who is in it, the provider that
 // plays it, and what of it is kept on the game. A set of rules is added to CYA_RULES (cya-session.service.ts) and nothing else changes.
-import type { CyaProvider, CyaState, RulesetDefinition } from "@marinara-engine/shared";
+import type { CyaProvider, CyaState, RulesetDefinition, RulesetLiveStates } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import type { askGameJson } from "./ask-game-json.service.js";
 
@@ -36,6 +36,8 @@ export function cyaCastKept<T>(game: Pick<CyaGame, "meta" | "anchor">): T | null
 /** One fight at the table: its rules, on the party's sheets as they are now. */
 export interface CyaTable {
   provider: CyaProvider;
+  /** The party's sheets as the last step left them, for a game that keeps them. */
+  lives?: RulesetLiveStates;
   /** Brings the saved fight up to the sheets, which may have changed since: before every step. */
   refresh?(state: CyaState): void;
   /** Writes what a step changed back to the game, inside the step's own save. The chat's metadata queue is held there

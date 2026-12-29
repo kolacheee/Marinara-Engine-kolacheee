@@ -1164,6 +1164,7 @@ export function rulesetCheckEffectsFor(
   who?: string,
   applied: readonly RulesetCheckSource[] = [],
   against?: RulesetSaveAgainst,
+  attack = false,
 ): RulesetCheckEffects {
   const key = rulesetRollerKey(ruleset, who);
   const build = key ? ruleset.builds.get(key) : undefined;
@@ -1176,7 +1177,18 @@ export function rulesetCheckEffectsFor(
     target,
     rulesetTierAddsProficiency(ruleset.definition, tier),
     against,
+    attack,
   );
+}
+
+/** Whether a check is a told attack, named after something its roller attacks with: Bless and poison count for it as
+ *  they do in a played fight. */
+function namesAttack(
+  ruleset: SkillCheckRulesetContext,
+  target: RulesetCheckTarget | null,
+  asked: Pick<SkillCheckRequest, "skill" | "who">,
+): boolean {
+  return (!target || target.type === "ability") && rulesetAttackBonusFor(ruleset, asked.skill, asked.who) !== undefined;
 }
 
 /** What the Game Master's `apply=` names mean for this roller and this check (1.156). */
@@ -1200,8 +1212,17 @@ export function rulesetCheckThrowsTwice(ruleset: SkillCheckRulesetContext, reque
   const target = rulesetCheckTargetFor(ruleset, request.skill, request.who, request.withAbility, request.purpose);
   const applied = rulesetContextualFor(ruleset, target, request).map((item) => item.source);
   return (
-    rulesetCheckRollMode(request, rulesetCheckEffectsFor(ruleset, target, request.who, applied, request.against)) !==
-    "normal"
+    rulesetCheckRollMode(
+      request,
+      rulesetCheckEffectsFor(
+        ruleset,
+        target,
+        request.who,
+        applied,
+        request.against,
+        namesAttack(ruleset, target, request),
+      ),
+    ) !== "normal"
   );
 }
 
@@ -1549,12 +1570,14 @@ function resolveRulesetSkillCheck(
   // And what the character's conditions and worn or carried items do to it (#6832): a number, a lean
   // one way or the other, or a save failed without a roll.
   const contextualAsked = rulesetContextualFor(ruleset, target, request);
+  const isAttack = namesAttack(ruleset, target, request);
   let effects = rulesetCheckEffectsFor(
     ruleset,
     target,
     request.who,
     contextualAsked.map((item) => item.source),
     request.against,
+    isAttack,
   );
   const isSave = target?.type === "save";
   const who = request.who ? { who: request.who } : {};
@@ -1653,6 +1676,7 @@ function resolveRulesetSkillCheck(
         request.who,
         contextual.map((item) => item.source),
         request.against,
+        isAttack,
       );
   }
   const contextualCheck = rulesetContextualCheck(contextual);
@@ -2495,11 +2519,8 @@ function rulesetVouchesFor(ruleset: SkillCheckRulesetContext, tag: SkillCheckTag
   if (tag.hunger != null) return false;
   // A check the character's conditions or items change is always the Engine's own: the Game Master
   // cannot have counted what it is not shown, and a bonus in dice has no one right number.
-  const changed = rulesetCheckEffectsFor(
-    ruleset,
-    rulesetCheckTargetFor(ruleset, tag.skill, tag.who, tag.withAbility, tag.purpose),
-    tag.who,
-  );
+  const checked = rulesetCheckTargetFor(ruleset, tag.skill, tag.who, tag.withAbility, tag.purpose);
+  const changed = rulesetCheckEffectsFor(ruleset, checked, tag.who, [], undefined, namesAttack(ruleset, checked, tag));
   if (
     changed.modifiers.length ||
     changed.advantage.length ||

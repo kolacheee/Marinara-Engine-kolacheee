@@ -1287,6 +1287,11 @@ refuses({ zones: undefined }, /no zones/u, under);
   assert.ok(!commandCya(provider, state, { type: "act", unit: "ada", action: "fire~revolver", targets: [thug.id] }).ok);
   fighterData(ada).jammed = ["revolver"];
   assert.equal(offered("fire~revolver")!.off, "jammed");
+  // What was fired is told once, as the fight ends.
+  assert.deepEqual(provider.rounds(state), []);
+  fighterData(ada).fired = { revolver: 1 };
+  fighterData(ada).shots = { revolver: 1 };
+  assert.match(provider.rounds(state)[0]!, /^ada fired 1 shot with the .+\. It has 1 of 2 left loaded\.$/u);
 
   assert.equal(offered("aid"), undefined);
   bo.out = "dying";
@@ -1319,6 +1324,8 @@ type Unit = CyaState["units"][0];
 type Inner = {
   harm: (ctx: unknown, job: object) => void;
   choose: (ctx: unknown, unit: Unit, actions: unknown[]) => { action: string; targets?: string[] } | null;
+  steadied: (unit: Unit) => void;
+  entangled: (state: unknown, shooter: Unit, target: Unit) => boolean;
 };
 {
   // Whoever shoots goes as near as they shoot well from and no nearer; whoever has a club goes all the way.
@@ -1421,8 +1428,24 @@ type Inner = {
   assert.notEqual(does()?.action, "aid");
   assert.notEqual(does()?.action, "move", "nobody runs to a friend who is out of danger");
   delete fighterData(ada).steady;
+  // Out of danger they are down, not dying, and the sheet says so too (Sonnet Call of Cthulhu playtest, 2026-12-29).
+  const saved = structuredClone(ada);
+  inner.steadied(ada);
+  assert.equal(ada.out, "down");
+  assert.ok(fighterData(ada).steady);
+  Object.assign(ada, saved);
+  delete fighterData(ada).steady;
   state.round += 1;
   assert.equal(dying(), "dead");
+
+  // A shot at somebody a friend has just fought hand to hand is one into the fray, and only then.
+  fighterData(ghoul).close = { with: bo.id, round: state.round };
+  bo.at = ghoul.at = "zone1";
+  assert.equal(inner.entangled(state, ada, ghoul), true);
+  assert.equal(inner.entangled(state, bo, ghoul), false, "one's own fight is no hindrance");
+  assert.equal(inner.entangled(state, ada, thug), false);
+  bo.at = "zone2";
+  assert.equal(inner.entangled(state, ada, ghoul), false);
 }
 {
   const definition = make(sum() as never);

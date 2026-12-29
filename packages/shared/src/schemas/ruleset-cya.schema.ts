@@ -518,6 +518,11 @@ export const rulesetCyaSchema = z
         clear: z.object({ label, text: text.optional(), check: check.optional() }).strict().optional(),
         /** What each further shot of a volley is called. */
         volley: label.optional(),
+        /** Dice for a shot at somebody a friend of the shooter's is fighting hand to hand (1.920). */
+        crossfire: z
+          .object({ dice: whole(-3, -1) })
+          .strict()
+          .optional(),
       })
       .strict()
       .optional(),

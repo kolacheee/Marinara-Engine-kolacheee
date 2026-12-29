@@ -1243,6 +1243,8 @@ Two more keys came with it, for any ruleset:
 
 A ruleset with a single proficiency tier names, on the sheet and to the Game Master, the skills that stand above a fresh sheet's.
 
+`cya.weapons.crossfire` (Capability API 1.920) gives penalty dice for a shot at somebody whom an ally of the shooter fought hand to hand this round or the last, in the same zone: `{ "dice": -1 }`. The roll says so on the screen.
+
 Install refuses a definition with `cya`, `improves` or `as` under a declaration older than 1.882.
 
 ### Capability API 1.881: checks that move the sheet

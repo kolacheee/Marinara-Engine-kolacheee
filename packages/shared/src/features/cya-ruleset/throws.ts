@@ -3,7 +3,7 @@
 // fumble or a dark die.
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import type { SkillCheckResult } from "../../types/game.js";
-import type { CyaRoll } from "../cya-combat/types.js";
+import type { CyaRoll, CyaRollWhy } from "../cya-combat/types.js";
 import {
   applyRulesetCheckOutcome,
   rollAgainstCheck,
@@ -37,6 +37,7 @@ export interface CyaThrow {
   /** Something was paid to better it: luck, a point, another try. */
   bought?: true;
   notes: string[];
+  why?: CyaRollWhy[];
 }
 
 export interface CyaThrowInput {
@@ -223,6 +224,7 @@ export function cyaRollCard(definition: RulesetDefinition, who: string, thrown: 
     good,
     ...(thrown.dark ? { dark: thrown.dark } : {}),
     ...(thrown.notes.length ? { note: thrown.notes.join(", ") } : {}),
+    ...(thrown.why?.length ? { why: thrown.why } : {}),
   };
 }
 

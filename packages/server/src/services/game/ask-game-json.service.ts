@@ -10,6 +10,10 @@ import { withConnectionThinkingHeadroom } from "../generation/agent-generation-p
 import { parseJSON } from "./combat-encounter-blueprint.js";
 import { resolveGameConnection } from "./connection.service.js";
 
+/** How long an answer is waited for: a proxy that never answered left a fight "being set up" for good (Haiku Fate
+ *  playtest, 2026-12-29). */
+const PATIENCE = 180_000;
+
 /** The JSON answer to one prompt. `what` names it in the log, `maxTokens` is how long the answer may be. */
 export async function askGameJson(
   db: DB,
@@ -36,8 +40,10 @@ export async function askGameJson(
   // A short list needs no long thought: whatever the connection thinks at, this thinks little.
   const thinks = !!stored.reasoningEffort && stored.reasoningEffort !== "none";
   const effort = thinks ? ("low" as const) : stored.reasoningEffort;
-  const result = await provider.chatComplete(prompt, {
+  const signal = AbortSignal.timeout(PATIENCE);
+  const asked = provider.chatComplete(prompt, {
     model: conn.model,
+    signal,
     ...stored,
     ...(effort !== undefined ? { reasoningEffort: effort } : {}),
     enableThinking: thinks,
@@ -49,6 +55,11 @@ export async function askGameJson(
       maxTokensOverride: conn.maxTokensOverride,
     }),
   });
+  const result = await asked.catch((error: unknown) => {
+    if (!signal.aborted) throw error;
+    return null;
+  });
+  if (!result) return { ok: false, error: `The model gave no answer in ${PATIENCE / 60_000} minutes.` };
   logger.info(
     "[game/%s] chatId=%s model=%s finish=%s chars=%d",
     what,

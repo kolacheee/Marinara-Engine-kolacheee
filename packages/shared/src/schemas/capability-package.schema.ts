@@ -1966,7 +1966,8 @@ const capabilityPackageManifestBaseSchema = z
 //        and `defend.retreat`, `pool.rangeTargets`, more under `mends`, `provoked`, `injuries` and `symbols` (minion
 //        groups, foes' pools); on conditions `recovers`, `stepShare`, `dieTargets` and `attackSuccesses`; on attacks
 //        `armorDivisor`, `buys`, `spendsDefense`, `engaged` and `blows`. Catalog entries: `healRoll`, `needsCheck`.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 919 } as const);
+// 1.920: `cya.weapons.crossfire` (dice for a shot at somebody a friend is fighting hand to hand).
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 920 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

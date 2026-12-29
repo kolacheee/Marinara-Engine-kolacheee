@@ -162,8 +162,6 @@ const arm = await resolveGameTurnBranches(
 );
 assert.match(JSON.stringify(arm), /The blade bites/u);
 assert.doesNotMatch(JSON.stringify(arm), /The blade slips/u);
-console.log("attack checks: ok");
-process.exit(0);
 
 // Its number is the target's armor, which the record says: "DC 14" stood on the card of a sword's blow.
 {
@@ -172,3 +170,23 @@ process.exit(0);
   assert.match(kept, new RegExp(`dcLabel="${armor}"`, "u"));
   assert.equal(parseSkillCheckTagBody(kept.slice(13, -1))?.resolvedResult?.dcLabel, armor);
 }
+
+// What is on the attacker changes a told attack as it does a played one: Bless adds its die, poison takes the better roll
+// away, and what helps only ability checks does not count (Sonnet D&D playtest, 2026-12-29).
+{
+  const { rulesetCheckEffects } = await import("../../../packages/shared/src/index.js");
+  const sources = [
+    { name: "Blessed", modifiers: [{ to: "attacks", dice: "1d4" }] },
+    { name: "Poisoned", effects: ["own-attacks-disadvantage", "own-checks-disadvantage"] },
+    { name: "Guidance", modifiers: [{ to: "checks", dice: "1d4" }] },
+    { name: "Reach", modifiers: [{ to: "attacks", flat: 2, whenTarget: "prone" }] },
+  ] as never;
+  const attack = rulesetCheckEffects(sources, null, false, undefined, true);
+  assert.deepEqual([attack.modifiers.map((one) => one.from), attack.disadvantage], [["Blessed"], ["Poisoned"]]);
+  assert.deepEqual(
+    rulesetCheckEffects(sources, null).modifiers.map((one) => one.from),
+    ["Guidance"],
+  );
+}
+console.log("attack checks: ok");
+process.exit(0);

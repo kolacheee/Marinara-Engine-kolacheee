@@ -9249,6 +9249,9 @@ function capabilityPackageInstallIssueFor(
   if (!declaresApi(882) && plainRecord(ruleset)?.cya !== undefined) {
     return 'A ruleset with Choose Your Action rules ("cya") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
+  if (!declaresApi(920) && plainRecord(plainRecord(plainRecord(ruleset)?.cya)?.weapons)?.crossfire !== undefined) {
+    return "A ruleset with dice for shots into a fight at close quarters (cya.weapons.crossfire) requires schemaVersion 2 and capabilityApi 1.920 or newer";
+  }
   const rests882 = plainRecord(ruleset)?.rests;
   if (
     !declaresApi(882) &&

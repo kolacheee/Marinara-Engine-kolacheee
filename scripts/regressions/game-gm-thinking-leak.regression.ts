@@ -400,6 +400,11 @@ assert.equal(gameBrokenTurn("The gate opens.\n\n[Bryn Ashdown (Son", cut), "cut"
 assert.equal(gameBrokenTurn("The gate opens onto a yard full of", cut), "cut");
 assert.equal(gameBrokenTurn('The gate opens. "Come in."\n[place: name="Mill"]', cut), null);
 assert.equal(gameBrokenTurn("The gate opens onto a yard full of", told), null);
+// A told fight's round that ends on its dice never says who was hit (Sonnet D&D playtest, 2026-12-29).
+const thrown = 'Fire rolls over the yard.\n[dice: 8d6 = 38 who="Mirelle"]\n[dice: 1d20+1 = 2 (1 + 1) who="Orc 3"]';
+assert.equal(gameBrokenTurn(thrown, { ...told, toldFight: true }), "cut");
+assert.equal(gameBrokenTurn(thrown, told), null, "outside a fight the dice may stand last");
+assert.equal(gameBrokenTurn(`${thrown}\nThe orcs burn.\n[foes: ogre]`, { ...told, toldFight: true }), null);
 
 // A provider that says nothing of why it stopped: a short turn ending mid-sentence is cut, a longer one is trusted.
 const silent = { thinkingLifted: false, finishReason: undefined };

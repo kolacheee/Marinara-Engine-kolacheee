@@ -12,6 +12,7 @@ import type {
   CyaMeter,
   CyaRoll,
   CyaView,
+  RulesetLiveStates,
 } from "@marinara-engine/shared";
 import { api, ApiError } from "../../lib/api-client";
 import { prefersReducedMotion } from "../../lib/reduced-motion";
@@ -21,11 +22,13 @@ import { useRulesetStrings } from "../../hooks/use-capability-packages";
 import type { CombatSurfaceContext } from "./combat-styles";
 import { FightEnd, FightMenu, FightNotice, FightOrder, FightPortrait, type FightCommand } from "./FightHud";
 import { FightScenery } from "./FightScenery";
+import { createEmptyGameState } from "../../hooks/use-game-state-patcher";
+import { useGameStateStore } from "../../stores/game-state.store";
 import { Meter } from "./menu/parts";
 import { overworld3dOn } from "./Overworld3dView";
 import "../../styles/game-cya.css";
 
-type Fight = CyaView & { anchor: string; look?: string; summary?: CombatSummary };
+type Fight = CyaView & { anchor: string; look?: string; lives?: RulesetLiveStates; summary?: CombatSummary };
 type Unit = CyaView["units"][number];
 
 /** How long a line stays the newest while a round is told, in ms. */
@@ -84,13 +87,21 @@ function CyaFight({ ctx }: { ctx: CombatSurfaceContext }) {
   const last = fight?.log.at(-1)?.id ?? 0;
   const telling = told < last;
 
-  const show = useCallback((next: Fight, tell: boolean) => {
-    setFight((had) => {
-      if (tell && had) setBefore(had.units);
-      return next;
-    });
-    if (!tell || prefersReducedMotion()) setTold(next.log.at(-1)?.id ?? 0);
-  }, []);
+  const show = useCallback(
+    (next: Fight, tell: boolean) => {
+      // The sheets on the other screens stand as the fight left them (Sonnet Call of Cthulhu playtest, 2026-12-29: the
+      // Status page still had the Luck that was spent).
+      const { current, setGameState } = useGameStateStore.getState();
+      if (next.lives && (!current || current.chatId === chatId))
+        setGameState({ ...(current ?? createEmptyGameState(chatId)), rulesetLive: next.lives });
+      setFight((had) => {
+        if (tell && had) setBefore(had.units);
+        return next;
+      });
+      if (!tell || prefersReducedMotion()) setTold(next.log.at(-1)?.id ?? 0);
+    },
+    [chatId],
+  );
 
   const start = useCallback(async () => {
     if (!anchor) return;
@@ -296,11 +307,10 @@ function CyaSide({
             <h3>{unit.name}</h3>
             {unit.helper && side === "party" ? <small>{t("game.cya.helps")}</small> : null}
             {unit.at && zones.size > 1 && zones.has(unit.at) ? <small>{text(zones.get(unit.at)!)}</small> : null}
-            {unit.out ? (
-              <em>{t(`game.cya.out.${unit.out}`)}</em>
-            ) : (
-              unit.meters.map((meter) => <CyaMeterView key={meter.id} meter={meter} />)
-            )}
+            {unit.out ? <em>{t(`game.cya.out.${unit.out}`)}</em> : null}
+            {!unit.out || (side === "party" && ["down", "dying"].includes(unit.out))
+              ? unit.meters.map((meter) => <CyaMeterView key={meter.id} meter={meter} />)
+              : null}
             {unit.marks.length ? (
               <span className="gm-statuses">
                 {unit.marks.map((mark) => (
@@ -373,6 +383,14 @@ function CyaDice({ roll, name }: { roll: CyaRoll; name: string }) {
       </b>
       {roll.result ? <em>{text(roll.result)}</em> : null}
       {roll.note ? <small>{text(roll.note)}</small> : null}
+      {roll.why?.map((one, at) => (
+        <small key={at}>
+          {t(one.dice > 0 ? "game.cya.diceMore" : "game.cya.diceFewer", {
+            count: Math.abs(one.dice),
+            why: one.code ? t(`game.cya.why.${one.code}`) : text(one.label ?? ""),
+          })}
+        </small>
+      ))}
     </span>
   );
 }

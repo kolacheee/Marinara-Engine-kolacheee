@@ -77,6 +77,10 @@ export interface CyaFighterData {
   done?: Record<string, number>;
   /** Shots left and weapons that jammed. */
   shots?: Record<string, number>;
+  /** Shots fired so far with each weapon. */
+  fired?: Record<string, number>;
+  /** Who they last fought hand to hand with, and in which round. */
+  close?: { with: string; round: number };
   jammed?: string[];
   /** Kinds of creature whose sight they have already borne. */
   seen?: string[];

@@ -22,6 +22,7 @@ import type {
   CyaProvider,
   CyaState,
   CyaUnit,
+  CyaRollWhy,
 } from "../cya-combat/types.js";
 import { rulesetCheckMarks } from "../rulesets/check-rules.js";
 import {
@@ -704,6 +705,21 @@ export class RulesetCyaProvider implements CyaProvider {
     cyaTakeOut(ctx, unit, how.out);
   }
 
+  /** Out of danger: no longer dying, only down, on the sheet as on the screen (Sonnet Call of Cthulhu playtest,
+   *  2026-12-29: he was "Dying" to the end of the fight and after it). */
+  private steadied(unit: CyaUnit): void {
+    const { health } = this.cya;
+    fighterData(unit).steady = true;
+    if (unit.out !== "dying") return;
+    unit.out = "down";
+    if (health.how !== "pool" || !health.zeroMajor) return;
+    const { zero, zeroMajor } = health;
+    for (const id of zeroMajor.conditions ?? [])
+      if (!zero.conditions?.includes(id) && this.fighters.holds(unit, id)) this.fighters.hold(unit, id, false);
+    for (const [state, value] of Object.entries(zero.states ?? {}))
+      this.fighters.sheet(unit, { op: "state", state, value });
+  }
+
   /** The dead are only dead: "Dying. Unconscious. Dead" stood together on the sheet (Sonnet Call of Cthulhu playtest,
    *  2026-12-28). */
   private died(unit: CyaUnit): void {
@@ -713,6 +729,21 @@ export class RulesetCyaProvider implements CyaProvider {
     for (const id of [...(health.zero.conditions ?? []), ...(health.zeroMajor?.conditions ?? [])])
       if (dead.length && !dead.includes(id) && this.fighters.holds(unit, id)) this.fighters.hold(unit, id, false);
     for (const id of dead) this.fighters.hold(unit, id, true);
+  }
+
+  /** What the party's guns fired and have left, for the story's own books. */
+  rounds(state: CyaState): string[] {
+    return state.units.flatMap((unit) => {
+      if (unit.side !== "party" || unit.helper) return [];
+      const { fired, shots } = fighterData(unit);
+      return this.fighters.arms(unit).flatMap((arm) => {
+        const spent = fired?.[arm.id];
+        if (!spent || !arm.shots) return [];
+        return [
+          `${unit.name} fired ${spent} ${spent === 1 ? "shot" : "shots"} with the ${arm.label}. It has ${shots?.[arm.id] ?? arm.shots} of ${arm.shots} left loaded.`,
+        ];
+      });
+    });
   }
 
   /** After a lost fight nobody of the party is lost for good: what took them leaves them beaten, at the last of what they
@@ -1287,6 +1318,8 @@ export class RulesetCyaProvider implements CyaProvider {
     take = true,
     /** Done from afar: what only helps a shot counts, and is used up. */
     far = false,
+    /** Takes down where the dice come from. */
+    why?: CyaRollWhy[],
   ): { bonus: number; dice: number; dark: number } {
     const data = fighterData(unit);
     const counts = (lean: CyaLean) => lean.for === "any" || lean.for === on || (lean.for === "shots" && far);
@@ -1296,12 +1329,14 @@ export class RulesetCyaProvider implements CyaProvider {
       sum.bonus += lean.bonus ?? 0;
       sum.dice += lean.dice ?? 0;
       sum.dark += lean.dark ?? 0;
+      if (lean.dice) why?.push({ label: lean.from, dice: lean.dice });
     }
     if (take) data.leans = data.leans?.filter((lean) => lean.until === "turn" || !counts(lean));
     for (const one of this.fighters.traits(unit))
       for (const part of [one.own, on === "answers" ? one.answers : undefined]) {
         sum.bonus += part?.bonus ?? 0;
         sum.dice += part?.dice ?? 0;
+        if (part?.dice) why?.push({ label: one.label, dice: part.dice });
       }
     return sum;
   }
@@ -1498,7 +1533,16 @@ export class RulesetCyaProvider implements CyaProvider {
       });
       this.marked(ctx, other, flow.with!, thrown);
     } else if (answer?.check && other) flow.d = this.answerThrow(ctx, other, flow);
-    const own = this.lean(actor, "actions", true, far);
+    const why: CyaRollWhy[] = [];
+    /** Dice for a reason, which the roll then says. */
+    const because = (reason: Omit<CyaRollWhy, "dice">, by: number | undefined) => {
+      if (!by) return;
+      dice += by;
+      why.push({ ...reason, dice: by });
+    };
+    if (flow.dice) why.push({ code: "volley", dice: flow.dice });
+    if (dice !== flow.dice) why.push({ label: answer!.label, dice: dice - flow.dice });
+    const own = this.lean(actor, "actions", true, far, why);
     dice += own.dice;
     bonus += own.bonus;
     let dark = own.dark + (flow.def.dark ?? 0);
@@ -1511,10 +1555,10 @@ export class RulesetCyaProvider implements CyaProvider {
       }
     if (other) {
       for (const one of fighters.traits(other)) {
-        dice += one.against?.dice ?? 0;
+        because({ label: one.label }, one.against?.dice);
         bonus += one.against?.bonus ?? 0;
       }
-      if (flow.def.versus) dice += flow.def.versus.dice * this.bulk(actor, other, flow.def);
+      if (flow.def.versus) because({ code: "size" }, flow.def.versus.dice * this.bulk(actor, other, flow.def));
       if (far) {
         const step = this.step(state, actor, other, flow.arm!.range!) ?? 0;
         const label = step ? cya.range?.steps[step - 1] : undefined;
@@ -1524,11 +1568,15 @@ export class RulesetCyaProvider implements CyaProvider {
         else if (rung?.dc !== undefined && !flow.d) dc = rung.dc;
         if (label) said.push(label);
         const near = cya.range?.near;
-        if (near && cyaDistance(state, actor.at, other.at) <= near.zones && !step) dice += near.dice;
+        if (near && cyaDistance(state, actor.at, other.at) <= near.zones && !step) because({ code: "near" }, near.dice);
+        // Shot into a fight at close quarters, where a friend is as easily hit.
+        if (flow.def.group === "attack" && this.entangled(state, actor, other))
+          because({ code: "crossfire" }, cya.weapons?.crossfire?.dice);
       } else if (cya.crowded && flow.def.group === "attack") {
         const data = fighterData(other);
         const before = (data.answered ?? 0) - (flow.answer ? 1 : 0);
-        if (before >= Math.max(cya.crowded.after, data.foe?.attacks ?? 1)) dice += cya.crowded.dice;
+        if (before >= Math.max(cya.crowded.after, data.foe?.attacks ?? 1))
+          because({ code: "crowded" }, cya.crowded.dice);
       }
       // A weak spot somebody found is used by the first who goes for it.
       const weak =
@@ -1538,9 +1586,9 @@ export class RulesetCyaProvider implements CyaProvider {
             )
           : undefined;
       if (weak) {
-        dice += cya.weak!.dice ?? 0;
+        because({ label: weak.label }, cya.weak!.dice);
         bonus += cya.weak!.bonus ?? 0;
-        said.push(weak.label);
+        if (!cya.weak!.dice) said.push(weak.label);
         this.useUp(state, weak.id, actor.side);
       }
     }
@@ -1559,11 +1607,21 @@ export class RulesetCyaProvider implements CyaProvider {
       ctx.roll,
     );
     flow.a.notes = said;
+    if (why.length) flow.a.why = why;
     if (actor.side === "party" && flow.arm?.shots && flow.def.check?.weapon) {
       const data = fighterData(actor);
       data.shots = { ...data.shots, [flow.arm.id]: (data.shots?.[flow.arm.id] ?? flow.arm.shots) - 1 };
+      data.fired = { ...data.fired, [flow.arm.id]: (data.fired?.[flow.arm.id] ?? 0) + 1 };
     }
     notes(state).todo!.unshift({ do: "spend" });
+  }
+
+  /** Whether somebody of the shooter's own side fought the target hand to hand this round or the last. */
+  private entangled(state: CyaState, shooter: CyaUnit, target: CyaUnit): boolean {
+    const { close } = fighterData(target);
+    if (!close || close.round < state.round - 1 || close.with === shooter.id) return false;
+    const friend = state.units.find((one) => one.id === close.with);
+    return !!friend && friend.side === shooter.side && !friend.out && friend.at === target.at;
   }
 
   private useUp(state: CyaState, id: string, side: CyaUnit["side"]): void {
@@ -1574,13 +1632,15 @@ export class RulesetCyaProvider implements CyaProvider {
   }
 
   private answerThrow(ctx: CyaContext, unit: CyaUnit, flow: Flow): CyaThrow {
-    const own = this.lean(unit, "answers");
+    const why: CyaRollWhy[] = [];
+    const own = this.lean(unit, "answers", true, false, why);
     const of = flow.with!;
-    return throwCya(
+    const thrown = throwCya(
       this.definition,
       { label: of.label, value: of.value, isSave: of.type === "save", ...own },
       ctx.roll,
     );
+    return why.length ? { ...thrown, why } : thrown;
   }
 
   private contest(flow: Flow, a = flow.a!, d = flow.d): CyaContest {
@@ -1982,6 +2042,11 @@ export class RulesetCyaProvider implements CyaProvider {
         jobs.push({ ...back, effects: answer.win, margin: Math.max(0, -now.margin) });
       if (answer.always) jobs.push({ ...back, effects: answer.always, margin: 0 });
     }
+    // Two who fight hand to hand are hard to tell apart for somebody with a gun.
+    if (other && other.side !== actor.side && flow.def.group === "attack" && flow.arm?.range === undefined) {
+      fighterData(actor).close = { with: other.id, round: state.round };
+      fighterData(other).close = { with: actor.id, round: state.round };
+    }
     // A foe remembers what worked on whom, and who struck it.
     if (other && won !== undefined) {
       const mine = fighterData(actor);
@@ -1995,7 +2060,8 @@ export class RulesetCyaProvider implements CyaProvider {
     }
     // What the roll itself marks on a sheet, on the numbers as they were thrown.
     this.marked(ctx, actor, flow.choice!, flow.a!);
-    if (flow.d && other) this.marked(ctx, other, flow.with!, flow.d);
+    // (an answer nobody saw, the blow having missed by itself, teaches nothing either)
+    if (flow.d && other && !missed) this.marked(ctx, other, flow.with!, flow.d);
     if (flow.arm?.jams && actor.side === "party" && flow.a!.total >= flow.arm.jams && !won) {
       const data = fighterData(actor);
       data.jammed = [...(data.jammed ?? []), flow.arm.id];
@@ -2108,7 +2174,7 @@ export class RulesetCyaProvider implements CyaProvider {
       if (effect.heal !== undefined)
         this.heal(ctx, unit, Math.max(0, fighters.amount(self, effect.heal, job.margin, ctx.roll).total));
       if (effect.mark) this.mark(ctx, unit, effect.mark);
-      if (effect.condition && !unit.out) {
+      if (effect.condition && (!unit.out || (effect.condition.off && unit.out !== "dead"))) {
         const { id, off, turns } = effect.condition;
         if (fighters.hold(unit, id, !off, turns))
           ctx.log({
@@ -2134,7 +2200,7 @@ export class RulesetCyaProvider implements CyaProvider {
       // The next turn is lost once, however many shots were dived from before it.
       if (effect.loses && !unit.out) fighterData(unit).lost = 1;
       if (effect.steady && (unit.out === "dying" || unit.out === "down")) {
-        fighterData(unit).steady = true;
+        this.steadied(unit);
         ctx.log({ actor: unit.id, code: "steady", tone: "good" });
       }
       if (effect.back && (unit.out === "down" || unit.out === "dying")) {
