@@ -29,6 +29,24 @@ import type { CombatDirectorState } from "./combat-director.service.js";
 import { pickRulesetChoice, rankRulesetChoices } from "./ruleset-combat-director.service.js";
 import { gameToldRemovals } from "./story-shift.js";
 
+/** Stands for the name the Game Master gives an aspect somebody makes. */
+export const TOLD_NEW_NAME = "NEW ASPECT";
+/** An aspect in play: its name, the free uses each side has of it, and whether it goes with the last of them. */
+export const TOLD_ASPECT = /^“(.+)” party (\d+) foes (\d+)( fleeting)?$/u;
+
+/** The list with an aspect in it: one of the same name takes its free uses. */
+export function withToldAspect(items: readonly string[], item: string): string[] {
+  const [, label, party, foes, fleeting = ""] = TOLD_ASPECT.exec(item) ?? [];
+  const same = label ? items.find((one) => TOLD_ASPECT.exec(one)?.[1] === label) : undefined;
+  if (!same) return items.includes(item) ? [...items] : [...items, item];
+  const had = TOLD_ASPECT.exec(same)!;
+  return items.map((one) =>
+    one === same
+      ? `“${label}” party ${Number(had[2]) + Number(party)} foes ${Number(had[3]) + Number(foes)}${fleeting}`
+      : one,
+  );
+}
+
 /** How many actions of each party member are thrown, and how often an attack is. */
 const ACTIONS = 14;
 const ATTACKS = 3;
@@ -54,12 +72,33 @@ export interface ToldEffect {
   now?: string[];
   /** A foe that can do nothing more this round: asleep, held. */
   stops?: true;
+  /** Everything it writes on anybody's sheet, where that is not only the target's. */
+  all?: string[];
+  /** It brought somebody dying out of danger. */
+  saved?: true;
+}
+
+/** What changes among the things that last to the next reply and stand on no sheet, by the name of whose they are. */
+export interface ToldKeep {
+  who: string;
+  gone: string[];
+  add: string[];
 }
 
 export interface ToldThrow {
   at: Map<string, ToldEffect>;
   /** What it cost, and did to whoever did it. */
   own: string[];
+  /** What it changes that lasts, by whom it was at. */
+  keeps?: Map<string, ToldKeep[]>;
+}
+
+/** What one move of a foe writes. */
+interface ToldBlow {
+  sheet: string[];
+  keeps?: ToldKeep[];
+  /** What the foe itself lost by it. */
+  self?: number;
 }
 
 export interface ToldAction {
@@ -85,9 +124,31 @@ export interface ToldRound {
     /** Conditions it has as the round begins. */
     held: string[];
     does: string[];
-    effects: Array<{ member: string; sheet: string[] }>;
+    effects: Array<
+      { member: string } & ToldBlow & {
+          /** What it writes instead where one of the party did this in the reply: "id:action@target". */
+          unless?: Array<{ by: string } & ToldBlow>;
+        }
+    >;
   }>;
-  party: Array<{ id: string; name: string; down: boolean; actions: ToldAction[] }>;
+  party: Array<{
+    id: string;
+    name: string;
+    down: boolean;
+    /** Why they do nothing, where they are not down. */
+    why?: string;
+    actions: ToldAction[];
+  }>;
+  /** What lasts from reply to reply and stands on no sheet, by the name of whose it is, as the round begins. */
+  kept?: Map<string, string[]>;
+  /** Those names that are no fighter's. */
+  order?: string[];
+  /** What the player may add to an action, with what it means: thrown once they ask for it. */
+  offers?: Map<string, string>;
+  /** Running from the fight is a chase, which no single throw settles. */
+  runs?: true;
+  /** What comes of somebody at the end of the round: whether the dying live. */
+  ends?: Array<{ id: string; member: string; said: string; sheet: string[]; keeps: ToldKeep[]; unlessSaved?: true }>;
 }
 
 const key = (name: string) => name.trim().toLowerCase();
@@ -608,12 +669,13 @@ export function toldRoundText(round: ToldRound): string {
   const names = new Map([...round.foes, ...round.party].map(({ id, name }) => [id, name]));
   const nameOf = (id: string) => names.get(id) ?? id;
   const foes = round.foes.length;
+  const lasts = (name: string) => (round.kept?.get(name)?.length ? ` (${round.kept.get(name)!.join(", ")})` : "");
   return [
     "THIS ROUND OF THE FIGHT. The Engine has already rolled all of it, and keeps every number itself. You tell the story of these results. Never roll for an attack, a spell or a save in this fight, never make up damage, and never change who was hit.",
     'THE PARTY ACTS FIRST. For each thing on this list that one of the party does in this reply, write [act: who="Name" does="Action" at="Target"] at the point where it happens, with the action as written here and a target by its name here (several: "Orc 1, Orc 2"). Tell at once how it turns out, exactly as the list says: these are no checks and have no branch blocks. The player\'s own character does only what the player wrote. Every companion who is up does something of their own. In one reply each of them takes one action, with all the attacks it has, and at most one bonus action. Write no [sheet: ...] command for what an [act: ...] costs, harms or heals: the Engine writes it.',
     ...round.party.map(
-      ({ name, down, actions }) =>
-        `- ${name}${down ? " is down and does nothing." : ":"}${actions
+      ({ name, down, why, actions }) =>
+        `- ${name}${lasts(name)}${why ? `: ${why}, and does nothing in this reply.` : down ? " is down and does nothing." : ":"}${actions
           .map((one) => {
             const said = one.throws.map(({ at }, nth) => {
               const text = throwText(at, nameOf, one.side === "foe" ? foes : 0);
@@ -629,12 +691,37 @@ export function toldRoundText(round: ToldRound): string {
           })
           .join("")}`,
     ),
+    ...(round.party.length && round.party.every(({ down, why }) => down && !why)
+      ? [
+          "Nobody of the party is on their feet, so the party has lost this fight. Tell in this reply what the foes do with them, and end the fight with another [state: ...].",
+        ]
+      : []),
     "THEN EVERY FOE THAT STILL STANDS ACTS, exactly like this. Tell each one, with whom it hits or misses. The Engine writes their harm on the sheets: write no damage command for it.",
     ...round.foes.map(
       ({ name, value, max, held, does }) =>
-        `- ${name} (health ${value < max ? `${value} of ` : ""}${max}${held.length ? `; ${held.join(", ")}` : ""}): ${does.length ? does.join("; then ") : "holds back and does nothing"}.`,
+        `- ${name} (${round.kept ? "health (all it can still take)" : "health"} ${value < max ? `${value} of ` : ""}${max}${held.length ? `; ${held.join(", ")}` : ""}): ${does.length ? does.join("; then ") : "holds back and does nothing"}.`,
     ),
     "Take the party's harm from a foe's health: one with none left falls in that moment, does not act, and never acts again. One with health left never dies or falls. When a foe flees, gives up or is otherwise out of the fight while it has health left, write [foe_out: its name]; it then does nothing more. The Engine writes [foes: ...] itself: write it only when somebody new joins the foes, with only the new ones in it. When no foe is left, end the fight with another [state: ...] in that same reply.",
+    ...(round.ends?.length
+      ? [
+          `AT THE END OF THE ROUND, told last: ${round.ends.map(({ member, said, unlessSaved }) => `${member} ${said}${unlessSaved ? ", unless somebody brought them out of danger in this reply" : ""}`).join("; ")}.`,
+        ]
+      : []),
+    ...(round.order?.some((name) => round.kept?.has(name))
+      ? [
+          `IN PLAY: ${round.order.flatMap((name) => (round.kept?.get(name)?.length ? [`${name}: ${round.kept.get(name)!.join(", ")}`] : [])).join("; ")}. The Engine keeps this list, and has already used in its results whatever helps somebody: nobody spends points or uses an aspect beyond what the results say. The numbers beside an aspect are the free uses each side has left.`,
+        ]
+      : []),
+    ...(round.offers?.size
+      ? [
+          `THE PLAYER MAY ADD to what their own character does: ${[...round.offers].map(([what, text]) => `${what}${text ? ` (${text})` : ""}`).join("; ")}. Offer it in the story where it fits, before the attempt. It counts only once the player asks for it: the list then has a result for it. Never take it for them.`,
+        ]
+      : []),
+    ...(round.runs
+      ? [
+          "Running from the fight is not on the list. When somebody tries, roll it with an ordinary [skill_check: ...] and its branch block, and end the fight with another [state: ...] once they are away.",
+        ]
+      : []),
     "Where the list gives an action no result, nothing had to be rolled: tell what it does. In the story call them what fits the scene, and never print these numbers, names with numbers, or lists.",
   ].join("\n");
 }
@@ -692,6 +779,20 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
   const healed = new Set<string>();
   const made = new Map<string, number>();
   const usedBy = new Set<string>();
+  const kept = round.kept && new Map([...round.kept].map(([who, items]) => [who, [...items]]));
+  const keep = (changes: readonly ToldKeep[] | undefined, name = "") => {
+    for (const { who, gone, add } of changes ?? []) {
+      const as = (item: string) => item.replace(TOLD_NEW_NAME, name || "an advantage");
+      const now = (kept?.get(who) ?? []).filter((item) => !gone.includes(item));
+      kept?.set(
+        who,
+        add.map(as).reduce((items, item) => withToldAspect(items, item), now),
+      );
+    }
+  };
+  /** What was done at whom, for whatever a foe does otherwise because of it, and who was saved from dying. */
+  const did = new Set<string>();
+  const saved = new Set<string>();
   const shot = new Map<string, { who: string; item: string; count: number; held: number }>();
   let written = content.replace(ACT, (_, body: string) => {
     const who = named(attribute(body, "who"), round.party);
@@ -732,6 +833,16 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
     for (const id of targets) {
       const effect = thrown.at.get(id);
       if (!effect) continue;
+      did.add(`${count}@${id}`);
+      if (effect.saved) saved.add(id);
+      if (effect.all) sheet.push(...effect.all);
+      if (nth === 0)
+        keep(
+          thrown.keeps?.get(id),
+          attribute(body, "named")
+            .replace(/["“”[\],;=]/gu, " ")
+            .trim(),
+        );
       if (left.has(id)) {
         left.set(id, Math.max(0, left.get(id)! - effect.harm));
         if (effect.now) held.set(id, [...new Set([...(held.get(id) ?? []), ...effect.now])]);
@@ -762,9 +873,18 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
   });
   const states = [...written.matchAll(/\[state:\s*(\w+)\]/giu)].at(-1)?.[1]?.toLowerCase();
   const ended = !!states && states !== "combat";
-  const up = round.foes.filter((foe) => (left.get(foe.id) ?? 0) > 0);
-  if (!ended)
-    for (const foe of up.filter(({ id }) => !out.has(id))) for (const one of foe.effects) sheet.push(...one.sheet);
+  const standsYet = (foe: { id: string }) => (left.get(foe.id) ?? 0) > 0;
+  if (!ended) {
+    for (const foe of round.foes.filter((one) => standsYet(one) && !out.has(one.id)))
+      for (const one of foe.effects) {
+        const blow = one.unless?.find(({ by }) => did.has(by)) ?? one;
+        sheet.push(...blow.sheet);
+        keep(blow.keeps);
+        if (blow.self) left.set(foe.id, Math.max(0, left.get(foe.id)! - blow.self));
+      }
+  }
+  for (const one of round.ends ?? []) if (!one.unlessSaved || (!ended && !saved.has(one.id))) sheet.push(...one.sheet);
+  const up = round.foes.filter(standsYet);
   // What the reply wrote for the same wounds, costs and healing is the Engine's now.
   const kinds = new Set(round.foes.flatMap((foe) => words(toldFoeKind(foe.name))));
   written = written.replace(/\[sheet:([^\]]*)\]/giu, (tag, body: string) => {
@@ -803,9 +923,15 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
     }),
     ...joined,
   ];
-  const heldNow = up.flatMap((foe) =>
-    held.get(foe.id) ? [`${foe.name} = ${held.get(foe.id)!.map(quoted).join(", ")}`] : [],
-  );
+  const heldNow = kept
+    ? [
+        ...round.foes.filter((foe) => up.includes(foe)),
+        ...round.party,
+        ...(round.order ?? []).map((name) => ({ name })),
+      ]
+        .filter(({ name }) => kept.get(name)?.length)
+        .map(({ name }) => `${name} = ${kept.get(name)!.join(", ")}`)
+    : up.flatMap((foe) => (held.get(foe.id) ? [`${foe.name} = ${held.get(foe.id)!.map(quoted).join(", ")}`] : []));
   const state = heldNow.length ? ` [foe_state: ${heldNow.join("; ")}]` : "";
   return { content: `${written.trim()}\n[foes: ${list.join("; ")}]${state}`, sheet: sheet.join(" "), over: false };
 }

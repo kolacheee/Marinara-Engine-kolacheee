@@ -53,6 +53,7 @@ import {
 import { createCombatDirector } from "./combat-director.service.js";
 import { loadBestiary, loadFightCatalogs } from "./combat-director-catalogs.js";
 import { gameRulesetBestiary } from "./region-spawns.service.js";
+import { throwToldCyaRound } from "./narrated-cya-round.service.js";
 import { throwToldRound, toldFoeKind, toldFoesHeld, type ToldRound, toldRoundText } from "./narrated-round.service.js";
 import { loadGameRulesetSheetContext } from "./ruleset-sheet-turn.service.js";
 import { createRulesetFight, rankRulesetChoices, rulesetSuggestionReason } from "./ruleset-combat-director.service.js";
@@ -682,11 +683,39 @@ export async function narratedRound(
   fight: NarratedFight,
   party: NarratedParty,
   asked?: string,
+  deadly = false,
 ): Promise<ToldRound | null> {
   const definition = withoutDistances(withoutDeclaring(party.definition));
-  if (!definition.combat || !party.cards.length) return null;
+  if (!party.cards.length) return null;
   const each = toldOneByOne(fight);
   const known = new Map(meantFoes(each, party, TOLD_FOES_MAX).map((one) => [one.id, one]));
+  if (!definition.combat) {
+    const live = Object.fromEntries(Object.entries(party.live ?? {}).map(([name, one]) => [nameKey(name), one]));
+    const members = partyMembers(party);
+    return throwToldCyaRound({
+      definition,
+      party: party.cards.map((card, at) => ({
+        ...members[at]!,
+        card: card.name,
+        build: card.build,
+        ...(card.items ? { items: [...card.items] } : {}),
+        live: live[nameKey(card.name)],
+      })),
+      foes: each.foes.slice(0, TOLD_FOES_MAX).map((foe, at) => {
+        const kind = known
+          .get(`foe${at + 1}`)
+          ?.creature.ref.split("/")
+          .at(-1);
+        return { name: foe.name, left: foe.left, ...(foe.full ? { full: foe.full } : {}), ...(kind ? { kind } : {}) };
+      }),
+      player: (members.find((one) => nameKey(one.name) === nameKey(party.playerName ?? "")) ?? members[0]!).id,
+      kept: toldFoesHeld(fight.page),
+      asked,
+      deadly,
+      round: fight.round,
+      seed: `round:${fight.round}:${fight.page.length}`,
+    });
+  }
   // Whoever the ruleset has no creature for fights with the usual numbers of a foe fit for this party.
   const plain = fittingTier(party, each.foes.length);
   const foes = each.foes.slice(0, TOLD_FOES_MAX).flatMap((foe, at): ToldFighter[] => {
@@ -1196,7 +1225,7 @@ export async function narratedFoesText(
       difficulty: normalizeGameDifficulty((meta.gameSetupConfig as { difficulty?: unknown } | undefined)?.difficulty),
     };
     const deadly = (meta.gameSetupConfig as { permadeath?: unknown } | undefined)?.permadeath === true;
-    const round = await narratedRound(fight, party, said).catch((error: unknown) => {
+    const round = await narratedRound(fight, party, said, deadly).catch((error: unknown) => {
       logger.warn(error, "[game/narrated] chatId=%s: the round could not be thrown", chatId);
       return null;
     });
@@ -1214,7 +1243,8 @@ export async function narratedFoesText(
             narratedPoolAttacksText(fight, party),
             narratedCompanionsText(party),
           ]),
-      narratedRulesText(fight, party),
+      // (a round thrown by those rules has them in its results)
+      round && !definition.combat ? "" : narratedRulesText(fight, party),
       narratedHarmText(definition, !!round),
       narratedDownText(party, replies, deadly),
     ]

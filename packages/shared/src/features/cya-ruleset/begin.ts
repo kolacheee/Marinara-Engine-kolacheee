@@ -366,7 +366,9 @@ function fallenBefore({ health, ends }: RulesetCya, live: ReturnType<CyaFighters
   if (health.how !== "pool") return undefined;
   if (has(health.dead)) return "dead";
   if (has(health.whole?.conditions)) return health.whole!.out;
-  if (has(health.zeroMajor?.conditions)) return health.zeroMajor!.out;
+  // Out cold is not dying, though the dying are out cold as well.
+  if (has(health.zeroMajor?.conditions?.filter((id) => !health.zero.conditions?.includes(id))))
+    return health.zeroMajor!.out;
   if (has(health.zero.conditions)) return health.zero.out;
   const pool = live.pools.find((one) => one.key === health.pool);
   // Where health goes on below nothing, whoever has nothing left may still stand.
