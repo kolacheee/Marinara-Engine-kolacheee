@@ -7977,7 +7977,10 @@ function rulesetTurnsTaken(duration: RulesetCombatApplies["duration"]): number {
 /** An action with what its hit puts on the one hit (`onHit`, 1.169) among what it applies, those whose
  *  harm needed is no more than `average`: a net's netted, a poisoned blade's poisoned. */
 function rulesetWithOnHit(action: RulesetCombatAction | undefined, average: number): RulesetCombatAction | undefined {
-  const struck = (action?.onHit ?? []).filter((one) => one.atLeast <= average);
+  const struck = (action?.onHit ?? []).filter(
+    // What only one of its modes does counts in that mode (1.919).
+    (one) => one.atLeast <= average && (one.mode === undefined || one.mode === action?.inMode),
+  );
   if (!action || struck.length === 0) return action;
   return {
     ...action,
@@ -8316,7 +8319,17 @@ function rulesetBoostWorth(
     const effects = rule.effects ?? [];
     // Not seen (a Potion of Invisibility): its first blow at advantage, and blows at it at a
     // disadvantage, for as long as it holds; once only, where its next attack ends it.
-    const once = !!applied.endsWhenHolder?.attacks;
+    const once = !!applied.endsWhenHolder?.attacks || applied.endsAfter === "own-attack";
+    // Dice that land more or less often (1.919), about a sixth of a blow for each step, on both sides only where such
+    // blows are made: cover is worth nothing against somebody with a knife. A sure success is worth two steps.
+    if (rule.dieTargets) {
+      const { attacks = 0, against = 0, blow } = rule.dieTargets;
+      const makes = (one: RulesetCombatant) =>
+        !blow || one.actions.some((entry) => !!entry.damage && (blow === "ranged") === !!entry.range);
+      if (attacks && makes(target)) adds -= (attacks / 6) * own;
+      if (against) keeps += (against / 6) * struck * (foes.filter(makes).length / foes.length);
+    }
+    if (rule.attackSuccesses) adds += (rule.attackSuccesses / 3) * own;
     if (rule.unseen) {
       adds += 0.2 * own;
       keeps += 0.2 * struck;

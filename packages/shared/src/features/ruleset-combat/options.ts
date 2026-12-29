@@ -3013,7 +3013,11 @@ export function rulesetSparedKey(
 }
 
 /** Whether they carry a wound of one of these kinds, on a health track that keeps kinds (1.909). */
-export function rulesetKindsHeld(definition: RulesetDefinition, target: RulesetCombatant, kinds: readonly string[]): boolean {
+export function rulesetKindsHeld(
+  definition: RulesetDefinition,
+  target: RulesetCombatant,
+  kinds: readonly string[],
+): boolean {
   const health = definition.combat?.health;
   if (!health || !("track" in health) || !target.sheet) return true;
   return !!target.sheet.live.wounds?.[health.track]?.marks.some((mark) => kinds.includes(mark));

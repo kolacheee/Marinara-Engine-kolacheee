@@ -12333,11 +12333,14 @@ export interface RulesetItemOnHit {
   saveEnds?: { save: string; difficulty: number; at: "turn-end" | "turn-start" | "damaged" };
   targetIs?: RulesetTargetIs;
   oncePerTurn?: true;
+  mode?: string;
 }
 const itemOnHitSchema: z.ZodType<RulesetItemOnHit, unknown> = z
   .object({
     condition: sheetId,
     atLeast: z.number().int().min(0).max(100),
+    /** Only when the weapon is used in this one of its own `modes` (Capability API 1.919): a stake aimed at the heart. */
+    mode: sheetId.optional(),
     /** Its holder may spend the standard budget on this check against `difficulty` to end it
      *  (Capability API 1.511), as a condition's own `checkEnds` is: a net's DC 10 Strength. */
     checkEnds: z
@@ -13807,8 +13810,36 @@ const combatAttackSourceSchema = z
               .object({ column: sheetId, equals: z.union([z.number().finite(), z.boolean(), z.string().max(80)]) })
               .strict(),
             tags: z.array(sheetId).min(1).max(8),
+            /** Not where another column holds this (Capability API 1.919): a crossbow is shot with Firearms, and its
+             *  bolt is no bullet. */
+            unless: z
+              .object({ column: sheetId, equals: z.union([z.number().finite(), z.boolean(), z.string().max(80)]) })
+              .strict()
+              .optional(),
           })
           .strict(),
+      )
+      .min(1)
+      .max(12)
+      .optional(),
+    /** What the blows of a row do beyond harm when its column holds the value (Capability API 1.919): the conditions a
+     *  hit puts on (`onHit`, as a weapon's own), whom it may be aimed at (`targetHolds`) and what it takes for its
+     *  maker (`drain`). A sweep that knocks down, and a bite that needs somebody held and drinks their Blood. */
+    blows: z
+      .array(
+        z
+          .object({
+            when: z
+              .object({ column: sheetId, equals: z.union([z.number().finite(), z.boolean(), z.string().max(80)]) })
+              .strict(),
+            onHit: z.array(itemOnHitSchema).min(1).max(4).optional(),
+            targetHolds: targetHoldsSchema.optional(),
+            drain: drainSchema.optional(),
+          })
+          .strict()
+          .refine((blow) => blow.onHit || blow.targetHolds || blow.drain, {
+            message: 'Say what the blow does: "onHit", "targetHolds" or "drain"',
+          }),
       )
       .min(1)
       .max(12)
@@ -23002,6 +23033,22 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       source.tags?.forEach((rule, at2) => {
         if (typeOf(rule.when.column) === undefined)
           issue([...path, "tags", at2, "when", "column"], `Unknown column "${rule.when.column}"`);
+        if (rule.unless && typeOf(rule.unless.column) === undefined)
+          issue([...path, "tags", at2, "unless", "column"], `Unknown column "${rule.unless.column}"`);
+      });
+      source.blows?.forEach((rule, at2) => {
+        const here = [...path, "blows", at2];
+        if (typeOf(rule.when.column) === undefined)
+          issue([...here, "when", "column"], `Unknown column "${rule.when.column}"`);
+        rule.onHit?.forEach((entry, at3) => {
+          if (!conditions.has(entry.condition))
+            issue([...here, "onHit", at3, "condition"], `Unknown condition "${entry.condition}"`);
+          if (entry.mode !== undefined) issue([...here, "onHit", at3, "mode"], 'A row has no modes, so no "mode"');
+        });
+        for (const id of [...(rule.targetHolds?.conditions ?? []), ...(rule.targetHolds?.fromSelf ?? [])])
+          if (!conditions.has(id)) issue([...here, "targetHolds"], `Unknown condition "${id}"`);
+        if (rule.drain?.pool !== undefined && !def.sheet.live.pools.some((one) => one.id === rule.drain!.pool))
+          issue([...here, "drain", "pool"], `Unknown pool "${rule.drain.pool}"`);
       });
       column(source.toHit.proficiency?.column, "boolean", [...path, "toHit", "proficiency", "column"]);
       column(source.toHit.bonus?.column, "number", [...path, "toHit", "bonus", "column"]);
@@ -27209,6 +27256,8 @@ function attackIssues(
   const saves = new Set(definition.sheet.saves.map((save) => save.id));
   const damageTypes = definition.combat?.damageTypes?.map((type) => type.trim().toLowerCase());
   attack.onHit?.forEach((entry, index) => {
+    if (entry.mode !== undefined && !attack.modes?.some((one) => one.id === entry.mode))
+      add([...at, "onHit", index, "mode"], `The weapon has no mode "${entry.mode}"`);
     if (!conditions.has(entry.condition))
       add([...at, "onHit", index, "condition"], `Unknown condition "${entry.condition}"`);
     for (const key of ["save", "saveEnds"] as const) {

@@ -1800,6 +1800,8 @@ export interface RulesetCombatAction {
     oncePerTurn?: true;
     /** A check its holder may spend the standard budget on to end it (1.511): a net's. */
     checkEnds?: { check: string; difficulty: number; by?: "any" };
+    /** Only when it is made in this mode (1.919): a stake aimed at the heart. */
+    mode?: string;
   }>;
   /** More to hit against a target that is this (1.187), or that carries a condition its maker put on
    *  it (`marked`, 1.189), and how else an attack on it is made (1.189). */

@@ -2905,13 +2905,11 @@ function felledFor(ctx: RulesetCombatContext, target: RulesetCombatant): void {
   delete target.pastLast;
   if (kind === undefined || target.defeated) return;
   const rule = ctx.combat.felledBy?.find(
-    (one) =>
-      one.kinds.includes(kind) && (!one.who || (rulesetCombatValue(ctx.definition, target, one.who) ?? 0) > 0),
+    (one) => one.kinds.includes(kind) && (!one.who || (rulesetCombatValue(ctx.definition, target, one.who) ?? 0) > 0),
   );
   if (!rule) return;
   delete target.regrowing;
-  if (rule.condition)
-    applyConditionId(ctx, target, rule.condition, { condition: rule.condition, duration: "instant" });
+  if (rule.condition) applyConditionId(ctx, target, rule.condition, { condition: rule.condition, duration: "instant" });
   if (rule.dies) {
     dieNow(ctx, target);
     ctx.events.push({ type: "defeated", actorId: target.id });
@@ -4259,7 +4257,12 @@ function mendAtTurn(ctx: RulesetCombatContext, actor: RulesetCombatant): void {
   }
   for (const rule of mends)
     if (!rule.whenDown)
-      closeWounds(ctx, actor, Math.floor(resolveRulesetValueRef(ctx.definition, actor.sheet.build, rule.by)), rule.kinds);
+      closeWounds(
+        ctx,
+        actor,
+        Math.floor(resolveRulesetValueRef(ctx.definition, actor.sheet.build, rule.by)),
+        rule.kinds,
+      );
   const after = healthOf(ctx, actor).value;
   if (after <= before) return;
   ctx.events.push({ type: "regenerates", actorId: actor.id, amount: after - before });
@@ -20256,7 +20259,8 @@ function resolveActionBodyIn(
         // Somebody defending themselves throws their own pool against one that would land (1.885), and its
         // successes come on top of what it needed.
         const answers =
-          !thrown.botch && thrown.successes >= base ? rulesetDefendRoll(ctx.state, target, actor, action, ctx.definition)
+          !thrown.botch && thrown.successes >= base
+            ? rulesetDefendRoll(ctx.state, target, actor, action, ctx.definition)
             : null;
         const answering = answers ? throwPool(ctx, target, answers.dice, "normal") : null;
         // Wounds may leave no dice to defend with: then nobody defends, and nothing says they did.
@@ -21530,7 +21534,8 @@ function resolveActionBodyIn(
           now: `${read()!.value}/${held.max}`,
         });
     }
-    const drainBack = (action.drain && !drinks ? Math.floor(drainDealt * (action.drain.share ?? 1)) : 0) + Math.floor(addDrained);
+    const drainBack =
+      (action.drain && !drinks ? Math.floor(drainDealt * (action.drain.share ?? 1)) : 0) + Math.floor(addDrained);
     if (drainBack > 0) {
       const back = { sourceId: actor.id, rolls: [], flat: drainBack, amount: drainBack };
       if (action.drain?.temporary) grantTemporary(ctx, actor, back);
@@ -21548,6 +21553,8 @@ function resolveActionBodyIn(
     ];
     for (const { entry, key } of conditionsOnHit) {
       if (dealt < entry.atLeast) continue;
+      // Only in the mode it names (1.919).
+      if (entry.mode !== undefined && entry.mode !== action.inMode) continue;
       // Only on a target that is what it names, and once a turn where it says so (1.187).
       if (!rulesetTargetIs(ctx.definition, target, entry.targetIs)) continue;
       if (entry.oncePerTurn && !spendOncePerTurn(ctx, actor, key)) continue;
@@ -21660,7 +21667,9 @@ function resolveActionBodyIn(
         kinds: action.healsKinds,
       });
     } else if (heal) {
-      const pool = action.healRoll ? throwPool(ctx, actor, action.healRoll.dice, "normal", action.healRoll.target) : null;
+      const pool = action.healRoll
+        ? throwPool(ctx, actor, action.healRoll.dice, "normal", action.healRoll.target)
+        : null;
       const rolled = pool
         ? { rolls: pool.rolls, flat: 0, total: pool.botch ? 0 : Math.max(0, pool.successes) }
         : healing && !action.healsMax && healedMax(ctx, target)

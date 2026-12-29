@@ -135,7 +135,13 @@ import {
   rulesetZoneCells,
   rulesetMarkHexes,
 } from "./grid.js";
-import { rulesetCombatAdvantage, rulesetCombatIsPool, rulesetPoolAverage, rulesetPoolDie, throwRulesetCombatPool } from "./pool.js";
+import {
+  rulesetCombatAdvantage,
+  rulesetCombatIsPool,
+  rulesetPoolAverage,
+  rulesetPoolDie,
+  throwRulesetCombatPool,
+} from "./pool.js";
 import { rulesetBudgetLevel } from "./budget.js";
 import { rulesetActionItemIndex, rulesetDroppedItems, rulesetHeldDrawPlan, rulesetHeldReady } from "./ammo.js";
 import {
@@ -2654,7 +2660,10 @@ function rowSheetBonus(
 /** The tags one attack row's blows carry (1.909), by what its columns hold. */
 function rowTags(source: RulesetCombatAttackSource, row: Record<string, unknown>): string[] {
   return (source.tags ?? []).flatMap((rule) =>
-    columnValue(row, rule.when.column) === rule.when.equals ? rule.tags : [],
+    columnValue(row, rule.when.column) === rule.when.equals &&
+    !(rule.unless && columnValue(row, rule.unless.column) === rule.unless.equals)
+      ? rule.tags
+      : [],
   );
 }
 
@@ -2985,6 +2994,13 @@ function attackActions(
     if (target > 0) action.target = target;
     const tags = rowTags(source, row);
     if (tags.length && action.damage) action.damage.qualities = [...new Set(tags)];
+    // What its blows do beyond harm (1.919): a sweep that knocks down, a bite that needs a hold and drinks.
+    for (const rule of source.blows ?? []) {
+      if (columnValue(row, rule.when.column) !== rule.when.equals) continue;
+      if (rule.onHit) action.onHit = [...(action.onHit ?? []), ...structuredClone(rule.onHit)];
+      if (rule.targetHolds) action.targetHolds = structuredClone(rule.targetHolds);
+      if (rule.drain) action.drain = { ...rule.drain };
+    }
     const dealtWith = columnValue(row, source.damage.ability?.column);
     // A row whose ability its ruleset cannot read (a card made on a later version: 5e's "finesse" in a
     // game pinned before it) is read the same to hit and to damage where both read that one column, so
