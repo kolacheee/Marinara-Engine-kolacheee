@@ -548,7 +548,15 @@ function pricedItems(
       const name = list?.columns.find((column) => column.type === "text")?.id;
       const derived =
         typeof step.cost === "object" && step.cost.overrides ? evaluateRulesetSheet(definition, build).derived : {};
-      rulesetBuilderOwnRows(build, step.list).forEach(({ row }, index) =>
+      // A row copied from a catalog no step picks from was bought too, wherever on the sheet it was added.
+      const picked = new Set(
+        definition.sheet.builder!.steps.flatMap((one) => (one.kind === "catalog" ? [one.catalog] : [])),
+      );
+      const rows = (build.lists[step.list] ?? []).filter((row) => {
+        const ref = row?.[RULESET_CATALOG_ROW_KEY];
+        return row && (typeof ref !== "string" || !picked.has(ref.slice(0, ref.lastIndexOf("/"))));
+      }) as Record<string, Scalar>[];
+      rows.forEach((row, index) =>
         add(step.pool!, {
           stepId: step.id,
           label: (name && typeof row[name] === "string" && row[name]) || `${list?.label ?? step.list} ${index + 1}`,

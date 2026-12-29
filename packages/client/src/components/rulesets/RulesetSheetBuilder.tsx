@@ -53,6 +53,7 @@ import {
   defaultRulesetSheetBuild,
   isRulesetItemHidden,
   evaluateRulesetSheet,
+  readRulesetLive,
   rulesetPointBuySpent,
   type DiceRollResult,
   type RulesetBuilderAbilitySlot,
@@ -400,7 +401,12 @@ export function RulesetSheetBuilder({
   );
   const build = preview?.build ?? rawBuild;
   const evaluated = useMemo(
-    () => (preview ? evaluateRulesetSheet(definition, preview.build) : rawEvaluated),
+    // At full health, as the sheet is once it is saved: a new GURPS character stood there reeling, with half their Move
+    // and Dodge (Sonnet playtest, 2026-12-29).
+    () =>
+      preview
+        ? evaluateRulesetSheet(definition, preview.build, readRulesetLive(definition, preview.build, undefined))
+        : rawEvaluated,
     [definition, preview, rawEvaluated],
   );
   // Its attacks as a fight works them out, for the summary.
@@ -1187,7 +1193,12 @@ export function RulesetSheetBuilder({
       const known = copies.find(
         (entry) => same(entry.label, row[naming]) || same(entry.values[naming] ?? entry.label, row[naming]),
       );
-      const missing = Object.entries(known?.values ?? {}).filter(([id, value]) => blank(row[id]) && !blank(value));
+      // A number still at what a new row begins with was never filled in.
+      const untouched = (id: string) => {
+        const column = list.columns.find((one) => one.id === id);
+        return blank(row[id]) || (column?.type === "number" && row[id] === (column.default ?? 0));
+      };
+      const missing = Object.entries(known?.values ?? {}).filter(([id, value]) => untouched(id) && !blank(value));
       if (missing.length)
         write(
           rawRows.map((each, i) =>
