@@ -1564,7 +1564,7 @@ A creature action may also carry the `area` it lands in, in your own unit: `{ "s
 
 `ranged` sets the penalty for a shot taken beyond its ordinary `normal` distance, or with somebody on the other side in the next cell. Each is `"disadvantage"` or `"normal"`; leave the block out and neither costs anything. A swing is never a shot, so neither rule touches it, and neither does a thrown weapon used within its own reach.
 
-**Areas.** An entry's `mechanics.area` becomes a real shape on the board, aimed at a cell rather than at a creature, and `targetCount` does not apply: the shape decides how many it affects. Everyone standing in the cells is affected, friend and foe, unless the entry says `"friendlyFire": false`.
+**Areas.** An entry's `mechanics.area` becomes a real shape on the board, aimed at a cell rather than at a creature, and `targetCount` does not apply: the shape decides how many it affects. Everyone standing in the cells is affected, friend and foe, unless the entry says `"friendlyFire": false`. In a fight without a board, `targetCount` is how many it affects; without `targetCount`, the Engine works it out from the size of the area.
 
 ```
 burst, size 1, aimed at X        cone, size 3, aimed right      line, size 3, aimed right

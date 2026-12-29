@@ -4390,9 +4390,22 @@ function grownTargets(
   return { ...targets, count: targets.count + more, ...(mechanics.targetsRepeat ? { repeat: true as const } : {}) };
 }
 
+/** How many an area catches off a board where its entry doesn't say, by its size in cells: a Fire Ball twenty feet
+ *  across its radius struck one of a band (Sonnet OSE playtest, 2026-12-29). */
+export function rulesetAreaCatches(
+  area: { shape: string; size: number } | undefined,
+  definition: RulesetDefinition,
+): number {
+  const perCell = definition.combat?.distance?.perCell;
+  if (!area || !perCell) return 1;
+  const cells = area.size / perCell;
+  const caught = area.shape === "cone" ? cells / 2 : area.shape === "line" || area.shape === "wall" ? cells / 6 : cells;
+  return Math.min(8, Math.max(1, Math.ceil(caught)));
+}
+
 /** Who a catalog entry may be pointed at. What it does decides it when the entry says nothing: a
  *  heal or a buff goes to the actor's own side, anything else to the other one. */
-function targetsOf(mechanics: RulesetCatalogMechanics): RulesetCombatAction["targets"] {
+function targetsOf(mechanics: RulesetCatalogMechanics, definition: RulesetDefinition): RulesetCombatAction["targets"] {
   // A burst centred on its user (1.282) is pointed at nobody: it catches whom it reaches.
   if (mechanics.area?.around) return { side: "self", count: 0 };
   // A `utility` entry is only ever here because it changes what the turn may hold, and what it
@@ -4440,7 +4453,7 @@ function targetsOf(mechanics: RulesetCatalogMechanics): RulesetCombatAction["tar
       : mechanics.area && mechanics.friendlyFire !== false
         ? "any"
         : "enemy");
-  return { side, count: Math.max(1, mechanics.targetCount ?? 1) };
+  return { side, count: Math.max(1, mechanics.targetCount ?? rulesetAreaCatches(mechanics.area, definition)) };
 }
 
 /** What a row of an ability list says one use of it spends of its budget (1.856): a whole number from 1
@@ -4674,7 +4687,7 @@ function mechanicsAction(
     ...(mechanics.kind === "attack" || mechanics.kind === "debuff" ? { harmful: true as const } : {}),
     label: from.label,
     budget: from.budget,
-    targets: grownTargets(targetsOf(mechanics as RulesetCatalogMechanics), mechanics, resolve),
+    targets: grownTargets(targetsOf(mechanics as RulesetCatalogMechanics, definition), mechanics, resolve),
     // Times so many and split among those caught (1.593): the Wand of Wonder's gems.
     ...(mechanics.amountTimes !== undefined ? { damageTimes: mechanics.amountTimes } : {}),
     ...(mechanics.dividedAmong ? { damageDivided: true as const } : {}),
@@ -5957,7 +5970,7 @@ function blockActions(
                     return total + (named ? Math.max(1, named.targetCount ?? 1) * times : 0);
                   }, 0),
                 )
-              : Math.max(1, action.targetCount ?? 1),
+              : Math.max(1, action.targetCount ?? rulesetAreaCatches(action.area, definition)),
           },
     ...(action.toHit !== undefined ? { toHit: action.toHit } : {}),
     ...(action.upgrades ? { upgrades: action.upgrades } : {}),

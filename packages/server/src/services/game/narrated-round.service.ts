@@ -55,8 +55,11 @@ const ACTIONS = 14;
 const ATTACKS = 8;
 /** Most things one foe does in its turn. */
 const FOE_ACTS = 4;
-/** Rounds that what is put on somebody lasts at most, to be over once the fight is. */
-const PASSING = 20;
+/** Rounds that what is put on somebody lasts at most, to be over once the fight is. No clock runs for it on a sheet
+ *  afterwards: a Bless of an hour stayed on for good (Sonnet OSE playtest, 2026-12-29). */
+const PASSING = 360;
+/** Rounds left that are worth telling. */
+const COUNTED = 20;
 
 type Card = RulesetSheetReader;
 interface RulesetSheetReader {
@@ -1057,7 +1060,7 @@ export async function throwToldRound(input: {
     const labels = new Map(definition.sheet.live.conditions.map((one) => [one.id, one.label]));
     const gets = last.tracked.flatMap((entry) =>
       (entry.rounds === null || entry.rounds > 1) && !foe.tracked.some(({ condition }) => condition === entry.condition)
-        ? [heldText(labels.get(entry.condition) ?? entry.condition, { ...entry, rounds: entry.rounds ?? PASSING / 2 })]
+        ? [heldText(labels.get(entry.condition) ?? entry.condition, { ...entry, rounds: entry.rounds ?? COUNTED / 2 })]
         : [],
     );
     const memory = [
@@ -1521,7 +1524,8 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
   written = written.replace(/\[(?:foes|foe_state):[^\]]*\]/giu, "");
   const shown: GameFightRound = {
     lines,
-    foes: round.foes.map((foe) => ({ name: foe.name, left: left.get(foe.id) ?? 0, max: foe.max })),
+    // (once the story has ended the fight, whoever still stood has left it)
+    foes: round.foes.map((foe) => ({ name: foe.name, left: ended ? 0 : (left.get(foe.id) ?? 0), max: foe.max })),
   };
   if (ended || (!up.length && !joined.length)) {
     // What was put on somebody for the fight is over with it.
@@ -1585,7 +1589,7 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
         : [
             {
               label: item
-                .replace(/ for (\d+) rounds/u, (said, rounds) => (Number(rounds) > PASSING ? "" : said))
+                .replace(/ for (\d+) rounds/u, (said, rounds) => (Number(rounds) > COUNTED ? "" : said))
                 .replace(NEXT_ROLL, (_, by: string, from?: string) =>
                   [
                     `next roll: ${by
