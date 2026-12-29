@@ -3841,7 +3841,8 @@ function inspectAction(
   const label = (id: string) => definition.sheet.live.conditions.find((one) => one.id === id)?.label ?? id;
   const applied = ({ condition, duration, on }: RulesetCombatApplies) => ({
     label: label(condition),
-    duration: typeof duration === "object" ? duration.rounds : duration,
+    // What lasts to the end of the round reads as one round (1.919).
+    duration: typeof duration === "object" ? duration.rounds : duration === "round-end" ? 1 : duration,
     ...(on
       ? {
           result: definition.resolution.outcomes?.tiers
@@ -7412,6 +7413,7 @@ function rulesetDurationWorth(duration: RulesetCombatApplies["duration"]): numbe
   if (duration === "instant" || duration === "this-action") return 0.3;
   if (duration === "until-save") return 0.75;
   if (duration === "until-dispelled") return 1;
+  if (duration === "round-end") return 0.45;
   if (duration.untilDispelled) return 1;
   return Math.min(1, 0.35 + 0.25 * duration.rounds);
 }
@@ -7967,6 +7969,7 @@ function rulesetLasting(action: RulesetCombatAction, applied: RulesetCombatAppli
 function rulesetTurnsTaken(duration: RulesetCombatApplies["duration"]): number {
   if (duration === "instant" || duration === "this-action") return 0;
   if (duration === "until-save") return 1.5;
+  if (duration === "round-end") return 1;
   if (duration === "until-dispelled" || duration.untilDispelled) return 2;
   return Math.min(2, duration.rounds);
 }
@@ -8233,6 +8236,7 @@ function rulesetModifierAverage(modifier: { flat?: number; dice?: string; add?: 
 function rulesetTurnsHeld(duration: RulesetCombatApplies["duration"]): number {
   if (duration === "instant" || duration === "this-action") return 1;
   if (duration === "until-save") return 1.5;
+  if (duration === "round-end") return 1;
   if (duration === "until-dispelled" || duration.untilDispelled) return 2;
   return Math.min(2, Math.max(1, duration.rounds));
 }

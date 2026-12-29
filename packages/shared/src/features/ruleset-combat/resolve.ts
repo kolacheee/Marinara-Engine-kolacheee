@@ -362,6 +362,9 @@ import {
   rulesetMultipleAttack,
   rulesetSplitPenalty,
   rulesetDefendRoll,
+  rulesetAttackSuccesses,
+  rulesetAttackTarget,
+  rulesetLaterTurn,
   rulesetUnderDefense,
   rulesetIsPlaceless,
   rulesetPlacedAsReadied,
@@ -400,6 +403,8 @@ import {
   rulesetWindowMoment,
   rulesetWindowOptions,
   countRulesetSpend,
+  rulesetKindsHeld,
+  rulesetWithinSpendLimits,
   rulesetActionTakesStyle,
   rulesetAttackStyles,
   type RulesetInitiativeStyle,
@@ -1658,6 +1663,7 @@ function afterBlow(
     overflow > 0 &&
     overflow >= after.max;
   if (out) {
+    if (wasDown && !target.defeated && target.regrowing) felledFor(ctx, target);
     if (!wasDown)
       dropToZero(ctx, target, false, { dealt, critical, kinds, overflow, ...(massive ? { massive } : {}) }, savedBadly);
     else if (massive && target.dying && !target.defeated) killedOutright(ctx, target);
@@ -1938,6 +1944,48 @@ function applySelf(
   }
 }
 
+/** Whether a standing opponent they can see has an attack that deals one of these kinds of damage (1.919): a torch. */
+function foeDeals(ctx: RulesetCombatContext, one: RulesetCombatant, types: readonly string[]): boolean {
+  const named = (type: string | undefined) =>
+    !!type && types.some((each) => each.trim().toLowerCase() === type.trim().toLowerCase());
+  return ctx.state.combatants.some(
+    (foe) =>
+      foe.side !== one.side &&
+      !foe.defeated &&
+      rulesetCombatStanding(foe) &&
+      rulesetCanSee(ctx.definition, ctx.state, one, foe) &&
+      foe.actions.some(
+        (action) =>
+          !rulesetActionDropped(foe, action) &&
+          (named(action.damage?.type) || !!action.damage?.plus?.some((part) => named(part.type))),
+      ),
+  );
+}
+
+/** Whoever strikes a weapon with bare hands, claws or teeth is hurt by it (1.919): what the parrying weapon does on a
+ *  plain hit. */
+function hurtOnWeapon(
+  ctx: RulesetCombatContext,
+  striker: RulesetCombatant,
+  parrying: RulesetCombatant,
+  label: string,
+): void {
+  const weapon = rulesetBestWeapon(parrying, "melee");
+  if (!weapon?.damage || weapon.bare) return;
+  const { type, qualities } = weapon.damage;
+  const thrown = throwHarm(ctx, striker, weapon.damage, type, 0, undefined, true, qualities ? { qualities } : {});
+  const dealt = applyDamage(ctx, striker, {
+    sourceId: parrying.id,
+    label: `${label}: ${weapon.label}`,
+    ...(type ? { damageType: type } : {}),
+    rolls: thrown.rolls,
+    flat: thrown.flat,
+    amount: thrown.total,
+    pool: thrown.pool,
+  });
+  afterBlow(ctx, striker, dealt, false);
+}
+
 /** What the ruleset says may take somebody over (1.895), thrown as it comes up: frenzy, Rötschreck. */
 function provokedBy(
   ctx: RulesetCombatContext,
@@ -1949,6 +1997,8 @@ function provokedBy(
   if (!ctx.combat.provoked || !sheet || target.defeated || !rulesetCombatStanding(target)) return;
   for (const test of ctx.combat.provoked) {
     if (test.on !== on || target.testedIn?.[test.id] === ctx.state.round) continue;
+    if (test.perFight && target.testedIn?.[test.id] !== undefined) continue;
+    if (test.sees && !foeDeals(ctx, target, test.sees)) continue;
     if (test.damageTypes && !test.damageTypes.some((kind) => kinds?.has(kind.trim().toLowerCase()))) continue;
     const read = (ref: RulesetValueRef) => rulesetCombatValue(ctx.definition, target, ref) ?? 0;
     if (test.who && read(test.who) <= 0) continue;
@@ -2133,6 +2183,9 @@ function writeHealthLoss(
   // On an indexed track a blow names the box it lands on rather than how many it fills: its damage
   // under `per-point`, the first box under `per-blow`.
   const perPoint = ctx.combat.damageKinds?.marks === "per-point" ? Math.max(1, Math.floor(dealt)) : 1;
+  // More than there is room for (1.919): what becomes of them goes by the kind of it.
+  if (ctx.combat.felledBy && perPoint > healthOf(ctx, target).value)
+    target.pastLast = kind ?? rulesetCombatDamageKind(ctx.combat, damageType);
   const indexed = declared.fill === "indexed";
   markWound(ctx, target, {
     op: "damage",
@@ -2186,6 +2239,13 @@ function writeHealthGain(
   // One that names its kinds clears as many boxes as it heals, where a blow marks as many as it deals (1.909).
   const boxes = ctx.combat.damageKinds?.marks === "per-point" ? Math.max(1, Math.floor(amount)) : 1;
   closeWounds(ctx, target, boxes, kinds);
+}
+
+/** Every kind of harm the health track keeps. */
+function woundKinds(ctx: RulesetCombatContext): string[] | undefined {
+  const { health } = ctx.combat;
+  if (!("track" in health)) return undefined;
+  return ctx.definition.sheet.live.tracks.find((one) => one.id === health.track)?.kinds?.map((kind) => kind.id);
 }
 
 /** The lightest wounds first, off a track that keeps kinds, of the kinds named or of any. */
@@ -2747,6 +2807,8 @@ function dropToZero(
     killedOutright(ctx, target);
     return;
   }
+  // On their feet by a roll of their own as they fall (1.919): a werewolf's Rage.
+  if (!slain && !rulesetDiesAtZero(target) && target.pastLast === undefined && mendDown(ctx, target, "falling")) return;
   // Down, they are themselves again (1.392): a shapechanger dies in its true form.
   if (target.shape) endShape(ctx, target, "damage");
   // Down but not out while it may regenerate (1.396): a troll lies there until its turn starts.
@@ -2831,6 +2893,92 @@ function dropToZero(
   if (dying?.condition && !(value && target.defeated))
     applyConditionId(ctx, target, dying.condition, { condition: dying.condition, duration: "instant" });
   if (!value) ctx.events.push({ type: "down", actorId: target.id, dying: !!dying });
+  if (slain) return;
+  felledFor(ctx, target);
+  // Down, and up again by what they have to mend with (1.919), once their turn comes.
+  if (!target.defeated && !dying && mayMendDown(ctx, target)) target.regrowing = true;
+}
+
+/** What the harm that took somebody's last level leaves them in (`combat.felledBy`, 1.919): torpor, or Final Death. */
+function felledFor(ctx: RulesetCombatContext, target: RulesetCombatant): void {
+  const kind = target.pastLast;
+  delete target.pastLast;
+  if (kind === undefined || target.defeated) return;
+  const rule = ctx.combat.felledBy?.find(
+    (one) =>
+      one.kinds.includes(kind) && (!one.who || (rulesetCombatValue(ctx.definition, target, one.who) ?? 0) > 0),
+  );
+  if (!rule) return;
+  delete target.regrowing;
+  if (rule.condition)
+    applyConditionId(ctx, target, rule.condition, { condition: rule.condition, duration: "instant" });
+  if (rule.dies) {
+    dieNow(ctx, target);
+    ctx.events.push({ type: "defeated", actorId: target.id });
+  }
+}
+
+/** The rules of `combat.mends` that may get somebody down up again now (1.919). */
+function mendsDown(ctx: RulesetCombatContext, actor: RulesetCombatant, at: "turn-start" | "falling") {
+  const { health, mends } = ctx.combat;
+  if (!mends || !actor.sheet || !("track" in health)) return [];
+  if (rulesetCombatEffects(ctx.definition, ctx.combat, actor, ctx.state).has("cannot-heal")) return [];
+  return mends.filter(
+    (rule) =>
+      rule.whenDown === at &&
+      !(rule.perFight && actor.mended?.includes(rule.label)) &&
+      (rulesetCombatValue(ctx.definition, actor, rule.by) ?? 0) > 0 &&
+      (!rule.kinds || rulesetKindsHeld(ctx.definition, actor, rule.kinds)),
+  );
+}
+
+/** Whether something of theirs may still get somebody down up again as their turn comes round (1.919). */
+function mayMendDown(ctx: RulesetCombatContext, actor: RulesetCombatant): boolean {
+  return mendsDown(ctx, actor, "turn-start").some((rule) => {
+    if (!rule.cost) return true;
+    const { build, live } = actor.sheet!;
+    const pool = readRulesetLive(ctx.definition, build, live).pools.find((one) => one.key === rule.cost!.pool);
+    return !!pool && pool.value >= rule.cost.amount;
+  });
+}
+
+/** Somebody down mends by such a rule (1.919), and whether that got them up. */
+function mendDown(ctx: RulesetCombatContext, actor: RulesetCombatant, at: "turn-start" | "falling"): boolean {
+  for (const rule of mendsDown(ctx, actor, at)) {
+    const { cost, rolled } = rule;
+    if (cost) {
+      const paid = [{ pool: cost.pool, amount: cost.amount }];
+      if (!rulesetWithinSpendLimits(actor, paid)) continue;
+      if (!writeRulesetSheet(ctx.definition, actor, { op: "spend", pool: cost.pool, amount: cost.amount })) continue;
+      countRulesetSpend(actor, paid);
+    }
+    if (rule.perFight) (actor.mended ??= []).push(rule.label);
+    const before = healthOf(ctx, actor).value;
+    const by = Math.floor(rulesetCombatValue(ctx.definition, actor, rule.by) ?? 0);
+    const thrown = rolled ? throwRulesetCombatPool(ctx.definition, ctx.roll, by, "normal", rolled.target) : undefined;
+    const levels = thrown ? (thrown.botch ? 0 : thrown.successes) : by;
+    if (levels > 0) closeWounds(ctx, actor, levels, rule.kinds);
+    const after = healthOf(ctx, actor).value;
+    ctx.events.push({
+      type: "mendsDown",
+      actorId: actor.id,
+      label: rule.label,
+      amount: after - before,
+      up: after > 0,
+      ...(thrown ? { rolls: thrown.rolls, successes: thrown.successes } : {}),
+      ...(cost
+        ? {
+            cost: cost.amount,
+            pool: ctx.definition.sheet.live.pools.find((one) => one.id === cost.pool)?.label ?? cost.pool,
+          }
+        : {}),
+    });
+    if (after > 0) {
+      rulesetSyncAbilities(ctx.definition, ctx.state);
+      return true;
+    }
+  }
+  return false;
 }
 
 /** Whoever holds an aura that feeds (1.331) and reaches somebody now falling regains what it says:
@@ -4102,12 +4250,22 @@ function mendAtTurn(ctx: RulesetCombatContext, actor: RulesetCombatant): void {
   if (!mends || !actor.sheet || !("track" in health)) return;
   if (rulesetCombatEffects(ctx.definition, ctx.combat, actor, ctx.state).has("cannot-heal")) return;
   const before = healthOf(ctx, actor).value;
+  // Down, they get up by what is for that (1.919), or stay down.
+  if (actor.down && !actor.dying && actor.regrowing) {
+    delete actor.regrowing;
+    if (mendDown(ctx, actor, "turn-start")) revive(ctx, actor);
+    else if (mayMendDown(ctx, actor)) actor.regrowing = true;
+    return;
+  }
   for (const rule of mends)
-    closeWounds(ctx, actor, Math.floor(resolveRulesetValueRef(ctx.definition, actor.sheet.build, rule.by)), rule.kinds);
+    if (!rule.whenDown)
+      closeWounds(ctx, actor, Math.floor(resolveRulesetValueRef(ctx.definition, actor.sheet.build, rule.by)), rule.kinds);
   const after = healthOf(ctx, actor).value;
   if (after <= before) return;
   ctx.events.push({ type: "regenerates", actorId: actor.id, amount: after - before });
   if (actor.down && !actor.defeated && after > 0) revive(ctx, actor);
+  // Fewer wounds, and what they do reads them (1.919): a frenzy that feels none had counted a closed one still.
+  rulesetSyncAbilities(ctx.definition, ctx.state);
 }
 
 /** What an event says about one pool it threw. */
@@ -5295,6 +5453,8 @@ function applyConditionId(
       : {}),
     ...(applies.wornItem ? { wornItem: applies.wornItem } : {}),
     ...(clock ? { clock } : {}),
+    // Counted by the round, not by anybody's turns (1.919).
+    ...(applies.duration === "round-end" ? { clock: "round-end" as const, rounds: 1 } : {}),
     ...(applies.duration === "this-action" ? { thisAction: true as const } : {}),
     ...(sourced ? { clockOf: "source" as const } : {}),
     // Or until its putter's lair count (1.327).
@@ -14293,7 +14453,7 @@ function regenerate(ctx: RulesetCombatContext, actor: RulesetCombatant): void {
     }
   }
   // Somebody still dying goes on as the dying do (1.875).
-  if (!actor.regrowing || actor.dying) return;
+  if (!actor.regrowing || actor.dying || "track" in ctx.combat.health) return;
   delete actor.regrowing;
   if (actor.down && !actor.defeated) {
     // Nothing regained at 0: out for good.
@@ -17332,8 +17492,7 @@ function laterTurn(ctx: RulesetCombatContext, actor: RulesetCombatant, action: R
 }
 
 /** The bought turn being taken now (1.903), if it is one. */
-const laterTurnNow = (state: RulesetEncounterState) =>
-  state.laterTurns?.[state.turn - (state.order.length - state.laterTurns.length)];
+const laterTurnNow = rulesetLaterTurn;
 
 /**
  * Budgets handed to somebody the moment they use the thing that hands them over.
@@ -20080,12 +20239,25 @@ function resolveActionBodyIn(
           ctx.combat,
         );
         if (parted) bonuses.push({ condition: "", split: parted.split, value: parted.value });
-        const thrown = throwPool(ctx, actor, toHit + bonusTotal(bonuses), mode, action.target);
+        const thrown = throwPool(
+          ctx,
+          actor,
+          toHit + bonusTotal(bonuses),
+          mode,
+          rulesetAttackTarget(ctx.definition, ctx.combat, ctx.state, actor, target, action),
+        );
+        // What it has without rolling (1.919), which nothing on the dice takes away again.
+        const sure = rulesetAttackSuccesses(ctx.definition, ctx.combat, ctx.state, actor);
+        if (sure) {
+          thrown.successes = Math.max(0, thrown.successes) + sure;
+          thrown.botch = false;
+        }
         const base = Math.max(1, guarded.defense);
         // Somebody defending themselves throws their own pool against one that would land (1.885), and its
         // successes come on top of what it needed.
         const answers =
-          !thrown.botch && thrown.successes >= base ? rulesetDefendRoll(ctx.state, target, actor, action) : null;
+          !thrown.botch && thrown.successes >= base ? rulesetDefendRoll(ctx.state, target, actor, action, ctx.definition)
+            : null;
         const answering = answers ? throwPool(ctx, target, answers.dice, "normal") : null;
         // Wounds may leave no dice to defend with: then nobody defends, and nothing says they did.
         const answer = answering && answering.dice > 0 ? answering : null;
@@ -20124,6 +20296,8 @@ function resolveActionBodyIn(
         if (landed) noteHitBy(ctx, target, actor);
         if (landed) answerHit(ctx, target, actor, action);
         if (landed) extraDice = thrown.successes - needed;
+        else if (answered > 0 && answers?.hurtsUnarmed && action.bare && thrown.successes >= base)
+          hurtOnWeapon(ctx, actor, target, answers.label);
         if (
           landed &&
           (!ctx.state.window || ctx.nestHit) &&
@@ -21339,7 +21513,24 @@ function resolveActionBodyIn(
       dealHeal(ctx, actor, { sourceId: actor.id, rolls: [], flat: sappedDealt, amount: sappedDealt });
     }
     // What it dealt, its maker regains (1.281), with nothing taken off the target's maximum.
-    const drainBack = (action.drain ? Math.floor(drainDealt * (action.drain.share ?? 1)) : 0) + Math.floor(addDrained);
+    // Into a pool of its maker's instead (1.919): a vampire's bite drinks Blood.
+    const drinks = action.drain?.pool;
+    if (drinks && actor.sheet) {
+      const amount = action.drain!.amount ?? Math.floor(drainDealt * (action.drain!.share ?? 1));
+      const read = () =>
+        readRulesetLive(ctx.definition, actor.sheet!.build, actor.sheet!.live).pools.find((one) => one.key === drinks);
+      const held = read();
+      const got = held ? Math.min(amount, held.max - held.sealed - held.value) : 0;
+      if (held && got > 0 && writeRulesetSheet(ctx.definition, actor, { op: "restore", pool: drinks, amount: got }))
+        ctx.events.push({
+          type: "refilled",
+          actorId: actor.id,
+          label: action.label,
+          pool: held.label,
+          now: `${read()!.value}/${held.max}`,
+        });
+    }
+    const drainBack = (action.drain && !drinks ? Math.floor(drainDealt * (action.drain.share ?? 1)) : 0) + Math.floor(addDrained);
     if (drainBack > 0) {
       const back = { sourceId: actor.id, rolls: [], flat: drainBack, amount: drainBack };
       if (action.drain?.temporary) grantTemporary(ctx, actor, back);
@@ -21469,7 +21660,12 @@ function resolveActionBodyIn(
         kinds: action.healsKinds,
       });
     } else if (heal) {
-      const rolled = healing && !action.healsMax && healedMax(ctx, target) ? maxAmount(healing, extra) : heal();
+      const pool = action.healRoll ? throwPool(ctx, actor, action.healRoll.dice, "normal", action.healRoll.target) : null;
+      const rolled = pool
+        ? { rolls: pool.rolls, flat: 0, total: pool.botch ? 0 : Math.max(0, pool.successes) }
+        : healing && !action.healsMax && healedMax(ctx, target)
+          ? maxAmount(healing, extra)
+          : heal();
       dealHeal(ctx, target, {
         sourceId: actor.id,
         rolls: rolled.rolls,
@@ -21477,7 +21673,7 @@ function resolveActionBodyIn(
         amount: rolled.total + healAdded,
         magical: magicalAction(action),
         sparesWounded: action.sparesWounded,
-        kinds: action.healsKinds,
+        kinds: action.healsKinds ?? (pool ? woundKinds(ctx) : undefined),
       });
       if (healsSelf > 0 && target.id !== actor.id) {
         dealHeal(ctx, actor, { sourceId: actor.id, rolls: [], flat: healsSelf, amount: healsSelf, magical: true });
@@ -22100,6 +22296,10 @@ function beginNextTurn(
   // Who has begun a turn this round (1.327), afresh as it turns over.
   if (fresh) ctx.state.acted = [];
   if (fresh) {
+    // What lasts until the round is over (1.919).
+    for (const holder of ctx.state.combatants)
+      for (const entry of rulesetAllEntries(holder))
+        if (entry.clock === "round-end") endEntry(ctx, holder, entry, "expired");
     for (const combatant of ctx.state.combatants) {
       refreshRulesetBudgets(combat, combatant.budgets, "round");
       refreshSpendLimits(combatant, "round");
@@ -22238,6 +22438,14 @@ function beginNextTurn(
     // After the clocks, so what an aura's save puts on "until the start of its next turn" lasts it.
     if (!actor.defeated) regainAtTurn(ctx, actor);
     if (!actor.defeated && !laterTurnNow(ctx.state)) mendAtTurn(ctx, actor);
+    // Still down after what they had to mend with (1.919): the turn is over.
+    if (actor.down && !actor.defeated && !actor.dying && "track" in combat.health) {
+      tickConditions(ctx, actor, "turn-end");
+      if (outcomeNow(ctx) === "ongoing") {
+        beginNextTurn(definition, combat, ctx);
+        return;
+      }
+    }
     if (!actor.defeated) aurasAtTurn(ctx, actor);
     // What strikes by itself for them as their turn starts (1.539): a Faithful Hound's bite.
     if (!actor.defeated) summonsStrike(ctx, actor);

@@ -1402,6 +1402,19 @@ export function rulesetCombatEventLine(
         rider: names.combatant(event.riderId),
         mount: names.combatant(event.mountId),
       });
+    // Somebody down who closes their own wounds (1.919): with Blood, or by a roll of Rage.
+    case "mendsDown": {
+      const detail = [
+        ...(event.rolls?.length ? [event.rolls.join(", ")] : []),
+        ...(event.cost && event.pool ? [`${event.cost} ${event.pool}`] : []),
+      ].join("; ");
+      return key(event.up ? "mendsDownUp" : event.amount > 0 ? "mendsDown" : "mendsDownFails", {
+        actor: names.combatant(event.actorId),
+        label: event.label,
+        amount: event.amount,
+        detail: detail && ` (${detail})`,
+      });
+    }
     case "regenerates":
       return key(event.stopped ? "regenerationStopped" : "regenerates", {
         actor: names.combatant(event.actorId),

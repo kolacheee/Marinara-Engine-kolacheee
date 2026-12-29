@@ -135,7 +135,7 @@ import {
   rulesetZoneCells,
   rulesetMarkHexes,
 } from "./grid.js";
-import { rulesetCombatAdvantage, rulesetCombatIsPool, rulesetPoolDie, throwRulesetCombatPool } from "./pool.js";
+import { rulesetCombatAdvantage, rulesetCombatIsPool, rulesetPoolAverage, rulesetPoolDie, throwRulesetCombatPool } from "./pool.js";
 import { rulesetBudgetLevel } from "./budget.js";
 import { rulesetActionItemIndex, rulesetDroppedItems, rulesetHeldDrawPlan, rulesetHeldReady } from "./ammo.js";
 import {
@@ -597,6 +597,19 @@ export function rulesetTargetDamageKind(
     if (when !== undefined && when !== 0) return { kind: rule.to, remappedFrom: kind };
   }
   return { kind };
+}
+
+/** How far a weapon shoots: to its long range where it has one, or past its normal one where the ruleset has a harder
+ *  throw for that (`combat.pool.rangeTargets`, 1.919). */
+export function rulesetShotRange(
+  combat: RulesetCombat,
+  normal: number | undefined,
+  long: number | undefined,
+): { range?: { normal: number; long?: number } } {
+  if (normal === undefined) return {};
+  const far = combat.pool?.rangeTargets;
+  const most = long ?? (far?.long !== undefined ? Math.floor(normal * (far.longTimes ?? 2)) : undefined);
+  return { range: { normal, ...(most !== undefined && most > normal ? { long: most } : {}) } };
 }
 
 /** Whether this target takes only half of a kind of harm after its soak (1.908). */
@@ -2926,7 +2939,7 @@ function attackActions(
       ...(reach !== undefined ? { reach } : {}),
       // A row whose long distance came out shorter than its ordinary one is the player's row, not
       // the ruleset's rule, so it is read as having nothing beyond the ordinary one.
-      ...(normal !== undefined ? { range: { normal, ...(long !== undefined && long > normal ? { long } : {}) } } : {}),
+      ...rulesetShotRange(combat, normal, long),
       toHit:
         rowAbilityAndSkill(definition, build, source, row, evaluated) +
         (proficient ? evaluated.proficiencyBonus : 0) +
@@ -4104,7 +4117,7 @@ function itemAttackActions(
       ...(strikes !== undefined ? { strikes } : {}),
       ...(attack.lighter ? { lighter: true as const } : {}),
       ...(reach !== undefined ? { reach } : {}),
-      ...(normal !== undefined ? { range: { normal, ...(long !== undefined && long > normal ? { long } : {}) } } : {}),
+      ...rulesetShotRange(combat, normal, long),
       ...(aim.ability ? { ability: aim.ability } : {}),
       toHit: aim.toHit,
       ...(aim.target !== undefined ? { target: aim.target } : {}),
@@ -4640,6 +4653,12 @@ function mechanicsAction(
   if (heals && mechanics.healsAll) {
     action.heal = scaled ?? { count: 0, sides: 0, flat: 0 };
     action.healsAll = true;
+  } else if (heals && mechanics.healRoll) {
+    // As many as its pool throws successes (1.919): what is weighed and shown is about what it comes to.
+    const dice = Math.max(0, Math.floor(resolve(mechanics.healRoll.dice)));
+    const { target } = mechanics.healRoll;
+    action.healRoll = { dice, ...(target !== undefined ? { target } : {}) };
+    action.heal = { count: 0, sides: 0, flat: Math.max(1, Math.round(rulesetPoolAverage(definition, dice))) };
   } else if (scaled && heals) action.heal = scaled;
   else if (scaled) {
     action.damage = {
@@ -6763,11 +6782,14 @@ function sheetCombatant(
     : undefined;
   const hardness = combat.pool?.hardness ? read(combat.pool.hardness) : 0;
   const defends =
-    combat.pool?.defend?.rolls?.map(({ label, dice, blows, armed }) => ({
+    combat.pool?.defend?.rolls?.map(({ label, dice, blows, armed, stops, hurtsUnarmed }) => ({
       label,
       dice: read(dice),
       ...(blows ? { blows } : {}),
       ...(armed ? { armed } : {}),
+      // The kinds of harm it turns aside for them (1.919).
+      ...(stops ? { stops: stops.flatMap(({ kind, when }) => (!when || read(when) > 0 ? [kind] : [])) } : {}),
+      ...(hurtsUnarmed ? { hurtsUnarmed } : {}),
     })) ??
     // A defense rolled at or under (1.893): its number, kept where `dice` is.
     combat.attackRoll?.defend?.rolls.map(({ label, value, blows, armed, again }) => ({
@@ -6780,7 +6802,15 @@ function sheetCombatant(
   if (defends?.length) actions.push(...abortAction(combat, false));
   const limits = combat.spendLimits?.length
     ? Object.fromEntries(
-        combat.spendLimits.map((limit) => [limit.pool, { max: read(limit.max), per: limit.per, spent: 0 }]),
+        combat.spendLimits.map((limit) => [
+          limit.pool,
+          {
+            max: read(limit.max),
+            per: limit.per,
+            spent: 0,
+            ...(limit.notWith ? { notWith: [...limit.notWith] } : {}),
+          },
+        ]),
       )
     : undefined;
   return {
@@ -8561,7 +8591,7 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
           budget: action.sustains.budget,
           // An area's (1.727) keeps up what it put on everybody still holding it, aimed at nobody.
           targets: action.area || action.around ? { side: "self", count: 0 } : { ...action.targets },
-          ...(action.range ? { range: { ...action.range } } : {}),
+          ...(action.range ? rulesetShotRange(combat, action.range.normal, action.range.long) : {}),
           ...(action.reach !== undefined ? { reach: action.reach } : {}),
           ...(action.catalog ? { catalog: action.catalog } : {}),
           ...(action.entry ? { entry: action.entry } : {}),
@@ -9531,6 +9561,7 @@ export function rulesetSyncAbilities(
       if (now.toHit !== undefined) action.toHit = now.toHit;
       if (now.damage) action.damage = rulesetSavesMoved(now.damage, by);
       if (now.heal) action.heal = now.heal;
+      if (now.healRoll) action.healRoll = now.healRoll;
       if (now.save) action.save = rulesetSavesMoved(now.save, by);
     }
     changed.push(combatant.id);

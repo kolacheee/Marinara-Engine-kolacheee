@@ -2274,6 +2274,10 @@ export function rulesetWithinSpendLimits(
   for (const [pool, amount] of paying) {
     const limit = combatant.limits[pool];
     if (limit && limit.spent + amount > limit.max) return false;
+    // Nothing of a pool that isn't spent beside this one (1.919): Rage and Gnosis.
+    for (const [other, spent] of Object.entries(combatant.limits))
+      if (other !== pool && spent.spent > 0 && (limit?.notWith?.includes(other) || spent.notWith?.includes(pool)))
+        return false;
   }
   return true;
 }
@@ -3009,7 +3013,7 @@ export function rulesetSparedKey(
 }
 
 /** Whether they carry a wound of one of these kinds, on a health track that keeps kinds (1.909). */
-function rulesetKindsHeld(definition: RulesetDefinition, target: RulesetCombatant, kinds: readonly string[]): boolean {
+export function rulesetKindsHeld(definition: RulesetDefinition, target: RulesetCombatant, kinds: readonly string[]): boolean {
   const health = definition.combat?.health;
   if (!health || !("track" in health) || !target.sheet) return true;
   return !!target.sheet.live.wounds?.[health.track]?.marks.some((mark) => kinds.includes(mark));
@@ -3821,6 +3825,14 @@ export function rulesetActionAvailable(
   if (!rulesetActionUsable(definition, actor, action)) return false;
   // Made only as a row another action rolled (1.559).
   if (action.rolledPart) return false;
+  // A turn bought for the end of the round buys no other (1.919).
+  if (
+    state &&
+    definition?.combat?.economy.extraTurnsPlain &&
+    rulesetLaterTurn(state) &&
+    action.gives?.some((one) => one.at === "round-end")
+  )
+    return false;
   // Back under a condition for what is left of it (1.616): only while some is, and not while under it.
   for (const entry of action.applies ?? []) {
     const of = typeof entry.duration === "object" ? entry.duration.remainingOf : undefined;
@@ -4686,9 +4698,27 @@ export function rulesetDefendRoll(
   target: RulesetCombatant,
   attacker: RulesetCombatant,
   action: RulesetCombatAction,
-): { label: string; dice: number } | null {
+  /** Read for a defense that turns aside only some kinds of harm (1.919). */
+  definition?: RulesetDefinition,
+): { label: string; dice: number; hurtsUnarmed?: true } | null {
   if (!target.flags.dodging) return null;
-  return bestDefense(target, rulesetBlowKind(state, attacker, target, action), target.flags.defendLess ?? 0);
+  return bestDefense(
+    target,
+    rulesetBlowKind(state, attacker, target, action),
+    target.flags.defendLess ?? 0,
+    definition && harmKindOf(definition, target, action),
+  );
+}
+
+/** The kind of harm a blow does this target (1.919), for a defense that turns aside only some. */
+function harmKindOf(
+  definition: RulesetDefinition,
+  target: RulesetCombatant,
+  action: RulesetCombatAction | undefined,
+): string | undefined {
+  const { combat } = definition;
+  if (!combat?.damageKinds || !action?.damage) return undefined;
+  return rulesetTargetDamageKind(definition, combat, target, action.damage.type, action.damage.qualities).kind;
 }
 
 /** The option that gives up the round's action to defend (1.895). */
@@ -4702,13 +4732,16 @@ function mayAbort(
   actor: RulesetCombatant,
   blow: RulesetMomentCause["blow"],
 ): boolean {
+  const coming = state.window?.resume?.kind === "action" ? state.window.resume : undefined;
+  const maker = coming ? rulesetCombatant(state, coming.actorId) : undefined;
+  const action = maker && coming ? actionOf(maker, coming.optionId) : undefined;
   return (
     !!blow &&
     !actor.flags.dodging &&
     !(state.acted ?? []).includes(actor.id) &&
     actor.flags.aborted !== state.round &&
     // With dice left once wounds are taken off: a wounded guard paid for a Block of no dice (Sonnet V20 playtest, 2026-12-28).
-    !!bestDefense(actor, blow, -rulesetCombatPenalty(definition, actor))
+    !!bestDefense(actor, blow, -rulesetCombatPenalty(definition, actor), harmKindOf(definition, actor, action))
   );
 }
 
@@ -4716,7 +4749,9 @@ function bestDefense(
   target: RulesetCombatant,
   blow: RulesetMomentCause["blow"],
   less: number,
-): { label: string; dice: number } | null {
+  /** The kind of harm that comes (1.919). */
+  kind?: string,
+): { label: string; dice: number; hurtsUnarmed?: true } | null {
   if (!target.defends?.length) return null;
   const armed = () =>
     target.actions.some(
@@ -4726,14 +4761,67 @@ function bestDefense(
         (!own.range || own.reach !== undefined) &&
         !rulesetActionDropped(target, own),
     );
-  let best: { label: string; dice: number } | null = null;
+  let best: { label: string; dice: number; hurtsUnarmed?: true } | null = null;
   for (const one of target.defends) {
     if ((one.blows && one.blows !== blow) || (one.armed && !armed())) continue;
+    if (one.stops && kind !== undefined && !one.stops.includes(kind)) continue;
     // A defense out of a turn whose actions share their dice (1.908) is thrown with its share.
     const dice = Math.floor(one.dice / (target.flags.defendShare ?? 1)) - less;
-    if (dice > 0 && (!best || dice > best.dice)) best = { label: one.label, dice };
+    if (dice > 0 && (!best || dice > best.dice))
+      best = { label: one.label, dice, ...(one.hurtsUnarmed ? { hurtsUnarmed: true as const } : {}) };
   }
   return best;
+}
+
+/** What each die of a pool fight's attack has to reach (1.919): the attack's own target or the ruleset's, moved by how
+ *  far a shot goes and by what the two of them hold. Undefined where nothing says anything but the ruleset's own. */
+export function rulesetAttackTarget(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+  actor: RulesetCombatant,
+  target: RulesetCombatant,
+  action: RulesetCombatAction,
+): number | undefined {
+  const { resolution } = definition;
+  if (resolution.kind !== "dice-pool") return action.target;
+  const usual = resolution.target.default;
+  const blow = rulesetBlowKind(state, actor, target, action);
+  let moved = 0;
+  const far = combat.pool?.rangeTargets;
+  if (far && blow === "ranged" && positioned(state) && rulesetPositionOf(actor) && rulesetPositionOf(target)) {
+    const away = rulesetCombatantDistance(state, actor, target);
+    if (away <= 1 && far.beside !== undefined) moved += far.beside - usual;
+    else if (far.long !== undefined && action.range && away > action.range.normal) moved += far.long - usual;
+  }
+  const counts = (one: "attacks" | "against", holder: RulesetCombatant) => {
+    if (!combat.conditions?.some((rule) => rule.dieTargets?.[one])) return;
+    for (const { dieTargets } of rulesetActiveConditions(definition, combat, holder, state))
+      if (dieTargets && (!dieTargets.blow || dieTargets.blow === blow)) moved += dieTargets[one] ?? 0;
+  };
+  counts("attacks", actor);
+  counts("against", target);
+  if (moved === 0) return action.target;
+  return Math.max(resolution.target.min, Math.min(resolution.target.max, (action.target ?? usual) + moved));
+}
+
+/** The successes a pool fight's attack has without rolling them (1.919), off what its maker holds. */
+export function rulesetAttackSuccesses(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+  actor: RulesetCombatant,
+): number {
+  if (!combat.conditions?.some((rule) => rule.attackSuccesses)) return 0;
+  return rulesetActiveConditions(definition, combat, actor, state).reduce(
+    (sum, entry) => sum + (entry.attackSuccesses ?? 0),
+    0,
+  );
+}
+
+/** The turn bought for the end of the round that is being taken now (1.903), if it is one. */
+export function rulesetLaterTurn(state: RulesetEncounterState) {
+  return state.laterTurns?.[state.turn - (state.order.length - state.laterTurns.length)];
 }
 
 /** The best roll a target makes at or under to turn aside a hit (Capability API 1.893), where attacks
@@ -5822,10 +5910,14 @@ function landChanceAgainst(
   );
   if (rulesetCombatIsPool(combat)) {
     const dice = toHit + bonus.flat + rulesetCombatPenalty(definition, actor);
-    const against = (more: number) =>
-      rulesetPoolChance(definition, dice, Math.max(1, defense) + more, mode, action.target);
+    const reach = rulesetAttackTarget(definition, combat, state, actor, target, action);
+    const sure = rulesetAttackSuccesses(definition, combat, state, actor);
+    const against = (more: number) => {
+      const needed = Math.max(1, defense) + more - sure;
+      return needed <= 0 ? 1 : rulesetPoolChance(definition, dice, needed, mode, reach);
+    };
     // Against somebody defending themselves (1.885), every count their own pool may come to.
-    const answer = rulesetDefendRoll(state, target, actor, action);
+    const answer = rulesetDefendRoll(state, target, actor, action, definition);
     if (!answer) return against(0);
     return rulesetPoolDistribution(definition, answer.dice + rulesetCombatPenalty(definition, target)).reduce(
       (sum, [successes, chance]) => (chance > 0 ? sum + chance * against(successes) : sum),
@@ -7455,7 +7547,8 @@ export function rulesetUncompelledOptions(
       const parts = actor.flags.split ?? 1;
       const most = combat.pool?.split ?? 1;
       const begun = (actor.flags.attacks ?? 0) > 0 || !!actor.flags.dodging || !rulesetOnOwnTurn(state, actor);
-      if (parts < most && !begun && rulesetCanPay(actor, budget, parts))
+      const plain = !!combat.economy.extraTurnsPlain && !!rulesetLaterTurn(state);
+      if (parts < most && !begun && !plain && rulesetCanPay(actor, budget, parts))
         options.push({
           id: "standard:split",
           kind: "standard",

@@ -205,6 +205,8 @@ export interface RulesetCombatApplies {
     | "this-action"
     /** No clock at all (1.485): Continual Flame. */
     | "until-dispelled"
+    /** Until this round is over (1.919). */
+    | "round-end"
     | {
         rounds: number;
         at?: "turn-start";
@@ -697,7 +699,7 @@ export interface RulesetStatBlockAction {
   };
   /** Its maker regains health by `share` (1 when left out) of the damage dealt, only `damageType`'s
    *  when named (1.281). */
-  drain?: { share?: number; damageType?: string; temporary?: true };
+  drain?: { share?: number; damageType?: string; temporary?: true; pool?: string; amount?: number };
   /** Offered only on a target holding one of these, or one of `fromSelf` its maker put on (1.235). */
   targetHolds?: { conditions?: string[]; fromSelf?: string[] };
   /** Offered only while its maker has put none of these on anybody still holding it (1.715). */
@@ -960,6 +962,10 @@ export interface RulesetCombatDefend {
   dice: number;
   blows?: "melee" | "ranged";
   armed?: true;
+  /** The only kinds of harm it turns aside (1.919), read off its owner. */
+  stops?: string[];
+  /** Turning bare hands or claws aside with it hurts whoever struck (1.919). */
+  hurtsUnarmed?: true;
   /** What each use takes off it until its owner's next turn, and how often it may be used (1.909). */
   again?: { less?: number; uses?: number };
 }
@@ -1095,7 +1101,7 @@ export interface RulesetCombatAction {
   };
   /** Its maker regains health by `share` (1 when left out) of the damage dealt, only `damageType`'s
    *  when named (1.281). */
-  drain?: { share?: number; damageType?: string; temporary?: true };
+  drain?: { share?: number; damageType?: string; temporary?: true; pool?: string; amount?: number };
   /** Offered only on a target holding one of these, or one of `fromSelf` its maker put on (1.235). */
   targetHolds?: { conditions?: string[]; fromSelf?: string[] };
   /** Offered only while its user has put none of these on anybody still holding it (1.715): an
@@ -1169,6 +1175,8 @@ export interface RulesetCombatAction {
   healsAll?: true;
   /** The kinds of harm it closes on a health track that keeps kinds (1.909). */
   healsKinds?: string[];
+  /** The pool thrown for what it heals, a point or a level for each success (1.919). */
+  healRoll?: { dice: number; target?: number };
   /** Each target won over by a contest of checks instead of a roll or a save (1.565): Telekinesis. */
   contested?: {
     attacker: string[];
@@ -2205,7 +2213,7 @@ export interface RulesetTrackedCondition {
   wornItem?: string;
   saveEnds?: RulesetCombatSaveEnds;
   /** When its rounds count down: as each of the holder's turns begins, rather than as each ends. */
-  clock?: "turn-start";
+  clock?: "turn-start" | "round-end";
   /** Whose turns its rounds count (1.119): whoever put it on, while they are in the fight. */
   clockOf?: "source";
   /** What takes it off after one use, whatever its clock says. */
@@ -2702,7 +2710,11 @@ export interface RulesetCombatant {
   zones?: RulesetCombatZone[];
   /** How much of each limited live pool they may still spend this turn or round, read once as the
    *  fight began and counted down as they pay. Absent for anybody nothing limits. */
-  limits?: Record<string, { max: number; per: "turn" | "round"; spent: number }>;
+  limits?: Record<string, { max: number; per: "turn" | "round"; spent: number; notWith?: string[] }>;
+  /** The rules of `combat.mends` tried once this fight already (1.919), by their label. */
+  mended?: string[];
+  /** The harm that went past their last level, by its kind (1.919): read as they fall. */
+  pastLast?: string;
   speed: number;
   /** What the fight has done to the items this fighter holds, each keyed by the item's place in
    *  `sheet.items`: how many of a stack were shot or loaded (`itemsUsed`), what each weapon has loaded
@@ -4206,6 +4218,19 @@ export type RulesetCombatEvent =
   /** Called creatures sent away (1.394): their time is up, or the concentration holding them ended. */
   /** Health regained as a turn starts (1.396), or none because harm it is stopped by was taken. */
   | { type: "regenerates"; actorId: string; amount: number; stopped?: true }
+  /** Somebody down closing wounds by a rule of the ruleset's (1.919), `up` when that got them on their feet: by a roll
+   *  (`rolls`), by what it cost them, or both. */
+  | {
+      type: "mendsDown";
+      actorId: string;
+      label: string;
+      amount: number;
+      up: boolean;
+      rolls?: number[];
+      successes?: number;
+      cost?: number;
+      pool?: string;
+    }
   | {
       type: "sentAway";
       actorId: string;

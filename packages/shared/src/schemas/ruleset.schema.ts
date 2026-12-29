@@ -5718,6 +5718,9 @@ const catalogDurationSchema = z.union([
   /** No clock at all, said as it reads (Capability API 1.485): on until something takes it off, as
    *  `instant` is. 5e's Continual Flame, "until dispelled". */
   z.literal("until-dispelled"),
+  /** Until this round of the fight is over (Capability API 1.919), however many turns its holder takes in it: what a
+   *  vampire's Blood does for a turn, the extra actions at the end of the round included. */
+  z.literal("round-end"),
   z
     .object({
       /** Up to 1000, or up to 14400 (a day, Capability API 1.482): 5e's Aid for 8 hours, 4800. */
@@ -6944,6 +6947,8 @@ export interface RulesetDrain {
   temporary?: true;
   share?: number;
   damageType?: string;
+  pool?: string;
+  amount?: number;
 }
 const drainSchema: z.ZodType<RulesetDrain, unknown> = z
   .object({
@@ -6953,8 +6958,16 @@ const drainSchema: z.ZodType<RulesetDrain, unknown> = z
     temporary: z.literal(true).optional(),
     /** Only the damage of this type counts. */
     damageType: promptSafeText(40).optional(),
+    /** It goes into this live pool of its maker's sheet instead of their health (Capability API 1.919), `amount` for
+     *  any hit rather than a share of the damage: a vampire's bite drinks Blood. */
+    pool: sheetId.optional(),
+    amount: z.number().int().min(1).max(100).optional(),
   })
-  .strict();
+  .strict()
+  .refine((drain) => drain.amount === undefined || drain.pool !== undefined, {
+    message: '"amount" goes with "pool"',
+    path: ["amount"],
+  });
 
 /** A blow lowering the health maximum (1.203, 1.235), on a creature's action or a catalog entry. */
 export interface RulesetReducesMax {
@@ -8218,6 +8231,15 @@ const catalogMechanicsObject = z
     /** The kinds of harm it closes on a health track that keeps kinds, lightest first (Capability API 1.909); any other
      *  kind is left. A "heal". */
     healsKinds: z.array(sheetId).min(1).max(8).optional(),
+    /** In a pool fight it heals as many points or levels as this pool throws successes (Capability API 1.919), against
+     *  the per-die `target`, in place of an `amount`. A "heal". */
+    healRoll: z
+      .object({
+        dice: rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>,
+        target: z.number().int().min(2).max(100).optional(),
+      })
+      .strict()
+      .optional(),
     /** Its user picks, as they use it, one entry or creature action of anybody in the fight, and
      *  what it puts on wards its holder off that one alone (Capability API 1.758), from anybody but
      *  themselves, whatever level it is: an entry `<catalog>/<entry>`, or a creature's action by its
@@ -9232,6 +9254,13 @@ const catalogMechanicsSchema: z.ZodType<
       message: '"healsKinds" says which harm a heal closes, so it is on a "heal"',
     });
   }
+  if (mechanics.healRoll && (mechanics.kind !== "heal" || mechanics.amount || mechanics.healsAll)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["healRoll"],
+      message: '"healRoll" throws for what it heals, so it is a "heal" without an amount',
+    });
+  }
   if (mechanics.sharesHeal && (mechanics.kind !== "heal" || (!mechanics.amount && !mechanics.amountAdd))) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
@@ -9313,6 +9342,7 @@ const catalogMechanicsSchema: z.ZodType<
     !(
       mechanics.amount ||
       mechanics.healsAll ||
+      mechanics.healRoll ||
       mechanics.temporary ||
       mechanics.applies?.length ||
       mechanics.gives ||
@@ -13840,7 +13870,7 @@ const combatAttackSourceSchema = z
     always: z
       .array(z.record(sheetId, z.union([promptSafeText(200), z.number().finite(), z.boolean()])))
       .min(1)
-      .max(4)
+      .max(12)
       .optional(),
   })
   .strict();
@@ -13874,7 +13904,7 @@ const combatAbilitySourceSchema = battleSkillsSchema.extend({
       >,
     )
     .min(1)
-    .max(8)
+    .max(24)
     .optional(),
   /** A row's column selects its own spellcasting references (1.108); other rows keep the source's. */
   byColumn: (
@@ -15680,6 +15710,20 @@ const combatConditionSchema = z
     /** An attack its holder makes counts as two toward the penalty on their later ones this turn (Capability API
      *  1.918), where the ruleset has `combat.attackRoll.multipleAttack`: 2e's Vicious Swing. */
     attacksCountTwice: z.literal(true).optional(),
+    /** Moves what each die has to reach in a pool fight (Capability API 1.919): of its holder's `attacks`, or of those
+     *  `against` its holder, both kept to close or ranged ones by `blow`. Behind cover, shots at them are 2 harder. */
+    dieTargets: z
+      .object({
+        attacks: z.number().int().min(-8).max(8).optional(),
+        against: z.number().int().min(-8).max(8).optional(),
+        blow: z.enum(["melee", "ranged"]).optional(),
+      })
+      .strict()
+      .refine((moved) => !!moved.attacks || !!moved.against, { message: 'Say "attacks", "against" or both' })
+      .optional(),
+    /** Successes its holder's attacks have without rolling them, in a pool fight (Capability API 1.919): nothing cancels
+     *  them, and an attack with one is no botch. A point of Willpower; end it with `endsAfter: "own-attack"`. */
+    attackSuccesses: z.number().int().min(1).max(10).optional(),
     /** Illusory duplicates that draw attacks made against its holder (Capability API 1.505): Mirror
      *  Image. */
     duplicates: conditionDuplicatesSchema.optional(),
@@ -17830,6 +17874,18 @@ const combatObjectSchema = z
          *  left out. Damage and soak count each die at or above it once, and nothing else: no face
          *  doubles, explodes, cancels or botches on them. */
         damageTarget: z.number().int().min(2).max(100).optional(),
+        /** What a die of a shot has to reach by how far its target is (Capability API 1.919), in place of the ruleset's
+         *  own target: `beside` in the next cell, `long` past the weapon's normal range, which a shot then may be up to
+         *  `longTimes` that range where the weapon names no long range of its own. An attack with a target of its own
+         *  moves by as much. The World of Darkness's 4 and 8. Needs `combat.distance`. */
+        rangeTargets: z
+          .object({
+            beside: z.number().int().min(2).max(100).optional(),
+            long: z.number().int().min(2).max(100).optional(),
+            longTimes: z.number().min(1).max(10).default(2),
+          })
+          .strict()
+          .optional(),
         /** What a target takes off the harm a hit does, by kind. `roll` throws that many dice
          *  against the damage target and each success takes one off; without it the number comes
          *  off the damage dice before they are thrown. `byKind` names kinds of the health track and
@@ -17863,6 +17919,16 @@ const combatObjectSchema = z
                     dice: rulesetValueRefSchema,
                     blows: z.enum(["melee", "ranged"]).optional(),
                     armed: z.literal(true).optional(),
+                    /** Only blows of these kinds of harm (Capability API 1.919), each always or only for a defender whose
+                     *  `when` is above none: bare hands block a knife only for somebody who soaks its wounds. */
+                    stops: z
+                      .array(z.object({ kind: sheetId, when: rulesetValueRefSchema.optional() }).strict())
+                      .min(1)
+                      .max(12)
+                      .optional(),
+                    /** Turning a blow of bare hands, claws or teeth aside this way hurts whoever struck it (Capability API
+                     *  1.919): the defender's own close weapon's damage, without dice for a strong hit. */
+                    hurtsUnarmed: z.literal(true).optional(),
                   })
                   .strict(),
               )
@@ -17934,6 +18000,11 @@ const combatObjectSchema = z
             id: sheetId,
             label: promptSafeText(40),
             on: z.enum(["harmed", "turn-start"]),
+            /** At a turn's start only while a standing opponent has an attack that deals one of these damage types
+             *  (Capability API 1.919): a torch in a hunter's hand. */
+            sees: z.array(promptSafeText(40)).min(1).max(12).optional(),
+            /** Made once in a fight, whatever comes of it (Capability API 1.919). */
+            perFight: z.literal(true).optional(),
             damageTypes: z.array(promptSafeText(40)).min(1).max(12).optional(),
             pool: z
               .object({ id: sheetId, atMost: z.number().int().min(0).max(100) })
@@ -17977,6 +18048,9 @@ const combatObjectSchema = z
         /** Walking comes before the action (Capability API 1.918): on one's own turn, spending the first budget ends what
          *  is left of the walk. Old-School Essentials' movement, then missiles, spells and melee. */
         movementFirst: z.literal(true).optional(),
+        /** A turn bought for the end of the round (`gives` with `at: "round-end"`) is plain (Capability API 1.919): it is
+         *  not split, and nothing that gives such a turn is used in it. */
+        extraTurnsPlain: z.literal(true).optional(),
       })
       .strict(),
     /** How the fight screen shows this system (Capability API 1.375). `defense.short` heads its
@@ -18525,14 +18599,61 @@ const combatObjectSchema = z
             label: promptSafeText(40),
             by: rulesetValueRefSchema,
             kinds: z.array(sheetId).min(1).max(8).optional(),
+            /** Only for somebody down (Capability API 1.919), who gets up once a level is free: `turn-start` as each of
+             *  their turns comes round, `falling` the moment they fall. An Incapacitated vampire mending with Blood. */
+            whenDown: z.enum(["turn-start", "falling"]).optional(),
+            /** What it costs each time (Capability API 1.919), held to `spendLimits`: without it, nothing closes. */
+            cost: z
+              .object({ pool: sheetId, amount: z.number().int().min(1).max(20).default(1) })
+              .strict()
+              .optional(),
+            /** `by` is a pool thrown against the per-die `target`, and each success closes a mark (Capability API
+             *  1.919): the Rage roll that keeps a werewolf on their feet. */
+            rolled: z
+              .object({ target: z.number().int().min(2).max(100).optional() })
+              .strict()
+              .optional(),
+            /** Tried once in a fight (Capability API 1.919). */
+            perFight: z.literal(true).optional(),
           })
           .strict(),
       )
       .min(1)
       .max(4)
       .optional(),
+    /** What whoever falls is left in, by the harm that took their last level on a health track that keeps kinds
+     *  (Capability API 1.919): the first that fits puts its `condition` on, and `dies` kills them outright. `who` keeps
+     *  it to sheets where that value is above none. A vampire's torpor, and Final Death from aggravated wounds. */
+    felledBy: z
+      .array(
+        z
+          .object({
+            kinds: z.array(sheetId).min(1).max(8),
+            who: rulesetValueRefSchema.optional(),
+            condition: sheetId.optional(),
+            dies: z.literal(true).optional(),
+          })
+          .strict()
+          .refine((rule) => rule.condition !== undefined || rule.dies, {
+            message: 'Say what becomes of them: a "condition", "dies" or both',
+          }),
+      )
+      .min(1)
+      .max(8)
+      .optional(),
     spendLimits: z
-      .array(z.object({ pool: sheetId, max: rulesetValueRefSchema, per: z.enum(["turn", "round"]) }).strict())
+      .array(
+        z
+          .object({
+            pool: sheetId,
+            max: rulesetValueRefSchema,
+            per: z.enum(["turn", "round"]),
+            /** Pools nothing is spent of in a turn or round that spent some of this one, and the other way round
+             *  (Capability API 1.919): a werewolf's Rage and Gnosis. Each needs a limit of its own. */
+            notWith: z.array(sheetId).min(1).max(6).optional(),
+          })
+          .strict(),
+      )
       .min(1)
       .max(12)
       .optional(),
@@ -22113,6 +22234,7 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       if (test.pool && !sheet.live.pools.some((pool) => pool.id === test.pool!.id))
         issue(here("pool", "id"), `Unknown live pool "${test.pool.id}"`);
       if (test.damageTypes && test.on !== "harmed") issue(here("damageTypes"), 'Damage types go with "on": "harmed"');
+      if (test.sees && test.on !== "turn-start") issue(here("sees"), '"sees" goes with "on": "turn-start"');
       test.applies.forEach((one, which) => {
         if (!conditions.has(one.condition))
           issue(here("applies", which, "condition"), `Unknown condition "${one.condition}"`);
@@ -22249,6 +22371,11 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     if (naturals && combat.attackRoll!.dice.count !== 1 && (naturals.max !== "none" || naturals.min !== "none")) {
       issue(at("attackRoll", "naturals"), "Natural results need a single die; with several dice use none");
     }
+    const harmKind = (kind: string, path: (string | number)[]) => {
+      const { health } = combat;
+      const kinds = "track" in health ? sheet.live.tracks.find((one) => one.id === health.track)?.kinds : undefined;
+      if (!kinds?.some((one) => one.id === kind)) issue(path, `"${kind}" is not a kind of the health track`);
+    };
     if (combat.pool) {
       const sides = resolution.kind === "dice-pool" ? resolution.die.sides : undefined;
       if (combat.pool.damageTarget !== undefined && sides !== undefined && combat.pool.damageTarget > sides) {
@@ -22296,8 +22423,15 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
           checkRef(roll.dice, at("pool", "defend", "rolls", index, "dice"), derivedIds);
           if (ids.has(roll.id)) issue(at("pool", "defend", "rolls", index, "id"), `Duplicate defense "${roll.id}"`);
           ids.add(roll.id);
+          roll.stops?.forEach((stop, at2) => {
+            const here = at("pool", "defend", "rolls", index, "stops", at2);
+            harmKind(stop.kind, [...here, "kind"]);
+            if (stop.when) checkRef(stop.when, [...here, "when"], derivedIds);
+          });
         });
       }
+      if (combat.pool.rangeTargets && !combat.distance)
+        issue(at("pool", "rangeTargets"), 'How far a shot goes is measured, so the block declares "distance" too');
     }
     // What one combatant may spend of a pool per turn or round: a pool the sheet keeps, once each.
     const limited = new Set<string>();
@@ -22317,6 +22451,14 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
           issue(at("mends", index, "kinds", at2), `Unknown kind of harm "${kind}"`);
       });
       checkRef(rule.by, at("mends", index, "by"), derivedIds);
+      if (rule.cost) declaredPool(rule.cost.pool, at("mends", index, "cost", "pool"));
+      if (rule.rolled && !pooled) issue(at("mends", index, "rolled"), 'A pool is thrown in a "dice-pool" fight only');
+    });
+    combat.felledBy?.forEach((rule, index) => {
+      rule.kinds.forEach((kind, at2) => harmKind(kind, at("felledBy", index, "kinds", at2)));
+      if (rule.who) checkRef(rule.who, at("felledBy", index, "who"), derivedIds);
+      if (rule.condition !== undefined && !conditions.has(rule.condition))
+        issue(at("felledBy", index, "condition"), `Unknown condition "${rule.condition}"`);
     });
     combat.spendLimits?.forEach((limit, index) => {
       const path = at("spendLimits", index);
@@ -22324,6 +22466,10 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       if (limited.has(limit.pool)) issue([...path, "pool"], `"${limit.pool}" is limited twice`);
       limited.add(limit.pool);
       checkRef(limit.max, [...path, "max"], derivedIds);
+      limit.notWith?.forEach((other, at2) => {
+        if (other === limit.pool || !combat.spendLimits!.some((one) => one.pool === other))
+          issue([...path, "notWith", at2], `"${other}" is no other pool with a limit of its own`);
+      });
     });
     // Losing heart (1.762): a save the sheet has, and a condition it knows.
     const spoiled = combat.harmedBeforeActing?.condition;
@@ -27875,6 +28021,11 @@ export function rulesetCatalogEntryIssues(
     }
 
     if (entry.grants) grantsIssues(definition, entry.grants, [index, "grants"], add);
+    if (entry.mechanics?.healRoll) {
+      for (const issue of rulesetValueRefIssues(entry.mechanics.healRoll.dice, names, names.derived)) {
+        add([index, "mechanics", "healRoll", "dice", issue.key], issue.message);
+      }
+    }
     if (entry.mechanics?.usableWhen) {
       for (const issue of rulesetValueRefIssues(entry.mechanics.usableWhen.value, names, names.derived)) {
         add([index, "mechanics", "usableWhen", "value", issue.key], issue.message);
