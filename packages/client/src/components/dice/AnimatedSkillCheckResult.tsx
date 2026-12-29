@@ -19,7 +19,7 @@ interface AnimatedSkillCheckResultProps {
   className?: string;
 }
 
-const SAYS_CHECK = /\b(?:roll|check|save|throw|test)$/iu;
+const SAYS_CHECK = /\b(?:roll|check|save|throw|test|attack)$/iu;
 
 function resultLabel(result: SkillCheckResult, localizeUi: (key: string) => string): string {
   // The ruleset's own band, in its own words (1.135); the tone below still says success or failure.
@@ -69,7 +69,16 @@ export function AnimatedSkillCheckResult({
           {result.who ? localizeUi("ui.dice.rolledBy", { name: result.who }) : ""}
           {result.skill}
           {/* "Risk roll" and "Perception check" say it themselves. */}
-          {SAYS_CHECK.test(result.skill) ? null : <> {localizeUi("ui.agents.customagentrepositoriesmodal.check")}</>}
+          {SAYS_CHECK.test(result.skill) ? null : (
+            <>
+              {" "}
+              {localizeUi(
+                result.dcLabel
+                  ? "ui.dice.animatedskillcheckresult.attack"
+                  : "ui.agents.customagentrepositoriesmodal.check",
+              )}
+            </>
+          )}
         </span>
         <span>
           {atLeast

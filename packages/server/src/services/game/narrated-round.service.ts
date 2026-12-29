@@ -34,6 +34,7 @@ import {
 import { logger } from "../../lib/logger.js";
 import type { CombatDirectorState } from "./combat-director.service.js";
 import { pickRulesetChoice, rankRulesetChoices } from "./ruleset-combat-director.service.js";
+import { rulesetDefenseLabel } from "./skill-check-resolution.service.js";
 import { gameToldRemovals } from "./story-shift.js";
 
 /** Stands for the name the Game Master gives an aspect somebody makes. */
@@ -332,6 +333,7 @@ function cardOf(
   const label = event.type === "contest" || event.type === "attack" ? event.label : (event.label ?? "");
   const save =
     event.type === "save" ? (definition.sheet.saves.find((one) => one.id === event.save)?.label ?? event.save) : "";
+  const armor = event.type === "attack" && !event.pool ? rulesetDefenseLabel(definition) : undefined;
   const { rolls, modifier, total, pool, mode } = event.type === "contest" ? event.attacker : event;
   if (pool?.symbols || !rolls.length) return null;
   // (a blow at a sleeper hits whatever is rolled: the card called it a failure, Sonnet OSE playtest, 2026-12-29)
@@ -342,8 +344,10 @@ function cardOf(
   const under = event.type === "attack" ? event.under : undefined;
   const kept = event.type === "contest" ? total - modifier : event.kept;
   return {
-    skill: [label, save].filter(Boolean).join(": "),
+    // ("Fireball: Dexterity check" for a saving throw)
+    skill: [label, save && !/\bsav(?:e|es|ing)\b/iu.test(save) ? `${save} save` : save].filter(Boolean).join(": "),
     who: nameOf(event.actorId),
+    ...(armor ? { dcLabel: armor.slice(0, 40) } : {}),
     dc: under
       ? under.skill
       : event.type === "attack"
