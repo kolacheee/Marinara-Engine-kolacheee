@@ -32,12 +32,12 @@ import {
   type GameWorld,
   type StoryScriptInput,
   type StoryTurnWorld,
-} from "../../packages/shared/src/index.js";
+} from "../../../packages/shared/src/index.js";
 import {
   storyBodyCards,
   storyCheckDifficulty,
   storyCheckRoller,
-} from "../../packages/server/src/services/game/story-rolls.service.js";
+} from "../../../packages/server/src/services/game/story-rolls.service.js";
 
 const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!);
 assert.ok(parsed.ok);

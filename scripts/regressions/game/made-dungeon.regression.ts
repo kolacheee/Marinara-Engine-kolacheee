@@ -24,7 +24,7 @@ import {
   readMadeDungeonTags,
   worldEditsCapabilityMinor,
   worldEditsSchema,
-} from "../../packages/shared/src/index.js";
+} from "../../../packages/shared/src/index.js";
 
 // A room (left), a one-cell passage with a door in it, and a second room.
 const rows = ["#########", "#...#...#", "#.......#", "#...#...#", "#########"];
