@@ -23,6 +23,7 @@ import { pavingTex } from './paving.js';
 import { LIFT } from '../hd2d/folk3d/lift.js';
 import { STREET } from './street.js';
 import { belowOf } from './below.js';
+import { drawLandmarks, markStands } from './landmarks.js';
 import { dressed, sarcophagus } from '../dungeon3d/props-fine.js';
 import { crystalGeo, forge, paint } from '../dungeon3d/forge.js';
 import { boardPackCell } from '@marinara-engine/shared';
@@ -249,6 +250,8 @@ export async function mountBoard3d(host, opts = {}) {
     const cx = (x) => x + .5 - W / 2, cy = (y) => H / 2 - y - .5;   // cell centre in board space
     const hcx = (c) => HX ? c.x + (c.y & 1 ? 1 : .5) - W / 2 : cx(c.x), hcy = (c) => HX ? H / 2 - (c.y + 2 / 3) * R3 : cy(c.y);
     const top = (c) => c ? (c.terrain === 'water' ? -.2 : c.height * BOARD3D_LIFT) : 0;
+    // the river goes on under a bridge, and lies thin over a ford
+    const spans = (c) => c?.mark === 'bridge' && markStands(c), wades = (c) => c?.mark === 'shallows' && markStands(c), low = (c) => spans(c) ? -.2 : top(c);
     const mat = (t, o = {}) => { const m = new THREE.MeshStandardMaterial({ map: t, roughness: .92, ...o }); return m; };
     // tops: one quad per cell at its height, UVs in board space so the texture runs on across cells; each corner
     // shaded by what stands round it: darker at the foot of a step up (ambient occlusion), a touch brighter on a lip
@@ -268,7 +271,7 @@ export async function mountBoard3d(host, opts = {}) {
       // cliffs: 64 texels per square across, the whole image vertically (V=1 at the lip), even on a multi-level drop
       for (let k = 0; k < uv.count; k++) { uv.setXY(k, uv.getX(k) * len / (cliffs ? 1 : 4), uv.getY(k) * (cliffs ? 1 : (zTop - zBot) / 4)); const v = p.getZ(k) > (zTop + zBot) / 2 ? (cliffs ? 1 : 1.15) : (cliffs ? .85 : .72); col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = v; }
       q.setAttribute('color', new THREE.BufferAttribute(col, 3)); (cliffs ? cliffRock : sides).push(q); };
-    const BASE = -.35, edgeZ = (n) => !n || n.outside ? 0 : top(n);
+    const BASE = -.35, edgeZ = (n) => !n || n.outside ? 0 : low(n);
     // a corner of a cell is in shadow when a neighbour sharing it stands higher, and on a lip when one stands lower
     const cornerShade = (c, z) => (x, y) => { const sx = x > hcx(c) ? 1 : -1, sy = y > hcy(c) ? -1 : 1; let up = 0, down = 0;
       for (const [dx, dy] of [[sx, 0], [0, sy], [sx, sy]]) { const n = C(c.x + dx, c.y + dy), nz = n && !n.outside ? top(n) : 0;
@@ -285,14 +288,14 @@ export async function mountBoard3d(host, opts = {}) {
       q.setIndex([1, 2, 3, 4, 5, 6].flatMap((k) => [0, k, k === 6 ? 1 : k + 1])); return q; };
     if (HX) for (const c of b.cells) { const lvl = 1 + Math.min(.32, Math.max(-.1, top(c) / BOARD3D_LIFT * .13));
       if (c.outside) { (tops.ground = tops.ground || []).push(hexTop(c, 0, look.span || 4, .62)); continue; }
-      const z = top(c), kind = c.terrain === 'ruin' ? 'ruin' : c.terrain === 'water' ? 'bed' : c.terrain === 'mountain' && !c.solid ? 'rocky' : roadOn(c) ? 'road' : 'ground';
+      const z = low(c), kind = spans(c) ? 'bed' : c.terrain === 'ruin' && !(c.mark && !['column', 'altar'].includes(c.mark) && markStands(c)) ? 'ruin' : c.terrain === 'water' ? 'bed' : c.terrain === 'mountain' && !c.solid ? 'rocky' : roadOn(c) ? 'road' : 'ground';
       (tops[kind] = tops[kind] || []).push(hexTop(c, z, look.span || 4, lvl));
       const corners = hexAt(c), near = hexNear(c);
       near.forEach((n, k) => { const [ax, ay] = corners[k], [bx, by] = corners[(k + 1) % 6], mx = (ax + bx) / 2 - hcx(c), my = (ay + by) / 2 - hcy(c); side(ax, ay, bx, by, z, edgeZ(n), mx, my); }); }
     if (!HX) for (const c of b.cells) { const x0 = c.x - W / 2, x1 = x0 + 1, y1 = H / 2 - c.y, y0 = y1 - 1;
       if (c.outside) { (tops.ground = tops.ground || []).push(quad(x0, y0, x1, y1, 0, look.span || 4, () => .62)); continue; }   // beyond the board's outline: plain ground, dimmed
-      const z = top(c);
-      const kind = c.terrain === 'ruin' ? 'ruin' : c.terrain === 'water' ? 'bed' : c.terrain === 'mountain' && !c.solid ? 'rocky' : roadOn(c) ? 'road' : 'ground';
+      const z = low(c);
+      const kind = spans(c) ? 'bed' : c.terrain === 'ruin' && !(c.mark && !['column', 'altar'].includes(c.mark) && markStands(c)) ? 'ruin' : c.terrain === 'water' ? 'bed' : c.terrain === 'mountain' && !c.solid ? 'rocky' : roadOn(c) ? 'road' : 'ground';
       (tops[kind] = tops[kind] || []).push(quad(x0, y0, x1, y1, z, look.span || 4, cornerShade(c, z)));
       if (kind === 'ground' && !look.indoor) { const L2 = .05, lip = (n, a, b2, c2, d) => { if (n && !n.outside && top(n) < z - .05) tops.ground.push(quad(a, b2, c2, d, z - .004, 4, () => .78)); };
         lip(C(c.x + 1, c.y), x1, y0, x1 + L2, y1); lip(C(c.x - 1, c.y), x0 - L2, y0, x0, y1); lip(C(c.x, c.y + 1), x0, y0 - L2, x1, y0); lip(C(c.x, c.y - 1), x0, y1, x1, y1 + L2); }
@@ -359,7 +362,8 @@ export async function mountBoard3d(host, opts = {}) {
     if (cliffRock.length) { const face = D?.cave || b.environment === 'cave' ? 'cave' : look.snow ? 'snow' : ({ desert: 'sandstone', water: 'sandstone', volcanic: 'basalt', plains: 'earth', forest: 'earth', swamp: 'earth', wasteland: 'wasteland' }[b.environment] || 'strata');
       const m = new THREE.Mesh(mergeGeometries(cliffRock), mat(owTex('cliff_' + face), { vertexColors: true, flatShading: true })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
     // water: one sheet over the wet cells, a little under the ground; lava glows
-    const wet = b.cells.filter((c) => c.terrain === 'water' && !c.outside), isWet = (x, y) => C(x, y)?.terrain === 'water' && !C(x, y)?.outside;
+    const wets = (c) => !!c && !c.outside && (c.terrain === 'water' || spans(c)), wet = b.cells.filter(wets), isWet = (x, y) => wets(C(x, y)) || wades(C(x, y)), ford = b.cells.filter(wades);
+    if (ford.length) { const m = new THREE.Mesh(mergeGeometries(ford.map((c) => HX ? hexTop(c, top(c) + .012, 2) : quad(c.x - W / 2, H / 2 - c.y - 1, c.x - W / 2 + 1, H / 2 - c.y, top(c) + .012, 2))), new THREE.MeshStandardMaterial({ map: tex('m/water'), color: new THREE.Color(look.water).multiplyScalar(2.6), roughness: .1, metalness: .15, transparent: true, opacity: .62, depthWrite: false })); m.receiveShadow = true; g.add(m); }
     if (wet.length) { const wm = look.lava
         ? new THREE.MeshStandardMaterial({ map: owTex('space/lava'), emissiveMap: owTex('space/lava_e'), emissive: new THREE.Color(0xff7a20), emissiveIntensity: 1.5, roughness: .8 })
         : new THREE.MeshStandardMaterial({ map: tex('m/water'), color: new THREE.Color(look.water).multiplyScalar(1.35), roughness: .08, metalness: .2, transparent: true, opacity: .82,
@@ -624,7 +628,8 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         for (let i = 0; i < p.count; i++) { const v = n.getY(i) > .55 ? .5 : .62 + Math.min(1, p.getY(i) / h) * .5; col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = v; } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); });
       if (snowM) { const sn = new THREE.Mesh(new THREE.IcosahedronGeometry(.2, 1), snowM); sn.scale.set(1, .3, .8); sn.position.set((hash(c.x, c.y, 5) - .5) * .3, h + .04, (hash(c.x, c.y, 6) - .5) * .3); o.add(sn); }
       gemsOn(o, c, .45); stand(o, c); };
-    for (const c0 of b.cells) { const c = offMap(c0); if (!c) continue; const r = (k) => hash(c.x, c.y, k), rnd = (() => { let k = 0; return () => r(++k); })();
+    const landmarks = drawLandmarks({ cells: b.cells, C, stand, hash, lit: fireLight });
+    for (const c0 of b.cells) { const c = offMap(c0); if (!c || landmarks.has(c.x + ',' + c.y)) continue; const r = (k) => hash(c.x, c.y, k), rnd = (() => { let k = 0; return () => r(++k); })();
       const wallish = c.terrain === 'wall' || (c.solid && c.terrain !== 'mountain' && c.terrain !== 'water');
       if (c.terrain === 'rock' && !c.off) { crag(c); continue; }
       if (c.terrain === 'rock') { const o = new THREE.Group(); lump(.5, rockM, o, 0, .25, 0, rnd, 1.35); lump(.26, rockM, o, .3 * (r(1) < .5 ? 1 : -1), .12, .28, rnd, 1); snowOn(o, .5, 1.35); gemsOn(o, c, .5); stand(o, c); continue; }
@@ -713,7 +718,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       const FLOWER = [0xf0e070, 0xf4f4f0, 0xe07090, 0x90a8f0], flowerG = new THREE.IcosahedronGeometry(.028, 0), flowerM = FLOWER.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: .8, emissive: c, emissiveIntensity: .12 }));
       const reedM = new THREE.MeshStandardMaterial({ color: 0x8a8a50, roughness: .9 }), boneM = new THREE.MeshStandardMaterial({ color: 0xe4dccb, roughness: .8 });
       const dryTint = env === 'wasteland' ? 0xf0d0a0 : 0xfff0b0;
-      if (kinds) for (const c of b.cells) { if (c.outside || c.solid || c.terrain !== 'plains' || roadOn(c)) continue; const r = (k) => b.open ? hash(c.x * 1.37 + c.y * .61, c.y * 1.91 - c.x * .47, 300 + k) : hash(c.x, c.y, 300 + k); if (r(0) > .32) continue;
+      if (kinds) for (const c of b.cells) { if (c.outside || c.solid || c.terrain !== 'plains' || roadOn(c) || c.mark) continue; const r = (k) => b.open ? hash(c.x * 1.37 + c.y * .61, c.y * 1.91 - c.x * .47, 300 + k) : hash(c.x, c.y, 300 + k); if (r(0) > .32) continue;
         const kind = kinds[Math.floor(r(1) * kinds.length)];
         // cracks too keep to lava and the board's edge: floating mid-board they read as dashes
         if (kind === 'crack' && (r(9) > .5 || !(c.x === 0 || c.y === 0 || c.x === W - 1 || c.y === H - 1 || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isWet(c.x + dx, c.y + dy))))) continue;

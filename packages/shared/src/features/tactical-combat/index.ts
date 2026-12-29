@@ -7,6 +7,15 @@ export * from "./types.js";
 export * from "./board-outline.js";
 export * from "./hex.js";
 export { TACTICAL_ENVIRONMENTS, TACTICAL_TERRAINS } from "./environments.js";
+export {
+  TACTICAL_LANDMARKS,
+  TACTICAL_MARKS,
+  tacticalLandmarksKept,
+  tacticalLandmarksTold,
+  tacticalMarkAt,
+  type TacticalLandmarkKind,
+  type TacticalMark,
+} from "./landmarks.js";
 
 export {
   createTacticalCombat,

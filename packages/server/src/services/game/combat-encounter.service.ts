@@ -21,6 +21,8 @@ import {
   marinaraPlaysCya,
   gameWorldElementSet,
   lastGamePlace,
+  tacticalLandmarksTold,
+  type TacticalBattlefieldBrief,
   WORLD_DEFAULT_BATTLEFIELDS,
   gameWorldBattlefields,
   worldSceneForPlace,
@@ -544,6 +546,16 @@ export function createCombatEncounters(db: DB) {
           logger.info("[game/combat:init] chatId=%s scene %s laid out as %s", chatId, named || "(none)", scene);
           combatState = { ...combatState, styleNotes: { ...notes, environmentType: scene } };
         }
+        // And it shows what the place is known by: named by the model, or else in its own words for the place.
+        const battlefield = combatState.battlefield as { terrainBrief?: TacticalBattlefieldBrief } | undefined;
+        const landmarks = battlefield?.terrainBrief?.landmarks?.length
+          ? []
+          : tacticalLandmarksTold(typeof combatState.environment === "string" ? combatState.environment : "", told);
+        if (landmarks.length)
+          combatState = {
+            ...combatState,
+            battlefield: { ...battlefield, terrainBrief: { ...battlefield?.terrainBrief, landmarks } },
+          };
       }
       {
         const enemies = (combatState.enemies as Array<Record<string, unknown>>) ?? [];

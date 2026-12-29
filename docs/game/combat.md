@@ -16,7 +16,30 @@ A ruleset that uses its character sheet in Marinara's own battles keeps the comb
 
 ## Choose a battle system
 
-You choose between Turn-Based, Tactical, Choose Your Action and Narrated with **Combat Preference** on the setup wizard's **World** step. To change it later, open **Chat Settings**, expand **Combat Style** and pick a **Battle system**. A ruleset that runs its own fights can limit the choices. In a Narrated battle, the GM decides everything. See [Narrated battles](#narrated-battles).
+You choose between Turn-Based, Tactical, Choose Your Action and Narrated with **Combat Preference** on the setup wizard's **World** step. To change it later, open **Chat Settings**, expand **Combat Style** and pick a **Battle system**. A ruleset that runs its own fights can limit the choices.
+
+### Which type suits your game
+
+| Battle system | What you do | Suits games where |
+| --- | --- | --- |
+| **Turn-Based** | Choose actions from a menu, in turn order | Characters have skills, spells or points to spend each turn, and distance is only "close" or "far" |
+| **Tactical** | Move fighters on a board and choose actions | Position matters: ranges measured in feet, meters or squares, cover, areas, and guarding someone by standing next to them |
+| **Choose Your Action** | Make one important choice each round, and see its odds and cost first | One roll settles a lot, and harm means wounds, conditions or consequences more than a long health bar. It suits horror, investigation and drama |
+| **Narrated** | Write what your character does, in the normal chat | Fights are rare or short, or you want the story without a battle screen |
+
+If you are not sure, answer these questions in order. The first "yes" is your type:
+
+1. Do you want to plan where everyone stands? Choose **Tactical**.
+2. Do you enjoy choosing from a list of skills, spells and items every turn? Choose **Turn-Based**.
+3. Should a fight be a few big decisions that can go wrong? Choose **Choose Your Action**.
+4. Do you want to write the fight yourself? Choose **Narrated**.
+
+Two more things to know before you choose:
+
+- **How long a fight takes.** Tactical fights take the longest and Turn-Based fights come next. Choose Your Action and Narrated fights are usually shorter.
+- **How exactly the rules are applied.** In the first three types, Marinara rolls the dice and keeps track of health, resources and conditions. In a Narrated battle, the GM tells the fight and can make mistakes when many enemies fight for many rounds.
+
+A ruleset leaves out the types that do not fit its rules, so the types you can choose from already suit it.
 
 ## Starting an encounter
 
@@ -100,10 +123,10 @@ Choose **Narrated** to write your way through a fight instead of playing it on a
 
 A Narrated battle leaves out everything that belongs to the battle screen:
 
-- **Numbers.** There are no health bars, action menu, board or combat log, and Marinara rolls nothing for the fight.
+- **Numbers.** There are no health bars, action menu, board or combat log. In a game without a ruleset, Marinara rolls nothing for the fight.
 - **Battle narration** and **Turn order**. Both settings are hidden while Narrated is chosen, and so are the boss and companion options on the **New game** page.
 - **Rewards.** Marinara drops no loot and pays no experience, so characters on MRPG classes do not gain levels from these fights. The GM can still give items in the story.
-- **A ruleset's own fights.** If the ruleset resolves its own fights, the GM decides those fights instead. The ruleset's sheets and checks work as before, and Marinara tells the GM what the enemies are likely to do and how their dice fall.
+- **A ruleset's own fights.** If the ruleset resolves its own fights, the GM tells those fights instead. Marinara still rolls the attacks and checks, keeps your characters' health, resources and conditions on their sheets, and tells the GM what the enemies are likely to do and how their dice fall. The GM counts the enemies' health.
 
 If the battle music keeps playing after a fight, the GM has not ended the fight yet. Write what ends the fight, for example "The last bandit runs, and we catch our breath."
 

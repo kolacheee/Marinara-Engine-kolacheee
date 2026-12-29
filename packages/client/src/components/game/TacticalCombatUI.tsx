@@ -64,8 +64,10 @@ import { useGameAssetManifest } from "../../hooks/use-game-assets";
 import { useTacticalCombatStart, useTacticalCombatAction } from "../../hooks/use-game";
 import { useUpdateChatMetadata } from "../../hooks/use-chats";
 import { useCombatScreenStore } from "../../stores/combat-screen.store";
+import { tacticalMarkKey } from "../../lib/ruleset-combat-board";
 import {
   TERRAIN_DATA,
+  tacticalMarkAt,
   type TacticalTerrain,
   CLASS_PROFILES,
   getMovementRange,
@@ -1239,6 +1241,7 @@ export function TacticalCombatUI({
               solid: !!TERRAIN_DATA[terrain]?.impassable || ((grid3d.walls?.[`${x},${y}`] ?? 0) & 1) === 1,
               outside: !!grid3d.outside?.[y]?.[x],
               road: !!grid3d.road && y >= grid3d.road.y && y < grid3d.road.y + grid3d.road.rows,
+              mark: tacticalMarkAt(grid3d, x, y),
             })),
           ),
     [grid3d],
@@ -1932,6 +1935,10 @@ export function TacticalCombatUI({
                         liveState.grid.height,
                       )
                     : null;
+                  const mark = tacticalMarkAt(liveState.grid, x, y);
+                  const ground = mark
+                    ? localizeUi(tacticalMarkKey(mark))
+                    : (tileWords?.[terrain] ?? localizeUi(`ui.game.tacticalcombatui.terrain.${terrain}`));
                   return (
                     <button
                       type="button"
@@ -1952,11 +1959,11 @@ export function TacticalCombatUI({
                           ? { transform: lift3d(terrain === "water" ? 0 : height) }
                           : { backgroundColor: palette[terrain] + TILE_ALPHA, boxShadow: tileShadow(terrain) }
                       }
-                      title={tileWords?.[terrain] ?? localizeUi(`ui.game.tacticalcombatui.terrain.${terrain}`)}
+                      title={ground}
                       aria-label={localizeUi(
                         height > 0 ? "ui.game.tacticalcombatui.tileLabelHeight" : "ui.game.tacticalcombatui.tileLabel",
                         {
-                          terrain: tileWords?.[terrain] ?? localizeUi(`ui.game.tacticalcombatui.terrain.${terrain}`),
+                          terrain: ground,
                           height,
                           row: y + 1,
                           column: x + 1,
@@ -2655,6 +2662,7 @@ function UnitCard({
   const { t } = useUiTranslation();
   const terrain = state.grid.tiles[tile.y]?.[tile.x];
   const info = terrain && TERRAIN_DATA[terrain];
+  const mark = tacticalMarkAt(state.grid, tile.x, tile.y);
   const height = elevationAt(state.grid, tile.x, tile.y);
   const stamina = person.marinara;
   return (
@@ -2687,7 +2695,9 @@ function UnitCard({
         {terrain && info ? (
           <span className="block">
             {[
-              tileWords?.[terrain] ?? t(`ui.game.tacticalcombatui.terrain.${terrain}`),
+              mark
+                ? t(tacticalMarkKey(mark))
+                : (tileWords?.[terrain] ?? t(`ui.game.tacticalcombatui.terrain.${terrain}`)),
               height > 0 ? t("ui.game.tileinspect.height", { height }) : null,
               info.impassable
                 ? t("ui.game.tileinspect.blocksWalking")

@@ -24,6 +24,7 @@ import type {
   TacticalEnvironment,
   TacticalTerrain,
 } from "./tactical-combat/types.js";
+import type { TacticalMark } from "./tactical-combat/landmarks.js";
 
 /** Explicit capabilities: names and prose never grant interrupts or boss privileges. */
 export const combatBossSchema = z.object({
@@ -536,6 +537,8 @@ export interface DirectedRulesetView {
     outside?: boolean[][];
     /** The rows a road runs along: drawn only. */
     road?: { y: number; rows: number };
+    /** What a cell belongs to, by "x,y": a bridge, a palisade, a tent. Drawn and named only. */
+    marks?: Record<string, TacticalMark>;
     /** Laid out in hexes (1.893): odd rows drawn half a cell to the right. */
     hex?: true;
     distance: { label: string; perCell: number };

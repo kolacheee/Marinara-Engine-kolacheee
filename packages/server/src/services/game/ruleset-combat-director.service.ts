@@ -4316,6 +4316,7 @@ function rulesetViewOf(
             ...(grid.outside ? { outside: grid.outside.map((row) => [...row]) } : {}),
             ...(grid.hex ? { hex: true as const } : {}),
             ...(grid.road ? { road: { ...grid.road } } : {}),
+            ...(grid.marks ? { marks: { ...grid.marks } } : {}),
             // Growth and seasons on its cells (1.318); light and fog come with the shading.
             ...(grid.ground && Object.values(grid.ground).some((here) => here.growth || here.season)
               ? {

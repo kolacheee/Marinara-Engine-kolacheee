@@ -30,6 +30,11 @@ export function sentOutputBudget(
   return maxTokens;
 }
 
+/** A provider's summary of the model's thoughts: a bold title on a line of its own, then the model on what it is doing
+ *  ("**Examining hidden discoveries**\n\nI am analyzing ..."). No story, however the reply ended. */
+const THOUGHT_SUMMARY =
+  /^\s*\*\*[^*\n]{3,120}\*\*[ \t]*\n\s*(?:[^\n]{0,160}\b)?(?:I(?:'m|’m|'ve|’ve|'ll|’ll| am| have| will| need| think)|my)\b/iu;
+
 /**
  * Whether a reply with no visible text should show its provider thinking as the reply instead.
  *
@@ -48,5 +53,9 @@ export function thinkingOnlyReplyPromotable(args: {
 }): boolean {
   if (args.chatMode === "conversation") return !args.reasoningRequested;
   if (args.chatMode !== "game") return false;
-  return !replyUnfinished(args.finishReason) && args.providerThinking.trim().length > 0;
+  return (
+    !replyUnfinished(args.finishReason) &&
+    args.providerThinking.trim().length > 0 &&
+    !THOUGHT_SUMMARY.test(args.providerThinking)
+  );
 }

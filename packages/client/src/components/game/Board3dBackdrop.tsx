@@ -184,7 +184,10 @@ export function Board3dBackdrop({
   const ground = useMemo(
     () =>
       cells
-        .map((c) => `${c.terrain}${c.height}${c.solid ? "s" : ""}${c.outside ? "o" : ""}${c.road ? "r" : ""}`)
+        .map(
+          (c) =>
+            `${c.terrain}${c.height}${c.solid ? "s" : ""}${c.outside ? "o" : ""}${c.road ? "r" : ""}${c.mark ?? ""}`,
+        )
         .join(","),
     [cells],
   );

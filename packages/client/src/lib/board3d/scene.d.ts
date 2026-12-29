@@ -1,4 +1,4 @@
-import type { BoardPack } from "@marinara-engine/shared";
+import type { BoardPack, TacticalMark } from "@marinara-engine/shared";
 
 export const BOARD3D_LIFT: number;
 export const BOARD3D_TILT: number;
@@ -25,6 +25,8 @@ export interface Board3dCell {
   solid: boolean;
   outside?: boolean;
   road?: boolean;
+  /** The landmark it is part of. */
+  mark?: TacticalMark;
 }
 
 /** Somebody on the board, as the 3D figures need them. */

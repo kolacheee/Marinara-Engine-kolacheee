@@ -116,6 +116,15 @@ assert.equal(
   "a finished Game Mode reply whose provider put the answer in the reasoning field is still recovered",
 );
 assert.equal(
+  thinkingOnlyReplyPromotable({
+    ...game,
+    finishReason: undefined,
+    providerThinking: "**Examining hidden discoveries**\n\nI am analyzing what the party found under the boards.",
+  }),
+  false,
+  "a summary of the model's thoughts is no story, even with no ending named",
+);
+assert.equal(
   thinkingOnlyReplyPromotable({ ...game, finishReason: undefined, providerThinking: "Nebel." }),
   true,
   "a provider that reports no finish reason still gets the recovery",

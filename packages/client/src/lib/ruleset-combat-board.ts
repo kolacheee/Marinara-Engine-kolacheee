@@ -24,9 +24,11 @@ import {
   rulesetAreaCells,
   rulesetRangeBand,
   rulesetWallShape,
+  tacticalMarkAt,
   TERRAIN_DATA,
   type RulesetRangeBand,
   type TacticalGrid,
+  type TacticalMark,
 } from "@marinara-engine/shared";
 import { rulesetConditionName } from "./ruleset-condition-name";
 import type { TFunction } from "i18next";
@@ -49,6 +51,8 @@ export interface RulesetBoardCell {
   outside?: true;
   /** On the road that crosses the board: drawn only. */
   road?: true;
+  /** The bridge, wall, tent or other landmark it belongs to: drawn and named only. */
+  mark?: TacticalMark;
   /** Who is standing here, defeated or not: on every cell they fill (1.194). */
   occupant?: DirectedRulesetCombatant;
   /** The cell their token is drawn from, the top-left one they fill (1.194). */
@@ -346,6 +350,7 @@ export function rulesetBoardCells(view: DirectedRulesetView, step: RulesetMenuSt
       // route bounds the saved shape, and a screen is not the place to find out it did not.
       const terrain = grid.tiles[y]?.[x] ?? "plains";
       const key = rulesetCellKey({ x, y });
+      const mark = tacticalMarkAt(grid, x, y);
       const occupant = standing.get(key);
       const aim = aims.get(key);
       cells.push({
@@ -357,6 +362,7 @@ export function rulesetBoardCells(view: DirectedRulesetView, step: RulesetMenuSt
         height: grid.elevation?.[y]?.[x] ?? 0,
         ...(grid.outside?.[y]?.[x] ? { outside: true as const } : {}),
         ...(grid.road && y >= grid.road.y && y < grid.road.y + grid.road.rows ? { road: true as const } : {}),
+        ...(mark ? { mark } : {}),
         ...(occupant ? { occupant } : {}),
         ...(occupant && occupant.x === x && occupant.y === y ? { anchor: true as const } : {}),
         ...(reach.has(key) ? { reach: reach.get(key)! } : {}),
@@ -475,6 +481,10 @@ export function rulesetNamesOf(view: DirectedRulesetView, ids: readonly string[]
   });
 }
 
+/** The words for a landmark on a board (`town-wall` is `townWall` among the keys). */
+export const tacticalMarkKey = (mark: TacticalMark) =>
+  `ui.game.tacticalcombatui.mark.${mark === "town-wall" ? "townWall" : mark}`;
+
 /**
  * What one square says, in whole sentences: the terrain, who is standing on it, and whatever the
  * half-made choice makes of it. It is the square's accessible name and the line under the board at
@@ -487,7 +497,9 @@ export function rulesetNamesOf(view: DirectedRulesetView, ids: readonly string[]
 export function rulesetCellSentences(cell: RulesetBoardCell, view: DirectedRulesetView, t: TFunction): string[] {
   const said: string[] = [
     t("game.combat.ruleset.board.terrain", {
-      label: t(`ui.game.tacticalcombatui.terrain.${cell.terrain}`, { defaultValue: cell.terrain }),
+      label: cell.mark
+        ? t(tacticalMarkKey(cell.mark))
+        : t(`ui.game.tacticalcombatui.terrain.${cell.terrain}`, { defaultValue: cell.terrain }),
     }),
   ];
   if (cell.height > 0) said.push(t("game.combat.ruleset.board.height", { height: cell.height }));
