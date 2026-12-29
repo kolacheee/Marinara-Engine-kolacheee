@@ -45,6 +45,7 @@ import {
   readRulesetLive,
   rulesetTrackMoved,
   rulesetTrackNamed,
+  rulesetRestNamed,
 } from "./live-state.js";
 import { rulesetSheetDead } from "./combat-bridge.js";
 import { rulesetDyingTally, settleRulesetSheetDying, type RulesetDyingTally } from "./sheet-dying.js";
@@ -221,12 +222,7 @@ export function applySheetCommandTags(
     const every = ctx.definition.rests.find((entry) => entry.id === rest)?.every;
     return every !== undefined ? ctx.clock - last.at < every * 60 : ctx.clock <= last.at;
   };
-  const restNamed = (name: string) =>
-    ctx.definition.rests.find(
-      (entry) =>
-        entry.id.toLowerCase() === name.trim().toLowerCase() ||
-        entry.label.trim().toLowerCase() === name.trim().toLowerCase(),
-    );
+  const restNamed = (name: string) => rulesetRestNamed(ctx.definition, name);
   const outcomes: SheetCommandOutcome[] = [];
   const rests: Array<{ who: string; rest: string }> = [];
   const materials: RulesetMaterialTaken[] = [];
@@ -411,9 +407,7 @@ export function applySheetCommandTags(
   };
 
   const partyExtra = (restId: string): { extra?: { sides: number; add: number } } => {
-    const rest = ctx.definition.rests.find(
-      (entry) => entry.id === restId || entry.label.trim().toLowerCase() === restId.trim().toLowerCase(),
-    );
+    const rest = rulesetRestNamed(ctx.definition, restId);
     let best: { sides: number; add: number } | null = null;
     for (const member of rulesetRestDiceEntries(rest?.dice).some((entry) => entry.extra) ? ctx.cards : []) {
       const extra = rulesetRestExtraDie(
@@ -436,9 +430,7 @@ export function applySheetCommandTags(
     op: Extract<RulesetSheetOp, { op: "rest" }>,
     rested: Extract<RulesetSheetOpResult, { ok: true }>,
   ): RulesetSheetOpResult => {
-    const rest = ctx.definition.rests.find(
-      (entry) => entry.id === op.rest || entry.label.trim().toLowerCase() === op.rest.trim().toLowerCase(),
-    );
+    const rest = rulesetRestNamed(ctx.definition, op.rest);
     const wanted = op.use!.trim().toLowerCase();
     const offer = rest
       ? rulesetRestRecoveries(ctx.definition, card.build, rested.live, ctx.catalogs ?? {}, rest.id).find(
@@ -755,9 +747,7 @@ export function applySheetCommandTags(
       const targets = findTargets(parsed.who);
       if ("refusal" in targets) continue;
       const wanted = op.op === "rest" ? op.rest.trim().toLowerCase() : undefined;
-      const rest = wanted
-        ? ctx.definition.rests.find((one) => one.id === wanted || one.label.trim().toLowerCase() === wanted)
-        : undefined;
+      const rest = wanted ? rulesetRestNamed(ctx.definition, wanted) : undefined;
       for (const card of targets.cards) {
         const key = normalizeCharacterLookupName(card.name);
         const tries = () =>

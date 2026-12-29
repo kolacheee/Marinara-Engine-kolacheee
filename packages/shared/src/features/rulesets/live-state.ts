@@ -2053,6 +2053,18 @@ function healKeptOffBy(definition: RulesetDefinition, conditions: readonly strin
   return null;
 }
 
+/** The rest a name means: its id or label, its label without what it says in brackets, "Catch your breath (stress
+ *  clears)", or the only label that begins with it, "Catch your breath after a scene". */
+export function rulesetRestNamed(definition: RulesetDefinition, name: string) {
+  const { rests } = definition;
+  const begun = rests.filter((entry) => entry.label.trim().toLowerCase().startsWith(`${name.trim().toLowerCase()} `));
+  return (
+    rests.find((entry) => sameName(entry.id, name) || sameName(entry.label, name)) ??
+    rests.find((entry) => sameName(entry.label.replace(/\s*\([^)]*\)\s*$/u, ""), name)) ??
+    (name.trim() && begun.length === 1 ? begun[0] : undefined)
+  );
+}
+
 export function applyRulesetSheetOp(
   definition: RulesetDefinition,
   build: RulesetSheetBuild,
@@ -2739,10 +2751,7 @@ export function applyRulesetSheetOp(
   // Every other command was answered above, so what is left is a rest. Said rather than fallen
   // into, because `damage` now has two shapes and only one of them reaches this far.
   if (op.op !== "rest") return { ok: false, reason: "malformed" };
-  // Its label also without what it says in brackets: "Catch your breath (stress clears)".
-  const rest =
-    definition.rests.find((entry) => sameName(entry.id, op.rest) || sameName(entry.label, op.rest)) ??
-    definition.rests.find((entry) => sameName(entry.label.replace(/\s*\([^)]*\)\s*$/u, ""), op.rest));
+  const rest = rulesetRestNamed(definition, op.rest);
   if (!rest) return { ok: false, reason: "unknown-rest" };
   // No benefit from it while the sheet holds a condition that bars it (1.722): a rakshasa's curse.
   const heldNow = new Set(next.conditions ?? []);
