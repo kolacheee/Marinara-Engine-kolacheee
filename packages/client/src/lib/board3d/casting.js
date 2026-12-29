@@ -97,7 +97,7 @@ merfolk tribalwarrior:merfolk
 satyr scout:satyr
 sprite scout:fairy tall=.72
 minotaur,ridge-hulk berserker:minotaur
-ogre,hill-lout berserker:giantkin skin=#b89868 wide=1.35
+ogre,hill-lout thug:giantkin skin=#9a9a5e hair=#2c241e wide=1.45
 hill-giant,boulder-thrower berserker:giantkin skin=#c09a74 wide=1.4
 stone-giant,mountain-yaksha berserker:giantkin skin=#9a9aa0 hair=#5a5a60
 frost-giant berserker:giantkin skin=#9ab8d8 hair=#e8f0f8 metal=#8aa0b8

@@ -1,0 +1,131 @@
+/* A fight the story tells (Narrated), seen over the walking view: components/game/ToldFightStage.tsx. */
+.gm-toldfight {
+  position: absolute;
+  inset: 0;
+  z-index: 23;
+  overflow: hidden;
+  background: var(--gm-ink);
+}
+.gm-toldfight__ground {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: max(9rem, 24%) 2rem 0;
+  pointer-events: none;
+}
+.gm-toldfight__side {
+  position: relative;
+  display: flex;
+  max-width: 38%;
+  min-width: 0;
+  gap: 0.5rem;
+  color: var(--gm-text);
+}
+.gm-toldfight__side.is-foes {
+  justify-content: flex-end;
+}
+.gm-toldfight__side > li {
+  display: grid;
+  width: 8rem;
+  min-width: 0;
+  flex-shrink: 1;
+  align-content: start;
+  justify-items: center;
+}
+/* The spot a fighter stands on: the figure is drawn over it. */
+.gm-toldfight__side > li > i {
+  display: block;
+  width: min(6rem, 100%);
+  height: clamp(5.5rem, 17svh, 9rem);
+}
+.gm-toldfight__side > li > div {
+  display: grid;
+  width: 100%;
+  gap: 0.125rem;
+  padding: 0.25rem 0.375rem 0.375rem;
+  background: color-mix(in srgb, var(--gm-ink) 86%, transparent);
+  font-size: 0.6875rem;
+}
+.gm-toldfight__side b {
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gm-toldfight__side b::first-letter {
+  text-transform: uppercase;
+}
+.gm-toldfight__side span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.375rem;
+}
+.gm-toldfight__side em {
+  overflow: hidden;
+  min-width: 0;
+  flex: 1;
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gm-toldfight__side strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.gm-toldfight__side span > i {
+  width: 100%;
+  height: 0.3125rem;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--gm-text) 16%, transparent);
+}
+.gm-toldfight__side span > i > i {
+  display: block;
+  height: 100%;
+}
+.gm-toldfight__side .is-hp > i > i {
+  background: var(--gm-hp);
+}
+.gm-toldfight__side .is-mp > i > i {
+  background: var(--gm-mp);
+}
+.gm-toldfight__side .is-st > i > i {
+  background: var(--gm-st);
+}
+.gm-toldfight__side .is-badlyHurt {
+  color: var(--gm-gold);
+}
+/* Room in the middle for a dice card (28rem). */
+@media (min-width: 1100px) {
+  .gm-toldfight__side {
+    max-width: calc(50% - 15.5rem);
+  }
+}
+@media (max-width: 767px) {
+  .gm-toldfight__ground {
+    gap: 0.5rem;
+    padding: 7rem 0.5rem 0;
+  }
+  .gm-toldfight__side {
+    max-width: 50%;
+    gap: 0.25rem;
+  }
+  .gm-toldfight__side em,
+  .gm-toldfight__side .is-mp,
+  .gm-toldfight__side .is-st {
+    display: none;
+  }
+  .gm-toldfight__side.is-foes em {
+    display: block;
+  }
+  .gm-toldfight__side > li > div {
+    padding-inline: 0.25rem;
+  }
+  .gm-toldfight__side > li > i {
+    height: 4.5rem;
+  }
+}

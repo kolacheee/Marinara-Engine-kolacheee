@@ -22,22 +22,8 @@ import type { GatherNodeView, Overworld3dApi, Overworld3dOptions } from "../../l
 import { usePartyWalkers } from "./PartySpriteArt";
 import { isTouchDevice } from "../../lib/touch-device";
 import { gameKeysFree } from "../../hooks/use-game-keys";
+export { overworld3dOn } from "../../lib/overworld3d-on";
 import { useNarrationCover } from "../../hooks/use-narration-cover";
-
-/** Whether this browser can draw the 3D views (WebGL). The Overworld is 3D only and says so when it cannot be
- *  drawn; dungeons and combat boards fall back to their flat drawing. Asked once. */
-let webgl: boolean | undefined;
-export const overworld3dOn = () => {
-  if (webgl === undefined) {
-    try {
-      const canvas = document.createElement("canvas");
-      webgl = !!(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
-    } catch {
-      webgl = false;
-    }
-  }
-  return webgl;
-};
 
 const SEASONS = ["spring", "summer", "autumn", "winter"] as const;
 

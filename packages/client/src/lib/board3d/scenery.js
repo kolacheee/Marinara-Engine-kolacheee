@@ -41,7 +41,7 @@ export const sceneryKind = ({ environment, place }) => { const set = place?.dung
 
 /** The ground of a fight: open where the fighters stand, with what the place is made of behind them and at the sides.
  *  back: how many rows lie behind the fighters; seen: how many squares of a row the picture shows. */
-export function sceneryCells(W, H, back, seen, { environment, place, seed = '' }) {
+export function sceneryCells(W, H, back, seen, { environment, place, seed = '', deck }) {
   const r = seeded(`${environment}/${place?.dungeonSet}/${seed}`), kind = sceneryKind({ environment, place }), cave = kind === 'wild' && (environment === 'cave' || !!place?.dungeonSet), wild = WILDS[cave ? 'cave' : environment] ?? WILDS.default;
   const cells = [], mid = W / 2, sway = r() * 6;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -56,6 +56,8 @@ export function sceneryCells(W, H, back, seen, { environment, place, seed = '' }
       else if (edge > 0.8) c.terrain = pick(wild.side, r());
       if (c.terrain === 'water') c.height = 0;
     }
+    // a fight on a bridge: its planks run across the picture under the fighters, and the river goes by on both sides; a dock's planks reach to the front
+    if (deck && kind !== 'room' && y > 0 && y >= back - 1) { c.height = 0; if (y >= back + 1 && (deck === 'dock' || y < back + 5)) { c.terrain = 'plains'; c.mark = 'bridge'; } else c.terrain = 'water'; }
     if (c.terrain === 'mountain' || c.terrain === 'wall') c.solid = true;
     cells.push(c);
   }

@@ -13,6 +13,8 @@ export interface SceneryOptions {
   seed?: string;
   /** Where the fighters furthest back stand, down from the picture's top in css px: the ground reaches behind them. */
   feet?: number | null;
+  /** The fight stands on a bridge over the water, or on a dock beside it. */
+  deck?: "bridge" | "dock";
   /** A weak device: drawn plainly. */
   low?: boolean;
   /** Called each time the picture has been drawn: again while its textures still come in. */

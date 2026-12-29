@@ -84,16 +84,20 @@ export function GameHudPlace({
   weather,
   time,
   foes = [],
+  fightAt,
 }: {
   place?: string;
+  /** Where a fight told in the story is, which may be out of the town the party's walk stopped in. */
+  fightAt?: string;
   weather?: string | null;
   time: string;
   /** The enemies of a fight told in the story, and how much is left of each (0 to 1). */
   foes?: ReadonlyArray<{ name: string; count?: number; left: number }>;
 }) {
   const { t } = useTranslation();
-  const spot = useGameMenuStore((state) => state.spot);
-  const name = spot?.name ?? place;
+  const walked = useGameMenuStore((state) => state.spot);
+  const spot = fightAt ? null : walked;
+  const name = fightAt ?? spot?.name ?? place;
   if (!name) return null;
   // the 3D view tells the weather where the party stands
   const kind = weather?.trim().toLowerCase().replace(/\s+/g, "_");

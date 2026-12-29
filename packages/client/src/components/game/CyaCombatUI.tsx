@@ -1,7 +1,7 @@
 // Choose Your Action on the screen: the place behind it, foes and party at its sides, what has happened down the middle,
 // and what the player may do under that. The server plays the fight (/game/cya); this shows it and sends one command at
 // a time.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LogOut, MessageCircle, Package, ScanEye, Sparkles, Swords, type LucideIcon } from "lucide-react";
 import type {
@@ -22,6 +22,9 @@ import { useRulesetStrings } from "../../hooks/use-capability-packages";
 import type { CombatSurfaceContext } from "./combat-styles";
 import { FightEnd, FightMenu, FightNotice, FightOrder, FightPortrait, type FightCommand } from "./FightHud";
 import { FightScenery } from "./FightScenery";
+import { BoardPlaceContext } from "./Board3dBackdrop";
+import { fightPictureAsk, useFightPicture } from "./fight-picture";
+import { sceneryTold } from "../../lib/fight-scenery-words";
 import { createEmptyGameState } from "../../hooks/use-game-state-patcher";
 import { useGameStateStore } from "../../stores/game-state.store";
 import { Meter } from "./menu/parts";
@@ -84,6 +87,17 @@ function CyaFight({ ctx }: { ctx: CombatSurfaceContext }) {
   const [told, setTold] = useState(0);
   /** The fighters as they stood before the lines still to be told. */
   const [before, setBefore] = useState<Unit[] | null>(null);
+  const { light } = useContext(BoardPlaceContext);
+  const picture = useFightPicture(
+    fight?.scene
+      ? fightPictureAsk({
+          id: `${chatId}-${fight.anchor}`,
+          words: fight.scene,
+          light,
+          people: fight.units.map((unit) => unit.name),
+        })
+      : null,
+  );
   const last = fight?.log.at(-1)?.id ?? 0;
   const telling = told < last;
 
@@ -199,9 +213,12 @@ function CyaFight({ ctx }: { ctx: CombatSurfaceContext }) {
     );
 
   const { outcome, summary } = fight;
+  const scenery = sceneryTold(fight.look, fight.scene);
   return (
     <div className="gm-skin gm-fight gm-cya" data-testid="cya-fight">
-      {overworld3dOn() && <FightScenery environment={fight.look} seed={`${chatId}:${fight.anchor}`} />}
+      {(overworld3dOn() || picture) && (
+        <FightScenery {...scenery} picture={picture} seed={`${chatId}:${fight.anchor}`} />
+      )}
       <header className="gm-cya-top">
         <FightOrder
           order={order}

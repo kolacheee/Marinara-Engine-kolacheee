@@ -100,6 +100,10 @@ import { readStoredText, writeStoredJson, writeStoredText } from "../../lib/stor
 import { useExperienceMapPack } from "../../hooks/use-map-pack";
 import { ExperiencePeopleSpritesContext } from "../../hooks/use-overworld-view";
 import { BoardPlaceContext, type BoardPlace } from "./Board3dBackdrop";
+import { overworld3dOn } from "../../lib/overworld3d-on";
+import { sceneryTold, toldFightScene } from "../../lib/fight-scenery-words";
+import { encodeAssetPath } from "../game-assets/encode-asset-path";
+import { FightPictureContext, fightPictureAsk, type FightPictureAsk } from "./fight-picture";
 import {
   getCombatStyle,
   listCombatStyles,
@@ -499,6 +503,7 @@ type GameAssetGenerationPayload = {
   backgroundTag?: string;
   backgroundDescription?: string;
   forceBackground?: boolean;
+  backgroundForFight?: boolean;
   npcsNeedingAvatars?: Array<{ name: string; description: string; gender?: string | null; pronouns?: string | null }>;
   forceNpcAvatarNames?: string[];
   illustration?: import("@marinara-engine/shared").SceneIllustrationRequest;
@@ -1842,6 +1847,7 @@ const GameAssetsBrowserView = lazy(async () => {
   return { default: module.GameAssetsBrowserView };
 });
 
+const ToldFightStage = lazy(() => import("./ToldFightStage").then((m) => ({ default: m.ToldFightStage })));
 const CombatPractice = lazy(() => import("./CombatPractice").then((m) => ({ default: m.CombatPractice })));
 const CombatPracticeOffer = lazy(() => import("./CombatPractice").then((m) => ({ default: m.CombatPracticeOffer })));
 const DirectedCombatUI = lazy(() => import("./DirectedCombatUI").then((m) => ({ default: m.DirectedCombatUI })));
@@ -6445,6 +6451,36 @@ function GameSurfaceComponent({
     ],
   );
 
+  // A fight's picture is asked for once, however often its screen is opened; one that could not be made is told once.
+  const fightPicturesRef = useRef(new Map<string, Promise<string | null>>());
+  const fightsPictured = chatMeta.gameFightBackground === "picture" && gameImageGenerationEnabled;
+  const makeFightPicture = useCallback(
+    ({ tag, description }: FightPictureAsk) => {
+      const key = `${activeChatId}:${tag}`;
+      const asked = fightPicturesRef.current.get(key);
+      if (asked) return asked;
+      const making = runGameAssetGeneration({
+        chatId: activeChatId,
+        backgroundTag: tag,
+        backgroundDescription: description,
+        backgroundForFight: true,
+      })
+        .then(async (result) => {
+          const made = result?.generatedBackground;
+          if (!made) throw new Error("No picture was made");
+          const path = (await fetchManifest()).data?.assets[made]?.path;
+          return path ? `/api/game-assets/file/${encodeAssetPath(path)}` : null;
+        })
+        .catch(() => {
+          toast.error(localizeUi("game.combat.picture.failed"));
+          return null;
+        });
+      fightPicturesRef.current.set(key, making);
+      return making;
+    },
+    [activeChatId, fetchManifest, localizeUi, runGameAssetGeneration],
+  );
+
   const applyGeneratedAssets = useCallback(
     async (res: GameAssetGenerationResult, options?: ApplyGeneratedAssetsOptions) => {
       const nextBackground = res.generatedBackground ?? res.fallbackBackground;
@@ -10108,6 +10144,34 @@ function GameSurfaceComponent({
     }),
     [boardDungeonSet, keptDungeonMap?.style, boardInTown, artFamily, gameKit?.id, boardLight, boardWinter],
   );
+  // A fight the story tells is seen where it happens: the walking view under it kept the town's street on screen for a
+  // fight on a forest road (Sonnet D&D playtest, 2026-12-29).
+  const toldFight = useMemo(() => {
+    if (!inNarratedFight || !overworld3dOn()) return null;
+    const replies = messages.filter((one) => one.role === "assistant");
+    // the newest page that opened a fight, after the last one that was over
+    const fights = (text: string | undefined) => /\[state:\s*combat\]/iu.test(text ?? "");
+    const opens = replies.findLastIndex((one, at) => fights(one.content) && !fights(replies[at - 1]?.content));
+    const opening = replies[opens < 0 ? replies.length - 1 : opens];
+    const inTown = chatMeta.gameWorldView === "town";
+    const scene = toldFightScene(
+      worldBattlefields(gameKit),
+      replies.map((one) => one.content),
+      opening?.content ?? "",
+      inTown,
+    );
+    return {
+      id: opening?.id ?? "",
+      inTown,
+      place: scene.place,
+      words: scene.words,
+      ...sceneryTold(scene.environment, scene.words),
+    };
+  }, [inNarratedFight, messages, chatMeta.gameWorldView, gameKit]);
+  const toldFightPlace = useMemo<BoardPlace>(
+    () => ({ ...boardPlace, town: !!toldFight?.inTown && !OUT_OF_TOWN.has(toldFight.environment ?? "") }),
+    [boardPlace, toldFight],
+  );
   const dungeonShown =
     dungeonMapOpen && chatMeta.gameDungeonView !== "scene" && !experienceOwnsGame && !combatUiActive && !replayActive;
   // The view switches live in Game controls; on a phone its sheet covers the new view, so a switch closes it.
@@ -10122,6 +10186,7 @@ function GameSurfaceComponent({
     !experienceOwnsGame &&
     !combatUiActive &&
     !replayActive;
+  const toldFightShown = toldFight !== null && overhaulActive && (overworldShown || dungeonShown || fightsPictured);
   // The town the party is in is the overworld's other side: entered from it, left to it.
   const townShown = overworldShown && chatMeta.gameWorldView === "town";
   // Bound or locked in, by the newest reply: no shop to buy from and no door to leave by.
@@ -15813,6 +15878,31 @@ function GameSurfaceComponent({
                   data-chat-resource-drop-surface
                   className={cn("relative flex min-h-0 flex-1 flex-col overflow-hidden", experienceSurfaceClass)}
                 >
+                  {toldFightShown && toldFight && (
+                    <FoeTellingContext.Provider value={foeTelling}>
+                      <FightPictureContext.Provider value={fightsPictured ? makeFightPicture : null}>
+                        <BoardPlaceContext.Provider value={toldFightPlace}>
+                          <Suspense fallback={null}>
+                            <ToldFightStage
+                              key={toldFight.id}
+                              fight={`${activeChatId}:${toldFight.id}`}
+                              environment={toldFight.environment}
+                              deck={toldFight.deck}
+                              picture={fightPictureAsk({
+                                ...toldFight,
+                                light: boardLight,
+                                people: [...foesToldLeft, ...partyMembers].map((one) => one.name),
+                              })}
+                              members={partyMembers}
+                              cards={paneCards}
+                              storedCard={storedMenuCard}
+                              foes={foesToldLeft}
+                            />
+                          </Suspense>
+                        </BoardPlaceContext.Provider>
+                      </FightPictureContext.Provider>
+                    </FoeTellingContext.Provider>
+                  )}
                   {practiceOpen && practiceStyle && (
                     <Suspense fallback={null}>
                       <CombatPractice
@@ -16398,115 +16488,120 @@ function GameSurfaceComponent({
 
                       return (
                         <FoeTellingContext.Provider value={foeTelling}>
-                          <BoardPlaceContext.Provider value={boardPlace}>
-                            <CombatNarrationFrame
-                              chatId={activeChatId}
-                              mode={readCombatNarrationMode(chatMeta.gameCombatNarration)}
-                              className="relative h-full min-h-0"
-                            >
-                              <Suspense
-                                fallback={
-                                  <div className="flex h-full items-center justify-center text-sm text-white/70">
-                                    {localizeUi("ui.game.gamesurfacecomponent.loadingCombat")}
-                                  </div>
-                                }
+                          <FightPictureContext.Provider value={fightsPictured ? makeFightPicture : null}>
+                            <BoardPlaceContext.Provider value={boardPlace}>
+                              <CombatNarrationFrame
+                                chatId={activeChatId}
+                                mode={readCombatNarrationMode(chatMeta.gameCombatNarration)}
+                                className="relative h-full min-h-0"
                               >
-                                {/* The director runs the built-in styles and a ruleset's own fights; a registered
-                                style draws its battle itself. */}
-                                {combatSetupConfig?.combatDirector && combatStartMessageId && fightWaitsOnRules ? (
-                                  <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-sm text-white/80">
-                                    {fightWaitsOnRules === "loading" ? (
-                                      <p>{localizeUi("ui.game.gamesurfacecomponent.combatRulesLoading")}</p>
-                                    ) : (
-                                      <>
-                                        <p className="max-w-md">
-                                          {/* Why, in words: a read that failed is not a ruleset that is missing,
-                                          and the ruleset is named by its own name where one is installed. */}
-                                          {localizeUi(
-                                            gameRuleset.status === "unavailable" && gameRuleset.reason === "unreadable"
-                                              ? "ui.game.gamesurfacecomponent.combatRulesUnreadable"
-                                              : gameRuleset.status === "unavailable" && gameRuleset.reason === "older"
-                                                ? "ui.game.gamesurfacecomponent.combatRulesOlder"
-                                                : gameRuleset.status === "unavailable" && gameRuleset.name
-                                                  ? "ui.game.gamesurfacecomponent.combatRulesUnavailable"
-                                                  : "ui.game.gamesurfacecomponent.combatRulesMissing",
-                                            {
-                                              name:
-                                                gameRuleset.status === "unavailable" ? (gameRuleset.name ?? "") : "",
-                                              version:
-                                                gameRuleset.status === "unavailable"
-                                                  ? (gameRuleset.ref?.version ?? 1)
-                                                  : 1,
-                                            },
-                                          )}
-                                        </p>
-                                        <div className="flex flex-wrap justify-center gap-2">
-                                          <button
-                                            type="button"
-                                            onClick={() =>
-                                              void queryClient.invalidateQueries({
-                                                queryKey: capabilityPackageKeys.rulesets(),
-                                              })
-                                            }
-                                            className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-black hover:bg-amber-400"
-                                          >
-                                            {localizeUi("ui.game.gamesurfacecomponent.combatRulesRetry")}
-                                          </button>
-                                          <button
-                                            type="button"
-                                            onClick={() => setPlainFightChosen(fightKey)}
-                                            className="rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/70 hover:bg-white/15"
-                                          >
-                                            {localizeUi("ui.game.gamesurfacecomponent.combatRulesWithout")}
-                                          </button>
-                                        </div>
-                                      </>
-                                    )}
-                                  </div>
-                                ) : combatSetupConfig?.combatDirector &&
-                                  combatStartMessageId &&
-                                  combatParty &&
-                                  combatEnemies &&
-                                  directedCombatStyle ? (
-                                  practiceOpen ? null : (
-                                    <div className="flex h-full min-h-0 flex-col">
-                                      {practiceStyle && <CombatPracticeOffer />}
-                                      <div className="relative min-h-0 flex-1">
-                                        <DirectedCombatUI
-                                          key={`${activeChatId}:${combatStartMessageId}:${fightRun}`}
-                                          chatId={activeChatId}
-                                          anchor={combatStartMessageId}
-                                          roomTurn={
-                                            roomId && roomRoundId ? { roomId, roundId: roomRoundId } : undefined
-                                          }
-                                          style={directedCombatStyle}
-                                          rulesetDefinition={rulesetFightDefinition ?? undefined}
-                                          positioned={rulesetFightPositioned}
-                                          battlefield={combatSceneMeta?.battlefield ?? undefined}
-                                          party={combatParty}
-                                          enemies={combatEnemies}
-                                          inventoryItems={fightInventoryLines}
-                                          combatItemEffects={fightItemEffects}
-                                          combatMechanics={combatMechanics}
-                                          environment={combatSceneMeta?.environmentType ?? undefined}
-                                          environmentLike={fightSceneLike}
-                                          // The Overworld is 3D: its fights stand in 3D scenery, whatever the scene's picture.
-                                          scenery={sceneHasNoPicture || gameWorld !== null}
-                                          tileWords={gameKit?.tiles}
-                                          formation={combatSceneMeta?.formation ?? undefined}
-                                          onCombatEnd={handleCombatEnd}
-                                          onInventoryItemUsed={handleUseCombatInventoryItem}
-                                          onCombatantsChange={handleCombatantsChange}
-                                        />
-                                      </div>
+                                <Suspense
+                                  fallback={
+                                    <div className="flex h-full items-center justify-center text-sm text-white/70">
+                                      {localizeUi("ui.game.gamesurfacecomponent.loadingCombat")}
                                     </div>
-                                  )
-                                ) : (
-                                  <Fragment key={fightRun}>{combatStyleSurface.render(combatSurfaceContext)}</Fragment>
-                                )}
-                              </Suspense>
-                            </CombatNarrationFrame>
-                          </BoardPlaceContext.Provider>
+                                  }
+                                >
+                                  {/* The director runs the built-in styles and a ruleset's own fights; a registered
+                                style draws its battle itself. */}
+                                  {combatSetupConfig?.combatDirector && combatStartMessageId && fightWaitsOnRules ? (
+                                    <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-sm text-white/80">
+                                      {fightWaitsOnRules === "loading" ? (
+                                        <p>{localizeUi("ui.game.gamesurfacecomponent.combatRulesLoading")}</p>
+                                      ) : (
+                                        <>
+                                          <p className="max-w-md">
+                                            {/* Why, in words: a read that failed is not a ruleset that is missing,
+                                          and the ruleset is named by its own name where one is installed. */}
+                                            {localizeUi(
+                                              gameRuleset.status === "unavailable" &&
+                                                gameRuleset.reason === "unreadable"
+                                                ? "ui.game.gamesurfacecomponent.combatRulesUnreadable"
+                                                : gameRuleset.status === "unavailable" && gameRuleset.reason === "older"
+                                                  ? "ui.game.gamesurfacecomponent.combatRulesOlder"
+                                                  : gameRuleset.status === "unavailable" && gameRuleset.name
+                                                    ? "ui.game.gamesurfacecomponent.combatRulesUnavailable"
+                                                    : "ui.game.gamesurfacecomponent.combatRulesMissing",
+                                              {
+                                                name:
+                                                  gameRuleset.status === "unavailable" ? (gameRuleset.name ?? "") : "",
+                                                version:
+                                                  gameRuleset.status === "unavailable"
+                                                    ? (gameRuleset.ref?.version ?? 1)
+                                                    : 1,
+                                              },
+                                            )}
+                                          </p>
+                                          <div className="flex flex-wrap justify-center gap-2">
+                                            <button
+                                              type="button"
+                                              onClick={() =>
+                                                void queryClient.invalidateQueries({
+                                                  queryKey: capabilityPackageKeys.rulesets(),
+                                                })
+                                              }
+                                              className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-black hover:bg-amber-400"
+                                            >
+                                              {localizeUi("ui.game.gamesurfacecomponent.combatRulesRetry")}
+                                            </button>
+                                            <button
+                                              type="button"
+                                              onClick={() => setPlainFightChosen(fightKey)}
+                                              className="rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/70 hover:bg-white/15"
+                                            >
+                                              {localizeUi("ui.game.gamesurfacecomponent.combatRulesWithout")}
+                                            </button>
+                                          </div>
+                                        </>
+                                      )}
+                                    </div>
+                                  ) : combatSetupConfig?.combatDirector &&
+                                    combatStartMessageId &&
+                                    combatParty &&
+                                    combatEnemies &&
+                                    directedCombatStyle ? (
+                                    practiceOpen ? null : (
+                                      <div className="flex h-full min-h-0 flex-col">
+                                        {practiceStyle && <CombatPracticeOffer />}
+                                        <div className="relative min-h-0 flex-1">
+                                          <DirectedCombatUI
+                                            key={`${activeChatId}:${combatStartMessageId}:${fightRun}`}
+                                            chatId={activeChatId}
+                                            anchor={combatStartMessageId}
+                                            roomTurn={
+                                              roomId && roomRoundId ? { roomId, roundId: roomRoundId } : undefined
+                                            }
+                                            style={directedCombatStyle}
+                                            rulesetDefinition={rulesetFightDefinition ?? undefined}
+                                            positioned={rulesetFightPositioned}
+                                            battlefield={combatSceneMeta?.battlefield ?? undefined}
+                                            party={combatParty}
+                                            enemies={combatEnemies}
+                                            inventoryItems={fightInventoryLines}
+                                            combatItemEffects={fightItemEffects}
+                                            combatMechanics={combatMechanics}
+                                            environment={combatSceneMeta?.environmentType ?? undefined}
+                                            environmentLike={fightSceneLike}
+                                            // The Overworld is 3D: its fights stand in 3D scenery, whatever the scene's picture.
+                                            scenery={sceneHasNoPicture || gameWorld !== null}
+                                            tileWords={gameKit?.tiles}
+                                            formation={combatSceneMeta?.formation ?? undefined}
+                                            onCombatEnd={handleCombatEnd}
+                                            onInventoryItemUsed={handleUseCombatInventoryItem}
+                                            onCombatantsChange={handleCombatantsChange}
+                                          />
+                                        </div>
+                                      </div>
+                                    )
+                                  ) : (
+                                    <Fragment key={fightRun}>
+                                      {combatStyleSurface.render(combatSurfaceContext)}
+                                    </Fragment>
+                                  )}
+                                </Suspense>
+                              </CombatNarrationFrame>
+                            </BoardPlaceContext.Provider>
+                          </FightPictureContext.Provider>
                         </FoeTellingContext.Provider>
                       );
                     }
@@ -17260,9 +17355,10 @@ function GameSurfaceComponent({
               <div className="grid justify-items-start gap-2">
                 <GameHudPlace
                   place={gameSnapshot?.location ?? undefined}
+                  fightAt={toldFightShown ? toldFight?.place : undefined}
                   weather={gameSnapshot?.weather}
                   time={gameTimeLabel}
-                  foes={foesToldLeft}
+                  foes={toldFightShown ? undefined : foesToldLeft}
                 />
                 {dungeonShown && keptDungeonMap ? (
                   <div className="gm-window gm-minimap">

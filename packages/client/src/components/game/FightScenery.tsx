@@ -2,6 +2,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { SceneryOptions } from "../../lib/board3d/scenery";
 import { FightWeather } from "./FightWeather";
 import { BoardPlaceContext } from "./Board3dBackdrop";
+import type { FightDeck } from "../../lib/fight-scenery-words";
 import { weakDevice } from "../../lib/weak-device";
 
 /** The stage has to grow or shrink by this many px before its scenery is drawn anew; until then the picture stretches. */
@@ -22,6 +23,8 @@ export function FightScenery({
   weather,
   seed,
   feet,
+  deck,
+  picture: made = null,
 }: {
   environment?: string;
   weather?: SceneryOptions["weather"];
@@ -30,6 +33,10 @@ export function FightScenery({
   /** Where the fighters furthest back stand, down from the window's top in px (null: not known yet). The ground
    *  reaches behind them, so nobody stands on the wall. */
   feet?: number | null;
+  /** The fight is on a bridge or a dock: its planks run under the fighters, with the water behind them. */
+  deck?: FightDeck;
+  /** A picture of the place made for this fight, shown in the scenery's stead (FightPictureContext). */
+  picture?: string | null;
 }) {
   const place = useContext(BoardPlaceContext);
   const host = useRef<HTMLDivElement>(null);
@@ -84,8 +91,9 @@ export function FightScenery({
       place,
       weather: JSON.parse(sky) as SceneryOptions["weather"],
       seed,
+      deck,
     }),
-    [environment, place, sky, seed],
+    [environment, place, sky, seed, deck],
   );
 
   useEffect(() => {
@@ -113,7 +121,7 @@ export function FightScenery({
   }, [size, scene, stood]);
 
   const indoors = !!place.dungeonSet || INDOORS.includes(scene.environment);
-  const falling = !indoors && drawn ? scene.weather : null;
+  const falling = !indoors && (drawn || made) ? scene.weather : null;
 
   return (
     <div
@@ -127,6 +135,14 @@ export function FightScenery({
         // a little darker than a board, so the fighters stand out from it
         className={`h-full w-full brightness-[0.82] transition-opacity duration-700 motion-reduce:transition-none ${drawn ? "opacity-100" : "opacity-0"}`}
       />
+      {made && (
+        <img
+          src={made}
+          alt=""
+          data-fight-picture
+          className="absolute inset-0 h-full w-full animate-in object-cover brightness-[0.88] fade-in duration-700 motion-reduce:animate-none"
+        />
+      )}
       {falling && <FightWeather weather={falling} />}
     </div>
   );

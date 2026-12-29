@@ -3680,6 +3680,8 @@ export function ChatSettingsDrawer({
                   onTurnOrderChange={(gameTacticalTurnOrder) =>
                     updateMeta.mutate({ id: chat.id, gameTacticalTurnOrder })
                   }
+                  background={metadata.gameFightBackground === "picture" ? "picture" : "scenery"}
+                  onBackgroundChange={(gameFightBackground) => updateMeta.mutate({ id: chat.id, gameFightBackground })}
                   narration={readCombatNarrationMode(metadata.gameCombatNarration)}
                   onNarrationChange={(gameCombatNarration) => updateMeta.mutate({ id: chat.id, gameCombatNarration })}
                 />

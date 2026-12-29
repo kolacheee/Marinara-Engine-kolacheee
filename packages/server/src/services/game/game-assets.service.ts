@@ -695,7 +695,7 @@ export function createGameAssets(db: DB) {
         });
         if (tag) {
           generatedBackground = tag;
-        } else {
+        } else if (!input.backgroundForFight) {
           fallbackBackground = pickFallbackBackgroundTag(
             input.backgroundTag,
             worldAssetsForFamily(getAssetManifest().assets, gameArtFamily(meta)) ?? {},

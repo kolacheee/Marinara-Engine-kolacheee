@@ -1090,6 +1090,8 @@ export const gameRouteGenerateAssetsSchema = z.object({
   backgroundDescription: z.string().min(1).max(5000).optional(),
   /** Force user-requested background generation instead of reusing an existing slug. */
   forceBackground: z.boolean().optional(),
+  /** The background is a fight's battlefield: where none can be made, the story's own background stays as it is. */
+  backgroundForFight: z.boolean().optional(),
   /** NPCs needing portraits: [{ name, description }] */
   npcsNeedingAvatars: z
     .array(
