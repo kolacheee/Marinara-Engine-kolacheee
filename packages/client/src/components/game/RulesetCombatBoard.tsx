@@ -60,6 +60,7 @@ import {
   type RulesetBoardCell,
 } from "../../lib/ruleset-combat-board";
 import {
+  rulesetForecastAgainst,
   rulesetOptionForecastText,
   rulesetPickTarget,
   rulesetSendsOnPick,
@@ -884,9 +885,14 @@ export function RulesetCombatBoard({
                       cell.occupant
                         ? [
                             cell.occupant.name,
-                            step?.stage === "target" && cell.targetable && step.option.forecastFor?.[cell.occupant.id]
+                            step?.stage === "target" &&
+                            cell.targetable &&
+                            rulesetForecastAgainst(step.option, cell.occupant.id, step.mode)
                               ? rulesetOptionForecastText(
-                                  { ...step.option, forecast: step.option.forecastFor[cell.occupant.id] },
+                                  {
+                                    ...step.option,
+                                    forecast: rulesetForecastAgainst(step.option, cell.occupant.id, step.mode),
+                                  },
                                   t,
                                 )
                               : "",

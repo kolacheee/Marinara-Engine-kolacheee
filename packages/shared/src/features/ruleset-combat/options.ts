@@ -2651,13 +2651,16 @@ export function rulesetContestChance(
   if (results) return results.reduce((win, one) => (one.success ? win + one.chance : win), 0);
   const later =
     state && action ? rulesetMultipleAttack(combat, action, rulesetAttacksMade(state, actor), actor, target) : null;
+  const check = rulesetContestCheck(actor, contest, "attacker");
+  const made = state && rulesetAttacksMade(state, actor);
+  const parted = made === undefined ? null : rulesetSplitContest(combat, actor, check.modifier, made);
   const mine = contestTotals(
     definition,
     combat,
     actor,
-    rulesetContestCheck(actor, contest, "attacker"),
+    check,
     state,
-    later?.value ?? 0,
+    (later?.value ?? 0) + (parted?.value ?? 0),
     contestEased(combat, target, contest),
   );
   // Breaking free of a hold that names its escape DC is a roll against that number, which the
@@ -4494,11 +4497,14 @@ export function rulesetForecastsByTarget(
   actorId: string,
   optionId: string,
   targetIds: readonly string[],
+  /** In this of its modes: an aimed shot has other odds than the plain one. */
+  mode?: string,
 ): Record<string, NonNullable<RulesetCombatOption["forecast"]>> {
   const combat = definition.combat;
   const actor = state.combatants.find((one) => one.id === actorId);
   // A lair option's id carries its prefix; the action behind it is the actor's own.
-  const action = actor ? actionOf(actor, optionId) : undefined;
+  const plain = actor ? actionOf(actor, optionId) : undefined;
+  const action = plain && mode !== undefined ? rulesetModedAction(definition, plain, mode) : plain;
   if (!combat || !actor || !action || action.sequence) return {};
   const forecasts: Record<string, NonNullable<RulesetCombatOption["forecast"]>> = {};
   for (const id of targetIds) {
@@ -4875,6 +4881,20 @@ export function rulesetSplitPenalty(
     const dice = Math.max(0, action.toHit ?? 0);
     return { value: Math.floor(dice / split) - dice, split };
   }
+  return { value: -(split + made), split };
+}
+
+/** What a contest taken in a split turn gives up, off a pool of this many dice: a clinch is one of the turn's actions
+ *  like any blow, and a claw and a clinch each had the whole pool (playtest, 2026-12-29). */
+export function rulesetSplitContest(
+  combat: RulesetCombat,
+  actor: RulesetCombatant,
+  dice: number,
+  made: number,
+): { value: number; split: number } | null {
+  const split = actor.flags.split;
+  if (!split || made >= split || !rulesetCombatIsPool(combat)) return null;
+  if (combat.pool?.splitShare) return { value: Math.floor(Math.max(0, dice) / split) - Math.max(0, dice), split };
   return { value: -(split + made), split };
 }
 

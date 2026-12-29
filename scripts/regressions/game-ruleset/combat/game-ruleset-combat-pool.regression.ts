@@ -629,6 +629,11 @@ try {
     assert.equal(contest.attacker.total, 2);
     assert.deepEqual(contest.attacker.pool, { dice: 3, target: 7 });
     assert.equal(contest.defender.total, 1);
+    // One of a split turn's actions gives up its dice as a blow does.
+    const parted = structuredClone(state);
+    rulesetCombatant(parted, "ada")!.flags.split = 2;
+    const less = firstOf(swing(contesting, parted, "ada", "Shove", "rats", 7, 8, 2, 7, 3).events, "contest").attacker;
+    assert.deepEqual([less.pool?.dice, less.modifier, less.bonuses?.at(-1)?.value], [1, 3, -2]);
     assert.equal(contest.winner, "actor");
   }
 

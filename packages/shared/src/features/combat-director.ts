@@ -453,6 +453,8 @@ export interface DirectedRulesetOption extends RulesetCombatOption {
   /** What it is expected to do against each of `targetIds`, where there is more than one to
    *  choose between: the target step shows each one's odds. */
   forecastFor?: Record<string, { hitChance?: number; averageDamage?: number }>;
+  /** The same in each of its modes, by the mode's id. */
+  forecastForMode?: Record<string, Record<string, { hitChance?: number; averageDamage?: number }>>;
   /** For an answer to a held hit: the defense the hit is checked against once it is taken, where it
    *  raises it, and whether the hit then misses. */
   raisesDefense?: { to: number; misses?: true };

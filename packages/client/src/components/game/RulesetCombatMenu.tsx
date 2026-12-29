@@ -74,6 +74,7 @@ import {
   rulesetOptionCostText,
   rulesetOptionPipProps,
   rulesetModeText,
+  rulesetForecastAgainst,
   rulesetOptionForecastText,
   rulesetTriesText,
   rulesetOptionUnaimable,
@@ -1441,6 +1442,7 @@ export function RulesetCombatMenu({
           <div className="gm-picks" role="group" aria-labelledby="ruleset-target-prompt">
             {targets.map((combatant, index) => {
               const picked = step.targets.includes(combatant.id);
+              const forecast = rulesetForecastAgainst(option, combatant.id, step.mode);
               // Picked more than once (1.305): eldritch blast's beams at one target.
               const times = step.targets.filter((id) => id === combatant.id).length;
               return (
@@ -1460,7 +1462,7 @@ export function RulesetCombatMenu({
                       max: combatant.health.max,
                     })}
                     {/* Its odds where the forecast below does not give them, and the chance it fails the save. */}
-                    {!option.forecastFor?.[combatant.id] &&
+                    {!forecast &&
                       option.hitChances?.[combatant.id] !== undefined &&
                       ` · ${t("game.combat.ruleset.option.forecastHit", {
                         percent: Math.round(option.hitChances[combatant.id]! * 100),
@@ -1476,11 +1478,7 @@ export function RulesetCombatMenu({
                       })}`}
                   </small>
                   {/* Its odds against this one, as the server worked them out, so targets compare. */}
-                  {option.forecastFor?.[combatant.id] && (
-                    <small>
-                      {rulesetOptionForecastText({ ...option, forecast: option.forecastFor[combatant.id] }, t)}
-                    </small>
-                  )}
+                  {forecast && <small>{rulesetOptionForecastText({ ...option, forecast }, t)}</small>}
                   {times > 1 && <small>{t("game.combat.ruleset.target.times", { count: times })}</small>}
                 </button>
               );

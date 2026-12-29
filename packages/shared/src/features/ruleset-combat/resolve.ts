@@ -367,6 +367,7 @@ import {
   rulesetSplitPenalty,
   rulesetDefendRoll,
   rulesetAttackSuccesses,
+  rulesetSplitContest,
   rulesetAttackTarget,
   rulesetLaterTurn,
   rulesetUnderDefense,
@@ -6281,14 +6282,17 @@ function befall(
   sourceId: string,
 ): void {
   if (one.defeated || one.object) return;
-  if (result.condition)
+  if (result.condition) {
+    // The turn it happens in is not one of them: a lost balance was back before anybody could use it (2026-12-29).
+    const own = ctx.state.order[ctx.state.turn] === one.id ? 1 : 0;
     applyConditionId(
       ctx,
       one,
       result.condition,
-      { condition: result.condition, duration: result.rounds ? { rounds: result.rounds } : "instant" },
+      { condition: result.condition, duration: result.rounds ? { rounds: result.rounds + own } : "instant" },
       { sourceId },
     );
+  }
   if (result.drops) letFall(ctx, one, result.condition ?? "", result.drops, result.label);
 }
 
@@ -12068,6 +12072,10 @@ function resolveContest(
   const picked = rulesetContestCheck(actor, contest, "attacker");
   // What it adds to the actor's own check (1.703): a Talisman of the Sphere's.
   const mine = contest.attackerAdds ? { ...picked, modifier: picked.modifier + contest.attackerAdds } : picked;
+  // One of a split turn's actions, with its share of the dice.
+  const parted = rulesetOnOwnTurn(ctx.state, actor)
+    ? rulesetSplitContest(ctx.combat, actor, mine.modifier, actor.flags.attacks ?? 0)
+    : null;
   // With advantage at one no bigger than it says (1.587): the Forceful Hand at a Medium creature.
   const atMost = contest.advantageAtMostSize
     ? ctx.combat.sizes?.order.findIndex((one) => one.id === contest.advantageAtMostSize)
@@ -12084,17 +12092,21 @@ function resolveContest(
     : null;
   const eased = (targetSize !== undefined && atMost !== undefined && targetSize <= atMost) || contest.attackerAdvantage;
   const kept: { face?: number; sides?: number } = {};
-  const throwMine = () =>
-    throwCheck(
+  const throwMine = () => {
+    const side = throwCheck(
       ctx,
       actor,
       mine.check,
-      mine.modifier,
+      mine.modifier + (parted?.value ?? 0),
       eased ? { advantage: true, disadvantage: false } : undefined,
       undefined,
       later,
       kept,
     );
+    if (!parted) return side;
+    const given = { condition: "", split: parted.split, value: parted.value };
+    return { ...side, modifier: mine.modifier, bonuses: [...(side.bonuses ?? []), given] };
+  };
   let attacker = throwMine();
   // Breaking free of a hold that names its escape DC (1.103), or rolled against the target's own DC
   // (1.862): nobody throws for the holder or the target, and the actor wins on meeting the number.
@@ -20667,7 +20679,7 @@ function resolveActionBodyIn(
           ...(answers && answer
             ? { answer: { label: answers.label, dice: answer.dice, rolls: answer.rolls, successes: answered } }
             : {}),
-          pool: poolRecord(thrown),
+          pool: { ...poolRecord(thrown), ...(sure ? { sure } : {}) },
           ...(style ? { style: style.id } : {}),
         });
         spendHelp(actor, target);

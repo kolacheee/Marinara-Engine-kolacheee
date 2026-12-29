@@ -26,7 +26,7 @@ import { fiveEText, getCapabilityPackageInstallIssue, manifest } from "../../fix
 
 const doc = JSON.parse(fiveEText) as Record<string, any>;
 const combat = doc.combat;
-for (const id of ["shock", "reeling", "stunned_hit", "running"])
+for (const id of ["shock", "reeling", "stunned_hit", "running", "tipped"])
   doc.sheet.live.conditions.push({ id, label: id.replace("_", " ") });
 combat.distance.hexes = true;
 combat.defense = { const: 0 };
@@ -49,7 +49,10 @@ combat.attackRoll = {
     label: "Critical miss",
     from: 17,
     dice: "1d6",
-    results: [{ label: "Falls over", condition: "prone" }],
+    results: [
+      { upTo: 1, label: "Loses balance", condition: "tipped", rounds: 1 },
+      { label: "Falls over", condition: "prone" },
+    ],
   },
   defend: {
     rolls: [
@@ -68,6 +71,7 @@ combat.wounded = {
 combat.conditions.push(
   { condition: "shock", value: { max: 4 }, modifiers: [{ to: "attacks", perValue: -1 }] },
   { condition: "stunned_hit", recovers: { check: { const: 10 }, at: "turn-end" } },
+  { condition: "tipped", modifiers: [{ to: "defense", flat: -2 }] },
   { condition: "running", modifiers: [{ to: "attacks", flat: -4, skillMost: 9 }] },
 );
 const read = parseRulesetDefinition(doc);
@@ -181,6 +185,13 @@ const walk = (state: RulesetEncounterState, x: number) =>
   const fumbled = strike(fight(), [6, 6, 6]);
   assert.equal(all(fumbled.events, "criticalTable").length, 1);
   assert.ok(holds(fumbled.state, "ann").includes("prone"));
+  // A round of it is a round after this turn, not what is left of it.
+  let tipped = strike(fight(), [6, 6, 6, 1]).state;
+  for (const who of ["ann", "bo"]) {
+    tipped = act(tipped, who, { optionId: "end-turn" }).state;
+    assert.ok(holds(tipped, "ann").includes("tipped"), `after ${who}'s turn`);
+  }
+  assert.ok(!holds(act(tipped, "ann", { optionId: "end-turn" }).state, "ann").includes("tipped"));
 }
 // A creature's dodge turns a blow aside, stepping back adds to it, and one badly hurt has half of it.
 {

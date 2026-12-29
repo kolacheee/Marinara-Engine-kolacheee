@@ -3956,6 +3956,15 @@ export function rulesetMenu(
       targetIds.length > 1 && option.forecast && !option.area
         ? rulesetForecastsByTarget(definition, encounter, actorId, option.id, targetIds)
         : undefined;
+    // The same in each of its modes, whose odds are their own: the list showed 16 for a shot at the vitals that needed 13.
+    const forecastForMode = forecastFor
+      ? Object.fromEntries(
+          (option.modes ?? []).map((mode) => [
+            mode.id,
+            rulesetForecastsByTarget(definition, encounter, actorId, option.id, targetIds, mode.id),
+          ]),
+        )
+      : {};
     // And the chance each fails the save, for one that calls for a save: Hold Person's.
     const saveChances =
       targetIds.length > 0 && action?.save && option.forecast?.hitChance === undefined
@@ -3996,6 +4005,7 @@ export function rulesetMenu(
       ...(levels ? { levels } : {}),
       targetIds,
       ...(forecastFor && Object.keys(forecastFor).length > 0 ? { forecastFor } : {}),
+      ...(Object.keys(forecastForMode).length > 0 ? { forecastForMode } : {}),
       ...(raisesDefense ? { raisesDefense } : {}),
       ...(answer?.halvesTo !== undefined ? { halvesTo: answer.halvesTo } : {}),
       ...(aim.length > 0 ? { aim } : {}),

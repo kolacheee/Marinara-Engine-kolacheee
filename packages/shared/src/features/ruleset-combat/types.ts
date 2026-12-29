@@ -337,6 +337,8 @@ export interface RulesetCombatPoolRoll {
   target: number;
   /** Dice the wound penalty took off, as a negative number. Absent when it took none. */
   penalty?: number;
+  /** Successes it had without rolling them (1.919), counted in the total. */
+  sure?: number;
   botch?: boolean;
   /** A `symbol-pool` fight's throw (1.382): the symbols left after cancelling, by id, and the dice
    *  that went in. `dice` is then the thrower's own dice, `upgrades` how many were upgraded, and

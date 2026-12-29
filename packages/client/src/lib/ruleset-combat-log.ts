@@ -281,6 +281,7 @@ export function rulesetPoolRollText(
   }) as string;
   if (roll.mode === "advantage") text = t("game.combat.ruleset.roll.poolAdvantage", { roll: text });
   else if (roll.mode === "disadvantage") text = t("game.combat.ruleset.roll.poolDisadvantage", { roll: text });
+  if (roll.pool.sure) text = t("game.combat.ruleset.roll.poolSure", { roll: text, count: roll.pool.sure });
   if (roll.pool.botch) text = t("game.combat.ruleset.roll.poolBotch", { roll: text });
   return text;
 }

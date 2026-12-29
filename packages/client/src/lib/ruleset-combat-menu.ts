@@ -410,6 +410,10 @@ export function rulesetOptionCostText(
   return parts.join(" · ");
 }
 
+/** What the option is expected to do to this target, in the mode it is used in. */
+export const rulesetForecastAgainst = (option: DirectedRulesetOption, targetId: string, mode?: string) =>
+  (mode === undefined ? undefined : option.forecastForMode?.[mode]?.[targetId]) ?? option.forecastFor?.[targetId];
+
 /** What one of a weapon's modes is expected to do, in words, and how many it may be aimed at. */
 export function rulesetModeText(
   option: DirectedRulesetOption,
