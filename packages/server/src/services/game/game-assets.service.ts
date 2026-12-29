@@ -87,7 +87,7 @@ import { addGeneratedIllustrationToGallery } from "./game-scene-media.js";
 import type { DB } from "../../db/connection.js";
 import { createCharacterGalleryStorage } from "../storage/character-gallery.storage.js";
 import { createPersonaGalleryStorage } from "../storage/persona-gallery.storage.js";
-import { newFightPicture } from "./fight-pictures.service.js";
+import { fightSky, newFightPicture } from "./fight-pictures.service.js";
 import { createGameMetaLoaders } from "./game-meta-loaders.js";
 
 export function createGameAssets(db: DB) {
@@ -664,6 +664,7 @@ export function createGameAssets(db: DB) {
         const promptOverride = promptOverrideById.get(gameImagePromptReviewId("background", slug));
 
         const fightAt = input.backgroundForFight;
+        const sky = fightAt ? fightSky(meta, latestImageState) : latestImageState;
         const paint = fightAt
           ? (request: Parameters<typeof generateBackground>[0]) =>
               // Kept in the background library, where the next fight in a similar place finds it.
@@ -681,8 +682,8 @@ export function createGameAssets(db: DB) {
           setting,
           family: gameArtFamily(meta),
           currentLocation: latestImageState?.location ?? null,
-          currentWeather: latestImageState?.weather ?? null,
-          currentTimeOfDay: latestImageState?.time ?? null,
+          currentWeather: sky?.weather ?? null,
+          currentTimeOfDay: sky?.time ?? null,
           worldOverview: (meta.gameWorldOverview as string | undefined) ?? null,
           artStyle,
           imgSource,

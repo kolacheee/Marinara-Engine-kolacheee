@@ -7,6 +7,7 @@ import {
   type NarratedSave,
   tellFoeRolls,
 } from "../game/narrated-foes.service.js";
+import { type ToldRound, writeToldRound } from "../game/narrated-round.service.js";
 import type { ToldFightAttacks } from "../game/ruleset-attack-check.service.js";
 import {
   wakenMarinaraParty,
@@ -3761,6 +3762,8 @@ export function createGenerationRunner(
       let toldAttacks: ToldFightAttacks | undefined;
       /** The hits its foes were thrown, which the wounds of the reply are shown with. */
       let foeRolls: FoeRoll[] = [];
+      /** The round of a told fight as the Engine threw it for this reply. */
+      let toldRound: ToldRound | undefined;
       const withFoeDefense = async (load: Promise<SkillCheckModifierContext>) => {
         const context = await load;
         if (context.ruleset && toldFoeDefense !== undefined) context.ruleset.foeDefense = toldFoeDefense;
@@ -6872,12 +6875,14 @@ export function createGenerationRunner(
               chatMeta,
               (await promptRepliesAll()).all,
               parseStoredRulesetLive((await turnStartRulesetSnapshot())?.rulesetLive),
+              (await promptRepliesAll()).player ?? "",
             );
             gmCtx.foesLikely = told.text;
             narratedSaves = told.saves ?? [];
             toldFight = !!told.saves;
             toldAttacks = told.attacks;
             foeRolls = told.rolls ?? [];
+            toldRound = told.round;
           }
           toldFoeDefense = narratedFoeDefense(gmCtx.foesLikely);
           gmCtx.calendar = await gameCalendarNotes(db, input.chatId, chatMeta);
@@ -12262,7 +12267,13 @@ export function createGenerationRunner(
                 // What the places the party has been in did to it (1.362), applied with the reply's own.
                 const storyAsked = fullResponse.trim() ? (await turnStory())?.turn : undefined;
                 // Health it gives or takes (1.889), on each one's own sheet.
+                const thrown = toldRound && fullResponse.trim() ? writeToldRound(toldRound, fullResponse) : undefined;
+                if (thrown) {
+                  fullResponse = thrown.content;
+                  contentReplaced = true;
+                }
                 const storySheet = [
+                  thrown?.sheet,
                   storyAsked?.sheet,
                   storyAsked?.body &&
                     storyBodySheetTags(storyAsked.body, sheetContext, (await turnStartRulesetLive()) ?? {}),

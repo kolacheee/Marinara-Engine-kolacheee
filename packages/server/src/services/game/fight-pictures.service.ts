@@ -59,6 +59,24 @@ const artFamilyOf = (meta: Record<string, unknown>) => gameArtFamily(meta) ?? "a
 const fightPlaceNow = (where: FightPlace, location: string | null | undefined): FightPlace =>
   where.place?.trim() || !location?.trim() ? where : { ...where, place: location.trim().slice(0, 200) };
 
+/** The hour and the weather a fight has: the game's own clock and sky, which a story's tracker can lag behind (a fight in
+ *  the rain was painted under a clear moon, playtest 2026-12-29). */
+export function fightSky(
+  meta: Record<string, unknown>,
+  state: { time?: string | null; weather?: string | null } | null | undefined,
+) {
+  const clock = isRecord(meta.gameTime) ? meta.gameTime : {};
+  const sky = isRecord(meta.gameWeather) ? trimmedStringOrEmpty(meta.gameWeather.type) : "";
+  const { hour, minute } = clock;
+  return {
+    time:
+      typeof hour === "number" && typeof minute === "number"
+        ? `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`
+        : (state?.time ?? null),
+    weather: sky || (state?.weather ?? null),
+  };
+}
+
 /** What a new fight picture is called in the library and found by. A night picture is a file of its own, for games whose
  *  image connection can't repaint the one made by day. */
 export function newFightPicture(
@@ -68,7 +86,7 @@ export function newFightPicture(
 ) {
   const where = fightPlaceNow(told, state?.location);
   const family = artFamilyOf(meta);
-  const night = !UNDERGROUND.has(where.kind ?? "") && backgroundTimeOfDay(state?.time) === "night";
+  const night = !UNDERGROUND.has(where.kind ?? "") && backgroundTimeOfDay(fightSky(meta, state).time) === "night";
   return {
     locationSlug: ["battlefield", family, where.place || where.kind || "", ...where.marks, night ? "night" : ""]
       .filter(Boolean)
@@ -164,8 +182,9 @@ export function createFightPictures(db: DB) {
       .catch(() => null);
     const { chatId: _chat, make, ...told } = input;
     const where = fightPlaceNow(told, state?.location);
+    const sky = fightSky(meta, state);
     const underground = UNDERGROUND.has(where.kind ?? "");
-    const time: BackgroundTimeOfDay | "" = underground ? "" : backgroundTimeOfDay(state?.time);
+    const time: BackgroundTimeOfDay | "" = underground ? "" : backgroundTimeOfDay(sky.time);
     const library = await readBackgroundLibrary();
     const scenes = await readChatBackgroundIndex("backgrounds/scenes.json");
     const kept = keptFightPictures(library, artFamilyOf(meta)).map((one) => ({
@@ -193,8 +212,8 @@ export function createFightPictures(db: DB) {
       UNDER_ROOF.has(where.kind ?? "") ||
       sceneShelter([where.place, state?.location].filter(Boolean).join(", ")) === "indoors";
     const plan = await planChatBackgroundVersion(base, {
-      weather: roofed || meta.gameFightPictureWeather === false ? null : state?.weather,
-      time: underground || meta.gameFightPictureTime === false ? null : state?.time,
+      weather: roofed || meta.gameFightPictureWeather === false ? null : sky.weather,
+      time: underground || meta.gameFightPictureTime === false ? null : sky.time,
     });
     if (plan.kind === "keep") return { filename: base };
     if (plan.kind === "switch") return { filename: plan.filename };

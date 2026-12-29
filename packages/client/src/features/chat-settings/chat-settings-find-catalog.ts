@@ -351,6 +351,17 @@ export const CHAT_SETTINGS_CATALOG: readonly ChatSettingsCatalogEntry[] = [
   { section: "combat-style", label: "ui.chatSettings.combatstylesection.battleSystem" },
   { section: "combat-style", label: "ui.chatSettings.combatstylesection.turnOrder" },
   { section: "combat-style", label: "ui.chatSettings.combatstylesection.narration" },
+  { section: "combat-style", label: "ui.chatSettings.combatstylesection.fightBackground" },
+  {
+    section: "combat-style",
+    label: "ui.chatSettings.combatstylesection.fightPictureTime",
+    shownBy: "ui.chatSettings.combatstylesection.fightBackground",
+  },
+  {
+    section: "combat-style",
+    label: "ui.chatSettings.combatstylesection.fightPictureWeather",
+    shownBy: "ui.chatSettings.combatstylesection.fightBackground",
+  },
   {
     section: "conversation-autonomous-messaging",
     label: "ui.chat.chatsettingsdrawer.autonomousMessages",

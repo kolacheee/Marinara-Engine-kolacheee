@@ -76,6 +76,7 @@ export const GM_VERB_TABLE_MAX_BYTES = 64 * 1024;
  *  reaches `[on success]` or `[/branch]` at all. */
 export const RESERVED_GM_TAG_NAMES = Object.freeze([
   "absent",
+  "act",
   "action",
   "ambient",
   "bg",
@@ -93,6 +94,8 @@ export const RESERVED_GM_TAG_NAMES = Object.freeze([
   "element_attack",
   "environment",
   "extra",
+  "foe_out",
+  "foe_state",
   "foes",
   "history",
   "hurt",

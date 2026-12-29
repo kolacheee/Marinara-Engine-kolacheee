@@ -37,7 +37,7 @@ If you are not sure, answer these questions in order. The first "yes" is your ty
 Two more things to know before you choose:
 
 - **How long a fight takes.** Tactical fights take the longest and Turn-Based fights come next. Choose Your Action and Narrated fights are usually shorter.
-- **How exactly the rules are applied.** In the first three types, Marinara rolls the dice and keeps track of health, resources and conditions. In a Narrated battle, the GM tells the fight and can make mistakes when many enemies fight for many rounds.
+- **How exactly the rules are applied.** In the first three types, Marinara rolls the dice and keeps track of health, resources and conditions. In a Narrated battle, Marinara also rolls the round when the ruleset has its own fight rules. The GM decides which of your characters' actions the story uses, so a character can do something you did not expect.
 
 A ruleset leaves out the types that do not fit its rules, so the types you can choose from already suit it.
 
@@ -128,7 +128,7 @@ A Narrated battle leaves out everything that belongs to the battle screen:
 - **Menus and boards.** There is no action menu, board or combat log. In a game without a ruleset, Marinara rolls nothing for the fight.
 - **Battle narration** and **Turn order**. Both settings are hidden while Narrated is chosen, and so are the boss and companion options on the **New game** page.
 - **Rewards.** Marinara drops no loot and pays no experience, so characters on MRPG classes do not gain levels from these fights. The GM can still give items in the story.
-- **A ruleset's own fights.** If the ruleset resolves its own fights, the GM tells those fights instead. Marinara still rolls the attacks and checks, keeps your characters' health, resources and conditions on their sheets, and tells the GM what the enemies are likely to do and how their dice fall. When an attack with rolled damage hits, the dice card shows the damage. When an enemy wounds a character, the message names what the enemy rolled. The GM counts the enemies' health.
+- **A ruleset's own fights.** If the ruleset resolves its own fights, the GM tells those fights instead. From the second message of the fight on, Marinara chooses what each enemy does, rolls every attack, spell and save before the GM writes, and tells the GM the results. It then writes wounds, spent resources, used ammunition and conditions on your characters' sheets and counts the health of each enemy. The message shows a dice card for each attack or spell of your party, and names what an enemy rolled when it wounds a character. An enemy that the ruleset has no creature for fights with numbers that suit your party's level. A Choose Your Action ruleset has no such rounds: there Marinara tells the GM what the enemies are likely to do, and the GM counts the enemies' health.
 
 If the battle music keeps playing after a fight, the GM has not ended the fight yet. Write what ends the fight, for example "The last bandit runs, and we catch our breath."
 

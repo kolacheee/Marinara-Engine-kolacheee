@@ -50,6 +50,8 @@ const ALIKE = new Set([
 const SAME_MEANING = 0.5;
 /** Without an embedding model: the share of the shorter telling's words that both have. */
 const SAME_WORDS = 0.4;
+/** Of that, how much is enough under the same name: a town quarter's name covers a market and a dockyard alike. */
+const SAME_NAME = 0.5;
 
 export function fightPictureTags(where: FightPlace, family: string): string[] {
   const place = where.place?.trim();
@@ -118,7 +120,10 @@ export function matchFightPicture(
       ? Math.max(0, (cosineSimilarity(meanings!.wanted, vector) - meanings!.floor) / (1 - meanings!.floor))
       : wordsShared(fightPlaceText(where), one.scene);
     const same = !!place && place === normalizePlaceText(its);
-    if (!same && !ALIKE.has(where.kind ?? "") && near < (vector ? SAME_MEANING : SAME_WORDS)) continue;
+    const enough = (vector ? SAME_MEANING : SAME_WORDS) * (same ? SAME_NAME : 1);
+    // (a place of which nothing more is told is known by its name)
+    const known = same && Math.min(tellingWords(where.words).size, tellingWords(one.scene).size) < 3;
+    if (!known && !ALIKE.has(where.kind ?? "") && near < enough) continue;
     const score = (same ? 10 : 0) + near + (time && one.time === time ? 1 : 0);
     if (!best || score > best.score) best = { filename: one.filename, score };
   }

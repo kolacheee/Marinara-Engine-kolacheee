@@ -36,6 +36,11 @@ assert.equal(find(at("forest", "Black Wood", "Dark trees all around.")), "pines.
 assert.equal(find(at("forest", "Old Crossing", "Trees and water.", ["ford"])), "ford.png", "with what it is known by");
 assert.equal(find(at("forest", "Shrine", "Trees.", ["altar"])), null, "nothing shows an altar");
 assert.equal(find(at("city", "Crane Yard", "Night falls.")), "yard.png", "the same place by name");
+assert.equal(
+  find(at("city", "Crane Yard", "A quiet market square with a dry fountain and striped awnings.")),
+  null,
+  "one name, two places",
+);
 assert.equal(find(at("city", "Rose Street", "A narrow lane of timbered shops.")), null, "one street is not another");
 assert.equal(
   find(at("city", "Dock Nine", "Freight containers stacked beside rusted cranes and oil drums.")),
