@@ -218,3 +218,33 @@ console.log("Choose Your Action: turns, answers, extra turns, openings, refusals
   const told = cyaRecapLines(state).join("\n");
   assert.match(told, /Ada: got away in round 1 of 3, and did nothing in it after that/u);
 }
+
+// ── A deed is told by its last throw: a point spent on it, or against it, turns the first one round ──
+{
+  const roll = (who: string, good: boolean, result: string) => ({
+    who,
+    good,
+    result,
+    label: "Fight",
+    dice: "4dF",
+    faces: [0],
+    total: 1,
+  });
+  const unit = (id: string, side: "party" | "foe", name: string) =>
+    ({ id, side, name, meters: [], marks: [], run: "auto" }) as unknown as CyaUnit;
+  const log = [
+    { actor: "a", target: "x", code: "does", values: { action: "Strike" }, rolls: [] },
+    { actor: "a", code: "invokes", rolls: [roll("a", false, "Failure")] },
+    { actor: "a", code: "spends", rolls: [roll("a", true, "Success with Style")] },
+    { actor: "x", target: "a", code: "does", values: { action: "Stab" }, rolls: [] },
+    { actor: "x", code: "foes_spend", rolls: [roll("x", true, "Success")] },
+    { actor: "a", code: "spends", rolls: [roll("a", true, "Success")] },
+  ].map((entry, at) => ({ ...entry, id: at + 1, round: 1 }));
+  const told = cyaRecapLines({
+    round: 1,
+    units: [unit("a", "party", "Ada"), unit("x", "foe", "Thug")],
+    log,
+  } as unknown as CyaState).join("\n");
+  assert.match(told, /Ada to Thug: Strike \(Success with Style\)/u);
+  assert.match(told, /Thug to Ada: Stab \(turned aside after all\)/u);
+}

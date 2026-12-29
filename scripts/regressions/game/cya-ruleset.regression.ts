@@ -937,6 +937,15 @@ const sum = (): Doc => ({
       return seed % 3 === 0 ? { action: "advantage" } : {};
     });
     codes(end).forEach((code) => seen.add(code));
+    // Every opponent does something with its turn: an advantage of theirs was refused for want of typed words.
+    for (const foe of end.units.filter((each) => each.side === "foe" && !each.out))
+      for (let round = 1; round < end.round; round++)
+        assert.ok(
+          end.log.some((entry) => entry.actor === foe.id && entry.round === round && entry.code === "does"),
+          `seed ${seed}: ${foe.name} acts in round ${round}`,
+        );
+    for (const entry of end.log.filter((each) => each.code === "foes_spend"))
+      assert.ok(Number(entry.values?.left) >= 0);
     for (const unit of end.units.filter((each) => each.side === "party")) {
       const live = readRulesetLive(definition, one.build, fighterData(unit).live as never);
       for (const track of live.tracks) assert.ok(track.value >= track.min && track.value <= track.max);
@@ -946,7 +955,7 @@ const sum = (): Doc => ({
     }
   }
   assert.deepEqual([...asked].sort(), ["answer", "choice", "harm", "spend"]);
-  for (const code of ["consequence", "spends", "invokes", "opening", "ties", "out_down"])
+  for (const code of ["consequence", "spends", "foes_spend", "opening", "ties", "out_down"])
     assert.ok(seen.has(code), `${code} in ${[...seen].join(" ")}`);
 }
 

@@ -41,6 +41,9 @@ const state = (unit: CyaUnit) =>
     ...unit.marks,
   ].join(", ");
 
+/** What changes a throw that already lay on the table. */
+const TURNS: ReadonlySet<string> = new Set(["invokes", "foes_spend", "spends"]);
+
 /** The lines of the recap, in plain English: a prompt, not words on the screen. */
 export function cyaRecapLines(fight: CyaState): string[] {
   const lines = [ENDED[fight.outcome?.kind ?? "ended"]];
@@ -88,23 +91,34 @@ export function cyaRecapLines(fight: CyaState): string[] {
     );
   if (told.length) lines.push(`Said and done: ${told.join(" / ")}`);
   // Turn by turn, so the story gives each deed to whoever did it.
-  const deeds: string[] = [];
+  // How each came out is its last throw: what somebody spent on it, or against it, may have turned the first one round
+  // (Sonnet Fate playtest, 2026-12-29: a hit was told as a failure, and a miss as a success).
+  const deeds: Array<{ text: string; actor?: string; target?: string; result?: string; good?: boolean }> = [];
   for (const entry of fight.log) {
+    const deed = deeds.at(-1);
     if (entry.code === "does" || entry.code === "does_so")
-      deeds.push(
-        `round ${entry.round}, ${name(entry.actor)}${entry.target ? ` to ${name(entry.target)}` : ""}: ${String(entry.values?.action ?? "")}`,
-      );
-    else if (
-      entry.rolls?.[0]?.result &&
-      deeds.length &&
-      entry.actor === entry.rolls[0].who &&
-      !deeds.at(-1)!.includes(" (")
-    )
-      deeds.push(`${deeds.pop()!} (${entry.rolls[0].result})`);
-    else if (entry.code?.startsWith("out_")) deeds.push(`${name(entry.actor)} is out of it`);
+      deeds.push({
+        text: `round ${entry.round}, ${name(entry.actor)}${entry.target ? ` to ${name(entry.target)}` : ""}: ${String(entry.values?.action ?? "")}`,
+        actor: entry.actor,
+        target: entry.target,
+      });
+    else if (entry.code?.startsWith("out_")) deeds.push({ text: `${name(entry.actor)} is out of it` });
+    else if (deed?.actor) {
+      const own = entry.rolls?.find((roll) => roll.who === deed.actor);
+      const answer = entry.rolls?.find((roll) => roll.who === deed.target);
+      if (own?.result && (deed.result === undefined || TURNS.has(entry.code ?? "")))
+        [deed.result, deed.good] = [own.result, own.good];
+      else if (answer?.good && deed.good && TURNS.has(entry.code ?? ""))
+        [deed.result, deed.good] = ["turned aside after all", false];
+    }
   }
   if (deeds.length)
-    lines.push(`Who did what, the latest last (nobody did anything else): ${deeds.slice(-14).join(" / ")}`);
+    lines.push(
+      `Who did what, the latest last (nobody did anything else): ${deeds
+        .slice(-14)
+        .map((deed) => (deed.result ? `${deed.text} (${deed.result})` : deed.text))
+        .join(" / ")}`,
+    );
   return lines;
 }
 

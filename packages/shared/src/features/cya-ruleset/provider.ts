@@ -367,7 +367,9 @@ export class RulesetCyaProvider implements CyaProvider {
           ...(over.off ? { off: over.off } : off ? { off: "cost" } : far ? { off: "reach" } : {}),
           ...(def.at === "nobody" || def.at === "self" || far ? {} : { targets: { ids: targets, min: 1, max: 1 } }),
           ...(extras.length ? { extras } : {}),
-          ...(def.words ? { words: def.words } : {}),
+          // A foe's move has its words already. Asked for them, it was refused and the foe lost its turn without a line
+          // (Sonnet Fate playtest, 2026-12-29).
+          ...(def.words && !over.move ? { words: def.words } : {}),
           ...(damage ? { damage } : {}),
         },
       });
@@ -1923,6 +1925,8 @@ export class RulesetCyaProvider implements CyaProvider {
       flow[mine]!.bought = true;
     };
     let said = option.cost ?? "";
+    /** What the foes' own points come down to, where one of them paid with one. */
+    let left: { left: number; counter: string } | undefined;
     if (what === "invoke" || what === "again") {
       if (how === "free") this.useUp(ctx.state, id, unit.side);
       else {
@@ -1930,6 +1934,10 @@ export class RulesetCyaProvider implements CyaProvider {
         const buy = definition.resolution.buys!.find((one) => one.id === cya.invoke!.buy)!;
         if (unit.side === "foe") {
           notes(ctx.state).pool = (notes(ctx.state).pool ?? 1) - 1;
+          left = {
+            left: notes(ctx.state).pool!,
+            counter: this.counter({ ...(buy.track ? { track: buy.track } : { pool: buy.pool }), by: -1 }),
+          };
           said = "";
         } else
           this.mark(
@@ -1972,8 +1980,8 @@ export class RulesetCyaProvider implements CyaProvider {
     flow.passed = flow.passed.filter((each) => each === unit.id);
     ctx.log({
       actor: unit.id,
-      code: said ? "spends" : "invokes",
-      values: { what: option.label, ...(said ? { cost: said } : {}) },
+      code: said ? "spends" : left ? "foes_spend" : "invokes",
+      values: { what: option.label, ...(said ? { cost: said } : {}), ...left },
       rolls: [
         cyaRollCard(
           definition,

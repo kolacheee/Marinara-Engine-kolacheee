@@ -6864,6 +6864,7 @@
   "game.cya.log.endTalked": "The fight ends through talking.",
   "game.cya.log.endWon": "The fight is won.",
   "game.cya.log.fails": "{{action}}: {{actor}} fails.",
+  "game.cya.log.foesSpend": "{{actor}} spends one of the opponents’ {{counter}}: {{what}}. They have {{left}} left.",
   "game.cya.log.found": "{{actor}} finds something: {{opening}}.",
   "game.cya.log.handOver": "{{actor}} is still in the fight. You control them now.",
   "game.cya.log.harm": "{{actor}} takes {{amount}} harm.",
