@@ -16013,6 +16013,11 @@ function GameSurfaceComponent({
                           !isStreaming &&
                           narrationDone &&
                           sessionInteractive &&
+                          // nor in a fight, of any kind: a Narrated one ran the clock from 19:46 to 22:03 in its half
+                          // hour (Sonnet Werewolf playtest, 2026-12-29)
+                          gameState !== "combat" &&
+                          !combatGenerationPending &&
+                          !combatUiActive &&
                           !parseMessageExtraRecord(latestAssistantMsg?.extra).gameBrokenTurn,
                         // not while a fight is being prepared: the party stands where it was met
                         // (nor in a fight the story tells: "Talk to" and "Leave by the door" lay over it, Sonnet D&D
