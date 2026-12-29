@@ -319,6 +319,8 @@ export function applySheetCommandTags(
 
   // `use` is several spends at once, so it is all or nothing: every step goes onto a working copy
   // and the first refusal refuses the whole command, with the sheet exactly as it was.
+  /** What each ability used in this reply took out of whose pools. */
+  const usePaid = new Map<string, Array<{ pool: string; amount: number; by: string }>>();
   const useOn = (card: SheetCommandCard, key: string, op: Extract<RulesetSheetOp, { op: "use" }>) => {
     const plan = planRulesetUse(ctx.definition, card.build, live[key], ctx.catalogs ?? {}, op);
     if (!plan.ok) {
@@ -352,6 +354,8 @@ export function applySheetCommandTags(
       if (!result.ok) return result;
       state = result.live;
       paid.push(`${step.label} ${result.now}`);
+      if (step.op.op === "spend")
+        usePaid.set(key, [...(usePaid.get(key) ?? []), { pool: step.op.pool, amount: step.op.amount, by: plan.label }]);
     }
     // What it heals its user outside a fight (1.788): Second Wind's 1d10 plus the fighter's level.
     const healed = rulesetUseHealOutsideFight(
@@ -893,6 +897,25 @@ export function applySheetCommandTags(
         now: `${reads} (already paid)`,
       };
     };
+    // The price of an ability this reply used, written again as a spend beside it: the use paid it, once. (Sonnet
+    // Werewolf playtest, 2026-12-29: Mother's Touch took its Gnosis, and the spend after it took another.)
+    const paidByUse = (card: SheetCommandCard): RulesetSheetOpResult | null => {
+      if (op.op !== "spend") return null;
+      const key = normalizeCharacterLookupName(card.name);
+      const prices = usePaid.get(key);
+      const pool = prices && rulesetPoolKeyNamed(ctx.definition, card.build, live[key], op.pool, card.items);
+      const at = prices?.findIndex(
+        (one) => one.amount === op.amount && (one.pool === op.pool || (!!pool && one.pool === pool)),
+      );
+      if (!prices || at === undefined || at < 0) return null;
+      const { by } = prices.splice(at, 1)[0]!;
+      const reads = rulesetPoolNowText(ctx.definition, card.build, live[key], op.pool, card.items);
+      return {
+        ok: true,
+        live: (live[key] ?? {}) as RulesetLiveState,
+        now: `${reads ? `${reads}, ` : ""}not applied here, because using ${by} already paid it`,
+      };
+    };
     // A restore the Engine already accounts for, or one only a rest or a feature's use may give.
     const restored = (card: SheetCommandCard): RulesetSheetOpResult | null => {
       if (op.op !== "restore") return null;
@@ -957,6 +980,7 @@ export function applySheetCommandTags(
           : writesFailuresUp(card, op)
             ? ({ ok: false, reason: "dying-saves-rolled" } as const)
             : (paidAlready(card) ??
+              paidByUse(card) ??
               restored(card) ??
               settleDying(card, op, live[normalizeCharacterLookupName(card.name)], applyTo(card, op))),
     }));

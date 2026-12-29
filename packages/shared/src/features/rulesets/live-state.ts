@@ -2821,6 +2821,7 @@ export function applyRulesetSheetOp(
   const values = new Map(resolved.pools.map((pool) => [pool.key, { pool, value: pool.value, temp: pool.temp }]));
   const trackValues = new Map(resolved.tracks.map((track) => [track.id, { track, value: track.value }]));
   const changes: string[] = [];
+  const saidTracks = new Map<string, number>();
 
   const restHealthRule = definition.combat?.health;
   const restHealth = restHealthRule && "pool" in restHealthRule ? restHealthRule.pool : undefined;
@@ -2886,7 +2887,11 @@ export function applyRulesetSheetOp(
         const state = woundState(work);
         setWounds(entry.track.id, state);
         entry.value = filledOf(work);
-        changes.push(`${entry.track.label} ${entry.value}/${entry.track.max}`);
+        // Several steps on one track (a kind each) are said once, as the last leaves it.
+        const said = `${entry.track.label} ${entry.value}/${entry.track.max}`;
+        const at = saidTracks.get(entry.track.id);
+        if (at === undefined) saidTracks.set(entry.track.id, changes.push(said) - 1);
+        else changes[at] = said;
         continue;
       }
       if (value !== entry.value) changes.push(`${entry.track.label} ${value}`);

@@ -10534,7 +10534,7 @@ function rulesetBodyguardOrders(
         ? !!(one.leader || one.block?.leader)
         : kind === "casters"
           ? actions(one).some(rulesetActionIsSpell)
-          : actions(one).some((action) => rulesetOwnHeal(action) && action.targets.side !== "self"),
+          : actions(one).some((action) => rulesetOwnHeal(action)),
     );
   const charges = encounter.combatants.filter(
     (one) =>
@@ -10938,8 +10938,10 @@ const RULESET_TRIFLING_HELP = 0.05;
  *  odds. */
 const RULESET_FEEBLE_BLOW = 0.1;
 /** Healing of its own, which makes somebody one who heals. A potion in a pack does not: a veteran with one
- *  stood behind a wall for five rounds, each of its sword blows counted as feeble (playtest, 2026-12-28). */
-const rulesetOwnHeal = (action: RulesetCombatAction): boolean => !!action.heal && !action.itemUse;
+ *  stood behind a wall for five rounds, each of its sword blows counted as feeble (playtest, 2026-12-28). Nor does
+ *  closing one's own wounds: a ghoul who could mend himself with blood never walked up to anybody (playtest, 2026-12-29). */
+const rulesetOwnHeal = (action: RulesetCombatAction): boolean =>
+  !!action.heal && !action.itemUse && action.targets.side !== "self";
 /** Who, on the pick just made, left a feeble blow it would have walked up for: it stays where it is
  *  rather than walking towards the fight. Read and cleared around each pick of a turn. */
 const rulesetKeptBack = new Set<string>();

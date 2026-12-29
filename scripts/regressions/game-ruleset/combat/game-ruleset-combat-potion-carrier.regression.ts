@@ -2,7 +2,8 @@
  * A fighter with a healing potion is no healer: behind a wall from the party it walks around it and fights.
  *
  * An Engine-run veteran stood still for five rounds of a playtest (2026-12-28). Its potion made it one who heals,
- * and each single blow of its Multiattack counted as too feeble to walk up for.
+ * and each single blow of its Multiattack counted as too feeble to walk up for. Closing one's own wounds is no
+ * healing either: a ghoul who could mend himself with blood never left his place (2026-12-29).
  */
 import assert from "node:assert/strict";
 
@@ -16,7 +17,7 @@ const { createCombatDirector } =
 const { commandRulesetCombatDirector, createRulesetFight, rulesetDirectorStage, syncRulesetCombatants } =
   await import("../../../../packages/server/src/services/game/ruleset-combat-director.service.js");
 
-try {
+const walksUp = (own: boolean) => {
   const doc = JSON.parse(fiveEText) as Record<string, any>;
   const creatures = doc.catalogs.find((one: { holds?: string }) => one.holds === "creatures");
   const veteran = structuredClone(creatures.entries.find((one: { id: string }) => one.id === "thorn-lurker"));
@@ -82,8 +83,9 @@ try {
     toHit: undefined,
     damage: undefined,
     heal: { count: 2, sides: 4, flat: 2 },
-    targets: { side: "ally", count: 1 },
-    itemUse: { item: 0, consumes: true },
+    ...(own
+      ? { targets: { side: "self", count: 0 } }
+      : { targets: { side: "ally", count: 1 }, itemUse: { item: 0, consumes: true } }),
   };
   at("veteran", 13, 9).actions.push(potion as never);
   const unit = (id: string, name: string, side: "player" | "enemy") => ({
@@ -115,15 +117,20 @@ try {
     commandRulesetCombatDirector(definition, state, { type: "control", unitId: name.toLowerCase(), controller: "ai" });
   for (let turn = 0; turn < 12 && !state.outcome && state.rulesetFight!.encounter.round < 4; turn++)
     assert.ok(commandRulesetCombatDirector(definition, state, { type: "continue" }).ok);
-  const own = state.rulesetFight!.events.filter(({ event }) => "actorId" in event && event.actorId === "veteran");
+  const moves = state.rulesetFight!.events.filter(({ event }) => "actorId" in event && event.actorId === "veteran");
   assert.ok(
-    own.some(({ event }) => event.type === "move"),
+    moves.some(({ event }) => event.type === "move"),
     "it walks around the wall",
   );
   assert.ok(
-    !own.some(({ event }) => event.type === "reasoning" && event.reasons.some((one) => one.why === "nothingWorth")),
+    !moves.some(({ event }) => event.type === "reasoning" && event.reasons.some((one) => one.why === "nothingWorth")),
     "no turn is spent on nothing",
   );
+};
+
+try {
+  walksUp(false);
+  walksUp(true);
 } finally {
   store.cleanup?.();
 }

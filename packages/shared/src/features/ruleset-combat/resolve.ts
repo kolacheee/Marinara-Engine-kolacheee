@@ -13242,7 +13242,7 @@ function settleClocks(definition: RulesetDefinition, holder: RulesetCombatant, r
   if (!counts.carried) holder.sheet.live = rulesetLiveWithoutClocks(holder.sheet.live, rule.condition);
 }
 
-/** Whether the end of the fight ends this: a clock's, a use's, a concentration's, an aura's, what the
+/** Whether the end of the fight ends this: a clock's, a use's, a concentration's, an aura's, a hold's, what the
  *  fight kept on, and one whose number counts down by itself (1.860), as no more turns are counted. */
 function endsWithFight(definition: RulesetDefinition, entry: RulesetTrackedCondition): boolean {
   const rule = definition.combat?.conditions?.find((one) => one.condition === entry.condition);
@@ -13255,6 +13255,8 @@ function endsWithFight(definition: RulesetDefinition, entry: RulesetTrackedCondi
     !!entry.concentration ||
     !!entry.aura ||
     !!entry.kept ||
+    // Held fast by somebody (a grapple, a clinch): whoever has them in it is gone with the fight.
+    (!!rule?.endsWhenSourceDown && !!rule.effects?.includes("speed-zero")) ||
     !!rule?.value?.decreases
   );
 }
