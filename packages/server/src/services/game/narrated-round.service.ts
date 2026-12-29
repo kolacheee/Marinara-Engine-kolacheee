@@ -148,6 +148,8 @@ export interface ToldAction {
   /** What one attack with it shoots out of whose bag. */
   shoots?: { item: string; per: number; held: number };
   cost: string;
+  /** What has to be so for it, in the ruleset's words: for the Game Master, not for the player's list. */
+  when?: string;
   throws: ToldThrow[];
 }
 
@@ -183,6 +185,8 @@ export interface ToldRound {
   kept?: Map<string, string[]>;
   /** Those names that are no fighter's. */
   order?: string[];
+  /** Which of them is the scene and which holds what the foes share, and what that is counted in. */
+  shared?: { scene: string; foes: string; counter?: string };
   /** What the player may add to an action, with what it means: thrown once they ask for it. */
   offers?: Map<string, string>;
   /** How many actions a turn has, where that is more than one. */
@@ -1161,6 +1165,7 @@ export function toldRoundText(round: ToldRound): string {
               one.more ? "gives one more action in this reply" : "",
               one.price ? `${one.price} actions` : "",
               one.bonus ? "bonus action" : "",
+              one.when ?? "",
               one.cost,
               one.most > 1 ? `up to ${one.most} targets` : "",
             ].filter(Boolean);
@@ -1208,6 +1213,12 @@ export function toldRoundText(round: ToldRound): string {
 const ACT = /\[act:([^\]]*)\]/giu;
 /** What helps or hampers a next roll, as the round keeps it. */
 const NEXT_ROLL = /^next roll((?: (?:bonus|dice|dark) [+-]\d+)+) for \S+(?: from (.+))?$/u;
+/** Words for the Game Master in what an action does, which the player's list says otherwise. */
+export const TOLD_MAKES_TEXT = 'makes a new aspect (add named="two to five words for it" to its [act: ...])';
+const nameGiven = (body: string) =>
+  attribute(body, "named")
+    .replace(/["“”[\],;=]/gu, " ")
+    .trim();
 const FOE_STATE = /\[foe_state:([^\]]*)\]/iu;
 const FOE_OUT = /\[foe_out:([^\]]*)\]/giu;
 const attribute = (body: string, name: string) =>
@@ -1274,10 +1285,33 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
   const keep = (changes: readonly ToldKeep[] | undefined, name = "") => {
     for (const { who, gone, add } of changes ?? []) {
       const as = (item: string) => item.replace(TOLD_NEW_NAME, name || "an advantage");
-      const now = (kept?.get(who) ?? []).filter((item) => !gone.includes(item));
+      // The free uses of an aspect are counted down from what is left of them now: two who use the same one in a reply
+      // both take one of them (each was thrown as if it were the first).
+      const had = kept?.get(who) ?? [];
+      const free = (items: readonly string[], label: string) => {
+        const read = items.map((item) => TOLD_ASPECT.exec(item)).find((one) => one?.[1] === label);
+        return read ? { party: Number(read[2]), foes: Number(read[3]), fleeting: read[4] ?? "" } : undefined;
+      };
+      const labels = new Set([...gone, ...add].flatMap((item) => TOLD_ASPECT.exec(item)?.[1] ?? []));
+      const counted = [...labels].flatMap((label) => {
+        const [was, then, left] = [free(gone, label), free(add, label), free(had, label)];
+        if (!was || !left) return [];
+        const party = Math.max(0, left.party + (then?.party ?? 0) - was.party);
+        const foes = Math.max(0, left.foes + (then?.foes ?? 0) - was.foes);
+        const over = left.fleeting ? !party && !foes : !then;
+        return [{ label, item: over ? "" : `“${label}” party ${party} foes ${foes}${left.fleeting}` }];
+      });
+      const own = (item: string) => counted.some(({ label }) => TOLD_ASPECT.exec(item)?.[1] === label);
+      const now = [
+        ...had.filter((item) => !gone.includes(item) && !own(item)),
+        ...counted.flatMap(({ item }) => item || []),
+      ];
       kept?.set(
         who,
-        add.map(as).reduce((items, item) => withToldAspect(items, item), now),
+        add
+          .filter((item) => !own(item))
+          .map(as)
+          .reduce((items, item) => withToldAspect(items, item), now),
       );
     }
   };
@@ -1388,13 +1422,7 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
         did.add(`${count}@${id}`);
         if (effect.saved) saved.add(id);
         if (effect.all) sheet.push(...effect.all);
-        if (nth === 0)
-          keep(
-            thrown.keeps?.get(id),
-            attribute(body, "named")
-              .replace(/["“”[\],;=]/gu, " ")
-              .trim(),
-          );
+        if (nth === 0) keep(thrown.keeps?.get(id), nameGiven(body));
         if (left.has(id)) {
           hurt(id, effect.harm);
           if (effect.now) held.set(id, [...new Set([...(held.get(id) ?? []), ...effect.now])]);
@@ -1406,7 +1434,12 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
         }
         // (whether it falls is counted with everything done to it before)
         const falls = left.has(id) ? left.get(id) === 0 : effect.shown?.falls;
-        const { falls: _, ...shown } = effect.shown ?? { text: effect.said };
+        const { falls: _, ...shown } = effect.shown ?? {
+          text: effect.said.replace(TOLD_MAKES_TEXT, () => {
+            const name = nameGiven(body);
+            return name ? `makes a new aspect, "${name}"` : "makes a new aspect";
+          }),
+        };
         line.results.push({ to, ...shown, ...(falls ? { falls: true as const } : {}) });
         cards.push(...effect.cards.map((card) => serializeResolvedSkillCheckTag(card)));
       }
@@ -1449,9 +1482,12 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
         const now = raised.filter(({ by }) => at !== undefined && key(by) === key(at));
         for (const answer of now) raised.splice(raised.indexOf(answer), 1);
         sheet.push(...now.flatMap((answer) => answer.sheet), ...blow.sheet);
-        lines.push(...(blow.lines ?? []), ...now.map(({ line }) => line));
+        // Nothing it does for a friend who fell in the same reply is told of.
+        const fell = (name: string) => round.foes.some((other) => key(other.name) === key(name) && !standsYet(other));
+        const does = (blow.lines ?? []).filter(({ results }) => !results.length || results.some(({ to }) => !fell(to)));
+        lines.push(...does, ...now.map(({ line }) => line));
         for (const { by, uses } of [...now, ...(blow.answers ?? [])]) if (uses) busy.add(`${key(by)}/${uses}`);
-        keep(blow.keeps);
+        keep(blow.keeps?.filter(({ who }) => !fell(who)));
         if (blow.self) left.set(foe.id, Math.max(0, left.get(foe.id)! - blow.self));
       }
   }
@@ -1536,9 +1572,13 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
       ];
   shown.lasting = heldNow.flatMap((entry) => {
     const [name, list] = [entry.slice(0, entry.indexOf(" = ")), entry.slice(entry.indexOf(" = ") + 3)];
+    const of = name === round.shared?.scene ? "scene" : name === round.shared?.foes ? "foes" : undefined;
     const items = list.split(", ").flatMap((item) => {
       const aspect = TOLD_ASPECT.exec(item);
-      if (aspect) return [{ label: aspect[1]!, free: Number(aspect[2]) }];
+      const foes = Number(aspect?.[3] ?? 0);
+      if (aspect) return [{ label: aspect[1]!, free: Number(aspect[2]), ...(foes ? { foes } : {}) }];
+      const points = of === "foes" && /^points (\d+)$/u.exec(item)?.[1];
+      if (points) return points === "0" ? [] : [{ label: `${round.shared?.counter ?? "Points"} ${points}` }];
       // (how often something was done is the Engine's own count)
       return toldMemory(item) || /^did \S+ \d+ times$/u.test(item)
         ? []
@@ -1560,7 +1600,7 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
             },
           ];
     });
-    return items.length ? [{ name, items }] : [];
+    return items.length ? [{ name, ...(of ? { of } : {}), items }] : [];
   });
   const state = heldNow.length ? ` [foe_state: ${heldNow.join("; ")}]` : "";
   return {

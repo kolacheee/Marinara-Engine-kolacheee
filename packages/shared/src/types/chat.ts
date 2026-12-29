@@ -1517,7 +1517,12 @@ export interface GameFightRound {
   lines: GameFightLine[];
   foes: Array<{ name: string; left: number; max: number }>;
   /** What stays on them, or on the place, into the next round: conditions, and aspects with the free uses left of them. */
-  lasting?: Array<{ name: string; items: Array<{ label: string; free?: number }> }>;
+  lasting?: Array<{
+    name: string;
+    /** Not on a fighter but in play for everybody, or shared by the foes. */
+    of?: "scene" | "foes";
+    items: Array<{ label: string; free?: number; foes?: number }>;
+  }>;
 }
 
 /**

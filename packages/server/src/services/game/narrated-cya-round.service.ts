@@ -23,6 +23,7 @@ import {
 } from "@marinara-engine/shared";
 import {
   TOLD_ASPECT,
+  TOLD_MAKES_TEXT,
   TOLD_NEW_NAME,
   withToldAspect,
   type ToldAction,
@@ -388,6 +389,9 @@ function cardOf(definition: RulesetDefinition, roll: CyaRoll, name: string, deal
 function thrownText(own: CyaRoll, other: CyaRoll | undefined, name: string): string {
   const of = ({ total, against }: CyaRoll) => `${total}${against === undefined ? "" : ` against ${against}`}`;
   if (!other) return own.against === undefined ? "" : `rolled ${of(own)}`;
+  // Each thrown against the other: said once.
+  if (own.against === other.total && other.against === own.total)
+    return `rolled ${own.total} against ${name}'s ${other.label} ${other.total}`;
   return `rolled ${of(own)}, ${name}'s ${other.label} ${of(other)}`;
 }
 
@@ -437,11 +441,7 @@ function saidOf(
     if (code === "condition_off") return [`${who} is no longer ${values.condition}`];
     if (code === "consequence") return [`${who} suffers ${values.consequence}`];
     if (code === "opening")
-      return [
-        values.opening === TOLD_NEW_NAME
-          ? 'makes a new aspect (add named="two to five words for it" to its [act: ...])'
-          : `brings "${values.opening}" into play`,
-      ];
+      return [values.opening === TOLD_NEW_NAME ? TOLD_MAKES_TEXT : `brings "${values.opening}" into play`];
     if (code === "opening_gone") return [`"${values.opening}" is gone`];
     if (code === "leans" || code === "leans_turn")
       return [`${who}'s next ${code === "leans" ? "roll" : "rolls until their next turn"}: ${values.by}`];
@@ -590,6 +590,30 @@ export async function throwToldCyaRound(input: {
   const settle = (state: CyaState, actor: string) => {
     const ctx = cyaContext(state);
     let paid = false;
+    // Of what the player's character may use, only what the player said is used, each once: a Boost went with the aspect
+    // that was asked for, and in a defense nobody spoke of (Sonnet Fate playtest, 2026-12-29).
+    const verb = cya.invoke?.label ?? "";
+    const speech = player === undefined ? "" : (spokenOf.get(player) ?? "");
+    const invoked = new Set<string>();
+    const invoking = (option: CyaOption) => /^(?:invoke|again)~/u.test(option.id);
+    const aspectOf = (option: CyaOption) => option.label.slice(option.label.indexOf(": ") + 2);
+    const named = (option: CyaOption) => {
+      const said = aspectOf(option)
+        .split(/[^\p{L}\p{N}]+/u)
+        .filter((word) => word.length > 3).length;
+      const heard = mentions(aspectOf(option), speech);
+      return heard > 0 && heard * 2 >= said ? heard : 0;
+    };
+    // (an aspect the player named that would change nothing is not swapped for another)
+    const own = party.find((one) => one.id === player)?.build;
+    const namesOne = [
+      ...base.openings.map((one) => one.label),
+      ...(cya.invoke?.fields ?? []).map((field) => String(own?.fields[field] ?? "")),
+      ...(cya.invoke?.lists ?? []).flatMap(({ list, name }) =>
+        (own?.lists[list] ?? []).map((row) => String((row as Record<string, unknown>)[name] ?? "")),
+      ),
+    ].some((label) => label && named({ id: "", label: `: ${label}` }));
+    const wants = actor === player && !!verb && mentions(verb, speech) > 0;
     for (let step = 0; state.asking && step < 40; step++) {
       const { asking } = state;
       // One free use of an aspect is one roll better: the first of the party has it, and the player comes first.
@@ -601,7 +625,19 @@ export async function throwToldCyaRound(input: {
       const options = asking.options.filter((one) => !one.off && free(one) > queue.indexOf(actor));
       const best = options.length > 1 ? provider.decide(ctx, asking, options) : options[0]?.id;
       let picked: CyaOption | undefined = options.find((one) => one.id === best) ?? options[0];
-      if (asking.kind === "spend" && asking.unit === player && actor === player && picked?.id === "keep" && !paid) {
+      if (asking.kind === "spend" && asking.unit === player && options.some(invoking)) {
+        const open = actor === player ? options.filter((one) => invoking(one) && !invoked.has(aspectOf(one))) : [];
+        const [spoken] = open.filter(named).sort((a, b) => named(b) - named(a));
+        const any = wants && !invoked.size && !namesOne ? open[0] : undefined;
+        picked = spoken ?? any ?? options.find((one) => one.id === "keep") ?? picked;
+        if (picked && invoking(picked)) invoked.add(aspectOf(picked));
+      } else if (
+        asking.kind === "spend" &&
+        asking.unit === player &&
+        actor === player &&
+        picked?.id === "keep" &&
+        !paid
+      ) {
         // (of several aspects the one the player spoke of most)
         const wanted = options
           .filter(
@@ -614,6 +650,8 @@ export async function throwToldCyaRound(input: {
       if (picked) provider.answer(ctx, asking, picked);
     }
     state.asking = null;
+    if (wants && !invoked.size && state.log.some((entry) => entry.rolls?.some((roll) => roll.who === actor)))
+      state.log.push({ text: `${verb} would change nothing here, so nothing is spent` } as CyaLogEntry);
   };
 
   /** Where nobody of the party dies for good, what would have killed them leaves them down. */
@@ -830,7 +868,17 @@ export async function throwToldCyaRound(input: {
             },
           );
           const aim = target && !thing ? target : id;
-          const thrown = done.state.log.flatMap((entry) => entry.rolls?.filter((one) => one.who === id) ?? []);
+          // A roll that something was paid for stands for the one before it.
+          const thrown: CyaRoll[] = [];
+          let paid = false;
+          for (const { code = "", rolls: shown = [] } of done.state.log) {
+            const own = shown.filter((one) => one.who === id);
+            if (!own.length) continue;
+            const pays = /^(?:invokes|spends)$/u.test(code);
+            if (paid) thrown.pop();
+            thrown.push(...own);
+            paid = pays;
+          }
           // Several shots are a throw each, and what they did stands on the last that hit.
           const rolls = attack ? thrown : thrown.slice(-1);
           const hit = rolls.map((one) => !!one.good).lastIndexOf(true);
@@ -874,14 +922,10 @@ export async function throwToldCyaRound(input: {
           side,
           most: 1,
           strikes: 1,
-          cost: [
-            extra?.text
-              ? `${extra.id.startsWith("stunt~") ? "only where this is so: " : ""}${extra.text.slice(0, 160)}`
-              : "",
-            action.cost ?? "",
-          ]
-            .filter(Boolean)
-            .join("; "),
+          cost: action.cost ?? "",
+          ...(extra?.text
+            ? { when: `${extra.id.startsWith("stunt~") ? "only where this is so: " : ""}${extra.text.slice(0, 160)}` }
+            : {}),
           throws: [{ at, own: [], keeps }],
         });
       }
@@ -1002,12 +1046,16 @@ export async function throwToldCyaRound(input: {
       });
     }
   }
+  const { pools, tracks } = definition.sheet.live;
+  const invoked = definition.resolution.buys?.find((one) => one.id === cya.invoke?.buy);
+  const counter = [...pools, ...tracks].find((one) => one.id === (invoked?.track ?? invoked?.pool))?.label;
   return {
     foes,
     party: told,
     kept: baseKept,
     ends,
     order: [SCENE, FOES],
+    shared: { scene: SCENE, foes: FOES, ...(counter ? { counter } : {}) },
     ...(runs ? { runs: true as const } : {}),
     offers,
   };

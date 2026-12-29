@@ -66,12 +66,16 @@ export function fightRoundText(round: GameFightRound, localize: Localize): strin
   const health = round.foes.map(({ name, left, max }) =>
     left > 0 ? localize("game.fightRound.health", { name, left, max }) : localize("game.fightRound.out", { name }),
   );
-  const lasting = (round.lasting ?? []).map(({ name, items }) =>
-    localize("game.fightRound.lasting", {
+  const lasting = (round.lasting ?? []).map(({ name, of, items }) =>
+    localize(of ? `game.fightRound.lasting${of === "scene" ? "Scene" : "Foes"}` : "game.fightRound.lasting", {
       name,
       items: items
-        .map(({ label, free }) =>
-          free === undefined ? label : localize("game.fightRound.freeUses", { aspect: label, count: free }),
+        .map(({ label, free, foes }) =>
+          free === undefined || (foes && !free)
+            ? foes
+              ? localize("game.fightRound.freeUsesFoes", { aspect: label, count: foes })
+              : label
+            : localize("game.fightRound.freeUses", { aspect: label, count: free }),
         )
         .join(", "),
     }),

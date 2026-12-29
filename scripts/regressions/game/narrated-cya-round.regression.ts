@@ -162,9 +162,25 @@ const actionOf = (round: Round, name: string, label: RegExp) =>
   assert.equal(writeToldRound(other, `[act: who="${who}" does="Full defense"]`).sheet, "");
   game.apply(writeToldRound(other, "They wait.").sheet);
   // The harm a foe does names the roll it was done with, and the player's list has what lasts.
-  assert.match(blow.sheet[0]!, /from="[^"]*\(rolled -?\d+ against -?\d+/u);
+  assert.match(blow.sheet[0]!, /from="[^"]*\(rolled -?\d+ against [^)]*-?\d+\)/u);
   const shown = told.shown.lasting?.find(({ name }) => name === "Raider 1");
   assert.ok(shown?.items.some(({ label, free }) => label === "Sand in the eyes" && !!free));
+
+  // The player's own character uses the aspect the player names and no other, and each once for one card.
+  const page = "[foe_state: Scene = “Loose stones” party 1 foes 0, “Boost” party 1 foes 0 fleeting]";
+  const strikes = (one: Round) => one.party.find(({ name }) => name === "Ada")!.actions[0]!;
+  const uses = (one: Round) => [...strikes(one).throws[0]!.at.values()][0]!;
+  const named = await find(
+    (seed) => game.round(foe, seed, { page, asked: "I attack, and invoke Loose stones." }),
+    (one) => uses(one).said.includes("Ada uses Invoke"),
+  );
+  assert.match(uses(named).said, /Ada uses Invoke: Loose stones/u);
+  assert.doesNotMatch(uses(named).said, /Ada uses Invoke: Boost/u);
+  assert.equal(uses(named).cards.length, 1);
+  const after = writeToldRound(named, `[act: who="Ada" does="${strikes(named).label}" at="Raider 1"]`).content;
+  assert.match(after, /“Loose stones” party 0/u);
+  for (let at = 0; at < 6; at++)
+    assert.doesNotMatch(uses(await game.round(foe, `n${at}`, { page, asked: "I attack." })).said, /Ada uses Invoke/u);
 }
 
 // ── A danger without health ──
