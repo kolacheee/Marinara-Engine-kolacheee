@@ -1125,6 +1125,27 @@ A condition with `"behavior": { "takenOver": true }` takes a player's character 
 
 `combat.harmedBeforeActing` names a condition for fighters who are hurt before their turn comes (Capability API 1.911): `{ "condition": "interrupted" }`. The fighter keeps it until the end of their turn in that round. With a condition whose `forbids.casts` lists your spell catalogs, a caster who is hit first can't cast that round. A condition that only stops casting is never given to a fighter without such spells.
 
+More for fights decided by dice pools and wounds (Capability API 1.919):
+
+- `combat.pool.rangeTargets`: `{ "beside": 4, "long": 8, "longTimes": 2 }`. What each die of a shot must reach against a target in the next cell, and past the weapon's normal range. A weapon without a long range of its own shoots up to `longTimes` its normal range. Needs `combat.distance`.
+- `combat.pool.defend.rolls[].stops`: `[{ "kind": "lethal", "when": { "derived": "is_vampire" } }]`. This way to defend works only against these kinds of harm. With `when`, only for a defender whose value is above 0.
+- `combat.pool.defend.rolls[].hurtsUnarmed`: `true`. Turning a bare-handed blow aside this way hurts whoever struck it, with the damage of the defender's own weapon.
+- `combat.conditions[].dieTargets`: `{ "against": 2, "blow": "ranged" }`. Raises what each die must reach, for attacks at the holder (`against`) or the holder's own (`attacks`). `blow` limits it to `melee` or `ranged` attacks.
+- `combat.conditions[].attackSuccesses`: successes the holder's attacks have without rolling them. Add `"endsAfter": "own-attack"` where the condition is applied to spend them on one attack.
+- `combat.economy.extraTurnsPlain`: `true`. Turns bought for the end of the round are not split, and nothing used in one buys another.
+- `combat.spendLimits[].notWith`: other pools that nobody spends in the same turn or round as this one. Each of them needs a limit of its own.
+- `combat.mends[]`: `whenDown` closes wounds only for somebody who is down, at `turn-start` or the moment they are `falling`, and they get up again. `cost` names a pool and an amount to pay. With `rolled`, `by` is a pool of dice and each success closes one wound. `perFight` allows it once a fight.
+- `combat.felledBy`: `[{ "kinds": ["aggravated"], "dies": true }, { "kinds": ["lethal"], "condition": "torpor" }]`. What becomes of somebody by the kind of harm that took their last level. The first rule that fits counts, and `who` limits a rule to sheets where a value is above 0.
+- `combat.provoked[]`: `sees` lists damage types, and the roll is made only while a standing opponent has an attack of one of them. `perFight` rolls it once a fight.
+- `combat.attacks[].blows`: what the attacks of some rows do beyond harm. `when` picks the rows by a column. `onHit` applies conditions, `targetHolds` limits whom the attack may be aimed at, `drain` takes something for the attacker, and `who` offers the row only to sheets where a value is above 0.
+- `combat.attacks[].tags[].unless`: leaves a tag off rows where another column holds a value.
+- An item's `attack.onHit[].mode`: the effect belongs to one of the weapon's `modes`.
+- `mechanics.healRoll`: `{ "dice": { "skillMod": "medicine" }, "target": 6 }` on a `heal` entry without `amount`. Each success heals one point or closes one wound.
+- `drain.pool` and `drain.amount`: the drained points go into a live pool of the attacker's sheet, a fixed amount for each hit.
+- A duration of `"round-end"` lasts until the round is over, however many turns its holder takes in it.
+
+Turns bought for the end of the round go around in passes: everybody's first, by initiative, then everybody's second. An action given up to defend does not cost its owner the turns they bought.
+
 `combat.mends` closes wounds by itself at the start of each of a fighter's turns (Capability API 1.899): `[{ "label": "Regeneration", "by": { "derived": "is_garou" }, "kinds": ["bashing", "lethal"] }]`. It needs a health track with kinds of harm. `by` is how many marks close, the lightest first, and the optional `kinds` limits which marks can. A werewolf's aggravated wounds stay, for example.
 
 `always` in an entry of `combat.abilities` gives catalog entries to every fighter without a row on the sheet (Capability API 1.898): `"always": [{ "entry": "disciplines/mend_with_blood", "who": { "field": "vampire" } }]`. The optional `who` limits it to sheets where that value is above 0. Use it for things everyone of a kind can do, such as a vampire who spends blood to heal. The sheet itself is not changed.

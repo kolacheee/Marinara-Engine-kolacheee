@@ -68,4 +68,20 @@ for (const budget of definition.combat!.economy.budgets)
 step("end-turn");
 assert.equal(state.round, 2);
 assert.deepEqual(state.order, ["ada", "foe"], "it is gone with the round");
+
+// Everybody's first bought turn, then everybody's second (1.919), and an action given up to defend costs none of them.
+const again = rulesetCombatant(state, "ada")!.actions.find((one) => one.id === "again")!;
+rulesetCombatant(state, "foe")!.actions.push(structuredClone(again));
+step("again");
+step("again");
+assert.deepEqual(state.order, ["ada", "foe", "ada", "ada"]);
+rulesetCombatant(state, "foe")!.flags.aborted = state.round;
+step("end-turn");
+assert.equal(rulesetCombatant(state, "foe")!.budgets.action, 0, "the action was given up");
+step("again");
+assert.deepEqual(state.order, ["ada", "foe", "ada", "foe", "ada"]);
+step("end-turn");
+step("end-turn");
+assert.equal(state.order[state.turn], "foe");
+assert.equal(rulesetCombatant(state, "foe")!.budgets.action, 1, "a bought turn is still theirs");
 console.log("later turn: ok");
