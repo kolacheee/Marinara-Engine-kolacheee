@@ -375,7 +375,9 @@ function effects(
             : turned
               ? "turned aside, no harm"
               : "hit"
-          : "miss"
+          : attacks[0]!.under && attacks[0]!.answer?.successes
+            ? `turned aside with ${attacks[0]!.answer.label}`
+            : "miss"
         : attacks.length
           ? `${hits} of ${attacks.length} hit`
           : "",
@@ -411,7 +413,7 @@ function effects(
       shown: {
         ...(attacks.length
           ? {
-              rolls: attacks.map(({ total, kept, defense, outcome, pool, under }) => ({
+              rolls: attacks.map(({ total, kept, defense, outcome, pool, under, answer }) => ({
                 total: under ? kept : total,
                 against: under ? under.skill : defense,
                 ...(under ? { under: true as const } : pool ? { successes: true as const } : {}),
@@ -421,6 +423,17 @@ function effects(
                     : outcome === "critical"
                       ? ("critical" as const)
                       : ("hit" as const),
+                // (a blow good enough to hit read as a miss: Sonnet GURPS playtest, 2026-12-29)
+                ...(under && answer
+                  ? {
+                      answer: {
+                        label: answer.label,
+                        total: sum(answer.rolls),
+                        against: answer.dice,
+                        ...(answer.successes ? { made: true as const } : {}),
+                      },
+                    }
+                  : {}),
               })),
             }
           : threw.length

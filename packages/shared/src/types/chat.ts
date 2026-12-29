@@ -1486,6 +1486,8 @@ export interface GameFightResult {
     under?: true;
     successes?: true;
     result: "hit" | "critical" | "miss" | "saves" | "fails";
+    /** The defense rolled against it, at or under a number, and whether it was made. */
+    answer?: { label: string; total: number; against: number; made?: true };
   }>;
   /** Whether a grab, a shove or the like worked. */
   works?: boolean;

@@ -7148,6 +7148,8 @@
   "game.fight.yourTurn": "Your turn",
   "game.fightRound.answer": "{{who}} answers with {{what}}",
   "game.fightRound.critical": "critical hit",
+  "game.fightRound.defended": "turned aside with {{defense}} (rolled {{total}} with a target of {{against}} or less)",
+  "game.fightRound.defenseFailed": "{{defense}} failed (rolled {{total}} with a target of {{against}} or less)",
   "game.fightRound.fails": "failed the save",
   "game.fightRound.falls": "down",
   "game.fightRound.freeUses_one": "{{aspect}} ({{count}} free use left)",
