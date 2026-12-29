@@ -61,6 +61,28 @@ export function StoryKey({
 }
 
 /** Tells the styles where the place card ends, for the clocks and trackers under it. */
+/** How far down the party's own panels (the ruleset's party sheet and clocks) reach, for the trackers and a told fight to
+ *  stand below them. Nothing when they are empty. */
+export function partyFloatBottom(float: HTMLDivElement | null) {
+  const game = float?.closest<HTMLElement>('[data-chat-mode="game"]');
+  const surface = float?.offsetParent;
+  if (!float || !game || !surface) return;
+  const watch = new ResizeObserver(() => {
+    const shown = float.offsetHeight > 4 && getComputedStyle(float).display !== "none";
+    if (shown)
+      game.style.setProperty(
+        "--gm-partyfloat-bottom",
+        `${Math.round(float.getBoundingClientRect().bottom - surface.getBoundingClientRect().top)}px`,
+      );
+    else game.style.removeProperty("--gm-partyfloat-bottom");
+  });
+  watch.observe(float);
+  return () => {
+    watch.disconnect();
+    game.style.removeProperty("--gm-partyfloat-bottom");
+  };
+}
+
 function placeCardBottom(card: HTMLDivElement | null) {
   const game = card?.closest<HTMLElement>('[data-chat-mode="game"]');
   const surface = card?.closest<HTMLElement>(".gm-hud")?.offsetParent;
