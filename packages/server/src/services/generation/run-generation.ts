@@ -12310,6 +12310,7 @@ export function createGenerationRunner(
                 if (thrown) {
                   fullResponse = thrown.content;
                   gameFightRound = thrown.shown;
+                  sheetContext.engineTags = thrown.sheet.match(/\[sheet:[^\]]*\]/gu) ?? [];
                   contentReplaced = true;
                 }
                 const storySheet = [

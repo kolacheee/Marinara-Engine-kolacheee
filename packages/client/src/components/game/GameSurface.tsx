@@ -7622,6 +7622,8 @@ function GameSurfaceComponent({
 
   const chatMetaRef = useRef(chatMeta);
   chatMetaRef.current = chatMeta;
+  /** The reply that was being written again when the Game Master failed. */
+  const rewritingMsgRef = useRef<string | null>(null);
   const retryGeneration = useCallback(() => {
     if (!chatMetaRef.current.gameId) return;
     // A turn that failed before the server saved it is back in the input (an interrupted or refused send): Retry sends
@@ -7630,9 +7632,21 @@ function GameSurfaceComponent({
       setGameInputSendToken((token) => token + 1);
       return;
     }
+    // A reply that failed to be written again is still there: trying once more writes it again. A second reply was put
+    // after it, and everything in the turn was applied twice.
+    const rewriting = lastTurnUnanswered ? null : rewritingMsgRef.current;
+    if (rewriting && rewriting === latestAssistantMsgRef.current?.id) {
+      setGenerationFailed(false);
+      generate({ chatId: activeChatId, connectionId: null, regenerateMessageId: rewriting })
+        .then((received) => {
+          if (received) rewritingMsgRef.current = null;
+        })
+        .catch(() => undefined);
+      return;
+    }
     setGenerationFailed(false);
     generate({ chatId: activeChatId, connectionId: null });
-  }, [activeChatId, generate, unsentTurnChatId]);
+  }, [activeChatId, generate, lastTurnUnanswered, unsentTurnChatId]);
 
   // The input no longer holds a turn it can send (cleared, or disabled): Retry asks the Game Master to go on instead.
   const retryWithoutUnsentTurn = useCallback(() => {
@@ -7701,6 +7715,7 @@ function GameSurfaceComponent({
     setSceneReadyTick((tick) => tick + 1);
     lastProcessedMsgRef.current = null;
 
+    rewritingMsgRef.current = msg.id;
     try {
       const receivedContent = await generate({
         chatId: activeChatId,
@@ -7708,6 +7723,7 @@ function GameSurfaceComponent({
         regenerateMessageId: msg.id,
       });
       if (receivedContent) {
+        rewritingMsgRef.current = null;
         toast.success(localizeUi("ui.game.gamesurfacecomponent.turnRegenerated"), { duration: 1800 });
       }
     } catch {
