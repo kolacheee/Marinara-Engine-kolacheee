@@ -96,7 +96,6 @@ import {
   type CreaturePackCreature,
 } from "@marinara-engine/shared";
 import { useTranslation as useUiTranslation } from "react-i18next";
-import { translate } from "../../localization/i18n";
 import type { DirectedCombatView } from "@marinara-engine/shared";
 import { CombatSpoils } from "./CombatSpoils";
 import {

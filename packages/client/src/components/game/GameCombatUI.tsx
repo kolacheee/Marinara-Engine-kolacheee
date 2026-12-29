@@ -105,6 +105,7 @@ import { COMBAT_NARRATION_MAX_BEATS, type CombatNarrationBeat } from "@marinara-
 import type { TFunction } from "i18next";
 import { Spinner } from "../ui/Spinner";
 import { NARROW_PHONE_QUERY, useMatchMedia } from "../../hooks/use-match-media";
+import { translate } from "../../localization/i18n";
 
 type CombatSkillType = NonNullable<Combatant["skills"]>[number]["type"];
 type CombatStatusStat = NonNullable<Combatant["statusEffects"]>[number]["stat"];
