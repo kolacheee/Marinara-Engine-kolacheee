@@ -22,6 +22,7 @@ import { interiorKitFor, kitPeriod, makeKit, setKitPeriod } from '../hd2d/kits.j
 import { pavingTex } from './paving.js';
 import { LIFT } from '../hd2d/folk3d/lift.js';
 import { STREET } from './street.js';
+import { cellCenters } from './cells.js';
 import { belowOf } from './below.js';
 import { drawLandmarks, markStands } from './landmarks.js';
 import { dressed, sarcophagus } from '../dungeon3d/props-fine.js';
@@ -247,8 +248,7 @@ export async function mountBoard3d(host, opts = {}) {
     // mountains and ruins it is rock (drawn as dim floor it read as a square to stand on)
     const offMap = (c) => !c.outside ? c : town ? null : (D ? !D.cave : look.indoor && b.environment !== 'cave') ? { ...c, terrain: 'wall', solid: true, outside: false, off: true, height: 0 }
       : D?.cave || ['cave', 'mountains', 'snow', 'ruins', 'volcanic', 'desert', 'wasteland'].includes(b.environment) ? { ...c, terrain: 'rock', solid: true, outside: false, off: true, height: 0 } : null;
-    const cx = (x) => x + .5 - W / 2, cy = (y) => H / 2 - y - .5;   // cell centre in board space
-    const hcx = (c) => HX ? c.x + (c.y & 1 ? 1 : .5) - W / 2 : cx(c.x), hcy = (c) => HX ? H / 2 - (c.y + 2 / 3) * R3 : cy(c.y);
+    const { cx, cy, hcx, hcy } = cellCenters(HX, W, H, R3);   // cell centres in board space
     const top = (c) => c ? (c.terrain === 'water' ? -.2 : c.height * BOARD3D_LIFT) : 0;
     // the river goes on under a bridge, and lies thin over a ford
     const spans = (c) => c?.mark === 'bridge' && markStands(c), wades = (c) => c?.mark === 'shallows' && markStands(c), low = (c) => spans(c) ? -.2 : top(c);

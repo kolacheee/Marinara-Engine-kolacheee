@@ -5,7 +5,7 @@ import {
   deterministicRng,
   generateTacticalBattlefield,
   validateTacticalBattlefieldBrief,
-} from "../../packages/shared/src/index.js";
+} from "../../../packages/shared/src/index.js";
 
 for (const environment of [undefined, "forest", "plains", "city", "desert"] as const)
   for (let seed = 1; seed <= 30; seed++) {
