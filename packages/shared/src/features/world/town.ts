@@ -896,9 +896,20 @@ export const worldTownVisitSchema = z
       .optional(),
     /** HD-2D towns (fork): a visit to a building the world never named ("spot"), in the client's words. */
     label: z.string().min(1).max(120).optional(),
+    /** The last leg went by the city's elevated railway, from that station to the spot (the label). */
+    rode: z.lazy(() => worldTownRideSchema).optional(),
   })
   .strict();
 export type WorldTownVisit = z.infer<typeof worldTownVisitSchema>;
+/** A ride on a city's elevated railway (fork): its line, the station boarded at, and the minutes waited and ridden. */
+export const worldTownRideSchema = z
+  .object({
+    line: z.string().trim().min(1).max(80),
+    from: z.string().trim().min(1).max(80),
+    minutes: z.number().int().min(1).max(180),
+  })
+  .strict();
+export type WorldTownRide = z.infer<typeof worldTownRideSchema>;
 
 /** Where in town the party stands: a building's id or "square", in one settlement. */
 export const worldTownSpotSchema = z
@@ -1061,7 +1072,11 @@ export function worldTownVisitText(
     .filter((person) => person.named)
     .slice(0, 6)
     .map((person) => `${person.name} (${person.role})`);
-  return `In ${settlement?.name ?? "town"}, the party has walked to ${visit.to === WORLD_TOWN_SPOT && visit.label ? visit.label : spotWords(town, visit.to)}.${
+  const to = visit.to === WORLD_TOWN_SPOT && visit.label ? visit.label : spotWords(town, visit.to);
+  const went = visit.rode
+    ? `has taken the ${visit.rode.line} from ${visit.rode.from} to ${to} (about ${visit.rode.minutes} minutes waiting and riding; if the line charges a fare, the party pays it)`
+    : `has walked to ${to}`;
+  return `In ${settlement?.name ?? "town"}, the party ${went}.${
     inside ? ` ${inside}` : ""
   }${there.length ? ` There now: ${there.join(", ")}.` : ""} The Engine has already counted that time. Describe what the party finds there.`;
 }

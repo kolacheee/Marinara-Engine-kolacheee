@@ -1042,6 +1042,31 @@ export function Hd2dTownView({
     );
   };
 
+  // By train to another station: the walk to the platform and the ride go on the clock, and the story is told of it.
+  const rideTo = (name: string) => {
+    const view = apiRef.current;
+    if (!view || !canWalk || visitMutation.isPending) return;
+    const walked = walkedRef.current + view.takeWalked();
+    const ride = view.ride(name);
+    if (!ride) return;
+    walkedRef.current = 0;
+    keepSpot();
+    visitMutation.mutate(
+      {
+        chatId,
+        to: WORLD_TOWN_SPOT,
+        label: view.stationWords(ride.to).slice(0, 120),
+        walked,
+        rode: { line: ride.line.slice(0, 80), from: ride.from.slice(0, 80), minutes: Math.min(180, ride.minutes) },
+      },
+      {
+        onSuccess: () => toast.success(t("game.town3d.rode", { name: ride.to, minutes: ride.minutes })),
+        onError: (error) =>
+          toast.error(error instanceof Error && error.message ? error.message : t("game.town.walkFailed")),
+      },
+    );
+  };
+
   // What the party has here: its houses, and the cart and stall it keeps on the square.
   const stall = (town?.homes ?? []).find((home) => home.kind === "stall");
   const places: Array<readonly [string, string]> = [
@@ -1206,15 +1231,24 @@ export function Hd2dTownView({
           more={() => [
             // the stations nearest the party, where the city has elevated trains (Sonnet GURPS playtest: found by
             // the story only)
-            ...(canWalk && !inside ? (apiRef.current?.stations().slice(0, STATIONS_SHOWN) ?? []) : []).map((stop) => ({
-              id: `station ${stop.name}`,
-              name: stop.name,
-              note: t("game.town3d.station", { line: stop.line }),
-              onPick: () => {
-                apiRef.current?.goToSpot(stop.name);
-                apiRef.current?.focus();
-              },
-            })),
+            // and from a station, the train to the others (owner's list, 2026-12-29: trains drawn but not rideable)
+            ...(canWalk && !inside ? (apiRef.current?.stations().slice(0, STATIONS_SHOWN) ?? []) : []).map((stop) => {
+              const ride = visitMutation.isPending ? null : (apiRef.current?.ride(stop.name, true) ?? null);
+              return {
+                id: `station ${stop.name}`,
+                name: stop.name,
+                note: ride
+                  ? t("game.town3d.rideTo", { line: ride.line, minutes: ride.minutes })
+                  : t("game.town3d.station", { line: stop.line }),
+                onPick: () => {
+                  const view = apiRef.current;
+                  if (!view) return;
+                  if (ride) rideTo(stop.name);
+                  else view.goToSpot(view.stationWords(stop.name));
+                  view.focus();
+                },
+              };
+            }),
             ...(overworld?.onlineShop
               ? [
                   {

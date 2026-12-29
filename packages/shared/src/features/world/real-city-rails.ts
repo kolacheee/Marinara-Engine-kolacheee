@@ -12,6 +12,12 @@ export interface WorldCityRailStop {
   x: number;
   y: number;
 }
+interface ReadStop extends WorldCityRailStop {
+  /** Earlier names, each until the year the next was given. */
+  was: Array<{ name: string; until: number }>;
+  from?: number;
+  to?: number;
+}
 export interface WorldCityRail {
   name: string;
   kind: WorldCityRailKind;
@@ -21,7 +27,9 @@ export interface WorldCityRail {
 }
 
 /** `name @from-to: stop x y, stop x y`; a line of another make than its city's says so after the years (`/brick`). A stop
- *  in brackets only bends the line. */
+ *  in brackets only bends the line. A stop renamed says so in its name (`Grenelle |1949| Bir-Hakeim`: the new name from
+ *  that year), and one that opened or shut while its line ran gives its years (`Vinetastrasse +1930`, `+1913-1951`):
+ *  outside them the train passes it, or the line ends before it. */
 const RAILS: Record<string, readonly [kind: WorldCityRailKind, ...lines: string[]]> = {
   chicago: [
     "steel",
@@ -31,7 +39,7 @@ const RAILS: Record<string, readonly [kind: WorldCityRailKind, ...lines: string[
     "Lake Street Elevated @1893: Clark and Lake -.1 .25, Clinton -1.1 .3, Halsted -1.8 .3, Ashland -3.3 .3, Garfield Park -7.6 .4, Austin -12 .5",
     "Garfield Park Elevated @1895-1958: Quincy -.5 -.55, Halsted Street -1.7 -.9, Marshfield -3.2 -.9, Garfield Park South -7.6 -1.1, Cicero Avenue -9.6 -1.1",
     "Douglas Park Elevated @1896: Marshfield -3.2 -.9, 18th Street -3.2 -2.9, Western Avenue -4.7 -3.4, Pulaski -8 -3.5",
-    "Logan Square Elevated @1895: Marshfield -3.2 -.9, Lake Street Transfer -3.3 .3, Division -3.3 2.3, Damen -3.8 3.1, Western -4.6 3.8, Logan Square -6.2 5.3",
+    "Logan Square Elevated @1895: Marshfield -3.2 -.9, Lake Street Transfer +1913-1951 -3.3 .3, Division -3.3 2.3, Damen -3.8 3.1, Western -4.6 3.8, Logan Square -6.2 5.3",
     "Humboldt Park Elevated @1895-1952: Damen -3.8 3.1, North and Western -4.7 3, Humboldt Park -6.4 3",
     "Northwestern Elevated @1900: Clark and Lake -.1 .25, Kinzie -.5 .7, Chicago Avenue -.6 1.5, Sedgwick -.8 3.1, Fullerton -1.9 4.7, Belmont -2 6.4, Addison -1.9 7.2, Wilson -2.3 9.2",
     "Howard extension @1908: Wilson -2.3 9.2, Bryn Mawr -2.4 11.2, Howard -3.4 15.2",
@@ -57,21 +65,21 @@ const RAILS: Record<string, readonly [kind: WorldCityRailKind, ...lines: string[
   ],
   berlin: [
     "steel",
-    "Stadtbahn @1882/brick: Schlesischer Bahnhof 1.5 -1.3, Jannowitzbrücke .3 -.8, Alexanderplatz Station -.1 0, Börse -.75 .1, Friedrichstrasse -1.75 -.2, Lehrter Stadtbahnhof -3 .4, Bellevue -4.5 -.2, Zoologischer Garten -5.5 -1.6, Savignyplatz -6.4 -1.8, Charlottenburg -7.4 -1.9",
+    "Stadtbahn @1882/brick: Schlesischer Bahnhof |1950| Ostbahnhof 1.5 -1.3, Jannowitzbrücke .3 -.8, Alexanderplatz Station -.1 0, Börse |1951| Marx-Engels-Platz |1992| Hackescher Markt -.75 .1, Friedrichstrasse -1.75 -.2, Lehrter Stadtbahnhof |2006| Hauptbahnhof -3 .4, Bellevue -4.5 -.2, Zoologischer Garten -5.5 -1.6, Savignyplatz -6.4 -1.8, Charlottenburg -7.4 -1.9",
     "Hochbahn @1902: Warschauer Brücke 2.4 -1.9, Schlesisches Tor 1.9 -2.3, Görlitzer Bahnhof 1 -2.5, Kottbusser Tor .3 -2.5, Prinzenstrasse -.5 -2.6, Hallesches Tor -1.5 -2.7, Möckernbrücke -2 -2.55, Gleisdreieck -2.6 -2.45, Bülowstrasse -3.5 -2.6, Nollendorfplatz -4 -2.5",
-    "Schönhauser Allee Hochbahn @1913: (Senefelderplatz) -.05 1.3, Danziger Strasse -.05 2.2, Nordring .1 3.1, Vinetastrasse 0 4.2",
+    "Schönhauser Allee Hochbahn @1913: (Senefelderplatz) -.05 1.3, Danziger Strasse |1950| Dimitroffstrasse |1991| Eberswalder Strasse -.05 2.2, Nordring |1936| Schönhauser Allee .1 3.1, Vinetastrasse +1930 0 4.2",
   ],
   paris: [
     "steel",
-    "Métro Line 2 @1903: (Anvers) -.6 2.9, Barbès-Rochechouart -.2 3, La Chapelle .6 3.1, Aubervilliers 1 3.05, Jaurès 1.35 2.8, (Colonel Fabien) 1.35 2.4",
-    "Métro Line 6 @1906: (Trocadéro) -4.7 .8, Passy -4.85 .1, Grenelle -4.6 -.3, Dupleix -4.3 -.7, La Motte-Picquet -3.9 -.9, Cambronne -3.6 -1, Sèvres-Lecourbe -3.1 -1.2",
+    "Métro Line 2 @1903: (Anvers) -.6 2.9, Barbès-Rochechouart -.2 3, La Chapelle .6 3.1, Aubervilliers |1946| Stalingrad 1 3.05, Rue d’Allemagne |1914| Jaurès 1.35 2.8, (Colonel Fabien) 1.35 2.4",
+    "Métro Line 6 @1906: (Trocadéro) -4.7 .8, Passy -4.85 .1, Grenelle |1949| Bir-Hakeim -4.6 -.3, Dupleix -4.3 -.7, La Motte-Picquet -3.9 -.9, Cambronne -3.6 -1, Sèvres-Lecourbe -3.1 -1.2",
     "Métro Line 6 east @1909: (Place d’Italie) .25 -2.8, Nationale .8 -2.6, Quai de la Gare 1.5 -2.2, (Bercy) 2 -1.8",
   ],
   london: [
     "brick",
     "London and Greenwich Railway @1836: London Bridge Station 2.9 -.35, Spa Road 4 -1.2, Deptford 7 -3.2",
-    "Charing Cross Railway @1864: Charing Cross Station .3 0, Waterloo Junction 1.35 -.45, (Blackfriars Road) 1.8 -.35, London Bridge Station 2.9 -.35",
-    "London and Blackwall Railway @1841-1966: Fenchurch Street Station 3.4 .3, Shadwell 5 .35, Stepney East 6.1 .5, Poplar 7.6 .2",
+    "Charing Cross Railway @1864: Charing Cross Station .3 0, Waterloo Junction |1977| Waterloo East 1.35 -.45, (Blackfriars Road) 1.8 -.35, London Bridge Station 2.9 -.35",
+    "London and Blackwall Railway @1841-1966: Fenchurch Street Station 3.4 .3, Shadwell 5 .35, Stepney |1923| Stepney East 6.1 .5, Poplar 7.6 .2",
     "Docklands Light Railway @1987: Tower Gateway 3.8 .2, Shadwell 5 .35, Limehouse 6.1 .5, Canary Wharf 7.6 -.3",
   ],
   vienna: [
@@ -108,7 +116,38 @@ const RAILS: Record<string, readonly [kind: WorldCityRailKind, ...lines: string[
   ],
 };
 
-const read = new Map<string, WorldCityRail[]>();
+const read = new Map<string, Array<WorldCityRail & { stops: ReadStop[] }>>();
+
+function readStop(stop: string): ReadStop {
+  const [, called, x, y] = /^(.+) (-?[\d.]+) (-?[\d.]+)$/u.exec(stop)!;
+  if (called!.startsWith("(")) return { name: "", x: Number(x), y: Number(y), was: [] };
+  const [, words, from, to] = /^(.+?)(?: \+(\d{4})(?:-(\d{4}))?)?$/u.exec(called!)!;
+  const names = words!.split(/ \|(\d{4})\| /u);
+  const was: ReadStop["was"] = [];
+  for (let i = 0; i + 2 < names.length; i += 2) was.push({ name: names[i]!, until: Number(names[i + 1]) });
+  return {
+    name: names[names.length - 1]!,
+    x: Number(x),
+    y: Number(y),
+    was,
+    ...(from ? { from: Number(from) } : {}),
+    ...(to ? { to: Number(to) } : {}),
+  };
+}
+
+/** A line's stops as they stood that year: by the names they had, and the stations not yet open (or shut) passed by. */
+function stopsIn(stops: ReadStop[], year: number): WorldCityRailStop[] {
+  const open = (stop: ReadStop) => (stop.from ?? 0) <= year && (stop.to === undefined || stop.to > year);
+  let first = 0;
+  let last = stops.length - 1;
+  while (first < last && stops[first]!.name && !open(stops[first]!)) first++;
+  while (last > first && stops[last]!.name && !open(stops[last]!)) last--;
+  return stops.slice(first, last + 1).map((stop) => ({
+    name: !stop.name || !open(stop) ? "" : (stop.was.find((each) => year < each.until)?.name ?? stop.name),
+    x: stop.x,
+    y: stop.y,
+  }));
+}
 
 /** The elevated lines of a listed city (its name as real-city-plans.ts has it), those running in the year when one is
  *  given. */
@@ -126,14 +165,17 @@ export function worldCityRails(city: string, year?: number): WorldCityRail[] {
           kind: (own as WorldCityRailKind | undefined) ?? kind,
           from: Number(from),
           ...(to ? { to: Number(to) } : {}),
-          stops: stops!.split(", ").map((stop) => {
-            const [, called, x, y] = /^(.+) (-?[\d.]+) (-?[\d.]+)$/u.exec(stop)!;
-            return { name: called!.startsWith("(") ? "" : called!, x: Number(x), y: Number(y) };
-          }),
+          stops: stops!.split(", ").map(readStop),
         };
       }),
     );
   }
   const all = read.get(city)!;
-  return year === undefined ? all : all.filter((line) => line.from <= year && (line.to ?? year) >= year);
+  const plain = ({ stops, ...line }: WorldCityRail & { stops: ReadStop[] }, at?: number): WorldCityRail => ({
+    ...line,
+    stops: at === undefined ? stops.map(({ name, x, y }) => ({ name, x, y })) : stopsIn(stops, at),
+  });
+  return year === undefined
+    ? all.map((line) => plain(line))
+    : all.filter((line) => line.from <= year && (line.to ?? year) >= year).map((line) => plain(line, year));
 }
