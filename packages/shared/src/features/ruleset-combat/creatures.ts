@@ -669,6 +669,8 @@ export function rulesetWrittenAreaAction<
   const usual = [...recharges.values()].sort((left, right) => right.count - left.count)[0]?.recharge;
   const recharge = model?.recharge ?? usual ?? RULESET_AREA_RECHARGE_USUAL;
   const tier = scale[at];
+  // Halved, or by its degree where the ruleset reads saves so (1.918 follows the creatures' own areas).
+  const basic = model?.save?.onSuccess === "basic";
   const difficulty = tier?.saveDifficulty ?? model?.save?.difficulty ?? 10;
   const perCell = definition.combat?.distance?.perCell ?? 1;
   const shape = said.shape ?? model?.area!.shape ?? "cone";
@@ -700,7 +702,7 @@ export function rulesetWrittenAreaAction<
       : { shape, size: 3 * perCell },
     // A burst lent from a creature that aims it somewhere is aimed as far; a cone or a line from where it stands.
     ...(borrowed?.range !== undefined && shape === "burst" ? { range: borrowed.range } : {}),
-    save: { save, difficulty, onSuccess: "half" },
+    save: { save, difficulty, onSuccess: basic ? "basic" : "half" },
     recharge: { dice: { ...recharge.dice }, from: recharge.from },
     ...(model?.targetCount !== undefined ? { targetCount: model.targetCount } : { targetCount: 2 }),
   } as unknown as T;

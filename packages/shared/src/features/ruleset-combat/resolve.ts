@@ -59,6 +59,7 @@ import { rulesetMaterialFor } from "../rulesets/material.js";
 import { rulesetKindsCounted } from "../rulesets/modifier-kinds.js";
 import {
   RULESET_PICK_UP_OPTION_PREFIX,
+  RULESET_PUT_AWAY_OPTION_PREFIX,
   RULESET_AVERT_OPTION_PREFIX,
   RULESET_SLIP_OPTION_PREFIX,
   RULESET_LEND_OPTION_PREFIX,
@@ -79,6 +80,7 @@ import {
   spendRulesetShots,
   rulesetShotsAvailable,
   rulesetStoredNow,
+  rulesetDroppedItems,
 } from "./ammo.js";
 import { parseRulesetCombatDice, rollRulesetDice, rulesetCombatRoller, sumOf } from "./dice.js";
 import { blocksSight, elevationAt } from "../tactical-combat/math.js";
@@ -136,6 +138,9 @@ import {
   rulesetDefiance,
   rulesetDefying,
   rulesetMovementAllowance,
+  endRulesetStep,
+  grantRulesetStep,
+  rulesetStepCells,
   rulesetSpeedZero,
   rulesetSealed,
   rulesetSealedApart,
@@ -230,12 +235,14 @@ import {
   rulesetPullPath,
   rulesetSqueezeAt,
   rulesetPushPath,
+  rulesetProvokedByStanding,
   rulesetStepLeavesReach,
   rulesetProvokedByUse,
   rulesetThreateningEnemies,
   rulesetAirborne,
   rulesetCellBlocked,
   rulesetCrowdedStep,
+  rulesetDiagonalOwed,
   rulesetDragging,
   rulesetUnderwater,
   rulesetHardLanding,
@@ -290,6 +297,8 @@ import {
   RULESET_ZONE_CHECK_OPTION_PREFIX,
   RULESET_ZONE_CLOSE_OPTION_PREFIX,
   RULESET_PASS_OPTION,
+  RULESET_ACT_NOW_OPTION,
+  RULESET_DELAY_OPTION,
   RULESET_STAND_OPTION,
   RULESET_CLIMB_OUT_OPTION,
   RULESET_MOUNT_OPTION_PREFIX,
@@ -326,7 +335,11 @@ import {
   rulesetUncompelledOptions,
   rulesetContestCheck,
   rulesetHoldsTagged,
+  rulesetAimsAtOne,
   rulesetEscapeDc,
+  rulesetFlatToReach,
+  rulesetHoldDc,
+  rulesetMayActNow,
   rulesetContestDc,
   rulesetHoldsFor,
   rulesetCostSteps,
@@ -418,6 +431,7 @@ import type {
   RulesetBlowKind,
   RulesetCombatAction,
   RulesetCombatRays,
+  RulesetContestApplies,
   RulesetCombatHealAdd,
   RulesetAttackedRecord,
   RulesetMissedPart,
@@ -485,7 +499,7 @@ import {
 import { rulesetChangeGround, rulesetClearGrowth, rulesetGrowthRule, rulesetRunBoardEvents } from "./board-events.js";
 import { RULESET_CALL_MAX, RULESET_CALLED_FIGHT_MAX, rulesetCallCreatures, rulesetTurnAfterCalls } from "./calls.js";
 import { rulesetFormAllowed, rulesetKeepsAction, rulesetLeaveShape, rulesetTakeShape } from "./shape.js";
-import { rulesetDrawAsUsed } from "./in-hand.js";
+import { rulesetDrawAsUsed, rulesetPutAway } from "./in-hand.js";
 import { RULESET_SLOT_OPTION_PREFIX, rulesetSlotTakers } from "./ranges.js";
 import {
   recoveryBand,
@@ -5105,6 +5119,8 @@ function applyConditionId(
     /** Check eligibility on the rescue candidate. Only guaranteed condition membership is needed. */
     previewFall?: true;
     /** Its rounds start with its holder's next turn (1.860), this being the middle of one. */
+    /** Its source's clock ends with the turn it was put on in (1.918). */
+    thisTurn?: true;
     fromNextTurn?: boolean;
     /** What it lasts no longer than (1.553), read as a condition with a number is weighed (1.860). */
     whileHeld?: RulesetTrackedCondition["whileHeld"];
@@ -5259,7 +5275,8 @@ function applyConditionId(
   // turn, the end of this one is not "the end of your next turn".
   const sourced = typeof applies.duration === "object" && applies.duration.of === "source" && !!extra.sourceId;
   const source = sourced ? rulesetCombatant(ctx.state, extra.sourceId!) : undefined;
-  const startsNext = !!source && !clock && rulesetOnOwnTurn(ctx.state, source) && ctx.ticking !== source.id;
+  const startsNext =
+    !!source && !extra.thisTurn && !clock && rulesetOnOwnTurn(ctx.state, source) && ctx.ticking !== source.id;
   const rule = ctx.combat.conditions?.find((one) => one.condition === condition);
   // The number it goes on at (1.860), read off whoever puts it on.
   const points = rulesetAppliedPoints(ctx.definition, giver, { condition, value: applies.value });
@@ -5391,6 +5408,11 @@ function applyConditionId(
   for (const also of rule?.alsoApplies ?? []) {
     if (also === condition || target.tracked.some((entry) => entry.condition === also)) continue;
     applyConditionId(ctx, target, also, { condition: also, duration: "instant" });
+  }
+  // What it lets them spend first (1.918) is theirs at once on their own turn, not from the next one on.
+  if (rule?.grants?.first && rulesetOnOwnTurn(ctx.state, target)) {
+    for (const change of rule.budgets ?? [])
+      target.budgets[change.budget] = Math.max(0, (target.budgets[change.budget] ?? 0) + (change.flat ?? 0));
   }
   // Its holder's health maximum raised while it holds, and their health with it (1.473): Aid.
   if (applies.raisesMax) raiseMax(ctx, target, condition, applies.raisesMax, extra.steps ?? 0);
@@ -6098,6 +6120,7 @@ function spendBudget(ctx: RulesetCombatContext, combatant: RulesetCombatant, bud
  * itself grants (an extra walk) survives.
  */
 function payForChoice(ctx: RulesetCombatContext, combatant: RulesetCombatant, budget: string, price = 1): void {
+  endRulesetStep(combatant);
   if (budget === rulesetMovementCostBudget(ctx.combat)) {
     endWalk(combatant);
   }
@@ -9290,6 +9313,14 @@ export function applyRulesetCombatChoice(
 ): RulesetCombatStep {
   const step = withSaveDifficulties(definition, state, (view) => applyAlteredChoice(definition, view, choice, roller));
   const drawn = withItemDrawn(definition, step, choice);
+  // Something was done in it (1.918): the turn can no longer be put off.
+  if (
+    state.putOff &&
+    drawn.state !== state &&
+    drawn.state.putOff?.id === choice.actorId &&
+    choice.optionId !== RULESET_DELAY_OPTION
+  )
+    delete drawn.state.putOff;
   // Anybody who came into the fight on a hex board stands on hexes too (1.893).
   rulesetMarkHexes(drawn.state);
   return drawn;
@@ -9603,8 +9634,13 @@ function applyChoice(
       choice.optionId,
     );
   }
+  if (option.id === RULESET_DELAY_OPTION) {
+    const { ctx, finish } = begin(definition, combat, state, roller);
+    putTurnOff(definition, combat, ctx);
+    return finish();
+  }
   // Shown only to say why it can't be used after a walk (1.917).
-  if (option.afterWalk) return refusal(state, choice.actorId, "unknown-option", choice.optionId);
+  if (option.afterWalk || option.blocked) return refusal(state, choice.actorId, "unknown-option", choice.optionId);
   // Offered only with an alteration that makes it usable now (1.253).
   if (option.alterNeeded && !alters?.some((alter) => alter.id === option.alterNeeded)) {
     return refusal(state, choice.actorId, "bad-alter", choice.optionId);
@@ -9670,6 +9706,15 @@ function applyChoice(
     if (!working.dropped.length) delete working.dropped;
     ctx.events.push({ type: "pickedUp", actorId: working.id, label: option.label });
     noteOutcome(ctx);
+    return finish();
+  }
+
+  // Putting away what fills a slot a contest needs free (1.918), for the turn's free interaction.
+  if (option.id.startsWith(RULESET_PUT_AWAY_OPTION_PREFIX)) {
+    const { ctx, finish } = begin(definition, combat, state, roller);
+    const working = rulesetCombatant(ctx.state, actor.id)!;
+    const event = rulesetPutAway(definition, working, Number(option.id.slice(RULESET_PUT_AWAY_OPTION_PREFIX.length)));
+    if (event) ctx.events.push(event);
     return finish();
   }
 
@@ -11586,20 +11631,22 @@ function resolveContest(
     : null;
   const eased = (targetSize !== undefined && atMost !== undefined && targetSize <= atMost) || contest.attackerAdvantage;
   const kept: { face?: number; sides?: number } = {};
-  const attacker = throwCheck(
-    ctx,
-    actor,
-    mine.check,
-    mine.modifier,
-    eased ? { advantage: true, disadvantage: false } : undefined,
-    undefined,
-    later,
-    kept,
-  );
+  const throwMine = () =>
+    throwCheck(
+      ctx,
+      actor,
+      mine.check,
+      mine.modifier,
+      eased ? { advantage: true, disadvantage: false } : undefined,
+      undefined,
+      later,
+      kept,
+    );
+  let attacker = throwMine();
   // Breaking free of a hold that names its escape DC (1.103), or rolled against the target's own DC
   // (1.862): nobody throws for the holder or the target, and the actor wins on meeting the number.
   const ownDc = rulesetContestDc(ctx.definition, ctx.combat, target, contest, ctx.state);
-  const escapeDc = ownDc ?? rulesetEscapeDc(actor, contest, target);
+  const escapeDc = rulesetHoldDc(actor, contest) ?? ownDc ?? rulesetEscapeDc(actor, contest, target);
   // Read off the fight's four results (1.862), by the margin over that number and the kept die's
   // natural, where the contest is rolled against the target's own DC or says what a critical does. One
   // that says neither is won or lost as before.
@@ -11692,6 +11739,19 @@ function resolveContest(
   else if (theirs)
     lowered(target, defender, (total) => total > attacker.total || (total === attacker.total && !actorTies));
   let winner: "actor" | "target" = actorWins() ? "actor" : "target";
+  // What the actor spends to roll a failed check again (1.918): a Hero Point.
+  if (winner === "target" && !under && rescueEntry(ctx, actor, "checks", "reroll")) {
+    ctx.events.push({
+      type: "rolledAgain",
+      actorId: actor.id,
+      targetId: target.id,
+      label: action.label,
+      total: attacker.total,
+      defense: defender.total,
+    });
+    attacker = throwMine();
+    if (actorWins()) winner = "actor";
+  }
   // The side that lost spends what turns a failed check into a success (1.249): Stroke of Luck.
   if (winner === "target" && rescueEntry(ctx, actor, "checks", "success")) winner = "actor";
   else if (winner === "actor" && theirs && rescueEntry(ctx, target, "checks", "success")) winner = "target";
@@ -11754,7 +11814,10 @@ function resolveContest(
     // the one they were treating further gone (1.876).
     if (band?.critical && !band.success) {
       for (const entry of contest.onCriticalLoss?.appliesToActor ?? []) {
-        applyConditionId(ctx, actor, entry.condition, contestApplies(entry), { sourceId: actor.id });
+        applyConditionId(ctx, actor, entry.condition, contestApplies(entry), {
+          sourceId: actor.id,
+          ...(entry.of === "this-turn" ? { thisTurn: true as const } : {}),
+        });
       }
       const worse = contest.onCriticalLoss?.raisesDying;
       const dying = rulesetDyingValue(ctx.definition);
@@ -11774,7 +11837,10 @@ function resolveContest(
     }
   }
   for (const entry of result.applies ?? []) {
-    applyConditionId(ctx, target, entry.condition, contestApplies(entry), { sourceId: actor.id });
+    applyConditionId(ctx, target, entry.condition, contestApplies(entry), {
+      sourceId: actor.id,
+      ...(entry.of === "this-turn" ? { thisTurn: true as const } : {}),
+    });
   }
   // On both, while the target holds what it names (1.553): a pin's restraint.
   if (result.both) {
@@ -11795,6 +11861,7 @@ function resolveContest(
   const pushed = (result.push ?? 0) + contestPushRead(ctx, actor, result);
   if (result.push !== undefined || pushed > 0) {
     const event = pushTarget(ctx, actor, target, pushed);
+    endsAway(ctx);
     // And after them, into the last cell they left (1.598): the Forceful Hand.
     if (result.follows && event) followPushed(ctx, actor, target, event);
   }
@@ -11815,10 +11882,13 @@ function resolveContest(
 }
 
 /** A condition a contest's result puts on (1.862: at its number, if it gives one). */
-function contestApplies(entry: { condition: string; rounds?: number; value?: number }): RulesetCombatApplies {
+function contestApplies(entry: RulesetContestApplies): RulesetCombatApplies {
   return {
     condition: entry.condition,
-    duration: entry.rounds !== undefined ? { rounds: entry.rounds } : "instant",
+    duration:
+      entry.rounds !== undefined ? { rounds: entry.rounds, ...(entry.of ? { of: "source" as const } : {}) } : "instant",
+    ...(entry.endsAfter ? { endsAfter: entry.endsAfter } : {}),
+    ...(entry.endsAway ? { endsAway: { ...entry.endsAway } } : {}),
     ...(entry.value !== undefined ? { value: entry.value } : {}),
   };
 }
@@ -12893,6 +12963,13 @@ function answerInWindow(
     return chooseSymbolSpend(definition, combat, state, actor, option.symbolSpend, roller);
   }
   // A lair action (1.315), resolved as its maker's own turn would resolve it.
+  if (option.id === RULESET_ACT_NOW_OPTION) {
+    const { ctx, finish } = begin(definition, combat, state, roller);
+    takeTurnNow(ctx, rulesetCombatant(ctx.state, actor.id)!);
+    goOn(definition, combat, ctx);
+    noteOutcome(ctx);
+    return finish();
+  }
   if (window.kind === "signature" && option.lairOf) {
     return takeLairAction(definition, combat, state, window, actor, option.lairOf, choice, roller);
   }
@@ -15228,6 +15305,32 @@ function groundFlier(ctx: RulesetCombatContext, flier: RulesetCombatant): void {
 function resolveStand(ctx: RulesetCombatContext, actor: RulesetCombatant, option: RulesetCombatOption): void {
   // Paid for with an action instead, where walking is bought with actions.
   const cost = option.movementCost ?? (option.budget ? 0 : rulesetStandCost(actor));
+  // Whoever has them within reach may strike first (1.918), while they are still down.
+  const waiting = rulesetProvokedByStanding(ctx.definition, ctx.combat, ctx.state, actor);
+  if (waiting.length > 0 && !ctx.state.window) {
+    const here = { x: actor.x!, y: actor.y! };
+    openWindow(ctx, {
+      kind: "reaction",
+      trigger: { kind: "leaves-reach", moverId: actor.id, from: here, to: { ...here }, label: option.label },
+      waiting,
+      resume: {
+        kind: "walk",
+        actorId: actor.id,
+        from: here,
+        walked: [],
+        path: [],
+        asked: waiting,
+        spent: 0,
+        stands: { cost },
+      },
+    });
+    if (ctx.state.window) return;
+  }
+  standUp(ctx, actor, cost);
+}
+
+/** Up on their feet, and the price of it said. */
+function standUp(ctx: RulesetCombatContext, actor: RulesetCombatant, cost: number): void {
   spendRulesetMovement(actor, cost);
   const condition = rulesetProneCondition(ctx.definition, ctx.combat, actor);
   if (condition) removeCondition(ctx, actor, condition, "expired");
@@ -15443,6 +15546,10 @@ function resolveMove(
  * ones that were meant to be, so a walk cut short by a blow says where it really ended.
  */
 function walkOn(ctx: RulesetCombatContext, actor: RulesetCombatant, resume: RulesetWalkResume): void {
+  if (resume.stands) {
+    if (rulesetCombatStanding(actor)) standUp(ctx, actor, resume.stands.cost);
+    return;
+  }
   const opportunity = ctx.combat.opportunity;
   const grid = ctx.state.board?.grid;
   const walked = [...resume.walked];
@@ -15453,6 +15560,8 @@ function walkOn(ctx: RulesetCombatContext, actor: RulesetCombatant, resume: Rule
   // Whoever hangs on to them (1.676) comes along as a dragged one does.
   const clinging = attachedClingers(ctx, actor);
   // Only when somebody has readied something for an opponent coming near (1.288).
+  // Every second diagonal costs a cell more (1.918), as the menu priced it.
+  let owed = rulesetDiagonalOwed(ctx.definition, actor);
   const readying =
     !!ctx.combat.readying && ctx.state.combatants.some((one) => one.readied?.on === "comes" && one.side !== actor.side);
   let spent = resume.spent;
@@ -15561,6 +15670,10 @@ function walkOn(ctx: RulesetCombatContext, actor: RulesetCombatant, resume: Rule
       const squeeze = rulesetSqueezeAt(ctx.definition, ctx.state, actor, cell);
       // Dragging somebody they hold (1.497), as the menu priced it.
       spent += (draggingNow.halves ? crowdedStep * 2 : crowdedStep) * (squeeze?.costs ?? 1);
+      if (owed !== null && cell.x !== at.x && cell.y !== at.y) {
+        if (owed) spent += 1;
+        owed = !owed;
+      }
     } else spent += 1;
     walked.push(cell);
     // What a charge reads (1.186): where this turn's walking began, then each cell of it. A
@@ -15665,6 +15778,7 @@ function walkOn(ctx: RulesetCombatContext, actor: RulesetCombatant, resume: Rule
   }
   if (!stopped && !rulesetCombatStanding(actor)) stopped = true;
   spendRulesetMovement(actor, spent);
+  if (!legendary && spent > 0) endRulesetStep(actor);
   if (halted) {
     delete ctx.walkHalted;
     actor.movementLeft = 0;
@@ -16457,6 +16571,7 @@ function openWindow(ctx: RulesetCombatContext, window: Omit<RulesetCombatWindow,
     waiting: [...waiting],
     ...(window.trigger.kind === "leaves-reach" ? { moverId: window.trigger.moverId } : {}),
     ...(moment ? { moment } : {}),
+    ...(window.trigger.kind === "between-turns" && window.trigger.delaying ? { delaying: true as const } : {}),
     ...(window.trigger.kind === "readied" ? { readied: window.trigger.on } : {}),
     ...("targetIds" in window.trigger && window.trigger.targetIds ? { targetIds: window.trigger.targetIds } : {}),
     ...("label" in window.trigger ? { label: window.trigger.label } : {}),
@@ -16544,8 +16659,13 @@ function resolveStandard(
     actor.flags.dashed = true;
     // The same allowance again, in a fight that has cells to spend it on.
     if (actor.movement !== undefined) grantRulesetMovement(ctx.definition, ctx.combat, actor, ctx.state);
-  } else if (action === "disengage") actor.flags.disengaged = true;
-  else if (action === "hide" && ctx.combat.hiding) {
+  } else if (action === "disengage") {
+    actor.flags.disengaged = true;
+    // A short step rather than a walk nobody answers (1.918).
+    const cells = rulesetStepCells(ctx.combat);
+    if (cells !== undefined && actor.movement !== undefined)
+      grantRulesetStep(ctx.definition, ctx.combat, actor, cells, ctx.state);
+  } else if (action === "hide" && ctx.combat.hiding) {
     // Hiding for real (1.287): a Stealth check, hidden from each opponent it beats unseen.
     // A thief who has moved no more than half their speed hides with advantage, and a ranger
     // standing still adds what that is worth (1.292).
@@ -17255,13 +17375,51 @@ function grantBudgets(ctx: RulesetCombatContext, actor: RulesetCombatant, action
   }
 }
 
+/** What a blow does to the item held against it (1.918): as much harm as its holder took, breaking it at half its
+ *  health or less. */
+function harmHeldItem(
+  ctx: RulesetCombatContext,
+  holder: RulesetCombatant,
+  rule: { category: string; health: string; breaks: string },
+  amount: number,
+): void {
+  const dropped = rulesetDroppedItems(holder);
+  const items = holder.sheet?.items ?? [];
+  const index = items.findIndex(
+    (one, at) => one.worn !== false && one.item.category === rule.category && !dropped.has(at),
+  );
+  const stat = items[index]?.item.stats?.[rule.health];
+  const most = typeof stat === "number" ? stat : 0;
+  if (index < 0 || most <= 0) return;
+  const before = holder.itemHarm?.[index] ?? 0;
+  const lost = Math.min(most, before + amount);
+  if (lost <= before) return;
+  holder.itemHarm = { ...holder.itemHarm, [index]: lost };
+  const breaks = lost * 2 >= most && before * 2 < most;
+  ctx.events.push({
+    type: "itemHarmed",
+    actorId: holder.id,
+    item: items[index]!.name ?? rule.category,
+    amount: lost - before,
+    health: most - lost,
+    ...(breaks ? { broken: true as const } : {}),
+  });
+  if (breaks) applyConditionId(ctx, holder, rule.breaks, { condition: rule.breaks, duration: "instant" });
+}
+
 /** Whether an ally of this one could help with a blow at that target: standing, able to act, and,
  *  on a board, within one cell of the target. Without a board there is no distance to read, so any
  *  ally still on their feet is beside them as far as the fight is concerned. */
-function allyAdjacent(ctx: RulesetCombatContext, actor: RulesetCombatant, target: RulesetCombatant): boolean {
+function allyAdjacent(
+  ctx: RulesetCombatContext,
+  actor: RulesetCombatant,
+  target: RulesetCombatant,
+  /** How many of them it takes (1.918). */
+  least = 1,
+): boolean {
   const at = rulesetPositionOf(target);
   const positioned = !!ctx.state.board?.grid && !!at;
-  return ctx.state.combatants.some((combatant) => {
+  const beside = ctx.state.combatants.filter((combatant) => {
     if (combatant.id === actor.id || combatant.side !== actor.side) return false;
     if (!rulesetCombatStanding(combatant)) return false;
     if (rulesetCombatEffects(ctx.definition, ctx.combat, combatant, ctx.state).has("cannot-act")) return false;
@@ -17269,6 +17427,7 @@ function allyAdjacent(ctx: RulesetCombatContext, actor: RulesetCombatant, target
     // Beside any cell the target fills (1.194).
     return !!rulesetPositionOf(combatant) && rulesetGap(combatant, target) <= 1;
   });
+  return beside.length >= least;
 }
 
 /**
@@ -17310,7 +17469,7 @@ function firingRider(
               ? rulesetTargetMoment(ctx.state, target, "surprised")
               : when === "target-not-yet-acted"
                 ? rulesetTargetMoment(ctx.state, target, "not-yet-acted")
-                : allyAdjacent(ctx, actor, target) &&
+                : allyAdjacent(ctx, actor, target, when === "two-allies-adjacent" ? 2 : 1) &&
                   (when !== "ally-adjacent-no-disadvantage" || mode !== "disadvantage"),
       )
     ) {
@@ -19614,6 +19773,21 @@ function resolveActionBodyIn(
       }
       if (reflected) continue;
     }
+    // Hard to make out (1.918): a bare roll first, and nothing lands on a failure.
+    const flat = held ? 0 : rulesetFlatToReach(ctx.definition, ctx.combat, ctx.state, actor, target);
+    if (flat > 0 && rulesetAimsAtOne(action)) {
+      const roll = ctx.roll(ctx.combat.attackRoll?.dice.sides ?? 20);
+      ctx.events.push({
+        type: "aimCheck",
+        actorId: actor.id,
+        targetId: target.id,
+        label: action.label,
+        roll,
+        difficulty: flat,
+        passed: roll >= flat,
+      });
+      if (roll < flat) continue;
+    }
     // Each target an attack rolls for is a hit of its own, its dice not yet rolled.
     hitNow = null;
     // Killed outright (1.196): nothing else it does matters to the dead.
@@ -19984,11 +20158,11 @@ function resolveActionBodyIn(
         // Turned onto a duplicate (1.505): rolled against its defense, and whatever it hits is only it.
         const duplicate = divertedToDuplicate(ctx, actor, target);
         if (duplicate) guarded = { ...guarded, defense: duplicate.defense };
-        const first = throwOwnDice(ctx, actor, "attacks", dice.count, dice.sides);
-        const second = mode === "normal" ? null : throwOwnDice(ctx, actor, "attacks", dice.count, dice.sides);
+        let first = throwOwnDice(ctx, actor, "attacks", dice.count, dice.sides);
+        let second = mode === "normal" ? null : throwOwnDice(ctx, actor, "attacks", dice.count, dice.sides);
         // Rolled at or under skill (1.893), the lower of two is the better.
         const under = ctx.combat.attackRoll!.under;
-        const kept = second
+        let kept = second
           ? (mode === "advantage") !== !!under
             ? Math.max(sumOf(first), sumOf(second))
             : Math.min(sumOf(first), sumOf(second))
@@ -20048,62 +20222,86 @@ function resolveActionBodyIn(
             ),
           );
         }
-        const total = kept + toHit + bonusTotal(bonuses);
-        // Read off the ruleset's own outcome bands (1.855), by the margin over the defense and the kept
-        // die's natural: a critical success is a critical hit, a success a hit, anything else a miss.
-        const bands = ctx.combat.attackRoll!.outcomes === "resolution" ? ctx.definition.resolution.outcomes : undefined;
-        const rolledBand = bands
-          ? rulesetOutcomeBand(bands, { face: kept, sides: dice.sides, total, against: guarded.defense })
-          : undefined;
-        // At or under skill (1.893): the skill and what adds to it is what the dice must not pass. Cover
-        // takes off it and higher ground adds to it, rather than to the target's defense roll.
         const moved = under ? guarded.above - guarded.cover : 0;
         const skill = toHit + bonusTotal(bonuses) + moved;
-        let outcome: "hit" | "miss" | "critical" = under
-          ? kept >= under.fumble
-            ? "miss"
-            : kept <= under.critical
-              ? "critical"
-              : kept <= skill
-                ? "hit"
-                : "miss"
-          : rolledBand
-            ? attackOutcomeOf(rolledBand)
-            : total >= guarded.defense
-              ? "hit"
-              : "miss";
+        const bands = ctx.combat.attackRoll!.outcomes === "resolution" ? ctx.definition.resolution.outcomes : undefined;
         // A critical range the attacker's sheet reads (1.81) widens a critical face down to it.
         const criticalFrom =
           naturals.max === "critical"
             ? Math.max(2, Math.min(dice.sides, actor.criticalFrom ?? dice.sides))
             : dice.sides;
-        if (single && kept >= criticalFrom && naturals.max !== "none") {
-          outcome = naturals.max === "critical" ? "critical" : "hit";
-        } else if (single && kept === 1 && naturals.min === "miss") outcome = "miss";
-        // One held helpless is hit whatever was rolled (1.918).
+        // One held helpless is hit whatever is rolled (1.918).
         const sure = rulesetAlwaysHit(ctx.definition, ctx.combat, ctx.state, actor, target, action);
-        if (sure && outcome === "miss") outcome = "hit";
-        // A condition that says a blow from the next cell always tells is read last, so a hit that
-        // landed becomes the critical the ruleset promised.
+        /** What the dice come to against the defense, with everything that moves the outcome read. */
+        const settle = (kept: number) => {
+          const total = kept + toHit + bonusTotal(bonuses);
+          // Read off the ruleset's own outcome bands (1.855), by the margin over the defense and the kept
+          // die's natural: a critical success is a critical hit, a success a hit, anything else a miss.
+          const rolledBand = bands
+            ? rulesetOutcomeBand(bands, { face: kept, sides: dice.sides, total, against: guarded.defense })
+            : undefined;
+          // At or under skill (1.893): the skill and what adds to it is what the dice must not pass. Cover
+          // takes off it and higher ground adds to it, rather than to the target's defense roll.
+          let outcome: "hit" | "miss" | "critical" = under
+            ? kept >= under.fumble
+              ? "miss"
+              : kept <= under.critical
+                ? "critical"
+                : kept <= skill
+                  ? "hit"
+                  : "miss"
+            : rolledBand
+              ? attackOutcomeOf(rolledBand)
+              : total >= guarded.defense
+                ? "hit"
+                : "miss";
+          if (single && kept >= criticalFrom && naturals.max !== "none") {
+            outcome = naturals.max === "critical" ? "critical" : "hit";
+          } else if (single && kept === 1 && naturals.min === "miss") outcome = "miss";
+          if (sure && outcome === "miss") outcome = "hit";
+          // A condition that says a blow from the next cell always tells is read last, so a hit that
+          // landed becomes the critical the ruleset promised.
+          if (
+            outcome === "hit" &&
+            rulesetCriticalFromAdjacent(ctx.definition, ctx.combat, ctx.state, actor, target, ctx.summonerAt)
+          ) {
+            outcome = "critical";
+          }
+          // A change on the attacker that makes its hit a critical where it reaches (1.544): Assassinate.
+          if (
+            outcome === "hit" &&
+            rulesetActiveConditions(ctx.definition, ctx.combat, actor, ctx.state).some((entry) =>
+              entry.modifiers?.some(
+                (modifier) =>
+                  modifier.to === "attacks" &&
+                  modifier.critical &&
+                  rulesetAttackModifierReaches(modifier, ctx.state, actor, target, action, ctx.definition),
+              ),
+            )
+          ) {
+            outcome = "critical";
+          }
+          return { total, rolledBand, outcome };
+        };
+        let { total, rolledBand, outcome } = settle(kept);
+        // Missed, what its maker spends to roll again (1.918), where the best face would hit: a Hero Point.
         if (
-          outcome === "hit" &&
-          rulesetCriticalFromAdjacent(ctx.definition, ctx.combat, ctx.state, actor, target, ctx.summonerAt)
+          outcome === "miss" &&
+          !under &&
+          rescueEntry(ctx, actor, "attacks", "reroll", () => settle(dice.count * dice.sides).outcome !== "miss")
         ) {
-          outcome = "critical";
-        }
-        // A change on the attacker that makes its hit a critical where it reaches (1.544): Assassinate.
-        if (
-          outcome === "hit" &&
-          rulesetActiveConditions(ctx.definition, ctx.combat, actor, ctx.state).some((entry) =>
-            entry.modifiers?.some(
-              (modifier) =>
-                modifier.to === "attacks" &&
-                modifier.critical &&
-                rulesetAttackModifierReaches(modifier, ctx.state, actor, target, action, ctx.definition),
-            ),
-          )
-        ) {
-          outcome = "critical";
+          ctx.events.push({
+            type: "rolledAgain",
+            actorId: actor.id,
+            targetId: target.id,
+            label: action.label,
+            total,
+            defense: guarded.defense,
+          });
+          first = throwOwnDice(ctx, actor, "attacks", dice.count, dice.sides);
+          second = null;
+          kept = sumOf(first);
+          ({ total, rolledBand, outcome } = settle(kept));
         }
         // Missed, what its maker spends to hit all the same (1.249): Stroke of Luck.
         if (outcome === "miss" && rescueEntry(ctx, actor, "attacks", "success")) outcome = "hit";
@@ -20163,6 +20361,13 @@ function resolveActionBodyIn(
         });
         // Help is spent by the attack it was given for, landed or not.
         spendHelp(actor, target);
+        // One that counts as two toward the later ones (1.918): counted once it is rolled, so it takes its own place.
+        if (
+          ctx.combat.attackRoll?.multipleAttack &&
+          rulesetOnOwnTurn(ctx.state, actor) &&
+          rulesetActiveConditions(ctx.definition, ctx.combat, actor, ctx.state).some((entry) => entry.attacksCountTwice)
+        )
+          actor.flags.attacks = (actor.flags.attacks ?? 0) + 1;
         used = { mine: oneUseConditions(actor, "own-attack"), theirs: attackedConditions(target, actor) };
         if (duplicate && outcome !== "miss") {
           loseDuplicate(ctx, actor, target, duplicate.condition, duplicate);
@@ -20501,6 +20706,7 @@ function resolveActionBodyIn(
     // A damage-only save is tested once for this holder and blow, including clauses and riders (1.129).
     const damageSaves = new Set<RulesetTrackedCondition>();
     const takenModifiers = rulesetDamageModifiers(ctx.definition, ctx.state, actor, action, target, true);
+    const reachedTaken: typeof takenModifiers = [];
     const changes = [
       ...rulesetDamageModifiers(ctx.definition, ctx.state, actor, action, target),
       // A change held back for the attack roll that it hit without, on its damage instead (1.429):
@@ -21004,8 +21210,19 @@ function resolveActionBodyIn(
         total += Math.max(0, part.amount) * times;
         landNow({ ...part, amount: Math.floor(total) - previous });
       }
+      reachedTaken.push(...takenModifiers.filter((one) => reaching.includes(one)));
       for (const { holder, entry } of spentOnUse) {
         if (holder.tracked.some((one) => one.condition === entry.condition)) endEntry(ctx, holder, entry, "spent");
+      }
+    }
+    // What they held against it is harmed too (1.918), unless what the condition takes off didn't reach this blow.
+    if (dealt > 0) {
+      const held = [...rulesetActiveConditions(ctx.definition, ctx.combat, target, ctx.state), ...reachedTaken];
+      for (const condition of new Set(held.map((one) => one.condition))) {
+        const wears = ctx.combat.conditions?.find((rule) => rule.condition === condition)?.wearsItem;
+        const own = takenModifiers.filter((one) => one.condition === condition);
+        if (wears && (own.length === 0 || own.some((one) => reachedTaken.includes(one))))
+          harmHeldItem(ctx, target, wears, dealt);
       }
     }
     if (woundKind && woundTrack && "track" in health) {
@@ -21123,7 +21340,11 @@ function resolveActionBodyIn(
     }
     // What it dealt, its maker regains (1.281), with nothing taken off the target's maximum.
     const drainBack = (action.drain ? Math.floor(drainDealt * (action.drain.share ?? 1)) : 0) + Math.floor(addDrained);
-    if (drainBack > 0) dealHeal(ctx, actor, { sourceId: actor.id, rolls: [], flat: drainBack, amount: drainBack });
+    if (drainBack > 0) {
+      const back = { sourceId: actor.id, rolls: [], flat: drainBack, amount: drainBack };
+      if (action.drain?.temporary) grantTemporary(ctx, actor, back);
+      else dealHeal(ctx, actor, back);
+    }
     if (drained > 0) grantTemporary(ctx, actor, { sourceId: actor.id, rolls: [], flat: drained, amount: drained });
     // A blow that slays (1.187) kills somebody it left low enough, after what it dealt.
     if (dealt > 0) for (const entry of action.slay ?? []) slayOnHit(ctx, actor, action, target, entry, critical);
@@ -21315,7 +21536,9 @@ function resolveActionBodyIn(
         !missed.success &&
         ((failedBy.atLeast !== undefined && missed.difficulty - missed.total >= failedBy.atLeast) ||
           (failedBy.resultAtMost !== undefined && missed.total <= failedBy.resultAtMost));
-      const putting = appliesOn(ctx, worse ? failedBy.applies : action.applies, { saved, band: saveBand });
+      const putting = appliesOn(ctx, worse ? failedBy.applies : action.applies, { saved, band: saveBand }).filter(
+        (one) => critical || !one.onCritical,
+      );
       // Not on whoever it catches where it goes on what it calls (1.479).
       if (!slain && !warded && !riderless && !action.appliesToCalled) putOn(putting);
       // Pushed away from its maker (1.182), once whatever else it does has landed, and farther for
@@ -21324,6 +21547,7 @@ function resolveActionBodyIn(
       const pushBy = action.push !== undefined || pushedMore > 0 ? (action.push ?? 0) + pushedMore : undefined;
       if (pushBy !== undefined && !riderless && target.id !== actor.id && rulesetCombatStanding(target)) {
         pushTarget(ctx, actor, target, pushBy);
+        endsAway(ctx);
       }
       // Pulled toward its maker (1.675), stopping beside them: a balor's whip, Thorn Whip.
       if (action.pull !== undefined && !riderless && target.id !== actor.id && rulesetCombatStanding(target)) {
@@ -21645,6 +21869,33 @@ export function rulesetTakeSlot(
   return step;
 }
 
+/** The turn that has just begun is put off (1.918): its actor is as they were before it, and the next one's begins. */
+function putTurnOff(definition: RulesetDefinition, combat: RulesetCombat, ctx: RulesetCombatContext): void {
+  const { id, before } = ctx.state.putOff!;
+  const place = ctx.state.combatants.findIndex((one) => one.id === id);
+  ctx.state.combatants[place] = { ...structuredClone(before), delaying: true };
+  delete ctx.state.putOff;
+  ctx.state.acted = (ctx.state.acted ?? []).filter((one) => one !== id);
+  if (ctx.state.round === 1) ctx.state.tookTurn = (ctx.state.tookTurn ?? []).filter((one) => one !== id);
+  ctx.events.push({ type: "delayed", actorId: id });
+  beginNextTurn(definition, combat, ctx);
+}
+
+/** Whoever put their turn off takes it next (1.918), their place in the order moved to right after the turn that ended. */
+function takeTurnNow(ctx: RulesetCombatContext, actor: RulesetCombatant): void {
+  delete actor.delaying;
+  const { order } = ctx.state;
+  const from = order.indexOf(actor.id);
+  if (from < 0) return;
+  order.splice(from, 1);
+  if (from <= ctx.state.turn) ctx.state.turn -= 1;
+  order.splice(ctx.state.turn + 1, 0, actor.id);
+  // In the order of the turns as they are now, so the next round goes on from here.
+  const before = rulesetCombatant(ctx.state, order[ctx.state.turn] ?? "");
+  if (before) actor.initiative = before.initiative;
+  ctx.events.push({ type: "delayOver", actorId: actor.id });
+}
+
 function advanceTurn(
   definition: RulesetDefinition,
   state: RulesetEncounterState,
@@ -21740,9 +21991,14 @@ function openSignatureWindow(ctx: RulesetCombatContext): boolean {
     for (const actionId of new Set(maker.zones.filter((zone) => zone.untilLair).map((zone) => zone.actionId)))
       endZones(ctx, maker, actionId);
   }
-  const waiting = [...new Set(ctx.state.order)].filter(
-    (id) => rulesetSignatureOptions(ctx.definition, ctx.state, id).length > 0,
-  );
+  // Whoever put their turn off is asked first (1.918).
+  const delaying = [...new Set(ctx.state.order)].filter((id) => rulesetMayActNow(ctx.state, id));
+  const waiting = [
+    ...delaying,
+    ...[...new Set(ctx.state.order)].filter(
+      (id) => !delaying.includes(id) && rulesetSignatureOptions(ctx.definition, ctx.state, id).length > 0,
+    ),
+  ];
   if (waiting.length === 0) return false;
   // A round that throws initiative again has no next actor until it has been thrown, and that is
   // done once the window has closed, so a window at the end of a round names nobody rather than
@@ -21750,7 +22006,11 @@ function openSignatureWindow(ctx: RulesetCombatContext): boolean {
   const next = nextTurnActor(ctx);
   const unknown = next?.wraps && (ctx.combat.initiative.each === "round" || !!ctx.combat.initiative.resource);
   const nextActorId = unknown ? "" : (next?.combatant.id ?? "");
-  openWindow(ctx, { kind: "signature", trigger: { kind: "between-turns", nextActorId }, waiting });
+  openWindow(ctx, {
+    kind: "signature",
+    trigger: { kind: "between-turns", nextActorId, ...(delaying.length ? { delaying: true as const } : {}) },
+    waiting,
+  });
   return true;
 }
 
@@ -21890,6 +22150,10 @@ function beginNextTurn(
   delete ctx.state.slot;
   if (actor?.side === "party" && combat.initiative.slots)
     ctx.state.slot = { id: actor.id, before: structuredClone(actor) };
+  delete ctx.state.putOff;
+  if (actor) delete actor.delaying;
+  if (actor?.side === "party" && actor.sheet && combat.initiative.delays && rulesetCombatStanding(actor))
+    ctx.state.putOff = { id: actor.id, before: structuredClone(actor) };
   if (actor) {
     // Back from a blink before anything of the turn (1.506).
     blinkBack(ctx, actor);

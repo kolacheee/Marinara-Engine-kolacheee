@@ -224,6 +224,8 @@ export interface RulesetCombatApplies {
       };
   /** Its source holds no more than this many with it at once (1.320). */
   heldAtMost?: number;
+  /** Only on a critical hit (1.918). */
+  onCritical?: true;
   saveEnds?: RulesetCombatSaveEnds;
   endsAfter?: RulesetConditionEnding;
   /** It comes off once its holder attacks, or casts from one of these catalogs (1.180). */
@@ -473,6 +475,7 @@ export interface RulesetCombatRider {
     | "advantage"
     | "ally-adjacent"
     | "ally-adjacent-no-disadvantage"
+    | "two-allies-adjacent"
     | "target-hurt"
     | "target-surprised"
     | "target-not-yet-acted"
@@ -694,7 +697,7 @@ export interface RulesetStatBlockAction {
   };
   /** Its maker regains health by `share` (1 when left out) of the damage dealt, only `damageType`'s
    *  when named (1.281). */
-  drain?: { share?: number; damageType?: string };
+  drain?: { share?: number; damageType?: string; temporary?: true };
   /** Offered only on a target holding one of these, or one of `fromSelf` its maker put on (1.235). */
   targetHolds?: { conditions?: string[]; fromSelf?: string[] };
   /** Offered only while its maker has put none of these on anybody still holding it (1.715). */
@@ -1052,6 +1055,8 @@ export interface RulesetCombatAction {
   /** Taken when attacked before one's own turn (1.895): this round's action goes on defending, for
    *  `amount` of a sheet's pool. */
   aborts?: { pool?: string; amount: number };
+  /** What one use spends off the sheet with no row of its user's behind it (1.918): what everybody may do. */
+  poolCost?: Array<{ pool: string; amount: number }>;
   /** Everybody has it (an attack list's `always` rows): fists and feet, no weapon in hand. */
   bare?: true;
   /** Cast by praying (Capability API 1.786), as the ruleset's `combat.poses.divine` says: read only
@@ -1090,7 +1095,7 @@ export interface RulesetCombatAction {
   };
   /** Its maker regains health by `share` (1 when left out) of the damage dealt, only `damageType`'s
    *  when named (1.281). */
-  drain?: { share?: number; damageType?: string };
+  drain?: { share?: number; damageType?: string; temporary?: true };
   /** Offered only on a target holding one of these, or one of `fromSelf` its maker put on (1.235). */
   targetHolds?: { conditions?: string[]; fromSelf?: string[] };
   /** Offered only while its user has put none of these on anybody still holding it (1.715): an
@@ -1990,7 +1995,7 @@ export interface RulesetCombatModeLine {
 /** What a contest's result does, with the actor as the source: winning, or a critical success (1.862). */
 export interface RulesetCombatContestResult {
   /** `value` (1.862) is the number a condition that holds one goes on at. */
-  applies?: Array<{ condition: string; rounds?: number; value?: number }>;
+  applies?: RulesetContestApplies[];
   ends?: Array<{ condition: string; on: "actor" | "target" }>;
   /** How far the loser is pushed straight away, IN CELLS. Read only by a positioned fight. */
   push?: number;
@@ -2009,6 +2014,16 @@ export interface RulesetCombatContestResult {
   damage?: { dice?: string; flat?: number; type?: string };
 }
 
+/** A condition a contest puts on (1.862), counted on its maker's turns with `of` (1.918). */
+export interface RulesetContestApplies {
+  condition: string;
+  rounds?: number;
+  value?: number;
+  of?: "source" | "this-turn";
+  endsAfter?: "attacked-by-source" | "own-attack";
+  endsAway?: { beyond: number };
+}
+
 /** A contest as the fight resolves it: the check each side adds, who takes a tie, and what winning
  *  does. Both sides throw the fight's own attack dice. */
 export interface RulesetCombatContest extends RulesetCombatContestResult {
@@ -2020,6 +2035,8 @@ export interface RulesetCombatContest extends RulesetCombatContestResult {
   attacker: string[];
   defender: string[];
   ties: "defender" | "attacker";
+  /** An item slot its user needs one free of, or a held weapon with one of these tags (1.918). */
+  freeSlot?: { slot: string; orHolding?: string[] };
   /** Aimed only at whoever put this condition on the actor, and offered only while it holds. */
   from?: string;
   /** Offered only while that hold names an escape DC (1.175). */
@@ -2037,7 +2054,7 @@ export interface RulesetCombatContest extends RulesetCombatContestResult {
   /** On a critical failure, conditions on the actor, with the actor as their source (1.862), and how much
    *  further the target's dying goes (1.876). */
   onCriticalLoss?: {
-    appliesToActor?: Array<{ condition: string; rounds?: number; value?: number }>;
+    appliesToActor?: RulesetContestApplies[];
     raisesDying?: number;
   };
   /** Offered only on a target holding this, or only on one dying and not stable (1.193). */
@@ -2478,6 +2495,8 @@ export interface RulesetCombatant {
      *  not, and lost once it moves. A gelatinous cube, Transparent. */
     plain?: true;
   };
+  /** They put this round's turn off (1.918) and may take it as any later one ends. */
+  delaying?: true;
   /** What it readied (1.288), taken with the ruleset's reaction budget when it happens, until the
    *  start of its next turn. */
   readied?: RulesetReadied;
@@ -2507,6 +2526,8 @@ export interface RulesetCombatant {
     split?: number;
     dashed?: boolean;
     disengaged?: boolean;
+    /** Its getaway is a short step (1.918), not taken yet: it walks on what that lent it and buys none. */
+    stepping?: true;
     hidden?: boolean;
     ready?: boolean;
     helped?: boolean;
@@ -2702,6 +2723,8 @@ export interface RulesetCombatant {
   /** Ammunition spent as it struck (1.657), the share of it that comes back after a won fight as
    *  the plain stack of its tag at this place in `sheet.items`. */
   recoverableInto?: Record<string, number>;
+  /** Health items lost this fight to blows they were held against (1.918), by their place on the sheet. */
+  itemHarm?: Record<string, number>;
   /** What each weapon has taken off its damage rolls for good (1.551), corroded, keyed as the rest
    *  are: as the fight began and since. */
   corroded?: Record<string, number>;
@@ -2953,6 +2976,9 @@ export interface RulesetEncounterState {
   heldGround?: RulesetHeldGround;
   /** The party's slot that has just come up (1.897): who stands in it, and as they were before their turn began. */
   slot?: { id: string; before: RulesetCombatant };
+  /** The turn that has just begun and may still be put off (1.918): whose it is, and as they were before it. Gone with
+   *  the first thing done in it. */
+  putOff?: { id: string; before: RulesetCombatant };
   /** Who has begun a turn this round (1.327), the one going on included. */
   acted?: string[];
   /** Who has begun a turn at all this fight (1.544): Assassinate's "hasn't taken a turn". */
@@ -3018,7 +3044,7 @@ export type RulesetWindowTrigger =
     }
   /** One turn has ended and the next has not begun. */
   /** `opening` (1.315): before the fight's very first turn, which has already been handed out. */
-  | { kind: "between-turns"; nextActorId: string; opening?: true }
+  | { kind: "between-turns"; nextActorId: string; opening?: true; delaying?: true }
   /** Something is ABOUT to land on the ones being asked. It is already paid for and is held here
    *  until they have answered, and an answer that cancels stops it from happening at all.
    *  `catalog` is where the entry behind it came from, when there is one. */
@@ -3437,6 +3463,8 @@ export interface RulesetWalkResume {
   /** Walked carefully (1.689): every step into ground that spares slow walkers costs double, and
    *  that ground's `enter` lets them by. */
   careful?: true;
+  /** Getting up rather than walking (1.918): what it costs, paid once whoever it provoked has answered. */
+  stands?: { cost: number };
   /** How many actions the walk bought before it set off, said on its own event once it ends. */
   bought?: number;
 }
@@ -3675,6 +3703,18 @@ export type RulesetCombatEvent =
   /** What a contest won took from its target (1.668), now lying at its winner's feet. */
   | { type: "takenAway"; actorId: string; targetId: string; label: string; labels: string[] }
   | { type: "pickedUp"; actorId: string; label: string }
+  /** The bare roll somebody hard to make out asks before anything aimed at them can land (1.918). */
+  | {
+      type: "aimCheck";
+      actorId: string;
+      targetId: string;
+      label: string;
+      roll: number;
+      difficulty: number;
+      passed: boolean;
+    }
+  /** Something in hand put away for the turn's free interaction, to have a hand free (1.918). */
+  | { type: "putAway"; actorId: string; label: string }
   /** Something taken in hand on its holder's own turn (the fight screen's In hand row),
    *  and what was put away to make room for it. */
   | { type: "drew"; actorId: string; label: string; stowed: string[] }
@@ -4261,6 +4301,9 @@ export type RulesetCombatEvent =
     }
   /** Another of the party took the slot that had come up (1.897). */
   | { type: "slot"; actorId: string; fromId: string }
+  /** A turn put off as it began, and taken after somebody else's (1.918). */
+  | { type: "delayed"; actorId: string }
+  | { type: "delayOver"; actorId: string }
   | {
       type: "move";
       actorId: string;
@@ -4338,10 +4381,14 @@ export type RulesetCombatEvent =
   /** A strike at somebody leaving this combatant's reach. The attack and the damage that follow are
    *  their own events, exactly as they are on a turn. */
   | { type: "opportunity"; actorId: string; targetId: string; label: string; budget: string }
+  /** A roll that failed, thrown again for what its maker spent (1.918): what it came to the first time. */
+  | { type: "rolledAgain"; actorId: string; targetId: string; label: string; total: number; defense: number }
   /** The fight was held open, and for whom. Everything those combatants then take is its own event,
    *  exactly as it is on a turn, so a log reads the window as an interruption rather than a mode. */
   | {
       type: "window";
+      /** Whoever is asked first put their turn off and may take it (1.918). */
+      delaying?: true;
       targetIds?: string[];
       window: string;
       kind: RulesetWindowKind;
@@ -4567,6 +4614,8 @@ export type RulesetCombatEvent =
   | { type: "deathBurst"; actorId: string; label: string }
   /** Its low-health roll as its turn starts (1.543): Berserk's d6. */
   | { type: "turnRoll"; actorId: string; roll: number; atLeast: number; conditions: string[] }
+  /** An item harmed by the blow it was held against (1.918): the health it has left, and whether that broke it. */
+  | { type: "itemHarmed"; actorId: string; item: string; amount: number; health: number; broken?: true }
   /** A weapon corroded on hitting it (1.551): `penalty` off its damage now, gone when `destroyed`;
    *  with `ammunition`, the shot is destroyed. */
   | {
@@ -4892,6 +4941,8 @@ export interface RulesetCombatOption {
   futile?: true;
   /** Shown, but not to be used: it is `stationary` and its user has walked this turn (1.917). */
   afterWalk?: true;
+  /** Shown, but not to be used, and why: `free-slot`, no hand free for it (1.918). */
+  blocked?: "free-slot" | "no-cover";
   /** Whoever may strike at its user for using it within their reach (`opportunity.also`, 1.914). */
   provokes?: string[];
   /** The trap it disarms (1.669): its caster's and the action that laid it. */

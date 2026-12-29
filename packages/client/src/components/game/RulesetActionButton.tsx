@@ -23,6 +23,7 @@ interface Inspection {
 
 const standard = {
   dash: "game.combat.ruleset.inspect.dash",
+  delay: "game.combat.ruleset.inspect.delay",
   disengage: "game.combat.ruleset.inspect.disengage",
   dodge: "game.combat.ruleset.inspect.dodge",
   help: "game.combat.ruleset.inspect.help",

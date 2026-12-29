@@ -1955,7 +1955,13 @@ const capabilityPackageManifestBaseSchema = z
 // 1.915: a builder catalog step's `except` (what earlier steps picked is not offered again).
 // 1.916: `combat.standardNames` (what the game calls the Engine's standard actions).
 // 1.917: `combat.abilities[].stationary` (no walking in the turn a row of the list is used).
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 917 } as const);
+// 1.918: closer tabletop turns. Under `combat`: `withdrawal`, `surprise`, `economy.movementFirst`, `everyone`,
+//        `distance.diagonals`, `initiative.delays` and `lastUnlessCasting`, `ranged.notWithin` and `stepsMost`,
+//        `cover.creatures.bonus`, `morale.countsHelpless` and `fromStart`, more under `harmedBeforeActing`,
+//        `opportunity.also` and `standardEffects`; on contests `freeSlot`; on conditions `alwaysHit`, `fatal`,
+//        `flatCheck`, `seesPast`, `raisesCover`, `catchesUnready`, `attacksCountTwice` and `wearsItem`. Catalog
+//        entries: pools counted in levels, areas that start at a point, saves thrown together, `notInMelee`.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 918 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

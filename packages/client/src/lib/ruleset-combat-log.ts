@@ -1249,6 +1249,20 @@ export function rulesetCombatEventLine(
         called: names.combatant(event.calledId),
         label: event.label,
       });
+    case "delayed":
+      return key("delayed", { actor: names.combatant(event.actorId) });
+    case "delayOver":
+      return key("delayOver", { actor: names.combatant(event.actorId) });
+    case "aimCheck":
+      return key(event.passed ? "aimCheckPassed" : "aimCheckFailed", {
+        actor: names.combatant(event.actorId),
+        target: names.combatant(event.targetId),
+        label: event.label,
+        roll: event.roll,
+        difficulty: event.difficulty,
+      });
+    case "putAway":
+      return key("putAway", { actor: names.combatant(event.actorId), item: event.label });
     case "pickedUp":
       return key("pickedUp", { actor: names.combatant(event.actorId), item: event.label });
     case "drew":
@@ -1999,6 +2013,20 @@ export function rulesetCombatEventLine(
         cost: names.distance(event.cost),
         left: names.distance(event.left),
       });
+    case "itemHarmed":
+      return key(event.broken ? "itemBroken" : "itemHarmed", {
+        actor: names.combatant(event.actorId),
+        item: event.item,
+        amount: event.amount,
+        health: event.health,
+      });
+    case "rolledAgain":
+      return key("rolledAgain", {
+        actor: names.combatant(event.actorId),
+        label: event.label,
+        total: event.total,
+        defense: event.defense,
+      });
     case "window":
       // Who the fight stopped for. The window between two turns is nobody's interruption, so it is
       // said as a pause rather than as somebody being caught out.
@@ -2009,6 +2037,7 @@ export function rulesetCombatEventLine(
           mover: names.combatant(event.sourceId ?? ""),
         });
       }
+      if (event.delaying) return key("windowDelayed", { actor: names.combatant(event.waiting[0] ?? "") });
       return key(
         event.targetIds?.some((id) => id !== event.waiting[0]) && (event.moment === "aimed" || event.moment === "hit")
           ? "windowBystander"

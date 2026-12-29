@@ -632,6 +632,8 @@ export interface DirectedRulesetView {
     /** What a readied action waited for, for a window it opened (1.288): `sourceId` coming in reach,
      *  or acting. */
     readied?: "comes" | "acts";
+    /** The one asked put their turn off and may take it now (1.918). */
+    delaying?: true;
     /** Who answers it: the same three the fight has everywhere else. */
     controller: "manual" | "ai" | "gm";
     /** The cells an area being aimed covers, so a board can show who it would catch before anybody

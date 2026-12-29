@@ -305,7 +305,7 @@ const counter = (state: RulesetEncounterState, key: string) => {
   refused((doc) => (modifier(doc).mode = "advantage"), message);
   refused((doc) => (modifier(doc).minus = true), message);
   refused((doc) => Object.assign(modifier(doc), { dice: undefined, flat: -2 }), message);
-  refused((doc) => (entry(doc, 1).rescue.by = "reroll"), /Only a failed save is rolled again/);
+  // Any failed roll may be rolled again since 1.918 (game-ruleset-combat-hands-and-flat-checks).
 }
 
 // ── The install gate ──

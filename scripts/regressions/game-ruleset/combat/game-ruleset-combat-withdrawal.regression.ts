@@ -17,7 +17,7 @@ import {
   type RulesetDefinition,
   type RulesetEncounterState,
 } from "../../../../packages/shared/src/index.js";
-import { fiveEText, of, parsed } from "../../fixtures/ruleset-harness.js";
+import { fiveEText, getCapabilityPackageInstallIssue, manifest, of, parsed } from "../../fixtures/ruleset-harness.js";
 
 const written = (change: (combat: Record<string, any>) => void) => {
   const doc = JSON.parse(fiveEText) as Record<string, any>;
@@ -166,5 +166,13 @@ assert.deepEqual(blow(4), [1, 3]);
 assert.deepEqual(blow(6), [0, 3]);
 assert.deepEqual(blow(12), [-1, 3]);
 assert.deepEqual(blow(19), [-1, 3]);
+
+// An Engine before 1.918 doesn't know the rule, so a package that uses it has to say so.
+const withRule = JSON.parse(fiveEText);
+withRule.combat.withdrawal = { upTo: 0.5, condition: withRule.sheet.live.conditions[0].id };
+const refusedBy = (document: unknown) =>
+  String(getCapabilityPackageInstallIssue(manifest(917) as never, document as never));
+assert.match(refusedBy(withRule), /1\.918/u);
+assert.doesNotMatch(refusedBy(JSON.parse(fiveEText)), /1\.918/u);
 
 console.log("Withdrawals, retreats, movement before the action, shots that need room and thrown weapons.");

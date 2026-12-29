@@ -7,6 +7,7 @@ import {
   rowsFromCatalogEntry,
   rulesetCombatant,
   rulesetCombatOptions,
+  rulesetHitChances,
   rulesetOptionTargets,
   rulesetSheetBuildSchema,
   rulesetWindowOptions,
@@ -190,6 +191,18 @@ const nextTurn = (state: RulesetEncounterState) => endTurn(endTurn(state, "corwi
   assert.equal(caster(ended.state).summons, undefined);
   assert.deepEqual(outcomes(ended.events), ["ended"]);
   assert.equal(strikeOption(endTurn(ended.state, "snag").state), undefined);
+}
+
+// The odds shown are the weapon's own: an opponent beside the caster spoils a shot, not the weapon's blow.
+{
+  const far = nextTurn(cast(fight()).state);
+  const near = structuredClone(far);
+  rulesetCombatant(near, "snag")!.x = 1;
+  const shown = (state: RulesetEncounterState) => strikeOption(state)!.forecast!.hitChance!;
+  assert.ok(shown(far) > 0);
+  assert.equal(shown(near), shown(far));
+  const id = strikeOption(near)!.id;
+  assert.deepEqual(rulesetHitChances(definition, near, "corwin", id, ["snag"]), { snag: shown(near) });
 }
 
 // Range comes from the weapon, not its caster; no board means any standing enemy.

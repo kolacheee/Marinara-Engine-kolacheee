@@ -94,6 +94,7 @@ export {
   rulesetStackLeft,
   rulesetStoredNow,
   type RulesetFightItemChange,
+  RULESET_PUT_AWAY_OPTION_PREFIX,
 } from "./ammo.js";
 export {
   rulesetCombatAdvantage,
@@ -223,6 +224,8 @@ export {
   rulesetImmuneToCondition,
   rulesetInitiativeOrder,
   rulesetMovementAllowance,
+  grantRulesetStep,
+  rulesetStepCells,
   rulesetSpeedZero,
   rulesetSlipCost,
   rulesetSealed,
@@ -299,6 +302,7 @@ export {
   rulesetActionReach,
   rulesetNearestCell,
   rulesetSpanOf,
+  rulesetProvokedByStanding,
   rulesetStepLeavesReach,
   rulesetThreateningEnemies,
   rulesetKeptBy,
@@ -420,6 +424,8 @@ export {
   RULESET_PASS_OPTION,
   RULESET_ENGINE_SPENDS_OPTION,
   RULESET_SPEND_OPTION_PREFIX,
+  RULESET_ACT_NOW_OPTION,
+  RULESET_DELAY_OPTION,
   RULESET_STAND_OPTION,
   RULESET_CLIMB_OUT_OPTION,
   RULESET_MOUNT_OPTION_PREFIX,

@@ -320,6 +320,8 @@ try {
       if ((key === "attacks" || key === "blow") && to === "attacks") continue;
       // Defense is narrowed by blow since 1.509 (game-ruleset-combat-arrow-catching).
       if (key === "blow" && to === "defense") continue;
+      // Defense counts against one attacker alone since 1.918: somebody a feint fooled.
+      if (key === "fromSource" && to === "defense") continue;
       const doc = document((one) => {
         one.combat.conditions.at(-1).modifiers = [
           { to, ...(to === "health-max" ? { times: 0.5 } : { flat: 2 }), [key]: value },

@@ -240,6 +240,8 @@ import {
   RULESET_PASS_OPTION,
   RULESET_SHAPE_REVERT_ID,
   RULESET_ENGINE_SPENDS_OPTION,
+  RULESET_DELAY_OPTION,
+  RULESET_PUT_AWAY_OPTION_PREFIX,
   RULESET_STAND_OPTION,
   RULESET_CLIMB_OUT_OPTION,
   type CombatAiCandidate,
@@ -305,6 +307,8 @@ import {
   rulesetSlotTakers,
   rulesetTakeSlot,
   rulesetInHand,
+  grantRulesetStep,
+  rulesetStepCells,
   rulesetCombatantFlying,
   withRulesetSheetEvaluationCache,
   type RulesetSheetBuild,
@@ -3918,7 +3922,7 @@ export function rulesetMenu(
         (option) => !asked || rulesetAnswerDeflects(definition, encounter, asked, option.id) !== false,
       )
     : rulesetCombatOptions(definition, encounter, actorId).filter(
-        (option) => !option.futile || option.heals || option.afterWalk,
+        (option) => !option.futile || option.heals || option.afterWalk || option.blocked,
       );
   const entries = rulesetCatalogEntriesByRef(asked?.sheet?.catalogs ?? {});
   const offered = menu.map((option) => {
@@ -4422,6 +4426,12 @@ function rulesetViewOf(
             waiting: Math.max(0, held.window.waiting.length - 1),
             ...(held.window.trigger.kind === "leaves-reach" ? { moverId: held.window.trigger.moverId } : {}),
             ...(held.window.trigger.kind === "readied" ? { readied: held.window.trigger.on } : {}),
+            // The one asked put their turn off (1.918), rather than answering between two turns.
+            ...(held.window.trigger.kind === "between-turns" &&
+            held.window.trigger.delaying &&
+            encounter.combatants.some((one) => one.id === held.actorId && one.delaying)
+              ? { delaying: true as const }
+              : {}),
             ...("sourceId" in held.window.trigger ? { sourceId: held.window.trigger.sourceId } : {}),
             ...("targetIds" in held.window.trigger ? { targetIds: held.window.trigger.targetIds } : {}),
             ...(rulesetWindowMoment(held.window.trigger) ? { moment: rulesetWindowMoment(held.window.trigger)! } : {}),
@@ -5588,7 +5598,12 @@ function weighRulesetTeam(
     }
     if (home) {
       if (defensive === "disengage") {
-        const away = rulesetRetreatCell(definition, encounter, actor.id);
+        // A short step gets it no further than that (1.918).
+        const step = rulesetStepCells(combat);
+        const stepped = step === undefined ? encounter : structuredClone(encounter);
+        if (step !== undefined)
+          grantRulesetStep(definition, combat, rulesetCombatant(stepped, actor.id)!, step, stepped);
+        const away = rulesetRetreatCell(definition, stepped, actor.id);
         candidate.risk = (candidate.risk ?? 0) + (away ? danger(away, false) : danger(home, false));
         if (away) candidate.action.to = away;
       } else {
@@ -6316,8 +6331,10 @@ function rulesetCandidatesFrom(
   }
   for (const way of priced(definition, encounter, actor, menu)) {
     const { option, price } = way;
-    // Nothing can come of it from here: a Hide in the open.
-    if (option.futile) continue;
+    // Nothing can come of it from here: a Hide in the open. And a player alone puts off a turn or
+    // puts something in hand away (1.918): the picker laid down shields for nothing.
+    if (option.futile || option.id === RULESET_DELAY_OPTION || option.id.startsWith(RULESET_PUT_AWAY_OPTION_PREFIX))
+      continue;
     // Waiting to treat somebody (pulling a friend out of a cube, first aid) is the Game Master's to
     // ready, never the picker's: it would stand there all fight for a turn nobody needs.
     if (option.ready) {
@@ -13331,6 +13348,9 @@ function rulesetCanWalkAfter(
   actor: RulesetCombatant,
   option: RulesetCombatOption,
 ): boolean {
+  // A short step brings its own walk (1.918).
+  if (rulesetStepCells(combat) !== undefined && rulesetDefensiveName(option) === "disengage")
+    return (actor.movement ?? 0) >= 1;
   const budget = rulesetMovementCostBudget(combat);
   if (!budget || option.budget !== budget) return rulesetCanWalk(combat, actor);
   return (actor.movement ?? 0) >= 1 && (actor.budgets[budget] ?? 0) - (option.price ?? 1) >= 1;

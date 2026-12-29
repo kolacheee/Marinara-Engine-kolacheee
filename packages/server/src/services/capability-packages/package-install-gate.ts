@@ -54,6 +54,36 @@ export function tryNormalizeArchivePath(path: string): string | null {
 /** Whether any row of these entries names a column the ruleset keeps up to date. Read structurally
  *  rather than parsed: the install gate looks at documents nothing has validated yet, and a shape it
  *  does not recognise is not its problem to report. */
+const COMBAT_KEYS_918: ReadonlySet<string> = new Set([
+  "alwaysHit",
+  "attacksCountTwice",
+  "catchesUnready",
+  "countsHelpless",
+  "diagonals",
+  "everyone",
+  "failedSave",
+  "fatal",
+  "flatCheck",
+  "fromStart",
+  "lastUnlessCasting",
+  "loses",
+  "movementFirst",
+  "notWithin",
+  "raisesCover",
+  "seesPast",
+  "stepsMost",
+  "surprise",
+  "wearsItem",
+  "withdrawal",
+]);
+
+/** Whether one of these keys is written anywhere inside a value (1.918). */
+function namesKeyWithin(value: unknown, keys: ReadonlySet<string>): boolean {
+  if (Array.isArray(value)) return value.some((one) => namesKeyWithin(one, keys));
+  const record = plainRecord(value);
+  return !!record && Object.entries(record).some(([key, one]) => keys.has(key) || namesKeyWithin(one, keys));
+}
+
 /** An entry with a scaled row beside any other row of its list, told apart by name (1.92): an older
  *  Engine refused a scaled row that was not its entry's only one there, scaled or not. */
 function entriesCarrySeveralScaledRows(entries: unknown): boolean {
@@ -9202,6 +9232,8 @@ function capabilityPackageInstallIssueFor(
   }
   const combat908 = plainRecord(plainRecord(ruleset)?.combat);
   const steps915 = plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.builder)?.steps;
+  if (!declaresApi(918) && namesKeyWithin(combat908, COMBAT_KEYS_918))
+    return "A ruleset with the closer turn rules of combat (such as combat.withdrawal, combat.surprise, combat.initiative.delays or a condition's flatCheck) requires schemaVersion 2 and capabilityApi 1.918 or newer";
   if (
     !declaresApi(917) &&
     Array.isArray(combat908?.abilities) &&
