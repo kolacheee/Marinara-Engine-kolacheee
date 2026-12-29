@@ -9,6 +9,7 @@ import {
   RULESET_PASS_OPTION,
   createRulesetCya,
   cyaFoeKinds,
+  rulesetDreadFaced,
   cyaMoveThrown,
   type CyaState,
   marinaraRandom,
@@ -1244,6 +1245,39 @@ export function narratedRulesText(
   return lines.length ? ["THE RULES OF THIS FIGHT.", ...lines].join("\n") : "";
 }
 
+/**
+ * Who has yet to bear the sight of a foe, beside a round the Engine threw: the round itself throws no dread, and the
+ * reply that began the fight did not know of it. Asked for until it is rolled, once for each kind of foe.
+ */
+export function narratedDreadText(
+  fight: Pick<NarratedFight, "round" | "foes">,
+  party: Pick<NarratedParty, "definition" | "cards" | "creatures" | "playerName">,
+  replies: readonly string[],
+): string {
+  const { definition } = party;
+  const { cya, sheet } = definition;
+  const save = cya?.dread && sheet.saves.find((one) => one.id === cya.dread!.save);
+  if (!cya || !save) return "";
+  // (the reply that began it, and what was seen on the way there)
+  const pages = replies.slice(-(fight.round + 2));
+  const faced = new Set(
+    pages.flatMap((page) => rulesetDreadFaced(definition, page).map((name) => nameKey(name ?? party.playerName ?? ""))),
+  );
+  const watching = party.cards.filter((card) => !faced.has(nameKey(card.name)));
+  if (!watching.length) return "";
+  const seen = new Map<string, { name: string; dread: string }>();
+  for (const foe of fight.foes) {
+    const id = toldFoeCreature(foe.name, party.creatures)?.ref.split("/").at(-1);
+    const kind = cyaFoeKinds(cya).find((one) => one.id === id);
+    if (kind?.dread && !seen.has(kind.id)) seen.set(kind.id, { name: foe.name, dread: kind.dread });
+  }
+  // The worst of them is the one they roll for: a page of rolls would bury the fight.
+  const most = (dread: string) => Math.max(0, ...[...dread.matchAll(/\d+/gu)].map(([number]) => Number(number)));
+  const worst = [...seen.values()].sort((a, b) => most(b.dread) - most(a.dread))[0];
+  if (!worst) return "";
+  return `THE SIGHT OF ${worst.name.toUpperCase()} is not in the results above, and these have not rolled for it yet. As the reply begins, write exactly: ${watching.map((card) => `[skill_check: skill="${save.label}" who="${card.name}" stakes="${worst.dread}"]`).join(" ")}. The Engine rolls it and writes what is lost on the sheets.`;
+}
+
 /** The same for a game, from its replies so far. Never in the way of a reply: what goes wrong is logged, and nothing is said. */
 export async function narratedFoesText(
   db: DB,
@@ -1303,7 +1337,7 @@ export async function narratedFoesText(
             narratedCompanionsText(party),
           ]),
       // (a round thrown by those rules has them in its results)
-      round && !definition.combat ? "" : narratedRulesText(fight, party),
+      round && !definition.combat ? narratedDreadText(fight, party, replies) : narratedRulesText(fight, party),
       narratedHarmText(definition, !!round),
       narratedDownText(party, replies, deadly),
     ]

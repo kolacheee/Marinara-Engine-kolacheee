@@ -35,7 +35,7 @@ import {
 
 process.env.DATA_DIR = mkdtempSync(join(tmpdir(), "cya-ruleset-"));
 process.env.FILE_STORAGE_DIR = join(process.env.DATA_DIR, "storage");
-const { narratedFoesLikely, narratedFoesPromptText, narratedHarmText, narratedRulesText } =
+const { narratedDreadText, narratedFoesLikely, narratedFoesPromptText, narratedHarmText, narratedRulesText } =
   await import("../../../packages/server/src/services/game/narrated-foes.service.js");
 const { cyaCastPrompt } = await import("../../../packages/server/src/services/game/cya-cast.service.js");
 
@@ -112,6 +112,24 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
   assert.doesNotMatch(told(1), /sees Thug/u);
   assert.doesNotMatch(told(2), /Whoever sees/u);
   assert.match(told(2), /At no health left a character /u);
+  // Beside a round the Engine threw the sight is still asked for, until each of them has rolled for it.
+  const dread = (round: number, replies: string[], foes = ["Thug", "Ghoul"]) =>
+    narratedDreadText(
+      { foes: foes.map((name) => ({ name, left: 1 })), round } as never,
+      {
+        definition,
+        cards: [{ name: "Ada" }, { name: "Bo" }] as never,
+        creatures: worldCyaCreatures(definition.cya!, true),
+        playerName: "Ada",
+      },
+      replies,
+    );
+  const save = definition.sheet.saves.find((one) => one.id === definition.cya!.dread!.save)!.label;
+  assert.match(dread(1, ["It comes."]), /who="Ada" stakes="0\/1d6"\] \[skill_check: .*who="Bo" stakes="0\/1d6"/u);
+  assert.equal(dread(1, ["It comes."], ["Thug"]), "");
+  const rolled = `[skill_check: skill="${save}" dc="40" rolls="22" total="22" result="success"]`;
+  assert.doesNotMatch(dread(2, [rolled, "They fight."]), /who="Ada"/u);
+  assert.match(dread(2, [rolled, "They fight."]), /who="Bo"/u);
   const start = table(definition, ["thug", "ghoul"], 3, guns);
   const view = cyaView(start.provider, start.state);
   assert.equal(view.units.length, 4);
