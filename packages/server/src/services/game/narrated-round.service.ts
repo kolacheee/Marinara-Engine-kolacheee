@@ -1381,6 +1381,7 @@ export function toldRoundText(round: ToldRound): string {
 }
 
 const ACT = /\[act:([^\]]*)\]/giu;
+const ACT_PARTS = /\[([^\][:=]+)\]\s*\[act\]\s*\[([^\][:=]+)\](?:\s*\[([^\][:=]+)\])?/giu;
 /** What helps or hampers a next roll, as the round keeps it. */
 const NEXT_ROLL = /^next roll((?: (?:bonus|dice|dark) [+-]\d+)+) for \S+(?: from (.+))?$/u;
 /** Words for the Game Master in what an action does, which the player's list says otherwise. */
@@ -1432,7 +1433,11 @@ export interface ToldRoundWritten {
 }
 
 /** The reply with the round written into it: dice cards where the party acted, and the foes as they now stand. */
-export function writeToldRound(round: ToldRound, reply: string): ToldRoundWritten {
+export function writeToldRound(round: ToldRound, told: string): ToldRoundWritten {
+  // Some models write the command as brackets of its parts, which showed on the page and did nothing.
+  const reply = told.replace(ACT_PARTS, (all, who: string, what: string, at: string | undefined) =>
+    named(who, round.party) ? `[act: who="${who.trim()}" does="${what.trim()}" at="${(at ?? "").trim()}"]` : all,
+  );
   // What somebody got ready with is paid for where the reply forgot to write it.
   const acts = [...reply.matchAll(ACT)].map(([, body]) => ({
     who: named(attribute(body!, "who"), round.party)?.id,
@@ -1634,7 +1639,11 @@ export function writeToldRound(round: ToldRound, reply: string): ToldRoundWritte
             return name ? `makes a new aspect, "${name}"` : "makes a new aspect";
           }),
         };
-        line.results.push({ to, ...shown, ...(falls ? { falls: true as const } : {}) });
+        line.results.push({
+          to,
+          ...shown,
+          ...(falls && !/goes down|is overcome/u.test(shown.text ?? "") ? { falls: true as const } : {}),
+        });
         cards.push(...effect.cards.map((card) => serializeResolvedSkillCheckTag(card)));
       }
       if (thrown.gains && targets.length) line.results.push({ to: who.name, ...thrown.gains });

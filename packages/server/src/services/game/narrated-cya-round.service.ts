@@ -432,10 +432,12 @@ function saidOf(
     const rolled = foe(actor) && own ? thrownText(own, other, nameOf(other?.who)) : "";
     const as = result || rolled ? ` (${[result, rolled].filter(Boolean).join(", ")})` : "";
     if (code === "succeeds") return [`${attack ? "hit" : "works"}${as}`];
-    if (code === "ties") return ["a tie"];
+    if (code === "ties") return [`a tie${rolled ? ` (${rolled})` : ""}`];
     if (code === "fails" || code === "fails_alone") return [`${attack ? "miss" : "fails"}${as}`];
     if (code === "answered")
-      return [`${nameOf(entry.target)} turns it aside${values.answer ? ` with ${values.answer}` : ""}`];
+      return [
+        `${nameOf(entry.target)} turns it aside${values.answer ? ` with ${values.answer}` : ""}${rolled ? ` (${rolled})` : ""}`,
+      ];
     if (code === "harm" || code === "harm_rolled") return foe(actor) ? [] : [`${who} takes ${values.amount} harm`];
     if (code === "armored" || code === "armor_held") return [`${who}'s armor stops it`];
     if (code === "unhurt") return [`${who} is not hurt`];
@@ -600,11 +602,11 @@ export async function throwToldCyaRound(input: {
     const invoked = new Set<string>();
     const invoking = (option: CyaOption) => /^(?:invoke|again)~/u.test(option.id);
     const aspectOf = (option: CyaOption) => option.label.slice(option.label.indexOf(": ") + 2);
-    const named = (option: CyaOption) => {
+    const named = (option: CyaOption, spoken = speech) => {
       const said = aspectOf(option)
         .split(/[^\p{L}\p{N}]+/u)
         .filter((word) => word.length > 3).length;
-      const heard = mentions(aspectOf(option), speech);
+      const heard = mentions(aspectOf(option), spoken);
       return heard > 0 && heard * 2 >= said ? heard : 0;
     };
     // (an aspect the player named that would change nothing is not swapped for another)
@@ -617,22 +619,42 @@ export async function throwToldCyaRound(input: {
       ),
     ].some((label) => label && named({ id: "", label: `: ${label}` }));
     const wants = actor === player && !!verb && mentions(verb, speech) > 0;
+    // Whoever the player named with a free use has it before the others: a friend sent in with one struck without it
+    // (Sonnet Fate playtest, 2026-12-29).
+    const claimed = (option: CyaOption) => queue.filter((id) => named(option, spokenOf.get(id) ?? "") > 0);
+    const placeFor = (option: CyaOption) => {
+      const claims = claimed(option);
+      return [...claims, ...queue.filter((id) => !claims.includes(id))].indexOf(actor);
+    };
+    const friends = actor !== player && queue.includes(actor) ? (spokenOf.get(actor) ?? "") : "";
     for (let step = 0; state.asking && step < 40; step++) {
       const { asking } = state;
       // One free use of an aspect is one roll better: the first of the party has it, and the player comes first.
       const free = (option: CyaOption) => {
         const [what = "", how, id] = option.id.split("~") as [string?, string?, string?];
-        if (!/^(?:invoke|again)$/u.test(what) || how !== "free" || !queue.includes(actor)) return Infinity;
-        return base.openings.find((one) => one.id === id)?.free?.party ?? Infinity;
+        if (!/^(?:invoke|again)$/u.test(what) || how !== "free") return Infinity;
+        const left = base.openings.find((one) => one.id === id)?.free?.party ?? Infinity;
+        // (what is promised to somebody's own blow is not spent on a defense as well)
+        return queue.includes(actor) || !asking.unit || !queue.includes(asking.unit)
+          ? left
+          : left > claimed(option).length
+            ? Infinity
+            : -1;
       };
-      const options = asking.options.filter((one) => !one.off && free(one) > queue.indexOf(actor));
+      const options = asking.options.filter((one) => !one.off && free(one) > placeFor(one));
       const best = options.length > 1 ? provider.decide(ctx, asking, options) : options[0]?.id;
       let picked: CyaOption | undefined = options.find((one) => one.id === best) ?? options[0];
       if (asking.kind === "spend" && asking.unit === player && options.some(invoking)) {
         const open = actor === player ? options.filter((one) => invoking(one) && !invoked.has(aspectOf(one))) : [];
-        const [spoken] = open.filter(named).sort((a, b) => named(b) - named(a));
+        const [spoken] = open.filter((one) => named(one) > 0).sort((a, b) => named(b) - named(a));
         const any = wants && !invoked.size && !namesOne ? open[0] : undefined;
         picked = spoken ?? any ?? options.find((one) => one.id === "keep") ?? picked;
+        if (picked && invoking(picked)) invoked.add(aspectOf(picked));
+      } else if (asking.kind === "spend" && asking.unit === actor && friends && options.some(invoking)) {
+        const [spoken] = options
+          .filter((one) => invoking(one) && !invoked.has(aspectOf(one)) && named(one, friends) > 0)
+          .sort((a, b) => named(b, friends) - named(a, friends));
+        picked = spoken ?? picked;
         if (picked && invoking(picked)) invoked.add(aspectOf(picked));
       } else if (
         asking.kind === "spend" &&
