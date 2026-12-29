@@ -2448,7 +2448,17 @@ export function rulesetSymbolSpendBudget(
   const poolRoom = (spend: RulesetSymbolSpend): number => {
     const { id, by, on } = spend.pool!;
     const holder = rulesetSymbolSpendHolder(state, actor, target, on);
-    if (!holder?.sheet) return 0;
+    if (!holder) return 0;
+    if (!holder.sheet) {
+      // A creature's own, or out of its health (1.919). Nobody strikes themselves down with their own attack.
+      if (!definition.combat?.symbols?.creaturePools?.includes(id)) return 0;
+      const own = holder.pools?.[id];
+      const gone = moved.get(`${holder.id}|${id}`) ?? 0;
+      if (own) return Math.max(0, by > 0 ? own.max - own.value - gone : own.value + gone - (holder === actor ? 1 : 0));
+      if (by > 0) return 0;
+      const health = rulesetCombatHealth(definition, definition.combat, holder).value;
+      return Math.max(0, health + gone - (holder === actor ? 1 : 0));
+    }
     const pool = readRulesetLive(definition, holder.sheet.build, holder.sheet.live, holder.sheet.items).pools.find(
       (one) => !one.listId && one.key === id,
     );
@@ -2461,6 +2471,12 @@ export function rulesetSymbolSpendBudget(
       if (on === undefined) continue;
       const holder = rulesetSymbolSpendHolder(state, actor, target, on);
       if (!holder || holder.defeated) return 0;
+    }
+    // A budget is given on one's own turn, and only as often as the turn's limit allows (1.919).
+    if (spend.gives) {
+      if (state.order[state.turn] !== actor.id) return 0;
+      const limit = spend.gives.limit ? actor.limits?.[spend.gives.limit] : undefined;
+      if (limit) return Math.min(spend.max, Math.max(0, limit.max - limit.spent));
     }
     if (spend.condition) {
       const holder = rulesetSymbolSpendHolder(state, actor, target, spend.condition.on)!;
@@ -2535,7 +2551,7 @@ export function rulesetSymbolSpendStanding(
   by: RulesetSymbolSpend["by"],
   hit: boolean,
 ): { chosen: RulesetSymbolSpendPick[]; choices: RulesetSymbolSpend[]; engine: RulesetSymbolSpendPick[] } | undefined {
-  const combat = definition.combat && rulesetCombatForBlow(definition.combat, held.roll.criticalCost);
+  const combat = definition.combat && rulesetCombatForBlow(definition.combat, held.roll.criticalCost, held.roll.buys);
   const symbols = held.roll.symbols;
   const actor = rulesetCombatant(state, rollerId);
   const target = rulesetCombatant(state, held.targetId);
@@ -4159,6 +4175,9 @@ function itemAttackActions(
         : {}),
       ...(criticalCost ? { criticalCost } : {}),
       ...(pierce ? { pierce } : {}),
+      ...(attack.buys ? { buys: [...attack.buys] } : {}),
+      ...(attack.engaged ? { engaged: attack.engaged } : {}),
+      ...(attack.injuryPlus ? { injuryPlus: attack.injuryPlus } : {}),
       ...(attack.armorDivisor ? { armorDivisor: attack.armorDivisor } : {}),
       ...(attack.spendsDefense ? { spendsDefense: attack.spendsDefense } : {}),
       ...(ammo ? { ammo: riders ? { ...ammo, riders } : ammo } : {}),
@@ -4863,6 +4882,7 @@ function mechanicsAction(
   if (mechanics.targetsUpTo) action.targetsUpTo = mechanics.targetsUpTo;
   // Clears growth where it lands (1.318).
   if (mechanics.clears) action.clears = mechanics.clears;
+  if (mechanics.needsCheck) action.needsCheck = structuredClone(mechanics.needsCheck);
   if (mechanics.oncePerTarget)
     action.oncePerTarget = {
       until: mechanics.oncePerTarget.until,
@@ -5905,6 +5925,9 @@ function blockActions(
     ...(action.upgrades ? { upgrades: action.upgrades } : {}),
     ...(action.criticalCost ? { criticalCost: action.criticalCost } : {}),
     ...(action.pierce ? { pierce: action.pierce } : {}),
+    ...(action.buys ? { buys: [...action.buys] } : {}),
+    ...(action.engaged ? { engaged: action.engaged } : {}),
+    ...(action.injuryPlus ? { injuryPlus: action.injuryPlus } : {}),
     ...(action.armorDivisor ? { armorDivisor: action.armorDivisor } : {}),
     ...(action.spendsDefense ? { spendsDefense: action.spendsDefense } : {}),
     ...(action.autoHit ? { autoHit: true } : {}),
@@ -6308,6 +6331,9 @@ function sheetCombatant(
         input.roll,
         resolveRulesetValueRef(definition, build, combat.initiative.pool, evaluated) +
           fightAdjust(definition, build, evaluated, combat.initiative.pool),
+        combat.initiative.upgrades
+          ? resolveRulesetValueRef(definition, build, combat.initiative.upgrades, evaluated)
+          : undefined,
       )
     : { roll: input.initiativeRoll, modifier, total: sumOf(input.initiativeRoll) + modifier };
   const saves: Record<string, number> = {};
@@ -6335,6 +6361,13 @@ function sheetCombatant(
         ]),
       )
     : undefined;
+  // How many of a symbol check's dice are upgraded (1.919).
+  const upgraded = (combat.checks ?? []).flatMap((check) =>
+    check.upgrades
+      ? [[check.id, Math.max(0, Math.round(resolveRulesetValueRef(definition, build, check.upgrades, evaluated)))]]
+      : [],
+  );
+  const checkUpgrades = upgraded.length ? (Object.fromEntries(upgraded) as Record<string, number>) : undefined;
   const abilities = (combat.abilities ?? []).map((source, index) =>
     abilityActions(definition, combat, source, index, build, catalogs, evaluated, perCell, input.items),
   );
@@ -6916,6 +6949,7 @@ function sheetCombatant(
     ...(hardness > 0 ? { hardness } : {}),
     ...(defends ? { defends } : {}),
     ...(limits ? { limits } : {}),
+    ...(checkUpgrades ? { checkUpgrades } : {}),
     speed: combat.economy.movement ? resolveRulesetValueRef(definition, build, combat.economy.movement, evaluated) : 0,
     // Ways of moving besides walking, off the same sheet (1.113). Nought is not moving that way.
     ...(() => {
@@ -8317,6 +8351,9 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
             }
           : {}),
         ...(block.guard && combat.symbols?.guard ? { guard: { ...block.guard } } : {}),
+        ...(block.pools && combat.symbols?.creaturePools
+          ? { pools: Object.fromEntries(Object.entries(block.pools).map(([id, max]) => [id, { value: max, max }])) }
+          : {}),
         ...(block.hardness && rulesetCombatIsPool(combat) ? { hardness: block.hardness } : {}),
         ...(typeof block.defend === "number" && combat.pool?.defend?.rolls
           ? { defends: [{ label: combat.pool.defend.label, dice: block.defend }] }
@@ -9123,8 +9160,10 @@ export function rulesetPoolInitiative(
   combat: RulesetCombat,
   roll: RulesetCombatRoller,
   dice: number,
+  /** How many of them are upgraded in a symbol fight (1.919). */
+  upgrades?: number,
 ): { roll: number[]; modifier: number; total: number } {
-  const thrown = throwRulesetCombatPool(definition, roll, dice);
+  const thrown = throwRulesetCombatPool(definition, roll, dice, "normal", undefined, upgrades);
   return { roll: thrown.rolls, modifier: dice, total: thrown.successes + (combat.initiative.plus ?? 0) };
 }
 

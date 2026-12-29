@@ -7549,6 +7549,23 @@ const attackAgainstSchema = z
     }
   });
 
+const catalogSymbolCheckSchema = z
+  .object({
+    check: sheetId,
+    difficulty: z.number().int().min(0).max(12),
+    hurt: z
+      .object({ half: z.number().int().min(1).max(6).optional(), down: z.number().int().min(1).max(6).optional() })
+      .strict()
+      .optional(),
+    perSuccess: z.number().int().min(1).max(20).optional(),
+    restore: z.object({ pool: sheetId, symbol: sheetId }).strict().optional(),
+    value: z
+      .object({ every: z.number().int().min(1).max(10) })
+      .strict()
+      .optional(),
+  })
+  .strict();
+
 const catalogMechanicsObject = z
   .object({
     kind: z.enum(["attack", "heal", "buff", "debuff", "utility", "rider"]),
@@ -7639,6 +7656,12 @@ const catalogMechanicsObject = z
     /** Added to `amount`, read off the user's sheet as the entry is used (Capability API 1.83): 5e's
      *  Second Wind heals 1d10 plus the fighter's level. Needs an amount. */
     amountAdd: rulesetValueRefSchema.optional(),
+    /** Its user makes this check of `combat.checks` first, in a `symbol-pool` fight (Capability API 1.919), and it does
+     *  nothing where that fails. `difficulty` is the dice against it, with `hurt.half` more where its first target has
+     *  lost over half their health and `hurt.down` where they are down. What the result adds: `perSuccess` to the amount
+     *  healed, for each net success; `restore`, a point of a live pool for each of a symbol; `value`, the number of the
+     *  conditions it puts on, one and one more for each `every` successes past the first. */
+    needsCheck: catalogSymbolCheckSchema.optional(),
     damageType: promptSafeText(40).optional(),
     /** More amounts on the same blow, beside `amount`, each rolled and typed on its own. */
     plus: z.array(catalogPlusClauseSchema).max(RULESET_DAMAGE_MAX_PLUS).optional(),
@@ -9669,6 +9692,11 @@ const creatureActionFullSchema = z
      *  this attack, in place of the spend's own cost, and how much soak it goes through. */
     criticalCost: z.number().int().min(1).max(10).optional(),
     pierce: z.number().int().min(1).max(100).optional(),
+    /** In a `symbol-pool` fight (Capability API 1.919): the `named` spends its symbols may buy, the difficulty dice more
+     *  that a shot at somebody beside the shooter meets, and what it adds to the injury throw of a critical hit. */
+    buys: uniqueIds(6).optional(),
+    engaged: z.number().int().min(1).max(6).optional(),
+    injuryPlus: z.number().int().min(1).max(100).optional(),
     /** The target's armor is divided by this before it takes anything off (Capability API 1.919). */
     armorDivisor: z.number().min(0.1).max(100).optional(),
     /** Rolls of `combat.attackRoll.defend` its user has not until their next turn once it struck (Capability API 1.919):
@@ -10945,6 +10973,8 @@ const creatureFields = {
     })
     .strict()
     .optional(),
+  /** What it has of the live pools `combat.symbols.creaturePools` names (Capability API 1.919): a leader's strain. */
+  pools: z.record(sheetId, z.number().int().min(1).max(1000)).optional(),
   /** In a pool fight where a style spends initiative: a spending blow whose dice are below this lands
    *  and does nothing. */
   hardness: z.number().int().min(0).max(100).optional(),
@@ -12091,6 +12121,9 @@ export interface RulesetItemAttackMode {
   target?: number;
   targets?: number;
   moreHits?: { per: number; most: number };
+  difficulty?: number;
+  buys?: string[];
+  withOther?: true;
   range?: { normal: number; long?: number };
   plus?: RulesetItemPlusClause[];
   line?: {
@@ -12125,6 +12158,12 @@ const itemAttackModeSchema: z.ZodType<RulesetItemAttackMode, unknown> = z
       .object({ per: z.number().int().min(1).max(20), most: z.number().int().min(2).max(100) })
       .strict()
       .optional(),
+    /** In a `symbol-pool` fight (Capability API 1.919): the difficulty dice more it meets in this mode, and the `named`
+     *  spends its symbols may buy beside the weapon's own. */
+    difficulty: z.number().int().min(1).max(6).optional(),
+    buys: uniqueIds(6).optional(),
+    /** Only while its user holds another weapon that has such a mode too (Capability API 1.919): two weapons at once. */
+    withOther: z.literal(true).optional(),
     /** How far it reaches in this mode, in the ruleset's own distance (Capability API 1.190):
      *  a javelin of lightning hurled as a bolt to 120 feet. */
     range: z
@@ -12420,6 +12459,11 @@ export const rulesetItemAttackSchema = z
      *  this weapon, in place of the spend's own cost, and how much soak it goes through. */
     criticalCost: orItemStat(z.number().int().min(1).max(10)).optional(),
     pierce: orItemStat(z.number().int().min(1).max(100)).optional(),
+    /** In a `symbol-pool` fight (Capability API 1.919): the `named` spends its symbols may buy, the difficulty dice more
+     *  that a shot at somebody beside the shooter meets, and what it adds to the injury throw of a critical hit. */
+    buys: uniqueIds(6).optional(),
+    engaged: z.number().int().min(1).max(6).optional(),
+    injuryPlus: z.number().int().min(1).max(100).optional(),
     /** The target's armor is divided by this before it takes anything off (Capability API 1.919), with
      *  `combat.attackRoll.armor`: a laser's 2. */
     armorDivisor: z.number().min(0.1).max(100).optional(),
@@ -14202,7 +14246,8 @@ const combatModifierBaseSchema = z
      *  taken a turn in the fight (Capability API 1.544): 5e's Assassinate and a bugbear's Surprise
      *  Attack. `unaware` (Capability API 1.918) is a target that is surprised, that cannot act, or that does
      *  not see its attacker: a back-stab. */
-    whenTarget: z.enum(["surprised", "not-yet-acted", "unaware"]).optional(),
+    /** `only-foe-engaged` (Capability API 1.919): the one foe within reach of the holder, with nobody else beside them. */
+    whenTarget: z.enum(["surprised", "not-yet-acted", "unaware", "only-foe-engaged"]).optional(),
     /** The holder's own attacks or damage only at a target holding one of these conditions that the
      *  holder put on them (Capability API 1.553): 5e's Grappler, "advantage on attack rolls against a
      *  creature you are grappling", `["grappled"]`. */
@@ -14213,6 +14258,10 @@ const combatModifierBaseSchema = z
     /** The highest skill an attack is rolled at while this holds (Capability API 1.919), with `attackRoll.under`: 9 for a
      *  blow struck on the run. The holder's own attacks only. */
     skillMost: z.number().int().min(1).max(1000).optional(),
+    /** In a `symbol-pool` fight (Capability API 1.919), what a flat change is in dice. On `attacks`, `"upgrade"`: so many of
+     *  the holder's own dice are upgraded. On `defense`, `"upgrade"`: so many of the difficulty dice against them are;
+     *  `"setback"`: so many setback dice are thrown with the attack instead of more difficulty dice. */
+    as: z.enum(["upgrade", "setback"]).optional(),
     /** Half or double speed rounds up (Capability API 1.919). */
     round: z.literal("up").optional(),
     /** What a card says it does, in place of the phrase the Engine composes from the rest (Capability
@@ -14226,6 +14275,12 @@ const combatModifierBaseSchema = z
       add("whenTarget", '"whenTarget" narrows the holder\'s own attacks or damage');
     if (modifier.targetHoldsFromSelf !== undefined && modifier.to !== "attacks" && modifier.to !== "damage")
       add("targetHoldsFromSelf", '"targetHoldsFromSelf" narrows the holder\'s own attacks or damage');
+    if (
+      modifier.as &&
+      (modifier.flat === undefined ||
+        !(modifier.to === "defense" || (modifier.to === "attacks" && modifier.as === "upgrade")))
+    )
+      add("as", '"as" says what a flat change to defense or to the holder\'s own attacks is in dice');
     if (modifier.critical && modifier.to !== "attacks")
       add("critical", '"critical" makes the holder\'s hits criticals');
     if (modifier.afterHitBy && modifier.to !== "defense")
@@ -16780,7 +16835,15 @@ export type RulesetItemRequirement = z.infer<typeof rulesetItemRequirementSchema
 
 /** A number a contest reads for whoever takes part in it: a value off the sheet, read once when the
  *  fight begins, the way a defense or a save is. A creature written in plain numbers gives its own. */
-const combatCheckSchema = z.object({ id: sheetId, label, value: rulesetValueRefSchema }).strict();
+const combatCheckSchema = z
+  .object({
+    id: sheetId,
+    label,
+    value: rulesetValueRefSchema,
+    /** How many of its dice are upgraded, in a `symbol-pool` fight (Capability API 1.919). */
+    upgrades: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+  })
+  .strict();
 
 /** A condition a contest's result puts on. `rounds` gives it a clock; without one it lasts until
  *  something ends it. `value` (Capability API 1.862) is the number it goes on at, for a condition that
@@ -17611,6 +17674,17 @@ const combatSymbolSpendSchema = z
       .object({ id: sheetId, by: z.number().int().min(-20).max(20), on: symbolSpendOnSchema })
       .strict()
       .optional(),
+    /** The hit strikes once more for each time it is bought (Capability API 1.919), for the same harm, less soak again:
+     *  automatic fire, or the second of two weapons. Needs `when: "hit"`. */
+    strikes: z.literal(true).optional(),
+    /** The attacker has this much more of a budget for the turn (Capability API 1.919). `limit` is a pool of
+     *  `combat.spendLimits` that one purchase counts against as one point spent. */
+    gives: z
+      .object({ budget: sheetId, count: z.number().int().min(1).max(3), limit: sheetId.optional() })
+      .strict()
+      .optional(),
+    /** Bought only with an attack whose `buys` names it (Capability API 1.919): a mace's Disorient. */
+    named: z.literal(true).optional(),
     /** What the AI weighs it at, in points of harm, in place of what it works out from the effects. */
     worth: z.number().min(0).max(100).optional(),
     text: promptSafeText(200).optional(),
@@ -17634,7 +17708,7 @@ const combatSymbolsSchema = z
       .object({ all: rulesetValueRefSchema.optional(), byKind: z.record(z.string(), rulesetValueRefSchema).optional() })
       .strict()
       .optional(),
-    spends: z.array(combatSymbolSpendSchema).min(1).max(16).optional(),
+    spends: z.array(combatSymbolSpendSchema).min(1).max(24).optional(),
     /** What distance does to a shot on a board (Capability API 1.885): the first band reaching the target adds its
      *  `difficulty` to the dice thrown against it, or takes them off below none. Past the last, the last holds. */
     bands: z
@@ -17659,6 +17733,22 @@ const combatSymbolsSchema = z
       .optional(),
     /** Cover is thrown as setback dice in place of difficulty dice (Capability API 1.885). */
     coverAs: z.literal("setback").optional(),
+    /** An upgrade past the last die adds a die, and the one after that upgrades it (Capability API 1.919), on either
+     *  side of a throw. Without it, upgrades past the last die are lost. */
+    upgradesPast: z.literal(true).optional(),
+    /** How many difficulty dice are upgraded for a shot at somebody who has a friend of the shooter beside them
+     *  (Capability API 1.919), on a board. */
+    intoMelee: z.number().int().min(1).max(3).optional(),
+    /** Live pools that somebody without a sheet loses too, to a spend or an injury (Capability API 1.919): out of
+     *  their own `pools` where their block has them, falling when none is left, and otherwise out of their health. */
+    creaturePools: uniqueIds(4).optional(),
+    /** Creatures of these threat tiers fight as groups (Capability API 1.919): those of one kind on one side, `upTo`
+     *  to a group. The first of a group to use the turn's main budget in a round acts for all of them, with one more of
+     *  its attack's dice upgraded for each other member still standing; the others only move until the next round. */
+    groups: z
+      .object({ tiers: uniqueIds(8), upTo: z.number().int().min(2).max(12) })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -17672,6 +17762,14 @@ const combatInjuriesSchema = z
     label,
     dice: catalogDice,
     perHeld: z.number().int().min(0).max(100).default(0),
+    /** Added for each time past the first that one hit was made a critical one (Capability API 1.919). */
+    again: z.number().int().min(1).max(100).optional(),
+    /** Read off sheets: added where its holder dealt the hit (`worse`), taken off where they suffer it (`spared`)
+     *  (Capability API 1.919). */
+    worse: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+    spared: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+    /** Creatures of these threat tiers are killed by a critical hit, with nothing thrown (Capability API 1.919). */
+    fells: uniqueIds(8).optional(),
     track: sheetId.optional(),
     onDown: z.literal(true).optional(),
     results: z
@@ -17834,6 +17932,8 @@ const combatObjectSchema = z
         modifier: rulesetValueRefSchema.optional(),
         pool: rulesetValueRefSchema.optional(),
         plus: z.number().int().min(0).max(100).optional(),
+        /** How many dice of `pool` are upgraded, in a `symbol-pool` fight (Capability API 1.919). */
+        upgrades: rulesetValueRefSchema.optional(),
         /** `round` throws everybody's initiative again as each new round begins, and the order
          *  follows it. Once for the whole fight when left out. */
         each: z.enum(["fight", "round"]).optional(),
@@ -22222,6 +22322,9 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         if (guard.upgrades && !resolution.difficulty.upgrade)
           issue(at("symbols", "guard", "upgrades"), "The ruleset has no upgraded difficulty dice");
       }
+      for (const [index, pool] of (combat.symbols.creaturePools ?? []).entries())
+        if (!sheet.live.pools.some((one) => one.id === pool))
+          issue(at("symbols", "creaturePools", index), `Unknown pool "${pool}"`);
       if (combat.symbols.coverAs && !(combat.cover && resolution.setback))
         issue(at("symbols", "coverAs"), "Cover thrown as setback dice needs combat.cover and setback dice");
       combat.symbols.bands?.forEach((band, index, bands) => {
@@ -22266,9 +22369,24 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
           !spend.track &&
           !spend.boost &&
           !spend.setback &&
-          !spend.pool
+          !spend.pool &&
+          !spend.strikes &&
+          !spend.gives
         ) {
-          issue(path(), "A spend buys something: damage, critical, condition, track, pool, boost or setback");
+          issue(
+            path(),
+            "A spend buys something: damage, critical, condition, track, pool, boost, setback, strikes or gives",
+          );
+        }
+        // Another strike and a budget are the attacker's (1.919).
+        if (spend.strikes && (spend.when !== "hit" || spend.by !== "attacker"))
+          issue(path("strikes"), "Another strike is bought by the attacker on a hit");
+        if (spend.gives) {
+          if (spend.by !== "attacker") issue(path("gives"), "A budget is given to the attacker");
+          if (!combat.economy.budgets.some((one) => one.id === spend.gives!.budget))
+            issue(path("gives", "budget"), `Unknown budget "${spend.gives.budget}"`);
+          if (spend.gives.limit && !combat.spendLimits?.some((one) => one.pool === spend.gives!.limit))
+            issue(path("gives", "limit"), `"${spend.gives.limit}" has no combat.spendLimits`);
         }
         if (spend.pool) {
           if (!sheet.live.pools.some((pool) => pool.id === spend.pool!.id))
@@ -22298,8 +22416,9 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
             `"${twin.id}" already puts that condition, or one of its kind, on the same one; one throw lands one`,
           );
         }
-        // A condition and a critical land once however many copies are bought, so one is all a throw buys.
-        if ((spend.condition || spend.critical) && spend.max > 1) {
+        // A condition and a critical land once however many copies are bought, so one is all a throw buys. A critical
+        // again counts where the ruleset's injuries say so (1.919).
+        if ((spend.condition || (spend.critical && !combat.injuries?.again)) && spend.max > 1) {
           issue(path("max"), "A condition or a critical lands once, so a spend that gives one is bought at most once");
         }
         if (spend.boost && !resolution.boost) issue(path("boost"), "The ruleset's symbol pool has no boost dice");
@@ -22446,7 +22565,8 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     if (shock && !shock.value) issue(at("wounded", "shock"), "The condition shock puts on holds a value");
     if (combat.wounded?.major) checkRef(combat.wounded.major.check, at("wounded", "major", "check"), derivedIds);
     if (combat.wounded?.major?.bonus) checkRef(combat.wounded.major.bonus, at("wounded", "major", "bonus"), derivedIds);
-    if (combat.wounded?.shock?.unless) checkRef(combat.wounded.shock.unless, at("wounded", "shock", "unless"), derivedIds);
+    if (combat.wounded?.shock?.unless)
+      checkRef(combat.wounded.shock.unless, at("wounded", "shock", "unless"), derivedIds);
     for (const id of [...Object.keys(rolled?.defend?.retreat ?? {}), ...(combat.wounded?.slowed?.rolls ?? [])])
       if (!rolled?.defend?.rolls.some((roll) => roll.id === id))
         issue(at("attackRoll", "defend"), `"${id}" is none of the defense rolls`);
@@ -22658,6 +22778,8 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     };
     if (combat.injuries) {
       const { track, results } = combat.injuries;
+      if (combat.injuries.worse) checkRef(combat.injuries.worse, at("injuries", "worse"), derivedIds);
+      if (combat.injuries.spared) checkRef(combat.injuries.spared, at("injuries", "spared"), derivedIds);
       const counted = track !== undefined ? sheet.live.tracks.find((one) => one.id === track) : undefined;
       if (track !== undefined && (!counted || counted.kinds))
         issue(at("injuries", "track"), `"${track}" is not a plain live track`);
@@ -22725,7 +22847,11 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     // Contests: the checks they read, the budget they spend and the conditions they touch all exist,
     // and what they measure in distance needs a cell to measure it in.
     const contestChecks = unique(combat.checks ?? [], at("checks"), "contest check");
-    combat.checks?.forEach((check, index) => checkRef(check.value, at("checks", index, "value"), derivedIds));
+    combat.checks?.forEach((check, index) => {
+      checkRef(check.value, at("checks", index, "value"), derivedIds);
+      if (check.upgrades) checkRef(check.upgrades, at("checks", index, "upgrades"), derivedIds);
+    });
+    if (combat.initiative.upgrades) checkRef(combat.initiative.upgrades, at("initiative", "upgrades"), derivedIds);
     unique(combat.contests ?? [], at("contests"), "contest");
     if (combat.standard?.includes("search") && !combat.hiding)
       issue(at("standard"), "Search looks for whoever is hiding, so it needs combat.hiding");
@@ -28745,6 +28871,13 @@ export function rulesetCatalogEntryIssues(
           ? `Unknown size "${mechanics.targetsUpTo}"`
           : '"targetsUpTo" reads combat.sizes, so the block declares "sizes" too',
       );
+    }
+    if (mechanics?.needsCheck && definition.combat) {
+      const { check, restore } = mechanics.needsCheck;
+      if (!definition.combat.checks?.some((one) => one.id === check))
+        add([index, "mechanics", "needsCheck", "check"], `Unknown check "${check}"`);
+      if (restore && !definition.sheet.live.pools.some((one) => one.id === restore.pool))
+        add([index, "mechanics", "needsCheck", "restore", "pool"], `Unknown pool "${restore.pool}"`);
     }
     if (mechanics?.oncePerTarget && !definition.rests.some((one) => one.id === mechanics.oncePerTarget!.until)) {
       add([index, "mechanics", "oncePerTarget", "until"], `Unknown rest "${mechanics.oncePerTarget.until}"`);

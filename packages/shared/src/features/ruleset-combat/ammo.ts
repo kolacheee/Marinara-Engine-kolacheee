@@ -56,6 +56,8 @@ export function rulesetModedAction(
     ...(mode.target !== undefined && base !== undefined ? { target: base + mode.target } : {}),
     ...(mode.targets !== undefined ? { targets: { ...action.targets, count: mode.targets } } : {}),
     ...(mode.moreHits ? { moreHits: mode.moreHits } : {}),
+    ...(mode.difficulty ? { difficulty: (action.difficulty ?? 0) + mode.difficulty } : {}),
+    ...(mode.buys ? { buys: [...new Set([...(action.buys ?? []), ...mode.buys])] } : {}),
     ...(mode.aim ? { aim: mode.aim } : {}),
     // A sequence without the steps its maker left out (1.643).
     ...(mode.skips && action.sequence

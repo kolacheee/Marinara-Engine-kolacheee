@@ -55,10 +55,12 @@ export function throwRulesetCombatPool(
   mode: RulesetCombatRollMode = "normal",
   /** A per-die target of this throw's own (a weapon's), held to what the ruleset allows. */
   threshold?: number,
+  /** How many of a symbol pool's dice are upgraded (1.919). */
+  upgrades?: number,
 ): RulesetCombatPoolThrow {
   // A symbol pool (1.382) throws its own dice, against none, and counts its net successes.
   if (definition.resolution.kind === "symbol-pool") {
-    const thrown = throwRulesetSymbolPool(definition, roll, { dice, mode });
+    const thrown = throwRulesetSymbolPool(definition, roll, { dice, mode, ...(upgrades ? { upgrades } : {}) });
     return { rolls: thrown.rolls, successes: thrown.successes, botch: false, target: 0, dice: thrown.dice };
   }
   const once = () => {

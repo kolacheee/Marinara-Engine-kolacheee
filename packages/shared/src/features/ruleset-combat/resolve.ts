@@ -272,6 +272,9 @@ import {
   rulesetMarkHexes,
 } from "./grid.js";
 import {
+  rulesetActionCheckDice,
+  rulesetGroupOf,
+  rulesetOwnUpgrades,
   rulesetAttackModifierReaches,
   rulesetTargetMoment,
   RULESET_READY_OPTION_PREFIX,
@@ -522,6 +525,8 @@ import { rulesetPastArmor, rulesetUnderCritical, rulesetUnderMishap } from "./un
 interface RulesetCombatContext {
   /** How many shots of the attack being made hit (1.919), where it is more than one. */
   severalHits?: number;
+  /** How many more times the hit being made strikes (1.919), bought with its symbols. */
+  strikesMore?: number;
   /** The place in its maker's turn the attack being resolved takes (1.856), from 1. Absent for an attack
    *  that takes none, which gives up nothing. Set where the attack is counted, carried with it when it
    *  is held, and read by its roll. */
@@ -4189,10 +4194,10 @@ function spendSymbols(
   hit: boolean,
   /** What a side that chose for itself (1.382) chose. The Engine picks for a side not here. */
   chosen: NonNullable<RulesetHeldAttack["roll"]["spends"]> = {},
-  criticalCost?: number,
-): { damage: number; critical: boolean } {
-  const combat = rulesetCombatForBlow(ctx.combat, criticalCost);
-  const out = { damage: 0, critical: false };
+  blow: Pick<RulesetCombatAction, "criticalCost" | "buys"> = {},
+): { damage: number; critical: number; strikes: number } {
+  const combat = rulesetCombatForBlow(ctx.combat, blow.criticalCost, blow.buys);
+  const out = { damage: 0, critical: 0, strikes: 0 };
   const whom = (on: "attacker" | "target" | "attacker-ally" | "target-ally") =>
     rulesetSymbolSpendHolder(ctx.state, actor, target, on);
   const apply = (picks: RulesetSymbolSpendPick[], chooser: RulesetCombatant) => {
@@ -4215,7 +4220,15 @@ function spendSymbols(
         ...(spend.critical ? { critical: true as const } : {}),
       });
       if (spend.damage) out.damage += spend.damage * times;
-      if (spend.critical) out.critical = true;
+      if (spend.critical) out.critical += times;
+      if (spend.strikes) out.strikes += times;
+      if (spend.gives) {
+        const { budget, count, limit } = spend.gives;
+        const left = (chooser.budgets[budget] ?? 0) + count * times;
+        chooser.budgets[budget] = left;
+        if (limit) countRulesetSpend(chooser, [{ pool: limit, amount: times }]);
+        ctx.events.push({ type: "gives", actorId: chooser.id, optionId: spend.id, label: spend.label, budget, left });
+      }
       for (const [rule, key] of [
         [spend.boost, "boost"],
         [spend.setback, "setback"],
@@ -4271,7 +4284,34 @@ function movePool(
   sourceId: string,
   on: string,
 ): void {
-  if (!target.sheet || by === 0) return;
+  if (by === 0) return;
+  if (!target.sheet) {
+    // Somebody without a sheet (1.919): out of the pool their block gives them, or else out of their health.
+    if (!ctx.combat.symbols?.creaturePools?.includes(pool)) return;
+    const own = target.pools?.[pool];
+    const harm = (amount: number) =>
+      applyDamage(ctx, target, {
+        sourceId,
+        label: on,
+        rolls: [],
+        flat: amount,
+        amount,
+        ignoresResistance: true as const,
+      });
+    if (!own) {
+      if (by < 0) harm(-by);
+      return;
+    }
+    const value = Math.max(0, Math.min(own.max, own.value + by));
+    const amount = Math.abs(value - own.value);
+    if (amount === 0) return;
+    own.value = value;
+    if (by > 0) return;
+    const label = ctx.definition.sheet.live.pools.find((one) => one.id === pool)?.label ?? pool;
+    ctx.events.push({ type: "spend", actorId: target.id, pool, label, amount, on, lost: true });
+    if (value === 0) harm(healthOf(ctx, target).value);
+    return;
+  }
   if (by > 0) {
     restorePool(ctx, target, pool, { sourceId, rolls: [], flat: by, amount: by });
     return;
@@ -4286,13 +4326,30 @@ function movePool(
 
 /** Thrown on the ruleset's table of injuries (1.885), for a critical hit or for being dropped: the dice, and more for
  *  every injury they already have. */
-function injure(ctx: RulesetCombatContext, target: RulesetCombatant, sourceId: string): void {
+function injure(
+  ctx: RulesetCombatContext,
+  target: RulesetCombatant,
+  sourceId: string,
+  /** What the blow adds (1.919), and how many times over it was made critical. */
+  blow: { plus?: number; criticals?: number } = {},
+): void {
   const table = ctx.combat.injuries;
   const dice = table ? parseRulesetCombatDice(table.dice) : null;
   if (!table || !dice || target.object || target.defeated) return;
+  // Too slight to be thrown for (1.919): a critical hit is the end of it.
+  if (blow.criticals && !target.sheet && target.block?.tier && table.fells?.includes(target.block.tier)) {
+    slay(ctx, target, sourceId, table.label);
+    return;
+  }
+  const maker = blow.criticals ? rulesetCombatant(ctx.state, sourceId) : undefined;
+  const more =
+    (blow.plus ?? 0) +
+    Math.max(0, (blow.criticals ?? 1) - 1) * (table.again ?? 0) +
+    (table.worse && maker ? (rulesetHolderValue(ctx.definition, maker, table.worse) ?? 0) : 0) -
+    (table.spared ? (rulesetHolderValue(ctx.definition, target, table.spared) ?? 0) : 0);
   const held = target.sheet && table.track ? trackValue(ctx, target, table.track) : (target.injured ?? 0);
   const rolls = rollRulesetDice(ctx.roll, dice.count, dice.sides);
-  const bonus = dice.flat + held * table.perHeld;
+  const bonus = dice.flat + held * table.perHeld + more;
   const total = sumOf(rolls) + bonus;
   const result = table.results.find((one) => one.upTo === undefined || total <= one.upTo)!;
   ctx.events.push({
@@ -4339,7 +4396,7 @@ function spendAsked(
   symbols: Readonly<Record<string, number>>,
   hit: boolean,
   chosen: NonNullable<RulesetHeldAttack["roll"]["spends"]>,
-  criticalCost?: number,
+  blow: Pick<RulesetCombatAction, "criticalCost" | "buys"> = {},
 ): "attacker" | "target" | undefined {
   const asking = ctx.state.askSpends;
   if (!asking?.length || (ctx.state.window && !ctx.nestHit) || hasFallingAnswer(ctx)) return undefined;
@@ -4354,7 +4411,8 @@ function spendAsked(
       critical: false,
       natural: false,
       symbols: { ...symbols },
-      ...(criticalCost ? { criticalCost } : {}),
+      ...(blow.criticalCost ? { criticalCost: blow.criticalCost } : {}),
+      ...(blow.buys ? { buys: blow.buys } : {}),
       spends: chosen,
     },
     mine: [],
@@ -5999,9 +6057,7 @@ function switchOff(ctx: RulesetCombatContext, holder: RulesetCombatant, index: n
   ctx.events.push({ type: "letFall", actorId: holder.id, condition: held.item.toggle.label, labels: [name] });
 }
 
-type RulesetCriticalResult = NonNullable<
-  NonNullable<RulesetCombat["attackRoll"]>["criticalHits"]
->["results"][number];
+type RulesetCriticalResult = NonNullable<NonNullable<RulesetCombat["attackRoll"]>["criticalHits"]>["results"][number];
 
 /** What a critical hit or a critical miss comes to on the ruleset's table (1.919): thrown, said, and what it puts on
  *  `on` or makes them drop. */
@@ -6164,7 +6220,10 @@ function letFall(
   const things = rulesetThingsToDrop(holder, drops);
   if (!things.length) return;
   holder.dropped = [...(holder.dropped ?? []), ...things];
-  ctx.events.push({ type: "letFall", actorId: holder.id, condition,
+  ctx.events.push({
+    type: "letFall",
+    actorId: holder.id,
+    condition,
     ...(label ? { label } : {}),
     labels: things.map((thing) => thing.label),
   });
@@ -9846,7 +9905,8 @@ function applyChoice(
     return finish();
   }
   // Shown only to say why it can't be used after a walk (1.917).
-  if (option.afterWalk || option.afterStep || option.blocked) return refusal(state, choice.actorId, "unknown-option", choice.optionId);
+  if (option.afterWalk || option.afterStep || option.blocked)
+    return refusal(state, choice.actorId, "unknown-option", choice.optionId);
   // Offered only with an alteration that makes it usable now (1.253).
   if (option.alterNeeded && !alters?.some((alter) => alter.id === option.alterNeeded)) {
     return refusal(state, choice.actorId, "bad-alter", choice.optionId);
@@ -11734,7 +11794,8 @@ function throwCheck(
   if (rulesetCombatIsSymbol(ctx.combat)) {
     // Each side throws its own dice and the more net successes wins (1.382).
     const bonuses = rollBonuses(ctx, checkModifiers());
-    const thrown = throwSymbols(ctx, who, modifier, bonusTotal(bonuses), mode);
+    const upgrades = who.checkUpgrades?.[check];
+    const thrown = throwSymbols(ctx, who, modifier, bonusTotal(bonuses), mode, upgrades ? { upgrades } : {});
     return {
       check,
       rolls: thrown.rolls,
@@ -19381,6 +19442,45 @@ function reflectsAction(
 }
 
 /** The action as it is resolved, its maker and it known to whatever it sets off (1.545). */
+/** The check an action asks of its user first (1.919): the action as its result makes it, more healed or a higher
+ *  number, or none where it failed. */
+function actionCheck(
+  ctx: RulesetCombatContext,
+  actor: RulesetCombatant,
+  action: RulesetCombatAction,
+  targets: RulesetCombatant[],
+): RulesetCombatAction | null {
+  const rule = action.needsCheck!;
+  if (!rulesetCombatIsSymbol(ctx.combat)) return action;
+  const input = rulesetActionCheckDice(ctx.definition, ctx.combat, ctx.state, actor, action, targets[0]);
+  delete actor.symbolDice;
+  const thrown = { ...throwRulesetSymbolPool(ctx.definition, ctx.roll, input), penalty: 0 };
+  const success = thrown.successes >= rulesetSymbolNeeded(ctx.definition);
+  ctx.events.push({
+    type: "actionCheck",
+    actorId: actor.id,
+    optionId: action.id,
+    label: action.label,
+    check: ctx.combat.checks?.find((one) => one.id === rule.check)?.label ?? rule.check,
+    success,
+    successes: thrown.successes,
+    pool: symbolRecord(thrown),
+  });
+  if (rule.restore && targets[0] && !targets[0].defeated) {
+    const points = thrown.symbols[rule.restore.symbol] ?? 0;
+    if (points > 0) movePool(ctx, targets[0], rule.restore.pool, points, actor.id, action.label);
+  }
+  if (!success) return null;
+  const value = rule.value ? 1 + Math.floor((thrown.successes - 1) / rule.value.every) : undefined;
+  return {
+    ...action,
+    ...(action.heal && rule.perSuccess
+      ? { heal: { ...action.heal, flat: action.heal.flat + thrown.successes * rule.perSuccess } }
+      : {}),
+    ...(value !== undefined && action.applies ? { applies: action.applies.map((one) => ({ ...one, value })) } : {}),
+  };
+}
+
 function resolveActionBody(
   ctx: RulesetCombatContext,
   actor: RulesetCombatant,
@@ -19403,6 +19503,10 @@ function resolveActionBody(
   ctx.attackPlace = held ? held.place : pending?.place;
   let result: RulesetHitHold | null;
   try {
+    // A check of its user's own comes first (1.919), and where it fails nothing else happens.
+    const tried = action.needsCheck && !held ? actionCheck(ctx, actor, action, targets) : action;
+    if (!tried) return null;
+    action = tried;
     result = resolveActionBodyIn(ctx, actor, action, targets, payWith, held, styleId, spend);
   } finally {
     if (before) ctx.acting = before;
@@ -20031,6 +20135,10 @@ function resolveActionBodyIn(
     let extraDice = 0;
     // Under `symbol-pool` (1.382), what the hit's successes and its maker's spends add to its harm.
     let symbolHarm = 0;
+    // How many times over they made it critical, and what the hit does, for a second one just like it (1.919).
+    let criticals = 0;
+    let sameHit: { rolls: number[]; flat: number; amount: number } | undefined;
+    delete ctx.strikesMore;
     // What lasted one attack, on either side of it: noted when the roll is made and spent once this
     // blow is over, landed or not, so it counts for the blow's damage as well as its roll.
     let used: { mine: RulesetTrackedCondition[]; theirs: RulesetTrackedCondition[] } | null = null;
@@ -20123,7 +20231,7 @@ function resolveActionBodyIn(
       critical = outcome === "critical";
       if (symbolic && roll.symbols) {
         // Held again for whoever picks their own spends and has not yet (1.382).
-        const asks = spendAsked(ctx, actor, target, roll.symbols, landed, roll.spends ?? {}, action.criticalCost);
+        const asks = spendAsked(ctx, actor, target, roll.symbols, landed, roll.spends ?? {}, action);
         if (asks) {
           return {
             ...held,
@@ -20137,9 +20245,11 @@ function resolveActionBodyIn(
             hit: landed,
           };
         }
-        const bought = spendSymbols(ctx, actor, target, roll.symbols, landed, roll.spends, action.criticalCost);
+        const bought = spendSymbols(ctx, actor, target, roll.symbols, landed, roll.spends, action);
         if (landed) symbolHarm = rulesetSymbolSuccessHarm(ctx.definition, ctx.combat, roll.total) + bought.damage;
         if (landed && bought.critical) critical = true;
+        if (landed) criticals = bought.critical;
+        if (landed) ctx.strikesMore = bought.strikes;
       }
     } else if (action.toHit !== undefined && !action.autoHit) {
       const why: RulesetAttackModeWhy = { up: [], down: [] };
@@ -20180,8 +20290,16 @@ function resolveActionBodyIn(
             action.ability,
           ).filter(({ modifier }) => rulesetAttackModifierReaches(modifier, ctx.state, actor, target, action)),
         );
+        const upgrades =
+          (action.upgrades ?? 0) + rulesetOwnUpgrades(ctx.definition, ctx.combat, ctx.state, actor, target, action);
+        // One of a group acts for all of them this round (1.919).
+        const others = rulesetGroupOf(ctx.combat, ctx.state, actor).filter((one) => one.id !== actor.id);
+        if (others.some((one) => one.groupActed !== ctx.state.round)) {
+          for (const one of others) one.groupActed = ctx.state.round;
+          ctx.events.push({ type: "groupActs", actorId: actor.id, others: others.length });
+        }
         const thrown = throwSymbols(ctx, actor, toHit, bonusTotal(bonuses), mode, {
-          ...(action.upgrades ? { upgrades: action.upgrades } : {}),
+          ...(upgrades ? { upgrades } : {}),
           ...rulesetSymbolAgainst(ctx.combat, ctx.state, actor, target, action, guarded),
         });
         const outcome = thrown.successes >= rulesetSymbolNeeded(ctx.definition) ? "hit" : "miss";
@@ -20225,6 +20343,7 @@ function resolveActionBodyIn(
               natural: false,
               symbols: { ...thrown.symbols },
               ...(action.criticalCost ? { criticalCost: action.criticalCost } : {}),
+              ...(action.buys ? { buys: action.buys } : {}),
             },
             mine: used.mine.map((entry) => entry.condition),
             hurt: [],
@@ -20236,7 +20355,7 @@ function resolveActionBodyIn(
           };
         }
         // Held for whoever picks their own spends (1.382), before anything is spent.
-        const asks = spendAsked(ctx, actor, target, thrown.symbols, landed, {}, action.criticalCost);
+        const asks = spendAsked(ctx, actor, target, thrown.symbols, landed, {}, action);
         if (asks) {
           return {
             targetId: target.id,
@@ -20250,6 +20369,7 @@ function resolveActionBodyIn(
               natural: false,
               symbols: { ...thrown.symbols },
               ...(action.criticalCost ? { criticalCost: action.criticalCost } : {}),
+              ...(action.buys ? { buys: action.buys } : {}),
               spends: { [asks]: [] },
             },
             mine: used.mine.map((entry) => entry.condition),
@@ -20263,10 +20383,12 @@ function resolveActionBodyIn(
             hit: landed,
           };
         }
-        const bought = spendSymbols(ctx, actor, target, thrown.symbols, landed, {}, action.criticalCost);
+        const bought = spendSymbols(ctx, actor, target, thrown.symbols, landed, {}, action);
         if (landed) {
           symbolHarm = rulesetSymbolSuccessHarm(ctx.definition, ctx.combat, thrown.successes) + bought.damage;
-          critical = bought.critical;
+          critical = bought.critical > 0;
+          criticals = bought.critical;
+          ctx.strikesMore = bought.strikes;
         }
       } else if (pooled) {
         // The to-hit number is the pool, what the attacker's conditions add is dice, and the
@@ -20551,12 +20673,7 @@ function resolveActionBodyIn(
             sumOf(rolls) < under!.fumble && (sumOf(rolls) <= under!.critical || sumOf(rolls) <= at);
           let held = answers(against);
           // A step back that makes the difference (1.919).
-          if (
-            !held &&
-            defending.retreat &&
-            answers(against + defending.retreat) &&
-            stepBack(ctx, target, actor)
-          ) {
+          if (!held && defending.retreat && answers(against + defending.retreat) && stepBack(ctx, target, actor)) {
             against += defending.retreat;
             held = true;
             steppedBack = true;
@@ -21231,6 +21348,7 @@ function resolveActionBodyIn(
       const thrown = Math.max(0, rolled.total + sumOf(bonus.rolls) + bonus.flat + symbolHarm - soaked);
       // Never less than the weapon's floor.
       const total = Math.max(thrown, action.damage.floor ?? 0);
+      if (ctx.strikesMore) sameHit = { rolls: [], flat: total, amount: total };
       land({
         sourceId: actor.id,
         label: action.label,
@@ -21536,6 +21654,17 @@ function resolveActionBodyIn(
         });
       }
     }
+    // What its symbols bought another hit with (1.919).
+    for (let n = 0; sameHit && n < (ctx.strikesMore ?? 0) && !target.defeated && healthOf(ctx, target).value > 0; n++) {
+      dealt += applyDamage(ctx, target, {
+        sourceId: actor.id,
+        label: action.label,
+        ...(action.damage?.type ? { damageType: action.damage.type } : {}),
+        ...(action.damage?.qualities ? { qualities: action.damage.qualities } : {}),
+        ...sameHit,
+      });
+    }
+    delete ctx.strikesMore;
     // The rest of the shots that hit with it (1.919), each through the armor on its own.
     const more = action.moreHits && action.damage && action.toHit !== undefined ? (ctx.severalHits ?? 1) - 1 : 0;
     delete ctx.severalHits;
@@ -21573,7 +21702,11 @@ function resolveActionBodyIn(
     if (action.fellsKill && dealt > 0 && target.down && !target.defeated && !target.object)
       slay(ctx, target, actor.id, action.label);
     if (ctx.combat.injuries && dealt > 0) {
-      if (critical) injure(ctx, target, actor.id);
+      if (critical)
+        injure(ctx, target, actor.id, {
+          criticals: Math.max(1, criticals),
+          ...(action.injuryPlus ? { plus: action.injuryPlus } : {}),
+        });
       if (ctx.combat.injuries.onDown && !downBefore && target.down) injure(ctx, target, actor.id);
     }
     // Dropped by this blow (1.677): a giant spider's poison leaves them stable, poisoned and paralyzed.
@@ -23184,7 +23317,15 @@ function rethrowInitiative(definition: RulesetDefinition, combat: RulesetCombat,
     if (combatant.defeated) continue;
     const now = rulesetInitiativeModifierNow(definition, combat, combatant);
     const thrown = combat.initiative.pool
-      ? rulesetPoolInitiative(definition, combat, ctx.roll, now)
+      ? rulesetPoolInitiative(
+          definition,
+          combat,
+          ctx.roll,
+          now,
+          combat.initiative.upgrades
+            ? rulesetHolderValue(definition, combatant, combat.initiative.upgrades)
+            : undefined,
+        )
       : (() => {
           const faces = throwInitiativeDice(combat, ctx.roll);
           return { roll: faces, modifier: now, total: sumOf(faces) + now };
