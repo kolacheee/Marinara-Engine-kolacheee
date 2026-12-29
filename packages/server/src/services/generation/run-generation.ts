@@ -12223,6 +12223,19 @@ export function createGenerationRunner(
                 gmVerbRefusals = verbs.refusals;
                 fullResponse = verbs.content;
               }
+              if (chatMode === "game") {
+                // The rewrite writes rolls of its own, as the draft did: a heal's dice in the story and on the sheet.
+                const session = gameChanceSession ?? createGameTurnChanceSession({ db, chatId: input.chatId });
+                const before = session.diceRolls.length;
+                const rewritten = await runGameTurnChancePass(
+                  fullResponse,
+                  session,
+                  resolveGameTurnPlaceholders,
+                  "placeholder",
+                );
+                fullResponse = rewritten.content;
+                toolDiceRollResults.push(...session.diceRolls.slice(before));
+              }
               contentReplaced = true;
               durationMs = Date.now() - genStartTime;
             }

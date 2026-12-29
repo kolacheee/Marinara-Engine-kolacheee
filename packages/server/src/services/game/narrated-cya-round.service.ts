@@ -306,6 +306,26 @@ const harmIn = (sheets: ReadonlyMap<string, string[]>) =>
       0,
     );
 
+/** Whether a dark die is the highest of a throw, ties going to it where the ruleset says so. */
+function darkLeads({ resolution }: RulesetDefinition, dark: readonly number[], light: readonly number[]): boolean {
+  const [most, other] = [Math.max(0, ...dark), Math.max(0, ...light)];
+  const ties = resolution.kind === "dice-highest" && !!resolution.dark?.ties;
+  return !!dark.length && (most > other || (ties && most === other));
+}
+
+/** Why a roll by itself moved a counter: the ruleset's own mark for a dark die that is the highest. */
+function markedBy(definition: RulesetDefinition, log: readonly CyaLogEntry[], actor: string, counter: string): string {
+  const { resolution, sheet } = definition;
+  if (resolution.kind !== "dice-highest" || !resolution.dark) return "";
+  const roll = log.flatMap((entry) => entry.rolls ?? []).find((one) => one.who === actor && one.dark);
+  const track = sheet.live.tracks.find((one) => one.label === counter)?.id;
+  if (!roll || !resolution.marks?.some((mark) => mark.track === track && mark.on.includes("dark-highest"))) return "";
+  const at = roll.faces.length - (roll.dark ?? 0);
+  return darkLeads(definition, roll.faces.slice(at), roll.faces.slice(0, at))
+    ? ` (a ${resolution.dark.label} die was the highest)`
+    : "";
+}
+
 /** A throw of the fight as the story's dice card shows one. */
 function cardOf(definition: RulesetDefinition, roll: CyaRoll, name: string, dealt: string): SkillCheckResult {
   const { resolution } = definition;
@@ -315,10 +335,15 @@ function cardOf(definition: RulesetDefinition, roll: CyaRoll, name: string, deal
   const highest = resolution.kind === "dice-highest";
   const dark = highest ? (roll.dark ?? 0) : 0;
   const [light, black] = [rolls.slice(0, rolls.length - dark), dark ? rolls.slice(-dark) : []];
+  // Where the highest die decides, what it has to show for any success at all.
+  const least =
+    resolution.kind === "dice-highest" && resolution.outcomes?.by === "total"
+      ? Math.min(...resolution.outcomes.tiers.flatMap((tier) => (tier.success && tier.atLeast ? [tier.atLeast] : [])))
+      : Infinity;
   return {
     skill: roll.label,
     who: name,
-    dc: roll.against ?? 0,
+    dc: roll.against ?? (Number.isFinite(least) ? least : 0),
     rolls,
     usedRoll: roll.total,
     modifier: resolution.kind === "dice-sum" ? roll.total - thrown : 0,
@@ -338,7 +363,7 @@ function cardOf(definition: RulesetDefinition, roll: CyaRoll, name: string, deal
       ? {
           dark,
           ...(resolution.kind === "dice-highest" && resolution.dark ? { darkLabel: resolution.dark.label } : {}),
-          ...(Math.max(...black) > Math.max(0, ...light) ? { darkHighest: true } : {}),
+          ...(darkLeads(definition, black, light) ? { darkHighest: true } : {}),
         }
       : {}),
     ...(dealt ? { damage: dealt } : {}),
@@ -358,6 +383,7 @@ const OUT: Record<string, string> = {
 
 /** What came of it in words, from the fight's own log. A foe's harm is said as what it costs its health. */
 function saidOf(
+  definition: RulesetDefinition,
   before: CyaState,
   after: CyaState,
   log: readonly CyaLogEntry[],
@@ -392,7 +418,10 @@ function saidOf(
     if (code === "opening_gone") return [`"${values.opening}" is gone`];
     if (code === "leans" || code === "leans_turn")
       return [`${who}'s next ${code === "leans" ? "roll" : "rolls until their next turn"}: ${values.by}`];
-    if (code === "marks") return [`${who}: ${values.counter} ${values.by}`];
+    if (code === "marks")
+      return [
+        `${who}: ${values.counter} ${values.by}${markedBy(definition, log, actor ?? "", String(values.counter))}`,
+      ];
     if (code === "invokes" || code === "foes_spend" || code === "spends")
       return [`${who} uses ${values.what}${values.cost ? ` (${values.cost})` : ""}`];
     if (code === "checks" && result) return [`${who} rolls ${values.check}: ${result}`];
@@ -586,7 +615,7 @@ export async function throwToldCyaRound(input: {
       state,
       harms,
       sheets,
-      said: saidOf(from, state, state.log, attack, harms),
+      said: saidOf(definition, from, state, state.log, attack, harms),
       keeps: changed(keptOf(from), keptOf(state)),
     };
   };

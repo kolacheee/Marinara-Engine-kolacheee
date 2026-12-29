@@ -191,4 +191,48 @@ assert.deepEqual(following.passing?.get("Bo"), ["Blessed"]);
 const finished = writeToldRound(following, "It is over. [state: exploration]").sheet;
 assert.match(finished, /who="Bo" op="condition" condition="Blessed" state="off"/u);
 assert.match(finished, /who="Ada" op="note" field="Concentrating on" value=""/u);
+// What the party does first counts against the foes' blows: the same dice, thrown at somebody who dodges.
+const wary = round.foes.flatMap(({ effects }) => effects).find(({ unless }) => unless?.length);
+if (wary) {
+  const [, who, label, on] = /^([^:]+):(.+)@(.+)$/u.exec(wary.unless![0]!.by)!;
+  const nameOf = (id: string) => round.party.find((one) => one.id === id)!.name;
+  const { sheet } = writeToldRound(round, `[act: who="${nameOf(who!)}" does="${label}" at="${nameOf(on!)}"]`);
+  for (const tag of wary.unless![0]!.sheet) assert.ok(sheet.includes(tag));
+}
+assert.ok(
+  round.party[0]!.actions.some(({ label }) => label === "Dodge"),
+  "dodging is something to do in a told fight",
+);
+assert.ok(round.foes.every(({ does }) => !does.some((one) => one.startsWith("dodge"))));
+
+// Where a turn has several actions each attack is its own command, and the later ones follow the earlier.
+const threeDoc = structuredClone(
+  JSON.parse(readFileSync(new URL("../../../docs/development/ruleset-5e-2014.example.json", import.meta.url), "utf8")),
+);
+threeDoc.combat.economy.budgets[0].count = 3;
+const threeRules = parseRulesetDefinition(threeDoc);
+assert.ok(threeRules.ok, JSON.stringify(!threeRules.ok && threeRules.issues));
+const armed = {
+  ...build,
+  lists: {
+    ...build.lists,
+    attacks: [{ name: "Club", ability: "str", proficient: true, damage: "1d4", damage_type: "bludgeoning", reach: 5 }],
+  },
+};
+const three = (await narratedRound(fight, {
+  ...party,
+  definition: threeRules.definition,
+  cards: party.cards.map((card) => ({ ...card, build: armed })),
+  rawCards: ["Ada", "Bo"].map((name) => ({ name, rulesetSheet: { v: definition.sheet.version, build: armed } })),
+}))!;
+assert.equal(three.turns, 3);
+assert.match(toldRoundText(three), /each of them has 3 actions/u);
+const often = three.party[0]!.actions.find(({ attack }) => attack)!;
+assert.equal(often.throws.length, 3);
+const each = [0, 1, 2].map((nth) => often.throws[nth]!.at.get(three.foes[0]!.id)?.harm ?? 0);
+const act3 = `[act: who="Ada" does="${often.label}" at="${three.foes[0]!.name}"]`;
+assert.equal(
+  writeToldRound(three, `${act3} ${act3} ${act3}`).shown.foes[0]!.left,
+  Math.max(0, three.foes[0]!.value - each.reduce((sum, one) => sum + one, 0)),
+);
 console.log("narrated round: ok");
