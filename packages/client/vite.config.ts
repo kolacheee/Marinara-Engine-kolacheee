@@ -179,6 +179,9 @@ function manualChunks(id: string) {
   }
   if (figure && /^(?:peoples|wardrobe|textured-hair)$/u.test(figure[2]!)) return "figure-peoples";
   if (figure && /^(?:menagerie|small|wilds|bugs|fowl|sea|shades|wyrms)$/u.test(figure[2]!)) return "figure-creatures";
+  // The company's windows (property, overview, units, hiring) open from the game menu only: a chunk of their own
+  // rather than weight on GameSurface's budget.
+  if (/\/components\/game\/(?:GameCompany\w*|CompanyUnitPanel|GameHiringBoard)\.tsx$/u.test(id)) return "game-company";
   // The world map's drawn landmarks grow with every setting: a chunk beside its scene's.
   if (/\/lib\/overworld3d\/(?:landmarks-more|refined|refined-new)\.js$/u.test(id)) return "overworld-landmarks";
   if (!id.includes("/node_modules/")) return undefined;

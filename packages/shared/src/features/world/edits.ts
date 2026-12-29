@@ -12,7 +12,7 @@ import { worldMapFoesSchema } from "./dungeon-foe-schema.js";
 import { worldMapHasThings, worldMapThingShapes } from "./made-dungeon.js";
 import { z } from "zod";
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
-import { promptSafeText } from "../../schemas/ruleset.schema.js";
+import { promptSafeText } from "../../schemas/prompt-safe-text.js";
 import {
   WORLD_PROSPERITIES,
   compileLinks,

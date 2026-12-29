@@ -4,7 +4,7 @@
 // is dropped with a note rather than trusted.
 import { worldCityPart } from "../features/world/real-cities.js";
 import { z } from "zod";
-import { promptSafeText } from "./ruleset.schema.js";
+import { promptSafeText } from "./prompt-safe-text.js";
 import { WORLD_CHANGE_KINDS, WORLD_SCALES, type WorldKit } from "./world-kit.schema.js";
 import { isOverusedName } from "../features/world/overused-names.js";
 import { normalizeWeatherType } from "../features/combat-conditions.js";

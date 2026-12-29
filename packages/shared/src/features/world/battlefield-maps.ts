@@ -4,7 +4,7 @@
 // of that place's boards exactly as painted, instead of a generated one: the nearest place up that has
 // any, and of several, the one the fight's seed picks.
 import { z } from "zod";
-import { promptSafeText } from "../../schemas/ruleset.schema.js";
+import { promptSafeText } from "../../schemas/prompt-safe-text.js";
 import { TACTICAL_ENVIRONMENTS, TACTICAL_TERRAINS } from "../tactical-combat/environments.js";
 import { gridDimensions, tacticalMadeBoardIssues } from "../tactical-combat/grid-gen.js";
 import type { TacticalGrid, TacticalMadeBattlefield, TacticalTerrain } from "../tactical-combat/types.js";

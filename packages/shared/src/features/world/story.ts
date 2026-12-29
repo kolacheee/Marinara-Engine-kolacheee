@@ -3,7 +3,7 @@
 // and walks, as it does a kit. What the story did is folded from the replies, as the world's ledger is,
 // so a swipe or regeneration takes back what its reply tripped.
 import { z } from "zod";
-import { promptSafeText } from "../../schemas/ruleset.schema.js";
+import { promptSafeText } from "../../schemas/prompt-safe-text.js";
 import { gameIntroSchema } from "./game-intro.js";
 import type { GameWorld } from "./game-world.js";
 import { WORLD_DEED_KINDS, readWorldLedger, type WorldDeed, type WorldLedgerEntry } from "./ledger.js";
