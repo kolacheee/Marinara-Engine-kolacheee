@@ -707,6 +707,9 @@ export class RulesetCyaProvider implements CyaProvider {
   /** Moves a counter on a sheet, and what comes of one at its end. */
   private mark(ctx: CyaContext, unit: CyaUnit, mark: RulesetCyaMark, quiet = false): void {
     if (!mark.by || !this.fighters.live(unit)) return;
+    const { pools, tracks } = this.fighters.live(unit)!;
+    const was = (mark.pool ? pools.find((one) => one.key === mark.pool) : tracks.find((one) => one.id === mark.track))
+      ?.value;
     if (mark.pool)
       this.fighters.sheet(unit, { op: mark.by < 0 ? "spend" : "restore", pool: mark.pool, amount: Math.abs(mark.by) });
     else this.fighters.sheet(unit, { op: "track", track: mark.track!, by: mark.by });
@@ -715,7 +718,7 @@ export class RulesetCyaProvider implements CyaProvider {
       ctx.log({
         actor: unit.id,
         code: "marks",
-        values: { counter: this.counter(mark), by: `${mark.by > 0 ? "+" : "−"}${Math.abs(mark.by)}` },
+        values: { counter: this.counter(mark), by: `${mark.by > 0 ? "+" : "−"}${Math.abs(mark.by)}`, was: was ?? 0 },
       });
     for (const end of this.cya.ends) {
       if (end.track !== mark.track || unit.out) continue;

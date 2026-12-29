@@ -73,6 +73,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.gm-toldfight__side small {
+  display: -webkit-box;
+  overflow: hidden;
+  opacity: 0.85;
+  font-size: 0.6875rem;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
 .gm-toldfight__side strong {
   font-weight: 600;
   font-variant-numeric: tabular-nums;

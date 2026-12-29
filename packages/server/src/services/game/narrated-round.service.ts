@@ -110,6 +110,23 @@ interface ToldBlow {
   self?: number;
   /** For the player's own list of the round. */
   lines?: GameFightLine[];
+  /** What the party did in answer to it, out of turn. */
+  answers?: ToldAnswer[];
+  /** The same without any answer, for whoever has none left when it comes. */
+  tired?: ToldBlow;
+}
+
+/** What somebody did in answer to a foe's move: a shield raised, a blow parried. */
+interface ToldAnswer {
+  /** Who, by name. */
+  by: string;
+  line: GameFightLine;
+  /** What of their turn it used up: 5e's reaction, of which there is one a round. */
+  uses?: string;
+  /** It stays up against the foes who come after. */
+  lasts?: true;
+  /** What it costs on the sheet. */
+  sheet: string[];
 }
 
 export interface ToldAction {
@@ -212,14 +229,16 @@ function answered(
   encounter: RulesetEncounterState,
   roller: (sides: number) => number,
   player: string | undefined,
-): { encounter: RulesetEncounterState; events: RulesetCombatEvent[]; answers: GameFightLine[] } {
+  /** Whether nobody has an answer left. */
+  mute = false,
+): { encounter: RulesetEncounterState; events: RulesetCombatEvent[]; answers: ToldAnswer[] } {
   const events: RulesetCombatEvent[] = [];
-  const answers: GameFightLine[] = [];
+  const answers: ToldAnswer[] = [];
   for (let asked = 0; encounter.window && asked < 16; asked++) {
     const { id: window, waiting, kind } = encounter.window;
     const actorId = waiting[0]!;
     const menu = rulesetWindowOptions(definition, encounter, actorId).filter(
-      (option) => actorId !== player || !option.cost,
+      (option) => (actorId !== player || !option.cost) && (!mute || option.id === RULESET_PASS_OPTION),
     );
     const pass: RulesetCombatChoice = { actorId, optionId: RULESET_PASS_OPTION, targetIds: [], window };
     const choice =
@@ -236,13 +255,18 @@ function answered(
     else if (choice.optionId !== RULESET_PASS_OPTION && kind !== "spend") {
       const option = menu.find((one) => one.id === choice.optionId);
       const cost = costText(option?.cost);
-      if (option)
+      const before = encounter.combatants.find((one) => one.id === actorId);
+      const after = step.state.combatants.find((one) => one.id === actorId);
+      const uses = Object.keys(before?.budgets ?? {}).find(
+        (id) => before!.budgets[id]! > 0 && (after?.budgets[id] ?? 0) <= 0,
+      );
+      if (option && before)
         answers.push({
-          who: encounter.combatants.find((one) => one.id === actorId)?.name ?? "",
-          what: option.label,
-          answer: true,
-          ...(cost ? { cost } : {}),
-          results: [],
+          by: before.name,
+          line: { who: before.name, what: option.label, answer: true, ...(cost ? { cost } : {}), results: [] },
+          ...(uses ? { uses } : {}),
+          ...((after?.tracked.length ?? 0) > before.tracked.length ? { lasts: true as const } : {}),
+          sheet: [],
         });
     }
     encounter = step.state;
@@ -602,11 +626,11 @@ export async function throwToldRound(input: {
     ...encounter,
     turn: Math.max(0, encounter.order.indexOf(id)),
   });
-  const play = (from: RulesetEncounterState, choice: RulesetCombatChoice, what: string) => {
+  const play = (from: RulesetEncounterState, choice: RulesetCombatChoice, what: string, mute = false) => {
     const roller = rollerOf(what);
     const step = applyRulesetCombatChoice(definition, from, choice, roller);
     if (step.events.some((event) => event.type === "refused")) return null;
-    const rest = answered(definition, state, step.state, roller, player);
+    const rest = answered(definition, state, step.state, roller, player, mute);
     return { encounter: rest.encounter, events: [...step.events, ...rest.events], answers: rest.answers };
   };
   const foes = base.combatants.filter((one) => one.side === "enemy" && rulesetCombatStanding(one));
@@ -837,6 +861,8 @@ export async function throwToldRound(input: {
     const by = targets?.length === 1 ? beset.get(targets[0]!) : undefined;
     return !!by && !by.has(foe) && by.size >= share;
   };
+  /** Whose answers are used up, by what the party does first in this reply. */
+  const answeredWith = new Map<string, Set<string>>();
   const does = foes.map((foe) => {
     const said: string[] = [];
     const wrote: ToldRound["foes"][number]["effects"] = [];
@@ -925,7 +951,7 @@ export async function throwToldRound(input: {
           )
           .join("; ");
         const answers = done.answers
-          .map(({ who, what, cost }) => `(${who} answers with ${what}${cost ? `, for ${cost}` : ""})`)
+          .map(({ line: { who, what, cost } }) => `(${who} answers with ${what}${cost ? `, for ${cost}` : ""})`)
           .join(" ");
         const lines: GameFightLine[] = [
           {
@@ -937,7 +963,7 @@ export async function throwToldRound(input: {
                 : [],
             ),
           },
-          ...done.answers,
+          ...done.answers.map(({ line }) => line),
         ];
         const sheet = [...did].flatMap(([id, { sheet }]) =>
           cards.has(id)
@@ -949,9 +975,25 @@ export async function throwToldRound(input: {
             : [],
         );
         const harm = sum([...did].map(([id, { harm }]) => (cards.has(id) ? harm : 0)));
-        return { said: [answers, outcome].filter(Boolean).join(" "), lines, sheet, harm };
+        const paid = done.answers.map((one) => ({
+          ...one,
+          sheet: sheet.filter(
+            (tag) => /\bop="(?:spend|use)"/u.test(tag) && key(attribute(tag, "who")) === key(quoted(one.by)),
+          ),
+        }));
+        return { said: [answers, outcome].filter(Boolean).join(" "), lines, sheet, harm, answers: paid };
       };
       const plain = told(now, done);
+      const bare = (before: RulesetEncounterState, thrown: typeof plain): ToldBlow => {
+        const without = thrown.answers.some(({ uses }) => uses) && play(before, choice, `${foe.id}:${act}`, true);
+        const { sheet, lines } = without ? told(before, without) : thrown;
+        return {
+          sheet: thrown.sheet,
+          lines: thrown.lines,
+          ...(thrown.answers.length ? { answers: thrown.answers } : {}),
+          ...(without ? { tired: { sheet, lines } } : {}),
+        };
+      };
       // What the party does first in the same reply, a raised shield, a blessing, counts against it: the same dice again.
       const unless = guards
         .filter(({ member }) => at.includes(member))
@@ -970,17 +1012,26 @@ export async function throwToldRound(input: {
           };
           try {
             const other = play(kept, choice, `${foe.id}:${act}`);
-            const guarded = other && told(kept, other);
-            return guarded && guarded.harm <= plain.harm && guarded.said !== plain.said
-              ? [{ by, who: said, ...guarded }]
-              : [];
+            const first = other && told(kept, other);
+            const used = answeredWith.get(by) ?? new Set<string>();
+            answeredWith.set(by, used);
+            // One reaction a round: a raised shield blocked three blows of it.
+            const again = first?.answers.some((one) => one.uses && used.has(`${key(one.by)}/${one.uses}`));
+            const tired = again ? play(kept, choice, `${foe.id}:${act}`, true) : null;
+            const guarded = tired ? told(kept, tired) : first;
+            if (!guarded || guarded.harm > plain.harm) return [];
+            // (a miss against a raised shield is one against its better armor in the list)
+            if (guarded.said === plain.said && JSON.stringify(guarded.lines) === JSON.stringify(plain.lines)) return [];
+            for (const one of guarded.answers) if (one.uses) used.add(`${key(one.by)}/${one.uses}`);
+            return [{ by, who: said, said: guarded.said, blow: bare(kept, guarded) }];
           } catch (error) {
             logger.debug(error, "[game/narrated] A foe's move could not be thrown against a guard");
             return [];
           }
         });
       const alike = new Map<string, string[]>();
-      for (const one of unless) alike.set(one.said, [...(alike.get(one.said) ?? []), one.who]);
+      for (const one of unless.filter(({ said }) => said !== plain.said))
+        alike.set(one.said, [...(alike.get(one.said) ?? []), one.who]);
       said.push(
         `${option.label}${at.length ? ` at ${[...new Set(at)].map(nameOf).join(", ")}` : ""}${plain.said ? `: ${plain.said}` : ""}${[
           ...alike,
@@ -990,9 +1041,8 @@ export async function throwToldRound(input: {
       );
       wrote.push({
         member: at[0] ?? foe.id,
-        sheet: plain.sheet,
-        lines: plain.lines,
-        ...(unless.length ? { unless: unless.map(({ by, sheet, lines }) => ({ by, sheet, lines })) } : {}),
+        ...bare(now, plain),
+        ...(unless.length ? { unless: unless.map(({ by, blow }) => ({ by, ...blow })) } : {}),
       });
       now = done.encounter;
       if (now.order[now.turn] !== foe.id) break;
@@ -1156,6 +1206,8 @@ export function toldRoundText(round: ToldRound): string {
 }
 
 const ACT = /\[act:([^\]]*)\]/giu;
+/** What helps or hampers a next roll, as the round keeps it. */
+const NEXT_ROLL = /^next roll((?: (?:bonus|dice|dark) [+-]\d+)+) for \S+(?: from (.+))?$/u;
 const FOE_STATE = /\[foe_state:([^\]]*)\]/iu;
 const FOE_OUT = /\[foe_out:([^\]]*)\]/giu;
 const attribute = (body: string, name: string) =>
@@ -1234,6 +1286,8 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
   const saved = new Set<string>();
   const shot = new Map<string, { who: string; item: string; count: number; held: number }>();
   const lines: GameFightLine[] = [];
+  // Who is up and cannot act is told in the list too: a held hero's turn was gone without a word.
+  for (const { name, why } of round.party) if (why) lines.push({ who: name, what: why, results: [] });
   const passing = new Map([...(round.passing ?? [])].map(([who, items]) => [who, [...items]]));
   const doing = (body: string) => {
     const who = named(attribute(body, "who"), round.party);
@@ -1378,11 +1432,25 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
   const ended = !!states && states !== "combat";
   const standsYet = (foe: { id: string }) => (left.get(foe.id) ?? 0) > 0;
   if (!ended) {
-    for (const foe of round.foes.filter((one) => standsYet(one) && !out.has(one.id)))
+    const busy = new Set<string>();
+    const raised: ToldAnswer[] = [];
+    for (const foe of round.foes)
       for (const one of foe.effects) {
-        const blow = one.unless?.find(({ by }) => did.has(by)) ?? one;
-        sheet.push(...blow.sheet);
-        lines.push(...(blow.lines ?? []));
+        if (!standsYet(foe) || out.has(foe.id)) {
+          raised.push(...(one.answers ?? []).filter(({ lasts }) => lasts));
+          continue;
+        }
+        let blow: ToldBlow = one.unless?.find(({ by }) => did.has(by)) ?? one;
+        const answers = blow.answers ?? [];
+        if (blow.tired && answers.some(({ by, uses }) => uses && busy.has(`${key(by)}/${uses}`))) blow = blow.tired;
+        // What went up against a foe who fell before it could strike goes up against the next: a wizard's armor was five
+        // higher for a Shield nobody saw cast (Sonnet D&D playtest, 2026-12-29).
+        const at = round.party.find(({ id }) => id === one.member)?.name;
+        const now = raised.filter(({ by }) => at !== undefined && key(by) === key(at));
+        for (const answer of now) raised.splice(raised.indexOf(answer), 1);
+        sheet.push(...now.flatMap((answer) => answer.sheet), ...blow.sheet);
+        lines.push(...(blow.lines ?? []), ...now.map(({ line }) => line));
+        for (const { by, uses } of [...now, ...(blow.answers ?? [])]) if (uses) busy.add(`${key(by)}/${uses}`);
         keep(blow.keeps);
         if (blow.self) left.set(foe.id, Math.max(0, left.get(foe.id)! - blow.self));
       }
@@ -1474,7 +1542,23 @@ export function writeToldRound(round: ToldRound, content: string): ToldRoundWrit
       // (how often something was done is the Engine's own count)
       return toldMemory(item) || /^did \S+ \d+ times$/u.test(item)
         ? []
-        : [{ label: item.replace(/ for (\d+) rounds/u, (said, rounds) => (Number(rounds) > PASSING ? "" : said)) }];
+        : [
+            {
+              label: item
+                .replace(/ for (\d+) rounds/u, (said, rounds) => (Number(rounds) > PASSING ? "" : said))
+                .replace(NEXT_ROLL, (_, by: string, from?: string) =>
+                  [
+                    `next roll: ${by
+                      .trim()
+                      .replace(/bonus (\S+)/u, "$1")
+                      .replace(/dice (\S+)/u, "$1d")
+                      .replace(/dark (\S+)/u, "$1 dark")
+                      .replace(/(\S) (?=[+-])/gu, "$1, ")}`,
+                    from ? ` (${from})` : "",
+                  ].join(""),
+                ),
+            },
+          ];
     });
     return items.length ? [{ name, items }] : [];
   });

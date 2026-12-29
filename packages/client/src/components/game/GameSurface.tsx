@@ -10,6 +10,7 @@ import { personSheet } from "../../lib/person-sheet";
 import { inCompanyGear, withGear } from "../../lib/party-gear";
 import { memberClass } from "./menu/member-bars";
 import { parseMessageExtraRecord } from "../../lib/chat-message-extra";
+import { readGameFightRound } from "./fight-round-lines";
 import {
   audioConnectionSupportsGeneration,
   parseCombatIconChoice,
@@ -10016,6 +10017,12 @@ function GameSurfaceComponent({
         : [],
     [inNarratedFight, messages, pageUnread],
   );
+  const toldLasting = useMemo(() => {
+    const read = foesToldLeft.length
+      ? messages.filter((one) => one.role === "assistant" && one.id !== pageUnread).at(-1)
+      : undefined;
+    return read ? readGameFightRound(parseMessageExtraRecord(read.extra))?.lasting : undefined;
+  }, [foesToldLeft, messages, pageUnread]);
   // It is over when the state leaves combat, whoever changed it.
   useEffect(() => {
     if (combatPinnedStyle !== "narrated" || gameState === "combat") return;
@@ -15923,6 +15930,7 @@ function GameSurfaceComponent({
                               cards={paneCards}
                               storedCard={storedMenuCard}
                               foes={foesToldLeft}
+                              lasting={toldLasting}
                             />
                           </Suspense>
                         </BoardPlaceContext.Provider>

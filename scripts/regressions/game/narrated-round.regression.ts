@@ -239,6 +239,46 @@ assert.equal(
   Math.max(0, three.foes[0]!.value - each.reduce((sum, one) => sum + one, 0)),
 );
 
+// A shield that went up against a foe who fell first goes up against the next, and costs what it costs; a reaction is had
+// once a round.
+{
+  const [one, two] = round.foes;
+  const ada = round.party[0]!;
+  const spend = `[sheet: who="Ada" op="spend" pool="1st-level slots" amount="1"]`;
+  const shield = { by: "Ada", uses: "reaction", sheet: [spend] };
+  const line = (what: string, answer?: true) => ({ who: "Ada", what, results: [], ...(answer ? { answer } : {}) });
+  const blow = {
+    member: ada.id,
+    sheet: [spend],
+    lines: [line("Shield", true)],
+    answers: [{ ...shield, line: line("Shield", true), lasts: true as const }],
+  };
+  const block = {
+    member: ada.id,
+    sheet: [],
+    lines: [line("Block", true)],
+    answers: [{ by: "Ada", uses: "reaction", sheet: [], line: line("Block", true) }],
+    tired: { sheet: [], lines: [line("Hit")] },
+  };
+  const next = { member: ada.id, sheet: [], lines: [line("Miss")] };
+  const after = writeToldRound(
+    {
+      ...round,
+      party: [ada],
+      foes: [
+        { ...one!, effects: [blow] },
+        { ...two!, effects: [next, block] },
+      ],
+    },
+    `One falls. [foe_out: ${one!.name}]`,
+  );
+  assert.equal(after.sheet, spend);
+  assert.deepEqual(
+    after.shown.lines.map(({ what }) => what),
+    ["Miss", "Shield", "Hit"],
+  );
+}
+
 // What a foe is held by lasts as long as it says, a round less each time, and ends as it is hurt where the rules say so.
 {
   const foe = {

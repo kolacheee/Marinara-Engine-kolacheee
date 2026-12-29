@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import type { Combatant } from "@marinara-engine/shared";
+import type { Combatant, GameFightRound } from "@marinara-engine/shared";
 import { useTranslation } from "react-i18next";
 import type { Stage3dApi } from "../../lib/board3d/stage";
 import type { SceneryOptions } from "../../lib/board3d/scenery";
@@ -49,6 +49,7 @@ export function ToldFightStage({
   cards,
   storedCard,
   foes,
+  lasting,
 }: {
   /** Which fight it is, so that its scenery and its opponents keep one look. */
   fight: string;
@@ -61,6 +62,8 @@ export function ToldFightStage({
   cards: Record<string, GameMenuCard>;
   storedCard?: (memberId: string) => StoredMenuCard | undefined;
   foes: readonly ToldFoe[];
+  /** What still lasts on each of them, by name. */
+  lasting?: GameFightRound["lasting"];
 }) {
   const { t } = useTranslation();
   const ofRuleset = useRulesetMembers();
@@ -86,6 +89,11 @@ export function ToldFightStage({
         return { id: `told:${foe.name}:${nth}`, foe };
       });
   }, [foes]);
+
+  const still = (name: string) => {
+    const items = lasting?.find((one) => one.name.toLowerCase() === name.toLowerCase())?.items ?? [];
+    return items.length > 0 && <small>{items.map((item) => item.label).join(", ")}</small>;
+  };
 
   return (
     <section className="gm-skin gm-toldfight" aria-label={t("game.hud.fight")}>
@@ -126,6 +134,7 @@ export function ToldFightStage({
                     </i>
                   </span>
                 ))}
+                {still(member.name)}
               </div>
             </li>
           ))}
@@ -141,6 +150,7 @@ export function ToldFightStage({
                   <span className={`is-${state}`}>
                     <em>{t(`game.hud.enemy.${state}`)}</em>
                   </span>
+                  {still(foe.name)}
                 </div>
               </li>
             );

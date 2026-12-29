@@ -314,12 +314,25 @@ function darkLeads({ resolution }: RulesetDefinition, dark: readonly number[], l
 }
 
 /** Why a roll by itself moved a counter: the ruleset's own mark for a dark die that is the highest. */
-function markedBy(definition: RulesetDefinition, log: readonly CyaLogEntry[], actor: string, counter: string): string {
+function markedBy(
+  definition: RulesetDefinition,
+  log: readonly CyaLogEntry[],
+  actor: string,
+  counter: string,
+  /** What the counter read before: a mark held against one is only the die's when the die showed more. */
+  before: number,
+): string {
   const { resolution, sheet } = definition;
   if (resolution.kind !== "dice-highest" || !resolution.dark) return "";
   const roll = log.flatMap((entry) => entry.rolls ?? []).find((one) => one.who === actor && one.dark);
   const track = sheet.live.tracks.find((one) => one.label === counter)?.id;
-  if (!roll || !resolution.marks?.some((mark) => mark.track === track && mark.on.includes("dark-highest"))) return "";
+  const marked = resolution.marks?.some(
+    (mark) =>
+      mark.track === track &&
+      mark.on.includes("dark-highest") &&
+      (mark.over === undefined || Math.max(0, ...(roll?.faces ?? [])) > before),
+  );
+  if (!roll || !marked) return "";
   const at = roll.faces.length - (roll.dark ?? 0);
   return darkLeads(definition, roll.faces.slice(at), roll.faces.slice(0, at))
     ? ` (a ${resolution.dark.label} die was the highest)`
@@ -434,7 +447,7 @@ function saidOf(
       return [`${who}'s next ${code === "leans" ? "roll" : "rolls until their next turn"}: ${values.by}`];
     if (code === "marks")
       return [
-        `${who}: ${values.counter} ${values.by}${markedBy(definition, log, actor ?? "", String(values.counter))}`,
+        `${who}: ${values.counter} ${values.by}${markedBy(definition, log, actor ?? "", String(values.counter), Number(values.was ?? 0))}`,
       ];
     if (code === "invokes" || code === "foes_spend" || code === "spends")
       return [`${who} uses ${values.what}${values.cost ? ` (${values.cost})` : ""}`];
@@ -526,11 +539,33 @@ export async function throwToldCyaRound(input: {
     );
 
   const asked = key(input.asked ?? "");
-  const mentions = (label: string) =>
+  const mentions = (label: string, text = asked) =>
     label
       .toLowerCase()
       .split(/[^\p{L}\p{N}]+/u)
-      .filter((word) => word.length > 3 && asked.includes(word)).length;
+      .filter((word) => word.length > 3 && text.includes(word)).length;
+  // What the player asks for each of the party: the sentences that name them, and for the player's own character those
+  // that name nobody. A friend's bargain was asked for by name and never thrown.
+  const sentences = (input.asked ?? "").split(/[.!?;\n]+/u);
+  const spokenOf = new Map(
+    party.map(({ id }) => {
+      const of = sentences.filter((sentence) => {
+        const named = party.filter((one) => {
+          const first = key(one.name).split(" ")[0]!;
+          return (
+            first.length > 1 &&
+            key(sentence)
+              .split(/[^\p{L}\p{N}]+/u)
+              .includes(first)
+          );
+        });
+        return named.length
+          ? named.some((one) => one.id === id) || (id === player && /\b(?:I|my|me)\b/u.test(sentence))
+          : id === player;
+      });
+      return [id, key(of.join(" "))] as const;
+    }),
+  );
   const says = (label: string) =>
     new RegExp(`(?<!\\p{L})${label.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, ".")}(?!\\p{L})`, "u").test(asked);
   const seedOf = (what: string) => Math.floor(marinaraRandom(`${seed}:${what}`)() * 2 ** 31);
@@ -711,11 +746,19 @@ export async function throwToldCyaRound(input: {
         .slice(0, 3)
         .flatMap((one) => (one.type === "skill" ? [option(one.id)] : []));
     };
+    // What the player asked for in so many words is not left for the Game Master to overlook.
+    const insisted = (action: CyaAction) =>
+      (action.extras ?? []).some((one) => {
+        const said = one.label.split(/[^\p{L}\p{N}]+/u).filter((word) => word.length > 3).length;
+        return !one.off && !one.id.startsWith("stunt~") && said > 0 && mentions(one.label, spokenOf.get(id)!) === said;
+      });
     const each = menu.flatMap((action) => [
-      ...(id === player && skillsFor(action).length ? [] : [{ action, extra: undefined as CyaOption | undefined }]),
+      ...((id === player && skillsFor(action).length) || insisted(action)
+        ? []
+        : [{ action, extra: undefined as CyaOption | undefined }]),
       ...skillsFor(action).map((extra) => ({ action, extra })),
       ...(action.extras ?? [])
-        .filter((one) => !one.off && (one.id.startsWith("stunt~") || (id === player && mentions(one.label))))
+        .filter((one) => !one.off && (one.id.startsWith("stunt~") || mentions(one.label, spokenOf.get(id)!)))
         .map((extra) => ({ action, extra })),
     ]);
     if (id === player) {
@@ -735,7 +778,7 @@ export async function throwToldCyaRound(input: {
           );
       }
       for (const extra of menu.flatMap((action) => action.extras ?? []))
-        if (!extra.off && !extra.id.startsWith("stunt~") && !mentions(extra.label))
+        if (!extra.off && !extra.id.startsWith("stunt~") && !mentions(extra.label, spokenOf.get(id)!))
           offers.set(extra.label, extra.text ?? "");
     }
     const dying = base.units.some((one) => one.side === "party" && one.out === "dying");
