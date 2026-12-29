@@ -78,9 +78,7 @@ export function ToldFightStage({
     const bars: MemberBar[] = sheet?.bars ?? memberBars(cards[member.id], stored);
     // A ruleset's sheet says itself who is down: its first bar may be stress that counts up from nothing (Fate
     // playtests, 2026-12-29: both fencers drawn lying on the floor, unhurt, through the whole fight)
-    const health = sheet
-      ? { value: sheet.down ? 0 : 1, max: 1 }
-      : bars.find((bar) => bar.kind === "hp" && !bar.open);
+    const health = sheet ? { value: sheet.down ? 0 : 1, max: 1 } : bars.find((bar) => bar.kind === "hp" && !bar.open);
     return { member, health, bars: bars.filter((bar) => !bar.open).slice(0, 2) };
   });
   const opponents = useMemo(() => {
