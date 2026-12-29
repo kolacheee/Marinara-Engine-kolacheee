@@ -6591,6 +6591,27 @@ function rulesetCandidatesFrom(
     // away, or whoever caused the moment. It is weighed by what it would do to THEM, and its answer
     // still names nobody, because the rules fill that target in.
     const fallingAction = actor.actions.find((entry) => entry.id === (option.castOf?.optionId ?? option.id));
+    // Taking a condition of its own off at will (1.919) is worth what being without it is: a gunman in cover never
+    // steps straight out of it again, and nobody drops a war form that serves them.
+    if (option.id.startsWith("end-condition:")) {
+      const condition = option.id.slice("end-condition:".length);
+      const without = copyRulesetCombatant(actor);
+      without.tracked = without.tracked.filter((entry) => entry.condition !== condition);
+      const around = {
+        ...encounter,
+        combatants: encounter.combatants.map((one) => (one.id === actor.id ? without : one)),
+      };
+      rulesetSyncAbilities(definition, around);
+      const back = { applies: [{ condition, duration: { rounds: 2 } }] } as unknown as RulesetCombatAction;
+      const lost = rulesetBoostWorth(definition, combat, around, without, back, without);
+      if (lost < -0.02)
+        candidates.push({
+          action: { choice: { actorId, optionId: option.id, targetIds: [], ...paying(way) }, option },
+          support: -lost,
+          cost: price,
+        });
+      continue;
+    }
     if (menu && encounter.window?.trigger.kind === "falls" && option.targets.count > 1 && fallingAction) {
       const targetIds = rulesetFallTargets(definition, encounter, actor, fallingAction).slice(0, option.targets.count);
       candidates.push({
@@ -7572,6 +7593,10 @@ function rulesetGained(
   const rule = combat.conditions?.find((one) => one.condition === applied.condition);
   const lasts = rulesetLasting(action, applied);
   const shares = new Map<RulesetModifier, number>();
+  // One of a group held one at a time, with another of the group on already, never goes on.
+  const group = rule?.oneAtATime;
+  if (group && [...held].some((id) => combat.conditions?.find((one) => one.condition === id)?.oneAtATime === group))
+    return undefined;
   if (!rule?.value) {
     if (held.has(applied.condition)) return undefined;
     if (!rule?.modifiers?.some((one) => one.kind)) return { ...(rule ? { rule } : {}), lasts, shares };
@@ -7932,7 +7957,10 @@ export function rulesetEffectWorth(
   }
   if (worth === undefined) return undefined;
   const lands = action.save && foe ? rulesetFailChance(definition, combat, encounter, actor, target, action.save) : 1;
-  return worth * lands * (foe ? rulesetThreat(definition, combat, encounter, target) : 1);
+  // Where harm is soaked with dice, little of a foe's blow gets through (1.919), so a turn of theirs spoiled is worth less
+  // of the fight: a sword was put away to sweep the same legs every turn.
+  const soaks = combat.pool?.soak?.roll ? 0.4 : 1;
+  return worth * lands * (foe ? soaks * rulesetThreat(definition, combat, encounter, target) : 1);
 }
 
 /** Whether the hit a window holds is a critical, for what joins it (a smite's dice doubled). */
@@ -8290,6 +8318,8 @@ function rulesetBoostWorth(
       !rulesetPositionOf(target) ||
       rulesetGap(one, target) <= Math.max(1, Math.floor(one.speed / perCell)) + 1,
   );
+  const soaked = !!combat.pool?.soak?.roll;
+  const step = soaked ? 1 / 15 : 1 / 6;
   let worth = 0;
   for (const applied of action.applies) {
     // Only what its maker's sheet puts on: one rage's damage for its level, not all three.
@@ -8299,9 +8329,15 @@ function rulesetBoostWorth(
     let adds = 0;
     let keeps = 0;
     for (const modifier of rule.modifiers ?? []) {
-      if (modifier.to === "damage") adds += rulesetModifierAverage(modifier);
+      // A die more in a pool fight whose harm is soaked with dice (1.919): half land, and about a third get through.
+      if (modifier.to === "damage") adds += rulesetModifierAverage(modifier) * (soaked ? 0.2 : 1);
       else if (modifier.to === "attacks")
-        adds += (modifier.mode === "advantage" ? 0.2 : rulesetModifierAverage(modifier) / 20) * own;
+        adds +=
+          (modifier.mode === "advantage"
+            ? 0.2
+            : soaked
+              ? rulesetModifierAverage(modifier) * step
+              : rulesetModifierAverage(modifier) / 20) * own;
       else if (modifier.to === "defense") keeps += (rulesetModifierAverage(modifier) / 20) * struck;
     }
     // Changed abilities (a war form's Strength): what its blows do with them.
@@ -8320,16 +8356,24 @@ function rulesetBoostWorth(
     // Not seen (a Potion of Invisibility): its first blow at advantage, and blows at it at a
     // disadvantage, for as long as it holds; once only, where its next attack ends it.
     const once = !!applied.endsWhenHolder?.attacks || applied.endsAfter === "own-attack";
-    // Dice that land more or less often (1.919), about a sixth of a blow for each step, on both sides only where such
-    // blows are made: cover is worth nothing against somebody with a knife. A sure success is worth two steps.
+    // Dice that land more or less often (1.919): a step is about a sixth of a blow, of which soaking dice leave little
+    // over a third. Only where such blows are the best their makers have: cover is worth nothing
+    // against somebody with a knife. A sure success is worth two steps.
     if (rule.dieTargets) {
       const { attacks = 0, against = 0, blow } = rule.dieTargets;
+      const best = (one: RulesetCombatant, ranged: boolean) =>
+        Math.max(
+          0,
+          ...one.actions
+            .filter((entry) => !!entry.damage && !!entry.range === ranged)
+            .map((entry) => rulesetSafeAverage(entry.damage)),
+        );
       const makes = (one: RulesetCombatant) =>
-        !blow || one.actions.some((entry) => !!entry.damage && (blow === "ranged") === !!entry.range);
-      if (attacks && makes(target)) adds -= (attacks / 6) * own;
-      if (against) keeps += (against / 6) * struck * (foes.filter(makes).length / foes.length);
+        !blow || best(one, blow === "ranged") > (blow === "ranged" ? best(one, false) : 0);
+      if (attacks && makes(target)) adds -= attacks * step * own;
+      if (against) keeps += against * step * struck * (foes.filter(makes).length / foes.length);
     }
-    if (rule.attackSuccesses) adds += (rule.attackSuccesses / 3) * own;
+    if (rule.attackSuccesses) adds += 2 * rule.attackSuccesses * step * own;
     if (rule.unseen) {
       adds += 0.2 * own;
       keeps += 0.2 * struck;
@@ -8356,7 +8400,8 @@ function rulesetBoostWorth(
     // What it leaves on them once it ends, a track raised (a frenzy's exhaustion), counts against it.
     worth -= 0.25 * (rule.onEnd?.tracks ?? []).reduce((sum, track) => sum + Math.max(0, track.by ?? 0), 0);
   }
-  return Math.max(-1, Math.min(1.5, worth));
+  // Never more than 1.5, and eased toward it, so of two great gains the greater still leads.
+  return worth > 1.2 ? 1.2 + 0.3 * (1 - Math.exp((1.2 - worth) / 2)) : Math.max(-1, worth);
 }
 
 /** The best one blow of a stat block does, as an average. */
@@ -12083,7 +12128,7 @@ export function rulesetDeclareTurns(
     const actor = rulesetCombatant(tried.state, actorId);
     const refused = tried.events.some((event) => event.type === "refused");
     const free = combatant.actions.find((one) => one.id === choice.optionId)?.free;
-    if (refused || !actor || !free || choices.length >= 4) declareTurn(fight, actorId, choices, parts, takenBy);
+    if (refused || !actor || !free || choices.length >= 8) declareTurn(fight, actorId, choices, parts, takenBy);
     else declares.so = { choices, parts, actor };
   }
   // Whoever declared nothing but a defense has it up from here on, not from their own turn: a declared Dodge threw no

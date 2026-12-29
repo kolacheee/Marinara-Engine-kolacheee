@@ -17486,9 +17486,18 @@ function laterTurn(ctx: RulesetCombatContext, actor: RulesetCombatant, action: R
   const later = (state.laterTurns ??= []);
   // Never before the turn being taken, which may be one of these.
   const first = Math.max(state.order.length - later.length, state.turn + 1);
+  // Everybody's first of them, then everybody's second (1.919): one who bought four takes no four blows in a row while
+  // the others wait with theirs.
+  const start = state.order.length - later.length;
+  const pass = (at: number) => later.slice(0, at).filter((one) => one.id === later[at]?.id).length;
+  const mine = later.filter((one) => one.id === actor.id).length;
   let place = state.order.length;
-  while (place > first && (rulesetCombatant(state, state.order[place - 1]!)?.initiative ?? 0) < actor.initiative)
+  while (place > first) {
+    const theirs = pass(place - 1 - start);
+    const slower = (rulesetCombatant(state, state.order[place - 1]!)?.initiative ?? 0) < actor.initiative;
+    if (theirs < mine || (theirs === mine && !slower)) break;
     place -= 1;
+  }
   later.splice(place - (state.order.length - later.length), 0, { id: actor.id, budgets });
   state.order.splice(place, 0, actor.id);
   ctx.events.push({ type: "laterTurn", actorId: actor.id, label: action.label });
@@ -22474,7 +22483,8 @@ function beginNextTurn(
       for (const { id, per } of combat.economy.budgets)
         if (per === "turn")
           actor.budgets[id] = Math.max(0, (bought.budgets[id] ?? 0) + Math.min(0, changed.get(id) ?? 0));
-    if (aborted) actor.budgets[rulesetStandardBudget(combat)] = 0;
+    // Only the action itself is given up: turns bought for the end of the round (Rage, Celerity) are still theirs (1.919).
+    if (aborted && !bought) actor.budgets[rulesetStandardBudget(combat)] = 0;
     // Out of their caller's command (1.620): too far, or the caller unable to act. They act on their
     // own this turn, and the caller pays nothing for it.
     if (actor.calledCommandWithin !== undefined) {
