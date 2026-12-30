@@ -24,12 +24,14 @@ export function readCheckStakes(stakes: string | undefined, failed: boolean, rol
   if (!stakes) return null;
   const [kept, lost] = stakes.split("/");
   const words = (failed ? (lost ?? kept) : lost === undefined ? "0" : kept)!.trim();
-  const dice = /^(?:(\d{0,2})d(\d{1,3}))?\s*([+-]?\s*\d{1,3})?$/iu.exec(words);
-  if (!dice || !words) return null;
+  // Two numbers side by side are no amount; any other space is only for the eye.
+  if (!words || /\d\s+\d/u.test(words)) return null;
+  const dice = /^(?:(\d{0,2})d(\d{1,3}))?([+-]?\d{1,3})?$/iu.exec(words.replace(/\s/gu, ""));
+  if (!dice) return null;
   const count = dice[2] ? Math.min(20, Number(dice[1] || 1)) : 0;
   const sides = Math.max(2, Number(dice[2] ?? 2));
   const thrown = Array.from({ length: count }, () => roll(sides)).reduce((sum, face) => sum + face, 0);
-  return Math.max(0, thrown + Number((dice[3] ?? "0").replace(/\s+/gu, "")));
+  return Math.max(0, thrown + Number(dice[3] ?? "0"));
 }
 
 /** What a finished roll marks on the roller's sheet, each with how much. */
