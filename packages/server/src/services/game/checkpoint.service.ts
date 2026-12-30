@@ -26,6 +26,7 @@ import {
 import { and, eq, ne, desc, inArray } from "../../db/file-query.js";
 import type { DB } from "../../db/connection.js";
 import { gameCheckpoints, gameStateSnapshots, spatialContextSnapshots } from "../../db/schema/index.js";
+import { countCheckpointLoad } from "./checkpoint-loads.js";
 import { CYA_NAMESPACE } from "./cya-rules.js";
 import { createGameEngineStateStorage, EXPERIENCE_GAME_TYPE_PREFIX } from "../storage/game-engine-state.storage.js";
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
@@ -102,6 +103,12 @@ export interface StoredCheckpointRow extends CheckpointRow {
   gameWorldEditsData: string | null;
 }
 
+/** The chat's pointer to the Choose Your Action fight that is on, if one is. */
+const openCyaPointer = (metadata: Record<string, unknown> | null) => {
+  const fight = recordOrEmpty(metadata?.gameCombatState);
+  return metadata?.gameActiveState === "combat" && fight.combatStyle === "cya" ? fight : null;
+};
+
 /** One captured game_engine_state blob inside a checkpoint's engineStateData array (#5102). */
 export interface CapturedEngineState {
   gameType: string;
@@ -109,6 +116,8 @@ export interface CapturedEngineState {
   state: string;
   /** The message the row stood under, for a state that stays with it (a Choose Your Action fight). */
   messageId?: string;
+  /** For such a fight that was still on: the chat's `gameCombatState`, which says which one is open. */
+  open?: Record<string, unknown>;
 }
 
 /**
@@ -416,17 +425,23 @@ export function createCheckpointService(db: DB) {
       // writer delete-recreates one anchor (every experience save within a narration turn, and
       // silent turn games), because the checkpoint-time row's timestamp moves past the
       // checkpoint. Newest row per gameType = the world "now", mirroring snapshotData.
+      const chat = await createChatsStorage(db).getById(input.chatId);
+      const capturedMetadata = chat ? parseJsonRecord(chat.metadata) : null;
+      const cyaOpen = openCyaPointer(capturedMetadata);
       const capturedEngineStates = (await createGameEngineStateStorage(db).latestPerGameType(input.chatId)).map(
         (row): CapturedEngineState => ({
           gameType: row.gameType,
           schemaVersion: row.schemaVersion,
           state: row.state,
-          ...(row.gameType === CYA_NAMESPACE ? { messageId: row.messageId } : {}),
+          ...(row.gameType === CYA_NAMESPACE
+            ? {
+                messageId: row.messageId,
+                ...(cyaOpen?.startMessageId === row.messageId ? { open: cyaOpen } : {}),
+              }
+            : {}),
         }),
       );
 
-      const chat = await createChatsStorage(db).getById(input.chatId);
-      const capturedMetadata = chat ? parseJsonRecord(chat.metadata) : null;
       const capturedGameMetadata = capturedMetadata ? captureCheckpointGameMetadata(capturedMetadata) : null;
       const capturedWorldEdits = capturedMetadata ? captureCheckpointWorldEdits(capturedMetadata) : null;
 
@@ -749,6 +764,7 @@ export function createGameCheckpoints(
     // checkpoint_restore rule. The createdAt re-lookup is only for checkpoints made before
     // engineStateData existed; it is wrong for any writer that delete-recreates one anchor
     // (experience saves, silent turn games), whose row timestamps move PAST the checkpoint.
+    countCheckpointLoad(input.chatId);
     const engineStore = createGameEngineStateStorage(db);
     const capturedEngineStates: CapturedEngineState[] = (() => {
       if (!cp.engineStateData) return [];
@@ -771,6 +787,11 @@ export function createGameCheckpoints(
         return [];
       }
     })();
+    // The save of a fight's beginning has it fought anew (above), not found as it stood.
+    const cyaFight =
+      cp.triggerType === "combat_start"
+        ? undefined
+        : capturedEngineStates.find((one) => one.gameType === CYA_NAMESPACE);
     // #5406: a restored row gets a FRESH ordinal, never the captured one, because the restore is
     // the newest write to the experience store. With the captured ordinal, the next boot comparison
     // could prefer a stale chat-metadata copy over the world the user just restored.
@@ -788,8 +809,8 @@ export function createGameCheckpoints(
           : null;
       // A Choose Your Action fight is found under the message that began it, which the load keeps: it goes back to where
       // it stood there, and a fight begun since never was.
-      const fight = capturedEngineStates.find((one) => one.gameType === CYA_NAMESPACE);
       await engineStore.deleteAfter(input.chatId, cp.createdAt, CYA_NAMESPACE);
+      const fight = cyaFight;
       if (fight?.messageId) {
         const row = await engineStore.getByChatAndMessage(input.chatId, fight.messageId, 0, CYA_NAMESPACE);
         if (row) await engineStore.updateStateById(row.id, fight.state);
@@ -872,6 +893,12 @@ export function createGameCheckpoints(
       const patch: Record<string, unknown> = {
         ...(restoresGameMetadata ? buildCheckpointGameMetadataRestore(capturedGameMetadata, current) : {}),
         ...(cp.gameState ? { gameActiveState: cp.gameState as GameActiveState } : {}),
+        // The fight on the screen is the one that was on then, or none.
+        ...(cyaFight?.open
+          ? { gameCombatState: cyaFight.open, gameActiveState: "combat" satisfies GameActiveState }
+          : openCyaPointer(current)
+            ? { gameCombatState: null, gameActiveState: (cp.gameState as GameActiveState | null) ?? "exploration" }
+            : {}),
         ...(room && { multiplayer: { ...room, revision: room.revision + 1 } }),
       };
       // Checkpoints do not rewind session status. Keep a concluded party's history with it, even after Stop.
@@ -909,7 +936,12 @@ export function createGameCheckpoints(
             },
             opts,
           )
-        : cp.gameState || restoresGameMetadata || capturedWorldEdits != null || room
+        : cp.gameState ||
+            restoresGameMetadata ||
+            capturedWorldEdits != null ||
+            room ||
+            cyaFight?.open ||
+            openCyaPointer(metadata)
           ? await storage.patchMetadata(input.chatId, (current) => ({ ...restorePatch(current) }), opts)
           : null;
     // One save of a chat's edits at a time, the same lock PUT /world/edits holds — and the metadata

@@ -261,7 +261,7 @@ import { createInputMacroResolverForChat, expandMessageIncludes, VARIABLE_WRITE_
 import { parseChatMetadata } from "../../lib/chat-display";
 import { trackChatMetadataSave } from "../../lib/chat-metadata-save-barrier";
 import { lorebookKeys } from "../../hooks/use-lorebooks";
-import { closeCyaFight } from "../../stores/cya-fight.store";
+import { closeCyaFight, useCyaFightStore } from "../../stores/cya-fight.store";
 import { api, ApiError, getJsonRepairRequest, type JsonRepairRequest } from "../../lib/api-client";
 import { describeError, toastError, type DescribedError } from "../../lib/error-text";
 import {
@@ -5495,6 +5495,47 @@ function GameSurfaceComponent({
     clearCombatSnapshot,
     isMessagesLoading,
   ]);
+
+  // A loaded checkpoint puts another Choose Your Action fight on the screen, or none.
+  useEffect(() => {
+    const chatId = activeChatId;
+    if (!chatId) return;
+    let gone = false;
+    const loaded = (event: Event) => {
+      // Gone back to the fight's own beginning, it is fought again (below).
+      if ((event as CustomEvent<GameCheckpointLoaded | undefined>).detail?.fightAgain) return;
+      const was = useCyaFightStore.getState().open?.chatId === chatId;
+      closeCyaFight(chatId);
+      combatStyleStartedMessageIdRef.current = null;
+      void api
+        .get<{ metadata: unknown }>(`/chats/${encodeURIComponent(chatId)}`)
+        .then((chat) => {
+          if (gone) return;
+          const meta = parseMessageExtraRecord(chat.metadata);
+          const snapshot = meta.gameCombatState as GameCombatStateSnapshot | null | undefined;
+          if (meta.gameActiveState === "combat" && snapshot?.combatStyle === "cya") {
+            styleOwnedFightFromSnapshot(snapshot, chatId);
+            setCombatPinnedStyle("cya");
+            setCombatStartMessageId(snapshot.startMessageId);
+            useGameModeStore.getState().setGameState("combat");
+          } else if (was) {
+            setCombatPinnedStyle(null);
+            setCombatStartMessageId(null);
+            useGameModeStore
+              .getState()
+              .setGameState((meta.gameActiveState as GameActiveState | undefined) ?? "exploration");
+          }
+        })
+        .catch(() => {
+          // The chat's own refresh follows; a fight still on opens again with the page.
+        });
+    };
+    window.addEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
+    return () => {
+      gone = true;
+      window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
+    };
+  }, [activeChatId]);
 
   // Persist live combat snapshot to chat metadata (debounced)
   // Mirrors the scene-asset persistence above but only fires while combat is active.
@@ -13478,15 +13519,26 @@ function GameSurfaceComponent({
         endedDirectedFightRef.current = null;
         queryClient.removeQueries({ queryKey: ["directed-combat", activeChatId, combatStartMessageId] });
         setFightRun((run) => run + 1);
+        // The load took it for a story with no fight on yet: it is on again.
+        if (combatPinnedStyle === "cya") {
+          const chatId = activeChatId;
+          const pointer = { party: [], enemies: [], startMessageId: combatStartMessageId, combatStyle: "cya" };
+          void api
+            .patch(`/chats/${chatId}/metadata`, { gameCombatState: pointer })
+            .then(() => transitionGameState.mutate({ chatId, newState: "combat" }))
+            .catch((err) => console.error("[game-surface] combat snapshot persist failed", err));
+        }
         return;
       }
+      // A Choose Your Action fight goes by what the load put back (above).
+      if (combatPinnedStyle === "cya") return;
       if (activeChatId && combatStartMessageId)
         endedDirectedFightRef.current = `${activeChatId}:${combatStartMessageId}`;
       abandonFight();
     };
     window.addEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
     return () => window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
-  }, [abandonFight, activeChatId, combatStartMessageId, queryClient]);
+  }, [abandonFight, activeChatId, combatPinnedStyle, combatStartMessageId, queryClient, transitionGameState]);
 
   const handleReturnToPreCombatTurn = useCallback(async () => {
     if (!latestAssistantMsg?.id) return;

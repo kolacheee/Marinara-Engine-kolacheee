@@ -57,7 +57,7 @@ import type { ChatMessage } from "../llm/base-provider.js";
 import { roomAwayCharacters } from "../multiplayer/fight-players.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { cyaLandOpenings } from "./cya-cast.service.js";
-import { cyaCastKept, CyaRefused, cyaStoryBefore, type CyaGame, type CyaRules } from "./cya-rules.js";
+import { cyaCastKept, CyaRefused, cyaStillThere, cyaStoryBefore, type CyaGame, type CyaRules } from "./cya-rules.js";
 import {
   dungeonFightAsTold,
   dungeonHeldHere,
@@ -513,6 +513,7 @@ export const cyaMarinaraRules: CyaRules = {
       await createChatsStorage(db).patchMetadata(
         chatId,
         (current) => {
+          cyaStillThere(game);
           const held = activeGamePartyCards(current) as Array<Record<string, unknown>>;
           const heldNames = new Set(held.map((card) => nameKey(card.name)));
           return {
@@ -560,13 +561,17 @@ export const cyaMarinaraRules: CyaRules = {
     });
     state.data = { ...state.data, mrpg: kept, ...(settled.look ? { look: settled.look } : {}) };
     // The room it is fought in, and the meeting on the road, are this fight's: fought once.
+    cyaStillThere(game);
     await keepFoughtDungeonSite(db, chatId, settled.held);
     await createChatsStorage(db).patchMetadata(
       chatId,
-      {
-        gameDungeonFight: settled.dungeonFight ?? null,
-        gameCyaCast: { anchor: game.anchor, cast },
-        ...(settled.walkId ? { gameRegionWalkFought: settled.walkId } : {}),
+      () => {
+        cyaStillThere(game);
+        return {
+          gameDungeonFight: settled.dungeonFight ?? null,
+          gameCyaCast: { anchor: game.anchor, cast },
+          ...(settled.walkId ? { gameRegionWalkFought: settled.walkId } : {}),
+        };
       },
       { touchUpdatedAt: false },
     );

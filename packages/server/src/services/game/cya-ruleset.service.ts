@@ -23,7 +23,15 @@ import { resolveVisibleGameStateAnchor } from "../../routes/generate/generate-ro
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { createGameStateStorage, parseStoredRulesetLive } from "../storage/game-state.storage.js";
 import { cyaCastPrompt, cyaLandOpenings, readCyaCast, type CyaCast } from "./cya-cast.service.js";
-import { cyaCastKept, CyaRefused, cyaStoryBefore, type CyaGame, type CyaRules, type CyaTable } from "./cya-rules.js";
+import {
+  cyaCastKept,
+  CyaRefused,
+  cyaStillThere,
+  cyaStoryBefore,
+  type CyaGame,
+  type CyaRules,
+  type CyaTable,
+} from "./cya-rules.js";
 import {
   dungeonFightAsTold,
   dungeonHeldHere,
@@ -212,13 +220,17 @@ export const cyaRulesetRules: CyaRules = {
     if (state.units.every((unit) => unit.side === "foe" || unit.helper || unit.out))
       throw new CyaRefused("Nobody in the party is fit to fight.");
     // Fought once, and the room it is won in is cleared.
+    cyaStillThere(game);
     await keepFoughtDungeonSite(db, chatId, settled?.held);
     await createChatsStorage(db).patchMetadata(
       chatId,
-      {
-        gameDungeonFight: settled?.fight ?? null,
-        gameCyaCast: { anchor: game.anchor, cast },
-        ...(settled?.walkId ? { gameRegionWalkFought: settled.walkId } : {}),
+      () => {
+        cyaStillThere(game);
+        return {
+          gameDungeonFight: settled?.fight ?? null,
+          gameCyaCast: { anchor: game.anchor, cast },
+          ...(settled?.walkId ? { gameRegionWalkFought: settled.walkId } : {}),
+        };
       },
       { touchUpdatedAt: false },
     );
