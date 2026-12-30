@@ -795,6 +795,9 @@ export class RulesetCyaProvider implements CyaProvider {
         if (arm?.range === undefined && cyaDistance(state, unit.at, one.at) > reach) return false;
         if (def.needs && def.needs.on !== "actor" && this.fighters.holds(one, def.needs.condition) === !!def.needs.not)
           return false;
+        // Nobody unhurt is bandaged.
+        if (!def.fallen && def.win?.length && def.win.every((win) => win.heal !== undefined && win.to !== "actor"))
+          if (this.fighters.part(one) >= 1) return false;
         return !def.versus || this.bulk(unit, one, def) <= def.versus.most;
       })
       .map((one) => one.id);
@@ -977,7 +980,9 @@ export class RulesetCyaProvider implements CyaProvider {
         const spent = fired?.[arm.id];
         if (!spent || !arm.shots) return [];
         if (arm.ammo) owed.set(arm.ammo, (owed.get(arm.ammo) ?? 0) + spent);
-        const said = `${unit.name} fired ${spent} ${spent === 1 ? "shot" : "shots"} with the ${arm.label}.`;
+        const said = this.fighters.thrown(arm)
+          ? `${unit.name} threw the ${arm.label}${spent === 1 ? "" : ` ${spent} times`}.`
+          : `${unit.name} fired ${spent} ${spent === 1 ? "shot" : "shots"} with the ${arm.label}.`;
         if (arm.ammo) return [said];
         return [`${said} It has ${shots?.[arm.id] ?? arm.shots} of ${arm.shots} left loaded.`];
       });
@@ -1468,7 +1473,11 @@ export class RulesetCyaProvider implements CyaProvider {
       return this.built(ctx, unit, offer, pick.words);
     }
     if (offer.def.stakes && this.cya.dread)
-      this.shaken(ctx, unit, this.plainCheck(ctx, unit, { saves: [this.cya.dread.save] }, offer.def.stakes).lost);
+      this.shaken(
+        ctx,
+        unit,
+        this.plainCheck(ctx, unit, { saves: [this.cya.dread.save] }, offer.def.stakes, offer.menu.label).lost,
+      );
     const aimed = pick.targets?.[0];
     const extras = pick.extras ?? [];
     const shots = Math.max(1, ...extras.filter((id) => id.startsWith("volley~")).map((id) => Number(id.slice(7))));
@@ -1589,6 +1598,7 @@ export class RulesetCyaProvider implements CyaProvider {
     unit: CyaUnit,
     check: RulesetCyaCheck,
     stakes?: string,
+    /** What asks for it, for the log. */ why?: string,
   ): CyaThrow & { lost: number } {
     const of = this.fighters.choices(unit, check)[0]!;
     const own = this.lean(unit, "any", true, false, undefined, of.value);
@@ -1600,8 +1610,8 @@ export class RulesetCyaProvider implements CyaProvider {
     const good = (unit.side === "party") === thrown.success;
     ctx.log({
       actor: unit.id,
-      code: "checks",
-      values: { check: of.label },
+      code: why ? "checks_for" : "checks",
+      values: { check: of.label, ...(why ? { action: why } : {}) },
       rolls: [cyaRollCard(this.definition, unit.id, thrown, thrown.success)],
       tone: good ? "good" : "bad",
     });

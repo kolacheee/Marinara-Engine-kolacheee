@@ -7136,6 +7136,7 @@
   "game.cya.log.chase_caught": "{{actor}} has caught up.",
   "game.cya.log.chase_lead": "{{actor}} is {{lead}} ahead. At {{away}} ahead, or after {{left}} more places, they get away.",
   "game.cya.log.checks": "{{actor}}: {{check}}.",
+  "game.cya.log.checksFor": "{{actor}}: {{check}}, the price of \"{{action}}\".",
   "game.cya.log.clears": "{{actor}} gets {{weapon}} working again.",
   "game.cya.log.comesRound": "{{actor}} comes to their senses.",
   "game.cya.log.condition": "{{actor}}: {{condition}}.",
