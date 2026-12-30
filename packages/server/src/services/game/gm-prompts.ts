@@ -1372,7 +1372,7 @@ function renderRulesetKindCheckLine(
           (catalog.asset || catalog.from || (catalog.entries ?? []).some((entry) => entry.mechanics?.check)),
       )
         ? [
-            `When a character uses something from their sheet to change a roll, add use="Its name" to that same check. Do not write a separate sheet command for it: the engine pays for it and applies it on the same roll.`,
+            `When a character uses something from their sheet to change a roll, add use="Its name" to that same check. Do not write a separate sheet command for it: the engine pays for it and applies it on the same roll. What only changes a roll is never the check itself: skill= names what is rolled, and use= names the thing that changes it.`,
           ]
         : []),
       ...faceClause("explode", explode, "roll one more die"),
