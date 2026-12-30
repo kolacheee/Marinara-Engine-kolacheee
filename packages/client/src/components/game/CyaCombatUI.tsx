@@ -301,6 +301,22 @@ function CyaMeterView({ meter }: { meter: CyaMeter }) {
   );
 }
 
+/** Something of the scene to be used, and which side may still use it for nothing. */
+function CyaOpeningChip({ opening }: { opening: Fight["openings"][number] }) {
+  const { t } = useTranslation();
+  const text = useRulesetText();
+  const free = [
+    opening.free?.party ? t("game.cya.freeYours", { count: opening.free.party }) : "",
+    opening.free?.foe ? t("game.cya.freeTheirs", { count: opening.free.foe }) : "",
+  ].filter(Boolean);
+  return (
+    <span className="gm-cya-opening" title={opening.text}>
+      {text(opening.label)}
+      {free.length ? <small> {free.join(", ")}</small> : null}
+    </span>
+  );
+}
+
 function CyaSide({
   label,
   side,
@@ -354,9 +370,7 @@ function CyaSide({
               {fight.openings
                 .filter((one) => one.on === unit.id)
                 .map((one) => (
-                  <span key={one.id} className="gm-cya-opening" title={one.text}>
-                    {text(one.label)}
-                  </span>
+                  <CyaOpeningChip key={one.id} opening={one} />
                 ))}
               {unit.held && !unit.out && !fight.outcome ? (
                 <small className="gm-cya-leans">
@@ -390,9 +404,7 @@ function CyaSide({
         <p className="gm-cya-place">
           <b>{t("game.cya.place")}</b>
           {placed.map((one) => (
-            <span key={one.id} className="gm-cya-opening" title={one.text}>
-              {text(one.label)}
-            </span>
+            <CyaOpeningChip key={one.id} opening={one} />
           ))}
         </p>
       ) : null}
@@ -401,7 +413,7 @@ function CyaSide({
 }
 
 /** A throw as it fell: the dice, what they came to, and what the rules call that. */
-function CyaDice({ roll, name }: { roll: CyaRoll; name: string }) {
+function CyaDice({ roll, name, again }: { roll: CyaRoll; name: string; again?: boolean }) {
   const { t } = useTranslation();
   const text = useRulesetText();
   const dark = roll.faces.length - (roll.dark ?? 0);
@@ -410,13 +422,15 @@ function CyaDice({ roll, name }: { roll: CyaRoll; name: string }) {
   return (
     <span className={cn("gm-cya-roll", roll.good === true && "is-good", roll.good === false && "is-bad")}>
       <span>{[name, text(roll.label)].filter(Boolean).join(": ")}</span>
-      <span className="gm-cya-faces" aria-hidden="true">
-        {roll.faces.map((face, at) => (
-          <i key={at} className={cn(at >= dark && "is-dark", kept >= 0 && at !== kept && "is-unused")}>
-            {face}
-          </i>
-        ))}
-      </span>
+      {again ? null : (
+        <span className="gm-cya-faces" aria-hidden="true">
+          {roll.faces.map((face, at) => (
+            <i key={at} className={cn(at >= dark && "is-dark", kept >= 0 && at !== kept && "is-unused")}>
+              {face}
+            </i>
+          ))}
+        </span>
+      )}
       <b>
         {roll.against === undefined ? roll.total : t("game.cya.against", { total: roll.total, against: roll.against })}
       </b>
@@ -443,6 +457,10 @@ const sameRoll = (a: CyaRoll, b: CyaRoll) =>
   a.good === b.good &&
   a.faces.join() === b.faces.join();
 
+/** The very dice of an earlier line of the same action, with something spent on them since. */
+const sameDice = (a: CyaRoll, b: CyaRoll) =>
+  a.who === b.who && a.label === b.label && a.faces.length > 0 && a.faces.join() === b.faces.join();
+
 function CyaStory({ fight, told, onSkip }: { fight: Fight; told: number; onSkip?: () => void }) {
   const { t, i18n } = useTranslation();
   const text = useRulesetText();
@@ -459,8 +477,12 @@ function CyaStory({ fight, told, onSkip }: { fight: Fight; told: number; onSkip?
           .filter((entry) => entry.id <= told)
           .map((entry, at, all) => {
             const said = entry.code ? `game.cya.log.${keyOf(entry.code)}` : "";
-            const key =
-              entry.values?.answer && i18n.exists(`${said}With`)
+            // ("Isaac spends Luck −1: Luck": what a better roll costs says it all.)
+            const { cost, what } = entry.values ?? {};
+            const plain = entry.code === "spends" && typeof cost === "string" && cost.startsWith(`${what} −`);
+            const key = plain
+              ? `${said}Only`
+              : entry.values?.answer && i18n.exists(`${said}With`)
                 ? `${said}With`
                 : entry.target && i18n.exists(`${said}At`)
                   ? `${said}At`
@@ -468,10 +490,14 @@ function CyaStory({ fight, told, onSkip }: { fight: Fight; told: number; onSkip?
             // The dice somebody spent something on were shown with it, and stand as they are.
             const before = all[at - 1];
             const rolls = entry.rolls?.filter((roll) => !before?.rolls?.some((one) => sameRoll(one, roll)));
+            // An action's rolls stand in lines one after the other: its dice are shown once, then only what they come to.
+            let since = at;
+            while (since > 0 && all[since - 1]!.rolls?.length) since--;
+            const shown = all.slice(since, at).flatMap((one) => one.rolls ?? []);
             const values = Object.fromEntries(
               Object.entries(entry.values ?? {}).map(([id, value]) => [
                 id,
-                typeof value === "string" && id !== "words" ? text(value) : value,
+                typeof value === "string" && id !== "words" ? text(plain ? value.replace("−", "") : value) : value,
               ]),
             );
             const line =
@@ -483,7 +509,12 @@ function CyaStory({ fight, told, onSkip }: { fight: Fight; told: number; onSkip?
                 {line ? <p>{line}</p> : null}
                 {entry.text ? <p className={cn(line && "gm-cya-words")}>{text(entry.text)}</p> : null}
                 {rolls?.map((roll, at) => (
-                  <CyaDice key={at} roll={roll} name={name(roll.who)} />
+                  <CyaDice
+                    key={at}
+                    roll={roll}
+                    name={name(roll.who)}
+                    again={shown.some((one) => sameDice(one, roll))}
+                  />
                 ))}
               </li>
             );
@@ -510,6 +541,7 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
     if (off === "cost") return t("game.cya.offCost");
     if (off === "reach") return t("game.cya.offReach");
     if (off === "empty") return t("game.cya.offEmpty");
+    if (off === "unhurt") return t("game.cya.offUnhurt");
     if (off === "jammed") return t("game.cya.offJammed");
     return off && text(off);
   };
@@ -592,6 +624,8 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
     const ready = (!targets || aimed.length >= targets.min) && (picked.words !== "required" || !!words.trim());
     const aim = (id: string) => {
       if (!several && plain) return act(picked, [id]);
+      // The only one there is stays picked.
+      if (targets!.ids.length <= targets!.min) return setAimed(targets!.ids);
       setAimed((had) =>
         had.includes(id) ? had.filter((one) => one !== id) : several ? [...had, id].slice(-targets!.max) : [id],
       );
@@ -609,6 +643,7 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
           [
             aimed.includes(id) && t("game.cya.chosen"),
             targets?.walk?.includes(id) && t("game.cya.walk"),
+            chanceOf(t, targets?.chance?.[id]),
             oddsOf(targets, id),
           ]
             .filter(Boolean)
@@ -672,7 +707,10 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
             action.uses === "bonus" ? t("game.cya.bonus") : action.uses === "free" ? t("game.cya.free") : "",
             action.targets?.walk?.length === action.targets?.ids.length && action.targets && t("game.cya.walk"),
             action.cost && text(action.cost),
-            chanceOf(t, action.chance),
+            chanceOf(
+              t,
+              (action.targets?.ids.length === 1 && action.targets.chance?.[action.targets.ids[0]!]) || action.chance,
+            ),
             // With one foe left there is nobody to choose from, and its odds stand here.
             action.targets?.ids.length === 1 && oddsOf(action.targets, action.targets.ids[0]),
             action.damage && t("game.cya.damage", { least: action.damage[0], most: action.damage[1] }),

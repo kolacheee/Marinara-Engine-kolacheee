@@ -400,6 +400,15 @@ export class RulesetCyaProvider implements CyaProvider {
         if (at < (def.stands.atLeast ?? -Infinity) || at > (def.stands.atMost ?? Infinity)) return false;
       }
       if (def.needs?.on === "actor" && fighters.holds(unit, def.needs.condition) === !!def.needs.not) return false;
+      // Behind cover already, nobody ducks behind it once more.
+      const puts = def.at === "self" && !def.check ? (def.win ?? []) : [];
+      if (
+        puts.length &&
+        puts.every(
+          ({ to, condition }) => to === "actor" && condition && !condition.off && fighters.holds(unit, condition.id),
+        )
+      )
+        return false;
       if (chase && (def.at === "zone" || def.win?.some((one) => one.chase || (one.out && one.to !== "target"))))
         return false;
       return true;
@@ -421,7 +430,11 @@ export class RulesetCyaProvider implements CyaProvider {
       const off = def.cost?.find((cost) => !this.affords(unit, cost));
       const choices = def.check ? fighters.choices(unit, def.check, over.arm) : [];
       const best = choices[0];
-      const extras = this.extras(unit, def, choices, over.arm);
+      const hurt = targets.some((id) => this.wounded(ctx.unit(id) ?? unit));
+      const extras = this.extras(unit, def, choices, over.arm, hurt);
+      // Only a player reads them.
+      const chances =
+        best && unit.run === "player" && def.at !== "zone" ? this.chances(ctx, unit, def, best, targets, over.arm) : {};
       const damage = unit.side === "party" ? this.damage(unit, def, over.arm) : undefined;
       offers.push({
         def,
@@ -440,7 +453,15 @@ export class RulesetCyaProvider implements CyaProvider {
           ...(over.off ? { off: over.off } : off ? { off: "cost" } : far ? { off: "reach" } : {}),
           ...(def.at === "nobody" || def.at === "self" || far
             ? {}
-            : { targets: { ids: targets, min: 1, max: 1, ...(walk.length ? { walk } : {}) } }),
+            : {
+                targets: {
+                  ids: targets,
+                  min: 1,
+                  max: 1,
+                  ...(walk.length ? { walk } : {}),
+                  ...(Object.keys(chances).length ? { chance: chances } : {}),
+                },
+              }),
           ...(extras.length ? { extras } : {}),
           // A foe's move has its words already. Asked for them, it was refused and the foe lost its turn without a line
           // (Sonnet Fate playtest, 2026-12-29).
@@ -734,7 +755,7 @@ export class RulesetCyaProvider implements CyaProvider {
     );
   }
 
-  private extras(unit: CyaUnit, def: RulesetCyaAction, choices: CyaCheckOf[], arm?: CyaArm): CyaOption[] {
+  private extras(unit: CyaUnit, def: RulesetCyaAction, choices: CyaCheckOf[], arm?: CyaArm, hurt = true): CyaOption[] {
     const extras: CyaOption[] = (def.extras ?? [])
       .filter((one) => one.when === undefined || this.fighters.value(unit, one.when) > 0)
       .map((one) => ({
@@ -752,6 +773,8 @@ export class RulesetCyaProvider implements CyaProvider {
           label: stunt.label,
           ...(stunt.text ? { text: stunt.text } : {}),
           chance: `${this.fighters.label("skill", stunt.skill)} +${stunt.bonus}`,
+          // One for those already hurt, with nobody like that in reach.
+          ...(stunt.hurt && !hurt ? { off: "unhurt" } : {}),
         });
     const left = arm?.shots ? (fighterData(unit).shots?.[arm.id] ?? arm.shots) : (arm?.volley ?? 1);
     if (def.check?.weapon && arm?.volley && this.cya.weapons?.volley)
@@ -1455,6 +1478,101 @@ export class RulesetCyaProvider implements CyaProvider {
     return lost;
   }
 
+  /** What somebody they go for makes of the roll: how they stand, how far off they are, who is in the way, and the weak
+   *  spot found in them. */
+  private against(
+    state: CyaState,
+    actor: CyaUnit,
+    other: CyaUnit,
+    def: RulesetCyaAction,
+    arm: CyaArm | undefined,
+    /** Answers of theirs that belong to this very blow. */
+    answered = 0,
+  ) {
+    const { cya, definition, fighters } = this;
+    const met = { dice: 0, bonus: 0, divide: 1, why: [] as CyaRollWhy[], said: [] as string[] } as {
+      dice: number;
+      bonus: number;
+      divide: number;
+      dc?: number;
+      why: CyaRollWhy[];
+      said: string[];
+      weak?: string;
+    };
+    /** Dice for a reason, which the roll then says. */
+    const because = (reason: Omit<CyaRollWhy, "dice">, by: number | undefined) => {
+      if (!by) return;
+      met.dice += by;
+      met.why.push({ ...reason, dice: by });
+    };
+    for (const one of fighters.traits(other)) {
+      because({ label: one.label }, one.against?.dice);
+      met.bonus += one.against?.bonus ?? 0;
+    }
+    if (def.versus) because({ code: "size" }, def.versus.dice * this.bulk(actor, other, def));
+    if (arm?.range !== undefined) {
+      const step = this.step(state, actor, other, arm.range) ?? 0;
+      const label = step ? cya.range?.steps[step - 1] : undefined;
+      const ladder = "difficultyLadder" in definition.resolution ? definition.resolution.difficultyLadder : undefined;
+      const rung = ladder?.find((one) => one.label === label) as { dc?: number; divide?: number } | undefined;
+      if (rung?.divide) met.divide = rung.divide;
+      else if (rung?.dc !== undefined) met.dc = rung.dc;
+      if (label) met.said.push(label);
+      const near = cya.range?.near;
+      if (near && cyaDistance(state, actor.at, other.at) <= near.zones && !step) because({ code: "near" }, near.dice);
+      // Shot into a fight at close quarters, where a friend is as easily hit.
+      if (def.group === "attack" && this.entangled(state, actor, other))
+        because({ code: "crossfire" }, cya.weapons?.crossfire?.dice);
+    } else if (cya.crowded && def.group === "attack") {
+      const data = fighterData(other);
+      if ((data.answered ?? 0) - answered >= Math.max(cya.crowded.after, data.foe?.attacks ?? 1))
+        because({ code: "crowded" }, cya.crowded.dice);
+    }
+    // A weak spot somebody found is used by the first who goes for it.
+    const weak =
+      !cya.invoke && cya.weak && def.group === "attack"
+        ? state.openings.find(
+            (one) => one.on === other.id && !one.hidden && (one.free?.[actor.side] ?? one.uses ?? 1) > 0,
+          )
+        : undefined;
+    if (weak) {
+      because({ label: weak.label }, cya.weak!.dice);
+      met.bonus += cya.weak!.bonus ?? 0;
+      if (!cya.weak!.dice) met.said.push(weak.label);
+      met.weak = weak.id;
+    }
+    return met;
+  }
+
+  /** The chance against each of those it may be aimed at, where it is another than the action's own: a long shot said
+   *  50% and was thrown against half of that (Sonnet Call of Cthulhu playtest, 2026-12-30). */
+  private chances(
+    ctx: CyaContext,
+    unit: CyaUnit,
+    def: RulesetCyaAction,
+    best: CyaCheckOf,
+    ids: string[],
+    arm?: CyaArm,
+  ) {
+    const own = this.lean(unit, "actions", false, arm?.range !== undefined);
+    return Object.fromEntries(
+      ids.flatMap((id) => {
+        const other = ctx.unit(id);
+        if (!other || other === unit) return [];
+        const met = this.against(ctx.state, unit, other, def, arm);
+        if (!met.dice && !met.bonus && met.divide === 1 && !met.said.length) return [];
+        const chance = cyaChance(
+          this.definition,
+          best.value + own.bonus + met.bonus,
+          own.dice + met.dice,
+          met.divide,
+          own.dark + (def.dark ?? 0),
+        );
+        return [[id, `${best.label} ${chance}${met.said.length ? ` (${met.said.join(", ")})` : ""}`]];
+      }),
+    );
+  }
+
   /** How an action's roll stands for somebody, with what is on them just now. */
   private chance(unit: CyaUnit, def: RulesetCyaAction, value: number, arm?: CyaArm): string {
     const { bonus, dice, dark } = this.lean(unit, "actions", false, arm?.range !== undefined);
@@ -1656,7 +1774,7 @@ export class RulesetCyaProvider implements CyaProvider {
   }
 
   private throwJob(ctx: CyaContext, flow: Flow): void {
-    const { cya, definition, fighters } = this;
+    const { cya, definition } = this;
     const { state } = ctx;
     const actor = ctx.unit(flow.actor)!;
     const target = flow.target ? ctx.unit(flow.target) : undefined;
@@ -1683,12 +1801,6 @@ export class RulesetCyaProvider implements CyaProvider {
       this.marked(ctx, other, flow.with!, thrown);
     } else if (answer?.check && other) flow.d = this.answerThrow(ctx, other, flow);
     const why: CyaRollWhy[] = [];
-    /** Dice for a reason, which the roll then says. */
-    const because = (reason: Omit<CyaRollWhy, "dice">, by: number | undefined) => {
-      if (!by) return;
-      dice += by;
-      why.push({ ...reason, dice: by });
-    };
     if (flow.dice) why.push({ code: "volley", dice: flow.dice });
     if (dice !== flow.dice) why.push({ label: answer!.label, dice: dice - flow.dice });
     const own = this.lean(actor, "actions", true, far, why);
@@ -1703,43 +1815,14 @@ export class RulesetCyaProvider implements CyaProvider {
         said.push(extra.label);
       }
     if (other) {
-      for (const one of fighters.traits(other)) {
-        because({ label: one.label }, one.against?.dice);
-        bonus += one.against?.bonus ?? 0;
-      }
-      if (flow.def.versus) because({ code: "size" }, flow.def.versus.dice * this.bulk(actor, other, flow.def));
-      if (far) {
-        const step = this.step(state, actor, other, flow.arm!.range!) ?? 0;
-        const label = step ? cya.range?.steps[step - 1] : undefined;
-        const ladder = "difficultyLadder" in definition.resolution ? definition.resolution.difficultyLadder : undefined;
-        const rung = ladder?.find((one) => one.label === label) as { dc?: number; divide?: number } | undefined;
-        if (rung?.divide) divide = rung.divide;
-        else if (rung?.dc !== undefined && !flow.d) dc = rung.dc;
-        if (label) said.push(label);
-        const near = cya.range?.near;
-        if (near && cyaDistance(state, actor.at, other.at) <= near.zones && !step) because({ code: "near" }, near.dice);
-        // Shot into a fight at close quarters, where a friend is as easily hit.
-        if (flow.def.group === "attack" && this.entangled(state, actor, other))
-          because({ code: "crossfire" }, cya.weapons?.crossfire?.dice);
-      } else if (cya.crowded && flow.def.group === "attack") {
-        const data = fighterData(other);
-        const before = (data.answered ?? 0) - (flow.answer ? 1 : 0);
-        if (before >= Math.max(cya.crowded.after, data.foe?.attacks ?? 1))
-          because({ code: "crowded" }, cya.crowded.dice);
-      }
-      // A weak spot somebody found is used by the first who goes for it.
-      const weak =
-        !cya.invoke && cya.weak && flow.def.group === "attack"
-          ? state.openings.find(
-              (one) => one.on === other.id && !one.hidden && (one.free?.[actor.side] ?? one.uses ?? 1) > 0,
-            )
-          : undefined;
-      if (weak) {
-        because({ label: weak.label }, cya.weak!.dice);
-        bonus += cya.weak!.bonus ?? 0;
-        if (!cya.weak!.dice) said.push(weak.label);
-        this.useUp(state, weak.id, actor.side);
-      }
+      const met = this.against(state, actor, other, flow.def, flow.arm, flow.answer ? 1 : 0);
+      dice += met.dice;
+      bonus += met.bonus;
+      divide = met.divide;
+      if (met.dc !== undefined && !flow.d) dc = met.dc;
+      why.push(...met.why);
+      said.push(...met.said);
+      if (met.weak) this.useUp(state, met.weak, actor.side);
     }
     flow.a = throwCya(
       definition,

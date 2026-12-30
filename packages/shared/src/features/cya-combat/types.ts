@@ -177,6 +177,8 @@ export interface CyaAction extends Omit<CyaOption, "words"> {
     max: number;
     /** Those of them it reaches only after a step to where they are, which is made with it. */
     walk?: string[];
+    /** How likely it is against one of them, where that is not the action's own `chance`: in the same words. */
+    chance?: Record<string, string>;
     /** The chance to hit each of them, in percent, and what a hit does, where the rules know both beforehand. */
     odds?: Record<string, { hit: number; damage: number }>;
   };

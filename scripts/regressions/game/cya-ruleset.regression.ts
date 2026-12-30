@@ -539,7 +539,8 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
       targets: ["foe1"],
       extras: [extras[0]!.id],
     });
-    assert.ok(done.ok && codes(done.state).includes("no_use"));
+    assert.equal(extras[0]!.off, "unhurt", "nobody hurt is there to use it on");
+    assert.ok(!done.ok);
   }
 
   // Whoever is hurt names the wound, and whoever gives way says how.
