@@ -153,6 +153,14 @@ const walksOnly = (def: RulesetCyaAction) =>
     (one) => one.move === "picked" && Object.keys(one).every((key) => key === "move" || key === "to"),
   );
 
+/** What the player wrote as a name: its first clause, and no more of it than a card has room for. The whole of it stands
+ *  in the log. */
+const briefly = (words: string): string => {
+  const [clause = ""] = words.trim().split(/[.!?;,\n]|\s(?:so|and|while|because)\s/iu);
+  const said = clause.trim() || words.trim();
+  return said.length <= 48 ? said : `${said.slice(0, 48).replace(/\s+\S*$/u, "")}…`;
+};
+
 /** Shots a fight fired, out of the stack of the inventory they come off. */
 export interface CyaRoundsTaken {
   stack: string;
@@ -866,7 +874,7 @@ export class RulesetCyaProvider implements CyaProvider {
           id: stunt.id,
           label: stunt.label,
           ...(stunt.text ? { text: stunt.text } : {}),
-          chance: `${this.fighters.label("skill", stunt.skill)} +${stunt.bonus}`,
+          chance: `+${stunt.bonus} on ${this.fighters.label("skill", stunt.skill)}`,
           // One for those already hurt, with nobody like that in reach.
           ...(stunt.hurt ? (hurt.length ? { only: hurt } : { off: "unhurt" }) : {}),
         });
@@ -1859,7 +1867,7 @@ export class RulesetCyaProvider implements CyaProvider {
             id: `${id}~skill~${stunt.skill}~${stunt.id}`,
             label: `${answer.label}: ${stunt.label}`,
             value: choices.find((one) => one.id === stunt.skill)!.value + stunt.bonus,
-            chance: `${this.fighters.label("skill", stunt.skill)} +${stunt.bonus}`,
+            chance: `+${stunt.bonus} on ${this.fighters.label("skill", stunt.skill)}`,
             ...(stunt.text ? { text: stunt.text } : {}),
           });
     }
@@ -2177,13 +2185,18 @@ export class RulesetCyaProvider implements CyaProvider {
         if (invoke.reroll && lost && !turns)
           options.push({ id: `again~${id}`, label: `${invoke.reroll}: ${label}`, free, ...cost });
       };
+      // Two boosts are told apart by whom they are on.
+      const labelOf = ({ label, on }: CyaOpening) =>
+        on && ctx.state.openings.filter((one) => !one.hidden && one.label === label).length > 1
+          ? `${label} (${ctx.unit(on)?.name ?? ""})`
+          : label;
       for (const opening of ctx.state.openings) {
         if (opening.hidden) continue;
         // What is on somebody counts in what is done to them or by them, not in a quarrel of two others.
         if (opening.on && ctx.unit(opening.on) && opening.on !== flow.actor && opening.on !== flow.target) continue;
         // One's own wound helps whoever it is held against, and nobody else.
         const free = (opening.free?.[unit.side] ?? 0) > 0;
-        if (free) offer(`free~${opening.id}`, opening.label, true);
+        if (free) offer(`free~${opening.id}`, labelOf(opening), true);
         else if (
           (lost || more) &&
           pays &&
@@ -2191,7 +2204,7 @@ export class RulesetCyaProvider implements CyaProvider {
           opening.on !== unit.id &&
           !flow.paid.includes(opening.id)
         )
-          offer(`paid~${opening.id}`, opening.label, false);
+          offer(`paid~${opening.id}`, labelOf(opening), false);
       }
       if ((lost || more) && pays && unit.side === "party")
         for (const from of invoke.lists)
@@ -2669,7 +2682,7 @@ export class RulesetCyaProvider implements CyaProvider {
       const count = (all.openings = (all.openings ?? 0) + 1);
       const placed = on === "target" && other && other !== self ? other.id : undefined;
       // The player's words name it, without the sentence's full stop.
-      const named = flow?.words?.replace(/[\s.!?…]+$/u, "") || (label ?? name);
+      const named = flow?.words ? briefly(flow.words) : (label ?? name);
       state.openings.push({
         id: `made${count}`,
         kind,

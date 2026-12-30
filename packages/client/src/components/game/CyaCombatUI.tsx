@@ -451,7 +451,7 @@ function CyaDice({ roll, name, again }: { roll: CyaRoll; name: string; again?: b
         <span className="gm-cya-faces" aria-hidden="true">
           {roll.faces.map((face, at) => (
             <i key={at} className={cn(at >= dark && "is-dark", kept >= 0 && at !== kept && "is-unused")}>
-              {face}
+              {roll.dice.endsWith("dF") ? (face > 0 ? "+" : face < 0 ? "−" : "") : face}
             </i>
           ))}
         </span>
@@ -564,6 +564,8 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
   const [aimed, setAimed] = useState<string[]>([]);
   const [added, setAdded] = useState<string[]>([]);
   const [words, setWords] = useState("");
+  /** The answer that is being put into words: a way out is asked for only from who takes it. */
+  const [saying, setSaying] = useState("");
   // An action may be aimed at somebody, at a place, or at something to be used.
   const name = (id: string) =>
     fight.units.find((unit) => unit.id === id)?.name ??
@@ -599,19 +601,23 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
           note: [option.cost && text(option.cost), chanceOf(t, option.chance)].filter(Boolean).join(" · ") || undefined,
           disabled: busy || !!option.off,
           onPick: () =>
-            onSend({
-              type: "answer",
-              asking: asking.id,
-              option: option.id,
-              ...(option.words && words.trim() ? { words: words.trim() } : {}),
-            }),
+            option.words && asking.kind !== "harm" && saying !== `${asking.id}:${option.id}`
+              ? setSaying(`${asking.id}:${option.id}`)
+              : onSend({
+                  type: "answer",
+                  asking: asking.id,
+                  option: option.id,
+                  ...(option.words && words.trim() ? { words: words.trim() } : {}),
+                }),
         }))}
       >
         {code && asking.text ? <p>{text(asking.text)}</p> : null}
         {asking.rolls?.map((roll, at) => (
           <CyaDice key={at} roll={roll} name={name(roll.who)} />
         ))}
-        {asking.options.some((option) => option.words) ? (
+        {asking.options.some(
+          (option) => option.words && (asking.kind === "harm" || saying === `${asking.id}:${option.id}`),
+        ) ? (
           <label className="gm-cya-say">
             {t(asking.kind === "harm" ? "game.cya.wordsWound" : "game.cya.wordsLeave")}
             <input value={words} maxLength={200} onChange={(event) => setWords(event.target.value)} />
