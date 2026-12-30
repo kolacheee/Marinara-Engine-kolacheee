@@ -31,8 +31,8 @@ export function mergeStill(root, into, skip) {
 
 /** One level: its fixed pieces together, and the walls that drop together (same z) together. A tall piece of furniture (`over`)
  *  drops on its own. */
-export function mergeLevel(g, cut) {
-  g.updateMatrixWorld(true); const skip = new Set(), byZ = new Map(); for (const c of cut) { const z = c.over ? 'o' + c.over.join() : c.z.toFixed(2); if (!byZ.has(z)) byZ.set(z, []); byZ.get(z).push(c); if (c.full) skip.add(c.full); if (c.low) skip.add(c.low); }
+export function mergeLevel(g, cut, keep) {
+  g.updateMatrixWorld(true); const skip = new Set(keep || []), byZ = new Map(); for (const c of cut) { const z = c.over ? 'o' + c.over.join() : c.z.toFixed(2); if (!byZ.has(z)) byZ.set(z, []); byZ.get(z).push(c); if (c.full) skip.add(c.full); if (c.low) skip.add(c.low); }
   mergeStill(g, g, skip); const out = [];
   for (const cs of byZ.values()) { const full = new THREE.Group(), low = new THREE.Group(); g.add(full, low); low.visible = false;
     for (const [k, into] of [['full', full], ['low', low]]) { const holder = new THREE.Group(); g.add(holder); for (const c of cs) if (c[k]) { c[k].visible = true; holder.attach(c[k]); } mergeStill(holder, into); for (const o of [...holder.children]) { let live = false; o.traverse((q) => { if (q.isMesh || q.isSprite || q.isLight) live = true; }); if (live) into.attach(o); } holder.removeFromParent(); }
