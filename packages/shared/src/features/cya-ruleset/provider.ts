@@ -870,7 +870,7 @@ export class RulesetCyaProvider implements CyaProvider {
     const left = arm?.shots ? (fighterData(unit).shots?.[arm.id] ?? arm.shots) : (arm?.volley ?? 1);
     if (def.check?.weapon && arm?.volley && this.cya.weapons?.volley)
       for (let shots = 2; shots <= Math.min(arm.volley, left); shots++)
-        extras.push({ id: `volley~${shots}`, label: `${this.cya.weapons.volley} ×${shots}` });
+        extras.push({ id: `volley~${shots}`, label: `${this.cya.weapons.volley} ×${shots}`, chance: "−1d" });
     return extras;
   }
 

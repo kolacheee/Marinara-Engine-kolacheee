@@ -410,7 +410,7 @@
 @container cya (max-width: 39.99rem) {
   .gm-cya-side,
   .gm-cya-side.is-party {
-    max-height: 11rem;
+    max-height: 12.5rem;
     align-items: stretch;
   }
   .gm-cya-card {
@@ -424,9 +424,9 @@
   .gm-cya-card .gm-portrait {
     position: absolute;
     top: 0.375rem;
-    right: 0.375rem;
-    width: 1.5rem;
-    height: 1.5rem;
+    right: 0.25rem;
+    width: 1.25rem;
+    height: 1.25rem;
     font-size: 0.75rem;
   }
   /* What matters most stays in sight where the card is cut: who, where, how hurt, what is wrong with them. */
@@ -448,12 +448,13 @@
   .gm-cya-card h3 {
     display: -webkit-box;
     min-height: 1.75rem;
-    max-height: 2.6em;
+    max-height: 3.75em;
     overflow: hidden;
-    padding-right: 1.75rem;
-    font-size: 0.875rem;
+    padding-right: 1.375rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
   }
   /* A row for each kind of box, its name cut short before it takes a second line. */
   .gm-cya-boxes {
@@ -470,7 +471,7 @@
   .gm-cya-card .gm-bar em {
     font-size: 0.75rem;
   }
-  /* Foes keep room for their names; what lies about is a swipe further on. */
+  /* Foes keep room for their names. */
   .is-foes > .gm-cya-card {
     min-width: 7rem;
   }
@@ -496,9 +497,9 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* What lies about stands in the menu; here the foes need the room. */
   .gm-cya-place {
-    align-content: start;
-    align-items: start;
+    display: none;
   }
   .gm-cya-do > .gm-fightmenu > header > :first-child {
     font-size: 1.125rem;

@@ -681,7 +681,15 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
           [
             aimed.includes(id) && t("game.cya.chosen"),
             targets?.walk?.includes(id) && t("game.cya.walk"),
-            chanceOf(t, targets?.chance?.[id]),
+            // Dice taken for what was added count for whoever it is aimed at.
+            [
+              chanceOf(t, targets?.chance?.[id]),
+              ...(targets?.chance?.[id] ? counts : []).flatMap(
+                (one) => extras?.find((extra) => extra.id === one)?.chance?.match(/^[+−]\d+d$/u)?.[0] ?? [],
+              ),
+            ]
+              .filter(Boolean)
+              .join(" "),
             oddsOf(targets, id),
           ]
             .filter(Boolean)
