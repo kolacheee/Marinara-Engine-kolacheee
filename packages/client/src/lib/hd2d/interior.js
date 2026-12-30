@@ -764,13 +764,13 @@ export function planInterior(H, opt = {}) {
   // (a medieval house has no bunk beds: two apprentices or servants each roll out a pallet; a modern home's share a bunk)
   const twoBed = (n) => (n >= 2 && modern ? 'bunk' : 'pallet');
   for (let i = 0; i < apps; i += 2) { const n = Math.min(2, apps - i), ty = ctx.ale ? 'pallet' : twoBed(n); tasks.push({ room: work[0] || best1, type: ty, who: ty === 'bunk' ? n : 1, label: 'apprentice' }); if (ty === 'pallet' && n === 2) tasks.push({ room: work[0] || best1, type: 'pallet', who: 1, label: 'apprentice' }); }   /* in an alehouse a straw pallet rolled out in the hall at night, never a bunk among the drinkers */
-  const sv = roomsOf(['kitchen']).concat(roomsOf(['garret']), roomsOf(['hall']));
+  const sv = roomsOf(['kitchen']).concat(roomsOf(['garret']), ctx.inn ? [] : roomsOf(['hall']));
   for (let i = 0; i < serv; i += 2) { const n = Math.min(2, serv - i), ty = twoBed(n), room = sv[Math.floor(i / 3)] || sv[0] || best1; tasks.push({ room, type: ty, who: ty === 'bunk' ? n : 1, label: 'servant' }); if (ty === 'pallet' && n === 2) tasks.push({ room, type: 'pallet', who: 1, label: 'servant' }); }
   const bedsit = modern && !roomsOf(['great', 'chamber', 'garret', 'loft']).length;   // a one-room flat: the bed stands in its one room
-  const sleepT = modern && !bedsit ? ['great', 'chamber', 'garret', 'loft'] : ['great', 'chamber', 'garret', 'loft', 'hall', 'parlour', 'kitchen'];
+  const sleepT = modern && !bedsit ? ['great', 'chamber', 'garret', 'loft'] : ctx.inn ? ['great', 'chamber', 'garret', 'loft', 'parlour', 'kitchen'] : ['great', 'chamber', 'garret', 'loft', 'hall', 'parlour', 'kitchen'];   // nobody of an inn's household beds down in the public taproom
   for (const tsk of tasks) {
     const extra = modern && !bedsit ? [] : ['shop', 'workshop', 'service', 'goods'];
-    const [F0, q0] = tsk.room, here = [[F0, q0], ...F0.rooms.filter((z) => z !== q0 && (sleepT.includes(z.t) || extra.includes(z.t))).map((z) => [F0, z])];
+    const [F0, q0] = tsk.room, here = [[F0, q0], ...F0.rooms.filter((z) => z !== q0 && (sleepT.includes(z.t) || extra.includes(z.t))).map((z) => [F0, z])].filter(([, z]) => !(ctx.inn && z.t === 'hall'));
     const rest = fl.filter((F) => F !== F0).flatMap((F) => F.rooms.filter((z) => sleepT.includes(z.t) || extra.includes(z.t)).map((z) => [F, z]));
     // only apprentices sleep in the shop or workshop; servants overflow to the kitchen, then the hall
     const okR = ([, z]) => tsk.label === 'apprentice' || !['shop', 'workshop'].includes(z.t);
