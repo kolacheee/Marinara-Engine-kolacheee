@@ -12,6 +12,8 @@ import {
   cyaContext,
   cyaDid,
   cyaEvenNumber,
+  cyaSizedFoes,
+  cyaSteppedFoe,
   cyaFoeKinds,
   cyaLikely,
   cyaRecapLines,
@@ -1307,15 +1309,28 @@ type Inner = {
   assert.ok(two.thug! > two.ghoul! && two.ghoul! > two.giant! && two.giant! > 0, JSON.stringify(two));
   assert.ok(evenFor(party.slice(0, 1)).thug! < two.thug!, "one alone is matched by fewer");
   assert.equal(cyaEvenNumber(make(pool() as never), party), null, "a danger without health is not counted so");
-  const prompt = (even?: Record<string, number>, difficulty?: "hard" | "brutal") =>
-    String(
-      cyaCastPrompt(definition, definition.cya!, [], ["ada", "bo"], undefined, undefined, even, difficulty)[0]!.content,
+  const prompt = String(cyaCastPrompt(definition, definition.cya!, [], ["ada", "bo"])[0]!.content);
+  assert.match(prompt, /- ghoul: Ghoul, threat 1.5/u);
+  // The difficulty makes them tougher or weaker, and never somebody else.
+  const steps = async (kind: string, difficulty: "casual" | "normal" | "hard" | "brutal", count = 1) => {
+    const foes = Array.from({ length: count }, () => ({ kind, name: "The one of the story" }));
+    const sized = await cyaSizedFoes(definition, party, foes, difficulty);
+    assert.deepEqual(
+      sized.map(({ step: _step, ...foe }) => foe),
+      foes,
     );
-  assert.match(prompt(two), /- thug: Thug, even at [\d.]+/u);
-  assert.match(prompt(two), /played on normal: .* between 40% and 60% of an even fight/u);
-  assert.match(prompt(two, "brutal"), /played on brutal: .* between 85% and 110% of an even fight/u);
-  assert.match(prompt(), /- ghoul: Ghoul, threat 1.5/u);
-  assert.match(prompt(undefined, "hard"), /a total of 2 is an even fight.*played on hard: .* between 1\.2 and 1\.6\./u);
+    return sized[0]!.step ?? 0;
+  };
+  const [easy, usual, grim] = [
+    await steps("thug", "casual"),
+    await steps("thug", "normal"),
+    await steps("thug", "brutal"),
+  ];
+  assert.ok(easy <= usual && usual <= grim && easy < grim, `${easy} ${usual} ${grim}`);
+  assert.ok((await steps("thug", "casual", 8)) < 0, "a crowd is each of them weaker");
+  const thug = cyaFoeKinds(definition.cya!).find((one) => one.id === "thug")!;
+  const tough = cyaSteppedFoe(definition, thug, 2);
+  assert.ok(Number(tough.health) > Number(thug.health) && tough.moves === thug.moves);
 }
 
 console.info("Choose Your Action rulesets: ok");

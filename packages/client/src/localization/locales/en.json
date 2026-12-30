@@ -7115,7 +7115,7 @@
   "game.cya.group.opening": "Use an opening",
   "game.cya.group.talk": "Talk",
   "game.cya.held": "Held by {{who}}: loses the next turn",
-  "game.cya.heldParty": "Held by {{who}}: next turn, only {{who}} can be acted against",
+  "game.cya.heldParty": "Held by {{who}}: can only act against {{who}}",
   "game.cya.helps": "Fights on your side",
   "game.cya.keep": "Keep the result",
   "game.cya.log.answered": "{{action}}: {{target}} wins.",

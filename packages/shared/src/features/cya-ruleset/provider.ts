@@ -210,6 +210,7 @@ export class RulesetCyaProvider implements CyaProvider {
       data.leans = data.leans.filter((lean) => lean.until !== "turn");
       this.fighters.refresh(unit);
     }
+    const grasp = data.heldBy?.with ?? "";
     const holder = data.heldBy && state.units.find((one) => one.id === data.heldBy!.id);
     if (data.heldBy) {
       data.heldBy = undefined;
@@ -220,6 +221,7 @@ export class RulesetCyaProvider implements CyaProvider {
         // One of the party who is held still has their turn, for whoever holds them and nothing else: a lost turn left
         // the player with nothing to decide. In a fight told in the story there is no turn to take, and it is lost.
         data.grip = holder.id;
+        data.grasp = grasp;
         if (this.offers(ctx, unit).some((offer) => !offer.menu.off && offer.menu.targets?.ids.includes(holder.id))) {
           data.lost -= 1;
           data.spared = true;
@@ -376,7 +378,8 @@ export class RulesetCyaProvider implements CyaProvider {
     return offers.flatMap((offer) => {
       const { def, menu } = offer;
       if (def.at === "zone" || offer.place || offer.built === "run") return [];
-      if (!menu.targets) return menu.off === "reach" ? [] : [offer];
+      // (running is no way out of somebody's grip: what is aimed at them is)
+      if (!menu.targets) return menu.off === "reach" || def.group === "leave" ? [] : [offer];
       const ids = menu.targets.ids.filter(
         (id) => id === grip || ctx.state.openings.some((one) => one.id === id && one.on === grip),
       );
@@ -1329,13 +1332,14 @@ export class RulesetCyaProvider implements CyaProvider {
     }
     const key = offer.move ? offer.menu.id : offer.def.id;
     data.done = { ...data.done, [key]: add(data.done?.[key], 1) };
-    for (const cost of offer.def.cost ?? []) this.mark(ctx, unit, cost);
-    if (offer.built) return this.built(ctx, unit, offer, pick.words);
+    if (offer.built) {
+      for (const cost of offer.def.cost ?? []) this.mark(ctx, unit, cost);
+      return this.built(ctx, unit, offer, pick.words);
+    }
     if (offer.def.stakes && this.cya.dread)
       this.shaken(ctx, unit, this.plainCheck(ctx, unit, { saves: [this.cya.dread.save] }, offer.def.stakes).lost);
     const aimed = pick.targets?.[0];
     const extras = pick.extras ?? [];
-    for (const one of offer.def.extras ?? []) if (one.cost && extras.includes(one.id)) this.mark(ctx, unit, one.cost);
     const shots = Math.max(1, ...extras.filter((id) => id.startsWith("volley~")).map((id) => Number(id.slice(7))));
     const flow: Flow = {
       actor: unit.id,
@@ -1395,6 +1399,10 @@ export class RulesetCyaProvider implements CyaProvider {
         ...(taken.length ? { with: taken.join(", ") } : {}),
       },
     });
+    // What it costs comes after what it is: the Game Master's account gives each mark to the deed before it (Sonnet Trophy
+    // playtest, 2026-12-30: a bargain's Burden was told as what the briars did).
+    for (const cost of offer.def.cost ?? []) this.mark(ctx, unit, cost);
+    for (const one of offer.def.extras ?? []) if (one.cost && extras.includes(one.id)) this.mark(ctx, unit, one.cost);
     const all = notes(state);
     all.flow = flow;
     all.todo = [{ do: "choose" }];
@@ -1437,7 +1445,7 @@ export class RulesetCyaProvider implements CyaProvider {
     stakes?: string,
   ): CyaThrow & { lost: number } {
     const of = this.fighters.choices(unit, check)[0]!;
-    const own = this.lean(unit, "any");
+    const own = this.lean(unit, "any", true, false, undefined, of.value);
     const thrown = throwCya(
       this.definition,
       { label: of.label, value: of.value, isSave: of.type === "save", ...own },
@@ -1554,7 +1562,7 @@ export class RulesetCyaProvider implements CyaProvider {
     ids: string[],
     arm?: CyaArm,
   ) {
-    const own = this.lean(unit, "actions", false, arm?.range !== undefined);
+    const own = this.lean(unit, "actions", false, arm?.range !== undefined, undefined, best.value);
     return Object.fromEntries(
       ids.flatMap((id) => {
         const other = ctx.unit(id);
@@ -1575,7 +1583,7 @@ export class RulesetCyaProvider implements CyaProvider {
 
   /** How an action's roll stands for somebody, with what is on them just now. */
   private chance(unit: CyaUnit, def: RulesetCyaAction, value: number, arm?: CyaArm): string {
-    const { bonus, dice, dark } = this.lean(unit, "actions", false, arm?.range !== undefined);
+    const { bonus, dice, dark } = this.lean(unit, "actions", false, arm?.range !== undefined, undefined, value);
     return cyaChance(this.definition, value + bonus, dice, 1, dark + (def.dark ?? 0));
   }
 
@@ -1587,6 +1595,8 @@ export class RulesetCyaProvider implements CyaProvider {
     far = false,
     /** Takes down where the dice come from. */
     why?: CyaRollWhy[],
+    /** The dice it is thrown with before any of this. */
+    base?: number,
   ): { bonus: number; dice: number; dark: number } {
     const data = fighterData(unit);
     const counts = (lean: CyaLean) => lean.for === "any" || lean.for === on || (lean.for === "shots" && far);
@@ -1605,6 +1615,10 @@ export class RulesetCyaProvider implements CyaProvider {
         sum.dice += part?.dice ?? 0;
         if (part?.dice) why?.push({ label: one.label, dice: part.dice });
       }
+    // A dark die takes the place of a light one that is lost. Where there is none left to lose nothing takes its place, or
+    // whoever failed twice would throw better for it (Sonnet Trophy playtest, 2026-12-30).
+    if (base !== undefined && this.definition.resolution.kind === "dice-highest")
+      sum.dark = Math.max(0, sum.dark + Math.min(0, base + sum.dice));
     return sum;
   }
 
@@ -1803,7 +1817,7 @@ export class RulesetCyaProvider implements CyaProvider {
     const why: CyaRollWhy[] = [];
     if (flow.dice) why.push({ code: "volley", dice: flow.dice });
     if (dice !== flow.dice) why.push({ label: answer!.label, dice: dice - flow.dice });
-    const own = this.lean(actor, "actions", true, far, why);
+    const own = this.lean(actor, "actions", true, far, why, of.value);
     dice += own.dice;
     bonus += own.bonus;
     let dark = own.dark + (flow.def.dark ?? 0);
@@ -1865,7 +1879,7 @@ export class RulesetCyaProvider implements CyaProvider {
 
   private answerThrow(ctx: CyaContext, unit: CyaUnit, flow: Flow): CyaThrow {
     const why: CyaRollWhy[] = [];
-    const own = this.lean(unit, "answers", true, false, why);
+    const own = this.lean(unit, "answers", true, false, why, flow.with!.value);
     const of = flow.with!;
     const thrown = throwCya(
       this.definition,

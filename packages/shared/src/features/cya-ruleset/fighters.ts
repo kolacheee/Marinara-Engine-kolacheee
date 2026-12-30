@@ -75,6 +75,8 @@ export interface CyaFighterData {
   heldBy?: { id: string; with: string };
   /** Who holds them while they take their turn: they can do nothing to anybody else. */
   grip?: string;
+  /** What holds them there, in words. */
+  grasp?: string;
   /** The round it last sat out a turn it had lost. */
   satOut?: number;
   /** Times they gave up a turn for a better answer. */
@@ -479,6 +481,7 @@ export class CyaFighters {
       ...(data.bout ? [data.bout.label] : []),
     ];
     if (data.lost && data.heldBy) unit.held = data.heldBy;
+    else if (data.grip) unit.held = { id: data.grip, with: data.grasp ?? "" };
     else delete unit.held;
     const leans = (data.leans ?? []).flatMap((lean) =>
       lean.from ? [{ by: cyaLeanWords(this.definition, lean), from: lean.from }] : [],

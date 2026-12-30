@@ -2,7 +2,7 @@
 // every wound, point and condition back on the sheets as it happens.
 import {
   createRulesetCya,
-  cyaEvenNumber,
+  cyaSizedFoes,
   normalizeGameDifficulty,
   cyaFoeKinds,
   cyaRulesetLives,
@@ -12,7 +12,6 @@ import {
   gameDungeonMapFromMetadata,
   normalizeCharacterLookupName,
   type CyaRulesetFoe,
-  type CyaRulesetMember,
   type CyaState,
   rulesetDreadFaced,
   type RulesetLiveStates,
@@ -109,21 +108,6 @@ function standsIn(game: CyaGame): string | undefined {
     : `The party stands in ${here} now, and that is where this fight is. If the story's last page is set somewhere else, they have left it since: nobody and nothing of it is here. Take then who or what could be waiting in this place.`;
 }
 
-/** How many of each kind would be an even fight for the party as it stands, a few kinds at a time so nobody else waits. */
-async function evenNumbers(
-  definition: NonNullable<CyaGame["definition"]>,
-  party: readonly CyaRulesetMember[],
-): Promise<Record<string, number> | undefined> {
-  const count = cyaEvenNumber(definition, party);
-  if (!count) return undefined;
-  const even: Record<string, number> = {};
-  for (const kind of cyaFoeKinds(definition.cya!)) {
-    even[kind.id] = count(kind);
-    await new Promise((done) => setImmediate(done));
-  }
-  return even;
-}
-
 export const cyaRulesetRules: CyaRules = {
   id: "ruleset",
   plays: (game) => !!game.definition?.cya,
@@ -158,8 +142,6 @@ export const cyaRulesetRules: CyaRules = {
         sheets.cards.map((card) => card.name),
         given,
         told && (told.length || settled) ? [toldFightPromptText(told), place].filter(Boolean).join("\n") : place,
-        given?.length ? undefined : await evenNumbers(definition!, members),
-        normalizeGameDifficulty((meta.gameSetupConfig as { difficulty?: unknown } | undefined)?.difficulty),
       );
       // Asked again at once only where the first answer came soon: the player has a button to try it again.
       const began = Date.now();
@@ -174,6 +156,15 @@ export const cyaRulesetRules: CyaRules = {
           );
         else logger.warn("[game/cya] chatId=%s: %s", chatId, asked.error);
       }
+      // Foes of the story are as strong as the game's difficulty has them; those of a road or a room were picked by it.
+      if (cast && !given?.length)
+        cast.foes = await cyaSizedFoes(
+          definition!,
+          members,
+          cast.foes,
+          normalizeGameDifficulty((meta.gameSetupConfig as { difficulty?: unknown } | undefined)?.difficulty),
+          () => new Promise((done) => setImmediate(done)),
+        );
       if (!cast && settled) cast = { foes: settled.foes, openings: [] };
     }
     if (!cast)

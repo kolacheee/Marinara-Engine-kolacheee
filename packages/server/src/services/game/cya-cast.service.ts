@@ -6,7 +6,6 @@ import {
   cyaFoeKinds,
   type CyaOpening,
   type CyaRulesetFoe,
-  type GameDifficulty,
   type RulesetCya,
   type RulesetDefinition,
 } from "@marinara-engine/shared";
@@ -93,20 +92,6 @@ export const cyaLandOpenings = (look: string | undefined): CyaOpening[] =>
     .find(([land]) => look?.includes(land))?.[1]
     .map(([kind, label], at) => ({ id: `place${at + 1}`, kind, label })) ?? [];
 
-/** How much of an even fight the foes come to, by the game's difficulty, in percent. An even one is lost about as often as won. */
-const FIGHT_SIZE: Readonly<Record<GameDifficulty, readonly [number, number]>> = {
-  casual: [25, 40],
-  normal: [40, 60],
-  hard: [60, 80],
-  brutal: [85, 110],
-};
-function cyaFightSize(difficulty: GameDifficulty, party?: number): string {
-  const [low, high] = FIGHT_SIZE[difficulty];
-  // Where a danger only has a threat, the total is told as one: nobody has to work out percentages.
-  const share = (percent: number) => (party ? `${Math.round((percent * party) / 10) / 10}` : `${percent}%`);
-  return `This game is played on ${difficulty}: choose kinds so that everybody together comes to between ${share(low)} and ${share(high)}${party ? "" : " of an even fight"}.`;
-}
-
 export function cyaCastPrompt(
   definition: RulesetDefinition,
   cya: RulesetCya,
@@ -115,19 +100,11 @@ export function cyaCastPrompt(
   /** Foes already settled: only the place is asked for. */
   settled?: readonly CyaRulesetFoe[],
   note?: string,
-  /** How many of each kind would be an even fight for this party, by id. */
-  even?: Readonly<Record<string, number>>,
-  difficulty: GameDifficulty = "normal",
 ): ChatMessage[] {
-  const match = (id: string) => {
-    const count = even?.[id];
-    if (count !== undefined && count < 0.05) return ", far too strong for this party";
-    return count === undefined ? "" : `, even at ${count < 10 ? Math.round(count * 10) / 10 : Math.round(count)}`;
-  };
-  const kinds = [
-    ...cya.foes.grades.map((one) => ({ one, threat: match(one.id) })),
-    ...cya.foes.creatures.map((one) => ({ one, threat: even ? match(one.id) : `, threat ${one.threat}` })),
-  ].map(({ one, threat }) => `- ${one.id}: ${one.label}${threat}${one.text ? ` (${one.text})` : ""}`);
+  const kinds = [...cya.foes.grades, ...cya.foes.creatures].map(
+    (one) =>
+      `- ${one.id}: ${one.label}${"threat" in one ? `, threat ${one.threat}` : ""}${one.text ? ` (${one.text})` : ""}`,
+  );
   const zones = cya.zones
     ? `"places": two to five short names of the spots of this scene, in a row from where the party stands to the far end`
     : "";
@@ -141,11 +118,7 @@ export function cyaCastPrompt(
               `Its foes are settled: ${settled.map((one) => one.name ?? one.kind).join(", ")}. Write "foes" with one entry for each, in this order: {"kind": ${[...new Set(settled.map((one) => `"${one.kind}"`))].join(" or ")}, "name": their name as given here${cya.weapons ? `, ${ARMED}` : ""}, ${LOOKS}}.`,
             ]
           : [
-              `"foes": who the party fights, one entry each, at most ${FOES_MAX}: {"kind": an id from the list below, "name": what the story calls them${zones ? ', "place": the number of their spot, from 1' : ""}${cya.weapons ? ", " + ARMED : ""}, "temper": how they fight, one word of ${COMBAT_TEMPERAMENTS.join(", ")}, ${LOOKS}}. Take everybody on the last page who comes at the party, those who only now rise or step out included and each of them counted, and nobody of an earlier page who is not there now. Pick the kind that fits what each one is; for a person with no kind of their own, the grade that fits how capable they are. ${
-                even
-                  ? 'How strong they are is checked against this party as it stands: "even at 4" means that four of that kind together would be an even fight for the whole party. Shares add up: one of a kind that is even at 4 and one that is even at 2 make three quarters of an even fight.'
-                  : `Threat is measured beside one member of the party, and adds up: for these ${party.length} a total of ${party.length} is an even fight.`
-              } ${cyaFightSize(difficulty, even ? undefined : party.length)} Never leave out anybody the story has: where there are many of them, or where the total would be too high, give them weaker kinds that still fit, and the stronger kind only to whoever leads them. Where the total would be too low, give stronger kinds that still fit, or let more of them come if the story leaves room for it. Go past that only for a foe the story has plainly shown to be too strong for the party.`,
+              `"foes": who the party fights, one entry each, at most ${FOES_MAX}: {"kind": an id from the list below, "name": what the story calls them${zones ? ', "place": the number of their spot, from 1' : ""}${cya.weapons ? ", " + ARMED : ""}, "temper": how they fight, one word of ${COMBAT_TEMPERAMENTS.join(", ")}, ${LOOKS}}. Take everybody on the last page who comes at the party, those who only now rise or step out included and each of them counted, and nobody of an earlier page who is not there now. Pick the kind that fits what each one is; for a person with no kind of their own, the grade that fits how capable they are. Never leave out anybody the story has. The game itself makes them stronger or weaker to suit the party and its difficulty, so nobody is given another kind to make the fight easier or harder: a cultist with a gun is somebody who fights, not a frightened bystander, whatever the odds.`,
             ]),
         `Kinds:\n${kinds.join("\n")}`,
         `"allies": whoever else of the story fights at the party's side right now, at most ${ALLIES_MAX}: {"kind": an id from the list, "name": what the story calls them${cya.weapons ? ', "armed": as above' : ""}, "looks": as above}. Never one of the party, never one of the foes, and nobody who only watches, hides or has gone. Usually there is nobody: leave it out then.`,
