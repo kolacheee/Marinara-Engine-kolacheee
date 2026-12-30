@@ -18,6 +18,7 @@ const SHEET_REFUSAL_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "bad-amount": "game.ruleset.sheet.refusal.badAmount",
   "no-temp": "game.ruleset.sheet.refusal.noTemp",
   "unknown-track": "game.ruleset.sheet.refusal.unknownTrack",
+  "just-filled": "game.ruleset.sheet.refusal.justFilled",
   "wrong-track": "game.ruleset.sheet.refusal.wrongTrack",
   "unknown-kind": "game.ruleset.sheet.refusal.unknownKind",
   "no-box": "game.ruleset.sheet.refusal.noBox",

@@ -143,9 +143,9 @@ export function DiceGlyph({
             <text
               className={cn("dice-glyph-value", shape.renderMode === "coin" && "dice-glyph-value--coin")}
               x="50"
-              y={shape.valueY}
+              y={signed ? 64 : shape.valueY}
               textAnchor="middle"
-              style={{ fontSize: shape.valueSize }}
+              style={{ fontSize: signed ? "3.4rem" : shape.valueSize }}
             >
               {face}
             </text>

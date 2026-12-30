@@ -1952,6 +1952,17 @@ export class RulesetCyaProvider implements CyaProvider {
     }
     todo.unshift({ do: "answer" });
     const choices = this.checksOf(ctx, flow);
+    // What they took with it (a bargain's die) counts for whichever skill they use.
+    const more = (flow.def.extras ?? [])
+      .filter((one) => flow.extras.includes(one.id))
+      .reduce(
+        (sum, one) => ({
+          bonus: sum.bonus + (one.bonus ?? 0),
+          dice: sum.dice + (one.dice ?? 0),
+          dark: sum.dark + (one.dark ?? 0),
+        }),
+        { bonus: 0, dice: flow.dice, dark: 0 },
+      );
     if (flow.choice || choices.length < 2) {
       flow.choice ??= choices[0];
       return;
@@ -1964,7 +1975,7 @@ export class RulesetCyaProvider implements CyaProvider {
       options: choices.map((one) => ({
         id: `${one.type}~${one.id}`,
         label: one.label,
-        chance: this.chance(unit, flow.def, one.value, flow.arm),
+        chance: this.chance(unit, flow.def, one.value, flow.arm, more),
       })),
       memo: { best: `${choices[0]!.type}~${choices[0]!.id}` },
     });

@@ -1718,6 +1718,8 @@ export type RulesetSheetRefusal =
   | "dying-saves-rolled"
   /** A rest of a kind taken again in the reply that took it or the next, or with no time passed on
    *  the game's clock since (two long rests in back-to-back turns). */
+  /** A roll of the same reply had just brought the counter to its end. */
+  | "just-filled"
   | "rested-already"
   | "malformed";
 
@@ -2612,7 +2614,12 @@ export function applyRulesetSheetOp(
   }
 
   if (op.op === "note") {
-    const field = resolved.text.find((entry) => sameName(entry.id, op.field) || sameName(entry.label, op.field));
+    // By its name, or by a part of it that only one of them has: "Bargains" is "Bargains and what is still owed".
+    const said = op.field.trim().toLowerCase();
+    const near = resolved.text.filter((entry) => said.length > 2 && entry.label.toLowerCase().includes(said));
+    const field =
+      resolved.text.find((entry) => sameName(entry.id, op.field) || sameName(entry.label, op.field)) ??
+      (near.length === 1 ? near[0] : undefined);
     if (!field) return { ok: false, reason: "unknown-field" };
     const value = typeof op.value === "string" ? op.value.slice(0, field.maxLength) : "";
     setText(field.id, value);

@@ -482,6 +482,22 @@
   stroke-width: 2.2;
 }
 
+/* A dark die among light ones: black, with light numbers, in either theme. */
+.dice-glyph.dice-glyph--dark .dice-glyph-body,
+.dice-glyph.dice-glyph--dark .dice-glyph-face {
+  fill: #14121a;
+  stroke: #b9b2c9;
+}
+
+.dice-glyph.dice-glyph--dark .dice-glyph-pip {
+  fill: #f4f1fb;
+}
+
+.dice-glyph.dice-glyph--dark .dice-glyph-value,
+.dice-glyph.dice-glyph--dark .dice-glyph-label {
+  fill: #f4f1fb;
+}
+
 .dice-glyph-body-shine {
   pointer-events: none;
   stroke: none;

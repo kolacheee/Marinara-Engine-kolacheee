@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  applySheetCommandTags,
   defaultRulesetSheetBuild,
   parseRulesetDefinition,
   parseSkillCheckTagBody,
@@ -120,6 +121,27 @@ try {
   assert.equal(broke.result.rolls.length, 2, "a price that does not fit buys nothing");
   assert.equal(broke.track("stress"), 8);
   assert.equal(broke.result.bought, undefined);
+
+  // A roll that fills a counter stands against a command of the same reply that puts it back.
+  const lost = read({
+    ...blades,
+    sheet: {
+      ...blades.sheet,
+      live: {
+        ...blades.sheet.live,
+        tracks: [...blades.sheet.live.tracks, counter("ruin", 6, { atMax: { text: "They are lost" } })],
+      },
+    },
+  });
+  const putBack = (content: string, ruin: number) =>
+    applySheetCommandTags(`${content}\n[sheet: who="Bram" op="track" track="ruin" to="2"]`, {
+      definition: lost,
+      cards: [{ name: "Bram", build: defaultRulesetSheetBuild(lost) }],
+      live: { bram: { tracks: { ruin } } },
+      playerName: "Bram",
+    }).outcomes[0]!;
+  const dark6 = `[skill_check: skill="Prowl" dc="4" marked="Ruin 6: They are lost"]`;
+  assert.deepEqual([putBack(dark6, 6).ok, putBack("", 6).ok, putBack(dark6, 5).ok], [false, true, true]);
 
   // Trophy: a dark die over every light one is Ruin.
   const trophy = read({

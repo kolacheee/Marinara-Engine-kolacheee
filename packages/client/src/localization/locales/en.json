@@ -8467,6 +8467,7 @@
   "game.ruleset.sheet.refusal.dyingSavesRolled": "death save failures only come from rolls or damage, not from manual changes",
   "game.ruleset.sheet.refusal.entry": "{{who}}: {{reason}}.",
   "game.ruleset.sheet.refusal.insufficient": "not enough left",
+  "game.ruleset.sheet.refusal.justFilled": "a roll in the same reply had just filled it",
   "game.ruleset.sheet.refusal.malformed": "the command was incomplete",
   "game.ruleset.sheet.refusal.noBox": "Every box that could take that mark is already marked.",
   "game.ruleset.sheet.refusal.notCommitted": "nothing is committed to that",
