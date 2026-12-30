@@ -78,7 +78,7 @@ export async function openLogs(page: Page) {
   await expect(page.locator(".gm-hints, .gm-story").first()).toBeVisible({ timeout: 40_000 });
   await expect(async () => {
     await page.keyboard.press("l");
-    await expect(page.getByRole("heading", { name: "Session Logs" })).toBeVisible({ timeout: 1_500 });
+    await expect(page.getByRole("heading", { name: "Session logs" })).toBeVisible({ timeout: 1_500 });
   }).toPass();
 }
 

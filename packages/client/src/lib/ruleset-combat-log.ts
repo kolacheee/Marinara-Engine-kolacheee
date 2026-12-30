@@ -411,7 +411,9 @@ export function rulesetFightNoteText(line: string, t: TFunction, named: (text: s
   const note = readRulesetFightNote(line);
   if (!note) return line;
   const params = Object.fromEntries(Object.entries(note.params).map(([name, value]) => [name, named(value)]));
-  const said = t(`game.combat.ruleset.note.${note.key}`, { ...params, defaultValue: "" });
+  // The number a line counts, read back as a number: it decides between "1 row" and "2 rows".
+  const count = Number(note.params.count ?? note.params.points);
+  const said = t(`game.combat.ruleset.note.${note.key}`, { ...params, count, defaultValue: "" });
   if (!said) return line;
   return note.of ? t("game.combat.ruleset.note.of", { name: named(note.of), line: said }) : said;
 }
@@ -785,8 +787,13 @@ export function rulesetCombatEventLine(
       });
     case "temporary":
       // Lost with the condition that gave them (1.274): Heroism's.
-      if (event.lost) return key("temporaryLost", { target: names.combatant(event.targetId), amount: event.amount });
-      return key("temporary", { target: names.combatant(event.targetId), amount: event.amount });
+      if (event.lost)
+        return key("temporaryLost", {
+          count: event.amount,
+          target: names.combatant(event.targetId),
+          amount: event.amount,
+        });
+      return key("temporary", { count: event.amount, target: names.combatant(event.targetId), amount: event.amount });
     case "restored":
       return key("restored", {
         target: names.combatant(event.targetId),
@@ -1076,7 +1083,12 @@ export function rulesetCombatEventLine(
     case "headsGrow":
       return event.burned
         ? key("headsBurned", { actor: names.combatant(event.actorId) })
-        : key("headsGrow", { actor: names.combatant(event.actorId), grown: event.grown, heads: event.heads });
+        : key("headsGrow", {
+            count: event.grown,
+            actor: names.combatant(event.actorId),
+            grown: event.grown,
+            heads: event.heads,
+          });
     case "phase":
       return key("phase", { actor: names.combatant(event.actorId), label: event.label });
     case "rampage":
@@ -1136,6 +1148,7 @@ export function rulesetCombatEventLine(
     // A foe's entry taken in by its only target (1.522): a Rod of Absorption's.
     case "absorbed":
       return key(event.charges ? "absorbedCharges" : "absorbed", {
+        count: event.charges?.max ?? 0,
         target: names.combatant(event.targetId),
         label: event.label,
         by: event.by,
@@ -1161,7 +1174,11 @@ export function rulesetCombatEventLine(
       });
     case "sphere":
       return event.how === "rolled"
-        ? key("sphereRolled", { actor: names.combatant(event.actorId), cells: event.cells ?? 0 })
+        ? key("sphereRolled", {
+            count: event.cells ?? 0,
+            actor: names.combatant(event.actorId),
+            cells: event.cells ?? 0,
+          })
         : key(event.how === "lifted" ? "sphereLifted" : "spherePutDown", {
             actor: names.combatant(event.actorId),
             target: names.combatant(event.targetId ?? ""),
@@ -1356,10 +1373,11 @@ export function rulesetCombatEventLine(
       });
     // Lifted by a condition they now hold (1.566): Reverse Gravity.
     case "lifted":
-      return key("lifted", { target: names.combatant(event.targetId), levels: event.to });
+      return key("lifted", { count: event.to, target: names.combatant(event.targetId), levels: event.to });
     // Moved where whoever won them over picked (1.565): Telekinesis.
     case "carried":
       return key(event.rises ? "carriedUp" : "carried", {
+        count: event.rises ?? 0,
         label: event.label,
         actor: names.combatant(event.actorId),
         target: names.combatant(event.targetId),
@@ -1503,7 +1521,7 @@ export function rulesetCombatEventLine(
     case "boardEvent": {
       const line = event.tell
         ? key("boardEventTell", { tell: event.tell })
-        : key("boardEvent", { label: event.label ?? event.id, cells: event.cells });
+        : key("boardEvent", { count: event.cells, label: event.label ?? event.id, cells: event.cells });
       // Who it carried (1.329).
       if (!event.pushed?.length) return line;
       const carried = event.pushed.map((one) => names.combatant(one.id)).join(", ");
@@ -1631,7 +1649,7 @@ export function rulesetCombatEventLine(
         ? key("brokeBecomes", { label: event.label, roll: event.roll, becomes: event.becomes })
         : key("broke", { label: event.label, roll: event.roll });
     case "recharged":
-      return key("recharged", { label: event.label, roll: event.roll, amount: event.amount });
+      return key("recharged", { count: event.amount, label: event.label, roll: event.roll, amount: event.amount });
     case "conjured":
       return event.gone
         ? key("conjuredGone", { actor: names.combatant(event.actorId), item: event.item })
@@ -1783,7 +1801,8 @@ export function rulesetCombatEventLine(
           });
     case "casting": {
       // A cast taking rounds (1.461).
-      const said = { actor: names.combatant(event.actorId), label: event.label, left: event.left ?? 0 };
+      const left = event.left ?? 0;
+      const said = { count: left, actor: names.combatant(event.actorId), label: event.label, left };
       if (event.outcome === "started") return key("castingStarted", said);
       if (event.outcome === "continued") return key("castingContinued", said);
       if (event.outcome === "completed") return key("castingCompleted", said);
@@ -1876,6 +1895,7 @@ export function rulesetCombatEventLine(
       });
     case "timeStop":
       return key(event.ended === "affected" ? "timeStopEnded" : event.ended ? "timeStopOver" : "timeStopped", {
+        count: event.turns ?? 0,
         actor: names.combatant(event.actorId),
         label: event.label,
         turns: event.turns ?? 0,
@@ -2229,6 +2249,7 @@ export function rulesetCombatEventLine(
     }
     case "hardness":
       return key("hardness", {
+        count: event.dice,
         actor: names.combatant(event.sourceId),
         target: names.combatant(event.targetId),
         label: event.label,
@@ -2532,7 +2553,8 @@ function poolHarmLines(
       count: harm.flat,
     }),
   ];
-  if (harm.pool.minimum !== undefined) lines.push(key("damageMinimum", { minimum: harm.pool.minimum }));
+  if (harm.pool.minimum !== undefined)
+    lines.push(key("damageMinimum", { count: harm.pool.minimum, minimum: harm.pool.minimum }));
   if (harm.pool.remappedFrom !== undefined && harm.pool.kind) {
     lines.push(
       key("damageRemapped", {

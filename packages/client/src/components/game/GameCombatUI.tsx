@@ -2856,9 +2856,9 @@ function StageFighter({
               className={effect.modifier > 0 ? "is-good" : "is-bad"}
               title={
                 turnsCounted(effect)
-                  ? localizeUi("ui.game.combatantcard.value1Value2Turns", {
-                      value1: effect.name,
-                      value2: effect.turnsLeft,
+                  ? localizeUi("ui.chat.statusbadges.statusTurns", {
+                      name: effect.name,
+                      count: effect.turnsLeft,
                     })
                   : effect.name
               }

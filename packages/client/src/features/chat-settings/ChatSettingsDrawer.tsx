@@ -2717,8 +2717,9 @@ export function ChatSettingsDrawer({
                       {tokenEst != null ? (
                         <span
                           className="shrink-0 tabular-nums text-[0.625rem] text-[var(--muted-foreground)]"
-                          title={localizeUi("ui.chat.chatsettingsdrawer.value1TokensOfAgentInstructionsEstimated", {
-                            value1: tokenEst.toLocaleString(),
+                          title={localizeUi("ui.chat.chatsettingsdrawer.instructionTokens", {
+                            count: tokenEst,
+                            tokens: tokenEst.toLocaleString(),
                           })}
                         >
                           ~{tokenEst.toLocaleString()}
@@ -3777,12 +3778,14 @@ export function ChatSettingsDrawer({
                 variables={chatMacroVariables}
               />
 
-              {/* Every existing and new multi-character chat gets this section. Missing mode metadata means Grouped. */}
+              {/* Every existing and new multi-character chat gets this section. Missing mode metadata means Grouped.
+                  A Roleplay chat with one character gets its scenario override alone (#12052). */}
               <GroupChatSection
                 key={`group-chat:${chat.id}`}
                 sectionId={`${chatMode}-group-chat`}
                 order={CHAT_SETTINGS_ORDER.groupChat}
-                visible={chatCharIds.length > 1 && modeSettingsSurfaces.showGroupChatControls}
+                visible={chatCharIds.length > 0 && modeSettingsSurfaces.showGroupChatControls}
+                isGroup={chatCharIds.length > 1}
                 chat={chat}
                 metadata={metadata}
                 isConversation={isConversation}
@@ -4084,7 +4087,7 @@ export function ChatSettingsDrawer({
                                   : null;
                                 const connectionLabel = sceneConn
                                   ? `${sceneConn.name}${sceneConn.model ? ` — ${sceneConn.model}` : ""}`
-                                  : localizeUi("ui.chat.chatsettingsdrawer.localSidecar");
+                                  : localizeUi("ui.chat.chatsettingsdrawer.localSidecarGemma");
                                 return <span className="mt-0.5 block text-[var(--primary)]/70">{connectionLabel}</span>;
                               })()}
                           </>
@@ -4583,7 +4586,9 @@ export function ChatSettingsDrawer({
                               badge={
                                 spriteCharacterIds.length > 0 ? (
                                   <span className="shrink-0 rounded-full bg-[var(--primary)]/10 px-1.5 py-0.5 text-[0.5625rem] font-medium text-[var(--primary)]">
-                                    {spriteCharacterIds.length} {localizeUi("ui.chat.chatsettingsdrawer.enabled")}
+                                    {localizeUi("ui.chat.chatsettingsdrawer.enabledCount", {
+                                      count: spriteCharacterIds.length,
+                                    })}
                                   </span>
                                 ) : null
                               }
@@ -4785,7 +4790,7 @@ export function ChatSettingsDrawer({
                                   {localizeUi("ui.chat.chatsettingsdrawer.illustratorMakes")}
                                 </span>
                                 <span className="text-[0.625rem] leading-snug text-[var(--muted-foreground)]">
-                                  {localizeUi("ui.chat.chatsettingsdrawer.illustratorMakesHelp")}
+                                  {localizeUi("ui.chat.chatsettingsdrawer.illustratorMakesDescription")}
                                 </span>
                                 <Select
                                   label={localizeUi("ui.chat.chatsettingsdrawer.illustratorMakes")}
@@ -5471,14 +5476,14 @@ export function ChatSettingsDrawer({
                                   )}
                                   {/* Wraps on a phone instead of cutting off the extra calls. */}
                                   <span className="min-w-0">
-                                    ~{agentLoadCost.cost.instructionTokens.toLocaleString()}{" "}
-                                    {localizeUi("ui.chat.chatsettingsdrawer.tokensOfAgentInstructions")}
-                                    {" · "}~{agentLoadCost.cost.extraCalls}{" "}
-                                    {localizeUi("ui.chat.chatsettingsdrawer.extraCall")}
-                                    {agentLoadCost.cost.extraCalls === 1
-                                      ? ""
-                                      : localizeUi("ui.noodle.stageprofileview.s")}
-                                    {localizeUi("ui.chat.chatsettingsdrawer.turn")}
+                                    {localizeUi("ui.chat.chatsettingsdrawer.agentInstructionTokens", {
+                                      count: agentLoadCost.cost.instructionTokens,
+                                      tokens: agentLoadCost.cost.instructionTokens.toLocaleString(),
+                                    })}
+                                    {" · "}
+                                    {localizeUi("ui.chat.chatsettingsdrawer.extraCallsPerTurn", {
+                                      count: agentLoadCost.cost.extraCalls,
+                                    })}
                                   </span>
                                 </span>
                                 <HelpTooltip
@@ -5569,8 +5574,8 @@ export function ChatSettingsDrawer({
                                                       <span
                                                         className="shrink-0 tabular-nums text-[0.625rem] text-[var(--muted-foreground)]"
                                                         title={localizeUi(
-                                                          "ui.chat.chatsettingsdrawer.value1TokensOfAgentInstructionsEstimated",
-                                                          { value1: tokenEst.toLocaleString() },
+                                                          "ui.chat.chatsettingsdrawer.instructionTokens",
+                                                          { count: tokenEst, tokens: tokenEst.toLocaleString() },
                                                         )}
                                                       >
                                                         ~{tokenEst.toLocaleString()}
@@ -6006,7 +6011,7 @@ export function ChatSettingsDrawer({
                         className="w-28 rounded-xl bg-[var(--secondary)] px-3 py-2.5 text-sm max-sm:text-base tabular-nums ring-1 ring-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-60"
                       />
                       <span className="text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
-                        {localizeUi("ui.agents.agenteditor.messages")}
+                        {localizeUi("settings.units.messagesAfterField", { count: agentAddPreview.contextSize })}
                       </span>
                     </div>
                   </div>
@@ -6041,7 +6046,7 @@ export function ChatSettingsDrawer({
                         className="w-32 rounded-xl bg-[var(--secondary)] px-3 py-2.5 text-sm max-sm:text-base tabular-nums ring-1 ring-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-60"
                       />
                       <span className="text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
-                        {localizeUi("ui.agents.agenteditor.tokens")}
+                        {localizeUi("settings.units.tokensAfterField", { count: agentAddPreview.maxTokens })}
                       </span>
                     </div>
                   </div>
@@ -6184,7 +6189,7 @@ export function ChatSettingsDrawer({
                     </div>
                   )}
                   <span className="text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
-                    {agentAddIntervalMeta.unit}
+                    {localizeUi("settings.units.messagesAfterField", { count: agentAddPreview.runInterval ?? 1 })}
                   </span>
                 </div>
                 <p className="text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)]">

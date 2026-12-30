@@ -488,7 +488,7 @@ export function createGameSessions(
               chatId: newChat.id,
               snapshotId: carriedStateSnapshotId,
               messageId: recapMessageId,
-              label: `Session ${sessionNumber} Start`,
+              label: `Session ${sessionNumber} start`,
               triggerType: "session_start",
               location: previousState?.location,
               gameState: "exploration",
@@ -677,7 +677,7 @@ export function createGameSessions(
         error: "The generated session conclusion was not valid JSON.",
         repair: buildJsonRepairPayload({
           kind: "session_conclusion",
-          title: `Repair Session ${sessionNumber} Summary JSON`,
+          title: `Repair session ${sessionNumber} summary JSON`,
           rawJson: conclusionExtraction.content,
           applyEndpoint: "/game/session/conclude/apply-json",
           applyBody: { chatId, roundId, connectionId: conn.id, nextSessionRequest: trimmedNextSessionRequest },
@@ -740,7 +740,7 @@ export function createGameSessions(
           chatId,
           snapshotId: latestState.id,
           messageId: latestState.messageId,
-          label: `Session ${sessionNumber} End`,
+          label: `Session ${sessionNumber} end`,
           triggerType: "session_end",
           location: latestState.location,
           gameState: (meta.gameActiveState as string) ?? "exploration",
@@ -821,7 +821,7 @@ export function createGameSessions(
         error: "The edited session conclusion JSON is still invalid.",
         repair: buildJsonRepairPayload({
           kind: "session_conclusion",
-          title: `Repair Session ${sessionNumber} Summary JSON`,
+          title: `Repair session ${sessionNumber} summary JSON`,
           rawJson,
           applyEndpoint: "/game/session/conclude/apply-json",
           applyBody: { chatId, roundId, connectionId, nextSessionRequest: trimmedNextSessionRequest },
@@ -887,7 +887,7 @@ export function createGameSessions(
           chatId,
           snapshotId: latestState.id,
           messageId: latestState.messageId,
-          label: `Session ${sessionNumber} End`,
+          label: `Session ${sessionNumber} end`,
           triggerType: "session_end",
           location: latestState.location,
           gameState: (meta.gameActiveState as string) ?? "exploration",
@@ -959,7 +959,7 @@ export function createGameSessions(
           error: result.error || "Game Lorebook Keeper returned invalid JSON.",
           repair: buildJsonRepairPayload({
             kind: "lorebook_keeper",
-            title: `Repair Session ${sessionNumber} Lorebook JSON`,
+            title: `Repair session ${sessionNumber} lorebook JSON`,
             rawJson: result.rawJson,
             applyEndpoint: "/game/session/lorebook-keeper/apply-json",
             applyBody: { chatId, connectionId, sessionNumber },
@@ -1007,7 +1007,7 @@ export function createGameSessions(
         error: "The edited Lorebook Keeper JSON is still invalid.",
         repair: buildJsonRepairPayload({
           kind: "lorebook_keeper",
-          title: `Repair Session ${sessionNumber} Lorebook JSON`,
+          title: `Repair session ${sessionNumber} lorebook JSON`,
           rawJson,
           applyEndpoint: "/game/session/lorebook-keeper/apply-json",
           applyBody: { chatId, sessionNumber },
@@ -1188,7 +1188,7 @@ export function createGameSessions(
         error: "The regenerated conclusion was not valid JSON.",
         repair: buildJsonRepairPayload({
           kind: "session_conclusion",
-          title: `Repair Session ${sessionNumber} Summary JSON`,
+          title: `Repair session ${sessionNumber} summary JSON`,
           rawJson: conclusionExtraction.content,
           applyEndpoint: "/game/session/regenerate-conclusion/apply-json",
           applyBody: { chatId, sessionNumber },
@@ -1270,7 +1270,7 @@ export function createGameSessions(
         error: "The edited session summary JSON is still invalid.",
         repair: buildJsonRepairPayload({
           kind: "session_conclusion",
-          title: `Repair Session ${sessionNumber} Summary JSON`,
+          title: `Repair session ${sessionNumber} summary JSON`,
           rawJson,
           applyEndpoint: "/game/session/regenerate-conclusion/apply-json",
           applyBody: { chatId, sessionNumber },
@@ -1489,7 +1489,7 @@ export function createGameSessions(
         error: "The campaign progression update was not valid JSON.",
         repair: buildJsonRepairPayload({
           kind: "campaign_progression",
-          title: `Repair Session ${sessionNumber} Plot JSON`,
+          title: `Repair session ${sessionNumber} plot JSON`,
           rawJson: extraction.content,
           applyEndpoint: "/game/session/update-campaign-progression/apply-json",
           applyBody: { chatId, sessionNumber },
@@ -1564,7 +1564,7 @@ export function createGameSessions(
         error: "The edited campaign progression JSON is still invalid.",
         repair: buildJsonRepairPayload({
           kind: "campaign_progression",
-          title: `Repair Session ${sessionNumber} Plot JSON`,
+          title: `Repair session ${sessionNumber} plot JSON`,
           rawJson,
           applyEndpoint: "/game/session/update-campaign-progression/apply-json",
           applyBody: { chatId, sessionNumber },

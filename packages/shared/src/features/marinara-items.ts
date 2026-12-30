@@ -2676,8 +2676,60 @@ const STORY_ACCESSORY_WORDS = [
   ]),
 ];
 
+/** Words that make a name something other than gear, whatever else it says ("Leather Pouch", "Sword Manual"). */
+const STORY_NOT_GEAR_WORDS = [
+  "pouch",
+  "bag",
+  "sack",
+  "satchel",
+  "backpack",
+  "purse",
+  "wallet",
+  "case",
+  "box",
+  "crate",
+  "manual",
+  "book",
+  "tome",
+  "scroll",
+  "map",
+  "letter",
+  "note",
+  "painting",
+  "drawing",
+  "statue",
+  "statuette",
+  "figurine",
+  "toy",
+  "model",
+  "sheath",
+  "scabbard",
+  "quiver",
+  "holster",
+  "oil",
+  "polish",
+  "whetstone",
+  "kit",
+  "tool",
+  "mold",
+  "mould",
+  "pattern",
+  "fragment",
+  "shard",
+  "hilt",
+];
+
 /** Words that say what an accessory does, and the accessory kind each points at (ranked kinds end in "-"). */
 const STORY_ACCESSORY_KINDS: ReadonlyArray<readonly [string, string]> = [
+  // The specific effects first: a "Ring of Fire Resistance" wards off fire, not every spell.
+  ...ELEMENT_WARDS.flatMap(([element, word]) => [
+    [element, `ward-${element}`] as const,
+    [word.toLowerCase(), `ward-${element}`] as const,
+  ]),
+  ...STATUS_GUARDS.flatMap(([status, word]) => [
+    [status, `guard-${status}`] as const,
+    [word.toLowerCase(), `guard-${status}`] as const,
+  ]),
   ...Object.entries(STAT_WORDS).flatMap(([stat, word]) => [
     [stat, `charm-${stat}-`] as const,
     [word!.toLowerCase(), `charm-${stat}-`] as const,
@@ -2702,8 +2754,6 @@ const STORY_ACCESSORY_KINDS: ReadonlyArray<readonly [string, string]> = [
   ["endurance", "charm-second-wind-"],
   ["accuracy", "charm-hawkeye-"],
   ["aim", "charm-hawkeye-"],
-  ...ELEMENT_WARDS.map(([element]) => [element, `ward-${element}`] as const),
-  ...STATUS_GUARDS.map(([status]) => [status, `guard-${status}`] as const),
 ];
 
 /**
@@ -2718,29 +2768,85 @@ export function marinaraStoryGearFor(
   place: MarinaraItemPlace,
 ): { id: string; slot: "weapon" | "armor" | "accessory"; name: string } | undefined {
   if (marinaraItemIdByName(name, place)) return undefined;
-  const words = name
+  const wordsOf = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, " ")
+      .split(" ")
+      .filter(Boolean)
+      // Plurals too ("Rings of Haste"), but never a word's own final s ("swiftness"), and the parts of a
+      // hyphenated word ("fire-resistant") beside the whole ("steady-hand").
+      .flatMap((word) => (word.includes("-") ? [word, ...word.split("-").filter(Boolean)] : [word]))
+      .flatMap((word) => (/[^s]s$/.test(word) ? [word, word.slice(0, -1)] : [word]));
+  // Words in brackets are a note on the item, not what it is: they never veto it ("Amulet of Fire (in a
+  // pouch)") or make it jewellery ("Longsword (ring)"). They may still say what jewellery does
+  // ("Leather Bracelet (Strength)").
+  const bare = name.replace(/\([^()]*\)/g, " ");
+  // A catalog name with a note ("Bluesteel Broadsword (old)") is that item.
+  const exact = marinaraItemIdByName(bare.replace(/\s+/g, " "), place);
+  if (exact) {
+    const item = marinaraItem(exact)!;
+    if (item.kind !== "consumable")
+      return {
+        id: exact,
+        slot: item.kind === "armour" ? "armor" : item.kind,
+        name: marinaraItemName(exact, place),
+      };
+  }
+  const words = wordsOf(bare);
+  const noted = wordsOf(name);
+  if (words.some((word) => STORY_NOT_GEAR_WORDS.includes(word))) return undefined;
+  // Armour first when it is what the name is: "Fire-resistant Ring Mail" is mail, whatever its rings are
+  // said to do, and a "Leather Bracelet" is still a bracelet.
+  // The head noun is the last word before "of", "from" or "with" ("Leather Bracelet of Strength").
+  const plain = bare
     .toLowerCase()
     .replace(/[^a-z0-9-]+/g, " ")
-    .split(" ")
-    .filter(Boolean)
-    // Plurals too ("Rings of Haste"), but never a word's own final s ("swiftness").
-    .flatMap((word) => (/[^s]s$/.test(word) ? [word, word.slice(0, -1)] : [word]));
+    .trim()
+    .split(" ");
+  const cut = plain.findIndex((word, index) => index > 0 && ["of", "from", "with"].includes(word));
+  const head = (cut > 0 ? plain.slice(0, cut) : plain).at(-1)?.replace(/([^s])s$/, "$1") ?? "";
+  if (!STORY_ACCESSORY_WORDS.includes(head) && head !== "shield" && head !== "buckler") {
+    const armour = marinaraLegacyGearFor(bare, tier, place);
+    if (armour?.slot === "armor") return armour;
+  }
   // A shield is a Guard's accessory; jewellery and charms need a word for what they do. A name that
   // says neither (ring mail) is left to the weapon and armour words.
   const kind = words.some((word) => word === "shield" || word === "buckler")
     ? "shield-"
     : words.some((word) => STORY_ACCESSORY_WORDS.includes(word))
-      ? STORY_ACCESSORY_KINDS.find(([word]) => words.includes(word))?.[1]
+      ? STORY_ACCESSORY_KINDS.find(([word]) => noted.includes(word))?.[1]
       : undefined;
   if (kind) {
     // A ranked kind at the best rank the tier has reached; any other is its one item.
     const def = kind.endsWith("-")
       ? MARINARA_ACCESSORIES.filter((each) => each.id.startsWith(kind) && each.tier <= tier).at(-1)
       : marinaraAccessory(kind);
-    if (!def || !marinaraItemInPlace(def.id, place)) return undefined;
+    if (!def || def.tier > tier || !marinaraItemInPlace(def.id, place)) return undefined;
     return { id: def.id, slot: "accessory", name: marinaraItemName(def.id, place) };
   }
-  return marinaraLegacyGearFor(name, tier, place);
+  return marinaraLegacyGearFor(bare, tier, place);
+}
+
+/**
+ * An MRPG weapon, armour piece or accessory named as another setting names it ("Hare Charm" in a sci-fi
+ * game, where it is the "Hare Mod"), with its name in this place. Undefined for a name this place already
+ * uses, for one no setting uses, and for an item this place doesn't have.
+ */
+export function marinaraOtherSettingGear(
+  name: string,
+  place: MarinaraItemPlace,
+): { id: string; name: string } | undefined {
+  const wanted = name.trim().toLowerCase();
+  if (!wanted || marinaraItemIdByName(wanted, place)) return undefined;
+  const settings: MarinaraItemPlace[] = [{ setting: null }, ...MARINARA_ITEM_SETTINGS.map((setting) => ({ setting }))];
+  for (const id of marinaraAllItemIds()) {
+    const item = marinaraItem(id);
+    if (!item || item.kind === "consumable" || !marinaraItemInPlace(id, place)) continue;
+    if (settings.some((other) => marinaraItemName(id, other).toLowerCase() === wanted))
+      return { id, name: marinaraItemName(id, place) };
+  }
+  return undefined;
 }
 
 /**
