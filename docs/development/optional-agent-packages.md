@@ -1253,6 +1253,8 @@ A `startingGear` line may give money by its `worth` (Capability API 1.927), for 
 
 `due` in `sheet.advancement` (Capability API 1.929) says when the next level is earned: `{ "have": { "field": "xp" }, "need": { "derived": "xp_next_level" } }`. Once `have` reaches `need`, the sheet's edit button reads "Level up" and the Game Master is told. A `need` of 0 is never reached, for the last level. Install refuses it under a declaration older than 1.929.
 
+`party` on a pool of `sheet.live.pools` (Capability API 1.950) names a pool of the party sheet that the character pays from in a fight. The fight begins with no more in it than the party has, and what is spent of it comes off the party's pool, which gives it to another where that one `flips`.
+
 `unarmed` on a condition of `cya` (Capability API 1.928) leaves whoever has weapons of their own with bare hands while it is on: `{ "id": "disarmed", "label": "Without a weapon", "own": { "dice": -1 }, "unarmed": true }`. `own` is then for the rest, a foe whose moves name no weapon. `states` in `cya.health.major` (Capability API 1.928) sets states on the sheet of somebody who took a major wound and is still up: `"states": { "status": "Wounded" }`.
 
 Install refuses a definition with `cya`, `improves` or `as` under a declaration older than 1.882.

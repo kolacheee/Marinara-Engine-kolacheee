@@ -14,6 +14,8 @@ import {
 } from "@marinara-engine/shared";
 import { readRoleplayInterruption, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
 import { refreshChatMessageCounts } from "../storage/chat-message-counts.js";
+import { createGameEngineStateStorage } from "../storage/game-engine-state.storage.js";
+import { CYA_NAMESPACE } from "../game/cya-rules.js";
 import { createGameWorldSnapshotsStorage } from "../storage/game-world-snapshots.storage.js";
 import { createCharactersStorage } from "../storage/characters.storage.js";
 import { copyChatImageVersionsForBranch } from "../image/chat-image-variants.js";
@@ -56,7 +58,12 @@ export async function keepBranchNumbers(storage: ChatsStorage, groupId: string, 
 }
 
 export async function branchChat(db: DB, storage: ChatsStorage, chatId: string, requestBody: unknown) {
-  const sourceChat = await storage.getById(chatId);
+  // A Choose Your Action fight pays out of the bags with each step: both are read at one point.
+  const { sourceChat, fights } = await withChatMetadataPatchQueue(chatId, async () => {
+    const chat = await storage.getById(chatId);
+    const rows = chat?.mode === "game" ? await createGameEngineStateStorage(db).listForChat(chatId, CYA_NAMESPACE) : [];
+    return { sourceChat: chat, fights: new Map(rows.map((row) => [row.id, row.state])) };
+  });
   if (!sourceChat) throw new ChatRequestError(404, { error: "Chat not found" });
 
   const sourceMeta =
@@ -504,9 +511,7 @@ export async function branchChat(db: DB, storage: ChatsStorage, chatId: string, 
     const { createGameStateStorage } = await import("../storage/game-state.storage.js");
     const gameStateStore = createGameStateStorage(db);
     const gameEngineStore =
-      sourceChat.mode === "game" || sourceChat.mode === "conversation"
-        ? (await import("../storage/game-engine-state.storage.js")).createGameEngineStateStorage(db)
-        : null;
+      sourceChat.mode === "game" || sourceChat.mode === "conversation" ? createGameEngineStateStorage(db) : null;
 
     // Helpers to create snapshots re-keyed for the new branch.
     const copySnapshot = async (
@@ -621,7 +626,10 @@ export async function branchChat(db: DB, storage: ChatsStorage, chatId: string, 
             const engineSnapshots = await gameEngineStore.listByChatAndMessage(chatId, srcMsg.id, sourceSwipeIndex);
             // Reads are newest-first; replay oldest-first so the source-effective row wins dedupe.
             for (const engineSnapshot of engineSnapshots.reverse()) {
-              await copyEngineSnapshot(engineSnapshot, branchedMsgId, swipeIndex);
+              const state =
+                engineSnapshot.gameType === CYA_NAMESPACE ? fights.get(engineSnapshot.id) : engineSnapshot.state;
+              if (state !== undefined)
+                await copyEngineSnapshot({ ...engineSnapshot, state }, branchedMsgId, swipeIndex);
             }
           }
         }

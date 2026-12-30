@@ -1976,7 +1976,8 @@ const capabilityPackageManifestBaseSchema = z
 // 1.927: `worth` on a starting gear line (money by what it buys), `without` on a rest's restore step.
 // 1.928: `unarmed` on a condition of `cya`, `states` on its `health.major`.
 // 1.929: `due` on `sheet.advancement`.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 929 } as const);
+// 1.950: `party` on a live pool (a pool of the party sheet, paid from in a fight).
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 950 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

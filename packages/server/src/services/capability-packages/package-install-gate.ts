@@ -9262,6 +9262,9 @@ function capabilityPackageInstallIssueFor(
   }
   if (!declaresApi(929) && plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.advancement)?.due !== undefined)
     return 'A ruleset whose advancement says when the next level is earned ("due") requires schemaVersion 2 and capabilityApi 1.929 or newer';
+  const pools950 = plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.live)?.pools;
+  if (!declaresApi(950) && Array.isArray(pools950) && pools950.some((pool) => plainRecord(pool)?.party !== undefined))
+    return 'A ruleset whose fighters pay from the party sheet ("party" on a live pool) requires schemaVersion 2 and capabilityApi 1.950 or newer';
   const cya928 = plainRecord(plainRecord(ruleset)?.cya);
   if (
     !declaresApi(928) &&

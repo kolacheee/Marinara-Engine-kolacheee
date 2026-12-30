@@ -207,6 +207,8 @@ function noteMatchers() {
         const at = names.indexOf(named[1]!);
         if (at >= 0) return `\\${at + 1}`;
         names.push(named[1]!);
+        // A count is one word: "2 Security drone" is two of the "Security drone".
+        if (named[1] === "count") return "(\\S+)";
         // As much as it can take: "Hit points 28 was set to 30" is the field "Hit points" from 28.
         return "(.+)";
       })

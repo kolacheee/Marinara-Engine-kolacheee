@@ -1482,6 +1482,9 @@ const livePoolSchema = z
     /** What is spent of it goes over to this pool of the same sheet (Capability API 1.891): a Story Point the
      *  players spend becomes the Game Master's, and back. */
     flips: sheetId.optional(),
+    /** The pool of the party sheet it is this character's hold on, in a fight (Capability API 1.950): they begin with
+     *  no more than the party has, and what they spend comes off the party's. */
+    party: sheetId.optional(),
     /** How the sheet draws it (Capability API 1.828): `bar` adds a fill bar to its row, for what a player
      *  reads at a glance (Health, Stress); `dots` adds a row of dots filled up to the value, one per point
      *  (Hunger, Humanity), shown as a bar below 0 or past 20. `counter`, or nothing, is the number alone. A wound
@@ -20029,6 +20032,7 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       )
         issue([...path, "max"], "A party pool maximum reads a constant or a numeric party field");
       checkHideWhen(pool.hideWhen, path, partyFields);
+      if (pool.party) issue([...path, "party"], "A pool of the party sheet is the party's already");
     });
     for (const [index, id] of (party.advancement?.fields ?? []).entries()) {
       if (!["number", "text", "longtext"].includes(partyFields.get(id)?.type ?? ""))
@@ -20764,6 +20768,9 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     }
     if (pool.flips && (pool.flips === pool.id || !sheet.live.pools.some((other) => other.id === pool.flips))) {
       issue(["sheet", "live", "pools", index, "flips"], `"${pool.flips}" is no other pool of the sheet`);
+    }
+    if (pool.party && !def.party?.pools.some((other) => other.id === pool.party)) {
+      issue(["sheet", "live", "pools", index, "party"], `Unknown pool "${pool.party}" of the party sheet`);
     }
     if (pool.moves && !sheet.live.states.some((state) => state.id === pool.moves!.state)) {
       issue(["sheet", "live", "pools", index, "moves", "state"], `Unknown live state "${pool.moves.state}"`);

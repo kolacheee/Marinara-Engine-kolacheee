@@ -463,5 +463,6 @@ export * from "./idea.js";
 export * from "./declare.js";
 export * from "./state-copy.js";
 export * from "./ranges.js";
+export * from "./party-pools.js";
 export * from "./told-arms.js";
 export * from "./in-hand.js";
