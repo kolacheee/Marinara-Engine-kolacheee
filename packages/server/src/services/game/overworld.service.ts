@@ -243,7 +243,7 @@ import { loyaltyDayPatch } from "./game-loyalty.service.js";
 import { gameRosterMemberName, parseGameJsonList } from "./game-roster.service.js";
 import { getStoredPartyCharacterIds } from "./game-party-roster.js";
 import { createGameStateStorage } from "../storage/game-state.storage.js";
-import { gameNightSlept, gameUnderTheSun } from "./game-world-rules.service.js";
+import { gameLivesByNight, gameNightSlept, gameSunset, gameUnderTheSun } from "./game-world-rules.service.js";
 import { parseMeta, updateLatestGameStateWithTrackerLocks, type StoredChatRecord } from "./game-chat-records.js";
 import {
   gameHomeGatherCoins,
@@ -719,6 +719,13 @@ export function createOverworld(db: DB) {
       }
     }
     const rules = await loadGameInventoryItemBook(db, { chatId }, "player");
+    // Those the sun harms sleep through the day and are up as it sets. (Sonnet V20 playtest, 2026-12-30: a vampire's rest
+    // at home ended at 07:00, in the sunlight.)
+    const byNight = !!lodging && (await gameLivesByNight(meta));
+    const today = ((meta.gameTime as GameTime | undefined) ?? createInitialTime()).day;
+    const dusks = byNight
+      ? [await gameSunset(db, chatId, meta, today), await gameSunset(db, chatId, meta, today + 1)]
+      : [];
     let refused: string | null = null;
     let line = "";
     let clock: GameTime | null = null;
@@ -737,11 +744,18 @@ export function createOverworld(db: DB) {
       // taken in the late afternoon they are for the evening and the night (1920s playtest, 2026-12-23: rooms at
       // 17:14, awake at 01:14 with every door in town shut)
       if (lodging && now.hour >= 16) minutes = Math.max(minutes, 31 * 60 - (now.hour * 60 + now.minute));
+      if (byNight) {
+        // Half an hour after sunset; one who lies down soon after it sleeps to the next.
+        const at = now.hour * 60 + now.minute;
+        minutes = [dusks[0]!, dusks[1]! + 1440].map((dusk) => dusk + 30 - at).find((until) => until >= 120)!;
+      }
       const slept = Math.round(minutes / 60);
       if (lodging?.home) {
-        line = byDay
-          ? `rested at home (${lodging.home}) in ${townName ?? "town"}, ${slept} h (a long rest)`
-          : `slept the night at home (${lodging.home}) in ${townName ?? "town"}, ${slept} h (a long rest)`;
+        line = byNight
+          ? `slept through the day at home (${lodging.home}) in ${townName ?? "town"}, ${slept} h (a long rest), up after sunset`
+          : byDay
+            ? `rested at home (${lodging.home}) in ${townName ?? "town"}, ${slept} h (a long rest)`
+            : `slept the night at home (${lodging.home}) in ${townName ?? "town"}, ${slept} h (a long rest)`;
       } else if (lodging?.money) {
         const paid = gameHomePay(stacks, lodging.money, lodging.price);
         // no money for rooms: the night in a doorway, nothing restored, but the morning comes (loop panel r3: a broke
@@ -752,9 +766,11 @@ export function createOverworld(db: DB) {
         } else {
           next = paid.stacks;
           journal = paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count }));
-          line = byDay
-            ? `took rooms in ${townName ?? "town"} for ${lodging.said} and rested ${slept} h (a long rest)`
-            : `took rooms for the night in ${townName ?? "town"} for ${lodging.said} and slept ${slept} h (a long rest)`;
+          line = byNight
+            ? `took a room without windows in ${townName ?? "town"} for ${lodging.said} and slept through the day, ${slept} h (a long rest), up after sunset`
+            : byDay
+              ? `took rooms in ${townName ?? "town"} for ${lodging.said} and rested ${slept} h (a long rest)`
+              : `took rooms for the night in ${townName ?? "town"} for ${lodging.said} and slept ${slept} h (a long rest)`;
         }
       } else if (recipe) {
         const labour = overworldLabour(

@@ -95,7 +95,12 @@ import {
 } from "./conversation-emoji-vision.js";
 import { presentOf } from "../game/game-company.service.js";
 import { gameUnitPrompt, payGameService } from "../game/game-service.service.js";
-import { gameWorldRulesPrompt, rulesetNightToldTags } from "../game/game-world-rules.service.js";
+import {
+  gameLivesByNight,
+  gameWorldRulesPrompt,
+  nightOpening,
+  rulesetNightToldTags,
+} from "../game/game-world-rules.service.js";
 import { collectGameHomeRent, gameHomePlayerName } from "../game/game-homes.service.js";
 import { storySalesMetadata, storySoldGoods } from "../game/story-sales.js";
 import { storyCastMetadata } from "../game/story-cast.js";
@@ -13357,6 +13362,7 @@ export function createGenerationRunner(
           // What those hours did to the sheets (hunger, a night's blood), for the turn's own sheet changes saved after it.
           let clockLive: { before: RulesetLiveStates; after: RulesetLiveStates } | undefined;
           const saveTurnClock = async (store: typeof chats, messageId: string, swipeIndex: number, tx?: DB) => {
+            const livesByNight = !chatMeta.gameTime && (await gameLivesByNight(chatMeta));
             const start = (chatMeta.gameTime as GameTime | undefined) ?? createInitialTime();
             const minutesPassed = (from = start) =>
               turnPassed() + turnClockLag(addMinutes(from, turnPassed()), turnPassed());
@@ -13364,7 +13370,7 @@ export function createGenerationRunner(
             // The first telling sets a clock nobody has set yet, so the town and the header stand at its hour.
             const opening =
               chatMode === "game" && !input.impersonate && chatMeta.gameWorld && !chatMeta.gameTime
-                ? { ...createInitialTime(), ...storyOpeningClock(fullResponse) }
+                ? nightOpening({ ...createInitialTime(), ...storyOpeningClock(fullResponse) }, livesByNight)
                 : null;
             if (
               !opening &&

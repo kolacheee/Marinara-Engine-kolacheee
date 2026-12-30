@@ -8,6 +8,7 @@ import {
   WORLD_SHELTERED_TRIP,
   normalizeCharacterLookupName,
   readRulesetLive,
+  readRulesetSheetEnvelope,
   worldClimateAt,
   worldCourt,
   worldCourtAsTold,
@@ -85,6 +86,30 @@ export function rulesetNightToldTags(
       return night ? [`[sheet: who="${card.name}" op="rest" rest="${night.rest}"]`] : [];
     })
     .join(" ");
+}
+
+/** Whether the sun harms the one the player plays: a night's rest is then a day's, and they are up at dusk. */
+export async function gameLivesByNight(meta: Record<string, unknown>): Promise<boolean> {
+  const found = await gameWorldRules(meta);
+  const who = found?.rules.daylight?.who;
+  if (!found || !who) return false;
+  const [card] = (Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards : []) as Array<{
+    rulesetSheet?: unknown;
+  }>;
+  const build = readRulesetSheetEnvelope(found.definition, card?.rulesetSheet)?.build;
+  return !!build && worldRuleFor(who, build.fields as Record<string, unknown>);
+}
+
+/** The hour a game of theirs opens: a night, where what was told reads as a day. (A "Monday evening" opened at 15:00, in
+ *  the sunlight.) */
+export const nightOpening = (time: GameTime, byNight: boolean): GameTime =>
+  byNight && time.hour >= 5 && time.hour < 20 ? { ...time, hour: 21, minute: 0 } : time;
+
+/** The minute of the day the sun sets where the party is, on a day of the game. */
+export async function gameSunset(db: DB, chatId: string, meta: Record<string, unknown>, day: number): Promise<number> {
+  const world = await loadGameWorld(db, chatId, meta);
+  const place = world ? await gameRosterPlace(db, chatId, meta) : null;
+  return sunWhere(world, place?.worldPlaceId)(day).set;
 }
 
 /** When the sun is up where the party is. */

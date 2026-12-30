@@ -3203,7 +3203,8 @@ export function rulesetUseHealOutsideFight(
   if (!mechanics?.outsideFight || mechanics.kind !== "heal" || !mechanics.amount) return null;
   const health = definition.combat?.health;
   const pool = health && "pool" in health ? health.pool : undefined;
-  if (!pool) return null;
+  const track = health && "track" in health ? health.track : undefined;
+  if (!pool && !track) return null;
   const [, count, sides, plus] = /^(\d+)d(\d+)([+-]\d+)?$/u.exec(mechanics.amount.dice ?? "") ?? [];
   let amount = (mechanics.amount.flat ?? 0) + Number(plus ?? 0);
   for (let die = 0; die < Number(count ?? 0); die++) {
@@ -3221,6 +3222,32 @@ export function rulesetUseHealOutsideFight(
   }
   const total = Math.max(0, Math.floor(amount));
   if (total === 0) return null;
+  if (!pool) {
+    // Health that is wounds: one is closed for each point, the worst of those it can close first. (Sonnet V20 playtest,
+    // 2026-12-30: two points of blood "mended two levels" and the sheet kept them.)
+    const kinds = definition.sheet.live.tracks.find((one) => one.id === track)?.kinds ?? [];
+    const closes = [...kinds]
+      .filter((kind) => !mechanics.healsKinds || mechanics.healsKinds.includes(kind.id))
+      .sort((a, b) => b.severity - a.severity);
+    let done: RulesetSheetOpResult | null = null;
+    for (let left = total; left > 0; left--) {
+      const now: unknown = done?.ok ? done.live : stored;
+      const marks = readRulesetLive(definition, build, now, items).tracks.find((one) => one.id === track)?.wound?.marks;
+      const kind = closes.find((one) => marks?.some((mark) => mark === one.id));
+      if (!kind) break;
+      const closed = applyRulesetSheetOp(
+        definition,
+        build,
+        now,
+        { op: "damage", track: track!, amount: -1, kind: kind.id },
+        roll,
+        items,
+      );
+      if (!closed.ok) break;
+      done = closed;
+    }
+    return done ?? { ok: false, reason: "cannot-heal" };
+  }
   const healed = applyRulesetSheetOp(definition, build, stored, { op: "restore", pool, amount: total }, roll, items);
   return healed.ok && mechanics.sparesWounded ? { ...healed, sparesWounded: true } : healed;
 }

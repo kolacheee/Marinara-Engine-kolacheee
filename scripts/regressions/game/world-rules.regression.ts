@@ -333,6 +333,15 @@ try {
   assert.ok(wild.line && wild.rulesetLive, JSON.stringify(wild).slice(0, 400));
   await at(10, 5);
   assert.equal(await refusal({ way: "wild", who: "Mina" }), "nearDawn");
+
+  // A player who burns in daylight lives by night: they wake after sunset and their story opens in the dark.
+  const { gameLivesByNight, nightOpening } = rulesService;
+  const nightOnly = { ...(await meta()), gameCharacterCards: [card("Mina", "Vampire")] };
+  assert.equal(await gameLivesByNight(nightOnly), true);
+  assert.equal(await gameLivesByNight({ ...nightOnly, gameCharacterCards: [card("Jon", "Human")] }), false);
+  assert.equal(nightOpening({ day: 1, hour: 15, minute: 0 }, true).hour, 21);
+  assert.equal(nightOpening({ day: 1, hour: 23, minute: 30 }, true).hour, 23);
+  assert.equal(nightOpening({ day: 1, hour: 15, minute: 0 }, false).hour, 15);
 } finally {
   await closeDB();
   rmSync(dir, { recursive: true, force: true });

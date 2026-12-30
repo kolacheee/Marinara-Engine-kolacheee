@@ -455,6 +455,19 @@ assert.equal(
   assert.match(withAskedBuy(check, pays, "I spend some luck on it.", "Ada"), /buy="luck"/u);
   assert.match(withAskedBuy(check.replace("]", ' who="Bo"]'), pays, "I invoke my aspect.", "Ada"), /who="Bo"\]/u);
 }
+// So do the points that buy a sure success, unless the reply took them another way.
+{
+  const pays = {
+    resolution: { kind: "dice-pool", spend: [{ pool: "willpower", amount: 1, successes: 1, perCheck: 1 }] },
+    sheet: { live: { pools: [{ id: "willpower", label: "Willpower" }] } },
+  } as unknown as RulesetDefinition;
+  const check = '[skill_check: skill="Investigation" dc="2"]';
+  const said = "I take a slow breath and spend a point of Willpower, then study the photographs.";
+  assert.match(withAskedBuy(check, pays, said, "Ada"), /dc="2" spend="willpower:1"\]/u);
+  assert.equal(withAskedBuy(check, pays, "My willpower is spent.", "Ada"), check);
+  const took = `[sheet: who="Ada" op="spend" pool="Willpower" amount="1"]${check}`;
+  assert.equal(withAskedBuy(took, pays, said, "Ada"), took);
+}
 // A sentence that goes on about a friend is the friend's, not the player's character's.
 {
   const two = [

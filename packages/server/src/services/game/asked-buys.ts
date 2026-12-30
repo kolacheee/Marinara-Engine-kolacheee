@@ -17,17 +17,41 @@ export function askedBuy({ resolution }: RulesetDefinition, said: string): strin
   return buy?.id ?? null;
 }
 
+/** The points they say they spend for a sure success, as `spend=` has them: "I spend a point of Willpower". The ones that
+ *  buy dice may be for something else (blood for speed, or to heal), so those stay the Game Master's to write. */
+export function askedSpend({ resolution, sheet }: RulesetDefinition, said: string): string | null {
+  if (resolution.kind !== "dice-pool") return null;
+  for (const offer of resolution.spend ?? []) {
+    if (!("successes" in offer) || !offer.successes) continue;
+    const label = sheet.live.pools.find(({ id }) => id === offer.pool)?.label ?? offer.pool;
+    const words = label.match(/\p{L}{4,}/gu) ?? [];
+    if (
+      words.length &&
+      new RegExp(`(?<!\\p{L})${PAYS}(?:\\s+\\S+){0,4}\\s+${words.join("\\s+")}(?!\\p{L})`, "iu").test(said)
+    )
+      return `${offer.pool}:${offer.amount}`;
+  }
+  return null;
+}
+
 /** The reply with it on the first check of the player's own that isn't rolled yet and names no purchase. */
 export function withAskedBuy(content: string, definition: RulesetDefinition, said: string, player: string): string {
   const buy = askedBuy(definition, said);
-  if (!buy) return content;
+  // (a sheet command that takes the points has paid for something else, or for this)
+  const spend = askedSpend(definition, said);
+  const taken =
+    spend &&
+    [...content.matchAll(/\[sheet:[^\]]*\bop\s*=\s*"?(?:spend|use)\b[^\]]*\]/giu)].some(([tag]) =>
+      named(tag, spend.split(":")[0]!),
+    );
+  if (!buy && (!spend || taken)) return content;
   const own = player.trim().toLowerCase();
   let done = false;
   return content.replace(createSkillCheckTagRegex(), (tag: string) => {
-    if (done || /\s(?:buy|total|result|rolls)\s*=/iu.test(tag)) return tag;
+    if (done || /\s(?:buy|spend|total|result|rolls)\s*=/iu.test(tag)) return tag;
     const who = /\swho\s*=\s*"([^"]*)"/iu.exec(tag)?.[1]?.trim().toLowerCase();
     if (who && who !== own && who !== "player" && !own.startsWith(`${who} `)) return tag;
     done = true;
-    return tag.replace(/\s*\]$/u, ` buy="${buy}"]`);
+    return tag.replace(/\s*\]$/u, buy ? ` buy="${buy}"]` : ` spend="${spend}"]`);
   });
 }
