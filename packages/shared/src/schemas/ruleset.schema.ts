@@ -2644,6 +2644,15 @@ const advancementSchema = z
     skillColumns: z.literal(true).optional(),
     saves: z.boolean().optional(),
     text: promptSafeText(400).optional(),
+    /** The next level is earned once `have` reaches `need` (Capability API 1.929): the sheet then says so beside its
+     *  editor, and the Game Master is told. A `need` of 0 or less is never reached, for the last level there is. */
+    due: z
+      .object({
+        have: rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>,
+        need: rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>,
+      })
+      .strict()
+      .optional(),
   })
   .strict()
   .refine((value) => !!(value.fields?.length || value.abilities || value.skills || value.saves), {
@@ -20108,6 +20117,11 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     if (override.when) checkRef(override.when, ["resolution", "overrides", index, "when"], derivedIds);
   });
 
+  if (sheet.advancement?.due) {
+    const { have, need } = sheet.advancement.due;
+    checkRef(have, ["sheet", "advancement", "due", "have"], derivedIds);
+    checkRef(need, ["sheet", "advancement", "due", "need"], derivedIds);
+  }
   sheet.advancement?.buys?.forEach((buy, index) => {
     const at = ["sheet", "advancement", "buys", index];
     if (buy.when) checkRef(buy.when, [...at, "when"], derivedIds);

@@ -4189,7 +4189,9 @@ function GameSurfaceComponent({
       if (notifications.length > 0) {
         setInventoryNotifications(notifications);
         if (notificationTimerRef.current) clearTimeout(notificationTimerRef.current);
-        notificationTimerRef.current = setTimeout(() => setInventoryNotifications([]), 4000);
+        // What was refused stays longer: the story beside it may read as if it had gone through.
+        const stays = updates.some((update) => gameInventoryRefusalKeys(update)) ? 12000 : 4000;
+        notificationTimerRef.current = setTimeout(() => setInventoryNotifications([]), stays);
       }
     },
     [inventoryLabel, localizeUi],

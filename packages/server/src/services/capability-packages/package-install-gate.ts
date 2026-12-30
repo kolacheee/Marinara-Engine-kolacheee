@@ -9260,6 +9260,8 @@ function capabilityPackageInstallIssueFor(
   if (!declaresApi(882) && plainRecord(ruleset)?.cya !== undefined) {
     return 'A ruleset with Choose Your Action rules ("cya") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
+  if (!declaresApi(929) && plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.advancement)?.due !== undefined)
+    return 'A ruleset whose advancement says when the next level is earned ("due") requires schemaVersion 2 and capabilityApi 1.929 or newer';
   const cya928 = plainRecord(plainRecord(ruleset)?.cya);
   if (
     !declaresApi(928) &&

@@ -8143,6 +8143,8 @@
   "game.ruleset.advancement.climb": "Buy more from the tier below first.",
   "game.ruleset.advancement.close": "Back to the sheet",
   "game.ruleset.advancement.cost": "{{cost}} points",
+  "game.ruleset.advancement.due": "Level up",
+  "game.ruleset.advancement.dueHow": "{{label}}: {{have}} of {{need}}. Raise the level and make its choices here.",
   "game.ruleset.advancement.failed": "The advancement options could not be loaded. Close the sheet and open it again.",
   "game.ruleset.advancement.left": "{{label}}: {{points}}",
   "game.ruleset.advancement.loading": "Loading prices…",

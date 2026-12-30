@@ -15261,6 +15261,17 @@ function standingAtStart(
         skipped.push(`${caster.name}'s ${action.label} has no valid target, so it is skipped.`);
         continue;
       }
+      // Used in the story already, and on them still: paid for there, so it is not done and paid for again.
+      const puts = done.applies ?? [];
+      if (
+        one.kept === undefined &&
+        puts.length > 0 &&
+        targets.every((target) => {
+          const holds = new Set(rulesetCombatConditions(definition, target));
+          return puts.every((entry) => holds.has(entry.condition));
+        })
+      )
+        continue;
       const before = caster.sheet?.live;
       if (!pay(caster, action, one.kept)) {
         if (caster.sheet && before !== undefined) caster.sheet.live = before;
@@ -23683,6 +23694,7 @@ export function rulesetEncounterSummary(
         const now = health(combatant);
         const felled =
           combatant.defeated && combatant.harmedBy ? rulesetCombatant(state, combatant.harmedBy) : undefined;
+        const tier = combat?.threat?.tiers.find((one) => one.id === combatant.block?.tier)?.label;
         return {
           id: combatant.id,
           name: combatant.name,
@@ -23693,6 +23705,7 @@ export function rulesetEncounterSummary(
           ...(combatant.knockedOut ? { knockedOut: true as const } : {}),
           ...(combatant.away?.surrendered ? { surrendered: true as const } : {}),
           ...(felled ? { felledBy: felled.name } : {}),
+          ...(tier ? { tier } : {}),
         };
       }),
     ...(state.board?.broken?.length ? { broken: [...state.board.broken] } : {}),

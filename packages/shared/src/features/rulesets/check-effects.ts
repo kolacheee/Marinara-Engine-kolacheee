@@ -702,6 +702,69 @@ export function rulesetTagWords(definition: RulesetDefinition | undefined, tags:
   return words.length > 1 ? `${words.slice(0, -1).join(", ")} or ${words.at(-1)}` : (words[0] ?? "");
 }
 
+/** Whether this character has earned their next level (Capability API 1.929), with what they have and what it takes;
+ *  null where they have not, or the ruleset does not say. */
+export function rulesetAdvancementDue(
+  definition: RulesetDefinition,
+  build: RulesetSheetBuild,
+  stored?: unknown,
+  items?: readonly RulesetSheetItem[],
+): { have: number; need: number; label: string } | null {
+  const due = definition.sheet.advancement?.due;
+  if (!due) return null;
+  const evaluated = evaluateRulesetSheetLive(definition, build, stored, items);
+  const have = Math.trunc(resolveRulesetValueRef(definition, build, due.have, evaluated));
+  const need = Math.trunc(resolveRulesetValueRef(definition, build, due.need, evaluated));
+  if (!(need > 0) || have < need) return null;
+  const { have: ref } = due;
+  const label =
+    ("field" in ref ? definition.sheet.fields.find((one) => one.id === ref.field)?.label : undefined) ??
+    ("derived" in ref ? definition.sheet.derived.find((one) => one.id === ref.derived)?.label : undefined) ??
+    "";
+  return { have, need, label };
+}
+
+/** Changes to defense that hold against everybody, so a sheet can add them up outside a fight. */
+const PLAIN_DEFENSE_KEYS = new Set(["to", "flat", "atLeast", "kind", "add", "minus"]);
+
+/** The sheet's defense as what its holder has on them now makes it: Mage Armor's 15 over a worked-out 12, with
+ *  the names of what changed it. Null where nothing does, or where the ruleset's defense is no value on the sheet. */
+export function rulesetDefenseNow(
+  definition: RulesetDefinition,
+  build: RulesetSheetBuild,
+  stored?: unknown,
+  items?: readonly RulesetSheetItem[],
+): { derived: string; value: number; from: string[] } | null {
+  const defense = definition.combat?.defense;
+  const derived = defense && "derived" in defense ? defense.derived : undefined;
+  if (typeof derived !== "string") return null;
+  const found = rulesetCheckSources(definition, build, stored, items).flatMap((source) =>
+    (source.modifiers ?? [])
+      .filter((one) => one.to === "defense" && Object.keys(one).every((key) => PLAIN_DEFENSE_KEYS.has(key)))
+      .map((modifier) => ({ name: source.name, modifier })),
+  );
+  if (!found.length) return null;
+  const evaluated = evaluateRulesetSheetLive(definition, build, stored, items);
+  const read = (ref: Parameters<typeof resolveRulesetValueRef>[2] | number) =>
+    typeof ref === "number" ? ref : Math.trunc(resolveRulesetValueRef(definition, build, ref, evaluated));
+  const base = evaluated.derived[derived] ?? 0;
+  const from = new Set<string>();
+  let value = base;
+  for (const { name, modifier } of rulesetKindsCounted(found, (one) => one.modifier)) {
+    const change = (modifier.flat ?? 0) + (modifier.add ? (modifier.minus ? -1 : 1) * read(modifier.add) : 0);
+    if (change) from.add(name);
+    value += change;
+  }
+  // A floor counts after every other change, as in a fight.
+  for (const { name, modifier } of found) {
+    const floor = modifier.atLeast === undefined ? undefined : read(modifier.atLeast);
+    if (floor === undefined || !(floor > value)) continue;
+    value = floor;
+    from.add(name);
+  }
+  return value === base ? null : { derived, value, from: [...from] };
+}
+
 /** Typed defenses, in the same words on the sheet, battle status and Game Master prompt (1.132). */
 export function rulesetHideLines(
   definition: RulesetDefinition,

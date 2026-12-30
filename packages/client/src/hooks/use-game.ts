@@ -26,6 +26,7 @@ import { isOverhaulLook } from "../stores/overhaul.store";
 import type {
   WorldWareTrade,
   GameActiveState,
+  GameState,
   GameMap,
   GameInitialSetupLabels,
   GameSetupConfig,
@@ -1501,6 +1502,13 @@ export function useOverworldCraft() {
         ...data.body,
         ...(data.at ? { at: data.at } : {}),
       }),
+    // A night's rest, a shop's price: the sheets and the purse as they stand now. (They showed the old numbers until the
+    // page was loaded again.)
+    onSuccess: async (_res, { chatId }) => {
+      const fresh = await api.get<GameState | null>(`/chats/${chatId}/game-state`).catch(() => null);
+      if (fresh && useGameStateStore.getState().current?.chatId === chatId)
+        useGameStateStore.getState().setGameState(fresh);
+    },
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
       qc.invalidateQueries({ queryKey: gameKeys.overworld(variables.chatId) });

@@ -17,7 +17,7 @@ import {
   type RulesetSheetBuild,
 } from "../../schemas/ruleset.schema.js";
 import { rulesetDyingValue } from "../ruleset-combat/dying-value.js";
-import { rulesetCheckSources, rulesetHideLines } from "./check-effects.js";
+import { rulesetAdvancementDue, rulesetCheckSources, rulesetDefenseNow, rulesetHideLines } from "./check-effects.js";
 import { rulesetItemEffectFacts, rulesetItemEffectText } from "./item-book.js";
 import {
   readRulesetLive,
@@ -174,12 +174,24 @@ export function renderRulesetSheetBlock(
     const value = fieldText(field, build);
     if (value) summary.push(`${field.label} ${value}`);
   }
+  // Its defense as what they have on them now makes it, with its reason.
+  const guarded = rulesetDefenseNow(definition, build, stored, items);
   for (const id of gm.sheetSummary.derived) {
     const derived = sheet.derived.find((entry) => entry.id === id);
     if (!derived || isRulesetItemHidden(derived, build, definition)) continue;
-    summary.push(`${derived.label} ${evaluated.derived[id] ?? 0}`);
+    const now = guarded?.derived === id ? guarded : null;
+    summary.push(
+      now
+        ? `${derived.label} ${now.value} (with ${now.from.map((name) => safeValue(name)).join(", ")})`
+        : `${derived.label} ${evaluated.derived[id] ?? 0}`,
+    );
   }
   push(summary.join(", "));
+  const due = rulesetAdvancementDue(definition, build, stored, items);
+  if (due)
+    push(
+      `Next level earned (${due.label ? `${safeValue(due.label)} ` : ""}${due.have} of ${due.need}), not taken yet: say so once, at a quiet moment`,
+    );
 
   push(
     live.pools

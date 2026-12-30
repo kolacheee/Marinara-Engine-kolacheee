@@ -125,6 +125,8 @@ export interface RulesetItemUseSaid {
   user: string;
   item: string;
   parts: RulesetItemUsePart[];
+  /** It only stops somebody dying (a healer's kit), and did nothing more to its user. */
+  steadies?: true;
   /** What it does to somebody else, which the Engine leaves to the story. */
   aimed?: string;
   /** What is left of it: how many in the stack, its charges, or the uses of its own (1.519). */
@@ -721,6 +723,7 @@ function useHeldRulesetItem(input: RulesetItemUseInput): RulesetItemUseOutcome {
       item: chosen ? `${entry.name}: ${chosen.label}` : entry.name,
       parts,
       ...(aimed ? { aimed } : {}),
+      ...(use.stabilizes ? { steadies: true as const } : {}),
       ...(broke !== undefined ? { broke } : {}),
       ...(recharged ? { recharged } : {}),
       ...(becomes ? { becomes: { name: becomes.name, roll: cracked! } } : {}),
@@ -942,7 +945,9 @@ export function rulesetItemUseLine(said: RulesetItemUseSaid): string {
         ? `aimed at somebody else, so nothing was applied: ${said.aimed}`
         : parts.length > 0 || said.made
           ? [...parts, ...(said.made ? [`makes ${said.made.count} ${said.made.name}`] : [])].join(", ")
-          : "nothing changed";
+          : said.steadies
+            ? "it steadies somebody who is dying, and does nothing for anybody else"
+            : "nothing changed";
   const left =
     said.broke !== undefined
       ? `It spent its last charge and broke (rolled ${said.broke}).`
