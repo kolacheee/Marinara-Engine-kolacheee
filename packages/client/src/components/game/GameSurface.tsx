@@ -13034,7 +13034,16 @@ function GameSurfaceComponent({
     localizeUi,
   ]);
 
-  const handleDismissChoices = useCallback(() => setChoicesPutAway(activeChoices), [activeChoices]);
+  // A reply that offers nothing else still offers these, until it is answered.
+  const loneLateChoices =
+    lateBuyChoices.length > 0 && !isStreaming && messages.findLast(isVisibleGameMessage)?.id === latestAssistantMsg?.id
+      ? lateBuyChoices
+      : null;
+
+  const handleDismissChoices = useCallback(
+    () => setChoicesPutAway(activeChoices ?? lateBuyChoices),
+    [activeChoices, lateBuyChoices],
+  );
 
   // Choices of a place the party has since walked away from are put away, with the button to bring them back (Sonnet
   // village playtest, 2026-12-23: a capital's choices were still offered in the village it had walked to).
@@ -16452,7 +16461,7 @@ function GameSurfaceComponent({
                   {(() => {
                     const offeredChoices =
                       narrationDone && !roomTurnBlocked && !activeExperienceChrome?.providesChoices
-                        ? activeChoices
+                        ? (activeChoices ?? loneLateChoices)
                         : null;
                     const visibleChoices = offeredChoices === choicesPutAway ? null : offeredChoices;
 
@@ -16504,7 +16513,11 @@ function GameSurfaceComponent({
                             className="flex min-h-0 min-w-0 flex-1 overflow-hidden"
                           >
                             <GameChoiceCards
-                              choices={[...visibleChoices, ...lateBuyChoices]}
+                              choices={
+                                visibleChoices === lateBuyChoices
+                                  ? visibleChoices
+                                  : [...visibleChoices, ...lateBuyChoices]
+                              }
                               onSelect={handleChoiceSelect}
                               onDismiss={handleDismissChoices}
                               onOther={overhaulActive ? () => useGameMenuStore.getState().setActing(true) : undefined}
@@ -16527,7 +16540,11 @@ function GameSurfaceComponent({
                           )}
                         >
                           <GameChoiceCards
-                            choices={[...visibleChoices, ...lateBuyChoices]}
+                            choices={
+                              visibleChoices === lateBuyChoices
+                                ? visibleChoices
+                                : [...visibleChoices, ...lateBuyChoices]
+                            }
                             onSelect={handleChoiceSelect}
                             onDismiss={handleDismissChoices}
                             onOther={overhaulActive ? () => useGameMenuStore.getState().setActing(true) : undefined}
