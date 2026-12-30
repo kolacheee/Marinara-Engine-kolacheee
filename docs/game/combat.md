@@ -112,9 +112,19 @@ Who acts when depends on **Turn order**. See [Turn order](#turn-order). Boards a
 
 A Choose Your Action battle has a battle screen but no board. On your character's turn you choose one action and who it is aimed at. The screen shows the odds and what the action costs. The target may answer it, for example by dodging or fighting back, and the game rolls the dice and says what happens. It suits stories where a fight is short and every choice matters.
 
+On Marinara's own MRPG classes, a turn has more to it:
+
+- **Dodge and brace.** Everybody can take a stance along with an attack. A dodge makes you harder to hit and costs stamina. Bracing lets every attack land but takes damage off it. Speed and Luck improve a dodge, and Defense and Resistance improve a brace.
+- **Openings.** The place can offer something to use, such as a lamp to knock over or cover to take. An enemy can have a weak spot, which **Read the foe** finds. After you have learned a kind of enemy's weak spot, you see it from the start the next time.
+- **Talk.** You can try to talk on any turn. Most enemies only give in below half of their health, but some listen sooner. An enemy that you pay to leave gives half the experience and drops nothing.
+- **Mercy.** When the only enemies left have given up, you decide whether to spare or finish them.
+- **Items.** Potions, cures, bombs and other things in your bags that a fight has a use for are in the list too. Using one takes your action and leaves your bags at once.
+
 Some rulesets split the place of a fight into a few areas. You can aim a close attack at somebody one area away: your character moves there first, and the target's name says so. Moving that way uses up your move for the turn. If somebody has hold of your character, that turn can only be used against whoever holds them.
 
 In a game on a ruleset, **Difficulty** makes the enemies of the story tougher or weaker to suit your party as it is when the fight starts, wounds included. On **Casual** and **Normal** your party should win, **Hard** comes close to an even fight, and **Brutal** can go either way. The harder the setting, the less the enemies are made weaker for you. Nobody in the story is swapped for somebody else, so an enemy far above your party stays dangerous on every setting.
+
+The fight is saved after every step, so you can reload the page or come back later. When it ends, experience and loot go to your party's sheets and bags, and the GM continues the story from the result.
 
 This type appears only when the game can play it: in a game on a ruleset with rules for it, or in a game on Marinara's own MRPG classes.
 

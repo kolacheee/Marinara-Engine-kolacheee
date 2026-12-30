@@ -20889,8 +20889,10 @@ function resolveActionBodyIn(
             : 1;
         let steppedBack = false;
         let underAnswer: { label: string; dice: number; rolls: number[]; successes: number } | undefined;
-        if (defending) {
-          let against = defending.value + guarded.defense + moved + (action.aim?.defense ?? 0);
+        const defends = defending ? defending.value + guarded.defense + moved + (action.aim?.defense ?? 0) : 0;
+        // A number that something on them took to nothing (an all-out attack) is no defense: not even its critical counts.
+        if (defending && defends + (defending.retreat ?? 0) > 0) {
+          let against = defends;
           const rolls = throwOwnDice(ctx, target, "saves", dice.count, dice.sides);
           const answers = (at: number) =>
             sumOf(rolls) < under!.fumble && (sumOf(rolls) <= under!.critical || sumOf(rolls) <= at);

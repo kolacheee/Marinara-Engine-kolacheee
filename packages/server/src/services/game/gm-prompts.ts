@@ -1817,7 +1817,7 @@ function renderRulesetSheetSection(
           `- [sheet: who="Name" op="use" name="Name on the sheet"] - pays what that ability costs, so never pay for an ability with op="spend". Add pool="Pool" to pay from a higher pool of the same group.`,
           ...(ruleset.combat && "pool" in ruleset.combat.health
             ? [
-                `- When that ability heals and no fight is on, write a restore right after it for each one it heals, with from="Ability": [sheet: who="Name" op="restore" pool="Pool" from="Ability"]. The Engine rolls how much it heals, so name no number in the story. Add amount="N" only where the sheet does not say how much it heals.`,
+                `- When that ability heals and no fight is on, write a restore right after it for each one it heals, with from="Ability": [sheet: who="Name" op="restore" pool="Pool" from="Ability"]. The Engine rolls how much it heals, so name no number in the story. Add amount="N" only where the sheet does not say how much it heals. A skill check that heals (first aid) is no such ability: leave from= out and always write its amount.`,
               ]
             : []),
           // A call that stays (1.798): a familiar, kept on its caller's sheet until it is lost.

@@ -254,6 +254,19 @@ const healthOf = (state: RulesetEncounterState, id: string) =>
   assert.equal(eventsOf(dodged.events, "damage").length, 0);
   assert.equal(healthOf(dodged.state, "hero"), 30);
 
+  // A Dodge taken below nothing (an all-out attack) is none: 1+1+1 is not even thrown, and the next die is the damage.
+  const open = fight(dice(), "brute");
+  const bare = {
+    ...open,
+    combatants: open.combatants.map((one) =>
+      one.id === "hero" ? { ...one, defends: one.defends!.map((own) => ({ ...own, dice: -11 })) } : one,
+    ),
+  };
+  const undefended = strike(bare, "brute", "hero", "Axe", 2, 3, 4, 6);
+  assert.equal(eventsOf(undefended.events, "attack")[0]!.outcome, "hit");
+  assert.equal(eventsOf(undefended.events, "attack")[0]!.answer, undefined);
+  assert.equal(healthOf(undefended.state, "hero"), 24);
+
   // 1+1+2 = 4 is a critical: no Dodge, and the next die is the damage.
   const critical = strike(fight(dice(), "brute"), "brute", "hero", "Axe", 1, 1, 2, 6);
   const crit = eventsOf(critical.events, "attack")[0]!;

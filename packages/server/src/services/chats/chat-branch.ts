@@ -391,6 +391,13 @@ export async function branchChat(db: DB, storage: ChatsStorage, chatId: string, 
       ),
     };
   } else delete settingsToKeep.gameInventoryTurn;
+  // A Choose Your Action fight's people are kept under the message that started it: the copied one.
+  const cast = settingsToKeep.gameCyaCast as { anchor?: unknown } | null | undefined;
+  if (cast && typeof cast.anchor === "string") {
+    const anchor = sourceToBranchedMessageId.get(cast.anchor);
+    if (anchor) settingsToKeep.gameCyaCast = { ...cast, anchor };
+    else delete settingsToKeep.gameCyaCast;
+  }
   // #5406: `settingsToKeep` is the source metadata verbatim, which carries its
   // `metadataWriteOrdinals` mirror. Inherit the source's write-ordinal counter too, or the
   // branch's first allocation would come in BELOW the stamps it just copied and invert the
