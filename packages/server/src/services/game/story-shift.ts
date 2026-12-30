@@ -293,11 +293,11 @@ export function storyClockLag(content: string, now: { hour: number; minute: numb
 }
 
 /** What a reply takes from the party's bags with its own [inventory: action="remove"] or "use" tags. */
-export function gameToldRemovals(content: string): Array<{ name: string; count: number }> {
+export function gameToldRemovals(content: string): Array<{ name: string; count: number; who?: string }> {
   return [...content.matchAll(createInventoryTagRegex())].flatMap((match) => {
     const tag = parseInventoryTagBody(match[1] ?? "");
     if (tag?.action !== "remove" && tag?.action !== "use") return [];
-    return tag.items.map((name) => ({ name, count: tag.count }));
+    return tag.items.map((name) => ({ name, count: tag.count, ...(tag.who ? { who: tag.who } : {}) }));
   });
 }
 

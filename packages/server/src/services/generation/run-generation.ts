@@ -12413,10 +12413,6 @@ export function createGenerationRunner(
                   party: inventoryParty,
                 },
               );
-              if (sheetContext && narratedSaves.length)
-                sheetContext.savesFailed = Object.fromEntries(
-                  narratedSaves.map((save) => [normalizeCharacterLookupName(save.name), save.failures]),
-                );
               turnSheetContext = sheetContext;
               if (sheetContext) {
                 // What the places the party has been in did to it (1.362), applied with the reply's own.
@@ -12435,6 +12431,10 @@ export function createGenerationRunner(
                   sheetContext.engineTags = thrown.sheet.match(/\[sheet:[^\]]*\]/gu) ?? [];
                   contentReplaced = true;
                 }
+                if (narratedSaves.length)
+                  sheetContext.savesFailed = Object.fromEntries(
+                    narratedSaves.map((save) => [normalizeCharacterLookupName(save.name), save.failures]),
+                  );
                 const storySheet = [
                   thrown?.sheet,
                   storyAsked?.sheet,
