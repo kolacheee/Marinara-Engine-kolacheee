@@ -87,8 +87,6 @@ export interface CyaFighterData {
   shots?: Record<string, number>;
   /** Shots fired so far with each weapon. */
   fired?: Record<string, number>;
-  /** What was loaded in this fight out of what they carry, by item. */
-  loaded?: Record<string, number>;
   /** Who they last fought hand to hand with, and in which round. */
   close?: { with: string; round: number };
   jammed?: string[];
@@ -277,13 +275,17 @@ export class CyaFighters {
   spare(units: readonly CyaUnit[], unit: CyaUnit, arm: RulesetCyaWeapon): number | undefined {
     if (!arm.ammo) return undefined;
     const stacks = this.rounds(unit, arm.ammo);
-    // What is thrown is its own ammunition: one of them is in hand already.
-    const thrown = this.thrown(arm) ? 1 : 0;
     const carried = stacks.reduce((sum, one) => sum + one.quantity, 0);
-    const loaded = units
-      .filter((one) => one.side === "party" && !one.helper)
-      .reduce((sum, one) => sum + (fighterData(one).loaded?.[arm.ammo!] ?? 0), 0);
-    return Math.max(0, carried - thrown - loaded);
+    // What was fired is gone, and what lies in their weapons now is carried in them.
+    let used = 0;
+    for (const one of units) {
+      if (one.side !== "party" || one.helper) continue;
+      const { fired, shots } = fighterData(one);
+      const alike = (each: CyaArm) => each.ammo === arm.ammo;
+      for (const each of this.arms(one, true).filter(alike)) used += fired?.[each.id] ?? 0;
+      for (const each of this.arms(one).filter(alike)) used += shots?.[each.id] ?? each.shots ?? 0;
+    }
+    return Math.max(0, carried - used);
   }
 
   /** What goes with a weapon and is none: "Box of pistol cartridges" was shot with (Sonnet Call of Cthulhu playtest,

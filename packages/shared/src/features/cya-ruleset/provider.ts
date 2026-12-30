@@ -464,7 +464,12 @@ export class RulesetCyaProvider implements CyaProvider {
         ...(over.from ? { from: over.from } : {}),
         menu: {
           id: over.key ?? def.id,
-          label: over.label ?? def.label,
+          label:
+            over.label ??
+            // With only one way to go, it says where: it is gone there at once.
+            (def.at === "zone" && targets.length === 1
+              ? `${def.label}: ${state.zones.find((one) => one.id === targets[0])?.label ?? ""}`
+              : def.label),
           group: def.group,
           uses: def.uses,
           ...(def.text ? { text: def.text } : {}),
@@ -538,6 +543,8 @@ export class RulesetCyaProvider implements CyaProvider {
           // An empty or jammed weapon stays in the list and says so: gone from it, nothing told the player to reload.
           const stuck = this.stuck(unit, arm);
           if (stuck && !(def.check?.weapon && unit.side === "party")) continue;
+          // The last of what is thrown is gone, not waiting to be loaded.
+          if (stuck && fighters.thrown(arm) && !fighters.spare(state.units, unit, arm)) continue;
           // What is left in it stands beside its name: a revolver's four shots were spent unseen.
           const fires = far && !!arm.shots && !!def.win?.some((one) => one.harm === "weapon");
           const left = fires ? ` (${fighterData(unit).shots?.[arm.id] ?? arm.shots}/${arm.shots})` : "";
@@ -1557,7 +1564,6 @@ export class RulesetCyaProvider implements CyaProvider {
     const left = data.shots?.[arm.id] ?? arm.shots!;
     const spare = this.fighters.spare(ctx.state.units, unit, arm) ?? arm.shots!;
     const now = Math.min(arm.shots!, left + Math.min(spare, cya.weapons?.reload?.shots ?? arm.shots!));
-    if (arm.ammo) data.loaded = { ...data.loaded, [arm.ammo]: (data.loaded?.[arm.ammo] ?? 0) + now - left };
     data.shots = { ...data.shots, [arm.id]: now };
     ctx.log({ actor: unit.id, code: "reloads", values: { weapon: arm.label, shots: now } });
   }

@@ -109,6 +109,12 @@
   font-size: 0.8125rem;
   line-height: 1.2;
 }
+.gm-cya-card .gm-bar em {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .gm-cya-card .gm-bar > i {
   height: 0.3125rem;
 }
@@ -462,11 +468,11 @@
     font-size: 0.75rem;
   }
   .gm-cya-card .gm-bar em {
-    min-width: 0;
-    overflow: hidden;
     font-size: 0.75rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  }
+  /* Foes keep room for their names; what lies about is a swipe further on. */
+  .is-foes > .gm-cya-card {
+    min-width: 7rem;
   }
   .gm-cya-card .gm-cya-opening {
     max-width: 100%;
