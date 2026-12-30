@@ -242,6 +242,8 @@ type RulesetSheetEditorProps = {
   /** What the character holds in the game, so a value that reads their items shows it. The
    *  character and persona editors have none, and show it as with nothing held. */
   items?: ReadonlyArray<RulesetSheetItem>;
+  /** Opened because a level is earned: the guided steps begin where it is raised. */
+  levelUp?: boolean;
 };
 
 /** A ruleset sheet to fill in, in the player's language where the ruleset has a translation (1.811):
@@ -255,7 +257,7 @@ export function RulesetSheetEditor(props: RulesetSheetEditorProps) {
   );
 }
 
-function SheetEditor({ definition, layerOptions, envelope, onChange, live, items }: RulesetSheetEditorProps) {
+function SheetEditor({ definition, layerOptions, envelope, onChange, live, items, levelUp }: RulesetSheetEditorProps) {
   const { t } = useUiTranslation();
   const rt = useRulesetText();
   const { sheet, resolution } = definition;
@@ -533,6 +535,7 @@ function SheetEditor({ definition, layerOptions, envelope, onChange, live, items
             evaluated={evaluated}
             onApply={commitBuilder}
             outsideGame={live === undefined}
+            levelUp={levelUp}
             gearNote={items === undefined && (definition.items?.startingGear?.length ?? 0) > 0}
           />
         </div>

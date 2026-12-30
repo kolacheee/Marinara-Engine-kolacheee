@@ -940,6 +940,15 @@ export function GameRulesetSheet({
               {draftNotice}
             </p>
           )}
+          {due && (
+            <p className="text-[0.6875rem] text-[var(--muted-foreground)]">
+              {localizeUi("game.ruleset.advancement.dueHow", {
+                label: text(due.label),
+                have: due.have,
+                need: due.need,
+              })}
+            </p>
+          )}
           <RulesetSheetEditor
             definition={definition}
             layerOptions={layerOptions}
@@ -947,6 +956,7 @@ export function GameRulesetSheet({
             onChange={(next) => setDraft({ ...draft, envelope: next })}
             live={live}
             items={items}
+            levelUp={!!due}
           />
           <div className="flex flex-wrap gap-2">
             <button
