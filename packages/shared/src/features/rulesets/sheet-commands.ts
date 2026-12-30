@@ -1022,6 +1022,10 @@ export function applySheetCommandTags(
       }
       return null;
     })();
+    if (parsed.unsaid && !rolled) {
+      parsed.op = null;
+      return record(targets.cards[0]?.name ?? named, { ok: false, reason: "malformed" });
+    }
     const written = rolled?.op ?? op;
     parsed.op = written;
     const results = targets.cards.map((card) => ({

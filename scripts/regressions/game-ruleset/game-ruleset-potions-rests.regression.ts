@@ -137,6 +137,11 @@ const potion = (item: string) => item.trim().toLowerCase() === "potion of healin
   assert.equal(value(once, ilse, "hp"), 18, "3 and the healer's level, whatever number the story picked");
   const twice = told(`${use} ${'[sheet: who="Ilse" op="restore" pool="hp" amount="2"]'.repeat(2)}`);
   assert.equal(value(twice, ilse, "hp"), 20, "one use heals one of them once");
+  // Without a number the Engine's roll stands, and where it has none to give the command says too little.
+  const unsaid = told(`${use} [sheet: who="Ilse" op="restore" pool="hp" from="Mend"]`);
+  assert.equal(value(unsaid, ilse, "hp"), 18);
+  const vague = told(`${use} [sheet: who="Ilse" op="restore" pool="hp" from="a warm meal"]`);
+  assert.equal(vague.outcomes.at(-1)!.reason, "malformed");
   const meal = told(`${use} [sheet: who="Ilse" op="restore" pool="hp" amount="2" from="a warm meal"]`);
   assert.equal(value(meal, ilse, "hp"), 12, "healing from elsewhere keeps its own number");
 }

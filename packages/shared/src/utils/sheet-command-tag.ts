@@ -39,6 +39,8 @@ export interface ParsedSheetCommandTag {
   /** Who or what did this harm or healing, as the Game Master names it: told to the player beside the wound. Healing
    *  from an ability used in the same reply is rolled by the Engine. */
   from?: string;
+  /** Healing from an ability with no number said: only the Engine's own roll can fill it in. */
+  unsaid?: true;
   /** What the Engine's own dying save came to, told to the player beside what it changed. */
   thrown?: number;
 }
@@ -134,6 +136,9 @@ export function parseSheetCommandTagBody(body: string): ParsedSheetCommandTag {
       return { ...parsed, op: { op: "damage", track, kind, amount, ...(box !== null ? { box } : {}) } };
     }
     const pool = values.get("pool")?.trim();
+    // Told that the Engine rolls it, a Game Master leaves the number out.
+    if (name === "restore" && from && !values.get("amount")?.trim())
+      return { ...parsed, unsaid: true, op: { op: name, pool: pool ?? "", amount: 0 } };
     if (amount === null) return parsed;
     // Harm, a heal or a shield that names no pool is health's, which the sheet pass fills in from
     // the ruleset (`op="damage" amount="1"`). A spend has to say what it spends.
