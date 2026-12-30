@@ -105,5 +105,10 @@ const KIT = {
 /** A kit's palette for a plan: { wallTint, floorTint, cloth[5] } (tints multiply the kit's own textures). */
 export function kitPalette(kit, pl) {
   const K = KIT[kit] || KIT.modern, r = rngOf(paletteSeed(pl) ^ 0x5bd1e995);
-  return { fam: familyOf(pl), wallTint: one(r, K.wall), floorTint: one(r, K.floor), cloth: one(r, K.cloth) };
+  const fam = familyOf(pl), out = { fam, wallTint: one(r, K.wall), floorTint: one(r, K.floor), cloth: one(r, K.cloth) };
+  // an eastern building's lacquer: oiled plain timber for the poor, cinnabar for a temple, black or cinnabar for an official
+  // hall, a household's own choice of red, black or brown for the rest (QC eastern panel 2026-12-30: one red everywhere)
+  if (kit === 'eastern') out.lacquer = fam === 'poor' ? one(r, [0x6e5238, 0x7a5c3e]) : fam === 'church' ? one(r, [0x9a3426, 0x8c3a2a]) : fam === 'civic' || fam === 'castle' ? one(r, [0x2a2220, 0x8c3028, 0x3a2a24])
+    : one(r, [0x8c4030, 0x2e2420, 0x5a3424, 0x6e2a22, 0x3a3428, 0x8a5a2a]);
+  return out;
 }

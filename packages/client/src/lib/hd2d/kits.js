@@ -378,7 +378,7 @@ export function makeKit(name, h) {
     candle: null,
   };
   // ---------------------------------------------------------------- the eastern household (a wuxia courtyard house)
-  const lac = () => pl(P.lacquer, { rough: .3 }), brass = met;
+  const lac = () => pl(BP?.lacquer ?? P.lacquer, { rough: .3 }), brass = met;
   const E = {
     // a medicine cabinet: a wall of small drawers with brass pulls and paper labels, jars on its top (fork, the medicine hall)
     medchest: (w, d) => { const g = new THREE.Group(), z = -d * .22, W = w * .94, wood = pl(0x7a5234, { rough: .7 }), brass = pl(0xc8a040, { metal: .7, rough: .35 }), lab = pl(0xf0e6c8, { rough: 1 });
@@ -524,7 +524,7 @@ export function makeKit(name, h) {
     }
     if (prop.startsWith('eastern_')) {
       colors.kit_timber = prop === 'eastern_medchest' ? 0x7a5234 : M.dark.color;
-      colors.kit_body = prop === 'eastern_medchest' ? 0x8a6040 : P.lacquer;
+      colors.kit_body = prop === 'eastern_medchest' ? 0x8a6040 : (BP?.lacquer ?? P.lacquer);
       colors.kit_fabric = FAB[2];
       colors.kit_seam = new THREE.Color(FAB[2]).multiplyScalar(.82);
       colors.kit_goods0 = 0xc8b070; colors.kit_goods1 = 0xd8c890; colors.kit_goods2 = 0x8ab8a0;
@@ -730,7 +730,7 @@ export function makeKit(name, h) {
     ...(name === 'eastern' ? { stained: () => tm(TEX.shoji(), { emissive: 0xfff0d8, emap: true, ei: .5 }) } : name === 'cyber' ? { stained: () => pl(0x4a2a6a, { rough: .2, emissive: 0xb040ff, ei: .9 }) } : name === 'space' ? { stained: () => pl(0xc8e0f0, { rough: .3, emissive: 0x9ad0ff, ei: .9 }) } : name === 'scrap' ? { stained: () => tm(TEX.tile('#6a9a7a', '#a8804a', '#2a2a24', 4), { emissive: 0xffffff, emap: true, ei: .5 }) } : {}),
     ...(name === 'eastern' ? {} : { brick_a: () => M.wallLow, stone_big: () => M.stone, bark: () => M.wood, dirt: () => M.earth }) };
   // stairs, ladders and door frames: steel for the contemporary kits, lacquered timber for the eastern
-  if (name === 'eastern') Object.assign(tex, { ladder: () => (MK.timberD ??= pl(0x5e4230, { rough: .8 })), jamb: () => (MK.jamb ??= pl(P.lacquer, { rough: .35 })) });
+  if (name === 'eastern') Object.assign(tex, { ladder: () => (MK.timberD ??= pl(0x5e4230, { rough: .8 })), jamb: () => (MK.jamb ??= pl(BP?.lacquer ?? P.lacquer, { rough: .35 })) });
   else Object.assign(tex, { ladder: () => (MK.ladder ??= pl(name === 'scrap' ? 0x7a7a74 : name === 'space' ? 0xd0d6dc : name === 'cyber' ? 0x6a6e7a : 0x9aa0a8, { metal: .6, rough: .4 })), spiral: () => M.tread, newel: () => M.metal, drum: () => M.wallLow,
     jamb: () => (MK.jamb ??= name === 'cyber' ? pl(0x3a3c46, { emissive: 0xb02a8a, ei: .45, rough: .4 }) : name === 'space' ? pl(0xd8dce2, { emissive: 0x60d0ff, ei: .25, rough: .4 }) : name === 'scrap' ? pl(0x6a6a66, { metal: .5, rough: .7 }) : pl(period ? 0x4a2e20 : 0xf2f0ea, { rough: .4 })) });
   if (period) Object.assign(build2, twentiesPieces({ box, cyl, pl, wood: wd, dark: dk }));

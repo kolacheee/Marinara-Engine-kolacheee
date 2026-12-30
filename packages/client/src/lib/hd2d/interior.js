@@ -252,7 +252,13 @@ function programme(tier, f, ctx) {
     }
     if (ctx.loft && f === 1) return [[{ d: [Di, Di], cols: [R('loft')] }]];
     const beds = f === 1 && Wi >= 7 && Di >= 7 ? ['great', 'chamber'] : ['chamber', 'chamber'];
-    if (Di >= 7) return [[{ d: [3, Di - 3], cols: Wi >= 7 ? [R(beds[0], [3, Wi - 3]), R('closet', [2, 3])] : [R(beds[0])] }, { d: [3, Di - 3], cols: [R(beds[1])] }], [{ d: [3, Di - 3], cols: [R(beds[1])] }, { d: [3, Di - 3], cols: Wi >= 7 ? [R(beds[0], [3, Wi - 3]), R('closet', [2, 3])] : [R(beds[0])] }]];
+    if (Di >= 7) { const alt = [[{ d: [3, Di - 3], cols: Wi >= 7 ? [R(beds[0], [3, Wi - 3]), R('closet', [2, 3])] : [R(beds[0])] }, { d: [3, Di - 3], cols: [R(beds[1])] }], [{ d: [3, Di - 3], cols: [R(beds[1])] }, { d: [3, Di - 3], cols: Wi >= 7 ? [R(beds[0], [3, Wi - 3]), R('closet', [2, 3])] : [R(beds[0])] }]];
+      // more ways to lay out the bedrooms upstairs, the seed picking which is tried first (QC eastern panel 2026-12-30: every
+      // multi-storey house had the same upper floor): the closet on the other side, two rooms side by side with a study behind
+      if (Wi >= 7) alt.push([{ d: [3, Di - 3], cols: [R('closet', [2, 3]), R(beds[0], [3, Wi - 3])] }, { d: [3, Di - 3], cols: [R(beds[1])] }],
+        [{ d: [3, Di - 3], cols: [R(beds[0], [3, Wi - 3]), R(beds[1], [3, Wi - 3])] }, { d: [3, Di - 3], cols: [R(f === 1 ? 'counting' : 'chamber')] }],
+        [{ d: [3, Di - 3], cols: [R(f === 1 ? 'counting' : 'chamber')] }, { d: [3, Di - 3], cols: [R(beds[0], [3, Wi - 3]), R(beds[1], [3, Wi - 3])] }]);
+      const k = Math.floor((ctx.vary2 || 0) * alt.length); return alt.slice(k).concat(alt.slice(0, k)); }
     return Wi >= 7 ? [[{ d: [Di, Di], cols: [R(beds[0], [3, Wi - 3]), R(beds[1], [3, Wi - 3])] }]] : [[{ d: [Di, Di], cols: [R(beds[0])] }]];
   }
   const withPass = (cols) => { if (ctx.pass) cols.splice(ctx.passSide === 'l' ? 0 : cols.length, 0, { t: 'passage', w: [ctx.passW, ctx.passW], door: 1 }); return cols; };
@@ -508,7 +514,7 @@ export function planInterior(H, opt = {}) {
       if (Wi >= 4) { const cols = g.cols.map((c) => c.t === 'great' ? { ...c, w: [3, Math.min(c.w ? c.w[1] : Wi, Wi - 1)] } : c), lc = { t: 'lobby', w: [1, 1] };   /* or a one-cell-wide lobby beside it */
         progs0.push(prog.slice(0, gi).concat([{ ...g, cols: cols.concat([lc]) }], prog.slice(gi + 1)), prog.slice(0, gi).concat([{ ...g, cols: [lc].concat(cols) }], prog.slice(gi + 1))); }
       if (gd[1] + 1 > Di) continue; progs0.push(prog.slice(0, gi).concat([{ ...g, d: gd }, lob], prog.slice(gi + 1)), prog.slice(0, gi).concat([lob, { ...g, d: gd }], prog.slice(gi + 1))); }
-    const step = ctx.inn ? 6 : 1.5;   // an inn's layouts score close, so the seed's first choice must count for more to show
+    const step = ctx.inn || (ctx.modern && f > 0) ? 6 : 1.5;   // an inn's layouts score close, so the seed's first choice must count for more to show
     progs0.forEach((prog, i) => { progs.push([i * step, prog]); const bi = prog.findIndex((b) => b.cols.length === 2 && b.cols.some((c) => c.t === 'counting' || c.t === 'kitchen'));
       if (bi >= 0) progs.push([i * step, prog.map((b, j) => j === bi ? { ...b, cols: b.cols.slice().reverse() } : b)]); });
     const cand = [];
