@@ -195,6 +195,13 @@ export function readMarinaraCyaCast(
         };
       });
   if (!settled && !briefs.length) return null;
+  // Two of one name are told apart: "Bandit", "Bandit 2".
+  const called = new Map<string, number>();
+  for (const brief of briefs) {
+    const count = (called.get(nameKey(brief.name)) ?? 0) + 1;
+    called.set(nameKey(brief.name), count);
+    if (count > 1) brief.name = `${brief.name} ${count}`;
+  }
   return {
     briefs,
     listens,
