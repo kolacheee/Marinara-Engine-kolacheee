@@ -177,6 +177,14 @@ function townPrompt(t: ReturnType<typeof useSettingWords>["t"], id: string, name
       return t("game.town3d.near.below", { name });
     case "door":
       return t("game.town3d.near.door", { name });
+    case "doorOpen":
+      return t("game.town3d.near.doorOpen", { name });
+    case "doorShut":
+      return t("game.town3d.near.doorShut", { name });
+    case "doorLocked":
+      return t("game.town3d.near.doorLocked", { name });
+    case "doorPicking":
+      return t("game.town3d.near.doorPicking");
     case "cellar":
     case "hatch":
       return t("game.town3d.near.cellar");
@@ -833,6 +841,21 @@ export function Hd2dTownView({
                   toast.error(error instanceof Error && error.message ? error.message : t("game.town.walkFailed")),
               },
             );
+          },
+          // A lock picked inside a building is told to the story like a visit (the GM hears of it next turn); a lock that holds is
+          // only said here, so trying again costs no model call.
+          onDoor: (ev) => {
+            const name = `${ev.room} door`;
+            if (ev.act === "failed") toast(t("game.town.lockFailed", { name }));
+            if (ev.act !== "picked") return;
+            toast.success(t("game.town.lockPicked", { name }));
+            if (!live.current.canWalk) return;
+            const walked = walkedRef.current + (apiRef.current?.takeWalked() ?? 0);
+            walkedRef.current = 0;
+            keepSpot();
+            // told as where the party walked to ("the party has walked to …")
+            const label = `the ${ev.room} door${ev.building?.label ? ` in ${ev.building.label}` : ""}, and picked its lock`;
+            visitMutation.mutate({ chatId, to: WORLD_TOWN_SPOT, label: label.slice(0, 120), walked });
           },
           onSave: () => keepSpot(),
           onReady: () => {

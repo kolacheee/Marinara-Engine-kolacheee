@@ -652,6 +652,33 @@ function buildInterior0(pl, opt = {}) {
     const loftL = kind === 'upper' && F.rooms.length && F.rooms.every((q) => q.t === 'loft'), eaveLR = !!(pl.H && pl.H.gable), KNEE = .8;
     // which way is in from an outer edge (world x / z sign): toward the side that has a roofed room
     const inSide = (e) => { const [k, a, b] = e.split(','), x = +a, y = +b; if (k === 'h') { const q = roomAt(x, y); return [0, q && !q.open ? -1 : 1]; } const q = roomAt(x, y); return [q && !q.open ? 1 : -1, 0]; };
+    // a door leaf in every inner doorway: open, shut, or shut and locked (owner 2026-12-30: doors that can be closed, locked and
+    // picked). Which are locked goes by what lies behind: a strongroom, an office or a store, a bedroom now and then; never in
+    // the party's own home (opt.locks false). A shut leaf stands across the opening as a wall segment until it is opened.
+    L.doors = [];
+    const LOCKS = [[/vault|strong|treasur|evidence|armou?r|server|safe|cash|jewel|muniment/, 1, 'hard'], [/counting|record|office|boss|study|archive|clerk|staff|manager/, .55, 'fair'], [/goods|store|stock|pantry|cellar|wine|parts|hold/, .35, 'easy'], [/great|chamber|bed|master|guest/, .22, 'easy'], [/cell|brig|lock-?up|gaol/, 1, 'fair']];
+    const addLeaf = (e, d, x0, z0, x1, z1, horiz, len, t, grp) => {
+      const [k, a, b] = e.split(','), x = +a, y = +b, ra = k === 'h' ? roomAt(x, y - 1) : roomAt(x - 1, y), rb = k === 'h' ? roomAt(x, y) : roomAt(x, y);
+      if (!ra || !rb || ra === rb || ra.open || rb.open) return;   // a doorway onto a court or the yard stays an opening
+      const h = (e + ':' + (pl.seed || SEEDNOW || 1)).split('').reduce((v, c) => (v * 31 + c.charCodeAt(0)) >>> 0, 7), rnd = (n) => ((h >>> n) % 1000) / 1000;
+      const words = (q) => ((q.t || '') + ' ' + (q.name || '')).toLowerCase(), hit = (q) => LOCKS.find(([re]) => re.test(words(q)));
+      const L1 = hit(ra), L2 = hit(rb), lk = L1 && (!L2 || L1[1] >= L2[1]) ? L1 : L2, behind = lk === L1 ? ra : rb;
+      const unlocked = opt.unlocked && opt.unlocked.has(e + '@' + F.f), locked = opt.locks !== false && !!lk && !unlocked && rnd(3) < lk[1] * (opt.night ? 1.3 : 1);
+      const open = !locked && (opt.unlocked?.has(e + '@' + F.f + ':open') || rnd(11) < (lk ? .35 : .8));
+      const lw = len - .16, lh = DOORH - .1, mat0 = TO && TO.jamb ? TO.jamb() : mats.wood, sideIn = behind === (k === 'h' ? rb : rb) ? 1 : -1;
+      const pivot = new THREE.Group(), hx = horiz ? x0 + .08 : (x0 + x1) / 2, hz = horiz ? (z0 + z1) / 2 : z0 + .08; pivot.position.set(hx, 0, hz); grp.add(pivot);
+      // the look of the doors that used to stand painted open against the wall: planks and straps, or a panelled door in a kit
+      const kn0 = opt.dress ? opt.dress.name : null, per = opt.dress?.period, face = kn0 ? (per ? mat.wood() : kn0 === 'modern' ? plain(0xf0ede6, { rough: .5 }) : mat0) : FURN.wd('oak'), strap = kn0 ? null : FURN.wd('walnut');
+      const leaf = new THREE.Group(); pivot.add(leaf); const PX = (u) => horiz ? u : 0, PZ = (u) => horiz ? 0 : u;
+      if (!kn0) { for (let i = 0; i < 4; i++) box(horiz ? lw / 4 - .008 : .05, lh, horiz ? .05 : lw / 4 - .008, face, PX((i + .5) * lw / 4), lh / 2 + .02, PZ((i + .5) * lw / 4), leaf); for (const yy of [.28, lh - .28]) box(horiz ? lw : .075, .1, horiz ? .075 : lw, strap, PX(lw / 2), yy, PZ(lw / 2), leaf); }
+      else { box(horiz ? lw : .05, lh, horiz ? .05 : lw, face, PX(lw / 2), lh / 2 + .02, PZ(lw / 2), leaf); for (const yy of [.45, 1.25]) box(horiz ? lw * .74 : .07, .6, horiz ? .07 : lw * .74, kn0 === 'modern' && !per ? plain(0xdcd8ce, { rough: .5 }) : mat.dark(), PX(lw / 2), yy, PZ(lw / 2), leaf); }
+      const kn = box(.06, .06, .06, mats.iron, horiz ? lw - .12 : 0, 1.0, horiz ? 0 : lw - .12, leaf); if (locked) box(.1, .14, .1, mats.iron, horiz ? lw - .12 : 0, .86, horiz ? 0 : lw - .12, leaf);
+      leaf.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      // a plan edge 'h' is a wall along x (world z fixed); it swings toward the room behind it (world -z is plan +y)
+      const swing = (k === 'h' ? (behind === rb ? -1 : 1) : (behind === rb ? 1 : -1)) * Math.PI / 2;
+      const D = { e, f: F.f, seg: [x0, z0, x1, z1], pivot, open, locked, lock: lk ? lk[2] : 'easy', room: String((pl.roomNames && pl.roomNames[behind.t]) || ROOM[behind.t]?.name || behind.name || behind.t || 'room').toLowerCase(), tries: 0, mid: [(x0 + x1) / 2, (z0 + z1) / 2], horiz,
+        set(o) { D.open = o; pivot.rotation.y = o ? (horiz ? -swing : swing) : 0; } };
+      D.set(open); L.doors.push(D); };
     const seg = (e, x0, z0, x1, z1, outer, yardOuter, mode) => {
       const horiz = z0 === z1, len = horiz ? x1 - x0 : z1 - z0, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, t = outer ? WT * 1.3 : WT;
       const full = new THREE.Group(), low = new THREE.Group(); g.add(full, low); low.visible = false;
@@ -702,7 +729,7 @@ function buildInterior0(pl, opt = {}) {
           const tg = new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false }), tm = new THREE.Mesh(tg, wm); tm.castShadow = tm.receiveShadow = true;
           if (horiz) tm.position.set(x0, 0, mz - t / 2); else { tm.rotation.y = -Math.PI / 2; tm.position.set(mx + t / 2, 0, z0); } full.add(tm); }
         mk(0, .14, mats.beam, full, .03); mk(0, LOW, wm, low); mk(LOW, LOW + .02, mats.cap, low, .01); L.segs.push([x0, z0, x1, z1]); L.cut.push({ z: Math.min(z0, z1), full, low }); return; }
-      if (d) { mk(DOORH, wallH - .02, wm); mk(DOORH - .1, DOORH + .02, mats.beam);   // door: a lintel over the opening (and in a setting kit, its frame)
+      if (d) { mk(DOORH, wallH - .02, wm); mk(DOORH - .1, DOORH + .02, mats.beam); if (!d.street && !d.steps && kind !== 'yard' && !outer && opt.leaves !== false) addLeaf(e, d, x0, z0, x1, z1, horiz, len, t, full);   // door: a lintel over the opening (and in a setting kit, its frame)
         if (TO && TO.jamb) { const jm = TO.jamb(); for (const u of [.06, len - .06]) box(horiz ? .08 : t + .05, DOORH, horiz ? t + .05 : .08, jm, horiz ? x0 + u : mx, DOORH / 2, horiz ? mz : z0 + u, full); }
         else if (kind !== 'cellar') for (const u of [.05, len - .05]) box(horiz ? .1 : t + .07, DOORH - .06, horiz ? t + .07 : .1, mats.beam, horiz ? x0 + u : mx, (DOORH - .06) / 2, horiz ? mz : z0 + u, full); }
       else if (wn && wn.kind === 'shopfront') { mk(0, .8, wm); mk(1.9, wallH - .02, wm); mk(.8, .86, mats.wood); mk(1.86, 1.94, mats.beam); }
@@ -826,7 +853,7 @@ function buildInterior0(pl, opt = {}) {
     return L;
   }
   // a door stands open against the wall beside its opening, where that stretch of wall is free
-  function doorLeaves(faces, F) { const name = opt.dress ? opt.dress.name : null; if (name && name !== 'modern') return;
+  function doorLeaves(faces, F) { const name = opt.dress ? opt.dress.name : null; if (name && name !== 'modern') return; if (opt.leaves !== false) return;   /* the doors are real leaves now (addLeaf) */
     for (const f of faces) { if (f.kind !== 'door' || f.side !== 'n') continue; const n = [1, -1].map((s) => [s, faces.find((q) => q.side === 'n' && q.y === f.y && q.x === f.x + s && q.room === f.room && q.kind === 'wall' && q.top < .1)]).find(([, q]) => q); if (!n) continue;
       const [s, q] = n, period = opt.dress?.period, a = name ? (period ? mat.wood() : plain(0xf0ede6, { rough: .5 })) : FURN.wd('oak'), b = name ? a : FURN.wd('walnut'), lf = new THREE.Group(); lf.position.set(s * .42, 0, .05); lf.rotation.y = s * -.09; f.g.add(lf); q.kind = 'taken'; const W = .84, H = DOORH - .08;
       if (name) { box(W, H, .045, a, s * W / 2, H / 2, 0, lf); for (const y of [.45, 1.25]) FURN.panel(W * .74, .66, s * W / 2, y, .02, lf, period ? mat.dark() : plain(0xdcd8ce, { rough: .5 }), a, .03); }
@@ -929,7 +956,7 @@ export function makeWalk(I, tex, opt = {}) {
     if (Y < 0) return (W.f === 0 || (W.f === -1 && L.F.doors.some((d) => d.street))) && X >= -2 && X < Wi + 2 && Y >= -2;
     if (Y >= Di) { const Yd = W.f === 0 && L.yard; if (!Yd) return false; const y = Y - Di; return !!Yd.roomAt(X, y) && !Yd.block.has(X + ',' + Y); }
     return !!L.roomAt(X, Y) && !L.block.has(X + ',' + Y); };
-  const segsNow = () => { const L = lv(); return W.f === 0 && L.yard ? L.segs.concat(L.yard.segs) : L.segs; };
+  const segsNow = () => { const L = lv(), shut = (L.doors || []).filter((D) => !D.open).map((D) => D.seg); const s0 = W.f === 0 && L.yard ? L.segs.concat(L.yard.segs) : L.segs; return shut.length ? s0.concat(shut) : s0; };
   const hits = (x, z) => { const X0 = Math.floor(x - R), X1 = Math.floor(x + R), Y0 = Math.floor(Di - (z + R)), Y1 = Math.floor(Di - (z - R));
     for (let Y = Y0; Y <= Y1; Y++) for (let X = X0; X <= X1; X++) { if (cellOK(X, Y)) continue; const qx = Math.max(X, Math.min(x, X + 1)), qz = Math.max(Di - Y - 1, Math.min(z, Di - Y)); if ((x - qx) ** 2 + (z - qz) ** 2 < R * R) return true; }
     for (const [x0, z0, x1, z1] of segsNow()) { const qx = Math.max(Math.min(x0, x1), Math.min(x, Math.max(x0, x1))), qz = Math.max(Math.min(z0, z1), Math.min(z, Math.max(z0, z1))); if ((x - qx) ** 2 + (z - qz) ** 2 < (R + WT * .5) ** 2) return true; }
@@ -953,7 +980,13 @@ export function makeWalk(I, tex, opt = {}) {
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = [x + dx, y + dy]; if (prev.has(K(...n)) || !step(x, y, ...n)) continue; prev.set(K(...n), q[i]); q.push(n); } }
     if (!best || bd > 1.5) return false; const way = []; for (let c = best; c && (c[0] !== sx || c[1] !== sy); c = prev.get(K(...c))) way.unshift(c); W.queue = way; W.stuck = 0; return way.length > 0; };
   W.go = (to, at, from) => { W.pending = { to, at, from, t: 0 }; };
-  W.press = (code) => { if (!W.prompt) { if (code === 'KeyE' && W.hint && !W.pending) { const h = W.hint; W.hint = null; W.go(h.to, h.at, h.c); return true; } return false; } const P = W.prompt;
+  W.press = (code) => { if (!W.prompt) { if (code === 'KeyE' && W.hint && !W.pending) { const h = W.hint; W.hint = null;
+      if (h.door) { const D = h.door; if (W.picking) return true;
+        if (D.locked) { W.picking = { D, t: 0, roll: Math.random() }; opt.onDoor?.({ act: 'picking', room: D.room, lock: D.lock }); return true; }
+        // shutting a door on the party itself is not allowed: nobody may stand in the doorway
+        if (D.open && W.party.some((C) => Math.hypot(C.pos.x - D.mid[0], C.pos.y - D.mid[1]) < .45)) return true;
+        D.set(!D.open); if (D.open) opt.unlocked?.add(D.e + '@' + D.f + ':open'); else opt.unlocked?.delete(D.e + '@' + D.f + ':open'); opt.onDoor?.({ act: D.open ? 'opened' : 'shut', room: D.room }); return true; }
+      W.go(h.to, h.at, h.c); return true; } return false; } const P = W.prompt;
     if (code === 'KeyW' || code === 'ArrowUp') { W.prompt = null; W.go(P.up.to, P.up.at, P.from); return true; }
     if (code === 'KeyS' || code === 'ArrowDown') { W.prompt = null; W.go(P.down.to, P.down.at, P.from); return true; }
     if (code === 'Escape' || code === 'KeyA' || code === 'KeyD' || code === 'ArrowLeft' || code === 'ArrowRight') { W.prompt = null; return true; } return false; };
@@ -981,6 +1014,10 @@ export function makeWalk(I, tex, opt = {}) {
     // a cellar hatch is plain floor to walk over; standing on it or beside it (in its room) offers E to climb down
     W.hint = null; if (L.trap && !W.pending && !W.exiting) { const t = L.trig.get(L.trap[0] + ',' + L.trap[1]), hx = Math.floor(Ld.pos.x), hy = Math.floor(Di - Ld.pos.y);
       if (t && t.key && ((hx === L.trap[0] && hy === L.trap[1]) || (t.from || []).some((q) => q[0] === hx && q[1] === hy))) W.hint = { ...t, c: L.trap }; }
+    // a door within reach: E opens or shuts it, or tries the lock
+    if (!W.hint && !W.pending && !W.exiting && !W.picking) { let best = null, bd = .95; for (const D of L.doors || []) { const dd = Math.hypot(D.mid[0] - Ld.pos.x, D.mid[1] - Ld.pos.y); if (dd < bd) { bd = dd; best = D; } } if (best) W.hint = { door: best }; }
+    if (W.picking) { W.picking.t += dt; if (W.picking.t > 1.4) { const P = W.picking, D = P.D; W.picking = null; const ok = P.roll < ({ easy: .7, fair: .45, hard: .2 }[D.lock] ?? .5) + (opt.lockSkill?.() ?? 0) * .05; D.tries++;
+      if (ok) { D.locked = false; D.set(true); opt.unlocked?.add(D.e + '@' + D.f); } opt.onDoor?.({ act: ok ? 'picked' : 'failed', room: D.room, lock: D.lock, tries: D.tries }); } }
     if (W.queue.length && Ld.pos.x === ox && Ld.pos.y === oz) { if ((W.stuck += dt) > .4) W.queue = []; } else W.stuck = 0;
     Ld.moving = Ld.pos.x !== ox || Ld.pos.y !== oz; if (vx) Ld.m.scale.x = vx < 0 ? -1 : 1;
     if (Ld.moving) { if (!W.trail.length || Math.hypot(W.trail[0][0] - Ld.pos.x, W.trail[0][1] - Ld.pos.y) > .05) W.trail.unshift([Ld.pos.x, Ld.pos.y]); if (W.trail.length > 200) W.trail.length = 200; }

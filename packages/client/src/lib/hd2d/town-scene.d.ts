@@ -84,6 +84,10 @@ export interface Hd2dTownOptions {
   company?: Hd2dCompany | null;
   onEnter?: (door: Hd2dDoor) => void;
   /** E with no door at hand, beside a stall, a guard or a passer-by: who, and the street. */
+  /** A door inside a building: opened, shut, a lock being tried, picked or not. */
+  onDoor?: (ev: { act: "opened" | "shut" | "picking" | "picked" | "failed"; room: string; lock?: "easy" | "fair" | "hard"; tries?: number; building?: Hd2dDoor }) => void;
+  /** The party's best lock-picking bonus (0 = untrained); each point adds 5% to a try. */
+  lockSkill?: () => number;
   onTalk?: (who: {
     kind: "stall" | "guard" | "person" | "child" | "company" | "indoors" | "guest";
     /** Somebody of the story, by name. */
