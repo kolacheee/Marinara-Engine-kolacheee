@@ -21,7 +21,10 @@ export interface CyaGame {
 /** The story as it stood when the fight began: a page told after it (a fight begun again from its save) is not of it. */
 export function cyaStoryBefore(game: Pick<CyaGame, "messages" | "anchor">): Array<{ role: string; content: string }> {
   const end = game.messages.findIndex((one) => one.id === game.anchor);
-  return (end < 0 ? game.messages : game.messages.slice(0, end + 1))
+  // What the player has said since, with no answer to it, says best whom they mean to fight.
+  const since = end < 0 ? [] : game.messages.slice(end + 1);
+  const waiting = since.every((one) => one.role === "user" && !/\[combat_result\]/iu.test(one.content));
+  return (end < 0 || waiting ? game.messages : game.messages.slice(0, end + 1))
     .filter((one) => one.role === "user" || one.role === "assistant")
     .slice(-6);
 }

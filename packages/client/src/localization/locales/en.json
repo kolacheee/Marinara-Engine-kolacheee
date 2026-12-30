@@ -8560,6 +8560,7 @@
   "game.ruleset.startingGear.fits": "Fits {{who}}'s sheet",
   "game.ruleset.startingGear.for": "For",
   "game.ruleset.startingGear.intro": "Gear to start with, taken only if you want it. Gear this character's sheet fits is listed first; any other gear is theirs to take if the Game Master agrees. Take one kit at a time: once it is taken, pick the next, such as a class kit and then a background kit.",
+  "game.ruleset.startingGear.money": "Money, as much as this character's sheet says",
   "game.ruleset.startingGear.nudge": "Nobody in the party has taken starting gear yet. The ruleset's kits are in the inventory.",
   "game.ruleset.startingGear.nudgeWaiting": "{{names}} can still take starting gear. The ruleset's kits are in the inventory.",
   "game.ruleset.startingGear.other": "Other gear",

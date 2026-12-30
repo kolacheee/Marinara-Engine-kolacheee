@@ -81,8 +81,6 @@ export type GenerationParameterArgs = {
   managedParameterDefinitions: ManagedGenerationParameterDefinition[];
   modelAccessPolicy: Parameters<typeof mergeModelContextLimit>[0];
   initialSources?: Record<string, string>;
-  /** The reply tells how a fight just ended. The fight itself is written down, so no long thought is needed for it. */
-  afterFight?: boolean;
   /** A reasoning effort of `undefined` means nothing chose one yet: no level is sent and thinking stays off. */
   initial: Omit<GenerationParameterValues, "reasoningEffort"> & {
     reasoningEffort: GenerationParameterValues["reasoningEffort"] | undefined;
@@ -240,9 +238,14 @@ export function resolveGenerationParameters(args: GenerationParameterArgs): Reso
   if (runtime.reasoningEffort !== null && keepsCodexDefaultEffort(providerLower, connectionParams, chatParams)) {
     forceParameters("defaults", { reasoningEffort: null });
   }
-  // Nobody chose a level, and the default is the highest there is: after a fight a model thought for five minutes over a
-  // few paragraphs, or ran out of time and wrote nothing (three replies in four, 2026-12-30). A level that was set stays.
-  if (args.afterFight && runtime.reasoningEffort === "maximum" && parameterSources.reasoningEffort === "defaults")
+  // Nobody chose a level, and the default is the highest there is: a model thought for minutes over a few paragraphs, or
+  // ran out of time and wrote nothing (three replies in four after fights, four in nine of a whole game, 2026-12-30). A
+  // level that was set stays.
+  if (
+    args.chatMode === "game" &&
+    runtime.reasoningEffort === "maximum" &&
+    parameterSources.reasoningEffort === "defaults"
+  )
     forceParameters("defaults", { reasoningEffort: "medium" });
   let resolvedEffort = resolveProviderReasoningEffort({
     provider: providerLower,

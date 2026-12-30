@@ -130,6 +130,13 @@ export const ROLEPLAY_PARAMETER_DEFAULTS: EditableGenerationParameters = {
   enabledParameters: LEGACY_PARAMETER_SEND_DEFAULTS,
 };
 
+/** A Game Master who thinks as long as the model can takes minutes over each reply: the server asks for less unless a level is
+ *  chosen (`resolveGenerationProviderRuntime`). */
+export const GAME_PARAMETER_DEFAULTS: EditableGenerationParameters = {
+  ...ROLEPLAY_PARAMETER_DEFAULTS,
+  reasoningEffort: "medium",
+};
+
 export const CONNECTION_PARAMETER_DEFAULTS: EditableGenerationParameters = {
   ...ROLEPLAY_PARAMETER_DEFAULTS,
   enabledParameters: STRICT_CONNECTION_PARAMETER_SEND_DEFAULTS,

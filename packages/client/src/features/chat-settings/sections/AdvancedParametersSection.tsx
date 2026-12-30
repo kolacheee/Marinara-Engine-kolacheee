@@ -10,6 +10,7 @@ import {
   managedParameterOverrides,
   parseEditableGenerationParameters,
   type EditableGenerationParameters,
+  GAME_PARAMETER_DEFAULTS,
   ROLEPLAY_PARAMETER_DEFAULTS,
   STRICT_CONNECTION_PARAMETER_SEND_DEFAULTS,
 } from "../../../components/ui/GenerationParametersEditor";
@@ -84,6 +85,7 @@ interface AdvancedParametersSectionProps {
   forceOpen?: boolean;
   metadata: Record<string, unknown>;
   isConversation: boolean;
+  isGame?: boolean;
   /** The chat, so the settings shown follow the model it really runs (its own pick, or Main when it has none). */
   chatId: string;
   connectionId: string | null;
@@ -117,6 +119,7 @@ export function AdvancedParametersSection({
   forceOpen,
   metadata,
   isConversation,
+  isGame = false,
   chatId,
   connectionId,
   connections,
@@ -174,7 +177,11 @@ export function AdvancedParametersSection({
     metadata.summaryRunInterval,
     metadata.summaryTailMessages,
   ]);
-  const modeDefaults = isConversation ? CHAT_PARAMETER_DEFAULTS : ROLEPLAY_PARAMETER_DEFAULTS;
+  const modeDefaults = isConversation
+    ? CHAT_PARAMETER_DEFAULTS
+    : isGame
+      ? GAME_PARAMETER_DEFAULTS
+      : ROLEPLAY_PARAMETER_DEFAULTS;
   const strictModeDefaults: EditableGenerationParameters = {
     ...modeDefaults,
     enabledParameters: STRICT_CONNECTION_PARAMETER_SEND_DEFAULTS,

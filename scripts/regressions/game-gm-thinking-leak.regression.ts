@@ -168,6 +168,17 @@ assert.equal(
   false,
 );
 
+assert.equal(
+  thinkingOnlyReplyPromotable({
+    chatMode: "game",
+    reasoningRequested: true,
+    finishReason: null,
+    providerThinking: "\u200b**Reads the ledger****Works the cord loose****Examining the first leaf**",
+  }),
+  false,
+  "the titles of a thought summary are no reply",
+);
+
 // A plan written with no <think> block and no "Plan:" label still leaves the scene when it names what is hidden
 // (Haiku opened with "Location / Stakes / Hidden" and gave the secret away).
 {

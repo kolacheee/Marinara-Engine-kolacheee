@@ -55,16 +55,17 @@ export function StartingGearChoices({
     count > 1 ? t("ui.game.inventoryslot.value1XValue2", { value1: name, value2: count }) : name;
   const lineText = (line: RulesetStartingGearLine): string => {
     if (line.item) return counted(book.itemOf(line.item)?.name ?? line.item, line.count);
-    if (line.coins) {
+    if (line.coins || line.worth !== undefined) {
       // In the coin the game pays it in; coins a layer takes out are named as left out instead.
       // Coins rolled or read off the sheet (1.157) are said as such: the amount comes when taken.
       const amount = rulesetStartingGearCoinCount(definition, line, { build });
       const paid = rulesetStartingGearCoins(
         definition,
-        { coins: line.coins, count: Math.max(1, amount?.count ?? line.count) },
+        { coins: line.coins, worth: line.worth, count: Math.max(1, amount?.count ?? line.count) },
         layerOptions,
       );
-      if (!paid) return "";
+      // Before the game has a setting, and with it money.
+      if (!paid) return line.worth === undefined ? "" : t("game.ruleset.startingGear.money");
       if (line.roll)
         return t("game.ruleset.startingGear.rolledCoins", { dice: amount?.rolled ?? line.roll, coin: paid.label });
       // In the coin it is paid in, and nothing when the sheet's number is 0 (nothing is added then).

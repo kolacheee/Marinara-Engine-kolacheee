@@ -1973,7 +1973,8 @@ const capabilityPackageManifestBaseSchema = z
 // 1.924: `loses: "held"` on a Choose Your Action effect (a hold that ends with whoever has it).
 // 1.925: `ammo` on a weapon of `cya.weapons` (the item it is loaded with, taken off what is carried).
 // 1.926: `cya.weapons.take` (a fallen friend's weapon is picked up), `group` on a condition's `against` in `cya`.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 926 } as const);
+// 1.927: `worth` on a starting gear line (money by what it buys), `without` on a rest's restore step.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 927 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

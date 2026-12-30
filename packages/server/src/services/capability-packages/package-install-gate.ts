@@ -9260,6 +9260,29 @@ function capabilityPackageInstallIssueFor(
   if (!declaresApi(882) && plainRecord(ruleset)?.cya !== undefined) {
     return 'A ruleset with Choose Your Action rules ("cya") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
+  const rests927 = plainRecord(ruleset)?.rests;
+  const gear927 = plainRecord(plainRecord(ruleset)?.items)?.startingGear;
+  if (
+    !declaresApi(927) &&
+    ((Array.isArray(rests927) &&
+      rests927.some((rest) => {
+        const steps = plainRecord(rest)?.restore;
+        return Array.isArray(steps) && steps.some((step) => plainRecord(step)?.without !== undefined);
+      })) ||
+      (Array.isArray(gear927) &&
+        gear927.some((gear) => {
+          const kit = plainRecord(gear);
+          const options = (Array.isArray(kit?.choices) ? kit.choices : []).flatMap((choice) => {
+            const offered = plainRecord(choice)?.options;
+            return Array.isArray(offered) ? offered : [];
+          });
+          return [kit, ...options].some((one) => {
+            const lines = plainRecord(one)?.lines;
+            return Array.isArray(lines) && lines.some((line) => plainRecord(line)?.worth !== undefined);
+          });
+        })))
+  )
+    return 'A ruleset whose starting gear gives money by its worth ("worth"), or whose rests give nothing back under a condition ("without"), requires schemaVersion 2 and capabilityApi 1.927 or newer';
   const cya926 = plainRecord(plainRecord(ruleset)?.cya);
   if (
     !declaresApi(926) &&

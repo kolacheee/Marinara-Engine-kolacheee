@@ -108,7 +108,7 @@ import {
   GenerationParametersFields,
   getEditableGenerationParameters,
   parseEditableGenerationParameters,
-  ROLEPLAY_PARAMETER_DEFAULTS,
+  GAME_PARAMETER_DEFAULTS,
   type EditableGenerationParameters,
 } from "../ui/GenerationParametersEditor";
 import {
@@ -805,7 +805,7 @@ function GameSetupWizardInner({
   const [gmConnectionId, setGmConnectionId] = useState<string | null>(null);
   const [customizeParameters, setCustomizeParameters] = useState(false);
   const [generationParameters, setGenerationParameters] =
-    useState<EditableGenerationParameters>(ROLEPLAY_PARAMETER_DEFAULTS);
+    useState<EditableGenerationParameters>(GAME_PARAMETER_DEFAULTS);
   const [rating, setRating] = useState<"sfw" | "nsfw">("sfw");
   // The player's own rating guidelines; null follows the built-in text for the rating.
   const [ratingGuidelinesDraft, setRatingGuidelinesDraft] = useState<string | null>(null);
@@ -1071,7 +1071,7 @@ function GameSetupWizardInner({
   const gmParameterDefaults = useMemo(
     () =>
       getEditableGenerationParameters(
-        ROLEPLAY_PARAMETER_DEFAULTS,
+        GAME_PARAMETER_DEFAULTS,
         selectedGmConnection?.defaultParameters,
         selectedGmConnection?.provider,
       ),
@@ -1740,7 +1740,7 @@ function GameSetupWizardInner({
       importedGenerationParameters !== null && Object.keys(importedGenerationParameters).length > 0;
     const importedGmConnection = connections.find((connection) => connection.id === imported.gmConnectionId) ?? null;
     const importedGmDefaults = getEditableGenerationParameters(
-      ROLEPLAY_PARAMETER_DEFAULTS,
+      GAME_PARAMETER_DEFAULTS,
       importedGmConnection?.defaultParameters,
       importedGmConnection?.provider,
     );

@@ -2830,6 +2830,14 @@ export function applyRulesetSheetOp(
   const restHealth = restHealthRule && "pool" in restHealthRule ? restHealthRule.pool : undefined;
   let restEvaluated: ReturnType<typeof evaluateRulesetSheet> | undefined;
   for (const step of rest.restore) {
+    // Not with this on them (1.927).
+    const against = step.without?.find((id) => next.conditions?.includes(id));
+    if (against) {
+      const by = definition.sheet.live.conditions.find((one) => one.id === against)?.label ?? against;
+      const pool = [...values.values()].find((one) => one.pool.key === step.pool);
+      if (pool && pool.value < pool.pool.max) changes.push(`${by} prevents ${pool.pool.label} from healing`);
+      continue;
+    }
     // Only while a value off the sheet says so (1.434).
     if (step.when) {
       restEvaluated ??= evaluateRulesetSheet(definition, build);

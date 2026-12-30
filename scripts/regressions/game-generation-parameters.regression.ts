@@ -49,20 +49,19 @@ const runtime = (model = "gpt-4.1", maxTokensOverride: number | null = null) =>
       effectiveMaxContext: undefined,
     },
   });
-const afterFight = (own?: "maximum") =>
+const unchosen = (own?: "maximum") =>
   resolveGenerationProviderRuntime({
     connectionId: "fixture",
     connection: { provider: "openai", model: "gpt-5.2", apiKey: "synthetic", defaultParameters: null },
     baseUrl: "https://api.openai.com/v1",
     chatMode: "game",
-    afterFight: true,
     chatParameters: own ? { reasoningEffort: own } : {},
     managedParameterDefinitions: [],
     modelAccessPolicy: resolveModelAccessPolicy({ provider: "openai", model: "gpt-5.2" }),
     initial: { ...DEFAULT_GENERATION_PARAMS, enabledParameters: undefined, effectiveMaxContext: undefined } as never,
   }).reasoningEffort;
-assert.equal(afterFight(), "medium", "telling how a fight ended needs no long thought");
-assert.equal(afterFight("maximum"), "maximum", "a level somebody chose stays");
+assert.equal(unchosen(), "medium", "the highest level there is, chosen by nobody, takes minutes over a reply");
+assert.equal(unchosen("maximum"), "maximum", "a level somebody chose stays");
 const main = runtime();
 assert.equal(main.temperature, 0.35, "Game GM keeps the configured sampling value");
 assert.equal(main.maxTokens, 2500, "Game GM does not impose an output floor");

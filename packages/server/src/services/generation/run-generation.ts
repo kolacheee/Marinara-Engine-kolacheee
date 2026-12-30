@@ -5706,11 +5706,6 @@ export function createGenerationRunner(
                 : { model: conn.model, provider: conn.provider, accountName: mainAccountName };
           },
           chatMode,
-          afterFight:
-            chatMode === "game" &&
-            /\[combat_result\]/iu.test(
-              [...chatMessages].reverse().find((message: any) => message.role === "user")?.content ?? "",
-            ),
           chatParameters: chatMeta.chatParameters,
           managedParameterDefinitions,
           modelAccessPolicy,
@@ -12035,11 +12030,17 @@ export function createGenerationRunner(
           // table is not fetched until below — so it runs immediately after that strip instead.
           // The wrapper never throws out: on an internal failure the turn is saved with a notice
           // and the affected tags are left sparse.
+          // A pushed roll (1.826) starts from the record in the reply before this one.
+          const replyBefore = () => {
+            const last = chatMessages.filter((message: any) => message.role === "assistant").at(-1);
+            return typeof last?.content === "string" ? last.content : undefined;
+          };
           const gameChanceSession =
             chatMode === "game" && !input.impersonate && isOneRequestDiceEnabled(chatMeta)
               ? createGameTurnChanceSession({
                   db,
                   chatId: input.chatId,
+                  lastReply: replyBefore,
                   playerD20s,
                   roomD20s: roomTurn?.byName,
                   loadModifierContext: () => withFoeDefense(loadSkillCheckModifierContext(db, input.chatId)),
@@ -12153,11 +12154,8 @@ export function createGenerationRunner(
                   ),
                 ),
               chatId: input.chatId,
-              // A pushed roll (1.826) starts from the record in the reply before this one.
-              lastReply: () => {
-                const last = chatMessages.filter((message: any) => message.role === "assistant").at(-1);
-                return typeof last?.content === "string" ? last.content : undefined;
-              },
+              lastReply: replyBefore,
+              pushesUsed: gameChanceSession?.pushesUsed,
               // What a branch arm rolled above stands: the tag pass does not roll it again.
               ...(gameChanceSession
                 ? {

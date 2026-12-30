@@ -2810,6 +2810,9 @@ const restRestoreSchema = z
     to: z.union([z.literal("max"), z.literal("min"), z.number().int(), z.string().min(1).max(80)]).optional(),
     /** On a plain track: never lowers it (Capability API 1.885), Fate Points back up to Refresh. */
     least: z.literal(true).optional(),
+    /** Not while one of these conditions is on (Capability API 1.927): no hit point from a night's sleep with a
+     *  major wound. */
+    without: z.array(sheetId).min(1).max(12).optional(),
   })
   .strict()
   .superRefine((op, ctx) => {
@@ -11563,6 +11566,9 @@ const startingGearLineSchema = z
   .object({
     item: rulesetItemRefSchema.optional(),
     coins: sheetId.optional(),
+    /** Money by what it buys (Capability API 1.927), as a loot line's: so many days of plain food, times the count, in
+     *  the money of the game's setting. For a ruleset that has no coins of its own. */
+    worth: z.number().min(0.05).max(100_000).optional(),
     oneOf: z.array(rulesetItemRefSchema).min(2).max(48).optional(),
     /** A plain item by name, where the ruleset lets items be plain (`freeform`). It becomes a stack's
      *  name the Game Master reads, so it is held to the ruleset's label rules. */
@@ -11581,7 +11587,8 @@ const startingGearLineSchema = z
   .superRefine((line, ctx) => {
     if (
       (line.roll !== undefined || line.countFrom !== undefined || line.times !== undefined) &&
-      line.coins === undefined
+      line.coins === undefined &&
+      line.worth === undefined
     )
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -11607,10 +11614,11 @@ const startingGearLineSchema = z
         message: "Only one of the ruleset's items is put on",
       });
     }
-    if ([line.item, line.coins, line.oneOf, line.name].filter((kind) => kind !== undefined).length !== 1) {
+    if ([line.item, line.coins, line.worth, line.oneOf, line.name].filter((kind) => kind !== undefined).length !== 1) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "A starting gear line names an item, coins, a list to pick one from or a plain item, one of them",
+        message:
+          "A starting gear line names an item, coins, a worth, a list to pick one from or a plain item, one of them",
       });
     }
   });
@@ -20985,6 +20993,10 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         issue([...path, "track"], `"${op.track}" is a wound track: it has no start to go back to`);
       if (op.as !== undefined && (!tracks.has(op.as) || woundTracks.has(op.as) || woundTracks.has(op.track ?? "")))
         issue([...path, "as"], `"${op.as}" is no counter to read`);
+      op.without?.forEach((id, at) => {
+        if (!sheet.live.conditions.some((one) => one.id === id))
+          issue([...path, "without", at], `Unknown condition "${id}"`);
+      });
       if (op.state !== undefined) {
         const state = stateById.get(op.state);
         if (!state) issue([...path, "state"], `Unknown state "${op.state}"`);

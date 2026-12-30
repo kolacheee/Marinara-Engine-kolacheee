@@ -227,12 +227,15 @@ try {
   answer = good;
   const pages = [
     { id: "a", role: "assistant", content: "Vic waits." },
-    { id: "b", role: "user", content: "The party lost." },
+    { id: "b", role: "user", content: "[combat_result]\nThe party lost.\n[/combat_result]" },
   ];
   assert.deepEqual(
     cyaStoryBefore({ messages: pages, anchor: "a" }).map((page) => page.content),
     ["Vic waits."],
   );
+  // What the player wrote since, with no answer to it yet, says whom they go for.
+  const waiting = [pages[0]!, { id: "c", role: "user", content: "I attack Vic." }];
+  assert.equal(cyaStoryBefore({ messages: waiting, anchor: "a" }).at(-1)?.content, "I attack Vic.");
 
   // Whoever is down already takes no part, and with nobody left to fight nothing starts.
   const down = (who: string) =>

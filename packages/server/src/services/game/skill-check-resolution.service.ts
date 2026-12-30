@@ -2777,6 +2777,8 @@ export interface SkillCheckTagResolutionOptions {
    * afresh and nothing is pushed.
    */
   lastReply?: () => string | undefined;
+  /** Rolls of that reply a branch has already pushed (`GameTurnChanceSession.pushesUsed`). */
+  pushesUsed?: ReadonlySet<number>;
   /**
    * The records a branch arm wrote earlier in this same turn, as written, each with how many times it
    * wrote it, supplied by generation only. Each is the Engine's own roll and is left exactly as it is.
@@ -3371,7 +3373,7 @@ export async function resolveSkillCheckTagsInContent(
     // Of the pending entries, pushes settled as not pushed while rolling (the rest were settled above).
     let pushRefused = 0;
     // The earlier records this reply's pushes have already thrown again (1.826).
-    const pushesUsed = new Set<number>();
+    const pushesUsed = new Set<number>(options.pushesUsed);
     const rolled = rewrite((entry) => {
       // A pool check bound before the ruleset was loaded may have named its difficulty by a ladder
       // step; it is read now, with the ruleset in hand, so the pool serves it like any other check.

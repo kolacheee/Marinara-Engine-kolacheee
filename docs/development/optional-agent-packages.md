@@ -1249,6 +1249,8 @@ A ruleset with a single proficiency tier names, on the sheet and to the Game Mas
 
 `cya.weapons.take` (Capability API 1.926) lets somebody pick up the weapon of a party member who lies beside them, with what is loaded in it: `{ "label": "Pick up", "text": "...", "uses": "bonus" }`. `uses` is `bonus` unless it says `main`. `group` in a condition's `against` (Capability API 1.926) limits it to actions of that group: `{ "id": "covered", "label": "Behind cover", "against": { "dice": -1, "group": "attack" } }` makes a shot harder and leaves talking alone.
 
+A `startingGear` line may give money by its `worth` (Capability API 1.927), for a ruleset that has no coins of its own and takes the money of its games' settings. `{ "worth": 4, "countFrom": { "field": "credit_rating_value" } }` gives four days of plain food for every point, in that setting's money. `count`, `countFrom`, `roll` and `times` work as on a line of coins. `without` on a rest's `restore` step (Capability API 1.927) skips the step while one of the listed conditions is on: `{ "pool": "hp", "by": { "const": 1 }, "without": ["major_wound"] }`.
+
 Install refuses a definition with `cya`, `improves` or `as` under a declaration older than 1.882.
 
 ### Capability API 1.881: checks that move the sheet

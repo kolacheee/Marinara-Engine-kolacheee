@@ -2,6 +2,7 @@
 // An action goes through the same steps whichever system it is: what is done and with what, how it is answered, the
 // dice, what is spent on them, what comes of it, and how harm is taken. Between any two of them somebody may have to
 // decide, so what is still to be done waits in the state (`data.flow` and `data.todo`).
+import { GAME_SPENT_LINE } from "../../utils/game-inventory-tags.js";
 import { cyaDid, cyaLikely, cyaMoveHinders, cyaReckons, cyaResolve, cyaTemper } from "./minds.js";
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import type {
@@ -1001,9 +1002,7 @@ export class RulesetCyaProvider implements CyaProvider {
         const before = carried.reduce((sum, one) => sum + one.quantity - gone(one.stack!.id), 0);
         let left = Math.min(spent, before);
         if (left)
-          said.push(
-            `Already taken off what the party carries: ${this.itemLabel(ammo)} x${left}, ${before - left} left in all their bags.`,
-          );
+          said.push(`${GAME_SPENT_LINE}${this.itemLabel(ammo)} x${left}, ${before - left} left in all their bags.`);
         for (const { stack, quantity } of carried) {
           const some = Math.min(left, quantity - gone(stack!.id));
           if (some <= 0) continue;
