@@ -92,8 +92,8 @@ function magetower(o = {}) { const r = rngOf(Math.imul(o.seed || 1, 2654435761) 
   const obs = (P) => { P('orrery', 3, 4, 3, 3, 0); P('telescope', 1, 7, 1, 1, 0); P('desk', 4, 8, 1, 1, 0); P('bookstack', 0, 2, 1, 3, 1); P('bed', 8, 1, 1, 2, 2); P('chest', 8, 4, 1, 1, 3); P('crystals', 0, 0, 1, 1, 0); P('settle', 3, 0, 2, 1, 2); };
   const libr = (P) => { for (const x of [0, 3]) P('bookstack', x, 8, 3, 1, 0); P('bookstack', 0, 2, 1, 3, 1); P('bookstack', 8, 2, 1, 3, 3); P('readingdesk', 3, 4, 3, 1, 0); P('chair', 4, 5, 1, 1, 0); P('candlestand', 2, 4, 1, 1, 0); P('chest', 8, 6, 1, 1, 3); P('crystals', 0, 0, 1, 1, 0); };
   const study = (P) => { P('bed', 8, 1, 1, 2, 2); P('chest', 8, 4, 1, 1, 3); P('desk', 3, 8, 1, 1, 0); P('chair', 3, 7, 1, 1, 2); P('bookstack', 0, 3, 1, 3, 1); P(r() < .5 ? 'telescope' : 'crystals', 1, 7, 1, 1, 0); P('settle', 3, 0, 2, 1, 2); P('candlestand', 5, 4, 1, 1, 0); };
-  const mid = school === 'alchemy' ? ['laboratory', 'floor', lab] : school === 'arcane' ? ['library', 'floor', libr] : ['observatory', 'floor', obs];
-  const top = school === 'astral' ? ['laboratory', 'floor', lab] : school === 'alchemy' ? ['observatory', 'floor', obs] : ['study', 'floor', study];
+  const mid = school === 'alchemy' ? ['laboratory', 'pave', lab] : school === 'arcane' ? ['library', 'floor', libr] : ['observatory', 'floor', obs];
+  const top = school === 'astral' ? ['laboratory', 'pave', lab] : school === 'alchemy' ? ['observatory', 'floor', obs] : ['study', 'floor', study];
   const ax = 2 + Math.floor(r() * 3), ay = 2 + Math.floor(r() * 2);
   const pl = plan({ kind: 'magetower', Wi: 9, Di: 9, names, site: null, doorX: 4, posts: false, core: { kind: 'spiral' }, stone: true, floors: [
     fl(0, 'hall', 'pave', (P) => { P('bookstack', 0, 8, 3, 1, 0); P('bookstack', 3, 8, 3, 1, 0); P('arcane', ax, ay, 3, 3, 0, { walk: 1 }); P('crystals', 0, 0, 1, 1, 0); P(r() < .5 ? 'crystals' : 'chest', 8, 0, 1, 1, 0); P('settle', 0, 4, 1, 2, 1); P('readingdesk', 8, 3, 1, 3, 3); P('chest', 0, 2, 1, 1, 1); }),

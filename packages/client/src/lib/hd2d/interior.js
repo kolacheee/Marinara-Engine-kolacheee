@@ -681,11 +681,12 @@ export function planInterior(H, opt = {}) {
       props.push({ type: fire, room: q.id, x: chim.x, y: cs[0][1], w: 1, h: cs.length, rot: chim.x === 0 ? 1 : 3, comp: fire === 'hearth' ? COMP.hearth : [], front, fixed: 1, cook: f === 0 ? 1 : 0 });
       if (f === 0 && ['service', 'buttery', 'pantry'].includes(q.t)) q.t = 'kitchen'; }   // a heated back room is the kitchen
     // a kitchen's own flue rises through every floor above it
-    if (f > 0 && flue2) { const [x, y] = flue2; if (occ[I(x, y)] || keep[I(x, y)]) return null; occ[I(x, y)] = 1; const q = rooms[cell[I(x, y)]]; if (!conn(q)) return null;
+    // (every fire below has its own: the kitchen hearth, the hood over a hall hearth, the forge; QC panels 2026-12-30 found one stack for three fires)
+    if (f > 0 && flue2) for (const [x, y] of flue2) { if (occ[I(x, y)] || keep[I(x, y)]) return null; occ[I(x, y)] = 1; const q = rooms[cell[I(x, y)]]; if (!conn(q)) return null;
       props.push({ type: 'stack', room: q.id, x, y, w: 1, h: 1, rot: 0, comp: [], fixed: 1 }); }
     // rooms in a fixed order so the important pieces get the best walls
     const order = ['shop', 'workshop', 'kitchen', 'hall', 'goods', 'great', 'parlour', 'chamber', 'counting', 'office', 'guest', 'buttery', 'pantry', 'service', 'garret', 'loft', 'passage'];
-    let flueK = null; const T = trade ? TRADE[trade] : null, cookHere = !rooms.some((z) => z.t === 'kitchen');   // (set after the chimney, which may retype a heated back room)
+    const flueK = []; const T = trade ? TRADE[trade] : null, cookHere = !rooms.some((z) => z.t === 'kitchen');   // (set after the chimney, which may retype a heated back room)
     const later = [];
     const roomsBy = (t) => rooms.filter((q) => q.t === t);
     for (const t of order) for (const q of roomsBy(t)) {
@@ -697,20 +698,20 @@ export function planInterior(H, opt = {}) {
         if (T && T.kit) { place(q, 'scales', near); const [k0, ...ks] = T.kit; place(q, k0, far); for (const k2 of ks) opt2(k2); }   /* the line's main fitting now; the rest once everyone has a bed */ opt2('shelf', far); opt2('shelf', far); opt2('chest', far); }
       // a workshop trade works at the open front: no counter
       if (t === 'workshop') { const tool = T && T.tool || 'bench';
-        if (tool === 'forge') { const outerW = (c) => c.rot === 1 && c.x === 0 || c.rot === 3 && c.x + c.w === Wi || c.rot === 0 && c.y + c.h === Di; const fg = need('forge', (c) => near(c) * .2, { wall: outerW }); if (fg) { fg.cook = 0; flueK = [fg.x, fg.y]; } }   // the forge has its own flue up the wall
+        if (tool === 'forge') { const outerW = (c) => c.rot === 1 && c.x === 0 || c.rot === 3 && c.x + c.w === Wi || c.rot === 0 && c.y + c.h === Di; const fg = need('forge', (c) => near(c) * .2, { wall: outerW }); if (fg) { fg.cook = 0; flueK.push([fg.x, fg.y]); } }   // the forge has its own flue up the wall
         else need(tool, (c) => (onWin(c) ? -3 : 0) + near(c) * .2);
         for (const x of (T && T.extra) || []) opt2(x, far);
         if (trade === 'smith') need('anvil', (c) => near(c) * .2); if (trade === 'dyer') { need('vat', far); opt2('rack', far); } if (trade === 'cooper') { opt2('barrel', far); opt2('barrel', far); } opt2('shelf', far); opt2('chest', far); }
       // the kitchen: its own cooking hearth (back to back with the hall's stack or on an outer wall, its flue rising above), table, trough, pot shelves
       if (t === 'kitchen') { const pair = chimPairUsed, outerW = (c) => c.rot === 1 && c.x === 0 || c.rot === 3 && c.x + c.w === Wi || c.rot === 0 && c.y + c.h === Di;
         const hk = props.find((p) => p.room === q.id && p.fixed && p.type === 'hearth') ? null : need('hearth', (c) => (outerW(c) ? 0 : 6) + (pair ? Math.min(...pair.map(([px, py]) => Math.abs(px - c.x) + Math.abs(py - c.y))) * .3 : 0), { wall: (c) => outerW(c) || (pair && pair.some(([px, py]) => Math.abs(px - c.x) + Math.abs(py - c.y) <= 2)) });
-        if (hk) { hk.comp = COMP.hearth; hk.cook = 1; flueK = [hk.x, hk.y]; for (const [x, y] of hk.front || []) if (inG(x, y) && cell[I(x, y)] === q.id) keep[I(x, y)] = 1; }
+        if (hk) { hk.comp = COMP.hearth; hk.cook = 1; flueK.push([hk.x, hk.y]); for (const [x, y] of hk.front || []) if (inG(x, y) && cell[I(x, y)] === q.id) keep[I(x, y)] = 1; }
         need('table', (c) => (onWin(c) ? -.5 : 0)); opt2('trough', far); opt2('dresser', far); opt2('tub', far); opt2('barrel', far); }
       if (t === 'goods' && ctx.ware && f > 0) { need('hoist', near); need('crate', far); for (const k of ['bale', 'sack', 'barrel', 'bale', 'crate', 'sack', 'barrel', 'bale', 'sack']) opt2(k, far); }   /* a goods loft: the hoist wheel at the loading door, the stock */
       else if (t === 'goods') { need('crate', far); need('scales', near); opt2('desk', near); opt2('coffer', far); if (ctx.ware) { for (const k of ['bale', 'sack', 'barrel', 'bale', 'crate', 'sack', 'barrel', 'bale']) opt2(k, far); } }
       if (t === 'hall') { const small = (q.x1 - q.x0 + 1) * (q.y1 - q.y0 + 1) <= 16;
         // no chimney: an open hearth against the wall under a timber smoke hood
-        if (!chim && f === 0 && !ctx.modern) { const hh = need('hoodhearth', (c) => (c.rot === 1 || c.rot === 3 ? 0 : 1.5) + (onWin(c) ? 2 : 0) + (st > 1 && sp.block.concat(sp.well).some(([x, y]) => Math.abs(x - c.x) + Math.abs(y - c.y) <= 1) ? 4 : 0)); if (hh) { hh.fixed = 1; if (!flueK) flueK = [hh.x, hh.y]; } }   // the hood's flue rises through the floors above
+        if (!chim && f === 0 && !ctx.modern) { const hh = need('hoodhearth', (c) => (c.rot === 1 || c.rot === 3 ? 0 : 1.5) + (onWin(c) ? 2 : 0) + (st > 1 && sp.block.concat(sp.well).some(([x, y]) => Math.abs(x - c.x) + Math.abs(y - c.y) <= 1) ? 4 : 0)); if (hh) { hh.fixed = 1; flueK.push([hh.x, hh.y]); } }   // the hood's flue rises through the floors above
         need(tier === 'patrician' && !small ? 'longtable' : 'table', (c) => hearthNear(c) * .2 + (onWin(c) ? -.5 : 0));
         if (tier !== 'poor') { place(q, 'chair', (c) => hearthNear(c) * .5); opt2('settle', hearthNear); }
         if (ctx.ale && !programme(tier, 0, ctx).flat().some((b) => b.cols.some((c) => c.t === 'buttery'))) opt2('stillage', far); if (ctx.inn || ctx.ale) { need('table', far); opt2('table', far); opt2('stool', far); opt2('stool', far); opt2('cupboard', far); if (ctx.inn) { const n = Math.max(1, Math.floor((q.x1 - q.x0 + 1) * (q.y1 - q.y0 + 1) / 12)); for (let i = 0; i < n; i++) { opt2('table', far); opt2('stool', far); opt2('stool', far); } } }   // a taproom fills with tables as far as it goes   /* drinkers at board tables on forms and stools, first of all; cups and jacks in the cupboard */
@@ -729,7 +730,7 @@ export function planInterior(H, opt = {}) {
       if (t === 'pantry' || t === 'service') { need('shelf', far); opt2('chest', far); opt2('barrel', far); }
       if ((t === 'loft' || t === 'garret') && f > 0 && trade && STORE[trade] && !ctx.loft) for (const k of STORE[trade]) opt2(k, far);   // the craft's stock and fuel kept under the roof
     }
-    return { f, rooms, doors, windows, props, sp, pen, occ, keep, cell, later, chimPair: chimPairUsed, flue2: flueK, backX };
+    return { f, rooms, doors, windows, props, sp, pen, occ, keep, cell, later, chimPair: chimPairUsed, flue2: flueK.length ? flueK : null, backX };
   }
 
   // ---------- beds: the household sleeps where it really did ----------
@@ -801,6 +802,16 @@ export function planInterior(H, opt = {}) {
     for (let k = 0; k < L.length && have < want; k++) { const t = L[k]; if (cnt(t) >= L.slice(0, k + 1).filter((u) => u === t).length) continue; if (placeOn(F, q, t)) have++; } }
   if (kids >= 3) { const F = fl.find((F2) => F2.props.some((p) => p.who === 'master')); if (F) { const pr = F.props.find((p) => p.who === 'master'); placeOn(F, F.rooms[pr.room], 'cradle'); } }
 
+  // the baker's oven: masonry against an outer wall, never a timber partition, its own stack rising through every floor above
+  // (QC panels 2026-12-30: a domed oven against the shop partition with a pipe for a flue)
+  function bakeOven(F0, q) {
+    const ups = fl.filter((F) => F.f > 0), I = (x, y) => y * Wi + x, outer = (x, y) => x === 0 || x === Wi - 1 || y === Di - 1;
+    const upFree = ([x, y]) => ups.every((F) => !F.occ[I(x, y)] && !F.keep[I(x, y)] && F.cell[I(x, y)] != null && F.cell[I(x, y)] >= 0);
+    const pr = placeOn(F0, q, 'oven', (cs) => cs.some(([x, y]) => outer(x, y) && upFree([x, y]))); if (!pr) return null;
+    const c = [];  for (let j = 0; j < pr.h; j++) for (let i = 0; i < pr.w; i++) c.push([pr.x + i, pr.y + j]);
+    const [x, y] = c.find(([a, b]) => outer(a, b) && upFree([a, b]));
+    for (const F of ups) { F.occ[I(x, y)] = 1; F.props.push({ type: 'stack', room: F.cell[I(x, y)], x, y, w: 1, h: 1, rot: 0, comp: [], fixed: 1 }); }
+    return pr; }
   function placeOn(F, q, type, okCells) { // a second furnishing pass on a finished floor (same rules as finishFloor's place)
     const DH = F.rowsN || Di, { cell, occ, keep } = F, I = (x, y) => y * Wi + x, inG = (x, y) => x >= 0 && y >= 0 && x < Wi && y < DH, P0 = PROP[type];
     const doorEdge = new Set(F.doors.map((d) => d.e)), winEdge = new Set(F.windows.map((w) => w.side === 'f' ? ek('h', w.i, 0) : w.side === 'b' ? ek('h', w.i, DH) : w.side === 'l' ? ek('v', 0, w.i) : ek('v', Wi, w.i)));
@@ -878,7 +889,7 @@ export function planInterior(H, opt = {}) {
         cellar = { f: -1, rooms, doors, windows, props: [], sp, pen: 0, occ, keep, cell, later: [], csteps };
         // wine and ale in casks on timber stillages; the goods of the house's trade
         const L = trade === 'vintner' ? ['stillage', 'stillage', 'stillage', 'barrel', 'stillage', 'stillage', 'barrel', 'stillage']
-          : (tier === 'patrician' || tier === 'merchant') && trade ? [...TRADE[trade].cellar, 'stillage', ...TRADE[trade].cellar, 'barrel', 'stillage', 'shelf']
+          : (tier === 'patrician' || tier === 'merchant') && trade ? [...(TRADE[trade]?.cellar || ['barrel']), 'stillage', ...(TRADE[trade]?.cellar || ['crate']), 'barrel', 'stillage', 'shelf']
           : tier === 'patrician' || tier === 'merchant' ? ['stillage', 'crate', 'sack', 'barrel', 'bale', 'crate', 'stillage', 'sack', 'barrel', 'shelf']
           : trade === 'chandler' ? ['tub', 'barrel', 'tub', 'crate', 'sack'] : trade === 'baker' ? ['sack', 'sack', 'barrel', 'sack', 'crate'] : ['barrel', 'sack', 'crate', 'tub', 'basket', 'barrel', 'sack'];
         const want = Math.round(Wi * ext / 6); let have = 0, k = 0, miss = 0; while (have < want && miss < L.length) { if (placeOn(cellar, rooms[0], L[k % L.length])) { have++; miss = 0; } else miss++; k++; }
@@ -936,17 +947,17 @@ export function planInterior(H, opt = {}) {
     }
   }
   // a baker with no bakehouse bakes in an oven at the back of the ground floor
-  if (trade === 'baker' && !(yard && yard.rooms.some((q) => q.t === 'bakehouse'))) { const F0 = fl[0]; for (const t of ['service', 'kitchen', 'hall', 'buttery', 'shop']) { const q = F0.rooms.find((z) => z.t === t); if (q && placeOn(F0, q, 'oven')) break; } }
+  if (trade === 'baker' && !(yard && yard.rooms.some((q) => q.t === 'bakehouse'))) { const F0 = fl[0]; for (const t of ['service', 'kitchen', 'hall', 'buttery', 'shop']) { const q = F0.rooms.find((z) => z.t === t); if (q && (bakeOven(F0, q) || placeOn(F0, q, 'oven'))) break; } }
   // ---------- checks ----------
   const checks = verify(best, { Wi, Di, st, P, slept, out, doorX, chim });
   // the chimney rises in the same cells on every floor; every chamber has a bed; a counting house has one door
-  if (chim && chimFix) for (const F of fl) { const fire = F.props.find((p) => p.fixed && ['hearth', 'fireplace', 'stack'].includes(p.type) && p.x === chim.x && !(flue2 && p.x === flue2[0] && p.y === flue2[1]));
+  if (chim && chimFix) for (const F of fl) { const fire = F.props.find((p) => p.fixed && ['hearth', 'fireplace', 'stack'].includes(p.type) && p.x === chim.x && !(flue2 && flue2.some(([fx, fy]) => p.x === fx && p.y === fy)));
     if (!fire || !chimFix.some(([x, y]) => x === fire.x && y === fire.y)) checks.fails.push(`f${F.f}: chimney moves between floors`); }
   for (const F of fl) for (const q of F.rooms) { if ((q.t === 'great' || q.t === 'chamber' || q.t === 'guest') && !F.props.some((p) => p.room === q.id && /bed|pallet/.test(p.type))) checks.fails.push(`f${F.f}: ${ROOM[q.t].name} has no bed`);
     if (q.t === 'counting' && F.doors.filter((d) => d.a === q.id || d.b === q.id).length !== 1) checks.fails.push(`f${F.f}: counting house is not a dead end`);
     if (q.t === 'counting' && [...F.sp.block, ...F.sp.well].some(([x, y]) => x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1)) checks.fails.push(`f${F.f}: stair in the counting house`); }
   { const sd = fl[0].rooms[fl[0].cell[doorX]]; if (sd && sd.t === 'parlour') checks.fails.push('street door opens into the parlour'); }
-  if (flue2) for (const F of fl) if (F.f > 0 && !F.props.some((p) => p.type === 'stack' && p.x === flue2[0] && p.y === flue2[1])) checks.fails.push(`f${F.f}: kitchen or hood flue missing`);
+  if (flue2) for (const F of fl) for (const [fx, fy] of flue2) if (F.f > 0 && !F.props.some((p) => p.type === 'stack' && p.x === fx && p.y === fy)) checks.fails.push(`f${F.f}: kitchen, forge or hood flue missing`);
   // the back door opens from a service room, never the parlour while another room touches the back wall
   { const bd = fl[0].doors.find((d) => d.back); if (bd && fl[0].rooms[bd.a]?.t === 'parlour' && [...Array(Wi).keys()].some((x) => fl[0].rooms[fl[0].cell[(Di - 1) * Wi + x]].t !== 'parlour')) checks.fails.push('back door through the parlour'); }
   if ((tier === 'merchant' || tier === 'patrician') && Di >= 7) for (const F of fl) if (F.f > 0) {   /* one-bay-deep houses: one room a floor, the stair rises in its corner */ const c = [...F.sp.block, ...F.sp.well][0]; const q = c && F.rooms[F.cell[c[1] * Wi + c[0]]]; if (q && q.t === 'great') checks.fails.push(`f${F.f}: stair lands in the great chamber`); }
