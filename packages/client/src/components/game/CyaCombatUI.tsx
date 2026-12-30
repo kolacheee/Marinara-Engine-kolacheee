@@ -335,8 +335,17 @@ function CyaSide({
   const { t } = useTranslation();
   const text = useRulesetText();
   const placed = fight.openings.filter((one) => !one.on && side === "foe");
+  // On a small screen a side may be wider than there is room: whoever acts is brought into view.
+  const row = useRef<HTMLElement>(null);
+  const acting = fight.asking?.unit ?? fight.turn?.unit;
+  useEffect(() => {
+    const at = units.findIndex((unit) => unit.id === acting);
+    const card = at >= 0 ? row.current?.children[at] : undefined;
+    if (!(card instanceof HTMLElement) || !row.current) return;
+    if (row.current.scrollWidth > row.current.clientWidth) row.current.scrollLeft = card.offsetLeft - 8;
+  }, [acting, units]);
   return (
-    <section className={cn("gm-cya-side", side === "foe" ? "is-foes" : "is-party")} aria-label={label}>
+    <section ref={row} className={cn("gm-cya-side", side === "foe" ? "is-foes" : "is-party")} aria-label={label}>
       {units.map((unit, seat) => {
         // What already stands under the name ("Conceded") is not said again as a condition.
         const out = unit.out ? t(`game.cya.out.${unit.out}`) : "";
@@ -678,7 +687,7 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
     ];
     return (
       <FightMenu title={text(picked.label)} note={chanceOf(t, picked.chance)} commands={commands} onBack={clear}>
-        {picked.text ? <p>{text(picked.text)}</p> : null}
+        {picked.text ? <p className="gm-cya-read">{text(picked.text)}</p> : null}
         {picked.words ? (
           <label className="gm-cya-say">
             {t(picked.words === "required" ? "game.cya.words" : "game.cya.wordsOptional")}
