@@ -248,6 +248,15 @@ const BUILD = {
     if (hi) { box(w * .96, 1.6, .1, gold, 0, 1.85, -.44, g); for (let i = 0; i < 5; i++) box(w * .16, 1.2, .02, i % 2 ? blue : red, -w * .38 + i * w * .19, 1.85, -.38, g); }
     else box(w * .7, .9, .06, blue, 0, 1.55, -.42, g); return g; },
   altar: (w, d, o) => BUILD.highaltar(w, d, o),
+  // the ancestral altar of an eastern house: a long narrow table with upturned ends against the back wall, the ancestors'
+  // tablets in a little shrine, a bronze censer between two candles, offerings of fruit, a scroll above (QC eastern panel 2026-12-30)
+  ancestral: (w, d, o) => { const g = new THREE.Group(), L = w * .9, D = d * .4, z = -d * .25, lac = plain(0x5a1e18, { rough: .4 }), blk = plain(0x1e1814, { rough: .45 }), gold = plain(0xc8a04a, { metal: .6, rough: .35 }), bz = plain(0x6a5a3a, { metal: .55, rough: .45 });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.06, .95, .06, lac, sx * (L / 2 - .08), .475, z + sz * (D / 2 - .05), g);
+    box(L, .06, D, lac, 0, .97, z, g); for (const sx of [-1, 1]) { const e = box(.18, .05, D, lac, sx * (L / 2 + .04), 1.0, z, g); e.rotation.z = sx * -.35; } box(L - .16, .12, .02, blk, 0, .88, z + D / 2, g);
+    box(.5, .5, .22, blk, 0, 1.25, z - D * .2, g); box(.56, .06, .26, gold, 0, 1.52, z - D * .2, g); for (const x of [-.12, 0, .12]) box(.07, .28, .03, gold, x, 1.17, z - D * .2 + .12, g);
+    cyl(.07, .09, .1, bz, 0, 1.05, z + D * .25, g, 10); for (const sx of [-1, 1]) { cyl(.025, .03, .16, plain(0xb0201a, { rough: .5 }), sx * .32, 1.08, z + D * .2, g, 8); if (o && o.night) flame(g, sx * .32, 1.2, z + D * .2, .5); }
+    for (const sx of [-1, 1]) { cyl(.1, .06, .03, plain(0xe8e0cc, { rough: .4 }), sx * .55, 1.01, z + D * .1, g, 12); for (const [dx, c] of [[-.03, 0xd4862a], [.03, 0xc8402c], [0, 0xd8a030]]) { const m = new THREE.Mesh(new THREE.SphereGeometry(.035, 7, 5), plain(c, { rough: .6 })); m.position.set(sx * .55 + dx, 1.06 + (dx === 0 ? .04 : 0), z + D * .1); g.add(m); } }
+    box(.62, 1.1, .015, plain(0xe8dcc0, { rough: 1 }), 0, 2.05, -d / 2 + .01, g); box(.5, .9, .005, plain(0x3a3026, { rough: 1 }), 0, 2.05, -d / 2 + .02, g); box(.7, .04, .03, blk, 0, 2.62, -d / 2 + .02, g); return g; },
   footpace: (w, d) => { const g = new THREE.Group(); box(w * .98, .14, d * .94, T('floor_hall', { rough: .9, color: 0xc8c0b4 }), 0, .07, 0, g); return g; },
   tomb: (w, d, o) => { const g = new THREE.Group(), st = mat.lime(), pale = plain(0xe0dcd0, { rough: .6 }), dk = mat.stoneBig();   // a tomb chest with its effigy; the one on the chancel's north wall serves as the Easter sepulchre
     box(w * .9, .72, d * .72, st, 0, .36, -.05, g); for (let i = 0; i < 4; i++) box(w * .16, .4, .02, dk, -w * .3 + i * w * .2, .36, d * .31, g); box(w * .94, .08, d * .78, pale, 0, .76, -.05, g);

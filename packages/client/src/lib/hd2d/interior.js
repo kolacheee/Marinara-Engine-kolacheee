@@ -39,7 +39,7 @@ export const ROOM = {
 // ---------- props: w along the wall, h out from the wall; sleeps = people per bed ----------
 export const PROP = {
   hearth: { w: 2, h: 1, block: 1, label: 'Hearth' }, brazier: { w: 1, h: 1, block: 1, label: 'Brazier' }, stack: { w: 1, h: 1, block: 1, label: 'Chimney' },
-  fireplace: { w: 2, h: 1, block: 1, label: 'Fireplace' },
+  fireplace: { w: 2, h: 1, block: 1, label: 'Fireplace' }, ancestral: { w: 2, h: 1, block: 1, tall: 1, label: 'Ancestral altar' }, medchest: { w: 2, h: 1, block: 1, tall: 1, label: 'Herb drawers' }, stove: { w: 2, h: 1, block: 1, label: 'Brick stove' },
   greatbed: { w: 2, h: 2, block: 1, sleeps: 2, tall: 1, label: 'Curtained bed' }, bed: { w: 1, h: 2, block: 1, sleeps: 2, label: 'Bed' },
   lastbench: { w: 2, h: 1, block: 1, label: "Shoemaker's bench" }, cuttingtable: { w: 2, h: 1, block: 1, label: 'Cutting table' }, grindstone: { w: 1, h: 1, block: 1, label: 'Grindstone' },
   dipframe: { w: 2, h: 1, block: 1, label: 'Candle frame' }, workbench: { w: 2, h: 1, block: 1, label: 'Workbench' }, staves: { w: 1, h: 1, block: 1, label: 'Staves and hoops' }, clothshelf: { w: 2, h: 1, block: 1, tall: 1, label: 'Cloth shelves' },
@@ -417,7 +417,7 @@ export function planInterior(H, opt = {}) {
   // ---------- stair core candidates (same cells on every floor) ----------
   // the seed varies the stair too: a roomy artisan house may have a straight flight, a merchant's a newel winder in a corner
   const rs = rngOf(seed + 13), stair0 = st === 1 ? null : tier === 'poor' || loft ? 'ladder' : tier === 'artisan' || Wi < 7 || Di < 7 ? 'winder' : 'flight';
-  const stairKind = stair0 === 'winder' && tier === 'artisan' && Wi >= 7 && Di >= 7 && rs() < .35 ? 'flight' : stair0 === 'flight' && st < 3 && rs() < .25 ? 'winder' : stair0;   // narrow or shallow houses wind up in a corner
+  const stairKind = opt.kit === 'eastern' && stair0 === 'winder' && Wi >= 7 && Di >= 7 ? 'flight' : stair0 === 'winder' && tier === 'artisan' && Wi >= 7 && Di >= 7 && rs() < .35 ? 'flight' : stair0 === 'flight' && st < 3 && rs() < .25 ? 'winder' : stair0;   // narrow or shallow houses wind up in a corner
   const cores = [];
   if (stairKind) {
     if (stairKind !== 'flight') { for (let y = 1; y < Di; y++) for (const x of [0, Wi - 1]) cores.push({ cells: [[x, y]], kind: stairKind });
@@ -805,6 +805,24 @@ export function planInterior(H, opt = {}) {
     for (let k = 0; k < L.length && have < want; k++) { const t = L[k]; if (cnt(t) >= L.slice(0, k + 1).filter((u) => u === t).length) continue; if (placeOn(F, q, t)) have++; } }
   if (kids >= 3) { const F = fl.find((F2) => F2.props.some((p) => p.who === 'master')); if (F) { const pr = F.props.find((p) => p.who === 'master'); placeOn(F, F.rooms[pr.room], 'cradle'); } }
 
+  // an eastern (wuxia) house is not a European one re-dressed (QC eastern panel 2026-12-30): its main hall centres on the
+  // ancestral altar with the square table and two armchairs before it, the cooking is on a brick stove, not a hearth, there
+  // are no fireplaces or chimney stacks in the rooms (the flues run in the gable walls), no settles or firewood in the hall;
+  // the smith works the forge with a box bellows, the apothecary sells from a wall of herb drawers
+  function easternise(fl) {
+    const I = (x, y) => y * Wi + x, drop = (F, pred) => { for (const p of F.props.filter(pred)) for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) F.occ[I(p.x + i, p.y + j)] = 0; F.props = F.props.filter((p) => !pred(p)); };
+    const F0 = fl.find((F) => F.f === 0); if (!F0) return;
+    for (const F of fl) { drop(F, (p) => F.f > 0 && (p.type === 'stack' || p.type === 'fireplace') || p.type === 'fireplace' || F.rooms[p.room]?.t === 'hall' && ['settle', 'woodpile', 'form', 'sideboard'].includes(p.type)); }
+    for (const p of F0.props) if (p.type === 'hearth' || p.type === 'hoodhearth') { p.type = 'stove'; p.comp = []; }
+    const FH = fl.find((F) => F.rooms.some((q) => q.t === 'hall')) || F0, hall = FH.rooms.find((q) => q.t === 'hall') || FH.rooms.find((q) => q.t === 'parlour' || q.t === 'great');
+    if (hall) { const F0 = FH; const cx = (hall.x0 + hall.x1) / 2;
+      // the altar on the back wall of the hall, as near the middle as it will go
+      const alt = placeOn(F0, hall, 'ancestral', (cs) => cs.every(([x, y]) => y === hall.y1) && Math.abs(cs[0][0] + .5 - cx) <= 2.5) || placeOn(F0, hall, 'ancestral');
+      if (alt) { placeOn(F0, hall, 'table', (cs) => cs.every(([x, y]) => Math.abs(y - alt.y) <= 2 && Math.abs(x - alt.x) <= 2)); placeOn(F0, hall, 'chair', (cs) => Math.abs(cs[0][0] - alt.x) <= 3 && Math.abs(cs[0][1] - alt.y) <= 2); placeOn(F0, hall, 'chair', (cs) => Math.abs(cs[0][0] - alt.x) <= 3 && Math.abs(cs[0][1] - alt.y) <= 2); } }
+    if (!F0.props.some((p) => p.type === 'stove')) { const q = F0.rooms.find((z) => z.t === 'kitchen') || (FH === F0 ? hall : F0.rooms.find((z) => z.t !== 'passage' && z.t !== 'shop')); if (q) placeOn(F0, q, 'stove', (cs) => cs.some(([x, y]) => x === 0 || x === Wi - 1 || y === Di - 1)) || placeOn(F0, q, 'stove'); }
+    const fg = F0.props.find((p) => p.type === 'forge'); if (fg) placeOn(F0, F0.rooms[fg.room], 'bellows', (cs) => cs.some(([x, y]) => x >= fg.x - 1 && x <= fg.x + fg.w && y >= fg.y - 1 && y <= fg.y + fg.h)) || placeOn(F0, F0.rooms[fg.room], 'bellows');
+    if (trade === 'apothecary') { const q = F0.rooms.find((z) => z.t === 'shop' || z.t === 'workshop'); if (q) placeOn(F0, q, 'medchest', (cs) => cs.every(([, y]) => y > 0)); }
+  }
   // the baker's oven: masonry against an outer wall, never a timber partition, its own stack rising through every floor above
   // (QC panels 2026-12-30: a domed oven against the shop partition with a pipe for a flue)
   function bakeOven(F0, q) {
@@ -970,6 +988,7 @@ export function planInterior(H, opt = {}) {
   checks.fails.push(...fails.filter((x, i, a) => a.indexOf(x) === i && best.floors.some(() => true)).slice(0, 0));
   // a one-storey house that cannot bed everyone gets a sleeping loft after all
   if (!checks.ok && st0 === 1 && !loft && P.length >= 3 && !opt.forceLoft && checks.fails.some((x) => x.startsWith('beds for'))) return planInterior(H, { ...opt, forceLoft: true });
+  if (opt.kit === 'eastern') easternise(fl);
   // what's on the shop's shelves, counter and tables: the trade's own wares (the 3D builder lays them out)
   if (trade) for (const F of best.floors) for (const p of F.props) { const q = F.rooms.find((r) => r.id === p.room); if (q && ['shop', 'workshop'].includes(q.t) && ['shelf', 'counter', 'table'].includes(p.type)) p.goods = trade;
     if (q && (ctx.inn || ctx.ale) && ['hall', 'buttery'].includes(q.t) && ['shelf', 'table', 'longtable', 'hatch'].includes(p.type)) p.goods = 'inn'; }
