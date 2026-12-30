@@ -631,7 +631,7 @@ function buildInterior0(pl, opt = {}) {
       const horiz = z0 === z1, len = horiz ? x1 - x0 : z1 - z0, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, t = outer ? WT * 1.3 : WT;
       const full = new THREE.Group(), low = new THREE.Group(); g.add(full, low); low.visible = false;
       const mk = (h0, h1, m, grp = full, fat = 0) => box(horiz ? len + t : t + fat, h1 - h0, horiz ? t + fat : len + t, m, mx, (h0 + h1) / 2, mz, grp);
-      const d = doorE.get(e), wn = winE.get(e), wm = kind === 'cellar' ? mats.stone : pl.kind === 'church' && F.f > 0 || pl.kind === 'keep' || pl.kind === 'gate' || pl.kind === 'smelter' || (pl.kind === 'guildhall' || pl.kind === 'mill') && F.f === 0 || stoneF ? mats.lime : mats.plaster;
+      const d = doorE.get(e), wn = winE.get(e), wm = kind === 'cellar' ? mats.stone : pl.kind === 'church' && F.f > 0 || pl.kind === 'keep' || pl.kind === 'towerhouse' || pl.kind === 'gate' || pl.kind === 'smelter' || (pl.kind === 'guildhall' || pl.kind === 'mill') && F.f === 0 || stoneF ? mats.lime : mats.plaster;
       if (mode === 'parapet') {   // a crenellated parapet round a tower top: a breast-high wall, merlons standing up from it
         const st = mats.lime; mk(0, 1.0, st); mk(0, LOW, st, low); for (let k = 0; k < 2; k++) { const u0 = k * .5 + .05; const mxx = horiz ? x0 + (u0 + .2) * len : mx, mzz = horiz ? mz : z0 + (u0 + .2) * len;
           box(horiz ? .4 * len : WT * 1.3, .55, horiz ? WT * 1.3 : .4 * len, st, mxx, 1.27, mzz, full); }
@@ -724,7 +724,7 @@ function buildInterior0(pl, opt = {}) {
         for (let z = Di - off - rows + .5; z < Di - off; z += 1) { beam(len, .12, .1, run / 2, (KNEE + RH) / 2, z, 0, th); beam(len, .12, .1, Wi - run / 2, (KNEE + RH) / 2, z, 0, -th); }
         box(.14, .14, rows, mats.beam, Wi / 2, RH, Di - off - rows / 2, g); } }
     // the timber frame: posts at the bay lines of the outer walls
-    const stoneW = ['church', 'keep', 'gate', 'smelter'].includes(pl.kind) || ['guildhall', 'mill'].includes(pl.kind) && F.f === 0 || stoneF;   /* stone walls carry no timber posts */
+    const stoneW = ['church', 'keep', 'towerhouse', 'gate', 'smelter'].includes(pl.kind) || ['guildhall', 'mill'].includes(pl.kind) && F.f === 0 || stoneF;   /* stone walls carry no timber posts */
     if ((kind === 'ground' || kind === 'upper') && !stoneW && pl.posts !== false) { const bx = []; for (let k = 0; k <= Wi; k += 3) bx.push(k); const bz = []; for (let k = 0; k <= rows; k += 3) bz.push(k);
       for (const x of bx) for (const y of [0, rows]) { const p = box(.22, wallH, .22, mats.beam, x, wallH / 2, zOf(y), g); L.cut.push({ z: zOf(y) - .01, full: p, low: null }); }
       for (const y of bz) for (const x of [0, Wi]) { const p = box(.22, wallH, .22, mats.beam, x, wallH / 2, zOf(y), g); L.cut.push({ z: zOf(y) - .01, full: p, low: null }); } }

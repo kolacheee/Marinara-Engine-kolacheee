@@ -73,8 +73,12 @@ export function planGuild(gh, opt = {}) {
   P1('hightable', hx1 - 1, 5, 1, 6, 3); P1('chairstate', hx1, 7, 1, 1, 3); P1('form', hx1, 9, 1, 2, 3); P1('form', hx1, 4, 1, 2, 3); P1('hanging', hx1, 5, 1, 6, 3, { walk: 1 });
   P1('sideboard', dx0 + 1, N, 2, 1, 0, { goods: 'plate' }); P1('chest', hx1, 0, 1, 1, 2);
   // side tables along both long walls with forms on the wall side only; the fireplace on the back wall toward the dais
-  for (const x of [scr + 2, scr + 6]) { P1('longtable', x, N - 1, 3, 1, 0, { nochair: 1 }); P1('form', x, N, 2, 1, 0); if (x === scr + 2) P1('form', x + 2, N, 1, 1, 0); }
-  P1('fireplace', dx0 - 2, N, 2, 1, 0); for (const x of [scr + 2, scr + 6]) { P1('longtable', x, 1, 3, 1, 2, { nochair: 1 }); P1('form', x, 0, 3, 1, 2); }
+  // (the town hall's room is the court: rows of benches face the bar and the bench of the mayor and aldermen, not feast tables; QC panels 2026-12-30)
+  if (kind === 'town') { for (let x = scr + 2; x <= dx0 - 4; x += 2) for (const y of [2, 9]) P1('form', x, y, 1, 3, 1); P1('fireplace', dx0 - 2, N, 2, 1, 0); P1('armsrack', scr + 1, N, 1, 1, 0); P1('townchest', scr + 1, 0, 1, 1, 2); }
+  else { const deep = r() < .5;   // the guild's feast: tables down both long walls, or (seed) one long table down the middle
+    if (deep) { P1('longtable', scr + 3, 6, 5, 1, 0, { nochair: 1 }); P1('form', scr + 3, 5, 5, 1, 2); P1('form', scr + 3, 7, 5, 1, 0); P1('longtable', scr + 3, 9, 5, 1, 0, { nochair: 1 }); P1('form', scr + 3, 10, 5, 1, 0); }
+    else for (const x of [scr + 2, scr + 6]) { P1('longtable', x, N - 1, 3, 1, 0, { nochair: 1 }); P1('form', x, N, 2, 1, 0); if (x === scr + 2) P1('form', x + 2, N, 1, 1, 0); }
+    P1('fireplace', dx0 - 2, N, 2, 1, 0); if (!deep) for (const x of [scr + 2, scr + 6]) { P1('longtable', x, 1, 3, 1, 2, { nochair: 1 }); P1('form', x, 0, 3, 1, 2); } }
   P1('candlestand', dx0 - 1, 1, 1, 1, 0); P1('candlestand', scr + 1, N - 4, 1, 1, 0);
   if (kind === 'town') { P1('bar', dx0 - 1, 4, 1, 8, 1, { walk: 0 }); P1('desk', dx0, 3, 1, 1, 1); }
   // council chamber: the table with forms round it, benches along the walls, a fireplace, a press for the books
@@ -87,7 +91,7 @@ export function planGuild(gh, opt = {}) {
   for (const x of [5, 8, 11]) w1.push({ side: 'b', i: x, kind: 'win' });
   w1.push({ side: 'r', i: 7, kind: 'win' }, { side: 'b', i: E - 1, kind: 'win' }, { side: 'l', i: 8, kind: 'win' });
   const f1 = { f: 1, rooms: R1, doors: d1, windows: w1, props: p1, stair: sp(1) };
-  const ZN = { stairbay: 'Stair turret', store: 'Store', undercroft: kind === 'guild' ? 'Meeting hall' : 'Market hall', gaol: 'Lock-up', tollhouse: 'Toll house', hall: kind === 'guild' ? 'Guild hall' : 'Town hall', council: 'Council chamber', treasury: 'Treasury' };
+  const ZN = { stairbay: 'Stair turret', store: 'Store', undercroft: kind === 'guild' ? 'Meeting hall' : 'Market hall', gaol: 'Lock-up', tollhouse: 'Toll house', hall: kind === 'guild' ? 'Guild hall' : 'Court hall', council: 'Council chamber', treasury: 'Treasury' };
   const zone = (f, x, y) => { if (f === 0 && kind === 'guild' && x >= E - 5 && x > 2) return ['Guild chapel', 'Undercroft'];
     if (f === 1 && x <= hx1) return x < scr ? ['Screens passage', 'Hall'] : x >= dx0 ? ['Dais', 'High end of the hall'] : null; return null; };
   return { H: { id: 'guild', W, D, st, gable: false }, kind: 'guildhall', civic: kind, tier: 'civic', Wi, Di, st, P: [], floors: [f0, f1], yard: null, core, doorX, trade: null, wallH0: null,
@@ -140,4 +144,33 @@ export function planKeep(opt = {}) {
   return { H: { id: 'keep', W, D, st, gable: false }, kind: 'keep', tier: 'civic', Wi, Di, st, P: [], floors, yard: null, core, doorX, trade: null, wallH0: null, stoneWalls: true,
     zone, roomNames: ZN, checks: { ok: true, fails: [] },
     site: { w: W, d: D, storeys: st, front: 'bailey or street', doors: [{ side: 'f', at: Math.floor(W / 2) }], needs: ['walled towns of rank 2+ or a castle ward', 'a bailey or courtyard round it', 'highest ground in the town'], open: [], rank: '2+, one (castle) or a tower house for the richest family' } };
+}
+
+// planTowerHouse: a rich family's tower house (QC panels 2026-12-30: it was the keep at a smaller size). One room to a
+// floor over a stone store, a spiral stair in a corner, every fireplace on the same wall so the flues rise in one stack.
+// Its size and height are the town's (the outside is drawn from the same plan at seed 1, so they must not follow the
+// seed); the seed picks the stair corner, the fire wall and how each floor is furnished.
+export function planTowerHouse(opt = {}) {
+  const r = rngOf((opt.seed || 1) * 733 + 11), W = opt.W || 3, D = opt.D || 2, Wi = 3 * W + 1, Di = 3 * D + 1, st = opt.st || 4, E = Wi - 1, N = Di - 1;
+  const left = r() < .5, sxc = left ? 0 : E, fireL = !left, fx = fireL ? 0 : E, frot = fireL ? 1 : 3, wx = left ? E : 0, wrot = left ? 3 : 1;   // stair in one back corner, fires on the far side wall
+  const core = { kind: 'spiral', cells: [[sxc, N]] }, sp = spiral(core, st), doorX = left ? Math.max(3, Math.floor(Wi / 2)) : Math.min(E - 3, Math.floor(Wi / 2));
+  const fy = Math.floor(Di / 2) - 1, floors = [], one = (t) => [{ id: 0, t, x0: 0, y0: 0, x1: E, y1: N }];
+  const win = (kind) => [{ side: 'f', i: 2, kind }, { side: 'f', i: E - 2, kind }, { side: left ? 'r' : 'l', i: 3, kind }, { side: 'b', i: Math.floor(Wi / 2), kind }];
+  const add = (f, t, fill, kind = 'win', extra = {}) => { const p = [], P = mkP(p, () => 0); fill(P); floors.push({ f, rooms: one(t), doors: f === 0 ? [{ e: `h,${doorX},0`, x: doorX, y: 0, street: 1, a: -1, b: 0 }] : [], props: p, windows: win(kind), stair: sp(f), ...extra }); };
+  // ground: the vaulted store, the well, casks and sacks, no fire
+  add(0, 'stores', (P) => { P('well', fireL ? 2 : E - 2, 2, 1, 1, 0); for (let y = 2; y < N - 1; y += 2) P(r() < .5 ? 'barrel' : 'crate', fx, y, 1, 1, frot); P('stillage', 3, N, 2, 1, 0); P('sack', 5, N, 1, 1, 0); if (r() < .6) P('sack', 6, N, 1, 1, 0); P('woodpile', wx, 2, 1, 1, wrot); if (r() < .5) P('cart', fireL ? 3 : E - 4, 5, 2, 2, 0); else P('chest', wx, 5, 1, 1, wrot); }, 'grate');
+  // first floor: the hall, a table board and forms by the fire, the cupboard of plate
+  add(1, 'hall', (P) => { P('fireplace', fx, fy, 1, 2, frot); const tx = fireL ? 3 : E - 5; P('longtable', tx, fy, 3, 1, 0, { nochair: 1 }); P('form', tx, fy - 1, 3, 1, 0); P('chairstate', fireL ? 2 : E - 2, fy, 1, 1, fireL ? 3 : 1);
+    P(r() < .5 ? 'sideboard' : 'cupboard', wx, 2, 1, 2, wrot, { goods: 'plate' }); P('candlestand', wx, 5, 1, 1, wrot); P('hanging', Math.floor(Wi / 2) - 1, N, 3, 1, 0, { walk: 1 }); if (r() < .5) P('chest', 2, 0, 1, 1, 2); P('woodpile', fx, fy + 3, 1, 1, frot); });
+  // second floor: the laird's chamber
+  add(2, 'great', (P) => { P('fireplace', fx, fy, 1, 2, frot); P(r() < .6 ? 'greatbed' : 'kingbed', wx === 0 ? 0 : E - 1, 1, 2, 2, wrot === 1 ? 1 : 3); P('chest', fireL ? 2 : E - 2, N, 1, 1, 0); P('coffer', fireL ? 3 : E - 3, N, 1, 1, 0);
+    P('closestool', wx, N - 2, 1, 1, wrot); P('table', fireL ? 3 : E - 4, fy + 3, 2, 1, 0); P('chair', fireL ? 3 : E - 4, fy + 4, 1, 1, 2); if (r() < .5) P('cradle', fireL ? 2 : E - 2, 2, 1, 1, 0); });
+  // the floors above: a family or guest chamber, then the top floor for servants and the household's arms
+  for (let f = 3; f < st; f++) { const top = f === st - 1;
+    if (!top) add(f, 'chamber', (P) => { P('fireplace', fx, fy, 1, 2, frot); P('bed', wx === 0 ? 0 : E, 1, 1, 2, wrot); P('bed', wx === 0 ? 0 : E, 4, 1, 2, wrot); P('chest', fireL ? 2 : E - 2, N, 1, 1, 0); P('stool', fireL ? 3 : E - 3, 3, 1, 1, 0); if (r() < .5) P('table', fireL ? 3 : E - 4, N - 2, 2, 1, 0); });
+    else add(f, r() < .5 ? 'garret' : 'garrison', (P) => { for (let i = 0; i < 2 + Math.floor(r() * 2); i++) P('pallet', wx, 1 + i * 2, 1, 2, wrot); P('armsrack', fireL ? 2 : E - 3, N, 2, 1, 0); P('chest', fx, 2, 1, 1, frot); P('brazier', Math.floor(Wi / 2), 4, 1, 1, 0); P('sack', fx, 4, 1, 1, frot); P('closestool', fx, N - 1, 1, 1, frot); }); }
+  const ZN = { stores: 'Vaulted store', hall: 'Hall', great: "Laird's chamber", chamber: 'Chamber', garret: 'Garret', garrison: 'Watch room' };
+  return { H: { id: 'towerhouse', W, D, st, gable: false }, kind: 'towerhouse', tier: 'civic', Wi, Di, st, P: [], floors, yard: null, core, doorX, trade: null, wallH0: null, stoneWalls: true,
+    roomNames: ZN, checks: { ok: true, fails: [] },
+    site: { w: W, d: D, storeys: st, front: 'street or yard', doors: [{ side: 'f', at: Math.floor(W / 2) }], needs: ['a rich family in a walled town or its country'], open: [], rank: 'the richest family' } };
 }
