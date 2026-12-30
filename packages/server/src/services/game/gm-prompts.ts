@@ -1811,6 +1811,11 @@ function renderRulesetSheetSection(
     ...(ruleset.catalogs?.some((catalog) => catalog.holds === "rows")
       ? [
           `- [sheet: who="Name" op="use" name="Name on the sheet"] - pays what that ability costs. Add pool="Pool" to pay from a higher pool of the same group.`,
+          ...(ruleset.combat && "pool" in ruleset.combat.health
+            ? [
+                `- When that ability heals and no fight is on, write a restore right after it for each one it heals, with from="Ability": [sheet: who="Name" op="restore" pool="Pool" amount="N" from="Ability"]. Where the sheet says how much it heals, the Engine rolls that and puts its own number in place of yours, so name no number in the story.`,
+              ]
+            : []),
           // A call that stays (1.798): a familiar, kept on its caller's sheet until it is lost.
           ...(ruleset.combat
             ? [

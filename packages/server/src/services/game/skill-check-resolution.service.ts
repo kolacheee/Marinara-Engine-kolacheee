@@ -32,6 +32,7 @@ import {
   createSkillCheckTagRegex,
   formatPoolSlotName,
   formatSkillCheckResultSummary,
+  skillCheckTitle,
   readGmTagAttributes,
   isEngineRollableSkillCheckTag,
   parseSkillCheckTagBody,
@@ -2857,7 +2858,7 @@ export function skillCheckCorrectionLine(result: SkillCheckResult, claimed: bool
   const whose = result.who ? `${result.who}'s ` : "";
   const numbers = result.resolution === "sum" ? ` (${result.total} against ${result.dc})` : "";
   const outcome = result.success ? "a success" : "a failure";
-  return `(Correction: ${whose}${result.skill} check is ${outcome}${numbers}, not the ${claimed ? "success" : "failure"} first written. The Engine's roll stands.)`;
+  return `(Correction: ${whose}${skillCheckTitle(result.skill)} is ${outcome}${numbers}, not the ${claimed ? "success" : "failure"} first written. The Engine's roll stands.)`;
 }
 
 /**
@@ -2876,13 +2877,13 @@ export function checkRecordsAsHistoryNotes(content: string): string {
       return `(Engine roll${who ? ` for ${who}` : ""}: ${formatSkillCheckResultSummary(tag.resolvedResult)})`;
     }
     if (tag.reason === "untrained") {
-      return `(Engine: ${who ? `${who}'s ` : ""}${tag.skill} check not rolled: untrained.)`;
+      return `(Engine: ${who ? `${who}'s ` : ""}${skillCheckTitle(tag.skill)} not rolled: untrained.)`;
     }
     if (tag.reason === "not-pushable") {
-      return `(Engine: ${who ? `${who}'s ` : ""}${tag.skill} check not pushed: the last reply has no roll of it that can still be pushed.)`;
+      return `(Engine: ${who ? `${who}'s ` : ""}${skillCheckTitle(tag.skill)} not pushed: the last reply has no roll of it that can still be pushed.)`;
     }
     if (tag.reason === "unknown-roller") {
-      return `(Engine: ${tag.skill} check not rolled: ${who ? `"${who}" does not name` : "it named no"} one party member.)`;
+      return `(Engine: ${skillCheckTitle(tag.skill)} not rolled: ${who ? `"${who}" does not name` : "it named no"} one party member.)`;
     }
     return whole;
   });

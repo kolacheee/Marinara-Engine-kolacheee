@@ -1028,9 +1028,10 @@ export function stripGmTags(content: string): string {
 /**
  * A chat's last line as a one-line preview (Home's Recent chats, the chat list's row line): a Game's GM command tags
  * such as "[bg: backgrounds:…]" are engine bookkeeping, never shown in the chat itself, so they leave the preview too.
+ * The text may have been cut to a length first, so a tag whose end was cut off leaves as well.
  */
 export function chatPreviewText(mode: string, content: string): string {
-  return mode === "game" ? stripGmTags(content) : content;
+  return mode === "game" ? stripGmTags(content.replace(/\[[\w-]+:[^[\]]*$/u, "")) : content;
 }
 
 const GAME_NARRATION_EFFECT_PREFIX_RE =

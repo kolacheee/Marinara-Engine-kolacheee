@@ -1217,6 +1217,8 @@ function formatSkillCheckLogContent(
 
   const checkSegments: NarrationSegment[] = skillChecks.map((skillCheck, index) => {
     const result = skillCheck.resolvedResult;
+    // (the lines say "check" themselves, and some rolls are named "Sanity check")
+    const checkName = skillCheck.skill.replace(/\s+check$/iu, "");
     // Not rolled because the character could not attempt it: said as that, never as a check still owed.
     if (!result && skillCheck.reason) {
       return {
@@ -1228,7 +1230,7 @@ function formatSkillCheckLogContent(
             : skillCheck.reason === "not-pushable"
               ? "game.narration.skillCheckNotPushable"
               : "game.narration.skillCheckUnknownRoller",
-          { skill: skillCheck.skill },
+          { skill: checkName },
         ),
       };
     }
@@ -1236,7 +1238,7 @@ function formatSkillCheckLogContent(
       return {
         id: `${message.id}-skill-check-log-${index}`,
         type: "system",
-        content: localizeUi("game.narration.skillCheckPending", { skill: skillCheck.skill, dc: skillCheck.dc }),
+        content: localizeUi("game.narration.skillCheckPending", { skill: checkName, dc: skillCheck.dc }),
       };
     }
 

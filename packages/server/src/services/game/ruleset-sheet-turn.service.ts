@@ -60,6 +60,7 @@ import {
 import { createCharactersStorage } from "../storage/characters.storage.js";
 import { gamePartySheetRevision } from "./game-party-sheet.service.js";
 import { rollDieSecurely } from "./dice-rng.js";
+import { rulesetToldHeal } from "./ruleset-told-heal.service.js";
 import { gameClockMinutes } from "./time.service.js";
 import { buildPartyNpcId, isPartyNpcId } from "../generation/game-party-utils.js";
 import { loadRulesetCatalogEntries } from "./ruleset-catalog.service.js";
@@ -598,6 +599,12 @@ export function applyGameRulesetSheetTurn(
       catalogs,
       // A rest that brings on what a condition does with it (1.260) rolls real dice.
       roll: rollDieSecurely,
+      ...(catalogs
+        ? {
+            abilityHeals: (healer, target, use) =>
+              rulesetToldHeal(context.definition, catalogs, healer, target, use, rollDieSecurely),
+          }
+        : {}),
     });
     for (const outcome of applied.outcomes) {
       if (!outcome.ok) logger.warn("[game/sheet] Refused for %s: %s (%s)", outcome.who, outcome.reason, outcome.tag);
