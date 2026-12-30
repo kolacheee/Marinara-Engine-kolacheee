@@ -27,9 +27,29 @@ export const PLANNERS = { parish: (o) => planParish(o), courtinn: (o) => planCou
 // (fixtures, beds, altars, hearths and the trade's own gear are never touched)
 const LOOSE = new Set(['barrel', 'crate', 'sack', 'basket', 'chest', 'coffer', 'stool', 'bale', 'bucket', 'tub', 'woodpile', 'candlestand', 'timber', 'staves', 'cart']);
 const LIKE = { barrel: ['barrel', 'crate', 'sack'], crate: ['crate', 'barrel', 'sack'], sack: ['sack', 'crate', 'basket'], chest: ['chest', 'coffer'], coffer: ['coffer', 'chest'], basket: ['basket', 'sack'], bucket: ['bucket', 'tub'] };
+// a hand-drawn plan mirrored left for right: rooms, doors, windows, props and the stair. Only when its street doors sit
+// symmetrically, so the door the town draws outside (from seed 1) is still a door inside. (QC eastern panel 2026-12-30: the
+// temple, yamen and courtyard houses were one plan at every seed.)
+function mirror(pl) {
+  const Wi = pl.Wi; if (!Wi || pl.yard) return false;
+  const st = (pl.floors || []).flatMap((F) => (F.doors || []).filter((d) => d.street && d.e && d.e[0] === 'h').map((d) => d.x)).sort((a, b) => a - b), ms = st.map((x) => Wi - 1 - x).sort((a, b) => a - b);
+  if (!st.length || ms.some((x) => !st.some((y) => Math.abs(x - y) <= 1))) return false;   // (a door pair either side of the middle may land a cell over)
+  const mx = (x, w = 1) => Wi - x - w, pair = (c) => Array.isArray(c) && c.length === 2 && typeof c[0] === 'number' ? [Wi - 1 - c[0], c[1]] : c, pairs = (a) => Array.isArray(a) ? a.map(pair) : a;
+  const flipRot = (r) => r === 1 ? 3 : r === 3 ? 1 : r;
+  for (const F of pl.floors || []) {
+    for (const q of F.rooms || []) { const x0 = Wi - 1 - q.x1, x1 = Wi - 1 - q.x0; q.x0 = x0; q.x1 = x1; }
+    for (const d of F.doors || []) { if (!d.e) continue; const [k, a, b] = d.e.split(','), x = k === 'v' ? Wi - +a : Wi - 1 - +a; d.e = `${k},${x},${b}`; if (typeof d.x === 'number') d.x = k === 'v' ? x : x; if (d.p) d.p = pair(d.p); if (d.q) d.q = pair(d.q); }
+    for (const w of F.windows || []) { if (w.side === 'l') w.side = 'r'; else if (w.side === 'r') w.side = 'l'; else w.i = Wi - 1 - w.i; }
+    for (const p of F.props || []) { p.x = mx(p.x, p.w || 1); p.rot = flipRot(p.rot); if (p.front) p.front = pairs(p.front); }
+    if (F.stair) for (const k of Object.keys(F.stair)) if (Array.isArray(F.stair[k])) F.stair[k] = pairs(F.stair[k]); }
+  if (pl.core && pl.core.cells) pl.core.cells = pairs(pl.core.cells); if (typeof pl.doorX === 'number') pl.doorX = Wi - 1 - pl.doorX;
+  if (pl.zone) { const z = pl.zone; pl.zone = (f, x, y) => z(f, Wi - 1 - x, y); }
+  return true;
+}
 function vary(pl, seed) {
   if (!seed || seed === 1) return;   // seed 1 is the plan as drawn (the town draws outsides from it)
-  const r = rngOf(seed * 7907 + 3);
+  const r = rngOf(seed * 7907 + 3); r(); r();
+  if (r() < .5) mirror(pl);
   for (const F of [...(pl.floors || []), ...(pl.yard ? [pl.yard] : [])]) {
     F.props = (F.props || []).filter((p) => !(LOOSE.has(p.type) && !p.goods && r() < .22));
     for (const p of F.props) if (LIKE[p.type] && p.w === 1 && p.h === 1 && !p.goods && r() < .4) { const L = LIKE[p.type]; p.type = L[Math.floor(r() * L.length)]; }

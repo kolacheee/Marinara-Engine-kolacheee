@@ -10,6 +10,8 @@ const old = (k) => !MODERN.has(k), powered = (k) => k === 'modern' || k === 'cyb
 const streets = (...xs) => xs.map((x) => door(`h,${x},0`, -1, 0, { street: 1 }));
 const front = (...is) => is.map((i) => ({ side: 'f', i, kind: 'win' })), back = (...is) => is.map((i) => ({ side: 'b', i, kind: 'win' })), left = (...is) => is.map((i) => ({ side: 'l', i, kind: 'win' })), right = (...is) => is.map((i) => ({ side: 'r', i, kind: 'win' }));
 /** One storey: rooms [name, x0, y0, x1, y1, floor], inner doors 'h,x,y' / 'v,x,y', then fill(P) puts the furniture. */
+// a seeded stream for a venue: neighbouring seeds' first draws are alike, so a few are thrown away first
+const vr = (seed, salt) => { const r = rngOf(((seed || 1) * 7919 + salt * 104729) >>> 0); r(); r(); r(); return r; };
 function one(kind, Wi, Di, rs, inner, st, windows, names, fill, extra = {}) {
   const rooms = rs.map(([t, x0, y0, x1, y1, floor], i) => R(i, t, x0, y0, x1, y1, floor ? { floor } : {})), at = (x, y) => rooms.find((q) => x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1)?.id ?? -1;
   const doors = [...streets(...st), ...inner.map((e) => { const [k, x, y] = e.split(','); return door(e, k === 'h' ? at(+x, +y - 1) : at(+x - 1, +y), at(+x, +y)); })], A = props(rooms); fill(A.P);
@@ -39,16 +41,23 @@ function library(o) { const k = o.kit, r = old(k) || k === 'scrap';
     { reading: 'Reading room', stacks: 'Stacks', study: r ? 'Scriptorium' : 'Archive' }, (P) => {
       P('readingdesk', 1, 3, 3, 1, 0); P('chair', 1, 4, 1, 1, 0); P('chair', 3, 4, 1, 1, 0); P('chair', 2, 2, 1, 1, 2); P('readingdesk', 8, 3, 3, 1, 0); P('chair', 8, 4, 1, 1, 0); P('chair', 10, 4, 1, 1, 0); P('chair', 9, 2, 1, 1, 2); P('till', 8, 0, 2, 1, 2); P('planter', 0, 0, 1, 1, 0); P('bookstack', 0, 5, 3, 1, 0); P('bookstack', 8, 5, 3, 1, 0);
       // the seed: book presses in rows, or (an old library) the books chained to lecterns with stools; an armillary only after the old days
-      const rr = rngOf(Math.imul(o.seed || 1, 2246822519) >>> 8 ^ 131), lect = r && rr() < .5;
+      const rr = vr(o.seed, 131), lect = r && rr() < .5;
       for (const y of [8, 10]) for (const x of [1, 5, 9]) { if (lect) { P('readingdesk', x, y, 3, 1, 0); if (rr() < .7) P('stool', x + 1, y + 1, 1, 1, 2); } else if (rr() < .85) P('bookstack', x, y, 3, 1, 0); }
       for (const x of [0, 3, 6, 9]) P('bookstack', x, 13, 3, 1, 0); if (r) { P('chest', 14, 9, 1, 1, 0); P(rr() < .5 ? 'candlestand' : 'coffer', 15, 10, 1, 1, 0); } else P('orrery', 14, 9, 2, 2, 0); P('readingdesk', 13, 13, 3, 1, 0); P('chair', 14, 12, 1, 1, 2); P('settle', 14, 6, 2, 1, 2);
       P('desk', 13, 5, 1, 1, 0); P('chair', 13, 4, 1, 1, 2); P('desk', 15, 5, 1, 1, 0); P('chair', 15, 4, 1, 1, 2); P('bookstack', 16, 1, 1, 3, 3); P('chest', 13, 0, 1, 1, 2); }); }
 function cafe(o) { const k = o.kit, tea = k === 'eastern', bar = o.bar;
   return one('cafe', 14, 11, [['room', 0, 0, 13, 6, 'floor'], ['kitchen', 0, 7, 8, 10, 'tiles'], ['wc', 9, 7, 13, 10, 'tiles']], ['h,6,7', 'h,10,7'], [6, 7], [...front(1, 3, 10, 12), ...left(3), ...right(3), ...back(3)],
     { room: o.room || (tea ? 'Tea room' : 'Café'), kitchen: 'Kitchen', wc: 'Washroom' }, (P) => {
-      P('barback', 1, 6, 3, 1, 0); P(bar ? 'bartop' : 'coffeebar', 1, 4, 4, 1, 0); for (const x of [1, 3]) P('stool', x, 3, 1, 1, 2);
-      if (tea) { P('teatable', 1, 1, 2, 1, 0); P('teatable', 10, 1, 2, 1, 0); P('teatable', 10, 3, 2, 1, 0); P('teatable', 10, 5, 2, 1, 0); P('hallscreen', 13, 4, 1, 1, 3); }
-      else { seat(P, 2, 1); P('booth', 12, 0, 2, 2, 0); P('booth', 12, 3, 2, 2, 0); seat(P, 9, 2); seat(P, 9, 5); } P('planter', 0, 0, 1, 1, 0); P('planter', 13, 6, 1, 1, 0);
+      // the teahouse: square tables with stools all through the room, the tea counter with its kettles on a stove, tea jars on the
+      // shelves, and (by seed) a storyteller's platform; no bar with bottles, no low tables and cushions (QC eastern panel 2026-12-30)
+      if (tea) { const r = vr(o.seed, 4423), left = r() < .5, story = r() < .7, cx0 = left ? 0 : 9;
+        P('counter', cx0 + 1, 5, 3, 1, 0); P('stove', cx0 + 1, 6, 2, 1, 0); P('shelf', cx0 + 3, 6, 1, 1, 0); P('shelf', cx0 + 4, 6, 1, 1, 0); P('barrel', cx0, 6, 1, 1, 1);
+        const tx = left ? [6, 9, 12] : [1, 4, 7], ty = story ? [1, 4] : [1, 3, 5]; if (story) { const sx = left ? 11 : 1; P('dais', sx, 5, 2, 2, 0, { walk: 1 }); P('table', sx, 6, 1, 1, 0); P('chair', sx + 1, 6, 1, 1, 0); }
+        for (const x of tx) for (const y of ty) { if (x + 1 > 13 || (story && y >= 4 && (left ? x >= 11 : x <= 2))) continue; if (r() < .15) continue; P('table', x, y, 1, 1, 0); for (const [dx, dy] of [[-1, 0], [1, 0], [0, 1]]) if (r() < .75) P('stool', x + dx, y + dy, 1, 1, 0); }
+        P(r() < .5 ? 'image' : 'candlestand', left ? 13 : 0, 0, 1, 1, 0); }
+      else { P('barback', 1, 6, 3, 1, 0); P(bar ? 'bartop' : 'coffeebar', 1, 4, 4, 1, 0); for (const x of [1, 3]) P('stool', x, 3, 1, 1, 2); }
+      if (tea) { /* tables set above */ }
+      else { seat(P, 2, 1); P('booth', 12, 0, 2, 2, 0); P('booth', 12, 3, 2, 2, 0); seat(P, 9, 2); seat(P, 9, 5); } if (!tea) { P('planter', 0, 0, 1, 1, 0); P('planter', 13, 6, 1, 1, 0); }
       if (powered(k)) { P('stove', 1, 10, 1, 1, 0); P('worktop', 2, 10, 3, 1, 0); P('fridges', 7, 10, 2, 1, 0); } else { P('hearth', 1, 10, 2, 1, 0, { cook: 1 }); P('dresser', 4, 10, 2, 1, 0); P('barrel', 7, 10, 1, 1, 0); } P('table', 2, 8, 2, 1, 0, { plain: 1 }); P('washstand', 0, 7, 1, 1, 1); wc(P, 9, 7, 13, 10); }); }
 function garage(o) { const k = o.kit, carts = old(k);
   return one('garage', 17, 11, [['bay', 0, 0, 11, 10, 'earth'], ['front', 12, 0, 16, 4, 'floor'], ['parts', 12, 5, 16, 10, 'earth']], ['v,12,2', 'v,12,8'], [4, 5], [...front(9, 14), ...back(4)],
@@ -81,11 +90,16 @@ function barber(o) { return one('barber', 12, 10, [['salon', 0, 0, 11, 5, 'tiles
 function dojo(o) { const k = o.kit, gym = k === 'modern' || k === 'cyber' || k === 'space';
   return one('dojo', 16, 14, [['hall', 0, 0, 15, 9, 'floor'], ['changing', 0, 10, 5, 13, 'floor'], ['master', 6, 10, 10, 13, 'floor'], ['wc', 11, 10, 15, 13, 'tiles']], ['h,2,10', 'h,7,10', 'h,13,10'], [7, 8], [...front(2, 5, 10, 13), ...left(4), ...right(4)],
     { hall: o.room || (k === 'eastern' ? 'Training hall' : gym ? 'Training floor' : 'Hall of arms'), changing: 'Changing room', master: k === 'eastern' ? "Master's room" : "Trainer's room", wc: 'Wash room' }, (P) => {
-      P('mats', 3, 2, 10, 6, 0, { walk: 1 }); P('weaponwall', 4, 9, 2, 1, 0); P('weaponwall', 9, 9, 2, 1, 0); for (const y of [3, 5, 7]) P('dummy', 1, y, 1, 1, 1); if (gym) { for (const y of [2, 4, 6]) P('punchbag', 14, y, 1, 1, 3); P('weights', 11, 9, 2, 1, 0); } else { for (const y of [3, 6]) P('dummy', 14, y, 1, 1, 3); P('gong', 15, 9, 1, 1, 0); } P('form', 3, 0, 2, 1, 2); P('form', 11, 0, 2, 1, 2);
+      // an eastern martial hall is a Chinese one: a bare swept floor, no mats, the patron's altar on the back wall, weapon racks,
+      // wooden dummies down one side (the seed picks which), water jars (QC eastern panel 2026-12-30: it read as a judo dojo)
+      if (k === 'eastern') { const r = vr(o.seed, 811), dl = r() < .5, dx = dl ? 1 : 14, ax = dl ? 14 : 0;
+        P('ancestral', 9, 9, 2, 1, 0); P('weaponwall', 4, 9, 2, 1, 0); P('weaponwall', 11, 9, 2, 1, 0); for (const y of [2, 4, 6, 8].slice(0, 2 + Math.floor(r() * 3))) P('dummy', dx, y, 1, 1, dl ? 1 : 3);
+        for (const y of [3, 6]) P('armsrack', ax, y, 1, 1, dl ? 3 : 1); P('barrel', ax, 8, 1, 1, dl ? 3 : 1); if (r() < .6) P('chair', 9, 8, 1, 1, 2); if (r() < .5) { P('form', 3, 0, 2, 1, 2); P('form', 11, 0, 2, 1, 2); } }
+      else { P('mats', 3, 2, 10, 6, 0, { walk: 1 }); P('weaponwall', 4, 9, 2, 1, 0); P('weaponwall', 9, 9, 2, 1, 0); for (const y of [3, 5, 7]) P('dummy', 1, y, 1, 1, 1); } if (gym) { for (const y of [2, 4, 6]) P('punchbag', 14, y, 1, 1, 3); P('weights', 11, 9, 2, 1, 0); } else if (k !== 'eastern') { for (const y of [3, 6]) P('dummy', 14, y, 1, 1, 3); P('gong', 15, 9, 1, 1, 0); } else P('gong', 15, 9, 1, 1, 0); if (k !== 'eastern') { P('form', 3, 0, 2, 1, 2); P('form', 11, 0, 2, 1, 2); }
       for (const x of [0, 1, 4]) P('wardrobe', x, 13, 1, 1, 0); P('form', 3, 11, 2, 1, 0); P('bed', 10, 12, 1, 2, 0); P('desk', 7, 13, 1, 1, 0); P('chair', 7, 12, 1, 1, 2); P('chest', 9, 13, 1, 1, 0); P('tub', 12, 13, 1, 1, 0); P('tub', 14, 13, 1, 1, 0); P('washstand', 11, 11, 1, 1, 1); }); }
 // The mage tower: the seed picks the mage's school (what the middle floor is and what fills the top), which side the stair
 // climbs and the whole floor mirrored, so two towers are not the same (QC panels 2026-12-30: one plan at every seed).
-function magetower(o = {}) { const r = rngOf(Math.imul(o.seed || 1, 2654435761) >>> 8 ^ 977), mir = r() < .5, school = ['astral', 'alchemy', 'arcane'][Math.floor(r() * 3)];
+function magetower(o = {}) { const r = vr(o.seed, 977), mir = r() < .5, school = ['astral', 'alchemy', 'arcane'][Math.floor(r() * 3)];
   const S = spiral(mir ? [0, 8] : [8, 8], 3, (x, y) => x < 9 && y < 9), names = { hall: 'Entrance hall', laboratory: 'Laboratory', observatory: 'Observatory', study: 'Study', library: 'Library' };
   const fl = (f, t, floor, fill) => { const rooms = [R(0, t, 0, 0, 8, 8, { floor })], A = props(rooms), P = mir ? (type, x, y, w, h, rot, more) => A.P(type, 9 - x - w, y, w, h, rot === 1 ? 3 : rot === 3 ? 1 : rot, more) : A.P; fill(P); return { f, rooms, doors: f ? [] : streets(4), props: A.list, stair: S(f), windows: [...front(1, 7), ...left(4), ...right(3), ...(f ? back(4) : [])] }; };
   const lab = (P) => { P('alembics', 0, 8, 3, 1, 0); P('distillery', 4, 8, 2, 1, 0); P('enchantbench', 3, 4, 2, 1, 0); P('shelf', 0, 0, 1, 1, 1); P('cupboard', 2, 0, 1, 1, 2); P('barrel', 8, 0, 1, 1, 3); P('sack', 7, 0, 1, 1, 3); P('stool', 3, 5, 1, 1, 0); P('bookstack', 8, 2, 1, 3, 3); if (r() < .6) P('crystals', 0, 4, 1, 1, 1); else P('chest', 0, 4, 1, 1, 1); };
@@ -122,7 +136,7 @@ function gaming(o) { const k = o.kit, cas = o.casino || !powered(k);
 // ---------------------------------------------------------------- what a company buys: a workshop, a warehouse, and its stations
 const STATION = { forge: [['forge', 2, 2], ['anvil', 1, 1]], stove: [['stove', 2, 1], ['worktop', 1, 1]], workbench: [['workbench', 2, 1], ['crate', 1, 1]], loom: [['loom', 2, 2], ['sack', 1, 1]], still: [['distillery', 2, 1], ['barrel', 1, 1]], enchanting: [['enchantbench', 2, 1], ['crystals', 1, 1]] };
 // what the older settings have in place of a piece they never made
-const STAND_IN = { medieval: { stove: 'hearth', worktop: 'cupboard', wardrobe: 'cupboard', till: 'desk', planter: 'candlestand' }, eastern: { worktop: 'cupboard', wardrobe: 'cupboard' } };
+const STAND_IN = { medieval: { stove: 'hearth', worktop: 'cupboard', wardrobe: 'cupboard', till: 'desk', planter: 'candlestand' }, eastern: { worktop: 'cupboard', wardrobe: 'cupboard', till: 'desk', planter: 'candlestand', bookstack: 'press', teatable: 'table' } };   // an eastern library keeps its books in closed presses
 /** Company workshop: a bay along the back wall for each station it has (those not bought yet stand empty). */
 function workshop(o) { const own = Object.keys(STATION).filter((s) => (o.stations || []).includes(s));
   return one('workshop', 20, 12, [['works', 0, 0, 19, 7, 'floor'], ['store', 0, 8, 6, 11, 'boards'], ['bunks', 7, 8, 13, 11, 'floor'], ['wc', 14, 8, 19, 11, 'tiles']], ['h,5,8', 'h,8,8', 'h,18,8'], [9, 10], [...front(2, 5, 14, 17), ...left(3), ...right(3), ...back(10)],
