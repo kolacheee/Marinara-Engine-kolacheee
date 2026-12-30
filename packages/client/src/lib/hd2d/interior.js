@@ -39,7 +39,7 @@ export const ROOM = {
 // ---------- props: w along the wall, h out from the wall; sleeps = people per bed ----------
 export const PROP = {
   hearth: { w: 2, h: 1, block: 1, label: 'Hearth' }, brazier: { w: 1, h: 1, block: 1, label: 'Brazier' }, stack: { w: 1, h: 1, block: 1, label: 'Chimney' },
-  fireplace: { w: 2, h: 1, block: 1, label: 'Fireplace' }, ancestral: { w: 2, h: 1, block: 1, tall: 1, label: 'Ancestral altar' }, medchest: { w: 2, h: 1, block: 1, tall: 1, label: 'Herb drawers' }, stove: { w: 2, h: 1, block: 1, label: 'Brick stove' },
+  fireplace: { w: 2, h: 1, block: 1, label: 'Fireplace' }, ancestral: { w: 2, h: 1, block: 1, tall: 1, label: 'Ancestral altar' }, bathtub: { w: 1, h: 2, block: 1, low: 1, label: 'Bath' }, shower: { w: 1, h: 1, block: 1, tall: 1, label: 'Shower' }, medchest: { w: 2, h: 1, block: 1, tall: 1, label: 'Herb drawers' }, stove: { w: 2, h: 1, block: 1, label: 'Brick stove' },
   greatbed: { w: 2, h: 2, block: 1, sleeps: 2, tall: 1, label: 'Curtained bed' }, bed: { w: 1, h: 2, block: 1, sleeps: 2, label: 'Bed' },
   lastbench: { w: 2, h: 1, block: 1, label: "Shoemaker's bench" }, cuttingtable: { w: 2, h: 1, block: 1, label: 'Cutting table' }, grindstone: { w: 1, h: 1, block: 1, label: 'Grindstone' },
   dipframe: { w: 2, h: 1, block: 1, label: 'Candle frame' }, workbench: { w: 2, h: 1, block: 1, label: 'Workbench' }, staves: { w: 1, h: 1, block: 1, label: 'Staves and hoops' }, clothshelf: { w: 2, h: 1, block: 1, tall: 1, label: 'Cloth shelves' },
@@ -841,6 +841,16 @@ export function planInterior(H, opt = {}) {
 
     if (trade === 'apothecary') { const q = F0.rooms.find((z) => z.t === 'shop' || z.t === 'workshop'); if (q) placeOn(F0, q, 'medchest', (cs) => cs.every(([, y]) => y > 0)) || placeOn(F0, q, 'medchest') || drop(F0, (p) => p.room === q.id && ['shelf', 'basket', 'stool'].includes(p.type) && !p.kept) || placeOn(F0, q, 'medchest'); }
   }
+  // a present-day home is not the medieval house with new models in the old slots (QC modern panel 2026-12-30): no firewood,
+  // troughs, casks, forms or tubs, no chimney stacks upstairs, beds for the old pallets, and a bath or a shower in every bathroom
+  function modernise(fl) {
+    const I = (x, y) => y * Wi + x, drop = (F, pred) => { for (const p of F.props.filter(pred)) for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) F.occ[I(p.x + i, p.y + j)] = 0; F.props = F.props.filter((p) => !pred(p)); };
+    const OLD = new Set(['woodpile', 'trough', 'stillage', 'form', 'tub', 'hoodhearth', 'choppingblock', 'staves', 'timber']);
+    for (const F of fl) { drop(F, (p) => OLD.has(p.type) || (F.f > 0 && p.type === 'stack') || (F.f >= 0 && (p.type === 'sack' || p.type === 'barrel') && F.rooms[p.room]?.t !== 'goods')); for (const p of F.props) { if (p.type === 'pallet') p.type = 'bed'; if (p.type === 'cupboard' && F.rooms[p.room]?.t !== 'kitchen') p.type = 'shelf'; } }   // (the kit's cupboard is a fridge: a bookcase outside the kitchen)
+    const rb = rngOf(seed * 7919 + 29); rb(); rb(); rb();
+    for (const F of fl) for (const q of F.rooms) if (q.t === 'closet') { const tub = rb() < .55 ? placeOn(F, q, 'bathtub') : null; if (!tub) placeOn(F, q, 'shower');
+      if (!F.props.some((p) => p.room === q.id && p.type === 'washstand')) placeOn(F, q, 'washstand'); }
+  }
   // the baker's oven: masonry against an outer wall, never a timber partition, its own stack rising through every floor above
   // (QC panels 2026-12-30: a domed oven against the shop partition with a pipe for a flue)
   function bakeOven(F0, q) {
@@ -1006,7 +1016,7 @@ export function planInterior(H, opt = {}) {
   checks.fails.push(...fails.filter((x, i, a) => a.indexOf(x) === i && best.floors.some(() => true)).slice(0, 0));
   // a one-storey house that cannot bed everyone gets a sleeping loft after all
   if (!checks.ok && st0 === 1 && !loft && P.length >= 3 && !opt.forceLoft && checks.fails.some((x) => x.startsWith('beds for'))) return planInterior(H, { ...opt, forceLoft: true });
-  if (opt.kit === 'eastern') easternise(fl);
+  if (opt.kit === 'eastern') easternise(fl); else if (['modern', 'cyber', 'space'].includes(opt.kit) && modern) modernise(fl);
   // what's on the shop's shelves, counter and tables: the trade's own wares (the 3D builder lays them out)
   if (trade) for (const F of best.floors) for (const p of F.props) { const q = F.rooms.find((r) => r.id === p.room); if (q && ['shop', 'workshop'].includes(q.t) && ['shelf', 'counter', 'table'].includes(p.type)) p.goods = trade;
     if (q && (ctx.inn || ctx.ale) && ['hall', 'buttery'].includes(q.t) && ['shelf', 'table', 'longtable', 'hatch'].includes(p.type)) p.goods = 'inn'; }
