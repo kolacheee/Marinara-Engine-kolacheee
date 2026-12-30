@@ -700,7 +700,12 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
         : []),
     ];
     return (
-      <FightMenu title={text(picked.label)} note={chanceOf(t, picked.chance)} commands={commands} onBack={clear}>
+      <FightMenu
+        title={text(picked.label)}
+        note={chanceOf(t, (added.length === 1 && extras?.find((one) => one.id === added[0])?.makes) || picked.chance)}
+        commands={commands}
+        onBack={clear}
+      >
         {picked.text ? <p className="gm-cya-read">{text(picked.text)}</p> : null}
         {picked.words ? (
           <label className="gm-cya-say">

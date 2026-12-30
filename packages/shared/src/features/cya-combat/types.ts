@@ -159,6 +159,8 @@ export interface CyaOption {
   /** What it costs and how likely it is, in words the rules use. "worst:2d6" is two dice, of which the lower counts. */
   cost?: string;
   chance?: string;
+  /** What it makes of the chance of what it is added to. */
+  makes?: string;
   /** Why it cannot be picked now. */
   off?: string;
   /** Whoever picks it may say it in their own words: how they leave, what the wound is. */

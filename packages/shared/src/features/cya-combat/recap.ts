@@ -108,6 +108,8 @@ export function cyaRecapLines(fight: CyaState): string[] {
       });
     else if (entry.code === "loses_turn")
       deeds.push({ text: `round ${entry.round}, ${name(entry.actor)} loses the turn` });
+    else if (entry.code === "held")
+      deeds.push({ text: `round ${entry.round}, ${name(entry.target)} has hold of ${name(entry.actor)} for a turn` });
     else if (entry.code === "marks" && deed?.with)
       deed.with.push(
         `${entry.actor === deed.actor ? "" : `${name(entry.actor)} `}${entry.values?.counter} ${entry.values?.by}`,

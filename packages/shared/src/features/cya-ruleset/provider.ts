@@ -383,9 +383,9 @@ export class RulesetCyaProvider implements CyaProvider {
     // Held: what they do is done to whoever has hold of them, or with nobody but themselves.
     return offers.flatMap((offer) => {
       const { def, menu } = offer;
-      if (def.at === "zone" || offer.place || offer.built === "run") return [];
-      // (running is no way out of somebody's grip: what is aimed at them is)
-      if (!menu.targets) return menu.off === "reach" || def.group === "leave" ? [] : [offer];
+      // (neither running nor slipping away is a way out of somebody's grip: what is done to them is)
+      if (def.at === "zone" || offer.place || offer.built === "run" || def.group === "leave") return [];
+      if (!menu.targets) return menu.off === "reach" ? [] : [offer];
       const ids = menu.targets.ids.filter(
         (id) => id === grip || ctx.state.openings.some((one) => one.id === id && one.on === grip),
       );
@@ -440,7 +440,13 @@ export class RulesetCyaProvider implements CyaProvider {
       const choices = def.check ? fighters.choices(unit, def.check, over.arm) : [];
       const best = choices[0];
       const hurt = targets.some((id) => this.wounded(ctx.unit(id) ?? unit));
-      const extras = this.extras(unit, def, choices, over.arm, hurt);
+      const extras = this.extras(unit, def, choices, over.arm, hurt).map((extra) => {
+        // What the roll comes to with it, for the player to weigh.
+        const adds = def.extras?.find((one) => one.id === extra.id);
+        return adds && best && unit.run === "player" && (adds.dice || adds.bonus || adds.dark)
+          ? { ...extra, makes: `${best.label} ${this.chance(unit, def, best.value, over.arm, adds)}` }
+          : extra;
+      });
       // Only a player reads them.
       const chances =
         best && unit.run === "player" && def.at !== "zone" ? this.chances(ctx, unit, def, best, targets, over.arm) : {};
@@ -645,6 +651,12 @@ export class RulesetCyaProvider implements CyaProvider {
         cyaDistance(state, unit.at, one.at) > (def.reach ?? 0) &&
         !(def.needs && def.needs.on !== "actor" && this.fighters.holds(one, def.needs.condition) === !!def.needs.not),
     );
+  }
+
+  /** Whether what a move did to somebody's next roll is on them still. */
+  private lies(by: CyaUnit, def: RulesetCyaAction, effect: RulesetCyaEffect, target: CyaUnit): boolean {
+    const key = `${by.id}:${def.id}:${effect.next!.for}`;
+    return !!fighterData(target).leans?.some((one) => one.key === key);
   }
 
   private held(unit: CyaUnit): boolean {
@@ -1026,7 +1038,18 @@ export class RulesetCyaProvider implements CyaProvider {
     if (moves.length) {
       if (foe) {
         const surely = cyaResolve(unit);
-        const picked = drawBy(ctx, this.likely(ctx, unit, moves, offers), (one) => Math.pow(one.score, surely));
+        const likely = this.likely(ctx, unit, moves, offers);
+        // What still lies on somebody from this very move would only be said again.
+        const fresh = likely.filter((one) => {
+          const { def, move } = offers.get(one.action.id)!;
+          const does = [...(def.win ?? []), ...(move?.also ?? [])];
+          return (
+            !does.length ||
+            !one.target ||
+            !does.every((effect) => effect.next && this.lies(unit, def, effect, one.target!))
+          );
+        });
+        const picked = drawBy(ctx, fresh.length ? fresh : likely, (one) => Math.pow(one.score, surely));
         cyaDid(unit, picked.action.id);
         return { action: picked.action.id, ...(picked.target ? { targets: [picked.target.id] } : {}) };
       }
@@ -1628,9 +1651,21 @@ export class RulesetCyaProvider implements CyaProvider {
   }
 
   /** How an action's roll stands for somebody, with what is on them just now. */
-  private chance(unit: CyaUnit, def: RulesetCyaAction, value: number, arm?: CyaArm): string {
+  private chance(
+    unit: CyaUnit,
+    def: RulesetCyaAction,
+    value: number,
+    arm?: CyaArm,
+    more: { bonus?: number; dice?: number; dark?: number } = {},
+  ): string {
     const { bonus, dice, dark } = this.lean(unit, "actions", false, arm?.range !== undefined, undefined, value);
-    return cyaChance(this.definition, value + bonus, dice, 1, dark + (def.dark ?? 0));
+    return cyaChance(
+      this.definition,
+      value + bonus + (more.bonus ?? 0),
+      dice + (more.dice ?? 0),
+      1,
+      dark + (def.dark ?? 0) + (more.dark ?? 0),
+    );
   }
 
   private lean(
@@ -1663,8 +1698,11 @@ export class RulesetCyaProvider implements CyaProvider {
       }
     // A dark die takes the place of a light one that is lost. Where there is none left to lose nothing takes its place, or
     // whoever failed twice would throw better for it (Sonnet Trophy playtest, 2026-12-30).
-    if (base !== undefined && this.definition.resolution.kind === "dice-highest")
+    // What is lost goes no lower than none, so a die that is paid for is a die in hand.
+    if (base !== undefined && this.definition.resolution.kind === "dice-highest") {
       sum.dark = Math.max(0, sum.dark + Math.min(0, base + sum.dice));
+      sum.dice = Math.max(sum.dice, -base);
+    }
     return sum;
   }
 
@@ -2587,10 +2625,14 @@ export class RulesetCyaProvider implements CyaProvider {
     const data = fighterData(unit);
     if (typeof data.foe?.health !== "number") return;
     data.left = Math.min(data.foe.health, (data.left ?? data.foe.health) - by);
-    if (data.left <= 0) return cyaTakeOut(ctx, unit, "gone");
     // Two steps from one roll are told once.
     const last = ctx.state.log.at(-1);
-    if (last?.code === "steps" && last.actor === unit.id) last.values = { left: data.left };
+    const told = last?.code === "steps" && last.actor === unit.id;
+    if (data.left <= 0) {
+      if (told) ctx.state.log.pop();
+      return cyaTakeOut(ctx, unit, "gone");
+    }
+    if (told) last.values = { left: data.left };
     else ctx.log({ actor: unit.id, code: "steps", values: { left: data.left }, tone: by > 0 ? "good" : "bad" });
   }
 
