@@ -5706,6 +5706,11 @@ export function createGenerationRunner(
                 : { model: conn.model, provider: conn.provider, accountName: mainAccountName };
           },
           chatMode,
+          afterFight:
+            chatMode === "game" &&
+            /\[combat_result\]/iu.test(
+              [...chatMessages].reverse().find((message: any) => message.role === "user")?.content ?? "",
+            ),
           chatParameters: chatMeta.chatParameters,
           managedParameterDefinitions,
           modelAccessPolicy,
