@@ -63,8 +63,10 @@ export function planGuild(gh, opt = {}) {
   const f0 = { f: 0, rooms: R0, doors: d0, windows: w0.map((w) => ({ kind: 'win', ...w })), props: p0, stair: sp(0) };
 
   // ---- first floor: the hall (screens passage, hall, dais), the council chamber beyond the dais, the treasury off the council chamber
-  const hx1 = E - 6, R1 = [{ id: 0, t: 'hall', x0: 0, y0: 0, x1: hx1, y1: N }, { id: 1, t: 'council', x0: hx1 + 1, y0: 5, x1: E, y1: N }, { id: 2, t: 'treasury', x0: hx1 + 1, y0: 0, x1: E, y1: 4 }];
-  const in1 = (x, y) => x <= hx1 ? 0 : y >= 5 ? 1 : 2, d1 = [{ e: `v,${hx1 + 1},${N - 2}`, a: 0, b: 1 }, { e: `h,${hx1 + 3},5`, a: 2, b: 1 }];
+  // (the town hall's records want a room of their own: a deeper muniment room with the presses, the jury room beyond the bar; QC round 2,
+  // 2026-12-30: its upper floor matched the guildhall's wall for wall)
+  const ty = kind === 'town' ? 7 : 5, hx1 = E - 6, R1 = [{ id: 0, t: 'hall', x0: 0, y0: 0, x1: hx1, y1: N }, { id: 1, t: kind === 'town' ? 'jury' : 'council', x0: hx1 + 1, y0: ty, x1: E, y1: N }, { id: 2, t: kind === 'town' ? 'muniment' : 'treasury', x0: hx1 + 1, y0: 0, x1: E, y1: ty - 1 }];
+  const in1 = (x, y) => x <= hx1 ? 0 : y >= ty ? 1 : 2, d1 = [{ e: `v,${hx1 + 1},${N - 2}`, a: 0, b: 1 }, { e: `h,${hx1 + 3},${ty}`, a: 2, b: 1 }];
   const p1 = [], P1 = mkP(p1, in1), scr = 3;
   // the screen across the low end, two openings, the gallery over the passage; the passage keeps the stair head clear
   for (let y = 0; y <= N; y++) if (y !== 2 && y !== N - 2) P1('hallscreen', scr, y, 1, 1, 1, { end: y === 0 ? 's' : y === N ? 'n' : '' });
@@ -85,13 +87,14 @@ export function planGuild(gh, opt = {}) {
   P1('longtable', hx1 + 3, 9, 1, 3, 1, { nochair: 1 }); P1('form', hx1 + 2, 9, 1, 3, 1); P1('form', hx1 + 4, 9, 1, 3, 3); P1('chairstate', hx1 + 3, 12, 1, 1, 2);
   P1('form', hx1 + 2, N, 2, 1, 0); P1('form', E, 7, 1, 2, 3); P1('fireplace', E, 10, 1, 2, 3); P1('cupboard', hx1 + 5, N, 1, 1, 0); P1('hanging', hx1 + 1, N, 3, 1, 0, { walk: 1, doom: 1 });
   // treasury: the town chest with its three locks, the plate coffer, a press for the charters
-  P1('townchest', hx1 + 1, 0, 2, 1, 2); P1('coffer', E, 0, 1, 1, 2); P1('cupboard', E, 3, 1, 1, 3);
+  if (kind === 'town') { P1('townchest', hx1 + 1, 0, 2, 1, 2); for (const y of [1, 3, 5]) P1('cupboard', E, y, 1, 1, 3); P1('cupboard', hx1 + 1, 3, 1, 1, 1); P1('desk', hx1 + 3, 3, 1, 1, 0); P1('chair', hx1 + 3, 4, 1, 1, 2); P1('chest', E - 1, 0, 1, 1, 2); }
+  else { P1('townchest', hx1 + 1, 0, 2, 1, 2); P1('coffer', E, 0, 1, 1, 2); P1('cupboard', E, 3, 1, 1, 3); }
   const w1 = [];
   for (let u = 0; u < W; u++) w1.push({ side: 'f', i: 3 * u + 1, kind: 'win' });
   for (const x of [5, 8, 11]) w1.push({ side: 'b', i: x, kind: 'win' });
   w1.push({ side: 'r', i: 7, kind: 'win' }, { side: 'b', i: E - 1, kind: 'win' }, { side: 'l', i: 8, kind: 'win' });
   const f1 = { f: 1, rooms: R1, doors: d1, windows: w1, props: p1, stair: sp(1) };
-  const ZN = { stairbay: 'Stair turret', store: 'Store', undercroft: kind === 'guild' ? 'Meeting hall' : 'Market hall', gaol: 'Lock-up', tollhouse: 'Toll house', hall: kind === 'guild' ? 'Guild hall' : 'Court hall', council: 'Council chamber', treasury: 'Treasury' };
+  const ZN = { stairbay: 'Stair turret', store: 'Store', undercroft: kind === 'guild' ? 'Meeting hall' : 'Market hall', gaol: 'Lock-up', tollhouse: 'Toll house', hall: kind === 'guild' ? 'Guild hall' : 'Court hall', council: 'Council chamber', treasury: 'Treasury', jury: 'Jury room', muniment: 'Muniment room' };
   const zone = (f, x, y) => { if (f === 0 && kind === 'guild' && x >= E - 5 && x > 2) return ['Guild chapel', 'Undercroft'];
     if (f === 1 && x <= hx1) return x < scr ? ['Screens passage', 'Hall'] : x >= dx0 ? ['Dais', 'High end of the hall'] : null; return null; };
   return { H: { id: 'guild', W, D, st, gable: false }, kind: 'guildhall', civic: kind, tier: 'civic', Wi, Di, st, P: [], floors: [f0, f1], yard: null, core, doorX, trade: null, wallH0: null,

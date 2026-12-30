@@ -28,11 +28,16 @@ const RUGS = { medieval: [['#7c2f2a', '#c49a52', '#2f3f52', '#d8c8a4'], ['#2f4a5
   scrap: [['#5f5a40', '#8f8460', '#6c4030', '#a59872'], ['#4d5450', '#80806c', '#7c5a34', '#948c74']], eastern: [['#6d2c28', '#cfae62', '#2d4a52', '#e2d2a8'], ['#2c4a56', '#d0b26a', '#7a322c', '#e4d8b4']] };
 const hex6 = (c) => '#' + c.toString(16).padStart(6, '0');
 function rug(set, k, w, h, cloth) { const P = RUGS[set] || RUGS.medieval, i = k % P.length, [f, b, a, l] = cloth ? [hex6(cloth[k % 2]), hex6(cloth[2 + k % 2]), hex6(cloth[(k + 1) % 2]), hex6(cloth[4])] : P[i];
-  return art('rug-' + set + (cloth ? f + b + a + l : i), w, h, (px, W, H, rnd) => {
+  const pat = (k >>> 3) % 4;   // the field's pattern: medallions, a lattice, kilim bands or one great medallion (QC round 2: one rug everywhere)
+  return art('rug-' + set + (cloth ? f + b + a + l : i) + 'p' + pat, w, h, (px, W, H, rnd) => {
     px(f, 0, 0, W, H); px(b, 2, 2, W - 4, H - 4); px(a, 4, 4, W - 8, H - 8); for (let x = 6; x < W - 6; x += 4) { px(l, x, 5, 2, 1); px(l, x, H - 6, 2, 1); } for (let y = 6; y < H - 6; y += 4) { px(l, 5, y, 1, 2); px(l, W - 6, y, 1, 2); }
     px(b, 7, 7, W - 14, H - 14); px(f, 8, 8, W - 16, H - 16);
     if (set === 'modern' || set === 'space') { for (let y = 10; y < H - 10; y += 6) px(i ? l : b, 10, y, W - 20, 2); }
     else if (set === 'cyber') { for (let d = 0; d < W + H; d += 9) for (let y = 9; y < H - 9; y++) { const x = d - y; if (x > 8 && x < W - 9) px(l, x, y); } px(a, W / 2 - 8, H / 2 - 1, 16, 2); }
+    else if (pat === 1) { for (let y = 10; y < H - 10; y += 6) for (let x = 10 + ((y / 6) % 2) * 3; x < W - 10; x += 6) { px(b, x, y, 2, 2); px(l, x + 1, y - 1, 1, 1); px(l, x + 1, y + 2, 1, 1); } }
+    else if (pat === 2) { for (let y = 10, j = 0; y < H - 10; y += 4, j++) { px([b, a, l][j % 3], 9, y, W - 18, 2); if (j % 3 === 1) for (let x = 11; x < W - 11; x += 5) px(f, x, y, 2, 2); } }
+    else if (pat === 3) { const cx = Math.floor(W / 2), cy = Math.floor(H / 2), r = Math.min(H / 2 - 9, W / 2 - 9); for (const [q, c] of [[r, b], [r - 2, a], [r - 5, l], [r - 7, f], [r - 10, b]]) for (let y = -q; y <= q; y++) if (q > 0) px(c, cx - Math.round((q - Math.abs(y)) * W / H), cy + y, Math.round((q - Math.abs(y)) * 2 * W / H), 1);
+      for (const [x, y] of [[9, 9], [W - 15, 9], [9, H - 15], [W - 15, H - 15]]) { px(b, x, y, 6, 6); px(a, x + 2, y + 2, 2, 2); } }
     else { const n = Math.max(1, Math.round((W - 16) / (H - 12))); for (let m = 0; m < n; m++) { const cx = Math.floor(8 + (m + .5) * (W - 16) / n), cy = Math.floor(H / 2), r = Math.min(H / 2 - 10, (W - 16) / n / 2 - 2); for (const [q, c] of [[r, b], [r - 1, a], [r - 4, l], [r - 5, f], [r - 8, b]]) for (let y = -q; y <= q; y++) if (q > 0) px(c, cx - (q - Math.abs(y)), cy + y, (q - Math.abs(y)) * 2 + 1, 1); }
       for (let x = 12; x < W - 10; x += 8) { px(b, x, 10, 2, 2); px(b, x, H - 12, 2, 2); } }
     if (set === 'scrap') for (let q = 0; q < 5; q++) px(['#3e3a30', '#6a604a'][q % 2], rnd() * W, rnd() * H, 4 + rnd() * 7, 3 + rnd() * 5);
