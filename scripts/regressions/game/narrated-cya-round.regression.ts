@@ -134,6 +134,19 @@ const actionOf = (round: Round, name: string, label: RegExp) =>
   }
 }
 
+// With nobody of the party up the fight is lost: its foes stand, and no action is thrown for anybody.
+{
+  const game = table(make(under()));
+  const live: RulesetLiveStates = {
+    ada: { pools: { hp: { value: 0 } } },
+    bo: { pools: { hp: { value: 0 } } },
+  } as never;
+  const round = await game.round([{ name: "Ghoul 1", kind: "ghoul" }], "l", { live, asked: "Ada strikes" });
+  assert.match(toldRoundText(round), /NOBODY OF THE PARTY CAN ACT/u);
+  const { over, shown } = writeToldRound(round, "It drags them off. [state: exploration]");
+  assert.ok(over && shown.foes[0]!.left > 0, "a foe who won is not out of the fight");
+}
+
 // ── Stress, consequences and aspects ──
 {
   const game = table(make(sum()));

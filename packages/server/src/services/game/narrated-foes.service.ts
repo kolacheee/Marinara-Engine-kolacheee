@@ -1297,6 +1297,66 @@ export function narratedDreadText(
   return `THE SIGHT OF ${worst.name.toUpperCase()} is not in the results above, and these have not rolled for it yet. As the reply begins, write exactly: ${watching.map((card) => `[skill_check: skill="${save.label}" who="${card.name}" stakes="${worst.dread}"]`).join(" ")}. The Engine rolls it and writes what is lost on the sheets.`;
 }
 
+/**
+ * Who still lies there once a fight told by Choose Your Action rules is over, and what helps them: the story steadied a
+ * dying friend and the sheet had them dying on, and somebody unconscious simply came round.
+ */
+export function narratedLyingText(party: Pick<NarratedParty, "definition" | "cards" | "live">): string {
+  const { definition } = party;
+  const { cya, sheet } = definition;
+  if (definition.combat || cya?.health.how !== "pool") return "";
+  const { health } = cya;
+  const labelOf = (id: string) => sheet.live.conditions.find((one) => one.id === id)?.label;
+  const lying = new Set(
+    [health.zero, health.zeroMajor, health.major?.fails].flatMap((one) =>
+      one && one.out !== "dead" ? (one.conditions ?? []) : [],
+    ),
+  );
+  const live = Object.fromEntries(Object.entries(party.live ?? {}).map(([name, one]) => [nameKey(name), one]));
+  const pool = sheet.live.pools.find((one) => one.id === health.pool)?.label;
+  const down = party.cards.flatMap((card) => {
+    const held = live[nameKey(card.name)]?.conditions ?? [];
+    const on = held.filter((id) => lying.has(id) && !(health.dead ?? []).includes(id));
+    return on.length ? [{ name: card.name, on }] : [];
+  });
+  if (!down.length) return "";
+  const helps = (name: string, on: readonly string[]) =>
+    cya.actions.flatMap((action) => {
+      if (!action.fallen || !action.check) return [];
+      const { needs } = action;
+      if (needs && on.includes(needs.condition) === !!needs.not) return [];
+      const skills = (action.check.skills ?? []).flatMap(
+        (id) => sheet.skills.find((one) => one.id === id)?.label ?? [],
+      );
+      const won = [action.win ?? []].flat();
+      const off = won.flatMap(({ condition }) => (condition?.off && on.includes(condition.id) ? [condition.id] : []));
+      if (!skills.length || !off.length) return [];
+      const steadied = won.some(({ steady }) => steady) ? health.zero.states : undefined;
+      const tags = [
+        ...off.map((id) => `[sheet: who="${name}" op="condition" condition="${labelOf(id)}" state="off"]`),
+        ...won.flatMap(({ heal }) =>
+          heal && /^\d+$/u.test(String(heal)) && pool
+            ? [`[sheet: who="${name}" op="restore" pool="${pool}" amount="${heal}"]`]
+            : [],
+        ),
+        ...Object.entries(steadied ?? {}).flatMap(([id, value]) => {
+          const state = sheet.live.states?.find((one) => one.id === id)?.label;
+          return state ? [`[sheet: who="${name}" op="state" state="${state}" value="${value}"]`] : [];
+        }),
+      ];
+      return [
+        `${action.label} (a check of ${skills.join(" or ")} by somebody who is up): once it succeeds, write ${tags.join(" ")}`,
+      ];
+    });
+  return [
+    "WHO STILL LIES THERE. They do nothing and say nothing, whatever the player asks of them, and nobody comes round merely because the story goes on:",
+    ...down.map(({ name, on }) =>
+      `- ${name} (${on.flatMap((id) => labelOf(id) ?? []).join(", ")}). ${helps(name, on).join(". ")}`.trim(),
+    ),
+    "When hours of rest or a stranger's care bring somebody round, write their conditions off in that same reply.",
+  ].join("\n");
+}
+
 /** The same for a game, from its replies so far. Never in the way of a reply: what goes wrong is logged, and nothing is said. */
 export async function narratedFoesText(
   db: DB,
@@ -1314,7 +1374,11 @@ export async function narratedFoesText(
   round?: ToldRound;
 }> {
   const fight = narratedFightNow(replies);
-  if (!fight) return { text: narratedFoughtText(replies) };
+  if (!fight) {
+    const fought = narratedFoughtText(replies);
+    const sheets = fought ? await loadGameRulesetSheetContext(db, chatId) : null;
+    return { text: [fought, sheets ? narratedLyingText({ ...sheets, live }) : ""].filter(Boolean).join("\n\n") };
+  }
   try {
     const [bestiary, sheets] = [await gameRulesetBestiary(meta, true), await loadGameRulesetSheetContext(db, chatId)];
     if (!bestiary || !sheets || (!bestiary.creatures.length && !bestiary.definition.combat?.threat?.tiers?.length))

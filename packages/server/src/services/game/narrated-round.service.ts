@@ -1772,6 +1772,11 @@ export function toldRoundText(round: ToldRound): string {
         : 'In one reply each of them takes one action and at most one bonus action. An action with several attacks makes all of them, in one [act: ...]: at="Orc 1" for all of them at one foe, at="Orc 1, Orc 2" for the first at one and the rest at the other. Tell every one of them, hit or miss.') +
       " Everything on the list is at hand, its weapons too, whatever the inventory says." +
       " Write no [sheet: ...] command for what an [act: ...] costs, harms or heals: the Engine writes it.",
+    ...(round.party.every(({ down }) => down)
+      ? [
+          "NOBODY OF THE PARTY CAN ACT. Whatever the player asks of them does not happen: say so, and why. The fight is lost: tell what the foes do with them, and end it with another [state: ...].",
+        ]
+      : []),
     ...(round.shaken?.length
       ? [
           `BEFORE ANYTHING ELSE, each of these had a save against what holds them. Tell it: ${round.shaken
@@ -2322,10 +2327,15 @@ export function writeToldRound(round: ToldRound, told: string): ToldRoundWritten
         if (blow.self) left.set(foe.id, Math.max(0, left.get(foe.id)! - blow.self));
       }
   }
+  // Nobody of the party was up in it: the fight is lost, its foes stand, and whoever lies dying is asked all the same.
+  const lost = ended && !healed.size && round.party.every(({ id, down, raised }) => (down || raised) && !saved.has(id));
   for (const { member, said, going } of round.ends ?? [])
     if (going && !ended) lines.push({ who: member, what: said, results: [] });
   for (const one of (round.ends ?? []).filter(({ going }) => !going || !ended))
-    if (!one.unlessSaved || (!ended && !saved.has(one.id))) sheet.push(...one.sheet);
+    if (!one.unlessSaved || ((!ended || lost) && !saved.has(one.id))) {
+      sheet.push(...one.sheet);
+      if (one.unlessSaved) lines.push({ who: one.member, what: one.said, results: [] });
+    }
   const up = round.foes.filter(standsYet);
   // What the reply wrote for the same wounds, costs and healing is the Engine's now.
   const kinds = new Set(round.foes.flatMap((foe) => words(toldFoeKind(foe.name))));
@@ -2357,7 +2367,11 @@ export function writeToldRound(round: ToldRound, told: string): ToldRoundWritten
   const shown: GameFightRound = {
     lines,
     // (once the story has ended the fight, whoever still stood has left it)
-    foes: round.foes.map((foe) => ({ name: foe.name, left: ended ? 0 : (left.get(foe.id) ?? 0), max: foe.max })),
+    foes: round.foes.map((foe) => ({
+      name: foe.name,
+      left: ended && !lost ? 0 : (left.get(foe.id) ?? 0),
+      max: foe.max,
+    })),
   };
   if (ended || (!up.length && !joined.length)) {
     // What was put on somebody for the fight is over with it.
