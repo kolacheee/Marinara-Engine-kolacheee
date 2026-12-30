@@ -1,4 +1,4 @@
-import { gamePartyRoster, rulesetAdvancementTurnStart } from "./ruleset-sheet-turn.service.js";
+import { gameInventoryTurnStart, gamePartyRoster, rulesetAdvancementTurnStart } from "./ruleset-sheet-turn.service.js";
 import {
   rulesetAttackDice,
   rulesetAttackNamed,
@@ -72,7 +72,6 @@ import {
   type RulesetValueRef,
   type SkillCheckResult,
   type SkillCheckTag,
-  normalizeGameInventoryStacks,
   rulesetCardItems,
   rulesetCheckEffects,
   rulesetCheckRollMode,
@@ -525,7 +524,7 @@ export async function loadSkillCheckModifierContext(
       const itemsOf = book
         ? rulesetCardItems(
             book,
-            normalizeGameInventoryStacks(meta.gameInventory),
+            await gameInventoryTurnStart(db, meta, regenerateMessageId),
             cards.map((card) => trimmedStringOrEmpty(card.name)),
             playerCard ? trimmedStringOrEmpty(playerCard.name) : null,
           )

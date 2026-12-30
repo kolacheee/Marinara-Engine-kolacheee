@@ -36,7 +36,6 @@ import {
   cyaRulesetProvider,
   type GameFightLine,
   type RulesetCombatant,
-  type GameInventoryStack,
   type RulesetCatalogEntriesById,
   type RulesetDefinition,
   type RulesetEncounterState,
@@ -1416,8 +1415,8 @@ export async function narratedFoesText(
   live: RulesetLiveStates | null,
   /** What the player just wrote. */
   said?: string,
-  /** The bag the turn starts with, and the reply it tells anew. */
-  turn: { carried?: GameInventoryStack[]; regenerateMessageId?: string | null } = {},
+  /** The reply told anew, whose turn starts from the bag as it was. */
+  regenerateMessageId?: string | null,
 ): Promise<{
   text: string;
   saves?: NarratedSave[];
@@ -1434,7 +1433,7 @@ export async function narratedFoesText(
   try {
     const [bestiary, sheets] = [
       await gameRulesetBestiary(meta, true),
-      await loadGameRulesetSheetContext(db, chatId, undefined, turn.regenerateMessageId, undefined, turn.carried),
+      await loadGameRulesetSheetContext(db, chatId, undefined, regenerateMessageId),
     ];
     if (!bestiary || !sheets || (!bestiary.creatures.length && !bestiary.definition.combat?.threat?.tiers?.length))
       return { text: "" };
