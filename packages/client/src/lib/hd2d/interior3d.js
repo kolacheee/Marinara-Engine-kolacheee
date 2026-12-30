@@ -574,8 +574,12 @@ let PALNOW = null;   // the building's own palette (palette.js) while its interi
 const TWENTIES = { serverrack: 'cupboard', cubicle: 'desk', holotable: 'longtable', carlift: 'carfloor', forklift: 'trolley', palletrack: 'shelving', ticketgate: 'form', departures: 'board', coffeebar: 'counter', djbooth: 'piano', shower: 'washstand', bin: 'barrel', speaker: null };
 function inTwenties(pl) { const tall = (pl.st || 1) >= 4 && /hotel|apartments|office|bank/.test(pl.kind || pl.venue || '');
   return { ...pl, floors: (pl.floors || []).map((F) => ({ ...F, props: (F.props || []).flatMap((p) => { if (p.type === 'lift' && !tall) return []; if (pl.tier === 'poor' && (p.type === 'bathtub' || p.type === 'wcstall')) return p.type === 'bathtub' ? [{ ...p, type: 'washtub', w: 1, h: 1 }] : [];   /* a worker's house washes in a tin tub by the copper; the WC is out in the yard */ if (!(p.type in TWENTIES)) return [p]; const t = TWENTIES[p.type]; return t ? [{ ...p, type: t }] : []; }) })) }; }
+// a station has no water to fill a bath and no road for a bicycle (QC space panel 2026-12-30: sixteen bathtubs in one hotel)
+const SPACE_SWAP = { bathtub: 'shower', bikerack: 'shelf', bin: 'crate', settle: 'bench', barrel: 'crate', sack: 'crate', bale: 'crate', basket: 'crate', wheel: null, hearth: null, candlestand: null };
+function inSpace(pl) { return { ...pl, floors: (pl.floors || []).map((F) => ({ ...F, props: (F.props || []).flatMap((p) => !(p.type in SPACE_SWAP) ? [p] : SPACE_SWAP[p.type] === null ? [] : [{ ...p, type: SPACE_SWAP[p.type], ...(p.type === 'bathtub' ? { w: 1, h: 1 } : {}) }]) })) }; }
 export function buildInterior(pl, opt = {}) {
   if (opt.kit === 'modern' && kitPeriod() === 'twenties') pl = inTwenties(pl);
+  if (opt.kit === 'space') pl = inSpace(pl);
   const K = opt.kit ? makeKit(opt.kit, { box, cyl, flame, build, fitTo, SZ, pal: opt.palette === false ? null : kitPalette(opt.kit, pl) }) : null;
   if (!K) { if (opt.palette === false) return buildInterior0(pl, opt); const P = medievalPalette(pl), I = inPalette(P, () => buildInterior0(pl, opt)); I.palette = P; return I; }
   return inKit(K, () => buildInterior0(K.posts ? pl : { ...pl, posts: false }, { ...(K.stair && !opt.stair ? { ...opt, stair: K.stair } : opt), ladder: K.ladder || null, dress: K }));
@@ -764,7 +768,7 @@ function buildInterior0(pl, opt = {}) {
     // stairs
     const S = F.stair || {}, ck = oneKind(coreKind(S));
     if ((S.block || []).length) { g.add(stairMesh(S, kind === 'cellar' ? 'ladder' : ck, 0, F)); for (const [x, y] of S.block) L.block.add(x + ',' + y); }
-    if ((S.well || []).length && F.f > 0) { const below = pl.floors.find((q) => q.f === F.f - 1); if (below) g.add(stairMesh(below.stair, oneKind(coreKind(below.stair)), -SH, below, true));
+    if ((S.well || []).length && F.f > 0) { const below = pl.floors.find((q) => q.f === F.f - 1); if (below) { const sm = stairMesh(below.stair, oneKind(coreKind(below.stair)), -SH, below, true); for (const ch of [...sm.children]) if (!wellSet.has(Math.floor(ch.position.x) + ',' + Math.floor(Di - ch.position.z))) sm.remove(ch); g.add(sm); }   // only what shows through the well: the rest of the flight below hung outside the front wall in the cutaway (QC space panel 2026-12-30)
       for (const [x, y] of S.well) railAround(g, x, y, wellSet, F, L); }
     L.wellSet = wellSet;
     // dress the walls and the floor round the furniture (dressing.js)
