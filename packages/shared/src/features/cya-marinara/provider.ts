@@ -24,6 +24,7 @@ import {
   performMarinaraOption,
   releaseMarinaraCharge,
   startMarinaraClock,
+  type MarinaraEffect,
   type MarinaraEvent,
   type MarinaraFightContext,
   type MarinaraFighter,
@@ -315,7 +316,7 @@ function sync(state: CyaState, unit: CyaUnit): void {
             value: Math.round(fighter.mp),
             max: fighter.maxMp,
             shape: "bar" as const,
-            tone: "good" as const,
+            tone: "plain" as const,
           },
         ]
       : []),
@@ -327,7 +328,7 @@ function sync(state: CyaState, unit: CyaUnit): void {
             value: Math.round(fighter.stamina),
             max: fighter.maxStamina,
             shape: "bar" as const,
-            tone: "good" as const,
+            tone: "plain" as const,
           },
         ]
       : []),
@@ -810,6 +811,20 @@ function afterStep(ctx: CyaContext): void {
 
 // What a fighter may do
 
+/** What a blow of this kind does to each of them, shown before it is chosen. */
+const oddsOn = (actor: MarinaraFighter, effect: MarinaraEffect, ids: string[], all: readonly MarinaraFighter[]) =>
+  Object.fromEntries(
+    ids.map((id) => {
+      const { hitChance, damage } = marinaraHitNumbers(
+        actor,
+        all.find((one) => one.id === id)!,
+        effect,
+        all,
+      );
+      return [id, { hit: Math.round(hitChance), damage: Math.round(damage) }];
+    }),
+  );
+
 function optionAction(state: CyaState, actor: MarinaraFighter, option: MarinaraOption): CyaAction {
   const all = mr(state).fighters;
   const effect = option.effect;
@@ -829,7 +844,16 @@ function optionAction(state: CyaState, actor: MarinaraFighter, option: MarinaraO
     group: option.id === null || effect.kind === "damage" ? "attack" : "act",
     uses: "main",
     ...(option.cost ? { cost: `${option.cost} ${option.resource === "mp" ? "MP" : "stamina"}` } : {}),
-    ...(single ? { targets: { ids: pool, min: 1, max: 1 } } : {}),
+    ...(single
+      ? {
+          targets: {
+            ids: pool,
+            min: 1,
+            max: 1,
+            ...(effect.kind === "damage" && actor.side === "party" ? { odds: oddsOn(actor, effect, pool, all) } : {}),
+          },
+        }
+      : {}),
     extras: stanceExtras(state, actor),
     ...(crowd && area ? { off: "Too many bystanders for that here." } : {}),
     ...(single && !pool.length ? { off: "Nobody to aim it at." } : {}),
@@ -859,7 +883,9 @@ function openingAction(state: CyaState, actor: MarinaraFighter, opening: CyaOpen
   if (opening.kind === "weak-spot") {
     const family = CYA_MRPG_FAMILIES[String(opening.data?.family)]!;
     const weak = family.weak!;
-    const type = marinaraBasicAttack(actor).type;
+    const basic = marinaraBasicAttack(actor);
+    const { type } = basic;
+    const aimed = { ...basic, hitBonus: (basic.hitBonus ?? 0) - 15 };
     const off =
       weak.whileCharging && !target!.charging
         ? "Only while it readies a blow."
@@ -871,7 +897,7 @@ function openingAction(state: CyaState, actor: MarinaraFighter, opening: CyaOpen
       label: `Aim at: ${weak.label}`,
       uses: "main",
       chance: "-15 to hit",
-      targets: { ids: [target!.id], min: 1, max: 1 },
+      targets: { ids: [target!.id], min: 1, max: 1, odds: oddsOn(actor, aimed, [target!.id], all) },
       extras: stanceExtras(state, actor),
       ...(off ? { off } : {}),
     };
@@ -892,31 +918,34 @@ function openingAction(state: CyaState, actor: MarinaraFighter, opening: CyaOpen
       ...(off ? { off } : {}),
     };
   }
+  const says = (text: string) => ({ ...base, text: opening.text ?? text });
   switch (opening.kind) {
     case "drop":
       return {
-        ...base,
+        ...says("Bring it down on a foe."),
         uses: "main",
         chance: `athletics vs DC ${placeDc(state)}`,
         targets: { ids: foes, min: 1, max: 1 },
       };
     case "fire":
       return {
-        ...base,
+        ...says(
+          `Burns the foes' front row, and that side for ${CYA_MRPG_PLACE.fire.burnRounds} rounds. The fire can spread to yours.`,
+        ),
         uses: "main",
         chance: `survival vs DC ${placeDc(state)}`,
         ...(hasFire(state, actor) ? {} : { off: "Needs fire to hand." }),
       };
     case "water":
       return {
-        ...base,
+        ...says(`Drives a foe in: soaked and weak to lightning for ${CYA_MRPG_PLACE.water.turns} turns.`),
         uses: "main",
         chance: `athletics vs DC ${placeDc(state)}`,
         targets: { ids: foes, min: 1, max: 1 },
       };
     case "choke":
       return {
-        ...base,
+        ...says(`Hold it: foes have to come through you for ${CYA_MRPG_PLACE.choke.provoking} turns.`),
         uses: "main",
         ...(marinaraRowOf(actor, all) !== "front" ? { off: "Only from the front row." } : {}),
       };
@@ -927,9 +956,17 @@ function openingAction(state: CyaState, actor: MarinaraFighter, opening: CyaOpen
         text: `-${CYA_MRPG_PLACE.cover.rangedEvade} to ranged attacks on you until your next turn.`,
       };
     case "height":
-      return { ...base, uses: "main", chance: `acrobatics vs DC ${placeDc(state)}` };
+      return {
+        ...says(`Get up there: +${CYA_MRPG_PLACE.height.pct * 100}% Skill for ${CYA_MRPG_PLACE.height.turns} turns.`),
+        uses: "main",
+        chance: `acrobatics vs DC ${placeDc(state)}`,
+      };
     case "dark":
-      return { ...base, uses: "main", chance: `stealth vs DC ${placeDc(state)}` };
+      return {
+        ...says("Hide: much harder to hit until you act."),
+        uses: "main",
+        chance: `stealth vs DC ${placeDc(state)}`,
+      };
     default:
       // Footing and crowds work by themselves.
       return null;

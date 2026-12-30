@@ -292,6 +292,32 @@
 .gm-cya-do .gm-fightmenu > ul > li.is-wide {
   grid-column: 1 / -1;
 }
+/* Odds and costs share the row with the name: a long line of them left the name one letter wide. */
+.gm-cya-do .gm-fightmenu li > button > em {
+  max-width: 55%;
+  flex: 0 1 auto;
+  overflow-wrap: anywhere;
+  text-align: right;
+  text-wrap: balance;
+}
+.gm-cya-do .gm-fightmenu li > button > span {
+  min-width: 40%;
+}
+/* A row that explains itself has them under the explanation. */
+.gm-cya-do .gm-fightmenu li > button:has(> span > small):has(> em) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.125rem 0.75rem;
+}
+.gm-cya-do .gm-fightmenu li > button:has(> span > small) > em {
+  max-width: none;
+  grid-area: 2 / 1;
+  text-align: left;
+  text-wrap: wrap;
+}
+.gm-cya-do .gm-fightmenu li > button:has(> span > small):has(> em) > :nth-child(3) {
+  grid-area: 1 / 2 / span 2;
+}
 /* "Do it" stays in sight however much there is to choose from above it. */
 .gm-cya-do .gm-fightmenu > ul > li.is-main {
   position: sticky;

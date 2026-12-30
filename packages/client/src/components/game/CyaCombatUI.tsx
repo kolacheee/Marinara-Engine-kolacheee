@@ -272,7 +272,9 @@ function CyaMeterView({ meter }: { meter: CyaMeter }) {
         label={label}
         value={meter.value}
         max={meter.max}
-        className={meter.tone === "good" ? "is-hp" : meter.tone === "bad" ? "is-bad" : "is-mp"}
+        className={
+          meter.id === "stamina" ? "is-st" : meter.tone === "good" ? "is-hp" : meter.tone === "bad" ? "is-bad" : "is-mp"
+        }
       />
     );
   const stands = meter.shape === "number" ? String(meter.value) : `${meter.value}/${meter.max}`;
@@ -331,7 +333,10 @@ function CyaSide({
             {unit.at && zones.size > 1 && zones.has(unit.at) ? <small>{text(zones.get(unit.at)!)}</small> : null}
             {unit.out ? <em>{t(`game.cya.out.${unit.out}`)}</em> : null}
             {!unit.out || (side === "party" && ["down", "dying"].includes(unit.out))
-              ? unit.meters.map((meter) => <CyaMeterView key={meter.id} meter={meter} />)
+              ? // (a box somebody does not have, like Fate's second mild consequence, is not listed)
+                unit.meters
+                  .filter((meter) => meter.max > 0 || meter.shape === "number")
+                  .map((meter) => <CyaMeterView key={meter.id} meter={meter} />)
               : null}
             {unit.marks.length ? (
               <span className="gm-statuses">
@@ -549,6 +554,10 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
   }
   if (!turn) return <FightNotice text={t("game.cya.waiting")} />;
 
+  const oddsOf = (targets: CyaAction["targets"], id = "") => {
+    const odds = targets?.odds?.[id];
+    return odds && t("game.cya.odds", odds);
+  };
   const act = (action: CyaAction, targets: string[]) =>
     onSend({
       type: "act",
@@ -592,7 +601,11 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
             ?.marks.map(text)
             .join(", ") || undefined,
         note:
-          [aimed.includes(id) && t("game.cya.chosen"), targets?.walk?.includes(id) && t("game.cya.walk")]
+          [
+            aimed.includes(id) && t("game.cya.chosen"),
+            targets?.walk?.includes(id) && t("game.cya.walk"),
+            oddsOf(targets, id),
+          ]
             .filter(Boolean)
             .join(" · ") || undefined,
         disabled: busy,
@@ -642,7 +655,11 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
       .sort((a, b) => Number(!!a.off) - Number(!!b.off))
       .map((action) => ({
         id: action.id,
-        label: text(action.label),
+        // Two foes with the same opening: each row says whose it is.
+        label:
+          action.targets?.ids.length === 1 && actions.some((one) => one !== action && one.label === action.label)
+            ? [text(action.label), name(action.targets.ids[0]!)].join(": ")
+            : text(action.label),
         icon: GROUPS.find((one) => one.id === action.group)!.icon,
         detail: why(action.off) ?? (action.text && text(action.text)),
         note:
@@ -651,6 +668,8 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
             action.targets?.walk?.length === action.targets?.ids.length && action.targets && t("game.cya.walk"),
             action.cost && text(action.cost),
             chanceOf(t, action.chance),
+            // With one foe left there is nobody to choose from, and its odds stand here.
+            action.targets?.ids.length === 1 && oddsOf(action.targets, action.targets.ids[0]),
             action.damage && t("game.cya.damage", { least: action.damage[0], most: action.damage[1] }),
           ]
             .filter(Boolean)
@@ -690,7 +709,7 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
                         id: `group-${id}`,
                         label: t(`game.cya.group.${id}`),
                         icon,
-                        note: of.filter((action) => !action.off).length,
+                        note: t("game.cya.choices", { count: of.filter((action) => !action.off).length }),
                         disabled: busy,
                         onPick: () => setGroup(id),
                       },
