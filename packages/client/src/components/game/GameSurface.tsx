@@ -2971,12 +2971,26 @@ function GameSurfaceComponent({
     // the one made up from the chat's own clock and weather (below) has no id, and no quest, place or purse either
     if (roomRevision === undefined && existing?.chatId === activeChatId && existing.id) return;
     const controller = new AbortController();
+    // What the store holds once the effects below have made one from the chat's clock and weather.
+    let before = existing;
+    queueMicrotask(() => (before = useGameStateStore.getState().current));
     api
       .get<import("@marinara-engine/shared").GameState | null>(`/chats/${activeChatId}/game-state`, {
         signal: controller.signal,
       })
       .then((gs) => {
-        if (gs && !controller.signal.aborted && currentRead()) useGameStateStore.getState().setGameState(gs);
+        if (!gs || controller.signal.aborted || !currentRead()) return;
+        const now = useGameStateStore.getState().current;
+        if (roomRevision !== undefined || now?.chatId !== activeChatId) {
+          useGameStateStore.getState().setGameState(gs);
+          return;
+        }
+        // What a rest, a reply or the player's own change of the time wrote while this was under way is newer than what
+        // it read.
+        if (now.id) return;
+        const was: Partial<typeof now> = before?.chatId === activeChatId ? before : now;
+        const changed = Object.entries(now).filter(([field, value]) => value !== was[field as keyof typeof now]);
+        useGameStateStore.getState().setGameState({ ...gs, ...Object.fromEntries(changed) });
       })
       .catch(() => {
         // Aborted or offline: keep the state the store already holds.

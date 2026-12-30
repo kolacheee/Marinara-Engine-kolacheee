@@ -154,7 +154,10 @@ const under = {
     against: "at-most",
     difficultyLadder: [{ label: "Standard", dc: 0 }],
   },
-  combat: { ...definition.combat, attackRoll: { dice: { count: 1, sides: 20 } } },
+  combat: {
+    ...definition.combat,
+    attackRoll: { dice: { count: 1, sides: 20 }, advantage: true, naturals: { max: "critical-hit", min: "auto-miss" } },
+  },
 } as unknown as typeof definition;
 const old = { ruleset: buildSkillCheckRulesetContext(under, [ranger, blank], ranger) } as never as Parameters<
   typeof resolveSkillCheckWithContext
@@ -213,11 +216,26 @@ assert.doesNotMatch(JSON.stringify(arm), /The blade slips/u);
     { name: "Guidance", modifiers: [{ to: "checks", dice: "1d4" }] },
     { name: "Reach", modifiers: [{ to: "attacks", flat: 2, whenTarget: "prone" }] },
   ] as never;
-  const attack = rulesetCheckEffects(sources, null, false, undefined, true);
+  const attack = rulesetCheckEffects(sources, null, false, undefined, "weapon");
   assert.deepEqual([attack.modifiers.map((one) => one.from), attack.disadvantage], [["Blessed"], ["Poisoned"]]);
   assert.deepEqual(
     rulesetCheckEffects(sources, null).modifiers.map((one) => one.from),
     ["Guidance"],
+  );
+}
+// Each shooter pays for their own shots.
+{
+  const items = [{ item: { category: "gear", tags: ["arrow"] }, quantity: 20, worn: false, name: "Arrow" }] as never;
+  const shot = { ...read.attacks[0]!, ammo: { tag: "arrow", per: 1 } };
+  const by = (who: string) => ({ who, attack: shot, items });
+  assert.equal(
+    rulesetShotTags(
+      [by("Tamsin"), by("Tamsin"), by("Bram")],
+      '[inventory: action="remove" item="Arrow" count="1" who="Tamsin"]',
+    )
+      .match(/count="\d" who="\w+"/gu)
+      ?.join(),
+    'count="1" who="Tamsin",count="1" who="Bram"',
   );
 }
 console.log("attack checks: ok");

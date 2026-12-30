@@ -277,5 +277,17 @@ assert.match(narratedHarmText(definition), /op="damage" pool="Hit points" amount
   assert.equal(narratedPoolAttacksText(now, watch), blows, "asked again, it says the same");
   assert.equal(narratedPoolAttacksText(fight, party), "", "a system without pools has its damage told elsewhere");
 }
+// A creature keeps its type, and a long list its health.
+{
+  const names = Array.from(
+    { length: 8 },
+    (_, at) =>
+      `Foe number ${at + 1} of the long and winding company of the black banner under the hill (7 of 11 health left)`,
+  );
+  const long = narratedFightNow([`[foes: ${names.join("; ")}] [state: combat]`])!;
+  assert.equal(long.foes.length, 8);
+  assert.ok(long.foes.every(({ left }) => left === 7 / 11));
+  assert.equal(narratedFightNow(["[foes: Troll (1 of 200 health left)] [state: combat]"])!.foes[0]!.left, 1 / 200);
+}
 console.log("narrated-foes ok");
 process.exit(0);

@@ -1015,6 +1015,20 @@ function shotTags(
 /** The defense an attack is rolled against when neither its tag nor the fight says one: a foe in light armor. */
 const USUAL_DEFENSE = 12;
 
+/** The rules a tag is rolled by: an attack told in the story has the attack roll's own dice. */
+const rolledBy = (ruleset: SkillCheckRulesetContext, request: SkillCheckRequest): RulesetDefinition =>
+  ruleset.definition.resolution.kind === "dice-sum"
+    ? rulesetStoryAttack(ruleset, request).ruleset.definition
+    : ruleset.definition;
+
+/** What the highest and lowest face of an attack's die do, in the words a check's rule has for it. */
+function attackNaturals({
+  naturals,
+}: NonNullable<NonNullable<RulesetDefinition["combat"]>["attackRoll"]>): "both" | "max-only" | "min-only" | "none" {
+  const [high, low] = [naturals.max !== "none", naturals.min !== "none"];
+  return high ? (low ? "both" : "max-only") : low ? "min-only" : "none";
+}
+
 /**
  * A told fight's attack, rolled as the ruleset rolls attacks. In a ruleset whose checks are rolled against the sheet's own
  * number, an attack may still be a bonus against the target's defense: Old-School Essentials rolled "Attack" as a Strength
@@ -1034,25 +1048,30 @@ export function rulesetStoryAttack(
   const defense = ruleset.foeDefense ?? USUAL_DEFENSE;
   if (dice === "under") return { ruleset, request: request.dc === undefined ? { ...request, dc: 0 } : request };
   if (definition.resolution.kind === "dice-sum") {
-    // What the die's highest and lowest face do is the attack roll's own rule: where checks have none, a natural 20 of a
-    // told attack was no critical hit.
-    const { naturals } = definition.combat?.attackRoll ?? {};
+    // The dice, and what their highest and lowest face do, are the attack roll's own: where checks have no such rule, a
+    // natural 20 of a told attack was no critical hit.
+    const roll = definition.combat?.attackRoll;
     const own = definition.resolution;
-    const [high, low] = [!!naturals && naturals.max !== "none", !!naturals && naturals.min !== "none"];
-    const check = !naturals ? own.naturals.check : high && low ? "both" : high ? "max-only" : low ? "min-only" : "none";
     return {
-      ruleset:
-        check === own.naturals.check
-          ? ruleset
-          : {
-              ...ruleset,
-              definition: { ...definition, resolution: { ...own, naturals: { ...own.naturals, check } } },
+      ruleset: !roll
+        ? ruleset
+        : {
+            ...ruleset,
+            definition: {
+              ...definition,
+              resolution: {
+                ...own,
+                dice: roll.dice ?? own.dice,
+                advantage: roll.advantage ?? own.advantage,
+                naturals: { ...own.naturals, check: attackNaturals(roll) },
+              } as RulesetDefinition["resolution"],
             },
+          },
       request: request.dc === undefined ? { ...request, dc: defense } : request,
       atDefense: true,
     };
   }
-  const thrown = definition.combat!.attackRoll!.dice!;
+  const roll = definition.combat!.attackRoll!;
   return {
     atDefense: true,
     ruleset: {
@@ -1062,9 +1081,9 @@ export function rulesetStoryAttack(
         resolution: {
           ...definition.resolution,
           kind: "dice-sum",
-          dice: thrown,
-          advantage: true,
-          naturals: { check: "both", save: "none" },
+          dice: roll.dice,
+          advantage: roll.advantage,
+          naturals: { check: attackNaturals(roll), save: "none" },
           difficultyLadder: [{ label: "Defense", dc: defense }],
         } as RulesetDefinition["resolution"],
       },
@@ -1164,7 +1183,7 @@ export function rulesetCheckEffectsFor(
   who?: string,
   applied: readonly RulesetCheckSource[] = [],
   against?: RulesetSaveAgainst,
-  attack = false,
+  attack?: "weapon" | "spell",
 ): RulesetCheckEffects {
   const key = rulesetRollerKey(ruleset, who);
   const build = key ? ruleset.builds.get(key) : undefined;
@@ -1187,14 +1206,15 @@ function rulesetAttackChecked(ruleset: SkillCheckRulesetContext, request: SkillC
   return !target || target.type === "ability" ? rulesetAttackFor(ruleset, request.skill, request.who) : undefined;
 }
 
-/** Whether a check is a told attack, named after something its roller attacks with: Bless and poison count for it as
- *  they do in a played fight. */
+/** The kind of told attack a check is, named after something its roller attacks with: Bless and poison count for it as
+ *  they do in a played fight. Undefined for any other check. */
 function namesAttack(
   ruleset: SkillCheckRulesetContext,
   target: RulesetCheckTarget | null,
   asked: Pick<SkillCheckRequest, "skill" | "who">,
-): boolean {
-  return (!target || target.type === "ability") && rulesetAttackBonusFor(ruleset, asked.skill, asked.who) !== undefined;
+): "weapon" | "spell" | undefined {
+  const attack = !target || target.type === "ability" ? rulesetAttackFor(ruleset, asked.skill, asked.who) : undefined;
+  return attack && (attack.spell ? "spell" : "weapon");
 }
 
 /** What the Game Master's `apply=` names mean for this roller and this check (1.156). */
@@ -2764,6 +2784,8 @@ export interface SkillCheckTagResolutionOptions {
   engineRecords?: ReadonlyMap<string, number>;
   /** The faces those records' dice showed, as the branch arm put them into `issuedD20s`. */
   engineDice?: readonly number[];
+  /** What the branch arm rolled, for what those attacks shot. They count nowhere else here. */
+  branchResults?: readonly SkillCheckResult[];
 }
 
 export interface SkillCheckTagResolution {
@@ -3260,19 +3282,13 @@ export async function resolveSkillCheckTagsInContent(
         // A record claiming a save failed without a roll carries no dice to vouch for and a label no
         // ruleset throws, so it is always the Engine's to decide again from the sheet.
         const claimsNoRoll = claimsNoDice(tag);
+        const rollable = !!ruleset && isRulesetRollableSkillCheckTag(tag, rolledBy(ruleset, request));
         // The numbers must be the sheet's, and the dice somebody else's: the player's, or the Engine's.
         // A check with no one party member to roll it is refused below, whatever it carries: a flat die
         // is not the roll the story asked of a hero.
         // A check the whole party makes is rolled for each of them below, whatever it carries.
-        const group =
-          !!ruleset &&
-          isRulesetRollableSkillCheckTag(tag, ruleset.definition) &&
-          !!rulesetGroupCheckRollers(ruleset, tag.who);
-        const noRoller =
-          !!ruleset &&
-          !group &&
-          isRulesetRollableSkillCheckTag(tag, ruleset.definition) &&
-          rulesetCheckRollerRefused(ruleset, tag.who);
+        const group = !!ruleset && rollable && !!rulesetGroupCheckRollers(ruleset, tag.who);
+        const noRoller = !!ruleset && !group && rollable && rulesetCheckRollerRefused(ruleset, tag.who);
         const refused = !!ruleset && !group && rulesetRefusesUntrained(ruleset, request);
         const vouched =
           !!ruleset &&
@@ -3282,7 +3298,7 @@ export async function resolveSkillCheckTagsInContent(
           rulesetVouchesFor(ruleset, tag, issued !== null) &&
           (!issued || takeIssuedD20s(issued, tag.resolvedResult!.rolls, options.roomD20s, tag.who));
         const owesRoll = ruleset
-          ? claimsNoRoll || (!vouched && isRulesetRollableSkillCheckTag(tag, ruleset.definition))
+          ? claimsNoRoll || (!vouched && rollable)
           : (!tag.resolvedResult || claimsRulesetDice(tag)) && isEngineRollableSkillCheckTag(tag);
         // A check the character cannot attempt untrained is refused below whatever it carries: no
         // numbers, dice or difficulty the Game Master wrote on it gets it past the sheet.
@@ -3337,12 +3353,9 @@ export async function resolveSkillCheckTagsInContent(
     // That covers both other shapes: a `dice-sum` ruleset whose dice are not one d20, and a
     // `dice-pool` ruleset, which throws a handful of its own die and would otherwise be handed a
     // d20 face to count as one of them.
-    const rulesetResolution = context.ruleset?.definition.resolution;
-    const poolServesChecks =
-      !rulesetResolution ||
-      (rulesetResolution.kind === "dice-sum" &&
-        rulesetResolution.dice.count === 1 &&
-        rulesetResolution.dice.sides === 20);
+    // A told attack is asked by the dice of its own roll.
+    const poolServes = (by: RulesetDefinition["resolution"] | undefined) =>
+      !by || (by.kind === "dice-sum" && by.dice.count === 1 && by.dice.sides === 20);
     let poolTagIndex = 0;
     // Pool checks the allotment could not serve. Saved sparse, so they are counted with the
     // sparse tags rather than the resolved ones: a caller reading `resolved` as "rolled"
@@ -3447,7 +3460,8 @@ export async function resolveSkillCheckTagsInContent(
           askExtras(entry.tag),
         );
       }
-      if (entry.poolBody != null && options.pool && poolServesChecks) {
+      const rulesetResolution = context.ruleset && rolledBy(context.ruleset, request).resolution;
+      if (entry.poolBody != null && options.pool && poolServes(rulesetResolution)) {
         // A ruleset that has no advantage rolls one die whatever the tag asked for, so only one
         // pool value may be reserved and recorded for it.
         const poolRequest =
@@ -3532,7 +3546,7 @@ export async function resolveSkillCheckTagsInContent(
       );
     }
     return {
-      content: rolled + shotTags(context.ruleset, results, rolled),
+      content: rolled + shotTags(context.ruleset, [...(options.branchResults ?? []), ...results], rolled),
       results,
       resolved: pending.length - overflowed - unread - untrained - refusedRoller - pushRefused,
       trusted,
@@ -3701,9 +3715,10 @@ export function resolvePoolCheckTag(
   // character's conditions and items are counted with the Game Master's `mode=`: a lean they cancel
   // throws one, and one they add throws two.
   const asked = request.advantage !== request.disadvantage && (request.advantage || request.disadvantage);
-  const resolution = context.ruleset?.definition.resolution;
+  const ruleset = context.ruleset && rulesetStoryAttack(context.ruleset, request).ruleset;
+  const resolution = ruleset?.definition.resolution;
   const leans = resolution?.kind === "dice-sum" && resolution.advantage;
-  const needed = (leans ? rulesetCheckThrowsTwice(context.ruleset!, request) : asked) ? 2 : 1;
+  const needed = (leans ? rulesetCheckThrowsTwice(ruleset!, request) : asked) ? 2 : 1;
   const spent = pool.spend("d20", needed, tagIndex);
   if (!spent) {
     pool.recordOverflow("no d20 value left", `${tag.skill} dc=${request.dc}`);

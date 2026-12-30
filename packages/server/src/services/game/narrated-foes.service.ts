@@ -36,6 +36,7 @@ import {
   cyaRulesetProvider,
   type GameFightLine,
   type RulesetCombatant,
+  type GameInventoryStack,
   type RulesetCatalogEntriesById,
   type RulesetDefinition,
   type RulesetEncounterState,
@@ -60,6 +61,7 @@ import { gameRulesetBestiary } from "./region-spawns.service.js";
 import { throwToldCyaRound } from "./narrated-cya-round.service.js";
 import {
   heldRead,
+  saveWaits,
   type ToldShaken,
   toldMemory,
   throwToldRound,
@@ -771,13 +773,17 @@ export async function narratedRound(
     const random = marinaraRandom(`held:${fight.round}:${fight.page.length}:${seed}:${label}`);
     const { resolution } = definition;
     const id = save && definition.sheet.saves.find((entry) => quotedLabel(entry.label) === save.label)?.id;
-    if (!saves || !save || !id || !one || resolution.kind !== "dice-sum" || "faces" in resolution.dice) {
+    if (!saves || !save || !id || !one || resolution.kind !== "dice-sum") {
       const free = random() < 0.5;
       if (saves) shaken.push({ who, label, free });
       return free;
     }
     let total = one.saves[id] ?? 0;
-    for (let die = 0; die < resolution.dice.count; die++) total += 1 + Math.floor(random() * resolution.dice.sides);
+    const { count, sides, faces } = resolution.dice;
+    for (let die = 0; die < count; die++) {
+      const face = 1 + Math.floor(random() * sides);
+      total += faces ? (faces[face - 1] ?? 0) : face;
+    }
     const free = total >= save.against;
     shaken.push({ who, label, free, roll: { total, against: save.against } });
     return free;
@@ -787,16 +793,17 @@ export async function narratedRound(
     const one = encounter.combatants.find((unit) => unit.id === id);
     for (const item of heldBy(foe)) {
       if (toldMemory(item)) continue;
-      const { label, rounds, saves } = heldRead(item);
+      const { label, rounds, saves, waits } = heldRead(item);
       const condition =
         definition.sheet.live.conditions.find((entry) => quotedLabel(entry.label) === label)?.id ??
         definition.combat.conditions?.find((entry) => entry.condition === label)?.condition;
       if (!one || !condition) continue;
       const rule = definition.combat.conditions?.find((entry) => entry.condition === condition);
-      const lasts = !saves && (rounds !== undefined || rule?.effects?.includes("cannot-act"));
+      // (a save that waits for a wound is not made before one)
+      const lasts = waits || (!saves && (rounds !== undefined || rule?.effects?.includes("cannot-act")));
       if (!lasts && freed(one, foe.name, item, id)) continue;
       one.tracked.push({ condition, rounds: rounds ?? 1, source: members[0]!.id });
-      still.set(id, [...(still.get(id) ?? []), item]);
+      still.set(id, [...(still.get(id) ?? []), saveWaits(item)]);
     }
   }
   // And what everybody has used up in this fight so far.
@@ -837,9 +844,9 @@ export async function narratedRound(
     members.flatMap(({ id, name }) => {
       // Their save at the end of this turn, where one may end it: it is off once the round is over.
       const items = held.get(nameKey(name))?.map((item) => {
-        if (toldMemory(item) || !heldRead(item).saves) return item;
+        if (toldMemory(item) || !heldRead(item).saves || heldRead(item).waits) return item;
         const one = encounter.combatants.find((unit) => unit.id === id);
-        return freed(one, name, item, name) ? `${heldRead(item).label} for 1 rounds` : item;
+        return freed(one, name, item, name) ? `${heldRead(item).label} for 1 rounds` : saveWaits(item);
       });
       return items ? [[name, items] as const] : [];
     }),
@@ -1409,6 +1416,8 @@ export async function narratedFoesText(
   live: RulesetLiveStates | null,
   /** What the player just wrote. */
   said?: string,
+  /** The bag the turn starts with, and the reply it tells anew. */
+  turn: { carried?: GameInventoryStack[]; regenerateMessageId?: string | null } = {},
 ): Promise<{
   text: string;
   saves?: NarratedSave[];
@@ -1423,7 +1432,10 @@ export async function narratedFoesText(
     return { text: [fought, sheets ? narratedLyingText({ ...sheets, live }) : ""].filter(Boolean).join("\n\n") };
   }
   try {
-    const [bestiary, sheets] = [await gameRulesetBestiary(meta, true), await loadGameRulesetSheetContext(db, chatId)];
+    const [bestiary, sheets] = [
+      await gameRulesetBestiary(meta, true),
+      await loadGameRulesetSheetContext(db, chatId, undefined, turn.regenerateMessageId, undefined, turn.carried),
+    ];
     if (!bestiary || !sheets || (!bestiary.creatures.length && !bestiary.definition.combat?.threat?.tiers?.length))
       return { text: "" };
     const { definition, packageId } = bestiary;

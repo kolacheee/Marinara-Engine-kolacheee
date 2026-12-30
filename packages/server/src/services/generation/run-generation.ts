@@ -571,7 +571,9 @@ import {
   type RulesetDefinition,
   type RulesetItemBook,
   type RulesetLiveStates,
+  type RulesetFightItemChange,
   type RulesetMaterialTaken,
+  applyRulesetFightItemChanges,
 } from "@marinara-engine/shared";
 import { isRoleplayRollEnabled, prepareRoleplayRoll, withRoleplayRollSchema } from "./roleplay-rolls.js";
 import {
@@ -3844,6 +3846,8 @@ export function createGenerationRunner(
       let foeRolls: FoeRoll[] = [];
       /** The round of a told fight as the Engine threw it for this reply. */
       let toldRound: ToldRound | undefined;
+      /** What a told round left in the charges and magazines of what the party carries. */
+      let toldItems: RulesetFightItemChange[] = [];
       const withFoeDefense = async (load: Promise<SkillCheckModifierContext>) => {
         const context = await load;
         if (context.ruleset && toldFoeDefense !== undefined) context.ruleset.foeDefense = toldFoeDefense;
@@ -6955,14 +6959,21 @@ export function createGenerationRunner(
               said: (await promptRepliesAll()).player ?? "",
             }),
           );
-          if (gmCtx.combatStyle === "narrated" && chatMeta.gameRuleset) {
+          // A question to the Game Master is no turn of the fight, and a reply that goes on has had its round.
+          if (
+            gmCtx.combatStyle === "narrated" &&
+            chatMeta.gameRuleset &&
+            addressMode !== "gm" &&
+            !input.continueMessageId
+          ) {
             const told = await narratedFoesText(
               db,
               input.chatId,
               chatMeta,
-              (await promptRepliesAll()).all,
+              (await promptRepliesAll()).story,
               parseStoredRulesetLive((await turnStartRulesetSnapshot())?.rulesetLive),
               (await promptRepliesAll()).player ?? "",
+              { carried: promptInventoryStacks, regenerateMessageId: input.regenerateMessageId ?? null },
             );
             gmCtx.foesLikely = told.text;
             narratedSaves = told.saves ?? [];
@@ -12144,7 +12155,11 @@ export function createGenerationRunner(
               },
               // What a branch arm rolled above stands: the tag pass does not roll it again.
               ...(gameChanceSession
-                ? { engineRecords: gameChanceSession.engineRecords, engineDice: gameChanceSession.engineDice }
+                ? {
+                    engineRecords: gameChanceSession.engineRecords,
+                    engineDice: gameChanceSession.engineDice,
+                    branchResults: gameChanceSession.branchResults,
+                  }
                 : {}),
               // Keyed on the pin being PRESENT, not on it resolving. A pin the install cannot
               // honour must still fail closed (the context refuses to load and the checks are
@@ -12432,6 +12447,7 @@ export function createGenerationRunner(
                 const thrown = toldRound && fullResponse.trim() ? writeToldRound(toldRound, fullResponse) : undefined;
                 if (thrown) {
                   fullResponse = thrown.content;
+                  toldItems = thrown.items;
                   // Whoever a friend's healing got up first has no dying save to make: two failures stood on the sheet of
                   // somebody who was already back in the fight.
                   narratedSaves = narratedSaves.filter(({ name }) => !thrown.raised?.includes(name));
@@ -12494,6 +12510,7 @@ export function createGenerationRunner(
               }
             } catch (err) {
               // The reply is saved as the Game Master wrote it; the commands stay unapplied.
+              if (!rulesetSheetTurn) toldItems = [];
               logger.error(err, "[game/sheet] Could not load the sheet context for chat %s", input.chatId);
             }
           }
@@ -12663,6 +12680,8 @@ export function createGenerationRunner(
               rests: Array<{ who: string; rest: string }>;
               /** The priced materials the turn's casts used up (1.790), taken off what is carried. */
               materials: RulesetMaterialTaken[];
+              /** What a told fight's round left in the items it was fought with. */
+              items: RulesetFightItemChange[];
             };
             /** What a `[loot:]` rolls: the ruleset its tables are in, and the dice's seed. */
             loot?: { definition: RulesetDefinition; seed: number };
@@ -12969,7 +12988,12 @@ export function createGenerationRunner(
           if (
             chatMode === "game" &&
             !input.impersonate &&
-            (tellsInventory || retellsInventoryTurn || ageRoomBag || turnRests.length > 0 || turnMaterials.length > 0)
+            (tellsInventory ||
+              retellsInventoryTurn ||
+              ageRoomBag ||
+              turnRests.length > 0 ||
+              turnMaterials.length > 0 ||
+              toldItems.length > 0)
           ) {
             try {
               const party = inventoryParty;
@@ -12995,7 +13019,7 @@ export function createGenerationRunner(
                 typeof recap?.content === "string" ? recap.content : "",
               );
               const rules =
-                tellsInventory || ageRoomBag || turnRests.length > 0 || turnMaterials.length > 0
+                tellsInventory || ageRoomBag || turnRests.length > 0 || turnMaterials.length > 0 || toldItems.length > 0
                   ? await loadGameInventoryItemBook(
                       db,
                       { metadata: currentMeta, resolved: turnGameRuleset, playerName: personaName || null },
@@ -13030,6 +13054,7 @@ export function createGenerationRunner(
                       seed: rollDieSecurely(2 ** 31 - 1) - 1,
                       rests: turnRests,
                       materials: turnMaterials,
+                      items: toldItems,
                     }
                   : undefined;
               const loot =
@@ -13746,6 +13771,10 @@ export function createGenerationRunner(
               // A weapon, armour piece or accessory the story gave in an MRPG game becomes its MRPG item,
               // keeping the story's name, so the Gear tab can equip it.
               outcome.stacks = marinaraStoryGearStacks(outcome.stacks, acquired, metadata);
+              // What the round took out of an item, before a rest after the fight fills it up again. (One that has left the
+              // bag since has nothing to keep count of.)
+              for (const change of pending.uses?.items ?? [])
+                outcome.stacks = applyRulesetFightItemChanges(outcome.stacks, [change])?.stacks ?? outcome.stacks;
               // The turn's rests bring charges back on top of what its tags did, from the same start.
               if (pending.uses?.rests.length && pending.rules) {
                 outcome.stacks = gameInventoryRestRecharge(
