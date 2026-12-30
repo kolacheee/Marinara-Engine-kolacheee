@@ -41,6 +41,8 @@ export interface CyaSessionView extends CyaView {
   look?: string;
   /** Once it is over: what the Game Master is told. */
   summary?: CombatSummary;
+  /** Once it is over: what it brought and cost, a line each. */
+  earned?: string[];
 }
 export type CyaAnswer =
   | { ok: true; fight: CyaSessionView | null }
@@ -98,7 +100,7 @@ export function createCyaSessions(db: DB, options: { ask?: CyaGame["ask"] } = {}
     anchor,
     ...(table.lives ? { lives: table.lives } : {}),
     ...(state.data?.look ? { look: state.data.look as string } : {}),
-    ...(state.outcome ? { summary: cyaSummary(state, recapOf(state)) } : {}),
+    ...(state.outcome ? { summary: cyaSummary(state, recapOf(state)), earned: recapOf(state) } : {}),
   });
 
   /** What the end of a fight changes beyond the sheets: the room it cleared, the people it freed, what it earned. */

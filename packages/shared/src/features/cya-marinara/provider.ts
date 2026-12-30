@@ -9,7 +9,6 @@ import { chooseMarinaraAction } from "../marinara-ai.js";
 import { marinaraEnemyFamily } from "../marinara-bestiary.js";
 import type { MarinaraDamageType, MarinaraStat } from "../marinara-classes.js";
 import {
-  MARINARA_ROUND_TIME,
   MARINARA_SKILL_EFFECTS,
   beginMarinaraTurn,
   marinaraBasicAttack,
@@ -98,6 +97,8 @@ interface UnitNotes {
   /** What it is worth now, as a share of its XP, and whether it pays loot. */
   reward?: { xp: number; loot: boolean };
   skip?: boolean;
+  /** The round it last had a turn in. */
+  acted?: number;
   /** The round a hard-control opening last stopped it. */
   stopped?: number;
 }
@@ -153,7 +154,11 @@ export interface CyaMarinaraFightInput {
 const mr = (state: CyaState) => state.data!.marinara as MarinaraNotes;
 const notes = (unit: CyaUnit) => (unit.data ??= {}) as UnitNotes;
 const fighterOf = (state: CyaState, id: string) => mr(state).fighters.find((one) => one.id === id);
-const living = (all: readonly MarinaraFighter[]) => all.filter((one) => one.hp > 0);
+/** Those still in it: whoever threw down their arms is out of the fight, whatever health they have left. */
+const living = (all: readonly MarinaraFighter[]) => all.filter((one) => one.hp > 0 && !one.yielded);
+/** Everybody a move may touch: Turn-Based lets a foe who gave up be struck down, and here that is asked at the end. */
+const within = (actor: MarinaraFighter, all: MarinaraFighter[]) =>
+  all.filter((one) => one.side === actor.side || !one.yielded);
 const familyOf = (fighter: MarinaraFighter) => (fighter.familyId ? marinaraEnemyFamily(fighter.familyId) : undefined);
 const nameOf = (state: CyaState, id: string | undefined) =>
   (id && state.units.find((unit) => unit.id === id)?.name) || "someone";
@@ -577,8 +582,9 @@ function order(ctx: CyaContext): string[] {
   const all = notesOf.fighters;
   const alive = living(all).filter((one) => !ctx.unit(one.id)?.out);
   if (!alive.length) return [];
-  const soonest = Math.min(...alive.map((one) => one.next));
-  notesOf.roundEnd = Math.max(notesOf.roundEnd + MARINARA_ROUND_TIME, soonest + 1e-6);
+  // A round lasts until everybody has had a turn. Cut at even stretches of the timeline, some had none in it and one
+  // round was a single fighter's (Sonnet MRPG playtest, 2026-12-30).
+  notesOf.roundEnd = Math.max(...alive.map((one) => one.next)) + 1e-6;
   const due = alive
     .filter((one) => one.next < notesOf.roundEnd)
     .sort((a, b) => a.next - b.next || a.id.localeCompare(b.id));
@@ -611,6 +617,10 @@ function begin(ctx: CyaContext, unit: CyaUnit) {
   // Nothing starts while the fight waits on a question (the spare-or-finish one is asked when the fight would end).
   if (!actor || actor.hp <= 0 || state.asking) return null;
   const commanded = (actor.bonusTurns ?? 0) > 0;
+  const mineBefore = notes(unit);
+  if (!commanded && mineBefore.acted === state.round)
+    ctx.log({ actor: unit.id, code: "marinara.again", text: `${unit.name} is fast enough to act again.` });
+  mineBefore.acted = state.round;
   // Its own stance ends when its turn comes, unless it is held against a readied blow still to come.
   if (actor.cyaStance && !actor.cyaStance.held) delete actor.cyaStance;
   footing(state);
@@ -828,7 +838,7 @@ const oddsOn = (actor: MarinaraFighter, effect: MarinaraEffect, ids: string[], a
 function optionAction(state: CyaState, actor: MarinaraFighter, option: MarinaraOption): CyaAction {
   const all = mr(state).fighters;
   const effect = option.effect;
-  const pool = marinaraTargetsFor(actor, effect, all).map((one) => one.id);
+  const pool = marinaraTargetsFor(actor, effect, within(actor, all)).map((one) => one.id);
   const single =
     effect.target === "enemy" ||
     effect.target === "ally" ||
@@ -1134,8 +1144,9 @@ function act(ctx: CyaContext, unit: CyaUnit, action: CyaAction, pick: CyaPick): 
     const option = marinaraUsable(actor, all).find((one) => one.id === optionId);
     if (!option) return;
     const mctx = fightContext(ctx);
-    const aimed = target ? [target] : marinaraTargetsFor(actor, option.effect, all).slice(0, 1);
-    performMarinaraOption(actor, option, aimed, all, mctx);
+    const there = within(actor, all);
+    const aimed = target ? [target] : marinaraTargetsFor(actor, option.effect, there).slice(0, 1);
+    performMarinaraOption(actor, option, aimed, there, mctx);
     logEvents(ctx, mctx.events);
     telegraph(ctx, actor);
   } else if (id === "defend") {

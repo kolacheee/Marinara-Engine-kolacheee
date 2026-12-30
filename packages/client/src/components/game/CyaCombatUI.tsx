@@ -30,7 +30,13 @@ import { Meter } from "./menu/parts";
 import { overworld3dOn } from "./Overworld3dView";
 import "../../styles/game-cya.css";
 
-type Fight = CyaView & { anchor: string; look?: string; lives?: RulesetLiveStates; summary?: CombatSummary };
+type Fight = CyaView & {
+  anchor: string;
+  look?: string;
+  lives?: RulesetLiveStates;
+  summary?: CombatSummary;
+  earned?: string[];
+};
 type Unit = CyaView["units"][number];
 
 /** How long a line stays the newest while a round is told, in ms. */
@@ -250,7 +256,15 @@ function CyaFight({ ctx }: { ctx: CombatSurfaceContext }) {
             note={outcome.text}
             lost={outcome.kind === "lost"}
             onContinue={() => ctx.onCombatEnd(summary.outcome, summary)}
-          />
+          >
+            {fight.earned?.length ? (
+              <ul className="gm-cya-earned">
+                {fight.earned.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            ) : null}
+          </FightEnd>
         ) : (
           <CyaMenu key={fight.revision} fight={fight} busy={busy} onSend={(command) => void send(command)} />
         )}
