@@ -40,7 +40,12 @@ const { narratedDreadText, narratedFoesLikely, narratedFoesPromptText, narratedH
 const { cyaCastPrompt } = await import("../../../packages/server/src/services/game/cya-cast.service.js");
 
 import { make, pool, section, skill, sum, under, type Doc } from "../fixtures/cya-rulesets.js";
-import { contestCya, readCyaThrow, throwCya } from "../../../packages/shared/src/features/cya-ruleset/throws.js";
+import {
+  contestCya,
+  cyaChance,
+  readCyaThrow,
+  throwCya,
+} from "../../../packages/shared/src/features/cya-ruleset/throws.js";
 
 const table = (definition: RulesetDefinition, foes: string[], seed = 7, lists: Doc = {}) => {
   const build = { ...defaultRulesetSheetBuild(definition), lists } as never;
@@ -886,6 +891,20 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
       () => ruin,
     ).length;
   assert.deepEqual([fallen([2, 4], 3), fallen([2, 4], 4), fallen([6, 6], 5)], [1, 0, 1]);
+  // What the dice shown on a menu row promise is what they do.
+  for (const [light, darks] of [
+    [2, 1],
+    [0, 2],
+    [0, 0],
+  ] as const) {
+    let seed = 7;
+    const roll = (sides: number) => ((seed = (seed * 48271) % 2147483647) % sides) + 1;
+    let done = 0;
+    for (let at = 0; at < 4000; at++)
+      done += Number(throwCya(definition, { label: "", value: light, dark: darks }, roll).success);
+    const said = Number(/\((\d+)%\)$/u.exec(cyaChance(definition, light, 0, 1, darks))?.[1]);
+    assert.ok(Math.abs(said - done / 40) < 3, `${light} and ${darks} dark: ${said}% said, ${done / 40}% done`);
+  }
   let dark = 0;
   let offered = 0;
   for (let seed = 1; seed <= 30; seed++) {

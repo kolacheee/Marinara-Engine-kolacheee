@@ -267,6 +267,21 @@ export function cyaLeanWords(
 export const cyaHopeless = ({ resolution }: RulesetDefinition, value: number): boolean =>
   resolution.kind === "roll-against" && Math.floor(value) < resolution.dice.count;
 
+/** The lowest face that does it alone, where the best die of a throw is all that is read. */
+const doneBy = new WeakMap<RulesetDefinition, number | null>();
+function faceThatDoes(definition: RulesetDefinition): number | null {
+  const known = doneBy.get(definition);
+  if (known !== undefined) return known;
+  const { resolution } = definition;
+  let least: number | null = null;
+  if (resolution.kind === "dice-highest" && resolution.keep === 1 && resolution.dark?.outcome !== "light")
+    for (let face = resolution.die.sides; face > 0; face--)
+      if (throwCya(definition, { label: "", value: 1 }, () => face).success) least = face;
+      else break;
+  doneBy.set(definition, least);
+  return least;
+}
+
 /** How likely a number is, in the words its dice are spoken of. */
 export function cyaChance(definition: RulesetDefinition, value: number, dice = 0, divide = 1, dark = 0): string {
   const { resolution } = definition;
@@ -275,14 +290,22 @@ export function cyaChance(definition: RulesetDefinition, value: number, dice = 0
     const target = Math.floor(value / divide);
     return `${target}${resolution.dice.sides === 100 && resolution.dice.count === 1 ? "%" : ""}${beside}`;
   }
-  if (resolution.kind === "dice-highest" && value + dice <= 0)
-    return dark
-      ? `${dark} ${resolution.dark?.label ?? ""}`.trim()
-      : resolution.zeroDice === "lowest-of-two"
-        ? `worst:2d${resolution.die.sides}`
-        : `0d${resolution.die.sides}`;
-  if (resolution.kind === "dice-highest")
-    return `${Math.max(0, value + dice)}d${resolution.die.sides}${dark ? ` + ${dark} ${resolution.dark?.label ?? ""}`.trimEnd() : ""}`;
+  if (resolution.kind === "dice-highest") {
+    const { sides } = resolution.die;
+    const light = Math.max(0, value + dice);
+    const name = resolution.dark?.label ?? "";
+    const worst = !light && !dark && resolution.zeroDice === "lowest-of-two";
+    // Dice alone say little to somebody new to them, and here nothing of the other side's is in it.
+    const least = faceThatDoes(definition);
+    const each = least ? (sides - least + 1) / sides : 0;
+    const does = worst ? each ** 2 : 1 - (1 - each) ** (light + Math.min(dark, resolution.dark?.max ?? 0));
+    const thrown = worst
+      ? `worst:2d${sides}`
+      : !light && dark
+        ? `${dark} ${name}`.trim()
+        : `${light}d${sides}${dark ? ` + ${dark} ${name}`.trimEnd() : ""}`;
+    return least ? `${thrown} (${Math.round(does * 100)}%)` : thrown;
+  }
   if (resolution.kind === "dice-pool") return `${Math.max(0, value + dice)}d`;
   return `${value < 0 ? "−" : "+"}${Math.abs(value)}${beside}`;
 }
