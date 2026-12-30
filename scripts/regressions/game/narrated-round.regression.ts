@@ -20,7 +20,7 @@ const { narratedFightNow, narratedRound } =
 const { askedFor, askedOfEach, heldRead, toldFoesHeld, toldRoundText, writeToldRound } =
   await import("../../../packages/server/src/services/game/narrated-round.service.js");
 
-const { withAskedBuy } = await import("../../../packages/server/src/services/game/asked-buys.js");
+const { withAskedBuy, withPaidCheckOnce } = await import("../../../packages/server/src/services/game/asked-buys.js");
 
 const parsed = parseRulesetDefinition(
   JSON.parse(readFileSync(new URL("../../../docs/development/ruleset-5e-2014.example.json", import.meta.url), "utf8")),
@@ -674,3 +674,14 @@ assert.ok(askedFor("ada casts ray of frost at it", "Ray of Frost"));
   assert.equal(two!.id, quiet.foes[1]!.id);
 }
 console.log("narrated round: ok");
+
+// A check paid for and written twice is rolled, and charged, once.
+{
+  const paid = '[skill_check: skill="Athletics" dc="1" with="Dexterity" spend="willpower:1"]';
+  const free = '[skill_check: skill="Athletics" dc="1" with="Dexterity"]';
+  assert.equal(withPaidCheckOnce(`She leaps. ${paid} Wind. ${paid} Done.`, "Ada"), `She leaps. ${paid} Wind.  Done.`);
+  assert.equal(withPaidCheckOnce(`${free} ${paid}`, "Ada"), `${paid} `);
+  assert.equal(withPaidCheckOnce(`${free} ${free}`, "Ada"), `${free} ${free}`);
+  const branch = paid.replace("]", ' branch="leap"]');
+  assert.equal(withPaidCheckOnce(`${paid} ${branch}`, "Ada"), ` ${branch}`);
+}

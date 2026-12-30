@@ -23,11 +23,14 @@ export function RulesetSheetListView({
   list,
   rows,
   yes,
+  use,
 }: {
   definition: RulesetDefinition;
   list: RulesetList;
   rows: unknown;
   yes: string;
+  /** Puts one of its rows to use in the story, where the screen it stands on can. */
+  use?: { label: string; of: (name: string) => string; onUse: (name: string) => void };
 }) {
   const text = useRulesetText();
   const display = list.display;
@@ -97,6 +100,16 @@ export function RulesetSheetListView({
                     </small>
                   )}
                 </span>
+                {use && (
+                  <button
+                    type="button"
+                    className="gm-button ml-auto shrink-0"
+                    aria-label={use.of(text(entry.name))}
+                    onClick={() => use.onUse(text(entry.name))}
+                  >
+                    {use.label}
+                  </button>
+                )}
               </li>
             ))}
           </ul>

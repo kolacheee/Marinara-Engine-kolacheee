@@ -350,6 +350,7 @@ export function planGameTurnBranches(content: string, blocks: GameBranchBlock[])
               ...(tag.purpose ? { purpose: tag.purpose } : {}),
               ...(tag.buy ? { buy: tag.buy } : {}),
               ...(tag.stakes ? { stakes: tag.stakes } : {}),
+              ...(tag.spend ? { spend: tag.spend } : {}),
               threshold: tag.threshold,
               bonusDice: tag.bonusDice,
               ...diceAsk(tag),

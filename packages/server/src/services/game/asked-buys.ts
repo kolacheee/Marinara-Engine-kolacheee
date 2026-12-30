@@ -1,6 +1,6 @@
 // What the player said they pay on a roll, put on the check the reply asks for. The Game Master told an aspect being
 // invoked and left it out of the check, so nothing was paid and nothing was gained (Sonnet Fate playtest, 2026-12-29).
-import { createSkillCheckTagRegex, type RulesetDefinition } from "@marinara-engine/shared";
+import { createSkillCheckTagRegex, parseSkillCheckTagBody, type RulesetDefinition } from "@marinara-engine/shared";
 
 const PAYS = "(?:spend|use|burn|pay|invoke|call on|push)";
 const named = (text: string, word: string) => new RegExp(`(?<!\\p{L})${word}`, "iu").test(text);
@@ -54,4 +54,34 @@ export function withAskedBuy(content: string, definition: RulesetDefinition, sai
     done = true;
     return tag.replace(/\s*\]$/u, buy ? ` buy="${buy}"]` : ` spend="${spend}"]`);
   });
+}
+
+/**
+ * One roll that is paid for, where the reply wrote its check twice: both were rolled and both were charged, so one point
+ * of Willpower cost two (Sonnet V20 playtest, 2026-12-30). The one a branch hangs on stays, or else the first.
+ */
+export function withPaidCheckOnce(content: string, player: string): string {
+  const own = player.trim().toLowerCase();
+  const checks = [...content.matchAll(createSkillCheckTagRegex())].flatMap((match) => {
+    const tag = parseSkillCheckTagBody(match[1] ?? "", { bare: true });
+    if (!tag) return [];
+    const who = tag.who?.trim().toLowerCase() ?? "";
+    const pays = /\s(?:spend|buy)\s*=\s*"[^"]+"/iu.exec(match[0])?.[0];
+    const key = [tag.skill, tag.withAbility, tag.dc, tag.difficulty, who === "player" || who === own ? "" : who]
+      .map((part) => String(part ?? "").toLowerCase())
+      .join("|");
+    return [{ key, pays, at: match.index, tag: match[0], branch: /\sbranch\s*=/iu.test(match[0]) }];
+  });
+  const edits = checks.flatMap((one, index) => {
+    const same = checks.filter(({ key }) => key === one.key);
+    const pays = same.find((other) => other.pays)?.pays;
+    if (same.length < 2 || !pays) return [];
+    const kept = same.find(({ branch }) => branch) ?? same[0]!;
+    if (kept !== checks[index]) return [{ ...one, text: "" }];
+    return one.pays ? [] : [{ ...one, text: one.tag.replace(/\s*\]$/u, `${pays}]`) }];
+  });
+  return edits.reduceRight(
+    (text, { at, tag, text: put }) => text.slice(0, at) + put + text.slice(at + tag.length),
+    content,
+  );
 }

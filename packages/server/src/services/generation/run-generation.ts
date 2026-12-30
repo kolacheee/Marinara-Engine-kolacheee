@@ -1259,7 +1259,7 @@ import {
   resolveGameRuleset,
   type ResolvedGameRuleset,
 } from "../game/ruleset-registry.service.js";
-import { withAskedBuy } from "../game/asked-buys.js";
+import { withAskedBuy, withPaidCheckOnce } from "../game/asked-buys.js";
 import { createGameChanceStreamFilter } from "../game/chance-stream-filter.js";
 import {
   buildGameSkillModifierView,
@@ -12025,7 +12025,7 @@ export function createGenerationRunner(
                 (await gameRepliesBefore(db, input.chatId, input.regenerateMessageId ?? null)).player ?? "",
                 sheets.playerName ?? "",
               );
-            if (paid) fullResponse = paid;
+            if (paid) fullResponse = withPaidCheckOnce(paid, sheets.playerName ?? "");
           }
 
           // One-request dice: the chance pass, branch arm (#6215)
