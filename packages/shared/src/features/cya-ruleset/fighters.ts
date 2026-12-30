@@ -472,7 +472,12 @@ export class CyaFighters {
       ...Object.keys(data.on ?? {}),
       ...(live?.conditions.filter((one) => one.active).map((one) => one.id) ?? []),
     ]);
-    unit.marks = [...[...held].map((id) => this.conditionLabel(id)), ...(data.bout ? [data.bout.label] : [])];
+    // Whoever is out of the fight is in nobody's hold any more.
+    const gripped = (id: string) => !!unit.out && !!this.cya.conditions.find((one) => one.id === id)?.held;
+    unit.marks = [
+      ...[...held].filter((id) => !gripped(id)).map((id) => this.conditionLabel(id)),
+      ...(data.bout ? [data.bout.label] : []),
+    ];
     if (data.lost && data.heldBy) unit.held = data.heldBy;
     else delete unit.held;
     const leans = (data.leans ?? []).flatMap((lean) =>

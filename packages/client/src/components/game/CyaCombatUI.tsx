@@ -321,66 +321,71 @@ function CyaSide({
   const placed = fight.openings.filter((one) => !one.on && side === "foe");
   return (
     <section className={cn("gm-cya-side", side === "foe" ? "is-foes" : "is-party")} aria-label={label}>
-      {units.map((unit, seat) => (
-        <article
-          key={unit.id}
-          className={cn("gm-cya-card", unit.out && "is-out", fight.turn?.unit === unit.id && "is-acting")}
-        >
-          <FightPortrait combatant={asCombatant(unit)} seat={side === "party" && !unit.helper ? seat : undefined} />
-          <div>
-            <h3>{unit.name}</h3>
-            {unit.helper && side === "party" ? <small>{t("game.cya.helps")}</small> : null}
-            {unit.at && zones.size > 1 && zones.has(unit.at) ? <small>{text(zones.get(unit.at)!)}</small> : null}
-            {unit.out ? <em>{t(`game.cya.out.${unit.out}`)}</em> : null}
-            {!unit.out || (side === "party" && ["down", "dying"].includes(unit.out))
-              ? // (a box somebody does not have, like Fate's second mild consequence, is not listed)
-                unit.meters
-                  .filter((meter) => meter.max > 0 || meter.shape === "number")
-                  .map((meter) => <CyaMeterView key={meter.id} meter={meter} />)
-              : null}
-            {unit.marks.length ? (
-              <span className="gm-statuses">
-                {unit.marks.map((mark) => (
-                  <span key={mark} className={side === "party" ? "is-bad" : undefined}>
-                    {text(mark)}
+      {units.map((unit, seat) => {
+        // What already stands under the name ("Conceded") is not said again as a condition.
+        const out = unit.out ? t(`game.cya.out.${unit.out}`) : "";
+        const marks = unit.marks.filter((mark) => text(mark).toLowerCase() !== out.toLowerCase());
+        return (
+          <article
+            key={unit.id}
+            className={cn("gm-cya-card", unit.out && "is-out", fight.turn?.unit === unit.id && "is-acting")}
+          >
+            <FightPortrait combatant={asCombatant(unit)} seat={side === "party" && !unit.helper ? seat : undefined} />
+            <div>
+              <h3>{unit.name}</h3>
+              {unit.helper && side === "party" ? <small>{t("game.cya.helps")}</small> : null}
+              {unit.at && zones.size > 1 && zones.has(unit.at) ? <small>{text(zones.get(unit.at)!)}</small> : null}
+              {out ? <em>{out}</em> : null}
+              {!unit.out || (side === "party" && ["down", "dying"].includes(unit.out))
+                ? // (a box somebody does not have, like Fate's second mild consequence, is not listed)
+                  unit.meters
+                    .filter((meter) => meter.max > 0 || meter.shape === "number")
+                    .map((meter) => <CyaMeterView key={meter.id} meter={meter} />)
+                : null}
+              {marks.length ? (
+                <span className="gm-statuses">
+                  {marks.map((mark) => (
+                    <span key={mark} className={side === "party" ? "is-bad" : undefined}>
+                      {text(mark)}
+                    </span>
+                  ))}
+                </span>
+              ) : null}
+              {fight.openings
+                .filter((one) => one.on === unit.id)
+                .map((one) => (
+                  <span key={one.id} className="gm-cya-opening" title={one.text}>
+                    {text(one.label)}
                   </span>
                 ))}
-              </span>
-            ) : null}
-            {fight.openings
-              .filter((one) => one.on === unit.id)
-              .map((one) => (
-                <span key={one.id} className="gm-cya-opening" title={one.text}>
-                  {text(one.label)}
-                </span>
-              ))}
-            {unit.held && !unit.out && !fight.outcome ? (
-              <small className="gm-cya-leans">
-                {t(side === "party" ? "game.cya.heldParty" : "game.cya.held", {
-                  who: text(fight.units.find((one) => one.id === unit.held!.id)?.name ?? unit.held.with),
-                })}
-              </small>
-            ) : null}
-            {unit.leans?.length && !unit.out && !fight.outcome ? (
-              <small className="gm-cya-leans">
-                {t("game.cya.nextRoll", {
-                  what: unit.leans.map((one) => [text(one.from), one.by].join(" ")).join("; "),
-                })}
-              </small>
-            ) : null}
-            {onRun && !unit.out ? (
-              <button
-                type="button"
-                className="gm-cya-run"
-                aria-pressed={unit.run === "auto"}
-                onClick={() => onRun(unit.id, unit.run === "auto" ? "player" : "auto")}
-              >
-                {t(unit.run === "auto" ? "game.cya.runAuto" : "game.cya.runPlayer")}
-              </button>
-            ) : null}
-          </div>
-        </article>
-      ))}
+              {unit.held && !unit.out && !fight.outcome ? (
+                <small className="gm-cya-leans">
+                  {t(side === "party" ? "game.cya.heldParty" : "game.cya.held", {
+                    who: text(fight.units.find((one) => one.id === unit.held!.id)?.name ?? unit.held.with),
+                  })}
+                </small>
+              ) : null}
+              {unit.leans?.length && !unit.out && !fight.outcome ? (
+                <small className="gm-cya-leans">
+                  {t("game.cya.nextRoll", {
+                    what: unit.leans.map((one) => [text(one.from), one.by].join(" ")).join("; "),
+                  })}
+                </small>
+              ) : null}
+              {onRun && !unit.out ? (
+                <button
+                  type="button"
+                  className="gm-cya-run"
+                  aria-pressed={unit.run === "auto"}
+                  onClick={() => onRun(unit.id, unit.run === "auto" ? "player" : "auto")}
+                >
+                  {t(unit.run === "auto" ? "game.cya.runAuto" : "game.cya.runPlayer")}
+                </button>
+              ) : null}
+            </div>
+          </article>
+        );
+      })}
       {placed.length ? (
         <p className="gm-cya-place">
           <b>{t("game.cya.place")}</b>
