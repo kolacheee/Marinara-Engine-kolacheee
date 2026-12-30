@@ -45,4 +45,44 @@ for (const kit of ["modern", "cyber", "space", "scrap", "eastern"]) {
   assert.ok(looks.size >= 3, `${kit}: eight houses should get several palettes (got ${looks.size})`);
 }
 
+// inns of every size get a plan: a taproom full of tables, guest chambers upstairs (wide inns once got no plan at all)
+const { planInterior } = await import("../../../packages/client/src/lib/hd2d/interior.js");
+for (const [W, D, st] of [
+  [3, 2, 2],
+  [4, 2, 2],
+  [4, 3, 3],
+  [5, 3, 2],
+  [2, 2, 1],
+]) {
+  for (const seed of [1, 2]) {
+    const H = {
+      id: 5 + seed,
+      W,
+      D,
+      st,
+      dist: "rich",
+      doorA: W * 0.75,
+      out: { l: true, r: true, b: true },
+      timber: true,
+      inn: true,
+    };
+    const pl = planInterior(H, { seed });
+    assert.ok(pl.floors.length > 0, `inn ${W}x${D}x${st} seed ${seed} has no plan`);
+    const ground = pl.floors.find((F: { f: number }) => F.f === 0);
+    assert.ok(
+      ground.props.filter((p: { type: string }) => p.type === "table").length >= 2,
+      `inn ${W}x${D}x${st}: a taproom has tables`,
+    );
+    if (st >= 2)
+      assert.ok(
+        pl.floors.some((F: { rooms: { t: string }[] }) => F.rooms.some((q) => q.t === "guest")),
+        `inn ${W}x${D}x${st}: guest chambers upstairs`,
+      );
+    assert.ok(
+      !pl.floors.some((F: { props: { type: string }[] }) => F.props.some((p) => p.type === "bunk")),
+      "no bunk beds in a medieval inn",
+    );
+  }
+}
+
 console.log("interior variety: ok");
