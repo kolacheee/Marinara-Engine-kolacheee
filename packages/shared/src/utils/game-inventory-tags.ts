@@ -1039,6 +1039,17 @@ export function dropForgedStorySources(content: string): string {
 export const GAME_LOOT_GIVEN_LINE = "Loot (already in the party's bags): ";
 /** What a fight used up, one line for each thing: "Already taken off what the party carries: Pistol cartridge x2, 22 left". */
 export const GAME_SPENT_LINE = "Already taken off what the party carries: ";
+/** The same in one line for all of it: "…: Healing Potion x1, Gasoline Rag x1." */
+export const GAME_USED_LINE = "Used up in the fight (already taken from the bags): ";
+
+/** What a tag says, however the Game Master quoted it: `count=25` counts as `count="25"` does. */
+const tagAttributes = (body: string): Map<string, string> =>
+  new Map(
+    [...body.matchAll(/(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"']+))/g)].map((one) => [
+      one[1]!.toLowerCase(),
+      one[2] ?? one[3] ?? one[4]!,
+    ]),
+  );
 
 /** The line a fight's recap asks the Game Master for a reward on, where nothing dropped. It is for
  *  the Game Master alone. */
@@ -1086,13 +1097,19 @@ export function dropGameLootRepeats(reply: string, recap: string): string {
  *  part of what the victors took): one removal of exactly that many goes, any other stays. */
 function dropGameSpentRepeats(reply: string, recap: string): string {
   const spent = recap.split("\n").flatMap((line) => {
+    const all = line.indexOf(GAME_USED_LINE);
+    if (all >= 0)
+      return [...line.slice(all + GAME_USED_LINE.length).matchAll(/(\S.*?) x(\d+)(?:, |\.\s*$|$)/gu)].map((one) => ({
+        item: one[1]!.trim().toLowerCase(),
+        count: Number(one[2]),
+      }));
     const at = line.indexOf(GAME_SPENT_LINE);
     const said = at < 0 ? null : /^(.+) x(\d+), \d+ left\b/u.exec(line.slice(at + GAME_SPENT_LINE.length));
     return said ? [{ item: said[1]!.trim().toLowerCase(), count: Number(said[2]) }] : [];
   });
   if (!spent.length) return reply;
   return reply.replace(/\[inventory:([^\][]*)\]/gi, (tag, body: string) => {
-    const attributes = new Map([...body.matchAll(/(\w+)="([^"]*)"/g)].map((one) => [one[1]!.toLowerCase(), one[2]!]));
+    const attributes = tagAttributes(body);
     if (attributes.get("action")?.toLowerCase() !== "remove" || attributes.has("result")) return tag;
     const item = attributes.get("item")?.trim().toLowerCase();
     const count = Number(attributes.get("count") ?? 1);
@@ -1117,8 +1134,7 @@ function dropLootRepeats(reply: string, recap: string): string {
   // heavy"), so a drop is found where its own words are, not by splitting the line.
   let left = `, ${line.toLowerCase()},`;
   return reply.replace(/\[inventory:([^\][]*)\]/gi, (tag, body: string) => {
-    const attributes = new Map<string, string>();
-    for (const match of body.matchAll(/(\w+)="([^"]*)"/g)) attributes.set(match[1]!.toLowerCase(), match[2]!);
+    const attributes = tagAttributes(body);
     const action = attributes.get("action")?.toLowerCase();
     // Money is also written as one amount ("60 dollars"), in the plural where the purse says "dollar ×60".
     const sum = /^(\d{1,9})\s*(\S.*)$/u.exec(attributes.get("amount")?.trim().toLowerCase() ?? "");

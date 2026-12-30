@@ -5501,24 +5501,46 @@ function GameSurfaceComponent({
     const chatId = activeChatId;
     if (!chatId) return;
     let gone = false;
+    let loads = 0;
+    let was = false;
     const loaded = (event: Event) => {
       // Gone back to the fight's own beginning, it is fought again (below).
       if ((event as CustomEvent<GameCheckpointLoaded | undefined>).detail?.fightAgain) return;
-      const was = useCyaFightStore.getState().open?.chatId === chatId;
+      const load = ++loads;
+      // Kept over a second load that comes before the first was read.
+      was ||= useCyaFightStore.getState().open?.chatId === chatId;
       closeCyaFight(chatId);
       combatStyleStartedMessageIdRef.current = null;
-      void api
-        .get<{ metadata: unknown }>(`/chats/${encodeURIComponent(chatId)}`)
+      // Only the last load counts, and a read that failed is tried again: nothing else opens the fight.
+      const read = async (tries: number): Promise<{ metadata: unknown } | null> => {
+        try {
+          return await api.get<{ metadata: unknown }>(`/chats/${encodeURIComponent(chatId)}`);
+        } catch (error) {
+          if (gone || load !== loads) return null;
+          if (tries <= 1) throw error;
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          return read(tries - 1);
+        }
+      };
+      void read(5)
         .then((chat) => {
-          if (gone) return;
+          if (!chat || gone || load !== loads) return;
           const meta = parseMessageExtraRecord(chat.metadata);
           const snapshot = meta.gameCombatState as GameCombatStateSnapshot | null | undefined;
           if (meta.gameActiveState === "combat" && snapshot?.combatStyle === "cya") {
+            // The battle that was on before is over, and is not saved over this one.
+            if (combatPersistTimer.current) clearTimeout(combatPersistTimer.current);
+            combatPersistTimer.current = null;
+            combatPendingSnapshotRef.current = null;
+            setCombatParty(null);
+            setCombatEnemies(null);
+            was = false;
             styleOwnedFightFromSnapshot(snapshot, chatId);
             setCombatPinnedStyle("cya");
             setCombatStartMessageId(snapshot.startMessageId);
             useGameModeStore.getState().setGameState("combat");
           } else if (was) {
+            was = false;
             setCombatPinnedStyle(null);
             setCombatStartMessageId(null);
             useGameModeStore
@@ -5526,9 +5548,7 @@ function GameSurfaceComponent({
               .setGameState((meta.gameActiveState as GameActiveState | undefined) ?? "exploration");
           }
         })
-        .catch(() => {
-          // The chat's own refresh follows; a fight still on opens again with the page.
-        });
+        .catch((error) => console.error("[game-surface] the loaded checkpoint could not be read", error));
     };
     window.addEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
     return () => {
@@ -13542,8 +13562,13 @@ function GameSurfaceComponent({
 
   const handleReturnToPreCombatTurn = useCallback(async () => {
     if (!latestAssistantMsg?.id) return;
+    // A fight the player began by hand has no reply that began it: only the fight goes, never the story before it.
+    const tags = parseTurnTags(latestAssistantMsg.content);
+    const began = tags.stateChange === "combat" || !!tags.combatEncounter;
     const confirmed = await showConfirmDialog({
-      message: localizeUi("ui.game.gamesurfacecomponent.exitCombatAndRemoveTheGmTurnThatStarted"),
+      message: localizeUi(
+        began ? "ui.game.gamesurfacecomponent.exitCombatAndRemoveTheGmTurnThatStarted" : "game.combat.exitByHand",
+      ),
       title: localizeUi("ui.game.gamesurfacecomponent.exitCombat"),
       confirmLabel: localizeUi("ui.game.gamesurfacecomponent.exitCombat"),
       cancelLabel: localizeUi("chat.delete.dialog.cancel"),
@@ -13552,8 +13577,8 @@ function GameSurfaceComponent({
     if (!confirmed) return;
 
     abandonFight();
-    onDeleteMessage(latestAssistantMsg.id);
-  }, [abandonFight, latestAssistantMsg?.id, onDeleteMessage, localizeUi]);
+    if (began) onDeleteMessage(latestAssistantMsg.id);
+  }, [abandonFight, latestAssistantMsg, onDeleteMessage, localizeUi, parseTurnTags]);
 
   const handleCombatantsChange = useCallback((nextParty: Combatant[], nextEnemies: Combatant[]) => {
     setCombatParty(nextParty);

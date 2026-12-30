@@ -741,12 +741,14 @@ export function parseGmTags(content: string, options: { lastState?: boolean } = 
   }
 
   // [state: exploration|dialogue|combat|travel_rest]
-  const stateMatch = [...text.matchAll(/\[state:\s*(exploration|dialogue|combat|travel_rest)\]/gi)].at(
-    options.lastState ? -1 : 0,
-  );
+  const states = [...text.matchAll(/\[state:\s*(exploration|dialogue|combat|travel_rest)\]/gi)];
+  // A road walked and a fight at its end in one reply: the fight is what comes next.
+  const stateMatch = options.lastState
+    ? states.at(-1)
+    : (states.find((match) => match[1]!.toLowerCase() === "combat") ?? states[0]);
   if (stateMatch) {
     if (!result.qte) result.stateChange = stateMatch[1]!.trim();
-    text = text.replace(stateMatch[0], "");
+    for (const match of states) text = text.replace(match[0], "");
   } else if (!options.lastState && !result.qte && /\[foes:\s*[^\]\s][^\]]*\]/iu.test(text)) {
     // Whom the party now fights is written only in the turn that starts the fight, so a turn that names them and forgets
     // the state starts it too (Sonnet D&D playtest, 2026-12-27: fights told and never begun).

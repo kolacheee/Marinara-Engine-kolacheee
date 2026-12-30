@@ -5098,6 +5098,7 @@
   "game.combat.event.surrendered": "{{actor}} throws down its arms and gives up.",
   "game.combat.event.wait": "{{actor}} waits.",
   "game.combat.event.yields": "{{actor}} throws down its arms and begs for mercy.",
+  "game.combat.exitByHand": "Exit combat and go on with the story from before the fight? What it already cost stays on the sheets.",
   "game.combat.marinara.affinity.absorb": "absorbs {{type}}",
   "game.combat.marinara.affinity.immune": "immune to {{type}}",
   "game.combat.marinara.affinity.resist": "resists {{type}}",

@@ -44,6 +44,7 @@ import {
   type MarinaraFoeBrief,
   type GameInventoryCoin,
   type GameInventoryStack,
+  GAME_USED_LINE,
   gameInventoryNameKey,
   marinaraItemIdByName,
   marinaraOwnedAmmo,
@@ -740,7 +741,7 @@ async function finishMarinaraCya(tx: DB, chatId: string, state: CyaState): Promi
   if (spent.rations) lines.push(`Food thrown to the beasts: ${spent.rations}.`);
   const used = items.filter((item) => spent.items?.[item.id]);
   if (used.length)
-    lines.push(`Used up in the fight: ${used.map((item) => `${item.name} x${spent.items![item.id]}`).join(", ")}.`);
+    lines.push(`${GAME_USED_LINE}${used.map((item) => `${item.name} x${spent.items![item.id]}`).join(", ")}.`);
 
   if (outcome === "victory") {
     const plan = await planMarinaraVictoryLoot(tx, chatId, looted, `${state.id}:${kept.seed}:loot`, {
