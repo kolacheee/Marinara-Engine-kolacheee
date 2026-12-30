@@ -3,6 +3,7 @@
 import {
   createRulesetCya,
   cyaEvenNumber,
+  normalizeGameDifficulty,
   cyaFoeKinds,
   cyaRulesetLives,
   cyaRulesetProvider,
@@ -158,6 +159,7 @@ export const cyaRulesetRules: CyaRules = {
         given,
         told && (told.length || settled) ? [toldFightPromptText(told), place].filter(Boolean).join("\n") : place,
         given?.length ? undefined : await evenNumbers(definition!, members),
+        normalizeGameDifficulty((meta.gameSetupConfig as { difficulty?: unknown } | undefined)?.difficulty),
       );
       // Asked again at once only where the first answer came soon: the player has a button to try it again.
       const began = Date.now();

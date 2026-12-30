@@ -1287,11 +1287,15 @@ type Inner = {
   assert.ok(two.thug! > two.ghoul! && two.ghoul! > two.giant! && two.giant! > 0, JSON.stringify(two));
   assert.ok(evenFor(party.slice(0, 1)).thug! < two.thug!, "one alone is matched by fewer");
   assert.equal(cyaEvenNumber(make(pool() as never), party), null, "a danger without health is not counted so");
-  const prompt = (even?: Record<string, number>) =>
-    String(cyaCastPrompt(definition, definition.cya!, [], ["ada", "bo"], undefined, undefined, even)[0]!.content);
+  const prompt = (even?: Record<string, number>, difficulty?: "hard" | "brutal") =>
+    String(
+      cyaCastPrompt(definition, definition.cya!, [], ["ada", "bo"], undefined, undefined, even, difficulty)[0]!.content,
+    );
   assert.match(prompt(two), /- thug: Thug, even at [\d.]+/u);
-  assert.match(prompt(two), /between half and three quarters of an even fight/u);
+  assert.match(prompt(two), /played on normal: .* between 40% and 60% of an even fight/u);
+  assert.match(prompt(two, "brutal"), /played on brutal: .* between 85% and 110% of an even fight/u);
   assert.match(prompt(), /- ghoul: Ghoul, threat 1.5/u);
+  assert.match(prompt(undefined, "hard"), /a total of 2 is an even fight.*played on hard: .* between 1\.2 and 1\.6\./u);
 }
 
 console.info("Choose Your Action rulesets: ok");

@@ -114,6 +114,8 @@ A Choose Your Action battle has a battle screen but no board. On your character'
 
 Some rulesets split the place of a fight into a few areas. You can aim a close attack at somebody one area away: your character moves there first, and the target's name says so. Moving that way uses up your move for the turn. If somebody has hold of your character, that turn can only be used against whoever holds them.
 
+**Difficulty** decides how strong the enemies are beside your party as it is when the fight starts, wounds included. **Casual** and **Normal** pick enemies your party should beat, **Hard** comes close to an even fight, and on **Brutal** you lose about as often as you win. The enemies of the story always take part, so a fight the story made hopeless stays hopeless.
+
 This type appears only when the game can play it: in a game on a ruleset with rules for it, or in a game on Marinara's own MRPG classes.
 
 ## Narrated battles

@@ -1213,14 +1213,15 @@ export class RulesetCyaProvider implements CyaProvider {
     };
     for (const unit of party) {
       const [best] = blows(unit).sort((a, b) => this.worth(unit, b) - this.worth(unit, a));
-      if (best) trade(unit, best.menu, foe.id, 10, 1);
+      if (best) trade(unit, best.menu, foe.id, 40, 1);
     }
     const moves = blows(foe)
       .sort((a, b) => (b.move?.weight ?? 3) - (a.move?.weight ?? 3))
       .slice(0, 4);
     const weights = moves.reduce((sum, one) => sum + (one.move?.weight ?? 3), 0);
     const often = fighterData(foe).foe?.attacks ?? this.cya.turn?.main ?? 1;
-    const tries = Math.max(2, Math.ceil(30 / Math.max(1, moves.length * party.length)));
+    // Enough of them that the rare heavy blow is in it: with a quarter of these, foes looked half as dangerous as they are.
+    const tries = Math.max(8, Math.ceil(120 / Math.max(1, moves.length * party.length)));
     for (const { menu, move } of moves)
       for (const { id } of party) trade(foe, menu, id, tries, (often * (move?.weight ?? 3)) / weights / party.length);
     if (lost.party <= 0) return EVEN_MOST;
