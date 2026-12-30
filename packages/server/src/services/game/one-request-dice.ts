@@ -77,7 +77,7 @@ import {
   loadSkillCheckModifierContext,
   resolveSkillCheckWithContext,
   rulesetCheckRollerRefused,
-  rulesetDeclaresPush,
+  rulesetTakesPush,
   rulesetPushableRoll,
   rulesetRollerOf,
   rulesetGroupCheckRollers,
@@ -403,7 +403,7 @@ export async function resolveGameTurnBranches(
       const inferredWho =
         context.ruleset && !asked.who ? inferRulesetCheckWho(context.ruleset, content, plan.check) : undefined;
       if (inferredWho) asked = { ...asked, who: inferredWho };
-      const pushes = !!context.ruleset && !!asked.push && rulesetDeclaresPush(context.ruleset.definition);
+      const pushes = !!context.ruleset && rulesetTakesPush(context.ruleset.definition, asked);
       const pushOf =
         pushes && context.ruleset
           ? rulesetPushableRoll(

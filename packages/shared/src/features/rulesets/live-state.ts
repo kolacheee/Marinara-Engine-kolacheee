@@ -1761,7 +1761,7 @@ export const RULESET_SHEET_OP_NAMES = Object.freeze([
 ] as const);
 
 /** How long a `now` summary may get before the tag layer would cut it anyway. */
-const MAX_NOW_LENGTH = 120;
+const MAX_NOW_LENGTH = 400;
 
 function sameName(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase();

@@ -9,6 +9,7 @@ import {
   parseSkillCheckTagBody,
   readCheckStakes,
   readRulesetLive,
+  rulesetLateBuys,
   type RulesetDefinition,
   type RulesetLiveState,
 } from "../../../packages/shared/src/index.js";
@@ -59,7 +60,7 @@ try {
     assert.ok(parsed.ok, JSON.stringify(parsed));
     return parsed.definition;
   };
-  const roll = async (definition: RulesetDefinition, tag: string, live: RulesetLiveState = {}) => {
+  const roll = async (definition: RulesetDefinition, tag: string, live: RulesetLiveState = {}, lastReply?: string) => {
     const build = defaultRulesetSheetBuild(definition);
     const cards = [{ name: "Bram", rulesetSheet: { v: 1, build } }];
     const context = {
@@ -68,7 +69,11 @@ try {
       sheetAttributes: {},
       ruleset: buildSkillCheckRulesetContext(definition, cards, cards[0], { bram: live }),
     };
-    const done = await resolveSkillCheckTagsInContent(tag, { loadContext: async () => context, rulesetPinned: true });
+    const done = await resolveSkillCheckTagsInContent(tag, {
+      loadContext: async () => context,
+      rulesetPinned: true,
+      lastReply: () => lastReply,
+    });
     const now = readRulesetLive(definition, build, done.live?.bram ?? live);
     const track = (id: string) => now.tracks.find((entry) => entry.id === id)?.value;
     const record = parseSkillCheckTagBody(/\[skill_check:([^\]]*)\]/u.exec(done.content)![1]!)!.resolvedResult!;
@@ -160,6 +165,19 @@ try {
     else if (face <= 95) assert.deepEqual([paid, result.success, result.dc], [face - 50, true, face], "just enough");
     else assert.deepEqual([paid, result.success], [0, false], "Luck that could not reach is kept");
     assert.equal(record.success, result.success, "and the record reads back the same");
+    // Paid once the failure was told: the same dice, and no new ones.
+    const missed = await roll(cthulhuNow, `[skill_check: skill="Prowl" dc="0"]`);
+    const offer = rulesetLateBuys(cthulhuNow, missed.record, missed.now);
+    if (!offer.length) {
+      assert.ok(missed.result.success || missed.result.usedRoll > 95);
+      continue;
+    }
+    const late = await roll(cthulhuNow, `[skill_check: skill="Prowl" buy="luck" push="true"]`, {}, missed.done.content);
+    const price = missed.result.usedRoll - 50;
+    assert.deepEqual([offer[0]!.cost, 45 - late.track("luck")!], [price, price]);
+    assert.deepEqual([late.result.usedRoll, late.result.success], [missed.result.usedRoll, true]);
+  }
+  for (let i = 0; i < 40; i++) {
     const seen = await roll(cthulhuNow, `[skill_check: skill="Resist" dc="0" stakes="1/1d6" buy="luck"]`);
     const lost = 60 - seen.track("sanity")!;
     assert.ok(seen.result.success ? lost === 1 : lost >= 1 && lost <= 6, `lost ${lost}`);

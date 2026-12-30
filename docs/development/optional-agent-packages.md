@@ -1251,6 +1251,8 @@ A ruleset with a single proficiency tier names, on the sheet and to the Game Mas
 
 A `startingGear` line may give money by its `worth` (Capability API 1.927), for a ruleset that has no coins of its own and takes the money of its games' settings. `{ "worth": 4, "countFrom": { "field": "credit_rating_value" } }` gives four days of plain food for every point, in that setting's money. `count`, `countFrom`, `roll` and `times` work as on a line of coins. `without` on a rest's `restore` step (Capability API 1.927) skips the step while one of the listed conditions is on: `{ "pool": "hp", "by": { "const": 1 }, "without": ["major_wound"] }`.
 
+`unarmed` on a condition of `cya` (Capability API 1.928) leaves whoever has weapons of their own with bare hands while it is on: `{ "id": "disarmed", "label": "Without a weapon", "own": { "dice": -1 }, "unarmed": true }`. `own` is then for the rest, a foe whose moves name no weapon. `states` in `cya.health.major` (Capability API 1.928) sets states on the sheet of somebody who took a major wound and is still up: `"states": { "status": "Wounded" }`.
+
 Install refuses a definition with `cya`, `improves` or `as` under a declaration older than 1.882.
 
 ### Capability API 1.881: checks that move the sheet

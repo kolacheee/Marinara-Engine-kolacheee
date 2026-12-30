@@ -9260,6 +9260,13 @@ function capabilityPackageInstallIssueFor(
   if (!declaresApi(882) && plainRecord(ruleset)?.cya !== undefined) {
     return 'A ruleset with Choose Your Action rules ("cya") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
+  const cya928 = plainRecord(plainRecord(ruleset)?.cya);
+  if (
+    !declaresApi(928) &&
+    (plainRecord(plainRecord(cya928?.health)?.major)?.states !== undefined ||
+      (Array.isArray(cya928?.conditions) && cya928.conditions.some((one) => plainRecord(one)?.unarmed !== undefined)))
+  )
+    return 'A ruleset with a condition that leaves fighters unarmed ("unarmed"), or a major wound that sets a state ("states" in cya.health.major), requires schemaVersion 2 and capabilityApi 1.928 or newer';
   const rests927 = plainRecord(ruleset)?.rests;
   const gear927 = plainRecord(plainRecord(ruleset)?.items)?.startingGear;
   if (

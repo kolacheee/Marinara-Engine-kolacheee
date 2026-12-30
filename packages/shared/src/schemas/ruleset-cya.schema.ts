@@ -390,6 +390,8 @@ const health = z.discriminatedUnion("how", [
         .object({
           part: z.number().gt(0).max(1),
           conditions: ids.optional(),
+          /** What it sets on the sheet while they are still up (Capability API 1.928). */
+          states: z.record(cyaId, z.string().max(80)).optional(),
           check: check.optional(),
           fails: zeroes.optional(),
           /** Conditions of a turn, and that turn gone, for whoever fails and still stands (Capability API 1.885). */
@@ -474,6 +476,9 @@ const condition = z
     helpless: z.literal(true).optional(),
     /** They cannot move. */
     held: z.literal(true).optional(),
+    /** Whoever has weapons of their own fights with bare hands while it is on, and `own` is for the rest (Capability API
+     *  1.928). */
+    unarmed: z.literal(true).optional(),
   })
   .strict();
 
@@ -847,7 +852,8 @@ export function rulesetCyaIssues(
     checked(health.below?.stay, ["health", "below", "stay"]);
     checked(health.below?.holds, ["health", "below", "holds"]);
     all(conditions, health.dead, "condition", ["health", "dead"]);
-    for (const one of [health.major?.fails, health.zero, health.zeroMajor, health.whole]) ended(one, ["health"]);
+    for (const one of [health.major, health.major?.fails, health.zero, health.zeroMajor, health.whole])
+      ended(one, ["health"]);
   } else if (health.how === "boxes") {
     for (const kind of health.kinds) need(known.tracks, kind.boxes, "track", ["health", "kinds"]);
     for (const one of health.consequences) need(known.tracks, one.track, "track", ["health", "consequences"]);

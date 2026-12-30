@@ -74,6 +74,58 @@ export function rulesetCheckMarks(
   });
 }
 
+/** The ruleset's buys a `buy=` names, by id or label. */
+export function rulesetBuysNamed(definition: RulesetDefinition, asked: string | undefined): RulesetCheckBuy[] {
+  const wanted = new Set((asked ?? "").split(/[,|]/u).map((word) => word.trim().toLowerCase()));
+  return (definition.resolution.buys ?? []).filter(
+    (buy) => wanted.has(buy.id.toLowerCase()) || wanted.has(buy.label.toLowerCase()),
+  );
+}
+
+/** What a failed roll that has been told can still be paid for with, and how much of the counter it takes: only what they
+ *  can pay, and a bonus only where it is enough. */
+export function rulesetLateBuys(
+  definition: RulesetDefinition,
+  result: SkillCheckResult,
+  counters: {
+    tracks: ReadonlyArray<RulesetCounter & { id: string }>;
+    pools: ReadonlyArray<RulesetCounter & { key: string }>;
+  },
+): Array<{ buy: RulesetCheckBuy; cost: number }> {
+  if (result.success || result.automatic || result.bought || result.pushed !== undefined || result.opposed) return [];
+  const { skills, saves, abilities } = definition.sheet;
+  const said = result.skill.trim().toLowerCase();
+  const named = (one: { id: string; label: string }) =>
+    one.id.toLowerCase() === said || one.label.toLowerCase() === said;
+  const kinds = [
+    ["skill", skills],
+    ["save", saves],
+    ["ability", abilities],
+  ] as const;
+  const check = kinds.flatMap(([type, list]) => {
+    const found = list.find(named);
+    return found ? [{ type, id: found.id }] : [];
+  })[0];
+  if (!check) return [];
+  return (definition.resolution.buys ?? []).flatMap((buy) => {
+    if (buy.dice !== undefined || !meets(buy, check)) return [];
+    const times = buy.bonus === undefined ? 1 : rulesetRollBoughtUp(definition, result, buy.bonus, buy.most)?.times;
+    const counter =
+      buy.track !== undefined
+        ? counters.tracks.find((one) => one.id === buy.track)
+        : counters.pools.find((one) => one.key === buy.pool);
+    if (!times || !counter) return [];
+    const cost = times * buy.cost;
+    const room = buy.goes === "up" ? counter.max - counter.value : counter.value - (counter.min ?? 0);
+    return cost <= room ? [{ buy, cost }] : [];
+  });
+}
+interface RulesetCounter {
+  value: number;
+  max: number;
+  min?: number;
+}
+
 /** The buys a tag asks for, by id or label, that this check can have. */
 export function rulesetCheckBuys(
   definition: RulesetDefinition,

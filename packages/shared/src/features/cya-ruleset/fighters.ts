@@ -216,6 +216,7 @@ export class CyaFighters {
   ): CyaArm[] {
     const { weapons } = this.cya;
     if (!weapons || !this.sheets[unit.id]) return [];
+    if (!all && this.traits(unit).some((one) => one.unarmed)) return [weapons.bare];
     const arms: CyaArm[] = [];
     const listed = this.rows(unit, weapons.list);
     const written = new Set(listed.map((row) => slug(row[weapons.name])));

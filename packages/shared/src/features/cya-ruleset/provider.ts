@@ -1060,6 +1060,7 @@ export class RulesetCyaProvider implements CyaProvider {
       if (mortal && health.how === "pool")
         for (const id of health.major?.conditions ?? [])
           if (!this.cya.conditions.some((one) => one.id === id)) fighters.hold(unit, id, true);
+      this.sorelyHurt(unit);
       fighterData(unit).below = 0;
       fighters.refresh(unit);
     }
@@ -1786,7 +1787,10 @@ export class RulesetCyaProvider implements CyaProvider {
     }
     if (take) data.leans = data.leans?.filter((lean) => lean.until === "turn" || !counts(lean));
     for (const one of this.fighters.traits(unit))
-      for (const part of [one.own, on === "answers" ? one.answers : undefined]) {
+      for (const part of [
+        one.unarmed && this.fighters.arms(unit).length ? undefined : one.own,
+        on === "answers" ? one.answers : undefined,
+      ]) {
         sum.bonus += part?.bonus ?? 0;
         sum.dice += part?.dice ?? 0;
         if (part?.dice) why?.push({ label: one.label, dice: part.dice });
@@ -2662,6 +2666,7 @@ export class RulesetCyaProvider implements CyaProvider {
       }
       if (effect.back && (unit.out === "down" || unit.out === "dying")) {
         unit.out = undefined;
+        this.sorelyHurt(unit);
         ctx.log({ actor: unit.id, code: "back", tone: unit.side === "party" ? "good" : "bad" });
       }
       if (effect.reveal) this.reveal(ctx, unit);
@@ -2815,6 +2820,7 @@ export class RulesetCyaProvider implements CyaProvider {
       for (const id of (health.major!.conditions ?? []).filter((id) => left > 0 || health.below || this.lasts(id)))
         if (fighters.hold(unit, id, true, this.turnsOf(ctx, unit, id)))
           ctx.log({ actor: unit.id, code: "condition", values: { condition: fighters.conditionLabel(id) }, tone });
+      this.sorelyHurt(unit);
     }
     if (health.below) {
       if (this.below(ctx, unit, under, Math.max(0, amount - had), most)) return;
@@ -2835,6 +2841,15 @@ export class RulesetCyaProvider implements CyaProvider {
       }
     }
     fighters.refresh(unit);
+  }
+
+  /** Up, and with a major wound: the sheet says so, and does not call them healthy or unconscious. */
+  private sorelyHurt(unit: CyaUnit): void {
+    const { health } = this.cya;
+    if (health.how !== "pool" || !health.major?.states) return;
+    if (!health.major.conditions?.some((id) => this.lasts(id) && this.fighters.holds(unit, id))) return;
+    for (const [state, value] of Object.entries(health.major.states))
+      this.fighters.sheet(unit, { op: "state", state, value });
   }
 
   /** Whether a condition stays on the sheet when the fight is over. */

@@ -989,7 +989,9 @@ refuses({ zones: undefined }, /no zones/u, under);
 // ── What the menu says of an empty gun and of a friend who lies elsewhere, and a horror the story asked for already
 //    (Sonnet Call of Cthulhu playtest, 2026-12-28) ──
 {
-  const definition = make(under() as never);
+  const gunless = under();
+  gunless.cya.conditions = [{ id: "disarmed", label: "Without a weapon", own: { dice: -1 }, unarmed: true }];
+  const definition = make(gunless as never);
   const guns = {
     weapons: [
       { name: "Webley .38", damage: "" },
@@ -1001,6 +1003,10 @@ refuses({ zones: undefined }, /no zones/u, under);
   const [ada, bo, thug] = state.units as [CyaState["units"][0], CyaState["units"][0], CyaState["units"][0]];
   const offered = (id: string) => cyaView(provider, state).actions.find((one) => one.id === id);
   assert.equal(offered("fire~revolver")!.off, undefined);
+  // Without a weapon there is nothing to shoot with, until it is back in hand.
+  provider.fighters.hold(ada, "disarmed", true, 1);
+  assert.equal(offered("fire~revolver"), undefined);
+  provider.fighters.hold(ada, "disarmed", false);
   assert.deepEqual(offered("fire~revolver")!.damage, [1, 10]);
   fighterData(ada).shots = { revolver: 0 };
   assert.equal(offered("fire~revolver")!.off, "empty");
@@ -1126,7 +1132,8 @@ type Inner = {
   const doc = under();
   doc.live.conditions.push({ id: "bleeding", label: "Bleeding" });
   doc.cya.conditions = [{ id: "floored", label: "On the floor", against: { dice: 1 } }];
-  doc.cya.health.major = { part: 0.5, conditions: ["major", "floored"] };
+  doc.live.states = [{ id: "status", label: "Status", values: ["Healthy", "Wounded"], default: "Healthy" }];
+  doc.cya.health.major = { part: 0.5, conditions: ["major", "floored"], states: { status: "Wounded" } };
   doc.cya.actions.push({
     id: "throw",
     label: "Throw down",
@@ -1155,6 +1162,7 @@ type Inner = {
   hit(ada, 6);
   assert.equal(ada.out, undefined);
   assert.ok(ada.marks.includes("On the floor") && ada.marks.includes("Major wound"));
+  assert.equal(provider.fighters.live(ada)!.states[0]!.value, "Wounded", "and the sheet's own word for it is set");
   provider.end(ctx, ada);
   assert.ok(!ada.marks.includes("On the floor") && ada.marks.includes("Major wound"));
 

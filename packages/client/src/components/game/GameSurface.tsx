@@ -400,6 +400,8 @@ import {
   normalizeCharacterLookupName,
   partyHealthWidgetUpdates,
   readRulesetSheetEnvelope,
+  readRulesetLive,
+  rulesetLateBuys,
   rulesetHealthWords,
   rulesetSheetBuildsByName,
   rulesetSheetHealth,
@@ -12990,6 +12992,48 @@ function GameSurfaceComponent({
     [activeChatId, hostedRoom, sendMessage, sessionInteractive],
   );
 
+  // A failed roll the player can still pay for (Luck, an aspect invoked) is one more choice under the reply that told it.
+  const lateBuyChoices = useMemo(() => {
+    if (gameRuleset.status !== "ok" || !gameRuleset.definition.resolution.buys || !latestAssistantMsg?.content)
+      return [];
+    const { definition } = gameRuleset;
+    const cards = (Array.isArray(chatMeta.gameCharacterCards) ? chatMeta.gameCharacterCards : []) as Array<
+      Record<string, unknown>
+    >;
+    const keyOf = (name: unknown) => (typeof name === "string" ? normalizeCharacterLookupName(name) : "");
+    const card =
+      cards.find((one) => !!inventoryPlayerName && keyOf(one.name) === keyOf(inventoryPlayerName)) ?? cards[0];
+    const build = card && readRulesetSheetEnvelope(definition, card.rulesetSheet)?.build;
+    if (!card || !build) return [];
+    const { tracks, pools } = readRulesetLive(definition, build, gameSnapshot?.rulesetLive?.[keyOf(card.name)]);
+    const last = new Map(
+      parseGmTags(latestAssistantMsg.content).skillChecks.flatMap(({ skill, resolvedResult }) =>
+        resolvedResult && (!resolvedResult.who || keyOf(resolvedResult.who) === keyOf(card.name))
+          ? [[skill.toLowerCase(), resolvedResult] as const]
+          : [],
+      ),
+    );
+    return [...last.values()].slice(-2).flatMap((result) =>
+      rulesetLateBuys(definition, result, { tracks, pools }).map(({ buy, cost }) => {
+        const counter =
+          tracks.find((one) => one.id === buy.track)?.label ?? pools.find((one) => one.key === buy.pool)?.label ?? "";
+        return localizeUi(buy.reroll ? "game.choices.payForNewRoll" : "game.choices.payForSuccess", {
+          cost,
+          counter,
+          buy: buy.label,
+          skill: result.skill,
+        });
+      }),
+    );
+  }, [
+    chatMeta.gameCharacterCards,
+    gameRuleset,
+    gameSnapshot?.rulesetLive,
+    inventoryPlayerName,
+    latestAssistantMsg?.content,
+    localizeUi,
+  ]);
+
   const handleDismissChoices = useCallback(() => setChoicesPutAway(activeChoices), [activeChoices]);
 
   // Choices of a place the party has since walked away from are put away, with the button to bring them back (Sonnet
@@ -16460,7 +16504,7 @@ function GameSurfaceComponent({
                             className="flex min-h-0 min-w-0 flex-1 overflow-hidden"
                           >
                             <GameChoiceCards
-                              choices={visibleChoices}
+                              choices={[...visibleChoices, ...lateBuyChoices]}
                               onSelect={handleChoiceSelect}
                               onDismiss={handleDismissChoices}
                               onOther={overhaulActive ? () => useGameMenuStore.getState().setActing(true) : undefined}
@@ -16483,7 +16527,7 @@ function GameSurfaceComponent({
                           )}
                         >
                           <GameChoiceCards
-                            choices={visibleChoices}
+                            choices={[...visibleChoices, ...lateBuyChoices]}
                             onSelect={handleChoiceSelect}
                             onDismiss={handleDismissChoices}
                             onOther={overhaulActive ? () => useGameMenuStore.getState().setActing(true) : undefined}
