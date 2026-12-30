@@ -1009,10 +1009,28 @@ refuses({ zones: undefined }, /no zones/u, under);
   fighterData(ada).jammed = ["revolver"];
   assert.equal(offered("fire~revolver")!.off, "jammed");
   // What was fired is told once, as the fight ends.
-  assert.deepEqual(provider.rounds(state), []);
+  assert.deepEqual(provider.rounds(state), { lines: [], taken: [] });
   fighterData(ada).fired = { revolver: 1 };
   fighterData(ada).shots = { revolver: 1 };
-  assert.match(provider.rounds(state)[0]!, /^ada fired 1 shot with the .+\. It has 1 of 2 left loaded\.$/u);
+  assert.match(provider.rounds(state).lines[0]!, /^ada fired 1 shot with the .+\. It has 1 of 2 left loaded\.$/u);
+
+  // Loaded from what is carried: what is left bounds a reload, and what was fired comes off it.
+  definition.cya!.weapons!.known.find((one) => one.id === "revolver")!.ammo = "kit/cartridge";
+  const box = { item: {}, quantity: 3, worn: false, stack: { id: "s1", ref: "kit/cartridge" } } as never;
+  const counted = cyaRulesetProvider(definition, {
+    ada: { build: { ...defaultRulesetSheetBuild(definition), lists: guns } as never, items: [box] },
+  })!;
+  const reload = () => cyaView(counted, state).actions.find((one) => one.id === "reload~revolver");
+  fighterData(ada).jammed = [];
+  fighterData(ada).fired = { revolver: 2 };
+  assert.match(reload()!.text!, /: 3\.$/u);
+  assert.deepEqual(counted.rounds(state).taken, [{ stack: "s1", quantity: 2 }]);
+  fighterData(ada).loaded = { "kit/cartridge": 3 };
+  assert.equal(reload(), undefined, "nothing left to load it with");
+  fighterData(ada).fired = { revolver: 5 };
+  assert.deepEqual(counted.rounds(state).taken, [{ stack: "s1", quantity: 3 }]);
+  delete definition.cya!.weapons!.known.find((one) => one.id === "revolver")!.ammo;
+  fighterData(ada).jammed = ["revolver"];
 
   assert.equal(offered("aid"), undefined);
   bo.out = "dying";

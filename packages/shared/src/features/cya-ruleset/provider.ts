@@ -151,6 +151,12 @@ const walksOnly = (def: RulesetCyaAction) =>
     (one) => one.move === "picked" && Object.keys(one).every((key) => key === "move" || key === "to"),
   );
 
+/** Shots a fight fired, out of the stack of the inventory they come off. */
+export interface CyaRoundsTaken {
+  stack: string;
+  quantity: number;
+}
+
 export class RulesetCyaProvider implements CyaProvider {
   readonly id = CYA_RULESET_PROVIDER;
   readonly fighters: CyaFighters;
@@ -571,17 +577,29 @@ export class RulesetCyaProvider implements CyaProvider {
     const data = fighterData(unit);
     const jammed = data.jammed?.includes(arm.id);
     const left = data.shots?.[arm.id] ?? arm.shots;
+    const spare = this.fighters.spare(unit, arm);
     const plain = { group: "act" as const, uses: "main" as const, at: "nobody" as const };
     if (jammed && weapons?.clear)
       offer(
         { id: "clear", ...plain, ...weapons.clear },
         { key: `clear~${arm.id}`, label: `${weapons.clear.label}: ${arm.label}`, arm, built: "clear" },
       );
-    else if (arm.shots && left! < arm.shots && weapons?.reload)
+    else if (arm.shots && left! < arm.shots && weapons?.reload && spare !== 0)
       offer(
-        { id: "reload", ...plain, label: weapons.reload.label, text: weapons.reload.text },
+        {
+          id: "reload",
+          ...plain,
+          label: weapons.reload.label,
+          text: [weapons.reload.text, spare ? `${this.itemLabel(arm.ammo!)}: ${spare}.` : ""].filter(Boolean).join(" "),
+        },
         { key: `reload~${arm.id}`, label: `${weapons.reload.label}: ${arm.label}`, arm, built: "reload" },
       );
+  }
+
+  private itemLabel(ref: string): string {
+    const [catalog, entry] = ref.split("/");
+    const kinds = this.definition.catalogs?.find((one) => one.id === catalog)?.entries;
+    return kinds?.find((one) => one.id === entry)?.label ?? entry!;
   }
 
   /** What a hit takes, from the least to the most, where that is a number of its own. */
@@ -878,18 +896,39 @@ export class RulesetCyaProvider implements CyaProvider {
   }
 
   /** What the party's guns fired and have left, for the story's own books. */
-  rounds(state: CyaState): string[] {
-    return state.units.flatMap((unit) => {
+  rounds(state: CyaState): { lines: string[]; taken: CyaRoundsTaken[] } {
+    const taken: CyaRoundsTaken[] = [];
+    const lines = state.units.flatMap((unit) => {
       if (unit.side !== "party" || unit.helper) return [];
+      const owed = new Map<string, number>();
       const { fired, shots } = fighterData(unit);
-      return this.fighters.arms(unit).flatMap((arm) => {
+      const said = this.fighters.arms(unit).flatMap((arm) => {
         const spent = fired?.[arm.id];
         if (!spent || !arm.shots) return [];
-        return [
-          `${unit.name} fired ${spent} ${spent === 1 ? "shot" : "shots"} with the ${arm.label}. It has ${shots?.[arm.id] ?? arm.shots} of ${arm.shots} left loaded.`,
-        ];
+        if (arm.ammo) owed.set(arm.ammo, (owed.get(arm.ammo) ?? 0) + spent);
+        const said = `${unit.name} fired ${spent} ${spent === 1 ? "shot" : "shots"} with the ${arm.label}.`;
+        if (arm.ammo) return [said];
+        return [`${said} It has ${shots?.[arm.id] ?? arm.shots} of ${arm.shots} left loaded.`];
       });
+      // ponytail: the weapon is taken as loaded again after a fight, so one whose holder carries nothing more begins the
+      // next one full. Keeping what is in it on its own stack (`loaded`) is the next step if that ever matters.
+      for (const [ammo, spent] of owed) {
+        const carried = this.fighters.rounds(unit, ammo);
+        const before = carried.reduce((sum, one) => sum + one.quantity, 0);
+        let left = Math.min(spent, before);
+        if (left)
+          said.push(
+            `Already taken off what ${unit.name} carries: ${this.itemLabel(ammo)} x${left}, ${before - left} left.`,
+          );
+        for (const { stack, quantity } of carried) {
+          const some = Math.min(left, quantity);
+          if (some) taken.push({ stack: stack!.id, quantity: some });
+          left -= some;
+        }
+      }
+      return said;
     });
+    return { lines, taken };
   }
 
   /** After a lost fight nobody of the party is lost for good: what took them leaves them beaten, at the last of what they
@@ -1423,7 +1462,9 @@ export class RulesetCyaProvider implements CyaProvider {
       return;
     }
     const left = data.shots?.[arm.id] ?? arm.shots!;
-    const now = Math.min(arm.shots!, left + (cya.weapons?.reload?.shots ?? arm.shots!));
+    const spare = this.fighters.spare(unit, arm) ?? arm.shots!;
+    const now = Math.min(arm.shots!, left + Math.min(spare, cya.weapons?.reload?.shots ?? arm.shots!));
+    if (arm.ammo) data.loaded = { ...data.loaded, [arm.ammo]: (data.loaded?.[arm.ammo] ?? 0) + now - left };
     data.shots = { ...data.shots, [arm.id]: now };
     ctx.log({ actor: unit.id, code: "reloads", values: { weapon: arm.label, shots: now } });
   }

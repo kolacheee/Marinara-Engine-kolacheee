@@ -9260,6 +9260,14 @@ function capabilityPackageInstallIssueFor(
   if (!declaresApi(882) && plainRecord(ruleset)?.cya !== undefined) {
     return 'A ruleset with Choose Your Action rules ("cya") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
+  const arms925 = plainRecord(plainRecord(plainRecord(ruleset)?.cya)?.weapons);
+  if (
+    !declaresApi(925) &&
+    [arms925?.bare, ...(Array.isArray(arms925?.known) ? arms925.known : [])].some(
+      (one) => plainRecord(one)?.ammo !== undefined,
+    )
+  )
+    return 'A ruleset whose Choose Your Action weapons are loaded from what is carried ("ammo") requires schemaVersion 2 and capabilityApi 1.925 or newer';
   if (!declaresApi(920) && plainRecord(plainRecord(plainRecord(ruleset)?.cya)?.weapons)?.crossfire !== undefined) {
     return "A ruleset with dice for shots into a fight at close quarters (cya.weapons.crossfire) requires schemaVersion 2 and capabilityApi 1.920 or newer";
   }

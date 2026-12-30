@@ -87,6 +87,8 @@ export interface CyaFighterData {
   shots?: Record<string, number>;
   /** Shots fired so far with each weapon. */
   fired?: Record<string, number>;
+  /** What was loaded in this fight out of what they carry, by item. */
+  loaded?: Record<string, number>;
   /** Who they last fought hand to hand with, and in which round. */
   close?: { with: string; round: number };
   jammed?: string[];
@@ -244,6 +246,21 @@ export class CyaFighters {
     }
     if (!arms.some((one) => one.id === weapons.bare.id)) arms.push(weapons.bare);
     return arms;
+  }
+
+  /** The stacks somebody carries of what a weapon is loaded with. */
+  rounds(unit: CyaUnit, ammo: string): RulesetSheetItem[] {
+    return (this.sheets[unit.id]?.items ?? []).filter((one) => one.stack?.ref === ammo && one.quantity > 0);
+  }
+
+  /** How many shots they can still load it with, or undefined where nobody counts them. */
+  spare(unit: CyaUnit, arm: RulesetCyaWeapon): number | undefined {
+    if (!arm.ammo) return undefined;
+    const stacks = this.rounds(unit, arm.ammo);
+    // What is thrown is its own ammunition: one of them is in hand already.
+    const thrown = stacks.some((one) => one.name && this.known(one.name)?.id === arm.id) ? 1 : 0;
+    const carried = stacks.reduce((sum, one) => sum + one.quantity, 0);
+    return Math.max(0, carried - thrown - (fighterData(unit).loaded?.[arm.ammo] ?? 0));
   }
 
   /** What goes with a weapon and is none: "Box of pistol cartridges" was shot with (Sonnet Call of Cthulhu playtest,

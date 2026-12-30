@@ -20939,6 +20939,11 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         bands: idsOf(def.resolution.outcomes?.tiers ?? []),
         buys: idsOf(def.resolution.buys ?? []),
         rests: idsOf(def.rests),
+        items: new Set(
+          (def.catalogs ?? []).flatMap((catalog) =>
+            (catalog.entries ?? []).flatMap((entry) => (entry.item ? [`${catalog.id}/${entry.id}`] : [])),
+          ),
+        ),
         steps: new Set(
           "difficultyLadder" in def.resolution ? def.resolution.difficultyLadder?.map((s) => s.label) : [],
         ),

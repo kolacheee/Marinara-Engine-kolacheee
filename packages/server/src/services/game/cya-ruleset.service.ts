@@ -32,6 +32,7 @@ import {
   rulesetDungeonOpponents,
   toldFightPromptText,
 } from "./dungeon-spawns.service.js";
+import { applyGameInventoryChangeHeld } from "./game-inventory.service.js";
 import { writeGameRulesetLive } from "./game-item-use.service.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { rulesetWildOpponents } from "./region-spawns.service.js";
@@ -272,8 +273,23 @@ export const cyaRulesetRules: CyaRules = {
           await writeGameRulesetLive(tx, chatId, visibleAnchor, next);
         table.lives = next;
       },
-      // Nothing on the sheet counts what is loaded: the story hears it, and takes it off what is carried.
-      finish: async (_tx: DB, now: CyaState) => provider.rounds(now),
+      // What was fired comes off what is carried. A weapon the ruleset names no ammunition for is only told of.
+      async finish(tx: DB, now: CyaState) {
+        const { lines, taken } = provider.rounds(now);
+        if (taken.length)
+          await applyGameInventoryChangeHeld(tx, chatId, (stacks) => ({
+            stacks: stacks.flatMap((one) => {
+              const spent = taken.find((each) => each.stack === one.id)?.quantity ?? 0;
+              return one.quantity > spent ? [spent ? { ...one, quantity: one.quantity - spent } : one] : [];
+            }),
+            journal: taken.flatMap(({ stack, quantity }) => {
+              const item = stacks.find((one) => one.id === stack)?.name;
+              return item ? [{ item, action: "used" as const, quantity }] : [];
+            }),
+            value: null,
+          }));
+        return lines;
+      },
     };
     return table;
   },

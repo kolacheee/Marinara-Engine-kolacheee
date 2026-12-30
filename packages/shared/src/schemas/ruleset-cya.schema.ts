@@ -267,6 +267,12 @@ const weapon = z
     impales: z.literal(true).optional(),
     /** Shots in it, and a roll of so much or more jams it. */
     shots: whole(1, 200).optional(),
+    /** The item it is loaded with, one for each shot, as "<catalog>/<entry>" (Capability API 1.925). */
+    ammo: z
+      .string()
+      .max(81)
+      .regex(/^[a-z][a-z0-9_]{0,39}\/[a-z0-9]+(?:-[a-z0-9]+)*$/, "An item is named as <catalog>/<entry>")
+      .optional(),
     jams: whole(2, 100).optional(),
     /** Attacks in one turn, each past the first with a penalty die. */
     volley: whole(1, 9).optional(),
@@ -727,7 +733,8 @@ export function rulesetCyaIssues(
     | "bands"
     | "buys"
     | "steps"
-    | "rests",
+    | "rests"
+    | "items",
     Set<string>
   > & {
       states: Map<string, readonly string[]>;
@@ -843,7 +850,11 @@ export function rulesetCyaIssues(
   if (cya.weapons) {
     const { list, name, skill, damage, bare, known: table } = cya.weapons;
     column(list, [name, skill, damage], ["weapons", "list"]);
-    [bare, ...table].forEach((one, at) => need(known.skills, one.skill, "skill", ["weapons", "known", at - 1]));
+    [bare, ...table].forEach((one, at) => {
+      need(known.skills, one.skill, "skill", ["weapons", "known", at - 1]);
+      need(known.items, one.ammo, "item", ["weapons", "known", at - 1, "ammo"]);
+      if (one.ammo && !one.shots) issue(["cya", "weapons", "known", at - 1, "ammo"], "It holds no shots to load");
+    });
     twice([bare, ...table], ["weapons", "known"]);
     checked(cya.weapons.clear?.check, ["weapons", "clear"]);
   }
