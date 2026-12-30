@@ -92,7 +92,9 @@ export function rulesetLateBuys(
     pools: ReadonlyArray<RulesetCounter & { key: string }>;
   },
 ): Array<{ buy: RulesetCheckBuy; cost: number }> {
-  if (result.success || result.automatic || result.bought || result.pushed !== undefined || result.opposed) return [];
+  if (result.success || result.automatic || result.bought || result.pushed !== undefined) return [];
+  // Under a number the two sides are compared by what each made of theirs, which no bonus changes.
+  if (result.opposed && definition.resolution.kind === "roll-against") return [];
   const { skills, saves, abilities } = definition.sheet;
   const said = result.skill.trim().toLowerCase();
   const named = (one: { id: string; label: string }) =>

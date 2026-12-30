@@ -2069,7 +2069,8 @@ function resolveRulesetCheckAndSheet(
   const build = key ? ruleset.builds.get(key) : undefined;
   const { marks, buys: sold } = definition.resolution;
   // The other side of an opposed check (1.885) rolls once, however often this side's dice are thrown again.
-  if (request.opposed && !request.opposition && rulesetOpposesChecks(definition))
+  // (for a roll paid for afterwards it has rolled already)
+  if (request.opposed && !request.opposition && !request.pushOf?.paid && rulesetOpposesChecks(definition))
     request = { ...request, opposition: rollRulesetOpposition(ruleset, definition, request.opposed) };
   if (!onSpend || !key || !build || !(marks || sold || definition.sheet.improves))
     return request.pushOf?.paid ?? resolveRulesetSkillCheck(ruleset, request, rollD20, onSpend, issued);
@@ -2140,7 +2141,7 @@ function resolveRulesetCheckAndSheet(
     if (result.success && !rulesetBuysNamed(definition, request.buy).includes(buy)) continue;
     if (buy.bonus !== undefined) {
       // (a better number does not beat what the other side rolled against theirs)
-      if (request.opposition?.against) continue;
+      if (request.opposition?.against || (paidLate?.opposed && definition.resolution.kind === "roll-against")) continue;
       const up = rulesetRollBoughtUp(definition, result, buy.bonus, buy.most);
       const paid = up && move(buy, buy.cost * up.times, true);
       if (!up || paid === null) continue;
@@ -2171,6 +2172,11 @@ function resolveRulesetCheckAndSheet(
     (track) => before.find((one) => one.id === track)?.value ?? 0,
   );
   const marked = fallen.flatMap(({ mark, amount }) => move(mark, amount, false) ?? []);
+  // What they said they would pay and was not taken is said, or the story tells it as spent.
+  if (!bought.length)
+    for (const buy of rulesetBuysNamed(definition, request.buy))
+      if (buys.includes(buy) && buy.dice === undefined)
+        marked.push(`${buy.label} kept: ${result.success ? "the roll made it without" : "it was not enough"}`);
   if (!result.automatic && !bought.length) tick(result);
   // What was seen may be more than they can bear.
   if (target?.type === "save" && target.id === definition.cya?.dread?.save) {
@@ -3280,11 +3286,15 @@ export async function resolveSkillCheckTagsInContent(
         const inferredWho = ruleset && !tag.who ? inferRulesetCheckWho(ruleset, content, entry) : undefined;
         if (inferredWho) tag = { ...tag, who: inferredWho };
         // A push (1.826) written with no difficulty is rolled against the one of the roll it pushes.
-        if (ruleset && tag.push && tag.dc === undefined && !tag.difficulty) {
+        // (one that is only paid for keeps its own, whatever is written: another's roll can make it a zero or less, which no
+        // check may ask for)
+        if (ruleset && tag.push && ((tag.dc === undefined && !tag.difficulty) || tag.buy)) {
           const earlier = rulesetPushableRoll(ruleset.definition, tag, options.lastReply?.(), rulesetRollerOf(ruleset));
           // Against a number (1.885) `dc=` only moves it, so the roll it stood against is said apart.
           const against = ruleset.definition.resolution.kind === "roll-against";
-          if (earlier?.dc !== undefined) tag = { ...tag, dc: against ? 0 : earlier.dc };
+          if (earlier?.paid) tag = { ...tag, dc: against ? 0 : Math.max(1, earlier.dc ?? 1), difficulty: undefined };
+          else if (earlier?.dc !== undefined && tag.dc === undefined && !tag.difficulty)
+            tag = { ...tag, dc: against ? 0 : earlier.dc };
           if (against && earlier) standsAsBefore.add(entry.start);
         }
         // A: a push (1.826) that finds no roll to push is settled here, before anything could roll it

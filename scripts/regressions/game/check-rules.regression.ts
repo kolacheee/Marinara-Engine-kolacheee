@@ -241,11 +241,25 @@ try {
     [{ id: "mood", label: "Mood", values: ["fresh", "ready", "spent"] }],
   );
   const fateNow = read(fate);
+  let lateWins = 0;
   for (let i = 0; i < 40; i++) {
     const { result, track } = await roll(fateNow, `[skill_check: skill="Prowl" dc="4" buy="invoke"]`);
     const own = result.rolls.reduce((sum, face) => sum + face - 2, 2);
     if (own >= 4 || own < 2) assert.equal(track("points"), 3, "made without it, or out of its reach");
     else assert.deepEqual([result.total, result.success, track("points")], [own + 2, true, 2]);
+    // Against somebody who rolls, the other side's dice stay where they fell as well.
+    const beaten = await roll(fateNow, `[skill_check: skill="Prowl" opposed="Guard: Notice 2"]`);
+    const offers = rulesetLateBuys(fateNow, beaten.record, beaten.now).filter(({ buy }) => buy.id === "invoke");
+    if (offers.length) {
+      const tag = `[skill_check: skill="Prowl" buy="invoke" push="true" opposed="Guard: Notice 2"]`;
+      const late = await roll(fateNow, tag, {}, beaten.done.content);
+      assert.deepEqual(
+        [late.result.total, late.result.dc, late.result.success, late.track("points")],
+        [beaten.result.total + 2, beaten.result.dc, true, 2],
+      );
+      assert.deepEqual(late.result.rolls, beaten.result.rolls);
+      lateWins += 1;
+    }
     // Asked for on the sheet it waits for a failed roll, and leaves one that made it alone.
     const armed = await roll(fateNow, `[skill_check: skill="Prowl" dc="2"]`, { states: { mood: "ready" } });
     if (!armed.result.bought) assert.equal(armed.now.states[0]!.value, "ready");
@@ -256,6 +270,8 @@ try {
       assert.equal(again.now.states[0]!.value, "spent", "the last one sets the state");
     }
   }
+
+  assert.ok(lateWins > 0, "somebody was beaten by a little");
 
   // What the import refuses.
   const refused = (change: (doc: Doc) => void, from: Doc, words: RegExp) => {
