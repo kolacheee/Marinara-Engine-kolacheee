@@ -7202,6 +7202,7 @@
   "game.cya.log.unhurt": "{{actor}} is not hurt.",
   "game.cya.nextRoll": "Next roll: {{what}}",
   "game.cya.nextRolls": "Until their next turn: {{what}}",
+  "game.cya.notEnough": "Not enough",
   "game.cya.odds": "{{hit}}% to hit, about {{damage}} damage",
   "game.cya.offCost": "Can't afford this",
   "game.cya.offEmpty": "This weapon is empty: reload it first",

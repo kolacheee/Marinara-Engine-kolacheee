@@ -108,6 +108,8 @@ export interface CyaRoll {
   against?: number;
   /** The rules' name for the result ("Hard success"). */
   result?: string;
+  /** The roll made it, but a better result was needed (a shot from far away). */
+  short?: boolean;
   good?: boolean;
   /** How many of the faces, at the end, are dark dice. */
   dark?: number;

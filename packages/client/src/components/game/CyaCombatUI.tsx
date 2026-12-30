@@ -390,7 +390,6 @@ function CyaSide({
 }) {
   const { t } = useTranslation();
   const text = useRulesetText();
-  const placed = fight.openings.filter((one) => !one.on && side === "foe");
   // On a small screen a side may be wider than there is room: whoever acts is brought into view.
   const row = useRef<HTMLElement>(null);
   const acting = fight.asking?.unit ?? fight.turn?.unit;
@@ -463,15 +462,23 @@ function CyaSide({
           </article>
         );
       })}
-      {placed.length ? (
-        <p className="gm-cya-place">
-          <b>{t("game.cya.place")}</b>
-          {placed.map((one) => (
-            <CyaOpeningChip key={one.id} opening={one} />
-          ))}
-        </p>
-      ) : null}
+      {side === "foe" ? <CyaPlace fight={fight} /> : null}
     </section>
+  );
+}
+
+/** What is true of the place, for anybody to use: beside the foes, or over the story where the screen is narrow. */
+function CyaPlace({ fight }: { fight: Fight }) {
+  const { t } = useTranslation();
+  const placed = fight.openings.filter((one) => !one.on);
+  if (!placed.length) return null;
+  return (
+    <p className="gm-cya-place">
+      <b>{t("game.cya.place")}</b>
+      {placed.map((one) => (
+        <CyaOpeningChip key={one.id} opening={one} />
+      ))}
+    </p>
   );
 }
 
@@ -497,7 +504,7 @@ function CyaDice({ roll, name, again }: { roll: CyaRoll; name: string; again?: b
       <b>
         {roll.against === undefined ? roll.total : t("game.cya.against", { total: roll.total, against: roll.against })}
       </b>
-      {roll.result ? <em>{text(roll.result)}</em> : null}
+      {roll.short ? <em>{t("game.cya.notEnough")}</em> : roll.result ? <em>{text(roll.result)}</em> : null}
       {roll.note ? <small>{text(roll.note)}</small> : null}
       {roll.why?.map((one, at) => (
         <small key={at}>
@@ -540,6 +547,7 @@ function CyaStory({ fight, told, onSkip }: { fight: Fight; told: number; onSkip?
   }, []);
   return (
     <section className="gm-cya-story" aria-label={t("game.cya.story")} onClick={onSkip}>
+      <CyaPlace fight={fight} />
       <ol ref={list} aria-live="polite" tabIndex={0}>
         {fight.scene ? <li className="gm-cya-scene">{fight.scene}</li> : null}
         {fight.log

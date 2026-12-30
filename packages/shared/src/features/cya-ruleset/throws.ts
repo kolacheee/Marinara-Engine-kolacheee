@@ -223,6 +223,10 @@ export function cyaRollCard(definition: RulesetDefinition, who: string, thrown: 
       ? {}
       : { against: thrown.divide > 1 ? Math.floor(thrown.dc / thrown.divide) : thrown.dc }),
     ...(thrown.outcome ? { result: thrown.outcome } : {}),
+    // A plain success where a better one was needed is none, though the rules' name for it says so.
+    ...(thrown.divide > 1 && !thrown.success && !thrown.criticalFailure && thrown.total <= thrown.dc
+      ? { short: true }
+      : {}),
     good,
     ...(thrown.dark ? { dark: thrown.dark } : {}),
     ...(thrown.notes.length ? { note: thrown.notes.join(", ") } : {}),
