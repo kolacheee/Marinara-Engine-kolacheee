@@ -49,7 +49,7 @@ function mirror(pl) {
 function vary(pl, seed) {
   if (!seed || seed === 1) return;   // seed 1 is the plan as drawn (the town draws outsides from it)
   const r = rngOf(seed * 7907 + 3); r(); r();
-  if (r() < .5) mirror(pl);
+  if (seed % 2 === 1) mirror(pl);   // every other seed, so neighbouring seeds always differ
   for (const F of [...(pl.floors || []), ...(pl.yard ? [pl.yard] : [])]) {
     F.props = (F.props || []).filter((p) => !(LOOSE.has(p.type) && !p.goods && r() < .22));
     for (const p of F.props) if (LIKE[p.type] && p.w === 1 && p.h === 1 && !p.goods && r() < .4) { const L = LIKE[p.type]; p.type = L[Math.floor(r() * L.length)]; }

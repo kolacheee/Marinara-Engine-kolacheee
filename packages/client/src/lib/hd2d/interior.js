@@ -819,15 +819,27 @@ export function planInterior(H, opt = {}) {
     const I = (x, y) => y * Wi + x, drop = (F, pred) => { for (const p of F.props.filter(pred)) for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) F.occ[I(p.x + i, p.y + j)] = 0; F.props = F.props.filter((p) => !pred(p)); };
     const F0 = fl.find((F) => F.f === 0); if (!F0) return;
     for (const F of fl) { drop(F, (p) => F.f > 0 && (p.type === 'stack' || p.type === 'fireplace') || p.type === 'fireplace' || F.rooms[p.room]?.t === 'hall' && ['settle', 'woodpile', 'form', 'sideboard'].includes(p.type)); }
+    const hasK = F0.rooms.some((q) => q.t === 'kitchen');   // the cooking stove is the kitchen's; a hearth in another room goes (a second zao in the inn's hall, QC r2)
+    drop(F0, (p) => hasK && (p.type === 'hearth' || p.type === 'hoodhearth') && F0.rooms[p.room]?.t !== 'kitchen');
     for (const p of F0.props) if (p.type === 'hearth' || p.type === 'hoodhearth') { p.type = 'stove'; p.comp = []; }
+    for (const F of fl) for (const q of F.rooms) if (q.t === 'closet') q.t = 'goods';   // no European closet upstairs: a storeroom
     const FH = fl.find((F) => F.rooms.some((q) => q.t === 'hall')) || F0, hall = FH.rooms.find((q) => q.t === 'hall') || FH.rooms.find((q) => q.t === 'parlour' || q.t === 'great');
     if (hall) { const F0 = FH; const cx = (hall.x0 + hall.x1) / 2;
       // the altar on the back wall of the hall, as near the middle as it will go
       const alt = placeOn(F0, hall, 'ancestral', (cs) => cs.every(([x, y]) => y === hall.y1) && Math.abs(cs[0][0] + .5 - cx) <= 2.5) || placeOn(F0, hall, 'ancestral');
-      if (alt) { placeOn(F0, hall, 'table', (cs) => cs.every(([x, y]) => Math.abs(y - alt.y) <= 2 && Math.abs(x - alt.x) <= 2)); placeOn(F0, hall, 'chair', (cs) => Math.abs(cs[0][0] - alt.x) <= 3 && Math.abs(cs[0][1] - alt.y) <= 2); placeOn(F0, hall, 'chair', (cs) => Math.abs(cs[0][0] - alt.x) <= 3 && Math.abs(cs[0][1] - alt.y) <= 2); } }
-    if (!F0.props.some((p) => p.type === 'stove')) { const q = F0.rooms.find((z) => z.t === 'kitchen') || (FH === F0 ? hall : F0.rooms.find((z) => z.t !== 'passage' && z.t !== 'shop')); if (q) placeOn(F0, q, 'stove', (cs) => cs.some(([x, y]) => x === 0 || x === Wi - 1 || y === Di - 1)) || placeOn(F0, q, 'stove'); }
-    const fg = F0.props.find((p) => p.type === 'forge'); if (fg) placeOn(F0, F0.rooms[fg.room], 'bellows', (cs) => cs.some(([x, y]) => x >= fg.x - 1 && x <= fg.x + fg.w && y >= fg.y - 1 && y <= fg.y + fg.h)) || placeOn(F0, F0.rooms[fg.room], 'bellows');
-    if (trade === 'apothecary') { const q = F0.rooms.find((z) => z.t === 'shop' || z.t === 'workshop'); if (q) placeOn(F0, q, 'medchest', (cs) => cs.every(([, y]) => y > 0)); }
+      // the square table stands right before the altar with an armchair either side of it, one group on the axis (QC eastern r2)
+      if (alt) { const along = alt.rot === 0 || alt.rot === 2, dy = alt.rot === 0 ? -1 : alt.rot === 2 ? 1 : 0, dx = alt.rot === 1 ? 1 : alt.rot === 3 ? -1 : 0;
+        const dc = new Set(F0.doors.flatMap((d) => d.street ? [[d.x, 0]] : [d.p, d.q]).filter(Boolean).map(([x, y]) => I(x, y)));   // (the altar's own front cell may take the table; a door's may not)
+        const free = (x, y) => x >= hall.x0 && x <= hall.x1 && y >= hall.y0 && y <= hall.y1 && !F0.occ[I(x, y)] && !dc.has(I(x, y)) && !(F0.sp && [...(F0.sp.block || []), ...(F0.sp.well || []), ...(F0.sp.need || []), ...(F0.sp.nbs || [])].some(([a, b]) => a === x && b === y));
+        const tx = along ? alt.x : alt.x + dx, ty = along ? alt.y + dy : alt.y, cells = along ? [[tx, ty], [tx + 1, ty]] : [[tx, ty], [tx, ty + 1]];
+        if (cells.every(([x, y]) => free(x, y))) { F0.props.push({ type: 'table', room: hall.id, x: tx, y: ty, w: along ? 2 : 1, h: along ? 1 : 2, rot: alt.rot, comp: [], square: 1 }); for (const [x, y] of cells) F0.occ[I(x, y)] = 1;
+          const seats = along ? [[tx - 1, ty], [tx + 2, ty]] : [[tx, ty - 1], [tx, ty + 2]]; for (const [x, y] of seats) if (free(x, y)) { F0.props.push({ type: 'chair', room: hall.id, x, y, w: 1, h: 1, rot: alt.rot, comp: [] }); F0.occ[I(x, y)] = 1; } } } }
+    if (!F0.props.some((p) => p.type === 'stove')) { const q = F0.rooms.find((z) => z.t === 'kitchen') || (FH === F0 ? hall : F0.rooms.find((z) => z.t === 'hall' || z.t === 'parlour' || z.t === 'workshop')); if (q) placeOn(F0, q, 'stove', (cs) => cs.some(([x, y]) => x === 0 || x === Wi - 1 || y === Di - 1)) || placeOn(F0, q, 'stove'); }
+    const fg = F0.props.find((p) => p.type === 'forge'); if (fg) { const q = F0.rooms[fg.room], ok = (x, y) => x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1 && !F0.occ[I(x, y)] && !F0.keep[I(x, y)];   // the box bellows right beside the forge
+      const spot = [[fg.x - 1, fg.y], [fg.x + fg.w, fg.y], [fg.x - 1, fg.y + fg.h - 1], [fg.x + fg.w, fg.y + fg.h - 1], [fg.x, fg.y - 1], [fg.x, fg.y + fg.h]].find(([x, y]) => ok(x, y));
+      if (spot) { F0.props.push({ type: 'bellows', room: q.id, x: spot[0], y: spot[1], w: 1, h: 1, rot: fg.rot, comp: [] }); F0.occ[I(spot[0], spot[1])] = 1; } else placeOn(F0, q, 'bellows'); }
+
+    if (trade === 'apothecary') { const q = F0.rooms.find((z) => z.t === 'shop' || z.t === 'workshop'); if (q) placeOn(F0, q, 'medchest', (cs) => cs.every(([, y]) => y > 0)) || placeOn(F0, q, 'medchest') || drop(F0, (p) => p.room === q.id && ['shelf', 'basket', 'stool'].includes(p.type) && !p.kept) || placeOn(F0, q, 'medchest'); }
   }
   // the baker's oven: masonry against an outer wall, never a timber partition, its own stack rising through every floor above
   // (QC panels 2026-12-30: a domed oven against the shop partition with a pipe for a flue)
