@@ -754,10 +754,19 @@ function buildInterior0(pl, opt = {}) {
       for (const x of bx) for (const y of [0, rows]) { const p = box(.22, wallH, .22, mats.beam, x, wallH / 2, zOf(y), g); L.cut.push({ z: zOf(y) - .01, full: p, low: null }); }
       for (const y of bz) for (const x of [0, Wi]) { const p = box(.22, wallH, .22, mats.beam, x, wallH / 2, zOf(y), g); L.cut.push({ z: zOf(y) - .01, full: p, low: null }); } }
     // props
-    for (const p of F.props) { const fn = BUILD[p.type]; if (!fn) { console.warn('no model', p.type); continue; } const along = p.rot % 2 === 0, fw = along ? p.w : p.h, fd = along ? p.h : p.w;
+    // a seat beside a table belongs to it: it turns to face the table and is drawn pushed in, partly under the top, instead of a
+    // whole cell away facing wherever the plan left it (owner 2026-12-30: chairs strangely placed in the teahouse)
+    const TUCK = new Map(); { const TBL = new Set(['table', 'longtable', 'cafetable', 'cardtable', 'teatable', 'desk', 'hightable', 'kitchentable', 'diningtable', 'holotable', 'roulette']), SEAT = new Set(['chair', 'stool', 'bench', 'form', 'armchair']);
+      const tabs = F.props.filter((t) => TBL.has(t.type));
+      for (const c of F.props) { if (!SEAT.has(c.type) || c.fixed) continue; let best = null;
+        for (const t of tabs) { if (t.room != null && c.room != null && t.room !== c.room) continue;
+          const ox = Math.max(c.x, t.x) <= Math.min(c.x + c.w, t.x + t.w) - 1, oy = Math.max(c.y, t.y) <= Math.min(c.y + c.h, t.y + t.h) - 1;
+          const d = oy && c.x + c.w === t.x ? [1, 0] : oy && t.x + t.w === c.x ? [-1, 0] : ox && c.y + c.h === t.y ? [0, 1] : ox && t.y + t.h === c.y ? [0, -1] : null; if (d) { best = d; break; } }
+        if (best) TUCK.set(c, { rot: best[1] > 0 ? 2 : best[1] < 0 ? 0 : best[0] > 0 ? 1 : 3, dx: best[0] * (c.type === 'stool' ? .3 : .36), dy: best[1] * (c.type === 'stool' ? .3 : .36) }); } }
+    for (const p of F.props) { const fn = BUILD[p.type]; if (!fn) { console.warn('no model', p.type); continue; } const tk = TUCK.get(p); const along = p.rot % 2 === 0, fw = along ? p.w : p.h, fd = along ? p.h : p.w;
       const m = standIn('furniture', p.type, KITN || 'medieval', fn(fw, fd, { cook: p.cook, forms: (p.comp || []).includes('form'), night: !day, goods: p.goods, p })); if (!m) continue;
-      const wx = p.x + p.w / 2, wz = Di - (p.y + off + p.h / 2);
-      m.position.set(wx, 0, wz); m.rotation.y = [0, Math.PI / 2, Math.PI, -Math.PI / 2][p.rot] || 0;
+      const wx = p.x + p.w / 2 + (tk ? tk.dx : 0), wz = Di - (p.y + off + p.h / 2 + (tk ? tk.dy : 0));
+      m.position.set(wx, 0, wz); m.rotation.y = [0, Math.PI / 2, Math.PI, -Math.PI / 2][tk && (p.w === 1 && p.h === 1) ? tk.rot : p.rot] || 0;
       m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); g.add(m);
       if (p.type === 'pier') { const low = box(.62, .45, .62, mats.lime, wx, .22, wz, g); low.visible = false; L.cut.push({ z: wz - .1, full: m, low }); }   // an arcade pier in front of the party drops to its base, like a wall
       m.updateMatrixWorld(true);

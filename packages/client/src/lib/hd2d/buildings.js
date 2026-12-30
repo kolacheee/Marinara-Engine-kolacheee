@@ -29,12 +29,12 @@ export const PLANNERS = { parish: (o) => planParish(o), courtinn: (o) => planCou
 // fill a hand-drawn civic plan's bare rooms: a few pieces of the room's own kind along its walls, clear of doors, the stair and
 // what stands there, picked by the seed (QC round 2, 2026-12-30: a keep's hall was a 9 x 19 plank floor with four pieces in it)
 const FILL = [[/garrison|guard|armoury/, ['chest', 'stool', 'armsrack', 'barrel', 'chest']], [/store|undercroft|cellar|goods|granary|loft/, ['barrel', 'crate', 'sack', 'crate', 'barrel']],
-  [/kitchen|bake|brew|scullery/, ['barrel', 'tub', 'bucket', 'woodpile', 'shelf']], [/hall|great|court|council|jury|chamber|parlour|solar|lodging|guest/, ['chest', 'coffer', 'candlestand', 'cupboard', 'chair', 'stool']],
-  [/office|muniment|treasury|counting|toll|library|study/, ['cupboard', 'chest', 'candlestand', 'stool']]];
+  [/kitchen|bake|brew|scullery/, ['barrel', 'tub', 'bucket', 'woodpile', 'shelf']], [/hall|great|court|council|jury|chamber|parlour|solar|lodging|guest/, ['chest', 'coffer', 'candlestand', 'cupboard', 'chest']],
+  [/office|muniment|treasury|counting|toll|library|study/, ['cupboard', 'chest', 'candlestand', 'cupboard']]];
 const FILLED = new Set(['keep', 'towerhouse', 'guildhall', 'townhall', 'castlehall', 'mansion', 'clothhall', 'markethouse', 'walltower', 'mint', 'warehouse', 'courtinn', 'almshouse', 'bathhouse', 'mill', 'fullingmill']);   // the medieval civic plans (other settings' plans keep their own furnishing)
 // the present-day and later public plans (police, bank, clinic, hotel, spa, school, town hall...) by setting: a big floor with a
 // few pieces gets benches, shelving, desks or salvage along its walls (QC panels 2026-12-30: bare lobbies, halls and lounges)
-const NOWFILL = { now: [[/store|stock|evidence|archive|records|hold|cargo|plant/, ['shelf', 'crate', 'shelf', 'crate']], [/office|study|staff|admin|clerk|record|desk|class|lab/, ['desk', 'chair', 'shelf', 'cupboard']], [/.*/, ['bench', 'chair', 'table', 'shelf', 'bench']]],
+const NOWFILL = { now: [[/store|stock|evidence|archive|records|hold|cargo|plant/, ['shelf', 'crate', 'shelf', 'crate']], [/office|study|staff|admin|clerk|record|desk|class|lab/, ['shelf', 'cupboard', 'shelf', 'cupboard']], [/.*/, ['bench', 'shelf', 'bench', 'cupboard']]],
   scrap: [[/.*/, ['crate', 'barrel', 'bench', 'shelf', 'table', 'crate', 'sack']]] };
 const NOW_KITS = new Set(['modern', 'cyber', 'space', 'scrap']);
 function fill(pl, seed, k, kit) {

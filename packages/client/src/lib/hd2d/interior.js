@@ -851,7 +851,7 @@ export function planInterior(H, opt = {}) {
     const rb = rngOf(seed * 7919 + 29); rb(); rb(); rb();
     // a bare floor is furnished along its walls by what the room is for (QC cyber panel 2026-12-30: big empty tile floors with
     // furniture only at the edges; poor flats piled with crates and parts, not empty)
-    const FUR = { hall: ['shelf', 'chair', 'dresser', 'table', 'shelf'], kitchen: ['cupboard', 'shelf', 'table', 'stool'], chamber: ['dresser', 'shelf', 'chair', 'chest'], great: ['dresser', 'chair', 'shelf'], parlour: ['shelf', 'chair', 'dresser'], counting: ['shelf', 'desk', 'chair'], goods: ['crate', 'shelf', 'crate', 'barrel'], workshop: ['shelf', 'workbench', 'crate'], shop: ['shelf', 'crate', 'shelf'] };
+    const FUR = { hall: ['shelf', 'dresser', 'shelf', 'cupboard'], kitchen: ['cupboard', 'shelf', 'cupboard'], chamber: ['dresser', 'shelf', 'chest'], great: ['dresser', 'shelf', 'chest'], parlour: ['shelf', 'dresser', 'cupboard'], counting: ['shelf', 'cupboard', 'shelf'], goods: ['crate', 'shelf', 'crate', 'barrel'], workshop: ['shelf', 'workbench', 'crate'], shop: ['shelf', 'crate', 'shelf'] };
     for (const F of fl) for (const q of F.rooms) { const L = FUR[q.t]; if (!L) continue; const area = (q.x1 - q.x0 + 1) * (q.y1 - q.y0 + 1), poorish = tier === 'poor' || tier === 'artisan';
       const have = () => F.props.filter((p) => p.room === q.id).reduce((a, p) => a + p.w * p.h, 0); let tries = 6;
       while (tries-- > 0 && have() < area * (poorish && opt.kit !== 'space' ? .22 : .15)) { let t = L[Math.floor(rb() * L.length)]; if (opt.kit === 'cyber' && t === 'chest') t = 'crate'; if (poorish && opt.kit === 'cyber' && rb() < .35) t = 'crate'; placeOn(F, q, t); } }
@@ -869,7 +869,7 @@ export function planInterior(H, opt = {}) {
     const cook = fl.flatMap((F) => F.rooms.filter((q) => q.t === 'kitchen').map((q) => [F, q])), hall = fl.flatMap((F) => F.rooms.filter((q) => q.t === 'hall').map((q) => [F, q]));
     if (!fl.some((F) => F.props.some((p) => p.type === 'stove' || p.type === 'hearth' || p.type === 'fireplace'))) for (const [F, q] of [...cook, ...hall]) if (placeOn(F, q, 'stove')) break;
     for (const [F, q] of (cook.length ? cook : hall).slice(0, 1)) { placeOn(F, q, 'barrel'); if (rb() < .6) placeOn(F, q, 'bucket'); }
-    const FUR = { hall: ['crate', 'chair', 'shelf', 'barrel', 'table', 'crate'], kitchen: ['shelf', 'barrel', 'crate', 'stool'], chamber: ['crate', 'chest', 'chair', 'bucket'], great: ['crate', 'chest', 'shelf'], goods: ['crate', 'barrel', 'crate', 'sack', 'shelf'], workshop: ['workbench', 'crate', 'shelf', 'barrel'], shop: ['shelf', 'crate', 'barrel'], counting: ['shelf', 'desk', 'crate'] };
+    const FUR = { hall: ['crate', 'shelf', 'barrel', 'crate'], kitchen: ['shelf', 'barrel', 'crate'], chamber: ['crate', 'chest', 'bucket'], great: ['crate', 'chest', 'shelf'], goods: ['crate', 'barrel', 'crate', 'sack', 'shelf'], workshop: ['workbench', 'crate', 'shelf', 'barrel'], shop: ['shelf', 'crate', 'barrel'], counting: ['shelf', 'crate'] };   // (no loose chairs, stools or tables along the walls: seats come with their table)
     for (const F of fl) for (const q of F.rooms) { const L = FUR[q.t]; if (!L) continue; const area = (q.x1 - q.x0 + 1) * (q.y1 - q.y0 + 1);
       const have = () => F.props.filter((p) => p.room === q.id).reduce((a, p) => a + p.w * p.h, 0); let tries = 6;
       while (tries-- > 0 && have() < area * .22) placeOn(F, q, L[Math.floor(rb() * L.length)]); }

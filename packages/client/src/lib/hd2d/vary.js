@@ -29,17 +29,23 @@ export function vary(pl, seed) {
   const r = rngOf(seed * 7907 + 3); r(); r();
   if (seed % 2 === 1) mirror(pl);   // every other seed, so neighbouring seeds always differ
   for (const F of [...(pl.floors || []), ...(pl.yard ? [pl.yard] : [])]) {
-    F.props = (F.props || []).filter((p) => !(LOOSE.has(p.type) && !p.goods && r() < .22));
-    for (const p of F.props) if (LIKE[p.type] && p.w === 1 && p.h === 1 && !p.goods && r() < .4) { const L = LIKE[p.type]; p.type = L[Math.floor(r() * L.length)]; }
+    // a table and the seats round it are one set: none of them is dropped, swapped or traded alone (owner 2026-12-30: stools
+    // left standing about the teahouse away from any table)
+    const bound = new Set(), tabs = (F.props || []).filter((t) => TBL.has(t.type));
+    for (const c of F.props || []) if (SEAT.has(c.type)) for (const t of tabs) { const ox = Math.max(c.x, t.x) < Math.min(c.x + (c.w || 1), t.x + (t.w || 1)), oy = Math.max(c.y, t.y) < Math.min(c.y + (c.h || 1), t.y + (t.h || 1));
+      if ((oy && (c.x + (c.w || 1) === t.x || t.x + (t.w || 1) === c.x)) || (ox && (c.y + (c.h || 1) === t.y || t.y + (t.h || 1) === c.y))) { bound.add(c); bound.add(t); } }
+    F.props = (F.props || []).filter((p) => bound.has(p) || !(LOOSE.has(p.type) && !p.goods && r() < .22));
+    for (const p of F.props) if (!bound.has(p) && LIKE[p.type] && p.w === 1 && p.h === 1 && !p.goods && r() < .4) { const L = LIKE[p.type]; p.type = L[Math.floor(r() * L.length)]; }
     // a run of three or more of one piece in a room (desks, cabinets, pods, lifts, chairs) loses one or two, so counts roll by seed
     // (QC cyber panel 2026-12-30: two pool tables, two lifts and four barber chairs at every seed)
-    { const runs = new Map(); for (const p of F.props) { if (p.fixed || p.walk || p.goods || STAY.has(p.type)) continue; const k = p.room + '|' + p.type; runs.set(k, (runs.get(k) || 0) + 1); }
+    { const runs = new Map(); for (const p of F.props) { if (p.fixed || p.walk || p.goods || STAY.has(p.type) || bound.has(p)) continue; const k = p.room + '|' + p.type; runs.set(k, (runs.get(k) || 0) + 1); }
       const cut = new Map(); for (const [k, n] of runs) if (n >= 3) cut.set(k, Math.min(n - 2, r() < .5 ? 0 : r() < .7 ? 1 : 2));
-      F.props = F.props.filter((p) => { const k = p.room + '|' + p.type, c = cut.get(k); if (!c || p.fixed || p.walk || p.goods) return true; if (r() < .5) { cut.set(k, c - 1); return false; } return true; }); }
+      F.props = F.props.filter((p) => { const k = p.room + '|' + p.type, c = cut.get(k); if (!c || p.fixed || p.walk || p.goods || bound.has(p)) return true; if (r() < .5) { cut.set(k, c - 1); return false; } return true; }); }
     // furniture of the same footprint facing the same way in one room trades places, so a hand-drawn civic plan is arranged
     // differently at another seed (QC round 2, 2026-12-30: a keep at two seeds differed only in its rug)
-    const groups = new Map(); for (const p of F.props) { if (p.fixed || p.walk || STAY.has(p.type)) continue; const k = [p.room, p.w, p.h, p.rot].join(); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
+    const groups = new Map(); for (const p of F.props) { if (p.fixed || p.walk || STAY.has(p.type) || bound.has(p)) continue; const k = [p.room, p.w, p.h, p.rot].join(); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
     for (const g of groups.values()) { if (g.length < 2) continue; const xy = g.map((p) => [p.x, p.y, p.front]); for (let i = xy.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [xy[i], xy[j]] = [xy[j], xy[i]]; } g.forEach((p, i) => { [p.x, p.y] = xy[i]; if (xy[i][2]) p.front = xy[i][2]; }); } }
 }
 // what never moves: fires and flues, altars, daises, screens, stairs and the pieces built to a fixed place in a plan
+const TBL = new Set(['table', 'longtable', 'cafetable', 'cardtable', 'teatable', 'desk', 'hightable', 'holotable', 'roulette']), SEAT = new Set(['chair', 'stool', 'bench', 'form', 'armchair']);
 const STAY = new Set(['fireplace', 'hearth', 'hoodhearth', 'oven', 'forge', 'stack', 'altar', 'footpace', 'dais', 'hallscreen', 'hightable', 'chairstate', 'hanging', 'image', 'sedilia', 'font', 'pulpit', 'rood', 'bar', 'well', 'millstones', 'kiln', 'copper', 'stillage', 'hoist', 'counter']);

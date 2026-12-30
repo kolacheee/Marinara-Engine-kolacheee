@@ -56,7 +56,11 @@ function cafe(o) { const k = o.kit, tea = k === 'eastern', bar = o.bar;
       if (tea) { const r = vr(o.seed, 4423), left = r() < .5, story = r() < .7, cx0 = left ? 0 : 9;
         P('counter', cx0 + 1, 5, 3, 1, 0); P('stove', cx0 + 1, 6, 2, 1, 0); P('shelf', cx0 + 3, 6, 1, 1, 0); P('shelf', cx0 + 4, 6, 1, 1, 0); P('barrel', cx0, 6, 1, 1, 1);
         const tx = left ? [6, 9, 12] : [1, 4, 7], ty = story ? [1, 4] : [1, 3, 5]; if (story) { const sx = left ? 11 : 1; P('dais', sx, 5, 2, 2, 0, { walk: 1 }); P('table', sx, 6, 1, 1, 0); P('chair', sx + 1, 6, 1, 1, 0); }
-        for (const x of tx) for (const y of ty) { if (x + 1 > 13 || (story && y >= 4 && (left ? x >= 11 : x <= 2))) continue; if (r() < .15) continue; P('table', x, y, 1, 1, 0); for (const [dx, dy] of [[-1, 0], [1, 0], [0, 1]]) if (r() < .75) P('stool', x + dx, y + dy, 1, 1, 0); }
+        // each table is a set: one to four stools, on the sides that are free (the renderer tucks them in and turns them to the table)
+        const used = new Set(), cells = []; for (const x of tx) for (const y of ty) { if (x + 1 > 13 || (story && y >= 4 && (left ? x >= 11 : x <= 2))) continue; if (r() < .15) continue; cells.push([x, y]); used.add(x + ',' + y); }
+        for (let i = cx0; i <= cx0 + 4; i++) for (const j of [5, 6]) used.add(i + ',' + j);
+        for (const [x, y] of cells) { P('table', x, y, 1, 1, 0); const sides = [[-1, 0], [1, 0], [0, 1], [0, -1]].sort(() => r() - .5), n = 1 + Math.floor(r() * 4); let k = 0;
+          for (const [dx, dy] of sides) { if (k >= n) break; const sx = x + dx, sy = y + dy; if (sx < 0 || sx > 13 || sy < 0 || sy > 6 || used.has(sx + ',' + sy) || (story && sy >= 5 && Math.abs(sx - (left ? 11.5 : 1.5)) < 2)) continue; used.add(sx + ',' + sy); P('stool', sx, sy, 1, 1, 0); k++; } }
         P(r() < .5 ? 'image' : 'candlestand', left ? 13 : 0, 0, 1, 1, 0); }
       else { P('barback', 1, 6, 3, 1, 0); P(bar ? 'bartop' : 'coffeebar', 1, 4, 4, 1, 0); for (const x of [1, 3]) P('stool', x, 3, 1, 1, 2); }
       if (tea) { /* tables set above */ }
