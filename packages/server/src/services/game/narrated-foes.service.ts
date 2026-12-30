@@ -34,6 +34,7 @@ import {
   worldRulesetPack,
   worldWildLevels,
   cyaRulesetProvider,
+  type GameFightLine,
   type RulesetCombatant,
   type RulesetCatalogEntriesById,
   type RulesetDefinition,
@@ -1068,6 +1069,8 @@ export interface NarratedSave {
   out: "dying" | "stable" | "failed";
   /** The commands the Engine writes on their sheet for it. */
   sheet: string;
+  /** The same for the player's own list of the round. */
+  line: GameFightLine;
 }
 
 /**
@@ -1109,9 +1112,27 @@ export function narratedSavesThrown(
     const out = wakes || successes >= good.max ? "stable" : failures >= bad.max ? "failed" : "dying";
     const mark = (track: string, to: number) =>
       `[sheet: who="${card.name}" op="track" track="${track}" to="${to}" thrown="${last}"]`;
+    const [kept, at] = failures > bad.value ? [bad, failures] : [good, successes];
     return [
       {
         name: card.name,
+        line: {
+          who: card.name,
+          what: kept.label,
+          results: [
+            {
+              to: card.name,
+              rolls: [
+                {
+                  total: last,
+                  against: dying.succeedAt,
+                  result: kept === good ? ("saves" as const) : ("fails" as const),
+                },
+              ],
+              ...(wakes ? { healed: 1 } : { text: `${at} of ${kept.max}` }),
+            },
+          ],
+        },
         last,
         successes,
         failures,
