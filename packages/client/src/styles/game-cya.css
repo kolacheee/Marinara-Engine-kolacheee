@@ -98,6 +98,7 @@
 }
 .gm-cya-card > div {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   flex: 1;
   align-content: start;
@@ -379,32 +380,47 @@
 
 @container cya (max-width: 63.99rem) {
   .gm-cya {
-    grid-template: "top" auto "foes" auto "story" minmax(6rem, 1fr) "party" auto "do" auto / minmax(0, 1fr);
+    grid-template: "top" auto "foes" auto "story" minmax(5rem, 1fr) "party" auto "do" auto / minmax(0, 1fr);
     gap: 0.375rem;
     padding: 0.5rem 0.5rem max(0.5rem, var(--mari-bottom-clearance));
   }
   .gm-cya-side,
   .gm-cya-side.is-party {
     flex-direction: row;
-    max-height: min(11.5rem, 23svh);
-    align-items: flex-start;
+    max-height: min(12.5rem, 27svh);
+    align-items: stretch;
     justify-content: start;
     overflow: auto;
   }
   .gm-cya-card {
+    position: relative;
     min-width: 9.5rem;
     max-width: 16rem;
     flex: 1 1 0;
   }
+  /* In the corner, so that everything under the name has the whole width. */
   .gm-cya-card .gm-portrait {
-    width: 2.25rem;
-    height: 2.25rem;
+    position: absolute;
+    top: 0.375rem;
+    right: 0.375rem;
+    width: 2rem;
+    height: 2rem;
+  }
+  .gm-cya-card h3 {
+    padding-right: 2.25rem;
+  }
+  .gm-cya-boxes {
+    flex-wrap: nowrap;
+  }
+  .gm-cya-place {
+    max-width: 12rem;
+    align-content: start;
   }
   .gm-cya-do {
-    max-height: 40svh;
+    max-height: 38svh;
   }
   .gm-cya-do > .gm-fightmenu {
-    max-height: 38svh;
+    max-height: 36svh;
   }
 }
 /* On a phone everybody of a side stands beside each other, narrow, and the menu keeps its room for what can be chosen. */
@@ -482,6 +498,16 @@
     font-size: 0.75rem;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .gm-cya-shared {
+    display: none;
+  }
+  .gm-cya-boxes {
+    column-gap: 0.25rem;
+  }
+  .gm-cya-boxes i {
+    width: 0.5625rem;
+    height: 0.5625rem;
   }
   .gm-cya-boxes > bdi {
     min-width: 0;

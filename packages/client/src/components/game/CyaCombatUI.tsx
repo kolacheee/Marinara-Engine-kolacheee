@@ -279,7 +279,44 @@ function CyaFight({ ctx }: { ctx: CombatSurfaceContext }) {
 const chanceOf = (t: (key: string, values: Record<string, string>) => string, chance?: string) =>
   chance?.replace(/worst:(\S+)/u, (_, dice: string) => t("game.cya.worstOf", { dice }));
 
-function CyaMeterView({ meter }: { meter: CyaMeter }) {
+/** Meters of boxes whose names end in the same word ("Mild Consequence", "Severe Consequence") belong together: those of
+ *  one box each share a row, and the others leave the word out where there is no room for it. */
+function CyaMeters({ meters }: { meters: CyaMeter[] }) {
+  const text = useRulesetText();
+  const last = (meter: CyaMeter) => /\s(\S+)$/u.exec(text(meter.label))?.[1];
+  const boxes = (meter: CyaMeter) => meter.shape === "boxes" && meter.max <= 12;
+  const alike = (meter: CyaMeter) =>
+    boxes(meter) && last(meter)
+      ? meters.filter((one) => boxes(one) && last(one) === last(meter) && (one.max === 1) === (meter.max === 1))
+      : [];
+  return meters.map((meter) => {
+    const group = alike(meter);
+    if (group.length < 2) return <CyaMeterView key={meter.id} meter={meter} />;
+    if (meter.max > 1) return <CyaMeterView key={meter.id} meter={meter} shared={last(meter)} />;
+    if (group[0] !== meter) return null;
+    return (
+      <span
+        key={meter.id}
+        className="gm-cya-boxes"
+        role="img"
+        aria-label={group.map((one) => `${text(one.label)} ${one.value}/${one.max}`).join(", ")}
+      >
+        <bdi>{last(meter)}</bdi>
+        <span aria-hidden="true">
+          {group.map((one) => (
+            <i
+              key={one.id}
+              title={text(one.label)}
+              className={cn(one.value > 0 && (one.tone === "bad" ? "is-bad" : "is-full"))}
+            />
+          ))}
+        </span>
+      </span>
+    );
+  });
+}
+
+function CyaMeterView({ meter, shared }: { meter: CyaMeter; shared?: string }) {
   const text = useRulesetText();
   const label = text(meter.label);
   if (meter.shape === "bar")
@@ -302,7 +339,10 @@ function CyaMeterView({ meter }: { meter: CyaMeter }) {
     );
   return (
     <span className="gm-cya-boxes" role="img" aria-label={[label, stands].join(" ")}>
-      <bdi>{label}</bdi>
+      <bdi>
+        {shared ? label.slice(0, -shared.length) : label}
+        {shared ? <span className="gm-cya-shared">{shared}</span> : null}
+      </bdi>
       <span aria-hidden="true">
         {Array.from({ length: meter.max }, (_, at) => (
           <i
@@ -377,12 +417,10 @@ function CyaSide({
               {unit.helper && side === "party" ? <small>{t("game.cya.helps")}</small> : null}
               {unit.at && zones.size > 1 && zones.has(unit.at) ? <small>{text(zones.get(unit.at)!)}</small> : null}
               {out ? <em>{out}</em> : null}
-              {!unit.out || (side === "party" && ["down", "dying"].includes(unit.out))
-                ? // (a box somebody does not have, like Fate's second mild consequence, is not listed)
-                  unit.meters
-                    .filter((meter) => meter.max > 0 || meter.shape === "number")
-                    .map((meter) => <CyaMeterView key={meter.id} meter={meter} />)
-                : null}
+              {!unit.out || (side === "party" && ["down", "dying"].includes(unit.out)) ? (
+                // (a box somebody does not have, like Fate's second mild consequence, is not listed)
+                <CyaMeters meters={unit.meters.filter((meter) => meter.max > 0 || meter.shape === "number")} />
+              ) : null}
               {marks.length ? (
                 <span className="gm-statuses">
                   {marks.map((mark) => (
