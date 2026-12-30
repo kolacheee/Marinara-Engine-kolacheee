@@ -577,7 +577,12 @@ function inTwenties(pl) { const tall = (pl.st || 1) >= 4 && /hotel|apartments|of
 // a station has no water to fill a bath and no road for a bicycle (QC space panel 2026-12-30: sixteen bathtubs in one hotel)
 const SPACE_SWAP = { bathtub: 'shower', bikerack: 'shelf', bin: 'crate', settle: 'bench', barrel: 'crate', sack: 'crate', bale: 'crate', basket: 'crate', wheel: null, hearth: null, candlestand: null };
 function inSpace(pl) { return { ...pl, floors: (pl.floors || []).map((F) => ({ ...F, props: (F.props || []).flatMap((p) => !(p.type in SPACE_SWAP) ? [p] : SPACE_SWAP[p.type] === null ? [] : [{ ...p, type: SPACE_SWAP[p.type], ...(p.type === 'bathtub' ? { w: 1, h: 1 } : {}) }]) })) }; }
+// a generation after the fall nothing runs on mains power or water (QC scrap panel 2026-12-30: hydraulic car lifts, server
+// racks and flush baths in the wasteland)
+const SCRAP_SWAP = { carlift: 'carfloor', forklift: 'trolley', serverrack: 'shelf', holotable: 'longtable', cubicle: 'desk', bathtub: 'washtub', shower: 'washtub', ticketgate: 'form', departures: 'board', lift: null, speaker: null };
+function inScrap(pl) { return { ...pl, floors: (pl.floors || []).map((F) => ({ ...F, props: (F.props || []).flatMap((p) => !(p.type in SCRAP_SWAP) ? [p] : SCRAP_SWAP[p.type] === null ? [] : [{ ...p, type: SCRAP_SWAP[p.type], ...(p.type === 'bathtub' || p.type === 'shower' ? { w: 1, h: 1 } : {}) }]) })) }; }
 export function buildInterior(pl, opt = {}) {
+  if (opt.kit === 'scrap') pl = inScrap(pl);
   if (opt.kit === 'modern' && kitPeriod() === 'twenties') pl = inTwenties(pl);
   if (opt.kit === 'space') pl = inSpace(pl);
   const K = opt.kit ? makeKit(opt.kit, { box, cyl, flame, build, fitTo, SZ, pal: opt.palette === false ? null : kitPalette(opt.kit, pl) }) : null;

@@ -858,6 +858,23 @@ export function planInterior(H, opt = {}) {
     for (const F of fl) for (const q of F.rooms) if (q.t === 'closet') { const tub = rb() < .55 ? placeOn(F, q, 'bathtub') : null; if (!tub) placeOn(F, q, 'shower');
       if (!F.props.some((p) => p.room === q.id && p.type === 'washstand')) placeOn(F, q, 'washstand'); }
   }
+  // a survivor's house a generation after the fall (QC scrap panel 2026-12-30): a drum stove to cook and boil water on, water
+  // drums and a store of crates, no fridge, no television, no flush bath; salvage piled where the old house had furniture
+  function scrapify(fl) {
+    const rb = rngOf(seed * 7919 + 31); rb(); rb(); rb(); const poorish = tier === 'poor' || tier === 'artisan';
+    const I = (x, y) => y * Wi + x, drop = (F, pred) => { for (const p of F.props.filter(pred)) for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) F.occ[I(p.x + i, p.y + j)] = 0; F.props = F.props.filter((p) => !pred(p)); };
+    const OLD = new Set(['trough', 'stillage', 'form', 'hoodhearth', 'staves', 'cradle', 'candlestand', 'coffer']);
+    for (const F of fl) { drop(F, (p) => OLD.has(p.type) || (F.f > 0 && p.type === 'stack'));
+      for (const p of F.props) { if (p.type === 'pallet' || (poorish && p.type === 'bed')) p.type = 'bunk'; if (p.type === 'cupboard' || p.type === 'sideboard') p.type = 'shelf'; } }
+    const cook = fl.flatMap((F) => F.rooms.filter((q) => q.t === 'kitchen').map((q) => [F, q])), hall = fl.flatMap((F) => F.rooms.filter((q) => q.t === 'hall').map((q) => [F, q]));
+    if (!fl.some((F) => F.props.some((p) => p.type === 'stove' || p.type === 'hearth' || p.type === 'fireplace'))) for (const [F, q] of [...cook, ...hall]) if (placeOn(F, q, 'stove')) break;
+    for (const [F, q] of (cook.length ? cook : hall).slice(0, 1)) { placeOn(F, q, 'barrel'); if (rb() < .6) placeOn(F, q, 'bucket'); }
+    const FUR = { hall: ['crate', 'chair', 'shelf', 'barrel', 'table', 'crate'], kitchen: ['shelf', 'barrel', 'crate', 'stool'], chamber: ['crate', 'chest', 'chair', 'bucket'], great: ['crate', 'chest', 'shelf'], goods: ['crate', 'barrel', 'crate', 'sack', 'shelf'], workshop: ['workbench', 'crate', 'shelf', 'barrel'], shop: ['shelf', 'crate', 'barrel'], counting: ['shelf', 'desk', 'crate'] };
+    for (const F of fl) for (const q of F.rooms) { const L = FUR[q.t]; if (!L) continue; const area = (q.x1 - q.x0 + 1) * (q.y1 - q.y0 + 1);
+      const have = () => F.props.filter((p) => p.room === q.id).reduce((a, p) => a + p.w * p.h, 0); let tries = 6;
+      while (tries-- > 0 && have() < area * .22) placeOn(F, q, L[Math.floor(rb() * L.length)]); }
+    for (const F of fl) for (const p of F.props) if (p.type === 'bathtub') p.type = 'washtub';
+  }
   // the baker's oven: masonry against an outer wall, never a timber partition, its own stack rising through every floor above
   // (QC panels 2026-12-30: a domed oven against the shop partition with a pipe for a flue)
   function bakeOven(F0, q) {
@@ -1023,7 +1040,7 @@ export function planInterior(H, opt = {}) {
   checks.fails.push(...fails.filter((x, i, a) => a.indexOf(x) === i && best.floors.some(() => true)).slice(0, 0));
   // a one-storey house that cannot bed everyone gets a sleeping loft after all
   if (!checks.ok && st0 === 1 && !loft && P.length >= 3 && !opt.forceLoft && checks.fails.some((x) => x.startsWith('beds for'))) return planInterior(H, { ...opt, forceLoft: true });
-  if (opt.kit === 'eastern') easternise(fl); else if (['modern', 'cyber', 'space'].includes(opt.kit) && modern) modernise(fl);
+  if (opt.kit === 'eastern') easternise(fl); else if (opt.kit === 'scrap' && modern) scrapify(fl); else if (['modern', 'cyber', 'space'].includes(opt.kit) && modern) modernise(fl);
   // what's on the shop's shelves, counter and tables: the trade's own wares (the 3D builder lays them out)
   if (trade) for (const F of best.floors) for (const p of F.props) { const q = F.rooms.find((r) => r.id === p.room); if (q && ['shop', 'workshop'].includes(q.t) && ['shelf', 'counter', 'table'].includes(p.type)) p.goods = trade;
     if (q && (ctx.inn || ctx.ale) && ['hall', 'buttery'].includes(q.t) && ['shelf', 'table', 'longtable', 'hatch'].includes(p.type)) p.goods = 'inn'; }
