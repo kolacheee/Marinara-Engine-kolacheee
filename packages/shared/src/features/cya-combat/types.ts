@@ -44,7 +44,7 @@ export interface CyaUnit {
   marks: string[];
   /** What waits on their next roll, and what it comes from: "−1d + 1 Dark", "Closes in". */
   leans?: { by: string; from: string }[];
-  /** Somebody has hold of them, and their next turn is lost: who, and the move they did it with. */
+  /** Somebody has hold of them: a foe loses its next turn, one of the party can only act against who holds them. */
   held?: { id: string; with: string };
   /** Where they stand: a zone's id, "front" or "back". Absent where the rules ask nothing of it. */
   at?: string;
@@ -171,7 +171,13 @@ export interface CyaAction extends Omit<CyaOption, "words"> {
   group: "attack" | "act" | "opening" | "talk" | "item" | "leave";
   uses: "main" | "bonus" | "free";
   /** Whom it may be aimed at, and how many of them. Absent: nobody is picked. */
-  targets?: { ids: string[]; min: number; max: number };
+  targets?: {
+    ids: string[];
+    min: number;
+    max: number;
+    /** Those of them it reaches only after a step to where they are, which is made with it. */
+    walk?: string[];
+  };
   /** Things to add to it: a risked die, a stance, a push. */
   extras?: CyaOption[];
   /** The player says it in their own words: an aspect's name, a stunt. */

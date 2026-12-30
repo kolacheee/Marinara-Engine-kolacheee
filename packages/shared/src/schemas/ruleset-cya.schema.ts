@@ -97,8 +97,9 @@ const effect = z
     out: z.enum(["down", "dying", "dead", "fled", "yielded", "conceded", "left"]).optional(),
     /** To the zone that was picked, or one zone toward or away from whom it was aimed at. */
     move: z.enum(["picked", "toward", "away"]).optional(),
-    /** Their next turn's main action is lost. "held" (Capability API 1.924): lost only while whoever did it is still in
-     *  the fight, so a friend who deals with the one that holds them frees them. */
+    /** Their next turn's main action is lost. "held" (Capability API 1.924): only while whoever did it is still in the
+     *  fight, so a friend who deals with the one that holds them frees them. One of the party who is held has that turn
+     *  for whoever holds them and nobody else, where there is anything they could do to them. */
     loses: z.enum(["turn", "held"]).optional(),
     /** Steps off a danger that is counted in successes. */
     step: whole(-9, 9).optional(),

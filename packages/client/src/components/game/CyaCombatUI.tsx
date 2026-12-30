@@ -351,7 +351,7 @@ function CyaSide({
               ))}
             {unit.held && !unit.out && !fight.outcome ? (
               <small className="gm-cya-leans">
-                {t("game.cya.held", {
+                {t(side === "party" ? "game.cya.heldParty" : "game.cya.held", {
                   who: text(fight.units.find((one) => one.id === unit.held!.id)?.name ?? unit.held.with),
                 })}
               </small>
@@ -424,6 +424,15 @@ function CyaDice({ roll, name }: { roll: CyaRoll; name: string }) {
   );
 }
 
+const sameRoll = (a: CyaRoll, b: CyaRoll) =>
+  a.who === b.who &&
+  a.label === b.label &&
+  a.total === b.total &&
+  a.against === b.against &&
+  a.result === b.result &&
+  a.good === b.good &&
+  a.faces.join() === b.faces.join();
+
 function CyaStory({ fight, told, onSkip }: { fight: Fight; told: number; onSkip?: () => void }) {
   const { t, i18n } = useTranslation();
   const text = useRulesetText();
@@ -438,9 +447,17 @@ function CyaStory({ fight, told, onSkip }: { fight: Fight; told: number; onSkip?
         {fight.scene ? <li className="gm-cya-scene">{fight.scene}</li> : null}
         {fight.log
           .filter((entry) => entry.id <= told)
-          .map((entry) => {
+          .map((entry, at, all) => {
             const said = entry.code ? `game.cya.log.${keyOf(entry.code)}` : "";
-            const key = entry.target && i18n.exists(`${said}At`) ? `${said}At` : said;
+            const key =
+              entry.values?.answer && i18n.exists(`${said}With`)
+                ? `${said}With`
+                : entry.target && i18n.exists(`${said}At`)
+                  ? `${said}At`
+                  : said;
+            // The dice somebody spent something on were shown with it, and stand as they are.
+            const before = all[at - 1];
+            const rolls = entry.rolls?.filter((roll) => !before?.rolls?.some((one) => sameRoll(one, roll)));
             const values = Object.fromEntries(
               Object.entries(entry.values ?? {}).map(([id, value]) => [
                 id,
@@ -455,7 +472,7 @@ function CyaStory({ fight, told, onSkip }: { fight: Fight; told: number; onSkip?
               <li key={entry.id} className={cn(entry.tone && `is-${entry.tone}`, entry.code === "round" && "is-round")}>
                 {line ? <p>{line}</p> : null}
                 {entry.text ? <p className={cn(line && "gm-cya-words")}>{text(entry.text)}</p> : null}
-                {entry.rolls?.map((roll, at) => (
+                {rolls?.map((roll, at) => (
                   <CyaDice key={at} roll={roll} name={name(roll.who)} />
                 ))}
               </li>
@@ -574,7 +591,10 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
             .find((unit) => unit.id === id)
             ?.marks.map(text)
             .join(", ") || undefined,
-        note: aimed.includes(id) ? t("game.cya.chosen") : undefined,
+        note:
+          [aimed.includes(id) && t("game.cya.chosen"), targets?.walk?.includes(id) && t("game.cya.walk")]
+            .filter(Boolean)
+            .join(" · ") || undefined,
         disabled: busy,
         onPick: () => aim(id),
       })),
@@ -628,6 +648,7 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
         note:
           [
             action.uses === "bonus" ? t("game.cya.bonus") : action.uses === "free" ? t("game.cya.free") : "",
+            action.targets?.walk?.length === action.targets?.ids.length && action.targets && t("game.cya.walk"),
             action.cost && text(action.cost),
             chanceOf(t, action.chance),
             action.damage && t("game.cya.damage", { least: action.damage[0], most: action.damage[1] }),

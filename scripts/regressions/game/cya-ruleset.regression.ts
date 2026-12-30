@@ -145,6 +145,7 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
 
   const asked = new Set<string>();
   const seen = new Set<string>();
+  let ranUp = false;
   for (let seed = 1; seed <= 60; seed++) {
     const one = table(definition, seed % 2 ? ["thug", "thug"] : ["ghoul"], seed, seed % 3 ? guns : {});
     const end = playOut(one, (look) => {
@@ -153,7 +154,10 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
         return look.asking.kind === "spend" ? { option: look.asking.options[1]?.id } : {};
       }
       const zone = look.actions.find((each) => each.id === "move");
-      return look.actions.some((each) => each.group === "attack") || !zone ? {} : { action: "move" };
+      const attacks = look.actions.filter((each) => each.group === "attack" && !each.off);
+      const here = attacks.find((each) => !each.targets?.walk);
+      ranUp ||= !!attacks.length && !here;
+      return here ? { action: here.id } : attacks.length || !zone ? {} : { action: "move" };
     });
     codes(end).forEach((code) => seen.add(code));
     const lives = cyaRulesetLives(end);
@@ -169,6 +173,7 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
     }
   }
   assert.ok(asked.has("answer") && asked.has("spend"), [...asked].join());
+  assert.ok(ranUp, "a blow at somebody a room away takes the step there with it");
   for (const code of [
     "harm_rolled",
     "fails_alone",
@@ -306,7 +311,12 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
   const near = now.units[2]!.at === now.units[0]!.at;
   const fists = cyaView(provider, now).actions.filter((one) => one.id.startsWith("strike~"));
   assert.ok(fists.length > 0);
-  assert.ok(fists.every((one) => (near ? !one.off : one.off === "reach" && !one.targets)));
+  // One room away the step there is part of the blow, while they still have a step to take.
+  assert.ok(fists.every((one) => !one.off && (near ? !one.targets!.walk : one.targets!.walk!.includes("foe1"))));
+  const spent = structuredClone(now);
+  spent.turn!.bonus = 0;
+  const still = cyaView(provider, spent).actions.filter((one) => one.id.startsWith("strike~"));
+  assert.ok(still.every((one) => (near ? !one.off : one.off === "reach" && !one.targets)));
 }
 
 // ── Two people talking against each other: whoever makes it by more (1.892) ──
@@ -736,7 +746,7 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
     );
     assert.ok(last);
     recap += cyaSummary(end).cya!.lines.join("\n");
-    kept ||= codes(end).includes("loses_turn");
+    kept ||= codes(end).includes("held_turn");
     for (const entry of end.log)
       for (const roll of entry.rolls ?? [])
         if (roll.why?.some((one) => one.dice === -1)) {
@@ -753,8 +763,8 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
   hold.state.units.find((one) => one.id === "foe1")!.out = "gone";
   const passed = commandCya(hold.provider, hold.state, { type: "pass", unit: "ada" });
   assert.ok(passed.ok);
-  assert.ok(codes(passed.state).includes("freed") && !codes(passed.state).includes("loses_turn"));
-  assert.match(recap, /loses the turn/u);
+  assert.ok(codes(passed.state).includes("freed") && !codes(passed.state).includes("held_turn"));
+  assert.doesNotMatch(recap, /loses the turn/u, "one who is held still has a turn, for whoever holds them");
   const bought = commandCya(table(definition, ["beast"], 2).provider, table(definition, ["beast"], 2).state, {
     type: "act",
     unit: "ada",
@@ -986,6 +996,12 @@ refuses({ zones: undefined }, /no zones/u, under);
   bo.out = "dying";
   assert.deepEqual(offered("aid")!.targets!.ids, ["bo"]);
   bo.at = "zone2";
+  assert.deepEqual(
+    offered("aid")!.targets!.walk,
+    ["bo"],
+    "a step to a friend who lies one room off goes with the help",
+  );
+  state.turn!.bonus = 0;
   assert.equal(offered("aid")!.off, "reach");
 
   const page =

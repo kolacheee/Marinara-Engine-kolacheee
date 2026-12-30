@@ -112,6 +112,8 @@ Who acts when depends on **Turn order**. See [Turn order](#turn-order). Boards a
 
 A Choose Your Action battle has a battle screen but no board. On your character's turn you choose one action and who it is aimed at. The screen shows the odds and what the action costs. The target may answer it, for example by dodging or fighting back, and the game rolls the dice and says what happens. It suits stories where a fight is short and every choice matters.
 
+Some rulesets split the place of a fight into a few areas. You can aim a close attack at somebody one area away: your character moves there first, and the target's name says so. Moving that way uses up your move for the turn. If somebody has hold of your character, that turn can only be used against whoever holds them.
+
 This type appears only when the game can play it: in a game on a ruleset with rules for it, or in a game on Marinara's own MRPG classes.
 
 ## Narrated battles

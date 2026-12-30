@@ -13,6 +13,7 @@ import {
   MARINARA_SKILL_EFFECTS,
   beginMarinaraTurn,
   marinaraBasicAttack,
+  marinaraHitNumbers,
   marinaraChannelChoices,
   marinaraDefend,
   marinaraEffectiveStat,
@@ -410,7 +411,12 @@ function logEvents(ctx: CyaContext, events: MarinaraEvent[]): void {
         line("miss", `${a} misses ${t}${by}.`, undefined, "Hit");
         break;
       case "heal":
-        line("heal", `${a} heals ${t} for ${event.amount ?? 0}.`);
+        line(
+          "heal",
+          event.actorId === event.targetId
+            ? `${a} recovers ${event.amount ?? 0} HP.`
+            : `${a} heals ${t} for ${event.amount ?? 0}.`,
+        );
         break;
       case "status":
         line("status", `${t} is ${event.status}.`);
@@ -422,7 +428,7 @@ function logEvents(ctx: CyaContext, events: MarinaraEvent[]): void {
         line("tick", `${t} takes ${event.amount ?? 0} from ${event.status}.`);
         break;
       case "down":
-        line("down", `${t === "someone" ? a : t} is down.`, "bad");
+        // (said as they are taken out of the fight)
         break;
       case "revive":
         line("revive", `${a} brings ${t} back.`, "good");
@@ -748,13 +754,13 @@ function nerve(ctx: CyaContext, unit: CyaUnit, fighter: MarinaraFighter, forced?
     }
     morale.checked.push(trigger);
     if (morale.runsOnly) {
-      ctx.log({ actor: unit.id, code: "marinara.runs", text: `${unit.name} loses heart and runs.`, rolls: [roll] });
+      ctx.log({ actor: unit.id, code: "marinara.runs", text: `${unit.name} loses heart.`, rolls: [roll] });
       leave(ctx, unit, fighter, "fled");
     } else {
       ctx.log({
         actor: unit.id,
         code: "marinara.yields",
-        text: `${unit.name} throws down its arms and begs for mercy.`,
+        text: `${unit.name} throws down its arms.`,
         rolls: [roll],
       });
       fighter.yielded = true;
@@ -1673,6 +1679,9 @@ function decide(ctx: CyaContext, asking: CyaAsking, options: CyaOption[]): strin
 
 // What somebody the Engine plays does
 
+/** The share of somebody's health below which a blow is hardly worth striking. */
+const SCRATCH = 0.08;
+
 function choose(ctx: CyaContext, unit: CyaUnit, offered: CyaAction[]): CyaPick | null {
   const { state } = ctx;
   const actor = fighterOf(state, unit.id);
@@ -1683,6 +1692,10 @@ function choose(ctx: CyaContext, unit: CyaUnit, offered: CyaAction[]): CyaPick |
   }
   // With the main action spent, only a bonus one is left: the Engine lets it go.
   if (state.turn && state.turn.main <= 0) return null;
+  // A companion looks for a weak spot now and then, which leaves some for the player to find.
+  const read = offered.find((one) => one.id === "read" && !one.off);
+  if (unit.side === "party" && read && ctx.roll(3) === 1)
+    return { action: read.id, targets: read.targets?.ids.slice(0, 1) ?? [] };
   const all = mr(state).fighters;
   // A foe that thinks may use what the place gives, once a fight, now and then.
   const place = offered.find((one) => one.id.startsWith("open:") && !one.off);
@@ -1711,6 +1724,18 @@ function choose(ctx: CyaContext, unit: CyaUnit, offered: CyaAction[]): CyaPick |
   // Where a crowd rules out what it picked, a plain strike.
   if (!action) action = offered.find((one) => one.id === "strike" && !one.off);
   if (!action) return null;
+  // A companion whose blow would barely scratch what it is aimed at does something else about it.
+  if (unit.side === "party" && action.id === "strike") {
+    const at = all.find((one) => one.id === (choice.targetIds[0] ?? action!.targets?.ids[0]));
+    const scratch = !!at && marinaraHitNumbers(actor, at, marinaraBasicAttack(actor), all).damage < at.maxHp * SCRATCH;
+    const other =
+      scratch &&
+      offered.find((one) => {
+        const opening = state.openings.find((each) => `open:${each.id}` === one.id);
+        return !!opening && !one.off && opening.on === at.id && !kindOpening(opening)?.ration;
+      });
+    if (other) return { action: other.id, targets: [at.id] };
+  }
   const answer = unit.side === "foe" ? (CYA_MRPG_FAMILIES[actor.familyId ?? ""]?.answer ?? "steady") : "steady";
   const extras = answer !== "steady" && action.extras?.some((one) => one.id === answer && !one.off) ? [answer] : [];
   const targets = action.targets

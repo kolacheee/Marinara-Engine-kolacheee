@@ -73,6 +73,8 @@ export interface CyaFighterData {
   spared?: true;
   /** Who holds them, and with what, while the lost turn is a hold. */
   heldBy?: { id: string; with: string };
+  /** Who holds them while they take their turn: they can do nothing to anybody else. */
+  grip?: string;
   /** The round it last sat out a turn it had lost. */
   satOut?: number;
   /** Times they gave up a turn for a better answer. */
