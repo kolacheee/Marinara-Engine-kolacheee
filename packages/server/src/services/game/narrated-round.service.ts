@@ -2134,6 +2134,8 @@ export interface ToldRoundWritten {
 /** The reply with the round written into it: dice cards where the party acted, and the foes as they now stand. */
 export function writeToldRound(round: ToldRound, told: string): ToldRoundWritten {
   // Whoever could not pay for the further action they asked for did not have it for what they did besides either.
+  // Nor did whoever wrote it but never took it, lying down or aiming it at someone fallen: only what was paid for counts,
+  // so that nobody strikes twice for an ability that still stands unspent on their sheet.
   // Told again without it, what somebody else paid with may be gone too: until everybody who gets one has paid.
   let granted: ReadonlySet<string> = new Set(round.party.map(({ id }) => id));
   for (;;) {
