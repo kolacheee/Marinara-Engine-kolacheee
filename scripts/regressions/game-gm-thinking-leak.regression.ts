@@ -454,3 +454,16 @@ assert.equal(
 );
 assert.equal(unclosedThinking("<think>plan</think>\nThe gate opens."), null);
 assert.equal(unclosedThinking("The gate opens."), null);
+
+// All a relay kept of the thinking: its titles in a row (a game's reply after a fight, 2026-12-30). None of it is story.
+{
+  const titles = "\u200b**Bridging the timeline gap****Stabilizing the injured patient****Inspecting the dead adept**";
+  assert.equal(extractLeadingGmPlanning(titles).content, "");
+  assert.equal(
+    extractLeadingGmPlanning(`[world: clock="2" result="ok"]${titles}`).content,
+    '[world: clock="2" result="ok"]',
+  );
+  assert.equal(extractLeadingGmPlanning(`${titles}\n\nRain on the slipway.`).content, "Rain on the slipway.");
+  const scene = "**Evening** falls over **Running Water**, and nobody speaks.";
+  assert.equal(extractLeadingGmPlanning(scene).content, scene);
+}

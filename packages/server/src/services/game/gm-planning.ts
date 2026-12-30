@@ -74,12 +74,19 @@ const UNTITLED_THOUGHT =
 const DESK_WORDS =
   /\b(?:syntax|narration|tags?|commands?|formatting|prompt|(?:system|prompt|user|my) instructions|mechanics|resource adjustments?|json|parameters?|game state|guidelines?|(?:the|my) (?:response|reply)|response to the player|narrative format)\b/i;
 
+/** Two or more such titles right behind each other with nothing under them: all a relay kept of the thinking
+ *  ("**Bridging the timeline gap****Stabilizing the patient****..."). No scene opens with a row of them. */
+const BARE_TITLES = /^[\s\u200b]*(?:\*\*\p{Lu}\p{L}+ing\b[^*\n\]"“”]{0,90}\*\*[\s\u200b]*){2,}/u;
+
 /**
  * A thinking model's summary sent as the reply itself (Gemini behind some relays: a bold "**Analyzing ...**" title,
  * then a paragraph of "I am assessing ..."). Each leading title is lifted with the paragraphs in that voice under it;
  * a scene behind it stays. A turn that is nothing else leaves empty content, for the usual no-output handling.
  */
 function extractThoughtSummary(text: string): LeadingPlanningExtraction {
+  const bare = BARE_TITLES.exec(text)?.[0];
+  if (bare && !THOUGHT_START.test(text.slice(bare.length)))
+    return { content: text.slice(bare.length), planning: bare.replace(/\u200b/gu, "").trim() };
   const paragraphs = text.trimStart().split(/(\n\s*\n)/);
   let at = 0;
   const opening = paragraphs[0] ?? "";
