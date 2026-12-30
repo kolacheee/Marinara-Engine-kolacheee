@@ -845,9 +845,16 @@ export function planInterior(H, opt = {}) {
   // troughs, casks, forms or tubs, no chimney stacks upstairs, beds for the old pallets, and a bath or a shower in every bathroom
   function modernise(fl) {
     const I = (x, y) => y * Wi + x, drop = (F, pred) => { for (const p of F.props.filter(pred)) for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) F.occ[I(p.x + i, p.y + j)] = 0; F.props = F.props.filter((p) => !pred(p)); };
-    const OLD = new Set(['woodpile', 'trough', 'stillage', 'form', 'tub', 'hoodhearth', 'choppingblock', 'staves', 'timber']);
+    const OLD = new Set(['woodpile', 'trough', 'stillage', 'form', 'tub', 'hoodhearth', 'choppingblock', 'staves', 'timber', ...(opt.kit === 'modern' ? [] : ['candlestand', 'basket', 'bucket', 'coffer', 'bale', 'cradle'])]);
+    if (opt.kit === 'cyber') for (const F of fl) for (const p of F.props) { if (p.type === 'chest') p.type = 'crate'; if (p.type === 'settle') p.type = 'bench'; if ((tier === 'poor' || tier === 'artisan') && (p.type === 'bed' || p.type === 'pallet')) p.type = 'bunk'; }   // a crowded flat sleeps in bunks; storage is crates (QC cyber panel 2026-12-30)
     for (const F of fl) { drop(F, (p) => OLD.has(p.type) || (F.f > 0 && p.type === 'stack') || (F.f >= 0 && (p.type === 'sack' || p.type === 'barrel') && F.rooms[p.room]?.t !== 'goods')); for (const p of F.props) { if (p.type === 'pallet') p.type = 'bed'; if (p.type === 'cupboard' && F.rooms[p.room]?.t !== 'kitchen') p.type = 'shelf'; } }   // (the kit's cupboard is a fridge: a bookcase outside the kitchen)
     const rb = rngOf(seed * 7919 + 29); rb(); rb(); rb();
+    // a bare floor is furnished along its walls by what the room is for (QC cyber panel 2026-12-30: big empty tile floors with
+    // furniture only at the edges; poor flats piled with crates and parts, not empty)
+    const FUR = { hall: ['shelf', 'chair', 'dresser', 'table', 'shelf'], kitchen: ['cupboard', 'shelf', 'table', 'stool'], chamber: ['dresser', 'shelf', 'chair', 'chest'], great: ['dresser', 'chair', 'shelf'], parlour: ['shelf', 'chair', 'dresser'], counting: ['shelf', 'desk', 'chair'], goods: ['crate', 'shelf', 'crate', 'barrel'], workshop: ['shelf', 'workbench', 'crate'], shop: ['shelf', 'crate', 'shelf'] };
+    for (const F of fl) for (const q of F.rooms) { const L = FUR[q.t]; if (!L) continue; const area = (q.x1 - q.x0 + 1) * (q.y1 - q.y0 + 1), poorish = tier === 'poor' || tier === 'artisan';
+      const have = () => F.props.filter((p) => p.room === q.id).reduce((a, p) => a + p.w * p.h, 0); let tries = 6;
+      while (tries-- > 0 && have() < area * (poorish && opt.kit !== 'space' ? .22 : .15)) { let t = L[Math.floor(rb() * L.length)]; if (opt.kit === 'cyber' && t === 'chest') t = 'crate'; if (poorish && opt.kit === 'cyber' && rb() < .35) t = 'crate'; placeOn(F, q, t); } }
     for (const F of fl) for (const q of F.rooms) if (q.t === 'closet') { const tub = rb() < .55 ? placeOn(F, q, 'bathtub') : null; if (!tub) placeOn(F, q, 'shower');
       if (!F.props.some((p) => p.room === q.id && p.type === 'washstand')) placeOn(F, q, 'washstand'); }
   }

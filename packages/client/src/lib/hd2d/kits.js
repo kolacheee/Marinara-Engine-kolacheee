@@ -316,7 +316,11 @@ export function makeKit(name, h) {
       if (name === 'scrap') { box(.5, .38, .4, pl(0x5a5048, { rough: .6 }), 0, .69, z, g); const s = box(.36, .26, .01, glowM(0x9ab89a, .6), 0, .7, z + .21, g); s.castShadow = false; return g; }
       box(w * .6, .4, .04, black, 0, .78, z - .1, g); const s = scr(w * .56, .36); if (s) { s.position.set(0, .78, z - .075); g.add(s); } else box(w * .56, .36, .01, pl(0x1a2026, { rough: .2 }), 0, .78, z - .075, g);
       box(.14, .1, .1, black, 0, .55, z - .1, g); return g; },
-    shelf: (w, d) => { if (name === 'cyber' || name === 'space') return C.rack(w, d); const g = new THREE.Group(), z = -d * .25, fr = name === 'modern' ? wd() : met();
+    shelf: (w, d) => { if (name === 'space') return C.rack(w, d); const g = new THREE.Group(), z = -d * .25, fr = name === 'modern' ? wd() : met();
+      if (name === 'cyber') {   // open dark shelving piled with boxes, parts and a lit device: racks only where a plan asks for a server (QC cyber panel 2026-12-30: server racks in bathrooms and shops)
+        const f2 = dk(); for (const sx of [-1, 1]) box(.04, 1.8, d * .4, f2, sx * w * .42, .9, z, g); for (let i = 0; i < 4; i++) box(w * .84, .03, d * .4, f2, 0, .1 + i * .55, z, g);
+        for (let i = 0; i < 3; i++) { let x = -w * .38; while (x < w * .34) { if (Math.random() < .3) { x += .15; continue; } const bw = .12 + Math.random() * .2, bh = .14 + Math.random() * .3; box(bw, bh, d * .32, fab(Math.floor(Math.random() * 5)), x + bw / 2, .12 + i * .55 + bh / 2, z, g); if (Math.random() < .25) { const l = box(.04, .02, .01, glowM(P.glow2 || P.glow, 1.4), x + bw / 2, .14 + i * .55 + bh * .7, z + d * .17, g); l.castShadow = false; } x += bw + .02; } }
+        return g; }
       for (const sx of [-1, 1]) box(.04, 1.8, d * .4, fr, sx * w * .42, .9, z, g); for (let i = 0; i < 5; i++) box(w * .84, .03, d * .4, fr, 0, .1 + i * .42, z, g);
       for (let i = 0; i < 4; i++) { let x = -w * .38; while (x < w * .36) { if (name === 'scrap' && Math.random() < .45) { x += .12; continue; } const bw = .04 + Math.random() * .05, bh = .2 + Math.random() * .14; box(bw, bh, d * .3, fab(Math.floor(Math.random() * 5)), x + bw / 2, .12 + i * .42 + bh / 2, z, g); x += bw + .005; if (Math.random() < .12) x += .08; } }
       return g; },
