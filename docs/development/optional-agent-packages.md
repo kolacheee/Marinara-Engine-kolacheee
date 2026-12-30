@@ -1245,7 +1245,7 @@ A ruleset with a single proficiency tier names, on the sheet and to the Game Mas
 
 `cya.weapons.crossfire` (Capability API 1.920) gives penalty dice for a shot at somebody whom an ally of the shooter fought hand to hand this round or the last, in the same zone: `{ "dice": -1 }`. The roll says so on the screen.
 
-`ammo` on a weapon of `cya.weapons` (Capability API 1.925) names the item it is loaded with, as `<catalog>/<entry>`, one for each shot. A fight begins with the weapon loaded. Reloading in it takes from what its holder carries, and is not offered when nothing is left. After the fight the shots fired are taken off what they carry. Without `ammo`, reloading is free and the Game Master is told what was fired.
+`ammo` on a weapon of `cya.weapons` (Capability API 1.925) names the item it is loaded with, as `<catalog>/<entry>`, one for each shot. A fight begins with the weapon loaded. Reloading in it takes from what its holder or the rest of the party carries, and is not offered when nothing is left. After the fight the shots fired are taken off those items. Without `ammo`, reloading is free and the Game Master is told what was fired.
 
 Install refuses a definition with `cya`, `improves` or `as` under a declaration older than 1.882.
 

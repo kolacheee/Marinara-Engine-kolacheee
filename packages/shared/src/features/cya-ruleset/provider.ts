@@ -533,7 +533,7 @@ export class RulesetCyaProvider implements CyaProvider {
           offer(def, { key: `${def.id}~${arm.id}`, label: `${def.label}: ${arm.label}${left}`, arm, off: stuck });
         }
       }
-      for (const arm of arms) this.tend(unit, arm, offer);
+      for (const arm of arms) this.tend(state.units, unit, arm, offer);
       for (const kind of new Set(state.openings.filter((one) => !one.hidden && !one.on).map((one) => one.kind))) {
         const def = cya.places?.[kind];
         const here = state.openings.filter(
@@ -569,6 +569,7 @@ export class RulesetCyaProvider implements CyaProvider {
   }
 
   private tend(
+    units: readonly CyaUnit[],
     unit: CyaUnit,
     arm: CyaArm,
     offer: (def: RulesetCyaAction, over: Partial<Offer> & { key: string; label: string }) => void,
@@ -577,7 +578,7 @@ export class RulesetCyaProvider implements CyaProvider {
     const data = fighterData(unit);
     const jammed = data.jammed?.includes(arm.id);
     const left = data.shots?.[arm.id] ?? arm.shots;
-    const spare = this.fighters.spare(unit, arm);
+    const spare = this.fighters.spare(units, unit, arm);
     const plain = { group: "act" as const, uses: "main" as const, at: "nobody" as const };
     if (jammed && weapons?.clear)
       offer(
@@ -898,6 +899,7 @@ export class RulesetCyaProvider implements CyaProvider {
   /** What the party's guns fired and have left, for the story's own books. */
   rounds(state: CyaState): { lines: string[]; taken: CyaRoundsTaken[] } {
     const taken: CyaRoundsTaken[] = [];
+    const gone = (stack: string) => taken.find((one) => one.stack === stack)?.quantity ?? 0;
     const lines = state.units.flatMap((unit) => {
       if (unit.side !== "party" || unit.helper) return [];
       const owed = new Map<string, number>();
@@ -914,15 +916,18 @@ export class RulesetCyaProvider implements CyaProvider {
       // next one full. Keeping what is in it on its own stack (`loaded`) is the next step if that ever matters.
       for (const [ammo, spent] of owed) {
         const carried = this.fighters.rounds(unit, ammo);
-        const before = carried.reduce((sum, one) => sum + one.quantity, 0);
+        const before = carried.reduce((sum, one) => sum + one.quantity - gone(one.stack!.id), 0);
         let left = Math.min(spent, before);
         if (left)
           said.push(
-            `Already taken off what ${unit.name} carries: ${this.itemLabel(ammo)} x${left}, ${before - left} left.`,
+            `Already taken off what the party carries: ${this.itemLabel(ammo)} x${left}, ${before - left} left.`,
           );
         for (const { stack, quantity } of carried) {
-          const some = Math.min(left, quantity);
-          if (some) taken.push({ stack: stack!.id, quantity: some });
+          const some = Math.min(left, quantity - gone(stack!.id));
+          if (some <= 0) continue;
+          const known = taken.find((one) => one.stack === stack!.id);
+          if (known) known.quantity += some;
+          else taken.push({ stack: stack!.id, quantity: some });
           left -= some;
         }
       }
@@ -1462,7 +1467,7 @@ export class RulesetCyaProvider implements CyaProvider {
       return;
     }
     const left = data.shots?.[arm.id] ?? arm.shots!;
-    const spare = this.fighters.spare(unit, arm) ?? arm.shots!;
+    const spare = this.fighters.spare(ctx.state.units, unit, arm) ?? arm.shots!;
     const now = Math.min(arm.shots!, left + Math.min(spare, cya.weapons?.reload?.shots ?? arm.shots!));
     if (arm.ammo) data.loaded = { ...data.loaded, [arm.ammo]: (data.loaded?.[arm.ammo] ?? 0) + now - left };
     data.shots = { ...data.shots, [arm.id]: now };

@@ -248,19 +248,26 @@ export class CyaFighters {
     return arms;
   }
 
-  /** The stacks somebody carries of what a weapon is loaded with. */
+  /** The stacks of what a weapon is loaded with: their own first, then the others', who hand it over. Most games keep
+   *  everything in the player's bag. */
   rounds(unit: CyaUnit, ammo: string): RulesetSheetItem[] {
-    return (this.sheets[unit.id]?.items ?? []).filter((one) => one.stack?.ref === ammo && one.quantity > 0);
+    const others = Object.keys(this.sheets).filter((id) => id !== unit.id);
+    return [unit.id, ...others]
+      .flatMap((id) => this.sheets[id]?.items ?? [])
+      .filter((one) => one.stack?.ref === ammo && one.quantity > 0);
   }
 
   /** How many shots they can still load it with, or undefined where nobody counts them. */
-  spare(unit: CyaUnit, arm: RulesetCyaWeapon): number | undefined {
+  spare(units: readonly CyaUnit[], unit: CyaUnit, arm: RulesetCyaWeapon): number | undefined {
     if (!arm.ammo) return undefined;
     const stacks = this.rounds(unit, arm.ammo);
     // What is thrown is its own ammunition: one of them is in hand already.
     const thrown = stacks.some((one) => one.name && this.known(one.name)?.id === arm.id) ? 1 : 0;
     const carried = stacks.reduce((sum, one) => sum + one.quantity, 0);
-    return Math.max(0, carried - thrown - (fighterData(unit).loaded?.[arm.ammo] ?? 0));
+    const loaded = units
+      .filter((one) => one.side === "party" && !one.helper)
+      .reduce((sum, one) => sum + (fighterData(one).loaded?.[arm.ammo!] ?? 0), 0);
+    return Math.max(0, carried - thrown - loaded);
   }
 
   /** What goes with a weapon and is none: "Box of pistol cartridges" was shot with (Sonnet Call of Cthulhu playtest,
