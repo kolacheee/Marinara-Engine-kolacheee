@@ -3,7 +3,7 @@
 // teahouse, a garage, a factory, offices, a railway or maglev station, a barber's, a hall of arms, a mage's tower, a
 // laboratory, a glasshouse, a shop floor, a gaming hall. venueOf() reads the building's words; VENUES draws its plan,
 // the same shape as every other planner's (bkit.js). Its furniture is in venue-props.js.
-import { plan, props, R, door, spiral, noStair, reach } from './bkit.js';
+import { plan, props, R, door, spiral, noStair, reach, rngOf } from './bkit.js';
 
 const MODERN = new Set(['modern', 'cyber', 'space', 'scrap']);
 const old = (k) => !MODERN.has(k), powered = (k) => k === 'modern' || k === 'cyber' || k === 'space';
@@ -38,7 +38,10 @@ function library(o) { const k = o.kit, r = old(k) || k === 'scrap';
   return one('library', 17, 14, [['reading', 0, 0, 11, 5, 'floor'], ['stacks', 0, 6, 16, 13, 'floor'], ['study', 12, 0, 16, 5, 'floor']], ['h,5,6', 'h,6,6', 'v,12,3'], [5, 6], [...front(2, 9, 14), ...left(3, 9), ...back(4, 12)],
     { reading: 'Reading room', stacks: 'Stacks', study: r ? 'Scriptorium' : 'Archive' }, (P) => {
       P('readingdesk', 1, 3, 3, 1, 0); P('chair', 1, 4, 1, 1, 0); P('chair', 3, 4, 1, 1, 0); P('chair', 2, 2, 1, 1, 2); P('readingdesk', 8, 3, 3, 1, 0); P('chair', 8, 4, 1, 1, 0); P('chair', 10, 4, 1, 1, 0); P('chair', 9, 2, 1, 1, 2); P('till', 8, 0, 2, 1, 2); P('planter', 0, 0, 1, 1, 0); P('bookstack', 0, 5, 3, 1, 0); P('bookstack', 8, 5, 3, 1, 0);
-      for (const y of [8, 10]) for (const x of [1, 5, 9]) P('bookstack', x, y, 3, 1, 0); for (const x of [0, 3, 6, 9]) P('bookstack', x, 13, 3, 1, 0); P('orrery', 14, 9, 2, 2, 0); P('readingdesk', 13, 13, 3, 1, 0); P('chair', 14, 12, 1, 1, 2); P('settle', 14, 6, 2, 1, 2);
+      // the seed: book presses in rows, or (an old library) the books chained to lecterns with stools; an armillary only after the old days
+      const rr = rngOf(Math.imul(o.seed || 1, 2246822519) >>> 8 ^ 131), lect = r && rr() < .5;
+      for (const y of [8, 10]) for (const x of [1, 5, 9]) { if (lect) { P('readingdesk', x, y, 3, 1, 0); if (rr() < .7) P('stool', x + 1, y + 1, 1, 1, 2); } else if (rr() < .85) P('bookstack', x, y, 3, 1, 0); }
+      for (const x of [0, 3, 6, 9]) P('bookstack', x, 13, 3, 1, 0); if (r) { P('chest', 14, 9, 1, 1, 0); P(rr() < .5 ? 'candlestand' : 'coffer', 15, 10, 1, 1, 0); } else P('orrery', 14, 9, 2, 2, 0); P('readingdesk', 13, 13, 3, 1, 0); P('chair', 14, 12, 1, 1, 2); P('settle', 14, 6, 2, 1, 2);
       P('desk', 13, 5, 1, 1, 0); P('chair', 13, 4, 1, 1, 2); P('desk', 15, 5, 1, 1, 0); P('chair', 15, 4, 1, 1, 2); P('bookstack', 16, 1, 1, 3, 3); P('chest', 13, 0, 1, 1, 2); }); }
 function cafe(o) { const k = o.kit, tea = k === 'eastern', bar = o.bar;
   return one('cafe', 14, 11, [['room', 0, 0, 13, 6, 'floor'], ['kitchen', 0, 7, 8, 10, 'tiles'], ['wc', 9, 7, 13, 10, 'tiles']], ['h,6,7', 'h,10,7'], [6, 7], [...front(1, 3, 10, 12), ...left(3), ...right(3), ...back(3)],
@@ -80,12 +83,22 @@ function dojo(o) { const k = o.kit, gym = k === 'modern' || k === 'cyber' || k =
     { hall: o.room || (k === 'eastern' ? 'Training hall' : gym ? 'Training floor' : 'Hall of arms'), changing: 'Changing room', master: k === 'eastern' ? "Master's room" : "Trainer's room", wc: 'Wash room' }, (P) => {
       P('mats', 3, 2, 10, 6, 0, { walk: 1 }); P('weaponwall', 4, 9, 2, 1, 0); P('weaponwall', 9, 9, 2, 1, 0); for (const y of [3, 5, 7]) P('dummy', 1, y, 1, 1, 1); if (gym) { for (const y of [2, 4, 6]) P('punchbag', 14, y, 1, 1, 3); P('weights', 11, 9, 2, 1, 0); } else { for (const y of [3, 6]) P('dummy', 14, y, 1, 1, 3); P('gong', 15, 9, 1, 1, 0); } P('form', 3, 0, 2, 1, 2); P('form', 11, 0, 2, 1, 2);
       for (const x of [0, 1, 4]) P('wardrobe', x, 13, 1, 1, 0); P('form', 3, 11, 2, 1, 0); P('bed', 10, 12, 1, 2, 0); P('desk', 7, 13, 1, 1, 0); P('chair', 7, 12, 1, 1, 2); P('chest', 9, 13, 1, 1, 0); P('tub', 12, 13, 1, 1, 0); P('tub', 14, 13, 1, 1, 0); P('washstand', 11, 11, 1, 1, 1); }); }
-function magetower() { const S = spiral([8, 8], 3, (x, y) => x < 9 && y < 9), names = { hall: 'Entrance hall', laboratory: 'Laboratory', observatory: 'Observatory' }, fl = (f, t, floor, fill) => { const rooms = [R(0, t, 0, 0, 8, 8, { floor })], A = props(rooms); fill(A.P); return { f, rooms, doors: f ? [] : streets(4), props: A.list, stair: S(f), windows: [...front(1, 7), ...left(4), ...right(3), ...(f ? back(4) : [])] }; };
+// The mage tower: the seed picks the mage's school (what the middle floor is and what fills the top), which side the stair
+// climbs and the whole floor mirrored, so two towers are not the same (QC panels 2026-12-30: one plan at every seed).
+function magetower(o = {}) { const r = rngOf(Math.imul(o.seed || 1, 2654435761) >>> 8 ^ 977), mir = r() < .5, school = ['astral', 'alchemy', 'arcane'][Math.floor(r() * 3)];
+  const S = spiral(mir ? [0, 8] : [8, 8], 3, (x, y) => x < 9 && y < 9), names = { hall: 'Entrance hall', laboratory: 'Laboratory', observatory: 'Observatory', study: 'Study', library: 'Library' };
+  const fl = (f, t, floor, fill) => { const rooms = [R(0, t, 0, 0, 8, 8, { floor })], A = props(rooms), P = mir ? (type, x, y, w, h, rot, more) => A.P(type, 9 - x - w, y, w, h, rot === 1 ? 3 : rot === 3 ? 1 : rot, more) : A.P; fill(P); return { f, rooms, doors: f ? [] : streets(4), props: A.list, stair: S(f), windows: [...front(1, 7), ...left(4), ...right(3), ...(f ? back(4) : [])] }; };
+  const lab = (P) => { P('alembics', 0, 8, 3, 1, 0); P('distillery', 4, 8, 2, 1, 0); P('enchantbench', 3, 4, 2, 1, 0); P('shelf', 0, 0, 1, 1, 1); P('cupboard', 2, 0, 1, 1, 2); P('barrel', 8, 0, 1, 1, 3); P('sack', 7, 0, 1, 1, 3); P('stool', 3, 5, 1, 1, 0); P('bookstack', 8, 2, 1, 3, 3); if (r() < .6) P('crystals', 0, 4, 1, 1, 1); else P('chest', 0, 4, 1, 1, 1); };
+  const obs = (P) => { P('orrery', 3, 4, 3, 3, 0); P('telescope', 1, 7, 1, 1, 0); P('desk', 4, 8, 1, 1, 0); P('bookstack', 0, 2, 1, 3, 1); P('bed', 8, 1, 1, 2, 2); P('chest', 8, 4, 1, 1, 3); P('crystals', 0, 0, 1, 1, 0); P('settle', 3, 0, 2, 1, 2); };
+  const libr = (P) => { for (const x of [0, 3]) P('bookstack', x, 8, 3, 1, 0); P('bookstack', 0, 2, 1, 3, 1); P('bookstack', 8, 2, 1, 3, 3); P('readingdesk', 3, 4, 3, 1, 0); P('chair', 4, 5, 1, 1, 0); P('candlestand', 2, 4, 1, 1, 0); P('chest', 8, 6, 1, 1, 3); P('crystals', 0, 0, 1, 1, 0); };
+  const study = (P) => { P('bed', 8, 1, 1, 2, 2); P('chest', 8, 4, 1, 1, 3); P('desk', 3, 8, 1, 1, 0); P('chair', 3, 7, 1, 1, 2); P('bookstack', 0, 3, 1, 3, 1); P(r() < .5 ? 'telescope' : 'crystals', 1, 7, 1, 1, 0); P('settle', 3, 0, 2, 1, 2); P('candlestand', 5, 4, 1, 1, 0); };
+  const mid = school === 'alchemy' ? ['laboratory', 'floor', lab] : school === 'arcane' ? ['library', 'floor', libr] : ['observatory', 'floor', obs];
+  const top = school === 'astral' ? ['laboratory', 'floor', lab] : school === 'alchemy' ? ['observatory', 'floor', obs] : ['study', 'floor', study];
+  const ax = 2 + Math.floor(r() * 3), ay = 2 + Math.floor(r() * 2);
   const pl = plan({ kind: 'magetower', Wi: 9, Di: 9, names, site: null, doorX: 4, posts: false, core: { kind: 'spiral' }, stone: true, floors: [
-    fl(0, 'hall', 'pave', (P) => { P('bookstack', 0, 8, 3, 1, 0); P('bookstack', 3, 8, 3, 1, 0); P('arcane', 3, 3, 3, 3, 0, { walk: 1 }); P('crystals', 0, 0, 1, 1, 0); P('crystals', 8, 0, 1, 1, 0); P('settle', 0, 4, 1, 2, 1); P('readingdesk', 8, 3, 1, 3, 3); P('chest', 0, 2, 1, 1, 1); }),
-    fl(1, 'laboratory', 'floor', (P) => { P('alembics', 0, 8, 3, 1, 0); P('distillery', 4, 8, 2, 1, 0); P('enchantbench', 3, 4, 2, 1, 0); P('tank', 0, 5, 1, 1, 1); P('tank', 0, 3, 1, 1, 1); P('shelf', 0, 0, 1, 1, 1); P('cupboard', 2, 0, 1, 1, 2); P('barrel', 8, 0, 1, 1, 3); P('sack', 7, 0, 1, 1, 3); P('stool', 3, 5, 1, 1, 0); P('bookstack', 8, 2, 1, 3, 3); }),
-    fl(2, 'observatory', 'floor', (P) => { P('orrery', 3, 4, 3, 3, 0); P('telescope', 1, 7, 1, 1, 0); P('desk', 4, 8, 1, 1, 0); P('bookstack', 0, 2, 1, 3, 1); P('bed', 8, 1, 1, 2, 2); P('chest', 8, 4, 1, 1, 3); P('crystals', 0, 0, 1, 1, 0); P('settle', 3, 0, 2, 1, 2); })] });
-  pl.venue = 'magetower'; pl.roomNames = names; return pl; }
+    fl(0, 'hall', 'pave', (P) => { P('bookstack', 0, 8, 3, 1, 0); P('bookstack', 3, 8, 3, 1, 0); P('arcane', ax, ay, 3, 3, 0, { walk: 1 }); P('crystals', 0, 0, 1, 1, 0); P(r() < .5 ? 'crystals' : 'chest', 8, 0, 1, 1, 0); P('settle', 0, 4, 1, 2, 1); P('readingdesk', 8, 3, 1, 3, 3); P('chest', 0, 2, 1, 1, 1); }),
+    fl(1, mid[0], mid[1], mid[2]), fl(2, top[0], top[1], top[2])] });
+  pl.venue = 'magetower'; pl.school = school; pl.roomNames = names; return pl; }
 function laboratory(o) { const k = o.kit, arc = old(k), jar = k ? 'tank' : 'vat';
   return one('laboratory', 18, 12, [['lab', 0, 0, 11, 11, 'tiles'], ['office', 12, 0, 17, 4, 'floor'], ['cold', 12, 5, 17, 11, 'tiles']], ['v,12,2', 'v,12,8'], [5, 6], [...front(2, 9, 14), ...left(4, 8), ...back(3, 8)],
     { lab: arc ? 'Laboratory' : 'Main lab', office: 'Study', cold: arc ? 'Specimen store' : 'Containment' }, (P) => {
@@ -109,7 +122,7 @@ function gaming(o) { const k = o.kit, cas = o.casino || !powered(k);
 // ---------------------------------------------------------------- what a company buys: a workshop, a warehouse, and its stations
 const STATION = { forge: [['forge', 2, 2], ['anvil', 1, 1]], stove: [['stove', 2, 1], ['worktop', 1, 1]], workbench: [['workbench', 2, 1], ['crate', 1, 1]], loom: [['loom', 2, 2], ['sack', 1, 1]], still: [['distillery', 2, 1], ['barrel', 1, 1]], enchanting: [['enchantbench', 2, 1], ['crystals', 1, 1]] };
 // what the older settings have in place of a piece they never made
-const STAND_IN = { medieval: { stove: 'hearth', worktop: 'cupboard', wardrobe: 'cupboard' }, eastern: { worktop: 'cupboard', wardrobe: 'cupboard' } };
+const STAND_IN = { medieval: { stove: 'hearth', worktop: 'cupboard', wardrobe: 'cupboard', till: 'desk', planter: 'candlestand' }, eastern: { worktop: 'cupboard', wardrobe: 'cupboard' } };
 /** Company workshop: a bay along the back wall for each station it has (those not bought yet stand empty). */
 function workshop(o) { const own = Object.keys(STATION).filter((s) => (o.stations || []).includes(s));
   return one('workshop', 20, 12, [['works', 0, 0, 19, 7, 'floor'], ['store', 0, 8, 6, 11, 'boards'], ['bunks', 7, 8, 13, 11, 'floor'], ['wc', 14, 8, 19, 11, 'tiles']], ['h,5,8', 'h,8,8', 'h,18,8'], [9, 10], [...front(2, 5, 14, 17), ...left(3), ...right(3), ...back(10)],
