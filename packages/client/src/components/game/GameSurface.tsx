@@ -4852,6 +4852,18 @@ function GameSurfaceComponent({
     setCombatLogVisibleCount(combatLogPageSize);
     combatLogScrolledRef.current = false;
   }, [combatLogPageSize, combatLogsOpen]);
+  // Escape closes the logs, and does not open the menu behind them.
+  useEffect(() => {
+    if (!combatLogsOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setCombatLogsOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [combatLogsOpen]);
   const visibleCombatLogEntries = useMemo(
     () => combatLogEntries.slice(Math.max(0, combatLogEntries.length - combatLogVisibleCount)),
     [combatLogEntries, combatLogVisibleCount],

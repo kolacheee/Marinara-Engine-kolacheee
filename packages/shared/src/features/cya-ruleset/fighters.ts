@@ -257,12 +257,19 @@ export class CyaFighters {
       .filter((one) => one.stack?.ref === ammo && one.quantity > 0);
   }
 
+  /** Whether it is its own ammunition: a stick of dynamite, a stone. */
+  thrown(arm: RulesetCyaWeapon): boolean {
+    const [catalog, entry] = arm.ammo?.split("/") ?? [];
+    const item = this.definition.catalogs?.find((one) => one.id === catalog)?.entries?.find((one) => one.id === entry);
+    return !!item && this.known(item.label)?.id === arm.id;
+  }
+
   /** How many shots they can still load it with, or undefined where nobody counts them. */
   spare(units: readonly CyaUnit[], unit: CyaUnit, arm: RulesetCyaWeapon): number | undefined {
     if (!arm.ammo) return undefined;
     const stacks = this.rounds(unit, arm.ammo);
     // What is thrown is its own ammunition: one of them is in hand already.
-    const thrown = stacks.some((one) => one.name && this.known(one.name)?.id === arm.id) ? 1 : 0;
+    const thrown = this.thrown(arm) ? 1 : 0;
     const carried = stacks.reduce((sum, one) => sum + one.quantity, 0);
     const loaded = units
       .filter((one) => one.side === "party" && !one.helper)
@@ -500,10 +507,13 @@ export class CyaFighters {
     ]);
     // Whoever is out of the fight is in nobody's hold any more.
     const gripped = (id: string) => !!unit.out && !!this.cya.conditions.find((one) => one.id === id)?.held;
-    unit.marks = [
-      ...[...held].filter((id) => !gripped(id)).map((id) => this.conditionLabel(id)),
-      ...(data.bout ? [data.bout.label] : []),
-    ];
+    // A foe who is out of it is neither behind cover nor on the floor for the fight any more.
+    if (unit.out && unit.side === "foe") unit.marks = [];
+    else
+      unit.marks = [
+        ...[...held].filter((id) => !gripped(id)).map((id) => this.conditionLabel(id)),
+        ...(data.bout ? [data.bout.label] : []),
+      ];
     if (data.lost && data.heldBy) unit.held = data.heldBy;
     else if (data.grip) unit.held = { id: data.grip, with: data.grasp ?? "" };
     else delete unit.held;

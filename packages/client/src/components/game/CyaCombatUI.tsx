@@ -300,7 +300,7 @@ function CyaMeterView({ meter }: { meter: CyaMeter }) {
     );
   return (
     <span className="gm-cya-boxes" role="img" aria-label={[label, stands].join(" ")}>
-      {label}
+      <bdi>{label}</bdi>
       <span aria-hidden="true">
         {Array.from({ length: meter.max }, (_, at) => (
           <i
@@ -765,6 +765,7 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
   const pass: FightCommand = {
     id: "pass",
     label: t("game.cya.pass"),
+    main: true,
     icon: LogOut,
     disabled: busy,
     onPick: () => onSend({ type: "pass", unit: turn.unit }),

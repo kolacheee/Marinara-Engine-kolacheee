@@ -366,6 +366,11 @@ const FIGHT_SIZE: Readonly<Record<GameDifficulty, readonly [number, number]>> = 
 const STEPS = 6;
 /** How far up they go: one cultist against four is an easy fight, and stays one unless the game is meant to be hard. */
 const STEPS_UP: Readonly<Record<GameDifficulty, number>> = { casual: 0, normal: 2, hard: 4, brutal: STEPS };
+/** How far down: a hard game leaves the story's foes what they are. Three on Hard made weaker by four steps never laid a
+ *  hand on anybody (laptop check, 2026-12-30). */
+const STEPS_DOWN: Readonly<Record<GameDifficulty, number>> = { casual: 4, normal: 3, hard: 2, brutal: 1 };
+/** So many times an even fight is no fight, whatever the difficulty: they go down as far as it takes. */
+const HOPELESS = 1.8;
 /** Where nobody has health a danger is measured beside one member of the party, and wears them down more than it beats
  *  them: half as many again as they are is what they can hardly take. */
 const DANGER = 1.5;
@@ -420,8 +425,8 @@ export async function cyaSizedFoes(
   let step = 0;
   let now = await share(0);
   const way = now < low ? 1 : now > high ? -1 : 0;
-  const most = way > 0 ? STEPS_UP[difficulty] : STEPS;
-  while (way && Math.abs(step) < most && (way > 0 ? now < low : now > high)) {
+  const most = way > 0 ? STEPS_UP[difficulty] : STEPS_DOWN[difficulty];
+  while (way && Math.abs(step) < (way < 0 && now > HOPELESS ? STEPS : most) && (way > 0 ? now < low : now > high)) {
     const next = await share(step + way);
     // Past what was asked for, and further off than before.
     if ((way > 0 ? next > high : next < low) && off(next) >= off(now)) break;

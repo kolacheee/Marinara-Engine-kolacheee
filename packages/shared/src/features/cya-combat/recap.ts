@@ -17,7 +17,7 @@ const FOE_OUT: Record<CyaOut, string> = {
 const PARTY_OUT: Record<CyaOut, string> = {
   down: "knocked out",
   dying: "down and dying",
-  dead: "dead",
+  dead: "dead, killed in this fight. They do not wake, speak or act again, not even if they are the player's own character",
   fled: "got away",
   yielded: "gave up",
   conceded: "gave in on their own terms: their player says how they leave the scene, and it is not their death",

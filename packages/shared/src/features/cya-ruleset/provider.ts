@@ -536,7 +536,14 @@ export class RulesetCyaProvider implements CyaProvider {
           // What is left in it stands beside its name: a revolver's four shots were spent unseen.
           const fires = far && !!arm.shots && !!def.win?.some((one) => one.harm === "weapon");
           const left = fires ? ` (${fighterData(unit).shots?.[arm.id] ?? arm.shots}/${arm.shots})` : "";
-          offer(def, { key: `${def.id}~${arm.id}`, label: `${def.label}: ${arm.label}${left}`, arm, off: stuck });
+          // What is thrown is not shot, and needs no word about firing more than once.
+          const thrown = fighters.thrown(arm);
+          offer(thrown ? { ...def, text: undefined } : def, {
+            key: `${def.id}~${arm.id}`,
+            label: thrown ? arm.label : `${def.label}: ${arm.label}${left}`,
+            arm,
+            off: stuck,
+          });
         }
       }
       for (const arm of arms) this.tend(state.units, unit, arm, offer);
@@ -1460,7 +1467,7 @@ export class RulesetCyaProvider implements CyaProvider {
       ...(flow.target && flow.target !== unit.id ? { target: flow.target } : {}),
       code: flow.words ? "does_so" : "does",
       values: {
-        action: offer.menu.label,
+        action: offer.menu.label.replace(/ \(\d+\/\d+\)$/u, ""),
         ...(flow.words ? { words: flow.words } : {}),
         // (for the Game Master's account of the fight: the log shows them with the roll)
         ...(taken.length ? { with: taken.join(", ") } : {}),
