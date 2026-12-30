@@ -441,9 +441,26 @@
   }
   .gm-cya-top .gm-order .gm-portrait,
   .gm-cya-top .gm-order li:first-child .gm-portrait {
-    width: 1.625rem;
-    height: 1.625rem;
+    width: 1.5rem;
+    height: 1.5rem;
     font-size: 0.75rem;
+  }
+  /* Laid over each other, so that everybody still to come fits beside the tools. */
+  .gm-cya-top .gm-order ol {
+    gap: 0;
+  }
+  .gm-cya-top .gm-order li + li {
+    margin-left: -0.375rem;
+  }
+  .gm-cya-top {
+    gap: 0.375rem;
+  }
+  .gm-cya-tools {
+    gap: 0.25rem;
+  }
+  .gm-cya-round {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
   }
   .gm-cya-read {
     display: none;

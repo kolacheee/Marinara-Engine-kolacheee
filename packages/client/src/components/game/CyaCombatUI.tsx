@@ -492,6 +492,12 @@ function CyaStory({ fight, told, onSkip }: { fight: Fight; told: number; onSkip?
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight });
   }, [told, fight.revision]);
+  // The menu under it grows and shrinks: the newest line stays in sight.
+  useEffect(() => {
+    const seen = new ResizeObserver(() => list.current?.scrollTo({ top: list.current.scrollHeight }));
+    if (list.current) seen.observe(list.current);
+    return () => seen.disconnect();
+  }, []);
   return (
     <section className="gm-cya-story" aria-label={t("game.cya.story")} onClick={onSkip}>
       <ol ref={list} aria-live="polite" tabIndex={0}>
