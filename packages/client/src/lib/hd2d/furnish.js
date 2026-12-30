@@ -62,8 +62,11 @@ export function furniture(h) {
   const { box, cyl, T, plain, mat, flame, wares, candleOn, fitTo, build, SH, kitted } = h, tone = toner(T);
   // the timbers and cloths; in a setting's kit a medieval piece it still borrows wears the kit's own
   const TIMBER = { oak: 0xb08252, honey: 0xc4965f, brown: 0x85603f, walnut: 0x664530, pine: 0xcba877, green: 0x5f7d62, blue: 0x4f6d86, rust: 0x9c5a3e };
-  const wd = (k = 'oak') => kitted() ? (k === 'oak' || k === 'honey' || k === 'pine' ? mat.wood() : mat.dark()) : tone('wood', TIMBER[k], .75);
-  const CLOTH = [0xa4483c, 0x47687c, 0xc79a46, 0x6d7d50, 0x7c5470, 0x8d6a4c], fabric = (i) => kitted() ? (i % 2 ? mat.teal() : mat.red()) : tone('cloth_linen', CLOTH[i % CLOTH.length], 1);
+  // the building's palette (palette.js), when it has one, picks the light and dark timbers and the cloth set
+  const PAL = () => (h.pal && h.pal()) || null, LIGHT = new Set(['oak', 'honey', 'pine']), DARK = new Set(['walnut', 'brown']);
+  const wd = (k = 'oak') => { if (kitted()) return LIGHT.has(k) ? mat.wood() : mat.dark(); const P = PAL(); return tone('wood', P && LIGHT.has(k) ? (k === 'oak' ? P.wood : TIMBER[k]) : P && DARK.has(k) ? (k === 'walnut' ? P.dark : TIMBER[k]) : TIMBER[k], .75); };
+  const CLOTH = [0xa4483c, 0x47687c, 0xc79a46, 0x6d7d50, 0x7c5470, 0x8d6a4c];
+  const fabric = (i) => { const P = PAL(), set = P && P.cloth; return kitted() ? (i % 2 ? mat.teal() : mat.red()) : tone('cloth_linen', set ? set[i % set.length] : CLOTH[i % CLOTH.length], 1); };
   const linen = () => kitted() ? mat.linen() : tone('cloth_linen', 0xe6dcc6, 1), tick = () => kitted() ? mat.linen() : tone('cloth_linen', 0xcbb78f, 1);
   const stone = (c = 0xa39c90) => kitted() ? mat.stone() : tone('stone_block', c, .95), lime = () => mat.plasterLow(), soot = () => mat.soot(), iron = () => mat.iron(), brass = () => plain(0xc49a4a, { metal: .25, rough: .45 });
   const pick = (o, n, k = 0) => { const p = (o && o.p) || {}; return Math.abs(((p.x || 0) * 7 + (p.y || 0) * 13 + k * 5 + (p.w || 0)) | 0) % n; };

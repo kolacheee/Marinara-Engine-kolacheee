@@ -22,4 +22,4 @@ export const PLANNERS = { parish: (o) => planParish(o), courtinn: (o) => planCou
   fullingmill: (o) => planMill({ x0: 0, y0: 5, y1: 8, wz: 0 }, { ...o, fulling: 1 }), castlehall: T2.planCastleHall, towerhouse: (o) => planKeep({ ...o, W: 5, D: 5 }),
   cathedral: GR.planCathedral, abbey: (o) => ruined(GR.planAbbey(o), o), bourse: GR.planBourse, mansion: planManor, chapel: GR.planChapel, bridgechapel: (o) => GR.planChapel({ ...o, bridge: 1 }), warehouse: GR.planWarehouse, mint: GR.planMint, ropewalk: GR.planRopewalk, windmill: GR.planWindmill };
 // every planner's props tidied as the room builder reads them (side-on beds 2 x 1, chairs facing their table: layout QC r3)
-for (const [k, f] of Object.entries(PLANNERS)) PLANNERS[k] = (o) => { const pl = f(o); for (const F of pl.floors || []) tidy(F); if (pl.yard) tidy(pl.yard); return pl; };
+for (const [k, f] of Object.entries(PLANNERS)) PLANNERS[k] = (o) => { const pl = f(o); for (const F of pl.floors || []) tidy(F); if (pl.yard) tidy(pl.yard); pl.planner ??= k; pl.seed ??= (o && o.seed) || 1; return pl; };

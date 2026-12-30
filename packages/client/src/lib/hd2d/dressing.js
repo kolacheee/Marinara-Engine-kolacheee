@@ -26,8 +26,9 @@ const RUGS = { medieval: [['#7c2f2a', '#c49a52', '#2f3f52', '#d8c8a4'], ['#2f4a5
   modern: [['#5b7484', '#e2ddd0', '#c98a5a', '#3a4a56'], ['#b9a78c', '#f0ebe0', '#7c8f78', '#7a6a54'], ['#a85f4a', '#ecdcc4', '#3f5560', '#dba94f']],
   cyber: [['#2b2540', '#d040a0', '#30c8d8', '#4a3a68'], ['#18343e', '#30c8d8', '#e84aa8', '#2c5866']], space: [['#46627c', '#d4dce4', '#e08a4a', '#6d8aa2'], ['#7d4c38', '#e0d8cc', '#5c7c94', '#a86c50']],
   scrap: [['#5f5a40', '#8f8460', '#6c4030', '#a59872'], ['#4d5450', '#80806c', '#7c5a34', '#948c74']], eastern: [['#6d2c28', '#cfae62', '#2d4a52', '#e2d2a8'], ['#2c4a56', '#d0b26a', '#7a322c', '#e4d8b4']] };
-function rug(set, k, w, h) { const P = RUGS[set] || RUGS.medieval, i = k % P.length, [f, b, a, l] = P[i];
-  return art('rug-' + set + i, w, h, (px, W, H, rnd) => {
+const hex6 = (c) => '#' + c.toString(16).padStart(6, '0');
+function rug(set, k, w, h, cloth) { const P = RUGS[set] || RUGS.medieval, i = k % P.length, [f, b, a, l] = cloth ? [hex6(cloth[k % 2]), hex6(cloth[2 + k % 2]), hex6(cloth[(k + 1) % 2]), hex6(cloth[4])] : P[i];
+  return art('rug-' + set + (cloth ? f + b + a + l : i), w, h, (px, W, H, rnd) => {
     px(f, 0, 0, W, H); px(b, 2, 2, W - 4, H - 4); px(a, 4, 4, W - 8, H - 8); for (let x = 6; x < W - 6; x += 4) { px(l, x, 5, 2, 1); px(l, x, H - 6, 2, 1); } for (let y = 6; y < H - 6; y += 4) { px(l, 5, y, 1, 2); px(l, W - 6, y, 1, 2); }
     px(b, 7, 7, W - 14, H - 14); px(f, 8, 8, W - 16, H - 16);
     if (set === 'modern' || set === 'space') { for (let y = 10; y < H - 10; y += 6) px(i ? l : b, 10, y, W - 20, 2); }
@@ -188,10 +189,10 @@ export function makeDressing(h, kit) {
 
   // ---------------------------------------------------------------- a rug (or rushes, or mats) in the middle of a room
   function floors(rooms, pl, zOf, clear, seed, g, tall) { if (['dojo', 'cinema', 'station', 'club', 'gaming', 'shopfloor'].includes(pl.venue)) return;   /* mats, seats and dance floors of their own */ for (const [i, q] of rooms.entries()) { const w = q.x1 - q.x0 + 1, d = q.y1 - q.y0 + 1, k = kindOf(q.t); if (q.open || q.floor === 'tiles' || q.t === 'ward' || q.t === 'cell' || w < 3 || d < 3 || pl.tier === 'church' || pl.tier === 'works' || pl.kind === 'church') continue;
-      const poor = !kit && pl.tier === 'poor'; if (!(k === 'live' || k === 'bed' || (poor && k !== 'work')) || (!kit && pl.tier === 'artisan' && k === 'live' && hash(seed, i) % 3 === 0)) continue;
+      const poor = !kit && (pl.tier === 'poor' || pl.tier === 'artisan' && hash(seed, i, 4) % 2 === 0); if (!(k === 'live' || k === 'bed' || (poor && k !== 'work')) || (!kit && pl.tier === 'artisan' && k === 'live' && hash(seed, i) % 3 === 0)) continue;   // a carpet on the floor was a rich man's thing: artisans strew rushes or leave the boards bare
       const W = Math.min(w - 1.2, k === 'bed' ? 2.6 : 3.6), D = Math.min(d - 1.2, W > 3 ? 2.2 : 1.8); let best = null, bs = -1e9; const nw = Math.ceil(W), nd = Math.ceil(D);
       for (let x = q.x0; x + nw - 1 <= q.x1; x++) for (let y = q.y0; y + nd - 1 <= q.y1; y++) { let s = 0; for (let a = 0; a < nw; a++) for (let b = 0; b < nd; b++) { const c = clear(x + a, y + b); s += c === 0 ? 1 : c === 1 ? -.6 : -30; } s -= .25 * Math.hypot(x + nw / 2 - (q.x0 + q.x1 + 1) / 2, y + nd / 2 - (q.y0 + q.y1 + 1) / 2); if (s > bs) { bs = s; best = [x + nw / 2, y + nd / 2]; } }
-      if (!best || bs < 0) continue; const R = (v) => Math.round(v * 4) / 4, rw = R(W), rd = R(D), k2 = hash(seed, i, 9), m = poor ? rushes(rw, rd) : name === 'eastern' && k === 'bed' ? tatami(rw, rd) : rug(name, k2, rw, rd);
+      if (!best || bs < 0) continue; const R = (v) => Math.round(v * 4) / 4, rw = R(W), rd = R(D), k2 = hash(seed, i, 9), m = poor ? rushes(rw, rd) : name === 'eastern' && k === 'bed' ? tatami(rw, rd) : rug(name, k2, rw, rd, h.pal && h.pal()?.cloth);
       const p = flat(rw, rd, m, best[0], .012, zOf(best[1]), g); p.rotation.x = -Math.PI / 2; if (!poor) { const e = box(rw, .01, rd, plain(0x2a201a, { rough: 1 }), best[0], .005, zOf(best[1]), g); e.castShadow = false; } } }
   /** The rugs a maker put down (rooms-by-hand.js), each over its own cells. */
   function rugs(list, seed, zOf, g) { list.forEach((q, i) => { const w = q.w - .16, d = q.h - .16, p = flat(w, d, rug(name, hash(seed, i, 9), w, d), q.x + q.w / 2, .012, zOf(q.y + q.h / 2), g); p.rotation.x = -Math.PI / 2; }); }

@@ -132,8 +132,11 @@ export function makeKit(name, h) {
   const { box, cyl, flame, build, fitTo, SZ } = h;
   for (const t of Object.values(TX)) SZ[t.__name] = 32;
   const reg = (m) => { if (m.map) SZ[m.map.__name] = 32; return m; };
-  const M = new Proxy({}, { get: (o, k) => (o[k] ??= reg(P[k]())) });   // each material made once per kit
-  const fab = (i) => pl(P.fabric[i % P.fabric.length], { rough: .95 });
+  // the building's own palette (palette.js kitPalette): walls and floors tinted over the kit's textures, its own cloth set
+  const BP = h.pal || null, TINT = { wall: 'wallTint', wallLow: 'wallTint', floor: 'floorTint', boards: 'floorTint', hall: 'floorTint' };
+  const tinted = (k, m) => { const t = BP && TINT[k] && BP[TINT[k]]; if (t && t !== 0xffffff && m.color) m.color.multiply(new THREE.Color(t)); return m; };
+  const M = new Proxy({}, { get: (o, k) => (o[k] ??= reg(tinted(k, P[k]()))) });   // each material made once per kit
+  const FAB = BP && BP.cloth || P.fabric, fab = (i) => pl(FAB[i % FAB.length], { rough: .95 });
   const met = () => M.metal, wd = () => M.wood, dk = () => M.dark;
   const white = pl(name === 'scrap' ? 0xc8c0b0 : 0xf2f2f0, { rough: .35 }), black = pl(0x141416, { rough: .4 });
   const glowM = (c, ei = 1.6) => pl(c, { emissive: c, ei, rough: .5 });
@@ -489,9 +492,9 @@ export function makeKit(name, h) {
       linen: prop === 'medpod' ? 0x9ab8d8 : 0xffffff, kit_meat: cyb || space ? 0xd85a6a : 0xa83a32, kit_pink: space && prop === 'serverrack' ? 0x40ff90 : 0xff3fb0,
     };
     if (householdProps.has(prop)) {
-      colors.kit_timber = prop === 'chair' ? (cyb ? P.fabric[0] : space ? white.color : scrap ? 0x5e5c58 : M.wood.color) : space ? white.color : cyb ? M.dark.color : M.wood.color;
+      colors.kit_timber = prop === 'chair' ? (cyb ? FAB[0] : space ? white.color : scrap ? 0x5e5c58 : M.wood.color) : space ? white.color : cyb ? M.dark.color : M.wood.color;
       colors.kit_body = prop === 'cupboard' ? (scrap ? 0xb8b0a0 : cyb ? 0x687080 : space ? white.color : 0xe8e8e4) : prop === 'desk' ? M.dark.color : cyb ? M.dark.color : scrap ? M.wood.color : white.color;
-      colors.kit_fabric = P.fabric[scrap ? 0 : 2];
+      colors.kit_fabric = FAB[scrap ? 0 : 2];
       colors.kit_seam = new THREE.Color(colors.kit_fabric).multiplyScalar(.82);
       colors.kit_worktop = scrap ? M.wood.color : space ? 0x8a929c : cyb ? 0x56606e : prop === 'counter' ? 0x8a7a68 : 0x6a6058;
       colors.kit_white = prop === 'closestool' && space ? 0xd8dce2 : prop === 'closestool' && scrap ? 0x8a8478 : white.color;
@@ -499,7 +502,7 @@ export function makeKit(name, h) {
     }
     if (batch3Props.has(prop)) {
       colors.kit_timber = space ? white.color : cyb ? M.dark.color : M.wood.color;
-      colors.kit_fabric = P.fabric[space ? 0 : 2];
+      colors.kit_fabric = FAB[space ? 0 : 2];
       if (['forge', 'lathe', 'loom'].includes(prop)) colors.kit_body = space ? white.color : cyb ? 0x5e6272 : scrap ? 0x7a5a3a : 0x5e8272;
       if (prop === 'privy') colors.kit_body = space ? white.color : cyb ? 0x3a3e4a : 0x3a6aa8;
       if (prop === 'oven') colors.kit_body = space ? white.color : scrap ? 0x5a5048 : 0x9aa0a8;
@@ -510,20 +513,20 @@ export function makeKit(name, h) {
     if (batch4Props.has(prop)) {
       colors.kit_timber = space ? white.color : cyb ? M.dark.color : M.wood.color;
       colors.kit_body = prop === 'rack' ? 0xc8ced6 : prop === 'chest' ? (space ? 0x5a6a7a : cyb ? 0x2a2c34 : scrap ? 0x4a5a3a : 0x8a9aa8) : prop === 'sbench' ? M.stone.color : prop === 'saunabench' ? 0x6a6660 : space ? white.color : cyb ? 0x4a4e5a : scrap ? M.metal.color : 0xe8e8e4;
-      colors.kit_fabric = prop === 'sickbed' ? 0x9ab8c8 : P.fabric[2];
+      colors.kit_fabric = prop === 'sickbed' ? 0x9ab8c8 : FAB[2];
       if (prop === 'saunabench') colors.kit_timber = 0xc89a60;
     }
     if (batch5Props.has(prop)) {
       colors.kit_timber = prop === 'cradle' ? (scrap ? M.wood.color : white.color) : prop === 'hightable' ? (space ? white.color : cyb ? 0x1e2026 : scrap ? M.metal.color : M.dark.color) : space ? white.color : cyb ? M.dark.color : M.wood.color;
       colors.kit_goods0 = space ? 0x8a929c : 0xb08a5a;
-      colors.kit_fabric = P.fabric[2];
+      colors.kit_fabric = FAB[2];
       if (prop === 'board') colors.kit_white = scrap ? 0x2a3a2a : 0xf4f4f0;
     }
     if (prop.startsWith('eastern_')) {
       colors.kit_timber = prop === 'eastern_medchest' ? 0x7a5234 : M.dark.color;
       colors.kit_body = prop === 'eastern_medchest' ? 0x8a6040 : P.lacquer;
-      colors.kit_fabric = P.fabric[2];
-      colors.kit_seam = new THREE.Color(P.fabric[2]).multiplyScalar(.82);
+      colors.kit_fabric = FAB[2];
+      colors.kit_seam = new THREE.Color(FAB[2]).multiplyScalar(.82);
       colors.kit_goods0 = 0xc8b070; colors.kit_goods1 = 0xd8c890; colors.kit_goods2 = 0x8ab8a0;
       colors.kit_trim = 0xc8a040; colors.linen = 0xe8dcc0;
     }
@@ -731,5 +734,5 @@ export function makeKit(name, h) {
   else Object.assign(tex, { ladder: () => (MK.ladder ??= pl(name === 'scrap' ? 0x7a7a74 : name === 'space' ? 0xd0d6dc : name === 'cyber' ? 0x6a6e7a : 0x9aa0a8, { metal: .6, rough: .4 })), spiral: () => M.tread, newel: () => M.metal, drum: () => M.wallLow,
     jamb: () => (MK.jamb ??= name === 'cyber' ? pl(0x3a3c46, { emissive: 0xb02a8a, ei: .45, rough: .4 }) : name === 'space' ? pl(0xd8dce2, { emissive: 0x60d0ff, ei: .25, rough: .4 }) : name === 'scrap' ? pl(0x6a6a66, { metal: .5, rough: .7 }) : pl(period ? 0x4a2e20 : 0xf2f0ea, { rough: .4 })) });
   if (period) Object.assign(build2, twentiesPieces({ box, cyl, pl, wood: wd, dark: dk }));
-  return { name, period, pal: P, mat: matOver, build: build2, posts: P.posts, tex, stair: name === 'eastern' ? 'winder' : null, ladder: name === 'modern' || name === 'cyber' || name === 'space' ? 'spiral' : null };
+  return { name, period, pal: P, bpal: BP, mat: matOver, build: build2, posts: P.posts, tex, stair: name === 'eastern' ? 'winder' : null, ladder: name === 'modern' || name === 'cyber' || name === 'space' ? 'spiral' : null };
 }

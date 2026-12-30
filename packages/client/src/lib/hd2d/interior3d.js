@@ -10,6 +10,7 @@ import { PROP, ROOM } from './interior.js';
 import { kitPeriod, makeKit } from './kits.js';
 import { furniture, oakOf, toner } from './furnish.js';
 import { makeDressing } from './dressing.js';
+import { medievalPalette, kitPalette } from './palette.js';
 import { standIn } from '../asset-packs.js';
 import { venueProps } from './venue-props.js';
 import { mergeLevel } from './merge-static.js';
@@ -539,7 +540,7 @@ const BUILD = {
 };
 
 // the household pieces are made in furnish.js
-const FURN = furniture({ box, cyl, T, plain, mat, flame, wares, candleOn, fitTo, build, SH, kitted: () => !!TO });
+const FURN = furniture({ box, cyl, T, plain, mat, flame, wares, candleOn, fitTo, build, SH, kitted: () => !!TO, pal: () => PALNOW });
 Object.assign(BUILD, FURN.build, venueProps({ box, cyl, plain, mat, flame, T, kitName: () => KITN, period: kitPeriod }));
 const splash = () => ctex('splash', (x) => { px(x, '#eef0ec', 0, 0, 32, 32); for (let k = 7; k < 32; k += 8) { px(x, '#c4c8c4', 0, k, 32, 1); px(x, '#c4c8c4', k, 0, 1, 32); } });   // white wall tiles
 
@@ -557,10 +558,20 @@ function wedge(a0, a1, round, h) {
 // ---------------------------------------------------------------- the interior
 /** opt.kit: a setting's interior kit (kits.js: modern, cyber, space, scrap, eastern) furnishes and finishes the house
  *  for its world; without one it is the medieval interior. */
+let PALNOW = null;   // the building's own palette (palette.js) while its interior is built
 export function buildInterior(pl, opt = {}) {
-  const K = opt.kit ? makeKit(opt.kit, { box, cyl, flame, build, fitTo, SZ }) : null;
-  if (!K) return buildInterior0(pl, opt);
+  const K = opt.kit ? makeKit(opt.kit, { box, cyl, flame, build, fitTo, SZ, pal: opt.palette === false ? null : kitPalette(opt.kit, pl) }) : null;
+  if (!K) { if (opt.palette === false) return buildInterior0(pl, opt); const P = medievalPalette(pl), I = inPalette(P, () => buildInterior0(pl, opt)); I.palette = P; return I; }
   return inKit(K, () => buildInterior0(K.posts ? pl : { ...pl, posts: false }, { ...(K.stair && !opt.stair ? { ...opt, stair: K.stair } : opt), ladder: K.ladder || null, dress: K }));
+}
+/** Run `fn` with a building's palette on the medieval finishes: wall wash, timber, floor planks and cloth. */
+function inPalette(P, fn) {
+  const keep = {}, over = { plaster: () => T('plaster_white', { rough: .95, color: P.wall }), plasterLow: () => T('plaster_white', { rough: .95, color: P.wallLow }), beam: () => tone('beam', P.beam, .85),
+    wood: () => tone('wood', P.wood, .75), dark: () => tone('wood', P.dark, .8), floor: () => tone('board', P.floor, .85), boards: () => tone('board', P.boards, .9), wains: () => tone('wood', P.wains, .8),
+    red: () => tone('cloth_linen', P.red, 1), teal: () => tone('cloth_linen', P.teal, 1) };
+  for (const [k, f] of Object.entries(over)) { keep[k] = mat[k]; mat[k] = f; }
+  const keepP = PALNOW; PALNOW = P;
+  try { return fn(); } finally { Object.assign(mat, keep); PALNOW = keepP; }
 }
 /** Run `fn` with a kit's materials and furniture standing in for the medieval ones. */
 function inKit(K, fn) {
@@ -583,7 +594,7 @@ function buildInterior0(pl, opt = {}) {
   const { Wi, Di } = pl, day = opt.day !== false, stairStyle = opt.stair || null, ladderStyle = opt.ladder || null;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050404);
   const levels = new Map(), mats = { stained: TO && TO.stained ? TO.stained() : (() => { const m = M('stained', { rough: .3 }).clone(); m.emissive = new THREE.Color(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = .55; return m; })(), lime: mat.lime(), dress: T('ashlar', { rough: .9, color: 0xf2ead8 }), dressCap: plain(0xa89c88, { rough: .9 }), plaster: mat.plaster(), plasterLow: mat.plasterLow(), beam: mat.beam(), cap: mat.cap(), stone: mat.stoneBig(), fence: mat.fence(), wood: mat.wood(), iron: mat.iron(), glass: mat.glass(), wains: mat.wains() };
-  const dress = makeDressing({ box, cyl, plain, mat, flame, furn: FURN, SH, tileWhite: splash }, opt.dress || null), hs = (pl.H && pl.H.id || 0) * 31 + Wi * 7 + Di;
+  const dress = makeDressing({ box, cyl, plain, mat, flame, furn: FURN, SH, tileWhite: splash, pal: () => PALNOW || (opt.dress && opt.dress.bpal) || null }, opt.dress || null), hs = [...String(pl.H && pl.H.id || 0) + (pl.seed || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 1000003 * 31 + Wi * 7 + Di;
   const coreKind = (S) => (S && S.kind) || (pl.core && pl.core.kind) || 'ladder';
   const oneKind = (k) => k === 'winder' || k === 'spiral' || k === 'newel' ? (stairStyle || k) : k === 'ladder' && ladderStyle ? ladderStyle : k;   // a kit's houses may climb to the loft by a stair, not a ladder
   const FLOORS = { pave: () => T('pave', { rough: .95, color: 0xe8e0d4 }), tiles: () => encaustic(), boards: () => mat.boards(), floor: () => mat.floor(), earth: () => mat.earth(), yard: () => mat.yardE(),
