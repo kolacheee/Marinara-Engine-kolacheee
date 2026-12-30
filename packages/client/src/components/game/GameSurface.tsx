@@ -13684,7 +13684,9 @@ function GameSurfaceComponent({
         // Given up on its own terms, or settled in words: no defeat to be captured or killed by.
         const onTerms = cya?.kind === "conceded";
         recapLines.push(`OUTCOME: ${onTerms ? "CONCEDED" : outcome.toUpperCase()} (${roundsPhrase})`);
-        if (cya) recapLines.push(...cya.lines);
+        // What a Choose Your Action fight dropped is in the bags too: named so, and no second reward asked for.
+        const cyaLoot = !!cya?.lines.some((line) => line.startsWith("Loot: "));
+        if (cya) recapLines.push(...cya.lines.map((line) => line.replace(/^Loot: /u, GAME_LOOT_GIVEN_LINE)));
         // Given up to honourable opponents: beaten, but taken alive.
         if (summary.yielded)
           recapLines.push(
@@ -13739,7 +13741,7 @@ function GameSurfaceComponent({
                   ?.mind,
             }),
           );
-        else if (!lootText && !leftText) recapLines.push(GAME_REWARD_PROMPT_LINE);
+        else if (!lootText && !leftText && !cyaLoot) recapLines.push(GAME_REWARD_PROMPT_LINE);
 
         const recap = recapLines.join("\n");
         let prefix: string;

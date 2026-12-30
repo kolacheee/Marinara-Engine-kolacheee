@@ -551,7 +551,7 @@ function check(
     ok,
     roll: {
       who: actor.name,
-      label: skill.replace(/-/g, " "),
+      label: skill.charAt(0).toUpperCase() + skill.slice(1).replace(/-/g, " "),
       dice: "1d20",
       faces: [face],
       total,

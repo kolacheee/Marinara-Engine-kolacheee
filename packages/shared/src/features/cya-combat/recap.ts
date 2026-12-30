@@ -124,7 +124,13 @@ export function cyaRecapLines(fight: CyaState): string[] {
         false,
         undefined,
       ];
-    else if (entry.code?.startsWith("out_")) deeds.push({ text: `${name(entry.actor)} is out of it` });
+    else if (entry.code?.startsWith("out_"))
+      deeds.push({
+        text: `${name(entry.actor)} ${entry.code === "out_yielded" ? "gives up" : entry.code === "out_fled" ? "gets away" : "is out of it"}`,
+      });
+    // MRPG fights write each deed as a line of its own. A foe's nerve matters only when it breaks, and its leaving says so.
+    else if (entry.text && entry.code?.startsWith("marinara.") && !entry.code.startsWith("marinara.nerve"))
+      deeds.push({ text: `round ${entry.round}, ${entry.text}` });
     else if (deed?.actor) {
       const own = entry.rolls?.find((roll) => roll.who === deed.actor);
       const answer = entry.rolls?.find((roll) => roll.who === deed.target);
