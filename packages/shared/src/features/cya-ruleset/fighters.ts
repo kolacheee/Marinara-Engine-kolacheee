@@ -529,7 +529,15 @@ export class CyaFighters {
     else if (data.grip) unit.held = { id: data.grip, with: data.grasp ?? "" };
     else delete unit.held;
     const leans = (data.leans ?? []).flatMap((lean) =>
-      lean.from ? [{ by: cyaLeanWords(this.definition, lean), from: lean.from }] : [],
+      lean.from
+        ? [
+            {
+              by: cyaLeanWords(this.definition, lean),
+              from: lean.from,
+              ...(lean.until === "turn" ? { turn: true as const } : {}),
+            },
+          ]
+        : [],
     );
     if (leans.length) unit.leans = leans;
     else delete unit.leans;

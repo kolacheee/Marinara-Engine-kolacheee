@@ -406,7 +406,7 @@ function CyaSide({
               ) : null}
               {unit.leans?.length && !unit.out && !fight.outcome ? (
                 <small className="gm-cya-leans">
-                  {t("game.cya.nextRoll", {
+                  {t(unit.leans.every((one) => one.turn) ? "game.cya.nextRolls" : "game.cya.nextRoll", {
                     what: unit.leans.map((one) => `${one.by} (${text(one.from)})`).join("; "),
                   })}
                 </small>
@@ -626,13 +626,19 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
     const odds = targets?.odds?.[id];
     return odds && t("game.cya.odds", odds);
   };
+  /** What was added and counts against whoever is picked now. */
+  const extrasFor = (action: CyaAction, targets: string[]) =>
+    added.filter((id) => {
+      const only = action.extras?.find((one) => one.id === id)?.only;
+      return !only || !targets.length || targets.some((one) => only.includes(one));
+    });
   const act = (action: CyaAction, targets: string[]) =>
     onSend({
       type: "act",
       unit: turn.unit,
       action: action.id,
       ...(targets.length ? { targets } : {}),
-      ...(added.length ? { extras: added } : {}),
+      ...(extrasFor(action, targets).length ? { extras: extrasFor(action, targets) } : {}),
       ...(words.trim() ? { words: words.trim() } : {}),
     });
   const clear = () => {
@@ -652,6 +658,7 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
     const { targets, extras } = picked;
     const several = (targets?.max ?? 0) > 1;
     const plain = !extras?.length && !picked.words;
+    const counts = extrasFor(picked, aimed);
     const ready = (!targets || aimed.length >= targets.min) && (picked.words !== "required" || !!words.trim());
     const aim = (id: string) => {
       if (!several && plain) return act(picked, [id]);
@@ -686,12 +693,18 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
         id: `with-${extra.id}`,
         label: t("game.cya.add", { extra: text(extra.label) }),
         wide: true,
-        detail: why(extra.off) ?? (extra.text && text(extra.text)),
+        detail:
+          why(
+            extra.off ??
+              (extra.only && aimed.length && !aimed.some((id) => extra.only!.includes(id)) ? "unhurt" : undefined),
+          ) ??
+          (extra.text && text(extra.text)),
         note:
-          [added.includes(extra.id) && t("game.cya.chosen"), extra.chance, extra.cost && text(extra.cost)]
+          [counts.includes(extra.id) && t("game.cya.chosen"), extra.chance, extra.cost && text(extra.cost)]
             .filter(Boolean)
             .join(" · ") || undefined,
-        disabled: busy || !!extra.off,
+        disabled:
+          busy || !!extra.off || (!!extra.only && !!aimed.length && !aimed.some((id) => extra.only!.includes(id))),
         onPick: () =>
           setAdded((had) => (had.includes(extra.id) ? had.filter((one) => one !== extra.id) : [...had, extra.id])),
       })),
@@ -710,7 +723,7 @@ function CyaMenu({ fight, busy, onSend }: { fight: Fight; busy: boolean; onSend:
     return (
       <FightMenu
         title={text(picked.label)}
-        note={chanceOf(t, (added.length === 1 && extras?.find((one) => one.id === added[0])?.makes) || picked.chance)}
+        note={chanceOf(t, (counts.length === 1 && extras?.find((one) => one.id === counts[0])?.makes) || picked.chance)}
         commands={commands}
         onBack={clear}
       >

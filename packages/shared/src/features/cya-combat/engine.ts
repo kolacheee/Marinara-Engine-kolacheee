@@ -143,7 +143,15 @@ function readPick(actions: CyaAction[], pick: CyaPick): { action: CyaAction; pic
   const aimed = !targets.length && min >= ids.length ? [...ids] : targets;
   if (aimed.some((id) => !ids.includes(id)) || aimed.length < min || aimed.length > max) return "wrong-target";
   const extras = [...new Set(pick.extras ?? [])];
-  if (extras.some((id) => !action.extras?.some((extra) => extra.id === id && !extra.off))) return "wrong-extra";
+  if (
+    extras.some(
+      (id) =>
+        !action.extras?.some(
+          (extra) => extra.id === id && !extra.off && (!extra.only || aimed.some((one) => extra.only!.includes(one))),
+        ),
+    )
+  )
+    return "wrong-extra";
   const words = pick.words?.trim().slice(0, 200) || undefined;
   if (action.words === "required" && !words) return "no-words";
   return { action, pick: { action: action.id, targets: aimed, extras, ...(words ? { words } : {}) } };

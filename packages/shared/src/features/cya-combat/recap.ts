@@ -37,7 +37,9 @@ const ENDED: Record<CyaOutcomeKind, string> = {
 
 const state = (unit: CyaUnit) =>
   [
-    ...unit.meters.map((meter) => `${meter.label} ${meter.value}${meter.shape === "number" ? "" : `/${meter.max}`}`),
+    ...unit.meters
+      .filter((meter) => meter.max > 0 || meter.shape === "number")
+      .map((meter) => `${meter.label} ${meter.value}${meter.shape === "number" ? "" : `/${meter.max}`}`),
     ...unit.marks,
   ].join(", ");
 

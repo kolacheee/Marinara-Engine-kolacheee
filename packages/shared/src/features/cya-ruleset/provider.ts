@@ -441,7 +441,7 @@ export class RulesetCyaProvider implements CyaProvider {
       const off = def.cost?.find((cost) => !this.affords(unit, cost));
       const choices = def.check ? fighters.choices(unit, def.check, over.arm) : [];
       const best = choices[0];
-      const hurt = targets.some((id) => this.wounded(ctx.unit(id) ?? unit));
+      const hurt = targets.filter((id) => this.wounded(ctx.unit(id) ?? unit));
       const extras = this.extras(unit, def, choices, over.arm, hurt).map((extra) => {
         // What the roll comes to with it, for the player to weigh.
         const adds = extra.id.startsWith("volley~")
@@ -840,7 +840,13 @@ export class RulesetCyaProvider implements CyaProvider {
     );
   }
 
-  private extras(unit: CyaUnit, def: RulesetCyaAction, choices: CyaCheckOf[], arm?: CyaArm, hurt = true): CyaOption[] {
+  private extras(
+    unit: CyaUnit,
+    def: RulesetCyaAction,
+    choices: CyaCheckOf[],
+    arm: CyaArm | undefined,
+    hurt: string[],
+  ): CyaOption[] {
     const extras: CyaOption[] = (def.extras ?? [])
       .filter((one) => one.when === undefined || this.fighters.value(unit, one.when) > 0)
       .map((one) => ({
@@ -859,7 +865,7 @@ export class RulesetCyaProvider implements CyaProvider {
           ...(stunt.text ? { text: stunt.text } : {}),
           chance: `${this.fighters.label("skill", stunt.skill)} +${stunt.bonus}`,
           // One for those already hurt, with nobody like that in reach.
-          ...(stunt.hurt && !hurt ? { off: "unhurt" } : {}),
+          ...(stunt.hurt ? (hurt.length ? { only: hurt } : { off: "unhurt" }) : {}),
         });
     const left = arm?.shots ? (fighterData(unit).shots?.[arm.id] ?? arm.shots) : (arm?.volley ?? 1);
     if (def.check?.weapon && arm?.volley && this.cya.weapons?.volley)
@@ -2315,13 +2321,13 @@ export class RulesetCyaProvider implements CyaProvider {
         },
         ctx.roll,
       );
-      next.notes = [...thrown.notes, option.label];
+      next.notes = [...new Set([...thrown.notes, option.label])];
       next.bought = true;
       flow[mine] = next;
     };
     const lift = (bonus: number) => {
       flow[mine] = readCyaThrow(definition, thrown, { add: bonus });
-      flow[mine]!.notes = [...thrown.notes, option.label];
+      flow[mine]!.notes = [...new Set([...thrown.notes, option.label])];
       flow[mine]!.bought = true;
     };
     let said = option.cost ?? "";
@@ -2652,10 +2658,12 @@ export class RulesetCyaProvider implements CyaProvider {
       const { label, kind, free, fleeting, on } = effect.opening;
       const count = (all.openings = (all.openings ?? 0) + 1);
       const placed = on === "target" && other && other !== self ? other.id : undefined;
+      // The player's words name it, without the sentence's full stop.
+      const named = flow?.words?.replace(/[\s.!?…]+$/u, "") || (label ?? name);
       state.openings.push({
         id: `made${count}`,
         kind,
-        label: flow?.words ?? label ?? name,
+        label: named,
         by: self.id,
         free: { [self.side]: free },
         ...(placed ? { on: placed } : self.at && state.zones.length ? { at: self.at } : {}),
@@ -2663,8 +2671,9 @@ export class RulesetCyaProvider implements CyaProvider {
       });
       ctx.log({
         actor: self.id,
-        code: "opening",
-        values: { opening: flow?.words ?? label ?? name },
+        // A try that went wrong is the other side's to use.
+        code: flow && flow.actor !== self.id ? "opening_turned" : "opening",
+        values: { opening: named },
         tone: self.side === "party" ? "good" : "bad",
       });
     }

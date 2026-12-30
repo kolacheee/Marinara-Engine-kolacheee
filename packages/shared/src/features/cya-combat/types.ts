@@ -43,7 +43,7 @@ export interface CyaUnit {
   /** Conditions, wounds and what else is on them, in the rules' words. */
   marks: string[];
   /** What waits on their next roll, and what it comes from: "−1d + 1 Dark", "Closes in". */
-  leans?: { by: string; from: string }[];
+  leans?: { by: string; from: string; /** On every roll until their next turn. */ turn?: true }[];
   /** Somebody has hold of them: a foe loses its next turn, one of the party can only act against who holds them. */
   held?: { id: string; with: string };
   /** Where they stand: a zone's id, "front" or "back". Absent where the rules ask nothing of it. */
@@ -163,6 +163,8 @@ export interface CyaOption {
   makes?: string;
   /** Why it cannot be picked now. */
   off?: string;
+  /** What is added to an action counts only against these of its targets. */
+  only?: string[];
   /** Whoever picks it may say it in their own words: how they leave, what the wound is. */
   words?: "optional";
 }

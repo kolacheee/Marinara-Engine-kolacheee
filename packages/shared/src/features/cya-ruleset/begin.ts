@@ -174,7 +174,14 @@ function cyaFoeAsTold(
   if ((gun && !shots.length) || (!gun && !own.length)) return foe;
   const skill = Math.max(...[...own, ...shots].map((move) => (move.skill ? (foe.numbers[move.skill] ?? 0) : 0)));
   const named = (moves: RulesetCyaFoe["moves"], arm: { name: string } | undefined, weight: number) =>
-    moves.map((move, at) => ({ ...move, ...(arm && at === 0 ? { label: arm.name } : {}), weight }));
+    // (a hired knife's blow is not called "Hired knife" as well)
+    moves.map((move, at) => ({
+      ...move,
+      ...(arm && at === 0 && !(carried(name) === name && name.toLowerCase().includes(arm.name.toLowerCase()))
+        ? { label: arm.name }
+        : {}),
+      weight,
+    }));
   return {
     ...foe,
     numbers: {
@@ -375,6 +382,9 @@ const HOPELESS = 1.8;
 /** Where nobody has health a danger is measured beside one member of the party, and wears them down more than it beats
  *  them: half as many again as they are is what they can hardly take. */
 const DANGER = 1.5;
+/** Where aspects are invoked, a party that sets them up and pays for them is worth more than its plain blows, which is
+ *  all that is tried out: two Fate fights on Hard were won with one graze (laptop checks, 2026-12-30). */
+const INVOKES = 1.4;
 
 /**
  * The foes of a story made as strong as the game's difficulty asks for: all by the same steps, so whoever leads stays the
@@ -416,7 +426,7 @@ export async function cyaSizedFoes(
         counted.set(key, even(stepped, foe.arms, foe.name));
         await rest();
       }
-      sum += 1 / Math.max(0.05, counted.get(key)!);
+      sum += 1 / Math.max(0.05, counted.get(key)!) / (cya.invoke ? INVOKES : 1);
     }
     return sum;
   };
