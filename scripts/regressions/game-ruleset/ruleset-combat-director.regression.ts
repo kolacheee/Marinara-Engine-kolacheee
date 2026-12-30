@@ -506,6 +506,21 @@ const emberParty = [
     tiered.rulesetFight!.adjustments.some((line) => line.includes("was built from the numbers of")),
     "an opponent nobody wrote says where its numbers came from",
   );
+  // A bestiary that states no speeds at all: the foe walks as the party does, not never.
+  const unpaced = structuredClone(fiveE);
+  for (const catalog of unpaced.catalogs)
+    for (const entry of catalog.entries ?? []) {
+      delete entry.creature?.speed;
+      delete entry.creature?.speeds;
+    }
+  const slow = started({
+    definition: unpaced,
+    cards: fiveECards,
+    partyCatalogs: spellCatalogs,
+    party: fiveEParty,
+    enemies: [{ id: "a", name: "Nameless Thing", tier: "cr_2" }],
+  });
+  assert.equal(rulesetCombatant(slow.rulesetFight!.encounter, "a")!.speed, 30, "the party's walk");
   const unknownTier = started({
     definition: ember,
     cards: emberCards,
