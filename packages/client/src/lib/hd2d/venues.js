@@ -4,6 +4,7 @@
 // laboratory, a glasshouse, a shop floor, a gaming hall. venueOf() reads the building's words; VENUES draws its plan,
 // the same shape as every other planner's (bkit.js). Its furniture is in venue-props.js.
 import { plan, props, R, door, spiral, noStair, reach, rngOf } from './bkit.js';
+import { vary } from './vary.js';
 
 const MODERN = new Set(['modern', 'cyber', 'space', 'scrap']);
 const old = (k) => !MODERN.has(k), powered = (k) => k === 'modern' || k === 'cyber' || k === 'space';
@@ -203,4 +204,4 @@ export function venueOf(words, kit = null) {
   for (const [re, v, only] of W) { if (only === 'new' && old(kit)) continue; const m = re.exec(w); if (!m) continue; const t = TAKEN.exec(w); if (t && t.index < m.index) return null; return { ...v }; }
   return null;
 }
-export const planVenue = (v, kit) => { const f = VENUES[v?.kind], pl = f ? f({ ...v, kit }) : null, swap = pl && STAND_IN[kit || 'medieval']; if (swap) for (const F of pl.floors) for (const p of F.props) if (swap[p.type]) { p.type = swap[p.type]; if (p.type === 'hearth') p.cook = 1; } return pl; };
+export const planVenue = (v, kit) => { const f = VENUES[v?.kind], pl = f ? f({ ...v, kit }) : null, swap = pl && STAND_IN[kit || 'medieval']; if (swap) for (const F of pl.floors) for (const p of F.props) if (swap[p.type]) { p.type = swap[p.type]; if (p.type === 'hearth') p.cook = 1; } if (pl && v.kind !== 'magetower') vary(pl, v.seed); return pl; };   // (the mage tower varies itself) seeded mirror and swaps: a venue was one image at every seed (QC 1920s panel)

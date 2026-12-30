@@ -346,6 +346,7 @@ export const ASSET_KEY_NAMES: Readonly<Record<AssetPackKind, readonly string[]>>
   ],
   furniture: [
     "altar",
+    "ancestral",
     "anvil",
     "armsrack",
     "bale",
@@ -407,6 +408,7 @@ export const ASSET_KEY_NAMES: Readonly<Record<AssetPackKind, readonly string[]>>
     "lectern",
     "longtable",
     "loom",
+    "medchest",
     "millstones",
     "mortar",
     "moulds",
@@ -438,6 +440,7 @@ export const ASSET_KEY_NAMES: Readonly<Record<AssetPackKind, readonly string[]>>
     "stillage",
     "stocks",
     "stool",
+    "stove",
     "sty",
     "table",
     "timber",

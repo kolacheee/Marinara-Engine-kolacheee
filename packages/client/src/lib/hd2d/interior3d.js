@@ -569,7 +569,13 @@ function wedge(a0, a1, round, h) {
  *  for its world; without one it is the medieval interior. */
 let SEEDNOW = 0;   // the building's seed while its interior is built: picks what is left lying on its tables
 let PALNOW = null;   // the building's own palette (palette.js) while its interior is built
+// the 1920s over the present-day kit: today's working equipment becomes the period's own, or goes (QC 1920s panel
+// 2026-12-30: office cubicles and server racks, car lifts, a forklift, ticket gates and an LED board in the Jazz Age)
+const TWENTIES = { serverrack: 'cupboard', cubicle: 'desk', holotable: 'longtable', carlift: 'carfloor', forklift: 'trolley', palletrack: 'shelving', ticketgate: 'form', departures: 'board', coffeebar: 'counter', djbooth: 'piano', shower: 'washstand', bin: 'barrel', speaker: null };
+function inTwenties(pl) { const tall = (pl.st || 1) >= 4 && /hotel|apartments|office|bank/.test(pl.kind || pl.venue || '');
+  return { ...pl, floors: (pl.floors || []).map((F) => ({ ...F, props: (F.props || []).flatMap((p) => { if (p.type === 'lift' && !tall) return []; if (!(p.type in TWENTIES)) return [p]; const t = TWENTIES[p.type]; return t ? [{ ...p, type: t }] : []; }) })) }; }
 export function buildInterior(pl, opt = {}) {
+  if (opt.kit === 'modern' && kitPeriod() === 'twenties') pl = inTwenties(pl);
   const K = opt.kit ? makeKit(opt.kit, { box, cyl, flame, build, fitTo, SZ, pal: opt.palette === false ? null : kitPalette(opt.kit, pl) }) : null;
   if (!K) { if (opt.palette === false) return buildInterior0(pl, opt); const P = medievalPalette(pl), I = inPalette(P, () => buildInterior0(pl, opt)); I.palette = P; return I; }
   return inKit(K, () => buildInterior0(K.posts ? pl : { ...pl, posts: false }, { ...(K.stair && !opt.stair ? { ...opt, stair: K.stair } : opt), ladder: K.ladder || null, dress: K }));

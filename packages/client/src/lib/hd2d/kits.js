@@ -95,6 +95,19 @@ const PAL_TWENTIES = {   // papered walls over dark wainscot, varnished floors, 
   wall: () => tm(TEX.paint('#d9cba6', '#d1c29c', '#e0d3b0')), wallLow: () => tm(TEX.paper('#a98f68', '#927850')), beam: () => pl(0x5a3a24, { rough: .55 }), cap: () => pl(0x4a3020),
   floor: () => tm(TEX.parquet('#7e5230', '#714829', '#442a18')), boards: () => tm(TEX.parquet('#8a5c38', '#7b5030', '#4a3020')), worn: () => tm(TEX.tile('#ded6c4', '#3c3a38', '#8a8478', 4)), hall: () => tm(TEX.tile('#ded6c4', '#4a4440', '#8a8478', 4)),
   stairWood: () => pl(0x6a4226, { rough: .5 }), tread: () => tm(TEX.carpet('#7a2e28', '#6a2620', '#8a3a30')), fence: () => pl(0x5a3a24, { rough: .6 }), wood: () => pl(0x84552f, { rough: .5 }), dark: () => pl(0x482c1a, { rough: .5 }), fabric: [0x5a2e2a, 0x3e5040, 0x8a6a3a, 0x2f3f54, 0x6a5440], metal: () => pl(0xa89468, { metal: .4, rough: .45 }), glow: 0xffdca0, screen: null };
+// a 1920s building's own papers, wainscot, tiles and floor stain, picked per building (QC 1920s panel 2026-12-30: one cream
+// paper, one brown dado and one black-and-white chequer in every room of every building)
+const TW_FAM = [
+  { paper: ['#d9cba6', '#d1c29c', '#e0d3b0'], wain: ['#a98f68', '#927850'], tile: ['#ded6c4', '#3c3a38'], par: ['#7e5230', '#714829', '#442a18'] },
+  { paper: ['#b4bc98', '#a8b28c', '#bec6a4'], wain: ['#6e5434', '#5a4228'], tile: ['#dcd6bc', '#4a5a40'], par: ['#6e4a2c', '#5e3e24', '#3a2414'] },
+  { paper: ['#d4b0a4', '#c8a498', '#dcbab0'], wain: ['#5a3a2a', '#4a2e20'], tile: ['#e4dcd0', '#6a2a26'], par: ['#7a4a2e', '#6a3e26', '#3e2416'] },
+  { paper: ['#aebac4', '#a2aeb8', '#b8c4ce'], wain: ['#3e3430', '#2e2624'], tile: ['#e2e0da', '#2c3a52'], par: ['#5e4230', '#523828', '#302018'] },
+  { paper: ['#dcc080', '#d0b474', '#e4ca8c'], wain: ['#7a4a2a', '#6a3e22'], tile: ['#e0d2b4', '#9a4a2e'], par: ['#8a5a32', '#7a4e2a', '#4a2e18'] },
+  { paper: ['#c2b4c4', '#b6a8b8', '#ccbece'], wain: ['#4e3a30', '#3e2e26'], tile: ['#dcd8d4', '#4a3a4a'], par: ['#6a4630', '#5c3c28', '#382418'] },
+  { paper: ['#e2dccc', '#d6d0c0', '#eae4d6'], wain: ['#8a6a48', '#765a3c'], tile: ['#e8e4dc', '#7a8a6a'], par: ['#9a6a40', '#8a5e38', '#5a3a20'] }];
+const twFor = (BP) => { const c = (BP && BP.cloth) || [0]; const k = c.reduce((a, v) => (a * 31 + v) >>> 0, 7) % TW_FAM.length, F = TW_FAM[k];
+  return { wall: () => tm(TEX.paint(...F.paper)), wallLow: () => tm(TEX.paper(...F.wain)), floor: () => tm(TEX.parquet(...F.par)), boards: () => tm(TEX.parquet(...F.par)),
+    worn: () => tm(TEX.tile(F.tile[0], F.tile[1], '#8a8478', 4)), hall: () => tm(TEX.parquet(F.par[1], F.par[0], F.par[2])) }; };   // the living room on boards; tile in the kitchen, scullery and passages
 const PAL = {
   modern: { street: () => tm(TEX.tile('#b8b4ac', '#aca8a0', '#8a8680', 2)), tread: () => tm(TEX.carpet('#7a6a5a', '#6a5a4a', '#8a7a6a')), stairWood: () => pl(0xa07a52, { rough: .55 }), wall: () => tm(TEX.paint('#e4ded2', '#dcd6ca', '#ece6da')), wallLow: () => tm(TEX.paper('#d8cfbc', '#cbbfa8')), beam: () => pl(0xf0ece4, { rough: .6 }), cap: () => pl(0x9a9084),
     floor: () => tm(TEX.parquet('#b07a4c', '#a06c40', '#6a4428')), boards: () => tm(TEX.parquet('#c08a5a', '#b07c4e', '#7a5232')), worn: () => tm(TEX.tile('#e8e4dc', '#d8d4cc', '#a8a49c')),
@@ -128,7 +141,7 @@ const PAL = {
  * Returns { mat: overrides of the scene's material makers, build: models by prop type, posts }.
  */
 export function makeKit(name, h) {
-  const period = name === 'modern' ? PERIOD : null, P = period ? { ...PAL.modern, ...PAL_TWENTIES } : PAL[name]; if (!P) return null;
+  const period = name === 'modern' ? PERIOD : null, P = period ? { ...PAL.modern, ...PAL_TWENTIES, ...twFor(h.pal) } : PAL[name]; if (!P) return null;
   const { box, cyl, flame, build, fitTo, SZ } = h;
   for (const t of Object.values(TX)) SZ[t.__name] = 32;
   const reg = (m) => { if (m.map) SZ[m.map.__name] = 32; return m; };
