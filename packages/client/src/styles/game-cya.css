@@ -423,6 +423,22 @@
     height: 1.5rem;
     font-size: 0.75rem;
   }
+  /* What matters most stays in sight where the card is cut: who, where, how hurt, what is wrong with them. */
+  .gm-cya-card > div > :is(h3, small, em) {
+    order: -3;
+  }
+  .gm-cya-card > div > .gm-bar {
+    order: -2;
+  }
+  .gm-cya-card > div > .gm-statuses {
+    order: -1;
+  }
+  .gm-cya-number {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
   .gm-cya-card h3 {
     display: -webkit-box;
     min-height: 1.75rem;

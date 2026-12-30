@@ -622,7 +622,9 @@ export class RulesetCyaProvider implements CyaProvider {
           id: "reload",
           ...plain,
           label: weapons.reload.label,
-          text: [weapons.reload.text, spare ? `${this.itemLabel(arm.ammo!)}: ${spare}.` : ""].filter(Boolean).join(" "),
+          text: [weapons.reload.text, spare ? `${this.itemLabel(arm.ammo!)}: the party carries ${spare} more.` : ""]
+            .filter(Boolean)
+            .join(" "),
         },
         { key: `reload~${arm.id}`, label: `${weapons.reload.label}: ${arm.label}`, arm, built: "reload" },
       );
@@ -974,7 +976,7 @@ export class RulesetCyaProvider implements CyaProvider {
         let left = Math.min(spent, before);
         if (left)
           said.push(
-            `Already taken off what the party carries: ${this.itemLabel(ammo)} x${left}, ${before - left} left.`,
+            `Already taken off what the party carries: ${this.itemLabel(ammo)} x${left}, ${before - left} left in all their bags.`,
           );
         for (const { stack, quantity } of carried) {
           const some = Math.min(left, quantity - gone(stack!.id));
@@ -1701,7 +1703,7 @@ export class RulesetCyaProvider implements CyaProvider {
         const other = ctx.unit(id);
         if (!other || other === unit) return [];
         const met = this.against(ctx.state, unit, other, def, arm);
-        if (!met.dice && !met.bonus && met.divide === 1 && !met.said.length) return [];
+        if (def.group !== "attack" && !met.dice && !met.bonus && met.divide === 1 && !met.said.length) return [];
         const chance = cyaChance(
           this.definition,
           best.value + own.bonus + met.bonus,
@@ -2582,7 +2584,9 @@ export class RulesetCyaProvider implements CyaProvider {
       if (effect.mark) this.mark(ctx, unit, effect.mark);
       if (effect.condition && (!unit.out || (effect.condition.off && unit.out !== "dead"))) {
         const { id, off, turns } = effect.condition;
-        if (fighters.hold(unit, id, !off, turns))
+        // (what somebody simply does to themselves was said as they did it: "Ducks behind cover.")
+        const plain = unit === self && !!flow && !flow.a && !off;
+        if (fighters.hold(unit, id, !off, turns) && !plain)
           ctx.log({
             actor: unit.id,
             code: off ? "condition_off" : "condition",

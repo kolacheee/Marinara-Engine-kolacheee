@@ -352,7 +352,8 @@ export function cyaSteppedFoe(definition: RulesetDefinition, kind: RulesetCyaFoe
         )
       : cya.health.how === "steps"
         ? Math.max(1, kind.health + step)
-        : Math.max(1, Math.round(kind.health * (1 + 0.15 * step)));
+        : // Made weaker they hit less often more than they fall sooner: at the full rate a fight was over in two rounds.
+          Math.max(1, Math.round(kind.health * (1 + (step < 0 ? 0.07 : 0.15) * step)));
   return { ...kind, numbers, health };
 }
 

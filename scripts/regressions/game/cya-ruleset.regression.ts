@@ -1023,7 +1023,7 @@ refuses({ zones: undefined }, /no zones/u, under);
   const reload = () => cyaView(counted, state).actions.find((one) => one.id === "reload~revolver");
   fighterData(ada).jammed = [];
   fighterData(ada).fired = { revolver: 2 };
-  assert.match(reload()!.text!, /: 3\.$/u);
+  assert.match(reload()!.text!, / carries 3 more\.$/u);
   assert.deepEqual(counted.rounds(state).taken, [{ stack: "s1", quantity: 2 }]);
   fighterData(ada).loaded = { "kit/cartridge": 3 };
   assert.equal(reload(), undefined, "nothing left to load it with");

@@ -7230,7 +7230,7 @@
   "game.cya.toStory": "Leave it to the story",
   "game.cya.turn": "{{name}}'s turn",
   "game.cya.waiting": "None of your characters can act right now.",
-  "game.cya.walk": "Moves there first",
+  "game.cya.walk": "Moves there first, which uses your move",
   "game.cya.why.crossfire": "An ally is fighting the target up close",
   "game.cya.why.crowded": "Several attackers on one target",
   "game.cya.why.near": "Close range",

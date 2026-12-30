@@ -114,6 +114,14 @@ export function cyaRecapLines(fight: CyaState): string[] {
       deed.with.push(
         `${entry.actor === deed.actor ? "" : `${name(entry.actor)} `}${entry.values?.counter} ${entry.values?.by}`,
       );
+    else if ((entry.code === "harm" || entry.code === "harm_rolled") && deed?.with)
+      deed.with.push(`${name(entry.actor)} takes ${entry.values?.amount} harm`);
+    else if (entry.code === "answered" && entry.values?.answer && deed?.actor && !deed.good)
+      [deed.result, deed.good, deed.label] = [
+        `beaten by ${name(deed.target)}'s ${entry.values?.answer}`,
+        false,
+        undefined,
+      ];
     else if (entry.code?.startsWith("out_")) deeds.push({ text: `${name(entry.actor)} is out of it` });
     else if (deed?.actor) {
       const own = entry.rolls?.find((roll) => roll.who === deed.actor);
