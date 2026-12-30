@@ -1721,14 +1721,16 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
       throw new Error(`Cannot start game: status is "${latestStatus}", expected "ready"`);
     }
 
+    // Their own kits first: the week's food and light a party sets out with only fills up what those hold. (An elf with a
+    // week's rations of her own began with fourteen.)
+    await takeChosenStartingGear(db, chatId).catch((error: unknown) =>
+      logger.warn(error, "[game/start] Could not hand out the starting gear for chatId=%s", chatId),
+    );
     await createOverworld(db)
       .startOverworld(chatId)
       .catch((error: unknown) =>
         logger.warn(error, "[game/start] Could not hand out the starting purse for chatId=%s", chatId),
       );
-    await takeChosenStartingGear(db, chatId).catch((error: unknown) =>
-      logger.warn(error, "[game/start] Could not hand out the starting gear for chatId=%s", chatId),
-    );
     // A game that begins underground begins down there, among its people, not on the hill above.
     try {
       const world = await loadGameWorld(db, chatId, parseMeta((await chats.getById(chatId))?.metadata));

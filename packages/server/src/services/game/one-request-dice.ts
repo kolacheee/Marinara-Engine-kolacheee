@@ -199,10 +199,14 @@ export function shouldNarrateGameDiceOutcome(
   return chatMeta?.gameDiceOutcomeNarration !== false && rolledSomething;
 }
 
-/** Whether a ruleset game's reply ends at a rolled check, with no word after it and nothing for the player to answer: "He
+/** Whether a ruleset game's reply ends at a check the Engine rolled or refused, or at dice it threw, with no word after it and nothing for the player to answer: "He
  *  levels the revolver and fires." and no more (Sonnet Pathfinder and Genesys playtests, 2026-12-27). */
 export function replyBreaksOffAtRoll(content: string): boolean {
-  const last = [...content.matchAll(/\[skill_check:[^\]]*\brolls="[^\]]*\]/giu)].at(-1);
+  const last = [
+    ...content.matchAll(
+      /\[skill_check:[^\]]*\b(?:rolls="|reason="(?:untrained|unknown-roller|not-pushable)")[^\]]*\]|\[dice:[^\]=]*=[^\]]*\]/giu,
+    ),
+  ].at(-1);
   if (!last) return false;
   const after = content.slice(last.index + last[0].length);
   if (/\[(?:choices|qte|encounter|combat|foes|state|dialogue|note|book)\b/iu.test(after)) return false;

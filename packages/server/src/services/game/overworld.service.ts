@@ -3091,6 +3091,8 @@ export function createOverworld(db: DB) {
   /** The provisions and the purse a party sets out with, given once; the chat's metadata after it. */
   const overworldSetOut = async (chatId: string, before: Record<string, unknown>, world: GameWorld) => {
     let meta = before;
+    // Not before the game begins: a map looked at in setup would hand it out ahead of their own kits.
+    if (meta.gameSessionStatus === "ready" || meta.gameSessionStatus === "setup") return meta;
     const again = async () => parseMeta((await createChatsStorage(db).getById(chatId))?.metadata);
     const state = worldSupplyState(meta.gameSupplies);
     const unfuelled = async () =>

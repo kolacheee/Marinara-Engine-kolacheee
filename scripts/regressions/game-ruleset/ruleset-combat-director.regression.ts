@@ -31,6 +31,7 @@ import {
   RULESET_MOVE_OPTION,
   RULESET_PASS_OPTION,
   rulesetActiveConditions,
+  readRulesetLive,
   rulesetCombatant,
   rulesetCombatRoller,
   rulesetCombatStanding,
@@ -319,6 +320,20 @@ const emberParty = [
   juno.actions.push(bite);
   juno.actions.find((one) => one.label === "Last Ember")!.ends = { conditions: ["shaken", "wounded"], count: 1 };
   const updated = view(ember, encounter).options!;
+  // With nothing left to pay from, its abilities are named as spent instead of only leaving the menu.
+  assert.equal(view(ember, encounter).spentOut, undefined);
+  {
+    const spent = structuredClone(encounter);
+    const holder = rulesetCombatant(spent.rulesetFight!.encounter, "juno")!;
+    const { pools } = readRulesetLive(ember, holder.sheet!.build, holder.sheet!.live);
+    holder.sheet!.live = {
+      ...holder.sheet!.live,
+      pools: Object.fromEntries(pools.map((pool) => [pool.key, { value: pool.key.startsWith("hp") ? pool.value : 0 }])),
+    };
+    const seen = view(ember, spent);
+    assert.ok(seen.spentOut?.length, "what cannot be paid for is named");
+    assert.ok(!seen.options!.some((one) => one.kind === "ability" && seen.spentOut!.includes(one.label)));
+  }
   assert.deepEqual(updated.find((one) => one.label === "Bite")?.details?.damage, {
     count: 1,
     sides: 6,

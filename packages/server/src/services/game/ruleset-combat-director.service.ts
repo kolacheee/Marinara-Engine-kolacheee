@@ -22,6 +22,7 @@ import {
   rulesetEncounterBudget,
   type GameDifficulty,
   rulesetActionAvailable,
+  rulesetPaymentPools,
   rulesetActionPrice,
   rulesetConditionEconomy,
   rulesetSealedApart,
@@ -4012,6 +4013,28 @@ function rulesetPaidLevelMatters(action: RulesetCombatAction): boolean {
   );
 }
 
+/** What somebody could do but for its price, by name: a spell simply gone from the menu once its slots were spent looked
+ *  like one never learned (D&D playtest, 2026-12-30). What waits for a moment of its own is not on the menu anyway. */
+function rulesetSpentOut(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  actor: RulesetCombatant,
+): string[] {
+  const names = actor.actions
+    .filter(
+      (action) =>
+        !!action.use &&
+        !action.reaction &&
+        !action.beforeFight &&
+        !action.itemUse &&
+        rulesetActionAvailable(actor, action, encounter, definition) &&
+        !planRulesetCombatCost(definition, actor, action) &&
+        !rulesetPaymentPools(definition, actor, action).length,
+    )
+    .map((action) => action.label);
+  return [...new Set(names)].slice(0, 12);
+}
+
 /** What the sheet calls each pool, by id ("3rd-level slots" for `slots_3`), for a menu to show. */
 function rulesetPoolLabels(definition: RulesetDefinition, pools: string[]): Record<string, string> {
   const labels: Record<string, string> = {};
@@ -4448,7 +4471,10 @@ function rulesetViewOf(
             : {}),
         }
       : actor && !over && controller === "manual" && !state.window && theirs(actor.id)
-        ? { options: rulesetRangeMenu(definition, acting, actor.id, rulesetMenu(definition, acting, actor.id)) }
+        ? {
+            options: rulesetRangeMenu(definition, acting, actor.id, rulesetMenu(definition, acting, actor.id)),
+            ...((names) => (names.length ? { spentOut: names } : {}))(rulesetSpentOut(definition, acting, actor)),
+          }
         : {}),
     ...(rulesetCombatIsSymbol(definition.combat) ? { spends: { choose: !!fight.chooseSpends } } : {}),
     events: fight.events.map((entry) => ({ seq: entry.seq, event: entry.event })),

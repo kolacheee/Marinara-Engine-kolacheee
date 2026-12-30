@@ -12250,7 +12250,7 @@ export function createGenerationRunner(
                       rolled.notPushable ||
                       generalRolls.rolled,
                     ),
-                    chatMeta.gameRuleset != null && Boolean(rolled.resolved) && replyBreaksOffAtRoll(fullResponse),
+                    chatMeta.gameRuleset != null && replyBreaksOffAtRoll(fullResponse),
                   ))
             ) {
               // The first draft predates these results. Rewrite it with the real
