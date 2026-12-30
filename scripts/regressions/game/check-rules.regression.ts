@@ -212,10 +212,11 @@ try {
       buys: [
         { id: "invoke", label: "Invoke", track: "points", bonus: 2 },
         { id: "again", label: "Roll again", track: "points", reroll: true },
+        { id: "armed", label: "Armed", track: "points", bonus: 2, asked: { state: "mood", is: "ready" } },
       ],
     },
     [counter("points", 9, { default: 3, atMin: { state: { state: "mood", value: "spent" } } })],
-    [{ id: "mood", label: "Mood", values: ["fresh", "spent"] }],
+    [{ id: "mood", label: "Mood", values: ["fresh", "ready", "spent"] }],
   );
   const fateNow = read(fate);
   for (let i = 0; i < 40; i++) {
@@ -223,6 +224,10 @@ try {
     const own = result.rolls.reduce((sum, face) => sum + face - 2, 2);
     if (own >= 4 || own < 2) assert.equal(track("points"), 3, "made without it, or out of its reach");
     else assert.deepEqual([result.total, result.success, track("points")], [own + 2, true, 2]);
+    // Asked for on the sheet it waits for a failed roll, and leaves one that made it alone.
+    const armed = await roll(fateNow, `[skill_check: skill="Prowl" dc="2"]`, { states: { mood: "ready" } });
+    if (!armed.result.bought) assert.equal(armed.now.states[0]!.value, "ready");
+    if (armed.result.rolls.reduce((sum, face) => sum + face - 2, 2) >= 2) assert.equal(armed.track("points"), 3);
     const again = await roll(fateNow, `[skill_check: skill="Prowl" dc="3" buy="again"]`, { tracks: { points: 1 } });
     if (again.result.bought) {
       assert.equal(again.track("points"), 0);

@@ -2136,6 +2136,8 @@ function resolveRulesetCheckAndSheet(
     : resolveRulesetSkillCheck(ruleset, request, rollD20, kept, issued, dice);
   for (const buy of buys) {
     if (result.automatic || (result.success && bought.length)) break;
+    // The sheet's own "on the next failed roll" waits for one; only who names the buy pays to better a roll that made it.
+    if (result.success && !rulesetBuysNamed(definition, request.buy).includes(buy)) continue;
     if (buy.bonus !== undefined) {
       // (a better number does not beat what the other side rolled against theirs)
       if (request.opposition?.against) continue;
