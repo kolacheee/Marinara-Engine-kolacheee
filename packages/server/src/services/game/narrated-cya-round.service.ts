@@ -16,6 +16,7 @@ import {
   type CyaUnit,
   fighterData,
   marinaraRandom,
+  type RulesetCyaAction,
   type RulesetCyaProvider,
   type RulesetDefinition,
   type RulesetSheetOp,
@@ -24,6 +25,7 @@ import {
 import {
   TOLD_ASPECT,
   TOLD_MAKES_TEXT,
+  askedFor,
   askedOfEach,
   TOLD_NEW_NAME,
   withToldAspect,
@@ -638,19 +640,26 @@ export async function throwToldCyaRound(input: {
           .sort((a, b) => named(b, friends) - named(a, friends));
         picked = spoken ?? picked;
         if (picked && invoking(picked)) invoked.add(aspectOf(picked));
+      } else if (asking.kind === "answer" && asking.unit && queue.includes(asking.unit)) {
+        // How the player said they meet a blow, "she dodges", is how they meet it.
+        const words = spokenOf.get(asking.unit) ?? "";
+        picked = options.find((one) => askedFor(words, one.label)) ?? picked;
       } else if (
         asking.kind === "spend" &&
-        asking.unit === player &&
-        actor === player &&
+        asking.unit === actor &&
+        queue.includes(actor) &&
         picked?.id === "keep" &&
         !paid
       ) {
-        // (of several aspects the one the player spoke of most)
+        // (of several aspects the one the player spoke of most, and only for whom it was spoken of)
+        const words = spokenOf.get(actor) ?? "";
         const wanted = options
           .filter(
-            (one) => (one.cost || one.id.startsWith("invoke~")) && (mentions(one.cost ?? "") || mentions(one.label)),
+            (one) =>
+              (one.cost || one.id.startsWith("invoke~")) &&
+              (mentions(one.cost ?? "", words) || mentions(one.label, words)),
           )
-          .sort((a, b) => mentions(b.label) - mentions(a.label))[0];
+          .sort((a, b) => mentions(b.label, words) - mentions(a.label, words))[0];
         if (wanted) [picked, paid] = [wanted, true];
       }
       state.asking = null;
@@ -761,6 +770,8 @@ export async function throwToldCyaRound(input: {
   const told: ToldRound["party"] = [];
   let runs = false;
   const offers = new Map<string, string>();
+  /** ("I bring Edwin round" names both of them: the one who was asked first is told) */
+  const answered = new Set<string>();
   for (const { id } of party) {
     const unit = base.units.find((one) => one.id === id)!;
     const why = cannot.get(id);
@@ -768,14 +779,50 @@ export async function throwToldCyaRound(input: {
       told.push({ id, name: unit.name, down: true, ...(why ? { why } : {}), actions: [] });
       continue;
     }
-    const menu = provider
-      .actions(cyaContext(structuredClone(base)), structuredClone(unit))
+    const shown = provider.actions(cyaContext(structuredClone(base)), structuredClone(unit));
+    const menu = shown
       .filter((action) => !action.off && action.id !== "concede" && action.uses !== "free")
       .filter((action) => {
         const chases = cya.actions.find((one) => one.id === action.id)?.win?.some((effect) => effect.chase);
         runs ||= !!chases;
         return !chases;
       });
+    // What is asked of them that they cannot do now has its reason: a second First Aid did nothing without a word.
+    const refused: string[] = [];
+    const words = spokenOf.get(id) ?? "";
+    const openTo = (def: RulesetCyaAction) => menu.some((action) => action.id.split("~")[0] === def.id);
+    const calls = (def: RulesetCyaAction) =>
+      (def.check?.skills ?? []).filter((skill) => askedFor(words, provider.fighters.label("skill", skill)));
+    const spentUp = (def: RulesetCyaAction) => !!def.times && (fighterData(unit).done?.[def.id] ?? 0) >= def.times;
+    const wanted = cya.actions.filter(
+      (def) =>
+        (def.by ?? "party") === "party" &&
+        def.at !== "zone" &&
+        def.group !== "leave" &&
+        !def.has &&
+        def.needs?.on !== "actor" &&
+        !answered.has(def.id) &&
+        !openTo(def) &&
+        (askedFor(words, def.label) || calls(def).length > 0),
+    );
+    const settled = new Set(cya.actions.filter(openTo).flatMap(calls));
+    for (const def of wanted.sort((a, b) => Number(spentUp(b)) - Number(spentUp(a)))) {
+      const by = calls(def);
+      if (by.some((skill) => settled.has(skill))) continue;
+      for (const skill of by) settled.add(skill);
+      const off = shown.find((action) => action.id.split("~")[0] === def.id)?.off;
+      const reason = spentUp(def)
+        ? "it was already tried as often as this fight allows"
+        : off === "empty"
+          ? "the weapon is empty and has to be reloaded first"
+          : off === "jammed"
+            ? "the weapon is jammed and has to be cleared first"
+            : off === "cost"
+              ? "there is not enough left to pay for it"
+              : "nobody here is in need of it or open to it";
+      answered.add(def.id);
+      refused.push(`${def.label} (${reason})`);
+    }
     const label = (action: CyaAction) => action.label.replace(/\s*\(\d+\/\d+\)$/u, "");
     // With something added to it, an action is thrown as one of its own: a stunt, or what the player asked for.
     // What can be done with several skills is thrown with each that the player named, or the best few of their own.
@@ -890,6 +937,12 @@ export async function throwToldCyaRound(input: {
           const rolls = attack ? thrown : thrown.slice(-1);
           const hit = rolls.map((one) => !!one.good).lastIndexOf(true);
           const harm = done.harms.get(aim) ?? 0;
+          // (whoever goes down of a wound has no health left, which is more than the blow did)
+          const dealt = done.state.log.reduce(
+            (sum, { code, actor, values }) =>
+              /^harm(?:_rolled)?$/u.test(code ?? "") && actor === aim ? sum + (Number(values?.amount) || 0) : sum,
+            0,
+          );
           const after = done.state.units.find((one) => one.id === aim)!;
           const before = base.units.find((one) => one.id === aim)!;
           at.set(aim, {
@@ -901,7 +954,7 @@ export async function throwToldCyaRound(input: {
                 definition,
                 roll,
                 unit.name,
-                harm > 0 && nth === (hit < 0 ? rolls.length - 1 : hit) ? String(harm) : "",
+                harm > 0 && nth === (hit < 0 ? rolls.length - 1 : hit) ? String(dealt || harm) : "",
               ),
             ),
             ...(after.side === "foe" && !after.out && fighterData(after).lost ? { stops: true as const } : {}),
@@ -937,7 +990,7 @@ export async function throwToldCyaRound(input: {
         });
       }
     }
-    told.push({ id, name: unit.name, down: false, actions });
+    told.push({ id, name: unit.name, down: false, actions, ...(refused.length ? { cannot: refused } : {}) });
   }
 
   // The foes act one after another, each seeing what the ones before it did.

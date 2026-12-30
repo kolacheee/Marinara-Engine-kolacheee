@@ -17,7 +17,7 @@ process.env.DATA_DIR = mkdtempSync(join(tmpdir(), "narrated-round-"));
 process.env.FILE_STORAGE_DIR = join(process.env.DATA_DIR, "storage");
 const { narratedFightNow, narratedRound } =
   await import("../../../packages/server/src/services/game/narrated-foes.service.js");
-const { heldRead, toldFoesHeld, toldRoundText, writeToldRound } =
+const { askedFor, askedOfEach, heldRead, toldFoesHeld, toldRoundText, writeToldRound } =
   await import("../../../packages/server/src/services/game/narrated-round.service.js");
 
 const { withAskedBuy } = await import("../../../packages/server/src/services/game/asked-buys.js");
@@ -56,6 +56,8 @@ assert.deepEqual(
   "each of a kind is one of its own",
 );
 assert.deepEqual(await narratedRound(fight, party), round, "the same page always throws the same");
+assert.ok(askedFor("casts fire bolt, and shield if attacked", "End Fire Shield (warm)"));
+assert.ok(!askedFor("casts fire bolt, and shield if attacked", "End Fire Shield (warm)", true));
 const text = toldRoundText(round);
 for (const { name, max } of round.foes) assert.ok(text.includes(`- ${name} (health ${max}):`));
 
@@ -90,7 +92,9 @@ assert.ok(
   JSON.stringify(applied.outcomes),
 );
 const gone = writeToldRound(round, `One runs. [foe_out: ${kind} 1]`);
-assert.equal(gone.sheet, round.foes[1]!.effects.flatMap(({ sheet }) => sheet).join(" "));
+// (without the first one's blows nobody falls to the second's)
+assert.equal(gone.sheet, round.foes[1]!.effects.flatMap(({ sheet, healed }) => healed?.sheet ?? sheet).join(" "));
+assert.ok(quiet.sheet.includes("Unconscious") && !gone.sheet.includes("Unconscious"));
 assert.ok(!gone.content.includes(`${kind} 1`) && gone.content.includes(`${kind} 2 (`));
 const all = writeToldRound(round, `Both run. [foe_out: ${kind} 1; ${kind} 2]`);
 assert.ok(all.over && all.content.includes("[state: exploration]") && all.sheet === "");
@@ -160,8 +164,26 @@ const swing = (harm: number) => ({
   own: [],
 });
 swinging.party[0]!.actions = [
-  { ...blow, label: "Sword", side: "foe", most: 1, strikes: 2, attack: true, throws: [8, 5, 7, 3].map(swing) },
-  { ...blow, label: "Surge", side: "self", most: 1, strikes: 1, more: true, throws: [{ at: new Map(), own: [] }] },
+  {
+    ...blow,
+    label: "Sword",
+    side: "foe",
+    most: 1,
+    strikes: 2,
+    strike: undefined,
+    attack: true,
+    throws: [8, 5, 7, 3].map(swing),
+  },
+  {
+    ...blow,
+    label: "Surge",
+    side: "self",
+    most: 1,
+    strikes: 1,
+    strike: undefined,
+    more: true,
+    throws: [{ at: new Map(), own: [] }],
+  },
 ];
 const sword = (at: string) => `[act: who="Ada" does="Sword" at="${at}"]`;
 const after = (reply: string) => writeToldRound(swinging, reply).shown.foes.map(({ left: now }) => now);
@@ -173,6 +195,14 @@ assert.deepEqual(
   [7, 10],
   "one more action is one more command",
 );
+assert.deepEqual(
+  after(`[act: who="Ada" does="Surge"] ${sword(foeOne!.name)}`),
+  [0, 20],
+  "one command with one more action makes the attacks of both",
+);
+// A shove takes the place of one of them.
+swinging.party[0]!.actions.push({ ...blow, label: "Shove", side: "foe", strikes: 1, main: true, strike: true });
+assert.deepEqual(after(`[act: who="Ada" does="Shove"] ${sword(foeOne!.name)}`), [12, 20], "a shove and one attack");
 const listed = writeToldRound(swinging, sword(foeOne!.name)).shown.lines[0]!;
 assert.deepEqual([listed.who, listed.what, listed.results.map(({ harm: did }) => did)], ["Ada", "Sword", [8, 5]]);
 
@@ -205,6 +235,54 @@ assert.deepEqual(following.passing?.get("Bo"), ["Blessed"]);
 const finished = writeToldRound(following, "It is over. [state: exploration]").sheet;
 assert.match(finished, /who="Bo" op="condition" condition="Blessed" state="off"/u);
 assert.match(finished, /who="Ada" op="note" field="Concentrating on" value=""/u);
+// Something new to hold on to ends what was held on to before, for everybody it was on.
+{
+  const again = structuredClone(mending);
+  again.passing = new Map([
+    ["Ada", ["Concentrating on: Shine"]],
+    ["Bo", ["Shining"]],
+  ]);
+  again.party[0]!.holds = { note: "Concentrating on", conditions: ["Shining"] };
+  const anew = writeToldRound(again, '[act: who="Ada" does="Mend"]');
+  assert.match(anew.sheet, /who="Bo" op="condition" condition="Shining" state="off"/u);
+  assert.doesNotMatch(anew.content, /Shining|Shine/u);
+  assert.match(writeToldRound(again, "They wait.").content, /Ada = Concentrating on: Shine\b.*Bo = Shining/u);
+}
+// Two healings in one reply come to no more than the second of them may give.
+{
+  const twice = structuredClone(mending);
+  const bo = twice.party[1]!;
+  bo.health = 3;
+  const heals = (label: string, healed: number, most: number) => ({
+    ...twice.party[0]!.actions[0]!,
+    label,
+    throws: [
+      {
+        at: new Map([
+          [
+            bo.id,
+            {
+              said: "",
+              harm: 0,
+              sheet: [`[sheet: who="Bo" op="restore" pool="Hit points" amount="${healed}"]`],
+              cards: [],
+              shown: { healed },
+              most,
+            },
+          ],
+        ]),
+        own: [],
+      },
+    ],
+  });
+  twice.party[0]!.actions = [heals("Mend", 4, 20), { ...heals("Share", 7, 10), more: true }] as never;
+  const both = writeToldRound(twice, '[act: who="Ada" does="Mend" at="Bo"] [act: who="Ada" does="Share" at="Bo"]');
+  assert.deepEqual(
+    both.shown.lines.flatMap(({ results }) => results.map(({ healed }) => healed)).filter(Boolean),
+    [4, 3],
+  );
+  assert.match(both.sheet, /amount="4".*amount="3"/u);
+}
 // What lasts so many rounds is counted down, and an aim is over with the attack made after it.
 const aiming = {
   ...mending,
@@ -352,6 +430,12 @@ assert.equal(
     "They wait.",
   );
   assert.ok(!last.content.includes("foe_state"));
+  assert.deepEqual(heldRead("Held for 9 rounds with a save each round (Wisdom Save 15)"), {
+    label: "Held",
+    rounds: 9,
+    saves: true,
+    save: { label: "Wisdom Save", against: 15 },
+  });
   assert.deepEqual(heldRead("Held for 10 rounds with a save each round"), { label: "Held", rounds: 10, saves: true });
 }
 // What the player says they pay goes on the check that forgot it.
@@ -370,5 +454,149 @@ assert.equal(
   assert.equal(withAskedBuy(check, pays, "With luck nobody sees me.", "Ada"), check);
   assert.match(withAskedBuy(check, pays, "I spend some luck on it.", "Ada"), /buy="luck"/u);
   assert.match(withAskedBuy(check.replace("]", ' who="Bo"]'), pays, "I invoke my aspect.", "Ada"), /who="Bo"\]/u);
+}
+// A sentence that goes on about a friend is the friend's, not the player's character's.
+{
+  const two = [
+    { id: "ada", name: "Ada" },
+    { id: "ben", name: "Ben Hollis" },
+  ];
+  const said = askedOfEach("Ben strikes the wolf. If a blow comes, he dodges. I aim.", two, "ada");
+  assert.match(said.get("ben")!, /strikes.*dodges/u);
+  assert.equal(said.get("ada")!.trim(), "i aim");
+}
+// "Knock it prone" asks for no "Knock out", and a longer name is heard by most of its words.
+assert.ok(!askedFor("ada shoves the ogre to knock it prone", "Knock out"));
+assert.ok(askedFor("ada takes aim", "Take aim"));
+assert.ok(askedFor("ada casts ray of frost at it", "Ray of Frost"));
+// A story that ends the fight while a foe it has struck at still stands, with no word that the foe is out of it, goes on.
+{
+  const strike = sword(foeOne!.name);
+  assert.equal(writeToldRound(swinging, `${strike} [state: exploration]`).over, false);
+  // (nor where only the one who fell is said to be out of it)
+  assert.equal(writeToldRound(swinging, `${strike} [foe_out: ${foeOne!.name}] [state: exploration]`).over, false);
+  assert.equal(writeToldRound(swinging, `${strike} [foe_out: all of them] [state: exploration]`).over, true);
+  assert.equal(
+    writeToldRound(swinging, `${strike} [foe_out: ${foeOne!.name}, ${foeTwo!.name}] [state: exploration]`).over,
+    true,
+  );
+  assert.equal(writeToldRound(swinging, "They run. [state: exploration]").over, true);
+}
+
+// ── What holds a foe is saved against by its own dice, and told ──
+{
+  const save = definition.sheet.saves[0]!;
+  const held = definition.sheet.live.conditions[0]!;
+  const next = (against: number) =>
+    `They wait. [foes: ${kind} 1; ${kind} 2] [foe_state: ${kind} 1 = ${held.label} for 5 rounds with a save each round (${save.label} ${against})]`;
+  for (const [against, free] of [
+    [99, false],
+    [0, true],
+  ] as const) {
+    const after = (await narratedRound(narratedFightNow([page, next(against)])!, party))!;
+    assert.equal(after.shaken?.length, 1);
+    assert.equal(after.shaken![0]!.free, free);
+    assert.equal(after.shaken![0]!.roll?.against, against);
+    assert.match(toldRoundText(after), free ? /1 is no longer / : /1 is still /u);
+    assert.equal(writeToldRound(after, "They wait.").shown.lines[0]!.what, held.label);
+  }
+}
+// ── The number in a foe's name counts, and a punctuated name is a name ──
+{
+  const [one, two] = swinging.foes.map(({ name }) => name);
+  const both = writeToldRound(swinging, `${sword(one!)} [foe_out: ${one}]`);
+  assert.equal(both.shown.foes.find(({ name }) => name === one)!.left, 0);
+  const down = structuredClone(swinging);
+  down.foes.find(({ name }) => name === one)!.value = 0;
+  const late = writeToldRound(down, sword(one!));
+  assert.equal(late.shown.lines[0]!.results[0]!.note, "alreadyDown");
+  assert.equal(late.shown.foes.find(({ name }) => name === two)!.left, down.foes[1]!.value);
+  const wanted = askedOfEach(
+    "Shaun O'Brien swings the sword.",
+    [
+      { id: "a", name: "Ada" },
+      { id: "b", name: "O'Brien" },
+    ],
+    "a",
+  );
+  assert.equal(wanted.get("a"), "");
+  assert.match(wanted.get("b")!, /sword/u);
+}
+// ── One archer's arrows taken out by the reply are not the other's ──
+{
+  const volley = structuredClone(shooting);
+  const bow = volley.party[0]!.actions.find(({ shoots }) => shoots)!;
+  volley.party[1]!.actions = [structuredClone(bow)];
+  const item = bow.shoots!.item;
+  const page = `[act: who="Ada" does="${bow.label}"] [act: who="Bo" does="${bow.label}"] [inventory: action="remove" item="${item}" count="99" who="Ada"]`;
+  const taken = [...writeToldRound(volley, page).content.matchAll(/action="remove"[^\]]*who="(\w+)"/gu)];
+  assert.deepEqual(
+    taken.map(([, who]) => who),
+    ["Ada", "Bo"],
+  );
+}
+// Nobody does more than they can pay for, and what a blow does to others counts.
+{
+  const act = (label: string, at = "") => `[act: who="Ada" does="${label}" at="${at}"]`;
+  const [one, two] = round.foes;
+  const quiet = structuredClone(round);
+  for (const foe of quiet.foes) foe.effects = [];
+  const own = (label: string, extra: object) =>
+    ({
+      ...blow,
+      label,
+      side: "foe",
+      most: 1,
+      strikes: 1,
+      asked: undefined,
+      throws: [{ ...swing(3), ...extra }],
+      ...("price" in extra ? { price: 2 } : {}),
+    }) as typeof blow;
+  const spend = '[sheet: who="Ada" op="spend" pool="Slots" amount="1"]';
+  const stack = { id: "wand1", ref: "items/wand" };
+  const item = { stack, name: "Wand", counts: "charges" as const, from: 3, by: 2 };
+  quiet.turns = 3;
+  quiet.party[0]!.pools = new Map([["slots", { value: 1, max: 4 }]]);
+  quiet.party[0]!.actions = [
+    own("Bolt", { own: [spend] }),
+    own("Wand", { item }),
+    { ...own("Heave", { price: 2 }), main: true },
+  ];
+  for (const foe of quiet.foes) foe.value = foe.max = 20;
+  const did = (reply: string) => writeToldRound(quiet, reply);
+  const bolts = did(`${act("Bolt", one!.name)} ${act("Bolt", one!.name)}`);
+  assert.equal(bolts.sheet, spend, "one slot pays for one bolt");
+  assert.equal(bolts.shown.foes[0]!.left, 17);
+  assert.equal(bolts.shown.lines.at(-1)!.results[0]!.note, "notPossible");
+  const wand = did(
+    `${act("Wand", one!.name)} ${act("Wand", one!.name)} [inventory: action="use" item="Wand" who="Ada"]`,
+  );
+  assert.deepEqual(wand.items, [{ stack, name: "Wand", taken: 0, charges: 1 }]);
+  // Later throws of one action are made with less in the item already, which counts once.
+  const spare = structuredClone(quiet);
+  const shots = [5, 4, 3].map((from) => ({ ...swing(1), item: { ...item, from, by: 1 } }));
+  spare.party[0]!.actions = [{ ...own("Rod", {}), attack: true, throws: shots }];
+  const rod = act("Rod", one!.name);
+  assert.equal(writeToldRound(spare, `${rod} ${rod} ${rod}`).items[0]!.charges, 2);
+  assert.doesNotMatch(wand.content, /\[inventory:/u);
+  assert.equal(
+    did(`${act("Heave", one!.name)} ${act("Heave", one!.name)}`).shown.foes[0]!.left,
+    17,
+    "three actions are no four",
+  );
+  // A foe who mends another mends it in the list, and a wound brings the save against what waits for one.
+  const page = (mends: Array<{ id: string; harm: number }>, held: string[]) => {
+    const now = structuredClone(quiet);
+    Object.assign(now.foes[0]!, { value: 5, held });
+    now.foes[1]!.effects = [{ member: "", sheet: [], mends }];
+    return writeToldRound(now, "They wait.");
+  };
+  assert.equal(page([{ id: one!.id, harm: -4 }], []).shown.foes[0]!.left, 9);
+  assert.equal(page([{ id: one!.id, harm: -40 }], []).shown.foes[0]!.left, 20);
+  const waits = "Charmed for 5 rounds with a save when hurt (Wisdom Save 15)";
+  assert.match(page([], [waits]).content, /Charmed for 4 rounds with a save when hurt/u);
+  assert.match(page([{ id: one!.id, harm: 1 }], [waits]).content, /Charmed for 4 rounds with a save once hurt/u);
+  assert.equal(heldRead(waits).waits, true);
+  assert.equal(two!.id, quiet.foes[1]!.id);
 }
 console.log("narrated round: ok");

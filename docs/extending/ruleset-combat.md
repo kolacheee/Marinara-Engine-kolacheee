@@ -1,6 +1,6 @@
 # Ruleset Combat
 
-Use this page to decide how your ruleset takes part in a fight: the `battle` block lets Marinara's combat use values from the character sheet, and the `combat` block resolves the whole fight by the ruleset's own rules, with its bestiary, board, reactions and contests. It is for ruleset authors. Before you start, read [Writing Game Mode Rulesets](writing-rulesets.md).
+Use this page to decide how your ruleset takes part in a fight: the `battle` block lets Marinara's combat use values from the character sheet, and the `combat` block resolves the whole fight by the ruleset's own rules, with its bestiary, board, reactions and contests. It is for ruleset authors. Before you start, read [Writing Game mode Rulesets](writing-rulesets.md).
 
 If your ruleset needs something the Engine can't do yet, [open an issue](https://github.com/Pasta-Devs/Marinara-Engine/issues/new/choose) on the Marinara Engine repository and say what your rules need.
 

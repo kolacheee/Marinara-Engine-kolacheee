@@ -705,7 +705,7 @@ export function RulesetCombatMenu({
                   }
                   className={PICK}
                 >
-                  {t("game.combat.ruleset.store.into", { place: place.label, room: place.room })}
+                  {t("game.combat.ruleset.store.into", { count: place.room, place: place.label, room: place.room })}
                 </button>
               );
             })}

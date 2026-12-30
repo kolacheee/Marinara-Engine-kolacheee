@@ -213,6 +213,7 @@ import {
   useUpdateChat,
   useUpdateChatMetadata,
   useUpdateMessage,
+  getShownCachedMessages,
 } from "../../hooks/use-chats";
 import { useSavedMessageRegex } from "../../hooks/use-saved-message-regex";
 import { useConnections } from "../../hooks/use-connections";
@@ -735,6 +736,16 @@ function buildAreaMusicPrompt(
     .filter(Boolean)
     .join(" ");
 }
+
+/** On-screen names for the built-in elements; a setting kit names its own in the game's language. */
+const CLASSIC_ELEMENT_NAME_KEYS: Record<string, string> = {
+  fire: "ui.game.gamesurfacecomponent.elements.fire",
+  ice: "ui.game.gamesurfacecomponent.elements.ice",
+  lightning: "ui.game.gamesurfacecomponent.elements.lightning",
+  poison: "ui.game.gamesurfacecomponent.elements.poison",
+  holy: "ui.game.gamesurfacecomponent.elements.holy",
+  shadow: "ui.game.gamesurfacecomponent.elements.shadow",
+};
 
 const TIER_MUSIC_MOODS: Record<MusicEnemyTier, string> = {
   common: "Driving but steady battle theme for an ordinary encounter — energetic, loopable, not overwhelming.",
@@ -2960,12 +2971,26 @@ function GameSurfaceComponent({
     // the one made up from the chat's own clock and weather (below) has no id, and no quest, place or purse either
     if (roomRevision === undefined && existing?.chatId === activeChatId && existing.id) return;
     const controller = new AbortController();
+    // What the store holds once the effects below have made one from the chat's clock and weather.
+    let before = existing;
+    queueMicrotask(() => (before = useGameStateStore.getState().current));
     api
       .get<import("@marinara-engine/shared").GameState | null>(`/chats/${activeChatId}/game-state`, {
         signal: controller.signal,
       })
       .then((gs) => {
-        if (gs && !controller.signal.aborted && currentRead()) useGameStateStore.getState().setGameState(gs);
+        if (!gs || controller.signal.aborted || !currentRead()) return;
+        const now = useGameStateStore.getState().current;
+        if (roomRevision !== undefined || now?.chatId !== activeChatId) {
+          useGameStateStore.getState().setGameState(gs);
+          return;
+        }
+        // What a rest, a reply or the player's own change of the time wrote while this was under way is newer than what
+        // it read.
+        if (now.id) return;
+        const was: Partial<typeof now> = before?.chatId === activeChatId ? before : now;
+        const changed = Object.entries(now).filter(([field, value]) => value !== was[field as keyof typeof now]);
+        useGameStateStore.getState().setGameState({ ...gs, ...Object.fromEntries(changed) });
       })
       .catch(() => {
         // Aborted or offline: keep the state the store already holds.
@@ -5862,12 +5887,17 @@ function GameSurfaceComponent({
     // Element attacks — show reaction popup for first element_attack tag
     if (tags.elementAttacks.length > 0) {
       const ea = tags.elementAttacks[0]!;
+      // Only the names on this popup; the id itself goes to the fight below and stays as the model wrote it.
+      const element =
+        !gameKit?.elements && Object.hasOwn(CLASSIC_ELEMENT_NAME_KEYS, ea.element)
+          ? t(CLASSIC_ELEMENT_NAME_KEYS[ea.element]!)
+          : ea.element;
       setPendingReaction({
         reaction: t("ui.game.gamesurfacecomponent.elementStrike", {
-          element: ea.element.charAt(0).toUpperCase() + ea.element.slice(1),
+          element: element.charAt(0).toUpperCase() + element.slice(1),
         }),
         description: t("ui.game.gamesurfacecomponent.elementStrikeDescription", {
-          element: ea.element,
+          element,
           target: ea.target,
         }),
         damageMultiplier: 1,
@@ -7305,14 +7335,14 @@ function GameSurfaceComponent({
       } else {
         toast.success(
           isGameTurnStoryboardRendering(result.storyboard)
-            ? localizeUi("ui.game.gamesurfacecomponent.storyboardPlannedWithValue1KeyframesImagesAreRendering", {
-                value1: frameCount,
+            ? localizeUi("ui.game.gamesurfacecomponent.storyboardPlanned", {
+                count: frameCount,
               })
             : result.storyboard.status === "partial"
-              ? localizeUi("ui.game.gamesurfacecomponent.storyboardSavedWithValue1KeyframesSomeMediaFailed", {
-                  value1: frameCount,
+              ? localizeUi("ui.game.gamesurfacecomponent.storyboardSavedMediaFailed", {
+                  count: frameCount,
                 })
-              : localizeUi("ui.game.gamesurfacecomponent.storyboardSavedWithValue1Keyframes", { value1: frameCount }),
+              : localizeUi("ui.game.gamesurfacecomponent.storyboardSaved", { count: frameCount }),
           { duration: 2200 },
         );
       }
@@ -7616,6 +7646,37 @@ function GameSurfaceComponent({
 
   const chatMetaRef = useRef(chatMeta);
   chatMetaRef.current = chatMeta;
+  /**
+   * Goes on from the player's unanswered turn. The page can lose sight of a reply that the server still writes or has
+   * saved by now: asking for another one played a round of the fight that nobody asked for.
+   */
+  const continueUnansweredTurn = useCallback(async () => {
+    const chatId = activeChatId;
+    const status = await api
+      .get<{ active: boolean }>(`/generate/status/${encodeURIComponent(chatId)}`)
+      .catch(() => null);
+    // (a server that cannot be asked may still be writing it, so nothing new is asked for)
+    if (!status || status.active) {
+      toast.info(localizeUi("generation.stillFinishing"));
+      return;
+    }
+    const read = await queryClient
+      .refetchQueries({ queryKey: chatKeys.messages(chatId) }, { throwOnError: true })
+      .then(() => true)
+      .catch(() => false);
+    if (activeChatIdRef.current !== chatId) return;
+    if (!read) {
+      toast.info(localizeUi("generation.stillFinishing"));
+      return;
+    }
+    const newest = getShownCachedMessages(queryClient, chatId)
+      .filter(isVisibleGameMessage)
+      .reduce<Message | null>((last, one) => (last && last.createdAt > one.createdAt ? last : one), null);
+    setGenerationFailed(false);
+    if (newest && newest.role !== "user") return;
+    generate({ chatId, connectionId: null });
+  }, [activeChatId, generate, localizeUi, queryClient]);
+
   /** The reply that was being written again when the Game Master failed. */
   const rewritingMsgRef = useRef<string | null>(null);
   const retryGeneration = useCallback(() => {
@@ -7638,9 +7699,13 @@ function GameSurfaceComponent({
         .catch(() => undefined);
       return;
     }
+    if (lastTurnUnanswered) {
+      void continueUnansweredTurn();
+      return;
+    }
     setGenerationFailed(false);
     generate({ chatId: activeChatId, connectionId: null });
-  }, [activeChatId, generate, lastTurnUnanswered, unsentTurnChatId]);
+  }, [activeChatId, continueUnansweredTurn, generate, lastTurnUnanswered, unsentTurnChatId]);
 
   // The input no longer holds a turn it can send (cleared, or disabled): Retry asks the Game Master to go on instead.
   const retryWithoutUnsentTurn = useCallback(() => {
@@ -12526,7 +12591,12 @@ function GameSurfaceComponent({
           ...(rested.time ? [rested.time] : []),
           rested.now,
           ...rested.recharged.map((entry) =>
-            localizeUi("game.ruleset.sheet.restRecharged", { item: entry.item, now: entry.now, max: entry.max }),
+            localizeUi("game.ruleset.sheet.restRecharged", {
+              count: entry.max,
+              item: entry.item,
+              now: entry.now,
+              max: entry.max,
+            }),
           ),
         ].join("; ");
       } catch {

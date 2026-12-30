@@ -469,7 +469,7 @@ export function RulesetFightEnd({
           <section className="gm-window" aria-label={t("game.combat.ruleset.screen.endTitle")}>
             <p className="gm-muted">
               {t("game.combat.ruleset.screen.endRounds", { count: view.round })}
-              {total > 0 && <> · {t("game.combat.ruleset.screen.endFoes", { beaten, total })}</>}
+              {total > 0 && <> · {t("game.combat.ruleset.screen.endFoes", { count: total, beaten, total })}</>}
             </p>
             {fates.map(([key, list]) => (
               <p key={key} className="gm-muted">

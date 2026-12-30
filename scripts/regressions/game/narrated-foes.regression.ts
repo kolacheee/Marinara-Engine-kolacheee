@@ -227,6 +227,19 @@ assert.match(narratedHarmText(definition), /op="damage" pool="Hit points" amount
     later.foes.map(({ full }) => full),
     [11, 20],
   );
+  // The hurt Rusk under a fuller name is no fresh foe, and a wolf is not measured by the dire wolf before it.
+  const renamed = narratedFightNow([
+    "[foes: Rusk (7 of 11); dire wolf (10 of 30)] [state: combat]",
+    "[foes: the wounded Rusk (less your blow); wolf (5 of 11)]",
+  ])!;
+  assert.deepEqual(
+    renamed.foes.map(({ left, full }) => [left, full]),
+    [
+      [7 / 11, 11],
+      [5 / 11, 11],
+    ],
+  );
+  assert.deepEqual(narratedFightNow(["[foes: bandits] [state: combat]", "[foes: 2 bandits]"])!.out, []);
 }
 // In a system of dice pools each blow of the party comes with what it does by the successes of its attack, with the foe's
 // soak off it (Sonnet Werewolf playtest, 2026-12-27).
@@ -263,6 +276,18 @@ assert.match(narratedHarmText(definition), /op="damage" pool="Hit points" amount
     );
   assert.equal(narratedPoolAttacksText(now, watch), blows, "asked again, it says the same");
   assert.equal(narratedPoolAttacksText(fight, party), "", "a system without pools has its damage told elsewhere");
+}
+// A creature keeps its type, and a long list its health.
+{
+  const names = Array.from(
+    { length: 8 },
+    (_, at) =>
+      `Foe number ${at + 1} of the long and winding company of the black banner under the hill (7 of 11 health left)`,
+  );
+  const long = narratedFightNow([`[foes: ${names.join("; ")}] [state: combat]`])!;
+  assert.equal(long.foes.length, 8);
+  assert.ok(long.foes.every(({ left }) => left === 7 / 11));
+  assert.equal(narratedFightNow(["[foes: Troll (1 of 200 health left)] [state: combat]"])!.foes[0]!.left, 1 / 200);
 }
 console.log("narrated-foes ok");
 process.exit(0);

@@ -208,10 +208,7 @@ export default function DevChat() {
               <MarkedImage shot={shot} marks={marks} />
               <span className="absolute right-1 bottom-1 rounded bg-black/70 px-1.5 py-0.5 text-[11px] opacity-80 group-hover:opacity-100">
                 {marks.length
-                  ? localizeUi("ui.devchat.devchat.value1MarkValue2Edit", {
-                      value1: marks.length,
-                      value2: marks.length > 1 ? localizeUi("ui.noodle.stageprofileview.s") : "",
-                    })
+                  ? localizeUi("ui.devchat.devchat.markEdit", { count: marks.length })
                   : localizeUi("ui.devchat.devchat.clickToMark")}
               </span>
             </button>

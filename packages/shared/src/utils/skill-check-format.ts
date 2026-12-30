@@ -157,6 +157,10 @@ function serializeSkillCheckAttribute(value: string): string {
   return value.replace(/["\r\n]/g, "'").trim();
 }
 
+/** The same without the brackets that would end the tag: a sheet's own words may hold them. */
+const serializeSheetWords = (value: string, most: number) =>
+  serializeSkillCheckAttribute(value.replace(/[[\]]/g, "")).slice(0, most);
+
 /**
  * The request half of a check tag, with no numbers claimed for it.
  *
@@ -405,7 +409,7 @@ function serializeSkillCheckExtras(extras: SkillCheckTagExtras | undefined): str
   }
   if (extras.pushed != null && Number.isInteger(extras.pushed) && extras.pushed >= 0)
     parts.push(`pushed="${extras.pushed}"`);
-  if (extras.damage) parts.push(`damage="${serializeSkillCheckAttribute(extras.damage).slice(0, 80)}"`);
+  if (extras.damage) parts.push(`damage="${serializeSheetWords(extras.damage, 80)}"`);
   if (extras.dcLabel) parts.push(`dcLabel="${fromSaid(extras.dcLabel).slice(0, 40)}"`);
   if (extras.opposed) parts.push(`opposed="${fromSaid(extras.opposed)}"`);
   if (extras.opposed && extras.opposedGot) parts.push(`opposedGot="${fromSaid(extras.opposedGot)}"`);

@@ -9,6 +9,7 @@ import {
   RULESET_PASS_OPTION,
   createRulesetCya,
   cyaFoeKinds,
+  rulesetDreadFaced,
   cyaMoveThrown,
   type CyaState,
   marinaraRandom,
@@ -33,6 +34,9 @@ import {
   worldRulesetPack,
   worldWildLevels,
   cyaRulesetProvider,
+  type GameFightLine,
+  type RulesetCombatant,
+  type GameInventoryStack,
   type RulesetCatalogEntriesById,
   type RulesetDefinition,
   type RulesetEncounterState,
@@ -57,6 +61,8 @@ import { gameRulesetBestiary } from "./region-spawns.service.js";
 import { throwToldCyaRound } from "./narrated-cya-round.service.js";
 import {
   heldRead,
+  saveWaits,
+  type ToldShaken,
   toldMemory,
   throwToldRound,
   toldFoeKind,
@@ -74,7 +80,7 @@ const MOVES = 3;
 const THROWN = 4;
 
 export interface NarratedFight {
-  foes: Array<ToldFoe & { left: number; kind?: string; full?: number }>;
+  foes: Array<ToldFoe & { left: number; kind?: string; full?: number; from?: string }>;
   /** Pages of it told so far. */
   round: number;
   /** The last page. */
@@ -98,12 +104,21 @@ const saidKind = (name: string) =>
 
 const bare = (name: string) => name.replace(/\s*\([^)]*\)/gu, "").trim() || name;
 
+/** What only says how a foe fares or which of several it is: "the wounded crossbowman" is the crossbowman. */
+const PASSING_WORDS =
+  /^(?:the|an?|last|other|remaining|surviving|first|second|third|wounded|injured|hurt|bleeding|dying|limping|staggering|staggered|battered)$/u;
+const plainKey = (key: string) =>
+  key
+    .split(" ")
+    .filter((word) => !PASSING_WORDS.test(word))
+    .join(" ") || key;
+
 /** How many of each kind are told of. The last word says which kind: "the rotted knight" is "the knight" a page later. */
 function toldKinds(foes: readonly ToldFoe[]): Map<string, { name: string; count: number }> {
   const kinds = new Map<string, { name: string; count: number }>();
   for (const foe of foes) {
     const name = (foe.count ?? 1) > 1 ? toldFoeOne(bare(foe.name)) : bare(foe.name);
-    const kind = lastWord(name.toLowerCase());
+    const kind = lastWord(toldFoeOne(name).toLowerCase());
     const known = kinds.get(kind);
     kinds.set(kind, { name: known?.name ?? name, count: (known?.count ?? 0) + Math.max(1, foe.count ?? 1) });
   }
@@ -120,8 +135,7 @@ export function narratedFightNow(replies: readonly string[]): NarratedFight | nu
   const stood = new Map<string, number>();
   // What the story first called each of them, for the replies that name them alone.
   const called = new Map<string, string>();
-  // Each one's full health as first told, by name and by kind: a crossbowman with 11 had 32 a page later (Sonnet D&D
-  // playtest, 2026-12-27).
+  // Each one's full health as first told, whatever is said of how it fares: a crossbowman with 11 had 32 a page later.
   const full = new Map<string, number>();
   for (const reply of replies) {
     const state = [...reply.matchAll(/\[state:\s*(\w+)\]/giu)].at(-1)?.[1]?.toLowerCase();
@@ -147,21 +161,28 @@ export function narratedFightNow(replies: readonly string[]): NarratedFight | nu
         const key = nameKey(bare(name));
         const kind = saidKind(name);
         if (kind && !called.has(key)) called.set(key, kind);
-        const word = lastWord(key);
-        // (two of a kind on one page are two foes, each with its own)
-        const alone = now.filter((one) => lastWord(nameKey(bare(one.name))) === word).length === 1;
-        const said = (alone && full.get(word)) || saidFull(name);
+        const plain = plainKey(key);
+        // (two of a name on one page are two foes, each with its own)
+        const alone = now.filter((one) => plainKey(nameKey(bare(one.name))) === plain).length === 1;
+        const said = (alone && full.get(plain)) || saidFull(name);
         if (said && !full.has(key)) full.set(key, said);
-        if (said && !full.has(word)) full.set(word, said);
+        if (said && !full.has(plain)) full.set(plain, said);
         // ("Rusk (7 of 11, less your blow)" says a number; "Rusk (less your blow)" says none)
-        if (!UNSAID.test(name) || /\d/u.test(name)) stood.set(key, toldFoeLeft(name));
+        if (!UNSAID.test(name) || /\d/u.test(name)) {
+          stood.set(key, toldFoeLeft(name));
+          stood.set(plain, toldFoeLeft(name));
+        }
       }
     }
     page = reply;
   }
   if (!round || !foes.length) return null;
-  const left = (name: string) =>
-    UNSAID.test(name) && !/\d/u.test(name) ? (stood.get(nameKey(bare(name))) ?? 1) : toldFoeLeft(name);
+  const left = (name: string) => {
+    const key = nameKey(bare(name));
+    return UNSAID.test(name) && !/\d/u.test(name)
+      ? (stood.get(key) ?? stood.get(plainKey(key)) ?? 1)
+      : toldFoeLeft(name);
+  };
   return {
     foes: foes.map((foe) => {
       const kind = called.get(nameKey(bare(foe.name)));
@@ -677,9 +698,11 @@ function toldOneByOne(fight: NarratedFight): NarratedFight {
     const one = toldFoeOne(foe.name);
     const name = one.charAt(0).toUpperCase() + one.slice(1);
     return Array.from({ length: count }, () => {
-      const at = (taken.get(nameKey(name)) ?? 0) + 1;
+      let at = (taken.get(nameKey(name)) ?? 0) + 1;
+      // (two more orcs beside "Orc 1" are not Orc 1 again)
+      while (fight.foes.some((other) => nameKey(other.name) === nameKey(`${name} ${at}`))) at++;
       taken.set(nameKey(name), at);
-      return { ...foe, name: `${name} ${at}`, count: undefined };
+      return { ...foe, name: `${name} ${at}`, from: foe.name, count: undefined };
     });
   });
   return { ...fight, foes: foes.slice(0, TOLD_FOES_MAX) };
@@ -738,30 +761,58 @@ export async function narratedRound(
   if (!told) return null;
   const members = partyMembers(party);
   const held = toldFoesHeld(fight.page);
+  /** What the last page says is on a foe, by its own name or by that of the group it stood in. */
+  const heldBy = (foe: NarratedFight["foes"][number]) =>
+    held.get(nameKey(foe.name)) ?? (foe.from ? held.get(nameKey(foe.from)) : undefined) ?? [];
   const still = new Map<string, string[]>();
   const { encounter } = told;
+  const shaken: ToldShaken[] = [];
+  /** The save against what holds somebody, thrown as the turn before this one ended: whether they are free of it. */
+  const freed = (one: RulesetCombatant | undefined, who: string, item: string, seed: string) => {
+    const { label, saves, save } = heldRead(item);
+    const random = marinaraRandom(`held:${fight.round}:${fight.page.length}:${seed}:${label}`);
+    const { resolution } = definition;
+    const id = save && definition.sheet.saves.find((entry) => quotedLabel(entry.label) === save.label)?.id;
+    if (!saves || !save || !id || !one || resolution.kind !== "dice-sum") {
+      const free = random() < 0.5;
+      if (saves) shaken.push({ who, label, free });
+      return free;
+    }
+    let total = one.saves[id] ?? 0;
+    const { count, sides, faces } = resolution.dice;
+    for (let die = 0; die < count; die++) {
+      const face = 1 + Math.floor(random() * sides);
+      total += faces ? (faces[face - 1] ?? 0) : face;
+    }
+    const free = total >= save.against;
+    shaken.push({ who, label, free, roll: { total, against: save.against } });
+    return free;
+  };
   // What still holds a foe from the last reply: as long as it lasts, or until it may shake it off or get up.
   for (const { id, foe } of foes) {
     const one = encounter.combatants.find((unit) => unit.id === id);
-    for (const item of held.get(nameKey(foe.name)) ?? []) {
+    for (const item of heldBy(foe)) {
       if (toldMemory(item)) continue;
-      const { label, rounds, saves } = heldRead(item);
+      const { label, rounds, saves, waits } = heldRead(item);
       const condition =
         definition.sheet.live.conditions.find((entry) => quotedLabel(entry.label) === label)?.id ??
         definition.combat.conditions?.find((entry) => entry.condition === label)?.condition;
       if (!one || !condition) continue;
       const rule = definition.combat.conditions?.find((entry) => entry.condition === condition);
-      const lasts = !saves && (rounds !== undefined || rule?.effects?.includes("cannot-act"));
-      if (!lasts && marinaraRandom(`held:${fight.round}:${fight.page.length}:${id}:${label}`)() < 0.5) continue;
+      // (a save that waits for a wound is not made before one)
+      const lasts = waits || (!saves && (rounds !== undefined || rule?.effects?.includes("cannot-act")));
+      if (!lasts && freed(one, foe.name, item, id)) continue;
       one.tracked.push({ condition, rounds: rounds ?? 1, source: members[0]!.id });
-      still.set(id, [...(still.get(id) ?? []), item]);
+      still.set(id, [...(still.get(id) ?? []), saveWaits(item)]);
     }
   }
   // And what everybody has used up in this fight so far.
   const memory = new Map<string, string[]>();
   for (const one of encounter.combatants) {
-    const name = foes.find(({ id }) => id === one.id)?.foe.name ?? members.find(({ id }) => id === one.id)?.name;
-    const items = (name ? (held.get(nameKey(name)) ?? []) : []).filter((item) => toldMemory(item));
+    const foe = foes.find(({ id }) => id === one.id)?.foe;
+    const name = members.find(({ id }) => id === one.id)?.name;
+    const on = foe ? heldBy(foe) : name ? held.get(nameKey(name)) : undefined;
+    const items = (on ?? []).filter((item) => toldMemory(item));
     for (const item of items) {
       const { what, id, count } = toldMemory(item)!;
       if (what === "used" && one.uses[id] !== undefined) one.uses[id] = Math.max(0, one.uses[id] - count);
@@ -789,6 +840,17 @@ export async function narratedRound(
   }
   const state = toldDirector(party, fight, foes, told);
   const player = members.find((one) => nameKey(one.name) === nameKey(party.playerName ?? ""))?.id ?? members[0]!.id;
+  const passing = new Map(
+    members.flatMap(({ id, name }) => {
+      // Their save at the end of this turn, where one may end it: it is off once the round is over.
+      const items = held.get(nameKey(name))?.map((item) => {
+        if (toldMemory(item) || !heldRead(item).saves || heldRead(item).waits) return item;
+        const one = encounter.combatants.find((unit) => unit.id === id);
+        return freed(one, name, item, name) ? `${heldRead(item).label} for 1 rounds` : saveWaits(item);
+      });
+      return items ? [[name, items] as const] : [];
+    }),
+  );
   return throwToldRound({
     definition,
     state,
@@ -797,20 +859,8 @@ export async function narratedRound(
     player,
     asked,
     seed: `round:${fight.round}:${fight.page.length}`,
-    passing: new Map(
-      members.flatMap(({ name }) => {
-        // Their save at the end of this turn, where one may end it: it is off once the round is over.
-        const items = held.get(nameKey(name))?.map((item) => {
-          const { label, saves } = heldRead(item);
-          const made =
-            saves &&
-            !toldMemory(item) &&
-            marinaraRandom(`held:${fight.round}:${fight.page.length}:${name}:${label}`)() < 0.5;
-          return made ? `${label} for 1 rounds` : item;
-        });
-        return items ? [[name, items] as const] : [];
-      }),
-    ),
+    passing,
+    shaken,
     counted: new Map(
       foes.map(({ foe, id }) => {
         const one = encounter.combatants.find((unit) => unit.id === id)!;
@@ -1048,6 +1098,8 @@ export interface NarratedSave {
   out: "dying" | "stable" | "failed";
   /** The commands the Engine writes on their sheet for it. */
   sheet: string;
+  /** The same for the player's own list of the round. */
+  line: GameFightLine;
 }
 
 /**
@@ -1089,9 +1141,27 @@ export function narratedSavesThrown(
     const out = wakes || successes >= good.max ? "stable" : failures >= bad.max ? "failed" : "dying";
     const mark = (track: string, to: number) =>
       `[sheet: who="${card.name}" op="track" track="${track}" to="${to}" thrown="${last}"]`;
+    const [kept, at] = failures > bad.value ? [bad, failures] : [good, successes];
     return [
       {
         name: card.name,
+        line: {
+          who: card.name,
+          what: kept.label,
+          results: [
+            {
+              to: card.name,
+              rolls: [
+                {
+                  total: last,
+                  against: dying.succeedAt,
+                  result: kept === good ? ("saves" as const) : ("fails" as const),
+                },
+              ],
+              ...(wakes ? { healed: 1 } : { text: `${at} of ${kept.max}` }),
+            },
+          ],
+        },
         last,
         successes,
         failures,
@@ -1244,6 +1314,99 @@ export function narratedRulesText(
   return lines.length ? ["THE RULES OF THIS FIGHT.", ...lines].join("\n") : "";
 }
 
+/**
+ * Who has yet to bear the sight of a foe, beside a round the Engine threw: the round itself throws no dread, and the
+ * reply that began the fight did not know of it. Asked for until it is rolled, once for each kind of foe.
+ */
+export function narratedDreadText(
+  fight: Pick<NarratedFight, "round" | "foes">,
+  party: Pick<NarratedParty, "definition" | "cards" | "creatures" | "playerName">,
+  replies: readonly string[],
+): string {
+  const { definition } = party;
+  const { cya, sheet } = definition;
+  const save = cya?.dread && sheet.saves.find((one) => one.id === cya.dread!.save);
+  if (!cya || !save) return "";
+  // (the reply that began it, and what was seen on the way there)
+  const pages = replies.slice(-(fight.round + 2));
+  const faced = new Set(
+    pages.flatMap((page) => rulesetDreadFaced(definition, page).map((name) => nameKey(name ?? party.playerName ?? ""))),
+  );
+  const watching = party.cards.filter((card) => !faced.has(nameKey(card.name)));
+  if (!watching.length) return "";
+  const seen = new Map<string, { name: string; dread: string }>();
+  for (const foe of fight.foes) {
+    const id = toldFoeCreature(foe.name, party.creatures)?.ref.split("/").at(-1);
+    const kind = cyaFoeKinds(cya).find((one) => one.id === id);
+    if (kind?.dread && !seen.has(kind.id)) seen.set(kind.id, { name: foe.name, dread: kind.dread });
+  }
+  // The worst of them is the one they roll for: a page of rolls would bury the fight.
+  const most = (dread: string) => Math.max(0, ...[...dread.matchAll(/\d+/gu)].map(([number]) => Number(number)));
+  const worst = [...seen.values()].sort((a, b) => most(b.dread) - most(a.dread))[0];
+  if (!worst) return "";
+  return `THE SIGHT OF ${worst.name.toUpperCase()} is not in the results above, and these have not rolled for it yet. As the reply begins, write exactly: ${watching.map((card) => `[skill_check: skill="${save.label}" who="${card.name}" stakes="${worst.dread}"]`).join(" ")}. The Engine rolls it and writes what is lost on the sheets.`;
+}
+
+/**
+ * Who still lies there once a fight told by Choose Your Action rules is over, and what helps them: the story steadied a
+ * dying friend and the sheet had them dying on, and somebody unconscious simply came round.
+ */
+export function narratedLyingText(party: Pick<NarratedParty, "definition" | "cards" | "live">): string {
+  const { definition } = party;
+  const { cya, sheet } = definition;
+  if (definition.combat || cya?.health.how !== "pool") return "";
+  const { health } = cya;
+  const labelOf = (id: string) => sheet.live.conditions.find((one) => one.id === id)?.label;
+  const lying = new Set(
+    [health.zero, health.zeroMajor, health.major?.fails].flatMap((one) =>
+      one && one.out !== "dead" ? (one.conditions ?? []) : [],
+    ),
+  );
+  const live = Object.fromEntries(Object.entries(party.live ?? {}).map(([name, one]) => [nameKey(name), one]));
+  const pool = sheet.live.pools.find((one) => one.id === health.pool)?.label;
+  const down = party.cards.flatMap((card) => {
+    const held = live[nameKey(card.name)]?.conditions ?? [];
+    const on = held.filter((id) => lying.has(id) && !(health.dead ?? []).includes(id));
+    return on.length ? [{ name: card.name, on }] : [];
+  });
+  if (!down.length) return "";
+  const helps = (name: string, on: readonly string[]) =>
+    cya.actions.flatMap((action) => {
+      if (!action.fallen || !action.check) return [];
+      const { needs } = action;
+      if (needs && on.includes(needs.condition) === !!needs.not) return [];
+      const skills = (action.check.skills ?? []).flatMap(
+        (id) => sheet.skills.find((one) => one.id === id)?.label ?? [],
+      );
+      const won = [action.win ?? []].flat();
+      const off = won.flatMap(({ condition }) => (condition?.off && on.includes(condition.id) ? [condition.id] : []));
+      if (!skills.length || !off.length) return [];
+      const steadied = won.some(({ steady }) => steady) ? health.zero.states : undefined;
+      const tags = [
+        ...off.map((id) => `[sheet: who="${name}" op="condition" condition="${labelOf(id)}" state="off"]`),
+        ...won.flatMap(({ heal }) =>
+          heal && /^\d+$/u.test(String(heal)) && pool
+            ? [`[sheet: who="${name}" op="restore" pool="${pool}" amount="${heal}"]`]
+            : [],
+        ),
+        ...Object.entries(steadied ?? {}).flatMap(([id, value]) => {
+          const state = sheet.live.states?.find((one) => one.id === id)?.label;
+          return state ? [`[sheet: who="${name}" op="state" state="${state}" value="${value}"]`] : [];
+        }),
+      ];
+      return [
+        `${action.label} (a check of ${skills.join(" or ")} by somebody who is up): once it succeeds, write ${tags.join(" ")}`,
+      ];
+    });
+  return [
+    "WHO STILL LIES THERE. They do nothing and say nothing, whatever the player asks of them, and nobody comes round merely because the story goes on:",
+    ...down.map(({ name, on }) =>
+      `- ${name} (${on.flatMap((id) => labelOf(id) ?? []).join(", ")}). ${helps(name, on).join(". ")}`.trim(),
+    ),
+    "When hours of rest or a stranger's care bring somebody round, write their conditions off in that same reply.",
+  ].join("\n");
+}
+
 /** The same for a game, from its replies so far. Never in the way of a reply: what goes wrong is logged, and nothing is said. */
 export async function narratedFoesText(
   db: DB,
@@ -1253,6 +1416,8 @@ export async function narratedFoesText(
   live: RulesetLiveStates | null,
   /** What the player just wrote. */
   said?: string,
+  /** The bag the turn starts with, and the reply it tells anew. */
+  turn: { carried?: GameInventoryStack[]; regenerateMessageId?: string | null } = {},
 ): Promise<{
   text: string;
   saves?: NarratedSave[];
@@ -1261,9 +1426,16 @@ export async function narratedFoesText(
   round?: ToldRound;
 }> {
   const fight = narratedFightNow(replies);
-  if (!fight) return { text: narratedFoughtText(replies) };
+  if (!fight) {
+    const fought = narratedFoughtText(replies);
+    const sheets = fought ? await loadGameRulesetSheetContext(db, chatId) : null;
+    return { text: [fought, sheets ? narratedLyingText({ ...sheets, live }) : ""].filter(Boolean).join("\n\n") };
+  }
   try {
-    const [bestiary, sheets] = [await gameRulesetBestiary(meta, true), await loadGameRulesetSheetContext(db, chatId)];
+    const [bestiary, sheets] = [
+      await gameRulesetBestiary(meta, true),
+      await loadGameRulesetSheetContext(db, chatId, undefined, turn.regenerateMessageId, undefined, turn.carried),
+    ];
     if (!bestiary || !sheets || (!bestiary.creatures.length && !bestiary.definition.combat?.threat?.tiers?.length))
       return { text: "" };
     const { definition, packageId } = bestiary;
@@ -1303,7 +1475,7 @@ export async function narratedFoesText(
             narratedCompanionsText(party),
           ]),
       // (a round thrown by those rules has them in its results)
-      round && !definition.combat ? "" : narratedRulesText(fight, party),
+      round && !definition.combat ? narratedDreadText(fight, party, replies) : narratedRulesText(fight, party),
       narratedHarmText(definition, !!round),
       narratedDownText(party, replies, deadly),
     ]

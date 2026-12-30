@@ -1123,6 +1123,8 @@ function readGameDicePlaceholderRecords(
   return Array.isArray(records) ? (records as GameDicePlaceholderRecord[]) : null;
 }
 
+const fightRoundId = (messageId: string) => `${messageId}-fight-round`;
+
 /** The rolls of a told fight's round, as one entry after the story of it. */
 function fightRoundSegments(
   message: NarrationMessage,
@@ -1132,7 +1134,7 @@ function fightRoundSegments(
   return round
     ? [
         {
-          id: `${message.id}-fight-round`,
+          id: fightRoundId(message.id),
           type: "system",
           content: fightRoundText(round, localizeUi),
           sourceMessageId: message.id,
@@ -2543,7 +2545,9 @@ export function GameNarration({
   const activeTranslationSource = activeSourceMessageId ? translationSources[activeSourceMessageId] : undefined;
   const activeIsTranslating = activeSourceMessageId ? !!translating[activeSourceMessageId] : false;
   const activeSourceSegmentIndex = active?.sourceSegmentIndex ?? 0;
-  const activeTranslatedSegmentText = activeSourceMessage
+  // (the list of a round's rolls is no part of the translated story)
+  const activeIsStory = !!activeSourceMessage && active?.id !== fightRoundId(activeSourceMessage.id);
+  const activeTranslatedSegmentText = activeIsStory
     ? getGameTranslatedSegmentText(
         activeSourceMessage,
         activeTranslatedText,
@@ -3305,7 +3309,8 @@ export function GameNarration({
           currentSegs.push(withSegmentSource(allSegs[si]!, msg.id, si, msg.role));
         }
         // (once the story of it is read)
-        currentSegs.push(...fightRoundSegments(msg, localizeUi).filter(({ id }) => id === activeSegId));
+        const roundAt = segments.findIndex(({ id }) => id === fightRoundId(msg.id));
+        if (roundAt >= 0 && roundAt <= activeIndex) currentSegs.push(...fightRoundSegments(msg, localizeUi));
         const entry = prepareEntry(msg, currentSegs);
         if (entry) entries.push(entry);
         continue;
@@ -6690,14 +6695,19 @@ export function GameNarration({
                   </h3>
                   {logEntries.length > 0 && (
                     <p className="text-[0.65rem] text-[var(--muted-foreground)]">
-                      {localizeUi("ui.game.gamenarration.showing")} {visibleLogEntries.length}{" "}
-                      {localizeUi("ui.noodle.noodlehome.of")} {logEntries.length}
+                      {localizeUi("ui.selection.showingOfTotal", {
+                        shown: visibleLogEntries.length,
+                        total: logEntries.length,
+                      })}
                       {sessionHistoryTokens > 0 && (
                         <span
                           title={localizeUi("ui.game.gamenarration.approximateTokensInTheCurrentSessionSLoadedChat")}
                         >
-                          {" | ~"}
-                          {formatTokenEstimate(sessionHistoryTokens)} {localizeUi("ui.agents.agenteditor.tokens")}
+                          {" | "}
+                          {localizeUi("ui.tokens.estimate", {
+                            count: sessionHistoryTokens,
+                            tokens: formatTokenEstimate(sessionHistoryTokens),
+                          })}
                         </span>
                       )}
                     </p>

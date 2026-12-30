@@ -150,7 +150,7 @@ test(
       await expect(narrationPanel).not.toContainText(HIDDEN_CONTEXT);
 
       await openLogs(page);
-      const logs = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "Session Logs" }) });
+      const logs = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "Session logs" }) });
       await expect(logs).toBeVisible();
       await expect(logs).toContainText(GM_NARRATION);
       await expect(logs).toContainText(EARLIER_NARRATION);

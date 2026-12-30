@@ -152,6 +152,8 @@ export interface GameTurnChanceSession {
   /** The faces those records' dice showed, exactly as this arm put them among the dice thrown this
    *  turn (`issuedD20s`), so the tag pass can take them back out without reading the records. */
   readonly engineDice: number[];
+  /** Those checks themselves: an attack rolled for a branch shoots its arrow like any other. */
+  readonly branchResults: SkillCheckResult[];
   /** The sheets a branch's checks moved by themselves (1.881), for the passes after this one to start from. */
   spentLive: RulesetLiveStates | null;
 }
@@ -221,6 +223,7 @@ export function createGameTurnChanceSession(options: GameTurnChanceSessionOption
     issuedD20s: options.playerD20s ? [...options.playerD20s] : null,
     engineRecords: new Map(),
     engineDice: [],
+    branchResults: [],
     spentLive: null,
   };
 }
@@ -468,6 +471,9 @@ export async function resolveGameTurnBranches(
           : undefined;
         result = resolveSkillCheckWithContext(context, request, () => session.roll(20), keep, session);
         outcome = result.success;
+        // (its check stands outside the block, so its record stays, and is rolled no second time, whatever becomes of the
+        // block's text)
+        session.branchResults.push(result);
         // The record this writes is the Engine's own, so the tag pass after this one must vouch for it.
         if (session.issuedD20s && result.resolution === "sum") {
           session.engineDice.push(...result.rolls);

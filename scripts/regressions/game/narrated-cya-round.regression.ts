@@ -84,6 +84,16 @@ const actionOf = (round: Round, name: string, label: RegExp) =>
   const next = await game.round(thug, "n", { page: told.content });
   assert.match(toldRoundText(next), /- Ada \([^)]*Revolver \d shots left/u);
 
+  // What the player asks for and nobody can do now has its reason, told once.
+  const page =
+    "[foes: Thug 1 (5 of 8 health left)] [foe_state: Ada = Revolver 0 shots left; Bo = Revolver 0 shots left]";
+  const empty = await game.round(thug, "n", { page, asked: "I shoot him, and Bo shoots too" });
+  assert.deepEqual(
+    empty.party.flatMap(({ cannot }) => cannot ?? []),
+    ["Shoot (the weapon is empty and has to be reloaded first)"],
+  );
+  assert.ok(!round.party.some(({ cannot }) => cannot));
+
   // What a foe does reaches the sheet by commands it takes.
   const hurt = await find(
     (seed) => game.round(thug, seed),
@@ -122,6 +132,19 @@ const actionOf = (round: Round, name: string, label: RegExp) =>
     if (!deadly) assert.doesNotMatch(sheet, /condition="Dead" state="on"/u);
     game.apply(sheet, low);
   }
+}
+
+// With nobody of the party up the fight is lost: its foes stand, and no action is thrown for anybody.
+{
+  const game = table(make(under()));
+  const live: RulesetLiveStates = {
+    ada: { pools: { hp: { value: 0 } } },
+    bo: { pools: { hp: { value: 0 } } },
+  } as never;
+  const round = await game.round([{ name: "Ghoul 1", kind: "ghoul" }], "l", { live, asked: "Ada strikes" });
+  assert.match(toldRoundText(round), /NOBODY OF THE PARTY CAN ACT/u);
+  const { over, shown } = writeToldRound(round, "It drags them off. [state: exploration]");
+  assert.ok(over && shown.foes[0]!.left > 0, "a foe who won is not out of the fight");
 }
 
 // ── Stress, consequences and aspects ──

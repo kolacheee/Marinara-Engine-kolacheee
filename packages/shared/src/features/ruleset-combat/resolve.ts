@@ -13281,7 +13281,7 @@ function endsWithFight(definition: RulesetDefinition, entry: RulesetTrackedCondi
     !!entry.aura ||
     !!entry.kept ||
     // Held fast by somebody (a grapple, a clinch): whoever has them in it is gone with the fight.
-    (!!rule?.endsWhenSourceDown && !!rule.effects?.includes("speed-zero")) ||
+    (!!entry.source && !!rule?.endsWhenSourceDown && !!rule.effects?.includes("speed-zero")) ||
     !!rule?.value?.decreases
   );
 }
