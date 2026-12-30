@@ -32,6 +32,33 @@ function vary(pl, seed) {
   const r = rngOf(seed * 7907 + 3);
   for (const F of [...(pl.floors || []), ...(pl.yard ? [pl.yard] : [])]) {
     F.props = (F.props || []).filter((p) => !(LOOSE.has(p.type) && !p.goods && r() < .22));
-    for (const p of F.props) if (LIKE[p.type] && p.w === 1 && p.h === 1 && !p.goods && r() < .4) { const L = LIKE[p.type]; p.type = L[Math.floor(r() * L.length)]; } }
+    for (const p of F.props) if (LIKE[p.type] && p.w === 1 && p.h === 1 && !p.goods && r() < .4) { const L = LIKE[p.type]; p.type = L[Math.floor(r() * L.length)]; }
+    // furniture of the same footprint facing the same way in one room trades places, so a hand-drawn civic plan is arranged
+    // differently at another seed (QC round 2, 2026-12-30: a keep at two seeds differed only in its rug)
+    const groups = new Map(); for (const p of F.props) { if (p.fixed || p.walk || STAY.has(p.type)) continue; const k = [p.room, p.w, p.h, p.rot].join(); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
+    for (const g of groups.values()) { if (g.length < 2) continue; const xy = g.map((p) => [p.x, p.y, p.front]); for (let i = xy.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [xy[i], xy[j]] = [xy[j], xy[i]]; } g.forEach((p, i) => { [p.x, p.y] = xy[i]; if (xy[i][2]) p.front = xy[i][2]; }); } }
 }
-for (const [k, f] of Object.entries(PLANNERS)) PLANNERS[k] = (o) => { const pl = f(o); vary(pl, o && o.seed); for (const F of pl.floors || []) tidy(F); if (pl.yard) tidy(pl.yard); pl.planner ??= k; pl.seed ??= (o && o.seed) || 1; return pl; };
+// fill a hand-drawn civic plan's bare rooms: a few pieces of the room's own kind along its walls, clear of doors, the stair and
+// what stands there, picked by the seed (QC round 2, 2026-12-30: a keep's hall was a 9 x 19 plank floor with four pieces in it)
+const FILL = [[/garrison|guard|armoury/, ['chest', 'stool', 'armsrack', 'barrel', 'chest']], [/store|undercroft|cellar|goods|granary|loft/, ['barrel', 'crate', 'sack', 'crate', 'barrel']],
+  [/kitchen|bake|brew|scullery/, ['barrel', 'tub', 'bucket', 'woodpile', 'shelf']], [/hall|great|court|council|jury|chamber|parlour|solar|lodging|guest/, ['chest', 'coffer', 'candlestand', 'cupboard', 'chair', 'stool']],
+  [/office|muniment|treasury|counting|toll|library|study/, ['cupboard', 'chest', 'candlestand', 'stool']]];
+const FILLED = new Set(['keep', 'towerhouse', 'guildhall', 'townhall', 'castlehall', 'mansion', 'clothhall', 'markethouse', 'walltower', 'mint', 'warehouse', 'courtinn', 'almshouse', 'bathhouse', 'mill', 'fullingmill']);   // the medieval civic plans (other settings' plans keep their own furnishing)
+function fill(pl, seed, k) {
+  if (!pl || pl.venue || !FILLED.has(k)) return;
+  const r = rngOf((seed || 1) * 6271 + 11);
+  for (const F of pl.floors || []) { const occ = new Set(), I = (x, y) => x + ',' + y, mark = (x, y) => occ.add(I(x, y));
+    for (const p of F.props || []) for (let j = -0; j < (p.h || 1); j++) for (let i = 0; i < (p.w || 1); i++) mark(p.x + i, p.y + j);
+    const st = F.stair || {}; for (const [x, y] of [...(st.block || []), ...(st.well || []), ...(st.nbs || []), ...(st.need || [])]) for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) mark(x + dx, y + dy);
+    for (const d of F.doors || []) { let cs = []; if (d.street) cs = [[d.x, 0]]; else if (d.e) { const [k, a, b] = d.e.split(','), x = +a, y = +b; cs = k === 'v' ? [[x - 1, y], [x, y]] : [[x, y - 1], [x, y]]; } for (const [x, y] of cs) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) mark(x + dx, y + dy); }
+    for (const q of F.rooms || []) { const t = q.t || '', L = FILL.find(([re]) => re.test(t)); if (!L) continue; const area = (q.x1 - q.x0 + 1) * (q.y1 - q.y0 + 1);
+      const have = (F.props || []).filter((p) => p.room === q.id).reduce((a, p) => a + (p.w || 1) * (p.h || 1), 0); let want = Math.min(8, Math.round(area * .08 - have * .5)); if (want <= 0) continue;
+      const cand = []; for (let y = q.y0; y <= q.y1; y++) for (let x = q.x0; x <= q.x1; x++) { const rot = y === q.y1 ? 0 : y === q.y0 && y > 0 ? 2 : x === q.x0 ? 1 : x === q.x1 ? 3 : -1; if (rot < 0 || occ.has(I(x, y))) continue;
+        const [fx, fy] = rot === 0 ? [x, y - 1] : rot === 2 ? [x, y + 1] : rot === 1 ? [x + 1, y] : [x - 1, y]; if (occ.has(I(fx, fy))) continue; cand.push([x, y, rot]); }
+      for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
+      for (const [x, y, rot] of cand) { if (want <= 0) break; if (occ.has(I(x, y))) continue; const type = L[1][Math.floor(r() * L[1].length)];
+        F.props.push({ type, room: q.id, x, y, w: 1, h: 1, rot, fill: 1 }); mark(x, y); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (r() < .5) mark(x + dx, y + dy); want--; } } }
+}
+// what never moves: fires and flues, altars, daises, screens, stairs and the pieces built to a fixed place in a plan
+const STAY = new Set(['fireplace', 'hearth', 'hoodhearth', 'oven', 'forge', 'stack', 'altar', 'footpace', 'dais', 'hallscreen', 'hightable', 'chairstate', 'hanging', 'image', 'sedilia', 'font', 'pulpit', 'rood', 'bar', 'well', 'millstones', 'kiln', 'copper', 'stillage', 'hoist', 'counter']);
+for (const [k, f] of Object.entries(PLANNERS)) PLANNERS[k] = (o) => { const pl = f(o); vary(pl, o && o.seed); fill(pl, o && o.seed, k); for (const F of pl.floors || []) tidy(F); if (pl.yard) tidy(pl.yard); pl.planner ??= k; pl.seed ??= (o && o.seed) || 1; return pl; };
