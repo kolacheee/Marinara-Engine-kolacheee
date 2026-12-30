@@ -573,7 +573,7 @@ let PALNOW = null;   // the building's own palette (palette.js) while its interi
 // 2026-12-30: office cubicles and server racks, car lifts, a forklift, ticket gates and an LED board in the Jazz Age)
 const TWENTIES = { serverrack: 'cupboard', cubicle: 'desk', holotable: 'longtable', carlift: 'carfloor', forklift: 'trolley', palletrack: 'shelving', ticketgate: 'form', departures: 'board', coffeebar: 'counter', djbooth: 'piano', shower: 'washstand', bin: 'barrel', speaker: null };
 function inTwenties(pl) { const tall = (pl.st || 1) >= 4 && /hotel|apartments|office|bank/.test(pl.kind || pl.venue || '');
-  return { ...pl, floors: (pl.floors || []).map((F) => ({ ...F, props: (F.props || []).flatMap((p) => { if (p.type === 'lift' && !tall) return []; if (!(p.type in TWENTIES)) return [p]; const t = TWENTIES[p.type]; return t ? [{ ...p, type: t }] : []; }) })) }; }
+  return { ...pl, floors: (pl.floors || []).map((F) => ({ ...F, props: (F.props || []).flatMap((p) => { if (p.type === 'lift' && !tall) return []; if (pl.tier === 'poor' && (p.type === 'bathtub' || p.type === 'wcstall')) return p.type === 'bathtub' ? [{ ...p, type: 'washtub', w: 1, h: 1 }] : [];   /* a worker's house washes in a tin tub by the copper; the WC is out in the yard */ if (!(p.type in TWENTIES)) return [p]; const t = TWENTIES[p.type]; return t ? [{ ...p, type: t }] : []; }) })) }; }
 export function buildInterior(pl, opt = {}) {
   if (opt.kit === 'modern' && kitPeriod() === 'twenties') pl = inTwenties(pl);
   const K = opt.kit ? makeKit(opt.kit, { box, cyl, flame, build, fitTo, SZ, pal: opt.palette === false ? null : kitPalette(opt.kit, pl) }) : null;
