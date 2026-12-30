@@ -77,7 +77,9 @@ export function CyaCombatUI({ ctx }: { ctx: CombatSurfaceContext }) {
   const text = useMemo(() => rulesetTextLookup(strings.data?.strings), [strings.data]);
   return (
     <RulesetTextContext.Provider value={text}>
-      <CyaFight ctx={ctx} />
+      <div className="gm-cya-frame">
+        <CyaFight ctx={ctx} />
+      </div>
     </RulesetTextContext.Provider>
   );
 }

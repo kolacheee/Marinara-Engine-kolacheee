@@ -9260,6 +9260,14 @@ function capabilityPackageInstallIssueFor(
   if (!declaresApi(882) && plainRecord(ruleset)?.cya !== undefined) {
     return 'A ruleset with Choose Your Action rules ("cya") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
+  const cya926 = plainRecord(plainRecord(ruleset)?.cya);
+  if (
+    !declaresApi(926) &&
+    (plainRecord(cya926?.weapons)?.take !== undefined ||
+      (Array.isArray(cya926?.conditions) &&
+        cya926.conditions.some((one) => plainRecord(plainRecord(one)?.against)?.group !== undefined)))
+  )
+    return 'A ruleset whose fighters pick up a fallen friend\'s weapon (cya.weapons.take), or with a condition that counts only against attacks ("group" in against), requires schemaVersion 2 and capabilityApi 1.926 or newer';
   const arms925 = plainRecord(plainRecord(plainRecord(ruleset)?.cya)?.weapons);
   if (
     !declaresApi(925) &&

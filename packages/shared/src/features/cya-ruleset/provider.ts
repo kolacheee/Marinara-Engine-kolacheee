@@ -54,7 +54,7 @@ import {
 
 export const CYA_RULESET_PROVIDER = "ruleset";
 
-type Built = "reload" | "clear" | "concede" | "run";
+type Built = "reload" | "clear" | "take" | "concede" | "run";
 
 /** Something in a menu, with what it means. */
 interface Offer {
@@ -63,6 +63,8 @@ interface Offer {
   arm?: CyaArm;
   move?: RulesetCyaMove;
   place?: string;
+  /** The fallen friend whose weapon is picked up. */
+  from?: string;
   built?: Built;
 }
 
@@ -442,7 +444,9 @@ export class RulesetCyaProvider implements CyaProvider {
       const hurt = targets.some((id) => this.wounded(ctx.unit(id) ?? unit));
       const extras = this.extras(unit, def, choices, over.arm, hurt).map((extra) => {
         // What the roll comes to with it, for the player to weigh.
-        const adds = def.extras?.find((one) => one.id === extra.id);
+        const adds = extra.id.startsWith("volley~")
+          ? { dice: -1, bonus: 0, dark: 0 }
+          : def.extras?.find((one) => one.id === extra.id);
         return adds && best && unit.run === "player" && (adds.dice || adds.bonus || adds.dark)
           ? { ...extra, makes: `${best.label} ${this.chance(unit, def, best.value, over.arm, adds)}` }
           : extra;
@@ -457,6 +461,7 @@ export class RulesetCyaProvider implements CyaProvider {
         ...(over.move ? { move: over.move } : {}),
         ...(over.place ? { place: over.place } : {}),
         ...(over.built ? { built: over.built } : {}),
+        ...(over.from ? { from: over.from } : {}),
         menu: {
           id: over.key ?? def.id,
           label: over.label ?? def.label,
@@ -547,6 +552,19 @@ export class RulesetCyaProvider implements CyaProvider {
         }
       }
       for (const arm of arms) this.tend(state.units, unit, arm, offer);
+      const { take } = cya.weapons ?? {};
+      if (take && unit.side === "party")
+        for (const { friend, arm } of this.leftLying(state, unit))
+          offer(
+            { id: "take", label: take.label, text: take.text, group: "act", uses: take.uses, at: "nobody" },
+            {
+              key: `take~${friend.id}~${arm.id}`,
+              label: `${take.label}: ${arm.label} (${friend.name})`,
+              arm,
+              from: friend.id,
+              built: "take",
+            },
+          );
       for (const kind of new Set(state.openings.filter((one) => !one.hidden && !one.on).map((one) => one.kind))) {
         const def = cya.places?.[kind];
         const here = state.openings.filter(
@@ -608,6 +626,23 @@ export class RulesetCyaProvider implements CyaProvider {
         },
         { key: `reload~${arm.id}`, label: `${weapons.reload.label}: ${arm.label}`, arm, built: "reload" },
       );
+  }
+
+  /** The weapons of friends who fell where somebody stands. */
+  private leftLying(state: CyaState, unit: CyaUnit): Array<{ friend: CyaUnit; arm: CyaArm }> {
+    const bare = this.cya.weapons?.bare.id;
+    return state.units.flatMap((friend) =>
+      friend.side === unit.side &&
+      friend !== unit &&
+      !friend.helper &&
+      ["down", "dying", "dead"].includes(friend.out ?? "") &&
+      friend.at === unit.at
+        ? this.fighters
+            .arms(friend)
+            .filter((arm) => arm.id !== bare)
+            .map((arm) => ({ friend, arm }))
+        : [],
+    );
   }
 
   private itemLabel(ref: string): string {
@@ -923,7 +958,7 @@ export class RulesetCyaProvider implements CyaProvider {
       if (unit.side !== "party" || unit.helper) return [];
       const owed = new Map<string, number>();
       const { fired, shots } = fighterData(unit);
-      const said = this.fighters.arms(unit).flatMap((arm) => {
+      const said = this.fighters.arms(unit, true).flatMap((arm) => {
         const spent = fired?.[arm.id];
         if (!spent || !arm.shots) return [];
         if (arm.ammo) owed.set(arm.ammo, (owed.get(arm.ammo) ?? 0) + spent);
@@ -965,6 +1000,9 @@ export class RulesetCyaProvider implements CyaProvider {
       if (unit.side !== "party" || !unit.out || unit.out === "fled" || unit.out === "conceded") continue;
       unit.spared = true;
       if (unit.helper) continue;
+      const mortal = unit.out === "dead" || unit.out === "dying";
+      // The log had them die, and the next page has them wake: it is said here.
+      if (mortal) cyaContext(state).log({ actor: unit.id, code: "lives", tone: "good" });
       const ways: Array<{ conditions?: readonly string[]; states?: Readonly<Record<string, string>> }> = [];
       for (const end of ends) {
         const at = fighters.live(unit)?.tracks.find((one) => one.id === end.track);
@@ -991,6 +1029,10 @@ export class RulesetCyaProvider implements CyaProvider {
           if (usual) fighters.sheet(unit, { op: "state", state: id, value: usual.default ?? usual.values[0]! });
         }
       }
+      // Who was all but killed bears a wound that says so, where the ruleset has one.
+      if (mortal && health.how === "pool")
+        for (const id of health.major?.conditions ?? [])
+          if (!this.cya.conditions.some((one) => one.id === id)) fighters.hold(unit, id, true);
       fighterData(unit).below = 0;
       fighters.refresh(unit);
     }
@@ -1489,6 +1531,20 @@ export class RulesetCyaProvider implements CyaProvider {
     if (offer.built === "concede") return this.concede(ctx, unit, words);
     if (offer.built === "run") return this.run(ctx, unit);
     const arm = offer.arm!;
+    if (offer.built === "take") {
+      const friend = ctx.unit(offer.from!)!;
+      const theirs = fighterData(friend);
+      const own = this.fighters.arms(unit, true);
+      let id = arm.id;
+      while (own.some((one) => one.id === id)) id += "_";
+      data.took = [...(data.took ?? []), { ...arm, id }];
+      theirs.gave = [...(theirs.gave ?? []), arm.id];
+      const left = theirs.shots?.[arm.id];
+      if (left !== undefined) data.shots = { ...data.shots, [id]: left };
+      if (theirs.jammed?.includes(arm.id)) data.jammed = [...(data.jammed ?? []), id];
+      ctx.log({ actor: unit.id, target: friend.id, code: "takes_weapon", values: { weapon: arm.label } });
+      return;
+    }
     if (offer.built === "clear") {
       const check = cya.weapons?.clear?.check;
       if (check && !this.plainCheck(ctx, unit, check).success) return;
@@ -1590,6 +1646,7 @@ export class RulesetCyaProvider implements CyaProvider {
       met.why.push({ ...reason, dice: by });
     };
     for (const one of fighters.traits(other)) {
+      if (one.against?.group && one.against.group !== def.group) continue;
       because({ label: one.label }, one.against?.dice);
       met.bonus += one.against?.bonus ?? 0;
     }

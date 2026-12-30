@@ -1247,6 +1247,8 @@ A ruleset with a single proficiency tier names, on the sheet and to the Game Mas
 
 `ammo` on a weapon of `cya.weapons` (Capability API 1.925) names the item it is loaded with, as `<catalog>/<entry>`, one for each shot. A fight begins with the weapon loaded. Reloading in it takes from what its holder or the rest of the party carries, and is not offered when nothing is left. After the fight the shots fired are taken off those items. Without `ammo`, reloading is free and the Game Master is told what was fired.
 
+`cya.weapons.take` (Capability API 1.926) lets somebody pick up the weapon of a party member who lies beside them, with what is loaded in it: `{ "label": "Pick up", "text": "...", "uses": "bonus" }`. `uses` is `bonus` unless it says `main`. `group` in a condition's `against` (Capability API 1.926) limits it to actions of that group: `{ "id": "covered", "label": "Behind cover", "against": { "dice": -1, "group": "attack" } }` makes a shot harder and leaves talking alone.
+
 Install refuses a definition with `cya`, `improves` or `as` under a declaration older than 1.882.
 
 ### Capability API 1.881: checks that move the sheet

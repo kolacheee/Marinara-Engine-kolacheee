@@ -204,6 +204,10 @@ export function createCyaMarinaraFight(input: CyaMarinaraFightInput): CyaState {
     seed: input.seed,
     ...(input.scene ? { scene: input.scene } : {}),
     units,
+    zones: [
+      { id: "front", label: "Front row" },
+      { id: "back", label: "Back row" },
+    ],
     openings,
     data: {
       marinara: {
@@ -342,9 +346,7 @@ function sync(state: CyaState, unit: CyaUnit): void {
   else
     unit.marks = [
       ...fighter.statuses.map((status) => `${status.status} (${status.turns})`),
-      ...fighter.mods
-        .filter((mod) => mod.turns < 50)
-        .map((mod) => `${mod.stat} ${mod.pct > 0 ? "+" : ""}${Math.round(mod.pct * 100)}%`),
+      ...fighter.mods.filter((mod) => mod.turns < 50).map(modText),
       ...(fighter.cyaStance
         ? [
             fighter.cyaStance.stance === "dodge"
@@ -357,6 +359,7 @@ function sync(state: CyaState, unit: CyaUnit): void {
       ...(fighter.charging ? ["Readying a blow"] : []),
       ...(fighter.defending ? ["Defending"] : []),
     ];
+  if (unit.out) unit.marks = [];
   unit.at = marinaraRowOf(fighter, mr(state).fighters);
   if (unit.out === "down" && fighter.hp > 0) delete unit.out;
 }
@@ -371,6 +374,21 @@ function syncAll(ctx: CyaContext): void {
 
 // The log
 
+/** Changes that say something as a percentage; the others are a skill's own business. */
+const TOLD_MODS = new Set(["strength", "skill", "magic", "defense", "resistance", "speed", "luck", "damage"]);
+
+function modText(mod: { stat: string; pct: number }): string {
+  return `${mod.stat.replace(/-/g, " ")} ${mod.pct > 0 ? "+" : ""}${Math.round(mod.pct * 100)}%`;
+}
+
+/** What a skill just changed on somebody, for its line in the log. */
+function changed(fighter: MarinaraFighter | undefined, skillId: string | undefined): string {
+  const mods = (fighter?.mods ?? []).filter(
+    (mod) => mod.source === skillId && (TOLD_MODS.has(mod.stat) || mod.stat === "damage-taken"),
+  );
+  return mods.length ? `: ${mods.map(modText).join(", ")}` : "";
+}
+
 function rollOf(state: CyaState, event: MarinaraEvent, label: string): CyaRoll | undefined {
   if (event.chance === undefined || event.roll === undefined) return undefined;
   const face = event.roll + 1;
@@ -382,12 +400,22 @@ function rollOf(state: CyaState, event: MarinaraEvent, label: string): CyaRoll |
     total: face,
     against: event.chance,
     good: face <= event.chance,
+    note: `hits at ${event.chance} or less`,
   };
 }
 
 function logEvents(ctx: CyaContext, events: MarinaraEvent[]): void {
   const { state } = ctx;
-  for (const event of events) {
+  for (const [index, event] of events.entries()) {
+    // One skill on several people is one line.
+    const same = (other: MarinaraEvent | undefined) =>
+      (event.kind === "buff" || event.kind === "debuff") &&
+      other?.kind === event.kind &&
+      other.actorId === event.actorId &&
+      other.skillId === event.skillId;
+    if (same(events[index - 1])) continue;
+    const onto = [event.targetId];
+    while (same(events[index + onto.length])) onto.push(events[index + onto.length]!.targetId);
     const a = nameOf(state, event.actorId);
     const t = nameOf(state, event.targetId);
     const what = event.skillId ? skillLabel(event.skillId) : "";
@@ -474,7 +502,11 @@ function logEvents(ctx: CyaContext, events: MarinaraEvent[]): void {
       case "joint":
         line(
           event.kind,
-          `${a} uses ${what || event.kind}${event.targetId && event.targetId !== event.actorId ? ` on ${t}` : ""}.`,
+          `${a} uses ${what || event.kind}${
+            onto.some((id) => id && id !== event.actorId)
+              ? ` on ${[...new Set(onto)].flatMap((id) => (id ? [nameOf(state, id)] : [])).join(", ")}`
+              : ""
+          }${changed(event.targetId ? fighterOf(state, event.targetId) : undefined, event.skillId)}.`,
         );
         break;
       default:
@@ -757,6 +789,7 @@ function nerve(ctx: CyaContext, unit: CyaUnit, fighter: MarinaraFighter, forced?
       total: a + b,
       against: score,
       good: holds,
+      note: `holds at ${score} or less`,
     };
     const whole = fighter.hp >= fighter.maxHp * CYA_MRPG_TALK.yieldBelow && !notes(unit).listens;
     if (holds || (whole && forced === undefined)) {
@@ -1022,6 +1055,9 @@ function talkActions(state: CyaState, actor: MarinaraFighter): CyaAction[] {
     return mind === "cunning" || mind === "tactical" || mind === "genius";
   });
   const unbroken = thinking.filter(({ unit }) => notes(unit).profile?.tactics.adjective !== "fanatical");
+  // Nobody mostly unhurt gives up or takes coin, unless the story made them ready to listen.
+  const hears = ({ unit, fighter }: (typeof foes)[number]) =>
+    fighter.hp < fighter.maxHp * CYA_MRPG_TALK.yieldBelow || !!notes(unit).listens;
   const demandable = unbroken.filter(({ unit }) => notes(unit).morale && !notes(unit).morale!.runsOnly);
   const bribable = unbroken.filter(({ unit, fighter }) => !notes(unit).profile?.boss && fighter.tier !== "boss");
   const out: CyaAction[] = [];
@@ -1044,11 +1080,12 @@ function talkActions(state: CyaState, actor: MarinaraFighter): CyaAction[] {
       group: "talk",
       uses: "main",
       targets: {
-        ids: demandable.map(({ unit }) => unit.id),
+        ids: demandable.filter(hears).map(({ unit }) => unit.id),
         min: 1,
         max: 1,
         chance: odds(demandable, "intimidation", (family) => family?.demandBonus),
       },
+      ...(demandable.some(hears) ? {} : { off: "Not while they are mostly unhurt." }),
       extras: stanceExtras(state, actor),
     });
   const left = mr(state).coin - mr(state).spent.coin;
@@ -1060,19 +1097,22 @@ function talkActions(state: CyaState, actor: MarinaraFighter): CyaAction[] {
       group: "talk",
       uses: "main",
       targets: {
-        ids: bribable.filter(({ fighter }) => bribePrice(fighter) <= left).map(({ unit }) => unit.id),
+        ids: bribable.filter((one) => hears(one) && bribePrice(one.fighter) <= left).map(({ unit }) => unit.id),
         min: 1,
         max: 1,
         chance: Object.fromEntries(
           Object.entries(odds(bribable, "persuasion", (family) => family?.bribeBonus)).map(([id, chance]) => {
-            const { unit, fighter } = bribable.find((one) => one.unit.id === id)!;
-            const deaf = fighter.hp >= fighter.maxHp * CYA_MRPG_TALK.yieldBelow && !notes(unit).listens;
-            return [id, `${deaf ? "not while mostly unhurt" : chance}, ${bribePrice(fighter)} coin`];
+            const { fighter } = bribable.find((one) => one.unit.id === id)!;
+            return [id, `${chance}, ${bribePrice(fighter)} coin`];
           }),
         ),
       },
       cost: `you have ${left} coin`,
-      ...(bribable.every(({ fighter }) => bribePrice(fighter) > left) ? { off: "Not enough coin." } : {}),
+      ...(bribable.every(({ fighter }) => bribePrice(fighter) > left)
+        ? { off: "Not enough coin." }
+        : bribable.some((one) => hears(one) && bribePrice(one.fighter) <= left)
+          ? {}
+          : { off: bribable.some(hears) ? "Not enough coin." : "Not while they are mostly unhurt." }),
     });
   if (thinking.length)
     out.push({
@@ -1133,7 +1173,21 @@ function actions(ctx: CyaContext, unit: CyaUnit): CyaAction[] {
       text: "A perception check to find a weak spot.",
       group: "opening",
       uses: "bonus",
-      targets: { ids: [...new Set(hidden.map((one) => one.on!))], min: 1, max: 1 },
+      targets: {
+        ids: [...new Set(hidden.map((one) => one.on!))],
+        min: 1,
+        max: 1,
+        ...(actor.skills.some((one) => one.id === "read-the-signs")
+          ? {}
+          : {
+              chance: Object.fromEntries(
+                hidden.map((one) => [
+                  one.on!,
+                  checkOdds(state, actor, "perception", cyaMrpgDc(fighterOf(state, one.on!)!.level)),
+                ]),
+              ),
+            }),
+      },
     });
   if (actor.side === "party") {
     for (const opening of state.openings.filter((one) => !one.hidden)) {
@@ -1169,12 +1223,8 @@ function act(ctx: CyaContext, unit: CyaUnit, action: CyaAction, pick: CyaPick): 
   const stance = pick.extras?.find((one) => one === "dodge" || one === "brace");
   if (stance) {
     if (stance === "dodge") actor.stamina = Math.max(0, actor.stamina - CYA_MRPG_STANCE.dodge.stamina);
+    // (said by its mark on the card, not by a line before every blow)
     setStance(state, actor, stance);
-    ctx.log({
-      actor: unit.id,
-      code: `marinara.${stance}`,
-      text: `${unit.name} ${stance === "dodge" ? "gets ready to dodge" : "braces"}.`,
-    });
   }
   const target = pick.targets?.[0] ? fighterOf(state, pick.targets[0]) : undefined;
   const id = action.id;
@@ -1430,7 +1480,7 @@ function useOpening(
       code: lands ? "marinara.opening" : "marinara.opening-failed",
       values: { opening: kind.label },
       text: lands
-        ? `${actor.name}: ${kind.label.toLowerCase()}. ${kind.text}`
+        ? `${actor.name}: ${kind.label.toLowerCase()}, on ${target.name}. ${kind.text}`
         : `${actor.name} tries "${kind.label.toLowerCase()}", but it doesn't work.`,
       ...(result ? { rolls: [result.roll] } : {}),
     });

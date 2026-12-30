@@ -466,7 +466,10 @@ const condition = z
     /** On their own rolls, on their answers alone, and on rolls against them. */
     own: boost.optional(),
     answers: boost.optional(),
-    against: boost.optional(),
+    against: boost
+      // Only on actions of this group: cover is in the way of a shot, not of a word (Capability API 1.926).
+      .extend({ group: z.literal("attack").optional() })
+      .optional(),
     /** Their turns pass, and they cannot answer. */
     helpless: z.literal(true).optional(),
     /** They cannot move. */
@@ -524,6 +527,11 @@ export const rulesetCyaSchema = z
           .strict()
           .optional(),
         clear: z.object({ label, text: text.optional(), check: check.optional() }).strict().optional(),
+        /** Picking up the weapon of somebody of the party who has fallen beside them (Capability API 1.926). */
+        take: z
+          .object({ label, text: text.optional(), uses: z.enum(["main", "bonus"]).default("bonus") })
+          .strict()
+          .optional(),
         /** What each further shot of a volley is called. */
         volley: label.optional(),
         /** Dice for a shot at somebody a friend of the shooter's is fighting hand to hand (1.920). */

@@ -92,6 +92,9 @@ export interface CyaFighterData {
   /** Who they last fought hand to hand with, and in which round. */
   close?: { with: string; round: number };
   jammed?: string[];
+  /** Weapons picked up from somebody who fell, and those of theirs that somebody took. */
+  took?: CyaArm[];
+  gave?: string[];
   /** Kinds of creature whose sight they have already borne. */
   seen?: string[];
   /** Out of their own hands: what they do, and until which round. */
@@ -209,7 +212,10 @@ export class CyaFighters {
   }
 
   /** What they can hit with: the weapons of the sheet, then bare hands. A foe has its moves instead. */
-  arms(unit: CyaUnit): CyaArm[] {
+  arms(
+    unit: CyaUnit,
+    /** Those somebody took off them as well, for the count of what was fired. */ all = false,
+  ): CyaArm[] {
     const { weapons } = this.cya;
     if (!weapons || !this.sheets[unit.id]) return [];
     const arms: CyaArm[] = [];
@@ -244,8 +250,11 @@ export class CyaFighters {
       while (arms.some((one) => one.id === id)) id += "_";
       arms.push({ ...(near ?? {}), id, label: name, skill, damage, own: true });
     }
-    if (!arms.some((one) => one.id === weapons.bare.id)) arms.push(weapons.bare);
-    return arms;
+    const { took = [], gave = [] } = fighterData(unit);
+    const left = all ? arms : arms.filter((one) => !gave.includes(one.id));
+    left.push(...took.filter((one) => all || !gave.includes(one.id)));
+    if (!left.some((one) => one.id === weapons.bare.id)) left.push(weapons.bare);
+    return left;
   }
 
   /** The stacks of what a weapon is loaded with: their own first, then the others', who hand it over. Most games keep

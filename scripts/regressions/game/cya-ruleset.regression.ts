@@ -1032,6 +1032,21 @@ refuses({ zones: undefined }, /no zones/u, under);
   delete definition.cya!.weapons!.known.find((one) => one.id === "revolver")!.ammo;
   fighterData(ada).jammed = ["revolver"];
 
+  // Whoever stands by picks up a fallen friend's gun, as it is loaded, and it is counted to the end.
+  definition.cya!.weapons!.take = { label: "Pick up", uses: "bonus" };
+  const fallen = structuredClone(state);
+  const [holder, taker] = ["ada", "bo"].map((id) => fallen.units.find((one) => one.id === id)!);
+  Object.assign(holder!, { out: "dead" });
+  Object.assign(taker!, { at: holder!.at, run: "player" });
+  Object.assign(fighterData(holder!), { jammed: [], shots: { revolver: 1 } });
+  fallen.turn = { ...fallen.turn!, unit: "bo", bonus: 1 };
+  const took = commandCya(provider, fallen, { type: "act", unit: "bo", action: "take~ada~revolver" });
+  assert.ok(took.ok);
+  const armed = took.state.units.find((one) => one.id === "bo")!;
+  assert.ok(provider.fighters.arms(armed).some((one) => one.shots && fighterData(armed).shots?.[one.id] === 1));
+  assert.ok(!provider.fighters.arms(took.state.units.find((one) => one.id === "ada")!).some((one) => one.shots));
+  delete definition.cya!.weapons!.take;
+
   assert.equal(offered("aid"), undefined);
   bo.out = "dying";
   assert.deepEqual(offered("aid")!.targets!.ids, ["bo"]);
