@@ -1578,6 +1578,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // the later settings kept their yards tidier (1920s, modern, space panels r3 2026-12-31: loose drums and crates dotted every yard): a third as many
     const tidy = XK && XK.name !== 'eastern' && XK.name !== 'scrap' && v < .13 && ((v > .025 && v < .07) || v > .085);
     if (tidy) { /* nothing in this yard cell */ }
+    /* washing, woodpiles and barrels belong to a house: none out in open grass more than two cells from one (1920s and modern panels r20-r26 2026-12-31: washing lines across an open field) */
+    else if (!XK?.paper && XK?.name !== 'space' && !(() => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const k = at(x + i, y + j); if (k === 'lot' || k === 'bld' || k === 'court') return true; } return false; })()) { /* open ground */ }
     // a colony stores in racks (space panel r5): no loose drum or crate in the open; a short row of tanks only against a wall behind the cell
     else if (XK?.name === 'space') { if (v < .05 && !WALKK.has(at(x, y - 1)) && at(x, y - 1) !== 'yard') for (let k = 0; k < 3; k++) place('barrel', x + .2 + k * .3, y + .25, 0, .7); }
     /* an eastern house yard is worked ground (eastern panels r14-r16 2026-12-31: walled yards left as empty pens): vegetable beds, rows of glazed jars for pickles

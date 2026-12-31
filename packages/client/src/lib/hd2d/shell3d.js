@@ -151,11 +151,16 @@ export function buildShell(b, pl, X) {
     if (tower && (b.role === 'worship' || b.role === 'see' || b.role === 'abbey') && Math.min(lx, lz) > 2.3) {   // a broad tower base seen from above read as a transept (1920s panel r9 2026-12-31): it ends in a lead flat and a narrower belfry stage rises from it, so the tower shows by its height and its long shadow
       const mx = (X0 + X1) / 2, mz = (Z0 + Z1) / 2, hs = Math.min(1.1, Math.min(lx, lz) * .36), Hb = Hh + 3.2;
       cube(snow ? 'roof_snow' : 'roof_flat', X0, Hh - .02, Z0, X1, Hh + .04, Z1, 64, 64, ''); cube('ashlar', X0 - .04, Hh, Z0 - .04, X1 + .04, Hh + .3, Z1 + .04, 32, 32, '');
-      cube('ashlar', mx - hs, Hh, mz - hs, mx + hs, Hb, mz + hs, 64, 64, 'b');
+      const tv2 = X.kitName ? ([...String(b.id ?? '')].reduce((a2, ch) => a2 * 31 + ch.charCodeAt(0), 7) + (b.x0 | 0) * 3 + (b.y0 | 0)) % 3 : 0, tm2 = tv2 === 1 ? 'brick' : 'ashlar';   /* three tower kinds (1920s and modern panels r24-r26 2026-12-31: the same cream tower and green spire on every church) */
+      cube(tm2, mx - hs, Hh, mz - hs, mx + hs, Hb, mz + hs, 64, 64, 'b');
       for (const [ax, az, nx, nz] of [[mx, mz + hs, 0, 1], [mx, mz - hs, 0, -1], [mx - hs, mz, -1, 0], [mx + hs, mz, 1, 0]]) { const o = .015; if (nz) cube('dark', ax - .22, Hb - 1.1, Math.min(az, az + nz * o), ax + .22, Hb - .35, Math.max(az, az + nz * o), 16, 16, ''); else cube('dark', Math.min(ax, ax + nx * o), Hb - 1.1, az - .22, Math.max(ax, ax + nx * o), Hb - .35, az + .22, 16, 16, ''); }
       if (X.kitName) cube('plaster_white', mx - .22, Hb - 1.75, mz + hs + .005, mx + .22, Hb - 1.3, mz + hs + .02, 16, 16, '');   // a clock face
-      const sh = hs * 4.6, apex = V(mx, Hb + sh, mz), c = [V(mx - hs - .06, Hb, mz - hs - .06), V(mx + hs + .06, Hb, mz - hs - .06), V(mx + hs + .06, Hb, mz + hs + .06), V(mx - hs - .06, Hb, mz + hs + .06)];
-      for (let i = 0; i < 4; i++) face(X.kitName && !snow ? 'copper' : rk, [c[i], c[(i + 1) % 4], apex], V(mx, Hb, mz));
+      if (tv2 === 1) { const e = .06, m = .2; cube(tm2, mx - hs - e, Hb - .12, mz - hs - e, mx + hs + e, Hb, mz + hs + e, 32, 32, '');
+        for (const [px, pz] of [[mx - hs - e, mz - hs - e], [mx + hs + e - m, mz - hs - e], [mx - hs - e, mz + hs + e - m], [mx + hs + e - m, mz + hs + e - m]]) cube('ashlar', px, Hb, pz, px + m, Hb + .8, pz + m, 16, 16, '');
+        for (const k of [-.5, .5]) { const f = k * hs; cube(tm2, mx + f - .08, Hb, mz - hs - e, mx + f + .08, Hb + .3, mz - hs - e + .12, 8, 8, ''); cube(tm2, mx + f - .08, Hb, mz + hs + e - .12, mx + f + .08, Hb + .3, mz + hs + e, 8, 8, ''); cube(tm2, mx - hs - e, Hb, mz + f - .08, mx - hs - e + .12, Hb + .3, mz + f + .08, 8, 8, ''); cube(tm2, mx + hs + e - .12, Hb, mz + f - .08, mx + hs + e, Hb + .3, mz + f + .08, 8, 8, ''); }
+        geo('gold', new THREE.BoxGeometry(.04, .7, .04), new THREE.Matrix4().makeTranslation(mx, Hb + .35, mz)); towered = true; continue; }
+      const sh = hs * (tv2 === 2 ? 5.8 : 4.6), apex = V(mx, Hb + sh, mz), c = [V(mx - hs - .06, Hb, mz - hs - .06), V(mx + hs + .06, Hb, mz - hs - .06), V(mx + hs + .06, Hb, mz + hs + .06), V(mx - hs - .06, Hb, mz + hs + .06)];
+      for (let i = 0; i < 4; i++) face(X.kitName && !snow && tv2 !== 2 ? 'copper' : rk, [c[i], c[(i + 1) % 4], apex], V(mx, Hb, mz));
       geo('gold', new THREE.BoxGeometry(.05, .5, .05), new THREE.Matrix4().makeTranslation(mx, Hb + sh + .25, mz)); towered = true; continue; }
     if (tower) { const church = b.role === 'worship' || b.role === 'see' || b.role === 'abbey', sh = church ? Math.max(lx, lz) * (b.role === 'see' ? 1.6 : 2.2) : Math.max(lx, lz) * .8, mx = (X0 + X1) / 2, mz = (Z0 + Z1) / 2, apex = V(mx, Hh + sh, mz), c = [V(X0 - .1, Hh, Z0 - .1), V(X1 + .1, Hh, Z0 - .1), V(X1 + .1, Hh, Z1 + .1), V(X0 - .1, Hh, Z1 + .1)];
       for (let i = 0; i < 4; i++) face(rk, [c[i], c[(i + 1) % 4], apex], V(mx, Hh, mz));
