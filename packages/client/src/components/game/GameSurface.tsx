@@ -264,6 +264,7 @@ import { lorebookKeys } from "../../hooks/use-lorebooks";
 import { closeCyaFight, useCyaFightStore } from "../../stores/cya-fight.store";
 import { api, ApiError, getJsonRepairRequest, type JsonRepairRequest } from "../../lib/api-client";
 import { describeError, toastError, type DescribedError } from "../../lib/error-text";
+import { invalidateChatMessages } from "../../lib/chat-keys";
 import {
   asSentence,
   combatSetupFailureKey,
@@ -416,7 +417,7 @@ import {
 } from "@marinara-engine/shared";
 import { GameNarration } from "./GameNarration";
 import { formatNarration } from "./game-narration-format";
-import { GameInput } from "./GameInput";
+import { GameInput, type TypedForScene } from "./GameInput";
 import { GameMapPanel, MobileMapButton } from "./GameMap";
 import { DungeonMiniMap } from "./DungeonMiniMap";
 import { GameProgressClocks } from "./GameProgressClocks";
@@ -3437,6 +3438,9 @@ function GameSurfaceComponent({
    *  is never ended twice, and the one directed fight just looked up and found not over yet, so the
    *  setup after the look goes ahead. */
   const endedDirectedFightRef = useRef<string | null>(null);
+  /** The fight whose end this screen is telling, until another game is opened. */
+  const fightEndedHereRef = useRef<string | null>(null);
+  const fightOwedOpenedRef = useRef<string | null>(null);
   const directedFightLookedUpRef = useRef<string | null>(null);
   const handleCombatEndRef = useRef<
     (outcome: "victory" | "defeat" | "flee", summary: CombatSummary, fight?: DirectedFightOrigin) => void
@@ -8198,7 +8202,11 @@ function GameSurfaceComponent({
         if (choice === "checkpoint") openCheckpoints();
       });
     }
-    return putAway;
+    return () => {
+      // Left without an answer: asked in the middle of the screen again on coming back.
+      if (!settled) untold.asked = undefined;
+      putAway();
+    };
   }, [activeChatId, defeatsAsked, localizeUi]);
 
   // Background seam: the experience pushes a background and we render it behind the narration, so it
@@ -11588,6 +11596,44 @@ function GameSurfaceComponent({
     ],
   );
 
+  // A fight the story still waits for opens by itself: one a loaded save went back to the beginning of, and one that ended
+  // while its game was left or loaded anew before the story was told.
+  const owedFight = chatMeta.gameFightOwed as Chat["metadata"]["gameFightOwed"];
+  useEffect(() => {
+    fightEndedHereRef.current = null;
+    fightOwedOpenedRef.current = null;
+  }, [activeChatId]);
+  useEffect(() => {
+    if (!activeChatId || !owedFight || hostedRoom || fightsNarrated) return;
+    if (owedFight.messageId !== latestAssistantMsg?.id || isMessagesLoading || isStreaming) return;
+    if (combatUiActive || combatGenerationPending || queuedCombatGeneration || pendingEncounter) return;
+    if (fightOwedOpenedRef.current === owedFight.at) return;
+    if (owedFight.over) {
+      if (fightEndedHereRef.current === `${activeChatId}:${owedFight.messageId}`) return;
+      if (untoldDefeats.has(activeChatId)) return;
+      // Told already, and the reply to it is on its way or can be asked for again.
+      const from = messages.findIndex((message) => message.id === owedFight.messageId);
+      if (messages.slice(from + 1).some((message) => message.role === "user" && message.content.includes("[combat_result]"))) return;
+    }
+    fightOwedOpenedRef.current = owedFight.at;
+    endedDirectedFightRef.current = null;
+    combatStyleStartedMessageIdRef.current = null;
+    setQueuedCombatGeneration({ messageId: owedFight.messageId, notify: false, asked: true });
+  }, [
+    activeChatId,
+    combatGenerationPending,
+    combatUiActive,
+    fightsNarrated,
+    hostedRoom,
+    isMessagesLoading,
+    isStreaming,
+    latestAssistantMsg?.id,
+    messages,
+    owedFight,
+    pendingEncounter,
+    queuedCombatGeneration,
+  ]);
+
   useEffect(() => {
     if (!queuedCombatGeneration || !latestAssistantMsg?.id) return;
     if (queuedCombatGeneration.messageId !== latestAssistantMsg.id) return;
@@ -11870,6 +11916,7 @@ function GameSurfaceComponent({
     [localizeUi, t],
   );
 
+  const typedRef = useRef<TypedForScene | null>(null);
   const handleRequestManualCombatStart = useCallback(async () => {
     // Pre-dialog guards so the player is never asked to confirm a request that
     // must fail — the core re-checks all of them (fresh, via refs) afterwards.
@@ -11894,8 +11941,32 @@ function GameSurfaceComponent({
       chatStyle: true,
     });
     if (!confirmed) return;
+    // What the player had typed is how they go into it: said in the story first, so the fight is set up from it.
+    const chatId = activeChatId;
+    const typed = hostedRoom ? null : typedRef.current;
+    if (chatId && typed?.text) {
+      try {
+        await api.post(`/chats/${chatId}/messages`, { role: "user", characterId: null, content: typed.text });
+      } catch (error) {
+        toastError(error, t("ui.game.gamesurfacecomponent.combatWordsNotSaved"));
+        return;
+      }
+      typedRef.current?.clear();
+      void invalidateChatMessages(queryClient, chatId);
+      if (activeChatIdRef.current !== chatId) return;
+    }
     startCombatGeneration(true);
-  }, [combatGenerationPending, combatUiActive, latestAssistantMsg?.id, startCombatGeneration, localizeUi, t]);
+  }, [
+    activeChatId,
+    combatGenerationPending,
+    combatUiActive,
+    hostedRoom,
+    latestAssistantMsg?.id,
+    localizeUi,
+    queryClient,
+    startCombatGeneration,
+    t,
+  ]);
 
   /** Handed to Experience surfaces as requestCombat (#5094). Identity-stable (matching
    *  every other function in the surface props), silent (returns the refusal code
@@ -13715,7 +13786,10 @@ function GameSurfaceComponent({
       }
       // The message that started the fight names it, so a win reported twice drops its loot once.
       const fightKey = fight?.anchor ?? combatStartMessageId;
-      if (activeChatId && fightKey) endedDirectedFightRef.current = `${activeChatId}:${fightKey}`;
+      if (activeChatId && fightKey) {
+        endedDirectedFightRef.current = `${activeChatId}:${fightKey}`;
+        fightEndedHereRef.current = `${activeChatId}:${fightKey}`;
+      }
       // A fight a registered style took over has ended, so its message may start one again.
       combatStyleStartedMessageIdRef.current = null;
       setCombatParty(null);
@@ -17051,6 +17125,7 @@ function GameSurfaceComponent({
                                   focusToken={gameInputFocusToken}
                                   sendToken={gameInputSendToken}
                                   onSendTokenUnsent={retryWithoutUnsentTurn}
+ typedRef={typedRef}
                                   hostedRoom={hostedRoom}
                                   roomRoundId={roomRoundId}
                                   onIllustrate={hostedRoom ? undefined : handleManualSceneIllustration}
@@ -17168,6 +17243,7 @@ function GameSurfaceComponent({
                               focusToken={gameInputFocusToken}
                               sendToken={gameInputSendToken}
                               onSendTokenUnsent={retryWithoutUnsentTurn}
+ typedRef={typedRef}
                               hostedRoom={hostedRoom}
                               roomRoundId={roomRoundId}
                               onIllustrate={hostedRoom ? undefined : handleManualSceneIllustration}

@@ -29,7 +29,10 @@ import { createGameStateStorage } from "../../packages/server/src/services/stora
 import { createGameEngineStateStorage } from "../../packages/server/src/services/storage/game-engine-state.storage.js";
 import { COMBAT_DIRECTOR_NAMESPACE } from "../../packages/server/src/services/game/combat-director-session.js";
 import { CYA_NAMESPACE } from "../../packages/server/src/services/game/cya-rules.js";
-import { createCheckpointService } from "../../packages/server/src/services/game/checkpoint.service.js";
+import {
+  createCheckpointService,
+  saveToldFightEnd,
+} from "../../packages/server/src/services/game/checkpoint.service.js";
 import { getTurnGameView } from "../../packages/server/src/services/turn-games/turn-game-runner.service.js";
 
 const { getDB, closeDB } = await import("../../packages/server/src/db/connection.js");
@@ -296,6 +299,51 @@ try {
       assert.deepEqual(await rounds(gameType), [[reply.id, 5]], "the won fight is won again, not waiting to begin");
       await engineStore.deleteForChat(chat.id, gameType);
     }
+
+    // The end is saved once the story has been told it, and a look at an end not yet told makes no saves.
+    const goTo = async (newState: "combat" | "exploration") => {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/game/state/transition",
+        payload: { chatId: chat.id, newState },
+      });
+      assert.equal(res.statusCode, 200, res.body);
+      await tick(8);
+    };
+    const saves = async () => (await checkpointSvc.listForChat(chat.id)).map((one) => one.triggerType);
+    const owed = async () => JSON.parse(String((await chats.getById(chat.id))!.metadata)).gameFightOwed ?? null;
+    for (const old of await checkpointSvc.listForChat(chat.id)) await checkpointSvc.deleteById(old.id, chat.id);
+    const row = await fight(COMBAT_DIRECTOR_NAMESPACE, 1);
+    await goTo("combat");
+    const [begins] = await checkpointSvc.listForChat(chat.id);
+    await engineStore.updateStateById(row, JSON.stringify({ round: 3, outcome: "victory" }));
+    for (let i = 0; i < 2; i++) {
+      await goTo("exploration");
+      const { messageId, over } = await owed();
+      assert.deepEqual([messageId, over], [reply.id, true]);
+      await saveToldFightEnd(app.db, chat.id);
+      assert.deepEqual(await saves(), ["combat_start"], "not told yet");
+      await goTo("combat");
+      assert.equal(await owed(), null);
+    }
+    await goTo("exploration");
+    const told = await chats.createMessage({
+      chatId: chat.id,
+      role: "assistant",
+      characterId: null,
+      content: "The road is quiet.",
+    } as Parameters<typeof chats.createMessage>[0]);
+    await stateStore.create({ ...emptyState, chatId: chat.id, messageId: told!.id });
+    await saveToldFightEnd(app.db, chat.id);
+    await saveToldFightEnd(app.db, chat.id);
+    assert.deepEqual((await saves()).sort(), ["combat_end", "combat_start"]);
+    const ended = (await checkpointSvc.listForChat(chat.id)).find((one) => one.triggerType === "combat_end")!;
+    assert.equal(ended.messageId, told!.id, "the save has the reply that tells it");
+    await load(begins!.id);
+    const again = await owed();
+    assert.deepEqual([again.messageId, again.over], [reply.id, false], "the save of its beginning opens it again");
+    await load(ended.id);
+    assert.equal(await owed(), null);
   }
 
   console.log("Game checkpoint engine-state regression checks passed.");

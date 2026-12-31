@@ -103,6 +103,71 @@ export interface StoredCheckpointRow extends CheckpointRow {
   gameWorldEditsData: string | null;
 }
 
+/** A fight the story still waits for (`gameFightOwed`), by the reply that began it. */
+interface GameFightOwed {
+  messageId: string;
+  /** It is over, and the story has not been told how. Otherwise a loaded save went back to its beginning. */
+  over: boolean;
+  /** When it came to be owed: the screen opens it once for each. */
+  at: string;
+}
+export const fightOwed = (messageId: string, over: boolean): GameFightOwed => ({
+  messageId,
+  over,
+  at: new Date().toISOString(),
+});
+
+/** The story's last reply that stands: no loaded save has undone it. */
+async function lastReplyId(db: DB, chatId: string): Promise<string | null> {
+  const played = await createChatsStorage(db).listMessages(chatId);
+  for (const message of [...played].reverse())
+    if (
+      (message.role === "assistant" || message.role === "narrator") &&
+      typeof recordOrEmpty(parseJsonRecord(message.extra).undoneByCheckpoint).by !== "string"
+    )
+      return message.id;
+  return null;
+}
+
+/** The last reply, where the fight it began is over: its end is on the screen (or again, after a load), and the story has
+ *  not been told. (A save made then lost what the story gives for the fight, and each look at the end made two more
+ *  saves, which pushed out the real ones.) */
+export async function untoldFightEnd(db: DB, chatId: string): Promise<string | null> {
+  const reply = await lastReplyId(db, chatId);
+  if (!reply) return null;
+  const rows = await createGameEngineStateStorage(db).listForChat(chatId);
+  const over = rows.some(
+    (row) =>
+      row.messageId === reply && row.gameType.startsWith(ENGINE_FIGHT_PREFIX) && !!parseJsonRecord(row.state).outcome,
+  );
+  return over ? reply : null;
+}
+
+/** Makes the save of a fight's end once the story has been told it: the experience and the quests that reply gave are in
+ *  it. */
+export async function saveToldFightEnd(db: DB, chatId: string): Promise<void> {
+  const chats = createChatsStorage(db);
+  const metadata = parseJsonRecord((await chats.getById(chatId))?.metadata);
+  const owed = recordOrEmpty(metadata.gameFightOwed);
+  if (owed.over !== true) return;
+  const reply = await lastReplyId(db, chatId);
+  if (!reply || reply === owed.messageId) return;
+  await chats.patchMetadata(chatId, () => ({ gameFightOwed: null }));
+  const snap = await createGameStateStorage(db).getLatest(chatId);
+  if (!snap) return;
+  await createCheckpointService(db).create({
+    chatId,
+    snapshotId: snap.id,
+    messageId: snap.messageId,
+    label: "Combat ended",
+    triggerType: "combat_end",
+    location: snap.location,
+    gameState: (metadata.gameActiveState as GameActiveState | undefined) ?? "exploration",
+    weather: snap.weather,
+    timeOfDay: snap.time,
+  });
+}
+
 /** The chat's pointer to the Choose Your Action fight that is on, if one is. */
 const openCyaPointer = (metadata: Record<string, unknown> | null) => {
   const fight = recordOrEmpty(metadata?.gameCombatState);
@@ -629,7 +694,7 @@ export function createGameCheckpoints(
       played.findIndex((message) => message.id === cp.messageId),
       played.filter((message) => message.createdAt < cp.createdAt).length - 1,
     );
-    if (end < 0) return;
+    if (end < 0) return null;
     const undoneBy = (message: (typeof played)[number]) => {
       const undone = recordOrEmpty(parseJsonRecord(message.extra).undoneByCheckpoint);
       return typeof undone.by === "string" ? { by: undone.by, hidden: undone.hidden === true } : null;
@@ -677,6 +742,7 @@ export function createGameCheckpoints(
         if (begins.has(row.messageId)) keepFightSeed(cp.chatId, row.messageId, row.state);
         await fights.deleteById(row.id, cp.chatId);
       }
+    return reply?.id ?? null;
   }
 
   async function restoreCheckpoint(
@@ -727,7 +793,7 @@ export function createGameCheckpoints(
       },
     });
     if (!restoreMsg) throw new Error("Failed to create restore message");
-    await undoPlayedAfter(chats, played, cp, restoreMsg.id);
+    const lastReply = await undoPlayedAfter(chats, played, cp, restoreMsg.id);
 
     // Clone the snapshot state onto the new message, preserving tracker field
     // locks and manual overrides so they keep protecting fields after a restore.
@@ -938,6 +1004,8 @@ export function createGameCheckpoints(
           : openCyaPointer(current)
             ? { gameCombatState: null, gameActiveState: (cp.gameState as GameActiveState | null) ?? "exploration" }
             : {}),
+        // The save of a fight's beginning opens the fight again, however it was begun: no word of the story need say so.
+        gameFightOwed: cp.triggerType === "combat_start" && lastReply && !room ? fightOwed(lastReply, false) : null,
         ...(room && { multiplayer: { ...room, revision: room.revision + 1 } }),
       };
       // Checkpoints do not rewind session status. Keep a concluded party's history with it, even after Stop.

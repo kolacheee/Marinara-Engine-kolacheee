@@ -162,6 +162,7 @@ export const CHAT_PRESET_EXCLUDED_METADATA_KEYS: readonly string[] = [
   "gameDialogueChatId",
   "gameCombatChatId",
   "gameCombatState",
+  "gameFightOwed",
   "gameNpcs",
   "gameLastIllustrationTurn",
   "gameLastIllustrationSessionNumber",

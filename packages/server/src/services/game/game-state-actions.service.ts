@@ -28,7 +28,7 @@ import { buildMoraleMetadataUpdates } from "./session-conclusion.js";
 import { validateTransition } from "./state-machine.service.js";
 import { assertSoloGameSettled } from "../multiplayer/generation-policy.js";
 import { createGameStateStorage } from "../storage/game-state.storage.js";
-import { createCheckpointService } from "./checkpoint.service.js";
+import { createCheckpointService, fightOwed, untoldFightEnd } from "./checkpoint.service.js";
 import {
   type GameTime,
   createInitialTime,
@@ -153,11 +153,17 @@ export function createGameStateActions(db: DB) {
     const meta = parseMeta(chat.metadata);
     const currentState = (meta.gameActiveState as GameActiveState) || "exploration";
     const validatedState = validateTransition(currentState, newState);
+    const enteringCombat = validatedState === "combat";
+    const leavingCombat = currentState === "combat" && validatedState !== "combat";
+    // The end of a fight that a loaded save shows again is no fight's beginning. One just over is saved once the story
+    // has been told (saveToldFightEnd).
+    const untold = enteringCombat || leavingCombat ? await untoldFightEnd(db, chatId) : null;
 
     await chats.patchMetadata(chatId, (current) => {
       assertSoloGameSettled(current);
       return {
         gameActiveState: validatedState,
+        ...(enteringCombat ? { gameFightOwed: null } : untold ? { gameFightOwed: fightOwed(untold, true) } : {}),
         // A narrated fight has no screen that ends it: leaving combat does, and its save goes with it.
         ...(validatedState !== "combat" && narratedFightOn(current) ? { gameCombatState: null } : {}),
       };
@@ -173,9 +179,7 @@ export function createGameStateActions(db: DB) {
     }
 
     // Auto-checkpoint on combat transitions
-    const enteringCombat = validatedState === "combat";
-    const leavingCombat = currentState === "combat" && validatedState !== "combat";
-    if (enteringCombat || leavingCombat) {
+    if ((enteringCombat || leavingCombat) && !untold) {
       try {
         const stateStore = createGameStateStorage(db);
         const snap = await stateStore.getLatest(chatId);

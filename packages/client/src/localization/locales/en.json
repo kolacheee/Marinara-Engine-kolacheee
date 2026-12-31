@@ -21941,6 +21941,7 @@
   "ui.game.gamesurfacecomponent.combatRulesUnreadable": "This game's rules couldn't be read just now. Try again, or fight this one by Marinara's own rules.",
   "ui.game.gamesurfacecomponent.combatRulesWithout": "Fight by Marinara's own rules",
   "ui.game.gamesurfacecomponent.combatWithoutFighters": "The AI made a fight without a party or enemies. Try again.",
+  "ui.game.gamesurfacecomponent.combatWordsNotSaved": "Your text could not be added to the story, so the fight has not begun. Try again.",
   "ui.game.gamesurfacecomponent.couldNotUpdateTheExistingGameSetup": "Could not update the existing game setup.",
   "ui.game.gamesurfacecomponent.createStoryboardKeyframesFromTheCurrentGmNarration": "Create storyboard keyframes from the current GM narration",
   "ui.game.gamesurfacecomponent.creatingStoryboard": "Creating storyboard",

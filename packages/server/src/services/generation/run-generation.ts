@@ -7,6 +7,7 @@ import {
   type NarratedSave,
   tellFoeRolls,
 } from "../game/narrated-foes.service.js";
+import { saveToldFightEnd } from "../game/checkpoint.service.js";
 import { type ToldRound, writeToldRound } from "../game/narrated-round.service.js";
 import type { ToldFightAttacks } from "../game/ruleset-attack-check.service.js";
 import {
@@ -19526,6 +19527,11 @@ export function createGenerationRunner(
         }
         if (generationSignal.aborted) return;
       }
+
+      if (chatMode === "game" && !input.impersonate)
+        await saveToldFightEnd(db, input.chatId).catch((err) =>
+          logger.warn(err, "[game/checkpoint] %s: the end of the fight could not be saved", input.chatId),
+        );
 
       dispatchAutomaticTranslations();
 
