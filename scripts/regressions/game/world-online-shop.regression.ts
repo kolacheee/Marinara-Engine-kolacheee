@@ -175,6 +175,18 @@ try {
     const cuts = await meta();
     assert.deepEqual([cuts.gameWorldView, cuts.gameWorldAt.place], ["overworld", "The White Cuts"]);
     assert.ok(cuts.gameWorldAt.x !== town.at.x || cuts.gameWorldAt.y !== town.at.y);
+    // home at a spot the story was in before it left (Genesys playtest N42, 2026-12-31), not at one told outside
+    await chats.createMessage({
+      chatId,
+      role: "assistant",
+      characterId: null,
+      content:
+        '[place: name="Tin Clinic" result="ok"] [place: name="The White Cuts" out="yes" result="ok"] [place: name="The Kiln" result="ok"]',
+    });
+    await overworld.overworldTownTold(chatId, "The Kiln");
+    assert.ok((await meta()).gameWorldAt);
+    await overworld.overworldTownTold(chatId, "Tin Clinic");
+    assert.equal((await meta()).gameWorldAt, null);
   }
 } finally {
   await closeDB();

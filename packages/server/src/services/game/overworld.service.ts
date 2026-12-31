@@ -69,6 +69,7 @@ import {
   worldOutSite,
   worldToldInTown,
   worldWildSpot,
+  answeredGamePlaces,
   worldPlaceReach,
   WORLD_ROAM_MAX_STEPS,
   WORLD_SEEN_RADIUS,
@@ -1555,7 +1556,16 @@ export function createOverworld(db: DB) {
     if (!world) return;
     // (or at a spot of it: "Aldervain Market")
     const listed = worldPlaceByName(world.world, placeName);
-    if (listed ? listed.rank === undefined : !worldToldInTown(world, { name: placeName, size })) return;
+    if (listed ? listed.rank === undefined : !worldToldInTown(world, { name: placeName, size })) {
+      // Or at one the story was in before it first left the town: "Tin Clinic" again, after the mine outside (Genesys
+      // playtest N42, 2026-12-31: a night at the clinic, and the header stayed at the mine).
+      if (listed || worldOutSite(placeName)) return;
+      const tags = answeredGamePlaces((await gameRepliesBefore(db, chatId)).scoped).map(({ place }) => place);
+      const same = (place: { name?: string }) => place.name?.toLowerCase() === placeName.toLowerCase();
+      const first = tags.findIndex(same);
+      const left = tags.findIndex((place) => place.out);
+      if (first < 0 || left < first || tags.some((place) => place.out && same(place))) return;
+    }
     await createChatsStorage(db).patchMetadata(chatId, () => ({ gameWorldAt: null }));
   }
 

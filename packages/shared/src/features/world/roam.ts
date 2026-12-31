@@ -180,6 +180,9 @@ export function worldWildSpot(
   toldOut = false,
 ): WorldPoint | null {
   const n = name.trim();
+  // On a star map there is nothing between the places: a mine outside a colony is still on its world (Genesys playtest
+  // N42, 2026-12-31: a walk out to the diggings drew the party in open space).
+  if (!land && game.kit.scale === "sector") return null;
   if (
     !land &&
     !toldOut &&
