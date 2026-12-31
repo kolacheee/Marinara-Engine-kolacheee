@@ -6252,13 +6252,8 @@ function landChanceAgainst(
   if (under) {
     const { count, sides } = combat.attackRoll!.dice;
     const answer = rulesetUnderDefense(definition, state, target, actor, action);
-    const blocks = answer
-      ? (rulesetChanceAtMost(
-          count,
-          sides,
-          answer.value + (answer.retreat ?? 0) + defense + (action.aim?.defense ?? 0),
-        ) ?? 0)
-      : 0;
+    const defends = answer ? answer.value + (answer.retreat ?? 0) + defense + (action.aim?.defense ?? 0) : 0;
+    const blocks = defends > 0 ? (rulesetChanceAtMost(count, sides, defends) ?? 0) : 0;
     const distribution = diceDistribution(count, sides);
     if (!distribution || bonus.dice.length > 0) return null;
     const skill = Math.min(toHit + bonus.flat, rulesetSkillMost(definition, state, actor, target, action));

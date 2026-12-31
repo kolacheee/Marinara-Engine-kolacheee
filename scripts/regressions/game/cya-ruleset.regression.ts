@@ -12,6 +12,8 @@ import {
   cyaContext,
   cyaDid,
   cyaEvenNumber,
+  cyaSizedFoes,
+  cyaSteppedFoe,
   cyaFoeKinds,
   cyaLikely,
   cyaRecapLines,
@@ -40,7 +42,12 @@ const { narratedDreadText, narratedFoesLikely, narratedFoesPromptText, narratedH
 const { cyaCastPrompt } = await import("../../../packages/server/src/services/game/cya-cast.service.js");
 
 import { make, pool, section, skill, sum, under, type Doc } from "../fixtures/cya-rulesets.js";
-import { contestCya, readCyaThrow, throwCya } from "../../../packages/shared/src/features/cya-ruleset/throws.js";
+import {
+  contestCya,
+  cyaChance,
+  readCyaThrow,
+  throwCya,
+} from "../../../packages/shared/src/features/cya-ruleset/throws.js";
 
 const table = (definition: RulesetDefinition, foes: string[], seed = 7, lists: Doc = {}) => {
   const build = { ...defaultRulesetSheetBuild(definition), lists } as never;
@@ -145,6 +152,7 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
 
   const asked = new Set<string>();
   const seen = new Set<string>();
+  let ranUp = false;
   for (let seed = 1; seed <= 60; seed++) {
     const one = table(definition, seed % 2 ? ["thug", "thug"] : ["ghoul"], seed, seed % 3 ? guns : {});
     const end = playOut(one, (look) => {
@@ -153,7 +161,10 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
         return look.asking.kind === "spend" ? { option: look.asking.options[1]?.id } : {};
       }
       const zone = look.actions.find((each) => each.id === "move");
-      return look.actions.some((each) => each.group === "attack") || !zone ? {} : { action: "move" };
+      const attacks = look.actions.filter((each) => each.group === "attack" && !each.off);
+      const here = attacks.find((each) => !each.targets?.walk);
+      ranUp ||= !!attacks.length && !here;
+      return here ? { action: here.id } : attacks.length || !zone ? {} : { action: "move" };
     });
     codes(end).forEach((code) => seen.add(code));
     const lives = cyaRulesetLives(end);
@@ -169,6 +180,7 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
     }
   }
   assert.ok(asked.has("answer") && asked.has("spend"), [...asked].join());
+  assert.ok(ranUp, "a blow at somebody a room away takes the step there with it");
   for (const code of [
     "harm_rolled",
     "fails_alone",
@@ -306,7 +318,12 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
   const near = now.units[2]!.at === now.units[0]!.at;
   const fists = cyaView(provider, now).actions.filter((one) => one.id.startsWith("strike~"));
   assert.ok(fists.length > 0);
-  assert.ok(fists.every((one) => (near ? !one.off : one.off === "reach" && !one.targets)));
+  // One room away the step there is part of the blow, while they still have a step to take.
+  assert.ok(fists.every((one) => !one.off && (near ? !one.targets!.walk : one.targets!.walk!.includes("foe1"))));
+  const spent = structuredClone(now);
+  spent.turn!.bonus = 0;
+  const still = cyaView(provider, spent).actions.filter((one) => one.id.startsWith("strike~"));
+  assert.ok(still.every((one) => (near ? !one.off : one.off === "reach" && !one.targets)));
 }
 
 // ── Two people talking against each other: whoever makes it by more (1.892) ──
@@ -524,7 +541,8 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
       targets: ["foe1"],
       extras: [extras[0]!.id],
     });
-    assert.ok(done.ok && codes(done.state).includes("no_use"));
+    assert.equal(extras[0]!.off, "unhurt", "nobody hurt is there to use it on");
+    assert.ok(!done.ok);
   }
 
   // Whoever is hurt names the wound, and whoever gives way says how.
@@ -736,7 +754,7 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
     );
     assert.ok(last);
     recap += cyaSummary(end).cya!.lines.join("\n");
-    kept ||= codes(end).includes("loses_turn");
+    kept ||= codes(end).includes("held_turn");
     for (const entry of end.log)
       for (const roll of entry.rolls ?? [])
         if (roll.why?.some((one) => one.dice === -1)) {
@@ -753,8 +771,8 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
   hold.state.units.find((one) => one.id === "foe1")!.out = "gone";
   const passed = commandCya(hold.provider, hold.state, { type: "pass", unit: "ada" });
   assert.ok(passed.ok);
-  assert.ok(codes(passed.state).includes("freed") && !codes(passed.state).includes("loses_turn"));
-  assert.match(recap, /loses the turn/u);
+  assert.ok(codes(passed.state).includes("freed") && !codes(passed.state).includes("held_turn"));
+  assert.doesNotMatch(recap, /loses the turn/u, "one who is held still has a turn, for whoever holds them");
   const bought = commandCya(table(definition, ["beast"], 2).provider, table(definition, ["beast"], 2).state, {
     type: "act",
     unit: "ada",
@@ -876,6 +894,20 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
       () => ruin,
     ).length;
   assert.deepEqual([fallen([2, 4], 3), fallen([2, 4], 4), fallen([6, 6], 5)], [1, 0, 1]);
+  // What the dice shown on a menu row promise is what they do.
+  for (const [light, darks] of [
+    [2, 1],
+    [0, 2],
+    [0, 0],
+  ] as const) {
+    let seed = 7;
+    const roll = (sides: number) => ((seed = (seed * 48271) % 2147483647) % sides) + 1;
+    let done = 0;
+    for (let at = 0; at < 4000; at++)
+      done += Number(throwCya(definition, { label: "", value: light, dark: darks }, roll).success);
+    const said = Number(/\((\d+)%\)$/u.exec(cyaChance(definition, light, 0, 1, darks))?.[1]);
+    assert.ok(Math.abs(said - done / 40) < 3, `${light} and ${darks} dark: ${said}% said, ${done / 40}% done`);
+  }
   let dark = 0;
   let offered = 0;
   for (let seed = 1; seed <= 30; seed++) {
@@ -957,7 +989,9 @@ refuses({ zones: undefined }, /no zones/u, under);
 // ── What the menu says of an empty gun and of a friend who lies elsewhere, and a horror the story asked for already
 //    (Sonnet Call of Cthulhu playtest, 2026-12-28) ──
 {
-  const definition = make(under() as never);
+  const gunless = under();
+  gunless.cya.conditions = [{ id: "disarmed", label: "Without a weapon", own: { dice: -1 }, unarmed: true }];
+  const definition = make(gunless as never);
   const guns = {
     weapons: [
       { name: "Webley .38", damage: "" },
@@ -969,6 +1003,10 @@ refuses({ zones: undefined }, /no zones/u, under);
   const [ada, bo, thug] = state.units as [CyaState["units"][0], CyaState["units"][0], CyaState["units"][0]];
   const offered = (id: string) => cyaView(provider, state).actions.find((one) => one.id === id);
   assert.equal(offered("fire~revolver")!.off, undefined);
+  // Without a weapon there is nothing to shoot with, until it is back in hand.
+  provider.fighters.hold(ada, "disarmed", true, 1);
+  assert.equal(offered("fire~revolver"), undefined);
+  provider.fighters.hold(ada, "disarmed", false);
   assert.deepEqual(offered("fire~revolver")!.damage, [1, 10]);
   fighterData(ada).shots = { revolver: 0 };
   assert.equal(offered("fire~revolver")!.off, "empty");
@@ -977,15 +1015,54 @@ refuses({ zones: undefined }, /no zones/u, under);
   fighterData(ada).jammed = ["revolver"];
   assert.equal(offered("fire~revolver")!.off, "jammed");
   // What was fired is told once, as the fight ends.
-  assert.deepEqual(provider.rounds(state), []);
+  assert.deepEqual(provider.rounds(state), { lines: [], taken: [] });
   fighterData(ada).fired = { revolver: 1 };
   fighterData(ada).shots = { revolver: 1 };
-  assert.match(provider.rounds(state)[0]!, /^ada fired 1 shot with the .+\. It has 1 of 2 left loaded\.$/u);
+  assert.match(provider.rounds(state).lines[0]!, /^ada fired 1 shot with the .+\. It has 1 of 2 left loaded\.$/u);
+
+  // Loaded from what is carried: what is left bounds a reload, and what was fired comes off it.
+  definition.cya!.weapons!.known.find((one) => one.id === "revolver")!.ammo = "kit/cartridge";
+  const box = { item: {}, quantity: 3, worn: false, stack: { id: "s1", ref: "kit/cartridge" } } as never;
+  const counted = cyaRulesetProvider(definition, {
+    ada: { build: { ...defaultRulesetSheetBuild(definition), lists: guns } as never, items: [box] },
+  })!;
+  const reload = () => cyaView(counted, state).actions.find((one) => one.id === "reload~revolver");
+  fighterData(ada).jammed = [];
+  fighterData(ada).fired = { revolver: 1 };
+  assert.match(reload()!.text!, / carries 1 more\.$/u, "one is fired, one still in it");
+  fighterData(ada).fired = { revolver: 2 };
+  assert.deepEqual(counted.rounds(state).taken, [{ stack: "s1", quantity: 2 }]);
+  assert.equal(reload(), undefined, "nothing left to load it with");
+  fighterData(ada).fired = { revolver: 5 };
+  assert.deepEqual(counted.rounds(state).taken, [{ stack: "s1", quantity: 3 }]);
+  delete definition.cya!.weapons!.known.find((one) => one.id === "revolver")!.ammo;
+  fighterData(ada).jammed = ["revolver"];
+
+  // Whoever stands by picks up a fallen friend's gun, as it is loaded, and it is counted to the end.
+  definition.cya!.weapons!.take = { label: "Pick up", uses: "bonus" };
+  const fallen = structuredClone(state);
+  const [holder, taker] = ["ada", "bo"].map((id) => fallen.units.find((one) => one.id === id)!);
+  Object.assign(holder!, { out: "dead" });
+  Object.assign(taker!, { at: holder!.at, run: "player" });
+  Object.assign(fighterData(holder!), { jammed: [], shots: { revolver: 1 } });
+  fallen.turn = { ...fallen.turn!, unit: "bo", bonus: 1 };
+  const took = commandCya(provider, fallen, { type: "act", unit: "bo", action: "take~ada~revolver" });
+  assert.ok(took.ok);
+  const armed = took.state.units.find((one) => one.id === "bo")!;
+  assert.ok(provider.fighters.arms(armed).some((one) => one.shots && fighterData(armed).shots?.[one.id] === 1));
+  assert.ok(!provider.fighters.arms(took.state.units.find((one) => one.id === "ada")!).some((one) => one.shots));
+  delete definition.cya!.weapons!.take;
 
   assert.equal(offered("aid"), undefined);
   bo.out = "dying";
   assert.deepEqual(offered("aid")!.targets!.ids, ["bo"]);
   bo.at = "zone2";
+  assert.deepEqual(
+    offered("aid")!.targets!.walk,
+    ["bo"],
+    "a step to a friend who lies one room off goes with the help",
+  );
+  state.turn!.bonus = 0;
   assert.equal(offered("aid")!.off, "reach");
 
   const page =
@@ -1055,7 +1132,8 @@ type Inner = {
   const doc = under();
   doc.live.conditions.push({ id: "bleeding", label: "Bleeding" });
   doc.cya.conditions = [{ id: "floored", label: "On the floor", against: { dice: 1 } }];
-  doc.cya.health.major = { part: 0.5, conditions: ["major", "floored"] };
+  doc.live.states = [{ id: "status", label: "Status", values: ["Healthy", "Wounded"], default: "Healthy" }];
+  doc.cya.health.major = { part: 0.5, conditions: ["major", "floored"], states: { status: "Wounded" } };
   doc.cya.actions.push({
     id: "throw",
     label: "Throw down",
@@ -1084,6 +1162,7 @@ type Inner = {
   hit(ada, 6);
   assert.equal(ada.out, undefined);
   assert.ok(ada.marks.includes("On the floor") && ada.marks.includes("Major wound"));
+  assert.equal(provider.fighters.live(ada)!.states[0]!.value, "Wounded", "and the sheet's own word for it is set");
   provider.end(ctx, ada);
   assert.ok(!ada.marks.includes("On the floor") && ada.marks.includes("Major wound"));
 
@@ -1271,11 +1350,28 @@ type Inner = {
   assert.ok(two.thug! > two.ghoul! && two.ghoul! > two.giant! && two.giant! > 0, JSON.stringify(two));
   assert.ok(evenFor(party.slice(0, 1)).thug! < two.thug!, "one alone is matched by fewer");
   assert.equal(cyaEvenNumber(make(pool() as never), party), null, "a danger without health is not counted so");
-  const prompt = (even?: Record<string, number>) =>
-    String(cyaCastPrompt(definition, definition.cya!, [], ["ada", "bo"], undefined, undefined, even)[0]!.content);
-  assert.match(prompt(two), /- thug: Thug, even at [\d.]+/u);
-  assert.match(prompt(two), /between half and three quarters of an even fight/u);
-  assert.match(prompt(), /- ghoul: Ghoul, threat 1.5/u);
+  const prompt = String(cyaCastPrompt(definition, definition.cya!, [], ["ada", "bo"])[0]!.content);
+  assert.match(prompt, /- ghoul: Ghoul, threat 1.5/u);
+  // The difficulty makes them tougher or weaker, and never somebody else.
+  const steps = async (kind: string, difficulty: "casual" | "normal" | "hard" | "brutal", count = 1) => {
+    const foes = Array.from({ length: count }, () => ({ kind, name: "The one of the story" }));
+    const sized = await cyaSizedFoes(definition, party, foes, difficulty);
+    assert.deepEqual(
+      sized.map(({ step: _step, ...foe }) => foe),
+      foes,
+    );
+    return sized[0]!.step ?? 0;
+  };
+  const [easy, usual, grim] = [
+    await steps("thug", "casual"),
+    await steps("thug", "normal"),
+    await steps("thug", "brutal"),
+  ];
+  assert.ok(easy <= usual && usual <= grim && easy < grim, `${easy} ${usual} ${grim}`);
+  assert.ok((await steps("thug", "casual", 8)) < 0, "a crowd is each of them weaker");
+  const thug = cyaFoeKinds(definition.cya!).find((one) => one.id === "thug")!;
+  const tough = cyaSteppedFoe(definition, thug, 2);
+  assert.ok(Number(tough.health) > Number(thug.health) && tough.moves === thug.moves);
 }
 
 console.info("Choose Your Action rulesets: ok");

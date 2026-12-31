@@ -2,6 +2,7 @@
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import type { RulesetCya, RulesetCyaFoe } from "../../schemas/ruleset-cya.schema.js";
 import type { CombatTemperament } from "../combat-ai.js";
+import type { GameDifficulty } from "../combat-conditions.js";
 import { createCyaState } from "../cya-combat/engine.js";
 import type { CyaOpening, CyaRunBy, CyaState, CyaUnit, CyaZone } from "../cya-combat/types.js";
 import { rulesetArmNamed } from "../ruleset-combat/told-arms.js";
@@ -34,10 +35,13 @@ export interface CyaRulesetFoe {
   looks?: string;
   /** How they fight, where the story says what they are like. */
   temper?: CombatTemperament;
+  /** Steps above (or below) what its kind usually is: how the game's difficulty makes a foe tougher or weaker while it
+   *  stays what the story says. */
+  step?: number;
 }
 
 /** What a name says they hold, else the name itself. */
-const carried = (name: string) => /\s(?:with|carrying|holding|swinging|wielding)\s+(.+)$/iu.exec(name)?.[1] ?? name;
+const carried = (name: string) => /\s(?:with|carrying|holding|swinging|wielding)\s+(\S.*)/iu.exec(name)?.[1] ?? name;
 
 /** How many things somebody with the story's weapon knows to do, at least where the ruleset has as many. */
 const ARMED_MOVES = 5;
@@ -170,7 +174,14 @@ function cyaFoeAsTold(
   if ((gun && !shots.length) || (!gun && !own.length)) return foe;
   const skill = Math.max(...[...own, ...shots].map((move) => (move.skill ? (foe.numbers[move.skill] ?? 0) : 0)));
   const named = (moves: RulesetCyaFoe["moves"], arm: { name: string } | undefined, weight: number) =>
-    moves.map((move, at) => ({ ...move, ...(arm && at === 0 ? { label: arm.name } : {}), weight }));
+    // (a hired knife's blow is not called "Hired knife" as well)
+    moves.map((move, at) => ({
+      ...move,
+      ...(arm && at === 0 && !(carried(name) === name && name.toLowerCase().includes(arm.name.toLowerCase()))
+        ? { label: arm.name }
+        : {}),
+      weight,
+    }));
   return {
     ...foe,
     numbers: {
@@ -236,6 +247,7 @@ export function createRulesetCya(input: {
   });
   const openings: CyaOpening[] = [...(input.openings ?? [])];
   const provider = cyaRulesetProvider(input.definition, Object.fromEntries(input.party.map((one) => [one.id, one])))!;
+  provider.fighters.load(units);
   const names = new Map<string, number>();
   // (Sonnet Trophy playtest, 2026-12-26: "He fights anyway", and he was not in the fight.)
   input.allies?.forEach((one, at) => {
@@ -260,7 +272,13 @@ export function createRulesetCya(input: {
   input.foes.forEach((one, at) => {
     const kind = kinds.find((each) => each.id === one.kind);
     if (!kind) return;
-    const foe = cyaArmedFoe(cya, provider.fighters, kind, one.arms, one.name);
+    const foe = cyaArmedFoe(
+      cya,
+      provider.fighters,
+      cyaSteppedFoe(input.definition, kind, one.step),
+      one.arms,
+      one.name,
+    );
     const called = one.name?.trim() || foe.label;
     const same =
       input.foes.filter(
@@ -315,13 +333,133 @@ export function createRulesetCya(input: {
   return state;
 }
 
+/** One of the ruleset's kinds some steps better (or worse) at what it does and harder (or easier) to bring down. */
+export function cyaSteppedFoe(definition: RulesetDefinition, kind: RulesetCyaFoe, step = 0): RulesetCyaFoe {
+  const { cya, resolution, sheet } = definition;
+  if (!step || !cya) return kind;
+  // Of a hundred, a step is a part of the way. On small numbers one is much, so there every other step is one, and the
+  // steps between are only harder to bring down.
+  const hundred = resolution.kind === "roll-against" && resolution.dice.sides >= 100;
+  const skills = new Set(["any", ...sheet.skills.map((one) => one.id)]);
+  const better = (value: number) =>
+    hundred
+      ? Math.max(Math.min(value, 5), Math.min(Math.max(value, 95), value + 7 * step))
+      : value + Math.trunc(step / 2);
+  const numbers = Object.fromEntries(
+    Object.entries(kind.numbers).map(([id, value]) => [id, skills.has(id) ? better(value) : value]),
+  );
+  const boxes = step - Math.trunc(step / 2);
+  const stress = new Set(cya.health.how === "boxes" ? cya.health.kinds.map((one) => one.boxes) : []);
+  const health =
+    typeof kind.health !== "number"
+      ? Object.fromEntries(
+          Object.entries(kind.health).map(([id, count]) => [
+            id,
+            stress.has(id) && count > 0 ? Math.max(1, count + boxes) : count,
+          ]),
+        )
+      : cya.health.how === "steps"
+        ? Math.max(1, kind.health + step)
+        : // Made weaker they hit less often more than they fall sooner: at the full rate a fight was over in two rounds.
+          Math.max(1, Math.round(kind.health * (1 + (step < 0 ? 0.07 : 0.15) * step)));
+  return { ...kind, numbers, health };
+}
+
+/** How much of an even fight the foes come to, by the game's difficulty. An even one is lost about as often as won. */
+const FIGHT_SIZE: Readonly<Record<GameDifficulty, readonly [number, number]>> = {
+  casual: [0.25, 0.4],
+  normal: [0.4, 0.6],
+  hard: [0.6, 0.8],
+  brutal: [0.85, 1.1],
+};
+const STEPS = 6;
+/** How far up they go: one cultist against four is an easy fight, and stays one unless the game is meant to be hard. */
+const STEPS_UP: Readonly<Record<GameDifficulty, number>> = { casual: 0, normal: 2, hard: 4, brutal: STEPS };
+/** How far down: a hard game leaves the story's foes what they are. Three on Hard made weaker by four steps never laid a
+ *  hand on anybody (laptop check, 2026-12-30). */
+const STEPS_DOWN: Readonly<Record<GameDifficulty, number>> = { casual: 4, normal: 3, hard: 2, brutal: 1 };
+/** So many times an even fight is no fight, whatever the difficulty: they go down as far as it takes. */
+const HOPELESS = 1.8;
+/** Where nobody has health a danger is measured beside one member of the party, and wears them down more than it beats
+ *  them: half as many again as they are is what they can hardly take. */
+const DANGER = 1.5;
+/** Where aspects are invoked, a party that sets them up and pays for them is worth more than its plain blows, which is
+ *  all that is tried out: two Fate fights on Hard were won with one graze (laptop checks, 2026-12-30). */
+const INVOKES = 1.4;
+
+/**
+ * The foes of a story made as strong as the game's difficulty asks for: all by the same steps, so whoever leads stays the
+ * strongest. Who they are is never touched (a cultist turned into a frightened passer-by to make a fight easier; laptop
+ * check, 2026-12-30), and what is out of reach either way stays as the story has it.
+ */
+export async function cyaSizedFoes(
+  definition: RulesetDefinition,
+  party: readonly CyaRulesetMember[],
+  foes: readonly CyaRulesetFoe[],
+  difficulty: GameDifficulty,
+  /** Lets others have their turn between two counts, which take some work. */
+  rest: () => Promise<unknown> = async () => undefined,
+): Promise<CyaRulesetFoe[]> {
+  const { cya } = definition;
+  const kinds = cya ? cyaFoeKinds(cya) : [];
+  const standing = party.filter((one) => !one.out).length;
+  const known = foes.flatMap((foe) => {
+    const kind = kinds.find((one) => one.id === foe.kind);
+    return kind ? [{ foe, kind }] : [];
+  });
+  if (!cya || !standing || !known.length) return [...foes];
+  const even = cyaEvenNumber(definition, party);
+  const share = async (step: number) => {
+    const counted = new Map<string, number>();
+    let sum = 0;
+    for (const { foe, kind } of known) {
+      const stepped = cyaSteppedFoe(definition, kind, step);
+      if (!even) {
+        const usual = typeof kind.health === "number" ? kind.health : 1;
+        const now = typeof stepped.health === "number" ? stepped.health : 1;
+        // A grade has no threat of its own: it is as dangerous as it is long.
+        const threat = "threat" in kind ? Number(kind.threat) : usual / 3;
+        sum += (threat * now) / usual / (DANGER * standing);
+        continue;
+      }
+      const key = [foe.kind, ...(foe.arms ?? [])].join("|");
+      if (!counted.has(key)) {
+        counted.set(key, even(stepped, foe.arms, foe.name));
+        await rest();
+      }
+      sum += 1 / Math.max(0.05, counted.get(key)!) / (cya.invoke ? INVOKES : 1);
+    }
+    return sum;
+  };
+  const [low, high] = FIGHT_SIZE[difficulty];
+  const middle = (low + high) / 2;
+  const off = (one: number) => Math.abs(Math.log(one / middle));
+  let step = 0;
+  let now = await share(0);
+  const way = now < low ? 1 : now > high ? -1 : 0;
+  const most = way > 0 ? STEPS_UP[difficulty] : STEPS_DOWN[difficulty];
+  while (way && Math.abs(step) < (way < 0 && now > HOPELESS ? STEPS : most) && (way > 0 ? now < low : now > high)) {
+    const next = await share(step + way);
+    // Past what was asked for, and further off than before.
+    if ((way > 0 ? next > high : next < low) && off(next) >= off(now)) break;
+    step += way;
+    now = next;
+  }
+  if (!step) return [...foes];
+  // Whoever is too great to be met by chance is not made less than that.
+  return foes.map((foe) => {
+    const kind = kinds.find((one) => one.id === foe.kind);
+    return step < 0 && kind && "rare" in kind && kind.rare ? { ...foe } : { ...foe, step };
+  });
+}
+
 /** How many of one of the ruleset's kinds would be an even fight for this party, for whoever picks the foes of a fight
  *  before it is made: a kind at a time, since each takes some work. Null where nobody has health: there a danger says
  *  itself how long it is. */
 export function cyaEvenNumber(
   definition: RulesetDefinition,
   party: readonly CyaRulesetMember[],
-): ((kind: RulesetCyaFoe) => number) | null {
+): ((kind: RulesetCyaFoe, arms?: readonly string[], name?: string) => number) | null {
   const { cya } = definition;
   const standing = party.filter((one) => !one.out);
   if (!cya || cya.health.how === "steps" || !standing.length) return null;
@@ -337,9 +475,9 @@ export function cyaEvenNumber(
   const provider = cyaRulesetProvider(definition, Object.fromEntries(standing.map((one) => [one.id, one])));
   const foe = state?.units.find((one) => one.side === "foe");
   if (!state || !provider || !foe) return null;
-  return (kind) => {
+  return (kind, arms, name) => {
     foe.data = {};
-    asKind(foe, kind);
+    asKind(foe, arms?.length ? cyaArmedFoe(cya, provider.fighters, kind, arms, name) : kind);
     provider.fighters.refresh(foe);
     return provider.even(state);
   };
@@ -360,8 +498,12 @@ function asKind(unit: CyaUnit, kind: RulesetCyaFoe): void {
 function fallenBefore({ health, ends }: RulesetCya, live: ReturnType<CyaFighters["live"]>): CyaUnit["out"] {
   if (!live) return undefined;
   const has = (ids?: readonly string[]) => !!ids?.some((id) => live.conditions.find((one) => one.id === id)?.active);
-  // Lost for good before this fight: the wood has them, or their mind is gone. (Sonnet Trophy playtest, 2026-12-26)
-  const lost = ends?.find((one) => has(one.conditions));
+  // Lost for good before this fight: the wood has them, or their mind is gone.
+  const at = (id: string, end: "max" | "min") => {
+    const track = live.tracks.find((one) => one.id === id);
+    return !!track && (end === "max" ? track.value >= track.max : track.value <= track.min);
+  };
+  const lost = ends?.find((one) => has(one.conditions) || at(one.track, one.at));
   if (lost) return lost.out;
   if (health.how !== "pool") return undefined;
   if (has(health.dead)) return "dead";
@@ -373,6 +515,28 @@ function fallenBefore({ health, ends }: RulesetCya, live: ReturnType<CyaFighters
   const pool = live.pools.find((one) => one.key === health.pool);
   // Where health goes on below nothing, whoever has nothing left may still stand.
   return pool && pool.max > 0 && pool.value <= 0 && !health.below ? health.zero.out : undefined;
+}
+
+/** Takes over a sheet that may have changed since the last step: somebody whose health was written to nothing is down,
+ *  and somebody who was brought round stands. How else they left the fight stays. */
+export function refreshCyaUnit(cya: RulesetCya, fighters: CyaFighters, unit: CyaUnit, live: unknown): void {
+  const data = fighterData(unit);
+  const before = fallenBefore(cya, fighters.live(unit));
+  const held = fighters.live(unit)?.conditions.filter((one) => one.active) ?? [];
+  data.live = live as typeof data.live;
+  // What was taken off the sheet is off them in the fight too.
+  const on = new Set(fighters.live(unit)?.conditions.flatMap((one) => (one.active ? [one.id] : [])));
+  for (const { id } of held) if (!on.has(id)) delete data.on?.[id];
+  const now = fallenBefore(cya, fighters.live(unit));
+  const felled = (out: CyaUnit["out"]) => out === "down" || out === "dying" || out === "dead";
+  if (before !== now && (unit.out === before || (felled(unit.out) && felled(before)))) {
+    if (now) unit.out = now;
+    else {
+      delete unit.out;
+      delete data.steady;
+    }
+  }
+  fighters.refresh(unit);
 }
 
 /** The live half of everybody's sheet, as the fight has left it. */

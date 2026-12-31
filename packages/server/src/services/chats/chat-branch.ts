@@ -14,6 +14,8 @@ import {
 } from "@marinara-engine/shared";
 import { readRoleplayInterruption, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
 import { refreshChatMessageCounts } from "../storage/chat-message-counts.js";
+import { createGameEngineStateStorage } from "../storage/game-engine-state.storage.js";
+import { CYA_NAMESPACE } from "../game/cya-rules.js";
 import { createGameWorldSnapshotsStorage } from "../storage/game-world-snapshots.storage.js";
 import { createCharactersStorage } from "../storage/characters.storage.js";
 import { copyChatImageVersionsForBranch } from "../image/chat-image-variants.js";
@@ -56,7 +58,12 @@ export async function keepBranchNumbers(storage: ChatsStorage, groupId: string, 
 }
 
 export async function branchChat(db: DB, storage: ChatsStorage, chatId: string, requestBody: unknown) {
-  const sourceChat = await storage.getById(chatId);
+  // A Choose Your Action fight pays out of the bags with each step: both are read at one point.
+  const { sourceChat, fights } = await withChatMetadataPatchQueue(chatId, async () => {
+    const chat = await storage.getById(chatId);
+    const rows = chat?.mode === "game" ? await createGameEngineStateStorage(db).listForChat(chatId, CYA_NAMESPACE) : [];
+    return { sourceChat: chat, fights: rows };
+  });
   if (!sourceChat) throw new ChatRequestError(404, { error: "Chat not found" });
 
   const sourceMeta =
@@ -391,6 +398,13 @@ export async function branchChat(db: DB, storage: ChatsStorage, chatId: string, 
       ),
     };
   } else delete settingsToKeep.gameInventoryTurn;
+  // A Choose Your Action fight's people are kept under the message that started it: the copied one.
+  const cast = settingsToKeep.gameCyaCast as { anchor?: unknown } | null | undefined;
+  if (cast && typeof cast.anchor === "string") {
+    const anchor = sourceToBranchedMessageId.get(cast.anchor);
+    if (anchor) settingsToKeep.gameCyaCast = { ...cast, anchor };
+    else delete settingsToKeep.gameCyaCast;
+  }
   // #5406: `settingsToKeep` is the source metadata verbatim, which carries its
   // `metadataWriteOrdinals` mirror. Inherit the source's write-ordinal counter too, or the
   // branch's first allocation would come in BELOW the stamps it just copied and invert the
@@ -497,9 +511,7 @@ export async function branchChat(db: DB, storage: ChatsStorage, chatId: string, 
     const { createGameStateStorage } = await import("../storage/game-state.storage.js");
     const gameStateStore = createGameStateStorage(db);
     const gameEngineStore =
-      sourceChat.mode === "game" || sourceChat.mode === "conversation"
-        ? (await import("../storage/game-engine-state.storage.js")).createGameEngineStateStorage(db)
-        : null;
+      sourceChat.mode === "game" || sourceChat.mode === "conversation" ? createGameEngineStateStorage(db) : null;
 
     // Helpers to create snapshots re-keyed for the new branch.
     const copySnapshot = async (
@@ -614,8 +626,13 @@ export async function branchChat(db: DB, storage: ChatsStorage, chatId: string, 
             const engineSnapshots = await gameEngineStore.listByChatAndMessage(chatId, srcMsg.id, sourceSwipeIndex);
             // Reads are newest-first; replay oldest-first so the source-effective row wins dedupe.
             for (const engineSnapshot of engineSnapshots.reverse()) {
-              await copyEngineSnapshot(engineSnapshot, branchedMsgId, swipeIndex);
+              if (engineSnapshot.gameType !== CYA_NAMESPACE)
+                await copyEngineSnapshot(engineSnapshot, branchedMsgId, swipeIndex);
             }
+            // As read with the chat above, whatever was loaded or played since.
+            for (const fight of fights)
+              if (fight.messageId === srcMsg.id && fight.swipeIndex === sourceSwipeIndex)
+                await copyEngineSnapshot(fight, branchedMsgId, swipeIndex);
           }
         }
       }

@@ -34,7 +34,9 @@ import {
   type SheetCommandOutcome,
   type RulesetMaterialTaken,
   rulesetCardItems,
+  gameInventoryTellingStart,
   normalizeGameInventoryStacks,
+  readGameInventoryTurn,
   rulesetReadsItems,
   type GameInventoryStack,
   type RulesetItemBook,
@@ -58,6 +60,7 @@ import {
 import { createCharactersStorage } from "../storage/characters.storage.js";
 import { gamePartySheetRevision } from "./game-party-sheet.service.js";
 import { rollDieSecurely } from "./dice-rng.js";
+import { rulesetToldHeal } from "./ruleset-told-heal.service.js";
 import { gameClockMinutes } from "./time.service.js";
 import { buildPartyNpcId, isPartyNpcId } from "../generation/game-party-utils.js";
 import { loadRulesetCatalogEntries } from "./ruleset-catalog.service.js";
@@ -89,6 +92,8 @@ export interface GameRulesetSheetContext {
   clock?: number;
   /** The failed dying saves the Engine has thrown in a fight told in the story, by lookup name. */
   savesFailed?: Record<string, number>;
+  /** The counters this reply's own checks brought to an end they stay at (1.880), by lookup name. */
+  ended?: Record<string, Record<string, number>>;
   /** The commands the Engine wrote for a round of a told fight, which its own dice settled. */
   engineTags?: string[];
 }
@@ -264,8 +269,6 @@ export async function loadGameRulesetSheetContext(
    *  it puts on or takes off counts on the sheets its commands read (an Amulet of Health put on, then
    *  a heal to the new maximum, in one reply). */
   reply?: { content: string; party: GameInventoryParty },
-  /** What the party carries, where that is not what the game has now: a reply told anew starts from its turn's bag. */
-  carried?: GameInventoryStack[],
 ): Promise<GameRulesetSheetContext | null> {
   const chat = await createChatsStorage(db).getById(chatId);
   if (!chat) return null;
@@ -288,7 +291,7 @@ export async function loadGameRulesetSheetContext(
   const clock = gameClockMinutes(meta.gameTime);
   const away = await cardsAwayFromParty(db, chatId, turnMeta, built, chat.personaId);
   // What each one carries, where the ruleset reads items (1.337): a rest's dice read Pell's Teapot.
-  const stacks = carried ?? normalizeGameInventoryStacks(meta.gameInventory);
+  const stacks = await gameInventoryTurnStart(db, meta, regenerateMessageId);
   // And which items the reply uses heal their user, so the sheet commands do not heal them again.
   const usesItems = !!reply && replyUsesItem(reply.content);
   let itemHealsUser: ((item: string) => boolean) | undefined;
@@ -598,6 +601,12 @@ export function applyGameRulesetSheetTurn(
       catalogs,
       // A rest that brings on what a condition does with it (1.260) rolls real dice.
       roll: rollDieSecurely,
+      ...(catalogs
+        ? {
+            abilityHeals: (healer, target, use) =>
+              rulesetToldHeal(context.definition, catalogs, healer, target, use, rollDieSecurely),
+          }
+        : {}),
     });
     for (const outcome of applied.outcomes) {
       if (!outcome.ok) logger.warn("[game/sheet] Refused for %s: %s (%s)", outcome.who, outcome.reason, outcome.tag);
@@ -749,6 +758,23 @@ export async function rulesetAdvancementTurnStart(
     ...metadata,
     ...advancementMetadata(projectAdvancementCards(metadata, messages, messages.slice(0, index)), metadata),
   };
+}
+
+/** What the party carries as a turn begins: for a reply told anew, before what its last telling took or gave. */
+export async function gameInventoryTurnStart(
+  db: DB,
+  metadata: Record<string, unknown>,
+  messageId?: string | null,
+): Promise<GameInventoryStack[]> {
+  const now = normalizeGameInventoryStacks(metadata.gameInventory);
+  const told = messageId ? await createChatsStorage(db).getMessage(messageId) : null;
+  if (!told) return now;
+  return gameInventoryTellingStart(readGameInventoryTurn(metadata.gameInventoryTurn), now, {
+    kind: "regenerate",
+    messageId: told.id,
+    replaced: told.activeSwipeIndex ?? 0,
+    replacedContent: typeof told.content === "string" ? told.content : "",
+  }).start;
 }
 
 /** Called with the metadata and message queues held. Selecting or removing an older telling must

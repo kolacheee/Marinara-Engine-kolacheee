@@ -168,6 +168,17 @@ assert.equal(
   false,
 );
 
+assert.equal(
+  thinkingOnlyReplyPromotable({
+    chatMode: "game",
+    reasoningRequested: true,
+    finishReason: null,
+    providerThinking: "\u200b**Reads the ledger****Works the cord loose****Examining the first leaf**",
+  }),
+  false,
+  "the titles of a thought summary are no reply",
+);
+
 // A plan written with no <think> block and no "Plan:" label still leaves the scene when it names what is hidden
 // (Haiku opened with "Location / Stakes / Hidden" and gave the secret away).
 {
@@ -454,3 +465,16 @@ assert.equal(
 );
 assert.equal(unclosedThinking("<think>plan</think>\nThe gate opens."), null);
 assert.equal(unclosedThinking("The gate opens."), null);
+
+// All a relay kept of the thinking: its titles in a row (a game's reply after a fight, 2026-12-30). None of it is story.
+{
+  const titles = "\u200b**Bridging the timeline gap****Stabilizing the injured patient****Inspecting the dead adept**";
+  assert.equal(extractLeadingGmPlanning(titles).content, "");
+  assert.equal(
+    extractLeadingGmPlanning(`[world: clock="2" result="ok"]${titles}`).content,
+    '[world: clock="2" result="ok"]',
+  );
+  assert.equal(extractLeadingGmPlanning(`${titles}\n\nRain on the slipway.`).content, "Rain on the slipway.");
+  const scene = "**Evening** falls over **Running Water**, and nobody speaks.";
+  assert.equal(extractLeadingGmPlanning(scene).content, scene);
+}

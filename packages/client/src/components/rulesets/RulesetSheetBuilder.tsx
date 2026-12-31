@@ -301,6 +301,7 @@ export function RulesetSheetBuilder({
   onApply,
   outsideGame = false,
   gearNote = false,
+  levelUp = false,
 }: {
   definition: RulesetDefinition;
   layerOptions?: RulesetLayerOptions;
@@ -313,12 +314,23 @@ export function RulesetSheetBuilder({
   outsideGame?: boolean;
   /** Armor and weapons wait on a game's Starting gear, so armor class here counts none worn. */
   gearNote?: boolean;
+  /** Opened to take a level that is earned: at the step that raises it, not at the first. */
+  levelUp?: boolean;
 }) {
   const { t } = useUiTranslation();
   // The ruleset's own words in the player's language (1.811): shown only, never written to the sheet.
   const rt = useRulesetText();
   const builder = definition.sheet.builder!;
-  const [stepId, setStepId] = useState(builder.steps[0]!.id);
+  const [stepId, setStepId] = useState(() => {
+    const grows = levelUp ? definition.sheet.advancement : undefined;
+    const have = grows?.due?.have.field;
+    const raises = builder.steps.find(
+      (each) =>
+        each.kind === "fields" &&
+        each.fields.some((field) => field !== have && grows?.fields?.includes(field) === true),
+    );
+    return (raises ?? builder.steps[0]!).id;
+  });
   const [freeEdit, setFreeEdit] = useState(false);
   // A rows step's "roll all" (hit point rolls) while its throws are out, and whether one failed.
   const [allRolling, setAllRolling] = useState(false);

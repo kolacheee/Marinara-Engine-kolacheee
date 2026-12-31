@@ -43,8 +43,8 @@ export interface CyaUnit {
   /** Conditions, wounds and what else is on them, in the rules' words. */
   marks: string[];
   /** What waits on their next roll, and what it comes from: "−1d + 1 Dark", "Closes in". */
-  leans?: { by: string; from: string }[];
-  /** Somebody has hold of them, and their next turn is lost: who, and the move they did it with. */
+  leans?: { by: string; from: string; /** On every roll until their next turn. */ turn?: true }[];
+  /** Somebody has hold of them: a foe loses its next turn, one of the party can only act against who holds them. */
   held?: { id: string; with: string };
   /** Where they stand: a zone's id, "front" or "back". Absent where the rules ask nothing of it. */
   at?: string;
@@ -108,6 +108,8 @@ export interface CyaRoll {
   against?: number;
   /** The rules' name for the result ("Hard success"). */
   result?: string;
+  /** The roll made it, but a better result was needed (a shot from far away). */
+  short?: boolean;
   good?: boolean;
   /** How many of the faces, at the end, are dark dice. */
   dark?: number;
@@ -159,8 +161,12 @@ export interface CyaOption {
   /** What it costs and how likely it is, in words the rules use. "worst:2d6" is two dice, of which the lower counts. */
   cost?: string;
   chance?: string;
+  /** What it makes of the chance of what it is added to. */
+  makes?: string;
   /** Why it cannot be picked now. */
   off?: string;
+  /** What is added to an action counts only against these of its targets. */
+  only?: string[];
   /** Whoever picks it may say it in their own words: how they leave, what the wound is. */
   words?: "optional";
 }
@@ -171,7 +177,17 @@ export interface CyaAction extends Omit<CyaOption, "words"> {
   group: "attack" | "act" | "opening" | "talk" | "item" | "leave";
   uses: "main" | "bonus" | "free";
   /** Whom it may be aimed at, and how many of them. Absent: nobody is picked. */
-  targets?: { ids: string[]; min: number; max: number };
+  targets?: {
+    ids: string[];
+    min: number;
+    max: number;
+    /** Those of them it reaches only after a step to where they are, which is made with it. */
+    walk?: string[];
+    /** How likely it is against one of them, where that is not the action's own `chance`: in the same words. */
+    chance?: Record<string, string>;
+    /** The chance to hit each of them, in percent, and what a hit does, where the rules know both beforehand. */
+    odds?: Record<string, { hit: number; damage: number }>;
+  };
   /** Things to add to it: a risked die, a stance, a push. */
   extras?: CyaOption[];
   /** The player says it in their own words: an aspect's name, a stunt. */
@@ -261,12 +277,16 @@ export interface CyaProvider {
   round?(ctx: CyaContext): void;
   /** What a fighter may do now. The turn's own budget is applied by the caller. */
   actions(ctx: CyaContext, unit: CyaUnit): CyaAction[];
+  /** Whether everything that was picked can be paid for together. Without it, it can. */
+  covers?(ctx: CyaContext, unit: CyaUnit, action: CyaAction, pick: CyaPick): boolean;
   /** What somebody not run by the player does, or null to end the turn. */
   choose(ctx: CyaContext, unit: CyaUnit, actions: CyaAction[]): CyaPick | null;
   /** Plays an action that `actions` offered. May ask. */
   act(ctx: CyaContext, unit: CyaUnit, action: CyaAction, pick: CyaPick): void;
   /** Goes on with the option picked. May ask again. */
   answer(ctx: CyaContext, asking: CyaAsking, option: CyaOption, words?: string): void;
+  /** Whether an option that was offered can still be paid for. Without it, it can. */
+  payable?(ctx: CyaContext, asking: CyaAsking, option: CyaOption): boolean;
   /** What somebody not run by the player answers. */
   decide(ctx: CyaContext, asking: CyaAsking, options: CyaOption[]): string;
   /** Whether the fight is over. Asked after every step; without it, a side with nobody left ends it. */

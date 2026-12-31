@@ -391,14 +391,15 @@ function cardOf(definition: RulesetDefinition, roll: CyaRoll, name: string, deal
   };
 }
 
+const rollText = ({ total, against }: CyaRoll) => `${total}${against === undefined ? "" : ` against ${against}`}`;
+
 /** A foe's throw with what it was thrown against: a number, what the other side threw, or both. */
 function thrownText(own: CyaRoll, other: CyaRoll | undefined, name: string): string {
-  const of = ({ total, against }: CyaRoll) => `${total}${against === undefined ? "" : ` against ${against}`}`;
-  if (!other) return own.against === undefined ? "" : `rolled ${of(own)}`;
+  if (!other) return own.against === undefined ? "" : `rolled ${rollText(own)}`;
   // Each thrown against the other: said once.
   if (own.against === other.total && other.against === own.total)
     return `rolled ${own.total} against ${name}'s ${other.label} ${other.total}`;
-  return `rolled ${of(own)}, ${name}'s ${other.label} ${of(other)}`;
+  return `rolled ${rollText(own)}, ${name}'s ${other.label} ${rollText(other)}`;
 }
 
 const OUT: Record<string, string> = {
@@ -437,10 +438,13 @@ function saidOf(
     if (code === "succeeds") return [`${attack ? "hit" : "works"}${as}`];
     if (code === "ties") return [`a tie${rolled ? ` (${rolled})` : ""}`];
     if (code === "fails" || code === "fails_alone") return [`${attack ? "miss" : "fails"}${as}`];
-    if (code === "answered")
+    if (code === "answered") {
+      // One of the party's own roll has its dice card. What it lost to is said nowhere else.
+      const beatenBy = rolled || (other && foe(other.who) ? `${other.label} rolled ${rollText(other)}` : "");
       return [
-        `${nameOf(entry.target)} turns it aside${values.answer ? ` with ${values.answer}` : ""}${rolled ? ` (${rolled})` : ""}`,
+        `${nameOf(entry.target)} turns it aside${values.answer ? ` with ${values.answer}` : ""}${beatenBy ? ` (${beatenBy})` : ""}`,
       ];
+    }
     if (code === "harm" || code === "harm_rolled") return foe(actor) ? [] : [`${who} takes ${values.amount} harm`];
     if (code === "armored" || code === "armor_held") return [`${who}'s armor stops it`];
     if (code === "unhurt") return [`${who} is not hurt`];

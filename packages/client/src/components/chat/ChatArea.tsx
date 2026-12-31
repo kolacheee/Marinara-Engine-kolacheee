@@ -276,7 +276,7 @@ import { useChatCovered, useFirstRunSlotTaken } from "../../lib/first-run-queue"
 import { HoldMessageTip } from "../overhaul/HoldMessageTip";
 import { useCombatScreenStore } from "../../stores/combat-screen.store";
 import { readChatHelpMode } from "../../lib/chat-help-events";
-import { isMessageHiddenFromUser } from "../../lib/chat-message-visibility";
+import { isMessageHiddenFromUser, isUndoneByCheckpoint, isVisibleGameMessage } from "../../lib/chat-message-visibility";
 import { findGroupGreetingIds, GroupGreetingIdsContext } from "../../lib/group-greetings";
 import { useStableCallback } from "../../hooks/use-stable-callback";
 import { Spinner } from "../ui/Spinner";
@@ -1348,6 +1348,7 @@ const LocalChatArea = memo(function LocalChatArea({
       const detail = (event as CustomEvent<IllustratorPromptReviewRequest>).detail;
       if (!detail?.chatId || !detail.item || !detail.resultData) return;
       if (detail.chatId !== useChatStore.getState().activeChatId) return;
+      event.preventDefault(); // Tells the run that its review is taken.
       setIllustratorPromptReviewSubmitting(false);
       setIllustratorPromptReview(detail);
     };
@@ -1452,7 +1453,7 @@ const LocalChatArea = memo(function LocalChatArea({
           ...(promptTemplateId ? { agentPromptTemplateIds: { illustrator: promptTemplateId } } : {}),
           ...(prompt ? { illustratorRequest: prompt } : {}),
           ...castOptions,
-        }).then(() => undefined);
+        });
       }
       const resultData = { prompt, characters: [] };
       if (prompt && useUIStore.getState().reviewImagePromptsBeforeSend) {
@@ -1475,7 +1476,7 @@ const LocalChatArea = memo(function LocalChatArea({
         illustratorMessageRange: messageRange,
         ...(prompt ? { illustratorPromptReviewOverride: { prompt, subjectOnly: true, resultData } } : {}),
         ...castOptions,
-      }).then(() => undefined);
+      });
     },
     [activeChatId, localizeUi, retryAgents],
   );
@@ -2247,7 +2248,7 @@ const LocalChatArea = memo(function LocalChatArea({
             ]);
             if (reviewOpened) closeRoleplayVideoPromptReview(null);
             const reviewedPrompt = overrides?.[0]?.prompt.trim();
-            if (!reviewedPrompt) return;
+            if (!reviewedPrompt) return false;
             payload.promptOverride = reviewedPrompt;
           }
         }
@@ -2261,9 +2262,13 @@ const LocalChatArea = memo(function LocalChatArea({
           // Still only: the retry must not make a clip of its own (Clips only, or Pictures and clips choosing one),
           // or this one action would pay for two.
           let drawnGalleryImageId: string | null = null;
+          let reviewing = false;
           const drawn = await retryAgents(activeChatId, ["illustrator"], {
             illustratorRetryTargets: ["illustration"],
             illustratorStillOnly: true,
+            onPromptReview: () => {
+              reviewing = true;
+            },
             onIllustration: (galleryImageId) => {
               drawnGalleryImageId ??= galleryImageId;
             },
@@ -2278,7 +2283,7 @@ const LocalChatArea = memo(function LocalChatArea({
               : {}),
           });
           if (drawn) await animateDrawnPicture(drawnGalleryImageId);
-          return;
+          return drawn || reviewing;
         }
         void queryClient.invalidateQueries({ queryKey: chatKeys.messages(activeChatId) });
         void queryClient.invalidateQueries({ queryKey: galleryKeys.sceneVideos(activeChatId) });
@@ -4686,6 +4691,17 @@ const LocalChatArea = memo(function LocalChatArea({
     fetchNextPage();
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
+  // A game shows its last reply. Where a loaded save undid a whole page of turns, that reply is on an older one.
+  useEffect(() => {
+    if (!isGameChat || !messages?.length || !hasNextPage || isFetchingNextPage) return;
+    if (
+      !messages.some(
+        (m) => ["assistant", "narrator"].includes(m.role) && !isUndoneByCheckpoint(m) && isVisibleGameMessage(m),
+      )
+    )
+      void fetchNextPage();
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage, isGameChat, messages]);
+
   // Home on the first loaded message (the key handler above): load one older page, then focus its first message.
   const focusFirstAfterLoadRef = useRef<HTMLElement | null>(null);
   loadEarlierRef.current =
@@ -5234,7 +5250,7 @@ const LocalChatArea = memo(function LocalChatArea({
               onGenerateBackground={handleGenerateRoleplayBackground}
               // The Gallery's Video button makes a clip of the latest reply, like /video. The Gallery waits for it (its
               // busy state blocks a second click) and shows any error.
-              onGenerateVideo={() => handleRoleplayVideo()}
+              onGenerateVideo={async () => void (await handleRoleplayVideo())}
               onRoleplayVideo={handleRoleplayVideo}
               onAnimateImage={(image) => handleGenerateRoleplaySceneVideo({ galleryImageId: image.id })}
               onWizardFinish={handleWizardFinish}

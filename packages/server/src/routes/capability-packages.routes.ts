@@ -18,6 +18,7 @@ import {
   PACKAGE_UPDATE_DECLINE_RATE_LIMIT,
   RULESET_LANGUAGE_RATE_LIMIT,
 } from "../middleware/rate-limit.js";
+import { installExperienceRulesets } from "../services/game/experience-rulesets.service.js";
 import { openRulesetCatalog, openRulesetLocale } from "../services/game/ruleset-catalog.service.js";
 import { readRulesetRegistry } from "../services/game/ruleset-registry.service.js";
 import {
@@ -391,7 +392,11 @@ export async function capabilityPackagesRoutes(app: FastifyInstance) {
     }
     try {
       const installed = await capabilityPackageManager.installExperienceFile(body);
-      return { ...installed, usesDecisions: false };
+      return {
+        ...installed,
+        usesDecisions: false,
+        rulesetInstalls: await installExperienceRulesets(app.db, installed.id),
+      };
     } catch (error) {
       if (error instanceof ExperienceFileError) return reply.status(400).send({ error: error.message });
       throw error;

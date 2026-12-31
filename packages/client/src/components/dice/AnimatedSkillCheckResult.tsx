@@ -19,6 +19,7 @@ interface AnimatedSkillCheckResultProps {
   className?: string;
 }
 
+/** "Perception check" and "Dexterity save" say themselves what they are. */
 const SAYS_CHECK = /\b(?:roll|check|save|throw|test|attack)$/iu;
 
 function resultLabel(result: SkillCheckResult, localizeUi: (key: string) => string): string {
@@ -228,6 +229,7 @@ export function AnimatedSkillCheckResult({
         <AnimatedDiceRoll
           notation={result.dice ?? `${result.rolls.length}d20`}
           // Dice of minus, blank and plus are Fate's, and are called that.
+          darkFrom={result.dark ? result.rolls.length - result.dark : undefined}
           called={result.faces?.join() === "-1,0,1" ? `${result.rolls.length}dF` : undefined}
           rolls={result.rolls}
           modifier={result.modifier}

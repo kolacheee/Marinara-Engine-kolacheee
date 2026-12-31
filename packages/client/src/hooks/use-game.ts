@@ -26,6 +26,7 @@ import { isOverhaulLook } from "../stores/overhaul.store";
 import type {
   WorldWareTrade,
   GameActiveState,
+  GameState,
   GameMap,
   GameInitialSetupLabels,
   GameSetupConfig,
@@ -976,6 +977,7 @@ export function useSyncGameState(activeChatId: string, chatMeta: Record<string, 
   }, [activeChatId]);
 
   // Sync metadata into the game store
+  const storedWidgetsRef = useRef<string | null>(null);
   useEffect(() => {
     if (!chatMeta.gameId) return;
     const state = useGameModeStore.getState();
@@ -1023,9 +1025,12 @@ export function useSyncGameState(activeChatId: string, chatMeta: Record<string, 
       ? normalizeHudWidgets(chatMeta.gameWidgetState as HudWidget[])
       : null;
     const blueprintWidgets = Array.isArray(bp?.hudWidgets) ? normalizeHudWidgets(bp.hudWidgets) : null;
+    // A loaded save from before the widgets first changed has none stored: they are the ones the game began with again.
+    const cleared = !persistedWidgets && storedWidgetsRef.current === activeChatId;
+    storedWidgetsRef.current = persistedWidgets ? activeChatId : null;
     const nextWidgets =
       persistedWidgets ??
-      (activeGameChanged || activeSessionChanged || state.hudWidgets.length === 0 ? blueprintWidgets : null);
+      (activeGameChanged || activeSessionChanged || cleared || state.hudWidgets.length === 0 ? blueprintWidgets : null);
 
     if (nextWidgets) {
       const nextSignature = getHudWidgetStateSignature(nextWidgets);
@@ -1501,6 +1506,13 @@ export function useOverworldCraft() {
         ...data.body,
         ...(data.at ? { at: data.at } : {}),
       }),
+    // A night's rest, a shop's price: the sheets and the purse as they stand now. (They showed the old numbers until the
+    // page was loaded again.)
+    onSuccess: async (_res, { chatId }) => {
+      const fresh = await api.get<GameState | null>(`/chats/${chatId}/game-state`).catch(() => null);
+      if (fresh && useGameStateStore.getState().current?.chatId === chatId)
+        useGameStateStore.getState().setGameState(fresh);
+    },
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
       qc.invalidateQueries({ queryKey: gameKeys.overworld(variables.chatId) });
@@ -1722,6 +1734,7 @@ export function useTownVisit() {
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: gameKeys.town(variables.chatId) });
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+      void qc.invalidateQueries({ queryKey: ["game-company", variables.chatId, "quests"] });
     },
   });
 }
@@ -1795,6 +1808,7 @@ export function useDungeonWalk() {
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: gameKeys.dungeonMap(variables.chatId) });
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+      void qc.invalidateQueries({ queryKey: ["game-company", variables.chatId, "quests"] });
     },
   });
 }
@@ -1818,6 +1832,7 @@ export function useDungeonMeet() {
     },
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+      void qc.invalidateQueries({ queryKey: ["game-company", variables.chatId, "quests"] });
     },
   });
 }
@@ -1849,6 +1864,7 @@ export function useDungeonThing() {
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: gameKeys.dungeonMap(variables.chatId) });
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+      void qc.invalidateQueries({ queryKey: ["game-company", variables.chatId, "quests"] });
     },
   });
 }
@@ -1862,6 +1878,7 @@ export function useDungeonLeave() {
     onSettled: async (_res, _error, variables) => {
       // The chat first: a ladder up into a town says where in it the party stands before the town is drawn.
       await qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+      void qc.invalidateQueries({ queryKey: ["game-company", variables.chatId, "quests"] });
       await qc.invalidateQueries({ queryKey: gameKeys.dungeonMap(variables.chatId) });
     },
   });

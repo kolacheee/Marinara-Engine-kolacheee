@@ -720,6 +720,9 @@ function begin(
       // Riders where their mounts are, or off them (1.496).
       syncMounts(ctx);
       leaveWithCallers(ctx);
+      // A hold that ends with distance ends once the step has moved them apart, however it did (1.879): a
+      // shoved, pulled or teleported grappler's grip, or one taken from too far.
+      endsAway(ctx);
       for (const end of ctx.harmEndings.splice(0)) end();
       // What an alteration costs its user's health, once what it changed was cast (1.415).
       for (const one of ctx.backlash?.splice(0) ?? []) {
@@ -15261,6 +15264,17 @@ function standingAtStart(
         skipped.push(`${caster.name}'s ${action.label} has no valid target, so it is skipped.`);
         continue;
       }
+      // Used in the story already, and on them still: paid for there, so it is not done and paid for again.
+      const puts = done.applies ?? [];
+      if (
+        one.kept === undefined &&
+        puts.length > 0 &&
+        targets.every((target) => {
+          const holds = new Set(rulesetCombatConditions(definition, target));
+          return puts.every((entry) => holds.has(entry.condition));
+        })
+      )
+        continue;
       const before = caster.sheet?.live;
       if (!pay(caster, action, one.kept)) {
         if (caster.sheet && before !== undefined) caster.sheet.live = before;
@@ -20878,8 +20892,10 @@ function resolveActionBodyIn(
             : 1;
         let steppedBack = false;
         let underAnswer: { label: string; dice: number; rolls: number[]; successes: number } | undefined;
-        if (defending) {
-          let against = defending.value + guarded.defense + moved + (action.aim?.defense ?? 0);
+        const defends = defending ? defending.value + guarded.defense + moved + (action.aim?.defense ?? 0) : 0;
+        // A number that something on them took to nothing (an all-out attack) is no defense: not even its critical counts.
+        if (defending && defends + (defending.retreat ?? 0) > 0) {
+          let against = defends;
           const rolls = throwOwnDice(ctx, target, "saves", dice.count, dice.sides);
           const answers = (at: number) =>
             sumOf(rolls) < under!.fumble && (sumOf(rolls) <= under!.critical || sumOf(rolls) <= at);
@@ -23683,6 +23699,7 @@ export function rulesetEncounterSummary(
         const now = health(combatant);
         const felled =
           combatant.defeated && combatant.harmedBy ? rulesetCombatant(state, combatant.harmedBy) : undefined;
+        const tier = combat?.threat?.tiers.find((one) => one.id === combatant.block?.tier)?.label;
         return {
           id: combatant.id,
           name: combatant.name,
@@ -23693,6 +23710,7 @@ export function rulesetEncounterSummary(
           ...(combatant.knockedOut ? { knockedOut: true as const } : {}),
           ...(combatant.away?.surrendered ? { surrendered: true as const } : {}),
           ...(felled ? { felledBy: felled.name } : {}),
+          ...(tier ? { tier } : {}),
         };
       }),
     ...(state.board?.broken?.length ? { broken: [...state.board.broken] } : {}),

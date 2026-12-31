@@ -52,13 +52,21 @@ assert.ok(prompt.user.includes(`${home.id}-e1: Wren Harrow, ferryman`), "it is t
 assert.ok(prompt.user.includes(`${home.id}: ${home.name}`));
 
 // People: ids go on from the maker's, empty fields fall away.
-const people = ask("people", { people: [{ place: home.id, name: "Odo Marl", role: "bargee", sex: "man", leads: "" }] });
+const people = ask("people", {
+  people: [{ place: home.id, name: "Odo Marl", role: "bargee", sex: "man", secret: "He sank it.", leads: "" }],
+});
 assert.ok(people.ok && "people" in people.value);
 assert.deepEqual(people.value.people, [
-  { id: `${home.id}-e2`, placeId: home.id, name: "Odo Marl", role: "bargee", sex: "man" },
+  { id: `${home.id}-e2`, placeId: home.id, name: "Odo Marl", role: "bargee", sex: "man", secret: "He sank it." },
 ]);
 const nowhere = ask("people", { people: [{ place: "zz9", name: "Odo Marl" }] });
 assert.ok(!nowhere.ok && /no place "zz9"/.test(nowhere.issues.join(" ")));
+
+// A whole world's description may speak of nobody; an ask for people may not come back empty.
+const described = { part: "people" as const, ask: "A quiet river country.", game: plain, story: null };
+assert.ok(readWrittenWorldPart({ ...described, described: true }, { people: [] }).ok);
+assert.ok(!readWrittenWorldPart(described, { people: [] }).ok);
+assert.match(buildWorldPartPrompt({ ...described, described: true }).system, /Make nobody else/);
 
 // Places: a village off to the east stands on land of its own, an inn inside its settlement.
 const places = ask("places", {

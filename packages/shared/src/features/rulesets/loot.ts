@@ -34,19 +34,27 @@ const inSetting = (definition: RulesetDefinition, item: RulesetCatalogItem | nul
 };
 
 /** A sum of days of plain food in the game's own money: the largest coin that says it with two or more. */
-function worthInCoins(
+export function rulesetWorthInMoney(
   definition: RulesetDefinition,
-  coins: readonly RulesetItemBookEntry[],
   days: number,
-): { coin: RulesetItemBookEntry; count: number } | undefined {
+): { unit: { id: string; label: string; one?: string }; count: number } | undefined {
   const { plainDay, currencies } = definition.items ?? {};
   const units = currencies?.find((family) => family.units.some((unit) => unit.id === plainDay?.unit))?.units;
   const day = units?.find((unit) => unit.id === plainDay?.unit);
   if (!plainDay || !units || !day) return undefined;
   const sum = Math.max(1, days * plainDay.amount * day.value);
   const unit = [...units].sort((a, b) => b.value - a.value).find((one) => one.value * 2 <= sum) ?? day;
-  const coin = coins.find((one) => one.entry.id === unit.id);
-  return coin && { coin, count: Math.max(1, Math.round(sum / unit.value)) };
+  return { unit, count: Math.max(1, Math.round(sum / unit.value)) };
+}
+
+function worthInCoins(
+  definition: RulesetDefinition,
+  coins: readonly RulesetItemBookEntry[],
+  days: number,
+): { coin: RulesetItemBookEntry; count: number } | undefined {
+  const paid = rulesetWorthInMoney(definition, days);
+  const coin = paid && coins.find((one) => one.entry.id === paid.unit.id);
+  return coin && { coin, count: paid.count };
 }
 
 /**

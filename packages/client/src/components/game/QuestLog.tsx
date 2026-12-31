@@ -104,6 +104,12 @@ export function QuestLog({ chatId, turnKey }: { chatId: string; turnKey: string 
         ) : (
           <p className="mt-1 text-white/85">{quest.goal}</p>
         )}
+        {quest.reached ? (
+          <p className="mt-1 flex items-center gap-1 text-white/85">
+            <CircleCheck size={12} aria-hidden="true" className="shrink-0" />
+            {t("game.quests.reached")}
+          </p>
+        ) : null}
         {quest.note ? <p className="mt-1">{quest.note}</p> : null}
         <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-white/50">
           {quest.from ? (

@@ -149,6 +149,19 @@ assert.equal(
   assert.equal(shown("rowsKept", { count: 2, list: "Bonds" }), "Only the first 2 rows of Bonds were kept.");
   assert.match(shown("points", { name: "Goblin", points: 1, actions: "Bite" }), / 1 point between turns /);
   assert.match(shown("points", { name: "Goblin", points: 2, actions: "Bite" }), / 2 points between turns /);
+  // A creature of two words keeps both: the count is the number alone.
+  assert.match(
+    shown("bandCut", {
+      count: 2,
+      creature: "Security drone",
+      worth: 33,
+      step: "Hard",
+      budget: 30,
+      few: 1,
+      names: "Salvage Droid",
+    }),
+    /^2 Security drone are too many/,
+  );
   assert.match(shown("damageTypesDropped", { count: 2, key: "resists" }), /^2 damage types .* were dropped/);
 }
 

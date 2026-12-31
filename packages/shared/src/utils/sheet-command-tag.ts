@@ -36,8 +36,11 @@ export interface ParsedSheetCommandTag {
    *  left out of `op`. Only the ruleset says whether that condition takes one (1.860), so whoever applies it
    *  judges. */
   badValue?: string;
-  /** Who or what did this harm, as the Game Master names it: told to the player beside the wound, never read by a rule. */
+  /** Who or what did this harm or healing, as the Game Master names it: told to the player beside the wound. Healing
+   *  from an ability used in the same reply is rolled by the Engine. */
   from?: string;
+  /** Healing from an ability with no number said: only the Engine's own roll can fill it in. */
+  unsaid?: true;
   /** What the Engine's own dying save came to, told to the player beside what it changed. */
   thrown?: number;
 }
@@ -109,7 +112,8 @@ export function parseSheetCommandTagBody(body: string): ParsedSheetCommandTag {
   };
   const name = readOpName(values.get("op"));
   if (!name) return parsed;
-  const from = name === "damage" ? values.get("from")?.trim().slice(0, MAX_WHO_LENGTH) : undefined;
+  const from =
+    name === "damage" || name === "restore" ? values.get("from")?.trim().slice(0, MAX_WHO_LENGTH) : undefined;
   if (from) parsed.from = from;
   const thrown = name === "track" || name === "restore" ? readInteger(values.get("thrown")) : null;
   if (thrown !== null) parsed.thrown = thrown;
@@ -132,6 +136,9 @@ export function parseSheetCommandTagBody(body: string): ParsedSheetCommandTag {
       return { ...parsed, op: { op: "damage", track, kind, amount, ...(box !== null ? { box } : {}) } };
     }
     const pool = values.get("pool")?.trim();
+    // Told that the Engine rolls it, a Game Master leaves the number out.
+    if (name === "restore" && from && !values.get("amount")?.trim())
+      return { ...parsed, unsaid: true, op: { op: name, pool: pool ?? "", amount: 0 } };
     if (amount === null) return parsed;
     // Harm, a heal or a shield that names no pool is health's, which the sheet pass fills in from
     // the ruleset (`op="damage" amount="1"`). A spend has to say what it spends.
@@ -383,7 +390,7 @@ export function serializeSheetCommandTag(
   } else {
     if (input.who) attribute("who", input.who);
     attribute("op", op.op);
-    if (op.op === "damage" && input.from) attribute("from", input.from);
+    if ((op.op === "damage" || op.op === "restore") && input.from) attribute("from", input.from);
     if (op.op === "damage" && "track" in op) {
       attribute("track", op.track);
       if (op.kind) attribute("kind", op.kind);

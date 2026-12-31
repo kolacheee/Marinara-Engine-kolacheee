@@ -2692,6 +2692,31 @@ export function marinaraBestiaryMenu(
   }));
 }
 
+/** How far above the party the story may still name a kind of creature it is not offered. */
+const TOLD_BEYOND = 6;
+
+/**
+ * The setting's other families, for a story that has one the menu leaves out: those that live elsewhere, and those that
+ * start a few levels above the party, each as it is at its first level. A huge troll before a party of level 1 was built
+ * as a boar, for no giant was on the list.
+ */
+export function marinaraBestiaryBeyond(
+  setting: MarinaraBestiarySetting,
+  partyLevel: number,
+  menu: ReadonlyArray<{ familyId: string }>,
+): ReturnType<typeof marinaraBestiaryMenu> {
+  const level = Math.max(1, Math.min(MARINARA_LEVEL_CAP, Math.round(partyLevel)));
+  const listed = new Set(menu.map((one) => one.familyId));
+  const found: ReturnType<typeof marinaraBestiaryMenu> = [];
+  for (let at = level; at <= Math.min(MARINARA_LEVEL_CAP, level + TOLD_BEYOND); at++)
+    for (const one of marinaraBestiaryMenu(setting, at))
+      if (!listed.has(one.familyId)) {
+        listed.add(one.familyId);
+        found.push(one);
+      }
+  return found;
+}
+
 const DEMOTE: Record<MarinaraEnemyTier, MarinaraEnemyTier | null> = {
   boss: "elite",
   elite: "standard",

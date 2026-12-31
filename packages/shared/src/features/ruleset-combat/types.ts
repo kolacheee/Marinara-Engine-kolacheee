@@ -5474,6 +5474,8 @@ export interface RulesetEncounterSummary {
     surrendered?: true;
     /** The name of whoever's blow took it down. */
     felledBy?: string;
+    /** The threat tier it fought as, by its label. */
+    tier?: string;
   }>;
   /** What was broken on the board (1.316), by label, in the order it broke. */
   broken?: string[];

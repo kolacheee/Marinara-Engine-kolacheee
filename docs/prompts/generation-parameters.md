@@ -40,6 +40,8 @@ Each numeric parameter has an input box and, except **Min P**, a Send switch (se
 
 **Reasoning effort** tells a thinking-capable model, one that works through a problem in hidden steps first, how much to reason before it answers. The choices are **Off**, **Low**, **Medium**, **High**, **Extra high** and **Maximum**. Gemini Helium also has **Minimal**. If the model does not take your level, Marinara sends the nearest one it takes. After you pick a model, the buttons are named after the level that model gets, so **Maximum** can show as **Max**, **Extra high** or **High**. OpenRouter, NanoGPT and Mistral report the levels of each model in their model list, and the buttons follow that list.
 
+In Game Mode, the reply right after a fight uses **Medium** unless you set a level yourself: the fight is already written down, and a long thought would only keep you waiting.
+
 - With the Send switch on, **Off** asks the service to turn thinking off, when the model is known to support that. Some models cannot turn thinking off and may still return reasoning. Choose a non-reasoning model when thinking must be absent.
 - With the Send switch off, no reasoning preference is sent, and the service uses its own default.
 

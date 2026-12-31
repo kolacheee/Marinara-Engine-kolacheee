@@ -20,7 +20,7 @@ const { narratedFightNow, narratedRound } =
 const { askedFor, askedOfEach, heldRead, toldFoesHeld, toldRoundText, writeToldRound } =
   await import("../../../packages/server/src/services/game/narrated-round.service.js");
 
-const { withAskedBuy } = await import("../../../packages/server/src/services/game/asked-buys.js");
+const { withAskedBuy, withPaidCheckOnce } = await import("../../../packages/server/src/services/game/asked-buys.js");
 
 const parsed = parseRulesetDefinition(
   JSON.parse(readFileSync(new URL("../../../docs/development/ruleset-5e-2014.example.json", import.meta.url), "utf8")),
@@ -455,6 +455,19 @@ assert.equal(
   assert.match(withAskedBuy(check, pays, "I spend some luck on it.", "Ada"), /buy="luck"/u);
   assert.match(withAskedBuy(check.replace("]", ' who="Bo"]'), pays, "I invoke my aspect.", "Ada"), /who="Bo"\]/u);
 }
+// So do the points that buy a sure success, unless the reply took them another way.
+{
+  const pays = {
+    resolution: { kind: "dice-pool", spend: [{ pool: "willpower", amount: 1, successes: 1, perCheck: 1 }] },
+    sheet: { live: { pools: [{ id: "willpower", label: "Willpower" }] } },
+  } as unknown as RulesetDefinition;
+  const check = '[skill_check: skill="Investigation" dc="2"]';
+  const said = "I take a slow breath and spend a point of Willpower, then study the photographs.";
+  assert.match(withAskedBuy(check, pays, said, "Ada"), /dc="2" spend="willpower:1"\]/u);
+  assert.equal(withAskedBuy(check, pays, "My willpower is spent.", "Ada"), check);
+  const took = `[sheet: who="Ada" op="spend" pool="Willpower" amount="1"]${check}`;
+  assert.equal(withAskedBuy(took, pays, said, "Ada"), took);
+}
 // A sentence that goes on about a friend is the friend's, not the player's character's.
 {
   const two = [
@@ -572,6 +585,67 @@ assert.ok(askedFor("ada casts ray of frost at it", "Ray of Frost"));
     `${act("Wand", one!.name)} ${act("Wand", one!.name)} [inventory: action="use" item="Wand" who="Ada"]`,
   );
   assert.deepEqual(wand.items, [{ stack, name: "Wand", taken: 0, charges: 1 }]);
+  // One slot pays for one further action, however often the reply asks for it, and for none once it is spent.
+  const surging = structuredClone(quiet);
+  surging.party[0]!.actions = [
+    { ...own("Hit", {}), main: true },
+    { ...own("Bolt", { own: [spend] }), main: undefined },
+    { ...own("Surge", { own: [spend] }), side: "self", more: true, main: undefined },
+  ];
+  const [hit, surge] = [act("Hit", one!.name), act("Surge")];
+  const left = (reply: string) => writeToldRound(surging, reply).shown.foes[0]!.left;
+  assert.equal(left(`${surge} ${surge} ${hit} ${hit} ${hit} ${hit}`), 8);
+  assert.equal(left(`${act("Bolt", one!.name)} ${hit} ${hit} ${hit} ${hit} ${surge}`), 8);
+  // A buff written twice is paid once, and what an earlier action gives back pays too.
+  const ample = structuredClone(surging);
+  ample.party[0]!.pools = new Map([["slots", { value: 2, max: 4 }]]);
+  ample.party[0]!.actions.push({
+    ...own("Buff", { own: [spend] }),
+    side: "self",
+    main: undefined,
+    throws: [{ at: new Map(), own: [spend] }],
+  });
+  // What comes to nothing for want of points is not counted as used either.
+  const once = structuredClone(ample);
+  Object.assign(
+    once.party[0]!.actions.find(({ label }) => label === "Surge")!,
+    { limited: "surge" },
+  );
+  assert.match(writeToldRound(once, surge).content, /used surge 1/u);
+  once.party[0]!.pools = new Map([["slots", { value: 0, max: 4 }]]);
+  assert.doesNotMatch(writeToldRound(once, surge).content, /used surge/u);
+  const four = `${hit} ${hit} ${hit} ${hit}`;
+  assert.equal(writeToldRound(ample, `${act("Buff")} ${act("Buff")} ${surge} ${four}`).shown.foes[0]!.left, 8);
+  const back = '[sheet: who="Ada" op="restore" pool="Slots" amount="1"]';
+  const effect = { said: "", harm: 0, sheet: [back], cards: [] };
+  surging.party[0]!.actions.push({
+    ...own("Recover", {}),
+    side: "self",
+    main: undefined,
+    throws: [{ at: new Map([[surging.party[0]!.id, effect]]), own: [] }],
+  });
+  assert.equal(left(`${act("Recover")} ${act("Recover")} ${surge} ${four}`), 8);
+  assert.equal(left(`${act("Recover")} ${act("Bolt", one!.name)} ${surge} ${four}`), 5);
+  // What only a further action nobody paid for gave back pays for nobody else's.
+  const [ada, bo] = [surging.party[0]!, structuredClone(surging.party[0]!)];
+  const lent = { ...effect, sheet: [back.replace("Ada", "Bo")] };
+  Object.assign(bo, { id: "bo", name: "Bo" });
+  for (const action of bo.actions)
+    for (const thrown of action.throws) thrown.own = thrown.own?.map((tag) => tag.replace("Ada", "Bo"));
+  ada.actions.push({
+    ...own("Lend", {}),
+    side: "friend",
+    main: true,
+    throws: [{ at: new Map([["bo", lent]]), own: [] }],
+  });
+  surging.party = [ada, bo];
+  surging.foes[0]!.value = surging.foes[0]!.max = 100;
+  const bos = (reply: string) => reply.replaceAll('who="Ada"', 'who="Bo"');
+  const bolt = act("Bolt", one!.name);
+  assert.equal(
+    left(`${bolt} ${bos(bolt)} ${hit} ${hit} ${hit} ${act("Lend", "Bo")} ${surge} ${bos(`${surge} ${four}`)}`),
+    100 - 8 * 3,
+  );
   // Later throws of one action are made with less in the item already, which counts once.
   const spare = structuredClone(quiet);
   const shots = [5, 4, 3].map((from) => ({ ...swing(1), item: { ...item, from, by: 1 } }));
@@ -600,3 +674,14 @@ assert.ok(askedFor("ada casts ray of frost at it", "Ray of Frost"));
   assert.equal(two!.id, quiet.foes[1]!.id);
 }
 console.log("narrated round: ok");
+
+// A check paid for and written twice is rolled, and charged, once.
+{
+  const paid = '[skill_check: skill="Athletics" dc="1" with="Dexterity" spend="willpower:1"]';
+  const free = '[skill_check: skill="Athletics" dc="1" with="Dexterity"]';
+  assert.equal(withPaidCheckOnce(`She leaps. ${paid} Wind. ${paid} Done.`, "Ada"), `She leaps. ${paid} Wind.  Done.`);
+  assert.equal(withPaidCheckOnce(`${free} ${paid}`, "Ada"), `${paid} `);
+  assert.equal(withPaidCheckOnce(`${free} ${free}`, "Ada"), `${free} ${free}`);
+  const branch = paid.replace("]", ' branch="leap"]');
+  assert.equal(withPaidCheckOnce(`${paid} ${branch}`, "Ada"), ` ${branch}`);
+}

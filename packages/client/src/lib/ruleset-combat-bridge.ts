@@ -187,9 +187,15 @@ export function rulesetCombatRecapLines(definition: RulesetDefinition, summary: 
   const earned = (definition.sheet.advancement?.fields ?? [])
     .map((id) => definition.sheet.fields.find((field) => field.id === id))
     .find((field) => field?.type === "number" && /^(?:xp|exp|experience)\b/iu.test(`${field.id} ${field.label}`));
+  // Reckoned by what each was in the fight, and shared: 75 for two foes went to each of two people whole, and a foe
+  // that fought as CR 1/2 was counted as less (Sonnet D&D playtest, 2026-12-30).
+  const ranked = summary.enemies.filter((enemy) => enemy.tier);
   if (earned && summary.outcome === "victory" && summary.enemies.length > 0)
     lines.push(
-      `Experience: this win earns ${earned.label} by the ruleset's own rules, for the beaten and, where those rules count it, for the treasure found. Give it in this reply, to each party member who fought, with [sheet: who="Name" op="advance" field="${earned.label}" by="N"], and say so if it brings somebody to a new level.`,
+      ...(ranked.length
+        ? [`They fought as: ${ranked.map((enemy) => `${enemy.name}, ${enemy.tier}`).join("; ")}. Reckon by these.`]
+        : []),
+      `Experience: this win earns ${earned.label} by the ruleset's own rules, for the beaten and, where those rules count it, for the treasure found. Where the rules share the total among those who fought, divide it before you write it: "by" is one person's own share. Give it in this reply, to each party member who fought, with [sheet: who="Name" op="advance" field="${earned.label}" by="N"], and say so if it brings somebody to a new level.`,
     );
   // A dying kept as a number goes on once the fight is over, by checks the Game Master runs.
   const fading = members.filter((member) => !member.dead && (member.dyingValue?.dying ?? 0) > 0);

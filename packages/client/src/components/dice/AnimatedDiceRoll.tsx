@@ -15,6 +15,8 @@ type DiceRollMode = "chat" | "game" | "compact";
 interface AnimatedDiceRollProps extends DiceRollResult {
   /** What the dice are called, where that is not their notation. */
   called?: string;
+  /** Where the dark dice of a pool begin: from there to the last one. */
+  darkFrom?: number;
   accentColor?: string;
   /** Tints the card by outcome when no explicit accent is given. */
   tone?: Tone;
@@ -63,6 +65,7 @@ export function diceThrowStarts(
 export function AnimatedDiceRoll({
   notation,
   called = notation,
+  darkFrom,
   rolls,
   modifier,
   total,
@@ -241,6 +244,7 @@ export function AnimatedDiceRoll({
                   index={index}
                   emphasized={emphasized}
                   hero={isHero}
+                  className={darkFrom !== undefined && index >= darkFrom ? "dice-glyph--dark" : undefined}
                 />
               );
             })}

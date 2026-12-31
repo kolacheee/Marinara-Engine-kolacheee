@@ -28,7 +28,6 @@ import {
   pickFallbackBackgroundTag,
 } from "./game-image-prompts.js";
 import { loadImageGenerationUserSettings, type ImageGenerationSize } from "../image/image-generation-settings.js";
-import { resolveConnectionImageDefaults, resolveConnectionImageQuality } from "../image/image-generation-defaults.js";
 import { resolveImagePromptReviewSize } from "../image/image-prompt-review.js";
 import { createPromptOverridesStorage } from "../storage/prompt-overrides.storage.js";
 import { compactImagePromptInstructions } from "../sidecar/scene-analyzer.js";
@@ -38,6 +37,7 @@ import { logger, logDebugOverride, debugJson } from "../../lib/logger.js";
 import { npcStoryProfilesForReview, npcStoryProfilesFromRequest } from "./npc-story-profile.js";
 import {
   buildBackgroundProviderPrompt,
+  gameImageRequestFields,
   resolveSceneIllustrationReferenceImageLimit,
   buildSceneIllustrationProviderPrompt,
   buildNpcPortraitProviderPrompt,
@@ -81,7 +81,10 @@ import {
   GAME_ASSET_GENERATION_TIMEOUT_MS,
   acquireGameAssetGenerationLock,
 } from "./game-generation-runtime.js";
-import { resolveImageConnectionFallback } from "../generation/media-connection-fallback.js";
+import {
+  resolveImageConnectionFallback,
+  resolveReferenceImageConnection,
+} from "../generation/media-connection-fallback.js";
 import { getAssetManifest } from "./asset-manifest.service.js";
 import { addGeneratedIllustrationToGallery } from "./game-scene-media.js";
 import type { DB } from "../../db/connection.js";
@@ -119,22 +122,14 @@ export function createGameAssets(db: DB) {
     const portraitSize: ImageGenerationSize = input.imageSizes?.portrait ?? imageSettings.portrait;
     const styleProfiles = imageSettings.styleProfiles;
 
-    const imgModel = imgConn.model || "";
-    const imgBaseUrl = imgConn.baseUrl || "https://image.pollinations.ai";
-    const imgApiKey = imgConn.apiKey || "";
-    const imgSource = (imgConn as any).imageGenerationSource || imgModel;
-    const imgComfyWorkflow = imgConn.comfyuiWorkflow || undefined;
-    const imgServiceHint = imgConn.imageService || imgSource;
-    const imgEndpointId = imgConn.imageEndpointId || undefined;
-    const imgDefaults = resolveConnectionImageDefaults(imgConn);
-    const imgQuality = resolveConnectionImageQuality(imgConn);
-    const previewSizeFor = (prompt: string, size: ImageGenerationSize) =>
+    const imageRequest = gameImageRequestFields(imgConn);
+    const previewSizeFor = (prompt: string, size: ImageGenerationSize, connection = imgConn) =>
       resolveImagePromptReviewSize({
-        connection: imgConn,
+        connection,
         prompt,
         width: size.width,
         height: size.height,
-        imageDefaults: imgDefaults,
+        imageDefaults: gameImageRequestFields(connection).imgDefaults,
       });
     const promptOverridesStorage = createPromptOverridesStorage(db);
     const promptOverrideById = new Map(
@@ -211,15 +206,7 @@ export function createGameAssets(db: DB) {
         currentTimeOfDay: latestImageState?.time ?? null,
         worldOverview: (meta.gameWorldOverview as string | undefined) ?? null,
         artStyle,
-        imgSource,
-        imgModel,
-        imgBaseUrl,
-        imgApiKey,
-        imgService: imgServiceHint,
-        imgEndpointId,
-        imgComfyWorkflow,
-        imgDefaults,
-        imgQuality,
+        ...imageRequest,
         styleProfiles,
         styleProfileId,
         promptOverridesStorage,
@@ -322,12 +309,10 @@ export function createGameAssets(db: DB) {
           characters: illustration.characters,
         };
         const promptOverride = promptOverrideById.get(gameImagePromptReviewId("illustration", illustrationReviewKey));
-        const referenceImageLimit = resolveSceneIllustrationReferenceImageLimit({
-          imgSource,
-          imgModel,
-          imgBaseUrl,
-          imgService: imgServiceHint,
-        });
+        const referenceConnection = await resolveReferenceImageConnection(connections, imgConn);
+        const referenceImageLimit = resolveSceneIllustrationReferenceImageLimit(
+          gameImageRequestFields(referenceConnection),
+        );
         const ownerSpatialProjection = await resolveOwnerSpatialProjection(input.chatId, {}, meta);
         const spatialLocationReferenceImage = await resolveSpatialLocationReferenceImage({
           db: db,
@@ -355,6 +340,8 @@ export function createGameAssets(db: DB) {
             referenceImageLimit,
           ),
         };
+        // A scene that shows nobody with a picture, and no pinned place, sends none and stays on the game's connection.
+        const drawingConnection = illustrationAssets.referenceImages.length > 0 ? referenceConnection : imgConn;
         const compiledReviewPrompt = await buildSceneIllustrationProviderPrompt({
           chatId: input.chatId,
           title: illustration.title,
@@ -369,15 +356,7 @@ export function createGameAssets(db: DB) {
           imagePromptInstructions,
           referenceImages: illustrationAssets.referenceImages,
           locationReferenceImageAttached: spatialLocationReferenceImage != null,
-          imgSource,
-          imgModel,
-          imgBaseUrl,
-          imgApiKey,
-          imgService: imgServiceHint,
-          imgEndpointId,
-          imgComfyWorkflow,
-          imgDefaults,
-          imgQuality,
+          ...gameImageRequestFields(drawingConnection),
           styleProfiles,
           styleProfileId,
           promptOverridesStorage,
@@ -387,7 +366,7 @@ export function createGameAssets(db: DB) {
           negativePromptOverride: promptOverride?.negativePrompt,
           preserveFullScenePrompt: true,
         });
-        const previewSize = previewSizeFor(compiledReviewPrompt.prompt, backgroundSize);
+        const previewSize = previewSizeFor(compiledReviewPrompt.prompt, backgroundSize, drawingConnection);
         items.push({
           id: gameImagePromptReviewId("illustration", illustrationReviewKey),
           kind: "illustration",
@@ -479,15 +458,7 @@ export function createGameAssets(db: DB) {
               trimmedStringOrNull(presentCharacter?.pronouns) ??
               storyProfile?.pronouns,
             artStyle,
-            imgSource,
-            imgModel,
-            imgBaseUrl,
-            imgApiKey,
-            imgService: imgServiceHint,
-            imgEndpointId,
-            imgComfyWorkflow,
-            imgDefaults,
-            imgQuality,
+            ...imageRequest,
             styleProfiles,
             styleProfileId,
             promptOverridesStorage,
@@ -594,15 +565,7 @@ export function createGameAssets(db: DB) {
         };
       }
 
-      const imgModel = imgConn.model || "";
-      const imgBaseUrl = imgConn.baseUrl || "https://image.pollinations.ai";
-      const imgApiKey = imgConn.apiKey || "";
-      const imgSource = (imgConn as any).imageGenerationSource || imgModel;
-      const imgComfyWorkflow = imgConn.comfyuiWorkflow || undefined;
-      const imgServiceHint = imgConn.imageService || imgSource;
-      const imgEndpointId = imgConn.imageEndpointId || undefined;
-      const imgDefaults = resolveConnectionImageDefaults(imgConn);
-      const imgQuality = resolveConnectionImageQuality(imgConn);
+      const imageRequest = gameImageRequestFields(imgConn);
       const imgFallback = await resolveImageConnectionFallback(connections, imgConn.id);
 
       const setupCfg = meta.gameSetupConfig as Record<string, unknown> | null;
@@ -685,15 +648,7 @@ export function createGameAssets(db: DB) {
           currentTimeOfDay: sky?.time ?? null,
           worldOverview: (meta.gameWorldOverview as string | undefined) ?? null,
           artStyle,
-          imgSource,
-          imgModel,
-          imgBaseUrl,
-          imgApiKey,
-          imgService: imgServiceHint,
-          imgEndpointId,
-          imgComfyWorkflow,
-          imgDefaults,
-          imgQuality,
+          ...imageRequest,
           imgFallback,
           styleProfiles,
           styleProfileId,
@@ -820,12 +775,10 @@ export function createGameAssets(db: DB) {
             );
           }
           const promptOverride = promptOverrideById.get(gameImagePromptReviewId("illustration", illustrationReviewKey));
-          const referenceImageLimit = resolveSceneIllustrationReferenceImageLimit({
-            imgSource,
-            imgModel,
-            imgBaseUrl,
-            imgService: imgServiceHint,
-          });
+          const referenceConnection = await resolveReferenceImageConnection(connections, imgConn);
+          const referenceImageLimit = resolveSceneIllustrationReferenceImageLimit(
+            gameImageRequestFields(referenceConnection),
+          );
           const ownerSpatialProjection = await resolveOwnerSpatialProjection(input.chatId, {}, meta);
           const spatialLocationReferenceImage = await resolveSpatialLocationReferenceImage({
             db: db,
@@ -863,6 +816,11 @@ export function createGameAssets(db: DB) {
               referenceImageLimit,
             );
           }
+          const drawingConnection = illustrationAssets.referenceImages.length > 0 ? referenceConnection : imgConn;
+          const illustrationRequest = {
+            ...gameImageRequestFields(drawingConnection),
+            imgFallback: await resolveImageConnectionFallback(connections, drawingConnection.id),
+          };
           const illustrationCount = normalizeIllustratorImagesPerGeneration(meta.illustratorImagesPerGeneration);
           const generatedTags: string[] = [];
           for (let variantIndex = 0; variantIndex < illustrationCount; variantIndex += 1) {
@@ -885,16 +843,7 @@ export function createGameAssets(db: DB) {
               imagePromptInstructions,
               referenceImages: illustrationAssets.referenceImages,
               locationReferenceImageAttached: spatialLocationReferenceImage != null,
-              imgSource,
-              imgModel,
-              imgBaseUrl,
-              imgApiKey,
-              imgService: imgServiceHint,
-              imgEndpointId,
-              imgComfyWorkflow,
-              imgDefaults,
-              imgQuality,
-              imgFallback,
+              ...illustrationRequest,
               styleProfiles,
               styleProfileId,
               debugLog: debugLogsEnabled ? debugLog : undefined,
@@ -917,11 +866,11 @@ export function createGameAssets(db: DB) {
               chatId: input.chatId,
               tag,
               illustration,
-              model: imgModel,
+              model: illustrationRequest.imgModel,
               prompt: sentIllustrationPrompt,
               generation: buildChatImageGenerationRecord({
                 prompt: sentIllustrationPrompt,
-                connectionId: imgConn.id,
+                connectionId: drawingConnection.id,
                 negativePrompt: sentIllustrationNegativePrompt,
                 referenceCharacterIds: illustrationAssets.referenceCharacterIds,
                 referencePersonaId: illustrationAssets.referencePersonaId,
@@ -1045,15 +994,7 @@ export function createGameAssets(db: DB) {
                   trimmedStringOrNull(presentCharacter?.pronouns) ??
                   storyProfile?.pronouns,
                 artStyle,
-                imgSource,
-                imgModel,
-                imgBaseUrl,
-                imgApiKey,
-                imgService: imgServiceHint,
-                imgEndpointId,
-                imgComfyWorkflow,
-                imgDefaults,
-                imgQuality,
+                ...imageRequest,
                 imgFallback,
                 styleProfiles,
                 styleProfileId,

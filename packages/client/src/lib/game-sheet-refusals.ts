@@ -1,5 +1,5 @@
 // ──────────────────────────────────────────────
-// Sheet commands the Engine refused in a turn, as one line for the narration
+// Sheet commands of a turn, as lines for the narration: the ones the Engine refused, and the wounds
 //
 // Its own module, so the Game surface reads it without loading the ruleset sheet and its editor
 // (GameRulesetSheet), which load only when a party sheet or character sheet shows (panel 4 #12).
@@ -18,6 +18,7 @@ const SHEET_REFUSAL_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "bad-amount": "game.ruleset.sheet.refusal.badAmount",
   "no-temp": "game.ruleset.sheet.refusal.noTemp",
   "unknown-track": "game.ruleset.sheet.refusal.unknownTrack",
+  "just-filled": "game.ruleset.sheet.refusal.justFilled",
   "wrong-track": "game.ruleset.sheet.refusal.wrongTrack",
   "unknown-kind": "game.ruleset.sheet.refusal.unknownKind",
   "no-box": "game.ruleset.sheet.refusal.noBox",

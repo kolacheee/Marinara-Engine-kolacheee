@@ -22,6 +22,7 @@ import {
   rulesetEncounterBudget,
   type GameDifficulty,
   rulesetActionAvailable,
+  rulesetPaymentPools,
   rulesetActionPrice,
   rulesetConditionEconomy,
   rulesetSealedApart,
@@ -3206,9 +3207,19 @@ const rollerFor = (fight: RulesetFightState) => rulesetCombatRoller(fight.encoun
 export const rulesetFightSpares = (state: Pick<CombatDirectorState, "outcome" | "rulesetFight">): boolean =>
   !!state.outcome && !!state.rulesetFight && !state.rulesetFight.deadly;
 
+/** What lays somebody on the ground until they stand up. With the fight over they do: one lay prone through the night and
+ *  into the next fight (Sonnet D&D playtest, 2026-12-30). */
+const lyingDown = (definition: RulesetDefinition): ReadonlySet<string> =>
+  new Set(
+    (definition.combat?.conditions ?? []).flatMap((one) =>
+      one.effects?.includes("half-move-to-stand") ? [one.condition] : [],
+    ),
+  );
+
 /** The party's sheets as a lost fight that spares them leaves them. */
 export function rulesetFightSparedStates(definition: RulesetDefinition, fight: RulesetFightState): RulesetLiveStates {
   const live = rulesetFightLiveStates(fight);
+  const lying = lyingDown(definition);
   for (const combatant of fight.encounter.combatants) {
     const key = normalizeCharacterLookupName(combatant.name);
     if (combatant.side !== "party" || !live[key]) continue;
@@ -3221,6 +3232,11 @@ export function rulesetFightSparedStates(definition: RulesetDefinition, fight: R
       continue;
     }
     live[key] = rulesetSparedLive(definition, combatant.sheet.build, live[key], combatant.sheet.items) ?? live[key];
+    const held = live[key]!.conditions;
+    if (!held?.some((id) => lying.has(id))) continue;
+    const { conditions: _held, ...rest } = live[key]!;
+    const kept = held.filter((id) => !lying.has(id));
+    live[key] = { ...rest, ...(kept.length ? { conditions: kept } : {}) };
   }
   return live;
 }
@@ -3252,11 +3268,13 @@ function rulesetSparedSummary(
   summary: RulesetEncounterSummary,
 ): RulesetEncounterSummary {
   const live = rulesetFightSparedStates(definition, fight);
+  const lying = lyingDown(definition);
   return {
     ...summary,
     party: summary.party.map((member) => {
       const sheet = fight.encounter.combatants.find((one) => one.id === member.id)?.sheet;
-      if (member.called || (!member.dead && !member.down && member.health > 0)) return member;
+      if (member.called || (!member.dead && !member.down && member.health > 0))
+        return { ...member, conditions: member.conditions.filter((condition) => !lying.has(condition)) };
       const { dead: _dead, dyingValue: _dying, ...rest } = member;
       if (!sheet) return { ...rest, health: 1, down: false, dying: false, stable: false, spared: true as const };
       const stored = live[normalizeCharacterLookupName(member.name)];
@@ -4012,6 +4030,28 @@ function rulesetPaidLevelMatters(action: RulesetCombatAction): boolean {
   );
 }
 
+/** What somebody could do but for its price, by name: a spell simply gone from the menu once its slots were spent looked
+ *  like one never learned (D&D playtest, 2026-12-30). What waits for a moment of its own is not on the menu anyway. */
+function rulesetSpentOut(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  actor: RulesetCombatant,
+): string[] {
+  const names = actor.actions
+    .filter(
+      (action) =>
+        !!action.use &&
+        !action.reaction &&
+        !action.beforeFight &&
+        !action.itemUse &&
+        rulesetActionAvailable(actor, action, encounter, definition) &&
+        !planRulesetCombatCost(definition, actor, action) &&
+        !rulesetPaymentPools(definition, actor, action).length,
+    )
+    .map((action) => action.label);
+  return [...new Set(names)].slice(0, 12);
+}
+
 /** What the sheet calls each pool, by id ("3rd-level slots" for `slots_3`), for a menu to show. */
 function rulesetPoolLabels(definition: RulesetDefinition, pools: string[]): Record<string, string> {
   const labels: Record<string, string> = {};
@@ -4448,7 +4488,10 @@ function rulesetViewOf(
             : {}),
         }
       : actor && !over && controller === "manual" && !state.window && theirs(actor.id)
-        ? { options: rulesetRangeMenu(definition, acting, actor.id, rulesetMenu(definition, acting, actor.id)) }
+        ? {
+            options: rulesetRangeMenu(definition, acting, actor.id, rulesetMenu(definition, acting, actor.id)),
+            ...((names) => (names.length ? { spentOut: names } : {}))(rulesetSpentOut(definition, acting, actor)),
+          }
         : {}),
     ...(rulesetCombatIsSymbol(definition.combat) ? { spends: { choose: !!fight.chooseSpends } } : {}),
     events: fight.events.map((entry) => ({ seq: entry.seq, event: entry.event })),

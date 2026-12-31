@@ -1838,12 +1838,19 @@ export function RulesetCombatMenu({
       />
     </>
   ) : (
-    shown?.groups.map((group) => (
-      <section key={group.key} aria-label={group.label}>
-        {shown.groups.length > 1 && <h4>{group.label}</h4>}
-        <ul>{group.options.map((option) => row(option, group.rowLabel?.(option)))}</ul>
-      </section>
-    ))
+    <>
+      {shown?.groups.map((group) => (
+        <section key={group.key} aria-label={group.label}>
+          {shown.groups.length > 1 && <h4>{group.label}</h4>}
+          <ul>{group.options.map((option) => row(option, group.rowLabel?.(option)))}</ul>
+        </section>
+      ))}
+      {shown?.kind === "ability" && !!view.spentOut?.length && (
+        <p className="gm-idea-does gm-muted" data-spent-out>
+          {t("game.combat.ruleset.menu.spentOut", { names: view.spentOut.join(", ") })}
+        </p>
+      )}
+    </>
   );
   const stepped = step?.option ?? dropping;
   // Nothing to press while a square is picked: the window is one line, out of the way of the board.

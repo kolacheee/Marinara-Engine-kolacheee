@@ -2,16 +2,16 @@
 // every wound, point and condition back on the sheets as it happens.
 import {
   createRulesetCya,
-  cyaEvenNumber,
+  cyaSizedFoes,
+  normalizeGameDifficulty,
   cyaFoeKinds,
   cyaRulesetLives,
+  refreshCyaUnit,
   cyaRulesetProvider,
   dungeonAreaNumberAt,
-  fighterData,
   gameDungeonMapFromMetadata,
   normalizeCharacterLookupName,
   type CyaRulesetFoe,
-  type CyaRulesetMember,
   type CyaState,
   rulesetDreadFaced,
   type RulesetLiveStates,
@@ -23,7 +23,15 @@ import { resolveVisibleGameStateAnchor } from "../../routes/generate/generate-ro
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { createGameStateStorage, parseStoredRulesetLive } from "../storage/game-state.storage.js";
 import { cyaCastPrompt, cyaLandOpenings, readCyaCast, type CyaCast } from "./cya-cast.service.js";
-import { cyaCastKept, CyaRefused, cyaStoryBefore, type CyaGame, type CyaRules, type CyaTable } from "./cya-rules.js";
+import {
+  cyaCastKept,
+  CyaRefused,
+  cyaStillThere,
+  cyaStoryBefore,
+  type CyaGame,
+  type CyaRules,
+  type CyaTable,
+} from "./cya-rules.js";
 import {
   dungeonFightAsTold,
   dungeonHeldHere,
@@ -32,6 +40,7 @@ import {
   rulesetDungeonOpponents,
   toldFightPromptText,
 } from "./dungeon-spawns.service.js";
+import { applyGameInventoryChangeHeld } from "./game-inventory.service.js";
 import { writeGameRulesetLive } from "./game-item-use.service.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { rulesetWildOpponents } from "./region-spawns.service.js";
@@ -108,21 +117,6 @@ function standsIn(game: CyaGame): string | undefined {
     : `The party stands in ${here} now, and that is where this fight is. If the story's last page is set somewhere else, they have left it since: nobody and nothing of it is here. Take then who or what could be waiting in this place.`;
 }
 
-/** How many of each kind would be an even fight for the party as it stands, a few kinds at a time so nobody else waits. */
-async function evenNumbers(
-  definition: NonNullable<CyaGame["definition"]>,
-  party: readonly CyaRulesetMember[],
-): Promise<Record<string, number> | undefined> {
-  const count = cyaEvenNumber(definition, party);
-  if (!count) return undefined;
-  const even: Record<string, number> = {};
-  for (const kind of cyaFoeKinds(definition.cya!)) {
-    even[kind.id] = count(kind);
-    await new Promise((done) => setImmediate(done));
-  }
-  return even;
-}
-
 export const cyaRulesetRules: CyaRules = {
   id: "ruleset",
   plays: (game) => !!game.definition?.cya,
@@ -157,7 +151,6 @@ export const cyaRulesetRules: CyaRules = {
         sheets.cards.map((card) => card.name),
         given,
         told && (told.length || settled) ? [toldFightPromptText(told), place].filter(Boolean).join("\n") : place,
-        given?.length ? undefined : await evenNumbers(definition!, members),
       );
       // Asked again at once only where the first answer came soon: the player has a button to try it again.
       const began = Date.now();
@@ -172,6 +165,15 @@ export const cyaRulesetRules: CyaRules = {
           );
         else logger.warn("[game/cya] chatId=%s: %s", chatId, asked.error);
       }
+      // Foes of the story are as strong as the game's difficulty has them; those of a road or a room were picked by it.
+      if (cast && !given?.length)
+        cast.foes = await cyaSizedFoes(
+          definition!,
+          members,
+          cast.foes,
+          normalizeGameDifficulty((meta.gameSetupConfig as { difficulty?: unknown } | undefined)?.difficulty),
+          () => new Promise((done) => setImmediate(done)),
+        );
       if (!cast && settled) cast = { foes: settled.foes, openings: [] };
     }
     if (!cast)
@@ -190,6 +192,9 @@ export const cyaRulesetRules: CyaRules = {
     }));
     // The player plays their own character, and the companions too where the setup says so.
     const setup = (meta.gameSetupConfig ?? {}) as { playerRunsCompanions?: boolean };
+    const own = sheets.cards.findIndex(
+      (card) => !!sheets.playerName && nameKey(card.name) === nameKey(sheets.playerName),
+    );
     const state = createRulesetCya({
       id: `${chatId}:${game.anchor}`,
       seed: Math.floor(Math.random() * 0x7fffffff),
@@ -197,7 +202,7 @@ export const cyaRulesetRules: CyaRules = {
       party: sheets.cards.map((card, at) => ({
         ...members[at]!,
         card: card.name,
-        run: at === 0 || setup.playerRunsCompanions === true ? ("player" as const) : ("auto" as const),
+        run: at === Math.max(0, own) || setup.playerRunsCompanions === true ? ("player" as const) : ("auto" as const),
         faced: facing.flatMap(({ kind, by }) =>
           by.some((who) => nameKey(who ?? sheets.playerName ?? sheets.cards[0]!.name) === nameKey(card.name))
             ? [kind]
@@ -218,13 +223,17 @@ export const cyaRulesetRules: CyaRules = {
     if (state.units.every((unit) => unit.side === "foe" || unit.helper || unit.out))
       throw new CyaRefused("Nobody in the party is fit to fight.");
     // Fought once, and the room it is won in is cleared.
+    cyaStillThere(game);
     await keepFoughtDungeonSite(db, chatId, settled?.held);
     await createChatsStorage(db).patchMetadata(
       chatId,
-      {
-        gameDungeonFight: settled?.fight ?? null,
-        gameCyaCast: { anchor: game.anchor, cast },
-        ...(settled?.walkId ? { gameRegionWalkFought: settled.walkId } : {}),
+      () => {
+        cyaStillThere(game);
+        return {
+          gameDungeonFight: settled?.fight ?? null,
+          gameCyaCast: { anchor: game.anchor, cast },
+          ...(settled?.walkId ? { gameRegionWalkFought: settled.walkId } : {}),
+        };
       },
       { touchUpdatedAt: false },
     );
@@ -252,12 +261,17 @@ export const cyaRulesetRules: CyaRules = {
       refresh(now: CyaState) {
         for (const unit of now.units) {
           if (unit.side !== "party" || !sheets[unit.id]) continue;
-          fighterData(unit).live = lives[nameKey(unit.card)];
-          provider.fighters.refresh(unit);
+          refreshCyaUnit(definition!.cya!, provider.fighters, unit, lives[nameKey(unit.card)]);
         }
       },
       async keep(tx: DB, now: CyaState) {
         const { visibleAnchor, lives: stored } = await livesOf(tx, chatId);
+        // Somebody wrote on a sheet while the step was made: theirs stays, and the step is taken again on it.
+        for (const unit of now.units) {
+          const key = nameKey(unit.card);
+          if (unit.side === "party" && sheets[unit.id] && JSON.stringify(stored[key]) !== JSON.stringify(lives[key]))
+            return false;
+        }
         const next = { ...stored };
         const after = definition!.cya!.after;
         const setup = (game.meta.gameSetupConfig ?? {}) as { permadeath?: boolean };
@@ -278,9 +292,25 @@ export const cyaRulesetRules: CyaRules = {
         if (JSON.stringify(next) !== JSON.stringify(stored))
           await writeGameRulesetLive(tx, chatId, visibleAnchor, next);
         table.lives = next;
+        return true;
       },
-      // Nothing on the sheet counts what is loaded: the story hears it, and takes it off what is carried.
-      finish: async (_tx: DB, now: CyaState) => provider.rounds(now),
+      // What was fired comes off what is carried. A weapon the ruleset names no ammunition for is only told of.
+      async finish(tx: DB, now: CyaState) {
+        const { lines, taken } = provider.rounds(now);
+        if (taken.length)
+          await applyGameInventoryChangeHeld(tx, chatId, (stacks) => ({
+            stacks: stacks.flatMap((one) => {
+              const spent = taken.find((each) => each.stack === one.id)?.quantity ?? 0;
+              return one.quantity > spent ? [spent ? { ...one, quantity: one.quantity - spent } : one] : [];
+            }),
+            journal: taken.flatMap(({ stack, quantity }) => {
+              const item = stacks.find((one) => one.id === stack)?.name;
+              return item ? [{ item, action: "used" as const, quantity }] : [];
+            }),
+            value: null,
+          }));
+        return lines;
+      },
     };
     return table;
   },

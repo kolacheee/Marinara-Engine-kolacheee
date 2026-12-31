@@ -38,6 +38,8 @@ import {
   type RulesetCatalogEntry,
   type RulesetDefinition,
   dropGameLootRepeats,
+  rulesetStartingGearCoins,
+  GAME_SPENT_LINE,
   GAME_LOOT_GIVEN_LINE,
 } from "../../../packages/shared/src/index.js";
 import { getCapabilityPackageInstallIssue } from "../fixtures/ruleset-harness.js";
@@ -945,6 +947,34 @@ try {
     assert.equal(dropGameLootRepeats('Sixty. [inventory: action="earn" amount="60 dollars"]', purse), "Sixty. ");
     const more = '[inventory: action="earn" amount="50 dollars"]';
     assert.equal(dropGameLootRepeats(more, purse), more);
+    // What the fight used up is not taken a second time either; a removal of another number is.
+    const spent =
+      "Ada fired 2 shots.\nAlready taken off what the party carries: Pistol cartridge x2, 22 left in all their bags.";
+    const took =
+      '[inventory: action="remove" item=".38 revolver"] [inventory: action="remove" item="Pistol cartridge" count="2" who="Ada"] ' +
+      '[inventory: action="remove" item="Pistol cartridge" count="2"] [inventory: action="remove" item="Pistol cartridge" count="6"]';
+    assert.equal(
+      dropGameLootRepeats(took, spent),
+      '[inventory: action="remove" item=".38 revolver"]  [inventory: action="remove" item="Pistol cartridge" count="2"] ' +
+        '[inventory: action="remove" item="Pistol cartridge" count="6"]',
+    );
+    const shot = '[inventory: action="remove" item="Cartridge, pistol" count="2"]';
+    const spentComma = `${GAME_SPENT_LINE}Cartridge, pistol x2, 22 left in all their bags.`;
+    assert.equal(
+      dropGameLootRepeats(`${shot}${shot}`, spentComma),
+      shot,
+      "what was fired goes once, with a comma in its name",
+    );
+    assert.equal(
+      dropGameLootRepeats(shot.replace("]", ' result="ok"]'), spentComma),
+      "",
+      "whatever result the reply claims",
+    );
+    const two = "[inventory: action=add item='Rope' item='Staff']";
+    assert.equal(dropGameLootRepeats(two, recap), two, "a tag is read as the bags read it: this one adds the rope");
+    assert.equal(dropGameLootRepeats("[inventory: action=add item='Staff']", recap), "");
+    const handed = "[inventory: action=add item='Staff' to='Bram']";
+    assert.equal(dropGameLootRepeats(handed, recap), handed, "handing it over is no second one");
   }
 
   // ── Money by its worth, and lines of other settings (1.885) ──
@@ -964,6 +994,11 @@ try {
     });
     const priced = parsedOrThrow(doc, "Gravewatch with money by its worth");
     const units = priced.items!.currencies![0]!.units;
+    // Starting money by its worth (1.927): two days for each of the 6 the line counts, 36 of the smallest coin.
+    const money = rulesetStartingGearCoins(priced, { worth: 2, count: 6 })!;
+    assert.equal(money.count * units.find((unit) => unit.id === money.unit)!.value, 36);
+    const penniless = { ...priced, items: { ...priced.items!, plainDay: undefined } } as RulesetDefinition;
+    assert.equal(rulesetStartingGearCoins(penniless, { worth: 2, count: 5 }), null, "a game without money gives none");
     const rolled = (definition: RulesetDefinition, ...faces: number[]) =>
       rollRulesetLootTable(
         definition,

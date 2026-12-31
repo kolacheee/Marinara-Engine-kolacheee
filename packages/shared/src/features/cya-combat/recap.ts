@@ -17,7 +17,7 @@ const FOE_OUT: Record<CyaOut, string> = {
 const PARTY_OUT: Record<CyaOut, string> = {
   down: "knocked out",
   dying: "down and dying",
-  dead: "dead",
+  dead: "dead, killed in this fight. They do not wake, speak or act again, not even if they are the player's own character",
   fled: "got away",
   yielded: "gave up",
   conceded: "gave in on their own terms: their player says how they leave the scene, and it is not their death",
@@ -31,13 +31,15 @@ const ENDED: Record<CyaOutcomeKind, string> = {
   lost: "The party lost.",
   fled: "The party got away.",
   conceded: "The party gave the fight up on its own terms, and stays alive.",
-  talked: "It ended in words, with nobody made to fall.",
+  talked: "It ended in words.",
   ended: "It broke off, with nobody the winner.",
 };
 
 const state = (unit: CyaUnit) =>
   [
-    ...unit.meters.map((meter) => `${meter.label} ${meter.value}${meter.shape === "number" ? "" : `/${meter.max}`}`),
+    ...unit.meters
+      .filter((meter) => meter.max > 0 || meter.shape === "number")
+      .map((meter) => `${meter.label} ${meter.value}${meter.shape === "number" ? "" : `/${meter.max}`}`),
     ...unit.marks,
   ].join(", ");
 
@@ -108,11 +110,27 @@ export function cyaRecapLines(fight: CyaState): string[] {
       });
     else if (entry.code === "loses_turn")
       deeds.push({ text: `round ${entry.round}, ${name(entry.actor)} loses the turn` });
+    else if (entry.code === "held")
+      deeds.push({ text: `round ${entry.round}, ${name(entry.target)} has hold of ${name(entry.actor)} for a turn` });
     else if (entry.code === "marks" && deed?.with)
       deed.with.push(
         `${entry.actor === deed.actor ? "" : `${name(entry.actor)} `}${entry.values?.counter} ${entry.values?.by}`,
       );
-    else if (entry.code?.startsWith("out_")) deeds.push({ text: `${name(entry.actor)} is out of it` });
+    else if ((entry.code === "harm" || entry.code === "harm_rolled") && deed?.with)
+      deed.with.push(`${name(entry.actor)} takes ${entry.values?.amount} harm`);
+    else if (entry.code === "answered" && entry.values?.answer && deed?.actor && !deed.good)
+      [deed.result, deed.good, deed.label] = [
+        `beaten by ${name(deed.target)}'s ${entry.values?.answer}`,
+        false,
+        undefined,
+      ];
+    else if (entry.code?.startsWith("out_"))
+      deeds.push({
+        text: `${name(entry.actor)} ${entry.code === "out_yielded" ? "gives up" : entry.code === "out_fled" ? "gets away" : "is out of it"}`,
+      });
+    // MRPG fights write each deed as a line of its own. A foe's nerve matters only when it breaks, and its leaving says so.
+    else if (entry.text && entry.code?.startsWith("marinara.") && !entry.code.startsWith("marinara.nerve"))
+      deeds.push({ text: `round ${entry.round}, ${entry.text}` });
     else if (deed?.actor) {
       const own = entry.rolls?.find((roll) => roll.who === deed.actor);
       const answer = entry.rolls?.find((roll) => roll.who === deed.target);

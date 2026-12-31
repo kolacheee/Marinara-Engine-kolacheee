@@ -9,6 +9,8 @@
  *     a fixed few of is a point the story hands out too, and health heals many ways: both untouched.
  *   - Such a restore beside the rest a feature works at (Arcane Recovery on a Short rest) is that
  *     feature's use: its counter is paid, and once it is spent the restore is refused.
+ *   - What a healing ability used in the reply restores is the sheet's to say, thrown by the Engine, for as many as it
+ *     heals at once; a restore that comes from something else keeps its own number.
  *   - A list's `ritual` column (Capability API 1.807): a ticked row used with ritual="yes" pays no
  *     slot; an unticked one is refused; the column is checked at import and the gate asks for 1.807.
  */
@@ -24,6 +26,7 @@ import {
   type RulesetLiveStates,
   type SheetCommandContext,
 } from "../../../packages/shared/src/index.js";
+import { rulesetToldHeal } from "../../../packages/server/src/services/game/ruleset-told-heal.service.js";
 import { fiveEText, getCapabilityPackageInstallIssue, manifest, parsed } from "../fixtures/ruleset-harness.js";
 
 const entries = [
@@ -98,6 +101,50 @@ const value = (result: ReturnType<typeof run>, key: string, pool: string) =>
   readRulesetLive(definition, key === ilse ? wizard : cleric, result.live[key]).pools.find((one) => one.key === pool)
     ?.value;
 const potion = (item: string) => item.trim().toLowerCase() === "potion of healing";
+
+// ── A healing ability heals what the sheet says ──
+{
+  const mend = {
+    id: "mend",
+    label: "Mend",
+    rows: [{ list: "spells", values: { name: "Mend", level: 1, prepared: true } }],
+    mechanics: {
+      kind: "heal",
+      targets: "ally",
+      amount: { flat: 3 },
+      amountAdd: { field: "level" },
+      cost: [{ pool: "slots_1", amount: 1 }],
+    },
+  };
+  const healing = parsed(fiveE((doc) => doc.catalogs[0].entries.push(mend)));
+  const entriesOf = { spells: healing.catalogs![0]!.entries! };
+  const healer = rulesetSheetBuildSchema.parse({
+    ...cleric,
+    lists: { spells: [{ ...mend.rows[0]!.values, [RULESET_CATALOG_ROW_KEY]: "spells/mend" }] },
+  });
+  const told = (content: string) =>
+    run(content, {
+      definition: healing,
+      catalogs: entriesOf,
+      cards: [
+        { name: "Ilse", build: wizard },
+        { name: "Bran", build: healer },
+      ],
+      abilityHeals: (who, whom, use) => rulesetToldHeal(healing, entriesOf, who, whom, use, () => 1),
+    });
+  const use = '[sheet: who="Bran" op="use" name="Mend"]';
+  const once = told(`${use} [sheet: who="Ilse" op="restore" pool="hp" amount="2" from="Mend"]`);
+  assert.equal(value(once, ilse, "hp"), 18, "3 and the healer's level, whatever number the story picked");
+  const twice = told(`${use} ${'[sheet: who="Ilse" op="restore" pool="hp" amount="2"]'.repeat(2)}`);
+  assert.equal(value(twice, ilse, "hp"), 20, "one use heals one of them once");
+  // Without a number the Engine's roll stands, and where it has none to give the command says too little.
+  const unsaid = told(`${use} [sheet: who="Ilse" op="restore" pool="hp" from="Mend"]`);
+  assert.equal(value(unsaid, ilse, "hp"), 18);
+  const vague = told(`${use} [sheet: who="Ilse" op="restore" pool="hp" from="a warm meal"]`);
+  assert.equal(vague.outcomes.at(-1)!.reason, "malformed");
+  const meal = told(`${use} [sheet: who="Ilse" op="restore" pool="hp" amount="2" from="a warm meal"]`);
+  assert.equal(value(meal, ilse, "hp"), 12, "healing from elsewhere keeps its own number");
+}
 
 // ── A healing item heals once ──
 const drink = `Bran drinks. [inventory: action="use" item="Potion of Healing" who="Bran"] [sheet: who="Bran" op="restore" pool="Hit points" amount="7"]`;

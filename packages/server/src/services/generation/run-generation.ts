@@ -7,6 +7,7 @@ import {
   type NarratedSave,
   tellFoeRolls,
 } from "../game/narrated-foes.service.js";
+import { saveToldFightEnd } from "../game/checkpoint.service.js";
 import { type ToldRound, writeToldRound } from "../game/narrated-round.service.js";
 import type { ToldFightAttacks } from "../game/ruleset-attack-check.service.js";
 import {
@@ -83,8 +84,10 @@ import {
   imageConnectionTakesEntryPictures,
   illustratorReferencePictures,
   readWriterReferenceNames,
+  resolveWriterImageConnection,
   writerRejectsPictures,
   writerVisionKey,
+  writtenStyleApplies,
 } from "../image/writer-reference-pictures.js";
 import { withLorebookImageCompatibility } from "../llm/lorebook-image-provider.js";
 import {
@@ -95,7 +98,12 @@ import {
 } from "./conversation-emoji-vision.js";
 import { presentOf } from "../game/game-company.service.js";
 import { gameUnitPrompt, payGameService } from "../game/game-service.service.js";
-import { gameWorldRulesPrompt, rulesetNightToldTags } from "../game/game-world-rules.service.js";
+import {
+  gameLivesByNight,
+  gameWorldRulesPrompt,
+  nightOpening,
+  rulesetNightToldTags,
+} from "../game/game-world-rules.service.js";
 import { collectGameHomeRent, gameHomePlayerName } from "../game/game-homes.service.js";
 import { storySalesMetadata, storySoldGoods } from "../game/story-sales.js";
 import { storyCastMetadata } from "../game/story-cast.js";
@@ -715,7 +723,7 @@ import {
   referencePictureRoom,
 } from "../image/reference-budget.js";
 import { persistGeneratedImageToEntityGalleries } from "../image/generated-image-entity-gallery.js";
-import { resolveImageConnectionFallback } from "./media-connection-fallback.js";
+import { resolveImageConnectionFallback, resolveReferenceImageConnection } from "./media-connection-fallback.js";
 import {
   buildIllustratorImageAppearanceOverrides,
   buildIllustratorImageNegativeTags,
@@ -725,8 +733,7 @@ import {
   personaEntityId,
   readCharacterPrompts,
   readIllustratorImageAppearanceOverride,
-  resolveNovelAiCharacterPromptLimit,
-  supportsNovelAiCharacterPrompts,
+  writtenCaptionLimit,
 } from "../image/character-prompts.js";
 import { resolveCustomAgentStyleProfileId } from "./custom-agent-image-settings.js";
 import { buildSpotifyDjConstraints } from "../spotify/spotify-dj-constraints.js";
@@ -1243,6 +1250,8 @@ import {
   checkIssuedD20s,
   checkRecordsAsHistoryNotes,
   loadSkillCheckModifierContext,
+  noteEndedTracks,
+  type EndedTracks,
   type SkillCheckModifierContext,
   playerSubmittedD20Faces,
   submittedRoomTurn,
@@ -1254,7 +1263,8 @@ import {
   resolveGameRuleset,
   type ResolvedGameRuleset,
 } from "../game/ruleset-registry.service.js";
-import { withAskedBuy } from "../game/asked-buys.js";
+import { withAskedBuy, withPaidCheckOnce } from "../game/asked-buys.js";
+import { withTightGmTags } from "../game/gm-tag-spacing.js";
 import { createGameChanceStreamFilter } from "../game/chance-stream-filter.js";
 import {
   buildGameSkillModifierView,
@@ -6820,10 +6830,16 @@ export function createGenerationRunner(
                   homesLine +
                   rentLine +
                   (storesLine ? `${storesLine}\n` : "");
+                // Whose wants and secrets the scene needs: who travels along, and whom it has just named.
+                const people = {
+                  met: promptMet,
+                  party: canonicalGamePartyNames,
+                  said: [(await promptReplies()).at(-1) ?? "", input.userMessage ?? ""],
+                };
                 if (!before?.name) {
                   const start = promptWorld.world.places.find((place) => place.id === promptWorld.world.startId);
                   return (
-                    walked + danger(start)(worldWhereYouAreText(promptWorld, { place: start, met: promptMet, present }))
+                    walked + danger(start)(worldWhereYouAreText(promptWorld, { place: start, ...people, present }))
                   );
                 }
                 const here = worldPlaceByName(promptWorld.world, before.name);
@@ -6833,7 +6849,7 @@ export function createGenerationRunner(
                     worldWhereYouAreText(promptWorld, {
                       place: here,
                       name: before.name,
-                      met: promptMet,
+                      ...people,
                       present,
                     }),
                   )
@@ -6973,7 +6989,7 @@ export function createGenerationRunner(
               (await promptRepliesAll()).story,
               parseStoredRulesetLive((await turnStartRulesetSnapshot())?.rulesetLive),
               (await promptRepliesAll()).player ?? "",
-              { carried: promptInventoryStacks, regenerateMessageId: input.regenerateMessageId ?? null },
+              input.regenerateMessageId,
             );
             gmCtx.foesLikely = told.text;
             narratedSaves = told.saves ?? [];
@@ -9123,7 +9139,16 @@ export function createGenerationRunner(
                 : "";
           let imageConnection = imageConnectionId ? await connections.getWithKey(imageConnectionId) : null;
           imageConnection ??= await connections.getDefaultForImageGeneration();
-          const imagePromptInstructions = resolveImagePromptWriterInstructions(imageConnection);
+          const writesFor =
+            imageConnection &&
+            (await resolveWriterImageConnection({
+              connections,
+              imageConnection,
+              chatMeta,
+              agentSettings: agent.settings,
+              usesChatSettings: agent.type === "illustrator",
+            }));
+          const imagePromptInstructions = resolveImagePromptWriterInstructions(writesFor);
           if (imagePromptInstructions) memory._imagePromptInstructions = imagePromptInstructions;
           // Offer the generateVideo/videoPrompt fields, guided by the video connection's instructions.
           delete memory._generatedVideos;
@@ -11539,6 +11564,8 @@ export function createGenerationRunner(
           /** Live sheet state after any check in this turn bought something with a pool. Set by the
            *  check pass and read by the sheet-command pass, which is the order they happened in. */
           let checkSpendLive: RulesetLiveStates | null = null;
+          // The counters its checks brought to an end they stay at.
+          const checkEnded: EndedTracks = {};
           /**
            * The live sheet state THIS TURN starts from, read once and shared by both passes.
            *
@@ -12001,6 +12028,11 @@ export function createGenerationRunner(
           if (cleanedReply.trimmedEnding) sendSseEvent(reply, { type: "reply_trimmed" });
           const oocMessages = cleanedReply.oocMessages;
 
+          if (chatMode === "game" && !input.impersonate) {
+            const tight = withTightGmTags(fullResponse);
+            if (tight !== fullResponse) contentReplaced = true;
+            fullResponse = tight;
+          }
           // The outcome rewrite must see the commands it is asked to retain or reject.
           const gameDraftWithCommands = fullResponse;
 
@@ -12020,7 +12052,7 @@ export function createGenerationRunner(
                 (await gameRepliesBefore(db, input.chatId, input.regenerateMessageId ?? null)).player ?? "",
                 sheets.playerName ?? "",
               );
-            if (paid) fullResponse = paid;
+            if (paid) fullResponse = withPaidCheckOnce(paid, sheets.playerName ?? "");
           }
 
           // One-request dice: the chance pass, branch arm (#6215)
@@ -12030,14 +12062,28 @@ export function createGenerationRunner(
           // table is not fetched until below — so it runs immediately after that strip instead.
           // The wrapper never throws out: on an internal failure the turn is saved with a notice
           // and the affected tags are left sparse.
+          // A pushed roll (1.826) starts from the record in the reply before this one.
+          const replyBefore = () => {
+            const last = chatMessages.filter((message: any) => message.role === "assistant").at(-1);
+            return typeof last?.content === "string" ? last.content : undefined;
+          };
           const gameChanceSession =
             chatMode === "game" && !input.impersonate && isOneRequestDiceEnabled(chatMeta)
               ? createGameTurnChanceSession({
                   db,
                   chatId: input.chatId,
+                  lastReply: replyBefore,
                   playerD20s,
                   roomD20s: roomTurn?.byName,
-                  loadModifierContext: () => withFoeDefense(loadSkillCheckModifierContext(db, input.chatId)),
+                  loadModifierContext: async () =>
+                    withFoeDefense(
+                      loadSkillCheckModifierContext(
+                        db,
+                        input.chatId,
+                        await turnStartRulesetLive(),
+                        input.regenerateMessageId,
+                      ),
+                    ),
                 })
               : null;
           if (gameChanceSession) {
@@ -12148,17 +12194,15 @@ export function createGenerationRunner(
                   ),
                 ),
               chatId: input.chatId,
-              // A pushed roll (1.826) starts from the record in the reply before this one.
-              lastReply: () => {
-                const last = chatMessages.filter((message: any) => message.role === "assistant").at(-1);
-                return typeof last?.content === "string" ? last.content : undefined;
-              },
+              lastReply: replyBefore,
+              pushesUsed: gameChanceSession?.pushesUsed,
               // What a branch arm rolled above stands: the tag pass does not roll it again.
               ...(gameChanceSession
                 ? {
                     engineRecords: gameChanceSession.engineRecords,
                     engineDice: gameChanceSession.engineDice,
                     branchResults: gameChanceSession.branchResults,
+                    pushesUsed: gameChanceSession.pushesUsed,
                   }
                 : {}),
               // Keyed on the pin being PRESENT, not on it resolving. A pin the install cannot
@@ -12195,6 +12239,11 @@ export function createGenerationRunner(
             // sheet-command pass below has to start from, or its own writes would put them back.
             if (rolled.live || gameChanceSession?.spentLive)
               checkSpendLive = { ...gameChanceSession?.spentLive, ...rolled.live };
+            for (const [who, tracks] of [
+              ...Object.entries(gameChanceSession?.endedTracks ?? {}),
+              ...Object.entries(rolled.ended ?? {}),
+            ])
+              noteEndedTracks(checkEnded, who, tracks);
             const generalRolls = resolveGameDiceRequests(
               rolled.content,
               toolDiceRollResults,
@@ -12242,7 +12291,7 @@ export function createGenerationRunner(
                       rolled.notPushable ||
                       generalRolls.rolled,
                     ),
-                    chatMeta.gameRuleset != null && Boolean(rolled.resolved) && replyBreaksOffAtRoll(fullResponse),
+                    chatMeta.gameRuleset != null && replyBreaksOffAtRoll(fullResponse),
                   ))
             ) {
               // The first draft predates these results. Rewrite it with the real
@@ -12439,6 +12488,7 @@ export function createGenerationRunner(
                   party: inventoryParty,
                 },
               );
+              if (sheetContext) sheetContext.ended = checkEnded;
               turnSheetContext = sheetContext;
               if (sheetContext) {
                 // What the places the party has been in did to it (1.362), applied with the reply's own.
@@ -13354,6 +13404,7 @@ export function createGenerationRunner(
           // What those hours did to the sheets (hunger, a night's blood), for the turn's own sheet changes saved after it.
           let clockLive: { before: RulesetLiveStates; after: RulesetLiveStates } | undefined;
           const saveTurnClock = async (store: typeof chats, messageId: string, swipeIndex: number, tx?: DB) => {
+            const livesByNight = !chatMeta.gameTime && (await gameLivesByNight(chatMeta));
             const start = (chatMeta.gameTime as GameTime | undefined) ?? createInitialTime();
             const minutesPassed = (from = start) =>
               turnPassed() + turnClockLag(addMinutes(from, turnPassed()), turnPassed());
@@ -13361,7 +13412,7 @@ export function createGenerationRunner(
             // The first telling sets a clock nobody has set yet, so the town and the header stand at its hour.
             const opening =
               chatMode === "game" && !input.impersonate && chatMeta.gameWorld && !chatMeta.gameTime
-                ? { ...createInitialTime(), ...storyOpeningClock(fullResponse) }
+                ? nightOpening({ ...createInitialTime(), ...storyOpeningClock(fullResponse) }, livesByNight)
                 : null;
             if (
               !opening &&
@@ -18035,13 +18086,89 @@ export function createGenerationRunner(
                     const pictureShows: Array<() => Promise<void>> = [];
                     const galleryImages = createPendingGalleryImages(input.chatId);
                     try {
-                      const imgConnFull = resolvedImageConnection;
                       const galleryStore = createGalleryStorage(db);
 
+                      // The reference pictures come first: a request that carries any is drawn by the connection this
+                      // one names for them (#12129), and everything below follows the connection that draws.
+                      const referenceConnection = await resolveReferenceImageConnection(
+                        connections,
+                        resolvedImageConnection,
+                      );
+                      // Collect optional character visual context. Prefer avatar
+                      // portraits for references, then fall back to full-body sprites.
+                      // Illustrate commands follow the same reference switch as automatic and manual
+                      // illustrations; naming characters only narrows whose references are sent.
+                      const {
+                        avatarReferencesOn,
+                        imageModelGetsReferences,
+                        include: includeReferences,
+                      } = illustratorReferencePictures({
+                        chatMeta,
+                        agentSettings: imagePromptAgent?.settings,
+                        imageConnection: referenceConnection,
+                        usesChatSettings: usesChatIllustratorSettings,
+                      });
+                      const spatialLocationReferenceImage = await resolveSpatialLocationReferenceImage({
+                        db,
+                        chatId: input.chatId,
+                        projection:
+                          postReplySpatialProjection?.ownerMode === "roleplay" ? postReplySpatialProjection : null,
+                      });
+                      let illustratorRefImages: string[] | undefined;
+                      let illustratorRefRoles: ReturnType<typeof referenceRoleOf>[] | undefined;
+                      const referenceRoom = referencePictureRoom(resolveConnectionImageDefaults(referenceConnection));
+                      const referenceResolution = await resolveIllustratorCharacterReferences({
+                        charactersStore: chars,
+                        chatScope:
+                          requestChatMode === "roleplay"
+                            ? { chatId: input.chatId, characterIds: allCharacterIds, getById: chars.getById }
+                            : undefined,
+                        characterGallery,
+                        personaGallery,
+                        ...illustratorCast(),
+                        requestedNames: illCharacters.filter((name): name is string => typeof name === "string"),
+                        promptText: [
+                          currentUserInputContent() ?? "",
+                          imagePrompt,
+                          style,
+                          typeof illData.reason === "string" ? illData.reason : "",
+                          completedResponse,
+                        ].join("\n"),
+                        fallbackToChatCharacters: false,
+                        includeReferenceImages: includeReferences,
+                        includePersonaWhenMentionedInPrompt: false,
+                        includeWardrobeExtras: imageConnectionTakesEntryPictures(referenceConnection),
+                        // A reference budget picks among all of them (#10227); without one the location keeps a slot.
+                        maxReferences: spatialLocationReferenceImage && referenceRoom === null ? 5 : 6,
+                      });
+                      // Location, cast, then activated entries' pictures in what the cap leaves (#9698), where the
+                      // connection takes them; a NovelAI reference budget drops the least useful first (#10227).
+                      // "Reference pictures go to" shows, and holds back lorebook pictures, only with avatar references on.
+                      const references = await assembleReferencePictures({
+                        location: spatialLocationReferenceImage,
+                        cast: referenceResolution.referencePictures,
+                        readLorebook:
+                          (!avatarReferencesOn || imageModelGetsReferences) &&
+                          imageConnectionTakesEntryPictures(referenceConnection)
+                            ? async (room) =>
+                                lorebookPictures(
+                                  await readLorebookReferenceImages(lorebookPromptScanResult?.imageEntries, room),
+                                )
+                            : null,
+                        room: referenceRoom,
+                      });
+                      if (references.images.length > 0) {
+                        illustratorRefImages = references.images;
+                        illustratorRefRoles = references.roles;
+                      }
+
+                      const imgConnFull = references.images.length > 0 ? referenceConnection : resolvedImageConnection;
+                      // The writer ran before that was known and wrote for this one (resolveWriterImageConnection).
+                      const writerConnection =
+                        avatarReferencesOn && imageModelGetsReferences ? referenceConnection : resolvedImageConnection;
+
                       const imgModel = imgConnFull.model || "";
-                      const characterPromptLimit = supportsNovelAiCharacterPrompts(imgConnFull)
-                        ? resolveNovelAiCharacterPromptLimit(imgModel)
-                        : 0;
+                      const characterPromptLimit = writtenCaptionLimit(imgConnFull, writerConnection);
                       const illustratorCharacterPrompts = readCharacterPrompts(
                         illData,
                         illCharacters.filter((name): name is string => typeof name === "string"),
@@ -18092,17 +18219,19 @@ export function createGenerationRunner(
                         typeof agentContext.memory._illustratorImageStyleInstruction === "string"
                           ? agentContext.memory._illustratorImageStyleInstruction
                           : null,
-                        resolveImagePromptWriterInstructions(imgConnFull),
+                        resolveImagePromptWriterInstructions(writerConnection),
                       ];
                       // A style that was only the copied Style text is dropped; the prompt keeps the subject.
                       const promptMode = findImageStyleProfile(
                         imageSettings.styleProfiles,
                         styleProfileId || imageDefaults?.styleProfileId,
                       ).promptMode;
-                      const writerStyle = removeCopiedPromptGuidance(style, writerGuidance, {
-                        allowEmpty: true,
-                        promptMode,
-                      });
+                      // The writer's style was written for its connection's Style Profile; a drawing connection with
+                      // another one uses its own instead.
+                      const writerStyleApplies = writtenStyleApplies(styleProfileId, writerConnection, imgConnFull);
+                      const writerStyle = writerStyleApplies
+                        ? removeCopiedPromptGuidance(style, writerGuidance, { allowEmpty: true, promptMode })
+                        : "";
                       const writerPrompt = removeCopiedPromptGuidance(imagePrompt, writerGuidance, { promptMode });
                       const writerSources = buildIllustratorPromptSources({
                         generatedStyle: writerStyle,
@@ -18115,58 +18244,11 @@ export function createGenerationRunner(
 
                       logger.debug(`[illustrator] Starting image generation (${imgWidth}x${imgHeight})...`);
 
-                      // Collect optional character visual context. Prefer avatar
-                      // portraits for references, then fall back to full-body sprites.
-                      // Illustrate commands follow the same reference switch as automatic and manual
-                      // illustrations; naming characters only narrows whose references are sent.
-                      const {
-                        avatarReferencesOn,
-                        imageModelGetsReferences,
-                        include: includeReferences,
-                      } = illustratorReferencePictures({
-                        chatMeta,
-                        agentSettings: imagePromptAgent?.settings,
-                        imageConnection: imgConnFull,
-                        usesChatSettings: usesChatIllustratorSettings,
-                      });
                       const includeCharacterAppearance =
                         usesChatIllustratorSettings &&
                         typeof chatMeta.illustratorIncludeCharacterAppearance === "boolean"
                           ? chatMeta.illustratorIncludeCharacterAppearance
                           : imagePromptAgent?.settings?.includeCharacterAppearance === true;
-                      const spatialLocationReferenceImage = await resolveSpatialLocationReferenceImage({
-                        db,
-                        chatId: input.chatId,
-                        projection:
-                          postReplySpatialProjection?.ownerMode === "roleplay" ? postReplySpatialProjection : null,
-                      });
-                      let illustratorRefImages: string[] | undefined;
-                      let illustratorRefRoles: ReturnType<typeof referenceRoleOf>[] | undefined;
-                      const referenceRoom = referencePictureRoom(imageDefaults);
-                      const referenceResolution = await resolveIllustratorCharacterReferences({
-                        charactersStore: chars,
-                        chatScope:
-                          requestChatMode === "roleplay"
-                            ? { chatId: input.chatId, characterIds: allCharacterIds, getById: chars.getById }
-                            : undefined,
-                        characterGallery,
-                        personaGallery,
-                        ...illustratorCast(),
-                        requestedNames: illCharacters.filter((name): name is string => typeof name === "string"),
-                        promptText: [
-                          currentUserInputContent() ?? "",
-                          imagePrompt,
-                          style,
-                          typeof illData.reason === "string" ? illData.reason : "",
-                          completedResponse,
-                        ].join("\n"),
-                        fallbackToChatCharacters: false,
-                        includeReferenceImages: includeReferences,
-                        includePersonaWhenMentionedInPrompt: false,
-                        includeWardrobeExtras: imageConnectionTakesEntryPictures(imgConnFull),
-                        // A reference budget picks among all of them (#10227); without one the location keeps a slot.
-                        maxReferences: spatialLocationReferenceImage && referenceRoom === null ? 5 : 6,
-                      });
                       if (includeCharacterAppearance) {
                         const appearanceBlock = buildIllustratorAppearanceAppendix({
                           sources: [
@@ -18214,22 +18296,6 @@ export function createGenerationRunner(
                           logger.debug("[illustrator] Added appearance for characters without native captions");
                         }
                       }
-                      // Location, cast, then activated entries' pictures in what the cap leaves (#9698), where the
-                      // connection takes them; a NovelAI reference budget drops the least useful first (#10227).
-                      // "Reference pictures go to" shows, and holds back lorebook pictures, only with avatar references on.
-                      const references = await assembleReferencePictures({
-                        location: spatialLocationReferenceImage,
-                        cast: referenceResolution.referencePictures,
-                        readLorebook:
-                          (!avatarReferencesOn || imageModelGetsReferences) &&
-                          imageConnectionTakesEntryPictures(imgConnFull)
-                            ? async (room) =>
-                                lorebookPictures(
-                                  await readLorebookReferenceImages(lorebookPromptScanResult?.imageEntries, room),
-                                )
-                            : null,
-                        room: referenceRoom,
-                      });
                       if (references.cast.length > 0) {
                         if (references.castLine && !suppressReferencePromptLine)
                           fullPrompt += `\n\n${references.castLine}`;
@@ -18254,10 +18320,6 @@ export function createGenerationRunner(
                       if (referenceRoom !== null) {
                         logger.debug("[illustrator] NovelAI reference budget: %d picture(s) of room", referenceRoom);
                       }
-                      if (references.images.length > 0) {
-                        illustratorRefImages = references.images;
-                        illustratorRefRoles = references.roles;
-                      }
 
                       const compiledPrompt = compileImagePrompt({
                         kind: "illustration",
@@ -18267,7 +18329,9 @@ export function createGenerationRunner(
                         styleProfileId,
                         imageDefaults,
                         generatedStyle: writerSources.generatedStyle,
-                        omitProfileStyleText: typeof agentContext.memory._illustratorImageStyleInstruction === "string",
+                        omitProfileStyleText:
+                          writerStyleApplies &&
+                          typeof agentContext.memory._illustratorImageStyleInstruction === "string",
                         omitProfileSubjectTags: illustratorPromptTemplateOwnsComposition(
                           imagePromptAgent?.promptTemplate ?? "",
                           promptMode,
@@ -18290,6 +18354,7 @@ export function createGenerationRunner(
                             imageDefaults: imageFallback.imageDefaults,
                             generatedStyle: writerSources.generatedStyle,
                             omitProfileStyleText:
+                              writerStyleApplies &&
                               typeof agentContext.memory._illustratorImageStyleInstruction === "string",
                             omitProfileSubjectTags: illustratorPromptTemplateOwnsComposition(
                               imagePromptAgent?.promptTemplate ?? "",
@@ -19493,6 +19558,11 @@ export function createGenerationRunner(
         }
         if (generationSignal.aborted) return;
       }
+
+      if (chatMode === "game" && !input.impersonate)
+        await saveToldFightEnd(db, input.chatId).catch((err) =>
+          logger.warn(err, "[game/checkpoint] %s: the end of the fight could not be saved", input.chatId),
+        );
 
       dispatchAutomaticTranslations();
 

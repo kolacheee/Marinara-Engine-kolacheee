@@ -26,6 +26,8 @@ import {
 import { and, eq, ne, desc, inArray } from "../../db/file-query.js";
 import type { DB } from "../../db/connection.js";
 import { gameCheckpoints, gameStateSnapshots, spatialContextSnapshots } from "../../db/schema/index.js";
+import { countCheckpointLoad } from "./checkpoint-loads.js";
+import { CYA_NAMESPACE } from "./cya-rules.js";
 import { createGameEngineStateStorage, EXPERIENCE_GAME_TYPE_PREFIX } from "../storage/game-engine-state.storage.js";
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
 import { sameGameDataValue } from "./game-data-edit.service.js";
@@ -101,11 +103,108 @@ export interface StoredCheckpointRow extends CheckpointRow {
   gameWorldEditsData: string | null;
 }
 
+/** A fight the story still waits for (`gameFightOwed`), by the reply that began it. */
+interface GameFightOwed {
+  messageId: string;
+  /** It is over, and the story has not been told how. Otherwise a loaded save went back to its beginning. */
+  over: boolean;
+  /** When it came to be owed: the screen opens it once for each. */
+  at: string;
+}
+export const fightOwed = (messageId: string, over: boolean): GameFightOwed => ({
+  messageId,
+  over,
+  at: new Date().toISOString(),
+});
+
+/** The story's last reply that stands: no loaded save has undone it. */
+async function lastReplyId(db: DB, chatId: string): Promise<string | null> {
+  const played = await createChatsStorage(db).listMessages(chatId);
+  for (const message of [...played].reverse())
+    if (
+      (message.role === "assistant" || message.role === "narrator") &&
+      typeof recordOrEmpty(parseJsonRecord(message.extra).undoneByCheckpoint).by !== "string"
+    )
+      return message.id;
+  return null;
+}
+
+/** The last reply, where the fight it began is over: its end is on the screen (or again, after a load), and the story has
+ *  not been told. (A save made then lost what the story gives for the fight, and each look at the end made two more
+ *  saves, which pushed out the real ones.) */
+export async function untoldFightEnd(db: DB, chatId: string): Promise<string | null> {
+  const reply = await lastReplyId(db, chatId);
+  if (!reply) return null;
+  const rows = await createGameEngineStateStorage(db).listForChat(chatId);
+  const over = rows.some(
+    (row) =>
+      row.messageId === reply && row.gameType.startsWith(ENGINE_FIGHT_PREFIX) && !!parseJsonRecord(row.state).outcome,
+  );
+  return over ? reply : null;
+}
+
+/** The messages of a chat without what a loaded save took back: that never happened. */
+export const standingMessages = <T extends { extra?: unknown }>(messages: readonly T[]): T[] =>
+  messages.filter((message) => !recordOrEmpty(parseJsonRecord(message.extra).undoneByCheckpoint).by);
+
+/** The screen applies what the last reply did to the widgets a moment after the save of the fight's end was made: they
+ *  belong to it, as long as nothing has been said since. */
+export async function widgetsOfToldFight(db: DB, chatId: string, widgets: unknown): Promise<void> {
+  const [save] = await db
+    .select()
+    .from(gameCheckpoints)
+    .where(eq(gameCheckpoints.chatId, chatId))
+    .orderBy(desc(gameCheckpoints.createdAt))
+    .limit(1);
+  if (save?.triggerType !== "combat_end" || !save.gameMetadataData) return;
+  const played = await createChatsStorage(db).listMessages(chatId);
+  if (played.some((message) => message.createdAt > save.createdAt)) return;
+  await db
+    .update(gameCheckpoints)
+    .set({ gameMetadataData: JSON.stringify({ ...parseJsonRecord(save.gameMetadataData), gameWidgetState: widgets }) })
+    .where(eq(gameCheckpoints.id, save.id));
+}
+
+/** Makes the save of a fight's end once the story has been told it: the experience and the quests that reply gave are in
+ *  it. */
+export async function saveToldFightEnd(db: DB, chatId: string): Promise<void> {
+  const chats = createChatsStorage(db);
+  const metadata = parseJsonRecord((await chats.getById(chatId))?.metadata);
+  const owed = recordOrEmpty(metadata.gameFightOwed);
+  if (owed.over !== true) return;
+  const reply = await lastReplyId(db, chatId);
+  if (!reply || reply === owed.messageId) return;
+  await chats.patchMetadata(chatId, () => ({ gameFightOwed: null }));
+  const snap = await createGameStateStorage(db).getLatest(chatId);
+  if (!snap) return;
+  await createCheckpointService(db).create({
+    chatId,
+    snapshotId: snap.id,
+    messageId: snap.messageId,
+    label: "Combat ended",
+    triggerType: "combat_end",
+    location: snap.location,
+    gameState: (metadata.gameActiveState as GameActiveState | undefined) ?? "exploration",
+    weather: snap.weather,
+    timeOfDay: snap.time,
+  });
+}
+
+/** The chat's pointer to the Choose Your Action fight that is on, if one is. */
+const openCyaPointer = (metadata: Record<string, unknown> | null) => {
+  const fight = recordOrEmpty(metadata?.gameCombatState);
+  return metadata?.gameActiveState === "combat" && fight.combatStyle === "cya" ? fight : null;
+};
+
 /** One captured game_engine_state blob inside a checkpoint's engineStateData array (#5102). */
 export interface CapturedEngineState {
   gameType: string;
   schemaVersion: number;
   state: string;
+  /** The message the row stood under, for a state that stays with it (the Engine's own fights). */
+  messageId?: string;
+  /** For a Choose Your Action fight that was still on: the chat's `gameCombatState`, which says which one is open. */
+  open?: Record<string, unknown>;
 }
 
 /**
@@ -113,8 +212,8 @@ export interface CapturedEngineState {
  * the people and the story have become, which lives in chat metadata rather than the turn snapshot.
  * An allow-list, so a new key is rewound only once someone decides it should be. Deliberately left
  * out: settings and prompt/media preferences (a rewind must not undo a user's choices), ids, pins and
- * lifecycle keys, live combat, caches, write ordinals, and the world, story and maps, which keep
- * their own snapshots and checks.
+ * lifecycle keys, live combat, caches, write ordinals, and the world itself, which keeps its own
+ * snapshot and checks.
  */
 /** The keys a checkpoint captured before #7743 added the State editor's own (its captures name no keys). */
 const CHECKPOINT_GAME_METADATA_KEYS_V1 = [
@@ -155,6 +254,11 @@ export const CHECKPOINT_GAME_METADATA_KEYS = [
   "gameWidgetState",
   // Its own setting, not a count of the widgets: setup can keep widgets with it off.
   "enableCustomWidgets",
+  // What a party has learned of its foes: their weak spots, and what hurts them.
+  "gameCyaKnown",
+  "gameMarinaraKnown",
+  // The foes a fight left alive, as it left them.
+  "gameReturningFoes",
   // The 3D Overworld's local actions (gather, craft, camp, jobs, discoveries): a load takes them back with
   // the inventory and clock they changed, so nodes regrow, orders reopen and the fog returns as it was.
   "gameNodesTaken",
@@ -167,6 +271,46 @@ export const CHECKPOINT_GAME_METADATA_KEYS = [
   "gameSeen",
   "gameCollected",
   "gameWaystones",
+  // Where the party stands on the map (in the town, on a road, on a walk), and the walk whose meeting is fought: left
+  // out, a loaded save put a hero who had walked on back in the last town (CYA playtest N27, 2026-12-31).
+  "gameWorldAt",
+  "gameWorldView",
+  "gameWorldWalk",
+  "gameRegionWalkFought",
+  "gameTownSpot",
+  "gameTownVisit",
+  // The maps as they were drawn then, and what was found on them: an inn come to after the save stayed marked as where
+  // the party stood (GURPS playtest N28, 2026-12-31).
+  "gameMap",
+  "gameMaps",
+  "activeGameMapId",
+  "gameTownBelow",
+  "gameBelowFound",
+  "gameDungeonMap",
+  "gameDungeonWalk",
+  "gameDungeonLeft",
+  "gameDungeonSites",
+  "gameDungeonFight",
+  "gameDungeonMet",
+  "gameDungeonView",
+  "gameRoadFoes",
+  // What was bought, sold, learned, rested, talked over and promised since, with the purse and clock it changed.
+  "gamePurseStarted",
+  "gameMarket",
+  "gameShopSold",
+  "gameStorySales",
+  "gameStorySpends",
+  "gameMemberGear",
+  "gameLifeSkills",
+  "gameSheetRest",
+  "gameTavern",
+  "gameTalk",
+  "gameTalks",
+  "gameQuestFollowed",
+  "gameQuestsEnded",
+  "gameStoryThreads",
+  "gameStoryCast",
+  "gameFormerCards",
   // How people feel about each other and the player: a load takes back the gifts and steps given since.
   "gameLoyalty",
   "gameLoyaltyDay",
@@ -237,12 +381,26 @@ export function buildCheckpointGameMetadataRestore(
 /**
  * The world's hand-edits layer at capture time (#7783): `{ edits }`, with `edits: null` for a world
  * without any, so a load clears edits added after the save. Null for a chat with no world: there is
- * nothing to put back, which is different from a world whose layer was empty.
+ * nothing to put back, which is different from a world whose layer was empty. Beside it, the places
+ * the story has added to the world so far (`dungeons`: dungeons, and towns the map lacked).
  */
-export function captureCheckpointWorldEdits(metadata: Record<string, unknown>): { edits: unknown } | null {
+export function captureCheckpointWorldEdits(
+  metadata: Record<string, unknown>,
+): { edits: unknown; dungeons: unknown[] } | null {
   const world = metadata.gameWorld;
   if (!world || typeof world !== "object" || Array.isArray(world)) return null;
-  return { edits: structuredClone((world as { edits?: unknown }).edits ?? null) };
+  const { edits, dungeons } = world as { edits?: unknown; dungeons?: unknown };
+  return { edits: structuredClone(edits ?? null), dungeons: Array.isArray(dungeons) ? structuredClone(dungeons) : [] };
+}
+
+/** The world with the story's own places as a checkpoint captured them, or null when they are the same, or the capture is
+ *  from before they were kept. */
+export function restoredCheckpointWorldPlaces(captured: unknown, world: unknown): Record<string, unknown> | null {
+  const kept = (captured as { dungeons?: unknown } | null | undefined)?.dungeons;
+  if (!Array.isArray(kept) || !world || typeof world !== "object" || Array.isArray(world)) return null;
+  const { dungeons, ...rest } = world as Record<string, unknown>;
+  if (sameGameDataValue(Array.isArray(dungeons) ? dungeons : [], kept)) return null;
+  return { ...rest, ...(kept.length ? { dungeons: kept } : {}) };
 }
 
 export interface CheckpointWorldEditsRestore {
@@ -413,12 +571,30 @@ export function createCheckpointService(db: DB) {
       // writer delete-recreates one anchor (every experience save within a narration turn, and
       // silent turn games), because the checkpoint-time row's timestamp moves past the
       // checkpoint. Newest row per gameType = the world "now", mirroring snapshotData.
-      const capturedEngineStates = (await createGameEngineStateStorage(db).latestPerGameType(input.chatId)).map(
-        (row): CapturedEngineState => ({ gameType: row.gameType, schemaVersion: row.schemaVersion, state: row.state }),
-      );
-
-      const chat = await createChatsStorage(db).getById(input.chatId);
+      // Both reads hold the queue a Choose Your Action fight ends under, so its rewards and its end are seen together.
+      const [chat, engineRows] = await withChatMetadataPatchQueue(input.chatId, async () => [
+        await createChatsStorage(db).getById(input.chatId),
+        await createGameEngineStateStorage(db).latestPerGameType(input.chatId),
+      ]);
       const capturedMetadata = chat ? parseJsonRecord(chat.metadata) : null;
+      const cyaOpen = openCyaPointer(capturedMetadata);
+      const capturedEngineStates = engineRows.map((row): CapturedEngineState => ({
+        gameType: row.gameType,
+        schemaVersion: row.schemaVersion,
+        state: row.state,
+        ...(row.gameType.startsWith(ENGINE_FIGHT_PREFIX) ? { messageId: row.messageId } : {}),
+        ...(row.gameType === CYA_NAMESPACE && cyaOpen?.startMessageId === row.messageId ? { open: cyaOpen } : {}),
+      }));
+      // Taken while the fight was still being set up: it is open and has no row yet, so a load begins it anew.
+      if (cyaOpen && !capturedEngineStates.some((one) => one.open))
+        capturedEngineStates.push({
+          gameType: CYA_NAMESPACE,
+          schemaVersion: 1,
+          state: "",
+          messageId: String(cyaOpen.startMessageId),
+          open: cyaOpen,
+        });
+
       const capturedGameMetadata = capturedMetadata ? captureCheckpointGameMetadata(capturedMetadata) : null;
       const capturedWorldEdits = capturedMetadata ? captureCheckpointWorldEdits(capturedMetadata) : null;
 
@@ -568,7 +744,10 @@ export function createGameCheckpoints(
     // Both the experience and world writers take their own lock before the metadata queue.
     const capturedWorldEdits = parseJsonField<unknown>(cp.gameWorldEditsData, null);
     const restore = () =>
-      withChatMetadataPatchQueue(input.chatId, () => restoreCheckpoint(input, cp, capturedWorldEdits));
+      withChatMetadataPatchQueue(input.chatId, () =>
+        // Counted again once all of it is written: a fight begun while it was read what was there before.
+        restoreCheckpoint(input, cp, capturedWorldEdits).finally(() => countCheckpointLoad(input.chatId)),
+      );
     return withExperienceStateWriteLock(input.chatId, () =>
       capturedWorldEdits == null ? restore() : withWorldLock(`edits:${input.chatId}`, restore),
     );
@@ -591,7 +770,7 @@ export function createGameCheckpoints(
       played.findIndex((message) => message.id === cp.messageId),
       played.filter((message) => message.createdAt < cp.createdAt).length - 1,
     );
-    if (end < 0) return;
+    if (end < 0) return null;
     const undoneBy = (message: (typeof played)[number]) => {
       const undone = recordOrEmpty(parseJsonRecord(message.extra).undoneByCheckpoint);
       return typeof undone.by === "string" ? { by: undone.by, hidden: undone.hidden === true } : null;
@@ -617,7 +796,19 @@ export function createGameCheckpoints(
     const later = new Set(played.slice(end + 1).map((message) => message.id));
     // The save of a fight's beginning is made with the fight just set up under the same reply, or a moment before: it is
     // fought from the start again. (Sonnet Trophy playtest, 2026-12-26: it came back lost, in its seventh round.)
-    const begins = cp.triggerType === "combat_start" ? new Set([cp.messageId, played[end]!.id]) : new Set<string>();
+    // Begun after another load, the save stands on that load's own line, and the fight on the last reply above it.
+    const reply = played
+      .slice(0, end + 1)
+      .filter((message) => {
+        if (message.role !== "assistant" && message.role !== "narrator") return false;
+        const was = undoneBy(message);
+        return !was || was.by === back;
+      })
+      .at(-1);
+    const begins =
+      cp.triggerType === "combat_start"
+        ? new Set([cp.messageId, played[end]!.id, ...(reply ? [reply.id] : [])])
+        : new Set<string>();
     const fights = createGameEngineStateStorage(db);
     for (const row of await fights.listForChat(cp.chatId))
       if (
@@ -627,6 +818,7 @@ export function createGameCheckpoints(
         if (begins.has(row.messageId)) keepFightSeed(cp.chatId, row.messageId, row.state);
         await fights.deleteById(row.id, cp.chatId);
       }
+    return reply?.id ?? null;
   }
 
   async function restoreCheckpoint(
@@ -677,7 +869,7 @@ export function createGameCheckpoints(
       },
     });
     if (!restoreMsg) throw new Error("Failed to create restore message");
-    await undoPlayedAfter(chats, played, cp, restoreMsg.id);
+    const lastReply = await undoPlayedAfter(chats, played, cp, restoreMsg.id);
 
     // Clone the snapshot state onto the new message, preserving tracker field
     // locks and manual overrides so they keep protecting fields after a restore.
@@ -741,6 +933,7 @@ export function createGameCheckpoints(
     // checkpoint_restore rule. The createdAt re-lookup is only for checkpoints made before
     // engineStateData existed; it is wrong for any writer that delete-recreates one anchor
     // (experience saves, silent turn games), whose row timestamps move PAST the checkpoint.
+    countCheckpointLoad(input.chatId);
     const engineStore = createGameEngineStateStorage(db);
     const capturedEngineStates: CapturedEngineState[] = (() => {
       if (!cp.engineStateData) return [];
@@ -763,6 +956,20 @@ export function createGameCheckpoints(
         return [];
       }
     })();
+    // The save of a fight's beginning has it fought anew (above), not found as it stood.
+    const fights =
+      cp.triggerType === "combat_start"
+        ? []
+        : capturedEngineStates.filter((one) => one.gameType.startsWith(ENGINE_FIGHT_PREFIX) && one.state);
+    const cyaPointer =
+      cp.triggerType === "combat_start"
+        ? undefined
+        : capturedEngineStates.find((one) => one.gameType === CYA_NAMESPACE && one.open);
+    // Open again only while the message that began it is still there.
+    const cyaOpened =
+      cyaPointer?.messageId && (await chats.getMessage(cyaPointer.messageId))?.chatId === input.chatId
+        ? cyaPointer.open
+        : undefined;
     // #5406: a restored row gets a FRESH ordinal, never the captured one, because the restore is
     // the newest write to the experience store. With the captured ordinal, the next boot comparison
     // could prefer a stale chat-metadata copy over the world the user just restored.
@@ -778,8 +985,33 @@ export function createGameCheckpoints(
         gameType.startsWith(EXPERIENCE_GAME_TYPE_PREFIX)
           ? await chats.allocateWriteOrdinal(input.chatId, { metadataQueueHeld: true })
           : null;
+      // A fight of the Engine's own is found under the message that began it, which the load keeps: it goes back to where
+      // it stood there, and a fight begun since never was. (A won fight that an earlier load had taken away was missing
+      // here, so its story began it over again.)
+      // One of the checkpoint's own millisecond goes as well: what the checkpoint saw of it is put back below.
+      const before = new Date(Date.parse(cp.createdAt) - 1).toISOString();
+      await engineStore.deleteAfter(input.chatId, before, CYA_NAMESPACE);
+      for (const fight of fights) {
+        if (!fight.messageId) continue;
+        const row = await engineStore.getByChatAndMessage(input.chatId, fight.messageId, 0, fight.gameType);
+        if (row) await engineStore.updateStateById(row.id, fight.state);
+        // An older checkpoint loaded before this one had taken the fight away. It counts as begun no later than this
+        // checkpoint, so loading that older one again takes it away again.
+        else if ((await chats.getMessage(fight.messageId))?.chatId === input.chatId)
+          await engineStore.create({
+            chatId: input.chatId,
+            messageId: fight.messageId,
+            swipeIndex: 0,
+            gameType: fight.gameType,
+            schemaVersion: fight.schemaVersion,
+            state: fight.state,
+            committed: true,
+            createdAt: cp.createdAt,
+          });
+      }
       if (capturedEngineStates.length > 0) {
         for (const captured of capturedEngineStates) {
+          if (captured.gameType.startsWith(ENGINE_FIGHT_PREFIX)) continue;
           // Restore clones take the same monotonic stamp as the save/import family (#5405) —
           // an unstamped now() here could tie a concurrent save in the same millisecond,
           // and ties resolve differently in-process vs after a shard reload, so the NEXT
@@ -803,7 +1035,7 @@ export function createGameCheckpoints(
         // No usable capture (pre-#5102 checkpoint, empty chat at capture time, or a
         // corrupt blob): the createdAt re-lookup is strictly better than nothing.
         const cpEngineRow = await engineStore.getLatestAtOrBefore(input.chatId, cp.createdAt);
-        if (cpEngineRow) {
+        if (cpEngineRow && !cpEngineRow.gameType.startsWith(ENGINE_FIGHT_PREFIX)) {
           await engineStore.create({
             chatId: input.chatId,
             messageId: restoreMsg.id,
@@ -842,12 +1074,25 @@ export function createGameCheckpoints(
       const patch: Record<string, unknown> = {
         ...(restoresGameMetadata ? buildCheckpointGameMetadataRestore(capturedGameMetadata, current) : {}),
         ...(cp.gameState ? { gameActiveState: cp.gameState as GameActiveState } : {}),
+        // The fight on the screen is the one that was on then, or none.
+        ...(cyaOpened
+          ? { gameCombatState: cyaOpened, gameActiveState: "combat" satisfies GameActiveState }
+          : openCyaPointer(current)
+            ? { gameCombatState: null, gameActiveState: (cp.gameState as GameActiveState | null) ?? "exploration" }
+            : {}),
+        // The save of a fight's beginning opens the fight again, however it was begun: no word of the story need say so.
+        gameFightOwed: cp.triggerType === "combat_start" && lastReply && !room ? fightOwed(lastReply, false) : null,
         ...(room && { multiplayer: { ...room, revision: room.revision + 1 } }),
       };
       // Checkpoints do not rewind session status. Keep a concluded party's history with it, even after Stop.
       if (current.gameSessionStatus === "concluded" && recordOrEmpty(current.multiplayer).role === "host")
         delete patch.gamePreviousSessionSummaries;
       if (capturedWorldEdits == null) return patch;
+      const places = restoredCheckpointWorldPlaces(capturedWorldEdits, current.gameWorld);
+      if (places) {
+        patch.gameWorld = places;
+        worldEditsWrite = { previous: current.gameWorld };
+      }
       // Checked against the metadata this load produces, the restored story included.
       const restored = buildCheckpointWorldEditsRestore(capturedWorldEdits, { ...current, ...patch });
       if (restored.refusal) {
@@ -879,7 +1124,12 @@ export function createGameCheckpoints(
             },
             opts,
           )
-        : cp.gameState || restoresGameMetadata || capturedWorldEdits != null || room
+        : cp.gameState ||
+            restoresGameMetadata ||
+            capturedWorldEdits != null ||
+            room ||
+            cyaOpened ||
+            openCyaPointer(metadata)
           ? await storage.patchMetadata(input.chatId, (current) => ({ ...restorePatch(current) }), opts)
           : null;
     // One save of a chat's edits at a time, the same lock PUT /world/edits holds — and the metadata

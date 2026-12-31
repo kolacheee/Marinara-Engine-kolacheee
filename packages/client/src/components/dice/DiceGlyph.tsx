@@ -75,8 +75,10 @@ export function DiceGlyph({
 }: DiceGlyphProps) {
   const { t: localizeUi } = useUiTranslation();
   const uid = useId();
-  const shape = getDiceShape(sides);
-  const profile = getDiceVisualProfile(sides, hero);
+  // Three faces that are not their own numbers are Fate's: six-sided dice with a minus, a blank and a plus.
+  const signed = sides === 3 && faceText !== undefined;
+  const shape = getDiceShape(signed ? 6 : sides);
+  const profile = getDiceVisualProfile(signed ? 6 : sides, hero);
   const face = faceText ?? getFaceLabel(sides, value);
   const delay = `${index * 62}ms`;
   const restRot = `${((index % 5) - 2) * 7}deg`;
@@ -131,17 +133,19 @@ export function DiceGlyph({
           renderD6Pips(value)
         ) : (
           <>
-            <text className="dice-glyph-label" x="50" y={shape.labelY} textAnchor="middle">
-              {shape.kind === "coin"
-                ? localizeUi("ui.dice.diceglyph.d2")
-                : localizeUi("ui.dice.diceglyph.dValue1", { value1: sides })}
-            </text>
+            {!signed && (
+              <text className="dice-glyph-label" x="50" y={shape.labelY} textAnchor="middle">
+                {shape.kind === "coin"
+                  ? localizeUi("ui.dice.diceglyph.d2")
+                  : localizeUi("ui.dice.diceglyph.dValue1", { value1: sides })}
+              </text>
+            )}
             <text
               className={cn("dice-glyph-value", shape.renderMode === "coin" && "dice-glyph-value--coin")}
               x="50"
-              y={shape.valueY}
+              y={signed ? 64 : shape.valueY}
               textAnchor="middle"
-              style={{ fontSize: shape.valueSize }}
+              style={{ fontSize: signed ? "3.4rem" : shape.valueSize }}
             >
               {face}
             </text>

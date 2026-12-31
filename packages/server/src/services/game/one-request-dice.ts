@@ -54,7 +54,6 @@ import {
   type SkillCheckTagSpan,
   matchRulesetCheckTarget,
   rulesetCheckModifier,
-  type RulesetLiveState,
   type RulesetLiveStates,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
@@ -77,7 +76,9 @@ import {
   loadSkillCheckModifierContext,
   resolveSkillCheckWithContext,
   rulesetCheckRollerRefused,
-  rulesetDeclaresPush,
+  rulesetTakesPush,
+  rulesetPushableRoll,
+  rulesetRollerOf,
   rulesetGroupCheckRollers,
   resolveRulesetGroupCheck,
   serializeRulesetGroupCheck,
@@ -85,6 +86,10 @@ import {
   fillRulesetDifficulty,
   type SkillCheckModifierContext,
   type SkillCheckRulesetContext,
+  noteEndedTracks,
+  readSheetAgain,
+  type EndedTracks,
+  type SheetSpend,
   type SkillCheckRequest,
 } from "./skill-check-resolution.service.js";
 
@@ -154,8 +159,14 @@ export interface GameTurnChanceSession {
   readonly engineDice: number[];
   /** Those checks themselves: an attack rolled for a branch shoots its arrow like any other. */
   readonly branchResults: SkillCheckResult[];
+  /** The Game Master's previous reply as saved: a pushed roll (1.826) in a branch is that reply's failed one again. */
+  readonly lastReply?: () => string | undefined;
+  /** Its rolls already pushed in this reply, by where they stand in it. */
+  readonly pushesUsed: Set<number>;
   /** The sheets a branch's checks moved by themselves (1.881), for the passes after this one to start from. */
   spentLive: RulesetLiveStates | null;
+  /** The counters those checks brought to an end they stay at. */
+  readonly endedTracks: EndedTracks;
 }
 
 export interface GameTurnChanceSessionOptions {
@@ -168,6 +179,7 @@ export interface GameTurnChanceSessionOptions {
   /** The d20 faces the player threw for this turn. Absent keeps every `rolls="N"` as before. */
   playerD20s?: readonly number[];
   roomD20s?: ReadonlyMap<string, number[]>;
+  lastReply?: () => string | undefined;
 }
 
 /** Absent means on: a rolled turn is finished in one request unless the chat turned the
@@ -192,10 +204,14 @@ export function shouldNarrateGameDiceOutcome(
   return chatMeta?.gameDiceOutcomeNarration !== false && rolledSomething;
 }
 
-/** Whether a ruleset game's reply ends at a rolled check, with no word after it and nothing for the player to answer: "He
+/** Whether a ruleset game's reply ends at a check the Engine rolled or refused, or at dice it threw, with no word after it and nothing for the player to answer: "He
  *  levels the revolver and fires." and no more (Sonnet Pathfinder and Genesys playtests, 2026-12-27). */
 export function replyBreaksOffAtRoll(content: string): boolean {
-  const last = [...content.matchAll(/\[skill_check:[^\]]*\brolls="[^\]]*\]/giu)].at(-1);
+  const last = [
+    ...content.matchAll(
+      /\[skill_check:[^\]]*\b(?:rolls="|reason="(?:untrained|unknown-roller|not-pushable)")[^\]]*\]|\[dice:[^\]=]*=[^\]]*\]/giu,
+    ),
+  ].at(-1);
   if (!last) return false;
   const after = content.slice(last.index + last[0].length);
   if (/\[(?:choices|qte|encounter|combat|foes|state|dialogue|note|book)\b/iu.test(after)) return false;
@@ -215,6 +231,8 @@ export function createGameTurnChanceSession(options: GameTurnChanceSessionOption
       pending ??= load();
       return pending;
     },
+    lastReply: options.lastReply,
+    pushesUsed: new Set(),
     ledger: [],
     diceRolls: [],
     placeholders: [],
@@ -225,6 +243,7 @@ export function createGameTurnChanceSession(options: GameTurnChanceSessionOption
     engineDice: [],
     branchResults: [],
     spentLive: null,
+    endedTracks: {},
   };
 }
 
@@ -240,7 +259,7 @@ export type GameBranchArmRefusal =
   | "untrained-check"
   /** The claimed check picks out no one party member to roll it. */
   | "unknown-roller"
-  /** The claimed check is a push (1.826), and an arm has no earlier reply to take the roll from. */
+  /** The claimed check is a push (1.826), and the reply before has no roll that can be pushed. */
   | "not-pushable";
 
 /** Plain words for each refusal, so the log says what the model wrote rather than what a flag is called. */
@@ -255,7 +274,7 @@ const BRANCH_REFUSAL_REASONS: Record<GameBranchArmRefusal, string> = {
   "unrollable-check": "the claimed check is not one this engine rolls",
   "untrained-check": "the claimed check is one the character cannot attempt untrained",
   "unknown-roller": "the claimed check picks out no one party member to roll it",
-  "not-pushable": "the claimed check is a push, and a branch has no earlier roll to push",
+  "not-pushable": "the claimed check is a push, and the reply before has no roll of it to push",
 };
 
 /** What the arm decided about one block, before anything is spliced. */
@@ -337,6 +356,7 @@ export function planGameTurnBranches(content: string, blocks: GameBranchBlock[])
               ...(tag.purpose ? { purpose: tag.purpose } : {}),
               ...(tag.buy ? { buy: tag.buy } : {}),
               ...(tag.stakes ? { stakes: tag.stakes } : {}),
+              ...(tag.spend ? { spend: tag.spend } : {}),
               threshold: tag.threshold,
               bonusDice: tag.bonusDice,
               ...diceAsk(tag),
@@ -382,6 +402,15 @@ export async function resolveGameTurnBranches(
 
   const edits: GameBranchEdit[] = [];
   const firstEngineDie = session.engineDice.length;
+  const ruleset = context?.ruleset;
+  const keep: SheetSpend | undefined = ruleset
+    ? (key, live, tracks) => {
+        noteEndedTracks(session.endedTracks, key, tracks);
+        session.spentLive = { ...session.spentLive, [key]: live };
+        ruleset.live = { ...ruleset.live, [key]: live };
+        readSheetAgain(ruleset, key);
+      }
+    : undefined;
   for (const plan of plans) {
     let result: SkillCheckResult | null = null;
     // Which half happened: one roller's success, or the whole party's in a group check.
@@ -394,17 +423,40 @@ export async function resolveGameTurnBranches(
       const inferredWho =
         context.ruleset && !asked.who ? inferRulesetCheckWho(context.ruleset, content, plan.check) : undefined;
       if (inferredWho) asked = { ...asked, who: inferredWho };
+      const pushes = !!context.ruleset && rulesetTakesPush(context.ruleset.definition, asked);
+      const pushOf =
+        pushes && context.ruleset
+          ? rulesetPushableRoll(
+              context.ruleset.definition,
+              asked,
+              session.lastReply?.(),
+              rulesetRollerOf(context.ruleset),
+              session.pushesUsed,
+            )
+          : undefined;
+      if (pushOf) {
+        // With no difficulty named it is rolled against the one of the roll it pushes (1.885: against a number `dc=` only
+        // moves it).
+        const before = asked.dc === undefined && !asked.difficulty;
+        const against = context.ruleset?.definition.resolution.kind === "roll-against";
+        asked = {
+          ...asked,
+          ...(before || pushOf.paid ? { dc: against ? 0 : pushOf.paid ? (pushOf.dc ?? 1) : pushOf.dc } : {}),
+          pushOf: before && against ? { ...pushOf, asBefore: true } : pushOf,
+        };
+        if (!pushOf.paid && pushOf.at !== undefined) session.pushesUsed.add(pushOf.at);
+      }
       const request = fillRulesetDifficulty(context.ruleset, readRulesetDifficulty(asked, definition));
       // Only a named difficulty is read here; a check that wrote its own number was bounded above.
-      // A push (1.826) has no earlier reply to take its roll from here, whoever it names.
-      const branchPush = !!context.ruleset && !!request.push && rulesetDeclaresPush(context.ruleset.definition);
+      // A push (1.826) that finds no failed roll to make again, whoever it names.
+      const branchPush = pushes && !pushOf;
       const groupRollers =
-        context.ruleset && !branchPush ? rulesetGroupCheckRollers(context.ruleset, request.who) : undefined;
-      if (!isResolvableSkillCheckRequest(request, definition)) {
+        context.ruleset && !pushes ? rulesetGroupCheckRollers(context.ruleset, request.who) : undefined;
+      if (!branchPush && !isResolvableSkillCheckRequest(request, definition)) {
         refusal = "unrollable-check";
       } else if (groupRollers) {
         // Everyone in the party rolls, and the half is the party's: at least half of them passed.
-        const group = resolveRulesetGroupCheck(context, request, groupRollers, () => session.roll(20));
+        const group = resolveRulesetGroupCheck(context, request, groupRollers, () => session.roll(20), keep);
         outcome = group.success;
         for (const one of group.results) {
           if (session.issuedD20s && one.resolution === "sum") {
@@ -462,15 +514,11 @@ export async function resolveGameTurnBranches(
         // The roller handed over stands in for a d20 only. A ruleset's other dice (2d12, 3d6, a pool)
         // are thrown by the resolver itself at their own size, so a record never holds a face its die
         // cannot show.
-        const { ruleset } = context;
-        const keep = ruleset
-          ? (key: string, live: RulesetLiveState) => {
-              session.spentLive = { ...session.spentLive, [key]: live };
-              ruleset.live = { ...ruleset.live, [key]: live };
-            }
-          : undefined;
         result = resolveSkillCheckWithContext(context, request, () => session.roll(20), keep, session);
         outcome = result.success;
+        // One that could not be paid may still be, later in the turn.
+        if (request.pushOf?.paid && request.pushOf.at !== undefined && result.bought)
+          session.pushesUsed.add(request.pushOf.at);
         // (its check stands outside the block, so its record stays, and is rolled no second time, whatever becomes of the
         // block's text)
         session.branchResults.push(result);

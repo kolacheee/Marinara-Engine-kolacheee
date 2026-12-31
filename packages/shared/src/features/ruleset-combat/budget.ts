@@ -167,7 +167,7 @@ export function rulesetBudgetedTiers(
     const was = tiers[pick];
     tiers[pick] = scale[rung(was) + 1]!.id;
     const now = rulesetFightWorth(definition, tiers, members, times);
-    if (now <= allowed && now > after) after = now;
+    if (now <= allowed && now >= after) after = now;
     else {
       tiers[pick] = was;
       full.add(pick);

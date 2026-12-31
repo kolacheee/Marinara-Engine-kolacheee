@@ -173,6 +173,8 @@ export interface StoryQuest extends Pick<StoryThread, "name" | "note" | "goal" |
   /** The player may give it up (1.888); `dropping` once they have, until the story's next turn. */
   drop?: true;
   dropping?: true;
+  /** What it asks for now is done, and the story's next turn goes on from it. */
+  reached?: true;
 }
 
 /** The quest log: threads the party has set itself to, the main one first, then the ones last moved. */

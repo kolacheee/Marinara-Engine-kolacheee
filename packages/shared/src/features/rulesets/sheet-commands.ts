@@ -91,12 +91,23 @@ export interface SheetCommandContext {
    *  whoever uses it. The Engine heals them with that use once the sheet commands are done, so a
    *  restore of their health beside it is not paid again. Absent, no item is known to heal. */
   itemHealsUser?: (item: string) => boolean;
+  /** What an ability used in the reply gives back to one it heals, thrown by the Engine, and how many it heals at once:
+   *  it stands in for the number a restore beside that use names. Null for an ability whose healing is not the sheet's
+   *  to say. Each is told as it was before the use was paid. */
+  abilityHeals?: (
+    healer: SheetCommandCard & { live?: RulesetLiveState },
+    target: SheetCommandCard & { live?: RulesetLiveState },
+    use: { name: string; pools: string[] },
+  ) => { amount: number; most: number } | null;
   /** How many failed dying saves the Engine itself has thrown by now for a character, by lookup name (a fight told in the
    *  story). A command may mark that many, and no more. */
   savesFailed?: Readonly<Record<string, number>>;
   /** Commands the Engine itself wrote into the reply, for what its own dice gave: a pool that only a rest gives back to
    *  the Game Master's word comes back by these. */
   engineTags?: readonly string[];
+  /** The counters a roll of this very reply brought to an end that does something (1.880), with the number each reached, by
+   *  the character's lookup name. */
+  ended?: Readonly<Record<string, Readonly<Record<string, number>>>>;
   /** The game's clock as the reply's turn began, in minutes from its start: a rest of a kind taken
    *  with none of it passed since the last is refused. Absent where the game keeps none. */
   clock?: number;
@@ -322,6 +333,14 @@ export function applySheetCommandTags(
   // and the first refusal refuses the whole command, with the sheet exactly as it was.
   /** What each ability used in this reply took out of whose pools. */
   const usePaid = new Map<string, Array<{ pool: string; amount: number; by: string }>>();
+  /** The abilities used in this reply, and whom the Engine has rolled their healing for already. */
+  const usesTold: Array<{
+    card: SheetCommandCard;
+    live?: RulesetLiveState;
+    name: string;
+    pools: string[];
+    healed: Set<string>;
+  }> = [];
   const useOn = (card: SheetCommandCard, key: string, op: Extract<RulesetSheetOp, { op: "use" }>) => {
     const plan = planRulesetUse(ctx.definition, card.build, live[key], ctx.catalogs ?? {}, op);
     if (!plan.ok) {
@@ -358,6 +377,13 @@ export function applySheetCommandTags(
       if (step.op.op === "spend")
         usePaid.set(key, [...(usePaid.get(key) ?? []), { pool: step.op.pool, amount: step.op.amount, by: plan.label }]);
     }
+    const usedAs = {
+      card,
+      ...(live[key] ? { live: live[key] } : {}),
+      name: plan.label,
+      pools: plan.steps.flatMap(({ op }) => (op.op === "spend" ? [op.pool] : [])),
+      healed: new Set<string>(),
+    };
     // What it heals its user outside a fight (1.788): Second Wind's 1d10 plus the fighter's level.
     const healed = rulesetUseHealOutsideFight(
       ctx.definition,
@@ -400,6 +426,7 @@ export function applySheetCommandTags(
     // nothing: it is the Game Master saying what happened, not asking to spend.
     // A ritual says so, and that it takes a ritual's longer time.
     if (op.ritual) paid.unshift(`${plan.label} cast as a ritual, at no cost, taking the longer time a ritual takes`);
+    if (!healed?.ok) usesTold.push(usedAs);
     if (paid.length === 0) return { ok: true, live: {}, now: `${plan.label}: no cost` } as const;
     // Only a material used up, on a sheet with nothing live yet.
     if (!state) return { ok: true, live: {}, now: paid.join(", ") } as const;
@@ -463,6 +490,23 @@ export function applySheetCommandTags(
   const restWhole = new Map<string, RulesetSheetOp>();
   const restParts = new Map<string, Set<string>>();
   const restJoined = new Set<string>();
+  // A counter that a roll of this very reply brought to its end (their Ruin) says what comes of it. A command that puts it
+  // back in the same breath was written before the dice were known, and would lose that.
+  const atTheirEnd = (card: SheetCommandCard, key: string) => {
+    const ended = ctx.ended && Object.hasOwn(ctx.ended, key) ? ctx.ended[key]! : undefined;
+    // (one that something moved away from there since is as free as any)
+    return ended
+      ? readRulesetLive(ctx.definition, card.build, live[key], card.items).tracks.filter(
+          ({ id, value }) => Object.hasOwn(ended, id) && ended[id] === value,
+        )
+      : [];
+  };
+  const justFilled = (card: SheetCommandCard, key: string, op: RulesetSheetOp): boolean => {
+    const track = op.op === "track" ? rulesetTrackNamed(atTheirEnd(card, key), op.track) : undefined;
+    if (op.op !== "track" || !track) return false;
+    const moves = op.to !== undefined ? op.to - track.value : (op.by ?? 0);
+    return (track.value >= track.max && moves < 0) || (track.value <= track.min && moves > 0);
+  };
   const applyTo = (card: SheetCommandCard, said: RulesetSheetOp): RulesetSheetOpResult => {
     const key = normalizeCharacterLookupName(card.name);
     const rest = said.op === "rest" ? restNamed(said.rest) : undefined;
@@ -479,10 +523,15 @@ export function applySheetCommandTags(
         return { ok: false, reason: ctx.advancementRefusal };
       if (op.op === "use") return useOn(card, key, op);
       if (rest && restedAlready(key, rest.id)) return { ok: false, reason: "rested-already" };
+      if (justFilled(card, key, op)) return { ok: false, reason: "just-filled" };
       // Dice spent on a rest (1.335) take the party's best extra die (Song of Rest), whoever has it.
-      const spent = op.op === "rest" && op.dice && !op.extra ? { ...op, ...partyExtra(op.rest) } : op;
+      let given: RulesetSheetOp = op.op === "rest" && op.dice && !op.extra ? { ...op, ...partyExtra(op.rest) } : op;
+      if (given.op === "rest") {
+        const keeps = atTheirEnd(card, key).map(({ id }) => id);
+        if (keeps.length) given = { ...given, keeps };
+      }
       // Skills grow on the build (1.882), which has to be one that can be saved.
-      const given = spent.op === "rest" && ctx.advancementRefusal ? { ...spent, keepTicks: true as const } : spent;
+      if (given.op === "rest" && ctx.advancementRefusal) given = { ...given, keepTicks: true };
       let result: RulesetSheetOpResult;
       if (given.op === "prepare" || given.op === "unprepare") {
         const prepared = applyRulesetPrepare(ctx.definition, card.build, ctx.catalogs ?? {}, given, card.builder);
@@ -976,6 +1025,34 @@ export function applySheetCommandTags(
       parsed.op = use;
       return applyTo(card, use);
     };
+    // A spell cast outside a fight heals what the sheet says it does, not the number the story picked for it: that left
+    // out what its caster adds.
+    const rolled = ((): { op: RulesetSheetOp; by: string } | null => {
+      const [card, ...others] = targets.cards;
+      if (!ctx.abilityHeals || op.op !== "restore" || !card || others.length || ctx.engineTags?.includes(_match))
+        return null;
+      if (!healsHealth(card, op)) return null;
+      const key = normalizeCharacterLookupName(card.name);
+      const from = normalizeCharacterLookupName(parsed.from ?? "");
+      for (const use of [...usesTold].reverse()) {
+        const names = [use.name, use.card.name].map(normalizeCharacterLookupName);
+        if (use.healed.has(key) || (from && !names.some((name) => from.includes(name) || name.includes(from))))
+          continue;
+        const { card: healer, live: before, name, pools } = use;
+        const target = { ...card, ...(live[key] ? { live: live[key] } : {}) };
+        const heals = ctx.abilityHeals({ ...healer, ...(before ? { live: before } : {}) }, target, { name, pools });
+        if (!heals || use.healed.size >= heals.most) continue;
+        use.healed.add(key);
+        return { op: { ...op, amount: heals.amount }, by: name };
+      }
+      return null;
+    })();
+    if (parsed.unsaid && !rolled) {
+      parsed.op = null;
+      return record(targets.cards[0]?.name ?? named, { ok: false, reason: "malformed" });
+    }
+    const written = rolled?.op ?? op;
+    parsed.op = written;
     const results = targets.cards.map((card) => ({
       card,
       result:
@@ -986,12 +1063,20 @@ export function applySheetCommandTags(
             : (paidAlready(card) ??
               paidByUse(card) ??
               restored(card) ??
-              settleDying(card, op, live[normalizeCharacterLookupName(card.name)], applyTo(card, op))),
+              settleDying(card, written, live[normalizeCharacterLookupName(card.name)], applyTo(card, written))),
     }));
     // One target reads as the value alone; a party tag has to say whose value each one is.
     const many = results.length > 1;
     const applied = results.flatMap((entry) =>
-      entry.result.ok ? [many ? `${entry.card.name} ${entry.result.now}` : entry.result.now] : [],
+      entry.result.ok
+        ? [
+            many
+              ? `${entry.card.name} ${entry.result.now}`
+              : rolled && "amount" in rolled.op
+                ? `${entry.result.now} (${rolled.by} heals ${rolled.op.amount})`
+                : entry.result.now,
+          ]
+        : [],
     );
     // A party command can work for some members and not for others (a spend only some can afford).
     // The record names the ones it was refused for too, or the saved reply would read as if it had

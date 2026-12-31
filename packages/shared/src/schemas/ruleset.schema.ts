@@ -543,6 +543,24 @@ const resolutionOverrideSchema = z
   .strict();
 export type RulesetResolutionOverride = z.infer<typeof resolutionOverrideSchema>;
 
+/** The checks a rule is for; naming none, it is for all. */
+type RulesetCheckNames = Pick<RulesetResolutionOverride, "skills" | "saves" | "abilities">;
+/** Whether both name checks and no check is named by both. */
+function namesOtherChecks(one: RulesetCheckNames, other: RulesetCheckNames): boolean {
+  const kinds = ["skills", "saves", "abilities"] as const;
+  const limited = (rule: RulesetCheckNames) => kinds.some((kind) => rule[kind]);
+  return limited(one) && limited(other) && !kinds.some((kind) => one[kind]?.some((id) => other[kind]?.includes(id)));
+}
+
+/** Whether a rule names its checks and each of them rolls by an override whatever the sheet says. */
+function alwaysOverridden(rule: RulesetCheckNames, overrides: RulesetResolutionOverride[] | undefined): boolean {
+  const kinds = ["skills", "saves", "abilities"] as const;
+  return (
+    kinds.some((kind) => rule[kind]) &&
+    kinds.every((kind) => rule[kind]?.every((id) => overrides?.some((o) => !o.when && o[kind]?.includes(id))) ?? true)
+  );
+}
+
 /** The resolution keys an override may not replace: the kind, the sheet math every check shares,
  *  the ladder the Game Master names steps from, and the overrides themselves. */
 export const RULESET_OVERRIDE_LOCKED_KEYS = Object.freeze([
@@ -1482,6 +1500,9 @@ const livePoolSchema = z
     /** What is spent of it goes over to this pool of the same sheet (Capability API 1.891): a Story Point the
      *  players spend becomes the Game Master's, and back. */
     flips: sheetId.optional(),
+    /** The pool of the party sheet it is this character's hold on, in a fight (Capability API 1.950): they begin with
+     *  no more than the party has, and what they spend comes off the party's. */
+    party: sheetId.optional(),
     /** How the sheet draws it (Capability API 1.828): `bar` adds a fill bar to its row, for what a player
      *  reads at a glance (Health, Stress); `dots` adds a row of dots filled up to the value, one per point
      *  (Hunger, Humanity), shown as a bar below 0 or past 20. `counter`, or nothing, is the number alone. A wound
@@ -2644,6 +2665,15 @@ const advancementSchema = z
     skillColumns: z.literal(true).optional(),
     saves: z.boolean().optional(),
     text: promptSafeText(400).optional(),
+    /** The next level is earned once `have` reaches `need` (Capability API 1.929): the sheet then says so beside its
+     *  editor, and the Game Master is told. A `need` of 0 or less is never reached, for the last level there is. */
+    due: z
+      .object({
+        have: rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>,
+        need: rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>,
+      })
+      .strict()
+      .optional(),
   })
   .strict()
   .refine((value) => !!(value.fields?.length || value.abilities || value.skills || value.saves), {
@@ -2810,6 +2840,9 @@ const restRestoreSchema = z
     to: z.union([z.literal("max"), z.literal("min"), z.number().int(), z.string().min(1).max(80)]).optional(),
     /** On a plain track: never lowers it (Capability API 1.885), Fate Points back up to Refresh. */
     least: z.literal(true).optional(),
+    /** Not while one of these conditions is on (Capability API 1.927): no hit point from a night's sleep with a
+     *  major wound. */
+    without: z.array(sheetId).min(1).max(12).optional(),
   })
   .strict()
   .superRefine((op, ctx) => {
@@ -11563,6 +11596,9 @@ const startingGearLineSchema = z
   .object({
     item: rulesetItemRefSchema.optional(),
     coins: sheetId.optional(),
+    /** Money by what it buys (Capability API 1.927), as a loot line's: so many days of plain food, times the count, in
+     *  the money of the game's setting. For a ruleset that has no coins of its own. */
+    worth: z.number().min(0.05).max(100_000).optional(),
     oneOf: z.array(rulesetItemRefSchema).min(2).max(48).optional(),
     /** A plain item by name, where the ruleset lets items be plain (`freeform`). It becomes a stack's
      *  name the Game Master reads, so it is held to the ruleset's label rules. */
@@ -11581,7 +11617,8 @@ const startingGearLineSchema = z
   .superRefine((line, ctx) => {
     if (
       (line.roll !== undefined || line.countFrom !== undefined || line.times !== undefined) &&
-      line.coins === undefined
+      line.coins === undefined &&
+      line.worth === undefined
     )
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -11607,10 +11644,11 @@ const startingGearLineSchema = z
         message: "Only one of the ruleset's items is put on",
       });
     }
-    if ([line.item, line.coins, line.oneOf, line.name].filter((kind) => kind !== undefined).length !== 1) {
+    if ([line.item, line.coins, line.worth, line.oneOf, line.name].filter((kind) => kind !== undefined).length !== 1) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "A starting gear line names an item, coins, a list to pick one from or a plain item, one of them",
+        message:
+          "A starting gear line names an item, coins, a worth, a list to pick one from or a plain item, one of them",
       });
     }
   });
@@ -17122,7 +17160,16 @@ const combatContestBaseSchema = z
      *  1.862): the one who tried to trip somebody falls instead. A plain failure does nothing. */
     onCriticalLoss: z
       .object({
-        appliesToActor: z.array(contestAppliesSchema).min(1).max(8).optional(),
+        // The one who tried is the condition's source too, so distance can't end it there (1.879).
+        appliesToActor: z
+          .array(
+            contestAppliesSchema.refine((entry) => !entry.endsAway, {
+              message: '"endsAway" ends a condition by the distance to whoever put it on, and here that is its holder',
+            }),
+          )
+          .min(1)
+          .max(8)
+          .optional(),
         /** The target's dying goes up by this much (Capability API 1.876), where dying is a value: first
          *  aid botched on the dying. Only on a contest with `targetDying`. */
         raisesDying: z.number().int().min(1).max(10).optional(),
@@ -19423,7 +19470,13 @@ function abilityReads(
  *  the field no longer lists, which is the whole point, so re-running that one would refuse the
  *  Engine's own result. Everything else holds, because applying a layer does not change what the
  *  layer declared. */
-function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCtx, layersApplied = false): void {
+function refineRulesetDefinition(
+  def: RulesetDefinitionBase,
+  ctx: z.RefinementCtx,
+  layersApplied = false,
+  /** The override whose resolution is being read, where it is one. */
+  overriding?: RulesetResolutionOverride,
+): void {
   const issue = (path: PropertyKey[], message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, path, message });
 
   if ((RESERVED_RULESET_IDS as readonly string[]).includes(def.id)) {
@@ -19472,7 +19525,7 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       addIssue: (found: z.IssueData) => nested.push({ ...found, path: found.path ?? [] } as z.ZodIssue),
       path: [],
     } as unknown as z.RefinementCtx;
-    refineRulesetDefinition({ ...def, resolution: made.resolution }, nestedCtx, layersApplied);
+    refineRulesetDefinition({ ...def, resolution: made.resolution }, nestedCtx, layersApplied, override);
     for (const found of nested) {
       if (found.path[0] === "resolution") issue([...path, "set", ...found.path.slice(1)], found.message);
     }
@@ -19841,12 +19894,18 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     if (mark.under !== undefined) plainTrack(mark.under, ["resolution", "marks", index, "under"]);
   });
   const throwsPool = ["dice-pool", "dice-highest", "symbol-pool"].includes(resolution.kind);
+  // While an override is read, a buy that is only for checks the override does not name.
+  // While the base is read, one whose every check always rolls by an override: that one is read on its own.
+  const elsewhere = (buy: RulesetCheckNames) =>
+    overriding ? namesOtherChecks(buy, overriding) : alwaysOverridden(buy, resolution.overrides);
   resolution.buys?.forEach((buy, index) => {
     const path = ["resolution", "buys", index];
     if (buy.dice !== undefined && !throwsPool)
       issue([...path, "dice"], `A ${resolution.kind} check throws no pool of dice`);
     if (buy.bonus !== undefined && throwsPool)
       issue([...path, "bonus"], `A ${resolution.kind} check is not read as a sum, so nothing can be added to it`);
+    if (buy.reroll && resolution.kind === "dice-sum" && resolution.dice.count === 0 && !elsewhere(buy))
+      issue([...path, "reroll"], "A check with no dice has nothing to throw again");
     if (buy.asked && !sheet.live.states.some((s) => s.id === buy.asked!.state && s.values.includes(buy.asked!.is)))
       issue([...path, "asked"], "It names no state of the sheet with such a value");
   });
@@ -20012,6 +20071,7 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       )
         issue([...path, "max"], "A party pool maximum reads a constant or a numeric party field");
       checkHideWhen(pool.hideWhen, path, partyFields);
+      if (pool.party) issue([...path, "party"], "A pool of the party sheet is the party's already");
     });
     for (const [index, id] of (party.advancement?.fields ?? []).entries()) {
       if (!["number", "text", "longtext"].includes(partyFields.get(id)?.type ?? ""))
@@ -20100,6 +20160,11 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     if (override.when) checkRef(override.when, ["resolution", "overrides", index, "when"], derivedIds);
   });
 
+  if (sheet.advancement?.due) {
+    const { have, need } = sheet.advancement.due;
+    checkRef(have, ["sheet", "advancement", "due", "have"], derivedIds);
+    checkRef(need, ["sheet", "advancement", "due", "need"], derivedIds);
+  }
   sheet.advancement?.buys?.forEach((buy, index) => {
     const at = ["sheet", "advancement", "buys", index];
     if (buy.when) checkRef(buy.when, [...at, "when"], derivedIds);
@@ -20743,6 +20808,9 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     if (pool.flips && (pool.flips === pool.id || !sheet.live.pools.some((other) => other.id === pool.flips))) {
       issue(["sheet", "live", "pools", index, "flips"], `"${pool.flips}" is no other pool of the sheet`);
     }
+    if (pool.party && !def.party?.pools.some((other) => other.id === pool.party)) {
+      issue(["sheet", "live", "pools", index, "party"], `Unknown pool "${pool.party}" of the party sheet`);
+    }
     if (pool.moves && !sheet.live.states.some((state) => state.id === pool.moves!.state)) {
       issue(["sheet", "live", "pools", index, "moves", "state"], `Unknown live state "${pool.moves.state}"`);
     }
@@ -20855,7 +20923,12 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
   });
   if (
     def.combat?.styles &&
-    !def.combat.styles.some((id) => (BUILT_IN_GAME_COMBAT_STYLES as readonly string[]).includes(gameCombatStyleId(id)))
+    // (Choose Your Action is one every client has, where the ruleset has rules for it)
+    !def.combat.styles.some(
+      (id) =>
+        (BUILT_IN_GAME_COMBAT_STYLES as readonly string[]).includes(gameCombatStyleId(id)) &&
+        (id !== "cya" || !!def.cya),
+    )
   ) {
     issue(
       ["combat", "styles"],
@@ -20933,12 +21006,21 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         derived: idsOf(sheet.derived),
         fields: idsOf(sheet.fields),
         tracks: idsOf(sheet.live.tracks),
+        wounds: idsOf(sheet.live.tracks.filter((one) => one.levels ?? one.boxes)),
+        notes: idsOf(sheet.live.text),
         pools: idsOf(sheet.live.pools),
         lists: idsOf(sheet.lists),
         conditions: idsOf(sheet.live.conditions),
         bands: idsOf(def.resolution.outcomes?.tiers ?? []),
         buys: idsOf(def.resolution.buys ?? []),
         rests: idsOf(def.rests),
+        items: new Set(
+          (def.catalogs ?? []).flatMap((catalog) =>
+            (catalog.entries ?? []).flatMap((entry) => (entry.item ? [`${catalog.id}/${entry.id}`] : [])),
+          ),
+        ),
+        files: idsOf((def.catalogs ?? []).filter((one) => one.asset !== undefined && one.holds !== "creatures")),
+        borrowed: idsOf((def.catalogs ?? []).filter((one) => one.from !== undefined)),
         steps: new Set(
           "difficultyLadder" in def.resolution ? def.resolution.difficultyLadder?.map((s) => s.label) : [],
         ),
@@ -20980,6 +21062,10 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         issue([...path, "track"], `"${op.track}" is a wound track: it has no start to go back to`);
       if (op.as !== undefined && (!tracks.has(op.as) || woundTracks.has(op.as) || woundTracks.has(op.track ?? "")))
         issue([...path, "as"], `"${op.as}" is no counter to read`);
+      op.without?.forEach((id, at) => {
+        if (!sheet.live.conditions.some((one) => one.id === id))
+          issue([...path, "without", at], `Unknown condition "${id}"`);
+      });
       if (op.state !== undefined) {
         const state = stateById.get(op.state);
         if (!state) issue([...path, "state"], `Unknown state "${op.state}"`);

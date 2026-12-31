@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { StoryTimeLeft } from "@marinara-engine/shared";
-import { Eye, MapPin, Menu, MessageSquare, ScrollText, X } from "lucide-react";
+import { CircleCheck, Eye, MapPin, Menu, MessageSquare, ScrollText, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useBackDismiss } from "../../hooks/use-back-dismiss";
 import { stepFocus } from "../../hooks/use-game-keys";
@@ -147,7 +147,12 @@ export function GameHudPlace({
 }
 
 /** Top right: the quest the party follows and what to do next. Opens the journal. */
-export function GameHudQuest({ quest }: { quest?: { name: string; next?: string; left?: StoryTimeLeft } }) {
+export function GameHudQuest({
+  quest,
+}: {
+  quest?: { name: string; next?: string; left?: StoryTimeLeft; reached?: boolean };
+}) {
+  const { t } = useTranslation();
   const box = useRef<HTMLButtonElement>(null);
   const shown = !!quest;
   // the view's own buttons stand below it, however many lines it takes (--gm-quest-foot in game-hud.css)
@@ -179,7 +184,12 @@ export function GameHudQuest({ quest }: { quest?: { name: string; next?: string;
       onClick={() => useGameMenuStore.getState().open("journal")}
     >
       <b>{quest.name}</b>
-      {quest.next ? <span>{quest.next}</span> : null}
+      {quest.next ? (
+        <span>
+          {quest.reached ? <CircleCheck size={12} aria-label={t("game.quests.done")} className="mr-1 inline" /> : null}
+          {quest.next}
+        </span>
+      ) : null}
       {quest.left ? <QuestTimeLeft left={quest.left} /> : null}
     </button>
   );

@@ -1081,6 +1081,10 @@ function rulesetCheckRulesClause(ruleset: import("@marinara-engine/shared").Rule
         })
         .join("; ")}. The engine takes the price and writes bought="...": no sheet command for it.`,
     );
+  if (buys.some((buy) => buy.dice === undefined))
+    clauses.push(
+      `When they pay once you have told a failed roll, write that same check again with buy="id" and push="true", with no difficulty and no rolls: the engine finds the failed roll in your previous reply and pays for that one. Then tell what it comes to: a bonus makes it succeed, a new roll may fail again.`,
+    );
   return clauses;
 }
 
@@ -1368,7 +1372,7 @@ function renderRulesetKindCheckLine(
           (catalog.asset || catalog.from || (catalog.entries ?? []).some((entry) => entry.mechanics?.check)),
       )
         ? [
-            `When a character uses something from their sheet to change a roll, add use="Its name" to that same check. Do not write a separate sheet command for it: the engine pays for it and applies it on the same roll.`,
+            `When a character uses something from their sheet to change a roll, add use="Its name" to that same check. Do not write a separate sheet command for it: the engine pays for it and applies it on the same roll. What only changes a roll is never the check itself: skill= names what is rolled, and use= names the thing that changes it.`,
           ]
         : []),
       ...faceClause("explode", explode, "roll one more die"),
@@ -1810,7 +1814,12 @@ function renderRulesetSheetSection(
     // could pay, and the line would describe a command that always refuses.
     ...(ruleset.catalogs?.some((catalog) => catalog.holds === "rows")
       ? [
-          `- [sheet: who="Name" op="use" name="Name on the sheet"] - pays what that ability costs. Add pool="Pool" to pay from a higher pool of the same group.`,
+          `- [sheet: who="Name" op="use" name="Name on the sheet"] - pays what that ability costs, so never pay for an ability with op="spend". Add pool="Pool" to pay from a higher pool of the same group.`,
+          ...(ruleset.combat && "pool" in ruleset.combat.health
+            ? [
+                `- When that ability heals and no fight is on, write a restore right after it for each one it heals, with from="Ability": [sheet: who="Name" op="restore" pool="Pool" from="Ability"]. The Engine rolls how much it heals, so name no number in the story. Add amount="N" only where the sheet does not say how much it heals. A skill check that heals (first aid) is no such ability: leave from= out and always write its amount.`,
+              ]
+            : []),
           // A call that stays (1.798): a familiar, kept on its caller's sheet until it is lost.
           ...(ruleset.combat
             ? [

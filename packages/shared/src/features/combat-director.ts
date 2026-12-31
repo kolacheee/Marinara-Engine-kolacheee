@@ -562,6 +562,8 @@ export interface DirectedRulesetView {
   };
   /** Who else of the party may take the turn that has just begun (1.897). */
   slots?: string[];
+  /** What whoever is acting knows but has nothing left to pay for, by name: spells with no slot for them. */
+  spentOut?: string[];
   /** Before the first turn: whom the player sets down, and the squares they may. */
   deploy?: { ids: string[]; cells: Array<{ x: number; y: number }> };
   actorId?: string;

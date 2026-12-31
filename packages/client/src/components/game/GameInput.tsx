@@ -5,7 +5,7 @@ import { rulesetCheckDice } from "../../lib/ruleset-resolution";
 import { useGameRuleset } from "../../hooks/use-game-ruleset";
 import { WindowTitle } from "../../lib/theme-slots";
 import { useThemedPlaceholder } from "../../hooks/use-themed-placeholder";
-import { useState, useRef, useEffect, useCallback, useMemo, type KeyboardEvent } from "react";
+import { useState, useRef, useEffect, useCallback, useMemo, type KeyboardEvent, type RefObject } from "react";
 import { Send, Dices, Paperclip, Smile, Users, MessageCircle, MessageSquare, Languages, Play } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { EmojiPicker } from "../ui/EmojiPicker";
@@ -75,10 +75,12 @@ interface GameInputProps {
   focusToken?: number;
   /** Increment to send what the input holds, as Send would (Retry after a turn that failed before it was saved). */
   sendToken?: number;
+  /** Filled with what is typed for the scene and a way to clear it, for a fight begun with those words. */
+  typedRef?: RefObject<TypedForScene | null>;
   /** Called when a `sendToken` finds nothing the input can send (it was cleared, or the input is disabled). */
   onSendTokenUnsent?: () => void;
-  /** Trigger the same scene illustration action exposed in the Game Gallery. */
-  onIllustrate?: () => void | Promise<void>;
+  /** Trigger the same scene illustration action exposed in the Game Gallery. Resolves false when it made none. */
+  onIllustrate?: () => Promise<boolean | void>;
   spatialCapabilityEnabled?: boolean;
   /**
    * When set, the input renders in interrupt-commit mode. `risky` paints the bar red,
@@ -94,6 +96,12 @@ interface GameInputProps {
   sessionConcluded?: boolean;
   onStartNewSession?: () => void;
   startNewSessionPending?: boolean;
+}
+
+/** What the input holds for the scene. */
+export interface TypedForScene {
+  text: string;
+  clear: () => void;
 }
 
 const QUICK_DICE = ["d20", "d6", "2d6", "d10", "d100", "d4", "d8", "d12"];
@@ -135,6 +143,13 @@ function clearGameInputDraft(storageKey: string | null): void {
   removeLegacyGameInputDraft(storageKey);
 }
 
+/**
+ * A failed /illustrate gives its text and files back to the input that is open by then: looking back at the log
+ * rebuilds it. They wait here until an input for that draft opens. `text` is empty when something newer was typed.
+ */
+const returnedDrafts = new Map<string, { text: string; files: Attachment[] }>();
+const openInputs = new Map<string, () => void>();
+
 function formatDiceResultTag(result: DiceRollResult): string {
   // A ruleset's symbol dice tell the GM their net symbols and the verdict, not a sum of face numbers.
   if (result.symbols) {
@@ -167,6 +182,7 @@ export function GameInput({
   draftKey,
   focusToken,
   sendToken,
+  typedRef,
   onSendTokenUnsent,
   onIllustrate,
   spatialCapabilityEnabled = false,
@@ -314,9 +330,41 @@ export function GameInput({
     [quoteFormat, storageKey],
   );
 
+  useEffect(() => {
+    if (!storageKey) return;
+    const takeBack = () => {
+      const returned = returnedDrafts.get(storageKey);
+      if (!returned) return;
+      returnedDrafts.delete(storageKey);
+      setAttachments((added) => [...returned.files, ...added]);
+      setText((current) => current || returned.text);
+    };
+    openInputs.set(storageKey, takeBack);
+    takeBack();
+    return () => {
+      if (openInputs.get(storageKey) === takeBack) openInputs.delete(storageKey);
+    };
+  }, [storageKey]);
+
   const clearDraft = useCallback(() => {
     clearGameInputDraft(storageKey);
   }, [storageKey]);
+
+  useEffect(() => {
+    if (!typedRef) return;
+    const typed: TypedForScene = {
+      text: addressMode === "scene" ? text.trim() : "",
+      clear: () => {
+        draftRevision.current++;
+        setText("");
+        clearDraft();
+      },
+    };
+    typedRef.current = typed;
+    return () => {
+      if (typedRef.current === typed) typedRef.current = null;
+    };
+  }, [addressMode, clearDraft, text, typedRef]);
 
   const handleAddressModeSelect = useCallback((nextMode: Exclude<AddressMode, "scene">) => {
     draftRevision.current++;
@@ -339,17 +387,23 @@ export function GameInput({
       trimmed.length > 0 || attachments.length > 0 || commitPendingMove || canSubmitSpatialMove || !!queuedDice;
     if (!hasTurnContent || disabled || rollingQueuedDice) return false;
 
+    const revision = draftRevision.current;
     if (isIllustrateSlashCommand(trimmed) && onIllustrate) {
       setText("");
       clearDraft();
       setAttachments([]);
       if (inputRef.current) inputRef.current.style.height = "auto";
       inputRef.current?.focus();
-      await onIllustrate();
+      if ((await onIllustrate()) === false && storageKey) {
+        // Refused or failed: the files come back, and the text too unless something was typed since.
+        const typedSince = revision !== draftRevision.current || !!readGameInputDraft(storageKey);
+        if (!typedSince) writeGameInputDraft(storageKey, text);
+        returnedDrafts.set(storageKey, { text: typedSince ? "" : text, files: attachments });
+        openInputs.get(storageKey)?.();
+      }
       return;
     }
 
-    const revision = draftRevision.current;
     let body = trimmed;
     if (commitPendingMove && pendingMoveLabel) {
       body = body ? `*moves to ${pendingMoveLabel}*\n${body}` : `*moves to ${pendingMoveLabel}*`;
