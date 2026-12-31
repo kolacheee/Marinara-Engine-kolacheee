@@ -57,7 +57,7 @@ export function generate(spec) {
     if (pf.water && pf.basis === 'port') { streamX = r() < .5 ? ri(5, 9) : W - 10 + ri(0, 4); let o = 0; for (let y = 0; y < seaY; y++) { if (y % 8 === 0) o = cl(o + wob(), -1, 1); G.set(streamX + o, y, K.STREAM); G.set(streamX + o + 1, y, K.STREAM); } } }
   else if (pf.water) { // a stream: across the bottom third (flowing east) or down one side (flowing south)
     if (pf.basis === 'mining' || r() < .45) { streamX = pf.basis === 'mining' ? W - 10 + ri(0, 3) : pick([ri(5, 8), W - 9 + ri(0, 3)]); let o = 0; for (let y = 0; y < H; y++) { if (y % 8 === 0) o = cl(o + wob(), -1, 1); G.set(streamX + o, y, K.STREAM); G.set(streamX + o + 1, y, K.STREAM); } P.flow = [0, 1]; }
-    else { riverY = H - 13 + ri(0, 4); let o = 0; for (let x = 0; x < W; x++) { if (x % 8 === 0) o = cl(o + wob(), -1, 1); G.set(x, riverY + o, K.STREAM); G.set(x, riverY + o + 1, K.STREAM); } P.flow = [1, 0]; } }
+    else { riverY = H - 13 + ri(0, 4); let o = 0; for (let x = 0; x < W; x++) { if (x % 8 === 0) { const w2 = wob(); if (Math.abs(x - W / 2) > 9) o = cl(o + w2, -1, 1); }   /* no jog where the north road crosses (modern panel r29 2026-12-31: the canal halves either side of the bridge did not line up) */ G.set(x, riverY + o, K.STREAM); G.set(x, riverY + o + 1, K.STREAM); } P.flow = [1, 0]; } }
   P.water = { riverY, streamX, seaY };
 
   // ---------------- through roads and the crossing ----------------
