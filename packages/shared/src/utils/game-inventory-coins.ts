@@ -21,6 +21,26 @@ export interface GameInventoryPayment {
   change: Array<{ name: string; count: number }>;
 }
 
+const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+
+/** The most of `big` (and the rest in `small`) that make `worth` exactly, or none: big * x + small * y = worth. */
+function twoCoins(worth: number, big: number, small: number): [number, number] | undefined {
+  const egcd = (a: bigint, b: bigint): [bigint, bigint, bigint] => {
+    if (b === 0n) return [a, 1n, 0n];
+    const [g, x, y] = egcd(b, a % b);
+    return [g, y, x - (a / b) * y];
+  };
+  const [g, inverse] = egcd(BigInt(big), BigInt(small));
+  if (BigInt(worth) % g !== 0n) return undefined;
+  const step = BigInt(small) / g;
+  // x = worth/g * inverse (mod step) is the smallest count of `big` whose remainder `small` makes.
+  const base = (((((BigInt(worth) / g) % step) * (inverse % step)) % step) + step) % step;
+  const most = BigInt(Math.floor(worth / big));
+  if (most < base) return undefined;
+  const count = most - ((most - base) % step);
+  return [Number(count), (worth - Number(count) * big) / small];
+}
+
 /**
  * What `worth` (in the family's smallest coin) comes to in the family's biggest coins, largest first:
  * "5 gold 2 silver 8 copper". Only the `usual` coins, those prices are written in, where they make it
@@ -43,21 +63,22 @@ export function gameInventoryCoinsSaid(
       // The last coin makes the rest or it doesn't: no count to try.
       if (index === sorted.length - 1)
         return left % sorted[index]!.value === 0 ? [left / sorted[index]!.value] : undefined;
-      // Two coins left: what the smaller one must make repeats every (smaller / their common divisor) counts of the
-      // bigger, so no more counts than that are tried (coins 10003 and 10002 make 100040004 as 10002 of 10002).
+      // Two coins left: solved outright (the most of the bigger coin whose remainder the smaller one makes), so no
+      // count is tried one by one (coins 10003 and 10002 make 100040004 as 10002 of 10002).
       if (index === sorted.length - 2) {
-        const big = sorted[index]!.value;
-        const small = sorted[index + 1]!.value;
-        const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
-        const most = Math.floor(left / big);
-        const cycle = small / gcd(big, small);
-        for (let count = most; count >= Math.max(0, most - cycle + 1); count -= 1) {
-          if ((left - count * big) % small === 0) return [count, (left - count * big) / small];
-        }
-        return undefined;
+        const counts = twoCoins(left, sorted[index]!.value, sorted[index + 1]!.value);
+        return counts;
       }
-      for (let count = Math.floor(left / sorted[index]!.value); count >= 0; count -= 1) {
-        const rest = from(index + 1, left - count * sorted[index]!.value);
+      // Only counts that leave a rest the coins after can divide are tried: the most such count, then every
+      // (their common divisor / its common divisor with this coin) fewer, so coins 40005, 40004 and 20002 make
+      // 800160008 as 20002 of 40004 without trying every count of 40005.
+      const value = sorted[index]!.value;
+      const after = sorted.slice(index + 1).reduce((g, coin) => gcd(g, coin.value), 0);
+      const first = twoCoins(left, value, after);
+      if (!first) return undefined;
+      const step = after / gcd(value, after);
+      for (let count = first[0]; count >= 0; count -= step) {
+        const rest = from(index + 1, left - count * value);
         if (rest) return [count, ...rest];
         if (tries > 10_000) return undefined;
       }
