@@ -280,10 +280,14 @@ export function useCreateGame() {
       chatId?: string;
     }) => api.post<CreateGameResponse>("/game/create", data),
     onSuccess: (res) => {
-      store.getState().setActiveGame(res.gameId, res.sessionChat.id);
-      store.getState().setSetupActive(true);
-      // Collapse sidebar when starting a new game to maximize game area
-      collapseChatListForGame();
+      // The player may have opened another chat while the game was made: that one stays the one on screen.
+      const onScreen = useChatStore.getState().activeChatId;
+      if (!onScreen || onScreen === res.sessionChat.id) {
+        store.getState().setActiveGame(res.gameId, res.sessionChat.id);
+        store.getState().setSetupActive(true);
+        // Collapse sidebar when starting a new game to maximize game area
+        collapseChatListForGame();
+      }
       qc.invalidateQueries({ queryKey: chatKeys.list() });
     },
     onError: (err) => {
@@ -354,15 +358,16 @@ export function useGameSetup({ quietFailure = false }: { quietFailure?: boolean 
       });
     },
     onSuccess: (res, variables) => {
-      if (!variables.keepSetupActive) store.getState().setSetupActive(false);
-      if (Array.isArray(res.gameNpcs)) {
-        store.getState().setNpcs(res.gameNpcs);
+      // Another game may be on screen by now: its people and its own setup stay as they are.
+      const openChatId = store.getState().activeSessionChatId;
+      if (!openChatId || openChatId === variables.chatId) {
+        if (!variables.keepSetupActive) store.getState().setSetupActive(false);
+        if (Array.isArray(res.gameNpcs)) {
+          store.getState().setNpcs(res.gameNpcs);
+        }
       }
-      const sessionChatId = store.getState().activeSessionChatId;
-      if (sessionChatId) {
-        qc.invalidateQueries({ queryKey: chatKeys.detail(sessionChatId) });
-        qc.invalidateQueries({ queryKey: chatKeys.messages(sessionChatId) });
-      }
+      qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+      qc.invalidateQueries({ queryKey: chatKeys.messages(variables.chatId) });
       // A game left its setup: the Games list and Home's Recent chats show it now, not after a refresh (QC panel 5,
       // M28).
       refreshGameLists(qc);

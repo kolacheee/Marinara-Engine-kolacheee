@@ -14835,7 +14835,8 @@ function GameSurfaceComponent({
             onSetupError={handleJsonRepairError}
             onComplete={(config, preferences, conns, wizardGameName, mapPlan) => {
               const queueSetupMapPlan = (chatId: string) => {
-                if (activeChatIdRef.current !== chatId) return false;
+                // A map is drafted on this screen; without one the world is made wherever the player is.
+                if (activeChatIdRef.current !== chatId) return !mapPlan;
                 const plan: PostSetupMapPlan | null =
                   mapPlan?.mode === "ai"
                     ? {
@@ -14938,8 +14939,10 @@ function GameSurfaceComponent({
 
               if (needsCreation) {
                 // Create game structure first, then run setup
-                createGame.mutate(
-                  {
+                // Awaited rather than given `onSuccess`: that one is dropped when the player opens another chat meanwhile,
+                // and the world was never made (Sonnet V20 playtest, 2026-12-31). The hook reports a failure.
+                void createGame
+                  .mutateAsync({
                     name: wizardGameName || namedGame(chat?.name, localizeUi) || defaultGameName(config, localizeUi),
                     setupConfig: config,
                     preferences,
@@ -14947,13 +14950,11 @@ function GameSurfaceComponent({
                     chatId: activeChatId,
                     connectionId: conns.gmConnectionId,
                     promptPresetId: config.promptPresetId ?? undefined,
-                  },
-                  {
-                    onSuccess: (res) => {
-                      runSetup(res.sessionChat.id);
-                    },
-                  },
-                );
+                  })
+                  .then(
+                    (res) => runSetup(res.sessionChat.id),
+                    () => undefined,
+                  );
               } else {
                 void continueExistingSetup(activeChatId);
               }
