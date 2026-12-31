@@ -84,7 +84,7 @@ const KITS = {
   },
   cyber: {
     walls: 'none', roof: 'flat', timber: false, jetty: false, shutters: false, dormers: false, chimney: 'plant', ale: false, flowers: false, neon: true, fascia: true, stack: true, balc: true, pipes: true, blade: true, cables: true, cellar: false, stele: true, noWash: true, lampC: 0x60e8ff,
-    gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', road: 'cobble', bridge: 'setts', pier: 'pave', lot: 'pave', works: 'pave', yard: 'dirt', yardC: 'dirt' },
+    gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', road: 'cobble', bridge: 'setts', pier: 'pave', lot: 'pave', works: 'pave', yard: 'pave', yardC: 'pave' },
     ground: () => ({ field: tmat(G.broken('#4a4a4e', '#424246', '#2e2e32')),  setts: tmat(G.asphalt('#26282e', '#22242a', '#30323a'), { rough: .3, metal: .1 }), cobble: tmat(G.asphalt('#2c2e34', '#26282e', '#34363e'), { rough: .3, metal: .1 }),
       pave: tmat(G.slabs('#4a4c56', '#42444e', '#2a2c34')), path: tmat(G.slabs('#4a4c56', '#42444e', '#2a2c34', 32)), dirt: tmat(G.broken('#3e3c40', '#36343a', '#2a282c')) }),
     mats: (day) => ({
@@ -119,7 +119,7 @@ const KITS = {
       plant: pmat(0xd0d6dc, { rough: .4, metal: .2 }), plantD: pmat(0x5a626c, { rough: .45 }) }),
   },
   scrap: {
-    walls: 'ring', roof: 'shed', timber: false, jetty: false, shutters: true, dormers: false, chimney: 'pipe', ale: false, flowers: false, patch: true, leanto: true, junk: true, cellar: true, lampC: 0xffb060, tint: { grass: 0xb09060, field: 0x8a7058 },
+    walls: 'ring0', roof: 'shed', timber: false, jetty: false, shutters: true, dormers: false, chimney: 'pipe', ale: false, flowers: false, patch: true, leanto: true, junk: true, cellar: true, lampC: 0xffb060, tint: { grass: 0xb09060, field: 0x8a7058 },
     gt: { main: 'setts', street: 'cobble', alley: 'dirt', quay: 'setts', ditch: 'dirt', bridge: 'pave' },
     ground: () => ({ field: tmat(G.dry('#7a6248', '#6a5440', '#4e3e2e')), grass: tmat(G.dry('#8a7a58', '#7a6a4a', '#5e5038')), setts: tmat(G.broken('#6e6a64', '#646058', '#4e4a42'), { rough: .95 }), cobble: tmat(G.broken('#7a7064', '#6e6458', '#54493e'), { rough: .95 }),
       pave: tmat(G.broken('#8a8478', '#7e786c', '#5e584c'), { rough: .95 }) }),

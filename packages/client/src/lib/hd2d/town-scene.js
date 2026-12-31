@@ -480,7 +480,14 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // of the time (white, cream, buff, ochre, Suffolk pink, a grey-green), a roof a shade off its neighbours', timbers black
   // or silvered or left brown, door and shutters in the painter's colours; a setting's kit keeps its own walls but still
   // varies its roofs, doors and trims
-  const WASH = XK ? [[1, 1, 1], [.97, .97, .95], [1, .98, .94], [.95, .97, 1], [1, .96, .93]] : [[1, 1, 1], [1, .97, .9], [1, .93, .82], [1, .9, .86], [.93, .96, .9], [.98, .95, .92], [1, .99, .96]];
+  // the far settings' own ranges (town panels 2026-12-31): modern render in pastels and siding hues; cyber concrete and panels a
+  // shade apart, never two neighbours alike; colony panels a few per cent off; scrap sheet in galvanised grey, rust, faded red,
+  // olive, bleached teal or cream (about half grey or rust)
+  const KWASH = { modern: [[1, 1, 1], [1, .95, .86], [.92, .96, 1], [1, .9, .88], [.92, 1, .92], [1, 1, .88], [.95, .93, .98]],
+    cyber: [[1, 1, 1], [.88, .9, .96], [1, .94, .9], [.82, .82, .86], [.94, 1, .98], [.9, .86, .94]],
+    space: [[1, 1, 1], [.96, .98, 1.04], [1.03, 1, .96], [.97, 1.02, .98], [1.02, .98, 1.02]],
+    scrap: [[1, 1, 1], [1, 1, 1], [1.1, .82, .66], [1.05, .78, .7], [.86, .92, .7], [.75, .95, .95], [1.12, 1.05, .9], [1.08, .84, .68]] };
+  const WASH = XK ? KWASH[XK.name] || [[1, 1, 1], [.97, .97, .95], [1, .98, .94], [.95, .97, 1], [1, .96, .93]] : [[1, 1, 1], [1, .97, .9], [1, .93, .82], [1, .9, .86], [.93, .96, .9], [.98, .95, .92], [1, .99, .96]];
   const PAINT = [[.55, .75, .55], [.75, .45, .4], [.5, .6, .8], [.85, .75, .55], [.6, .5, .42], [1, 1, 1], [.45, .55, .5]];
   // eastern (panel 2026-12-31): tile blue-grey, charcoal or warm grey; walls lime-white to earth ochre; doors black lacquer for the rich,
   // dark or natural wood for the rest (vermilion stays the temples' and the seat's); paper screens never tinted
@@ -493,7 +500,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   if (XK?.paper) { houseTintX = (L) => { const t = rngOf(seed * 1291 + ((L.plot ?? L.id) + 1) * 613), wash = [[1, 1, 1], [1, .97, .9], [1, .93, .84], [.96, .95, .93]][Math.floor(t() * 4)], roof = E_ROOF[Math.floor(t() * E_ROOF.length)], dl = L.dist === 'rich' ? E_DOOR.rich : E_DOOR.other, door = dl[Math.floor(t() * dl.length)];
       return (key) => /^plaster_/.test(key) ? wash : /^roof_(terra|brown|slate|thatch)$/.test(key) ? roof : key === 'door' ? door : null; }; }
   const houseTint = (L) => { if (houseTintX) return houseTintX(L); const t = rngOf(seed * 1291 + ((L.plot ?? L.id) + 1) * 613), wash = WASH[Math.floor(t() * WASH.length)], roof = .88 + t() * .2, rw = 1 + (t() - .5) * .06, tim = t() < .3 ? [.62, .6, .6] : t() < .5 ? [1.12, 1.06, 1] : [1, 1, 1], paint = PAINT[Math.floor(t() * PAINT.length)];
-    return (key) => /^plaster_/.test(key) ? wash : /^roof_(terra|brown|slate|thatch)$/.test(key) ? [roof * rw, roof, roof / rw] : /^shutter_|^door$/.test(key) ? paint : key === 'beam' ? tim : null; };
+    return (key) => /^plaster_/.test(key) ? wash : /^roof_(terra|brown|slate|thatch|flat)$/.test(key) ? [roof * rw, roof, roof / rw] : /^shutter_|^door$/.test(key) ? paint : key === 'beam' ? tim : null; };
   for (const L of lots) { swapDone(); yield;
     if (dropLot.has(L.id) || siteIds.has(L.id)) continue;
     Bk.setLift(lotPlat[L.id]);
@@ -1326,6 +1333,13 @@ function* raiseWorld(spec, day, season, arriveAt) {
   { // fences: where two yard cells belong behind different houses (nearest lot differs), a paling fence on the line between
     const owner = (x, y) => { let best = -1, bd = 9; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const id = lotId[I(x + dx, y + dy)]; if (x + dx < 0 || y + dy < 0 || x + dx >= MW || y + dy >= MH || id < 0) continue; const d = Math.abs(dx) + Math.abs(dy); if (d < bd) { bd = d; best = id; } } return best; };
     for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (at(x, y) === 'yard' && !(P.park && P.park(x, y))) {
+      if (XK?.name === 'cyber' || XK?.name === 'scrap') { // cyber panel 2026-12-31: no back gardens, service courts behind blank concrete; scrap: yards fenced in sheet
+        const cy = XK.name === 'cyber', LANE = new Set(['lane', 'alley', 'street', 'main', 'road']), h = cy ? 1.7 : 1.35;
+        const wall = (x0, z0, x1, z1) => { cube(cy ? 'ashlar_dark' : 'roof_terra', x0, 0, z0, x1, h, z1, 32, 32, ''); if (cy) cube('iron', x0 - .02, h, z0 - .02, x1 + .02, h + .06, z1 + .02, 16, 16, ''); solids.push([x0, z0, x1, z1]); };
+        if (at(x + 1, y) === 'yard' && owner(x, y) !== owner(x + 1, y) && (cy || (x + y) % 4 !== 0)) wall(x + .94, y, x + 1.06, y + 1);
+        if (at(x, y + 1) === 'yard' && owner(x, y) !== owner(x, y + 1) && (cy || (x * 2 + y) % 4 !== 0)) wall(x, y + .94, x + 1, y + 1.06);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (LANE.has(at(x + dx, y + dy)) && (x * 3 + y * 5) % (cy ? 7 : 5) !== 0) wall(dx > 0 ? x + .88 : x, dy > 0 ? y + .88 : y, dx < 0 ? x + .12 : x + 1, dy < 0 ? y + .12 : y + 1);
+        continue; }
       if (XK?.name === 'twenties') { // 1920s panel 2026-12-31: a terrace's yard is walled in brick, a coping on top, gates onto the back alley
         const LANE = new Set(['lane', 'alley', 'street']), wall = (x0, z0, x1, z1) => { cube('brick', x0, 0, z0, x1, 1.2, z1, 32, 32, ''); cube('stone', x0 - .03, 1.2, z0 - .03, x1 + .03, 1.27, z1 + .03, 32, 32, ''); solids.push([x0, z0, x1, z1]); };
         if (at(x + 1, y) === 'yard' && owner(x, y) !== owner(x + 1, y)) wall(x + .93, y, x + 1.07, y + 1);
