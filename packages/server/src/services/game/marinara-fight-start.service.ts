@@ -190,7 +190,10 @@ function placeBriefs(foes: readonly MarinaraEncounterFoe[], setting: MarinaraBes
       id: `place-${index + 1}`,
       name: repeats ? `${name} ${String.fromCharCode(64 + nth)}` : name,
       ...(foe.tier === "boss" ? { boss: true } : {}),
-      marinara: { family: { familyId: foe.familyId, tier: foe.tier, level: foe.level }, region: true },
+      marinara: {
+        family: { familyId: foe.familyId, tier: foe.tier, level: foe.level },
+        ...(foe.placed === "foe" ? {} : { region: true }),
+      },
     };
   });
 }
@@ -318,7 +321,8 @@ export function marinaraFightStart(input: {
     keepAll: input.storyFight,
     // Two men stepped out and one fought (Sonnet 1920s playtest, 2026-12-24): too many are each weaker, not fewer,
     // up to one more than the party has. A bigger crowd and the land's own foes still come in the number that fits.
-    keepNumber: placed ? 0 : fighters.length + 1,
+    // Those the world's maker placed all fight: the party saw them standing there.
+    keepNumber: placed ? (input.placeFoes ?? []).filter((foe) => foe.placed).length : fighters.length + 1,
     ...(input.setting ? { setting: input.setting } : {}),
     ...(input.encounter ? { encounter: input.encounter } : {}),
   });

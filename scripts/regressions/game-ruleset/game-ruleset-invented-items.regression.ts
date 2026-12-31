@@ -570,6 +570,18 @@ try {
     );
     assert.match(refusedTell.content, /result="refused" reason="no-invention"/);
     assert.deepEqual(refusedTell.stacks, []);
+    // What the Experience itself gives still arrives, by its name.
+    const given = applyGameInventoryTags(
+      `[inventory: action="add" item="Keeper's key" summary="A long iron key." source="story"]`,
+      [],
+      party,
+      undefined,
+      closed,
+    );
+    assert.deepEqual(
+      given.stacks.map((stack) => stack.name),
+      ["Keeper's key"],
+    );
     // Without a ruleset its parts mean nothing, and the name is added as it always was.
     const plain = applyGameInventoryTags(`[inventory: action="add" item="Mourning Edge" category="weapon"]`, [], party);
     assert.match(plain.content, /item="Mourning Edge" count="1" result="ok" now="1"\]/);

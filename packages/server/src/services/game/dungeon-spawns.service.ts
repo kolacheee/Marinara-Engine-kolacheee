@@ -418,6 +418,7 @@ function placedFoes(foe: GameDungeonFoe, setting: MarinaraBestiarySetting, level
     familyId: family.id,
     tier: foe.tier ?? "standard",
     level,
+    placed: foe.level ? ("level" as const) : ("foe" as const),
     ...(name && name !== family.id ? { name } : {}),
   }));
 }
