@@ -864,12 +864,13 @@ function station(set: string, w: number, h: number, r: Rnd): CarvedLayout {
   };
   const family = r();
   let way: Pt;
+  let airlock: DungeonRoom | undefined;
   let heart: DungeonRoom;
   const modules: DungeonRoom[] = [];
   if (family < 0.45 || S < 22) {
     // the spine: airlock, a corridor down the long axis, modules either side, the anchor module at the far end
     const mid = Math.floor(S / 2) - 1 + (S >= 24 ? range(r, -3, 3) : 0);   // the spine off the middle now and then
-    add(box(3, mid - 1, 4, 5));
+    airlock = add(box(3, mid - 1, 4, 5));
     add(box(7, mid, L - 7 - 12, 3));
     heart = add(box(L - 12, Math.max(3, mid - range(r, 3, 5)), 9, Math.min(S - 6, range(r, 9, 12))));
     for (const up of [true, false]) {
@@ -896,7 +897,7 @@ function station(set: string, w: number, h: number, r: Rnd): CarvedLayout {
     const ca = Math.floor(L / 2),
       cb = Math.floor(S / 2);
     const hub = add(box(ca - 4, cb - 4, 8, 8));
-    const lock = add(box(3, cb - 2, 4, 5));
+    const lock = (airlock = add(box(3, cb - 2, 4, 5)));
     add(box(7, cb - 1, ca - 4 - 7, 3));
     heart = add(box(L - 13, cb - 5, 10, 10));
     add(box(ca + 4, cb - 1, L - 13 - ca - 4, 3));
@@ -932,7 +933,7 @@ function station(set: string, w: number, h: number, r: Rnd): CarvedLayout {
     add(box(ra0, rb1, ra1 - ra0, 2));
     add(box(ra0, rb0, 2, rb1 - rb0 + 2));
     add(box(ra1 - 2, rb0, 2, rb1 - rb0 + 2));
-    const lock = add(box(3, Math.floor((rb0 + rb1) / 2) - 1, 5, 4));
+    const lock = (airlock = add(box(3, Math.floor((rb0 + rb1) / 2) - 1, 5, 4)));
     void lock;
     // the core inside the loop, a wall's width in from it all round
     heart = add(box(ra0 + 3, rb0 + 3, ra1 - ra0 - 6, rb1 - rb0 - 4));
@@ -968,7 +969,8 @@ function station(set: string, w: number, h: number, r: Rnd): CarvedLayout {
   place(G, r, pick(r, kit.rows), Math.max(2, Math.floor((heart.w + heart.h) / 3)), heart, "wall");
   for (const slot of kit.corridor) place(G, r, slot, range(r, 2, 4), null, "wall");
   settle(G);
-  const ordered = [rooms[0]!, ...modules, heart];
+  // area 1 is the airlock the party comes in by (round-4 panel: the words put the way out in another room)
+  const ordered = [airlock ?? rooms[0]!, ...modules, heart];
   // turned about by seed, so the way in is not always on the same side (round-3 panel 2026-12-31: one skeleton)
   return mirrored({ ground: G.ground, rooms: ordered, props: G.props, way }, w, h, r() < 0.5, r() < 0.5);
 }

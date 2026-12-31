@@ -86,7 +86,7 @@ const RECIPES = [
 const ONE = { altar: 'pew', greatbed: 'chest', tomb: 'candlestand', stocks: 'pallet', anvil: 'crate', forge: 'woodpile', bathtub: 'washtub', font: 'pew', chairstate: 'form' };
 /** The piece a slot becomes in a room of this name, as a builder (g, r, ctx) -> footprint; null keeps the set's own.
  *  `nth`: how many of this slot the room has drawn already. */
-export function roomPiece(set, slot, name, kit, nth = 0) {
+export function roomPiece(set, slot, name, kit, nth = 0, dead = false) {
   if (!name) return null;
   const hit = RECIPES.find(([re]) => re.test(name));
   let type = hit?.[1][slot];
@@ -105,6 +105,15 @@ export function roomPiece(set, slot, name, kit, nth = 0) {
   return (g, r) => {
     const p = furniturePiece(kit, type, w, d, { night: !/^(?:modern|scrap|cyber|space)$/.test(kit), forms: false }, r);   // (round-3 panel: no candles on desks in later worlds)
     if (!p) return null;
+    if (/^(?:modern|scrap|cyber|space)$/.test(kit) && !p.userData.fire && !/hearth|fireplace|forge|stove/.test(type)) {   // no candle or flame on a later world's desk or table (round-4 panel)
+      const drop = []; p.traverse((o) => { if (o.isSprite || (o.isMesh && o.material?.color?.getHex?.() === 0xeadfc6)) drop.push(o); });
+      for (const o of drop) o.parent?.remove(o); p.traverse((o) => { delete o.userData.candle; delete o.userData.lights; });
+    }
+    if (dead) p.traverse((o) => {   // a derelict building has no power: lamps and screens dark (round-4 panel)
+      if (!o.isMesh || !o.material) return; const m = Array.isArray(o.material) ? o.material : [o.material];
+      o.material = m.map((x) => { if (!x.emissive || x.emissive.getHex() === 0 || !(x.emissiveIntensity > 0)) return x; const c = x.clone(); c.emissiveIntensity = 0; if (c.color) c.color.multiplyScalar(.45); return c; });
+      if (o.material.length === 1) o.material = o.material[0];
+      if (o.material.isMeshBasicMaterial) { o.material = o.material.clone(); o.material.color.multiplyScalar(.3); } });
     p.scale.multiplyScalar(s); g.add(p);
     const fire = p.userData.fire || type === 'hoodhearth' || type === 'fireplace' || type === 'forge';
     return { w: w * s, d: d * s, ...(fire ? { light: [0, .9, .1, 2.4, 5, 0xffa860] } : {}), ...(type === 'candlestand' || type === 'altar' ? { light: [0, 1.3, .2, 1.6, 3.5, 0xffd08a] } : {}) };

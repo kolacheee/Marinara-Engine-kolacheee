@@ -191,7 +191,7 @@ export async function mountDungeon3d(host, opts) {
   const trapAt = new Set((opts.site?.traps || []).map((t) => t.y * MW + t.x));
   // a planned building's piece is what its room is for (room-dress.js): the cellar's shelves are wine racks
   const drawn = new Map(), roomBuilder = (x, y, slot) => { const i = (map.rooms || []).findIndex((r) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h); if (i < 0) return null;
-    const k = i * 10 + slot, nth = drawn.get(k) || 0; drawn.set(k, nth + 1); return roomPiece(map.set, slot, map.roomNames?.[i], house.kit, nth); };
+    const k = i * 10 + slot, nth = drawn.get(k) || 0; drawn.set(k, nth + 1); return roomPiece(map.set, slot, map.roomNames?.[i], house.kit, nth, !!house.derelict); };
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const link = linkAt.get(I(x, y)), slot = P(x, y), trap = trapAt.has(I(x, y)); if (!link && !trap && (slot < 0 || !builders[slot])) continue;
     const g = new THREE.Group(), r = rngOf(map.seed * 31 + I(x, y) * 7 + slot);
@@ -242,11 +242,12 @@ export async function mountDungeon3d(host, opts) {
       const x = 1 + Math.floor(rr() * (MW - 2)), y = 1 + Math.floor(rr() * (MH - 2));
       if (G(x, y) !== 'floor' || P(x, y) >= 0 || linkAt.has(I(x, y)) || ![[0, -1], [1, 0], [0, 1], [-1, 0]].some(([dx, dy]) => solid(x + dx, y + dy))) continue;
       if (spots.some(([sx, sy]) => Math.abs(sx - x) + Math.abs(sy - y) < 6)) continue;
+      if (Math.abs(x - map.entrance.x) + Math.abs(y - map.entrance.y) < 4 || (opts.at && Math.abs(x - opts.at.x) + Math.abs(y - opts.at.y) < 4)) continue;   // never where the party stands (round-4 panel)
       spots.push([x, y]);
       for (let k = 0; k < 26; k++) { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(.06 + rr() * .14, 0), rr() < .45 ? brick : plaster); const d = rr() * 1.1, a = rr() * 6.28; m.position.set(x + .5 + Math.cos(a) * d, .05 + (.7 - d) * .25 * rr(), y + .5 + Math.sin(a) * d); m.rotation.set(rr() * 3, rr() * 3, rr() * 3); m.castShadow = m.receiveShadow = true; scene.add(m); }
       for (let k = 0; k < 3; k++) { const l = box(.06, .04, .9 + rr() * .5, lath, 0, 0, 0, scene); l.position.set(x + .3 + rr() * .4, .12 + k * .06, y + .3 + rr() * .4); l.rotation.set((rr() - .5) * .5, rr() * 3, (rr() - .5) * .4); }
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.45, .7, 3.2, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff4dc, transparent: true, opacity: .07, depthWrite: false, side: THREE.DoubleSide }));
-      shaft.position.set(x + .5, 1.6, y + .5); scene.add(shaft);
+      const pool = new THREE.Mesh(new THREE.CircleGeometry(.9, 20), new THREE.MeshBasicMaterial({ color: 0xfff2d8, transparent: true, opacity: .16, depthWrite: false, blending: THREE.AdditiveBlending }));   // the daylight pool under the hole
+      pool.rotation.x = -Math.PI / 2; pool.position.set(x + .5, .03, y + .5); scene.add(pool);
       addLight(x + .5, 2.8, y + .5, 2.6, 5, 0xfff0d8, 2);
     }
   }
@@ -492,7 +493,7 @@ export async function mountDungeon3d(host, opts) {
     const coldTorch = (x, y) => { if (!house) return false; const i = roomAt(x, y); if (i < 0) return hash(x, y, 61) < .6; return !LIVED.test(map.roomNames?.[i] || '') && hash(i, map.seed % 89, 62) < .7; };
     const placed = {}, sconce = (x, y) => { const g = new THREE.Group(); g.position.set(x + .5, 0, y + .02); scene.add(g);
       if (look.under) { const [lx, ly, lz, pw, dist, col] = wallLamp(g, look); g.position.z = y; addLight(x + .5 + lx, ly, y + lz, pw + .3, dist, col, 2); lights[lights.length - 1].wall = [x, y - 1]; }
-      else if (house && ['lamp', 'neon', 'panel'].includes(look.fixture)) { houseLamp(g, look.fixture, look.lamp); if (!house.derelict || hash(x, y, 63) >= .65) { addLight(x + .5, 1.75, y + .5, 2, 5.5, look.lamp, 2); lights[lights.length - 1].wall = [x, y - 1]; } }   // (a derelict building's power is mostly off)
+      else if (house && ['lamp', 'neon', 'panel'].includes(look.fixture)) { const dead = house.derelict && hash(x, y, 63) < .65; houseLamp(g, look.fixture, look.lamp, dead); if (!dead) { addLight(x + .5, 1.75, y + .5, 2, 5.5, look.lamp, 2); lights[lights.length - 1].wall = [x, y - 1]; } }   // (a derelict building's power is mostly off)
       else if (look.fixture) {
         wallFixture(g, look.fixture, look.lamp, look.fixture === 'strip');
         if (!(house?.derelict && hash(x, y, 64) < .45)) { addLight(x + .5, 1.75, y + (look.fixture === 'lantern' ? .32 : .65), look.fixture === 'bulb' ? 2.4 : 2, 5.5, look.lamp, 2); lights[lights.length - 1].wall = [x, y - 1]; }

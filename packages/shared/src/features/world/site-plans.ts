@@ -1785,7 +1785,7 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
   const target = Math.max(
     leaves.length,
     planned.length - heroes.length + (level.inset ? 0 : 1) + Math.floor(random() * 2) +
-      (plan.style && plan.style !== "eastern" ? Math.round(planned.filter((room) => room.size === 1).length * 0.6) : 0),
+      (plan.style && plan.style !== "eastern" ? Math.round(planned.filter((room) => room.size === 1).length * 0.25) : 0),
   );   // (a period building's cells, closets and box rooms want small spaces: cut more, round-2 panel 2026-12-31)
   siteCut(
     random,
@@ -2046,6 +2046,7 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
   const queue = [...planned].sort(
     (p, q) => Number(partners(p).length > 0) - Number(partners(q).length > 0) || zoneAt[p.zone] - zoneAt[q.zone],
   );
+  const skipped: SitePlanRoom[] = [];
   for (const room of queue) {
     let spaces = free();
     if (room.locked) {
@@ -2073,7 +2074,7 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
     // room): a spare one goes unbuilt, and the space gets a purpose its size suits from the spare list below.
     const over = area(best.n) / want[room.size];
     const spare = placedNamed(siteBaseName(room.name)).length > 0 || /box room|closet|cupboard|store$/i.test(room.name);
-    if (spare && !room.heart && !room.locked && ((room.size === 1 && (over > 3.5 || aspect(best.n) > 3)) || (room.size === 2 && over > 4.5))) continue;
+    if (spare && !room.heart && !room.locked && ((room.size === 1 && (over > 3.5 || aspect(best.n) > 3)) || (room.size === 2 && over > 4.5))) { skipped.push(room); continue; }
     const fits = !room.locked || (degree[best.n] === 1 && !hasLink(best.n) && best.n !== start);
     owner.set(best.n, fits ? room : { ...room, locked: undefined });
     if (!firstWing.has(room.zone)) firstWing.set(room.zone, wingOf(best.r));
@@ -2085,11 +2086,38 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
       level.inset ? "top" : level.depth > 0 ? "up" : level.depth < 0 ? "below" : "ground"
     ];
   const used = new Map<string, number>();
+  const merged = new Map<number, Edge>();
   // names the plan already put on this level count as used: no second boiler room or bathroom (round-3 panel)
   for (const each of owner.values()) used.set(siteBaseName(each.name), 1);
   const sizes = { 1: 12, 2: 28, 3: 55 } as const;
   for (const { n } of [...free()].sort((p, q) => area(q.n) - area(p.n))) {
+    // a room of the plan that a hall-sized space turned away takes a space its size suits (round-4 panel: the boiler
+    // room and the bathroom came back as "Lumber room")
+    const back = skipped
+      .map((room) => ({ room, off: Math.abs(Math.log(area(n) / sizes[room.size])) }))
+      .filter((each) => each.off < Math.log(3.2) && !used.has(siteBaseName(each.room.name)))
+      .sort((p, q) => p.off - q.off)[0];
+    if (back) {
+      skipped.splice(skipped.indexOf(back.room), 1);
+      used.set(siteBaseName(back.room.name), 1);
+      owner.set(n, back.room);
+      continue;
+    }
     const fresh = pool.filter(([name]) => !used.has(name));
+    // the list used up, a later building's leftover space joins a neighbouring room through an open wall (round-4
+    // panel: leftover space goes to a room, never "Lumber room" over and over)
+    if (!fresh.length && plan.style && plan.style !== "eastern") {
+      const mate = edges
+        .filter((edge) => edge.a === n || edge.b === n)
+        .map((edge) => ({ edge, m: edge.a === n ? edge.b : edge.a }))
+        .find(({ m }) => !isPassage(m) && owner.has(m) && !owner.get(m)!.locked && !owner.get(m)!.heart && owner.get(m)!.use !== "open" && !merged.has(m));
+      if (mate) {
+        const host = owner.get(mate.m)!;
+        owner.set(n, { ...host, name: `${host.name}, far end`, heart: undefined, locked: undefined, furniture: host.furniture.slice(0, 1) });
+        merged.set(n, mate.edge);
+        continue;
+      }
+    }
     // the list used up: a later building's leftover space is a plain back room of its own, never "Store room 4"
     const LEFT = plan.style && plan.style !== "eastern" ? PERIOD_LEFTOVER_ROOMS.filter(([name]) => !used.has(name)) : [];
     const choices = fresh.length ? fresh : LEFT.length ? LEFT : pool;
@@ -2131,6 +2159,8 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
     return at;
   };
   for (const edge of tree) openEdge(edge, true);
+  // a merged space and its room are one room: the wall between them is gone
+  for (const edge of merged.values()) for (const each of edge.cells) ground[cell(each.x, each.y)] = "floor";
   // Rooms that belong together open into each other (never into a locked room).
   const together = (p: number, q: number) => {
     const [a, b] = [owner.get(p), owner.get(q)];

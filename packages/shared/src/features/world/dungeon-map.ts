@@ -819,7 +819,7 @@ const CARVED_PERIOD_WORDS: Readonly<Record<string, Partial<Record<string, SetWor
     dungeon_crypt: {
       twenties: mausoleum,
       modern: mausoleum,
-      wasteland: { label: "Looted mausoleum", floor: "cracked marble and grit", wall: "smashed crypt fronts", liquid: "a murky channel", props: ["a pried-open casket", "a smashed crypt front", "a toppled wreath stand", "a looted strongbox", "a loose floor slab", "stairs down", "a shrine of scavenged candles", "a cracked concrete column"] },
+      // (a wasteland's carved crypt is drawn as the old stone one: its own words fit what the party sees)
     },
     dungeon_sewer: { twenties: { ...sewer, label: "Sewer", wall: "brick culverts", props: [...sewer.props.slice(0, 6), "a valve wheel", "an oil drum"] }, modern: sewer, wasteland: { ...sewer, wall: "cracked concrete culverts", liquid: "foul water" } },
   };

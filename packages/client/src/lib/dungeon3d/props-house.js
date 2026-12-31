@@ -194,11 +194,11 @@ export function madeChest(g, { open = false, locked = false } = {}) {
 }
 
 /** Wall lamps of the settings that have power, and what hangs on a planned building's walls. Faces +z. */
-export function houseLamp(g, kind, color) {
-  const W = forge(g);
-  if (kind === 'lamp') { W.cyl(brass(), .05, .05, .02, 0, 1.66, .01, 10, [PI / 2, 0, 0]).pipe(brass(), [[0, 1.67, .02], [0, 1.62, .1], [0, 1.7, .15]], .01).cyl(lit(0xffe8b8, 1.1), .06, .1, .15, 0, 1.7, .15, 12); }
-  else if (kind === 'neon') { W.box(paint(0x1c1e28, .3, .5), .62, .12, .05, 0, 1.76, .025).box(lit(color, 1.5), .54, .04, .03, 0, 1.8, .06).box(lit(0x50e0f0, 1.2), .04, .6, .02, .4, 1.3, .02); }
-  else { W.box(paint(0x9aa4ae, .4, .45), .56, .16, .04, 0, 1.76, .02).box(lit(0xe8f4ff, 1.1), .5, .1, .02, 0, 1.79, .045); }
+export function houseLamp(g, kind, color, off = false) {
+  const W = forge(g), glow = off ? () => paint(0x8a8678, .2, .5) : lit;   // a dead lamp: its shade or tube unlit (round-4 panel)
+  if (kind === 'lamp') { W.cyl(brass(), .05, .05, .02, 0, 1.66, .01, 10, [PI / 2, 0, 0]).pipe(brass(), [[0, 1.67, .02], [0, 1.62, .1], [0, 1.7, .15]], .01).cyl(glow(0xffe8b8, 1.1), .06, .1, .15, 0, 1.7, .15, 12); }
+  else if (kind === 'neon') { W.box(paint(0x1c1e28, .3, .5), .62, .12, .05, 0, 1.76, .025).box(glow(color, 1.5), .54, .04, .03, 0, 1.8, .06).box(glow(0x50e0f0, 1.2), .04, .6, .02, .4, 1.3, .02); }
+  else { W.box(paint(0x9aa4ae, .4, .45), .56, .16, .04, 0, 1.76, .02).box(glow(0xe8f4ff, 1.1), .5, .1, .02, 0, 1.79, .045); }
   W.done(false);
 }
 export function houseWallItem(g, h, pick, r) {
