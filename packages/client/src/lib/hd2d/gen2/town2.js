@@ -94,7 +94,9 @@ export function generate(spec) {
     cyber: { parish: 1, brewhouse: 1, almshouse: 1, friary: 0, shambles: 0, tannery: 1, mill: 1, barn: 0, courtinn: 2 }, space: { parish: 1, brewhouse: 1, almshouse: 0, friary: 0, shambles: 0, tannery: 0, mill: 0, barn: 0, courtinn: 2 },
     scrap: { parish: 1, brewhouse: 1, almshouse: 0, friary: 0, shambles: 1, tannery: 1, courtinn: 1 }, eastern: { parish: 2, brewhouse: 2, almshouse: 1 } }[pf.setting];
   const capped = (list) => { if (!CAP) return list; const n = {}; return list.filter((b) => { const c = CAP[b.type]; if (c === undefined) return true; n[b.type] = (n[b.type] || 0) + 1; return n[b.type] <= c; }); };
-  const specs = (spec.buildings || capped(gm.counts(pf, r))).map((b) => gm.spec(b.type, b.variant));
+  // every 1920s village raised a war memorial too (1920s panel r3 2026-12-31): the market cross slot carries it at rank 0
+  const withMemorial = (list) => pf.setting === 'twenties' && !list.some((b) => b.type === 'marketcross' || b.type === 'markethouse') ? [...list, { type: 'marketcross' }] : list;
+  const specs = (spec.buildings || withMemorial(capped(gm.counts(pf, r)))).map((b) => gm.spec(b.type, b.variant));
   // What the story says stands beside what (fork, a world `stands` fact: "the inn by the church"): that building
   // gets a strong need to stand by the other's role (its own spread-out need dropped), placed no earlier than the
   // other; the town gets one if its plan had none. A town's ward of a city keeps its plan (the 3D town still gives
