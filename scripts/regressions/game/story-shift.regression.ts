@@ -184,6 +184,9 @@ const crawled =
   'Day two. Two in the morning. [world: hours="15"] The rain eases. Neither of you has slept. [place: name="The Flitch" day="new"]';
 assert.equal(storyNightMends(crawled), undefined, "nobody slept on the wagon (playtest N54)");
 assert.equal(storyNightMends(crawled.replace("Two in the morning", "Late")), undefined);
+const bell = "The town bell strikes twice. Day 2. Two in the morning.";
+assert.equal(storyDayPartLag(bell, { hour: 1, minute: 54 }), 6, "two at night is no morning (playtest N57)");
+assert.equal(storyDayPartLag("You stop at nine in the evening.", { hour: 15, minute: 0 }), 360);
 assert.equal(storyNewDayLag(crawled, { day: 1, hour: 10, minute: 44 }, { day: 2, hour: 2, minute: 0 }), 0);
 const tended = '[world: minutes="10"] You sleeplessly tend the wound. [place: name="Yellow Clay Bend" day="new"]';
 assert.equal(storyNightMends(tended.replace("sleeplessly", "asleep")), undefined, "ten minutes past midnight");

@@ -13,6 +13,7 @@ import {
   readRulesetLive,
   rulesetKeptFace,
   rulesetLateBuys,
+  rulesetMayPush,
   type RulesetDefinition,
   type RulesetLiveState,
 } from "../../../packages/shared/src/index.js";
@@ -333,6 +334,9 @@ try {
       // Paid once the failure was told: the same dice, and no new ones.
       const missed = await roll(cthulhuNow, `[skill_check: skill="Prowl" dc="0"]`);
       const offer = rulesetLateBuys(cthulhuNow, missed.record, missed.now);
+      if (missed.result.success || missed.record.criticalFailure)
+        assert.equal(rulesetMayPush(cthulhuNow, missed.record), false);
+      else assert.equal(rulesetMayPush(cthulhuNow, missed.record), "push" in cthulhuNow.resolution);
       if (!offer.length) {
         assert.ok(missed.result.success || missed.result.usedRoll > 95);
         continue;

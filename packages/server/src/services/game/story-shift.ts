@@ -545,6 +545,10 @@ export function storyMorningLag(content: string, clock: { hour: number; minute: 
 const NIGHT_PASSED =
   /\b(?:(?:in|through|during|over|after|all through|the rest of|the first|the second|the third|half) (?:the |that |a )?(?:mid)?night|(?:that|a|near) (?:mid)?night)\b/giu;
 
+/** An hour with its half of the day, which is that hour and no other part of it: "Two in the morning". */
+const HOUR_OF_DAY =
+  /\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?:[:.](\d{2}))?(?: o['’]clock)? (?:in the (morning|afternoon|evening)|at (night))\b/giu;
+
 /** The hours a part of the day may be told at, from and to, in the order of DAY_PARTS. */
 const PART_HOURS: ReadonlyArray<readonly [number, number]> = [
   [23, 25],
@@ -574,6 +578,17 @@ export function storyDayPartLag(content: string, clock: { hour: number; minute: 
   }).sort((a, b) => b.at - a.at)[0];
   if (!last) return 0;
   const now = clock.hour * 60 + clock.minute;
+  // (MRPG playtest N57, 2026-12-31: a night walked through to "Two in the morning" stood at eight)
+  const exact = [...prose.matchAll(HOUR_OF_DAY)].at(-1);
+  if (exact && last.at >= exact.index && last.at < exact.index + exact[0].length) {
+    const word = exact[1]!.toLowerCase();
+    const hour = (Number(word) || HOUR_WORDS.indexOf(word) + 1 || 1) % 12;
+    const late = !exact[3] || exact[3].toLowerCase() !== "morning";
+    const told = (hour + (late && !(exact[4] && hour < 6) ? 12 : 0)) * 60 + Number(exact[2] ?? 0);
+    const on = (((told - now) % 1440) + 1440) % 1440;
+    if (on <= 6 * 60) return on;
+    return 1440 - on <= back && 1440 - on > 30 ? on - 1440 : 0;
+  }
   const [from, to] = [last.span[0] * 60, last.span[1] * 60];
   if ((now >= from && now <= to) || (now + 1440 >= from && now + 1440 <= to)) return 0;
   const on = (((last.hour * 60 - now) % 1440) + 1440) % 1440;

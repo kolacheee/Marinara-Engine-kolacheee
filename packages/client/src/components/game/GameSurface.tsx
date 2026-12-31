@@ -92,6 +92,7 @@ import {
   worldHasMagic,
   gameLifeSkillBook,
   gameLifeSkillsOf,
+  readResolvedInventoryTags,
 } from "@marinara-engine/shared";
 // Game: Main Surface (rendered by ChatArea when mode === "game")
 // ──────────────────────────────────────────────
@@ -407,6 +408,7 @@ import {
   readRulesetSheetEnvelope,
   readRulesetLive,
   rulesetLateBuys,
+  rulesetMayPush,
   rulesetHealthWords,
   rulesetSheetBuildsByName,
   rulesetSheetHealth,
@@ -3833,6 +3835,9 @@ function GameSurfaceComponent({
 
   const appliedSegmentsRef = useRef<Set<number>>(new Set());
   const appliedInventorySegmentsRef = useRef<Set<number>>(new Set());
+  /** The turn whose refused buys and sales were looked over once it was read to its end. */
+  const refusalsReadRef = useRef<string | null>(null);
+  const announcedInventoryRef = useRef<string[]>([]);
   const introPlayedRef = useRef(false);
   const [introCinematicActive, setIntroCinematicActive] = useState(false);
   const [introTypewriterDone, setIntroTypewriterDone] = useState(false);
@@ -4179,6 +4184,7 @@ function GameSurfaceComponent({
           : localizeUi("ui.game.gamesurfacecomponent.inventoryYouGained", { item });
       };
       // Putting something on or binding it is shown like a gain; nothing is lost by either.
+      announcedInventoryRef.current.push(...updates.map((update) => JSON.stringify(update)));
       const notifications = updates.flatMap((update) => {
         const refused = gameInventoryRefusalKeys(update);
         if (refused) {
@@ -4689,6 +4695,20 @@ function GameSurfaceComponent({
     typeof narrationDoneTurnKey === "string" &&
     typeof latestAssistantTurnKey === "string" &&
     narrationDoneTurnKey === latestAssistantTurnKey;
+
+  // What was refused is said at the latest when the reply has been read: its place in the telling may be one the screen
+  // never stops at (MRPG playtest N57, 2026-12-31: a suit of armor too dear, and nobody told the player).
+  useEffect(() => {
+    if (!narrationDone || refusalsReadRef.current === latestAssistantTurnKey) return;
+    refusalsReadRef.current = latestAssistantTurnKey ?? null;
+    const said = [...announcedInventoryRef.current];
+    const missed = readResolvedInventoryTags(latestAssistantMsg?.content ?? "").filter((update) => {
+      const at = said.indexOf(JSON.stringify(update));
+      if (at >= 0) said.splice(at, 1);
+      return at < 0 && !!gameInventoryRefusalKeys(update);
+    });
+    if (missed.length) announceInventoryUpdates(missed);
+  }, [narrationDone, latestAssistantTurnKey, latestAssistantMsg?.content, announceInventoryUpdates]);
 
   const latestNarrationText = useMemo(() => {
     return buildStoryboardVisibleNarration(latestAssistantMsg, segmentEdits, segmentDeletes);
@@ -5281,6 +5301,7 @@ function GameSurfaceComponent({
         }
       }
       lastProcessedMsgRef.current = latestAssistantTurnKey;
+      refusalsReadRef.current = latestAssistantTurnKey ?? null;
       // Clear restored flag so subsequent new messages are processed normally
       // by processSceneRef.current (which skips when isRestoredRef.current is true).
       isRestoredRef.current = false;
@@ -5883,6 +5904,7 @@ function GameSurfaceComponent({
     setPendingSegmentEffects([]);
     setPendingInventorySegmentUpdates([]);
     appliedSegmentsRef.current = new Set();
+    announcedInventoryRef.current = [];
     // A new turn's inventory is announced afresh: a segment told last turn would otherwise keep this
     // turn's buys and refusals at the same segment silent.
     appliedInventorySegmentsRef.current = new Set();
@@ -13251,9 +13273,10 @@ function GameSurfaceComponent({
 
   // A failed roll the player can still pay for (Luck, an aspect invoked) is one more choice under the reply that told it.
   const lateBuyChoices = useMemo(() => {
-    if (gameRuleset.status !== "ok" || !gameRuleset.definition.resolution.buys || !latestAssistantMsg?.content)
-      return [];
+    if (gameRuleset.status !== "ok" || !latestAssistantMsg?.content) return [];
     const { definition } = gameRuleset;
+    const { resolution } = definition;
+    if (!resolution.buys && !(resolution.kind === "roll-against" && resolution.push)) return [];
     const cards = (Array.isArray(chatMeta.gameCharacterCards) ? chatMeta.gameCharacterCards : []) as Array<
       Record<string, unknown>
     >;
@@ -13271,8 +13294,8 @@ function GameSurfaceComponent({
           : [],
       ),
     );
-    return [...last.values()].slice(-2).flatMap((result) =>
-      rulesetLateBuys(definition, result, { tracks, pools }).map(({ buy, cost }) => {
+    return [...last.values()].slice(-2).flatMap((result) => [
+      ...rulesetLateBuys(definition, result, { tracks, pools }).map(({ buy, cost }) => {
         const counter =
           tracks.find((one) => one.id === buy.track)?.label ?? pools.find((one) => one.key === buy.pool)?.label ?? "";
         return localizeUi(buy.reroll ? "game.choices.payForNewRoll" : "game.choices.payForSuccess", {
@@ -13283,7 +13306,8 @@ function GameSurfaceComponent({
           skill: result.skill,
         });
       }),
-    );
+      ...(rulesetMayPush(definition, result) ? [localizeUi("game.choices.push", { skill: result.skill })] : []),
+    ]);
   }, [
     chatMeta.gameCharacterCards,
     gameRuleset,

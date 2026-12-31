@@ -442,7 +442,10 @@ export function readResolvedInventoryTagBody(body: string): ResolvedInventoryTag
     ok: result === "ok",
     ...(result === "ok" && Number.isFinite(now) ? { now } : {}),
     ...(reason && result !== "ok" ? { reason } : {}),
-    ...(price && result === "ok" && (action === "buy" || action === "sell") ? { price } : {}),
+    // (and what one the purse is too light for would have cost)
+    ...(price && (result === "ok" || reason === "cannot-afford") && (action === "buy" || action === "sell")
+      ? { price }
+      : {}),
     // A buy held for a warning keeps its seller too (1.802), for the day's count of them.
     ...(values.get("seller")?.trim() && (result === "ok" || reason === "held")
       ? { seller: values.get("seller")!.trim() }

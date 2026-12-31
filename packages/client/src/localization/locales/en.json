@@ -4942,6 +4942,7 @@
   "game.characterSheet.regenerate.ready": "{{name}}'s new sheet draft is ready. Review it, then save to apply.",
   "game.choices.payForNewRoll": "Pay {{cost}} {{counter}} to roll {{skill}} again ({{buy}})",
   "game.choices.payForSuccess": "Pay {{cost}} {{counter}} to succeed at {{skill}} after all ({{buy}})",
+  "game.choices.push": "Push the {{skill}} roll: try once more, and failing again is worse",
   "game.choices.showAgain": "Show the {{count}} choices",
   "game.colors.choose": "Choose colors",
   "game.colors.company": "Company colors",
