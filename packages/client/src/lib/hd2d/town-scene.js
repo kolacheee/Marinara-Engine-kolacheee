@@ -328,6 +328,13 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const mk = (o) => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(o.pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(o.nor, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(o.uv, 2)); geo.setIndex(o.idx); return geo; }; return [mk(T), mk(R)]; };
   // the beach runs down into the water: corners touching the sea sink to the waterline
   const EB = P.brief ? P.brief.edges : null, gx0 = EB && EB.w.exists ? 0 : -8, gx1 = EB && EB.e.exists ? MW : MW + 8, gy0 = EB && EB.n.exists ? 0 : -6, gy1 = EB && EB.s.exists ? MH : MH + 4;
+  // the open-ground corner of a field cell with open ground on two touching sides: the triangle (counter-clockwise from above) to cover in grass
+  const fieldCut = (x, y) => { const op = (dx, dy) => { const q = at(x + dx, y + dy); return q === 'out' || q === 'yard'; }; if ((x * 7 + y * 11) % 3 === 0) return null;
+    if (op(-1, 0) && op(0, -1) && !op(1, 0) && !op(0, 1)) return [[x, y], [x, y + 1], [x + 1, y]];
+    if (op(1, 0) && op(0, -1) && !op(-1, 0) && !op(0, 1)) return [[x + 1, y], [x, y], [x + 1, y + 1]];
+    if (op(-1, 0) && op(0, 1) && !op(1, 0) && !op(0, -1)) return [[x, y + 1], [x + 1, y + 1], [x, y]];
+    if (op(1, 0) && op(0, 1) && !op(-1, 0) && !op(0, -1)) return [[x + 1, y + 1], [x + 1, y], [x, y + 1]];
+    return null; };
   const seaCorner = (cx, cz) => [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([dx, dy]) => at(cx + dx, cz + dy) === 'sea');
   for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { const k = at(x, y); let t = GT[k] || 'grass';
     if (k === 'yard' && ((x * 7 + y * 13) % 5 === 0) && (!XK || XK.roof !== 'flat')) t = 'dirt';
@@ -336,6 +343,10 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const stp = HA && STEPK.has(k) ? stepAt(x, y, 4) : null;
     if (stp) (byTex.riser = byTex.riser || []).push(stp[1]);
     (byTex[t] = byTex[t] || []).push(stp ? stp[0] : planeAt(x, y, WATERK.has(k) ? -.35 : 0, t === 'water' || t === 'sea' ? 1 : 4, k === 'beach' ? seaCorner : null));
+    // a field's corner where it meets open ground on two sides is cut on the slant (panels r6-r8 2026-12-31: every field edge stepped like a staircase)
+    if (k === 'field' && !snow) { const cc = fieldCut(x, y); if (cc) { const ot = GT.out || 'grass', g = new THREE.BufferGeometry(), pts = cc.map(([cx, cz]) => [cx, .008 + (cornerOf(x, y, cx, cz) || 0), cz]);
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flat(), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(pts.flatMap(([px, , pz]) => [px / 4, -pz / 4]), 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 1]);   // both windings: it shows from above whichever way the corners run
+      (byTex[ot] = byTex[ot] || []).push(g); } }
     // seams: where this map meets a neighbour, a skirt hangs down from the edge so a small height step between the two maps never opens a crack onto the sky
     if (EB) for (const [sd, on, a, b] of [['w', x === 0, [x, y + 1], [x, y]], ['e', x === MW - 1, [x + 1, y], [x + 1, y + 1]], ['n', y === 0, [x, y], [x + 1, y]], ['s', y === MH - 1, [x + 1, y + 1], [x, y + 1]]]) { if (!on || !EB[sd].exists) continue;
       const h0 = WATERK.has(k) ? -.35 : 0, ya = h0 + (cornerOf(x, y, a[0], a[1]) || 0), yb = h0 + (cornerOf(x, y, b[0], b[1]) || 0), g = new THREE.PlaneGeometry(1, 1), p = g.attributes.position, uv = g.attributes.uv;
@@ -1693,7 +1704,15 @@ function* raiseWorld(spec, day, season, arriveAt) {
           if (b.doors.some((d) => Math.abs(d.x - x) + Math.abs(d.y - y) <= 1)) continue;   // and any door of a hall on the plot's edge
           const t = .2, [x0, z0, x1, z1] = dx > 0 ? [x + 1 - t, y, x + 1, y + 1] : dx < 0 ? [x, y, x + t, y + 1] : dy > 0 ? [x, y + 1 - t, x + 1, y + 1] : [x, y, x + 1, y + t];
           if (solids.some((q) => x0 + .02 < q[2] && x1 - .02 > q[0] && z0 + .02 < q[3] && z1 - .02 > q[1])) continue;   // a hall's own wall stands there already
-          wallE(x0, z0, x1, z1); } } }
+          wallE(x0, z0, x1, z1); } }
+      // the gate itself (eastern panels r7-r8 2026-12-31: a bare gap in the wall): a roofed gateway on two plastered piers, a red lintel and leaves stood open
+      { const ns2 = b.f === 's' || b.f === 'n', gx = ns2 ? mid : b.f === 'e' ? b.x0 + b.W : b.x0, gz = ns2 ? (b.f === 's' ? b.y0 + b.H : b.y0) : mid, h = 2.5;
+        group(() => { for (const sg of [-1, 1]) { const px = gx + (ns2 ? sg * 1.25 : 0), pz = gz + (ns2 ? 0 : sg * 1.25); cube('plaster_cream', px - .2, 0, pz - .2, px + .2, h, pz + .2, 32, 32, ''); solids.push([px - .2, pz - .2, px + .2, pz + .2]);
+            const lx = gx + (ns2 ? sg * .75 : 0), lz = gz + (ns2 ? 0 : sg * .75); cube('cloth_red', lx - (ns2 ? .5 : .04), 0, lz - (ns2 ? .04 : .5), lx + (ns2 ? .5 : .04), h - .45, lz + (ns2 ? .04 : .5), 16, 16, ''); }
+          cube('cloth_red', gx - (ns2 ? 1.3 : .12), h - .4, gz - (ns2 ? .12 : 1.3), gx + (ns2 ? 1.3 : .12), h - .2, gz + (ns2 ? .12 : 1.3), 16, 16, '');
+          cube('roof_slate', gx - (ns2 ? 1.7 : .65), h, gz - (ns2 ? .65 : 1.7), gx + (ns2 ? 1.7 : .65), h + .16, gz + (ns2 ? .65 : 1.7), 32, 32, '');
+          cube('roof_slate', gx - (ns2 ? 1.5 : .35), h + .16, gz - (ns2 ? .35 : 1.5), gx + (ns2 ? 1.5 : .35), h + .42, gz + (ns2 ? .35 : 1.5), 32, 32, '');
+          cube('roof_slate', gx - (ns2 ? 1.6 : .08), h + .42, gz - (ns2 ? .08 : 1.6), gx + (ns2 ? 1.6 : .08), h + .55, gz + (ns2 ? .08 : 1.6), 32, 32, ''); }); } }
     // the ground round a parish church is its churchyard (fantasy panel r4-r5 2026-12-31: no graves): headstones and wooden crosses in rows on the open ground
     // within a few cells of the church, clear of doors, paths and house plots; settings without churchyards (cyber, space, eastern) keep the ground bare
     if (!XK || XK.name === 'twenties' || XK.name === 'modern') for (const b of P.BLDS) { if (!/^(parish|chapel)$/.test(b.type)) continue; const rg = rngOf(seed * 53 + b.id * 11);
@@ -1763,10 +1782,11 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // crops in rows on the fields; each strip runs its own way; stubble in autumn, nothing showing under snow
   if (!snow) { const cm = new THREE.MeshStandardMaterial({ map: tex('m/tuft'), alphaTest: .5, side: THREE.DoubleSide, roughness: 1, color: autumn ? 0xc8a050 : 0xc8e078 }), cg = [], h = autumn ? .14 : .3;
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'field') continue; const ns = ((Math.floor(x / 6) * 7 + Math.floor(y / 4) * 3) % 2) === 0;
-      for (const o of [.17, .5, .83]) for (let t = .1; t < 1; t += .2) { const px = x + (ns ? o : t), pz = y + (ns ? t : o); for (const a of [0, Math.PI / 2]) { const g = new THREE.PlaneGeometry(.26, h); g.rotateY(a + .4); g.translate(px, h / 2, pz); cg.push(g); } } }
+      const cut = fieldCut(x, y), inCut = (px, pz) => { if (!cut) return false; const [a, b, c] = cut, sg = (p, q, r2) => (p[0] - r2[0]) * (q[1] - r2[1]) - (q[0] - r2[0]) * (p[1] - r2[1]), pt = [px, pz], d1 = sg(pt, a, b), d2 = sg(pt, b, c), d3 = sg(pt, c, a); return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0)); };
+      for (const o of [.17, .5, .83]) for (let t = .1; t < 1; t += .2) { const px = x + (ns ? o : t), pz = y + (ns ? t : o); if (inCut(px, pz)) continue; for (const a of [0, Math.PI / 2]) { const g = new THREE.PlaneGeometry(.26, h); g.rotateY(a + .4); g.translate(px, h / 2, pz); cg.push(g); } } }
     if (cg.length) { const m = new THREE.Mesh(mergeGeometries(cg), cm); m.receiveShadow = true; scene.add(m); }
     // ridge and furrow (fantasy panel r4 2026-12-31: fields read as bare brown patches): low ridges along each strip's way, two to a cell
-    if (!XK || XK.name === 'eastern') { const rg = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'field') continue; const ns = ((Math.floor(x / 6) * 7 + Math.floor(y / 4) * 3) % 2) === 0;
+    if (!XK || XK.name === 'eastern') { const rg = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'field') continue; if (fieldCut(x, y)) continue; const ns = ((Math.floor(x / 6) * 7 + Math.floor(y / 4) * 3) % 2) === 0;
         for (const o of [.25, .75]) { const g = new THREE.BoxGeometry(ns ? .22 : 1, .07, ns ? 1 : .22); g.translate(x + (ns ? o : .5), .035, y + (ns ? .5 : o)); rg.push(g); } }
       if (rg.length) { const m = new THREE.Mesh(mergeGeometries(rg), new THREE.MeshStandardMaterial({ color: autumn ? 0x7a6040 : 0x5e4a30, roughness: 1 })); m.receiveShadow = true; m.castShadow = true; scene.add(m); } } }
   // salvage along the rampart (scrap panels r6-r7 2026-12-31: no wrecks anywhere, a clean concrete wall): car hulks on their bellies and sheets of rusted

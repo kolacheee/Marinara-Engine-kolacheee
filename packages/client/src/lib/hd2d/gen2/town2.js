@@ -558,9 +558,12 @@ export function generate(spec) {
 
   // ---------------- what is left: orchards and closes in the town, fields beyond ----------------
   for (let i = 0; i < G.n; i++) if (k[i] === K.OUT) { if (inTown(i)) k[i] = K.GREEN; }
-  { const fw = ri(5, 7), fh = ri(3, 5); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = I(x, y); if (k[i] !== K.OUT) continue; let ok = true;
-      for (let dy = -1; dy <= 1 && ok; dy++) for (let dx = -1; dx <= 1 && ok; dx++) { const kk = G.at(x + dx, y + dy); if (kk !== K.OUT && kk !== K.FIELD) ok = false; }
-      if (ok && rngOf(Math.floor(x / fw) * 73 + Math.floor(y / fh) * 191 + seed * 7)() < .6) k[i] = K.FIELD; } }
+  // a field is a whole strip or none (panels r6-r8 2026-12-31: field edges stepped like stairs round the town's ragged edge): a block is ploughed only
+  // where all of it lies clear of the town; what is left over is meadow
+  { const fw = ri(5, 7), fh = ri(3, 5), clear = (x, y) => { if (G.at(x, y) !== K.OUT) return false; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const kk = G.at(x + dx, y + dy); if (kk !== K.OUT && kk !== K.FIELD) return false; } return true; };
+    for (let by = 0; by * fh < H; by++) for (let bx = 0; bx * fw < W; bx++) { if (rngOf(bx * 73 + by * 191 + seed * 7)() >= .6) continue; const x0 = bx * fw, y0 = by * fh, x1 = Math.min(W, x0 + fw), y1 = Math.min(H, y0 + fh); let all = true;
+      for (let y = y0; y < y1 && all; y++) for (let x = x0; x < x1 && all; x++) if (!clear(x, y)) all = false;
+      if (all) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) k[I(x, y)] = K.FIELD; } }
 
   // a house cut off from every way (its lane could not be joined to the town and went back to green) is not built: its plot stays a garden
   for (const p of P.plots) { const h = p.house; if (!h) continue; let ok = false;
