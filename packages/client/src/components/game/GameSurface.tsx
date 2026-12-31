@@ -13942,7 +13942,8 @@ function GameSurfaceComponent({
           const effects = p.statusEffects.length > 0 ? ` [${p.statusEffects.join(", ")}]` : "";
           const ko = p.ko ? " KO" : "";
           const resources = [
-            p.mp !== undefined ? `${p.mp}/${p.maxMp ?? p.mp} MP` : "",
+            // A ruleset's fighter carries a number the screen needs and no sheet has (D&D playtest N30: a Fighter with 23 MP).
+            p.mp !== undefined && !fought ? `${p.mp}/${p.maxMp ?? p.mp} MP` : "",
             p.spellSlots ? `remaining spell slots ${JSON.stringify(p.spellSlots)}` : "",
           ]
             .filter(Boolean)

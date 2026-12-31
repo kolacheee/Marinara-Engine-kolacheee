@@ -124,7 +124,7 @@ try {
     const pushed = await roll(bladesNow, `[skill_check: skill="Prowl" dc="4" buy="push"]`);
     assert.equal(pushed.result.rolls.length, 3, "two dice and the one that was paid for");
     assert.equal(pushed.track("stress"), 2);
-    assert.match(pushed.record.bought!, /Push yourself \(stress 2\)/u, "and the record says so");
+    assert.match(pushed.record.bought!, /Push yourself \(now stress 2\)/u, "and the record says so");
     const over = await roll(bladesNow, `[skill_check: skill="Prowl" dc="4" buy="push"]`, { tracks: { stress: 7 } });
     assert.deepEqual(
       [over.track("stress"), over.track("trauma")],

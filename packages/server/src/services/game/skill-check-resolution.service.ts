@@ -2212,7 +2212,7 @@ function resolveRulesetCheckAndSheet(
       if (paid === null) continue;
       dice += buy.dice;
       had(buy);
-      bought.push(`${buy.label} (${paid})`);
+      bought.push(`${buy.label} (now ${paid})`);
     }
     return dice;
   };
@@ -2232,7 +2232,7 @@ function resolveRulesetCheckAndSheet(
       if (!up || paid === null) continue;
       result = up.result;
       had(buy);
-      bought.push(`${buy.label}${up.times > 1 ? `, ${up.times} times` : ""} (${paid})`);
+      bought.push(`${buy.label}${up.times > 1 ? `, ${up.times} times` : ""} (now ${paid})`);
     } else if (buy.reroll) {
       // One is what is offered once a failure was told.
       for (let times = 0; times < (paidLate ? 1 : buy.most) && !result.success; times++) {
@@ -2253,7 +2253,7 @@ function resolveRulesetCheckAndSheet(
         };
         result = resolveRulesetSkillCheck({ ...ruleset, ...first }, again, undefined, kept, undefined, () => dice);
         thrownAgain.add(result.rolls);
-        bought.push(`${buy.label} (${paid})`);
+        bought.push(`${buy.label} (now ${paid})`);
       }
     }
   }
