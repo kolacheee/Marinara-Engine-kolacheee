@@ -84,7 +84,7 @@ const KITS = {
   },
   cyber: {
     walls: 'none', roof: 'flat', timber: false, jetty: false, shutters: false, dormers: false, chimney: 'plant', ale: false, flowers: false, neon: true, fascia: true, stack: true, balc: true, pipes: true, blade: true, cables: true, cellar: false, stele: true, noWash: true, lampC: 0x60e8ff,
-    gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', road: 'cobble', bridge: 'setts', pier: 'pave', lot: 'pave', works: 'pave', yard: 'dirt', yardC: 'dirt' },
+    gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', road: 'cobble', bridge: 'setts', pier: 'pave', lot: 'pave', works: 'pave', yard: 'pave', yardC: 'pave' },
     ground: () => ({ field: tmat(G.broken('#4a4a4e', '#424246', '#2e2e32')),  setts: tmat(G.asphalt('#26282e', '#22242a', '#30323a'), { rough: .3, metal: .1 }), cobble: tmat(G.asphalt('#2c2e34', '#26282e', '#34363e'), { rough: .3, metal: .1 }),
       pave: tmat(G.slabs('#4a4c56', '#42444e', '#2a2c34')), path: tmat(G.slabs('#4a4c56', '#42444e', '#2a2c34', 32)), dirt: tmat(G.broken('#3e3c40', '#36343a', '#2a282c')) }),
     mats: (day) => ({
@@ -119,7 +119,7 @@ const KITS = {
       plant: pmat(0xd0d6dc, { rough: .4, metal: .2 }), plantD: pmat(0x5a626c, { rough: .45 }) }),
   },
   scrap: {
-    walls: 'ring', roof: 'shed', timber: false, jetty: false, shutters: true, dormers: false, chimney: 'pipe', ale: false, flowers: false, patch: true, leanto: true, junk: true, cellar: true, lampC: 0xffb060, tint: { grass: 0xb09060, field: 0x8a7058 },
+    walls: 'ring0', roof: 'shed', timber: false, jetty: false, shutters: true, dormers: false, chimney: 'pipe', ale: false, flowers: false, patch: true, leanto: true, junk: true, cellar: true, lampC: 0xffb060, tint: { grass: 0xb09060, field: 0x8a7058 },
     gt: { main: 'setts', street: 'cobble', alley: 'dirt', quay: 'setts', ditch: 'dirt', bridge: 'pave' },
     ground: () => ({ field: tmat(G.dry('#7a6248', '#6a5440', '#4e3e2e')), grass: tmat(G.dry('#8a7a58', '#7a6a4a', '#5e5038')), setts: tmat(G.broken('#6e6a64', '#646058', '#4e4a42'), { rough: .95 }), cobble: tmat(G.broken('#7a7064', '#6e6458', '#54493e'), { rough: .95 }),
       pave: tmat(G.broken('#8a8478', '#7e786c', '#5e584c'), { rough: .95 }) }),
@@ -151,7 +151,7 @@ const KITS = {
       lamp: pmat(0xfff0d0, { emissive: 0xffd8a0, ei: day ? .3 : 2.2 }), iron: pmat(0x2a2c2a, { rough: .5, metal: .3 }), lead: pmat(0x6a6e72, { rough: .45, metal: .3 }) }),
   },
   eastern: {
-    walls: 'ring', roof: 'pitch', timber: true, jetty: false, shutters: true, dormers: false, chimney: 'none', ale: false, flowers: false, cellar: true, paper: true, stele: true, lampC: 0xff6a40,
+    walls: 'rect', roof: 'pitch', timber: true, jetty: false, shutters: true, dormers: false, chimney: 'none', ale: false, flowers: false, cellar: true, paper: true, stele: true, lampC: 0xff6a40,
     gt: {},
     ground: () => ({ setts: tmat(G.slabs('#8e8a84', '#84807a', '#5e5a54', 32)), cobble: tmat(G.slabs('#9a968e', '#908c84', '#6a665e', 16)) }),
     mats: (day) => ({ brick: tmat(G.slabs('#6e6c6a', '#62605e', '#4a4846', 8)),       plaster_cream: tmat(G.paint('#ece6d8', '#e2dccc', '#f2ece0')), plaster_ochre: tmat(G.paint('#e0cfa8', '#d6c49c', '#e8d8b4')), plaster_rose: tmat(G.paint('#e8e0d0', '#ded6c6', '#f0e8d8')),

@@ -2133,6 +2133,29 @@ export interface ToldRoundWritten {
 
 /** The reply with the round written into it: dice cards where the party acted, and the foes as they now stand. */
 export function writeToldRound(round: ToldRound, told: string): ToldRoundWritten {
+  // Whoever could not pay for the further action they asked for did not have it for what they did besides either.
+  // Nor did whoever wrote it but never took it, lying down or aiming it at someone fallen: only what was paid for counts,
+  // so that nobody strikes twice for an ability that still stands unspent on their sheet.
+  // Told again without it, what somebody else paid with may be gone too: until everybody who gets one has paid.
+  let granted: ReadonlySet<string> = new Set(round.party.map(({ id }) => id));
+  for (;;) {
+    const asked = new Set<string>();
+    const paid = new Set<string>();
+    const written = writeRound(round, told, granted, asked, paid);
+    if ([...asked].every((id) => paid.has(id) || !granted.has(id))) return written;
+    granted = new Set([...paid].filter((id) => granted.has(id)));
+  }
+}
+
+function writeRound(
+  round: ToldRound,
+  told: string,
+  /** Who gets a further action where they ask for one. */
+  granted: ReadonlySet<string>,
+  /** Who asked for one and who paid for it, filled in as the round is written. */
+  asked: Set<string>,
+  paid: Set<string>,
+): ToldRoundWritten {
   // Some models write the command as brackets of its parts, which showed on the page and did nothing.
   let reply = told.replace(ACT_PARTS, (all, who: string, what: string, at: string | undefined) =>
     named(who, round.party) ? `[act: who="${who.trim()}" does="${what.trim()}" at="${(at ?? "").trim()}"]` : all,
@@ -2342,7 +2365,10 @@ export function writeToldRound(round: ToldRound, told: string): ToldRoundWritten
     if (!does) continue;
     const count = `${does.who.id}:${does.action.label}`;
     times.set(count, (times.get(count) ?? 0) + 1);
-    if (does.action.more && !lacks(does.action.throws[0]?.own ?? [])) furthered.add(does.who.id);
+    if (does.action.more) {
+      asked.add(does.who.id);
+      if (granted.has(does.who.id)) furthered.add(does.who.id);
+    }
     if (does.action.main && !does.action.more && !does.action.strike)
       acting.set(does.who.id, (acting.get(does.who.id) ?? 0) + 1);
     if (does.action.strike) instead.set(does.who.id, (instead.get(does.who.id) ?? 0) + 1);
@@ -2362,15 +2388,15 @@ export function writeToldRound(round: ToldRound, told: string): ToldRoundWritten
     // (what somebody gets ready with does its work once, and is paid for once)
     const same = action.side === "self" && !action.more && !action.throws.some(({ at }) => at.get(who.id)?.harm);
     if (first > 0 && (same || who.ready?.includes(action.label))) return "";
+    const [taken, mains] = [actionsOf.get(who.id) ?? 0, mainsOf.get(who.id) ?? []];
     // Where a turn has several actions, no more of them than it has.
     if (round.turns && action.main) {
-      const taken = (actionsOf.get(who.id) ?? 0) + (action.price ?? 1);
-      if (taken > round.turns + (furthered.has(who.id) ? 1 : 0)) return "";
-      actionsOf.set(who.id, taken);
+      const after = taken + (action.price ?? 1);
+      if (after > round.turns + (furthered.has(who.id) ? 1 : 0)) return "";
+      actionsOf.set(who.id, after);
     }
     // One action a turn, and one more where something gives it: a reply that told its round twice healed and paid twice.
     if (!round.turns && action.main && !(action.strike && who.actions.some(({ strikes }) => strikes > 1))) {
-      const mains = mainsOf.get(who.id) ?? [];
       const most = 1 + (furthered.has(who.id) ? 1 : 0);
       const again = mains.includes(action.label);
       if (again ? !action.attack && mains.length >= most : mains.length >= most && !action.asked) return "";
@@ -2438,16 +2464,7 @@ export function writeToldRound(round: ToldRound, told: string): ToldRoundWritten
       return "";
     }
     lines.push(line);
-    if (action.attack) attacked.add(who.name);
     usedBy.add(`${key(who.name)}/${key(action.label)}`);
-    if (action.limited && first === 0) {
-      const items = passing.get(who.name) ?? [];
-      const had = items.map(toldMemory).find((one) => one?.what === "used" && one.id === action.limited)?.count ?? 0;
-      passing.set(who.name, [
-        ...items.filter((item) => toldMemory(item)?.id !== action.limited),
-        `used ${action.limited} ${had + 1}`,
-      ]);
-    }
     for (let nth = first; nth < first + swings; nth++) {
       const thrown = thrownAt(nth);
       // (the note of what they hold on to stands once it holds one of those it is at)
@@ -2465,15 +2482,27 @@ export function writeToldRound(round: ToldRound, told: string): ToldRoundWritten
       // Nobody does what they have nothing left for.
       if (
         (pays && lacks(own)) ||
+        (action.more && !granted.has(who.id)) ||
         (item && gone + takes > had) ||
         (action.shoots && (shot.get(bag!)?.count ?? 0) + action.shoots.per > action.shoots.held)
       ) {
         if (nth === first) {
           line.results.push({ to: who.name, note: "notPossible" as const });
-          // (what they could not pay for gives them no further action either)
-          if (action.more) furthered.delete(who.id);
+          // (what comes to nothing uses up none of their actions)
+          actionsOf.set(who.id, taken);
+          mainsOf.set(who.id, mains);
         }
         break;
+      }
+      if (action.more) paid.add(who.id);
+      if (action.attack) attacked.add(who.name);
+      if (action.limited && nth === 0) {
+        const items = passing.get(who.name) ?? [];
+        const had = items.map(toldMemory).find((one) => one?.what === "used" && one.id === action.limited)?.count ?? 0;
+        passing.set(who.name, [
+          ...items.filter((item) => toldMemory(item)?.id !== action.limited),
+          `used ${action.limited} ${had + 1}`,
+        ]);
       }
       // (a later throw is made with less left in it already: what is taken comes off what it held at first)
       if (item && takes) drawn.set(from!, { ...item, from: had, by: gone + takes, who: who.name });

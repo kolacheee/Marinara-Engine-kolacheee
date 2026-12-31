@@ -1,6 +1,6 @@
 # Optional Agent and Capability Packages
 
-Status: implemented; first shipped in the v2.3.0 development cycle (issue #3612). The current Capability API is the `supportedCapabilityApi` constant in `packages/shared/src/schemas/capability-package.schema.ts` (1.878 when this line was checked). The version sections below are not in numeric order.
+Status: implemented; first shipped in the v2.3.0 development cycle (issue #3612). The current Capability API is the `supportedCapabilityApi` constant in `packages/shared/src/schemas/capability-package.schema.ts` (1.879 when this line was checked). The version sections below are not in numeric order.
 
 ## Objective
 
@@ -126,6 +126,13 @@ From 1.890 such a map can also hold `foes`: `{ id: "f1", x, y, creature, name, c
 they stand, and `sight` how many cells away they see the party (6 when left out, 0 for never). The player sees them on the
 map, and the fight starts when they touch the party. A world with any of them declares 1.890.
 `GET /api/game-worlds/creatures?kit=&family=` lists the creatures of a setting.
+
+From 1.951, a world can be cozy (`edits.cozy: true`). No enemies appear on the road or in generated dungeons, nobody
+is drawn with a weapon, wars do not break out, and the Game Master is told not to start fights. `POST /api/game-worlds` and
+`POST /api/game-worlds/write` accept `cozy`, and `/write` accepts `scale` (the size of the world, in place of the kit's).
+`PUT /api/game-worlds/:id/story/draft` with `{ draft }` keeps an unfinished story next to the finished one, which games go
+on using. `GET .../story` returns it as `draft`, and saving or deleting the story removes it. `/api/game/:chatId/story/draft`
+does the same for a game.
 
 A package can also have a game made to try a library world: `POST /api/game-worlds/:id/test` with `{ place, day, hour, flags,
 personaId, connectionId, setup }` answers `{ chatId, earlier }` (the test games made of it before), and
@@ -1245,6 +1252,18 @@ A ruleset with a single proficiency tier names, on the sheet and to the Game Mas
 
 `cya.weapons.crossfire` (Capability API 1.920) gives penalty dice for a shot at somebody whom an ally of the shooter fought hand to hand this round or the last, in the same zone: `{ "dice": -1 }`. The roll says so on the screen.
 
+`ammo` on a weapon of `cya.weapons` (Capability API 1.925) names the item it is loaded with, as `<catalog>/<entry>`, one for each shot. A fight begins with the weapon loaded. Reloading in it takes from what its holder or the rest of the party carries, and is not offered when nothing is left. After the fight the shots fired are taken off those items. Without `ammo`, reloading is free and the Game Master is told what was fired.
+
+`cya.weapons.take` (Capability API 1.926) lets somebody pick up the weapon of a party member who lies beside them, with what is loaded in it: `{ "label": "Pick up", "text": "...", "uses": "bonus" }`. `uses` is `bonus` unless it says `main`. `group` in a condition's `against` (Capability API 1.926) limits it to actions of that group: `{ "id": "covered", "label": "Behind cover", "against": { "dice": -1, "group": "attack" } }` makes a shot harder and leaves talking alone.
+
+A `startingGear` line may give money by its `worth` (Capability API 1.927), for a ruleset that has no coins of its own and takes the money of its games' settings. `{ "worth": 4, "countFrom": { "field": "credit_rating_value" } }` gives four days of plain food for every point, in that setting's money. `count`, `countFrom`, `roll` and `times` work as on a line of coins. `without` on a rest's `restore` step (Capability API 1.927) skips the step while one of the listed conditions is on: `{ "pool": "hp", "by": { "const": 1 }, "without": ["major_wound"] }`.
+
+`due` in `sheet.advancement` (Capability API 1.929) says when the next level is earned: `{ "have": { "field": "xp" }, "need": { "derived": "xp_next_level" } }`. Once `have` reaches `need`, the sheet's edit button reads "Level up" and the Game Master is told. A `need` of 0 is never reached, for the last level. Install refuses it under a declaration older than 1.929.
+
+`party` on a pool of `sheet.live.pools` (Capability API 1.950) names a pool of the party sheet that the character pays from in a fight. The fight begins with no more in it than the party has, and what is spent of it comes off the party's pool, which gives it to another where that one `flips`.
+
+`unarmed` on a condition of `cya` (Capability API 1.928) leaves whoever has weapons of their own with bare hands while it is on: `{ "id": "disarmed", "label": "Without a weapon", "own": { "dice": -1 }, "unarmed": true }`. `own` is then for the rest, a foe whose moves name no weapon. `states` in `cya.health.major` (Capability API 1.928) sets states on the sheet of somebody who took a major wound and is still up: `"states": { "status": "Wounded" }`.
+
 Install refuses a definition with `cya`, `improves` or `as` under a declaration older than 1.882.
 
 ### Capability API 1.881: checks that move the sheet
@@ -1931,6 +1950,11 @@ that its games use. These do not belong in the ruleset package.
 Each `.overlay.json` (declared as an asset like the pack's other files) is for one ruleset, by its id. A
 ruleset imported from a file (`local/<id>`) or a repository (`<owner>/<id>`) plays the overlay for its bare
 id, unless the pack also has an overlay for its exact id:
+
+From 1.951 an Experience can also include whole rulesets: `"rules": ["rules/house.ruleset.json"]`, at most four ruleset
+package files, each declared as an asset. Importing the Experience file installs each one as `local/<its id>`, so
+`setup.defaults.ruleset` can name it. A ruleset is not installed when Agent imports are turned off, or when the same version
+is already installed with different contents. The import then says so.
 
 ```json
 { "overlayVersion": 1,

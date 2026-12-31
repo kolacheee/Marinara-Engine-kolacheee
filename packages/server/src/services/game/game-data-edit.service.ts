@@ -17,6 +17,7 @@ import {
 import { buildPartyNpcId } from "../generation/game-party-utils.js";
 import { isRecord } from "../../utils/large-json.js";
 import { z } from "zod";
+import { widgetsOfToldFight } from "./checkpoint.service.js";
 import { sanitizeGameHudWidgets } from "./session-conclusion.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { GameRouteRefusal } from "./game-request-results.js";
@@ -348,6 +349,7 @@ export function createGameHandEdits(db: DB) {
       });
     }
 
+    await widgetsOfToldFight(db, chatId, widgets);
     return { ok: true };
   };
 

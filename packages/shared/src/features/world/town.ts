@@ -433,14 +433,15 @@ function layOutTown(
     const building = build("place", { placeId: place.id, name: place.name });
     if (!building) break;
     for (const person of people) {
-      if (person.placeId !== place.id) continue;
+      if (person.placeId !== place.id && person.at !== place.id) continue;
       building.people.push(person.id);
       workOf[person.id] = building.id;
     }
   }
   // The people of a place added by hand work there; its building comes last, below.
   for (const person of people) {
-    if (within.some((place) => place.byHand && place.id === person.placeId)) workOf[person.id] = person.placeId;
+    const where = within.find((place) => place.byHand && (place.id === person.placeId || place.id === person.at));
+    if (where) workOf[person.id] = where.id;
   }
   // The landmark of a bigger place: where its keepers sit. Members of a group seated here work there.
   if (tier >= 2) {
@@ -503,7 +504,7 @@ function layOutTown(
     }
     // Its people work in it.
     for (const person of people) {
-      if (person.placeId !== place.id) continue;
+      if (person.placeId !== place.id && person.at !== place.id) continue;
       building.people.push(person.id);
       workOf[person.id] = building.id;
     }

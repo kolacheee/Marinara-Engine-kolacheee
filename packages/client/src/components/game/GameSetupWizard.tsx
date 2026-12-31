@@ -108,7 +108,7 @@ import {
   GenerationParametersFields,
   getEditableGenerationParameters,
   parseEditableGenerationParameters,
-  ROLEPLAY_PARAMETER_DEFAULTS,
+  GAME_PARAMETER_DEFAULTS,
   type EditableGenerationParameters,
 } from "../ui/GenerationParametersEditor";
 import {
@@ -763,8 +763,10 @@ function GameSetupWizardInner({
   const [marinaraClasses, setMarinaraClasses] = useState(false);
   // Every new game is on MRPG classes, an Experience too.
   const classicClasses = isNewGame || marinaraClasses;
-  // A game with no ruleset plays by Marinara's own rules, which have Choose Your Action too.
-  const cyaOptions = { marinara: !activeRuleset?.definition && classicClasses };
+  // A game under way stays on the ruleset it began with, which may be one this Engine no longer has.
+  const cyaOptions = {
+    marinara: !activeRuleset?.definition && classicClasses && (isNewGame || chatMetadata?.gameRuleset == null),
+  };
   const combatStyle = rulesetCombatStyle(activeRuleset?.definition, pickedCombatStyle, listCombatStyles(), cyaOptions);
   const [permadeath, setPermadeath] = useState(false);
   // Companions fight on their own unless the player plays them: on unless asked.
@@ -805,7 +807,7 @@ function GameSetupWizardInner({
   const [gmConnectionId, setGmConnectionId] = useState<string | null>(null);
   const [customizeParameters, setCustomizeParameters] = useState(false);
   const [generationParameters, setGenerationParameters] =
-    useState<EditableGenerationParameters>(ROLEPLAY_PARAMETER_DEFAULTS);
+    useState<EditableGenerationParameters>(GAME_PARAMETER_DEFAULTS);
   const [rating, setRating] = useState<"sfw" | "nsfw">("sfw");
   // The player's own rating guidelines; null follows the built-in text for the rating.
   const [ratingGuidelinesDraft, setRatingGuidelinesDraft] = useState<string | null>(null);
@@ -1071,7 +1073,7 @@ function GameSetupWizardInner({
   const gmParameterDefaults = useMemo(
     () =>
       getEditableGenerationParameters(
-        ROLEPLAY_PARAMETER_DEFAULTS,
+        GAME_PARAMETER_DEFAULTS,
         selectedGmConnection?.defaultParameters,
         selectedGmConnection?.provider,
       ),
@@ -1740,7 +1742,7 @@ function GameSetupWizardInner({
       importedGenerationParameters !== null && Object.keys(importedGenerationParameters).length > 0;
     const importedGmConnection = connections.find((connection) => connection.id === imported.gmConnectionId) ?? null;
     const importedGmDefaults = getEditableGenerationParameters(
-      ROLEPLAY_PARAMETER_DEFAULTS,
+      GAME_PARAMETER_DEFAULTS,
       importedGmConnection?.defaultParameters,
       importedGmConnection?.provider,
     );

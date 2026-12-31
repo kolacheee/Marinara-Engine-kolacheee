@@ -3476,7 +3476,7 @@ function drawn(...rows: string[]): TacticalGrid {
   assert.match(setup, /if \(endedDirectedFightRef\.current === directedFight\) \{/u);
   assert.match(
     surface,
-    /if \(activeChatId && fightKey\) endedDirectedFightRef\.current = `\$\{activeChatId\}:\$\{fightKey\}`;/u,
+    /if \(activeChatId && fightKey\) \{\s*endedDirectedFightRef\.current = `\$\{activeChatId\}:\$\{fightKey\}`;/u,
   );
 }
 

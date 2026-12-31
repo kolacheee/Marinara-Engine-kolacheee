@@ -7,7 +7,10 @@ import {
   activeGamePartyCards,
   assignCombatTactics,
   companySplitFightCards,
+  MARINARA_CONSUMABLES,
+  MARINARA_DAMAGE_TYPES,
   createCyaMarinaraFight,
+  cyaMarinaraCarries,
   cyaMarinaraProvider,
   cyaMarinaraResult,
   cyaSummary,
@@ -16,6 +19,7 @@ import {
   gameBondsJoint,
   gameBondsLived,
   gameInventoryCoinWorth,
+  marinaraBestiaryBeyond,
   marinaraBestiaryMenu,
   marinaraEnemyFamily,
   marinaraFoeXp,
@@ -30,14 +34,22 @@ import {
   readMarinaraCardProgression,
   setCyaMarinaraExplain,
   type Combatant,
+  type CyaMarinaraItem,
   type CyaMarinaraProfile,
+  type CyaMarinaraSpent,
   type CyaOpening,
   type CyaState,
   type MarinaraBestiarySetting,
   type MarinaraEncounterFoe,
   type MarinaraFighter,
   type MarinaraFoeBrief,
+  type GameInventoryCoin,
   type GameInventoryStack,
+  GAME_USED_LINE,
+  gameInventoryNameKey,
+  marinaraItemIdByName,
+  marinaraOwnedAmmo,
+  marinaraOwnsWoundingAmmo,
   toldAbsent,
 } from "@marinara-engine/shared";
 import { z } from "zod";
@@ -47,7 +59,7 @@ import type { ChatMessage } from "../llm/base-provider.js";
 import { roomAwayCharacters } from "../multiplayer/fight-players.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { cyaLandOpenings } from "./cya-cast.service.js";
-import { cyaCastKept, CyaRefused, cyaStoryBefore, type CyaGame, type CyaRules } from "./cya-rules.js";
+import { cyaCastKept, CyaRefused, cyaStillThere, cyaStoryBefore, type CyaGame, type CyaRules } from "./cya-rules.js";
 import {
   dungeonFightAsTold,
   dungeonHeldHere,
@@ -59,13 +71,7 @@ import {
 import { gameNoncombatants } from "./experience-companions.service.js";
 import { applyGameInventoryChangeHeld } from "./game-inventory.service.js";
 import { addGameLoot, planMarinaraVictoryLoot } from "./game-loot.service.js";
-import {
-  gameHomeGatherCoins,
-  gameHomeMoney,
-  gameHomePay,
-  gameHomePayers,
-  gameHomePlayerName,
-} from "./game-homes.service.js";
+import { gameHomeMoney, gameHomePay, gameHomePayers, gameHomePlayerName } from "./game-homes.service.js";
 import { gameCompanionNames } from "./game-loyalty.service.js";
 import { gameRepliesBefore } from "./game-market.service.js";
 import { loadGameWorld } from "./game-world.service.js";
@@ -93,6 +99,8 @@ interface MarinaraCyaKept {
   seed: string;
   dungeonFight?: { key: string; area: number } | null;
   walkId?: string;
+  /** What has left the bags so far of what the fight spent. */
+  paid?: CyaMarinaraSpent;
 }
 
 // The model's part: who the party fights out of the bestiary, and what of the place there is to use.
@@ -115,13 +123,23 @@ const castSchema = z.object({
     .max(6)
     .optional()
     .catch(undefined),
+  items: z.array(z.unknown()).optional().catch(undefined),
 });
+const toldItemSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  does: z.enum(["heal", "mana", "stamina", "revive", "cure", "bomb"]),
+  strong: z.boolean().optional().catch(undefined),
+  type: z.enum(MARINARA_DAMAGE_TYPES).optional().catch(undefined),
+});
+type ToldItem = z.infer<typeof toldItemSchema>;
 
 export interface MarinaraCyaCast {
   briefs: MarinaraFoeBrief[];
   listens: string[];
   scene?: string;
   openings: CyaOpening[];
+  /** What the story's own things do in a fight, by the model's reading. */
+  items?: ToldItem[];
 }
 
 type MenuEntry = ReturnType<typeof marinaraBestiaryMenu>[number];
@@ -133,10 +151,15 @@ export function marinaraCyaCastPrompt(
   /** Foes already settled (the land's meeting, the room's holders): only the place is asked for. */
   settled: readonly string[],
   note?: string,
+  /** Things in the bags whose use the rules do not know. */
+  things: readonly string[] = [],
+  /** The setting's families that are not met here, for a story that has one all the same. */
+  others: readonly MenuEntry[] = [],
 ): ChatMessage[] {
-  const kinds = menu.map(
-    (one) => `- ${one.familyId}: ${one.name} (${one.kind}, ${one.tiers.join("/")}) ${one.summary}`,
-  );
+  const listed = (entries: readonly MenuEntry[]) =>
+    entries
+      .map((one) => `- ${one.familyId}: ${one.name} (${one.kind}, ${one.tiers.join("/")}) ${one.summary}`)
+      .join("\n");
   return [
     {
       role: "system",
@@ -146,10 +169,20 @@ export function marinaraCyaCastPrompt(
           ? [`Its foes are settled: ${settled.join(", ")}. Leave "foes" as [{"family":"settled"}].`]
           : [
               `"foes": who the party fights, one entry each, at most ${FOES_MAX}: {"family": an id from the list below, "tier": one of that family's tiers, "name": what the story calls them, "listens": true only for one the story makes willing to talk or deal before they are beaten}. Take exactly those the story says are there, and the family that fits what each one is; a minion is weak, a standard foe a match for one of the party, an elite a hard one, a boss the fight's head.`,
-              `Families:\n${kinds.join("\n")}`,
+              `Families:\n${listed(menu)}`,
+              ...(others.length
+                ? [
+                    `Rarer families. Take one of these only when the story names a creature that none above is, such as a troll where the list has a giant only here:\n${listed(others)}`,
+                  ]
+                : []),
             ]),
         `"scene": where it happens, in one sentence.`,
         `"openings": up to four things of the place that could be used in the fight: {"label": two to five words, "kind": one of ${CYA_PLACE_OPENINGS.join(", ")}, "hidden": true if nobody has noticed it yet}. Only what the story has or what must be there.`,
+        ...(things.length
+          ? [
+              `"items": of what the party carries (${things.join("; ")}), only things used up in a fight to heal, restore, cure or throw at a foe: {"name": as listed, "does": one of heal, mana, stamina, revive, cure, bomb, "strong": true only for a rare and strong one, "type": for a bomb, one of ${MARINARA_DAMAGE_TYPES.join(", ")}}. Leave out everything else; [] if there is none.`,
+            ]
+          : []),
         ...(note ? [note] : []),
       ].join("\n"),
     },
@@ -195,6 +228,20 @@ export function readMarinaraCyaCast(
         };
       });
   if (!settled && !briefs.length) return null;
+  // One entry nobody can read takes none of the others along.
+  const items = (read.data.items ?? [])
+    .flatMap((one) => {
+      const item = toldItemSchema.safeParse(one);
+      return item.success ? [item.data] : [];
+    })
+    .slice(0, 30);
+  // Two of one name are told apart: "Bandit", "Bandit 2".
+  const called = new Map<string, number>();
+  for (const brief of briefs) {
+    const count = (called.get(nameKey(brief.name)) ?? 0) + 1;
+    called.set(nameKey(brief.name), count);
+    if (count > 1) brief.name = `${brief.name} ${count}`;
+  }
   return {
     briefs,
     listens,
@@ -205,7 +252,106 @@ export function readMarinaraCyaCast(
       label: one.label,
       ...(one.hidden ? { hidden: true } : {}),
     })),
+    ...(items.length ? { items } : {}),
   };
+}
+
+// Items: what of the bags a fight has a use for. MRPG's own are known by name, whichever setting's name they go by.
+
+const CONSUMABLE_BY_NAME = new Map(
+  MARINARA_CONSUMABLES.flatMap((def) =>
+    [def.id, ...Object.values(def.names)].map((name) => [gameInventoryNameKey(name), def] as const),
+  ),
+);
+
+/** The things in the bags the rules say nothing of: the story's own. Gear, coin and food are none of them. */
+function thingsOf(
+  meta: Record<string, unknown>,
+  stacks: readonly GameInventoryStack[],
+  money: { family: readonly GameInventoryCoin[] } | null,
+): string[] {
+  const place = marinaraGameItemPlace(meta);
+  const coins = new Set((money?.family ?? []).flatMap((coin) => [coin.item, coin.name]));
+  const food = new Set(rationStacks(stacks));
+  const names = stacks
+    .filter(
+      (stack) =>
+        stack.quantity > 0 &&
+        !coins.has(stack.name) &&
+        !(stack.item && coins.has(stack.item)) &&
+        !food.has(stack) &&
+        !CONSUMABLE_BY_NAME.has(gameInventoryNameKey(stack.name)) &&
+        !marinaraItemIdByName(stack.name, place),
+    )
+    .map((stack) => stack.name);
+  return [...new Set(names)].slice(0, 30);
+}
+
+/** What a thing of the story's does, at the strength of MRPG's own first or second make of it. */
+function toldEffect({ does, strong, type }: ToldItem): CyaMarinaraItem["effect"] {
+  switch (does) {
+    case "heal":
+      return { kind: "heal", pct: strong ? 0.5 : 0.3, target: "ally" };
+    case "mana":
+      return { kind: "mp", pct: strong ? 0.5 : 0.25 };
+    case "stamina":
+      return { kind: "stamina", pct: strong ? 0.8 : 0.4 };
+    case "revive":
+      return { kind: "revive", pct: strong ? 0.5 : 0.25 };
+    case "cure":
+      return { kind: "cleanse", statuses: "all" };
+    case "bomb":
+      return { kind: "bomb", type: type ?? "fire", power: 8, area: false };
+  }
+}
+
+/** What nobody has to be asked about: a name that says it heals. */
+const HEALS = /\b(healing|health|bandages?|med-?kits?|first[- ]aid)\b/iu;
+const healing = (name: string): ToldItem => ({ name, does: "heal" });
+
+/** What each thing in the bags does in a fight, with how many there are. */
+export function marinaraCyaItems(
+  stacks: readonly GameInventoryStack[],
+  told: readonly ToldItem[] = [],
+): CyaMarinaraItem[] {
+  const byName = new Map(told.map((one) => [gameInventoryNameKey(one.name), one]));
+  const items = new Map<string, CyaMarinaraItem>();
+  for (const stack of stacks) {
+    const key = gameInventoryNameKey(stack.name);
+    const had = items.get(key);
+    if (had) {
+      had.count += stack.quantity;
+      continue;
+    }
+    const def = CONSUMABLE_BY_NAME.get(key);
+    const said = def ? undefined : (byName.get(key) ?? (HEALS.test(stack.name) ? healing(stack.name) : undefined));
+    if (stack.quantity <= 0 || (!def && !said)) continue;
+    items.set(key, {
+      id: `item${items.size + 1}`,
+      name: stack.name,
+      count: stack.quantity,
+      ...(def ? { tier: def.tier } : {}),
+      effect: def ? structuredClone(def.effect) : toldEffect(said!),
+    });
+  }
+  return [...items.values()];
+}
+
+const countOf = (stacks: readonly GameInventoryStack[], name: string) =>
+  stacks
+    .filter((stack) => gameInventoryNameKey(stack.name) === gameInventoryNameKey(name))
+    .reduce((sum, stack) => sum + stack.quantity, 0);
+
+/** The stacks with so many fewer of those `is` names; null where there are not that many. */
+function without(stacks: readonly GameInventoryStack[], is: (stack: GameInventoryStack) => boolean, count: number) {
+  let left = count;
+  const next = stacks.flatMap((stack) => {
+    if (left <= 0 || !is(stack)) return [stack];
+    const take = Math.min(left, stack.quantity);
+    left -= take;
+    return stack.quantity > take ? [{ ...stack, quantity: stack.quantity - take }] : [];
+  });
+  return left > 0 ? null : next;
 }
 
 // Coin and food: what the party carries into a fight, and what it hands over.
@@ -263,13 +409,15 @@ async function settledFoes(game: CyaGame, setting: MarinaraBestiarySetting) {
   const level = levels.length ? levels.reduce((sum, one) => sum + one, 0) / levels.length : 1;
   const menu = spawns && plan ? regionFightMenu(spawns, plan) : marinaraBestiaryMenu(setting, level);
   const note = told && (told.length || holders) ? toldFightPromptText(told) : undefined;
+  const listed = menu.length ? menu : marinaraBestiaryMenu(setting, level);
   return {
     story,
     held,
     dungeonFight,
     note,
     placeFoes: null,
-    menu: menu.length ? menu : marinaraBestiaryMenu(setting, level),
+    menu: listed,
+    others: marinaraBestiaryBeyond(setting, level, listed),
   };
 }
 
@@ -307,6 +455,8 @@ export const cyaMarinaraRules: CyaRules = {
     const { members, player } = await partyOf(game);
     if (!members.length) throw new CyaRefused("Nobody in the party can fight.");
     const settled = await settledFoes(game, setting);
+    const stacks = (meta.gameInventory as GameInventoryStack[] | undefined) ?? [];
+    const purse = await purseOf(db, chatId, meta, stacks);
     let cast = cyaCastKept<MarinaraCyaCast>(game);
     if (cast) logger.debug("[game/cya:marinara] chatId=%s: the fight begins again with the same foes", chatId);
     else if (settled.placeFoes && settled.look)
@@ -321,10 +471,13 @@ export const cyaMarinaraRules: CyaRules = {
         members.map((one) => one.name),
         settledNames,
         settled.story ? storyFightPromptText(settled.story, []) : settled.note,
+        thingsOf(meta, stacks, purse.money),
+        settled.others,
       );
       for (let times = 0; times < 2 && !cast; times++) {
         const asked = await game.ask(db, chatId, prompt);
-        if (asked.ok) cast = readMarinaraCyaCast(asked.answer, settled.menu, !!settled.placeFoes);
+        if (asked.ok)
+          cast = readMarinaraCyaCast(asked.answer, [...settled.menu, ...(settled.others ?? [])], !!settled.placeFoes);
         else logger.warn("[game/cya:marinara] chatId=%s: %s", chatId, asked.error);
       }
       if (!cast && settled.placeFoes) cast = { briefs: [], listens: [], openings: [] };
@@ -359,6 +512,8 @@ export const cyaMarinaraRules: CyaRules = {
       ...(settled.placeFoes ? { placeFoes: settled.placeFoes as MarinaraEncounterFoe[] } : {}),
       seed,
       away: roomAwayCharacters(meta),
+      ammo: marinaraOwnedAmmo(stacks.map((stack) => stack.name)),
+      woundingAmmo: marinaraOwnsWoundingAmmo(stacks.map((stack) => stack.name)),
     });
     if (!started.party.length) throw new CyaRefused("Nobody in the party can fight.");
     for (const note of started.notes) logger.info("[game/cya:marinara] %s", note);
@@ -372,6 +527,7 @@ export const cyaMarinaraRules: CyaRules = {
       await createChatsStorage(db).patchMetadata(
         chatId,
         (current) => {
+          cyaStillThere(game);
           const held = activeGamePartyCards(current) as Array<Record<string, unknown>>;
           const heldNames = new Set(held.map((card) => nameKey(card.name)));
           return {
@@ -396,8 +552,6 @@ export const cyaMarinaraRules: CyaRules = {
     const playerRuns = started.party
       .filter((unit) => setup.playerRunsCompanions === true || (player && nameKey(unit.name) === nameKey(player)))
       .map((unit) => unit.id);
-    const stacks = (meta.gameInventory as GameInventoryStack[] | undefined) ?? [];
-    const purse = await purseOf(db, chatId, meta, stacks);
     const rations = rationStacks(stacks).reduce((sum, stack) => sum + stack.quantity, 0);
     const kept: MarinaraCyaKept = {
       seed,
@@ -415,18 +569,23 @@ export const cyaMarinaraRules: CyaRules = {
       place: cast.openings,
       coin: purse.marks,
       rations,
+      items: marinaraCyaItems(stacks, cast.items),
       known: Array.isArray(meta.gameCyaKnown) ? (meta.gameCyaKnown as string[]) : [],
       listens: cast.listens,
     });
     state.data = { ...state.data, mrpg: kept, ...(settled.look ? { look: settled.look } : {}) };
     // The room it is fought in, and the meeting on the road, are this fight's: fought once.
+    cyaStillThere(game);
     await keepFoughtDungeonSite(db, chatId, settled.held);
     await createChatsStorage(db).patchMetadata(
       chatId,
-      {
-        gameDungeonFight: settled.dungeonFight ?? null,
-        gameCyaCast: { anchor: game.anchor, cast },
-        ...(settled.walkId ? { gameRegionWalkFought: settled.walkId } : {}),
+      () => {
+        cyaStillThere(game);
+        return {
+          gameDungeonFight: settled.dungeonFight ?? null,
+          gameCyaCast: { anchor: game.anchor, cast },
+          ...(settled.walkId ? { gameRegionWalkFought: settled.walkId } : {}),
+        };
       },
       { touchUpdatedAt: false },
     );
@@ -434,9 +593,20 @@ export const cyaMarinaraRules: CyaRules = {
   },
 
   async table(game) {
-    const { chatId } = game;
+    const { db, chatId, meta } = game;
+    const stacks = (meta.gameInventory as GameInventoryStack[] | undefined) ?? [];
+    const purse = await purseOf(db, chatId, meta, stacks);
     return {
       provider: cyaMarinaraProvider,
+      refresh: (state) =>
+        cyaMarinaraCarries(state, {
+          coin: purse.marks,
+          rations: rationStacks(stacks).reduce((sum, stack) => sum + stack.quantity, 0),
+          items: Object.fromEntries(
+            cyaMarinaraResult(state).items.map((item) => [item.id, countOf(stacks, item.name)]),
+          ),
+        }),
+      keep: (tx, state) => payMarinaraCya(tx, chatId, state),
       finish: (tx, state) => finishMarinaraCya(tx, chatId, state),
     };
   },
@@ -475,6 +645,53 @@ export function marinaraCyaPayable(state: CyaState) {
     return foe && (!foe.reward.loot || foe.reward.xp <= 0) ? { ...fighter, hp: Math.max(1, fighter.hp) } : fighter;
   });
   return { result, fighters, left, looted };
+}
+
+/** What a step cost the bags (a bribe, food thrown, an item used) leaves them with that step, or the step is not made. */
+async function payMarinaraCya(tx: DB, chatId: string, state: CyaState): Promise<void> {
+  const kept = (state.data?.mrpg ?? { seed: state.id }) as MarinaraCyaKept;
+  const { spent, items } = cyaMarinaraResult(state);
+  const paid = kept.paid ?? { coin: 0, rations: 0 };
+  const marks = spent.coin - paid.coin;
+  const food = spent.rations - paid.rations;
+  const used = items.flatMap((item) => {
+    const count = (spent.items?.[item.id] ?? 0) - (paid.items?.[item.id] ?? 0);
+    return count > 0 ? [{ name: item.name, count }] : [];
+  });
+  if (marks <= 0 && food <= 0 && !used.length) return;
+  const chat = await createChatsStorage(tx).getById(chatId);
+  const meta = (
+    typeof chat?.metadata === "string" ? JSON.parse(chat.metadata || "{}") : (chat?.metadata ?? {})
+  ) as Record<string, unknown>;
+  const money = marks > 0 ? await gameHomeMoney(tx, chatId).catch(() => null) : null;
+  const gone = () => new CyaRefused("The party no longer has what that takes.");
+  await applyGameInventoryChangeHeld(tx, chatId, (stacks) => {
+    let next: GameInventoryStack[] = [...stacks];
+    if (marks > 0) {
+      const pay =
+        money && gameHomePay(next, money, marks * Math.max(1, marinaraPriceInCoin(1, marinaraGameItemPlace(meta))));
+      if (!pay?.ok) throw gone();
+      next = pay.stacks;
+    }
+    const takes = [
+      ...(food > 0 ? [{ is: (stack: GameInventoryStack) => RATION.test(stack.name), count: food }] : []),
+      ...used.map(({ name, count }) => ({
+        is: (stack: GameInventoryStack) => gameInventoryNameKey(stack.name) === gameInventoryNameKey(name),
+        count,
+      })),
+    ];
+    for (const { is, count } of takes) {
+      const less = without(next, is, count);
+      if (!less) throw gone();
+      next = less;
+    }
+    return {
+      stacks: next,
+      journal: used.map(({ name, count }) => ({ item: name, action: "used" as const, quantity: count })),
+      value: null,
+    };
+  });
+  state.data = { ...state.data, mrpg: { ...kept, paid: structuredClone(spent) } satisfies MarinaraCyaKept };
 }
 
 async function finishMarinaraCya(tx: DB, chatId: string, state: CyaState): Promise<string[]> {
@@ -532,53 +749,50 @@ async function finishMarinaraCya(tx: DB, chatId: string, state: CyaState): Promi
     { metadataQueueHeld: true, touchUpdatedAt: false },
   );
 
-  // What the fight cost the bags (a bribe, food thrown) and what it dropped, in one change.
-  const loot =
-    outcome === "victory"
-      ? await planMarinaraVictoryLoot(tx, chatId, looted, `${state.id}:${kept.seed}:loot`, {
-          left: left.filter((one) => !one.tamedBy),
-        })
-      : null;
-  const money = result.spent.coin > 0 ? await gameHomeMoney(tx, chatId).catch(() => null) : null;
-  const chat = await chats.getById(chatId);
-  const meta = (
-    typeof chat?.metadata === "string" ? JSON.parse(chat.metadata || "{}") : (chat?.metadata ?? {})
-  ) as Record<string, unknown>;
-  const owed =
-    result.spent.coin > 0 ? result.spent.coin * Math.max(1, marinaraPriceInCoin(1, marinaraGameItemPlace(meta))) : 0;
-  if (loot || owed || result.spent.rations) {
-    const done = await applyGameInventoryChangeHeld(tx, chatId, (stacks) => {
-      let next = [...stacks];
-      let paid = 0;
-      if (owed && money) {
-        const pay = gameHomePay(next, money, owed);
-        if (pay.ok) {
-          next = gameHomeGatherCoins(pay.stacks, money, gameHomePayers(pay.stacks));
-          paid = owed;
-        }
-      }
-      let eaten = 0;
-      for (let left = result.spent.rations; left > 0;) {
-        const stack = rationStacks(next).find((one) => one.quantity > 0);
-        if (!stack) break;
-        const take = Math.min(left, stack.quantity);
-        next = next.flatMap((one) =>
-          one.id !== stack.id ? [one] : one.quantity > take ? [{ ...one, quantity: one.quantity - take }] : [],
-        );
-        left -= take;
-        eaten += take;
-      }
-      const added = loot ? addGameLoot(next, loot) : null;
-      return {
-        stacks: added?.stacks ?? next,
-        journal: added?.journal ?? [],
-        value: { paid, eaten, dropped: added?.dropped ?? [] },
-      };
+  const { spent, items } = result;
+  if (spent.coin) lines.push(`Paid out in bribes: ${spent.coin} marks' worth of coin.`);
+  if (spent.rations) lines.push(`Food thrown to the beasts: ${spent.rations}.`);
+  const used = items.filter((item) => spent.items?.[item.id]);
+  if (used.length)
+    lines.push(`${GAME_USED_LINE}${used.map((item) => `${item.name} x${spent.items![item.id]}`).join(", ")}.`);
+
+  if (outcome === "victory") {
+    const plan = await planMarinaraVictoryLoot(tx, chatId, looted, `${state.id}:${kept.seed}:loot`, {
+      left: left.filter((one) => !one.tamedBy),
     });
-    const value = done?.value;
-    if (value?.paid) lines.push(`Paid out in bribes: ${result.spent.coin} marks' worth of coin.`);
-    if (value?.eaten) lines.push(`Food thrown to the beasts: ${value.eaten}.`);
-    const dropped = (value?.dropped ?? []).filter((one) => one.quantity > 0);
+    // A treasure foe that ran leaves the share of its coin that was spilled, and nothing else.
+    const spilled = result.foes.flatMap((foe) => {
+      const fighter = result.fighters.find((one) => one.id === foe.id);
+      return foe.spilled > 0 && foe.reward.xp <= 0 && fighter
+        ? [
+            {
+              ...fighter,
+              hp: 0,
+              // What was stolen from it is in the plan above already.
+              stolenBy: undefined,
+              stolen: undefined,
+              windfall: { xp: 0, fleeAfterRounds: 0, gold: (fighter.windfall?.gold ?? 1) * foe.spilled },
+            },
+          ]
+        : [];
+    });
+    const coins = spilled.length
+      ? await planMarinaraVictoryLoot(
+          tx,
+          chatId,
+          [...fighters.filter((one) => one.side === "party"), ...spilled],
+          `${state.id}:${kept.seed}:spilled`,
+        )
+      : null;
+    const ops = [...(plan?.ops ?? []), ...(coins?.ops ?? []).filter((op) => op.item || op.name === "Coins")];
+    const loot = ops.length ? { ...(plan ?? coins!), ops } : null;
+    const done =
+      loot &&
+      (await applyGameInventoryChangeHeld(tx, chatId, (stacks) => {
+        const added = addGameLoot([...stacks], loot);
+        return { stacks: added.stacks, journal: added.journal, value: added.dropped };
+      }));
+    const dropped = (done?.value ?? []).filter((one) => one.quantity > 0);
     if (dropped.length)
       lines.push(
         `Loot: ${dropped.map((one) => `${one.name}${one.quantity > 1 ? ` x${one.quantity}` : ""}`).join(", ")}.`,

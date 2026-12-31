@@ -69,18 +69,18 @@ const story: StoryScriptInput = {
   events: [{ id: "odda", when: { on: "meet", person: odda.id }, do: [{ tell: "Odda Reed knows the river." }] }],
 };
 
-const { buildCheckpointWorldEditsRestore, captureCheckpointWorldEdits } =
+const { buildCheckpointWorldEditsRestore, captureCheckpointWorldEdits, restoredCheckpointWorldPlaces } =
   await import("../../packages/server/src/services/game/checkpoint.service.js");
 
 // ── Part 1: the pure helpers ──
 {
   const atSave = { gameWorldKit: kit, gameWorld: { ...worldRecipe, edits: withOdda }, gameStory: story };
   const captured = captureCheckpointWorldEdits(atSave);
-  assert.deepEqual(captured, { edits: withOdda }, "the layer is captured");
+  assert.deepEqual(captured, { edits: withOdda, dungeons: [] }, "the layer is captured");
   assert.notEqual(captured!.edits, withOdda, "the capture is a copy, not a live reference");
   assert.deepEqual(
     captureCheckpointWorldEdits({ gameWorldKit: kit, gameWorld: worldRecipe }),
-    { edits: null },
+    { edits: null, dungeons: [] },
     "a world without a layer is captured as an empty one, so a load clears what came later",
   );
   assert.equal(
@@ -88,6 +88,18 @@ const { buildCheckpointWorldEditsRestore, captureCheckpointWorldEdits } =
     null,
     "a chat with no world captures nothing: a load must leave the layer alone",
   );
+
+  // Places the story added after the save go with a load; an older capture says nothing of them.
+  const cairn = { name: "Cairn Hollin", at: { x: 3, y: 4 }, message: "m1", chat: "c1" };
+  const inn = { name: "Heddenwick", size: "village", at: { x: 5, y: 4 }, message: "m2", chat: "c1" };
+  const saved = captureCheckpointWorldEdits({ gameWorld: { ...worldRecipe, dungeons: [cairn] } });
+  assert.deepEqual(restoredCheckpointWorldPlaces(saved, { ...worldRecipe, dungeons: [cairn, inn] }), {
+    ...worldRecipe,
+    dungeons: [cairn],
+  });
+  assert.deepEqual(restoredCheckpointWorldPlaces(captured, { ...worldRecipe, dungeons: [inn] }), worldRecipe);
+  assert.equal(restoredCheckpointWorldPlaces(saved, { ...worldRecipe, dungeons: [cairn] }), null);
+  assert.equal(restoredCheckpointWorldPlaces({ edits: null }, { ...worldRecipe, dungeons: [inn] }), null);
 
   // The game as it stands after a later edit: the story was rewritten and the person taken out.
   const later = { gameWorldKit: kit, gameWorld: worldRecipe, gameStory: { storyVersion: 1 } };

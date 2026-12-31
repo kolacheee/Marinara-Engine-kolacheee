@@ -213,7 +213,12 @@ export function FightMenu({
       const step = /^(ArrowDown|ArrowRight|s|e)$/.test(key) ? 1 : /^(ArrowUp|ArrowLeft|w|q)$/.test(key) ? -1 : 0;
       if (step && ready.length) {
         const to = ready[(Math.max(0, ready.indexOf(marked!)) + step + ready.length) % ready.length]!;
-        return take(() => mark(to.id));
+        return take(() => {
+          mark(to.id);
+          // Focus that is on one of the buttons goes along, so Enter picks the marked one.
+          if (list.current?.contains(document.activeElement))
+            list.current.querySelectorAll("button")[commands.indexOf(to)]?.focus();
+        });
       }
       if (/^[1-9]$/.test(key)) {
         const one = commands[Number(key) - 1];

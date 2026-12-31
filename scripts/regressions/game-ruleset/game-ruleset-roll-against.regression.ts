@@ -321,6 +321,26 @@ try {
       const twice = await push('[skill_check: skill="Sneak" difficulty="Hard" push="true"]', again.content);
       assert.match(twice.content, /reason="not-pushable"/, "once only");
     }
+    // In a branch, whose half is told by the roll made again (whole-game playtest, 2026-12-30: it was refused there).
+    const { createGameTurnChanceSession, resolveGameTurnBranches } =
+      await import("../../../packages/server/src/services/game/one-request-dice.js");
+    const told = async (reply: string) =>
+      (
+        await resolveGameTurnBranches(
+          '[skill_check: skill="Sneak" push="true" branch="b"]\n[branch: b]\n[on success] Unseen.\n[on failure] Spotted.\n[/branch]',
+          createGameTurnChanceSession({
+            db: null as never,
+            chatId: "push",
+            roll: () => 5,
+            loadModifierContext: async () => pushed as never,
+            lastReply: () => reply,
+          }),
+        )
+      ).content;
+    const branched = await told(`No good. ${failed}`);
+    assert.match(branched, /pushed="1"/);
+    assert.match(branched, /result="success"/.test(branched) ? /^[^]*\]\nUnseen\.$/ : /^[^]*\]\nSpotted\.$/);
+    assert.match(await told(branched), /reason="not-pushable"/, "once only here too");
     const won = await push('[skill_check: skill="Sneak" difficulty="Hard" push="true"]', record);
     assert.match(won.content, /reason="not-pushable"/, "a success is not pushed");
     assert.match(

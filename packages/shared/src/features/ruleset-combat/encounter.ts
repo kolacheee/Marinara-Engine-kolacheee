@@ -8474,6 +8474,16 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
     state.combatants.push(combatant);
   }
 
+  // Where nobody's stat block here says a speed (a bestiary that leaves it out), the blocks walk as the sheets do:
+  // with none they stood where the fight began, and one with only a blow for up close never did a thing.
+  const blocks = state.combatants.filter((one) => one.block && !one.sheet);
+  if (combat.distance && blocks.every((one) => one.block!.speed === undefined && !one.block!.speeds)) {
+    const walks = state.combatants.flatMap((one) => (one.sheet && one.speed > 0 ? [one.speed] : []));
+    walks.sort((left, right) => left - right);
+    const usual = walks[Math.floor((walks.length - 1) / 2)];
+    if (usual !== undefined) for (const one of blocks) one.speed = usual;
+  }
+
   // A condition that defeats them may depend on a standing ally. Check only once everyone is here
   // and everyone who walked in at zero is already marked down.
   const defeatedAtStart = (candidate: RulesetCombatant) =>

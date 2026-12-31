@@ -9,12 +9,13 @@ const ALLO = [{ f: 's', m: 0 }, { f: 's', m: 1 }, { f: 'e', m: 0 }, { f: 'e', m:
 const BASES = ['market', 'road', 'bridge', 'port', 'fishing', 'mining'];
 
 export function profileOf(spec) {
-  const basis = BASES.includes(spec.basis) ? spec.basis : 'market', rank = Math.max(0, Math.min(basis === 'fishing' ? 1 : 3, spec.rank | 0));
+  // a fishing place that has grown to a town is a port (town panel 2026-12-31: fishing rank 2 came out as rank 1)
+  const basis0 = BASES.includes(spec.basis) ? spec.basis : 'market', basis = basis0 === 'fishing' && (spec.rank | 0) >= 2 ? 'port' : basis0, rank = Math.max(0, Math.min(3, spec.rank | 0));
   const r = rngOf((spec.seed | 0) * 31 + 5);
   // one map of a town at real density (spec.multi off), or the whole town at its real size over as many maps as it needs
   const pop = spec.pop || (spec.multi ? [200, 750, 2000, 3500][rank] * (.85 + r() * .3) | 0 : [150, 320, 250, 280][rank] + Math.round((r() - .5) * 40));
   const water = basis === "fishing" ? false : spec.water ?? (basis === "bridge" || basis === "port" || basis === "mining" || r() < .6);
-  return { basis, rank, pop, households: Math.round(pop / 4.75), planted: !!spec.planted, walled: spec.wallMode === 'none' ? false : spec.walled ?? ((spec.wallMode ? spec.wallMode === 'ring' && rank >= 1 : rank >= 2) && basis !== 'fishing'), wallMode: spec.wallMode || null,
+  return { basis, rank, pop, households: Math.round(pop / 4.75), planted: !!spec.planted, walled: spec.wallMode === 'none' ? false : spec.walled ?? ((spec.wallMode ? (spec.wallMode === 'ring' && rank >= 1) || spec.wallMode === 'ring0' || (spec.wallMode === 'rect' && (rank >= 2 || (rank === 1 && rngOf((spec.seed | 0) * 53 + 11)() < .4))) : rank >= 3 || (rank >= 2 && rngOf((spec.seed | 0) * 53 + 11)() < .75)) && basis !== 'fishing'), wallMode: spec.wallMode || null,
     lord: spec.lord ?? (rank >= 2 && r() < .35), region: spec.region || 'en', spec: spec.specs || [], water, maps: spec.maps || (spec.multi ? mapsFor(pop, rank) : [1, 1]) };
 }
 
@@ -73,7 +74,10 @@ export function generate(spec) {
   { let x = cx; for (let y = H - 1; y >= 0; y--) { if (!pf.planted && Math.abs(y - cy) > 10 && y > 12 && y < H - 12 && y % 7 === 0 && r() < .5 && !(seaY > 0 && y >= seaY - 4) && !(riverY > 0 && Math.abs(y - riverY) < 5)) { const nx = cl(x + pick([-1, 1]), 6, W - 7 - mw); G.line(Math.min(x, nx), y, Math.max(x, nx) + mw - 1, y, 1, K.MAIN); x = nx; }
       ns[y] = x; if (pf.basis === 'fishing' && y > cy) continue; if (pf.basis === 'port' && y >= seaY - 2) continue; for (let j = 0; j < mw; j++) G.lay(x + j, y, K.MAIN); } }
   const ew = pf.basis === 'road' ? null : pf.basis === 'fishing' ? 2 : pf.rank >= 1 ? 2 : 2;
-  if (ew) G.line(0, cy, W - 1, cy, ew, pf.basis === 'fishing' ? K.STREET : K.MAIN);
+  // the plan's shape by seed (town panel 2026-12-31: every town was the same crossroads): a market or mining town is a
+  // T where the cross road ends at the north road one time in three, coming in from the west or the east
+  const tee = !pf.planted && (pf.basis === 'market' || pf.basis === 'mining') && rngOf(seed * 61 + 3)() < .36 ? (rngOf(seed * 67 + 5)() < .5 ? 'w' : 'e') : null; P.tee = tee;
+  if (ew) { const cxx = ns[cy] ?? cx; if (tee === 'w') G.line(0, cy, cxx + mw - 1, cy, ew, K.MAIN); else if (tee === 'e') G.line(cxx, cy, W - 1, cy, ew, K.MAIN); else G.line(0, cy, W - 1, cy, ew, pf.basis === 'fishing' ? K.STREET : K.MAIN); }
   if (pf.basis === 'port') G.line(0, seaY - 3, W - 1, seaY - 3, 1, K.QUAY), G.line(0, seaY - 2, W - 1, seaY - 2, 2, K.QUAY);
   cx = ns[cy]; }
   P.cross = [cx + 1, cy];
@@ -308,9 +312,14 @@ export function generate(spec) {
       const bands = []; let s = y0;
       while (s <= y1) { let e = s, la = Lx[s] < 1e4 ? Lx[s] : 1e4, lb = Lx[s], ra = Rx[s], rb = Rx[s];
         while (e + 1 <= y1) { const L2 = Lx[e + 1], R2 = Rx[e + 1]; if (R2 < 0) break; const na = Math.min(la, L2), nb = Math.max(lb, L2), nra = Math.min(ra, R2), nrb = Math.max(rb, R2);
-          if (e - s + 1 >= 5 && (nb - na > 3 || nrb - nra > 3) && !roadRow(e + 1) && !roadRow(e) && !roadRow(e + 2)) break; la = na; lb = nb; ra = nra; rb = nrb; e++; }
+          if (e - s + 1 >= 9 && (nb - na > 6 || nrb - nra > 6) && !roadRow(e + 1) && !roadRow(e) && !roadRow(e + 2)) break; la = na; lb = nb; ra = nra; rb = nrb; e++; }
         bands.push([s, e, la, rb]); s = e + 1; }
       for (const [a, b, l, rr] of bands) for (let y = a; y <= b; y++) for (let x = l; x <= rr; x++) if (!isWater(k[I(x, y)]) && k[I(x, y)] !== K.BEACH) In[I(x, y)] = 1; }
+    if (pf.wallMode === 'rect') { // eastern (panel 2026-12-31): a county seat's wall is one rectangle squared to the compass, gates where the
+      // avenues meet it, not a line following the ground; water and the beach stay outside
+      let x0 = 1e4, x1 = -1, y0 = 1e4, y1 = -1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (In[I(x, y)]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      x0 = Math.max(2, x0); y0 = Math.max(2, y0); x1 = Math.min(W - 3, x1); y1 = Math.min(H - 3, y1);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!isWater(k[I(x, y)]) && k[I(x, y)] !== K.BEACH) In[I(x, y)] = 1; }
     if (old) { // the old town: only the core round the market cross stays inside the ring (an oval about half the town's span)
       let x0 = 1e4, x1 = -1, y0 = 1e4, y1 = -1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (In[I(x, y)]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
       const [ccx, ccy] = P.cross, rx = Math.max(7, (x1 - x0) * .2), ry = Math.max(6, (y1 - y0) * .2);
@@ -357,11 +366,14 @@ export function generate(spec) {
           for (const [xx, yy] of cells) { const j = I(xx, yy); G.bid[j] = id; if (k[j] !== K.GATE && !inPass(xx, yy)) k[j] = K.BLD; else k[j] = K.GATE; }
           const f = inDir, xs = cells.map((c) => c[0]), ys = cells.map((c) => c[1]), x0 = Math.min(...xs), y0 = Math.min(...ys);
           B.push({ id, type: 'gate', role: 'gate', x0, y0, W: horiz ? span : 3, H: horiz ? 3 : span, w: span, d: 3, f, m: 0, doors: [], box: { x0, y0, w: horiz ? span : 3, h: horiz ? 3 : span }, apron: null, courts: [], storeys: gsp.storeys, cx: g.cx, cy: g.cy, gate: g }); break; } } }
-    // towers on straight runs, about every ten cells, clear of gates; they stand out from the wall, their doors on the lane
+    // towers at the corners first, then on long straight runs about every 25 cells (30 m), clear of gates; they stand out
+    // from the wall, their doors on the lane (town panel 2026-12-31: a tower every ten cells made 30-40 on a small town)
     const tsp = gm.types.walltower ? gm.spec('walltower') : null;
-    if (tsp) { const fin = [];
-      for (const i of ring) { if (k[i] !== K.WALL) continue; const x = i % W, y = (i / W) | 0;
-        if (P.gates.some((g) => Math.hypot(x + .5 - g.cx, y + .5 - g.cy) < 7) || fin.some(([a, b]) => Math.max(Math.abs(a - x), Math.abs(b - y)) < 9)) continue;
+    if (tsp) { const fin = [], isW = (x, y) => G.in(x, y) && (k[I(x, y)] === K.WALL || k[I(x, y)] === K.BLD && B[G.bid[I(x, y)]]?.role === 'walltower');
+      const corner = (i) => { const x = i % W, y = (i / W) | 0; return (isW(x - 1, y) || isW(x + 1, y)) && (isW(x, y - 1) || isW(x, y + 1)); };
+      const order = [...ring.filter(corner), ...ring.filter((i) => !corner(i))];
+      for (const i of order) { if (k[i] !== K.WALL) continue; const x = i % W, y = (i / W) | 0;
+        if (P.gates.some((g) => Math.hypot(x + .5 - g.cx, y + .5 - g.cy) < 7) || fin.some(([a, b]) => Math.max(Math.abs(a - x), Math.abs(b - y)) < (corner(i) ? 12 : 25))) continue;
         for (const [dx, dy, out] of [[1, 0, null], [0, 1, null]]) { const x2 = x + dx, y2 = y + dy; if (G.at(x2, y2) !== K.WALL) continue;
           const o = dx ? (In[I(x, y - 1)] ? [0, 1] : In[I(x, y + 1)] ? [0, -1] : null) : (In[I(x - 1, y)] ? [1, 0] : In[I(x + 1, y)] ? [-1, 0] : null); if (!o) continue;
           const c4 = [[x, y], [x2, y2], [x + o[0], y + o[1]], [x2 + o[0], y2 + o[1]]]; if (!c4.every(([a, b]) => G.in(a, b) && !doorAt[I(a, b)] && (k[I(a, b)] === K.WALL || k[I(a, b)] === K.OUT || k[I(a, b)] === K.DITCH))) continue;

@@ -59,6 +59,13 @@ assert.equal(shouldNarrateGameDiceOutcome({ gameDiceOutcomeNarration: false }, t
 assert.equal(replyBreaksOffAtRoll(`You level the revolver and fire. ${check}\n[sheet: who="Bo" op="spend"]`), true);
 assert.equal(replyBreaksOffAtRoll(`You fire. ${check} The shot takes the guard in the thigh.`), false);
 assert.equal(replyBreaksOffAtRoll(`You fire. ${check}\n[choices: "Run" | "Stay"]`), false);
+// Nor may it stop at a check the character cannot try, or at plain dice.
+assert.equal(
+  replyBreaksOffAtRoll('You turn to the floor. [skill_check: skill="Find Traps" dc="14" reason="untrained"]'),
+  true,
+);
+assert.equal(replyBreaksOffAtRoll('You listen at the door.\n[dice: 1d6 = 5 (5) who="Bo"]'), true);
+assert.equal(replyBreaksOffAtRoll("[dice: 1d6 = 5 (5)]\nNothing stirs behind the door."), false);
 assert.equal(replyBreaksOffAtRoll('You fire. [skill_check: skill="Ranged" dc="2"]'), false, "not rolled yet");
 assert.equal(shouldNarrateGameDiceOutcome({}, true), false, "the default finishes a rolled turn in one request");
 assert.equal(

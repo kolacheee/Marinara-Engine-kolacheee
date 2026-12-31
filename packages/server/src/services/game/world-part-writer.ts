@@ -34,6 +34,8 @@ export interface WorldPartInput {
   /** The settlement asked about, for its people or how it is built. */
   place?: string;
   language?: string;
+  /** The ask is a whole world's description: only the people it speaks of are made, and there may be none. */
+  described?: true;
 }
 
 /** What a part's proposals are, by part: each list or object goes into the edit layer or the story as it stands. */
@@ -92,7 +94,14 @@ function worldWords(input: WorldPartInput): string {
       .slice(0, few)) {
       const more = added.get(person.id);
       people.push(
-        `${person.id}: ${person.name}, ${[person.role, more?.years && `${more.years} years old`].filter(Boolean).join(", ")}, at ${place.name}${more?.manner ? `. ${more.manner}` : ""}`,
+        `${person.id}: ${person.name}, ${[person.role, more?.years && `${more.years} years old`].filter(Boolean).join(", ")}, at ${place.name}${[
+          more?.manner,
+          more?.wants && `Wants: ${more.wants}`,
+          more?.secret && `Secret: ${more.secret}`,
+        ]
+          .filter(Boolean)
+          .map((each) => `. ${each}`)
+          .join("")}`,
       );
     }
   }
@@ -140,11 +149,12 @@ function worldWords(input: WorldPartInput): string {
 
 const SHAPES: Record<WorldPart, (input: WorldPartInput) => string[]> = {
   people: () => [
-    `Return {"people": [{"place", "name", "role", "sex", "species", "noFigure", "years", "look", "manner", "leads"}]}.`,
+    `Return {"people": [{"place", "name", "role", "sex", "species", "noFigure", "years", "look", "manner", "wants", "secret", "leads"}]}.`,
     `- "place" is the id of the settlement they live in, or of a place inside one. "role" is their work or standing in a few words (at most 40 characters).`,
     `- "sex" is "woman" or "man", "years" how old they are in whole years. Leave either out for someone it does not fit.`,
     `- "species" is what they are when they are not human ("fox", "dwarf", "house spirit"). Leave it out for humans. "noFigure" is true only for someone without a human-like body, such as an animal, a dragon or a voice in a machine.`,
     `- "look" is one line on their body, hair, skin and clothes, only what can be seen. "manner" is one line on how they speak and act, something a player would remember.`,
+    `- "wants" is one line on what they are after right now. "secret" is one line on what they hide, and when they would admit it. Only the Game Master reads both. Leave "secret" out for someone with nothing to hide.`,
     `- "leads" is a group's name from the list, only for the person who leads it. Leave it out for everyone else.`,
     `- Names suit their culture's naming note and repeat nobody's name in the list.`,
   ],
@@ -198,7 +208,9 @@ export function buildWorldPartPrompt(input: WorldPartInput): { system: string; u
     `Return one JSON object only. No prose around it, no code fences.`,
     ...SHAPES[input.part](input),
     ...(input.part === "opening" ? [`- No double braces and no angle brackets.`] : [`- ${TEXT_RULE}`]),
-    `- Write as many as the maker asks for, or 3 when they do not say. Be specific: names, trades, wants and things, never moods.`,
+    input.described
+      ? `- The maker's words describe the whole world. Make every person they name or clearly speak of ("the bell priest who hates the guild"), at most 24, with all that is said of each: their work, looks, ways, wants and secrets, and where they live. Make nobody else. When they speak of no single person, return {"people": []}.`
+      : `- Write as many as the maker asks for, or 3 when they do not say. Be specific: names, trades, wants and things, never moods.`,
     ...languageRule(input.language),
   ].join("\n");
   const place = input.place && input.game.world.places.find((each) => each.id === input.place);
@@ -305,7 +317,19 @@ function readPeople(input: WorldPartInput, rows: Row[]): Read {
     return {
       id: `${placeId}-e${n}`,
       placeId,
-      ...only(row, ["name", "role", "sex", "species", "noFigure", "years", "look", "manner", "leads"]),
+      ...only(row, [
+        "name",
+        "role",
+        "sex",
+        "species",
+        "noFigure",
+        "years",
+        "look",
+        "manner",
+        "wants",
+        "secret",
+        "leads",
+      ]),
     };
   });
   const checked = checkedEdits(input.game, {
@@ -457,6 +481,8 @@ function readOpening(input: WorldPartInput, data: unknown): Read {
 export function readWrittenWorldPart(input: WorldPartInput, data: unknown): Read {
   if (input.part === "town") return readTown(input, data);
   if (input.part === "opening") return readOpening(input, data);
+  if (input.described && isRecord(data) && Array.isArray(data.people) && !data.people.length)
+    return { ok: true, value: { people: [] } };
   const rows = listOf(data, input.part);
   if (!rows) return { ok: false, issues: [`Return {"${input.part}": [...]} with at least one entry.`] };
   if (input.part === "people") return readPeople(input, rows);

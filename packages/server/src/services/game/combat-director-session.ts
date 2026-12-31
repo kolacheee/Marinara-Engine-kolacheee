@@ -1,6 +1,13 @@
 // The directed fight a game chat has on the board: starting it, saving each step with what it spends and drops,
 // commands from the host and a shared room's players, the Game Master's own decisions, and the saved fight read back.
+import { standingMessages } from "./checkpoint.service.js";
 import { takeFightSeed } from "./fight-seeds.js";
+import {
+  RULESET_PARTY_KEY,
+  readRulesetPartySheet,
+  readRulesetSheetEnvelope,
+  settleRulesetPartyPools,
+} from "@marinara-engine/shared";
 import { gameBondBook, gameBondsAfterReplies, gameBondsJoint, gameBondsLived } from "@marinara-engine/shared";
 import { gameHomePlayerName } from "./game-homes.service.js";
 import { gameCompanionNames } from "./game-loyalty.service.js";
@@ -676,6 +683,25 @@ export function createCombatDirectorSessions(
     rowId?: string;
     rulesetLive?: string | null;
   };
+  /** What was spent of the party's own pools comes off the party sheet (1.950). */
+  const settleFightPartyPools = async (
+    chatId: string,
+    fight: RulesetFightState,
+    live: RulesetLiveStates[string] | undefined,
+    opening: boolean,
+  ) => {
+    const chat = await chats.getById(chatId);
+    const meta = JSON.parse(chat?.metadata || "{}") as Record<string, unknown>;
+    const resolved = resolveGameRuleset(meta, await loadRulesetRegistry());
+    if (resolved.status !== "ok" || !resolved.definition.sheet.live.pools.some((pool) => pool.party)) return live;
+    const { definition } = resolved;
+    const members = activeGamePartyCards(meta).flatMap((card) => {
+      const build = readRulesetSheetEnvelope(definition, card.rulesetSheet)?.build;
+      return build ? [build] : [];
+    });
+    const sheet = readRulesetPartySheet(definition, meta.gamePartySheet, members);
+    return sheet ? settleRulesetPartyPools(definition, fight.encounter.combatants, sheet.build, live, opening) : live;
+  };
   /** The party's live sheet state, written where the sheet reads it. Inside the ledger's own save,
    *  so a step either changes both or changes neither. */
   const writeRulesetLive = async (
@@ -698,6 +724,8 @@ export function createCombatDirectorSessions(
       throw new Error("The party's sheets changed while the fight was starting. Start the fight again.");
     }
     const next: RulesetLiveStates = { ...(parseStoredRulesetLive(row?.rulesetLive) ?? {}) };
+    const together = await settleFightPartyPools(chatId, fight, next[RULESET_PARTY_KEY], opening !== undefined);
+    if (together) next[RULESET_PARTY_KEY] = together;
     for (const [name, live] of Object.entries(
       spared ? rulesetFightSparedStates(spared, fight) : rulesetFightLiveStates(fight),
     )) {
@@ -1151,7 +1179,12 @@ export function createCombatDirectorSessions(
         // setup call forces them too; this is the start straight from the Game Master's own fight tag.
         const wild =
           resolved?.status === "ok" && !(await latestStoryFight(db, input.chatId, meta))
-            ? await rulesetWildOpponents(db, input.chatId, meta, await chats.listMessages(input.chatId))
+            ? await rulesetWildOpponents(
+                db,
+                input.chatId,
+                meta,
+                standingMessages(await chats.listMessages(input.chatId)),
+              )
             : null;
         // In a held area of a site it is whoever stands there; won, the area is cleared.
         const siteHere =
@@ -1166,7 +1199,9 @@ export function createCombatDirectorSessions(
         const inSite = await rulesetDungeonOpponents(meta, siteHere);
         // The setup made its enemies of the ones the story named, where those are not the holders.
         const lastReply = async () =>
-          (await chats.listMessages(input.chatId)).filter((one) => one.role === "assistant").at(-1)?.content;
+          standingMessages(await chats.listMessages(input.chatId))
+            .filter((one) => one.role === "assistant")
+            .at(-1)?.content;
         const toldInSite =
           !!inSite &&
           !!dungeonFightAsTold(
@@ -1836,7 +1871,8 @@ export function createCombatDirectorSessions(
             unit.orders = orders;
           }
           state.rulesetFight = built.fight;
-          sheetsChanged = built.sheetsChanged === true;
+          sheetsChanged =
+            built.sheetsChanged === true || definition.sheet.live.pools.some((pool) => pool.party !== undefined);
           // A party the Engine plays all of has nobody for the player to set down.
           if (built.fight.deploy && rulesetDeployers(state, built.fight).length === 0)
             sheetsChanged = rulesetBeginFight(definition, state, built.fight) || sheetsChanged;

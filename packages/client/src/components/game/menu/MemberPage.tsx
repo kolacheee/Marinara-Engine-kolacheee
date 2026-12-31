@@ -163,7 +163,22 @@ export function MemberPage({
               <>
                 <h3>{t("game.menu.page.skills")}</h3>
                 {metadata.gameRuleset ? (
-                  <RulesetSkills metadata={metadata} sheet={stored?.rulesetSheet} />
+                  <RulesetSkills
+                    metadata={metadata}
+                    sheet={stored?.rulesetSheet}
+                    onUse={
+                      onSendTurn && !fighting
+                        ? (what) => {
+                            useGameMenuStore.getState().close();
+                            onSendTurn(
+                              member.id.startsWith("persona:")
+                                ? t("game.menu.useTurn", { what })
+                                : t("game.menu.useTurnOf", { name: member.name, what }),
+                            );
+                          }
+                        : undefined
+                    }
+                  />
                 ) : card?.gameCard?.abilities.length ? (
                   <ul className="gm-rows">
                     {card.gameCard.abilities.map((ability) => (

@@ -67,9 +67,14 @@ export function skillCheckLightKeptIndices(
     .map(({ index }) => index);
 }
 
+/** "Stealth check", and "Sanity check" for a roll whose own name already ends that way. */
+export function skillCheckTitle(skill: string): string {
+  return /\bchecks?$/iu.test(skill.trim()) ? skill.trim() : `${skill} check`;
+}
+
 export function formatSkillCheckResultSummary(result: SkillCheckResult): string {
   if (result.symbols) {
-    return `${result.skill} check (${result.dc} difficulty dice): ${skillCheckSymbolText(result) || "no net symbols"}. ${getSkillCheckOutcomeLabel(result)}.`;
+    return `${skillCheckTitle(result.skill)} (${result.dc} difficulty dice): ${skillCheckSymbolText(result) || "no net symbols"}. ${getSkillCheckOutcomeLabel(result)}.`;
   }
   const modifier = result.modifier === 0 ? "" : ` ${result.modifier > 0 ? "+" : ""}${result.modifier}`;
   const rollMode = result.rollMode !== "normal" ? ` (${result.rollMode})` : "";
@@ -150,7 +155,7 @@ export function formatSkillCheckResultSummary(result: SkillCheckResult): string 
   const shift = result.shift
     ? ` Moved ${Math.abs(result.shift)} ${Math.abs(result.shift) === 1 ? "band" : "bands"} ${result.shift > 0 ? "better" : "worse"}.`
     : "";
-  return `${result.skill} check (${needed}): ${arithmetic}. ${getSkillCheckOutcomeLabel(result)}.${complication}${unmodified}${exact}${highest}${dark}${result.darkOutcome === "light" ? " Only light dice decide the outcome." : ""}${duality}${hunger}${groups}${pushed}${opposed}${plot}${shift}${result.damage ? ` Damage: ${result.damage}.` : ""}`;
+  return `${skillCheckTitle(result.skill)} (${needed}): ${arithmetic}. ${getSkillCheckOutcomeLabel(result)}.${complication}${unmodified}${exact}${highest}${dark}${result.darkOutcome === "light" ? " Only light dice decide the outcome." : ""}${duality}${hunger}${groups}${pushed}${opposed}${plot}${shift}${result.damage ? ` Damage: ${result.damage}.` : ""}`;
 }
 
 function serializeSkillCheckAttribute(value: string): string {
@@ -374,6 +379,8 @@ function serializeSkillCheckExtras(extras: SkillCheckTagExtras | undefined): str
       ).replace(/'/g, "%27")}"`,
     );
   }
+  if (extras.damage) parts.push(`damage="${serializeSheetWords(extras.damage, 80)}"`);
+  if (extras.dcLabel) parts.push(`dcLabel="${serializeSheetWords(extras.dcLabel, 40)}"`);
   if (extras.against) parts.push(`against="${extras.against}"`);
   if (extras.better) parts.push(`better="${serializeSkillCheckAttribute(extras.better)}"`);
   if (extras.tens != null && Number.isInteger(extras.tens) && extras.tens !== 0) {

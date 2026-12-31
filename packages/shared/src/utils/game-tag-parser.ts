@@ -741,12 +741,14 @@ export function parseGmTags(content: string, options: { lastState?: boolean } = 
   }
 
   // [state: exploration|dialogue|combat|travel_rest]
-  const stateMatch = [...text.matchAll(/\[state:\s*(exploration|dialogue|combat|travel_rest)\]/gi)].at(
-    options.lastState ? -1 : 0,
-  );
+  const states = [...text.matchAll(/\[state:\s*(exploration|dialogue|combat|travel_rest)\]/gi)];
+  // A road walked and a fight at its end in one reply: the fight is what comes next.
+  const stateMatch = options.lastState
+    ? states.at(-1)
+    : (states.find((match) => match[1]!.toLowerCase() === "combat") ?? states[0]);
   if (stateMatch) {
     if (!result.qte) result.stateChange = stateMatch[1]!.trim();
-    text = text.replace(stateMatch[0], "");
+    for (const match of states) text = text.replace(match[0], "");
   } else if (!options.lastState && !result.qte && /\[foes:\s*[^\]\s][^\]]*\]/iu.test(text)) {
     // Whom the party now fights is written only in the turn that starts the fight, so a turn that names them and forgets
     // the state starts it too (Sonnet D&D playtest, 2026-12-27: fights told and never begun).
@@ -1028,9 +1030,10 @@ export function stripGmTags(content: string): string {
 /**
  * A chat's last line as a one-line preview (Home's Recent chats, the chat list's row line): a Game's GM command tags
  * such as "[bg: backgrounds:…]" are engine bookkeeping, never shown in the chat itself, so they leave the preview too.
+ * The text may have been cut to a length first, so a tag whose end was cut off leaves as well.
  */
 export function chatPreviewText(mode: string, content: string): string {
-  return mode === "game" ? stripGmTags(content) : content;
+  return mode === "game" ? stripGmTags(content.replace(/\[[\w-]+:[^[\]]*$/u, "")) : content;
 }
 
 const GAME_NARRATION_EFFECT_PREFIX_RE =

@@ -5770,6 +5770,7 @@ export function ChatSettingsDrawer({
                   forceOpen={initialSection === "advanced-parameters"}
                   metadata={metadata}
                   isConversation={isConversation}
+                  isGame={chat.mode === "game"}
                   chatId={chat.id}
                   connectionId={chat.connectionId ?? null}
                   connections={chatGenerationConnectionsList}

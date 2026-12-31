@@ -10,6 +10,7 @@ import {
   rollDiceHighestCheck,
   rollDicePoolCheck,
   rollDiceSumCheck,
+  rulesetDefinitionForCheck,
   type RulesetCheckRoll,
 } from "../rulesets/sheet-math.js";
 
@@ -32,12 +33,16 @@ export interface CyaThrow {
   dark: number;
   darkHighest?: boolean;
   complication?: boolean;
+  /** How many dice showed exactly the target, where the ruleset names that. */
+  exact?: number;
   /** Extra dice it was thrown with, for a throw made again. */
   extra: number;
   /** Something was paid to better it: luck, a point, another try. */
   bought?: true;
   notes: string[];
   why?: CyaRollWhy[];
+  /** The ruleset's own way to roll this check (`resolution.overrides`), by its place in the list. */
+  over?: number;
 }
 
 export interface CyaThrowInput {
@@ -50,11 +55,22 @@ export interface CyaThrowInput {
   dc?: number;
   divide?: number;
   isSave?: boolean;
+  over?: number;
+}
+
+/** The rules a check is thrown and read by: the ruleset's, or those of the override it rolls with. */
+export function cyaRulesOf(definition: RulesetDefinition, of: { over?: number } | undefined): RulesetDefinition {
+  const over = of?.over === undefined ? undefined : definition.resolution.overrides?.[of.over];
+  return over ? rulesetDefinitionForCheck(definition, over) : definition;
 }
 
 /** Whether a low roll is the good one. */
 export const rollsUnder = (definition: RulesetDefinition) =>
   definition.resolution.kind === "roll-against" && definition.resolution.against === "at-most";
+
+/** Whether a check lands at its number or over it, so that the lower number is the better one to have. */
+export const rollsOver = (definition: RulesetDefinition) =>
+  definition.resolution.kind === "roll-against" && definition.resolution.against === "at-least";
 
 /** The first number of the ladder, for a throw nothing else says one for. */
 function usual(definition: RulesetDefinition): number {
@@ -64,16 +80,15 @@ function usual(definition: RulesetDefinition): number {
   return dc ?? (step as { successes?: number } | undefined)?.successes ?? (resolution.kind === "dice-pool" ? 1 : 0);
 }
 
-export function throwCya(
-  definition: RulesetDefinition,
-  input: CyaThrowInput,
-  roll: (sides: number) => number,
-): CyaThrow {
+export function throwCya(ruleset: RulesetDefinition, input: CyaThrowInput, roll: (sides: number) => number): CyaThrow {
+  const definition = cyaRulesOf(ruleset, input);
   const { resolution } = definition;
-  const { value, dice = 0, bonus = 0, dark = 0, divide = 1, isSave = false } = input;
+  const { value, dice = 0, dark = 0, divide = 1, isSave = false } = input;
+  // What helps a throw that must reach its number lowers the number.
+  const bonus = rollsOver(definition) ? -(input.bonus ?? 0) : (input.bonus ?? 0);
   const against = resolution.kind === "roll-against";
   const dc = input.dc ?? (against ? 0 : usual(definition));
-  let made: RulesetCheckRoll & { darkHighest?: boolean; dark?: number; complication?: boolean };
+  let made: RulesetCheckRoll & { darkHighest?: boolean; dark?: number; complication?: boolean; exact?: number };
   let read = dc;
   if (resolution.kind === "roll-against") {
     const one = rollAgainstCheck(definition, { modifier: value, dc: dc + bonus, isSave, tens: dice }, roll);
@@ -84,7 +99,7 @@ export function throwCya(
     // check only gain dice (Sonnet Trophy playtest, 2026-12-29: "2 Dark" on the button, a light die thrown as well).
     made = rollDiceHighestCheck(definition, { modifier: value + bonus + dice, dc, isSave, dark }, roll);
   else if (resolution.kind === "dice-pool")
-    made = rollDicePoolCheck(definition, { modifier: value + bonus, required: dc, isSave, bonusDice: dice }, roll);
+    made = rollDicePoolCheck(definition, { modifier: value + bonus + dice, required: dc, isSave }, roll);
   else
     made = rollDiceSumCheck(
       definition,
@@ -107,8 +122,10 @@ export function throwCya(
     dark: made.dark ?? 0,
     ...(made.darkHighest ? { darkHighest: true } : {}),
     ...(made.complication ? { complication: true } : {}),
+    ...(made.exact ? { exact: made.exact } : {}),
     extra: dice,
     notes: [],
+    ...(input.over === undefined ? {} : { over: input.over }),
   };
   if (divide > 1 && !thrown.criticalSuccess && thrown.total * divide > thrown.dc) thrown.success = false;
   return thrown;
@@ -116,10 +133,11 @@ export function throwCya(
 
 /** The same dice read again: against another number, or with something added. */
 export function readCyaThrow(
-  definition: RulesetDefinition,
+  ruleset: RulesetDefinition,
   thrown: CyaThrow,
   change: { dc?: number; add?: number },
 ): CyaThrow {
+  const definition = cyaRulesOf(ruleset, thrown);
   const under = rollsUnder(definition);
   const add = change.add ?? 0;
   const dc = change.dc ?? thrown.dc;
@@ -136,7 +154,7 @@ export function readCyaThrow(
     ...thrown,
     total,
     dc,
-    modifier: thrown.modifier + (under ? 0 : add),
+    modifier: thrown.modifier + (definition.resolution.kind === "roll-against" ? 0 : add),
     success: forced ? forced === "best" : margin >= 0,
     usedRoll: total,
     rollMode: "normal" as const,
@@ -154,12 +172,16 @@ export function readCyaThrow(
   };
 }
 
-export const cyaBand = (definition: RulesetDefinition, thrown: Pick<CyaThrow, "outcome">): string | undefined =>
-  definition.resolution.outcomes?.tiers.find((tier) => tier.label === thrown.outcome)?.id;
+export const cyaBand = (
+  definition: RulesetDefinition,
+  thrown: Pick<CyaThrow, "outcome" | "over">,
+): string | undefined =>
+  cyaRulesOf(definition, thrown).resolution.outcomes?.tiers.find((tier) => tier.label === thrown.outcome)?.id;
 
 /** Place among the bands, the best first; a success and a failure where there are none. */
 export function cyaRank(definition: RulesetDefinition, thrown: CyaThrow): number {
-  const at = definition.resolution.outcomes?.tiers.findIndex((tier) => tier.label === thrown.outcome) ?? -1;
+  const { outcomes } = cyaRulesOf(definition, thrown).resolution;
+  const at = outcomes?.tiers.findIndex((tier) => tier.label === thrown.outcome) ?? -1;
   return at >= 0 ? at : thrown.criticalSuccess ? 0 : thrown.success ? 1 : thrown.criticalFailure ? 3 : 2;
 }
 
@@ -181,18 +203,23 @@ export function contestCya(
   tieMatters: boolean,
 ): CyaContest {
   if (!target) {
-    const under = rollsUnder(definition);
+    const rules = cyaRulesOf(definition, actor);
+    const under = rollsUnder(rules);
     const margin = under ? actor.dc - actor.total : actor.total - actor.dc;
-    const level = tieMatters && margin === 0 && definition.resolution.kind === "dice-sum";
+    const level = tieMatters && margin === 0 && rules.resolution.kind === "dice-sum";
     return { stands: level ? "tie" : actor.success ? "actor" : "target", margin, actor };
   }
   if (compare === "totals") {
     const one = readCyaThrow(definition, actor, { dc: target.total });
     const other = readCyaThrow(definition, target, { dc: actor.total });
-    const margin = actor.total - target.total;
+    const rules = cyaRulesOf(definition, actor);
+    const lead = rollsUnder(rules) ? target.total - actor.total : actor.total - target.total;
+    // Read against a number, the best and the worst throw there is stay that, whatever the other side shows.
+    const forced = rules.resolution.kind === "roll-against" ? cyaRank(definition, other) - cyaRank(definition, one) : 0;
+    const margin = forced && Math.sign(forced) !== Math.sign(lead) ? forced : lead;
     return { stands: margin > 0 ? "actor" : margin < 0 ? "target" : ties, margin, actor: one, target: other };
   }
-  const made = (one: CyaThrow) => (rollsUnder(definition) ? one.dc - one.total : one.total - one.dc);
+  const made = (one: CyaThrow) => (rollsUnder(cyaRulesOf(definition, one)) ? one.dc - one.total : one.total - one.dc);
   const by =
     compare === "margins" && actor.success && target.success
       ? made(actor) - made(target)
@@ -212,7 +239,8 @@ export function contestCya(
   return { stands, margin: by, actor, target };
 }
 
-export function cyaRollCard(definition: RulesetDefinition, who: string, thrown: CyaThrow, good: boolean): CyaRoll {
+export function cyaRollCard(ruleset: RulesetDefinition, who: string, thrown: CyaThrow, good: boolean): CyaRoll {
+  const definition = cyaRulesOf(ruleset, thrown);
   return {
     who,
     label: thrown.label,
@@ -223,6 +251,10 @@ export function cyaRollCard(definition: RulesetDefinition, who: string, thrown: 
       ? {}
       : { against: thrown.divide > 1 ? Math.floor(thrown.dc / thrown.divide) : thrown.dc }),
     ...(thrown.outcome ? { result: thrown.outcome } : {}),
+    // A plain success where a better one was needed is none, though the rules' name for it says so.
+    ...(thrown.divide > 1 && !thrown.success && !thrown.criticalFailure && thrown.total <= thrown.dc
+      ? { short: true }
+      : {}),
     good,
     ...(thrown.dark ? { dark: thrown.dark } : {}),
     ...(thrown.notes.length ? { note: thrown.notes.join(", ") } : {}),
@@ -244,6 +276,7 @@ export const cyaAsCheck = (thrown: CyaThrow): SkillCheckResult =>
     ...(thrown.outcome ? { outcome: thrown.outcome } : {}),
     ...(thrown.darkHighest ? { darkHighest: true } : {}),
     ...(thrown.complication ? { complication: true } : {}),
+    ...(thrown.exact ? { exact: thrown.exact } : {}),
   }) as unknown as SkillCheckResult;
 
 /** What is added to a roll or taken off it, as the dice are spoken of: "−1d + 1 Dark". */
@@ -264,8 +297,25 @@ export function cyaLeanWords(
 }
 
 /** Whether no throw could ever do it: a number to roll under that lies below what the dice show at their lowest. */
-export const cyaHopeless = ({ resolution }: RulesetDefinition, value: number): boolean =>
-  resolution.kind === "roll-against" && Math.floor(value) < resolution.dice.count;
+export const cyaHopeless = (definition: RulesetDefinition, value: number): boolean =>
+  definition.resolution.kind === "roll-against" &&
+  rollsUnder(definition) &&
+  Math.floor(value) < definition.resolution.dice.count;
+
+/** The lowest face that does it alone, where the best die of a throw is all that is read. */
+const doneBy = new WeakMap<RulesetDefinition, number | null>();
+function faceThatDoes(definition: RulesetDefinition): number | null {
+  const known = doneBy.get(definition);
+  if (known !== undefined) return known;
+  const { resolution } = definition;
+  let least: number | null = null;
+  if (resolution.kind === "dice-highest" && resolution.keep === 1 && resolution.dark?.outcome !== "light")
+    for (let face = resolution.die.sides; face > 0; face--)
+      if (throwCya(definition, { label: "", value: 1 }, () => face).success) least = face;
+      else break;
+  doneBy.set(definition, least);
+  return least;
+}
 
 /** How likely a number is, in the words its dice are spoken of. */
 export function cyaChance(definition: RulesetDefinition, value: number, dice = 0, divide = 1, dark = 0): string {
@@ -273,16 +323,28 @@ export function cyaChance(definition: RulesetDefinition, value: number, dice = 0
   const beside = dice ? ` ${dice > 0 ? "+" : "−"}${Math.abs(dice)}d` : "";
   if (resolution.kind === "roll-against") {
     const target = Math.floor(value / divide);
-    return `${target}${resolution.dice.sides === 100 && resolution.dice.count === 1 ? "%" : ""}${beside}`;
+    if (resolution.dice.sides !== 100 || resolution.dice.count !== 1) return `${target}${beside}`;
+    // A number to reach is no chance yet: what lies at it and over it is.
+    return `${rollsOver(definition) ? Math.min(100, Math.max(0, 101 - target)) : target}%${beside}`;
   }
-  if (resolution.kind === "dice-highest" && value + dice <= 0)
-    return dark
-      ? `${dark} ${resolution.dark?.label ?? ""}`.trim()
-      : resolution.zeroDice === "lowest-of-two"
-        ? `worst:2d${resolution.die.sides}`
-        : `0d${resolution.die.sides}`;
-  if (resolution.kind === "dice-highest")
-    return `${Math.max(0, value + dice)}d${resolution.die.sides}${dark ? ` + ${dark} ${resolution.dark?.label ?? ""}`.trimEnd() : ""}`;
-  if (resolution.kind === "dice-pool") return `${Math.max(0, value + dice)}d`;
+  if (resolution.kind === "dice-highest") {
+    const { sides } = resolution.die;
+    // (as many as the roller would throw)
+    const light = Math.min(resolution.pool.max, Math.max(0, resolution.pool.min, Math.round(value + dice)));
+    const name = resolution.dark?.label ?? "";
+    const worst = !light && !dark && resolution.zeroDice === "lowest-of-two";
+    // Dice alone say little to somebody new to them, and here nothing of the other side's is in it.
+    const least = faceThatDoes(definition);
+    const each = least ? (sides - least + 1) / sides : 0;
+    const does = worst ? each ** 2 : 1 - (1 - each) ** (light + Math.min(dark, resolution.dark?.max ?? 0));
+    const thrown = worst
+      ? `worst:2d${sides}`
+      : !light && dark
+        ? `${dark} ${name}`.trim()
+        : `${light}d${sides}${dark ? ` + ${dark} ${name}`.trimEnd() : ""}`;
+    return least ? `${thrown} (${Math.round(does * 100)}%)` : thrown;
+  }
+  if (resolution.kind === "dice-pool")
+    return `${Math.min(resolution.pool.max, Math.max(0, resolution.pool.min, Math.round(value + dice)))}d`;
   return `${value < 0 ? "−" : "+"}${Math.abs(value)}${beside}`;
 }

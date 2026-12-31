@@ -5,6 +5,7 @@ import { figureLook, type EquippedWeapon, type FigureLook } from "../../lib/figu
 import { holdRootFlag } from "../../lib/root-flags";
 import { tamedBeast } from "../../lib/tamed-beast";
 import { cardLook, companionLook, femOfWords, foeLook, foeWords, lookTold, withTold } from "../../lib/told-look";
+import { setUnarmedWorld } from "../../lib/unarmed-world";
 import { useTellings, useToldNames } from "../../hooks/use-tellings";
 import { personSheet } from "../../lib/person-sheet";
 import { inCompanyGear, withGear } from "../../lib/party-gear";
@@ -69,6 +70,7 @@ import {
   rulesetAllowsCombatStyle,
   marinaraPlaysCya,
   gameRoomCombatStyle,
+  gameDungeonFoes,
   gameDungeonMapFromMetadata,
   GAME_LOOT_GIVEN_LINE,
   GAME_REWARD_PROMPT_LINE,
@@ -105,6 +107,7 @@ import { BoardPlaceContext, type BoardPlace } from "./Board3dBackdrop";
 import { overworld3dOn } from "../../lib/overworld3d-on";
 import { sceneryTold, toldFightScene } from "../../lib/fight-scenery-words";
 import { FightPictureContext, fightPictureAsk, type FightPictureAsk } from "./fight-picture";
+import { cyaResultTold } from "../../hooks/use-cya-fight";
 import {
   getCombatStyle,
   listCombatStyles,
@@ -260,9 +263,10 @@ import { createInputMacroResolverForChat, expandMessageIncludes, VARIABLE_WRITE_
 import { parseChatMetadata } from "../../lib/chat-display";
 import { trackChatMetadataSave } from "../../lib/chat-metadata-save-barrier";
 import { lorebookKeys } from "../../hooks/use-lorebooks";
-import { closeCyaFight } from "../../stores/cya-fight.store";
+import { closeCyaFight, useCyaFightStore } from "../../stores/cya-fight.store";
 import { api, ApiError, getJsonRepairRequest, type JsonRepairRequest } from "../../lib/api-client";
 import { describeError, toastError, type DescribedError } from "../../lib/error-text";
+import { invalidateChatMessages } from "../../lib/chat-keys";
 import {
   asSentence,
   combatSetupFailureKey,
@@ -292,7 +296,7 @@ import { cn, generateClientId } from "../../lib/utils";
 import { GAME_DIALOG_CLASS, GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
 import { describeGameInventoryRefusal, gameInventoryRefusalKeys } from "../../lib/game-inventory-refusal";
 import { StoryClockStrip, useStoryJournal } from "./StoryClockDial";
-import { ExperienceCreaturePacksContext } from "./CreatureArt";
+import { ExperienceCreaturePacksContext, FoeAliasesContext } from "./CreatureArt";
 import { CampaignIconPackContext, iconPackChoice } from "../../lib/art-pack";
 import {
   filterAudioGenerationConnections,
@@ -398,8 +402,11 @@ import {
   type MusicEnemyTier,
   scoreAmbient,
   normalizeCharacterLookupName,
+  uniqueCharacterKeyFor,
   partyHealthWidgetUpdates,
   readRulesetSheetEnvelope,
+  readRulesetLive,
+  rulesetLateBuys,
   rulesetHealthWords,
   rulesetSheetBuildsByName,
   rulesetSheetHealth,
@@ -412,7 +419,7 @@ import {
 } from "@marinara-engine/shared";
 import { GameNarration } from "./GameNarration";
 import { formatNarration } from "./game-narration-format";
-import { GameInput } from "./GameInput";
+import { GameInput, type TypedForScene } from "./GameInput";
 import { GameMapPanel, MobileMapButton } from "./GameMap";
 import { DungeonMiniMap } from "./DungeonMiniMap";
 import { GameProgressClocks } from "./GameProgressClocks";
@@ -2591,6 +2598,17 @@ const OUT_OF_TOWN = new Set([
   "dungeon",
 ]);
 
+/** A finished fight whose result the story has not heard yet. */
+interface FightToTell {
+  result: string;
+  fight?: DirectedFightOrigin;
+  /** The fight's key where another tab may have told it already. */
+  sharedKey?: string;
+  asked?: true;
+}
+/** The lost fights that wait for the player's word, by chat. */
+const untoldDefeats = new Map<string, FightToTell>();
+
 function GameSurfaceComponent({
   activeChatId,
   chat,
@@ -2664,6 +2682,8 @@ function GameSurfaceComponent({
   );
   const gameWorldQuery = useGameWorld(activeChatId, gameWorldRecipe);
   const gameWorld = gameWorldQuery.data ?? null;
+  // Nobody in a cozy world is drawn with a weapon: said before the party and the people below are drawn.
+  setUnarmedWorld(gameWorld?.edits?.cozy === true);
   // A game with a world waits for it rather than showing the scene for a moment first.
   const gameWorldPending = gameWorldRecipe !== null && gameWorldQuery.isPending;
   const overworldClockRef = useRef<WorldOverworldHandle | null>(null);
@@ -3422,6 +3442,9 @@ function GameSurfaceComponent({
    *  is never ended twice, and the one directed fight just looked up and found not over yet, so the
    *  setup after the look goes ahead. */
   const endedDirectedFightRef = useRef<string | null>(null);
+  /** The fight whose end this screen is telling, until another game is opened. */
+  const fightEndedHereRef = useRef<string | null>(null);
+  const fightOwedOpenedRef = useRef<string | null>(null);
   const directedFightLookedUpRef = useRef<string | null>(null);
   const handleCombatEndRef = useRef<
     (outcome: "victory" | "defeat" | "flee", summary: CombatSummary, fight?: DirectedFightOrigin) => void
@@ -4187,7 +4210,9 @@ function GameSurfaceComponent({
       if (notifications.length > 0) {
         setInventoryNotifications(notifications);
         if (notificationTimerRef.current) clearTimeout(notificationTimerRef.current);
-        notificationTimerRef.current = setTimeout(() => setInventoryNotifications([]), 4000);
+        // What was refused stays longer: the story beside it may read as if it had gone through.
+        const stays = updates.some((update) => gameInventoryRefusalKeys(update)) ? 12000 : 4000;
+        notificationTimerRef.current = setTimeout(() => setInventoryNotifications([]), stays);
       }
     },
     [inventoryLabel, localizeUi],
@@ -4852,6 +4877,18 @@ function GameSurfaceComponent({
     setCombatLogVisibleCount(combatLogPageSize);
     combatLogScrolledRef.current = false;
   }, [combatLogPageSize, combatLogsOpen]);
+  // Escape closes the logs, and does not open the menu behind them.
+  useEffect(() => {
+    if (!combatLogsOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setCombatLogsOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [combatLogsOpen]);
   const visibleCombatLogEntries = useMemo(
     () => combatLogEntries.slice(Math.max(0, combatLogEntries.length - combatLogVisibleCount)),
     [combatLogEntries, combatLogVisibleCount],
@@ -5478,6 +5515,67 @@ function GameSurfaceComponent({
     clearCombatSnapshot,
     isMessagesLoading,
   ]);
+
+  // A loaded checkpoint puts another Choose Your Action fight on the screen, or none.
+  useEffect(() => {
+    const chatId = activeChatId;
+    if (!chatId) return;
+    let gone = false;
+    let loads = 0;
+    let was = false;
+    const loaded = (event: Event) => {
+      // Gone back to the fight's own beginning, it is fought again (below).
+      if ((event as CustomEvent<GameCheckpointLoaded | undefined>).detail?.fightAgain) return;
+      const load = ++loads;
+      // Kept over a second load that comes before the first was read.
+      was ||= useCyaFightStore.getState().open?.chatId === chatId;
+      closeCyaFight(chatId);
+      combatStyleStartedMessageIdRef.current = null;
+      // Only the last load counts, and a read that failed is tried again: nothing else opens the fight.
+      const read = async (tries: number): Promise<{ metadata: unknown } | null> => {
+        try {
+          return await api.get<{ metadata: unknown }>(`/chats/${encodeURIComponent(chatId)}`);
+        } catch (error) {
+          if (gone || load !== loads) return null;
+          if (tries <= 1) throw error;
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          return read(tries - 1);
+        }
+      };
+      void read(5)
+        .then((chat) => {
+          if (!chat || gone || load !== loads) return;
+          const meta = parseMessageExtraRecord(chat.metadata);
+          const snapshot = meta.gameCombatState as GameCombatStateSnapshot | null | undefined;
+          if (meta.gameActiveState === "combat" && snapshot?.combatStyle === "cya") {
+            // The battle that was on before is over, and is not saved over this one.
+            if (combatPersistTimer.current) clearTimeout(combatPersistTimer.current);
+            combatPersistTimer.current = null;
+            combatPendingSnapshotRef.current = null;
+            setCombatParty(null);
+            setCombatEnemies(null);
+            was = false;
+            styleOwnedFightFromSnapshot(snapshot, chatId);
+            setCombatPinnedStyle("cya");
+            setCombatStartMessageId(snapshot.startMessageId);
+            useGameModeStore.getState().setGameState("combat");
+          } else if (was) {
+            was = false;
+            setCombatPinnedStyle(null);
+            setCombatStartMessageId(null);
+            useGameModeStore
+              .getState()
+              .setGameState((meta.gameActiveState as GameActiveState | undefined) ?? "exploration");
+          }
+        })
+        .catch((error) => console.error("[game-surface] the loaded checkpoint could not be read", error));
+    };
+    window.addEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
+    return () => {
+      gone = true;
+      window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
+    };
+  }, [activeChatId]);
 
   // Persist live combat snapshot to chat metadata (debounced)
   // Mirrors the scene-asset persistence above but only fires while combat is active.
@@ -6984,18 +7082,22 @@ function GameSurfaceComponent({
     localizeUi,
   ]);
 
+  /**
+   * Resolves false when no picture was made, after a toast said why or its prompt review was cancelled, so a typed
+   * /illustrate comes back.
+   */
   const handleManualSceneIllustration = useCallback(async () => {
     if (!activeChatId) return;
     if (!gameImageGenerationEnabled) {
       toast.error(localizeUi("ui.game.gamesurfacecomponent.enableGameIllustratorAndChooseAnImageConnectionFirst"));
-      return;
+      return false;
     }
 
     const msg = latestAssistantMsgRef.current;
     const fullNarration = msg?.content ? parseGmTags(msg.content).cleanContent.trim() : "";
     if (!fullNarration) {
       toast.error(localizeUi("ui.game.gamesurfacecomponent.theGmNeedsToWriteASceneBeforeIllustrator"));
-      return;
+      return false;
     }
     const promptNarration = fullNarration.slice(0, 5000);
 
@@ -7047,7 +7149,7 @@ function GameSurfaceComponent({
     try {
       const result = await runGameAssetGeneration(assetPayload, { allowPromptReview: true });
       setPendingAssetGeneration(null);
-      if (!result) return;
+      if (!result) return false;
       await applyGeneratedAssets(result, { applyBackgroundToScene: false, applyIllustrationToScene: false });
       if (result.generatedIllustration) {
         // It goes to the Gallery, not the scene: say so and offer the way there (game panel 6, L11).
@@ -7063,10 +7165,12 @@ function GameSurfaceComponent({
         });
       } else {
         toast.error(localizeUi("ui.game.gamesurfacecomponent.illustratorDidNotReturnAnImageForThisScene"));
+        return false;
       }
     } catch (error) {
       setAssetGenerationFailure(toastError(error, localizeUi("ui.game.gamesurfacecomponent.sceneIllustrationFailed")));
       setAssetGenerationFailed(true);
+      return false;
     } finally {
       setAssetGenerationBlocksScene(false);
     }
@@ -7622,7 +7726,7 @@ function GameSurfaceComponent({
   const showStoryboardViewerAction = !!latestTurnStoryboard || storyboardGenerating;
   const galleryActions = useMemo(
     () => ({
-      onIllustrate: handleManualSceneIllustration,
+      onIllustrate: async () => void (await handleManualSceneIllustration()),
       onIllustrateWithAgent: handleIllustrateWithAgent,
       onGenerateStoryboard: handleGenerateTurnStoryboard,
       onViewStoryboard: showStoryboardViewerAction ? handleViewStoryboardFromGallery : undefined,
@@ -8024,6 +8128,96 @@ function GameSurfaceComponent({
     },
     [chatMeta.gameSessionStatus, hostedRoom, localizeUi, sendMessage],
   );
+  const tellFight = useCallback(
+    async ({ result, fight, sharedKey }: FightToTell) => {
+      let undone = false;
+      const loadedSince = () => void (undone = true);
+      window.addEventListener(GAME_CHECKPOINT_LOADED_EVENT, loadedSince);
+      // The same fight may have been ended in another tab: its result is told once.
+      const told = !!sharedKey && !!activeChatId && (await cyaResultTold(activeChatId, sharedKey));
+      window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loadedSince);
+      // A checkpoint loaded meanwhile took the fight back.
+      if (undone) return;
+      if (told) await queryClient.invalidateQueries({ queryKey: chatKeys.messages(activeChatId!) });
+      else sendCombatResult(result, fight);
+    },
+    [activeChatId, queryClient, sendCombatResult],
+  );
+  const tellFightRef = useRef(tellFight);
+  tellFightRef.current = tellFight;
+
+  // A lost fight waits for the player to say how it goes on, in its own game only: leaving the game puts the question
+  // away and coming back asks again. Closing the notice in the game is playing on; a checkpoint loaded ends the matter.
+  const [defeatsAsked, setDefeatsAsked] = useState(0);
+  useEffect(() => {
+    const untold = activeChatId ? untoldDefeats.get(activeChatId) : undefined;
+    if (!activeChatId || !untold) return;
+    let notice: string | number | undefined;
+    let settled = false;
+    const putAway = () => {
+      settled = true;
+      window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
+      if (notice !== undefined) toast.dismiss(notice);
+    };
+    const loaded = () => {
+      untoldDefeats.delete(activeChatId);
+      putAway();
+    };
+    const playOn = () => {
+      if (settled) return;
+      settled = true;
+      window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
+      untoldDefeats.delete(activeChatId);
+      void tellFightRef.current(untold);
+    };
+    window.addEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
+    const openCheckpoints = () =>
+      useUIStore.getState().openModal("game-checkpoints", { chatId: activeChatId, highlight: "combat_start" });
+    // Kept up while the list is open, so playing on is still there if none is loaded.
+    const keepAsking = () => {
+      notice = toast.info(localizeUi("game.combat.partyFallen"), {
+        action: {
+          label: localizeUi("game.combat.partyFallenCheckpoint"),
+          onClick: (event) => {
+            event.preventDefault();
+            openCheckpoints();
+          },
+        },
+        cancel: { label: localizeUi("game.combat.partyFallenPlayOn"), onClick: playOn },
+        // The message on its own line, the two choices under it: beside them it wrapped in a column
+        // about 85 px wide (game panel 6, polish).
+        className: "mari-toast-stacked",
+        onDismiss: playOn,
+        duration: Number.POSITIVE_INFINITY,
+      });
+    };
+    if (untold.asked) keepAsking();
+    else {
+      untold.asked = true;
+      // Asked in the middle of the screen first: the notice in the corner alone went unseen, and the game stood
+      // still behind it (Sonnet D&D and GURPS playtests, 2026-12-27).
+      void showChoiceDialog({
+        title: localizeUi("game.combat.partyFallenTitle"),
+        message: localizeUi("game.combat.partyFallen"),
+        layout: "row",
+        hideCancel: true,
+        choices: [
+          { key: "on", label: localizeUi("game.combat.partyFallenPlayOn") },
+          { key: "checkpoint", label: localizeUi("game.combat.partyFallenCheckpoint") },
+        ],
+      }).then((choice) => {
+        if (settled) return;
+        if (choice === "on") return playOn();
+        keepAsking();
+        if (choice === "checkpoint") openCheckpoints();
+      });
+    }
+    return () => {
+      // Left without an answer: asked in the middle of the screen again on coming back.
+      if (!settled) untold.asked = undefined;
+      putAway();
+    };
+  }, [activeChatId, defeatsAsked, localizeUi]);
 
   // Background seam: the experience pushes a background and we render it behind the narration, so it
   // doesn't have to draw an opaque layer of its own.
@@ -10207,6 +10401,16 @@ function GameSurfaceComponent({
   // town when the party is in one.
   const keptDungeonMap = useMemo(() => gameDungeonMapFromMetadata(chatMeta), [chatMeta]);
   const boardDungeonSet = keptDungeonMap?.set ?? null;
+  // A foe of this map with a name of its own is still drawn as the creature it is, on the map and in the fight.
+  const foeAliases = useMemo(
+    () =>
+      keptDungeonMap
+        ? [...(keptDungeonMap.foes ?? []), ...gameDungeonFoes(chatMeta, keptDungeonMap)].flatMap(
+            ({ name, creature }) => (name ? [{ name, creature }] : []),
+          )
+        : [],
+    [chatMeta, keptDungeonMap],
+  );
   // The town view stays open while the story goes out of the gates: a fight told in the woods is fought in the woods
   // (Sonnet screens playtest, 2026-12-24: a forest at night was a paved city block). Open plains say too little to tell.
   const boardInTown =
@@ -11412,6 +11616,49 @@ function GameSurfaceComponent({
     ],
   );
 
+  // A fight the story still waits for opens by itself: one a loaded save went back to the beginning of, and one that ended
+  // while its game was left or loaded anew before the story was told.
+  const owedFight = chatMeta.gameFightOwed as Chat["metadata"]["gameFightOwed"];
+  useEffect(() => {
+    fightEndedHereRef.current = null;
+    fightOwedOpenedRef.current = null;
+  }, [activeChatId]);
+  useEffect(() => {
+    if (!activeChatId || !owedFight || hostedRoom || fightsNarrated) return;
+    if (owedFight.messageId !== latestAssistantMsg?.id || isMessagesLoading || isStreaming) return;
+    if (combatUiActive || combatGenerationPending || queuedCombatGeneration || pendingEncounter) return;
+    if (fightOwedOpenedRef.current === owedFight.at) return;
+    if (owedFight.over) {
+      if (fightEndedHereRef.current === `${activeChatId}:${owedFight.messageId}`) return;
+      if (untoldDefeats.has(activeChatId)) return;
+      // Told already, and the reply to it is on its way or can be asked for again.
+      const from = messages.findIndex((message) => message.id === owedFight.messageId);
+      if (
+        messages
+          .slice(from + 1)
+          .some((message) => message.role === "user" && message.content.includes("[combat_result]"))
+      )
+        return;
+    }
+    fightOwedOpenedRef.current = owedFight.at;
+    endedDirectedFightRef.current = null;
+    combatStyleStartedMessageIdRef.current = null;
+    setQueuedCombatGeneration({ messageId: owedFight.messageId, notify: false, asked: true });
+  }, [
+    activeChatId,
+    combatGenerationPending,
+    combatUiActive,
+    fightsNarrated,
+    hostedRoom,
+    isMessagesLoading,
+    isStreaming,
+    latestAssistantMsg?.id,
+    messages,
+    owedFight,
+    pendingEncounter,
+    queuedCombatGeneration,
+  ]);
+
   useEffect(() => {
     if (!queuedCombatGeneration || !latestAssistantMsg?.id) return;
     if (queuedCombatGeneration.messageId !== latestAssistantMsg.id) return;
@@ -11694,7 +11941,10 @@ function GameSurfaceComponent({
     [localizeUi, t],
   );
 
+  const typedRef = useRef<TypedForScene | null>(null);
   const handleRequestManualCombatStart = useCallback(async () => {
+    // Taken now: the window with the input closes under the question.
+    const typed = hostedRoom ? null : typedRef.current;
     // Pre-dialog guards so the player is never asked to confirm a request that
     // must fail — the core re-checks all of them (fresh, via refs) afterwards.
     if (combatUiActive) {
@@ -11718,8 +11968,33 @@ function GameSurfaceComponent({
       chatStyle: true,
     });
     if (!confirmed) return;
+    // What the player had typed is how they go into it: said in the story first, so the fight is set up from it.
+    const chatId = activeChatId;
+    if (chatId && typed?.text) {
+      try {
+        await api.post(`/chats/${chatId}/messages`, { role: "user", characterId: null, content: typed.text });
+      } catch (error) {
+        toastError(error, t("ui.game.gamesurfacecomponent.combatWordsNotSaved"));
+        return;
+      }
+      typed.clear();
+      // (the input may be another one by now)
+      typedRef.current?.clear();
+      void invalidateChatMessages(queryClient, chatId);
+      if (activeChatIdRef.current !== chatId) return;
+    }
     startCombatGeneration(true);
-  }, [combatGenerationPending, combatUiActive, latestAssistantMsg?.id, startCombatGeneration, localizeUi, t]);
+  }, [
+    activeChatId,
+    combatGenerationPending,
+    combatUiActive,
+    hostedRoom,
+    latestAssistantMsg?.id,
+    localizeUi,
+    queryClient,
+    startCombatGeneration,
+    t,
+  ]);
 
   /** Handed to Experience surfaces as requestCombat (#5094). Identity-stable (matching
    *  every other function in the surface props), silent (returns the refusal code
@@ -12978,7 +13253,59 @@ function GameSurfaceComponent({
     [activeChatId, hostedRoom, sendMessage, sessionInteractive],
   );
 
-  const handleDismissChoices = useCallback(() => setChoicesPutAway(activeChoices), [activeChoices]);
+  // A failed roll the player can still pay for (Luck, an aspect invoked) is one more choice under the reply that told it.
+  const lateBuyChoices = useMemo(() => {
+    if (gameRuleset.status !== "ok" || !gameRuleset.definition.resolution.buys || !latestAssistantMsg?.content)
+      return [];
+    const { definition } = gameRuleset;
+    const cards = (Array.isArray(chatMeta.gameCharacterCards) ? chatMeta.gameCharacterCards : []) as Array<
+      Record<string, unknown>
+    >;
+    const keyOf = (name: unknown) => (typeof name === "string" ? normalizeCharacterLookupName(name) : "");
+    const card =
+      cards.find((one) => !!inventoryPlayerName && keyOf(one.name) === keyOf(inventoryPlayerName)) ?? cards[0];
+    const build = card && readRulesetSheetEnvelope(definition, card.rulesetSheet)?.build;
+    if (!card || !build) return [];
+    const { tracks, pools } = readRulesetLive(definition, build, gameSnapshot?.rulesetLive?.[keyOf(card.name)]);
+    const names = cards.map((one) => keyOf(one.name));
+    const last = new Map(
+      parseGmTags(latestAssistantMsg.content).skillChecks.flatMap(({ skill, who, resolvedResult }) =>
+        resolvedResult && (!who || uniqueCharacterKeyFor(names, who) === keyOf(card.name))
+          ? [[skill.toLowerCase(), resolvedResult] as const]
+          : [],
+      ),
+    );
+    return [...last.values()].slice(-2).flatMap((result) =>
+      rulesetLateBuys(definition, result, { tracks, pools }).map(({ buy, cost }) => {
+        const counter =
+          tracks.find((one) => one.id === buy.track)?.label ?? pools.find((one) => one.key === buy.pool)?.label ?? "";
+        return localizeUi(buy.reroll ? "game.choices.payForNewRoll" : "game.choices.payForSuccess", {
+          cost,
+          counter,
+          buy: buy.label,
+          skill: result.skill,
+        });
+      }),
+    );
+  }, [
+    chatMeta.gameCharacterCards,
+    gameRuleset,
+    gameSnapshot?.rulesetLive,
+    inventoryPlayerName,
+    latestAssistantMsg?.content,
+    localizeUi,
+  ]);
+
+  // A reply that offers nothing else still offers these, until it is answered.
+  const loneLateChoices =
+    lateBuyChoices.length > 0 && !isStreaming && messages.findLast(isVisibleGameMessage)?.id === latestAssistantMsg?.id
+      ? lateBuyChoices
+      : null;
+
+  const handleDismissChoices = useCallback(
+    () => setChoicesPutAway(activeChoices ?? lateBuyChoices),
+    [activeChoices, lateBuyChoices],
+  );
 
   // Choices of a place the party has since walked away from are put away, with the button to bring them back (Sonnet
   // village playtest, 2026-12-23: a capital's choices were still offered in the village it had walked to).
@@ -13410,20 +13737,36 @@ function GameSurfaceComponent({
         endedDirectedFightRef.current = null;
         queryClient.removeQueries({ queryKey: ["directed-combat", activeChatId, combatStartMessageId] });
         setFightRun((run) => run + 1);
+        // The load took it for a story with no fight on yet: it is on again.
+        if (combatPinnedStyle === "cya") {
+          const chatId = activeChatId;
+          const pointer = { party: [], enemies: [], startMessageId: combatStartMessageId, combatStyle: "cya" };
+          void api
+            .patch(`/chats/${chatId}/metadata`, { gameCombatState: pointer })
+            .then(() => transitionGameState.mutate({ chatId, newState: "combat" }))
+            .catch((err) => console.error("[game-surface] combat snapshot persist failed", err));
+        }
         return;
       }
+      // A Choose Your Action fight goes by what the load put back (above).
+      if (combatPinnedStyle === "cya") return;
       if (activeChatId && combatStartMessageId)
         endedDirectedFightRef.current = `${activeChatId}:${combatStartMessageId}`;
       abandonFight();
     };
     window.addEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
     return () => window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
-  }, [abandonFight, activeChatId, combatStartMessageId, queryClient]);
+  }, [abandonFight, activeChatId, combatPinnedStyle, combatStartMessageId, queryClient, transitionGameState]);
 
   const handleReturnToPreCombatTurn = useCallback(async () => {
     if (!latestAssistantMsg?.id) return;
+    // A fight the player began by hand has no reply that began it: only the fight goes, never the story before it.
+    const tags = parseTurnTags(latestAssistantMsg.content);
+    const began = tags.stateChange === "combat" || !!tags.combatEncounter;
     const confirmed = await showConfirmDialog({
-      message: localizeUi("ui.game.gamesurfacecomponent.exitCombatAndRemoveTheGmTurnThatStarted"),
+      message: localizeUi(
+        began ? "ui.game.gamesurfacecomponent.exitCombatAndRemoveTheGmTurnThatStarted" : "game.combat.exitByHand",
+      ),
       title: localizeUi("ui.game.gamesurfacecomponent.exitCombat"),
       confirmLabel: localizeUi("ui.game.gamesurfacecomponent.exitCombat"),
       cancelLabel: localizeUi("chat.delete.dialog.cancel"),
@@ -13432,8 +13775,8 @@ function GameSurfaceComponent({
     if (!confirmed) return;
 
     abandonFight();
-    onDeleteMessage(latestAssistantMsg.id);
-  }, [abandonFight, latestAssistantMsg?.id, onDeleteMessage, localizeUi]);
+    if (began) onDeleteMessage(latestAssistantMsg.id);
+  }, [abandonFight, latestAssistantMsg, onDeleteMessage, localizeUi, parseTurnTags]);
 
   const handleCombatantsChange = useCallback((nextParty: Combatant[], nextEnemies: Combatant[]) => {
     setCombatParty(nextParty);
@@ -13471,7 +13814,10 @@ function GameSurfaceComponent({
       }
       // The message that started the fight names it, so a win reported twice drops its loot once.
       const fightKey = fight?.anchor ?? combatStartMessageId;
-      if (activeChatId && fightKey) endedDirectedFightRef.current = `${activeChatId}:${fightKey}`;
+      if (activeChatId && fightKey) {
+        endedDirectedFightRef.current = `${activeChatId}:${fightKey}`;
+        fightEndedHereRef.current = `${activeChatId}:${fightKey}`;
+      }
       // A fight a registered style took over has ended, so its message may start one again.
       combatStyleStartedMessageIdRef.current = null;
       setCombatParty(null);
@@ -13616,8 +13962,16 @@ function GameSurfaceComponent({
         const { cya } = summary;
         // Given up on its own terms, or settled in words: no defeat to be captured or killed by.
         const onTerms = cya?.kind === "conceded";
-        recapLines.push(`OUTCOME: ${onTerms ? "CONCEDED" : outcome.toUpperCase()} (${roundsPhrase})`);
-        if (cya) recapLines.push(...cya.lines);
+        // Its screen never opened: no outcome at all, and the story plays the fight out.
+        const unplayed = !!cya && summary.rounds === 0;
+        recapLines.push(
+          unplayed
+            ? "OUTCOME: NOT PLAYED"
+            : `OUTCOME: ${onTerms ? "CONCEDED" : outcome.toUpperCase()} (${roundsPhrase})`,
+        );
+        // What a Choose Your Action fight dropped is in the bags too: named so, and no second reward asked for.
+        const cyaLoot = !!cya?.lines.some((line) => line.startsWith("Loot: "));
+        if (cya) recapLines.push(...cya.lines.map((line) => line.replace(/^Loot: /u, GAME_LOOT_GIVEN_LINE)));
         // Given up to honourable opponents: beaten, but taken alive.
         if (summary.yielded)
           recapLines.push(
@@ -13672,11 +14026,12 @@ function GameSurfaceComponent({
                   ?.mind,
             }),
           );
-        else if (!lootText && !leftText) recapLines.push(GAME_REWARD_PROMPT_LINE);
+        else if (!lootText && !leftText && !cyaLoot && !unplayed) recapLines.push(GAME_REWARD_PROMPT_LINE);
 
         const recap = recapLines.join("\n");
         let prefix: string;
-        if (cya?.kind === "talked") prefix = "*The fight ends in words.*";
+        if (unplayed) prefix = "*The fight goes on in the story.*";
+        else if (cya?.kind === "talked") prefix = "*The fight ends in words.*";
         else if (onTerms) prefix = "*The party gives way, on its own terms.*";
         else if (outcome === "victory") prefix = "*The battle is won.*";
         else if (outcome === "defeat")
@@ -13690,63 +14045,14 @@ function GameSurfaceComponent({
         // the user-visible bubble by stripGmTagsKeepReadables, leaving only the cosmetic italic
         // prefix. Solo play and the room each handle the state transition.
         const result = `${prefix}\n\n[combat_result]\n${recap}\n[/combat_result]`;
+        const told: FightToTell = { result, fight, sharedKey: cya && fightKey ? fightKey : undefined };
         // The whole party fallen: both ways on offer, a checkpoint or the story, and
         // the story told only once the player has picked it (the Game Master
-        // was already writing on while the checkpoints were open). Closing the notice is playing on; a
-        // checkpoint loaded puts it away with nothing sent.
-        if (outcome === "defeat" && !summary.yielded && !onTerms) {
-          let settled = false;
-          const playOn = () => {
-            if (settled) return;
-            settled = true;
-            window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
-            sendCombatResult(result, fight);
-          };
-          const loaded = () => {
-            settled = true;
-            window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
-            if (notice !== undefined) toast.dismiss(notice);
-          };
-          window.addEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
-          const openCheckpoints = () =>
-            useUIStore.getState().openModal("game-checkpoints", { chatId: activeChatId, highlight: "combat_start" });
-          let notice: string | number | undefined;
-          // Kept up while the list is open, so playing on is still there if none is loaded.
-          const keepAsking = () => {
-            notice = toast.info(localizeUi("game.combat.partyFallen"), {
-              action: {
-                label: localizeUi("game.combat.partyFallenCheckpoint"),
-                onClick: (event) => {
-                  event.preventDefault();
-                  openCheckpoints();
-                },
-              },
-              cancel: { label: localizeUi("game.combat.partyFallenPlayOn"), onClick: playOn },
-              // The message on its own line, the two choices under it: beside them it wrapped in a column
-              // about 85 px wide (game panel 6, polish).
-              className: "mari-toast-stacked",
-              onDismiss: playOn,
-              duration: Number.POSITIVE_INFINITY,
-            });
-          };
-          // Asked in the middle of the screen first: the notice in the corner alone went unseen, and the game stood
-          // still behind it (Sonnet D&D and GURPS playtests, 2026-12-27).
-          void showChoiceDialog({
-            title: localizeUi("game.combat.partyFallenTitle"),
-            message: localizeUi("game.combat.partyFallen"),
-            layout: "row",
-            hideCancel: true,
-            choices: [
-              { key: "on", label: localizeUi("game.combat.partyFallenPlayOn") },
-              { key: "checkpoint", label: localizeUi("game.combat.partyFallenCheckpoint") },
-            ],
-          }).then((choice) => {
-            if (settled) return;
-            if (choice === "on") return playOn();
-            keepAsking();
-            if (choice === "checkpoint") openCheckpoints();
-          });
-        } else sendCombatResult(result, fight);
+        // was already writing on while the checkpoints were open).
+        if (outcome === "defeat" && !summary.yielded && !onTerms && activeChatId) {
+          untoldDefeats.set(activeChatId, told);
+          setDefeatsAsked((count) => count + 1);
+        } else void tellFightRef.current(told);
 
         // Journal: record combat outcome. The server's addCombatEntry only persists
         // (description, outcome) into JournalEntry.content, so fold the structured recap
@@ -13759,6 +14065,8 @@ function GameSurfaceComponent({
         journalDescLines.push(`Party status: ${partyStatus.join("; ")}`);
         if (lootText) journalDescLines.push(`Loot: ${lootText}`);
 
+        // A fight that could not be set up has no outcome to write down.
+        if (unplayed) return;
         api
           .post("/game/journal/entry", {
             chatId: activeChatId,
@@ -13790,6 +14098,7 @@ function GameSurfaceComponent({
       localizeUi,
       patchGameStateField,
       personaInfo?.name,
+      queryClient,
       transitionGameState,
     ],
   );
@@ -15669,7 +15978,7 @@ function GameSurfaceComponent({
   // The quest the player follows in the log, else the one a tracker keeps.
   const followedQuest = storyQuests?.open.find((quest) => quest.name === storyQuests.followed);
   const menuQuest = followedQuest
-    ? { name: followedQuest.name, next: followedQuest.goal, left: followedQuest.left }
+    ? { name: followedQuest.name, next: followedQuest.goal, left: followedQuest.left, reached: followedQuest.reached }
     : activeQuest && {
         name: activeQuest.name,
         next: activeQuest.objectives.find((objective) => !objective.completed)?.text,
@@ -15855,6 +16164,7 @@ function GameSurfaceComponent({
   return ovWrap(
     <ExperienceMapPackProviders
       creatures={mapPackCreatures}
+      foeAliases={foeAliases}
       peopleSprites={mapPackPeopleSprites}
       iconPack={iconPackChoice(chatMeta.gameIconPack)}
       partyMembers={partyMembers}
@@ -16396,7 +16706,7 @@ function GameSurfaceComponent({
                   {(() => {
                     const offeredChoices =
                       narrationDone && !roomTurnBlocked && !activeExperienceChrome?.providesChoices
-                        ? activeChoices
+                        ? (activeChoices ?? loneLateChoices)
                         : null;
                     const visibleChoices = offeredChoices === choicesPutAway ? null : offeredChoices;
 
@@ -16448,7 +16758,11 @@ function GameSurfaceComponent({
                             className="flex min-h-0 min-w-0 flex-1 overflow-hidden"
                           >
                             <GameChoiceCards
-                              choices={visibleChoices}
+                              choices={
+                                visibleChoices === lateBuyChoices
+                                  ? visibleChoices
+                                  : [...visibleChoices, ...lateBuyChoices]
+                              }
                               onSelect={handleChoiceSelect}
                               onDismiss={handleDismissChoices}
                               onOther={overhaulActive ? () => useGameMenuStore.getState().setActing(true) : undefined}
@@ -16471,7 +16785,11 @@ function GameSurfaceComponent({
                           )}
                         >
                           <GameChoiceCards
-                            choices={visibleChoices}
+                            choices={
+                              visibleChoices === lateBuyChoices
+                                ? visibleChoices
+                                : [...visibleChoices, ...lateBuyChoices]
+                            }
                             onSelect={handleChoiceSelect}
                             onDismiss={handleDismissChoices}
                             onOther={overhaulActive ? () => useGameMenuStore.getState().setActing(true) : undefined}
@@ -16836,6 +17154,7 @@ function GameSurfaceComponent({
                                   focusToken={gameInputFocusToken}
                                   sendToken={gameInputSendToken}
                                   onSendTokenUnsent={retryWithoutUnsentTurn}
+                                  typedRef={typedRef}
                                   hostedRoom={hostedRoom}
                                   roomRoundId={roomRoundId}
                                   onIllustrate={hostedRoom ? undefined : handleManualSceneIllustration}
@@ -16953,6 +17272,7 @@ function GameSurfaceComponent({
                               focusToken={gameInputFocusToken}
                               sendToken={gameInputSendToken}
                               onSendTokenUnsent={retryWithoutUnsentTurn}
+                              typedRef={typedRef}
                               hostedRoom={hostedRoom}
                               roomRoundId={roomRoundId}
                               onIllustrate={hostedRoom ? undefined : handleManualSceneIllustration}
@@ -17631,6 +17951,7 @@ export const GameSurface = memo(GameSurfaceComponent);
  *  walking looks (1.346). */
 function ExperienceMapPackProviders({
   creatures,
+  foeAliases,
   peopleSprites,
   iconPack,
   partyMembers,
@@ -17639,6 +17960,7 @@ function ExperienceMapPackProviders({
   children,
 }: {
   creatures: CreaturePack[];
+  foeAliases: ReadonlyArray<{ name: string; creature: string }>;
   peopleSprites: ReadonlyMap<string, string>;
   iconPack: string | null;
   partyMembers: GamePartyMemberInfo[];
@@ -17648,13 +17970,15 @@ function ExperienceMapPackProviders({
 }) {
   return (
     <ExperienceCreaturePacksContext.Provider value={creatures}>
-      <ExperiencePeopleSpritesContext.Provider value={peopleSprites}>
-        <CampaignIconPackContext.Provider value={iconPack}>
-          <PartySpriteProvider members={partyMembers} reserveSheets={reserveSheets} kitId={kitId}>
-            {children}
-          </PartySpriteProvider>
-        </CampaignIconPackContext.Provider>
-      </ExperiencePeopleSpritesContext.Provider>
+      <FoeAliasesContext.Provider value={foeAliases}>
+        <ExperiencePeopleSpritesContext.Provider value={peopleSprites}>
+          <CampaignIconPackContext.Provider value={iconPack}>
+            <PartySpriteProvider members={partyMembers} reserveSheets={reserveSheets} kitId={kitId}>
+              {children}
+            </PartySpriteProvider>
+          </CampaignIconPackContext.Provider>
+        </ExperiencePeopleSpritesContext.Provider>
+      </FoeAliasesContext.Provider>
     </ExperienceCreaturePacksContext.Provider>
   );
 }

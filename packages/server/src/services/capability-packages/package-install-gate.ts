@@ -9260,6 +9260,57 @@ function capabilityPackageInstallIssueFor(
   if (!declaresApi(882) && plainRecord(ruleset)?.cya !== undefined) {
     return 'A ruleset with Choose Your Action rules ("cya") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
+  if (!declaresApi(929) && plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.advancement)?.due !== undefined)
+    return 'A ruleset whose advancement says when the next level is earned ("due") requires schemaVersion 2 and capabilityApi 1.929 or newer';
+  const pools950 = plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.live)?.pools;
+  if (!declaresApi(950) && Array.isArray(pools950) && pools950.some((pool) => plainRecord(pool)?.party !== undefined))
+    return 'A ruleset whose fighters pay from the party sheet ("party" on a live pool) requires schemaVersion 2 and capabilityApi 1.950 or newer';
+  const cya928 = plainRecord(plainRecord(ruleset)?.cya);
+  if (
+    !declaresApi(928) &&
+    (plainRecord(plainRecord(cya928?.health)?.major)?.states !== undefined ||
+      (Array.isArray(cya928?.conditions) && cya928.conditions.some((one) => plainRecord(one)?.unarmed !== undefined)))
+  )
+    return 'A ruleset with a condition that leaves fighters unarmed ("unarmed"), or a major wound that sets a state ("states" in cya.health.major), requires schemaVersion 2 and capabilityApi 1.928 or newer';
+  const rests927 = plainRecord(ruleset)?.rests;
+  const gear927 = plainRecord(plainRecord(ruleset)?.items)?.startingGear;
+  if (
+    !declaresApi(927) &&
+    ((Array.isArray(rests927) &&
+      rests927.some((rest) => {
+        const steps = plainRecord(rest)?.restore;
+        return Array.isArray(steps) && steps.some((step) => plainRecord(step)?.without !== undefined);
+      })) ||
+      (Array.isArray(gear927) &&
+        gear927.some((gear) => {
+          const kit = plainRecord(gear);
+          const options = (Array.isArray(kit?.choices) ? kit.choices : []).flatMap((choice) => {
+            const offered = plainRecord(choice)?.options;
+            return Array.isArray(offered) ? offered : [];
+          });
+          return [kit, ...options].some((one) => {
+            const lines = plainRecord(one)?.lines;
+            return Array.isArray(lines) && lines.some((line) => plainRecord(line)?.worth !== undefined);
+          });
+        })))
+  )
+    return 'A ruleset whose starting gear gives money by its worth ("worth"), or whose rests give nothing back under a condition ("without"), requires schemaVersion 2 and capabilityApi 1.927 or newer';
+  const cya926 = plainRecord(plainRecord(ruleset)?.cya);
+  if (
+    !declaresApi(926) &&
+    (plainRecord(cya926?.weapons)?.take !== undefined ||
+      (Array.isArray(cya926?.conditions) &&
+        cya926.conditions.some((one) => plainRecord(plainRecord(one)?.against)?.group !== undefined)))
+  )
+    return 'A ruleset whose fighters pick up a fallen friend\'s weapon (cya.weapons.take), or with a condition that counts only against attacks ("group" in against), requires schemaVersion 2 and capabilityApi 1.926 or newer';
+  const arms925 = plainRecord(plainRecord(plainRecord(ruleset)?.cya)?.weapons);
+  if (
+    !declaresApi(925) &&
+    [arms925?.bare, ...(Array.isArray(arms925?.known) ? arms925.known : [])].some(
+      (one) => plainRecord(one)?.ammo !== undefined,
+    )
+  )
+    return 'A ruleset whose Choose Your Action weapons are loaded from what is carried ("ammo") requires schemaVersion 2 and capabilityApi 1.925 or newer';
   if (!declaresApi(920) && plainRecord(plainRecord(plainRecord(ruleset)?.cya)?.weapons)?.crossfire !== undefined) {
     return "A ruleset with dice for shots into a fight at close quarters (cya.weapons.crossfire) requires schemaVersion 2 and capabilityApi 1.920 or newer";
   }
@@ -9379,10 +9430,9 @@ function capabilityPackageInstallIssueFor(
   if (
     !declaresApi(908) &&
     (plainRecord(combat908?.pool)?.splitShare !== undefined ||
-      plainRecord(threat908?.budget)?.floor !== undefined ||
       (Array.isArray(threat908?.tiers) && threat908.tiers.some((one) => plainRecord(one)?.like !== undefined)))
   )
-    return "A ruleset whose split turns share their dice (combat.pool.splitShare), whose encounter budget has a floor (threat.budget.floor) or whose tiers name creatures for invented opponents (threat.tiers[].like) requires schemaVersion 2 and capabilityApi 1.908 or newer";
+    return "A ruleset whose split turns share their dice (combat.pool.splitShare) or whose tiers name creatures for invented opponents (threat.tiers[].like) requires schemaVersion 2 and capabilityApi 1.908 or newer";
   const attacks907 = plainRecord(plainRecord(ruleset)?.combat)?.attacks;
   if (
     !declaresApi(907) &&
@@ -9673,6 +9723,27 @@ function capabilityPackageInstallIssueFor(
   // Extra targets spaced out, 1.874: a strict key on a catalog entry's mechanics, in catalog files too.
   if (!declaresApi(874) && inRulesetOrCatalogs(carriesTargetsStepsEvery874)) {
     return 'A ruleset whose entry spaces out its extra targets ("targetsPerCostStepsEvery") requires schemaVersion 2 and capabilityApi 1.874 or newer';
+  }
+  // Free hands, grips that end with distance and a budget floor, 1.879: strict keys only the ruleset writes.
+  const combat879 = plainRecord(plainRecord(ruleset)?.combat);
+  const contests879 = Array.isArray(combat879?.contests) ? combat879.contests : [];
+  if (!declaresApi(918) && contests879.some((one) => plainRecord(plainRecord(one)?.freeSlot)?.orHolding !== undefined))
+    return "A ruleset whose contest may use a held weapon in place of a free slot (freeSlot.orHolding) requires schemaVersion 2 and capabilityApi 1.918 or newer";
+  if (
+    !declaresApi(879) &&
+    (plainRecord(plainRecord(combat879?.threat)?.budget)?.floor !== undefined ||
+      contests879.some((contest) => {
+        const one = plainRecord(contest);
+        return (
+          one?.freeSlot !== undefined ||
+          [one?.onWin, one?.onCriticalWin].some((result) => {
+            const applies = plainRecord(result)?.applies;
+            return Array.isArray(applies) && applies.some((entry) => plainRecord(entry)?.endsAway !== undefined);
+          })
+        );
+      }))
+  ) {
+    return 'A ruleset whose contest needs a free slot ("freeSlot") or applies a condition that ends with distance ("endsAway"), or whose encounter budget has a floor (threat.budget.floor), requires schemaVersion 2 and capabilityApi 1.879 or newer';
   }
   // Narrated as the only built-in style a ruleset lists, 1.878: an older Engine knows only classic and tactical.
   const styles878 = plainRecord(plainRecord(ruleset)?.combat)?.styles;

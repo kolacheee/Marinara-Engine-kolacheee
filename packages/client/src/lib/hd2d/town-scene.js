@@ -132,8 +132,11 @@ const SEEN = new WeakMap(), seenThrough = (m) => { if (!SEEN.has(m)) SEEN.set(m,
 const TEXDIM = { stained: [32, 32], roof_snow: [48, 40], plaster_cream: [128, 128], plaster_ochre: [128, 128], plaster_rose: [128, 128], plaster_white: [128, 128], roof_terra: [48, 40], roof_brown: [48, 40], ridge_terra: [48, 40], ridge_brown: [48, 40] };
 function Buckets() {
   const B = {};
-  let grp = null, lift = null, instead = null; const add = (key, geo) => { if (instead) { geo.computeBoundingBox(); instead.union(geo.boundingBox); geo.dispose(); return; }   // a NaN texture coordinate (a bad size passed by a caller) blacks out the whole frame through the post passes: zero it
-    const ua = geo.attributes.uv?.array; if (ua && ua.some((v) => !Number.isFinite(v))) { for (let i = 0; i < ua.length; i++) if (!Number.isFinite(ua[i])) ua[i] = 0; } if (lift !== null) geo.userData.dy = lift; (B[key] = B[key] || []).push(geo); if (grp) grp.push(geo); };
+  let grp = null, lift = null, instead = null, tint = null; const add = (key, geo) => { if (instead) { geo.computeBoundingBox(); instead.union(geo.boundingBox); geo.dispose(); return; }   // a NaN texture coordinate (a bad size passed by a caller) blacks out the whole frame through the post passes: zero it
+    const ua = geo.attributes.uv?.array; if (ua && ua.some((v) => !Number.isFinite(v))) { for (let i = 0; i < ua.length; i++) if (!Number.isFinite(ua[i])) ua[i] = 0; } if (lift !== null) geo.userData.dy = lift;
+    // a building's own colours (colour channels, owner 2026-12-31): its limewash, roof, doors and timbers tinted in the vertices
+    const tc = tint && tint(key); if (tc) { const n = geo.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.set(tc, i * 3); geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); key = key + '~t'; }
+    (B[key] = B[key] || []).push(geo); if (grp) grp.push(geo); };
   // everything built inside fn vanishes from the see-through cut as one piece (lamp posts, signs, banners, chimneys)
   const group = (fn) => { const prev = grp; grp = []; fn(); const gs = grp; grp = prev; const bb = new THREE.Box3(); for (const g of gs) { g.computeBoundingBox(); bb.union(g.boundingBox); }
     const c = bb.getCenter(new THREE.Vector3()), r = bb.getSize(new THREE.Vector3()).length() / 2; for (const g of gs) g.userData.anc = [c.x, c.y, c.z, r]; for (const g of gs) g.userData.whole = true; if (prev) prev.push(...gs); };
@@ -173,7 +176,7 @@ function Buckets() {
   };
   // any three.js geometry placed with a matrix (cylinders, cones, rotated beams)
   const geo = (key, g0, mtx) => { let g = g0.index ? g0.toNonIndexed() : g0; g.applyMatrix4(mtx); for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(a)) g.deleteAttribute(a); add(key, g); };
-  return { B, quad, quadF, tri, cube, geo, V, group, setLift: (v) => { lift = v; }, get lift() { return lift; },
+  return { B, quad, quadF, tri, cube, geo, V, group, setLift: (v) => { lift = v; }, get lift() { return lift; }, setTint: (fn) => { tint = fn || null; },
     /** From here on nothing is drawn, only measured (a pack's building stands there instead), until it is called with false: that gives the box it filled. */
     measure: (on) => { const was = instead; instead = on ? new THREE.Box3() : null; return was; } };
 }
@@ -299,6 +302,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // ground: merged per texture, 4-cell texture span
   const GT = { cliff: 'grass', main: 'setts', road: 'path', street: 'cobble', alley: 'cobble', lane: 'dirt', square: 'pave', yard: 'grass', yardC: 'grass', out: 'grass', lot: 'dirt', church: 'pave', guild: 'pave', wall: 'dirt', bridge: 'floor_wood', ditch: 'water', river: 'water', stream: 'water', sea: 'sea', quay: 'setts', pier: 'floor_wood', beach: 'sand', field: 'field', works: 'dirt', spoil: 'dirt', bld: 'pave', court: 'pave' };
   if (LAKE) GT.beach = 'path';
+  // a village is a green with dirt lanes, not a paved little town; a churchyard is grass (town panel 2026-12-31)
+  if (!XK && !spec.plan) { GT.church = 'grass'; if (P.rank === 0) Object.assign(GT, { square: 'grass', main: 'path', street: 'dirt', alley: 'dirt' }); }
   if (XK) Object.assign(GT, XK.gt);
   if (S.stilts) for (const k of ['main', 'road', 'street', 'alley', 'lane', 'lot', 'square', 'bld', 'court']) GT[k] = 'floor_wood';   // walks of planks from house to house
   const XG = XK ? XK.ground(day) : {};   // a lake's shore is shingle and gravel, not sand
@@ -471,11 +476,37 @@ function* raiseWorld(spec, day, season, arriveAt) {
     for (let i = houseInfo.length - 1; i >= smoke; i--) { const h = houseInfo[i]; if (h.smoke) houseInfo.splice(i, 1); else if (h.top !== undefined) h.top = size.y * k; }
     for (const { at, color, intensity } of piece.lights || []) { const p = new THREE.Vector3(...at).multiplyScalar(k).applyAxisAngle(new THREE.Vector3(0, 1, 0), g.rotation.y).add(g.position); addLight(p.x, p.y, p.z, day ? 0 : intensity, 5, parseInt(color.slice(1), 16), 1); } void ours; };
   const ownNames = new Map(opts.ownBuildings || []);   // door key -> the pack's building made for the one of that name
+  // each house's colour channels (owner 2026-12-31: colourable channels, so no two rows look alike): limewash in the colours
+  // of the time (white, cream, buff, ochre, Suffolk pink, a grey-green), a roof a shade off its neighbours', timbers black
+  // or silvered or left brown, door and shutters in the painter's colours; a setting's kit keeps its own walls but still
+  // varies its roofs, doors and trims
+  // the far settings' own ranges (town panels 2026-12-31): modern render in pastels and siding hues; cyber concrete and panels a
+  // shade apart, never two neighbours alike; colony panels a few per cent off; scrap sheet in galvanised grey, rust, faded red,
+  // olive, bleached teal or cream (about half grey or rust)
+  const KWASH = { modern: [[1, 1, 1], [1, .95, .86], [.92, .96, 1], [1, .9, .88], [.92, 1, .92], [1, 1, .88], [.95, .93, .98]],
+    cyber: [[1, 1, 1], [.88, .9, .96], [1, .94, .9], [.82, .82, .86], [.94, 1, .98], [.9, .86, .94]],
+    space: [[1, 1, 1], [.96, .98, 1.04], [1.03, 1, .96], [.97, 1.02, .98], [1.02, .98, 1.02]],
+    scrap: [[1, 1, 1], [1, 1, 1], [1.1, .82, .66], [1.05, .78, .7], [.86, .92, .7], [.75, .95, .95], [1.12, 1.05, .9], [1.08, .84, .68]] };
+  const WASH = XK ? KWASH[XK.name] || [[1, 1, 1], [.97, .97, .95], [1, .98, .94], [.95, .97, 1], [1, .96, .93]] : [[1, 1, 1], [1, .97, .9], [1, .93, .82], [1, .9, .86], [.93, .96, .9], [.98, .95, .92], [1, .99, .96]];
+  const PAINT = [[.55, .75, .55], [.75, .45, .4], [.5, .6, .8], [.85, .75, .55], [.6, .5, .42], [1, 1, 1], [.45, .55, .5]];
+  // eastern (panel 2026-12-31): tile blue-grey, charcoal or warm grey; walls lime-white to earth ochre; doors black lacquer for the rich,
+  // dark or natural wood for the rest (vermilion stays the temples' and the seat's); paper screens never tinted
+  const E_ROOF = [[.9, .95, 1.06], [.78, .78, .8], [1.06, 1.02, .96], [1, 1, 1], [.92, .96, .92]], E_DOOR = { rich: [[.28, .24, .24], [.35, .3, .3]], other: [[.62, .5, .42], [.82, .7, .58], [.5, .42, .36], [1, .86, .72]] };
+  // 1920s (panel 2026-12-31): one brick or render per terrace (the block's stream), a period door paint per house never its neighbour's
+  const T_BRICK = [[1, 1, 1], [1.08, .92, .84], [.86, .82, .8], [1.1, 1.02, .9], [.94, .86, .84], [.8, .74, .72]], T_DOOR = [[.35, .55, .4], [.45, .2, .2], [.25, .3, .5], [.2, .2, .22], [.85, .8, .7], [.55, .45, .3], [.5, .6, .62]];
+  let houseTintX = null; if (XK?.name === 'twenties') houseTintX = (L) => { const blk = rngOf(seed * 733 + (comp[I(L.x, L.y)] | 0) * 97 + 5), brick = T_BRICK[Math.floor(blk() * T_BRICK.length)], wash = [[1, 1, 1], [1, .97, .92], [.95, .96, .97]][Math.floor(blk() * 3)],
+      door = T_DOOR[((L.plot ?? L.id) * 5 + (seed & 7)) % T_DOOR.length];
+    return (key) => key === 'brick' || key === 'brick_old' ? brick : /^plaster_/.test(key) ? wash : key === 'door' ? door : /^roof_/.test(key) && key !== 'roof_flat' ? [brick[0] * .3 + .7, brick[1] * .3 + .7, brick[2] * .3 + .7] : null; };
+  if (XK?.paper) { houseTintX = (L) => { const t = rngOf(seed * 1291 + ((L.plot ?? L.id) + 1) * 613), wash = [[1, 1, 1], [1, .97, .9], [1, .93, .84], [.96, .95, .93]][Math.floor(t() * 4)], roof = E_ROOF[Math.floor(t() * E_ROOF.length)], dl = L.dist === 'rich' ? E_DOOR.rich : E_DOOR.other, door = dl[Math.floor(t() * dl.length)];
+      return (key) => /^plaster_/.test(key) ? wash : /^roof_(terra|brown|slate|thatch)$/.test(key) ? roof : key === 'door' ? door : null; }; }
+  const houseTint = (L) => { if (houseTintX) return houseTintX(L); const t = rngOf(seed * 1291 + ((L.plot ?? L.id) + 1) * 613), wash = WASH[Math.floor(t() * WASH.length)], roof = .88 + t() * .2, rw = 1 + (t() - .5) * .06, tim = t() < .3 ? [.62, .6, .6] : t() < .5 ? [1.12, 1.06, 1] : [1, 1, 1], paint = PAINT[Math.floor(t() * PAINT.length)];
+    return (key) => /^plaster_/.test(key) ? wash : /^roof_(terra|brown|slate|thatch|flat)$/.test(key) ? [roof * rw, roof, roof / rw] : /^shutter_|^door$/.test(key) ? paint : key === 'beam' ? tim : null; };
   for (const L of lots) { swapDone(); yield;
     if (dropLot.has(L.id) || siteIds.has(L.id)) continue;
     Bk.setLift(lotPlat[L.id]);
     // each house draws from its own stream (fork): a house burned or left empty leaves every other house as it was
     const r = rngOf(seed * 977 + ((L.plot ?? L.id) + 1) * 7919), ri = (a, b) => a + Math.floor(r() * (b - a + 1)), pick = (a) => a[Math.floor(r() * a.length)];
+    Bk.setTint(houseTint(L));
     const isInn = L === innLot, hj = .9 + r() * .2, fate = isInn ? '' : lotFate(L), owned = !!CH && (CH.owned || []).includes(L.plot ?? L.id);
     // a city quarter keeps its own walls, roofs and timber framing (its chief trade colours the shop signs); the poor and the rich keep theirs
     const sty0 = STY[L.dist], qk = P.nav && L.ward >= 0 ? P.nav.quarter(L.ward) : null;
@@ -510,9 +541,10 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (P.walls && !P.walls.old && P.basis !== 'port' && L.y > P.walls.y1 - 5) st = Math.min(st, 2);
     if (L.f === 'N') st = Math.min(st, L.street === 'square' ? 2 : 2), st = L.street === 'alley' || L.street === 'lane' ? 1 : st;
     lotSt.set(L.id, st);
-    const timber = r() < sty.timber && st > 1 && (!XK || XK.timber), wallK = pick(sty.walls), gk = pick(sty.ground), groundK = gk === 'plaster' ? wallK : gk;
+    // eastern: posts on the low street houses, never stripes on a hall
+    const timber = r() < sty.timber && st > 1 && (!XK || XK.timber) && !(XK?.paper && (st > 2 || L.dist === 'rich' || L.dist === 'ware')), wallK = pick(sty.walls), gk = pick(sty.ground), groundK = gk === 'plaster' ? wallK : gk;
     // the block's own roof, from the block's own stream: the same whichever house in it is drawn first (one may be burned)
-    const bk = comp[I(L.x, L.y)] + ':' + L.dist; if (!blockRoof.has(bk)) { const rb0 = rngOf(seed * 31 + (comp[I(L.x, L.y)] + 1) * 1013 + Object.keys(STY).indexOf(L.dist) * 7); blockRoof.set(bk, sty.roofs[Math.floor(rb0() * sty.roofs.length)]); } let roofK = r() < .15 ? pick(sty.roofs) : blockRoof.get(bk); const roofVar = roofK + '#' + Math.floor(r() * 4);
+    const bk = comp[I(L.x, L.y)] + ':' + L.dist; if (!blockRoof.has(bk)) { const rb0 = rngOf(seed * 31 + (comp[I(L.x, L.y)] + 1) * 1013 + Object.keys(STY).indexOf(L.dist) * 7); blockRoof.set(bk, sty.roofs[Math.floor(rb0() * sty.roofs.length)]); } let roofK = r() < .4 ? pick(sty.roofs) : blockRoof.get(bk); const roofVar = roofK + '#' + Math.floor(r() * 4);
     const jet = timber && (!XK || XK.jetty) ? .55 : 0, shutter0 = pick(['shutter_g', 'shutter_b', 'shutter_r', 'door']), shutter = XK && !XK.shutters ? 'door' : shutter0, flowers = L.dist !== 'poor' && r() < .45 && fate !== 'empty' && (!XK || XK.flowers), flowerK = pick(['fl_r', 'fl_y', 'fl_w', 'fl_p']);
     const byGate = P.gates.some((G) => Math.hypot(L.x + L.w / 2 - G.cx, L.y + L.d / 2 - G.cy) < 5.5);   // just inside the gate: plain fronts, no awnings or signs poking into the passage view
     const isShop = !isInn && !byGate && L.dist !== 'cottage' && L.dist !== 'miner' && L.dist !== 'ware' && (L.street === 'main' || L.street === 'square' || L.street === 'quay' || (L.street === 'street' && r() < .35)) && W >= 2 && !aleLots.has(L.id) && fate !== 'empty' && !owned;
@@ -734,7 +766,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       for (const d of [-.44, -.16]) lbox('iron', a - hw + .02, d - .02, .04, a + hw - .02, d + .02, .05, 16, 16, ''); lbox('iron', a - .05, -.33, .04, a + .05, -.27, .06, 16, 16, '');
       HS.cellarAt = toW(a, -.3); HS.cellarSx = cs.sx; } }
     // roof: ridge along the front for most, gable to the street on narrow deep plots; overhangs at eaves, none into a neighbour
-    const hRoof = XK?.mixed && st <= 3 && (L.dist === 'cottage' || L.dist === 'poor' || (L.dist === 'common' && L.street !== 'main' && L.street !== 'square')) ? 'pitch' : XK?.roof;   // modern towns mix pitched-roof houses into the flat blocks
+    const hRoof = XK?.mixed && st <= 3 && (L.dist === 'cottage' || L.dist === 'poor' || (L.dist === 'common' && L.street !== 'main' && L.street !== 'square') || (XK.name === 'twenties' && (P.rank === 0 || st < 3 || (L.street !== 'main' && L.street !== 'square')))) ? 'pitch' : XK?.roof;   // 1920s panel: slate roofs on all but the shopping streets' three-storey blocks   // modern towns mix pitched-roof houses into the flat blocks
     const gableFront = (L.f !== 'N' && (W <= 3 && D >= 3 && r() < (L.dist === 'ware' ? .95 : L.street === 'main' || L.street === 'square' ? .8 : .6)) || (W === 2 && D === 2 && r() < (L.dist === 'ware' ? .8 : .3))) && !XK?.paper;
     HS.gable = gableFront; HS.out = { l: cellOut(0, D / 2, 'l'), r: cellOut(W, D / 2, 'r'), b: cellOut(W / 2, D - .5, 'b') };
     const rk = roofVar, ridgeK = roofK.replace('roof', 'ridge');
@@ -857,7 +889,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     }
     // snow on sills and roofs is the roof material swap; autumn adds nothing to houses
   }
-  swapDone(); Bk.setLift(null);
+  swapDone(); Bk.setLift(null); Bk.setTint(null);
 
   yield;
   // ---------- church: nave, tower with spire, buttresses, tall windows; churchyard with graves and a yew ----------
@@ -1147,12 +1179,12 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // stalls stand where the whole stall fits on the square, clear of the fountain, the landmarks' fronts and the road through
   const inGh = (x, z, m) => gh && x > gh.x - m && x < gh.x + gh.w + m && z > gh.y - m && z < gh.y + gh.d + 1 + m;
   const sqAll = (x0, z0, x1, z1) => { for (let y = Math.floor(z0); y <= Math.floor(z1); y++) for (let x = Math.floor(x0); x <= Math.floor(x1); x++) if (at(x, y) !== 'square') return false; return true; };
-  const stallSpots = [], stallBase = [2, 4, 6, 6][P.rank], stallCap = !CH ? stallBase : CH.prosperity === 'struggling' ? Math.max(1, Math.floor(stallBase / 2)) : CH.prosperity === 'thriving' ? stallBase + 2 : stallBase;   // a struggling market keeps fewer stalls
+  const stallSpots = [], stallBase = [!XK && !spec.plan ? 0 : 2, 4, 6, 6][P.rank], stallCap = !CH ? stallBase : CH.prosperity === 'struggling' ? Math.max(1, Math.floor(stallBase / 2)) : CH.prosperity === 'thriving' ? stallBase + 2 : stallBase;   // a struggling market keeps fewer stalls
   // round the fountain where the plan has one; else (the gen-2 towns) on square cells about five from the market cross, nearest first
   const stallTry = P.fountain ? [[4, -2.5], [6.5, -2.5], [-4, 2], [-6.5, 2], [9, -2.5], [4.5, 2.2], [-4, -2.5], [-6.5, -2.5], [7, 2.2], [-9, 2]].map(([ox, oz]) => [fx + ox, fz + oz])
     : (() => { const c = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'square') { const d = Math.hypot(x + .5 - (P.mx + 1), y + .5 - P.ey); if (d > 3.2 && d < 11) c.push([x + .5, y + .3, Math.abs(d - 5) + ((x * 7 + y * 3) % 5) * .15]); } return c.sort((a, b) => a[2] - b[2]).map(([x, y]) => [x, y]); })();
   // the setting's square structure (built with the others below) keeps its spot: chosen now, before the stalls take the square
-  let sqFeat = null; { const sk = XK && { cyber: 'holo', space: 'greenhouse', eastern: 'pavilion', scrap: 'windpump' }[XK.name];
+  let sqFeat = null; { const sk = XK && { cyber: 'holo', space: 'greenhouse', eastern: 'drum', scrap: 'windpump' }[XK.name];
     if (sk) { const n = 3, okSq = (x, y) => { for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) if (at(x + i, y + j) !== 'square') return false; return !solids.some(([a, b, c, d]) => a < x + n + .5 && c > x - .5 && b < y + n + .5 && d > y - .5) && !nearDoor(x + n / 2, y + n / 2, 2.2); };
       let bd = 1e9; for (let y = 1; y < MH - 4; y++) for (let x = 1; x < MW - 4; x++) if (okSq(x, y)) { const d = Math.abs(Math.hypot(x + 1.5 - (P.mx + 1), y + 1.5 - P.ey) - 4); if (d < bd) { bd = d; sqFeat = [x, y, sk]; } }
       if (sqFeat) solids.push([sqFeat[0] - .5, sqFeat[1] - .5, sqFeat[0] + n + .5, sqFeat[1] + n + .5]); } }
@@ -1301,6 +1333,26 @@ function* raiseWorld(spec, day, season, arriveAt) {
   { // fences: where two yard cells belong behind different houses (nearest lot differs), a paling fence on the line between
     const owner = (x, y) => { let best = -1, bd = 9; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const id = lotId[I(x + dx, y + dy)]; if (x + dx < 0 || y + dy < 0 || x + dx >= MW || y + dy >= MH || id < 0) continue; const d = Math.abs(dx) + Math.abs(dy); if (d < bd) { bd = d; best = id; } } return best; };
     for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (at(x, y) === 'yard' && !(P.park && P.park(x, y))) {
+      if (XK?.name === 'cyber' || XK?.name === 'scrap') { // cyber panel 2026-12-31: no back gardens, service courts behind blank concrete; scrap: yards fenced in sheet
+        const cy = XK.name === 'cyber', LANE = new Set(['lane', 'alley', 'street', 'main', 'road']), h = cy ? 1.7 : 1.35;
+        const wall = (x0, z0, x1, z1) => { cube(cy ? 'ashlar_dark' : 'roof_terra', x0, 0, z0, x1, h, z1, 32, 32, ''); if (cy) cube('iron', x0 - .02, h, z0 - .02, x1 + .02, h + .06, z1 + .02, 16, 16, ''); solids.push([x0, z0, x1, z1]); };
+        if (at(x + 1, y) === 'yard' && owner(x, y) !== owner(x + 1, y) && (cy || (x + y) % 4 !== 0)) wall(x + .94, y, x + 1.06, y + 1);
+        if (at(x, y + 1) === 'yard' && owner(x, y) !== owner(x, y + 1) && (cy || (x * 2 + y) % 4 !== 0)) wall(x, y + .94, x + 1, y + 1.06);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (LANE.has(at(x + dx, y + dy)) && (x * 3 + y * 5) % (cy ? 7 : 5) !== 0) wall(dx > 0 ? x + .88 : x, dy > 0 ? y + .88 : y, dx < 0 ? x + .12 : x + 1, dy < 0 ? y + .12 : y + 1);
+        continue; }
+      if (XK?.name === 'twenties') { // 1920s panel 2026-12-31: a terrace's yard is walled in brick, a coping on top, gates onto the back alley
+        const LANE = new Set(['lane', 'alley', 'street']), wall = (x0, z0, x1, z1) => { cube('brick', x0, 0, z0, x1, 1.2, z1, 32, 32, ''); cube('stone', x0 - .03, 1.2, z0 - .03, x1 + .03, 1.27, z1 + .03, 32, 32, ''); solids.push([x0, z0, x1, z1]); };
+        if (at(x + 1, y) === 'yard' && owner(x, y) !== owner(x + 1, y)) wall(x + .93, y, x + 1.07, y + 1);
+        if (at(x, y + 1) === 'yard' && owner(x, y) !== owner(x, y + 1)) wall(x, y + .93, x + 1, y + 1.07);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (LANE.has(at(x + dx, y + dy)) && (x * 3 + y * 5) % 6 !== 0) wall(dx > 0 ? x + .88 : x, dy > 0 ? y + .88 : y, dx < 0 ? x + .12 : x + 1, dy < 0 ? y + .12 : y + 1);
+        continue; }
+      if (XK?.paper) { // eastern (panel 2026-12-31): yards are courts behind blank walls, lime plaster under a tiled coping, not paling fences;
+        // walls on the lines between houses' courts and along the lanes, a gap every few cells for a court gate
+        const LANE = new Set(['street', 'main', 'lane', 'alley', 'road']), wall = (x0, z0, x1, z1) => { cube('plaster_cream', x0, 0, z0, x1, 1.15, z1, 32, 32, ''); cube('roof_slate', x0 - .06, 1.15, z0 - .06, x1 + .06, 1.3, z1 + .06, 32, 32, ''); solids.push([x0, z0, x1, z1]); };
+        if (at(x + 1, y) === 'yard' && owner(x, y) !== owner(x + 1, y)) wall(x + .93, y, x + 1.07, y + 1);
+        if (at(x, y + 1) === 'yard' && owner(x, y) !== owner(x, y + 1)) wall(x, y + .93, x + 1, y + 1.07);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (LANE.has(at(x + dx, y + dy)) && (x * 3 + y * 5) % 7 !== 0) wall(dx > 0 ? x + .86 : dx < 0 ? x : x, dy > 0 ? y + .86 : dy < 0 ? y : y, dx > 0 ? x + 1 : dx < 0 ? x + .14 : x + 1, dy > 0 ? y + 1 : dy < 0 ? y + .14 : y + 1);
+        continue; }
       if (at(x + 1, y) === 'yard' && owner(x, y) !== owner(x + 1, y) && (x + y) % 3 !== 0) { for (let k = 0; k < 4; k++) cube(FK, x + .97, 0, y + k * .25 + .03, x + 1.03, .7 + (k % 2) * .06, y + k * .25 + .2, 32, 32, ''); cube(FR, x + .96, .45, y, x + 1.04, .52, y + 1, 32, 32, ''); solids.push([x + .92, y, x + 1.08, y + 1]); }
       if (at(x, y + 1) === 'yard' && owner(x, y) !== owner(x, y + 1) && (x * 2 + y) % 3 !== 0) { for (let k = 0; k < 4; k++) cube(FK, x + k * .25 + .03, 0, y + .97, x + k * .25 + .2, .7 + (k % 2) * .06, y + 1.03, 32, 32, ''); cube(FR, x, .45, y + .96, x + 1, .52, y + 1.04, 32, 32, ''); solids.push([x, y + .92, x + 1, y + 1.08]); }
     } }
@@ -1429,7 +1481,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   yield;
   // ---------- gen2: every planned building raised from its own interior plan, turned and mirrored as the town placed it ----------
   P.BENTRY = [];
-  if (P.BLDS) { const outK = new Set(['bld', 'lot', 'wall', 'court']), X = { THREE, cube, quad, tri, geo, V, group, solids, day, snow, addLight, flat: XK?.roof === 'flat', plainWalls: !!XK && !XK.timber, kitName: XK ? opts.kit : null, chimney: XK?.chimney, paper: !!XK?.paper, out: (x, z) => !outK.has(at(Math.floor(x), Math.floor(z))) };
+  if (P.BLDS) { const outK = new Set(['bld', 'lot', 'wall', 'court']), X = { THREE, cube, quad, tri, geo, V, group, solids, day, snow, addLight, flat: XK?.roof === 'flat', plainWalls: !!XK && !XK.timber, kitName: XK ? opts.kit : null, era: XK?.name || null, chimney: XK?.chimney, paper: !!XK?.paper, out: (x, z) => !outK.has(at(Math.floor(x), Math.floor(z))) };
     for (const b of P.BLDS) { yield; Bk.setLift(bPlat.get(b.id) ?? 0); swapIn([ownNames.get('b' + b.id), b.type], [b.x0, b.y0, b.W, b.H, (b.f || 's').toUpperCase()]);
       try { if (b.type === 'tenterground') { const cs = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (P.apr[I(x, y)] === b.id && P.g[I(x, y)] === 'yardC') cs.push([x, y]); buildTenter(b, X, cs); }
         else if (b.monument || !b.planner) buildCross(b, X);
@@ -1541,6 +1593,19 @@ function* raiseWorld(spec, day, season, arriveAt) {
           for (let k = 0; k < 8; k++) cube('wood', cx + .75, g0 + k * .5, cz + .82, cx + 1.05, g0 + k * .5 + .05, cz + .9, 16, 16, ''); }
         else if (kind === 'pagoda') { const w = n / 2 - .5; cube('stone', cx - w - .3, g0, cz - w - .3, cx + w + .3, g0 + .35, cz + w + .3, 32, 32, 'b'); cube('plaster_cream', cx - w, g0 + .35, cz - w, cx + w, g0 + 1.9, cz + w, 32, 32, 'b');
           cube('door', cx - .3, g0 + .35, cz + w, cx + .3, g0 + 1.5, cz + w + .02, 16, 16, ''); towerTop('eastern', { THREE, geo, cube, poly: (k, pts, away) => { const m = pts.reduce((q, p) => q.add(p), new THREE.Vector3()).multiplyScalar(1 / pts.length); quadF(k, pts, m.clone().multiplyScalar(2).sub(away)); } }, g0 + 1.9, cx, cz, w + .2, w + .2, snow); }
+        else if (kind === 'drum') {
+          // the drum tower over the market (eastern panel 2026-12-31: towns there had no piazza and cross; a bell or drum tower stood at the crossing):
+          // a battered brick podium with a gate passage through it, a red-posted hall on top with the drum, two tiers of swept eaves
+          const w = n / 2 - .1, ph = 1.5, w2 = w - .55, Ht = 1.25, rk = snow ? 'roof_snow' : 'roof_slate';
+          cube('brick', cx - w, g0, cz - w, cx + w, g0 + ph, cz + w, 64, 64, 'b'); cube('ashlar', cx - w - .06, g0 + ph - .12, cz - w - .06, cx + w + .06, g0 + ph, cz + w + .06, 32, 32, 'b');
+          for (const sg of [-1, 1]) { cube('wood', cx - .42, g0, cz + sg * w - (sg > 0 ? 0 : .02), cx + .42, g0 + 1.05, cz + sg * w + (sg > 0 ? .02 : 0), 32, 32, ''); geo('wood', new THREE.CylinderGeometry(.42, .42, .02, 12, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(Math.PI / 2), M(cx, g0 + 1.05, cz + sg * (w + .01))); }
+          const hb = g0 + ph; for (const [dx, dz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) cube('cloth_red', cx + dx * w2 - .08, hb, cz + dz * w2 - .08, cx + dx * w2 + .08, hb + Ht, cz + dz * w2 + .08, 16, 16, '');
+          cube('plaster_cream', cx - w2 + .1, hb + Ht * .55, cz - w2 + .1, cx + w2 - .1, hb + Ht, cz + w2 - .1, 32, 32, 'b');
+          geo('cloth_red', new THREE.CylinderGeometry(.34, .34, .5, 14).rotateZ(Math.PI / 2), M(cx, hb + .5, cz)); geo('wood', new THREE.BoxGeometry(.9, .06, .3), M(cx, hb + .2, cz));
+          const tier = (ey, e, top, lift) => { const E = [V(cx - e, ey, cz - e), V(cx + e, ey, cz - e), V(cx + e, ey, cz + e), V(cx - e, ey, cz + e)], T0 = V(cx, top, cz);
+            for (let q = 0; q < 4; q++) sweptSlope((p0, p1, p2, p3) => { quadF(rk, [p0, p1, p2, p3], V(cx, ey + 9, cz).add(p0.clone().sub(V(cx, ey, cz)).multiplyScalar(3))); quadF('beam', [p0, p1, p2, p3].map((p) => p.clone().setY(p.y - .03)), V(cx, -9, cz)); }, E[q], E[(q + 1) % 4], T0, T0, { vw: .15, lift }); };
+          const ey = hb + Ht; tier(ey, w2 + .6, ey + .55, .3); cube('plaster_cream', cx - w2 * .55, ey + .3, cz - w2 * .55, cx + w2 * .55, ey + .95, cz + w2 * .55, 32, 32, 'b'); tier(ey + .9, w2 * .55 + .5, ey + 1.9, .3);
+          geo('gold', new THREE.SphereGeometry(.1, 8, 6), M(cx, ey + 1.95, cz)); }
         else if (kind === 'pavilion') { const w = n / 2 - .6, Ht = 1.8; cube('stone', cx - w - .2, g0, cz - w - .2, cx + w + .2, g0 + .25, cz + w + .2, 32, 32, 'b');
           for (const [dx, dz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) cube('cloth_red', cx + dx * w - .08, g0 + .25, cz + dz * w - .08, cx + dx * w + .08, g0 + .25 + Ht, cz + dz * w + .08, 16, 16, '');
           const e = w + .55, ey = g0 + .25 + Ht, E = [V(cx - e, ey, cz - e), V(cx + e, ey, cz - e), V(cx + e, ey, cz + e), V(cx - e, ey, cz + e)], T0 = V(cx, ey + 1.3, cz);
@@ -1549,7 +1614,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       });
       Bk.setLift(null); solids.push([x + .1, y + .1, x + n - .1, y + n - .1]); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) blockedCell.add(I(x + i, y + j)); placed.push([cx, cz, kind]); };
     let ki = 0; for (const L of SITES) { let kind = KINDS[ki % KINDS.length]; if (kind === 'arcology' && L.y > MH * .45) kind = 'holo'; const n = Math.min(4, L.w, L.d); build1(kind, L.x + Math.floor((L.w - n) / 2), L.y + Math.floor((L.d - n) / 2), n); ki++; }
-    { const sk = { cyber: 'holo', space: 'greenhouse', eastern: 'pavilion', scrap: 'windpump' }[XK.name];   // one on the square itself, where every visit sees it
+    { const sk = { cyber: 'holo', space: 'greenhouse', eastern: 'drum', scrap: 'windpump' }[XK.name];   // one on the square itself, where every visit sees it
       if (sqFeat) build1(sqFeat[2], sqFeat[0], sqFeat[1], 3); else if (sk) { const n = 3, okSq = (x, y) => { for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) if (at(x + i, y + j) !== 'square') return false; return !solids.some(([a, b, c, d]) => a < x + n + .5 && c > x - .5 && b < y + n + .5 && d > y - .5) && !nearDoor(x + n / 2, y + n / 2, 2.2); };
         let best = null, bd = 1e9; for (let y = 1; y < MH - 4; y++) for (let x = 1; x < MW - 4; x++) if (okSq(x, y)) { const d = Math.abs(Math.hypot(x + 1.5 - (P.mx + 1), y + 1.5 - P.ey) - 4); if (d < bd) { bd = d; best = [x, y]; } }
         if (best) build1(sk, best[0], best[1], n); } }
@@ -1578,7 +1643,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
       if (dy) g.translate(0, dy, 0); if (a && !done.has(a)) { done.add(a); a[1] += dy; } } }
   for (const [k, geos] of Object.entries(Bk.B)) { yield; for (const g of geos) { const lim = g.userData.whole ? 99 : /^(cloth|iron|lamp)/.test(k) ? 1.4 : /^ashlar/.test(k) ? .45 : 0; let a = g.userData.anc; if (!a) { g.computeBoundingBox(); bb.copy(g.boundingBox); bb.getCenter(bc); bb.getSize(bs); a = [bc.x, bc.y, bc.z, bs.length() / 2]; }
     const n = g.attributes.position.count, arr = new Float32Array(n * 4), w = a[3] <= lim ? -(a[3] + .01) : 1; for (let i = 0; i < n; i++) arr.set([a[0], a[1], a[2], w], i * 4); g.setAttribute('aAnc', new THREE.BufferAttribute(arr, 4)); } }
-  for (const [k, geos] of Object.entries(Bk.B)) { yield; const m = new THREE.Mesh(mergeGeometries(geos), Mt[k] || Mt.stone); m.customDepthMaterial = depthSee; m.castShadow = k !== 'glass' && k !== 'glass_lit' && k !== 'lamp' && k !== 'stained' && k !== 'floor'; m.receiveShadow = k !== 'floor'; scene.add(m); geos.length = 0; }   // the pieces are merged: kept, they held 138 MB for as long as the town stood
+  const tintMat = (k) => { const base = Mt[k.slice(0, -2)] || Mt.stone, key = k; if (Mt[key]) return Mt[key]; const m = base.clone(); m.vertexColors = true; m.onBeforeCompile = base.onBeforeCompile; return (Mt[key] = m); };
+  for (const [k, geos] of Object.entries(Bk.B)) { yield; const m = new THREE.Mesh(mergeGeometries(geos), k.endsWith('~t') ? tintMat(k) : Mt[k] || Mt.stone); m.customDepthMaterial = depthSee; m.castShadow = k !== 'glass' && k !== 'glass_lit' && k !== 'lamp' && k !== 'stained' && k !== 'floor'; m.receiveShadow = k !== 'floor'; scene.add(m); geos.length = 0; }   // the pieces are merged: kept, they held 138 MB for as long as the town stood
   // see-through for the Blender props too (trees in front of the party)
   const seen = new Map(), see = (m) => { if (!seen.has(m)) { const c = seeThrough(m.clone()); seen.set(m, c); } return seen.get(m); };
   for (const g of props) g.traverse((o) => { if (o.isMesh) { o.material = Array.isArray(o.material) ? o.material.map(see) : see(o.material); if (!o.customDepthMaterial) o.customDepthMaterial = depthSee; } });

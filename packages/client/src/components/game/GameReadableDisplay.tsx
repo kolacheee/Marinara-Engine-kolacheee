@@ -112,6 +112,31 @@ const BOOK_STYLES = [
   },
 ];
 
+/** Runs of `| a | b |` lines as a table: price lists and timetables come that way. Works on text that is escaped already. */
+function tablesToHtml(text: string): string {
+  return text.replace(/(?:^[ \t]*\|.*\|[ \t]*(?:\n|$)){2,}/gm, (block) => {
+    const rows = block
+      .trim()
+      .split("\n")
+      .map((line) =>
+        line
+          .trim()
+          .slice(1, -1)
+          .split("|")
+          .map((cell) => cell.trim()),
+      );
+    const rule = rows.findIndex((cells) => cells.every((cell) => /^:?-+:?$/.test(cell)));
+    const html = rows
+      .flatMap((cells, index) => {
+        if (index === rule) return [];
+        const tag = index < rule ? "th" : "td";
+        return [`<tr>${cells.map((cell) => `<${tag}>${cell}</${tag}>`).join("")}</tr>`];
+      })
+      .join("");
+    return `<table>${html}</table>`;
+  });
+}
+
 /** Deterministic hash to pick a consistent style for the same content */
 function simpleHash(str: string): number {
   let hash = 0;
@@ -141,17 +166,15 @@ export function GameReadableDisplay({ type, content, onClose }: GameReadableDisp
   }, [onClose]);
 
   const formattedContent = useMemo(() => {
-    const html = content
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
+    const escaped = content.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const html = tablesToHtml(escaped)
       .replace(/(^|\n)[ \t]*-#(?:[ \t]+([^\n]*))?(?=\n|$)/g, '$1<small class="mari-md-subtext">$2</small>')
       .replace(/\*\*(.+?)\*\*/gs, "<strong>$1</strong>")
       .replace(/__(.+?)__/gs, '<u class="mari-md-underline">$1</u>')
       .replace(/\*(.+?)\*/gs, "<em>$1</em>")
       .replace(/\n/g, "<br />");
     return DOMPurify.sanitize(html, {
-      ALLOWED_TAGS: ["strong", "em", "u", "small", "br"],
+      ALLOWED_TAGS: ["strong", "em", "u", "small", "br", "table", "tbody", "tr", "th", "td"],
       ALLOWED_ATTR: ["class"],
     });
   }, [content]);
@@ -189,7 +212,10 @@ export function GameReadableDisplay({ type, content, onClose }: GameReadableDisp
 
         <div className="flex-1 overflow-y-auto px-6 py-4 [overflow-wrap:anywhere]">
           <div
-            className={cn("whitespace-pre-wrap", style.inner)}
+            className={cn(
+              "whitespace-pre-wrap [&_table]:my-2 [&_table]:w-full [&_table]:border-collapse [&_td]:border-t [&_td]:border-current/25 [&_td]:px-2 [&_td]:py-1 [&_th]:px-2 [&_th]:py-1 [&_th]:text-left",
+              style.inner,
+            )}
             dangerouslySetInnerHTML={{ __html: formattedContent }}
           />
         </div>

@@ -28,6 +28,8 @@ import {
   defaultRulesetSheetBuild,
   evaluateRulesetSheet,
   readRulesetLive,
+  rulesetAdvancementDue,
+  rulesetDefenseNow,
   RULESET_PROGRESS_MAX,
   rulesetKeptCalls,
   rulesetKeptForm,
@@ -697,6 +699,7 @@ export function GameRulesetSheet({
   }, [definition.rests, resolved.pools]);
 
   // Read again whenever the sheet changes, since a spent slot or a used counter changes the offer.
+  // The asker is made anew with every render of the game, so what was changed is judged by the sheet itself.
   const settledForOffers = readOnly || inFight;
   // By what the sheet says, not by identity: the game screen builds these props anew on every refresh, and each one
   // asked the server again.
@@ -767,6 +770,10 @@ export function GameRulesetSheet({
     return groups;
   }, [resolved.pools]);
 
+  // Enough earned for the next level (1.929).
+  const due = useMemo(() => rulesetAdvancementDue(definition, build, live, items), [definition, build, live, items]);
+  // Its defense with what they have on them now (Mage Armor), as a fight reads it.
+  const guarded = useMemo(() => rulesetDefenseNow(definition, build, live, items), [definition, build, live, items]);
   const { fields: summaryFields, derived: summaryDerived } = rulesetSheetSummaryShown(definition, build);
   const untrainedTier = definition.resolution.proficiencyTiers[0]?.id;
   // Practice toward the next rank (1.829), on a trained skill below the top rank.
@@ -903,10 +910,22 @@ export function GameRulesetSheet({
             <button
               type="button"
               onClick={startEditing}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1 text-[0.6875rem] text-[var(--foreground)] transition-colors hover:bg-[var(--accent)]"
+              title={
+                due
+                  ? localizeUi("game.ruleset.advancement.dueHow", {
+                      label: text(due.label),
+                      have: due.have,
+                      need: due.need,
+                    })
+                  : undefined
+              }
+              data-level-due={due ? "" : undefined}
+              className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 text-[0.6875rem] text-[var(--foreground)] transition-colors hover:bg-[var(--accent)] ${
+                due ? "border-[var(--primary)] font-semibold" : "border-[var(--border)]"
+              }`}
             >
-              <Pencil size={12} aria-hidden="true" />
-              {localizeUi("game.ruleset.sheet.edit")}
+              {due ? <Sparkles size={12} aria-hidden="true" /> : <Pencil size={12} aria-hidden="true" />}
+              {localizeUi(due ? "game.ruleset.advancement.due" : "game.ruleset.sheet.edit")}
             </button>
           </div>
         )}
@@ -922,6 +941,15 @@ export function GameRulesetSheet({
               {draftNotice}
             </p>
           )}
+          {due && (
+            <p className="text-[0.6875rem] text-[var(--muted-foreground)]">
+              {localizeUi("game.ruleset.advancement.dueHow", {
+                label: text(due.label),
+                have: due.have,
+                need: due.need,
+              })}
+            </p>
+          )}
           <RulesetSheetEditor
             definition={definition}
             layerOptions={layerOptions}
@@ -929,6 +957,7 @@ export function GameRulesetSheet({
             onChange={(next) => setDraft({ ...draft, envelope: next })}
             live={live}
             items={items}
+            levelUp={!!due}
           />
           <div className="flex flex-wrap gap-2">
             <button
@@ -1020,7 +1049,16 @@ export function GameRulesetSheet({
                         {text(entry.label)}
                       </span>
                       <span className="text-xs font-semibold tabular-nums text-[var(--foreground)]">
-                        {signedText(evaluated.derived[entry.id] ?? 0, entry.signed)}
+                        {guarded?.derived === entry.id ? (
+                          <span title={guarded.from.map((name) => text(name)).join(", ")} data-defense-now>
+                            {signedText(guarded.value, entry.signed)}
+                            <span className="block truncate font-normal text-[var(--muted-foreground)]">
+                              {guarded.from.map((name) => text(name)).join(", ")}
+                            </span>
+                          </span>
+                        ) : (
+                          signedText(evaluated.derived[entry.id] ?? 0, entry.signed)
+                        )}
                       </span>
                     </div>
                   ))}

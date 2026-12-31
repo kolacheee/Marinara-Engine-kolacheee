@@ -270,6 +270,8 @@ for (const kit of WORLD_STARTER_KITS) {
   const meta = { gameSetupConfig: { marinaraClasses: true, genre: "fantasy" }, gameWorldKit: { id: "high_fantasy" } };
   const spawns = regionSpawnGame(game, meta, tagged)!;
   assert.deepEqual(worldRegionBand(spawns.game, town.at), { low: 15, high: 18 });
+  // A cozy world has none.
+  assert.equal(regionSpawnGame({ ...game, edits: { editsVersion: 1, cozy: true } }, meta, tagged), null);
 }
 
 console.log("region spawns: ok");

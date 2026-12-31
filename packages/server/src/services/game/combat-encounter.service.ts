@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { standingMessages } from "./checkpoint.service.js";
 import { isActiveGameFighter } from "./game-party-roster.js";
 
 // The work behind the combat encounter routes: setting a fight up, a turn of a model-run fight, and its summary.
@@ -127,6 +129,17 @@ export interface EncounterAnswer {
 
 const toAnswer = (body: unknown, status = 200): EncounterAnswer => ({ status, body });
 
+/** What a fight was set up from: the story it was read in and who the Engine says is in it. */
+export function fightSetupKey(parts: readonly unknown[]): string {
+  return createHash("sha256").update(JSON.stringify(parts)).digest("hex");
+}
+
+/** The model's answer a fight from the same story was set up with, or null. */
+export function keptFightSetup(meta: Record<string, unknown> | null, key: string): string | null {
+  const kept = meta?.gameFightSetup as { key?: unknown; answer?: unknown } | null | undefined;
+  return kept?.key === key && typeof kept.answer === "string" && kept.answer ? kept.answer : null;
+}
+
 export function createCombatEncounters(db: DB) {
   const chats = createChatsStorage(db);
   const connections = createConnectionsStorage(db);
@@ -252,7 +265,8 @@ export function createCombatEncounters(db: DB) {
       );
       const spellbookCtx = await loadSpellbookContext(lbStorage, spellbookId);
 
-      const chatMessages = await chats.listMessages(chatId);
+      const allMessages = await chats.listMessages(chatId);
+      const chatMessages = standingMessages(allMessages);
       const depth = settings.historyDepth || 8;
       const recentMsgs: ChatMessage[] = chatMessages.slice(-depth).map((m: any) => ({
         role: (m.role === "narrator" ? "system" : m.role) as "user" | "assistant" | "system",
@@ -272,7 +286,7 @@ export function createCombatEncounters(db: DB) {
             string | undefined;
         const liveRow = await gsStorage.getForGeneration(chatId, {
           preferLatestVisible: true,
-          visibleAnchor: resolveVisibleGameStateAnchor(chatMessages),
+          visibleAnchor: resolveVisibleGameStateAnchor(allMessages),
         });
         rulesetBrief = await encounterRulesetBrief(
           resolved.definition,
@@ -453,7 +467,24 @@ export function createCombatEncounters(db: DB) {
         return { answer, cutOff };
       };
       const effort = storedOptions.reasoningEffort;
-      let asked = await ask(effort && COMBAT_BLUEPRINT_EFFORT_CAPPED.has(effort) ? "medium" : effort);
+      // A fight begun again from the same story (its save loaded, a lost one tried again) has the same people in it:
+      // the answer it was set up with stands, and nobody waits for another. Without a ruleset the party's numbers come
+      // from that answer too, so there the state it was told has to be the same as well.
+      const setupKey = fightSetupKey([
+        combatStyle ?? "",
+        normalizeGameDifficulty(setupConfig?.difficulty),
+        personaName,
+        characterIds,
+        recentMsgs,
+        storyOpponents ?? wildOpponents ?? toldFoes ?? null,
+        fightRuleset ? fightRuleset.definition.id : gameStateCtx,
+      ]);
+      const told = recentMsgs.some((one) => one.role === "assistant");
+      const kept = told ? keptFightSetup(chatMeta, setupKey) : null;
+      if (kept) logger.info("[game/combat:init] chatId=%s begins again as it was set up", chatId);
+      let asked = kept
+        ? { answer: { content: kept }, cutOff: false }
+        : await ask(effort && COMBAT_BLUEPRINT_EFFORT_CAPPED.has(effort) ? "medium" : effort);
       if (asked.cutOff && effort && effort !== "none") asked = await ask("none");
       const result = asked.answer;
       debugLog(
@@ -673,9 +704,11 @@ export function createCombatEncounters(db: DB) {
             ? (current.gameCharacterCards as Array<Record<string, unknown>>)
             : [];
           const written = cardsWithFreshTemperaments(cards, keptTemperaments.fresh);
-          return written.changed
-            ? { encounterActive: true, gameCharacterCards: written.cards }
-            : { encounterActive: true };
+          return {
+            encounterActive: true,
+            ...(written.changed ? { gameCharacterCards: written.cards } : {}),
+            ...(kept || !told ? {} : { gameFightSetup: { key: setupKey, answer: result.content } }),
+          };
         },
         { touchUpdatedAt: false },
       );
@@ -719,7 +752,7 @@ export function createCombatEncounters(db: DB) {
       );
       const spellbookCtx = await loadSpellbookContext(lbStorage, spellbookId);
 
-      const chatMessages = await chats.listMessages(chatId);
+      const chatMessages = standingMessages(await chats.listMessages(chatId));
       const depth = settings.historyDepth || 8;
       const recentMsgs: ChatMessage[] = chatMessages.slice(-depth).map((m: any) => ({
         role: (m.role === "narrator" ? "system" : m.role) as "user" | "assistant" | "system",

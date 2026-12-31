@@ -1627,6 +1627,8 @@ export type RulesetSheetOp =
       dice?: number;
       pool?: string;
       extra?: { sides: number; add: number };
+      /** Tracks it leaves as they are, by id (1.880): a roll of the same reply has just brought them to their end. */
+      keeps?: readonly string[];
       /** How many of each pool's dice to spend first, by pool: a multiclass player's Short rest, which
        *  picks from each of their hit dice. Taken in the rest's own order of pools, before `dice`. */
       diceFrom?: Readonly<Record<string, number>>;
@@ -1718,12 +1720,15 @@ export type RulesetSheetRefusal =
   | "dying-saves-rolled"
   /** A rest of a kind taken again in the reply that took it or the next, or with no time passed on
    *  the game's clock since (two long rests in back-to-back turns). */
+  /** A roll of the same reply had just brought the counter to its end. */
+  | "just-filled"
   | "rested-already"
   | "malformed";
 
 export type RulesetSheetOpResult =
   /** `harmed`: how many times it dealt their health damage by itself, as a day passing may, that left
    *  them at none. */
+  /** `ended`: the counters, by id, that reached an end which does something (1.880), with the number they reached. */
   /** `setsWounded`: it was a rest whose own steps set wounded, where dying is a value. */
   /** `sparesWounded`: it healed them in a way that adds nothing to wounded, where dying is a value. */
   | {
@@ -1734,6 +1739,7 @@ export type RulesetSheetOpResult =
       harmed?: number;
       setsWounded?: true;
       sparesWounded?: true;
+      ended?: Record<string, number>;
     }
   | { ok: false; reason: RulesetSheetRefusal };
 
@@ -1761,7 +1767,7 @@ export const RULESET_SHEET_OP_NAMES = Object.freeze([
 ] as const);
 
 /** How long a `now` summary may get before the tag layer would cut it anyway. */
-const MAX_NOW_LENGTH = 120;
+const MAX_NOW_LENGTH = 400;
 
 function sameName(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -2110,7 +2116,10 @@ export function applyRulesetSheetOp(
       };
     next.pools = pools;
   };
+  /** What each counter this op moved stands at; at its default nothing of it is stored. */
+  const trackNow = new Map<string, number>();
   const setTrack = (track: ResolvedRulesetLive["tracks"][number], value: number): void => {
+    trackNow.set(track.id, value);
     const tracks = next.tracks ?? {};
     if (
       value === (track.start ?? clamp(definitionTrackDefault(definition, track.id) ?? track.min, track.min, track.max))
@@ -2283,14 +2292,12 @@ export function applyRulesetSheetOp(
   };
   /** What a counter that just reached its last number, or its first, does (1.881), and how that is said. A counter
    *  it moves may reach its own end, once each. */
-  const trackEnded = (
-    track: ResolvedRulesetLive["tracks"][number],
-    value: number,
-    through: readonly string[] = [],
-  ): string => {
+  const fired = new Set<string>();
+  const ended: Record<string, number> = {};
+  const trackEnded = (track: ResolvedRulesetLive["tracks"][number], value: number): string => {
     const declared = definition.sheet.live.tracks.find((entry) => entry.id === track.id);
     const end =
-      value === track.value || track.min === track.max || through.includes(track.id)
+      value === track.value || track.min === track.max || fired.has(track.id)
         ? undefined
         : value >= track.max
           ? declared?.atMax
@@ -2298,14 +2305,16 @@ export function applyRulesetSheetOp(
             ? declared?.atMin
             : undefined;
     if (!end) return "";
+    fired.add(track.id);
+    if (end.resets === undefined) ended[track.id] = value;
     const said: string[] = [];
     for (const mark of end.marks ?? []) {
       const other = resolved.tracks.find((entry) => entry.id === mark.track && !entry.wound);
       if (!other) continue;
-      const now = { ...other, value: next.tracks?.[other.id] ?? other.value };
+      const now = { ...other, value: trackNow.get(other.id) ?? other.value };
       const to = clamp(now.value + mark.by, now.min, now.max);
       setTrack(now, to);
-      said.push(`${other.label} ${to}${trackEnded(now, to, [...through, track.id])}`);
+      said.push(`${other.label} ${to}${trackEnded(now, to)}`);
     }
     const state = end.state && resolved.states.find((entry) => entry.id === end.state!.state);
     if (state) {
@@ -2328,6 +2337,7 @@ export function applyRulesetSheetOp(
       now: now.slice(0, MAX_NOW_LENGTH),
       ...(harmed > 0 ? { harmed } : {}),
       ...(setsWounded ? { setsWounded } : {}),
+      ...(Object.keys(ended).length > 0 ? { ended } : {}),
     };
   };
 
@@ -2612,7 +2622,12 @@ export function applyRulesetSheetOp(
   }
 
   if (op.op === "note") {
-    const field = resolved.text.find((entry) => sameName(entry.id, op.field) || sameName(entry.label, op.field));
+    // By its name, or by a part of it that only one of them has: "Bargains" is "Bargains and what is still owed".
+    const said = op.field.trim().toLowerCase();
+    const near = resolved.text.filter((entry) => said.length > 2 && entry.label.toLowerCase().includes(said));
+    const field =
+      resolved.text.find((entry) => sameName(entry.id, op.field) || sameName(entry.label, op.field)) ??
+      (near.length === 1 ? near[0] : undefined);
     if (!field) return { ok: false, reason: "unknown-field" };
     const value = typeof op.value === "string" ? op.value.slice(0, field.maxLength) : "";
     setText(field.id, value);
@@ -2793,7 +2808,7 @@ export function applyRulesetSheetOp(
       definition,
       build,
       current,
-      { op: "rest", rest: rest.id, ...(op.keepTicks ? { keepTicks: true } : {}) },
+      { op: "rest", rest: rest.id, keeps: op.keeps, ...(op.keepTicks ? { keepTicks: true } : {}) },
       roll,
       items,
     );
@@ -2815,7 +2830,14 @@ export function applyRulesetSheetOp(
       items,
     );
     if (!spent.ok) return spent;
-    const after = applyRulesetSheetOp(definition, build, spent.live, { op: "rest", rest: rest.id }, roll, items);
+    const after = applyRulesetSheetOp(
+      definition,
+      build,
+      spent.live,
+      { op: "rest", rest: rest.id, keeps: op.keeps, ...(op.keepTicks ? { keepTicks: true } : {}) },
+      roll,
+      items,
+    );
     return after.ok ? { ...after, now: `${spent.now}; ${after.now}`.slice(0, MAX_NOW_LENGTH) } : after;
   }
 
@@ -2830,6 +2852,14 @@ export function applyRulesetSheetOp(
   const restHealth = restHealthRule && "pool" in restHealthRule ? restHealthRule.pool : undefined;
   let restEvaluated: ReturnType<typeof evaluateRulesetSheet> | undefined;
   for (const step of rest.restore) {
+    // Not with this on them (1.927).
+    const against = step.without?.find((id) => next.conditions?.includes(id));
+    if (against) {
+      const by = definition.sheet.live.conditions.find((one) => one.id === against)?.label ?? against;
+      const pool = [...values.values()].find((one) => one.pool.key === step.pool);
+      if (pool && pool.value < pool.pool.max) changes.push(`${by} prevents ${pool.pool.label} from healing`);
+      continue;
+    }
     // Only while a value off the sheet says so (1.434).
     if (step.when) {
       restEvaluated ??= evaluateRulesetSheet(definition, build);
@@ -2863,7 +2893,7 @@ export function applyRulesetSheetOp(
     }
     if (step.track !== undefined) {
       const entry = trackValues.get(step.track);
-      if (!entry) continue;
+      if (!entry || op.keeps?.includes(step.track)) continue;
       const dying = definition.combat?.dying;
       if (dying?.kind === "value" && step.track === dying.wounded) setsWounded = true;
       const to =
@@ -3188,7 +3218,8 @@ export function rulesetUseHealOutsideFight(
   if (!mechanics?.outsideFight || mechanics.kind !== "heal" || !mechanics.amount) return null;
   const health = definition.combat?.health;
   const pool = health && "pool" in health ? health.pool : undefined;
-  if (!pool) return null;
+  const track = health && "track" in health ? health.track : undefined;
+  if (!pool && !track) return null;
   const [, count, sides, plus] = /^(\d+)d(\d+)([+-]\d+)?$/u.exec(mechanics.amount.dice ?? "") ?? [];
   let amount = (mechanics.amount.flat ?? 0) + Number(plus ?? 0);
   for (let die = 0; die < Number(count ?? 0); die++) {
@@ -3206,6 +3237,32 @@ export function rulesetUseHealOutsideFight(
   }
   const total = Math.max(0, Math.floor(amount));
   if (total === 0) return null;
+  if (!pool) {
+    // Health that is wounds: one is closed for each point, the worst of those it can close first. (Sonnet V20 playtest,
+    // 2026-12-30: two points of blood "mended two levels" and the sheet kept them.)
+    const kinds = definition.sheet.live.tracks.find((one) => one.id === track)?.kinds ?? [];
+    const closes = [...kinds]
+      .filter((kind) => !mechanics.healsKinds || mechanics.healsKinds.includes(kind.id))
+      .sort((a, b) => b.severity - a.severity);
+    let done: RulesetSheetOpResult | null = null;
+    for (let left = total; left > 0; left--) {
+      const now: unknown = done?.ok ? done.live : stored;
+      const marks = readRulesetLive(definition, build, now, items).tracks.find((one) => one.id === track)?.wound?.marks;
+      const kind = closes.find((one) => marks?.some((mark) => mark === one.id));
+      if (!kind) break;
+      const closed = applyRulesetSheetOp(
+        definition,
+        build,
+        now,
+        { op: "damage", track: track!, amount: -1, kind: kind.id },
+        roll,
+        items,
+      );
+      if (!closed.ok) break;
+      done = closed;
+    }
+    return done ?? { ok: false, reason: "cannot-heal" };
+  }
   const healed = applyRulesetSheetOp(definition, build, stored, { op: "restore", pool, amount: total }, roll, items);
   return healed.ok && mechanics.sparesWounded ? { ...healed, sparesWounded: true } : healed;
 }
