@@ -313,7 +313,7 @@ try {
     power: 0.8,
     status: { name: "Corroded", emoji: "", duration: 2, modifier: -2 },
   };
-  const named = await post("/combat/start", { ...body, mechanics: [{ ...blight, interval: -1 }] });
+  const named = await post("/combat/start", { ...body, mechanics: [{ ...blight, interval: "soon" }] });
   assert.equal(named.statusCode, 400);
   assert.match(named.json().error, /^mechanics\.0\.interval: /);
   const start = await post("/combat/start", { ...body, mechanics: [blight] });

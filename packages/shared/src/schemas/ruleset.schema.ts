@@ -8271,6 +8271,9 @@ const catalogMechanicsObject = z
     /** The kinds of harm it closes on a health track that keeps kinds, lightest first (Capability API 1.909); any other
      *  kind is left. A "heal". */
     healsKinds: z.array(sheetId).min(1).max(8).optional(),
+    /** A live track that wears this healing out (Capability API 1.953): each point of it on whoever is healed takes one
+     *  off the `amount`, and each use adds a point. A rest that lowers the track brings the healing back. A "heal". */
+    fades: sheetId.optional(),
     /** In a pool fight it heals as many points or levels as this pool throws successes (Capability API 1.919), against
      *  the per-die `target`, in place of an `amount`. A "heal". */
     healRoll: z
@@ -9292,6 +9295,16 @@ const catalogMechanicsSchema: z.ZodType<
       code: z.ZodIssueCode.custom,
       path: ["healsKinds"],
       message: '"healsKinds" says which harm a heal closes, so it is on a "heal"',
+    });
+  }
+  if (
+    mechanics.fades &&
+    (mechanics.kind !== "heal" || !mechanics.amount || mechanics.sharesHeal || mechanics.healsAll)
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["fades"],
+      message: '"fades" takes from what each target is healed, so it is on a "heal" with an "amount" of its own',
     });
   }
   if (mechanics.healRoll && (mechanics.kind !== "heal" || mechanics.amount || mechanics.healsAll)) {

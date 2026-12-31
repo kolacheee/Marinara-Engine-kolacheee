@@ -1,6 +1,14 @@
 // What the player said they pay on a roll, put on the check the reply asks for. The Game Master told an aspect being
 // invoked and left it out of the check, so nothing was paid and nothing was gained (Sonnet Fate playtest, 2026-12-29).
-import { createSkillCheckTagRegex, parseSkillCheckTagBody, type RulesetDefinition } from "@marinara-engine/shared";
+import {
+  createSkillCheckTagRegex,
+  parseSkillCheckTagBody,
+  rulesetEntryNameColumn,
+  rulesetEntryNamed,
+  type RulesetCatalogEntriesById,
+  type RulesetDefinition,
+  type RulesetSheetBuild,
+} from "@marinara-engine/shared";
 
 const PAYS =
   "(?:spend(?:ing)?|us(?:e|ing)|burn(?:ing)?|pay(?:ing)?|invok(?:e|ing)|call(?:ing)? (?:up)?on|push(?:ing)?)(?!\\p{L})";
@@ -83,6 +91,106 @@ export function withAskedBuy(content: string, definition: RulesetDefinition, sai
     done = true;
     return tag.replace(/\s*\]$/u, buy ? ` buy="${buy}"]` : ` spend="${spend}"]`);
   });
+}
+
+/** A reply in which the power is held back: kept for later, without anybody to use it on, or waiting to hear on whom. */
+const HELD_BACK =
+  /(?<!\p{L})(?:unspent|unused|uncast|(?:no|not|without) (?:a |any )?(?:valid |clear )?targets?|(?:nobody|no one|nothing|no foe|no enemy) (?:is |here |there |in )*(?:sight|range|reach|here|to (?:cast|use|aim|direct|target))|(?:is|are|remains?|stays?|still) (?:still )?(?:prepared|ready|held)|(?:do(?:es)?n['’]t|do(?:es)? not|have ?n['’]t|have not|has ?n['’]t|has not) (?:yet )?(?:cast|spend|spent|use|used|release|released)|(?:who|whom|what|where|which)(?: \p{L}+){0,2} (?:do|will|would|should) you (?:want|wish|like|mean|direct|aim|target|cast|use))(?!\p{L})/iu;
+
+/**
+ * The reply with the power the player says they use paid for, where it tells the use and left it off: "you draw on the
+ * last of your Gnosis", and the sheet kept it (Sonnet Werewolf playtests N45 and N49, 2026-12-31). On the player's own
+ * check where the power helps one, else as a sheet command. Told as something else, or refused, it is left alone.
+ */
+export function withAskedUse(
+  content: string,
+  definition: RulesetDefinition,
+  build: RulesetSheetBuild,
+  catalogs: RulesetCatalogEntriesById,
+  said: string,
+  player: string,
+): string {
+  const prose = content.replace(/\[[^\]]*\]/gu, " ").toLowerCase();
+  for (const { list } of definition.combat?.abilities ?? []) {
+    const rows = build.lists?.[list];
+    const declared = definition.sheet.lists.find((one) => one.id === list);
+    const column = declared && rulesetEntryNameColumn(definition, declared);
+    if (!Array.isArray(rows) || !column) continue;
+    for (const row of rows) {
+      const name = (row as Record<string, unknown> | null)?.[column];
+      if (typeof name !== "string" || !name.trim()) continue;
+      const words = name.match(/\p{L}{4,}/gu) ?? [];
+      if (!words.length || !pays(said, words, words[0]!)) continue;
+      const found = rulesetEntryNamed(definition, build, catalogs, name);
+      const mechanics = found.ok ? found.entry.mechanics : undefined;
+      const pools = (mechanics?.cost ?? []).map(
+        ({ pool }) => definition.sheet.live.pools.find(({ id }) => id === pool)?.label ?? pool,
+      );
+      if (!mechanics || !pools.length) continue;
+      const lower = name.trim().toLowerCase();
+      // Paid for already, by its name or out of its pool.
+      const paid = [...content.matchAll(/\[(?:sheet|skill_check):[^\]]*\]/giu)].some(
+        ([tag]) =>
+          tag.toLowerCase().includes(lower) ||
+          (/\s(?:spend|buy|use)\s*=|\bop\s*=\s*"?(?:spend|use)\b/iu.test(tag) &&
+            (mechanics.cost ?? []).some(
+              ({ pool }, at) => named(tag, pool) || tag.toLowerCase().includes(pools[at]!.toLowerCase()),
+            )),
+      );
+      if (paid) return content;
+      const own = player.trim().toLowerCase();
+      if (mechanics.check) {
+        let done = false;
+        const checked = content.replace(createSkillCheckTagRegex(), (tag: string, body: string | undefined) => {
+          const who = parseSkillCheckTagBody(body ?? "", { bare: true })
+            ?.who?.trim()
+            .toLowerCase();
+          if (done || (who && who !== own && who !== "player" && !own.startsWith(`${who} `))) return tag;
+          if (/\s(?:use|buy|spend|total|result|rolls)\s*=/iu.test(tag)) return tag;
+          done = true;
+          return tag.replace(/\s*\]$/u, ` use="${name.trim()}"]`);
+        });
+        // (the check it helps is the use of it, whether or not the words around it say so: playtest N52)
+        if (done) return checked;
+      }
+      // (the tester's Sleep and Magic Missile with nobody in sight cost their slots, playtest N65)
+      if (HELD_BACK.test(prose)) return content;
+      if (!prose.includes(lower) && !pools.some((pool) => prose.includes(pool.toLowerCase()))) return content;
+      return `${content.trimEnd()}\n[sheet: who="${player.trim()}" op="use" name="${name.trim()}"]`;
+    }
+  }
+  return content;
+}
+
+/** The telling turns the player's own detail down. */
+const TURNED_DOWN =
+  /(?<!\p{L})(?:(?:you|that|this|it) (?:cannot|can['’]t|can not|could not|couldn['’]t|(?:do|does|did)(?:n['’]t| not) (?:fit|hold|work))|(?:is|are|was)(?:n['’]t| not) (?:possible|allowed|true)|(?:declaration|detail|claim) (?:fails|is refused|does not|doesn['’]t))(?!\p{L})/iu;
+
+/**
+ * The reply with the point the player says they spend taken, where it is spent on no roll: a detail of the world declared
+ * for a Fate point was granted, and the point stayed (Fate playtest N69, 2026-12-31). For the tracks a ruleset's purchases
+ * are paid from, and once the checks are rolled: what buys a roll something is taken there.
+ */
+export function withAskedPoint(content: string, definition: RulesetDefinition, said: string, player: string): string {
+  if (/(?<!\p{L})(?:invok|re-?roll|roll again)|\+\s*\d/iu.test(said)) return content;
+  const paidFrom = new Set((definition.resolution.buys ?? []).flatMap(({ track }) => (track ? [track] : [])));
+  for (const { id, label } of definition.sheet.live.tracks) {
+    if (!paidFrom.has(id)) continue;
+    const words =
+      label
+        .toLowerCase()
+        .replace(/s$/u, "")
+        .match(/\p{L}+/gu) ?? [];
+    if (words.length < 2 || !pays(said, words, `${words.join("\\s+")}s?`)) continue;
+    const told = [...content.matchAll(/\[(?:sheet|skill_check):[^\]]*\]/giu)].some(
+      ([tag]) =>
+        /\s(?:bought|buy)\s*=/iu.test(tag) || named(tag, id) || tag.toLowerCase().includes(label.toLowerCase()),
+    );
+    const prose = content.replace(/\[[^\]]*\]/gu, " ");
+    if (told || !prose.trim() || HELD_BACK.test(prose) || TURNED_DOWN.test(prose)) return content;
+    return `${content.trimEnd()}\n[sheet: who="${player.trim()}" op="track" track="${id}" by="-1"]`;
+  }
+  return content;
 }
 
 /**

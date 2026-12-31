@@ -371,10 +371,13 @@ export function RulesetCombatMenu({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [root]);
-  // A window that opens takes the keyboard to its first row, and so does a question put to the player.
+  // A window that opens takes the keyboard to its first row. A question put to the player takes it to the window alone:
+  // Space, pressed to read on, had paid for the first answer (V20 playtest N44, 2026-12-31: a point of Willpower).
   const windowId = view.window && view.options ? view.window.id : tab;
   useEffect(() => {
-    if (windowId) root.current?.querySelector<HTMLElement>(`.${PICK}:not(:disabled)`)?.focus();
+    if (!windowId) return;
+    if (view.window) root.current?.focus();
+    else root.current?.querySelector<HTMLElement>(`.${PICK}:not(:disabled)`)?.focus();
   }, [windowId, root]);
   const distance = view.grid?.distance ?? view.ranges?.distance;
   const nameOf = (id: string | undefined) => view.combatants.find((combatant) => combatant.id === id)?.name ?? "";

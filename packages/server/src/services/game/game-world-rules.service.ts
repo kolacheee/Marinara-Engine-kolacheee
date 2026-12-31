@@ -197,24 +197,58 @@ export async function passGameWorldRules(db: DB, chatId: string): Promise<void> 
   }
 }
 
+/** What the ruleset gives back as a new session begins (`world.clock`, `at: "session"`): on the sheets carried over, and
+ *  told with the next reply. (Fate playtest N66, 2026-12-31: a second session began with the first one's spent points.) */
+export async function gameSessionBegun(db: DB, chatId: string): Promise<void> {
+  const chats = createChatsStorage(db);
+  const found = await gameWorldRules(parseMeta((await chats.getById(chatId))?.metadata));
+  const turns = (found?.rules.clock ?? []).filter((turn) => turn.at === "session");
+  if (!turns.length) return;
+  const lines: string[] = [];
+  const done = await changeGameRulesetSheets(db, chatId, (card) => {
+    const own = turns.filter((turn) => worldRuleFor(turn.who, card.build.fields as Record<string, unknown>));
+    if (own.length)
+      lines.push(`${card.name}: ${own.map((turn) => turn.label ?? turn.rest).join(", ")} (on the sheet already)`);
+    return own.map((turn) => ({ op: "rest", rest: turn.rest }) satisfies RulesetSheetOp);
+  });
+  if (done?.length && lines.length) await chats.patchMetadata(chatId, (fresh) => patchPending(fresh, lines));
+}
+
+/** What a night is that comes too soon after the last one, said behind a name. */
+export const NIGHT_TOO_SOON = "too soon after the last night's rest, nothing came back";
+
 /** A night the party slept: the ruleset's own rest for it, on every sheet it is meant for. What it did, for the player.
  *  (Sonnet Call of Cthulhu playtest, 2026-12-26: a companion hurt in a fight woke up exactly as hurt.) */
-export async function gameNightSlept(db: DB, chatId: string): Promise<string[]> {
+export async function gameNightSlept(db: DB, chatId: string, began?: number): Promise<string[]> {
   const chats = createChatsStorage(db);
   const meta = parseMeta((await chats.getById(chatId))?.metadata);
   const resolved = meta.gameRuleset == null ? null : resolveGameRuleset(meta, await loadRulesetRegistry());
   const nights = resolved?.status === "ok" ? rulesetNights(resolved.definition) : [];
   if (!nights.length) return [];
-  const slept: string[] = [];
-  const done = await changeGameRulesetSheets(db, chatId, (card) => {
-    const night = nights.find((each) => worldRuleFor(each.who, card.build.fields as Record<string, unknown>));
-    if (!night) return [];
-    slept.push(`${card.name}: ${night.label ?? night.rest} (on the sheet already)`);
-    return [{ op: "rest", rest: night.rest }];
-  });
-  if (!done?.length) return [];
-  await chats.patchMetadata(chatId, (fresh) => patchPending(fresh, slept));
-  return done.map((one) => `${one.name}: ${one.now}`);
+  const slept = new Map<string, string>();
+  const soon: string[] = [];
+  const done = await changeGameRulesetSheets(
+    db,
+    chatId,
+    (card) => {
+      const night = nights.find((each) => worldRuleFor(each.who, card.build.fields as Record<string, unknown>));
+      if (!night) return [];
+      slept.set(card.name, `${card.name}: ${night.label ?? night.rest} (on the sheet already)`);
+      return [{ op: "rest", rest: night.rest }];
+    },
+    began === undefined
+      ? undefined
+      : {
+          began,
+          tooSoon: (name) => {
+            slept.set(name, `${name}: ${NIGHT_TOO_SOON}`);
+            soon.push(slept.get(name)!);
+          },
+        },
+  );
+  if (!done?.length && !soon.length) return [];
+  await chats.patchMetadata(chatId, (fresh) => patchPending(fresh, [...slept.values()]));
+  return [...(done ?? []).map((one) => `${one.name}: ${one.now}`), ...soon];
 }
 
 /** The sun on those it harms, for a stretch just walked under the open sky that ends now. A long journey is made by

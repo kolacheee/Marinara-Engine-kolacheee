@@ -73,6 +73,9 @@ export function kindTold(name: string, reply: string): string | undefined {
 
 export function townTold(reply: string, asked: string): TownTold {
   const tag = lastGamePlace([reply]);
+  // Out of the town by the story's word, whatever its name sounds like: "Heron Bank", a river bank, was gone into as a
+  // bank of the town (Pathfinder playtest N56, 2026-12-31).
+  if (tag?.out) return { toward: [], inside: false, leaving: true };
   const scene = tag?.name ? undefined : scenePlace(reply);
   const mapped = [...reply.matchAll(/\[map_update:[^\]]*?\bnew_location\s*=\s*"([^"]+)"/giu)].at(-1)?.[1];
   const done = asked

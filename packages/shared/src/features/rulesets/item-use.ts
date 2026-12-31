@@ -415,7 +415,15 @@ function useHeldRulesetItem(input: RulesetItemUseInput): RulesetItemUseOutcome {
     const healed = use.kind === "heal" ? rolled(use.amount) : null;
     // What its holder's sheet adds (1.271): a Staff of Healing's spellcasting modifier.
     const added = healed && use.amountAdd ? sheetValue(use.amountAdd) : 0;
-    const heal = healed ? { ...healed, total: Math.max(0, healed.total + (Number.isFinite(added) ? added : 0)) } : null;
+    // A point less for each time it was used on them before (1.953): a second painkiller.
+    const fades = healed && definition.sheet.live.tracks.find((track) => track.id === use.fades && !track.kinds);
+    const faded = fades
+      ? (readRulesetLive(definition, user.build, live).tracks.find((track) => track.id === fades.id)?.value ??
+          fades.min) - fades.min
+      : 0;
+    const heal = healed
+      ? { ...healed, total: Math.max(0, healed.total + (Number.isFinite(added) ? added : 0) - faded) }
+      : null;
     if (heal && health) {
       // A wound track clears one mark, as a heal in a fight does; a pool, or a plain track that fills
       // up (1.383), takes the amount.
@@ -445,6 +453,7 @@ function useHeldRulesetItem(input: RulesetItemUseInput): RulesetItemUseOutcome {
       // Only what landed is said: a heal of nothing, or one the sheet refused, says nothing.
       if (now !== undefined) parts.push({ kind: "heal", amount: heal.total, rolls: heal.rolls, now });
     }
+    if (fades) write({ op: "track", track: fades.id, by: 1 });
     const temporary = rolled(use.temporary);
     if (temporary && health && "pool" in health) {
       const now =

@@ -9265,6 +9265,30 @@ function capabilityPackageInstallIssueFor(
   const pools950 = plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.live)?.pools;
   if (!declaresApi(950) && Array.isArray(pools950) && pools950.some((pool) => plainRecord(pool)?.party !== undefined))
     return 'A ruleset whose fighters pay from the party sheet ("party" on a live pool) requires schemaVersion 2 and capabilityApi 1.950 or newer';
+  const clock954 = plainRecord(plainRecord(ruleset)?.world)?.clock;
+  if (!declaresApi(954) && Array.isArray(clock954) && clock954.some((turn) => plainRecord(turn)?.at === "session"))
+    return 'A ruleset whose world clock plays a rest as a session begins (at: "session") requires schemaVersion 2 and capabilityApi 1.954 or newer';
+  const catalogs953 = plainRecord(ruleset)?.catalogs;
+  const fades953 = (mechanics: unknown) => plainRecord(mechanics)?.fades !== undefined;
+  if (
+    !declaresApi(953) &&
+    Array.isArray(catalogs953) &&
+    catalogs953.some((catalog) => {
+      const entries = plainRecord(catalog)?.entries;
+      return (
+        Array.isArray(entries) &&
+        entries.some((entry) => {
+          const item = plainRecord(plainRecord(entry)?.item);
+          return (
+            fades953(plainRecord(entry)?.mechanics) ||
+            fades953(item?.use) ||
+            (Array.isArray(item?.moreUses) && item.moreUses.some((more) => fades953(plainRecord(more)?.use)))
+          );
+        })
+      );
+    })
+  )
+    return 'A ruleset with healing that wears out ("fades") requires schemaVersion 2 and capabilityApi 1.953 or newer';
   const cya952 = plainRecord(plainRecord(ruleset)?.cya);
   if (
     !declaresApi(952) &&

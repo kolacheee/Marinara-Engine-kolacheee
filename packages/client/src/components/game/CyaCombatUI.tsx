@@ -388,7 +388,9 @@ function CyaSide({
     <section ref={row} className={cn("gm-cya-side", side === "foe" ? "is-foes" : "is-party")} aria-label={label}>
       {units.map((unit, seat) => {
         // What already stands under the name ("Conceded") is not said again as a condition.
-        const out = unit.out ? t(`game.cya.out.${unit.out}`) : "";
+        // (whoever the end of a lost fight left alive after all is no longer called dead)
+        const lies = unit.spared && (unit.out === "dead" || unit.out === "dying") ? "down" : unit.out;
+        const out = lies ? t(`game.cya.out.${lies}`) : "";
         const marks = unit.marks.filter((mark) => text(mark).toLowerCase() !== out.toLowerCase());
         return (
           <article

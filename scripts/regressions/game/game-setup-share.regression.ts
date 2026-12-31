@@ -368,7 +368,8 @@ assert.throws(
     const changed = reopenedGameSetupMetadata(stored, { ...submitted, gmVoice: picked }, madeWorld, true);
     assert.deepEqual(setupGmVoice(changed.gameGmVoice), picked);
     assert.deepEqual(changed.gameSetupConfig.gmVoice, picked);
-    assert.equal(changed.gameSetupConfig.setting, madeWorld ? submitted.setting : stored.setting);
+    assert.equal(changed.gameSetupConfig.setting, submitted.setting);
+    assert.equal(changed.gameSetupConfig.tone, submitted.tone);
     const reset = reopenedGameSetupMetadata(stored, submitted, madeWorld, true);
     assert.equal(reset.gameGmVoice, null);
     assert.equal(reset.gameSetupConfig.gmVoice, undefined);

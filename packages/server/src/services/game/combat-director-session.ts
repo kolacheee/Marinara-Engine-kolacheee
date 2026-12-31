@@ -200,6 +200,7 @@ const IDEA_REFUSALS = {
   failed: "The game could not turn that into an action. Describe it differently.",
   cannot_act: "This character cannot act right now.",
   no_time: "This character has nothing left this turn to try that with.",
+  no_way: "That can't be done from where this character stands.",
   nobody: "Nobody on your side needs that kind of help right now.",
 } as const;
 
@@ -2092,8 +2093,11 @@ export function createCombatDirectorSessions(
         rulesetTakeIdea({ ...fight.encounter, combatants: [said] }, job.unitId, () => structuredClone(made));
       // Help for nobody who needs it, or nothing the turn has left to do it with, is said rather than left unseen.
       const menu = rulesetMenuEncounter(ruleset, fight);
-      const offered = rulesetCombatOptions(ruleset, menu, job.unitId).find((one) => one.id === made.id);
-      if (!offered) return { refusal: ideaRefused("no_time") };
+      const options = rulesetCombatOptions(ruleset, menu, job.unitId);
+      const offered = options.find((one) => one.id === made.id);
+      // (nobody in reach is another matter than a spent turn: Werewolf playtest N60, 2026-12-31)
+      if (!offered)
+        return { refusal: ideaRefused(options.some((one) => one.budget === made.budget) ? "no_way" : "no_time") };
       if (made.targets.side === "ally" && !rulesetOptionTargets(ruleset, menu, job.unitId, offered).length)
         return { refusal: ideaRefused("nobody") };
       current.state.requests = [...current.state.requests, input.requestId].slice(-256);

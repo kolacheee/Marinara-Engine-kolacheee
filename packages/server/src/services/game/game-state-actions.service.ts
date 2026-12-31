@@ -13,6 +13,7 @@ import {
   rulesetRestMinutes,
   gameDungeonMapFromMetadata,
   type GameNpc,
+  lastGamePlace,
 } from "@marinara-engine/shared";
 import {
   resolveChatSkillCheck,
@@ -169,7 +170,9 @@ export function createGameStateActions(db: DB) {
         gameActiveState: validatedState,
         ...(enteringCombat ? { gameFightOwed: null } : untold ? { gameFightOwed: fightOwed(untold, true) } : {}),
         // A narrated fight has no screen that ends it: leaving combat does, and its save goes with it.
-        ...(validatedState !== "combat" && narratedFightOn(current) ? { gameCombatState: null } : {}),
+        ...(validatedState !== "combat" && narratedFightOn(current)
+          ? { gameCombatState: null, ...(current.gameDmFight ? { gameDmFight: null } : {}) }
+          : {}),
       };
     });
 
@@ -206,7 +209,8 @@ export function createGameStateActions(db: DB) {
             messageId: snap.messageId,
             label: validatedState === "combat" ? "Combat started" : "Combat ended",
             triggerType: validatedState === "combat" ? "combat_start" : "combat_end",
-            location: snap.location,
+            // (a reply can leave one place and meet the foe at the next)
+            location: (last && lastGamePlace([last.content])?.name) || snap.location,
             gameState: validatedState,
             weather: snap.weather,
             timeOfDay: snap.time,

@@ -2781,8 +2781,14 @@ export function resolveSkillCheckWithContext(
             result,
           )
         : undefined;
+    // A check asked for by the id of what is rolled is shown under its name ("sanity_check", playtest N58).
+    const { skills, saves, abilities } = context.ruleset.definition.sheet;
+    const named = result.skill.includes("_")
+      ? [...skills, ...saves, ...abilities].find(({ id }) => id === result.skill.trim().toLowerCase())?.label
+      : undefined;
     return {
       ...result,
+      ...(named ? { skill: named } : {}),
       ...(label ? { dcLabel: label.slice(0, 40) } : {}),
       ...(damage ? { damage: damage.slice(0, 80) } : {}),
     };

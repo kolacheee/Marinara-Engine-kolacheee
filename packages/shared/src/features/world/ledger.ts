@@ -115,7 +115,7 @@ export interface WorldLedgerEntry {
   days?: string;
   /** Time passing within a day: how many hours, 1 to 23. The clock takes it; the world's own business does not. */
   hours?: string;
-  /** The same in minutes, 1 to 59: a taxi ride, a wait for a bus. */
+  /** The same in minutes, less than a day: a taxi ride, a wait for a bus. */
   minutes?: string;
   /** Something the Game Master narrates beyond the party, of a kind of change (`kind`). */
   event?: string;
@@ -660,7 +660,7 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
     if (entry.minutes !== undefined && !entry.deed) {
       const minutes = Math.round(Number(entry.minutes));
       if (!Number.isFinite(minutes) || minutes < 1) return refuse("unreadable");
-      entry.minutes = String(Math.min(59, minutes));
+      entry.minutes = String(Math.min(1439, minutes));
       ledger.push(entry);
       return serialize(entry, { result: "ok" });
     }

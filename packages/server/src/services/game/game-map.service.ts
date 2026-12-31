@@ -87,6 +87,7 @@ import {
   updateGameMapBinding,
 } from "../spatial-context/game-map-binding.js";
 import { parseStoredSpatialDefinition } from "../spatial-context/state-resolution.js";
+import { systemMessageWithTexts } from "../generation/prompt-texts.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { createConnectionsStorage } from "../storage/connections.storage.js";
 import { createGameStateStorage } from "../storage/game-state.storage.js";
@@ -139,10 +140,11 @@ export function createGameMaps(db: DB) {
     const provider = await createGameMainProvider(connections, conn, baseUrl);
 
     const messages: ChatMessage[] = [
-      {
-        role: "system",
-        content: buildMapGenerationPrompt(locationType, mapContext, gameWorldBattlefields(parseMeta(chat.metadata))),
-      },
+      // The context stands before the rules: on a small window its oldest part gives way, not the rules.
+      systemMessageWithTexts(
+        buildMapGenerationPrompt(locationType, mapContext, gameWorldBattlefields(parseMeta(chat.metadata))),
+        [{ text: mapContext, keepEnd: true }],
+      ),
       { role: "user", content: "Generate the map." },
     ];
 

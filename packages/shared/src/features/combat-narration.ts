@@ -103,6 +103,9 @@ export function rulesetNarrationBeats(
   let open: (CombatNarrationBeat & { seq: number }) | null = null;
   let openTarget = "";
   let hurt = false;
+  // What symbols bought is no blow of its own: "It costs strength" was told as a strike landing square (Genesys playtest
+  // N42, 2026-12-31).
+  const bought = new Set(entries.flatMap(({ event }) => (event.type === "symbol-spend" ? [event.label] : [])));
   for (const { seq, event } of entries) {
     if (event.type === "attack") {
       const actor = name(event.actorId);
@@ -134,7 +137,7 @@ export function rulesetNarrationBeats(
         if (event.adjust === "vulnerable") open.effect = "strong";
         else if (event.adjust === "resist") open.effect = "weak";
         else if (event.adjust === "immune") open.effect = "immune";
-      } else if (event.sourceId && event.label && name(event.sourceId) && event.dealt > 0) {
+      } else if (event.sourceId && event.label && !bought.has(event.label) && name(event.sourceId) && event.dealt > 0) {
         open = {
           seq,
           id: `s${seq}`,

@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { createAnnouncedInventory } from "../../packages/client/src/lib/announced-inventory.js";
 import { gameInventoryRefusalKeys } from "../../packages/client/src/lib/game-inventory-refusal.js";
 
 const locale = JSON.parse(
@@ -66,4 +67,20 @@ for (const action of ["buy", "sell"] as const) {
     assert.ok(locale[keys.reason], keys.reason);
   }
 }
+// Read again after the page was loaded again, a reply announces only what it had not yet.
+const kept = new Map<string, string>();
+const storage = () => ({
+  getItem: (key: string) => kept.get(key) ?? null,
+  setItem: (key: string, value: string) => void kept.set(key, value),
+});
+const horse = { action: "buy", item: "Riding horse", ok: false };
+const bread = { action: "buy", item: "Bread", ok: true };
+const first = createAnnouncedInventory(storage);
+assert.deepEqual(first("a:1", [horse]), [horse]);
+assert.deepEqual(first("a:1", [bread, bread]), [bread, bread], "bought twice, said twice");
+const reloaded = createAnnouncedInventory(storage);
+assert.deepEqual(reloaded("a:1", [horse, bread]), []);
+assert.deepEqual(reloaded("a:1", [bread, bread]), [bread], "the third one is new");
+assert.deepEqual(createAnnouncedInventory(storage)("a:1", [horse]), [], "and so after a second time");
+assert.deepEqual(reloaded("a:2", [horse]), [horse], "another reply is news");
 console.log("Inventory refusals: a refused buy or sale is told, in words, and nothing else is.");

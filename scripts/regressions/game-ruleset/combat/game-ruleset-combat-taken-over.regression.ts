@@ -10,6 +10,7 @@ import {
   createRulesetEncounter,
   recoverRulesetAmmo,
   rulesetArmAsTold,
+  rulesetDisarmAsTold,
   rulesetRangeAsNamed,
   rulesetSheetBuildSchema,
   rulesetToldArm,
@@ -63,6 +64,7 @@ const armed = (name: string, blows: string[] = []) => {
   if (told) rulesetArmAsTold(definition, foe, told);
   return foe.actions.filter((action) => action.damage && !action.reaction);
 };
+const labelsOf = (foe: RulesetCombatant) => foe.actions.map((action) => action.label);
 const labels = (name: string, blows?: string[]) => armed(name, blows).map((action) => action.label);
 assert.ok(labels("Bald ghoul").includes("Baseball bat") && labels("Bald ghoul").includes("Pistol"));
 assert.ok(labels("Ghoul with a tire iron").includes("Tire iron"));
@@ -101,6 +103,16 @@ for (const name of ["Stun baton guard", "Fomor guard (baton)"]) {
 }
 assert.equal(rulesetToldArm("Pistol guard")?.name, "Pistol");
 assert.equal(rulesetToldArm("Iron Guard"), undefined);
+// ── Told as unarmed, it leaves its weapons at home, and keeps them where it has no other blow ──
+{
+  const thug = fighter(definition);
+  thug.actions = thug.actions.filter((action) => action.label === "Baseball bat");
+  rulesetDisarmAsTold(thug);
+  assert.deepEqual(labelsOf(thug), ["Baseball bat"]);
+  thug.actions.push({ ...structuredClone(thug.actions[0]!), id: "fist", label: "Fist", bare: true });
+  rulesetDisarmAsTold(thug);
+  assert.deepEqual(labelsOf(thug), ["Fist"]);
+}
 // ── A made-up gun is fired from afar, by its name ──
 const shoots = (label: string) => {
   const foe = fighter(definition);

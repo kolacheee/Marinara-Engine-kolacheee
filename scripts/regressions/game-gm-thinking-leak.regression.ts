@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { extractLeadingThinkingBlocks, unclosedThinking } from "../../packages/shared/src/utils/thinking-tags.js";
 import { buildGmFormatReminder } from "../../packages/server/src/services/game/gm-prompts.js";
 import { thinkingOnlyReplyPromotable } from "../../packages/server/src/services/generation/empty-response-reason.js";
-import { extractLeadingGmPlanning, stripStrayRuleLines } from "../../packages/server/src/services/game/gm-planning.js";
+import {
+  extractLeadingGmPlanning,
+  stripAskedDice,
+  stripStrayRuleLines,
+} from "../../packages/server/src/services/game/gm-planning.js";
 import { gameBrokenTurn } from "../../packages/server/src/services/game/game-broken-turn.js";
 
 // Game Mode showed the GM's planning as narration. The format reminder told every model to
@@ -208,6 +212,14 @@ assert.equal(
   stripStrayRuleLines("(OOC: rolling Stealth for you.)\n\n---\n\nThe corridor is dark.\n\n***"),
   "(OOC: rolling Stealth for you.)\n\nThe corridor is dark.",
 );
+assert.equal(
+  stripAskedDice(
+    'The hatch groans.\n\nPlease provide the engine\'s Mechanics result so the bounty can be settled.\n\n[skill_check: skill="Mechanics" dc="2"]',
+  ),
+  'The hatch groans.\n\n[skill_check: skill="Mechanics" dc="2"]',
+);
+for (const said of ['"Please provide the papers," the guard says.', "The engine's roar results in silence."])
+  assert.equal(stripAskedDice(said), said);
 assert.equal(stripStrayRuleLines("Rain.\n- - -\nMore rain."), "Rain.\nMore rain.");
 const book = "[Book: Chapter one\n---\nChapter two]\n\nShe closes it.";
 assert.equal(stripStrayRuleLines(book), book);

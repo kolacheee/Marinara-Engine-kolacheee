@@ -121,6 +121,7 @@ try {
     assert.equal((await meta()).gameWorldView, "overworld");
     // A road forty minutes out that the reply put on the map joined to the town is out of it, and a milestone always is;
     // a road merely named is a street (playtest N25, 2026-12-31: "Upland Road" stayed the town's streets on screen).
+    // On a star map it is still on the colony's world, never out in open space.
     for (const [name, days, joined, out] of [
       ["Upland Road", 40 / 1440, true, true],
       ["Abbey Road", 40 / 1440, false, false],
@@ -129,7 +130,7 @@ try {
     ] as const) {
       await chats.patchMetadata(chat.id, { gameWorldView: "town", gameWorldAt: null });
       await createOverworld(db).overworldTripTold(chat.id, name, days, name, [name], joined);
-      assert.equal((await meta()).gameWorldView, out ? "overworld" : "town", `${id}: ${name}`);
+      assert.equal((await meta()).gameWorldView, out && id !== "space_opera" ? "overworld" : "town", `${id}: ${name}`);
     }
     await chats.removeMessage(gone);
     await keepStoryDungeons(db, { chatId: chat.id, messageId: gone, reply: "Nothing." });

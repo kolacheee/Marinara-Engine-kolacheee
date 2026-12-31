@@ -132,6 +132,30 @@ try {
   assert.ok(
     !("line" in ((await overworld.actOverworld(old.id, { kind: "order", item: "Torch", count: 1 })) as object)),
   );
+  // A spot the story put in the town, then told as outside it: the party is out in the land there, in none of the town's
+  // beds (Pathfinder playtest N56, 2026-12-31: a river bank forty minutes out was drawn as a room in the town).
+  for (const added of [false, true]) {
+    const { id: chatId, town, meta } = await game("high_fantasy");
+    const say = (content: string) => chats.createMessage({ chatId, role: "assistant", characterId: null, content });
+    // (a house of their own in that town is no bed out there either)
+    await say(`[world: owned="a small house" place="${town.name}" owner="Hero" how="bought" result="ok"]`);
+    const seen = async () => {
+      const there = await read(chatId);
+      return (there.overworld ?? there).lodging;
+    };
+    assert.ok((await seen())?.home, "a bed of their own in the town");
+    if (added)
+      await say(
+        `[world: fact="place" name="Heron Bank" in="${town.name}" result="ok"] [place: name="${town.name}" result="ok"]`,
+      );
+    await chats.patchMetadata(chatId, { gameWorldView: "town" });
+    await say(`[world: minutes="40" result="ok"] [place: name="Heron Bank" out="yes" result="ok"]`);
+    const names = ["Heron Bank"];
+    await overworld.overworldTripTold(chatId, names[0]!, 40 / 1440, names[0], names, true, true, undefined, true);
+    assert.equal((await meta()).gameWorldView, "overworld", `${added}`);
+    assert.equal((await meta()).gameWorldAt?.place, "Heron Bank");
+    assert.equal(await seen(), undefined, "no bed out there");
+  }
   // A trip told as far as the road leaves the town's streets on the screen (Sonnet cyberpunk playtest, 2026-12-24).
   {
     const { id: chatId, town, towns, meta } = await game("cyberpunk");
@@ -166,6 +190,29 @@ try {
       "The Fox Ford",
     ]);
     assert.equal((await meta()).gameWorldAt.place, "The Fox Ford");
+    // out of the town from a spot kept inside it: the streets leave the screen too (Trophy Dark playtest N41, 2026-12-31)
+    await chats.patchMetadata(chatId, {
+      gameWorldView: "town",
+      gameWorldAt: { ...town.at, near: town.id, place: "North Stile" },
+    });
+    await overworld.overworldTripTold(chatId, "The White Cuts", 0, undefined, [], true, false, undefined, true);
+    const cuts = await meta();
+    assert.deepEqual([cuts.gameWorldView, cuts.gameWorldAt.place], ["overworld", "The White Cuts"]);
+    assert.ok(cuts.gameWorldAt.x !== town.at.x || cuts.gameWorldAt.y !== town.at.y);
+    // home at a spot the story was in before it left (Genesys playtest N42, 2026-12-31), not at one told outside
+    await chats.createMessage({
+      chatId,
+      role: "assistant",
+      characterId: null,
+      content:
+        '[place: name="Tin Clinic" result="ok"] [place: name="The White Cuts" out="yes" result="ok"] [place: name="The Kiln" result="ok"]',
+    });
+    await overworld.overworldTownTold(chatId, "The Kiln");
+    assert.ok((await meta()).gameWorldAt);
+    await chats.patchMetadata(chatId, () => ({ gameWorldView: "overworld" }));
+    await overworld.overworldTownTold(chatId, "Tin Clinic");
+    assert.equal((await meta()).gameWorldView, "town", "the screen goes in with the story");
+    assert.equal((await meta()).gameWorldAt, null);
   }
 } finally {
   await closeDB();

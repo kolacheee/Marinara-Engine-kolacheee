@@ -26,6 +26,8 @@ const who = z
 /** When on the clock a rule plays. The sun's hours are those of the place and the season. */
 export const RULESET_WORLD_HOURS = ["sunrise", "noon", "sunset", "midnight"] as const;
 export type RulesetWorldHour = (typeof RULESET_WORLD_HOURS)[number];
+/** Or as a new session of the game begins (Capability API 1.954): Fate points come back to Refresh. */
+export const RULESET_WORLD_TURNS = [...RULESET_WORLD_HOURS, "session"] as const;
 
 export const RULESET_WORLD_CLOCK_MAX = 8;
 /** How noticed a secret can become. */
@@ -81,7 +83,7 @@ export const rulesetWorldSchema = z
       .array(
         z
           .object({
-            at: z.enum(RULESET_WORLD_HOURS),
+            at: z.enum(RULESET_WORLD_TURNS),
             /** The ruleset's own rest it plays on the sheet. */
             rest: id,
             who,

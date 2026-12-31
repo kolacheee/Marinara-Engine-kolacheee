@@ -110,7 +110,7 @@ export function rulesetCombatRecapLines(definition: RulesetDefinition, summary: 
       numbers && standing(member) === "dying" ? "" : standing(member),
       numbers,
       member.temp > 0 ? `${member.temp} temporary` : "",
-      ...(member.pools ?? []).map((pool) => `${pool.value} of ${pool.max} ${pool.label} left`),
+      ...(member.pools ?? []).map((pool) => `${pool.value} of ${pool.max} ${pool.label.replace(/ left$/iu, "")} left`),
       said(member, member.conditions),
     ].filter(Boolean);
     const suffix = notes.length > 0 ? ` (${notes.join("; ")})` : "";

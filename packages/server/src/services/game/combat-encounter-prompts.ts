@@ -458,6 +458,7 @@ export function buildInitPrompt(
           : ""
       }\n`
     : `- items: the game's ruleset says what its own items do in a fight, so give no itemEffects.\n`;
+  inst += `- Give no two enemies the same name: of several of one kind, set each apart by one plain thing seen on it, in brackets after the name, such as "Goblin (Torn Ear)" and "Goblin (Red Hood)".\n`;
   inst += `- mechanics: use sparingly. Boss charge attacks should include interval, counterplay, effectType, and a matching dialogueCue with trigger "charge".\n`;
   inst += `- dialogueCues: optional, short, and only for named allies, named enemies, bosses, or important NPCs. Generic unnamed enemies should not get voiced lines.\n`;
   if (ttsEmotionIndicatorsEnabled) {
@@ -515,6 +516,7 @@ export function buildInitPrompt(
     if (ruleset.returning?.length) {
       inst += `- These enemies escaped from an earlier fight, and the Engine saved the state they left in: ${ruleset.returning.join(", ")}. If one of them returns in this fight, write it under exactly that name, never a new name or a new title. The Engine brings it back with the tier and the wounds it had when it left, regardless of anything else you write for it.\n`;
     }
+    inst += `- No weapon: give "unarmed": true to an enemy the story says is unarmed or has only bare hands, and name nothing it holds. Its weapons from the bestiary are then left out of the fight. Leave it out for everybody else.\n`;
     inst += `- Lair: give "inLair": true to an enemy the party is fighting inside its own lair (a dragon in its cave, a lich in its tomb). Its lair then acts each round. Leave it out anywhere else.\n`;
     if (tactical) {
       inst += `- Starting positions on the board: you decide where every enemy starts. Give an enemy "start" when the scene says where it is: "front" or "rear" of its own side, "ahead" (alone, in front of its side), on the party's "flank", "behind" the party, "among" them, or "hidden" in cover. Leave it out to keep it in its side's formation. The players place their own characters, so give a party member "start" ONLY when the story put them somewhere as the fight began (the wizard who walked into the cavern first is at the "front" when the goblins spring); leave it out for everybody else.\n`;

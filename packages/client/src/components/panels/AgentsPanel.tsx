@@ -1876,7 +1876,7 @@ export function TilePacksSection() {
             label={t("game.tilePacks.chooseFor", { family: familyLabel(family) })}
             value={library.selection[family] ?? ""}
             onChange={(next) => choose.mutate({ family, packId: next || null })}
-            className="mari-chrome-field h-8 max-w-[55%] py-0 pl-2.5 pr-7 text-[0.6875rem]"
+            className="mari-chrome-field mari-chrome-field--compact max-w-[55%]"
             options={[
               {
                 value: "",

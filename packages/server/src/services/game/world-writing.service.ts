@@ -57,8 +57,9 @@ export const worldPartWriteSchema = z.object({
   connectionId: z.string().min(1).optional(),
   language: z.string().max(100).optional(),
 });
+import { userMessageWithTexts } from "../generation/prompt-texts.js";
 
-/** At most this many lore batches are read for one world, about 96,000 characters of lore. */
+/** At most this many lore batches are read for one world; the wizard is told how many entries were left. */
 const WORLD_CANON_MAX_BATCHES = 8;
 
 export function createWorldWriting(db: DB) {
@@ -76,7 +77,8 @@ export function createWorldWriting(db: DB) {
     route: string;
     /** The watchdog's name for the call: "Setting kit". */
     title: string;
-    prompt: { system: string; user: string };
+    /** `texts` are the parts of `user` that give way when the window is too small for all of it. */
+    prompt: { system: string; user: string; texts?: string[] };
     notJson: string;
     read: (data: unknown) => { ok: true; value: T } | { ok: false; issues: string[] };
     repair: (issues: string[]) => string;
@@ -102,7 +104,7 @@ export function createWorldWriting(db: DB) {
     const provider = await createGameMainProvider(connections, conn, baseUrl);
     const messages: ChatMessage[] = [
       { role: "system", content: args.prompt.system },
-      { role: "user", content: args.prompt.user },
+      userMessageWithTexts(args.prompt.user, args.prompt.texts ?? []),
     ];
     const overrides: Partial<ChatOptions> = {
       temperature: 0.7,

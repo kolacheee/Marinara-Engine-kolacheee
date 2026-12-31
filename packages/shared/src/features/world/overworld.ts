@@ -238,6 +238,22 @@ export function worldLastListedPlace(
   if (last?.name && names.length - 1 > listed && worldToldInTown(game, last)) {
     const at = worldPlaceByName(game.world, names[listed] ?? "");
     const named = worldTownNamedIn(game, last.name);
+    // A spot told in a town before the party left it is that town's: "Red Cut" with a colony's size, in the capital the
+    // story began in, put the party in the nearest colony (Sonnet Genesys playtest N46, 2026-12-31).
+    const now = last.name.toLowerCase();
+    let back = names.length - 1;
+    while (back > 0 && (names[back - 1] ?? now).toLowerCase() === now) back--;
+    const seen = names.slice(0, back).findIndex((each) => each?.toLowerCase() === now);
+    if (!named && at && at.rank === undefined && seen >= 0 && !tags[seen]!.out) {
+      const from = names
+        .slice(0, seen)
+        .reverse()
+        .find((each) => each && worldPlaceByName(game.world, each));
+      const home = from ? worldPlaceByName(game.world, from) : undefined;
+      // (nowhere told before it, the story was still where it began)
+      if ((!home && !tags.slice(0, seen).some((each) => each.out)) || home?.rank !== undefined)
+        return { name: home?.name, since: new Set([now]) };
+    }
     const settled = game.world.places.filter((place) => fits(place, last.size));
     const town =
       named ??

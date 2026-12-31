@@ -451,7 +451,11 @@ export function marinaraOtherSettingGearNamer(
   };
 }
 
-export function marinaraGameWorldKit(metadata: Record<string, unknown> | null | undefined): WorldKit | null {
+export function marinaraGameWorldKit(
+  metadata: Record<string, unknown> | null | undefined,
+  /** Every kind, also what nobody in the party can wear: a story's smith sells a shield to whoever pays for it. */
+  everyKind = false,
+): WorldKit | null {
   const kit = gameWorldKitFromMetadata(metadata);
   const setup = (metadata?.gameSetupConfig ?? undefined) as { marinaraClasses?: unknown } | undefined;
   if (!kit?.money || setup?.marinaraClasses !== true || metadata?.gameRuleset != null) return kit;
@@ -464,12 +468,14 @@ export function marinaraGameWorldKit(metadata: Record<string, unknown> | null | 
   const last = Math.max(0, kit.sizes.length - 1);
   const from = { small: 0, town: Math.min(1, last), city: last } as const;
   const taken = new Set((kit.shop ?? []).map((thing) => thing.name.trim().toLowerCase()));
-  const wares = marinaraShopCatalog(marinaraGamePartyTier(metadata), place, wearers).flatMap(({ id, size }) => {
-    const price = marinaraItemPriceInCoin(id, place);
-    const name = marinaraItemName(id, place);
-    if (price === null || taken.has(name.toLowerCase())) return [];
-    taken.add(name.toLowerCase());
-    return [{ name, price, from: from[size] }];
-  });
+  const wares = marinaraShopCatalog(marinaraGamePartyTier(metadata), place, everyKind ? [] : wearers).flatMap(
+    ({ id, size }) => {
+      const price = marinaraItemPriceInCoin(id, place);
+      const name = marinaraItemName(id, place);
+      if (price === null || taken.has(name.toLowerCase())) return [];
+      taken.add(name.toLowerCase());
+      return [{ name, price, from: from[size] }];
+    },
+  );
   return { ...kit, shop: [...(kit.shop ?? []), ...wares] };
 }

@@ -1217,6 +1217,8 @@ export interface RulesetCombatAction {
   healsAll?: true;
   /** The kinds of harm it closes on a health track that keeps kinds (1.909). */
   healsKinds?: string[];
+  /** The live track that wears its healing out: a point less for each on the target, and one more there (1.953). */
+  fades?: string;
   /** The pool thrown for what it heals, a point or a level for each success (1.919). */
   healRoll?: { dice: number; target?: number };
   /** Each target won over by a contest of checks instead of a roll or a save (1.565): Telekinesis. */

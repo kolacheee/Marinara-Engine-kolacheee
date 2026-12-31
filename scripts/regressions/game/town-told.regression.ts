@@ -40,6 +40,8 @@ assert.deepEqual(at(`Orla looks up. [map_update: new_location="Guildhall" connec
 ]);
 assert.deepEqual(at(here, "We go to the parish church and look for the priest."), ["Hollin", "b2", true]);
 assert.deepEqual(at("Rain.", "We nod to Hesta and leave the bakehouse, out into the rain."), [null, null, true]);
+// A river bank told as outside the town is no bank to go into (playtest N56).
+assert.deepEqual(at(`[place: name="Heron Bank" out="yes" result="ok"]`, "We go to Heron Bank."), [null, null, true]);
 assert.deepEqual(at("Rain.", "Tomorrow we go to the Guildhall."), [null, null, false]);
 assert.deepEqual(at("Rain.", 'I say "go to the Guildhall" and sit down.'), [null, null, false]);
 assert.deepEqual(at("Rain.", "We make our way back to the church."), [null, "b2", true]);

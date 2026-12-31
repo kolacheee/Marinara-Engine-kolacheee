@@ -114,6 +114,8 @@ export function rollRulesetLootTable(
     }
     if (line.worth === undefined) count = rulesetRolledAmount(line.count, roll);
     if (!found || count < 1) continue;
+    // What it fought with it had once (two gunmen left four pistols, playtest N68).
+    if (blows && line.filter && found.entry.item?.attack && drops.has(found.item)) continue;
     const before = drops.get(found.item)?.count ?? 0;
     drops.set(found.item, {
       item: found.item,

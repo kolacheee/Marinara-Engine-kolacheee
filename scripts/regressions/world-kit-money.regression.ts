@@ -230,6 +230,21 @@ try {
     )!;
     const knife = armedMarket.quote({ item: "a cheap used knife", count: 1, stacks: [] });
     assert.ok(knife.ok && knife.owed > 0 && knife.item, JSON.stringify(knife));
+    // The story's smith sells a shield also to a party with nobody who guards (MRPG playtest N50).
+    const bladeMeta = {
+      gameWorldKit: kitById("high_fantasy"),
+      gameSetupConfig: { marinaraClasses: true },
+      gameCharacterCards: [{ marinara: { activeClass: "blade" } }],
+    };
+    const smith = loadGameKitMarket(
+      worldKitItems(marinaraGameWorldKit(bladeMeta, true))!,
+      (await loadGameInventoryItemBook(db, { chatId: await game(bladeMeta) }, "game-master"))!,
+      { name: "Westford", size: "capital" },
+      null,
+      marinaraGameItemPlace(bladeMeta),
+    )!;
+    const shield = smith.quote({ item: "Buckler", count: 1, stacks: [] });
+    assert.ok(shield.ok && shield.name === "Kite Shield" && shield.owed > 0, JSON.stringify(shield));
     const paid = applyGameInventoryTags(
       '[inventory: action="buy" item="Slice of cherry pie"]',
       [{ id: "m", name: "dollar", item: book.coins.at(-1)!.item, quantity: 50 }],

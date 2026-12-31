@@ -2410,6 +2410,16 @@ function unsealHealth(ctx: RulesetCombatContext, actor: RulesetCombatant, target
   });
 }
 
+/** How far a live track of theirs stands above its least. */
+function trackAbove(ctx: RulesetCombatContext, target: RulesetCombatant, track: string): number {
+  const declared = ctx.definition.sheet.live.tracks.find((entry) => entry.id === track);
+  if (!declared || declared.kinds) return 0;
+  const value = target.sheet
+    ? trackValue(ctx, target, track)
+    : (target.tracks?.[track] ?? declared.default ?? declared.min);
+  return Math.max(0, value - declared.min);
+}
+
 /** A live track moved by levels (1.201), held to its bounds: a sheet's through the sheet's own rules,
  *  anybody else's on the combatant. Raised past what halves their maximum, the health they hold is
  *  held to it; raised to a level that defeats, they are slain. Nothing is put on somebody immune. */
@@ -2419,6 +2429,8 @@ function moveTrack(
   target: RulesetCombatant,
   track: string,
   by: number,
+  /** Bookkeeping, which the log leaves out. */
+  quiet = false,
 ): void {
   const declared = ctx.definition.sheet.live.tracks.find((entry) => entry.id === track);
   if (!declared || declared.kinds) return;
@@ -2432,7 +2444,8 @@ function moveTrack(
   }
   const to = target.sheet ? trackValue(ctx, target, track) : target.tracks![track]!;
   if (to === from) return;
-  ctx.events.push({ type: "track", targetId: target.id, sourceId: actor.id, track, label: declared.label, from, to });
+  if (!quiet)
+    ctx.events.push({ type: "track", targetId: target.id, sourceId: actor.id, track, label: declared.label, from, to });
   // Held to a maximum a level may have halved, as the fight's opening holds it (1.115).
   const health = healthOf(ctx, target);
   if (target.health && target.health.value > health.max) target.health.value = health.max;
@@ -6433,7 +6446,8 @@ function endImmuneConditions(ctx: RulesetCombatContext, target: RulesetCombatant
   );
   for (const condition of ended) {
     if (rulesetCombatConditions(ctx.definition, target).includes(condition))
-      removeCondition(ctx, target, condition, "immune");
+      // ("is immune to Shield Block", of the one whose shield just broke)
+      removeCondition(ctx, target, condition, "recovered");
   }
 }
 
@@ -22158,15 +22172,18 @@ function resolveActionBodyIn(
         : healing && !action.healsMax && healedMax(ctx, target)
           ? maxAmount(healing, extra)
           : heal();
+      // A point less for each time it was used on them before (1.953): a second painkiller.
+      const faded = action.fades ? trackAbove(ctx, target, action.fades) : 0;
       dealHeal(ctx, target, {
         sourceId: actor.id,
         rolls: rolled.rolls,
-        flat: rolled.flat + healAdded,
-        amount: rolled.total + healAdded,
+        flat: rolled.flat + healAdded - faded,
+        amount: rolled.total + healAdded - faded,
         magical: magicalAction(action),
         sparesWounded: action.sparesWounded,
         kinds: action.healsKinds ?? (pool ? woundKinds(ctx) : undefined),
       });
+      if (action.fades) moveTrack(ctx, actor, target, action.fades, 1, true);
       if (healsSelf > 0 && target.id !== actor.id) {
         dealHeal(ctx, actor, { sourceId: actor.id, rolls: [], flat: healsSelf, amount: healsSelf, magical: true });
         healsSelf = 0;

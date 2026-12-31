@@ -88,7 +88,9 @@ export function rulesetCardClass(definition: RulesetDefinition, stored: unknown)
   for (const field of definition.sheet.fields) {
     if (!CALLING.test(field.id)) continue;
     const value = fields[field.id];
-    if (typeof value === "string" && value.trim()) return { class: value.trim() };
+    // (by its name, not its id: "get_of_fenris")
+    if (typeof value === "string" && value.trim())
+      return { class: ("valueLabels" in field && field.valueLabels?.[value]) || value.trim() };
   }
   return {};
 }

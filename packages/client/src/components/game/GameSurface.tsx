@@ -92,6 +92,14 @@ import {
   worldHasMagic,
   gameLifeSkillBook,
   gameLifeSkillsOf,
+  readResolvedInventoryTags,
+  gameDmSettingsFromMetadata,
+  findGameDmAsides,
+  hasGameDmTag,
+  splitGameDmAsides,
+  readGameDmTurn,
+  writeGameDmTurn,
+  readGameDmFight,
 } from "@marinara-engine/shared";
 // Game: Main Surface (rendered by ChatArea when mode === "game")
 // ──────────────────────────────────────────────
@@ -136,6 +144,7 @@ import {
 } from "react";
 import { useTranslation, useTranslation as useUiTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { getMapId, useGameModeStore } from "../../stores/game-mode.store";
 import { useGameAssetStore } from "../../stores/game-asset.store";
@@ -294,6 +303,7 @@ import {
 } from "./game-illustrator-hint";
 import { cn, generateClientId } from "../../lib/utils";
 import { GAME_DIALOG_CLASS, GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
+import { notYetAnnounced } from "../../lib/announced-inventory";
 import { describeGameInventoryRefusal, gameInventoryRefusalKeys } from "../../lib/game-inventory-refusal";
 import { StoryClockStrip, useStoryJournal } from "./StoryClockDial";
 import { ExperienceCreaturePacksContext, FoeAliasesContext } from "./CreatureArt";
@@ -407,6 +417,7 @@ import {
   readRulesetSheetEnvelope,
   readRulesetLive,
   rulesetLateBuys,
+  rulesetMayPush,
   rulesetHealthWords,
   rulesetSheetBuildsByName,
   rulesetSheetHealth,
@@ -420,6 +431,9 @@ import {
 import { GameNarration } from "./GameNarration";
 import { formatNarration } from "./game-narration-format";
 import { GameInput, type TypedForScene } from "./GameInput";
+import type { GameDmAssist } from "./GameDmTools";
+import { askGameDmSettings } from "../../lib/game-dm-settings-ask";
+import type { GameDmFight, GameDmScreenData } from "./GameDmScreen";
 import { GameMapPanel, MobileMapButton } from "./GameMap";
 import { DungeonMiniMap } from "./DungeonMiniMap";
 import { GameProgressClocks } from "./GameProgressClocks";
@@ -453,7 +467,6 @@ import { readSetupDismissed, writeSetupDismissed } from "../../lib/game-setup-di
 import { reopenedGameSetupMetadata } from "../../lib/game-setup-share";
 import { GameStoryboardBackgroundVisual, GameStoryboardInlineViewer } from "./GameStoryboardViewer";
 import { GameVolumeMixer } from "./GameVolumeMixer";
-import { createPortal } from "react-dom";
 import { useOverhaulLook, useOverhaulStore } from "../../stores/overhaul.store";
 import { openLibrarySection } from "../overhaul/library-navigation";
 import { GameMenu } from "./menu/GameMenu";
@@ -698,6 +711,21 @@ function isBrowserSpotifyDeviceName(name: string | null | undefined): boolean {
 function isPersonalMobileSpotifyDeviceType(type: string | null | undefined): boolean {
   const normalized = type?.toLowerCase() ?? "";
   return normalized === "smartphone" || normalized === "tablet";
+}
+
+/** A chat's saved metadata as the server has it now, for appending to it. A failed read fails the save: writing from
+ *  an old copy would drop what another tab added. */
+async function readFreshDmMeta(chatId: string): Promise<Record<string, unknown>> {
+  return parseChatMetadata((await api.get<Chat>(`/chats/${encodeURIComponent(chatId)}`)).metadata);
+}
+
+/** A player message that carries a DM part, as the game shows it: the player's action, and the DM's directions as a
+ *  note. The DM's scene itself is shown by the Game Master's staged reply, so a scene alone shows nothing. */
+function gameDmDisplayText(content: string, t: (key: string, options?: Record<string, unknown>) => string): string {
+  const parts = readGameDmTurn(content);
+  return [parts.action, ...parts.directions.map((direction: string) => t("game.dm.log.direction", { text: direction }))]
+    .filter(Boolean)
+    .join("\n");
 }
 
 function getGameDirectAddressMode(content: string | null | undefined): GameDirectAddressMode | null {
@@ -1424,6 +1452,7 @@ export function generatedEnemyToCombatant(enemy: CombatEnemy, index: number, fal
       : {}),
     ...(enemy.surprised === true ? { surprised: true } : {}),
     ...(enemy.inLair === true ? { inLair: true } : {}),
+    ...(enemy.unarmed === true ? { unarmed: true } : {}),
     ...(enemy.start ? { start: enemy.start } : {}),
     ...(Array.isArray(enemy.carrying) ? { carrying: enemy.carrying } : {}),
     ...(Array.isArray(enemy.standing) && enemy.standing.length ? { standing: enemy.standing } : {}),
@@ -1827,6 +1856,9 @@ const AvatarStage = lazy(async () => {
   return { default: module.AvatarStage };
 });
 
+// Only a game a person runs opens them.
+const GameDmPanel = lazy(async () => ({ default: (await import("./GameDmPanel")).GameDmPanel }));
+const GameDmScreen = lazy(async () => ({ default: (await import("./GameDmScreen")).GameDmScreen }));
 const GameSessionHistory = lazy(async () => {
   const module = await import("./GameSessionHistory");
   return { default: module.GameSessionHistory };
@@ -1895,6 +1927,7 @@ const StoryboardBackgroundControls = lazy(async () => {
 });
 
 import { Modal } from "../ui/Modal";
+import { Textarea } from "../ui/Input";
 import type {
   Chat,
   SessionSummary,
@@ -2334,6 +2367,7 @@ import {
   RefreshCw,
   RotateCcw,
   ScrollText,
+  Crown,
   Settings2,
   Square,
   Volume2,
@@ -2646,6 +2680,9 @@ function GameSurfaceComponent({
   })();
   const submitRoomTurn = useContext(HostGameTurn);
   const roomTurnBlocked = hostedRoom && !submitRoomTurn;
+  // A human runs this game with the Game Master: a Co-DM, or the Dungeon Master (in a room, the host).
+  const gameDm = useMemo(() => gameDmSettingsFromMetadata(chatMeta), [chatMeta]);
+  const dmInputMode = gameDm.mode === "ai" ? undefined : gameDm.mode;
   const room = chat.metadata?.multiplayer;
   const sheetBase =
     hostedRoom && room?.role === "host"
@@ -2664,6 +2701,27 @@ function GameSurfaceComponent({
   }, [libraryPersonaInfo, roomHumans]);
   const { t: localizeUi } = useUiTranslation();
   const { t } = useTranslation();
+  const handleDmAssist = useCallback<GameDmAssist>(
+    async (kind, text) => {
+      try {
+        const result = await api.post<{ text: string }>("/game/dm-assist", {
+          chatId: activeChatId,
+          kind,
+          text,
+          debugMode: useUIStore.getState().debugMode || undefined,
+        });
+        return result.text?.trim() || null;
+      } catch (error) {
+        const message =
+          error instanceof ApiError && error.payload && typeof error.payload === "object"
+            ? String((error.payload as { error?: unknown }).error ?? "")
+            : "";
+        toast.error(message || t("game.dm.tools.failed"));
+        return null;
+      }
+    },
+    [activeChatId, t],
+  );
   useRenderTimer("game-surface"); // [#3104 diagnostic]
   const backgroundIllustration = useChatStore((state) => state.backgroundIllustrationChatIds.has(activeChatId));
   const agentsProcessing = useAgentStore((state) => state.processingChatIds.includes(activeChatId));
@@ -3353,7 +3411,7 @@ function GameSurfaceComponent({
     useGameAssetStore.getState().setCurrentMusic(null);
   }, [useMusicDjPlayerMusic]);
 
-  const [sessionPanelTab, setSessionPanelTab] = useState<"history" | "journal">("history");
+  const [sessionPanelTab, setSessionPanelTab] = useState<"history" | "journal" | "dm">("history");
   // The Gallery drawer in an open Chat Settings window counts as an open game panel.
   const chatSettingsOpen = useFloatingWindowStore((state) => state.open[CHAT_SETTINGS_WINDOW_ID] === true);
   const galleryDrawerExpanded = useUIStore((state) => state.chatSettingsExpandedSections["game-gallery"] === true);
@@ -3833,6 +3891,10 @@ function GameSurfaceComponent({
 
   const appliedSegmentsRef = useRef<Set<number>>(new Set());
   const appliedInventorySegmentsRef = useRef<Set<number>>(new Set());
+  /** The turn whose refused buys and sales were looked over once it was read to its end. */
+  const refusalsReadRef = useRef<string | null>(null);
+  const announcedInventoryRef = useRef<string[]>([]);
+  const announcedTurnRef = useRef("");
   const introPlayedRef = useRef(false);
   const [introCinematicActive, setIntroCinematicActive] = useState(false);
   const [introTypewriterDone, setIntroTypewriterDone] = useState(false);
@@ -3940,7 +4002,10 @@ function GameSurfaceComponent({
   const assetsWindowRestored = useFloatingWindowStore((state) =>
     selectWindowRestored(state, CHAT_CONTROL_WINDOW_IDS.assets, assetsSectionExpanded),
   );
+  // The full DM screen covers the game, so the story waits behind it (declared here for the pause flags).
+  const [dmScreenOpen, setDmScreenOpen] = useState(false);
   const narrationAutoPlayBlocked =
+    dmScreenOpen ||
     !!activeReadable ||
     (!!activeQte && !roomTurnBlocked) ||
     sessionWindowRestored ||
@@ -3951,6 +4016,7 @@ function GameSurfaceComponent({
     chatHelpOpen ||
     confirmEndSessionOpen;
   const narrationVoicePlaybackBlocked =
+    dmScreenOpen ||
     !!activeReadable ||
     sessionWindowRestored ||
     assetsWindowRestored ||
@@ -4107,7 +4173,9 @@ function GameSurfaceComponent({
    * may already have said it happened; any other refused tag is not announced.
    */
   const announceInventoryUpdates = useCallback(
-    (updates: InventoryTag[]) => {
+    (told: InventoryTag[]) => {
+      // Said before the page was loaded again, it is not said twice.
+      const updates = notYetAnnounced(announcedTurnRef.current, told);
       const describe = (update: InventoryTag, item: string) => {
         // A fake found out (Capability API 1.79): by a reveal or a use, or by an honest buyer.
         if (update.revealed) {
@@ -4179,6 +4247,7 @@ function GameSurfaceComponent({
           : localizeUi("ui.game.gamesurfacecomponent.inventoryYouGained", { item });
       };
       // Putting something on or binding it is shown like a gain; nothing is lost by either.
+      announcedInventoryRef.current.push(...told.map((update) => JSON.stringify(update)));
       const notifications = updates.flatMap((update) => {
         const refused = gameInventoryRefusalKeys(update);
         if (refused) {
@@ -4187,7 +4256,7 @@ function GameSurfaceComponent({
               gain: false,
               text: localizeUi(refused.message, {
                 item: inventoryLabel(update.item, update.count),
-                why: localizeUi(refused.reason),
+                why: localizeUi(refused.reason, { price: update.price ?? "" }),
               }),
             },
           ];
@@ -4620,6 +4689,7 @@ function GameSurfaceComponent({
   }, [messages]);
   const latestAssistantSwipeIndex = latestAssistantMsg?.activeSwipeIndex ?? 0;
   const latestAssistantTurnKey = narrationTurnKey(latestAssistantMsg);
+  announcedTurnRef.current = `${activeChatId ?? ""}:${latestAssistantTurnKey ?? ""}`;
   const storyJournalQuery = useStoryJournal(
     chatMeta.gameStory != null || mapPackQuery.data?.music ? activeChatId : null,
     latestAssistantTurnKey,
@@ -4689,6 +4759,20 @@ function GameSurfaceComponent({
     typeof narrationDoneTurnKey === "string" &&
     typeof latestAssistantTurnKey === "string" &&
     narrationDoneTurnKey === latestAssistantTurnKey;
+
+  // What was refused is said at the latest when the reply has been read: its place in the telling may be one the screen
+  // never stops at (MRPG playtest N57, 2026-12-31: a suit of armor too dear, and nobody told the player).
+  useEffect(() => {
+    if (!narrationDone || refusalsReadRef.current === latestAssistantTurnKey) return;
+    refusalsReadRef.current = latestAssistantTurnKey ?? null;
+    const said = [...announcedInventoryRef.current];
+    const missed = readResolvedInventoryTags(latestAssistantMsg?.content ?? "").filter((update) => {
+      const at = said.indexOf(JSON.stringify(update));
+      if (at >= 0) said.splice(at, 1);
+      return at < 0 && !!gameInventoryRefusalKeys(update);
+    });
+    if (missed.length) announceInventoryUpdates(missed);
+  }, [narrationDone, latestAssistantTurnKey, latestAssistantMsg?.content, announceInventoryUpdates]);
 
   const latestNarrationText = useMemo(() => {
     return buildStoryboardVisibleNarration(latestAssistantMsg, segmentEdits, segmentDeletes);
@@ -5281,6 +5365,7 @@ function GameSurfaceComponent({
         }
       }
       lastProcessedMsgRef.current = latestAssistantTurnKey;
+      refusalsReadRef.current = latestAssistantTurnKey ?? null;
       // Clear restored flag so subsequent new messages are processed normally
       // by processSceneRef.current (which skips when isRestoredRef.current is true).
       isRestoredRef.current = false;
@@ -5883,6 +5968,7 @@ function GameSurfaceComponent({
     setPendingSegmentEffects([]);
     setPendingInventorySegmentUpdates([]);
     appliedSegmentsRef.current = new Set();
+    announcedInventoryRef.current = [];
     // A new turn's inventory is announced afresh: a segment told last turn would otherwise keep this
     // turn's buys and refusals at the same segment silent.
     appliedInventorySegmentsRef.current = new Set();
@@ -7844,16 +7930,26 @@ function GameSurfaceComponent({
     // A game that was never made has no world to open on: its setup comes first (user panel 3, PG2).
     if (!chatMetaRef.current.gameId) return;
     const context = experienceStartupRef.current.context;
+    const base =
+      experiencePreparesBeforeStart && context
+        ? `${GAME_START_GENERATION_GUIDE}\n\nGround the opening in this prepared Experience world. Keep its established places and characters consistent:\n${context}`
+        : GAME_START_GENERATION_GUIDE;
+    // With a human DM the opening is theirs: the scene they wrote, staged as written, or only the setting of their
+    // story's first step, stopping where the DM takes over.
+    const dm = gameDm;
+    const dmGuide =
+      dm.mode !== "player"
+        ? ""
+        : dm.opening
+          ? `\n\nThe DM wrote the opening scene below. Stage it as the first scene, keeping the DM's sentences and dialogue nearly word for word. Add no events of your own, and stop where the DM takes over:\n${dm.opening}`
+          : `\n\nA human DM runs this game. Open on the first step of the DM's story only: set the scene and where the party is in a few lines, then stop. Leave every event, NPC action and choice for the DM.`;
     generate({
       chatId: activeChatId,
       connectionId: null,
-      generationGuide:
-        experiencePreparesBeforeStart && context
-          ? `${GAME_START_GENERATION_GUIDE}\n\nGround the opening in this prepared Experience world. Keep its established places and characters consistent:\n${context}`
-          : GAME_START_GENERATION_GUIDE,
+      generationGuide: base + dmGuide,
       generationGuideSource: "game_start",
     });
-  }, [activeChatId, experiencePreparesBeforeStart, experienceStartupScope, generate]);
+  }, [activeChatId, experiencePreparesBeforeStart, experienceStartupScope, gameDm, generate]);
 
   const handleRetryTurn = useCallback(async () => {
     const msg = latestAssistantMsgRef.current;
@@ -9704,10 +9800,31 @@ function GameSurfaceComponent({
   const handleEditMessage = useCallback(
     (messageId: string, content: string) => {
       invalidateTranslation(messageId);
-      const message = messages.find((entry) => entry.id === messageId);
-      updateMessage.mutate({ messageId, content: applySavedMessageRegex(message, content) });
+      // A DM turn's editor holds only its action: the edit changes the action, and the DM's scene and directions are
+      // written back unchanged.
+      const edited = messages.find((m) => m.id === messageId);
+      const original = edited?.content;
+      if (original && hasGameDmTag(original)) {
+        const parts = readGameDmTurn(original);
+        // The editor starts from the action alone (editContent), so the edited text is the whole new action. A
+        // ((note)) typed into it joins the DM's notes.
+        // A turn with no action (only the DM's scene or notes) can't be edited, so nothing typed here is ever
+        // mistaken for public words over a private note.
+        const { text: action, asides } = splitGameDmAsides(content);
+        content = writeGameDmTurn({
+          action,
+          narration: parts.narration,
+          directions: [...parts.directions, ...asides],
+        });
+      } else if (dmInputMode && edited?.role === "user" && findGameDmAsides(content).length) {
+        // A ((note)) the DM adds while editing a plain message is a secret note too, the same as in the composer:
+        // written as a direction, so the story's readers and the guests never see it.
+        const { text, asides } = splitGameDmAsides(content);
+        content = writeGameDmTurn({ action: text, directions: asides });
+      }
+      updateMessage.mutate({ messageId, content: applySavedMessageRegex(edited, content) });
     },
-    [applySavedMessageRegex, messages, updateMessage],
+    [applySavedMessageRegex, dmInputMode, messages, t, updateMessage],
   );
 
   const [gameInputFocusToken, setGameInputFocusToken] = useState(0);
@@ -9951,7 +10068,10 @@ function GameSurfaceComponent({
       })
       .filter(Boolean) as GamePartyMemberInfo[];
 
-    if (personaInfo?.name) {
+    // A Dungeon Master plays no character in the story (constants/game-dm-mode.ts).
+    if (gameDm.mode === "player") {
+      // No player entry.
+    } else if (personaInfo?.name) {
       const configPersonaId = (config?.personaId as string | undefined) ?? null;
       const personaId = configPersonaId ? `persona:${configPersonaId}` : "persona:active";
       if (!baseMembers.some((m) => m.id === personaId)) {
@@ -10069,6 +10189,107 @@ function GameSurfaceComponent({
     const meta = { gameCompanyColors: chatMeta.gameCompanyColors, gameMemberGear: chatMeta.gameMemberGear };
     return cardMembers.map((member, i) => ({ ...member, look: inCompanyGear(told[i]!, meta, member.name) }));
   }, [cardMembers, membersTold, chatMeta.gameCompanyColors, chatMeta.gameMemberGear]);
+
+  // The names a DM move can pick (GameDmTools): the party, and in a room the other players' characters.
+  // The DM tools add to the DM's private notes and open the DM screen in the Session window.
+  const handleDmNote = useCallback(
+    // True once saved, so the tools keep the answer when the save fails.
+    async (text: string): Promise<boolean> => {
+      if (!activeChatId || !text.trim()) return false;
+      try {
+        // Added to what is saved now, not to what this screen last saw: another open tab may have added notes.
+        const meta = await readFreshDmMeta(activeChatId);
+        const current = typeof meta.gameDmNotes === "string" ? meta.gameDmNotes.trim() : "";
+        await updateChatMetadata.mutateAsync({
+          id: activeChatId,
+          gameDmNotes: current ? `${current}\n\n${text.trim()}` : text.trim(),
+        });
+        toast.success(t("game.dm.tools.noted"));
+        return true;
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : t("game.dm.panel.saveFailed"));
+        return false;
+      }
+    },
+    [activeChatId, t, updateChatMetadata],
+  );
+  // The DM screen opens over the whole game; Shift+D opens it and Esc closes it.
+  const openDmScreen = useCallback(() => setDmScreenOpen(true), []);
+  const openDmSettings = useCallback(() => {
+    setDmScreenOpen(false);
+    askGameDmSettings();
+    setSessionPanelTab("dm");
+    // The Session window may be a bubble that was never opened, or tucked into Chat Settings: open it the way its
+    // own bubble or section would, so the DM settings always show.
+    const windows = useFloatingWindowStore.getState();
+    const id = CHAT_CONTROL_WINDOW_IDS.session;
+    const layout = windows.layouts[id];
+    if (layout?.docked) {
+      useUIStore.getState().setChatSettingsSectionExpanded(id, true);
+      windows.openWindow(CHAT_SETTINGS_WINDOW_ID);
+      return;
+    }
+    const bubble = document.querySelector<HTMLButtonElement>(
+      `button[data-window="${CSS.escape(id)}"][data-minimized="true"], button[data-window-opener="${CSS.escape(id)}"][aria-expanded="false"]`,
+    );
+    if (bubble) bubble.click();
+    else windows.openWindow(id);
+  }, []);
+  const handleKeepDmFight = useCallback(
+    async (text: string): Promise<boolean> => {
+      if (!activeChatId || !text.trim()) return false;
+      const fight = { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, text: text.trim() };
+      try {
+        const meta = await readFreshDmMeta(activeChatId);
+        const current = Array.isArray(meta.gameDmFights) ? (meta.gameDmFights as GameDmFight[]) : [];
+        await updateChatMetadata.mutateAsync({ id: activeChatId, gameDmFights: [...current, fight].slice(-12) });
+        toast.success(t("game.dm.tools.fightKept"));
+        return true;
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : t("game.dm.panel.saveFailed"));
+        return false;
+      }
+    },
+    [activeChatId, t, updateChatMetadata],
+  );
+  useEffect(() => {
+    if (gameDm.mode === "ai") return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      // Shift+D, so D stays free for walking (WASD) where the game has it.
+      const target = event.target as HTMLElement | null;
+      // Esc closes the screen from anywhere, its own fields included; Shift+D never fires while typing.
+      if (event.key === "Escape" && dmScreenOpen) {
+        event.preventDefault();
+        setDmScreenOpen(false);
+        return;
+      }
+      if (
+        target?.closest("input, textarea, select, [contenteditable]:not([contenteditable='false']), [role='textbox']")
+      )
+        return;
+      if (event.key === "Escape" && dmScreenOpen) {
+        event.preventDefault();
+        setDmScreenOpen(false);
+      } else if (event.shiftKey && (event.key === "d" || event.key === "D") && !dmScreenOpen) {
+        event.preventDefault();
+        setDmScreenOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [dmScreenOpen, gameDm.mode]);
+  // Another game never opens with this one's DM screen over it.
+  useEffect(() => setDmScreenOpen(false), [activeChatId]);
+  // Focus moves into the DM screen when it opens and back where it was when it closes.
+  const dmScreenRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!dmScreenOpen) return;
+    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dmScreenRef.current?.focus();
+    return () => before?.focus();
+  }, [dmScreenOpen]);
+  const dmPartyNames = useMemo(() => [...new Set(partyMembers.map((member) => member.name))], [partyMembers]);
 
   /** Whose bags the inventory screen shows: the player first (no holder), then the party in order,
    *  then anybody who has left the party but still carries something. */
@@ -12471,8 +12692,10 @@ function GameSurfaceComponent({
       if (sheetStats.length) card.stats = sheetStats;
     }
 
-    // Player persona card
-    if (personaInfo?.name) {
+    // Player persona card. A Dungeon Master plays no character in the story, so none is shown.
+    if (gameDm.mode === "player") {
+      // No player card.
+    } else if (personaInfo?.name) {
       const configPersonaId = (config?.personaId as string | undefined) ?? null;
       const personaId = configPersonaId ? `persona:${configPersonaId}` : "persona:active";
       const gc = findGameCard(personaInfo.name);
@@ -12630,6 +12853,120 @@ function GameSurfaceComponent({
     inventoryItems,
     roomHumans,
     gameRuleset.status,
+    gameDm.mode,
+    t,
+  ]);
+
+  // An Experience's prepared fights and the map's places, for a human DM's screen.
+  const dmModuleFights = useMemo(() => {
+    if (gameDm.mode === "ai") return [];
+    const story = chatMeta.gameStory as
+      | {
+          fights?: Array<{
+            id?: string;
+            name?: string;
+            note?: string;
+            creatures?: Array<{ creature?: string; name?: string; count?: number }>;
+          }>;
+        }
+      | null
+      | undefined;
+    return (Array.isArray(story?.fights) ? story.fights : []).flatMap((fight, index) => {
+      if (!fight?.name) return [];
+      const foes = (fight.creatures ?? [])
+        .map((foe) => `${(foe.count ?? 1) > 1 ? `${foe.count} × ` : ""}${foe.name || foe.creature || ""}`.trim())
+        .filter(Boolean)
+        .join(", ");
+      return [
+        { id: fight.id || `fight-${index}`, name: fight.name, text: [foes, fight.note].filter(Boolean).join(". ") },
+      ];
+    });
+  }, [chatMeta.gameStory, gameDm.mode]);
+  const dmPlaces = useMemo(() => {
+    if (gameDm.mode === "ai") return [];
+    const map = chatMeta.gameMap as
+      | { nodes?: Array<{ label?: string; emoji?: string; description?: string; discovered?: boolean }> }
+      | null
+      | undefined;
+    const seen = new Set<string>();
+    return (Array.isArray(map?.nodes) ? map.nodes : []).flatMap((node) => {
+      const name = node?.label?.trim();
+      if (!name || node.discovered === false || seen.has(name.toLowerCase())) return [];
+      seen.add(name.toLowerCase());
+      return [{ name, emoji: node.emoji, description: node.description }];
+    });
+  }, [chatMeta.gameMap, gameDm.mode]);
+
+  // The DM screen's view of the running game (GameDmPanel), only in a game a person runs.
+  const dmScreen = useMemo<GameDmScreenData | undefined>(() => {
+    if (gameDm.mode === "ai") return undefined;
+    return {
+      party: partyMembers.map((member) => {
+        const card = partyCards[member.id];
+        const sheetHp = card?.gameCard?.rpgStats?.hp;
+        const statHp = card?.stats?.find((stat) => /^(hp|health|hit points)$/iu.test(stat.name.trim()));
+        // During a fight the combat screen holds the live health; the sheet catches up afterwards.
+        const fighter =
+          gameState === "combat"
+            ? combatParty?.find((combatant) => combatant.name.trim().toLowerCase() === member.name.trim().toLowerCase())
+            : undefined;
+        const hp = fighter
+          ? { value: fighter.hp, max: fighter.maxHp }
+          : (sheetHp ?? (statHp && statHp.max != null ? { value: statHp.value, max: statHp.max } : null));
+        const role = [
+          card?.gameCard?.class,
+          card?.level != null ? t("game.dm.screen.level", { level: card.level }) : "",
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        return {
+          name: member.name,
+          role: role || undefined,
+          hp,
+          status: card?.status || undefined,
+          stats: card?.stats,
+          inventory: card?.inventory,
+        };
+      }),
+      people: npcs.map((npc) => ({
+        name: npc.name,
+        emoji: npc.emoji,
+        location: npc.location,
+        reputation: npc.reputation,
+      })),
+      place: gameSnapshot?.location || storyJournalQuery.data?.where?.[0] || null,
+      time: gameSnapshot?.time ?? null,
+      weather: gameSnapshot?.weather ?? null,
+      story: gameDm.story,
+      objectives: storyJournalQuery.data?.objectives ?? [],
+      moduleFights: dmModuleFights,
+      places: dmPlaces,
+      beat: typeof chatMeta.gameDmBeat === "number" ? chatMeta.gameDmBeat : null,
+      fights: Array.isArray(chatMeta.gameDmFights) ? (chatMeta.gameDmFights as GameDmFight[]) : [],
+      narratedFights: fightsNarrated,
+      fightOn: inNarratedFight,
+      tracker: readGameDmFight(chatMeta.gameDmFight),
+    };
+  }, [
+    combatParty,
+    gameState,
+    fightsNarrated,
+    inNarratedFight,
+    chatMeta.gameDmFight,
+    gameDm.mode,
+    gameDm.story,
+    partyMembers,
+    partyCards,
+    npcs,
+    gameSnapshot?.location,
+    gameSnapshot?.time,
+    gameSnapshot?.weather,
+    chatMeta.gameDmBeat,
+    chatMeta.gameDmFights,
+    storyJournalQuery.data?.where,
+    storyJournalQuery.data?.objectives,
+    dmModuleFights,
+    dmPlaces,
     t,
   ]);
 
@@ -12870,8 +13207,12 @@ function GameSurfaceComponent({
             }),
           ),
         ].join("; ");
-      } catch {
-        toast.error(localizeUi("game.ruleset.sheet.restFailed"));
+      } catch (error) {
+        const reason =
+          error instanceof ApiError ? (error.payload as { reason?: unknown } | null | undefined)?.reason : undefined;
+        toast.error(
+          localizeUi(reason === "rested-already" ? "game.ruleset.sheet.restTooSoon" : "game.ruleset.sheet.restFailed"),
+        );
         return null;
       }
     },
@@ -13000,17 +13341,27 @@ function GameSurfaceComponent({
     () =>
       visibleNarrationMessages.map((m) => ({
         ...m,
+        // A DM's scene shows as the Game Master's staged reply; their directions show as a short note.
+        // Editing it changes only the action, so the editor starts from the action alone.
+        ...(m.role === "user" && hasGameDmTag(m.content)
+          ? { content: gameDmDisplayText(m.content, t), editContent: readGameDmTurn(m.content).action }
+          : {}),
         characterName: m.characterId ? characterMap.get(m.characterId)?.name : undefined,
       })),
-    [visibleNarrationMessages, characterMap],
+    [visibleNarrationMessages, characterMap, t],
   );
 
   const sessionStatus = (chatMeta.gameSessionStatus as string) || "active";
   const sessionInteractive = sessionStatus !== "concluded";
   const handleCombatCustomInstruction = useCallback(
     (instruction: string) => {
-      const cleanInstruction = instruction.trim();
-      if (!cleanInstruction) return;
+      // With a human DM, ((notes)) in the maneuver are the DM's secret, the same as in the composer.
+      const { text: maneuver, asides } = dmInputMode
+        ? splitGameDmAsides(instruction)
+        : { text: instruction, asides: [] as string[] };
+      const cleanInstruction = maneuver.trim();
+      // A note on its own still goes to the GM, so the fight never waits on a turn that was not sent.
+      if (!cleanInstruction && asides.length === 0) return;
       if (!sessionInteractive || isStreaming) {
         toast.error(localizeUi("ui.game.gamesurfacecomponent.waitForTheCurrentGmResponseBeforeAttemptingA"));
         return;
@@ -13027,17 +13378,18 @@ function GameSurfaceComponent({
       const partySnapshot = combatParty?.map(formatCombatant).join("; ") || "unknown";
       const enemySnapshot = combatEnemies?.map(formatCombatant).join("; ") || "unknown";
 
-      sendMessage(
-        [
-          `I attempt a special combat maneuver: ${cleanInstruction}`,
-          ``,
-          `GM combat adjudication: Resolve this in your GM role using the current fiction and tactical state. If the maneuver creates a real combat condition, emit [status: target="Exact Name" effect="Effect Name" turns=1-3 stat="hp|attack|defense|speed" modifier="+/-N"]. ${gameElements.elements.length ? `If it applies an element, emit [element_attack: element="${gameElements.elements.map((element) => element.id).join("|")}" target="Exact Name"]. ` : ""}Keep [state: combat] unless this action truly ends the fight.`,
-          ``,
-          `Current combat snapshot: Party: ${partySnapshot}. Enemies: ${enemySnapshot}.`,
-        ].join("\n"),
-      );
+      const request = [
+        cleanInstruction
+          ? `I attempt a special combat maneuver: ${cleanInstruction}`
+          : `The DM directs this combat turn (see the DM directions).`,
+        ``,
+        `GM combat adjudication: Resolve this in your GM role using the current fiction and tactical state. If the maneuver creates a real combat condition, emit [status: target="Exact Name" effect="Effect Name" turns=1-3 stat="hp|attack|defense|speed" modifier="+/-N"]. ${gameElements.elements.length ? `If it applies an element, emit [element_attack: element="${gameElements.elements.map((element) => element.id).join("|")}" target="Exact Name"]. ` : ""}Keep [state: combat] unless this action truly ends the fight.`,
+        ``,
+        `Current combat snapshot: Party: ${partySnapshot}. Enemies: ${enemySnapshot}.`,
+      ].join("\n");
+      sendMessage(dmInputMode ? writeGameDmTurn({ action: request, directions: asides }) : request);
     },
-    [combatEnemies, combatParty, gameElements, isStreaming, sendMessage, sessionInteractive, localizeUi],
+    [combatEnemies, combatParty, dmInputMode, gameElements, isStreaming, sendMessage, sessionInteractive, localizeUi],
   );
   const sessionSummaries = Array.isArray(chatMeta.gamePreviousSessionSummaries)
     ? (chatMeta.gamePreviousSessionSummaries as SessionSummary[])
@@ -13251,9 +13603,10 @@ function GameSurfaceComponent({
 
   // A failed roll the player can still pay for (Luck, an aspect invoked) is one more choice under the reply that told it.
   const lateBuyChoices = useMemo(() => {
-    if (gameRuleset.status !== "ok" || !gameRuleset.definition.resolution.buys || !latestAssistantMsg?.content)
-      return [];
+    if (gameRuleset.status !== "ok" || !latestAssistantMsg?.content) return [];
     const { definition } = gameRuleset;
+    const { resolution } = definition;
+    if (!resolution.buys && !(resolution.kind === "roll-against" && resolution.push)) return [];
     const cards = (Array.isArray(chatMeta.gameCharacterCards) ? chatMeta.gameCharacterCards : []) as Array<
       Record<string, unknown>
     >;
@@ -13271,18 +13624,20 @@ function GameSurfaceComponent({
           : [],
       ),
     );
-    return [...last.values()].slice(-2).flatMap((result) =>
-      rulesetLateBuys(definition, result, { tracks, pools }).map(({ buy, cost }) => {
+    return [...last.values()].slice(-2).flatMap((result) => [
+      ...rulesetLateBuys(definition, result, { tracks, pools }).map(({ buy, cost }) => {
         const counter =
           tracks.find((one) => one.id === buy.track)?.label ?? pools.find((one) => one.key === buy.pool)?.label ?? "";
         return localizeUi(buy.reroll ? "game.choices.payForNewRoll" : "game.choices.payForSuccess", {
           cost,
-          counter,
+          // ("Pay 1 Fate Points" is one point)
+          counter: cost === 1 ? counter.replace(/\b(Point|Die|Token)s$/u, "$1") : counter,
           buy: buy.label,
           skill: result.skill,
         });
       }),
-    );
+      ...(rulesetMayPush(definition, result) ? [localizeUi("game.choices.push", { skill: result.skill })] : []),
+    ]);
   }, [
     chatMeta.gameCharacterCards,
     gameRuleset,
@@ -14060,7 +14415,7 @@ function GameSurfaceComponent({
               before: lostFightsIn(messages.map((message) => message.content)),
               seed: activeChatId ?? "",
               yielded: summary.yielded,
-              rest: fought ? rulesetNights(fought.definition)[0]?.rest : undefined,
+              rest: gameRuleset.status === "ok" ? rulesetNights(gameRuleset.definition)[0]?.rest : undefined,
               permadeath: (chatMeta.gameSetupConfig as { permadeath?: boolean } | undefined)?.permadeath === true,
               mindOf: (name) =>
                 MARINARA_BESTIARY_SETTINGS.map((setting) => marinaraEnemyFamilyByName(name, setting)).find(Boolean)
@@ -14800,7 +15155,8 @@ function GameSurfaceComponent({
             onSetupError={handleJsonRepairError}
             onComplete={(config, preferences, conns, wizardGameName, mapPlan) => {
               const queueSetupMapPlan = (chatId: string) => {
-                if (activeChatIdRef.current !== chatId) return false;
+                // A map is drafted on this screen; without one the world is made wherever the player is.
+                if (activeChatIdRef.current !== chatId) return !mapPlan;
                 const plan: PostSetupMapPlan | null =
                   mapPlan?.mode === "ai"
                     ? {
@@ -14903,8 +15259,10 @@ function GameSurfaceComponent({
 
               if (needsCreation) {
                 // Create game structure first, then run setup
-                createGame.mutate(
-                  {
+                // Awaited rather than given `onSuccess`: that one is dropped when the player opens another chat meanwhile,
+                // and the world was never made (Sonnet V20 playtest, 2026-12-31). The hook reports a failure.
+                void createGame
+                  .mutateAsync({
                     name: wizardGameName || namedGame(chat?.name, localizeUi) || defaultGameName(config, localizeUi),
                     setupConfig: config,
                     preferences,
@@ -14912,13 +15270,11 @@ function GameSurfaceComponent({
                     chatId: activeChatId,
                     connectionId: conns.gmConnectionId,
                     promptPresetId: config.promptPresetId ?? undefined,
-                  },
-                  {
-                    onSuccess: (res) => {
-                      runSetup(res.sessionChat.id);
-                    },
-                  },
-                );
+                  })
+                  .then(
+                    (res) => runSetup(res.sessionChat.id),
+                    () => undefined,
+                  );
               } else {
                 void continueExistingSetup(activeChatId);
               }
@@ -15401,7 +15757,7 @@ function GameSurfaceComponent({
         </div>
 
         <div className="flex gap-1 border-b border-[var(--marinara-chat-chrome-panel-divider)] p-2">
-          {(["history", "journal"] as const).map((tab) => (
+          {(["history", "journal", "dm"] as const).map((tab) => (
             <button
               key={tab}
               type="button"
@@ -15413,16 +15769,39 @@ function GameSurfaceComponent({
                   : "text-[var(--marinara-chat-chrome-panel-muted)] hover:bg-[var(--marinara-chat-chrome-highlight-bg-hover)] hover:text-[var(--marinara-chat-chrome-highlight-text)]",
               )}
             >
-              {tab === "history" ? <ScrollText size={12} /> : <BookOpen size={12} />}
+              {tab === "history" ? (
+                <ScrollText size={12} />
+              ) : tab === "dm" ? (
+                <Crown size={12} />
+              ) : (
+                <BookOpen size={12} />
+              )}
               {tab === "history"
                 ? localizeUi("ui.game.gamesurfacecomponent.sessionHistory")
-                : localizeUi("ui.game.gamesurfacecomponent.journal")}
+                : tab === "dm"
+                  ? t("game.dm.panel.tab")
+                  : localizeUi("ui.game.gamesurfacecomponent.journal")}
             </button>
           ))}
         </div>
 
         {sessionPanelTab === "history" ? (
           renderSessionHistory()
+        ) : sessionPanelTab === "dm" ? (
+          <div className={cn(NEUTRAL_PANEL_SCROLL_AREA, "min-h-0 flex-1 overflow-y-auto overscroll-contain")}>
+            <Suspense fallback={null}>
+              <GameDmPanel
+                key={activeChatId}
+                chatId={activeChatId}
+                setupConfig={chatMeta.gameSetupConfig as Record<string, unknown> | undefined}
+                multiplayer={hostedRoom}
+                screen={dmScreen}
+                notes={typeof chatMeta.gameDmNotes === "string" ? chatMeta.gameDmNotes : ""}
+                wide
+                onOpenFull={openDmScreen}
+              />
+            </Suspense>
+          </div>
         ) : (
           <div className="flex min-h-0 flex-1 overflow-hidden">
             <Suspense fallback={null}>
@@ -16160,6 +16539,18 @@ function GameSurfaceComponent({
                 {localizeUi("game.menu.shortcuts")}
               </button>
             </div>
+            {gameDm.mode !== "ai" && (
+              <Suspense fallback={null}>
+                <GameDmPanel
+                  chatId={activeChatId}
+                  setupConfig={chatMeta.gameSetupConfig as Record<string, unknown> | undefined}
+                  multiplayer={hostedRoom}
+                  screen={dmScreen}
+                  notes={typeof chatMeta.gameDmNotes === "string" ? chatMeta.gameDmNotes : ""}
+                  onOpenFull={openDmScreen}
+                />
+              </Suspense>
+            )}
             {renderOvGameSettings()}
           </>
         }
@@ -16197,6 +16588,7 @@ function GameSurfaceComponent({
     !introCinematicActive &&
     !overworldShown &&
     !dungeonShown &&
+    !combatUiActive &&
     !boardFightOnScreen &&
     // nor across a card fight, where it lay over the player's own card (sonnet-cyber)
     !combatUiActive &&
@@ -17205,6 +17597,12 @@ function GameSurfaceComponent({
                                   sessionConcluded={!sessionInteractive}
                                   onStartNewSession={handleStartNewSession}
                                   startNewSessionPending={startSessionLocked}
+                                  dmMode={dmInputMode}
+                                  onDmAssist={handleDmAssist}
+                                  dmPartyNames={dmPartyNames}
+                                  onDmNote={handleDmNote}
+                                  onKeepDmFight={handleKeepDmFight}
+                                  onOpenDmScreen={openDmScreen}
                                 />
                               )
                             }
@@ -17323,6 +17721,12 @@ function GameSurfaceComponent({
                               sessionConcluded={!sessionInteractive}
                               onStartNewSession={handleStartNewSession}
                               startNewSessionPending={startSessionLocked}
+                              dmMode={dmInputMode}
+                              onDmAssist={handleDmAssist}
+                              dmPartyNames={dmPartyNames}
+                              onDmNote={handleDmNote}
+                              onKeepDmFight={handleKeepDmFight}
+                              onOpenDmScreen={openDmScreen}
                             />
                           )
                         }
@@ -17782,13 +18186,13 @@ function GameSurfaceComponent({
                 <span className="text-xs font-medium text-[var(--foreground)]">
                   {localizeUi("ui.game.gamesurfacecomponent.whatDoYouWantToHappenInTheNext")}
                 </span>
-                <textarea
+                <Textarea
                   value={nextSessionRequest}
                   onChange={(event) => setNextSessionRequest(event.target.value)}
                   rows={4}
                   maxLength={5000}
                   placeholder={localizeUi("ui.game.gamesurfacecomponent.leaveEmptyToLetTheGmSteerNaturally")}
-                  className="resize-none rounded-lg border border-zinc-700/80 bg-zinc-950/80 px-3 py-2 text-sm leading-relaxed text-[var(--foreground)] outline-none placeholder:text-[var(--muted-foreground)]/70 focus:border-zinc-400/60 max-sm:text-base"
+                  className="resize-none"
                 />
               </label>
             )}
@@ -17987,6 +18391,39 @@ function GameSurfaceComponent({
           </>
         )}
       </div>
+      {dmScreenOpen &&
+        dmScreen &&
+        activeChatId &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[80] flex bg-black/60 p-0 backdrop-blur-sm sm:p-4 lg:p-6"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setDmScreenOpen(false);
+            }}
+          >
+            <div
+              ref={dmScreenRef}
+              tabIndex={-1}
+              role="dialog"
+              aria-modal="true"
+              aria-label={t("game.dm.screen.title")}
+              className="mx-auto flex h-full w-full max-w-[1500px] flex-col overflow-hidden bg-[var(--background)] shadow-2xl outline-none ring-1 ring-[var(--border)] sm:rounded-2xl"
+            >
+              <Suspense fallback={null}>
+                <GameDmScreen
+                  key={activeChatId}
+                  chatId={activeChatId}
+                  layout="full"
+                  screen={dmScreen}
+                  notes={typeof chatMeta.gameDmNotes === "string" ? chatMeta.gameDmNotes : ""}
+                  onClose={() => setDmScreenOpen(false)}
+                  onOpenSettings={openDmSettings}
+                />
+              </Suspense>
+            </div>
+          </div>,
+          document.body,
+        )}
     </ExperienceMapPackProviders>,
   );
 }

@@ -1044,6 +1044,10 @@ export interface RulesetItemBookSheets {
   members?: ReadonlyArray<{ name: string; build: RulesetSheetBuild }>;
 }
 
+/** A weapon that shoots, by its name. */
+const SHOOTS =
+  /(?:gun|pistol|revolver|rifle|carbine|blaster|thrower|launcher|musket|cannon|bow|sling|shooter|derringer|needler)s?\b/iu;
+
 export interface RulesetItemBook extends GameInventoryItemRules {
   /** Every item a layer leaves in, catalog by catalog, in the order the ruleset lists them. Items the
    *  Game Master invented are not among them: nobody picks those off a list. */
@@ -1490,9 +1494,12 @@ export function rulesetItemBook(
       const shared = words(entry.name).filter((word) =>
         wanted.some((each) => each.includes(word) || word.includes(each)),
       ).length;
-      if (shared > most) {
+      // (nothing shared: a gun is like the first gun, never like the first knife)
+      const shoots =
+        SHOOTS.test(name) && !!entry.entry.item.attack.range ? (entry.entry.item.attack.clip ? 0.5 : 0.25) : 0;
+      if (shared + shoots > most) {
         best = entry;
-        most = shared;
+        most = shared + shoots;
       }
     }
     return best;
@@ -1755,18 +1762,6 @@ export function rulesetItemCatalogIds(definition: RulesetDefinition): string[] {
   return (definition.catalogs ?? []).filter((catalog) => catalog.holds === "items").map((catalog) => catalog.id);
 }
 
-/** Most of an item's description the Game Master reads, cut at a sentence where one ends in time. */
-const PROMPT_SUMMARY_LIMIT = 320;
-
-/** An item's description for the Game Master, short: whole sentences up to the limit. */
-function promptSummary(summary: string): string {
-  const text = summary.replace(/\s+/g, " ").trim();
-  if (text.length <= PROMPT_SUMMARY_LIMIT) return text;
-  const cut = text.slice(0, PROMPT_SUMMARY_LIMIT);
-  const end = cut.lastIndexOf(". ");
-  return end > PROMPT_SUMMARY_LIMIT / 4 ? cut.slice(0, end + 1) : `${cut.trimEnd()}…`;
-}
-
 /** An item's facts as one line for the Game Master: category, rarity and tags, then the stats the
  *  ruleset shows it, such as "Weapon, Common, Thrown; Damage 1d6, Reach close". An item with no
  *  rules of its own (no attack, use, toggle or effects) also carries its description, so the Game
@@ -1794,7 +1789,7 @@ export function rulesetItemPromptFacts(facts: RulesetItemFacts, summary?: string
     facts.use ? rulesetItemUseText(facts.use) : "",
     facts.toggle ? `${facts.toggle.label} turned on or off (${facts.toggle.budget})` : "",
     summary?.trim() && !facts.attack && !facts.use && !facts.toggle && !effects.length && !needs.length
-      ? promptSummary(summary)
+      ? summary.replace(/\s+/g, " ").trim()
       : "",
   ]
     .filter(Boolean)

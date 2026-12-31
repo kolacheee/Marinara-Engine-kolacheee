@@ -107,6 +107,7 @@ import {
 import { resolveGameRuleset, loadRulesetRegistry } from "./ruleset-registry.service.js";
 import { fillNewcomerSheet } from "./ruleset-newcomer.service.js";
 import { buildFallbackGameCharacterCard } from "./game-party-cards.js";
+import { userMessageWithTexts } from "../generation/prompt-texts.js";
 import type { DB } from "../../db/connection.js";
 
 export function createGameParty(db: DB) {
@@ -503,7 +504,7 @@ export function createGameParty(db: DB) {
           provider,
           [
             { role: "system", content: prompt.system, contextKind: "prompt" },
-            { role: "user", content: prompt.user, contextKind: "prompt" },
+            userMessageWithTexts(prompt.user, [...descriptions.values()]),
           ],
           requestOptions,
           "Classic upgrade temperaments",
