@@ -345,8 +345,8 @@ export async function mountDungeon3d(host, opts) {
     // the dark mass of rock round the dungeon: full height behind (north), stub height in front, so the frame never shows void
     { // the solid ground round a carved crypt, sewer or ruin is earth, not floor tiles: a plain dark mass (dungeon panel
       // 2026-12-31: the tiled cap read as a second floor of dark squares)
-      const earth = !house && !look.station && /^dungeon_/.test(map.set), F = 40;
-      const fm = earth ? new THREE.MeshStandardMaterial({ color: new THREE.Color(look.cap ?? 0x302820).multiplyScalar(.35), roughness: 1 }) : new THREE.MeshStandardMaterial({ map: capT, color: look.cap, roughness: 1 });
+      const earth = !look.station && (house || /^dungeon_/.test(map.set)), F = 40;
+      const fm = earth ? new THREE.MeshStandardMaterial({ color: house ? new THREE.Color(0x16120e) : new THREE.Color(look.cap ?? 0x302820).multiplyScalar(.35), roughness: 1 }) : new THREE.MeshStandardMaterial({ map: capT, color: look.cap, roughness: 1 });
       surfaces?.apply(fm, 'wall');
       const slab = (x0, z0, x1, z1, h) => { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); const m = new THREE.Mesh(g, fm); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, h, (z0 + z1) / 2); scene.add(m); };
       const hi = [], lo = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (!solid(x, y) || walls.some(([a, b]) => a === x && b === y)) continue; let hides = false; for (let k = 1; k <= 3 && !hides; k++) if (open(x, y - k) || open(x - 1, y - k) || open(x + 1, y - k)) hides = true; (hides ? lo : hi).push([x, y]); }
@@ -381,6 +381,11 @@ export async function mountDungeon3d(host, opts) {
         }
       }
     }
+    // light follows who is there (dungeon panel 2026-12-31): in a planned building the rooms its holders use (hall,
+    // chambers, kitchen, chapel, the heart) keep their torches lit; most others burnt out long ago
+    const LIVED = /hall|chamber|solar|kitchen|chapel|sanctuary|nave|barracks|guard|gaoler|family crypt|study|parlour/i;
+    const roomAt = (x, y) => (map.rooms || []).findIndex((r) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h);
+    const coldTorch = (x, y) => { if (!house) return false; const i = roomAt(x, y); if (i < 0) return hash(x, y, 61) < .6; return !LIVED.test(map.roomNames?.[i] || '') && hash(i, map.seed % 89, 62) < .7; };
     const placed = {}, sconce = (x, y) => { const g = new THREE.Group(); g.position.set(x + .5, 0, y + .02); scene.add(g);
       if (look.under) { const [lx, ly, lz, pw, dist, col] = wallLamp(g, look); g.position.z = y; addLight(x + .5 + lx, ly, y + lz, pw + .3, dist, col, 2); lights[lights.length - 1].wall = [x, y - 1]; }
       else if (house && ['lamp', 'neon', 'panel'].includes(look.fixture)) { houseLamp(g, look.fixture, look.lamp); addLight(x + .5, 1.75, y + .5, 2, 5.5, look.lamp, 2); lights[lights.length - 1].wall = [x, y - 1]; }
@@ -391,7 +396,9 @@ export async function mountDungeon3d(host, opts) {
         if (look.fixture === 'strip') { addLight(x + .78, 1.46, y + .3, .45, 2, 0xe65948); lights[lights.length - 1].wall = [x, y - 1]; }
       }
       else if (look.station) { const s = new THREE.Mesh(new THREE.BoxGeometry(.7, .06, .04), new THREE.MeshStandardMaterial({ color: look.strips, emissive: new THREE.Color(look.strips), emissiveIntensity: .8 })); s.position.set(0, 1.85, .02); g.add(s); addLight(x + .5, 1.8, y + .3, 1.6, 5.5, look.strips, 2); }
-      else { const ir = plain(0x2a2628, { metal: .5, rough: .5 }); box(.06, .3, .06, ir, 0, 1.45, .06, g); box(.12, .05, .14, ir, 0, 1.6, .1, g); flame(g, 0, 1.64, .1, .8); addLight(x + .5, 1.8, y + .25, 2.8, 5.5, look.lamp, 2); }
+      else { const ir = plain(0x2a2628, { metal: .5, rough: .5 }); box(.06, .3, .06, ir, 0, 1.45, .06, g); box(.12, .05, .14, ir, 0, 1.6, .1, g);
+        if (coldTorch(x, y)) box(.07, .12, .07, plain(0x1e1814, { rough: 1 }), 0, 1.68, .1, g);   // a burnt-out stub: nobody tends this room
+        else { flame(g, 0, 1.64, .1, .8); addLight(x + .5, 1.8, y + .25, 2.8, 5.5, look.lamp, 2); } }
       return g; };
     for (let y = 1; y < MH; y++) for (let x = 0; x < MW; x++) { if (G(x, y) !== 'floor' || !solid(x, y - 1) || P(x, y) >= 0 || under?.walled.has(I(x, y - 1))) continue; const key = y, prev = placed[key] = placed[key] || [];
       if (prev.some((px) => Math.abs(px - x) < 5)) continue; if (!solid(x - 1, y - 1) || !solid(x + 1, y - 1)) continue; onWall(x, y - 1, sconce(x, y)); prev.push(x); }

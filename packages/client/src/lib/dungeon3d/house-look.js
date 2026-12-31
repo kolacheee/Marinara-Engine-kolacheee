@@ -65,7 +65,7 @@ const FLOORS = {
   temple: { medieval: tiles('#a4583e', '#c8b088', '#6e5540', 16, '#d8b46a'), modern: tiles('#d2cab8', '#8a5a48', '#a09480', 32), cyber: tiles('#3e3658', '#352e4c', '#c09848', 32, '#7af0ff'), space: tiles('#d2d8dc', '#b8c2ca', '#94a0aa', 32, '#4a6ea0'), scrap: tiles('#8a7c68', '#6e7a72', '#4a443a', 16), eastern: tiles('#8a8c86', '#7e807a', '#5a5c58', 32) },
 };
 const AMB = {   // sky and ground of the fill light, its strength; the lamps' colour; the dark beyond
-  medieval: { amb: [0xa89880, 0x2a1e14, .75], lamp: 0xffb870, fog: 0x080605, cap: 0x3c2e22 },
+  medieval: { amb: [0xa89880, 0x2a1e14, .75], lamp: 0xffb870, fog: 0x080605, cap: 0x8a7a68 },
   modern: { trim: 0xd8d4c8, amb: [0xb8bcc0, 0x3a3228, .75], lamp: 0xffe0b0, fog: 0x08080a, cap: 0x5a564e, fixture: 'lamp' },
   cyber: { trim: 0x3c4258, amb: [0xb0b4d8, 0x3a2a44, 1.5], lamp: 0xff90d8, fog: 0x07060c, cap: 0x23263a, fixture: 'neon' },
   space: { trim: 0x7a858f, amb: [0xb8c8d8, 0x2a3038, .7], lamp: 0xe8f4ff, fog: 0x07090c, cap: 0x4a545e, fixture: 'panel' },

@@ -1573,6 +1573,40 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
     props[cell(door.x, door.y)] = SITE_LOCK_PROP;
     locks.push({ x: door.x, y: door.y, room: door.room, key: open[Math.floor(random() * open.length)]! });
   }
+  // A war's breaches (dungeon panel 2026-12-31: a sacked keep still stood whole): each burnt room has one wall
+  // to a neighbouring room knocked through, two cells wide where it can be.
+  {
+    let breaches = 0;
+    for (const [room, n] of roomOf) {
+      if (!room.ruined || breaches >= 2) continue;
+      const area = rooms[n]!;
+      const tries: Array<[number, number, number, number]> = [];
+      for (let x = area.x; x < area.x + area.w; x++) tries.push([x, area.y - 1, 0, -1], [x, area.y + area.h, 0, 1]);
+      for (let y = area.y; y < area.y + area.h; y++) tries.push([area.x - 1, y, -1, 0], [area.x + area.w, y, 1, 0]);
+      for (let k = tries.length - 1; k > 0; k--) {
+        const j = Math.floor(random() * (k + 1));
+        [tries[k], tries[j]] = [tries[j]!, tries[k]!];
+      }
+      for (const [x, y, dx, dy] of tries) {
+        // one or two wall cells, then the floor of another room
+        const run: number[] = [];
+        let [cx, cy] = [x, y];
+        while (run.length < 3 && cx > 0 && cy > 0 && cx < mapW - 1 && cy < mapH - 1 && ground[cell(cx, cy)] === "wall") {
+          run.push(cell(cx, cy));
+          [cx, cy] = [cx + dx, cy + dy];
+        }
+        if (!run.length || run.length > 2 || ground[cell(cx, cy)] !== "floor" || linked.has(cell(cx, cy))) continue;
+        // the side cells must stay wall (a breach, not a missing corner)
+        const [sx, sy] = [dy, dx];
+        if (run.some((c) => ground[c + sx + sy * mapW] !== "wall" || ground[c - sx - sy * mapW] !== "wall")) continue;
+        for (const c of run) ground[c] = "floor";
+        const wide = run.map((c) => c + sx + sy * mapW);
+        if (wide.every((c) => ground[c] === "wall" && ground[c + sx + sy * mapW] === "wall") && ground[wide[0]! - dx - dy * mapW] === "floor" && ground[wide.at(-1)! + dx + dy * mapW] === "floor") for (const c of wide) ground[c] = "floor";
+        breaches++;
+        break;
+      }
+    }
+  }
   // Furniture against each room's back wall (the one facing its door), then rubble in ruined rooms;
   // never closing a way.
   const doorCells = new Set(doors.flatMap((door) => (door ? [cell(door.x, door.y)] : [])));
