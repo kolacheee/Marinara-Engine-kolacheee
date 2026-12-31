@@ -837,10 +837,145 @@ function mirror(l: CarvedLayout, w: number, h: number, fx: boolean, fy: boolean)
 }
 
 /** The layout of a carved set by its own planner, or null for a set that keeps the old rooms-and-corridors map. */
+/** A station's own plan (sci-fi panel 2026-12-31: stations were the fantasy heap of rectangles): a SPINE of modules
+ *  either side of a 3-wide main corridor, a HUB with arms out to its modules, or a RING corridor round a core. The way
+ *  in is an airlock at one end; each module has one anchor piece by what it is (one reactor in the engine's reactor
+ *  hall, specimen tubes in the lab's containment room, planters in rows in the grow bays), the rest in rows against its
+ *  walls; the corridors stay clear. */
+const STATION_ANCHOR: Record<string, { heart: number; rows: number[]; corridor: number[] }> = {
+  station_corridor: { heart: 7, rows: [0, 2, 4], corridor: [6, 1] },
+  station_lab: { heart: 0, rows: [1, 4, 6, 3], corridor: [2] },
+  station_engine: { heart: 0, rows: [1, 4, 7, 3], corridor: [2, 6] },
+  station_hydro: { heart: 2, rows: [0, 3, 1, 4], corridor: [7, 6] },
+};
+function station(set: string, w: number, h: number, r: Rnd): CarvedLayout {
+  const G = new Grid(w, h);
+  const rooms: DungeonRoom[] = [];
+  const kit = STATION_ANCHOR[set]!;
+  const across = w >= h;
+  const L = across ? w : h,
+    S = across ? h : w;
+  const box = (a0: number, b0: number, la: number, lb: number): DungeonRoom => (across ? { x: a0, y: b0, w: la, h: lb } : { x: b0, y: a0, w: lb, h: la });
+  const P = (a: number, b: number): Pt => (across ? { x: a, y: b } : { x: b, y: a });
+  const add = (rm: DungeonRoom) => {
+    G.rect(rm.x, rm.y, rm.w, rm.h);
+    rooms.push(rm);
+    return rm;
+  };
+  const family = r();
+  let way: Pt;
+  let heart: DungeonRoom;
+  const modules: DungeonRoom[] = [];
+  if (family < 0.45 || S < 22) {
+    // the spine: airlock, a corridor down the long axis, modules either side, the anchor module at the far end
+    const mid = Math.floor(S / 2) - 1;
+    add(box(3, mid - 1, 4, 5));
+    add(box(7, mid, L - 7 - 12, 3));
+    heart = add(box(L - 12, Math.max(3, mid - range(r, 3, 5)), 9, Math.min(S - 6, range(r, 9, 12))));
+    for (const up of [true, false]) {
+      let a = 9;
+      while (a < L - 14) {
+        const la = range(r, 5, 8),
+          lb = range(r, 4, Math.max(4, Math.min(8, mid - 5)));
+        if (a + la > L - 13) break;
+        const b0 = up ? mid - 1 - lb : mid + 4;
+        if (b0 < 3 || b0 + lb > S - 3) break;
+        if (r() < 0.85) {
+          const m = add(box(a, b0, la, lb));
+          modules.push(m);
+          // its door: a 2-wide gap through the wall to the spine
+          const da = a + range(r, 1, la - 3);
+          G.rect(...(Object.values(box(da, up ? mid - 1 : mid + 3, 2, 1)) as [number, number, number, number]));
+        }
+        a += la + 1;
+      }
+    }
+    way = P(4, mid + 1);
+  } else if (family < 0.75) {
+    // the hub: a square hub, arms to the four sides, a module at each arm's end and the anchor module across from the airlock
+    const ca = Math.floor(L / 2),
+      cb = Math.floor(S / 2);
+    const hub = add(box(ca - 4, cb - 4, 8, 8));
+    const lock = add(box(3, cb - 2, 4, 5));
+    add(box(7, cb - 1, ca - 4 - 7, 3));
+    heart = add(box(L - 13, cb - 5, 10, 10));
+    add(box(ca + 4, cb - 1, L - 13 - ca - 4, 3));
+    for (const up of [true, false]) {
+      const len = cb - 4 - 3 - 7;
+      if (len < 2) continue;
+      add(box(ca - 1, up ? cb - 4 - len : cb + 4, 3, len));
+      const m = add(box(ca - range(r, 4, 6), up ? 3 : S - 3 - 7, range(r, 9, 12), 7));
+      modules.push(m);
+    }
+    // side modules off the arms
+    for (const at of [Math.floor((7 + ca - 4) / 2), Math.floor((ca + 4 + L - 13) / 2)])
+      for (const up of [true, false])
+        if (r() < 0.7) {
+          const lb = range(r, 4, 6),
+            la = range(r, 5, 7);
+          const b0 = up ? cb - 1 - lb - 1 : cb + 3;
+          if (b0 < 3 || b0 + lb > S - 3) continue;
+          const m = add(box(at - Math.floor(la / 2), b0, la, lb));
+          modules.push(m);
+          G.rect(...(Object.values(box(at, up ? b0 + lb : cb + 2, 2, 1)) as [number, number, number, number]));
+        }
+    void hub;
+    void lock;
+    way = P(4, cb);
+  } else {
+    // the ring: a 2-wide loop round a core module, modules outside it, the airlock on the near side
+    const ra0 = 8,
+      ra1 = L - 8,
+      rb0 = 5,
+      rb1 = S - 6;
+    add(box(ra0, rb0, ra1 - ra0, 2));
+    add(box(ra0, rb1, ra1 - ra0, 2));
+    add(box(ra0, rb0, 2, rb1 - rb0 + 2));
+    add(box(ra1 - 2, rb0, 2, rb1 - rb0 + 2));
+    const lock = add(box(3, Math.floor(S / 2) - 2, 5, 5));
+    void lock;
+    heart = add(box(ra0 + 5, rb0 + 5, ra1 - ra0 - 10, rb1 - rb0 - 8));
+    // the core's doors: one on each long side
+    const dc = Math.floor((ra0 + ra1) / 2);
+    G.rect(...(Object.values(box(dc - 1, rb0 + 2, 2, 3)) as [number, number, number, number]));
+    if (r() < 0.6) G.rect(...(Object.values(box(dc + 2, rb1 - 3, 2, 3)) as [number, number, number, number]));
+    // modules outside the ring, off its long sides, where there is room
+    for (const up of [true, false]) {
+      let a = ra0 + 2;
+      while (a < ra1 - 8) {
+        const la = range(r, 5, 7),
+          lb = up ? rb0 - 3 : S - 3 - (rb1 + 3);
+        if (lb >= 3 && r() < 0.8) {
+          const m = add(box(a, up ? 3 : rb1 + 3, la, lb));
+          modules.push(m);
+          G.rect(...(Object.values(box(a + 1, up ? 3 + lb : rb1 + 2, 2, 1)) as [number, number, number, number]));
+        }
+        a += la + 2;
+      }
+    }
+    way = P(4, Math.floor(S / 2));
+  }
+  G.keepLargest();
+  // anchors and rows
+  const hc = { x: heart.x + Math.floor(heart.w / 2), y: heart.y + Math.floor(heart.h / 2) };
+  if (G.floor(hc.x, hc.y)) G.props[hc.y * w + hc.x] = kit.heart;
+  for (const m of modules) {
+    const slot = pick(r, kit.rows);
+    place(G, r, slot, Math.max(2, Math.floor((m.w + m.h) / 3)), m, "wall");
+    if (r() < 0.5) place(G, r, pick(r, kit.rows), 1, m, "corner");
+  }
+  place(G, r, pick(r, kit.rows), Math.max(2, Math.floor((heart.w + heart.h) / 3)), heart, "wall");
+  for (const slot of kit.corridor) place(G, r, slot, range(r, 2, 4), null, "wall");
+  settle(G);
+  const ordered = [rooms[0]!, ...modules, heart];
+  return { ground: G.ground, rooms: ordered, props: G.props, way };
+}
+
 export function carvedLayout(set: string, width: number, height: number, random: Rnd): CarvedLayout | null {
   if (set === "cave_rock" || set === "cave_ice" || set === "cave_crystal" || set === "cave_lava") return cave(set, width, height, random);
   if (set === "dungeon_sewer") return sewer(width, height, random);
   if (set === "dungeon_crypt") return crypt(width, height, random);
   if (set === "dungeon_temple") return temple(width, height, random);
+  if (set in STATION_ANCHOR) return station(set, width, height, random);
   return null;
 }

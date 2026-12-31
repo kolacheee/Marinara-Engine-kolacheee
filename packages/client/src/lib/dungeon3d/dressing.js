@@ -46,9 +46,9 @@ export function settingLook(look, set, setting) {
       strips: set === 'station_hydro' ? 0x40ffa0 : set === 'station_engine' ? 0xffa030 : 0xff3cac, lamp: set === 'station_lab' ? 0x6ae8ff : 0xff7ad8,
       amb: [0x9088d8, 0x2a1a34, 2.1], liquid: 0x40ff90, neon: true });
     else if (setting === 'space_opera') Object.assign(look, { wallTint: 0xf4f6fa, floorTint: 0xc8d0d8, cap: 0x3a4250, strips: 0xbfe4ff, lamp: 0xe8f4ff,
-      amb: [0xc8d8f0, 0x283040, 1.6] });
-    else if (setting === 'post_apocalyptic') Object.assign(look, { wallTint: 0xa89078, floorTint: 0x8a7a68, cap: 0x2a2018, strips: 0x8a2a1a, lamp: 0xff5a3a,
-      amb: [0xa89880, 0x2a2018, 1.25], liquid: 0x6a7a30, liquidGlow: .1, derelict: true });
+      amb: [0xc8d8f0, 0x283040, 1.6], viewports: true });
+    else if (setting === 'post_apocalyptic') Object.assign(look, { wallTint: 0xa89078, floorTint: 0x8a7a68, cap: 0x2a2018, strips: 0xffa040, lamp: 0xffb060,
+      amb: [0xb0a088, 0x3a3024, 2.3], liquid: 0x6a7a30, liquidGlow: .1, derelict: true });
     else look.amb = [amb[0], amb[1], Math.max(amb[2], 1.3)];
   }
   return look;

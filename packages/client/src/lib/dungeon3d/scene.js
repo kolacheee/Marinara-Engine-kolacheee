@@ -398,7 +398,7 @@ export async function mountDungeon3d(host, opts) {
     if (!under) for (const [x, y] of walls) if (open(x, y + 1)) { onWall(x, y, box(1, .12, .06, trim, x + .5, .06, y + 1.03, scene)); onWall(x, y, box(1, .07, .08, trim, x + .5, WH - .035, y + 1.04, scene)); }
     if (!house && (look.bays || look.eastern || look.fixture)) {
       const frameMat = look.eastern ? plain(0x8c302a, { rough: .72 }) : plain(0x303f4d, { metal: .5, rough: .6 });
-      const routeMat = plain(0x69b3bd, { rough: .65 });
+      const routeMat = look.derelict ? plain(0x3a3a34, { rough: .9 }) : plain(look.neon ? 0xd04aa8 : 0x69b3bd, { rough: .65 });
       for (const [x, y] of walls) for (const [dx, dy, rot] of [[0, 1, 0], [1, 0, Math.PI / 2], [-1, 0, -Math.PI / 2], [0, -1, Math.PI]]) {
         if (!open(x + dx, y + dy)) continue;
         const g = new THREE.Group(), along = dx ? y : x;
@@ -434,7 +434,7 @@ export async function mountDungeon3d(host, opts) {
         lights[lights.length - 1].wall = [x, y - 1];
         if (look.fixture === 'strip') { addLight(x + .78, 1.46, y + .3, .45, 2, 0xe65948); lights[lights.length - 1].wall = [x, y - 1]; }
       }
-      else if (look.station) { const s = new THREE.Mesh(new THREE.BoxGeometry(.7, .06, .04), new THREE.MeshStandardMaterial({ color: look.strips, emissive: new THREE.Color(look.strips), emissiveIntensity: .8 })); s.position.set(0, 1.85, .02); g.add(s); addLight(x + .5, 1.8, y + .3, 1.6, 5.5, look.strips, 2); }
+      else if (look.station) { const dead = look.derelict && hash(x, y, 88) < .5; const s = new THREE.Mesh(new THREE.BoxGeometry(.7, .06, .04), new THREE.MeshStandardMaterial({ color: look.strips, emissive: new THREE.Color(look.strips), emissiveIntensity: dead ? 0 : .8 })); s.position.set(0, 1.85, .02); g.add(s); if (!dead) addLight(x + .5, 1.8, y + .3, 1.6, 5.5, look.strips, 2); }
       else { const ir = plain(0x2a2628, { metal: .5, rough: .5 }); box(.06, .3, .06, ir, 0, 1.45, .06, g); box(.12, .05, .14, ir, 0, 1.6, .1, g);
         if (coldTorch(x, y)) box(.07, .12, .07, plain(0x1e1814, { rough: 1 }), 0, 1.68, .1, g);   // a burnt-out stub: nobody tends this room
         else { flame(g, 0, 1.64, .1, .8); addLight(x + .5, 1.8, y + .25, 2.8, 5.5, look.lamp, 2); } }
@@ -528,6 +528,19 @@ export async function mountDungeon3d(host, opts) {
         else if (crypt) for (const yy of [.55, 1.25]) { box(.5, .32, .04, dark, 0, yy, .015, g); if (hash(x, yy, 22) < .6) { const sk = new THREE.Mesh(new THREE.SphereGeometry(.07, 6, 4), bone); sk.position.set((hash(x, y, 23) - .5) * .25, yy - .09, .05); g.add(sk); } }
         else if (sewer) { box(.18, 1.3, .015, slime, (hash(x, y, 24) - .5) * .6, .65, .01, g); if (hash(x, y, 25) < .4) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .22, 10, 1, true), pipe); p.rotation.x = Math.PI / 2; p.position.set(0, .45, .1); g.add(p); box(.12, .3, .02, slime, 0, .2, .02, g); } }
         else if (temple && !look.eastern) { if (hash(x, y, 28) < .55) continue; const rh = .5 + hash(x, y, 29) * .6; box(.36, rh, .02, rag, 0, 1.95 - rh / 2, .03, g); box(.4, .05, .05, goldT, 0, 1.97, .03, g); box(.14, .14, .025, goldT, 0, 1.45, .045, g); }
+        else if (look.station && look.neon && hash(x, y, 70) < .6) {   // cyberpunk: a neon sign in a frame, or cable runs (sci-fi panel)
+          if (hash(x, y, 71) < .55) { const c = [0xff3cac, 0x3ce8ff, 0xffe040, 0x80ff60][Math.floor(hash(x, y, 72) * 4)], gm = new THREE.MeshStandardMaterial({ color: c, emissive: new THREE.Color(c), emissiveIntensity: 1.4 });
+            box(.66, .34, .04, dark, 0, 1.35, .02, g); for (let i = 0; i < 3 + Math.floor(hash(x, y, 73) * 3); i++) box(.06 + hash(x, i, 74) * .1, .14, .02, gm, -.24 + i * .12, 1.35, .045, g);
+            if (hash(x, y, 75) < .5) addLight(x + .5, 1.35, y + 1.25, .7, 2.5, c, 1); }
+          else { const cab = plain(0x1a1a20, { rough: .6 }); for (let i = 0; i < 4; i++) { const cv = new THREE.Mesh(new THREE.CylinderGeometry(.015 + i * .004, .015 + i * .004, 2.0, 6), cab); cv.position.set(-.25 + i * .09 + hash(x, i, 76) * .04, 1.0, .04); cv.rotation.z = (hash(x, i, 77) - .5) * .15; g.add(cv); } box(.18, .12, .06, plain(0x3a3a44, { metal: .5 }), .2, 1.6, .03, g); } }
+        else if (look.station && look.viewports && hash(x, y, 78) < .35) {   // space opera: a viewport onto the stars
+          const fr = plain(0xc8d0d8, { metal: .5, rough: .4 }); box(.84, .62, .05, fr, 0, 1.3, .02, g);
+          const sky = new THREE.Mesh(new THREE.PlaneGeometry(.72, .5), new THREE.MeshBasicMaterial({ color: 0x0a1030 })); sky.position.set(0, 1.3, .05); g.add(sky);
+          for (let i = 0; i < 9; i++) { const st = new THREE.Mesh(new THREE.PlaneGeometry(.012, .012), new THREE.MeshBasicMaterial({ color: 0xffffff })); st.position.set((hash(x, i, 79) - .5) * .68, 1.3 + (hash(i, y, 80) - .5) * .46, .052); g.add(st); }
+          if (hash(x, y, 81) < .4) { const p = new THREE.Mesh(new THREE.CircleGeometry(.08, 16), new THREE.MeshBasicMaterial({ color: [0xc87a4a, 0x6a9ad8, 0xd8c890][Math.floor(hash(x, y, 82) * 3)] })); p.position.set(.18, 1.36, .053); g.add(p); } }
+        else if (look.station && look.derelict && hash(x, y, 83) < .5) {   // wasteland: scrap sheet patched over a breach, rust running down
+          const sheet = plain([0x8a6a4a, 0x7a7a70, 0x9a5a3a][Math.floor(hash(x, y, 84) * 3)], { metal: .4, rough: .8 }); const p = box(.6, .9, .03, sheet, (hash(x, y, 85) - .5) * .3, .9, .03, g); p.rotation.z = (hash(x, y, 86) - .5) * .3;
+          for (let i = 0; i < 3; i++) box(.04, .3 + hash(x, i, 87) * .6, .01, plain(0x6a3a1a, { rough: 1 }), -.3 + i * .25, 1.4, .02, g); }
         else if (look.station && !look.bays) { box(.42, .26, .04, vent, (hash(x, y, 26) - .5) * .3, 1.2, .02, g); for (let i = 0; i < 4; i++) box(.36, .02, .05, dark, (hash(x, y, 26) - .5) * .3, 1.12 + i * .055, .03, g); if (hash(x, y, 27) < .5) box(.2, .12, .02, warn, .25, .7, .02, g); } }
       const swept = look.under && !sewer && !/^(?:catacomb|deep_road)$/.test(map.set);   // (people live there: no loose stones on the floor)
       const bits = []; for (let y = 0; y < MH && !swept; y++) for (let x = 0; x < MW; x++) { if (G(x, y) !== 'floor' || P(x, y) >= 0 || house && house.kind !== 'keep' || hash(x, y, 31) > (look.station ? .1 : .35)) continue; const n = 1 + Math.floor(hash(x, y, 32) * 3); for (let i = 0; i < n; i++) bits.push([x + .15 + hash(x, y, 33 + i) * .7, y + .15 + hash(x, y, 40 + i) * .7, hash(x, y, 50 + i)]); }
