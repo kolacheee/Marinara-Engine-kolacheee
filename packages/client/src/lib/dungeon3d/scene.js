@@ -213,7 +213,7 @@ export async function mountDungeon3d(host, opts) {
     if (g.userData.cut) cutDoors.push([x - Math.round(Math.sin(rot)), y - Math.round(Math.cos(rot)), g.userData.cut]);
     { const skip = new Set(); g.userData.cut?.traverse((o) => skip.add(o)); g.traverse((o) => { if (o.userData.spark || o.userData.smoke !== undefined) skip.add(o); }); mergeStill(g, g, skip); }   // a prop's still parts draw together
     // a pillar underground is cut down before the party like the walls are
-    if ((look.under || house) && !fp.walk && slot !== EXIT && !link) { const b = new THREE.Box3().setFromObject(g), s = b.getSize(new THREE.Vector3()); if (s.y > 1.3) { const st = new THREE.Mesh(new THREE.BoxGeometry(Math.min(s.x, .8), .42, Math.min(s.z, .8)), look.kit?.dark || plain(0x2a2622, { rough: 1 })); st.position.set(g.position.x, .21, g.position.z); st.visible = false; st.receiveShadow = true; scene.add(st); high.push({ g, x, y, st }); } }
+    if (!look.cave && !fp.walk && slot !== EXIT && !link) { const b = new THREE.Box3().setFromObject(g), s = b.getSize(new THREE.Vector3()); if (s.y > 1.3) { const st = new THREE.Mesh(new THREE.BoxGeometry(Math.min(s.x, .8), .42, Math.min(s.z, .8)), plain(0x7a7468, { rough: 1 })); st.position.set(g.position.x, .21, g.position.z); st.visible = false; st.receiveShadow = true; scene.add(st); high.push({ g, x, y, st }); } }
     if (fp.hole) holes.add(I(x, y));
     if (!fp.walk) { const hw = Math.min(.48, Math.max(fp.w, fp.d) / 2); solids.push([x + .5 - hw, y + .5 - hw, x + .5 + hw, y + .5 + hw]); }
     const wl = new THREE.Vector3();
@@ -449,8 +449,10 @@ export async function mountDungeon3d(host, opts) {
     const capT = tex('m/wallcap').clone(); capT.repeat.set(.5, .5); capT.needsUpdate = true;
     const capMat = new THREE.MeshStandardMaterial({ map: capT, color: look.cap, roughness: 1 });
     surfaces?.apply(capMat, 'wall');
-    const mk = (h) => { const m = wm(h); surfaces?.apply(m, 'wall'); const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, h, 1), [m, m, capMat, capMat, m, m], Math.max(1, walls.length)); im.castShadow = im.receiveShadow = true; scene.add(im); return im; };
-    const tall = mk(WH), stub = mk(STUB);
+    // a cut wall's top is the wall's own stone seen from above, lit, never the dark cap that reads as a hole (round-9 panels)
+    const stubCap = new THREE.MeshStandardMaterial({ map: capT, color: new THREE.Color(look.wallTint ?? 0xb0a898).lerp(new THREE.Color(0x8a8478), .35), roughness: 1, emissive: new THREE.Color(0x1a1814) });
+    const mk = (h, cap = capMat) => { const m = wm(h); surfaces?.apply(m, 'wall'); const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, h, 1), [m, m, cap, cap, m, m], Math.max(1, walls.length)); im.castShadow = im.receiveShadow = true; scene.add(im); return im; };
+    const tall = mk(WH), stub = mk(STUB, stubCap);
     { const c = new THREE.Color(); walls.forEach(([x, y], i) => { const h = hash(x, y, 1), h2 = hash(x, y, 2), v = .8 + h * .2; c.setRGB(v * (1 - h2 * .05), v, v * (1 + (h2 - .5) * .06)); tall.setColorAt(i, c); stub.setColorAt(i, c); }); }
     // the dark mass of rock round the dungeon: full height behind (north), stub height in front, so the frame never shows void
     { // the solid ground round a carved crypt, sewer or ruin is earth, not floor tiles: a plain dark mass (dungeon panel
@@ -497,7 +499,7 @@ export async function mountDungeon3d(host, opts) {
     const roomAt = (x, y) => (map.rooms || []).findIndex((r) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h);
     const coldTorch = (x, y) => { if (!house) return false; const i = roomAt(x, y); if (i < 0) return hash(x, y, 61) < .6; return !LIVED.test(map.roomNames?.[i] || '') && hash(i, map.seed % 89, 62) < .7; };
     const placed = {}, sconce = (x, y) => { const g = new THREE.Group(); g.position.set(x + .5, 0, y + .02); scene.add(g);
-      if (look.under && house && /^(?:modern|post_apo)/.test(opts.setting || '') && hash(x, y, 65) < .85) { wallLamp(g, look); g.traverse((o) => { if (o.isSprite) o.visible = false; else if (o.material?.emissive) { o.material = o.material.clone(); o.material.emissiveIntensity = 0; } }); g.position.z = y; }   // dead power below a ruin of today (round-8 panels)
+      if (look.under && /^(?:modern|post_apo)/.test(opts.setting || '') && !look.station && hash(x, y, 65) < .85) { wallLamp(g, look); g.traverse((o) => { if (o.isSprite) o.visible = false; else if (o.material?.emissive) { o.material = o.material.clone(); o.material.emissiveIntensity = 0; } }); g.position.z = y; }   // dead power below a ruin of today (round-8 panels)
       else if (look.under) { const [lx, ly, lz, pw, dist, col] = wallLamp(g, look); g.position.z = y; addLight(x + .5 + lx, ly, y + lz, pw + .3, dist, col, 2); lights[lights.length - 1].wall = [x, y - 1]; }
       else if (house && ['lamp', 'neon', 'panel'].includes(look.fixture)) { const dead = house.derelict && hash(x, y, 63) < .88; houseLamp(g, look.fixture, look.lamp, dead); if (!dead) { addLight(x + .5, 1.75, y + .5, 2, 5.5, look.lamp, 2); lights[lights.length - 1].wall = [x, y - 1]; } }   // (a derelict building's power is mostly off)
       else if (look.fixture) {
@@ -507,7 +509,7 @@ export async function mountDungeon3d(host, opts) {
       }
       else if (look.station) { const dead = look.derelict && hash(x, y, 88) < .5; const s = new THREE.Mesh(new THREE.BoxGeometry(.7, .06, .04), new THREE.MeshStandardMaterial({ color: look.strips, emissive: new THREE.Color(look.strips), emissiveIntensity: dead ? 0 : .8 })); s.position.set(0, 1.85, .02); g.add(s); if (!dead) addLight(x + .5, 1.8, y + .3, 1.6, 5.5, look.strips, 2); }
       else { const ir = plain(0x2a2628, { metal: .5, rough: .5 }); box(.06, .3, .06, ir, 0, 1.45, .06, g); box(.12, .05, .14, ir, 0, 1.6, .1, g);
-        if (coldTorch(x, y) || house && /^(?:modern|post_apo)/.test(opts.setting || '')) box(.07, .12, .07, plain(0x1e1814, { rough: 1 }), 0, 1.68, .1, g);   // a burnt-out stub: nobody tends this room
+        if (coldTorch(x, y) || /^(?:modern|post_apo)/.test(opts.setting || '')) box(.07, .12, .07, plain(0x1e1814, { rough: 1 }), 0, 1.68, .1, g);   // a burnt-out stub: nobody tends this room
         else { flame(g, 0, 1.64, .1, .8); addLight(x + .5, 1.8, y + .25, 2.8, 5.5, look.lamp, 2); } }
       return g; };
     for (let y = 1; y < MH; y++) for (let x = 0; x < MW; x++) { if (G(x, y) !== 'floor' || !solid(x, y - 1) || P(x, y) >= 0 || under?.walled.has(I(x, y - 1))) continue; const key = y, prev = placed[key] = placed[key] || [];
@@ -654,11 +656,11 @@ export async function mountDungeon3d(host, opts) {
   // what the walls and water of a tunnel wear, and the pieces, drop with the walls before the party
   if (under) {
     const runs = look.cave ? null : dressTunnels({ ...underCtx, walls: wallCells }, under.walled), rock = applyCut;
-    applyCut = (cut) => { rock(cut); runs?.cut(cut, frontOf); under.cut(cut, frontOf); for (const h of high) { h.g.visible = h.y <= cut; h.st.visible = !h.g.visible; } };
+    applyCut = (cut) => { rock(cut); runs?.cut(cut, frontOf); under.cut(cut, frontOf); for (const h of high) { h.g.visible = !(h.y > cut && h.y - cut <= 2); h.st.visible = !h.g.visible; } };
   }
   // a building's tall props (columns, wardrobes, cabinets) just south of the party are cut to a stub as the piers are
   // (round-8 panels: a marble column hid the leader)
-  else if (house && high.length) { const built = applyCut; applyCut = (cut, at) => { built(cut, at); for (const h of high) { h.g.visible = !(h.y > cut && h.y - cut <= 2 && (!at || Math.abs(h.x - at.x) <= 3)); h.st.visible = !h.g.visible; } }; }
+  else if (high.length) { const built = applyCut; applyCut = (cut, at) => { built(cut, at); for (const h of high) { h.g.visible = !(h.y > cut && h.y - cut <= 2 && (!at || Math.abs(h.x - at.x) <= 3)); h.st.visible = !h.g.visible; } }; }
 
   // ---------- light ----------
   scene.add(new THREE.HemisphereLight(look.amb[0], look.amb[1], look.amb[2] * (map.drawnProps && !look.land ? 3.6 : 2.4)));
@@ -745,17 +747,21 @@ export async function mountDungeon3d(host, opts) {
     return solids.some((b) => { const qx = Math.max(b[0], Math.min(px, b[2])), qy = Math.max(b[1], Math.min(py, b[3])); return (px - qx) ** 2 + (py - qy) ** 2 < r * r; }); };
   const place = (at0) => {
     // a leader set down on a prop steps to the nearest clear cell (round-6 panels: members inside sarcophagi and tables)
-    let at = at0; if (hits(at.x + .5, at.y + .5, .3)) { let best = null; for (let d = 1; d <= 3 && !best; d++) for (let dy = -d; dy <= d && !best; dy++) for (let dx = -d; dx <= d; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue; const x = at.x + dx, y = at.y + dy; if (!hits(x + .5, y + .5, .4)) { best = { x, y }; break; } } if (best) at = best; }
+    let at = at0; if (hits(at.x + .5, at.y + .5, .3) || trapAt.has(I(at.x, at.y))) { let best = null; for (let d = 1; d <= 3 && !best; d++) for (let dy = -d; dy <= d && !best; dy++) for (let dx = -d; dx <= d; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue; const x = at.x + dx, y = at.y + dy; if (!hits(x + .5, y + .5, .4)) { best = { x, y }; break; } } if (best) at = best; }
     lead.pos.set(at.x + .5, at.y + .5); trail = [];
-    // the others gather on free cells round the leader (never inside a wall or a prop), clear ones first
-    const near = (x, y) => hits(x, y, .62) ? 1 : 0;
-    const spots = [[-1, 0], [1, 0], [0, 1], [-1, 1], [1, 1], [0, -1], [-1, -1], [1, -1], [0, 2], [-2, 0], [2, 0], [-1, 2], [1, 2], [-2, 1], [2, 1]].map(([dx, dy]) => [at.x + dx + .5, at.y + dy + .5]).filter(([x, y]) => !hits(x, y, .3)).map((p, k) => [...p, near(p[0], p[1]) * 20 + k]).sort((p, q) => p[2] - q[2]);
-    // greedy: each next member where it is least hidden by those already standing (one straight behind another in the
-    // camera's view hides it: round-8 panels, single files)
-    const taken = [[at.x + .5, at.y + .5]], pool = spots.slice();
+    // the others gather on cells round the leader that they can walk to (never across water), off props and traps, and
+    // where they are seen: never straight behind another member in the camera's view, never just north of a wall that
+    // would hide their legs; four abreast first (round-9 panels)
+    const blocked = (x, y) => !open(x, y) || G(x, y) === 'liquid' || trapAt.has(I(x, y)) || hits(x + .5, y + .5, .3);
+    const reach = new Map([[I(at.x, at.y), 0]]), q = [[at.x, at.y]];
+    while (q.length) { const [x, y] = q.shift(), d = reach.get(I(x, y)); if (d >= 4) continue;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (Math.abs(nx - at.x) > 3 || Math.abs(ny - at.y) > 2 || reach.has(I(nx, ny)) || blocked(nx, ny)) continue; reach.set(I(nx, ny), d + 1); q.push([nx, ny]); } }
+    const pool = [...reach.keys()].filter((k) => k !== I(at.x, at.y)).map((k) => { const x = k % MW, y = (k - x) / MW; return [x, y]; });
+    const taken = [[at.x, at.y]];
     party.slice(1).forEach((C) => { if (!pool.length) { C.pos.set(at.x + .5, at.y + .5); return; }
-      const cost = (p) => p[2] + taken.reduce((n, q) => n + (Math.abs(q[0] - p[0]) < .1 && Math.abs(q[1] - p[1]) < 1.1 ? 12 : 0), 0);
-      pool.sort((p, q) => cost(p) - cost(q)); const s = pool.shift(); taken.push(s); C.pos.set(s[0], s[1]); });
+      const cost = ([x, y]) => Math.abs(x - at.x) + Math.abs(y - at.y) * 1.6 + (hits(x + .5, y + .5, .62) ? 4 : 0) + (solid(x, y + 1) ? 6 : 0)
+        + taken.reduce((n, [tx, ty]) => n + (tx === x && Math.abs(ty - y) <= 2 ? 30 : 0), 0);
+      pool.sort((p, q2) => cost(p) - cost(q2)); const [x, y] = pool.shift(); taken.push([x, y]); C.pos.set(x + .5, y + .5); });
     party.forEach((C) => { C.last.copy(C.pos); C.step = 0; }); };
   place(opts.at);
 
