@@ -2,6 +2,7 @@
 // a turn of a model-run fight, and the summary when it ends.
 import {
   activeGamePartyCards,
+  marinaraBestiaryBeyond,
   marinaraBestiaryMenu,
   marinaraGameBestiarySetting,
   readMarinaraCardProgression,
@@ -278,7 +279,11 @@ export function marinaraEncounterBrief(
   chatMeta: Record<string, any> | null | undefined,
   setupConfig: Record<string, any> | null | undefined,
   hasRuleset: boolean,
-): { menu: ReturnType<typeof marinaraBestiaryMenu>; region?: string } | null {
+): {
+  menu: ReturnType<typeof marinaraBestiaryMenu>;
+  others?: ReturnType<typeof marinaraBestiaryMenu>;
+  region?: string;
+} | null {
   if (hasRuleset || setupConfig?.marinaraClasses !== true) return null;
   const setting = marinaraGameBestiarySetting({ ...chatMeta, gameSetupConfig: setupConfig });
   const levels = activeGamePartyCards(chatMeta).flatMap((card: Record<string, unknown>) => {
@@ -286,7 +291,9 @@ export function marinaraEncounterBrief(
     return progression && !progression.fallen ? [progression.level] : [];
   });
   const level = levels.length ? levels.reduce((sum: number, one: number) => sum + one, 0) / levels.length : 1;
-  return { menu: setting ? marinaraBestiaryMenu(setting, level) : [] };
+  if (!setting) return { menu: [] };
+  const menu = marinaraBestiaryMenu(setting, level);
+  return { menu, others: [...menu, ...marinaraBestiaryBeyond(setting, level, menu)] };
 }
 
 export function buildInitPrompt(
@@ -312,7 +319,12 @@ export function buildInitPrompt(
   battlefields?: WorldBattlefields,
   ttsEmotionIndicatorsEnabled = false,
   /** Classic Marinara classes (combat overhaul): the setting's bestiary families at the party's level. */
-  marinara?: { menu: ReturnType<typeof marinaraBestiaryMenu>; region?: string } | null,
+  marinara?: {
+    menu: ReturnType<typeof marinaraBestiaryMenu>;
+    /** The setting's families that are not met here, for a story that has one all the same. */
+    others?: ReturnType<typeof marinaraBestiaryMenu>;
+    region?: string;
+  } | null,
   /** The language the game was set up in, when its setup names one. */
   language?: string | null,
 ): ChatMessage[] {
@@ -536,8 +548,16 @@ export function buildInitPrompt(
     if (marinara.region) inst += `- ${marinara.region}\n`;
     if (marinara.menu.length) {
       inst += `- ${marinara.region ? "Bestiary of what lives where this fight is" : "Bestiary for this setting at the party's level"}. When an enemy is one of these, give its family id exactly as written and keep its name as listed or the story's own name for it; HP and attacks you write for it are ignored, the bestiary decides them:\n`;
-      for (const one of marinara.menu)
-        inst += `  - ${one.familyId}: ${one.name} (${one.kind}, ${one.role}; tiers ${one.tiers.join("/")}). ${one.summary}\n`;
+      const line = (one: (typeof marinara.menu)[number]) =>
+        `  - ${one.familyId}: ${one.name} (${one.kind}, ${one.role}; tiers ${one.tiers.join("/")}). ${one.summary}\n`;
+      for (const one of marinara.menu) inst += line(one);
+      const others = (marinara.others ?? []).filter(
+        (one) => !marinara.menu.some((other) => other.familyId === one.familyId),
+      );
+      if (others.length) {
+        inst += `- Rarer families. Take one of these only when the story names a creature that none above is, such as a troll where the list has a giant only here:\n`;
+        for (const one of others) inst += line(one);
+      }
     }
   }
   msgs.push({ role: "user", content: inst });

@@ -19,6 +19,7 @@ import {
   gameBondsJoint,
   gameBondsLived,
   gameInventoryCoinWorth,
+  marinaraBestiaryBeyond,
   marinaraBestiaryMenu,
   marinaraEnemyFamily,
   marinaraFoeXp,
@@ -152,10 +153,13 @@ export function marinaraCyaCastPrompt(
   note?: string,
   /** Things in the bags whose use the rules do not know. */
   things: readonly string[] = [],
+  /** The setting's families that are not met here, for a story that has one all the same. */
+  others: readonly MenuEntry[] = [],
 ): ChatMessage[] {
-  const kinds = menu.map(
-    (one) => `- ${one.familyId}: ${one.name} (${one.kind}, ${one.tiers.join("/")}) ${one.summary}`,
-  );
+  const listed = (entries: readonly MenuEntry[]) =>
+    entries
+      .map((one) => `- ${one.familyId}: ${one.name} (${one.kind}, ${one.tiers.join("/")}) ${one.summary}`)
+      .join("\n");
   return [
     {
       role: "system",
@@ -165,7 +169,12 @@ export function marinaraCyaCastPrompt(
           ? [`Its foes are settled: ${settled.join(", ")}. Leave "foes" as [{"family":"settled"}].`]
           : [
               `"foes": who the party fights, one entry each, at most ${FOES_MAX}: {"family": an id from the list below, "tier": one of that family's tiers, "name": what the story calls them, "listens": true only for one the story makes willing to talk or deal before they are beaten}. Take exactly those the story says are there, and the family that fits what each one is; a minion is weak, a standard foe a match for one of the party, an elite a hard one, a boss the fight's head.`,
-              `Families:\n${kinds.join("\n")}`,
+              `Families:\n${listed(menu)}`,
+              ...(others.length
+                ? [
+                    `Rarer families. Take one of these only when the story names a creature that none above is, such as a troll where the list has a giant only here:\n${listed(others)}`,
+                  ]
+                : []),
             ]),
         `"scene": where it happens, in one sentence.`,
         `"openings": up to four things of the place that could be used in the fight: {"label": two to five words, "kind": one of ${CYA_PLACE_OPENINGS.join(", ")}, "hidden": true if nobody has noticed it yet}. Only what the story has or what must be there.`,
@@ -400,13 +409,15 @@ async function settledFoes(game: CyaGame, setting: MarinaraBestiarySetting) {
   const level = levels.length ? levels.reduce((sum, one) => sum + one, 0) / levels.length : 1;
   const menu = spawns && plan ? regionFightMenu(spawns, plan) : marinaraBestiaryMenu(setting, level);
   const note = told && (told.length || holders) ? toldFightPromptText(told) : undefined;
+  const listed = menu.length ? menu : marinaraBestiaryMenu(setting, level);
   return {
     story,
     held,
     dungeonFight,
     note,
     placeFoes: null,
-    menu: menu.length ? menu : marinaraBestiaryMenu(setting, level),
+    menu: listed,
+    others: marinaraBestiaryBeyond(setting, level, listed),
   };
 }
 
@@ -461,10 +472,12 @@ export const cyaMarinaraRules: CyaRules = {
         settledNames,
         settled.story ? storyFightPromptText(settled.story, []) : settled.note,
         thingsOf(meta, stacks, purse.money),
+        settled.others,
       );
       for (let times = 0; times < 2 && !cast; times++) {
         const asked = await game.ask(db, chatId, prompt);
-        if (asked.ok) cast = readMarinaraCyaCast(asked.answer, settled.menu, !!settled.placeFoes);
+        if (asked.ok)
+          cast = readMarinaraCyaCast(asked.answer, [...settled.menu, ...(settled.others ?? [])], !!settled.placeFoes);
         else logger.warn("[game/cya:marinara] chatId=%s: %s", chatId, asked.error);
       }
       if (!cast && settled.placeFoes) cast = { briefs: [], listens: [], openings: [] };
