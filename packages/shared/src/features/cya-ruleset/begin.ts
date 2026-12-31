@@ -343,7 +343,9 @@ export function cyaSteppedFoe(definition: RulesetDefinition, kind: RulesetCyaFoe
   const skills = new Set(["any", ...sheet.skills.map((one) => one.id)]);
   const better = (value: number) =>
     hundred
-      ? Math.max(Math.min(value, 5), Math.min(Math.max(value, 95), value + 7 * step))
+      ? // Never under half of what they are: three of the risen dead that hit once in twenty blows were beaten by nobody
+        // and beat nobody for ten rounds (Call of Cthulhu playtest N63, 2026-12-31).
+        Math.max(Math.min(value, 5), Math.round(value / 2), Math.min(Math.max(value, 95), value + 7 * step))
       : value + Math.trunc(step / 2);
   const numbers = Object.fromEntries(
     Object.entries(kind.numbers).map(([id, value]) => [id, skills.has(id) ? better(value) : value]),

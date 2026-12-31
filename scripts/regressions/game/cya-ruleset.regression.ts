@@ -1377,6 +1377,10 @@ type Inner = {
   const thug = cyaFoeKinds(definition.cya!).find((one) => one.id === "thug")!;
   const tough = cyaSteppedFoe(definition, thug, 2);
   assert.ok(Number(tough.health) > Number(thug.health) && tough.moves === thug.moves);
+  // However weak, they still hit half as often as they are known to.
+  const weak = cyaSteppedFoe(definition, thug, -6);
+  for (const [id, value] of Object.entries(thug.numbers))
+    assert.ok(weak.numbers[id]! >= Math.min(value, Math.floor(value / 2)), `${id}: ${weak.numbers[id]} of ${value}`);
 }
 
 console.info("Choose Your Action rulesets: ok");

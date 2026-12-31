@@ -295,6 +295,7 @@ import {
 } from "./game-illustrator-hint";
 import { cn, generateClientId } from "../../lib/utils";
 import { GAME_DIALOG_CLASS, GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
+import { notYetAnnounced } from "../../lib/announced-inventory";
 import { describeGameInventoryRefusal, gameInventoryRefusalKeys } from "../../lib/game-inventory-refusal";
 import { StoryClockStrip, useStoryJournal } from "./StoryClockDial";
 import { ExperienceCreaturePacksContext, FoeAliasesContext } from "./CreatureArt";
@@ -3838,6 +3839,7 @@ function GameSurfaceComponent({
   /** The turn whose refused buys and sales were looked over once it was read to its end. */
   const refusalsReadRef = useRef<string | null>(null);
   const announcedInventoryRef = useRef<string[]>([]);
+  const announcedTurnRef = useRef("");
   const introPlayedRef = useRef(false);
   const [introCinematicActive, setIntroCinematicActive] = useState(false);
   const [introTypewriterDone, setIntroTypewriterDone] = useState(false);
@@ -4112,7 +4114,9 @@ function GameSurfaceComponent({
    * may already have said it happened; any other refused tag is not announced.
    */
   const announceInventoryUpdates = useCallback(
-    (updates: InventoryTag[]) => {
+    (told: InventoryTag[]) => {
+      // Said before the page was loaded again, it is not said twice.
+      const updates = notYetAnnounced(announcedTurnRef.current, told);
       const describe = (update: InventoryTag, item: string) => {
         // A fake found out (Capability API 1.79): by a reveal or a use, or by an honest buyer.
         if (update.revealed) {
@@ -4184,7 +4188,7 @@ function GameSurfaceComponent({
           : localizeUi("ui.game.gamesurfacecomponent.inventoryYouGained", { item });
       };
       // Putting something on or binding it is shown like a gain; nothing is lost by either.
-      announcedInventoryRef.current.push(...updates.map((update) => JSON.stringify(update)));
+      announcedInventoryRef.current.push(...told.map((update) => JSON.stringify(update)));
       const notifications = updates.flatMap((update) => {
         const refused = gameInventoryRefusalKeys(update);
         if (refused) {
@@ -4626,6 +4630,7 @@ function GameSurfaceComponent({
   }, [messages]);
   const latestAssistantSwipeIndex = latestAssistantMsg?.activeSwipeIndex ?? 0;
   const latestAssistantTurnKey = narrationTurnKey(latestAssistantMsg);
+  announcedTurnRef.current = `${activeChatId ?? ""}:${latestAssistantTurnKey ?? ""}`;
   const storyJournalQuery = useStoryJournal(
     chatMeta.gameStory != null || mapPackQuery.data?.music ? activeChatId : null,
     latestAssistantTurnKey,
@@ -14089,7 +14094,7 @@ function GameSurfaceComponent({
               before: lostFightsIn(messages.map((message) => message.content)),
               seed: activeChatId ?? "",
               yielded: summary.yielded,
-              rest: fought ? rulesetNights(fought.definition)[0]?.rest : undefined,
+              rest: gameRuleset.status === "ok" ? rulesetNights(gameRuleset.definition)[0]?.rest : undefined,
               permadeath: (chatMeta.gameSetupConfig as { permadeath?: boolean } | undefined)?.permadeath === true,
               mindOf: (name) =>
                 MARINARA_BESTIARY_SETTINGS.map((setting) => marinaraEnemyFamilyByName(name, setting)).find(Boolean)
