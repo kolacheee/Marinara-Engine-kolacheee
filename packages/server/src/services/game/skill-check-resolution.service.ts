@@ -3372,6 +3372,7 @@ export async function resolveSkillCheckTagsInContent(
       keepWho = !!ruleset;
       for (const entry of deferred) {
         let { tag } = entry;
+        let paidFor = false;
         // A check that names nobody, where nobody is the player's own card, is rolled for the party
         // member the narration gives it to, and the record says so.
         const inferredWho = ruleset && !tag.who ? inferRulesetCheckWho(ruleset, content, entry) : undefined;
@@ -3383,6 +3384,7 @@ export async function resolveSkillCheckTagsInContent(
           const earlier = rulesetPushableRoll(ruleset.definition, tag, options.lastReply?.(), rulesetRollerOf(ruleset));
           // Against a number (1.885) `dc=` only moves it, so the roll it stood against is said apart.
           const against = ruleset.definition.resolution.kind === "roll-against";
+          paidFor = !!earlier?.paid;
           if (earlier?.paid) tag = { ...tag, dc: against ? 0 : (earlier.dc ?? 1), difficulty: undefined };
           else if (earlier?.dc !== undefined && tag.dc === undefined && !tag.difficulty)
             tag = { ...tag, dc: against ? 0 : earlier.dc };
@@ -3432,7 +3434,11 @@ export async function resolveSkillCheckTagsInContent(
           : (!tag.resolvedResult || claimsRulesetDice(tag)) && isEngineRollableSkillCheckTag(tag);
         // A check the character cannot attempt untrained is refused below whatever it carries: no
         // numbers, dice or difficulty the Game Master wrote on it gets it past the sheet.
-        if (noRoller || refused || (owesRoll && isResolvableSkillCheckRequest(request, ruleset?.definition))) {
+        if (
+          noRoller ||
+          refused ||
+          (owesRoll && (paidFor || isResolvableSkillCheckRequest(request, ruleset?.definition)))
+        ) {
           pending.push({ start: entry.start, end: entry.end, request, tag });
         } else if ((owesRoll || claimsNoRoll || claimsRulesetDice(tag)) && tag.resolvedResult) {
           // This ruleset's own kind of check, carrying numbers the sheet does not vouch for, that
@@ -3466,8 +3472,17 @@ export async function resolveSkillCheckTagsInContent(
               start: entry.start,
               end: entry.end,
               text: () => {
-                const done = resolveSkillCheckWithContext(context, { ...request, rolled }, undefined, onSpend);
-                return done.bought || done.marked
+                // A check before it may have moved the sheet its numbers were read from. They no longer hold then, and
+                // it is rolled as it would be at its place, with the dice a player threw for it.
+                const holds = rulesetVouchesFor(ruleset, tag, issued !== null);
+                const faces = issued ? [...rolled.rolls] : [];
+                const done = resolveSkillCheckWithContext(
+                  context,
+                  holds ? { ...request, rolled } : request,
+                  holds ? undefined : () => faces.shift() ?? rollDieSecurely(20),
+                  onSpend,
+                );
+                return !holds || done.bought || done.marked
                   ? serializeResolvedSkillCheckTag(done)
                   : content.slice(entry.start, entry.end);
               },
