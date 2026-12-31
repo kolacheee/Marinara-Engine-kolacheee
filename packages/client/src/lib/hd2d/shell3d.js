@@ -111,7 +111,7 @@ export function buildShell(b, pl, X) {
         // belfry openings below the eaves
         for (const [ax, az, nx, nz] of [[mx, Z1, 0, 1], [mx, Z0, 0, -1], [X0, mz, -1, 0], [X1, mz, 1, 0]]) { const o = .015; if (nz) cube('dark', ax - .3, Hh - 1.1, Math.min(az, az + nz * o), ax + .3, Hh - .35, Math.max(az, az + nz * o), 16, 16, ''); else cube('dark', Math.min(ax, ax + nx * o), Hh - 1.1, az - .3, Math.max(ax, ax + nx * o), Hh - .35, az + .3, 16, 16, ''); } }
       continue; }
-    if (X.flat && !(tower && /worship|see|abbey/.test(b.role))) {   // a setting's flat roof behind a parapet
+    if (X.flat && !(tower && /worship|see|abbey/.test(b.role)) && !(X.era === 'twenties' && /worship|see|abbey|chapel|seat/.test(b.role))) {   // 1920s panel 2026-12-31: churches, chapels and the town hall keep pitched roofs   // a setting's flat roof behind a parapet
       cube(snow ? 'roof_snow' : 'roof_flat', X0, Hh - .02, Z0, X1, Hh + .03, Z1, 64, 64, '');
       for (const [a0, a1, c0, c1] of [[X0 - .02, X1 + .02, Z0 - .02, Z0 + .1], [X0 - .02, X1 + .02, Z1 - .1, Z1 + .02], [X0 - .02, X0 + .1, Z0, Z1], [X1 - .1, X1 + .02, Z0, Z1]]) cube('parapet', a0, Hh, c0, a1, Hh + .32, c1, 32, 32, '');
       roofs.push({ X0, X1, Z0, Z1, Hh, top: () => Hh }); continue; }
@@ -202,6 +202,12 @@ export function buildShell(b, pl, X) {
 export function buildCross(b, X) {
   const { cube, geo, THREE, solids } = X, cx = b.x0 + b.W / 2, cz = b.y0 + b.H / 2;
   const k = X.kitName;
+  if (X.era === 'twenties') { // the war memorial (1920s panel 2026-12-31: every town of 1920-25 raised one on its square): three steps, a tall pier, a cross on top, wreaths
+    for (let s2 = 0; s2 < 3; s2++) { const r = 1.05 - s2 * .25; cube('ashlar', cx - r, s2 * .16, cz - r, cx + r, (s2 + 1) * .16, cz + r, 64, 64, 'b'); }
+    cube('ashlar', cx - .34, .48, cz - .34, cx + .34, 1.1, cz + .34, 64, 64, 'b'); cube('stone', cx - .4, 1.1, cz - .4, cx + .4, 1.2, cz + .4, 32, 32, '');
+    cube('ashlar', cx - .2, 1.2, cz - .2, cx + .2, 3.1, cz + .2, 64, 64, 'b'); cube('ashlar', cx - .06, 3.1, cz - .06, cx + .06, 3.75, cz + .06, 64, 64, ''); cube('ashlar', cx - .24, 3.42, cz - .06, cx + .24, 3.54, cz + .06, 64, 64, '');
+    for (const [dx, dz] of [[0, -.35], [0, .35], [-.35, 0], [.35, 0]]) geo('cloth_red', new THREE.TorusGeometry(.11, .04, 5, 10), new THREE.Matrix4().makeTranslation(cx + dx * 1.01, .8, cz + dz * 1.01));
+    solids.push([cx - 1.1, cz - 1.1, cx + 1.1, cz + 1.1]); return; }
   if (!k || k === 'eastern') for (let s2 = 0; s2 < 3; s2++) { const r = 1 - s2 * .25; cube('ashlar', cx - r, s2 * .18, cz - r, cx + r, (s2 + 1) * .18, cz + r, 64, 64, 'b'); }
   else if (k === 'modern') { const M4 = (y) => new THREE.Matrix4().makeTranslation(cx, y, cz);   // a fountain: a round basin, a stem, a bowl and its jet
     geo('stone', new THREE.CylinderGeometry(1.35, 1.4, .42, 24), M4(.21)); geo('parapet', new THREE.TorusGeometry(1.32, .08, 6, 24).rotateX(Math.PI / 2), M4(.43)); geo('glass', new THREE.CylinderGeometry(1.22, 1.22, .04, 24), M4(.36));
