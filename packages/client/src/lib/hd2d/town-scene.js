@@ -1929,6 +1929,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       for (let y = 2; y < MH - 6; y++) for (let x = 2; x < MW - 3; x++) { let ok = true; for (let j = 0; j < 2 && ok; j++) for (let i = 0; i < 2 && ok; i++) { const kk = at(x + i, y + j); if (kk !== 'square' && kk !== 'green' && kk !== 'yard' || P.bid?.[I(x + i, y + j)] >= 0) ok = false; }
         if (!ok || solids.some(([a, b2, c, d]) => a < x + 2.4 && c > x - .4 && b2 < y + 2.4 && d > y - .4) || nearDoor(x + 1, y + 1, 1.8)) continue; const dd = Math.hypot(x + 1 - P.mx - 1, y + 1 - P.ey) + (at(x, y) === 'square' ? 0 : 3); if (!best || dd < best[2]) best = [x, y, dd]; }
       if (best && best[2] < 16) buildCross({ x0: best[0], y0: best[1], W: 2, H: 2, f: 's' }, X); }
+    Bk.setLift(null);   /* walls, gates and graves follow the ground: they were drawn at the last building's platform height and sank into a hill (fantasy, 1920s, modern panels r25 2026-12-31: a town church with no churchyard) */
     // a castle ward is closed by a curtain wall, open only where a way comes up to it (a gateway between two piers)
     const WAYK = new Set(['main', 'street', 'lane', 'alley', 'square', 'road', 'bridge', 'quay']);
     for (const b of P.gen2.buildings) { if (b.apron !== 'ward') continue;
