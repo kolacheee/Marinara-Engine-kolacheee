@@ -201,7 +201,7 @@ function mats0(day, season) {
     glass: P(0x3a4a60, { rough: .2, metal: .35 }), glass_lit: P(0x3a2a18, { emissive: 0xffb45a, ei: day ? 0 : 1.7, rough: .4 }),
     dark: P(0x17130f, { rough: 1 }), cloth_red: T('cloth_red'), cloth_teal: T('cloth_teal'), cloth_linen: T('cloth_linen'), cloth_green: T('cloth_linen', { color: 0x8fb070 }), cloth_blue: T('cloth_linen', { color: 0x5a78b8 }), turf: snow ? P(0xeef2f6, { rough: .95 }) : T('grass', { color: 0xd8e0c8 }), cloth_ochre: T('cloth_linen', { color: 0xe0b060 }),
     lamp: P(0xffe0a0, { emissive: 0xffc070, ei: day ? .45 : 2.4, thin: true }), water: new THREE.MeshStandardMaterial({ map: snow ? null : tex('m/water'), roughness: snow ? .3 : .1, metalness: .2, color: snow ? 0xdde8f4 : 0x9ab8c8 }),
-    lead: P(0x5a6070, { metal: .5, rough: .4 }), gold: P(0xd8a840, { metal: .7, rough: .35 }),
+    lead: P(0x5a6070, { metal: .5, rough: .4 }), copper: P(0x6a9f8a, { metal: .25, rough: .6 }), gold: P(0xd8a840, { metal: .7, rough: .35 }),
     stained: (() => { const m = T('stained', { emissive: 0xffffff, ei: day ? .55 : 1.5, rough: .3, color: 0x9098a8 }); m.emissiveMap = m.map; return m; })(),
     floor: seeThrough(new THREE.MeshStandardMaterial({ map: tex('m/floor_wood'), color: 0xa88a72, roughness: .9 })), fl_r: P(0xc8403a), fl_y: P(0xe8c040), fl_w: P(0xf0ece0), fl_p: P(0xb070c0), fl_g: P(0x4a7a38, { rough: 1 }),
     ice: P(0xdcecff, { rough: .2, metal: .1 }), flags: T('pave', { color: snow ? 0xe8ecf2 : 0xc8c4bc }), path: T('path', { rough: 1, color: snow ? 0xe8ecf2 : 0xffffff }), soil: T(snow ? 'snow' : 'dirt', { rough: 1, color: snow ? 0xffffff : 0xb8a898 }), spoil: T('dirt', { rough: 1, color: 0x8c847c }), boat_b: P(0x5a88b8), boat_r: P(0xb85a44), boat_g: P(0x5a9a68), boat_w: P(0xe8e2d4), boat_in: T('floor_wood', { color: 0xd8b890 }),
@@ -328,6 +328,20 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const mk = (o) => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(o.pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(o.nor, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(o.uv, 2)); geo.setIndex(o.idx); return geo; }; return [mk(T), mk(R)]; };
   // the beach runs down into the water: corners touching the sea sink to the waterline
   const EB = P.brief ? P.brief.edges : null, gx0 = EB && EB.w.exists ? 0 : -8, gx1 = EB && EB.e.exists ? MW : MW + 8, gy0 = EB && EB.n.exists ? 0 : -6, gy1 = EB && EB.s.exists ? MH : MH + 4;
+  // the open-ground corner of a field cell with open ground on two touching sides: the triangle (counter-clockwise from above) to cover in grass
+  const fieldCut = (x, y) => { const op = (dx, dy) => { const q = at(x + dx, y + dy); return q === 'out' || q === 'yard'; }; if ((x * 7 + y * 11) % 3 === 0) return null;
+    if (op(-1, 0) && op(0, -1) && !op(1, 0) && !op(0, 1)) return [[x, y], [x, y + 1], [x + 1, y]];
+    if (op(1, 0) && op(0, -1) && !op(-1, 0) && !op(0, 1)) return [[x + 1, y], [x, y], [x + 1, y + 1]];
+    if (op(-1, 0) && op(0, 1) && !op(1, 0) && !op(0, -1)) return [[x, y + 1], [x + 1, y + 1], [x, y]];
+    if (op(1, 0) && op(0, 1) && !op(-1, 0) && !op(0, -1)) return [[x + 1, y + 1], [x + 1, y], [x, y + 1]];
+    return null; };
+  // a colony's plating meets the open ground on the slant too (space panels r8-r9 2026-12-31: the stepped edge of the plating stood out against the ground)
+  const plateCut = (x, y) => { if (XK?.name !== 'space') return null; const op = (dx, dy) => at(x + dx, y + dy) === 'out';
+    if (op(-1, 0) && op(0, -1) && !op(1, 0) && !op(0, 1)) return [[x, y], [x, y + 1], [x + 1, y]];
+    if (op(1, 0) && op(0, -1) && !op(-1, 0) && !op(0, 1)) return [[x + 1, y], [x, y], [x + 1, y + 1]];
+    if (op(-1, 0) && op(0, 1) && !op(1, 0) && !op(0, -1)) return [[x, y + 1], [x + 1, y + 1], [x, y]];
+    if (op(1, 0) && op(0, 1) && !op(-1, 0) && !op(0, -1)) return [[x + 1, y + 1], [x + 1, y], [x, y + 1]];
+    return null; };
   const seaCorner = (cx, cz) => [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([dx, dy]) => at(cx + dx, cz + dy) === 'sea');
   for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { const k = at(x, y); let t = GT[k] || 'grass';
     if (k === 'yard' && ((x * 7 + y * 13) % 5 === 0) && (!XK || XK.roof !== 'flat')) t = 'dirt';
@@ -336,6 +350,10 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const stp = HA && STEPK.has(k) ? stepAt(x, y, 4) : null;
     if (stp) (byTex.riser = byTex.riser || []).push(stp[1]);
     (byTex[t] = byTex[t] || []).push(stp ? stp[0] : planeAt(x, y, WATERK.has(k) ? -.35 : 0, t === 'water' || t === 'sea' ? 1 : 4, k === 'beach' ? seaCorner : null));
+    // a field's corner where it meets open ground on two sides is cut on the slant (panels r6-r8 2026-12-31: every field edge stepped like a staircase)
+    if ((k === 'field' || k === 'yard' || k === 'yardC') && !snow) { const cc = k === 'field' ? fieldCut(x, y) : plateCut(x, y); if (cc) { const ot = GT.out || 'grass', g = new THREE.BufferGeometry(), pts = cc.map(([cx, cz]) => [cx, .008 + (cornerOf(x, y, cx, cz) || 0), cz]);
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flat(), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(pts.flatMap(([px, , pz]) => [px / 4, -pz / 4]), 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 1]);   // both windings: it shows from above whichever way the corners run
+      (byTex[ot] = byTex[ot] || []).push(g); } }
     // seams: where this map meets a neighbour, a skirt hangs down from the edge so a small height step between the two maps never opens a crack onto the sky
     if (EB) for (const [sd, on, a, b] of [['w', x === 0, [x, y + 1], [x, y]], ['e', x === MW - 1, [x + 1, y], [x + 1, y + 1]], ['n', y === 0, [x, y], [x + 1, y]], ['s', y === MH - 1, [x + 1, y + 1], [x, y + 1]]]) { if (!on || !EB[sd].exists) continue;
       const h0 = WATERK.has(k) ? -.35 : 0, ya = h0 + (cornerOf(x, y, a[0], a[1]) || 0), yb = h0 + (cornerOf(x, y, b[0], b[1]) || 0), g = new THREE.PlaneGeometry(1, 1), p = g.attributes.position, uv = g.attributes.uv;
@@ -534,6 +552,9 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (L.street === 'square' && P.rank >= 1 && (L.dist === 'rich' || L.dist === 'common' || L.dist === 'craft')) st = Math.max(st, 3);
     if (L.street === 'quay' && L.dist === 'ware') st = Math.max(st, 3);
     if (isInn) st = 3;
+    // a village of the old world builds low (fantasy panel r8 2026-12-31: three-storey town houses on the green), and the eastern house is one or two storeys under its roof (eastern panels r6-r8)
+    if ((!XK && (P.rank | 0) === 0) || XK?.paper) st = Math.min(st, 2);
+    if (XK?.paper && (P.rank | 0) === 0 && L.id % 3 && !isInn) st = 1;   // an eastern village is mostly single-storey houses round their courts (eastern panel r9 2026-12-31: houses too tall)
     if (XK?.stack && L.f !== 'N') st = L.f === 'S' && L.y + L.d < P.ey + 2 ? Math.min(9, st + 2 + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 3 : 1) + (L.id % 3)) : Math.min(5, st + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 2 : 1));   // towers on the rows facing south north of the market (behind their street from the camera, a skyline over the square), mid-rises elsewhere   // cyber stacks: a storey or two over the town's own height
     // cyber (panels 2026-12-31): height follows the centre: towers by the market, mid-rises past it, low sprawl at the edge
     if (XK?.stack && L.f !== 'N') { const d = Math.hypot(L.x + L.w / 2 - (P.mx ?? MW / 2), L.y + L.d / 2 - (P.ey ?? MH / 2)); st = Math.min(st, d < 16 ? 9 : d < 30 ? 6 : 4); if (d < 12 && (L.street === 'main' || L.street === 'square')) st = Math.max(st, 6); }
@@ -549,7 +570,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // eastern: posts on the low street houses, never stripes on a hall
     const timber = r() < sty.timber && st > 1 && (!XK || XK.timber) && !(XK?.paper && (st > 2 || L.dist === 'rich' || L.dist === 'ware')), wallK = pick(sty.walls), gk = pick(sty.ground), groundK = gk === 'plaster' ? wallK : gk;
     // the block's own roof, from the block's own stream: the same whichever house in it is drawn first (one may be burned)
-    const bk = comp[I(L.x, L.y)] + ':' + L.dist; if (!blockRoof.has(bk)) { const rb0 = rngOf(seed * 31 + (comp[I(L.x, L.y)] + 1) * 1013 + Object.keys(STY).indexOf(L.dist) * 7); blockRoof.set(bk, sty.roofs[Math.floor(rb0() * sty.roofs.length)]); } let roofK = (XK ? r() < .4 : L.dist === 'rich' && r() < .3) ? pick(sty.roofs) : blockRoof.get(bk); if (!XK && (P.rank | 0) === 0 && (L.dist !== 'rich' || r() < .6)) roofK = 'roof_thatch';   // fantasy panel r6: one roof per row, a village thatched but for a richer house or two   // a village is thatched (fantasy panel r3 2026-12-31)
+    const bk = comp[I(L.x, L.y)] + (XK ? ':' + L.dist : ''); if (!blockRoof.has(bk)) { const rb0 = rngOf(seed * 31 + (comp[I(L.x, L.y)] + 1) * 1013 + Object.keys(STY).indexOf(L.dist) * 7); const mainR = rngOf(seed * 97 + 5)() < .5 ? 'roof_terra' : 'roof_slate', rv0 = rb0(); blockRoof.set(bk, !XK && sty.roofs.includes(mainR) && rv0 < .8 ? mainR : sty.roofs[Math.floor(rv0 * sty.roofs.length)]); } let roofK = (XK ? r() < .4 : false) ? pick(sty.roofs) : blockRoof.get(bk);   // (fantasy panels r8-r9 2026-12-31: slate and red tile swapping house by house within one row): an old-world town roofs mostly in one material, and a row is never mixed if (!XK && (P.rank | 0) === 0) roofK = 'roof_thatch';   // (fantasy panel r8: even the richer village house is thatched)   // fantasy panel r6: one roof per row, a village thatched but for a richer house or two   // a village is thatched (fantasy panel r3 2026-12-31)
     const roofVar = roofK + '#' + Math.floor(r() * 4);
     const jet = timber && (!XK || XK.jetty) ? .55 : 0, shutter0 = pick(['shutter_g', 'shutter_b', 'shutter_r', 'door']), shutter = XK && !XK.shutters ? 'door' : shutter0, flowers = L.dist !== 'poor' && r() < .45 && fate !== 'empty' && (!XK || XK.flowers), flowerK = pick(['fl_r', 'fl_y', 'fl_w', 'fl_p']);
     const byGate = P.gates.some((G) => Math.hypot(L.x + L.w / 2 - G.cx, L.y + L.d / 2 - G.cy) < 5.5);   // just inside the gate: plain fronts, no awnings or signs poking into the passage view
@@ -788,10 +809,20 @@ function* raiseWorld(spec, day, season, arriveAt) {
       const span = D - front, rr = span / 2, md = front + rr, sq = .72, rk2 = snow ? 'roof_snow' : 'roof_flat', [ox, oz] = toW(0, 0), [ux, uz] = toW(1, 0), ax = ux - ox, az = uz - oz;
       lbox('parapet', -.02, front, eave - .02, W + .02, D, eave + .05, 32, 32, '');
       if (W <= 2.2 && span <= 2.4) { const rd = Math.min(W, span) / 2 * .96, [x, z] = toW(W / 2, md);
-        geo(rk2, new THREE.SphereGeometry(rd, 16, 7, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .8, 1), new THREE.Matrix4().makeTranslation(x, eave + .05, z));
-        geo('iron', new THREE.TorusGeometry(rd + .01, .04, 4, 16).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(x, eave + .07, z));
-        geo('glass', new THREE.SphereGeometry(rd * .32, 10, 4, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.Matrix4().makeTranslation(x, eave + .05 + rd * .8 - .04, z));
-        houseInfo.push({ id: L.id, top: eave + rd * .8 + .1 });
+        // four tops, so a row of small modules is not a row of identical eyes (space panels r8-r9 2026-12-31): a domed top with its skylight to one side, a faceted dome
+        // with vents and an aerial, a flat drum lid carrying a tank or a solar panel, a low dome under a sun shade
+        const form = Math.floor(rngOf(seed * 977 + L.id * 131 + 7)() * 4), M4 = (x2, y2, z2) => new THREE.Matrix4().makeTranslation(x2, y2, z2);
+        geo('iron', new THREE.TorusGeometry(rd + .01, .04, 4, 16).rotateX(Math.PI / 2), M4(x, eave + .07, z)); let top = eave + rd * .8;
+        if (form === 0) { geo(rk2, new THREE.SphereGeometry(rd, 16, 7, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .8, 1), M4(x, eave + .05, z)); const [sx2, sz2] = toW(W / 2 + rd * .38, md - rd * .2); geo('iron', new THREE.BoxGeometry(rd * .38, .08, rd * .38), M4(sx2, eave + .05 + rd * .6, sz2)); geo('lead', new THREE.CylinderGeometry(.05, .05, .3, 6), M4(x - rd * .3, eave + rd * .72, z + rd * .2)); }   // a square roof hatch and a vent, not a round eye
+        else if (form === 1) { geo(rk2, new THREE.SphereGeometry(rd, 6, 3, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .7, 1), M4(x, eave + .05, z)); top = eave + rd * .7;
+          for (let k = 0; k < 3; k++) { const a = k * 2.1 + L.id; geo('lead', new THREE.CylinderGeometry(.06, .06, .22, 6), M4(x + Math.cos(a) * rd * .5, eave + rd * .5, z + Math.sin(a) * rd * .5)); }
+          geo('iron', new THREE.CylinderGeometry(.015, .015, 1.1, 4), M4(x, top + .55, z)); geo('lamp', new THREE.BoxGeometry(.06, .06, .06), M4(x, top + 1.1, z)); }
+        else if (form === 2) { geo(wallK, new THREE.CylinderGeometry(rd, rd, .35, 16), M4(x, eave + .22, z)); geo(rk2, new THREE.CylinderGeometry(rd * 1.02, rd * 1.02, .05, 16), M4(x, eave + .42, z)); top = eave + .45;
+          if (L.id % 2) { geo('iron', new THREE.CylinderGeometry(rd * .35, rd * .35, .45, 10), M4(x - rd * .3, top + .22, z)); geo('lead', new THREE.CylinderGeometry(rd * .36, rd * .36, .04, 10), M4(x - rd * .3, top + .46, z)); }
+          else geo(Mt.solar ? 'solar' : 'glass', new THREE.BoxGeometry(rd * 1.2, .04, rd * .9).rotateZ(.35), M4(x, top + .25, z)); }
+        else { geo(rk2, new THREE.SphereGeometry(rd, 16, 7, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .5, 1), M4(x, eave + .05, z)); top = eave + rd * .5;
+          for (const s2 of [-1, 1]) geo('iron', new THREE.CylinderGeometry(.03, .03, .55, 4), M4(x + s2 * rd * .55, top + .1, z)); geo('cloth_ochre', new THREE.BoxGeometry(rd * 1.5, .03, rd * .9), M4(x, top + .38, z)); }
+        houseInfo.push({ id: L.id, top: top + .1 });
       } else {
         const th = Math.atan2(-az, ax), [cx, cz] = toW(W / 2, md);
         geo(rk2, new THREE.CylinderGeometry(rr, rr, W + .1, 18, 1, true, 0, Math.PI).rotateZ(Math.PI / 2).scale(1, sq, 1), new THREE.Matrix4().makeRotationY(th).setPosition(cx, eave + .05, cz));
@@ -1039,11 +1070,20 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const ins = (x, y) => inG(x, y) && P.walls.ins[I(x, y)] === 1;
     const gateAt = (x, y) => P.gates.some((G) => { const h = G.dir === 's' || G.dir === 'n', along = h ? x : y, across = h ? y : x; return across === G.line && along >= G.u - 2 && along <= G.u + gatePassage(G) + 1; });
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'wall' || gateAt(x, y)) continue;
-      cube(WK, x, 0, y, x + 1, WH2, y + 1, 64, 64, 'b');
+      if (XK?.patch) { // a scrap town's rampart is patched together run by run (scrap panels r7-r9 2026-12-31: a clean concrete double wall): old concrete, rusted sheet on posts,
+        // car shells stacked three high, tyres piled and wired; uneven heights, spikes of sheet along the top
+        const run = Math.floor((x + y * 3) / 3), hv = ((run * 7919 + WSD * 31) % 97) / 97, kind = Math.floor(hv * 4), Hs = WH2 - .5 + ((x * 13 + y * 7) % 5) * .18;
+        if (kind === 0) cube(WK, x, 0, y, x + 1, Hs, y + 1, 64, 64, 'b');
+        else if (kind === 1) { cube(WK, x + .1, 0, y + .1, x + .9, 1.1, y + .9, 64, 64, 'b'); cube((x + y) % 3 ? 'roof_terra' : 'iron', x, 1.1, y, x + 1, Hs, y + 1, 32, 32, 'b'); for (const t of [.15, .85]) cube('iron', x + t - .04, 0, y + t - .04, x + t + .04, Hs + .1, y + t + .04, 16, 16, ''); }
+        else if (kind === 2) { for (let k = 0; k < 3; k++) { const o = (k % 2) * .08, kk = ['roof_terra', 'iron', 'boat_r', 'boat_b', 'roof_terra'][(x * 3 + y + k * 2) % 5]; cube(kk, x + o, k * .9, y + o, x + 1 - o, k * .9 + .82, y + 1 - o, 32, 32, 'b'); cube('dark', x + .2 + o, k * .9 + .45, y - .01, x + .8 - o, k * .9 + .72, y + 1.01, 16, 16, ''); } }
+        else { cube(WK, x + .05, 0, y + .05, x + .95, Hs * .55, y + .95, 64, 64, 'b'); for (let k = 0; k < 4; k++) for (const [ox, oz] of [[.27, .27], [.73, .73]]) geo('dark', new THREE.TorusGeometry(.2, .09, 6, 10).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(x + ox, Hs * .55 + .09 + k * .19, y + oz)); }
+        if ((x * 5 + y) % 3 === 0) cube('roof_terra', x + .3, Hs, y + .35, x + .42, Hs + .55 + ((x + y) % 3) * .15, y + .65, 16, 16, ''); }
+      else cube(WK, x, 0, y, x + 1, WH2, y + 1, 64, 64, 'b');
       const n = x * 7 + y * 3;
       for (const [dx, dy] of [[0, 1], [0, -1], [-1, 0], [1, 0]]) { if (ins(x + dx, y + dy) || at(x + dx, y + dy) === 'wall') continue; const outer = dy > 0 ? 's' : dy < 0 ? 'n' : dx < 0 ? 'w' : 'e';
         // merlons on the outer edge
-        if (XF) cube(CAP, x - .06, WH2, y - .06, x + 1.06, WH2 + .14, y + 1.06, 32, 32, '');
+        if (XF && XK.patch) { /* no coping on a patched rampart */ }
+        else if (XF) cube(CAP, x - .06, WH2, y - .06, x + 1.06, WH2 + .14, y + 1.06, 32, 32, '');
         else for (let k = 0; k < 2; k++) { const o = k * .5 + .05;
           if (outer === 's') cube(WK, x + o, WH2, y + .78, x + o + .3, WH2 + .42, y + 1, 64, 64, 'b');
           if (outer === 'n') cube(WK, x + o, WH2, y, x + o + .3, WH2 + .42, y + .22, 64, 64, 'b');
@@ -1211,10 +1251,10 @@ function* raiseWorld(spec, day, season, arriveAt) {
       if (K === 'cyber') { for (const [x2, y2, c] of [[-.2, 0, 'cloth_teal'], [.2, 0, 'cloth_red'], [0, .3, 'cloth_teal']]) { add(c, new THREE.BoxGeometry(.38, .28, .32), x2, y2 + .14); add('dark', new THREE.BoxGeometry(.3, .02, .26), x2, y2 + .285); } g.userData.fp = { w: .8, d: .4 }; return g; }   // stacked plastic crates
       if (K === 'scrap') { add('wood', new THREE.BoxGeometry(.8, .1, .6), 0, .05); for (const [x2, z2] of [[-.22, -.12], [.05, -.12], [-.22, .16], [.05, .16], [.3, 0]]) { add(rr() < .5 ? 'cloth_red' : 'cloth_green', new THREE.BoxGeometry(.2, .36, .14), x2, .28, z2); add('iron', new THREE.BoxGeometry(.04, .06, .1), x2 + .06, .49, z2); } g.userData.fp = { w: .8, d: .6 }; return g; } }   // a pallet of jerrycans
     if (name === 'vehicle') { const paint = ['boat_r', 'boat_b', 'boat_g', 'boat_w'][Math.floor(rr() * 4)], wheel = (x2, z2, r2 = .15, w2 = .1) => add('dark', new THREE.CylinderGeometry(r2, r2, w2, 10).rotateX(Math.PI / 2), x2, r2, z2);
-      if (K === 'twenties') { const body = ['dark', 'boat_r', 'dark', 'boat_b'][Math.floor(rr() * 4)], spoke = (x2, z2) => { add('dark', new THREE.CylinderGeometry(.19, .19, .07, 12).rotateX(Math.PI / 2), x2, .19, z2); add('wood', new THREE.CylinderGeometry(.08, .08, .075, 8).rotateX(Math.PI / 2), x2, .19, z2); };
+      if (K === 'twenties') { const body = ['boat_g', 'boat_r', 'dark', 'boat_b', 'boat_w'][Math.floor(rr() * 5)], hood = body === 'dark' || rr() < .5 ? (Mt.cloth_ochre ? 'cloth_ochre' : 'wood') : 'lead', spoke = (x2, z2) => { add('dark', new THREE.CylinderGeometry(.19, .19, .07, 12).rotateX(Math.PI / 2), x2, .19, z2); add('wood', new THREE.CylinderGeometry(.08, .08, .075, 8).rotateX(Math.PI / 2), x2, .19, z2); };
         add('iron', new THREE.BoxGeometry(1.36, .06, .5), 0, .26); add(body, new THREE.BoxGeometry(.5, .24, .44), .44, .46); add('lead', new THREE.BoxGeometry(.04, .26, .4), .7, .46);   // chassis, a long bonnet, the radiator
         add(body, new THREE.BoxGeometry(.66, .3, .56), -.16, .44); add('glass', new THREE.BoxGeometry(.02, .26, .5), .17, .72); add(body, new THREE.BoxGeometry(.6, .22, .02), -.2, .72, .27); add(body, new THREE.BoxGeometry(.6, .22, .02), -.2, .72, -.27);   // tub, windscreen, sides
-        add('glass', new THREE.BoxGeometry(.5, .16, .54), -.2, .74); add('dark', new THREE.BoxGeometry(.72, .04, .6), -.16, .86);   // windows under a black hood
+        add('glass', new THREE.BoxGeometry(.5, .16, .54), -.2, .74); add(hood, new THREE.BoxGeometry(.72, .04, .6), -.16, .86);   // windows under a canvas hood (1920s panel r9 2026-12-31: all-black cars read from above as flat black blocks)
         for (const z2 of [-.31, .31]) { add('iron', new THREE.BoxGeometry(.6, .03, .1), .05, .3, z2); add(body, new THREE.BoxGeometry(.34, .05, .14), .5, .34, z2 * 1.02, .25); add(body, new THREE.BoxGeometry(.3, .05, .14), -.52, .34, z2 * 1.02, -.25); }   // running boards and mudguards
         for (const x2 of [-.48, .48]) for (const z2 of [-.29, .29]) spoke(x2, z2); for (const z2 of [-.16, .16]) add('lamp', new THREE.CylinderGeometry(.05, .05, .05, 8).rotateZ(Math.PI / 2), .74, .58, z2);
         add('dark', new THREE.CylinderGeometry(.14, .14, .06, 10).rotateZ(Math.PI / 2), -.56, .5); }   // the spare on the back
@@ -1273,27 +1313,42 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // stalls stand where the whole stall fits on the square, clear of the fountain, the landmarks' fronts and the road through
   const inGh = (x, z, m) => gh && x > gh.x - m && x < gh.x + gh.w + m && z > gh.y - m && z < gh.y + gh.d + 1 + m;
   const sqAll = (x0, z0, x1, z1) => { for (let y = Math.floor(z0); y <= Math.floor(z1); y++) for (let x = Math.floor(x0); x <= Math.floor(x1); x++) if (at(x, y) !== 'square') return false; return true; };
-  const stallSpots = [], stallBase = [!XK && !spec.plan ? 0 : 2, 4, 6, 6][P.rank], stallCap = !CH ? stallBase : CH.prosperity === 'struggling' ? Math.max(1, Math.floor(stallBase / 2)) : CH.prosperity === 'thriving' ? stallBase + 2 : stallBase;   // a struggling market keeps fewer stalls
+  const stallSpots = [], stallBase = [!XK && !spec.plan ? 0 : 4, 5, 6, 6][P.rank], stallCap = !CH ? stallBase : CH.prosperity === 'struggling' ? Math.max(1, Math.floor(stallBase / 2)) : CH.prosperity === 'thriving' ? stallBase + 2 : stallBase;   // a struggling market keeps fewer stalls
   // round the fountain where the plan has one; else (the gen-2 towns) on square cells about five from the market cross, nearest first
   const stallTry = P.fountain ? [[4, -2.5], [6.5, -2.5], [-4, 2], [-6.5, 2], [9, -2.5], [4.5, 2.2], [-4, -2.5], [-6.5, -2.5], [7, 2.2], [-9, 2]].map(([ox, oz]) => [fx + ox, fz + oz])
     : (() => { const c = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'square') { const d = Math.hypot(x + .5 - (P.mx + 1), y + .5 - P.ey); if (d > 3.2 && d < 11) c.push([x + .5, y + .3, Math.abs(d - 5) + ((x * 7 + y * 3) % 5) * .15]); } return c.sort((a, b) => a[2] - b[2]).map(([x, y]) => [x, y]); })();
   // the setting's square structure (built with the others below) keeps its spot: chosen now, before the stalls take the square
-  let sqFeat = null; { const pk = (a) => { const f = rngOf(seed * 7919 + 17); f(); f(); return a[Math.floor(f() * a.length)]; }, sk = XK && { cyber: 'holo', space: pk(['greenhouse', 'mast', 'mast']), eastern: 'drum', scrap: pk(['cistern', 'windpump', 'lookout']) }[XK.name];   // space and scrap panels r5-r6: the same centrepiece every seed
+  let sqFeat = null; { const pk = (a) => { const f = rngOf(seed * 7919 + 17 + (P.rank | 0) * 31); f(); f(); return a[Math.floor(f() * a.length)]; }, sk = XK && { cyber: 'holo', space: pk(['greenhouse', 'mast', 'lander', 'lander', 'mast']), eastern: 'drum', scrap: pk(['cistern', 'windpump', 'lookout']) }[XK.name];   // space and scrap panels r5-r6: the same centrepiece every seed
     if (sk) { const n = 3, okSq = (x, y) => { for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) if (at(x + i, y + j) !== 'square') return false; return !solids.some(([a, b, c, d]) => a < x + n + .5 && c > x - .5 && b < y + n + .5 && d > y - .5) && !nearDoor(x + n / 2, y + n / 2, 2.2); };
       let bd = 1e9; for (let y = 1; y < MH - 4; y++) for (let x = 1; x < MW - 4; x++) if (okSq(x, y)) { const d = Math.abs(Math.hypot(x + 1.5 - (P.mx + 1), y + 1.5 - P.ey) - 4); if (d < bd) { bd = d; sqFeat = [x, y, sk]; } }
       if (sqFeat) solids.push([sqFeat[0] - .5, sqFeat[1] - .5, sqFeat[0] + n + .5, sqFeat[1] + n + .5]); } }
   // a scrap town's market sits in the shadow of the ruin it was salvaged from (scrap panel 2026-12-31): a second spot on the square, kept before the stalls
   // a cyber town's transit stop the same way (cyber panel 2026-12-31: the town should hang off its station)
-  const kind2 = { scrap: 'ruin', cyber: 'metro' }[XK?.name]; let sqRuin = null; if (kind2) for (const [n, OKK] of kind2 === 'metro' ? [[3, ['square']]] : [[5, ['square']], [4, ['square']], [4, ['square', 'yardC', 'green', 'yard']], [3, ['square', 'yardC', 'green', 'yard']]]) { if (sqRuin) break; const ok = (x, y) => { for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (!OKK.includes(at(x + i, y + j)) || (OKK.length > 1 && lotId[I(x + i, y + j)] >= 0 && at(x + i, y + j) === 'yard')) return false; return !solids.some(([a, b, c, d]) => a < x + n + .5 && c > x - .5 && b < y + n + .5 && d > y - .5) && !nearDoor(x + n / 2, y + n / 2, 2.2); };
+  const kind2 = { scrap: 'ruin', cyber: 'metro' }[XK?.name]; let sqRuin = null; if (kind2) for (const [n, OKK] of kind2 === 'metro' ? [[3, ['square']]] : [[5, ['square']], [4, ['square']], [4, ['square', 'yardC', 'green', 'yard']], [3, ['square', 'yardC', 'green', 'yard']], [4, ['square', 'yardC', 'green', 'yard', 'out', 'lot']], [3, ['square', 'yardC', 'green', 'yard', 'out', 'lot']]]) { if (sqRuin) break;   // (scrap panel r7 2026-12-31: the village had no ruin at all; it may stand on the open ground by the market)
+    const ok = (x, y) => { for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (!OKK.includes(at(x + i, y + j)) || (OKK.length > 1 && lotId[I(x + i, y + j)] >= 0 && at(x + i, y + j) === 'yard')) return false; return !solids.some(([a, b, c, d]) => a < x + n + .5 && c > x - .5 && b < y + n + .5 && d > y - .5) && !nearDoor(x + n / 2, y + n / 2, 2.2); };
     let bd = 1e9; for (let y = 1; y < MH - n - 4; y++) for (let x = 1; x < MW - n; x++) if (ok(x, y)) { const d = Math.abs(Math.hypot(x + n / 2 - (P.mx + 1), y + n / 2 - P.ey) - 5); if (d < bd) { bd = d; sqRuin = [x, y, n]; } }
     if (sqRuin) { const m = kind2 === 'ruin' ? 1 : .3; solids.push([sqRuin[0] - .3, sqRuin[1] - m, sqRuin[0] + n + .3, sqRuin[1] + n + m]); } }
-  const stallMax = XK && XK.name !== 'modern' && XK.name !== 'twenties' ? Math.min(stallCap, 4) : stallCap;   // leaves the square room for the setting's own structure
+  const stallMax = XK && XK.name !== 'modern' && XK.name !== 'twenties' ? Math.min(stallCap, 5) : stallCap;   // (cyber and scrap panels r9 2026-12-31: a village market of 25 people and two stalls)   // leaves the square room for the setting's own structure
   for (const [sx, sz] of stallTry) { if (stallSpots.length >= stallMax) break; if (solids.some((b) => sx + 1 > b[0] && sx - 1 < b[2] && sz + .8 > b[1] && sz - .5 < b[3]) || nearDoor(sx, sz, 1.6)) continue;
     if (!sqAll(sx - 1, sz - .5, sx + 1.4, sz + .8) || inGh(sx, sz, 1.6) || Math.abs(sx - (P.mx + 1.5)) < 2.4 || (ch && Math.abs(sx - (ch.x + 1.5)) < 3.6 && sz < ch.y + 16.5) || stallSpots.some(([a, b]) => Math.abs(a - sx) < 2.3 && Math.abs(b - sz) < 1.6)) continue; stallSpots.push([sx, sz]); }
+  // a thin market (cyber and scrap panels r7 2026-12-31: two stalls, or none) tries the rest of the square, nearer the cross and further out
+  if (stallSpots.length < stallMax && !P.fountain) { const more = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'square') { const d = Math.hypot(x + .5 - (P.mx + 1), y + .5 - P.ey); if (d > 2.2 && d < 20) more.push([x + .5, y + .3, d]); }
+    for (const [sx, sz] of more.sort((a, b) => a[2] - b[2])) { if (stallSpots.length >= stallMax) break; if (solids.some((b) => sx + 1 > b[0] && sx - 1 < b[2] && sz + .8 > b[1] && sz - .5 < b[3]) || nearDoor(sx, sz, 1.4)) continue;
+      if (!sqAll(sx - 1, sz - .5, sx + 1.4, sz + .8) || inGh(sx, sz, 1.4) || (ch && Math.abs(sx - (ch.x + 1.5)) < 3.6 && sz < ch.y + 16.5) || stallSpots.some(([a, b]) => Math.abs(a - sx) < 2.2 && Math.abs(b - sz) < 1.4)) continue; stallSpots.push([sx, sz]); } }
   const SK = XK?.name === 'twenties' ? null : XK?.name;   // a 1920s market keeps the old cloth-roofed stalls
   // the ground a stall takes: its counter and the room under its roof behind it, so nobody stands among the wares
   const stallBox = (sx, sz) => [sx - .75, sz - .75, sx + .75, sz + .45];
   stallSpots.forEach(([sx, sz], i) => { const [ck, gc] = STALL[i % STALL.length];
+    // a salvage stall (scrap panel r8 2026-12-31: four identical bright cloth stalls in a row read as a fairground kit): a counter of a door on drums, a sheet roof
+    // at its own tilt and height, goods heaped on it, each built a little differently
+    if (SK === 'scrap') { const rv = rngOf(seed * 17 + i * 131), w = .55 + rv() * .3, h = 1.45 + rv() * .45, tilt = .1 + rv() * .25, rk = ['roof_terra', 'iron', 'wood', 'roof_terra'][Math.floor(rv() * 4)];
+      for (const px of [-w + .12, w - .12]) geo('iron', new THREE.CylinderGeometry(.17, .17, .55, 10), new THREE.Matrix4().makeTranslation(sx + px, .275, sz + .17));
+      cube(rv() < .5 ? 'wood' : 'iron', sx - w, .55, sz - .05, sx + w, .61, sz + .4, 32, 32, '');
+      for (const px of [-w, w]) cube('iron', sx + px - .03, 0, sz - .35, sx + px + .03, h + (px < 0 ? tilt : 0), sz - .29, 16, 16, '');
+      geo(rk, new THREE.BoxGeometry(2 * w + .3, .04, 1.15), new THREE.Matrix4().makeRotationX(-tilt * .6).premultiply(new THREE.Matrix4().makeRotationZ(tilt * .3)).setPosition(sx, h, sz + .05));
+      const goods = ['dark', 'iron', 'lead', 'cloth_ochre', 'roof_terra'];
+      for (let k = 0; k < 3 + Math.floor(rv() * 3); k++) { const gx = sx - w + .15 + rv() * (2 * w - .3), gz = sz + .05 + rv() * .25, gs = .08 + rv() * .1; if (rv() < .4) geo('dark', new THREE.TorusGeometry(gs, gs * .45, 5, 10).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(gx, .66, gz)); else cube(goods[Math.floor(rv() * goods.length)], gx - gs, .61, gz - gs, gx + gs, .61 + gs * 1.4, gz + gs, 16, 16, ''); }
+      solids.push(stallBox(sx, sz)); return; }
     if (SK && SK !== 'scrap') { const M4 = (x2, y2, z2) => new THREE.Matrix4().makeTranslation(x2, y2, z2);   // the setting's own stall: a market gazebo, a neon food kiosk, a hab vending pod, a parasol stand
       if (SK === 'modern') { cube('parapet', sx - .7, .62, sz - .1, sx + .7, .68, sz + .4, 32, 32, ''); for (const px of [-.6, .6]) cube('iron', sx + px - .02, 0, sz + .1, sx + px + .02, .62, sz + .14, 16, 16, '');
         for (const px of [-.85, .85]) for (const pz of [-.4, .65]) cube('iron', sx + px - .025, 0, sz + pz - .025, sx + px + .025, 1.7, sz + pz + .025, 16, 16, '');
@@ -1320,6 +1375,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     solids.push(stallBox(sx, sz)); });
   const sqTrees = []; if (sq) for (const [tx, tz] of [[sq.x0 + 1.5, sq.y1 - 1.5], [sq.x1 - 1.5, sq.y1 - 1.5], [sq.x1 - 1.5, sq.y0 + 3.5], [sq.x0 + 1.5, sq.y0 + 3.5], [sq.x1 - 3.5, sq.y1 - .8]]) {
     if (sqTrees.length >= 3 || !sqAll(tx - 1, tz - 1, tx + 1, tz + 1) || Math.hypot(tx - fx, tz - fz) < 3.2 || inGh(tx, tz, 1.5) || Math.abs(tx - (P.mx + 1.5)) < 2.5 || (ch && Math.abs(tx - ch.cx) < 3.5 && tz < ch.y + 15) || stallSpots.some(([a, b]) => Math.abs(a - tx) < 2.2 && Math.abs(b - tz) < 1.8)) continue;
+    if (XK?.name === 'space') break;   // (space panel r8 2026-12-31: the hydroponic column alone on the plaza read as a tank)
     sqTrees.push([tx, tz]); const t = place('tree', tx, tz, r() * 6, .9, true, Math.floor(tx * 3 + tz));
     if (XK?.name === 'space') continue;   // the hydroponic column stands on its own base
     if (XK?.name === 'scrap') { for (let k = 0; k < 6; k++) { const a = k * 1.05 + r() * .3; for (let t = 0, n = 1 + (k % 3 === 0 ? 2 : k % 2); t < n; t++) geo('dark', new THREE.TorusGeometry(.2, .08, 5, 10).rotateX(Math.PI / 2 + (t ? 0 : (r() - .5) * .3)), new THREE.Matrix4().makeTranslation(tx + Math.cos(a) * .62, .08 + t * .15, tz + Math.sin(a) * .62)); } continue; }   // a ring of old tyres round a dead tree
@@ -1332,9 +1388,12 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // kerbs (town audit #11): where a paved road meets lawn, garden or open plot in a modern-age town, a stone kerb edges the carriageway
   if (XK && !XK.paper && XK.name !== 'scrap') { const RD = new Set(['street', 'main', 'road', 'lane', 'alley']), SOFT = new Set(['yard', 'yardC', 'out', 'field', 'lot', 'cliff']);
     for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { if (!RD.has(at(x, y))) continue;   // the ground's own span: the approach road runs on past the map's edge
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (!SOFT.has(at(x + dx, y + dy))) continue;
-        const x0 = dx > 0 ? x + .92 : x, x1 = dx < 0 ? x + .08 : x + 1, z0 = dy > 0 ? y + .92 : y, z1 = dy < 0 ? y + .08 : y + 1;
-        cube('stone', dx ? x0 : x, 0, dy ? z0 : y, dx ? x1 : x + 1, .1, dy ? z1 : y + 1, 32, 32, ''); } } }
+      // a modern or 1920s street has a paved footway along each side behind its kerb (modern panels r7-r9 2026-12-31: no pavements anywhere)
+      const fw = (XK.name === 'modern' || XK.name === 'twenties') && (at(x, y) === 'street' || at(x, y) === 'main' || at(x, y) === 'road');
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nk = at(x + dx, y + dy); if (!SOFT.has(nk) && !(fw && nk === 'bld')) continue;
+        const wd = fw ? .4 : .08, x0 = dx > 0 ? x + 1 - wd : x, x1 = dx < 0 ? x + wd : x + 1, z0 = dy > 0 ? y + 1 - wd : y, z1 = dy < 0 ? y + wd : y + 1;
+        if (fw) { cube('flags', dx ? x0 : x, 0, dy ? z0 : y, dx ? x1 : x + 1, .07, dy ? z1 : y + 1, 32, 32, ''); const kx0 = dx > 0 ? x0 : dx < 0 ? x1 - .05 : x, kx1 = dx > 0 ? x0 + .05 : dx < 0 ? x1 : x + 1, kz0 = dy > 0 ? z0 : dy < 0 ? z1 - .05 : y, kz1 = dy > 0 ? z0 + .05 : dy < 0 ? z1 : y + 1; cube('stone', kx0, 0, kz0, kx1, .1, kz1, 32, 32, ''); }
+        else cube('stone', dx ? x0 : x, 0, dy ? z0 : y, dx ? x1 : x + 1, .1, dy ? z1 : y + 1, 32, 32, ''); } } }
   const lamp = (x, z) => { if (XK && XK.roof !== 'pitch' && !XK.gaslamp) { group(() => { cube('iron', x - .05, 0, z - .05, x + .05, 2.9, z + .05, 16, 16, ''); cube('iron', x - .1, 0, z - .1, x + .1, .3, z + .1, 16, 16, '');
       cube('iron', x - .04, 2.82, z - .5, x + .04, 2.9, z + .04, 16, 16, ''); cube('lamp', x - .1, 2.74, z - .62, x + .1, 2.84, z - .32, 16, 16, ''); if (XK.neon) cube('neon_cloth_teal', x - .055, 1.2, z - .055, x + .055, 2.2, z + .055, 16, 16, ''); });
     addLight(x, 2.6, z - .45, day ? 0 : 4.2, 7.5, XK.lampC ?? 0xfff0d8, 2); solids.push([x - .1, z - .1, x + .1, z + .1]); return; }
@@ -1342,7 +1401,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
         cube('lamp', x - .14, 1.84, z - .58, x + .14, 2.28, z - .3, 16, 16, ''); cube('beam', x - .1, 2.28, z - .54, x + .1, 2.34, z - .34, 16, 16, ''); cube('beam', x - .1, 1.78, z - .54, x + .1, 1.84, z - .34, 16, 16, ''); });
       addLight(x, 2.0, z - .44, day ? 0 : 4.2, 7.5, XK.lampC ?? 0xff6a40, 2); solids.push([x - .08, z - .08, x + .08, z + .08]); return; }
     // the medieval town (fantasy panel r3 2026-12-31: a post lantern is a 19th-century fitting): a fire basket on an iron stand, and none on a village green
-    if (!XK) { if ((P.rank | 0) === 0) return; group(() => { for (const [a, b] of [[-1, -1], [1, -1], [0, 1]]) { const m = new THREE.Matrix4().makeRotationX(b * .12).premultiply(new THREE.Matrix4().makeRotationZ(-a * .12)).setPosition(x + a * .1, .55, z + b * .1); geo('iron', new THREE.CylinderGeometry(.018, .022, 1.1, 5), m); }
+    if (!XK) { return;   // (fantasy panel r7 2026-12-31: the fire baskets still read as street lamps from above; a medieval street is lit by door lanterns only)
+       group(() => { for (const [a, b] of [[-1, -1], [1, -1], [0, 1]]) { const m = new THREE.Matrix4().makeRotationX(b * .12).premultiply(new THREE.Matrix4().makeRotationZ(-a * .12)).setPosition(x + a * .1, .55, z + b * .1); geo('iron', new THREE.CylinderGeometry(.018, .022, 1.1, 5), m); }
         geo('iron', new THREE.CylinderGeometry(.2, .1, .18, 8, 1, true), new THREE.Matrix4().makeTranslation(x, 1.16, z)); geo('lamp', new THREE.CylinderGeometry(.16, .1, .12, 8), new THREE.Matrix4().makeTranslation(x, 1.18, z)); });
       addLight(x, 1.5, z, day ? 0 : 4.2, 7.5, 0xffa050, 2); solids.push([x - .15, z - .15, x + .15, z + .15]); return; }
     group(() => { cube('iron', x - .05, 0, z - .05, x + .05, 2.3, z + .05, 16, 16, ''); cube('iron', x - .12, 0, z - .12, x + .12, .18, z + .12, 16, 16, '');
@@ -1409,10 +1469,30 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // a gen2 green inside the town is an orchard close: fruit trees in rows three cells apart, the grass between them open
     if (P.park && P.park(x, y)) { if (r() < .1) treeCells.push([x, y]); }   // a park: shade trees here and there on the lawn
     else if (P.green && P.green(x, y)) { if (x % 3 === 1 && y % 3 === 1 && r() < .85 && !g2NoTree(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => P.green(x + dx, y + dy))) treeCells.push([x, y, 1]); }
+    // open garden ground behind the houses, out of reach of any of them, is an orchard in rows (1920s panel r9 2026-12-31: empty walled lawns at the map edges)
+    else if (k === 'yard' && (!XK || XK.name === 'twenties' || XK.name === 'modern') && x % 3 === 1 && y % 3 === 1 && nb && !g2NoTree(x, y) && (() => { for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const i2 = I(x + dx, y + dy); if (x + dx >= 0 && y + dy >= 0 && x + dx < MW && y + dy < MH && lotId[i2] >= 0 && !dropLot.has(lotId[i2])) return false; } return true; })()) treeCells.push([x, y, 1]);
     else if ((k === 'yard' || k === 'yardC') && nb && r() < (k === 'yardC' ? .14 : .22) * (XK?.name === 'space' ? .2 : XK?.neon ? .08 : 1) && !g2NoTree(x, y)) treeCells.push([x, y]);
-    if (k === 'out' && XK?.name !== 'space' && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].every(([dx, dy]) => at(x + dx, y + dy) === 'out' || at(x + dx, y + dy) === 'field') && r() < .07) treeCells.push([x, y]); }
-  for (const [x, y, orch] of treeCells) { if (treeCells.some(([a, b]) => (a !== x || b !== y) && Math.abs(a - x) + Math.abs(b - y) < 2 && a * 100 + b < x * 100 + y)) continue;
+    if (k === 'out' && XK?.name !== 'space' && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].every(([dx, dy]) => at(x + dx, y + dy) === 'out' || at(x + dx, y + dy) === 'field') && r() < (XK?.name === 'cyber' ? 0 : .07)) treeCells.push([x, y]); }
+  for (const [x, y, orch] of treeCells) { if (XK?.name === 'space') break;   // (space panel r7 2026-12-31: a lone hydroponic column on bare plating reads as a stray tank)
+    if (treeCells.some(([a, b]) => (a !== x || b !== y) && Math.abs(a - x) + Math.abs(b - y) < 2 && a * 100 + b < x * 100 + y)) continue;
     const t = place('tree', x + .5, y + .5, r() * 6, orch ? .58 + r() * .14 : .85 + r() * .3, true, x * 7 + y); }
+  // the open ground round a cyber or space settlement is not bare (cyber panels r8-r9, space panel r9 2026-12-31: villages sat in open dirt or bare plating):
+  // in the stacks, container stacks, tin shacks under a sign and knots of parked cars; on a colony, cargo pods, solar arrays and small storage domes; a clear cell between each
+  if (XK && (XK.neon || XK.name === 'space')) { const rf = rngOf(seed * 61 + 29), OPEN = new Set(XK.neon ? ['out', 'field'] : ['out', 'yardC']), PAINT = ['boat_r', 'boat_b', 'boat_g', 'boat_w', 'iron'];
+    const freeB = (x, y) => { for (let j = -1; j <= 3; j++) for (let i = -1; i <= 3; i++) { const k = at(x + i, y + j); if (!OPEN.has(k) || (k === 'yardC' && !(XK.name === 'space'))) return false; } return !solids.some((q) => q[0] < x + 3 && q[2] > x && q[1] < y + 3 && q[3] > y) && !nearDoor(x + 1.5, y + 1.5, 2.5) && Math.hypot(x + 1.5 - P.start[0], y + 1.5 - P.start[1]) > 4 && !P.gates.some((G) => Math.hypot(x + 1.5 - G.cx, y + 1.5 - G.cy) < 5); };
+    const cont = (x0, z0, along, y0, k) => { const lx = along ? 2 : .8, lz = along ? .8 : 2; cube(k, x0, y0, z0, x0 + lx, y0 + .85, z0 + lz, 32, 32, 'b'); for (let t = .25; t < 2; t += .35) { if (along) { cube('dark', x0 + t, y0 + .05, z0 - .01, x0 + t + .03, y0 + .8, z0 + .01, 16, 16, ''); cube('dark', x0 + t, y0 + .05, z0 + lz - .01, x0 + t + .03, y0 + .8, z0 + lz + .01, 16, 16, ''); } else { cube('dark', x0 - .01, y0 + .05, z0 + t, x0 + .01, y0 + .8, z0 + t + .03, 16, 16, ''); cube('dark', x0 + lx - .01, y0 + .05, z0 + t, x0 + lx + .01, y0 + .8, z0 + t + .03, 16, 16, ''); } } };
+    let made = 0; for (let y = 2; y < MH - 5; y += 3) for (let x = 2; x < MW - 5; x += 3) { if (made > 26 || rf() > .5 || !freeB(x, y)) continue; const pick = rf(), along = rf() < .5, x0 = x + .5, z0 = y + .5;
+      if (XK.neon) {
+        if (pick < .4) { cont(x0, z0, along, 0, PAINT[Math.floor(rf() * 5)]); if (rf() < .6) cont(x0 + (along ? .1 : 0), z0 + (along ? 0 : .1), along, .85, PAINT[Math.floor(rf() * 5)]); if (rf() < .5) cont(x0 + (along ? 0 : 1), z0 + (along ? 1 : 0), along, 0, PAINT[Math.floor(rf() * 5)]); }   // a container stack
+        else if (pick < .75) { cube('iron', x0, 0, z0, x0 + 1.6, 1.25, z0 + 1.3, 32, 32, 'b'); cube('roof_flat', x0 - .12, 1.25, z0 - .12, x0 + 1.72, 1.32, z0 + 1.42, 32, 32, ''); cube('dark', x0 + .5, 0, z0 + 1.3, x0 + .95, .95, z0 + 1.32, 16, 16, '');   // a tin shack, its door, a sign over it
+          const nk = ['neon_cloth_teal', 'neon_cloth_red', 'neon_cloth_ochre'][Math.floor(rf() * 3)]; cube(Mt[nk] ? nk : 'lamp', x0 + .25, 1.36, z0 + 1.3, x0 + 1.35, 1.62, z0 + 1.36, 16, 16, ''); addLight(x0 + .8, 1.5, z0 + 1.6, day ? 0 : 2, 4, LC, 1); }
+        else { for (let k = 0; k < 2 + Math.floor(rf() * 2); k++) place('vehicle', x0 + .8, z0 + .3 + k * .9, 0, 1, false, x * 13 + y + k); }   // a knot of parked cars
+        solids.push([x0 - .1, z0 - .1, x0 + 2.1, z0 + 2.1]); made++; }
+      else {
+        if (pick < .4) { cont(x0, z0, along, 0, ['plaster_white', 'boat_w', 'iron'][Math.floor(rf() * 3)]); cube('cloth_ochre', x0 + (along ? 0 : .3), .85, z0 + (along ? .3 : 0), x0 + (along ? 2 : .5), .87, z0 + (along ? .5 : 2), 16, 16, ''); if (rf() < .5) cont(x0 + (along ? 0 : 1), z0 + (along ? 1 : 0), along, 0, 'plaster_white'); }   // cargo pods with a hazard stripe
+        else if (pick < .75) { for (let k = 0; k < 3; k++) { const ax = x0 + k * .7; cube('iron', ax + .25, 0, z0 + .7, ax + .31, .5, z0 + .76, 16, 16, ''); cube(Mt.solar ? 'solar' : 'glass', ax, .5, z0 + .2, ax + .6, .54, z0 + 1.6, 16, 16, ''); } }   // a solar array on legs
+        else { geo('plaster_white', new THREE.SphereGeometry(.85, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.Matrix4().makeTranslation(x0 + 1, 0, z0 + 1)); cube('iron', x0 + .85, 0, z0 + 1.8, x0 + 1.15, .6, z0 + 1.88, 16, 16, ''); }   // a storage dome, a hatch in its side
+        solids.push([x0 - .1, z0 - .1, x0 + 2.1, z0 + 2.1]); made++; } } }
   // yards: woodpiles, barrels, washing lines, a well; fences along plot lines
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'yard' && !treeCells.some(([a, b]) => a === x && b === y)) {
     const v = r();
@@ -1440,20 +1520,25 @@ function* raiseWorld(spec, day, season, arriveAt) {
     addLight(x + .5, 1.6, y + .5, day ? 0 : 2.4, 5, XK ? LC : 0xffa850, 1); solids.push([x + .4, y + .4, x + .58, y + .58]); }
   const FK = XK?.hab || XK?.neon ? 'iron' : XK?.name === 'scrap' ? 'roof_terra' : 'wood', FR = XK?.hab ? 'lamp' : XK?.neon ? 'iron' : 'beam';   // fence pales and rail: steel in the hab and the stacks, sheet scraps in the wastes
   { // fences: where two yard cells belong behind different houses (nearest lot differs), a paling fence on the line between
-    const owner = (x, y) => { let best = -1, bd = 9; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const id = lotId[I(x + dx, y + dy)]; if (x + dx < 0 || y + dy < 0 || x + dx >= MW || y + dy >= MH || id < 0) continue; const d = Math.abs(dx) + Math.abs(dy); if (d < bd) { bd = d; best = id; } } return best; };
+    const owner = (x, y) => { let best = -1, bd = 9; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const id = lotId[I(x + dx, y + dy)]; if (x + dx < 0 || y + dy < 0 || x + dx >= MW || y + dy >= MH || id < 0 || dropLot.has(id)) continue;   /* a lot dropped at the map edge has no house: its ground is nobody's garden (1920s panel r9) */ const d = Math.abs(dx) + Math.abs(dy); if (d < bd) { bd = d; best = id; } } return best; };
+    // a line between two gardens is fenced along its whole length or not at all, and open ground nobody's house stands near is never fenced
+    // (1920s and modern panels r8-r9 2026-12-31: hedge stubs and loose fence pieces scattered over the lawns)
+    const pairOn = (a, b, p) => a >= 0 && b >= 0 && a !== b && ((Math.min(a, b) * 73 + Math.max(a, b) * 151) % 97) / 97 < p, ownL = (x, y) => owner(x, y);
     for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (at(x, y) === 'yard' && !(P.park && P.park(x, y))) {
       if (XK?.name === 'cyber' || XK?.name === 'scrap') { // cyber panel 2026-12-31: no back gardens, service courts behind blank concrete; scrap: yards fenced in sheet
         const cy = XK.name === 'cyber', LANE = new Set(['lane', 'alley', 'street', 'main', 'road']), h = cy ? 1.7 : 1.35;
         const wall = (x0, z0, x1, z1) => { cube(cy ? 'ashlar_dark' : 'roof_terra', x0, 0, z0, x1, h, z1, 32, 32, ''); if (cy) cube('iron', x0 - .02, h, z0 - .02, x1 + .02, h + .06, z1 + .02, 16, 16, ''); solids.push([x0, z0, x1, z1]); };
-        if (at(x + 1, y) === 'yard' && owner(x, y) !== owner(x + 1, y) && (cy || (x + y) % 4 !== 0)) wall(x + .94, y, x + 1.06, y + 1);
-        if (at(x, y + 1) === 'yard' && owner(x, y) !== owner(x, y + 1) && (cy || (x * 2 + y) % 4 !== 0)) wall(x, y + .94, x + 1, y + 1.06);
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (LANE.has(at(x + dx, y + dy)) && (x * 3 + y * 5) % (cy ? 7 : 5) !== 0) wall(dx > 0 ? x + .88 : x, dy > 0 ? y + .88 : y, dx < 0 ? x + .12 : x + 1, dy < 0 ? y + .12 : y + 1);
+        // (scrap panels r8-r9 2026-12-31: nested fenced dirt yards): in the wastes half the lines between yards stay open, and open ground nobody's house is near is not fenced
+        if (at(x + 1, y) === 'yard' && pairOn(ownL(x, y), ownL(x + 1, y), cy ? 1 : .5)) wall(x + .94, y, x + 1.06, y + 1);
+        if (at(x, y + 1) === 'yard' && pairOn(ownL(x, y), ownL(x, y + 1), cy ? 1 : .5)) wall(x, y + .94, x + 1, y + 1.06);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (LANE.has(at(x + dx, y + dy)) && ownL(x, y) >= 0 && (x * 3 + y * 5) % (cy ? 7 : 5) !== 0) wall(dx > 0 ? x + .88 : x, dy > 0 ? y + .88 : y, dx < 0 ? x + .12 : x + 1, dy < 0 ? y + .12 : y + 1);
         continue; }
       if (XK?.name === 'twenties') { // 1920s panel 2026-12-31: a terrace's yard is walled in brick, a coping on top, gates onto the back alley
-        const LANE = new Set(['lane', 'alley', 'street']), wall = (x0, z0, x1, z1) => { cube('brick', x0, 0, z0, x1, 1.2, z1, 32, 32, ''); cube('stone', x0 - .03, 1.2, z0 - .03, x1 + .03, 1.27, z1 + .03, 32, 32, ''); solids.push([x0, z0, x1, z1]); };
-        if (at(x + 1, y) === 'yard' && owner(x, y) !== owner(x + 1, y)) wall(x + .93, y, x + 1.07, y + 1);
-        if (at(x, y + 1) === 'yard' && owner(x, y) !== owner(x, y + 1)) wall(x, y + .93, x + 1, y + 1.07);
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (LANE.has(at(x + dx, y + dy)) && (x * 3 + y * 5) % 6 !== 0) wall(dx > 0 ? x + .88 : x, dy > 0 ? y + .88 : y, dx < 0 ? x + .12 : x + 1, dy < 0 ? y + .12 : y + 1);
+        // (1920s panel r8 2026-12-31: a village walled every garden in brick and read as a maze): a village's gardens are hedged, its lane fronts only in places
+        const vil = (P.rank | 0) === 0, LANE = new Set(['lane', 'alley', 'street']), wall = (x0, z0, x1, z1) => { if (vil) { cube('fl_g', x0 - .05, 0, z0 - .05, x1 + .05, .85, z1 + .05, 32, 32, ''); solids.push([x0, z0, x1, z1]); return; } cube('brick', x0, 0, z0, x1, 1.2, z1, 32, 32, ''); cube('stone', x0 - .03, 1.2, z0 - .03, x1 + .03, 1.27, z1 + .03, 32, 32, ''); solids.push([x0, z0, x1, z1]); };
+        if (at(x + 1, y) === 'yard' && pairOn(ownL(x, y), ownL(x + 1, y), vil ? .55 : 1)) wall(x + .93, y, x + 1.07, y + 1);
+        if (at(x, y + 1) === 'yard' && pairOn(ownL(x, y), ownL(x, y + 1), vil ? .55 : 1)) wall(x, y + .93, x + 1, y + 1.07);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (LANE.has(at(x + dx, y + dy)) && ownL(x, y) >= 0 && (x * 3 + y * 5) % 6 !== 0) wall(dx > 0 ? x + .88 : x, dy > 0 ? y + .88 : y, dx < 0 ? x + .12 : x + 1, dy < 0 ? y + .12 : y + 1);
         continue; }
       if (XK?.paper) { // eastern (panel 2026-12-31): yards are courts behind blank walls, lime plaster under a tiled coping, not paling fences;
         // walls on the lines between houses' courts and along the lanes, a gap every few cells for a court gate
@@ -1462,9 +1547,19 @@ function* raiseWorld(spec, day, season, arriveAt) {
         if (at(x, y + 1) === 'yard' && owner(x, y) !== owner(x, y + 1)) wall(x, y + .93, x + 1, y + 1.07);
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (LANE.has(at(x + dx, y + dy)) && (x * 3 + y * 5) % 7 !== 0) wall(dx > 0 ? x + .86 : dx < 0 ? x : x, dy > 0 ? y + .86 : dy < 0 ? y : y, dx > 0 ? x + 1 : dx < 0 ? x + .14 : x + 1, dy > 0 ? y + 1 : dy < 0 ? y + .14 : y + 1);
         continue; }
-      if (at(x + 1, y) === 'yard' && owner(x, y) !== owner(x + 1, y) && (x + y) % 3 !== 0) { for (let k = 0; k < 4; k++) cube(FK, x + .97, 0, y + k * .25 + .03, x + 1.03, .7 + (k % 2) * .06, y + k * .25 + .2, 32, 32, ''); cube(FR, x + .96, .45, y, x + 1.04, .52, y + 1, 32, 32, ''); solids.push([x + .92, y, x + 1.08, y + 1]); }
-      if (at(x, y + 1) === 'yard' && owner(x, y) !== owner(x, y + 1) && (x * 2 + y) % 3 !== 0) { for (let k = 0; k < 4; k++) cube(FK, x + k * .25 + .03, 0, y + .97, x + k * .25 + .2, .7 + (k % 2) * .06, y + 1.03, 32, 32, ''); cube(FR, x, .45, y + .96, x + 1, .52, y + 1.04, 32, 32, ''); solids.push([x, y + .92, x + 1, y + 1.08]); }
-    } }
+      if (at(x + 1, y) === 'yard' && pairOn(ownL(x, y), ownL(x + 1, y), .7)) { for (let k = 0; k < 4; k++) cube(FK, x + .97, 0, y + k * .25 + .03, x + 1.03, .7 + (k % 2) * .06, y + k * .25 + .2, 32, 32, ''); cube(FR, x + .96, .45, y, x + 1.04, .52, y + 1, 32, 32, ''); solids.push([x + .92, y, x + 1.08, y + 1]); }
+      if (at(x, y + 1) === 'yard' && pairOn(ownL(x, y), ownL(x, y + 1), .7)) { for (let k = 0; k < 4; k++) cube(FK, x + k * .25 + .03, 0, y + .97, x + k * .25 + .2, .7 + (k % 2) * .06, y + 1.03, 32, 32, ''); cube(FR, x, .45, y + .96, x + 1, .52, y + 1.04, 32, 32, ''); solids.push([x, y + .92, x + 1, y + 1.08]); }
+    }
+    // an eastern court is lived in (eastern panels r8-r9 2026-12-31: the walled yards read as empty pens): at its middle a tree, a pair of glazed water vats,
+    // or a well under a small frame, potted plants by the walls
+    if (XK?.paper) { const cells = new Map(); for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (at(x, y) === 'yard') { const o = ownL(x, y); if (o < 0) continue; if (!cells.has(o)) cells.set(o, []); cells.get(o).push([x, y]); }
+      for (const [o, cs] of cells) { if (cs.length < 4) continue; const mx = cs.reduce((a, c) => a + c[0], 0) / cs.length, my = cs.reduce((a, c) => a + c[1], 0) / cs.length; const [x, y] = cs.reduce((a, c) => Math.hypot(c[0] - mx, c[1] - my) < Math.hypot(a[0] - mx, a[1] - my) ? c : a, cs[0]);
+        const cx = x + .5, cz = y + .5; if (solids.some((q) => cx + .45 > q[0] && cx - .45 < q[2] && cz + .45 > q[1] && cz - .45 < q[3]) || nearDoor(cx, cz, 1.1)) continue; const f = o % 3;
+        if (f === 0) place('tree', cx, cz, o, .7, true, o * 11);
+        else if (f === 1) { for (const dx of [-.22, .22]) { geo('dark', new THREE.CylinderGeometry(.2, .16, .45, 10), new THREE.Matrix4().makeTranslation(cx + dx, .23, cz)); geo('water', new THREE.CircleGeometry(.17, 10).rotateX(-Math.PI / 2), new THREE.Matrix4().makeTranslation(cx + dx, .44, cz)); } solids.push([cx - .45, cz - .22, cx + .45, cz + .22]); }
+        else { geo('ashlar', new THREE.CylinderGeometry(.32, .34, .4, 10), new THREE.Matrix4().makeTranslation(cx, .2, cz)); geo('dark', new THREE.CircleGeometry(.24, 10).rotateX(-Math.PI / 2), new THREE.Matrix4().makeTranslation(cx, .41, cz)); for (const dx of [-.3, .3]) cube('beam', cx + dx - .03, 0, cz - .03, cx + dx + .03, 1.2, cz + .03, 16, 16, ''); cube('beam', cx - .36, 1.15, cz - .04, cx + .36, 1.21, cz + .04, 16, 16, ''); solids.push([cx - .36, cz - .36, cx + .36, cz + .36]); }
+        let pots = 0; for (const [px, py] of cs) { if (pots >= 3 || (px * 5 + py * 3) % 4) continue; const wx = px + .5, wz = py + .5; if (solids.some((q) => wx + .2 > q[0] && wx - .2 < q[2] && wz + .2 > q[1] && wz - .2 < q[3]) || nearDoor(wx, wz, 1)) continue;
+          geo('roof_terra', new THREE.CylinderGeometry(.13, .09, .22, 8), new THREE.Matrix4().makeTranslation(wx, .11, wz)); geo('fl_g', new THREE.SphereGeometry(.15, 6, 4), new THREE.Matrix4().makeTranslation(wx, .3, wz)); pots++; } } } }
   // street life: barrels and crates against house fronts on the streets, a cart near the gate
   for (const L of lots) if ((L.street === 'street' || L.street === 'main') && r() < .22) {
     const [dx, dy] = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[L.f];
@@ -1474,30 +1569,51 @@ function* raiseWorld(spec, day, season, arriveAt) {
   if (XK && XK.name !== 'eastern') { const cars = [], ROAD = new Set(['street', 'main']);
     for (const L of lots) { if (L.street !== 'main' && L.street !== 'street') continue; if (r() > (XK.name === 'twenties' ? (P.rank > 0 && (L.street === 'main' || L.street === 'square') ? .35 : .16) : .34)) continue;   // motor cars are still few in the 1920s
       const [dx, dy] = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[L.f], along = dy !== 0;
-      const cx = along ? L.x + L.w / 2 : L.f === 'E' ? L.x + L.w + .5 : L.x - .5, cz = along ? (L.f === 'S' ? L.y + L.d + .5 : L.y - .5) : L.y + L.d / 2;
+      const po = XK.name === 'modern' || XK.name === 'twenties' ? .85 : .5, cx = along ? L.x + L.w / 2 : L.f === 'E' ? L.x + L.w + po : L.x - po, cz = along ? (L.f === 'S' ? L.y + L.d + po : L.y - po) : L.y + L.d / 2;   // off the footway
       const c0 = [Math.floor(cx), Math.floor(cz)]; if (!ROAD.has(at(c0[0], c0[1])) || !ROAD.has(at(c0[0] + dx, c0[1] + dy))) continue;
       const ok = [-1, 0, 1].every((t) => ROAD.has(at(Math.floor(cx + (along ? t * .7 : 0)), Math.floor(cz + (along ? 0 : t * .7)))));
       if (!ok || awn.has(I(c0[0], c0[1])) || cars.some(([a, b]) => Math.hypot(a - cx, b - cz) < 2.6) || P.gates.some((G) => Math.hypot(cx - G.cx, cz - G.cy) < 5) || Math.hypot(cx - P.start[0] - .5, cz - P.start[1] - .5) < 2.5) continue;
       const hw = along ? .78 : .4, hd = along ? .4 : .78; if (solids.some((b) => cx + hw > b[0] && cx - hw < b[2] && cz + hd > b[1] && cz - hd < b[3])) continue;
       const g = place('vehicle', cx, cz, (along ? 0 : Math.PI / 2) + (r() < .5 ? Math.PI : 0), 1, false, L.id * 7 + 3); if (!g) continue; cars.push([cx, cz]); solids.push([cx - hw, cz - hd, cx + hw, cz + hd]);
       if (XK.neon && !day) addLight(cx, .3, cz, 1.2, 2.5, 0x40e8ff, 1); } }
+  // hover cars in the air lanes over the streets (cyber panels r7-r8 2026-12-31: no vehicles on any road)
+  if (XK?.neon) { const rh = rngOf(seed * 43 + 9), ways = []; for (let y = 2; y < MH - 2; y++) for (let x = 2; x < MW - 2; x++) if (['main', 'street', 'road'].includes(at(x, y))) ways.push([x, y, rh()]);
+    ways.sort((a, b) => a[2] - b[2]); const up = [];
+    for (const [x, y] of ways) { if (up.length >= 6) break; if (up.some(([a, b]) => Math.hypot(a - x, b - y) < 5)) continue; const alongX = at(x + 1, y) === at(x, y) && at(x - 1, y) === at(x, y);
+      const g = place('vehicle', x + .5, y + .5, (alongX ? 0 : Math.PI / 2) + (rh() < .5 ? Math.PI : 0), 1, false, x * 17 + y); if (!g) continue; g.position.y += 2.6 + rh() * 2.2; up.push([x, y]);
+      if (!day) addLight(x + .5, g.position.y - .2, y + .5, 1.2, 3, 0x40e8ff, 1); } }
+  // cars drawn up round the edge of the square, and in the 1920s bicycles against the shop fronts (1920s and modern panels r7 2026-12-31: no car or bicycle at either market)
+  if (XK && (XK.name === 'twenties' || XK.name === 'modern')) { const rq = rngOf(seed * 29 + 5), edge = [], HARDK = new Set(['lot', 'bld']);
+    for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { if (at(x, y) !== 'square') continue; const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dy]) => HARDK.has(at(x + dx, y + dy))); if (nb) edge.push([x, y, nb, rq()]); }
+    edge.sort((a, b) => a[3] - b[3]); let cars2 = 0, bikes = 0; const spots = [], maxC = XK.name === 'twenties' ? 3 : 0, maxB = XK.name === 'twenties' ? 4 : 0;
+    for (const [x, y, [dx, dy]] of edge) { if (cars2 >= maxC && bikes >= maxB) break; const along = dy !== 0, near = (cx, cz, m) => spots.some(([a, b]) => Math.hypot(a - cx, b - cz) < m) || stallSpots.some(([a, b]) => Math.hypot(a - cx, b - cz) < 2.4) || nearDoor(cx, cz, 1.3) || Math.hypot(cx - P.start[0] - .5, cz - P.start[1] - .5) < 2.5 || P.BLDS.some((b) => b.monument && Math.hypot(b.x0 + (b.W || 1) / 2 - cx, b.y0 + (b.H || 1) / 2 - cz) < 2.6);   // never on the memorial's steps (1920s panel r9)
+      if (bikes < maxB && rq() < .5) { const cx = x + .5 + dx * .38, cz = y + .5 + dy * .38; if (near(cx, cz, 1.6) || solids.some((q) => cx + .5 > q[0] && cx - .5 < q[2] && cz + .5 > q[1] && cz - .5 < q[3])) continue;
+        group(() => { for (const t of [-.32, .32]) geo('dark', new THREE.TorusGeometry(.2, .025, 4, 12).rotateY(along ? 0 : Math.PI / 2), new THREE.Matrix4().makeTranslation(cx + (along ? t : 0), .22, cz + (along ? 0 : t)));
+          cube('dark', cx - (along ? .3 : .015), .36, cz - (along ? .015 : .3), cx + (along ? .3 : .015), .39, cz + (along ? .015 : .3), 16, 16, ''); cube('dark', cx - .015, .2, cz - .015, cx + .015, .62, cz + .015, 16, 16, ''); cube('dark', cx + (along ? .22 : -.12), .62, cz + (along ? -.12 : .22), cx + (along ? .26 : .12), .65, cz + (along ? .12 : .26), 16, 16, ''); });
+        solids.push([cx - .35, cz - .15, cx + .35, cz + .15]); spots.push([cx, cz]); bikes++; continue; }
+      if (cars2 < maxC) { const cx = x + .5 + dx * .1, cz = y + .5 + dy * .1, hw = along ? .78 : .4, hd = along ? .4 : .78; if (near(cx, cz, 2.6) || solids.some((q) => cx + hw > q[0] && cx - hw < q[2] && cz + hd > q[1] && cz - hd < q[3])) continue;
+        const g = place('vehicle', cx, cz, (along ? 0 : Math.PI / 2) + (rq() < .5 ? Math.PI : 0), 1, false, x * 31 + y); if (!g) continue; solids.push([cx - hw, cz - hd, cx + hw, cz + hd]); spots.push([cx, cz]); cars2++; } } }
   // the stacks are strung overhead (cyber panels r4-r5 2026-12-31: nothing above the street): power and data cables sagging across the narrow ways
   // from wall to wall, every third cell, a lit sign hung from some
   if (XK?.neon) { const WK = new Set(['street', 'main', 'lane', 'alley', 'square']), HARD = (x, y) => { const k = at(x, y); return k === 'lot' || k === 'bld'; };
     const cable = (ax, az, bx, bz, h, sign) => { const n = 4; for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, s0 = Math.sin(t0 * Math.PI) * .35, s1 = Math.sin(t1 * Math.PI) * .35;
         const x0 = ax + (bx - ax) * t0, z0 = az + (bz - az) * t0, x1 = ax + (bx - ax) * t1, z1 = az + (bz - az) * t1, y0 = h - s0, y1 = h - s1;
-        cube('dark', Math.min(x0, x1) - .02, Math.min(y0, y1) - .02, Math.min(z0, z1) - .02, Math.max(x0, x1) + .02, Math.max(y0, y1) + .02, Math.max(z0, z1) + .02, 16, 16, ''); }
+        cube('dark', Math.min(x0, x1) - .035, Math.min(y0, y1) - .035, Math.min(z0, z1) - .035, Math.max(x0, x1) + .035, Math.max(y0, y1) + .035, Math.max(z0, z1) + .035, 16, 16, ''); }
       if (sign) { const mx = (ax + bx) / 2, mz = (az + bz) / 2, h2 = h - .35, along = Math.abs(bx - ax) > Math.abs(bz - az), k = ['neon_cloth_teal', 'neon_cloth_red', 'neon_cloth_ochre'][Math.floor(r() * 3)];
         if (along) cube(Mt[k] ? k : 'lamp', mx - .3, h2 - .7, mz - .03, mx + .3, h2 - .1, mz + .03, 16, 16, ''); else cube(Mt[k] ? k : 'lamp', mx - .03, h2 - .7, mz - .3, mx + .03, h2 - .1, mz + .3, 16, 16, ''); } };
     for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { if (!WK.has(at(x, y))) continue;
       if (y % 2 === 0 && HARD(x - 1, y)) { let x2 = x; while (x2 < x + 5 && WK.has(at(x2 + 1, y))) x2++; if (x2 < x + 5 && HARD(x2 + 1, y)) cable(x, y + .5, x2 + 1, y + .5, 3.3 + r() * 1.2, r() < .3); }
-      if (x % 2 === 0 && HARD(x, y - 1)) { let y2 = y; while (y2 < y + 5 && WK.has(at(x, y2 + 1))) y2++; if (y2 < y + 5 && HARD(x, y2 + 1)) cable(x + .5, y, x + .5, y2 + 1, 3.3 + r() * 1.2, r() < .3); } } }
+      if (x % 2 === 0 && HARD(x, y - 1)) { let y2 = y; while (y2 < y + 5 && WK.has(at(x, y2 + 1))) y2++; if (y2 < y + 5 && HARD(x, y2 + 1)) cable(x + .5, y, x + .5, y2 + 1, 3.3 + r() * 1.2, r() < .3); } }
+    // and across the market, house to house over the stalls, higher and with more signs hung from them (cyber panel r9 2026-12-31: the town market had none)
+    for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { if (at(x, y) !== 'square') continue;
+      if (y % 3 === 0 && HARD(x - 1, y)) { let x2 = x; while (x2 < x + 15 && WK.has(at(x2 + 1, y))) x2++; if (x2 - x >= 4 && x2 < x + 15 && HARD(x2 + 1, y)) cable(x, y + .5, x2 + 1, y + .5, 4.6 + r() * .8, r() < .7); }
+      if (x % 3 === 0 && HARD(x, y - 1)) { let y2 = y; while (y2 < y + 15 && WK.has(at(x, y2 + 1))) y2++; if (y2 - y >= 4 && y2 < y + 15 && HARD(x, y2 + 1)) cable(x + .5, y, x + .5, y2 + 1, 4.6 + r() * .8, r() < .7); } } }
   // traffic on the ways themselves (cyber, modern, 1920s and scrap panels r5-r6 2026-12-31: almost no vehicles): cars kept to one side of a street, along it,
   // apart from each other, the gates, the start and every doorway
   { const CAP = { neon: 8, modern: 6, scrap: 4, twenties: P.rank > 0 ? 4 : 1 }, cap = XK?.neon ? CAP.neon : CAP[XK?.name] ?? 0, ROADS = new Set(['main', 'street']), placed2 = [], rv = rngOf(seed * 89 + 3);
     for (let t = 0; t < 600 && placed2.length < cap; t++) { const x = 2 + Math.floor(rv() * (MW - 4)), y = 2 + Math.floor(rv() * (MH - 4)); if (!ROADS.has(at(x, y))) continue;
       const R3 = (ax, ay, dx, dy) => [-1, 0, 1].every((k) => ROADS.has(at(ax + dx * k, ay + dy * k))), ew = R3(x, y, 1, 0) && R3(x, y + 1, 1, 0) && !ROADS.has(at(x, y - 1)), ns = R3(x, y, 0, 1) && R3(x + 1, y, 0, 1) && !ROADS.has(at(x - 1, y)); if (ew === ns) continue;   // a way two cells wide or more, the car on its kerb side
-      const cx = x + (ew ? .5 : .32), cz = y + (ew ? .32 : .5), hw = ew ? .8 : .42, hd = ew ? .42 : .8;
+      const ko = XK?.name === 'modern' || XK?.name === 'twenties' ? .84 : .32, cx = x + (ew ? .5 : ko), cz = y + (ew ? ko : .5), hw = ew ? .8 : .42, hd = ew ? .42 : .8;   // clear of the footway
       if (placed2.some(([a, b]) => Math.hypot(a - cx, b - cz) < 4) || P.gates.some((G) => Math.hypot(cx - G.cx, cz - G.cy) < 5) || Math.hypot(cx - P.start[0] - .5, cz - P.start[1] - .5) < 3 || nearDoor(cx, cz, 1.4) || awn.has(I(x, y))) continue;
       if (solids.some((b) => cx + hw > b[0] && cx - hw < b[2] && cz + hd > b[1] && cz - hd < b[3])) continue;
       const g = place('vehicle', cx, cz, (ew ? 0 : Math.PI / 2) + (rv() < .5 ? Math.PI : 0), 1, false, x * 31 + y); if (!g) continue; placed2.push([cx, cz]); solids.push([cx - hw, cz - hd, cx + hw, cz + hd]); } }
@@ -1634,6 +1750,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // ---------- gen2: every planned building raised from its own interior plan, turned and mirrored as the town placed it ----------
   P.BENTRY = [];
   if (P.BLDS) { const outK = new Set(['bld', 'lot', 'wall', 'court']), X = { THREE, cube, quad, tri, geo, V, group, solids, day, snow, addLight, flat: XK?.roof === 'flat', plainWalls: !!XK && !XK.timber, kitName: XK ? opts.kit : null, era: XK?.name || null, chimney: XK?.chimney, paper: !!XK?.paper, out: (x, z) => !outK.has(at(Math.floor(x), Math.floor(z))) };
+    // where the square is: a church tower stands at the end of the nave that faces it (1920s panel r7 2026-12-31: the tower stood at the far end, out of sight of the market)
+    { let sxs = 0, szs = 0, n = 0; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (P.g[I(x, y)] === 'square') { sxs += x + .5; szs += y + .5; n++; } X.focus = n ? [sxs / n, szs / n] : [MW / 2, MH / 2]; }
     for (const b of P.BLDS) { yield; Bk.setLift(bPlat.get(b.id) ?? 0); swapIn([ownNames.get('b' + b.id), b.type], [b.x0, b.y0, b.W, b.H, (b.f || 's').toUpperCase()]);
       try { if (b.type === 'tenterground') { const cs = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (P.apr[I(x, y)] === b.id && P.g[I(x, y)] === 'yardC') cs.push([x, y]); buildTenter(b, X, cs); }
         else if (b.monument || !b.planner) buildCross(b, X);
@@ -1653,7 +1771,15 @@ function* raiseWorld(spec, day, season, arriveAt) {
           if (b.doors.some((d) => Math.abs(d.x - x) + Math.abs(d.y - y) <= 1)) continue;   // and any door of a hall on the plot's edge
           const t = .2, [x0, z0, x1, z1] = dx > 0 ? [x + 1 - t, y, x + 1, y + 1] : dx < 0 ? [x, y, x + t, y + 1] : dy > 0 ? [x, y + 1 - t, x + 1, y + 1] : [x, y, x + 1, y + t];
           if (solids.some((q) => x0 + .02 < q[2] && x1 - .02 > q[0] && z0 + .02 < q[3] && z1 - .02 > q[1])) continue;   // a hall's own wall stands there already
-          wallE(x0, z0, x1, z1); } } }
+          wallE(x0, z0, x1, z1); } }
+      // the gate itself (eastern panels r7-r8 2026-12-31: a bare gap in the wall): a roofed gateway on two plastered piers, a red lintel and leaves stood open
+      { const ns2 = b.f === 's' || b.f === 'n', gx = ns2 ? mid : b.f === 'e' ? b.x0 + b.W : b.x0, gz = ns2 ? (b.f === 's' ? b.y0 + b.H : b.y0) : mid, h = 2.5;
+        group(() => { for (const sg of [-1, 1]) { const px = gx + (ns2 ? sg * 1.25 : 0), pz = gz + (ns2 ? 0 : sg * 1.25); cube('plaster_cream', px - .2, 0, pz - .2, px + .2, h, pz + .2, 32, 32, ''); solids.push([px - .2, pz - .2, px + .2, pz + .2]);
+            const lx = gx + (ns2 ? sg * .75 : 0), lz = gz + (ns2 ? 0 : sg * .75); cube('cloth_red', lx - (ns2 ? .5 : .04), 0, lz - (ns2 ? .04 : .5), lx + (ns2 ? .5 : .04), h - .45, lz + (ns2 ? .04 : .5), 16, 16, ''); }
+          cube('cloth_red', gx - (ns2 ? 1.3 : .12), h - .4, gz - (ns2 ? .12 : 1.3), gx + (ns2 ? 1.3 : .12), h - .2, gz + (ns2 ? .12 : 1.3), 16, 16, '');
+          cube('roof_slate', gx - (ns2 ? 1.7 : .65), h, gz - (ns2 ? .65 : 1.7), gx + (ns2 ? 1.7 : .65), h + .16, gz + (ns2 ? .65 : 1.7), 32, 32, '');
+          cube('roof_slate', gx - (ns2 ? 1.5 : .35), h + .16, gz - (ns2 ? .35 : 1.5), gx + (ns2 ? 1.5 : .35), h + .42, gz + (ns2 ? .35 : 1.5), 32, 32, '');
+          cube('roof_slate', gx - (ns2 ? 1.6 : .08), h + .42, gz - (ns2 ? .08 : 1.6), gx + (ns2 ? 1.6 : .08), h + .55, gz + (ns2 ? .08 : 1.6), 32, 32, ''); }); } }
     // the ground round a parish church is its churchyard (fantasy panel r4-r5 2026-12-31: no graves): headstones and wooden crosses in rows on the open ground
     // within a few cells of the church, clear of doors, paths and house plots; settings without churchyards (cyber, space, eastern) keep the ground bare
     if (!XK || XK.name === 'twenties' || XK.name === 'modern') for (const b of P.BLDS) { if (!/^(parish|chapel)$/.test(b.type)) continue; const rg = rngOf(seed * 53 + b.id * 11);
@@ -1684,12 +1810,20 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // a churchyard or a friary close: a low wall with a coping, open where a way comes up; graves in the churchyard (turf mounds, wooden
     // crosses, a few ledger slabs by the church, the churchyard cross), in the close the friars' garden beds and their preaching cross before the church
     for (const b of P.gen2.buildings) { if (b.apron !== 'burial' && b.apron !== 'close' && !(XK?.paper && b.apron && b.apron !== 'market' && b.apron !== 'tenter')) continue; const cs = [], EW = !!XK?.paper;   // eastern panel r4 2026-12-31: every compound closed by a full wall above head height
+      // an eastern compound's one gate: on its axis where a way meets the wall there, else at the wall cell nearest the hall's front that a way touches
+      // (eastern panels r8-r9 2026-12-31: compounds whose axis met no way had no gate at all)
+      let eg = null; if (EW || b.apron === 'burial') {   // (a churchyard too: modern panel r9 2026-12-31: graves open to the square, no gate)
+        let bd = 1e9; const fx = b.x0 + b.W / 2, fy = b.y0 + b.H / 2; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = I(x, y); if (P.apr[i] !== b.id || P.g[i] !== 'yardC') continue;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (!inG(nx, ny) || P.apr[I(nx, ny)] === b.id || P.bid[I(nx, ny)] === b.id || !WAYK.has(at(nx, ny))) continue; const d = Math.hypot(x + .5 - fx, y + .5 - fy) + (dy !== 0 ? Math.abs(x + .5 - fx) : Math.abs(y + .5 - fy)) * 2; if (d < bd) { bd = d; eg = [x, y, dx, dy]; } } } }
       for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = I(x, y); if (P.apr[i] !== b.id || P.g[i] !== 'yardC') continue; cs.push([x, y]);
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (!inG(nx, ny) || P.apr[I(nx, ny)] === b.id || P.bid[I(nx, ny)] === b.id) continue; const nk = at(nx, ny);
-          if ((WAYK.has(nk) && !(EW && (dy !== 0 ? Math.abs(x + .5 - b.x0 - b.W / 2) > 1.2 : Math.abs(y + .5 - b.y0 - b.H / 2) > 1.2))) || nk === 'yardC') continue;   // open to the street (a gateway) and to another precinct; an eastern compound keeps one gate on its axis
+          const GW = EW || (b.apron === 'burial' && eg); if ((WAYK.has(nk) && (!GW || (eg && eg[0] === x && eg[1] === y && eg[2] === dx && eg[3] === dy))) || nk === 'yardC') continue;   // open to the street (a gateway) and to another precinct; an eastern compound keeps one gate on its axis
           const t = .26, [x0, z0, x1, z1] = dx > 0 ? [x + 1 - t, y, x + 1, y + 1] : dx < 0 ? [x, y, x + t, y + 1] : dy > 0 ? [x, y + 1 - t, x + 1, y + 1] : [x, y, x + 1, y + t];
           group(() => { if (EW) { cube('plaster_cream', x0, 0, z0, x1, 1.75, z1, 32, 32, ''); cube('roof_slate', x0 - .06, 1.75, z0 - .06, x1 + .06, 1.9, z1 + .06, 32, 32, ''); return; } cube(b.apron === 'burial' ? 'ashlar_dark' : 'stone', x0, 0, z0, x1, .8, z1, 64, 64, 'b'); cube('stone', x0 - .03, .8, z0 - .03, x1 + .03, .9, z1 + .03, 32, 32, ''); }); solids.push([x0, z0, x1, z1]); } }
       if (!cs.length) continue;
+      if (EW && eg) { const [gx, gy, dx, dy] = eg, ns = dy !== 0, ez = gy + (dy > 0 ? 1 : 0), ex = gx + (dx > 0 ? 1 : 0);   // the gateway: plastered piers, red leaves standing open, a little tiled roof over it
+        group(() => { if (ns) { for (const px of [gx - .12, gx + .9]) cube('plaster_cream', px, 0, ez - .2, px + .22, 2.3, ez + .2, 32, 32, ''); cube('cloth_red', gx + .1, 1.95, ez - .12, gx + .9, 2.15, ez + .12, 16, 16, ''); for (const [px, s2] of [[gx + .1, 1], [gx + .9, -1]]) cube('cloth_red', Math.min(px, px + s2 * .05), 0, ez - .02 - (dy > 0 ? 0 : .38), Math.max(px, px + s2 * .05), 1.9, ez + .02 + (dy > 0 ? .38 : 0), 16, 16, ''); cube(snow ? 'roof_snow' : 'roof_slate', gx - .35, 2.3, ez - .5, gx + 1.35, 2.48, ez + .5, 32, 32, ''); cube('roof_slate', gx - .35, 2.48, ez - .08, gx + 1.35, 2.6, ez + .08, 32, 32, ''); solids.push([gx - .12, ez - .2, gx + .1, ez + .2], [gx + .9, ez - .2, gx + 1.12, ez + .2]); }
+          else { for (const pz of [gy - .12, gy + .9]) cube('plaster_cream', ex - .2, 0, pz, ex + .2, 2.3, pz + .22, 32, 32, ''); cube('cloth_red', ex - .12, 1.95, gy + .1, ex + .12, 2.15, gy + .9, 16, 16, ''); cube(snow ? 'roof_snow' : 'roof_slate', ex - .5, 2.3, gy - .35, ex + .5, 2.48, gy + 1.35, 32, 32, ''); cube('roof_slate', ex - .08, 2.48, gy - .35, ex + .08, 2.6, gy + 1.35, 32, 32, ''); solids.push([ex - .2, gy - .12, ex + .2, gy + .1], [ex - .2, gy + .9, ex + .2, gy + 1.12]); } }); }
       const bx0 = b.x0, by0 = b.y0, bx1 = b.x0 + b.W, by1 = b.y0 + b.H, dn = (x, y) => g2Doors.some((d) => Math.max(Math.abs(d.x - x), Math.abs(d.y - y)) <= 2), rr = rngOf(seed * 31 + b.id * 7);
       const frontOf = (x, y) => b.f === 's' ? y >= by1 : b.f === 'n' ? y < by0 : b.f === 'e' ? x >= bx1 : x < bx0, ring = (x, y) => x >= bx0 - 1 && x <= bx1 && y >= by0 - 1 && y <= by1;
       const mx = Math.min(...cs.map((c) => c[0])), my = Math.min(...cs.map((c) => c[1]));
@@ -1723,12 +1857,37 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // crops in rows on the fields; each strip runs its own way; stubble in autumn, nothing showing under snow
   if (!snow) { const cm = new THREE.MeshStandardMaterial({ map: tex('m/tuft'), alphaTest: .5, side: THREE.DoubleSide, roughness: 1, color: autumn ? 0xc8a050 : 0xc8e078 }), cg = [], h = autumn ? .14 : .3;
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'field') continue; const ns = ((Math.floor(x / 6) * 7 + Math.floor(y / 4) * 3) % 2) === 0;
-      for (const o of [.17, .5, .83]) for (let t = .1; t < 1; t += .2) { const px = x + (ns ? o : t), pz = y + (ns ? t : o); for (const a of [0, Math.PI / 2]) { const g = new THREE.PlaneGeometry(.26, h); g.rotateY(a + .4); g.translate(px, h / 2, pz); cg.push(g); } } }
+      const cut = fieldCut(x, y), inCut = (px, pz) => { if (!cut) return false; const [a, b, c] = cut, sg = (p, q, r2) => (p[0] - r2[0]) * (q[1] - r2[1]) - (q[0] - r2[0]) * (p[1] - r2[1]), pt = [px, pz], d1 = sg(pt, a, b), d2 = sg(pt, b, c), d3 = sg(pt, c, a); return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0)); };
+      for (const o of [.17, .5, .83]) for (let t = .1; t < 1; t += .2) { const px = x + (ns ? o : t), pz = y + (ns ? t : o); if (inCut(px, pz)) continue; for (const a of [0, Math.PI / 2]) { const g = new THREE.PlaneGeometry(.26, h); g.rotateY(a + .4); g.translate(px, h / 2, pz); cg.push(g); } } }
     if (cg.length) { const m = new THREE.Mesh(mergeGeometries(cg), cm); m.receiveShadow = true; scene.add(m); }
     // ridge and furrow (fantasy panel r4 2026-12-31: fields read as bare brown patches): low ridges along each strip's way, two to a cell
-    if (!XK || XK.name === 'eastern') { const rg = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'field') continue; const ns = ((Math.floor(x / 6) * 7 + Math.floor(y / 4) * 3) % 2) === 0;
+    if (!XK || XK.name === 'eastern') { const rg = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'field') continue; if (fieldCut(x, y)) continue; const ns = ((Math.floor(x / 6) * 7 + Math.floor(y / 4) * 3) % 2) === 0;
         for (const o of [.25, .75]) { const g = new THREE.BoxGeometry(ns ? .22 : 1, .07, ns ? 1 : .22); g.translate(x + (ns ? o : .5), .035, y + (ns ? .5 : o)); rg.push(g); } }
       if (rg.length) { const m = new THREE.Mesh(mergeGeometries(rg), new THREE.MeshStandardMaterial({ color: autumn ? 0x7a6040 : 0x5e4a30, roughness: 1 })); m.receiveShadow = true; m.castShadow = true; scene.add(m); } } }
+  // salvage along the rampart (scrap panels r6-r7 2026-12-31: no wrecks anywhere, a clean concrete wall): car hulks on their bellies and sheets of rusted
+  // panel stood against the wall's inner face, every few cells
+  if (XK?.name === 'scrap') { const rw = rngOf(seed * 13 + 77), cand = [], OPN = new Set(['out', 'yard', 'yardC', 'lot', 'field', 'lane', 'alley']);
+    for (let y = 2; y < MH - 2; y++) for (let x = 2; x < MW - 2; x++) { if (!OPN.has(at(x, y))) continue; const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dy]) => at(x + dx, y + dy) === 'wall'); if (nb) cand.push([x, y, nb, rw()]); }
+    cand.sort((a, b) => a[3] - b[3]); let hulks = 0, sheets = 0;
+    for (const [x, y, [dx, dy]] of cand) { if (hulks >= 8 && sheets >= 26) break; const onWay = ['lane', 'alley'].includes(at(x, y)); const cx = x + .5, cz = y + .5;
+      if (solids.some((q) => cx + .7 > q[0] && cx - .7 < q[2] && cz + .7 > q[1] && cz - .7 < q[3]) || nearDoor(cx, cz, 1.5)) continue;
+      const along = dy !== 0;   // the wall runs along x when it lies north or south
+      if (hulks < 8 && !onWay && rw() < .45) { hulks++; const L = .72, Wd = .34, ox = along ? 0 : -dx * .1, oz = along ? -dy * .1 : 0, bx0 = cx + ox - (along ? L : Wd), bx1 = cx + ox + (along ? L : Wd), bz0 = cz + oz - (along ? Wd : L), bz1 = cz + oz + (along ? Wd : L);
+        // a car shell that reads as a car (scrap panel r9 2026-12-31: the box hulks read as crates): faded paint over rust, a cab with its glass gone, wheels on some corners
+        const pk = ['boat_r', 'boat_b', 'boat_g', 'boat_w', 'roof_terra'][Math.floor(rw() * 5)], u0 = along ? bx0 : bz0, u1 = along ? bx1 : bz1, w0 = along ? bz0 : bx0, w1 = along ? bz1 : bx1;
+        const C2 = (a0, a1, y0, y1, b0, b1, k) => along ? cube(k, a0, y0, b0, a1, y1, b1, 32, 32, '') : cube(k, b0, y0, a0, b1, y1, a1, 32, 32, '');
+        C2(u0, u1, .1, .4, w0, w1, pk); C2(u0 + .02, u1 - .02, .02, .1, w0 + .04, w1 - .04, 'roof_terra');   // the body on its sills
+        const c0 = u0 + (u1 - u0) * .3, c1 = u0 + (u1 - u0) * .78; C2(c0, c1, .4, .66, w0 + .05, w1 - .05, pk); C2(c0 + .05, c1 - .05, .44, .62, w0 + .03, w1 - .03, 'dark');   // the cab, its windows empty
+        C2(c0 - .02, c1 + .02, .66, .69, w0 + .04, w1 - .04, rw() < .5 ? 'roof_terra' : pk);
+        for (const [ua, wa] of [[u0 + .2, w0], [u1 - .2, w0], [u0 + .2, w1], [u1 - .2, w1]]) if (rw() < .55) { const g = new THREE.CylinderGeometry(.13, .13, .08, 10); if (along) g.rotateX(Math.PI / 2); else g.rotateZ(Math.PI / 2); geo('dark', g, new THREE.Matrix4().makeTranslation(along ? ua : wa, .13, along ? wa : ua)); }
+        solids.push([bx0, bz0, bx1, bz1]); continue; }
+      if (sheets < 26) { sheets++; const k = ['roof_terra', 'iron', 'roof_terra', 'wood'][Math.floor(rw() * 4)], hgt = 1.1 + rw() * .6, ex = cx + dx * .42, ez = cz + dy * .42;
+        cube(k, along ? x + .05 : ex - .05, 0, along ? ez - .05 : y + .05, along ? x + .95 : ex + .05, hgt, along ? ez + .05 : y + .95, 32, 32, '');
+        solids.push([along ? x : ex - .1, along ? ez - .1 : y, along ? x + 1 : ex + .1, along ? ez + .1 : y + 1]); } } }
+  // no open water under a thin sky (space panel r6-r7 2026-12-31: an open canal across the colony): the channel runs in a sealed conduit, a low plated housing with lit inspection strips
+  if (XK?.name === 'space') for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y); if (k !== 'river' && k !== 'stream' && k !== 'ditch') continue;
+    cube('plaster_white', x, 0, y, x + 1, .42, y + 1, 32, 32, ''); cube('iron', x, .42, y, x + 1, .46, y + 1, 32, 32, '');
+    if ((x + y) % 3 === 0) cube('lamp', x + .35, .46, y + .35, x + .65, .48, y + .65, 16, 16, ''); }
   // a colony grows nothing in the open air (space panel r4 2026-12-31): every field strip lies under a pressurised glass tunnel running its way, ribbed each cell
   if (XK?.name === 'space') { const tg = [], rg = [], R0 = .48;
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'field') continue; const ns = ((Math.floor(x / 6) * 7 + Math.floor(y / 4) * 3) % 2) === 0;
@@ -1768,6 +1927,14 @@ function* raiseWorld(spec, day, season, arriveAt) {
         else if (kind === 'arcology') { const H = 13 + rS() * 4, w = n / 2 - .3; cube('dark', cx - w, g0, cz - w, cx + w, g0 + H, cz + w, 32, 32, 'b');
           for (let yy = 2; yy < H - .5; yy += 1.6) { const nk = (yy | 0) % 3 ? 'neon_cloth_teal' : 'neon_cloth_red'; cube(nk, cx - w - .01, g0 + yy, cz + w, cx + w + .01, g0 + yy + .05, cz + w + .02, 16, 16, ''); for (let a = -w + .3; a < w - .2; a += .5) cube(rS() < .6 ? 'glass_lit' : 'glass', cx + a, g0 + yy + .25, cz + w, cx + a + .3, g0 + yy + 1.1, cz + w + .01, 16, 16, ''); }
           cube('dark', cx - w * .6, g0 + H, cz - w * .6, cx + w * .6, g0 + H + 1.4, cz + w * .6, 32, 32, ''); geo('iron', C(.04, .06, 3, 5), M(cx, g0 + H + 2.9, cz)); geo('neon_cloth_red', new THREE.SphereGeometry(.1, 6, 4), M(cx, g0 + H + 4.45, cz)); }
+        else if (kind === 'lander') {   // the colony's first lander, kept on the square where it came down (space panels r6-r9 2026-12-31: every town the mast, every village the dome)
+          const R2 = .95; geo('ashlar_dark', C(n / 2 - .15, n / 2 - .05, .22, 20), M(cx, g0 + .11, cz)); geo('cloth_ochre', new THREE.TorusGeometry(n / 2 - .35, .04, 3, 24).rotateX(Math.PI / 2), M(cx, g0 + .23, cz));
+          for (let k = 0; k < 3; k++) { const a = k * Math.PI * 2 / 3 + .4, fx = cx + Math.cos(a) * (R2 + .55), fz = cz + Math.sin(a) * (R2 + .55), hx = cx + Math.cos(a) * R2 * .7, hz = cz + Math.sin(a) * R2 * .7, A = V(fx, g0 + .25, fz), B2 = V(hx, g0 + 1.35, hz), L = A.distanceTo(B2);
+            geo('iron', C(.05, .05, L, 6), new THREE.Matrix4().lookAt(A, B2, V(0, 1, 0)).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)).setPosition((fx + hx) / 2, (g0 + .25 + g0 + 1.35) / 2, (fz + hz) / 2)); geo('iron', C(.2, .24, .06, 10), M(fx, g0 + .26, fz)); }
+          geo('plaster_white', C(R2 * .75, R2, 1.1, 12), M(cx, g0 + 1.6, cz)); geo('ashlar_dark', C(R2 * .85, R2 * .85, .12, 12), M(cx, g0 + 1.05, cz)); geo('plaster_white', new THREE.ConeGeometry(R2 * .75, .7, 12), M(cx, g0 + 2.5, cz));
+          geo('cloth_ochre', C(R2 * .76, R2 * .76, .1, 12), M(cx, g0 + 1.9, cz)); geo('glass', new THREE.BoxGeometry(.4, .25, .05), M(cx, g0 + 1.7, cz + R2 * .85)); geo('iron', C(.02, .02, .8, 4), M(cx + .3, g0 + 3.1, cz));
+          geo('plant', new THREE.SphereGeometry(.3, 10, 4, 0, Math.PI * 2, 0, Math.PI / 3).scale(1, .45, 1), new THREE.Matrix4().makeRotationX(-.9).setPosition(cx - .35, g0 + 2.9, cz + .1));
+          cube('ashlar_dark', cx - .35, g0 + .23, cz + n / 2 - .45, cx + .35, g0 + .75, cz + n / 2 - .35, 32, 32, ''); }   // a plaque at the kerb
         else if (kind === 'greenhouse') { const R2 = n / 2 - .2; geo('stone', C(R2 + .1, R2 + .15, .3, 16), M(cx, g0 + .15, cz)); geo('glass', new THREE.SphereGeometry(R2, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .75, 1), M(cx, g0 + .3, cz));
           for (let k = 0; k < 4; k++) geo('iron', new THREE.TorusGeometry(R2 + .01, .025, 3, 16, Math.PI).scale(1, .75, 1).rotateY(k * Math.PI / 4), M(cx, g0 + .3, cz));
           for (let k = 0; k < 5; k++) { const a = rS() * 6.28, d = rS() * R2 * .55; geo('fl_g', new THREE.SphereGeometry(.22 + rS() * .15, 6, 4), M(cx + Math.cos(a) * d, g0 + .45, cz + Math.sin(a) * d)); } }
@@ -1801,7 +1968,9 @@ function* raiseWorld(spec, day, season, arriveAt) {
           for (let k = 0; k < 6; k++) cube('stone', cx - .7, g0 + .085 - k * .0, cz - w + .3 + k * .32, cx + .7, g0 + .09, cz - w + .34 + k * .32, 16, 16, '');
           for (const sg of [-1, 1]) { cube('iron', cx + sg * .75 - .04, g0, cz - w + .2, cx + sg * .75 + .04, g0 + .9, cz + w - .4, 16, 16, ''); cube('glass', cx + sg * .75 - .02, g0 + .1, cz - w + .25, cx + sg * .75 + .02, g0 + .85, cz + w - .45, 16, 16, ''); }
           for (const [dx, dz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) geo('iron', C(.05, .05, 2.2, 6), M(cx + dx * .9, g0 + 1.1, cz + dz * (w - .3)));
-          cube('glass', cx - 1.05, g0 + 2.2, cz - w + .05, cx + 1.05, g0 + 2.28, cz + w - .05, 32, 32, ''); cube('iron', cx - 1.08, g0 + 2.18, cz - w, cx + 1.08, g0 + 2.22, cz + w, 32, 32, '');
+          // (cyber panel r8 2026-12-31: a solid glass sheet read as a plain blue slab from above): an open steel grid of a canopy with lit edges
+          for (let a = cz - w + .1; a <= cz + w - .05; a += .42) cube('iron', cx - 1.08, g0 + 2.18, a - .03, cx + 1.08, g0 + 2.26, a + .03, 16, 16, '');
+          for (const sx of [-1.08, 1.0]) cube('iron', cx + sx, g0 + 2.18, cz - w, cx + sx + .08, g0 + 2.26, cz + w, 16, 16, '');
           cube('neon_cloth_teal', cx - 1.08, g0 + 2.12, cz + w - .02, cx + 1.08, g0 + 2.18, cz + w + .02, 16, 16, '');
           const px = cx + w - .2, pz = cz + w - .2; geo('iron', C(.07, .09, 3.4, 8), M(px, g0 + 1.7, pz)); cube('dark', px - .45, g0 + 3.1, pz - .1, px + .45, g0 + 4, pz + .1, 16, 16, ''); cube('neon_cloth_teal', px - .38, g0 + 3.18, pz + .1, px + .38, g0 + 3.92, pz + .13, 16, 16, ''); cube('dark', px - .14, g0 + 3.3, pz + .13, px + .14, g0 + 3.8, pz + .14, 16, 16, '');
           for (let k = 0; k < 3; k++) cube('iron', cx - .55 + k * .5, g0, cz + w - .35, cx - .45 + k * .5, g0 + .75, cz + w - .2, 16, 16, '');
@@ -1846,7 +2015,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
           geo('gold', new THREE.SphereGeometry(.1, 8, 6), M(cx, ey + 1.4, cz)); cube('stone', cx - .3, g0 + .25, cz - .3, cx + .3, g0 + .8, cz + .3, 32, 32, ''); }
       });
       Bk.setLift(null); solids.push([x + .1, y + .1, x + n - .1, y + n - .1]); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) blockedCell.add(I(x + i, y + j)); placed.push([cx, cz, kind]); };
-    let ki = 0; for (const L of SITES) { let kind = KINDS[ki % KINDS.length]; if (kind === 'ruin') kind = 'tank'; if (kind === 'arcology' && L.y > MH * .45) kind = 'holo'; const n = Math.min(kind === 'ruin' ? 5 : 4, L.w, L.d), bx = L.x + Math.floor((L.w - n) / 2), by = L.y + Math.floor((L.d - n) / 2); if ([...solids, ...reserved].some(([a, b, c, d]) => a < bx + n && c > bx && b < by + n && d > by)) continue; build1(kind, bx, by, n); ki++; }
+    let ki = 0; for (const L of SITES) { let kind = KINDS[ki % KINDS.length]; if (kind === 'ruin') kind = 'tank'; if (kind === 'watertower') kind = 'mast'; if (kind === 'arcology' && L.y > MH * .45) kind = 'holo'; const n = Math.min(kind === 'ruin' ? 5 : 4, L.w, L.d), bx = L.x + Math.floor((L.w - n) / 2), by = L.y + Math.floor((L.d - n) / 2); if ([...solids, ...reserved].some(([a, b, c, d]) => a < bx + n && c > bx && b < by + n && d > by)) continue; build1(kind, bx, by, n); ki++; }
     { const sk = { cyber: 'holo', space: 'greenhouse', eastern: 'drum', scrap: 'windpump' }[XK.name];   // one on the square itself, where every visit sees it
       if (sqRuin) build1(kind2, sqRuin[0], sqRuin[1], sqRuin[2]);
       if (sqFeat) build1(sqFeat[2], sqFeat[0], sqFeat[1], 3); else if (sk) { const n = 3, okSq = (x, y) => { for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) if (at(x + i, y + j) !== 'square') return false; return !solids.some(([a, b, c, d]) => a < x + n + .5 && c > x - .5 && b < y + n + .5 && d > y - .5) && !nearDoor(x + n / 2, y + n / 2, 2.2); };
@@ -1856,6 +2025,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
     for (let k = cand.length - 1; k > 0; k--) { const j = Math.floor(rS() * (k + 1)); [cand[k], cand[j]] = [cand[j], cand[k]]; }
     for (const [x, y] of cand) { if (placed.length >= want + SITES.length || !KINDS.length) break; let kind = KINDS[ki % KINDS.length]; if (kind === 'ruin') kind = 'tank'; const n = kind === 'arcology' ? 4 : kind === 'pagoda' || kind === 'greenhouse' || kind === 'pad' || kind === 'ruin' ? 4 : 3;
       if (kind === 'arcology' && y > MH * .45) continue;   // a tower that tall only stands where the camera sees past it
+      // a water tower stands out on open ground, not in somebody's back garden (modern panels r6-r7 2026-12-31)
+      if (kind === 'watertower' && [...Array(n * n).keys()].some((q) => !['out', 'field'].includes(at(x + (q % n), y + Math.floor(q / n))))) continue;
       if (placed.some(([px, pz]) => Math.hypot(px - x, pz - y) < 9) || !free(x, y, n)) continue; build1(kind, x, y, n); ki++; }
     P.UNIQUE = placed;
   }
