@@ -286,12 +286,12 @@ export async function mountDungeon3d(host, opts) {
   const openRooms = house ? (map.rooms || []).map((r, i) => (OPEN.test(map.roomNames?.[i] || '') ? r : null)).filter(Boolean) : [];
   for (const [k, r] of openRooms.entries()) {
     const pv = tex('m/floor_slate').clone(); pv.repeat.set(r.w / 2, r.h / 2); pv.needsUpdate = true;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(r.w, r.h), new THREE.MeshStandardMaterial({ map: pv, color: 0xe4e0d6, roughness: .95 }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(r.w, r.h), new THREE.MeshStandardMaterial({ map: pv, color: 0xfffaf0, emissive: new THREE.Color(0x4a4840), roughness: .95 }));   // open to the sky: the brightest floor (eastern round 3)
     m.rotation.x = -Math.PI / 2; m.position.set(r.x + r.w / 2, .006, r.y + r.h / 2); m.receiveShadow = true; scene.add(m);
     const rr = rngOf(map.seed * 13 + k), east = house.kit === 'eastern', free = (x, y) => G(x, y) === 'floor' && P(x, y) < 0 && !linkAt.has(I(x, y));
-    const spots = [[r.x + (r.w >> 1), r.y + (r.h >> 1), east && /incense/i.test(map.roomNames?.[map.rooms.indexOf(r)] || '') ? 1 : 0], [r.x + 1, r.y + 1, 2], [r.x + r.w - 2, r.y + 1, 2]];
+    const spots = [[r.x + (r.w >> 1), r.y + (r.h >> 1), east && /incense/i.test(map.roomNames?.[map.rooms.indexOf(r)] || '') ? 1 : 0], ...[[r.x + 1, r.y + 1], [r.x + r.w - 2, r.y + 1], [r.x + 1, r.y + r.h - 2], [r.x + r.w - 2, r.y + r.h - 2]].sort(() => rr() - .5).slice(0, 1 + Math.floor(rr() * 3)).map(([x, y]) => [x, y, 2])];   // trees in corners by seed
     for (const [x, y, kind] of spots) { if (!free(x, y) || r.w < 5 || r.h < 4) continue; const g = new THREE.Group(); g.position.set(x + .5, 0, y + .5); scene.add(g); courtPiece(g, rr, kind, east); solids.push([x + .15, y + .15, x + .85, y + .85]); }
-    addLight(r.x + r.w / 2, 3.6, r.y + r.h / 2, 3.2, Math.max(r.w, r.h) * 1.3, 0xd8e0ff, 2);
+    addLight(r.x + r.w / 2, 3.6, r.y + r.h / 2, 4.6, Math.max(r.w, r.h) * 1.4, 0xeef0ff, 3);
   }
 
   // ---------- the lair ----------
@@ -587,7 +587,7 @@ export async function mountDungeon3d(host, opts) {
           m.position.set((rr() - .5) * .15, .75 + rr() * .7, .02); m.rotation.z = (rr() - .5) * .25; g.add(m);
           continue;
         }
-        if (house) { if (!house.below) houseWallItem(g, house.plain || house.kind === 'temple' && !outerWall(x, y) ? { ...house, kind: 'keep' } : house, hash(x, y, 22), rngOf(I(x, y) + 5)); }   // a medieval hall hangs cloths and shields, not framed pictures
+        if (house) { if (!house.below) houseWallItem(g, house.plain || house.kind === 'temple' && house.kit !== 'eastern' && !outerWall(x, y) ? { ...house, kind: 'keep' } : house, hash(x, y, 22), rngOf(I(x, y) + 5)); }   // a medieval hall hangs cloths and shields, not framed pictures
         else if (crypt && east === PERIOD_PROPS.dungeon_crypt) for (const yy of [.5, 1.2]) { box(.5, .6, .04, plain(0xe6e4de, { rough: .35 }), 0, yy, .015, g); box(.2, .07, .02, plain(hash(x, yy, 22) < .3 ? 0x4f8a78 : 0x6e5a2e, { metal: .6, rough: .4 }), 0, yy, .045, g); }   // marble crypt fronts with bronze plaques
         else if (crypt && east) { box(.5, .32, .04, dark, 0, .95, .015, g); tablets(g, rngOf(I(x, y) + 9), .8); }   // ancestor tablets, not skulls
         else if (crypt) for (const yy of [.55, 1.25]) { box(.5, .32, .04, dark, 0, yy, .015, g); if (hash(x, yy, 22) < .6) { const sk = new THREE.Mesh(new THREE.SphereGeometry(.07, 6, 4), bone); sk.position.set((hash(x, y, 23) - .5) * .25, yy - .09, .05); g.add(sk); } }
