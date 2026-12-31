@@ -1747,13 +1747,16 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
   const { fx, mapW, mapH } = frame;
   const style = SITE_STYLES[plan.template];
   // An inset level (an attic, a tower top) is a narrower box round the middle.
-  const inset = level.inset ? Math.max(4, Math.floor(plan.width * 0.22)) : 0;
+  // A bell tower's top is the tower alone, a small box over the crossing (round-15 panels: a 16x12 bell chamber).
+  const tower = level.id === "bells";
+  const inset = tower ? Math.max(4, Math.floor((plan.width - 16) / 2)) : level.inset ? Math.max(4, Math.floor(plan.width * 0.22)) : 0;
   const left = fx + inset;
   const right = fx + plan.width - 1 - inset;
   // A keep's floors above and below are the keep alone; its bailey and ranges are on the ground only.
   const keepOnly = plan.layout === "keep" && level.depth !== 0 && frame.block;
-  const top = frame.top;
-  const bottom = keepOnly ? frame.block!.y + frame.block!.h - 1 + frame.wall : frame.bottom;
+  const towerCut = tower ? Math.max(0, Math.floor((frame.bottom - frame.top + 1 - 10) / 2)) : 0;
+  const top = frame.top + towerCut;
+  const bottom = keepOnly ? frame.block!.y + frame.block!.h - 1 + frame.wall : frame.bottom - towerCut;
   const entry = index === plan.entry;
   const ground: DungeonGround[] = Array.from({ length: mapW * mapH }, () => "rock" as DungeonGround);
   const props: number[] = ground.map(() => -1);
