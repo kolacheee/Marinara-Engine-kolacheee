@@ -351,7 +351,7 @@ export function generate(spec) {
   const onMk = (s) => s.req.some((q) => q.t === 'onMarket' || q.t === 'inMarket') ? 1 : 0;
   const byPhase = (p) => specs.filter((s) => s.phase === p).sort((a, b) => (B0 && B0.loose ? 0 : onMk(b) - onMk(a)) || b.w * b.d - a.w * a.d);   // in a precinct the biggest first: the great church before its lesser buildings
   // a building that finds no site tries its grammar's smaller variant before it is dropped
-  const place = (sp, ph) => { let cur = sp; for (;;) { const b = placeOne(cur, ph); if (b) return b; const v = gm.smaller && gm.smaller(cur.type, cur.variant, !!B0); if (!v) return null; cur = gm.spec(v.type, v.variant); note(`${ph}: trying ${cur.type} ${cur.variant}`); } };
+  const place = (sp, ph) => { let cur = sp; for (;;) { const b = placeOne(cur, ph); if (b) return b; const v = gm.smaller && gm.smaller(cur.type, cur.variant, !!B0); if (!v) return null; if (pf.setting === 'eastern' && v.type === 'markethouse') return null;   /* a town hall that does not fit never shrinks into a hall in the eastern market (eastern panel r24 2026-12-31) */ cur = gm.spec(v.type, v.variant); note(`${ph}: trying ${cur.type} ${cur.variant}`); } };
   for (const sp of byPhase(1)) place(sp, 'market');
   for (const sp of byPhase(2)) place(sp, 'worship/lord');
   refields();

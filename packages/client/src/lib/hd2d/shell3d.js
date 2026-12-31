@@ -196,12 +196,21 @@ export function buildShell(b, pl, X) {
     let tcx = cx, tcz = cz; { const o = tw / 2 + .02, ox2 = alongX ? (cx > (X0 + X1) / 2 ? X1 + o : X0 - o) : cx, oz2 = alongX ? cz : (cz > (Z0 + Z1) / 2 ? Z1 + o : Z0 - o);
       if (X.kitName && X.out && [[-1, -1], [1, -1], [-1, 1], [1, 1]].every(([a, c]) => { const px = ox2 + a * (tw / 2 - .05), pz = oz2 + c * (tw / 2 - .05); return X.out(px, pz) || (b.x0 != null && px > b.x0 && px < b.x0 + b.W && pz > b.y0 && pz < b.y0 + b.H); })) { tcx = ox2; tcz = oz2; } }
     const t0x = tcx - tw / 2, t1x = tcx + tw / 2, t0z = tcz - tw / 2, t1z = tcz + tw / 2;
-    cube('ashlar', t0x, 0, t0z, t1x, th, t1z, 64, 64, 'b'); cube('ashlar', t0x - .06, th - .12, t0z - .06, t1x + .06, th, t1z + .06, 32, 32, '');
+    /* three kinds of tower by building (1920s panel r24 2026-12-31: the same cream tower and green spire on every church): a copper spire, a brick tower
+       with battlements and corner pinnacles, or a tall slate broach spire */
+    const tv = b.role === 'chapel' ? 0 : ([...String(b.id ?? '')].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) + (b.x0 | 0) * 3 + (b.y0 | 0)) % 3, tm = tv === 1 ? 'brick' : 'ashlar';
+    cube(tm, t0x, 0, t0z, t1x, th, t1z, 64, 64, 'b'); cube(tm, t0x - .06, th - .12, t0z - .06, t1x + .06, th, t1z + .06, 32, 32, '');
     for (const [ax, az, nx, nz] of [[tcx, t1z, 0, 1], [tcx, t0z, 0, -1], [t0x, tcz, -1, 0], [t1x, tcz, 1, 0]]) { const o = .015; if (nz) cube('dark', ax - .22, th - 1, Math.min(az, az + nz * o), ax + .22, th - .35, Math.max(az, az + nz * o), 16, 16, ''); else cube('dark', Math.min(ax, ax + nx * o), th - 1, az - .22, Math.max(ax, ax + nx * o), th - .35, az + .22, 16, 16, ''); }
     if (X.era === 'twenties' || X.kitName === 'modern') cube('plaster_white', tcx - .25, th - 1.7, t1z + .005, tcx + .25, th - 1.2, t1z + .02, 16, 16, '');   // a clock face
-    const sh = b.role === 'chapel' ? 1.6 : tw * 2.6, apex = V(tcx, th + sh, tcz), c = [V(t0x - .06, th, t0z - .06), V(t1x + .06, th, t0z - .06), V(t1x + .06, th, t1z + .06), V(t0x - .06, th, t1z + .06)];
-    for (let i = 0; i < 4; i++) face('copper', [c[i], c[(i + 1) % 4], apex], V(tcx, th, tcz));   // a green copper spire: seen from above a slate spire read as one more roof (1920s panel r9 2026-12-31)
-    geo('gold', new THREE.BoxGeometry(.05, .45, .05), new THREE.Matrix4().makeTranslation(tcx, th + sh + .22, tcz));
+    if (tv === 1) { const e = .06, m = .2;
+      for (const [px, pz] of [[t0x - e, t0z - e], [t1x + e - m, t0z - e], [t0x - e, t1z + e - m], [t1x + e - m, t1z + e - m]]) cube('ashlar', px, th, pz, px + m, th + .85, pz + m, 16, 16, '');   // corner pinnacles
+      for (let k = 1; k < 4; k++) { const fx = t0x + (t1x - t0x) * k / 4, fz = t0z + (t1z - t0z) * k / 4;   // merlons along each parapet
+        cube(tm, fx - .08, th, t0z - e, fx + .08, th + .32, t0z - e + .12, 8, 8, ''); cube(tm, fx - .08, th, t1z + e - .12, fx + .08, th + .32, t1z + e, 8, 8, '');
+        cube(tm, t0x - e, th, fz - .08, t0x - e + .12, th + .32, fz + .08, 8, 8, ''); cube(tm, t1x + e - .12, th, fz - .08, t1x + e, th + .32, fz + .08, 8, 8, ''); }
+      geo('gold', new THREE.BoxGeometry(.04, .7, .04), new THREE.Matrix4().makeTranslation(tcx, th + .35, tcz)); }   // a flagpole on the lead flat
+    else { const sh = b.role === 'chapel' ? 1.6 : tw * (tv === 2 ? 3.4 : 2.6), apex = V(tcx, th + sh, tcz), c = [V(t0x - .06, th, t0z - .06), V(t1x + .06, th, t0z - .06), V(t1x + .06, th, t1z + .06), V(t0x - .06, th, t1z + .06)];
+      for (let i = 0; i < 4; i++) face(tv === 2 ? rk : 'copper', [c[i], c[(i + 1) % 4], apex], V(tcx, th, tcz));   // a green copper spire: seen from above a slate spire read as one more roof (1920s panel r9 2026-12-31), so the slate one is taller
+      geo('gold', new THREE.BoxGeometry(.05, .45, .05), new THREE.Matrix4().makeTranslation(tcx, th + sh + .22, tcz)); }
     solids.push([t0x, t0z, t1x, t1z]); }
   // a 1920s town hall carries a clock turret on its ridge (1920s panel r7 2026-12-31: the hall at the head of the market street had no clock)
   if (/^(seat|hall|guild|care|mint)$/.test(b.role || '') && X.era === 'twenties' && roofs.length && !(X.turrets > 1)) { X.turrets = (X.turrets || 0) + 1;   // (1920s panel r11 2026-12-31: a town map with no church had nothing above its roofs): a hall, an exchange or an infirmary carries the clock where the town hall is elsewhere
