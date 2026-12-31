@@ -2745,6 +2745,9 @@ function cityWater(G, name) { if (!/\briver|\bshore|waterfront|water'?s edge|emb
 const SPOT_GROUND = [[/pier|jetty/i, ['pier', 'quay', 'beach']], [/quay|dock|harbou?r|wharf|waterfront|river ?(?:side|bank|front)|boat ?(?:shed|house)/i, ['quay', 'pier', 'beach']], [/beach|shore/i, ['beach', 'quay']], [/square|plaza|market|bazaar|cross$/i, ['square', 'main']], [/bridge/i, ['bridge']], [/gate$/i, ['gate']], [/park|garden|field|green$/i, ['field', 'yard', 'out']], [/churchyard|cemetery|graveyard/i, ['yardC']], [/avenue|boulevard|high street/i, ['main', 'street']]];
 /** To a part of the town the story named: ground of its kind, the same spot each time; else some street of its own. */
 function goToSpot(name) {
+  // a walk to another map whose load never finished (it threw, or a later load replaced it) no longer blocks every later move the story tells
+  // (Call of Cthulhu playtest 2026-12-31: the header stayed on "General store" while the story moved to Water Street, then to the ferry gate)
+  if (goingTo != null && performance.now() - goingSince > 15000) goingTo = null;
   if (!world || goingTo != null || !name) return; if (IN) leaveHouse();
   // a real city's quarter or landmark: to the houses standing nearest to it, on whichever map they are
   { const T = townOf(g2spec()), real = (T.L && T.Q.city.S.marks ? realSpot(T.Q.city.S, name) : null) ?? (T.L ? cityWater(T.Q.city.S.G, name) : null);
@@ -2785,6 +2788,7 @@ function ridePlan(name) {
   return best && { line: `${best.a}, changing at ${best.via.name} to the ${best.b}`, from: from.name, to: to.name, minutes: Math.round(6 + mins(best.k)) }; }
 
 function load(arriveAt) {
+  goingSince = performance.now();
   $('busy')?.classList.remove('off');
   setTimeout(async () => {
     if (disposed) return;
@@ -2840,7 +2844,7 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
   const L = world.lead, to = world.goIn ? world.goIn.door.map((v, i) => Math.floor(v - inward(world.goIn)[i] * .5)) : at, p = world.path(L.cell[0], L.cell[1], to[0], to[1]); if (p) L.queue = p; });
 const SPEED = 4.2;
 let zEff = 1.35; const camGoal = () => { const L = world.lead; const z = zEff; return new THREE.Vector3(L.pos.x, (window.CAMH || 9.4) * z + (world.camY || 0), L.pos.y + (window.CAMD || 8.4) * z); };
-const trains = railTraffic({ seeThrough }); let clock = 0, lastCell = -1, shadowTick = 0, walkedAcc = 0, readyOnce = false, goingTo = null, goInside = false, toldNext = null, toldAt = null;
+const trains = railTraffic({ seeThrough }); let clock = 0, lastCell = -1, shadowTick = 0, walkedAcc = 0, readyOnce = false, goingTo = null, goingSince = 0, goInside = false, toldNext = null, toldAt = null;
 // what the Engine is told of a door the party walks through: the building's town-wide key and its words
 const doorInfo = (h) => ({ key: doorKey(h), label: NM(h.label || (h.owned ? 'Home' : h.empty ? 'Empty house' : h.inn ? 'Inn' : h.shop && !lived.has(doorKey(h)) ? 'Shop' : h.gate ? 'Gatehouse' : 'House')), inn: !!h.inn, shop: !!h.shop && !lived.has(doorKey(h)), empty: !!h.empty, owned: !!h.owned, house: h.plot != null && h.W ? { w: h.W, d: h.D, st: h.st, dist: h.dist } : null, ward: h.ward ?? -1, street: world && h.door ? world.where(Math.floor(h.door[0]), Math.floor(h.door[1])) : '', tcell: S.tcell });
 // ---------- the weather (fork): the world's weather where the party stands, drawn over the town: the sky, light and fog it
