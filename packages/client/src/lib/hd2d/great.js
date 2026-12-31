@@ -46,13 +46,13 @@ export function planCathedral(opt = {}) {
   const mid = (yM0 + yM1) >> 1;
   for (const y of [mid - 1, mid, mid + 1]) doors.push(door(`v,0,${y}`, -1, nave.id, { street: 1 }));                     // the great west door
   for (const x of [XN + 4, XN + 5, XN + 6]) doors.push(door(`h,${x},0`, -1, st.id, { street: 1 }));                        // the south transept portal on the close
-  for (let x = X0; x < XN; x++) if (!piersX.has(x)) { D(`h,${x},${yM0}`, sa, nave); D(`h,${x},${yNr}`, nave, na); }       // the nave arcades
-  for (let x = XC; x <= XQ1; x++) if (!piersX.has(x)) { D(`h,${x},${yM0}`, sq, qu); D(`h,${x},${yNr}`, qu, nq); }         // the quire arcades (stalls stand in them)
+  for (let x = X0; x < XN; x++) if (!piersX.has(x)) { D(`h,${x},${yM0}`, sa, nave, { arch: 1 }); D(`h,${x},${yNr}`, nave, na, { arch: 1 }); }       // the nave arcades
+  for (let x = XC; x <= XQ1; x++) if (!piersX.has(x)) { D(`h,${x},${yM0}`, sq, qu, { arch: 1 }); D(`h,${x},${yNr}`, qu, nq, { arch: 1 }); }         // the quire arcades (stalls stand in them)
   if (wt) { for (let y = yA0 + 1; y < yAr; y++) D(`v,${X0},${y}`, swt, sa); for (let y = yNr + 1; y < yN1; y++) D(`v,${X0},${y}`, nwt, na); D(`h,4,${yM0}`, swt, nave); D(`h,4,${yNr}`, nave, nwt); }
   for (let y = yM0; y <= yM1; y++) { D(`v,${XN},${y}`, nave, cr); D(`v,${XC},${y}`, cr, qu); }                            // the pulpitum and the quire screen stand at these lines
-  for (let x = XN; x < XC; x++) { D(`h,${x},${yM0}`, st, cr); D(`h,${x},${yNr}`, cr, nt); }
-  for (let y = yA0; y < yAr; y++) { D(`v,${XN},${y}`, sa, st); D(`v,${XC},${y}`, st, sq); } for (let y = yNr + 1; y <= yN1; y++) { D(`v,${XN},${y}`, na, nt); D(`v,${XC},${y}`, nt, nq); }
-  for (let y = yA0; y < yAr; y++) D(`v,${XR},${y}`, sq, rc); for (let y = yNr + 1; y <= yN1; y++) D(`v,${XR},${y}`, nq, rc);
+  for (let x = XN; x < XC; x++) { D(`h,${x},${yM0}`, st, cr, { arch: 1 }); D(`h,${x},${yNr}`, cr, nt, { arch: 1 }); }
+  for (let y = yA0; y < yAr; y++) { D(`v,${XN},${y}`, sa, st, { arch: 1 }); D(`v,${XC},${y}`, st, sq, { arch: 1 }); } for (let y = yNr + 1; y <= yN1; y++) { D(`v,${XN},${y}`, na, nt, { arch: 1 }); D(`v,${XC},${y}`, nt, nq, { arch: 1 }); }
+  for (let y = yA0; y < yAr; y++) D(`v,${XR},${y}`, sq, rc, { arch: 1 }); for (let y = yNr + 1; y <= yN1; y++) D(`v,${XR},${y}`, nq, rc, { arch: 1 });
   for (let y = yM0; y <= yM1; y++) D(`v,${XL},${y}`, rc, lc);
   D(`h,${X0 + 1},${yC0}`, na, sw); D(`h,${XN - 2},${yC0}`, na, sw);                                                       // the west and east processional doors into the cloister
   for (const x of [cx0, cx0 + 1]) { D(`h,${x},${yC0 + 2}`, sw, ww); D(`h,${x},${yC1 - 1}`, ww, nw); } for (const x of [cx1 - 1, cx1]) { D(`h,${x},${yC0 + 2}`, sw, ew); D(`h,${x},${yC1 - 1}`, ew, nw); }

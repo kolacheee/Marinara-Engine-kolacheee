@@ -261,7 +261,11 @@ export function GameSetupRulesChooser({
               tells them in the story whatever the file carries. */}
           <p className="text-[var(--muted-foreground)]">
             {combatStyle === "narrated"
-              ? t("game.ruleset.setup.combatNarrated")
+              ? t(
+                  active.definition.combat
+                    ? "game.ruleset.setup.combatNarratedRolled"
+                    : "game.ruleset.setup.combatNarrated",
+                )
               : combatStyle === "cya"
                 ? t("game.ruleset.setup.combatCya")
                 : active.definition.combat

@@ -10,6 +10,7 @@ import { PROP, ROOM } from './interior.js';
 import { kitPeriod, makeKit } from './kits.js';
 import { furniture, oakOf, toner } from './furnish.js';
 import { makeDressing } from './dressing.js';
+import { medievalPalette, kitPalette } from './palette.js';
 import { standIn } from '../asset-packs.js';
 import { venueProps } from './venue-props.js';
 import { mergeLevel } from './merge-static.js';
@@ -247,6 +248,15 @@ const BUILD = {
     if (hi) { box(w * .96, 1.6, .1, gold, 0, 1.85, -.44, g); for (let i = 0; i < 5; i++) box(w * .16, 1.2, .02, i % 2 ? blue : red, -w * .38 + i * w * .19, 1.85, -.38, g); }
     else box(w * .7, .9, .06, blue, 0, 1.55, -.42, g); return g; },
   altar: (w, d, o) => BUILD.highaltar(w, d, o),
+  // the ancestral altar of an eastern house: a long narrow table with upturned ends against the back wall, the ancestors'
+  // tablets in a little shrine, a bronze censer between two candles, offerings of fruit, a scroll above (QC eastern panel 2026-12-30)
+  ancestral: (w, d, o) => { const g = new THREE.Group(), L = w * .9, D = d * .4, z = -d * .25, lac = plain(0x5a1e18, { rough: .4 }), blk = plain(0x1e1814, { rough: .45 }), gold = plain(0xc8a04a, { metal: .6, rough: .35 }), bz = plain(0x6a5a3a, { metal: .55, rough: .45 });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.06, .95, .06, lac, sx * (L / 2 - .08), .475, z + sz * (D / 2 - .05), g);
+    box(L, .06, D, lac, 0, .97, z, g); for (const sx of [-1, 1]) { const e = box(.18, .05, D, lac, sx * (L / 2 + .04), 1.0, z, g); e.rotation.z = sx * -.35; } box(L - .16, .12, .02, blk, 0, .88, z + D / 2, g);
+    box(.5, .5, .22, blk, 0, 1.25, z - D * .2, g); box(.56, .06, .26, gold, 0, 1.52, z - D * .2, g); for (const x of [-.12, 0, .12]) box(.07, .28, .03, gold, x, 1.17, z - D * .2 + .12, g);
+    cyl(.07, .09, .1, bz, 0, 1.05, z + D * .25, g, 10); for (const sx of [-1, 1]) { cyl(.025, .03, .16, plain(0xb0201a, { rough: .5 }), sx * .32, 1.08, z + D * .2, g, 8); if (o && o.night) flame(g, sx * .32, 1.2, z + D * .2, .5); }
+    for (const sx of [-1, 1]) { cyl(.1, .06, .03, plain(0xe8e0cc, { rough: .4 }), sx * .55, 1.01, z + D * .1, g, 12); for (const [dx, c] of [[-.03, 0xd4862a], [.03, 0xc8402c], [0, 0xd8a030]]) { const m = new THREE.Mesh(new THREE.SphereGeometry(.035, 7, 5), plain(c, { rough: .6 })); m.position.set(sx * .55 + dx, 1.06 + (dx === 0 ? .04 : 0), z + D * .1); g.add(m); } }
+    box(.62, 1.1, .015, plain(0xe8dcc0, { rough: 1 }), 0, 2.05, -d / 2 + .01, g); box(.5, .9, .005, plain(0x3a3026, { rough: 1 }), 0, 2.05, -d / 2 + .02, g); box(.7, .04, .03, blk, 0, 2.62, -d / 2 + .02, g); return g; },
   footpace: (w, d) => { const g = new THREE.Group(); box(w * .98, .14, d * .94, T('floor_hall', { rough: .9, color: 0xc8c0b4 }), 0, .07, 0, g); return g; },
   tomb: (w, d, o) => { const g = new THREE.Group(), st = mat.lime(), pale = plain(0xe0dcd0, { rough: .6 }), dk = mat.stoneBig();   // a tomb chest with its effigy; the one on the chancel's north wall serves as the Easter sepulchre
     box(w * .9, .72, d * .72, st, 0, .36, -.05, g); for (let i = 0; i < 4; i++) box(w * .16, .4, .02, dk, -w * .3 + i * w * .2, .36, d * .31, g); box(w * .94, .08, d * .78, pale, 0, .76, -.05, g);
@@ -539,7 +549,7 @@ const BUILD = {
 };
 
 // the household pieces are made in furnish.js
-const FURN = furniture({ box, cyl, T, plain, mat, flame, wares, candleOn, fitTo, build, SH, kitted: () => !!TO });
+const FURN = furniture({ box, cyl, T, plain, mat, flame, wares, candleOn, fitTo, build, SH, kitted: () => !!TO, pal: () => PALNOW, seed: () => SEEDNOW });
 Object.assign(BUILD, FURN.build, venueProps({ box, cyl, plain, mat, flame, T, kitName: () => KITN, period: kitPeriod }));
 const splash = () => ctex('splash', (x) => { px(x, '#eef0ec', 0, 0, 32, 32); for (let k = 7; k < 32; k += 8) { px(x, '#c4c8c4', 0, k, 32, 1); px(x, '#c4c8c4', k, 0, 1, 32); } });   // white wall tiles
 
@@ -557,10 +567,36 @@ function wedge(a0, a1, round, h) {
 // ---------------------------------------------------------------- the interior
 /** opt.kit: a setting's interior kit (kits.js: modern, cyber, space, scrap, eastern) furnishes and finishes the house
  *  for its world; without one it is the medieval interior. */
+let SEEDNOW = 0;   // the building's seed while its interior is built: picks what is left lying on its tables
+let PALNOW = null;   // the building's own palette (palette.js) while its interior is built
+// the 1920s over the present-day kit: today's working equipment becomes the period's own, or goes (QC 1920s panel
+// 2026-12-30: office cubicles and server racks, car lifts, a forklift, ticket gates and an LED board in the Jazz Age)
+const TWENTIES = { serverrack: 'cupboard', cubicle: 'desk', holotable: 'longtable', carlift: 'carfloor', forklift: 'trolley', palletrack: 'shelving', ticketgate: 'form', departures: 'board', coffeebar: 'counter', djbooth: 'piano', shower: 'washstand', bin: 'barrel', speaker: null };
+function inTwenties(pl) { const tall = (pl.st || 1) >= 4 && /hotel|apartments|office|bank/.test(pl.kind || pl.venue || '');
+  return { ...pl, floors: (pl.floors || []).map((F) => ({ ...F, props: (F.props || []).flatMap((p) => { if (p.type === 'lift' && !tall) return []; if (pl.tier === 'poor' && (p.type === 'bathtub' || p.type === 'wcstall')) return p.type === 'bathtub' ? [{ ...p, type: 'washtub', w: 1, h: 1 }] : [];   /* a worker's house washes in a tin tub by the copper; the WC is out in the yard */ if (!(p.type in TWENTIES)) return [p]; const t = TWENTIES[p.type]; return t ? [{ ...p, type: t }] : []; }) })) }; }
+// a station has no water to fill a bath and no road for a bicycle (QC space panel 2026-12-30: sixteen bathtubs in one hotel)
+const SPACE_SWAP = { bathtub: 'shower', bikerack: 'shelf', bin: 'crate', settle: 'bench', barrel: 'crate', sack: 'crate', bale: 'crate', basket: 'crate', wheel: null, hearth: null, candlestand: null };
+function inSpace(pl) { return { ...pl, floors: (pl.floors || []).map((F) => ({ ...F, props: (F.props || []).flatMap((p) => !(p.type in SPACE_SWAP) ? [p] : SPACE_SWAP[p.type] === null ? [] : [{ ...p, type: SPACE_SWAP[p.type], ...(p.type === 'bathtub' ? { w: 1, h: 1 } : {}) }]) })) }; }
+// a generation after the fall nothing runs on mains power or water (QC scrap panel 2026-12-30: hydraulic car lifts, server
+// racks and flush baths in the wasteland)
+const SCRAP_SWAP = { carlift: 'carfloor', forklift: 'trolley', serverrack: 'shelf', holotable: 'longtable', cubicle: 'desk', bathtub: 'washtub', shower: 'washtub', ticketgate: 'form', departures: 'board', lift: null, speaker: null };
+function inScrap(pl) { return { ...pl, floors: (pl.floors || []).map((F) => ({ ...F, props: (F.props || []).flatMap((p) => !(p.type in SCRAP_SWAP) ? [p] : SCRAP_SWAP[p.type] === null ? [] : [{ ...p, type: SCRAP_SWAP[p.type], ...(p.type === 'bathtub' || p.type === 'shower' ? { w: 1, h: 1 } : {}) }]) })) }; }
 export function buildInterior(pl, opt = {}) {
-  const K = opt.kit ? makeKit(opt.kit, { box, cyl, flame, build, fitTo, SZ }) : null;
-  if (!K) return buildInterior0(pl, opt);
+  if (opt.kit === 'scrap') pl = inScrap(pl);
+  if (opt.kit === 'modern' && kitPeriod() === 'twenties') pl = inTwenties(pl);
+  if (opt.kit === 'space') pl = inSpace(pl);
+  const K = opt.kit ? makeKit(opt.kit, { box, cyl, flame, build, fitTo, SZ, pal: opt.palette === false ? null : kitPalette(opt.kit, pl) }) : null;
+  if (!K) { if (opt.palette === false) return buildInterior0(pl, opt); const P = medievalPalette(pl), I = inPalette(P, () => buildInterior0(pl, opt)); I.palette = P; return I; }
   return inKit(K, () => buildInterior0(K.posts ? pl : { ...pl, posts: false }, { ...(K.stair && !opt.stair ? { ...opt, stair: K.stair } : opt), ladder: K.ladder || null, dress: K }));
+}
+/** Run `fn` with a building's palette on the medieval finishes: wall wash, timber, floor planks and cloth. */
+function inPalette(P, fn) {
+  const keep = {}, over = { plaster: () => T('plaster_white', { rough: .95, color: P.wall }), plasterLow: () => T('plaster_white', { rough: .95, color: P.wallLow }), beam: () => tone('beam', P.beam, .85),
+    wood: () => tone('wood', P.wood, .75), dark: () => tone('wood', P.dark, .8), floor: () => tone('board', P.floor, .85), boards: () => tone('board', P.boards, .9), wains: () => tone('wood', P.wains, .8),
+    red: () => tone('cloth_linen', P.red, 1), teal: () => tone('cloth_linen', P.teal, 1) };
+  for (const [k, f] of Object.entries(over)) { keep[k] = mat[k]; mat[k] = f; }
+  const keepP = PALNOW; PALNOW = P;
+  try { return fn(); } finally { Object.assign(mat, keep); PALNOW = keepP; }
 }
 /** Run `fn` with a kit's materials and furniture standing in for the medieval ones. */
 function inKit(K, fn) {
@@ -583,7 +619,7 @@ function buildInterior0(pl, opt = {}) {
   const { Wi, Di } = pl, day = opt.day !== false, stairStyle = opt.stair || null, ladderStyle = opt.ladder || null;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050404);
   const levels = new Map(), mats = { stained: TO && TO.stained ? TO.stained() : (() => { const m = M('stained', { rough: .3 }).clone(); m.emissive = new THREE.Color(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = .55; return m; })(), lime: mat.lime(), dress: T('ashlar', { rough: .9, color: 0xf2ead8 }), dressCap: plain(0xa89c88, { rough: .9 }), plaster: mat.plaster(), plasterLow: mat.plasterLow(), beam: mat.beam(), cap: mat.cap(), stone: mat.stoneBig(), fence: mat.fence(), wood: mat.wood(), iron: mat.iron(), glass: mat.glass(), wains: mat.wains() };
-  const dress = makeDressing({ box, cyl, plain, mat, flame, furn: FURN, SH, tileWhite: splash }, opt.dress || null), hs = (pl.H && pl.H.id || 0) * 31 + Wi * 7 + Di;
+  const dress = makeDressing({ box, cyl, plain, mat, flame, furn: FURN, SH, tileWhite: splash, pal: () => PALNOW || (opt.dress && opt.dress.bpal) || null }, opt.dress || null), hs = [...String(pl.H && pl.H.id || 0) + (pl.seed || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 1000003 * 31 + Wi * 7 + Di; SEEDNOW = hs;
   const coreKind = (S) => (S && S.kind) || (pl.core && pl.core.kind) || 'ladder';
   const oneKind = (k) => k === 'winder' || k === 'spiral' || k === 'newel' ? (stairStyle || k) : k === 'ladder' && ladderStyle ? ladderStyle : k;   // a kit's houses may climb to the loft by a stair, not a ladder
   const FLOORS = { pave: () => T('pave', { rough: .95, color: 0xe8e0d4 }), tiles: () => encaustic(), boards: () => mat.boards(), floor: () => mat.floor(), earth: () => mat.earth(), yard: () => mat.yardE(),
@@ -616,11 +652,56 @@ function buildInterior0(pl, opt = {}) {
     const loftL = kind === 'upper' && F.rooms.length && F.rooms.every((q) => q.t === 'loft'), eaveLR = !!(pl.H && pl.H.gable), KNEE = .8;
     // which way is in from an outer edge (world x / z sign): toward the side that has a roofed room
     const inSide = (e) => { const [k, a, b] = e.split(','), x = +a, y = +b; if (k === 'h') { const q = roomAt(x, y); return [0, q && !q.open ? -1 : 1]; } const q = roomAt(x, y); return [q && !q.open ? 1 : -1, 0]; };
+    // a door leaf in every inner doorway: open, shut, or shut and locked (owner 2026-12-30: doors that can be closed, locked and
+    // picked). Which are locked goes by what lies behind: a strongroom, an office or a store, a bedroom now and then; never in
+    // the party's own home (opt.locks false). A shut leaf stands across the opening as a wall segment until it is opened.
+    L.doors = [];
+    const LOCKS = [[/vault|strong|treasur|evidence|armou?r|server|safe|cash|jewel|muniment/, 1, 'hard'], [/counting|record|office|boss|study|archive|clerk|staff|manager/, .55, 'fair'], [/goods|store|stock|pantry|cellar|wine|parts|hold/, .35, 'easy'], [/great|chamber|bed|master|guest/, .22, 'easy'], [/cell|brig|lock-?up|gaol/, 1, 'fair']];
+    const addLeaf = (e, d, x0, z0, x1, z1, horiz, len, t, grp) => {
+      const [k, a, b] = e.split(','), x = +a, y = +b, ra = k === 'h' ? roomAt(x, y - 1) : roomAt(x - 1, y), rb = k === 'h' ? roomAt(x, y) : roomAt(x, y);
+      if (!ra || !rb || ra === rb || ra.open || rb.open) return;   // a doorway onto a court or the yard stays an opening
+      const h = (e + ':' + (pl.seed || SEEDNOW || 1)).split('').reduce((v, c) => (v * 31 + c.charCodeAt(0)) >>> 0, 7), rnd = (n) => ((h >>> n) % 1000) / 1000;
+      const words = (q) => ((q.t || '') + ' ' + (q.name || '')).toLowerCase(), hit = (q) => LOCKS.find(([re]) => re.test(words(q)));
+      const pub = (q) => /front|public|lobby|reception|waiting|banking ?hall|concourse|foyer/.test(words(q)), area = (q) => (q.x1 - q.x0 + 1) * (q.y1 - q.y0 + 1);
+      const L1 = pub(ra) ? null : hit(ra), L2 = pub(rb) ? null : hit(rb), useA = !!L1 && (!L2 || L1[1] > L2[1] || (L1[1] === L2[1] && area(ra) <= area(rb))), lk = useA ? L1 : L2, behind = useA ? ra : rb;
+      const unlocked = opt.unlocked && opt.unlocked.has(e + '@' + F.f), locked = opt.locks !== false && !!lk && !unlocked && rnd(3) < lk[1] * (opt.night ? 1.3 : 1);
+      const open = !locked && (opt.unlocked?.has(e + '@' + F.f + ':open') || rnd(11) < (lk ? .35 : .8));
+      const lw = len - .16, lh = DOORH - .1, mat0 = TO && TO.jamb ? TO.jamb() : mats.wood, sideIn = behind === (k === 'h' ? rb : rb) ? 1 : -1;
+      const pivot = new THREE.Group(), hx = horiz ? x0 + .08 : (x0 + x1) / 2, hz = horiz ? (z0 + z1) / 2 : z0 + .08; pivot.position.set(hx, 0, hz); grp.add(pivot);
+      // the look of the doors that used to stand painted open against the wall: planks and straps, or a panelled door in a kit
+      const kn0 = opt.dress ? opt.dress.name : null, per = opt.dress?.period, face = kn0 ? (per ? mat.wood() : kn0 === 'modern' ? plain(0xf0ede6, { rough: .5 }) : mat0) : FURN.wd('oak'), strap = kn0 ? null : FURN.wd('walnut');
+      const leaf = new THREE.Group(); pivot.add(leaf); const PX = (u) => horiz ? u : 0, PZ = (u) => horiz ? 0 : u;
+      // what kind of door (QC 2026-12-30, security fittings): a cell gets a barred gate you can see through, a strongroom an
+      // armoured door (iron-studded, or a steel plate with a wheel), the space station a sliding pressure hatch and the cyber
+      // stacks a sliding panel; the rest planks and straps, or a panelled door in a kit
+      const cellD = /cell|brig|lock-?up|gaol/.test(words(behind)), vault = !cellD && lk && lk[2] === 'hard', slide = !cellD && (kn0 === 'space' || kn0 === 'cyber');
+      const bx = (w, hh, d2, m, u, yy) => box(horiz ? w : d2, hh, horiz ? d2 : w, m, PX(u), yy, PZ(u), leaf);
+      if (cellD) { const ir = kn0 ? plain(kn0 === 'space' ? 0xc8ccd2 : 0x3a3d42, { rough: .45, metal: .15 }) : mats.iron, n = Math.max(4, Math.round(lw / .13));
+        for (const yy of [.06, lh * .52, lh - .04]) bx(lw, .07, .07, ir, lw / 2, yy + .02);
+        for (let i = 0; i <= n; i++) bx(.035, lh, .035, ir, .02 + i * (lw - .04) / n, lh / 2 + .02);
+        bx(.1, .2, .12, ir, lw - .16, 1.0); }
+      else if (slide) { const sp = kn0 === 'space', pm = plain(sp ? 0xc9ced6 : 0x3a3f4c, { rough: .5, metal: .1 }), tr = plain(sp ? 0x6d737c : 0x14161c, { rough: .5 });
+        bx(lw, lh, .06, pm, lw / 2, lh / 2 + .02); bx(lw, .06, .08, tr, lw / 2, lh * .5 + .02); bx(.05, lh, .08, tr, lw - .03, lh / 2 + .02);
+        if (sp) { const yb = plain(0xe0b020, { rough: .6 }), kb = plain(0x1a1a1a, { rough: .6 }); for (let i = 0; i < 6; i++) bx(lw / 6 - .005, .12, .07, i % 2 ? kb : yb, (i + .5) * lw / 6, .1); const ring = bx(.3, .3, .07, tr, lw / 2, 1.45); const glass = bx(.2, .2, .075, plain(0x9fc7e0, { rough: .1, emissive: 0x24404f }), lw / 2, 1.45); }
+        else bx(.04, lh * .7, .07, plain(0x2ee6ff, { rough: .3, emissive: 0x2ee6ff }), .06, lh / 2 + .02); }
+      else if (vault && kn0 && !per) { const st = plain(0xa9afb8, { rough: .4, metal: .15 }), dk = plain(0x5a6068, { rough: .45, metal: .15 });
+        bx(lw, lh, .12, st, lw / 2, lh / 2 + .02); for (const u of [.1, lw - .1]) bx(.08, lh, .14, dk, u, lh / 2 + .02); bx(.36, .36, .16, dk, lw / 2, 1.05); for (const a2 of [0, 1.05, 2.1]) { const sp2 = bx(.5, .04, .18, st, lw / 2, 1.05); sp2.rotation[horiz ? 'z' : 'x'] = a2; } }
+      else if (!kn0) { for (let i = 0; i < 4; i++) box(horiz ? lw / 4 - .008 : .05, lh, horiz ? .05 : lw / 4 - .008, face, PX((i + .5) * lw / 4), lh / 2 + .02, PZ((i + .5) * lw / 4), leaf); for (const yy of vault ? [.28, lh * .37, lh * .63, lh - .28] : [.28, lh - .28]) box(horiz ? lw : .075, .1, horiz ? .075 : lw, vault ? mats.iron : strap, PX(lw / 2), yy, PZ(lw / 2), leaf);
+        if (vault) for (let i = 0; i < 4; i++) for (const yy of [.6, 1.1, 1.6]) bx(.05, .05, .08, mats.iron, (i + .5) * lw / 4, yy); }
+      else { box(horiz ? lw : .05, lh, horiz ? .05 : lw, face, PX(lw / 2), lh / 2 + .02, PZ(lw / 2), leaf); for (const yy of [.45, 1.25]) box(horiz ? lw * .74 : .07, .6, horiz ? .07 : lw * .74, kn0 === 'modern' && !per ? plain(0xdcd8ce, { rough: .5 }) : mat.dark(), PX(lw / 2), yy, PZ(lw / 2), leaf);
+        if (vault) for (const yy of [.3, lh - .3]) bx(lw, .08, .08, mats.iron, lw / 2, yy); }
+      if (!slide && !cellD) box(.06, .06, .06, mats.iron, horiz ? lw - .12 : 0, 1.0, horiz ? 0 : lw - .12, leaf); const lamp = slide ? box(horiz ? .1 : t + .05, .06, horiz ? t + .05 : .1, plain(0xffffff, { emissive: 0x30ff60 }), horiz ? x0 + len / 2 : hx, DOORH + .1, horiz ? hz : z0 + len / 2, grp) : null; if (locked && !slide) box(.1, .14, .1, mats.iron, horiz ? lw - .12 : 0, .86, horiz ? 0 : lw - .12, leaf);
+      leaf.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      // a plan edge 'h' is a wall along x (world z fixed); it swings toward the room behind it (world -z is plan +y)
+      const swing = (k === 'h' ? (behind === rb ? -1 : 1) : (behind === rb ? 1 : -1)) * Math.PI / 2;
+      const D = { e, f: F.f, seg: [x0, z0, x1, z1], pivot, open, locked, lock: lk ? lk[2] : 'easy', room: String((pl.roomNames && pl.roomNames[behind.t]) || ROOM[behind.t]?.name || behind.name || behind.t || 'room').toLowerCase(), tries: 0, mid: [(x0 + x1) / 2, (z0 + z1) / 2], horiz,
+        slide, lamp, set(o) { D.open = o; if (lamp) lamp.material.emissive.setHex(D.locked ? 0xff3020 : 0x30ff60); if (slide) { const u = o ? -lw * .92 : 0; pivot.position.set(hx + (horiz ? u : 0), 0, hz + (horiz ? 0 : u)); } else pivot.rotation.y = o ? (horiz ? -swing : swing) : 0; } };
+      D.set(open); L.doors.push(D); };
     const seg = (e, x0, z0, x1, z1, outer, yardOuter, mode) => {
       const horiz = z0 === z1, len = horiz ? x1 - x0 : z1 - z0, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, t = outer ? WT * 1.3 : WT;
       const full = new THREE.Group(), low = new THREE.Group(); g.add(full, low); low.visible = false;
       const mk = (h0, h1, m, grp = full, fat = 0) => box(horiz ? len + t : t + fat, h1 - h0, horiz ? t + fat : len + t, m, mx, (h0 + h1) / 2, mz, grp);
-      const d = doorE.get(e), wn = winE.get(e), wm = kind === 'cellar' ? mats.stone : pl.kind === 'church' && F.f > 0 || pl.kind === 'keep' || pl.kind === 'gate' || pl.kind === 'smelter' || (pl.kind === 'guildhall' || pl.kind === 'mill') && F.f === 0 || stoneF ? mats.lime : mats.plaster;
+      const d = doorE.get(e), wn = winE.get(e), wm = kind === 'cellar' ? mats.stone : pl.kind === 'church' && F.f > 0 || pl.kind === 'keep' || pl.kind === 'towerhouse' || pl.kind === 'gate' || pl.kind === 'smelter' || (pl.kind === 'guildhall' || pl.kind === 'mill') && F.f === 0 || stoneF ? mats.lime : mats.plaster;
       if (mode === 'parapet') {   // a crenellated parapet round a tower top: a breast-high wall, merlons standing up from it
         const st = mats.lime; mk(0, 1.0, st); mk(0, LOW, st, low); for (let k = 0; k < 2; k++) { const u0 = k * .5 + .05; const mxx = horiz ? x0 + (u0 + .2) * len : mx, mzz = horiz ? mz : z0 + (u0 + .2) * len;
           box(horiz ? .4 * len : WT * 1.3, .55, horiz ? WT * 1.3 : .4 * len, st, mxx, 1.27, mzz, full); }
@@ -666,7 +747,13 @@ function buildInterior0(pl, opt = {}) {
           const tg = new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false }), tm = new THREE.Mesh(tg, wm); tm.castShadow = tm.receiveShadow = true;
           if (horiz) tm.position.set(x0, 0, mz - t / 2); else { tm.rotation.y = -Math.PI / 2; tm.position.set(mx + t / 2, 0, z0); } full.add(tm); }
         mk(0, .14, mats.beam, full, .03); mk(0, LOW, wm, low); mk(LOW, LOW + .02, mats.cap, low, .01); L.segs.push([x0, z0, x1, z1]); L.cut.push({ z: Math.min(z0, z1), full, low }); return; }
-      if (d) { mk(DOORH, wallH - .02, wm); mk(DOORH - .1, DOORH + .02, mats.beam);   // door: a lintel over the opening (and in a setting kit, its frame)
+      if (d) { mk(DOORH, wallH - .02, wm); mk(DOORH - .1, DOORH + .02, mats.beam); if (!d.street && !d.steps && kind !== 'yard' && !outer && opt.leaves !== false) addLeaf(e, d, x0, z0, x1, z1, horiz, len, t, full);   // door: a lintel over the opening (and in a setting kit, its frame)
+        // the station's way in is an airlock (QC 2026-12-30): a pressure hatch slid back into the wall, striped jambs, a
+        // green lamp over it and a cycle panel beside it
+        if (d.street && opt.dress && opt.dress.name === 'space') { const yb = plain(0xe0b020, { rough: .6 }), kb = plain(0x1a1a1a, { rough: .6 }), tr = plain(0x6d737c, { rough: .5 }), dep = t + .12;
+          for (const u of [.09, len - .09]) for (let i = 0; i < 8; i++) box(horiz ? .1 : dep, DOORH / 8, horiz ? dep : .1, i % 2 ? kb : yb, horiz ? x0 + u : mx, (i + .5) * DOORH / 8, horiz ? mz : z0 + u, full);
+          box(horiz ? len : dep, .14, horiz ? dep : len, tr, mx, DOORH + .05, mz, full); box(horiz ? .16 : dep + .02, .07, horiz ? dep + .02 : .16, plain(0xffffff, { emissive: 0x30ff60 }), mx, DOORH + .17, mz, full);
+          box(horiz ? .2 : dep + .04, .3, horiz ? dep + .04 : .2, plain(0x2a2e36, { rough: .4, emissive: 0x103040, ei: .6 }), horiz ? x0 + len + .22 : mx, 1.15, horiz ? mz : z0 + len + .22, full); }
         if (TO && TO.jamb) { const jm = TO.jamb(); for (const u of [.06, len - .06]) box(horiz ? .08 : t + .05, DOORH, horiz ? t + .05 : .08, jm, horiz ? x0 + u : mx, DOORH / 2, horiz ? mz : z0 + u, full); }
         else if (kind !== 'cellar') for (const u of [.05, len - .05]) box(horiz ? .1 : t + .07, DOORH - .06, horiz ? t + .07 : .1, mats.beam, horiz ? x0 + u : mx, (DOORH - .06) / 2, horiz ? mz : z0 + u, full); }
       else if (wn && wn.kind === 'shopfront') { mk(0, .8, wm); mk(1.9, wallH - .02, wm); mk(.8, .86, mats.wood); mk(1.86, 1.94, mats.beam); }
@@ -701,9 +788,9 @@ function buildInterior0(pl, opt = {}) {
       const roof = ao ? b : a; return roof && roof.arcade ? (roof.arcade === 'timber' ? 'posts' : 'arcade') : 'wall'; };
     const isYardEdge = (e) => kind === 'yard' && e.startsWith('h') && +e.split(',')[2] === 0;   // the house's back wall, drawn by the ground floor
     for (let y = 0; y < rows; y++) for (let x = 0; x <= Wi; x++) { const a = roomAt(x - 1, y), b = roomAt(x, y); if (a === b) continue; const e = `v,${x},${y}`;
-      const md = edgeMode(a, b, x === 0 ? 'l' : x === Wi ? 'r' : ''); if (md === 'none') continue; seg(e, x, zOf(y) - 1, x, zOf(y), !a || !b || md === 'wall', kind === 'yard' && (!a || !b) && !(a && a.t !== 'yard') && !(b && b.t !== 'yard'), md); }
+      const md0 = edgeMode(a, b, x === 0 ? 'l' : x === Wi ? 'r' : ''), md = md0 === null && doorE.get(e)?.arch ? 'arcade' : md0; if (md === 'none') continue; /* a church arcade: an arch over each opening between its piers */ seg(e, x, zOf(y) - 1, x, zOf(y), !a || !b || md === 'wall', kind === 'yard' && (!a || !b) && !(a && a.t !== 'yard') && !(b && b.t !== 'yard'), md); }
     for (let x = 0; x < Wi; x++) for (let y = 0; y <= rows; y++) { const a = roomAt(x, y - 1), b = roomAt(x, y); if (a === b) continue; const e = `h,${x},${y}`; if (isYardEdge(e)) continue;
-      const md = edgeMode(a, b, y === 0 ? 'f' : y === rows ? 'b' : ''); if (md === 'none') continue; seg(e, x, zOf(y), x + 1, zOf(y), !a || !b || md === 'wall', kind === 'yard' && (!a || !b) && !(a && a.t !== 'yard') && !(b && b.t !== 'yard'), md); }
+      const md0 = edgeMode(a, b, y === 0 ? 'f' : y === rows ? 'b' : ''), md = md0 === null && doorE.get(e)?.arch ? 'arcade' : md0; if (md === 'none') continue; /* a church arcade: an arch over each opening between its piers */ seg(e, x, zOf(y), x + 1, zOf(y), !a || !b || md === 'wall', kind === 'yard' && (!a || !b) && !(a && a.t !== 'yard') && !(b && b.t !== 'yard'), md); }
     if (loftL) { const RH = wallH, beam = (w, h, d, x, y, z, rx, rz) => { const b = box(w, h, d, mats.beam, x, y, z, g); b.rotation.x = rx; b.rotation.z = rz; return b; };
       if (!eaveLR) { const run = rows / 2, th = Math.atan2(RH - KNEE, run), len = Math.hypot(run, RH - KNEE);   // the back slope only: the front one is cut away with the wall
         for (let x = .5; x < Wi; x += 1) beam(.1, .12, len, x, (KNEE + RH) / 2, Di - off - rows + run / 2, -th, 0);
@@ -713,16 +800,34 @@ function buildInterior0(pl, opt = {}) {
         for (let z = Di - off - rows + .5; z < Di - off; z += 1) { beam(len, .12, .1, run / 2, (KNEE + RH) / 2, z, 0, th); beam(len, .12, .1, Wi - run / 2, (KNEE + RH) / 2, z, 0, -th); }
         box(.14, .14, rows, mats.beam, Wi / 2, RH, Di - off - rows / 2, g); } }
     // the timber frame: posts at the bay lines of the outer walls
-    const stoneW = ['church', 'keep', 'gate', 'smelter'].includes(pl.kind) || ['guildhall', 'mill'].includes(pl.kind) && F.f === 0 || stoneF;   /* stone walls carry no timber posts */
+    const stoneW = ['church', 'keep', 'towerhouse', 'gate', 'smelter'].includes(pl.kind) || ['guildhall', 'mill'].includes(pl.kind) && F.f === 0 || stoneF;   /* stone walls carry no timber posts */
     if ((kind === 'ground' || kind === 'upper') && !stoneW && pl.posts !== false) { const bx = []; for (let k = 0; k <= Wi; k += 3) bx.push(k); const bz = []; for (let k = 0; k <= rows; k += 3) bz.push(k);
       for (const x of bx) for (const y of [0, rows]) { const p = box(.22, wallH, .22, mats.beam, x, wallH / 2, zOf(y), g); L.cut.push({ z: zOf(y) - .01, full: p, low: null }); }
       for (const y of bz) for (const x of [0, Wi]) { const p = box(.22, wallH, .22, mats.beam, x, wallH / 2, zOf(y), g); L.cut.push({ z: zOf(y) - .01, full: p, low: null }); } }
     // props
-    for (const p of F.props) { const fn = BUILD[p.type]; if (!fn) { console.warn('no model', p.type); continue; } const along = p.rot % 2 === 0, fw = along ? p.w : p.h, fd = along ? p.h : p.w;
+    // a seat beside a table belongs to it: it turns to face the table and is drawn pushed in, partly under the top, instead of a
+    // whole cell away facing wherever the plan left it (owner 2026-12-30: chairs strangely placed in the teahouse)
+    const TUCK = new Map(); { const TBL = new Set(['table', 'longtable', 'cafetable', 'cardtable', 'teatable', 'desk', 'hightable', 'kitchentable', 'diningtable', 'holotable', 'roulette']), SEAT = new Set(['chair', 'stool', 'bench', 'form', 'armchair']);
+      const tabs = F.props.filter((t) => TBL.has(t.type));
+      for (const c of F.props) { if (!SEAT.has(c.type) || c.fixed) continue; let best = null;
+        for (const t of tabs) { if (t.room != null && c.room != null && t.room !== c.room) continue;
+          const ox = Math.max(c.x, t.x) <= Math.min(c.x + c.w, t.x + t.w) - 1, oy = Math.max(c.y, t.y) <= Math.min(c.y + c.h, t.y + t.h) - 1;
+          const d = oy && c.x + c.w === t.x ? [1, 0] : oy && t.x + t.w === c.x ? [-1, 0] : ox && c.y + c.h === t.y ? [0, 1] : ox && t.y + t.h === c.y ? [0, -1] : null; if (d) { best = d; break; } }
+        if (best) TUCK.set(c, { rot: best[1] > 0 ? 2 : best[1] < 0 ? 0 : best[0] > 0 ? 1 : 3, dx: best[0] * (c.type === 'stool' ? .3 : .36), dy: best[1] * (c.type === 'stool' ? .3 : .36) }); } }
+    for (const p of F.props) { const fn = BUILD[p.type]; if (!fn) { console.warn('no model', p.type); continue; } const tk = TUCK.get(p); const along = p.rot % 2 === 0, fw = along ? p.w : p.h, fd = along ? p.h : p.w;
       const m = standIn('furniture', p.type, KITN || 'medieval', fn(fw, fd, { cook: p.cook, forms: (p.comp || []).includes('form'), night: !day, goods: p.goods, p })); if (!m) continue;
-      const wx = p.x + p.w / 2, wz = Di - (p.y + off + p.h / 2);
-      m.position.set(wx, 0, wz); m.rotation.y = [0, Math.PI / 2, Math.PI, -Math.PI / 2][p.rot] || 0;
+      const wx = p.x + p.w / 2 + (tk ? tk.dx : 0), wz = Di - (p.y + off + p.h / 2 + (tk ? tk.dy : 0));
+      m.position.set(wx, 0, wz); m.rotation.y = [0, Math.PI / 2, Math.PI, -Math.PI / 2][tk && (p.w === 1 && p.h === 1) ? tk.rot : p.rot] || 0;
       m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); g.add(m);
+      // a teller's or a desk sergeant's counter gets its screen (QC 2026-12-30, security fittings): glass in the modern and
+      // later kits, a brass grille in a counting house or a bourse
+      if (p.type === 'counter' && SECURE.test(String(pl.kind || '') + ' ' + ((F.rooms.find((q) => p.x >= q.x0 && p.x <= q.x1 && p.y >= q.y0 && p.y <= q.y1) || {}).t || ''))) {
+        m.updateMatrixWorld(true); const top = new THREE.Box3().setFromObject(m).max.y, sw = fw * .96, sh = .62;
+        if (KITN && KITN !== 'scrap') { const gl = new THREE.MeshStandardMaterial({ color: 0xcfe6ee, transparent: true, opacity: .28, roughness: .05, depthWrite: false }), fr = plain(KITN === 'cyber' ? 0x23262e : 0x9aa0a8, { rough: .4 });
+          const pane = new THREE.Mesh(new THREE.BoxGeometry(sw, sh, .02), gl); pane.position.set(0, top + sh / 2, 0); m.add(pane);
+          for (const u of [-sw / 2, sw / 2]) box(.04, sh, .04, fr, u, top + sh / 2, 0, m); box(sw, .04, .04, fr, 0, top + sh, 0, m); box(Math.min(.4, sw * .5), .02, .14, fr, 0, top + .01, .02, m); }
+        else { const br = KITN === 'scrap' ? plain(0x5c5248, { rough: .8 }) : plain(0xb08a3a, { rough: .4, metal: .3 }), n = Math.max(3, Math.round(sw / .12));
+          for (let i = 0; i <= n; i++) box(.025, sh * (KITN === 'scrap' ? .8 : 1), .025, br, -sw / 2 + i * sw / n, top + sh / 2, 0, m); box(sw, .035, .035, br, 0, top + sh, 0, m); } }
       if (p.type === 'pier') { const low = box(.62, .45, .62, mats.lime, wx, .22, wz, g); low.visible = false; L.cut.push({ z: wz - .1, full: m, low }); }   // an arcade pier in front of the party drops to its base, like a wall
       m.updateMatrixWorld(true);
       { const tp = p.type === 'trap' || p.walk ? 0 : new THREE.Box3().setFromObject(m).max.y; for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) topAt.set((p.x + i) + ',' + (p.y + j), p.type === 'trap' ? -1 : m.userData.fire ? 9 : tp); }
@@ -737,7 +842,7 @@ function buildInterior0(pl, opt = {}) {
     // stairs
     const S = F.stair || {}, ck = oneKind(coreKind(S));
     if ((S.block || []).length) { g.add(stairMesh(S, kind === 'cellar' ? 'ladder' : ck, 0, F)); for (const [x, y] of S.block) L.block.add(x + ',' + y); }
-    if ((S.well || []).length && F.f > 0) { const below = pl.floors.find((q) => q.f === F.f - 1); if (below) g.add(stairMesh(below.stair, oneKind(coreKind(below.stair)), -SH, below, true));
+    if ((S.well || []).length && F.f > 0) { const below = pl.floors.find((q) => q.f === F.f - 1); if (below) { const sm = stairMesh(below.stair, oneKind(coreKind(below.stair)), -SH, below, true); for (const ch of [...sm.children]) if (!wellSet.has(Math.floor(ch.position.x) + ',' + Math.floor(Di - ch.position.z))) sm.remove(ch); g.add(sm); }   // only what shows through the well: the rest of the flight below hung outside the front wall in the cutaway (QC space panel 2026-12-30)
       for (const [x, y] of S.well) railAround(g, x, y, wellSet, F, L); }
     L.wellSet = wellSet;
     // dress the walls and the floor round the furniture (dressing.js)
@@ -777,11 +882,13 @@ function buildInterior0(pl, opt = {}) {
     if (kind === 'yard') scene.userData.yardSky = true;
     for (const q of F.rooms) if (q.open || q.openSides) { const w = q.x1 - q.x0 + 1, h = q.y1 - q.y0 + 1, l = new THREE.PointLight(day ? 0xfff4e0 : 0x8090c0, Math.min(day ? 11 : 2.4, (day ? 6 : 1.2) * Math.sqrt(w * h) / 3), Math.max(w, h) * 1.4 + 3, 1.2);
       l.position.set(q.x0 + w / 2, 4.5, Di - (q.y0 + off + h / 2)); g.add(l); }   /* the sky over an open court */
-    L.cut = mergeLevel(g, L.cut); delete L.faces; delete L.pools;
+    // the door leaves move, so they stay out of the merged meshes (each its own piece, dropped with its wall by the cutaway)
+    const moving = new Set(); for (const D of L.doors) { g.attach(D.pivot); moving.add(D.pivot); D.cutZ = Math.min(D.seg[1], D.seg[3]); if (D.lamp) { g.attach(D.lamp); moving.add(D.lamp); } }
+    L.cut = mergeLevel(g, L.cut, moving); delete L.faces; delete L.pools;
     return L;
   }
   // a door stands open against the wall beside its opening, where that stretch of wall is free
-  function doorLeaves(faces, F) { const name = opt.dress ? opt.dress.name : null; if (name && name !== 'modern') return;
+  function doorLeaves(faces, F) { const name = opt.dress ? opt.dress.name : null; if (name && name !== 'modern') return; if (opt.leaves !== false) return;   /* the doors are real leaves now (addLeaf) */
     for (const f of faces) { if (f.kind !== 'door' || f.side !== 'n') continue; const n = [1, -1].map((s) => [s, faces.find((q) => q.side === 'n' && q.y === f.y && q.x === f.x + s && q.room === f.room && q.kind === 'wall' && q.top < .1)]).find(([, q]) => q); if (!n) continue;
       const [s, q] = n, period = opt.dress?.period, a = name ? (period ? mat.wood() : plain(0xf0ede6, { rough: .5 })) : FURN.wd('oak'), b = name ? a : FURN.wd('walnut'), lf = new THREE.Group(); lf.position.set(s * .42, 0, .05); lf.rotation.y = s * -.09; f.g.add(lf); q.kind = 'taken'; const W = .84, H = DOORH - .08;
       if (name) { box(W, H, .045, a, s * W / 2, H / 2, 0, lf); for (const y of [.45, 1.25]) FURN.panel(W * .74, .66, s * W / 2, y, .02, lf, period ? mat.dark() : plain(0xdcd8ce, { rough: .5 }), a, .03); }
@@ -867,6 +974,7 @@ function buildInterior0(pl, opt = {}) {
 
 // ---------------------------------------------------------------- walking inside: the party, collision, stairs, cutaway, camera
 const SPEED = 3.4;
+const SECURE = /\b(bank|police|bourse|mint|counting|weighhouse)\b|banking|cash|teller|custody|frontoffice|exchange/;
 export function makeWalk(I, tex, opt = {}) {
   const { scene, levels, Wi, Di } = I, R = .2;
   const blob = opt.blob, party = partySlots(opt.sheets).map((png, i) => { const C = partyFigure(sprite(tex[i])); setFigureSheet(C, png); return i ? C : markLead(C); });
@@ -884,7 +992,7 @@ export function makeWalk(I, tex, opt = {}) {
     if (Y < 0) return (W.f === 0 || (W.f === -1 && L.F.doors.some((d) => d.street))) && X >= -2 && X < Wi + 2 && Y >= -2;
     if (Y >= Di) { const Yd = W.f === 0 && L.yard; if (!Yd) return false; const y = Y - Di; return !!Yd.roomAt(X, y) && !Yd.block.has(X + ',' + Y); }
     return !!L.roomAt(X, Y) && !L.block.has(X + ',' + Y); };
-  const segsNow = () => { const L = lv(); return W.f === 0 && L.yard ? L.segs.concat(L.yard.segs) : L.segs; };
+  const segsNow = () => { const L = lv(), shut = (L.doors || []).filter((D) => !D.open).map((D) => D.seg); const s0 = W.f === 0 && L.yard ? L.segs.concat(L.yard.segs) : L.segs; return shut.length ? s0.concat(shut) : s0; };
   const hits = (x, z) => { const X0 = Math.floor(x - R), X1 = Math.floor(x + R), Y0 = Math.floor(Di - (z + R)), Y1 = Math.floor(Di - (z - R));
     for (let Y = Y0; Y <= Y1; Y++) for (let X = X0; X <= X1; X++) { if (cellOK(X, Y)) continue; const qx = Math.max(X, Math.min(x, X + 1)), qz = Math.max(Di - Y - 1, Math.min(z, Di - Y)); if ((x - qx) ** 2 + (z - qz) ** 2 < R * R) return true; }
     for (const [x0, z0, x1, z1] of segsNow()) { const qx = Math.max(Math.min(x0, x1), Math.min(x, Math.max(x0, x1))), qz = Math.max(Math.min(z0, z1), Math.min(z, Math.max(z0, z1))); if ((x - qx) ** 2 + (z - qz) ** 2 < (R + WT * .5) ** 2) return true; }
@@ -908,7 +1016,13 @@ export function makeWalk(I, tex, opt = {}) {
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = [x + dx, y + dy]; if (prev.has(K(...n)) || !step(x, y, ...n)) continue; prev.set(K(...n), q[i]); q.push(n); } }
     if (!best || bd > 1.5) return false; const way = []; for (let c = best; c && (c[0] !== sx || c[1] !== sy); c = prev.get(K(...c))) way.unshift(c); W.queue = way; W.stuck = 0; return way.length > 0; };
   W.go = (to, at, from) => { W.pending = { to, at, from, t: 0 }; };
-  W.press = (code) => { if (!W.prompt) { if (code === 'KeyE' && W.hint && !W.pending) { const h = W.hint; W.hint = null; W.go(h.to, h.at, h.c); return true; } return false; } const P = W.prompt;
+  W.press = (code) => { if (!W.prompt) { if (code === 'KeyE' && W.hint && !W.pending) { const h = W.hint; W.hint = null;
+      if (h.door) { const D = h.door; if (W.picking) return true;
+        if (D.locked) { W.picking = { D, t: 0, roll: Math.random() }; opt.onDoor?.({ act: 'picking', room: D.room, lock: D.lock }); return true; }
+        // shutting a door on the party itself is not allowed: nobody may stand in the doorway
+        if (D.open && W.party.some((C) => Math.hypot(C.pos.x - D.mid[0], C.pos.y - D.mid[1]) < .45)) return true;
+        D.set(!D.open); if (D.open) opt.unlocked?.add(D.e + '@' + D.f + ':open'); else opt.unlocked?.delete(D.e + '@' + D.f + ':open'); opt.onDoor?.({ act: D.open ? 'opened' : 'shut', room: D.room }); return true; }
+      W.go(h.to, h.at, h.c); return true; } return false; } const P = W.prompt;
     if (code === 'KeyW' || code === 'ArrowUp') { W.prompt = null; W.go(P.up.to, P.up.at, P.from); return true; }
     if (code === 'KeyS' || code === 'ArrowDown') { W.prompt = null; W.go(P.down.to, P.down.at, P.from); return true; }
     if (code === 'Escape' || code === 'KeyA' || code === 'KeyD' || code === 'ArrowLeft' || code === 'ArrowRight') { W.prompt = null; return true; } return false; };
@@ -936,6 +1050,10 @@ export function makeWalk(I, tex, opt = {}) {
     // a cellar hatch is plain floor to walk over; standing on it or beside it (in its room) offers E to climb down
     W.hint = null; if (L.trap && !W.pending && !W.exiting) { const t = L.trig.get(L.trap[0] + ',' + L.trap[1]), hx = Math.floor(Ld.pos.x), hy = Math.floor(Di - Ld.pos.y);
       if (t && t.key && ((hx === L.trap[0] && hy === L.trap[1]) || (t.from || []).some((q) => q[0] === hx && q[1] === hy))) W.hint = { ...t, c: L.trap }; }
+    // a door within reach: E opens or shuts it, or tries the lock
+    if (!W.hint && !W.pending && !W.exiting && !W.picking) { let best = null, bd = .95; for (const D of L.doors || []) { const dd = Math.hypot(D.mid[0] - Ld.pos.x, D.mid[1] - Ld.pos.y); if (dd < bd) { bd = dd; best = D; } } if (best) W.hint = { door: best }; }
+    if (W.picking) { W.picking.t += dt; if (W.picking.t > 1.4) { const P = W.picking, D = P.D; W.picking = null; const ok = P.roll < ({ easy: .7, fair: .45, hard: .2 }[D.lock] ?? .5) + (opt.lockSkill?.() ?? 0) * .05; D.tries++;
+      if (ok) { D.locked = false; D.set(true); opt.unlocked?.add(D.e + '@' + D.f); } opt.onDoor?.({ act: ok ? 'picked' : 'failed', room: D.room, lock: D.lock, tries: D.tries }); } }
     if (W.queue.length && Ld.pos.x === ox && Ld.pos.y === oz) { if ((W.stuck += dt) > .4) W.queue = []; } else W.stuck = 0;
     Ld.moving = Ld.pos.x !== ox || Ld.pos.y !== oz; if (vx) Ld.m.scale.x = vx < 0 ? -1 : 1;
     if (Ld.moving) { if (!W.trail.length || Math.hypot(W.trail[0][0] - Ld.pos.x, W.trail[0][1] - Ld.pos.y) > .05) W.trail.unshift([Ld.pos.x, Ld.pos.y]); if (W.trail.length > 200) W.trail.length = 200; }
@@ -952,6 +1070,7 @@ export function makeWalk(I, tex, opt = {}) {
     for (const c of cuts) { const front = c.over
       ? W.party.some((C) => { const [x0, x1, z0, tall] = c.over, gap = z0 - C.pos.y; return gap > -.15 && gap < tall - .3 && C.pos.x > x0 - .3 && C.pos.x < x1 + .3; })
       : c.z > zc - .02 && Ld.pos.y < Di + .2; c.full.visible = !front; if (c.low) c.low.visible = front; }
+    for (const D of L.doors || []) { const front = D.cutZ > zc - .02 && Ld.pos.y < Di + .2; D.pivot.visible = !front; if (D.lamp) D.lamp.visible = !front; }
     for (const l of L.flick) l.intensity = l.userData.base * (1 + .08 * Math.sin(W.clock * 9 + l.userData.seed) + .05 * Math.sin(W.clock * 23 + l.userData.seed * 2));
   };
   W.cellOK = cellOK; W.hits = hits; W.figure = () => partyFigure(sprite(tex[1] ?? tex[0]));

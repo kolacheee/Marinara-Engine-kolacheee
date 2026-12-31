@@ -714,6 +714,29 @@ try {
     );
     assert.equal(both[0]!.body, both[1]!.body, "the same answer for both");
     assert.equal(asked, 1, "one setup at a time for a chat");
+    // Begun again from the same story (its save loaded), a fight has the same people in it; a story that went on does not.
+    const setUp = async () => {
+      const init = await app.inject({
+        method: "POST",
+        url: "/encounter/init",
+        payload: { chatId: game.chatId, settings: {} },
+      });
+      assert.equal(init.statusCode, 200, init.body);
+      return (init.json().combatState.enemies as Array<{ name: string }>).map((one) => one.name);
+    };
+    const enemies = (name: string) => JSON.stringify({ party: [{ name: "Hero" }], enemies: [{ name }] });
+    await chats.createMessage({
+      chatId: game.chatId,
+      role: "assistant",
+      characterId: null,
+      content: "A robber steps out.",
+    });
+    replyText = enemies("Hedge Robber");
+    assert.deepEqual(await setUp(), ["Hedge Robber"]);
+    replyText = enemies("Milestone Robber");
+    assert.deepEqual(await setUp(), ["Hedge Robber"], "the same robber by the same name");
+    await chats.createMessage({ chatId: game.chatId, role: "assistant", characterId: null, content: "Another comes." });
+    assert.deepEqual(await setUp(), ["Milestone Robber"]);
   }
 
   // The Classic round route: the ruleset's effect, whatever the screen sent; an item the battle does

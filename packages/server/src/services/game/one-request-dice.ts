@@ -87,6 +87,7 @@ import {
   type SkillCheckModifierContext,
   type SkillCheckRulesetContext,
   noteEndedTracks,
+  readSheetAgain,
   type EndedTracks,
   type SheetSpend,
   type SkillCheckRequest,
@@ -407,6 +408,7 @@ export async function resolveGameTurnBranches(
         noteEndedTracks(session.endedTracks, key, tracks);
         session.spentLive = { ...session.spentLive, [key]: live };
         ruleset.live = { ...ruleset.live, [key]: live };
+        readSheetAgain(ruleset, key);
       }
     : undefined;
   for (const plan of plans) {

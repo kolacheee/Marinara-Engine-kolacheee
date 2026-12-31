@@ -1136,12 +1136,14 @@ function dropLootRepeats(reply: string, recap: string): string {
   let left = `, ${line.toLowerCase()},`;
   return reply.replace(/\[inventory:([^\][]*)\]/gi, (tag, body: string) => {
     const attributes = tagAttributes(body);
-    const action = attributes.get("action")?.toLowerCase();
+    const asked = parseInventoryTagBody(body);
     // Money is also written as one amount ("60 dollars"), in the plural where the purse says "dollar ×60".
     const sum = /^(\d{1,9})\s*(\S.*)$/u.exec(attributes.get("amount")?.trim().toLowerCase() ?? "");
-    const item = attributes.get("item")?.trim().toLowerCase() ?? sum?.[2];
-    if ((action !== "add" && action !== "earn") || !item) return tag;
-    const count = Number(attributes.get("count") ?? sum?.[1] ?? 1);
+    const item = (asked?.items.length === 1 ? asked.items[0] : asked?.whole)?.toLowerCase() || sum?.[2];
+    if (!asked || (asked.action !== "add" && asked.action !== "earn") || !item) return tag;
+    // An add to somebody hands over what is already in a bag.
+    if (asked.action === "add" && asked.to) return tag;
+    const count = asked.items.length || !sum ? asked.count : Number(sum[1]);
     const drop = [item, item.replace(/s$/u, ""), `${item}s`]
       .map((name) => `, ${count > 1 ? `${name} ×${count}` : name},`)
       .find((said) => left.includes(said));

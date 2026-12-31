@@ -1565,6 +1565,8 @@ export function createOverworld(db: DB) {
     road = placeName,
     /** Every place the reply's own tags name, in order. */
     names: readonly string[] = [],
+    /** The reply put the place on the map as a new one joined to the last (a map_update with connected_to). */
+    joined = false,
   ): Promise<void> {
     const chat = await createChatsStorage(db).getById(chatId);
     if (!chat) return;
@@ -1609,7 +1611,7 @@ export function createOverworld(db: DB) {
     const stood = !land && !to && !at ? world.world.places.find((place) => place.id === here) : undefined;
     const wild =
       stood && (worldOutSite(placeName) || !worldAddedPlace(world, present, placeName))
-        ? worldWildSpot(world, stood.at, placeName, worldOutDays(days, names))
+        ? worldWildSpot(world, stood.at, placeName, worldOutDays(days, names), undefined, joined)
         : null;
     if (!to && !wild && !entered) {
       // Out in the land already: the party stays on its spot, and the spot takes the name of where it now is.

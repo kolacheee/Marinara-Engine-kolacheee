@@ -9430,10 +9430,9 @@ function capabilityPackageInstallIssueFor(
   if (
     !declaresApi(908) &&
     (plainRecord(combat908?.pool)?.splitShare !== undefined ||
-      plainRecord(threat908?.budget)?.floor !== undefined ||
       (Array.isArray(threat908?.tiers) && threat908.tiers.some((one) => plainRecord(one)?.like !== undefined)))
   )
-    return "A ruleset whose split turns share their dice (combat.pool.splitShare), whose encounter budget has a floor (threat.budget.floor) or whose tiers name creatures for invented opponents (threat.tiers[].like) requires schemaVersion 2 and capabilityApi 1.908 or newer";
+    return "A ruleset whose split turns share their dice (combat.pool.splitShare) or whose tiers name creatures for invented opponents (threat.tiers[].like) requires schemaVersion 2 and capabilityApi 1.908 or newer";
   const attacks907 = plainRecord(plainRecord(ruleset)?.combat)?.attacks;
   if (
     !declaresApi(907) &&
@@ -9724,6 +9723,27 @@ function capabilityPackageInstallIssueFor(
   // Extra targets spaced out, 1.874: a strict key on a catalog entry's mechanics, in catalog files too.
   if (!declaresApi(874) && inRulesetOrCatalogs(carriesTargetsStepsEvery874)) {
     return 'A ruleset whose entry spaces out its extra targets ("targetsPerCostStepsEvery") requires schemaVersion 2 and capabilityApi 1.874 or newer';
+  }
+  // Free hands, grips that end with distance and a budget floor, 1.879: strict keys only the ruleset writes.
+  const combat879 = plainRecord(plainRecord(ruleset)?.combat);
+  const contests879 = Array.isArray(combat879?.contests) ? combat879.contests : [];
+  if (!declaresApi(918) && contests879.some((one) => plainRecord(plainRecord(one)?.freeSlot)?.orHolding !== undefined))
+    return "A ruleset whose contest may use a held weapon in place of a free slot (freeSlot.orHolding) requires schemaVersion 2 and capabilityApi 1.918 or newer";
+  if (
+    !declaresApi(879) &&
+    (plainRecord(plainRecord(combat879?.threat)?.budget)?.floor !== undefined ||
+      contests879.some((contest) => {
+        const one = plainRecord(contest);
+        return (
+          one?.freeSlot !== undefined ||
+          [one?.onWin, one?.onCriticalWin].some((result) => {
+            const applies = plainRecord(result)?.applies;
+            return Array.isArray(applies) && applies.some((entry) => plainRecord(entry)?.endsAway !== undefined);
+          })
+        );
+      }))
+  ) {
+    return 'A ruleset whose contest needs a free slot ("freeSlot") or applies a condition that ends with distance ("endsAway"), or whose encounter budget has a floor (threat.budget.floor), requires schemaVersion 2 and capabilityApi 1.879 or newer';
   }
   // Narrated as the only built-in style a ruleset lists, 1.878: an older Engine knows only classic and tactical.
   const styles878 = plainRecord(plainRecord(ruleset)?.combat)?.styles;

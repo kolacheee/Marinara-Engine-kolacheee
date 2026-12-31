@@ -25,6 +25,7 @@ import {
   gatherGameInventoryCoins,
   parseRulesetDefinition,
   payGameInventoryCoins,
+  gameInventoryCoinsSaid,
   resolveRulesetLayers,
   rollRulesetLootTable,
   rulesetItemBook,
@@ -206,6 +207,7 @@ const withoutMarket = (doc: Record<string, any>) => {
   const penceBook = rulesetItemBook(pence, entriesOf(pence));
   for (const name of ["d", "penny", "Pennies"]) assert.equal(penceBook.coinNamed?.(name)?.coin.item, "coin:d", name);
   assert.equal(graveBook.coinNamed?.("florins"), undefined);
+  assert.equal(graveBook.coinNamed?.("coin:shilling")?.coin.item, "coin:shilling", "a coin's ref finds it");
   assert.deepEqual(
     graveBook.coinNamed?.("crown")?.family.map((coin) => coin.item),
     ["coin:crown", "coin:shilling", "coin:penny"],

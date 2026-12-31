@@ -998,6 +998,8 @@ export interface ChatMetadata {
   /** A fight the story still waits for, by the reply that began it: over and not yet told of, or to be fought again after a
    *  loaded save. The game's screen opens it once. */
   gameFightOwed?: { messageId: string; over: boolean; at: string } | null;
+  /** The answer the last fight was set up with, for one begun again from the same story (combat-encounter.service.ts). */
+  gameFightSetup?: { key: string; answer: string } | null;
   /** Runtime override for combat presentation style (Pattern B). Takes effect next battle. */
   gameCombatStyle?: import("./game.js").GameCombatStyle;
   /** Game art only. A local pack id, "none" for no icons, or null to follow the library default. */

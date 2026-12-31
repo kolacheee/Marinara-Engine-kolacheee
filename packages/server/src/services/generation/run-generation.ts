@@ -84,8 +84,10 @@ import {
   imageConnectionTakesEntryPictures,
   illustratorReferencePictures,
   readWriterReferenceNames,
+  resolveWriterImageConnection,
   writerRejectsPictures,
   writerVisionKey,
+  writtenStyleApplies,
 } from "../image/writer-reference-pictures.js";
 import { withLorebookImageCompatibility } from "../llm/lorebook-image-provider.js";
 import {
@@ -722,7 +724,7 @@ import {
   referencePictureRoom,
 } from "../image/reference-budget.js";
 import { persistGeneratedImageToEntityGalleries } from "../image/generated-image-entity-gallery.js";
-import { resolveImageConnectionFallback } from "./media-connection-fallback.js";
+import { resolveImageConnectionFallback, resolveReferenceImageConnection } from "./media-connection-fallback.js";
 import {
   buildIllustratorImageAppearanceOverrides,
   buildIllustratorImageNegativeTags,
@@ -732,8 +734,7 @@ import {
   personaEntityId,
   readCharacterPrompts,
   readIllustratorImageAppearanceOverride,
-  resolveNovelAiCharacterPromptLimit,
-  supportsNovelAiCharacterPrompts,
+  writtenCaptionLimit,
 } from "../image/character-prompts.js";
 import { resolveCustomAgentStyleProfileId } from "./custom-agent-image-settings.js";
 import { buildSpotifyDjConstraints } from "../spotify/spotify-dj-constraints.js";
@@ -9142,7 +9143,16 @@ export function createGenerationRunner(
                 : "";
           let imageConnection = imageConnectionId ? await connections.getWithKey(imageConnectionId) : null;
           imageConnection ??= await connections.getDefaultForImageGeneration();
-          const imagePromptInstructions = resolveImagePromptWriterInstructions(imageConnection);
+          const writesFor =
+            imageConnection &&
+            (await resolveWriterImageConnection({
+              connections,
+              imageConnection,
+              chatMeta,
+              agentSettings: agent.settings,
+              usesChatSettings: agent.type === "illustrator",
+            }));
+          const imagePromptInstructions = resolveImagePromptWriterInstructions(writesFor);
           if (imagePromptInstructions) memory._imagePromptInstructions = imagePromptInstructions;
           // Offer the generateVideo/videoPrompt fields, guided by the video connection's instructions.
           delete memory._generatedVideos;
@@ -13981,6 +13991,7 @@ export function createGenerationRunner(
                   turnClockDays || turnPassed() / (24 * 60),
                   worldRoadTold(turnWorld.world, fullResponse),
                   answeredGamePlaces([fullResponse]).flatMap(({ place }) => place.name ?? []),
+                  mapJoinedTold(fullResponse, turnPlace.name),
                 );
               if (chatMode === "game" && turnWorld && turnPlace?.name)
                 await createOverworld(db).overworldMapArrives(input.chatId, turnPlace.name, turnWorld);
@@ -18079,13 +18090,89 @@ export function createGenerationRunner(
                     const pictureShows: Array<() => Promise<void>> = [];
                     const galleryImages = createPendingGalleryImages(input.chatId);
                     try {
-                      const imgConnFull = resolvedImageConnection;
                       const galleryStore = createGalleryStorage(db);
 
+                      // The reference pictures come first: a request that carries any is drawn by the connection this
+                      // one names for them (#12129), and everything below follows the connection that draws.
+                      const referenceConnection = await resolveReferenceImageConnection(
+                        connections,
+                        resolvedImageConnection,
+                      );
+                      // Collect optional character visual context. Prefer avatar
+                      // portraits for references, then fall back to full-body sprites.
+                      // Illustrate commands follow the same reference switch as automatic and manual
+                      // illustrations; naming characters only narrows whose references are sent.
+                      const {
+                        avatarReferencesOn,
+                        imageModelGetsReferences,
+                        include: includeReferences,
+                      } = illustratorReferencePictures({
+                        chatMeta,
+                        agentSettings: imagePromptAgent?.settings,
+                        imageConnection: referenceConnection,
+                        usesChatSettings: usesChatIllustratorSettings,
+                      });
+                      const spatialLocationReferenceImage = await resolveSpatialLocationReferenceImage({
+                        db,
+                        chatId: input.chatId,
+                        projection:
+                          postReplySpatialProjection?.ownerMode === "roleplay" ? postReplySpatialProjection : null,
+                      });
+                      let illustratorRefImages: string[] | undefined;
+                      let illustratorRefRoles: ReturnType<typeof referenceRoleOf>[] | undefined;
+                      const referenceRoom = referencePictureRoom(resolveConnectionImageDefaults(referenceConnection));
+                      const referenceResolution = await resolveIllustratorCharacterReferences({
+                        charactersStore: chars,
+                        chatScope:
+                          requestChatMode === "roleplay"
+                            ? { chatId: input.chatId, characterIds: allCharacterIds, getById: chars.getById }
+                            : undefined,
+                        characterGallery,
+                        personaGallery,
+                        ...illustratorCast(),
+                        requestedNames: illCharacters.filter((name): name is string => typeof name === "string"),
+                        promptText: [
+                          currentUserInputContent() ?? "",
+                          imagePrompt,
+                          style,
+                          typeof illData.reason === "string" ? illData.reason : "",
+                          completedResponse,
+                        ].join("\n"),
+                        fallbackToChatCharacters: false,
+                        includeReferenceImages: includeReferences,
+                        includePersonaWhenMentionedInPrompt: false,
+                        includeWardrobeExtras: imageConnectionTakesEntryPictures(referenceConnection),
+                        // A reference budget picks among all of them (#10227); without one the location keeps a slot.
+                        maxReferences: spatialLocationReferenceImage && referenceRoom === null ? 5 : 6,
+                      });
+                      // Location, cast, then activated entries' pictures in what the cap leaves (#9698), where the
+                      // connection takes them; a NovelAI reference budget drops the least useful first (#10227).
+                      // "Reference pictures go to" shows, and holds back lorebook pictures, only with avatar references on.
+                      const references = await assembleReferencePictures({
+                        location: spatialLocationReferenceImage,
+                        cast: referenceResolution.referencePictures,
+                        readLorebook:
+                          (!avatarReferencesOn || imageModelGetsReferences) &&
+                          imageConnectionTakesEntryPictures(referenceConnection)
+                            ? async (room) =>
+                                lorebookPictures(
+                                  await readLorebookReferenceImages(lorebookPromptScanResult?.imageEntries, room),
+                                )
+                            : null,
+                        room: referenceRoom,
+                      });
+                      if (references.images.length > 0) {
+                        illustratorRefImages = references.images;
+                        illustratorRefRoles = references.roles;
+                      }
+
+                      const imgConnFull = references.images.length > 0 ? referenceConnection : resolvedImageConnection;
+                      // The writer ran before that was known and wrote for this one (resolveWriterImageConnection).
+                      const writerConnection =
+                        avatarReferencesOn && imageModelGetsReferences ? referenceConnection : resolvedImageConnection;
+
                       const imgModel = imgConnFull.model || "";
-                      const characterPromptLimit = supportsNovelAiCharacterPrompts(imgConnFull)
-                        ? resolveNovelAiCharacterPromptLimit(imgModel)
-                        : 0;
+                      const characterPromptLimit = writtenCaptionLimit(imgConnFull, writerConnection);
                       const illustratorCharacterPrompts = readCharacterPrompts(
                         illData,
                         illCharacters.filter((name): name is string => typeof name === "string"),
@@ -18136,17 +18223,19 @@ export function createGenerationRunner(
                         typeof agentContext.memory._illustratorImageStyleInstruction === "string"
                           ? agentContext.memory._illustratorImageStyleInstruction
                           : null,
-                        resolveImagePromptWriterInstructions(imgConnFull),
+                        resolveImagePromptWriterInstructions(writerConnection),
                       ];
                       // A style that was only the copied Style text is dropped; the prompt keeps the subject.
                       const promptMode = findImageStyleProfile(
                         imageSettings.styleProfiles,
                         styleProfileId || imageDefaults?.styleProfileId,
                       ).promptMode;
-                      const writerStyle = removeCopiedPromptGuidance(style, writerGuidance, {
-                        allowEmpty: true,
-                        promptMode,
-                      });
+                      // The writer's style was written for its connection's Style Profile; a drawing connection with
+                      // another one uses its own instead.
+                      const writerStyleApplies = writtenStyleApplies(styleProfileId, writerConnection, imgConnFull);
+                      const writerStyle = writerStyleApplies
+                        ? removeCopiedPromptGuidance(style, writerGuidance, { allowEmpty: true, promptMode })
+                        : "";
                       const writerPrompt = removeCopiedPromptGuidance(imagePrompt, writerGuidance, { promptMode });
                       const writerSources = buildIllustratorPromptSources({
                         generatedStyle: writerStyle,
@@ -18159,58 +18248,11 @@ export function createGenerationRunner(
 
                       logger.debug(`[illustrator] Starting image generation (${imgWidth}x${imgHeight})...`);
 
-                      // Collect optional character visual context. Prefer avatar
-                      // portraits for references, then fall back to full-body sprites.
-                      // Illustrate commands follow the same reference switch as automatic and manual
-                      // illustrations; naming characters only narrows whose references are sent.
-                      const {
-                        avatarReferencesOn,
-                        imageModelGetsReferences,
-                        include: includeReferences,
-                      } = illustratorReferencePictures({
-                        chatMeta,
-                        agentSettings: imagePromptAgent?.settings,
-                        imageConnection: imgConnFull,
-                        usesChatSettings: usesChatIllustratorSettings,
-                      });
                       const includeCharacterAppearance =
                         usesChatIllustratorSettings &&
                         typeof chatMeta.illustratorIncludeCharacterAppearance === "boolean"
                           ? chatMeta.illustratorIncludeCharacterAppearance
                           : imagePromptAgent?.settings?.includeCharacterAppearance === true;
-                      const spatialLocationReferenceImage = await resolveSpatialLocationReferenceImage({
-                        db,
-                        chatId: input.chatId,
-                        projection:
-                          postReplySpatialProjection?.ownerMode === "roleplay" ? postReplySpatialProjection : null,
-                      });
-                      let illustratorRefImages: string[] | undefined;
-                      let illustratorRefRoles: ReturnType<typeof referenceRoleOf>[] | undefined;
-                      const referenceRoom = referencePictureRoom(imageDefaults);
-                      const referenceResolution = await resolveIllustratorCharacterReferences({
-                        charactersStore: chars,
-                        chatScope:
-                          requestChatMode === "roleplay"
-                            ? { chatId: input.chatId, characterIds: allCharacterIds, getById: chars.getById }
-                            : undefined,
-                        characterGallery,
-                        personaGallery,
-                        ...illustratorCast(),
-                        requestedNames: illCharacters.filter((name): name is string => typeof name === "string"),
-                        promptText: [
-                          currentUserInputContent() ?? "",
-                          imagePrompt,
-                          style,
-                          typeof illData.reason === "string" ? illData.reason : "",
-                          completedResponse,
-                        ].join("\n"),
-                        fallbackToChatCharacters: false,
-                        includeReferenceImages: includeReferences,
-                        includePersonaWhenMentionedInPrompt: false,
-                        includeWardrobeExtras: imageConnectionTakesEntryPictures(imgConnFull),
-                        // A reference budget picks among all of them (#10227); without one the location keeps a slot.
-                        maxReferences: spatialLocationReferenceImage && referenceRoom === null ? 5 : 6,
-                      });
                       if (includeCharacterAppearance) {
                         const appearanceBlock = buildIllustratorAppearanceAppendix({
                           sources: [
@@ -18258,22 +18300,6 @@ export function createGenerationRunner(
                           logger.debug("[illustrator] Added appearance for characters without native captions");
                         }
                       }
-                      // Location, cast, then activated entries' pictures in what the cap leaves (#9698), where the
-                      // connection takes them; a NovelAI reference budget drops the least useful first (#10227).
-                      // "Reference pictures go to" shows, and holds back lorebook pictures, only with avatar references on.
-                      const references = await assembleReferencePictures({
-                        location: spatialLocationReferenceImage,
-                        cast: referenceResolution.referencePictures,
-                        readLorebook:
-                          (!avatarReferencesOn || imageModelGetsReferences) &&
-                          imageConnectionTakesEntryPictures(imgConnFull)
-                            ? async (room) =>
-                                lorebookPictures(
-                                  await readLorebookReferenceImages(lorebookPromptScanResult?.imageEntries, room),
-                                )
-                            : null,
-                        room: referenceRoom,
-                      });
                       if (references.cast.length > 0) {
                         if (references.castLine && !suppressReferencePromptLine)
                           fullPrompt += `\n\n${references.castLine}`;
@@ -18298,10 +18324,6 @@ export function createGenerationRunner(
                       if (referenceRoom !== null) {
                         logger.debug("[illustrator] NovelAI reference budget: %d picture(s) of room", referenceRoom);
                       }
-                      if (references.images.length > 0) {
-                        illustratorRefImages = references.images;
-                        illustratorRefRoles = references.roles;
-                      }
 
                       const compiledPrompt = compileImagePrompt({
                         kind: "illustration",
@@ -18311,7 +18333,9 @@ export function createGenerationRunner(
                         styleProfileId,
                         imageDefaults,
                         generatedStyle: writerSources.generatedStyle,
-                        omitProfileStyleText: typeof agentContext.memory._illustratorImageStyleInstruction === "string",
+                        omitProfileStyleText:
+                          writerStyleApplies &&
+                          typeof agentContext.memory._illustratorImageStyleInstruction === "string",
                         omitProfileSubjectTags: illustratorPromptTemplateOwnsComposition(
                           imagePromptAgent?.promptTemplate ?? "",
                           promptMode,
@@ -18334,6 +18358,7 @@ export function createGenerationRunner(
                             imageDefaults: imageFallback.imageDefaults,
                             generatedStyle: writerSources.generatedStyle,
                             omitProfileStyleText:
+                              writerStyleApplies &&
                               typeof agentContext.memory._illustratorImageStyleInstruction === "string",
                             omitProfileSubjectTags: illustratorPromptTemplateOwnsComposition(
                               imagePromptAgent?.promptTemplate ?? "",
@@ -19702,4 +19727,14 @@ export async function stopGeneration(
   // identity-checked finally block. Deleting here opens a same-chat race where
   // a replacement request can register before the aborted request has unwound.
   return { aborted: true, count: abortControllers.length };
+}
+
+/** Whether a reply put a place on the map as a new one joined to another: [map_update: new_location="X" connected_to="Y"]
+ *  (playtest N25, 2026-12-31: the road out of town it named stayed the town's streets on screen). */
+function mapJoinedTold(reply: string, name: string): boolean {
+  const want = name.trim().toLowerCase();
+  return [...reply.matchAll(/\[map_update:([^\]]*)\]/giu)].some(([, body]) => {
+    const at = /new_location="([^"]*)"/iu.exec(body ?? "")?.[1]?.trim().toLowerCase();
+    return at === want && /connected_to="[^"]+"/iu.test(body ?? "");
+  });
 }

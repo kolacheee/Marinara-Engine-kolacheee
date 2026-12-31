@@ -19,6 +19,7 @@ interface AnimatedSkillCheckResultProps {
   className?: string;
 }
 
+/** "Perception check" and "Dexterity save" say themselves what they are. */
 const SAYS_CHECK = /\b(?:roll|check|save|throw|test|attack)$/iu;
 
 function resultLabel(result: SkillCheckResult, localizeUi: (key: string) => string): string {

@@ -75,7 +75,8 @@ export function planChurch(ch, opt = {}) {
 // opt.bays: nave bays of 3 cells (5-8), opt.seed. Returns the plan plus `site` (what towngen must give it).
 import { spiral as spiralK, R as RK, door as doorK, ewin, plan as planK } from './bkit.js';
 export function planParish(opt = {}) {
-  const r = rngOf((opt.seed || 1) * 613 + 7), bays = opt.bays || 6 + Math.floor(r() * 3), lop = r() < .3;
+  // the size is the one the town drew outside (its plan at seed 1); the seed only furnishes it
+  const r = rngOf((opt.seed || 1) * 613 + 7), rz = rngOf(613 + 7), bays = opt.bays || 6 + Math.floor(rz() * 3), lop = opt.lop ?? rz() < .3; r(); r();
   const TW = 9, TD = 10, X0 = TW, NL = bays * 3, xC = X0 + NL, CL = 12, Wi = xC + CL;
   const sA = [5, 9], arcS = 10, mid = [11, 18], arcN = 19, nA = [20, lop ? 23 : 24], Di = nA[1] + 1, ty0 = 10, ty1 = ty0 + TD - 1;
   const px0 = X0 + 3, px1 = px0 + 5, doorX = px0 + 2;
