@@ -17,6 +17,7 @@ import {
   type MadeDungeonState,
 } from "./made-dungeon.js";
 import { UNDERGROUND_PIECES, type UndergroundPlacedPiece } from "./underground-looks.js";
+import { carvedLayout } from "./carved-plans.js";
 
 export type DungeonKind = "cave" | "dungeon" | "station";
 
@@ -603,7 +604,16 @@ export type DungeonMapSize = keyof typeof DUNGEON_MAP_SIZES;
 export function generateDungeonMap(setId: string, seed: number, size: DungeonMapSize = "medium"): DungeonMap {
   const set = DUNGEON_SETS.find((each) => each.id === setId) ?? DUNGEON_SETS[0]!;
   const [width, height] = DUNGEON_MAP_SIZES[size];
-  const random = mulberry32(seed ^ 0x9e3779b9);
+  // The set is part of the seed (dungeon panel 2026-12-31): seed 7 no longer gives every cave, or every crypt, sewer
+  // and ruin, the same map.
+  let mix = 0x9e3779b9;
+  for (const ch of set.id) mix = Math.imul(mix ^ ch.charCodeAt(0), 0x01000193) >>> 0;
+  const random = mulberry32(seed ^ mix);
+  const carved = carvedLayout(set.id, width, height, random);
+  if (carved) {
+    if (carved.way) carved.props[carved.way.y * width + carved.way.x] = -1;
+    return finishDungeonMap({ set: set.id, seed, width, height, ground: carved.ground, rooms: carved.rooms, random, ...(carved.way ? { exits: [carved.way] } : {}), preset: carved.props });
+  }
   let ground: DungeonGround[];
   let rooms: DungeonRoom[];
   if (set.kind === "cave") {
@@ -646,10 +656,12 @@ export function finishDungeonMap(input: {
   random: () => number;
   /** Its ways out where they are given, the first the way in (the ladders under a town). */
   exits?: ReadonlyArray<{ x: number; y: number }>;
+  /** Pools and props already laid by the set's own planner (carved-plans.ts): no random pools or props are added. */
+  preset?: number[];
 }): DungeonMap {
-  const { width, height, ground, rooms, random, exits } = input;
+  const { width, height, ground, rooms, random, exits, preset } = input;
   // Liquid: a pool inside some rooms, never on their edge, so a room stays walkable round it.
-  for (const room of rooms) {
+  if (!preset) for (const room of rooms) {
     if (room.w < 5 || room.h < 5 || random() > 0.35) continue;
     const pw = 1 + Math.floor(random() * (room.w - 4));
     const ph = 1 + Math.floor(random() * (room.h - 4));
@@ -682,7 +694,7 @@ export function finishDungeonMap(input: {
     width,
     height,
     ground,
-    props: ground.map(() => -1),
+    props: preset ? [...preset] : ground.map(() => -1),
     rooms,
     entrance: { x: 0, y: 0 },
   };
@@ -730,7 +742,7 @@ export function finishDungeonMap(input: {
       if (ground[i] === "floor" && (map.props[i] === -1 || map.props[i] === DUNGEON_EXIT_PROP)) open++;
     return n === open;
   };
-  for (const room of rooms) {
+  if (!preset) for (const room of rooms) {
     const want = 1 + Math.floor(random() * Math.max(1, Math.floor((room.w * room.h) / 12)));
     for (let k = 0, tries = 0; k < want && tries < 20; tries++) {
       const x = room.x + Math.floor(random() * room.w);

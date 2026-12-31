@@ -1,0 +1,50 @@
+// QC entry for the dungeon review panel (untracked bundle source): generates a map in the page from the shared generators
+// and mounts the client's dungeon scene. Query:
+//  set=<DUNGEON_SETS id>&seed=N&size=small|medium|large&floor=N            carved maps (caves, crypt, sewer, ruin, station...)
+//  plan=manor|keep|temple|crypt&seed=N&wealth=1-3&level=N&undead=1&fate=war&terrain=hill   planned buildings
+//  setting=<world kit id>  at=auto|entrance|heart|x,y  zoom= lift= low=1
+//  window.__qc = { map (DungeonMap), plan (level list), text (ASCII plan) }
+import * as S from '@marinara-engine/shared';
+import { mountDungeon3d } from '../../packages/client/src/lib/dungeon3d/scene.js';
+globalThis.HD2D_ASSETS = '/packages/client/public/hd2d/assets/';
+globalThis.OW3D_ASSETS = '/packages/client/public/overworld3d/';
+const Q = new URLSearchParams(location.search), n = (k, d) => (Q.has(k) ? +Q.get(k) : d);
+let map, site, info = {}, kept;
+if (Q.get('plan')) {
+  const input = { template: Q.get('plan'), seed: n('seed', 1), wealth: n('wealth', 2), ...(Q.get('undead') === '1' ? { undead: true } : {}), ...(Q.get('fate') ? { fate: Q.get('fate') } : {}), ...(Q.get('terrain') ? { terrain: Q.get('terrain') } : {}) };
+  const plan = S.sitePlan(input);
+  const level = Q.has('level') ? n('level', 0) : plan.entry;
+  kept = S.gameDungeonPlannedMap({ plan: input, name: Q.get('name') || 'Site', id: 'qc', level, traps: Q.get('traps') !== '0' });
+  map = S.dungeonFromGameDungeonMap(kept);
+  site = { level, links: kept.links || [], traps: (kept.traps || []).map((t) => ({ x: t.x, y: t.y })) };
+  info.levels = plan.levels.map((l, i) => `${i}: ${l.name} (depth ${l.depth}${l.flooded ? ', flooded' : ''}) rooms: ${l.rooms.map((r) => r.name).join(', ')}`);
+  info.level = level; info.entry = plan.entry;
+} else {
+  const setId = Q.get('set') || 'cave_rock';
+  if (Q.get('floor') || Q.get('floors')) kept = S.gameDungeonMapForFloor({ setId, name: Q.get('name') || 'Site', siteSeed: n('seed', 1), floor: n('floor', 1), floors: n('floors', 2), id: 'qc', size: Q.get('size') || 'medium' });
+  else kept = S.gameDungeonMapFromDungeon(S.generateDungeonMap(setId, n('seed', 1), Q.get('size') || 'medium'), 'Site', 'qc');
+  map = S.dungeonFromGameDungeonMap(kept);
+}
+const set = S.DUNGEON_SETS.find((s) => s.id === map.set);
+// ASCII plan: # wall, ~ liquid, . floor, digits = prop slot, E = way in, L = link, T = trap, room letters in a legend
+const W = map.width, rows = [];
+const linkAt = new Map((kept.links || []).map((l) => [l.y * W + l.x, l])), trapAt = new Set((kept.traps || []).map((t) => t.y * W + t.x));
+for (let y = 0; y < map.height; y++) { let r = ''; for (let x = 0; x < W; x++) { const i = y * W + x, g = map.ground[i], p = map.props[i];
+  r += map.entrance.x === x && map.entrance.y === y ? 'E' : linkAt.has(i) ? 'L' : trapAt.has(i) ? 'T' : p >= 0 ? String(p) : g === 'wall' ? '#' : g === 'liquid' ? '~' : g === 'floor' ? '.' : ' '; } rows.push(r.replace(/\s+$/, '')); }
+const names = kept.roomInfo || [];
+const legend = [`set ${map.set} (${set?.label}) seed ${map.seed} ${W}x${map.height}`, `floor: ${set?.floor}; walls: ${set?.wall}; liquid: ${set?.liquid}`,
+  'props: ' + (set?.props || []).map((p, i) => `${i}=${p}`).join(', '), ...(info.levels ? ['levels (top to bottom):', ...info.levels, `this level: ${info.level} (entry level ${info.entry})`] : []),
+  'rooms (x,y,w,h):', ...map.rooms.map((r, i) => `  ${i + 1}. ${names[i] ? names[i].name + ' [' + names[i].use + (names[i].heart ? ', heart' : '') + ']' : 'area'} at ${r.x},${r.y} ${r.w}x${r.h}`),
+  ...(kept.links?.length ? ['links: ' + kept.links.map((l) => `${l.kind} to level ${l.level} at ${l.x},${l.y}`).join('; ')] : []),
+  ...(kept.locks?.length ? ['locks: ' + kept.locks.map((l) => `${l.x},${l.y}`).join('; ')] : []),
+  ...(kept.down ? [`way down at ${kept.down.x},${kept.down.y}`] : []), 'key: # wall, ~ liquid, . floor, 0-7 prop slot, E way in, L link to another level, T trap', ''];
+const text = legend.join('\n') + rows.join('\n');
+const roomy = () => { let best = map.entrance, bs = -1; const op = (x, y) => x >= 0 && y >= 0 && x < W && y < map.height && map.ground[y * W + x] === 'floor';
+  for (let y = 0; y < map.height; y++) for (let x = 0; x < W; x++) { if (!op(x, y) || map.props[y * W + x] >= 0) continue; let c = 0, p = 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { if (op(x + dx, y + dy)) c++; if (x + dx >= 0 && map.props[(y + dy) * W + x + dx] >= 0) p++; } if (c + p * 3 > bs) { bs = c + p * 3; best = { x, y }; } } return best; };
+const freeIn = (r) => { const cx = r.x + (r.w >> 1), cy = r.y + (r.h >> 1); let best = null, bd = 1e9; for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) { const i = y * W + x; if (map.ground[i] !== 'floor' || map.props[i] >= 0) continue; const d = Math.abs(x - cx) + Math.abs(y - cy); if (d < bd) { bd = d; best = { x, y }; } } return best || map.entrance; };
+const atQ = Q.get('at') || 'entrance';
+const at = atQ === 'auto' ? roomy() : atQ === 'entrance' ? (kept.at || map.entrance) : atQ === 'heart' ? freeIn(map.rooms[Math.max(0, names.findIndex((r) => r.heart))] || map.rooms[0]) : /^room\d+$/.test(atQ) ? freeIn(map.rooms[+atQ.slice(4) - 1] || map.rooms[0]) : (([x, y]) => ({ x: +x, y: +y }))(atQ.split(','));
+const api = await mountDungeon3d(document.getElementById('host'), { map, at, setting: Q.get('setting') || undefined, site, low: Q.get('low') === '1', full: true,
+  partySheets: [0, 1, 2, 3].map((i) => `/packages/client/public/party-sprites/high_fantasy/${i}.png`), zoom: n('zoom', 1.3), lift: n('lift', 1.6), onPick: (x, y) => api.walk([{ x, y }], 600) });
+window.__qc = { map, kept, text, rooms: map.rooms.length, at };
+setTimeout(() => (document.body.dataset.ready = '1'), 300);
