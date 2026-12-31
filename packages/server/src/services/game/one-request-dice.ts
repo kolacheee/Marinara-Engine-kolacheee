@@ -439,7 +439,7 @@ export async function resolveGameTurnBranches(
         const against = context.ruleset?.definition.resolution.kind === "roll-against";
         asked = {
           ...asked,
-          ...(before || pushOf.paid ? { dc: against ? 0 : pushOf.paid ? Math.max(1, pushOf.dc ?? 1) : pushOf.dc } : {}),
+          ...(before || pushOf.paid ? { dc: against ? 0 : pushOf.paid ? (pushOf.dc ?? 1) : pushOf.dc } : {}),
           pushOf: before && against ? { ...pushOf, asBefore: true } : pushOf,
         };
         if (!pushOf.paid && pushOf.at !== undefined) session.pushesUsed.add(pushOf.at);
