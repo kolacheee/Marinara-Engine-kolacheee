@@ -1393,7 +1393,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const SK = XK?.name === 'twenties' ? null : XK?.name;   // a 1920s market keeps the old cloth-roofed stalls
   // the ground a stall takes: its counter and the room under its roof behind it, so nobody stands among the wares
   const stallBox = (sx, sz) => [sx - .75, sz - .75, sx + .75, sz + .45];
-  stallSpots.forEach(([sx, sz], i) => { const [ck, gc] = STALL[i % STALL.length];
+  const stallOf = rngOf(seed * 89 + 13), stallMix = STALL.map((t) => [stallOf(), t]).sort((a, b) => a[0] - b[0]).map((p) => p[1]).slice(0, 3 + Math.floor(stallOf() * 3));   /* each market its own few awning colours (eastern, 1920s panels r24-r27 2026-12-31: the same five colours in every market) */
+  stallSpots.forEach(([sx, sz], i) => { const [ck, gc] = stallMix[i % stallMix.length];
     // a salvage stall (scrap panel r8 2026-12-31: four identical bright cloth stalls in a row read as a fairground kit): a counter of a door on drums, a sheet roof
     // at its own tilt and height, goods heaped on it, each built a little differently
     if (SK === 'scrap') { const rv = rngOf(seed * 17 + i * 131), w = .55 + rv() * .3, h = 1.45 + rv() * .45, tilt = .1 + rv() * .25, rk = ['roof_terra', 'iron', 'wood', 'roof_terra'][Math.floor(rv() * 4)];

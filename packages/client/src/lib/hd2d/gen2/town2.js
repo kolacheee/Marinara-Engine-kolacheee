@@ -126,7 +126,7 @@ export function generate(spec) {
     scrap: { parish: 1, brewhouse: 1, almshouse: 0, friary: 0, shambles: 1, tannery: 1, courtinn: 1 }, eastern: { parish: 2, brewhouse: 2, almshouse: 1 } }[pf.setting];
   const capped = (list) => { if (!CAP) return list; const n = {}; return list.filter((b) => { const c = CAP[b.type]; if (c === undefined) return true; n[b.type] = (n[b.type] || 0) + 1; return n[b.type] <= c; }); };
   // every 1920s village raised a war memorial too (1920s panel r3 2026-12-31): the market cross slot carries it at rank 0
-  const withMemorial = (list) => pf.setting === 'twenties' && !list.some((b) => b.type === 'marketcross') ? [...list, { type: 'marketcross' }] : list;
+  const withMemorial = (list) => pf.setting !== 'twenties' ? list : pf.rank >= 1 ? list.map((b) => b.type === 'marketcross' ? { ...b, type: 'markethouse' } : b) : !list.some((b) => b.type === 'marketcross') ? [...list, { type: 'marketcross' }] : list;   /* a 1920s town keeps its market house; the memorial is a village's (1920s panel r27 2026-12-31: the town market copied the village's cross) */
   /* an eastern market street keeps open ground round a stone lantern (eastern panels r20-r22 2026-12-31: a market house on posts split the market in two) */
   /* most cyber villages have no megachurch (cyber panels r19-r23 2026-12-31: the same vented hall in its forecourt in every village) */
   const cyberVil = (list) => pf.setting === 'cyber' && pf.rank === 0 && seedPick(41) < .65 ? list.filter((b) => b.type !== 'parish') : list;
