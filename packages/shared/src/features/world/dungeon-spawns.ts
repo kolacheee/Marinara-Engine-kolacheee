@@ -258,8 +258,8 @@ export function gameDungeonSiteMap(input: {
 }): GameDungeonMap {
   // A building (a manor, a keep, a temple, a crypt) is laid out to a plan of the whole of it.
   const template = siteTemplateForSet(input.setId);
-  if (template)
-    return gameDungeonPlannedMap({
+  if (template) {
+    const planned = gameDungeonPlannedMap({
       plan: sitePlanInputFor({
         template,
         name: input.name,
@@ -272,6 +272,8 @@ export function gameDungeonSiteMap(input: {
       id: input.id,
       ...(input.traps ? { traps: true } : {}),
     });
+    return input.style && input.style !== "eastern" ? { ...planned, period: input.style } : planned;
+  }
   const floors = dungeonSiteFloors(dungeonSiteOrigin(input.setId, input.name), input.siteSeed);
   const { style, ...rest } = input;
   const made = gameDungeonMapForFloor({ ...rest, floor: input.floor ?? 1, floors });

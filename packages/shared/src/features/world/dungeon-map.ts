@@ -805,7 +805,7 @@ const PERIOD_WORDS: ReadonlyArray<readonly [RegExp, SetWords]> = [
   [/prison cell|solitary cell|sally port|warden's|mess hall/i, { label: "Prison", floor: "painted concrete", wall: "cinderblock walls", liquid: "standing water", props: ["a steel table", "a bunk", "a steel shelf", "a radiator", "a locker", "a door", "a barred door", "rubble"] }],
   [/hotel lobby|guest room|lift lobby|suite|linen closet/i, { label: "Hotel", floor: "carpet and marble", wall: "papered walls", liquid: "standing water", props: ["a table", "a bed", "a wardrobe", "a fireplace", "a trunk", "a door", "a locked door", "rubble"] }],
   [/bar room|bandstand|card room|boss's office|liquor store/i, { label: "Speakeasy", floor: "tiled and boarded floors", wall: "papered walls and brick", liquid: "spilled liquor", props: ["a card table", "a bed", "a back bar", "a stove", "a whiskey crate", "a door", "a hidden door", "rubble"] }],
-  [/stair hall|drawing room|billiard room|butler's pantry|morning room/i, { label: "Mansion", floor: "parquet and carpets", wall: "papered walls over oak panelling", liquid: "standing water", props: ["a table", "a bed", "bookcases", "a fireplace", "a trunk", "a door", "a locked door", "rubble"] }],
+  [/stair hall|drawing room|billiard room|butler's pantry|morning room|master bedroom|dressing room|linen room|sewing room|wine cellar|servants' hall/i, { label: "Mansion", floor: "parquet and carpets", wall: "papered walls over oak panelling", liquid: "standing water", props: ["a table", "a bed", "bookcases", "a fireplace", "a trunk", "a door", "a locked door", "rubble"] }],
   [/parish hall|sacristy|sunday school|parish office|organ loft/i, { label: "Parish church", floor: "encaustic tiles", wall: "stone walls and oak panelling", liquid: "a flooded floor", props: ["a pew", "an altar", "hymn-book shelves", "a radiator", "a collection box", "a door", "a locked door", "rubble"] }],
   [/crypt corridor|columbarium|receiving vault|family room|coffin store/i, { label: "Mausoleum", floor: "marble and brick", wall: "marble crypt fronts", liquid: "a murky channel", props: ["a casket on a bier", "a crypt front", "a wreath stand", "a bronze-bound chest", "a loose floor slab", "stairs down", "a flower vase", "a marble column"] }],
 ];
@@ -821,6 +821,25 @@ const CARVED_PERIOD_WORDS: Readonly<Record<string, Partial<Record<string, SetWor
       modern: mausoleum,
       // (a wasteland's carved crypt is drawn as the old stone one: its own words fit what the party sees)
     },
+    // a planned building's levels whose rooms name no building (an upper floor, a basement): its kind's words
+    ...Object.fromEntries(
+      (
+        [
+          ["building_manor", "Mansion"],
+          ["building_temple", "Parish church"],
+          ["building_crypt", "Mausoleum"],
+        ] as const
+      ).map(([id, label]) => {
+        const words = PERIOD_WORDS.find(([, each]) => each.label === label)![1];
+        return [id, { twenties: words, modern: words, wasteland: words }];
+      }),
+    ),
+    building_keep: Object.fromEntries(
+      (["twenties", "modern", "wasteland"] as const).map((p) => [
+        p,
+        { label: "Institution", floor: "linoleum and terrazzo", wall: "painted plaster over glazed brick", liquid: "standing water", props: ["a table", "an iron bed", "steel shelving", "a radiator", "a locker", "a door", "a locked door", "rubble"] },
+      ]),
+    ),
     dungeon_sewer: { twenties: { ...sewer, label: "Sewer", wall: "brick culverts", props: [...sewer.props.slice(0, 6), "a valve wheel", "an oil drum"] }, modern: sewer, wasteland: { ...sewer, wall: "cracked concrete culverts", liquid: "foul water" } },
   };
 })();

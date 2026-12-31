@@ -2680,6 +2680,7 @@ export function gameDungeonPlannedLevel(kept: GameDungeonMap, level: number, id:
       },
     }),
     ...(kept.place ? { place: kept.place } : {}),
+    ...(kept.period ? { period: kept.period } : {}),
   };
 }
 

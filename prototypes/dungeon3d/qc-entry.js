@@ -15,6 +15,7 @@ if (Q.get('plan')) {
   const plan = S.sitePlan(input);
   const level = Q.has('level') ? n('level', 0) : plan.entry;
   kept = S.gameDungeonPlannedMap({ plan: input, name: Q.get('name') || 'Site', id: 'qc', level, traps: Q.get('traps') !== '0' });
+  { const st = Q.get('setting') || '', period = /^the_1920s/.test(st) ? 'twenties' : /^modern/.test(st) ? 'modern' : /^post_apo/.test(st) ? 'wasteland' : null; if (period) kept = { ...kept, period }; }
   map = S.dungeonFromGameDungeonMap(kept);
   site = { level, depth: plan.levels[level]?.depth, links: kept.links || [], traps: (kept.traps || []).map((t) => ({ x: t.x, y: t.y })) };
   info.levels = plan.levels.map((l, i) => `${i}: ${l.name} (depth ${l.depth}${l.flooded ? ', flooded' : ''}) rooms: ${l.rooms.map((r) => r.name).join(', ')}`);
@@ -33,7 +34,7 @@ const linkAt = new Map((kept.links || []).map((l) => [l.y * W + l.x, l])), trapA
 for (let y = 0; y < map.height; y++) { let r = ''; for (let x = 0; x < W; x++) { const i = y * W + x, g = map.ground[i], p = map.props[i];
   r += map.entrance.x === x && map.entrance.y === y ? 'E' : linkAt.has(i) ? 'L' : trapAt.has(i) ? 'T' : p >= 0 ? String(p) : g === 'wall' ? '#' : g === 'liquid' ? '~' : g === 'floor' ? '.' : ' '; } rows.push(r.replace(/\s+$/, '')); }
 const names = kept.roomInfo || [];
-const legend = [`set ${map.set} (${set?.label}) seed ${map.seed} ${W}x${map.height}`, `floor: ${set?.floor}; walls: ${set?.wall}; liquid: ${set?.liquid}`,
+const legend = [`set ${map.set} (${set?.label}) seed ${map.seed} ${W}x${map.height}`, `(base set, slot legend only; what the game says is the game master words line) floor: ${set?.floor}; walls: ${set?.wall}`,
   'props: ' + (set?.props || []).map((p, i) => `${i}=${p}`).join(', '), 'game master words: ' + S.dungeonMapWords(map).slice(0, 3000), ...(info.levels ? ['levels (top to bottom):', ...info.levels, `this level: ${info.level} (entry level ${info.entry})`] : []),
   'rooms (x,y,w,h):', ...map.rooms.map((r, i) => `  ${i + 1}. ${names[i] ? names[i].name + ' [' + names[i].use + (names[i].heart ? ', heart' : '') + ']' : 'area'} at ${r.x},${r.y} ${r.w}x${r.h}`),
   ...(kept.links?.length ? ['links: ' + kept.links.map((l) => `${l.kind} to level ${l.level} at ${l.x},${l.y}`).join('; ')] : []),
