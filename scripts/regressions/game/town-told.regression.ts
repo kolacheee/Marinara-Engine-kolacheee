@@ -325,6 +325,9 @@ assert.deepEqual(townTold("They come on.", "We step shoulder to shoulder and hol
   assert.equal(at("Ponte de la Malvasia, behind Rialto"), "street");
   assert.equal(at("Campo Santo Stefano", "small_town"), "street");
   assert.equal(at("Venice", "metropolis"), "elsewhere");
+  // an inn's sign told with the town's size is the inn (playtest N38, 2026-12-31)
+  assert.equal(at("The Lantern", "metropolis"), "building by name");
+  assert.equal(at("The Bell & Crown", "metropolis"), "building by name");
   assert.equal(at("Murano", "small_town"), "elsewhere");
 }
 

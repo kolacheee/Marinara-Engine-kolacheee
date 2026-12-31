@@ -202,6 +202,9 @@ export function isTaggedBuilding(name: string, worldPlaces: ReadonlyArray<string
 const isTownSize = (size: string | undefined, townSize: string | undefined) =>
   !!size && !!townSize && size.toLowerCase().replace(/[\s-]+/gu, "_") === townSize;
 
+/** A name like a sign over a door, told as part of the town: "The Lantern", "The Bell & Crown". */
+const SIGN_NAME = /^[Tt]he (?:\p{Lu}[\p{L}'’-]+)(?: (?:&|and) (?:the )?\p{Lu}[\p{L}'’-]+| \p{Lu}[\p{L}'’-]+)?$/u;
+
 /** Whether the player went into the place the tag names, a name that says no kind and is nowhere else: "We step into the
  *  Lantern & Plane" (Sonnet looks check, 2026-12-25: the inn stood empty as "Inn", with its people nowhere). */
 export const isEnteredByName = (told: TownTold, worldPlaces: ReadonlyArray<string>, townSize?: string) =>
@@ -209,7 +212,10 @@ export const isEnteredByName = (told: TownTold, worldPlaces: ReadonlyArray<strin
   // Or told with the town's own size, and as a building: "Blue Lantern" is a speakeasy of Chicago (Sonnet GURPS playtest,
   // 2026-12-27: the story was inside, and the map on the screen).
   ((told.inside && !told.size && told.toward.some((name) => bare(name) === bare(told.place!))) ||
-    (!!told.kind && isTownSize(told.size, townSize))) &&
+    (!!told.kind && isTownSize(told.size, townSize)) ||
+    // told with the town's size and from inside: "The Lantern", an inn the story sat in (playtest N38, 2026-12-31: the
+    // view stood out in the rain)
+    ((told.inside || SIGN_NAME.test(told.place.trim())) && isTownSize(told.size, townSize))) &&
   !worldPlaces.some((place) => bare(place) === bare(told.place!)) &&
   !isQuarterName(itself(told.place)) &&
   !NO_BUILDING.test(itself(told.place)) &&

@@ -2460,6 +2460,14 @@ function goToSpot(name) {
     if (real) { T.L.ensure(Math.floor(real.x) - 12, Math.floor(real.y) - 12, Math.floor(real.x) + 12, Math.floor(real.y) + 12);
       let best = null; for (const q of T.lots) { if (q.street === 'alley') continue; const d = Math.hypot(q.x - real.x, q.y - real.y); if (!best || d < best[0]) best = [d, q.plot]; }
       if (best) { toldNext = name; toldAt = real; if (goTo(best[1])) { if (goingTo == null) toldHere(); return; } toldNext = toldAt = null; } } }
+  // the market of a town drawn over several maps (playtest N38 2026-12-31: coming home to "Market" stood the party in a back lane of a map with no square):
+  // to the middle of the square on whichever map holds it
+  if (SPOT_GROUND.find(([re]) => re.test(name))?.[1][0] === 'square' && !world.P.g.some((k) => k === 'square')) { const T = townOf(g2spec()), G = T?.Q?.G;
+    if (G && G.W > MW) { let sx = 0, sy = 0, n2 = 0; for (let y = 0; y < G.H; y++) for (let x = 0; x < G.W; x++) if (G.at(x, y) === 'square') { sx += x; sy += y; n2++; }
+      if (n2) { let bx = 0, by = 0, bd = 1e9; const mx = sx / n2, my = sy / n2; for (let y = 0; y < G.H; y++) for (let x = 0; x < G.W; x++) if (G.at(x, y) === 'square') { const d = Math.hypot(x - mx, y - my); if (d < bd) { bd = d; bx = x; by = y; } }
+        const real = { x: bx + .5, y: by + .5, open: true }; toldNext = name; toldAt = real; const cell = cellAtG(Math.floor(real.x / MW), Math.floor(real.y / MH)); keys.clear();
+        walkedAcc += Math.hypot(real.x - (AC.x * MW + world.lead.pos.x), real.y - (AC.y * MH + world.lead.pos.y)) * 1.25;
+        if (cell !== S.tcell) { goingTo = 'spot'; S.tcell = cell; load(null); return; } standInStreet(); toldHere(); tick(0, true); cam.position.copy(camGoal()); save(); return; } } }
   const W = world, g = W.P.g, L = W.lead, kinds = [...(SPOT_GROUND.find(([re]) => re.test(name))?.[1] ?? []), 'streets']; let n = 7; for (const c of name.toLowerCase()) n = (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0;
   for (const kind of kinds) { const cells = []; for (let y = 3; y < MH - 3; y++) for (let x = 3; x < MW - 3; x++) { const k = g[W.I(x, y)]; if (kind === 'gate' ? W.where(x, y) === 'Town gate' || (W.P.gates || []).some((G) => (G.dir === 's' || G.dir === 'n') && Math.abs(x - G.u - 1.5) < 2 && Math.abs(y - G.line) < 3 && k !== 'wall') : kind === 'streets' ? k === 'street' || k === 'lane' || k === 'alley' || k === 'main' : k === kind) if (W.cellFree(x, y) && W.cellFree(x + 1, y) && W.cellFree(x, y + 1)) cells.push([x, y]); }
     if (!cells.length) continue;
