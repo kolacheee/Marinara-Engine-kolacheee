@@ -233,7 +233,9 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // a lake's shore, not the sea's (fork): greener, still water, timber banks and jetties, no quays or tide
   const LAKE = !!(spec.lake || spec.csite === 'lake');
   if (XK?.walls && spec.gen === 2 && !spec.cpop) spec = { ...spec, wallMode: XK.walls, setting: XK.name };   // the setting's walls: a full ring, only round the old town, or none
-  const seed = spec.seed, P = spec.gen === 2 ? plan2(spec) : plan(spec), { at, I, sq, ch, gh, r, ri, pick } = P, inG = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
+  const seed = spec.seed, P = spec.gen === 2 ? plan2(spec) : plan(spec), { at: at0, I, sq, ch, gh, r, ri, pick } = P, inG = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
+  // this map's own cells are read from P.g, so a cell the scene changes (a trimmed churchyard, a pruned lane) reads the same everywhere (1920s panel r15 2026-12-31: a churchyard lost its wall)
+  const at = (x, y) => (inG(x, y) && P.g ? P.g[I(x, y)] : at0(x, y));
   const { lots, lotId } = P.carved || carve(P);
   yield;
   // ---------- ground height: a hill crowned by the church, falling to the water; every building stands on a level platform ----------
@@ -1878,14 +1880,14 @@ function* raiseWorld(spec, day, season, arriveAt) {
       // an eastern compound's one gate: on its axis where a way meets the wall there, else at the wall cell nearest the hall's front that a way touches
       // (eastern panels r8-r9 2026-12-31: compounds whose axis met no way had no gate at all)
       let eg = null; if (EW || b.apron === 'burial') {   // (a churchyard too: modern panel r9 2026-12-31: graves open to the square, no gate)
-        let bd = 1e9; const fx = b.x0 + b.W / 2, fy = b.y0 + b.H / 2; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = I(x, y); if (P.apr[i] !== b.id || P.g[i] !== 'yardC') continue;
+        let bd = 1e9; const d0 = !EW && (b.doors || [])[0], fx = d0 ? d0.x + .5 : b.x0 + b.W / 2, fy = d0 ? d0.y + .5 : b.y0 + b.H / 2; for (let y = 0; y < MH; y++)   /* a churchyard's gate faces the church door (1920s panel r15 2026-12-31) */ for (let x = 0; x < MW; x++) { const i = I(x, y); if (P.apr[i] !== b.id || P.g[i] !== 'yardC') continue;
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (!inG(nx, ny) || P.apr[I(nx, ny)] === b.id || P.bid[I(nx, ny)] === b.id || !WAYK.has(at(nx, ny))) continue; const d = Math.hypot(x + .5 - fx, y + .5 - fy) + (dy !== 0 ? Math.abs(x + .5 - fx) : Math.abs(y + .5 - fy)) * 2; if (d < bd) { bd = d; eg = [x, y, dx, dy]; } } }
         // no way touches the court (eastern panel r10: a compound behind a row of houses had no gate): the gate opens onto the nearest open ground instead
         if (!eg && (EW || b.apron === 'burial')) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = I(x, y); if (P.apr[i] !== b.id || P.g[i] !== 'yardC') continue;
           for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, nk = at(nx, ny); if (!inG(nx, ny) || P.apr[I(nx, ny)] === b.id || P.bid[I(nx, ny)] === b.id || !['yard', 'out', 'green', 'field'].includes(nk)) continue; const d = Math.hypot(x + .5 - fx, y + .5 - fy); if (d < bd) { bd = d; eg = [x, y, dx, dy]; } } } }
       for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = I(x, y); if (P.apr[i] !== b.id || P.g[i] !== 'yardC') continue; cs.push([x, y]);
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (!inG(nx, ny) || P.apr[I(nx, ny)] === b.id || P.bid[I(nx, ny)] === b.id) continue; const nk = at(nx, ny);
-          const GW = EW || (b.apron === 'burial' && eg), isG = eg && eg[0] === x && eg[1] === y && eg[2] === dx && eg[3] === dy; if ((WAYK.has(nk) && (!GW || isG)) || (EW && isG) || nk === 'yardC') continue;   // open to the street (a gateway) and to another precinct; an eastern compound keeps one gate on its axis
+          const GW = EW || (b.apron === 'burial' && eg), isG = eg && eg[0] === x && eg[1] === y && eg[2] === dx && eg[3] === dy; if ((WAYK.has(nk) && (!GW || isG)) || ((EW || b.apron === 'burial') && isG) || nk === 'yardC') continue;   // open to the street (a gateway) and to another precinct; an eastern compound keeps one gate on its axis
           const t = .26, [x0, z0, x1, z1] = dx > 0 ? [x + 1 - t, y, x + 1, y + 1] : dx < 0 ? [x, y, x + t, y + 1] : dy > 0 ? [x, y + 1 - t, x + 1, y + 1] : [x, y, x + 1, y + t];
           group(() => { if (EW) { cube('plaster_cream', x0, 0, z0, x1, 1.75, z1, 32, 32, ''); cube('roof_slate', x0 - .06, 1.75, z0 - .06, x1 + .06, 1.9, z1 + .06, 32, 32, ''); return; } cube(b.apron === 'burial' ? 'ashlar_dark' : 'stone', x0, 0, z0, x1, .8, z1, 64, 64, 'b'); cube('stone', x0 - .03, .8, z0 - .03, x1 + .03, .9, z1 + .03, 32, 32, ''); }); solids.push([x0, z0, x1, z1]); } }
       if (!cs.length) continue;
