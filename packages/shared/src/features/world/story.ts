@@ -3796,7 +3796,7 @@ export function storyPaceNotice(story: StoryScript, turn: StoryTurn): string | n
   if (turn.state.ended) return null;
   const quest = storyObjectives(story, turn.state, turn.now).find((each) => each.summary && !each.done && !each.failed);
   if (!quest) return null;
-  return `This reply takes the party no further than one step of a quest. If it travels, the reply ends as it arrives, with the people there turning to it; if it meets someone, it ends on their first words to it. Let no more hours pass after that. Nobody else does a step for the party, the player's character says and does nothing the player has not said, and nothing of a later step or of the story's ending is told yet. End on something the player can answer. Do not write [session_end].`;
+  return `This reply takes the party no further than one step of a quest. If it travels, the reply ends as it arrives, with the people there turning to it; if it meets someone, it ends on their first words to it. Let no more hours pass after that. Nobody else does a step for the party, the player's character says and does nothing the player has not said, and nothing of a later step or of the story's ending is told yet. One obstacle takes one check: failed, it costs the party something (time, noise, a wound, a thing lost) and the way on opens all the same, or another way shows, and it is not rolled for again. End on something the player can answer, never on a check alone. Do not write [session_end].`;
 }
 
 /** What the story says to the Game Master this turn: its values (hidden from the player), the standing
