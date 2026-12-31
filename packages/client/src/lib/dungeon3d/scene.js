@@ -430,6 +430,11 @@ export async function mountDungeon3d(host, opts) {
       g.position.set(x + .5, 0, y + .5); scene.add(g); addLight(x + .5, .5, y + .3, 1.1, 3, c, 1); }
   } else {
     const walls = wallCells; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (G(x, y) === 'wall' || (solid(x, y) && [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]].some(([dx, dy]) => open(x + dx, y + dy)))) walls.push([x, y]);
+    // a solid block shut inside the map (between rooms, not the ground round the plan) is masonry like the walls, never a dark slab
+    // (round-13 to 17 panels: black rectangles inside the outline)
+    { const out = new Uint8Array(MW * MH), q = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if ((x === 0 || y === 0 || x === MW - 1 || y === MH - 1) && solid(x, y) && G(x, y) !== 'wall') { out[y * MW + x] = 1; q.push([x, y]); }
+      while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= MW || ny >= MH || out[ny * MW + nx] || !solid(nx, ny) || G(nx, ny) === 'wall') continue; out[ny * MW + nx] = 1; q.push([nx, ny]); } }
+      const have = new Set(walls.map(([x, y]) => y * MW + x)); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (solid(x, y) && !out[y * MW + x] && !have.has(y * MW + x)) walls.push([x, y]); }
     const tw = look.wall();
     const wm = (h) => {
       const t = look.bays ? tw : tw.clone();
@@ -451,7 +456,7 @@ export async function mountDungeon3d(host, opts) {
     surfaces?.apply(capMat, 'wall');
     // a cut wall's top is the wall's own stone seen from above, lit, never the dark cap that reads as a hole (round-9 panels)
     const stubCap = new THREE.MeshStandardMaterial({ map: capT, color: new THREE.Color(look.wallTint ?? 0xb0a898).lerp(new THREE.Color(0x8a8478), .35), roughness: 1, emissive: new THREE.Color(0x1a1814) });
-    const mk = (h, cap = capMat) => { const m = wm(h); surfaces?.apply(m, 'wall'); const plainTop = look.station || look.fixture === 'strip' || house && house.kit !== 'eastern' && !look.eastern;   /* (a panel wall or a plastered house is capped plain, not with stone blocks: round-14/15 panels) */ const top = new THREE.MeshStandardMaterial({ map: plainTop ? null : capT, metalness: look.station ? .4 : 0, color: new THREE.Color(look.wallTint ?? 0xb0a898).multiplyScalar(look.station || look.fixture === 'strip' ? .1 : plainTop ? .09 : cap === capMat ? .5 : .6), roughness: 1, emissive: new THREE.Color(0x0e0d0b) });   /* (plain stone in the wall's hue, a step darker: never the face's pattern (round-13 panels: lattice, wallpaper and dado read as camouflage on top) nor a black lid (round-11)) */ const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, h, 1), [m, m, top, top, m, m], Math.max(1, walls.length)); im.castShadow = im.receiveShadow = true; scene.add(im); return im; };
+    const mk = (h, cap = capMat) => { const m = wm(h); surfaces?.apply(m, 'wall'); const plainTop = look.station || look.fixture === 'strip' || house && house.kit !== 'eastern' && !look.eastern;   /* (a panel wall or a plastered house is capped plain, not with stone blocks: round-14/15 panels) */ const top = new THREE.MeshStandardMaterial({ map: plainTop ? null : capT, metalness: look.station ? .2 : 0, color: new THREE.Color(look.wallTint ?? 0xb0a898).multiplyScalar(look.station || look.fixture === 'strip' ? .06 : plainTop ? .09 : cap === capMat ? .5 : .6), roughness: 1, emissive: new THREE.Color(0x0e0d0b) });   /* (plain stone in the wall's hue, a step darker: never the face's pattern (round-13 panels: lattice, wallpaper and dado read as camouflage on top) nor a black lid (round-11)) */ const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, h, 1), [m, m, top, top, m, m], Math.max(1, walls.length)); im.castShadow = im.receiveShadow = true; scene.add(im); return im; };
     let fillCut = null; const tall = mk(WH), stub = mk(STUB, stubCap);
     { const c = new THREE.Color(); walls.forEach(([x, y], i) => { const h = hash(x, y, 1), h2 = hash(x, y, 2), v = .8 + h * .2; c.setRGB(v * (1 - h2 * .05), v, v * (1 + (h2 - .5) * .06)); tall.setColorAt(i, c); stub.setColorAt(i, c); }); }
     // the dark mass of rock round the dungeon: full height behind (north), stub height in front, so the frame never shows void
@@ -761,13 +766,19 @@ export async function mountDungeon3d(host, opts) {
     // where they are seen: never straight behind another member in the camera's view, never just north of a wall that
     // would hide their legs; four abreast first (round-9 panels)
     let strict = true; const blocked = (x, y) => !open(x, y) || x === at0.x && y === at0.y || map.entrance && Math.abs(x - map.entrance.x) <= (strict ? 1 : 0) && Math.abs(y - map.entrance.y) <= (strict ? 1 : 0) ||   /* (nobody on the cell the party came in by: round-13 panels, a member on the hatch) */ G(x, y) === 'liquid' || trapAt.has(I(x, y)) || P(x, y) >= 0 || linkAt.has(I(x, y)) || strict && across(x, y) !== null || hits(x + .5, y + .5, .3);   // (no member in a doorway, gate, grate or stair: round-10 panels)
-    const gather = () => {
+    let RX = 3, RY = 2; const gather = () => {
     const reach = new Map([[I(at.x, at.y), 0]]), q = [[at.x, at.y]];
-    while (q.length) { const [x, y] = q.shift(), d = reach.get(I(x, y)); if (d >= 4) continue;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (Math.abs(nx - at.x) > 3 || Math.abs(ny - at.y) > 2 || reach.has(I(nx, ny)) || blocked(nx, ny)) continue; reach.set(I(nx, ny), d + 1); q.push([nx, ny]); } }
+    while (q.length) { const [x, y] = q.shift(), d = reach.get(I(x, y)); if (d >= RX + 1) continue;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (Math.abs(nx - at.x) > RX || Math.abs(ny - at.y) > RY || reach.has(I(nx, ny)) || blocked(nx, ny)) continue; reach.set(I(nx, ny), d + 1); q.push([nx, ny]); } }
     return [...reach.keys()].filter((k) => k !== I(at.x, at.y)).map((k) => { const x = k % MW, y = (k - x) / MW; return [x, y]; });
     };
-    let pool = gather(); if (pool.length < 3) { strict = false; pool = gather(); }   // (a narrow passage: its own doorways and width will do)
+    let pool = gather();
+    // a leader set down in a narrow slot steps to the roomiest clear cell it can reach, so the four can stand abreast (round-17 panels)
+    const abreast = (cx, cy) => { for (let x0 = cx - 3; x0 <= cx; x0++) { let ok = true; for (let x = x0; x < x0 + 4 && ok; x++) ok = x === cx || !blocked(x, cy); if (ok) return true; } return false; };
+    if (!opts.keepAt && !abreast(at.x, at.y)) { RX = 5; RY = 3; const near = gather(); let best = null, bs = new Set(pool.map(([x]) => x)).size * 10 + pool.length;
+      for (const [x, y] of near) { if (behind(x, y) || P(x, y) >= 0) continue; let row = 0; for (let dx = -2; dx <= 2; dx++) if (!blocked(x + dx, y)) row++; const sc = row * 10 + (!blocked(x, y - 1) ? 2 : 0) - (Math.abs(x - at.x) + Math.abs(y - at.y)) * .5; if (sc > bs) { bs = sc; best = { x, y }; } }
+      RX = 3; RY = 2; if (best) { at = best; lead.pos.set(at.x + .5, at.y + .5); pool = gather(); } }
+    if (pool.length < 3 || new Set(pool.map(([x]) => x)).size < 3) { RX = 5; RY = 3; pool = gather(); } if (pool.length < 3) { strict = false; pool = gather(); }   /* (a wider look before a doorway will do: round-17 panels, parties in single file among coffins) */   // (a narrow passage: its own doorways and width will do)
     const taken = [[at.x, at.y]];
     party.slice(1).forEach((C) => { if (!pool.length) { C.pos.set(at.x + .5, at.y + .5); return; }
       const cost = ([x, y]) => Math.abs(x - at.x) + Math.abs(y - at.y) * 1.6 + (hits(x + .5, y + .5, .62) ? 4 : 0) + (solid(x, y + 1) ? 6 : 0) + (P(x, y + 1) >= 0 || P(x - 1, y + 1) >= 0 && P(x + 1, y + 1) >= 0 ? 12 : 0)   /* (never just behind a coffin, cabinet or stack in the camera's view: round-13 panels) */
