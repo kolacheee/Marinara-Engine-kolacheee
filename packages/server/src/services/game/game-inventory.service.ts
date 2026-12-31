@@ -163,7 +163,7 @@ export async function loadGameInventoryItemBook(
   if (metadata.gameRuleset == null) {
     // A game with no ruleset buys, pays and earns in its setting kit's money, the rest of
     // its items staying the plain ones it always had.
-    const kitItems = worldKitItems(marinaraGameWorldKit(metadata));
+    const kitItems = worldKitItems(marinaraGameWorldKit(metadata, true));
     return kitItems
       ? rulesetItemBook(kitItems.definition, kitItems.entries, { plain: "allow", actor: who })
       : undefined;

@@ -113,6 +113,15 @@ export function storyNightWakes(content: string, from: { hour: number }): boolea
   return nightSlept(content) && /\b(?:mornings?|dawn|daybreak|sunrise|first light)\b/iu.test(prose);
 }
 
+/** The small hours told in figures after hours on the way ("3:49 in the morning"): the new day began under way, not
+ *  with a night's rest (MRPG playtest N50, 2026-12-31: a night's march with a friend carried healed everybody). */
+const upInTheNight = (content: string) =>
+  /\[world:[^\]]*\bhours\s*=/iu.test(content) &&
+  !/\b(?:you|everyone|everybody|the party) (?:all )?(?:wakes?|woke|awoke|sleeps?|slept)\b/iu.test(content) &&
+  /\b(?:0?[1-4][:.][0-5]\d(?: ?a\.?m\b| in the morning\b)|0[0-4]:[0-5]\d\b)/iu.test(
+    content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " "),
+  );
+
 const nightSlept = (content: string) =>
   /\b(?:sle(?:ep|eps|pt)|asleep|wak(?:e|es)|woke|awoke|dreamless|overnight|(?:a|the|that) night(?:'s|’s)? (?:rest|sleep))\b/i.test(
     content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " "),
@@ -124,7 +133,7 @@ const nightSlept = (content: string) =>
  * nothing, and a companion began a fight on wounds from a week before (Sonnet company playtest, 2026-12-25).
  */
 export function storyNightMends(content: string): "full" | "half" | undefined {
-  if (/\[mend:/i.test(content)) return undefined;
+  if (/\[mend:/i.test(content) || upInTheNight(content)) return undefined;
   const newDay = [...content.matchAll(NEW_DAY)].length > 0;
   const days = [...content.matchAll(/\[world:[^\]]*\bdays\s*=\s*"?(\d+(?:\.\d+)?)/gi)].reduce(
     (sum, [, count]) => sum + Number(count),
@@ -146,7 +155,7 @@ export function storyNewDayLag(
   clock: { day: number; hour: number; minute: number },
   rested = false,
 ): number {
-  if (from.hour < (rested ? 17 : 5) || ![...content.matchAll(NEW_DAY)].length) return 0;
+  if (from.hour < (rested ? 17 : 5) || ![...content.matchAll(NEW_DAY)].length || upInTheNight(content)) return 0;
   const small = clock.day === from.day + 1 && clock.hour < 5 && from.hour >= 12;
   if (clock.day !== from.day && !small) return 0;
   const morning = (small ? 0 : 1440) + 7 * 60 - clock.hour * 60 - clock.minute;

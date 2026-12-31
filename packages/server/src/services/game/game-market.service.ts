@@ -27,7 +27,7 @@ import {
   type WorldLedgerEntry,
   worldLedgerCarry,
   worldWareTrade,
-  marinaraLegacyGearFor,
+  marinaraStoryGearFor,
   type MarinaraItemPlace,
   type WorldWareTrade,
 } from "@marinara-engine/shared";
@@ -349,7 +349,7 @@ export function marketWithEverydayWares(
     quote: (request) => {
       const quote = quoter.quote(request);
       if (quote.ok || quote.reason !== "unknown-item") return quote;
-      const gear = place ? marinaraLegacyGearFor(request.item, 1, place) : undefined;
+      const gear = place ? marinaraStoryGearFor(request.item, 1, place) : undefined;
       if (gear) return quoter.quote({ ...request, item: gear.name });
       const days = EVERYDAY_WARES[worldWareTrade(request.item)];
       if (!days) return quote;

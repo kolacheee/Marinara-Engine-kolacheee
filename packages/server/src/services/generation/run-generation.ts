@@ -12806,7 +12806,7 @@ export function createGenerationRunner(
           // A game with no ruleset has its setting kit's market.
           const turnKitItems =
             chatMode === "game" && !input.impersonate && chatMeta.gameRuleset == null
-              ? worldKitItems(marinaraGameWorldKit(chatMeta))
+              ? worldKitItems(marinaraGameWorldKit(chatMeta, true))
               : undefined;
           const turnMarket =
             chatMode === "game" && !input.impersonate && turnGameRuleset?.status === "ok"

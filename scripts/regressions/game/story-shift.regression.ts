@@ -175,6 +175,11 @@ const arrived = '[world: days="2"][place: name="Longling" day="new"] The gate st
 assert.equal(storyNightAfterArrival(arrived), false, "a new day on arrival is the walk's own");
 assert.equal(storyNightMends(arrived), "half", "two nights on the road, nobody said to have slept");
 assert.equal(storyNightMends('[world: days="5" result="ok"] The week goes by.'), "full", "wounds do not wait a week");
+const marched =
+  '[world: hours="11" result="ok"] You carry Kessa through a sleeping land. It is 3:49 in the morning at the gate. [place: name="West Gate" day="new"]';
+assert.equal(storyNightMends(marched), undefined, "a night marched through mends nobody (playtest N50)");
+assert.equal(storyNewDayLag(marched, { day: 2, hour: 16, minute: 49 }, { day: 3, hour: 3, minute: 49 }), 0);
+assert.equal(storyNightMends(marched.replace("You carry", "You wake after you carry")), "full");
 assert.equal(storyNightMends('[world: hours="6"] The afternoon goes by.'), undefined);
 assert.equal(storyNightMends(`${inn}[mend: who="Lin" amount="4"]`), undefined, "the reply said itself who mends");
 assert.equal(storyHoursAfterDays('[world: hours="2"]'), 0);

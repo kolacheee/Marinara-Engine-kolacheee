@@ -13277,7 +13277,8 @@ function GameSurfaceComponent({
           tracks.find((one) => one.id === buy.track)?.label ?? pools.find((one) => one.key === buy.pool)?.label ?? "";
         return localizeUi(buy.reroll ? "game.choices.payForNewRoll" : "game.choices.payForSuccess", {
           cost,
-          counter,
+          // ("Pay 1 Fate Points" is one point)
+          counter: cost === 1 ? counter.replace(/\b(Point|Die|Token)s$/u, "$1") : counter,
           buy: buy.label,
           skill: result.skill,
         });

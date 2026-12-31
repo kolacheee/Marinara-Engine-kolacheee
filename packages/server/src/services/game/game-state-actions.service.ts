@@ -13,6 +13,7 @@ import {
   rulesetRestMinutes,
   gameDungeonMapFromMetadata,
   type GameNpc,
+  lastGamePlace,
 } from "@marinara-engine/shared";
 import {
   resolveChatSkillCheck,
@@ -206,7 +207,8 @@ export function createGameStateActions(db: DB) {
             messageId: snap.messageId,
             label: validatedState === "combat" ? "Combat started" : "Combat ended",
             triggerType: validatedState === "combat" ? "combat_start" : "combat_end",
-            location: snap.location,
+            // (a reply can leave one place and meet the foe at the next)
+            location: (last && lastGamePlace([last.content])?.name) || snap.location,
             gameState: validatedState,
             weather: snap.weather,
             timeOfDay: snap.time,
