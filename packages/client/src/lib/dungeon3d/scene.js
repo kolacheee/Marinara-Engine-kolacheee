@@ -126,7 +126,7 @@ export function dungeonLook(setId, setting, style) {
  */
 /** A spray-painted word or tag on a canvas, cached by text and colour (round-2 wasteland panel: graffiti should read
  *  as words: warnings, claims, trade, names). */
-const TAGS = ['KEEP OUT', 'NO WATER', 'DOGS', 'TRADE ->', 'WE LIVE', 'ROT', 'SKAV', 'GONE N', 'BURN IT', 'X 3', 'ASH CREW', 'MINE'];
+const TAGS = ['KEEP OUT', 'NO WATER', 'DOGS', 'TRADE ->', 'WE LIVE', 'ROT', 'SKAV', 'GONE N', 'BURN IT', 'X 3', 'ASH CREW', 'MINE', 'DEAD END', 'NO FOOD', 'RAD!', 'MARA <3 JED', 'TOLL', 'LOOTED', 'SICK', 'TURN BACK', 'GOD LEFT', 'HELP', 'SAFE ->', 'SHOOT', 'RUST KINGS', 'NOT HERE', 'BOOM', '2 DAYS', 'JAX', 'CLEAN H2O ->', 'WHO WAITS', 'OURS', 'SORRY', 'NO GAS', 'RATS', 'END IS', 'REMEMBER', 'KILLROY'];
 const tagCache = new Map();
 function sprayTag(rr) {
   const text = TAGS[Math.floor(rr() * TAGS.length)], col = ['#e5398c', '#2fb6e8', '#f2d635', '#1a1a1a', '#e8e4d8', '#c83a2a'][Math.floor(rr() * 6)], key = text + col;

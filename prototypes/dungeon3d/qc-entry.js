@@ -23,6 +23,7 @@ if (Q.get('plan')) {
   const setId = Q.get('set') || 'cave_rock';
   if (Q.get('floor') || Q.get('floors')) kept = S.gameDungeonMapForFloor({ setId, name: Q.get('name') || 'Site', siteSeed: n('seed', 1), floor: n('floor', 1), floors: n('floors', 2), id: 'qc', size: Q.get('size') || 'medium' });
   else kept = S.gameDungeonMapFromDungeon(S.generateDungeonMap(setId, n('seed', 1), Q.get('size') || 'medium'), 'Site', 'qc');
+  { const st = Q.get('setting') || '', period = /^wuxia/.test(st) ? 'eastern' : /^the_1920s/.test(st) ? 'twenties' : /^modern/.test(st) ? 'modern' : /^post_apo/.test(st) ? 'wasteland' : null; if (period) kept = { ...kept, period }; }
   map = S.dungeonFromGameDungeonMap(kept);
 }
 const set = S.DUNGEON_SETS.find((s) => s.id === map.set);
@@ -33,7 +34,7 @@ for (let y = 0; y < map.height; y++) { let r = ''; for (let x = 0; x < W; x++) {
   r += map.entrance.x === x && map.entrance.y === y ? 'E' : linkAt.has(i) ? 'L' : trapAt.has(i) ? 'T' : p >= 0 ? String(p) : g === 'wall' ? '#' : g === 'liquid' ? '~' : g === 'floor' ? '.' : ' '; } rows.push(r.replace(/\s+$/, '')); }
 const names = kept.roomInfo || [];
 const legend = [`set ${map.set} (${set?.label}) seed ${map.seed} ${W}x${map.height}`, `floor: ${set?.floor}; walls: ${set?.wall}; liquid: ${set?.liquid}`,
-  'props: ' + (set?.props || []).map((p, i) => `${i}=${p}`).join(', '), ...(info.levels ? ['levels (top to bottom):', ...info.levels, `this level: ${info.level} (entry level ${info.entry})`] : []),
+  'props: ' + (set?.props || []).map((p, i) => `${i}=${p}`).join(', '), 'game master words: ' + S.dungeonMapWords(map).slice(0, 600), ...(info.levels ? ['levels (top to bottom):', ...info.levels, `this level: ${info.level} (entry level ${info.entry})`] : []),
   'rooms (x,y,w,h):', ...map.rooms.map((r, i) => `  ${i + 1}. ${names[i] ? names[i].name + ' [' + names[i].use + (names[i].heart ? ', heart' : '') + ']' : 'area'} at ${r.x},${r.y} ${r.w}x${r.h}`),
   ...(kept.links?.length ? ['links: ' + kept.links.map((l) => `${l.kind} to level ${l.level} at ${l.x},${l.y}`).join('; ')] : []),
   ...(kept.locks?.length ? ['locks: ' + kept.locks.map((l) => `${l.x},${l.y}`).join('; ')] : []),

@@ -1116,6 +1116,20 @@ function periodTemplate(style: PeriodStyle, template: SiteTemplateId, seed: numb
   for (const [spec, weight] of list) if ((roll -= weight) < 0) return spec;
   return list[list.length - 1]![0];
 }
+/** Rooms a later building's leftover spaces become once its spare list is used up, each once. */
+const PERIOD_LEFTOVER_ROOMS: readonly SiteSpare[] = [
+  ["Back passage", 1, []],
+  ["Utility room", 1, [CHEST]],
+  ["Lumber room", 2, [CHEST]],
+  ["Disused room", 2, []],
+  ["Janitor's closet", 1, [SHELF]],
+  ["Records store", 2, [SHELF]],
+  ["Old darkroom", 1, [T]],
+  ["Fuse room", 1, []],
+  ["Sealed room", 2, []],
+  ["Workroom", 2, [T]],
+];
+
 const PERIOD_SPARE_ROOMS: Record<SiteTemplateId, Record<"top" | "up" | "ground" | "below", readonly SiteSpare[]>> = {
   manor: {
     top: [["Box room", 1, [CHEST]]],
@@ -2071,10 +2085,14 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
       level.inset ? "top" : level.depth > 0 ? "up" : level.depth < 0 ? "below" : "ground"
     ];
   const used = new Map<string, number>();
+  // names the plan already put on this level count as used: no second boiler room or bathroom (round-3 panel)
+  for (const each of owner.values()) used.set(siteBaseName(each.name), 1);
   const sizes = { 1: 12, 2: 28, 3: 55 } as const;
   for (const { n } of [...free()].sort((p, q) => area(q.n) - area(p.n))) {
     const fresh = pool.filter(([name]) => !used.has(name));
-    const choices = fresh.length ? fresh : pool;
+    // the list used up: a later building's leftover space is a plain back room of its own, never "Store room 4"
+    const LEFT = plan.style && plan.style !== "eastern" ? PERIOD_LEFTOVER_ROOMS.filter(([name]) => !used.has(name)) : [];
+    const choices = fresh.length ? fresh : LEFT.length ? LEFT : pool;
     const [name, size, furniture] = choices.reduce((best, each) =>
       Math.abs(Math.log(area(n) / sizes[each[1]])) < Math.abs(Math.log(area(n) / sizes[best[1]])) ? each : best,
     );
