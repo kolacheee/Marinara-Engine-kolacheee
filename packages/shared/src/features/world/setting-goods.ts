@@ -6,6 +6,7 @@
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import { gameWorldKitFromMetadata, type WorldKit } from "../../schemas/world-kit.schema.js";
 import { worldKitItems } from "./kit-items.js";
+import { WORLD_SHOP_PAYS } from "./market.js";
 import { WORLD_STARTER_KITS } from "./starter-kits.js";
 import { worldMealPrice } from "./supplies.js";
 
@@ -92,6 +93,9 @@ function withSettingMarket(definition: RulesetDefinition, kit: WorldKit): Rulese
           { id: "dear", label: "dear", times: 1.5 },
         ],
         places,
+        // The story's shops buy what the map's do: every sale was refused, and the story counted out the coins all the
+        // same (Pathfinder playtest N34, 2026-12-31).
+        buyBack: WORLD_SHOP_PAYS,
         ...(sold.length ? { sold } : {}),
         ...(never.length ? { unsold: never.map((one) => ({ rarity: one.id })) } : {}),
       },

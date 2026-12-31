@@ -213,6 +213,10 @@ export function worldMarketAfterSale(
   return { ...market, [sale.townId]: town };
 }
 
+/** What a shop gives for a thing, as a share of its price: on the map's counter from here up with practice in trade, and
+ *  in the story as it is. */
+export const WORLD_SHOP_PAYS = 0.6;
+
 /** What a settlement pays for the next pieces of a good, in days of food, for the whole lot. Each piece already on the
  *  shelves takes 4% off the next, down to a third; a seller practised in trade gets a better share. */
 export function worldMarketPays(args: {
@@ -227,7 +231,7 @@ export function worldMarketPays(args: {
   trade?: number;
 }): number {
   const asked = args.taste?.wants.includes(args.item) ? WANTED : args.taste?.plenty.includes(args.item) ? PLENTY : 1;
-  const share = 0.6 + 0.04 * (Math.min(GAME_LIFE_SKILL_MAX, Math.max(1, args.trade ?? 1)) - 1);
+  const share = WORLD_SHOP_PAYS + 0.04 * (Math.min(GAME_LIFE_SKILL_MAX, Math.max(1, args.trade ?? 1)) - 1);
   const each = args.worth * asked * share * (args.quality ? GAME_QUALITY_WORTH[args.quality].sells : 1);
   let sum = 0;
   for (let i = 0; i < args.count; i++) sum += each * Math.max(1 / 3, 1 - 0.04 * (args.stock + i));

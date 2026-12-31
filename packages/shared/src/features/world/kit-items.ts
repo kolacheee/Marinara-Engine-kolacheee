@@ -6,6 +6,7 @@
 import type { RulesetCatalogEntry, RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
 import { worldSupplyShopGoods, worldVehicleShopGoods } from "./supplies.js";
+import { WORLD_SHOP_PAYS } from "./market.js";
 import { worldToolShopGoods } from "./tools.js";
 
 /** The one catalog a kit's shop is, and the one coin family its money is. */
@@ -87,7 +88,13 @@ export function worldKitItems(kit: WorldKit | null | undefined): WorldKitItems |
       currencies: [{ id: WORLD_KIT_MONEY_FAMILY, label: kit.money.label, units }],
       // A kit with money and no shop pays and earns, but has no market to buy from.
       ...(shop.length > 0
-        ? { market: { prices: [{ id: "fair", label: "fair", times: 1, default: true as const }], places } }
+        ? {
+            market: {
+              prices: [{ id: "fair", label: "fair", times: 1, default: true as const }],
+              places,
+              buyBack: WORLD_SHOP_PAYS,
+            },
+          }
         : {}),
       // The Game Master's own plain items stay as they are in a game with no ruleset; it invents none.
       propose: false,

@@ -97,6 +97,8 @@ interface Flow {
   /** What was already paid for on this roll, and who has said no to more. */
   paid: string[];
   passed: string[];
+  /** A foe that has already bettered this throw while it was winning: it does not pile on more. */
+  pressed?: string;
 }
 
 type Job =
@@ -2161,8 +2163,13 @@ export class RulesetCyaProvider implements CyaProvider {
       if (!unit || unit.out || flow.passed.includes(unit.id)) continue;
       const options = this.spends(ctx, flow, unit, now);
       if (!options.length) continue;
+      // One that has the better of it betters it once at most: an opening imp spent three on a hit it had won by far
+      // (Fate playtest N35, 2026-12-31).
+      const winning = (now.stands === "actor") === (unit === actor) && now.stands !== "tie";
+      if (unit.side === "foe" && winning && flow.pressed === unit.id) continue;
       const free = options.find((one) => one.free);
       const pays = unit.side === "foe" && options.find((one) => one.id.startsWith("invoke~"));
+      if (unit.side === "foe" && winning && (free || pays)) flow.pressed = unit.id;
       ctx.ask({
         unit: unit.id,
         kind: "spend",

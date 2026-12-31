@@ -47,6 +47,7 @@ import {
   rulesetTrackNamed,
   rulesetRestNamed,
 } from "./live-state.js";
+import { settleRulesetSheetWounds } from "./sheet-wounds.js";
 import { rulesetSheetDead } from "./combat-bridge.js";
 import { rulesetDyingTally, settleRulesetSheetDying, type RulesetDyingTally } from "./sheet-dying.js";
 import { applyRulesetPrepare, rulesetPreparableEntry } from "./prepare.js";
@@ -725,6 +726,12 @@ export function applySheetCommandTags(
    *  stable the full successes make, and stable lost again. */
   const settleDying = (card: SheetCommandCard, op: RulesetSheetOp, before: unknown, result: RulesetSheetOpResult) => {
     if (dying?.kind === "value") return settleDyingValue(card, op, before, result);
+    if (result.ok && !dying) {
+      const wounds = settleRulesetSheetWounds(ctx.definition, card.build, before, result.live, op, card.items);
+      if (wounds.live === result.live) return result;
+      store(normalizeCharacterLookupName(card.name), wounds.live);
+      return { ...result, live: wounds.live, now: [result.now, ...wounds.said].join("; ") };
+    }
     // By how far below 0 (1.893): nothing is counted while they lie there, so nothing settles.
     if (!result.ok || !dying || dying.kind === "steps") return result;
     let state = result.live;

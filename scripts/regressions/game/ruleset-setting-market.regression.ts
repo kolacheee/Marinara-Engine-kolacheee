@@ -57,4 +57,11 @@ assert.equal(at(least, cheap.label), "sold");
 assert.equal(at(least, dear.label), "not-here");
 assert.equal(at(most, dear.label), "sold");
 assert.notEqual(at(least, rare.label), "sold");
+// They buy it back too, for less, also where they do not stock it themselves (Pathfinder playtest N34, 2026-12-31).
+const back = rulesetMarketQuoter(sold, book, rulesetMarketPlace(market, least)!, () => true).sale({
+  item: dear.label,
+  count: 1,
+  stacks: [],
+});
+assert.ok(back.ok && back.worth > 0 && market.buyBack! < 1);
 console.log("ruleset setting market: ok");

@@ -13309,8 +13309,13 @@ function GameSurfaceComponent({
       return;
     }
 
-    setActiveQte({ ...queuedQte.qte, deadline: Date.now() + queuedQte.qte.timer * 1000 });
-    setQueuedQte(null);
+    // Only once the reply stays read: as it comes in, it can count as read for a moment at the last one's page, and the
+    // event ran out over an unread story (Call of Cthulhu playtest N35, 2026-12-31).
+    const settled = setTimeout(() => {
+      setActiveQte({ ...queuedQte.qte, deadline: Date.now() + queuedQte.qte.timer * 1000 });
+      setQueuedQte(null);
+    }, 500);
+    return () => clearTimeout(settled);
   }, [
     activeChatId,
     queuedQte,
