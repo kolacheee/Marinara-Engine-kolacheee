@@ -1642,7 +1642,11 @@ export function createOverworld(db: DB) {
     // a short way out of a town: the party is still near the town it left, not whichever other place lies a cell closer
     const closest = worldPlaceNearest(world.world.places, spot);
     const near =
-      wild && stood && closest && Math.hypot(stood.at.x - spot.x, stood.at.y - spot.y) <= Math.hypot(closest.at.x - spot.x, closest.at.y - spot.y) + 2
+      wild &&
+      stood &&
+      closest &&
+      Math.hypot(stood.at.x - spot.x, stood.at.y - spot.y) <=
+        Math.hypot(closest.at.x - spot.x, closest.at.y - spot.y) + 2
         ? stood
         : closest;
     if (!near) return;
