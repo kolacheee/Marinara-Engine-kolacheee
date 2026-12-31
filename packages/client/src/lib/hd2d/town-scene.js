@@ -305,6 +305,17 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // court cells more than three from the hall go back to open garden ground
   if (XK?.paper && (P.rank | 0) === 0 && P.gen2 && P.apr) for (const b of P.gen2.buildings) { if (!b.apron || b.apron === 'market' || b.apron === 'tenter') continue;
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = I(x, y); if (P.apr[i] !== b.id || P.g[i] !== 'yardC') continue; const dx = Math.max(b.x0 - x, x - (b.x0 + b.W - 1), 0), dy = Math.max(b.y0 - y, y - (b.y0 + b.H - 1), 0); if (Math.max(dx, dy) > 3) { P.g[i] = 'yard'; P.apr[i] = -1; } } }
+  // a lane that leads nowhere goes back to grass (modern panels r12-r14 2026-12-31: lanes and paved strips ending in open grass): a way cell with one way
+  // neighbour or none, no house, plot or building beside it and off the map's edge is pruned, again and again until every stub is gone
+  if (P.gen2) { const PR = new Set(['lane', 'alley', 'street', 'road']), WY = new Set(['lane', 'alley', 'street', 'road', 'main', 'square', 'bridge', 'quay', 'gate']), HS = new Set(['lot', 'bld', 'court', 'wall', 'yardC']);
+    for (let pass = 0; pass < 40; pass++) { let n = 0;
+      for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { const i = I(x, y); if (!PR.has(P.g[i])) continue; let w = 0, h = false;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = P.g[I(x + dx, y + dy)]; if (WY.has(k)) w++; if (HS.has(k)) h = true; }
+        if (w <= 1 && !h) { P.g[i] = 'yard'; n++; } }
+      if (!n) break; } }
+  // a churchyard is a few grave rows wider than its church (1920s and modern panels r13-r14 2026-12-31: a village churchyard bigger than the village centre)
+  if (!XK?.paper && P.gen2 && P.apr) for (const b of P.gen2.buildings) { if (b.apron !== 'burial') continue; const lim = (P.rank | 0) === 0 ? 2 : 3;
+    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = I(x, y); if (P.apr[i] !== b.id || P.g[i] !== 'yardC') continue; const dx = Math.max(b.x0 - x, x - (b.x0 + b.W - 1), 0), dy = Math.max(b.y0 - y, y - (b.y0 + b.H - 1), 0); if (Math.max(dx, dy) > lim) { P.g[i] = 'yard'; P.apr[i] = -1; } } }
   const GT = { cliff: 'grass', main: 'setts', road: 'path', street: 'cobble', alley: 'cobble', lane: 'dirt', square: 'pave', yard: 'grass', yardC: 'grass', out: 'grass', lot: 'dirt', church: 'pave', guild: 'pave', wall: 'dirt', bridge: 'floor_wood', ditch: 'water', river: 'water', stream: 'water', sea: 'sea', quay: 'setts', pier: 'floor_wood', beach: 'sand', field: 'field', works: 'dirt', spoil: 'dirt', bld: 'pave', court: 'pave' };
   if (LAKE) GT.beach = 'path';
   // a village is a green with dirt lanes, not a paved little town; a churchyard is grass (town panel 2026-12-31)
@@ -1870,7 +1881,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
         let bd = 1e9; const fx = b.x0 + b.W / 2, fy = b.y0 + b.H / 2; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = I(x, y); if (P.apr[i] !== b.id || P.g[i] !== 'yardC') continue;
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (!inG(nx, ny) || P.apr[I(nx, ny)] === b.id || P.bid[I(nx, ny)] === b.id || !WAYK.has(at(nx, ny))) continue; const d = Math.hypot(x + .5 - fx, y + .5 - fy) + (dy !== 0 ? Math.abs(x + .5 - fx) : Math.abs(y + .5 - fy)) * 2; if (d < bd) { bd = d; eg = [x, y, dx, dy]; } } }
         // no way touches the court (eastern panel r10: a compound behind a row of houses had no gate): the gate opens onto the nearest open ground instead
-        if (!eg && EW) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = I(x, y); if (P.apr[i] !== b.id || P.g[i] !== 'yardC') continue;
+        if (!eg && (EW || b.apron === 'burial')) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = I(x, y); if (P.apr[i] !== b.id || P.g[i] !== 'yardC') continue;
           for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, nk = at(nx, ny); if (!inG(nx, ny) || P.apr[I(nx, ny)] === b.id || P.bid[I(nx, ny)] === b.id || !['yard', 'out', 'green', 'field'].includes(nk)) continue; const d = Math.hypot(x + .5 - fx, y + .5 - fy); if (d < bd) { bd = d; eg = [x, y, dx, dy]; } } } }
       for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = I(x, y); if (P.apr[i] !== b.id || P.g[i] !== 'yardC') continue; cs.push([x, y]);
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (!inG(nx, ny) || P.apr[I(nx, ny)] === b.id || P.bid[I(nx, ny)] === b.id) continue; const nk = at(nx, ny);
@@ -1878,6 +1889,16 @@ function* raiseWorld(spec, day, season, arriveAt) {
           const t = .26, [x0, z0, x1, z1] = dx > 0 ? [x + 1 - t, y, x + 1, y + 1] : dx < 0 ? [x, y, x + t, y + 1] : dy > 0 ? [x, y + 1 - t, x + 1, y + 1] : [x, y, x + 1, y + t];
           group(() => { if (EW) { cube('plaster_cream', x0, 0, z0, x1, 1.75, z1, 32, 32, ''); cube('roof_slate', x0 - .06, 1.75, z0 - .06, x1 + .06, 1.9, z1 + .06, 32, 32, ''); return; } cube(b.apron === 'burial' ? 'ashlar_dark' : 'stone', x0, 0, z0, x1, .8, z1, 64, 64, 'b'); cube('stone', x0 - .03, .8, z0 - .03, x1 + .03, .9, z1 + .03, 32, 32, ''); }); solids.push([x0, z0, x1, z1]); } }
       if (!cs.length) continue;
+      // a churchyard's gate is a lychgate, a little roofed gate, and a flagged path runs from it to the church door (1920s and modern panels r13-r14 2026-12-31: no gate, no path)
+      if (!EW && b.apron === 'burial' && eg) { const [gx, gy, dx, dy] = eg, dr = (b.doors || [])[0], inA = (x, y) => inG(x, y) && P.apr[I(x, y)] === b.id && P.g[I(x, y)] === 'yardC';
+        group(() => { const ns = dy !== 0, e = ns ? gy + (dy > 0 ? 1 : 0) : gx + (dx > 0 ? 1 : 0);
+          for (const t of [.08, .92]) { const [px, pz] = ns ? [gx + t, e] : [e, gy + t]; cube('wood', px - .06, 0, pz - .06, px + .06, 1.5, pz + .06, 32, 32, ''); }
+          if (ns) { cube(snow ? 'roof_snow' : 'roof_slate', gx - .15, 1.5, e - .4, gx + 1.15, 1.62, e + .4, 32, 32, ''); cube('roof_slate', gx - .15, 1.62, e - .06, gx + 1.15, 1.8, e + .06, 32, 32, ''); }
+          else { cube(snow ? 'roof_snow' : 'roof_slate', e - .4, 1.5, gy - .15, e + .4, 1.62, gy + 1.15, 32, 32, ''); cube('roof_slate', e - .06, 1.62, gy - .15, e + .06, 1.8, gy + 1.15, 32, 32, ''); } });
+        if (dr) { let x = gx, y = gy; const seen = new Set(); for (let k = 0; k < 40; k++) { seen.add(I(x, y)); cube('flags', x + .3, 0, y + .3, x + .7, .05, y + .7, 32, 32, ''); if (Math.abs(x - dr.x) + Math.abs(y - dr.y) <= 1) break;
+            const sx = Math.sign(dr.x - x), sy = Math.sign(dr.y - y); let nx = x, ny = y; if (sx && inA(x + sx, y) && !seen.has(I(x + sx, y))) nx += sx; else if (sy && inA(x, y + sy) && !seen.has(I(x, y + sy))) ny += sy; else break;
+            cube('flags', Math.min(x, nx) + .3, 0, Math.min(y, ny) + .3, Math.max(x, nx) + .7, .05, Math.max(y, ny) + .7, 32, 32, ''); x = nx; y = ny; }
+          b._path = seen; } }
       if (EW && eg) { const [gx, gy, dx, dy] = eg, ns = dy !== 0, ez = gy + (dy > 0 ? 1 : 0), ex = gx + (dx > 0 ? 1 : 0);   // the gateway: plastered piers, red leaves standing open, a little tiled roof over it
         group(() => { if (ns) { for (const px of [gx - .12, gx + .9]) cube('plaster_cream', px, 0, ez - .2, px + .22, 2.3, ez + .2, 32, 32, ''); cube('cloth_red', gx + .1, 1.95, ez - .12, gx + .9, 2.15, ez + .12, 16, 16, ''); for (const [px, s2] of [[gx + .1, 1], [gx + .9, -1]]) cube('cloth_red', Math.min(px, px + s2 * .05), 0, ez - .02 - (dy > 0 ? 0 : .38), Math.max(px, px + s2 * .05), 1.9, ez + .02 + (dy > 0 ? .38 : 0), 16, 16, ''); cube(snow ? 'roof_snow' : 'roof_slate', gx - .35, 2.3, ez - .5, gx + 1.35, 2.48, ez + .5, 32, 32, ''); cube('roof_slate', gx - .35, 2.48, ez - .08, gx + 1.35, 2.6, ez + .08, 32, 32, ''); solids.push([gx - .12, ez - .2, gx + .1, ez + .2], [gx + .9, ez - .2, gx + 1.12, ez + .2]); }
           else { for (const pz of [gy - .12, gy + .9]) cube('plaster_cream', ex - .2, 0, pz, ex + .2, 2.3, pz + .22, 32, 32, ''); cube('cloth_red', ex - .12, 1.95, gy + .1, ex + .12, 2.15, gy + .9, 16, 16, ''); cube(snow ? 'roof_snow' : 'roof_slate', ex - .5, 2.3, gy - .35, ex + .5, 2.48, gy + 1.35, 32, 32, ''); cube('roof_slate', ex - .08, 2.48, gy - .35, ex + .08, 2.6, gy + 1.35, 32, 32, ''); solids.push([ex - .2, gy - .12, ex + .2, gy + .1], [ex - .2, gy + .9, ex + .2, gy + 1.12]); } }); }
@@ -1894,7 +1915,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       if (crossAt && CH && CH.memorial && b.apron === 'burial') { const [cx, cy] = crossAt; P.chronAt.memorial = [cx + .5, cy + .5]; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; cube(k % 2 ? 'fl_g' : 'fl_r', cx + .5 + Math.cos(a) * .16 - .04, 1.45, cy + .5 + Math.sin(a) * .16 - .04, cx + .5 + Math.cos(a) * .16 + .04, 1.55, cy + .5 + Math.sin(a) * .16 + .04, 16, 16, ''); }
         for (const [ox, oz, k] of [[.2, .95, 'fl_y'], [.55, .98, 'fl_w'], [.78, .92, 'fl_r']]) cube(k, cx + ox - .07, 0, cy + oz - .04, cx + ox + .07, .1, cy + oz + .06, 16, 16, ''); }
       for (const [x, y] of cs) { if (ring(x, y) || dn(x, y) || crossAt && Math.abs(x - crossAt[0]) <= 1 && Math.abs(y - crossAt[1]) <= 1) continue;
-        if (b.apron === 'burial') { if ((x - mx) % 2 || (y - my) % 2 || rr() > .8) continue; const k = rr(), gx = x + .2 + rr() * .2, gz = y + .25;
+        if (b.apron === 'burial') { if ((y - my) % 2 || (b._path && b._path.has(I(x, y))) || rr() > .85) continue;   /* rows of graves across the whole yard, the path kept clear (1920s panel r14 2026-12-31: graves only along the wall) */ const k = rr(), gx = x + .2 + rr() * .2, gz = y + .25;
           if (k < .3) cube('soil', gx, 0, gz, gx + .55, .14, gz + .34, 32, 32, 'b');   // a fresh mound, low enough to step over
           else if (k < .82 && STELE) { cube('soil', gx, 0, gz, gx + .55, .1, gz + .34, 32, 32, 'b'); cube('ashlar_dark', gx + .12, 0, gz - .07, gx + .44, .62, gz + .03, 64, 64, ''); solids.push([gx + .1, gz - .09, gx + .46, gz + .05]); }
           else if (k < .82) { cube('soil', gx, 0, gz, gx + .55, .1, gz + .34, 32, 32, 'b'); cube('wood', gx + .23, 0, gz - .07, gx + .33, .9, gz + .03, 32, 32, ''); cube('wood', gx + .08, .58, gz - .07, gx + .48, .68, gz + .03, 32, 32, ''); solids.push([gx + .2, gz - .09, gx + .36, gz + .05]); }   // a wooden cross at the head

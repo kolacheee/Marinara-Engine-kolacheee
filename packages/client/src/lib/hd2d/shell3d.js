@@ -125,6 +125,13 @@ export function buildShell(b, pl, X) {
     if (X.flat && !(tower && /worship|see|abbey/.test(b.role)) && X.era !== 'twenties') {   // 1920s panel 2026-12-31: churches, chapels and the town hall keep pitched roofs   // a setting's flat roof behind a parapet
       cube(snow ? 'roof_snow' : 'roof_flat', X0, Hh - .02, Z0, X1, Hh + .03, Z1, 64, 64, '');
       for (const [a0, a1, c0, c1] of [[X0 - .02, X1 + .02, Z0 - .02, Z0 + .1], [X0 - .02, X1 + .02, Z1 - .1, Z1 + .02], [X0 - .02, X0 + .1, Z0, Z1], [X1 - .1, X1 + .02, Z0, Z1]]) cube('parapet', a0, Hh, c0, a1, Hh + .32, c1, 32, 32, '');
+      // a big flat roof is busy (cyber panels r13-r14 2026-12-31: a huge low box with a bare walled roof read as an empty walled yard): plant boxes, tanks, skylights and a dish
+      if (X.kitName && lx * lz > 18 && !snow) { let k = (b.id ?? 0) * 7 + 3; const nx = Math.max(1, Math.floor(lx / 2.6)), nz = Math.max(1, Math.floor(lz / 2.6));
+        for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { k = (k * 31 + 7) % 97; const cx = X0 + (i + .5) * lx / nx, cz = Z0 + (j + .5) * lz / nz, t = k % 5;
+          if (t === 0) cube('iron', cx - .45, Hh, cz - .35, cx + .45, Hh + .5, cz + .35, 32, 32, 'b');
+          else if (t === 1) geo('lead', new THREE.CylinderGeometry(.35, .35, .7, 10), new THREE.Matrix4().makeTranslation(cx, Hh + .35, cz));
+          else if (t === 2) cube(day ? 'glass' : 'glass_lit', cx - .6, Hh + .02, cz - .4, cx + .6, Hh + .12, cz + .4, 16, 16, '');
+          else if (t === 3) { cube('iron', cx - .05, Hh, cz - .05, cx + .05, Hh + .6, cz + .05, 16, 16, ''); geo('plaster_white', new THREE.SphereGeometry(.32, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(-1), new THREE.Matrix4().makeTranslation(cx, Hh + .65, cz)); } } }
       roofs.push({ X0, X1, Z0, Z1, Hh, top: () => Hh }); continue; }
     const alongX = lx >= lz, half = (alongX ? lz : lx) / 2, rise = Math.min(b.role === 'see' || b.role === 'abbey' ? 3.4 : 2.6, half * (b.role === 'worship' || b.role === 'see' || b.role === 'abbey' ? 1.0 : .85)), ov = .22, ey = Hh - .12;
     if (alongX) { const mz = (Z0 + Z1) / 2, a = V(X0 - ov, ey, Z1 + ov), bb = V(X1 + ov, ey, Z1 + ov), c = V(X1 + ov, Hh + rise, mz), dd = V(X0 - ov, Hh + rise, mz), e = V(X1 + ov, ey, Z0 - ov), f = V(X0 - ov, ey, Z0 - ov);
@@ -190,7 +197,7 @@ export function buildShell(b, pl, X) {
     entries.push({ side: s, at: [px + nx * .35, pz + nz * .35], n: [nx, nz] }); }
   // a setting's plain walls: a long blank run of outside wall gets windows of its own (the plan lights only its rooms' needs, and
   // a flank of four bare cells on a street reads as a dead slab: town audit #6); never across a door, a window or a party wall
-  if (X.kitName && X.plainWalls && !X.paper) pl.floors.forEach((F, fi) => { const have = new Set((F.windows || []).filter((wn) => !wn.e && wn.side).map((wn) => wn.side + wn.i));
+  if (X.kitName && X.plainWalls && !X.paper && !/worship|chapel|see|abbey/.test(b.role || "")) pl.floors.forEach((F, fi) => { const have = new Set((F.windows || []).filter((wn) => !wn.e && wn.side).map((wn) => wn.side + wn.i));
     const fill = (s, i) => { const [u, v] = s === 'f' ? [(i + .5) * sx, 0] : s === 'b' ? [(i + .5) * sx, d] : s === 'l' ? [0, (i + .5) * sy] : [w, (i + .5) * sy];
       const ix = s === 'f' || s === 'b' ? i : s === 'l' ? 0 : Wi - 1, iy = s === 'f' ? 0 : s === 'b' ? Di - 1 : i; if (top[iy * Wi + ix] <= fi) return;
       const [nx, nz] = outward(s), [px, pz] = T(u, v); if (X.out && !X.out(px + nx * .5, pz + nz * .5)) return;
