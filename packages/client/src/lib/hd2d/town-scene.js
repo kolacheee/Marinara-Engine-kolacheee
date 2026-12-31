@@ -1566,6 +1566,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
             seg(sx + Math.sign(ex - sx) * .9, sz, ex, sz); seg(ex, sz, ex, ez - Math.sign(ez - sz) * .5); } }
         solids.push([x0 - .1, z0 - .1, x0 + 2.1, z0 + 2.1]); made++; } } }
   // yards: woodpiles, barrels, washing lines, a well; fences along plot lines
+  /* a well serves a neighbourhood, not one garden (fantasy and scrap panels r20-r22 2026-12-31: two or three well-heads to a yard) */
+  const WELLS = [], wellOK = (x, y) => WELLS.every(([a, b]) => Math.hypot(a - x, b - y) > 10) && !!WELLS.push([x, y]);
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'yard' && !treeCells.some(([a, b]) => a === x && b === y)) {
     const v = r();
     if (P.park && P.park(x, y)) { if (v < .035 && !solids.some((b) => b[0] < x + 1 && b[2] > x && b[1] < y + 1 && b[3] > y)) {   // a bench on the lawn, and nobody's woodpile or washing
@@ -1582,11 +1584,11 @@ function* raiseWorld(spec, day, season, arriveAt) {
       else if (v < .14) { cube('soil', x + .08, gy, y + .1, x + .92, gy + .1, y + .9, 32, 32, ''); for (let k = 0; k < 3; k++) cube(r() < .7 ? 'plant' : 'fl_g', x + .14, gy + .1, y + .18 + k * .26, x + .86, gy + .2 + r() * .08, y + .3 + k * .26, 16, 16, ''); }
       else if (v < .22) { for (let k = 0; k < 3 + Math.floor(r() * 3); k++) { const jx = x + .2 + (k % 3) * .3, jz = y + .3 + Math.floor(k / 3) * .32, h = .3 + r() * .12; geo(r() < .6 ? 'roof_terra' : 'dark', new THREE.CylinderGeometry(.09, .13, h, 10), new THREE.Matrix4().makeTranslation(jx, gy + h / 2, jz)); geo('dark', new THREE.CylinderGeometry(.1, .1, .03, 10), new THREE.Matrix4().makeTranslation(jx, gy + h + .015, jz)); } solids.push([x + .1, y + .2, x + .9, y + .8]); }
       else if (v < .27) { for (const px of [x + .12, x + .88]) cube('wood', px - .025, gy, y + .45, px + .025, gy + 1.3, y + .5, 16, 16, ''); cube('wood', x + .1, gy + 1.25, y + .45, x + .9, gy + 1.29, y + .5, 16, 16, ''); for (let k = 0; k < 3; k++) cube(r() < .5 ? 'cloth_red' : r() < .5 ? 'plant' : 'cloth_linen', x + .2 + k * .24, gy + .8, y + .46, x + .36 + k * .24, gy + 1.25, y + .49, 16, 16, ''); solids.push([x + .1, y + .4, x + .9, y + .55]); }
-      else if (v < .3) place('well', x + .5, y + .5, 0, .8);
+      else if (v < .3) { if (wellOK(x, y)) place('well', x + .5, y + .5, 0, .8); }
       else if (v < .35) place('woodpile', x + .5, y + .5, r() < .5 ? 0 : Math.PI / 2, .9); }
     else if (v < .07) { const turn = r() < .5 ? 0 : Math.PI / 2; if (!XK || XK.roof === 'pitch' || XK.roof === 'shed') place('woodpile', x + .5, y + .5, turn, .9); else place('crate_sacks', x + .5, y + .5, turn, .8); }
     else if (v < .13) place('barrel', x + .35 + r() * .3, y + .4 + r() * .2, r() * 6, .85);
-    else if (v < .16) { if (!XK || XK.roof !== 'flat') place('well', x + .5, y + .5, 0, .8); }
+    else if (v < .16) { if ((!XK || XK.roof !== 'flat') && wellOK(x, y)) place('well', x + .5, y + .5, 0, .8); }
     else if (v < .22 && at(x + 1, y) === 'yard' && (!XK || !XK.noWash)) { // washing line between two posts with cloth
       for (const px of [x + .15, x + 1.85]) cube('beam', px - .03, 0, y + .45, px + .03, 1.55, y + .51, 32, 32, '');
       cube('dark', x + .15, 1.48, y + .475, x + 1.85, 1.49, y + .485, 16, 16, '');
