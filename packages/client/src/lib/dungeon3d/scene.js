@@ -95,6 +95,11 @@ function lookOf(setId, setting, style, map, site) {
     station_hydro: built({ wall: () => owTex('space/hull_t'), wallTint: 0xc8e0d0, floor: () => owTex('cyber_grate'), floorTint: 0x90a098, liquid: 0x4aa040, liquidGlow: .3, amb: [0xc0e0c8, 0x1a2418, .95], lamp: 0xf0ffe8, fog: 0x060a08, cap: 0x1c2420, strips: 0xe070ff, station: true }),
   };
   const look = settingLook({ ...(L[setId] || L.cave_rock) }, setId, setting);
+  if (setId === 'dungeon_sewer') {
+    // a storm drain of today is poured concrete, not old brick (round-6 panel: the storm drain still drew a medieval sewer)
+    if (setting === 'modern_day' || setting === 'post_apocalyptic') Object.assign(look, { wall: () => owTex('concrete'), wallTint: setting === 'modern_day' ? 0xb8bab4 : 0xa09884,
+      floor: () => owTex('concrete_dark'), floorTint: 0x9a9c96, amb: [0x9aa4a8, 0x1c2024, 1.3], cap: 0x34363a });
+  }
   return map ? carvedPalette(look, setId, map.seed) : look;
 }
 
@@ -581,7 +586,7 @@ export async function mountDungeon3d(host, opts) {
     { const crypt = map.set === 'dungeon_crypt', sewer = map.set === 'dungeon_sewer' && !look.land, temple = map.set === 'dungeon_temple';
       const dark = plain(0x0c0a0c, { rough: 1 }), bone = plain(0xd8d0b8, { rough: .9 }), slime = plain(0x3a5a20, { rough: .3 }), cloth = plain(0x8a2a24, { rough: 1 }), rag = plain(0x6a3a30, { rough: 1 }), goldT = plain(0xc8a040, { metal: .6, rough: .4 }),
         vent = plain(0x4a525c, { metal: .6, rough: .5 }), warn = plain(0xe8c020, { rough: .6 }), pipe = plain(0x6a5040, { metal: .5, rough: .6 });
-      if (sewer && east === PERIOD_PROPS.dungeon_sewer) for (const [x, y] of walls) { if (!open(x, y + 1)) continue;   // a storm drain's walls: conduit runs on every face, junction boxes and hazard stencils (round-6 panel)
+      if (sewer && east === PERIOD_PROPS.dungeon_sewer && !/^the_1920s/.test(opts.setting || '')) for (const [x, y] of walls) { if (!open(x, y + 1)) continue;   // a storm drain's walls: conduit runs on every face, junction boxes and hazard stencils (round-6 panel)
         const g = new THREE.Group(); g.position.set(x + .5, 0, y + 1); scene.add(g); onWall(x, y, g);
         box(1, .05, .05, vent, 0, 1.62, .04, g); box(1, .04, .04, vent, 0, 1.5, .04, g);
         const h = hash(x, y, 93); if (h < .22) { box(.34, .42, .14, plain(0x6a7078, { metal: .5, rough: .5 }), 0, 1.15, .07, g); box(.2, .1, .01, warn, 0, 1.26, .145, g); }
@@ -635,7 +640,7 @@ export async function mountDungeon3d(host, opts) {
       const sh = new THREE.Mesh(new THREE.CylinderGeometry(.27, .31, WH - .62, 12), wm(WH)); sh.position.y = .32 + (WH - .62) / 2; sh.castShadow = sh.receiveShadow = true; g.add(sh);
       box(.7, .1, .7, sm, 0, WH - .25, 0, g); box(.86, .2, .86, sm, 0, WH - .1, 0, g); }
     applyCut = (cut) => {
-      walls.forEach(([x, y], i) => { const front = frontOf(x, y, cut) && (!pier.has(I(x, y)) || y - cut <= 2), col = column.has(I(x, y));   // (a pier right in front of the party is cut too: round-6 panel, members hidden) dummy.position.set(x + .5, WH / 2, y + .5); dummy.scale.setScalar(front || col ? 0 : 1); dummy.updateMatrix(); tall.setMatrixAt(i, dummy.matrix);
+      walls.forEach(([x, y], i) => { const front = frontOf(x, y, cut) && (!pier.has(I(x, y)) || y - cut <= 2), col = column.has(I(x, y));   /* (a pier right in front of the party is cut too: round-6 panel, members hidden) */ dummy.position.set(x + .5, WH / 2, y + .5); dummy.scale.setScalar(front || col ? 0 : 1); dummy.updateMatrix(); tall.setMatrixAt(i, dummy.matrix);
         dummy.position.y = STUB / 2; dummy.scale.setScalar(front && !col ? 1 : 0); dummy.updateMatrix(); stub.setMatrixAt(i, dummy.matrix); for (const o of deco.get(I(x, y)) || []) o.visible = !front; });
       dummy.scale.setScalar(1); tall.instanceMatrix.needsUpdate = stub.instanceMatrix.needsUpdate = true;
       for (const [y, g] of colGroups) g.visible = !(y >= cut && y - cut <= 2);
