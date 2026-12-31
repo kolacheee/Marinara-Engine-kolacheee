@@ -5,6 +5,8 @@ import {
   readRulesetBuilderState,
   applyGameInventoryOps,
   gameDungeonMapFromMetadata,
+  gameDungeonWalkFromMetadata,
+  dungeonGatherNodes,
   companyBuildingId,
   companyBuildingsHere,
   companyCartsHere,
@@ -342,7 +344,7 @@ export const actOverworldSchema = z.discriminatedUnion("kind", [
   z
     .object({
       kind: z.literal("gather"),
-      target: z.string().regex(/^g\d+$/),
+      target: z.string().regex(/^[gd]\d+$/),
       by: z.string().max(200).optional(),
       at: overworldPointSchema.optional(),
     })
@@ -3707,24 +3709,37 @@ export function createOverworld(db: DB) {
     if (body.kind === "sell") return overworldSell(chatId, meta, world, body);
     if (body.kind !== "gather") return overworldCraftOrCamp(chatId, meta, world, body);
     const target = body.target;
-    const spot = worldGatherNode(world, target);
+    // A node below ground (dungeon-gather.ts): on the cave map the party stands on, within reach of where it stands.
+    const cave = target.startsWith("d") ? gameDungeonMapFromMetadata(meta) : null;
+    const spot = cave ? dungeonGatherNodes(world, cave).find((each) => each.id === target) : worldGatherNode(world, target);
     const node =
       spot &&
-      worldNodeInSeason(world, spot, worldDrawnSeason(world, ((meta.gameTime as GameTime) ?? createInitialTime()).day));
+      (cave
+        ? spot
+        : worldNodeInSeason(world, spot, worldDrawnSeason(world, ((meta.gameTime as GameTime) ?? createInitialTime()).day)));
     if (!node) return new GameRouteRefusal(404, { error: "Nothing to gather there." });
-    const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
-    if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
-    const place = here ? world.world.places.find((each) => each.id === here) : undefined;
-    const stood = walk?.at ?? stoodAt ?? place?.at;
-    if (!stood) return new GameRouteRefusal(400, { error: "The party is nowhere on the map." });
-    const near = (p: { x: number; y: number }) => Math.hypot(p.x - node.at.x, p.y - node.at.y) <= WORLD_GATHER_REACH;
-    if (!near(stood) && !(from && near(from) && Math.hypot(from.x - stood.x, from.y - stood.y) <= 2))
-      return new GameRouteRefusal(409, { error: "The party is too far away." });
+    const near = (p: { x: number; y: number }, reach = WORLD_GATHER_REACH) =>
+      Math.hypot(p.x - node.at.x, p.y - node.at.y) <= reach;
+    // the land the node belongs to: a cave's is the land its place stands on
+    const caveAt = cave?.place ? world.world.places.find((each) => each.id === cave.place)?.at : undefined;
+    if (cave) {
+      const walked = gameDungeonWalkFromMetadata(meta)?.to;
+      if (!near(cave.at, 1.5) && !(walked && near(walked, 1.5))) return new GameRouteRefusal(409, { error: "The party is too far away." });
+    } else {
+      const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
+      if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
+      const place = here ? world.world.places.find((each) => each.id === here) : undefined;
+      const stood = walk?.at ?? stoodAt ?? place?.at;
+      if (!stood) return new GameRouteRefusal(400, { error: "The party is nowhere on the map." });
+      if (!near(stood) && !(from && near(from) && Math.hypot(from.x - stood.x, from.y - stood.y) <= 2))
+        return new GameRouteRefusal(409, { error: "The party is too far away." });
+    }
+    const landAt = caveAt ?? node.at;
     const rules = await loadGameInventoryItemBook(db, { chatId }, "player");
     const definition = await overworldRulesetDefinition(meta);
     const rulesetTable = worldRulesetGatherTable(
       definition,
-      worldCellHabitats(world, { x: Math.round(node.at.x), y: Math.round(node.at.y) }),
+      worldCellHabitats(world, { x: Math.round(landAt.x), y: Math.round(landAt.y) }),
       node.kind,
     );
     let refused: string | null = null;
@@ -3745,7 +3760,7 @@ export function createOverworld(db: DB) {
       const labour = overworldLabour(
         current,
         workers,
-        { skill: GAME_GATHER_SKILL[node.kind], difficulty: worldGatherDifficulty(world, node) },
+        { skill: GAME_GATHER_SKILL[node.kind], difficulty: worldGatherDifficulty(world, caveAt ? { ...node, at: caveAt } : node) },
         crew,
         body.by,
       );

@@ -12,6 +12,8 @@ export interface Dungeon3dApi {
   setPeople(people?: readonly Dungeon3dPerson[]): void;
   /** The doors and chests of a map made by hand, as they stand now. */
   setThings(things?: readonly Dungeon3dThing[]): void;
+  /** A cave's gathering nodes, as they stand now (a taken one drawn spent). */
+  setGather(nodes?: readonly Dungeon3dNode[]): void;
   /** Whoever is hostile here and where each is now, once a frame. */
   setFoes(foes?: readonly Dungeon3dFoe[]): void;
   /** Stop the party where it is; a walk under way ends there. */
@@ -33,6 +35,16 @@ export interface Dungeon3dFoe {
   heart: boolean;
   /** `picture`: its own picture out of a creature pack, drawn in place of a body of the bestiary. */
   members: ReadonlyArray<{ name: string; creature?: string; person?: true; picture?: CreaturePicture | null }>;
+}
+
+export interface Dungeon3dNode {
+  id: string;
+  kind: string;
+  at: { x: number; y: number };
+  item: string;
+  rare: string;
+  quality?: string;
+  taken?: boolean;
 }
 
 export interface Dungeon3dThing {
@@ -78,6 +90,9 @@ export interface Dungeon3dOptions {
   partySheets?: readonly (string | null)[];
   people?: readonly Dungeon3dPerson[];
   things?: readonly Dungeon3dThing[];
+  /** A gang holds this cave: its deepest chamber has their hoard. */
+  hoard?: boolean;
+  gather?: readonly Dungeon3dNode[];
   low?: boolean;
   /** Draw everything whatever the machine: for films and pictures. */
   full?: boolean;

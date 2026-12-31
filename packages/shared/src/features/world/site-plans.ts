@@ -722,7 +722,423 @@ const EASTERN_SPARE_ROOMS: Record<SiteTemplateId, Record<"top" | "up" | "ground"
   },
 };
 
+/** The 1920s and modern buildings (dungeon panel 2026-12-31: a keep in 1925 or 2025 read wrong; the church had monks'
+ *  cells, the crypt torch stands). A plan kind names a period building type, chosen by the seed where there are several:
+ *  the "keep" is a police precinct, a jail, an asylum, a prison or a hotel. Institutions and hotels are laid out as rooms
+ *  off a corridor, like a manor; the church keeps its nave on an axis. */
+type PeriodStyle = "twenties" | "modern";
+const R = (name: string, use: SiteRoomUse, size: 1 | 2 | 3, zone: RoomSpec["zone"], furniture: readonly number[], more: Partial<RoomSpec> = {}): RoomSpec => ({ name, use, size, zone, furniture, ...more });
+const MANSION: TemplateSpec = {
+  id: "manor",
+  set: "building_manor",
+  footprint: [
+    [30, 19],
+    [38, 23],
+    [46, 27],
+  ],
+  levels: [
+    { id: "attic", name: "Attic", depth: 2, inset: true, rooms: [R("Attic", "squat", 2, "service", [CHEST, CHEST]), R("Box room", "squat", 1, "service", [CHEST])] },
+    {
+      id: "upper",
+      name: "Upper floor",
+      depth: 1,
+      rooms: [
+        R("Landing", "post", 2, "public", [T]),
+        R("Master bedroom", "holders", 3, "private", [BED, SHELF, T], { heart: true }),
+        R("Dressing room", "quiet", 1, "private", [SHELF]),
+        R("Bathroom", "squat", 1, "private", [T]),
+        R("Bedroom", "holders", 2, "guest", [BED, SHELF], { count: [1, 3] }),
+        R("Nursery", "quiet", 1, "private", [BED], { chance: 0.5 }),
+        R("Linen room", "store", 1, "service", [SHELF]),
+      ],
+    },
+    {
+      id: "ground",
+      name: "Ground floor",
+      depth: 0,
+      rooms: [
+        R("Stair hall", "post", 2, "public", [T]),
+        R("Drawing room", "holders", 3, "public", [T, SHELF, FIRE]),
+        R("Dining room", "holders", 2, "public", [T, SHELF, FIRE]),
+        R("Library", "quiet", 2, "private", [SHELF, SHELF, T]),
+        R("Billiard room", "holders", 2, "guest", [T, SHELF]),
+        R("Morning room", "quiet", 1, "private", [T], { chance: 0.6 }),
+        R("Conservatory", "open", 2, "guest", [], { chance: 0.5 }),
+        R("Ballroom", "holders", 3, "public", [T], { wealth: 3 }),
+        R("Butler's pantry", "store", 1, "service", [SHELF, CHEST], { locked: true }),
+        R("Kitchen", "holders", 2, "service", [FIRE, T, SHELF]),
+        R("Servants' hall", "squat", 2, "service", [T]),
+      ],
+    },
+    {
+      id: "cellar",
+      name: "Basement",
+      depth: -1,
+      dry: true,
+      rooms: [
+        R("Wine cellar", "squat", 2, "service", [CHEST, CHEST, SHELF]),
+        R("Boiler room", "squat", 2, "service", [FIRE]),
+        R("Laundry", "squat", 1, "service", [T]),
+        R("Coal store", "squat", 1, "service", [CHEST]),
+        R("Safe room", "store", 1, "deep", [CHEST, CHEST], { wealth: 2, locked: true }),
+      ],
+    },
+    { id: "crypt", name: "Family vault", depth: -2, when: "undead", rooms: [R("Family vault", "holders", 3, "deep", [T, CHEST], { heart: true }), R("Tomb", "holders", 1, "deep", [T], { count: [1, 2] })] },
+  ],
+};
+const PRECINCT: TemplateSpec = {
+  id: "keep",
+  set: "building_keep",
+  footprint: [
+    [28, 19],
+    [34, 23],
+    [40, 27],
+  ],
+  levels: [
+    {
+      id: "upper",
+      name: "Upper floor",
+      depth: 1,
+      rooms: [
+        R("Squad room", "holders", 3, "public", [T, T, SHELF]),
+        R("Captain's office", "holders", 2, "private", [T, SHELF], { heart: true }),
+        R("Records room", "quiet", 2, "private", [SHELF, SHELF]),
+        R("Locker room", "squat", 1, "service", [SHELF]),
+        R("Dormitory", "holders", 2, "guest", [BED, BED]),
+      ],
+    },
+    {
+      id: "ground",
+      name: "Station house",
+      depth: 0,
+      rooms: [
+        R("Front desk", "post", 2, "public", [T]),
+        R("Muster room", "holders", 3, "public", [T, T]),
+        R("Booking room", "holders", 2, "service", [T, SHELF]),
+        R("Telegraph room", "quiet", 1, "private", [T]),
+        R("Evidence room", "store", 1, "private", [SHELF, CHEST], { locked: true }),
+        R("Garage", "squat", 2, "service", [CHEST], { chance: 0.6 }),
+      ],
+    },
+    {
+      id: "dungeons",
+      name: "Cell block",
+      depth: -1,
+      dry: true,
+      rooms: [
+        R("Turnkey's desk", "post", 2, "public", [T]),
+        R("Holding cell", "squat", 1, "deep", [BED], { count: [3, 5] }),
+        R("Interrogation room", "holders", 2, "deep", [T]),
+        R("Liquor lockup", "store", 1, "deep", [CHEST, CHEST], { locked: true }),
+        R("Boiler room", "squat", 1, "service", [FIRE]),
+      ],
+    },
+  ],
+};
+const ASYLUM: TemplateSpec = {
+  id: "keep",
+  set: "building_keep",
+  footprint: [
+    [32, 19],
+    [40, 23],
+    [48, 27],
+  ],
+  levels: [
+    {
+      id: "upper",
+      name: "Ward",
+      depth: 1,
+      rooms: [
+        R("Nurses' station", "post", 2, "public", [T, SHELF]),
+        R("Day room", "holders", 3, "public", [T, T]),
+        R("Dormitory", "holders", 3, "guest", [BED, BED, BED]),
+        R("Seclusion room", "squat", 1, "deep", [BED], { count: [2, 4] }),
+        R("Hydrotherapy room", "holders", 2, "private", [T]),
+        R("Linen room", "store", 1, "service", [SHELF]),
+      ],
+    },
+    {
+      id: "ground",
+      name: "Administration",
+      depth: 0,
+      rooms: [
+        R("Entrance lobby", "post", 2, "public", [T]),
+        R("Superintendent's office", "holders", 2, "private", [T, SHELF], { heart: true }),
+        R("Records room", "quiet", 2, "private", [SHELF, SHELF]),
+        R("Visiting room", "holders", 1, "public", [T]),
+        R("Dining hall", "holders", 3, "public", [T, T]),
+        R("Kitchen", "holders", 2, "service", [FIRE, T]),
+        R("Pharmacy", "store", 1, "private", [SHELF, SHELF], { locked: true }),
+      ],
+    },
+    {
+      id: "dungeons",
+      name: "Basement",
+      depth: -1,
+      dry: true,
+      rooms: [
+        R("Treatment room", "holders", 2, "deep", [T, SHELF]),
+        R("Morgue", "holders", 2, "deep", [T, T]),
+        R("Laundry", "squat", 2, "service", [T]),
+        R("Boiler room", "squat", 2, "service", [FIRE]),
+        R("Service tunnel", "squat", 1, "service", []),
+      ],
+    },
+  ],
+};
+const PRISON: TemplateSpec = {
+  id: "keep",
+  set: "building_keep",
+  footprint: [
+    [30, 21],
+    [36, 25],
+    [44, 29],
+  ],
+  levels: [
+    {
+      id: "upper",
+      name: "Upper tier",
+      depth: 1,
+      rooms: [R("Guard gallery", "post", 2, "public", [T]), R("Prison cell", "squat", 1, "deep", [BED], { count: [4, 6] }), R("Warden's office", "holders", 2, "private", [T, SHELF], { heart: true })],
+    },
+    {
+      id: "ground",
+      name: "Cell block",
+      depth: 0,
+      rooms: [
+        R("Sally port", "post", 2, "public", [T]),
+        R("Control room", "holders", 2, "public", [T, SHELF]),
+        R("Prison cell", "squat", 1, "deep", [BED], { count: [4, 6] }),
+        R("Mess hall", "holders", 3, "public", [T, T]),
+        R("Kitchen", "holders", 2, "service", [FIRE, T]),
+        R("Infirmary", "holders", 2, "private", [BED, SHELF]),
+        R("Visiting room", "holders", 1, "guest", [T]),
+      ],
+    },
+    {
+      id: "dungeons",
+      name: "Segregation",
+      depth: -1,
+      dry: true,
+      rooms: [R("Guard post", "post", 2, "public", [T]), R("Solitary cell", "squat", 1, "deep", [BED], { count: [3, 5] }), R("Boiler room", "squat", 2, "service", [FIRE]), R("Evidence room", "store", 1, "private", [SHELF, CHEST], { locked: true })],
+    },
+  ],
+};
+const HOTEL: TemplateSpec = {
+  id: "keep",
+  set: "building_keep",
+  footprint: [
+    [30, 19],
+    [36, 23],
+    [44, 27],
+  ],
+  levels: [
+    {
+      id: "upper",
+      name: "Guest floor",
+      depth: 1,
+      rooms: [
+        R("Lift lobby", "post", 2, "public", [T]),
+        R("Guest room", "holders", 1, "guest", [BED, T], { count: [4, 7] }),
+        R("Suite", "holders", 2, "private", [BED, T, SHELF], { heart: true }),
+        R("Linen closet", "store", 1, "service", [SHELF]),
+      ],
+    },
+    {
+      id: "ground",
+      name: "Lobby floor",
+      depth: 0,
+      rooms: [
+        R("Hotel lobby", "post", 3, "public", [T, T]),
+        R("Front desk", "holders", 1, "public", [T, SHELF]),
+        R("Lounge", "holders", 2, "public", [T, T]),
+        R("Dining room", "holders", 3, "public", [T, T, SHELF]),
+        R("Ballroom", "holders", 3, "guest", [T], { wealth: 2 }),
+        R("Barber shop", "quiet", 1, "public", [T], { chance: 0.6 }),
+        R("Manager's office", "store", 1, "private", [T, CHEST], { locked: true }),
+      ],
+    },
+    {
+      id: "dungeons",
+      name: "Basement",
+      depth: -1,
+      dry: true,
+      rooms: [
+        R("Hotel kitchen", "holders", 2, "service", [FIRE, T, SHELF]),
+        R("Laundry", "squat", 2, "service", [T]),
+        R("Boiler room", "squat", 2, "service", [FIRE]),
+        R("Storage", "squat", 1, "service", [CHEST, CHEST]),
+        R("Speakeasy", "holders", 2, "deep", [T, T, SHELF], { chance: 0.5 }),
+      ],
+    },
+  ],
+};
+const SPEAKEASY: TemplateSpec = {
+  id: "keep",
+  set: "building_keep",
+  footprint: [
+    [26, 17],
+    [30, 21],
+    [36, 23],
+  ],
+  levels: [
+    {
+      id: "ground",
+      name: "Shop front",
+      depth: 0,
+      rooms: [R("Barbershop", "post", 2, "public", [T, SHELF]), R("Back room", "squat", 1, "service", [CHEST, SHELF]), R("Storeroom", "store", 1, "service", [CHEST, CHEST])],
+    },
+    {
+      id: "dungeons",
+      name: "Speakeasy",
+      depth: -1,
+      dry: true,
+      rooms: [
+        R("Vestibule", "post", 1, "public", []),
+        R("Bar room", "holders", 3, "public", [T, T, SHELF]),
+        R("Bandstand", "holders", 2, "public", [T]),
+        R("Card room", "holders", 2, "guest", [T, T]),
+        R("Boss's office", "holders", 2, "private", [T, CHEST], { heart: true, locked: true }),
+        R("Liquor store", "store", 2, "deep", [CHEST, CHEST, SHELF]),
+        R("Delivery tunnel", "squat", 1, "deep", []),
+      ],
+    },
+  ],
+};
+const PARISH_CHURCH: TemplateSpec = {
+  id: "temple",
+  set: "building_temple",
+  footprint: [
+    [28, 19],
+    [34, 23],
+    [42, 27],
+  ],
+  levels: [
+    { id: "bells", name: "Bell tower", depth: 1, inset: true, chance: 0.8, rooms: [R("Bell chamber", "squat", 2, "public", []), R("Organ loft", "squat", 1, "private", [SHELF])] },
+    {
+      id: "ground",
+      name: "Church",
+      depth: 0,
+      rooms: [
+        R("Vestibule", "post", 2, "public", [T]),
+        R("Nave", "holders", 3, "public", [T, T, T]),
+        R("Sanctuary", "holders", 2, "private", [BED, FIRE], { heart: true }),
+        R("Sacristy", "store", 1, "private", [CHEST, SHELF], { locked: true }),
+        R("Side chapel", "quiet", 1, "private", [BED], { chance: 0.6 }),
+        R("Parish office", "quiet", 1, "service", [T, SHELF]),
+        R("Rectory parlour", "holders", 2, "guest", [T, FIRE], { chance: 0.6 }),
+      ],
+    },
+    {
+      id: "undercroft",
+      name: "Church basement",
+      depth: -1,
+      dry: true,
+      rooms: [
+        R("Parish hall", "holders", 3, "public", [T, T]),
+        R("Church kitchen", "holders", 1, "service", [FIRE, T]),
+        R("Sunday school", "quiet", 2, "service", [T, T]),
+        R("Boiler room", "squat", 1, "service", [FIRE]),
+        R("Lodge room", "holders", 2, "deep", [BED, FIRE], { chance: 0.5, locked: true }),
+      ],
+    },
+  ],
+};
+const MAUSOLEUM: TemplateSpec = {
+  id: "crypt",
+  set: "dungeon_crypt",
+  footprint: [
+    [24, 17],
+    [30, 19],
+    [36, 23],
+  ],
+  levels: [
+    {
+      id: "chapel",
+      name: "Mausoleum",
+      depth: 0,
+      rooms: [
+        R("Vestibule", "post", 2, "public", [2]),
+        R("Crypt corridor", "holders", 3, "public", [0, 0, 7]),
+        R("Family room", "holders", 2, "private", [0, 3]),
+        R("Columbarium", "quiet", 2, "service", [3, 3]),
+        R("Receiving vault", "store", 1, "service", [0]),
+      ],
+    },
+    {
+      id: "burials",
+      name: "Lower vault",
+      depth: -1,
+      rooms: [
+        R("Burial hall", "holders", 3, "public", [0, 0, 7]),
+        R("Coffin store", "squat", 2, "service", [0, 1]),
+        R("Family vault", "holders", 1, "private", [0, 3], { count: [2, 3] }),
+        R("Sealed vault", "store", 1, "deep", [0, 3], { locked: true }),
+      ],
+    },
+    {
+      id: "founder",
+      name: "Old brick vault",
+      depth: -2,
+      chance: 0.6,
+      rooms: [R("Old vault", "holders", 3, "public", [0, 1]), R("Founder's tomb", "holders", 3, "deep", [0, 2, 3], { heart: true }), R("Bone pit", "squat", 1, "service", [1])],
+    },
+  ],
+};
+/** The keep's building types by period, as [template, its weight]. */
+const PERIOD_KEEPS: Record<PeriodStyle, readonly (readonly [TemplateSpec, number])[]> = {
+  twenties: [
+    [PRECINCT, 0.3],
+    [ASYLUM, 0.25],
+    [HOTEL, 0.25],
+    [SPEAKEASY, 0.2],
+  ],
+  modern: [
+    [ASYLUM, 0.4],
+    [PRISON, 0.3],
+    [HOTEL, 0.3],
+  ],
+};
+/** A period building's template, its kind chosen by the seed (its own draw: the plan's own randomness is untouched). */
+function periodTemplate(style: PeriodStyle, template: SiteTemplateId, seed: number): TemplateSpec {
+  if (template === "manor") return MANSION;
+  if (template === "temple") return PARISH_CHURCH;
+  if (template === "crypt") return MAUSOLEUM;
+  const list = PERIOD_KEEPS[style];
+  let roll = marinaraRandom(`site-kind:${style}:${seed}`)();
+  for (const [spec, weight] of list) if ((roll -= weight) < 0) return spec;
+  return list[list.length - 1]![0];
+}
+const PERIOD_SPARE_ROOMS: Record<SiteTemplateId, Record<"top" | "up" | "ground" | "below", readonly SiteSpare[]>> = {
+  manor: {
+    top: [["Box room", 1, [CHEST]]],
+    up: [["Spare bedroom", 1, [BED]], ["Sewing room", 1, [T]], ["Bathroom", 1, [T]]],
+    ground: [["Telephone room", 1, [T]], ["Cloakroom", 1, [SHELF]], ["Scullery", 1, [T]], ["Study", 1, [T, SHELF]]],
+    below: [["Store room", 1, [CHEST]], ["Coal store", 1, [CHEST]]],
+  },
+  keep: {
+    top: [["Store room", 1, [CHEST]]],
+    up: [["Office", 1, [T, SHELF]], ["Store room", 1, [SHELF]], ["Washroom", 1, [T]]],
+    ground: [["Office", 1, [T, SHELF]], ["Waiting room", 1, [T]], ["Store room", 1, [CHEST]], ["Washroom", 1, [T]]],
+    below: [["Store room", 1, [CHEST]], ["Boiler room", 1, [FIRE]]],
+  },
+  temple: {
+    top: [["Store room", 1, [CHEST]]],
+    up: [["Store room", 1, [SHELF]]],
+    ground: [["Side chapel", 1, [BED]], ["Choir room", 1, [SHELF]], ["Cloakroom", 1, [SHELF]]],
+    below: [["Store room", 1, [CHEST]], ["Coal store", 1, [CHEST]]],
+  },
+  crypt: {
+    top: [["Flower room", 1, [3]]],
+    up: [["Flower room", 1, [3]]],
+    ground: [["Flower room", 1, [3]], ["Side vault", 1, [0]]],
+    below: [["Side vault", 1, [0]], ["Coffin store", 2, [0, 1]]],
+  },
+};
+
 // ── The plan ──
+
+export type SiteStyle = "eastern" | "twenties" | "modern";
 
 export interface SitePlanInput {
   template: SiteTemplateId;
@@ -733,8 +1149,9 @@ export interface SitePlanInput {
   terrain?: SiteTerrain;
   /** Its holders are undead: the plan grows a crypt for them (a vampire's mansion). */
   undead?: boolean;
-  /** Built in the eastern (wuxia) way: courtyard compounds, temple halls on an axis, chambered tombs. */
-  style?: "eastern";
+  /** Built in the eastern (wuxia) way: courtyard compounds, temple halls on an axis, chambered tombs; or as a 1920s or
+   *  modern building (a precinct, asylum, hotel, parish church, mausoleum). */
+  style?: SiteStyle;
 }
 
 export interface SitePlanRoom {
@@ -770,7 +1187,7 @@ export interface SitePlan {
   template: SiteTemplateId;
   /** How its ground floor is laid out: an eastern courtyard house is laid round a court like a keep's bailey. */
   layout: SiteTemplateId;
-  style?: "eastern";
+  style?: SiteStyle;
   set: string;
   seed: number;
   wealth: 1 | 2 | 3;
@@ -787,8 +1204,9 @@ export interface SitePlan {
 /** The plan of a site: the same input always gives the same building. */
 export function sitePlan(input: SitePlanInput): SitePlan {
   const eastern = input.style === "eastern";
-  const spec = (eastern ? EASTERN_TEMPLATES : TEMPLATES)[input.template];
-  const random = marinaraRandom(`site:${input.template}:${input.seed}:${input.wealth}${eastern ? ":e" : ""}`);
+  const period = input.style === "twenties" || input.style === "modern" ? input.style : null;
+  const spec = period ? periodTemplate(period, input.template, input.seed) : (eastern ? EASTERN_TEMPLATES : TEMPLATES)[input.template];
+  const random = marinaraRandom(`site:${input.template}:${input.seed}:${input.wealth}${eastern ? ":e" : period ? `:${period}` : ""}`);
   // The footprint, a little wider or narrower and deeper or shallower than the template's, by its own
   // rolls so the rooms rolled after stay put.
   const shape = marinaraRandom(`site-shape:${input.template}:${input.seed}:${input.wealth}`);
@@ -884,8 +1302,8 @@ export function sitePlan(input: SitePlanInput): SitePlan {
   }
   return {
     template: input.template,
-    layout: eastern && input.template === "manor" ? "keep" : input.template,
-    ...(eastern ? { style: "eastern" as const } : {}),
+    layout: eastern && input.template === "manor" ? "keep" : period && input.template === "keep" ? "manor" : input.template,
+    ...(input.style ? { style: input.style } : {}),
     set: spec.set,
     seed: input.seed,
     wealth: input.wealth,
@@ -932,7 +1350,7 @@ export interface SiteLevelMap {
 }
 
 /** The rooms that are a level's great room: the biggest space on it. */
-const SITE_HALL_ROOMS = new Set(["Great hall", "Nave", "Undercroft", "Burial hall", "Main hall", "Court hall", "Incense court", "Front chamber", "Offering hall"]);
+const SITE_HALL_ROOMS = new Set(["Squad room", "Muster room", "Day room", "Dining hall", "Mess hall", "Hotel lobby", "Bar room", "Crypt corridor", "Parish hall", "Stair hall", "Great hall", "Nave", "Undercroft", "Burial hall", "Main hall", "Court hall", "Incense court", "Front chamber", "Offering hall"]);
 /** The rooms the way in opens into. */
 /** Rooms whose tables are set end to end down the middle. */
 const SITE_FEAST_ROOMS = new Set(["Great hall", "Dining room", "Refectory", "Servants' hall", "Chapter house"]);
@@ -979,7 +1397,7 @@ const SITE_NEXT_TO: Record<string, readonly string[]> = {
 };
 const siteBaseName = (name: string) => name.replace(/ \d+$/u, "");
 
-const SITE_ENTRY_ROOMS = new Set(["Entrance hall", "Gatehouse", "Narthex", "Vestibule", "Gate hall", "Mountain gate", "Spirit way", "Sloped passage", "Tomb passage", "Relic passage"]);
+const SITE_ENTRY_ROOMS = new Set(["Front desk", "Entrance lobby", "Sally port", "Landing", "Lift lobby", "Nurses' station", "Guard gallery", "Turnkey's desk", "Barbershop", "Guard post", "Entrance hall", "Gatehouse", "Narthex", "Vestibule", "Gate hall", "Mountain gate", "Spirit way", "Sloped passage", "Tomb passage", "Relic passage"]);
 /** The open court of a building that has one, when its plan names no open room for it. */
 const SITE_COURT_NAMES: Record<SiteTemplateId, string> = {
   manor: "Courtyard",
@@ -1096,8 +1514,8 @@ function siteFrame(plan: SitePlan) {
   // Stone buildings stand on walls two thick; a keep's corner towers and a temple's apse stand out
   // past them, so the map leaves room round the building for them.
   const wall = plan.layout === "keep" || plan.layout === "temple" ? 2 : 1;
-  const fx = plan.layout === "keep" && !(plan.style && plan.template === "manor") ? 6 : 2;
-  const fy = plan.layout === "keep" && !(plan.style && plan.template === "manor") ? 6 : plan.layout === "temple" ? 5 : 2;
+  const fx = plan.layout === "keep" && !(plan.style === "eastern" && plan.template === "manor") ? 6 : 2;
+  const fy = plan.layout === "keep" && !(plan.style === "eastern" && plan.template === "manor") ? 6 : plan.layout === "temple" ? 5 : 2;
   const [left, right, top, bottom] = [fx, fx + plan.width - 1, fy, fy + plan.height - 1];
   const cx = fx + Math.floor(plan.width / 2);
   const inner: SiteRect = {
@@ -1116,12 +1534,12 @@ function siteFrame(plan: SitePlan) {
   const ranges: SiteRect[] = [];
   let block: SiteRect | undefined;
   if (plan.layout === "temple") {
-    const nw = Math.max(5, Math.min(plan.style ? 13 : 9, Math.round(inner.w * (plan.style ? 0.22 + random() * 0.16 : 0.26))));
+    const nw = Math.max(5, Math.min(plan.style === "eastern" ? 13 : 9, Math.round(inner.w * (plan.style === "eastern" ? 0.22 + random() * 0.16 : 0.26))));
     const nx = cx - Math.floor(nw / 2);
     const nh = 3;
     // the sanctuary closes the axis at the far end (dungeon panel 2026-12-31: it was a side room off the nave)
     // (an eastern temple's main hall is its biggest: the far third of the axis)
-    const ah = plan.style ? Math.max(5, Math.round(inner.h * 0.32)) : inner.h >= 16 ? 4 : 3;
+    const ah = plan.style === "eastern" ? Math.max(5, Math.round(inner.h * 0.32)) : inner.h >= 16 ? 4 : 3;
     heroes.apse = { x: nx, y: inner.y, w: nw, h: ah };
     heroes.nave = { x: nx, y: inner.y + ah + 1, w: nw, h: inner.h - nh - 1 - ah - 1 };
     heroes.narthex = { x: nx, y: inner.y + inner.h - nh, w: nw, h: nh };
@@ -1377,7 +1795,7 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
     for (let y = r.y; y < r.y + r.h; y++)
       for (let x = r.x; x < r.x + r.w; x++) ground[cell(x, y)] = !shape || shape(x, y) ? "floor" : "wall";
   };
-  if (!level.inset && level.depth >= 0 && plan.template === "keep" && !plan.style) {
+  if (!level.inset && level.depth >= 0 && plan.template === "keep" && plan.style !== "eastern" && plan.layout === "keep") {
     const s = plan.wealth === 3 ? 4 : 3;
     // Each tower stands out past a corner, flush with the first rooms inside it.
     const towers: SiteRect[] = [
@@ -1395,7 +1813,7 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
         });
       }
   }
-  if (!level.inset && level.depth === 0 && plan.template === "temple" && !plan.style) {
+  if (!level.inset && level.depth === 0 && plan.template === "temple" && plan.style !== "eastern") {
     // The apse: a rounded end past the far wall, behind the altar; in the middle, or off the middle of
     // whichever room meets the far wall nearest it when the middle is a corner left off.
     const along = [
@@ -1633,7 +2051,7 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
   // A space the plan has no room for gets a purpose of its own from what such a building has on such a
   // floor, the one whose size suits it best, each once (panel 2026-11-16: no "Box room 3").
   const pool =
-    (plan.style ? EASTERN_SPARE_ROOMS : SITE_SPARE_ROOMS)[plan.template][
+    (plan.style === "eastern" ? EASTERN_SPARE_ROOMS : plan.style ? PERIOD_SPARE_ROOMS : SITE_SPARE_ROOMS)[plan.template][
       level.inset ? "top" : level.depth > 0 ? "up" : level.depth < 0 ? "below" : "ground"
     ];
   const used = new Map<string, number>();
@@ -2052,7 +2470,7 @@ export function sitePlanInputFor(input: {
   terrain?: SiteTerrain;
   wealth?: 1 | 2 | 3;
   undead?: boolean;
-  style?: "eastern";
+  style?: SiteStyle;
 }): SitePlanInput {
   const words = input.name.toLowerCase();
   const random = marinaraRandom(`site-input:${input.seed}:${words}`);
@@ -2151,7 +2569,7 @@ export function sitePlanInputOf(map: GameDungeonMap): SitePlanInput | null {
     ...(site.fate ? { fate: site.fate as SiteFate } : {}),
     ...(site.terrain ? { terrain: site.terrain as SiteTerrain } : {}),
     ...(site.undead ? { undead: true } : {}),
-    ...(site.style === "eastern" ? { style: "eastern" as const } : {}),
+    ...(site.style ? { style: site.style } : {}),
   };
 }
 

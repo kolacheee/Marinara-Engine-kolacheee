@@ -11,7 +11,7 @@ globalThis.OW3D_ASSETS = '/packages/client/public/overworld3d/';
 const Q = new URLSearchParams(location.search), n = (k, d) => (Q.has(k) ? +Q.get(k) : d);
 let map, site, info = {}, kept;
 if (Q.get('plan')) {
-  const input = { template: Q.get('plan'), seed: n('seed', 1), wealth: n('wealth', 2), ...(Q.get('undead') === '1' ? { undead: true } : {}), ...(Q.get('fate') ? { fate: Q.get('fate') } : {}), ...(Q.get('terrain') ? { terrain: Q.get('terrain') } : {}), ...(/^wuxia/.test(Q.get('setting') || '') ? { style: 'eastern' } : {}) };
+  const input = { template: Q.get('plan'), seed: n('seed', 1), wealth: n('wealth', 2), ...(Q.get('undead') === '1' ? { undead: true } : {}), ...(Q.get('fate') ? { fate: Q.get('fate') } : {}), ...(Q.get('terrain') ? { terrain: Q.get('terrain') } : {}), ...(/^wuxia/.test(Q.get('setting') || '') ? { style: 'eastern' } : /^the_1920s/.test(Q.get('setting') || '') ? { style: 'twenties' } : /^modern/.test(Q.get('setting') || '') ? { style: 'modern' } : {}) };
   const plan = S.sitePlan(input);
   const level = Q.has('level') ? n('level', 0) : plan.entry;
   kept = S.gameDungeonPlannedMap({ plan: input, name: Q.get('name') || 'Site', id: 'qc', level, traps: Q.get('traps') !== '0' });
@@ -44,7 +44,15 @@ const roomy = () => { let best = map.entrance, bs = -1; const op = (x, y) => x >
 const freeIn = (r) => { const cx = r.x + (r.w >> 1), cy = r.y + (r.h >> 1); let best = null, bd = 1e9; for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) { const i = y * W + x; if (map.ground[i] !== 'floor' || map.props[i] >= 0) continue; const d = Math.abs(x - cx) + Math.abs(y - cy); if (d < bd) { bd = d; best = { x, y }; } } return best || map.entrance; };
 const atQ = Q.get('at') || 'entrance';
 const at = atQ === 'auto' ? roomy() : atQ === 'entrance' ? (kept.at || map.entrance) : atQ === 'heart' ? freeIn(map.rooms[Math.max(0, names.findIndex((r) => r.heart))] || map.rooms[0]) : /^room\d+$/.test(atQ) ? freeIn(map.rooms[+atQ.slice(4) - 1] || map.rooms[0]) : (([x, y]) => ({ x: +x, y: +y }))(atQ.split(','));
-const api = await mountDungeon3d(document.getElementById('host'), { map, at, setting: Q.get('setting') || undefined, site, low: Q.get('low') === '1', full: true,
+// a cave's gathering nodes as the game seeds them, near the party for a look (the region is unknown here: copper and a herb)
+const gather = [];
+if (/^cave_/.test(map.set)) for (let y = 1; y < map.height - 1 && gather.length < 4; y++) for (let x = 1; x < map.width - 1 && gather.length < 4; x++) {
+  const i = y * map.width + x; if (map.ground[i] !== 'floor' || map.props[i] !== -1 || Math.hypot(x - at.x, y - at.y) > 7 || Math.hypot(x - at.x, y - at.y) < 2) continue;
+  if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => map.ground[(y + dy) * map.width + x + dx] === 'wall')) continue;
+  if (gather.some((g) => Math.hypot(g.at.x - x, g.at.y - y) < 3)) continue;
+  const k = gather.length; gather.push({ id: `d${100 + k}`, kind: k === 1 ? 'herb' : 'ore', at: { x, y }, item: ['copper ore', 'cave herb', 'silver ore', 'copper ore'][k], rare: k === 2 ? 'silver ore' : 'gem', ...(k === 3 ? { taken: true } : {}), ...(k === 0 ? { quality: 'fine' } : {}) });
+}
+const api = await mountDungeon3d(document.getElementById('host'), { map, at, setting: Q.get('setting') || undefined, site, gather, hoard: Q.get('hoard') === '1', low: Q.get('low') === '1', full: true,
   partySheets: [0, 1, 2, 3].map((i) => `/packages/client/public/party-sprites/high_fantasy/${i}.png`), zoom: n('zoom', 1.3), lift: n('lift', 1.6), onPick: (x, y) => api.walk([{ x, y }], 600) });
 window.__qc = { map, kept, text, rooms: map.rooms.length, at };
 setTimeout(() => (document.body.dataset.ready = '1'), 300);

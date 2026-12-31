@@ -213,7 +213,8 @@ export async function mountDungeon3d(host, opts) {
   // a cave's deepest chamber (furthest walk from the way in, where the holders' strongest wait: dungeon-spawns.ts) holds
   // what they hoard: a heap of coin and plate in a ring of gnawed bones, lit faintly gold so the goal reads from afar
   // (dungeon panel 2026-12-31: no carved map had a goal)
-  if (/^cave_/.test(map.set) && !map.drawnProps && map.entrance && map.rooms?.length > 1) {
+  // (only where a gang, brutes or a drake hold the cave: owner 2026-12-31; otherwise its worth is its gathering nodes)
+  if (opts.hoard && /^cave_/.test(map.set) && !map.drawnProps && map.entrance && map.rooms?.length > 1) {
     const dist = new Int32Array(MW * MH).fill(-1), q = [I(map.entrance.x, map.entrance.y)]; dist[q[0]] = 0;
     for (let h = 0; h < q.length; h++) { const c = q[h], x = c % MW, y = (c - x) / MW; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (!inside(nx, ny) || G(nx, ny) !== 'floor' || dist[I(nx, ny)] >= 0) continue; dist[I(nx, ny)] = dist[c] + 1; q.push(I(nx, ny)); } }
     let best = null, far = -1;
@@ -673,6 +674,36 @@ export async function mountDungeon3d(host, opts) {
   let lastCut = null;
   setThings(opts.things);
 
+  // ---------- gathering nodes (shared dungeon-gather.ts) ----------
+  // a seam of ore against the wall, the metal glinting in it (a rare one gem-bright), or a clump of cave herbs; a taken
+  // node is left as chipped rock or bare stalks
+  const nodes = new Map();
+  const ORE = { copper: 0xc8743c, iron: 0x8a8f98, silver: 0xd8dce4, gold: 0xe8c040, tin: 0xb8bcc0, coal: 0x2a2826, salt: 0xf0ece0, jade: 0x4aa878, crystal: 0xa8e0ff, gem: 0xd04878 };
+  const tintOf = (item) => { const k = Object.keys(ORE).find((w) => new RegExp(w, 'i').test(item || '')); return k ? ORE[k] : 0xc8b070; };
+  const setGather = (list) => {
+    const want = new Map((list || []).map((n) => [n.id, n]));
+    for (const [id, was] of nodes) { const n = want.get(id); if (!n || !!n.taken !== was.taken) { scene.remove(was.g); nodes.delete(id); } }
+    for (const n of want.values()) {
+      if (nodes.has(n.id) || !inside(n.at.x, n.at.y)) continue;
+      const g = new THREE.Group(), r = rngOf(Number(n.id.slice(1)) || 1), x = Math.round(n.at.x), y = Math.round(n.at.y);
+      const side = [[0, -1], [-1, 0], [1, 0], [0, 1]].find(([dx, dy]) => G(x + dx, y + dy) !== 'floor') || [0, -1];
+      g.position.set(x + .5 + side[0] * .28, 0, y + .5 + side[1] * .28); scene.add(g);
+      const rare = n.item === n.rare, fine = n.quality === 'fine';
+      if (n.kind === 'ore') {
+        g.scale.setScalar(1.5); const rock = plain(0x8a8076, { rough: .95 }), shine = plain(tintOf(n.item), { metal: .7, rough: .3, ...(rare || fine ? { emissive: tintOf(n.item), ei: .35 } : {}) });
+        for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(.16 + r() * .14, 0), rock); m.position.set((r() - .5) * .5, .1 + r() * .25, (r() - .5) * .3); m.rotation.set(r() * 3, r() * 3, r() * 3); g.add(m); }
+        if (!n.taken) for (let i = 0; i < (rare ? 14 : 10); i++) { const m = new THREE.Mesh(new THREE.OctahedronGeometry(.045 + r() * .05, 0), shine); m.position.set((r() - .5) * .55, .08 + r() * .45, (r() - .5) * .34 + .1); m.rotation.set(r() * 3, r() * 3, 0); g.add(m); }
+      } else {
+        const stalk = plain(0xb8b090, { rough: .9 }), cap = plain(rare ? 0x9a60d8 : 0x7ab8a0, { rough: .6, ...(n.taken ? {} : { emissive: rare ? 0x9a60d8 : 0x6ac8a8, ei: .5 }) });
+        for (let i = 0; i < 7; i++) { const h = .08 + r() * .18, a = r() * 6.28, d = r() * .3; const st = new THREE.Mesh(new THREE.CylinderGeometry(.012, .016, h, 5), stalk); st.position.set(Math.cos(a) * d, h / 2, Math.sin(a) * d); g.add(st);
+          if (!n.taken) { const c = new THREE.Mesh(new THREE.SphereGeometry(.04 + r() * .04, 8, 4, 0, 6.28, 0, 1.5), cap); c.position.set(Math.cos(a) * d, h, Math.sin(a) * d); g.add(c); } }
+      }
+      g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+      nodes.set(n.id, { g, taken: !!n.taken });
+    }
+  };
+  setGather(opts.gather);
+
   // ---------- walking along the Engine's path ----------
   let walkJob = null;
   const walk = (points, ms) => new Promise((done) => {
@@ -743,6 +774,7 @@ export async function mountDungeon3d(host, opts) {
     setPartySheets,
     setPeople,
     setThings,
+    setGather,
     setFoes: (list) => foes.set(list || []),
     /** Stops the party where it is. */
     halt: () => { walkJob?.done(); walkJob = null; },

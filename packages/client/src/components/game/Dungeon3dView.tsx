@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { DungeonMap, TilePack } from "@marinara-engine/shared";
-import type { Dungeon3dApi, Dungeon3dPerson, Dungeon3dSite, Dungeon3dThing } from "../../lib/dungeon3d/scene";
+import type { Dungeon3dApi, Dungeon3dNode, Dungeon3dPerson, Dungeon3dSite, Dungeon3dThing } from "../../lib/dungeon3d/scene";
 import { usePartyWalkers } from "./PartySpriteArt";
 import { wantsFullDetail, weakDevice } from "../../lib/weak-device";
 
@@ -19,6 +19,8 @@ export function Dungeon3dView({
   at,
   people,
   things,
+  hoard,
+  gather,
   season,
   hour,
   onApi,
@@ -39,6 +41,10 @@ export function Dungeon3dView({
   people?: readonly Dungeon3dPerson[];
   /** The doors and chests of a map made by hand. */
   things?: readonly Dungeon3dThing[];
+  /** A gang holds this cave: their hoard is drawn in its deepest chamber. */
+  hoard?: boolean;
+  /** A cave's gathering nodes. */
+  gather?: readonly Dungeon3dNode[];
   onApi?: (api: Dungeon3dApi | null) => void;
   onPick?: (x: number, y: number) => void;
 }) {
@@ -47,8 +53,8 @@ export function Dungeon3dView({
   const sceneRef = useRef<Dungeon3dApi | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [state, setState] = useState<"building" | "ready" | "failed">("building");
-  const live = useRef({ at, onApi, onPick, partySheets, people, things });
-  live.current = { at, onApi, onPick, partySheets, people, things };
+  const live = useRef({ at, onApi, onPick, partySheets, people, things, gather });
+  live.current = { at, onApi, onPick, partySheets, people, things, gather };
   useEffect(() => {
     sceneRef.current?.setPartySheets(partySheets);
   }, [partySheets]);
@@ -58,6 +64,9 @@ export function Dungeon3dView({
   useEffect(() => {
     sceneRef.current?.setThings(things);
   }, [things]);
+  useEffect(() => {
+    sceneRef.current?.setGather(gather);
+  }, [gather]);
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
@@ -79,6 +88,8 @@ export function Dungeon3dView({
           at: live.current.at,
           partySheets: live.current.partySheets,
           things: live.current.things,
+          gather: live.current.gather,
+          hoard: !!hoard,
           low: weak,
           full: wantsFullDetail(),
           // a little further out than the walk demo, the party above the narration panel
@@ -96,6 +107,7 @@ export function Dungeon3dView({
         api.setPartySheets(live.current.partySheets);
         api.setPeople(live.current.people);
         api.setThings(live.current.things);
+        api.setGather(live.current.gather);
         live.current.onApi?.(api);
         if (import.meta.env.DEV) (window as { __dungeon3d?: unknown }).__dungeon3d = api;
       } catch (error) {
@@ -109,7 +121,7 @@ export function Dungeon3dView({
       live.current.onApi?.(null);
       api?.dispose();
     };
-  }, [map, setting, tilePack, site, season, hour]);
+  }, [map, setting, tilePack, site, season, hour, hoard]);
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#07060a]" data-dungeon3d={state}>

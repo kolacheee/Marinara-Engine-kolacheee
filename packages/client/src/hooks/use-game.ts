@@ -45,6 +45,7 @@ import type {
   TacticalEvent,
   RPGStatPool,
   WorldShopOffer,
+  WorldGatherNode,
 } from "@marinara-engine/shared";
 import type {
   Chat,
@@ -1423,6 +1424,7 @@ export function useOverworldAct() {
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: gameKeys.overworld(variables.chatId) });
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+      qc.invalidateQueries({ queryKey: gameKeys.dungeonMap(variables.chatId) });
     },
   });
 }
@@ -1770,6 +1772,10 @@ export function useDungeonMap(chatId: string, turnKey: string | null, enabled: b
         walk: GameDungeonWalk | null;
         /** Everybody hostile on the map, and the round each walks. */
         foes?: DungeonFoeMark[];
+        /** A gang holds this cave: its deepest chamber has their hoard. */
+        hoard?: boolean;
+        /** A cave's gathering nodes (shared dungeon-gather.ts), each marked once taken. */
+        gather?: Array<WorldGatherNode & { taken?: true }>;
       }>(`/game/${chatId}/map`),
     enabled: enabled && !!chatId,
     staleTime: 30_000,

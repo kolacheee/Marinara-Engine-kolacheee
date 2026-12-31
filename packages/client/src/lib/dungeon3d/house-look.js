@@ -95,6 +95,27 @@ const MANOR_OLD = [
 ];
 const MANOR_OLD_FLOOR = [null, null, tiles('#9a4a32', '#c8a878', '#5e4634', 16), planks(['#7a5a3c', '#6e5034', '#86664a'], '#3e2a1a', 10)];
 const FAMILY = { building_manor: 'manor', building_keep: 'keep', building_temple: 'temple' };
+/** 1920s walls (dungeon panel 2026-12-31: the 1920s and today looked the same): damask over oak wainscot in oxblood,
+ *  jade or mustard; an institution's glazed brick over a green, oxblood or brown dado; a church's limestone over oak. */
+const damask = (ground, figure, wood) => (px, r) => { px(ground, 0, 0, W, 46); speck(px, r, W, 0, 46, [shade(ground, .92), shade(ground, 1.06)], 160);
+  for (let y = 4; y < 44; y += 12) for (let x = (y / 12 % 2) * 8; x < W; x += 16) { px(figure, x + 3, y + 2, 3, 6); px(figure, x + 1, y + 4, 7, 2); px(figure, x + 4, y, 1, 10); }
+  px('#c8a24a', 0, 0, W, 2); px('#c8a24a', 0, 45, W, 1); panels(px, W, 46, 70, 16, shade(wood, .9), wood); px(shade(wood, .6), 0, 70, W, 4); };
+const glazed = (face, dado) => (px, r) => { blocks(px, r, W, 0, 44, 16, 6, [face, shade(face, .97), shade(face, 1.03)], shade(face, .82)); blocks(px, r, W, 44, H, 16, 6, [dado, shade(dado, .94), shade(dado, 1.06)], shade(dado, .7)); px('#2a2522', 0, 43, W, 1); px(shade(dado, .55), 0, 71, W, 3); };
+const TW_WALLS = {
+  manor: [damask('#6e1e24', '#8a3038', '#5a3a22'), damask('#3f6f5e', '#4f8370', '#5a3a22'), damask('#c9a43b', '#d8b856', '#4a2e1a'), damask('#f1e7d0', '#c8a24a', '#141414')],
+  keep: [glazed('#e8e0c8', '#2f5a46'), glazed('#f2f0ea', '#5c2a26'), glazed('#e8e0c8', '#6b4a2f')],
+  temple: [(px, r) => { blocks(px, r, W, 0, 50, 32, 10, ['#c9bfa8', '#c0b69e', '#d2c8b2'], '#9a907a'); panels(px, W, 50, 70, 16, '#5e4024', '#6a4a2a'); px('#4a3018', 0, 70, W, 4); },
+    (px, r) => { blocks(px, r, W, 0, 50, 32, 10, ['#6b4a3a', '#634434', '#755242'], '#4a3226'); panels(px, W, 50, 70, 16, '#5e4024', '#6a4a2a'); px('#4a3018', 0, 70, W, 4); }],
+};
+const TW_FLOORS = () => ({ manor: [planks(['#6a4a2a', '#5e4224', '#76542e'], '#3a2814', 6), tiles('#141414', '#f1e7d0', '#6a6458', 16)], keep: [tiles('#d8d0bc', '#d8d0bc', '#a8a08c', 8), tiles('#8c3a2a', '#d9c39a', '#5a4a3a', 16)], temple: [tiles('#8c3a2a', '#d9c39a', '#2a2522', 16)] });
+/** Below ground in a 1920s or modern building: the service kit, whitewashed or raw brick and concrete. */
+const SERVICE_WALLS = [(px, r) => blocks(px, r, W, 0, H, 16, 6, ['#e3ddd0', '#dad4c6', '#ebe5d8'], '#b8b0a0'), (px, r) => blocks(px, r, W, 0, H, 16, 6, ['#7e3b2a', '#743626', '#8a4430'], '#9a8f7e')];
+const SERVICE_FLOOR = (px, rnd) => { px('#8e8c86', 0, 0, 128, 128); speck(px, rnd, 128, 0, 128, ['#86847e', '#96948e', '#7a7872'], 900); for (const y of [0, 64]) px('#6e6c66', 0, y, 128, 1); for (const x of [0, 64]) px('#6e6c66', x, 0, 1, 128); };
+/** Today's buildings are derelict: the same walls stained with water and mould, the paper peeling off. */
+const derelict = (fn) => (px, r) => { fn(px, r);
+  for (let i = 0; i < 5; i++) { const x = r() * W, w = 6 + r() * 12; for (let y = 0; y < 30 + r() * 30; y++) px(r() < .5 ? '#7a6a48' : '#6e6040', x + Math.sin(y * .3) * 2, y, w * (1 - y / 70), 1); }
+  for (let i = 0; i < 40; i++) px(r() < .5 ? '#3e4a2c' : '#4a5434', r() * W, 50 + r() * 22, 1 + r() * 3, 1 + r() * 2);
+  for (let i = 0; i < 4; i++) { const x = r() * W, y = r() * 40; px('#bab4a4', x, y, 4 + r() * 8, 3 + r() * 9); px('#8a8474', x, y, 1, 4); } };
 export const HOUSE_SETS = Object.keys(FAMILY);
 /** The look of a planned building's set in a setting (the shape of scene.js lookOf's entries). */
 export function houseLook(set, setting, { below = false, wallTint = 0xffffff, floorTint = 0xffffff, variant = 0 } = {}) {
@@ -104,6 +125,16 @@ export function houseLook(set, setting, { below = false, wallTint = 0xffffff, fl
   // or a family crypt (dungeon panel 2026-12-31)
   const fk = below ? 'keep' : kind;
   const old = fk === 'manor' && k === 'medieval' ? 1 + variant % (MANOR_OLD.length - 1) : 0;   // never the stencilled paper in a fantasy manor
+  const twenties = k === 'modern' && setting === 'the_1920s', today = k === 'modern' && !twenties;
+  if (k === 'modern') {   // the 1920s and today apart: period papers and tungsten light, or the derelict building lit cold
+    const pick = (list) => list[variant % list.length];
+    const wf = below ? pick(SERVICE_WALLS) : twenties ? pick(TW_WALLS[kind]) : derelict(WALLS[fk][k]);
+    const ff = below ? SERVICE_FLOOR : twenties ? pick(TW_FLOORS()[kind]) : FLOORS[fk][k];
+    const key = `${kind}-${below ? 'b' : twenties ? 't' : 'm'}-${variant}`;
+    return { cave: false, house: { kind, kit, period: twenties, derelict: today, below }, wall: () => draw(`house-wall-${key}`, W, H, wf), wallTint: twenties || below ? 0xffffff : wallTint,
+      floor: () => draw(`house-floor-${key}`, 128, 128, ff), floorTint: twenties || below ? 0xffffff : floorTint, liquid: 0x2a4650, sconces: true,
+      ...AMB.modern, ...(twenties ? { lamp: 0xffc074, amb: [0xb8a890, 0x3a2c1e, .8] } : { lamp: 0xe8f4ff, amb: [0x9aa4b0, 0x22262a, .62], cap: 0x3e3c38 }) };
+  }
   const floor = () => draw(`house-floor-${fk}-${k}-${old}`, 128, 128, MANOR_OLD_FLOOR[old] || FLOORS[fk][k]);
   const wall = () => draw(`house-wall-${fk}-${k}-${old}`, W, H, MANOR_OLD[old] || WALLS[fk][k]);
   return { cave: false, house: { kind, kit, period: setting === 'the_1920s', below, plain: old > 0 }, wall, wallTint, floor, floorTint,

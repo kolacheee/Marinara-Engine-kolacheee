@@ -17,6 +17,8 @@ const SIZE = {
   armsrack: [1.6, .7, .62], stocks: [1.6, .8, .62], tomb: [1.6, .9, .62], altar: [1.3, .8, .8], lectern: [1, 1, .8], image: [1, 1, .8],
   font: [1.4, 1.4, .62], sideboard: [1.6, .8, .62], settle: [1.6, .8, .62], candlestand: [1, 1, .8], washtub: [1, 1, .8], bathtub: [1, 2, .6],
   closestool: [1, 1, .8], cradle: [1, 1, .8], anvil: [1, 1, .8], forge: [1.4, 1.4, .62], bale: [1, 1, .75], rack: [1.6, .7, .62], well: [1, 1, .85],
+  bunk: [1, 2, .62], sickbed: [1, 2, .62], wardrobe: [1, .8, .8], boiler: [1.6, 1.6, .6], bartop: [2, 1, .62], barback: [2, .6, .62], cafetable: [1, 1, .8], cardtable: [1, 1, .8],
+  pooltable: [2, 1.4, .55], piano: [1.6, .8, .62], barberchair: [1, 1, .8], mirrorstation: [1.4, .6, .62], washstand: [1, .8, .8], bucket: [1, 1, .8], counter: [1.6, .8, .62],
   sedilia: [1.6, .8, .62], stall: [1.8, .8, .55], form: [1.4, .8, .62], basket: [1, 1, .75], tub: [1, 1, .75],
 };
 
@@ -34,6 +36,26 @@ const RECIPES = [
   [/cage jail|cage cell|secret cell/i, { 0: 'stocks', 1: 'pallet', 2: 'rack', 4: 'tub' }],
   [/coffin chamber|side chamber|front chamber|niche chamber/i, { 0: 'tomb', 1: 'tomb', 2: 'tomb', 3: 'candlestand', 4: 'tomb' }],
   [/grain cellar|grain store|jar store|granary|loft store|hidden vault|strongroom|goods chamber|relic/i, { 0: 'crate', 2: 'shelf', 3: 'barrel', 4: 'sack' }],
+  // 1920s and modern buildings (site-plans period templates): precincts, asylums, prisons, hotels, a speakeasy, the
+  // mansion, the parish church, the mausoleum
+  [/holding cell|prison cell|solitary cell|seclusion room/i, { 0: 'closestool', 1: 'bunk', 4: 'bucket' }],
+  [/dormitory|locker room/i, { 0: 'table', 1: 'bunk', 2: 'cupboard' }],
+  [/hydrotherapy|^bathroom|washroom/i, { 0: 'bathtub', 2: 'washstand', 4: 'closestool' }],
+  [/morgue|treatment room|infirmary/i, { 0: 'sickbed', 1: 'sickbed', 2: 'cupboard', 3: 'washstand' }],
+  [/boiler room/i, { 0: 'crate', 3: 'boiler', 4: 'barrel' }],
+  [/laundry/i, { 0: 'washtub', 2: 'shelf', 4: 'basket' }],
+  [/bar room/i, { 0: 'cafetable', 2: 'bartop', 3: 'barback' }],
+  [/bandstand/i, { 0: 'piano' }],
+  [/card room/i, { 0: 'cardtable' }],
+  [/billiard/i, { 0: 'pooltable', 2: 'sideboard' }],
+  [/barbershop|barber shop/i, { 0: 'barberchair', 2: 'mirrorstation' }],
+  [/squad room|records room|captain's|superintendent's|warden's|manager's|parish office|telegraph|control room|booking room|nurses' station|turnkey's|front desk|office$/i, { 0: 'desk', 2: 'cupboard', 3: 'cupboard', 4: 'chest' }],
+  [/evidence room|pharmacy|liquor|linen|storage|coal store|safe room/i, { 0: 'crate', 2: 'shelf', 3: 'barrel', 4: 'crate' }],
+  [/day room|lounge|visiting room|waiting room|muster room|hotel lobby|drawing room|morning room|rectory parlour/i, { 0: 'table', 2: 'sideboard', 3: 'fireplace' }],
+  [/dining hall|mess hall|parish hall|sunday school/i, { 0: 'longtable', 2: 'shelf' }],
+  [/master bedroom|guest room|suite|^bedroom|spare bedroom/i, { 0: 'table', 1: 'bed', 2: 'wardrobe' }],
+  [/lodge room/i, { 0: 'altar', 1: 'altar', 3: 'candlestand' }],
+  [/crypt corridor|family room|columbarium|receiving vault|coffin store|side vault/i, { 0: 'tomb', 1: 'tomb', 2: 'tomb', 3: 'candlestand', 4: 'tomb' }],
   [/bell tower|drum tower|bell loft|drum loft|watch post/i, { 0: 'crate', 2: 'rack', 4: 'barrel' }],
   [/bell|ringers|watch room|signal|lookout|beacon|wall walk|tower top/i, { 0: 'crate', 2: 'rack', 4: 'barrel' }],
   [/kitchen|bakehouse|brewhouse/i, { 0: 'trough', 1: 'pallet', 2: 'dresser', 3: 'hoodhearth', 4: 'woodpile' }],
@@ -100,7 +122,7 @@ export function levelBelow(map, site) {
   return names.filter((n) => BELOW.test(n)).length * 2 > names.length;
 }
 
-const pickOf = (seed, k, n) => { let a = (seed * 2654435761 + k * 40503) >>> 0; a ^= a >>> 15; a = Math.imul(a, 2246822519) >>> 0; a ^= a >>> 13; return a % n; };
+const pickOf = (seed, k, n) => { let a = (seed * 2654435761 + k * 40503) >>> 0; a ^= a >>> 15; a = Math.imul(a, 2246822519) >>> 0; a ^= a >>> 13; return (a >>> 0) % n; };
 /** Tints (they multiply the drawn wall and floor) by building kind: limewash, stone and timber families. */
 const HOUSE_TINTS = {
   manor: [[0xffffff, 0xffffff], [0xffe2b4, 0xf0d8c0], [0xffd4c8, 0xe8d0c0], [0xe4ecd4, 0xe0d8c8], [0xf4ece4, 0xc8b8a8], [0xffeab0, 0xd8c0a0]],

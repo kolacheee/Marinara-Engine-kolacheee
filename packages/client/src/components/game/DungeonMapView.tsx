@@ -2,7 +2,7 @@
 // the player has it, else in plain colours; a click walks the party there by the shortest way, its minutes
 // on the game's clock and the walk told on the next turn; from the way out, the party leaves.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDownToLine, ArrowUpToLine, Coins, DoorOpen, MessageCircle, PackageOpen } from "lucide-react";
+import { ArrowDownToLine, ArrowUpToLine, Coins, DoorOpen, MessageCircle, PackageOpen, Pickaxe, Sprout } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { toastError } from "../../lib/error-text";
@@ -47,6 +47,7 @@ import {
   useDungeonThing,
   useDungeonWalk,
   useOverworld,
+  useOverworldAct,
 } from "../../hooks/use-game";
 import { belowLook } from "../../lib/below-look";
 import { figureLook, type FigureLook } from "../../lib/figure-look";
@@ -241,6 +242,7 @@ export function DungeonMapView({
   const drawTile = useOverworldAtlas("dungeon", pack === null ? undefined : pack);
   const walkMutation = useDungeonWalk();
   const thingMutation = useDungeonThing();
+  const gatherMutation = useOverworldAct();
   const meetMutation = useDungeonMeet();
   /** Everybody hostile where they are now, for the flat view; the 3D scene is handed them as they move. */
   const foesRef = useRef<DrawnDungeonFoe[]>([]);
@@ -1044,7 +1046,36 @@ export function DungeonMapView({
   );
   const besideName =
     besideThing && [...(kept.doors ?? []), ...(kept.chests ?? [])].find((each) => each.id === besideThing.id)?.name;
+  // A cave's gathering node within reach (shared dungeon-gather.ts): taken like the Overworld's, through its act.
+  const besideNode = (data?.gather ?? []).find(
+    (node) => !node.taken && Math.max(Math.abs(node.at.x - kept.at.x), Math.abs(node.at.y - kept.at.y)) <= 1,
+  );
+  const gather = async (id: string) => {
+    try {
+      const res = await gatherMutation.mutateAsync({ chatId, target: id });
+      const snapshot = useGameStateStore.getState().current;
+      if (snapshot?.chatId === chatId) useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted });
+      toast.success(
+        res.found
+          ? t("game.overworld3d.gatheredFound", { count: res.count, item: res.item, found: res.found })
+          : t("game.overworld3d.gathered", { count: res.count, item: res.item }),
+        res.by ? { description: res.by } : undefined,
+      );
+    } catch (error) {
+      toastError(error, t("game.dungeon.gatherFailed"));
+    }
+  };
   const ways = [
+    ...(besideNode
+      ? [
+          {
+            label: t(besideNode.kind === "ore" ? "game.dungeon.mine" : "game.dungeon.gather", { item: besideNode.item }),
+            icon: besideNode.kind === "ore" ? Pickaxe : Sprout,
+            go: () => gather(besideNode.id),
+            busy: gatherMutation.isPending,
+          },
+        ]
+      : []),
     ...(besideThing
       ? [
           {
@@ -1192,6 +1223,8 @@ export function DungeonMapView({
             at={kept.at}
             people={people3d}
             things={things3d}
+            hoard={data?.hoard}
+            gather={data?.gather}
             onApi={(api) => {
               api3d.current = api;
             }}

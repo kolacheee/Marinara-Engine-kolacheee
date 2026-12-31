@@ -6,6 +6,7 @@
 import {
   gameWorldKitFromMetadata,
   worldKitArtFamily,
+  type SiteStyle,
   activeGamePartyCards,
   dungeonAreaFoesNow,
   dungeonFromGameDungeonMap,
@@ -872,7 +873,7 @@ export async function dungeonPlanContext(input: {
   meta: Record<string, unknown>;
   name: string;
   placeId?: string;
-}): Promise<{ fate?: DungeonSiteFate; terrain?: SiteTerrain; traps?: boolean; style?: "eastern" }> {
+}): Promise<{ fate?: DungeonSiteFate; terrain?: SiteTerrain; traps?: boolean; style?: SiteStyle }> {
   const { world } = input;
   const place =
     (input.placeId ? world?.world.places.find((each) => each.id === input.placeId) : undefined) ??
@@ -891,6 +892,8 @@ export async function dungeonPlanContext(input: {
           : undefined;
   const traps = (await gameTrapSkills(input.meta)).length > 0;
   // A wuxia world builds its manors, yamens, temples and tombs in the eastern way (dungeon panel 2026-12-31).
-  const eastern = worldKitArtFamily(gameWorldKitFromMetadata(input.meta) ?? undefined) === "wuxia";
-  return { ...(fate ? { fate } : {}), ...(terrain ? { terrain } : {}), ...(traps ? { traps } : {}), ...(eastern ? { style: "eastern" as const } : {}) };
+  // A 1920s or modern world builds them as precincts, asylums, hotels, parish churches and mausoleums.
+  const family = worldKitArtFamily(gameWorldKitFromMetadata(input.meta) ?? undefined);
+  const style: SiteStyle | null = family === "wuxia" ? "eastern" : family === "jazz_age" ? "twenties" : family === "modern" ? "modern" : null;
+  return { ...(fate ? { fate } : {}), ...(terrain ? { terrain } : {}), ...(traps ? { traps } : {}), ...(style ? { style } : {}) };
 }

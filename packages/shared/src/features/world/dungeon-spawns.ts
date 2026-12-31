@@ -34,6 +34,7 @@ import {
   gameDungeonPlannedMap,
   sitePlanInputFor,
   siteTemplateForSet,
+  type SiteStyle,
   type SiteTerrain,
 } from "./site-plans.js";
 import type { WorldHistory } from "./history.js";
@@ -253,7 +254,7 @@ export function gameDungeonSiteMap(input: {
   /** The game's rules can find traps (a ruleset with a skill for it): a building has them. */
   traps?: boolean;
   /** Its buildings are built in the eastern way (a wuxia world). */
-  style?: "eastern";
+  style?: SiteStyle;
 }): GameDungeonMap {
   // A building (a manor, a keep, a temple, a crypt) is laid out to a plan of the whole of it.
   const template = siteTemplateForSet(input.setId);

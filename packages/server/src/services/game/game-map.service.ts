@@ -1,6 +1,8 @@
 // Game: a game's maps and where the party is (#10605): the model drawing a map for a place, the party moving on it,
 // walking the overworld, a town and the maps it goes down into, and the weather where it is.
 import {
+  dungeonGatherNodes,
+  dungeonHasGathering,
   type GameDungeonMap,
   type GameDungeonWalk,
   type GameMap,
@@ -115,7 +117,7 @@ import { worldViewOutOf } from "./story-dungeons.service.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { ensureGameMapId, getGameMapId, getGameMapsFromMeta, withActiveGameMapMeta } from "./map-position.service.js";
 import { buildMapGenerationPrompt, normalizeMapGenerationContext } from "./map.service.js";
-import { type GameTime, addMinutes, createInitialTime, formatGameTime } from "./time.service.js";
+import { type GameTime, addMinutes, createInitialTime, formatGameTime, gameTimeMinutes } from "./time.service.js";
 import { gameWeatherNow } from "./world-weather.service.js";
 
 export function createGameMaps(db: DB) {
@@ -447,6 +449,9 @@ export function createGamePlaces(db: DB) {
     return { changed, weather };
   };
 
+  /** Holders who gather loot into a heap: gangs, raiders and robbers, greedy brutes, dragons. */
+  const DUNGEON_HOARDERS =
+    /lout|brawler|shooter|bandit|brigand|outlaw|raider|robber|thief|cutpurse|smuggler|pirate|sellsword|mercenar|gang|goblin|kobold|orc|ogre|troll|dragon|wyrm|drake|cultist|marauder|scaveng/i;
   const readDungeonMap = async (chatId: string) => {
     const chat = await createChatsStorage(db).getById(chatId);
     if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
@@ -454,15 +459,21 @@ export function createGamePlaces(db: DB) {
     const map = gameDungeonMapFromMetadata(meta);
     // Everybody hostile on the map, for it to draw and walk (owner 2026-12-26: enemies are seen, and touch the party to
     // start a fight).
-    const foes = map
-      ? await dungeonFoeMarks({
-          meta,
-          setup: meta.gameSetupConfig as Record<string, unknown> | undefined,
-          world: await loadGameWorld(db, chat.id, meta),
-          replies: await dungeonSiteReplies(db, chat.id, meta),
-        })
-      : [];
-    return { map, walk: gameDungeonWalkFromMetadata(meta), foes };
+    const world = map ? await loadGameWorld(db, chat.id, meta) : null;
+    const replies = map ? await dungeonSiteReplies(db, chat.id, meta) : [];
+    const setup = meta.gameSetupConfig as Record<string, unknown> | undefined;
+    const foes = map ? await dungeonFoeMarks({ meta, setup, world, replies }) : [];
+    // A cave holds a hoard only when a gang lives in it (owner 2026-12-31): bandits, raiders, a dragon. Otherwise its
+    // worth is its gathering nodes (dungeon-gather.ts), each marked when taken and not grown back.
+    const here = map ? dungeonSiteHere({ meta, setup, world, replies }) : null;
+    const hoard = here ? DUNGEON_HOARDERS.test(`${here.site.holder} ${here.site.leader ?? ""}`) : false;
+    const now = gameTimeMinutes((meta.gameTime as GameTime) ?? createInitialTime());
+    const taken = (meta.gameNodesTaken as Record<string, number> | undefined) ?? {};
+    const gather =
+      map && world && dungeonHasGathering(map)
+        ? dungeonGatherNodes(world, map).map((node) => ({ ...node, ...((taken[node.id] ?? -Infinity) > now ? { taken: true } : {}) }))
+        : [];
+    return { map, walk: gameDungeonWalkFromMetadata(meta), foes, hoard, gather };
   };
 
   /** Foes the player saw coming have reached the party: it stands where they did, and the fight is with them. */
