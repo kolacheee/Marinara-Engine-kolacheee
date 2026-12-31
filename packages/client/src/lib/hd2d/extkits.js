@@ -84,7 +84,7 @@ const KITS = {
   },
   cyber: {
     walls: 'none', roof: 'flat', timber: false, jetty: false, shutters: false, dormers: false, chimney: 'plant', ale: false, flowers: false, neon: true, fascia: true, stack: true, balc: true, pipes: true, blade: true, cables: true, cellar: false, stele: true, noWash: true, lampC: 0x60e8ff,
-    gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', road: 'cobble', bridge: 'setts', pier: 'pave', lot: 'pave', works: 'pave', yard: 'pave', yardC: 'pave' },
+    gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', road: 'cobble', bridge: 'setts', pier: 'pave', lot: 'pave', works: 'pave', yard: 'pave', yardC: 'pave', out: 'field' },   // cyber panel r7 2026-12-31: the edge of town is broken concrete waste, not lawn
     ground: () => ({ field: tmat(G.broken('#4a4a4e', '#424246', '#2e2e32')),  setts: tmat(G.asphalt('#26282e', '#22242a', '#30323a'), { rough: .3, metal: .1 }), cobble: tmat(G.asphalt('#2c2e34', '#26282e', '#34363e'), { rough: .3, metal: .1 }),
       pave: tmat(G.slabs('#4a4c56', '#42444e', '#2a2c34')), path: tmat(G.slabs('#4a4c56', '#42444e', '#2a2c34', 32)), dirt: tmat(G.broken('#3e3c40', '#36343a', '#2a282c')) }),
     mats: (day) => ({
@@ -103,7 +103,7 @@ const KITS = {
   },
   space: {
     walls: 'none', roof: 'flat', timber: false, jetty: false, shutters: false, dormers: false, chimney: 'plant', ale: false, flowers: false, cellar: false, stele: true, solar: true, hab: true, noWash: true, lightK: .55, lampC: 0xd8f0ff,
-    gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', road: 'cobble', lot: 'pave', works: 'pave', bridge: 'setts', pier: 'setts', out: 'dirt', cliff: 'dirt', yard: 'path', yardC: 'field', wall: 'pave' },
+    gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', road: 'cobble', lot: 'pave', works: 'pave', bridge: 'setts', pier: 'setts', out: 'dirt', cliff: 'dirt', yard: 'path', yardC: 'pave', wall: 'pave' },   // space panel r7 2026-12-31: hydroponic rows only under the tunnels, not open on a yard
     ground: () => ({ setts: tmat(G.deck('#8a929c', '#828a94', '#5a626c'), { rough: .5, metal: .15 }), cobble: tmat(G.deck('#9aa2ac', '#929aa4', '#6a727c'), { rough: .5, metal: .15 }),
       pave: tmat(G.slabs('#c4ccd4', '#b8c0c8', '#8a929c', 32), { color: 0x8c96a4 }), path: tmat(G.slabs('#aab2bc', '#a0a8b2', '#7a828c', 32), { color: 0x9aa4b2 }), dirt: tmat(G.broken('#8a7e74', '#7e7268', '#6a6058')), field: tmat(G.hydro()) }),
     mats: (day) => ({

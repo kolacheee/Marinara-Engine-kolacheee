@@ -134,7 +134,7 @@ export function buildShell(b, pl, X) {
   if (!towered && /worship|chapel/.test(b.role) && rects.length && (!X.kitName || X.era === 'twenties' || X.kitName === 'modern')) {
     const q = rects[0], [xa, za] = T(q.x0 * sx, q.y0 * sy), [xb, zb] = T((q.x1 + 1) * sx, (q.y1 + 1) * sy), X0 = Math.min(xa, xb), X1 = Math.max(xa, xb), Z0 = Math.min(za, zb), Z1 = Math.max(za, zb);
     const alongX = X1 - X0 >= Z1 - Z0, tw = Math.min(b.role === 'chapel' ? 1.5 : 2.3, (alongX ? Z1 - Z0 : X1 - X0) * .7), Hh = hOf(q.t), th = Hh + (b.role === 'chapel' ? 3.4 : 6.5);
-    const hiEnd = alongX ? b.f === 'e' : b.f !== 'n', cx = alongX ? (hiEnd ? X1 - tw / 2 - .05 : X0 + tw / 2 + .05) : (X0 + X1) / 2, cz = alongX ? (Z0 + Z1) / 2 : (hiEnd ? Z1 - tw / 2 - .05 : Z0 + tw / 2 + .05), t0x = cx - tw / 2, t1x = cx + tw / 2, t0z = cz - tw / 2, t1z = cz + tw / 2;
+    const hiEnd = X.focus ? (alongX ? X.focus[0] > (X0 + X1) / 2 : X.focus[1] > (Z0 + Z1) / 2) : alongX ? b.f === 'e' : b.f !== 'n', cx = alongX ? (hiEnd ? X1 - tw / 2 - .05 : X0 + tw / 2 + .05) : X.focus ? (X.focus[0] > (X0 + X1) / 2 ? X1 - tw / 2 - .05 : X0 + tw / 2 + .05) : (X0 + X1) / 2, cz = alongX ? (X.focus ? (X.focus[1] > (Z0 + Z1) / 2 ? Z1 - tw / 2 - .05 : Z0 + tw / 2 + .05) : (Z0 + Z1) / 2) : (hiEnd ? Z1 - tw / 2 - .05 : Z0 + tw / 2 + .05), t0x = cx - tw / 2, t1x = cx + tw / 2, t0z = cz - tw / 2, t1z = cz + tw / 2;
     cube('ashlar', t0x, 0, t0z, t1x, th, t1z, 64, 64, 'b'); cube('ashlar', t0x - .06, th - .12, t0z - .06, t1x + .06, th, t1z + .06, 32, 32, '');
     for (const [ax, az, nx, nz] of [[cx, t1z, 0, 1], [cx, t0z, 0, -1], [t0x, cz, -1, 0], [t1x, cz, 1, 0]]) { const o = .015; if (nz) cube('dark', ax - .22, th - 1, Math.min(az, az + nz * o), ax + .22, th - .35, Math.max(az, az + nz * o), 16, 16, ''); else cube('dark', Math.min(ax, ax + nx * o), th - 1, az - .22, Math.max(ax, ax + nx * o), th - .35, az + .22, 16, 16, ''); }
     if (X.era === 'twenties' || X.kitName === 'modern') cube('plaster_white', cx - .25, th - 1.7, t1z + .005, cx + .25, th - 1.2, t1z + .02, 16, 16, '');   // a clock face
@@ -142,6 +142,13 @@ export function buildShell(b, pl, X) {
     for (let i = 0; i < 4; i++) face(rk, [c[i], c[(i + 1) % 4], apex], V(cx, th, cz));
     geo('gold', new THREE.BoxGeometry(.05, .45, .05), new THREE.Matrix4().makeTranslation(cx, th + sh + .22, cz));
     solids.push([t0x, t0z, t1x, t1z]); }
+  // a 1920s town hall carries a clock turret on its ridge (1920s panel r7 2026-12-31: the hall at the head of the market street had no clock)
+  if (b.role === 'seat' && X.era === 'twenties' && roofs.length) { const r0 = roofs.reduce((a, c) => ((c.X1 - c.X0) * (c.Z1 - c.Z0) > (a.X1 - a.X0) * (a.Z1 - a.Z0) ? c : a)), cx = (r0.X0 + r0.X1) / 2, cz = (r0.Z0 + r0.Z1) / 2, y0 = r0.top(cx, cz) - .3, h = .45;
+    cube('plaster_white', cx - h, y0, cz - h, cx + h, y0 + 1.5, cz + h, 32, 32, 'b');
+    for (const [nx, nz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const fx = cx + nx * (h + .01), fz = cz + nz * (h + .01); cube('dark', fx - (nz ? .26 : .01), y0 + .75, fz - (nx ? .26 : .01), fx + (nz ? .26 : .01), y0 + 1.27, fz + (nx ? .26 : .01), 16, 16, ''); }
+    const apex = V(cx, y0 + 2.4, cz), c = [V(cx - h - .08, y0 + 1.5, cz - h - .08), V(cx + h + .08, y0 + 1.5, cz - h - .08), V(cx + h + .08, y0 + 1.5, cz + h + .08), V(cx - h - .08, y0 + 1.5, cz + h + .08)];
+    for (let i = 0; i < 4; i++) face(rk, [c[i], c[(i + 1) % 4], apex], V(cx, y0 + 1.5, cz));
+    geo('gold', new THREE.BoxGeometry(.04, .4, .04), new THREE.Matrix4().makeTranslation(cx, y0 + 2.6, cz)); }
   // an open court laid to grass (a cloister garth, a garden) shows turf, not the building's paving
   for (const q of pl.floors[0].rooms) if (q.open && (/grass|garden/.test(q.floor || '') || /worship|chapel/.test(b.role))) { box('turf', q.x0 * sx, q.y0 * sy, .004, (q.x1 + 1) * sx, (q.y1 + 1) * sy, .02, 'b');
     // a church's open ground is its churchyard (fantasy panel r5 2026-12-31: paved platforms, no graves): headstones in rows, a path left clear down the middle
@@ -226,7 +233,9 @@ export function buildCross(b, X) {
     cube('ashlar', cx - .2, 1.2, cz - .2, cx + .2, 3.1, cz + .2, 64, 64, 'b'); cube('ashlar', cx - .06, 3.1, cz - .06, cx + .06, 3.75, cz + .06, 64, 64, ''); cube('ashlar', cx - .24, 3.42, cz - .06, cx + .24, 3.54, cz + .06, 64, 64, '');
     for (const [dx, dz] of [[0, -.35], [0, .35], [-.35, 0], [.35, 0]]) geo('cloth_red', new THREE.TorusGeometry(.11, .04, 5, 10), new THREE.Matrix4().makeTranslation(cx + dx * 1.01, .8, cz + dz * 1.01));
     solids.push([cx - 1.1, cz - 1.1, cx + 1.1, cz + 1.1]); return; }
-  if (!k || k === 'eastern') for (let s2 = 0; s2 < 3; s2++) { const r = 1 - s2 * .25; cube('ashlar', cx - r, s2 * .18, cz - r, cx + r, (s2 + 1) * .18, cz + r, 64, 64, 'b'); }
+  // eastern: a stone lantern on its own low grey pedestal, not a white stepped plinth (eastern panel r7 2026-12-31)
+  if (k === 'eastern') { cube('stone', cx - .5, 0, cz - .5, cx + .5, .14, cz + .5, 32, 32, 'b'); cube('stone', cx - .3, .14, cz - .3, cx + .3, .54, cz + .3, 32, 32, 'b'); }
+  else if (!k) for (let s2 = 0; s2 < 3; s2++) { const r = 1 - s2 * .25; cube('ashlar', cx - r, s2 * .18, cz - r, cx + r, (s2 + 1) * .18, cz + r, 64, 64, 'b'); }
   else if (k === 'modern') { const M4 = (y) => new THREE.Matrix4().makeTranslation(cx, y, cz);   // a fountain: a round basin, a stem, a bowl and its jet
     geo('stone', new THREE.CylinderGeometry(1.35, 1.4, .42, 24), M4(.21)); geo('parapet', new THREE.TorusGeometry(1.32, .08, 6, 24).rotateX(Math.PI / 2), M4(.43)); geo('glass', new THREE.CylinderGeometry(1.22, 1.22, .04, 24), M4(.36));
     geo('stone', new THREE.CylinderGeometry(.14, .2, 1.1, 10), M4(.9)); geo('stone', new THREE.CylinderGeometry(.55, .18, .2, 16), M4(1.5)); geo('glass', new THREE.CylinderGeometry(.5, .5, .03, 16), M4(1.58));

@@ -1273,7 +1273,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // stalls stand where the whole stall fits on the square, clear of the fountain, the landmarks' fronts and the road through
   const inGh = (x, z, m) => gh && x > gh.x - m && x < gh.x + gh.w + m && z > gh.y - m && z < gh.y + gh.d + 1 + m;
   const sqAll = (x0, z0, x1, z1) => { for (let y = Math.floor(z0); y <= Math.floor(z1); y++) for (let x = Math.floor(x0); x <= Math.floor(x1); x++) if (at(x, y) !== 'square') return false; return true; };
-  const stallSpots = [], stallBase = [!XK && !spec.plan ? 0 : 2, 4, 6, 6][P.rank], stallCap = !CH ? stallBase : CH.prosperity === 'struggling' ? Math.max(1, Math.floor(stallBase / 2)) : CH.prosperity === 'thriving' ? stallBase + 2 : stallBase;   // a struggling market keeps fewer stalls
+  const stallSpots = [], stallBase = [!XK && !spec.plan ? 0 : 3, 4, 6, 6][P.rank], stallCap = !CH ? stallBase : CH.prosperity === 'struggling' ? Math.max(1, Math.floor(stallBase / 2)) : CH.prosperity === 'thriving' ? stallBase + 2 : stallBase;   // a struggling market keeps fewer stalls
   // round the fountain where the plan has one; else (the gen-2 towns) on square cells about five from the market cross, nearest first
   const stallTry = P.fountain ? [[4, -2.5], [6.5, -2.5], [-4, 2], [-6.5, 2], [9, -2.5], [4.5, 2.2], [-4, -2.5], [-6.5, -2.5], [7, 2.2], [-9, 2]].map(([ox, oz]) => [fx + ox, fz + oz])
     : (() => { const c = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'square') { const d = Math.hypot(x + .5 - (P.mx + 1), y + .5 - P.ey); if (d > 3.2 && d < 11) c.push([x + .5, y + .3, Math.abs(d - 5) + ((x * 7 + y * 3) % 5) * .15]); } return c.sort((a, b) => a[2] - b[2]).map(([x, y]) => [x, y]); })();
@@ -1284,12 +1284,17 @@ function* raiseWorld(spec, day, season, arriveAt) {
       if (sqFeat) solids.push([sqFeat[0] - .5, sqFeat[1] - .5, sqFeat[0] + n + .5, sqFeat[1] + n + .5]); } }
   // a scrap town's market sits in the shadow of the ruin it was salvaged from (scrap panel 2026-12-31): a second spot on the square, kept before the stalls
   // a cyber town's transit stop the same way (cyber panel 2026-12-31: the town should hang off its station)
-  const kind2 = { scrap: 'ruin', cyber: 'metro' }[XK?.name]; let sqRuin = null; if (kind2) for (const [n, OKK] of kind2 === 'metro' ? [[3, ['square']]] : [[5, ['square']], [4, ['square']], [4, ['square', 'yardC', 'green', 'yard']], [3, ['square', 'yardC', 'green', 'yard']]]) { if (sqRuin) break; const ok = (x, y) => { for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (!OKK.includes(at(x + i, y + j)) || (OKK.length > 1 && lotId[I(x + i, y + j)] >= 0 && at(x + i, y + j) === 'yard')) return false; return !solids.some(([a, b, c, d]) => a < x + n + .5 && c > x - .5 && b < y + n + .5 && d > y - .5) && !nearDoor(x + n / 2, y + n / 2, 2.2); };
+  const kind2 = { scrap: 'ruin', cyber: 'metro' }[XK?.name]; let sqRuin = null; if (kind2) for (const [n, OKK] of kind2 === 'metro' ? [[3, ['square']]] : [[5, ['square']], [4, ['square']], [4, ['square', 'yardC', 'green', 'yard']], [3, ['square', 'yardC', 'green', 'yard']], [4, ['square', 'yardC', 'green', 'yard', 'out', 'lot']], [3, ['square', 'yardC', 'green', 'yard', 'out', 'lot']]]) { if (sqRuin) break;   // (scrap panel r7 2026-12-31: the village had no ruin at all; it may stand on the open ground by the market)
+    const ok = (x, y) => { for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (!OKK.includes(at(x + i, y + j)) || (OKK.length > 1 && lotId[I(x + i, y + j)] >= 0 && at(x + i, y + j) === 'yard')) return false; return !solids.some(([a, b, c, d]) => a < x + n + .5 && c > x - .5 && b < y + n + .5 && d > y - .5) && !nearDoor(x + n / 2, y + n / 2, 2.2); };
     let bd = 1e9; for (let y = 1; y < MH - n - 4; y++) for (let x = 1; x < MW - n; x++) if (ok(x, y)) { const d = Math.abs(Math.hypot(x + n / 2 - (P.mx + 1), y + n / 2 - P.ey) - 5); if (d < bd) { bd = d; sqRuin = [x, y, n]; } }
     if (sqRuin) { const m = kind2 === 'ruin' ? 1 : .3; solids.push([sqRuin[0] - .3, sqRuin[1] - m, sqRuin[0] + n + .3, sqRuin[1] + n + m]); } }
   const stallMax = XK && XK.name !== 'modern' && XK.name !== 'twenties' ? Math.min(stallCap, 4) : stallCap;   // leaves the square room for the setting's own structure
   for (const [sx, sz] of stallTry) { if (stallSpots.length >= stallMax) break; if (solids.some((b) => sx + 1 > b[0] && sx - 1 < b[2] && sz + .8 > b[1] && sz - .5 < b[3]) || nearDoor(sx, sz, 1.6)) continue;
     if (!sqAll(sx - 1, sz - .5, sx + 1.4, sz + .8) || inGh(sx, sz, 1.6) || Math.abs(sx - (P.mx + 1.5)) < 2.4 || (ch && Math.abs(sx - (ch.x + 1.5)) < 3.6 && sz < ch.y + 16.5) || stallSpots.some(([a, b]) => Math.abs(a - sx) < 2.3 && Math.abs(b - sz) < 1.6)) continue; stallSpots.push([sx, sz]); }
+  // a thin market (cyber and scrap panels r7 2026-12-31: two stalls, or none) tries the rest of the square, nearer the cross and further out
+  if (stallSpots.length < stallMax && !P.fountain) { const more = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'square') { const d = Math.hypot(x + .5 - (P.mx + 1), y + .5 - P.ey); if (d > 2.2 && d < 16) more.push([x + .5, y + .3, d]); }
+    for (const [sx, sz] of more.sort((a, b) => a[2] - b[2])) { if (stallSpots.length >= stallMax) break; if (solids.some((b) => sx + 1 > b[0] && sx - 1 < b[2] && sz + .8 > b[1] && sz - .5 < b[3]) || nearDoor(sx, sz, 1.4)) continue;
+      if (!sqAll(sx - 1, sz - .5, sx + 1.4, sz + .8) || inGh(sx, sz, 1.4) || (ch && Math.abs(sx - (ch.x + 1.5)) < 3.6 && sz < ch.y + 16.5) || stallSpots.some(([a, b]) => Math.abs(a - sx) < 2.3 && Math.abs(b - sz) < 1.6)) continue; stallSpots.push([sx, sz]); } }
   const SK = XK?.name === 'twenties' ? null : XK?.name;   // a 1920s market keeps the old cloth-roofed stalls
   // the ground a stall takes: its counter and the room under its roof behind it, so nobody stands among the wares
   const stallBox = (sx, sz) => [sx - .75, sz - .75, sx + .75, sz + .45];
@@ -1342,7 +1347,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
         cube('lamp', x - .14, 1.84, z - .58, x + .14, 2.28, z - .3, 16, 16, ''); cube('beam', x - .1, 2.28, z - .54, x + .1, 2.34, z - .34, 16, 16, ''); cube('beam', x - .1, 1.78, z - .54, x + .1, 1.84, z - .34, 16, 16, ''); });
       addLight(x, 2.0, z - .44, day ? 0 : 4.2, 7.5, XK.lampC ?? 0xff6a40, 2); solids.push([x - .08, z - .08, x + .08, z + .08]); return; }
     // the medieval town (fantasy panel r3 2026-12-31: a post lantern is a 19th-century fitting): a fire basket on an iron stand, and none on a village green
-    if (!XK) { if ((P.rank | 0) === 0) return; group(() => { for (const [a, b] of [[-1, -1], [1, -1], [0, 1]]) { const m = new THREE.Matrix4().makeRotationX(b * .12).premultiply(new THREE.Matrix4().makeRotationZ(-a * .12)).setPosition(x + a * .1, .55, z + b * .1); geo('iron', new THREE.CylinderGeometry(.018, .022, 1.1, 5), m); }
+    if (!XK) { return;   // (fantasy panel r7 2026-12-31: the fire baskets still read as street lamps from above; a medieval street is lit by door lanterns only)
+       group(() => { for (const [a, b] of [[-1, -1], [1, -1], [0, 1]]) { const m = new THREE.Matrix4().makeRotationX(b * .12).premultiply(new THREE.Matrix4().makeRotationZ(-a * .12)).setPosition(x + a * .1, .55, z + b * .1); geo('iron', new THREE.CylinderGeometry(.018, .022, 1.1, 5), m); }
         geo('iron', new THREE.CylinderGeometry(.2, .1, .18, 8, 1, true), new THREE.Matrix4().makeTranslation(x, 1.16, z)); geo('lamp', new THREE.CylinderGeometry(.16, .1, .12, 8), new THREE.Matrix4().makeTranslation(x, 1.18, z)); });
       addLight(x, 1.5, z, day ? 0 : 4.2, 7.5, 0xffa050, 2); solids.push([x - .15, z - .15, x + .15, z + .15]); return; }
     group(() => { cube('iron', x - .05, 0, z - .05, x + .05, 2.3, z + .05, 16, 16, ''); cube('iron', x - .12, 0, z - .12, x + .12, .18, z + .12, 16, 16, '');
@@ -1410,8 +1416,9 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (P.park && P.park(x, y)) { if (r() < .1) treeCells.push([x, y]); }   // a park: shade trees here and there on the lawn
     else if (P.green && P.green(x, y)) { if (x % 3 === 1 && y % 3 === 1 && r() < .85 && !g2NoTree(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => P.green(x + dx, y + dy))) treeCells.push([x, y, 1]); }
     else if ((k === 'yard' || k === 'yardC') && nb && r() < (k === 'yardC' ? .14 : .22) * (XK?.name === 'space' ? .2 : XK?.neon ? .08 : 1) && !g2NoTree(x, y)) treeCells.push([x, y]);
-    if (k === 'out' && XK?.name !== 'space' && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].every(([dx, dy]) => at(x + dx, y + dy) === 'out' || at(x + dx, y + dy) === 'field') && r() < .07) treeCells.push([x, y]); }
-  for (const [x, y, orch] of treeCells) { if (treeCells.some(([a, b]) => (a !== x || b !== y) && Math.abs(a - x) + Math.abs(b - y) < 2 && a * 100 + b < x * 100 + y)) continue;
+    if (k === 'out' && XK?.name !== 'space' && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].every(([dx, dy]) => at(x + dx, y + dy) === 'out' || at(x + dx, y + dy) === 'field') && r() < (XK?.name === 'cyber' ? .015 : .07)) treeCells.push([x, y]); }
+  for (const [x, y, orch] of treeCells) { if (XK?.name === 'space') break;   // (space panel r7 2026-12-31: a lone hydroponic column on bare plating reads as a stray tank)
+    if (treeCells.some(([a, b]) => (a !== x || b !== y) && Math.abs(a - x) + Math.abs(b - y) < 2 && a * 100 + b < x * 100 + y)) continue;
     const t = place('tree', x + .5, y + .5, r() * 6, orch ? .58 + r() * .14 : .85 + r() * .3, true, x * 7 + y); }
   // yards: woodpiles, barrels, washing lines, a well; fences along plot lines
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'yard' && !treeCells.some(([a, b]) => a === x && b === y)) {
@@ -1481,6 +1488,17 @@ function* raiseWorld(spec, day, season, arriveAt) {
       const hw = along ? .78 : .4, hd = along ? .4 : .78; if (solids.some((b) => cx + hw > b[0] && cx - hw < b[2] && cz + hd > b[1] && cz - hd < b[3])) continue;
       const g = place('vehicle', cx, cz, (along ? 0 : Math.PI / 2) + (r() < .5 ? Math.PI : 0), 1, false, L.id * 7 + 3); if (!g) continue; cars.push([cx, cz]); solids.push([cx - hw, cz - hd, cx + hw, cz + hd]);
       if (XK.neon && !day) addLight(cx, .3, cz, 1.2, 2.5, 0x40e8ff, 1); } }
+  // cars drawn up round the edge of the square, and in the 1920s bicycles against the shop fronts (1920s and modern panels r7 2026-12-31: no car or bicycle at either market)
+  if (XK && (XK.name === 'twenties' || XK.name === 'modern')) { const rq = rngOf(seed * 29 + 5), edge = [], HARDK = new Set(['lot', 'bld']);
+    for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { if (at(x, y) !== 'square') continue; const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dy]) => HARDK.has(at(x + dx, y + dy))); if (nb) edge.push([x, y, nb, rq()]); }
+    edge.sort((a, b) => a[3] - b[3]); let cars2 = 0, bikes = 0; const spots = [], maxC = XK.name === 'twenties' ? 3 : 4, maxB = XK.name === 'twenties' ? 4 : 0;
+    for (const [x, y, [dx, dy]] of edge) { if (cars2 >= maxC && bikes >= maxB) break; const along = dy !== 0, near = (cx, cz, m) => spots.some(([a, b]) => Math.hypot(a - cx, b - cz) < m) || stallSpots.some(([a, b]) => Math.hypot(a - cx, b - cz) < 2.4) || nearDoor(cx, cz, 1.3) || Math.hypot(cx - P.start[0] - .5, cz - P.start[1] - .5) < 2.5;
+      if (bikes < maxB && rq() < .5) { const cx = x + .5 + dx * .38, cz = y + .5 + dy * .38; if (near(cx, cz, 1.6) || solids.some((q) => cx + .5 > q[0] && cx - .5 < q[2] && cz + .5 > q[1] && cz - .5 < q[3])) continue;
+        group(() => { for (const t of [-.32, .32]) geo('dark', new THREE.TorusGeometry(.2, .025, 4, 12).rotateY(along ? 0 : Math.PI / 2), new THREE.Matrix4().makeTranslation(cx + (along ? t : 0), .22, cz + (along ? 0 : t)));
+          cube('dark', cx - (along ? .3 : .015), .36, cz - (along ? .015 : .3), cx + (along ? .3 : .015), .39, cz + (along ? .015 : .3), 16, 16, ''); cube('dark', cx - .015, .2, cz - .015, cx + .015, .62, cz + .015, 16, 16, ''); cube('dark', cx + (along ? .22 : -.12), .62, cz + (along ? -.12 : .22), cx + (along ? .26 : .12), .65, cz + (along ? .12 : .26), 16, 16, ''); });
+        solids.push([cx - .35, cz - .15, cx + .35, cz + .15]); spots.push([cx, cz]); bikes++; continue; }
+      if (cars2 < maxC) { const cx = x + .5 + dx * .1, cz = y + .5 + dy * .1, hw = along ? .78 : .4, hd = along ? .4 : .78; if (near(cx, cz, 2.6) || solids.some((q) => cx + hw > q[0] && cx - hw < q[2] && cz + hd > q[1] && cz - hd < q[3])) continue;
+        const g = place('vehicle', cx, cz, (along ? 0 : Math.PI / 2) + (rq() < .5 ? Math.PI : 0), 1, false, x * 31 + y); if (!g) continue; solids.push([cx - hw, cz - hd, cx + hw, cz + hd]); spots.push([cx, cz]); cars2++; } } }
   // the stacks are strung overhead (cyber panels r4-r5 2026-12-31: nothing above the street): power and data cables sagging across the narrow ways
   // from wall to wall, every third cell, a lit sign hung from some
   if (XK?.neon) { const WK = new Set(['street', 'main', 'lane', 'alley', 'square']), HARD = (x, y) => { const k = at(x, y); return k === 'lot' || k === 'bld'; };
@@ -1634,6 +1652,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // ---------- gen2: every planned building raised from its own interior plan, turned and mirrored as the town placed it ----------
   P.BENTRY = [];
   if (P.BLDS) { const outK = new Set(['bld', 'lot', 'wall', 'court']), X = { THREE, cube, quad, tri, geo, V, group, solids, day, snow, addLight, flat: XK?.roof === 'flat', plainWalls: !!XK && !XK.timber, kitName: XK ? opts.kit : null, era: XK?.name || null, chimney: XK?.chimney, paper: !!XK?.paper, out: (x, z) => !outK.has(at(Math.floor(x), Math.floor(z))) };
+    // where the square is: a church tower stands at the end of the nave that faces it (1920s panel r7 2026-12-31: the tower stood at the far end, out of sight of the market)
+    { let sxs = 0, szs = 0, n = 0; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (P.g[I(x, y)] === 'square') { sxs += x + .5; szs += y + .5; n++; } X.focus = n ? [sxs / n, szs / n] : [MW / 2, MH / 2]; }
     for (const b of P.BLDS) { yield; Bk.setLift(bPlat.get(b.id) ?? 0); swapIn([ownNames.get('b' + b.id), b.type], [b.x0, b.y0, b.W, b.H, (b.f || 's').toUpperCase()]);
       try { if (b.type === 'tenterground') { const cs = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (P.apr[I(x, y)] === b.id && P.g[I(x, y)] === 'yardC') cs.push([x, y]); buildTenter(b, X, cs); }
         else if (b.monument || !b.planner) buildCross(b, X);
@@ -1729,6 +1749,26 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (!XK || XK.name === 'eastern') { const rg = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'field') continue; const ns = ((Math.floor(x / 6) * 7 + Math.floor(y / 4) * 3) % 2) === 0;
         for (const o of [.25, .75]) { const g = new THREE.BoxGeometry(ns ? .22 : 1, .07, ns ? 1 : .22); g.translate(x + (ns ? o : .5), .035, y + (ns ? .5 : o)); rg.push(g); } }
       if (rg.length) { const m = new THREE.Mesh(mergeGeometries(rg), new THREE.MeshStandardMaterial({ color: autumn ? 0x7a6040 : 0x5e4a30, roughness: 1 })); m.receiveShadow = true; m.castShadow = true; scene.add(m); } } }
+  // salvage along the rampart (scrap panels r6-r7 2026-12-31: no wrecks anywhere, a clean concrete wall): car hulks on their bellies and sheets of rusted
+  // panel stood against the wall's inner face, every few cells
+  if (XK?.name === 'scrap') { const rw = rngOf(seed * 13 + 77), cand = [], OPN = new Set(['out', 'yard', 'yardC', 'lot']);
+    for (let y = 2; y < MH - 2; y++) for (let x = 2; x < MW - 2; x++) { if (!OPN.has(at(x, y))) continue; const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dy]) => at(x + dx, y + dy) === 'wall'); if (nb) cand.push([x, y, nb, rw()]); }
+    cand.sort((a, b) => a[3] - b[3]); let hulks = 0, sheets = 0;
+    for (const [x, y, [dx, dy]] of cand) { if (hulks >= 8 && sheets >= 14) break; const cx = x + .5, cz = y + .5;
+      if (solids.some((q) => cx + .7 > q[0] && cx - .7 < q[2] && cz + .7 > q[1] && cz - .7 < q[3]) || nearDoor(cx, cz, 1.5)) continue;
+      const along = dy !== 0;   // the wall runs along x when it lies north or south
+      if (hulks < 8 && rw() < .45) { hulks++; const L = .72, Wd = .34, ox = along ? 0 : -dx * .1, oz = along ? -dy * .1 : 0, bx0 = cx + ox - (along ? L : Wd), bx1 = cx + ox + (along ? L : Wd), bz0 = cz + oz - (along ? Wd : L), bz1 = cz + oz + (along ? Wd : L);
+        cube(rw() < .5 ? 'roof_terra' : 'iron', bx0, 0, bz0, bx1, .38, bz1, 32, 32, '');   // the shell, sunk on its axles
+        const s0 = .25 + rw() * .2; cube(rw() < .6 ? 'roof_terra' : 'dark', along ? bx0 + s0 : bx0 + .05, .38, along ? bz0 + .05 : bz0 + s0, along ? bx1 - s0 * .6 : bx1 - .05, .38 + .14 + rw() * .1, along ? bz1 - .05 : bz1 - s0 * .6, 32, 32, '');   // the crushed cab
+        cube('dark', along ? bx0 + .1 : bx0 - .01, .16, along ? bz0 - .01 : bz0 + .1, along ? bx0 + .32 : bx1 + .01, .32, along ? bz1 + .01 : bz0 + .32, 16, 16, '');   // a wheel arch with no wheel
+        solids.push([bx0, bz0, bx1, bz1]); continue; }
+      if (sheets < 14) { sheets++; const k = ['roof_terra', 'iron', 'roof_terra', 'wood'][Math.floor(rw() * 4)], hgt = 1.1 + rw() * .6, ex = cx + dx * .42, ez = cz + dy * .42;
+        cube(k, along ? x + .05 : ex - .05, 0, along ? ez - .05 : y + .05, along ? x + .95 : ex + .05, hgt, along ? ez + .05 : y + .95, 32, 32, '');
+        solids.push([along ? x : ex - .1, along ? ez - .1 : y, along ? x + 1 : ex + .1, along ? ez + .1 : y + 1]); } } }
+  // no open water under a thin sky (space panel r6-r7 2026-12-31: an open canal across the colony): the channel runs in a sealed conduit, a low plated housing with lit inspection strips
+  if (XK?.name === 'space') for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y); if (k !== 'river' && k !== 'stream' && k !== 'ditch') continue;
+    cube('plaster_white', x, 0, y, x + 1, .42, y + 1, 32, 32, ''); cube('iron', x, .42, y, x + 1, .46, y + 1, 32, 32, '');
+    if ((x + y) % 3 === 0) cube('lamp', x + .35, .46, y + .35, x + .65, .48, y + .65, 16, 16, ''); }
   // a colony grows nothing in the open air (space panel r4 2026-12-31): every field strip lies under a pressurised glass tunnel running its way, ribbed each cell
   if (XK?.name === 'space') { const tg = [], rg = [], R0 = .48;
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'field') continue; const ns = ((Math.floor(x / 6) * 7 + Math.floor(y / 4) * 3) % 2) === 0;
@@ -1846,7 +1886,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
           geo('gold', new THREE.SphereGeometry(.1, 8, 6), M(cx, ey + 1.4, cz)); cube('stone', cx - .3, g0 + .25, cz - .3, cx + .3, g0 + .8, cz + .3, 32, 32, ''); }
       });
       Bk.setLift(null); solids.push([x + .1, y + .1, x + n - .1, y + n - .1]); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) blockedCell.add(I(x + i, y + j)); placed.push([cx, cz, kind]); };
-    let ki = 0; for (const L of SITES) { let kind = KINDS[ki % KINDS.length]; if (kind === 'ruin') kind = 'tank'; if (kind === 'arcology' && L.y > MH * .45) kind = 'holo'; const n = Math.min(kind === 'ruin' ? 5 : 4, L.w, L.d), bx = L.x + Math.floor((L.w - n) / 2), by = L.y + Math.floor((L.d - n) / 2); if ([...solids, ...reserved].some(([a, b, c, d]) => a < bx + n && c > bx && b < by + n && d > by)) continue; build1(kind, bx, by, n); ki++; }
+    let ki = 0; for (const L of SITES) { let kind = KINDS[ki % KINDS.length]; if (kind === 'ruin') kind = 'tank'; if (kind === 'watertower') kind = 'mast'; if (kind === 'arcology' && L.y > MH * .45) kind = 'holo'; const n = Math.min(kind === 'ruin' ? 5 : 4, L.w, L.d), bx = L.x + Math.floor((L.w - n) / 2), by = L.y + Math.floor((L.d - n) / 2); if ([...solids, ...reserved].some(([a, b, c, d]) => a < bx + n && c > bx && b < by + n && d > by)) continue; build1(kind, bx, by, n); ki++; }
     { const sk = { cyber: 'holo', space: 'greenhouse', eastern: 'drum', scrap: 'windpump' }[XK.name];   // one on the square itself, where every visit sees it
       if (sqRuin) build1(kind2, sqRuin[0], sqRuin[1], sqRuin[2]);
       if (sqFeat) build1(sqFeat[2], sqFeat[0], sqFeat[1], 3); else if (sk) { const n = 3, okSq = (x, y) => { for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) if (at(x + i, y + j) !== 'square') return false; return !solids.some(([a, b, c, d]) => a < x + n + .5 && c > x - .5 && b < y + n + .5 && d > y - .5) && !nearDoor(x + n / 2, y + n / 2, 2.2); };
@@ -1856,6 +1896,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
     for (let k = cand.length - 1; k > 0; k--) { const j = Math.floor(rS() * (k + 1)); [cand[k], cand[j]] = [cand[j], cand[k]]; }
     for (const [x, y] of cand) { if (placed.length >= want + SITES.length || !KINDS.length) break; let kind = KINDS[ki % KINDS.length]; if (kind === 'ruin') kind = 'tank'; const n = kind === 'arcology' ? 4 : kind === 'pagoda' || kind === 'greenhouse' || kind === 'pad' || kind === 'ruin' ? 4 : 3;
       if (kind === 'arcology' && y > MH * .45) continue;   // a tower that tall only stands where the camera sees past it
+      // a water tower stands out on open ground, not in somebody's back garden (modern panels r6-r7 2026-12-31)
+      if (kind === 'watertower' && [...Array(n * n).keys()].some((q) => !['out', 'field'].includes(at(x + (q % n), y + Math.floor(q / n))))) continue;
       if (placed.some(([px, pz]) => Math.hypot(px - x, pz - y) < 9) || !free(x, y, n)) continue; build1(kind, x, y, n); ki++; }
     P.UNIQUE = placed;
   }
