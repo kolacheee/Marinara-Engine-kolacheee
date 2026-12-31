@@ -212,8 +212,8 @@ export interface CapturedEngineState {
  * the people and the story have become, which lives in chat metadata rather than the turn snapshot.
  * An allow-list, so a new key is rewound only once someone decides it should be. Deliberately left
  * out: settings and prompt/media preferences (a rewind must not undo a user's choices), ids, pins and
- * lifecycle keys, live combat, caches, write ordinals, and the world, story and maps, which keep
- * their own snapshots and checks.
+ * lifecycle keys, live combat, caches, write ordinals, and the world itself, which keeps its own
+ * snapshot and checks.
  */
 /** The keys a checkpoint captured before #7743 added the State editor's own (its captures name no keys). */
 const CHECKPOINT_GAME_METADATA_KEYS_V1 = [
@@ -277,6 +277,40 @@ export const CHECKPOINT_GAME_METADATA_KEYS = [
   "gameWorldView",
   "gameWorldWalk",
   "gameRegionWalkFought",
+  "gameTownSpot",
+  "gameTownVisit",
+  // The maps as they were drawn then, and what was found on them: an inn come to after the save stayed marked as where
+  // the party stood (GURPS playtest N28, 2026-12-31).
+  "gameMap",
+  "gameMaps",
+  "activeGameMapId",
+  "gameTownBelow",
+  "gameBelowFound",
+  "gameDungeonMap",
+  "gameDungeonWalk",
+  "gameDungeonLeft",
+  "gameDungeonSites",
+  "gameDungeonFight",
+  "gameDungeonMet",
+  "gameDungeonView",
+  "gameRoadFoes",
+  // What was bought, sold, learned, rested, talked over and promised since, with the purse and clock it changed.
+  "gamePurseStarted",
+  "gameMarket",
+  "gameShopSold",
+  "gameStorySales",
+  "gameStorySpends",
+  "gameMemberGear",
+  "gameLifeSkills",
+  "gameSheetRest",
+  "gameTavern",
+  "gameTalk",
+  "gameTalks",
+  "gameQuestFollowed",
+  "gameQuestsEnded",
+  "gameStoryThreads",
+  "gameStoryCast",
+  "gameFormerCards",
   // How people feel about each other and the player: a load takes back the gifts and steps given since.
   "gameLoyalty",
   "gameLoyaltyDay",
@@ -347,12 +381,26 @@ export function buildCheckpointGameMetadataRestore(
 /**
  * The world's hand-edits layer at capture time (#7783): `{ edits }`, with `edits: null` for a world
  * without any, so a load clears edits added after the save. Null for a chat with no world: there is
- * nothing to put back, which is different from a world whose layer was empty.
+ * nothing to put back, which is different from a world whose layer was empty. Beside it, the places
+ * the story has added to the world so far (`dungeons`: dungeons, and towns the map lacked).
  */
-export function captureCheckpointWorldEdits(metadata: Record<string, unknown>): { edits: unknown } | null {
+export function captureCheckpointWorldEdits(
+  metadata: Record<string, unknown>,
+): { edits: unknown; dungeons: unknown[] } | null {
   const world = metadata.gameWorld;
   if (!world || typeof world !== "object" || Array.isArray(world)) return null;
-  return { edits: structuredClone((world as { edits?: unknown }).edits ?? null) };
+  const { edits, dungeons } = world as { edits?: unknown; dungeons?: unknown };
+  return { edits: structuredClone(edits ?? null), dungeons: Array.isArray(dungeons) ? structuredClone(dungeons) : [] };
+}
+
+/** The world with the story's own places as a checkpoint captured them, or null when they are the same, or the capture is
+ *  from before they were kept. */
+export function restoredCheckpointWorldPlaces(captured: unknown, world: unknown): Record<string, unknown> | null {
+  const kept = (captured as { dungeons?: unknown } | null | undefined)?.dungeons;
+  if (!Array.isArray(kept) || !world || typeof world !== "object" || Array.isArray(world)) return null;
+  const { dungeons, ...rest } = world as Record<string, unknown>;
+  if (sameGameDataValue(Array.isArray(dungeons) ? dungeons : [], kept)) return null;
+  return { ...rest, ...(kept.length ? { dungeons: kept } : {}) };
 }
 
 export interface CheckpointWorldEditsRestore {
@@ -1040,6 +1088,11 @@ export function createGameCheckpoints(
       if (current.gameSessionStatus === "concluded" && recordOrEmpty(current.multiplayer).role === "host")
         delete patch.gamePreviousSessionSummaries;
       if (capturedWorldEdits == null) return patch;
+      const places = restoredCheckpointWorldPlaces(capturedWorldEdits, current.gameWorld);
+      if (places) {
+        patch.gameWorld = places;
+        worldEditsWrite = { previous: current.gameWorld };
+      }
       // Checked against the metadata this load produces, the restored story included.
       const restored = buildCheckpointWorldEditsRestore(capturedWorldEdits, { ...current, ...patch });
       if (restored.refusal) {
