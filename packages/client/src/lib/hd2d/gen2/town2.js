@@ -481,7 +481,10 @@ export function generate(spec) {
     const i0 = run[0].i, cls = plotKind(run[0].wk, i0), pc = (B0 && B0.plots || gm.plots)[cls], D = ri(pc.d[0], pc.d[1]), every = ri(gm.crossLaneEvery[0], gm.crossLaneEvery[1]);
     let n = 0;
     for (let a = 0; a < run.length;) {
-      let w = ri(pc.w[0], pc.w[1]); if (r() < gm.merge && cls !== 'edge') w += 1; w = Math.min(w, run.length - a);
+      let w = ri(pc.w[0], pc.w[1]); if (r() < gm.merge && cls !== 'edge') w += 1;
+      /* a village house stands on its own with a side yard beside it (fantasy panels r19-r22 2026-12-31: villages were built of joined town rows) */
+      const detach = !B0 && pf.rank === 0 && cls !== 'market'; if (detach) w = Math.max(w, 2) + (r() < .6 ? 1 : 0);
+      w = Math.min(w, run.length - a);
       let cols = run.slice(a, a + w).map((c) => c.i);
       if (!cols.every(land)) { a++; continue; }
       { const m0 = mapOf(cols[0]), cut = cols.findIndex((c) => mapOf(c) !== m0); if (cut > 0) { cols = cols.slice(0, cut); w = cut; } }
@@ -492,8 +495,9 @@ export function generate(spec) {
       if (housed >= pf.households) return;
       const id = P.plots.length, hd = Math.min(dep, ri(pc.house[0], pc.house[1])), vacant = r() < pc.gap; if (!vacant) housed += (B0 && B0.hhPerHouse || gm.hhPerHouse)[cls] || 1;
       let xs = [], ys = [];
-      for (const c of cols) { let x = c % W, y = (c / W) | 0; for (let j = 0; j < dep; j++) { const ii = I(x, y); k[ii] = vacant ? K.GREEN : j < hd ? K.HOUSE : K.GARDEN; G.pid[ii] = id; xs.push(x); ys.push(y); if (j === dep - 1 && dep === D) { const tx = x - fx, ty = y - fy; if (G.in(tx, ty) && land(I(tx, ty))) tailCand.add(I(tx, ty)); } x -= fx; y -= fy; } }
-      const hx = [], hy = []; for (const c of cols) { let x = c % W, y = (c / W) | 0; for (let j = 0; j < hd; j++) { hx.push(x); hy.push(y); x -= fx; y -= fy; } }
+      const sideC = detach && cols.length >= 2 ? cols[cols.length - 1] : -1;
+      for (const c of cols) { let x = c % W, y = (c / W) | 0; for (let j = 0; j < dep; j++) { const ii = I(x, y); k[ii] = vacant ? K.GREEN : j < hd && c !== sideC ? K.HOUSE : K.GARDEN; G.pid[ii] = id; xs.push(x); ys.push(y); if (j === dep - 1 && dep === D) { const tx = x - fx, ty = y - fy; if (G.in(tx, ty) && land(I(tx, ty))) tailCand.add(I(tx, ty)); } x -= fx; y -= fy; } }
+      const hx = [], hy = []; for (const c of cols) { if (c === sideC) continue; let x = c % W, y = (c / W) | 0; for (let j = 0; j < hd; j++) { hx.push(x); hy.push(y); x -= fx; y -= fy; } }
       P.plots.push({ id, cls, dist: gm.district(F.mkt[cols[0]], F.water[cols[0]] <= 3, !inTown(cols[0])), f: s, x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs) + 1, d: Math.max(...ys) - Math.min(...ys) + 1, street: run[0].wk, vacant,
         house: vacant ? null : { x: Math.min(...hx), y: Math.min(...hy), w: Math.max(...hx) - Math.min(...hx) + 1, d: Math.max(...hy) - Math.min(...hy) + 1 } });
       a += w; n++; }
