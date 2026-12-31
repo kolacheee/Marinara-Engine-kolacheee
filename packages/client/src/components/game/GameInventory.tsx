@@ -1218,7 +1218,6 @@ export function GameInventory({
               {selectedInventoryItem && selectedRulesetItem?.slots && onWearItem && (
                 <button
                   type="button"
-                  aria-pressed={selectedInventoryItem.equipped === true}
                   disabled={wearPending}
                   onClick={() =>
                     void handleWear(selectedInventoryItem, selectedInventoryItem.equipped ? "unequip" : "equip")
@@ -1232,7 +1231,9 @@ export function GameInventory({
                   title={localizeUi("ui.game.gameinventory.equippedHint")}
                 >
                   <Shirt size={12} />
-                  {localizeUi("ui.game.gameinventory.equipped")}
+                  {localizeUi(
+                    selectedInventoryItem.equipped ? "ui.game.gameinventory.unequip" : "ui.game.gameinventory.equip",
+                  )}
                 </button>
               )}
               {selectedInventoryItem && selectedRulesetItem?.binds && onWearItem && (
