@@ -1714,7 +1714,13 @@ export function WorldOverworld({
             {t("game.overworld.ambushed")}
           </div>
         )}
-        {!walking && !met && walkedTo && walkTold !== walkKey && (
+        {!walking &&
+          !met &&
+          walkedTo &&
+          walkTold !== walkKey &&
+          // a roam that ends inside the town it set out from went nowhere: "Traveled to Aldervain" came up while the
+          // hero walked away from it (D&D region map test, 2026-12-31)
+          !(overworld?.walk?.at && !overworld.walk.by && overworld.walk.from === overworld.walk.to) && (
           <div className="gm-pill" role="status">
             {overworld?.walk?.by
               ? t("game.overworld3d.waystoneTold", { name: walkedTo.name })
