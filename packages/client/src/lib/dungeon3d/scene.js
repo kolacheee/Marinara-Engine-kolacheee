@@ -233,6 +233,24 @@ export async function mountDungeon3d(host, opts) {
     }
   }
 
+  // ---------- collapses (round-2 and round-3 panels: a ruin needs a real ruin pass): in a derelict building above
+  // ground, one to three places where the ceiling came down against a wall, a heap of plaster, brick and laths under
+  // a shaft of daylight from the hole
+  if (house?.derelict && !house.below) {
+    const rr = rngOf(map.seed * 17 + 11), spots = [], brick = plain(0x8a5a44, { rough: 1 }), plaster = plain(0xd0c8b8, { rough: 1 }), lath = plain(0x6a5038, { rough: .9 });
+    for (let tries = 0; tries < 400 && spots.length < 2 + Math.floor(rr() * 3); tries++) {
+      const x = 1 + Math.floor(rr() * (MW - 2)), y = 1 + Math.floor(rr() * (MH - 2));
+      if (G(x, y) !== 'floor' || P(x, y) >= 0 || linkAt.has(I(x, y)) || ![[0, -1], [1, 0], [0, 1], [-1, 0]].some(([dx, dy]) => solid(x + dx, y + dy))) continue;
+      if (spots.some(([sx, sy]) => Math.abs(sx - x) + Math.abs(sy - y) < 6)) continue;
+      spots.push([x, y]);
+      for (let k = 0; k < 26; k++) { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(.06 + rr() * .14, 0), rr() < .45 ? brick : plaster); const d = rr() * 1.1, a = rr() * 6.28; m.position.set(x + .5 + Math.cos(a) * d, .05 + (.7 - d) * .25 * rr(), y + .5 + Math.sin(a) * d); m.rotation.set(rr() * 3, rr() * 3, rr() * 3); m.castShadow = m.receiveShadow = true; scene.add(m); }
+      for (let k = 0; k < 3; k++) { const l = box(.06, .04, .9 + rr() * .5, lath, 0, 0, 0, scene); l.position.set(x + .3 + rr() * .4, .12 + k * .06, y + .3 + rr() * .4); l.rotation.set((rr() - .5) * .5, rr() * 3, (rr() - .5) * .4); }
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.45, .7, 3.2, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff4dc, transparent: true, opacity: .07, depthWrite: false, side: THREE.DoubleSide }));
+      shaft.position.set(x + .5, 1.6, y + .5); scene.add(shaft);
+      addLight(x + .5, 2.8, y + .5, 2.6, 5, 0xfff0d8, 2);
+    }
+  }
+
   // ---------- who lives in a wasteland ruin now (round-2 wasteland panel 2026-12-31): a firing post of sandbags and sheet
   // at the way in, bedrolls round a fire barrel where squatters sleep, scavenged loot heaped in the stores; some rooms empty
   if (house?.derelict && !house.below && /^post_apo/.test(opts.setting || '')) {
