@@ -1796,6 +1796,7 @@ export class RulesetCyaProvider implements CyaProvider {
           own.dice + met.dice,
           met.divide,
           own.dark + (def.dark ?? 0),
+          best.below,
         );
         return [[id, `${best.label} ${chance}${met.said.length ? ` (${met.said.join(", ")})` : ""}`]];
       }),
@@ -1818,6 +1819,7 @@ export class RulesetCyaProvider implements CyaProvider {
       dice + (more.dice ?? 0),
       1,
       dark + (def.dark ?? 0) + (more.dark ?? 0),
+      of.below,
     );
   }
 
@@ -1918,7 +1920,7 @@ export class RulesetCyaProvider implements CyaProvider {
           id: `${id}~${one.type}~${one.id}`,
           label: choices.length > 1 ? `${answer.label}: ${one.label}` : answer.label,
           value: one.value,
-          chance: `${one.label} ${cyaChance(rules, one.value + own.bonus, own.dice, 1, own.dark)}`,
+          chance: `${one.label} ${cyaChance(rules, one.value + own.bonus, own.dice, 1, own.dark, one.below)}`,
           ...(answer.text ? { text: answer.text } : {}),
         });
       }

@@ -1575,6 +1575,8 @@ export function createOverworld(db: DB) {
     setOut = false,
     /** The size of settlement the place was told with. */
     size?: string,
+    /** The reply says the place lies outside the settlement (`out="yes"`), or the player left by the gate. */
+    toldOut = false,
   ): Promise<void> {
     const chat = await createChatsStorage(db).getById(chatId);
     if (!chat) return;
@@ -1586,7 +1588,7 @@ export function createOverworld(db: DB) {
     if (!world) return;
     const land = worldLandNamed(world, placeName);
     const known = land ? undefined : worldPlaceByName(world.world, placeName);
-    if (!land && !known && worldToldInTown(world, { name: placeName, size })) return;
+    if (!land && !known && !toldOut && worldToldInTown(world, { name: placeName, size })) return;
     if (known) {
       // A barrow or a mill the map lists lies outside every town: gone there by the story, the party stands at it, not in
       // the streets or the spot in the fields it left (Sonnet Old-School playtest, 2026-12-27).
@@ -1619,12 +1621,12 @@ export function createOverworld(db: DB) {
     // Out into land the world has no place in: from the settlement only, since whoever is out there already stays put.
     const stood = !land && !to && !at ? world.world.places.find((place) => place.id === here) : undefined;
     const wild =
-      stood && (worldOutSite(placeName) || !worldAddedPlace(world, present, placeName))
-        ? worldWildSpot(world, stood.at, placeName, worldOutDays(days, names), undefined, joined, setOut)
+      stood && (toldOut || worldOutSite(placeName) || !worldAddedPlace(world, present, placeName))
+        ? worldWildSpot(world, stood.at, placeName, worldOutDays(days, names), undefined, joined, setOut, toldOut)
         : null;
     if (!to && !wild && !entered) {
       // Out in the land already: the party stays on its spot, and the spot takes the name of where it now is.
-      if (at && meta.gameWorldAt && (worldOutSite(placeName) || !worldAddedPlace(world, present, placeName)))
+      if (at && meta.gameWorldAt && (toldOut || worldOutSite(placeName) || !worldAddedPlace(world, present, placeName)))
         await createChatsStorage(db).patchMetadata(chatId, (fresh) => ({
           gameWorldAt: fresh.gameWorldAt ? { ...(fresh.gameWorldAt as object), place: placeName } : null,
         }));

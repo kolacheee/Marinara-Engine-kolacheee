@@ -20,6 +20,8 @@ export interface GamePlace {
   size?: string;
   /** Said with `day="new"`: a new market day at the same place. */
   newDay?: true;
+  /** Said with `out="yes"`: it lies outside the settlement the party was in. */
+  out?: true;
 }
 
 /** An answered place tag where it stands: which text (oldest first) and where in it. */
@@ -82,10 +84,13 @@ export function withoutGamePlaceNewDays(text: string): string {
   });
 }
 
+const saidOut = (values: Map<string, string>) => clean(values.get("out"))?.toLowerCase() === "yes";
+
 function serialize(place: GamePlace, answer: { result: "ok" } | { result: "refused"; reason: string }): string {
   const parts: string[] = [];
   if (place.name) parts.push(`name="${place.name}"`);
   if (place.size) parts.push(`size="${place.size}"`);
+  if (place.out) parts.push(`out="yes"`);
   if (place.newDay) parts.push(`day="new"`);
   parts.push(`result="${answer.result}"`);
   if (answer.result === "refused") parts.push(`reason="${answer.reason}"`);
@@ -128,6 +133,7 @@ export function applyGamePlaceTags(
     place = {
       ...(name ? { name } : {}),
       ...(size ? { size: size.id } : {}),
+      ...(saidOut(values) ? { out: true as const } : {}),
       ...(newDay ? { newDay: true as const } : {}),
     };
     return serialize(place, { result: "ok" });
@@ -146,7 +152,12 @@ export function answeredGamePlaces(texts: readonly string[]): GamePlaceMark[] {
       const size = clean(values.get("size"));
       const newDay = clean(values.get("day"))?.toLowerCase() === "new";
       marks.push({
-        place: { ...(name ? { name } : {}), ...(size ? { size } : {}), ...(newDay ? { newDay: true as const } : {}) },
+        place: {
+          ...(name ? { name } : {}),
+          ...(size ? { size } : {}),
+          ...(saidOut(values) ? { out: true as const } : {}),
+          ...(newDay ? { newDay: true as const } : {}),
+        },
         text: index,
         end: (match.index ?? 0) + match[0].length,
       });

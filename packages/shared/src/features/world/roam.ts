@@ -129,6 +129,13 @@ const SETS_OUT =
  *  on, and the road's fight stood on the market square). */
 export const worldSetOut = (said: string, reply: string): boolean =>
   /\[state:\s*travel_rest\s*\]/iu.test(reply) && SETS_OUT.test(said);
+/** "I walk out through the gate onto the road": out of the town itself, not along a street of it. */
+const LEAVES_TOWN =
+  /\b(?:gates?|(?:out of|leaves?|leaving) (?:the )?(?:town|city|village|settlement)(?! (?:hall|square|guard|watch|market|gaol|jail)))\b/iu;
+/** Whether the player left the town by its gate and the reply put a road on the map as a new place, with no time worth
+ *  telling: eight minutes to "Mill Road", and the market square stayed on the screen (D&D playtest N38, 2026-12-31). */
+export const worldLeftByRoad = (said: string, name: string): boolean =>
+  SETS_OUT.test(said) && LEAVES_TOWN.test(said) && OUT_TOLD.test(name.trim());
 /** How much of a day a walk out to such a place takes at the least: half an hour. */
 const OUT_SITE_DAYS = 0.02;
 /** Whether a place's name says by itself that it lies outside every settlement: a road out, a wood, a moor. */
@@ -169,10 +176,13 @@ export function worldWildSpot(
   joined = false,
   /** The player set out of town in this turn (worldSetOut): any name that is no street or house of a town counts. */
   setOut = false,
+  /** The reply says it lies outside (`out="yes"` on the place tag), whatever it is called and however near. */
+  toldOut = false,
 ): WorldPoint | null {
   const n = name.trim();
   if (
     !land &&
+    !toldOut &&
     !OUT_THERE.test(n) &&
     !OUT_ALWAYS.test(n) &&
     !(days >= OUT_SITE_DAYS && (OUT_SITE.test(n) || (joined && OUT_TOLD.test(n)) || (setOut && !IN_TOWN.test(n))))

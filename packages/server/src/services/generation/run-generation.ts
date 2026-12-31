@@ -425,6 +425,7 @@ import {
   gamePlaceTagBeginsDay,
   worldKitSize,
   worldRoadTold,
+  worldLeftByRoad,
   worldSetOut,
   worldPlaceByName,
   worldRoadTo,
@@ -14018,6 +14019,9 @@ export function createGenerationRunner(
                   mapJoinedTold(fullResponse, turnPlace.name),
                   worldSetOut(input.userMessage ?? "", fullResponse),
                   turnPlace.size,
+                  !!turnPlace.out ||
+                    (mapJoinedTold(fullResponse, turnPlace.name) &&
+                      worldLeftByRoad(input.userMessage ?? "", turnPlace.name)),
                 );
               if (chatMode === "game" && turnWorld && turnPlace?.name)
                 await createOverworld(db).overworldMapArrives(input.chatId, turnPlace.name, turnWorld);
@@ -15071,6 +15075,19 @@ export function createGenerationRunner(
                     // Back in the town the map is of: the town is no spot inside itself (playtest, 2026-12-24).
                     if (turnWorld && nextMap?.name.toLowerCase() === command.newLocation.toLowerCase()) {
                       latestLocation = nextMap.name;
+                      continue;
+                    }
+                    // Joined to another settlement than the one this map is of: no spot in this one's streets (Trophy
+                    // Dark playtest N39, 2026-12-31: a hamlet's wood stood on the capital's map).
+                    const joinedTo = command.connectedTo?.toLowerCase();
+                    if (
+                      turnWorld &&
+                      joinedTo &&
+                      joinedTo !== nextMap?.name.toLowerCase() &&
+                      worldPlaceByName(turnWorld.world, joinedTo)?.rank !== undefined &&
+                      !nextMap?.nodes?.some((node) => node.label.toLowerCase() === joinedTo)
+                    ) {
+                      latestLocation = command.newLocation;
                       continue;
                     }
                     const updatedMap = applyMapUpdateCommand(nextMap, command);

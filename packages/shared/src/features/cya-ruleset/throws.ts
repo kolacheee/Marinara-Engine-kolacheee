@@ -37,6 +37,8 @@ export interface CyaThrow {
   exact?: number;
   /** Extra dice it was thrown with, for a throw made again. */
   extra: number;
+  /** It goes well when the best die shows less than this. */
+  below?: number;
   /** Something was paid to better it: luck, a point, another try. */
   bought?: true;
   notes: string[];
@@ -56,6 +58,8 @@ export interface CyaThrowInput {
   divide?: number;
   isSave?: boolean;
   over?: number;
+  /** It goes well when the best die shows less than this (`below` on a check). */
+  below?: number;
 }
 
 /** The rules a check is thrown and read by: the ruleset's, or those of the override it rolls with. */
@@ -127,6 +131,13 @@ export function throwCya(ruleset: RulesetDefinition, input: CyaThrowInput, roll:
     notes: [],
     ...(input.over === undefined ? {} : { over: input.over }),
   };
+  if (input.below !== undefined && resolution.kind === "dice-highest") {
+    thrown.success = thrown.total < input.below;
+    thrown.criticalSuccess = thrown.criticalFailure = false;
+    // (the results' own names are for a high die: a 3 that did it was "Worse")
+    delete thrown.outcome;
+    thrown.below = input.below;
+  }
   if (divide > 1 && !thrown.criticalSuccess && thrown.total * divide > thrown.dc) thrown.success = false;
   return thrown;
 }
@@ -257,7 +268,9 @@ export function cyaRollCard(ruleset: RulesetDefinition, who: string, thrown: Cya
       : {}),
     good,
     ...(thrown.dark ? { dark: thrown.dark } : {}),
-    ...(thrown.notes.length ? { note: thrown.notes.join(", ") } : {}),
+    ...(thrown.notes.length || thrown.below !== undefined
+      ? { note: [...(thrown.below === undefined ? [] : [`< ${thrown.below}`]), ...thrown.notes].join(", ") }
+      : {}),
     ...(thrown.why?.length ? { why: thrown.why } : {}),
   };
 }
@@ -318,7 +331,15 @@ function faceThatDoes(definition: RulesetDefinition): number | null {
 }
 
 /** How likely a number is, in the words its dice are spoken of. */
-export function cyaChance(definition: RulesetDefinition, value: number, dice = 0, divide = 1, dark = 0): string {
+export function cyaChance(
+  definition: RulesetDefinition,
+  value: number,
+  dice = 0,
+  divide = 1,
+  dark = 0,
+  /** It goes well when the best die shows less than this. */
+  below?: number,
+): string {
   const { resolution } = definition;
   const beside = dice ? ` ${dice > 0 ? "+" : "−"}${Math.abs(dice)}d` : "";
   if (resolution.kind === "roll-against") {
@@ -336,13 +357,16 @@ export function cyaChance(definition: RulesetDefinition, value: number, dice = 0
     // Dice alone say little to somebody new to them, and here nothing of the other side's is in it.
     const least = faceThatDoes(definition);
     const each = least ? (sides - least + 1) / sides : 0;
-    const does = worst ? each ** 2 : 1 - (1 - each) ** (light + Math.min(dark, resolution.dark?.max ?? 0));
+    const low = below === undefined ? undefined : Math.min(1, Math.max(0, (below - 1) / sides));
+    const all = light + Math.min(dark, resolution.dark?.max ?? 0);
+    const does =
+      low !== undefined ? (worst ? 1 - (1 - low) ** 2 : low ** all) : worst ? each ** 2 : 1 - (1 - each) ** all;
     const thrown = worst
       ? `worst:2d${sides}`
       : !light && dark
         ? `${dark} ${name}`.trim()
         : `${light}d${sides}${dark ? ` + ${dark} ${name}`.trimEnd() : ""}`;
-    return least ? `${thrown} (${Math.round(does * 100)}%)` : thrown;
+    return least || low !== undefined ? `${thrown} (${Math.round(does * 100)}%)` : thrown;
   }
   if (resolution.kind === "dice-pool")
     return `${Math.min(resolution.pool.max, Math.max(0, resolution.pool.min, Math.round(value + dice)))}d`;

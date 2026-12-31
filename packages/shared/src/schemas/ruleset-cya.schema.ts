@@ -155,6 +155,9 @@ const check = z
     /** The skill of the weapon in hand. */
     weapon: z.literal(true).optional(),
     bonus: whole(-20, 20).optional(),
+    /** Where the best die is read alone: it goes well when that die shows less than this number of theirs, whatever the
+     *  ruleset's own results call it (Capability API 1.952). */
+    below: cyaNumberSchema.optional(),
   })
   .strict()
   .refine(
@@ -774,6 +777,8 @@ export function rulesetCyaIssues(
       states: Map<string, readonly string[]>;
       columns: Map<string, Set<string>>;
       conditions: Set<string>;
+      /** Whether a check reads the best die alone. */
+      highest: boolean;
     },
   issue: (path: Array<string | number>, message: string) => void,
 ): void {
@@ -805,6 +810,12 @@ export function rulesetCyaIssues(
     all(known.saves, one?.saves, "save", path);
     all(known.abilities, one?.abilities, "ability", path);
     all(known.derived, one?.derived, "derived number", path);
+    number(one?.below, [...path, "below"]);
+    if (one?.below !== undefined && !known.highest)
+      issue(
+        ["cya", ...path, "below"],
+        "Only a ruleset that reads the best die of a throw can ask for less than a number",
+      );
   };
   /** A check made with no weapon in hand: the weapon's skill alone would leave nothing to roll. */
   const alone = (one: RulesetCyaCheck | undefined, path: Array<string | number>) => {

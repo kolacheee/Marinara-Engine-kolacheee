@@ -895,19 +895,24 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
     ).length;
   assert.deepEqual([fallen([2, 4], 3), fallen([2, 4], 4), fallen([6, 6], 5)], [1, 0, 1]);
   // What the dice shown on a menu row promise is what they do.
-  for (const [light, darks] of [
+  for (const [light, darks, below] of [
     [2, 1],
     [0, 2],
     [0, 0],
-  ] as const) {
+    [1, 0, 5],
+  ] as Array<[number, number, number?]>) {
     let seed = 7;
     const roll = (sides: number) => ((seed = (seed * 48271) % 2147483647) % sides) + 1;
     let done = 0;
     for (let at = 0; at < 4000; at++)
-      done += Number(throwCya(definition, { label: "", value: light, dark: darks }, roll).success);
-    const said = Number(/\((\d+)%\)$/u.exec(cyaChance(definition, light, 0, 1, darks))?.[1]);
+      done += Number(throwCya(definition, { label: "", value: light, dark: darks, below }, roll).success);
+    const said = Number(/\((\d+)%\)$/u.exec(cyaChance(definition, light, 0, 1, darks, below))?.[1]);
     assert.ok(Math.abs(said - done / 40) < 3, `${light} and ${darks} dark: ${said}% said, ${done / 40}% done`);
   }
+  // Under a number of theirs (1.952): a 3 below Ruin 5 went well, and is not called by its high-die name.
+  const under = throwCya(definition, { label: "", value: 1, below: 5 }, () => 3);
+  assert.deepEqual([under.success, under.outcome], [true, undefined]);
+  assert.equal(throwCya(definition, { label: "", value: 1, below: 5 }, () => 6).success, false);
   let dark = 0;
   let offered = 0;
   for (let seed = 1; seed <= 30; seed++) {
