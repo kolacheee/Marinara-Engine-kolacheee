@@ -534,6 +534,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (L.street === 'quay' && L.dist === 'ware') st = Math.max(st, 3);
     if (isInn) st = 3;
     if (XK?.stack && L.f !== 'N') st = L.f === 'S' && L.y + L.d < P.ey + 2 ? Math.min(9, st + 2 + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 3 : 1) + (L.id % 3)) : Math.min(5, st + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 2 : 1));   // towers on the rows facing south north of the market (behind their street from the camera, a skyline over the square), mid-rises elsewhere   // cyber stacks: a storey or two over the town's own height
+    // cyber (panels 2026-12-31): height follows the centre: towers by the market, mid-rises past it, low sprawl at the edge
+    if (XK?.stack && L.f !== 'N') { const d = Math.hypot(L.x + L.w / 2 - (P.mx ?? MW / 2), L.y + L.d / 2 - (P.ey ?? MH / 2)); st = Math.min(st, d < 16 ? 9 : d < 30 ? 6 : 4); if (d < 12 && (L.street === 'main' || L.street === 'square')) st = Math.max(st, 6); }
     // the middle of a city of our own day: office towers on the rows behind their street from the camera, mid-rises elsewhere;
     // an old-world city's stay at five or six storeys, and nobody built past ten or so before the 1920s
     { const C = P.nav?.city; if (C?.plan && L.f !== 'N' && !XK?.stack) { const u = P.nav.quarter(L.ward)?.unit, mid = u === 'core' || L.street === 'square', main = L.street === 'square' || L.street === 'main', grid = C.plan === 'grid';
