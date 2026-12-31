@@ -213,7 +213,7 @@ export async function mountDungeon3d(host, opts) {
     if (g.userData.cut) cutDoors.push([x - Math.round(Math.sin(rot)), y - Math.round(Math.cos(rot)), g.userData.cut]);
     { const skip = new Set(); g.userData.cut?.traverse((o) => skip.add(o)); g.traverse((o) => { if (o.userData.spark || o.userData.smoke !== undefined) skip.add(o); }); mergeStill(g, g, skip); }   // a prop's still parts draw together
     // a pillar underground is cut down before the party like the walls are
-    if (!look.cave && !fp.walk && slot !== EXIT && !link) { const b = new THREE.Box3().setFromObject(g), s = b.getSize(new THREE.Vector3()); if (s.y > 1.05) { const st = new THREE.Mesh(new THREE.BoxGeometry(Math.min(s.x, .8), .42, Math.min(s.z, .8)), plain(0x7a7468, { rough: 1 })); st.position.set(g.position.x, .21, g.position.z); st.visible = false; st.receiveShadow = true; scene.add(st); high.push({ g, x, y, st }); } }
+    if (!look.cave && !fp.walk && slot !== EXIT && !link) { const b = new THREE.Box3().setFromObject(g), s = b.getSize(new THREE.Vector3()); if (s.y > 1.05) { const tall = s.y > 1.3; const st = new THREE.Mesh(new THREE.BoxGeometry(Math.min(s.x, .8), .42, Math.min(s.z, .8)), plain(0x7a7468, { rough: 1 })); st.position.set(g.position.x, .21, g.position.z); st.visible = false; st.receiveShadow = true; scene.add(st); high.push({ g, x, y, st, tall }); } }
     if (fp.hole) holes.add(I(x, y));
     if (!fp.walk) { const hw = Math.min(.48, Math.max(fp.w, fp.d) / 2); solids.push([x + .5 - hw, y + .5 - hw, x + .5 + hw, y + .5 + hw]); }
     const wl = new THREE.Vector3();
@@ -461,7 +461,7 @@ export async function mountDungeon3d(host, opts) {
     const mk = (h, cap = capMat) => { const m = wm(h); surfaces?.apply(m, 'wall'); const plainTop = look.station || look.fixture === 'strip' || house && house.kit !== 'eastern' && !look.eastern;   /* (a panel wall or a plastered house is capped plain, not with stone blocks: round-14/15 panels) */ const top = new THREE.MeshStandardMaterial({ map: plainTop ? null : capT, metalness: look.station ? .2 : 0, color: new THREE.Color(look.wallTint ?? 0xb0a898).multiplyScalar(look.station || look.fixture === 'strip' ? .06 : plainTop ? .09 : cap === capMat ? .5 : .6), roughness: 1, emissive: new THREE.Color(0x0e0d0b) });   /* (plain stone in the wall's hue, a step darker: never the face's pattern (round-13 panels: lattice, wallpaper and dado read as camouflage on top) nor a black lid (round-11)) */ const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, h, 1), [m, m, top, top, m, m], Math.max(1, walls.length)); im.castShadow = im.receiveShadow = true; scene.add(im); return im; };
     let fillCut = null; const tall = mk(WH), stub = mk(STUB, stubCap);
     { const c = new THREE.Color(); const deep = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!solid(x + dx, y + dy)) return false; return true; };   /* (a cell with no floor round it is solid ground, dark and flat; only the edge keeps its coping as a lip: round-19 panels, cap tiles over half the frame) */
-      walls.forEach(([x, y], i) => { const h = hash(x, y, 1), h2 = hash(x, y, 2), v = !look.station && deep(x, y) ? .16 : .8 + h * .2; c.setRGB(v * (1 - h2 * .05), v, v * (1 + (h2 - .5) * .06)); tall.setColorAt(i, c); stub.setColorAt(i, c); }); }
+      walls.forEach(([x, y], i) => { const h = hash(x, y, 1), h2 = hash(x, y, 2), v = !look.station && deep(x, y) ? .42 + h * .06 : .8 + h * .2; c.setRGB(v * (1 - h2 * .05), v, v * (1 + (h2 - .5) * .06)); tall.setColorAt(i, c); stub.setColorAt(i, c); }); }
     // the dark mass of rock round the dungeon: full height behind (north), stub height in front, so the frame never shows void
     { // the solid ground round a carved crypt, sewer or ruin is earth, not floor tiles: a plain dark mass (dungeon panel
       // 2026-12-31: the tiled cap read as a second floor of dark squares)
@@ -512,13 +512,14 @@ export async function mountDungeon3d(host, opts) {
       else if (look.under) { const [lx, ly, lz, pw, dist, col] = wallLamp(g, look); if (/^the_1920s/.test(opts.setting || '')) g.traverse((o) => { if (o.isSprite) { o.material = o.material.clone(); o.material.opacity *= .45; } else if (o.material?.emissive && o.material.emissiveIntensity > 0) { o.material = o.material.clone(); o.material.emissiveIntensity *= .5; } }); g.position.z = y; addLight(x + .5 + lx, ly, y + lz, pw + .3, dist, col, 2); lights[lights.length - 1].wall = [x, y - 1]; }
       else if (house && ['lamp', 'neon', 'panel'].includes(look.fixture)) { const dead = house.derelict && hash(x, y, 63) < .96; houseLamp(g, look.fixture, look.lamp, dead); if (!dead) { addLight(x + .5, 1.75, y + .5, 2, 5.5, look.lamp, 2); lights[lights.length - 1].wall = [x, y - 1]; } }   // (a derelict building's power is mostly off)
       else if (look.fixture) {
-        wallFixture(g, look.fixture, look.lamp, look.fixture === 'strip');
-        if (!(house?.derelict && hash(x, y, 64) < .96)) { addLight(x + .5, 1.75, y + (look.fixture === 'lantern' ? .32 : .65), look.fixture === 'bulb' ? 2.4 : 2, 5.5, look.lamp, 2); lights[lights.length - 1].wall = [x, y - 1]; }
+        wallFixture(g, look.fixture, look.lamp, look.fixture === 'strip'); const blown = /^the_1920s/.test(opts.setting || '') && hash(x, y, 66) < .55;   /* (1920s: about half the bulbs blown, the rest at half glow: round-19/20 panels, glare) */
+        if (/^the_1920s/.test(opts.setting || '')) g.traverse((o) => { if (o.isSprite) { o.material = o.material.clone(); o.material.opacity *= blown ? 0 : .45; } else if (o.material?.emissive && o.material.emissiveIntensity > 0) { o.material = o.material.clone(); o.material.emissiveIntensity *= blown ? 0 : .5; } });
+        if (!blown && !(house?.derelict && hash(x, y, 64) < .96)) { addLight(x + .5, 1.75, y + (look.fixture === 'lantern' ? .32 : .65), look.fixture === 'bulb' ? 2.4 : 2, 5.5, look.lamp, 2); lights[lights.length - 1].wall = [x, y - 1]; }
         if (look.fixture === 'strip') { addLight(x + .78, 1.46, y + .3, .45, 2, 0xe65948); lights[lights.length - 1].wall = [x, y - 1]; }
       }
       else if (look.station) { const dead = look.derelict && hash(x, y, 88) < .5; const s = new THREE.Mesh(new THREE.BoxGeometry(.7, .06, .04), new THREE.MeshStandardMaterial({ color: look.strips, emissive: new THREE.Color(look.strips), emissiveIntensity: dead ? 0 : .8 })); s.position.set(0, 1.85, .02); g.add(s); if (!dead) addLight(x + .5, 1.8, y + .3, 1.6, 5.5, look.strips, 2); }
       else { const ir = plain(0x2a2628, { metal: .5, rough: .5 }); box(.06, .3, .06, ir, 0, 1.45, .06, g); box(.12, .05, .14, ir, 0, 1.6, .1, g);
-        if (coldTorch(x, y) || /^(?:modern|post_apo)/.test(opts.setting || '')) box(.07, .12, .07, plain(0x1e1814, { rough: 1 }), 0, 1.68, .1, g);   // a burnt-out stub: nobody tends this room
+        if (coldTorch(x, y) || /^(?:modern|post_apo)/.test(opts.setting || '') || /^the_1920s/.test(opts.setting || '') && hash(x, y, 66) < .55) box(.07, .12, .07, plain(0x1e1814, { rough: 1 }), 0, 1.68, .1, g);   // a burnt-out stub: nobody tends this room
         else { flame(g, 0, 1.64, .1, .8); addLight(x + .5, 1.8, y + .25, 2.8, 5.5, look.lamp, 2); } }
       return g; };
     for (let y = 1; y < MH; y++) for (let x = 0; x < MW; x++) { if (G(x, y) !== 'floor' || !solid(x, y - 1) || P(x, y) >= 0 || under?.walled.has(I(x, y - 1))) continue; const key = y, prev = placed[key] = placed[key] || [];
@@ -664,14 +665,15 @@ export async function mountDungeon3d(host, opts) {
 
   // what the walls and water of a tunnel wear, and the pieces, drop with the walls before the party
   // a cut prop is pressed down to a low stub of itself, its own material (round-10 panels: grey boxes read as crates)
+  const squashes = (h, cut) => h.y > cut && (h.tall && h.y - cut <= 2 || solid(h.x, h.y - 1) && h.y - 1 > cut && h.y - cut <= 3);   /* (a middling prop only when backed onto a wall the camera cut: round-20 panels, racks, benches and an altar flattened) */
   const squash = (h, cut) => { h.st.visible = false; h.g.scale.y = cut ? .18 : 1; };
   if (under) {
     const runs = look.cave ? null : dressTunnels({ ...underCtx, walls: wallCells }, under.walled), rock = applyCut;
-    applyCut = (cut, at) => { rock(cut, at); runs?.cut(cut, frontOf); under.cut(cut, frontOf); for (const h of high) squash(h, h.y > cut && h.y - cut <= 3); };   /* (a cabinet backed onto the wall just cut is in the way too: round-19 panels) */
+    applyCut = (cut, at) => { rock(cut, at); runs?.cut(cut, frontOf); under.cut(cut, frontOf); for (const h of high) squash(h, squashes(h, cut)); };   /* (a cabinet backed onto the wall just cut is in the way too: round-19 panels) */
   }
   // a building's tall props (columns, wardrobes, cabinets) just south of the party are cut to a stub as the piers are
   // (round-8 panels: a marble column hid the leader)
-  else if (high.length) { const built = applyCut; applyCut = (cut, at) => { built(cut, at); for (const h of high) squash(h, h.y > cut && h.y - cut <= 3 && (!at || Math.abs(h.x - at.x) <= 3)); }; }
+  else if (high.length) { const built = applyCut; applyCut = (cut, at) => { built(cut, at); for (const h of high) squash(h, squashes(h, cut) && (!at || Math.abs(h.x - at.x) <= 3)); }; }
 
   // ---------- light ----------
   scene.add(new THREE.HemisphereLight(look.amb[0], look.amb[1], look.amb[2] * (map.drawnProps && !look.land ? 3.6 : 2.4)));
@@ -780,8 +782,8 @@ export async function mountDungeon3d(host, opts) {
     const abreast = (cx, cy) => { for (let x0 = cx - 3; x0 <= cx; x0++) { let ok = true; for (let x = x0; x < x0 + 4 && ok; x++) ok = x === cx || !blocked(x, cy); if (ok) return true; } return false; };
     const roomOf = (x, y) => (map.rooms || []).find((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h), inRoom = (r, x, y) => !r || x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
     const roomy = (r) => { if (!r) return true; for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) if (!blocked(x, y) && abreast(x, y)) return true; return false; };   /* (a coffin aisle or bay too narrow for four is no place to stand: round-19 panels) */
-    if (!opts.keepAt && !abreast(at.x, at.y)) { const room = roomOf(at.x, at.y), tight = !roomy(room); RX = tight ? 8 : 5; RY = tight ? 5 : 3; const near = gather(); let best = null, bs = tight ? -1e9 : new Set(pool.map(([x]) => x)).size * 10 + pool.length;
-      for (const [x, y] of near) { if (behind(x, y) || P(x, y) >= 0 || !tight && !inRoom(room, x, y) || tight && !abreast(x, y)) continue;   /* (within the leader's own room: round-18 panels, a step into a corridor split the party) */ let row = 0; for (let dx = -2; dx <= 2; dx++) if (!blocked(x + dx, y)) row++; const sc = row * 10 + (!blocked(x, y - 1) ? 2 : 0) - (Math.abs(x - at.x) + Math.abs(y - at.y)) * .5; if (sc > bs) { bs = sc; best = { x, y }; } }
+    if (!opts.keepAt && !abreast(at.x, at.y)) { const room = roomOf(at.x, at.y), tight = !roomy(room); RX = tight ? 12 : 5; RY = tight ? 6 : 3; strict = !tight; const near = gather(); strict = true;   /* (out through the corridor's own doorway: round-20, a heart that is a coffin corridor) */ let best = null, bs = -1e9;   /* (scored on one scale with the candidates; the old start score beat every cell, so nobody moved: round-20 panels) */
+      for (const [x, y] of near) { if (blocked(x, y) || behind(x, y) || P(x, y) >= 0 || !tight && !inRoom(room, x, y)) continue;   /* (within the leader's own room: round-18 panels, a step into a corridor split the party) */ let row = 0; for (let dx = -2; dx <= 2; dx++) if (!blocked(x + dx, y)) row++; const sc = (abreast(x, y) ? 100 : 0) + row * 10 + (!blocked(x, y - 1) ? 2 : 0) + (!blocked(x, y + 1) ? 3 : 0) - (Math.abs(x - at.x) + Math.abs(y - at.y)) * .5; if (sc > bs) { bs = sc; best = { x, y }; } }
       RX = 3; RY = 2; if (best) { at = best; lead.pos.set(at.x + .5, at.y + .5); pool = gather(); } }
     if (pool.length < 3 || new Set(pool.map(([x]) => x)).size < 3) { RX = 5; RY = 3; pool = gather(); } if (pool.length < 3) { strict = false; pool = gather(); }
     { const r = roomOf(at.x, at.y), own = pool.filter(([x, y]) => inRoom(r, x, y)); if (own.length >= 3) pool = own; }   /* (the whole party in the leader's room, never one member through a doorway: round-19 panels) */   /* (a wider look before a doorway will do: round-17 panels, parties in single file among coffins) */   // (a narrow passage: its own doorways and width will do)
