@@ -140,3 +140,10 @@ export function houseLook(set, setting, { below = false, wallTint = 0xffffff, fl
   return { cave: false, house: { kind, kit, period: setting === 'the_1920s', below, plain: old > 0 }, wall, wallTint, floor, floorTint,
     liquid: 0x2a4650, sconces: true, ...AMB[k] };
 }
+
+/** A mausoleum's marble (1920s and modern crypts, round-2 panel): veined slabs over a dark skirting, a chequer floor. */
+export const marbleWall = () => draw('mausoleum-wall', W, H, (px, r) => {
+  for (let y = 0; y < 66; y += 22) for (let x = 0; x < W; x += 32) { px('#bcb8ae', x, y, 32, 22); px('#e8e5de', x + 1, y + 1, 30, 20); speck(px, r, 30, y + 1, y + 21, ['#dcd8d0', '#f0eee8'], 60);
+    let vx = x + 4 + r() * 20; for (let k = 0; k < 20; k++) { px('#a8a49a', vx, y + 1 + k, 1, 1); vx += (r() - .5) * 2.2; } }
+  px('#3a3632', 0, 66, W, 8); px('#6a6660', 0, 66, W, 1); });
+export const marbleFloor = () => draw('mausoleum-floor', 128, 128, tiles('#e6e4de', '#6a6660', '#9a968e', 32));

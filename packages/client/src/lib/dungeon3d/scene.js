@@ -20,13 +20,14 @@ import { tex, M, plain, box, flame, preloadGLB, hd2dAsset } from '../hd2d/models
 import { settingLook, wallFixture, templeBay, templeProp } from './dressing.js';
 import { dungeonSurfaces } from './tilepack.js';
 import { SET_PROPS, owTex, owBase } from './props.js';
-import { HOUSE_SETS, houseLook } from './house-look.js';
+import { HOUSE_SETS, houseLook, marbleFloor, marbleWall } from './house-look.js';
 import { foundTrap, houseDoor, houseLamp, houseModels, houseRug, houseWallItem, madeChest, portcullis, siteLink } from './props-house.js';
 import { buildPiece } from './underground/index.js';
 import { culverts, dressTunnels, furnish, growths, underLook, wallLamp } from './underground/place.js';
 import { landLook, landWalls } from './land.js';
 import { namedProp } from './prop-words.js';
 import { EAST_PROPS, coffin, courtPiece, tablets } from './props-east.js';
+import { PERIOD_PROPS } from './props-period.js';
 import { carvedPalette, housePalette, levelBelow, roomPiece } from './room-dress.js';
 import { mergeStill } from '../hd2d/merge-static.js';
 import { foeFigures } from './foes.js';
@@ -68,6 +69,9 @@ function triplanar(m, scale) {
 
 /** How each set looks: walls (sculpted rock or blocks), floor, liquid, light. */
 function lookOf(setId, setting, style, map, site) {
+  // a 1920s or modern crypt is a mausoleum: pale marble and limestone, a tiled floor, electric light (round-2 panel)
+  if (setId === 'dungeon_crypt' && /^(?:the_1920s|modern)/.test(setting || ''))
+    return ({ cave: false, wall: marbleWall, wallTint: 0xffffff, floor: marbleFloor, floorTint: 0xffffff, liquid: 0x34443a, amb: [0xa8acb8, 0x26242a, 1.1], lamp: setting === 'the_1920s' ? 0xffc074 : 0xe8f0ff, fog: 0x06060a, cap: 0x8a8680, sconces: true });
   const under = underLook(setId, setting, style, { tex, owTex, ground: groundLayer });
   if (under) return under;
   if (HOUSE_SETS.includes(setId)) return houseLook(setId, setting, map ? { below: levelBelow(map, site), ...housePalette(setId.replace('building_', ''), map.seed) } : {});
@@ -148,7 +152,7 @@ export async function mountDungeon3d(host, opts) {
 
   // ---------- the props first: which cells they take, and the way-out holes in the floor ----------
   // (a map made by hand calls its props what they are: the model of that, where there is one)
-  const east = /^wuxia/.test(opts.setting || '') && !house ? EAST_PROPS[map.set] : null;   // eastern pieces for European ones
+  const east = /^wuxia/.test(opts.setting || '') && !house ? EAST_PROPS[map.set] : /^(?:the_1920s|modern)/.test(opts.setting || '') && !house ? PERIOD_PROPS[map.set] : null;   // eastern or period pieces for medieval ones
   const own0 = SET_PROPS[map.set] || SET_PROPS.cave_rock, own = east ? own0.map((each, slot) => east[slot] || each) : own0, builders = map.drawnProps ? own.map((each, slot) => namedProp(map.words?.props?.[slot], SET_PROPS) || each) : own;
   const holes = new Set(), props = [], lights = [], solids = [], sparks = [], smoke = [], cutDoors = [], high = [];
   const addLight = (x, y, z, power, dist, color, prio = 1) => lights.push({ x, y, z, power, dist, color, prio });
@@ -192,6 +196,21 @@ export async function mountDungeon3d(host, opts) {
     g.traverse((o) => { if (o !== g && o.userData.lights) for (const L of o.userData.lights) { wl.set(L.x, L.y, L.z); o.localToWorld(wl); addLight(wl.x, wl.y + .1, wl.z, 2.6 * L.s, 5.5, 0xffa860, 2); } });
     for (const [lx, ly, lz, pw, dist, col] of fp.lights || []) { wl.set(lx, ly, lz); g.localToWorld(wl); addLight(wl.x, wl.y, wl.z, pw, dist, col, pw >= 2.2 ? 2 : 1); }
     if (fp.light) { const [lx, ly, lz, pw, dist, col] = fp.light; wl.set(lx, ly, lz); g.localToWorld(wl); addLight(wl.x, wl.y, wl.z, pw, dist, col, 1); }
+  }
+
+  // ---------- a derelict building's floors: fallen plaster, papers, bottles, broken glass ----------
+  if (house?.derelict && !house.below) {
+    const plaster = plain(0xd8d2c4, { rough: 1 }), paper = plain(0xe8e4d8, { rough: 1 }), glass = plain(0x6a8a6a, { rough: .2, metal: .1 }), can = plain(0x8a8e94, { metal: .6, rough: .4 });
+    for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) {
+      if (G(x, y) !== 'floor' || P(x, y) >= 0 || linkAt.has(I(x, y)) || hash(x, y, 65) > .16) continue;
+      const rr = rngOf(I(x, y) * 7 + 3);
+      for (let k = 0, n = 2 + Math.floor(rr() * 5); k < n; k++) {
+        const kind = rr(), m = kind < .45 ? new THREE.Mesh(new THREE.DodecahedronGeometry(.04 + rr() * .07, 0), plaster) : kind < .75 ? new THREE.Mesh(new THREE.PlaneGeometry(.14, .2), paper) : kind < .9 ? new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .2, 6), glass) : new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .09, 8), can);
+        m.position.set(x + .1 + rr() * .8, .02, y + .1 + rr() * .8);
+        if (kind >= .45 && kind < .75) m.rotation.set(-Math.PI / 2, 0, rr() * 6.28); else if (kind >= .75) { m.rotation.set(Math.PI / 2, 0, rr() * 6.28); m.position.y = .03; }
+        m.receiveShadow = true; scene.add(m);
+      }
+    }
   }
 
   // ---------- open courts ----------
@@ -408,7 +427,7 @@ export async function mountDungeon3d(host, opts) {
     const coldTorch = (x, y) => { if (!house) return false; const i = roomAt(x, y); if (i < 0) return hash(x, y, 61) < .6; return !LIVED.test(map.roomNames?.[i] || '') && hash(i, map.seed % 89, 62) < .7; };
     const placed = {}, sconce = (x, y) => { const g = new THREE.Group(); g.position.set(x + .5, 0, y + .02); scene.add(g);
       if (look.under) { const [lx, ly, lz, pw, dist, col] = wallLamp(g, look); g.position.z = y; addLight(x + .5 + lx, ly, y + lz, pw + .3, dist, col, 2); lights[lights.length - 1].wall = [x, y - 1]; }
-      else if (house && ['lamp', 'neon', 'panel'].includes(look.fixture)) { houseLamp(g, look.fixture, look.lamp); addLight(x + .5, 1.75, y + .5, 2, 5.5, look.lamp, 2); lights[lights.length - 1].wall = [x, y - 1]; }
+      else if (house && ['lamp', 'neon', 'panel'].includes(look.fixture)) { houseLamp(g, look.fixture, look.lamp); if (!house.derelict || hash(x, y, 63) >= .65) { addLight(x + .5, 1.75, y + .5, 2, 5.5, look.lamp, 2); lights[lights.length - 1].wall = [x, y - 1]; } }   // (a derelict building's power is mostly off)
       else if (look.fixture) {
         wallFixture(g, look.fixture, look.lamp, look.fixture === 'strip');
         addLight(x + .5, 1.75, y + (look.fixture === 'lantern' ? .32 : .65), look.fixture === 'bulb' ? 2.4 : 2, 5.5, look.lamp, 2);
@@ -498,7 +517,13 @@ export async function mountDungeon3d(host, opts) {
       const dark = plain(0x0c0a0c, { rough: 1 }), bone = plain(0xd8d0b8, { rough: .9 }), slime = plain(0x3a5a20, { rough: .3 }), cloth = plain(0x8a2a24, { rough: 1 }), rag = plain(0x6a3a30, { rough: 1 }), goldT = plain(0xc8a040, { metal: .6, rough: .4 }),
         vent = plain(0x4a525c, { metal: .6, rough: .5 }), warn = plain(0xe8c020, { rough: .6 }), pipe = plain(0x6a5040, { metal: .5, rough: .6 });
       if (!under) for (const [x, y] of walls) { if (!open(x, y + 1) || P(x, y + 1) >= 0 || hash(x, y, 21) > .3) continue; const g = new THREE.Group(); g.position.set(x + .5, 0, y + 1); scene.add(g); onWall(x, y, g);
+        if (house?.derelict && hash(x, y, 64) < .45) {   // tags sprayed over the stains (round-2 panel: decay, graffiti)
+          const cols = [0xe5398c, 0x2fb6e8, 0xf2d635, 0x1a1a1a], rr = rngOf(I(x, y) + 31);
+          for (let k = 0; k < 5 + Math.floor(rr() * 5); k++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.08 + rr() * .5, .04 + rr() * .1), plain(cols[Math.floor(rr() * cols.length)], { rough: .7 })); m.position.set((rr() - .5) * .8, .6 + rr() * .9, .02 + k * .001); m.rotation.z = (rr() - .5) * 1.4; g.add(m); }
+          continue;
+        }
         if (house) { if (!house.below) houseWallItem(g, house.plain || house.kind === 'temple' && !outerWall(x, y) ? { ...house, kind: 'keep' } : house, hash(x, y, 22), rngOf(I(x, y) + 5)); }   // a medieval hall hangs cloths and shields, not framed pictures
+        else if (crypt && east === PERIOD_PROPS.dungeon_crypt) for (const yy of [.5, 1.2]) { box(.5, .6, .04, plain(0xe6e4de, { rough: .35 }), 0, yy, .015, g); box(.2, .07, .02, plain(hash(x, yy, 22) < .3 ? 0x4f8a78 : 0x6e5a2e, { metal: .6, rough: .4 }), 0, yy, .045, g); }   // marble crypt fronts with bronze plaques
         else if (crypt && east) { box(.5, .32, .04, dark, 0, .95, .015, g); tablets(g, rngOf(I(x, y) + 9), .8); }   // ancestor tablets, not skulls
         else if (crypt) for (const yy of [.55, 1.25]) { box(.5, .32, .04, dark, 0, yy, .015, g); if (hash(x, yy, 22) < .6) { const sk = new THREE.Mesh(new THREE.SphereGeometry(.07, 6, 4), bone); sk.position.set((hash(x, y, 23) - .5) * .25, yy - .09, .05); g.add(sk); } }
         else if (sewer) { box(.18, 1.3, .015, slime, (hash(x, y, 24) - .5) * .6, .65, .01, g); if (hash(x, y, 25) < .4) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .22, 10, 1, true), pipe); p.rotation.x = Math.PI / 2; p.position.set(0, .45, .1); g.add(p); box(.12, .3, .02, slime, 0, .2, .02, g); } }

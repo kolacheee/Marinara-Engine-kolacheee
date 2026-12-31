@@ -796,10 +796,26 @@ const EASTERN_SET_WORDS: Record<string, SetWords> = {
   },
 };
 
+/** A 1920s or modern building's rooms (site-plans period templates), by building, and its words. */
+const PERIOD_WORDS: ReadonlyArray<readonly [RegExp, SetWords]> = [
+  [/squad room|booking room|muster room|cell block|turnkey's/i, { label: "Police station", floor: "linoleum and tiled floors", wall: "glazed brick walls", liquid: "standing water", props: ["a desk", "an iron bunk", "filing cabinets", "a radiator", "a locker", "a door", "a locked door", "rubble"] }],
+  [/day room|seclusion room|hydrotherapy|superintendent's|nurses' station/i, { label: "Asylum", floor: "terrazzo and linoleum", wall: "glazed brick walls over a painted dado", liquid: "standing water", props: ["a table", "an iron hospital bed", "a medicine cabinet", "a radiator", "a steel cabinet", "a door", "a locked door", "rubble"] }],
+  [/prison cell|solitary cell|sally port|warden's|mess hall/i, { label: "Prison", floor: "painted concrete", wall: "cinderblock walls", liquid: "standing water", props: ["a steel table", "a bunk", "a steel shelf", "a radiator", "a locker", "a door", "a barred door", "rubble"] }],
+  [/hotel lobby|guest room|lift lobby|suite|linen closet/i, { label: "Hotel", floor: "carpet and marble", wall: "papered walls", liquid: "standing water", props: ["a table", "a bed", "a wardrobe", "a fireplace", "a trunk", "a door", "a locked door", "rubble"] }],
+  [/bar room|bandstand|card room|boss's office|liquor store/i, { label: "Speakeasy", floor: "tiled and boarded floors", wall: "papered walls and brick", liquid: "spilled liquor", props: ["a card table", "a bed", "a back bar", "a stove", "a whiskey crate", "a door", "a hidden door", "rubble"] }],
+  [/stair hall|drawing room|billiard room|butler's pantry|morning room/i, { label: "Mansion", floor: "parquet and carpets", wall: "papered walls over oak panelling", liquid: "standing water", props: ["a table", "a bed", "bookcases", "a fireplace", "a trunk", "a door", "a locked door", "rubble"] }],
+  [/parish hall|sacristy|sunday school|parish office|organ loft/i, { label: "Parish church", floor: "encaustic tiles", wall: "stone walls and oak panelling", liquid: "a flooded floor", props: ["a pew", "an altar", "hymn-book shelves", "a radiator", "a collection box", "a door", "a locked door", "rubble"] }],
+  [/crypt corridor|columbarium|receiving vault|family room|coffin store/i, { label: "Mausoleum", floor: "marble and brick", wall: "marble crypt fronts", liquid: "a murky channel", props: ["a casket on a bier", "a crypt front", "a wreath stand", "a bronze-bound chest", "a loose floor slab", "stairs down", "a flower vase", "a marble column"] }],
+];
+
 /** The map in words for the Game Master: each room's props, and where the way out is. */
 export function dungeonMapWords(map: DungeonMap): string {
   const base = DUNGEON_SETS.find((each) => each.id === map.set) ?? DUNGEON_SETS[0]!;
-  const set = (map.roomNames?.some((name) => EASTERN_ROOMS.test(name)) && EASTERN_SET_WORDS[base.id]) || base;
+  const names = map.roomNames ?? [];
+  const set =
+    (names.some((name) => EASTERN_ROOMS.test(name)) && EASTERN_SET_WORDS[base.id]) ||
+    PERIOD_WORDS.find(([pattern]) => names.some((name) => pattern.test(name)))?.[1] ||
+    base;
   if (!map.rooms.length) {
     // A map made by hand has no areas, and its pack's props are its own: what it is, not what stands
     // there by the set's names (the place's name and the story say that), unless it says so itself (1.357).
