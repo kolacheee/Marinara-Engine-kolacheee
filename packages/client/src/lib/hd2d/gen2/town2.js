@@ -15,7 +15,7 @@ export function profileOf(spec) {
   // one map of a town at real density (spec.multi off), or the whole town at its real size over as many maps as it needs
   const pop = spec.pop || (spec.multi ? [200, 750, 2000, 3500][rank] * (.85 + r() * .3) | 0 : [150, 320, 250, 280][rank] + Math.round((r() - .5) * 40));
   const water = basis === "fishing" ? false : spec.water ?? (basis === "bridge" || basis === "port" || basis === "mining" || r() < .6);
-  return { basis, rank, pop, households: Math.round(pop / 4.75), planted: !!spec.planted, walled: spec.wallMode === 'none' ? false : spec.walled ?? ((spec.wallMode ? spec.wallMode === 'ring' && rank >= 1 : rank >= 3 || (rank >= 2 && rngOf((spec.seed | 0) * 53 + 11)() < .75)) && basis !== 'fishing'), wallMode: spec.wallMode || null,
+  return { basis, rank, pop, households: Math.round(pop / 4.75), planted: !!spec.planted, walled: spec.wallMode === 'none' ? false : spec.walled ?? ((spec.wallMode ? (spec.wallMode === 'ring' && rank >= 1) || (spec.wallMode === 'rect' && (rank >= 2 || (rank === 1 && rngOf((spec.seed | 0) * 53 + 11)() < .4))) : rank >= 3 || (rank >= 2 && rngOf((spec.seed | 0) * 53 + 11)() < .75)) && basis !== 'fishing'), wallMode: spec.wallMode || null,
     lord: spec.lord ?? (rank >= 2 && r() < .35), region: spec.region || 'en', spec: spec.specs || [], water, maps: spec.maps || (spec.multi ? mapsFor(pop, rank) : [1, 1]) };
 }
 
@@ -315,6 +315,11 @@ export function generate(spec) {
           if (e - s + 1 >= 9 && (nb - na > 6 || nrb - nra > 6) && !roadRow(e + 1) && !roadRow(e) && !roadRow(e + 2)) break; la = na; lb = nb; ra = nra; rb = nrb; e++; }
         bands.push([s, e, la, rb]); s = e + 1; }
       for (const [a, b, l, rr] of bands) for (let y = a; y <= b; y++) for (let x = l; x <= rr; x++) if (!isWater(k[I(x, y)]) && k[I(x, y)] !== K.BEACH) In[I(x, y)] = 1; }
+    if (pf.wallMode === 'rect') { // eastern (panel 2026-12-31): a county seat's wall is one rectangle squared to the compass, gates where the
+      // avenues meet it, not a line following the ground; water and the beach stay outside
+      let x0 = 1e4, x1 = -1, y0 = 1e4, y1 = -1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (In[I(x, y)]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      x0 = Math.max(2, x0); y0 = Math.max(2, y0); x1 = Math.min(W - 3, x1); y1 = Math.min(H - 3, y1);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!isWater(k[I(x, y)]) && k[I(x, y)] !== K.BEACH) In[I(x, y)] = 1; }
     if (old) { // the old town: only the core round the market cross stays inside the ring (an oval about half the town's span)
       let x0 = 1e4, x1 = -1, y0 = 1e4, y1 = -1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (In[I(x, y)]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
       const [ccx, ccy] = P.cross, rx = Math.max(7, (x1 - x0) * .2), ry = Math.max(6, (y1 - y0) * .2);

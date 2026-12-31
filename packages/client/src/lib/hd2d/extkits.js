@@ -151,7 +151,7 @@ const KITS = {
       lamp: pmat(0xfff0d0, { emissive: 0xffd8a0, ei: day ? .3 : 2.2 }), iron: pmat(0x2a2c2a, { rough: .5, metal: .3 }), lead: pmat(0x6a6e72, { rough: .45, metal: .3 }) }),
   },
   eastern: {
-    walls: 'ring', roof: 'pitch', timber: true, jetty: false, shutters: true, dormers: false, chimney: 'none', ale: false, flowers: false, cellar: true, paper: true, stele: true, lampC: 0xff6a40,
+    walls: 'rect', roof: 'pitch', timber: true, jetty: false, shutters: true, dormers: false, chimney: 'none', ale: false, flowers: false, cellar: true, paper: true, stele: true, lampC: 0xff6a40,
     gt: {},
     ground: () => ({ setts: tmat(G.slabs('#8e8a84', '#84807a', '#5e5a54', 32)), cobble: tmat(G.slabs('#9a968e', '#908c84', '#6a665e', 16)) }),
     mats: (day) => ({ brick: tmat(G.slabs('#6e6c6a', '#62605e', '#4a4846', 8)),       plaster_cream: tmat(G.paint('#ece6d8', '#e2dccc', '#f2ece0')), plaster_ochre: tmat(G.paint('#e0cfa8', '#d6c49c', '#e8d8b4')), plaster_rose: tmat(G.paint('#e8e0d0', '#ded6c6', '#f0e8d8')),
