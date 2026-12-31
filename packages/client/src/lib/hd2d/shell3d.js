@@ -133,12 +133,12 @@ export function buildShell(b, pl, X) {
   // at one short end of its main range, for the settings that draw European churches
   if (!towered && /worship|chapel/.test(b.role) && rects.length && (!X.kitName || X.era === 'twenties' || X.kitName === 'modern')) {
     const q = rects[0], [xa, za] = T(q.x0 * sx, q.y0 * sy), [xb, zb] = T((q.x1 + 1) * sx, (q.y1 + 1) * sy), X0 = Math.min(xa, xb), X1 = Math.max(xa, xb), Z0 = Math.min(za, zb), Z1 = Math.max(za, zb);
-    const alongX = X1 - X0 >= Z1 - Z0, tw = Math.min(b.role === 'chapel' ? 1.3 : 1.9, (alongX ? Z1 - Z0 : X1 - X0) * .6), Hh = hOf(q.t), th = Hh + (b.role === 'chapel' ? 1.4 : 3.2);
+    const alongX = X1 - X0 >= Z1 - Z0, tw = Math.min(b.role === 'chapel' ? 1.3 : 1.9, (alongX ? Z1 - Z0 : X1 - X0) * .6), Hh = hOf(q.t), th = Hh + (b.role === 'chapel' ? 2.4 : 5);
     const cx = alongX ? X0 + tw / 2 + .05 : (X0 + X1) / 2, cz = alongX ? (Z0 + Z1) / 2 : Z1 - tw / 2 - .05, t0x = cx - tw / 2, t1x = cx + tw / 2, t0z = cz - tw / 2, t1z = cz + tw / 2;
     cube('ashlar', t0x, 0, t0z, t1x, th, t1z, 64, 64, 'b'); cube('ashlar', t0x - .06, th - .12, t0z - .06, t1x + .06, th, t1z + .06, 32, 32, '');
     for (const [ax, az, nx, nz] of [[cx, t1z, 0, 1], [cx, t0z, 0, -1], [t0x, cz, -1, 0], [t1x, cz, 1, 0]]) { const o = .015; if (nz) cube('dark', ax - .22, th - 1, Math.min(az, az + nz * o), ax + .22, th - .35, Math.max(az, az + nz * o), 16, 16, ''); else cube('dark', Math.min(ax, ax + nx * o), th - 1, az - .22, Math.max(ax, ax + nx * o), th - .35, az + .22, 16, 16, ''); }
     if (X.era === 'twenties' || X.kitName === 'modern') cube('plaster_white', cx - .25, th - 1.7, t1z + .005, cx + .25, th - 1.2, t1z + .02, 16, 16, '');   // a clock face
-    const sh = b.role === 'chapel' ? 1 : tw * 1.6, apex = V(cx, th + sh, cz), c = [V(t0x - .06, th, t0z - .06), V(t1x + .06, th, t0z - .06), V(t1x + .06, th, t1z + .06), V(t0x - .06, th, t1z + .06)];
+    const sh = b.role === 'chapel' ? 1.2 : tw * 2.2, apex = V(cx, th + sh, cz), c = [V(t0x - .06, th, t0z - .06), V(t1x + .06, th, t0z - .06), V(t1x + .06, th, t1z + .06), V(t0x - .06, th, t1z + .06)];
     for (let i = 0; i < 4; i++) face(rk, [c[i], c[(i + 1) % 4], apex], V(cx, th, cz));
     geo('gold', new THREE.BoxGeometry(.05, .45, .05), new THREE.Matrix4().makeTranslation(cx, th + sh + .22, cz));
     solids.push([t0x, t0z, t1x, t1z]); }

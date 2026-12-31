@@ -772,7 +772,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       HS.cellarAt = toW(a, -.3); HS.cellarSx = cs.sx; } }
     // roof: ridge along the front for most, gable to the street on narrow deep plots; overhangs at eaves, none into a neighbour
     // modern panel r3 2026-12-31: houses keep pitched or hipped roofs; flat roofs with plant only on shops and blocks on the main street and square
-    const hRoof = XK?.name === 'modern' && st <= 3 && (P.rank === 0 || (L.street !== 'main' && L.street !== 'square') || L.dist === 'cottage' || L.dist === 'poor') ? 'pitch' : XK?.mixed && st <= 3 && (L.dist === 'cottage' || L.dist === 'poor' || (L.dist === 'common' && L.street !== 'main' && L.street !== 'square') || (XK.name === 'twenties' && (P.rank === 0 || st < 3 || (L.street !== 'main' && L.street !== 'square')))) ? 'pitch' : XK?.roof;   // 1920s panel: slate roofs on all but the shopping streets' three-storey blocks   // modern towns mix pitched-roof houses into the flat blocks
+    const hRoof = XK?.name === 'modern' && st <= 3 && L.dist !== 'ware' && !(st === 3 && (L.street === 'main' || L.street === 'square') && ((L.plot ?? L.id) % 3 === 0)) ? 'pitch' : XK?.mixed && st <= 3 && (L.dist === 'cottage' || L.dist === 'poor' || (L.dist === 'common' && L.street !== 'main' && L.street !== 'square') || (XK.name === 'twenties' && (P.rank === 0 || st < 3 || (L.street !== 'main' && L.street !== 'square')))) ? 'pitch' : XK?.roof;   // 1920s panel: slate roofs on all but the shopping streets' three-storey blocks   // modern towns mix pitched-roof houses into the flat blocks
     const gableFront = (L.f !== 'N' && (W <= 3 && D >= 3 && r() < (L.dist === 'ware' ? .95 : L.street === 'main' || L.street === 'square' ? .8 : .6)) || (W === 2 && D === 2 && r() < (L.dist === 'ware' ? .8 : .3))) && !XK?.paper;
     HS.gable = gableFront; HS.out = { l: cellOut(0, D / 2, 'l'), r: cellOut(W, D / 2, 'r'), b: cellOut(W / 2, D - .5, 'b') };
     const rk = roofVar, ridgeK = roofK.replace('roof', 'ridge');
@@ -1588,6 +1588,12 @@ function* raiseWorld(spec, day, season, arriveAt) {
       swapDone();
       for (let y = b.y0; y < b.y0 + b.H; y++) for (let x = b.x0; x < b.x0 + b.W; x++) if (inG(x, y) && P.bid[I(x, y)] === b.id) zoneName.set(I(x, y), b.label); }
     for (let i = 0; i < MW * MH; i++) if (P.apr[i] >= 0 && P.apronNames[P.apr[i]] && P.g[i] === 'yardC') zoneName.set(i, P.apronNames[P.apr[i]]);
+    // a 1920s town whose square had no room for the war memorial (a market hall in a street market) raises it on open square or green ground near the market
+    // (1920s panel r4 2026-12-31: the town had lost its memorial); only the map holding the market draws it
+    if (XK?.name === 'twenties' && !P.BLDS.some((b) => b.type === 'marketcross') && P.mx > 0 && P.mx < MW && P.ey > 0 && P.ey < MH) { let best = null;
+      for (let y = 2; y < MH - 6; y++) for (let x = 2; x < MW - 3; x++) { let ok = true; for (let j = 0; j < 2 && ok; j++) for (let i = 0; i < 2 && ok; i++) { const kk = at(x + i, y + j); if (kk !== 'square' && kk !== 'green' && kk !== 'yard' || P.bid?.[I(x + i, y + j)] >= 0) ok = false; }
+        if (!ok || solids.some(([a, b2, c, d]) => a < x + 2.4 && c > x - .4 && b2 < y + 2.4 && d > y - .4) || nearDoor(x + 1, y + 1, 1.8)) continue; const dd = Math.hypot(x + 1 - P.mx - 1, y + 1 - P.ey) + (at(x, y) === 'square' ? 0 : 3); if (!best || dd < best[2]) best = [x, y, dd]; }
+      if (best && best[2] < 16) buildCross({ x0: best[0], y0: best[1], W: 2, H: 2, f: 's' }, X); }
     // a castle ward is closed by a curtain wall, open only where a way comes up to it (a gateway between two piers)
     const WAYK = new Set(['main', 'street', 'lane', 'alley', 'square', 'road', 'bridge', 'quay']);
     for (const b of P.gen2.buildings) { if (b.apron !== 'ward') continue;
