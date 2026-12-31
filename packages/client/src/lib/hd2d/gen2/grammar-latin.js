@@ -30,7 +30,7 @@ const T = {
   marketmark:{ roles: 'marketmark', phase: 1, mode: 'island', apron: { kind: 'market', f: 2, b: 2, l: 2, r: 2 }, req: [{ t: 'inMarket', hard: 1 }, { t: 'marketMid', w: 3 }] },
   lodging:   { roles: 'lodging', phase: 6, mode: 'frontage', req: [{ t: 'main', hard: 1 }, { t: 'gate', w: 1 }, { t: 'market', w: 1.2 }, { t: 'far', role: 'lodging', w: .8 }] },
   mendicant: { roles: 'mendicant', phase: 5, mode: 'precinct', apron: { kind: 'close', f: 5, b: 3, l: 3, r: 3 }, req: [{ t: 'edge', w: 2.5 }, { t: 'gate', w: .8 }, { t: 'inside', hard: 1 }, { t: 'far', role: 'market', w: 1 }, { t: 'south', w: 1.5 }, { t: 'far', role: 'mendicant', w: 2 }] },
-  care:      { roles: 'care', phase: 5, mode: 'frontage', req: [{ t: 'gateOrCrossing', w: 3 }, { t: 'main', w: 1 }] },
+  care:      { roles: 'care', phase: 5, mode: 'frontage', req: [{ t: 'gateOrCrossing', w: 3 }, { t: 'edge', w: 2.5 }, { t: 'far', role: 'market', w: 2 }, { t: 'main', w: 1 }] },   // hospitals stood at the gates and bridges, at the town's edge (town panel 2026-12-31)
   learning:  { roles: 'learning', phase: 6, mode: 'frontage', req: [{ t: 'near', role: 'worship', w: 3 }] },
   stronghold:{ roles: 'stronghold', phase: 1, mode: 'precinct', apron: { kind: 'ward', f: 5, b: 4, l: 9, r: 4 }, req: [{ t: 'high', w: 2 }, { t: 'edge', w: 2 }, { t: 'inside', hard: 1 }, { t: 'south', w: 2 }] },
   mill:      { roles: 'mill', phase: 3, mode: 'water', water: 'b', req: [{ t: 'upstream', w: 1 }, { t: 'edge', w: .5 }] },
@@ -131,7 +131,7 @@ export const LATIN = {
     if (r === 0) return { shape: 'green', w: 9, d: 6 };
     if (pf.basis === 'road') return { shape: 'lens', len: [12, 14, 16, 18][r], wmax: [7, 9, 11, 13][r] };
     if (pf.basis === 'fishing') return { shape: 'strand', w: 14, d: 6 };
-    return { shape: 'square', w: [9, 14, 15, 18][r], d: [6, 8, 9, 10][r] };
+    return { shape: 'square', w: [9, 15, 18, 20][r], d: [6, 9, 11, 12][r] };   // (town panel 2026-12-31: a town of 2,000 had a market of 18 x 11 m)
   },
   roles: T,
   smaller(type, v, city) { if (type === 'abbey') return { type: 'friary', variant: v === 'R' ? 'R' : '' }; if (type === 'cathedral') return v === 'P' ? { type, variant: '' } : { type: 'abbey', variant: '' }; if (type === 'parish') return v === 'XL' ? { type, variant: 'L' } : v === 'L' ? { type, variant: 'M' } : v === 'M' ? { type, variant: 'S' } : v === 'S' && city ? { type, variant: 'C' } : null; if (type === 'townhall' || type === 'guildhall') return { type: 'markethouse', variant: '' }; return null; },
