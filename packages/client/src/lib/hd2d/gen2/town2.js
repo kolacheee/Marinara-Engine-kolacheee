@@ -165,10 +165,10 @@ export function generate(spec) {
   // ---------------- the market place ----------------
   // and a market town one time in three holds its market in a widened main street (the English street market), not a square off the crossing;
   // an eastern town always does (eastern panel r3 2026-12-31: no piazza; stalls under the eaves of a widened market street, the drum tower at the crossing)
-  const M0 = gm.market(pf), M = !pf.planted && pf.basis === 'market' && pf.rank >= 1 && !B0 && (seedPick(3) < .35 || pf.setting === 'eastern') ? { shape: 'lens', len: [12, 14, 16, 18][pf.rank], wmax: [7, 9, 11, 13][pf.rank] } : M0;
+  const M0 = gm.market(pf), M = !pf.planted && pf.basis === 'market' && pf.rank >= 1 && !B0 && (pf.setting === 'eastern' ? seedPick(3) < .5 : seedPick(3) < .35) ? { shape: 'lens', len: [12, 14, 16, 18][pf.rank], wmax: [7, 9, 11, 13][pf.rank] } : M0;
   if (B0) P.market = B0.market; else
   { let x0, y0, x1, y1;
-    if (M.shape === 'lens') { const L = M.len; y0 = cl(cy - (L >> 1), guard + 2, H - guard - L - 2); { const up = cl(cy - L + 2, guard + 2, H - guard - L - 2); let ok = !pf.planted && pf.setting !== 'eastern' && seedPick(26) >= .5; for (let y = up; ok && y < up + L; y++) if (ns[y] == null) ok = false; if (ok) y0 = up; }   // half the street markets run up the north street from the crossing rather than across it (1920s panel r12 2026-12-31)
+    if (M.shape === 'lens') { const L = M.len; y0 = cl(cy - (L >> 1), guard + 2, H - guard - L - 2); { const up = cl(cy - L + 2, guard + 2, H - guard - L - 2); let ok = !pf.planted && seedPick(26) >= .5; for (let y = up; ok && y < up + L; y++) if (ns[y] == null) ok = false; if (ok) y0 = up; }   // half the street markets run up the north street from the crossing rather than across it (1920s panel r12 2026-12-31)
       y1 = y0 + L - 1; x0 = 1e4; x1 = -1;
       for (let y = y0; y <= y1; y++) { const t = (y - y0) / (L - 1), w = Math.round(mw + (M.wmax - mw) * (pf.planted ? 1 : Math.sin(Math.PI * t))), c = ns[y] + mw / 2, a = Math.round(c - w / 2), b = a + w - 1; for (let x = a; x <= b; x++) if (!isWater(G.at(x, y))) G.set(x, y, K.SQUARE); x0 = Math.min(x0, a); x1 = Math.max(x1, b); } }
     else if (M.shape === 'strand') { y1 = cy - 1; y0 = y1 - M.d + 1; x0 = cl(cx + 1 - (M.w >> 1), 3, W - M.w - 3); x1 = x0 + M.w - 1; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) G.set(x, y, K.SQUARE); }
@@ -207,6 +207,7 @@ export function generate(spec) {
   const LOOSE = new Set(['near', 'far', 'edge', 'south', 'high', 'back']);
   const placeOne = (sp0, phaseNote) => {
     // a Chinese temple faces south down its axis (eastern panels r9-r20 2026-12-31: the village temple's gate hall faced north, away from the square)
+    if (pf.setting === 'eastern' && sp0.role === 'worship' && pf.rank === 0 && sp0.apron && !sp0.smallYard) sp0 = { ...sp0, apron: { ...sp0.apron, f: 2, b: 1, l: 1, r: 1 }, smallYard: 1 };   // a village shrine's yard, not a monastery's (eastern panels r20-r30, rewrite panel 1 2027-01-01: the compound twice the square's width)
     if (pf.setting === 'eastern' && sp0.role === 'worship' && !sp0.southTried) { const r0 = placeOne({ ...sp0, orient: [{ f: 's', m: 0 }, { f: 's', m: 1 }], southTried: 1 }, phaseNote); if (r0) return r0; sp0 = { ...sp0, southTried: 1 }; }
     const sp = B0 && B0.loose ? { ...sp0, req: sp0.req.filter((q) => LOOSE.has(q.t)) } : sp0;   // inside a precinct: the town's social needs (market, main street, gate) do not apply
     let nCand = 0, nBlk = 0, nApr = 0, nSeam = 0; const rolesNow = new Map(), roleNow = (q) => { if (!rolesNow.has(q)) rolesNow.set(q, roleAt(q)); return rolesNow.get(q); };   // nothing is placed during the search; the commonest rejections are counted without the report's string keys
@@ -271,6 +272,7 @@ export function generate(spec) {
         if (o.f === 'n' && sp.doors.length) s -= .35;                   // doors face the camera or the side where they can
         if ((sp.storeys || 1) >= 2 || sp.apron) s += o.f === 's' ? .3 : o.f === 'n' ? 0 : .1;   // tall fronts stand north of the space they face
         s += r() * .25;
+        if (pf.setting === 'eastern' && sp.role === 'worship' && !B0) { const sd = seedPick(41); s += (sd < .4 ? -1 : sd < .8 ? 1 : 0) * Math.max(-3, Math.min(3, (ccx - mk.cx) / 4)) + (seedPick(42) < .5 ? 0 : -Math.max(0, Math.min(1.2, (mk.cy - ccy) / 8))); }   // the temple east, west or north of the square by seed, near or off it (eastern rewrite panel 1 2027-01-01: always north-west)
         // only the best 40 are ever tried: kept in order as they come (a stable sort's first 40, ties in arrival order)
         if (cands.length < 40 || s > cands[cands.length - 1].s) { let lo = 0, hi = cands.length; while (lo < hi) { const md = (lo + hi) >> 1; if (cands[md].s >= s) lo = md + 1; else hi = md; }
           cands.splice(lo, 0, { s, o, x0, y0, bx, by, bw, bh, F0, doors, aw, lw }); if (cands.length > 40) cands.pop(); } nCand++;
