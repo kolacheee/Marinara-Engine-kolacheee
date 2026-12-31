@@ -61,6 +61,8 @@ export const combatDirectorDirectedCombatantFieldsSchema = z.object({
   surprised: z.boolean().optional(),
   /** Fights in its own lair (1.315): read by a ruleset fight only. */
   inLair: z.boolean().optional(),
+  /** The story says it has no weapon: its creature's weapons are left out where it can still strike without them. */
+  unarmed: z.boolean().optional(),
   /** Where the Game Master starts it on the board: read by a ruleset fight only. */
   start: z.enum(COMBAT_START_PLACES).optional().catch(undefined),
   /** What it set up before the fight, standing as it begins (1.462): read by a ruleset fight only. */

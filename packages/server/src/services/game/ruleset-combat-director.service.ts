@@ -300,6 +300,7 @@ import {
   rulesetChooseAmmo,
   rulesetDrawInHand,
   rulesetArmAsTold,
+  rulesetDisarmAsTold,
   rulesetRangeAsNamed,
   rulesetReadyWeapon,
   rulesetToldArm,
@@ -729,6 +730,8 @@ export interface RulesetFightOpponent {
   name: string;
   /** A bestiary reference (`<catalogId>/<entryId>`) or a name, as the Game Master wrote it. */
   creature?: string;
+  /** The story says it has no weapon. */
+  unarmed?: boolean;
   tier?: string;
   /** A stat block the Game Master proposed, in the shared creature form. Clamped onto the scale. */
   proposed?: unknown;
@@ -2299,7 +2302,8 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
         opponent.name,
         opponent.attacks?.map((one) => one.name),
       );
-    if (foe && told) rulesetArmAsTold(definition, foe, told);
+    if (foe && opponent.unarmed) rulesetDisarmAsTold(foe);
+    else if (foe && told) rulesetArmAsTold(definition, foe, told);
     const invented = encounter.combatants.find((one) => one.id === opponent.id && !one.creature && !one.sheet);
     if (invented) rulesetRangeAsNamed(definition, input.bestiary, invented);
   }

@@ -24,6 +24,7 @@ import {
 import { SettingsSwitch } from "../panels/settings/SettingControls";
 import { MacroTextarea, type MacroTextareaProps } from "./MacroTextarea";
 import { HelpTooltip } from "./HelpTooltip";
+import { Input } from "./Input";
 import { Select } from "./Select";
 import { cn } from "../../lib/utils";
 import { OvSeg } from "../overhaul/LoreEntryParts";
@@ -67,8 +68,7 @@ const SERVICE_TIERS = [null, "flex", "priority"] as const;
 const THINKING_TAG_CONTENT_PLACEHOLDER = "{{thinking}}";
 /** Stands for "not set" (null) in a dropdown or segmented control, whose values are strings. */
 const UNSET_CHOICE = "__unset__";
-const PARAM_TEXTAREA_CLASS =
-  "mari-chrome-field mt-1 w-full !rounded-md px-3 py-2 pr-8 text-xs leading-relaxed [text-indent:0] placeholder:[text-indent:0]";
+const PARAM_TEXTAREA_CLASS = "mt-1 [text-indent:0] placeholder:[text-indent:0]";
 
 const LEGACY_PARAMETER_SEND_DEFAULTS: GenerationParameterSendMap = Object.fromEntries(
   GENERATION_PARAMETER_SEND_KEYS.map((key) => [key, true]),
@@ -342,6 +342,7 @@ export function GenerationParametersFields({
   modelNote,
   ownKeys,
   onResetKey,
+  compact = false,
 }: {
   value: EditableGenerationParameters;
   onChange: (next: EditableGenerationParameters) => void;
@@ -363,6 +364,8 @@ export function GenerationParametersFields({
   /** Chat settings: the settings this chat sets itself (a value or a send switch), each with a Reset. */
   ownKeys?: ReadonlySet<string>;
   onResetKey?: (key: GenerationParameterSendKey) => void;
+  /** Small fields, for chat settings and the setup windows. */
+  compact?: boolean;
 }) {
   const { t: localizeUi } = useUiTranslation();
   // An "In use" value in words: an empty text, list or map reads "none", a list or map its items, never raw JSON.
@@ -543,6 +546,7 @@ export function GenerationParametersFields({
     return (
       <ParamInput
         key={definition.id}
+        compact={compact}
         label={builtIn ? localizeUi(`generationParameters.selfHosted.${definition.requestKey}`) : definition.name}
         help={
           builtIn
@@ -594,6 +598,7 @@ export function GenerationParametersFields({
         <div className="grid grid-cols-1 gap-2 @[20rem]:grid-cols-2 @[64rem]:grid-cols-[repeat(auto-fill,minmax(20rem,1fr))]">
           {show("temperature") && (
             <ParamInput
+              compact={compact}
               label={localizeUi("ui.ui.generationparametersfields.temperature")}
               help={localizeUi(
                 "ui.ui.generationparametersfields.controlsRandomnessLowerValuesMakeOutputMoreFocusedAnd",
@@ -611,6 +616,7 @@ export function GenerationParametersFields({
           )}
           {show("maxTokens") && (
             <ParamInput
+              compact={compact}
               label={localizeUi("ui.agents.agenteditor.maxOutputTokens")}
               help={localizeUi("ui.ui.generationparametersfields.theMaximumNumberOfTokensTheModelCanGenerate")}
               value={value.maxTokens}
@@ -626,6 +632,7 @@ export function GenerationParametersFields({
           )}
           {show("topP") && (
             <ParamInput
+              compact={compact}
               label={localizeUi("ui.ui.generationparametersfields.topP")}
               help={localizeUi(
                 "ui.ui.generationparametersfields.nucleusSamplingOnlyConsidersTokensWhoseCumulativeProbabilityReaches",
@@ -643,6 +650,7 @@ export function GenerationParametersFields({
           )}
           {show("topK") && (
             <ParamInput
+              compact={compact}
               label={localizeUi("ui.ui.generationparametersfields.topK")}
               help={localizeUi("ui.ui.generationparametersfields.limitsTheModelToOnlyConsiderTheTopK")}
               value={value.topK}
@@ -659,6 +667,7 @@ export function GenerationParametersFields({
           {/* 0 sends nothing, even with its switch on. */}
           {showMinP && (
             <ParamInput
+              compact={compact}
               label={localizeUi("ui.ui.generationparametersfields.minP")}
               help={localizeUi("ui.ui.generationparametersfields.minPHelp")}
               value={
@@ -687,6 +696,7 @@ export function GenerationParametersFields({
         <div className="grid grid-cols-1 gap-2 @[20rem]:grid-cols-2 @[64rem]:grid-cols-[repeat(auto-fill,minmax(20rem,1fr))]">
           {show("frequencyPenalty") && (
             <ParamInput
+              compact={compact}
               label={localizeUi("ui.ui.generationparametersfields.frequency")}
               help={localizeUi("ui.ui.generationparametersfields.penalizesTokensBasedOnHowOftenTheyVeAlready")}
               value={value.frequencyPenalty}
@@ -702,6 +712,7 @@ export function GenerationParametersFields({
           )}
           {show("presencePenalty") && (
             <ParamInput
+              compact={compact}
               label={localizeUi("ui.ui.generationparametersfields.presence")}
               help={localizeUi("ui.ui.generationparametersfields.penalizesTokensThatHaveAppearedAtAllRegardlessOf")}
               value={value.presencePenalty}
@@ -750,7 +761,7 @@ export function GenerationParametersFields({
           </span>
           <Select
             label={localizeUi("settings.generation.postProcessing.label")}
-            className="mari-chrome-field mt-1 w-full rounded-md px-3 py-2 text-xs"
+            className={cn("mari-chrome-field mt-1 w-full", compact && "mari-chrome-field--compact")}
             value={value.singleUserMessage ? "single" : value.strictRoleFormatting ? "apply" : "none"}
             onChange={(next) =>
               onChange({
@@ -786,6 +797,7 @@ export function GenerationParametersFields({
               />
             </span>
             <DraftMacroTextarea
+              compact={compact}
               value={value.assistantPrefill ?? ""}
               onCommit={(nextValue) => set("assistantPrefill", nextValue)}
               rows={3}
@@ -809,6 +821,7 @@ export function GenerationParametersFields({
               />
             </span>
             <DraftMacroTextarea
+              compact={compact}
               value={value.assistantReasoningPrefill ?? ""}
               onCommit={(nextValue) => set("assistantReasoningPrefill", nextValue)}
               rows={3}
@@ -821,6 +834,7 @@ export function GenerationParametersFields({
         )}
         {show("customThinkingTags") && (
           <ThinkingTagsInput
+            compact={compact}
             value={value.customThinkingTags}
             onChange={(nextValue) => set("customThinkingTags", nextValue)}
           />
@@ -834,6 +848,7 @@ export function GenerationParametersFields({
         )}
         {show("customParameters") && (
           <CustomParametersInput
+            compact={compact}
             value={value.customParameters}
             onChange={(nextValue) => set("customParameters", nextValue)}
           />
@@ -841,6 +856,7 @@ export function GenerationParametersFields({
         {show("customParameters") && effectiveLine("customParameters")}
         {showCustomHeaders && (
           <CustomParametersInput
+            compact={compact}
             headers
             value={value.customHeaders ?? {}}
             onChange={(nextValue) => set("customHeaders", nextValue as Record<string, string>)}
@@ -1011,9 +1027,11 @@ function DraftMacroTextarea({
 
 function ThinkingTagsInput({
   value,
+  compact,
   onChange,
 }: {
   value: ThinkingTagPair[];
+  compact: boolean;
   onChange: (next: ThinkingTagPair[]) => void;
 }) {
   const { t: localizeUi } = useUiTranslation();
@@ -1070,6 +1088,7 @@ function ThinkingTagsInput({
         spellCheck={false}
         title={localizeUi("ui.ui.thinkingtagsinput.thinkingTags")}
         ariaLabel={localizeUi("ui.ui.thinkingtagsinput.thinkingTags")}
+        compact={compact}
         className={PARAM_TEXTAREA_CLASS}
         placeholder={
           focused
@@ -1142,12 +1161,14 @@ export function CustomParametersInput({
   headers = false,
   help,
   placeholder,
+  compact = false,
 }: {
   value: Record<string, unknown>;
   onChange: (next: Record<string, unknown>) => void;
   headers?: boolean;
   help?: string;
   placeholder?: string;
+  compact?: boolean;
 }) {
   const { t: localizeUi } = useUiTranslation();
   const serialized = stringifyCustomParameters(value);
@@ -1217,7 +1238,8 @@ export function CustomParametersInput({
         ariaInvalid={Boolean(error)}
         title={label}
         ariaLabel={label}
-        className={PARAM_TEXTAREA_CLASS}
+        compact={compact}
+        className={cn(PARAM_TEXTAREA_CLASS, "font-mono")}
         placeholder={
           focused
             ? ""
@@ -1318,6 +1340,7 @@ function ParamInput({
   effective,
   offNote,
   onReset,
+  compact,
 }: {
   label: string;
   value: number;
@@ -1334,6 +1357,7 @@ function ParamInput({
   offNote?: string;
   /** Chat settings: clears this chat's own value and switch for the setting. */
   onReset?: () => void;
+  compact: boolean;
 }) {
   const { t: localizeUi } = useUiTranslation();
   const noteId = useId();
@@ -1381,7 +1405,7 @@ function ParamInput({
           onReset={onReset}
         />
       </div>
-      <input
+      <Input
         type="text"
         inputMode="decimal"
         aria-label={label}
@@ -1400,10 +1424,8 @@ function ParamInput({
         min={min}
         {...(max === undefined ? {} : { max })}
         step={step}
-        className={cn(
-          "mari-chrome-field mari-chrome-field--compact mt-0.5 w-full !rounded-md px-2.5 py-1.5 text-xs",
-          off && "opacity-50",
-        )}
+        compact={compact}
+        className={cn("mt-0.5 w-full", off && "opacity-50")}
       />
       {off && offNote && (
         <p className="mt-1 text-[0.625rem] text-[var(--muted-foreground)]" data-parameter-off-note="">

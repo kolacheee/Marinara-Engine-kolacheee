@@ -134,8 +134,9 @@ function SheetFill({
     </div>
   );
 }
+/** As low as the step buttons beside it; the sides keep the field's own padding. */
 const numberInputClass =
-  "w-10 shrink-0 rounded-lg border border-[var(--border)] bg-[var(--card)] px-1 py-0.5 text-center text-xs tabular-nums text-[var(--foreground)]";
+  "mari-chrome-field mari-chrome-field--compact h-6 min-h-0 w-14 shrink-0 py-0 text-center tabular-nums";
 const chipClass =
   "rounded-full border px-2 py-0.5 text-[0.6875rem] transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 
@@ -1455,7 +1456,8 @@ export function GameRulesetSheet({
                           name: text(entry.label),
                           who: cardName,
                         })}
-                        className="w-full min-w-0 resize-y rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs text-[var(--foreground)]"
+                        compact
+                        className="w-full min-w-0"
                       />
                     </label>
                   ))}
@@ -1475,7 +1477,7 @@ export function GameRulesetSheet({
                           name: text(state.label),
                           who: cardName,
                         })}
-                        className="w-full min-w-0 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs text-[var(--foreground)]"
+                        className="mari-chrome-field mari-chrome-field--compact w-full min-w-0"
                         options={state.values.map((value) => ({
                           value,
                           label: text(state.valueLabels?.[value] ?? value),
@@ -1547,7 +1549,7 @@ export function GameRulesetSheet({
                               name: text(pool.label),
                               who: cardName,
                             })}
-                            className="w-12 rounded border border-[var(--border)] bg-transparent px-1 py-0.5 text-center"
+                            className={numberInputClass}
                           />
                           <span className="text-[var(--muted-foreground)]">/ {pool.value}</span>
                         </label>
@@ -1593,7 +1595,7 @@ export function GameRulesetSheet({
                                         feature: text(offer.name),
                                         who: cardName,
                                       })}
-                                      className="w-12 rounded border border-[var(--border)] bg-transparent px-1 py-0.5 text-center"
+                                      className={numberInputClass}
                                     />
                                     <span className="text-[var(--muted-foreground)]">/ {pool.spent}</span>
                                   </label>

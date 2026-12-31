@@ -26,6 +26,7 @@ import {
   gameRouteConcludeSessionSchema,
   type GameNpc,
   resolveGameContentBoundaries,
+  gameDmSettingsFromMetadata,
   gameRouteJsonRepairApplySchema,
   gameRouteRegenerateSessionLorebookSchema,
   gameRouteRegenerateSessionConclusionSchema,
@@ -610,6 +611,7 @@ export function createGameSessions(
       sessionNumber,
       language: setupConfig?.language ?? null,
       contentBoundaries: resolveGameContentBoundaries(setupConfig),
+      dm: gameDmSettingsFromMetadata(meta),
       journalRecap,
       transcriptText,
       transcriptMessageCount: relevantMessages.length,
@@ -1128,6 +1130,7 @@ export function createGameSessions(
       sessionNumber,
       language: setupConfig?.language ?? null,
       contentBoundaries: resolveGameContentBoundaries(setupConfig),
+      dm: gameDmSettingsFromMetadata(meta),
       journalRecap,
       transcriptText,
       transcriptMessageCount: relevantMessages.length,
@@ -1354,7 +1357,7 @@ export function createGameSessions(
     const relevantMessages = applyGameSegmentEditsForPrompt(targetMessages, targetMeta).filter(
       (message) => message.role !== "system" && !isSessionConclusionMessage(message.content),
     );
-    const transcriptText = formatGameTranscript(relevantMessages);
+    const transcriptText = formatGameTranscript(relevantMessages, { dmNotes: "drop" });
     if (!transcriptText.trim()) throw new Error("Selected session has no transcript to analyze");
 
     const gameStates = createGameStateStorage(db);

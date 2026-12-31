@@ -200,6 +200,15 @@ function armOfItsOwn(
 }
 
 /**
+ * Leaves a foe the story calls unarmed without its creature's weapons: an unarmed thug came with the knife of its bestiary
+ * entry (Sonnet V20 playtest, 2026-12-31). One that could then strike nobody keeps them.
+ */
+export function rulesetDisarmAsTold(foe: RulesetCombatant): void {
+  const left = foe.actions.filter((action) => action.bare || !blowArm(action));
+  if (left.some((action) => action.kind === "attack" && action.damage && !action.reaction)) foe.actions = left;
+}
+
+/**
  * Puts the told weapon in a foe's hands: its nearest weapon takes the name, and where the foe's own name says what it
  * carries, its other weapons are left behind. A foe with nothing alike gets the weapon beside what it has.
  */

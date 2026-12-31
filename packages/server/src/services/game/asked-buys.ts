@@ -162,6 +162,37 @@ export function withAskedUse(
   return content;
 }
 
+/** The telling turns the player's own detail down. */
+const TURNED_DOWN =
+  /(?<!\p{L})(?:(?:you|that|this|it) (?:cannot|can['’]t|can not|could not|couldn['’]t|(?:do|does|did)(?:n['’]t| not) (?:fit|hold|work))|(?:is|are|was)(?:n['’]t| not) (?:possible|allowed|true)|(?:declaration|detail|claim) (?:fails|is refused|does not|doesn['’]t))(?!\p{L})/iu;
+
+/**
+ * The reply with the point the player says they spend taken, where it is spent on no roll: a detail of the world declared
+ * for a Fate point was granted, and the point stayed (Fate playtest N69, 2026-12-31). For the tracks a ruleset's purchases
+ * are paid from, and once the checks are rolled: what buys a roll something is taken there.
+ */
+export function withAskedPoint(content: string, definition: RulesetDefinition, said: string, player: string): string {
+  if (/(?<!\p{L})(?:invok|re-?roll|roll again)|\+\s*\d/iu.test(said)) return content;
+  const paidFrom = new Set((definition.resolution.buys ?? []).flatMap(({ track }) => (track ? [track] : [])));
+  for (const { id, label } of definition.sheet.live.tracks) {
+    if (!paidFrom.has(id)) continue;
+    const words =
+      label
+        .toLowerCase()
+        .replace(/s$/u, "")
+        .match(/\p{L}+/gu) ?? [];
+    if (words.length < 2 || !pays(said, words, `${words.join("\\s+")}s?`)) continue;
+    const told = [...content.matchAll(/\[(?:sheet|skill_check):[^\]]*\]/giu)].some(
+      ([tag]) =>
+        /\s(?:bought|buy)\s*=/iu.test(tag) || named(tag, id) || tag.toLowerCase().includes(label.toLowerCase()),
+    );
+    const prose = content.replace(/\[[^\]]*\]/gu, " ");
+    if (told || !prose.trim() || HELD_BACK.test(prose) || TURNED_DOWN.test(prose)) return content;
+    return `${content.trimEnd()}\n[sheet: who="${player.trim()}" op="track" track="${id}" by="-1"]`;
+  }
+  return content;
+}
+
 /**
  * One roll that is paid for, where the reply wrote its check twice: both were rolled and both were charged, so one point
  * of Willpower cost two (Sonnet V20 playtest, 2026-12-30). The one a branch hangs on stays, or else the first.

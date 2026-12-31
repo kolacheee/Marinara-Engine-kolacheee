@@ -55,6 +55,10 @@ import {
   resolveShownTrackers,
   utf8ByteLength,
   bytesToBase64,
+  collectGameDmTurn,
+  gameDmPublicText,
+  gameDmSettingsFromMetadata,
+  hasGameDmTag,
 } from "@marinara-engine/shared";
 import { GAME_STARTING_GEAR_TAKEN_KEY, readGameStartingGearTaken } from "../game/game-starting-gear.service.js";
 import {
@@ -770,6 +774,7 @@ import {
 import { parsePresetParameters } from "../prompt/assembler.js";
 import { wrapContent } from "../prompt/format-engine.js";
 import { withLlmRequestTimeout, type ChatMessage, type ChatOptions, type LLMUsage } from "../llm/base-provider.js";
+import { userMessageFromParts } from "../llm/prompt-parts.js";
 import { MAX_RATE_LIMIT_RETRIES } from "../llm/rate-limit-aware-provider.js";
 import { executeToolCalls } from "../tools/tool-executor.js";
 import { createAgentPipeline, type ResolvedAgent, type AgentInjection } from "../agents/agent-pipeline.js";
@@ -986,6 +991,7 @@ import {
 import { appendConversationCustomAssetAdvertisements } from "../../routes/generate/conversation-custom-assets.js";
 import { injectConnectedConversationPromptBlocks } from "../../routes/generate/connected-conversation-injections.js";
 import { resolveConversationConnectedChatContext } from "../../routes/generate/conversation-connected-context.js";
+import { linkedTextBudget, newestLinesWithin } from "../conversation/prompt-window.js";
 import { storyChatIdOf, storyLinkOf } from "../conversation/story-link.js";
 import { isAnsweredOnStoryTime } from "../conversation/story-time.js";
 import { carryStoryTexts } from "../conversation/story-texts.js";
@@ -1003,7 +1009,10 @@ import {
   type ConversationResponderDelay,
   waitForConversationPresenceDelay,
 } from "../../routes/generate/conversation-presence-runtime.js";
-import { resolveProfessorMariPromptContext } from "../../routes/generate/professor-mari-prompt-context.js";
+import {
+  fitMariFetchedItems,
+  resolveProfessorMariPromptContext,
+} from "../../routes/generate/professor-mari-prompt-context.js";
 import {
   capabilityPromptLocation,
   claimedLorebookFallback,
@@ -1136,7 +1145,11 @@ import {
   type BackgroundEffectTarget,
   type TrackerEffectTarget,
 } from "./agent-result-effects/index.js";
-import { resolveGenerationProviderRuntime, resolveReasoningMacroValue } from "./provider-generation-runtime.js";
+import {
+  resolveGenerationProviderRuntime,
+  resolvePromptWindow,
+  resolveReasoningMacroValue,
+} from "./provider-generation-runtime.js";
 import {
   applyContextMessageLimitWithPins,
   normalizeHistoryDropStep,
@@ -1271,7 +1284,7 @@ import {
   resolveGameRuleset,
   type ResolvedGameRuleset,
 } from "../game/ruleset-registry.service.js";
-import { withAskedBuy, withAskedUse, withPaidCheckOnce } from "../game/asked-buys.js";
+import { withAskedBuy, withAskedPoint, withAskedUse, withPaidCheckOnce } from "../game/asked-buys.js";
 import { liveWithShapesTold } from "../game/shapes-told.js";
 import { withTightGmTags } from "../game/gm-tag-spacing.js";
 import { createGameChanceStreamFilter } from "../game/chance-stream-filter.js";
@@ -2045,7 +2058,16 @@ export function createGenerationRunner(
       currentTurnUserMessage = userMsg;
 
       // Mirror user message to Discord (deferred — personaName resolved later)
-      pendingUserDiscordMsg = discordWebhookUrl && input.userMessage ? input.userMessage : "";
+      // A DM's turn shows only its public action there: the scene comes as the Game Master's reply, and the DM's
+      // notes are secret.
+      pendingUserDiscordMsg =
+        discordWebhookUrl && input.userMessage
+          ? requestChatMode === "game" &&
+            gameDmSettingsFromMetadata(earlyMeta).mode !== "ai" &&
+            hasGameDmTag(input.userMessage)
+            ? gameDmPublicText(input.userMessage)
+            : input.userMessage
+          : "";
     }
 
     const impersonateConnectionOverride = input.impersonate
@@ -4013,6 +4035,12 @@ export function createGenerationRunner(
         const { suppressModelParameters, connectionMaxContext } = modelAccessPolicy;
         let effectiveMaxContext = modelAccessPolicy.effectiveMaxContext;
 
+        const promptWindow = resolvePromptWindow({
+          connection: conn,
+          chatMode,
+          chatParameters: chatMeta.chatParameters,
+          maxTokens,
+        });
         const summaryHistoryBudgetTokens = resolveSummaryHistoryBudgetTokens({
           policy: modelAccessPolicy,
           baseMaxTokens: maxTokens,
@@ -5270,6 +5298,10 @@ export function createGenerationRunner(
               agentsStore,
               impersonate: regenMsg?.role === "user",
               wrapFormat,
+              messageBudget: linkedTextBudget(
+                [{ role: "system", content: conversationSystemPrompt }, ...finalMessages],
+                promptWindow,
+              ),
             });
 
           conversationCommandsReminder = await buildConversationCommandsReminder({
@@ -5395,7 +5427,13 @@ export function createGenerationRunner(
               charNameMap,
               personaName,
               input.userMessage ?? "",
-              1500,
+              linkedTextBudget(
+                [
+                  { role: "system", content: `${conversationSystemPrompt}${connectedChatBlock ?? ""}` },
+                  ...finalMessages,
+                ],
+                promptWindow,
+              ),
               promptTimeZone,
               wrapFormat,
             );
@@ -5627,6 +5665,7 @@ export function createGenerationRunner(
           characterName: characterNameLookup(chars),
           inRoom: !!roomPolicy,
           regenerateMessageId: input.regenerateMessageId ?? null,
+          window: promptWindow,
         });
 
         const noodlePromptContext = getCapabilityService<{
@@ -6127,7 +6166,19 @@ export function createGenerationRunner(
         }
 
         if (isSceneChat) {
-          injectSceneContextMessages({ messages: finalMessages, chatMetadata: chatMeta, charInfo, personaName });
+          const before = typeof chatMeta.sceneConversationContext === "string" ? chatMeta.sceneConversationContext : "";
+          injectSceneContextMessages({
+            messages: finalMessages,
+            chatMetadata: {
+              ...chatMeta,
+              sceneConversationContext: newestLinesWithin(
+                before.split("\n\n"),
+                linkedTextBudget(finalMessages, promptWindow),
+              ).join("\n\n"),
+            },
+            charInfo,
+            personaName,
+          });
         }
 
         let canonicalGamePartyNames: string[] = [];
@@ -6402,7 +6453,10 @@ export function createGenerationRunner(
             },
             db,
             runtimeAgentSectionTokens,
-            { claimedLorebooks: claimedLorebookFallback(lorebookPromptScanResult, lorebookScopeExclusions) },
+            {
+              claimedLorebooks: claimedLorebookFallback(lorebookPromptScanResult, lorebookScopeExclusions),
+              window: promptWindow,
+            },
           );
           lorebookPromptScanResult = withRestoredLorebookEntries(
             lorebookPromptScanResult,
@@ -7040,6 +7094,20 @@ export function createGenerationRunner(
             canGenerateBackgrounds: gmCtx.canGenerateBackgrounds,
             artStylePrompt: gmCtx.artStylePrompt,
             addressMode,
+            ...(gmCtx.dm
+              ? {
+                  dm: gmCtx.dm,
+                  dmTurn: input.impersonate
+                    ? null
+                    : // Only the chat's own messages: an injected lorebook entry can be an assistant row and end
+                      // the look back before the DM's message.
+                      collectGameDmTurn(
+                        finalMessages.filter(
+                          (message) => message.contextKind !== "injection" && message.contextKind !== "prompt",
+                        ),
+                      ),
+                }
+              : {}),
             playerDiceRollSubmitted,
             // One-request dice (#6215). Off, the three fields below are inert.
             oneRequestDice: oneRequestDiceTurn,
@@ -7196,7 +7264,7 @@ export function createGenerationRunner(
           insertStableGmInstructions(
             finalMessages,
             resolvePromptMacros(buildGmFormatReminder({ ...gmReminderArgs, part: "stable" })),
-            gameLoreAfterBlock,
+            gameLoreAfterBlock || capabilityPromptContext.eventBlock,
           );
           if (advancedMemoryEnabled)
             finalMessages.push(
@@ -7229,7 +7297,10 @@ export function createGenerationRunner(
             },
             db,
             runtimeAgentSectionTokens,
-            { claimedLorebooks: claimedLorebookFallback(lorebookPromptScanResult, lorebookScopeExclusions) },
+            {
+              claimedLorebooks: claimedLorebookFallback(lorebookPromptScanResult, lorebookScopeExclusions),
+              window: promptWindow,
+            },
           );
           // Restored lore is the turn's own from here: an Individual turn scopes it per responder, images go in.
           lorebookPromptScanResult = withRestoredLorebookEntries(
@@ -7312,7 +7383,7 @@ export function createGenerationRunner(
               chatId: input.chatId,
               embeddingSource: memoryRecallEmbeddingSource,
               excludeFromMessageAt: regenerateContextCutoff,
-              contextLimit: suppressModelParameters ? undefined : (effectiveMaxContext ?? connectionMaxContext),
+              contextLimit: effectiveMaxContext ?? connectionMaxContext,
               promptWindow: memoryRecallPromptWindow(),
               sendProgress,
               signal: generationSignal,
@@ -7365,7 +7436,7 @@ export function createGenerationRunner(
             chatId: input.chatId,
             embeddingSource: memoryRecallEmbeddingSource,
             excludeFromMessageAt: regenerateContextCutoff,
-            contextLimit: suppressModelParameters ? undefined : (effectiveMaxContext ?? connectionMaxContext),
+            contextLimit: effectiveMaxContext ?? connectionMaxContext,
             promptWindow: memoryRecallPromptWindow(),
             sendProgress,
             signal: generationSignal,
@@ -7386,7 +7457,7 @@ export function createGenerationRunner(
             chatId: input.chatId,
             embeddingSource: memoryRecallEmbeddingSource,
             excludeFromMessageAt: regenerateContextCutoff,
-            contextLimit: suppressModelParameters ? undefined : (effectiveMaxContext ?? connectionMaxContext),
+            contextLimit: effectiveMaxContext ?? connectionMaxContext,
             sendProgress,
             signal: generationSignal,
             resolveMacros: (value) => resolveMacros(value, promptMacroContext, { trimResult: false }),
@@ -10104,20 +10175,18 @@ export function createGenerationRunner(
           if (generationSignal.aborted) return [];
           if (decided && decided.length > 0) return decided;
 
-          const recentTranscript = chatMessages
+          const recentTurns: string[] = chatMessages
             .filter((message: any) => message.role === "user" || message.role === "assistant")
             .slice(-5)
             .map((message: any) => {
               const speaker = resolveMessageSpeakerName(message);
-              // A turn's text and each of its whispers get 900 characters apiece, so a long whisper cannot crowd
-              // out what was said aloud.
-              const text = conversationPromptHistoryContent(message, chatMode);
-              const whispered = roleplayAgentText(text, message, agentWhisperNames, false, 900);
-              const content = stripConversationPromptTimestamps(whispered).replace(/\s+/g, " ").trim();
-              return `${speaker}: ${whispered === text ? content.slice(0, 900) : content}`;
-            })
-            .filter(Boolean)
-            .join("\n");
+              const text = roleplayAgentText(
+                conversationPromptHistoryContent(message, chatMode),
+                message,
+                agentWhisperNames,
+              );
+              return `${speaker}: ${stripConversationPromptTimestamps(text).replace(/\s+/g, " ").trim()}`;
+            });
 
           const candidates = formatSmartGroupCandidates(
             availableGroupCharacters.map((character) => {
@@ -10128,8 +10197,8 @@ export function createGenerationRunner(
                 talkativeness: presence?.talkativeness ?? Math.round(character.talkativeness * 100),
                 status: presence?.status,
                 activity: presence?.activity,
-                personality: character.personality?.slice(0, 500),
-                description: character.description?.slice(0, 500),
+                personality: character.personality,
+                description: character.description,
               };
             }),
             chatMode === "conversation",
@@ -10160,18 +10229,18 @@ export function createGenerationRunner(
                 `Return ONLY a valid JSON array of character IDs, such as ["character-id"]. No prose, no object wrapper, no markdown.`,
               ].join("\n"),
             },
-            {
-              role: "user",
-              content: [
-                `<persona>${personaName}</persona>`,
-                `<candidates>`,
-                candidates,
-                `</candidates>`,
-                `<recent_transcript>`,
-                recentTranscript || "No recent transcript.",
-                `</recent_transcript>`,
-              ].join("\n"),
-            },
+            userMessageFromParts(
+              [
+                `<persona>${personaName}</persona>\n<candidates>\n`,
+                ...candidates,
+                `\n</candidates>\n<recent_transcript>`,
+                ...(recentTurns.length > 0
+                  ? recentTurns.flatMap((turn) => ["\n", { chatText: turn }])
+                  : ["\nNo recent transcript."]),
+                `\n</recent_transcript>`,
+              ],
+              "",
+            ),
           ];
 
           try {
@@ -10574,7 +10643,7 @@ export function createGenerationRunner(
                 new Map(charInfo.map((character) => [character.id, character.name])),
                 personaName,
                 input.userMessage ?? "",
-                1500,
+                linkedTextBudget(gameAwareMessagesForGen, promptWindow),
                 promptTimeZone,
                 wrapFormat,
               );
@@ -11139,11 +11208,19 @@ export function createGenerationRunner(
               effectiveMaxTokensForSend = maxTokens;
               return messages;
             }
+            const sentTools = gameToolConnection ? undefined : responderToolDefs;
+            const fittingMessages = isHomeProfessorMariAssistantChat
+              ? fitMariFetchedItems(candidateMessages, {
+                  maxContext: effectiveMaxContext ?? connectionMaxContext,
+                  maxTokens,
+                  tools: sentTools,
+                })
+              : candidateMessages;
             const fit = fitMessagesForModelAccess({
-              messages: limitPastReasoningMetadata(candidateMessages, chatMeta),
+              messages: limitPastReasoningMetadata(fittingMessages, chatMeta),
               policy: { ...modelAccessPolicy, effectiveMaxContext },
               maxTokens,
-              tools: gameToolConnection ? undefined : responderToolDefs,
+              tools: sentTools,
               keepLatestUserTurn: true,
               historyDropStep,
             });
@@ -12605,11 +12682,16 @@ export function createGenerationRunner(
                   turnRulesetCatalogs ??= await loadTurnRulesetCatalogs(sheetContext, fullResponse, { force: true });
                   const paid =
                     own && said
-                      ? withAskedUse(
-                          fullResponse,
+                      ? withAskedPoint(
+                          withAskedUse(
+                            fullResponse,
+                            sheetContext.definition,
+                            own.build,
+                            turnRulesetCatalogs,
+                            said,
+                            own.name,
+                          ),
                           sheetContext.definition,
-                          own.build,
-                          turnRulesetCatalogs,
                           said,
                           own.name,
                         )
@@ -18539,8 +18621,8 @@ export function createGenerationRunner(
                       const pictureCheckBackend =
                         pictureCheckMode === "off" ? null : await resolvePictureDecisionBackend(db, agentSignal);
                       const pictureCheckLines: PictureCheckLine[] = [
-                        ...(imagePrompt.trim()
-                          ? [{ statement: `The picture matches this description: ${imagePrompt.trim().slice(0, 300)}` }]
+                        ...(writerPrompt.trim()
+                          ? [{ statement: `The picture matches this description: ${writerPrompt.trim()}` }]
                           : []),
                         ...parsePictureCheckLines(chatMeta.pictureCheckLines),
                       ];
