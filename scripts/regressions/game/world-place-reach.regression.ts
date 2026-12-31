@@ -18,6 +18,8 @@ import {
   worldRoadPoint,
   worldLandEntered,
   worldLandNamed,
+  applyGamePlaceTags,
+  worldLeftByRoad,
   worldSetOut,
   worldWildSpot,
   worldRoadTo,
@@ -163,6 +165,17 @@ assert.ok(tested >= 1, "a big town was walked");
     );
   }
   assert.ok(worldWildSpot({ kit, world } as never, from.at, "The scrub", 0));
+  // Told as outside (`out="yes"`), whatever it is called and however near (playtests N38 and N39, 2026-12-31).
+  assert.equal(worldWildSpot({ kit, world } as never, from.at, "The Blazes", 10 / 1440, undefined, true), null);
+  assert.ok(worldWildSpot({ kit, world } as never, from.at, "The Blazes", 0, undefined, true, false, true));
+  assert.equal(worldLeftByRoad("I walk out through the gate onto the road.", "Mill Road"), true);
+  assert.equal(worldLeftByRoad("I head out to Harbor Road.", "Harbor Road"), false, "a street");
+  assert.equal(worldLeftByRoad("I walk out through the gate onto the road.", "Old Gate"), false);
+  const outside = applyGamePlaceTags('[place: name="The Blazes" out="yes"]', () => undefined);
+  assert.deepEqual(
+    [outside.place, outside.content],
+    [{ name: "The Blazes", out: true }, '[place: name="The Blazes" out="yes" result="ok"]'],
+  );
   // Out of the town by the player's own word, to a place whose name says nothing of it.
   const out = (name: string, days: number, setOut: boolean) =>
     worldWildSpot({ kit, world } as never, from.at, name, days, undefined, false, setOut);

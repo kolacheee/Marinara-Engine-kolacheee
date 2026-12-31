@@ -9265,6 +9265,14 @@ function capabilityPackageInstallIssueFor(
   const pools950 = plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.live)?.pools;
   if (!declaresApi(950) && Array.isArray(pools950) && pools950.some((pool) => plainRecord(pool)?.party !== undefined))
     return 'A ruleset whose fighters pay from the party sheet ("party" on a live pool) requires schemaVersion 2 and capabilityApi 1.950 or newer';
+  const cya952 = plainRecord(plainRecord(ruleset)?.cya);
+  if (
+    !declaresApi(952) &&
+    [cya952?.actions, cya952?.answers].some(
+      (list) => Array.isArray(list) && list.some((one) => plainRecord(plainRecord(one)?.check)?.below !== undefined),
+    )
+  )
+    return 'A ruleset with a Choose Your Action check that goes well under a number ("below") requires schemaVersion 2 and capabilityApi 1.952 or newer';
   const cya928 = plainRecord(plainRecord(ruleset)?.cya);
   if (
     !declaresApi(928) &&

@@ -435,9 +435,21 @@ export function applyGameInventoryTags(
   // `source` was made or found on a roll it lost, and is refused.
   const failedChecks = [...content.matchAll(createSkillCheckTagRegex())].flatMap((match) => {
     const check = parseSkillCheckTagBody(match[1] ?? "");
-    return check?.resolvedResult && !check.resolvedResult.success
-      ? [{ at: match.index ?? 0, bag: inventoryBagKey(check.who) }]
-      : [];
+    if (!check?.resolvedResult || check.resolvedResult.success) return [];
+    // What comes right after it, with the lines written between; once the story has told on past those adds, what is
+    // found then was found some other way (Old-School playtest N40, 2026-12-31: a failed skinning roll took the copper,
+    // the slates and the barrow from a wreck with it).
+    const at = match.index ?? 0;
+    const after = content.slice(at + match[0].length);
+    const first = /\[inventory:[^\]]*\badd\b[^\]]*\]/iu.exec(after);
+    const told = first && /\n\s*\n(?=\s*[^\s[])/u.exec(after.slice(first.index));
+    return [
+      {
+        at,
+        until: told ? at + match[0].length + first.index + told.index : Infinity,
+        bag: inventoryBagKey(check.who),
+      },
+    ];
   });
   const next = content.replace(createInventoryTagRegex(), (_whole, body: string, offset: number) => {
     tags += 1;
@@ -529,7 +541,9 @@ export function applyGameInventoryTags(
         if (
           request.action === "add" &&
           !requests[tagIndex]?.sourced &&
-          failedChecks.some((check) => check.at < offset && check.bag === inventoryBagKey(request.who))
+          failedChecks.some(
+            (check) => check.at < offset && offset < check.until && check.bag === inventoryBagKey(request.who),
+          )
         ) {
           return serializeInventoryTag(shown, { ok: false, reason: "check-failed" });
         }

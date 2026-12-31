@@ -24,8 +24,8 @@ export interface DungeonFoeMark {
   y: number;
   path: Cell[];
   sight: number;
-  /** Who is drawn, one figure each. */
-  members: Array<{ name: string; creature?: string; person?: true }>;
+  /** Who is drawn, one figure each; `drawnAs` is what one with a name of its own is ("Barrow Bones"). */
+  members: Array<{ name: string; creature?: string; person?: true; drawnAs?: string }>;
   /** The chief of the place. */
   heart?: true;
 }

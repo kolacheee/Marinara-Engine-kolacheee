@@ -21025,6 +21025,7 @@ function refineRulesetDefinition(
           "difficultyLadder" in def.resolution ? def.resolution.difficultyLadder?.map((s) => s.label) : [],
         ),
         states: new Map(sheet.live.states.map((state) => [state.id, state.values])),
+        highest: def.resolution.kind === "dice-highest" && def.resolution.keep === 1,
         columns: new Map(sheet.lists.map((list) => [list.id, idsOf(list.columns)])),
       },
       issue,

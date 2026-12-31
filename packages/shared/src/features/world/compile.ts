@@ -1122,7 +1122,7 @@ function settleCells(
 
 /** Words that put a place at the water's edge: "the fishing village", "Dole Head Light", "a sea cave". */
 const SHORE_WORDS =
-  /(?<!space)(?:\b(?:sea|sea-?side|port|ports|harbou?rs?|docks?|quays?|quayside|wharf|wharves|piers?|jetty|beach|cove|bay|coast|coastal|shore|shoreline|sea ?cliffs?|sea ?caves?|fishing|fishermen|fishers|fisher(?:folk|man)?|ferry|shipyard|light ?house|smugglers? cove)\b)/iu;
+  /(?<!space)(?:\b(?:sea|sea-?side|port|ports|harbou?rs?|docks?|quays?|quayside|wharf|wharves|piers?|jetty|beach|cove|bay|coast|coastal|shore|shoreline|sea ?cliffs?|sea ?caves?|fishing|tides?|tidal|surf|moorings?|fishermen|fishers|fisher(?:folk|man)?|ferry|shipyard|light ?house|smugglers?|boat ?house)\b)/iu;
 export const worldAsksShore = (words: ReadonlyArray<string | undefined>) =>
   SHORE_WORDS.test(words.filter(Boolean).join(". ").replace(/[_-]/gu, " "));
 

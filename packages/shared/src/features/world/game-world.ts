@@ -344,7 +344,7 @@ function describe(kit: WorldKit, place: WorldPlace, present?: WorldPresent): str
 }
 
 /** A world its maker set as cozy (`edits.cozy`), as the Game Master is told of it. */
-const WORLD_COZY_TEXT = `- This is a cozy world. Never start a fight or an ambush. Nobody is killed or badly hurt, nobody carries a weapon, and there is no war. Trouble is everyday trouble: a quarrel, a shortage, a lost thing, bad weather, a secret, a deadline. It is solved with talk, work, kindness or cleverness.`;
+const WORLD_COZY_TEXT = `- This is a cozy world. Never start a fight or an ambush. Nobody is killed or badly hurt, nobody carries a weapon, and there is no war. Trouble is everyday trouble: a quarrel, a shortage, a lost thing, bad weather, a secret, a deadline. It is solved with talk, work, kindness or cleverness. This comes before the rules on danger and violence.`;
 
 /** The fixed part, for the cached system prompt: the premise, the outer places, the biggest settlements. */
 export function worldOverviewPromptText(game: GameWorld): string {

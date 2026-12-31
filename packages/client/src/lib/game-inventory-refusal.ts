@@ -31,7 +31,9 @@ export function gameInventoryRefusalKeys(
   if (update.action === "sell" && update.revealed) return null;
   // A buy held for a companion's warning (1.802) is the companion's to tell, in the story.
   if (update.action === "buy" && update.reason === "held") return null;
-  const reason = update.reason && SAID.has(update.reason) ? update.reason : "other";
+  // (a sale is refused because nobody buys it, never because nobody sells it)
+  const why = update.action === "sell" && update.reason === "unknown-item" ? "not-bought" : update.reason;
+  const reason = why && SAID.has(why) ? why : "other";
   return {
     message: `ui.game.gamesurfacecomponent.${update.action === "buy" ? "inventoryBuyRefused" : "inventorySellRefused"}`,
     // Locale keys are camel case: "not-here" is told by `notHere`.

@@ -2803,6 +2803,16 @@ function fullName(name: string): RegExp {
   return new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}(?=$|[^\\p{L}\\p{N}])`, "iu");
 }
 
+/** A person's words without the quotation marks their writer put around them, which the line has already (Sonnet builder
+ *  playtest, 2026-12-31: they showed as a second pair). */
+const cutsceneSays = (text: string): string =>
+  text
+    .trim()
+    .replace(/^["“]([^"“”]*)["”]$/u, "$1")
+    // One line of the story: a line break would end it.
+    .replace(/\s*\n\s*/g, " ")
+    .replace(/"/g, "'");
+
 /** A scene shown as written, in the narration's own grammar: narration lines as they are, a person's
  *  words as their line with their expression. Names are the world's, never the script's, and keep no
  *  brackets. */
@@ -2829,7 +2839,7 @@ function storyPages(
       lines.push(page.text);
       continue;
     }
-    lines.push(`[${name}] [main] [${page.expression ?? "neutral"}]: "${page.text.replace(/"/g, "'")}"`);
+    lines.push(`[${name}] [main] [${page.expression ?? "neutral"}]: "${cutsceneSays(page.text)}"`);
   }
   return lines.join("\n\n");
 }
@@ -3790,6 +3800,15 @@ function storyGoalsText(quest: StoryObjective): string {
     .join(" / ");
 }
 
+/** How far a reply may go while a quest of the story is on, said last of all before the Game Master writes: told among the
+ *  quests alone, one reply still took the party home, lit the lamp and closed the session (live playtest, 2026-12-31). */
+export function storyPaceNotice(story: StoryScript, turn: StoryTurn): string | null {
+  if (turn.state.ended) return null;
+  const quest = storyObjectives(story, turn.state, turn.now).find((each) => each.summary && !each.done && !each.failed);
+  if (!quest) return null;
+  return `This reply takes the party no further than one step of a quest. If it travels, the reply ends as it arrives, with the people there turning to it; if it meets someone, it ends on their first words to it. Let no more hours pass after that. Nobody else does a step for the party, the player's character says and does nothing the player has not said, and nothing of a later step or of the story's ending is told yet. One obstacle takes one check: failed, it costs the party something (time, noise, a wound, a thing lost) and the way on opens all the same, or another way shows, and it is not rolled for again. End on something the player can answer, never on a check alone. Do not write [session_end].`;
+}
+
 /** What the story says to the Game Master this turn: its values (hidden from the player), the standing
  *  directions in force, what it asks now, the scene just shown, any scene to narrate now, and which of
  *  its own moments are not open now. */
@@ -3837,7 +3856,6 @@ export function storyTurnPromptText(story: StoryScript, turn: StoryTurn): string
         (quest) =>
           `- ${quest.main ? "Main quest " : ""}"${quest.title}" (${quest.summary}). Now: ${storyGoalsText(quest)}${quest.left ? ` Time left: ${storyLeftText(quest.left)}. Let the party feel it, and let time pass at its true pace; the Engine says when it is up.` : ""}`,
       ),
-      "Take the party no further than one of these steps in a reply. When it comes to the place, the person or the danger a step asks for, end the reply there and let the player act; what follows from the step, and any ending, waits until the Engine says it has happened.",
     );
   const clocks = story.flags.filter((flag) => flag.clock);
   if (clocks.length) {

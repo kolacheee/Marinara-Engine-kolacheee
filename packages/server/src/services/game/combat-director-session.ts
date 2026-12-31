@@ -1334,7 +1334,7 @@ export function createCombatDirectorSessions(
               bonds,
               input.party.map((member) => member.name),
             ),
-            ...(held?.foes.length ? { placeFoes: held.foes } : {}),
+            ...(held?.foes.length ? { placeFoes: held.foes } : held?.placed ? { placedGroup: held.placed } : {}),
             gameId: input.chatId,
             classic: await marinaraCardClassicByName(
               db,

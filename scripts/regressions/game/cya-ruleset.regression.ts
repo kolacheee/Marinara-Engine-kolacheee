@@ -895,19 +895,24 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
     ).length;
   assert.deepEqual([fallen([2, 4], 3), fallen([2, 4], 4), fallen([6, 6], 5)], [1, 0, 1]);
   // What the dice shown on a menu row promise is what they do.
-  for (const [light, darks] of [
+  for (const [light, darks, below] of [
     [2, 1],
     [0, 2],
     [0, 0],
-  ] as const) {
+    [1, 0, 5],
+  ] as Array<[number, number, number?]>) {
     let seed = 7;
     const roll = (sides: number) => ((seed = (seed * 48271) % 2147483647) % sides) + 1;
     let done = 0;
     for (let at = 0; at < 4000; at++)
-      done += Number(throwCya(definition, { label: "", value: light, dark: darks }, roll).success);
-    const said = Number(/\((\d+)%\)$/u.exec(cyaChance(definition, light, 0, 1, darks))?.[1]);
+      done += Number(throwCya(definition, { label: "", value: light, dark: darks, below }, roll).success);
+    const said = Number(/\((\d+)%\)$/u.exec(cyaChance(definition, light, 0, 1, darks, below))?.[1]);
     assert.ok(Math.abs(said - done / 40) < 3, `${light} and ${darks} dark: ${said}% said, ${done / 40}% done`);
   }
+  // Under a number of theirs (1.952): a 3 below Ruin 5 went well, and is not called by its high-die name.
+  const under = throwCya(definition, { label: "", value: 1, below: 5 }, () => 3);
+  assert.deepEqual([under.success, under.outcome], [true, undefined]);
+  assert.equal(throwCya(definition, { label: "", value: 1, below: 5 }, () => 6).success, false);
   let dark = 0;
   let offered = 0;
   for (let seed = 1; seed <= 30; seed++) {
@@ -1423,4 +1428,23 @@ process.exit(0);
   fighterData(foe).boxes = { body: [false, true] };
   provider.fighters.refresh(foe);
   assert.deepEqual(foe.meters.find((one) => one.id === "body")?.filled, [false, true]);
+}
+
+// Harm told outside a fight leaves what the fights' own rules say a grave blow and an empty pool do, and it ends with
+// health (Call of Cthulhu playtest N35, 2026-12-31: 0 Hit Points, and the sheet read "Healthy").
+{
+  const definition = make(under() as never);
+  const build = defaultRulesetSheetBuild(definition);
+  const most = readRulesetLive(definition, build, undefined).pools.find((pool) => pool.id === "hp")!.max;
+  const told = (op: string, amount: number, live = {}) =>
+    applySheetCommandTags(`[sheet: op="${op}" pool="hp" amount="${amount}"]`, {
+      definition,
+      cards: [{ name: "Ada", build }],
+      playerName: "Ada",
+      live,
+    }).live;
+  const wounds = (live: ReturnType<typeof told>) => live.ada?.conditions ?? [];
+  assert.deepEqual(wounds(told("damage", 1)), []);
+  assert.deepEqual(wounds(told("damage", Math.ceil(most / 2))), ["major"]);
+  assert.deepEqual(wounds(told("damage", most)), ["major"], "nobody dies of a told blow by themselves");
 }

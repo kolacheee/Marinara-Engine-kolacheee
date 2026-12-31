@@ -31,6 +31,7 @@ import {
   buildMarinaraPartyFighter,
   fitMarinaraEncounter,
   marinaraEncounterBudget,
+  MARINARA_TIER_COST,
   marinaraPartyLevel,
   type MarinaraEnemySpec,
   type MarinaraEnemyTier,
@@ -51,6 +52,7 @@ import {
   marinaraEnemySpec,
   marinaraFamilyAttackType,
   marinaraFitEncounter,
+  MARINARA_ENCOUNTER_BUDGET,
   MARINARA_TIER_RULES,
   type MarinaraBestiarySetting,
   type MarinaraEncounterDifficulty,
@@ -764,6 +766,13 @@ export function marinaraLateBossScale(level: number, scale?: Partial<MarinaraSta
   ) as Partial<MarinaraStats>;
 }
 
+/** One of a crowd too many for the party: it hits softer and takes less for the whole fight. */
+function softenFoe(fighter: MarinaraFighter, softer: number): void {
+  fighter.mods.push({ stat: "damage", pct: softer - 1, turns: 1e9, source: "crowd" });
+  fighter.maxHp = Math.max(1, Math.round(fighter.maxHp * softer));
+  fighter.hp = fighter.maxHp;
+}
+
 /**
  * A fight's foes as Classic Marinara fighters, built against the party's level and held to the
  * encounter budget for the party's size and the game's difficulty: over budget, foes drop a tier
@@ -777,6 +786,8 @@ export function marinaraFoeFighters(input: {
   keepAll?: boolean;
   /** So many of the foes the story named are weaker rather than out of the fight when it is over the budget. */
   keepNumber?: number;
+  /** Those kept that way are still too many for the party: they hit softer and take less, until it is a fight. */
+  soften?: boolean;
   /** The game's bestiary setting, for bestiary foes. */
   setting?: MarinaraBestiarySetting | null;
   /** The fight's own difficulty for bestiary foes (the GM's pick); Normal when none was given. */
@@ -822,6 +833,13 @@ export function marinaraFoeFighters(input: {
   const notes: string[] = [];
   const fighters: MarinaraFighter[] = [];
   const left: string[] = [];
+  // As with the bestiary's foes below: a group that all fights, though it is too many, is softer.
+  const budget = marinaraEncounterBudget(input.partyLevels.length, input.difficulty);
+  const cost = fit.tiers.reduce(
+    (sum, tier, index) => sum + (fit.dropped.includes(index) ? 0 : MARINARA_TIER_COST[tier]),
+    0,
+  );
+  const softer = input.soften && !input.keepAll && cost > budget ? Math.max(0.4, (budget / cost) ** 0.75) : 1;
   input.foes.forEach((foe, index) => {
     if (fit.dropped.includes(index)) {
       left.push(foe.id);
@@ -859,6 +877,7 @@ export function marinaraFoeFighters(input: {
             : {}),
       }),
     );
+    if (softer < 1) softenFoe(fighters.at(-1)!, softer);
   });
   return { fighters, left, notes };
 }
@@ -882,6 +901,8 @@ function marinaraBestiaryFoes(input: {
   keepAll?: boolean;
   /** So many of the foes the story named are weaker rather than out of the fight when it is over the budget. */
   keepNumber?: number;
+  /** Those kept that way are still too many for the party: they hit softer and take less, until it is a fight. */
+  soften?: boolean;
   setting: MarinaraBestiarySetting;
   encounter?: MarinaraEncounterDifficulty;
 }): { fighters: MarinaraFighter[]; left: string[]; notes: string[] } {
@@ -900,6 +921,7 @@ function marinaraBestiaryFoes(input: {
   });
   const notes: string[] = [];
   let fitted: MarinaraEncounterFoe[] = asked;
+  let softer = 1;
   if (!input.keepAll) {
     const fit = marinaraFitEncounter({
       setting: input.setting,
@@ -916,6 +938,12 @@ function marinaraBestiaryFoes(input: {
       ...(input.foes.some((foe) => foe.marinara?.region) ? { fixedLevels: true } : {}),
     });
     fitted = fit.foes;
+    const room =
+      1.15 *
+      MARINARA_ENCOUNTER_BUDGET[input.encounter ?? "normal"] *
+      Math.max(1, input.partyLevels.length * (MARINARA_GAME_DIFFICULTY_SCALE[input.difficulty] ?? 1));
+    // Three against one is worse than three times one against one, so more than the square root of what is over.
+    if (input.soften && fit.threat > room) softer = Math.max(0.4, (room / fit.threat) ** 0.75);
     notes.push(...fit.changes);
   }
   // The fitter keeps foes in order and drops some: each fitted foe is the next asked one of its family.
@@ -958,6 +986,7 @@ function marinaraBestiaryFoes(input: {
       // A treasure foe hardly hurts: everything it deals is scaled down for the whole fight.
       if (spec.damageScale !== undefined && spec.damageScale !== 1)
         fighter.mods.push({ stat: "damage", pct: spec.damageScale - 1, turns: 1e9, source: "treasure" });
+      if (softer < 1) softenFoe(fighter, softer);
       fighters.push(fighter);
     } catch (err) {
       notes.push(`${brief.name}: ${err instanceof Error ? err.message : "not in the bestiary"}; fights by tier.`);

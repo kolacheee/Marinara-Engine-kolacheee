@@ -90,6 +90,7 @@ import {
   dungeonFightPromptText,
   rulesetDungeonOpponents,
   dungeonFightAsTold,
+  dungeonPlacedTold,
   dungeonHeldHere,
   toldFightPromptText,
   dungeonSiteReplies,
@@ -535,6 +536,16 @@ export function createCombatEncounters(db: DB) {
         combatState = {
           ...combatState,
           enemies: toldFoeEnemies(toldFoes, (combatState.enemies as Array<Record<string, unknown>>) ?? []),
+        };
+      // A placed group fights as its maker made it: its number and its name, whatever else the setup wrote (live
+      // playtest, 2026-12-31: three "Whistle Cave Smugglers" of the kind "Bruiser" became three smugglers and a bruiser).
+      if (siteHeld?.placed && !toldFoes && !fightRuleset)
+        combatState = {
+          ...combatState,
+          enemies: toldFoeEnemies(
+            [dungeonPlacedTold(siteHeld.placed)],
+            (combatState.enemies as Array<Record<string, unknown>>) ?? [],
+          ),
         };
       if (wildOpponents?.length) {
         combatState = {

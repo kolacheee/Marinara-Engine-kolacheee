@@ -8,7 +8,7 @@ import { answeredGamePlaces } from "../../utils/game-place-tag.js";
 import { WORLD_GROUND_LOOKS, type WORLD_TERRAIN_KINDS, type WorldGroundLook } from "../../schemas/world-kit.schema.js";
 import { WORLD_DAYS_PER_CELL, type CompiledWorld, type WorldLink, type WorldPlace } from "./compile.js";
 import { worldSettlementOf } from "./engine.js";
-import { worldPlaceByName, worldTripDays, type GameWorld } from "./game-world.js";
+import { worldPlaceByName, worldPlaceForTag, worldTripDays, type GameWorld } from "./game-world.js";
 import { WORLD_DAYS_CAP, worldAddedPlace, type WorldPresent } from "./ledger.js";
 import { worldOutSite } from "./roam.js";
 
@@ -190,6 +190,24 @@ export function worldOverworldHere(
 const IN_A_TOWN =
   /\b(?:gate|gates|gatehouse|square|sq|market|marketplace|bazaar|plaza|quays?|docks?|harbou?r|wharf|high street|main street|town hall|city hall|guild ?hall|inn|tavern|station)$/iu;
 
+/** The settlement a told spot of a town belongs to by its own name: "Aldervain Market". A road or a farm that bears a
+ *  town's name lies outside it. */
+export function worldTownNamedIn(game: GameWorld, name: string): WorldPlace | undefined {
+  const spot = name.trim();
+  if (!IN_A_TOWN.test(spot) || worldOutSite(spot) || worldRoadTo(game.world, spot)) return undefined;
+  const words = ` ${spot.toLowerCase()} `;
+  return game.world.places
+    .filter((place) => place.rank !== undefined && words.includes(` ${place.name.toLowerCase()} `))
+    .sort((one, other) => other.name.length - one.name.length)[0];
+}
+
+/** Whether a told place is a spot in some settlement: by the town in its name, or told with the size of
+ *  a settlement, which nothing out on the road has. */
+export const worldToldInTown = (game: GameWorld, place: { name?: string; size?: string }): boolean =>
+  !!place.name &&
+  (!!worldTownNamedIn(game, place.name) ||
+    (!!place.size && !worldOutSite(place.name) && !worldRoadTo(game.world, place.name)));
+
 /** Where the story last put the party somewhere the world lists, for a story that has since named a spot it does not
  *  ("the Dorneth road", "East Market"): the party is still by that place, not back where the world began it.
  *  `since` are the names told from that place on, lower case ("" for a tag that names none), so a spot the party
@@ -199,13 +217,43 @@ export function worldLastListedPlace(
   present: WorldPresent,
   texts: readonly string[],
 ): { name: string | undefined; since: Set<string> } {
-  const names = answeredGamePlaces(texts).map(({ place }) => place.name);
+  const tags = answeredGamePlaces(texts).map(({ place }) => place);
+  const names = tags.map((place) => place.name);
+  // (a size of a ladder that is not the world's own says nothing of its towns)
+  const sizeOf = (place: WorldPlace) => worldPlaceForTag(game, place.name)?.size;
+  const sizes = new Set(game.world.places.flatMap((place) => (place.rank === undefined ? [] : [sizeOf(place)])));
+  const fits = (place: WorldPlace | undefined, size: string | undefined) =>
+    place?.rank !== undefined && (!size || !sizes.has(size) || sizeOf(place) === size);
   let listed = names.length - 1;
   for (; listed >= 0; listed--) {
     const name = names[listed];
     // (a watchtower the story added is out in the land: the spot the party went to for it holds)
     if (name && (worldPlaceByName(game.world, name) ?? (!worldOutSite(name) && worldAddedPlace(game, present, name))))
       break;
+  }
+  // Back in a town from the wild, by a spot of it: the town in its name ("Aldervain Market"), or one of the size it was
+  // told with, the last the story was in or else the nearest (D&D and Pathfinder playtests N36, 2026-12-31: home again,
+  // and the screen stood at the barrow and in the next town).
+  const last = tags.at(-1);
+  if (last?.name && names.length - 1 > listed && worldToldInTown(game, last)) {
+    const at = worldPlaceByName(game.world, names[listed] ?? "");
+    const named = worldTownNamedIn(game, last.name);
+    const settled = game.world.places.filter((place) => fits(place, last.size));
+    const town =
+      named ??
+      // (in a town already, it is that town's spot, whatever size it was told with)
+      (at?.rank !== undefined
+        ? undefined
+        : (names
+            .slice(0, Math.max(0, listed))
+            .reverse()
+            .flatMap((name) => settled.find((place) => place.name.toLowerCase() === name?.toLowerCase()) ?? [])[0] ??
+          (at ? worldPlaceNearest(settled, at.at) : undefined)));
+    if (town && town !== at) {
+      let from = names.length - 1;
+      while (from - 1 > listed && worldToldInTown(game, tags[from - 1]!)) from--;
+      return { name: town.name, since: new Set(names.slice(from).map((each) => (each ?? "").toLowerCase())) };
+    }
   }
   // Down the road to a town and in at its gate, the party is in that town, though the story never named it again (Sonnet
   // company playtest, 2026-12-25: two days on "The road to Greystane", then "Bridge Gate", and the map kept it in
@@ -225,7 +273,12 @@ export function worldLastListedPlace(
     if (!name) continue;
     const ahead = worldRoadTo(game.world, name)?.name;
     if (ahead) to = ahead;
-    else if (to && to !== names[listed] && (IN_A_TOWN.test(name) || known(name, to)))
+    else if (
+      to &&
+      to !== names[listed] &&
+      fits(worldPlaceByName(game.world, to), tags[index]!.size) &&
+      (IN_A_TOWN.test(name) || known(name, to))
+    )
       return { name: to, since: new Set(names.slice(index).map((each) => (each ?? "").toLowerCase())) };
   }
   // Back at a spot the story was at before it went elsewhere, the party has left wherever it roamed to in between

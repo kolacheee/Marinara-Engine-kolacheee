@@ -296,6 +296,8 @@ export interface TacticalUnit extends CombatAttackTraits {
   movementMode?: TacticalMovementMode;
   /** A foe the Game Master marked as a person or a creature: how the board draws it. */
   foeKind?: "person" | "creature";
+  /** The creature one with a name of its own is drawn as. */
+  drawnAs?: string;
   hasMoved: boolean;
   hasActed: boolean;
   /** Set when the unit chose Defend last turn — halves incoming damage until its next turn. */

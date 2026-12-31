@@ -56,6 +56,8 @@ import {
   gameDungeonMet,
   marinaraBestiaryFor,
   marinaraEnemyFamilyByName,
+  marinaraDrawnAs,
+  MARINARA_BESTIARY_SETTINGS,
   marinaraRandom,
   readGameDungeonFoeTags,
   WORLD_MAP_FOE_SIGHT,
@@ -423,6 +425,14 @@ function placedFoes(foe: GameDungeonFoe, setting: MarinaraBestiarySetting, level
   }));
 }
 
+/** What a placed foe is of the bestiary. A game whose world has no bestiary of its own (a written setting) goes by
+ *  what any setting calls it, so a "Bruiser" there is no wolf (live playtest, 2026-12-31). */
+function placedAs(foe: GameDungeonFoe, setting: MarinaraBestiarySetting | null): MarinaraEnemyFamily | undefined {
+  if (setting) return placedFamily(foe, setting, foe.level ?? 1);
+  const named = MARINARA_BESTIARY_SETTINGS.map((each) => marinaraEnemyFamilyByName(foe.creature, each)).find(Boolean);
+  return named ?? placedFamily(foe, "high_fantasy", foe.level ?? 1);
+}
+
 function placedFamily(
   foe: GameDungeonFoe,
   setting: MarinaraBestiarySetting,
@@ -499,6 +509,7 @@ export async function dungeonFoeMarks(input: Parameters<typeof dungeonSiteHere>[
       return {
         name: foe.name ?? (family && marinaraEnemyName(family, setting, foe.level)) ?? foe.familyId,
         ...(family?.kind === "humanoid" ? { person: true as const } : {}),
+        ...(foe.name ? marinaraDrawnAs(family, setting, foe.level) : {}),
       };
     });
   const areas = (site?.areas ?? []).flatMap((area): DungeonFoeMark[] => {
@@ -531,11 +542,13 @@ export async function dungeonFoeMarks(input: Parameters<typeof dungeonSiteHere>[
             placed: foe,
           })
         : null;
-      const person = !known && setting && placedFamily(foe, setting, foe.level ?? 1)?.kind === "humanoid";
+      const family = known ? undefined : placedAs(foe, setting);
+      const person = family?.kind === "humanoid";
+      const kind = foe.name || !setting ? marinaraDrawnAs(family, setting ?? "high_fantasy", foe.level ?? 1) : {};
       const name = foe.name ?? foe.creature;
       const members = known
         ? drawn(known.foes)
-        : Array.from({ length: foe.count ?? 1 }, () => ({ name, ...(person ? { person: true as const } : {}) }));
+        : Array.from({ length: foe.count ?? 1 }, () => ({ name, ...(person ? { person: true as const } : kind) }));
       return {
         id: foe.id,
         name: membersName(members),
@@ -710,13 +723,19 @@ export function dungeonClearedPatch(meta: Record<string, unknown>): Record<strin
 }
 
 /** The fight setup's instruction for a fight with the foes of the map: these and no others. */
+/** A placed group as the names and the number a fight's setup is held to. */
+export const dungeonPlacedTold = (placed: GameDungeonFoe): ToldFoe => ({
+  name: placed.name ?? placed.creature,
+  count: placed.count ?? 1,
+});
+
 export function dungeonFightPromptText(held: DungeonHeld): string {
   const { placed } = held;
   const who =
     held.setting && held.foes.length
       ? dungeonRosterWords(held.foes, held.setting)
       : placed
-        ? `${placed.count ?? 1}x ${placed.name ? `${placed.name}, ` : ""}${placed.creature}${placed.tier ? ` (${placed.tier})` : ""}${placed.level ? `, level ${placed.level}` : ""}`
+        ? `${placed.count ?? 1}x ${placed.name ? `${placed.name} (each of them: ${placed.creature}, which is their kind and not one more enemy)` : placed.creature}${placed.tier ? ` (${placed.tier})` : ""}${placed.level ? `, level ${placed.level}` : ""}`
         : "";
   return `This fight is in ${held.name}, and the place decides who is fighting: ${who}. The enemies are exactly these, each with its family id, tier and level where listed; add none, drop none, and write them as the story sees them.`;
 }

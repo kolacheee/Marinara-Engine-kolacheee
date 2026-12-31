@@ -941,6 +941,13 @@ function GameSetupWizardInner({
   const { data: promptPresetsList, isLoading: promptPresetsLoading } = usePresets();
   const { data: defaultPreset } = useDefaultPreset();
   const { data: personasList, isLoading: personasLoading } = usePersonas();
+  // With no persona the player has no character of their own (Sonnet builder playtest, 2026-12-31).
+  const noPersonaHint =
+    startCompanions && !personaId && !multiplayerPlayers ? (
+      <p className="mt-1 text-xs text-[var(--muted-foreground)]">
+        {localizeUi("game.world.setup.companionsNoPersona")}
+      </p>
+    ) : null;
   const { data: selectedPersona } = usePersona(personaId, { inChat: true });
   const { data: characterGroupsList } = useCharacterGroups();
   const { data: lorebooksList, isLoading: lorebooksLoading } = useLorebooks();
@@ -3360,6 +3367,7 @@ function GameSetupWizardInner({
                   setPersonaId(next && "persona" in next ? next.persona : null);
                 }}
               />
+              {noPersonaHint}
             </div>
           )}
 
@@ -5296,6 +5304,7 @@ function GameSetupWizardInner({
                 setPersonaId(next && "persona" in next ? next.persona : null);
               }}
             />
+            {noPersonaHint}
           </div>
         </OvRow>
       )}

@@ -168,6 +168,7 @@ import {
   storyHoursBeforeDays,
   storyNightAfterArrival,
   storyNightMends,
+  storyNightWakes,
   storyHoursMinutes,
   storyMealTold,
   storyOpeningClock,
@@ -424,6 +425,7 @@ import {
   gamePlaceTagBeginsDay,
   worldKitSize,
   worldRoadTold,
+  worldLeftByRoad,
   worldSetOut,
   worldPlaceByName,
   worldRoadTo,
@@ -459,6 +461,7 @@ import {
   storyChoiceShown,
   stripChoicesTags,
   storyTurnParty,
+  storyPaceNotice,
   storyTurnPromptText,
   gameIntroFor,
   gameIntroGuidanceText,
@@ -7170,6 +7173,8 @@ export function createGenerationRunner(
           // prompt out of the cache.
           // An item the player names that no bag holds is said as a fact of this turn: a small model
           // reads past the pack's general rule and hands it over anyway.
+          const paceStory = await turnStory();
+          const pace = paceStory ? storyPaceNotice(paceStory.story, paceStory.turn) : null;
           const turnNotices = gmTurnNotices({
             playerMessage:
               input.userMessage ??
@@ -7180,6 +7185,7 @@ export function createGenerationRunner(
               stack.nickname ? [stack.name, stack.nickname] : [stack.name],
             ),
           });
+          if (pace) turnNotices.push(pace);
           const formatReminder = resolvePromptMacros(
             buildGmFormatReminder({ ...gmReminderArgs, part: "turn", turnNotices }),
           );
@@ -13350,6 +13356,18 @@ export function createGenerationRunner(
             return projectGameSnapshotLocation(current, await ownerSpatialProjectionPromise);
           };
 
+          // Whether the days told end in a morning: a new day begun, or "days=1" for a night slept from 22:00.
+          const turnNightSlept = () =>
+            (fullResponse.match(createPlaceTagRegex()) ?? []).some(gamePlaceTagBeginsDay) ||
+            (turnClockDays === 1 &&
+              storyNightWakes(
+                fullResponse,
+                addMinutes(
+                  (chatMeta.gameTime as GameTime | undefined) ?? createInitialTime(),
+                  storyHoursBeforeDays(fullResponse),
+                ),
+              ));
+
           // What the clock still lacks of the hour the reply itself tells ("The dashboard clock reads 22:06").
           // After days told or walked, also the part of the day the telling ends in; a walk's own hours are never taken back.
           const turnClockLag = (clock: GameTime, passed: number) => {
@@ -13370,6 +13388,8 @@ export function createGenerationRunner(
             if (!(turnClockDays > 0 || turnHoursMinutes >= 12 * 60 || (turnToldWalk?.days ?? 0) >= 0.5))
               return storyMorningLag(fullResponse, clock);
             const lag = storyDayPartLag(fullResponse, clock, turnToldWalk && !turnClockDays ? 0 : undefined);
+            // the morning a new day began in is never turned back into the night before it
+            if (lag < 0 && clock.hour * 60 + clock.minute + lag < 0 && turnNightSlept()) return 0;
             return passed + lag < 0 ? 0 : lag;
           };
           // Another room of a dungeon, searched and stood in, takes its ten minutes where the reply tells no time (Sonnet
@@ -13391,7 +13411,7 @@ export function createGenerationRunner(
                       storyHoursBeforeDays(fullResponse),
                     ),
                     turnClockDays,
-                    (fullResponse.match(createPlaceTagRegex()) ?? []).some(gamePlaceTagBeginsDay),
+                    turnNightSlept(),
                   ) +
                   storyHoursAfterDays(fullResponse)
               : turnToldWalk && turnToldWalk.days > 0
@@ -13984,7 +14004,11 @@ export function createGenerationRunner(
               if (chatMode === "game" && chatMeta.gameWorld && storyMealTold(fullResponse))
                 await createOverworld(db).overworldFedByStory(input.chatId);
               if (chatMode === "game" && turnWorld && turnPlaceTold)
-                await createOverworld(db).overworldTownTold(input.chatId, turnPlaceTold);
+                await createOverworld(db).overworldTownTold(
+                  input.chatId,
+                  turnPlaceTold,
+                  turnPlace?.name === turnPlaceTold ? turnPlace.size : undefined,
+                );
               if (chatMode === "game" && turnWorld && turnPlace?.name && !input.regenerateMessageId)
                 await createOverworld(db).overworldTripTold(
                   input.chatId,
@@ -13994,6 +14018,10 @@ export function createGenerationRunner(
                   answeredGamePlaces([fullResponse]).flatMap(({ place }) => place.name ?? []),
                   mapJoinedTold(fullResponse, turnPlace.name),
                   worldSetOut(input.userMessage ?? "", fullResponse),
+                  turnPlace.size,
+                  !!turnPlace.out ||
+                    (mapJoinedTold(fullResponse, turnPlace.name) &&
+                      worldLeftByRoad(input.userMessage ?? "", turnPlace.name)),
                 );
               if (chatMode === "game" && turnWorld && turnPlace?.name)
                 await createOverworld(db).overworldMapArrives(input.chatId, turnPlace.name, turnWorld);
@@ -15047,6 +15075,19 @@ export function createGenerationRunner(
                     // Back in the town the map is of: the town is no spot inside itself (playtest, 2026-12-24).
                     if (turnWorld && nextMap?.name.toLowerCase() === command.newLocation.toLowerCase()) {
                       latestLocation = nextMap.name;
+                      continue;
+                    }
+                    // Joined to another settlement than the one this map is of: no spot in this one's streets (Trophy
+                    // Dark playtest N39, 2026-12-31: a hamlet's wood stood on the capital's map).
+                    const joinedTo = command.connectedTo?.toLowerCase();
+                    if (
+                      turnWorld &&
+                      joinedTo &&
+                      joinedTo !== nextMap?.name.toLowerCase() &&
+                      worldPlaceByName(turnWorld.world, joinedTo)?.rank !== undefined &&
+                      !nextMap?.nodes?.some((node) => node.label.toLowerCase() === joinedTo)
+                    ) {
+                      latestLocation = command.newLocation;
                       continue;
                     }
                     const updatedMap = applyMapUpdateCommand(nextMap, command);

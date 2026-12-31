@@ -97,6 +97,8 @@ interface Flow {
   /** What was already paid for on this roll, and who has said no to more. */
   paid: string[];
   passed: string[];
+  /** A foe that has already bettered this throw while it was winning: it does not pile on more. */
+  pressed?: string;
 }
 
 type Job =
@@ -1794,6 +1796,7 @@ export class RulesetCyaProvider implements CyaProvider {
           own.dice + met.dice,
           met.divide,
           own.dark + (def.dark ?? 0),
+          best.below,
         );
         return [[id, `${best.label} ${chance}${met.said.length ? ` (${met.said.join(", ")})` : ""}`]];
       }),
@@ -1816,6 +1819,7 @@ export class RulesetCyaProvider implements CyaProvider {
       dice + (more.dice ?? 0),
       1,
       dark + (def.dark ?? 0) + (more.dark ?? 0),
+      of.below,
     );
   }
 
@@ -1916,7 +1920,7 @@ export class RulesetCyaProvider implements CyaProvider {
           id: `${id}~${one.type}~${one.id}`,
           label: choices.length > 1 ? `${answer.label}: ${one.label}` : answer.label,
           value: one.value,
-          chance: `${one.label} ${cyaChance(rules, one.value + own.bonus, own.dice, 1, own.dark)}`,
+          chance: `${one.label} ${cyaChance(rules, one.value + own.bonus, own.dice, 1, own.dark, one.below)}`,
           ...(answer.text ? { text: answer.text } : {}),
         });
       }
@@ -2161,8 +2165,13 @@ export class RulesetCyaProvider implements CyaProvider {
       if (!unit || unit.out || flow.passed.includes(unit.id)) continue;
       const options = this.spends(ctx, flow, unit, now);
       if (!options.length) continue;
+      // One that has the better of it betters it once at most: an opening imp spent three on a hit it had won by far
+      // (Fate playtest N35, 2026-12-31).
+      const winning = (now.stands === "actor") === (unit === actor) && now.stands !== "tie";
+      if (unit.side === "foe" && winning && flow.pressed === unit.id) continue;
       const free = options.find((one) => one.free);
       const pays = unit.side === "foe" && options.find((one) => one.id.startsWith("invoke~"));
+      if (unit.side === "foe" && winning && (free || pays)) flow.pressed = unit.id;
       ctx.ask({
         unit: unit.id,
         kind: "spend",
