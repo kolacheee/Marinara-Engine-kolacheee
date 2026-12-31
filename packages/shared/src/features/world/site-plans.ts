@@ -1770,8 +1770,9 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
   // building of mostly made-up rooms is no plan at all (panel 2026-11-16).
   const target = Math.max(
     leaves.length,
-    planned.length - heroes.length + (level.inset ? 0 : 1) + Math.floor(random() * 2),
-  );
+    planned.length - heroes.length + (level.inset ? 0 : 1) + Math.floor(random() * 2) +
+      (plan.style && plan.style !== "eastern" ? Math.round(planned.filter((room) => room.size === 1).length * 0.6) : 0),
+  );   // (a period building's cells, closets and box rooms want small spaces: cut more, round-2 panel 2026-12-31)
   siteCut(
     random,
     leaves,
@@ -1930,6 +1931,7 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
     return room;
   };
   const area = (n: number) => nodes[n]!.w * nodes[n]!.h;
+  const aspect = (n: number) => Math.max(nodes[n]!.w, nodes[n]!.h) / Math.max(1, Math.min(nodes[n]!.w, nodes[n]!.h));
   const hasLink = (n: number) => links.some((link) => inside(nodes[n]!, link.x, link.y));
   // The spaces built round: the nave (or the undercroft under it), the narthex at the door, the bailey.
   if (heroAt("nave") >= 0) {
@@ -1981,7 +1983,8 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
   // The great room: the biggest space, and on the level the party comes in by, near the door.
   const great = claim((room) => SITE_HALL_ROOMS.has(room.name));
   if (great) {
-    const worth = (n: number) => area(n) - (entry ? 10 * depth[n]! : 0);
+    // (round-2 panel 2026-12-31: a squad room 5x20 is a corridor; the main room is broad, no worse than about 2:1)
+    const worth = (n: number) => area(n) * Math.min(1, 2.2 / aspect(n)) - (entry ? 10 * depth[n]! : 0);
     const best = free().reduce<{ r: SiteRect; n: number } | undefined>(
       (most, each) => (!most || worth(each.n) > worth(most.n) ? each : most),
       undefined,
@@ -2051,6 +2054,11 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
     );
     if (!best) break;
     planned = planned.filter((each) => each !== room);
+    // A small room never takes a hall-sized space (round-2 panel 2026-12-31: a 5x15 seclusion room, an 11x21 box
+    // room): a spare one goes unbuilt, and the space gets a purpose its size suits from the spare list below.
+    const over = area(best.n) / want[room.size];
+    const spare = placedNamed(siteBaseName(room.name)).length > 0 || /box room|closet|cupboard|store$/i.test(room.name);
+    if (spare && !room.heart && !room.locked && ((room.size === 1 && (over > 3.5 || aspect(best.n) > 3)) || (room.size === 2 && over > 4.5))) continue;
     const fits = !room.locked || (degree[best.n] === 1 && !hasLink(best.n) && best.n !== start);
     owner.set(best.n, fits ? room : { ...room, locked: undefined });
     if (!firstWing.has(room.zone)) firstWing.set(room.zone, wingOf(best.r));
