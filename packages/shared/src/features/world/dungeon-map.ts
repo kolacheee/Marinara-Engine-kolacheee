@@ -863,6 +863,15 @@ function periodWordsFor(setId: string, names: readonly string[]): SetWords | und
   return best;
 }
 
+/** What a room's own piece is called where the room says so (round-11 panel: a bell chamber's bell was "a pew", a
+ *  bedroom's wardrobe "bookcases"): the same slots the 3D view draws by room name. */
+function roomPropWord(name: string | undefined, prop: number): string | undefined {
+  if (!name) return undefined;
+  if (/^bell (?:chamber|loft)/i.test(name) && prop === 0) return "a bell in an oak frame";
+  if (/bedroom|guest room|suite|nursery|dressing room/i.test(name)) return ({ 1: "a bed", 2: "a wardrobe", 3: "a fireplace" } as Record<number, string>)[prop];
+  return undefined;
+}
+
 /** The map in words for the Game Master: each room's props, and where the way out is. */
 export function dungeonMapWords(map: DungeonMap): string {
   const base = DUNGEON_SETS.find((each) => each.id === map.set) ?? DUNGEON_SETS[0]!;
@@ -900,9 +909,10 @@ export function dungeonMapWords(map: DungeonMap): string {
         const prop = map.props[i]!;
         if (prop >= 0) counts.set(prop, (counts.get(prop) ?? 0) + 1);
       }
-    const things = [...counts].map(([prop, n]) => (n > 1 ? `${set.props[prop]} (${n})` : set.props[prop]!));
-    if (liquid) things.push(set.liquid);
     const name = map.roomNames?.[index];
+    const said = (prop: number) => roomPropWord(name, prop) ?? set.props[prop]!;
+    const things = [...counts].map(([prop, n]) => (n > 1 ? `${said(prop)} (${n})` : said(prop)));
+    if (liquid) things.push(set.liquid);
     return `area ${index + 1}${name ? ` (${name})` : ""}${things.length ? `: ${things.join(", ")}` : ""}`;
   });
   // A planned building's way in is a door from its hall, on the level it is entered from.

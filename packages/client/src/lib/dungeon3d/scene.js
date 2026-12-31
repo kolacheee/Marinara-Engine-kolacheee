@@ -451,7 +451,7 @@ export async function mountDungeon3d(host, opts) {
     surfaces?.apply(capMat, 'wall');
     // a cut wall's top is the wall's own stone seen from above, lit, never the dark cap that reads as a hole (round-9 panels)
     const stubCap = new THREE.MeshStandardMaterial({ map: capT, color: new THREE.Color(look.wallTint ?? 0xb0a898).lerp(new THREE.Color(0x8a8478), .35), roughness: 1, emissive: new THREE.Color(0x1a1814) });
-    const mk = (h, cap = capMat) => { const m = wm(h); surfaces?.apply(m, 'wall'); const top = cap === capMat ? capMat : m; const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, h, 1), [m, m, top, top, m, m], Math.max(1, walls.length)); im.castShadow = im.receiveShadow = true; scene.add(im); return im; };
+    const mk = (h, cap = capMat) => { const m = wm(h); surfaces?.apply(m, 'wall'); const top = cap === capMat ? capMat : (() => { const t = m.clone(); t.color = (t.color || new THREE.Color(1, 1, 1)).clone().multiplyScalar(.5); t.onBeforeCompile = m.onBeforeCompile; t.customProgramCacheKey = m.customProgramCacheKey; return t; })();   /* (darker than the face, never a bright strip: round-11 panels) */ const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, h, 1), [m, m, top, top, m, m], Math.max(1, walls.length)); im.castShadow = im.receiveShadow = true; scene.add(im); return im; };
     const tall = mk(WH), stub = mk(STUB, stubCap);
     { const c = new THREE.Color(); walls.forEach(([x, y], i) => { const h = hash(x, y, 1), h2 = hash(x, y, 2), v = .8 + h * .2; c.setRGB(v * (1 - h2 * .05), v, v * (1 + (h2 - .5) * .06)); tall.setColorAt(i, c); stub.setColorAt(i, c); }); }
     // the dark mass of rock round the dungeon: full height behind (north), stub height in front, so the frame never shows void
@@ -642,23 +642,23 @@ export async function mountDungeon3d(host, opts) {
       const sm = look.trimMat; box(.86, .22, .86, sm, 0, .11, 0, g); box(.7, .1, .7, sm, 0, .27, 0, g);
       const sh = new THREE.Mesh(new THREE.CylinderGeometry(.27, .31, WH - .62, 12), wm(WH)); sh.position.y = .32 + (WH - .62) / 2; sh.castShadow = sh.receiveShadow = true; g.add(sh);
       box(.7, .1, .7, sm, 0, WH - .25, 0, g); box(.86, .2, .86, sm, 0, WH - .1, 0, g); }
-    applyCut = (cut) => {
-      walls.forEach(([x, y], i) => { const front = frontOf(x, y, cut) && (!pier.has(I(x, y)) || y - cut <= 2), col = column.has(I(x, y));   /* (a pier right in front of the party is cut too: round-6 panel, members hidden) */ dummy.position.set(x + .5, WH / 2, y + .5); dummy.scale.setScalar(front || col ? 0 : 1); dummy.updateMatrix(); tall.setMatrixAt(i, dummy.matrix);
+    applyCut = (cut, at) => {
+      walls.forEach(([x, y], i) => { const front = frontOf(x, y, cut) && (!pier.has(I(x, y)) || y - cut <= 2) && (!at || Math.abs(x - at.x) <= 4 && y - cut <= 3),   /* only the walls before the party (round-11 panels: whole floors of stubs) */ col = column.has(I(x, y));   /* (a pier right in front of the party is cut too: round-6 panel, members hidden) */ dummy.position.set(x + .5, WH / 2, y + .5); dummy.scale.setScalar(front || col ? 0 : 1); dummy.updateMatrix(); tall.setMatrixAt(i, dummy.matrix);
         dummy.position.y = STUB / 2; dummy.scale.setScalar(front || col && colCut(y, cut) ? 1 : 0); dummy.updateMatrix(); stub.setMatrixAt(i, dummy.matrix); for (const o of deco.get(I(x, y)) || []) o.visible = !front; });
       dummy.scale.setScalar(1); tall.instanceMatrix.needsUpdate = stub.instanceMatrix.needsUpdate = true;
       for (const [y, g] of colGroups) g.visible = !colCut(y, cut);
-      lights.forEach((L) => { if (L.wall !== undefined) L.off = frontOf(L.wall[0], L.wall[1], cut); });
+      lights.forEach((L) => { if (L.wall !== undefined) L.off = frontOf(L.wall[0], L.wall[1], cut) && (!at || Math.abs(L.wall[0] - at.x) <= 4 && L.wall[1] - cut <= 3); });
     };
   }
 
-  if (grown?.alongside) { const built = applyCut; applyCut = (cut) => { built(cut); grown(cut); }; }
+  if (grown?.alongside) { const built = applyCut; applyCut = (cut, at) => { built(cut, at); grown(cut, at); }; }
 
   // what the walls and water of a tunnel wear, and the pieces, drop with the walls before the party
   // a cut prop is pressed down to a low stub of itself, its own material (round-10 panels: grey boxes read as crates)
   const squash = (h, cut) => { h.st.visible = false; h.g.scale.y = cut ? .18 : 1; };
   if (under) {
     const runs = look.cave ? null : dressTunnels({ ...underCtx, walls: wallCells }, under.walled), rock = applyCut;
-    applyCut = (cut) => { rock(cut); runs?.cut(cut, frontOf); under.cut(cut, frontOf); for (const h of high) squash(h, h.y > cut && h.y - cut <= 2); };
+    applyCut = (cut, at) => { rock(cut, at); runs?.cut(cut, frontOf); under.cut(cut, frontOf); for (const h of high) squash(h, h.y > cut && h.y - cut <= 2); };
   }
   // a building's tall props (columns, wardrobes, cabinets) just south of the party are cut to a stub as the piers are
   // (round-8 panels: a marble column hid the leader)
@@ -749,7 +749,7 @@ export async function mountDungeon3d(host, opts) {
     return solids.some((b) => { const qx = Math.max(b[0], Math.min(px, b[2])), qy = Math.max(b[1], Math.min(py, b[3])); return (px - qx) ** 2 + (py - qy) ** 2 < r * r; }); };
   const place = (at0) => {
     // a leader set down on a prop steps to the nearest clear cell (round-6 panels: members inside sarcophagi and tables)
-    let at = at0; if (hits(at.x + .5, at.y + .5, .3) || trapAt.has(I(at.x, at.y))) { let best = null; for (let d = 1; d <= 3 && !best; d++) for (let dy = -d; dy <= d && !best; dy++) for (let dx = -d; dx <= d; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue; const x = at.x + dx, y = at.y + dy; if (!hits(x + .5, y + .5, .4)) { best = { x, y }; break; } } if (best) at = best; }
+    let at = at0; if (hits(at.x + .5, at.y + .5, .3) || trapAt.has(I(at.x, at.y)) || (linkAt.has(I(at.x, at.y)) || across(at.x, at.y) !== null) && !opts.keepAt) {   /* (the leader steps off the stair, hatch or doorway it came by: round-11 panels) */ let best = null; for (let d = 1; d <= 3 && !best; d++) for (let dy = -d; dy <= d && !best; dy++) for (let dx = -d; dx <= d; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue; const x = at.x + dx, y = at.y + dy; if (open(x, y) && G(x, y) !== 'liquid' && !hits(x + .5, y + .5, .4) && !linkAt.has(I(x, y)) && !trapAt.has(I(x, y)) && across(x, y) === null) { best = { x, y }; break; } } if (best) at = best; }
     lead.pos.set(at.x + .5, at.y + .5); trail = [];
     // the others gather on cells round the leader that they can walk to (never across water), off props and traps, and
     // where they are seen: never straight behind another member in the camera's view, never just north of a wall that
@@ -793,7 +793,7 @@ export async function mountDungeon3d(host, opts) {
   const Z = opts.zoom || 1, LIFT = opts.lift || 0, camGoal = () => {
     // the view slides toward the map so little of the frame is the void past its edge, the party kept well inside it
     // (round-6 to round-9 panels: zoomed shots half black)
-    const hw = 6.2 * Z, hh = 3.6 * Z, fit = (v, half, size) => { const want = size > half * 2 ? Math.min(size - half, Math.max(half, v)) : size / 2; return v + Math.max(-half * .55, Math.min(half * .55, want - v)); };
+    const hw = 6.2 * Z, hh = 3.6 * Z, fit = (v, half, size) => { const want = size > half * 2 ? Math.min(size - half, Math.max(half, v)) : size / 2; return v + Math.max(-half * .3, Math.min(half * .3, want - v)); };
     return new THREE.Vector3(fit(lead.pos.x, hw, MW), 8.4 * Z, fit(lead.pos.y, hh, MH) + LIFT + 9.9 * Z); };
 
   // ---------- the doors and chests of a map made by hand: swapped as they are opened, the scene left standing ----------
@@ -817,7 +817,7 @@ export async function mountDungeon3d(host, opts) {
     }
     cutThings();
   };
-  let lastCut = null;
+  let lastCut = null, lastCutX = -99;
   setThings(opts.things);
 
   // ---------- gathering nodes (shared dungeon-gather.ts) ----------
@@ -891,7 +891,7 @@ export async function mountDungeon3d(host, opts) {
     });
     stepFolk(dt); foes.step(dt, lead.pos.x, lead.pos.y);
     const cx = Math.floor(lead.pos.x), cy = Math.floor(lead.pos.y);
-    if (cy !== lastCut || look.land && I(cx, cy) !== lastCell) { applyCut(cy, { x: cx, y: cy }); lastCut = cy; cutThings(); }
+    if (cy !== lastCut || Math.abs(cx - lastCutX) >= 2 || look.land && I(cx, cy) !== lastCell) { applyCut(cy, { x: cx, y: cy }); lastCut = cy; lastCutX = cx; cutThings(); }
     if (force || I(cx, cy) !== lastCell) { assign(lead.pos.x, lead.pos.y); lastCell = I(cx, cy); }
     if (look.sun) key.position.set(lead.pos.x + look.sun[2][0], look.sun[2][1], lead.pos.y + look.sun[2][2]); else if (look.cave) key.position.set(lead.pos.x + 3, 7, lead.pos.y + 9); else key.position.set(lead.pos.x - 4, 12, lead.pos.y + 6); key.target.position.set(lead.pos.x, 0, lead.pos.y);
     partyLight.position.set(lead.pos.x, 2.6, lead.pos.y + .7);
