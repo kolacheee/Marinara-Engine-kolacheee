@@ -2046,6 +2046,7 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
         for (const at of placedNamed(mate)) s += neighbours(n, at) ? -2.5 : 0.5 / Math.max(1, placedNamed(mate).length);
       const wing = firstWing.get(room.zone);
       if (wing !== undefined && wing !== wingOf(nodes[n]!)) s += 1;
+      if (plan.style && plan.style !== "eastern" && aspect(n) > 3) s += 3;   // an office is no 4x20 strip (round-3 panel)
       return s;
     };
     const best = spaces.reduce<{ r: SiteRect; n: number } | undefined>(

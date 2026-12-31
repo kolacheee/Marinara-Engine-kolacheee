@@ -103,7 +103,7 @@ export function roomPiece(set, slot, name, kit, nth = 0) {
   };
   const [w, d, s] = SIZE[type] || [1, 1, .8];
   return (g, r) => {
-    const p = furniturePiece(kit, type, w, d, { night: true, forms: false }, r);
+    const p = furniturePiece(kit, type, w, d, { night: !/^(?:modern|scrap|cyber|space)$/.test(kit), forms: false }, r);   // (round-3 panel: no candles on desks in later worlds)
     if (!p) return null;
     p.scale.multiplyScalar(s); g.add(p);
     const fire = p.userData.fire || type === 'hoodhearth' || type === 'fireplace' || type === 'forge';

@@ -42,9 +42,9 @@ export function settingLook(look, set, setting) {
   // power gone but the red emergency lamps
   if (/^station_/.test(set)) {
     const amb = look.amb || [0x9ab0d0, 0x1a2028, .85];
-    if (setting === 'cyberpunk') Object.assign(look, { wallTint: 0xa8a6c8, floorTint: 0x9896b0, cap: 0x16141e, fog: 0x0a0612,
+    if (setting === 'cyberpunk') Object.assign(look, { wallTint: 0xc4c0e8, floorTint: 0xb4b0d4, cap: 0x16141e, fog: 0x0a0612,
       strips: set === 'station_hydro' ? 0x40ffa0 : set === 'station_engine' ? 0xffa030 : 0xff3cac, lamp: set === 'station_lab' ? 0x6ae8ff : 0xff7ad8,
-      amb: [0x9088d8, 0x2a1a34, 2.1], liquid: 0x40ff90, neon: true });
+      amb: [0xa498e8, 0x3a2a48, 2.9], liquid: 0x40ff90, neon: true });   // (round-3 panel: entrance zooms still 77% black)
     else if (setting === 'space_opera') Object.assign(look, { wallTint: 0xf4f6fa, floorTint: 0xc8d0d8, cap: 0x3a4250, strips: 0xbfe4ff, lamp: 0xe8f4ff,
       amb: [0xc8d8f0, 0x283040, 1.6], viewports: true });
     else if (setting === 'post_apocalyptic') Object.assign(look, { wallTint: 0xa89078, floorTint: 0x8a7a68, cap: 0x2a2018, strips: 0xffa040, lamp: 0xffb060,

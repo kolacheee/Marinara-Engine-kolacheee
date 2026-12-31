@@ -868,7 +868,7 @@ function station(set: string, w: number, h: number, r: Rnd): CarvedLayout {
   const modules: DungeonRoom[] = [];
   if (family < 0.45 || S < 22) {
     // the spine: airlock, a corridor down the long axis, modules either side, the anchor module at the far end
-    const mid = Math.floor(S / 2) - 1;
+    const mid = Math.floor(S / 2) - 1 + (S >= 24 ? range(r, -3, 3) : 0);   // the spine off the middle now and then
     add(box(3, mid - 1, 4, 5));
     add(box(7, mid, L - 7 - 12, 3));
     heart = add(box(L - 12, Math.max(3, mid - range(r, 3, 5)), 9, Math.min(S - 6, range(r, 9, 12))));
@@ -926,34 +926,35 @@ function station(set: string, w: number, h: number, r: Rnd): CarvedLayout {
     // the ring: a 2-wide loop round a core module, modules outside it, the airlock on the near side
     const ra0 = 8,
       ra1 = L - 8,
-      rb0 = 5,
-      rb1 = S - 6;
+      rb0 = range(r, 8, 10),
+      rb1 = Math.max(rb0 + 8, S - range(r, 9, 11));
     add(box(ra0, rb0, ra1 - ra0, 2));
     add(box(ra0, rb1, ra1 - ra0, 2));
     add(box(ra0, rb0, 2, rb1 - rb0 + 2));
     add(box(ra1 - 2, rb0, 2, rb1 - rb0 + 2));
-    const lock = add(box(3, Math.floor(S / 2) - 2, 5, 5));
+    const lock = add(box(3, Math.floor((rb0 + rb1) / 2) - 1, 5, 4));
     void lock;
-    heart = add(box(ra0 + 5, rb0 + 5, ra1 - ra0 - 10, rb1 - rb0 - 8));
+    // the core inside the loop, a wall's width in from it all round
+    heart = add(box(ra0 + 3, rb0 + 3, ra1 - ra0 - 6, rb1 - rb0 - 4));
     // the core's doors: one on each long side
-    const dc = Math.floor((ra0 + ra1) / 2);
-    G.rect(...(Object.values(box(dc - 1, rb0 + 2, 2, 3)) as [number, number, number, number]));
-    if (r() < 0.6) G.rect(...(Object.values(box(dc + 2, rb1 - 3, 2, 3)) as [number, number, number, number]));
+    const dc = Math.floor((ra0 + ra1) / 2) + range(r, -3, 3);
+    G.rect(...(Object.values(box(dc - 1, rb0 + 2, 2, 1)) as [number, number, number, number]));
+    if (r() < 0.6) G.rect(...(Object.values(box(dc + 2, rb1 - 1, 2, 1)) as [number, number, number, number]));
     // modules outside the ring, off its long sides, where there is room
     for (const up of [true, false]) {
       let a = ra0 + 2;
       while (a < ra1 - 8) {
         const la = range(r, 5, 7),
-          lb = up ? rb0 - 3 : S - 3 - (rb1 + 3);
+          lb = Math.min(7, up ? rb0 - 4 : S - 3 - (rb1 + 3));
         if (lb >= 3 && r() < 0.8) {
-          const m = add(box(a, up ? 3 : rb1 + 3, la, lb));
+          const m = add(box(a, up ? rb0 - 1 - lb : rb1 + 3, la, lb));
           modules.push(m);
-          G.rect(...(Object.values(box(a + 1, up ? 3 + lb : rb1 + 2, 2, 1)) as [number, number, number, number]));
+          G.rect(...(Object.values(box(a + 1, up ? rb0 - 1 : rb1 + 2, 2, 1)) as [number, number, number, number]));
         }
         a += la + 2;
       }
     }
-    way = P(4, Math.floor(S / 2));
+    way = P(4, Math.floor((rb0 + rb1) / 2));
   }
   G.keepLargest();
   // anchors and rows
@@ -968,7 +969,24 @@ function station(set: string, w: number, h: number, r: Rnd): CarvedLayout {
   for (const slot of kit.corridor) place(G, r, slot, range(r, 2, 4), null, "wall");
   settle(G);
   const ordered = [rooms[0]!, ...modules, heart];
-  return { ground: G.ground, rooms: ordered, props: G.props, way };
+  // turned about by seed, so the way in is not always on the same side (round-3 panel 2026-12-31: one skeleton)
+  return mirrored({ ground: G.ground, rooms: ordered, props: G.props, way }, w, h, r() < 0.5, r() < 0.5);
+}
+
+/** A layout flipped left to right and/or top to bottom. */
+function mirrored(lay: CarvedLayout, w: number, h: number, fx: boolean, fy: boolean): CarvedLayout {
+  if (!fx && !fy) return lay;
+  const X = (x: number) => (fx ? w - 1 - x : x),
+    Y = (y: number) => (fy ? h - 1 - y : y);
+  const ground = lay.ground.slice(),
+    props = lay.props.slice();
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      ground[Y(y) * w + X(x)] = lay.ground[y * w + x]!;
+      props[Y(y) * w + X(x)] = lay.props[y * w + x]!;
+    }
+  const rooms = lay.rooms.map((rm) => ({ ...rm, x: fx ? w - rm.x - rm.w : rm.x, y: fy ? h - rm.y - rm.h : rm.y }));
+  return { ...lay, ground, props, rooms, ...(lay.way ? { way: { x: X(lay.way.x), y: Y(lay.way.y) } } : {}) };
 }
 
 export function carvedLayout(set: string, width: number, height: number, random: Rnd): CarvedLayout | null {

@@ -598,7 +598,7 @@ export async function mountDungeon3d(host, opts) {
         if (grp.length <= 6 && grp.every(([x, y]) => inside(x, y) && [[0, 1], [0, -1], [1, 0], [-1, 0]].every(([dx, dy]) => wallAt.has(I(x + dx, y + dy)) || !solid(x + dx, y + dy)))) for (const [x, y] of grp) { pier.add(I(x, y)); if (grp.length <= 2 && !look.station && (!house || house.kind === 'temple')) column.add(I(x, y)); } } }
     // a one- or two-cell pier is drawn as a column (base, shaft, capital), not a block whose dark top reads as a hole
     for (const k of column) { const x = k % MW, y = (k - x) / MW, g = new THREE.Group(); g.position.set(x + .5, 0, y + .5); scene.add(g);
-      if (east && east === PERIOD_PROPS[map.set] && map.set !== 'dungeon_crypt' || /^post_apo/.test(opts.setting || '') && !house && !look.station) {   // a later world's piers: square concrete, stained and chipped
+      if (east && east === PERIOD_PROPS[map.set] && map.set !== 'dungeon_crypt' || /^post_apo/.test(opts.setting || '') && !house && !look.station && map.set !== 'dungeon_crypt') {   // a later world's piers: square concrete, stained and chipped
         const cm = plain(0x8a8880, { rough: .95 }); box(.56, WH, .56, cm, 0, WH / 2, 0, g); box(.6, .14, .6, plain(0x4a4a44, { rough: 1 }), 0, .07, 0, g);
         if (hash(x, y, 91) < .5) box(.04, .5 + hash(x, y, 92) * .6, .58, plain(0x5a4a30, { rough: 1 }), .27, .6, 0, g); continue; }
       const sm = look.trimMat; box(.86, .22, .86, sm, 0, .11, 0, g); box(.7, .1, .7, sm, 0, .27, 0, g);
