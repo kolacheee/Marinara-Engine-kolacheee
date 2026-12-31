@@ -271,6 +271,12 @@ export const CHECKPOINT_GAME_METADATA_KEYS = [
   "gameSeen",
   "gameCollected",
   "gameWaystones",
+  // Where the party stands on the map (in the town, on a road, on a walk), and the walk whose meeting is fought: left
+  // out, a loaded save put a hero who had walked on back in the last town (CYA playtest N27, 2026-12-31).
+  "gameWorldAt",
+  "gameWorldView",
+  "gameWorldWalk",
+  "gameRegionWalkFought",
   // How people feel about each other and the player: a load takes back the gifts and steps given since.
   "gameLoyalty",
   "gameLoyaltyDay",
