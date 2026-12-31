@@ -96,7 +96,7 @@ export function generate(spec) {
   const ew = pf.basis === 'road' || streetVillage ? null : pf.basis === 'fishing' ? 2 : pf.rank >= 1 ? 2 : 2;
   // the plan's shape by seed (town panel 2026-12-31: every town was the same crossroads): a market or mining town is a
   // T where the cross road ends at the north road one time in three, coming in from the west or the east
-  const tee = !pf.planted && (pf.basis === 'market' || pf.basis === 'mining') && seedPick(4) < (pf.rank === 0 ? .5 : .36) ? (rngOf(seed * 67 + 5)() < .5 ? 'w' : 'e') : null; P.tee = tee;
+  const tee = !pf.planted && (pf.basis === 'market' || pf.basis === 'mining') && seedPick(4) < (pf.rank === 0 || pf.setting === 'cyber' ? .5 : .36) ? (rngOf(seed * 67 + 5)() < .5 ? 'w' : 'e') : null; P.tee = tee;
   // the cross road steps aside two cells some way out on each side the same way (panels r6-r8 2026-12-31)
   if (ew) { const cxx = ns[cy] ?? cx, kk = pf.basis === 'fishing' ? K.STREET : K.MAIN, sw = rngOf(seed * 73 + 11), wet = (y) => (seaY > 0 && y >= seaY - 5) || (riverY > 0 && Math.abs(y - riverY) < 5);
     const oW = pf.planted || pf.basis === 'fishing' || pf.basis === 'port' ? 0 : sw() < .5 ? -2 : 2, oE = pf.planted || pf.basis === 'fishing' || pf.basis === 'port' ? 0 : sw() < .5 ? -2 : 2;
@@ -127,8 +127,10 @@ export function generate(spec) {
   // every 1920s village raised a war memorial too (1920s panel r3 2026-12-31): the market cross slot carries it at rank 0
   const withMemorial = (list) => pf.setting === 'twenties' && !list.some((b) => b.type === 'marketcross') ? [...list, { type: 'marketcross' }] : list;
   /* an eastern market street keeps open ground round a stone lantern (eastern panels r20-r22 2026-12-31: a market house on posts split the market in two) */
+  /* most cyber villages have no megachurch (cyber panels r19-r23 2026-12-31: the same vented hall in its forecourt in every village) */
+  const cyberVil = (list) => pf.setting === 'cyber' && pf.rank === 0 && seedPick(41) < .65 ? list.filter((b) => b.type !== 'parish') : list;
   const eastMark = (list) => pf.setting === 'eastern' ? list.map((b) => b.type === 'markethouse' ? { ...b, type: 'marketcross' } : b) : list;
-  const specs = (spec.buildings || eastMark(withMemorial(capped(gm.counts(pf, r))))).map((b) => gm.spec(b.type, b.variant));
+  const specs = (spec.buildings || cyberVil(eastMark(withMemorial(capped(gm.counts(pf, r)))))).map((b) => gm.spec(b.type, b.variant));
   // What the story says stands beside what (fork, a world `stands` fact: "the inn by the church"): that building
   // gets a strong need to stand by the other's role (its own spread-out need dropped), placed no earlier than the
   // other; the town gets one if its plan had none. A town's ward of a city keeps its plan (the 3D town still gives
