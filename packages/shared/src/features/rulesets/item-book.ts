@@ -1044,6 +1044,10 @@ export interface RulesetItemBookSheets {
   members?: ReadonlyArray<{ name: string; build: RulesetSheetBuild }>;
 }
 
+/** A weapon that shoots, by its name. */
+const SHOOTS =
+  /(?:gun|pistol|revolver|rifle|carbine|blaster|thrower|launcher|musket|cannon|bow|sling|shooter|derringer|needler)s?\b/iu;
+
 export interface RulesetItemBook extends GameInventoryItemRules {
   /** Every item a layer leaves in, catalog by catalog, in the order the ruleset lists them. Items the
    *  Game Master invented are not among them: nobody picks those off a list. */
@@ -1490,9 +1494,12 @@ export function rulesetItemBook(
       const shared = words(entry.name).filter((word) =>
         wanted.some((each) => each.includes(word) || word.includes(each)),
       ).length;
-      if (shared > most) {
+      // (nothing shared: a gun is like the first gun, never like the first knife)
+      const shoots =
+        SHOOTS.test(name) && !!entry.entry.item.attack.range ? (entry.entry.item.attack.clip ? 0.5 : 0.25) : 0;
+      if (shared + shoots > most) {
         best = entry;
-        most = shared;
+        most = shared + shoots;
       }
     }
     return best;
