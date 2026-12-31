@@ -1,6 +1,14 @@
 // What the player said they pay on a roll, put on the check the reply asks for. The Game Master told an aspect being
 // invoked and left it out of the check, so nothing was paid and nothing was gained (Sonnet Fate playtest, 2026-12-29).
-import { createSkillCheckTagRegex, parseSkillCheckTagBody, type RulesetDefinition } from "@marinara-engine/shared";
+import {
+  createSkillCheckTagRegex,
+  parseSkillCheckTagBody,
+  rulesetEntryNameColumn,
+  rulesetEntryNamed,
+  type RulesetCatalogEntriesById,
+  type RulesetDefinition,
+  type RulesetSheetBuild,
+} from "@marinara-engine/shared";
 
 const PAYS =
   "(?:spend(?:ing)?|us(?:e|ing)|burn(?:ing)?|pay(?:ing)?|invok(?:e|ing)|call(?:ing)? (?:up)?on|push(?:ing)?)(?!\\p{L})";
@@ -83,6 +91,68 @@ export function withAskedBuy(content: string, definition: RulesetDefinition, sai
     done = true;
     return tag.replace(/\s*\]$/u, buy ? ` buy="${buy}"]` : ` spend="${spend}"]`);
   });
+}
+
+/**
+ * The reply with the power the player says they use paid for, where it tells the use and left it off: "you draw on the
+ * last of your Gnosis", and the sheet kept it (Sonnet Werewolf playtests N45 and N49, 2026-12-31). On the player's own
+ * check where the power helps one, else as a sheet command. Told as something else, or refused, it is left alone.
+ */
+export function withAskedUse(
+  content: string,
+  definition: RulesetDefinition,
+  build: RulesetSheetBuild,
+  catalogs: RulesetCatalogEntriesById,
+  said: string,
+  player: string,
+): string {
+  const prose = content.replace(/\[[^\]]*\]/gu, " ").toLowerCase();
+  for (const { list } of definition.combat?.abilities ?? []) {
+    const rows = build.lists?.[list];
+    const declared = definition.sheet.lists.find((one) => one.id === list);
+    const column = declared && rulesetEntryNameColumn(definition, declared);
+    if (!Array.isArray(rows) || !column) continue;
+    for (const row of rows) {
+      const name = (row as Record<string, unknown> | null)?.[column];
+      if (typeof name !== "string" || !name.trim()) continue;
+      const words = name.match(/\p{L}{4,}/gu) ?? [];
+      if (!words.length || !pays(said, words, words[0]!)) continue;
+      const found = rulesetEntryNamed(definition, build, catalogs, name);
+      const mechanics = found.ok ? found.entry.mechanics : undefined;
+      const pools = (mechanics?.cost ?? []).map(
+        ({ pool }) => definition.sheet.live.pools.find(({ id }) => id === pool)?.label ?? pool,
+      );
+      if (!mechanics || !pools.length) continue;
+      const lower = name.trim().toLowerCase();
+      if (!prose.includes(lower) && !pools.some((pool) => prose.includes(pool.toLowerCase()))) return content;
+      // Paid for already, by its name or out of its pool.
+      const paid = [...content.matchAll(/\[(?:sheet|skill_check):[^\]]*\]/giu)].some(
+        ([tag]) =>
+          tag.toLowerCase().includes(lower) ||
+          (/\s(?:spend|buy|use)\s*=|\bop\s*=\s*"?(?:spend|use)\b/iu.test(tag) &&
+            (mechanics.cost ?? []).some(
+              ({ pool }, at) => named(tag, pool) || tag.toLowerCase().includes(pools[at]!.toLowerCase()),
+            )),
+      );
+      if (paid) return content;
+      const own = player.trim().toLowerCase();
+      if (mechanics.check) {
+        let done = false;
+        const checked = content.replace(createSkillCheckTagRegex(), (tag: string, body: string | undefined) => {
+          const who = parseSkillCheckTagBody(body ?? "", { bare: true })
+            ?.who?.trim()
+            .toLowerCase();
+          if (done || (who && who !== own && who !== "player" && !own.startsWith(`${who} `))) return tag;
+          if (/\s(?:use|buy|spend|total|result|rolls)\s*=/iu.test(tag)) return tag;
+          done = true;
+          return tag.replace(/\s*\]$/u, ` use="${name.trim()}"]`);
+        });
+        if (done) return checked;
+      }
+      return `${content.trimEnd()}\n[sheet: who="${player.trim()}" op="use" name="${name.trim()}"]`;
+    }
+  }
+  return content;
 }
 
 /**

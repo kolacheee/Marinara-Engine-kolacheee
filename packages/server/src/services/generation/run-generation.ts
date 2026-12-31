@@ -1268,7 +1268,8 @@ import {
   resolveGameRuleset,
   type ResolvedGameRuleset,
 } from "../game/ruleset-registry.service.js";
-import { withAskedBuy, withPaidCheckOnce } from "../game/asked-buys.js";
+import { withAskedBuy, withAskedUse, withPaidCheckOnce } from "../game/asked-buys.js";
+import { liveWithShapesTold } from "../game/shapes-told.js";
 import { withTightGmTags } from "../game/gm-tag-spacing.js";
 import { createGameChanceStreamFilter } from "../game/chance-stream-filter.js";
 import {
@@ -12066,6 +12067,35 @@ export function createGenerationRunner(
             if (paid) fullResponse = withPaidCheckOnce(paid, sheets.playerName ?? "");
           }
 
+          // So does a power they say they use, and a shape the reply changes into is the one its rolls are thrown in.
+          let turnShapes: (live: RulesetLiveStates | null) => RulesetLiveStates | null = (live) => live;
+          if (
+            chatMode === "game" &&
+            !input.impersonate &&
+            chatMeta.gameRuleset &&
+            fullResponse.trim() &&
+            !input.continueMessageId
+          ) {
+            const sheets = await loadGameRulesetSheetContext(
+              db,
+              input.chatId,
+              turnGameRuleset,
+              input.regenerateMessageId,
+            );
+            if (sheets) {
+              const catalogs = (turnRulesetCatalogs ??= await loadTurnRulesetCatalogs(sheets, fullResponse, {
+                force: true,
+              }));
+              const own = sheets.cards.find((card) => card.name === sheets.playerName);
+              const said = (await gameRepliesBefore(db, input.chatId, input.regenerateMessageId ?? null)).player ?? "";
+              // (a fight the story tells pays for its own moves)
+              if (own && said && !(await gameTellsFights(chatMeta)))
+                fullResponse = withAskedUse(fullResponse, sheets.definition, own.build, catalogs, said, own.name);
+              const reply = fullResponse;
+              turnShapes = (live) => liveWithShapesTold(sheets, live, catalogs, reply) ?? live;
+            }
+          }
+
           // One-request dice: the chance pass, branch arm (#6215)
           // One session per turn, two insertion points. This is the first: before spatial
           // extraction and before the package-verb strip, so a discarded half's commands are
@@ -12091,7 +12121,7 @@ export function createGenerationRunner(
                       loadSkillCheckModifierContext(
                         db,
                         input.chatId,
-                        await turnStartRulesetLive(),
+                        turnShapes(await turnStartRulesetLive()),
                         input.regenerateMessageId,
                       ),
                     ),
@@ -12199,8 +12229,8 @@ export function createGenerationRunner(
                     db,
                     input.chatId,
                     gameChanceSession?.spentLive
-                      ? { ...(await turnStartRulesetLive()), ...gameChanceSession.spentLive }
-                      : await turnStartRulesetLive(),
+                      ? { ...turnShapes(await turnStartRulesetLive()), ...gameChanceSession.spentLive }
+                      : turnShapes(await turnStartRulesetLive()),
                     input.regenerateMessageId,
                   ),
                 ),

@@ -33,9 +33,10 @@ export function rulesetSheetWithAlways(
     const added = source.always!.flatMap(({ entry: ref, who }) => {
       if (held.has(ref) || (who && resolveRulesetValueRef(definition, build, who, evaluated) <= 0)) return [];
       const [catalogId, entryId] = ref.split("/") as [string, string];
-      const entry = definition.catalogs
-        ?.find((catalog) => catalog.id === catalogId)
-        ?.entries?.find((one) => one.id === entryId);
+      // (a screen has the definition without its catalogs' entries, and reads those by themselves)
+      const entry = (
+        definition.catalogs?.find((catalog) => catalog.id === catalogId)?.entries ?? catalogs[catalogId]
+      )?.find((one) => one.id === entryId);
       if (!entry || (only && !only(entry))) return [];
       if (!read[catalogId]?.some((one) => one.id === entryId)) read[catalogId] = [...(read[catalogId] ?? []), entry];
       return rowsFromCatalogEntry(catalogId, entry).flatMap((one) => (one.list === source.list ? [one.row] : []));

@@ -1,3 +1,4 @@
+import { useQueries } from "@tanstack/react-query";
 import { useMemo } from "react";
 import {
   defaultRulesetSheetBuild,
@@ -11,6 +12,7 @@ import {
   type RulesetDefinition,
 } from "@marinara-engine/shared";
 import { useTranslation as useUiTranslation } from "react-i18next";
+import { rulesetCatalogQuery } from "../../../hooks/use-capability-packages";
 import { useGameRuleset } from "../../../hooks/use-game-ruleset";
 import { useSettingWords } from "../../../hooks/use-setting-words";
 import { useRulesetDefinitionText } from "../../../hooks/use-ruleset-text";
@@ -51,12 +53,27 @@ function Skills({
   const { t } = useSettingWords();
   const { t: localizeUi } = useUiTranslation();
   const text = useRulesetDefinitionText(definition);
+  // The shapes the ruleset lets everybody like them take stand on no sheet, and their words are in its catalogs.
+  const given = useMemo(
+    () => [
+      ...new Set(
+        (definition.combat?.abilities ?? []).flatMap(({ always }) =>
+          (always ?? []).map(({ entry }) => entry.split("/")[0]!),
+        ),
+      ),
+    ],
+    [definition],
+  );
+  const catalogs = useQueries({
+    queries: given.map((catalog) => rulesetCatalogQuery(definition.id, catalog, definition.version)),
+    combine: (results) => results.map(({ data }) => data?.entries),
+  });
   const { skills, lists } = useMemo(() => {
     const build = readRulesetSheetEnvelope(definition, sheet)?.build ?? defaultRulesetSheetBuild(definition);
     const evaluated = evaluateRulesetSheet(definition, build);
     const named = rulesetSkillsWorthNaming(definition, evaluated);
-    // The shapes the ruleset lets everybody like them take stand on no sheet.
-    const shown = rulesetSheetWithAlways(definition, build, {}, (entry) => !!rulesetShapeOf(definition, entry)).build;
+    const read = Object.fromEntries(given.map((catalog, at) => [catalog, catalogs[at] ?? []]));
+    const shown = rulesetSheetWithAlways(definition, build, read, (entry) => !!rulesetShapeOf(definition, entry)).build;
     return {
       skills: definition.sheet.skills
         .filter((skill) => named.has(skill.id))
@@ -71,7 +88,7 @@ function Skills({
         .map((list) => ({ list, rows: rulesetListRowsShown(definition, list.id, shown.lists?.[list.id]) }))
         .filter(({ rows }) => Array.isArray(rows) && rows.length > 0),
     };
-  }, [definition, sheet]);
+  }, [definition, sheet, given, catalogs]);
   return (
     <RulesetTextContext.Provider value={text}>
       {skills.length ? (

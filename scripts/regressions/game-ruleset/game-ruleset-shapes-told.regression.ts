@@ -6,11 +6,14 @@
 import assert from "node:assert/strict";
 import {
   applySheetCommandTags,
+  RULESET_CATALOG_ROW_KEY,
   rulesetRestNamed,
   rulesetSheetBuildSchema,
   type RulesetLiveStates,
 } from "../../../packages/shared/src/index.js";
 import { combatDirectorRoundsSchema } from "../../../packages/shared/src/schemas/combat-director.schema.js";
+import { withAskedUse } from "../../../packages/server/src/services/game/asked-buys.js";
+import { liveWithShapesTold } from "../../../packages/server/src/services/game/shapes-told.js";
 import { fiveEText, parsed } from "../fixtures/ruleset-harness.js";
 
 const doc = JSON.parse(fiveEText) as Record<string, any>;
@@ -67,6 +70,27 @@ assert.deepEqual((live.ada as any).conditions, ["bear"], "one shape at a time");
 tell('[sheet: op="condition" condition="Wolf shape" state="on"]');
 assert.deepEqual((live.ada as any).conditions, ["wolf"], "by its condition too");
 assert.match(tell('[sheet: op="use" name="Turn into a fish"]'), /unknown-entry/u);
+
+// A roll after it in the same reply is thrown in the new shape, which is not paid for there (playtest N49).
+const party = { definition, packageId: null, cards: [{ name: "Ada", build }], playerName: "Ada" };
+const rolled = (content: string) => (liveWithShapesTold(party, {}, {}, content)?.ada as any)?.conditions;
+const turn = '[sheet: op="use" name="Turn into a bear"]';
+const check = '[skill_check: skill="Athletics" dc="12"]';
+assert.deepEqual(rolled(`${turn} ${check}`), ["bear"]);
+assert.equal((liveWithShapesTold(party, {}, {}, `${turn} ${check}`)?.ada as any).pools, undefined);
+assert.equal(rolled(`${check} ${turn}`), undefined);
+
+// A power the player says they use is paid for where the reply told it and left it off (playtests N45 and N49).
+const rows = [{ name: "Turn into a wolf", [RULESET_CATALOG_ROW_KEY]: "shapes/wolf" }];
+const holder = rulesetSheetBuildSchema.parse({ fields: { level: 5 }, lists: { [list.id]: rows } });
+const shelf = { shapes: definition.catalogs!.find((one) => one.id === "shapes")!.entries! };
+const asked = (content: string, said: string) => withAskedUse(content, definition, holder, shelf, said, "Ada");
+const told = "You turn into a wolf.";
+const paid = '[sheet: who="Ada" op="use" name="Turn into a wolf"]';
+assert.equal(asked(told, "I use Turn into a wolf."), `${told}\n${paid}`);
+assert.equal(asked(`${told} ${paid}`, "I use Turn into a wolf."), `${told} ${paid}`, "paid for already");
+assert.equal(asked(told, "I won't use Turn into a wolf."), told);
+assert.equal(asked("Nothing happens.", "I use Turn into a wolf."), "Nothing happens.");
 
 assert.equal(rulesetRestNamed(definition, "A night's sleep")?.id, doc.rests[0].id);
 assert.equal(rulesetRestNamed(definition, "Until the sun is up")?.id, doc.rests[1].id);
