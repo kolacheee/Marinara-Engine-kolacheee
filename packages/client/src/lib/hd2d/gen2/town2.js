@@ -77,7 +77,12 @@ export function generate(spec) {
   // the north-south road: a grown town's wanders a cell now and then (never across the market rows)
   // an eastern post town (eastern panel 2026-12-31): one long street with a right-angle kink at each end, where the highway entered
   const kinks = pf.setting === 'eastern' && pf.basis === 'road' ? [H - 10, 9] : [];
-  { let x = cx; for (let y = H - 1; y >= 0; y--) { if (kinks.includes(y)) { const nx = cl(x + (y === kinks[0] ? 8 : -8), 6, W - 7 - mw); G.line(Math.min(x, nx), y - mw + 1, Math.max(x, nx) + mw - 1, y - mw + 1, mw, K.MAIN); x = nx; } else if (!pf.planted && Math.abs(y - cy) > 10 && y > 12 && y < H - 12 && y % 7 === 0 && r() < .5 && !(seaY > 0 && y >= seaY - 4) && !(riverY > 0 && Math.abs(y - riverY) < 5)) { const nx = cl(x + pick([-1, 1]), 6, W - 7 - mw); G.line(Math.min(x, nx), y, Math.max(x, nx) + mw - 1, y, 1, K.MAIN); x = nx; }
+  // panels r6-r8 2026-12-31 (every setting: straight streets meeting at right angles): a grown town's north road bends once each side of the market,
+  // three cells over three rows well clear of it, and comes back to the crossing where the plan put it
+  const bendRows = new Map(); let bendS = 0;
+  if (!pf.planted && !kinks.length) { const sb = rngOf(seed * 71 + 3); for (const [y0, side] of [[cy - 12 - Math.floor(sb() * 6), 'n'], [cy + 12 + Math.floor(sb() * 6), 's']]) { const d = sb() < .5 ? -1 : 1;
+      if (y0 < 9 || y0 > H - 9 || (seaY > 0 && y0 >= seaY - 6) || (riverY > 0 && Math.abs(y0 - riverY) < 7)) continue; if (side === 's') bendS = d; for (let t = 0; t < 3; t++) bendRows.set(y0 - t, d); } }
+  { let x = cl(cx - 3 * bendS, 6, W - 7 - mw); for (let y = H - 1; y >= 0; y--) { if (bendRows.has(y)) { const nx = cl(x + bendRows.get(y), 6, W - 7 - mw); G.line(Math.min(x, nx), y, Math.max(x, nx) + mw - 1, y, 1, K.MAIN); x = nx; } else if (kinks.includes(y)) { const nx = cl(x + (y === kinks[0] ? 8 : -8), 6, W - 7 - mw); G.line(Math.min(x, nx), y - mw + 1, Math.max(x, nx) + mw - 1, y - mw + 1, mw, K.MAIN); x = nx; } else if (!pf.planted && Math.abs(y - cy) > 10 && y > 12 && y < H - 12 && y % 7 === 0 && r() < .5 && !(seaY > 0 && y >= seaY - 4) && !(riverY > 0 && Math.abs(y - riverY) < 5)) { const nx = cl(x + pick([-1, 1]), 6, W - 7 - mw); G.line(Math.min(x, nx), y, Math.max(x, nx) + mw - 1, y, 1, K.MAIN); x = nx; }
       ns[y] = x; if (pf.basis === 'fishing' && y > cy) continue; if (pf.basis === 'port' && y >= seaY - 2) continue; for (let j = 0; j < mw; j++) G.lay(x + j, y, K.MAIN); } }
   // panel round 3 (2026-12-31: every seed was the same crossroads): one village in three is a street village, its green on the one street
   const streetVillage = !pf.planted && pf.basis === 'market' && pf.rank === 0 && seedPick(2) < .33; P.streetVillage = streetVillage;
@@ -85,7 +90,15 @@ export function generate(spec) {
   // the plan's shape by seed (town panel 2026-12-31: every town was the same crossroads): a market or mining town is a
   // T where the cross road ends at the north road one time in three, coming in from the west or the east
   const tee = !pf.planted && (pf.basis === 'market' || pf.basis === 'mining') && seedPick(4) < .36 ? (rngOf(seed * 67 + 5)() < .5 ? 'w' : 'e') : null; P.tee = tee;
-  if (ew) { const cxx = ns[cy] ?? cx; if (tee === 'w') G.line(0, cy, cxx + mw - 1, cy, ew, K.MAIN); else if (tee === 'e') G.line(cxx, cy, W - 1, cy, ew, K.MAIN); else G.line(0, cy, W - 1, cy, ew, pf.basis === 'fishing' ? K.STREET : K.MAIN); }
+  // the cross road steps aside two cells some way out on each side the same way (panels r6-r8 2026-12-31)
+  if (ew) { const cxx = ns[cy] ?? cx, kk = pf.basis === 'fishing' ? K.STREET : K.MAIN, sw = rngOf(seed * 73 + 11), wet = (y) => (seaY > 0 && y >= seaY - 5) || (riverY > 0 && Math.abs(y - riverY) < 5);
+    const oW = pf.planted || pf.basis === 'fishing' || pf.basis === 'port' ? 0 : sw() < .5 ? -2 : 2, oE = pf.planted || pf.basis === 'fishing' || pf.basis === 'port' ? 0 : sw() < .5 ? -2 : 2;
+    const bxW = Math.max(4, cxx - 12 - Math.floor(sw() * 6)), bxE = Math.min(W - 6, cxx + mw + 11 + Math.floor(sw() * 6));
+    const arm = (x0, x1, o, bx, west) => { if (!o || wet(cy + o) || cy + o < 4 || cy + o > H - 5) { G.line(x0, cy, x1, cy, ew, kk); return; }
+      if (west) { G.line(0, cy + o, bx, cy + o, ew, kk); G.line(bx, Math.min(cy, cy + o), bx, Math.max(cy, cy + o), ew, kk); G.line(bx, cy, x1, cy, ew, kk); }
+      else { G.line(x0, cy, bx, cy, ew, kk); G.line(bx, Math.min(cy, cy + o), bx, Math.max(cy, cy + o), ew, kk); G.line(bx, cy + o, W - 1, cy + o, ew, kk); } };
+    if (tee !== 'e') arm(0, cxx + mw - 1, oW, bxW, true);
+    if (tee !== 'w') arm(cxx, W - 1, oE, bxE, false); }
   if (pf.basis === 'port') G.line(0, seaY - 3, W - 1, seaY - 3, 1, K.QUAY), G.line(0, seaY - 2, W - 1, seaY - 2, 2, K.QUAY);
   cx = ns[cy]; }
   P.cross = [cx + 1, cy];
