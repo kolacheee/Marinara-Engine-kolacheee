@@ -99,7 +99,7 @@ export function generate(spec) {
     scrap: { parish: 1, brewhouse: 1, almshouse: 0, friary: 0, shambles: 1, tannery: 1, courtinn: 1 }, eastern: { parish: 2, brewhouse: 2, almshouse: 1 } }[pf.setting];
   const capped = (list) => { if (!CAP) return list; const n = {}; return list.filter((b) => { const c = CAP[b.type]; if (c === undefined) return true; n[b.type] = (n[b.type] || 0) + 1; return n[b.type] <= c; }); };
   // every 1920s village raised a war memorial too (1920s panel r3 2026-12-31): the market cross slot carries it at rank 0
-  const withMemorial = (list) => pf.setting === 'twenties' && !list.some((b) => b.type === 'marketcross' || b.type === 'markethouse') ? [...list, { type: 'marketcross' }] : list;
+  const withMemorial = (list) => pf.setting === 'twenties' && !list.some((b) => b.type === 'marketcross') ? [...list, { type: 'marketcross' }] : list;
   const specs = (spec.buildings || withMemorial(capped(gm.counts(pf, r)))).map((b) => gm.spec(b.type, b.variant));
   // What the story says stands beside what (fork, a world `stands` fact: "the inn by the church"): that building
   // gets a strong need to stand by the other's role (its own spread-out need dropped), placed no earlier than the
@@ -132,8 +132,9 @@ export function generate(spec) {
   G.town = R;
 
   // ---------------- the market place ----------------
-  // and a market town one time in three holds its market in a widened main street (the English street market), not a square off the crossing
-  const M0 = gm.market(pf), M = !pf.planted && pf.basis === 'market' && pf.rank >= 1 && !B0 && seedPick(3) < .35 ? { shape: 'lens', len: [12, 14, 16, 18][pf.rank], wmax: [7, 9, 11, 13][pf.rank] } : M0;
+  // and a market town one time in three holds its market in a widened main street (the English street market), not a square off the crossing;
+  // an eastern town always does (eastern panel r3 2026-12-31: no piazza; stalls under the eaves of a widened market street, the drum tower at the crossing)
+  const M0 = gm.market(pf), M = !pf.planted && pf.basis === 'market' && pf.rank >= 1 && !B0 && (seedPick(3) < .35 || pf.setting === 'eastern') ? { shape: 'lens', len: [12, 14, 16, 18][pf.rank], wmax: [7, 9, 11, 13][pf.rank] } : M0;
   if (B0) P.market = B0.market; else
   { let x0, y0, x1, y1;
     if (M.shape === 'lens') { const L = M.len; y0 = cl(cy - (L >> 1), guard + 2, H - guard - L - 2); y1 = y0 + L - 1; x0 = 1e4; x1 = -1;
