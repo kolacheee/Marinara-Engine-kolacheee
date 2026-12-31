@@ -12,6 +12,7 @@ import {
   withRulesetPlanMemoIn,
   rulesetBuilderAbilityIds,
   rulesetBuilderAllocations,
+  rulesetBuilderSettleSpending,
   rulesetBuilderSpending,
   rulesetBuilderSpendAction,
   rulesetBuilderAbilitySlots,
@@ -505,7 +506,14 @@ export function RulesetSheetBuilder({
       { ...next, describing: next.describing ?? describing },
       catalogs,
     );
-    onApply(applied.build, applied.state);
+    // What was bought before an earlier choice changed its price is priced again; a character being described is not.
+    const settled =
+      applied.state.describing || !applied.state.spending
+        ? applied.state
+        : rulesetBuilderSettleSpending(definition, applied.build, applied.state, catalogs);
+    const last =
+      settled === applied.state ? applied : applyRulesetBuilder(definition, applied.build, settled, catalogs);
+    onApply(last.build, last.state);
   };
   const infoBaseId = useId();
 

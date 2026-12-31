@@ -1157,12 +1157,32 @@ export function rulesetCheckModifierFor(
   const attack = !target || target.type === "ability" ? rulesetAttackBonusFor(ruleset, skill, who) : undefined;
   if (attack !== undefined) return attack;
   if (who) {
-    // A name that matches nobody (or two cards at once) is a stranger: no modifier at all.
+    // A name that matches nobody (or two cards at once) is a stranger: no modifier at all where one is added.
     const named = ruleset.sheets.get(rulesetNamedKey(ruleset, who));
-    return named ? rulesetCheckModifier(named, target) : 0;
+    return named ? rulesetCheckModifier(named, target) : (strangerSkill(ruleset, who)?.value ?? 0);
   }
   const player = ruleset.playerKey ? ruleset.sheets.get(ruleset.playerKey) : undefined;
   return rulesetCheckModifier(player ?? ruleset.blank, target);
+}
+
+/**
+ * What somebody without a sheet (a doctor of the story) is as good as, where dice or a chance come only from a sheet: the
+ * player's own best skill. With none, a clinic doctor threw difficulty dice alone and could never succeed (Sonnet Genesys
+ * playtest, 2026-12-31). A roll that adds a number (`dice-sum`) stays neutral at 0, and a name two cards share is nobody's.
+ */
+function strangerSkill(
+  ruleset: SkillCheckRulesetContext,
+  who?: string,
+): { sheet: EvaluatedRulesetSheet; target: RulesetCheckTarget; value: number } | undefined {
+  if (!who || ruleset.definition.resolution.kind === "dice-sum") return undefined;
+  const key = rulesetNamedKey(ruleset, who);
+  if (ruleset.sheets.has(key) || ruleset.ambiguous?.has(key)) return undefined;
+  const sheet = (ruleset.playerKey ? ruleset.sheets.get(ruleset.playerKey) : undefined) ?? ruleset.blank;
+  const rated = ruleset.definition.sheet.skills.map(({ id, label }) => {
+    const target: RulesetCheckTarget = { type: "skill", id, label };
+    return { sheet, target, value: rulesetCheckModifier(sheet, target) };
+  });
+  return rated.length ? rated.reduce((best, one) => (one.value > best.value ? one : best)) : undefined;
 }
 
 /** What the sheet's own `resolution.adjust` adds to or takes off `who`'s check (or the player's), on
@@ -1618,9 +1638,10 @@ function resolveRulesetSkillCheck(
   }
   const rollerSheet =
     (rollerKey ? ruleset.sheets.get(rollerKey) : undefined) ?? (request.who ? undefined : ruleset.blank);
+  const stranger = strangerSkill(ruleset, request.who);
   const symbolRatings =
-    resolution.kind === "symbol-pool" && rollerSheet
-      ? rulesetSymbolPoolRatings(definition, rollerSheet, target)
+    resolution.kind === "symbol-pool" && (rollerSheet ?? stranger)
+      ? rulesetSymbolPoolRatings(definition, rollerSheet ?? stranger!.sheet, stranger?.target ?? target)
       : { ability: 0, rank: 0, bonusDice: 0 };
   const purchaseBase =
     resolution.kind === "symbol-pool"

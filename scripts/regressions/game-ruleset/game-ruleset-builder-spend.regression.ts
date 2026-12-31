@@ -6,6 +6,7 @@ import {
   defaultRulesetSheetBuild,
   parseRulesetDefinition,
   readRulesetBuilderState,
+  rulesetBuilderSettleSpending,
   rulesetBuilderSpending,
   rulesetBuilderSpendAction,
   rulesetBuilderRemaining,
@@ -240,6 +241,13 @@ assert.equal(
 assert.equal(pools()[0]!.rows.find((row) => row.offer.id === "background_value")!.preview, 25);
 assert.ok(pools()[0]!.invalid);
 assert.ok(pools()[0]!.canReprice);
+const settledState = rulesetBuilderSettleSpending(definition, result.build, result.state, catalogs);
+assert.equal(
+  settledState.spending!.occupation!.background_value![0]!.paid,
+  25,
+  "the builder prices it again by itself",
+);
+assert.equal(rulesetBuilderSettleSpending(definition, result.build, settledState, catalogs), settledState);
 act("occupation", "background_value", "reprice");
 assert.equal(result.state.spending!.occupation!.background_value![0]!.paid, 25);
 assert.equal(result.build.fields.background_value, 7);
