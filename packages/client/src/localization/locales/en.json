@@ -22062,6 +22062,7 @@
   "ui.game.gamesurfacecomponent.interruptChoices": "Interruption attempts can go badly depending on the situation. Force interrupt cuts in cleanly without telling the GM it was an interrupt. Try to interrupt is an in-fiction attempt that the GM may resist.",
   "ui.game.gamesurfacecomponent.inventoryBuyRefused": "{{item}} was not bought: {{why}}",
   "ui.game.gamesurfacecomponent.inventoryRefusedBecause.cannotAfford": "there is not enough money.",
+  "ui.game.gamesurfacecomponent.inventoryRefusedBecause.cannotAffordPrice": "it costs {{price}}, and there is not enough money.",
   "ui.game.gamesurfacecomponent.inventoryRefusedBecause.cursed": "nobody will buy a cursed item.",
   "ui.game.gamesurfacecomponent.inventoryRefusedBecause.noMarket": "there is no market here.",
   "ui.game.gamesurfacecomponent.inventoryRefusedBecause.noneHeld": "you aren't carrying any.",

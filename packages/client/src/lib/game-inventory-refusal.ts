@@ -25,7 +25,7 @@ const SAID = new Set([
 /** The message and reason keys for a refused buy or sale, or null for anything else. A sale an honest
  *  buyer saw through is told by the fake's own notice. */
 export function gameInventoryRefusalKeys(
-  update: Pick<ResolvedInventoryTag, "action" | "ok" | "reason" | "revealed">,
+  update: Pick<ResolvedInventoryTag, "action" | "ok" | "reason" | "revealed"> & { price?: string },
 ): { message: string; reason: string } | null {
   if (update.ok || (update.action !== "buy" && update.action !== "sell")) return null;
   if (update.action === "sell" && update.revealed) return null;
@@ -33,7 +33,9 @@ export function gameInventoryRefusalKeys(
   if (update.action === "buy" && update.reason === "held") return null;
   // (a sale is refused because nobody buys it, never because nobody sells it)
   const why = update.action === "sell" && update.reason === "unknown-item" ? "not-bought" : update.reason;
-  const reason = why && SAID.has(why) ? why : "other";
+  const known = why && SAID.has(why) ? why : "other";
+  // What it costs is said where it is known: "there is not enough money" left the player guessing.
+  const reason = known === "cannot-afford" && update.price ? "cannot-afford-price" : known;
   return {
     message: `ui.game.gamesurfacecomponent.${update.action === "buy" ? "inventoryBuyRefused" : "inventorySellRefused"}`,
     // Locale keys are camel case: "not-here" is told by `notHere`.

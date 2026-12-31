@@ -133,7 +133,8 @@ const onlyPastMidnight = (content: string) => {
 const upInTheNight = (content: string) =>
   /\[world:[^\]]*\bhours\s*=/iu.test(content) &&
   !PARTY_SLEEPS.test(content) &&
-  /\b(?:0?[1-4][:.][0-5]\d(?: ?a\.?m\b| in the morning\b)|0[0-4]:[0-5]\d\b)/iu.test(
+  // (or in words, "Two in the morning", or with nobody having slept: playtest N54)
+  /\b(?:0?[1-4][:.][0-5]\d(?: ?a\.?m\b| in the morning\b)|0[0-4]:[0-5]\d\b|(?:one|two|three|four|[1-4])(?: o['’]clock)? in the morning\b|(?:neither|nobody|no one|none|never|not|without)\b[^.!?\n]{0,30}\b(?:slept|sleep|sleeping)\b)/iu.test(
     content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " "),
   );
 
@@ -170,9 +171,9 @@ export function storyNewDayLag(
   clock: { day: number; hour: number; minute: number },
   rested = false,
 ): number {
-  if (from.hour < (rested ? 17 : 5) || ![...content.matchAll(NEW_DAY)].length || upInTheNight(content)) return 0;
-  // (only ten minutes past midnight, the clock is right as it is)
-  if (clock.day !== from.day && onlyPastMidnight(content)) return 0;
+  if (from.hour < (rested ? 17 : 5) || ![...content.matchAll(NEW_DAY)].length) return 0;
+  // (only ten minutes past midnight, or a night on the road, the clock is right as it is)
+  if (clock.day !== from.day && (onlyPastMidnight(content) || upInTheNight(content))) return 0;
   const small = clock.day === from.day + 1 && clock.hour < 5 && from.hour >= 12;
   if (clock.day !== from.day && !small) return 0;
   const morning = (small ? 0 : 1440) + 7 * 60 - clock.hour * 60 - clock.minute;

@@ -4187,7 +4187,7 @@ function GameSurfaceComponent({
               gain: false,
               text: localizeUi(refused.message, {
                 item: inventoryLabel(update.item, update.count),
-                why: localizeUi(refused.reason),
+                why: localizeUi(refused.reason, { price: update.price ?? "" }),
               }),
             },
           ];
