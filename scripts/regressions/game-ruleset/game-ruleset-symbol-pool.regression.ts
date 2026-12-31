@@ -290,7 +290,10 @@ try {
     dc: 0,
     who: "Stranger",
   });
-  assert.deepEqual(stranger.thrown, []);
+  assert.ok(
+    stranger.thrown!.length > 0,
+    "somebody without a sheet throws a pool of their own, not only the difficulty",
+  );
   const override = parsed(
     doc(
       (d) =>

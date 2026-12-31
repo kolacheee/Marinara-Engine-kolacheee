@@ -3707,6 +3707,47 @@ export function rulesetBuilderSpendAction(
   return { ...state, spending };
 }
 
+/**
+ * The state with what was bought priced again after an earlier choice changed what it costs or starts from: ranks bought
+ * before the career was picked stayed saved but inactive, and their points were gone from the sheet without a word (Sonnet
+ * Genesys playtest, 2026-12-31). A rank that no longer fits under its top is given back. A pool that still can't pay, or
+ * holds something this character may not take, is left for the player to repair.
+ */
+export function rulesetBuilderSettleSpending(
+  definition: RulesetDefinition,
+  build: RulesetSheetBuild,
+  state: RulesetBuilderState,
+  catalogs: RulesetCatalogEntriesById,
+): RulesetBuilderState {
+  let settled = state;
+  for (const { id, rows, invalid } of rulesetBuilderSpending(definition, build, state, catalogs)) {
+    if (!invalid || rows.some((row) => row.unavailable && row.purchases.length)) continue;
+    let tried = settled;
+    for (let left = rows.reduce((sum, row) => sum + row.purchases.length, 0); left >= 0; left--) {
+      const pool = rulesetBuilderSpending(definition, build, tried, catalogs).find((one) => one.id === id);
+      if (!pool) break;
+      if (!pool.invalid || pool.canReprice) {
+        const spending = { ...tried.spending };
+        if (pool.invalid)
+          for (const row of pool.rows)
+            if (row.purchases.length) spending[row.stepId] = { ...spending[row.stepId], [row.offer.id]: row.repriced! };
+        settled = { ...tried, spending };
+        break;
+      }
+      const over = pool.rows.find((row) => row.purchases.length && row.repriced === null);
+      if (!over) break;
+      tried = {
+        ...tried,
+        spending: {
+          ...tried.spending,
+          [over.stepId]: { ...tried.spending?.[over.stepId], [over.offer.id]: over.purchases.slice(0, -1) },
+        },
+      };
+    }
+  }
+  return settled;
+}
+
 /** One starting value an initialize step writes (Capability API 1.158). */
 export interface RulesetBuilderInitializeRow {
   field: string;
