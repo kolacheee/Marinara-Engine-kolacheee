@@ -116,14 +116,27 @@ const OUT_ALWAYS =
 /** A name whose last word is a road, a bridge or a field, when the reply also put it on the map as a new place joined to
  *  where the party was and told a walk of half an hour or more: "Upland Road" (forty minutes uphill) and "Old Toll Bridge"
  *  were the town's streets on screen (playtest N25, 2026-12-31). A street merely named stays a street. */
-const OUT_TOLD = /\b(?:road|highway|causeway|bridge|gap|stile|copse|meadow|pasture|common|fields?|downs|wold|fell|tor)$/iu;
+const OUT_TOLD =
+  /\b(?:road|highway|causeway|bridge|gap|stile|copse|meadow|pasture|common|fields?|downs|wold|fell|tor)$/iu;
+/** What stands inside a town by its name, wherever the party said it was going. */
+const IN_TOWN =
+  /\b(?:inn|tavern|alehouse|pub|bar|hotel|hostel|house|hall|shop|stores?|smithy|forge|market|square|street|lane|row|alley|yard|court|courtyard|church|chapel|temple|shrine|cathedral|abbey|gate|gatehouse|quarter|ward|district|docks?|quay|wharf|harbou?r|pier|station|barracks|palace|castle|guild|guildhall|baths|library|school|college|warehouse|room|office|clinic|hospital|arms|head)s?$/iu;
+/** Whether the player says the party leaves: by a road, out of the town, through its gate. */
+const SETS_OUT =
+  /\b(?:leaves?|leaving|departs?|sets? (?:out|off|forth)|heads? (?:out|off)|(?:rides?|walks?|goes|go|drives?|marche?s?) out|takes? to|travels?|journeys?)\b[^.!?\n]{0,60}?\b(?:roads?|track|trail|highway|gates?|wilds?|countryside|north|south|east|west|(?:town|city|village|settlement)(?! (?:hall|square|guard|watch|market|gaol|jail)))\b/iu;
+/** Whether a turn took the party out of its town whatever it calls the place it came to: the player set out, and the reply
+ *  was one of travel (D&D playtest N32, 2026-12-31: "I leave by the King's Road" came to "Third Mile", forty-five minutes
+ *  on, and the road's fight stood on the market square). */
+export const worldSetOut = (said: string, reply: string): boolean =>
+  /\[state:\s*travel_rest\s*\]/iu.test(reply) && SETS_OUT.test(said);
 /** How much of a day a walk out to such a place takes at the least: half an hour. */
 const OUT_SITE_DAYS = 0.02;
 /** Whether a place's name says by itself that it lies outside every settlement: a road out, a wood, a moor. */
 export const worldOutThere = (name: string): boolean => OUT_THERE.test(name.trim());
 /** Whether a name is one of those, or of a farm, a watchtower or a bend in the road, which a walk out has to lead to. The
  *  story puts them on the map under the town it set out from, and they are still no part of it. */
-export const worldOutSite = (name: string): boolean => worldOutThere(name) || OUT_SITE.test(name.trim()) || OUT_ALWAYS.test(name.trim());
+export const worldOutSite = (name: string): boolean =>
+  worldOutThere(name) || OUT_SITE.test(name.trim()) || OUT_ALWAYS.test(name.trim());
 /** The time a walk out took as the reply's place tags tell it: "The road to the milestone" and then "The Fox Ford" are
  *  out of town though the reply wrote no hours (Sonnet D&D playtest, 2026-12-27: the card stayed on the capital). */
 export const worldOutDays = (days: number, told: readonly string[]): number =>
@@ -154,9 +167,17 @@ export function worldWildSpot(
   land?: { place: WorldPlace; towards: WorldPoint },
   /** The reply put the name on the map as a new place joined to the last ([map_update: new_location connected_to]). */
   joined = false,
+  /** The player set out of town in this turn (worldSetOut): any name that is no street or house of a town counts. */
+  setOut = false,
 ): WorldPoint | null {
   const n = name.trim();
-  if (!land && !OUT_THERE.test(n) && !OUT_ALWAYS.test(n) && !(days >= OUT_SITE_DAYS && (OUT_SITE.test(n) || (joined && OUT_TOLD.test(n))))) return null;
+  if (
+    !land &&
+    !OUT_THERE.test(n) &&
+    !OUT_ALWAYS.test(n) &&
+    !(days >= OUT_SITE_DAYS && (OUT_SITE.test(n) || (joined && OUT_TOLD.test(n)) || (setOut && !IN_TOWN.test(n))))
+  )
+    return null;
   const { world } = game;
   const grid = worldRoamGrid(game);
   const looks = worldGroundLooks(game);

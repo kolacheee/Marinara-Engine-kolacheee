@@ -424,6 +424,7 @@ import {
   gamePlaceTagBeginsDay,
   worldKitSize,
   worldRoadTold,
+  worldSetOut,
   worldPlaceByName,
   worldRoadTo,
   worldPlaceInForce,
@@ -13992,6 +13993,7 @@ export function createGenerationRunner(
                   worldRoadTold(turnWorld.world, fullResponse),
                   answeredGamePlaces([fullResponse]).flatMap(({ place }) => place.name ?? []),
                   mapJoinedTold(fullResponse, turnPlace.name),
+                  worldSetOut(input.userMessage ?? "", fullResponse),
                 );
               if (chatMode === "game" && turnWorld && turnPlace?.name)
                 await createOverworld(db).overworldMapArrives(input.chatId, turnPlace.name, turnWorld);
@@ -19734,7 +19736,10 @@ export async function stopGeneration(
 function mapJoinedTold(reply: string, name: string): boolean {
   const want = name.trim().toLowerCase();
   return [...reply.matchAll(/\[map_update:([^\]]*)\]/giu)].some(([, body]) => {
-    const at = /new_location="([^"]*)"/iu.exec(body ?? "")?.[1]?.trim().toLowerCase();
+    const at = /new_location="([^"]*)"/iu
+      .exec(body ?? "")?.[1]
+      ?.trim()
+      .toLowerCase();
     return at === want && /connected_to="[^"]+"/iu.test(body ?? "");
   });
 }

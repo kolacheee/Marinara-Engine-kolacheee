@@ -18,6 +18,7 @@ import {
   worldRoadPoint,
   worldLandEntered,
   worldLandNamed,
+  worldSetOut,
   worldWildSpot,
   worldRoadTo,
   worldRoadTold,
@@ -156,9 +157,22 @@ assert.ok(tested >= 1, "a big town was walked");
   {
     const near = worldWildSpot({ kit, world } as never, from.at, "First Milestone", 24 / 1440)!;
     const d = Math.hypot(near.x - from.at.x, near.y - from.at.y);
-    assert.ok(d <= Math.max(3, worldPlaceReach(from) + 0.7) + 1.5, `a short walk ends near the town (${d.toFixed(1)} cells)`);
+    assert.ok(
+      d <= Math.max(3, worldPlaceReach(from) + 0.7) + 1.5,
+      `a short walk ends near the town (${d.toFixed(1)} cells)`,
+    );
   }
   assert.ok(worldWildSpot({ kit, world } as never, from.at, "The scrub", 0));
+  // Out of the town by the player's own word, to a place whose name says nothing of it.
+  const out = (name: string, days: number, setOut: boolean) =>
+    worldWildSpot({ kit, world } as never, from.at, name, days, undefined, false, setOut);
+  assert.ok(out("Third Mile", 45 / 1440, true));
+  assert.equal(out("Third Mile", 45 / 1440, false), null);
+  assert.equal(out("Third Mile", 0, true), null, "no walk told");
+  assert.equal(out("The Blue Boar Inn", 45 / 1440, true), null);
+  assert.ok(worldSetOut("I leave by the King's Road.", "[state: travel_rest] The gate falls behind."));
+  assert.ok(!worldSetOut("I leave by the King's Road.", "The gate is shut."));
+  assert.ok(!worldSetOut("I leave the town hall and rest.", "[state: travel_rest]"));
   for (const site of [
     "Dunnet Farm",
     "Old Mill on the River Road",
