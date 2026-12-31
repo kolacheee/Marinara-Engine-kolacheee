@@ -17160,7 +17160,16 @@ const combatContestBaseSchema = z
      *  1.862): the one who tried to trip somebody falls instead. A plain failure does nothing. */
     onCriticalLoss: z
       .object({
-        appliesToActor: z.array(contestAppliesSchema).min(1).max(8).optional(),
+        // The one who tried is the condition's source too, so distance can't end it there (1.879).
+        appliesToActor: z
+          .array(
+            contestAppliesSchema.refine((entry) => !entry.endsAway, {
+              message: '"endsAway" ends a condition by the distance to whoever put it on, and here that is its holder',
+            }),
+          )
+          .min(1)
+          .max(8)
+          .optional(),
         /** The target's dying goes up by this much (Capability API 1.876), where dying is a value: first
          *  aid botched on the dying. Only on a contest with `targetDying`. */
         raisesDying: z.number().int().min(1).max(10).optional(),

@@ -1,5 +1,5 @@
 // ──────────────────────────────────────────────
-// Sheet commands the Engine refused in a turn, as one line for the narration
+// Sheet commands of a turn, as lines for the narration: the ones the Engine refused, and the wounds
 //
 // Its own module, so the Game surface reads it without loading the ruleset sheet and its editor
 // (GameRulesetSheet), which load only when a party sheet or character sheet shows (panel 4 #12).

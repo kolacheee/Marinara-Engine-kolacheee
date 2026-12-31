@@ -699,6 +699,7 @@ export function GameRulesetSheet({
   }, [definition.rests, resolved.pools]);
 
   // Read again whenever the sheet changes, since a spent slot or a used counter changes the offer.
+  // The asker is made anew with every render of the game, so what was changed is judged by the sheet itself.
   const settledForOffers = readOnly || inFight;
   // By what the sheet says, not by identity: the game screen builds these props anew on every refresh, and each one
   // asked the server again.

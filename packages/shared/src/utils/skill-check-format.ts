@@ -379,6 +379,8 @@ function serializeSkillCheckExtras(extras: SkillCheckTagExtras | undefined): str
       ).replace(/'/g, "%27")}"`,
     );
   }
+  if (extras.damage) parts.push(`damage="${serializeSheetWords(extras.damage, 80)}"`);
+  if (extras.dcLabel) parts.push(`dcLabel="${serializeSheetWords(extras.dcLabel, 40)}"`);
   if (extras.against) parts.push(`against="${extras.against}"`);
   if (extras.better) parts.push(`better="${serializeSkillCheckAttribute(extras.better)}"`);
   if (extras.tens != null && Number.isInteger(extras.tens) && extras.tens !== 0) {
