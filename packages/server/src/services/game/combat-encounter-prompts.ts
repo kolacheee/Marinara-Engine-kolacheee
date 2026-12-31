@@ -458,6 +458,7 @@ export function buildInitPrompt(
           : ""
       }\n`
     : `- items: the game's ruleset says what its own items do in a fight, so give no itemEffects.\n`;
+  inst += `- Give no two enemies the same name: of several of one kind, set each apart by one plain thing seen on it, in brackets after the name, such as "Goblin (Torn Ear)" and "Goblin (Red Hood)".\n`;
   inst += `- mechanics: use sparingly. Boss charge attacks should include interval, counterplay, effectType, and a matching dialogueCue with trigger "charge".\n`;
   inst += `- dialogueCues: optional, short, and only for named allies, named enemies, bosses, or important NPCs. Generic unnamed enemies should not get voiced lines.\n`;
   if (ttsEmotionIndicatorsEnabled) {

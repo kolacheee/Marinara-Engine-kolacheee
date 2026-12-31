@@ -386,6 +386,16 @@ try {
     const asked = (said: string) => withAskedUse(leftOff, gravewatch, build, catalogs, said, "Bram");
     assert.match(asked("I use Steady Hand."), /use="Steady Hand"\]/);
     assert.equal(asked("I don't use Steady Hand."), leftOff);
+    // And the menu's button for it is off once the points are gone.
+    const { rulesetUseShortOf } = await import("../../../packages/client/src/lib/ruleset-use.js");
+    const nerveLeft = (value: number) => {
+      const live = structuredClone(rolled.live!.bram!) as { pools: Record<string, unknown> };
+      live.pools.resolve = { value };
+      return rulesetUseShortOf(gravewatch, build, live, catalogs, "Steady Hand");
+    };
+    assert.equal(rulesetUseShortOf(gravewatch, build, null, catalogs, "Steady Hand"), undefined);
+    assert.equal(nerveLeft(1), undefined);
+    assert.equal(nerveLeft(0), "Resolve");
 
     // A turn that names no entry never asks for the catalogs at all.
     let read = 0;
