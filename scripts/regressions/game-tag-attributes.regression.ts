@@ -20,6 +20,17 @@ assert.equal(parseGmTags(wholeFight, { lastState: true }).stateChange, "explorat
 assert.equal(parseGmTags(wholeFight, { lastState: true }).cleanContent, parseGmTags(wholeFight).cleanContent);
 assert.equal(parseGmTags("Quiet.", { lastState: true }).stateChange, null);
 
+// A quick-reaction event ends what is shown of a reply, but a check the Engine has rolled past it keeps its card.
+const rolledPast = parseGmTags(
+  `It lunges. [qte: Dodge | Run, timer: 5s] It has you. [skill_check: skill="Dodge" dc="50" rolls="58" modifier="0" total="58" result="failure"] [skill_check: skill="Luck" dc="50"]`,
+);
+assert.equal(rolledPast.qte?.actions.length, 2);
+assert.deepEqual(
+  rolledPast.skillChecks.map((check) => check.skill),
+  ["Dodge"],
+);
+assert.ok(!rolledPast.cleanContent.includes("It has you"));
+
 // No equals sign: the old matcher retries the entire remaining word at each
 // offset. Keep a generous linear budget, far below the old quadratic runtime.
 const start = performance.now();

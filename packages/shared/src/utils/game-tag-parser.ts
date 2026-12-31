@@ -710,7 +710,12 @@ export function parseGmTags(content: string, options: { lastState?: boolean } = 
   }
   const terminalTag = terminalCandidates.sort((a, b) => a.index - b.index)[0];
   if (terminalTag) {
-    text = `${text.slice(0, terminalTag.index)}${terminalTag.tag}`;
+    // What is written past it waits on the player, but a check the Engine has rolled there has happened and been paid
+    // for: its card is shown (Call of Cthulhu playtest N31, 2026-12-31: 42 Luck gone without a word).
+    const rolled = extractFlatTags(text.slice(terminalTag.index + terminalTag.tag.length), /\[skill_check:/gi)
+      .matches.filter((match) => /\brolls\s*=/iu.test(match.body))
+      .map((match) => match.tag);
+    text = [text.slice(0, terminalTag.index), ...rolled, terminalTag.tag].join("");
   }
 
   // [choices: "A" | "B" | "C"] — use balanced bracket extraction for content with ]

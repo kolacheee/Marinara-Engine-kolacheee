@@ -78,6 +78,7 @@ import { useSettingWords } from "../../hooks/use-setting-words";
 import { gameKeysFree } from "../../hooks/use-game-keys";
 import { Key } from "./menu/parts";
 import { assetPacksReady } from "../../lib/asset-packs.js";
+import { GAME_CHECKPOINT_LOADED_EVENT } from "../../lib/game-checkpoint-events";
 import { readStoredJson, removeStoredValue, writeStoredJson } from "../../lib/stored-settings";
 import { useCarried, useShopTrade } from "../../hooks/use-shop-trade";
 import { GameShop, SHOP_WORDS, shopGoodsFor } from "./ShopCounter";
@@ -443,9 +444,21 @@ export function Hd2dTownView({
   });
   live.current = { hour, day, season, feast, statue, siege, guards, canWalk, town, spots, sceneWeather, partySheets };
 
+  // A loaded checkpoint took this walk back: where it had come to is not kept over the save's own spot, and the game
+  // surface draws the town anew from that.
+  const undoneRef = useRef(false);
+  useEffect(() => {
+    const undone = () => {
+      undoneRef.current = true;
+      walkedRef.current = 0;
+      removeStoredValue(withinKey(chatId));
+    };
+    window.addEventListener(GAME_CHECKPOINT_LOADED_EVENT, undone);
+    return () => window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, undone);
+  }, [chatId]);
   const keepSpot = useCallback(() => {
     const at = apiRef.current?.position();
-    if (!at || !settlementId) return;
+    if (!at || !settlementId || undoneRef.current) return;
     saveMutation.mutate({
       chatId,
       spot: {
@@ -1015,6 +1028,7 @@ export function Hd2dTownView({
     let moved = 0;
     const timer = window.setInterval(() => {
       const step = apiRef.current?.takeWalked() ?? 0;
+      if (undoneRef.current) return;
       walkedRef.current = Math.min(20000, walkedRef.current + step);
       // A walk about town that goes through no door still takes its time: whole minutes go on the clock as
       // they are walked, and a door visit tells only what is left over.

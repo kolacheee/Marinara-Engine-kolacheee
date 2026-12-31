@@ -279,6 +279,10 @@ export const CHECKPOINT_GAME_METADATA_KEYS = [
   "gameRegionWalkFought",
   "gameTownSpot",
   "gameTownVisit",
+  // Where the party stands in each town's streets: the 3D view and the place name over it are read from here (Call of
+  // Cthulhu playtest N31, 2026-12-31).
+  "gameTownHd2dSpots",
+  "gameTownHd2dBrief",
   // The maps as they were drawn then, and what was found on them: an inn come to after the save stayed marked as where
   // the party stood (GURPS playtest N28, 2026-12-31).
   "gameMap",

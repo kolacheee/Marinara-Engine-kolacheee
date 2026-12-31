@@ -5516,6 +5516,22 @@ function GameSurfaceComponent({
     isMessagesLoading,
   ]);
 
+  // A loaded checkpoint puts the party back where it stood in town: the 3D town is drawn anew from the save.
+  const [townDrawn, setTownDrawn] = useState(0);
+  useEffect(() => {
+    if (!activeChatId) return;
+    let gone = false;
+    const loaded = () =>
+      void queryClient.refetchQueries({ queryKey: chatKeys.detail(activeChatId) }).finally(() => {
+        if (!gone) setTownDrawn((drawn) => drawn + 1);
+      });
+    window.addEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
+    return () => {
+      gone = true;
+      window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
+    };
+  }, [activeChatId, queryClient]);
+
   // A loaded checkpoint puts another Choose Your Action fight on the screen, or none.
   useEffect(() => {
     const chatId = activeChatId;
@@ -7612,7 +7628,8 @@ function GameSurfaceComponent({
             processSceneRef.current?.();
           } else if (attempt < 10) {
             setTimeout(() => tryProcess(attempt + 1), 200);
-          } else {
+          } else if (!msg?.content) {
+            // (one that is there was taken up already, as it came in by the messages' own reload)
             console.warn("[scene-process] Gave up waiting for message after generation-complete");
           }
         };
@@ -16428,6 +16445,7 @@ function GameSurfaceComponent({
                         >
                           {townShown ? (
                             <Hd2dTownView
+                              key={`${view.chatId}:${townDrawn}`}
                               chatId={view.chatId}
                               game={view.game}
                               turnKey={view.turnKey}
