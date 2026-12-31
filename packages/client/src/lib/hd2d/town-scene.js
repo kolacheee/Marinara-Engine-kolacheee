@@ -594,6 +594,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if ((!XK && (P.rank | 0) === 0) || XK?.paper) st = Math.min(st, 2);
     if (XK?.paper && (P.rank | 0) === 0 && L.id % 3 && !isInn) st = 1;   // an eastern village is mostly single-storey houses round their courts (eastern panel r9 2026-12-31: houses too tall)
     if (XK?.stack && L.f !== 'N') st = L.f === 'S' && L.y + L.d < P.ey + 2 ? Math.min(9, st + 2 + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 3 : 1) + (L.id % 3)) : Math.min(5, st + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 2 : 1));   // towers on the rows facing south north of the market (behind their street from the camera, a skyline over the square), mid-rises elsewhere   // cyber stacks: a storey or two over the town's own height
+    if (XK?.paper && !isInn) st = Math.min(st, (P.rank | 0) === 0 ? 1 : L.street === 'main' || L.street === 'square' ? 2 : (L.id % 3 === 0 ? 2 : 1));   /* eastern houses are one storey, shophouses on the main street two (eastern panels r20-r30 2026-12-31: houses too tall) */
     // cyber (panels 2026-12-31): height follows the centre: towers by the market, mid-rises past it, low sprawl at the edge
     if (XK?.stack && L.f !== 'N') { const d = Math.hypot(L.x + L.w / 2 - (P.mx ?? MW / 2), L.y + L.d / 2 - (P.ey ?? MH / 2)); st = Math.min(st, d < 16 ? 9 : d < 30 ? 6 : 4); if (d < 12 && (L.street === 'main' || L.street === 'square')) st = Math.max(st, 6); if ((P.rank | 0) === 0) st = Math.min(st, d < 10 ? 4 : 3); }   /* a village stays low (cyber panel r24 2026-12-31: village towers as tall as the town's) */
     // the middle of a city of our own day: office towers on the rows behind their street from the camera, mid-rises elsewhere;
@@ -904,7 +905,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       if (XK.solar && W >= 2) group(() => { const sd0 = front + .25, sd1 = Math.min(D - .3, sd0 + 1.1); for (let a = .25; a < W - .6; a += .7) { lbox('iron', a, sd0, eave + .03, a + .6, sd1, eave + .12, 16, 16, ''); lbox('solar', a + .03, sd0 + .03, eave + .12, a + .57, sd1 - .03, eave + .15, 16, 16, ''); } });
       houseInfo.push({ id: L.id, top: eave + ph + .05 });
     } else if (!gableFront || hRoof === 'shed') {
-      const span = D - front, rise = Math.min(L.f === 'N' && L.street === 'square' ? .85 : 1.5, span * .5) * (hRoof === 'shed' ? .4 : 1), mid = front + span / 2, ry = eave + rise;
+      const span = D - front, rise = (XK?.paper ? Math.min(1.05, span * .3) : Math.min(L.f === 'N' && L.street === 'square' ? .85 : 1.5, span * .5)) * (hRoof === 'shed' ? .4 : 1),   /* an eastern roof is low and broad (eastern panels r20-r30 2026-12-31: roofs standing near vertical) */ mid = front + span / 2, ry = eave + rise;
       const oe = XK?.paper ? .2 : 0, a0 = -ohL - oe, a1 = W + ohR + oe, fo = front - oh - oe, bo = D + oh + oe, dropF = rise * (oh + oe) / (span / 2);
       // front slope (faces the street), back slope
       if (XK?.paper) {   // an eastern roof: the slope sags (concave) and the eaves sweep up toward the corners
