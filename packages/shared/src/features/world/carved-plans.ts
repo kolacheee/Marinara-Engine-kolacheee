@@ -871,7 +871,9 @@ function station(set: string, w: number, h: number, r: Rnd): CarvedLayout {
     // the spine: airlock, a corridor down the long axis, modules either side, the anchor module at the far end
     const mid = Math.floor(S / 2) - 1 + (S >= 24 ? range(r, -3, 3) : 0);   // the spine off the middle now and then
     airlock = add(box(3, mid - 1, 4, 5));
-    add(box(7, mid, L - 7 - 12, 3));
+    // a walled airlock: one 2-wide door into the spine (round-5 panel: it was an open bay)
+    add(box(8, mid, L - 8 - 12, 3));
+    G.rect(...(Object.values(box(7, mid, 1, 2)) as [number, number, number, number]));
     heart = add(box(L - 12, Math.max(3, mid - range(r, 3, 5)), 9, Math.min(S - 6, range(r, 9, 12))));
     for (const up of [true, false]) {
       let a = 9;
@@ -898,7 +900,8 @@ function station(set: string, w: number, h: number, r: Rnd): CarvedLayout {
       cb = Math.floor(S / 2);
     const hub = add(box(ca - 4, cb - 4, 8, 8));
     const lock = (airlock = add(box(3, cb - 2, 4, 5)));
-    add(box(7, cb - 1, ca - 4 - 7, 3));
+    add(box(8, cb - 1, ca - 4 - 8, 3));
+    G.rect(...(Object.values(box(7, cb - 1, 1, 2)) as [number, number, number, number]));
     heart = add(box(L - 13, cb - 5, 10, 10));
     add(box(ca + 4, cb - 1, L - 13 - ca - 4, 3));
     for (const up of [true, false]) {
@@ -933,7 +936,8 @@ function station(set: string, w: number, h: number, r: Rnd): CarvedLayout {
     add(box(ra0, rb1, ra1 - ra0, 2));
     add(box(ra0, rb0, 2, rb1 - rb0 + 2));
     add(box(ra1 - 2, rb0, 2, rb1 - rb0 + 2));
-    const lock = (airlock = add(box(3, Math.floor((rb0 + rb1) / 2) - 1, 5, 4)));
+    const lock = (airlock = add(box(2, Math.floor((rb0 + rb1) / 2) - 1, 5, 4)));
+    G.rect(...(Object.values(box(7, Math.floor((rb0 + rb1) / 2), 1, 2)) as [number, number, number, number]));
     void lock;
     // the core inside the loop, a wall's width in from it all round
     heart = add(box(ra0 + 3, rb0 + 3, ra1 - ra0 - 6, rb1 - rb0 - 4));

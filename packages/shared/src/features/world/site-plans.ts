@@ -2502,7 +2502,7 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
         put(SITE_RUBBLE_PROP, area.x + Math.floor(random() * area.w), area.y + Math.floor(random() * area.h));
     // Time's own decay in a building left to ruin (dungeon panel 2026-12-31: abandoned places looked swept): fallen
     // plaster and beams in a corner of about half the rooms. (A crypt's slot 7 is its pillar.)
-    else if (plan.template !== "crypt" && corners.length && random() < 0.45) {
+    else if (plan.template !== "crypt" && plan.style !== "twenties" && corners.length && random() < 0.45) {   // (a 1920s building is in use: no fallen plaster)
       const [cx, cy] = corners[Math.floor(random() * corners.length)]!;
       put(SITE_RUBBLE_PROP, cx, cy);
     }
@@ -2511,7 +2511,7 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
   // a link, a door or the way in.
   const traps: SiteLevelTrap[] = [];
   if (options.traps) {
-    const want = 1 + Math.floor(random() * (2 + plan.wealth));
+    const want = Math.min(3, 1 + Math.floor(random() * (2 + plan.wealth)));   // at most 3 a level (round-5 panel)
     for (let tries = 0; tries < 60 && traps.length < want; tries++) {
       const target = random() < 0.4 ? -1 : Math.floor(random() * rooms.length);
       const area = target < 0 && ways.length ? ways[Math.floor(random() * ways.length)]! : rooms[Math.max(0, target)]!;
