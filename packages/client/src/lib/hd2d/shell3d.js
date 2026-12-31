@@ -78,7 +78,7 @@ export function buildShell(b, pl, X) {
   // a parish church's massing (fantasy and 1920s panels r15-r20 2026-12-31: one square box roof with the chancel and porch stuck on at
   // the same height read as a stair-stepped block): a tall nave over the middle bays, aisles under lean-to roofs (a clerestory between),
   // or three parallel ridges (a hall church), or one aisle only; a lower, narrower chancel; a low porch whose ridge runs across the nave
-  const M = pl.mass, CM = M && /worship/.test(b.role || '') && !X.paper && !X.flat && (!X.kitName || X.era === 'twenties'), caps = [];
+  const M = pl.mass, CM = M && /worship/.test(b.role || '') && !X.paper && (!X.flat || X.era === 'twenties') && (!X.kitName || X.era === 'twenties'), caps = [];
   if (CM) { const wb = (x0, y0, x1, y1) => { const [xa, za] = T(x0 * sx, y0 * sy), [xb, zb] = T((x1 + 1) * sx, (y1 + 1) * sy); return [Math.min(xa, xb), Math.min(za, zb), Math.max(xa, xb), Math.max(za, zb)]; };
     const uX = Math.abs(T(1, 0)[0] - T(0, 0)[0]) > .5, gk = 'ashlar', ov = .2, hs = ((b.id ?? 0) * 13 + (b.x0 | 0) * 7 + (b.y0 | 0) * 3) % 10;
     const style = !M.ail ? 'single' : pl.lift ? 'basilica' : hs < 4 ? 'basilica' : hs < 7 ? 'hall' : 'aisle1';
@@ -309,11 +309,15 @@ export function buildCross(b, X) {
     cube('iron', cx - .3, 3.6, cz - .3, cx + .3, 3.74, cz + .3, 16, 16, ''); cube('neon_cloth_red', cx - .31, 3.64, cz - .31, cx + .31, 3.68, cz + .31, 16, 16, ''); X.addLight?.(cx, 3.2, cz, X.day ? 0 : 3.5, 7, 0x40e8ff, 2); }
   else if (k === 'space') { const { THREE: T3 } = X, M4 = (y) => new T3.Matrix4().makeTranslation(cx, y, cz);   // a holo beacon: a slim mast with lit rings and a glowing core
     X.geo('iron', new T3.CylinderGeometry(.06, .1, 3.4, 8), M4(.54 + 1.7)); for (const y of [1.4, 2.2, 3.0]) X.geo('lamp', new T3.TorusGeometry(.3 - y * .05, .03, 4, 16).rotateX(Math.PI / 2), M4(y)); X.geo('cloth_teal', new T3.SphereGeometry(.2, 12, 8), M4(4.05)); X.geo('glass', new T3.SphereGeometry(.3, 12, 8), M4(4.05)); X.addLight?.(cx, 3.4, cz, X.day ? 0 : 3.5, 7, 0xc8ecff, 2); }
-  else if (k === 'scrap') { cube('iron', cx - .08, .54, cz - .08, cx + .08, 3.4, cz + .08, 16, 16, ''); for (const [y, dx, w] of [[2.9, .1, .9], [2.5, -.95, .85], [2.1, .1, .7]]) cube(y > 2.6 ? 'cloth_ochre' : 'plaster_cream', cx + dx, y, cz - .03, cx + dx + w, y + .26, cz + .03, 32, 32, '');
+  else if (k === 'scrap') { cube('iron', cx - .08, .54, cz - .08, cx + .08, 3.4, cz + .08, 16, 16, ''); for (const [y, dx, w, kk] of [[2.9, .1, .9, 'cloth_ochre'], [2.5, -.95, .85, 'cloth_red'], [2.1, .1, .7, 'cloth_teal']]) { cube(kk, cx + dx, y, cz - .03, cx + dx + w, y + .26, cz + .03, 32, 32, ''); cube('dark', cx + dx + .1, y + .1, cz + .03, cx + dx + w - .15, y + .15, cz + .04, 16, 16, ''); }   /* painted arms with a lettered stripe, not blank boards */
     cube('lamp', cx - .1, 3.4, cz - .1, cx + .1, 3.55, cz + .1, 16, 16, '');
     const M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), bx = cx + 1.25, bz = cz + .5;   // a burn barrel beside it, and tyres stacked round the foot
     geo('iron', new THREE.CylinderGeometry(.26, .24, .62, 12, 1, true), M4(bx, .31, bz)); geo('lamp', new THREE.CylinderGeometry(.24, .24, .02, 12), M4(bx, .58, bz)); X.addLight?.(bx, .9, bz, X.day ? 0 : 2.4, 5, 0xffa040, 2);
-    for (const [dx, dz, n] of [[-1.1, -.6, 3], [-1.15, .55, 2], [.9, -.9, 1]]) for (let t = 0; t < n; t++) geo('dark', new THREE.TorusGeometry(.26, .1, 6, 12).rotateX(Math.PI / 2), M4(cx + dx, .1 + t * .19, cz + dz)); }
+    // round the foot, by the town: oil drums and a crate, a water tank on a stand, or a salvaged car seat bench (scrap panels r19-r21 2026-12-31: the same ring of tyres round every signpost)
+    const v = ((b.x0 | 0) * 7 + (b.y0 | 0) * 13) % 3;
+    if (v === 0) { for (const [dx, dz, k] of [[-1.1, -.5, 'iron'], [-1.05, .2, 'cloth_red'], [-.4, -1.0, 'iron']]) geo(k, new THREE.CylinderGeometry(.22, .22, .62, 10), M4(cx + dx, .31, cz + dz)); cube('wood', cx + .7, 0, cz - 1.2, cx + 1.25, .5, cz - .7, 32, 32, 'b'); }
+    else if (v === 1) { for (const [dx, dz] of [[-.95, -.95], [-.35, -.95], [-.95, -.35], [-.35, -.35]]) cube('iron', cx + dx - .03, 0, cz + dz - .03 - .4, cx + dx + .03, .7, cz + dz + .03 - .4, 16, 16, ''); geo('lead', new THREE.CylinderGeometry(.42, .42, .7, 12), M4(cx - .65, 1.05, cz - 1.05)); }
+    else { cube('beam', cx - 1.4, 0, cz + .7, cx - 1.3, .4, cz + .8, 16, 16, ''); cube('beam', cx - .4, 0, cz + .7, cx - .3, .4, cz + .8, 16, 16, ''); cube('cloth_ochre', cx - 1.45, .4, cz + .6, cx - .25, .52, cz + 1.0, 32, 32, ''); cube('cloth_ochre', cx - 1.45, .52, cz + .95, cx - .25, .95, cz + 1.05, 32, 32, ''); } }
   else if (k === 'eastern') { cube('stone', cx - .12, .54, cz - .12, cx + .12, 1.6, cz + .12, 32, 32, ''); cube('stone', cx - .38, 1.6, cz - .38, cx + .38, 1.75, cz + .38, 32, 32, '');
     cube('lamp', cx - .22, 1.75, cz - .22, cx + .22, 2.2, cz + .22, 16, 16, ''); for (const [dx, dz] of [[-.26, -.26], [.18, -.26], [-.26, .18], [.18, .18]]) cube('stone', cx + dx, 1.75, cz + dz, cx + dx + .08, 2.2, cz + dz + .08, 32, 32, '');
     cube('roof_slate', cx - .52, 2.2, cz - .52, cx + .52, 2.36, cz + .52, 32, 32, ''); cube('roof_slate', cx - .3, 2.36, cz - .3, cx + .3, 2.5, cz + .3, 32, 32, ''); cube('stone', cx - .07, 2.5, cz - .07, cx + .07, 2.72, cz + .07, 32, 32, ''); }

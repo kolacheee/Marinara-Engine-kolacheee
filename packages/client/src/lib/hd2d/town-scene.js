@@ -865,7 +865,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
           if (L.id % 2) { geo('iron', new THREE.CylinderGeometry(rd * .35, rd * .35, .45, 10), M4(x - rd * .3, top + .22, z)); geo('lead', new THREE.CylinderGeometry(rd * .36, rd * .36, .04, 10), M4(x - rd * .3, top + .46, z)); }
           else geo(Mt.solar ? 'solar' : 'glass', new THREE.BoxGeometry(rd * 1.2, .04, rd * .9).rotateZ(.35), M4(x, top + .25, z)); }
         else { geo(rk2, new THREE.SphereGeometry(rd, 16, 7, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .5, 1), M4(x, eave + .05, z)); top = eave + rd * .5;
-          for (const s2 of [-1, 1]) geo('iron', new THREE.CylinderGeometry(.03, .03, .55, 4), M4(x + s2 * rd * .55, top + .1, z)); geo('cloth_ochre', new THREE.BoxGeometry(rd * 1.5, .03, rd * .9), M4(x, top + .38, z)); }
+          for (const s2 of [-1, 1]) for (const s3 of [-1, 1]) geo('iron', new THREE.CylinderGeometry(.035, .035, .7, 4), M4(x + s2 * rd * .62, top + .05, z + s3 * rd * .36));   /* a solar canopy on four posts in a frame (space panel r21 2026-12-31: a yellow sheet floated over the dome) */ geo('iron', new THREE.BoxGeometry(rd * 1.4, .06, rd * .84), M4(x, top + .4, z)); geo(Mt.solar ? 'solar' : 'glass', new THREE.BoxGeometry(rd * 1.32, .03, rd * .76), M4(x, top + .44, z)); }
         houseInfo.push({ id: L.id, top: top + .1 });
       } else {
         const th = Math.atan2(-az, ax), [cx, cz] = toW(W / 2, md);
@@ -1433,8 +1433,13 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (XK?.name === 'space') break;   // (space panel r8 2026-12-31: the hydroponic column alone on the plaza read as a tank)
     /* a scrap square greens itself in tyre planters, a stack of two or three tyres filled with soil and a shrub (scrap panels r15-r16 2026-12-31: tyres ringed round a dead post) */
     if (XK?.name === 'scrap') { sqTrees.push([tx, tz]); const n2 = 2 + Math.floor(r() * 2); for (const [ox, oz] of [[0, 0], [.75, .2], [-.6, .45]].slice(0, 1 + Math.floor(r() * 3))) { const px = tx + ox, pz = tz + oz, gy = 0;
-        for (let t = 0; t < n2; t++) geo('dark', new THREE.TorusGeometry(.26, .1, 6, 12).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(px, gy + .1 + t * .19, pz)); geo('soil', new THREE.CylinderGeometry(.22, .22, .06, 10), new THREE.Matrix4().makeTranslation(px, gy + n2 * .19, pz));
-        geo(r() < .7 ? 'plant' : 'fl_g', new THREE.SphereGeometry(.26, 8, 5).scale(1, .8, 1), new THREE.Matrix4().makeTranslation(px, gy + n2 * .19 + .2, pz)); solids.push([px - .35, pz - .35, px + .35, pz + .35]); } continue; }
+        /* planters of what came to hand (scrap panel r21 2026-12-31: the same tyre trio in every market): stacked tyres, a cut oil drum, a crate */
+        const pk = r(), top = pk < .4 ? n2 * .19 : pk < .75 ? .55 : .45;
+        if (pk < .4) for (let t = 0; t < n2; t++) geo('dark', new THREE.TorusGeometry(.26, .1, 6, 12).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(px, gy + .1 + t * .19, pz));
+        else if (pk < .75) geo(r() < .5 ? 'iron' : 'cloth_red', new THREE.CylinderGeometry(.27, .27, .55, 10, 1, true), new THREE.Matrix4().makeTranslation(px, gy + .275, pz));
+        else cube('wood', px - .3, gy, pz - .3, px + .3, gy + .45, pz + .3, 32, 32, 'b');
+        geo('soil', new THREE.CylinderGeometry(.22, .22, .06, 10), new THREE.Matrix4().makeTranslation(px, gy + top, pz));
+        geo(r() < .7 ? 'plant' : 'fl_g', new THREE.SphereGeometry(.2 + r() * .12, 8, 5).scale(1, .6 + r() * .5, 1), new THREE.Matrix4().makeTranslation(px, gy + top + .2, pz)); solids.push([px - .35, pz - .35, px + .35, pz + .35]); } continue; }
     sqTrees.push([tx, tz]); const t = place('tree', tx, tz, r() * 6, .9, true, Math.floor(tx * 3 + tz));
     if (XK?.name === 'space') continue;   // the hydroponic column stands on its own base
     if (XK?.name === 'scrap') { for (let k = 0; k < 6; k++) { const a = k * 1.05 + r() * .3; for (let t = 0, n = 1 + (k % 3 === 0 ? 2 : k % 2); t < n; t++) geo('dark', new THREE.TorusGeometry(.2, .08, 5, 10).rotateX(Math.PI / 2 + (t ? 0 : (r() - .5) * .3)), new THREE.Matrix4().makeTranslation(tx + Math.cos(a) * .62, .08 + t * .15, tz + Math.sin(a) * .62)); } continue; }   // a ring of old tyres round a dead tree
@@ -3135,7 +3140,7 @@ const NOW_SWAP = { keep: 'police', bourse: 'bank', bathhouse: 'spa', towerhouse:
 const EASTERN_SWAP = { parish: 'temple', townhall: 'yamen', guildhall: 'yamen', mansion: 'siheyuan', hospital: 'medhall', school: 'academy', bathhouse: 'bathe' };
 const SCRAP_SWAP = { courtinn: 'flophouse', mansion: 'bossmanor', townhall: 'bosshouse', guildhall: 'bosshouse', hospital: 'sickhouse', school: 'shelterschool' };
 const CHURCH_OF = { modern: 'churchm', cyber: 'megachurch', space: 'chapelspace' };
-function planOf(name, o) { return PLANNERS[(name === 'parish' && CHURCH_OF[opts.kit]) || (opts.kit === 'cyber' && name === 'courtinn' && 'capsule') || (opts.kit === 'space' && name === 'courtinn' && 'hostel') || (opts.kit === 'scrap' && SCRAP_SWAP[name]) || (MODERN_KITS.has(opts.kit) && MODERN_SWAP[name]) || ((opts.kit === 'modern' || opts.kit === 'cyber' || opts.kit === 'space') && NOW_SWAP[name]) || (opts.kit === 'eastern' && EASTERN_SWAP[name]) || name]({ kit: opts.kit, ...o }); }
+function planOf(name, o) { return PLANNERS[(name === 'parish' && !(XK && XK.name === 'twenties') && CHURCH_OF[opts.kit]) || (opts.kit === 'cyber' && name === 'courtinn' && 'capsule') || (opts.kit === 'space' && name === 'courtinn' && 'hostel') || (opts.kit === 'scrap' && SCRAP_SWAP[name]) || (MODERN_KITS.has(opts.kit) && MODERN_SWAP[name]) || ((opts.kit === 'modern' || opts.kit === 'cyber' || opts.kit === 'space') && NOW_SWAP[name]) || (opts.kit === 'eastern' && EASTERN_SWAP[name]) || name]({ kit: opts.kit, ...o }); }
 /** The people of the building the party is in, at this hour. */
 function fillRoom() { IN.folk?.dispose(); if (IN.folk?.group) IN.I.scene.remove(IN.folk.group); IN.folk = null; IN.hour = S.hour;
   if (lived.has(doorKey(IN.h))) return;   // the story says who is in its own houses: strangers sat about a murdered professor's study

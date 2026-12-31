@@ -127,7 +127,7 @@ export function planParish(opt = {}) {
   win.push(ewin(`v,${px0},2`, 'win'), ewin(`v,${px1 + 1},2`, 'win'));
   const f0 = { f: 0, rooms, doors, windows: win, props, stair: sp(0) };
   const T = (id, t) => RK(id, t, 0, ty0, TW - 1, ty1);
-  const f1 = { f: 1, rooms: [T(0, 'ringing')], doors: [], windows: [{ side: 'l', i: alley[0], kind: 'win' }, ewin(`h,4,${ty0}`, 'win')],
+  const f1 = { f: 1, rooms: [T(0, 'ringing')], doors: [], windows: [{ side: 'l', i: alley[0], kind: 'loop' }, ewin(`h,4,${ty0}`, 'loop')],
     props: [{ type: 'bellropes', room: 0, x: 3, y: ty0 + 4, w: 3, h: 2, rot: 0, walk: 1, ring: 1 }, { type: 'form', room: 0, x: 3, y: ty1, w: 3, h: 1, rot: 0 }, { type: 'form', room: 0, x: TW - 1, y: ty0 + 3, w: 1, h: 3, rot: 3 }, { type: 'chest', room: 0, x: 0, y: ty1, w: 2, h: 1, rot: 0 }], stair: sp(1) };
   const f2 = { f: 2, rooms: [T(0, 'belfry')], doors: [], windows: [ewin(`h,2,${ty0}`, 'louvre'), ewin(`h,6,${ty0}`, 'louvre'), { side: 'l', i: alley[0], kind: 'louvre' }, ewin(`h,4,${ty1 + 1}`, 'louvre')],
     props: [{ type: 'bellframe', room: 0, x: 2, y: ty0 + 3, w: 5, h: 4, rot: 0 }], stair: sp(2) };
