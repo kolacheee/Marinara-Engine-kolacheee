@@ -47,6 +47,7 @@ import {
   rulesetTrackMoved,
   rulesetTrackNamed,
   rulesetRestNamed,
+  rulesetRestTooSoon,
 } from "./live-state.js";
 import { rulesetShapeOf, rulesetShapesBeside, rulesetSheetWithAlways } from "./always-entries.js";
 import { settleRulesetSheetWounds } from "./sheet-wounds.js";
@@ -238,8 +239,7 @@ export function applySheetCommandTags(
     if (last.fresh) return true;
     if (ctx.clock === undefined || last.at === undefined) return false;
     // So many hours of the game's clock from the last one's start, where the ruleset says (1.810).
-    const every = ctx.definition.rests.find((entry) => entry.id === rest)?.every;
-    return every !== undefined ? ctx.clock - last.at < every * 60 : ctx.clock <= last.at;
+    return ctx.clock <= last.at || rulesetRestTooSoon(ctx.definition, live[key], rest, ctx.clock);
   };
   const restNamed = (name: string) => rulesetRestNamed(ctx.definition, name);
   const outcomes: SheetCommandOutcome[] = [];

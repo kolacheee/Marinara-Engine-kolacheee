@@ -933,7 +933,7 @@ export function createOverworld(db: DB) {
             }
           : {};
       });
-    const mended = mend ? await gameNightSlept(db, chatId) : [];
+    const mended = mend ? await gameNightSlept(db, chatId, gameTimeMinutes(time) - minutes) : [];
     const restLine =
       supplied?.rest === "none" && !roughNight
         ? "nothing restored: the party went hungry"

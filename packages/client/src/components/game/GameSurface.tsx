@@ -12892,8 +12892,12 @@ function GameSurfaceComponent({
             }),
           ),
         ].join("; ");
-      } catch {
-        toast.error(localizeUi("game.ruleset.sheet.restFailed"));
+      } catch (error) {
+        const reason =
+          error instanceof ApiError ? (error.payload as { reason?: unknown } | null | undefined)?.reason : undefined;
+        toast.error(
+          localizeUi(reason === "rested-already" ? "game.ruleset.sheet.restTooSoon" : "game.ruleset.sheet.restFailed"),
+        );
         return null;
       }
     },

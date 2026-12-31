@@ -4,6 +4,7 @@ import {
   defaultRulesetSheetBuild,
   evaluateRulesetSheet,
   isRulesetItemHidden,
+  normalizeCharacterLookupName,
   readRulesetSheetEnvelope,
   rulesetRankDisplayText,
   rulesetShapeOf,
@@ -21,23 +22,27 @@ import { rulesetCheckValueText } from "../../../lib/ruleset-resolution";
 import { rulesetUseShortOf } from "../../../lib/ruleset-use";
 import { rulesetListRowsShown } from "../../../lib/ruleset-sheet-view";
 import { RulesetTextContext } from "../../../lib/ruleset-text";
+import { useGameStateStore } from "../../../stores/game-state.store";
 import { RulesetSheetListView } from "../RulesetSheetListView";
 
 /** What a member of a ruleset's game can do: the skills they have, and their powers, weapons and the like. */
 export function RulesetSkills({
   metadata,
   sheet,
+  name,
   onUse,
 }: {
   metadata: Record<string, unknown>;
   sheet: unknown;
+  /** Whose: their pools as they stand now are the game's, not the card's. */
+  name?: string;
   /** Uses a power, spell or the like in the story; none while a turn runs or a fight is on. */
   onUse?: (name: string) => void;
 }) {
   const { t } = useSettingWords();
   const ruleset = useGameRuleset(metadata);
   return ruleset.status === "ok" ? (
-    <Skills definition={ruleset.definition} sheet={sheet} onUse={onUse} />
+    <Skills definition={ruleset.definition} sheet={sheet} name={name} onUse={onUse} />
   ) : (
     <p className="gm-muted">{t("game.menu.skillsNone")}</p>
   );
@@ -46,10 +51,12 @@ export function RulesetSkills({
 function Skills({
   definition,
   sheet,
+  name,
   onUse,
 }: {
   definition: RulesetDefinition;
   sheet: unknown;
+  name?: string;
   onUse?: (name: string) => void;
 }) {
   const { t } = useSettingWords();
@@ -85,6 +92,9 @@ function Skills({
     queries: asked.map((catalog) => rulesetCatalogQuery(definition.id, catalog, definition.version)),
     combine: (results) => results.map(({ data }) => data?.entries),
   });
+  const live = useGameStateStore((state) =>
+    name === undefined ? undefined : state.current?.rulesetLive?.[normalizeCharacterLookupName(name)],
+  );
   const { skills, lists, shortOf } = useMemo(() => {
     const envelope = readRulesetSheetEnvelope(definition, sheet);
     const build = envelope?.build ?? defaultRulesetSheetBuild(definition);
@@ -93,7 +103,7 @@ function Skills({
     const read = Object.fromEntries(asked.map((catalog, at) => [catalog, catalogs[at] ?? []]));
     const shown = rulesetSheetWithAlways(definition, build, read, (entry) => !!rulesetShapeOf(definition, entry)).build;
     return {
-      shortOf: (name: string) => rulesetUseShortOf(definition, shown, envelope?.live, read, name),
+      shortOf: (name: string) => rulesetUseShortOf(definition, shown, live ?? envelope?.live, read, name),
       skills: definition.sheet.skills
         .filter((skill) => named.has(skill.id))
         .map((skill) => ({
@@ -107,7 +117,7 @@ function Skills({
         .map((list) => ({ list, rows: rulesetListRowsShown(definition, list.id, shown.lists?.[list.id]) }))
         .filter(({ rows }) => Array.isArray(rows) && rows.length > 0),
     };
-  }, [definition, sheet, asked, catalogs]);
+  }, [definition, sheet, live, asked, catalogs]);
   const shortUse = (name: string) => {
     const pool = shortOf(name);
     return pool && t("game.menu.useShort", { pool: text(pool) });

@@ -8615,6 +8615,7 @@
   "game.ruleset.sheet.restRecover_one": "Use {{name}} as the {{rest}} ends (up to {{levels}} level)",
   "game.ruleset.sheet.restRecover_other": "Use {{name}} as the {{rest}} ends (up to {{levels}} levels)",
   "game.ruleset.sheet.restRecoverAria": "{{name}} that {{feature}} restores for {{who}}",
+  "game.ruleset.sheet.restTooSoon": "Too soon after the last rest of this kind. Nothing changed.",
   "game.ruleset.sheet.save": "Save sheet",
   "game.ruleset.sheet.saved": "{{name}}'s sheet was saved.",
   "game.ruleset.sheet.saveFailed": "The sheet for {{name}} could not be saved.",

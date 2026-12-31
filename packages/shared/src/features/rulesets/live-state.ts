@@ -141,6 +141,19 @@ export interface RulesetLiveRested {
   fresh?: true;
 }
 
+/** Whether a rest comes too soon after the last of its kind, where the ruleset says how many hours lie between two
+ *  (`every`, 1.810), counted from the start of the last. */
+export function rulesetRestTooSoon(
+  definition: RulesetDefinition,
+  live: unknown,
+  restId: string,
+  clock: number | undefined,
+): boolean {
+  const every = definition.rests.find((rest) => rest.id === restId)?.every;
+  const last = (live as RulesetLiveState | null | undefined)?.rested?.[restId]?.at;
+  return every !== undefined && last !== undefined && clock !== undefined && clock - last < every * 60;
+}
+
 /** A shape kept on a sheet from a use outside a fight (1.801). */
 export interface RulesetLiveShaped {
   entry: string;

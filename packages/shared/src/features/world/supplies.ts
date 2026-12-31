@@ -102,6 +102,9 @@ const SHOP_ALIASES: Record<string, RegExp> = {
     /\b(clean|fresh|drinking|bottled|purified|boiled) water\b|\bwater (rations?|bottles?|jugs?|flasks?|skins?)\b|\b(canteens?|waterskins?)\b/i,
 };
 
+/** Whether a thing by this name is a meal carried along. */
+export const worldIsFood = (name: string): boolean => SHOP_ALIASES.provisions!.test(name);
+
 /** The rations a fight leaves or a shop sells as a stamina item (Hard-tack, a Ration Bar, Steamed Buns): food too,
  *  eaten after the party's own (Sonnet company playtest, 2026-12-23: out of provisions with a Hard-tack in the bag). */
 const FIGHT_RATIONS = [

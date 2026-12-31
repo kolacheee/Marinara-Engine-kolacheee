@@ -38,6 +38,9 @@ import {
   type RulesetUseRecover,
   setGameInventoryStackQuantity,
   type RulesetMaterialTaken,
+  rulesetRestMinutes,
+  rulesetRestTooSoon,
+  worldIsFood,
 } from "@marinara-engine/shared";
 import { assertSoloGameSettled, hostsLiveRoom } from "../multiplayer/generation-policy.js";
 import type { DB } from "../../db/connection.js";
@@ -45,6 +48,7 @@ import { resolveVisibleGameStateAnchor } from "../../routes/generate/generate-ro
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
 import { createGameStateStorage, parseStoredRulesetLive } from "../storage/game-state.storage.js";
 import { rollDieSecurely } from "./dice-rng.js";
+import { gameClockMinutes } from "./time.service.js";
 import { applyGameInventoryChangeHeld, loadGameInventoryItemBook } from "./game-inventory.service.js";
 import {
   loadGameRulesetSheetContext,
@@ -217,6 +221,15 @@ export function gameInventoryItemUser(
   return {
     useItem: (stacks, stackId, newId) => {
       const done = useForCarrier(context, itemOf, stacks, stackId, live, roll, { newId });
+      // A meal has no use the rules work out, and told as used it is eaten.
+      const meal = stacks.find((each) => each.id === stackId);
+      if (!done.outcome.ok && done.outcome.reason === "no-use" && meal && worldIsFood(meal.name))
+        return {
+          ok: true,
+          stacks: setGameInventoryStackQuantity([...stacks], stackId, meal.quantity - 1),
+          journal: [{ item: meal.name, action: "used" as const, quantity: 1 }],
+          line: `${meal.name}: one eaten, ${meal.quantity - 1} left`,
+        };
       if (!done.outcome.ok) return { ok: false, reason: done.outcome.reason };
       live = done.live;
       used = true;
@@ -438,6 +451,16 @@ export async function restGameRulesetCharacter(
           rulesetSheetDead(context.definition, found.card.build, stored[key], held)
         )
           throw new RestRefused("dead");
+        // The clock as this rest began: for whoever else takes the one the party just took, before that.
+        const chatMeta = parseJsonRecord(chat?.metadata);
+        const clock = gameClockMinutes(chatMeta.gameTime);
+        const last = chatMeta.gameSheetRest as { rest?: unknown; until?: unknown } | null | undefined;
+        const kind = context.definition.rests.find((each) => each.id === rest);
+        const began =
+          clock !== undefined && kind && last?.rest === rest && last.until === clock
+            ? clock - rulesetRestMinutes(kind)
+            : clock;
+        if (rulesetRestTooSoon(context.definition, stored[key], rest, began)) throw new RestRefused("rested-already");
         const rested = applyRulesetSheetOp(
           context.definition,
           found.card.build,
@@ -469,7 +492,10 @@ export async function restGameRulesetCharacter(
         const settled = settleRulesetSheetDying(context.definition, found.card.build, stored[key], rested.live, held, {
           setsWounded: rested.setsWounded,
         });
-        rested.live = settled.live;
+        rested.live =
+          kind?.every !== undefined && began !== undefined
+            ? { ...settled.live, rested: { ...settled.live.rested, [rest]: { at: began } } }
+            : settled.live;
         rested.now = [rested.now, ...settled.said].join("; ");
         let recharged: RulesetItemRecharge[] = [];
         const committed = book
@@ -628,6 +654,8 @@ export async function changeGameRulesetSheets(
     live: ReturnType<typeof readRulesetLive>,
     context: GameRulesetSheetContext,
   ) => RulesetSheetOp[] | ((live: ReturnType<typeof readRulesetLive>) => RulesetSheetOp[])[],
+  /** The clock as the rests among them began, and who is told of one that comes too soon after the last. */
+  rests?: { began: number; tooSoon: (name: string) => void },
 ): Promise<Array<{ name: string; now: string }> | null> {
   const context = await loadGameRulesetSheetContext(db, chatId);
   if (!context) return null;
@@ -645,9 +673,16 @@ export async function changeGameRulesetSheets(
         const read = () => readRulesetLive(context.definition, card.build, next[key]);
         for (const step of change(card, read(), context))
           for (const op of typeof step === "function" ? step(read()) : [step]) {
+            const rest = rests && op.op === "rest" ? op.rest : undefined;
+            if (rest !== undefined && rulesetRestTooSoon(context.definition, next[key], rest, rests!.began)) {
+              rests!.tooSoon(card.name);
+              continue;
+            }
             const played = applyRulesetSheetOp(context.definition, card.build, next[key], op);
             if (!played.ok) continue;
             next[key] = played.live as never;
+            if (rest !== undefined && context.definition.rests.some((each) => each.id === rest && each.every))
+              next[key] = { ...played.live, rested: { ...played.live.rested, [rest]: { at: rests!.began } } } as never;
             if (played.now) done.push({ name: card.name, now: played.now });
           }
       }

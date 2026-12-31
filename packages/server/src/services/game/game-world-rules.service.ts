@@ -199,22 +199,36 @@ export async function passGameWorldRules(db: DB, chatId: string): Promise<void> 
 
 /** A night the party slept: the ruleset's own rest for it, on every sheet it is meant for. What it did, for the player.
  *  (Sonnet Call of Cthulhu playtest, 2026-12-26: a companion hurt in a fight woke up exactly as hurt.) */
-export async function gameNightSlept(db: DB, chatId: string): Promise<string[]> {
+export async function gameNightSlept(db: DB, chatId: string, began?: number): Promise<string[]> {
   const chats = createChatsStorage(db);
   const meta = parseMeta((await chats.getById(chatId))?.metadata);
   const resolved = meta.gameRuleset == null ? null : resolveGameRuleset(meta, await loadRulesetRegistry());
   const nights = resolved?.status === "ok" ? rulesetNights(resolved.definition) : [];
   if (!nights.length) return [];
-  const slept: string[] = [];
-  const done = await changeGameRulesetSheets(db, chatId, (card) => {
-    const night = nights.find((each) => worldRuleFor(each.who, card.build.fields as Record<string, unknown>));
-    if (!night) return [];
-    slept.push(`${card.name}: ${night.label ?? night.rest} (on the sheet already)`);
-    return [{ op: "rest", rest: night.rest }];
-  });
-  if (!done?.length) return [];
-  await chats.patchMetadata(chatId, (fresh) => patchPending(fresh, slept));
-  return done.map((one) => `${one.name}: ${one.now}`);
+  const slept = new Map<string, string>();
+  const soon: string[] = [];
+  const done = await changeGameRulesetSheets(
+    db,
+    chatId,
+    (card) => {
+      const night = nights.find((each) => worldRuleFor(each.who, card.build.fields as Record<string, unknown>));
+      if (!night) return [];
+      slept.set(card.name, `${card.name}: ${night.label ?? night.rest} (on the sheet already)`);
+      return [{ op: "rest", rest: night.rest }];
+    },
+    began === undefined
+      ? undefined
+      : {
+          began,
+          tooSoon: (name) => {
+            slept.set(name, `${name}: too soon after the last night's rest, nothing came back`);
+            soon.push(slept.get(name)!);
+          },
+        },
+  );
+  if (!done?.length && !soon.length) return [];
+  await chats.patchMetadata(chatId, (fresh) => patchPending(fresh, [...slept.values()]));
+  return [...(done ?? []).map((one) => `${one.name}: ${one.now}`), ...soon];
 }
 
 /** The sun on those it harms, for a stretch just walked under the open sky that ends now. A long journey is made by

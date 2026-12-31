@@ -166,6 +166,7 @@ export function MemberPage({
                   <RulesetSkills
                     metadata={metadata}
                     sheet={stored?.rulesetSheet}
+                    name={typeof stored?.name === "string" ? stored.name : member.name}
                     onUse={
                       onSendTurn && !fighting
                         ? (what) => {

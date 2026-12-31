@@ -314,6 +314,7 @@ try {
       { id: "dying", label: "Dying", min: 0, max: 4 },
       { id: "wounded", label: "Wounded", min: 0, max: 3 },
     );
+    valued.rests.find((rest: any) => rest.id === "long").every = 16;
     valued.combat.dying = {
       kind: "value",
       track: "dying",
@@ -380,8 +381,14 @@ try {
         finn: { pools: { hp: { value: 0 } }, tracks: { dying: 2 }, conditions: ["unconscious"] },
       },
     } as never);
+    const clock = (day: number, hour: number) => chats.patchMetadata(game.id, { gameTime: { day, hour, minute: 0 } });
+    await clock(1, 22);
     const rested = await restGameRulesetCharacter(db, game.id, "Mara", "long");
     assert.ok(rested.ok, JSON.stringify(rested));
+    // One within so many hours, by the button and by a night slept on the map alike.
+    await clock(2, 6);
+    const again = await restGameRulesetCharacter(db, game.id, "Mara", "long");
+    assert.deepEqual([again.ok, !again.ok && again.reason], [false, "rested-already"]);
     // Read back from what was saved.
     const result = parseRulesetDefinition(valued);
     assert.ok(result.ok, result.ok ? "" : result.issues.join("; "));
@@ -408,6 +415,10 @@ try {
     const up = await restGameRulesetCharacter(db, game.id, "Finn", "short", () => 1, undefined, breath);
     assert.ok(up.ok, JSON.stringify(up));
     assert.deepEqual(await saved("finn"), awake, "woken by it");
+    const { gameNightSlept } = await import("../../../packages/server/src/services/game/game-world-rules.service.js");
+    const night = (day: number, hour: number) => gameNightSlept(db, game.id, day * 1440 + hour * 60);
+    const early = (await night(2, 6)).filter((line) => line.startsWith("Mara"));
+    assert.deepEqual(early, ["Mara: too soon after the last night's rest, nothing came back"]);
 
     // A companion who is a bestiary creature with a sheet of its own.
     const twin = { id: "twin", label: "Twin", creature: { sheet: rulesetSheetBuildSchema.parse(body), actions: [] } };
