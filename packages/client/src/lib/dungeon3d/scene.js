@@ -785,7 +785,11 @@ export async function mountDungeon3d(host, opts) {
   resize();
   const ro = new ResizeObserver(resize); ro.observe(host);
   // lift: the view aims this far south of the party, so the party stands higher on screen (above the Engine's narration)
-  const Z = opts.zoom || 1, LIFT = opts.lift || 0, camGoal = () => new THREE.Vector3(lead.pos.x, 8.4 * Z, lead.pos.y + LIFT + 9.9 * Z);
+  const Z = opts.zoom || 1, LIFT = opts.lift || 0, camGoal = () => {
+    // the view slides toward the map so little of the frame is the void past its edge, the party kept well inside it
+    // (round-6 to round-9 panels: zoomed shots half black)
+    const hw = 6.2 * Z, hh = 3.6 * Z, fit = (v, half, size) => { const want = size > half * 2 ? Math.min(size - half, Math.max(half, v)) : size / 2; return v + Math.max(-half * .55, Math.min(half * .55, want - v)); };
+    return new THREE.Vector3(fit(lead.pos.x, hw, MW), 8.4 * Z, fit(lead.pos.y, hh, MH) + LIFT + 9.9 * Z); };
 
   // ---------- the doors and chests of a map made by hand: swapped as they are opened, the scene left standing ----------
   const things = new Map();
