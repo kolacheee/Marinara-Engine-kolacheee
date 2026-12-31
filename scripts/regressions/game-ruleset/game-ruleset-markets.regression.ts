@@ -1232,6 +1232,17 @@ const manifest = (minor: number) => ({
     dayTags('[inventory: action="sell" item="Lantern-keeper\'s coat"]', [], dayQuoter(dayHamlet)).content,
     /reason="none-held"/,
   );
+  // Salvage no list prices fetches a little, where the party has it (playtest N40, 2026-12-31).
+  const scrap = dayTags(
+    '[inventory: action="sell" item="Copper fittings" count="3"]',
+    [{ id: "s1", name: "Copper fittings", quantity: 3 }] as never,
+    dayQuoter(dayHamlet),
+  );
+  assert.match(scrap.content, /item="Copper fittings" count="3" seller="[^"]+" result="ok" now="0" price="\d+ /);
+  assert.match(
+    dayTags('[inventory: action="sell" item="Copper fittings"]', [], dayQuoter(dayHamlet)).content,
+    /reason="unknown-item"/,
+  );
   assert.match(
     dayTags('[inventory: action="sell" item="Lantern-keeper\'s coat"]', coats(1, "Bram"), dayQuoter(dayHamlet)).content,
     /reason="none-held"/,
