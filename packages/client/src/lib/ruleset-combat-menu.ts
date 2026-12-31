@@ -479,7 +479,12 @@ export function rulesetOptionForecastText(option: DirectedRulesetOption, t: TFun
     parts.push(
       // Rolled at or under skill (1.893): the number to roll comes first, the chance after it.
       option.kind !== "contest" && typeof forecast.rollUnder === "number"
-        ? t("game.combat.ruleset.option.forecastUnder", { skill: forecast.rollUnder, percent })
+        ? t(
+            typeof forecast.rollUnderFrom === "number"
+              ? "game.combat.ruleset.option.forecastUnderFrom"
+              : "game.combat.ruleset.option.forecastUnder",
+            { skill: forecast.rollUnder, from: forecast.rollUnderFrom, percent },
+          )
         : t(
             option.kind === "contest"
               ? "game.combat.ruleset.option.forecastWin"

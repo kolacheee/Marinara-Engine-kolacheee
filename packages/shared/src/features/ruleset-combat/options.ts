@@ -4387,8 +4387,12 @@ function forecastFor(
         { ...action, toHit: action.toHit },
         target,
       );
-      if (bonus.dice.length === 0)
+      if (bonus.dice.length === 0) {
         forecast.rollUnder = Math.min(toHit + bonus.flat, rulesetSkillMost(definition, state, actor, target, action));
+        // Its own number, where the moment or the target moved it: a broadsword at 12 read "Roll 4 or less" after a move
+        // with nothing said (GURPS playtest N26, 2026-12-31).
+        if (forecast.rollUnder !== action.toHit) forecast.rollUnderFrom = action.toHit;
+      }
     }
   }
   // The whole blow, clauses and all. A clause with a save of its own is counted in full: a forecast

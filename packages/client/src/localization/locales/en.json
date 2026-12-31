@@ -6547,6 +6547,7 @@
   "game.combat.ruleset.option.forecastSavedNone": "{{damage}} (none on a save)",
   "game.combat.ruleset.option.forecastShift": "about {{amount}} initiative taken",
   "game.combat.ruleset.option.forecastUnder": "roll {{skill}} or less ({{percent}}% to hit)",
+  "game.combat.ruleset.option.forecastUnderFrom": "roll {{skill}} or less instead of {{from}} ({{percent}}% to hit)",
   "game.combat.ruleset.option.forecastWin": "{{percent}}% to win",
   "game.combat.ruleset.option.freeStrike_one": "Free, {{count}} strike left",
   "game.combat.ruleset.option.freeStrike_other": "Free, {{count}} strikes left",

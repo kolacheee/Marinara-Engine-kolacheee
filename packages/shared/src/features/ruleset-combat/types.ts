@@ -5291,8 +5291,15 @@ export interface RulesetCombatOption {
    *  roll their own. */
   /** `worth` (1.382): in a symbol fight, what a hit is worth in harm with what either side's spends
    *  buy folded in, the misses' share included, so the chance times it is the attack's whole worth. */
-  /** `rollUnder` (1.893): where attacks are rolled at or under skill, the number to roll against the first target. */
-  forecast?: { hitChance?: number; averageDamage?: number; worth?: number; rollUnder?: number };
+  /** `rollUnder` (1.893): where attacks are rolled at or under skill, the number to roll against the first target.
+   *  `rollUnderFrom` is the skill itself, where the range, the target or the moment moved it. */
+  forecast?: {
+    hitChance?: number;
+    averageDamage?: number;
+    worth?: number;
+    rollUnder?: number;
+    rollUnderFrom?: number;
+  };
   /** The initiative styles this attack may be made in, each with what it is expected to do: a style
    *  that takes says how much of the target's number it would take (`shift`), one that spends says
    *  the harm its dice would do. Present only where initiative is a number attacks move. */
