@@ -25,7 +25,7 @@ const store = makeTempStore("check-rules");
 try {
   const { buildSkillCheckRulesetContext, resolveSkillCheckTagsInContent } =
     await import("../../../packages/server/src/services/game/skill-check-resolution.service.js");
-  const { askedBuy, withAskedBuy, withPaidCheckOnce } =
+  const { askedBuy, withAskedBuy, withAskedPoint, withPaidCheckOnce } =
     await import("../../../packages/server/src/services/game/asked-buys.js");
   const cases: RegressionCase[] = [];
   const test = (name: string, run: RegressionCase["run"]) => cases.push({ name, run });
@@ -431,6 +431,34 @@ try {
     const late = await roll(fateNow, `[skill_check: skill="Prowl" buy="again" push="true"]`, {}, told);
     assert.deepEqual([late.track("points"), late.result.success], [2, false]);
     assert.ok(lateWins > 0, "somebody was beaten by a little");
+  });
+
+  test("a point spent on a detail of the world is taken where the reply forgot it", () => {
+    const pays = read(
+      small(
+        {
+          kind: "dice-sum",
+          dice: { count: 4, sides: 3, faces: [-1, 0, 1] },
+          advantage: false,
+          naturals: { check: "none", save: "none" },
+          difficultyLadder: [{ label: "Fair", dc: 2 }],
+          buys: [{ id: "invoke", label: "Invoke", track: "fate_points", bonus: 2 }],
+        },
+        [{ ...counter("fate_points", 5), label: "Fate Points" }],
+      ),
+    );
+    const granted = "Done: the ferryman owes you an old favour.";
+    const said = "I spend a Fate Point to declare that the ferryman owes me.";
+    const after = (content: string, words = said) => withAskedPoint(content, pays, words, "Ada");
+    assert.match(after(granted), /\[sheet: who="Ada" op="track" track="fate_points" by="-1"\]$/u);
+    for (const told of [
+      `${granted} [sheet: who="Ada" op="track" track="Fate Points" by="-1"]`,
+      `${granted} [skill_check: skill="Prowl" dc="2" buy="invoke"]`,
+      "You cannot declare that here.",
+    ])
+      assert.equal(after(told), told);
+    assert.equal(after(granted, "How many Fate Points do I have?"), granted);
+    assert.equal(after(granted, "I spend a Fate Point to invoke Owed a Debt."), granted);
   });
 
   test("a die the player threw marks like the Engine's own", async () => {

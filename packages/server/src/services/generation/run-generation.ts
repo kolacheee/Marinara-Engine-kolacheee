@@ -1270,7 +1270,7 @@ import {
   resolveGameRuleset,
   type ResolvedGameRuleset,
 } from "../game/ruleset-registry.service.js";
-import { withAskedBuy, withAskedUse, withPaidCheckOnce } from "../game/asked-buys.js";
+import { withAskedBuy, withAskedPoint, withAskedUse, withPaidCheckOnce } from "../game/asked-buys.js";
 import { liveWithShapesTold } from "../game/shapes-told.js";
 import { withTightGmTags } from "../game/gm-tag-spacing.js";
 import { createGameChanceStreamFilter } from "../game/chance-stream-filter.js";
@@ -12604,11 +12604,16 @@ export function createGenerationRunner(
                   turnRulesetCatalogs ??= await loadTurnRulesetCatalogs(sheetContext, fullResponse, { force: true });
                   const paid =
                     own && said
-                      ? withAskedUse(
-                          fullResponse,
+                      ? withAskedPoint(
+                          withAskedUse(
+                            fullResponse,
+                            sheetContext.definition,
+                            own.build,
+                            turnRulesetCatalogs,
+                            said,
+                            own.name,
+                          ),
                           sheetContext.definition,
-                          own.build,
-                          turnRulesetCatalogs,
                           said,
                           own.name,
                         )

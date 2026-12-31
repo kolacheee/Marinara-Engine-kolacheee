@@ -1427,6 +1427,7 @@ export function generatedEnemyToCombatant(enemy: CombatEnemy, index: number, fal
       : {}),
     ...(enemy.surprised === true ? { surprised: true } : {}),
     ...(enemy.inLair === true ? { inLair: true } : {}),
+    ...(enemy.unarmed === true ? { unarmed: true } : {}),
     ...(enemy.start ? { start: enemy.start } : {}),
     ...(Array.isArray(enemy.carrying) ? { carrying: enemy.carrying } : {}),
     ...(Array.isArray(enemy.standing) && enemy.standing.length ? { standing: enemy.standing } : {}),

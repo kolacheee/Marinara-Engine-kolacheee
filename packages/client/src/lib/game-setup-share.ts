@@ -52,7 +52,12 @@ export function reopenedGameSetupMetadata(
   hasExistingGameWorld: boolean,
   gmVoiceEdited: boolean,
 ) {
-  const setup = hasExistingGameWorld ? mergeGameSetupConfigPreservingDynamicPrompt(stored, submitted) : stored;
+  // A world that was never made is told anew from the words in the form now; the rest was fixed as the game was created.
+  // The first try's tone and setting used to stand (Sonnet V20 playtest, 2026-12-31).
+  const { genre, setting, tone, difficulty, playerGoals } = submitted;
+  const setup = hasExistingGameWorld
+    ? mergeGameSetupConfigPreservingDynamicPrompt(stored, submitted)
+    : { ...stored, genre, setting, tone, difficulty, playerGoals };
   const gameSetupConfig = { ...setup, gmVoice: gmVoiceEdited ? submitted.gmVoice : stored.gmVoice };
   return {
     gameSetupConfig,
