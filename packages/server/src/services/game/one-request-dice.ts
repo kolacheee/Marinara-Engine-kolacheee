@@ -54,7 +54,6 @@ import {
   type SkillCheckTagSpan,
   matchRulesetCheckTarget,
   rulesetCheckModifier,
-  type RulesetLiveState,
   type RulesetLiveStates,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
@@ -87,6 +86,9 @@ import {
   fillRulesetDifficulty,
   type SkillCheckModifierContext,
   type SkillCheckRulesetContext,
+  noteEndedTracks,
+  type EndedTracks,
+  type SheetSpend,
   type SkillCheckRequest,
 } from "./skill-check-resolution.service.js";
 
@@ -162,6 +164,8 @@ export interface GameTurnChanceSession {
   readonly pushesUsed: Set<number>;
   /** The sheets a branch's checks moved by themselves (1.881), for the passes after this one to start from. */
   spentLive: RulesetLiveStates | null;
+  /** The counters those checks brought to an end they stay at. */
+  readonly endedTracks: EndedTracks;
 }
 
 export interface GameTurnChanceSessionOptions {
@@ -238,6 +242,7 @@ export function createGameTurnChanceSession(options: GameTurnChanceSessionOption
     engineDice: [],
     branchResults: [],
     spentLive: null,
+    endedTracks: {},
   };
 }
 
@@ -396,6 +401,14 @@ export async function resolveGameTurnBranches(
 
   const edits: GameBranchEdit[] = [];
   const firstEngineDie = session.engineDice.length;
+  const ruleset = context?.ruleset;
+  const keep: SheetSpend | undefined = ruleset
+    ? (key, live, tracks) => {
+        noteEndedTracks(session.endedTracks, key, tracks);
+        session.spentLive = { ...session.spentLive, [key]: live };
+        ruleset.live = { ...ruleset.live, [key]: live };
+      }
+    : undefined;
   for (const plan of plans) {
     let result: SkillCheckResult | null = null;
     // Which half happened: one roller's success, or the whole party's in a group check.
@@ -429,7 +442,7 @@ export async function resolveGameTurnBranches(
           ...(before || pushOf.paid ? { dc: against ? 0 : pushOf.paid ? Math.max(1, pushOf.dc ?? 1) : pushOf.dc } : {}),
           pushOf: before && against ? { ...pushOf, asBefore: true } : pushOf,
         };
-        if (pushOf.at !== undefined) session.pushesUsed.add(pushOf.at);
+        if (!pushOf.paid && pushOf.at !== undefined) session.pushesUsed.add(pushOf.at);
       }
       const request = fillRulesetDifficulty(context.ruleset, readRulesetDifficulty(asked, definition));
       // Only a named difficulty is read here; a check that wrote its own number was bounded above.
@@ -441,7 +454,7 @@ export async function resolveGameTurnBranches(
         refusal = "unrollable-check";
       } else if (groupRollers) {
         // Everyone in the party rolls, and the half is the party's: at least half of them passed.
-        const group = resolveRulesetGroupCheck(context, request, groupRollers, () => session.roll(20));
+        const group = resolveRulesetGroupCheck(context, request, groupRollers, () => session.roll(20), keep);
         outcome = group.success;
         for (const one of group.results) {
           if (session.issuedD20s && one.resolution === "sum") {
@@ -499,15 +512,11 @@ export async function resolveGameTurnBranches(
         // The roller handed over stands in for a d20 only. A ruleset's other dice (2d12, 3d6, a pool)
         // are thrown by the resolver itself at their own size, so a record never holds a face its die
         // cannot show.
-        const { ruleset } = context;
-        const keep = ruleset
-          ? (key: string, live: RulesetLiveState) => {
-              session.spentLive = { ...session.spentLive, [key]: live };
-              ruleset.live = { ...ruleset.live, [key]: live };
-            }
-          : undefined;
         result = resolveSkillCheckWithContext(context, request, () => session.roll(20), keep, session);
         outcome = result.success;
+        // One that could not be paid may still be, later in the turn.
+        if (request.pushOf?.paid && request.pushOf.at !== undefined && result.bought)
+          session.pushesUsed.add(request.pushOf.at);
         // (its check stands outside the block, so its record stays, and is rolled no second time, whatever becomes of the
         // block's text)
         session.branchResults.push(result);

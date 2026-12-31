@@ -399,6 +399,7 @@ import {
   type MusicEnemyTier,
   scoreAmbient,
   normalizeCharacterLookupName,
+  uniqueCharacterKeyFor,
   partyHealthWidgetUpdates,
   readRulesetSheetEnvelope,
   readRulesetLive,
@@ -13070,9 +13071,10 @@ function GameSurfaceComponent({
     const build = card && readRulesetSheetEnvelope(definition, card.rulesetSheet)?.build;
     if (!card || !build) return [];
     const { tracks, pools } = readRulesetLive(definition, build, gameSnapshot?.rulesetLive?.[keyOf(card.name)]);
+    const names = cards.map((one) => keyOf(one.name));
     const last = new Map(
-      parseGmTags(latestAssistantMsg.content).skillChecks.flatMap(({ skill, resolvedResult }) =>
-        resolvedResult && (!resolvedResult.who || keyOf(resolvedResult.who) === keyOf(card.name))
+      parseGmTags(latestAssistantMsg.content).skillChecks.flatMap(({ skill, who, resolvedResult }) =>
+        resolvedResult && (!who || uniqueCharacterKeyFor(names, who) === keyOf(card.name))
           ? [[skill.toLowerCase(), resolvedResult] as const]
           : [],
       ),
