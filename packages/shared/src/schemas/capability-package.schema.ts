@@ -1997,7 +1997,8 @@ const capabilityPackageManifestBaseSchema = z
 //        unfinished story. An Experience's map pack can bring whole rulesets (`mapPack.rules`), installed as `local/<id>`.
 // 1.952: `below` on a check of `cya` (a throw that goes well under a number of theirs).
 // 1.953: `fades` on a heal (a live track that takes from it, one point more with each use).
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 953 } as const);
+// 1.954: `world.clock` plays a rest as a new session begins (`at: "session"`).
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 954 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

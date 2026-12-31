@@ -386,6 +386,15 @@ try {
     const asked = (said: string) => withAskedUse(leftOff, gravewatch, build, catalogs, said, "Bram");
     assert.match(asked("I use Steady Hand."), /use="Steady Hand"\]/);
     assert.equal(asked("I don't use Steady Hand."), leftOff);
+    // Told without a check it is a use of its own, unless it is held back in the telling.
+    const told = (prose: string) => withAskedUse(prose, gravewatch, build, catalogs, "I use Steady Hand.", "Bram");
+    assert.match(told("Your Steady Hand calms the lantern."), /op="use" name="Steady Hand"/);
+    for (const held of [
+      "There's nobody in sight to use Steady Hand on. Where do you want to direct it?",
+      "Your last point remains unspent; Steady Hand waits.",
+      "Steady Hand needs somebody to steady, and you haven't used it yet.",
+    ])
+      assert.equal(told(held), held);
     // And the menu's button for it is off once the points are gone.
     const { rulesetUseShortOf } = await import("../../../packages/client/src/lib/ruleset-use.js");
     const nerveLeft = (value: number) => {

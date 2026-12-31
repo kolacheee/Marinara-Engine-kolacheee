@@ -246,7 +246,7 @@ import { loyaltyDayPatch } from "./game-loyalty.service.js";
 import { gameRosterMemberName, parseGameJsonList } from "./game-roster.service.js";
 import { getStoredPartyCharacterIds } from "./game-party-roster.js";
 import { createGameStateStorage } from "../storage/game-state.storage.js";
-import { gameLivesByNight, gameNightSlept, gameSunset, gameUnderTheSun } from "./game-world-rules.service.js";
+import { gameLivesByNight, gameNightSlept, gameSunset, gameUnderTheSun, NIGHT_TOO_SOON } from "./game-world-rules.service.js";
 import { parseMeta, updateLatestGameStateWithTrackerLocks, type StoredChatRecord } from "./game-chat-records.js";
 import {
   gameHomeGatherCoins,
@@ -940,8 +940,11 @@ export function createOverworld(db: DB) {
         : supplied?.rest === "half"
           ? "a poor night: only half restored"
           : null;
+    // Nobody's own long rest came of it (too soon after the last): it is not called one.
+    const none = mended.length > 0 && mended.every((each) => each.endsWith(NIGHT_TOO_SOON));
+    const told = none ? line.replace(/ ?\(a long rest\)/u, "") : line;
     return {
-      line: restLine ? `${line}; ${restLine}` : line,
+      line: restLine ? `${told}; ${restLine}` : told,
       time,
       formatted: formatGameTime(time),
       inventory: committed.stacks,

@@ -93,6 +93,10 @@ export function withAskedBuy(content: string, definition: RulesetDefinition, sai
   });
 }
 
+/** A reply in which the power is held back: kept for later, without anybody to use it on, or waiting to hear on whom. */
+const HELD_BACK =
+  /(?<!\p{L})(?:unspent|unused|uncast|(?:no|not|without) (?:a |any )?(?:valid |clear )?targets?|(?:nobody|no one|nothing|no foe|no enemy) (?:is |here |there |in )*(?:sight|range|reach|here|to (?:cast|use|aim|direct|target))|(?:is|are|remains?|stays?|still) (?:still )?(?:prepared|ready|held)|(?:do(?:es)?n['’]t|do(?:es)? not|have ?n['’]t|have not|has ?n['’]t|has not) (?:yet )?(?:cast|spend|spent|use|used|release|released)|(?:who|whom|what|where|which)(?: \p{L}+){0,2} (?:do|will|would|should) you (?:want|wish|like|mean|direct|aim|target|cast|use))(?!\p{L})/iu;
+
 /**
  * The reply with the power the player says they use paid for, where it tells the use and left it off: "you draw on the
  * last of your Gnosis", and the sheet kept it (Sonnet Werewolf playtests N45 and N49, 2026-12-31). On the player's own
@@ -149,6 +153,8 @@ export function withAskedUse(
         // (the check it helps is the use of it, whether or not the words around it say so: playtest N52)
         if (done) return checked;
       }
+      // (the tester's Sleep and Magic Missile with nobody in sight cost their slots, playtest N65)
+      if (HELD_BACK.test(prose)) return content;
       if (!prose.includes(lower) && !pools.some((pool) => prose.includes(pool.toLowerCase()))) return content;
       return `${content.trimEnd()}\n[sheet: who="${player.trim()}" op="use" name="${name.trim()}"]`;
     }

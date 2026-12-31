@@ -31,6 +31,7 @@ import {
   gameRouteRegenerateSessionConclusionSchema,
   gameRouteUpdateCampaignProgressionSchema,
 } from "@marinara-engine/shared";
+import { gameSessionBegun } from "./game-world-rules.service.js";
 import { withWorldLock, loadGameWorld } from "./game-world.service.js";
 import {
   createChatsStorage,
@@ -474,6 +475,7 @@ export function createGameSessions(
               rulesetClocks: parseStoredRulesetClocks(previousState.rulesetClocks),
               committed: true,
             });
+            await gameSessionBegun(db, newChat.id);
           } catch (err) {
             if (lobby) throw err;
             logger.warn(err, "[game/session/start] Failed to carry forward previous game state");

@@ -359,7 +359,9 @@ export function worldRulesText(rules: RulesetWorld, here: WorldRulesHere): strin
   if (rules.clock?.length)
     lines.push(
       `- The Engine keeps the nights and days on the sheets as the clock passes (${rules.clock
-        .map((turn) => `${turn.label ?? turn.rest} at ${turn.at}`)
+        .map(
+          (turn) => `${turn.label ?? turn.rest} ${turn.at === "session" ? "as a new session begins" : `at ${turn.at}`}`,
+        )
         .join(", ")}): never write those with a sheet command.`,
     );
   if (rules.night?.length)

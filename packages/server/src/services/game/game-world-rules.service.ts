@@ -197,6 +197,26 @@ export async function passGameWorldRules(db: DB, chatId: string): Promise<void> 
   }
 }
 
+/** What the ruleset gives back as a new session begins (`world.clock`, `at: "session"`): on the sheets carried over, and
+ *  told with the next reply. (Fate playtest N66, 2026-12-31: a second session began with the first one's spent points.) */
+export async function gameSessionBegun(db: DB, chatId: string): Promise<void> {
+  const chats = createChatsStorage(db);
+  const found = await gameWorldRules(parseMeta((await chats.getById(chatId))?.metadata));
+  const turns = (found?.rules.clock ?? []).filter((turn) => turn.at === "session");
+  if (!turns.length) return;
+  const lines: string[] = [];
+  const done = await changeGameRulesetSheets(db, chatId, (card) => {
+    const own = turns.filter((turn) => worldRuleFor(turn.who, card.build.fields as Record<string, unknown>));
+    if (own.length)
+      lines.push(`${card.name}: ${own.map((turn) => turn.label ?? turn.rest).join(", ")} (on the sheet already)`);
+    return own.map((turn) => ({ op: "rest", rest: turn.rest }) satisfies RulesetSheetOp);
+  });
+  if (done?.length && lines.length) await chats.patchMetadata(chatId, (fresh) => patchPending(fresh, lines));
+}
+
+/** What a night is that comes too soon after the last one, said behind a name. */
+export const NIGHT_TOO_SOON = "too soon after the last night's rest, nothing came back";
+
 /** A night the party slept: the ruleset's own rest for it, on every sheet it is meant for. What it did, for the player.
  *  (Sonnet Call of Cthulhu playtest, 2026-12-26: a companion hurt in a fight woke up exactly as hurt.) */
 export async function gameNightSlept(db: DB, chatId: string, began?: number): Promise<string[]> {
@@ -221,7 +241,7 @@ export async function gameNightSlept(db: DB, chatId: string, began?: number): Pr
       : {
           began,
           tooSoon: (name) => {
-            slept.set(name, `${name}: too soon after the last night's rest, nothing came back`);
+            slept.set(name, `${name}: ${NIGHT_TOO_SOON}`);
             soon.push(slept.get(name)!);
           },
         },

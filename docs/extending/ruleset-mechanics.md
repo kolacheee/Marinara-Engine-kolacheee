@@ -110,6 +110,8 @@ A shared heal (Capability API 1.563). A `heal` entry with `"sharesHeal": true` r
 
 Healing that wears out (Capability API 1.953). `fades` on a `heal` with an `amount` names a live track. Each point of that track on whoever is healed takes one off the amount, and each use adds a point to it. `{ "kind": "heal", "amount": { "flat": 5 }, "fades": "stims_today" }` heals 5, then 4, then 3. Lower the track in the `rests` that should bring the healing back.
 
+A new session (Capability API 1.954). `world.clock` lists rests that the Engine plays by itself: `at` is `sunrise`, `noon`, `sunset` or `midnight` on the game's clock, or `session` for the moment a new session of the game starts. The rest is played on every sheet the entry is for (`who`), and the Game Master is told that it has been.
+
 Healing some kinds of harm (Capability API 1.909). On a health track that keeps kinds, a `heal` with `healsKinds`, a list of kind ids, closes wounds of those kinds only, starting with the least severe. The fight doesn't offer it for a target without such a wound. Where `damageKinds.marks` is `per-point`, such a heal clears as many boxes as its amount. A heal without `healsKinds` clears one box.
 
 Healing all missing health (Capability API 1.757). A `heal` with `healsAll: true` restores all of each target's missing health, so it needs no `amount` and ignores one if set; it can't be shared (`sharesHeal`) or set by the number of uses spent (`usesChosen`). 5e's Wish, "up to twenty creatures that you can see regain all hit points". A ruleset using it needs Capability API 1.757.
