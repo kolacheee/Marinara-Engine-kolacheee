@@ -109,17 +109,25 @@ const OUT_THERE =
 /** What stands out in the land with no town round it: a farm, a mine, the mill on the River Road. */
 const OUT_SITE =
   /\b(?:farm|farmstead|farmhouse|homestead|ranch|mine|mines|quarry|camp|campsite|encampment|caves?|cavern|barrow|cairn|ford|crossroads|clearing|glade|dell|grove|hollow|bend|narrows|gulch|gully|gorge|ravine|canyon|pass|ridge|riverbank|shore|battlefield|ambush(?: (?:site|spot))?|hide-?out|waystation|watch-?tower|toll-?(?:fort|house|gate)|hill-?fort|outpost|lighthouse|milestone|ruins|standing stones)$|^(?:the |an? )?ruined |\b(?:on|along|off|beside|by) the (?:[\w'’-]+ ){0,2}(?:road|track|trail|highway)$/iu;
+/** Places that are never inside a town, even when the reply told no time: a milestone, a cairn, a gully
+ *  (playtests N25 and N26, 2026-12-31: "First Milestone" fought on a city street). */
+const OUT_ALWAYS =
+  /\b(?:milestone|wayside|cairn|barrow|standing stones|hill-?fort|battlefield|gully|gulch|gorge|ravine|canyon|clearing|glade|sheep ?gap)\b/iu;
+/** A name whose last word is a road, a bridge or a field, when the reply also put it on the map as a new place joined to
+ *  where the party was and told a walk of half an hour or more: "Upland Road" (forty minutes uphill) and "Old Toll Bridge"
+ *  were the town's streets on screen (playtest N25, 2026-12-31). A street merely named stays a street. */
+const OUT_TOLD = /\b(?:road|highway|causeway|bridge|gap|stile|copse|meadow|pasture|common|fields?|downs|wold|fell|tor)$/iu;
 /** How much of a day a walk out to such a place takes at the least: half an hour. */
 const OUT_SITE_DAYS = 0.02;
 /** Whether a place's name says by itself that it lies outside every settlement: a road out, a wood, a moor. */
 export const worldOutThere = (name: string): boolean => OUT_THERE.test(name.trim());
 /** Whether a name is one of those, or of a farm, a watchtower or a bend in the road, which a walk out has to lead to. The
  *  story puts them on the map under the town it set out from, and they are still no part of it. */
-export const worldOutSite = (name: string): boolean => worldOutThere(name) || OUT_SITE.test(name.trim());
+export const worldOutSite = (name: string): boolean => worldOutThere(name) || OUT_SITE.test(name.trim()) || OUT_ALWAYS.test(name.trim());
 /** The time a walk out took as the reply's place tags tell it: "The road to the milestone" and then "The Fox Ford" are
  *  out of town though the reply wrote no hours (Sonnet D&D playtest, 2026-12-27: the card stayed on the capital). */
 export const worldOutDays = (days: number, told: readonly string[]): number =>
-  told.some(worldOutThere) ? Math.max(days, OUT_SITE_DAYS) : days;
+  told.some((name) => worldOutThere(name) || OUT_ALWAYS.test(name.trim())) ? Math.max(days, OUT_SITE_DAYS) : days;
 const LAND_WORDS: ReadonlyArray<[RegExp, RegExp]> = [
   [/wood|forest|jungle|thicket/iu, /forest|jungle/u],
   [/marsh|swamp|bog|fen/iu, /marsh|swamp/u],
@@ -144,8 +152,11 @@ export function worldWildSpot(
   days: number,
   /** A land the world does list (worldLandEntered): towards the nearest of its places, on what ground it is said to be. */
   land?: { place: WorldPlace; towards: WorldPoint },
+  /** The reply put the name on the map as a new place joined to the last ([map_update: new_location connected_to]). */
+  joined = false,
 ): WorldPoint | null {
-  if (!land && !OUT_THERE.test(name.trim()) && !(days >= OUT_SITE_DAYS && OUT_SITE.test(name.trim()))) return null;
+  const n = name.trim();
+  if (!land && !OUT_THERE.test(n) && !OUT_ALWAYS.test(n) && !(days >= OUT_SITE_DAYS && (OUT_SITE.test(n) || (joined && OUT_TOLD.test(n))))) return null;
   const { world } = game;
   const grid = worldRoamGrid(game);
   const looks = worldGroundLooks(game);
