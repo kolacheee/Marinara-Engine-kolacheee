@@ -805,7 +805,7 @@ export async function mountDungeon3d(host, opts) {
     // the ground the frame really shows (a tilted view: little past the party toward the camera, much beyond it): the near
     // edge of the frame is kept on the map, where the void past it fills most of the picture (round-12 to 15 panels)
     const pitch = Math.atan2(8.4 * Z - .75, 9.9 * Z + .5), hf = cam.fov * Math.PI / 360, reach = LIFT + 9.9 * Z, near = reach - 8.4 * Z / Math.tan(pitch + hf), far = pitch > hf ? reach - 8.4 * Z / Math.tan(pitch - hf) : -1e9;
-    let fz = fit(lead.pos.y, hh, camBox.y0, camBox.y1); if (near - far < camBox.y1 - camBox.y0) { if (fz + near > camBox.y1) fz = Math.max(camBox.y1 - near, camBox.y0 - far); if (fz + far < camBox.y0) fz = Math.min(camBox.y0 - far, camBox.y1 - near); }
+    let fz = lead.pos.y;   /* (no push away from the far edge: the frame shows far more beyond the party than before it, round-16 panels saw parties shoved to the top) */ if (fz + near > camBox.y1) fz = Math.max(camBox.y1 - near, lead.pos.y - .4 * (near - LIFT));   /* (only so far that the party stays in the middle band, in focus: round-16 panels; the far edge is left alone, its void small on screen) */
     return new THREE.Vector3(fit(lead.pos.x, hw, camBox.x0, camBox.x1), 8.4 * Z, fz + LIFT + 9.9 * Z); };
 
   // ---------- the doors and chests of a map made by hand: swapped as they are opened, the scene left standing ----------
