@@ -8187,6 +8187,8 @@
   "game.quests.left.days_other": "{{count}} days left",
   "game.quests.left.hours_one": "{{count}} hour left",
   "game.quests.left.hours_other": "{{count}} hours left",
+  "game.quests.left.minutes_one": "{{count}} minute left",
+  "game.quests.left.minutes_other": "{{count}} minutes left",
   "game.quests.left.none": "Time is up",
   "game.quests.left.turns_one": "{{count}} turn left",
   "game.quests.left.turns_other": "{{count}} turns left",

@@ -458,6 +458,7 @@ import {
   storyChoiceShown,
   stripChoicesTags,
   storyTurnParty,
+  storyPaceNotice,
   storyTurnPromptText,
   gameIntroFor,
   gameIntroGuidanceText,
@@ -7169,6 +7170,8 @@ export function createGenerationRunner(
           // prompt out of the cache.
           // An item the player names that no bag holds is said as a fact of this turn: a small model
           // reads past the pack's general rule and hands it over anyway.
+          const paceStory = await turnStory();
+          const pace = paceStory ? storyPaceNotice(paceStory.story, paceStory.turn) : null;
           const turnNotices = gmTurnNotices({
             playerMessage:
               input.userMessage ??
@@ -7179,6 +7182,7 @@ export function createGenerationRunner(
               stack.nickname ? [stack.name, stack.nickname] : [stack.name],
             ),
           });
+          if (pace) turnNotices.push(pace);
           const formatReminder = resolvePromptMacros(
             buildGmFormatReminder({ ...gmReminderArgs, part: "turn", turnNotices }),
           );
@@ -19734,7 +19738,10 @@ export async function stopGeneration(
 function mapJoinedTold(reply: string, name: string): boolean {
   const want = name.trim().toLowerCase();
   return [...reply.matchAll(/\[map_update:([^\]]*)\]/giu)].some(([, body]) => {
-    const at = /new_location="([^"]*)"/iu.exec(body ?? "")?.[1]?.trim().toLowerCase();
+    const at = /new_location="([^"]*)"/iu
+      .exec(body ?? "")?.[1]
+      ?.trim()
+      .toLowerCase();
     return at === want && /connected_to="[^"]+"/iu.test(body ?? "");
   });
 }

@@ -47,7 +47,7 @@ export type WorldPartWritten =
   | { people: NonNullable<WorldEdits["addedPeople"]> }
   | { places: NonNullable<WorldEdits["added"]> }
   | { plan: NonNullable<NonNullable<WorldEdits["towns"]>[number]["plan"]> }
-  | { quests: StoryScript["quests"] }
+  | { quests: StoryScript["quests"]; endings?: StoryScript["endings"] }
   | { knowledge: StoryScript["knowledge"] }
   | { intro: NonNullable<StoryScript["intro"]> };
 
@@ -206,7 +206,7 @@ const SHAPES: Record<WorldPart, (input: WorldPartInput) => string[]> = {
     `- A step may also have "optional": true for something extra the quest can be done without, "together": true when it can be done in any order with the step before it, and "times": 2 or more for something to be done that often ("Search 3 of the graves"; its "done" must be gm, fight, meet or arrive). Use them where they fit, not on every quest.`,
     `- "outcomes", only when the quest can truly end another way than by its last step: a list of {"id", "title", "on": the same kinds as "done", "tell", "do": a list like "reward"}. "title" is how it ended, as the quest log says it ("The bandit goes free"); its "do" comes in place of "reward".`,
     `- "reward": a list of {"give": {"item": name, "summary": what it is}}, {"tell": what the Game Master makes happen} {"take": {"item": name}} for what the party hands over, {"earn": {"amount": "20 silver"}} in the world's own coins, or {"recruit": person id} for someone who joins the party.`,
-    `- "limit", only when time truly matters: {"hours": number, "tell": what happens when it runs out}, in hours of the game's own time from when the quest begins (24 for a day; a journey between towns takes days). A step may have one of its own, from when it is the step to do. The quest is lost when it is over, and the player sees what is left.`,
+    `- "limit", only when time truly matters: {"hours": number, "tell": what happens when it runs out}, in hours of the game's own time from when the quest begins (24 for a day; a journey between towns takes days). Most quests have none. The walk, the talks and a fight each take hours, so give at least 24, and never less than twice what the steps need. A step may have one of its own, from when it is the step to do. The quest is lost when it is over, and the player sees what is left.`,
     `- "fails", only when the quest can be lost some other way: a list of {"on": the same kinds as "done", "tell": what happens then}.`,
     `- "onFail": a list like "reward" of what happens when it is lost, whichever way. Give a quest that can be lost something that comes of it.`,
     `- Use only ids from the lists.`,
@@ -231,7 +231,7 @@ export function buildWorldPartPrompt(input: WorldPartInput): { system: string; u
     input.described && input.part === "places"
       ? `- The maker's words describe the whole world. Make every place they name or clearly speak of that someone could go to ("the smugglers' sea cave", "the old mine", "the lighthouse") and that the list does not have yet, at most 8, each out in the land unless it is clearly in a town. "layer" is "${input.game.kit.layers[settlementDepth(input.game) + 1]?.id}" for all of them: make no settlement. A name for a cave, mine, crypt, ruin or tunnel says so ("Gull Cave"). When they speak of no such place, return {"places": []}.`
       : input.described && input.part === "quests"
-        ? `- The maker's words describe the whole world. Write its main questline: 1 to 3 quests with "main": true, each after the one before, 3 to 6 steps in the first, from the trouble the words speak of to how it is settled. The first begins where the game starts. Use the people and places the words speak of, by their ids.`
+        ? `- The maker's words describe the whole world. Write its main questline: 1 to 3 quests with "main": true, each after the one before, 3 to 6 steps in the first, from the trouble the words speak of to how it is settled. The first begins where the game starts. Use the people and places the words speak of, by their ids. The last of these quests also has "ending": {"title", "epilogue"}: how the story ends once it is done, with "title" at most 80 characters and "epilogue" one or two paragraphs, at most 1200 characters.`
         : input.described
           ? `- The maker's words describe the whole world. Make every person they name or clearly speak of ("the bell priest who hates the guild"), at most 24, with all that is said of each: their work, looks, ways, wants and secrets, and where they live. Make nobody else. When they speak of no single person, return {"people": []}.`
           : `- Write as many as the maker asks for, or 3 when they do not say. Be specific: names, trades, wants and things, never moods.`,
@@ -327,7 +327,7 @@ function cellFor(
     for (let x = 1; x < width - 1; x++) {
       if (kindAt(y * width + x) !== "open") continue;
       const off = Math.hypot(x - target.x, y - target.y);
-      const away = off - (near && off <= 5 ? near[y * width + x]! * 10 : 0);
+      const away = off - (near && off <= 5 ? near[y * width + x]! * 14 : 0);
       if (away >= least || taken.some((each) => Math.hypot(each.x - x, each.y - y) < apart)) continue;
       if (towns.some((each) => Math.hypot(each.at.x - x, each.at.y - y) <= each.reach)) continue;
       least = away;
@@ -499,8 +499,23 @@ function readQuests(input: WorldPartInput, rows: Row[]): Read {
       ...(fails.length ? { fails } : {}),
     };
   });
-  const checked = checkStoryScript(input.game, { ...blankStory, ...input.story, quests: [...had, ...fresh] });
-  return checked.ok ? { ok: true, value: { quests: checked.story.quests.slice(-fresh.length) } } : checked;
+  // The last quest of a whole story ends the game, as its maker's words were made into one.
+  const endings = [...(input.story?.endings ?? [])];
+  const told = input.described
+    ? rows
+        .map((row) => row.ending)
+        .filter(isRecord)
+        .at(-1)
+    : undefined;
+  const last = fresh.at(-1) as Row | undefined;
+  if (told && last && !endings.length && typeof told.title === "string" && typeof told.epilogue === "string") {
+    endings.push({ id: "the-end", title: told.title, epilogue: told.epilogue });
+    last.reward = [...(Array.isArray(last.reward) ? last.reward : []), { ending: "the-end" }];
+  }
+  const checked = checkStoryScript(input.game, { ...blankStory, ...input.story, endings, quests: [...had, ...fresh] });
+  if (!checked.ok) return checked;
+  const quests = checked.story.quests.slice(-fresh.length);
+  return { ok: true, value: { quests, ...(told ? { endings: checked.story.endings } : {}) } };
 }
 
 function readKnowledge(input: WorldPartInput, rows: Row[]): Read {

@@ -259,6 +259,7 @@ for (const tier of ["boss", "standard"] as const) {
     ["Bakehouse Hands A", "Bakehouse Hands B", "Bakehouse Hands C"],
   );
   assert.ok(placed("foe").every((foe) => foe.level < 5));
+  assert.ok(placed("foe")[0]!.maxHp < 18, "and softer, as three are too many for two at that level");
   assert.deepEqual(
     placed("level").map((foe) => foe.level),
     [5, 5, 5],

@@ -323,6 +323,8 @@ export function marinaraFightStart(input: {
     // up to one more than the party has. A bigger crowd and the land's own foes still come in the number that fits.
     // Those the world's maker placed all fight: the party saw them standing there.
     keepNumber: placed ? (input.placeFoes ?? []).filter((foe) => foe.placed).length : fighters.length + 1,
+    // At the level the maker gave them they are as hard as they were made.
+    ...(placed && input.placeFoes!.some((foe) => foe.placed === "foe") ? { soften: true } : {}),
     ...(input.setting ? { setting: input.setting } : {}),
     ...(input.encounter ? { encounter: input.encounter } : {}),
   });
